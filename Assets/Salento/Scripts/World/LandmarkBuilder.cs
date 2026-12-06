@@ -27,8 +27,9 @@ namespace Salento.World
             switch (poi.landmark)
             {
                 case "insegna":
-                    // edificio vero (da OpenStreetMap o da un modello 3D): aggiungiamo solo l'insegna col nome
-                    Sign(world, poi.name, P.L(0, 5f, -1.5f), r);
+                    // edificio vero (da OpenStreetMap o da un modello 3D): aggiungiamo solo l'insegna (logo o nome)
+                    if (!Logo(world, poi.id, P.L(0, 4.5f, -1.5f), r, 5f))
+                        Sign(world, poi.name, P.L(0, 5f, -1.5f), r);
                     break;
 
                 case "piazza":
@@ -141,7 +142,8 @@ namespace Salento.World
                     if (poi.landmark == "frantoio")
                         P.Box(deco, m.PietraSecca, 0, -1f, 3f, 0.3f, 2f);       // scala che scende nell'ipogeo
                     P.Box(deco, m.Infisso, 0, -0.55f, 2.2f, 2.6f, 0.15f);
-                    Sign(world, ShortName(poi), P.L(0, 3.6f, -0.7f), r);
+                    if (!Logo(world, poi.id, P.L(0, 3.9f, -0.62f), r, 6f))
+                        Sign(world, ShortName(poi), P.L(0, 3.6f, -0.7f), r);
                     break;
 
                 case "masseria":
@@ -150,7 +152,7 @@ namespace Salento.World
                     P.Box(solid, m.Calce, 0, 8, 22, 8, 12);
                     P.Box(solid, m.Calce, -14, 10, 8, 13, 8);
                     P.Box(deco, m.Legno, 0, -20.4f, 4f, 3f, 0.6f);               // portale
-                    Sign(world, "MASSERIA LI RAGNI", P.L(0, 3.8f, -20.8f), r);
+                    Sign(world, ShortName(poi), P.L(0, 3.8f, -20.8f), r);
                     break;
 
                 case "porto":
@@ -221,6 +223,30 @@ namespace Salento.World
             string n = poi.name;
             int i = n.IndexOf(" (");
             return (i > 0 ? n.Substring(0, i) : n).ToUpperInvariant();
+        }
+
+        static Shader s_logoShader;
+
+        /// <summary>
+        /// Insegna con immagine: se esiste Resources/Salento/Insegne/&lt;id del luogo&gt;.png viene appesa sulla facciata.
+        /// La larghezza è in metri, l'altezza segue le proporzioni dell'immagine.
+        /// </summary>
+        public static bool Logo(SalentoWorld world, string poiId, Vector3 pos, Quaternion rot, float width)
+        {
+            var tex = Resources.Load<Texture2D>("Salento/Insegne/" + poiId);
+            if (tex == null) return false;
+            if (s_logoShader == null)
+                s_logoShader = Shader.Find("Unlit/Transparent") ?? Shader.Find("Unlit/Texture") ?? Shader.Find("Standard");
+
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = "Insegna " + poiId;
+            SalentoWorld.SafeDestroy(quad.GetComponent<Collider>());
+            quad.transform.SetParent(world.transform, false);
+            quad.transform.SetPositionAndRotation(pos, rot);
+            quad.transform.localScale = new Vector3(width, width * tex.height / Mathf.Max(1f, tex.width), 1f);
+            var mat = new Material(s_logoShader) { mainTexture = tex, name = "insegna_" + poiId };
+            quad.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            return true;
         }
 
         static Font s_font;

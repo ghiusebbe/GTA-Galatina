@@ -64,7 +64,7 @@ e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 | Ruolo | Id | | Veicolo | Id |
 |---|---|---|---|---|
 | Zio Cosimo (anziano) | 44 | | Motorino | 462 |
-| Nonna Ìa (anziana) | 39 | | Pick-up da campagna | 478 |
+| Nonna Tetta (anziana) | 39 | | Pick-up da campagna | 478 |
 | Padre Vito (prete) | 68 | | Berlina | 445 |
 | Ninetta | 40 | | Furgone | 418 |
 | Mesciu Ninu (pescatore) | 32 | | Auto di Spada | 409 |

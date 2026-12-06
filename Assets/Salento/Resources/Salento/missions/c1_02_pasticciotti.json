@@ -44,8 +44,8 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Pija lu motorinu. Prima lu bar, poi la nonna Ìa. Spicciate!",
-          "it": "Prendi il motorino. Prima il bar, poi nonna Ìa. Sbrigati!"
+          "text": "Pija lu motorinu. Prima lu bar, poi la nonna Tetta. Spicciate!",
+          "it": "Prendi il motorino. Prima il bar, poi nonna Tetta. Sbrigati!"
         }
       ]
     },
@@ -108,7 +108,7 @@
     },
     {
       "type": "deliver",
-      "text": "Ora vai da nonna Ìa",
+      "text": "Ora vai da nonna Tetta",
       "poi": "galatina_casa_nonna",
       "radius": 6,
       "offset": {
@@ -139,17 +139,17 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Nonna Ìa",
+          "speaker": "Nonna Tetta",
           "text": "Uccio beddhu! Fatte vidire... sinti siccu comu nu chiou!",
           "it": "Uccio bello! Fatti vedere... sei magro come un chiodo!"
         },
         {
-          "speaker": "Nonna Ìa",
+          "speaker": "Nonna Tetta",
           "text": "Lu Cosimo nu te dice tuttu. Spada nu vole la pasticceria: vole la terra nostra a Porto Selvaggio.",
           "it": "Cosimo non ti dice tutto. Spada non vuole la pasticceria: vuole la nostra terra a Porto Selvaggio."
         },
         {
-          "speaker": "Nonna Ìa",
+          "speaker": "Nonna Tetta",
           "text": "Pàssa de la cappella de San Paulu. Padre Vito te cerca.",
           "it": "Passa dalla cappella di San Paolo. Padre Vito ti cerca."
         }

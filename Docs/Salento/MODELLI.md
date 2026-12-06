@@ -86,3 +86,24 @@ e auto con ruote separate). Conviene farlo dopo aver sistemato mappa e monumenti
 2. **Cappella di San Paolo**: è piccola, quindi facile da scansionare, ed è il cuore del tema della taranta.
 3. **Basilica di Santa Caterina d'Alessandria**.
 4. Fuori Galatina: **Guglia di Soleto**, **Faro di Leuca**, **Castello di Otranto**.
+
+---
+
+## Insegne e loghi dei locali
+
+Ogni luogo può avere un'insegna con un'immagine: basta un PNG (meglio con sfondo trasparente, circa 1024×320 px) in
+
+```
+Assets/Salento/Resources/Salento/Insegne/<id del luogo>.png
+```
+
+Esempi già presenti, disegnati apposta per il gioco: `galatina_pasticceria.png` (Pasticceria De Paolis) e `galatina_bar.png` (Bar Sport).
+Se l'immagine non c'è, al suo posto compare una scritta col nome.
+
+**Locali veri di Galatina.** Nomi e loghi di attività reali sono marchi dei loro proprietari. Inoltre nella storia
+alcuni locali subiscono il pizzo da un clan: associarli a un'attività esistente potrebbe danneggiarla.
+Due strade corrette:
+- **con il permesso** del titolare: si usano nome e logo veri (te li dà lui). Può diventare anche una collaborazione:
+  "il tuo bar dentro il gioco ambientato a Galatina";
+- **senza permesso**: nomi e insegne inventati, con lo stile del posto (colori, dialetto, mestiere), ma non riconducibili
+  a un'attività precisa.

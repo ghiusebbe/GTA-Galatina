@@ -12,7 +12,7 @@ Il **tarantismo** è la metafora che tiene insieme tutto:
 
 | Il ragno | Il veleno | La cura |
 |---|---|---|
-| Ottavio Spada e il suo clan, "Li Ragni" | Debiti, pizzo, uliveti morti comprati a due soldi, il resort abusivo a Porto Selvaggio | La comunità: la pasticceria, la parrocchia, la radio, i pescatori, la festa |
+| Ottavio Spada e il suo clan, "Li Fiacchi" | Debiti, pizzo, uliveti morti comprati a due soldi, il resort abusivo a Porto Selvaggio | La comunità: la pasticceria, la parrocchia, la radio, i pescatori, la festa |
 
 Il gioco attraversa i luoghi simbolo: la **Cappella di San Paolo** e la **Basilica di Santa Caterina** a Galatina,
 la **Guglia di Soleto** (costruita dai diavoli in una notte, dice la leggenda), la **Grecìa salentina** dove si parla griko,
@@ -26,7 +26,7 @@ il castello di **Otranto** (dove sorge il primo sole d'Italia), la **litoranea**
 |---|---|
 | **Antonio "Uccio" De Paolis** | Protagonista, 27 anni. Emigrato a Torino, torna a Galatina dopo la chiusura della fabbrica. Testardo, ironico, parla italiano "del nord" ma il dialetto gli torna in bocca. |
 | **Zio Cosimo De Paolis** | Pasticciere in Piazza San Pietro. Il suo pasticciotto è leggenda. È indebitato con Spada. |
-| **Nonna Ìa** | La nonna di Uccio. Da ragazza ha visto le ultime tarantate nella cappella di San Paolo. Sa più di quel che dice. |
+| **Nonna Tetta** | La nonna di Uccio. Da ragazza ha visto le ultime tarantate nella cappella di San Paolo. Sa più di quel che dice. |
 | **Padre Vito** | Rettore della Cappella di San Paolo. Custodisce il registro delle terre donate alla parrocchia, tra cui la pineta di Porto Selvaggio. |
 | **Ninetta** | Giovane giornalista di una radio locale della Grecìa. Indaga su Spada da mesi. Tosta, veloce, parla griko col nonno. |
 | **Mesciu Ninu** | Vecchio pescatore di Gallipoli. Negli anni '90 faceva contrabbando di sigarette ("le bionde"). Ha smesso. Spada no. |
@@ -39,8 +39,8 @@ il castello di **Otranto** (dove sorge il primo sole d'Italia), la **litoranea**
 | # | Missione | Dove | Cosa succede |
 |---|---|---|---|
 | **1** | **Il ritorno** — *Lu ritornu* | Galatina, stazione → Piazza San Pietro | Uccio arriva, trova la vetrina della pasticceria rotta e caccia gli esattori di Spada. |
-| 1 | **Pasticciotti caldi** — *Pasticciotti caudi* | Galatina | Consegna a tempo in motorino: il bar, poi nonna Ìa, che rivela il vero obiettivo di Spada. |
-| 1 | **La cappella di San Paolo** — *Lu santu de le tarante* | Galatina → Masseria Li Ragni | Padre Vito racconta delle tarantate; Uccio recupera di notte il registro rubato. |
+| 1 | **Pasticciotti caldi** — *Pasticciotti caudi* | Galatina | Consegna a tempo in motorino: il bar, poi nonna Tetta, che rivela il vero obiettivo di Spada. |
+| 1 | **La cappella di San Paolo** — *Lu santu de le tarante* | Galatina → Masseria Li Fiacchi | Padre Vito racconta delle tarantate; Uccio recupera di notte il registro rubato. |
 | **2** | **La notte dei diavoli** — *La notte de li diauli* | Soleto → Corigliano d'Otranto | A mezzanotte sotto la Guglia incontra Ninetta; la protegge dai sicari. |
 | 2 | **Pizzica a Melpignano** — *Pizzica e tamburrieddhi* | Melpignano | Durante la festa ferma Lu Scarpone e gli prende il libro dei conti. |
 | 2 | **La cava** — *La cava de petra* | Cutrofiano → cava → Corigliano | Ruba il furgone col carico di Spada: dentro ci sono i progetti del resort. |

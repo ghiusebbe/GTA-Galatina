@@ -12,7 +12,7 @@
   "requires": [
     "c1_02_pasticciotti"
   ],
-  "summary": "Dalla Cappella di San Paolo è sparito il registro con i nomi delle terre donate alla parrocchia. Lo hanno preso i Ragni.",
+  "summary": "Dalla Cappella di San Paolo è sparito il registro con i nomi delle terre donate alla parrocchia. Lo hanno preso Li Fiacchi.",
   "steps": [
     {
       "type": "setHour",
@@ -51,14 +51,14 @@
         },
         {
           "speaker": "Padre Vito",
-          "text": "L'hanno portato alla Masseria Li Ragni, sulla strada per Soleto. Vai, e che il Santo ti protegga."
+          "text": "L'hanno portato alla Masseria Li Fiacchi, sulla strada per Soleto. Vai, e che il Santo ti protegga."
         }
       ]
     },
     {
       "type": "goto",
-      "text": "Raggiungi la Masseria Li Ragni",
-      "poi": "masseria_li_ragni",
+      "text": "Raggiungi la Masseria Li Fiacchi",
+      "poi": "masseria_li_fiacchi",
       "radius": 18,
       "offset": {
         "x": 0,
@@ -73,7 +73,7 @@
     {
       "type": "spawnPeds",
       "tag": "guardie",
-      "poi": "masseria_li_ragni",
+      "poi": "masseria_li_fiacchi",
       "count": 4,
       "behaviour": "hostile",
       "weapon": 346,
@@ -102,7 +102,7 @@
     {
       "type": "goto",
       "text": "Prendi il registro dalla masseria",
-      "poi": "masseria_li_ragni",
+      "poi": "masseria_li_fiacchi",
       "radius": 3,
       "offset": {
         "x": 0,
@@ -117,7 +117,7 @@
     {
       "type": "spawnPeds",
       "tag": "rinforzi",
-      "poi": "masseria_li_ragni",
+      "poi": "masseria_li_fiacchi",
       "count": 3,
       "behaviour": "hostile",
       "weapon": 350,
