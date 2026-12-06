@@ -1,0 +1,120 @@
+{
+  "id": "c4_01_mesciu_ninu",
+  "chapter": 4,
+  "title": "Le bionde di Mesciu Ninu",
+  "dialectTitle": "Le biondi de Mesciu Ninu",
+  "giver": "Mesciu Ninu",
+  "startPoi": "gallipoli_porto",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c3_01_barocco"
+  ],
+  "summary": "Al porto di Gallipoli, un vecchio pescatore sa tutto dei motoscafi di Spada. Ma prima vuole essere sicuro di te.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 6,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "gallipoli_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 32
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Lu nipote de Cosimo... Lu pasticciottu de tu ziu è l'unica cosa onesta ca nc'ete a Galatina.",
+          "it": "Il nipote di Cosimo... Il pasticciotto di tuo zio è l'unica cosa onesta che c'è a Galatina."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Iu fazzia le bionde, sine. Ma poi aggiu smisu. Spada no.",
+          "it": "Io facevo le sigarette di contrabbando, sì. Ma poi ho smesso. Spada no."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Li uagnoni soi stannu a lu mercatu de lu pesce e se pijanu lu pizzu de li pescatori. Falli scappare e te cuntu tuttu.",
+          "it": "I suoi ragazzi stanno al mercato del pesce e prendono il pizzo dai pescatori. Falli scappare e ti racconto tutto."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai al mercato del pesce",
+      "poi": "gallipoli_mercato",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": -6
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "pizzo",
+      "poi": "gallipoli_mercato",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 336,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "pizzo",
+      "text": "Caccia gli esattori dal mercato"
+    },
+    {
+      "type": "goto",
+      "text": "Torna da Mesciu Ninu",
+      "poi": "gallipoli_porto",
+      "radius": 5,
+      "offset": {
+        "x": 0,
+        "y": -6
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Bravu. Allora sienti: stanotte nu motoscafu arriva a Porto Selvaggio, sotto la pineta.",
+          "it": "Bravo. Allora senti: stanotte un motoscafo arriva a Porto Selvaggio, sotto la pineta."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Iu vegnu cu tie. Aggiu cunti da sistemare.",
+          "it": "Io vengo con te. Ho dei conti da sistemare."
+        }
+      ]
+    }
+  ],
+  "reward": 800,
+  "outro": "Il mare di Gallipoli è calmo. Troppo calmo."
+}

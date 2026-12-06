@@ -1,0 +1,161 @@
+{
+  "id": "c1_02_pasticciotti",
+  "chapter": 1,
+  "title": "Pasticciotti caldi",
+  "dialectTitle": "Pasticciotti caudi",
+  "giver": "Zio Cosimo",
+  "startPoi": "galatina_pasticceria",
+  "startOffset": {
+    "x": 3,
+    "y": -6
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Consegna i pasticciotti appena sfornati prima che si raffreddino: il bar e la nonna aspettano.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 7,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo",
+      "poi": "galatina_pasticceria",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": -4
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Lu pasticciottu se mangia caudu, cu la crema ca te brucia la lingua. Sennò nu è pasticciottu.",
+          "it": "Il pasticciotto si mangia caldo, con la crema che ti brucia la lingua. Altrimenti non è un pasticciotto."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Pija lu motorinu. Prima lu bar, poi la nonna Ìa. Spicciate!",
+          "it": "Prendi il motorino. Prima il bar, poi nonna Ìa. Sbrigati!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "motorino",
+      "poi": "galatina_pasticceria",
+      "model": 462,
+      "offset": {
+        "x": 6,
+        "y": -7
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "motorino",
+      "text": "Sali sul motorino"
+    },
+    {
+      "type": "timer",
+      "seconds": 150
+    },
+    {
+      "type": "deliver",
+      "text": "Porta i pasticciotti al Bar Sport",
+      "poi": "galatina_bar",
+      "radius": 6,
+      "offset": {
+        "x": 0,
+        "y": -7
+      },
+      "vehicleTag": "motorino"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "barista",
+      "poi": "galatina_bar",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -5
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 7
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Barista",
+          "text": "Uè, finalmente! Lu caffè cu lu pasticciottu, comu Diu cumanda.",
+          "it": "Ehi, finalmente! Il caffè col pasticciotto, come Dio comanda."
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Ora vai da nonna Ìa",
+      "poi": "galatina_casa_nonna",
+      "radius": 6,
+      "offset": {
+        "x": -7,
+        "y": 0
+      },
+      "vehicleTag": "motorino"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "nonna",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 0
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 39
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Ìa",
+          "text": "Uccio beddhu! Fatte vidire... sinti siccu comu nu chiou!",
+          "it": "Uccio bello! Fatti vedere... sei magro come un chiodo!"
+        },
+        {
+          "speaker": "Nonna Ìa",
+          "text": "Lu Cosimo nu te dice tuttu. Spada nu vole la pasticceria: vole la terra nostra a Porto Selvaggio.",
+          "it": "Cosimo non ti dice tutto. Spada non vuole la pasticceria: vuole la nostra terra a Porto Selvaggio."
+        },
+        {
+          "speaker": "Nonna Ìa",
+          "text": "Pàssa de la cappella de San Paulu. Padre Vito te cerca.",
+          "it": "Passa dalla cappella di San Paolo. Padre Vito ti cerca."
+        }
+      ]
+    }
+  ],
+  "reward": 150,
+  "outro": "Consegne fatte. La crema era ancora calda: la reputazione della famiglia è salva."
+}

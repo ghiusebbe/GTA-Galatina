@@ -1,0 +1,170 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Salento.World
+{
+    /// <summary>
+    /// Accumula geometria semplice (box, cilindri, coni, quad) e la trasforma in pochi Mesh grandi,
+    /// uno per materiale, così migliaia di casette costano pochissime draw call.
+    /// </summary>
+    public class MeshBuilder
+    {
+        public readonly List<Vector3> vertices = new List<Vector3>();
+        public readonly List<Vector3> normals = new List<Vector3>();
+        public readonly List<Vector2> uvs = new List<Vector2>();
+        public readonly List<int> triangles = new List<int>();
+
+        public int VertexCount => vertices.Count;
+
+        public void Clear()
+        {
+            vertices.Clear(); normals.Clear(); uvs.Clear(); triangles.Clear();
+        }
+
+        public void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float uvScale = 0.25f)
+        {
+            // a-b-c-d in senso orario visto dal lato della normale; normale = (b-a) x (d-a)
+            Vector3 n = Vector3.Cross(b - a, d - a).normalized;
+            int i = vertices.Count;
+            vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
+            normals.Add(n); normals.Add(n); normals.Add(n); normals.Add(n);
+            float w = (b - a).magnitude * uvScale, h = (d - a).magnitude * uvScale;
+            uvs.Add(new Vector2(0, 0)); uvs.Add(new Vector2(w, 0)); uvs.Add(new Vector2(w, h)); uvs.Add(new Vector2(0, h));
+            // ordine orario visto dal lato della normale (convenzione di Unity per le facce frontali)
+            triangles.Add(i); triangles.Add(i + 1); triangles.Add(i + 3);
+            triangles.Add(i + 1); triangles.Add(i + 2); triangles.Add(i + 3);
+        }
+
+        /// <summary>Box orientato: centro della base, dimensioni (larghezza X, altezza Y, profondità Z), rotazione attorno a Y.</summary>
+        public void AddBox(Vector3 baseCenter, Vector3 size, float yawDeg, bool bottom = false)
+        {
+            Quaternion r = Quaternion.Euler(0, yawDeg, 0);
+            float hx = size.x * 0.5f, hz = size.z * 0.5f, h = size.y;
+            System.Func<float, float, float, Vector3> P = (x, y, z) => baseCenter + r * new Vector3(x, y, z);
+
+            Vector3 b0 = P(-hx, 0, -hz), b1 = P(hx, 0, -hz), b2 = P(hx, 0, hz), b3 = P(-hx, 0, hz);
+            Vector3 t0 = P(-hx, h, -hz), t1 = P(hx, h, -hz), t2 = P(hx, h, hz), t3 = P(-hx, h, hz);
+
+            AddQuad(b0, t0, t1, b1); // sud
+            AddQuad(b1, t1, t2, b2); // est
+            AddQuad(b2, t2, t3, b3); // nord
+            AddQuad(b3, t3, t0, b0); // ovest
+            AddQuad(t0, t3, t2, t1); // tetto
+            if (bottom)
+                AddQuad(b0, b1, b2, b3);
+        }
+
+        public void AddCylinder(Vector3 baseCenter, float radius, float height, int segments = 10, float topRadius = -1f, bool cap = true)
+        {
+            if (topRadius < 0f) topRadius = radius;
+            for (int s = 0; s < segments; s++)
+            {
+                float a0 = s * Mathf.PI * 2f / segments, a1 = (s + 1) * Mathf.PI * 2f / segments;
+                Vector3 d0 = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)), d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1));
+                Vector3 b0 = baseCenter + d0 * radius, b1 = baseCenter + d1 * radius;
+                Vector3 t0 = baseCenter + d0 * topRadius + Vector3.up * height, t1 = baseCenter + d1 * topRadius + Vector3.up * height;
+                if (topRadius > 0.001f)
+                    AddQuad(b0, t0, t1, b1);
+                else
+                    AddTriangle(b0, t0, b1);
+                if (cap && topRadius > 0.001f)
+                    AddTriangle(baseCenter + Vector3.up * height, t1, t0);
+            }
+        }
+
+        public void AddTriangle(Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 n = Vector3.Cross(b - a, c - a).normalized;
+            int i = vertices.Count;
+            vertices.Add(a); vertices.Add(b); vertices.Add(c);
+            normals.Add(n); normals.Add(n); normals.Add(n);
+            uvs.Add(new Vector2(a.x, a.z) * 0.1f); uvs.Add(new Vector2(b.x, b.z) * 0.1f); uvs.Add(new Vector2(c.x, c.z) * 0.1f);
+            triangles.Add(i); triangles.Add(i + 1); triangles.Add(i + 2);
+        }
+
+        /// <summary>Striscia piatta lungo una polilinea (strade, muretti a terra, marciapiedi).</summary>
+        public void AddRibbon(IList<Vector3> points, float width, float y)
+        {
+            for (int i = 0; i < points.Count - 1; i++)
+            {
+                Vector3 a = points[i], b = points[i + 1];
+                a.y = y; b.y = y;
+                Vector3 dir = (b - a);
+                if (dir.sqrMagnitude < 0.0001f) continue;
+                Vector3 side = Vector3.Cross(Vector3.up, dir.normalized) * (width * 0.5f);
+                // piccolo prolungamento per chiudere i giunti
+                Vector3 ext = dir.normalized * (width * 0.5f);
+                Vector3 a2 = a - (i == 0 ? Vector3.zero : ext), b2 = b + (i == points.Count - 2 ? Vector3.zero : ext);
+                AddQuad(a2 - side, b2 - side, b2 + side, a2 + side, 0.1f);
+            }
+        }
+
+        public Mesh ToMesh(string name)
+        {
+            var mesh = new Mesh { name = name };
+            if (vertices.Count > 65000)
+                mesh.indexFormat = IndexFormat.UInt32;
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+    }
+
+    /// <summary>Un MeshBuilder per materiale; crea GameObject a blocchi quando la mesh diventa troppo grande.</summary>
+    public class MeshBatcher
+    {
+        readonly Transform m_parent;
+        readonly string m_name;
+        readonly bool m_addCollider;
+        readonly Dictionary<Material, MeshBuilder> m_builders = new Dictionary<Material, MeshBuilder>();
+        int m_chunkCounter;
+
+        public const int MaxVerticesPerChunk = 60000;
+
+        public MeshBatcher(Transform parent, string name, bool addCollider)
+        {
+            m_parent = parent;
+            m_name = name;
+            m_addCollider = addCollider;
+        }
+
+        public MeshBuilder Get(Material mat)
+        {
+            if (!m_builders.TryGetValue(mat, out var b))
+            {
+                b = new MeshBuilder();
+                m_builders[mat] = b;
+            }
+            else if (b.VertexCount > MaxVerticesPerChunk)
+            {
+                FlushOne(mat, b);
+            }
+            return b;
+        }
+
+        void FlushOne(Material mat, MeshBuilder b)
+        {
+            if (b.VertexCount == 0) return;
+            var go = new GameObject($"{m_name}_{mat.name}_{m_chunkCounter++}");
+            go.transform.SetParent(m_parent, false);
+            go.isStatic = true;
+            var mesh = b.ToMesh(go.name);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            if (m_addCollider)
+                go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            b.Clear();
+        }
+
+        public void Flush()
+        {
+            foreach (var kv in m_builders)
+                FlushOne(kv.Key, kv.Value);
+        }
+    }
+}

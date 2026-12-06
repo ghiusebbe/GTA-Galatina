@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Salento.Missions
+{
+    // Le missioni sono file JSON in Resources/Salento/missions (uno per missione).
+    // Formato documentato in Docs/Salento/MISSIONI.md.
+
+    [Serializable]
+    public class DialogueLine
+    {
+        public string speaker;
+        public string text;
+        /// <summary>Traduzione in italiano quando la battuta è in dialetto (mostrata sotto, più piccola).</summary>
+        public string it;
+        public float duration = 0f; // 0 = calcolata dalla lunghezza del testo
+    }
+
+    [Serializable]
+    public class MissionStep
+    {
+        /// <summary>
+        /// dialogue, goto, spawnVehicle, enterVehicle, deliver, spawnPeds, killAll, protect, escape,
+        /// wait, timer, clearTimer, setHour, giveWeapon, despawn, message
+        /// </summary>
+        public string type;
+        /// <summary>Obiettivo mostrato in alto sullo schermo.</summary>
+        public string text;
+
+        public string poi;
+        public Vector2 offset;
+        public float radius = 6f;
+        public float heading;
+
+        /// <summary>Etichetta con cui ritrovare veicoli/personaggi creati dalla missione.</summary>
+        public string tag;
+        /// <summary>Id modello di San Andreas (veicolo o personaggio). -1 = casuale.</summary>
+        public int model = -1;
+        public List<int> models = new List<int>();
+        public int count = 1;
+        /// <summary>Id modello dell'arma (es. 350 = lupara, 336 = mazza). -1 = nessuna.</summary>
+        public int weapon = -1;
+        /// <summary>Per spawnPeds: "hostile" (attaccano), "ally" (ti seguono), "idle" (stanno fermi).</summary>
+        public string behaviour = "idle";
+        /// <summary>Se true e il personaggio/veicolo con questo tag viene distrutto, la missione fallisce.</summary>
+        public bool mustSurvive;
+
+        /// <summary>Per goto/deliver: bisogna arrivare a bordo del veicolo con questo tag.</summary>
+        public string vehicleTag;
+        /// <summary>Durata (wait), limite di tempo (timer).</summary>
+        public float seconds;
+        public int hour = -1;
+        public int minute;
+
+        public List<DialogueLine> lines = new List<DialogueLine>();
+    }
+
+    [Serializable]
+    public class MissionData
+    {
+        public string id;
+        public int chapter;
+        public string title;
+        /// <summary>Titolo in dialetto, mostrato sotto quello italiano.</summary>
+        public string dialectTitle;
+        /// <summary>Chi dà la missione (mostrato sulla mappa e nel diario).</summary>
+        public string giver;
+        /// <summary>Dove si attiva la missione.</summary>
+        public string startPoi;
+        public Vector2 startOffset;
+        public List<string> requires = new List<string>();
+        /// <summary>Breve riassunto per il diario.</summary>
+        public string summary;
+        public List<MissionStep> steps = new List<MissionStep>();
+        public int reward;
+        /// <summary>Testo finale mostrato al completamento.</summary>
+        public string outro;
+    }
+}

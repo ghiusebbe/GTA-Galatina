@@ -1,0 +1,347 @@
+using System.Collections.Generic;
+using Salento.Geo;
+using UnityEngine;
+
+namespace Salento.World
+{
+    /// <summary>
+    /// Costruisce la mappa del Salento a runtime partendo da Resources/Salento/world.json.
+    /// Nessun file di San Andreas viene usato per il mondo: terra, mare, strade, paesi e monumenti
+    /// sono generati qui. Personaggi, veicoli e armi continuano invece a venire dai file del gioco
+    /// originale (servono per far girare il motore SanAndreasUnity).
+    /// </summary>
+    [DefaultExecutionOrder(-500)]
+    public class SalentoWorld : MonoBehaviour
+    {
+        public static SalentoWorld Instance { get; private set; }
+
+        [Tooltip("Sovrascrive la scala del JSON se > 0")]
+        public float mapScaleOverride = 0f;
+        [Tooltip("Numero di uliveti sparsi nelle campagne")]
+        public int oliveGroves = 500;
+        [Tooltip("Percentuale di ulivi secchi (Xylella)")]
+        [Range(0f, 1f)] public float deadOliveRatio = 0.3f;
+        public bool buildOnAwake = true;
+        public int seed = 1745; // seme per la generazione procedurale (stesso seme = stessa mappa)
+
+        public SalentoWorldData Data { get; private set; }
+        public GeoProjection Projection { get; private set; }
+        public SalentoMaterials Materials { get; private set; }
+        public bool IsBuilt { get; private set; }
+
+        /// <summary>Costa scalata nel piano XZ (x, z).</summary>
+        public List<Vector2> Coast2D { get; } = new List<Vector2>();
+        /// <summary>Polilinee delle strade extraurbane (piano XZ) con la loro larghezza.</summary>
+        public List<(RoadData road, List<Vector2> line)> Roads2D { get; } = new List<(RoadData, List<Vector2>)>();
+
+        readonly Dictionary<string, Vector3> m_townCenters = new Dictionary<string, Vector3>();
+        readonly Dictionary<string, Vector3> m_poiPositions = new Dictionary<string, Vector3>();
+        readonly Dictionary<string, Quaternion> m_poiRotations = new Dictionary<string, Quaternion>();
+
+        Transform m_root;
+        System.Random m_rng;
+
+        void Awake()
+        {
+            Instance = this;
+            if (buildOnAwake)
+                Build();
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        // ------------------------------------------------------------------ API pubblica
+
+        public Vector3 GetTownCenter(string townId) =>
+            m_townCenters.TryGetValue(townId, out var p) ? p : throw new KeyNotFoundException($"Città '{townId}' non trovata");
+
+        public bool TryGetPoi(string id, out Vector3 position, out Quaternion rotation)
+        {
+            rotation = Quaternion.identity;
+            if (m_poiPositions.TryGetValue(id, out position))
+            {
+                m_poiRotations.TryGetValue(id, out rotation);
+                return true;
+            }
+            if (m_townCenters.TryGetValue(id, out position))
+                return true;
+            return false;
+        }
+
+        public Vector3 GetPoi(string id) =>
+            TryGetPoi(id, out var p, out _) ? p : throw new KeyNotFoundException($"POI '{id}' non trovato");
+
+        public bool IsOnLand(Vector3 p) => PolygonUtil.Contains(Coast2D, new Vector2(p.x, p.z));
+
+        /// <summary>Città più vicina (per l'HUD: "Galatina", "Lecce"...).</summary>
+        public TownData GetNearestTown(Vector3 p, out float distance)
+        {
+            TownData best = null;
+            distance = float.MaxValue;
+            foreach (var t in Data.towns)
+            {
+                float d = Vector3.Distance(p, m_townCenters[t.id]);
+                if (d < distance) { distance = d; best = t; }
+            }
+            return best;
+        }
+
+        // ------------------------------------------------------------------ costruzione
+
+        public void Build()
+        {
+            if (IsBuilt) return;
+            Instance = this;
+
+            Data = SalentoWorldData.LoadFromResources();
+            float scale = mapScaleOverride > 0 ? mapScaleOverride : Data.mapScale;
+            Projection = new GeoProjection(Data.origin.lat, Data.origin.lon, scale);
+            Materials = new SalentoMaterials();
+            m_rng = new System.Random(seed);
+
+            m_root = new GameObject("Salento").transform;
+            m_root.SetParent(transform, false);
+
+            foreach (var ll in Data.coastline)
+            {
+                var w = Projection.ToWorld(ll);
+                Coast2D.Add(new Vector2(w.x, w.z));
+            }
+
+            foreach (var t in Data.towns)
+                m_townCenters[t.id] = Projection.ToWorld(t.lat, t.lon);
+
+            ResolvePois();
+            BuildLandAndSea();
+            BuildRoads();
+
+            var buildings = new MeshBatcher(m_root, "Edifici", true);
+            var props = new MeshBatcher(m_root, "Dettagli", false);
+
+            foreach (var t in Data.towns)
+                TownGenerator.Build(this, t, m_townCenters[t.id], buildings, props, Materials, Hash(t.id));
+
+            foreach (var poi in Data.pois)
+                if (!string.IsNullOrEmpty(poi.landmark))
+                    LandmarkBuilder.Build(this, poi, m_poiPositions[poi.id], m_poiRotations[poi.id], buildings, props, Materials);
+
+            CountrysideGenerator.Build(this, buildings, props, Materials, m_rng, oliveGroves, deadOliveRatio);
+
+            buildings.Flush();
+            props.Flush();
+
+            IsBuilt = true;
+            Debug.Log($"[Salento] Mappa '{Data.name}' generata: {Data.towns.Count} paesi, {Data.roads.Count} strade, {Data.pois.Count} luoghi, scala {scale}");
+        }
+
+        void ResolvePois()
+        {
+            foreach (var poi in Data.pois)
+            {
+                Vector3 p;
+                if (!string.IsNullOrEmpty(poi.town))
+                {
+                    var town = Data.GetTown(poi.town);
+                    Vector3 c = Projection.ToWorld(town.lat, town.lon);
+                    Vector2 local = poi.offset;
+                    if (poi.lat != 0 || poi.lon != 0)
+                        local += Projection.RealMetersBetween(town.lat, town.lon, poi.lat, poi.lon); // scala urbana 1:1
+                    p = c + new Vector3(local.x, 0, local.y);
+                }
+                else
+                {
+                    p = Projection.ToWorld(poi.lat, poi.lon) + new Vector3(poi.offset.x, 0, poi.offset.y);
+                }
+
+                Quaternion rot = Quaternion.Euler(0, poi.heading, 0);
+
+                // porti: agganciati alla costa e orientati verso il mare; il resto: spinto dentro terra
+                var p2 = new Vector2(p.x, p.z);
+                bool onLand = PolygonUtil.Contains(Coast2D, p2);
+                if (poi.landmark == "porto" || !onLand)
+                {
+                    Vector2 edge = PolygonUtil.ClosestPointOnPolygonEdge(Coast2D, p2, out Vector2 inward);
+                    if (poi.landmark == "porto")
+                    {
+                        p2 = edge + inward * 4f;
+                        rot = Quaternion.LookRotation(new Vector3(-inward.x, 0, -inward.y));
+                    }
+                    else
+                    {
+                        p2 = edge + inward * (poi.clearRadius + 10f);
+                    }
+                    p = new Vector3(p2.x, 0, p2.y);
+                }
+
+                m_poiPositions[poi.id] = p;
+                m_poiRotations[poi.id] = rot;
+            }
+        }
+
+        void BuildLandAndSea()
+        {
+            // terra: poligono della costa triangolato
+            var mb = new MeshBuilder();
+            foreach (var v in Coast2D)
+            {
+                mb.vertices.Add(new Vector3(v.x, 0, v.y));
+                mb.normals.Add(Vector3.up);
+                mb.uvs.Add(v * 0.05f);
+            }
+            mb.triangles.AddRange(PolygonUtil.Triangulate(Coast2D));
+
+            var land = new GameObject("Terra");
+            land.transform.SetParent(m_root, false);
+            land.isStatic = true;
+            var mesh = mb.ToMesh("Terra");
+            land.AddComponent<MeshFilter>().sharedMesh = mesh;
+            land.AddComponent<MeshRenderer>().sharedMaterial = Materials.TerraRossa;
+            land.AddComponent<MeshCollider>().sharedMesh = mesh;
+
+            // bordo della costa: scogliera bassa (dà spessore alla terra vista dal mare)
+            var cliff = new MeshBuilder();
+            for (int i = 0, j = Coast2D.Count - 1; i < Coast2D.Count; j = i++)
+            {
+                Vector3 a = new Vector3(Coast2D[j].x, 0, Coast2D[j].y), b = new Vector3(Coast2D[i].x, 0, Coast2D[i].y);
+                cliff.AddQuad(a + Vector3.down * 4f, a, b, b + Vector3.down * 4f);
+                cliff.AddQuad(b + Vector3.down * 4f, b, a, a + Vector3.down * 4f);
+            }
+            var cliffGo = new GameObject("Costa");
+            cliffGo.transform.SetParent(m_root, false);
+            cliffGo.AddComponent<MeshFilter>().sharedMesh = cliff.ToMesh("Costa");
+            cliffGo.AddComponent<MeshRenderer>().sharedMaterial = Materials.Tufo;
+
+            // mare: piano trasparente + fondale con collider (per non cadere nel vuoto)
+            Bounds bounds = new Bounds(Vector3.zero, Vector3.zero);
+            foreach (var v in Coast2D) bounds.Encapsulate(new Vector3(v.x, 0, v.y));
+            float size = Mathf.Max(bounds.size.x, bounds.size.z) + 6000f;
+
+            var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            sea.name = "Mare";
+            sea.transform.SetParent(m_root, false);
+            sea.transform.position = new Vector3(bounds.center.x, -0.6f, bounds.center.z);
+            sea.transform.localScale = new Vector3(size / 10f, 1, size / 10f);
+            SafeDestroy(sea.GetComponent<Collider>());
+            sea.GetComponent<MeshRenderer>().sharedMaterial = Materials.Mare;
+
+            var seabed = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            seabed.name = "Fondale";
+            seabed.transform.SetParent(m_root, false);
+            seabed.transform.position = new Vector3(bounds.center.x, -3.5f, bounds.center.z);
+            seabed.transform.localScale = new Vector3(size, 1f, size);
+            seabed.GetComponent<MeshRenderer>().sharedMaterial = Materials.Fondale;
+
+            // confine nord della mappa (la provincia continua verso Brindisi, ma qui finisce il gioco)
+            var walls = new GameObject("Confini");
+            walls.transform.SetParent(m_root, false);
+            float n = bounds.max.z;
+            var wall = walls.AddComponent<BoxCollider>();
+            wall.center = new Vector3(bounds.center.x, 50f, n + 5f);
+            wall.size = new Vector3(bounds.size.x + 200f, 100f, 10f);
+        }
+
+        void BuildRoads()
+        {
+            var batch = new MeshBatcher(m_root, "Strade", false);
+            foreach (var road in Data.roads)
+            {
+                var pts = new List<Vector3>();
+                foreach (var id in road.towns)
+                {
+                    if (!TryGetPoi(id, out var p, out _))
+                    {
+                        Debug.LogWarning($"[Salento] Strada {road.id}: tappa '{id}' sconosciuta");
+                        continue;
+                    }
+                    pts.Add(p);
+                }
+                var line = Curvify(pts, Hash(road.id));
+                var line2 = new List<Vector2>(line.Count);
+                foreach (var p in line) line2.Add(new Vector2(p.x, p.z));
+                Roads2D.Add((road, line2));
+
+                Material mat = road.kind == "sterrata" ? Materials.Sterrato : Materials.Asfalto;
+                batch.Get(mat).AddRibbon(line, road.width, 0.04f);
+            }
+            batch.Flush();
+        }
+
+        /// <summary>Aggiunge curve morbide fra le tappe: le strade salentine non sono mai dritte (o quasi).</summary>
+        List<Vector3> Curvify(List<Vector3> pts, int hash)
+        {
+            var result = new List<Vector3>();
+            for (int i = 0; i < pts.Count - 1; i++)
+            {
+                Vector3 a = pts[i], b = pts[i + 1];
+                float len = Vector3.Distance(a, b);
+                int steps = Mathf.Max(2, Mathf.CeilToInt(len / 120f));
+                Vector3 side = Vector3.Cross(Vector3.up, (b - a).normalized);
+                for (int s = 0; s < steps; s++)
+                {
+                    float t = (float)s / steps;
+                    float wobble = (Mathf.PerlinNoise(hash * 0.013f + i * 3.1f, t * 3f) - 0.5f) * Mathf.Min(len * 0.12f, 250f);
+                    wobble *= Mathf.Sin(t * Mathf.PI); // zero agli estremi
+                    result.Add(Vector3.Lerp(a, b, t) + side * wobble);
+                }
+            }
+            if (pts.Count > 0) result.Add(pts[pts.Count - 1]);
+            return result;
+        }
+
+        // ------------------------------------------------------------------ utilità per i generatori
+
+        public float DistanceToNearestRoad(Vector2 p, out RoadData road)
+        {
+            float best = float.MaxValue;
+            road = null;
+            foreach (var entry in Roads2D)
+            {
+                float d = PolygonUtil.DistanceToPolyline(entry.line, p) - entry.road.width * 0.5f;
+                if (d < best) { best = d; road = entry.road; }
+            }
+            return best;
+        }
+
+        public bool IsInsidePoiClearance(Vector2 p, float margin = 0f)
+        {
+            foreach (var poi in Data.pois)
+            {
+                var c = m_poiPositions[poi.id];
+                if ((new Vector2(c.x, c.z) - p).magnitude < poi.clearRadius + margin)
+                    return true;
+            }
+            return false;
+        }
+
+        public bool IsInsideAnyTown(Vector2 p, float margin = 0f)
+        {
+            foreach (var t in Data.towns)
+            {
+                var c = m_townCenters[t.id];
+                if ((new Vector2(c.x, c.z) - p).magnitude < t.radius + margin)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Destroy a runtime, DestroyImmediate nell'editor (anteprima della mappa).</summary>
+        public static void SafeDestroy(Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
+
+        public static int Hash(string s)
+        {
+            unchecked
+            {
+                int h = 23;
+                foreach (char ch in s) h = h * 31 + ch;
+                return h & 0x7fffffff;
+            }
+        }
+    }
+}

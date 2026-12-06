@@ -1,0 +1,138 @@
+{
+  "id": "c6_02_san_paolo",
+  "chapter": 6,
+  "title": "Il 29 di giugno",
+  "dialectTitle": "Lu vintinove de giugnu",
+  "giver": "Zio Cosimo",
+  "startPoi": "galatina_piazza",
+  "startOffset": {
+    "x": 0,
+    "y": -8
+  },
+  "requires": [
+    "c6_01_leuca"
+  ],
+  "summary": "È la festa dei Santi Pietro e Paolo. Galatina balla. Torna dove tutto è cominciato.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 21,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "nonna",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 39
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 44
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": 9
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 40
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "prete",
+      "poi": "galatina_cappella",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -7,
+        "y": 0
+      },
+      "heading": 90,
+      "mustSurvive": false,
+      "model": 68
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 8,
+        "y": 2
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 32
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "La pasticceria ete ancora nostra. E stanotte li pasticciotti sunu gratis pe tutti!",
+          "it": "La pasticceria è ancora nostra. E stanotte i pasticciotti sono gratis per tutti!"
+        },
+        {
+          "speaker": "Nonna Ìa",
+          "text": "Uccio, beddhu miu. Lu santu t'à fattu la grazia. Moi balla, ca la pizzica cura tuttu.",
+          "it": "Uccio, bello mio. Il santo ti ha fatto la grazia. Ora balla, che la pizzica cura tutto."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "La pineta di Porto Selvaggio resterà di tutti. Il registro è tornato al suo posto."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "E iu tornu a pescare. Pesci veri, stavolta.",
+          "it": "E io torno a pescare. Pesci veri, stavolta."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Allora, torinese? Riparti?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Iu? Iu restu. Quai nc'ete tantu de fare.",
+          "it": "Io? Io resto. Qui c'è tanto da fare."
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "text": "FINE — Grazie per aver giocato",
+      "seconds": 5
+    }
+  ],
+  "reward": 0,
+  "outro": "Le storie della Terra d'Otranto continuano... (aggiungi nuove missioni in Resources/Salento/missions)"
+}

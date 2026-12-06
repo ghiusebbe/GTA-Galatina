@@ -1,0 +1,173 @@
+{
+  "id": "c3_01_barocco",
+  "chapter": 3,
+  "title": "Barocco e carte bollate",
+  "dialectTitle": "Carte e barocco",
+  "giver": "Ninetta",
+  "startPoi": "lecce_santoronzo",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c2_03_cava"
+  ],
+  "summary": "Entra nello studio dell'avvocato Carrozzo a Lecce e prendi le carte del resort. Poi scappa fino a Porta Napoli.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 13,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta",
+      "poi": "lecce_santoronzo",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 8,
+        "y": -20
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Lecce, la Firenze del Sud. Tutta pietra leccese: morbida da scolpire, dura da dimenticare."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Carrozzo pranza sempre all'una e mezza. Hai venti minuti, prima che torni. Lo studio è dietro la piazza."
+        }
+      ]
+    },
+    {
+      "type": "timer",
+      "seconds": 200
+    },
+    {
+      "type": "goto",
+      "text": "Entra nello studio dell'avvocato Carrozzo",
+      "poi": "lecce_studio_avvocato",
+      "radius": 4,
+      "offset": {
+        "x": 0,
+        "y": -2
+      }
+    },
+    {
+      "type": "message",
+      "text": "Hai preso le carte del resort",
+      "seconds": 2
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "carrozzo",
+      "poi": "lecce_studio_avvocato",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -6,
+        "y": -10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 147
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "Fermo! Lei non sa con chi ha a che fare. Vigilanza!"
+        }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "vigilanza",
+      "poi": "lecce_studio_avvocato",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 10,
+        "y": -25
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "escape",
+      "tag": "vigilanza",
+      "text": "Seminali per i vicoli del centro",
+      "radius": 140
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi Porta Napoli",
+      "poi": "lecce_porta_napoli",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": -10
+      }
+    },
+    {
+      "type": "goto",
+      "text": "Porta le carte a Ninetta, davanti a Santa Croce",
+      "poi": "lecce_santa_croce",
+      "radius": 6,
+      "offset": {
+        "x": -14,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta2",
+      "poi": "lecce_santa_croce",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -14,
+        "y": 2
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Ecco: atti di compravendita firmati da 'proprietari' morti da vent'anni. E un nome: Mesciu Ninu, Gallipoli."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Era contrabbandiere negli anni Novanta, quando di notte arrivavano i motoscafi con le 'bionde'. Lui sa come Spada fa arrivare la merce."
+        }
+      ]
+    }
+  ],
+  "reward": 1500,
+  "outro": "Fine del Capitolo 3. La strada porta verso il mare: lo Ionio."
+}

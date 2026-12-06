@@ -1,0 +1,90 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Salento.Geo
+{
+    // Strutture dati lette da Resources/Salento/world.json con JsonUtility.
+    // JsonUtility non supporta dizionari né polimorfismo: per questo tutto è "piatto".
+
+    [Serializable]
+    public class LatLon
+    {
+        public double lat;
+        public double lon;
+    }
+
+    [Serializable]
+    public class TownData
+    {
+        public string id;
+        public string name;          // nome italiano
+        public string dialectName;   // nome in dialetto salentino (facoltativo)
+        public double lat;
+        public double lon;
+        /// <summary>Raggio dell'abitato in metri (scala reale, non scalata).</summary>
+        public float radius = 200f;
+        /// <summary>0..1: quanto è fitto il centro storico.</summary>
+        public float density = 0.7f;
+        /// <summary>true se la città si affaccia sul mare (genera un porticciolo).</summary>
+        public bool coastal;
+    }
+
+    [Serializable]
+    public class RoadData
+    {
+        public string id;
+        public string name;
+        /// <summary>"statale", "provinciale", "litoranea"</summary>
+        public string kind = "provinciale";
+        public float width = 9f;
+        /// <summary>Sequenza di città (id) attraversate dalla strada.</summary>
+        public List<string> towns = new List<string>();
+    }
+
+    [Serializable]
+    public class PoiData
+    {
+        public string id;
+        public string name;
+        /// <summary>Città di riferimento. Se impostata, la posizione è relativa al centro della città a scala reale.</summary>
+        public string town;
+        /// <summary>Se lat/lon != 0 vengono usate (relative alla città se 'town' è impostata).</summary>
+        public double lat;
+        public double lon;
+        /// <summary>Spostamento in metri (x = est, y = nord) rispetto al centro città o alla posizione lat/lon.</summary>
+        public Vector2 offset;
+        /// <summary>Tipo di edificio speciale: chiesa, basilica, guglia, castello, faro, stazione, pasticceria, masseria, porto, piazza, frantoio, cava, ""</summary>
+        public string landmark;
+        /// <summary>Raggio lasciato libero da edifici procedurali.</summary>
+        public float clearRadius = 14f;
+        /// <summary>Verso della facciata: 0 = sud, 90 = ovest, 180 = nord, 270 = est.</summary>
+        public float heading;
+    }
+
+    [Serializable]
+    public class SalentoWorldData
+    {
+        public string name;
+        /// <summary>Origine della proiezione (centro di Galatina).</summary>
+        public LatLon origin;
+        /// <summary>Scala geografica: 1 = dimensioni reali. Le città sono comunque generate a scala reale.</summary>
+        public float mapScale = 0.25f;
+        public string startPoi;
+        public List<LatLon> coastline = new List<LatLon>();
+        public List<TownData> towns = new List<TownData>();
+        public List<RoadData> roads = new List<RoadData>();
+        public List<PoiData> pois = new List<PoiData>();
+
+        public TownData GetTown(string id) => towns.Find(t => t.id == id);
+        public PoiData GetPoi(string id) => pois.Find(p => p.id == id);
+
+        public static SalentoWorldData LoadFromResources(string path = "Salento/world")
+        {
+            var textAsset = Resources.Load<TextAsset>(path);
+            if (textAsset == null)
+                throw new Exception($"Salento: file '{path}' non trovato in Resources");
+            return JsonUtility.FromJson<SalentoWorldData>(textAsset.text);
+        }
+    }
+}

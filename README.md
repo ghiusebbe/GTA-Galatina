@@ -1,93 +1,73 @@
+# Lu Mussu te la Taranta — Storie della Terra d'Otranto
 
-# San Andreas Unity
+*Titolo di lavoro.* Un gioco open-world ambientato nel **Salento**, con una storia salentina che parte da **Galatina**,
+costruito sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) (licenza MIT).
 
-<br>
+![Anteprima della mappa](Docs/Salento/mappa_anteprima.png)
 
-<div align="center">
-    <img src="https://i.imgur.com/aIojfPW.png" width="320" height="320">
-    <br>
-    <a href="https://discord.gg/p6jjud5"> <img src="https://img.shields.io/discord/454006273751515152.svg"></a>
-    &nbsp;
-    <a href="https://gtaforums.com/topic/912395-san-andreas-unity/"> <img src="http://i.imgur.com/Fatp2jZ.png" width="50" height="30"></a>
-    &nbsp;
-    <a href="https://www.youtube.com/channel/UCsslP7vqD06AMh6JlEy0pkg"> <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/YouTube_full-color_icon_%282017%29.svg/71px-YouTube_full-color_icon_%282017%29.svg.png" width="30" height="21"> </a>
-</div>
+## Cosa c'è
 
-<br>
+| | |
+|---|---|
+| **Mappa del Salento** | Generata a runtime da `world.json`: costa, 20 paesi (Galatina, Lecce, Gallipoli, Otranto, Leuca, Soleto...), statali e provinciali, uliveti (anche quelli seccati dalla Xylella), muretti a secco, pajare, monumenti (Guglia di Soleto, Faro di Leuca, castelli, chiese in pietra leccese). Distanze fra paesi in scala 1:4, paesi in scala 1:1. |
+| **Storia** | 13 missioni in 6 capitoli, da Galatina a Santa Maria di Leuca. Dialoghi in dialetto salentino con traduzione. Vedi [STORIA.md](Docs/Salento/STORIA.md). |
+| **Sistema missioni** | Missioni in JSON, senza scrivere codice: dialoghi, spostamenti, veicoli, nemici, alleati, timer, ora del giorno. Vedi [MISSIONI.md](Docs/Salento/MISSIONI.md). |
+| **HUD** | Nome del paese (anche in dialetto) quando ci entri, obiettivi con distanza e direzione, sottotitoli, soldi, diario (**J**). |
+| **Vie reali (opzionale)** | `Tools/osm_to_salento.py` importa strade ed edifici veri da OpenStreetMap (es. il centro di Galatina). |
 
-San Andreas Unity is an open source reimplementation of GTA San Andreas game engine in Unity.
+## Requisiti importanti
 
-This won't be a complete reimplementation, but the focus is on gameplay features, mutliplayer, and creating a framework which will allow easy game extending and unlimited modding possibilities.
+- **Unity 2020.3.26** (o 2020.3.x successiva).
+- Il motore usa ancora **personaggi, veicoli, armi, animazioni e suoni** dai file di *GTA San Andreas* per PC:
+  **serve una copia originale del gioco** (al primo avvio chiede la cartella). Il **mondo** (la mappa) invece è tutto nostro.
+  Per una versione pubblicabile andranno sostituiti con modelli propri: è il passo grosso della roadmap.
 
-For more information about the project, read this [wiki page](https://github.com/GTA-ASM/SanAndreasUnity/wiki/About-project).
+## Come provarlo
 
-When running for the first time, the game will ask you for path to GTA installation. You need to own GTA in order to play it.
+```bash
+git clone --recurse-submodules https://github.com/ghiusebbe/GTA-Galatina
+```
 
+1. Apri il progetto con Unity 2020.3.
+2. Menu **Salento → 1. Crea scena Salento** (crea `Assets/Scenes/Salento.unity`, la aggiunge alle Build Settings e al menu Start Game).
+3. Apri `Assets/Scenes/Startup.unity`, premi **Play**, indica la cartella di GTA San Andreas.
+4. **Start Game** → scegli **Salento** → **Start**. Si parte dalla stazione di Galatina: entra nella colonna gialla e premi **Y**.
 
-## Download
+Per guardare la mappa senza giocare: **Salento → 2. Anteprima mappa nell'editor**.
 
-Download it for [Windows](https://github.com/GTA-ASM/SanAndreasUnity/releases/download/v4.0/SanAndreasUnity-4.0-windows.zip), [Linux](https://github.com/GTA-ASM/SanAndreasUnity/releases/download/v4.0/SanAndreasUnity-4.0-linux.zip) or [Android](https://github.com/GTA-ASM/SanAndreasUnity/wiki/Running-on-Android).
+| Tasto | |
+|---|---|
+| **Y** | Inizia la missione (dentro la colonna gialla) |
+| **Spazio** | Salta la battuta di dialogo |
+| **J** | Diario delle missioni |
 
-The game is tested on Linux, Windows, Mac, and Android. It supports both Mono and IL2CPP scripting backends, so it can be built for any platform that Unity supports, provided that you can copy PC version of GTASA to target device.
+## Struttura
 
+```
+Assets/Salento/
+  Resources/Salento/world.json        ← la mappa: costa, paesi, strade, luoghi
+  Resources/Salento/missions/*.json   ← le missioni
+  Resources/Salento/towns/<id>.json   ← (opzionale) vie ed edifici reali da OpenStreetMap
+  Scripts/World/      generatori: terra e mare, paesi, campagna, monumenti, NavMesh
+  Scripts/Missions/   gestore missioni, marcatori, HUD, salvataggio
+  Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
+  Scripts/Editor/     menu "Salento" in Unity
+Tools/
+  validate_salento.py   controlla mappa e missioni
+  preview_map.py        disegna Docs/Salento/mappa_anteprima.png
+  osm_to_salento.py     importa un paese da OpenStreetMap
+Docs/Salento/          storia, formato delle missioni, roadmap
+```
 
-## Multiplayer
+Il codice originale di SanAndreasUnity è rimasto com'è (unica modifica: corretto l'indice dei game mode in `StartGameWindow.cs`).
 
-Game fully works in multiplayer. You can start the game as dedicated server, as a host (server & client at the same time), or you can connect to a server. This works on all supported platforms, which means you can start a host even on Android device.
+## Roadmap
 
-If you want to host a server, take a look at [command line instructions](https://github.com/GTA-ASM/SanAndreasUnity/wiki/Command-line) and [server administration](https://github.com/GTA-ASM/SanAndreasUnity/wiki/Server-administration).
+Vedi [ROADMAP.md](Docs/Salento/ROADMAP.md).
 
+## Licenze e crediti
 
-## Development setup
-
-- clone the project, including submodules: `git clone --depth 1 --recurse-submodules https://github.com/GTA-ASM/SanAndreasUnity`
-- open the project with Unity 2020.3.26 or newer
-- open startup scene located at Assets/Scenes/Startup.unity
-- press Play button
-
-
-## In-game controls
-
-Press Escape while in game to open pause menu. You'll see there a lot of utilities, and among them, there is a window which shows all controls.
-
-
-## Game modes
-
-Game can be extended through plugins/game modes in the form of C# DLLs. More info on [wiki](https://github.com/GTA-ASM/SanAndreasUnity/wiki/Plugins-(Game-modes)).
-
-
-## Contributing
-
-Join us on [discord](https://discord.gg/p6jjud5) to discuss about development.
-
-You can check out issues for [newcomers](https://github.com/GTA-ASM/SanAndreasUnity/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), issues related to [importing assets](https://github.com/GTA-ASM/SanAndreasUnity/issues?q=is%3Aissue+is%3Aopen+label%3Aimporting) from original game, or the [whole list](https://github.com/GTA-ASM/SanAndreasUnity/issues) of issues.
-
-Issues that are in focus right now are those with [high priority](https://github.com/GTA-ASM/SanAndreasUnity/issues?q=is%3Aissue+is%3Aopen+label%3Apriority%3Ahigh) label and those found in [milestones](https://github.com/GTA-ASM/SanAndreasUnity/milestones).
-
-
-## Screenshots
-
-![](https://cloud.githubusercontent.com/assets/557828/24571348/d964f098-1670-11e7-8759-0160dbf5bcb5.png)
-
-![](https://cloud.githubusercontent.com/assets/557828/24571349/d96b7c24-1670-11e7-997d-ae15913481f8.png)
-
-![](https://i.imgur.com/HX978mr.png)
-
-## Videos
-
-###
-
-[![](http://img.youtube.com/vi/PItR-0FF7JI/0.jpg)](https://www.youtube.com/watch?v=PItR-0FF7JI)
-
-###
-
-[![](http://img.youtube.com/vi/hnInLUbobI8/0.jpg)](https://www.youtube.com/watch?v=hnInLUbobI8)
-
-###
-
-[![](http://img.youtube.com/vi/VDfSE3nc3oM/0.jpg)](https://www.youtube.com/watch?v=VDfSE3nc3oM)
-
-###
-
-[![](http://img.youtube.com/vi/NPCiUZ-MZGM/0.jpg)](https://www.youtube.com/watch?v=NPCiUZ-MZGM)
-
+- Motore: [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) © James King e contributori, licenza MIT (vedi `LICENSE`).
+  README originale: [Docs/README_SanAndreasUnity.md](Docs/README_SanAndreasUnity.md).
+- Se importi dati da OpenStreetMap: © OpenStreetMap contributors, licenza ODbL (va citato nei crediti).
+- Storia, personaggi e attività commerciali sono inventati. I luoghi pubblici sono reali.

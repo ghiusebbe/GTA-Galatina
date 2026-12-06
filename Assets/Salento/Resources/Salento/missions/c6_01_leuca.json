@@ -1,0 +1,160 @@
+{
+  "id": "c6_01_leuca",
+  "chapter": 6,
+  "title": "De finibus terrae",
+  "dialectTitle": "La fine de la terra",
+  "giver": "Uccio",
+  "startPoi": "leuca_porto",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c5_02_litoranea"
+  ],
+  "summary": "Spada si è rifugiato al faro di Leuca, dove lo Ionio incontra l'Adriatico. È ora di finire la storia.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 19,
+      "minute": 30
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Dicono che qui i due mari si incontrano, e si vede la linea dove cambiano colore."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nonna Ìa dice che le tarantate guarivano solo quando la musica finiva. Stasera finisce la musica di Spada."
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "goto",
+      "text": "Sali verso il faro",
+      "poi": "leuca_faro",
+      "radius": 40,
+      "offset": {
+        "x": 0,
+        "y": -50
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guardia_faro",
+      "poi": "leuca_faro",
+      "count": 6,
+      "behaviour": "hostile",
+      "weapon": 352,
+      "offset": {
+        "x": 0,
+        "y": -25
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "guardia_faro",
+      "text": "Fatti strada fino al faro"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "spada",
+      "poi": "leuca_faro",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 6,
+        "y": -10
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 113
+    },
+    {
+      "type": "goto",
+      "text": "Affronta Spada",
+      "poi": "leuca_faro",
+      "radius": 6,
+      "offset": {
+        "x": 6,
+        "y": -14
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ottavio Spada",
+          "text": "Lu nipote de lu pasticceri. Ca te pensi? Ca lu Salentu se salva cu li pasticciotti?",
+          "it": "Il nipote del pasticciere. Cosa credi? Che il Salento si salva coi pasticciotti?"
+        },
+        {
+          "speaker": "Ottavio Spada",
+          "text": "Iu aggiu compratu ulivi morti e ci aggiu fattu oru. Sta terra ete de ci se la pija.",
+          "it": "Io ho comprato ulivi morti e ci ho fatto oro. Questa terra è di chi se la prende."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sta terra ete de ci la fatìa. E de ci la balla.",
+          "it": "Questa terra è di chi la lavora. E di chi la balla."
+        }
+      ]
+    },
+    {
+      "type": "despawn",
+      "tag": "spada"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "spada_ostile",
+      "poi": "leuca_faro",
+      "count": 1,
+      "behaviour": "hostile",
+      "weapon": 350,
+      "offset": {
+        "x": 6,
+        "y": -10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 113
+    },
+    {
+      "type": "killAll",
+      "tag": "spada_ostile",
+      "text": "Ferma Ottavio Spada"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Uccio! I Carabinieri stanno arrivando. Le prove sono in Procura. È finita."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "No, Ninetta. Mo' comincia la festa.",
+          "it": "No, Ninetta. Adesso comincia la festa."
+        }
+      ]
+    }
+  ],
+  "reward": 10000,
+  "outro": "Spada è caduto. Il veleno del ragno è uscito dalla terra."
+}

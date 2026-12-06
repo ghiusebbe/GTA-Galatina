@@ -1,0 +1,70 @@
+# Lu Mussu te la Taranta — Storie della Terra d'Otranto
+
+*Titolo di lavoro. Storia originale ambientata nel Salento, a partire da Galatina.*
+
+> Nel Salento si diceva che il morso della taranta avvelenasse l'anima, e che solo la musica
+> — la pizzica, i tamburelli, i giorni di ballo — e la grazia di San Paolo potessero guarirla.
+> Questa è la storia di un altro veleno: debiti, ulivi seccati, terra svenduta. E di chi prova a curarlo.
+
+## Il tema
+
+Il **tarantismo** è la metafora che tiene insieme tutto:
+
+| Il ragno | Il veleno | La cura |
+|---|---|---|
+| Ottavio Spada e il suo clan, "Li Ragni" | Debiti, pizzo, uliveti morti comprati a due soldi, il resort abusivo a Porto Selvaggio | La comunità: la pasticceria, la parrocchia, la radio, i pescatori, la festa |
+
+Il gioco attraversa i luoghi simbolo: la **Cappella di San Paolo** e la **Basilica di Santa Caterina** a Galatina,
+la **Guglia di Soleto** (costruita dai diavoli in una notte, dice la leggenda), la **Grecìa salentina** dove si parla griko,
+la **festa della pizzica** a Melpignano, il **barocco di Lecce**, il porto di **Gallipoli**, la pineta di **Porto Selvaggio**,
+il castello di **Otranto** (dove sorge il primo sole d'Italia), la **litoranea** e infine il faro di **Santa Maria di Leuca**,
+*de finibus terrae*, dove lo Ionio incontra l'Adriatico.
+
+## Personaggi (tutti inventati)
+
+| Personaggio | Chi è |
+|---|---|
+| **Antonio "Uccio" De Paolis** | Protagonista, 27 anni. Emigrato a Torino, torna a Galatina dopo la chiusura della fabbrica. Testardo, ironico, parla italiano "del nord" ma il dialetto gli torna in bocca. |
+| **Zio Cosimo De Paolis** | Pasticciere in Piazza San Pietro. Il suo pasticciotto è leggenda. È indebitato con Spada. |
+| **Nonna Ìa** | La nonna di Uccio. Da ragazza ha visto le ultime tarantate nella cappella di San Paolo. Sa più di quel che dice. |
+| **Padre Vito** | Rettore della Cappella di San Paolo. Custodisce il registro delle terre donate alla parrocchia, tra cui la pineta di Porto Selvaggio. |
+| **Ninetta** | Giovane giornalista di una radio locale della Grecìa. Indaga su Spada da mesi. Tosta, veloce, parla griko col nonno. |
+| **Mesciu Ninu** | Vecchio pescatore di Gallipoli. Negli anni '90 faceva contrabbando di sigarette ("le bionde"). Ha smesso. Spada no. |
+| **Ottavio Spada** | Il "Ragno". Imprenditore, compra a prezzi stracciati gli uliveti uccisi dalla Xylella e i terreni di chi è in difficoltà, per costruire un resort nella pineta protetta. Ricicla i soldi del contrabbando. |
+| **Rocco "Lu Scarpone"** | Braccio destro di Spada, gestisce il pizzo. |
+| **Avv. Carrozzo** | L'avvocato di Spada a Lecce, falsifica gli atti di compravendita. |
+
+## Capitoli e missioni
+
+| # | Missione | Dove | Cosa succede |
+|---|---|---|---|
+| **1** | **Il ritorno** — *Lu ritornu* | Galatina, stazione → Piazza San Pietro | Uccio arriva, trova la vetrina della pasticceria rotta e caccia gli esattori di Spada. |
+| 1 | **Pasticciotti caldi** — *Pasticciotti caudi* | Galatina | Consegna a tempo in motorino: il bar, poi nonna Ìa, che rivela il vero obiettivo di Spada. |
+| 1 | **La cappella di San Paolo** — *Lu santu de le tarante* | Galatina → Masseria Li Ragni | Padre Vito racconta delle tarantate; Uccio recupera di notte il registro rubato. |
+| **2** | **La notte dei diavoli** — *La notte de li diauli* | Soleto → Corigliano d'Otranto | A mezzanotte sotto la Guglia incontra Ninetta; la protegge dai sicari. |
+| 2 | **Pizzica a Melpignano** — *Pizzica e tamburrieddhi* | Melpignano | Durante la festa ferma Lu Scarpone e gli prende il libro dei conti. |
+| 2 | **La cava** — *La cava de petra* | Cutrofiano → cava → Corigliano | Ruba il furgone col carico di Spada: dentro ci sono i progetti del resort. |
+| **3** | **Barocco e carte bollate** — *Carte e barocco* | Lecce | Furto nello studio dell'Avv. Carrozzo, fuga per i vicoli fino a Porta Napoli e Santa Croce. |
+| **4** | **Le bionde di Mesciu Ninu** — *Le biondi de Mesciu Ninu* | Gallipoli | Libera il mercato del pesce dal pizzo per guadagnarsi la fiducia del vecchio contrabbandiere. |
+| 4 | **Porto Selvaggio** — *Portu Sarvaggiu* | Gallipoli → Porto Selvaggio | Notte nella pineta: lo sbarco non porta sigarette, ma soldi. |
+| **5** | **Il castello di Otranto** — *Lu castellu* | Otranto | Corsa contro il tempo al porto per prendere l'auto con le prove. |
+| 5 | **La litoranea** — *La strada de lu mare* | Otranto → Castro → Tricase → Leuca | Trasporto delle prove con posti di blocco lungo la costa. |
+| **6** | **De finibus terrae** — *La fine de la terra* | Santa Maria di Leuca | Resa dei conti con Spada al faro. |
+| 6 | **Il 29 di giugno** — *Lu vintinove de giugnu* | Galatina | Epilogo alla festa dei Santi Pietro e Paolo: tutti in piazza. |
+
+## Tono e regole di scrittura
+
+- **Dialetto + traduzione**: le battute in salentino hanno sempre il campo `it` con la traduzione, mostrata sotto il sottotitolo.
+  *Il dialetto è stato scritto con cura ma va rivisto da un parlante: varia da paese a paese (Galatina ≠ Lecce ≠ Gallipoli).*
+- **Niente nomi reali** di persone o organizzazioni criminali esistenti: clan, avvocato, boss e negozi sono inventati.
+  I luoghi pubblici (chiese, piazze, castelli) sono reali; le attività commerciali dove si svolge la storia sono fittizie.
+- **Rispetto per le tradizioni**: tarantismo, feste e santi sono lo sfondo e la "cura", mai la parte da prendere in giro.
+- **Xylella**: gli uliveti secchi sono parte del paesaggio (vedi `deadOliveRatio` in `SalentoWorld`) e del tema.
+
+## Idee per espandere
+
+- **Missioni secondarie**: consegne di pasticciotti (a tempo, in ogni paese), corse in Ape tra Galatina e Soleto,
+  raccolta delle olive, pesca a Gallipoli, "radio pirata" con Ninetta.
+- **Musica**: una radio in macchina con pizzica e musica salentina **con licenza** (o composta apposta).
+- **Feste**: la Notte di San Giovanni, la Focara di Novoli (16-17 gennaio), le luminarie di Scorrano.
+- **Griko**: dialoghi in griko nei paesi della Grecìa (Corigliano, Calimera, Martano, Sternatia...).

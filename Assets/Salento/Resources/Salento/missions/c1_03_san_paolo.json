@@ -1,0 +1,169 @@
+{
+  "id": "c1_03_san_paolo",
+  "chapter": 1,
+  "title": "La cappella di San Paolo",
+  "dialectTitle": "Lu santu de le tarante",
+  "giver": "Padre Vito",
+  "startPoi": "galatina_cappella",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c1_02_pasticciotti"
+  ],
+  "summary": "Dalla Cappella di San Paolo è sparito il registro con i nomi delle terre donate alla parrocchia. Lo hanno preso i Ragni.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 21,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "prete",
+      "poi": "galatina_cappella",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -7,
+        "y": 0
+      },
+      "heading": 90,
+      "mustSurvive": false,
+      "model": 68
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Padre Vito",
+          "text": "Sai la storia, Uccio? Il 29 giugno qui venivano le tarantate. Pizzicate dal ragno, dicevano."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "Ballavano per giorni, al ritmo dei tamburelli, finché San Paolo non le liberava dal veleno."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "Oggi i ragni camminano su due gambe. Hanno rubato il registro delle terre della parrocchia: senza quello, Spada si prende tutto."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "L'hanno portato alla Masseria Li Ragni, sulla strada per Soleto. Vai, e che il Santo ti protegga."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi la Masseria Li Ragni",
+      "poi": "masseria_li_ragni",
+      "radius": 18,
+      "offset": {
+        "x": 0,
+        "y": -28
+      }
+    },
+    {
+      "type": "setHour",
+      "hour": 23,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guardie",
+      "poi": "masseria_li_ragni",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 0,
+        "y": -5
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "killAll",
+      "tag": "guardie",
+      "text": "Elimina le guardie della masseria"
+    },
+    {
+      "type": "goto",
+      "text": "Prendi il registro dalla masseria",
+      "poi": "masseria_li_ragni",
+      "radius": 3,
+      "offset": {
+        "x": 0,
+        "y": 2
+      }
+    },
+    {
+      "type": "message",
+      "text": "Hai recuperato il registro",
+      "seconds": 2
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "rinforzi",
+      "poi": "masseria_li_ragni",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 350,
+      "offset": {
+        "x": 0,
+        "y": -40
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "escape",
+      "tag": "rinforzi",
+      "text": "Arrivano i rinforzi: scappa!",
+      "radius": 160
+    },
+    {
+      "type": "goto",
+      "text": "Riporta il registro a Padre Vito",
+      "poi": "galatina_cappella",
+      "radius": 5,
+      "offset": {
+        "x": -7,
+        "y": 0
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Padre Vito",
+          "text": "Il registro... Grazie, figliolo. Qui c'è scritto che la pineta di Porto Selvaggio non è di Spada. Non lo sarà mai."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "Ma adesso ti cercheranno. A Soleto c'è una ragazza che fa domande su Spada da mesi. Ninetta. Trovala."
+        }
+      ]
+    }
+  ],
+  "reward": 400,
+  "outro": "Fine del Capitolo 1. Galatina ti ha riabbracciato. Ora il veleno del ragno si sta spargendo."
+}

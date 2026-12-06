@@ -1,0 +1,205 @@
+using Salento.World;
+using SanAndreasUnity.Behaviours;
+using UnityEngine;
+
+namespace Salento.Missions
+{
+    /// <summary>
+    /// Interfaccia della storia: nome del paese quando ci entri, obiettivo corrente, sottotitoli
+    /// (in dialetto con traduzione), messaggi grandi, soldi, timer e diario delle missioni (tasto J).
+    /// Usa IMGUI come il resto di SanAndreasUnity.
+    /// </summary>
+    public class MissionHUD : MonoBehaviour
+    {
+        public KeyCode journalKey = KeyCode.J;
+
+        DialogueLine m_line;
+        float m_lineUntil;
+        string m_bigTitle, m_bigSub;
+        float m_bigUntil;
+        string m_areaName, m_areaDialect;
+        float m_areaUntil;
+        string m_lastTownId;
+        bool m_journal;
+
+        GUIStyle m_title, m_sub, m_objective, m_subtitle, m_subtitleIt, m_small, m_area, m_areaSmall;
+
+        void Start()
+        {
+            TryHook();
+        }
+
+        bool m_hooked;
+        void TryHook()
+        {
+            var mm = MissionManager.Instance;
+            if (m_hooked || mm == null) return;
+            mm.onBigMessage += (t, s) => { m_bigTitle = t; m_bigSub = s; m_bigUntil = Time.time + 4.5f; };
+            mm.onDialogue += l =>
+            {
+                m_line = l;
+                float d = l.duration > 0 ? l.duration : Mathf.Clamp(2f + l.text.Length * 0.055f, 2.5f, 9f);
+                m_lineUntil = Time.time + d;
+            };
+            mm.onDialogueEnd += () => m_lineUntil = Mathf.Min(m_lineUntil, Time.time + 0.5f);
+            m_hooked = true;
+        }
+
+        void Update()
+        {
+            TryHook();
+            if (Input.GetKeyDown(journalKey)) m_journal = !m_journal;
+
+            var world = SalentoWorld.Instance;
+            var ped = Ped.Instance;
+            if (world == null || !world.IsBuilt || ped == null) return;
+            var town = world.GetNearestTown(ped.transform.position, out float dist);
+            string id = town != null && dist < town.radius + 40f ? town.id : null;
+            if (id != m_lastTownId)
+            {
+                m_lastTownId = id;
+                if (town != null && id != null)
+                {
+                    m_areaName = town.name;
+                    m_areaDialect = town.dialectName != town.name ? town.dialectName : null;
+                    m_areaUntil = Time.time + 4f;
+                }
+            }
+        }
+
+        void InitStyles()
+        {
+            if (m_title != null) return;
+            m_title = Mk(46, FontStyle.Bold, new Color(1f, 0.82f, 0.2f), TextAnchor.MiddleCenter);
+            m_sub = Mk(24, FontStyle.Italic, Color.white, TextAnchor.MiddleCenter);
+            m_objective = Mk(20, FontStyle.Bold, Color.white, TextAnchor.UpperCenter);
+            m_subtitle = Mk(22, FontStyle.Normal, Color.white, TextAnchor.LowerCenter);
+            m_subtitleIt = Mk(16, FontStyle.Italic, new Color(0.85f, 0.85f, 0.85f), TextAnchor.UpperCenter);
+            m_small = Mk(16, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
+            m_area = Mk(40, FontStyle.BoldAndItalic, new Color(0.95f, 0.9f, 0.75f), TextAnchor.LowerRight);
+            m_areaSmall = Mk(22, FontStyle.Italic, new Color(0.95f, 0.9f, 0.75f), TextAnchor.UpperRight);
+        }
+
+        static GUIStyle Mk(int size, FontStyle fs, Color c, TextAnchor a)
+        {
+            var s = new GUIStyle(GUI.skin.label) { fontSize = size, fontStyle = fs, alignment = a, wordWrap = true, richText = true };
+            s.normal.textColor = c;
+            return s;
+        }
+
+        static void Shadow(Rect r, string text, GUIStyle style)
+        {
+            var c = style.normal.textColor;
+            style.normal.textColor = new Color(0, 0, 0, 0.8f);
+            GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), text, style);
+            style.normal.textColor = c;
+            GUI.Label(r, text, style);
+        }
+
+        void OnGUI()
+        {
+            var mm = MissionManager.Instance;
+            var world = SalentoWorld.Instance;
+            if (mm == null || world == null || !world.IsBuilt) return;
+            InitStyles();
+            float W = Screen.width, H = Screen.height;
+
+            // soldi
+            Shadow(new Rect(W - 260, 12, 240, 30), $"<b>€ {mm.Save.money:N0}</b>", new GUIStyle(m_objective) { alignment = TextAnchor.UpperRight, fontSize = 26 });
+
+            // timer
+            if (mm.TimeLeft >= 0)
+            {
+                int t = Mathf.CeilToInt(mm.TimeLeft);
+                Shadow(new Rect(W - 260, 46, 240, 30), $"{t / 60}:{t % 60:00}", new GUIStyle(m_objective) { alignment = TextAnchor.UpperRight, fontSize = 24 });
+            }
+
+            // nome del paese
+            if (Time.time < m_areaUntil && m_areaName != null)
+            {
+                Shadow(new Rect(W - 620, H - 190, 580, 60), m_areaName, m_area);
+                if (m_areaDialect != null)
+                    Shadow(new Rect(W - 620, H - 128, 580, 30), m_areaDialect, m_areaSmall);
+            }
+
+            // obiettivo + direzione
+            if (!string.IsNullOrEmpty(mm.CurrentObjective))
+            {
+                string txt = mm.CurrentObjective;
+                var ped = Ped.Instance;
+                if (mm.CurrentTarget.HasValue && ped != null && Camera.main != null)
+                {
+                    Vector3 to = mm.CurrentTarget.Value - ped.transform.position;
+                    float d = new Vector2(to.x, to.z).magnitude;
+                    Vector3 camF = Camera.main.transform.forward; camF.y = 0;
+                    float ang = Vector3.SignedAngle(camF, new Vector3(to.x, 0, to.z), Vector3.up);
+                    string arrow = Mathf.Abs(ang) < 30 ? "↑" : Mathf.Abs(ang) > 150 ? "↓" : ang > 0 ? "→" : "←";
+                    txt += $"   <color=#9fd8ff>{arrow} {(d > 1000 ? (d / 1000f).ToString("0.0") + " km" : Mathf.RoundToInt(d) + " m")}</color>";
+                }
+                Shadow(new Rect(W * 0.15f, 14, W * 0.7f, 60), txt, m_objective);
+            }
+
+            // prompt di inizio missione
+            if (mm.NearbyAvailableMission != null)
+            {
+                var m = mm.NearbyAvailableMission;
+                Shadow(new Rect(W * 0.2f, H * 0.62f, W * 0.6f, 60),
+                    $"<b>{m.giver}</b> — «{m.title}»\nPremi <b>{mm.startMissionKey}</b> per iniziare", m_objective);
+            }
+
+            // sottotitoli
+            if (m_line != null && Time.time < m_lineUntil)
+            {
+                string who = string.IsNullOrEmpty(m_line.speaker) ? "" : $"<color=#ffd24d><b>{m_line.speaker}:</b></color> ";
+                Shadow(new Rect(W * 0.1f, H - 170, W * 0.8f, 90), who + m_line.text, m_subtitle);
+                if (!string.IsNullOrEmpty(m_line.it))
+                    Shadow(new Rect(W * 0.1f, H - 78, W * 0.8f, 50), "(" + m_line.it + ")", m_subtitleIt);
+            }
+
+            // messaggio grande
+            if (Time.time < m_bigUntil && !string.IsNullOrEmpty(m_bigTitle))
+            {
+                Shadow(new Rect(0, H * 0.3f, W, 70), m_bigTitle, m_title);
+                if (!string.IsNullOrEmpty(m_bigSub))
+                    Shadow(new Rect(0, H * 0.3f + 70, W, 40), m_bigSub, m_sub);
+            }
+
+            if (m_journal) DrawJournal(mm, W, H);
+            else GUI.Label(new Rect(10, H - 26, 300, 22), $"[{journalKey}] Diario", m_small);
+        }
+
+        Vector2 m_scroll;
+
+        void DrawJournal(MissionManager mm, float W, float H)
+        {
+            var r = new Rect(W * 0.2f, H * 0.12f, W * 0.6f, H * 0.7f);
+            GUI.Box(r, "");
+            GUI.Box(r, "");
+            GUILayout.BeginArea(new Rect(r.x + 16, r.y + 12, r.width - 32, r.height - 24));
+            GUILayout.Label("<b>Diario — Storie della Terra d'Otranto</b>", m_objective);
+            m_scroll = GUILayout.BeginScrollView(m_scroll);
+            int lastChapter = -1;
+            foreach (var m in mm.Missions)
+            {
+                if (m.chapter != lastChapter)
+                {
+                    lastChapter = m.chapter;
+                    GUILayout.Space(8);
+                    GUILayout.Label($"<b>Capitolo {m.chapter}</b>", m_small);
+                }
+                string state = mm.Save.IsCompleted(m.id) ? "<color=#7CFC00>✔</color>"
+                    : mm.IsAvailable(m) ? "<color=#ffd24d>●</color>" : "<color=#888888>○</color>";
+                bool visible = mm.Save.IsCompleted(m.id) || mm.IsAvailable(m);
+                GUILayout.Label($"{state}  <b>{(visible ? m.title : "???")}</b>" +
+                                (visible ? $"  <i>{m.dialectTitle}</i>\n      {m.summary}" : ""), m_small);
+            }
+            GUILayout.EndScrollView();
+            GUILayout.BeginHorizontal();
+            if (mm.ActiveMission != null && GUILayout.Button("Abbandona missione", GUILayout.Width(200))) mm.AbortMission();
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("Chiudi", GUILayout.Width(120))) m_journal = false;
+            GUILayout.EndHorizontal();
+            GUILayout.EndArea();
+        }
+    }
+}

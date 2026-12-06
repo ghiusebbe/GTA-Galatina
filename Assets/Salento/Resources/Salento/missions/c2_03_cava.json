@@ -1,0 +1,157 @@
+{
+  "id": "c2_03_cava",
+  "chapter": 2,
+  "title": "La cava",
+  "dialectTitle": "La cava de petra",
+  "giver": "Ninetta",
+  "startPoi": "cutrofiano_fornace",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c2_02_pizzica"
+  ],
+  "summary": "Nella cava abbandonata Spada nasconde il carico arrivato dal mare. Ruba il furgone e portalo a Ninetta.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 4,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta",
+      "poi": "cutrofiano_fornace",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Cutrofiano: qui facevano le pignate e i piatti di terracotta. Ora Spada usa la cava qui vicino come magazzino."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Prendi il pick-up, vai alla cava e porta via il furgone col carico. Io ti aspetto a Corigliano."
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "pickup",
+      "poi": "cutrofiano_fornace",
+      "model": 478,
+      "offset": {
+        "x": 8,
+        "y": -10
+      },
+      "heading": 90,
+      "mustSurvive": false
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "pickup",
+      "text": "Sali sul pick-up"
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi la cava",
+      "poi": "cava_tufo",
+      "radius": 30,
+      "offset": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guardiani",
+      "poi": "cava_tufo",
+      "count": 5,
+      "behaviour": "hostile",
+      "weapon": 350,
+      "offset": {
+        "x": 0,
+        "y": 10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 357
+    },
+    {
+      "type": "killAll",
+      "tag": "guardiani",
+      "text": "Elimina i guardiani della cava"
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone",
+      "poi": "cava_tufo",
+      "model": 418,
+      "offset": {
+        "x": 5,
+        "y": 0
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone",
+      "text": "Sali sul furgone col carico"
+    },
+    {
+      "type": "timer",
+      "seconds": 240
+    },
+    {
+      "type": "deliver",
+      "text": "Porta il furgone al Castello di Corigliano",
+      "poi": "corigliano_castello",
+      "radius": 12,
+      "offset": {
+        "x": 0,
+        "y": -40
+      },
+      "vehicleTag": "furgone"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Sigarette, documenti falsi... e queste. Planimetrie. 'Resort Porto Selvaggio'. Lo vuole costruire davvero."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Le carte originali sono nello studio del suo avvocato a Lecce. Carrozzo. Dobbiamo prenderle."
+        }
+      ]
+    }
+  ],
+  "reward": 900,
+  "outro": "Fine del Capitolo 2. Il veleno ha un nome e un indirizzo: Lecce."
+}

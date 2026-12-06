@@ -1,0 +1,124 @@
+{
+  "id": "c5_02_litoranea",
+  "chapter": 5,
+  "title": "La litoranea",
+  "dialectTitle": "La strada de lu mare",
+  "giver": "Ninetta",
+  "startPoi": "otranto_porto",
+  "startOffset": {
+    "x": 4,
+    "y": -10
+  },
+  "requires": [
+    "c5_01_otranto"
+  ],
+  "summary": "Porta l'auto con le prove lungo la costa fino a Leuca. Gli uomini di Spada ti aspettano a ogni curva.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 7,
+      "minute": 0
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "auto_prove",
+      "poi": "otranto_porto",
+      "model": 409,
+      "offset": {
+        "x": 10,
+        "y": -16
+      },
+      "heading": 180,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "auto_prove",
+      "text": "Sali sull'auto con le prove"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "La litoranea è bellissima, Uccio. Ma oggi non guardare il mare: guarda gli specchietti."
+        }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "posto_blocco1",
+      "poi": "castro_grotta",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": -40,
+        "y": -40
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Passa da Castro",
+      "poi": "castro_grotta",
+      "radius": 60,
+      "offset": {
+        "x": -40,
+        "y": -40
+      },
+      "vehicleTag": "auto_prove"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "posto_blocco2",
+      "poi": "tricase_quercia",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 352,
+      "offset": {
+        "x": 30,
+        "y": -20
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Passa da Tricase",
+      "poi": "tricase_quercia",
+      "radius": 60,
+      "offset": {
+        "x": 30,
+        "y": -20
+      },
+      "vehicleTag": "auto_prove"
+    },
+    {
+      "type": "deliver",
+      "text": "Arriva a Santa Maria di Leuca",
+      "poi": "leuca_porto",
+      "radius": 25,
+      "offset": {
+        "x": 0,
+        "y": -25
+      },
+      "vehicleTag": "auto_prove"
+    }
+  ],
+  "reward": 3000,
+  "outro": "Fine del Capitolo 5. Leuca: la fine della terra."
+}

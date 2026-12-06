@@ -102,7 +102,7 @@ namespace SanAndreasUnity.UI
 				// select game mode if it is selected in UI
 				if (m_selectedModeIndex >= m_availableScenes.Length)
 				{
-					var gm = GameModeManager.Instance.GameModes[m_availableScenes.Length - m_selectedModeIndex];
+					var gm = GameModeManager.Instance.GameModes[m_selectedModeIndex - m_availableScenes.Length];
 					GameModeManager.Instance.SelectGameMode(gm);
 				}
 

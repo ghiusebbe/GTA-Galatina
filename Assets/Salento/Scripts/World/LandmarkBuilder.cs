@@ -1,0 +1,281 @@
+using Salento.Geo;
+using UnityEngine;
+
+namespace Salento.World
+{
+    /// <summary>
+    /// Monumenti e luoghi speciali, in versione "low poly" riconoscibile:
+    /// chiese in pietra leccese, la Guglia di Soleto, castelli, il faro di Leuca, porti, masserie...
+    /// Sono segnaposto: si possono sostituire con modelli veri mettendo un prefab in
+    /// Resources/Salento/Landmarks/&lt;id del POI&gt;.prefab (viene usato al posto della forma generata).
+    /// </summary>
+    public static class LandmarkBuilder
+    {
+        public static void Build(SalentoWorld world, PoiData poi, Vector3 p, Quaternion r,
+            MeshBatcher solid, MeshBatcher deco, SalentoMaterials m)
+        {
+            var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.id);
+            if (prefab != null)
+            {
+                Object.Instantiate(prefab, p, r, world.transform).name = poi.name;
+                return;
+            }
+
+            float yaw = r.eulerAngles.y;
+            var P = new Placer(p, r);
+
+            switch (poi.landmark)
+            {
+                case "piazza":
+                    deco.Get(m.Basolato).AddCylinder(p + Vector3.up * 0.02f, poi.clearRadius * 0.9f, 0.06f, 24);
+                    // colonna o fontana al centro
+                    solid.Get(m.PietraLeccese).AddBox(p, new Vector3(3f, 1.2f, 3f), yaw);
+                    solid.Get(m.PietraLeccese).AddCylinder(p + Vector3.up * 1.2f, 0.8f, poi.id == "lecce_santoronzo" ? 22f : 6f, 10);
+                    deco.Get(m.Ferro).AddCylinder(p + Vector3.up * (poi.id == "lecce_santoronzo" ? 23.2f : 7.2f), 0.5f, 2f, 6);
+                    // panchine
+                    for (int i = 0; i < 6; i++)
+                    {
+                        Quaternion q = Quaternion.Euler(0, i * 60f, 0);
+                        solid.Get(m.PietraLeccese).AddBox(p + q * new Vector3(0, 0, poi.clearRadius * 0.6f), new Vector3(3f, 0.5f, 0.7f), i * 60f);
+                    }
+                    break;
+
+                case "chiesa":
+                    P.Box(solid, m.PietraLeccese, 0, 8, 16, 14, 26);          // navata
+                    P.Box(solid, m.PietraLeccese, 0, -5.5f, 20, 19, 2);        // facciata barocca
+                    P.Box(deco, m.PietraLeccese, 0, -6.2f, 6, 4, 1, 19);       // timpano
+                    P.Box(solid, m.PietraLeccese, 11, 16, 6, 34, 6);           // campanile
+                    deco.Get(m.PietraLeccese).AddCylinder(P.L(11, 34, 16), 2.8f, 5, 8, 0f);
+                    P.Box(deco, m.Legno, 0, -6.6f, 3.2f, 5.5f, 0.3f);          // portone
+                    Sign(world, poi.name, P.L(0, 15.5f, -7f), r);
+                    break;
+
+                case "basilica":
+                    P.Box(solid, m.PietraLeccese, 0, 12, 22, 17, 40);
+                    P.Box(solid, m.PietraLeccese, 0, -8.5f, 26, 24, 3);
+                    solid.Get(m.PietraLeccese).AddCylinder(P.L(0, 17, 24), 7f, 6f, 16);
+                    deco.Get(m.Lastrico).AddCylinder(P.L(0, 23, 24), 7f, 6f, 16, 1f);
+                    // rosone
+                    deco.Get(m.Vetro).AddCylinder(P.L(0, 14, -10.1f), 3f, 0.3f, 16);
+                    P.Box(deco, m.Legno, 0, -10.2f, 4f, 7f, 0.3f);
+                    Sign(world, poi.name, P.L(0, 21, -10.4f), r);
+                    break;
+
+                case "cappella":
+                    P.Box(solid, m.PietraLeccese, 0, 0, 8, 9, 10);
+                    deco.Get(m.PietraLeccese).AddCylinder(P.L(0, 9, 0), 3.5f, 3f, 8, 0f);
+                    P.Box(deco, m.Legno, 0, -5.1f, 2f, 3.2f, 0.2f);
+                    // il pozzo di San Paolo, cui si attribuiva l'acqua che guariva i tarantati
+                    solid.Get(m.PietraSecca).AddCylinder(P.L(-7, 0, -3), 1.1f, 1f, 10);
+                    Sign(world, poi.name, P.L(0, 10.5f, -5.3f), r);
+                    break;
+
+                case "guglia":
+                    // Guglia di Raimondello Orsini del Balzo, ~45 m: secondo la leggenda costruita in una notte dai diavoli
+                    P.Box(solid, m.PietraLeccese, 0, 0, 10, 14, 10);
+                    P.Box(solid, m.PietraLeccese, 0, 0, 8.5f, 11, 8.5f, 14);
+                    P.Box(solid, m.PietraLeccese, 0, 0, 7, 9, 7, 25);
+                    P.Box(solid, m.PietraLeccese, 0, 0, 5.5f, 5, 5.5f, 34);
+                    solid.Get(m.PietraLeccese).AddCylinder(P.L(0, 39, 0), 3.6f, 7f, 8, 0f);
+                    Sign(world, poi.name, P.L(0, 4, -5.2f), r);
+                    break;
+
+                case "castello":
+                    float s = poi.clearRadius * 0.75f;
+                    P.Box(solid, m.Tufo, 0, -s, 2 * s, 12, 3);
+                    P.Box(solid, m.Tufo, 0, s, 2 * s, 12, 3);
+                    P.Box(solid, m.Tufo, -s, 0, 3, 12, 2 * s);
+                    P.Box(solid, m.Tufo, s, 0, 3, 12, 2 * s);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = (i % 2 == 0 ? -1 : 1) * s, z = (i < 2 ? -1 : 1) * s;
+                        solid.Get(m.Tufo).AddCylinder(P.L(x, 0, z), 6f, 16f, 14, 5.5f);
+                    }
+                    // ingresso (varco nel muro sud coperto da un ponte)
+                    P.Box(deco, m.Legno, 0, -s - 4f, 5, 0.4f, 8, 0.2f);
+                    Sign(world, poi.name, P.L(0, 13, -s - 1.6f), r);
+                    break;
+
+                case "faro":
+                    // Faro di Santa Maria di Leuca: ~47 m, sulla punta "de finibus terrae"
+                    P.Box(solid, m.Calce, 0, 0, 14, 6, 10);
+                    solid.Get(m.Faro).AddCylinder(P.L(0, 6, 0), 3.4f, 40f, 12, 2.6f);
+                    deco.Get(m.Ferro).AddCylinder(P.L(0, 46, 0), 3.4f, 0.6f, 12);
+                    deco.Get(m.Vetro).AddCylinder(P.L(0, 46.6f, 0), 2.2f, 3f, 12);
+                    deco.Get(m.Ferro).AddCylinder(P.L(0, 49.6f, 0), 2.6f, 2f, 12, 0f);
+                    var light = new GameObject("Luce del faro").AddComponent<Light>();
+                    light.transform.SetParent(world.transform, false);
+                    light.transform.position = P.L(0, 48, 0);
+                    light.type = LightType.Point; light.range = 120f; light.intensity = 3f; light.color = new Color(1f, 0.95f, 0.8f);
+                    light.gameObject.AddComponent<LighthouseBeacon>();
+                    break;
+
+                case "stazione":
+                    P.Box(solid, m.Ocra, 0, 0, 36, 8, 9);
+                    P.Box(deco, m.Lastrico, 0, 0, 37, 0.4f, 10, 8);
+                    P.Box(solid, m.PietraSecca, 0, 9, 60, 0.6f, 6);             // banchina
+                    for (int i = -1; i <= 1; i += 2)                            // binari
+                        deco.Get(m.Ferro).AddRibbon(new[] { P.L(-400, 0, 15 + i * 0.75f), P.L(400, 0, 15 + i * 0.75f) }, 0.15f, 0.12f);
+                    Sign(world, "GALATINA", P.L(0, 6.5f, -4.7f), r);
+                    break;
+
+                case "pasticceria":
+                case "bar":
+                case "palazzo":
+                case "casa":
+                case "mercato":
+                case "frantoio":
+                case "fornace":
+                    float h = poi.landmark == "palazzo" ? 11f : poi.landmark == "frantoio" ? 3f : 7.2f;
+                    var mat = poi.landmark == "palazzo" ? m.PietraLeccese : poi.landmark == "fornace" ? m.Tufo : m.Calce;
+                    P.Box(solid, mat, 0, 4, 12, h, 9);
+                    if (poi.landmark == "pasticceria" || poi.landmark == "bar" || poi.landmark == "mercato")
+                        P.Box(deco, m.Tenda, 0, -1.2f, 10, 0.15f, 2.2f, 2.9f);   // tenda sul marciapiede
+                    if (poi.landmark == "fornace")
+                        solid.Get(m.Tufo).AddCylinder(P.L(4, h, 6), 1f, 10f, 8, 0.7f);
+                    if (poi.landmark == "frantoio")
+                        P.Box(deco, m.PietraSecca, 0, -1f, 3f, 0.3f, 2f);       // scala che scende nell'ipogeo
+                    P.Box(deco, m.Infisso, 0, -0.55f, 2.2f, 2.6f, 0.15f);
+                    Sign(world, ShortName(poi), P.L(0, 3.6f, -0.7f), r);
+                    break;
+
+                case "masseria":
+                    // masseria fortificata: corpo principale, torre colombaia, muro di cinta
+                    TownGenerator.Wall(solid.Get(m.PietraSecca), p, 46, 40, yaw, 3.2f);
+                    P.Box(solid, m.Calce, 0, 8, 22, 8, 12);
+                    P.Box(solid, m.Calce, -14, 10, 8, 13, 8);
+                    P.Box(deco, m.Legno, 0, -20.4f, 4f, 3f, 0.6f);               // portale
+                    Sign(world, "MASSERIA LI RAGNI", P.L(0, 3.8f, -20.8f), r);
+                    break;
+
+                case "porto":
+                    // molo che entra in mare + qualche barca da pesca ("gozzo")
+                    P.Box(solid, m.PietraSecca, 0, 18, 6, 1.2f, 40, -0.6f);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float bx = (i % 2 == 0 ? -7f : 7f), bz = 8f + i * 8f;
+                        deco.Get(i % 2 == 0 ? m.Calce : m.Infisso).AddBox(P.L(bx, -0.7f, bz), new Vector3(2.2f, 1f, 6f), yaw + (i * 7f));
+                    }
+                    Sign(world, poi.name, P.L(0, 2.5f, 0), r);
+                    break;
+
+                case "cava":
+                    // cava di pietra: blocchi squadrati accatastati e pareti di tufo
+                    var rng = new System.Random(SalentoWorld.Hash(poi.id));
+                    for (int i = 0; i < 40; i++)
+                    {
+                        float a = (float)rng.NextDouble() * 360f, d = 15f + (float)rng.NextDouble() * (poi.clearRadius - 18f);
+                        Vector3 bp = p + Quaternion.Euler(0, a, 0) * new Vector3(0, 0, d);
+                        int stack = 1 + rng.Next(3);
+                        for (int k = 0; k < stack; k++)
+                            solid.Get(m.Tufo).AddBox(bp + Vector3.up * (k * 1.05f), new Vector3(2.5f, 1f, 1.2f), a);
+                    }
+                    for (int i = 0; i < 12; i++)
+                    {
+                        Quaternion q = Quaternion.Euler(0, i * 30f, 0);
+                        solid.Get(m.Tufo).AddBox(p + q * new Vector3(0, 0, poi.clearRadius), new Vector3(poi.clearRadius * 0.55f, 9f, 4f), i * 30f);
+                    }
+                    break;
+
+                case "pineta":
+                    var rng2 = new System.Random(SalentoWorld.Hash(poi.id));
+                    for (int i = 0; i < 70; i++)
+                    {
+                        float a = (float)rng2.NextDouble() * 360f, d = (float)rng2.NextDouble() * poi.clearRadius * 1.4f;
+                        Vector3 tp = p + Quaternion.Euler(0, a, 0) * new Vector3(0, 0, d);
+                        if (!world.IsOnLand(tp)) continue;
+                        CountrysideGenerator.Pine(deco, solid, m, tp, 8f + (float)rng2.NextDouble() * 6f);
+                    }
+                    break;
+
+                case "quercia":
+                    solid.Get(m.Tronco).AddCylinder(p, 1.6f, 6f, 10, 1.2f);
+                    deco.Get(m.Pino).AddCylinder(p + Vector3.up * 5f, 13f, 4f, 14, 9f);
+                    deco.Get(m.Pino).AddCylinder(p + Vector3.up * 9f, 9f, 3f, 14, 0f);
+                    Sign(world, poi.name, p + Vector3.up * 2.5f + r * new Vector3(0, 0, -2f), r);
+                    break;
+
+                case "giardino":
+                    TownGenerator.Wall(solid.Get(m.Calce), p, poi.clearRadius * 1.6f, poi.clearRadius * 1.6f, yaw, 1.2f);
+                    for (int i = 0; i < 10; i++)
+                        CountrysideGenerator.Pine(deco, solid, m, p + Quaternion.Euler(0, i * 36f, 0) * new Vector3(0, 0, poi.clearRadius * 0.55f), 9f);
+                    break;
+
+                case "porta":
+                    P.Box(solid, m.PietraLeccese, -5, 0, 4, 14, 4);
+                    P.Box(solid, m.PietraLeccese, 5, 0, 4, 14, 4);
+                    P.Box(solid, m.PietraLeccese, 0, 0, 14, 6, 4, 8);
+                    P.Box(deco, m.PietraLeccese, 0, 0, 8, 3, 3, 14);
+                    Sign(world, poi.name, P.L(0, 15, -2.2f), r);
+                    break;
+            }
+        }
+
+        static string ShortName(PoiData poi)
+        {
+            string n = poi.name;
+            int i = n.IndexOf(" (");
+            return (i > 0 ? n.Substring(0, i) : n).ToUpperInvariant();
+        }
+
+        static Font s_font;
+
+        /// <summary>Insegna 3D col nome del luogo.</summary>
+        public static void Sign(SalentoWorld world, string text, Vector3 pos, Quaternion rot)
+        {
+            if (s_font == null)
+            {
+#if UNITY_2022_2_OR_NEWER
+                s_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+#else
+                s_font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+#endif
+            }
+            var go = new GameObject("Insegna " + text);
+            go.transform.SetParent(world.transform, false);
+            go.transform.SetPositionAndRotation(pos, rot);
+            var tm = go.AddComponent<TextMesh>();
+            tm.text = text;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.characterSize = 0.12f;
+            tm.fontSize = 48;
+            tm.color = new Color(0.25f, 0.18f, 0.1f);
+            if (s_font != null)
+            {
+                tm.font = s_font;
+                go.GetComponent<MeshRenderer>().sharedMaterial = s_font.material;
+            }
+        }
+    }
+
+    /// <summary>Posiziona pezzi in coordinate locali del monumento (x = destra, z = dietro la facciata).</summary>
+    class Placer
+    {
+        readonly Vector3 m_p;
+        readonly Quaternion m_r;
+        readonly float m_yaw;
+
+        public Placer(Vector3 p, Quaternion r)
+        {
+            m_p = p; m_r = r; m_yaw = r.eulerAngles.y;
+        }
+
+        public Vector3 L(float x, float y, float z) => m_p + m_r * new Vector3(x, y, z);
+
+        public void Box(MeshBatcher b, Material mat, float x, float z, float sx, float sy, float sz, float y = 0f) =>
+            b.Get(mat).AddBox(L(x, y, z), new Vector3(sx, sy, sz), m_yaw);
+    }
+
+    /// <summary>Fa lampeggiare la luce del faro.</summary>
+    public class LighthouseBeacon : MonoBehaviour
+    {
+        Light m_light;
+        void Awake() => m_light = GetComponent<Light>();
+        void Update()
+        {
+            if (m_light != null)
+                m_light.intensity = Mathf.PingPong(Time.time * 1.5f, 1f) > 0.85f ? 6f : 0.5f;
+        }
+    }
+}

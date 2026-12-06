@@ -1,0 +1,155 @@
+{
+  "id": "c2_02_pizzica",
+  "chapter": 2,
+  "title": "Pizzica a Melpignano",
+  "dialectTitle": "Pizzica e tamburrieddhi",
+  "giver": "Ninetta",
+  "startPoi": "melpignano_convento",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c2_01_guglia"
+  ],
+  "summary": "Durante la grande festa della pizzica, gli uomini di Spada taglieggiano i venditori ambulanti. Fermali senza rovinare la festa.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 22,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta",
+      "poi": "melpignano_convento",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -10,
+        "y": -30
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Senti i tamburelli? Diecimila persone a ballare. E in mezzo, tre uomini di Spada che girano coi soldi dei venditori."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Quello col borsello è Rocco, detto 'Lu Scarpone'. Se lo prendiamo, prendiamo il libro dei conti."
+        }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "melpignano_convento",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 30,
+        "y": 25
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "goto",
+      "text": "Avvicinati a Lu Scarpone",
+      "poi": "melpignano_convento",
+      "radius": 8,
+      "offset": {
+        "x": 30,
+        "y": 20
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone",
+          "text": "E tie ci sinti? Ah... lu nipote de lu pasticceri. Picciotti! Quai!",
+          "it": "E tu chi sei? Ah... il nipote del pasticciere. Ragazzi! Qui!"
+        }
+      ]
+    },
+    {
+      "type": "despawn",
+      "tag": "scarpone"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone_ostile",
+      "poi": "melpignano_convento",
+      "count": 1,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 30,
+        "y": 25
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "picciotti",
+      "poi": "melpignano_convento",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 336,
+      "offset": {
+        "x": 40,
+        "y": 10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "scarpone_ostile",
+      "text": "Ferma Lu Scarpone e prendi il libro dei conti"
+    },
+    {
+      "type": "killAll",
+      "tag": "picciotti",
+      "text": "Sistema gli scagnozzi"
+    },
+    {
+      "type": "goto",
+      "text": "Porta il libro dei conti a Ninetta",
+      "poi": "melpignano_convento",
+      "radius": 5,
+      "offset": {
+        "x": -10,
+        "y": -30
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Guarda qua: 'Cava, martedì, tre camion'. Spada nasconde qualcosa nella vecchia cava tra Cutrofiano e Melpignano."
+        }
+      ]
+    }
+  ],
+  "reward": 600,
+  "outro": "La festa continua. I tamburelli non si sono mai fermati."
+}

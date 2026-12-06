@@ -1,0 +1,120 @@
+{
+  "id": "c4_02_porto_selvaggio",
+  "chapter": 4,
+  "title": "Porto Selvaggio",
+  "dialectTitle": "Portu Sarvaggiu",
+  "giver": "Mesciu Ninu",
+  "startPoi": "gallipoli_porto",
+  "startOffset": {
+    "x": -4,
+    "y": -10
+  },
+  "requires": [
+    "c4_01_mesciu_ninu"
+  ],
+  "summary": "Notte nella pineta di Porto Selvaggio: il carico di Spada sta arrivando. Proteggi Mesciu Ninu e ferma lo sbarco.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 23,
+      "minute": 0
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "auto",
+      "poi": "gallipoli_porto",
+      "model": 478,
+      "offset": {
+        "x": -6,
+        "y": -14
+      },
+      "heading": 0,
+      "mustSurvive": false
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "gallipoli_porto",
+      "model": 32,
+      "count": 1,
+      "behaviour": "ally",
+      "weapon": 357,
+      "offset": {
+        "x": 0,
+        "y": -8
+      },
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Sciamu. E sta' attentu: a Porto Selvaggio li pini tenenu l'ecchi.",
+          "it": "Andiamo. E stai attento: a Porto Selvaggio i pini hanno gli occhi."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "auto",
+      "text": "Sali sul pick-up con Mesciu Ninu"
+    },
+    {
+      "type": "goto",
+      "text": "Vai alla pineta di Porto Selvaggio",
+      "poi": "portoselvaggio",
+      "radius": 25,
+      "offset": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "sbarco",
+      "poi": "portoselvaggio",
+      "count": 6,
+      "behaviour": "hostile",
+      "weapon": 352,
+      "offset": {
+        "x": -30,
+        "y": 10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 350
+    },
+    {
+      "type": "killAll",
+      "tag": "sbarco",
+      "text": "Ferma gli uomini dello sbarco"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Uardate quai... nu sunu sigarette. Sunu soldi. Casse de soldi.",
+          "it": "Guarda qua... non sono sigarette. Sono soldi. Casse di soldi."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Spada stanotte scappa. Cu la barca de Otrantu, versu l'Albania. Ma prima passa a pijare li sordi a lu castellu.",
+          "it": "Spada stanotte scappa. Con la barca da Otranto, verso l'Albania. Ma prima passa a prendere i soldi al castello."
+        }
+      ]
+    }
+  ],
+  "reward": 2000,
+  "outro": "Fine del Capitolo 4. Sull'altro mare, l'Adriatico, sta per sorgere il sole."
+}

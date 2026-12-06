@@ -1,0 +1,117 @@
+{
+  "id": "c5_01_otranto",
+  "chapter": 5,
+  "title": "Il castello di Otranto",
+  "dialectTitle": "Lu castellu",
+  "giver": "Ninetta",
+  "startPoi": "otranto_castello",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c4_02_porto_selvaggio"
+  ],
+  "summary": "Spada sta per fuggire dal porto di Otranto. Prendi l'auto con le prove prima che parta la barca.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 5,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta",
+      "poi": "otranto_castello",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -10,
+        "y": -45
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Otranto: la città più a est d'Italia. Il primo sole d'Italia sorge qui."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "L'auto di Spada è al porto. Dentro ci sono i registri originali. Senza quelli, niente processo."
+        }
+      ]
+    },
+    {
+      "type": "timer",
+      "seconds": 180
+    },
+    {
+      "type": "goto",
+      "text": "Corri al porto di Otranto",
+      "poi": "otranto_porto",
+      "radius": 14,
+      "offset": {
+        "x": 0,
+        "y": -8
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scorta",
+      "poi": "otranto_porto",
+      "count": 5,
+      "behaviour": "hostile",
+      "weapon": 352,
+      "offset": {
+        "x": -6,
+        "y": -14
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "auto_spada",
+      "poi": "otranto_porto",
+      "model": 409,
+      "offset": {
+        "x": 10,
+        "y": -14
+      },
+      "heading": 270,
+      "mustSurvive": true
+    },
+    {
+      "type": "killAll",
+      "tag": "scorta",
+      "text": "Elimina la scorta"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "auto_spada",
+      "text": "Prendi l'auto di Spada"
+    },
+    {
+      "type": "message",
+      "text": "Spada è scappato via terra, verso Leuca!",
+      "seconds": 3
+    }
+  ],
+  "reward": 2500,
+  "outro": "Il primo sole d'Italia illumina un'auto nera che corre verso sud."
+}

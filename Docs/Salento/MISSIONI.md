@@ -1,0 +1,79 @@
+# Come si scrive una missione
+
+Ogni missione è un file JSON in `Assets/Salento/Resources/Salento/missions/`. Non serve toccare il codice C#.
+Dopo ogni modifica lancia il controllo:
+
+```bash
+python3 Tools/validate_salento.py     # errori nei luoghi, nei tag, nei prerequisiti
+python3 Tools/preview_map.py          # rigenera Docs/Salento/mappa_anteprima.png
+```
+
+## Struttura
+
+```json
+{
+  "id": "c1_02_pasticciotti",
+  "chapter": 1,
+  "title": "Pasticciotti caldi",
+  "dialectTitle": "Pasticciotti caudi",
+  "giver": "Zio Cosimo",
+  "startPoi": "galatina_pasticceria",
+  "startOffset": { "x": 3, "y": -6 },
+  "requires": ["c1_01_lu_ritornu"],
+  "summary": "Testo per il diario (tasto J).",
+  "steps": [ ... ],
+  "reward": 150,
+  "outro": "Testo mostrato alla fine."
+}
+```
+
+- `startPoi` / `poi`: id di un luogo (`pois`) o di una città (`towns`) di `world.json`.
+- `offset`: spostamento in metri dal luogo (`x` = est, `y` = nord).
+- `requires`: missioni da completare prima. Una missione è disponibile quando tutte quelle richieste sono completate:
+  sulla mappa compare una colonna gialla, e premendo **Y** dentro il cerchio si inizia.
+
+## Tipi di passo
+
+| `type` | Campi | Cosa fa |
+|---|---|---|
+| `dialogue` | `lines: [{speaker, text, it, duration}]` | Sottotitoli uno dopo l'altro (Spazio per saltare). `it` = traduzione dal dialetto. |
+| `goto` | `poi, offset, radius, text` | Raggiungi il punto. |
+| `deliver` | come `goto` + `vehicleTag` | Raggiungi il punto **a bordo** del veicolo indicato. |
+| `spawnVehicle` | `tag, poi, offset, heading, model, mustSurvive` | Crea un veicolo. |
+| `enterVehicle` | `tag, text` | Sali sul veicolo. |
+| `spawnPeds` | `tag, poi, offset, model` o `models[], count, behaviour, weapon, mustSurvive` | Crea personaggi: `behaviour` = `idle` (fermi), `hostile` (ti attaccano), `ally` (ti seguono). |
+| `killAll` | `tag, text` | Elimina tutti i personaggi col tag. |
+| `escape` | `tag, radius, text` | Allontanati di `radius` metri dai personaggi col tag. |
+| `protect` | `tag, seconds` | Resisti `seconds` secondi: se il tag muore, missione fallita. |
+| `timer` / `clearTimer` | `seconds` | Avvia / ferma il limite di tempo (a zero la missione fallisce). |
+| `wait` | `seconds` | Pausa. |
+| `setHour` | `hour, minute` | Cambia l'ora del giorno (missioni notturne). |
+| `giveWeapon` | `weapon` | Dà un'arma al giocatore. |
+| `despawn` | `tag` | Rimuove i personaggi/veicoli col tag. |
+| `message` | `text, seconds` | Scritta grande al centro. |
+
+La missione **fallisce** se il giocatore muore, se scade il timer o se muore/esplode qualcosa con `mustSurvive: true`.
+Tutto ciò che la missione ha creato viene rimosso alla fine.
+
+## Id dei modelli (dai file di San Andreas)
+
+Personaggi, veicoli e armi vengono ancora dai file del gioco originale (`model` = id del modello).
+Gli id usati nella storia sono qui sotto: **verificali in gioco** (menu di pausa → Peds / Vehicles)
+e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
+
+| Ruolo | Id | | Veicolo | Id |
+|---|---|---|---|---|
+| Zio Cosimo (anziano) | 44 | | Motorino | 462 |
+| Nonna Ìa (anziana) | 39 | | Pick-up da campagna | 478 |
+| Padre Vito (prete) | 68 | | Berlina | 445 |
+| Ninetta | 40 | | Furgone | 418 |
+| Mesciu Ninu (pescatore) | 32 | | Auto di Spada | 409 |
+| Ottavio Spada | 113 | | | |
+| Avv. Carrozzo | 147 | | **Arma** | **Id** |
+| Uomini di Spada | 124–127 | | Mazza | 336 |
+| | | | Pistola | 346 |
+| | | | Lupara | 350 |
+| | | | Fucile da caccia | 357 |
+| | | | Mitraglietta | 352 |
+
+Le barche non sono usate: il mare del Salento è generato da noi e non ha ancora la fisica dell'acqua.

@@ -1,0 +1,126 @@
+using UnityEngine;
+
+namespace Salento.World
+{
+    /// <summary>
+    /// La campagna salentina: uliveti secolari (molti seccati dalla Xylella), muretti a secco
+    /// lungo le strade e "pajare" (furnieddhi), le capanne coniche in pietra a secco.
+    /// </summary>
+    public static class CountrysideGenerator
+    {
+        public static void Build(SalentoWorld world, MeshBatcher solid, MeshBatcher deco, SalentoMaterials m,
+            System.Random rng, int groves, float deadRatio)
+        {
+            System.Func<float> R = () => (float)rng.NextDouble();
+
+            // --- muretti a secco ai lati delle strade extraurbane, con varchi per i poderi
+            foreach (var entry in world.Roads2D)
+            {
+                var road = entry.road;
+                var line = entry.line;
+                if (road.kind == "statale") continue; // le statali hanno guard-rail, non muretti
+                for (int i = 0; i < line.Count - 1; i++)
+                {
+                    Vector2 a = line[i], b = line[i + 1];
+                    Vector2 dir = (b - a);
+                    float len = dir.magnitude;
+                    if (len < 1f) continue;
+                    dir /= len;
+                    Vector2 side = new Vector2(dir.y, -dir.x) * (road.width * 0.5f + 2.5f);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        float t = 0f;
+                        while (t < len)
+                        {
+                            float seg = 8f + R() * 22f;
+                            float gap = R() < 0.25f ? 6f : 0f;
+                            float segLen = Mathf.Min(seg, len - t);
+                            Vector2 mid = a + dir * (t + segLen * 0.5f) + side * s;
+                            Vector3 mid3 = new Vector3(mid.x, 0, mid.y);
+                            if (segLen > 2f && world.IsOnLand(mid3) && !world.IsInsideAnyTown(mid, 10f) && !world.IsInsidePoiClearance(mid))
+                            {
+                                float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
+                                solid.Get(m.PietraSecca).AddBox(mid3, new Vector3(0.7f, 0.9f + R() * 0.3f, segLen), yaw);
+                            }
+                            t += seg + gap;
+                        }
+                    }
+                }
+            }
+
+            // --- uliveti: vicino a strade e paesi (dove passa il giocatore), a file regolari
+            Bounds bounds = new Bounds();
+            foreach (var v in world.Coast2D) bounds.Encapsulate(new Vector3(v.x, 0, v.y));
+
+            int placed = 0, attempts = 0;
+            while (placed < groves && attempts++ < groves * 20)
+            {
+                Vector2 c = new Vector2(Mathf.Lerp(bounds.min.x, bounds.max.x, R()), Mathf.Lerp(bounds.min.z, bounds.max.z, R()));
+                Vector3 c3 = new Vector3(c.x, 0, c.y);
+                if (!world.IsOnLand(c3)) continue;
+                float roadDist = world.DistanceToNearestRoad(c, out _);
+                if (roadDist < 12f || roadDist > 900f) continue;
+                if (world.IsInsideAnyTown(c, 30f) || world.IsInsidePoiClearance(c, 30f)) continue;
+
+                // zone "colpite": macchie di ulivi secchi, come nel Salento di oggi
+                bool sickZone = Mathf.PerlinNoise(c.x * 0.0004f + 50f, c.y * 0.0004f + 50f) < deadRatio + 0.2f;
+                float yaw = R() * 90f;
+                Quaternion q = Quaternion.Euler(0, yaw, 0);
+                int rows = 3 + rng.Next(4), cols = 3 + rng.Next(5);
+                const float spacing = 10f;
+                for (int ix = 0; ix < cols; ix++)
+                for (int iz = 0; iz < rows; iz++)
+                {
+                    Vector3 tp = c3 + q * new Vector3((ix - cols * 0.5f) * spacing + R() * 2f, 0, (iz - rows * 0.5f) * spacing + R() * 2f);
+                    Vector2 tp2 = new Vector2(tp.x, tp.z);
+                    if (!world.IsOnLand(tp) || world.DistanceToNearestRoad(tp2, out _) < 6f) continue;
+                    bool dead = sickZone && R() < 0.75f;
+                    Olive(deco, solid, m, tp, R(), dead);
+                }
+
+                // una pajara ogni tanto, ai margini del podere
+                if (R() < 0.15f)
+                    Pajara(solid, m, c3 + q * new Vector3(cols * spacing * 0.5f + 6f, 0, 0));
+
+                placed++;
+            }
+        }
+
+        public static void Olive(MeshBatcher deco, MeshBatcher solid, SalentoMaterials m, Vector3 p, float r01, bool dead)
+        {
+            float trunkH = 1.6f + r01 * 1.2f;
+            // tronco contorto: due cilindri leggermente sfalsati
+            solid.Get(m.Tronco).AddCylinder(p, 0.45f + r01 * 0.25f, trunkH * 0.6f, 6, 0.35f, false);
+            deco.Get(m.Tronco).AddCylinder(p + new Vector3(0.15f, trunkH * 0.6f, 0.1f), 0.32f, trunkH * 0.5f, 5, 0.25f, false);
+            Vector3 top = p + Vector3.up * trunkH;
+            if (dead)
+            {
+                // rami spogli e grigi
+                deco.Get(m.UlivoSecco).AddBox(top, new Vector3(2.8f, 0.25f, 0.25f), r01 * 180f);
+                deco.Get(m.UlivoSecco).AddBox(top + Vector3.up * 0.4f, new Vector3(0.25f, 0.25f, 2.4f), r01 * 90f);
+            }
+            else
+            {
+                float s = 3.2f + r01 * 1.6f;
+                deco.Get(m.Ulivo).AddBox(top, new Vector3(s, 1.8f, s * 0.8f), r01 * 90f);
+                deco.Get(m.Ulivo).AddBox(top + Vector3.up * 0.9f, new Vector3(s * 0.7f, 1.2f, s * 0.9f), r01 * 90f + 40f);
+            }
+        }
+
+        public static void Pine(MeshBatcher deco, MeshBatcher solid, SalentoMaterials m, Vector3 p, float h)
+        {
+            // pino domestico ("a ombrello"), tipico delle pinete costiere
+            solid.Get(m.Tronco).AddCylinder(p, 0.35f, h, 5, 0.25f, false);
+            deco.Get(m.Pino).AddCylinder(p + Vector3.up * (h - 1f), h * 0.45f, 1.2f, 10, h * 0.35f);
+            deco.Get(m.Pino).AddCylinder(p + Vector3.up * (h + 0.2f), h * 0.35f, 1.0f, 10, 0f);
+        }
+
+        public static void Pajara(MeshBatcher solid, SalentoMaterials m, Vector3 p)
+        {
+            // tronco di cono a gradoni in pietra a secco
+            solid.Get(m.PietraSecca).AddCylinder(p, 4f, 2.5f, 12, 3.4f);
+            solid.Get(m.PietraSecca).AddCylinder(p + Vector3.up * 2.5f, 3.1f, 1.6f, 12, 2.2f);
+            solid.Get(m.PietraSecca).AddCylinder(p + Vector3.up * 4.1f, 2f, 1f, 12, 1.2f);
+        }
+    }
+}

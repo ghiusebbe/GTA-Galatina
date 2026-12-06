@@ -1,0 +1,169 @@
+{
+  "id": "c1_01_lu_ritornu",
+  "chapter": 1,
+  "title": "Il ritorno",
+  "dialectTitle": "Lu ritornu",
+  "giver": "Uccio",
+  "startPoi": "galatina_stazione",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [],
+  "summary": "Uccio torna a Galatina da Torino. Lo zio Cosimo, pasticciere in Piazza San Pietro, è nei guai.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 18,
+      "minute": 30
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Dieci anni a Torino, e alla fine la fabbrica ha chiuso lo stesso."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Galatina... lu sule, li campanili, l'odore de pasticciotti. Nu è cangiatu nienti.",
+          "it": "Galatina... il sole, i campanili, l'odore dei pasticciotti. Non è cambiato niente."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai alla pasticceria dello zio Cosimo in Piazza San Pietro",
+      "poi": "galatina_pasticceria",
+      "radius": 5,
+      "offset": {
+        "x": 0,
+        "y": -6
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo",
+      "poi": "galatina_pasticceria",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": -4
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Uccio! Fiju miu! Sinti turnatu veramente!",
+          "it": "Uccio! Figlio mio! Sei tornato davvero!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zio, ce t'è successu? La vetrina è rutta.",
+          "it": "Zio, cosa ti è successo? La vetrina è rotta."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Nienti... cose de debiti. Ci a ditto ca nu se pote cchiù campare cu li pasticciotti?",
+          "it": "Niente... cose di debiti. Chi ha detto che non si può più vivere coi pasticciotti?"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Quiddhi de Spada. 'Li Ragni', li chiamanu. Vonnu la pasticceria, la terra de lu nonnu, tuttu.",
+          "it": "Quelli di Spada. 'I Ragni', li chiamano. Vogliono la pasticceria, la terra del nonno, tutto."
+        }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "esattori",
+      "poi": "galatina_piazza",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -6,
+        "y": -10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Esattore",
+          "text": "Mesciu Cosimo! È fine mese. Lu signor Spada aspetta.",
+          "it": "Mastro Cosimo! È fine mese. Il signor Spada aspetta."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lu signor Spada pote aspettare ancora nu picca.",
+          "it": "Il signor Spada può aspettare ancora un po'."
+        },
+        {
+          "speaker": "Esattore",
+          "text": "E tie ci sinti? Lu nipote de Turinu? Moi te la 'mparamu nui la creanza.",
+          "it": "E tu chi sei? Il nipote di Torino? Ora te la insegniamo noi l'educazione."
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "esattori_ostili",
+      "poi": "galatina_piazza",
+      "models": [
+        124,
+        125
+      ],
+      "count": 2,
+      "behaviour": "hostile",
+      "weapon": -1,
+      "offset": {
+        "x": -6,
+        "y": -10
+      }
+    },
+    {
+      "type": "despawn",
+      "tag": "esattori"
+    },
+    {
+      "type": "killAll",
+      "tag": "esattori_ostili",
+      "text": "Caccia gli esattori dalla piazza"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Mannaggia... moi Spada se ricorda de nui. Ma grazie, Uccio.",
+          "it": "Mannaggia... ora Spada si ricorderà di noi. Ma grazie, Uccio."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Rimani cu mie, fiju. Tocca cu me dai na manu.",
+          "it": "Resta con me, figlio. Devi darmi una mano."
+        }
+      ]
+    }
+  ],
+  "reward": 200,
+  "outro": "La piazza ha visto tutto. A Galatina le notizie corrono più veloci dei motorini."
+}

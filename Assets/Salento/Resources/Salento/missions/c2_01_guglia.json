@@ -1,0 +1,144 @@
+{
+  "id": "c2_01_guglia",
+  "chapter": 2,
+  "title": "La notte dei diavoli",
+  "dialectTitle": "La notte de li diauli",
+  "giver": "Ninetta",
+  "startPoi": "soleto_guglia",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c1_03_san_paolo"
+  ],
+  "summary": "A mezzanotte, sotto la Guglia che la leggenda vuole costruita dai diavoli, Ninetta ti aspetta con le prove contro Spada.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 0,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta",
+      "poi": "soleto_guglia",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 3,
+        "y": -8
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Sei Uccio? Padre Vito dice che hai la testa dura. Bene: serve."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Lo sai che dicono di questa Guglia? Che Raimondello la fece costruire ai diavoli, in una notte sola."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Spada fa uguale: compra in una notte gli uliveti seccati dalla Xylella, a due soldi. E poi ci costruisce sopra."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Ho le prove. Ma da stasera qualcuno mi segue..."
+        }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "sicari",
+      "poi": "soleto_guglia",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 0,
+        "y": -45
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta_scorta",
+      "poi": "soleto_guglia",
+      "model": 40,
+      "count": 1,
+      "behaviour": "ally",
+      "offset": {
+        "x": 5,
+        "y": -8
+      },
+      "mustSurvive": true
+    },
+    {
+      "type": "despawn",
+      "tag": "ninetta"
+    },
+    {
+      "type": "killAll",
+      "tag": "sicari",
+      "text": "Proteggi Ninetta dai sicari"
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "auto",
+      "poi": "soleto_guglia",
+      "model": 445,
+      "offset": {
+        "x": 12,
+        "y": -20
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "auto",
+      "text": "Sali in macchina con Ninetta"
+    },
+    {
+      "type": "deliver",
+      "text": "Portala al sicuro al Castello di Corigliano",
+      "poi": "corigliano_castello",
+      "radius": 10,
+      "offset": {
+        "x": 0,
+        "y": -40
+      },
+      "vehicleTag": "auto"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Qui, nella Grecìa, ancora si parla griko. 'Kalinifta', buonanotte. Mio nonno me lo diceva sempre."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Domani a Melpignano c'è la festa della pizzica. Gli uomini di Spada raccolgono il pizzo dai venditori. Ci vediamo lì."
+        }
+      ]
+    }
+  ],
+  "reward": 500,
+  "outro": "Ninetta è al sicuro. La Guglia, lassù, sembra ridere come un diavolo."
+}
