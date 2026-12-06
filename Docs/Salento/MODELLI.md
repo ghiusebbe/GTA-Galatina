@@ -1,0 +1,88 @@
+# Come fare i modelli 3D dei monumenti
+
+Il gioco usa già un modello 3D al posto della forma semplice, se lo trova. Basta salvare un **prefab** con
+l'id del luogo (quello di `world.json`) in:
+
+```
+Assets/Salento/Resources/Salento/Landmarks/<id del luogo>.prefab
+```
+
+Esempi: `galatina_chiesa_madre.prefab`, `galatina_cappella.prefab`, `galatina_santa_caterina.prefab`,
+`soleto_guglia.prefab`, `leuca_faro.prefab`.
+Quando il prefab c'è, la sagoma presa da OpenStreetMap sotto quel punto viene tolta automaticamente.
+
+---
+
+## Tre strade per ottenere i modelli
+
+### 1. Fotogrammetria col telefono (consigliata per chiese e facciate barocche)
+
+Si fotografa il monumento da tutti i lati e un programma ricostruisce il modello 3D con le texture vere.
+Per il barocco leccese (rosoni, colonne, statue) è l'unico modo di avere tanto dettaglio senza mesi di lavoro.
+
+**Programmi gratuiti**
+- **RealityScan** (app per Android/iPhone, di Epic Games): si gira attorno e l'app guida gli scatti.
+- **Polycam** o **KIRI Engine** (app): simili, hanno un piano gratuito con dei limiti.
+- **Meshroom** (PC, gratuito e open source) o **RealityCapture** (PC): da usare con le foto del telefono o di una macchina fotografica; danno più qualità.
+
+**Come scattare**
+- Giornata **nuvolosa** o luce uniforme: niente ombre nette né sole diretto sulla facciata.
+- **80–200 foto**, ognuna sovrapposta di circa il 70% alla precedente. Muoviti tu, non ruotare solo il telefono.
+- Fai un giro completo, poi un secondo giro più vicino per i dettagli (portale, rosone).
+- Niente zoom digitale. Evita persone e auto che passano nel mezzo.
+- Per la facciata della Chiesa Madre basta un arco davanti alla piazza; per la Guglia di Soleto serve il giro completo.
+
+**Chiedi il permesso** se fotografi all'interno o in luoghi privati. Le facciate da suolo pubblico si possono fotografare.
+
+### 2. Modellarli in Blender (gratuito)
+
+Più lento, ma utile per edifici semplici (masseria, stazione, case, pajare) o quando la fotogrammetria non riesce.
+- Parti da foto e dalla **sagoma di OpenStreetMap** (`Tools/preview_town.py` ti dà la pianta in scala).
+- Tieni il modello **low-poly** (poche migliaia di triangoli per edificio) e lascia il dettaglio alle texture.
+- Texture gratuite e libere (CC0) di pietra, intonaco, legno: **Poly Haven** (polyhaven.com) e **ambientCG** (ambientcg.com).
+
+### 3. Modelli già fatti
+
+Su **Sketchfab** ci sono scansioni di monumenti salentini e pugliesi. Usa **solo** quelli con licenza che permette
+il riuso (CC0, CC-BY: nel secondo caso va citato l'autore nei crediti) e **leggi sempre la licenza**.
+Niente modelli estratti da altri giochi.
+
+---
+
+## Regole per importarli nel gioco
+
+| | |
+|---|---|
+| **Unità** | 1 unità = 1 metro. Una porta è alta circa 2,2 m. |
+| **Punto di origine (pivot)** | Al centro della **base** dell'edificio, a quota 0. |
+| **Orientamento** | La **facciata** deve guardare verso **-Z** (all'indietro rispetto alla freccia blu di Unity). Il gioco poi ruota il modello secondo il campo `heading` del luogo. |
+| **Peso** | Riduci i triangoli con *Decimate* in Blender: 20–50.000 per una chiesa importante, meno per il resto. Texture da 2048 px al massimo. |
+| **Collisioni** | Aggiungi un **Mesh Collider** (o dei Box Collider semplici) al prefab, sennò si passa attraverso i muri. |
+| **Formato** | Esporta in **FBX** o **glTF** (per il glTF serve il pacchetto *glTFast* in Unity). |
+
+### Passi in Unity
+
+1. Trascina il file `.fbx` nella cartella `Assets/Salento/Modelli/` (creala).
+2. Trascinalo nella scena, controlla scala e orientamento (facciata verso -Z) e aggiungi il collider.
+3. Trascina l'oggetto dalla scena in `Assets/Salento/Resources/Salento/Landmarks/` e rinominalo con l'id del luogo.
+4. Premi Play: il monumento compare al posto giusto, con la sua insegna.
+
+### Dove regolare la posizione
+
+Se il modello risulta spostato o ruotato, correggi `lat`, `lon`, `offset` e `heading` del luogo in
+`Assets/Salento/Resources/Salento/world.json` (`heading`: 0 = facciata a sud, 90 = ovest, 180 = nord, 270 = est).
+
+---
+
+## Personaggi e veicoli
+
+Sono un lavoro diverso e più grande: oggi vengono dai file di San Andreas e usano il suo sistema di animazioni.
+Per sostituirli servirà adattare il motore (personaggi "rigged" con animazioni, per esempio da **Mixamo**,
+e auto con ruote separate). Conviene farlo dopo aver sistemato mappa e monumenti.
+
+## Da quali monumenti partire
+
+1. **Chiesa Madre dei SS. Pietro e Paolo** (Piazza San Pietro): è dove inizia la storia.
+2. **Cappella di San Paolo**: è piccola, quindi facile da scansionare, ed è il cuore del tema della taranta.
+3. **Basilica di Santa Caterina d'Alessandria**.
+4. Fuori Galatina: **Guglia di Soleto**, **Faro di Leuca**, **Castello di Otranto**.

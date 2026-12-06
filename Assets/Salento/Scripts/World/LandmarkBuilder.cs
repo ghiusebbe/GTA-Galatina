@@ -26,6 +26,11 @@ namespace Salento.World
 
             switch (poi.landmark)
             {
+                case "insegna":
+                    // edificio vero (da OpenStreetMap o da un modello 3D): aggiungiamo solo l'insegna col nome
+                    Sign(world, poi.name, P.L(0, 5f, -1.5f), r);
+                    break;
+
                 case "piazza":
                     deco.Get(m.Basolato).AddCylinder(p + Vector3.up * 0.02f, poi.clearRadius * 0.9f, 0.06f, 24);
                     // colonna o fontana al centro

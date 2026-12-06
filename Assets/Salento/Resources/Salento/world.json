@@ -1,7 +1,7 @@
 {
   "name": "Terra d'Otranto",
-  "origin": { "lat": 40.1740, "lon": 18.1700 },
-  "mapScale": 0.25,
+  "origin": { "lat": 40.17422, "lon": 18.16949 },
+  "mapScale": 0.35,
   "startPoi": "galatina_stazione",
 
   "coastline": [
@@ -33,7 +33,7 @@
   ],
 
   "towns": [
-    { "id": "galatina",     "name": "Galatina",              "dialectName": "Galatina",      "lat": 40.1740, "lon": 18.1700, "radius": 380, "density": 0.85 },
+    { "id": "galatina",     "name": "Galatina",              "dialectName": "Galatina",      "lat": 40.17422, "lon": 18.16949, "radius": 760, "density": 0.85 },
     { "id": "noha",         "name": "Noha",                  "dialectName": "Nòha",          "lat": 40.1555, "lon": 18.1520, "radius": 120, "density": 0.6 },
     { "id": "soleto",       "name": "Soleto",                "dialectName": "Sulìtu",        "lat": 40.1885, "lon": 18.2070, "radius": 200, "density": 0.7 },
     { "id": "sogliano",     "name": "Sogliano Cavour",       "dialectName": "Sujanu",        "lat": 40.1475, "lon": 18.1980, "radius": 150, "density": 0.6 },
@@ -74,17 +74,17 @@
   ],
 
   "pois": [
-    { "id": "galatina_piazza",          "name": "Piazza San Pietro",                     "town": "galatina", "offset": { "x": 0,    "y": 0 },    "landmark": "piazza",      "clearRadius": 30 },
-    { "id": "galatina_chiesa_madre",    "name": "Chiesa Madre dei SS. Pietro e Paolo",   "town": "galatina", "offset": { "x": 0,    "y": 34 },   "landmark": "chiesa",      "clearRadius": 22, "heading": 0 },
-    { "id": "galatina_cappella",        "name": "Cappella di San Paolo",                 "town": "galatina", "offset": { "x": 48,   "y": 22 },   "landmark": "cappella",    "clearRadius": 12, "heading": 90 },
-    { "id": "galatina_santa_caterina",  "name": "Basilica di Santa Caterina d'Alessandria", "town": "galatina", "offset": { "x": -140, "y": 90 }, "landmark": "basilica",    "clearRadius": 30, "heading": 0 },
-    { "id": "galatina_pasticceria",     "name": "Pasticceria De Paolis (fittizia)",      "town": "galatina", "offset": { "x": -26,  "y": -30 },  "landmark": "pasticceria", "clearRadius": 10, "heading": 0 },
-    { "id": "galatina_bar",             "name": "Bar Sport (fittizio)",                  "town": "galatina", "offset": { "x": 62,   "y": -40 },  "landmark": "bar",         "clearRadius": 10, "heading": 0 },
-    { "id": "galatina_casa_nonna",      "name": "Casa di nonna Ìa",                     "town": "galatina", "offset": { "x": 120,  "y": -110 }, "landmark": "casa",        "clearRadius": 10, "heading": 90 },
-    { "id": "galatina_stazione",        "name": "Stazione di Galatina",                  "town": "galatina", "offset": { "x": -320, "y": -170 }, "landmark": "stazione",    "clearRadius": 30, "heading": 0 },
-    { "id": "galatina_villa",           "name": "Villa comunale",                         "town": "galatina", "offset": { "x": 150,  "y": 120 },  "landmark": "giardino",    "clearRadius": 35 },
+    { "id": "galatina_piazza",          "name": "Piazza San Pietro",                     "town": "galatina", "lat": 40.17422, "lon": 18.16949, "landmark": "",          "clearRadius": 4 },
+    { "id": "galatina_chiesa_madre",    "name": "Chiesa Madre dei SS. Pietro e Paolo",   "town": "galatina", "lat": 40.17423, "lon": 18.17023, "offset": { "x": -38, "y": 4 }, "landmark": "insegna", "clearRadius": 0, "heading": 90 },
+    { "id": "galatina_cappella",        "name": "Cappella di San Paolo",                 "town": "galatina", "lat": 40.17383, "lon": 18.16940, "landmark": "insegna",  "clearRadius": 0, "heading": 0 },
+    { "id": "galatina_santa_caterina",  "name": "Basilica di Santa Caterina d'Alessandria", "town": "galatina", "lat": 40.17292, "lon": 18.17228, "offset": { "x": -22, "y": -6 }, "landmark": "insegna", "clearRadius": 0, "heading": 90 },
+    { "id": "galatina_pasticceria",     "name": "Pasticceria De Paolis (fittizia)",      "town": "galatina", "lat": 40.17338, "lon": 18.16975, "landmark": "pasticceria", "clearRadius": 9, "heading": 90 },
+    { "id": "galatina_bar",             "name": "Bar Sport (fittizio)",                  "town": "galatina", "lat": 40.17424, "lon": 18.16880, "landmark": "bar",         "clearRadius": 9, "heading": 270 },
+    { "id": "galatina_casa_nonna",      "name": "Casa di nonna Ìa",                     "town": "galatina", "lat": 40.17587, "lon": 18.17021, "landmark": "casa",        "clearRadius": 9, "heading": 90 },
+    { "id": "galatina_stazione",        "name": "Stazione di Galatina",                  "town": "galatina", "lat": 40.17906, "lon": 18.16466, "landmark": "insegna",     "clearRadius": 0, "heading": 0 },
+    { "id": "galatina_villa",           "name": "Piazza Fortunato Cesari",               "town": "galatina", "lat": 40.17364, "lon": 18.16630, "landmark": "",            "clearRadius": 0 },
 
-    { "id": "masseria_li_ragni",        "name": "Masseria Li Ragni (fittizia)",          "lat": 40.1835, "lon": 18.1920, "landmark": "masseria", "clearRadius": 40 },
+    { "id": "masseria_li_ragni",        "name": "Masseria Li Ragni (fittizia)",          "lat": 40.1830, "lon": 18.2000, "landmark": "masseria", "clearRadius": 40 },
     { "id": "cava_tufo",                "name": "Cava di pietra (fittizia)",             "lat": 40.1400, "lon": 18.2500, "landmark": "cava",     "clearRadius": 60 },
     { "id": "portoselvaggio",           "name": "Porto Selvaggio",                       "lat": 40.1530, "lon": 17.9640, "landmark": "pineta",   "clearRadius": 60 },
 

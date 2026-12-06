@@ -59,6 +59,7 @@ namespace Salento
             }
 
             world.TryGetPoi(world.Data.startPoi, out Vector3 pos, out Quaternion rot);
+            pos = world.FindFreeSpot(pos, 0.8f);
             if (Player.AllPlayersList.Count > 1)
                 pos += new Vector3(UnityEngine.Random.Range(-6f, 6f), 0, UnityEngine.Random.Range(-6f, 6f));
             transformData = new TransformDataStruct(pos + Vector3.up * 1.2f, rot);

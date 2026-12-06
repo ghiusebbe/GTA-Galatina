@@ -27,10 +27,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -7,
-        "y": 0
+        "x": 0,
+        "y": -7
       },
-      "heading": 90,
+      "heading": 180,
       "mustSurvive": false,
       "model": 68
     },
@@ -146,8 +146,8 @@
       "poi": "galatina_cappella",
       "radius": 5,
       "offset": {
-        "x": -7,
-        "y": 0
+        "x": 0,
+        "y": -7
       }
     },
     {

@@ -14,7 +14,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
               "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "message"}
-LANDMARKS = {"", None, "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
+LANDMARKS = {"", None, "insegna", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
              "cava", "pineta", "quercia", "giardino", "porta"}
 

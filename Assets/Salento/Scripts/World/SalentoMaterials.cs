@@ -54,6 +54,8 @@ namespace Salento.World
         public Material Asfalto => Get("asfalto", Color.white, 0.2f, NoiseTexture("asfalto", C(58, 58, 60), C(44, 44, 46), 30f));
         public Material Sterrato => Get("sterrato", C(176, 140, 100));
         public Material Basolato => Get("basolato", Color.white, 0.15f, NoiseTexture("basolato", C(206, 190, 160), C(180, 163, 133), 18f));
+        public Material Prato => Get("prato", Color.white, 0.05f, NoiseTexture("prato", C(112, 128, 70), C(90, 105, 55), 20f));
+        public Material Pietrisco => Get("pietrisco", C(130, 122, 112));
         public Material Mare => Get("mare", C(18, 120, 150), 0.9f, null, 0.85f);
         public Material Fondale => Get("fondale", C(200, 190, 150));
         public Material Calce => Get("calce", C(240, 236, 226));         // case bianche a calce

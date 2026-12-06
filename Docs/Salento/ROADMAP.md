@@ -16,8 +16,8 @@
 
 1. **Primo test in Unity.** Il codice è stato scritto e controllato a mano ma **non ancora compilato in Unity**:
    aprire il progetto, sistemare eventuali errori di compilazione, provare la missione 1.
-2. **Galatina vera**: importare il centro con `Tools/osm_to_salento.py` (vie e sagome reali) e posizionare
-   con precisione Piazza San Pietro, la Cappella di San Paolo e Santa Caterina (gli offset in `world.json` sono indicativi).
+2. ~~**Galatina vera**~~ — fatto: vie, piazze ed edifici da OSM, monumenti alle coordinate reali.
+   Restano: **modelli 3D** dei monumenti (vedi MODELLI.md) e gli altri paesi (stessa procedura: `osm_download.py` + `osm_to_salento.py`).
 3. **Costa più precisa**: la costa ha ~25 punti. Si può ricavare da OSM (`natural=coastline`) con molti più punti.
 4. **Traffico e pedoni**: SanAndreasUnity usa i "path nodes" di San Andreas per far camminare i pedoni e guidare le auto;
    vanno generati dalle nostre strade (o sostituiti con la NavMesh).

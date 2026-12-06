@@ -116,7 +116,7 @@ namespace Salento.Missions
                 m_startMarkers.TryGetValue(m.id, out var marker);
                 if (available && marker == null)
                 {
-                    Vector3 p = world.GetPoi(m.startPoi) + new Vector3(m.startOffset.x, 0, m.startOffset.y);
+                    Vector3 p = world.FindFreeSpot(world.GetPoi(m.startPoi) + new Vector3(m.startOffset.x, 0, m.startOffset.y), 1f);
                     m_startMarkers[m.id] = MissionMarker.Create(p, startMarkerRadius, MissionMarker.Kind.MissionStart, m.giver);
                 }
                 else if (!available && marker != null)
@@ -204,11 +204,11 @@ namespace Salento.Missions
 
                 case "goto":
                 case "deliver":
-                    return GoTo(s, StepPosition(s));
+                    return GoTo(s, SalentoWorld.Instance.FindFreeSpot(StepPosition(s), s.radius > 4f ? 1.5f : 1f));
 
                 case "spawnVehicle":
                 {
-                    Vector3 p = StepPosition(s) + Vector3.up * 0.5f;
+                    Vector3 p = SalentoWorld.Instance.FindFreeSpot(StepPosition(s), 2.6f) + Vector3.up * 0.5f;
                     var v = Vehicle.Create(s.model, p, Quaternion.Euler(0, s.heading, 0));
                     KeepAlive(v.gameObject);
                     Tag(s.tag, v.gameObject, s.mustSurvive);
@@ -336,7 +336,7 @@ namespace Salento.Missions
                 int model = s.models != null && s.models.Count > 0 ? s.models[i % s.models.Count] : s.model;
                 if (model < 0) model = Ped.RandomPedId;
                 Vector3 p = center + (s.count > 1 ? (Quaternion.Euler(0, i * 360f / s.count, 0) * Vector3.forward * 2.5f) : Vector3.zero);
-                p += Vector3.up * 0.2f;
+                p = SalentoWorld.Instance.FindFreeSpot(p, 0.6f) + Vector3.up * 0.2f;
                 var rot = Quaternion.Euler(0, s.heading, 0);
 
                 PedAI ai = Ped.SpawnPedAI(model, p, rot);

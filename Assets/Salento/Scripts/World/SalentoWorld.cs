@@ -74,6 +74,39 @@ namespace Salento.World
         public Vector3 GetPoi(string id) =>
             TryGetPoi(id, out var p, out _) ? p : throw new KeyNotFoundException($"POI '{id}' non trovato");
 
+        readonly Dictionary<string, bool> m_prefabCache = new Dictionary<string, bool>();
+
+        /// <summary>true se per questo luogo esiste un modello 3D in Resources/Salento/Landmarks/&lt;id&gt;.prefab</summary>
+        public bool HasLandmarkPrefab(string poiId)
+        {
+            if (!m_prefabCache.TryGetValue(poiId, out bool has))
+                m_prefabCache[poiId] = has = Resources.Load<GameObject>("Salento/Landmarks/" + poiId) != null;
+            return has;
+        }
+
+        /// <summary>
+        /// Cerca il punto libero più vicino (niente muri, auto o persone) attorno a p, a spirale.
+        /// Serve perché con gli edifici veri di OpenStreetMap un punto scelto "a occhio" può cadere dentro una casa.
+        /// </summary>
+        public Vector3 FindFreeSpot(Vector3 p, float halfSize = 0.8f, float maxDistance = 40f)
+        {
+            p.y = 0f;
+            if (IsFree(p, halfSize)) return p;
+            for (float r = 1.5f; r <= maxDistance; r += 1.5f)
+            {
+                int steps = Mathf.Max(8, Mathf.RoundToInt(r * 2f));
+                for (int i = 0; i < steps; i++)
+                {
+                    Vector3 q = p + Quaternion.Euler(0, i * 360f / steps, 0) * Vector3.forward * r;
+                    if (IsOnLand(q) && IsFree(q, halfSize)) return q;
+                }
+            }
+            return p;
+        }
+
+        static bool IsFree(Vector3 q, float halfSize) =>
+            !Physics.CheckBox(new Vector3(q.x, 1.15f, q.z), new Vector3(halfSize, 1f, halfSize), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+
         public bool IsOnLand(Vector3 p) => PolygonUtil.Contains(Coast2D, new Vector2(p.x, p.z));
 
         /// <summary>Città più vicina (per l'HUD: "Galatina", "Lecce"...).</summary>
@@ -264,9 +297,43 @@ namespace Salento.World
                 Roads2D.Add((road, line2));
 
                 Material mat = road.kind == "sterrata" ? Materials.Sterrato : Materials.Asfalto;
-                batch.Get(mat).AddRibbon(line, road.width, 0.04f);
+                foreach (var piece in ClipOutsideOsmTowns(line))
+                    batch.Get(mat).AddRibbon(piece, road.width, 0.04f);
             }
             batch.Flush();
+        }
+
+        /// <summary>
+        /// Nei paesi importati da OpenStreetMap la strada extraurbana si ferma al bordo dell'abitato:
+        /// dentro ci sono già le vie vere.
+        /// </summary>
+        List<List<Vector3>> ClipOutsideOsmTowns(List<Vector3> line)
+        {
+            var circles = new List<(Vector3 c, float r)>();
+            foreach (var t in Data.towns)
+                if (Resources.Load<TextAsset>("Salento/towns/" + t.id) != null)
+                    circles.Add((m_townCenters[t.id], t.radius * 0.8f));
+
+            var result = new List<List<Vector3>>();
+            var current = new List<Vector3>();
+            foreach (var p in line)
+            {
+                bool inside = false;
+                foreach (var circle in circles)
+                    if ((p - circle.c).magnitude < circle.r) { inside = true; break; }
+                if (inside)
+                {
+                    if (current.Count > 0) current.Add(p); // chiudi sul bordo
+                    if (current.Count > 1) result.Add(current);
+                    current = new List<Vector3>();
+                }
+                else
+                {
+                    current.Add(p);
+                }
+            }
+            if (current.Count > 1) result.Add(current);
+            return result;
         }
 
         /// <summary>Aggiunge curve morbide fra le tappe: le strade salentine non sono mai dritte (o quasi).</summary>

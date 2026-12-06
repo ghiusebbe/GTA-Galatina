@@ -6,8 +6,8 @@
   "giver": "Zio Cosimo",
   "startPoi": "galatina_pasticceria",
   "startOffset": {
-    "x": 3,
-    "y": -6
+    "x": -6,
+    "y": 3
   },
   "requires": [
     "c1_01_lu_ritornu"
@@ -27,10 +27,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 2,
-        "y": -4
+        "x": -4,
+        "y": 2
       },
-      "heading": 180,
+      "heading": 270,
       "mustSurvive": false,
       "model": 44
     },
@@ -55,8 +55,8 @@
       "poi": "galatina_pasticceria",
       "model": 462,
       "offset": {
-        "x": 6,
-        "y": -7
+        "x": -7,
+        "y": 6
       },
       "heading": 90,
       "mustSurvive": true
@@ -76,8 +76,8 @@
       "poi": "galatina_bar",
       "radius": 6,
       "offset": {
-        "x": 0,
-        "y": -7
+        "x": 7,
+        "y": 0
       },
       "vehicleTag": "motorino"
     },
@@ -89,10 +89,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 0,
-        "y": -5
+        "x": 5,
+        "y": 0
       },
-      "heading": 0,
+      "heading": 90,
       "mustSurvive": false,
       "model": 7
     },
