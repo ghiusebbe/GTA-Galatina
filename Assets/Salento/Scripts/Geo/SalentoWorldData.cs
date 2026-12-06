@@ -58,6 +58,8 @@ namespace Salento.Geo
         public string landmark;
         /// <summary>Raggio lasciato libero da edifici procedurali.</summary>
         public float clearRadius = 14f;
+        /// <summary>Colore principale (es. tenda del negozio), formato "#rrggbb".</summary>
+        public string color;
         /// <summary>Verso della facciata: 0 = sud, 90 = ovest, 180 = nord, 270 = est.</summary>
         public float heading;
     }
@@ -84,7 +86,25 @@ namespace Salento.Geo
             var textAsset = Resources.Load<TextAsset>(path);
             if (textAsset == null)
                 throw new Exception($"Salento: file '{path}' non trovato in Resources");
-            return JsonUtility.FromJson<SalentoWorldData>(textAsset.text);
+            var data = JsonUtility.FromJson<SalentoWorldData>(textAsset.text);
+
+            // locali inventati generati da Tools/genera_negozi.py
+            var shops = Resources.Load<TextAsset>("Salento/negozi");
+            if (shops != null)
+            {
+                var list = JsonUtility.FromJson<PoiList>(shops.text);
+                if (list?.pois != null)
+                    foreach (var p in list.pois)
+                        if (data.GetPoi(p.id) == null)
+                            data.pois.Add(p);
+            }
+            return data;
         }
+    }
+
+    [Serializable]
+    public class PoiList
+    {
+        public List<PoiData> pois = new List<PoiData>();
     }
 }

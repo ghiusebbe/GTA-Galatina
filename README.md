@@ -60,6 +60,7 @@ Tools/
   osm_download.py       scarica un'area da OpenStreetMap
   osm_to_salento.py     la converte per il gioco (+ case generate dove mancano)
   preview_town.py       disegna la pianta di un paese importato
+  genera_negozi.py      crea i locali inventati e le loro insegne (da negozi_galatina.json)
 Docs/Salento/          storia, formato delle missioni, roadmap
 ```
 

@@ -107,3 +107,19 @@ Due strade corrette:
   "il tuo bar dentro il gioco ambientato a Galatina";
 - **senza permesso**: nomi e insegne inventati, con lo stile del posto (colori, dialetto, mestiere), ma non riconducibili
   a un'attività precisa.
+
+### Locali inventati di Galatina
+
+![Insegne](insegne_galatina.png)
+
+I 16 locali del centro (trattoria, osteria, bar, caffè, pasticceria, forno, putea, cantina, gelateria, tabaccheria,
+edicola, frutta e verdura, fornello, barberia, libreria, sartoria) sono definiti in `Tools/negozi_galatina.json`:
+nome, motto, icona, colori e via. Per cambiarli o aggiungerne:
+
+```bash
+python3 Tools/genera_negozi.py --osm galatina.osm
+```
+
+Lo script disegna le insegne e mette ogni locale al piano terra di un edificio della via scelta, con la vetrina
+verso la strada. Con `--osm` evita di metterlo a meno di 35 m da un'attività vera dello stesso tipo e avvisa se il nome
+coincide con quello di un'attività reale.

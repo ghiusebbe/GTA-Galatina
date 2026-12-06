@@ -32,6 +32,22 @@ namespace Salento.World
                         Sign(world, poi.name, P.L(0, 5f, -1.5f), r);
                     break;
 
+                case "negozio":
+                {
+                    // locale al piano terra di un edificio esistente: il punto è sulla facciata, rivolto alla strada
+                    Color c;
+                    if (string.IsNullOrEmpty(poi.color) || !ColorUtility.TryParseHtmlString(poi.color, out c))
+                        c = new Color(0.65f, 0.15f, 0.15f);
+                    var tenda = m.Get("tenda_" + poi.color, c);
+                    P.Box(deco, m.Infisso, -1.5f, -0.08f, 1.3f, 2.3f, 0.16f);          // porta
+                    P.Box(deco, m.Vetro, 1.3f, -0.07f, 2.4f, 1.7f, 0.12f, 0.5f);       // vetrina
+                    P.Box(deco, tenda, 0, -1.0f, 5.4f, 0.1f, 2.0f, 2.42f);              // tenda
+                    P.Box(deco, tenda, 0, -1.98f, 5.4f, 0.35f, 0.05f, 2.1f);            // mantovana della tenda
+                    if (!Logo(world, poi.id, P.L(0, 3.1f, -0.1f), r, 3.2f))
+                        Sign(world, ShortName(poi), P.L(0, 3.1f, -0.15f), r);
+                    break;
+                }
+
                 case "piazza":
                     deco.Get(m.Basolato).AddCylinder(p + Vector3.up * 0.02f, poi.clearRadius * 0.9f, 0.06f, 24);
                     // colonna o fontana al centro

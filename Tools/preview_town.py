@@ -19,6 +19,9 @@ RES = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento")
 def main(town_id, out):
     town = json.load(open(os.path.join(RES, "towns", town_id + ".json"), encoding="utf-8"))
     world = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
+    shops_path = os.path.join(RES, "negozi.json")
+    if os.path.exists(shops_path):
+        world["pois"] += json.load(open(shops_path, encoding="utf-8"))["pois"]
     tdef = next(t for t in world["towns"] if t["id"] == town_id)
     cos0 = math.cos(math.radians(world["origin"]["lat"]))
     R = town["radius"]

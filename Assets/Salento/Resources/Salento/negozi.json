@@ -1,0 +1,181 @@
+{
+  "note": "Locali INVENTATI per il gioco. Tipologie e vie riprendono il centro di Galatina, ma nomi e insegne non sono di attività reali. Modifica questo file e rilancia: python3 Tools/genera_negozi.py",
+  "pois": [
+    {
+      "id": "neg_trattoria",
+      "name": "Trattoria Lu Furnieddhu",
+      "town": "galatina",
+      "lat": 40.1777883,
+      "lon": 18.1651209,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 327.8,
+      "color": "#5b2a1d"
+    },
+    {
+      "id": "neg_osteria",
+      "name": "Osteria Lu Puzzu",
+      "town": "galatina",
+      "lat": 40.1732952,
+      "lon": 18.1691085,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 79.6,
+      "color": "#2f3b2a"
+    },
+    {
+      "id": "neg_bar_campanile",
+      "name": "Bar Lu Campanile",
+      "town": "galatina",
+      "lat": 40.1729336,
+      "lon": 18.1717005,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 37.0,
+      "color": "#f1ead8"
+    },
+    {
+      "id": "neg_caffe_tarantati",
+      "name": "Caffè Dei Tarantati",
+      "town": "galatina",
+      "lat": 40.1727616,
+      "lon": 18.1700197,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 71.0,
+      "color": "#7a1f2b"
+    },
+    {
+      "id": "neg_pasticceria_cupeta",
+      "name": "Pasticceria La Cupeta",
+      "town": "galatina",
+      "lat": 40.1739577,
+      "lon": 18.1706569,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 358.2,
+      "color": "#f6d9e0"
+    },
+    {
+      "id": "neg_forno",
+      "name": "Forno Pizzi & Puccia",
+      "town": "galatina",
+      "lat": 40.1761788,
+      "lon": 18.173674,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 158.8,
+      "color": "#e8c98f"
+    },
+    {
+      "id": "neg_putea",
+      "name": "Putea de Mesciu Totò",
+      "town": "galatina",
+      "lat": 40.1735945,
+      "lon": 18.1689704,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 76.8,
+      "color": "#fdf6e3"
+    },
+    {
+      "id": "neg_cantina",
+      "name": "Cantina Lu Mieru",
+      "town": "galatina",
+      "lat": 40.1728785,
+      "lon": 18.1714862,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 246.3,
+      "color": "#3d0c1c"
+    },
+    {
+      "id": "neg_gelateria",
+      "name": "Gelateria Lu Spumone",
+      "town": "galatina",
+      "lat": 40.1730883,
+      "lon": 18.1697986,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 251.7,
+      "color": "#d7f0ef"
+    },
+    {
+      "id": "neg_tabacchi",
+      "name": "Tabaccheria Le Bionde",
+      "town": "galatina",
+      "lat": 40.1765826,
+      "lon": 18.1749214,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 157.0,
+      "color": "#1b2f5b"
+    },
+    {
+      "id": "neg_edicola",
+      "name": "Edicola Lu Giurnale",
+      "town": "galatina",
+      "lat": 40.1743726,
+      "lon": 18.1682138,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 247.9,
+      "color": "#f4f4f4"
+    },
+    {
+      "id": "neg_frutta",
+      "name": "Frutta e verdura Lu Ortu",
+      "town": "galatina",
+      "lat": 40.1784565,
+      "lon": 18.1634201,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 351.6,
+      "color": "#2e6b2e"
+    },
+    {
+      "id": "neg_fornello",
+      "name": "Macelleria · Fornello Lu Turcinieddhu",
+      "town": "galatina",
+      "lat": 40.1768183,
+      "lon": 18.175291,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 337.2,
+      "color": "#8b1a1a"
+    },
+    {
+      "id": "neg_barberia",
+      "name": "Barberia Mesciu Pippi",
+      "town": "galatina",
+      "lat": 40.1735437,
+      "lon": 18.1696246,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 253.1,
+      "color": "#ffffff"
+    },
+    {
+      "id": "neg_libreria",
+      "name": "Libreria Lu Cuntu",
+      "town": "galatina",
+      "lat": 40.1740025,
+      "lon": 18.1702805,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 12.5,
+      "color": "#26394d"
+    },
+    {
+      "id": "neg_sartoria",
+      "name": "Sartoria Lu Filu",
+      "town": "galatina",
+      "lat": 40.1729,
+      "lon": 18.1691303,
+      "landmark": "negozio",
+      "clearRadius": 0,
+      "heading": 81.5,
+      "color": "#e9e1f2"
+    }
+  ]
+}

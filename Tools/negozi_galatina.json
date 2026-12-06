@@ -1,0 +1,22 @@
+{
+  "town": "galatina",
+  "note": "Locali INVENTATI per il gioco. Tipologie e vie riprendono il centro di Galatina, ma nomi e insegne non sono di attività reali. Modifica questo file e rilancia: python3 Tools/genera_negozi.py",
+  "negozi": [
+    { "id": "neg_trattoria",  "kind": "restaurant", "nome": "Trattoria",       "titolo": "LU FURNIEDDHU",    "motto": "cucina de casa",            "icona": "piatto",   "sfondo": "#5b2a1d", "testo": "#f3e2c0", "via": "Via Guidano" },
+    { "id": "neg_osteria",    "kind": "restaurant", "nome": "Osteria",         "titolo": "LU PUZZU",         "motto": "taieddhe e mieru",          "icona": "pozzo",    "sfondo": "#2f3b2a", "testo": "#e9dcb8", "via": "Corso Porta Luce" },
+    { "id": "neg_bar_campanile", "kind": "bar",     "nome": "Bar",             "titolo": "LU CAMPANILE",     "motto": "caffè in ghiaccio",         "icona": "campana",  "sfondo": "#f1ead8", "testo": "#1f4e79", "via": "Via Umberto I" },
+    { "id": "neg_caffe_tarantati", "kind": "cafe",  "nome": "Caffè",           "titolo": "DEI TARANTATI",    "motto": "dal tramonto all'alba",     "icona": "tazza",    "sfondo": "#7a1f2b", "testo": "#f6e7c8", "via": "Corso Giuseppe Garibaldi" },
+    { "id": "neg_pasticceria_cupeta", "kind": "pastry", "nome": "Pasticceria", "titolo": "LA CUPETA",        "motto": "cupeta, mustaccioli, fruttone", "icona": "dolce", "sfondo": "#f6d9e0", "testo": "#6b2140", "via": "Via Vittorio Emanuele" },
+    { "id": "neg_forno",      "kind": "bakery",     "nome": "Forno",           "titolo": "PIZZI & PUCCIA",   "motto": "pane cottu a legna",        "icona": "pane",     "sfondo": "#e8c98f", "testo": "#4a2c12", "via": "Via Soleto" },
+    { "id": "neg_putea",      "kind": "deli",       "nome": "Putea de",        "titolo": "MESCIU TOTÒ",      "motto": "salumi, formaggi, sott'oliu", "icona": "formaggio", "sfondo": "#fdf6e3", "testo": "#7b3f00", "via": "Corso Porta Luce" },
+    { "id": "neg_cantina",    "kind": "wine",       "nome": "Cantina",         "titolo": "LU MIERU",         "motto": "negroamaro e primitivo",    "icona": "bottiglia", "sfondo": "#3d0c1c", "testo": "#e8c9a0", "via": "Via Umberto I" },
+    { "id": "neg_gelateria",  "kind": "ice_cream",  "nome": "Gelateria",       "titolo": "LU SPUMONE",       "motto": "spumone e pasticciottu-gelatu", "icona": "cono", "sfondo": "#d7f0ef", "testo": "#0e5a64", "via": "Corso Giuseppe Garibaldi" },
+    { "id": "neg_tabacchi",   "kind": "tobacco",    "nome": "Tabaccheria",     "titolo": "LE BIONDE",        "motto": "sali e tabacchi",           "icona": "T",        "sfondo": "#1b2f5b", "testo": "#ffffff", "via": "Via Soleto" },
+    { "id": "neg_edicola",    "kind": "newsagent",  "nome": "Edicola",         "titolo": "LU GIURNALE",      "motto": "giornali, figurine, ricariche", "icona": "giornale", "sfondo": "#f4f4f4", "testo": "#222222", "via": "Piazza Dante Alighieri" },
+    { "id": "neg_frutta",     "kind": "greengrocer", "nome": "Frutta e verdura", "titolo": "LU ORTU",        "motto": "fiche, pummitori, cicore",  "icona": "frutta",   "sfondo": "#2e6b2e", "testo": "#fff6d5", "via": "Via Guidano" },
+    { "id": "neg_fornello",   "kind": "butcher",    "nome": "Macelleria · Fornello", "titolo": "LU TURCINIEDDHU", "motto": "carne alla brace tutte le sere", "icona": "fiamma", "sfondo": "#8b1a1a", "testo": "#ffe3b3", "via": "Via Soleto" },
+    { "id": "neg_barberia",   "kind": "hairdresser", "nome": "Barberia",       "titolo": "MESCIU PIPPI",     "motto": "barba, capiddhi e chiacchiere", "icona": "forbici", "sfondo": "#ffffff", "testo": "#b01e23", "via": "Corso Giuseppe Garibaldi" },
+    { "id": "neg_libreria",   "kind": "books",      "nome": "Libreria",        "titolo": "LU CUNTU",         "motto": "libri e storie de lu Salentu", "icona": "libro", "sfondo": "#26394d", "testo": "#f2e6c9", "via": "Via Vittorio Emanuele" },
+    { "id": "neg_sartoria",   "kind": "clothes",    "nome": "Sartoria",        "titolo": "LU FILU",          "motto": "abiti su misura",           "icona": "rocchetto", "sfondo": "#e9e1f2", "testo": "#3b2463", "via": "Corso Porta Luce" }
+  ]
+}

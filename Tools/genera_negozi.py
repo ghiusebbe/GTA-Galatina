@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""
+Crea i locali inventati di un paese a partire da Tools/negozi_<paese>.json:
+  1. disegna le insegne originali  -> Assets/Salento/Resources/Salento/Insegne/<id>.png
+  2. li sistema al piano terra degli edifici, lungo la via indicata, con la vetrina rivolta alla strada
+                                   -> Assets/Salento/Resources/Salento/negozi.json (luoghi aggiunti alla mappa)
+
+Uso:
+  python3 Tools/genera_negozi.py [Tools/negozi_galatina.json] [--osm galatina.osm]
+
+Con --osm (il file scaricato con osm_download.py) lo script:
+  - evita di mettere un locale inventato a meno di 35 m da un'attività VERA dello stesso tipo;
+  - controlla che nessun nome inventato coincida con il nome di un'attività reale.
+Richiede pillow (pip install pillow). I paesi devono essere già importati con osm_to_salento.py.
+"""
+import json
+import math
+import os
+import random
+import sys
+import xml.etree.ElementTree as ET
+
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RES = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento")
+
+
+# ------------------------------------------------------------------ insegne
+
+def font(names, size):
+    for n in names:
+        try:
+            return ImageFont.truetype(n, size)
+        except OSError:
+            pass
+    return ImageFont.load_default()
+
+
+def hex2rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+
+
+def draw_icon(d, kind, cx, cy, fg, bg):
+    s = 1.0
+    if kind == "tazza":
+        d.rounded_rectangle([cx - 70, cy - 30, cx + 40, cy + 60], radius=22, fill=fg)
+        d.arc([cx + 15, cy - 10, cx + 75, cy + 45], -90, 90, fill=fg, width=12)
+        d.ellipse([cx - 95, cy + 55, cx + 70, cy + 80], fill=fg)
+        for i, x in enumerate((cx - 40, cx - 10, cx + 20)):
+            d.arc([x - 10, cy - 95, x + 10, cy - 40], 270 if i % 2 == 0 else 90, 90 if i % 2 == 0 else 270, fill=fg, width=5)
+    elif kind == "piatto":
+        d.ellipse([cx - 70, cy - 70, cx + 70, cy + 70], outline=fg, width=10)
+        d.ellipse([cx - 45, cy - 45, cx + 45, cy + 45], outline=fg, width=4)
+        d.rectangle([cx - 105, cy - 70, cx - 95, cy + 75], fill=fg)
+        for k in (-112, -100, -88):
+            d.rectangle([cx + k - 2 + 0, cy - 75, cx + k + 2, cy - 40], fill=fg)
+        d.polygon([(cx + 92, cy - 75), (cx + 110, cy - 75), (cx + 104, cy + 75), (cx + 96, cy + 75)], fill=fg)
+    elif kind == "pozzo":
+        d.rectangle([cx - 65, cy + 5, cx + 65, cy + 70], fill=fg)
+        d.rectangle([cx - 60, cy - 80, cx - 48, cy + 5], fill=fg)
+        d.rectangle([cx + 48, cy - 80, cx + 60, cy + 5], fill=fg)
+        d.polygon([(cx - 80, cy - 75), (cx, cy - 115), (cx + 80, cy - 75)], fill=fg)
+        d.line([cx, cy - 75, cx, cy - 20], fill=fg, width=4)
+        d.rectangle([cx - 14, cy - 25, cx + 14, cy], fill=fg)
+    elif kind == "campana":
+        d.pieslice([cx - 70, cy - 90, cx + 70, cy + 50], 180, 360, fill=fg)
+        d.polygon([(cx - 70, cy - 20), (cx + 70, cy - 20), (cx + 85, cy + 50), (cx - 85, cy + 50)], fill=fg)
+        d.ellipse([cx - 18, cy + 45, cx + 18, cy + 80], fill=fg)
+        d.rectangle([cx - 10, cy - 115, cx + 10, cy - 85], fill=fg)
+    elif kind == "dolce":
+        d.polygon([(cx - 85, cy + 60), (cx + 85, cy + 60), (cx + 65, cy - 10), (cx - 65, cy - 10)], fill=fg)
+        d.rectangle([cx - 65, cy - 35, cx + 65, cy - 10], fill=fg)
+        for x in range(-55, 60, 22):
+            d.ellipse([cx + x - 11, cy - 58, cx + x + 11, cy - 34], fill=fg)
+        d.ellipse([cx - 14, cy - 92, cx + 14, cy - 64], fill=fg)
+    elif kind == "pane":
+        d.ellipse([cx - 95, cy - 50, cx + 95, cy + 60], fill=fg)
+        for x in (-45, 0, 45):
+            d.line([cx + x - 18, cy - 25, cx + x + 18, cy + 25], fill=bg, width=8)
+    elif kind == "formaggio":
+        d.polygon([(cx - 90, cy + 55), (cx + 90, cy + 55), (cx + 90, cy - 10), (cx - 30, cy - 70), (cx - 90, cy - 10)], fill=fg)
+        for (x, y, r) in ((-40, 15, 14), (20, 25, 10), (55, -5, 12), (-5, -20, 8)):
+            d.ellipse([cx + x - r, cy + y - r, cx + x + r, cy + y + r], fill=bg)
+    elif kind == "bottiglia":
+        d.rounded_rectangle([cx - 40, cy - 30, cx + 40, cy + 95], radius=18, fill=fg)
+        d.polygon([(cx - 40, cy - 25), (cx - 14, cy - 75), (cx + 14, cy - 75), (cx + 40, cy - 25)], fill=fg)
+        d.rectangle([cx - 14, cy - 115, cx + 14, cy - 70], fill=fg)
+        d.rectangle([cx - 28, cy + 10, cx + 28, cy + 55], fill=bg)
+    elif kind == "cono":
+        d.polygon([(cx - 55, cy - 5), (cx + 55, cy - 5), (cx, cy + 105)], fill=fg)
+        d.ellipse([cx - 60, cy - 75, cx + 60, cy + 15], fill=fg)
+        d.ellipse([cx - 40, cy - 115, cx + 40, cy - 45], fill=fg)
+        for x in (-30, 0, 30):
+            d.line([cx + x - 20, cy + 5, cx + x + 20, cy + 45], fill=bg, width=4)
+    elif kind == "T":
+        d.rounded_rectangle([cx - 85, cy - 85, cx + 85, cy + 85], radius=16, outline=fg, width=10)
+        d.rectangle([cx - 60, cy - 60, cx + 60, cy - 30], fill=fg)
+        d.rectangle([cx - 15, cy - 30, cx + 15, cy + 65], fill=fg)
+    elif kind == "giornale":
+        d.rectangle([cx - 80, cy - 90, cx + 70, cy + 80], outline=fg, width=8)
+        d.rectangle([cx - 60, cy - 70, cx + 50, cy - 40], fill=fg)
+        for y in range(-25, 70, 18):
+            d.line([cx - 60, cy + y, cx + 50, cy + y], fill=fg, width=6)
+    elif kind == "frutta":
+        d.ellipse([cx - 85, cy - 45, cx + 15, cy + 60], fill=fg)
+        d.ellipse([cx - 15, cy - 30, cx + 85, cy + 75], fill=fg)
+        d.line([cx - 30, cy - 45, cx - 20, cy - 85], fill=fg, width=7)
+        d.ellipse([cx - 20, cy - 105, cx + 40, cy - 70], fill=fg)
+    elif kind == "fiamma":
+        d.polygon([(cx, cy - 110), (cx + 60, cy - 10), (cx + 50, cy + 60), (cx, cy + 85), (cx - 50, cy + 60), (cx - 60, cy - 10)], fill=fg)
+        d.polygon([(cx, cy - 30), (cx + 28, cy + 25), (cx, cy + 65), (cx - 28, cy + 25)], fill=bg)
+    elif kind == "forbici":
+        d.ellipse([cx - 85, cy + 20, cx - 25, cy + 80], outline=fg, width=10)
+        d.ellipse([cx + 25, cy + 20, cx + 85, cy + 80], outline=fg, width=10)
+        d.line([cx - 40, cy + 30, cx + 45, cy - 105], fill=fg, width=14)
+        d.line([cx + 40, cy + 30, cx - 45, cy - 105], fill=fg, width=14)
+    elif kind == "libro":
+        d.polygon([(cx - 95, cy - 70), (cx - 5, cy - 50), (cx - 5, cy + 80), (cx - 95, cy + 60)], fill=fg)
+        d.polygon([(cx + 95, cy - 70), (cx + 5, cy - 50), (cx + 5, cy + 80), (cx + 95, cy + 60)], fill=fg)
+        for y in (-25, 0, 25):
+            d.line([cx - 80, cy + y - 10, cx - 20, cy + y + 2], fill=bg, width=4)
+            d.line([cx + 80, cy + y - 10, cx + 20, cy + y + 2], fill=bg, width=4)
+    elif kind == "rocchetto":
+        d.rectangle([cx - 70, cy - 85, cx + 70, cy - 65], fill=fg)
+        d.rectangle([cx - 70, cy + 65, cx + 70, cy + 85], fill=fg)
+        d.rectangle([cx - 45, cy - 65, cx + 45, cy + 65], fill=fg)
+        for y in range(-55, 60, 14):
+            d.line([cx - 45, cy + y, cx + 45, cy + y + 6], fill=bg, width=3)
+        d.line([cx + 45, cy + 40, cx + 100, cy + 95], fill=fg, width=4)
+    else:
+        d.ellipse([cx - 70, cy - 70, cx + 70, cy + 70], fill=fg)
+
+
+def draw_sign(n, path):
+    W, H = 1024, 320
+    bg, fg = hex2rgb(n["sfondo"]), hex2rgb(n["testo"])
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([6, 6, W - 6, H - 6], radius=34, fill=bg, outline=fg, width=10)
+    d.rounded_rectangle([24, 24, W - 24, H - 24], radius=24, outline=fg, width=3)
+    draw_icon(d, n["icona"], 165, 165, fg, bg)
+    serif_i = ["DejaVuSerif-Italic.ttf", "DejaVuSerif.ttf"]
+    bold = ["DejaVuSerif-Bold.ttf", "DejaVuSans-Bold.ttf"]
+    d.text((305, 42), n["nome"], font=font(serif_i, 56), fill=fg)
+    title = n["titolo"]
+    size = 96
+    while size > 40 and d.textlength(title, font=font(bold, size)) > W - 340:
+        size -= 4
+    d.text((302, 108 + (96 - size) // 2), title, font=font(bold, size), fill=fg)
+    d.text((306, 236), n["motto"], font=font(["DejaVuSans.ttf"], 32), fill=fg)
+    im.save(path)
+
+
+# ------------------------------------------------------------------ posizionamento
+
+def real_shops(osm_path, lat0, lon0, cos0):
+    """Attività vere (tipo, posizione locale in metri, nome) dal file OSM."""
+    root = ET.parse(osm_path).getroot()
+    nodes = {n.get("id"): (float(n.get("lat")), float(n.get("lon"))) for n in root.iter("node")}
+    out = []
+    for el in list(root.iter("node")) + list(root.iter("way")):
+        tags = {t.get("k"): t.get("v") for t in el.iter("tag")}
+        kind = tags.get("shop") or tags.get("amenity") or tags.get("craft")
+        if not kind or not tags.get("name") and kind not in ("bar", "cafe", "restaurant"):
+            continue
+        if el.tag == "node":
+            lat, lon = float(el.get("lat")), float(el.get("lon"))
+        else:
+            pts = [nodes[nd.get("ref")] for nd in el.iter("nd") if nd.get("ref") in nodes]
+            if not pts:
+                continue
+            lat, lon = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+        out.append((kind, (lon - lon0) * 111320 * cos0, (lat - lat0) * 110574, tags.get("name", "")))
+    return out
+
+
+def main():
+    osm_path = sys.argv[sys.argv.index("--osm") + 1] if "--osm" in sys.argv else None
+    args = [a for a in sys.argv[1:] if not a.startswith("--") and a != osm_path]
+    spec_path = args[0] if args else os.path.join(HERE, "negozi_galatina.json")
+
+    spec = json.load(open(spec_path, encoding="utf-8"))
+    world = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
+    town = next(t for t in world["towns"] if t["id"] == spec["town"])
+    tdata = json.load(open(os.path.join(RES, "towns", spec["town"] + ".json"), encoding="utf-8"))
+    lat0, lon0 = town["lat"], town["lon"]
+    cos0 = math.cos(math.radians(world["origin"]["lat"]))
+
+    def to_local(lat, lon):
+        return (lon - lon0) * 111320 * cos0, (lat - lat0) * 110574
+
+    # luoghi già esistenti (per non sovrapporsi)
+    taken = []
+    for p in world["pois"]:
+        if p.get("town") == spec["town"]:
+            x, y = p.get("offset", {}).get("x", 0), p.get("offset", {}).get("y", 0)
+            if p.get("lat"):
+                lx, ly = to_local(p["lat"], p["lon"])
+                x, y = x + lx, y + ly
+            taken.append((x, y))
+
+    reals = real_shops(osm_path, lat0, lon0, cos0) if osm_path else []
+    real_names = {r[3].strip().lower() for r in reals if r[3]}
+
+    # lati degli edifici (OSM e generati): candidati per le vetrine
+    edges = []
+    for b in tdata["buildings"]:
+        if b["kind"] in ("church", "basilica", "chapel", "cathedral"):
+            continue
+        p = b["points"]
+        pts = [(p[i], p[i + 1]) for i in range(0, len(p) - 1, 2)]
+        cx = sum(x for x, _ in pts) / len(pts)
+        cy = sum(y for _, y in pts) / len(pts)
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            L = math.hypot(bx - ax, by - ay)
+            if L < 5:
+                continue
+            mx, my = (ax + bx) / 2, (ay + by) / 2
+            nx, ny = (by - ay) / L, -(bx - ax) / L
+            if (mx - cx) * nx + (my - cy) * ny < 0:  # normale verso l'esterno
+                nx, ny = -nx, -ny
+            edges.append((mx, my, nx, ny, L))
+
+    rng = random.Random(7)
+    out = []
+    sign_dir = os.path.join(RES, "Insegne")
+    os.makedirs(sign_dir, exist_ok=True)
+
+    for n in spec["negozi"]:
+        full_name = f"{n['nome']} {n['titolo'].title()}"
+        if full_name.lower() in real_names or n["titolo"].lower() in real_names:
+            print(f"ATTENZIONE: '{full_name}' coincide con un'attività reale: cambia nome!")
+
+        # punti lungo la via indicata
+        cands = []
+        for w in tdata["ways"]:
+            if w.get("name") != n["via"]:
+                continue
+            p = w["points"]
+            pts = [(p[i], p[i + 1]) for i in range(0, len(p) - 1, 2)]
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                L = math.hypot(bx - ax, by - ay)
+                for k in range(max(1, int(L // 4))):
+                    t = (k + 0.5) / max(1, int(L // 4))
+                    cands.append((ax + (bx - ax) * t, ay + (by - ay) * t, w["width"] / 2))
+        rng.shuffle(cands)
+
+        best = None
+        for (sx, sy, half) in cands:
+            for (mx, my, nx, ny, L) in edges:
+                dist = math.hypot(mx - sx, my - sy)
+                if dist > half + 7:
+                    continue
+                if (sx - mx) * nx + (sy - my) * ny < 0.5:  # la vetrina deve guardare la strada
+                    continue
+                if any(math.hypot(mx - x, my - y) < 18 for x, y in taken):
+                    continue
+                if any(r[0] == n["kind"] and math.hypot(mx - r[1], my - r[2]) < 35 for r in reals):
+                    continue
+                best = (mx + nx * 0.05, my + ny * 0.05, nx, ny)
+                break
+            if best:
+                break
+        if not best:
+            print(f"ATTENZIONE: nessun posto libero per '{full_name}' in {n['via']}")
+            continue
+
+        x, y, nx, ny = best
+        taken.append((x, y))
+        heading = (math.degrees(math.atan2(-nx, -ny)) + 360) % 360
+        out.append({
+            "id": n["id"], "name": full_name, "town": spec["town"],
+            "lat": round(lat0 + y / 110574, 7), "lon": round(lon0 + x / (111320 * cos0), 7),
+            "landmark": "negozio", "clearRadius": 0, "heading": round(heading, 1), "color": n["sfondo"],
+        })
+        draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
+        print(f"{full_name:40s} {n['via']}")
+
+    path = os.path.join(RES, "negozi.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"note": spec.get("note", ""), "pois": out}, f, ensure_ascii=False, indent=2)
+    print(f"\n{len(out)} locali -> {path}")
+
+
+if __name__ == "__main__":
+    main()

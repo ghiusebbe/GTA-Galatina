@@ -14,7 +14,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
               "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "message"}
-LANDMARKS = {"", None, "insegna", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
+LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
              "cava", "pineta", "quercia", "giardino", "porta"}
 
@@ -35,6 +35,9 @@ def point_in_poly(poly, x, y):
 
 def main():
     world = json.load(open(os.path.join(ROOT, "world.json"), encoding="utf-8"))
+    shops_path = os.path.join(ROOT, "negozi.json")
+    if os.path.exists(shops_path):
+        world["pois"] += json.load(open(shops_path, encoding="utf-8"))["pois"]
     towns = {t["id"]: t for t in world["towns"]}
     pois = {p["id"]: p for p in world["pois"]}
     coast = [(c["lon"], c["lat"]) for c in world["coastline"]]
