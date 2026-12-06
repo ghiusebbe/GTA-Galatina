@@ -1,20 +1,163 @@
 {
- "note": "Cartelloni lungo le strade. I prodotti salentini hanno il nome vero (con slogan neutri e disegni originali, non i loghi veri); le marche non salentine sono storpiate; olio, pasticceria e resort sono inventati. 'scena' = sfondo, 'prodotto' = illustrazione. Modifica e rilancia: python3 Tools/genera_pubblicita.py",
+ "note": "Cartelloni lungo le strade. Marchi storpiati o inventati ('ispirato_a' solo per riferimento), disegni originali. 'scena' = sfondo, 'prodotto' = illustrazione. Modifica e rilancia: python3 Tools/genera_pubblicita.py",
  "manifesti": [
-  { "id": "caffe_quarta",  "titolo": "CAFFÈ QUARTA",               "slogan": "Il caffè del Salento",               "sotto": "LECCE",                                   "scena": "barocco",  "prodotto": "caffe",      "colore": "#4a2412", "testo": "#fff4dc" },
-  { "id": "birra_raffo",   "titolo": "BIRRA RAFFO",                "slogan": "La birra di Puglia",                 "sotto": "fresca, da bere in compagnia",            "scena": "tramonto", "prodotto": "birra",      "colore": "#0f3d7a", "testo": "#ffffff" },
-  { "id": "birra_paroni",  "titolo": "BIRRA PARONI",               "slogan": "Chiamami Paroni, e portamene doi",   "sotto": "bevi responsabilmente, mena!",            "scena": "mare",     "prodotto": "birra2",     "colore": "#8b1a1a", "testo": "#fff1d0" },
-  { "id": "quotidiano",    "titolo": "NUOVO QUOTIDIANO DI PUGLIA", "slogan": "Ogni mattina in edicola",            "sotto": "Lecce · Brindisi · Taranto",              "scena": "studio",   "prodotto": "giornale",   "colore": "#1b2f5b", "testo": "#ffffff" },
-  { "id": "telerama",      "titolo": "TELERAMA",                   "slogan": "La TV del Salento",                  "sotto": "notizie, sport e tradizioni",            "scena": "studio",   "prodotto": "tv",         "colore": "#5b2a6b", "testo": "#ffe9a8" },
-  { "id": "radio_norba",   "titolo": "RADIO NORBA",                "slogan": "La radio della Puglia",              "sotto": "musica tutto il giorno",                  "scena": "tramonto", "prodotto": "radio",      "colore": "#c8241c", "testo": "#ffffff" },
-  { "id": "banca",         "titolo": "BANCA POPOLARE PUGLIESE",    "slogan": "La banca del territorio",            "sotto": "vicini al Salento",                       "scena": "barocco",  "prodotto": "banca",      "colore": "#0e5a64", "testo": "#e6f6f4" },
-  { "id": "ferrovie",      "titolo": "FERROVIE DEL SUD EST",       "slogan": "In treno per il Salento",            "sotto": "Lecce · Gallipoli · Otranto · Maglie",    "scena": "campagna", "prodotto": "treno",      "colore": "#1f4e79", "testo": "#ffffff" },
-  { "id": "taranta",       "titolo": "LA NOTTE DELLA TARANTA",     "slogan": "Il grande concertone di Melpignano", "sotto": "tamburelli, pizzica e lu sule ca nasce",  "scena": "notte",    "prodotto": "tamburello", "colore": "#2b1a3d", "testo": "#ffcf5a" },
-  { "id": "fiet_pandora",  "titolo": "FIET PANDORA",               "slogan": "La macchina de casa",                "sotto": "pure in campagna, pure in salita",        "scena": "campagna", "prodotto": "auto",       "colore": "#c8102e", "testo": "#ffffff" },
-  { "id": "piaggo_apetta", "titolo": "PIAGGO APETTA",              "slogan": "Tre ruote, mille olive",             "sotto": "da 70 anni ne li campi",                  "scena": "campagna", "prodotto": "ape",        "colore": "#3a5f1e", "testo": "#fff6d5" },
-  { "id": "olio",          "titolo": "OLIO SANTU ULIVU",           "slogan": "Extravergine, extrasalentino",       "sotto": "dalle piante che resistono",              "scena": "campagna", "prodotto": "olio",       "colore": "#2e5e1e", "testo": "#fff6d5" },
-  { "id": "de_paolis",     "titolo": "PASTICCERIA DE PAOLIS",      "slogan": "Lu pasticciottu originale",          "sotto": "Galatina · Piazza San Pietro",            "scena": "barocco",  "prodotto": "pasticciotto", "colore": "#264e40", "testo": "#f0e2be" },
-  { "id": "resort_spada",  "titolo": "RESORT PORTO SELVAGGIO",     "slogan": "Presto qui il tuo paradiso",         "sotto": "Spada Costruzioni — investiamo nel Salento", "scena": "mare",  "prodotto": "villa",      "colore": "#1a1a1a", "testo": "#ffffff" },
-  { "id": "forza_lupi",    "titolo": "FORZA LUPI!",                "slogan": "Tutti allo stadio!",                 "sotto": "giallorossi sempre",                      "scena": "stadio",   "prodotto": "lupo",       "colore": "#c8102e", "testo": "#ffd400" }
+  {
+   "id": "caffe_quinta",
+   "titolo": "CAFFÈ QUINTA",
+   "slogan": "Lu caffè de Lecce",
+   "sotto": "tostato come 'na fiata",
+   "scena": "barocco",
+   "prodotto": "caffe",
+   "colore": "#4a2412",
+   "testo": "#fff4dc",
+   "ispirato_a": "Caffè Quarta"
+  },
+  {
+   "id": "birra_ruffo",
+   "titolo": "BIRRA RUFFO",
+   "slogan": "La birra de lu Sud... Ovest",
+   "sotto": "fresca come lu ientu de tramontana",
+   "scena": "tramonto",
+   "prodotto": "birra",
+   "colore": "#0f3d7a",
+   "testo": "#ffffff",
+   "ispirato_a": "Birra Raffo"
+  },
+  {
+   "id": "birra_paroni",
+   "titolo": "BIRRA PARONI",
+   "slogan": "Chiamami Paroni, e portamene doi",
+   "sotto": "bevi responsabilmente, mena!",
+   "scena": "mare",
+   "prodotto": "birra2",
+   "colore": "#8b1a1a",
+   "testo": "#fff1d0"
+  },
+  {
+   "id": "quotidiano",
+   "titolo": "NUOVISSIMO QUOTIDIANO DI PUGLIA",
+   "slogan": "Le notizie prima che succedono",
+   "sotto": "Lecce · Brindisi · Taranto",
+   "scena": "studio",
+   "prodotto": "giornale",
+   "colore": "#1b2f5b",
+   "testo": "#ffffff",
+   "ispirato_a": "Nuovo Quotidiano di Puglia"
+  },
+  {
+   "id": "teleramo",
+   "titolo": "TELERAMO",
+   "slogan": "La TV de lu Salentu",
+   "sotto": "canale 12 e mezzo",
+   "scena": "studio",
+   "prodotto": "tv",
+   "colore": "#5b2a6b",
+   "testo": "#ffe9a8",
+   "ispirato_a": "TeleRama"
+  },
+  {
+   "id": "radio_norma",
+   "titolo": "RADIO NORMA",
+   "slogan": "Musica normale, 24 ore su 24",
+   "sotto": "e pizzica la domenica",
+   "scena": "tramonto",
+   "prodotto": "radio",
+   "colore": "#c8241c",
+   "testo": "#ffffff",
+   "ispirato_a": "Radio Norba"
+  },
+  {
+   "id": "banca",
+   "titolo": "BANCA IMPOPOLARE PUGLIESE",
+   "slogan": "I tuoi soldi, i nostri interessi",
+   "sotto": "mutui a tassi... ne sentimu",
+   "scena": "barocco",
+   "prodotto": "banca",
+   "colore": "#0e5a64",
+   "testo": "#e6f6f4",
+   "ispirato_a": "Banca Popolare Pugliese"
+  },
+  {
+   "id": "ferrovie",
+   "titolo": "FERROVIE DEL SUD OVEST",
+   "slogan": "Prima o poi arriviamo",
+   "sotto": "Lecce · Gallipoli · Otranto · Leuca",
+   "scena": "campagna",
+   "prodotto": "treno",
+   "colore": "#1f4e79",
+   "testo": "#ffffff",
+   "ispirato_a": "Ferrovie del Sud Est"
+  },
+  {
+   "id": "tarantola",
+   "titolo": "LA NOTTE DELLA TARANTOLA",
+   "slogan": "Concertone a Melpignano",
+   "sotto": "tamburelli, pizzica e lu sule ca nasce",
+   "scena": "notte",
+   "prodotto": "tamburello",
+   "colore": "#2b1a3d",
+   "testo": "#ffcf5a",
+   "ispirato_a": "La Notte della Taranta"
+  },
+  {
+   "id": "fiet_pandora",
+   "titolo": "FIET PANDORA",
+   "slogan": "La macchina de casa",
+   "sotto": "pure in campagna, pure in salita",
+   "scena": "campagna",
+   "prodotto": "auto",
+   "colore": "#c8102e",
+   "testo": "#ffffff"
+  },
+  {
+   "id": "piaggo_apetta",
+   "titolo": "PIAGGO APETTA",
+   "slogan": "Tre ruote, mille olive",
+   "sotto": "da 70 anni ne li campi",
+   "scena": "campagna",
+   "prodotto": "ape",
+   "colore": "#3a5f1e",
+   "testo": "#fff6d5"
+  },
+  {
+   "id": "olio",
+   "titolo": "OLIO SANTU ULIVU",
+   "slogan": "Extravergine, extrasalentino",
+   "sotto": "dalle piante che resistono",
+   "scena": "campagna",
+   "prodotto": "olio",
+   "colore": "#2e5e1e",
+   "testo": "#fff6d5"
+  },
+  {
+   "id": "de_paolis",
+   "titolo": "PASTICCERIA DE PAOLIS",
+   "slogan": "Lu pasticciottu originale",
+   "sotto": "Galatina · Piazza San Pietro",
+   "scena": "barocco",
+   "prodotto": "pasticciotto",
+   "colore": "#264e40",
+   "testo": "#f0e2be"
+  },
+  {
+   "id": "resort_spada",
+   "titolo": "RESORT PORTO SELVAGGIO",
+   "slogan": "Presto qui il tuo paradiso",
+   "sotto": "Spada Costruzioni — investiamo nel Salento",
+   "scena": "mare",
+   "prodotto": "villa",
+   "colore": "#1a1a1a",
+   "testo": "#ffffff"
+  },
+  {
+   "id": "forza_lupi",
+   "titolo": "FORZA LUPI!",
+   "slogan": "Tutti allo stadio!",
+   "sotto": "giallorossi sempre",
+   "scena": "stadio",
+   "prodotto": "lupo",
+   "colore": "#c8102e",
+   "testo": "#ffd400"
+  }
  ]
 }

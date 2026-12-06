@@ -163,10 +163,9 @@ Lungo le strade extraurbane, circa uno ogni chilometro, con un manifesto per lat
 Ogni manifesto ha una scena di sfondo (tramonto sul mare, campagna con ulivi e pajare, facciata barocca,
 notte della pizzica, studio, stadio), il prodotto illustrato e i testi.
 
-- **Prodotti salentini e pugliesi con il nome vero**: Caffè Quarta, Birra Raffo, Nuovo Quotidiano di Puglia, TeleRama,
-  Radio Norba, Banca Popolare Pugliese, Ferrovie del Sud Est, La Notte della Taranta. Gli slogan sono neutri e i
-  disegni originali (non i loghi veri). Se il gioco verrà pubblicato, per questi marchi serve il permesso dei titolari.
-- **Marche non salentine** storpiate (Birra Paroni, Fiet Pandora, Piaggo Apetta).
+- **Marchi salentini storpiati**, con slogan in dialetto: Caffè Quinta, Birra Ruffo, Nuovissimo Quotidiano di Puglia,
+  TeleRamo, Radio Norma, Banca Impopolare Pugliese, Ferrovie del Sud Ovest, La Notte della Tarantola.
+- **Altre marche** storpiate (Birra Paroni, Fiet Pandora, Piaggo Apetta).
 - **Inventati**: Olio Santu Ulivu, Pasticceria De Paolis e il resort di Spada (dalla storia).
 
 Sono in `Tools/pubblicita.json` (titolo, slogan, scena, prodotto, colori); per cambiarli o aggiungerne:
