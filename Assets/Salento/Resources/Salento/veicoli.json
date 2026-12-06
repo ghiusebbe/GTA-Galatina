@@ -47,8 +47,8 @@
     { "model": 581, "marca": "Cagivo",      "modello": "Mito 401",         "ispirato_a": "Cagiva Mito",              "peso": 1 },
     { "model": 531, "marca": "Lamborghina", "modello": "Trattore R1",      "ispirato_a": "Lamborghini Trattori",     "peso": 2 },
     { "model": 471, "marca": "Quaddo",      "modello": "4x4",              "ispirato_a": "",                         "peso": 0 },
-    { "model": 431, "marca": "Ferrovie del Sud Ovest", "modello": "Autobus", "ispirato_a": "Ferrovie del Sud Est",   "peso": 0 },
-    { "model": 437, "marca": "Ferrovie del Sud Ovest", "modello": "Pullman", "ispirato_a": "Ferrovie del Sud Est",   "peso": 0 },
+    { "model": 431, "marca": "Ferrovie del Sud Estremo", "modello": "Autobus", "ispirato_a": "Ferrovie del Sud Est",   "peso": 0 },
+    { "model": 437, "marca": "Ferrovie del Sud Estremo", "modello": "Pullman", "ispirato_a": "Ferrovie del Sud Est",   "peso": 0 },
     { "model": 420, "marca": "Taxi",        "modello": "Lecce",            "ispirato_a": "",                         "peso": 0 },
     { "model": 416, "marca": "Ambulanza",   "modello": "118",              "ispirato_a": "",                         "peso": 0 }
   ]

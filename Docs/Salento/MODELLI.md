@@ -164,7 +164,7 @@ Ogni manifesto ha una scena di sfondo (tramonto sul mare, campagna con ulivi e p
 notte della pizzica, studio, stadio), il prodotto illustrato e i testi.
 
 - **Marchi salentini storpiati**, con slogan in dialetto: Caffè Quinta, Birra Ruffo, Nuovissimo Quotidiano di Puglia,
-  TeleRamo, Radio Norma, Banca Impopolare Pugliese, Ferrovie del Sud Ovest, La Notte della Tarantola.
+  TeleRamo, Radio Norma, Banca Impopolare Pugliese, Ferrovie del Sud Estremo, La Notte della Tarantola.
 - **Altre marche** storpiate (Birra Paroni, Fiet Pandora, Piaggo Apetta).
 - **Inventati**: Olio Santu Ulivu, Pasticceria De Paolis e il resort di Spada (dalla storia).
 
