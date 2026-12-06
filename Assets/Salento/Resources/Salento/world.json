@@ -64,7 +64,7 @@
     { "id": "sp_galatina_sud", "name": "Provinciale Noha–Cutrofiano", "kind": "provinciale", "width": 9, "towns": ["noha", "galatina", "sogliano", "cutrofiano", "maglie"] },
     { "id": "sp_nardo_galatina", "name": "Provinciale Nardò–Galatina", "kind": "provinciale", "width": 9, "towns": ["nardo", "noha", "galatina"] },
     { "id": "sp_nardo_lecce", "name": "Provinciale Nardò–Copertino–Lecce", "kind": "provinciale", "width": 9, "towns": ["nardo", "copertino", "lecce"] },
-    { "id": "sp_galatina_masseria", "name": "Strada vicinale delle Tarante", "kind": "sterrata", "width": 6, "towns": ["galatina", "masseria_li_fiacchi", "soleto"] },
+    { "id": "sp_galatina_masseria", "name": "Strada vicinale delle Tarante", "kind": "sterrata", "width": 6, "towns": ["galatina", "masseria_li_ragni", "soleto"] },
     { "id": "sp_cesareo", "name": "Provinciale per Porto Cesareo", "kind": "provinciale", "width": 9, "towns": ["copertino", "portocesareo"] },
     { "id": "sp_selvaggio", "name": "Strada per Porto Selvaggio", "kind": "provinciale", "width": 8, "towns": ["nardo", "portoselvaggio", "gallipoli"] },
     { "id": "sp_cava", "name": "Strada della cava", "kind": "sterrata", "width": 6, "towns": ["cutrofiano", "cava_tufo", "melpignano"] },
@@ -84,7 +84,7 @@
     { "id": "galatina_stazione",        "name": "Stazione di Galatina",                  "town": "galatina", "lat": 40.17906, "lon": 18.16466, "landmark": "insegna",     "clearRadius": 0, "heading": 0 },
     { "id": "galatina_villa",           "name": "Piazza Fortunato Cesari",               "town": "galatina", "lat": 40.17364, "lon": 18.16630, "landmark": "",            "clearRadius": 0 },
 
-    { "id": "masseria_li_fiacchi",        "name": "Masseria Li Fiacchi (fittizia)",          "lat": 40.1830, "lon": 18.2000, "landmark": "masseria", "clearRadius": 40 },
+    { "id": "masseria_li_ragni",        "name": "Masseria Li Ragni (fittizia)",          "lat": 40.1830, "lon": 18.2000, "landmark": "masseria", "clearRadius": 40 },
     { "id": "cava_tufo",                "name": "Cava di pietra (fittizia)",             "lat": 40.1400, "lon": 18.2500, "landmark": "cava",     "clearRadius": 60 },
     { "id": "portoselvaggio",           "name": "Porto Selvaggio",                       "lat": 40.1530, "lon": 17.9640, "landmark": "pineta",   "clearRadius": 60 },
 

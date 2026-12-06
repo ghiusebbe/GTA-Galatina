@@ -40,7 +40,7 @@ il castello di **Otranto** (dove sorge il primo sole d'Italia), la **litoranea**
 |---|---|---|---|
 | **1** | **Il ritorno** — *Lu ritornu* | Galatina, stazione → Piazza San Pietro | Uccio arriva, trova la vetrina della pasticceria rotta e caccia gli esattori di Spada. |
 | 1 | **Pasticciotti caldi** — *Pasticciotti caudi* | Galatina | Consegna a tempo in motorino: il bar, poi nonna Tetta, che rivela il vero obiettivo di Spada. |
-| 1 | **La cappella di San Paolo** — *Lu santu de le tarante* | Galatina → Masseria Li Fiacchi | Padre Vito racconta delle tarantate; Uccio recupera di notte il registro rubato. |
+| 1 | **La cappella di San Paolo** — *Lu santu de le tarante* | Galatina → Masseria Li Ragni | Padre Vito racconta delle tarantate; Uccio recupera di notte il registro rubato. |
 | **2** | **La notte dei diavoli** — *La notte de li diauli* | Soleto → Corigliano d'Otranto | A mezzanotte sotto la Guglia incontra Ninetta; la protegge dai sicari. |
 | 2 | **Pizzica a Melpignano** — *Pizzica e tamburrieddhi* | Melpignano | Durante la festa ferma Lu Scarpone e gli prende il libro dei conti. |
 | 2 | **La cava** — *La cava de petra* | Cutrofiano → cava → Corigliano | Ruba il furgone col carico di Spada: dentro ci sono i progetti del resort. |
