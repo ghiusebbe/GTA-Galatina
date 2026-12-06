@@ -129,6 +129,62 @@ def draw_icon(d, kind, cx, cy, fg, bg):
         for y in range(-55, 60, 14):
             d.line([cx - 45, cy + y, cx + 45, cy + y + 6], fill=bg, width=3)
         d.line([cx + 45, cy + 40, cx + 100, cy + 95], fill=fg, width=4)
+    elif kind == "anello":
+        d.ellipse([cx - 60, cy - 30, cx + 60, cy + 90], outline=fg, width=14)
+        d.polygon([(cx - 30, cy - 45), (cx + 30, cy - 45), (cx + 45, cy - 75), (cx, cy - 105), (cx - 45, cy - 75)], fill=fg)
+    elif kind == "maglia":
+        d.polygon([(cx - 40, cy - 85), (cx - 95, cy - 50), (cx - 70, cy - 10), (cx - 50, cy - 25), (cx - 50, cy + 85),
+                   (cx + 50, cy + 85), (cx + 50, cy - 25), (cx + 70, cy - 10), (cx + 95, cy - 50), (cx + 40, cy - 85),
+                   (cx, cy - 60)], fill=fg)
+    elif kind == "regalo":
+        d.rectangle([cx - 75, cy - 30, cx + 75, cy + 85], fill=fg)
+        d.rectangle([cx - 85, cy - 55, cx + 85, cy - 25], fill=fg)
+        d.rectangle([cx - 8, cy - 55, cx + 8, cy + 85], fill=bg)
+        d.ellipse([cx - 50, cy - 100, cx - 2, cy - 55], outline=fg, width=10)
+        d.ellipse([cx + 2, cy - 100, cx + 50, cy - 55], outline=fg, width=10)
+    elif kind == "matita":
+        d.polygon([(cx - 80, cy + 70), (cx + 50, cy - 60), (cx + 80, cy - 30), (cx - 50, cy + 100)], fill=fg)
+        d.polygon([(cx - 80, cy + 70), (cx - 50, cy + 100), (cx - 100, cy + 115)], fill=fg)
+        d.line([cx + 35, cy - 45, cx + 65, cy - 15], fill=bg, width=6)
+    elif kind == "borsa":
+        d.rounded_rectangle([cx - 85, cy - 30, cx + 85, cy + 85], radius=18, fill=fg)
+        d.arc([cx - 50, cy - 95, cx + 50, cy + 5], 180, 360, fill=fg, width=12)
+        d.rectangle([cx - 15, cy - 5, cx + 15, cy + 20], fill=bg)
+    elif kind == "pizza":
+        d.polygon([(cx - 85, cy - 75), (cx + 85, cy - 75), (cx, cy + 105)], fill=fg)
+        d.rounded_rectangle([cx - 95, cy - 100, cx + 95, cy - 65], radius=16, fill=fg)
+        d.line([cx - 95, cy - 66, cx + 95, cy - 66], fill=bg, width=4)
+        for (x, y) in ((-35, -40), (25, -35), (-5, 10), (10, 55), (-40, -5) if False else (35, -5)):
+            d.ellipse([cx + x - 12, cy + y - 12, cx + x + 12, cy + y + 12], fill=bg)
+    elif kind == "telefono":
+        d.rounded_rectangle([cx - 50, cy - 100, cx + 50, cy + 100], radius=18, fill=fg)
+        d.rectangle([cx - 38, cy - 80, cx + 38, cy + 65], fill=bg)
+        d.ellipse([cx - 9, cy + 74, cx + 9, cy + 92], fill=bg)
+    elif kind == "boccale":
+        d.rectangle([cx - 60, cy - 60, cx + 40, cy + 90], fill=fg)
+        d.arc([cx + 10, cy - 30, cx + 90, cy + 50], -90, 90, fill=fg, width=16)
+        for x in (-60, -25, 10):
+            d.ellipse([cx + x - 5, cy - 95, cx + x + 45, cy - 45], fill=fg)
+    elif kind == "casa":
+        d.polygon([(cx - 95, cy - 5), (cx, cy - 95), (cx + 95, cy - 5)], fill=fg)
+        d.rectangle([cx - 70, cy - 10, cx + 70, cy + 85], fill=fg)
+        d.rectangle([cx - 18, cy + 30, cx + 18, cy + 85], fill=bg)
+    elif kind == "occhiali":
+        d.ellipse([cx - 100, cy - 35, cx - 15, cy + 45], outline=fg, width=12)
+        d.ellipse([cx + 15, cy - 35, cx + 100, cy + 45], outline=fg, width=12)
+        d.arc([cx - 22, cy - 25, cx + 22, cy + 15], 200, 340, fill=fg, width=10)
+    elif kind == "zampa":
+        d.ellipse([cx - 50, cy - 5, cx + 50, cy + 80], fill=fg)
+        for (x, y) in ((-70, -30), (-28, -70), (28, -70), (70, -30)):
+            d.ellipse([cx + x - 22, cy + y - 28, cx + x + 22, cy + y + 28], fill=fg)
+    elif kind == "carrello":
+        d.line([cx - 105, cy - 80, cx - 75, cy - 80, cx - 45, cy + 40, cx + 80, cy + 40], fill=fg, width=12)
+        d.polygon([(cx - 70, cy - 50), (cx + 95, cy - 50), (cx + 80, cy + 20), (cx - 52, cy + 20)], fill=fg)
+        d.ellipse([cx - 50, cy + 55, cx - 20, cy + 85], fill=fg)
+        d.ellipse([cx + 50, cy + 55, cx + 80, cy + 85], fill=fg)
+    elif kind == "goccia":
+        d.polygon([(cx, cy - 105), (cx + 62, cy + 10), (cx - 62, cy + 10)], fill=fg)
+        d.ellipse([cx - 65, cy - 25, cx + 65, cy + 90], fill=fg)
     else:
         d.ellipse([cx - 70, cy - 70, cx + 70, cy + 70], fill=fg)
 
@@ -204,6 +260,16 @@ def main():
     reals = real_shops(osm_path, lat0, lon0, cos0) if osm_path else []
     real_names = {r[3].strip().lower() for r in reals if r[3]}
 
+    # edifici che il gioco toglie per far posto ai luoghi della storia (clearRadius): niente vetrine lì
+    cleared = []
+    for p in world["pois"]:
+        if p.get("town") == spec["town"] and p.get("clearRadius", 0) > 0:
+            x, y = p.get("offset", {}).get("x", 0), p.get("offset", {}).get("y", 0)
+            if p.get("lat"):
+                lx, ly = to_local(p["lat"], p["lon"])
+                x, y = x + lx, y + ly
+            cleared.append((x, y, p["clearRadius"] + 1))
+
     # lati degli edifici (OSM e generati): candidati per le vetrine
     edges = []
     for b in tdata["buildings"]:
@@ -213,6 +279,8 @@ def main():
         pts = [(p[i], p[i + 1]) for i in range(0, len(p) - 1, 2)]
         cx = sum(x for x, _ in pts) / len(pts)
         cy = sum(y for _, y in pts) / len(pts)
+        if any(math.hypot(cx - x, cy - y) < r for x, y, r in cleared):
+            continue
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
             L = math.hypot(bx - ax, by - ay)
             if L < 5:
@@ -228,8 +296,55 @@ def main():
     sign_dir = os.path.join(RES, "Insegne")
     os.makedirs(sign_dir, exist_ok=True)
 
+    # vie (per capire quali facciate guardano una strada)
+    street_lines = []
+    for w in tdata["ways"]:
+        if w["kind"] == "rail":
+            continue
+        p = w["points"]
+        street_lines.append(([(p[i], p[i + 1]) for i in range(0, len(p) - 1, 2)], w["width"] / 2))
+
+    def near_street(x, y, extra):
+        for pts, half in street_lines:
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                vx, vy = bx - ax, by - ay
+                L2 = vx * vx + vy * vy or 1e-9
+                t = max(0.0, min(1.0, ((x - ax) * vx + (y - ay) * vy) / L2))
+                if math.hypot(ax + vx * t - x, ay + vy * t - y) < half + extra:
+                    return True
+        return False
+
+    def place_at(lx, ly):
+        """Facciata più vicina al punto reale che guarda una strada (entro 25 m)."""
+        cands = sorted((math.hypot(mx - lx, my - ly), mx, my, nx, ny) for (mx, my, nx, ny, L) in edges
+                       if math.hypot(mx - lx, my - ly) < 25)
+        for strict in (True, False):
+            for dist, mx, my, nx, ny in cands:
+                if any(math.hypot(mx - x, my - y) < 4.5 for x, y in taken):
+                    continue
+                if strict and not near_street(mx + nx * 3.5, my + ny * 3.5, 3.0):
+                    continue
+                return (mx + nx * 0.05, my + ny * 0.05, nx, ny)
+        return None
+
     for n in spec["negozi"]:
         full_name = f"{n['nome']} {n['titolo'].title()}"
+        if "lat" in n:
+            # locale "ispirato a" un'attività vera: stessa posizione, nome storpiato
+            best = place_at(*to_local(n["lat"], n["lon"]))
+            if not best:
+                print(f"ATTENZIONE: nessuna facciata vicino a '{full_name}'")
+                continue
+            x, y, nx, ny = best
+            taken.append((x, y))
+            heading = (math.degrees(math.atan2(-nx, -ny)) + 360) % 360
+            out.append({
+                "id": n["id"], "name": full_name, "town": spec["town"],
+                "lat": round(lat0 + y / 110574, 7), "lon": round(lon0 + x / (111320 * cos0), 7),
+                "landmark": "negozio", "clearRadius": 0, "heading": round(heading, 1), "color": n["sfondo"],
+            })
+            draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
+            continue
         if full_name.lower() in real_names or n["titolo"].lower() in real_names:
             print(f"ATTENZIONE: '{full_name}' coincide con un'attività reale: cambia nome!")
 

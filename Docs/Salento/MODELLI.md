@@ -108,18 +108,21 @@ Due strade corrette:
 - **senza permesso**: nomi e insegne inventati, con lo stile del posto (colori, dialetto, mestiere), ma non riconducibili
   a un'attività precisa.
 
-### Locali inventati di Galatina
+### I locali del centro di Galatina
 
 ![Insegne](insegne_galatina.png)
 
-I 16 locali del centro (trattoria, osteria, bar, caffè, pasticceria, forno, putea, cantina, gelateria, tabaccheria,
-edicola, frutta e verdura, fornello, barberia, libreria, sartoria) sono definiti in `Tools/negozi_galatina.json`:
-nome, motto, icona, colori e via. Per cambiarli o aggiungerne:
+70 attività vere del centro (bar, caffè, ristoranti, pasticcerie, negozi, supermercati) sono nel gioco **nella loro
+posizione reale**, ma con il **nome storpiato** (es. "Keys" → "Bar Chiavi", "Eden 2.0" → "Caffè Paradiso 3.0")
+e con un'**insegna disegnata da zero**, non il logo vero. I dati vengono da OpenStreetMap.
+
+L'elenco è in `Tools/negozi_galatina.json`: per ogni locale ci sono il nome nel gioco (`nome` + `titolo`), il motto,
+l'icona, i colori, le coordinate e `ispirato_a` (il nome reale, solo per riferimento). Per cambiare o aggiungere:
 
 ```bash
-python3 Tools/genera_negozi.py --osm galatina.osm
+python3 Tools/genera_negozi.py
 ```
 
-Lo script disegna le insegne e mette ogni locale al piano terra di un edificio della via scelta, con la vetrina
-verso la strada. Con `--osm` evita di metterlo a meno di 35 m da un'attività vera dello stesso tipo e avvisa se il nome
-coincide con quello di un'attività reale.
+Lo script disegna le insegne e mette ogni locale sulla facciata più vicina al punto reale che guarda la strada.
+Conviene tenere questi locali **fuori dalle vicende criminali** della storia: le missioni usano solo posti inventati
+(Pasticceria De Paolis, Bar Sport...).
