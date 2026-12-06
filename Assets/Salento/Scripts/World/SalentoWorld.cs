@@ -35,6 +35,8 @@ namespace Salento.World
         public List<(RoadData road, List<Vector2> line)> Roads2D { get; } = new List<(RoadData, List<Vector2>)>();
 
         readonly Dictionary<string, Vector3> m_townCenters = new Dictionary<string, Vector3>();
+        readonly Dictionary<string, OsmTownData> m_osmTowns = new Dictionary<string, OsmTownData>();
+        readonly List<TownLandMask> m_masks = new List<TownLandMask>();
         readonly Dictionary<string, Vector3> m_poiPositions = new Dictionary<string, Vector3>();
         readonly Dictionary<string, Quaternion> m_poiRotations = new Dictionary<string, Quaternion>();
 
@@ -107,7 +109,23 @@ namespace Salento.World
         static bool IsFree(Vector3 q, float halfSize) =>
             !Physics.CheckBox(new Vector3(q.x, 1.15f, q.z), new Vector3(halfSize, 1f, halfSize), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
 
-        public bool IsOnLand(Vector3 p) => PolygonUtil.Contains(Coast2D, new Vector2(p.x, p.z));
+        public bool TryGetOsmTown(string townId, out OsmTownData data) => m_osmTowns.TryGetValue(townId, out data);
+
+        /// <summary>Terra o mare? Nei paesi di mare importati vale la costa vera, altrove quella in scala.</summary>
+        public bool IsOnLand(Vector3 p)
+        {
+            foreach (var mask in m_masks)
+                if (mask.Covers(p))
+                    return mask.IsLand(p);
+            return PolygonUtil.Contains(Coast2D, new Vector2(p.x, p.z));
+        }
+
+        TownLandMask MaskAt(Vector3 p)
+        {
+            foreach (var mask in m_masks)
+                if (mask.Covers(p)) return mask;
+            return null;
+        }
 
         /// <summary>Città più vicina (per l'HUD: "Galatina", "Lecce"...).</summary>
         public TownData GetNearestTown(Vector3 p, out float distance)
@@ -147,8 +165,21 @@ namespace Salento.World
             foreach (var t in Data.towns)
                 m_townCenters[t.id] = Projection.ToWorld(t.lat, t.lon);
 
+            // paesi importati da OpenStreetMap (vie e edifici veri, costa vera nei paesi di mare)
+            foreach (var t in Data.towns)
+            {
+                var ta = Resources.Load<TextAsset>("Salento/towns/" + t.id);
+                if (ta == null) continue;
+                var osm = JsonUtility.FromJson<OsmTownData>(ta.text);
+                if (osm.radius <= 0) osm.radius = t.radius;
+                m_osmTowns[t.id] = osm;
+                if (osm.maskSize > 0 && osm.maskRuns != null && osm.maskRuns.Count > 0)
+                    m_masks.Add(new TownLandMask(m_townCenters[t.id], osm));
+            }
+
             ResolvePois();
             BuildLandAndSea();
+            BuildTownLandPatches();
             BuildRoads();
 
             var buildings = new MeshBatcher(m_root, "Edifici", true);
@@ -193,8 +224,28 @@ namespace Salento.World
 
                 // porti: agganciati alla costa e orientati verso il mare; il resto: spinto dentro terra
                 var p2 = new Vector2(p.x, p.z);
-                bool onLand = PolygonUtil.Contains(Coast2D, p2);
-                if (poi.landmark == "porto" || !onLand)
+                bool onLand = IsOnLand(p);
+                var mask = MaskAt(p);
+                if (mask != null && (poi.landmark == "porto" || !onLand))
+                {
+                    // paese di mare con la costa vera
+                    if (mask.NearestSea(p, 400f, out Vector3 sea))
+                    {
+                        Vector3 dir = (sea - p); dir.y = 0;
+                        if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
+                        dir.Normalize();
+                        if (poi.landmark == "porto")
+                        {
+                            p = sea - dir * 5f;
+                            rot = Quaternion.LookRotation(dir);
+                        }
+                        else if (!onLand)
+                        {
+                            p = FindLandNear(p, mask);
+                        }
+                    }
+                }
+                else if (poi.landmark == "porto" || !onLand)
                 {
                     Vector2 edge = PolygonUtil.ClosestPointOnPolygonEdge(Coast2D, p2, out Vector2 inward);
                     if (poi.landmark == "porto")
@@ -212,6 +263,60 @@ namespace Salento.World
                 m_poiPositions[poi.id] = p;
                 m_poiRotations[poi.id] = rot;
             }
+        }
+
+        Vector3 FindLandNear(Vector3 p, TownLandMask mask)
+        {
+            for (float r = mask.Cell; r < 300f; r += mask.Cell)
+                for (int i = 0; i < 16; i++)
+                {
+                    Vector3 q = p + Quaternion.Euler(0, i * 22.5f, 0) * Vector3.forward * r;
+                    if (IsOnLand(q)) return q;
+                }
+            return p;
+        }
+
+        /// <summary>
+        /// Terreno vero dei paesi di mare dove la costa in scala metterebbe il mare
+        /// (es. l'isola del centro storico di Gallipoli): quadrati per tratti di riga, con collider.
+        /// </summary>
+        void BuildTownLandPatches()
+        {
+            foreach (var mask in m_masks)
+            {
+                var mb = new MeshBuilder();
+                for (int row = 0; row < mask.Size; row++)
+                {
+                    int col = 0;
+                    while (col < mask.Size)
+                    {
+                        if (!NeedsPatch(mask, row, col)) { col++; continue; }
+                        int start = col;
+                        while (col < mask.Size && NeedsPatch(mask, row, col)) col++;
+                        float h = mask.Cell * 0.5f;
+                        Vector3 a = mask.CellCenter(row, start) + new Vector3(-h, 0, -h);
+                        Vector3 b = mask.CellCenter(row, col - 1) + new Vector3(h, 0, -h);
+                        Vector3 c2 = b + new Vector3(0, 0, mask.Cell);
+                        Vector3 d = a + new Vector3(0, 0, mask.Cell);
+                        mb.AddQuad(a, d, c2, b, 0.05f);
+                    }
+                }
+                if (mb.VertexCount == 0) continue;
+                var go = new GameObject("Terra vera (costa)");
+                go.transform.SetParent(m_root, false);
+                go.isStatic = true;
+                var mesh = mb.ToMesh(go.name);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = Materials.TerraRossa;
+                go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            }
+        }
+
+        bool NeedsPatch(TownLandMask mask, int row, int col)
+        {
+            if (!mask.IsLandCell(row, col)) return false;
+            Vector3 c = mask.CellCenter(row, col);
+            return mask.Covers(c) && !PolygonUtil.Contains(Coast2D, new Vector2(c.x, c.z));
         }
 
         void BuildLandAndSea()
@@ -311,7 +416,7 @@ namespace Salento.World
         {
             var circles = new List<(Vector3 c, float r)>();
             foreach (var t in Data.towns)
-                if (Resources.Load<TextAsset>("Salento/towns/" + t.id) != null)
+                if (m_osmTowns.ContainsKey(t.id))
                     circles.Add((m_townCenters[t.id], t.radius * 0.8f));
 
             var result = new List<List<Vector3>>();
@@ -372,14 +477,24 @@ namespace Salento.World
             return best;
         }
 
+        List<(Vector2 pos, float radius)> m_clearAreas;
+
         public bool IsInsidePoiClearance(Vector2 p, float margin = 0f)
         {
-            foreach (var poi in Data.pois)
+            if (m_clearAreas == null)
             {
-                var c = m_poiPositions[poi.id];
-                if ((new Vector2(c.x, c.z) - p).magnitude < poi.clearRadius + margin)
-                    return true;
+                // solo i luoghi che liberano davvero spazio (i 1.500 negozi hanno raggio 0)
+                m_clearAreas = new List<(Vector2, float)>();
+                foreach (var poi in Data.pois)
+                    if (poi.clearRadius > 0)
+                    {
+                        var c = m_poiPositions[poi.id];
+                        m_clearAreas.Add((new Vector2(c.x, c.z), poi.clearRadius));
+                    }
             }
+            foreach (var area in m_clearAreas)
+                if ((area.pos - p).magnitude < area.radius + margin)
+                    return true;
             return false;
         }
 

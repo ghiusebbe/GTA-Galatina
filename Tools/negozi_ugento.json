@@ -1,0 +1,123 @@
+{
+ "town": "ugento",
+ "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
+ "negozi": [
+  {
+   "id": "ugento_the_phonogram_circolo",
+   "kind": "pub",
+   "nome": "Pub",
+   "titolo": "THE PHONOGRAM CIRCOLO",
+   "motto": "birre · panini",
+   "icona": "boccale",
+   "sfondo": "#f6d9e0",
+   "testo": "#6b2140",
+   "lat": 39.928553,
+   "lon": 18.161768,
+   "ispirato_a": "The Phonogram Club"
+  },
+  {
+   "id": "ugento_l_arte_del_mangiare_al_catte",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "L'ARTE DEL MANGIARE... AL CATTEDRALE",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#2f3b2a",
+   "testo": "#e9dcb8",
+   "lat": 39.928805,
+   "lon": 18.161723,
+   "ispirato_a": "L'Arte del Mangiare... Al Duomo"
+  },
+  {
+   "id": "ugento_ozen",
+   "kind": "cafe",
+   "nome": "Caffè",
+   "titolo": "OZEN",
+   "motto": "caffè · cornetti · pasticciotti",
+   "icona": "tazza",
+   "sfondo": "#2f3b2a",
+   "testo": "#e9dcb8",
+   "lat": 39.927356,
+   "lon": 18.161156,
+   "ispirato_a": "Ozan"
+  },
+  {
+   "id": "ugento_causu",
+   "kind": "cafe",
+   "nome": "Pasticceria",
+   "titolo": "CAUSU",
+   "motto": "caffè · cornetti · pasticciotti",
+   "icona": "tazza",
+   "sfondo": "#3b2463",
+   "testo": "#efe6f8",
+   "lat": 39.927111,
+   "lon": 18.161406,
+   "ispirato_a": "Pasticceria Causo"
+  },
+  {
+   "id": "ugento_barone",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "BARONE",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#3b2463",
+   "testo": "#efe6f8",
+   "lat": 39.930501,
+   "lon": 18.161375,
+   "ispirato_a": "DUCA"
+  },
+  {
+   "id": "ugento_fruids_more",
+   "kind": "greengrocer",
+   "nome": "Frutta e verdura",
+   "titolo": "FRUIDS & MORE",
+   "motto": "frutta · verdura",
+   "icona": "frutta",
+   "sfondo": "#f6d9e0",
+   "testo": "#6b2140",
+   "lat": 39.925108,
+   "lon": 18.159381,
+   "ispirato_a": "Fruits & More"
+  },
+  {
+   "id": "ugento_lindl",
+   "kind": "supermarket",
+   "nome": "Supermercato",
+   "titolo": "LINDL",
+   "motto": "spesa di tutti i giorni",
+   "icona": "carrello",
+   "sfondo": "#f6d9e0",
+   "testo": "#6b2140",
+   "lat": 39.929832,
+   "lon": 18.167397,
+   "ispirato_a": "Lidl"
+  },
+  {
+   "id": "ugento_la_comeda",
+   "kind": "pub",
+   "nome": "Pub",
+   "titolo": "LA COMEDA",
+   "motto": "birre · panini",
+   "icona": "boccale",
+   "sfondo": "#e8c98f",
+   "testo": "#4a2c12",
+   "lat": 39.931624,
+   "lon": 18.158661,
+   "ispirato_a": "La Cometa"
+  },
+  {
+   "id": "ugento_cooop",
+   "kind": "supermarket",
+   "nome": "Supermercato",
+   "titolo": "COOOP",
+   "motto": "spesa di tutti i giorni",
+   "icona": "carrello",
+   "sfondo": "#f1ead8",
+   "testo": "#7a1f2b",
+   "lat": 39.925504,
+   "lon": 18.158317,
+   "ispirato_a": "Coop"
+  }
+ ]
+}

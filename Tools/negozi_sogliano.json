@@ -1,0 +1,58 @@
+{
+ "town": "sogliano",
+ "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
+ "negozi": [
+  {
+   "id": "sogliano_minosa_cafe",
+   "kind": "cafe",
+   "nome": "Caffè",
+   "titolo": "MINOSA CAFE",
+   "motto": "caffè · cornetti · pasticciotti",
+   "icona": "tazza",
+   "sfondo": "#f4f4f4",
+   "testo": "#222222",
+   "lat": 40.148354,
+   "lon": 18.194336,
+   "ispirato_a": "Mimosa Cafe"
+  },
+  {
+   "id": "sogliano_bilbo",
+   "kind": "clothes",
+   "nome": "Abbigliamento",
+   "titolo": "BILBO",
+   "motto": "moda donna · uomo",
+   "icona": "maglia",
+   "sfondo": "#1f4e79",
+   "testo": "#f1ead8",
+   "lat": 40.14836,
+   "lon": 18.193875,
+   "ispirato_a": "Birbo"
+  },
+  {
+   "id": "sogliano_bibrios_cafe",
+   "kind": "bar",
+   "nome": "Bar",
+   "titolo": "BIBRIOS CAFÈ",
+   "motto": "caffè · aperitivi",
+   "icona": "tazza",
+   "sfondo": "#2f3b2a",
+   "testo": "#e9dcb8",
+   "lat": 40.150104,
+   "lon": 18.197033,
+   "ispirato_a": "Biblios Cafè"
+  },
+  {
+   "id": "sogliano_da_nicora",
+   "kind": "restaurant",
+   "nome": "Pizzeria",
+   "titolo": "DA NICORA",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#fdf6e3",
+   "testo": "#7b3f00",
+   "lat": 40.151153,
+   "lon": 18.196178,
+   "ispirato_a": "Pizzeria Da Nicola"
+  }
+ ]
+}

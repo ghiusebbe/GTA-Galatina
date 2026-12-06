@@ -1,0 +1,110 @@
+{
+ "town": "portocesareo",
+ "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
+ "negozi": [
+  {
+   "id": "portocesareo_di_megrio",
+   "kind": "supermarket",
+   "nome": "Supermercato",
+   "titolo": "DI MEGRIO",
+   "motto": "spesa di tutti i giorni",
+   "icona": "carrello",
+   "sfondo": "#5b2a1d",
+   "testo": "#f3e2c0",
+   "lat": 40.26341,
+   "lon": 17.898111,
+   "ispirato_a": "Di Meglio"
+  },
+  {
+   "id": "portocesareo_iwash_sisders_wash",
+   "kind": "laundry",
+   "nome": "Lavanderia",
+   "titolo": "IWASH SISDERS WASH",
+   "motto": "lavanderia · stireria",
+   "icona": "goccia",
+   "sfondo": "#8b1a1a",
+   "testo": "#ffe3b3",
+   "lat": 40.262223,
+   "lon": 17.898783,
+   "ispirato_a": "iWash sisters wash"
+  },
+  {
+   "id": "portocesareo_desper",
+   "kind": "supermarket",
+   "nome": "Supermercato",
+   "titolo": "DESPER",
+   "motto": "spesa di tutti i giorni",
+   "icona": "carrello",
+   "sfondo": "#fdf6e3",
+   "testo": "#7b3f00",
+   "lat": 40.263165,
+   "lon": 17.900413,
+   "ispirato_a": "Despar"
+  },
+  {
+   "id": "portocesareo_sciabo",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "SCIABÒ",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#26394d",
+   "testo": "#f2e6c9",
+   "lat": 40.26411,
+   "lon": 17.900536,
+   "ispirato_a": "Ristorante Sciapò"
+  },
+  {
+   "id": "portocesareo_oceano_blu_discount",
+   "kind": "supermarket",
+   "nome": "Supermercato",
+   "titolo": "OCEANO BLU DISCOUNT",
+   "motto": "spesa di tutti i giorni",
+   "icona": "carrello",
+   "sfondo": "#1f4e79",
+   "testo": "#f1ead8",
+   "lat": 40.261848,
+   "lon": 17.894501,
+   "ispirato_a": "Mare Blu Discount"
+  },
+  {
+   "id": "portocesareo_paratise_beach_bar",
+   "kind": "bar",
+   "nome": "Bar",
+   "titolo": "PARATISE BEACH BAR",
+   "motto": "caffè · aperitivi",
+   "icona": "tazza",
+   "sfondo": "#8b1a1a",
+   "testo": "#ffe3b3",
+   "lat": 40.260226,
+   "lon": 17.895089,
+   "ispirato_a": "Paradise Beach Bar"
+  },
+  {
+   "id": "portocesareo_roofdop",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "ROOFDOP",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#1f4e79",
+   "testo": "#f1ead8",
+   "lat": 40.260376,
+   "lon": 17.894589,
+   "ispirato_a": "Ristorante Rooftop"
+  },
+  {
+   "id": "portocesareo_i_gusti_del_grano",
+   "kind": "bakery",
+   "nome": "Panificio",
+   "titolo": "I GUSTI DEL GRANO",
+   "motto": "pane · friselle · pizzi",
+   "icona": "pane",
+   "sfondo": "#1f4e79",
+   "testo": "#f1ead8",
+   "lat": 40.261156,
+   "lon": 17.893367,
+   "ispirato_a": "I Sapori del Grano"
+  }
+ ]
+}

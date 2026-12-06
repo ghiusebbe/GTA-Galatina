@@ -1,0 +1,32 @@
+{
+ "town": "soleto",
+ "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
+ "negozi": [
+  {
+   "id": "soleto_sinon",
+   "kind": "ice_cream",
+   "nome": "Pasticceria",
+   "titolo": "SINON",
+   "motto": "gelati · spumoni",
+   "icona": "cono",
+   "sfondo": "#1b2f5b",
+   "testo": "#ffffff",
+   "lat": 40.186129,
+   "lon": 18.208014,
+   "ispirato_a": "Pasticceria Simon"
+  },
+  {
+   "id": "soleto_speedy_pinsa",
+   "kind": "bakery",
+   "nome": "Panificio",
+   "titolo": "SPEEDY PINSA",
+   "motto": "pane · friselle · pizzi",
+   "icona": "pane",
+   "sfondo": "#3b2463",
+   "testo": "#efe6f8",
+   "lat": 40.186567,
+   "lon": 18.205742,
+   "ispirato_a": "Speedy Pizza"
+  }
+ ]
+}

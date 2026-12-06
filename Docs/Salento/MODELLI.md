@@ -108,21 +108,33 @@ Due strade corrette:
 - **senza permesso**: nomi e insegne inventati, con lo stile del posto (colori, dialetto, mestiere), ma non riconducibili
   a un'attività precisa.
 
-### I locali del centro di Galatina
+### I locali dei paesi
 
-![Insegne](insegne_galatina.png)
+![Insegne di Galatina](insegne_galatina.png)
 
-70 attività vere del centro (bar, caffè, ristoranti, pasticcerie, negozi, supermercati) sono nel gioco **nella loro
-posizione reale**, ma con il **nome storpiato** (es. "Keys" → "Bar Chiavi", "Eden 2.0" → "Caffè Paradiso 3.0")
-e con un'**insegna disegnata da zero**, non il logo vero. I dati vengono da OpenStreetMap.
+Circa **1.500 attività vere** dei 20 paesi (bar, caffè, ristoranti, pasticcerie, negozi, supermercati) sono nel gioco
+**nella loro posizione reale**, con il **nome storpiato** e un'**insegna originale** (non il logo vero). I dati vengono da OpenStreetMap.
 
-L'elenco è in `Tools/negozi_galatina.json`: per ogni locale ci sono il nome nel gioco (`nome` + `titolo`), il motto,
-l'icona, i colori, le coordinate e `ispirato_a` (il nome reale, solo per riferimento). Per cambiare o aggiungere:
+- **Galatina**: nomi scelti a mano e insegne disegnate come immagini (`Resources/Salento/Insegne/real_*.png`).
+- **Gli altri paesi**: nomi generati in automatico da `Tools/negozi_auto.py`. Per le parole comuni usa un sinonimo
+  (Sole → Luna, Porto → Molo), per le catene una storpiatura fissa (Conad → Conat) e per i nomi propri scambia una
+  lettera simile (Girone → Gilone). L'insegna la compone il gioco: pannello colorato, testi e icona da `_icone.png`.
+
+Ogni paese ha il suo elenco `Tools/negozi_<paese>.json`, con il nome nel gioco (`nome` + `titolo`), il motto, l'icona,
+i colori, le coordinate e `ispirato_a` (il nome reale, solo per riferimento). **I nomi automatici sono un punto di
+partenza**: correggi a mano quelli che non ti piacciono, poi rilancia
 
 ```bash
 python3 Tools/genera_negozi.py
 ```
 
-Lo script disegna le insegne e mette ogni locale sulla facciata più vicina al punto reale che guarda la strada.
+Per aggiungere le attività nuove di un paese senza perdere le tue correzioni:
+
+```bash
+python3 Tools/osm_download.py --town lecce --km 1.6 Tools/osm_cache/lecce.osm
+python3 Tools/negozi_auto.py lecce Tools/osm_cache/lecce.osm
+python3 Tools/genera_negozi.py
+```
+
 Conviene tenere questi locali **fuori dalle vicende criminali** della storia: le missioni usano solo posti inventati
 (Pasticceria De Paolis, Bar Sport...).

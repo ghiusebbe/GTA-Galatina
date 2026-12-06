@@ -13,7 +13,8 @@ costruito sul motore open source [SanAndreasUnity](https://github.com/in0finite/
 | **Storia** | 13 missioni in 6 capitoli, da Galatina a Santa Maria di Leuca. Dialoghi in dialetto salentino con traduzione. Vedi [STORIA.md](Docs/Salento/STORIA.md). |
 | **Sistema missioni** | Missioni in JSON, senza scrivere codice: dialoghi, spostamenti, veicoli, nemici, alleati, timer, ora del giorno. Vedi [MISSIONI.md](Docs/Salento/MISSIONI.md). |
 | **HUD** | Nome del paese (anche in dialetto) quando ci entri, obiettivi con distanza e direzione, sottotitoli, soldi, diario (**J**). |
-| **Galatina reale** | Vie, piazze, parchi, binari ed edifici presi da OpenStreetMap; dove OSM non ha gli edifici vengono generate case a schiera lungo le vie vere. Chiese e luoghi della storia alle coordinate reali. Vedi [anteprima](Docs/Salento/galatina_anteprima.png). |
+| **Paesi reali** | Tutti i 20 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap; dove OSM non ha gli edifici vengono generate case a schiera lungo le vie vere. Nei paesi di mare c'è la costa vera (l'isola di Gallipoli, il porto di Otranto, la baia di Leuca). Monumenti alle coordinate reali. Vedi [anteprima](Docs/Salento/paesi_anteprima.png). |
+| **Locali** | ~1.500 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero. |
 | **Modelli 3D** | Ogni monumento può essere sostituito da un modello vero (fotogrammetria o Blender): vedi [MODELLI.md](Docs/Salento/MODELLI.md). |
 
 ## Requisiti importanti
@@ -48,7 +49,8 @@ Per guardare la mappa senza giocare: **Salento → 2. Anteprima mappa nell'edito
 Assets/Salento/
   Resources/Salento/world.json        ← la mappa: costa, paesi, strade, luoghi
   Resources/Salento/missions/*.json   ← le missioni
-  Resources/Salento/towns/<id>.json   ← vie ed edifici reali da OpenStreetMap (oggi: galatina)
+  Resources/Salento/towns/<id>.json   ← vie, edifici e costa reali da OpenStreetMap (tutti i paesi)
+  Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
   Scripts/World/      generatori: terra e mare, paesi, campagna, monumenti, NavMesh
   Scripts/Missions/   gestore missioni, marcatori, HUD, salvataggio
@@ -60,7 +62,8 @@ Tools/
   osm_download.py       scarica un'area da OpenStreetMap
   osm_to_salento.py     la converte per il gioco (+ case generate dove mancano)
   preview_town.py       disegna la pianta di un paese importato
-  genera_negozi.py      crea i locali inventati e le loro insegne (da negozi_galatina.json)
+  negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
+  genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
 Docs/Salento/          storia, formato delle missioni, roadmap
 ```
 
@@ -74,5 +77,5 @@ Vedi [ROADMAP.md](Docs/Salento/ROADMAP.md).
 
 - Motore: [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) © James King e contributori, licenza MIT (vedi `LICENSE`).
   README originale: [Docs/README_SanAndreasUnity.md](Docs/README_SanAndreasUnity.md).
-- Dati di Galatina: © OpenStreetMap contributors, licenza ODbL (va citato nei crediti del gioco).
+- Dati dei paesi e delle attività: © OpenStreetMap contributors, licenza ODbL (va citato nei crediti del gioco).
 - Storia, personaggi e attività commerciali sono inventati. I luoghi pubblici sono reali.

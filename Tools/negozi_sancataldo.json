@@ -1,0 +1,45 @@
+{
+ "town": "sancataldo",
+ "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
+ "negozi": [
+  {
+   "id": "sancataldo_pasticceria_ibone",
+   "kind": "bar",
+   "nome": "Bar",
+   "titolo": "PASTICCERIA IBONE",
+   "motto": "caffè · aperitivi",
+   "icona": "tazza",
+   "sfondo": "#f4f4f4",
+   "testo": "#222222",
+   "lat": 40.390665,
+   "lon": 18.305772,
+   "ispirato_a": "Bar pasticceria Ivone"
+  },
+  {
+   "id": "sancataldo_tarandini",
+   "kind": "butcher",
+   "nome": "Macelleria",
+   "titolo": "TARANDINI",
+   "motto": "carne · fornello",
+   "icona": "fiamma",
+   "sfondo": "#f6d9e0",
+   "testo": "#6b2140",
+   "lat": 40.390083,
+   "lon": 18.305287,
+   "ispirato_a": "Tarantini"
+  },
+  {
+   "id": "sancataldo_lido_turlisi",
+   "kind": "cafe",
+   "nome": "Caffè",
+   "titolo": "LIDO TURLISI",
+   "motto": "caffè · cornetti · pasticciotti",
+   "icona": "tazza",
+   "sfondo": "#2e6b2e",
+   "testo": "#fff6d5",
+   "lat": 40.391172,
+   "lon": 18.305573,
+   "ispirato_a": "Lido Turrisi"
+  }
+ ]
+}

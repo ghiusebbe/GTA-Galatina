@@ -16,10 +16,9 @@ namespace Salento.World
         public static void Build(SalentoWorld world, TownData town, Vector3 center,
             MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats, int seed)
         {
-            var osm = Resources.Load<TextAsset>("Salento/towns/" + town.id);
-            if (osm != null)
+            if (world.TryGetOsmTown(town.id, out var osm))
             {
-                OsmTownBuilder.Build(world, town, center, JsonUtility.FromJson<OsmTownData>(osm.text), buildings, props, mats, seed);
+                OsmTownBuilder.Build(world, town, center, osm, buildings, props, mats, seed);
                 return;
             }
 

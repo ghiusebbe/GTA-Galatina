@@ -6,13 +6,19 @@ Crea i locali inventati di un paese a partire da Tools/negozi_<paese>.json:
                                    -> Assets/Salento/Resources/Salento/negozi.json (luoghi aggiunti alla mappa)
 
 Uso:
-  python3 Tools/genera_negozi.py [Tools/negozi_galatina.json] [--osm galatina.osm]
+  python3 Tools/genera_negozi.py                       (tutti i paesi: Tools/negozi_*.json)
+  python3 Tools/genera_negozi.py Tools/negozi_lecce.json [--osm lecce.osm]
 
-Con --osm (il file scaricato con osm_download.py) lo script:
+Le insegne di Galatina sono immagini PNG disegnate qui ("insegne_png": true nel file del paese);
+per gli altri paesi l'insegna è composta dal gioco (pannello colorato, testi e icona da _icone.png),
+così 1.500 locali non pesano 40 MB di immagini.
+
+Con --osm (o se esiste Tools/osm_cache/<paese>.osm) lo script:
   - evita di mettere un locale inventato a meno di 35 m da un'attività VERA dello stesso tipo;
   - controlla che nessun nome inventato coincida con il nome di un'attività reale.
 Richiede pillow (pip install pillow). I paesi devono essere già importati con osm_to_salento.py.
 """
+import glob
 import json
 import math
 import os
@@ -232,12 +238,34 @@ def real_shops(osm_path, lat0, lon0, cos0):
     return out
 
 
-def main():
-    osm_path = sys.argv[sys.argv.index("--osm") + 1] if "--osm" in sys.argv else None
-    args = [a for a in sys.argv[1:] if not a.startswith("--") and a != osm_path]
-    spec_path = args[0] if args else os.path.join(HERE, "negozi_galatina.json")
+ICONS = ["tazza", "piatto", "pozzo", "campana", "dolce", "pane", "formaggio", "bottiglia", "cono", "T", "giornale",
+         "frutta", "fiamma", "forbici", "libro", "rocchetto", "anello", "maglia", "regalo", "matita", "borsa", "pizza",
+         "telefono", "boccale", "casa", "occhiali", "zampa", "carrello", "goccia"]
 
+
+def draw_icon_atlas(path):
+    """Tutte le icone, bianche su trasparente, in una griglia 8x4 da 128 px: il gioco le colora."""
+    cell = 128
+    atlas = Image.new("RGBA", (8 * cell, 4 * cell), (0, 0, 0, 0))
+    for i, name in enumerate(ICONS):
+        big = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+        draw_icon(ImageDraw.Draw(big), name, 128, 128, (255, 255, 255, 255), (0, 0, 0, 0))
+        atlas.paste(big.resize((cell, cell), Image.LANCZOS), ((i % 8) * cell, (i // 8) * cell))
+    atlas.save(path)
+
+
+def sign_fields(n):
+    """Insegna composta dal gioco (niente PNG): testi, colori e icona."""
+    return {"signNome": n["nome"], "signTitolo": n["titolo"], "signMotto": n.get("motto", ""),
+            "signTesto": n["testo"], "icon": ICONS.index(n["icona"]) if n["icona"] in ICONS else 0}
+
+
+def process(spec_path, osm_path, out_all):
     spec = json.load(open(spec_path, encoding="utf-8"))
+    png = spec.get("insegne_png", False)
+    if osm_path is None:
+        cached = os.path.join(HERE, "osm_cache", spec["town"] + ".osm")
+        osm_path = cached if os.path.exists(cached) else None
     world = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     town = next(t for t in world["towns"] if t["id"] == spec["town"])
     tdata = json.load(open(os.path.join(RES, "towns", spec["town"] + ".json"), encoding="utf-8"))
@@ -338,12 +366,16 @@ def main():
             x, y, nx, ny = best
             taken.append((x, y))
             heading = (math.degrees(math.atan2(-nx, -ny)) + 360) % 360
-            out.append({
+            poi = {
                 "id": n["id"], "name": full_name, "town": spec["town"],
                 "lat": round(lat0 + y / 110574, 7), "lon": round(lon0 + x / (111320 * cos0), 7),
                 "landmark": "negozio", "clearRadius": 0, "heading": round(heading, 1), "color": n["sfondo"],
-            })
-            draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
+            }
+            if png:
+                draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
+            else:
+                poi.update(sign_fields(n))
+            out.append(poi)
             continue
         if full_name.lower() in real_names or n["titolo"].lower() in real_names:
             print(f"ATTENZIONE: '{full_name}' coincide con un'attività reale: cambia nome!")
@@ -385,18 +417,35 @@ def main():
         x, y, nx, ny = best
         taken.append((x, y))
         heading = (math.degrees(math.atan2(-nx, -ny)) + 360) % 360
-        out.append({
+        poi = {
             "id": n["id"], "name": full_name, "town": spec["town"],
             "lat": round(lat0 + y / 110574, 7), "lon": round(lon0 + x / (111320 * cos0), 7),
             "landmark": "negozio", "clearRadius": 0, "heading": round(heading, 1), "color": n["sfondo"],
-        })
-        draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
-        print(f"{full_name:40s} {n['via']}")
+        }
+        if png:
+            draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
+        else:
+            poi.update(sign_fields(n))
+        out.append(poi)
 
+    print(f"{spec['town']:13s} {len(out):4d} locali su {len(spec['negozi'])}")
+    out_all += out
+
+
+def main():
+    osm_path = sys.argv[sys.argv.index("--osm") + 1] if "--osm" in sys.argv else None
+    args = [a for a in sys.argv[1:] if not a.startswith("--") and a != osm_path]
+    specs = args or sorted(glob.glob(os.path.join(HERE, "negozi_*.json")))
+    out = []
+    for spec_path in specs:
+        process(spec_path, osm_path, out)
+    os.makedirs(os.path.join(RES, "Insegne"), exist_ok=True)
+    draw_icon_atlas(os.path.join(RES, "Insegne", "_icone.png"))
     path = os.path.join(RES, "negozi.json")
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"note": spec.get("note", ""), "pois": out}, f, ensure_ascii=False, indent=2)
-    print(f"\n{len(out)} locali -> {path}")
+        json.dump({"note": "Generato da Tools/genera_negozi.py: non modificare a mano, modifica Tools/negozi_<paese>.json",
+                   "pois": out}, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"\n{len(out)} locali in tutto -> {path} ({os.path.getsize(path) // 1024} KB)")
 
 
 if __name__ == "__main__":

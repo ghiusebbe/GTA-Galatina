@@ -60,6 +60,14 @@ namespace Salento.Geo
         public float clearRadius = 14f;
         /// <summary>Colore principale (es. tenda del negozio), formato "#rrggbb".</summary>
         public string color;
+        // Insegna composta dal gioco (locali generati da Tools/genera_negozi.py senza immagine PNG)
+        public string signNome;
+        public string signTitolo;
+        public string signMotto;
+        /// <summary>Colore del testo dell'insegna, "#rrggbb".</summary>
+        public string signTesto;
+        /// <summary>Indice dell'icona in Resources/Salento/Insegne/_icone.png (griglia 8x4).</summary>
+        public int icon;
         /// <summary>Verso della facciata: 0 = sud, 90 = ovest, 180 = nord, 270 = est.</summary>
         public float heading;
     }

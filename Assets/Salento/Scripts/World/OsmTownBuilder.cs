@@ -44,6 +44,10 @@ namespace Salento.World
         public List<OsmWay> ways = new List<OsmWay>();
         public List<OsmBuilding> buildings = new List<OsmBuilding>();
         public List<OsmArea> areas = new List<OsmArea>();
+        /// <summary>Maschera terra/mare (solo paesi di mare): lato cella in metri, celle per lato, tratti di terra per riga.</summary>
+        public float maskCell;
+        public int maskSize;
+        public List<int> maskRuns = new List<int>();
     }
 
     /// <summary>

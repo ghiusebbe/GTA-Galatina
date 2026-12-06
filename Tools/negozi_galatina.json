@@ -1,5 +1,6 @@
 {
  "town": "galatina",
+ "insegne_png": true,
  "note": "Attività vere di Galatina (OpenStreetMap), nella loro posizione, con nome storpiato e insegna disegnata da zero (non i loghi veri). 'ispirato_a' = nome reale, usato solo per riferimento. Modifica e rilancia: python3 Tools/genera_negozi.py",
  "negozi": [
   {

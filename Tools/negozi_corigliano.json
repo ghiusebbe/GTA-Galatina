@@ -1,0 +1,97 @@
+{
+ "town": "corigliano",
+ "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
+ "negozi": [
+  {
+   "id": "corigliano_osteria_del_buomuomo",
+   "kind": "restaurant",
+   "nome": "Trattoria",
+   "titolo": "OSTERIA DEL BUOMUOMO",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#1b2f5b",
+   "testo": "#ffffff",
+   "lat": 40.159165,
+   "lon": 18.259291,
+   "ispirato_a": "Trattoria osteria del Buonuomo"
+  },
+  {
+   "id": "corigliano_esdia",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "ESDIA",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#8b1a1a",
+   "testo": "#ffe3b3",
+   "lat": 40.160063,
+   "lon": 18.257186,
+   "ispirato_a": "Estia"
+  },
+  {
+   "id": "corigliano_carrefur_express",
+   "kind": "convenience",
+   "nome": "Market",
+   "titolo": "CARREFUR EXPRESS",
+   "motto": "alimentari · casa",
+   "icona": "carrello",
+   "sfondo": "#f4f4f4",
+   "testo": "#222222",
+   "lat": 40.160107,
+   "lon": 18.262335,
+   "ispirato_a": "Carrefour Express"
+  },
+  {
+   "id": "corigliano_pipels",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "PIPELS",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#e8c98f",
+   "testo": "#4a2c12",
+   "lat": 40.15792,
+   "lon": 18.257085,
+   "ispirato_a": "Pipers"
+  },
+  {
+   "id": "corigliano_kili_cafe",
+   "kind": "cafe",
+   "nome": "Caffè",
+   "titolo": "KILI CAFÈ",
+   "motto": "caffè · cornetti · pasticciotti",
+   "icona": "tazza",
+   "sfondo": "#f4f4f4",
+   "testo": "#222222",
+   "lat": 40.157764,
+   "lon": 18.256857,
+   "ispirato_a": "Kiri Cafè"
+  },
+  {
+   "id": "corigliano_401_il_ristorantino",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "401 IL RISTORANTINO",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#2e6b2e",
+   "testo": "#fff6d5",
+   "lat": 40.160247,
+   "lon": 18.255764,
+   "ispirato_a": "400 il Ristorantino"
+  },
+  {
+   "id": "corigliano_aquorina",
+   "kind": "pub",
+   "nome": "Pub",
+   "titolo": "AQUORINA",
+   "motto": "birre · panini",
+   "icona": "boccale",
+   "sfondo": "#f6d9e0",
+   "testo": "#6b2140",
+   "lat": 40.157604,
+   "lon": 18.255261,
+   "ispirato_a": "Aquolina"
+  }
+ ]
+}

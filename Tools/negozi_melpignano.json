@@ -1,0 +1,123 @@
+{
+ "town": "melpignano",
+ "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
+ "negozi": [
+  {
+   "id": "melpignano_leonaldo_e_figlio",
+   "kind": "butcher",
+   "nome": "Macelleria",
+   "titolo": "LEONALDO E FIGLIO",
+   "motto": "carne · fornello",
+   "icona": "fiamma",
+   "sfondo": "#f6d9e0",
+   "testo": "#6b2140",
+   "lat": 40.15697,
+   "lon": 18.292921,
+   "ispirato_a": "Macelleria Leonardo e Figlio"
+  },
+  {
+   "id": "melpignano_pordico_san_giorgio",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "PORDICO SAN GIORGIO",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#e8c98f",
+   "testo": "#4a2c12",
+   "lat": 40.157019,
+   "lon": 18.293295,
+   "ispirato_a": "Portico San Giorgio"
+  },
+  {
+   "id": "melpignano_praza_cafe",
+   "kind": "bar",
+   "nome": "Bar",
+   "titolo": "PRAZA CAFÈ",
+   "motto": "caffè · aperitivi",
+   "icona": "tazza",
+   "sfondo": "#26394d",
+   "testo": "#f2e6c9",
+   "lat": 40.157275,
+   "lon": 18.292811,
+   "ispirato_a": "Plaza Cafè"
+  },
+  {
+   "id": "melpignano_centlal_bar",
+   "kind": "bar",
+   "nome": "Bar",
+   "titolo": "CENTLAL BAR",
+   "motto": "caffè · aperitivi",
+   "icona": "tazza",
+   "sfondo": "#5b2a1d",
+   "testo": "#f3e2c0",
+   "lat": 40.157957,
+   "lon": 18.29317,
+   "ispirato_a": "Central Bar"
+  },
+  {
+   "id": "melpignano_taverna_merpigos",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "TAVERNA MERPIGOS",
+   "motto": "cucina salentina",
+   "icona": "piatto",
+   "sfondo": "#0e5a64",
+   "testo": "#e6f6f4",
+   "lat": 40.157853,
+   "lon": 18.292311,
+   "ispirato_a": "Taverna Melpigos"
+  },
+  {
+   "id": "melpignano_del_palco",
+   "kind": "cafe",
+   "nome": "Caffè",
+   "titolo": "DEL PALCO",
+   "motto": "caffè · cornetti · pasticciotti",
+   "icona": "tazza",
+   "sfondo": "#1f4e79",
+   "testo": "#f1ead8",
+   "lat": 40.156896,
+   "lon": 18.291797,
+   "ispirato_a": "Caffè del Parco"
+  },
+  {
+   "id": "melpignano_a_u",
+   "kind": "supermarket",
+   "nome": "Supermercato",
+   "titolo": "A&U",
+   "motto": "spesa di tutti i giorni",
+   "icona": "carrello",
+   "sfondo": "#f6d9e0",
+   "testo": "#6b2140",
+   "lat": 40.156023,
+   "lon": 18.293979,
+   "ispirato_a": "A&O"
+  },
+  {
+   "id": "melpignano_salvadore_santo",
+   "kind": "hardware",
+   "nome": "Ferramenta",
+   "titolo": "SALVADORE SANTO",
+   "motto": "ferramenta · casalinghi",
+   "icona": "matita",
+   "sfondo": "#e8c98f",
+   "testo": "#4a2c12",
+   "lat": 40.158696,
+   "lon": 18.293388,
+   "ispirato_a": "Salvatore Santo"
+  },
+  {
+   "id": "melpignano_light_loumge_bar",
+   "kind": "bar",
+   "nome": "Bar",
+   "titolo": "LIGHT LOUMGE BAR",
+   "motto": "caffè · aperitivi",
+   "icona": "tazza",
+   "sfondo": "#f1ead8",
+   "testo": "#7a1f2b",
+   "lat": 40.155249,
+   "lon": 18.291272,
+   "ispirato_a": "Light Lounge Bar"
+  }
+ ]
+}

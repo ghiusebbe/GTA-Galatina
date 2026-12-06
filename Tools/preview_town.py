@@ -36,6 +36,18 @@ def main(town_id, out):
 
     img = Image.new("RGB", (W, W), (150, 80, 50))
     d = ImageDraw.Draw(img)
+    if town.get("maskRuns"):
+        # paese di mare: disegna il mare vero (celle senza terra)
+        cell, n, runs = town["maskCell"], town["maskSize"], town["maskRuns"]
+        d.rectangle([0, 0, W, W], fill=(22, 110, 140))
+        i = 0
+        for row in range(n):
+            cnt = runs[i]; i += 1
+            for _ in range(cnt):
+                start, length = runs[i], runs[i + 1]; i += 2
+                x0, y0 = px(-R + start * cell, -R + (row + 1) * cell)
+                x1, y1 = px(-R + (start + length) * cell, -R + row * cell)
+                d.rectangle([x0, y0, x1, y1], fill=(150, 80, 50))
     d.ellipse([px(-R, R), px(R, -R)], outline=(255, 255, 255), width=2)
 
     colors = {"piazza": (205, 190, 160), "parco": (100, 125, 65), "campo": (110, 140, 70), "parcheggio": (70, 70, 72)}
@@ -65,6 +77,9 @@ def main(town_id, out):
             x += (p["lon"] - tdef["lon"]) * 111320 * cos0
             y += (p["lat"] - tdef["lat"]) * 110574
         cx, cy = px(x, y)
+        if p.get("landmark") == "negozio":
+            d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=(230, 60, 60))
+            continue
         d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=(255, 205, 30), outline=(0, 0, 0), width=2)
         d.text((cx + 9, cy - 8), p["name"], fill=(255, 255, 255), font=font, stroke_width=2, stroke_fill=(0, 0, 0))
 

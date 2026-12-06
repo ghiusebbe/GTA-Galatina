@@ -52,10 +52,88 @@ AREA_KINDS = {  # tag -> tipo di superficie disegnata a terra
 CHURCH = {"church", "basilica", "chapel", "cathedral"}
 
 
+MASK_CELL = 4.0  # metri: risoluzione della maschera terra/mare dei paesi di mare
+
+
+def land_mask(coast, radius):
+    """
+    Maschera terra/mare a celle di MASK_CELL metri, dal contorno costiero di OSM (natural=coastline:
+    la terra è a SINISTRA del verso della linea). Per ogni cella si guarda il lato del segmento più vicino.
+    Restituisce (n, matrice booleana [riga y dal basso, colonna x]) oppure None se non c'è costa.
+    """
+    import numpy as np
+    segs = [(a, b) for line in coast for a, b in zip(line, line[1:]) if a != b]
+    if not segs:
+        return None
+    A = np.array([a for a, _ in segs], dtype=float)
+    B = np.array([b for _, b in segs], dtype=float)
+    D = B - A
+    L2 = np.maximum((D ** 2).sum(1), 1e-9)
+    n = int(math.ceil(2 * radius / MASK_CELL))
+    xs = -radius + (np.arange(n) + 0.5) * MASK_CELL
+    side = np.zeros((n, n), dtype=bool)
+    dist2 = np.zeros((n, n))
+    for row in range(n):
+        y = -radius + (row + 0.5) * MASK_CELL
+        P = np.stack([xs, np.full(n, y)], 1)                     # (n, 2)
+        AP = P[:, None, :] - A[None, :, :]                       # (n, m, 2)
+        t = np.clip((AP * D[None]).sum(2) / L2[None], 0, 1)      # (n, m)
+        C = A[None] + t[..., None] * D[None]
+        dist = ((P[:, None, :] - C) ** 2).sum(2)
+        k = dist.argmin(1)
+        cross = D[k, 0] * AP[np.arange(n), k, 1] - D[k, 1] * AP[np.arange(n), k, 0]
+        side[row] = cross > 0
+        dist2[row] = dist[np.arange(n), k]
+
+    # Il test del "lato" è affidabile solo vicino alla costa: lì si fissa terra/mare,
+    # poi si allarga a macchia d'olio senza attraversare la linea di costa.
+    near = dist2 < (2.5 * MASK_CELL) ** 2
+    barrier = dist2 < (0.6 * MASK_CELL) ** 2
+    label = np.full((n, n), -1, dtype=np.int8)
+    label[near] = side[near].astype(np.int8)
+    free = ~barrier
+    for _ in range(4 * n):
+        unl = (label < 0)
+        if not unl.any():
+            break
+        grown = label.copy()
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            src = np.roll(np.where(free, label, -1), (dr, dc), axis=(0, 1))
+            if dr == 1: src[0, :] = -1
+            if dr == -1: src[-1, :] = -1
+            if dc == 1: src[:, 0] = -1
+            if dc == -1: src[:, -1] = -1
+            take = unl & (grown < 0) & (src >= 0)
+            grown[take] = src[take]
+        if (grown == label).all():
+            break
+        label = grown
+    label[label < 0] = side[label < 0]
+    mask = label.astype(bool)
+    return n, mask
+
+
+def mask_runs(n, mask):
+    """Codifica compatta per JsonUtility: per ogni riga [numero di tratti, inizio, lunghezza, ...]."""
+    out = []
+    for row in range(n):
+        runs, col = [], 0
+        while col < n:
+            if mask[row, col]:
+                start = col
+                while col < n and mask[row, col]:
+                    col += 1
+                runs += [start, col - start]
+            else:
+                col += 1
+        out += [len(runs) // 2] + runs
+    return out
+
+
 FILL_STREETS = {"primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "pedestrian"}
 
 
-def fill_frontage(ways, buildings, areas, keep_out, radius, seed):
+def fill_frontage(ways, buildings, areas, keep_out, radius, seed, mask_info=None):
     """Case a schiera generate lungo le vie, solo dove non c'è già niente (raster a 1 m)."""
     import numpy as np
     from PIL import Image, ImageDraw
@@ -81,6 +159,13 @@ def fill_frontage(ways, buildings, areas, keep_out, radius, seed):
         cx, cy = px(x, y)
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=1)
     occ = np.array(occ_img, dtype=bool)
+    if mask_info:
+        # celle di mare: occupate (niente case in acqua). La maschera ha la riga 0 in basso, il raster in alto.
+        n, mask = mask_info
+        sea = np.kron(~mask[::-1], np.ones((int(MASK_CELL), int(MASK_CELL)), dtype=bool))
+        o = int(off - radius)
+        h = min(sea.shape[0], size - o)
+        occ[o:o + h, o:o + h] |= sea[:h, :h]
 
     rng = random.Random(seed)
     added = []
@@ -171,10 +256,13 @@ def convert(osm_path, town_id, radius=None, fill=True):
         # tieni l'elemento se almeno un punto è dentro il raggio
         return any(math.hypot(x, y) <= radius for x, y in pts)
 
-    ways, buildings, areas = [], [], []
+    ways, buildings, areas, coast = [], [], [], []
     for w in root.iter("way"):
         tags = {t.get("k"): t.get("v") for t in w.iter("tag")}
         pts = [nodes[nd.get("ref")] for nd in w.iter("nd") if nd.get("ref") in nodes]
+        if tags.get("natural") == "coastline" and len(pts) > 1:
+            coast.append(pts)
+            continue
         if len(pts) < 2 or not inside(pts):
             continue
         flat = [c for p in pts for c in p]
@@ -219,6 +307,27 @@ def convert(osm_path, town_id, radius=None, fill=True):
                 width = 4.5  # vicoli del centro storico
             ways.append({"kind": hw, "width": width, "name": tags.get("name", ""), "points": flat})
 
+    # --- paesi di mare: maschera terra/mare dalla costa vera, e via ciò che sta in acqua
+    mask_info = None
+    near_coast = [pts for pts in coast if any(math.hypot(x, y) < radius * 1.5 for x, y in pts)]
+    if near_coast:
+        res = land_mask(near_coast, radius)
+        if res:
+            n, mask = res
+
+            def on_land(x, y):
+                c, r = int((x + radius) / MASK_CELL), int((y + radius) / MASK_CELL)
+                return 0 <= c < n and 0 <= r < n and bool(mask[r, c])
+
+            def centroid(flat):
+                k = len(flat) // 2
+                return sum(flat[0::2]) / k, sum(flat[1::2]) / k
+
+            buildings[:] = [b for b in buildings if on_land(*centroid(b["points"]))]
+            areas[:] = [a for a in areas if on_land(*centroid(a["points"]))]
+            mask_info = (n, mask)
+            print(f"  costa vera: {int(mask.sum() * 100 / mask.size)}% della zona è terra")
+
     filled = []
     if fill:
         # niente case generate attorno ai luoghi della storia (piazze, monumenti, negozi inventati)
@@ -231,11 +340,15 @@ def convert(osm_path, town_id, radius=None, fill=True):
                 lx, ly = local(p["lat"], p["lon"])
                 x, y = x + lx, y + ly
             keep_out.append((x, y, max(p.get("clearRadius", 0), 6)))
-        filled = fill_frontage(ways, buildings, areas, keep_out, radius, zlib.crc32(town_id.encode()) & 0xffff)
+        filled = fill_frontage(ways, buildings, areas, keep_out, radius, zlib.crc32(town_id.encode()) & 0xffff, mask_info)
         buildings += filled
 
     out = {"town": town_id, "centerLat": lat0, "centerLon": lon0, "radius": radius,
            "ways": ways, "buildings": buildings, "areas": areas}
+    if mask_info:
+        out["maskCell"] = MASK_CELL
+        out["maskSize"] = mask_info[0]
+        out["maskRuns"] = mask_runs(*mask_info)
     os.makedirs(os.path.join(RES, "towns"), exist_ok=True)
     out_path = os.path.join(RES, "towns", town_id + ".json")
     with open(out_path, "w", encoding="utf-8") as f:

@@ -44,7 +44,12 @@ namespace Salento.World
                     P.Box(deco, tenda, 0, -1.0f, 5.4f, 0.1f, 2.0f, 2.42f);              // tenda
                     P.Box(deco, tenda, 0, -1.98f, 5.4f, 0.35f, 0.05f, 2.1f);            // mantovana della tenda
                     if (!Logo(world, poi.id, P.L(0, 3.1f, -0.1f), r, 3.2f))
-                        Sign(world, ShortName(poi), P.L(0, 3.1f, -0.15f), r);
+                    {
+                        if (!string.IsNullOrEmpty(poi.signTitolo))
+                            ComposedSign(world, poi, P, r, deco, m);
+                        else
+                            Sign(world, ShortName(poi), P.L(0, 3.1f, -0.15f), r);
+                    }
                     break;
                 }
 
@@ -239,6 +244,94 @@ namespace Salento.World
             string n = poi.name;
             int i = n.IndexOf(" (");
             return (i > 0 ? n.Substring(0, i) : n).ToUpperInvariant();
+        }
+
+        static Texture2D s_iconAtlas;
+        static Material s_iconMaterial;
+        const int IconColumns = 8, IconRows = 4;
+
+        static Color ParseColor(string hex, Color fallback) =>
+            !string.IsNullOrEmpty(hex) && ColorUtility.TryParseHtmlString(hex, out var c) ? c : fallback;
+
+        /// <summary>
+        /// Insegna montata dal gioco: pannello col colore del locale, bordo e testi col colore del testo,
+        /// icona dalla griglia _icone.png. Niente immagini per locale: 1.500 insegne pesano pochissimo.
+        /// </summary>
+        static void ComposedSign(SalentoWorld world, PoiData poi, Placer P, Quaternion r, MeshBatcher deco, SalentoMaterials m)
+        {
+            Color bg = ParseColor(poi.color, new Color(0.15f, 0.25f, 0.4f));
+            Color fg = ParseColor(poi.signTesto, Color.white);
+            P.Box(deco, m.Get("insegna_bordo_" + poi.signTesto, fg), 0, -0.05f, 3.34f, 1.14f, 0.06f, 2.53f);
+            P.Box(deco, m.Get("insegna_fondo_" + poi.color, bg), 0, -0.08f, 3.2f, 1.0f, 0.08f, 2.6f);
+
+            var root = new GameObject("Insegna " + poi.name);
+            root.transform.SetParent(world.transform, false);
+            root.transform.SetPositionAndRotation(P.L(0, 0, -0.13f), r);
+
+            string titolo = poi.signTitolo ?? "";
+            float fit = Mathf.Min(1f, 12f / Mathf.Max(1, titolo.Length));
+            Text(root.transform, poi.signNome, new Vector3(0.38f, 3.44f, 0), 0.024f, fg);
+            Text(root.transform, titolo, new Vector3(0.38f, 3.13f, 0), 0.05f * fit, fg);
+            float fitMotto = Mathf.Min(1f, 30f / Mathf.Max(1, (poi.signMotto ?? "").Length));
+            Text(root.transform, poi.signMotto, new Vector3(0.38f, 2.81f, 0), 0.018f * fitMotto, fg);
+            Icon(root.transform, poi.icon, new Vector3(-1.18f, 3.1f, 0), 0.72f, fg);
+        }
+
+        static void Text(Transform parent, string text, Vector3 localPos, float charSize, Color color)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            EnsureFont();
+            var go = new GameObject("Testo");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            var tm = go.AddComponent<TextMesh>();
+            tm.text = text;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.fontSize = 64;
+            tm.characterSize = charSize;
+            tm.color = color;
+            if (s_font != null)
+            {
+                tm.font = s_font;
+                go.GetComponent<MeshRenderer>().sharedMaterial = s_font.material;
+            }
+        }
+
+        static void Icon(Transform parent, int index, Vector3 localPos, float size, Color color)
+        {
+            if (s_iconAtlas == null)
+            {
+                s_iconAtlas = Resources.Load<Texture2D>("Salento/Insegne/_icone");
+                if (s_iconAtlas == null) return;
+                var sh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Transparent");
+                s_iconMaterial = new Material(sh) { mainTexture = s_iconAtlas, name = "icone_insegne" };
+            }
+            index = Mathf.Clamp(index, 0, IconColumns * IconRows - 1);
+            float u0 = (index % IconColumns) / (float)IconColumns, u1 = u0 + 1f / IconColumns;
+            float v1 = 1f - (index / IconColumns) / (float)IconRows, v0 = v1 - 1f / IconRows;
+            float h = size * 0.5f;
+            var mesh = new Mesh { name = "icona" };
+            mesh.vertices = new[] { new Vector3(-h, -h, 0), new Vector3(h, -h, 0), new Vector3(h, h, 0), new Vector3(-h, h, 0) };
+            mesh.uv = new[] { new Vector2(u0, v0), new Vector2(u1, v0), new Vector2(u1, v1), new Vector2(u0, v1) };
+            mesh.colors = new[] { color, color, color, color };
+            mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+            mesh.RecalculateBounds();
+            var go = new GameObject("Icona");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = s_iconMaterial;
+        }
+
+        static void EnsureFont()
+        {
+            if (s_font != null) return;
+#if UNITY_2022_2_OR_NEWER
+            s_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+#else
+            s_font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+#endif
         }
 
         static Shader s_logoShader;
