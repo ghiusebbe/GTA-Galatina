@@ -159,8 +159,17 @@ e il nome resta.
 
 ![Cartelloni](pubblicita.png)
 
-Lungo le strade extraurbane, circa uno ogni chilometro, con un manifesto per lato. Sono in `Tools/pubblicita.json`
-(marchi storpiati o inventati, slogan in dialetto); per cambiarli o aggiungerne:
+Lungo le strade extraurbane, circa uno ogni chilometro, con un manifesto per lato (immagini 1536x768).
+Ogni manifesto ha una scena di sfondo (tramonto sul mare, campagna con ulivi e pajare, facciata barocca,
+notte della pizzica, studio, stadio), il prodotto illustrato e i testi.
+
+- **Prodotti salentini e pugliesi con il nome vero**: Caffè Quarta, Birra Raffo, Nuovo Quotidiano di Puglia, TeleRama,
+  Radio Norba, Banca Popolare Pugliese, Ferrovie del Sud Est, La Notte della Taranta. Gli slogan sono neutri e i
+  disegni originali (non i loghi veri). Se il gioco verrà pubblicato, per questi marchi serve il permesso dei titolari.
+- **Marche non salentine** storpiate (Birra Paroni, Fiet Pandora, Piaggo Apetta).
+- **Inventati**: Olio Santu Ulivu, Pasticceria De Paolis e il resort di Spada (dalla storia).
+
+Sono in `Tools/pubblicita.json` (titolo, slogan, scena, prodotto, colori); per cambiarli o aggiungerne:
 
 ```bash
 python3 Tools/genera_pubblicita.py
