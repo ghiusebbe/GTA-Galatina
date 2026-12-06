@@ -20,6 +20,9 @@ namespace Salento.Missions
         string m_areaName, m_areaDialect;
         float m_areaUntil;
         string m_lastTownId;
+        string m_vehicleName;
+        float m_vehicleUntil;
+        GameObject m_lastVehicle;
         bool m_journal;
 
         GUIStyle m_title, m_sub, m_objective, m_subtitle, m_subtitleIt, m_small, m_area, m_areaSmall;
@@ -53,6 +56,18 @@ namespace Salento.Missions
             var world = SalentoWorld.Instance;
             var ped = Ped.Instance;
             if (world == null || !world.IsBuilt || ped == null) return;
+            // nome del veicolo quando ci sali (marche italiane storpiate, da veicoli.json)
+            var veh = ped.CurrentVehicle != null ? ped.CurrentVehicle.gameObject : null;
+            if (veh != m_lastVehicle)
+            {
+                m_lastVehicle = veh;
+                if (veh != null)
+                {
+                    m_vehicleName = VehicleCatalog.GetName(ped.CurrentVehicle.Definition.Id);
+                    m_vehicleUntil = m_vehicleName != null ? Time.time + 3.5f : 0f;
+                }
+            }
+
             var town = world.GetNearestTown(ped.transform.position, out float dist);
             string id = town != null && dist < town.radius + 40f ? town.id : null;
             if (id != m_lastTownId)
@@ -121,6 +136,10 @@ namespace Salento.Missions
                 if (m_areaDialect != null)
                     Shadow(new Rect(W - 620, H - 128, 580, 30), m_areaDialect, m_areaSmall);
             }
+
+            // nome del veicolo
+            if (Time.time < m_vehicleUntil && m_vehicleName != null)
+                Shadow(new Rect(W - 620, H - 250, 580, 50), m_vehicleName, m_areaSmall);
 
             // obiettivo + direzione
             if (!string.IsNullOrEmpty(mm.CurrentObjective))

@@ -191,6 +191,20 @@ def draw_icon(d, kind, cx, cy, fg, bg):
     elif kind == "goccia":
         d.polygon([(cx, cy - 105), (cx + 62, cy + 10), (cx - 62, cy + 10)], fill=fg)
         d.ellipse([cx - 65, cy - 25, cx + 65, cy + 90], fill=fg)
+    elif kind == "auto":
+        d.polygon([(cx - 105, cy + 30), (cx - 95, cy - 5), (cx - 55, cy - 15), (cx - 30, cy - 55), (cx + 45, cy - 55),
+                   (cx + 75, cy - 15), (cx + 105, cy - 5), (cx + 105, cy + 30)], fill=fg)
+        d.polygon([(cx - 20, cy - 45), (cx + 5, cy - 45), (cx + 5, cy - 18), (cx - 40, cy - 18)], fill=bg)
+        d.polygon([(cx + 15, cy - 45), (cx + 40, cy - 45), (cx + 62, cy - 18), (cx + 15, cy - 18)], fill=bg)
+        for x in (-60, 60):
+            d.ellipse([cx + x - 26, cy + 8, cx + x + 26, cy + 60], fill=fg, outline=bg, width=8)
+    elif kind == "treno":
+        d.rounded_rectangle([cx - 80, cy - 90, cx + 80, cy + 55], radius=24, fill=fg)
+        d.rectangle([cx - 58, cy - 70, cx + 58, cy - 15], fill=bg)
+        d.ellipse([cx - 55, cy + 10, cx - 30, cy + 35], fill=bg)
+        d.ellipse([cx + 30, cy + 10, cx + 55, cy + 35], fill=bg)
+        d.line([cx - 60, cy + 55, cx - 90, cy + 100], fill=fg, width=10)
+        d.line([cx + 60, cy + 55, cx + 90, cy + 100], fill=fg, width=10)
     else:
         d.ellipse([cx - 70, cy - 70, cx + 70, cy + 70], fill=fg)
 
@@ -240,7 +254,7 @@ def real_shops(osm_path, lat0, lon0, cos0):
 
 ICONS = ["tazza", "piatto", "pozzo", "campana", "dolce", "pane", "formaggio", "bottiglia", "cono", "T", "giornale",
          "frutta", "fiamma", "forbici", "libro", "rocchetto", "anello", "maglia", "regalo", "matita", "borsa", "pizza",
-         "telefono", "boccale", "casa", "occhiali", "zampa", "carrello", "goccia"]
+         "telefono", "boccale", "casa", "occhiali", "zampa", "carrello", "goccia", "auto", "treno"]
 
 
 def draw_icon_atlas(path):

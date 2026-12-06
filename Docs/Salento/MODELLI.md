@@ -138,3 +138,30 @@ python3 Tools/genera_negozi.py
 
 Conviene tenere questi locali **fuori dalle vicende criminali** della storia: le missioni usano solo posti inventati
 (Pasticceria De Paolis, Bar Sport...).
+
+---
+
+## Veicoli
+
+I modelli 3D dei veicoli sono ancora quelli di San Andreas, ma nel gioco hanno nomi di marche italiane storpiate.
+L'elenco è in `Assets/Salento/Resources/Salento/veicoli.json`:
+
+- `model`: id del modello di San Andreas (verificalo in gioco dal menu Vehicles);
+- `marca` e `modello`: il nome mostrato quando sali (es. "Fiet Pandora", "Piaggo Apetta Car");
+- `peso`: quanto spesso compare tra le auto parcheggiate (0 = mai).
+
+Marche: Fiat → Fiet, Lancia → Lancetta, Alfa Romeo → Alfa Remo, Piaggio → Piaggo, Ducati → Ducatti,
+Moto Guzzi → Moto Guzzo, Aprilia → Aprilla, Maserati → Maserotti, Iveco → Iveko, Autobianchi → Autonera,
+Lamborghini (trattori) → Lamborghina. Quando avremo modelli 3D propri (Panda, Ape, Uno...) si sostituisce il modello
+e il nome resta.
+
+## Cartelloni pubblicitari
+
+![Cartelloni](pubblicita.png)
+
+Lungo le strade extraurbane, circa uno ogni chilometro, con un manifesto per lato. Sono in `Tools/pubblicita.json`
+(marchi storpiati o inventati, slogan in dialetto); per cambiarli o aggiungerne:
+
+```bash
+python3 Tools/genera_pubblicita.py
+```

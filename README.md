@@ -15,6 +15,7 @@ costruito sul motore open source [SanAndreasUnity](https://github.com/in0finite/
 | **HUD** | Nome del paese (anche in dialetto) quando ci entri, obiettivi con distanza e direzione, sottotitoli, soldi, diario (**J**). |
 | **Paesi reali** | Tutti i 20 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap; dove OSM non ha gli edifici vengono generate case a schiera lungo le vie vere. Nei paesi di mare c'è la costa vera (l'isola di Gallipoli, il porto di Otranto, la baia di Leuca). Monumenti alle coordinate reali. Vedi [anteprima](Docs/Salento/paesi_anteprima.png). |
 | **Locali** | ~1.500 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero. |
+| **Veicoli e pubblicità** | I veicoli hanno nomi di marche italiane storpiate (Fiet Pandora, Piaggo Apetta, Alfa Remo Giulietto, Lancetta Dedalo...), mostrati quando sali; le auto parcheggiate sono soprattutto utilitarie e pick-up da campagna. Lungo le strade ci sono cartelloni con marchi salentini storpiati (Caffè Quinta, Birra Ruffo, Radio Norma, Ferrovie del Sud Ovest...). |
 | **Modelli 3D** | Ogni monumento può essere sostituito da un modello vero (fotogrammetria o Blender): vedi [MODELLI.md](Docs/Salento/MODELLI.md). |
 
 ## Requisiti importanti
@@ -51,6 +52,8 @@ Assets/Salento/
   Resources/Salento/missions/*.json   ← le missioni
   Resources/Salento/towns/<id>.json   ← vie, edifici e costa reali da OpenStreetMap (tutti i paesi)
   Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)
+  Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
+  Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
   Scripts/World/      generatori: terra e mare, paesi, campagna, monumenti, NavMesh
   Scripts/Missions/   gestore missioni, marcatori, HUD, salvataggio
@@ -64,6 +67,7 @@ Tools/
   preview_town.py       disegna la pianta di un paese importato
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
   genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
+  genera_pubblicita.py  disegna i cartelloni da pubblicita.json
 Docs/Salento/          storia, formato delle missioni, roadmap
 ```
 

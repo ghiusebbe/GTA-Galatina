@@ -193,6 +193,7 @@ namespace Salento.World
                     LandmarkBuilder.Build(this, poi, m_poiPositions[poi.id], m_poiRotations[poi.id], buildings, props, Materials);
 
             CountrysideGenerator.Build(this, buildings, props, Materials, m_rng, oliveGroves, deadOliveRatio);
+            BillboardGenerator.Build(this, buildings, Materials);
 
             buildings.Flush();
             props.Flush();

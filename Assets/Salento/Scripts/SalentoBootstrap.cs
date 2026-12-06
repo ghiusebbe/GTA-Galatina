@@ -101,7 +101,7 @@ namespace Salento
                     float a = (float)rng.NextDouble() * 360f, d = (float)rng.NextDouble() * town.radius * 0.7f;
                     Vector3 p = c + Quaternion.Euler(0, a, 0) * Vector3.forward * d;
                     if (!IsFreeSpot(p)) continue;
-                    int model = models[rng.Next(models.Length)];
+                    int model = Missions.VehicleCatalog.RandomParkedModel(rng, models[rng.Next(models.Length)]);
                     Quaternion rot = Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0);
                     Vector3 spot = p + Vector3.up * 0.6f;
                     F.RunExceptionSafe(() => { Vehicle.Create(model, spot, rot); });
