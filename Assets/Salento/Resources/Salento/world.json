@@ -86,6 +86,10 @@
     { "id": "galatina_stazione",        "name": "Stazione di Galatina",                  "town": "galatina", "lat": 40.17906, "lon": 18.16466, "landmark": "insegna",     "clearRadius": 0, "heading": 0 },
     { "id": "galatina_villa",           "name": "Piazza Fortunato Cesari",               "town": "galatina", "lat": 40.17364, "lon": 18.16630, "landmark": "",            "clearRadius": 0 },
 
+    { "id": "uliveto_nonna",            "name": "Uliveto di nonna Tetta",                "lat": 40.1650, "lon": 18.1480, "landmark": "", "clearRadius": 0 },
+    { "id": "punta_palascia",           "name": "Punta Palascia",                        "lat": 40.1063, "lon": 18.5160, "landmark": "", "clearRadius": 0 },
+    { "id": "copertino_castello",       "name": "Castello di Copertino",                 "town": "copertino", "lat": 40.27354, "lon": 18.04400, "landmark": "insegna", "clearRadius": 0, "heading": 90 },
+    { "id": "lecce_cartapesta",         "name": "Bottega della cartapesta (fittizia)",   "town": "lecce", "offset": { "x": 160, "y": -120 }, "landmark": "palazzo", "clearRadius": 10 },
     { "id": "masseria_li_ragni",        "name": "Masseria Li Ragni (fittizia)",          "lat": 40.1830, "lon": 18.2000, "landmark": "masseria", "clearRadius": 40 },
     { "id": "cava_tufo",                "name": "Cava di pietra (fittizia)",             "lat": 40.1400, "lon": 18.2500, "landmark": "cava",     "clearRadius": 60 },
     { "id": "portoselvaggio",           "name": "Porto Selvaggio",                       "lat": 40.1530, "lon": 17.9640, "landmark": "pineta",   "clearRadius": 60 },

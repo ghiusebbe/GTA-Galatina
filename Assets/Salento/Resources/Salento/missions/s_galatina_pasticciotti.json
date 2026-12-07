@@ -1,0 +1,112 @@
+{
+  "id": "s_galatina_pasticciotti",
+  "chapter": 0,
+  "title": "Pasticciotti a domicilio",
+  "dialectTitle": "Pasticciotti a casa",
+  "giver": "Zio Cosimo",
+  "startPoi": "galatina_pasticceria",
+  "startOffset": {
+    "x": -6,
+    "y": -4
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Consegne in Vespetta per la pasticceria dello zio: tre bar, tre minuti, crema ancora calda.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo",
+      "poi": "galatina_pasticceria",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 2
+      },
+      "heading": 270,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Uccio! Tre vassoi pe' li bar de lu centru. Ca lu pasticciottu friddu nu se vende!",
+          "it": "Uccio! Tre vassoi per i bar del centro. Che il pasticciotto freddo non si vende!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "vespa",
+      "poi": "galatina_pasticceria",
+      "model": 462,
+      "offset": {
+        "x": -8,
+        "y": -6
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "vespa",
+      "text": "Sali sulla Vespetta"
+    },
+    {
+      "type": "timer",
+      "seconds": 180
+    },
+    {
+      "type": "deliver",
+      "text": "Porta i pasticciotti al Bar Chiavi",
+      "poi": "real_chiavi",
+      "radius": 7,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "message",
+      "text": "Primo vassoio consegnato",
+      "seconds": 2.5
+    },
+    {
+      "type": "deliver",
+      "text": "Ora al Caffè Vanitoso",
+      "poi": "real_vanitoso",
+      "radius": 7,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "message",
+      "text": "Secondo vassoio consegnato",
+      "seconds": 2.5
+    },
+    {
+      "type": "deliver",
+      "text": "Ultimo: Ristorante Anima & Pancia",
+      "poi": "real_anima___pancia",
+      "radius": 7,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "clearTimer"
+    }
+  ],
+  "reward": 120,
+  "outro": "Tre vassoi, tre bar, zero pasticciotti freddi. Lo zio è fiero di te.",
+  "repeatable": true
+}

@@ -1,0 +1,95 @@
+{
+  "id": "s_cutrofiano_pignate",
+  "chapter": 0,
+  "title": "Le pignate di Cutrofiano",
+  "dialectTitle": "Le pignate",
+  "giver": "Mesciu Pasquale",
+  "startPoi": "cutrofiano_fornace",
+  "startOffset": {
+    "x": 0,
+    "y": -8
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Porta un furgone di ceramiche al mercato di Maglie senza romperle (e senza fare tardi).",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "ceramista",
+      "poi": "cutrofiano_fornace",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": -6
+      },
+      "heading": 0,
+      "model": 32
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Pasquale",
+          "text": "Pignate, piatti, fischietti de terracotta. A Cutrufianu le facimu de cinquecent'anni.",
+          "it": "Pignate, piatti, fischietti di terracotta. A Cutrofiano le facciamo da cinquecento anni."
+        },
+        {
+          "speaker": "Mesciu Pasquale",
+          "text": "Portale a lu mercatu de Maje. Chianu, ca su' fragili!",
+          "it": "Portale al mercato di Maglie. Piano, che sono fragili!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone",
+      "poi": "cutrofiano_fornace",
+      "model": 482,
+      "offset": {
+        "x": 8,
+        "y": -12
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone",
+      "text": "Sali sul furgone"
+    },
+    {
+      "type": "timer",
+      "seconds": 260
+    },
+    {
+      "type": "deliver",
+      "text": "Porta le ceramiche al mercato di Maglie",
+      "poi": "maglie_piazza",
+      "radius": 15,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "furgone"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Venditrice",
+          "text": "Tutte sane! Mesciu Pasquale sape scegliere li curieri.",
+          "it": "Tutte intere! Mastro Pasquale sa scegliere i corrieri."
+        }
+      ]
+    }
+  ],
+  "reward": 200,
+  "outro": "Una pignata te la regalano: per i legumi, cotti piano piano accanto al fuoco.",
+  "repeatable": false
+}

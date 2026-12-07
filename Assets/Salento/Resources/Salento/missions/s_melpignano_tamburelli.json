@@ -1,0 +1,132 @@
+{
+  "id": "s_melpignano_tamburelli",
+  "chapter": 0,
+  "title": "Tamburelli per la Notte",
+  "dialectTitle": "Tamburrieddhi",
+  "giver": "La tamburellista",
+  "startPoi": "melpignano_convento",
+  "startOffset": {
+    "x": 0,
+    "y": -20
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Recupera i tamburelli dei musicisti nei paesi vicini prima che cominci il concertone.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 18,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "musicista",
+      "poi": "melpignano_convento",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 3,
+        "y": -18
+      },
+      "heading": 0,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "La tamburellista",
+          "text": "Lu concertone cumincia tra cinque minuti e li tamburrieddhi sunu rimasti a Corigliano e a Sulìtu!",
+          "it": "Il concertone comincia tra cinque minuti e i tamburelli sono rimasti a Corigliano e a Soleto!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "vespa",
+      "poi": "melpignano_convento",
+      "model": 462,
+      "offset": {
+        "x": 8,
+        "y": -24
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "vespa",
+      "text": "Sali sulla Vespetta"
+    },
+    {
+      "type": "timer",
+      "seconds": 300
+    },
+    {
+      "type": "deliver",
+      "text": "Prendi i tamburelli al castello di Corigliano",
+      "poi": "corigliano_castello",
+      "radius": 15,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "message",
+      "text": "Primi tamburelli caricati",
+      "seconds": 2.5
+    },
+    {
+      "type": "deliver",
+      "text": "Prendi gli altri a Soleto",
+      "poi": "soleto_guglia",
+      "radius": 15,
+      "offset": {
+        "x": 0,
+        "y": -25
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "message",
+      "text": "Tamburelli tutti presi",
+      "seconds": 2.5
+    },
+    {
+      "type": "deliver",
+      "text": "Torna di corsa a Melpignano",
+      "poi": "melpignano_convento",
+      "radius": 15,
+      "offset": {
+        "x": 0,
+        "y": -20
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "setHour",
+      "hour": 21,
+      "minute": 0
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "La tamburellista",
+          "text": "Giusti giusti! Senti? Mo' sì ca la pizzica pote cumincià.",
+          "it": "Giusto in tempo! Senti? Ora sì che la pizzica può cominciare."
+        }
+      ]
+    }
+  ],
+  "reward": 300,
+  "outro": "Diecimila persone ballano. Nessuno sa che è merito tuo, ma va bene così.",
+  "repeatable": false
+}

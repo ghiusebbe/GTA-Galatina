@@ -204,12 +204,13 @@ namespace Salento.Missions
                 {
                     lastChapter = m.chapter;
                     GUILayout.Space(8);
-                    GUILayout.Label($"<b>Capitolo {m.chapter}</b>", m_small);
+                    GUILayout.Label(m.IsSide ? "<b>Missioni secondarie</b> <color=#7CFC00>(colonne verdi)</color>" : $"<b>Capitolo {m.chapter}</b>", m_small);
                 }
-                string state = mm.Save.IsCompleted(m.id) ? "<color=#7CFC00>✔</color>"
+                string state = mm.Save.IsCompleted(m.id) && !m.repeatable ? "<color=#7CFC00>✔</color>"
                     : mm.IsAvailable(m) ? "<color=#ffd24d>●</color>" : "<color=#888888>○</color>";
                 bool visible = mm.Save.IsCompleted(m.id) || mm.IsAvailable(m);
-                GUILayout.Label($"{state}  <b>{(visible ? m.title : "???")}</b>" +
+                string again = m.repeatable ? " <color=#9fd8ff>(ripetibile)</color>" : "";
+                GUILayout.Label($"{state}  <b>{(visible ? m.title : "???")}</b>{again}" +
                                 (visible ? $"  <i>{m.dialectTitle}</i>\n      {m.summary}" : ""), m_small);
             }
             GUILayout.EndScrollView();

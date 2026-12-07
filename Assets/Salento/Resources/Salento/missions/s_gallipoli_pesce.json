@@ -1,0 +1,95 @@
+{
+  "id": "s_gallipoli_pesce",
+  "chapter": 0,
+  "title": "Pesce fresco per Nardò",
+  "dialectTitle": "Pesce friscu",
+  "giver": "Pescivendolo",
+  "startPoi": "gallipoli_mercato",
+  "startOffset": {
+    "x": -4,
+    "y": -8
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Porta il pescato del mattino da Gallipoli a un ristorante di Nardò prima che perda la freschezza.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 7,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "pescivendolo",
+      "poi": "gallipoli_mercato",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -3,
+        "y": -6
+      },
+      "heading": 0,
+      "model": 32
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Pescivendolo",
+          "text": "Ricci, cozze, scampi. Lu pesce de Caddhripuli se mangia la matina stessa, sennò ete peccatu!",
+          "it": "Ricci, cozze, scampi. Il pesce di Gallipoli si mangia la mattina stessa, sennò è peccato!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "pickup",
+      "poi": "gallipoli_mercato",
+      "model": 478,
+      "offset": {
+        "x": -12,
+        "y": -14
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "pickup",
+      "text": "Sali sul pick-up"
+    },
+    {
+      "type": "timer",
+      "seconds": 260
+    },
+    {
+      "type": "deliver",
+      "text": "Porta il pesce al Ristorante Il Cordile, a Nardò",
+      "poi": "nardo_il_cordile",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "pickup"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Cuoco",
+          "text": "Mmh, odora de mare. Stasera crudo de mare pe' tutti!",
+          "it": "Mmh, profuma di mare. Stasera crudo di mare per tutti!"
+        }
+      ]
+    }
+  ],
+  "reward": 200,
+  "outro": "Il cuoco ti invita a cena. Accetta, il pesce l'hai portato tu.",
+  "repeatable": true
+}

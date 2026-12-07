@@ -1,0 +1,112 @@
+{
+  "id": "s_copertino_pellegrini",
+  "chapter": 0,
+  "title": "Il santo che volava",
+  "dialectTitle": "Lu santu ca vulava",
+  "giver": "Pellegrina",
+  "startPoi": "copertino_castello",
+  "startOffset": {
+    "x": 0,
+    "y": -14
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Accompagna due anziani pellegrini da Copertino alla festa di San Paolo a Galatina.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "pellegrini",
+      "poi": "copertino_castello",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": -12
+      },
+      "heading": 0,
+      "models": [
+        39,
+        14
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Pellegrina",
+          "text": "Qui a Cupirtinu c'era San Giuseppe, lu santu ca vulava. Iu invece nu volu cchiù mancu le scale!",
+          "it": "Qui a Copertino c'era San Giuseppe, il santo che volava. Io invece non salgo più nemmeno le scale!"
+        },
+        {
+          "speaker": "Pellegrina",
+          "text": "Ne porti a Galatina pe' la festa de San Paulu?",
+          "it": "Ci porti a Galatina per la festa di San Paolo?"
+        }
+      ]
+    },
+    {
+      "type": "despawn",
+      "tag": "pellegrini"
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "auto",
+      "poi": "copertino_castello",
+      "model": 404,
+      "offset": {
+        "x": 10,
+        "y": -18
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "auto",
+      "text": "Sali in macchina con i pellegrini"
+    },
+    {
+      "type": "deliver",
+      "text": "Portali alla Cappella di San Paolo, a Galatina",
+      "poi": "galatina_cappella",
+      "radius": 12,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "auto"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "pellegrini2",
+      "poi": "galatina_cappella",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -7
+      },
+      "heading": 0,
+      "models": [
+        39,
+        14
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Pellegrina",
+          "text": "Grazie, fiju miu. San Paulu e San Giuseppe te benedicanu tutti e doi!",
+          "it": "Grazie, figlio mio. San Paolo e San Giuseppe ti benedicano tutti e due!"
+        }
+      ]
+    }
+  ],
+  "reward": 250,
+  "outro": "Due benedizioni in un giorno solo: non capita a tutti.",
+  "repeatable": false
+}

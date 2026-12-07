@@ -1,0 +1,104 @@
+{
+  "id": "s_tricase_quercia",
+  "chapter": 0,
+  "title": "La quercia dei cento cavalieri",
+  "dialectTitle": "La cerqua",
+  "giver": "Guida turistica",
+  "startPoi": "tricase",
+  "startOffset": {
+    "x": 0,
+    "y": -20
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Porta un gruppo di turisti alla Quercia Vallonea, l'albero monumentale di Tricase.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "guida",
+      "poi": "tricase",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 3,
+        "y": -18
+      },
+      "heading": 0,
+      "model": 131
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Guida",
+          "text": "Si racconta che sotto la Quercia Vallonea abbiano trovato riparo cento cavalieri. Andiamo a vederla?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sciamu. La macchina ete quai.",
+          "it": "Andiamo. La macchina è qui."
+        }
+      ]
+    },
+    {
+      "type": "despawn",
+      "tag": "guida"
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "auto",
+      "poi": "tricase",
+      "model": 404,
+      "offset": {
+        "x": 10,
+        "y": -24
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "auto",
+      "text": "Sali sulla Fiet Bassa Marea"
+    },
+    {
+      "type": "deliver",
+      "text": "Porta i turisti alla Quercia Vallonea",
+      "poi": "tricase_quercia",
+      "radius": 18,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "auto"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guida2",
+      "poi": "tricase_quercia",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": -6
+      },
+      "heading": 0,
+      "model": 131
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Guida",
+          "text": "Eccola: secoli di storia sotto queste fronde. In Salento anche gli alberi hanno qualcosa da raccontare."
+        }
+      ]
+    }
+  ],
+  "reward": 150,
+  "outro": "I turisti scattano cento foto. Una per cavaliere.",
+  "repeatable": false
+}

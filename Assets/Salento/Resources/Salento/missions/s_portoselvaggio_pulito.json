@@ -1,0 +1,100 @@
+{
+  "id": "s_portoselvaggio_pulito",
+  "chapter": 0,
+  "title": "Porto Selvaggio pulita",
+  "dialectTitle": "Portu Sarvaggiu pulitu",
+  "giver": "La volontaria",
+  "startPoi": "nardo_piazza",
+  "startOffset": {
+    "x": 0,
+    "y": -12
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Aiuta i volontari a raccogliere la plastica nella pineta di Porto Selvaggio.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "volontaria",
+      "poi": "nardo_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": -10
+      },
+      "heading": 0,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Volontaria",
+          "text": "Ogni estate la pineta se riempie de buttiglie e plastica. Ne servono doi mani in più.",
+          "it": "Ogni estate la pineta si riempie di bottiglie e plastica. Servono due mani in più."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai alla pineta di Porto Selvaggio",
+      "poi": "portoselvaggio",
+      "radius": 30,
+      "offset": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "goto",
+      "text": "Raccogli la plastica fra i pini",
+      "poi": "portoselvaggio",
+      "radius": 5,
+      "offset": {
+        "x": 35,
+        "y": 20
+      }
+    },
+    {
+      "type": "goto",
+      "text": "Ancora un sacco",
+      "poi": "portoselvaggio",
+      "radius": 5,
+      "offset": {
+        "x": -30,
+        "y": 25
+      }
+    },
+    {
+      "type": "goto",
+      "text": "Le bottiglie vicino al sentiero",
+      "poi": "portoselvaggio",
+      "radius": 5,
+      "offset": {
+        "x": 20,
+        "y": -35
+      }
+    },
+    {
+      "type": "goto",
+      "text": "L'ultimo sacco, verso il mare",
+      "poi": "portoselvaggio",
+      "radius": 5,
+      "offset": {
+        "x": -40,
+        "y": -20
+      }
+    },
+    {
+      "type": "message",
+      "text": "Pineta pulita!",
+      "seconds": 2.5
+    }
+  ],
+  "reward": 150,
+  "outro": "La pineta è pulita. Spada voleva costruirci un resort; ora è di tutti, e pulita.",
+  "repeatable": false
+}

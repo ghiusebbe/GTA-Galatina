@@ -1,0 +1,101 @@
+{
+  "id": "s_leuca_litoranea",
+  "chapter": 0,
+  "title": "La litoranea in Vespa",
+  "dialectTitle": "La litoranea",
+  "giver": "Lu giovane de Leuca",
+  "startPoi": "leuca_porto",
+  "startOffset": {
+    "x": -6,
+    "y": -16
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Corsa sulla litoranea: da Leuca a Castro e poi fino a Otranto.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "giovane",
+      "poi": "leuca_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": -14
+      },
+      "heading": 0,
+      "model": 15
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Giovane",
+          "text": "La litoranea Leuca–Otrantu ete la strada più bella de lu munnu. Ma tie quantu ci metti?",
+          "it": "La litoranea Leuca–Otranto è la strada più bella del mondo. Ma tu quanto ci metti?"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "vespa",
+      "poi": "leuca_porto",
+      "model": 462,
+      "offset": {
+        "x": -10,
+        "y": -20
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "vespa",
+      "text": "Sali sulla Vespetta"
+    },
+    {
+      "type": "message",
+      "text": "Via!",
+      "seconds": 1.5
+    },
+    {
+      "type": "timer",
+      "seconds": 480
+    },
+    {
+      "type": "deliver",
+      "text": "Arriva a Castro",
+      "poi": "castro_grotta",
+      "radius": 30,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "deliver",
+      "text": "Arriva a Otranto",
+      "poi": "otranto_porto",
+      "radius": 30,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "message",
+      "text": "Record della litoranea!",
+      "seconds": 2.5
+    }
+  ],
+  "reward": 350,
+  "outro": "Tra lo Ionio e l'Adriatico, il vento in faccia: la strada più bella del mondo.",
+  "repeatable": true
+}

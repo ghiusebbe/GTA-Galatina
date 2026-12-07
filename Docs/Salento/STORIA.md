@@ -61,6 +61,29 @@ il castello di **Otranto** (dove sorge il primo sole d'Italia), la **litoranea**
 - **Rispetto per le tradizioni**: tarantismo, feste e santi sono lo sfondo e la "cura", mai la parte da prendere in giro.
 - **Xylella**: gli uliveti secchi sono parte del paesaggio (vedi `deadOliveRatio` in `SalentoWorld`) e del tema.
 
+## Missioni secondarie
+
+Colonne **verdi** sulla mappa (lettera **S** sulla minimappa). Si sbloccano dopo la prima missione; quelle *ripetibili*
+si possono rifare per guadagnare.
+
+| Missione | Dove | Cosa si fa | |
+|---|---|---|---|
+| **Pasticciotti a domicilio** | Galatina | Tre vassoi in Vespetta a tre bar del centro, in tre minuti | ripetibile |
+| **Le olive di nonna Tetta** | Galatina → uliveto → Sogliano | Con l'Apetta all'uliveto di famiglia e poi al frantoio | |
+| **La gara della Guglia** | Soleto → Corigliano → Melpignano | Gara in Vespetta contro Totò lu Vespista | ripetibile |
+| **Tamburelli per la Notte** | Melpignano, Corigliano, Soleto | Recupera i tamburelli prima del concertone | |
+| **Le pignate di Cutrofiano** | Cutrofiano → Maglie | Ceramiche fragili al mercato | |
+| **Taxi barocco** | Lecce | Turisti da Sant'Oronzo a Santa Croce e Porta Napoli | ripetibile |
+| **Il santo di cartapesta** | Lecce → Galatina | La statua di San Paolo per la festa (dopo il capitolo 1) | |
+| **Pesce fresco per Nardò** | Gallipoli → Nardò | Il pescato del mattino a un ristorante | ripetibile |
+| **I pirati del porto** | Gallipoli | Scaccia i ladri di motori dal molo (dopo "Le bionde di Mesciu Ninu") | |
+| **Porto Selvaggio pulita** | Nardò → Porto Selvaggio | Raccogli la plastica nella pineta | |
+| **Ricci di mare per Lecce** | Porto Cesareo → Lecce | Ricci freschi a un ristorante | ripetibile |
+| **L'alba più a est d'Italia** | Otranto → Punta Palascia | Una fotografa e la prima alba d'Italia | |
+| **La litoranea in Vespa** | Leuca → Castro → Otranto | Corsa sulla strada più bella del mondo | ripetibile |
+| **La quercia dei cento cavalieri** | Tricase | Turisti alla Quercia Vallonea | |
+| **Il santo che volava** | Copertino → Galatina | Due anziani pellegrini alla festa di San Paolo | |
+
 ## Idee per espandere
 
 - **Missioni secondarie**: consegne di pasticciotti (a tempo, in ogni paese), corse in Ape tra Galatina e Soleto,

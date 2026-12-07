@@ -8,19 +8,20 @@ namespace Salento.Missions
     /// </summary>
     public class MissionMarker : MonoBehaviour
     {
-        public enum Kind { MissionStart, Destination, Vehicle, Enemy }
+        public enum Kind { MissionStart, Destination, Vehicle, Enemy, SideMissionStart }
 
         public Kind kind;
         public Transform follow;
         public string label;
 
-        static Material s_matStart, s_matDest, s_matEnemy;
+        static Material s_matStart, s_matDest, s_matEnemy, s_matSide;
 
         static Material Mat(Kind k)
         {
             switch (k)
             {
                 case Kind.Enemy: return s_matEnemy != null ? s_matEnemy : (s_matEnemy = Make(new Color(0.9f, 0.15f, 0.1f)));
+                case Kind.SideMissionStart: return s_matSide != null ? s_matSide : (s_matSide = Make(new Color(0.35f, 0.85f, 0.35f)));
                 case Kind.MissionStart: return s_matStart != null ? s_matStart : (s_matStart = Make(new Color(1f, 0.8f, 0.1f)));
                 default: return s_matDest != null ? s_matDest : (s_matDest = Make(new Color(0.2f, 0.7f, 1f)));
             }
@@ -54,7 +55,7 @@ namespace Salento.Missions
             var beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             Destroy(beam.GetComponent<Collider>());
             beam.transform.SetParent(go.transform, false);
-            beam.transform.localScale = new Vector3(0.6f, kind == Kind.MissionStart ? 30f : 60f, 0.6f);
+            beam.transform.localScale = new Vector3(0.6f, kind == Kind.MissionStart || kind == Kind.SideMissionStart ? 30f : 60f, 0.6f);
             beam.transform.localPosition = Vector3.up * beam.transform.localScale.y;
             beam.GetComponent<Renderer>().sharedMaterial = Mat(kind);
             return mk;
@@ -82,7 +83,7 @@ namespace Salento.Missions
                 transform.position = follow.position + Vector3.up * (kind == Kind.Vehicle ? 3.2f : 2.4f) + Vector3.up * Mathf.Sin(Time.time * 4f) * 0.2f;
                 transform.Rotate(0, 120f * Time.deltaTime, 0, Space.World);
             }
-            else if (kind != Kind.MissionStart && transform.childCount > 1)
+            else if (kind != Kind.MissionStart && kind != Kind.SideMissionStart && transform.childCount > 1)
             {
                 var beam = transform.GetChild(1);
                 var s = beam.localScale;

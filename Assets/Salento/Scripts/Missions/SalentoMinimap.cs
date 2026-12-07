@@ -115,7 +115,8 @@ namespace Salento.Missions
             if (mm != null && mm.ActiveMission == null)
                 foreach (var m in mm.Missions)
                     if (mm.IsAvailable(m) && SalentoWorld.Instance.TryGetPoi(m.startPoi, out var p, out _))
-                        Blip(ToMap(p, center, pxPerM, rect), new Color(1f, 0.82f, 0.1f), big ? 14 : 10, rect, true, "M");
+                        Blip(ToMap(p, center, pxPerM, rect), m.IsSide ? new Color(0.35f, 0.85f, 0.35f) : new Color(1f, 0.82f, 0.1f),
+                            big ? 14 : 10, rect, !m.IsSide, m.IsSide ? "S" : "M");
             // obiettivo corrente
             if (mm != null && mm.CurrentTarget.HasValue)
                 Blip(ToMap(mm.CurrentTarget.Value, center, pxPerM, rect), new Color(0.3f, 0.75f, 1f), big ? 14 : 11, rect, true, null);

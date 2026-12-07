@@ -1,0 +1,166 @@
+{
+  "id": "s_lecce_taxi",
+  "chapter": 0,
+  "title": "Taxi barocco",
+  "dialectTitle": "Lu taxi de lu barroccu",
+  "giver": "Tassista Rocco",
+  "startPoi": "lecce_santoronzo",
+  "startOffset": {
+    "x": 18,
+    "y": -18
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Il tassista ha mal di schiena: accompagna i turisti tra Santa Croce e Porta Napoli.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "tassista",
+      "poi": "lecce_santoronzo",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 16,
+        "y": -16
+      },
+      "heading": 0,
+      "model": 57
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Tassista",
+          "text": "Aggiu lu mieru de schina... Fammi lu favore, porta tie li turisti oggi.",
+          "it": "Ho il mal di schiena... Fammi il favore, porta tu i turisti oggi."
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "taxi",
+      "poi": "lecce_santoronzo",
+      "model": 420,
+      "offset": {
+        "x": 24,
+        "y": -22
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "taxi",
+      "text": "Sali sul taxi"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "turista",
+      "poi": "lecce_santoronzo",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 10,
+        "y": -26
+      },
+      "heading": 0,
+      "model": 196
+    },
+    {
+      "type": "deliver",
+      "text": "Carica la turista in Piazza Sant'Oronzo",
+      "poi": "lecce_santoronzo",
+      "radius": 8,
+      "offset": {
+        "x": 10,
+        "y": -26
+      },
+      "vehicleTag": "taxi"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Turista",
+          "text": "Hello! Ehm... Santa Croce, please? The baroque church!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mena, sali. Ti faccio vedere la Firenze del Sud."
+        }
+      ]
+    },
+    {
+      "type": "despawn",
+      "tag": "turista"
+    },
+    {
+      "type": "deliver",
+      "text": "Portala alla Basilica di Santa Croce",
+      "poi": "lecce_santa_croce",
+      "radius": 14,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "taxi"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Turista",
+          "text": "Wow... it looks like lace made of stone!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Pietra leccese. Morbida da scolpire, dura da dimenticare."
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Ora a Porta Napoli",
+      "poi": "lecce_porta_napoli",
+      "radius": 14,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "taxi"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "turista2",
+      "poi": "lecce_porta_napoli",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": -10
+      },
+      "heading": 0,
+      "model": 196
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Turista",
+          "text": "Grazie! This is for you."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Grazie a tie. E mangia nu pasticciottu, prima de partire!"
+        }
+      ]
+    }
+  ],
+  "reward": 180,
+  "outro": "Mancia generosa. Il tassista dice che puoi tornare quando vuoi.",
+  "repeatable": true
+}

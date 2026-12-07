@@ -1,0 +1,87 @@
+{
+  "id": "s_gallipoli_pirati",
+  "chapter": 0,
+  "title": "I pirati del porto",
+  "dialectTitle": "Li pirati de lu portu",
+  "giver": "Mesciu Ninu",
+  "startPoi": "gallipoli_porto",
+  "startOffset": {
+    "x": 0,
+    "y": -12
+  },
+  "requires": [
+    "c4_01_mesciu_ninu"
+  ],
+  "summary": "Una banda ruba i motori dei gozzi dei pescatori. Scacciala dal porto.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 22,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "gallipoli_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "heading": 0,
+      "model": 32
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Stanotte hannu rubatu doi motori. Su' sempre li stessi carusi, a lu molu.",
+          "it": "Stanotte hanno rubato due motori. Sono sempre gli stessi ragazzi, al molo."
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ladri",
+      "poi": "gallipoli_porto",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 336,
+      "offset": {
+        "x": 25,
+        "y": 10
+      },
+      "heading": 0,
+      "models": [
+        21,
+        28,
+        29
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "ladri",
+      "text": "Caccia i ladri dal molo"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Bravu. Li motori su' sani. Domani se pesca!",
+          "it": "Bravo. I motori sono a posto. Domani si pesca!"
+        }
+      ]
+    }
+  ],
+  "reward": 300,
+  "outro": "I pescatori di Gallipoli non dimenticano un favore.",
+  "repeatable": false
+}

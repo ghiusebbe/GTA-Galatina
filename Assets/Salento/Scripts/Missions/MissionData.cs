@@ -74,6 +74,10 @@ namespace Salento.Missions
         public string summary;
         public List<MissionStep> steps = new List<MissionStep>();
         public int reward;
+        /// <summary>Si può rifare (consegne, gare...): torna disponibile dopo ogni completamento.</summary>
+        public bool repeatable;
+        /// <summary>Capitolo 0 = missione secondaria (non fa parte della storia).</summary>
+        public bool IsSide => chapter <= 0;
         /// <summary>Testo finale mostrato al completamento.</summary>
         public string outro;
     }

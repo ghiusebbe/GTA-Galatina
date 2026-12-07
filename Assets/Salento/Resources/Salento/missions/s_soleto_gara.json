@@ -1,0 +1,117 @@
+{
+  "id": "s_soleto_gara",
+  "chapter": 0,
+  "title": "La gara della Guglia",
+  "dialectTitle": "La cursa de la Guja",
+  "giver": "Totò lu Vespista",
+  "startPoi": "soleto_guglia",
+  "startOffset": {
+    "x": 0,
+    "y": -25
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Gara in Vespetta per la Grecìa: Soleto, Corigliano, Melpignano e ritorno sotto la Guglia.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "toto",
+      "poi": "soleto_guglia",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": -22
+      },
+      "heading": 180,
+      "model": 15
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Totò lu Vespista",
+          "text": "Dicenu ca la Guglia l'hannu fatta li diauli in una notte. Iu fazzu lu giru de la Grecìa in tre minuti.",
+          "it": "Dicono che la Guglia l'hanno fatta i diavoli in una notte. Io faccio il giro della Grecìa in tre minuti."
+        },
+        {
+          "speaker": "Totò lu Vespista",
+          "text": "Battimi, e la Vespetta ete toa pe' oggi.",
+          "it": "Battimi, e la Vespetta è tua per oggi."
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "vespa",
+      "poi": "soleto_guglia",
+      "model": 462,
+      "offset": {
+        "x": 6,
+        "y": -30
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "vespa",
+      "text": "Sali sulla Vespetta"
+    },
+    {
+      "type": "message",
+      "text": "Pronti... via!",
+      "seconds": 1.5
+    },
+    {
+      "type": "timer",
+      "seconds": 210
+    },
+    {
+      "type": "deliver",
+      "text": "Passa da Corigliano d'Otranto",
+      "poi": "corigliano_castello",
+      "radius": 20,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "deliver",
+      "text": "Passa da Melpignano",
+      "poi": "melpignano_convento",
+      "radius": 20,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "deliver",
+      "text": "Torna alla Guglia di Soleto",
+      "poi": "soleto_guglia",
+      "radius": 15,
+      "offset": {
+        "x": 0,
+        "y": -25
+      },
+      "vehicleTag": "vespa"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "message",
+      "text": "Hai battuto Totò!",
+      "seconds": 2.5
+    }
+  ],
+  "reward": 250,
+  "outro": "Totò giura che la prossima volta vince lui. Non è vero.",
+  "repeatable": true
+}

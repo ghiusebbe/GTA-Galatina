@@ -29,6 +29,8 @@ python3 Tools/preview_map.py          # rigenera Docs/Salento/mappa_anteprima.pn
 
 - `startPoi` / `poi`: id di un luogo (`pois`) o di una città (`towns`) di `world.json`.
 - `offset`: spostamento in metri dal luogo (`x` = est, `y` = nord).
+- `chapter`: capitolo della storia; **0 = missione secondaria** (colonna verde, sezione a parte nel diario).
+- `repeatable`: `true` per le missioni che si possono rifare (consegne, gare): tornano disponibili dopo ogni completamento.
 - `requires`: missioni da completare prima. Una missione è disponibile quando tutte quelle richieste sono completate:
   sulla mappa compare una colonna gialla, e premendo **Y** dentro il cerchio si inizia.
 

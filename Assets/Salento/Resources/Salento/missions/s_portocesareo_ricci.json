@@ -1,0 +1,90 @@
+{
+  "id": "s_portocesareo_ricci",
+  "chapter": 0,
+  "title": "Ricci di mare per Lecce",
+  "dialectTitle": "Li rizzi",
+  "giver": "Pescatore di Porto Cesareo",
+  "startPoi": "portocesareo_spiaggia",
+  "startOffset": {
+    "x": 0,
+    "y": -12
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Porta i ricci appena pescati da Porto Cesareo a un ristorante di Lecce, finché sono freschi.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "pescatore",
+      "poi": "portocesareo_spiaggia",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": -10
+      },
+      "heading": 0,
+      "model": 32
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Pescatore",
+          "text": "Li rizzi se mangianu cu lu pane, a la riva. Ma a Lecce li pagano bene, se arrivanu friscu!",
+          "it": "I ricci si mangiano col pane, in riva al mare. Ma a Lecce li pagano bene, se arrivano freschi!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "pickup",
+      "poi": "portocesareo_spiaggia",
+      "model": 478,
+      "offset": {
+        "x": 8,
+        "y": -16
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "pickup",
+      "text": "Sali sul pick-up"
+    },
+    {
+      "type": "timer",
+      "seconds": 330
+    },
+    {
+      "type": "deliver",
+      "text": "Porta i ricci al Ristorante Da Michere, a Lecce",
+      "poi": "lecce_da_michere",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "pickup"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Cuoco",
+          "text": "Freschissimi! Spaghetti ai ricci pe' tutti stasera.",
+          "it": "Freschissimi! Spaghetti ai ricci per tutti stasera."
+        }
+      ]
+    }
+  ],
+  "reward": 260,
+  "outro": "Un piatto di spaghetti ai ricci ti aspetta, quando vuoi.",
+  "repeatable": true
+}

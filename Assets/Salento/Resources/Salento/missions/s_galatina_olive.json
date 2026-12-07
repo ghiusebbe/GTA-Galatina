@@ -1,0 +1,138 @@
+{
+  "id": "s_galatina_olive",
+  "chapter": 0,
+  "title": "Le olive di nonna Tetta",
+  "dialectTitle": "Le ulie de la nonna",
+  "giver": "Nonna Tetta",
+  "startPoi": "galatina_casa_nonna",
+  "startOffset": {
+    "x": -7,
+    "y": 0
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Raccogli le olive dell'uliveto di famiglia con l'Apetta e portale al frantoio di Sogliano.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "nonna",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 0
+      },
+      "heading": 270,
+      "model": 39
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Tetta",
+          "text": "La Xylella s'à pijatu mezzu uliveto. Ma l'arberi ca restanu hannu fattu ulie belle.",
+          "it": "La Xylella si è presa mezzo uliveto. Ma gli alberi che restano hanno fatto olive belle."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Pija l'Apetta de lu nonnu e portale a lu trappitu de Sujanu.",
+          "it": "Prendi l'Apetta del nonno e portale al frantoio di Sogliano."
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "apetta",
+      "poi": "galatina_casa_nonna",
+      "model": 600,
+      "offset": {
+        "x": -10,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "apetta",
+      "text": "Sali sull'Apetta"
+    },
+    {
+      "type": "deliver",
+      "text": "Vai all'uliveto di famiglia",
+      "poi": "uliveto_nonna",
+      "radius": 20,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "apetta"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "raccoglitori",
+      "poi": "uliveto_nonna",
+      "count": 3,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 6,
+        "y": 6
+      },
+      "heading": 0,
+      "models": [
+        7,
+        14,
+        15
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Raccoglitore",
+          "text": "Le cassette sunu pronte. Mena, ca lu trappitu chiude a menzadia!",
+          "it": "Le cassette sono pronte. Dai, che il frantoio chiude a mezzogiorno!"
+        }
+      ]
+    },
+    {
+      "type": "despawn",
+      "tag": "raccoglitori"
+    },
+    {
+      "type": "timer",
+      "seconds": 240
+    },
+    {
+      "type": "deliver",
+      "text": "Porta le olive al frantoio di Sogliano",
+      "poi": "sogliano_frantoio",
+      "radius": 12,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "apetta"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Frantoiano",
+          "text": "Ulie sane! Quist'annu l'oliu de la nonna Tetta ete lu megghiu de lu paese.",
+          "it": "Olive sane! Quest'anno l'olio di nonna Tetta è il migliore del paese."
+        }
+      ]
+    }
+  ],
+  "reward": 150,
+  "outro": "L'olio nuovo, verde e piccante. Nonna Tetta te ne regala una bottiglia.",
+  "repeatable": false
+}

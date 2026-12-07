@@ -1,0 +1,108 @@
+{
+  "id": "s_lecce_cartapesta",
+  "chapter": 0,
+  "title": "Il santo di cartapesta",
+  "dialectTitle": "Lu santu de cartapesta",
+  "giver": "Mastro cartapestaio",
+  "startPoi": "lecce_cartapesta",
+  "startOffset": {
+    "x": 0,
+    "y": -8
+  },
+  "requires": [
+    "c1_03_san_paolo"
+  ],
+  "summary": "Trasporta la statua di cartapesta per la festa di San Paolo, da Lecce alla Chiesa Madre di Galatina.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "mastro",
+      "poi": "lecce_cartapesta",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": -6
+      },
+      "heading": 0,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mastro cartapestaio",
+          "text": "Carta, colla e gessu. Tre mesi de fatica pe' sta statua de San Paulu.",
+          "it": "Carta, colla e gesso. Tre mesi di fatica per questa statua di San Paolo."
+        },
+        {
+          "speaker": "Mastro cartapestaio",
+          "text": "Padre Vito la aspetta a Galatina pe' la festa. Nu la rumpire!",
+          "it": "Padre Vito la aspetta a Galatina per la festa. Non romperla!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone",
+      "poi": "lecce_cartapesta",
+      "model": 418,
+      "offset": {
+        "x": 10,
+        "y": -12
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone",
+      "text": "Sali sul furgone con la statua"
+    },
+    {
+      "type": "timer",
+      "seconds": 420
+    },
+    {
+      "type": "deliver",
+      "text": "Porta la statua alla Chiesa Madre di Galatina",
+      "poi": "galatina_chiesa_madre",
+      "radius": 15,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "furgone"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "prete",
+      "poi": "galatina_chiesa_madre",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 2
+      },
+      "heading": 0,
+      "model": 68
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Padre Vito",
+          "text": "È perfetta. Sembra che stia per parlare. La porteremo in processione il 29 giugno."
+        }
+      ]
+    }
+  ],
+  "reward": 400,
+  "outro": "La statua di San Paolo è al suo posto. A Lecce la cartapesta è un'arte da quattro secoli.",
+  "repeatable": false
+}

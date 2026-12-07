@@ -76,12 +76,17 @@ namespace Salento.Missions
                     Debug.LogError($"[Salento] Missione '{ta.name}' non valida: {e.Message}");
                 }
             }
-            m_missions.Sort((a, b) => a.chapter != b.chapter ? a.chapter.CompareTo(b.chapter) : string.CompareOrdinal(a.id, b.id));
+            // prima la storia (capitoli 1..n), poi le secondarie (capitolo 0)
+            m_missions.Sort((a, b) =>
+            {
+                int ca = a.IsSide ? int.MaxValue : a.chapter, cb = b.IsSide ? int.MaxValue : b.chapter;
+                return ca != cb ? ca.CompareTo(cb) : string.CompareOrdinal(a.id, b.id);
+            });
             Debug.Log($"[Salento] Caricate {m_missions.Count} missioni");
         }
 
         public bool IsAvailable(MissionData m) =>
-            !Save.IsCompleted(m.id) && m.requires.All(Save.IsCompleted);
+            (m.repeatable || !Save.IsCompleted(m.id)) && m.requires.All(Save.IsCompleted);
 
         // ------------------------------------------------------------------ ciclo principale
 
@@ -117,7 +122,8 @@ namespace Salento.Missions
                 if (available && marker == null)
                 {
                     Vector3 p = world.FindFreeSpot(world.GetPoi(m.startPoi) + new Vector3(m.startOffset.x, 0, m.startOffset.y), 1f);
-                    m_startMarkers[m.id] = MissionMarker.Create(p, startMarkerRadius, MissionMarker.Kind.MissionStart, m.giver);
+                    m_startMarkers[m.id] = MissionMarker.Create(p, startMarkerRadius,
+                        m.IsSide ? MissionMarker.Kind.SideMissionStart : MissionMarker.Kind.MissionStart, m.giver);
                 }
                 else if (!available && marker != null)
                 {

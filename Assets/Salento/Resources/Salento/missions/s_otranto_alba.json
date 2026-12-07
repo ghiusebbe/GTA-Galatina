@@ -1,0 +1,121 @@
+{
+  "id": "s_otranto_alba",
+  "chapter": 0,
+  "title": "L'alba più a est d'Italia",
+  "dialectTitle": "L'arba",
+  "giver": "La fotografa",
+  "startPoi": "otranto_porto",
+  "startOffset": {
+    "x": -10,
+    "y": -12
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Accompagna una fotografa a Punta Palascia per la prima alba d'Italia.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 4,
+      "minute": 40
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "fotografa",
+      "poi": "otranto_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -8,
+        "y": -10
+      },
+      "heading": 0,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Fotografa",
+          "text": "A Punta Palascia il sole sorge prima che in tutta Italia. Ma se arriviamo tardi, niente foto!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mena, sali. Lu sule nu aspetta a nisciunu.",
+          "it": "Dai, sali. Il sole non aspetta nessuno."
+        }
+      ]
+    },
+    {
+      "type": "despawn",
+      "tag": "fotografa"
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "auto",
+      "poi": "otranto_porto",
+      "model": 410,
+      "offset": {
+        "x": -14,
+        "y": -18
+      },
+      "heading": 180,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "auto",
+      "text": "Sali sulla Fiet Pandora"
+    },
+    {
+      "type": "timer",
+      "seconds": 200
+    },
+    {
+      "type": "deliver",
+      "text": "Raggiungi Punta Palascia prima dell'alba",
+      "poi": "punta_palascia",
+      "radius": 25,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "auto"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "setHour",
+      "hour": 5,
+      "minute": 45
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "fotografa2",
+      "poi": "punta_palascia",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 4
+      },
+      "heading": 90,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Fotografa",
+          "text": "Eccolo... il primo sole d'Italia. E noi siamo i primi a vederlo."
+        }
+      ]
+    }
+  ],
+  "reward": 220,
+  "outro": "La foto finirà su una rivista. In un angolo, piccolo piccolo, ci sei anche tu.",
+  "repeatable": false
+}
