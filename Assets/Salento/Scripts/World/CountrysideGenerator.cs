@@ -13,6 +13,15 @@ namespace Salento.World
         {
             System.Func<float> R = () => (float)rng.NextDouble();
 
+            // campagna divisa in blocchi da 600 m (Unity non disegna quelli fuori inquadratura)
+            var cs = new ChunkedBatcher(world.transform, "Campagna", true);
+            var cd = new ChunkedBatcher(world.transform, "Campagna_foglie", false);
+            // modelli da Tools/modelli/props_campagna.py (se ci sono)
+            var props = PropLibrary.Load(m);
+            var healthy = props.Variants("ulivo_").FindAll(n => !n.Contains("secco"));
+            var deadOnes = props.Variants("ulivo_secco_");
+            var pajare = props.Variants("pajara_");
+
             // --- muretti a secco ai lati delle strade extraurbane, con varchi per i poderi
             foreach (var entry in world.Roads2D)
             {
@@ -40,7 +49,8 @@ namespace Salento.World
                             if (segLen > 2f && world.IsOnLand(mid3) && !world.IsInsideAnyTown(mid, 10f) && !world.IsInsidePoiClearance(mid))
                             {
                                 float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
-                                solid.Get(m.PietraSecca).AddBox(mid3, new Vector3(0.7f, 0.9f + R() * 0.3f, segLen), yaw);
+                                // muretto a secco: sezione a trapezio con la texture delle pietre
+                                cs.At(mid3).Get(m.PietraSecca).AddWall(mid3, segLen, yaw, 0.85f, 0.5f, 0.9f + R() * 0.35f);
                             }
                             t += seg + gap;
                         }
@@ -75,15 +85,28 @@ namespace Salento.World
                     Vector2 tp2 = new Vector2(tp.x, tp.z);
                     if (!world.IsOnLand(tp) || world.DistanceToNearestRoad(tp2, out _) < 6f) continue;
                     bool dead = sickZone && R() < 0.75f;
-                    Olive(deco, solid, m, tp, R(), dead);
+                    var list = dead ? deadOnes : healthy;
+                    if (list.Count > 0)
+                        props.Add(list[rng.Next(list.Count)], cs.At(tp), cd.At(tp), tp, R() * 360f, 0.8f + R() * 0.4f);
+                    else
+                        Olive(cd.At(tp), cs.At(tp), m, tp, R(), dead);
                 }
 
                 // una pajara ogni tanto, ai margini del podere
                 if (R() < 0.15f)
-                    Pajara(solid, m, c3 + q * new Vector3(cols * spacing * 0.5f + 6f, 0, 0));
+                {
+                    Vector3 pp = c3 + q * new Vector3(cols * spacing * 0.5f + 7f, 0, 0);
+                    if (pajare.Count > 0)
+                        props.Add(pajare[rng.Next(pajare.Count)], cs.At(pp), cd.At(pp), pp, R() * 360f, 1f);
+                    else
+                        Pajara(cs.At(pp), m, pp);
+                }
 
                 placed++;
             }
+
+            cs.Flush();
+            cd.Flush();
         }
 
         public static void Olive(MeshBatcher deco, MeshBatcher solid, SalentoMaterials m, Vector3 p, float r01, bool dead)

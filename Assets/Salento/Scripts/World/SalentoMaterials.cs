@@ -63,7 +63,17 @@ namespace Salento.World
         public Material Ocra => Get("ocra", C(222, 196, 150));
         public Material PietraLeccese => Get("pietra_leccese", C(226, 190, 128)); // barocco leccese, caldo e dorato
         public Material Tufo => Get("tufo", C(205, 175, 125));
-        public Material PietraSecca => Get("pietra_secca", C(170, 160, 140)); // muretti a secco e pajare
+        /// <summary>Muretti a secco e pajare: texture di pietre (Tools/genera_texture.py) se c'è, altrimenti colore pieno.</summary>
+        public Material PietraSecca => PietraSeccaTinta("pietra_secca", Color.white);
+
+        public Material PietraSeccaTinta(string name, Color tint)
+        {
+            var tex = Resources.Load<Texture2D>("Salento/Textures/muretto");
+            if (tex == null) return Get(name, tint == Color.white ? C(170, 160, 140) : tint);
+            // la texture ha già i suoi colori: il colore dell'oggetto la schiarisce/scurisce appena
+            float l = tint == Color.white ? 1f : Mathf.Clamp(tint.grayscale / 0.62f, 0.8f, 1.15f);
+            return Get(name + "_tex", new Color(l, l, l), 0.05f, tex);
+        }
         public Material Lastrico => Get("lastrico", C(190, 185, 175));    // terrazze piane
         public Material Infisso => Get("infisso", C(60, 100, 90));       // porte e persiane verdi
         public Material Tenda => Get("tenda", C(170, 40, 40));            // tende dei negozi

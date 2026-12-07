@@ -266,7 +266,7 @@ def esporta(nome, anteprima=True, distanza=None, altezza_camera=None):
         render_anteprima(nome, distanza, altezza_camera)
 
 
-def render_anteprima(nome, distanza=None, altezza_camera=None):
+def render_anteprima(nome, distanza=None, altezza_camera=None, larga=False):
     scena = bpy.context.scene
     # dimensioni del modello
     pts = [o.matrix_world @ Vector(c) for o in scena.objects if o.type == "MESH" for c in o.bound_box]
@@ -281,7 +281,10 @@ def render_anteprima(nome, distanza=None, altezza_camera=None):
     # camera da tre quarti, davanti alla facciata (+Y)
     cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
     _collega(cam)
-    cam.location = (centro.x + d * 0.55, centro.y + d * 0.85, altezza_camera or (centro.z * 0.6 + d * 0.18))
+    if larga:   # inquadratura frontale e panoramica (per file di oggetti)
+        cam.location = (centro.x, centro.y + d, altezza_camera or (centro.z + d * 0.25))
+    else:
+        cam.location = (centro.x + d * 0.55, centro.y + d * 0.85, altezza_camera or (centro.z * 0.6 + d * 0.18))
     direzione = Vector((centro.x, centro.y, centro.z * 0.85)) - cam.location
     cam.rotation_euler = direzione.to_track_quat("-Z", "Y").to_euler()
     cam.data.lens = 40
@@ -300,8 +303,57 @@ def render_anteprima(nome, distanza=None, altezza_camera=None):
     scena.cycles.samples = 48
     scena.cycles.use_denoising = False
     scena.cycles.device = "CPU"
-    scena.render.resolution_x, scena.render.resolution_y = 720, 900
+    scena.render.resolution_x, scena.render.resolution_y = (1600, 600) if larga else (720, 900)
     os.makedirs(CARTELLA_ANTEPRIME, exist_ok=True)
     scena.render.filepath = os.path.join(CARTELLA_ANTEPRIME, nome + ".png")
     bpy.ops.render.render(write_still=True)
     print("ANTEPRIMA", scena.render.filepath)
+
+
+# ------------------------------------------------------------------ oggetti ripetuti (ulivi, pajare...)
+
+CARTELLA_PROPS = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento", "Props")
+
+
+def esporta_prop(nome):
+    """
+    Esporta la scena come "oggetto ripetuto" in JSON leggero (Resources/Salento/Props/<nome>.json):
+    il gioco lo copia migliaia di volte nelle mesh della campagna, senza import FBX.
+    Coordinate già convertite per Unity (y in alto), normali lisce, triangoli per materiale.
+    """
+    import json
+    parti, materiali = [], []
+    for ob in bpy.context.scene.objects:
+        if ob.type != "MESH":
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bm.transform(ob.matrix_world)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bm.normal_update()
+        mat = ob.data.materials[0] if ob.data.materials else None
+        nome_mat = mat.name if mat else "default"
+        if nome_mat not in [m["name"] for m in materiali]:
+            c = mat.diffuse_color if mat else (0.5, 0.5, 0.5, 1)
+            # da lineare a sRGB (Unity riceve il colore come sRGB)
+            def to_srgb(v):
+                return 12.92 * v if v <= 0.0031308 else 1.055 * (v ** (1 / 2.4)) - 0.055
+            materiali.append({"name": nome_mat, "color": [round(to_srgb(c[0]), 4), round(to_srgb(c[1]), 4), round(to_srgb(c[2]), 4)]})
+        mi = [m["name"] for m in materiali].index(nome_mat)
+        v, n, t = [], [], []
+        for vert in bm.verts:
+            # Blender (x, y, z) -> Unity (x, z, y)
+            v += [round(vert.co.x, 3), round(vert.co.z, 3), round(vert.co.y, 3)]
+            n += [round(vert.normal.x, 3), round(vert.normal.z, 3), round(vert.normal.y, 3)]
+        bm.verts.index_update()
+        for f in bm.faces:
+            a, b, c = (x.index for x in f.verts)
+            t += [a, c, b]   # lo scambio di assi inverte il verso: si inverte anche il triangolo
+        parti.append({"m": mi, "v": v, "n": n, "t": t})
+        bm.free()
+    os.makedirs(CARTELLA_PROPS, exist_ok=True)
+    percorso = os.path.join(CARTELLA_PROPS, nome + ".json")
+    json.dump({"materials": materiali, "parts": parti}, open(percorso, "w"), separators=(",", ":"))
+    nv = sum(len(p["v"]) // 3 for p in parti)
+    print(f"PROP {percorso} ({nv} vertici)")
+    return nv

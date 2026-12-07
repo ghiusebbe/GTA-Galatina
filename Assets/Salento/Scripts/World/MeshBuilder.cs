@@ -55,6 +55,38 @@ namespace Salento.World
                 AddQuad(b0, b1, b2, b3);
         }
 
+        /// <summary>
+        /// Muretto a secco: sezione a trapezio (più largo alla base), lungo 'length' nella direzione yaw.
+        /// Coordinate texture in metri: la texture delle pietre (2 m x 1 m) si ripete lungo il muro.
+        /// </summary>
+        public void AddWall(Vector3 baseCenter, float length, float yawDeg, float baseWidth, float topWidth, float height)
+        {
+            Quaternion r = Quaternion.Euler(0, yawDeg, 0);
+            float hl = length * 0.5f, b = baseWidth * 0.5f, t = topWidth * 0.5f;
+            System.Func<float, float, float, Vector3> P = (x, y, z) => baseCenter + r * new Vector3(x, y, z);
+            // lati (x = trasversale, z = lungo il muro)
+            Vector3 lb0 = P(-b, 0, -hl), lb1 = P(-b, 0, hl), lt0 = P(-t, height, -hl), lt1 = P(-t, height, hl);
+            Vector3 rb0 = P(b, 0, -hl), rb1 = P(b, 0, hl), rt0 = P(t, height, -hl), rt1 = P(t, height, hl);
+            float u = length * 0.5f, v = height;
+            QuadUV(lb1, lt1, lt0, lb0, 0, u, 0, v);       // lato sinistro
+            QuadUV(rb0, rt0, rt1, rb1, 0, u, 0, v);       // lato destro
+            QuadUV(lt0, lt1, rt1, rt0, 0, u, 0.8f, 1f);   // copertina in cima
+            QuadUV(lb0, lt0, rt0, rb0, 0, baseWidth * 0.5f, 0, v); // testate
+            QuadUV(rb1, rt1, lt1, lb1, 0, baseWidth * 0.5f, 0, v);
+        }
+
+        /// <summary>Quad con coordinate texture date (a-b-c-d in senso orario visto dal lato della normale).</summary>
+        public void QuadUV(Vector3 a, Vector3 bb, Vector3 c, Vector3 d, float u0, float u1, float v0, float v1)
+        {
+            Vector3 n = Vector3.Cross(bb - a, d - a).normalized;
+            int i = vertices.Count;
+            vertices.Add(a); vertices.Add(bb); vertices.Add(c); vertices.Add(d);
+            normals.Add(n); normals.Add(n); normals.Add(n); normals.Add(n);
+            uvs.Add(new Vector2(u0, v0)); uvs.Add(new Vector2(u0, v1)); uvs.Add(new Vector2(u1, v1)); uvs.Add(new Vector2(u1, v0));
+            triangles.Add(i); triangles.Add(i + 1); triangles.Add(i + 3);
+            triangles.Add(i + 1); triangles.Add(i + 2); triangles.Add(i + 3);
+        }
+
         public void AddCylinder(Vector3 baseCenter, float radius, float height, int segments = 10, float topRadius = -1f, bool cap = true)
         {
             if (topRadius < 0f) topRadius = radius;

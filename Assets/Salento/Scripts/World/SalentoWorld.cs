@@ -18,7 +18,7 @@ namespace Salento.World
         [Tooltip("Sovrascrive la scala del JSON se > 0")]
         public float mapScaleOverride = 0f;
         [Tooltip("Numero di uliveti sparsi nelle campagne")]
-        public int oliveGroves = 500;
+        public int oliveGroves = 380;
         [Tooltip("Percentuale di ulivi secchi (Xylella)")]
         [Range(0f, 1f)] public float deadOliveRatio = 0.3f;
         public bool buildOnAwake = true;
