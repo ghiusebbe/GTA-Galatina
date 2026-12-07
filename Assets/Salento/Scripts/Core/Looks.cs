@@ -154,6 +154,7 @@ namespace Salento.Core
             if (prefab != null)
             {
                 var t = Spawn(prefab, parent);
+                PolishVehicle(t);
                 Tint(t, "vernice", Paints[Random.Range(0, Paints.Length)]);   // ogni auto il suo colore
                 return t;
             }
@@ -224,12 +225,88 @@ namespace Salento.Core
             return s_people.Length > 0 ? s_people[h % s_people.Length] : null;
         }
 
-        /// <summary>Vernicia la carrozzeria di un veicolo (materiali "vernice*") senza creare materiali nuovi.</summary>
-        public static void Paint(Transform t, Color c) => Tint(t, "vernice", c);
+        /// <summary>Vernicia la carrozzeria di un veicolo (vernice*, o fallback bianco_auto*/verde_fse* su mezzi speciali).</summary>
+        public static void Paint(Transform t, Color c)
+        {
+            if (Tint(t, "vernice", c) == 0)
+            {
+                if (Tint(t, "bianco_auto", c) == 0)
+                    Tint(t, "verde_fse", c);
+            }
+        }
+
+        /// <summary>Vernicia i cerchioni (materiali "cerchione*") senza creare materiali nuovi.</summary>
+        public static void PaintWheels(Transform t, Color c) => Tint(t, "cerchione", c);
+
+        /// <summary>Imposta luci di stop sui fanali posteriori (emissione rossa intensa in frenata).</summary>
+        public static void SetBrakeLights(Transform t, bool on)
+        {
+            var mpb = new MaterialPropertyBlock();
+            Color col = on ? new Color(1.0f, 0.14f, 0.08f) : new Color(0.62f, 0.08f, 0.06f);
+            Color em = on ? new Color(1.4f, 0.12f, 0.05f) : new Color(0.18f, 0.02f, 0.01f);
+            foreach (var r in t.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null || !mats[i].name.StartsWith("fanale_rosso")) continue;
+                    r.GetPropertyBlock(mpb, i);
+                    mpb.SetColor("_Color", col);
+                    mpb.SetColor("_EmissionColor", em);
+                    r.SetPropertyBlock(mpb, i);
+                }
+            }
+        }
+
+        static readonly System.Collections.Generic.HashSet<Material> s_polished = new();
+
+        /// <summary>Dà riflessi realistici ai materiali dei veicoli FBX (carrozzeria lucida, vetri, cerchi in lega, gomme opache).</summary>
+        static void PolishVehicle(Transform t)
+        {
+            foreach (var r in t.GetComponentsInChildren<Renderer>())
+            {
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null || !s_polished.Add(m)) continue;
+                    string n = m.name;
+                    if (n.StartsWith("vernice") || n.StartsWith("bianco_auto") || n.StartsWith("verde_fse"))
+                    {
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.25f);
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.65f);
+                    }
+                    else if (n.StartsWith("vetro_auto"))
+                    {
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.12f);
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.85f);
+                    }
+                    else if (n.StartsWith("cerchione") || n.StartsWith("cromo"))
+                    {
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.72f);
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.76f);
+                    }
+                    else if (n.StartsWith("gomma") || n.StartsWith("plastica"))
+                    {
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.14f);
+                    }
+                    else if (n.StartsWith("fanale_rosso"))
+                    {
+                        m.EnableKeyword("_EMISSION");
+                        if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", new Color(0.18f, 0.02f, 0.01f));
+                    }
+                    else if (n.StartsWith("fanale"))
+                    {
+                        m.EnableKeyword("_EMISSION");
+                        if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", new Color(0.35f, 0.32f, 0.22f));
+                    }
+                }
+            }
+        }
 
         /// <summary>Ricolora i materiali il cui nome inizia per "prefix" (es. "vernice", "maglia") senza creare materiali nuovi.</summary>
-        static void Tint(Transform t, string prefix, Color c)
+        static int Tint(Transform t, string prefix, Color c)
         {
+            int hits = 0;
             var mpb = new MaterialPropertyBlock();
             foreach (var r in t.GetComponentsInChildren<Renderer>())
             {
@@ -240,8 +317,10 @@ namespace Salento.Core
                     r.GetPropertyBlock(mpb, i);
                     mpb.SetColor("_Color", c);
                     r.SetPropertyBlock(mpb, i);
+                    hits++;
                 }
             }
+            return hits;
         }
 
         static Transform Spawn(GameObject prefab, Transform parent)

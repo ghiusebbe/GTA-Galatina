@@ -150,6 +150,22 @@ namespace Salento.Missions
             if (Time.time < m_vehicleUntil && m_vehicleName != null)
                 Shadow(new Rect(W - 620, H - 250, 580, 50), m_vehicleName, m_areaSmall);
 
+            // tachimetro compatto, stato veicolo e badge Officina Don Mimmo quando sei alla guida
+            if (me != null && me.CurrentVehicle != null)
+            {
+                var car = me.CurrentVehicle;
+                int kmh = Mathf.RoundToInt(Mathf.Abs(car.Speed) * 3.6f);
+                int hpPct = Mathf.RoundToInt(car.Health / Mathf.Max(1f, car.MaxHealth) * 100f);
+                string hpCol = hpPct >= 65 ? "#7CFC00" : hpPct >= 35 ? "#ffd24d" : "#ff6666";
+                string tags = "";
+                if (car.TurboLevel > 0) tags += $" <color=#ffd24d>[T{car.TurboLevel}]</color>";
+                if (car.HandlingLevel > 0) tags += " <color=#7fd4ff>[Assetto]</color>";
+                if (car.ArmorLevel > 0) tags += " <color=#b8ff9e>[Rinf.]</color>";
+                var spStyle = new GUIStyle(m_small) { alignment = TextAnchor.LowerRight, fontSize = 18 };
+                Shadow(new Rect(W - 360, H - 78, 340, 52),
+                    $"<b><size=28>{kmh}</size> km/h</b>  ·  Stato <color={hpCol}><b>{hpPct}%</b></color>{tags}", spStyle);
+            }
+
             // obiettivo + direzione
             if (!string.IsNullOrEmpty(mm.CurrentObjective))
             {
@@ -240,7 +256,7 @@ namespace Salento.Missions
                 GUILayout.Label("<b>Statistiche nel Salento</b>", m_small);
                 GUILayout.Label($"  • Giocate in sala slot / virtualini: <b>{s.betsPlaced}</b>  (vinte: <b>{s.betsWon}</b>, bilancio: <b>{(s.totalBetProfit >= 0 ? "+" : "")}€ {s.totalBetProfit:N0}</b>)", m_small);
                 GUILayout.Label($"  • Partite a Briscola al Bar: <b>{s.briscolaPlayed}</b>  (vinte: <b>{s.briscolaWon}</b>)", m_small);
-                GUILayout.Label($"  • Elaborazione Officina Don Mimmo: <b>Motore Liv. {s.carTurboLevel}/3</b> · Carrozzeria: <b>{(s.carArmorLevel > 0 ? "Rinforzata" : "Base")}</b>", m_small);
+                GUILayout.Label($"  • Elaborazione Officina Don Mimmo: <b>Motore Liv. {s.carTurboLevel}/3</b> · Assetto: <b>{(s.carHandlingLevel > 0 ? "Sportivo" : "Base")}</b> · Carrozzeria: <b>{(s.carArmorLevel > 0 ? "Rinforzata" : "Base")}</b>", m_small);
                 GUILayout.Label($"  • Taglie del Maresciallo completate: <b>{s.bountiesCompleted}</b>", m_small);
                 GUILayout.Label($"  • Pasticciotti mangiati: <b>{s.pasticciottiEaten}</b>", m_small);
                 GUILayout.Label($"  • Tamburelli della Taranta trovati: <b><color=#ffd24d>{gotTamb} / {totTamb}</color></b>  (+€ 200 ciascuno, +€ 3.000 tutti)", m_small);

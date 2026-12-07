@@ -190,11 +190,38 @@ namespace Salento.Core
             car.accelerator = car.steering = 0;
             car.handBrake = true;
             transform.SetParent(null, true);
-            transform.position = car.transform.position - car.transform.right * (car.HalfWidth + 0.6f) + Vector3.up * 0.3f;
+            transform.position = FindSafeExitPosition(car);
             transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
             if (m_cc != null) m_cc.enabled = !IsDead;
             SetVisible(true);
             if (m_anim != null) m_anim.SetBool("InCar", false);
+        }
+
+        static Vector3 FindSafeExitPosition(Car car)
+        {
+            Vector3 c = car.transform.position;
+            Vector3 r = car.transform.right; r.y = 0; if (r.sqrMagnitude > 0.001f) r.Normalize(); else r = Vector3.right;
+            Vector3 f = car.transform.forward; f.y = 0; if (f.sqrMagnitude > 0.001f) f.Normalize(); else f = Vector3.forward;
+            float sideDist = car.HalfWidth + 0.75f;
+            Vector3[] candidates =
+            {
+                c - r * sideDist,
+                c + r * sideDist,
+                c - f * 3.2f,
+                c + f * 3.2f,
+                c - r * (sideDist + 1.2f),
+                c + r * (sideDist + 1.2f),
+            };
+            var world = Salento.World.SalentoWorld.Instance;
+            foreach (var p in candidates)
+            {
+                Vector3 q = new Vector3(p.x, c.y + 0.15f, p.z);
+                if (world != null && !world.IsOnLand(q)) continue;
+                if (!Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.55f, 0.35f, ~0, QueryTriggerInteraction.Ignore))
+                    return q + Vector3.up * 0.15f;
+            }
+            if (world != null) return world.FindFreeSpot(c, 0.8f) + Vector3.up * 0.2f;
+            return c - r * sideDist + Vector3.up * 0.3f;
         }
 
         void SetVisible(bool v)

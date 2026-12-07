@@ -137,9 +137,18 @@ namespace Salento.Missions
             ("Bianco Calce", new Color(0.94f, 0.92f, 0.88f)),
             ("Rosso Corsa", new Color(0.76f, 0.12f, 0.12f)),
             ("Blu Ionio", new Color(0.14f, 0.36f, 0.62f)),
-            ("Giallo Pietra", new Color(0.88f, 0.74f, 0.42f)),
-            ("Verde Ulivo", new Color(0.32f, 0.44f, 0.26f)),
-            ("Nero Notte", new Color(0.14f, 0.14f, 0.16f)),
+            ("Giallo Pietra", new Color(0.88f, 0.74f, 0.38f)),
+            ("Verde Ulivo", new Color(0.28f, 0.44f, 0.24f)),
+            ("Nero Notte", new Color(0.12f, 0.12f, 0.15f)),
+            ("Argento", new Color(0.76f, 0.78f, 0.80f)),
+            ("Amaranto", new Color(0.46f, 0.10f, 0.18f)),
+        };
+        static readonly (string name, Color color)[] s_wheelPaints =
+        {
+            ("Lega Argento", new Color(0.80f, 0.82f, 0.84f)),
+            ("Nero Opaco", new Color(0.14f, 0.14f, 0.16f)),
+            ("Oro Rally", new Color(0.85f, 0.68f, 0.22f)),
+            ("Bronzo", new Color(0.56f, 0.42f, 0.26f)),
         };
 
         // ---- stato Bacheca Taglie (Maresciallo Greco) ----
@@ -1231,7 +1240,9 @@ namespace Salento.Missions
             GUILayout.Space(8);
 
             var ped = Ped.Instance;
-            Car nearest = FindNearestCar(ped != null ? ped.transform.position : m_openSpot.worldPos, 18f);
+            Car nearest = (ped != null && ped.CurrentVehicle != null && !ped.CurrentVehicle.IsWrecked)
+                ? ped.CurrentVehicle
+                : FindNearestCar(ped != null ? ped.transform.position : m_openSpot.worldPos, 18f);
 
             if (m_garageTab == 1)
             {
@@ -1251,7 +1262,7 @@ namespace Salento.Missions
             if (GUILayout.Button("Ripara € 40", m_button, GUILayout.Width(135), GUILayout.Height(30)))
             {
                 if (!save.TrySpend(40)) { SetStatus("Servono € 40!"); }
-                else { nearest.Health = nearest.MaxHealth; SetStatus("Come nuova! Don Mimmo ha fatto il miracolo."); }
+                else { nearest.Repair(); SetStatus("Come nuova! Don Mimmo ha fatto il miracolo."); }
             }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
@@ -1261,32 +1272,34 @@ namespace Salento.Missions
             GarageVehicleRow(save, 462, "Piaggo Vespetta 125", "Agile nei vicoli del centro", 25);
             GarageVehicleRow(save, 600, "Piaggo Apetta Car", "Tre ruote, mille storie", 35);
             GarageVehicleRow(save, 410, "Fiet Pandora", "La macchina di casa, va ovunque", 50);
+            GarageVehicleRow(save, 466, "Lancetta Epsilon", "Sportiva anni '90, grinta da rally", 95);
             GarageVehicleRow(save, 516, "Alfa Remo 157", "Veloce sulle statali", 120);
+            GarageVehicleRow(save, 418, "Fiet Ducatone", "Furgone robusto da carico", 140);
             GarageVehicleRow(save, 531, "Lamborghina Trattore R1", "Lento ma inarrestabile", 180);
             GarageVehicleRow(save, 521, "Ducatti Monstro", "Moto sportiva per la litoranea", 200);
-            GarageVehicleRow(save, 580, "Maserotti Cinqueporte", "Lusso puro in Piazza San Pietro", 450);
+            GarageVehicleRow(save, 580, "Maserotti Cinqueporte", "Lusso e 215+ km/h in Piazza San Pietro", 450);
         }
 
         void DrawTuningUI(SalentoSave save, Car nearest)
         {
-            GUILayout.Label("<b>ELABORAZIONE DON MIMMO</b> — I potenziamenti si applicano al mezzo davanti all'officina e a tutti quelli noleggiati!", m_small);
-            GUILayout.Space(8);
+            GUILayout.Label("<b>ELABORAZIONE DON MIMMO</b> — I potenziamenti si applicano al mezzo vicino e a tutti quelli noleggiati!", m_small);
+            GUILayout.Space(6);
 
             // 1. Elaborazione Motore (Liv 1 -> 2 -> 3)
             int nextTurbo = save.carTurboLevel + 1;
             int turboCost = nextTurbo == 1 ? 250 : nextTurbo == 2 ? 550 : 950;
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"<b>Motore Elaborato (Liv. {save.carTurboLevel}/3)</b> — <color=#cccccc>+{save.carTurboLevel * 17}% coppia e velocità massima</color>", m_label);
+            GUILayout.Label($"<b>Motore Elaborato (Liv. {save.carTurboLevel}/3)</b> — <color=#cccccc>+{save.carTurboLevel * 18}% coppia, +{save.carTurboLevel * 16}% vel. max</color>", m_label);
             if (save.carTurboLevel < 3)
             {
-                if (GUILayout.Button($"Liv. {nextTurbo} · € {turboCost}", m_button, GUILayout.Width(160), GUILayout.Height(30)))
+                if (GUILayout.Button($"Liv. {nextTurbo} · € {turboCost}", m_button, GUILayout.Width(160), GUILayout.Height(28)))
                 {
                     if (!save.TrySpend(turboCost)) SetStatus("Non hai abbastanza soldi!");
                     else
                     {
                         save.carTurboLevel = nextTurbo;
                         save.Store();
-                        if (nearest != null) nearest.ApplyTuning(save.carTurboLevel, save.carArmorLevel);
+                        if (nearest != null) nearest.ApplyTuning(save.carTurboLevel, save.carArmorLevel, save.carHandlingLevel);
                         SetStatus($"Don Mimmo: «Motore a Livello {nextTurbo}! Sienti comu canta!»");
                     }
                 }
@@ -1296,59 +1309,112 @@ namespace Salento.Missions
                 GUILayout.Label("<color=#7CFC00><b>MASSIMO</b></color>", m_center, GUILayout.Width(120));
             }
             GUILayout.EndHorizontal();
-            GUILayout.Space(6);
+            GUILayout.Space(4);
 
-            // 2. Carrozzeria Rinforzata
+            // 2. Assetto Sportivo & Freni
             GUILayout.BeginHorizontal();
-            GUILayout.Label($"<b>Carrozzeria Rinforzata</b> — <color=#cccccc>Porta la resistenza del veicolo da 1000 a 1800 HP</color>", m_label);
+            GUILayout.Label("<b>Assetto & Freni Sportivi</b> — <color=#cccccc>+25% tenuta in curva, baricentro basso, +30% frenata</color>", m_label);
+            if (save.carHandlingLevel == 0)
+            {
+                if (GUILayout.Button("Installa · € 300", m_button, GUILayout.Width(160), GUILayout.Height(28)))
+                {
+                    if (!save.TrySpend(300)) SetStatus("Servono € 300!");
+                    else
+                    {
+                        save.carHandlingLevel = 1;
+                        save.Store();
+                        if (nearest != null) nearest.ApplyTuning(save.carTurboLevel, save.carArmorLevel, save.carHandlingLevel);
+                        SetStatus("Assetto sportivo montato! In curva ora resta incollata all'asfalto.");
+                    }
+                }
+            }
+            else
+            {
+                GUILayout.Label("<color=#7CFC00><b>INSTALLATO</b></color>", m_center, GUILayout.Width(120));
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.Space(4);
+
+            // 3. Carrozzeria Rinforzata
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("<b>Carrozzeria Rinforzata</b> — <color=#cccccc>1800 HP e -35% danni da urti</color>", m_label);
             if (save.carArmorLevel == 0)
             {
-                if (GUILayout.Button("Installa · € 400", m_button, GUILayout.Width(160), GUILayout.Height(30)))
+                if (GUILayout.Button("Installa · € 400", m_button, GUILayout.Width(160), GUILayout.Height(28)))
                 {
                     if (!save.TrySpend(400)) SetStatus("Servono € 400!");
                     else
                     {
                         save.carArmorLevel = 1;
                         save.Store();
-                        if (nearest != null) nearest.ApplyTuning(save.carTurboLevel, save.carArmorLevel);
+                        if (nearest != null) nearest.ApplyTuning(save.carTurboLevel, save.carArmorLevel, save.carHandlingLevel);
                         SetStatus("Carrozzeria rinforzata montata! Ora regge anche gli urti più duri.");
                     }
                 }
             }
             else
             {
-                if (nearest != null && nearest.ArmorLevel == 0 && GUILayout.Button("Applica gratis", m_button, GUILayout.Width(140), GUILayout.Height(28)))
-                {
-                    nearest.ApplyTuning(save.carTurboLevel, save.carArmorLevel);
-                    SetStatus("Tuning Don Mimmo applicato al veicolo parcheggiato!");
-                }
-                else
-                    GUILayout.Label("<color=#7CFC00><b>INSTALLATA</b></color>", m_center, GUILayout.Width(120));
+                GUILayout.Label("<color=#7CFC00><b>INSTALLATA</b></color>", m_center, GUILayout.Width(120));
             }
             GUILayout.EndHorizontal();
 
-            // 3. Verniciatura Salentina
-            GUILayout.Space(12);
-            string vName = nearest != null ? (VehicleCatalog.GetName(nearest.Model) ?? "veicolo vicino") : "nessun veicolo parcheggiato qui";
-            GUILayout.Label($"<b>Verniciatura Salentina (€ 35)</b> — <color=#cccccc>Mezzo rilevato: {vName}</color>", m_label);
-            GUILayout.Space(4);
+            // Bottone rapido per applicare gratis tutti i potenziamenti posseduti all'auto appena portata in officina
+            bool needsApply = nearest != null && (nearest.TurboLevel < save.carTurboLevel
+                || nearest.ArmorLevel < save.carArmorLevel || nearest.HandlingLevel < save.carHandlingLevel);
+            if (needsApply)
+            {
+                GUILayout.Space(4);
+                if (GUILayout.Button($"Applica gratis i tuoi potenziamenti a {VehicleCatalog.GetName(nearest.Model) ?? "questo mezzo"}", m_button, GUILayout.Height(28)))
+                {
+                    nearest.ApplyTuning(save.carTurboLevel, save.carArmorLevel, save.carHandlingLevel);
+                    SetStatus("Don Mimmo ha trasferito tutte le tue elaborazioni su questo mezzo!");
+                }
+            }
+
+            // 4. Verniciatura Carrozzeria (8 colori salentini)
+            GUILayout.Space(8);
+            string vName = nearest != null ? (VehicleCatalog.GetName(nearest.Model) ?? "veicolo vicino") : "nessun veicolo qui davanti";
+            GUILayout.Label($"<b>Verniciatura Carrozzeria (€ 35)</b> — <color=#cccccc>Mezzo: {vName}</color>", m_label);
             GUI.enabled = nearest != null;
             GUILayout.BeginHorizontal();
-            for (int i = 0; i < 3; i++) PaintBtn(save, nearest, s_paints[i].name, s_paints[i].color);
+            for (int i = 0; i < 4; i++) PaintBtn(save, nearest, i);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            for (int i = 3; i < 6; i++) PaintBtn(save, nearest, s_paints[i].name, s_paints[i].color);
+            for (int i = 4; i < 8; i++) PaintBtn(save, nearest, i);
+            GUILayout.EndHorizontal();
+
+            // 5. Verniciatura Cerchioni (4 finiture)
+            GUILayout.Space(6);
+            GUILayout.Label("<b>Cerchioni (€ 25)</b>", m_label);
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < s_wheelPaints.Length; i++) WheelPaintBtn(save, nearest, i);
             GUILayout.EndHorizontal();
             GUI.enabled = true;
         }
 
-        void PaintBtn(SalentoSave save, Car car, string label, Color color)
+        void PaintBtn(SalentoSave save, Car car, int idx)
         {
-            if (GUILayout.Button(label, m_button, GUILayout.Height(30)) && car != null)
+            var (label, color) = s_paints[idx];
+            if (GUILayout.Button(save.carPaintIdx == idx ? $"▶ {label}" : label, m_button, GUILayout.Height(26)) && car != null)
             {
                 if (!save.TrySpend(35)) { SetStatus("Servono € 35 per la verniciatura!"); return; }
                 car.Paint(color);
+                save.carPaintIdx = idx;
+                save.Store();
                 SetStatus($"Riverniciata in {label}! Sembra uscita dalla fabbrica.");
+            }
+        }
+
+        void WheelPaintBtn(SalentoSave save, Car car, int idx)
+        {
+            var (label, color) = s_wheelPaints[idx];
+            if (GUILayout.Button(save.carWheelIdx == idx ? $"▶ {label}" : label, m_button, GUILayout.Height(26)) && car != null)
+            {
+                if (!save.TrySpend(25)) { SetStatus("Servono € 25 per i cerchioni!"); return; }
+                car.PaintWheels(color);
+                save.carWheelIdx = idx;
+                save.Store();
+                SetStatus($"Cerchioni {label} montati!");
             }
         }
 
@@ -1486,8 +1552,12 @@ namespace Salento.Missions
                 if (!save.TrySpend(cost)) { SetStatus("Non hai abbastanza soldi!"); return; }
                 Vector3 sp = SalentoWorld.Instance.FindFreeSpot(m_openSpot.worldPos + new Vector3(0f, 0f, 5f), 2.5f);
                 var car = Car.Create(model, sp + Vector3.up * 0.4f, Quaternion.identity);
-                if (save.carTurboLevel > 0 || save.carArmorLevel > 0)
-                    car.ApplyTuning(save.carTurboLevel, save.carArmorLevel);
+                if (save.carTurboLevel > 0 || save.carArmorLevel > 0 || save.carHandlingLevel > 0)
+                    car.ApplyTuning(save.carTurboLevel, save.carArmorLevel, save.carHandlingLevel);
+                if (save.carPaintIdx >= 0 && save.carPaintIdx < s_paints.Length)
+                    car.Paint(s_paints[save.carPaintIdx].color);
+                if (save.carWheelIdx >= 0 && save.carWheelIdx < s_wheelPaints.Length)
+                    car.PaintWheels(s_wheelPaints[save.carWheelIdx].color);
                 SetStatus($"{name} pronta qui fuori! Premi F per salire.");
                 ClosePanel();
             }
