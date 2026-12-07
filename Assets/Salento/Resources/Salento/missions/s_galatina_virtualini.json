@@ -1,0 +1,111 @@
+{
+  "id": "s_galatina_virtualini",
+  "chapter": 0,
+  "title": "Serata ai virtualini",
+  "dialectTitle": "Na serata a li virtualini",
+  "giver": "Compare Peppe",
+  "startPoi": "galatina_scommesse",
+  "startOffset": {
+    "x": -6,
+    "y": -2
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Compare Peppe ti sfida a una serata da sala slot: gioca un virtualino a Galatina, poi corri con la Pandora fino alla sala slot di Maglie per la rivincita!",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "peppe",
+      "poi": "galatina_scommesse",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 1
+      },
+      "heading": 90,
+      "mustSurvive": false,
+      "model": 15
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Compare Peppe",
+          "text": "Uè Uccio! Serata libera? Quai in sala slot stanno partendu li virtualini: Galatina contro Lecce!",
+          "it": "Ehi Uccio! Serata libera? Qui in sala slot stanno partendo i virtualini: Galatina contro Lecce!"
+        },
+        {
+          "speaker": "Compare Peppe",
+          "text": "Facimu na sfida tra amici: gioca nu virtualinu quai, poi pija la Pandora mia e rria a la sala slot de Maje prima ca chiude la giornata!",
+          "it": "Facciamo una sfida tra amici: gioca un virtualino qua, poi prendi la mia Pandora e arriva alla sala slot di Maglie prima che chiuda la giornata!"
+        }
+      ]
+    },
+    {
+      "type": "bet",
+      "text": "Gioca un virtualino (o una slot) nella Sala Slot di Galatina",
+      "minStake": 10
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Compare Peppe",
+          "text": "Vistu comu giranu li virtualini? Moi sali subitu su la Pandora e mena versu Maje!",
+          "it": "Visto come girano i virtualini? Ora sali subito sulla Pandora e fila verso Maglie!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "pandora_peppe",
+      "poi": "galatina_villa",
+      "model": 410,
+      "offset": {
+        "x": 6,
+        "y": -4
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "pandora_peppe",
+      "text": "Sali sulla Fiet Pandora di Peppe"
+    },
+    {
+      "type": "timer",
+      "seconds": 240
+    },
+    {
+      "type": "deliver",
+      "text": "Corri alla Sala Slot SalentoBet di Maglie",
+      "poi": "maglie_scommesse",
+      "radius": 14,
+      "offset": {
+        "x": -4,
+        "y": 0
+      },
+      "vehicleTag": "pandora_peppe"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "bet",
+      "text": "Gioca il virtualino della rivincita a Maglie!",
+      "minStake": 10
+    },
+    {
+      "type": "message",
+      "text": "Giro delle sale slot completato!",
+      "seconds": 2.5
+    }
+  ],
+  "reward": 220,
+  "outro": "Compare Peppe offre il giro! Puoi tornare nelle Sale Slot quando vuoi (tasto E) per giocare ai virtualini e alle slot.",
+  "repeatable": true
+}

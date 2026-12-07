@@ -1,0 +1,155 @@
+{
+  "id": "c1_02b_gli_ulivi",
+  "chapter": 1,
+  "title": "Gli ulivi di famiglia",
+  "dialectTitle": "L'ulivetu de lu nonnu",
+  "giver": "Zio Cosimo",
+  "startPoi": "galatina_pasticceria",
+  "startOffset": {
+    "x": -6,
+    "y": -2
+  },
+  "requires": [
+    "c1_02_pasticciotti"
+  ],
+  "summary": "Gli uomini di Spada stanno già recintando l'uliveto di famiglia fuori Galatina senza nessun diritto. Vai col pick-up, cacciali via e scopri cosa stanno cercando.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 16,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo",
+      "poi": "galatina_pasticceria",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 2
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Uccio! M'à chiamatu nu vicinu de campagna: li uomini de Spada stannu a l'ulivetu de lu nonnu!",
+          "it": "Uccio! Mi ha chiamato un vicino di campagna: gli uomini di Spada stanno all'uliveto del nonno!"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Òlenu cu dicenu ca la terra ete già loro! Pija lu camioncinu e cacciali fora!",
+          "it": "Vogliono dire che la terra è già loro! Prendi il camioncino e cacciali fuori!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Stai tranquillu, zio. Quiddhi ulivi l'à piantati lu nonnu: nu se li pija nessuno.",
+          "it": "Stai tranquillo, zio. Quegli ulivi li ha piantati il nonno: non se li prende nessuno."
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "camioncino",
+      "poi": "galatina_pasticceria",
+      "model": 478,
+      "offset": {
+        "x": -9,
+        "y": 4
+      },
+      "heading": 90,
+      "mustSurvive": false
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "camioncino",
+      "text": "Sali sul Fiet 615 da campagna"
+    },
+    {
+      "type": "goto",
+      "text": "Vai all'uliveto di famiglia fuori Galatina",
+      "poi": "uliveto_nonna",
+      "radius": 24,
+      "offset": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "uomini_uliveto",
+      "poi": "uliveto_nonna",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 336,
+      "offset": {
+        "x": 8,
+        "y": 6
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Capo squadra",
+          "text": "Fermu! Sta terra ete già de lu signor Spada! Stanotte pijamu puru lu registru de la parrocchia!",
+          "it": "Fermo! Questa terra è già del signor Spada! Stanotte prendiamo pure il registro della parrocchia!"
+        }
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "uomini_uliveto",
+      "text": "Caccia gli uomini di Spada dall'uliveto"
+    },
+    {
+      "type": "message",
+      "text": "Uliveto liberato! Corri ad avvisare Padre Vito!",
+      "seconds": 2.5
+    },
+    {
+      "type": "goto",
+      "text": "Torna in Piazza San Pietro da zio Cosimo",
+      "poi": "galatina_pasticceria",
+      "radius": 8,
+      "offset": {
+        "x": -6,
+        "y": 0
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Li aggiu cacciati, zio. Ma parlavano de lu registru de la parrocchia!",
+          "it": "Li ho cacciati, zio. Ma parlavano del registro della parrocchia!"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Santu Paulu meu! Corri subitu de Padre Vito a la Cappella de San Paulu!",
+          "it": "San Paolo mio! Corri subito da Padre Vito alla Cappella di San Paolo!"
+        }
+      ]
+    }
+  ],
+  "reward": 300,
+  "outro": "L'uliveto del nonno è salvo, ma ora sai cosa vuole davvero Spada: il registro di Padre Vito."
+}

@@ -1,0 +1,147 @@
+{
+  "id": "c6_03_nuovo_inizio",
+  "chapter": 6,
+  "title": "Il giorno dopo",
+  "dialectTitle": "Lu giurnu doppu",
+  "giver": "Nonna Tetta",
+  "startPoi": "galatina_casa_nonna",
+  "startOffset": {
+    "x": -6,
+    "y": 0
+  },
+  "requires": [
+    "c6_02_san_paolo"
+  ],
+  "summary": "La mattina dopo la festa di San Paolo, Galatina si sveglia libera dal veleno del ragno. Fai un giro per salutare i luoghi che hai salvato.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 9,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "nonna",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 0
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 39
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Bongiornu, Uccio beddhu! Sienti ce aria pulita osci a Galatina?",
+          "it": "Buongiorno, Uccio bello! Senti che aria pulita oggi a Galatina?"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Pija la Vespetta, passa a salutare lu Bar Sport, Piazza Cesari e poi zio Cosimo. Moi lu Salentu ete tuttu tou!",
+          "it": "Prendi la Vespetta, passa a salutare il Bar Sport, Piazza Cesari e poi zio Cosimo. Ora il Salento è tutto tuo!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "vespa_festa",
+      "poi": "galatina_casa_nonna",
+      "model": 462,
+      "offset": {
+        "x": -7,
+        "y": -4
+      },
+      "heading": 180,
+      "mustSurvive": false
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "vespa_festa",
+      "text": "Sali sulla Vespetta"
+    },
+    {
+      "type": "goto",
+      "text": "Passa davanti a Piazza Fortunato Cesari e la Sala Slot",
+      "poi": "galatina_scommesse",
+      "radius": 10,
+      "offset": {
+        "x": -4,
+        "y": -1
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Barista Gino",
+          "text": "Uè campione! Finalmente se respira! Quando uèi farte nu caffè o nu virtualinu cu l'amici, passa quai!",
+          "it": "Ehi campione! Finalmente si respira! Quando vuoi farti un caffè o un virtualino con gli amici, passa qua!"
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Passa dalla Cappella di San Paolo",
+      "poi": "galatina_cappella",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": -7
+      }
+    },
+    {
+      "type": "goto",
+      "text": "Torna alla Pasticceria De Paolis in Piazza San Pietro",
+      "poi": "galatina_pasticceria",
+      "radius": 8,
+      "offset": {
+        "x": -6,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo_epilogo",
+      "poi": "galatina_pasticceria",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 2
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Pasticciotti cauti e caffè in ghiacciu! Uccio, grazie pe' tuttu. La terra nostra resta viva!",
+          "it": "Pasticciotti caldi e caffè in ghiaccio! Uccio, grazie per tutto. La nostra terra resta viva!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E mo' me godu lu Salentu: giru tutti li paesi, li Tamburelli, li virtualini e le corse. Benvenutu a casa!",
+          "it": "E adesso mi godo il Salento: giro tutti i paesi, i Tamburelli, i virtualini e le corse. Benvenuto a casa!"
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "text": "STORIA COMPLETATA — Il Salento è tuo!",
+      "seconds": 5
+    }
+  ],
+  "reward": 2500,
+  "outro": "Hai completato 'Lu Mussu te la Taranta'! Continua a esplorare il Salento: missioni secondarie (verdi), Sale Slot con virtualini, negozi e i 10 Tamburelli."
+}

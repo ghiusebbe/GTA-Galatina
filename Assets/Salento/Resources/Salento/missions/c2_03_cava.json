@@ -10,7 +10,7 @@
     "y": 0
   },
   "requires": [
-    "c2_02_pizzica"
+    "c2_02b_radio_pirata"
   ],
   "summary": "Nella cava abbandonata Spada nasconde il carico arrivato dal mare. Ruba il furgone e portalo a Ninetta.",
   "steps": [

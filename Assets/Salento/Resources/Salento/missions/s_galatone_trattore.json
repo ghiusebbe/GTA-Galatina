@@ -1,0 +1,93 @@
+{
+  "id": "s_galatone_trattore",
+  "chapter": 0,
+  "title": "Il trattore di Galatone",
+  "dialectTitle": "Lu trattore de Galàtune",
+  "giver": "Compare Saro",
+  "startPoi": "galatone",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Compare Saro ha la schiena bloccata e deve portare il suo trattore Lamborghina da Galatone all'uliveto e poi al frantoio di Sogliano.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "saro",
+      "poi": "galatone",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 270,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Compare Saro",
+          "text": "Sta me dole la schiena e nu pozzu guidare! Porta stu trattore Lamborghina a l'ulivetu e poi a lu frantoiu de Sujanu.",
+          "it": "Mi fa male la schiena e non posso guidare! Porta questo trattore Lamborghina all'uliveto e poi al frantoio di Sogliano."
+        },
+        {
+          "speaker": "Compare Saro",
+          "text": "Va chianu ma passa dappertuttu! Niente fretta, godete la campagna!",
+          "it": "Va piano ma passa dappertutto! Niente fretta, goditi la campagna!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "trattore",
+      "poi": "galatone",
+      "model": 531,
+      "offset": {
+        "x": 8,
+        "y": -6
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "trattore",
+      "text": "Sali sul Lamborghina Trattore R1"
+    },
+    {
+      "type": "deliver",
+      "text": "Passa dall'uliveto di nonna Tetta per caricare le casse",
+      "poi": "uliveto_nonna",
+      "radius": 24,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "trattore"
+    },
+    {
+      "type": "message",
+      "text": "Casse caricate! Ora verso il frantoio di Sogliano.",
+      "seconds": 2.5
+    },
+    {
+      "type": "deliver",
+      "text": "Porta il trattore al frantoio di Sogliano Cavour",
+      "poi": "sogliano_frantoio",
+      "radius": 18,
+      "offset": {
+        "x": 0,
+        "y": -8
+      },
+      "vehicleTag": "trattore"
+    }
+  ],
+  "reward": 320,
+  "outro": "Lento ma inarrestabile: l'olio nuovo ringrazia e Compare Saro ti lascia una bella mancia."
+}

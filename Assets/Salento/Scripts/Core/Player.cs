@@ -8,7 +8,11 @@ namespace Salento.Core
     /// </summary>
     public class PlayerController : MonoBehaviour
     {
+        /// <summary>Impostato a true mentre è aperto un pannello UI (Diario, Centro Scommesse, Negozi).</summary>
+        public static bool UiOpen;
+
         public KeyCode enterKey = KeyCode.F;
+        public float speedBoostUntil;
         Ped m_ped;
 
         void Awake() => m_ped = GetComponent<Ped>();
@@ -16,8 +20,22 @@ namespace Salento.Core
         void Update()
         {
             if (m_ped.IsDead) return;
+            if (UiOpen)
+            {
+                m_ped.Movement = Vector3.zero;
+                m_ped.Heading = Vector3.zero;
+                if (m_ped.CurrentVehicle != null)
+                {
+                    m_ped.CurrentVehicle.accelerator = 0f;
+                    m_ped.CurrentVehicle.steering = 0f;
+                    m_ped.CurrentVehicle.handBrake = true;
+                }
+                return;
+            }
             var cam = Camera.main;
             if (cam == null) return;
+
+            m_ped.runSpeed = Time.time < speedBoostUntil ? 7.6f : 5.5f;
 
             if (Input.GetKeyDown(enterKey))
             {
@@ -78,16 +96,24 @@ namespace Salento.Core
 
         void LateUpdate()
         {
-            if (Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Locked;
-            if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = Cursor.lockState != CursorLockMode.Locked;
+            if (PlayerController.UiOpen)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            else
+            {
+                if (Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Locked;
+                if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = CursorLockMode.Locked != Cursor.lockState;
+            }
 
             var ped = Ped.Instance;
             if (ped == null) return;
             var car = ped.CurrentVehicle;
             Transform target = car != null ? car.transform : ped.transform;
 
-            if (Cursor.lockState == CursorLockMode.Locked)
+            if (!PlayerController.UiOpen && Cursor.lockState == CursorLockMode.Locked)
             {
                 float mx = Input.GetAxis("Mouse X"), my = Input.GetAxis("Mouse Y");
                 if (Mathf.Abs(mx) + Mathf.Abs(my) > 0.01f) m_lastMouse = Time.time;

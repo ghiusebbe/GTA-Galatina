@@ -1,0 +1,204 @@
+{
+  "id": "c2_02b_radio_pirata",
+  "chapter": 2,
+  "title": "Radio libera",
+  "dialectTitle": "La voce de la Grecìa",
+  "giver": "Ninetta",
+  "startPoi": "corigliano_castello",
+  "startOffset": {
+    "x": 0,
+    "y": -38
+  },
+  "requires": [
+    "c2_02_pizzica"
+  ],
+  "summary": "Ninetta sta per leggere in diretta su Radio Grecìa i nomi del libro dei conti di Lu Scarpone, ma gli uomini di Spada hanno sabotato il ripetitore a Soleto.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 20,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta",
+      "poi": "corigliano_castello",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": -36
+      },
+      "heading": 0,
+      "mustSurvive": true,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Uccio, è il momento! Ho tutti i nomi del libro di Lu Scarpone. Stasera li leggo in diretta su Radio Grecìa!"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Ma il segnale è saltato: gli uomini di Spada stanno bloccando il ripetitore sotto la Guglia di Soleto. Corri a riattivarlo!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Resta dentro lu castellu. Rriu a Sulìtu, li cacciu e tornu subitu!",
+          "it": "Resta dentro il castello. Arrivo a Soleto, li caccio e torno subito!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "alfa",
+      "poi": "corigliano_castello",
+      "model": 516,
+      "offset": {
+        "x": 8,
+        "y": -42
+      },
+      "heading": 270,
+      "mustSurvive": false
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "alfa",
+      "text": "Sali sull'Alfa Remo 157"
+    },
+    {
+      "type": "timer",
+      "seconds": 150
+    },
+    {
+      "type": "goto",
+      "text": "Corri al ripetitore vicino alla Guglia di Soleto",
+      "poi": "soleto_guglia",
+      "radius": 18,
+      "offset": {
+        "x": 0,
+        "y": -20
+      }
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "sabotatori",
+      "poi": "soleto_guglia",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 4,
+        "y": -14
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "killAll",
+      "tag": "sabotatori",
+      "text": "Elimina i sabotatori al ripetitore"
+    },
+    {
+      "type": "goto",
+      "text": "Riaccendi il trasmettitore sotto la Guglia",
+      "poi": "soleto_guglia",
+      "radius": 4,
+      "offset": {
+        "x": 2,
+        "y": -10
+      }
+    },
+    {
+      "type": "message",
+      "text": "Segnale ripristinato! Radio Grecìa è in onda!",
+      "seconds": 2.5
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Uccio, siamo in onda! Ma davanti al Castello di Corigliano è arrivata un'auto di Spada! Corri qui!"
+        }
+      ]
+    },
+    {
+      "type": "timer",
+      "seconds": 150
+    },
+    {
+      "type": "goto",
+      "text": "Torna di corsa al Castello di Corigliano!",
+      "poi": "corigliano_castello",
+      "radius": 24,
+      "offset": {
+        "x": 0,
+        "y": -40
+      }
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "heal",
+      "amount": 50
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "assalto_radio",
+      "poi": "corigliano_castello",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 350,
+      "offset": {
+        "x": 12,
+        "y": -46
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "assalto_radio",
+      "text": "Difendi Ninetta e la radio dagli uomini di Spada"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Ce l'abbiamo fatta, Uccio! Tutta la provincia ci ha sentiti. Kalì spera, Ottavio Spada!"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Adesso Spada sposterà il carico dalla vecchia cava di Cutrofiano. Ci vediamo lì prima dell'alba."
+        }
+      ]
+    }
+  ],
+  "reward": 750,
+  "outro": "Radio Grecìa ha parlato: ora tutto il Salento conosce i nomi del pizzo (premi R in auto per ascoltare le notizie!)."
+}

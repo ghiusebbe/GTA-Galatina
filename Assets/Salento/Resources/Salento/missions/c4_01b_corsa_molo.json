@@ -1,0 +1,126 @@
+{
+  "id": "c4_01b_corsa_molo",
+  "chapter": 4,
+  "title": "Scommesse sul molo",
+  "dialectTitle": "La cursa de la notte",
+  "giver": "Mesciu Ninu",
+  "startPoi": "gallipoli_porto",
+  "startOffset": {
+    "x": 5,
+    "y": -10
+  },
+  "requires": [
+    "c4_01_mesciu_ninu"
+  ],
+  "summary": "Per scoprire l'ora esatta dello sbarco a Porto Selvaggio devi battere il tempo del corriere di Spada nella gara clandestina notturna da Gallipoli a Nardò e ritorno.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 22,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "gallipoli_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": -8
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 32
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Sienti quai, carusu: lu corriere de Spada se crede lu re de la statale. Stasera se gioca tuttu su la cursa finu a Nardò.",
+          "it": "Senti qua, ragazzo: il corriere di Spada si crede il re della statale. Stasera si gioca tutto sulla corsa fino a Nardò."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Pija sta Alfa Remo 157, vai a Piazza Salandra a Nardò e torna a lu portu prima ca scade lu tempu. Ci vinci tie, canta tuttu!",
+          "it": "Prendi questa Alfa Remo 157, vai a Piazza Salandra a Nardò e torna al porto prima che scada il tempo. Se vinci tu, canta tutto!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "alfa_gara",
+      "poi": "gallipoli_porto",
+      "model": 516,
+      "offset": {
+        "x": -6,
+        "y": -14
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "alfa_gara",
+      "text": "Sali sull'Alfa Remo 157"
+    },
+    {
+      "type": "message",
+      "text": "Pronti... VIA! Gallipoli → Nardò → Gallipoli!",
+      "seconds": 2
+    },
+    {
+      "type": "timer",
+      "seconds": 420
+    },
+    {
+      "type": "deliver",
+      "text": "Sfreccia fino a Piazza Salandra a Nardò",
+      "poi": "nardo_piazza",
+      "radius": 22,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "vehicleTag": "alfa_gara"
+    },
+    {
+      "type": "message",
+      "text": "Giro di boa! Torna a tutta velocità al Porto di Gallipoli!",
+      "seconds": 2
+    },
+    {
+      "type": "deliver",
+      "text": "Torna al Porto di Gallipoli prima dello scadere del tempo",
+      "poi": "gallipoli_porto",
+      "radius": 18,
+      "offset": {
+        "x": -4,
+        "y": -12
+      },
+      "vehicleTag": "alfa_gara"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Mamma mia comu guidi! Lu corriere de Spada s'è fattu jancu in faccia e à parlatu: lo sbarcu ete stanotte a Porto Selvaggio!",
+          "it": "Mamma mia come guidi! Il corriere di Spada è diventato bianco in faccia e ha parlato: lo sbarco è stanotte a Porto Selvaggio!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Perfetto, Mesciu Ninu. Prepara lu fucile: stanotte chiudimu lu molo a Spada.",
+          "it": "Perfetto, Mastro Nino. Prepara il fucile: stanotte chiudiamo il molo a Spada."
+        }
+      ]
+    }
+  ],
+  "reward": 1200,
+  "outro": "Hai stracciato il record della statale. Ora sai l'ora esatta dello sbarco a Porto Selvaggio."
+}

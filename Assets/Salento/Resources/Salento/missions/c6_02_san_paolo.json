@@ -99,7 +99,7 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "La pasticceria ete ancora nostra. E stanotte li pasticciotti sunu gratis pe tutti!",
+          "text": "La pasticceria ete ancora nostra. E stanotte li pasticciotti suntu gratis pe tutti!",
           "it": "La pasticceria è ancora nostra. E stanotte i pasticciotti sono gratis per tutti!"
         },
         {
@@ -129,10 +129,10 @@
     },
     {
       "type": "message",
-      "text": "FINE — Grazie per aver giocato",
-      "seconds": 5
+      "text": "Buona festa di San Paolo!",
+      "seconds": 4
     }
   ],
-  "reward": 0,
-  "outro": "Le storie della Terra d'Otranto continuano... (aggiungi nuove missioni in Resources/Salento/missions)"
+  "reward": 1000,
+  "outro": "La festa dura fino all'alba. Domani mattina passa da nonna Tetta per salutare Galatina libera."
 }

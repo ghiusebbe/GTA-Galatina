@@ -66,17 +66,17 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, ce t'è successu? La vetrina è rutta.",
+          "text": "Zio, ce t'è successu? La vetrina è scasciata.",
           "it": "Zio, cosa ti è successo? La vetrina è rotta."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Nienti... cose de debiti. Ci a ditto ca nu se pote cchiù campare cu li pasticciotti?",
+          "text": "Nienti... cose de debiti. Ci à dittu ca nu se pote cchiù campare cu li pasticciotti?",
           "it": "Niente... cose di debiti. Chi ha detto che non si può più vivere coi pasticciotti?"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Quiddhi de Spada. 'Li Fiacchi', li chiamanu. Vonnu la pasticceria, la terra de lu nonnu, tuttu.",
+          "text": "Quiddhi de Spada. 'Li Fiacchi', li chiamanu. Òlenu la pasticceria, la terra de lu nonnu, tuttu.",
           "it": "Quelli di Spada. 'Li Fiacchi', li chiamano. Vogliono la pasticceria, la terra del nonno, tutto."
         }
       ]
@@ -104,12 +104,12 @@
       "lines": [
         {
           "speaker": "Esattore",
-          "text": "Mesciu Cosimo! È fine mese. Lu signor Spada aspetta.",
+          "text": "Mesciu Cosimo! È fine mese. Lu signor Spada spetta.",
           "it": "Mastro Cosimo! È fine mese. Il signor Spada aspetta."
         },
         {
           "speaker": "Uccio",
-          "text": "Lu signor Spada pote aspettare ancora nu picca.",
+          "text": "Lu signor Spada pote spettare ancora nu picca.",
           "it": "Il signor Spada può aspettare ancora un po'."
         },
         {

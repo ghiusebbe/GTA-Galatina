@@ -1,0 +1,122 @@
+{
+  "id": "s_noha_spesa",
+  "chapter": 0,
+  "title": "La spesa di zia Filomena",
+  "dialectTitle": "La spisa a Nòha",
+  "giver": "Nonna Tetta",
+  "startPoi": "galatina_casa_nonna",
+  "startOffset": {
+    "x": -8,
+    "y": 4
+  },
+  "requires": [
+    "c1_02_pasticciotti"
+  ],
+  "summary": "Nonna Tetta vuole mandare una cassetta di fichi e friselle alla sorella a Noha. Vai con l'Apetta e riporta le conserve di pomodoro!",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "nonna",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 2
+      },
+      "heading": 270,
+      "model": 39
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Uccio beddhu, famme stu piacire: porta sta cassetta de fiche e friselle a zia Filomena a Nòha.",
+          "it": "Uccio bello, fammi questo piacere: porta questa cassetta di fichi e friselle a zia Filomena a Noha."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "E nu correre cu l'Apetta, ca ci me rumpi le bottije de salsa te fazzu vidire iu!",
+          "it": "E non correre con l'Apetta, che se mi rompi le bottiglie di salsa ti faccio vedere io!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "apetta_nonna",
+      "poi": "galatina_casa_nonna",
+      "model": 600,
+      "offset": {
+        "x": -9,
+        "y": -4
+      },
+      "heading": 180,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "apetta_nonna",
+      "text": "Sali sulla Piaggo Apetta Car"
+    },
+    {
+      "type": "deliver",
+      "text": "Porta la cassetta a zia Filomena a Noha",
+      "poi": "noha",
+      "radius": 20,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "apetta_nonna"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "filomena",
+      "poi": "noha",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 270,
+      "model": 39
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zia Filomena",
+          "text": "Uè Uccio! Sinti sempre cchiù bellu! Pija ste sei buttije de salsa de pomodoru fresca e dì a Tetta ca la salutu!",
+          "it": "Ehi Uccio! Sei sempre più bello! Prendi queste sei bottiglie di salsa di pomodoro fresca e di' a Tetta che la saluto!"
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Riporta le bottiglie di salsa a nonna Tetta a Galatina",
+      "poi": "galatina_casa_nonna",
+      "radius": 10,
+      "offset": {
+        "x": -8,
+        "y": 0
+      },
+      "vehicleTag": "apetta_nonna"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Bravu nipote miu! Tutte intere! Pija sti sordi e vatte a mangiare nu pasticciottu!",
+          "it": "Bravo nipote mio! Tutte intere! Prendi questi soldi e vatti a mangiare un pasticciotto!"
+        }
+      ]
+    }
+  ],
+  "reward": 180,
+  "outro": "Sei bottiglie di salsa salve. Nonna Tetta ti ha già preparato le orecchiette per domenica."
+}

@@ -53,6 +53,8 @@ python3 Tools/preview_map.py          # rigenera Docs/Salento/mappa_anteprima.pn
 | `giveWeapon` | `weapon` | Dà un'arma al giocatore. |
 | `despawn` | `tag` | Rimuove i personaggi/veicoli col tag. |
 | `message` | `text, seconds` | Scritta grande al centro. |
+| `bet` | `text, minStake` | Apre la Sala Slot & Virtualini (`SalentoActivities`) e attende che il giocatore completi una giocata. |
+| `heal` | `amount` | Ripristina `amount` punti vita al giocatore (`0` = cura completa). |
 
 La missione **fallisce** se il giocatore muore, se scade il timer o se muore/esplode qualcosa con `mustSurvive: true`.
 Tutto ciò che la missione ha creato viene rimosso alla fine.

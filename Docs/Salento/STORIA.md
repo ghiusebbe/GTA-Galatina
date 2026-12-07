@@ -39,18 +39,25 @@ il castello di **Otranto** (dove sorge il primo sole d'Italia), la **litoranea**
 | # | Missione | Dove | Cosa succede |
 |---|---|---|---|
 | **1** | **Il ritorno** — *Lu ritornu* | Galatina, stazione → Piazza San Pietro | Uccio arriva, trova la vetrina della pasticceria rotta e caccia gli esattori di Spada. |
-| 1 | **Pasticciotti caldi** — *Pasticciotti caudi* | Galatina | Consegna a tempo in motorino: il bar, poi nonna Tetta, che rivela il vero obiettivo di Spada. |
+| 1 | **Pasticciotti caldi** — *Pasticciotti cauti* | Galatina | Consegna a tempo in motorino: il bar, poi nonna Tetta, che rivela il vero obiettivo di Spada. |
+| 1 | **Gli ulivi di famiglia** — *L'ulivetu de lu nonnu* | Galatina → uliveto di famiglia | Gli uomini di Spada tentano di recintare l'uliveto del nonno; Uccio li caccia e scopre che cercano il registro della parrocchia. |
 | 1 | **La cappella di San Paolo** — *Lu santu de le tarante* | Galatina → Masseria Li Ragni | Padre Vito racconta delle tarantate; Uccio recupera di notte il registro rubato. |
 | **2** | **La notte dei diavoli** — *La notte de li diauli* | Soleto → Corigliano d'Otranto | A mezzanotte sotto la Guglia incontra Ninetta; la protegge dai sicari. |
 | 2 | **Pizzica a Melpignano** — *Pizzica e tamburrieddhi* | Melpignano | Durante la festa ferma Lu Scarpone e gli prende il libro dei conti. |
+| 2 | **Radio libera** — *La voce de la Grecìa* | Corigliano → Soleto → Corigliano | Riattiva il ripetitore sabotato sotto la Guglia e difende Ninetta mentre trasmette i nomi in diretta su Radio Grecìa. |
 | 2 | **La cava** — *La cava de petra* | Cutrofiano → cava → Corigliano | Ruba il furgone col carico di Spada: dentro ci sono i progetti del resort. |
 | **3** | **Barocco e carte bollate** — *Carte e barocco* | Lecce | Furto nello studio dell'Avv. Carrozzo, fuga per i vicoli fino a Porta Napoli e Santa Croce. |
+| 3 | **Il prestanome** — *Lu testimone* | Lecce → Copertino | Salva Don Totò, agricoltore raggirato da Carrozzo sugli atti falsi, e lo scorta fino al Castello di Copertino. |
+| 3 | **La vendetta del Ragno** — *La vendetta de lu Ragnu* | Galatina, Piazza San Pietro | Spada colpisce Galatina: Uccio difende zio Cosimo e la pasticceria da due ondate armate e trova la pista per Gallipoli. |
 | **4** | **Le bionde di Mesciu Ninu** — *Le biondi de Mesciu Ninu* | Gallipoli | Libera il mercato del pesce dal pizzo per guadagnarsi la fiducia del vecchio contrabbandiere. |
+| 4 | **Scommesse sul molo** — *La cursa de la notte* | Gallipoli → Nardò → Gallipoli | Gara clandestina notturna in Alfa Remo 157 per battere il corriere di Spada e sapere l'ora dello sbarco. |
 | 4 | **Porto Selvaggio** — *Portu Sarvaggiu* | Gallipoli → Porto Selvaggio | Notte nella pineta: lo sbarco non porta sigarette, ma soldi. |
 | **5** | **Il castello di Otranto** — *Lu castellu* | Otranto | Corsa contro il tempo al porto per prendere l'auto con le prove. |
+| 5 | **La grotta del tesoro** — *La grotta de Castru* | Otranto → Castro → Otranto | Assalto alla Grotta Zinzulusa per recuperare l'ultima cassa di documenti sulle società fantasma di Spada. |
 | 5 | **La litoranea** — *La strada de lu mare* | Otranto → Castro → Tricase → Leuca | Trasporto delle prove con posti di blocco lungo la costa. |
 | **6** | **De finibus terrae** — *La fine de la terra* | Santa Maria di Leuca | Resa dei conti con Spada al faro. |
 | 6 | **Il 29 di giugno** — *Lu vintinove de giugnu* | Galatina | Epilogo alla festa dei Santi Pietro e Paolo: tutti in piazza. |
+| 6 | **Il giorno dopo** — *Lu giurnu doppu* | Galatina | Giro solare della mattina dopo in Vespetta per salutare Galatina libera. |
 
 ## Tono e regole di scrittura
 
@@ -69,14 +76,21 @@ si possono rifare per guadagnare.
 | Missione | Dove | Cosa si fa | |
 |---|---|---|---|
 | **Pasticciotti a domicilio** | Galatina | Tre vassoi in Vespetta a tre bar del centro, in tre minuti | ripetibile |
+| **Serata ai virtualini** | Galatina → Maglie | Sfida tra amici con Compare Peppe: gioca ai virtualini in sala slot a Galatina e corri in Pandora a Maglie | ripetibile |
+| **Giro del caffè in ghiaccio** | Galatina | Porta ghiaccio e latte di mandorla in Vespetta a tre bar del centro | ripetibile |
+| **La spesa di zia Filomena** | Galatina → Noha | Porta fichi e friselle in Apetta a Noha e riporta la salsa a nonna Tetta | |
 | **Le olive di nonna Tetta** | Galatina → uliveto → Sogliano | Con l'Apetta all'uliveto di famiglia e poi al frantoio | |
 | **La gara della Guglia** | Soleto → Corigliano → Melpignano | Gara in Vespetta contro Totò lu Vespista | ripetibile |
 | **Tamburelli per la Notte** | Melpignano, Corigliano, Soleto | Recupera i tamburelli prima del concertone | |
 | **Le pignate di Cutrofiano** | Cutrofiano → Maglie | Ceramiche fragili al mercato | |
+| **Il furgone di Maglie** | Maglie | Recupera il Ducatone rubato a Mesciu Pippi e riportalo in Piazza Aldo Moro | |
+| **Il trattore di Galatone** | Galatone → uliveto → Sogliano | Guida il trattore Lamborghina in campagna fino al frantoio | |
 | **Taxi barocco** | Lecce | Turisti da Sant'Oronzo a Santa Croce e Porta Napoli | ripetibile |
+| **Volata a San Cataldo** | Lecce → San Cataldo | Corsa a tempo su Ducatti Monstro da Porta Napoli al mare | ripetibile |
 | **Il santo di cartapesta** | Lecce → Galatina | La statua di San Paolo per la festa (dopo il capitolo 1) | |
 | **Pesce fresco per Nardò** | Gallipoli → Nardò | Il pescato del mattino a un ristorante | ripetibile |
 | **I pirati del porto** | Gallipoli | Scaccia i ladri di motori dal molo (dopo "Le bionde di Mesciu Ninu") | |
+| **Notte a Ugento** | Ugento → Gallipoli | Corsa notturna in Alfa Remo con gamberi rossi fino al porto | ripetibile |
 | **Porto Selvaggio pulita** | Nardò → Porto Selvaggio | Raccogli la plastica nella pineta | |
 | **Ricci di mare per Lecce** | Porto Cesareo → Lecce | Ricci freschi a un ristorante | ripetibile |
 | **L'alba più a est d'Italia** | Otranto → Punta Palascia | Una fotografa e la prima alba d'Italia | |
@@ -84,10 +98,19 @@ si possono rifare per guadagnare.
 | **La quercia dei cento cavalieri** | Tricase | Turisti alla Quercia Vallonea | |
 | **Il santo che volava** | Copertino → Galatina | Due anziani pellegrini alla festa di San Paolo | |
 
+## Attività libere nel Salento
+
+Colonne **viola** sulla mappa (tasto **E** per entrare, visibili nel Diario `J` → scheda *Attività & Statistiche*):
+
+- **Sale Slot & Virtualini (`€`)** a Galatina (Piazza Fortunato Cesari), Lecce e Maglie: gioca ai **virtualini** di calcio virtuale (1 / X / 2 / Over 2.5 / Gol con cronaca live), alla **Slot Machine «La Taranta d'Oro»** a 3 rulli animati, e ai **virtualini delle Apette**.
+- **Pasticceria e Bar (`P` / `B`)** a Galatina e Lecce: compra pasticciotti caldi, rustici, Birra Ruffo e **Caffè Quinta in ghiaccio** (ricarica la vita e dà 30 s di corsa veloce).
+- **Ferramenta / Armeria (`F`)** a Galatina e Gallipoli: acquista e cambia gratuitamente armi salvate e il **giubbotto rinforzato** (Vita massima 150).
+- **Officina e Garage (`O`)** a Galatina (Officina Don Mimmo) e Gallipoli: ripara il veicolo vicino (€ 40) o noleggia mezzi iconici salentini (Vespetta, Apetta, Pandora, Alfa Remo, Trattore Lamborghina, Ducatti Monstro, Maserotti).
+- **Radio Salentina (tasto `R`)**: *Radio Norma*, *Radio Grecìa* (con notizie di Ninetta che reagiscono ai capitoli completati) e *TeleRamo FM*.
+- **I 10 Tamburelli della Taranta**: collezionabili dorati rotanti vicino ai monumenti principali del Salento (+€ 200 ciascuno, +€ 3.000 completandoli tutti).
+
 ## Idee per espandere
 
-- **Missioni secondarie**: consegne di pasticciotti (a tempo, in ogni paese), corse in Ape tra Galatina e Soleto,
-  raccolta delle olive, pesca a Gallipoli, "radio pirata" con Ninetta.
 - **Musica**: una radio in macchina con pizzica e musica salentina **con licenza** (o composta apposta).
 - **Feste**: la Notte di San Giovanni, la Focara di Novoli (16-17 gennaio), le luminarie di Scorrano.
 - **Griko**: dialoghi in griko nei paesi della Grecìa (Corigliano, Calimera, Martano, Sternatia...).

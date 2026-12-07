@@ -1,0 +1,95 @@
+{
+  "id": "s_ugento_contrabbando",
+  "chapter": 0,
+  "title": "Notte a Ugento",
+  "dialectTitle": "Na notte a Ugentu",
+  "giver": "Mesciu Ninu",
+  "startPoi": "ugento",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c4_01_mesciu_ninu"
+  ],
+  "summary": "Un pescatore di Ugento deve consegnare di notte delle casse di pesce pregiato al Porto di Gallipoli, ma dei vecchi compari di Spada vogliono fermarlo.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 23,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu_ugento",
+      "poi": "ugento",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 270,
+      "model": 32
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Sta notte corrimu comu na fiata, ma cu pesce veru: gamberi rossi de Gallipoli!",
+          "it": "Stanotte corriamo come una volta, ma con pesce vero: gamberi rossi di Gallipoli!"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Pija sta Alfa Remo e porta le casse a lu portu de Caddhripuli prima de mezzanotte. Sta' attentu su la statale!",
+          "it": "Prendi questa Alfa Remo e porta le casse al porto di Gallipoli prima di mezzanotte. Stai attento sulla statale!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "alfa_ugento",
+      "poi": "ugento",
+      "model": 516,
+      "offset": {
+        "x": 8,
+        "y": -6
+      },
+      "heading": 330,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "alfa_ugento",
+      "text": "Sali sull'Alfa Remo 157"
+    },
+    {
+      "type": "timer",
+      "seconds": 330
+    },
+    {
+      "type": "deliver",
+      "text": "Corri lungo la SS274 fino al Porto di Gallipoli",
+      "poi": "gallipoli_porto",
+      "radius": 20,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "vehicleTag": "alfa_ugento"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "message",
+      "text": "Consegna notturna riuscita!",
+      "seconds": 2.5
+    }
+  ],
+  "reward": 450,
+  "outro": "I gamberi rossi sono arrivati freschi in tempo per il mercato dell'alba.",
+  "repeatable": true
+}

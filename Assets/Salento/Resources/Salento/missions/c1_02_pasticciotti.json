@@ -2,7 +2,7 @@
   "id": "c1_02_pasticciotti",
   "chapter": 1,
   "title": "Pasticciotti caldi",
-  "dialectTitle": "Pasticciotti caudi",
+  "dialectTitle": "Pasticciotti cauti",
   "giver": "Zio Cosimo",
   "startPoi": "galatina_pasticceria",
   "startOffset": {
@@ -39,12 +39,12 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Lu pasticciottu se mangia caudu, cu la crema ca te brucia la lingua. Sennò nu è pasticciottu.",
+          "text": "Lu pasticciottu se mangia cautu, cu la crema ca te arde la lingua. Ci nu, nu è pasticciottu.",
           "it": "Il pasticciotto si mangia caldo, con la crema che ti brucia la lingua. Altrimenti non è un pasticciotto."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Pija lu motorinu. Prima lu bar, poi la nonna Tetta. Spicciate!",
+          "text": "Pija lu motorinu. Prima lu bar, poi la nonna Tetta. Mena!",
           "it": "Prendi il motorino. Prima il bar, poi nonna Tetta. Sbrigati!"
         }
       ]

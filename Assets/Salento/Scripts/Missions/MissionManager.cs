@@ -45,6 +45,9 @@ namespace Salento.Missions
         public event Action<DialogueLine> onDialogue = delegate { };
         public event Action onDialogueEnd = delegate { };
 
+        public void ShowBigMessage(string title, string sub) => onBigMessage(title, sub);
+        public void ShowSubtitle(DialogueLine line) => onDialogue(line);
+
         void Awake()
         {
             Instance = this;
@@ -97,7 +100,7 @@ namespace Salento.Missions
             if (ActiveMission == null)
             {
                 RefreshStartMarkers();
-                NearbyAvailableMission = FindNearbyMission();
+                NearbyAvailableMission = PlayerController.UiOpen ? null : FindNearbyMission();
                 if (NearbyAvailableMission != null && Input.GetKeyDown(startMissionKey))
                     StartMission(NearbyAvailableMission);
             }
@@ -256,6 +259,17 @@ namespace Salento.Missions
                     DestroyTag(s.tag);
                     return null;
 
+                case "bet":
+                    return BetStep(s);
+
+                case "heal":
+                    if (m_playerPed != null)
+                    {
+                        float add = s.amount > 0 ? s.amount : m_playerPed.MaxHealth;
+                        m_playerPed.Health = Mathf.Min(m_playerPed.MaxHealth, m_playerPed.Health + add);
+                    }
+                    return null;
+
                 default:
                     Debug.LogWarning($"[Salento] Tipo di passo sconosciuto: '{s.type}'");
                     return null;
@@ -397,6 +411,25 @@ namespace Salento.Missions
             }
         }
 
+        IEnumerator BetStep(MissionStep s)
+        {
+            var acts = SalentoActivities.Instance;
+            if (acts == null) yield break;
+
+            int minStake = Mathf.Max(10, s.minStake);
+            if (Save.money < minStake)
+                Save.AddMoney(minStake - Save.money);
+
+            bool done = false;
+            CurrentObjective = string.IsNullOrEmpty(s.text) ? "Piazza una scommessa al SalentoBet" : s.text;
+            acts.OpenBettingForMission(minStake, CurrentObjective, (won, payout) => done = true);
+            while (!done)
+            {
+                if (CheckFail()) yield break;
+                yield return null;
+            }
+        }
+
         // ------------------------------------------------------------------ fallimento e pulizia
 
         bool CheckFail()
@@ -439,6 +472,7 @@ namespace Salento.Missions
             TimeLeft = -1f;
             ActiveMission = null;
             m_running = null;
+            if (SalentoActivities.Instance != null) SalentoActivities.Instance.CancelMissionBet();
             onDialogueEnd();
         }
 

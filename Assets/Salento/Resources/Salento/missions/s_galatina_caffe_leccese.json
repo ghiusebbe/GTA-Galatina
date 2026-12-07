@@ -1,0 +1,117 @@
+{
+  "id": "s_galatina_caffe_leccese",
+  "chapter": 0,
+  "title": "Giro del caffè in ghiaccio",
+  "dialectTitle": "Lu caffè cu lu ghiacciu",
+  "giver": "Barista Gino",
+  "startPoi": "galatina_bar",
+  "startOffset": {
+    "x": 6,
+    "y": 3
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Fa un caldo bestiale: porta ghiaccio e sciroppo di latte di mandorla in Vespetta a tre bar di Galatina prima che si sciolga tutto!",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "gino",
+      "poi": "galatina_bar",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 5,
+        "y": 2
+      },
+      "heading": 90,
+      "model": 7
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Barista Gino",
+          "text": "Uccio, me serve na manu! Sta face nu cautu ca se squaja puru la petra!",
+          "it": "Uccio, mi serve una mano! Sta facendo un caldo che si scioglie pure la pietra!"
+        },
+        {
+          "speaker": "Barista Gino",
+          "text": "Porta sti sacchi de ghiacciu e latte de mandorla a tre bar de lu centru prima ca diventa acqua. Mena!",
+          "it": "Porta questi sacchi di ghiaccio e latte di mandorla a tre bar del centro prima che diventi acqua. Sbrigati!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "vespa_ghiaccio",
+      "poi": "galatina_bar",
+      "model": 462,
+      "offset": {
+        "x": 9,
+        "y": 0
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "vespa_ghiaccio",
+      "text": "Sali sulla Vespetta"
+    },
+    {
+      "type": "timer",
+      "seconds": 150
+    },
+    {
+      "type": "deliver",
+      "text": "Consegna al Bar Bicchiere Salentino",
+      "poi": "real_bicchiere_salentino",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa_ghiaccio"
+    },
+    {
+      "type": "message",
+      "text": "Primo bar rifornito!",
+      "seconds": 2
+    },
+    {
+      "type": "deliver",
+      "text": "Consegna al Caffè Paradiso 3.0",
+      "poi": "real_paradiso_3_0",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa_ghiaccio"
+    },
+    {
+      "type": "message",
+      "text": "Secondo bar rifornito!",
+      "seconds": 2
+    },
+    {
+      "type": "deliver",
+      "text": "Ultimo: Bar Scalone",
+      "poi": "real_scalone",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "vespa_ghiaccio"
+    },
+    {
+      "type": "clearTimer"
+    }
+  ],
+  "reward": 140,
+  "outro": "Il ghiaccio è arrivato intatto! Galatina ha il suo caffè leccese con latte di mandorla.",
+  "repeatable": true
+}

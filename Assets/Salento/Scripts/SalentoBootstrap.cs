@@ -33,6 +33,8 @@ namespace Salento
             go.AddComponent<SalentoNavMesh>();
             go.AddComponent<MissionManager>();
             go.AddComponent<MissionHUD>();
+            go.AddComponent<SalentoActivities>();
+            go.AddComponent<SalentoRadio>();
             go.AddComponent<ParkedVehicles>();
             go.AddComponent<TrafficManager>();
             go.AddComponent<PedestrianManager>();
@@ -140,6 +142,12 @@ namespace Salento
             pos = world.FindFreeSpot(pos, 0.8f);
             var ped = Ped.Spawn(playerModel, pos + Vector3.up * 0.2f, rot);
             ped.name = "Giocatore";
+            var save = MissionManager.Instance != null ? MissionManager.Instance.Save : null;
+            if (save != null && save.maxHealthBonus > 0)
+            {
+                ped.MaxHealth = 100f + save.maxHealthBonus;
+                ped.Health = ped.MaxHealth;
+            }
             ped.gameObject.AddComponent<PlayerController>();
             Ped.Instance = ped;
         }

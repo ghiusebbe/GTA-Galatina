@@ -111,6 +111,23 @@ namespace Salento.Missions
                 }
 
             var mm = MissionManager.Instance;
+            var acts = SalentoActivities.Instance;
+            // attività libere (viola: € scommesse, P pasticceria, B bar, F ferramenta, O officina)
+            if (acts != null)
+            {
+                for (int i = 0; i < acts.Spots.Count; i++)
+                {
+                    var s = acts.Spots[i];
+                    Blip(ToMap(s.worldPos, center, pxPerM, rect), new Color(0.75f, 0.35f, 1f), big ? 13 : 10, rect, false, s.mapLetter);
+                }
+                for (int i = 0; i < acts.Collectibles.Count; i++)
+                {
+                    var c = acts.Collectibles[i];
+                    if (c.marker != null)
+                        Blip(ToMap(c.worldPos, center, pxPerM, rect), new Color(1f, 0.65f, 0.1f), big ? 8 : 7, rect, false, null);
+                }
+            }
+
             // inizio delle missioni disponibili
             if (mm != null && mm.ActiveMission == null)
                 foreach (var m in mm.Missions)

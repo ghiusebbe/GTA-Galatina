@@ -1,0 +1,966 @@
+using System;
+using System.Collections.Generic;
+using Salento.Core;
+using Salento.World;
+using UnityEngine;
+
+namespace Salento.Missions
+{
+    /// <summary>
+    /// Attività libere nel Salento (tasto E nei marcatori viola):
+    /// - Sale Slot &amp; Virtualini (Virtualini di calcio virtuale con 1/X/2/Over 2.5/Gol, Slot Machine animata a 3 rulli,
+    ///   Virtualini delle Apette) — usate anche dal passo missione "bet"
+    /// - Pasticceria e Bar (pasticciotti caldi, caffè leccese con boost corsa, rustici, Birra Ruffo)
+    /// - Ferramenta / Armeria (armi salvate e giubbotto rinforzato)
+    /// - Officina e Garage (riparazioni e noleggio mezzi salentini)
+    /// - I 10 Tamburelli della Taranta (collezionabili sparsi nei monumenti del Salento)
+    /// </summary>
+    public class SalentoActivities : MonoBehaviour
+    {
+        public static SalentoActivities Instance { get; private set; }
+
+        public KeyCode interactKey = KeyCode.E;
+        public float interactRadius = 3.2f;
+
+        public enum ActivityType { Betting, Food, Weapons, Garage }
+
+        public class ActivitySpot
+        {
+            public string id, poi, title, town, mapLetter;
+            public Vector2 offset;
+            public ActivityType type;
+            public Vector3 worldPos;
+            public MissionMarker marker;
+        }
+
+        public class CollectibleSpot
+        {
+            public string id, poi, title, note;
+            public Vector2 offset;
+            public Vector3 worldPos;
+            public MissionMarker marker;
+        }
+
+        public IReadOnlyList<ActivitySpot> Spots => m_spots;
+        public IReadOnlyList<CollectibleSpot> Collectibles => m_collectibles;
+        public ActivitySpot NearbySpot { get; private set; }
+        public bool IsOpen => m_openSpot != null || m_missionBetMode;
+
+        readonly List<ActivitySpot> m_spots = new List<ActivitySpot>();
+        readonly List<CollectibleSpot> m_collectibles = new List<CollectibleSpot>();
+        bool m_built;
+
+        ActivitySpot m_openSpot;
+        string m_statusMsg;
+        float m_statusUntil;
+
+        // ---- stato Sala Slot & Virtualini ----
+        int m_betTab; // 0 = Virtualini (Calcio), 1 = Slot Machine, 2 = Virtualini Apette
+        int m_stake = 25;
+        static readonly int[] s_stakes = { 5, 10, 25, 50, 100, 250 };
+
+        // Virtualini di calcio (campionato virtuale da sala slot!)
+        struct VirtualMatch
+        {
+            public string home, away;
+            public float odd1, oddX, odd2, oddOver, oddGoal;
+        }
+        static readonly string[] s_teams =
+        {
+            "Galatina FC", "Lupi Lecce", "Gallipoli Mare", "Nardò Granata",
+            "Maglie Sport", "Otranto Est", "Tricase", "Copertino", "Soleto", "Cutrofiano"
+        };
+        readonly VirtualMatch[] m_matches = new VirtualMatch[3];
+        int m_virtualRound = 1;
+        int m_selectedMatch;
+        int m_selectedPick; // 0 = 1, 1 = X, 2 = 2, 3 = Over 2.5, 4 = Gol
+        bool m_simRunning;
+        float m_simProgress;
+        int m_simHomeGoals, m_simAwayGoals;
+        int m_simFinalHome, m_simFinalAway;
+        string m_simTicker = "";
+        bool m_simResolved;
+        bool m_simWon;
+        int m_simPayout;
+        int m_simStake;
+
+        // Slot Machine a 3 rulli ("La Taranta d'Oro")
+        static readonly string[] s_slotSymbols = { "LIMONE", "CAMPANA", "PASTICCIOTTO", "TAMBURELLO", "TARANTA", "777" };
+        readonly int[] m_slotFinal = new int[3];
+        readonly int[] m_slotDisplay = { 2, 3, 4 };
+        float m_slotAnimTimer;
+
+        // Virtualini Apette
+        static readonly string[] s_racers = { "Apetta Turbo di Totò", "Vespetta Bianca", "Fiet Pandora '89", "Lamborghina Trattore" };
+        static readonly float[] s_racerOdds = { 2.2f, 3.0f, 4.5f, 6.5f };
+        int m_selectedRacer;
+        readonly float[] m_racerPos = new float[4];
+        readonly float[] m_racerSpeed = new float[4];
+        int m_raceWinner = -1;
+
+        // Modalità missione (passo "bet")
+        bool m_missionBetMode;
+        int m_missionMinStake;
+        string m_missionPrompt;
+        bool m_missionBetDone;
+        Action<bool, int> m_missionBetCallback;
+
+        // Stili IMGUI
+        GUIStyle m_boxTitle, m_header, m_label, m_small, m_center, m_button;
+
+        void Awake() => Instance = this;
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        // ------------------------------------------------------------------ inizializzazione punti
+
+        void BuildSpots()
+        {
+            var world = SalentoWorld.Instance;
+            if (world == null || !world.IsBuilt) return;
+            m_built = true;
+
+            // Sale Slot & Virtualini, bar/pasticceria, ferramenta, officine
+            AddSpot("act_bet_galatina", "galatina_scommesse", "Sala Slot SalentoBet — Virtualini", "Galatina", new Vector2(-4f, -0.7f), ActivityType.Betting, "€");
+            AddSpot("act_bet_lecce", "lecce_scommesse", "Sala Slot SalentoBet Lecce", "Lecce", new Vector2(-4f, 0.7f), ActivityType.Betting, "€");
+            AddSpot("act_bet_maglie", "maglie_scommesse", "Sala Slot SalentoBet Maglie", "Maglie", new Vector2(-4f, -0.2f), ActivityType.Betting, "€");
+
+            AddSpot("act_food_pasticceria", "galatina_pasticceria", "Pasticceria De Paolis", "Galatina", new Vector2(-5.5f, -1.5f), ActivityType.Food, "P");
+            AddSpot("act_food_bar", "galatina_bar", "Bar Sport", "Galatina", new Vector2(6f, 1.5f), ActivityType.Food, "B");
+            AddSpot("act_food_lecce", "lecce_santoronzo", "Chiosco di Sant'Oronzo", "Lecce", new Vector2(-12f, -14f), ActivityType.Food, "B");
+
+            AddSpot("act_wpn_galatina", "galatina_ferramenta", "Ferramenta Mesciu Cosimo", "Galatina", new Vector2(3.6f, 1.8f), ActivityType.Weapons, "F");
+            AddSpot("act_wpn_gallipoli", "gallipoli_mercato", "Bottega del Porto", "Gallipoli", new Vector2(6f, -4f), ActivityType.Weapons, "F");
+
+            AddSpot("act_gar_galatina", "galatina_officina", "Officina Don Mimmo", "Galatina", new Vector2(-2.2f, 3.8f), ActivityType.Garage, "O");
+            AddSpot("act_gar_gallipoli", "gallipoli_officina", "Officina del Porto", "Gallipoli", new Vector2(-4.2f, -0.2f), ActivityType.Garage, "O");
+
+            // I 10 Tamburelli della Taranta (collezionabili)
+            AddCollectible("tamb_galatina_piazza", "galatina_piazza", "Tamburello di San Pietro",
+                "Piazza San Pietro: il 29 giugno qui suonano i tamburelli della festa.", new Vector2(12f, 8f));
+            AddCollectible("tamb_santa_caterina", "galatina_santa_caterina", "Tamburello di Santa Caterina",
+                "Basilica di Santa Caterina: affreschi del Trecento voluti dagli Orsini del Balzo.", new Vector2(-14f, -10f));
+            AddCollectible("tamb_soleto", "soleto_guglia", "Tamburello dei Diavoli",
+                "Guglia di Soleto: la leggenda dice che fu alzata in una notte dai diavoli.", new Vector2(10f, -12f));
+            AddCollectible("tamb_corigliano", "corigliano_castello", "Tamburello della Grecìa",
+                "Corigliano d'Otranto: qui gli anziani parlano ancora il griko.", new Vector2(18f, -24f));
+            AddCollectible("tamb_melpignano", "melpignano_convento", "Tamburello del Concertone",
+                "Melpignano: ogni agosto qui ballano centomila persone fino all'alba.", new Vector2(-18f, -15f));
+            AddCollectible("tamb_lecce_oronz", "lecce_santoronzo", "Tamburello di Sant'Oronzo",
+                "Piazza Sant'Oronzo: il cuore barocco di Lecce.", new Vector2(14f, 12f));
+            AddCollectible("tamb_lecce_porta", "lecce_porta_napoli", "Tamburello di Porta Napoli",
+                "Porta Napoli: l'arco di trionfo che apre le strade verso la provincia.", new Vector2(12f, -6f));
+            AddCollectible("tamb_gallipoli", "gallipoli_porto", "Tamburello dello Ionio",
+                "Gallipoli: 'Caddhripuli', la città bella sul mare Ionio.", new Vector2(12f, -8f));
+            AddCollectible("tamb_otranto", "otranto_castello", "Tamburello d'Oriente",
+                "Castello di Otranto: la città più a est d'Italia.", new Vector2(22f, -35f));
+            AddCollectible("tamb_leuca", "leuca_faro", "Tamburello de Finibus Terrae",
+                "Faro di Leuca: dove lo Ionio incontra l'Adriatico.", new Vector2(-12f, -18f));
+
+            RollVirtualBoard();
+        }
+
+        void AddSpot(string id, string poi, string title, string town, Vector2 offset, ActivityType type, string letter)
+        {
+            var world = SalentoWorld.Instance;
+            if (!world.TryGetPoi(poi, out var p, out _)) return;
+            Vector3 wp = world.FindFreeSpot(p + new Vector3(offset.x, 0f, offset.y), 1f);
+            var spot = new ActivitySpot
+            {
+                id = id, poi = poi, title = title, town = town, offset = offset,
+                type = type, mapLetter = letter, worldPos = wp,
+                marker = MissionMarker.Create(wp, 2.2f, MissionMarker.Kind.Activity, title)
+            };
+            m_spots.Add(spot);
+        }
+
+        void AddCollectible(string id, string poi, string title, string note, Vector2 offset)
+        {
+            var world = SalentoWorld.Instance;
+            var save = MissionManager.Instance?.Save;
+            if (!world.TryGetPoi(poi, out var p, out _)) return;
+            Vector3 wp = world.FindFreeSpot(p + new Vector3(offset.x, 0f, offset.y), 0.8f);
+            var c = new CollectibleSpot { id = id, poi = poi, title = title, note = note, offset = offset, worldPos = wp };
+            if (save == null || !save.IsCollected(id))
+                c.marker = MissionMarker.Create(wp, 1.2f, MissionMarker.Kind.Collectible, title);
+            m_collectibles.Add(c);
+        }
+
+        // ------------------------------------------------------------------ API per MissionManager (passo "bet")
+
+        public void OpenBettingForMission(int minStake, string prompt, Action<bool, int> onResolved)
+        {
+            m_missionBetMode = true;
+            m_missionMinStake = Mathf.Max(5, minStake);
+            m_missionPrompt = string.IsNullOrEmpty(prompt) ? "Gioca una schedina ai virtualini in sala slot!" : prompt;
+            m_missionBetDone = false;
+            m_missionBetCallback = onResolved;
+            m_openSpot = null;
+            m_betTab = 0;
+            m_stake = Mathf.Max(m_stake, m_missionMinStake);
+            ResetBetSim();
+            RollVirtualBoard();
+        }
+
+        public void CancelMissionBet()
+        {
+            m_missionBetMode = false;
+            m_missionBetDone = false;
+            m_missionBetCallback = null;
+            m_simRunning = false;
+        }
+
+        // ------------------------------------------------------------------ ciclo
+
+        void Update()
+        {
+            if (SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;
+            if (!m_built) BuildSpots();
+
+            var ped = Ped.Instance;
+            var mm = MissionManager.Instance;
+            if (ped == null || mm == null) return;
+
+            if (m_simRunning)
+                UpdateSimulation();
+
+            if (m_openSpot != null && !m_missionBetMode && !m_simRunning && Input.GetKeyDown(KeyCode.Escape))
+                ClosePanel();
+
+            // raccogli Tamburelli della Taranta automaticamente
+            Vector3 pp = ped.transform.position;
+            for (int i = 0; i < m_collectibles.Count; i++)
+            {
+                var c = m_collectibles[i];
+                if (c.marker == null) continue;
+                float dx = pp.x - c.worldPos.x, dz = pp.z - c.worldPos.z;
+                if (dx * dx + dz * dz < 2.8f * 2.8f)
+                {
+                    Destroy(c.marker.gameObject);
+                    c.marker = null;
+                    if (mm.Save.Collect(c.id, 200))
+                    {
+                        int count = mm.Save.collectibles.Count;
+                        int total = m_collectibles.Count;
+                        mm.ShowBigMessage($"TAMBURELLO TROVATO ({count}/{total})", $"+ € 200 — {c.title}");
+                        mm.ShowSubtitle(new DialogueLine { speaker = "Diario", text = c.note, duration = 6f });
+                        if (count >= total)
+                        {
+                            mm.Save.AddMoney(3000);
+                            mm.ShowBigMessage("TUTTI I TAMBURELLI TROVATI!", "+ € 3.000 — Maestro della Pizzica");
+                        }
+                    }
+                }
+            }
+
+            if (!IsOpen && mm.ActiveMission == null && !ped.IsDead)
+            {
+                NearbySpot = FindNearbySpot(pp);
+                if (NearbySpot != null && Input.GetKeyDown(interactKey))
+                {
+                    m_openSpot = NearbySpot;
+                    m_statusMsg = null;
+                    if (m_openSpot.type == ActivityType.Betting)
+                    {
+                        ResetBetSim();
+                        RollVirtualBoard();
+                    }
+                }
+            }
+            else
+            {
+                NearbySpot = null;
+            }
+        }
+
+        ActivitySpot FindNearbySpot(Vector3 pp)
+        {
+            float r2 = interactRadius * interactRadius;
+            for (int i = 0; i < m_spots.Count; i++)
+            {
+                var s = m_spots[i];
+                float dx = pp.x - s.worldPos.x, dz = pp.z - s.worldPos.z;
+                if (dx * dx + dz * dz <= r2) return s;
+            }
+            return null;
+        }
+
+        void ClosePanel()
+        {
+            m_openSpot = null;
+            m_simRunning = false;
+            m_statusMsg = null;
+        }
+
+        // ------------------------------------------------------------------ logica Sala Slot & Virtualini
+
+        void ResetBetSim()
+        {
+            m_simRunning = false;
+            m_simResolved = false;
+            m_simProgress = 0f;
+            m_simHomeGoals = m_simAwayGoals = 0;
+            m_simTicker = "";
+            for (int i = 0; i < 4; i++) m_racerPos[i] = 0f;
+            m_raceWinner = -1;
+        }
+
+        void RollVirtualBoard()
+        {
+            var used = new HashSet<int>();
+            for (int i = 0; i < m_matches.Length; i++)
+            {
+                int a = NextUnique(used, s_teams.Length);
+                int b = NextUnique(used, s_teams.Length);
+                float strength = UnityEngine.Random.Range(-0.35f, 0.35f);
+                float o1 = Mathf.Round(Mathf.Clamp(2.1f - strength * 1.4f, 1.4f, 3.8f) * 10f) / 10f;
+                float o2 = Mathf.Round(Mathf.Clamp(2.4f + strength * 1.4f, 1.5f, 4.2f) * 10f) / 10f;
+                float ox = Mathf.Round(UnityEngine.Random.Range(2.8f, 3.5f) * 10f) / 10f;
+                float ov = Mathf.Round(UnityEngine.Random.Range(1.7f, 2.3f) * 10f) / 10f;
+                float og = Mathf.Round(UnityEngine.Random.Range(1.6f, 2.2f) * 10f) / 10f;
+                m_matches[i] = new VirtualMatch
+                {
+                    home = s_teams[a], away = s_teams[b],
+                    odd1 = o1, oddX = ox, odd2 = o2, oddOver = ov, oddGoal = og
+                };
+            }
+            m_selectedMatch = 0;
+            m_selectedPick = 0;
+        }
+
+        static int NextUnique(HashSet<int> used, int max)
+        {
+            for (int k = 0; k < 40; k++)
+            {
+                int v = UnityEngine.Random.Range(0, max);
+                if (used.Add(v)) return v;
+            }
+            return 0;
+        }
+
+        void StartVirtualFootball()
+        {
+            var save = MissionManager.Instance.Save;
+            int stake = m_missionBetMode ? Mathf.Max(m_stake, m_missionMinStake) : m_stake;
+            if (!save.TrySpend(stake)) { SetStatus("Non hai abbastanza soldi per questa puntata!"); return; }
+
+            var m = m_matches[m_selectedMatch];
+            float p1 = 1f / m.odd1, px = 1f / m.oddX, p2 = 1f / m.odd2;
+            float sum = p1 + px + p2;
+            float r = UnityEngine.Random.value * sum;
+            int outcome = r < p1 ? 0 : (r < p1 + px ? 1 : 2);
+
+            if (outcome == 0) { m_simFinalHome = UnityEngine.Random.Range(1, 5); m_simFinalAway = UnityEngine.Random.Range(0, m_simFinalHome); }
+            else if (outcome == 1) { m_simFinalHome = m_simFinalAway = UnityEngine.Random.Range(0, 3); }
+            else { m_simFinalAway = UnityEngine.Random.Range(1, 5); m_simFinalHome = UnityEngine.Random.Range(0, m_simFinalAway); }
+
+            bool won;
+            float odd;
+            switch (m_selectedPick)
+            {
+                case 0: won = outcome == 0; odd = m.odd1; break;
+                case 1: won = outcome == 1; odd = m.oddX; break;
+                case 2: won = outcome == 2; odd = m.odd2; break;
+                case 3: won = (m_simFinalHome + m_simFinalAway) >= 3; odd = m.oddOver; break;
+                default: won = m_simFinalHome > 0 && m_simFinalAway > 0; odd = m.oddGoal; break;
+            }
+
+            m_simWon = won;
+            m_simPayout = won ? Mathf.RoundToInt(stake * odd) : 0;
+            m_simStake = stake;
+            m_simProgress = 0f;
+            m_simHomeGoals = m_simAwayGoals = 0;
+            m_simResolved = false;
+            m_simRunning = true;
+            m_simTicker = $"VIRTUALINO #{m_virtualRound} — Fischio d'inizio! {m.home} - {m.away}";
+        }
+
+        void StartSlotSpin()
+        {
+            var save = MissionManager.Instance.Save;
+            int stake = m_missionBetMode ? Mathf.Max(m_stake, m_missionMinStake) : m_stake;
+            if (!save.TrySpend(stake)) { SetStatus("Non hai abbastanza soldi per girare la slot!"); return; }
+
+            // estrazione pesata dei 3 rulli (i simboli rari escono meno)
+            float roll = UnityEngine.Random.value;
+            int payout = 0;
+            if (roll < 0.025f)
+            {
+                m_slotFinal[0] = m_slotFinal[1] = m_slotFinal[2] = 5; // 777 JACKPOT!
+                payout = stake * 25;
+            }
+            else if (roll < 0.08f)
+            {
+                m_slotFinal[0] = m_slotFinal[1] = m_slotFinal[2] = 4; // 3x TARANTA
+                payout = stake * 12;
+            }
+            else if (roll < 0.22f)
+            {
+                int sym = UnityEngine.Random.Range(0, 4);
+                m_slotFinal[0] = m_slotFinal[1] = m_slotFinal[2] = sym; // 3 uguali
+                payout = stake * (sym >= 2 ? 5 : 3);
+            }
+            else if (roll < 0.44f)
+            {
+                int sym = UnityEngine.Random.Range(0, 5);
+                int other = (sym + UnityEngine.Random.Range(1, 5)) % 5;
+                m_slotFinal[0] = sym; m_slotFinal[1] = sym; m_slotFinal[2] = other; // 2 uguali
+                payout = Mathf.RoundToInt(stake * 1.5f);
+            }
+            else
+            {
+                int a = UnityEngine.Random.Range(0, s_slotSymbols.Length);
+                int b = (a + UnityEngine.Random.Range(1, 3)) % s_slotSymbols.Length;
+                int c = (b + UnityEngine.Random.Range(1, 3)) % s_slotSymbols.Length;
+                m_slotFinal[0] = a; m_slotFinal[1] = b; m_slotFinal[2] = c;
+                payout = 0;
+            }
+
+            m_simStake = stake;
+            m_simPayout = payout;
+            m_simWon = payout > 0;
+            m_simProgress = 0f;
+            m_slotAnimTimer = 0f;
+            m_simResolved = false;
+            m_simRunning = true;
+            m_simTicker = "I rulli girano... incrocia le dita!";
+        }
+
+        void StartApetteBet()
+        {
+            var save = MissionManager.Instance.Save;
+            int stake = m_missionBetMode ? Mathf.Max(m_stake, m_missionMinStake) : m_stake;
+            if (!save.TrySpend(stake)) { SetStatus("Non hai abbastanza soldi per questa puntata!"); return; }
+
+            float sum = 0f;
+            for (int i = 0; i < 4; i++) sum += 1f / s_racerOdds[i];
+            float r = UnityEngine.Random.value * sum;
+            m_raceWinner = 3;
+            for (int i = 0; i < 4; i++)
+            {
+                float p = 1f / s_racerOdds[i];
+                if (r < p) { m_raceWinner = i; break; }
+                r -= p;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                m_racerPos[i] = 0f;
+                m_racerSpeed[i] = i == m_raceWinner ? 0.27f : UnityEngine.Random.Range(0.20f, 0.255f);
+            }
+            m_simWon = m_raceWinner == m_selectedRacer;
+            m_simPayout = m_simWon ? Mathf.RoundToInt(stake * s_racerOdds[m_selectedRacer]) : 0;
+            m_simStake = stake;
+            m_simProgress = 0f;
+            m_simResolved = false;
+            m_simRunning = true;
+            m_simTicker = "Virtualino Apette — Motori accesi... VIA!";
+        }
+
+        void UpdateSimulation()
+        {
+            if (m_betTab == 0)
+            {
+                m_simProgress += Time.deltaTime / 3.4f;
+                int minute = Mathf.Clamp(Mathf.FloorToInt(m_simProgress * 90f), 1, 90);
+                int hNow = Mathf.Min(m_simFinalHome, Mathf.FloorToInt(m_simProgress * (m_simFinalHome + 0.65f)));
+                int aNow = Mathf.Min(m_simFinalAway, Mathf.FloorToInt(m_simProgress * (m_simFinalAway + 0.45f)));
+                var m = m_matches[m_selectedMatch];
+                if (hNow > m_simHomeGoals)
+                {
+                    m_simHomeGoals = hNow;
+                    m_simTicker = $"{minute}' — GOOOL {m.home}! ({m_simHomeGoals}-{m_simAwayGoals})";
+                }
+                else if (aNow > m_simAwayGoals)
+                {
+                    m_simAwayGoals = aNow;
+                    m_simTicker = $"{minute}' — GOOOL {m.away}! ({m_simHomeGoals}-{m_simAwayGoals})";
+                }
+                else if (minute == 45)
+                {
+                    m_simTicker = $"45' — Intervallo virtualino: {m.home} {m_simHomeGoals} - {m_simAwayGoals} {m.away}";
+                }
+
+                if (m_simProgress >= 1f)
+                {
+                    m_simHomeGoals = m_simFinalHome;
+                    m_simAwayGoals = m_simFinalAway;
+                    m_virtualRound++;
+                    FinishSim($"Finale virtualino: {m.home} {m_simFinalHome} - {m_simFinalAway} {m.away}");
+                }
+            }
+            else if (m_betTab == 1)
+            {
+                m_simProgress += Time.deltaTime;
+                m_slotAnimTimer += Time.deltaTime;
+                if (m_slotAnimTimer >= 0.08f)
+                {
+                    m_slotAnimTimer = 0f;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float stopAt = 0.85f + i * 0.65f;
+                        m_slotDisplay[i] = m_simProgress >= stopAt
+                            ? m_slotFinal[i]
+                            : (m_slotDisplay[i] + 1) % s_slotSymbols.Length;
+                    }
+                }
+                if (m_simProgress >= 2.35f)
+                {
+                    for (int i = 0; i < 3; i++) m_slotDisplay[i] = m_slotFinal[i];
+                    string combo = $"{s_slotSymbols[m_slotFinal[0]]} · {s_slotSymbols[m_slotFinal[1]]} · {s_slotSymbols[m_slotFinal[2]]}";
+                    FinishSim($"Slot [{combo}]");
+                }
+            }
+            else if (m_betTab == 2)
+            {
+                m_simProgress += Time.deltaTime;
+                int leader = 0;
+                for (int i = 0; i < 4; i++)
+                {
+                    float jitter = Mathf.Sin(m_simProgress * (3.5f + i) + i * 2f) * 0.04f;
+                    m_racerPos[i] = Mathf.Clamp01(m_racerPos[i] + (m_racerSpeed[i] + jitter) * Time.deltaTime);
+                    if (m_racerPos[i] > m_racerPos[leader]) leader = i;
+                }
+                m_simTicker = $"In testa: {s_racers[leader]}!";
+                if (m_racerPos[m_raceWinner] >= 1f || m_simProgress > 4.2f)
+                {
+                    m_racerPos[m_raceWinner] = 1f;
+                    FinishSim($"Traguardo! Vince {s_racers[m_raceWinner]}!");
+                }
+            }
+        }
+
+        void FinishSim(string headline)
+        {
+            m_simRunning = false;
+            m_simResolved = true;
+            MissionManager.Instance.Save.RecordBet(m_simStake, m_simPayout);
+            m_simTicker = m_simWon
+                ? $"{headline} — CASSA! + € {m_simPayout:N0}"
+                : $"{headline} — Persa (- € {m_simStake:N0})";
+            if (m_missionBetMode) m_missionBetDone = true;
+        }
+
+        void SetStatus(string msg)
+        {
+            m_statusMsg = msg;
+            m_statusUntil = Time.time + 3.5f;
+        }
+
+        // ------------------------------------------------------------------ interfaccia IMGUI
+
+        void InitStyles()
+        {
+            if (m_boxTitle != null) return;
+            m_boxTitle = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
+            m_boxTitle.normal.textColor = new Color(1f, 0.85f, 0.25f);
+            m_header = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, richText = true, wordWrap = true };
+            m_header.normal.textColor = Color.white;
+            m_label = new GUIStyle(GUI.skin.label) { fontSize = 15, richText = true, wordWrap = true };
+            m_label.normal.textColor = Color.white;
+            m_small = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Italic, richText = true, wordWrap = true };
+            m_small.normal.textColor = new Color(0.85f, 0.88f, 0.92f);
+            m_center = new GUIStyle(GUI.skin.label) { fontSize = 19, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true, wordWrap = true };
+            m_center.normal.textColor = Color.white;
+            m_button = new GUIStyle(GUI.skin.button) { fontSize = 14, fontStyle = FontStyle.Bold, richText = true };
+        }
+
+        void OnGUI()
+        {
+            var mm = MissionManager.Instance;
+            if (mm == null || SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;
+            InitStyles();
+
+            float W = Screen.width, H = Screen.height;
+
+            if (NearbySpot != null && !IsOpen && mm.NearbyAvailableMission == null)
+            {
+                string sub = NearbySpot.type switch
+                {
+                    ActivityType.Betting => "Gioca ai virtualini di calcio, alle slot o alle Apette",
+                    ActivityType.Food => "Mangia e ricarica la vita",
+                    ActivityType.Weapons => "Attrezzi e difesa personale",
+                    _ => "Ripara o noleggia un veicolo"
+                };
+                DrawShadow(new Rect(W * 0.2f, H * 0.62f, W * 0.6f, 68),
+                    $"<color=#d8a6ff><b>{NearbySpot.title}</b></color> — {sub}\nPremi <b>{interactKey}</b> per entrare", m_center);
+            }
+
+            if (!IsOpen) return;
+
+            float pw = Mathf.Min(740f, W * 0.86f);
+            float ph = Mathf.Min(560f, H * 0.86f);
+            var rect = new Rect((W - pw) * 0.5f, (H - ph) * 0.5f, pw, ph);
+            GUI.Box(rect, "");
+            GUI.Box(rect, "");
+
+            GUILayout.BeginArea(new Rect(rect.x + 18, rect.y + 14, rect.width - 36, rect.height - 28));
+            if (m_missionBetMode || (m_openSpot != null && m_openSpot.type == ActivityType.Betting))
+                DrawBettingUI(mm.Save);
+            else if (m_openSpot.type == ActivityType.Food)
+                DrawFoodUI(mm.Save);
+            else if (m_openSpot.type == ActivityType.Weapons)
+                DrawWeaponsUI(mm.Save);
+            else
+                DrawGarageUI(mm.Save);
+
+            if (!string.IsNullOrEmpty(m_statusMsg) && Time.time < m_statusUntil)
+            {
+                GUILayout.Space(4);
+                GUILayout.Label($"<color=#ffd24d>{m_statusMsg}</color>", m_center);
+            }
+
+            GUILayout.FlexibleSpace();
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"Portafoglio: <b><color=#7CFC00>€ {mm.Save.money:N0}</color></b>", m_header);
+            GUILayout.FlexibleSpace();
+            if (m_missionBetMode)
+            {
+                if (m_missionBetDone && GUILayout.Button("Continua missione →", m_button, GUILayout.Width(210), GUILayout.Height(34)))
+                {
+                    var cb = m_missionBetCallback;
+                    bool won = m_simWon;
+                    int pay = m_simPayout;
+                    m_missionBetMode = false;
+                    m_missionBetCallback = null;
+                    cb?.Invoke(won, pay);
+                }
+            }
+            else if (!m_simRunning && GUILayout.Button("Esci [Esc]", m_button, GUILayout.Width(130), GUILayout.Height(32)))
+            {
+                ClosePanel();
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.EndArea();
+        }
+
+        // ---- UI Sala Slot & Virtualini ----
+
+        void DrawBettingUI(SalentoSave save)
+        {
+            GUILayout.Label("SALA SLOT SALENTOBET — SLOT & VIRTUALINI", m_boxTitle);
+            if (m_missionBetMode)
+                GUILayout.Label($"<color=#9fd8ff><b>MISSIONE:</b> {m_missionPrompt} (puntata minima € {m_missionMinStake})</color>", m_center);
+            else
+                GUILayout.Label($"Giocate: {save.betsPlaced}  ·  Vinte: {save.betsWon}  ·  Bilancio: {(save.totalBetProfit >= 0 ? "+" : "")}€ {save.totalBetProfit:N0}", m_small);
+
+            GUILayout.Space(8);
+            GUI.enabled = !m_simRunning;
+            GUILayout.BeginHorizontal();
+            if (TabButton("Virtualini (Calcio)", m_betTab == 0)) { m_betTab = 0; ResetBetSim(); }
+            if (TabButton("Slot Machine", m_betTab == 1)) { m_betTab = 1; ResetBetSim(); }
+            if (TabButton("Virtualini Apette", m_betTab == 2)) { m_betTab = 2; ResetBetSim(); }
+            GUILayout.EndHorizontal();
+            GUI.enabled = true;
+
+            GUILayout.Space(10);
+
+            if (m_betTab == 0) DrawVirtualiniTab();
+            else if (m_betTab == 1) DrawSlotMachineTab();
+            else DrawApetteTab();
+
+            if (!string.IsNullOrEmpty(m_simTicker))
+            {
+                GUILayout.Space(8);
+                string col = m_simResolved ? (m_simWon ? "#7CFC00" : "#ff7b7b") : "#ffd24d";
+                GUILayout.Label($"<color={col}>{m_simTicker}</color>", m_center);
+            }
+        }
+
+        void DrawVirtualiniTab()
+        {
+            GUILayout.Label($"<b>VIRTUALINI — Giornata #{m_virtualRound}</b>  <color=#cccccc>(1 Casa · X Pari · 2 Ospite · OV Over 2.5 · GG Gol)</color>", m_label);
+            GUILayout.Space(4);
+            GUI.enabled = !m_simRunning;
+            for (int i = 0; i < m_matches.Length; i++)
+            {
+                var m = m_matches[i];
+                GUILayout.BeginHorizontal();
+                string prefix = i == m_selectedMatch ? "<color=#ffd24d>▶ </color>" : "   ";
+                GUILayout.Label($"{prefix}<b>{m.home}</b> - <b>{m.away}</b>", m_label, GUILayout.Width(250));
+                PickBtn(i, 0, $"1 {m.odd1:0.0}");
+                PickBtn(i, 1, $"X {m.oddX:0.0}");
+                PickBtn(i, 2, $"2 {m.odd2:0.0}");
+                PickBtn(i, 3, $"OV {m.oddOver:0.0}");
+                PickBtn(i, 4, $"GG {m.oddGoal:0.0}");
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Space(8);
+            DrawStakeRow();
+            GUILayout.Space(8);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Prossimi virtualini", m_button, GUILayout.Width(175), GUILayout.Height(34)))
+            {
+                ResetBetSim();
+                RollVirtualBoard();
+            }
+            GUILayout.FlexibleSpace();
+            var sel = m_matches[m_selectedMatch];
+            float odd = m_selectedPick switch
+            {
+                0 => sel.odd1, 1 => sel.oddX, 2 => sel.odd2, 3 => sel.oddOver, _ => sel.oddGoal
+            };
+            int pot = Mathf.RoundToInt(m_stake * odd);
+            if (GUILayout.Button($"Gioca virtualino € {m_stake} (vinci € {pot})", m_button, GUILayout.Width(340), GUILayout.Height(34)))
+                StartVirtualFootball();
+            GUILayout.EndHorizontal();
+            GUI.enabled = true;
+
+            if (m_simRunning || m_simResolved)
+            {
+                GUILayout.Space(6);
+                int min = Mathf.Clamp(Mathf.RoundToInt(m_simProgress * 90f), 0, 90);
+                GUILayout.Box($"<b><color=#ffd24d>[LIVE]</color>  {sel.home}  {m_simHomeGoals} - {m_simAwayGoals}  {sel.away}</b>   ({min}')", m_center, GUILayout.Height(36));
+            }
+        }
+
+        void PickBtn(int matchIdx, int pick, string label)
+        {
+            bool active = m_selectedMatch == matchIdx && m_selectedPick == pick;
+            string txt = active ? $"<color=#ffd24d>[{label}]</color>" : label;
+            if (GUILayout.Button(txt, m_button, GUILayout.Height(28)))
+            {
+                m_selectedMatch = matchIdx;
+                m_selectedPick = pick;
+            }
+        }
+
+        void DrawSlotMachineTab()
+        {
+            GUILayout.Label("<b>SLOT «LA TARANTA D'ORO»</b> — 3 simboli uguali = grande vincita, 2 uguali = 1.5x!", m_label);
+            GUILayout.Label("777 = 25x (JACKPOT!) · TARANTA = 12x · PASTICCIOTTO / TAMBURELLO = 5x · LIMONE / CAMPANA = 3x", m_small);
+            GUILayout.Space(12);
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < 3; i++)
+            {
+                string sym = s_slotSymbols[m_slotDisplay[i]];
+                string col = sym == "777" ? "#ff5555" : sym == "TARANTA" ? "#ffd24d" : "#9fd8ff";
+                GUILayout.Box($"\n<color={col}><b>{sym}</b></color>\n", m_center, GUILayout.Height(80));
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.Space(10);
+            GUI.enabled = !m_simRunning;
+            DrawStakeRow();
+            GUILayout.Space(10);
+            if (GUILayout.Button($"GIRA LA SLOT (€ {m_stake})", m_button, GUILayout.Height(40)))
+                StartSlotSpin();
+            GUI.enabled = true;
+        }
+
+        void DrawApetteTab()
+        {
+            GUILayout.Label("<b>VIRTUALINI APETTE</b> — Scegli il pilota sulla schermata della sala:", m_label);
+            GUILayout.Space(4);
+            GUI.enabled = !m_simRunning;
+            for (int i = 0; i < 4; i++)
+            {
+                GUILayout.BeginHorizontal();
+                bool sel = i == m_selectedRacer;
+                string btn = sel ? $"<color=#ffd24d>▶ {s_racers[i]} ({s_racerOdds[i]:0.0}x)</color>" : $"{s_racers[i]} ({s_racerOdds[i]:0.0}x)";
+                if (GUILayout.Button(btn, m_button, GUILayout.Width(280), GUILayout.Height(28)))
+                    m_selectedRacer = i;
+
+                int blocks = Mathf.RoundToInt(m_racerPos[i] * 22f);
+                string track = new string('=', blocks) + "▶" + new string('.', Mathf.Max(0, 22 - blocks)) + "|";
+                GUILayout.Label($"<color=#9fd8ff>{track}</color>", m_label);
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Space(8);
+            DrawStakeRow();
+            GUILayout.Space(8);
+            int pot = Mathf.RoundToInt(m_stake * s_racerOdds[m_selectedRacer]);
+            if (GUILayout.Button($"Punta € {m_stake} su {s_racers[m_selectedRacer]} (vinci € {pot})", m_button, GUILayout.Height(36)))
+                StartApetteBet();
+            GUI.enabled = true;
+        }
+
+        void DrawStakeRow()
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Puntata:", m_label, GUILayout.Width(72));
+            for (int i = 0; i < s_stakes.Length; i++)
+            {
+                int v = s_stakes[i];
+                if (m_missionBetMode && v < m_missionMinStake) continue;
+                string txt = m_stake == v ? $"<color=#ffd24d>[€{v}]</color>" : $"€{v}";
+                if (GUILayout.Button(txt, m_button, GUILayout.Height(28))) m_stake = v;
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        // ---- UI Pasticceria & Bar ----
+
+        void DrawFoodUI(SalentoSave save)
+        {
+            GUILayout.Label(m_openSpot.title.ToUpperInvariant(), m_boxTitle);
+            GUILayout.Label("Sapori veri del Salento — mangia per recuperare vita (e col caffè in ghiaccio corri più veloce!).", m_small);
+            GUILayout.Space(10);
+
+            var ped = Ped.Instance;
+            FoodRow(save, ped, "Pasticciotto caldo De Paolis", "Crema calda, pasta frolla (+35 Vita)", 5, 35, false, true);
+            FoodRow(save, ped, "Caffè Quinta in ghiaccio", "Con latte di mandorla (+25 Vita + 30s scatto veloce!)", 4, 25, true, false);
+            FoodRow(save, ped, "Rustico leccese", "Sfoglia, besciamella e pomodoro (+50 Vita)", 6, 50, false, false);
+            FoodRow(save, ped, "Birra Ruffo ghiacciata", "Na Ruffo e passa la calura (+20 Vita)", 5, 20, false, false);
+            FoodRow(save, ped, "Pranzo completo salentino", "Orecchiette, ciceri e tria, dolce (Vita al 100%)", 15, 200, false, false);
+
+            GUILayout.Space(10);
+            if (ped != null)
+                GUILayout.Label($"Vita attuale: <b>{Mathf.CeilToInt(ped.Health)} / {Mathf.CeilToInt(ped.MaxHealth)}</b>  ·  Pasticciotti mangiati: <b>{save.pasticciottiEaten}</b>", m_label);
+        }
+
+        void FoodRow(SalentoSave save, Ped ped, string name, string desc, int cost, float heal, bool caffeine, bool pasticciotto)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"<b>{name}</b> — <color=#cccccc>{desc}</color>", m_label);
+            if (GUILayout.Button($"€ {cost}", m_button, GUILayout.Width(90), GUILayout.Height(30)))
+            {
+                if (!save.TrySpend(cost)) { SetStatus("Non hai abbastanza soldi!"); return; }
+                if (ped != null)
+                {
+                    ped.Health = Mathf.Min(ped.MaxHealth, ped.Health + heal);
+                    if (caffeine)
+                    {
+                        var pc = ped.GetComponent<PlayerController>();
+                        if (pc != null) pc.speedBoostUntil = Time.time + 30f;
+                    }
+                }
+                if (pasticciotto) { save.pasticciottiEaten++; save.Store(); }
+                SetStatus(caffeine ? "Caffè in ghiaccio bevuto! Scatto veloce per 30 secondi!" : $"{name} gustato! Vita: {Mathf.CeilToInt(ped.Health)}");
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.Space(4);
+        }
+
+        // ---- UI Ferramenta / Armeria ----
+
+        void DrawWeaponsUI(SalentoSave save)
+        {
+            GUILayout.Label(m_openSpot.title.ToUpperInvariant(), m_boxTitle);
+            GUILayout.Label("Quello che compri resta tuo: puoi tornare qui a cambiarlo gratis quando vuoi.", m_small);
+            GUILayout.Space(10);
+
+            var ped = Ped.Instance;
+            WeaponRow(save, ped, 0, "Pugni", "Sempre pronti", 0);
+            WeaponRow(save, ped, 336, "Mazza", "Colpo secco da vicino (25 danni)", 50);
+            WeaponRow(save, ped, 346, "Pistola", "Precisa, media distanza (20 danni)", 250);
+            WeaponRow(save, ped, 350, "Doppietta", "Micidiale a corto raggio (55 danni)", 600);
+            WeaponRow(save, ped, 352, "Mitraglietta", "Raffica rapidissima (9 danni/colpo)", 1200);
+            WeaponRow(save, ped, 357, "Fucile da caccia", "Lunga distanza, altissimo danno (70 danni)", 1500);
+
+            GUILayout.Space(8);
+            GUILayout.BeginHorizontal();
+            bool hasArmor = save.maxHealthBonus >= 50;
+            GUILayout.Label("<b>Giubbotto rinforzato</b> — <color=#cccccc>Porta la Vita massima a 150 e ti cura al massimo</color>", m_label);
+            if (GUILayout.Button(hasArmor ? "Ricarica € 100" : "€ 300", m_button, GUILayout.Width(145), GUILayout.Height(30)))
+            {
+                int price = hasArmor ? 100 : 300;
+                if (!save.TrySpend(price)) { SetStatus("Non hai abbastanza soldi!"); return; }
+                save.maxHealthBonus = 50;
+                save.Store();
+                if (ped != null) { ped.MaxHealth = 150f; ped.Health = 150f; }
+                SetStatus("Giubbotto indossato! Vita 150 / 150.");
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        void WeaponRow(SalentoSave save, Ped ped, int id, string name, string desc, int cost)
+        {
+            bool owned = save.HasWeapon(id);
+            bool equipped = ped != null && ped.Weapon == id;
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"<b>{name}</b> — <color=#cccccc>{desc}</color>", m_label);
+            string btn = equipped ? "<color=#7CFC00>Equipaggiata</color>" : owned ? "Equipaggia" : $"Compra € {cost}";
+            if (GUILayout.Button(btn, m_button, GUILayout.Width(145), GUILayout.Height(28)) && !equipped)
+            {
+                if (!owned)
+                {
+                    if (!save.TrySpend(cost)) { SetStatus("Non hai abbastanza soldi!"); return; }
+                    save.OwnWeapon(id);
+                }
+                if (ped != null) ped.Weapon = id;
+                SetStatus($"Hai equipaggiato: {name}");
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.Space(3);
+        }
+
+        // ---- UI Officina & Garage ----
+
+        void DrawGarageUI(SalentoSave save)
+        {
+            GUILayout.Label(m_openSpot.title.ToUpperInvariant(), m_boxTitle);
+            GUILayout.Label("Ripara la tua auto o scegli un mezzo salentino pronto davanti all'officina.", m_small);
+            GUILayout.Space(8);
+
+            var ped = Ped.Instance;
+            Car nearest = FindNearestCar(ped != null ? ped.transform.position : m_openSpot.worldPos, 16f);
+            GUILayout.BeginHorizontal();
+            string carInfo = nearest != null
+                ? $"<b>Ripara {VehicleCatalog.GetName(nearest.Model) ?? "veicolo vicino"}</b> (stato {Mathf.RoundToInt(nearest.Health / 10f)}%)"
+                : "<b>Ripara veicolo vicino</b> — <color=#aaaaaa>Porta un'auto qui davanti</color>";
+            GUILayout.Label(carInfo, m_label);
+            GUI.enabled = nearest != null && nearest.Health < 995f;
+            if (GUILayout.Button("Ripara € 40", m_button, GUILayout.Width(135), GUILayout.Height(30)))
+            {
+                if (!save.TrySpend(40)) { SetStatus("Servono € 40!"); }
+                else { nearest.Health = 1000f; SetStatus("Come nuova! Don Mimmo ha fatto il miracolo."); }
+            }
+            GUI.enabled = true;
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(10);
+            GUILayout.Label("<b>Noleggio mezzi salentini:</b>", m_header);
+            GarageVehicleRow(save, 462, "Piaggo Vespetta 125", "Agile nei vicoli del centro", 25);
+            GarageVehicleRow(save, 600, "Piaggo Apetta Car", "Tre ruote, mille storie", 35);
+            GarageVehicleRow(save, 410, "Fiet Pandora", "La macchina di casa, va ovunque", 50);
+            GarageVehicleRow(save, 516, "Alfa Remo 157", "Veloce sulle statali", 120);
+            GarageVehicleRow(save, 531, "Lamborghina Trattore R1", "Lento ma inarrestabile", 180);
+            GarageVehicleRow(save, 521, "Ducatti Monstro", "Moto sportiva per la litoranea", 200);
+            GarageVehicleRow(save, 580, "Maserotti Cinqueporte", "Lusso puro in Piazza San Pietro", 450);
+        }
+
+        void GarageVehicleRow(SalentoSave save, int model, string name, string desc, int cost)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"<b>{name}</b> — <color=#cccccc>{desc}</color>", m_label);
+            if (GUILayout.Button($"€ {cost}", m_button, GUILayout.Width(110), GUILayout.Height(26)))
+            {
+                if (!save.TrySpend(cost)) { SetStatus("Non hai abbastanza soldi!"); return; }
+                Vector3 sp = SalentoWorld.Instance.FindFreeSpot(m_openSpot.worldPos + new Vector3(0f, 0f, 5f), 2.5f);
+                Car.Create(model, sp + Vector3.up * 0.4f, Quaternion.identity);
+                SetStatus($"{name} pronta qui fuori! Premi F per salire.");
+                ClosePanel();
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.Space(2);
+        }
+
+        static Car FindNearestCar(Vector3 pos, float maxDist)
+        {
+            Car best = null;
+            float bestD = maxDist;
+            for (int i = 0; i < Car.All.Count; i++)
+            {
+                var c = Car.All[i];
+                if (c == null || c.IsWrecked) continue;
+                float d = Vector3.Distance(c.transform.position, pos);
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            return best;
+        }
+
+        bool TabButton(string text, bool active) =>
+            GUILayout.Button(active ? $"<color=#ffd24d>[ {text} ]</color>" : text, m_button, GUILayout.Height(30));
+
+        static void DrawShadow(Rect r, string text, GUIStyle style)
+        {
+            var c = style.normal.textColor;
+            style.normal.textColor = new Color(0, 0, 0, 0.85f);
+            GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), text, style);
+            style.normal.textColor = c;
+            GUI.Label(r, text, style);
+        }
+    }
+}

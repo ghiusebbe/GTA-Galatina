@@ -1,0 +1,148 @@
+{
+  "id": "c3_03_vendetta_ragno",
+  "chapter": 3,
+  "title": "La vendetta del Ragno",
+  "dialectTitle": "La vendetta de lu Ragnu",
+  "giver": "Zio Cosimo",
+  "startPoi": "galatina_piazza",
+  "startOffset": {
+    "x": 0,
+    "y": -6
+  },
+  "requires": [
+    "c3_02_il_prestanome"
+  ],
+  "summary": "Furioso per il furto a Lecce, Spada manda una squadra armata in Piazza San Pietro contro la pasticceria di famiglia. Difendi zio Cosimo e Galatina!",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 21,
+      "minute": 15
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo",
+      "poi": "galatina_pasticceria",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -5,
+        "y": 0
+      },
+      "heading": 270,
+      "mustSurvive": true,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Uccio! Hannu telefonatu: dicenu ca stanotte brucianu la pasticceria! Suntu già in piazza!",
+          "it": "Uccio! Hanno telefonato: dicono che stanotte bruciano la pasticceria! Sono già in piazza!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zio, stai dietro a mie. Nessunu tocca la pasticceria nostra!",
+          "it": "Zio, stai dietro di me. Nessuno tocca la nostra pasticceria!"
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 350
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ondata1",
+      "poi": "galatina_piazza",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": -6,
+        "y": 14
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "ondata1",
+      "text": "Respingi la prima squadra in Piazza San Pietro"
+    },
+    {
+      "type": "heal",
+      "amount": 60
+    },
+    {
+      "type": "message",
+      "text": "Arriva il capo-squadra di Spada!",
+      "seconds": 2
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ondata2",
+      "poi": "galatina_pupa",
+      "count": 5,
+      "behaviour": "hostile",
+      "weapon": 352,
+      "offset": {
+        "x": 6,
+        "y": 0
+      },
+      "heading": 90,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "ondata2",
+      "text": "Elimina i rinforzi di Spada davanti alla piazza"
+    },
+    {
+      "type": "goto",
+      "text": "Controlla che zio Cosimo stia bene",
+      "poi": "galatina_pasticceria",
+      "radius": 6,
+      "offset": {
+        "x": -5,
+        "y": 0
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Sta me tremanu le gambe, ma simu vivi... e la pasticceria ete ancora in piedi.",
+          "it": "Mi stanno tremando le gambe, ma siamo vivi... e la pasticceria è ancora in piedi."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Guarda ce tenìa in tasca lu capu loro: na ricevuta de lu portu de Gallipoli. 'Mesciu Ninu'.",
+          "it": "Guarda cosa aveva in tasca il loro capo: una ricevuta del porto di Gallipoli. 'Mesciu Ninu'."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Va' a Caddhripuli, Uccio. Chiudi sta storia na fiata pe' tutte. E stai attentu, fiju miu.",
+          "it": "Vai a Gallipoli, Uccio. Chiudi questa storia una volta per tutte. E stai attento, figlio mio."
+        }
+      ]
+    }
+  ],
+  "reward": 1800,
+  "outro": "Fine del Capitolo 3. Galatina ha resistito al morso del ragno. La strada porta allo Ionio: Gallipoli."
+}

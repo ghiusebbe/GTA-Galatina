@@ -22,7 +22,7 @@ namespace Salento.Missions
     {
         /// <summary>
         /// dialogue, goto, spawnVehicle, enterVehicle, deliver, spawnPeds, killAll, protect, escape,
-        /// wait, timer, clearTimer, setHour, giveWeapon, despawn, message
+        /// wait, timer, clearTimer, setHour, giveWeapon, despawn, message, bet, heal
         /// </summary>
         public string type;
         /// <summary>Obiettivo mostrato in alto sullo schermo.</summary>
@@ -52,6 +52,9 @@ namespace Salento.Missions
         public float seconds;
         public int hour = -1;
         public int minute;
+        /// <summary>Per bet: puntata minima richiesta (es. 20 €). Per heal: punti vita da ripristinare (0 = pieno).</summary>
+        public int minStake;
+        public int amount;
 
         public List<DialogueLine> lines = new List<DialogueLine>();
     }

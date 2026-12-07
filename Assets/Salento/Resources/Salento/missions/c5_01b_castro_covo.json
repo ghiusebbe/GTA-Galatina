@@ -1,0 +1,145 @@
+{
+  "id": "c5_01b_castro_covo",
+  "chapter": 5,
+  "title": "La grotta del tesoro",
+  "dialectTitle": "La grotta de Castru",
+  "giver": "Mesciu Ninu",
+  "startPoi": "otranto_porto",
+  "startOffset": {
+    "x": -6,
+    "y": -10
+  },
+  "requires": [
+    "c5_01_otranto"
+  ],
+  "summary": "Prima di fuggire a Leuca, gli uomini di Spada stanno spostando l'ultima cassa di documenti compromettenti dalla Grotta Zinzulusa a Castro. Intercettali!",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 6,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "otranto_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": -8
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 32
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Prima ca parti cu la macchina de le prove, sienti: i pescatori de Castru hannu vistu nu furgone de Spada a la Grotta Zinzulusa.",
+          "it": "Prima che parti con la macchina delle prove, senti: i pescatori di Castro hanno visto un furgone di Spada alla Grotta Zinzulusa."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Lì dintra tenenu li conti de le società finte e li nomi de li complici. Ci le piji, Spada nu se salva mancu cu dieci avvocati!",
+          "it": "Lì dentro tengono i conti delle società finte e i nomi dei complici. Se le prendi, Spada non si salva neanche con dieci avvocati!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "berlina_castro",
+      "poi": "otranto_porto",
+      "model": 516,
+      "offset": {
+        "x": -10,
+        "y": -14
+      },
+      "heading": 180,
+      "mustSurvive": false
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "berlina_castro",
+      "text": "Sali sull'Alfa Remo verso Castro"
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi la Grotta Zinzulusa a Castro",
+      "poi": "castro_grotta",
+      "radius": 24,
+      "offset": {
+        "x": -10,
+        "y": -12
+      }
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guardie_grotta",
+      "poi": "castro_grotta",
+      "count": 5,
+      "behaviour": "hostile",
+      "weapon": 350,
+      "offset": {
+        "x": 0,
+        "y": -6
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "guardie_grotta",
+      "text": "Elimina gli uomini di Spada davanti alla Grotta Zinzulusa"
+    },
+    {
+      "type": "goto",
+      "text": "Recupera la cassa dei documenti",
+      "poi": "castro_grotta",
+      "radius": 4,
+      "offset": {
+        "x": 0,
+        "y": -2
+      }
+    },
+    {
+      "type": "message",
+      "text": "Hai recuperato i documenti di Castro!",
+      "seconds": 2.5
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Ottimo lavoro, Uccio! Torna al porto di Otranto: l'auto con tutte le prove è pronta per la corsa finale fino a Leuca."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Torna al Porto di Otranto",
+      "poi": "otranto_porto",
+      "radius": 18,
+      "offset": {
+        "x": 0,
+        "y": -12
+      }
+    }
+  ],
+  "reward": 2600,
+  "outro": "Tutte le prove sono al sicuro. Ora resta solo la corsa sulla litoranea verso la fine della terra."
+}

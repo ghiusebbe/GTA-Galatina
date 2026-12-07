@@ -13,13 +13,65 @@ namespace Salento.Missions
         public List<string> completed = new List<string>();
         public int money = 50;
 
+        // attività, negozi e collezionabili
+        public int betsPlaced;
+        public int betsWon;
+        public int totalBetProfit;
+        public int pasticciottiEaten;
+        public int maxHealthBonus;
+        public List<int> ownedWeapons = new List<int>();
+        public List<string> collectibles = new List<string>();
+
         public bool IsCompleted(string id) => completed.Contains(id);
+        public bool HasWeapon(int weaponId) => weaponId == 0 || (ownedWeapons != null && ownedWeapons.Contains(weaponId));
+        public bool IsCollected(string id) => collectibles != null && collectibles.Contains(id);
 
         public void Complete(string id, int reward)
         {
             if (!completed.Contains(id)) completed.Add(id);
             money += reward;
             Store();
+        }
+
+        public bool TrySpend(int amount)
+        {
+            if (amount < 0 || money < amount) return false;
+            money -= amount;
+            Store();
+            return true;
+        }
+
+        public void AddMoney(int amount)
+        {
+            money = Mathf.Max(0, money + amount);
+            Store();
+        }
+
+        public void RecordBet(int stake, int payout)
+        {
+            betsPlaced++;
+            if (payout > 0) betsWon++;
+            totalBetProfit += payout - stake;
+            if (payout > 0) money += payout;
+            Store();
+        }
+
+        public void OwnWeapon(int weaponId)
+        {
+            if (ownedWeapons == null) ownedWeapons = new List<int>();
+            if (weaponId > 0 && !ownedWeapons.Contains(weaponId))
+                ownedWeapons.Add(weaponId);
+            Store();
+        }
+
+        public bool Collect(string id, int reward)
+        {
+            if (collectibles == null) collectibles = new List<string>();
+            if (collectibles.Contains(id)) return false;
+            collectibles.Add(id);
+            money += reward;
+            Store();
+            return true;
         }
 
         public void Store()
@@ -32,7 +84,14 @@ namespace Salento.Missions
         {
             var json = PlayerPrefs.GetString(Key, "");
             if (string.IsNullOrEmpty(json)) return new SalentoSave();
-            try { return JsonUtility.FromJson<SalentoSave>(json) ?? new SalentoSave(); }
+            try
+            {
+                var s = JsonUtility.FromJson<SalentoSave>(json) ?? new SalentoSave();
+                if (s.completed == null) s.completed = new List<string>();
+                if (s.ownedWeapons == null) s.ownedWeapons = new List<int>();
+                if (s.collectibles == null) s.collectibles = new List<string>();
+                return s;
+            }
             catch { return new SalentoSave(); }
         }
 

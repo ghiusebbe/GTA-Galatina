@@ -1,0 +1,114 @@
+{
+  "id": "s_maglie_mercato",
+  "chapter": 0,
+  "title": "Il furgone di Maglie",
+  "dialectTitle": "Lu furgone de Maje",
+  "giver": "Mesciu Pippi",
+  "startPoi": "maglie_piazza",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "A un artigiano di Maglie hanno rubato il furgone pieno di merce per il mercato. Trova i ladri, cacciali e riporta il Ducatone in Piazza Aldo Moro.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "pippi",
+      "poi": "maglie_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 270,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Pippi",
+          "text": "Carusu, aiutame! Tre delinquenti m'hannu rrubbatu lu Ducatone cu tutta la merce de lu mercatu!",
+          "it": "Ragazzo, aiutami! Tre delinquenti mi hanno rubato il Ducatone con tutta la merce del mercato!"
+        },
+        {
+          "speaker": "Mesciu Pippi",
+          "text": "Li hannu visti vicinu a Via San Giuseppe. Ci me lu riporti, te pagu bene!",
+          "it": "Li hanno visti vicino a Via San Giuseppe. Se me lo riporti, ti pago bene!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "ducatone_pippi",
+      "poi": "maglie_scommesse",
+      "model": 418,
+      "offset": {
+        "x": -8,
+        "y": 8
+      },
+      "heading": 180,
+      "mustSurvive": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ladri_maglie",
+      "poi": "maglie_scommesse",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 336,
+      "offset": {
+        "x": -8,
+        "y": 4
+      },
+      "heading": 0,
+      "models": [
+        124,
+        125,
+        126
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
+      "type": "killAll",
+      "tag": "ladri_maglie",
+      "text": "Caccia i ladri attorno al furgone"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "ducatone_pippi",
+      "text": "Sali sul Fiet Ducatone di Mesciu Pippi"
+    },
+    {
+      "type": "deliver",
+      "text": "Riporta il furgone in Piazza Aldo Moro",
+      "poi": "maglie_piazza",
+      "radius": 12,
+      "offset": {
+        "x": 0,
+        "y": -6
+      },
+      "vehicleTag": "ducatone_pippi"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Pippi",
+          "text": "Lu furgone miu! Senza nu graffiu! Grazie davvero, Maje nu se scorda de ci aiuta!",
+          "it": "Il mio furgone! Senza un graffio! Grazie davvero, Maglie non si dimentica di chi aiuta!"
+        }
+      ]
+    }
+  ],
+  "reward": 350,
+  "outro": "Mesciu Pippi è tornato al mercato col sorriso. Maglie ti ringrazia."
+}

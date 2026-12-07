@@ -1,0 +1,95 @@
+{
+  "id": "s_sancataldo_corsa",
+  "chapter": 0,
+  "title": "Volata a San Cataldo",
+  "dialectTitle": "La cursa a lu mare",
+  "giver": "Totò lu Vespista",
+  "startPoi": "lecce_porta_napoli",
+  "startOffset": {
+    "x": 6,
+    "y": -10
+  },
+  "requires": [
+    "c2_01_guglia"
+  ],
+  "summary": "Totò ha cambiato la Vespetta con una Ducatti Monstro: sfida a tempo da Porta Napoli a Lecce fino al mare di San Cataldo!",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "toto_lecce",
+      "poi": "lecce_porta_napoli",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": -8
+      },
+      "heading": 180,
+      "model": 15
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Totò lu Vespista",
+          "text": "Vidi quai ce bestia: na Ducatti Monstro! Da Porta Napoli finu a lu mare de San Catàudu in menu de cinque minuti!",
+          "it": "Guarda qua che bestia: una Ducatti Monstro! Da Porta Napoli fino al mare di San Cataldo in meno di cinque minuti!"
+        },
+        {
+          "speaker": "Totò lu Vespista",
+          "text": "Ci vinci tie, te pagu la cena de pesce!",
+          "it": "Se vinci tu, ti pago la cena di pesce!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "ducatti",
+      "poi": "lecce_porta_napoli",
+      "model": 521,
+      "offset": {
+        "x": -6,
+        "y": -12
+      },
+      "heading": 45,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "ducatti",
+      "text": "Sali sulla Ducatti Monstro"
+    },
+    {
+      "type": "message",
+      "text": "3... 2... 1... VIA verso San Cataldo!",
+      "seconds": 2
+    },
+    {
+      "type": "timer",
+      "seconds": 280
+    },
+    {
+      "type": "deliver",
+      "text": "Arriva al mare di San Cataldo prima che scada il tempo",
+      "poi": "sancataldo",
+      "radius": 28,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "vehicleTag": "ducatti"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "message",
+      "text": "Record battuto! Che volata!",
+      "seconds": 2.5
+    }
+  ],
+  "reward": 400,
+  "outro": "Il vento dell'Adriatico in faccia e la scommessa vinta contro Totò!",
+  "repeatable": true
+}
