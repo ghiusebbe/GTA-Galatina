@@ -140,9 +140,11 @@ namespace Salento
         {
             world.TryGetPoi(world.Data.startPoi, out Vector3 pos, out Quaternion rot);
             pos = world.FindFreeSpot(pos, 0.8f);
+            var save = MissionManager.Instance != null ? MissionManager.Instance.Save : null;
+            if (save != null && !string.IsNullOrEmpty(save.uccioOutfit))
+                Looks.CurrentUccioOutfit = save.uccioOutfit;
             var ped = Ped.Spawn(playerModel, pos + Vector3.up * 0.2f, rot);
             ped.name = "Giocatore";
-            var save = MissionManager.Instance != null ? MissionManager.Instance.Save : null;
             if (save != null && save.maxHealthBonus > 0)
             {
                 ped.MaxHealth = 100f + save.maxHealthBonus;

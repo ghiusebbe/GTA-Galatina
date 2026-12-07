@@ -30,16 +30,94 @@ namespace Salento.Core
             new Color(0.6f, 0.6f, 0.62f), new Color(0.3f, 0.45f, 0.3f), new Color(0.85f, 0.75f, 0.45f), new Color(0.35f, 0.55f, 0.75f)
         };
 
-        /// <summary>Personaggi della storia (Resources/Salento/Personaggi, MPFB + animazioni Quaternius): id modello -> file.</summary>
+        /// <summary>Personaggi della storia (Resources/Salento/Personaggi, MPFB/Rocketbox + animazioni Quaternius): id modello -> file.</summary>
         static readonly System.Collections.Generic.Dictionary<int, string> Named = new() { { 0, "uccio" }, { 900, "mesciu_ninu" } };
+        static readonly System.Collections.Generic.Dictionary<string, RuntimeAnimatorController> s_heroCtrls = new();
+
+        /// <summary>Vestiti disponibili per Uccio (tutti gli FBX in Resources/Salento/Personaggi/uccio*).</summary>
+        public static readonly (string id, string label)[] UccioOutfits =
+        {
+            ("uccio",          "Felpa marrone"),
+            ("uccio_camicia",  "Camicia azzurra"),
+            ("uccio_jeans",    "Giubbotto jeans"),
+            ("uccio_quadri",   "Camicia a quadri"),
+            ("uccio_estate",   "Polo estiva"),
+            ("uccio_tuta",     "Tuta sportiva"),
+            ("uccio_elegante", "Giacca e cravatta"),
+        };
+
+        public static string CurrentUccioOutfit { get; set; } = "uccio";
+
+        static RuntimeAnimatorController HeroControllerFor(string name)
+        {
+            if (s_heroCtrls.TryGetValue(name, out var cached)) return cached;
+            var baseCtrl = Resources.Load<RuntimeAnimatorController>("Salento/Personaggi/Personaggio");
+            if (baseCtrl == null) return null;
+
+            // Ogni personaggio Generic (MPFB o Rocketbox) usa le SUE clip per rispettare le proporzioni delle ossa
+            // (evita che le curve m_LocalPosition di uccio.fbx deformino spalle/collo di altri personaggi come mesciu_ninu).
+            var ownClips = Resources.LoadAll<AnimationClip>("Salento/Personaggi/" + name);
+            if (ownClips != null && ownClips.Length > 0)
+            {
+                var byName = new System.Collections.Generic.Dictionary<string, AnimationClip>();
+                foreach (var c in ownClips)
+                    if (c != null && !c.name.StartsWith("__preview__") && !byName.ContainsKey(c.name))
+                        byName[c.name] = c;
+
+                var ov = new AnimatorOverrideController(baseCtrl);
+                var pairs = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>>();
+                ov.GetOverrides(pairs);
+                bool replacedAny = false;
+                for (int i = 0; i < pairs.Count; i++)
+                {
+                    if (pairs[i].Key != null && byName.TryGetValue(pairs[i].Key.name, out var clip) && clip != pairs[i].Key)
+                    {
+                        pairs[i] = new System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>(pairs[i].Key, clip);
+                        replacedAny = true;
+                    }
+                }
+                if (replacedAny)
+                {
+                    ov.ApplyOverrides(pairs);
+                    s_heroCtrls[name] = ov;
+                    return ov;
+                }
+                Object.Destroy(ov);
+            }
+            s_heroCtrls[name] = baseCtrl;
+            return baseCtrl;
+        }
+
+        /// <summary>Cambia al volo il vestito di Uccio (Ped.Instance) mantenendo posizione e animazioni.</summary>
+        public static bool SetPlayerOutfit(string outfit)
+        {
+            if (string.IsNullOrEmpty(outfit)) outfit = "uccio";
+            if (Resources.Load<GameObject>("Salento/Personaggi/" + outfit) == null) return false;
+            CurrentUccioOutfit = outfit;
+            var ped = Ped.Instance;
+            if (ped == null) return true;
+            var old = ped.transform.Find("Aspetto");
+            if (old != null)
+            {
+                old.name = "Aspetto_Old";
+                SalentoWorld.SafeDestroy(old.gameObject);
+            }
+            Person(0, ped.transform);
+            ped.RefreshAnimator();
+            return true;
+        }
 
         public static Transform Person(int model, Transform parent)
         {
-            if (Named.TryGetValue(model, out var name) && Resources.Load<GameObject>("Salento/Personaggi/" + name) is GameObject hero)
+            string heroName = null;
+            if (model == 0 && !string.IsNullOrEmpty(CurrentUccioOutfit)) heroName = CurrentUccioOutfit;
+            else Named.TryGetValue(model, out heroName);
+
+            if (!string.IsNullOrEmpty(heroName) && Resources.Load<GameObject>("Salento/Personaggi/" + heroName) is GameObject hero)
             {
                 var t = Spawn(hero, parent);
                 var anim = t.GetComponentInChildren<Animator>() ?? t.gameObject.AddComponent<Animator>();
-                anim.runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("Salento/Personaggi/Personaggio");
+                anim.runtimeAnimatorController = HeroControllerFor(heroName);
                 anim.applyRootMotion = false;
                 return t;
             }

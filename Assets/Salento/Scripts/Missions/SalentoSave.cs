@@ -24,6 +24,7 @@ namespace Salento.Missions
         public int carTurboLevel;
         public int carArmorLevel;
         public int bountiesCompleted;
+        public string uccioOutfit = "uccio";
         public List<int> ownedWeapons = new List<int>();
         public List<string> collectibles = new List<string>();
 

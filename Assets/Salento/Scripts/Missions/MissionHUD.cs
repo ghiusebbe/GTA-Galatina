@@ -246,6 +246,26 @@ namespace Salento.Missions
                 GUILayout.Label($"  • Tamburelli della Taranta trovati: <b><color=#ffd24d>{gotTamb} / {totTamb}</color></b>  (+€ 200 ciascuno, +€ 3.000 tutti)", m_small);
 
                 GUILayout.Space(10);
+                GUILayout.Label("<b>Guardaroba di Uccio</b> <color=#9fd8ff>(cambia vestito subito)</color>", m_small);
+                GUILayout.BeginHorizontal();
+                int col = 0;
+                foreach (var (oid, olabel) in Salento.Core.Looks.UccioOutfits)
+                {
+                    bool active = (s.uccioOutfit ?? "uccio") == oid;
+                    if (GUILayout.Button(active ? $"▶ {olabel}" : olabel, GUILayout.Height(26)))
+                    {
+                        if (Salento.Core.Looks.SetPlayerOutfit(oid))
+                        {
+                            s.uccioOutfit = oid;
+                            s.Store();
+                        }
+                    }
+                    col++;
+                    if (col == 4) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
+                }
+                GUILayout.EndHorizontal();
+
+                GUILayout.Space(10);
                 GUILayout.Label("<b>Attività libere</b> <color=#d8a6ff>(colonne viola · premi E)</color>", m_small);
                 if (acts != null)
                 {

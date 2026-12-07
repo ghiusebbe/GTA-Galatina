@@ -44,8 +44,10 @@ namespace Salento.Core
             var cc = go.AddComponent<CharacterController>();
             cc.height = 1.75f; cc.radius = 0.3f; cc.center = new Vector3(0, 0.875f, 0);
             var ped = go.AddComponent<Ped>();
+            ped.m_cc = cc;
             ped.Model = model;
             Looks.Person(model, go.transform);
+            ped.RefreshAnimator();
             return ped;
         }
 
@@ -58,8 +60,19 @@ namespace Salento.Core
 
         void Start()
         {
-            m_anim = GetComponentInChildren<Animator>();
-            if (m_anim != null && m_anim.runtimeAnimatorController == null) m_anim = null;
+            if (m_anim == null) RefreshAnimator();
+        }
+
+        /// <summary>Collega l'Animator del modello corrente (usato allo spawn e al cambio vestito).</summary>
+        public void RefreshAnimator()
+        {
+            m_anim = null;
+            foreach (var a in GetComponentsInChildren<Animator>())
+            {
+                if (a.transform.name == "Aspetto_Old" || a.transform.parent?.name == "Aspetto_Old") continue;
+                if (a.runtimeAnimatorController != null) { m_anim = a; break; }
+            }
+            if (m_anim != null && IsInVehicle) m_anim.SetBool("InCar", true);
         }
 
         void OnDestroy()
@@ -160,7 +173,7 @@ namespace Salento.Core
             if (car.Driver != null && car.Driver != this) car.Driver.ExitVehicle();
             CurrentVehicle = car;
             car.Driver = this;
-            m_cc.enabled = false;
+            if (m_cc != null) m_cc.enabled = false;
             transform.SetParent(car.transform, false);
             transform.localPosition = car.Seat;
             transform.localRotation = Quaternion.identity;
@@ -179,7 +192,7 @@ namespace Salento.Core
             transform.SetParent(null, true);
             transform.position = car.transform.position - car.transform.right * (car.HalfWidth + 0.6f) + Vector3.up * 0.3f;
             transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
-            m_cc.enabled = !IsDead;
+            if (m_cc != null) m_cc.enabled = !IsDead;
             SetVisible(true);
             if (m_anim != null) m_anim.SetBool("InCar", false);
         }
