@@ -1,0 +1,218 @@
+"""
+Blender: base in scala reale per il modello di un monumento, ed esportazione FBX per Unity.
+
+Crea   (sagoma OSM estrusa, origine già nel punto del luogo, facciata verso -Y = vista frontale):
+    blender -b --python Tools/blender_landmark.py -- crea galatina_chiesa_madre
+    -> Modelli/galatina_chiesa_madre.blend  (gli edifici vicini sono nella collezione "Riferimento", non esportata)
+
+Esporta (dal .blend modellato; unisce la collezione "Modello" e aggiunge la versione da lontano e le collisioni):
+    blender -b Modelli/galatina_chiesa_madre.blend --python Tools/blender_landmark.py -- esporta
+    -> Assets/Salento/Modelli/galatina_chiesa_madre.fbx
+
+Assi: in Blender X = est, Y = nord quando heading = 0; l'FBX esce con gli stessi assi in Unity (X, Z).
+"""
+import json
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+RES = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento")
+LAT_M, LON_M = 110574.0, 111320.0  # come GeoProjection.cs
+REF_RADIUS = 80.0
+LOD1_MIN_SIZE, LOD1_RATIO = 1.0, 0.5   # da lontano: via i pezzi sotto 1 m, metà dei triangoli sul resto
+COLLIDER_MIN_SIZE, COLLIDER_RATIO = 2.0, 0.4   # collisioni: solo i pezzi grandi (muri, gradini, lampioni, panchine)
+
+
+def meters(lat0, lon0, lat, lon, cos0):
+    return (lon - lon0) * LON_M * cos0, (lat - lat0) * LAT_M
+
+
+def contains(poly, x, y):
+    inside = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        (xi, yi), (xj, yj) = poly[i], poly[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def height(b):
+    if b["height"] > 0:
+        return b["height"]
+    if b["kind"] in ("church", "basilica", "cathedral", "chapel"):
+        return {"chapel": 9.0, "basilica": 20.0}.get(b["kind"], 15.0)
+    return (b["levels"] or 2) * 3.7
+
+
+def prism(name, pts, h, coll):
+    n = len(pts)
+    verts = [(x, y, 0.0) for x, y in pts] + [(x, y, h) for x, y in pts]
+    faces = [list(range(n))[::-1], list(range(n, 2 * n))]
+    faces += [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    return ob
+
+
+def crea(poi_id):
+    world = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
+    poi = next((p for p in world["pois"] if p["id"] == poi_id), None)
+    if not poi or not poi.get("town"):
+        sys.exit(f"Luogo '{poi_id}' non trovato (o non è in un paese) in world.json")
+    town = next(t for t in world["towns"] if t["id"] == poi["town"])
+    osm = json.load(open(os.path.join(RES, "towns", poi["town"] + ".json"), encoding="utf-8"))
+    cos0 = math.cos(math.radians(world["origin"]["lat"]))
+
+    # stessa posizione che calcola SalentoWorld.ResolvePois / OsmTownBuilder.ToPoints (coordinate relative al paese)
+    off = poi.get("offset", {"x": 0, "y": 0})
+    px, py = meters(town["lat"], town["lon"], poi["lat"], poi["lon"], cos0)
+    px, py = px + off["x"], py + off["y"]
+    sx, sy = meters(town["lat"], town["lon"], osm["centerLat"], osm["centerLon"], cos0)
+
+    # mondo -> locale del prefab: togli il punto e annulla la rotazione Euler(0, heading, 0) di Unity
+    a = math.radians(poi.get("heading", 0))
+    ca, sa = math.cos(a), math.sin(a)
+
+    def local(x, y):
+        dx, dy = x + sx - px, y + sy - py
+        return dx * ca - dy * sa, dx * sa + dy * ca
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.unit_settings.system = "METRIC"
+    model = bpy.data.collections.new("Modello")
+    ref = bpy.data.collections.new("Riferimento")
+    scene.collection.children.link(model)
+    scene.collection.children.link(ref)
+
+    found = False
+    for i, b in enumerate(osm["buildings"]):
+        f = b["points"]
+        pts = [local(f[k], f[k + 1]) for k in range(0, len(f) - 1, 2)]
+        if len(pts) > 1 and pts[0] == pts[-1]:
+            pts.pop()
+        if len(pts) < 3 or min(math.hypot(x, y) for x, y in pts) > REF_RADIUS:
+            continue
+        if not found and contains(pts, 0.0, 0.0):
+            found = True
+            prism(poi_id, pts, height(b), model)
+        else:
+            ob = prism(f"edificio_{i}", pts, height(b), ref)
+            ob.display_type = "WIRE"
+            ob.hide_select = True
+
+    if not found:
+        print(f"ATTENZIONE: nessuna sagoma OSM sotto '{poi_id}': parti da zero (o correggi lat/lon/offset)")
+
+    os.makedirs(os.path.join(ROOT, "Modelli"), exist_ok=True)
+    out = os.path.join(ROOT, "Modelli", poi_id + ".blend")
+    if os.path.exists(out):
+        sys.exit(f"{out} esiste già: non lo sovrascrivo")
+    bpy.ops.wm.save_as_mainfile(filepath=out)
+    print("Creato", out)
+
+
+def _islands(bm):
+    """pezzi staccati della mesh, ognuno con la diagonale del suo ingombro."""
+    bm.faces.ensure_lookup_table()
+    seen, out = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        seen.add(f.index)
+        stack, verts = [f], set()
+        while stack:
+            g = stack.pop()
+            verts.update(g.verts)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen:
+                        seen.add(h.index)
+                        stack.append(h)
+        cs = [v.co for v in verts]
+        diag = math.dist([min(c[i] for c in cs) for i in range(3)], [max(c[i] for c in cs) for i in range(3)])
+        out.append((diag, verts))
+    return out
+
+
+def _variant(bm, name, materials, min_size, ratio, coll):
+    """copia della mesh senza i pezzi più piccoli di min_size (m) e alleggerita a ratio."""
+    b = bm.copy()
+    b.faces.index_update()
+    small = list({v for diag, verts in _islands(b) if diag < min_size for v in verts})
+    bmesh.ops.delete(b, geom=small, context="VERTS")
+    me = bpy.data.meshes.new(name)
+    b.to_mesh(me)
+    b.free()
+    for m in materials:
+        me.materials.append(m)
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    if ratio < 1:
+        ob.modifiers.new("dec", "DECIMATE").ratio = ratio
+        bpy.context.view_layer.update()
+        ob.data = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        ob.modifiers.clear()
+    return ob
+
+
+def esporta():
+    """Esporta un FBX pensato per girare bene: tutto il modello unito in una mesh sola (pochi draw call) come
+    <id>_LOD0, una versione da lontano <id>_LOD1 (Unity crea da solo il LODGroup) e <id>_collider per le collisioni."""
+    name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
+    coll = bpy.data.collections.get("Modello")
+    if not name or not coll:
+        sys.exit("Apri il .blend creato con 'crea' (serve la collezione 'Modello')")
+    out_coll = bpy.data.collections.new("Export")
+    bpy.context.scene.collection.children.link(out_coll)
+    copies = []
+    for ob in coll.all_objects:                           # copie indipendenti, poi unite con l'operatore di Blender
+        if ob is not None and ob.type == "MESH":
+            c = ob.copy()
+            c.data = ob.data.copy()
+            out_coll.objects.link(c)
+            copies.append(c)
+    bpy.context.view_layer.update()
+    with bpy.context.temp_override(active_object=copies[0], selected_editable_objects=copies):
+        bpy.ops.object.join()
+    joined = copies[0]
+    joined.data.transform(joined.matrix_world)
+    joined.matrix_world.identity()
+    materials = list(joined.data.materials)
+    bm = bmesh.new()
+    bm.from_mesh(joined.data)
+    bpy.data.objects.remove(joined)
+    lods = [_variant(bm, name + "_LOD0", materials, 0.0, 1.0, out_coll),
+            _variant(bm, name + "_LOD1", materials, LOD1_MIN_SIZE, LOD1_RATIO, out_coll),
+            _variant(bm, name + "_collider", materials, COLLIDER_MIN_SIZE, COLLIDER_RATIO, out_coll)]
+    bm.free()
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in lods:
+        ob.select_set(True)
+        print(f"  {ob.name}: {sum(len(p.vertices) - 2 for p in ob.data.polygons)} triangoli")
+    out_dir = os.path.join(ROOT, "Assets", "Salento", "Modelli")
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, name + ".fbx")
+    bpy.ops.export_scene.fbx(
+        filepath=out, use_selection=True, object_types={"MESH", "EMPTY"},
+        apply_scale_options="FBX_SCALE_ALL", axis_forward="Z", axis_up="Y",
+        bake_space_transform=True, path_mode="COPY", embed_textures=False)
+    print("Esportato", out)
+
+
+args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+if args[:1] == ["crea"] and len(args) == 2:
+    crea(args[1])
+elif args[:1] == ["esporta"]:
+    esporta()
+else:
+    sys.exit(__doc__)

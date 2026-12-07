@@ -1,0 +1,63 @@
+---
+name: salento-mondo
+description: Lavorare sulla mappa e sui luoghi di GTA-Galatina — world.json (paesi, strade, luoghi/POI), import da OpenStreetMap, posizione e orientamento dei luoghi, level design di piazze e quartieri. Usala quando l'utente chiede di aggiungere o spostare un luogo, un paese o una strada, di importare un paese da OSM, o di sistemare come è fatta una zona.
+---
+
+# Mappa, paesi e luoghi
+
+Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (costa, paesi, strade, luoghi) e
+`Resources/Salento/towns/<paese>.json` (vie, piazze, edifici veri da OSM). Codice: `Scripts/World/SalentoWorld.cs`,
+`OsmTownBuilder.cs`, `TownGenerator.cs`, `LandmarkBuilder.cs`.
+
+## Coordinate (la cosa che si sbaglia più spesso)
+
+- `world.json` → `origin` è il centro di Galatina. Tra un paese e l'altro la mappa è in scala ridotta (`mapScale` 0.35);
+  **dentro un paese la scala è 1:1** (metri veri), relativa al centro del paese.
+- Posizione di un luogo con `town`: centro del paese + metri reali da (lat, lon) + `offset` (`x` = est, `y` = nord).
+  Formula identica a `GeoProjection.RealMetersBetween`: x = Δlon · 111320 · cos(lat origine), y = Δlat · 110574.
+- `heading` ruota il luogo: la facciata guarda a **0 = sud, 90 = ovest, 180 = nord, 270 = est**.
+- `clearRadius`: raggio (m) in cui il gioco non mette case generate. Va > 0 se il luogo non ha una sagoma OSM sotto
+  e lì ci sarebbero edifici procedurali.
+- Se un luogo ha un modello (`Landmarks/<id>.prefab`), il gioco toglie la sagoma OSM **che contiene il punto del luogo**:
+  per un monumento vero, il punto deve cadere dentro l'edificio, vicino alla facciata.
+
+## Aggiungere o spostare un luogo
+
+1. Prendi lat/lon veri (OSM o Wikipedia) per i luoghi reali; per quelli inventati scegli un punto plausibile.
+2. Controlla dove cade rispetto a strade ed edifici: con Blender disegna la mappa dall'alto (strade da `ways`,
+   edifici da `buildings`, luoghi da `pois`). Un luogo non deve stare sull'asse di una strada.
+3. Orienta la facciata verso la via o la piazza da cui ci si arriva (`heading`), e controlla che la porta non dia
+   su un muro o un vicolo cieco.
+4. Se il luogo è usato da missioni (`grep` dell'id in `missions/`), uno spostamento sposta anche i loro punti:
+   ricontrolla gli `offset` dei passi e dillo all'utente.
+5. Lancia il validatore (sotto).
+
+## Importare un paese da OpenStreetMap
+
+```bash
+B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non c'è Python di sistema
+"$B" -b --python Tools/osm_download.py -- ...                       # vedi il docstring per gli argomenti
+"$B" -b --python Tools/osm_to_salento.py -- <file.osm> <id paese>
+```
+
+Prima di lanciarli verifica che leggano gli argomenti da `sys.argv` dopo `--`: se no, adattali o passa i valori
+in un piccolo script. Rispetta le regole dell'API OSM: un download per paese, niente ripetizioni inutili.
+`Tools/preview_map.py` e `preview_town.py` usano PIL, che Blender non ha: per le anteprime renderizza con Blender.
+
+## Level design di piazze e quartieri
+
+- **Punti di riferimento**: ogni zona deve avere un edificio riconoscibile da lontano (chiesa, torre, insegna grande)
+  che orienti il giocatore. Galatina: la Chiesa Madre su Piazza San Pietro.
+- **Flusso**: le missioni partono e finiscono in piazze o slarghi raggiungibili in auto, non in vicoli ciechi.
+  Lascia libero il centro delle piazze (è dove compaiono giocatore e personaggi) e i sagrati delle chiese.
+- **Densità**: centro storico fitto e a due piani, periferia rada (lo fa già `OsmTownBuilder`); non riempire a mano.
+- **Coerenza col vero**: luoghi pubblici reali al loro posto; attività commerciali inventate, ma in zone credibili.
+
+## Controllo prima di dire "fatto"
+
+```bash
+"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe" -b --python-exit-code 1 --python Tools/validate_salento.py
+```
+
+Deve finire con `0 errori`. Poi una mappa dall'alto renderizzata in Blender, letta da te e mandata all'utente
+con `SendUserFile`. In Unity non puoi verificare (non è installato): dillo.

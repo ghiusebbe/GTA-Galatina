@@ -193,7 +193,7 @@ namespace Salento.World
                 TownGenerator.Build(this, t, m_townCenters[t.id], buildings, props, Materials, Hash(t.id));
 
             foreach (var poi in Data.pois)
-                if (!string.IsNullOrEmpty(poi.landmark))
+                if (!string.IsNullOrEmpty(poi.landmark) || HasLandmarkPrefab(poi.id))   // anche i luoghi senza segnaposto, se hanno un modello
                     LandmarkBuilder.Build(this, poi, m_poiPositions[poi.id], m_poiRotations[poi.id], buildings, props, Materials);
 
             CountrysideGenerator.Build(this, buildings, props, Materials, m_rng, oliveGroves, deadOliveRatio);

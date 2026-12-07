@@ -88,6 +88,18 @@ Per il barocco leccese (rosoni, colonne, statue) è l'unico modo di avere tanto 
 ### 2. Modellarli in Blender (gratuito)
 
 Più lento, ma utile per edifici semplici (masseria, stazione, case, pajare) o quando la fotogrammetria non riesce.
+
+**Base già pronta**: `Tools/blender_landmark.py` crea un `.blend` con la sagoma OSM del luogo estrusa, in scala,
+con origine e orientamento giusti (facciata verso -Y = vista frontale di Blender) e gli edifici vicini in
+wireframe nella collezione *Riferimento*. Si modella dentro la collezione *Modello* e si esporta:
+
+```
+blender -b --python Tools/blender_landmark.py -- crea galatina_chiesa_madre
+blender -b Modelli/galatina_chiesa_madre.blend --python Tools/blender_landmark.py -- esporta
+```
+
+L'FBX finisce in `Assets/Salento/Modelli/` già con assi e scala per Unity: in questo caso l'origine è il **punto del
+luogo** (non il centro della base), così il modello cade esattamente dove stava la sagoma OSM.
 - Parti da foto e dalla **sagoma di OpenStreetMap** (`Tools/preview_town.py` ti dà la pianta in scala).
 - Tieni il modello **low-poly** (poche migliaia di triangoli per edificio) e lascia il dettaglio alle texture.
 - Texture gratuite e libere (CC0) di pietra, intonaco, legno: **Poly Haven** (polyhaven.com) e **ambientCG** (ambientcg.com).
@@ -117,6 +129,31 @@ Niente modelli estratti da altri giochi.
 2. Trascinalo nella scena, controlla scala e orientamento (facciata verso -Z) e aggiungi il collider.
 3. Trascina l'oggetto dalla scena in `Assets/Salento/Resources/Salento/Landmarks/` e rinominalo con l'id del luogo.
 4. Premi Play: il monumento compare al posto giusto, con la sua insegna.
+
+**Scorciatoia**: il menu **Salento → Crea prefab dei monumenti dai modelli** fa i passi 2 e 3 da solo per tutti gli
+FBX di `Assets/Salento/Modelli/` (aggiunge un Mesh Collider a ogni pezzo e salva il prefab col nome giusto).
+
+### Modelli già fatti da script
+
+Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; poi si esporta con `esporta`.
+
+| Luogo (id in `world.json`) | Script | Note |
+|---|---|---|
+| `galatina_chiesa_madre` | `Modelli/galatina_chiesa_madre.py` | Facciata dalle foto, iscrizioni e stemma veri |
+| `galatina_piazza` | `Modelli/piazza.py` | Basolato sulla sagoma OSM, lampioni, panchine, cestini |
+| `galatina_bar` | `Modelli/piazza.py` | Bar Sport (di fantasia), ingombro 12 x 9 m come il segnaposto |
+| `galatina_pasticceria` | `Modelli/piazza.py` | Pasticceria De Paolis (di fantasia) |
+| `galatina_cappella` | `Modelli/piazza.py` | Cappella di San Paolo: ricostruzione verosimile, non da foto |
+
+`Modelli/kit.py` contiene gli attrezzi comuni (forme, texture generate, scritte) e alleggerisce gli arredi CC0 di
+Poly Haven che stanno in `Modelli/props_cc0/`.
+
+**Regole di stile (per restare coerenti e leggeri)**
+- Colori e materiali vengono da `Modelli/kit.py`, che ricalca la tavolozza di `SalentoMaterials.cs`: un modello nuovo
+  usa quei materiali, non colori suoi.
+- Texture piccole (256 px al massimo), dettagli grossi e leggibili da lontano, niente superfici fotografiche.
+- `esporta` unisce il modello in una mesh sola e aggiunge `<id>_LOD1` (versione da lontano, senza i pezzi sotto 1 m)
+  e `<id>_collider` (mesh semplice per le collisioni): il menu di Unity li collega da solo.
 
 ### Dove regolare la posizione
 
