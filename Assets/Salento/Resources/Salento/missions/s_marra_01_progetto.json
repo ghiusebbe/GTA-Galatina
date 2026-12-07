@@ -1,0 +1,157 @@
+{
+  "id": "s_marra_01_progetto",
+  "chapter": 0,
+  "title": "L'architetto del cemento",
+  "dialectTitle": "L'architettu de lu cementu",
+  "giver": "Ninetta",
+  "startPoi": "lecce_santoronzo",
+  "startOffset": {
+    "x": 14,
+    "y": -10
+  },
+  "requires": [
+    "c3_01_barocco"
+  ],
+  "summary": "L'Ing. Corrado Marra, l'architetto corrotto del resort abusivo a Porto Selvaggio, si incontra con la scorta di Spada davanti a Santa Croce. Interrompi lo scambio!",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 17,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta",
+      "poi": "lecce_santoronzo",
+      "model": 40,
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 12,
+        "y": -8
+      },
+      "heading": 180,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Uccio, guarda che nome salta fuori dalle carte di Carrozzo: Ingegner Corrado Marra. È lui la mente del resort di cemento a Porto Selvaggio."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Alle sei incontra la scorta di Spada davanti alla Basilica di Santa Croce per consegnare le varianti truccate. Fermali e prendi i rilievi!"
+        }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "marra",
+      "poi": "lecce_santa_croce",
+      "model": 147,
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -34,
+        "y": 0
+      },
+      "heading": 270,
+      "mustSurvive": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scorta_marra",
+      "poi": "lecce_santa_croce",
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ],
+      "count": 4,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -36,
+        "y": -3
+      },
+      "heading": 270,
+      "mustSurvive": false
+    },
+    {
+      "type": "goto",
+      "text": "Vai davanti alla Basilica di Santa Croce a intercettare l'Ing. Marra",
+      "poi": "lecce_santa_croce",
+      "radius": 14,
+      "offset": {
+        "x": -38,
+        "y": 0
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ing. Marra",
+          "text": "Chi è questo? Avevo detto massima discrezione! Io sono un professionista, non un bandito di paese!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nu prufessionista ca ole murare Portu Sarvaggiu cu lu cementu. Damme li disegni, ingegneri.",
+          "it": "Un professionista che vuole murare Porto Selvaggio col cemento. Dammi i progetti, ingegnere."
+        },
+        {
+          "speaker": "Ing. Marra",
+          "text": "Ragazzi, toglietemelo davanti subito!"
+        }
+      ]
+    },
+    {
+      "type": "despawn",
+      "tag": "scorta_marra"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scorta_marra_ostile",
+      "poi": "lecce_santa_croce",
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ],
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": -36,
+        "y": -3
+      }
+    },
+    {
+      "type": "killAll",
+      "tag": "scorta_marra_ostile",
+      "text": "Metti fuori gioco la scorta senza uccidere l'Ing. Marra"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ing. Marra",
+          "text": "Fermo, fermo! Prendi la chiavetta, prendi tutto! Ma se Spada scopre che ho perso i progetti, mi fa sparire prima di domani..."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Penzaci prima de firmare la prossima fiata. Moi scomparisci de Lecce.",
+          "it": "Pensaci prima di firmare la prossima volta. Ora sparisci da Lecce."
+        }
+      ]
+    }
+  ],
+  "reward": 900,
+  "outro": "I rilievi abusivi sono nelle mani di Ninetta. Ma l'Ing. Marra ora è nel mirino di Spada..."
+}

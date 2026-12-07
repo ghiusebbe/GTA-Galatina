@@ -2,7 +2,7 @@
   "id": "s_gallipoli_pesce",
   "chapter": 0,
   "title": "Pesce fresco per Nardò",
-  "dialectTitle": "Pesce friscu",
+  "dialectTitle": "Pisce friscu",
   "giver": "Pescivendolo",
   "startPoi": "gallipoli_mercato",
   "startOffset": {
@@ -38,7 +38,7 @@
       "lines": [
         {
           "speaker": "Pescivendolo",
-          "text": "Ricci, cozze, scampi. Lu pesce de Caddhripuli se mangia la matina stessa, sennò ete peccatu!",
+          "text": "Rizzi, cozze, scampi. Lu pisce de Caddhripuli se mangia la matina stessa, ci nu ete peccatu!",
           "it": "Ricci, cozze, scampi. Il pesce di Gallipoli si mangia la mattina stessa, sennò è peccato!"
         }
       ]
@@ -83,8 +83,8 @@
       "lines": [
         {
           "speaker": "Cuoco",
-          "text": "Mmh, odora de mare. Stasera crudo de mare pe' tutti!",
-          "it": "Mmh, profuma di mare. Stasera crudo di mare per tutti!"
+          "text": "Mmh, sape de mare. Stasira crudu de mare pe' tutti!",
+          "it": "Mmh, sa di mare. Stasera crudo di mare per tutti!"
         }
       ]
     }

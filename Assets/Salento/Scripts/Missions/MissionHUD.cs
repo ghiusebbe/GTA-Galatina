@@ -239,6 +239,9 @@ namespace Salento.Missions
                 int gotTamb = s.collectibles != null ? s.collectibles.Count : 0;
                 GUILayout.Label("<b>Statistiche nel Salento</b>", m_small);
                 GUILayout.Label($"  • Giocate in sala slot / virtualini: <b>{s.betsPlaced}</b>  (vinte: <b>{s.betsWon}</b>, bilancio: <b>{(s.totalBetProfit >= 0 ? "+" : "")}€ {s.totalBetProfit:N0}</b>)", m_small);
+                GUILayout.Label($"  • Partite a Briscola al Bar: <b>{s.briscolaPlayed}</b>  (vinte: <b>{s.briscolaWon}</b>)", m_small);
+                GUILayout.Label($"  • Elaborazione Officina Don Mimmo: <b>Motore Liv. {s.carTurboLevel}/3</b> · Carrozzeria: <b>{(s.carArmorLevel > 0 ? "Rinforzata" : "Base")}</b>", m_small);
+                GUILayout.Label($"  • Taglie del Maresciallo completate: <b>{s.bountiesCompleted}</b>", m_small);
                 GUILayout.Label($"  • Pasticciotti mangiati: <b>{s.pasticciottiEaten}</b>", m_small);
                 GUILayout.Label($"  • Tamburelli della Taranta trovati: <b><color=#ffd24d>{gotTamb} / {totTamb}</color></b>  (+€ 200 ciascuno, +€ 3.000 tutti)", m_small);
 
@@ -251,9 +254,10 @@ namespace Salento.Missions
                         string kind = spot.type switch
                         {
                             SalentoActivities.ActivityType.Betting => "Sala Slot & Virtualini (Calcio virtuale, Slot, Apette)",
-                            SalentoActivities.ActivityType.Food => "Cibo & Caffè in ghiaccio",
+                            SalentoActivities.ActivityType.Food => "Cibo, Caffè in ghiaccio & Tavolo di Briscola",
                             SalentoActivities.ActivityType.Weapons => "Ferramenta / Armi & Giubbotto",
-                            _ => "Officina & Noleggio mezzi"
+                            SalentoActivities.ActivityType.Bounty => "Bacheca Taglie del Maresciallo Greco",
+                            _ => "Officina, Noleggio & Tuning Veicoli"
                         };
                         GUILayout.Label($"  • <b>[{spot.mapLetter}] {spot.title}</b> ({spot.town}) — <color=#cccccc>{kind}</color>", m_small);
                     }

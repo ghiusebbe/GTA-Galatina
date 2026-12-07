@@ -159,14 +159,14 @@ namespace Salento
     /// </summary>
     public class ParkedVehicles : MonoBehaviour
     {
-        public int perTown = 6;
+        public int perTown = 16;
         public float activationDistance = 450f;
         public int[] models = { 462, 478, 410, 436, 466, 516, 543, 549, 422, 418, 404 };
 
         readonly HashSet<string> m_spawnedTowns = new HashSet<string>();
         readonly Dictionary<string, List<Car>> m_cars = new Dictionary<string, List<Car>>();
 
-        void Start() => InvokeRepeating(nameof(Tick), 3f, 3f);
+        void Start() => InvokeRepeating(nameof(Tick), 2f, 3f);
 
         void Tick()
         {
@@ -174,6 +174,7 @@ namespace Salento
             var ped = Ped.Instance;
             if (world == null || !world.IsBuilt || ped == null) return;
 
+            var net = TrafficManager.Network;
             foreach (var town in world.Data.towns)
             {
                 Vector3 c = world.GetTownCenter(town.id);
@@ -192,25 +193,57 @@ namespace Salento
 
                 var rng = new System.Random(SalentoWorld.Hash(town.id) + 7);
                 int placed = 0;
+
+                // 1. parcheggia lungo i bordi delle vie del paese (auto allineate al marciapiede)
+                if (net != null && net.sidewalks.Count > 0)
+                {
+                    var localSw = new List<(Vector3 pos, Vector3 dir, float halfWidth)>();
+                    float rSq = (town.radius * 0.85f) * (town.radius * 0.85f);
+                    for (int k = 0; k < net.sidewalks.Count; k++)
+                    {
+                        var sw = net.sidewalks[k];
+                        if (sw.halfWidth < 2.8f) continue;
+                        Vector3 d = sw.pos - c; d.y = 0;
+                        if (d.sqrMagnitude <= rSq) localSw.Add(sw);
+                    }
+                    int streetTarget = (perTown * 3) / 4;
+                    for (int i = 0; i < localSw.Count * 2 && i < 160 && placed < streetTarget; i++)
+                    {
+                        var sw = localSw[rng.Next(localSw.Count)];
+                        float s = rng.NextDouble() < 0.5 ? -1f : 1f;
+                        Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * s;
+                        Vector3 p = sw.pos + side * (sw.halfWidth - 0.55f);
+                        if (!world.IsOnLand(p) || world.IsInsidePoiClearance(new Vector2(p.x, p.z), 3f)) continue;
+                        Quaternion rot = Quaternion.LookRotation(s > 0 ? sw.dir : -sw.dir);
+                        if (!IsFreeSpot(p, rot)) continue;
+                        int model = VehicleCatalog.RandomParkedModel(rng, models[rng.Next(models.Length)]);
+                        list.Add(Car.Create(model, p + Vector3.up * 0.3f, rot));
+                        placed++;
+                    }
+                }
+
+                // 2. resto in parcheggi e slarghi liberi del paese
                 for (int i = 0; i < perTown * 10 && placed < perTown; i++)
                 {
                     float a = (float)rng.NextDouble() * 360f, d = (float)rng.NextDouble() * town.radius * 0.7f;
                     Vector3 p = c + Quaternion.Euler(0, a, 0) * Vector3.forward * d;
-                    if (!IsFreeSpot(p)) continue;
-                    int model = VehicleCatalog.RandomParkedModel(rng, models[rng.Next(models.Length)]);
+                    if (world.IsInsidePoiClearance(new Vector2(p.x, p.z), 3f)) continue;
                     Quaternion rot = Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0);
+                    if (!IsFreeSpot(p, rot)) continue;
+                    int model = VehicleCatalog.RandomParkedModel(rng, models[rng.Next(models.Length)]);
                     list.Add(Car.Create(model, p + Vector3.up * 0.3f, rot));
                     placed++;
                 }
             }
         }
 
-        static bool IsFreeSpot(Vector3 p)
+        static bool IsFreeSpot(Vector3 p, Quaternion rot)
         {
             // libero se, guardando dall'alto, il primo oggetto colpito è il terreno e non c'è niente attorno
             if (!Physics.Raycast(p + Vector3.up * 60f, Vector3.down, out var hit, 80f)) return false;
-            if (hit.collider.gameObject.name != "Terra") return false;
-            return !Physics.CheckBox(new Vector3(p.x, 1.2f, p.z), new Vector3(1.6f, 1f, 3f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+            string hitName = hit.collider.gameObject.name;
+            if (hitName != "Terra" && hitName != "Terra vera (costa)") return false;
+            return !Physics.CheckBox(new Vector3(p.x, 1.2f, p.z), new Vector3(1.4f, 1f, 2.7f), rot, ~0, QueryTriggerInteraction.Ignore);
         }
     }
 }

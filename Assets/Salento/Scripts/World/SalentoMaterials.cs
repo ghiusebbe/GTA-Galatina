@@ -73,8 +73,8 @@ namespace Salento.World
             : Get("asfalto", Color.white, 0.2f, NoiseTexture("asfalto", C(58, 58, 60), C(44, 44, 46), 30f));
         public Material Sterrato => Get("sterrato", C(176, 140, 100));
         public Material Basolato => LoadTex("basolato") != null
-            ? Get("basolato", Color.white, 0.14f, LoadTex("basolato"))
-            : Get("basolato", Color.white, 0.15f, NoiseTexture("basolato", C(206, 190, 160), C(180, 163, 133), 18f));
+            ? Get("basolato", new Color(0.84f, 0.81f, 0.75f), 0.08f, LoadTex("basolato"))
+            : Get("basolato", Color.white, 0.12f, NoiseTexture("basolato", C(190, 174, 146), C(166, 150, 122), 18f));
         public Material Prato => LoadTex("prato") != null
             ? Get("prato", Color.white, 0.05f, LoadTex("prato"))
             : Get("prato", Color.white, 0.05f, NoiseTexture("prato", C(112, 128, 70), C(90, 105, 55), 20f));
@@ -97,9 +97,16 @@ namespace Salento.World
             float l = tint == Color.white ? 1f : Mathf.Clamp(tint.grayscale / 0.62f, 0.8f, 1.15f);
             return Get(name + "_tex", new Color(l, l, l), 0.05f, tex);
         }
-        public Material Lastrico => Textured("lastrico", "lastrico", C(190, 185, 175), 0.08f);
+        public Material Lastrico => LoadTex("lastrico") != null
+            ? Get("lastrico", new Color(0.76f, 0.74f, 0.70f), 0.06f, LoadTex("lastrico"))
+            : Get("lastrico", C(168, 164, 156), 0.06f);
         public Material Infisso => Get("infisso", C(60, 100, 90));       // porte e persiane verdi
-        public Material Tenda => Get("tenda", C(170, 40, 40));            // tende dei negozi
+        public Material Tenda => Get("tenda", C(168, 48, 42));           // tende dei negozi (bordeaux)
+        public Material TendaVerde => Get("tenda_verde", C(44, 108, 72)); // tende verdi salentine
+        public Material TendaBlu => Get("tenda_blu", C(46, 86, 134));    // tende blu mare
+        public Material TendaOcra => Get("tenda_ocra", C(196, 148, 68)); // tende ocra/crema
+        public Material Terracotta => Get("terracotta", C(168, 86, 54), 0.12f); // vasi e fioriere
+        public Material Lanterna => Get("lanterna", C(252, 232, 168), 0.3f);    // vetro caldo lampioni
         public Material Tronco => Get("tronco", C(95, 80, 62));
         public Material Ulivo => Get("ulivo", C(110, 125, 80));           // chioma argentata
         public Material UlivoSecco => Get("ulivo_secco", C(150, 140, 120)); // ulivi colpiti dalla Xylella

@@ -14,6 +14,9 @@ namespace Salento.Core
 
         public int Model;
         public float Health = 1000f;
+        public float MaxHealth = 1000f;
+        public int TurboLevel { get; private set; }
+        public int ArmorLevel { get; private set; }
         public Rigidbody RigidBody { get; private set; }
         public Ped Driver;
         public Vector3 Seat { get; private set; }
@@ -25,6 +28,7 @@ namespace Salento.Core
         public bool handBrake = true;
 
         float m_maxTorque, m_maxSpeed, m_maxSteer;
+        float m_baseTorque, m_baseMaxSpeed;
         readonly WheelCollider[] m_wheels = new WheelCollider[4];
         readonly Transform[] m_wheelVisuals = new Transform[4];
         readonly Quaternion[] m_wheelOffsets = new Quaternion[4]; // rotazione propria del modello della ruota
@@ -47,8 +51,8 @@ namespace Salento.Core
             HalfWidth = s.size.x / 2;
             ShowsDriver = s.showsDriver;
             Seat = s.seat;
-            m_maxTorque = s.torque;
-            m_maxSpeed = s.maxSpeed;
+            m_baseTorque = m_maxTorque = s.torque;
+            m_baseMaxSpeed = m_maxSpeed = s.maxSpeed;
             m_maxSteer = s.steer;
 
             RigidBody = gameObject.AddComponent<Rigidbody>();
@@ -181,6 +185,21 @@ namespace Salento.Core
             var ped = c.collider.GetComponentInParent<Ped>();
             if (ped != null && hit > 4f) ped.Damage(hit * 6f, Driver);
         }
+
+        /// <summary>Applica l'elaborazione dell'Officina Don Mimmo (motore + carrozzeria rinforzata).</summary>
+        public void ApplyTuning(int turboLevel, int armorLevel)
+        {
+            TurboLevel = Mathf.Clamp(turboLevel, 0, 3);
+            ArmorLevel = Mathf.Clamp(armorLevel, 0, 1);
+            float mult = 1f + TurboLevel * 0.17f;
+            m_maxTorque = m_baseTorque * mult;
+            m_maxSpeed = m_baseMaxSpeed * mult;
+            MaxHealth = ArmorLevel > 0 ? 1800f : 1000f;
+            Health = MaxHealth;
+        }
+
+        /// <summary>Vernicia la carrozzeria con una tinta salentina.</summary>
+        public void Paint(Color color) => Looks.Paint(transform, color);
 
         public void Damage(float amount)
         {

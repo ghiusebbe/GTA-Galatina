@@ -134,9 +134,11 @@ namespace Salento.Missions
                     if (mm.IsAvailable(m) && SalentoWorld.Instance.TryGetPoi(m.startPoi, out var p, out _))
                         Blip(ToMap(p, center, pxPerM, rect), m.IsSide ? new Color(0.35f, 0.85f, 0.35f) : new Color(1f, 0.82f, 0.1f),
                             big ? 14 : 10, rect, !m.IsSide, m.IsSide ? "S" : "M");
-            // obiettivo corrente
+            // obiettivo corrente (missione o taglia del Maresciallo Greco)
             if (mm != null && mm.CurrentTarget.HasValue)
                 Blip(ToMap(mm.CurrentTarget.Value, center, pxPerM, rect), new Color(0.3f, 0.75f, 1f), big ? 14 : 11, rect, true, null);
+            else if (acts != null && acts.ActiveBountyTarget.HasValue)
+                Blip(ToMap(acts.ActiveBountyTarget.Value, center, pxPerM, rect), new Color(1f, 0.32f, 0.2f), big ? 14 : 11, rect, true, "T");
 
             // giocatore
             var ped = Ped.Instance;

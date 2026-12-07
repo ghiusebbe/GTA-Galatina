@@ -73,10 +73,10 @@ e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 | Ninetta | 40 | | Furgone | 418 |
 | Mesciu Ninu (pescatore) | 32 | | Auto di Spada | 409 |
 | Ottavio Spada | 113 | | | |
-| Avv. Carrozzo | 147 | | **Arma** | **Id** |
-| Uomini di Spada | 124–127 | | Mazza | 336 |
-| | | | Pistola | 346 |
-| | | | Lupara | 350 |
+| Avv. Carrozzo / Ing. Marra | 147 | | **Arma** | **Id** |
+| Gino (barista) / Don Mimmo (meccanico) | 7 / 50 | | Mazza | 336 |
+| Maresciallo Greco (carabiniere) | 280 | | Pistola | 346 |
+| Uomini di Spada | 124–127 | | Lupara | 350 |
 | | | | Fucile da caccia | 357 |
 | | | | Mitraglietta | 352 |
 

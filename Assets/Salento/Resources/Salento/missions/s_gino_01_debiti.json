@@ -1,0 +1,160 @@
+{
+  "id": "s_gino_01_debiti",
+  "chapter": 0,
+  "title": "I debiti del Bar Sport",
+  "dialectTitle": "Li debiti de lu Bar Sport",
+  "giver": "Gino",
+  "startPoi": "galatina_bar",
+  "startOffset": {
+    "x": 6,
+    "y": 0
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "Gino, amico d'infanzia di Uccio al Bar Sport, è finito nei debiti dei virtualini truccati di Spada. Recupera le sue cambiali alla Sala Slot.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "gino",
+      "poi": "galatina_bar",
+      "model": 7,
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 90,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Uccio! Oh, ancora nu te cridu ca sinti turnatu! Me servi na manu gruessa.",
+          "it": "Uccio! Oh, ancora non ci credo che sei tornato! Mi serve una mano grossa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Gino, lu caffè è bbuenu comu na fiata, ma tie tieni na faccia bianca. Ce è successu?",
+          "it": "Gino, il caffè è buono come una volta, ma tu hai una faccia bianca. Cosa è successo?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Aggiu fattu lu fessu ai virtualini de la Sala Slot... e quiddhi de Spada me tènenu le cambiali de lu bar. Cu nu pacu stasira, me chiùdene.",
+          "it": "Ho fatto lo stupido ai virtualini della Sala Slot... e quelli di Spada tengono le cambiali del bar. Se non pago stasera, mi chiudono."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Stai tranquillu. Vau iu a parlare cu quiddhi signori.",
+          "it": "Stai tranquillo. Vado io a parlare con quei signori."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai alla Sala Slot SalentoBet a recuperare le cambiali di Gino",
+      "poi": "galatina_scommesse",
+      "radius": 7,
+      "offset": {
+        "x": -4,
+        "y": -2
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "esattori_slot",
+      "poi": "galatina_scommesse",
+      "models": [
+        124,
+        125,
+        126
+      ],
+      "count": 3,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -3,
+        "y": 2
+      },
+      "heading": 180,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Esattore",
+          "text": "Ancora tie? Cce criti, ca li debiti te lu barista se cancellanu a chiacchiere?",
+          "it": "Ancora tu? Che credi, che i debiti del barista si cancellano a chiacchiere?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Li virtualini vosci suntu truccati. Damme le cambiali de Gino e spicciamula quai.",
+          "it": "I vostri virtualini sono truccati. Dammi le cambiali di Gino e finiamola qui."
+        },
+        {
+          "speaker": "Esattore",
+          "text": "Carusi, fàteli vidire comu se paca cquài!",
+          "it": "Ragazzi, fategli vedere come si paga qui!"
+        }
+      ]
+    },
+    {
+      "type": "despawn",
+      "tag": "esattori_slot"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "esattori_ostili",
+      "poi": "galatina_scommesse",
+      "models": [
+        124,
+        125,
+        126
+      ],
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 336,
+      "offset": {
+        "x": -3,
+        "y": 2
+      }
+    },
+    {
+      "type": "killAll",
+      "tag": "esattori_ostili",
+      "text": "Metti KO gli esattori e riprendi le cambiali di Gino"
+    },
+    {
+      "type": "goto",
+      "text": "Riporta le cambiali a Gino al Bar Sport",
+      "poi": "galatina_bar",
+      "radius": 6,
+      "offset": {
+        "x": 6,
+        "y": 0
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Me l'ài salvatu lu bar, Uccio! Giuru ca ai virtualini nu nci tornu cchiùi.",
+          "it": "Me l'hai salvato il bar, Uccio! Giuro che ai virtualini non ci torno più."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Quandu uèi, intra a lu bar t'aspetta lu tavulu de la briscula... e lu caffè te lu offrimu nui!",
+          "it": "Quando vuoi, dentro al bar ti aspetta il tavolo della briscola... e il caffè te lo offriamo noi!"
+        }
+      ]
+    }
+  ],
+  "reward": 350,
+  "outro": "Le cambiali di Gino sono stracciate. Il Bar Sport è salvo e il tavolo di Briscola è sempre aperto!"
+}

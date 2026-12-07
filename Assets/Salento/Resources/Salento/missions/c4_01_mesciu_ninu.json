@@ -2,7 +2,7 @@
   "id": "c4_01_mesciu_ninu",
   "chapter": 4,
   "title": "Le bionde di Mesciu Ninu",
-  "dialectTitle": "Le biondi de Mesciu Ninu",
+  "dialectTitle": "Le bionde de Mesciu Ninu",
   "giver": "Mesciu Ninu",
   "startPoi": "gallipoli_porto",
   "startOffset": {
@@ -32,24 +32,24 @@
       },
       "heading": 0,
       "mustSurvive": false,
-      "model": 32
+      "model": 900
     },
     {
       "type": "dialogue",
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu nipote de Cosimo... Lu pasticciottu de tu ziu è l'unica cosa onesta ca nc'ete a Galatina.",
+          "text": "Lu nipote de Cosimu... Lu pasticciottu de zìuta ete l'unica cosa onesta ca nc'ete a Galatina.",
           "it": "Il nipote di Cosimo... Il pasticciotto di tuo zio è l'unica cosa onesta che c'è a Galatina."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Iu fazzia le bionde, sine. Ma poi aggiu smisu. Spada no.",
+          "text": "Iu facìa le bionde, sine. Ma poi aggiu spicciatu. Spada no.",
           "it": "Io facevo le sigarette di contrabbando, sì. Ma poi ho smesso. Spada no."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Li uagnoni soi stannu a lu mercatu de lu pesce e se pijanu lu pizzu de li pescatori. Falli scappare e te cuntu tuttu.",
+          "text": "Li vagnuni soi stannu a lu mercatu de lu pisce e se pijanu lu pizzu de li piscaturi. Falli fuscire e te cuntu tuttu.",
           "it": "I suoi ragazzi stanno al mercato del pesce e prendono il pizzo dai pescatori. Falli scappare e ti racconto tutto."
         }
       ]
@@ -104,12 +104,12 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Bravu. Allora sienti: stanotte nu motoscafu arriva a Porto Selvaggio, sotto la pineta.",
+          "text": "Bravu. Allora sienti: stanotte nu motoscafu rria a Portu Sarvaggiu, sutta la pineta.",
           "it": "Bravo. Allora senti: stanotte un motoscafo arriva a Porto Selvaggio, sotto la pineta."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Iu vegnu cu tie. Aggiu cunti da sistemare.",
+          "text": "Iu egnu cu tie. Tegnu cunti de sistemare.",
           "it": "Io vengo con te. Ho dei conti da sistemare."
         }
       ]

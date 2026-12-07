@@ -26,7 +26,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Galatina... lu sule, li campanili, l'odore de pasticciotti. Nu è cangiatu nienti.",
+          "text": "Galatina... lu sule, li campanili, l'odore de li pasticciotti. Nu è cangiatu nienti.",
           "it": "Galatina... il sole, i campanili, l'odore dei pasticciotti. Non è cambiato niente."
         }
       ]
@@ -61,17 +61,17 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio! Fiju miu! Sinti turnatu veramente!",
+          "text": "Uccio! Fiju miu! Sinti turnatu daveru!",
           "it": "Uccio! Figlio mio! Sei tornato davvero!"
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, ce t'è successu? La vetrina è scasciata.",
+          "text": "Ziu, ce t'è successu? La vetrina è scasciata.",
           "it": "Zio, cosa ti è successo? La vetrina è rotta."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Nienti... cose de debiti. Ci à dittu ca nu se pote cchiù campare cu li pasticciotti?",
+          "text": "Nienti... cose de debiti. Ci à dittu ca nu se pote cchiùi campare cu li pasticciotti?",
           "it": "Niente... cose di debiti. Chi ha detto che non si può più vivere coi pasticciotti?"
         },
         {
@@ -104,17 +104,17 @@
       "lines": [
         {
           "speaker": "Esattore",
-          "text": "Mesciu Cosimo! È fine mese. Lu signor Spada spetta.",
+          "text": "Mesciu Cosimu! Ete fine mese. Lu signor Spada spetta.",
           "it": "Mastro Cosimo! È fine mese. Il signor Spada aspetta."
         },
         {
           "speaker": "Uccio",
-          "text": "Lu signor Spada pote spettare ancora nu picca.",
+          "text": "Lu signor Spada pote spettare ncora nu picca.",
           "it": "Il signor Spada può aspettare ancora un po'."
         },
         {
           "speaker": "Esattore",
-          "text": "E tie ci sinti? Lu nipote de Turinu? Moi te la 'mparamu nui la creanza.",
+          "text": "E tie ci sinti? Lu nipote te Turinu? Moi te la mparamu nui la crianza.",
           "it": "E tu chi sei? Il nipote di Torino? Ora te la insegniamo noi l'educazione."
         }
       ]
@@ -153,12 +153,12 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Mannaggia... moi Spada se ricorda de nui. Ma grazie, Uccio.",
+          "text": "Mannaggia... moi Spada se rrecorda de nui. Ma grazie, Uccio.",
           "it": "Mannaggia... ora Spada si ricorderà di noi. Ma grazie, Uccio."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Rimani cu mie, fiju. Tocca cu me dai na manu.",
+          "text": "Resta cu mie, fiju. Tocca cu me dai na manu.",
           "it": "Resta con me, figlio. Devi darmi una mano."
         }
       ]

@@ -12,9 +12,9 @@ namespace Salento.World
     /// </summary>
     public class TrafficManager : MonoBehaviour
     {
-        public int maxCars = 12;
-        public float spawnMin = 90f, spawnMax = 240f, despawnDistance = 330f;
-        public float checkInterval = 1.5f;
+        public int maxCars = 16;
+        public float spawnMin = 65f, spawnMax = 240f, despawnDistance = 330f;
+        public float checkInterval = 1.0f;
         public int[] driverModels = { 7, 14, 15, 17, 20, 23, 29, 32, 33, 34, 43, 44, 46, 47, 48, 57, 58, 59, 60, 72, 98, 128, 132, 133, 158, 161, 184, 185, 202, 206 };
 
         public static RoadNetwork Network { get; private set; }

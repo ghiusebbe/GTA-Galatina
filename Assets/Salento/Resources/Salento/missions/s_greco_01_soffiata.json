@@ -1,0 +1,135 @@
+{
+  "id": "s_greco_01_soffiata",
+  "chapter": 0,
+  "title": "La soffiata del Maresciallo",
+  "dialectTitle": "La suffiata de lu Maresciallu",
+  "giver": "Maresciallo Greco",
+  "startPoi": "galatina_villa",
+  "startOffset": {
+    "x": 12,
+    "y": -8
+  },
+  "requires": [
+    "c2_01_guglia"
+  ],
+  "summary": "Il Maresciallo Greco, vecchio amico del padre di Uccio, ti passa una soffiata segreta: un corriere di Spada porta bustarelle al Castello de' Monti di Corigliano.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 19,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "greco",
+      "poi": "galatina_villa",
+      "model": 280,
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 10,
+        "y": -6
+      },
+      "heading": 180,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Uccio, fermate nu minutu. Conoscìa a sìrata: era n'omu d'onore. E iu nu me la sentu cchiùi de stare a guardare.",
+          "it": "Uccio, fermati un minuto. Conoscevo tuo padre: era un uomo d'onore. E io non me la sento più di stare a guardare."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Maresciallu Greco? Se ve videnu parlare cu mie...",
+          "it": "Maresciallo Greco? Se vi vedono parlare con me..."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "L'avvocatu Carrozzo me blocca ogni carta in procura. Ma stasira a Curiànu, sutta lu Castellu de' Monti, passa lu currieri de Spada cu le bustarelle pe' li permessi de Portu Sarvaggiu.",
+          "it": "L'avvocato Carrozzo mi blocca ogni pratica in procura. Ma stasera a Corigliano, sotto il Castello de' Monti, passa il corriere di Spada con le tangenti per i permessi di Porto Selvaggio."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Fermalu prima ca sparisce e portame la cartella quai a la Villetta. Iu nu sacciu nienti.",
+          "it": "Fermalo prima che sparisca e portami la cartella qui alla Villetta. Io non so niente."
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "auto_corriere",
+      "poi": "corigliano_castello",
+      "model": 445,
+      "offset": {
+        "x": 4,
+        "y": -24
+      },
+      "heading": 90,
+      "mustSurvive": false
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scorta_corriere",
+      "poi": "corigliano_castello",
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ],
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 0,
+        "y": -24
+      }
+    },
+    {
+      "type": "goto",
+      "text": "Vai al Castello de' Monti di Corigliano d'Otranto e intercetta il corriere",
+      "poi": "corigliano_castello",
+      "radius": 22,
+      "offset": {
+        "x": 0,
+        "y": -24
+      }
+    },
+    {
+      "type": "killAll",
+      "tag": "scorta_corriere",
+      "text": "Elimina la scorta e recupera la cartella delle tangenti"
+    },
+    {
+      "type": "goto",
+      "text": "Consegna in segreto la cartella al Maresciallo Greco alla Villetta di Galatina",
+      "poi": "galatina_villa",
+      "radius": 8,
+      "offset": {
+        "x": 10,
+        "y": -6
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Quai intra nc'ete pure la firma de l'ingegneri Marra, quiddu ca sta disegna lu resort abusivu!",
+          "it": "Qui dentro c'è anche la firma dell'ingegner Marra, quello che sta progettando il resort abusivo!"
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Stai prontu, Uccio. Quandu rriamu a Lecce, chistu fascicolu face saltare tuttu.",
+          "it": "Stai pronto, Uccio. Quando arriviamo a Lecce, questo fascicolo fa saltare tutto."
+        }
+      ]
+    }
+  ],
+  "reward": 700,
+  "outro": "Il Maresciallo Greco ora ha la prima prova concreta sulle tangenti. Controlla anche la sua bacheca taglie alla Villetta!"
+}

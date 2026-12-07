@@ -32,7 +32,7 @@ namespace Salento.Core
         CharacterController m_cc;
         Animator m_anim;
         float m_vy, m_nextShot;
-        readonly NavMeshPath m_path = new NavMeshPath();
+        NavMeshPath m_path;
         Vector3 m_pathDest;
         float m_pathTime = -10f;
         int m_corner;
@@ -52,6 +52,7 @@ namespace Salento.Core
         void Awake()
         {
             m_cc = GetComponent<CharacterController>();
+            m_path = new NavMeshPath();
             All.Add(this);
         }
 
@@ -91,6 +92,7 @@ namespace Salento.Core
         /// <summary>Direzione da prendere per arrivare a dest seguendo la NavMesh (in linea retta se non c'è).</summary>
         public Vector3 PathDirection(Vector3 dest)
         {
+            if (m_path == null) m_path = new NavMeshPath();
             Vector3 here = transform.position;
             if (Time.time - m_pathTime > 1.5f || (dest - m_pathDest).sqrMagnitude > 4f)
             {
@@ -119,7 +121,7 @@ namespace Salento.Core
             Health = 0;
             if (IsInVehicle) ExitVehicle();
             Movement = Vector3.zero;
-            m_cc.enabled = false;
+            if (m_cc != null) m_cc.enabled = false;
             if (m_anim != null) m_anim.enabled = false;   // si ferma la posa e cade di lato
             transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0); // a terra
             transform.position += Vector3.up * 0.3f;

@@ -22,7 +22,7 @@ namespace Salento.Missions
         public KeyCode interactKey = KeyCode.E;
         public float interactRadius = 3.2f;
 
-        public enum ActivityType { Betting, Food, Weapons, Garage }
+        public enum ActivityType { Betting, Food, Weapons, Garage, Bounty }
 
         public class ActivitySpot
         {
@@ -45,6 +45,17 @@ namespace Salento.Missions
         public IReadOnlyList<CollectibleSpot> Collectibles => m_collectibles;
         public ActivitySpot NearbySpot { get; private set; }
         public bool IsOpen => m_openSpot != null || m_missionBetMode;
+        public Vector3? ActiveBountyTarget
+        {
+            get
+            {
+                if (m_activeBounty < 0) return null;
+                for (int i = 0; i < m_bountyTargets.Count; i++)
+                    if (m_bountyTargets[i] != null && !m_bountyTargets[i].IsDead)
+                        return m_bountyTargets[i].transform.position;
+                return null;
+            }
+        }
 
         readonly List<ActivitySpot> m_spots = new List<ActivitySpot>();
         readonly List<CollectibleSpot> m_collectibles = new List<CollectibleSpot>();
@@ -98,6 +109,58 @@ namespace Salento.Missions
         readonly float[] m_racerSpeed = new float[4];
         int m_raceWinner = -1;
 
+        // ---- stato Bar / Briscola Salentina ----
+        int m_foodTab; // 0 = Bancone, 1 = Tavolo di Briscola
+        struct BriscolaCard { public int suit, rank; } // suit: 0=Denari,1=Coppe,2=Spade,3=Bastoni; rank: 1..10
+        static readonly string[] s_suitNames = { "Denari", "Coppe", "Spade", "Bastoni" };
+        static readonly string[] s_suitColors = { "#ffd24d", "#ff7b7b", "#9fd8ff", "#88e088" };
+        static readonly int[] s_rankPoints = { 0, 11, 0, 10, 0, 0, 0, 0, 2, 3, 4 };
+        static readonly int[] s_rankPower = { 0, 10, 1, 9, 2, 3, 4, 5, 6, 7, 8 };
+        readonly List<BriscolaCard> m_deck = new List<BriscolaCard>(40);
+        readonly List<BriscolaCard> m_playerHand = new List<BriscolaCard>(3);
+        readonly List<BriscolaCard> m_cpuHand = new List<BriscolaCard>(3);
+        BriscolaCard m_trumpCard;
+        bool m_briscolaActive;
+        bool m_briscolaOver;
+        bool m_playerLeads;
+        int m_playerPts, m_cpuPts;
+        int m_briscolaStake = 10;
+        string m_briscolaLog = "";
+        string m_ginoQuip = "";
+        bool m_cpuLedCardReady;
+        BriscolaCard m_cpuLedCard;
+
+        // ---- stato Officina / Tuning Don Mimmo ----
+        int m_garageTab; // 0 = Ripara & Noleggia, 1 = Elaborazione & Verniciatura
+        static readonly (string name, Color color)[] s_paints =
+        {
+            ("Bianco Calce", new Color(0.94f, 0.92f, 0.88f)),
+            ("Rosso Corsa", new Color(0.76f, 0.12f, 0.12f)),
+            ("Blu Ionio", new Color(0.14f, 0.36f, 0.62f)),
+            ("Giallo Pietra", new Color(0.88f, 0.74f, 0.42f)),
+            ("Verde Ulivo", new Color(0.32f, 0.44f, 0.26f)),
+            ("Nero Notte", new Color(0.14f, 0.14f, 0.16f)),
+        };
+
+        // ---- stato Bacheca Taglie (Maresciallo Greco) ----
+        struct BountyContract
+        {
+            public string id, title, poi, desc;
+            public Vector2 offset;
+            public int count, weapon, reward;
+        }
+        static readonly BountyContract[] s_bounties =
+        {
+            new BountyContract { id = "b_cava", title = "Esattori alla Cava di Tufo", poi = "cava_tufo", offset = new Vector2(8f, -10f), count = 3, weapon = 336, reward = 300, desc = "Tre sgherri di Spada controllano un carico abusivo tra Cutrofiano e Melpignano." },
+            new BountyContract { id = "b_soleto", title = "Corriere sotto la Guglia", poi = "soleto_guglia", offset = new Vector2(14f, -12f), count = 3, weapon = 346, reward = 350, desc = "Scagnozzi armati segnalati attorno alla Guglia di Raimondello a Soleto." },
+            new BountyContract { id = "b_gallipoli", title = "Taglieggiatori al Porto", poi = "gallipoli_porto", offset = new Vector2(10f, -10f), count = 4, weapon = 346, reward = 450, desc = "Estorsori in azione sul molo di Gallipoli: il Maresciallo Greco chiede una mano." },
+            new BountyContract { id = "b_copertino", title = "Banda al Castello di Copertino", poi = "copertino_castello", offset = new Vector2(-50f, -20f), count = 4, weapon = 350, reward = 550, desc = "Nucleo armato de Li Fiacchi avvistato davanti al ponte del Castello di Copertino." },
+        };
+        int m_activeBounty = -1;
+        bool m_bountyAlerted;
+        readonly List<Ped> m_bountyTargets = new List<Ped>();
+        readonly List<MissionMarker> m_bountyMarkers = new List<MissionMarker>();
+
         // Modalità missione (passo "bet")
         bool m_missionBetMode;
         int m_missionMinStake;
@@ -137,6 +200,9 @@ namespace Salento.Missions
 
             AddSpot("act_gar_galatina", "galatina_officina", "Officina Don Mimmo", "Galatina", new Vector2(-2.2f, 3.8f), ActivityType.Garage, "O");
             AddSpot("act_gar_gallipoli", "gallipoli_officina", "Officina del Porto", "Gallipoli", new Vector2(-4.2f, -0.2f), ActivityType.Garage, "O");
+
+            AddSpot("act_bounty_galatina", "galatina_villa", "Bacheca Taglie — Maresciallo Greco", "Galatina", new Vector2(11f, -8f), ActivityType.Bounty, "T");
+            AddSpot("act_bounty_lecce", "lecce_santoronzo", "Bacheca Taglie — Lecce", "Lecce", new Vector2(14f, 10f), ActivityType.Bounty, "T");
 
             // I 10 Tamburelli della Taranta (collezionabili)
             AddCollectible("tamb_galatina_piazza", "galatina_piazza", "Tamburello di San Pietro",
@@ -227,6 +293,9 @@ namespace Salento.Missions
             if (m_simRunning)
                 UpdateSimulation();
 
+            if (m_activeBounty >= 0)
+                UpdateBounty(ped, mm);
+
             if (m_openSpot != null && !m_missionBetMode && !m_simRunning && Input.GetKeyDown(KeyCode.Escape))
                 ClosePanel();
 
@@ -263,6 +332,8 @@ namespace Salento.Missions
                 {
                     m_openSpot = NearbySpot;
                     m_statusMsg = null;
+                    m_foodTab = 0;
+                    m_garageTab = 0;
                     if (m_openSpot.type == ActivityType.Betting)
                     {
                         ResetBetSim();
@@ -580,18 +651,27 @@ namespace Salento.Missions
                 string sub = NearbySpot.type switch
                 {
                     ActivityType.Betting => "Gioca ai virtualini di calcio, alle slot o alle Apette",
-                    ActivityType.Food => "Mangia e ricarica la vita",
+                    ActivityType.Food => "Cibo salentino, caffè in ghiaccio e Tavolo di Briscola",
                     ActivityType.Weapons => "Attrezzi e difesa personale",
-                    _ => "Ripara o noleggia un veicolo"
+                    ActivityType.Bounty => "Incarichi rapidi e taglie del Maresciallo Greco",
+                    _ => "Ripara, noleggia o elabora un veicolo"
                 };
                 DrawShadow(new Rect(W * 0.2f, H * 0.62f, W * 0.6f, 68),
                     $"<color=#d8a6ff><b>{NearbySpot.title}</b></color> — {sub}\nPremi <b>{interactKey}</b> per entrare", m_center);
             }
 
+            if (m_activeBounty >= 0 && !IsOpen && mm.ActiveMission == null)
+            {
+                int alive = CountAliveBountyTargets();
+                var bc = s_bounties[m_activeBounty];
+                DrawShadow(new Rect(W * 0.2f, H * 0.08f, W * 0.6f, 44),
+                    $"<color=#ff9e66><b>TAGLIA:</b></color> {bc.title} — bersagli rimasti: <b>{alive}</b> (+ € {bc.reward})", m_center);
+            }
+
             if (!IsOpen) return;
 
-            float pw = Mathf.Min(740f, W * 0.86f);
-            float ph = Mathf.Min(560f, H * 0.86f);
+            float pw = Mathf.Min(760f, W * 0.88f);
+            float ph = Mathf.Min(580f, H * 0.88f);
             var rect = new Rect((W - pw) * 0.5f, (H - ph) * 0.5f, pw, ph);
             GUI.Box(rect, "");
             GUI.Box(rect, "");
@@ -603,6 +683,8 @@ namespace Salento.Missions
                 DrawFoodUI(mm.Save);
             else if (m_openSpot.type == ActivityType.Weapons)
                 DrawWeaponsUI(mm.Save);
+            else if (m_openSpot.type == ActivityType.Bounty)
+                DrawBountyUI(mm.Save);
             else
                 DrawGarageUI(mm.Save);
 
@@ -790,13 +872,26 @@ namespace Salento.Missions
             GUILayout.EndHorizontal();
         }
 
-        // ---- UI Pasticceria & Bar ----
+        // ---- UI Pasticceria, Bar & Briscola Salentina ----
 
         void DrawFoodUI(SalentoSave save)
         {
             GUILayout.Label(m_openSpot.title.ToUpperInvariant(), m_boxTitle);
+            GUILayout.Space(4);
+            GUILayout.BeginHorizontal();
+            if (TabButton("Bancone (Cibo & Caffè)", m_foodTab == 0)) m_foodTab = 0;
+            if (TabButton("Tavolo di Briscola", m_foodTab == 1)) m_foodTab = 1;
+            GUILayout.EndHorizontal();
+            GUILayout.Space(8);
+
+            if (m_foodTab == 1)
+            {
+                DrawBriscolaUI(save);
+                return;
+            }
+
             GUILayout.Label("Sapori veri del Salento — mangia per recuperare vita (e col caffè in ghiaccio corri più veloce!).", m_small);
-            GUILayout.Space(10);
+            GUILayout.Space(8);
 
             var ped = Ped.Instance;
             FoodRow(save, ped, "Pasticciotto caldo De Paolis", "Crema calda, pasta frolla (+35 Vita)", 5, 35, false, true);
@@ -808,6 +903,243 @@ namespace Salento.Missions
             GUILayout.Space(10);
             if (ped != null)
                 GUILayout.Label($"Vita attuale: <b>{Mathf.CeilToInt(ped.Health)} / {Mathf.CeilToInt(ped.MaxHealth)}</b>  ·  Pasticciotti mangiati: <b>{save.pasticciottiEaten}</b>", m_label);
+        }
+
+        // ---- Minigioco Briscola Salentina (40 carte napoletane, 1v1 contro Gino / anziani del bar) ----
+
+        static string CardLabel(BriscolaCard c)
+        {
+            string r = c.rank switch { 1 => "Asso", 8 => "Fante", 9 => "Cavallo", 10 => "Re", _ => c.rank.ToString() };
+            int pt = s_rankPoints[c.rank];
+            string pts = pt > 0 ? $" ({pt}pt)" : "";
+            return $"<color={s_suitColors[c.suit]}><b>{r} di {s_suitNames[c.suit]}</b>{pts}</color>";
+        }
+
+        void StartBriscola(SalentoSave save)
+        {
+            if (!save.TrySpend(m_briscolaStake)) { SetStatus("Non hai abbastanza soldi per questa puntata!"); return; }
+            m_deck.Clear();
+            for (int s = 0; s < 4; s++)
+                for (int r = 1; r <= 10; r++)
+                    m_deck.Add(new BriscolaCard { suit = s, rank = r });
+            // Fisher-Yates shuffle
+            for (int i = m_deck.Count - 1; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                var tmp = m_deck[i]; m_deck[i] = m_deck[j]; m_deck[j] = tmp;
+            }
+            m_playerHand.Clear();
+            m_cpuHand.Clear();
+            for (int i = 0; i < 3; i++)
+            {
+                m_playerHand.Add(DrawCard());
+                m_cpuHand.Add(DrawCard());
+            }
+            m_trumpCard = m_deck[0]; // fondo mazzo visibile (briscola)
+            m_playerPts = 0;
+            m_cpuPts = 0;
+            m_playerLeads = true;
+            m_cpuLedCardReady = false;
+            m_briscolaActive = true;
+            m_briscolaOver = false;
+            m_briscolaLog = $"Nuova partita! Briscola: {CardLabel(m_trumpCard)} — Tocca a te!";
+            m_ginoQuip = "Gino: «Mena Uccio, famme vidire se a Turinu t'ài scordatu la briscula!»";
+        }
+
+        BriscolaCard DrawCard()
+        {
+            int idx = m_deck.Count - 1;
+            var c = m_deck[idx];
+            m_deck.RemoveAt(idx);
+            return c;
+        }
+
+        bool FirstWinsTrick(BriscolaCard lead, BriscolaCard reply)
+        {
+            int tr = m_trumpCard.suit;
+            if (reply.suit == lead.suit)
+                return s_rankPower[lead.rank] > s_rankPower[reply.rank];
+            if (reply.suit == tr)
+                return false;
+            return true;
+        }
+
+        int PickCpuCard(bool responding, BriscolaCard playerCard)
+        {
+            int tr = m_trumpCard.suit;
+            if (!responding)
+            {
+                // di mano: gioca la carta di minor valore non-briscola
+                int best = 0, bestScore = 999;
+                for (int i = 0; i < m_cpuHand.Count; i++)
+                {
+                    var c = m_cpuHand[i];
+                    int sc = s_rankPoints[c.rank] * 3 + (c.suit == tr ? 25 : 0) + s_rankPower[c.rank];
+                    if (sc < bestScore) { bestScore = sc; best = i; }
+                }
+                return best;
+            }
+
+            // di risposta: se sul tavolo ci sono punti (o un carico), prova a prendere con la carta più economica
+            int pPts = s_rankPoints[playerCard.rank];
+            int winIdx = -1, winCost = 999;
+            for (int i = 0; i < m_cpuHand.Count; i++)
+            {
+                var c = m_cpuHand[i];
+                if (!FirstWinsTrick(playerCard, c))
+                {
+                    int cost = (c.suit == tr ? 20 : 0) + s_rankPoints[c.rank] * 2 + s_rankPower[c.rank];
+                    if (pPts >= 4 || (c.suit == playerCard.suit && s_rankPoints[c.rank] >= 2))
+                    {
+                        if (cost < winCost) { winCost = cost; winIdx = i; }
+                    }
+                }
+            }
+            if (winIdx >= 0) return winIdx;
+
+            // altrimenti liscia con la carta più bassa non-briscola
+            int dump = 0, dumpScore = 999;
+            for (int i = 0; i < m_cpuHand.Count; i++)
+            {
+                var c = m_cpuHand[i];
+                int sc = s_rankPoints[c.rank] * 4 + (c.suit == tr ? 35 : 0) + s_rankPower[c.rank];
+                if (sc < dumpScore) { dumpScore = sc; dump = i; }
+            }
+            return dump;
+        }
+
+        void PlayBriscolaCard(SalentoSave save, int handIdx)
+        {
+            if (!m_briscolaActive || m_briscolaOver || handIdx < 0 || handIdx >= m_playerHand.Count) return;
+
+            var pCard = m_playerHand[handIdx];
+            m_playerHand.RemoveAt(handIdx);
+
+            BriscolaCard cCard;
+            bool playerWonTrick;
+            if (m_playerLeads)
+            {
+                int ci = PickCpuCard(true, pCard);
+                cCard = m_cpuHand[ci];
+                m_cpuHand.RemoveAt(ci);
+                playerWonTrick = FirstWinsTrick(pCard, cCard);
+            }
+            else
+            {
+                cCard = m_cpuLedCard;
+                m_cpuLedCardReady = false;
+                playerWonTrick = !FirstWinsTrick(cCard, pCard);
+            }
+
+            int trickPts = s_rankPoints[pCard.rank] + s_rankPoints[cCard.rank];
+            if (playerWonTrick)
+            {
+                m_playerPts += trickPts;
+                m_playerLeads = true;
+                m_briscolaLog = $"Tu: {CardLabel(pCard)} vs Gino: {CardLabel(cCard)} → <color=#7CFC00><b>Prendi tu (+{trickPts} pt)!</b></color>";
+                m_ginoQuip = trickPts >= 10
+                    ? "Gino: «Mannaggia! M'ài pijatu lu caricu!»"
+                    : "Gino: «Bona presa, Uccio... ma la partita è longa!»";
+            }
+            else
+            {
+                m_cpuPts += trickPts;
+                m_playerLeads = false;
+                m_briscolaLog = $"Tu: {CardLabel(pCard)} vs Gino: {CardLabel(cCard)} → <color=#ff8888><b>Prende Gino (+{trickPts} pt)</b></color>";
+                m_ginoQuip = trickPts >= 10
+                    ? "Gino: «A casa mia! Stu caricu è miu!»"
+                    : "Gino: «Liscio... e me la piju iu!»";
+            }
+
+            // pesca dal mazzo (chi ha preso pesca per primo)
+            if (m_deck.Count >= 2)
+            {
+                if (m_playerLeads) { m_playerHand.Add(DrawCard()); m_cpuHand.Add(DrawCard()); }
+                else { m_cpuHand.Add(DrawCard()); m_playerHand.Add(DrawCard()); }
+            }
+
+            if (m_playerHand.Count == 0)
+            {
+                m_briscolaOver = true;
+                m_briscolaActive = false;
+                bool won = m_playerPts > 60;
+                bool draw = m_playerPts == 60;
+                int payout = won ? m_briscolaStake * 2 : draw ? m_briscolaStake : 0;
+                save.RecordBriscola(m_briscolaStake, payout, won);
+                m_briscolaLog = won
+                    ? $"<color=#7CFC00><b>HAI VINTO {m_playerPts} a {m_cpuPts}! (+ € {payout})</b></color>"
+                    : draw
+                        ? $"<color=#ffd24d><b>PAREGGIO 60 a 60! Puntata restituita (€ {payout})</b></color>"
+                        : $"<color=#ff7b7b><b>Vince Gino {m_cpuPts} a {m_playerPts} (- € {m_briscolaStake})</b></color>";
+                m_ginoQuip = won
+                    ? "Gino: «Te si' imparatu bbuenu! Caffè pagatu!»"
+                    : "Gino: «Ah! A Sampietru la briscula la cumandamu nui!»";
+            }
+            else if (!m_playerLeads)
+            {
+                // Gino gioca la prima carta della nuova mano
+                int ci = PickCpuCard(false, default);
+                m_cpuLedCard = m_cpuHand[ci];
+                m_cpuHand.RemoveAt(ci);
+                m_cpuLedCardReady = true;
+            }
+        }
+
+        void DrawBriscolaUI(SalentoSave save)
+        {
+            GUILayout.Label("<b>TAVOLO DI BRISCOLA SALENTINA</b> — 40 carte napoletane, vince chi supera i 60 punti (su 120)!", m_label);
+            GUILayout.Label($"Partite giocate: <b>{save.briscolaPlayed}</b>  ·  Vinte: <b>{save.briscolaWon}</b>", m_small);
+            GUILayout.Space(6);
+
+            if (!m_briscolaActive)
+            {
+                if (!string.IsNullOrEmpty(m_briscolaLog))
+                {
+                    GUILayout.Box(m_briscolaLog, m_center, GUILayout.Height(40));
+                    GUILayout.Label(m_ginoQuip, m_small);
+                    GUILayout.Space(6);
+                }
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Puntata:", m_label, GUILayout.Width(72));
+                foreach (int v in new[] { 5, 10, 25, 50, 100 })
+                {
+                    string lbl = m_briscolaStake == v ? $"<color=#ffd24d>[€{v}]</color>" : $"€{v}";
+                    if (GUILayout.Button(lbl, m_button, GUILayout.Height(28))) m_briscolaStake = v;
+                }
+                GUILayout.EndHorizontal();
+                GUILayout.Space(10);
+                if (GUILayout.Button($"Siediti e dai le carte (€ {m_briscolaStake} → vinci € {m_briscolaStake * 2})", m_button, GUILayout.Height(40)))
+                    StartBriscola(save);
+                return;
+            }
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Box($"Briscola: {CardLabel(m_trumpCard)}\nCarte nel mazzo: <b>{m_deck.Count}</b>", m_center, GUILayout.Height(52));
+            GUILayout.Box($"TU: <b><color=#7CFC00>{m_playerPts} pt</color></b>   vs   GINO: <b><color=#ff9e66>{m_cpuPts} pt</color></b>", m_center, GUILayout.Height(52));
+            GUILayout.EndHorizontal();
+            GUILayout.Space(6);
+
+            if (m_cpuLedCardReady)
+                GUILayout.Box($"Sul tavolo — Gino ha calato: {CardLabel(m_cpuLedCard)}  (rispondi con una carta!)", m_center, GUILayout.Height(36));
+            else
+                GUILayout.Box("Tocca a te calare la prima carta della mano!", m_center, GUILayout.Height(36));
+
+            GUILayout.Space(6);
+            GUILayout.Label("<b>Le tue carte:</b>", m_label);
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < m_playerHand.Count; i++)
+            {
+                if (GUILayout.Button($"\n{CardLabel(m_playerHand[i])}\n", m_button, GUILayout.Height(64)))
+                {
+                    PlayBriscolaCard(save, i);
+                    break;
+                }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.Space(6);
+            if (!string.IsNullOrEmpty(m_briscolaLog)) GUILayout.Label(m_briscolaLog, m_label);
+            if (!string.IsNullOrEmpty(m_ginoQuip)) GUILayout.Label($"<i>{m_ginoQuip}</i>", m_small);
         }
 
         void FoodRow(SalentoSave save, Ped ped, string name, string desc, int cost, float heal, bool caffeine, bool pasticciotto)
@@ -886,31 +1218,45 @@ namespace Salento.Missions
             GUILayout.Space(3);
         }
 
-        // ---- UI Officina & Garage ----
+        // ---- UI Officina, Garage & Tuning Don Mimmo ----
 
         void DrawGarageUI(SalentoSave save)
         {
             GUILayout.Label(m_openSpot.title.ToUpperInvariant(), m_boxTitle);
-            GUILayout.Label("Ripara la tua auto o scegli un mezzo salentino pronto davanti all'officina.", m_small);
+            GUILayout.Space(4);
+            GUILayout.BeginHorizontal();
+            if (TabButton("Ripara & Noleggia", m_garageTab == 0)) m_garageTab = 0;
+            if (TabButton("Elaborazione & Verniciatura", m_garageTab == 1)) m_garageTab = 1;
+            GUILayout.EndHorizontal();
             GUILayout.Space(8);
 
             var ped = Ped.Instance;
-            Car nearest = FindNearestCar(ped != null ? ped.transform.position : m_openSpot.worldPos, 16f);
+            Car nearest = FindNearestCar(ped != null ? ped.transform.position : m_openSpot.worldPos, 18f);
+
+            if (m_garageTab == 1)
+            {
+                DrawTuningUI(save, nearest);
+                return;
+            }
+
+            GUILayout.Label("Ripara la tua auto o scegli un mezzo salentino pronto davanti all'officina (esce già elaborato!).", m_small);
+            GUILayout.Space(6);
+
             GUILayout.BeginHorizontal();
             string carInfo = nearest != null
-                ? $"<b>Ripara {VehicleCatalog.GetName(nearest.Model) ?? "veicolo vicino"}</b> (stato {Mathf.RoundToInt(nearest.Health / 10f)}%)"
+                ? $"<b>Ripara {VehicleCatalog.GetName(nearest.Model) ?? "veicolo vicino"}</b> (stato {Mathf.RoundToInt(nearest.Health / Mathf.Max(1f, nearest.MaxHealth) * 100f)}%)"
                 : "<b>Ripara veicolo vicino</b> — <color=#aaaaaa>Porta un'auto qui davanti</color>";
             GUILayout.Label(carInfo, m_label);
-            GUI.enabled = nearest != null && nearest.Health < 995f;
+            GUI.enabled = nearest != null && nearest.Health < nearest.MaxHealth - 5f;
             if (GUILayout.Button("Ripara € 40", m_button, GUILayout.Width(135), GUILayout.Height(30)))
             {
                 if (!save.TrySpend(40)) { SetStatus("Servono € 40!"); }
-                else { nearest.Health = 1000f; SetStatus("Come nuova! Don Mimmo ha fatto il miracolo."); }
+                else { nearest.Health = nearest.MaxHealth; SetStatus("Come nuova! Don Mimmo ha fatto il miracolo."); }
             }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
 
-            GUILayout.Space(10);
+            GUILayout.Space(8);
             GUILayout.Label("<b>Noleggio mezzi salentini:</b>", m_header);
             GarageVehicleRow(save, 462, "Piaggo Vespetta 125", "Agile nei vicoli del centro", 25);
             GarageVehicleRow(save, 600, "Piaggo Apetta Car", "Tre ruote, mille storie", 35);
@@ -921,6 +1267,216 @@ namespace Salento.Missions
             GarageVehicleRow(save, 580, "Maserotti Cinqueporte", "Lusso puro in Piazza San Pietro", 450);
         }
 
+        void DrawTuningUI(SalentoSave save, Car nearest)
+        {
+            GUILayout.Label("<b>ELABORAZIONE DON MIMMO</b> — I potenziamenti si applicano al mezzo davanti all'officina e a tutti quelli noleggiati!", m_small);
+            GUILayout.Space(8);
+
+            // 1. Elaborazione Motore (Liv 1 -> 2 -> 3)
+            int nextTurbo = save.carTurboLevel + 1;
+            int turboCost = nextTurbo == 1 ? 250 : nextTurbo == 2 ? 550 : 950;
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"<b>Motore Elaborato (Liv. {save.carTurboLevel}/3)</b> — <color=#cccccc>+{save.carTurboLevel * 17}% coppia e velocità massima</color>", m_label);
+            if (save.carTurboLevel < 3)
+            {
+                if (GUILayout.Button($"Liv. {nextTurbo} · € {turboCost}", m_button, GUILayout.Width(160), GUILayout.Height(30)))
+                {
+                    if (!save.TrySpend(turboCost)) SetStatus("Non hai abbastanza soldi!");
+                    else
+                    {
+                        save.carTurboLevel = nextTurbo;
+                        save.Store();
+                        if (nearest != null) nearest.ApplyTuning(save.carTurboLevel, save.carArmorLevel);
+                        SetStatus($"Don Mimmo: «Motore a Livello {nextTurbo}! Sienti comu canta!»");
+                    }
+                }
+            }
+            else
+            {
+                GUILayout.Label("<color=#7CFC00><b>MASSIMO</b></color>", m_center, GUILayout.Width(120));
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.Space(6);
+
+            // 2. Carrozzeria Rinforzata
+            GUILayout.BeginHorizontal();
+            GUILayout.Label($"<b>Carrozzeria Rinforzata</b> — <color=#cccccc>Porta la resistenza del veicolo da 1000 a 1800 HP</color>", m_label);
+            if (save.carArmorLevel == 0)
+            {
+                if (GUILayout.Button("Installa · € 400", m_button, GUILayout.Width(160), GUILayout.Height(30)))
+                {
+                    if (!save.TrySpend(400)) SetStatus("Servono € 400!");
+                    else
+                    {
+                        save.carArmorLevel = 1;
+                        save.Store();
+                        if (nearest != null) nearest.ApplyTuning(save.carTurboLevel, save.carArmorLevel);
+                        SetStatus("Carrozzeria rinforzata montata! Ora regge anche gli urti più duri.");
+                    }
+                }
+            }
+            else
+            {
+                if (nearest != null && nearest.ArmorLevel == 0 && GUILayout.Button("Applica gratis", m_button, GUILayout.Width(140), GUILayout.Height(28)))
+                {
+                    nearest.ApplyTuning(save.carTurboLevel, save.carArmorLevel);
+                    SetStatus("Tuning Don Mimmo applicato al veicolo parcheggiato!");
+                }
+                else
+                    GUILayout.Label("<color=#7CFC00><b>INSTALLATA</b></color>", m_center, GUILayout.Width(120));
+            }
+            GUILayout.EndHorizontal();
+
+            // 3. Verniciatura Salentina
+            GUILayout.Space(12);
+            string vName = nearest != null ? (VehicleCatalog.GetName(nearest.Model) ?? "veicolo vicino") : "nessun veicolo parcheggiato qui";
+            GUILayout.Label($"<b>Verniciatura Salentina (€ 35)</b> — <color=#cccccc>Mezzo rilevato: {vName}</color>", m_label);
+            GUILayout.Space(4);
+            GUI.enabled = nearest != null;
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < 3; i++) PaintBtn(save, nearest, s_paints[i].name, s_paints[i].color);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            for (int i = 3; i < 6; i++) PaintBtn(save, nearest, s_paints[i].name, s_paints[i].color);
+            GUILayout.EndHorizontal();
+            GUI.enabled = true;
+        }
+
+        void PaintBtn(SalentoSave save, Car car, string label, Color color)
+        {
+            if (GUILayout.Button(label, m_button, GUILayout.Height(30)) && car != null)
+            {
+                if (!save.TrySpend(35)) { SetStatus("Servono € 35 per la verniciatura!"); return; }
+                car.Paint(color);
+                SetStatus($"Riverniciata in {label}! Sembra uscita dalla fabbrica.");
+            }
+        }
+
+        // ---- UI & Logica Bacheca Taglie (Maresciallo Greco) ----
+
+        void DrawBountyUI(SalentoSave save)
+        {
+            GUILayout.Label("BACHECA TAGLIE — MARESCIALLO GRECO", m_boxTitle);
+            GUILayout.Label($"Incarichi rapidi contro Li Fiacchi sparsi nei paesi · Completate: <b>{save.bountiesCompleted}</b>", m_small);
+            GUILayout.Space(8);
+
+            if (m_activeBounty >= 0)
+            {
+                var cur = s_bounties[m_activeBounty];
+                GUILayout.Box($"<b>TAGLIA IN CORSO:</b> {cur.title}\n{cur.desc}\nBersagli rimasti: <b>{CountAliveBountyTargets()}</b> · Ricompensa: <color=#7CFC00><b>€ {cur.reward}</b></color>", m_center, GUILayout.Height(84));
+                GUILayout.Space(10);
+                if (GUILayout.Button("Abbandona taglia attiva", m_button, GUILayout.Height(34)))
+                {
+                    ClearBounty();
+                    SetStatus("Taglia annullata.");
+                }
+                return;
+            }
+
+            for (int i = 0; i < s_bounties.Length; i++)
+            {
+                var b = s_bounties[i];
+                GUILayout.BeginHorizontal();
+                GUILayout.Label($"<b>{b.title}</b> ({b.count} bersagli)\n<color=#cccccc>{b.desc}</color>", m_label);
+                if (GUILayout.Button($"Accetta\n+ € {b.reward}", m_button, GUILayout.Width(120), GUILayout.Height(46)))
+                {
+                    StartBounty(i);
+                    ClosePanel();
+                }
+                GUILayout.EndHorizontal();
+                GUILayout.Space(6);
+            }
+        }
+
+        void StartBounty(int idx)
+        {
+            ClearBounty();
+            var world = SalentoWorld.Instance;
+            var ped = Ped.Instance;
+            if (world == null || ped == null) return;
+            var b = s_bounties[idx];
+            if (!world.TryGetPoi(b.poi, out var basePos, out _)) return;
+
+            m_activeBounty = idx;
+            m_bountyAlerted = false;
+            Vector3 center = basePos + new Vector3(b.offset.x, 0f, b.offset.y);
+            for (int i = 0; i < b.count; i++)
+            {
+                Vector3 p = center + Quaternion.Euler(0, i * 360f / b.count, 0) * Vector3.forward * 3.2f;
+                p = world.FindFreeSpot(p, 0.7f) + Vector3.up * 0.2f;
+                var ai = PedAI.Spawn(124 + (i % 4), p, Quaternion.identity);
+                if (b.weapon > 0) ai.MyPed.Weapon = b.weapon;
+                ai.StartIdling(); // restano al punto della taglia finche' il giocatore non si avvicina
+                m_bountyTargets.Add(ai.MyPed);
+                var mk = MissionMarker.Follow(ai.MyPed.transform, MissionMarker.Kind.Enemy);
+                if (mk != null) m_bountyMarkers.Add(mk);
+            }
+            var mm = MissionManager.Instance;
+            if (mm != null)
+                mm.ShowBigMessage("TAGLIA ACCETTATA", $"{b.title} (+ € {b.reward})");
+        }
+
+        void UpdateBounty(Ped player, MissionManager mm)
+        {
+            if (player.IsDead || mm.ActiveMission != null)
+            {
+                ClearBounty();
+                return;
+            }
+            if (!m_bountyAlerted)
+            {
+                Vector3 pp = player.transform.position;
+                bool trigger = false;
+                for (int i = 0; i < m_bountyTargets.Count; i++)
+                {
+                    var t = m_bountyTargets[i];
+                    if (t == null || t.IsDead) continue;
+                    if (t.Health < t.MaxHealth || Vector3.Distance(pp, t.transform.position) < 55f)
+                    {
+                        trigger = true;
+                        break;
+                    }
+                }
+                if (trigger)
+                {
+                    m_bountyAlerted = true;
+                    for (int i = 0; i < m_bountyTargets.Count; i++)
+                    {
+                        var t = m_bountyTargets[i];
+                        var ai = t != null ? t.GetComponent<PedAI>() : null;
+                        if (ai != null) ai.StartChasing(player);
+                    }
+                }
+            }
+            if (CountAliveBountyTargets() == 0)
+            {
+                var b = s_bounties[m_activeBounty];
+                mm.Save.bountiesCompleted++;
+                mm.Save.AddMoney(b.reward);
+                mm.ShowBigMessage("TAGLIA COMPLETATA!", $"+ € {b.reward} — {b.title}");
+                ClearBounty();
+            }
+        }
+
+        int CountAliveBountyTargets()
+        {
+            int n = 0;
+            for (int i = 0; i < m_bountyTargets.Count; i++)
+                if (m_bountyTargets[i] != null && !m_bountyTargets[i].IsDead) n++;
+            return n;
+        }
+
+        void ClearBounty()
+        {
+            for (int i = 0; i < m_bountyMarkers.Count; i++)
+                if (m_bountyMarkers[i] != null) Destroy(m_bountyMarkers[i].gameObject);
+            m_bountyMarkers.Clear();
+            for (int i = 0; i < m_bountyTargets.Count; i++)
+                if (m_bountyTargets[i] != null) Destroy(m_bountyTargets[i].gameObject, 3f);
+            m_bountyTargets.Clear();
+            m_activeBounty = -1;
+        }
+
         void GarageVehicleRow(SalentoSave save, int model, string name, string desc, int cost)
         {
             GUILayout.BeginHorizontal();
@@ -929,7 +1485,9 @@ namespace Salento.Missions
             {
                 if (!save.TrySpend(cost)) { SetStatus("Non hai abbastanza soldi!"); return; }
                 Vector3 sp = SalentoWorld.Instance.FindFreeSpot(m_openSpot.worldPos + new Vector3(0f, 0f, 5f), 2.5f);
-                Car.Create(model, sp + Vector3.up * 0.4f, Quaternion.identity);
+                var car = Car.Create(model, sp + Vector3.up * 0.4f, Quaternion.identity);
+                if (save.carTurboLevel > 0 || save.carArmorLevel > 0)
+                    car.ApplyTuning(save.carTurboLevel, save.carArmorLevel);
                 SetStatus($"{name} pronta qui fuori! Premi F per salire.");
                 ClosePanel();
             }

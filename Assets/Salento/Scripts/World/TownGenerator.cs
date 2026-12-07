@@ -77,6 +77,13 @@ namespace Salento.World
             float depthMax = historic ? Mathf.Min(16f, half - 2f) : Mathf.Min(13f, half - 5f);
             var palette = mats.CaseColori;
 
+            // base urbana lastricata sotto l'isolato (evita la terra rossa tra corti e marciapiedi)
+            Vector3 p0 = c + rot * new Vector3(-half - 1.5f, 0.018f, -half - 1.5f);
+            Vector3 p1 = c + rot * new Vector3(-half - 1.5f, 0.018f,  half + 1.5f);
+            Vector3 p2 = c + rot * new Vector3( half + 1.5f, 0.018f,  half + 1.5f);
+            Vector3 p3 = c + rot * new Vector3( half + 1.5f, 0.018f, -half - 1.5f);
+            props.Get(historic ? mats.Basolato : mats.Lastrico).AddQuad(p0, p1, p2, p3, 0.16f);
+
             // 4 lati dell'isolato: case a schiera sul fronte strada, corte (cortile) nel mezzo
             for (int side = 0; side < 4; side++)
             {

@@ -22,7 +22,9 @@ namespace Salento.Core
         public static PedAI Spawn(int model, Vector3 pos, Quaternion rot)
         {
             var ped = Ped.Spawn(model, pos, rot);
-            return ped.gameObject.AddComponent<PedAI>();
+            var ai = ped.gameObject.AddComponent<PedAI>();
+            ai.MyPed = ped;
+            return ai;
         }
 
         public void StartIdling() { mode = Mode.Idle; target = null; }

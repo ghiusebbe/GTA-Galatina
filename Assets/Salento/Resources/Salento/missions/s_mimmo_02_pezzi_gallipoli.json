@@ -1,0 +1,154 @@
+{
+  "id": "s_mimmo_02_pezzi_gallipoli",
+  "chapter": 0,
+  "title": "Ricambi da Gallipoli",
+  "dialectTitle": "Li pezzi te Caddhripuli",
+  "giver": "Don Mimmo",
+  "startPoi": "galatina_officina",
+  "startOffset": {
+    "x": -3,
+    "y": 5
+  },
+  "requires": [
+    "s_mimmo_01_alfa_rubata"
+  ],
+  "summary": "Don Mimmo aspetta una cassa di pezzi da corsa dall'Officina del Porto di Gallipoli. Vai a prenderla col furgone e schiva l'imboscata a Nardò.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "mimmo",
+      "poi": "galatina_officina",
+      "model": 50,
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -1,
+        "y": 3
+      },
+      "heading": 180,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Mimmo",
+          "text": "Uccio, me serve n'autru piacìre: a Caddhripuli, a l'officina de lu portu, tènenu li carburatori doppi pe' la prossima gara.",
+          "it": "Uccio, mi serve un altro favore: a Gallipoli, all'officina del porto, hanno i carburatori doppi per la prossima gara."
+        },
+        {
+          "speaker": "Don Mimmo",
+          "text": "Pija lu furgone miu e va a Caddhripuli. Ma sta' attentu a lu ritornu, ca quiddhi de Spada spìanu la strata de Nardò.",
+          "it": "Prendi il mio furgone e vai a Gallipoli. Ma stai attento al ritorno, che quelli di Spada spiano la strada di Nardò."
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone_mimmo",
+      "poi": "galatina_officina",
+      "model": 482,
+      "offset": {
+        "x": -4,
+        "y": 7
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone_mimmo",
+      "text": "Sali sullo Scudetto di Don Mimmo"
+    },
+    {
+      "type": "timer",
+      "seconds": 300
+    },
+    {
+      "type": "deliver",
+      "text": "Raggiungi l'Officina del Porto a Gallipoli per caricare i ricambi",
+      "poi": "gallipoli_officina",
+      "radius": 10,
+      "offset": {
+        "x": -4,
+        "y": -2
+      },
+      "vehicleTag": "furgone_mimmo"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Meccanico del Porto",
+          "text": "Cassa caricata! Dì a Don Mimmu ca cu sti pezzi pure n'Apetta vola!",
+          "it": "Cassa caricata! Di' a Don Mimmo che con questi pezzi pure un'Apetta vola!"
+        }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "imboscata_nardo",
+      "poi": "nardo_piazza",
+      "models": [
+        124,
+        125,
+        126
+      ],
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 6,
+        "y": -10
+      }
+    },
+    {
+      "type": "deliver",
+      "text": "Passa da Piazza Salandra a Nardò e forza il blocco di Spada",
+      "poi": "nardo_piazza",
+      "radius": 14,
+      "offset": {
+        "x": 6,
+        "y": -10
+      },
+      "vehicleTag": "furgone_mimmo"
+    },
+    {
+      "type": "killAll",
+      "tag": "imboscata_nardo",
+      "text": "Respingi l'imboscata di Spada a Nardò"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone_mimmo",
+      "text": "Risali sul furgone con i ricambi"
+    },
+    {
+      "type": "deliver",
+      "text": "Riporta i ricambi all'Officina Don Mimmo a Galatina",
+      "poi": "galatina_officina",
+      "radius": 10,
+      "offset": {
+        "x": -3,
+        "y": 6
+      },
+      "vehicleTag": "furgone_mimmo"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Mimmo",
+          "text": "Ete tuttu sanu! Cu sti carburatori, Uccio, la prossima macchina ca porti quai la fazzu addiventare nu fulmine.",
+          "it": "È tutto intero! Con questi carburatori, Uccio, la prossima auto che porti qui la faccio diventare un fulmine."
+        }
+      ]
+    }
+  ],
+  "reward": 800,
+  "outro": "Ricambi consegnati! L'officina di Don Mimmo è al completo per elaborazioni e tuning."
+}

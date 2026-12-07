@@ -1,0 +1,136 @@
+{
+  "id": "s_greco_02_retata_copertino",
+  "chapter": 0,
+  "title": "Retata a Copertino",
+  "dialectTitle": "La retata a Cupirtinu",
+  "giver": "Maresciallo Greco",
+  "startPoi": "galatina_villa",
+  "startOffset": {
+    "x": 12,
+    "y": -6
+  },
+  "requires": [
+    "s_greco_01_soffiata",
+    "c3_01_barocco"
+  ],
+  "summary": "Il Maresciallo Greco ha individuato il deposito clandestino di timbri e atti falsi di Carrozzo vicino al Castello di Copertino. Ripulisci il covo prima dell'arrivo della pattuglia.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 22,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "greco",
+      "poi": "galatina_villa",
+      "model": 280,
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 10,
+        "y": -6
+      },
+      "heading": 180,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Uccio, doppu lu colpu a Lecce l'avvocatu Carrozzo sta trasloca tutti li timbri falsi a Cupirtinu, propriu davanti a lu Castellu.",
+          "it": "Uccio, dopo il colpo a Lecce l'avvocato Carrozzo sta spostando tutti i timbri falsi a Copertino, proprio davanti al Castello."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Se rrianu a bruciare le carte prima ca rria la mia pattuglia, perdimu tuttu. Va a Cupirtinu e tieni fermi li carusi de Spada!",
+          "it": "Se riescono a bruciare le carte prima che arrivi la mia pattuglia, perdiamo tutto. Vai a Copertino e tieni fermi gli uomini di Spada!"
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 350
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone_atti",
+      "poi": "copertino_castello",
+      "model": 418,
+      "offset": {
+        "x": -52,
+        "y": -20
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "covo_copertino",
+      "poi": "copertino_castello",
+      "models": [
+        124,
+        125,
+        126,
+        127,
+        124
+      ],
+      "count": 5,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": -50,
+        "y": -18
+      }
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi il Castello di Copertino e blocca il furgone degli atti falsi",
+      "poi": "copertino_castello",
+      "radius": 24,
+      "offset": {
+        "x": -52,
+        "y": -20
+      }
+    },
+    {
+      "type": "killAll",
+      "tag": "covo_copertino",
+      "text": "Neutralizza la banda prima che bruci i documenti"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "greco_arrivo",
+      "poi": "copertino_castello",
+      "model": 280,
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": -58,
+        "y": -24
+      },
+      "heading": 45,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Furgone intattu e timbri sequestrati! Carrozzo stavolta nu pote cchiùi insabbiare nienti.",
+          "it": "Furgone intatto e timbri sequestrati! Carrozzo stavolta non può più insabbiare niente."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Grazii, Uccio. Sìrata sarìa statu fieru de tie.",
+          "it": "Grazie, Uccio. Tuo padre sarebbe stato fiero di te."
+        }
+      ]
+    }
+  ],
+  "reward": 1100,
+  "outro": "I timbri falsi di Carrozzo sono sotto sequestro. Il cerchio attorno a Spada si stringe sempre di più!"
+}

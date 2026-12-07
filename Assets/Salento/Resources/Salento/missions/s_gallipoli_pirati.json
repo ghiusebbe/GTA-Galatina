@@ -31,14 +31,14 @@
         "y": -10
       },
       "heading": 0,
-      "model": 32
+      "model": 900
     },
     {
       "type": "dialogue",
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Stanotte hannu rubatu doi motori. Su' sempre li stessi carusi, a lu molu.",
+          "text": "Stanotte ànu rrubbatu doi motori. Suntu sempre li stessi carusi, a lu molu.",
           "it": "Stanotte hanno rubato due motori. Sono sempre gli stessi ragazzi, al molo."
         }
       ]
@@ -75,7 +75,7 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Bravu. Li motori su' sani. Domani se pesca!",
+          "text": "Bravu. Li motori suntu sani. Crai se pesca!",
           "it": "Bravo. I motori sono a posto. Domani si pesca!"
         }
       ]

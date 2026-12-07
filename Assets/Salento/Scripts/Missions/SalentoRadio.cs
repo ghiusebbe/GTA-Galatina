@@ -117,6 +117,14 @@ namespace Salento.Missions
                 m_newsPool.Add("Radio Grecìa: Sventato uno sbarco misterioso nella pineta di Porto Selvaggio! Si parla di casse di contanti.");
             if (save != null && save.IsCompleted("c6_01_leuca"))
                 m_newsPool.Add("Radio Grecìa: EDIZIONE STRAORDINARIA! Ottavio Spada fermato al Faro di Leuca! Porto Selvaggio resta del Salento!");
+            if (save != null && save.IsCompleted("s_gino_01_debiti"))
+                m_newsPool.Add("Radio Grecìa: Il Bar Sport di Piazza San Pietro è salvo! Stasera torneo di briscola e caffè in ghiaccio per tutti.");
+            if (save != null && save.IsCompleted("s_mimmo_01_alfa_rubata"))
+                m_newsPool.Add("Radio Grecìa: Ritrovata a Galatina la leggendaria Alfa Remo 157 di Don Mimmo! L'officina riapre anche per elaborazioni.");
+            if (save != null && save.IsCompleted("s_greco_02_retata_copertino"))
+                m_newsPool.Add("Radio Grecìa: Blitz notturno a Copertino! Il Maresciallo Greco sequestra un furgone pieno di atti falsi.");
+            if (save != null && save.IsCompleted("s_marra_02_tradimento"))
+                m_newsPool.Add("Radio Grecìa: Clamoroso! L'ingegner Corrado Marra collabora con la giustizia: crolla il castello di carte del resort!");
             return m_newsPool[Random.Range(0, m_newsPool.Count)];
         }
 

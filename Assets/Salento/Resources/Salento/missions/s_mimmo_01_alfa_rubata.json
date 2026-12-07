@@ -1,0 +1,138 @@
+{
+  "id": "s_mimmo_01_alfa_rubata",
+  "chapter": 0,
+  "title": "L'Alfa Remo di Don Mimmo",
+  "dialectTitle": "L'Alfa de Don Mimmu",
+  "giver": "Don Mimmo",
+  "startPoi": "galatina_officina",
+  "startOffset": {
+    "x": -3,
+    "y": 4
+  },
+  "requires": [
+    "c1_02_pasticciotti"
+  ],
+  "summary": "Gli uomini di Spada hanno rubato la storica Alfa Remo 157 elaborata da Don Mimmo. Recuperala alla Masseria Li Ragni prima che la smontino.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "mimmo",
+      "poi": "galatina_officina",
+      "model": 50,
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -1,
+        "y": 3
+      },
+      "heading": 180,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Mimmo",
+          "text": "Uccio! Sinti propriu lu nipote de Cosimu. Sienti: stanotte m'ànu rrubbatu l'Alfa Remo 157 ca stìa priparandu de tri misi.",
+          "it": "Uccio! Sei proprio il nipote di Cosimo. Senti: stanotte mi hanno rubato l'Alfa Remo 157 che stavo preparando da tre mesi."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sempre la stessa gente, Don Mimmu?",
+          "it": "Sempre la stessa gente, Don Mimmo?"
+        },
+        {
+          "speaker": "Don Mimmo",
+          "text": "Sì, Li Fiacchi. L'ànu purtata a la Masseria Li Ragni pe' se la tenire. Pijala e riportamela sana: poi te fazzu vidire iu comu se pripara nu mutore!",
+          "it": "Sì, Li Fiacchi. L'hanno portata alla Masseria Li Ragni per tenersela. Prendila e riportamela sana: poi ti faccio vedere io come si prepara un motore!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "alfa_mimmo",
+      "poi": "masseria_li_ragni",
+      "model": 516,
+      "offset": {
+        "x": 10,
+        "y": -14
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guardie_alfa",
+      "poi": "masseria_li_ragni",
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ],
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 12,
+        "y": -10
+      }
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi la Masseria Li Ragni dove è nascosta l'Alfa Remo",
+      "poi": "masseria_li_ragni",
+      "radius": 20,
+      "offset": {
+        "x": 10,
+        "y": -14
+      }
+    },
+    {
+      "type": "killAll",
+      "tag": "guardie_alfa",
+      "text": "Elimina le guardie intorno all'Alfa Remo"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "alfa_mimmo",
+      "text": "Sali sull'Alfa Remo 157 di Don Mimmo"
+    },
+    {
+      "type": "timer",
+      "seconds": 210
+    },
+    {
+      "type": "deliver",
+      "text": "Riporta l'Alfa Remo all'Officina Don Mimmo a Galatina",
+      "poi": "galatina_officina",
+      "radius": 8,
+      "offset": {
+        "x": -3,
+        "y": 6
+      },
+      "vehicleTag": "alfa_mimmo"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Mimmo",
+          "text": "Sienti comu canta stu mutore! Nisciunu graffiu! Bravu Uccio, tieni la manu bona.",
+          "it": "Senti come canta questo motore! Nessun graffio! Bravo Uccio, hai la mano buona."
+        },
+        {
+          "speaker": "Don Mimmo",
+          "text": "Quandu uèi elaborare na macchina, cambiare culure o rinforzare la carrozzeria, fermate quai a l'officina!",
+          "it": "Quando vuoi elaborare un'auto, cambiare colore o rinforzare la carrozzeria, fermati qui all'officina!"
+        }
+      ]
+    }
+  ],
+  "reward": 550,
+  "outro": "L'Alfa Remo è tornata da Don Mimmo. Ora puoi potenziare e verniciare i veicoli in Officina (premi E)!"
+}

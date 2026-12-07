@@ -11,9 +11,9 @@ namespace Salento.World
     /// </summary>
     public class PedestrianManager : MonoBehaviour
     {
-        public int maxPeds = 14;
-        public float spawnMin = 35f, spawnMax = 95f, despawnDistance = 140f;
-        public float checkInterval = 0.8f;
+        public int maxPeds = 28;
+        public float spawnMin = 18f, spawnMax = 105f, despawnDistance = 145f;
+        public float checkInterval = 0.35f;
         // semi per l'aspetto (o id dei prefab in Resources/Salento/Persone)
         public int[] models = { 7, 9, 10, 11, 12, 13, 14, 15, 31, 32, 33, 34, 35, 38, 39, 40, 41, 43, 44, 55, 56, 57, 58, 59, 60,
                                 69, 72, 76, 88, 89, 93, 94, 95, 98, 128, 129, 130, 131, 132, 133, 141, 150, 151, 157, 158, 159,
@@ -51,14 +51,15 @@ namespace Salento.World
             if (town == null || dist > town.radius + 30f) return;
             if (m_peds.Count >= maxPeds || net.sidewalks.Count == 0) return;
 
-            for (int attempt = 0; attempt < 40; attempt++)
+            int spawnBudget = m_peds.Count < maxPeds / 2 ? 2 : 1;
+            for (int attempt = 0; attempt < 55 && spawnBudget > 0 && m_peds.Count < maxPeds; attempt++)
             {
                 var sw = net.sidewalks[m_rng.Next(net.sidewalks.Count)];
                 float d = Vector3.Distance(sw.pos, focus);
                 if (d < spawnMin || d > spawnMax) continue;
                 Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
                 Vector3 pos = sw.pos + side * (sw.halfWidth + 1.1f);
-                if (IsVisible(pos) && d < 60f) continue;
+                if (IsVisible(pos) && d < 35f) continue;
                 if (!world.IsOnLand(pos)) continue;
                 if (Physics.CheckCapsule(pos + Vector3.up * 0.5f, pos + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 try
@@ -68,12 +69,13 @@ namespace Salento.World
                     var walker = ped.gameObject.AddComponent<SalentoWalker>();
                     walker.Init(ped, m_rng.Next());
                     m_peds.Add(walker);
+                    spawnBudget--;
                 }
                 catch (System.Exception e)
                 {
                     Debug.LogWarning("[Salento] Pedone non creato: " + e.Message);
+                    break;
                 }
-                break;
             }
         }
 

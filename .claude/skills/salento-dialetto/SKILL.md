@@ -61,8 +61,8 @@ Tratti comuni a tutto il Salento (Rohlfs + Wikipedia):
 
 Utili per battute, insegne e prese in giro bonarie tra paesi (per gli altri comuni usa `rohlfs.py -comune <nome>`):
 - **Galatina**: *Calatina / Sampietru* (griko *Aspèdro*) · abitanti *Sampetrani / sampitraru* · nomignolo *cuccuàsci*
-- **Noha**: *Nòve* · **Soleto**: *Sulitu* (*Sulitani*) · **Cutrofiano**: *Cutrufianu* (*Cutrufiani*)
-- **Galatone**: *Galàtune* (*Galatunisi / galatunitu*) · **Copertino**: *Cupertinu* (*Cupertinisi*, nomignolo *macinnulari*)
+- **Noha**: *Nòve* · **Soleto**: *Sulìtu* (confermato dall'utente; Rohlfs *Sulitu*) (*Sulitani*) · **Cutrofiano**: *Cutrufianu* (*Cutrufiani*)
+- **Galatone**: *Galàtune* (*Galatunisi / galatunitu*) · **Copertino**: *Cupirtinu* (confermato dall'utente; Rohlfs *Cupertinu*) (*Cupertinisi*, nomignolo *macinnulari*)
 - **Lecce**: *Lecce* (griko *Luppìu*) · *Leccese / Leccisu* · nomignolo *sona-campane*
 - **Melpignano**: *Merpignanu* (griko *Lipignana*) · **Nardò**: *Nardò* (*Nardioti / Nardojani*)
 - **Gallipoli**: *Caddhripuli* (Rohlfs: *Caddipuli*) · *Caddhripulinu* · nomignoli *ciucci, uttari*
@@ -129,6 +129,15 @@ Confermati dall'utente (Galatina):
 - **chiodo** *chiou*: "siccu comu nu chiou" va bene a Galatina
 - **vogliono** *òlenu*
 - **benedire**, congiuntivo: "cu te benadicanu"
+- **tuo padre**: *sìrata* (non *tàtuta*)
+- **pagare** *pacare*: "cu nu pacu" ("se non pago"), "comu se paca"
+- confermati anche: *se scioca a briscula*, *stìa priparandu*, *me chiùdene*, *prufessionista / ingegneri*
+
+Forme entrate nelle missioni con la revisione del dialetto (dic 2026), da riusare uguali:
+- **Galatina**: *cchiùi* "più" · *ncora* "ancora" · *noscia* "nostra" · *daveru* "davvero" · *ete* "è" (anche *è*) · *à dittu* "ha detto" · *ànu* "hanno" · *resta* "rimani" · *se rrecorda* · *ncigna* "comincia" · *rria* "arriva" · *egnu* "vengo" · *tegnu cunti* "ho conti" · *tènenu* · *inde* "vende" · *misi* "mesi" · *fatìa* "fatica/lavoro" · *piacìre* "favore" · *crai* "domani" · *osci* "oggi" (Lecce *osçe*) · *stasira* · *sordi* "soldi" · *pisce / pisci / piscaturi* · *rizzi* "ricci" · *oju* "olio" · *meju* "migliore" · *ulie* "olive" · *trappitu* "frantoio" · *menzadia* "mezzogiorno" · *strata* · *mundu* · *crita* "argilla/terracotta" · *capase, cutrubbi, pignate* (vasi) · *sape de mare* "sa di mare" · *se rùmpene* "si rompono" · *va chianu* "vai piano" · *fuscire* "scappare" · *nchiana* "sali" · *intra* "dentro / in" · *fìcera* "fecero" · *restara* "restarono" · *dìcenu* · *sèrvenu* · *nci metti* "ci metti" · *de cchiùi* "in più" · *bònu* "bene" (pagano bene) · *frischi frischi*
+- **Lecce** (Spada, esattori, Lu Scarpone): *te* "di" · *ièu* · *cce criti?* "che credi?" · *ccattatu* · *muerti* · *nc'aggiu fattu* · *pigghia* · *carusi, cquài!* · *crianza* · *me sta dole*
+- **Toponimi nelle battute**: *Portu Sarvaggiu* · *Cupirtinu* · *Curiànu* (Corigliano) · *Sulìtu* · *Cutrufianu* · *Maje* · *Otrantu* · *Caddhripuli* · *Turinu* · *Guja* (la Guglia di Soleto)
+- Nomi propri in dialetto: *Cosimu, Pascali, San Paulu*; *zìuta* "tuo zio"; *bole / ole* "vuole".
 
 ## Parole da evitare (errori già fatti)
 
@@ -137,6 +146,7 @@ Confermati dall'utente (Galatina):
 - "aspettare" non è *aspettare*: *spettare*.
 - *àttere* è **picchiare**: "àttime" = "picchiami". Per "battimi (in gara)" usa *vinci tie*.
 - niente *sennò*: per "altrimenti" usa *ci nu / ci noni / casenò* (Rohlfs Vol. 3) o *auramente* (Garrisi/Rohlfs).
+- italianismi già corretti, da non rimettere: *sunu* (→ *suntu*), *cchiù* a Galatina (→ *cchiùi*), *pesce* (→ *pisce*), *soldi* (→ *sordi*), *scappare* (→ *fuscire*), *odora* (→ *sape de*), *vende* (→ *inde*), *arriva* (→ *rria*), *comincia* (→ *ncigna*), *sali* (→ *nchiana*), *oggi* (→ *osci*), *favore* (→ *piacìre*), *Porto Selvaggio* (→ *Portu Sarvaggiu*), *terracotta* (→ *crita*).
 - niente *caudu*: "caldo" è *cautu / cauti* (a Leuca/Galatone Rohlfs attesta anche *còtu*).
 
 ## Regole per le battute

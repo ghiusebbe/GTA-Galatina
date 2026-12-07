@@ -92,14 +92,14 @@
       },
       "heading": 0,
       "mustSurvive": false,
-      "model": 32
+      "model": 900
     },
     {
       "type": "dialogue",
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "La pasticceria ete ancora nostra. E stanotte li pasticciotti suntu gratis pe tutti!",
+          "text": "La pasticceria ete ncora noscia. E stanotte li pasticciotti suntu gratis pe tutti!",
           "it": "La pasticceria è ancora nostra. E stanotte i pasticciotti sono gratis per tutti!"
         },
         {
@@ -113,7 +113,7 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "E iu tornu a pescare. Pesci veri, stavolta.",
+          "text": "E iu tornu a pescare. Pisci veri, stavolta.",
           "it": "E io torno a pescare. Pesci veri, stavolta."
         },
         {

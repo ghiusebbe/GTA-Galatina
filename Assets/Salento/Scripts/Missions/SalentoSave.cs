@@ -19,6 +19,11 @@ namespace Salento.Missions
         public int totalBetProfit;
         public int pasticciottiEaten;
         public int maxHealthBonus;
+        public int briscolaPlayed;
+        public int briscolaWon;
+        public int carTurboLevel;
+        public int carArmorLevel;
+        public int bountiesCompleted;
         public List<int> ownedWeapons = new List<int>();
         public List<string> collectibles = new List<string>();
 
@@ -51,6 +56,15 @@ namespace Salento.Missions
         {
             betsPlaced++;
             if (payout > 0) betsWon++;
+            totalBetProfit += payout - stake;
+            if (payout > 0) money += payout;
+            Store();
+        }
+
+        public void RecordBriscola(int stake, int payout, bool won)
+        {
+            briscolaPlayed++;
+            if (won) briscolaWon++;
             totalBetProfit += payout - stake;
             if (payout > 0) money += payout;
             Store();

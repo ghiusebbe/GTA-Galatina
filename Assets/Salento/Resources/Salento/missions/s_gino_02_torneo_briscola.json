@@ -1,0 +1,137 @@
+{
+  "id": "s_gino_02_torneo_briscola",
+  "chapter": 0,
+  "title": "La sera della Briscola",
+  "dialectTitle": "La briscula de la piazza",
+  "giver": "Gino",
+  "startPoi": "galatina_bar",
+  "startOffset": {
+    "x": 6,
+    "y": 2
+  },
+  "requires": [
+    "s_gino_01_debiti"
+  ],
+  "summary": "Gli uomini di Spada hanno rubato il furgone delle bibite del Bar Sport per sabotare la serata del torneo di briscola. Recuperalo a Soleto!",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 20,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "gino",
+      "poi": "galatina_bar",
+      "model": 7,
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 90,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Uccio, stasira tenimu lu torneu de briscula cu tutti l'anziani de Sampietru, ma quiddhi de Spada m'ànu rrubbatu lu furgone cu la Birra Ruffo e lu Caffè Quinta!",
+          "it": "Uccio, stasera abbiamo il torneo di briscola con tutti gli anziani di Galatina, ma quelli di Spada mi hanno rubato il furgone con la Birra Ruffo e il Caffè Quinta!"
+        },
+        {
+          "speaker": "Gino",
+          "text": "L'ànu vistu fuscire versu Sulìtu, sutta la Guja. Ci me lu riporti intra a na mezz'ora, lu torneu nu se ferma!",
+          "it": "L'hanno visto scappare verso Soleto, sotto la Guglia. Se me lo riporti entro mezz'ora, il torneo non si ferma!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone_bibite",
+      "poi": "soleto_guglia",
+      "model": 418,
+      "offset": {
+        "x": 12,
+        "y": -14
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ladri_bibite",
+      "poi": "soleto_guglia",
+      "models": [
+        124,
+        125,
+        127
+      ],
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 336,
+      "offset": {
+        "x": 15,
+        "y": -12
+      }
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi la Guglia di Soleto dove hanno nascosto il furgone",
+      "poi": "soleto_guglia",
+      "radius": 18,
+      "offset": {
+        "x": 12,
+        "y": -14
+      }
+    },
+    {
+      "type": "killAll",
+      "tag": "ladri_bibite",
+      "text": "Caccia gli sgherri attorno al furgone"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone_bibite",
+      "text": "Sali sul Ducatone delle bibite"
+    },
+    {
+      "type": "timer",
+      "seconds": 210
+    },
+    {
+      "type": "deliver",
+      "text": "Riporta il furgone al Bar Sport in Piazza San Pietro",
+      "poi": "galatina_bar",
+      "radius": 8,
+      "offset": {
+        "x": 8,
+        "y": 2
+      },
+      "vehicleTag": "furgone_bibite"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "A posto! Le buttije suntu ncora frischi! Stasira se scioca a briscula finu a menzanotte!",
+          "it": "A posto! Le bottiglie sono ancora fresche! Stasera si gioca a briscola fino a mezzanotte!"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Sienti a mie, Uccio: passa puru de Don Mimmu a l'officina, ca tene na storia sua cu quiddhi de Spada.",
+          "it": "Ascoltami, Uccio: passa anche da Don Mimmo all'officina, che ha una faccenda sua con quelli di Spada."
+        }
+      ]
+    }
+  ],
+  "reward": 500,
+  "outro": "Torneo di Briscola salvo! Puoi sfidare Gino a carte al Bar Sport quando vuoi (premi E)."
+}
