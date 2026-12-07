@@ -1,7 +1,7 @@
 # Lu Mussu te la Taranta — Storie della Terra d'Otranto
 
 *Titolo di lavoro.* Un gioco open-world ambientato nel **Salento**, con una storia salentina che parte da **Galatina**,
-costruito sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) (licenza MIT).
+nato sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) (licenza MIT) e ora con un nucleo di gioco tutto suo.
 
 ![Anteprima della mappa](Docs/Salento/mappa_anteprima.png)
 
@@ -19,30 +19,27 @@ costruito sul motore open source [SanAndreasUnity](https://github.com/in0finite/
 | **Vita in strada** | Minimappa del Salento (vie ed edifici veri, obiettivi e missioni), traffico con auto guidate dall'IA sulle strade vere e pedoni che passeggiano sui marciapiedi dei paesi. |
 | **Modelli 3D** | Ogni monumento può essere sostituito da un modello vero (fotogrammetria o Blender): vedi [MODELLI.md](Docs/Salento/MODELLI.md). |
 
-## Requisiti importanti
+## Requisiti
 
-- **Unity 2020.3.26** (o 2020.3.x successiva).
-- Il motore usa ancora **personaggi, veicoli, armi, animazioni e suoni** dai file di *GTA San Andreas* per PC:
-  **serve una copia originale del gioco** (al primo avvio chiede la cartella). Il **mondo** (la mappa) invece è tutto nostro.
-  Per una versione pubblicabile andranno sostituiti con modelli propri: è il passo grosso della roadmap.
+- **Unity 6** (6000.x), con un account Unity collegato in Unity Hub (licenza Personal gratuita).
+- Nessun file di altri giochi: mondo, personaggi, veicoli e armi sono tutti nostri o CC0.
 
 ## Come provarlo
 
-```bash
-git clone --recurse-submodules https://github.com/ghiusebbe/GTA-Galatina
-```
-
-1. Apri il progetto con Unity 2020.3.
-2. Menu **Salento → 1. Crea scena Salento** (crea `Assets/Scenes/Salento.unity`, la aggiunge alle Build Settings e al menu Start Game).
-3. Apri `Assets/Scenes/Startup.unity`, premi **Play**, indica la cartella di GTA San Andreas.
-4. **Start Game** → scegli **Salento** → **Start**. Si parte dalla stazione di Galatina: entra nella colonna gialla e premi **Y**.
+1. Apri il progetto con Unity 6.
+2. Menu **Salento → 1. Crea scena Salento** (crea `Assets/Scenes/Salento.unity`, vuota: il resto lo crea il codice).
+3. Premi **Play**. Si parte dalla stazione di Galatina: entra nella colonna gialla e premi **Y**.
 
 Per guardare la mappa senza giocare: **Salento → 2. Anteprima mappa nell'editor**.
 
 | Tasto | |
 |---|---|
+| **WASD** / **Shift** | Cammina / corri (in auto: gas, freno/retro, sterzo) |
+| **Mouse** | Gira la telecamera (clic per catturare il mouse, **Esc** per liberarlo) |
+| **Tasto destro** / **sinistro** | Mira / spara (senza arma: pugno) |
+| **F** | Sali / scendi dall'auto (anche quelle con qualcuno dentro) |
+| **Spazio** | Freno a mano; salta la battuta di dialogo |
 | **Y** | Inizia la missione (dentro la colonna gialla) |
-| **Spazio** | Salta la battuta di dialogo |
 | **J** | Diario delle missioni |
 | **Tab** | Mappa grande (rotellina = zoom, frecce = sposta) |
 
@@ -57,6 +54,8 @@ Assets/Salento/
   Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
   Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
+  Resources/Salento/Veicoli/, Persone/ ← veicoli (Modelli/veicoli.py) e persone CC0 (.glb di Scitizia People)
+  Scripts/Core/       personaggi, veicoli, armi, IA, comandi e telecamera
   Scripts/World/      generatori: terra e mare, paesi, campagna, monumenti, NavMesh
   Scripts/Missions/   gestore missioni, marcatori, HUD, salvataggio
   Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
@@ -75,7 +74,6 @@ Tools/
 Docs/Salento/          storia, formato delle missioni, roadmap
 ```
 
-Il codice originale di SanAndreasUnity è rimasto com'è (unica modifica: corretto l'indice dei game mode in `StartGameWindow.cs`).
 
 ## Roadmap
 
@@ -83,7 +81,8 @@ Vedi [ROADMAP.md](Docs/Salento/ROADMAP.md).
 
 ## Licenze e crediti
 
-- Motore: [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) © James King e contributori, licenza MIT (vedi `LICENSE`).
+- Nato da [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) © James King e contributori, licenza MIT (vedi `LICENSE`).
+- Persone: [Scitizia People](https://github.com/kayquer/scitizia-pessoas-64), CC0. I veicoli sono nostri (script Blender in `Modelli/veicoli.py`).
   README originale: [Docs/README_SanAndreasUnity.md](Docs/README_SanAndreasUnity.md).
 - Dati dei paesi e delle attività: © OpenStreetMap contributors, licenza ODbL (va citato nei crediti del gioco).
 - Storia, personaggi e attività commerciali sono inventati. I luoghi pubblici sono reali.

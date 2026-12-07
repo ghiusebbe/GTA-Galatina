@@ -1,16 +1,18 @@
 ---
 name: salento-unity
-description: Scrivere o correggere codice C# e configurazione Unity di GTA-Galatina (mondo del Salento sopra SanAndreasUnity), e tenere il gioco fluido. Usala quando l'utente chiede una funzione di gioco, una correzione nel codice, strumenti per l'editor, o quando parla di prestazioni, lag, FPS, draw call, LOD, collisioni.
+description: Scrivere o correggere codice C# e configurazione Unity di GTA-Galatina (mondo del Salento e nucleo di gioco in Core/), e tenere il gioco fluido. Usala quando l'utente chiede una funzione di gioco, una correzione nel codice, strumenti per l'editor, o quando parla di prestazioni, lag, FPS, draw call, LOD, collisioni.
 ---
 
 # Codice Unity e prestazioni
 
-Progetto: Unity **2020.3.26f1** (`ProjectSettings/ProjectVersion.txt`), base **SanAndreasUnity** (MIT). Il codice nostro
-è tutto in `Assets/Salento/Scripts/` (namespace `Salento.*`); il resto è SanAndreasUnity e va toccato il meno possibile.
+Progetto: **Unity 6** (6000.6.3f1, in `C:/Program Files/Unity/Hub/Editor/`). SanAndreasUnity è stato tolto: tutto il codice è
+in `Assets/Salento/Scripts/` (namespace `Salento.*`). Il nucleo di gioco è in `Core/`: `Ped` (personaggio), `Car` (veicolo
+con WheelCollider), `PedAI`, `PlayerController` + `FollowCamera`, `Weapons`, `Looks` (aspetto: prefab da
+`Resources/Salento/Persone|Veicoli`, altrimenti primitive). API Unity 6: `linearVelocity`, `FindAnyObjectByType`.
 
-**Unity non è installato su questo PC**: non puoi compilare né provare. Scrivi codice che compila su C# 8 / .NET 4.x
-di Unity 2020.3, rileggilo con attenzione, e dì sempre all'utente cosa è da verificare all'apertura del progetto.
-`Docs/Salento/ROADMAP.md` dice che il primo test in Unity non è ancora stato fatto: errori di compilazione sono possibili.
+Compila in batch (serve la licenza attiva in Unity Hub):
+`"/c/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe" -batchmode -nographics -projectPath <progetto> -quit -logFile <log>`
+poi cerca `error CS` nel log.
 
 ## Mappa del codice
 
@@ -52,7 +54,7 @@ di Unity 2020.3, rileggilo con attenzione, e dì sempre all'utente cosa è da ve
 
 ## Prima di dire "fatto"
 
-- Rileggi il diff: tipi e metodi devono esistere davvero (cercali con Grep nel progetto, anche in SanAndreasUnity).
+- Rileggi il diff: tipi e metodi devono esistere davvero (cercali con Grep nel progetto), poi compila in batch.
 - Se tocchi i dati, lancia il validatore con il Python di Blender:
   `"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe" -b --python-exit-code 1 --python Tools/validate_salento.py`
 - Elenca all'utente cosa controllare in Unity (errori in Console, il comportamento da provare in Play).

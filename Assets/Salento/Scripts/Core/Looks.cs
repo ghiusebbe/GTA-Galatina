@@ -1,0 +1,177 @@
+using Salento.World;
+using UnityEngine;
+
+namespace Salento.Core
+{
+    /// <summary>
+    /// Aspetto di persone e veicoli: persone CC0 (.glb Scitizia People) e veicoli di Modelli/veicoli.py, in Resources/Salento/Persone e /Veicoli
+    /// (veicolo: Veicoli/&lt;model&gt; o Veicoli/&lt;tipo&gt;); se mancano, una forma semplice
+    /// fatta di primitive. Stesso schema dei monumenti in LandmarkBuilder.
+    /// Prefab di persona: piedi in (0,0,0), alto ~1,75 m, guarda verso +Z; se ha un Animator riceve il float "Speed".
+    /// Prefab di veicolo: base in (0,0,0), muso verso +Z; le ruote (se vuoi che girino) si chiamano Ruota0..3
+    /// (ant. sx, ant. dx, post. sx, post. dx). Niente collider nei prefab: li mette il codice.
+    /// </summary>
+    public static class Looks
+    {
+        static readonly SalentoMaterials s_mat = new SalentoMaterials();
+
+        public static Material Material(string name, Color c) => s_mat.Get(name, c);
+
+        static readonly Color[] Shirts =
+        {
+            new Color(0.85f, 0.85f, 0.82f), new Color(0.2f, 0.3f, 0.55f), new Color(0.55f, 0.15f, 0.15f), new Color(0.15f, 0.15f, 0.15f),
+            new Color(0.35f, 0.5f, 0.3f), new Color(0.8f, 0.65f, 0.35f), new Color(0.45f, 0.35f, 0.6f), new Color(0.9f, 0.5f, 0.4f)
+        };
+        static readonly Color[] Pants = { new Color(0.2f, 0.22f, 0.3f), new Color(0.15f, 0.15f, 0.15f), new Color(0.45f, 0.4f, 0.32f), new Color(0.3f, 0.3f, 0.32f) };
+        static readonly Color[] Skins = { new Color(0.93f, 0.78f, 0.65f), new Color(0.82f, 0.64f, 0.5f), new Color(0.65f, 0.47f, 0.35f) };
+        static readonly Color[] Paints =
+        {
+            new Color(0.9f, 0.9f, 0.88f), new Color(0.7f, 0.1f, 0.1f), new Color(0.15f, 0.25f, 0.5f), new Color(0.2f, 0.2f, 0.22f),
+            new Color(0.6f, 0.6f, 0.62f), new Color(0.3f, 0.45f, 0.3f), new Color(0.85f, 0.75f, 0.45f), new Color(0.35f, 0.55f, 0.75f)
+        };
+
+        public static Transform Person(int model, Transform parent)
+        {
+            int h = Mathf.Abs(model * 7919 + 13);
+            var prefab = PersonPrefab(model, h);
+            if (prefab != null)
+            {
+                var t = Spawn(prefab, parent);
+                var anim = t.GetComponentInChildren<Animator>() ?? t.gameObject.AddComponent<Animator>();
+                if (anim.runtimeAnimatorController == null)
+                    anim.runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("Salento/Persone/Persona");
+                anim.applyRootMotion = false;
+                return t;
+            }
+
+            var root = new GameObject("Aspetto").transform;
+            root.SetParent(parent, false);
+            var skin = Mat("pelle" + h % Skins.Length, Skins[h % Skins.Length]);
+            var shirt = Mat("maglia" + h % Shirts.Length, Shirts[(h / 3) % Shirts.Length]);
+            var pants = Mat("pantaloni" + h % Pants.Length, Pants[(h / 5) % Pants.Length]);
+            Prim(PrimitiveType.Cube, root, new Vector3(-0.1f, 0.42f, 0), new Vector3(0.16f, 0.84f, 0.18f), pants);
+            Prim(PrimitiveType.Cube, root, new Vector3(0.1f, 0.42f, 0), new Vector3(0.16f, 0.84f, 0.18f), pants);
+            Prim(PrimitiveType.Cube, root, new Vector3(0, 1.15f, 0), new Vector3(0.44f, 0.62f, 0.24f), shirt);
+            Prim(PrimitiveType.Cube, root, new Vector3(-0.29f, 1.12f, 0), new Vector3(0.12f, 0.6f, 0.14f), shirt);
+            Prim(PrimitiveType.Cube, root, new Vector3(0.29f, 1.12f, 0), new Vector3(0.12f, 0.6f, 0.14f), shirt);
+            Prim(PrimitiveType.Sphere, root, new Vector3(0, 1.6f, 0), new Vector3(0.26f, 0.28f, 0.26f), skin);
+            Prim(PrimitiveType.Cube, root, new Vector3(0, 1.62f, 0.12f), new Vector3(0.1f, 0.05f, 0.04f), Mat("occhi", new Color(0.1f, 0.1f, 0.1f)));
+            return root;
+        }
+
+        public static Transform Vehicle(int model, VehicleSpec s, Transform parent)
+        {
+            var prefab = Resources.Load<GameObject>("Salento/Veicoli/" + model) ?? Resources.Load<GameObject>("Salento/Veicoli/" + s.kind);
+            if (prefab != null)
+            {
+                var t = Spawn(prefab, parent);
+                Tint(t, "vernice", Paints[Random.Range(0, Paints.Length)]);   // ogni auto il suo colore
+                return t;
+            }
+
+            int h = Mathf.Abs(model * 104729 + 7);
+            var root = new GameObject("Aspetto").transform;
+            root.SetParent(parent, false);
+            var paint = Mat("vernice" + h % Paints.Length, Paints[h % Paints.Length]);
+            var glass = Mat("vetro_auto", new Color(0.25f, 0.35f, 0.4f));
+            var tyre = Mat("gomma", new Color(0.08f, 0.08f, 0.08f));
+            Vector3 z = s.size;
+            float r = s.wheelRadius, floor = r + 0.15f;
+
+            switch (s.kind)
+            {
+                case "moto":
+                    Prim(PrimitiveType.Cube, root, new Vector3(0, floor + 0.25f, 0), new Vector3(0.35f, 0.4f, 1.3f), paint);
+                    Prim(PrimitiveType.Cube, root, new Vector3(0, floor + 0.5f, -0.3f), new Vector3(0.3f, 0.12f, 0.6f), tyre); // sella
+                    Prim(PrimitiveType.Cube, root, new Vector3(0, floor + 0.75f, 0.6f), new Vector3(0.7f, 0.05f, 0.05f), tyre); // manubrio
+                    break;
+                case "trattore":
+                    Prim(PrimitiveType.Cube, root, new Vector3(0, floor + 0.4f, 0.6f), new Vector3(0.9f, 0.9f, 1.8f), Mat("trattore", new Color(0.75f, 0.35f, 0.1f)));
+                    Prim(PrimitiveType.Cube, root, new Vector3(0, floor + 0.6f, -0.6f), new Vector3(0.5f, 0.2f, 0.5f), tyre);
+                    break;
+                default:
+                {
+                    float bodyH = s.kind == "auto" ? z.y * 0.45f : z.y * 0.55f;
+                    Prim(PrimitiveType.Cube, root, new Vector3(0, floor + bodyH / 2, 0), new Vector3(z.x, bodyH, z.z), paint);
+                    // abitacolo: corto sulle auto, lungo su furgoni e bus, solo davanti su camion e ape
+                    float cabLen = s.kind == "auto" ? z.z * 0.5f : s.kind == "camion" || s.kind == "ape" ? Mathf.Min(2f, z.z * 0.4f) : z.z * 0.92f;
+                    float cabZ = s.kind == "camion" || s.kind == "ape" ? z.z / 2 - cabLen / 2 - 0.05f : s.kind == "auto" ? -0.2f : -0.05f;
+                    float cabH = z.y - floor - bodyH;
+                    Prim(PrimitiveType.Cube, root, new Vector3(0, floor + bodyH + cabH / 2, cabZ), new Vector3(z.x * 0.92f, cabH, cabLen), glass);
+                    Prim(PrimitiveType.Cube, root, new Vector3(0, z.y - 0.04f, cabZ), new Vector3(z.x * 0.94f, 0.08f, cabLen * 0.96f), paint);
+                    if (s.kind == "camion")
+                        Prim(PrimitiveType.Cube, root, new Vector3(0, floor + bodyH + 0.6f, -1.1f), new Vector3(z.x, 1.2f, z.z - cabLen - 0.4f), Mat("cassone", new Color(0.45f, 0.4f, 0.35f)));
+                    // fari
+                    var light = Mat("faro_auto", new Color(1f, 0.95f, 0.8f));
+                    Prim(PrimitiveType.Cube, root, new Vector3(-z.x * 0.35f, floor + bodyH * 0.6f, z.z / 2), new Vector3(0.25f, 0.12f, 0.04f), light);
+                    Prim(PrimitiveType.Cube, root, new Vector3(z.x * 0.35f, floor + bodyH * 0.6f, z.z / 2), new Vector3(0.25f, 0.12f, 0.04f), light);
+                    break;
+                }
+            }
+            // ruote (le muove Car tramite i nomi Ruota0..3)
+            for (int i = 0; i < 4; i++)
+            {
+                var w = new GameObject("Ruota" + i).transform;
+                w.SetParent(root, false);
+                var t = Prim(PrimitiveType.Cylinder, w, Vector3.zero, new Vector3(r * 2, s.kind == "moto" ? 0.06f : 0.12f, r * 2), tyre);
+                t.localRotation = Quaternion.Euler(0, 0, 90);
+            }
+            return root;
+        }
+
+        static GameObject[] s_people;
+
+        /// <summary>
+        /// Corpo della persona: Persone/&lt;model&gt; se esiste (0 = "giocatore"), altrimenti un tipo a caso ma fisso
+        /// per quel numero fra quelli in Resources/Salento/Persone (uomo, donna, nonna, anziano, prete...).
+        /// </summary>
+        static GameObject PersonPrefab(int model, int h)
+        {
+            var exact = Resources.Load<GameObject>("Salento/Persone/" + (model == 0 ? "giocatore" : model.ToString()));
+            if (exact != null) return exact;
+            if (s_people == null)
+                s_people = System.Array.FindAll(Resources.LoadAll<GameObject>("Salento/Persone"),
+                    g => g.name != "giocatore" && g.name != "animazioni" && g.GetComponentInChildren<SkinnedMeshRenderer>() != null);
+            return s_people.Length > 0 ? s_people[h % s_people.Length] : null;
+        }
+
+        /// <summary>Ricolora i materiali il cui nome inizia per "prefix" (es. "vernice", "maglia") senza creare materiali nuovi.</summary>
+        static void Tint(Transform t, string prefix, Color c)
+        {
+            var mpb = new MaterialPropertyBlock();
+            foreach (var r in t.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null || !mats[i].name.StartsWith(prefix)) continue;
+                    r.GetPropertyBlock(mpb, i);
+                    mpb.SetColor("_Color", c);
+                    r.SetPropertyBlock(mpb, i);
+                }
+            }
+        }
+
+        static Transform Spawn(GameObject prefab, Transform parent)
+        {
+            var t = Object.Instantiate(prefab, parent, false).transform;
+            t.name = "Aspetto";
+            foreach (var c in t.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            return t;
+        }
+
+        static Material Mat(string name, Color c) => s_mat.Get(name, c);
+
+        static Transform Prim(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Material m)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            Object.Destroy(go.GetComponent<Collider>());
+            var t = go.transform;
+            t.SetParent(parent, false);
+            t.localPosition = pos;
+            t.localScale = scale;
+            go.GetComponent<MeshRenderer>().sharedMaterial = m;
+            return t;
+        }
+    }
+}

@@ -1,11 +1,7 @@
 using System.Collections.Generic;
+using Salento.Core;
 using Salento.Missions;
-using SanAndreasUnity.UI;
 using Salento.World;
-using SanAndreasUnity.Behaviours;
-using SanAndreasUnity.Behaviours.Vehicles;
-using SanAndreasUnity.Net;
-using UGameCore.Utilities;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,8 +9,7 @@ namespace Salento
 {
     /// <summary>
     /// Punto d'ingresso: quando viene caricata la scena "Salento" crea il mondo, il gestore delle missioni,
-    /// l'HUD e imposta il punto di partenza del giocatore (la stazione di Galatina).
-    /// Non serve toccare il codice originale di SanAndreasUnity.
+    /// l'HUD, la telecamera, il sole e il giocatore (alla stazione di Galatina). La scena può essere vuota.
     /// </summary>
     public static class SalentoBootstrap
     {
@@ -29,20 +24,8 @@ namespace Salento
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            bool isSalento = scene.name == SceneName;
-
-            if (SpawnManager.Instance != null)
-                SpawnManager.Instance.SpawnHandler = isSalento ? new SalentoSpawnHandler() : null;
-
-            // minimappa e pedoni del motore sono fatti per San Andreas: nella scena Salento li sostituiamo
-            if (MiniMap.Instance != null)
-                MiniMap.Instance.gameObject.SetActive(!isSalento);
-            var npcSpawner = Object.FindObjectOfType<NPCPedSpawner>(true);
-            if (npcSpawner != null)
-                npcSpawner.enabled = !isSalento;
-
-            if (!isSalento) return;
-            if (Object.FindObjectOfType<SalentoWorld>() != null) return; // già presente nella scena
+            if (scene.name != SceneName) return;
+            if (Object.FindAnyObjectByType<SalentoWorld>() != null) return; // già presente nella scena
 
             var go = new GameObject("Salento Systems");
             SceneManager.MoveGameObjectToScene(go, scene);
@@ -54,33 +37,117 @@ namespace Salento
             go.AddComponent<TrafficManager>();
             go.AddComponent<PedestrianManager>();
             go.AddComponent<SalentoMinimap>();
+            go.AddComponent<SalentoGame>();
         }
     }
 
-    /// <summary>Fa nascere il giocatore al punto di partenza della storia.</summary>
-    public class SalentoSpawnHandler : SpawnHandler
+    /// <summary>Telecamera, sole, nascita e rinascita del giocatore.</summary>
+    public class SalentoGame : MonoBehaviour
     {
-        public override bool GetSpawnPosition(Player player, out TransformDataStruct transformData)
+        public int playerModel = 0;
+        public float respawnDelay = 4f;
+        float m_deadSince = -1f;
+
+        void Start()
+        {
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                cam = new GameObject("Main Camera") { tag = "MainCamera" }.AddComponent<Camera>();
+                cam.gameObject.AddComponent<AudioListener>();
+            }
+            cam.farClipPlane = 2500f;
+            cam.gameObject.AddComponent<FollowCamera>();
+
+            if (RenderSettings.sun == null)
+            {
+                var sun = new GameObject("Sole").AddComponent<Light>();
+                sun.type = LightType.Directional;
+                sun.shadows = LightShadows.Soft;
+                RenderSettings.sun = sun;
+            }
+            SetHour(10, 0);
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-salentoFoto");
+            if (i >= 0 && i + 1 < args.Length) StartCoroutine(FotoEdEsci(args[i + 1]));
+        }
+
+        /// <summary>Ora del giorno (usata dal passo "setHour" delle missioni): sposta il sole e la luce ambiente.</summary>
+        public static void SetHour(int hour, int minute)
+        {
+            var sun = RenderSettings.sun;
+            if (sun == null) return;
+            float t = (hour + minute / 60f) / 24f;               // 0 = mezzanotte
+            float elevation = Mathf.Sin((t - 0.25f) * Mathf.PI * 2f) * 70f; // 6:00 all'orizzonte, 12:00 in alto
+            sun.transform.rotation = Quaternion.Euler(Mathf.Max(elevation, -10f), t * 360f - 90f, 0);
+            float day = Mathf.Clamp01((elevation + 5f) / 25f);
+            sun.intensity = Mathf.Lerp(0.05f, 1.15f, day);
+            sun.color = Color.Lerp(new Color(1f, 0.6f, 0.4f), new Color(1f, 0.96f, 0.88f), Mathf.Clamp01(elevation / 30f));
+            RenderSettings.ambientLight = Color.Lerp(new Color(0.08f, 0.09f, 0.16f), new Color(0.55f, 0.52f, 0.5f), day);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+
+            // foschia calda in lontananza, cielo dello stesso colore (stile anni 2000): di giorno sabbia, al tramonto arancio
+            float dusk = Mathf.Clamp01(1f - Mathf.Abs(elevation - 4f) / 14f);
+            Color haze = Color.Lerp(new Color(0.05f, 0.06f, 0.11f), new Color(0.80f, 0.76f, 0.66f), day);
+            haze = Color.Lerp(haze, new Color(0.92f, 0.55f, 0.32f), dusk * 0.7f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = haze;
+            RenderSettings.fogStartDistance = Mathf.Lerp(40f, 140f, day);
+            RenderSettings.fogEndDistance = Mathf.Lerp(380f, 900f, day);
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = haze;
+                cam.farClipPlane = RenderSettings.fogEndDistance + 50f;   // oltre la nebbia non si disegna: gira meglio
+            }
+        }
+
+        void Update()
         {
             var world = SalentoWorld.Instance;
-            if (world == null || !world.IsBuilt)
-            {
-                transformData = new TransformDataStruct();
-                return false;
-            }
+            if (world == null || !world.IsBuilt) return;
 
+            var player = Ped.Instance;
+            if (player == null) { SpawnPlayer(world); return; }
+            if (!player.IsDead) { m_deadSince = -1f; return; }
+            if (m_deadSince < 0) m_deadSince = Time.time;
+            if (Time.time - m_deadSince > respawnDelay)
+            {
+                Destroy(player.gameObject);
+                Ped.Instance = null;
+            }
+        }
+
+        // Prova automatica: "GTA-Galatina.exe -salentoFoto foto.png" fa una foto 10 s dopo la nascita del giocatore ed esce.
+        System.Collections.IEnumerator FotoEdEsci(string path)
+        {
+            while (Ped.Instance == null) yield return null;
+            // qualcosa da guardare: un'auto e un passante accanto al giocatore
+            var p = Ped.Instance.transform;
+            Car.Create(410, p.position + p.right * 4f + p.forward * 3f, p.rotation * Quaternion.Euler(0, 60, 0));
+            Ped.Spawn(31, p.position + p.forward * 3f - p.right * 1.5f, p.rotation * Quaternion.Euler(0, 180, 0));
+            yield return new WaitForSeconds(10f);
+            ScreenCapture.CaptureScreenshot(path);
+            yield return new WaitForSeconds(1f);
+            Application.Quit();
+        }
+
+        void SpawnPlayer(SalentoWorld world)
+        {
             world.TryGetPoi(world.Data.startPoi, out Vector3 pos, out Quaternion rot);
             pos = world.FindFreeSpot(pos, 0.8f);
-            if (Player.AllPlayersList.Count > 1)
-                pos += new Vector3(UnityEngine.Random.Range(-6f, 6f), 0, UnityEngine.Random.Range(-6f, 6f));
-            transformData = new TransformDataStruct(pos + Vector3.up * 1.2f, rot);
-            return true;
+            var ped = Ped.Spawn(playerModel, pos + Vector3.up * 0.2f, rot);
+            ped.name = "Giocatore";
+            ped.gameObject.AddComponent<PlayerController>();
+            Ped.Instance = ped;
         }
     }
 
     /// <summary>
-    /// Qualche auto parcheggiata nei paesi vicino al giocatore (modelli presi dai file di gioco).
-    /// Gli id sono quelli di San Andreas: 462 è lo scooter, 478 il pick-up da campagna, ecc.
+    /// Qualche veicolo parcheggiato nei paesi vicino al giocatore. Gli id sono quelli di veicoli.json
+    /// (462 è lo scooter, 478 il camion da campagna, ecc.).
     /// </summary>
     public class ParkedVehicles : MonoBehaviour
     {
@@ -89,6 +156,7 @@ namespace Salento
         public int[] models = { 462, 478, 410, 436, 466, 516, 543, 549, 422, 418, 404 };
 
         readonly HashSet<string> m_spawnedTowns = new HashSet<string>();
+        readonly Dictionary<string, List<Car>> m_cars = new Dictionary<string, List<Car>>();
 
         void Start() => InvokeRepeating(nameof(Tick), 3f, 3f);
 
@@ -96,17 +164,23 @@ namespace Salento
         {
             var world = SalentoWorld.Instance;
             var ped = Ped.Instance;
-            if (!NetStatus.IsServer || world == null || !world.IsBuilt || ped == null || !Loader.HasLoaded) return;
+            if (world == null || !world.IsBuilt || ped == null) return;
 
             foreach (var town in world.Data.towns)
             {
                 Vector3 c = world.GetTownCenter(town.id);
                 float dist = Vector3.Distance(c, ped.transform.position);
-                // il motore elimina i veicoli oltre 250 m: quando ti allontani il paese va "riempito" di nuovo
-                if (dist > activationDistance + town.radius + 300f) m_spawnedTowns.Remove(town.id);
+                // lontano: via le auto parcheggiate (tranne quella del giocatore), si rimettono quando torni
+                if (dist > activationDistance + town.radius + 300f && m_spawnedTowns.Remove(town.id))
+                {
+                    foreach (var car in m_cars[town.id])
+                        if (car != null && car.Driver == null) Destroy(car.gameObject);
+                    m_cars.Remove(town.id);
+                }
                 if (m_spawnedTowns.Contains(town.id)) continue;
                 if (dist > activationDistance + town.radius) continue;
                 m_spawnedTowns.Add(town.id);
+                var list = m_cars[town.id] = new List<Car>();
 
                 var rng = new System.Random(SalentoWorld.Hash(town.id) + 7);
                 int placed = 0;
@@ -115,10 +189,9 @@ namespace Salento
                     float a = (float)rng.NextDouble() * 360f, d = (float)rng.NextDouble() * town.radius * 0.7f;
                     Vector3 p = c + Quaternion.Euler(0, a, 0) * Vector3.forward * d;
                     if (!IsFreeSpot(p)) continue;
-                    int model = Missions.VehicleCatalog.RandomParkedModel(rng, models[rng.Next(models.Length)]);
+                    int model = VehicleCatalog.RandomParkedModel(rng, models[rng.Next(models.Length)]);
                     Quaternion rot = Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0);
-                    Vector3 spot = p + Vector3.up * 0.6f;
-                    F.RunExceptionSafe(() => { Vehicle.Create(model, spot, rot); });
+                    list.Add(Car.Create(model, p + Vector3.up * 0.3f, rot));
                     placed++;
                 }
             }

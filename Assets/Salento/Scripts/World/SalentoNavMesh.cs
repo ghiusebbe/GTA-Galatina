@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using SanAndreasUnity.Behaviours;
+using Salento.Core;
 using UnityEngine;
 using UnityEngine.AI;
 
 namespace Salento.World
 {
     /// <summary>
-    /// L'IA dei personaggi di SanAndreasUnity si muove sulla NavMesh. La NavMesh di San Andreas non serve più,
+    /// I pedoni e i personaggi delle missioni camminano sulla NavMesh (Ped.PathDirection):
     /// quindi ne costruiamo una a runtime attorno al giocatore, aggiornandola quando si sposta.
     /// </summary>
     public class SalentoNavMesh : MonoBehaviour

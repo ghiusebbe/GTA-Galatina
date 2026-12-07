@@ -1,6 +1,5 @@
 using System.Collections.Generic;
-using SanAndreasUnity.Behaviours;
-using SanAndreasUnity.Net;
+using Salento.Core;
 using UnityEngine;
 
 namespace Salento.World
@@ -8,14 +7,14 @@ namespace Salento.World
     /// <summary>
     /// Gente per strada nei paesi: nasce sui marciapiedi delle vie vere attorno al giocatore,
     /// passeggia da un punto all'altro (percorso sulla NavMesh), si ferma a chiacchierare, scappa se colpita.
-    /// Sostituisce il generatore di pedoni del motore, che cerca i percorsi di San Andreas.
+    /// Il numero "model" sceglie l'aspetto (vedi Core/Looks.cs).
     /// </summary>
     public class PedestrianManager : MonoBehaviour
     {
         public int maxPeds = 14;
         public float spawnMin = 35f, spawnMax = 95f, despawnDistance = 140f;
         public float checkInterval = 0.8f;
-        // personaggi "civili" di San Andreas (anziani, gente comune): cambiali se qualcuno non convince
+        // semi per l'aspetto (o id dei prefab in Resources/Salento/Persone)
         public int[] models = { 7, 9, 10, 11, 12, 13, 14, 15, 31, 32, 33, 34, 35, 38, 39, 40, 41, 43, 44, 55, 56, 57, 58, 59, 60,
                                 69, 72, 76, 88, 89, 93, 94, 95, 98, 128, 129, 130, 131, 132, 133, 141, 150, 151, 157, 158, 159,
                                 160, 161, 196, 197, 198, 199, 206, 210, 211, 214, 215, 216, 218, 219, 224, 225, 226, 231, 232, 233 };
@@ -27,7 +26,7 @@ namespace Salento.World
         void Update()
         {
             var world = SalentoWorld.Instance;
-            if (!NetStatus.IsServer || world == null || !world.IsBuilt || !Loader.HasLoaded) return;
+            if (world == null || !world.IsBuilt) return;
             var net = TrafficManager.Network;
             if (net == null || Time.time < m_next) return;
             m_next = Time.time + checkInterval;
@@ -64,10 +63,8 @@ namespace Salento.World
                 if (Physics.CheckCapsule(pos + Vector3.up * 0.5f, pos + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 try
                 {
-                    var ped = Ped.SpawnPed(models[m_rng.Next(models.Length)], pos + Vector3.up * 0.1f,
-                        Quaternion.LookRotation(sw.dir), true);
-                    var od = ped.GetComponent<OutOfRangeDestroyer>();
-                    if (od != null) Destroy(od);
+                    var ped = Ped.Spawn(models[m_rng.Next(models.Length)], pos + Vector3.up * 0.1f,
+                        Quaternion.LookRotation(sw.dir));
                     var walker = ped.gameObject.AddComponent<SalentoWalker>();
                     walker.Init(ped, m_rng.Next());
                     m_peds.Add(walker);
@@ -107,7 +104,7 @@ namespace Salento.World
 
         void Update()
         {
-            if (!NetStatus.IsServer || m_ped == null) return;
+            if (m_ped == null) return;
             if (m_ped.Health <= 0 || m_ped.IsInVehicle) return;
 
             // colpito: scappa lontano dal giocatore
@@ -118,8 +115,6 @@ namespace Salento.World
                 Vector3 away = player != null ? (transform.position - player.transform.position) : transform.forward;
                 away.y = 0;
                 m_dest = transform.position + away.normalized * 45f;
-                m_ped.MovementAgent.Destination = m_dest;
-                m_ped.MovementAgent.RunUpdate();
             }
             m_lastHealth = m_ped.Health;
             bool fleeing = Time.time < m_fleeUntil;
@@ -143,13 +138,11 @@ namespace Salento.World
                 PickDestination();
             }
 
-            m_ped.MovementAgent.Destination = m_dest;
-            m_ped.MovementAgent.StoppingDistance = 0.5f;
-            Vector3 dir = m_ped.MovementAgent.DesiredDirectionXZ;
+            Vector3 dir = m_dest.HasValue ? m_ped.PathDirection(m_dest.Value) : Vector3.zero;
             m_ped.IsWalkOn = !fleeing;
             m_ped.IsRunOn = fleeing;
             m_ped.Movement = dir;
-            if (dir != Vector3.zero) m_ped.Heading = dir;
+            m_ped.Heading = Vector3.zero;
         }
 
         void Stand()
@@ -173,8 +166,6 @@ namespace Salento.World
                     Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
                     m_dest = sw.pos + side * (sw.halfWidth + 1.1f);
                     m_giveUpAt = Time.time + 45f;
-                    m_ped.MovementAgent.Destination = m_dest;
-                    m_ped.MovementAgent.RunUpdate();
                     return;
                 }
             }

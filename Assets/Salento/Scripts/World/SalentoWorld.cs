@@ -7,8 +7,7 @@ namespace Salento.World
     /// <summary>
     /// Costruisce la mappa del Salento a runtime partendo da Resources/Salento/world.json.
     /// Nessun file di San Andreas viene usato per il mondo: terra, mare, strade, paesi e monumenti
-    /// sono generati qui. Personaggi, veicoli e armi continuano invece a venire dai file del gioco
-    /// originale (servono per far girare il motore SanAndreasUnity).
+    /// sono generati qui. Personaggi, veicoli e armi sono in Core/ (nessun file di gioco esterno).
     /// </summary>
     [DefaultExecutionOrder(-500)]
     public class SalentoWorld : MonoBehaviour

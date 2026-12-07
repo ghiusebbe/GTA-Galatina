@@ -12,7 +12,7 @@ e glieli fai vedere con render PNG (spesso è al telefono). Guida completa per g
 
 - Blender: `"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"` (sempre con `-b`). Sul PC **non c'è Python di
   sistema**: qualunque script Python del repo si lancia con `blender -b --python <script>`.
-- Unity 2020.3.26f1 **non è installato** qui: quello che fai in Unity non lo puoi verificare, dillo sempre.
+- Unity 6 è installato (vedi la skill salento-unity per compilare in batch); se non puoi provarlo in gioco, dillo.
 
 ## Il flusso
 
@@ -29,6 +29,9 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"
 - `esporta` unisce tutto in una mesh e crea `<id>_LOD0`, `<id>_LOD1` (senza pezzi < 1 m, metà triangoli) e `<id>_collider`.
 
 ## Dove scrivere
+
+- Veicoli: `Modelli/veicoli.py` (una funzione per modello, registrata in `VEICOLI`; ruote `Ruota0..3` separate).
+  Persone: .glb CC0 di Scitizia People in `Resources/Salento/Persone` (vedi `Modelli/persone_cc0/LEGGIMI.md`). `veicoli.py -- anteprima` fa il render.
 
 - Luoghi nuovi: aggiungi una funzione in `Modelli/piazza.py` (o uno script nuovo per un gruppo di luoghi) e registrala in `WHAT`.
 - Usa **solo** gli attrezzi di `Modelli/kit.py`: `box`, `prism`, `wedge`, `slab`, `lathe`, `tube`, `disc`, `arch_band`,

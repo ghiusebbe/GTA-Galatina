@@ -1,5 +1,5 @@
 using Salento.World;
-using SanAndreasUnity.Behaviours;
+using Salento.Core;
 using UnityEngine;
 
 namespace Salento.Missions
@@ -7,7 +7,7 @@ namespace Salento.Missions
     /// <summary>
     /// Interfaccia della storia: nome del paese quando ci entri, obiettivo corrente, sottotitoli
     /// (in dialetto con traduzione), messaggi grandi, soldi, timer e diario delle missioni (tasto J).
-    /// Usa IMGUI come il resto di SanAndreasUnity.
+    /// Usa IMGUI (semplice, niente prefab).
     /// </summary>
     public class MissionHUD : MonoBehaviour
     {
@@ -63,7 +63,7 @@ namespace Salento.Missions
                 m_lastVehicle = veh;
                 if (veh != null)
                 {
-                    m_vehicleName = VehicleCatalog.GetName(ped.CurrentVehicle.Definition.Id);
+                    m_vehicleName = VehicleCatalog.GetName(ped.CurrentVehicle.Model);
                     m_vehicleUntil = m_vehicleName != null ? Time.time + 3.5f : 0f;
                 }
             }
@@ -121,6 +121,10 @@ namespace Salento.Missions
 
             // soldi
             Shadow(new Rect(W - 260, 12, 240, 30), $"<b>€ {mm.Save.money:N0}</b>", new GUIStyle(m_objective) { alignment = TextAnchor.UpperRight, fontSize = 26 });
+            // vita e arma
+            var me = Ped.Instance;
+            if (me != null)
+                Shadow(new Rect(W - 360, 44, 340, 26), $"Vita {Mathf.CeilToInt(me.Health)}   ·   {Weapons.Get(me.Weapon).name}", new GUIStyle(m_small) { alignment = TextAnchor.UpperRight });
 
             // timer
             if (mm.TimeLeft >= 0)

@@ -12,6 +12,7 @@ namespace Salento.Missions
         public string modello;
         public string ispirato_a;
         public int peso;
+        public string tipo;   // auto (se vuoto), moto, ape, furgone, camion, bus, trattore
 
         public string DisplayName => string.IsNullOrEmpty(modello) ? marca : $"{marca} {modello}";
     }
@@ -24,7 +25,7 @@ namespace Salento.Missions
 
     /// <summary>
     /// Nomi "salentini" dei veicoli (marche italiane storpiate) da Resources/Salento/veicoli.json.
-    /// Il modello 3D resta quello del gioco originale: cambia il nome mostrato e quali auto si vedono parcheggiate.
+    /// Il "tipo" decide forma e guida del veicolo (vedi Core/Car.cs).
     /// </summary>
     public static class VehicleCatalog
     {
@@ -49,6 +50,12 @@ namespace Salento.Missions
                     s_totalWeight += v.peso;
                 }
             }
+        }
+
+        public static string GetKind(int model)
+        {
+            Load();
+            return s_byModel.TryGetValue(model, out var v) && !string.IsNullOrEmpty(v.tipo) ? v.tipo : "auto";
         }
 
         public static string GetName(int model)

@@ -3,11 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Salento.World;
-using SanAndreasUnity.Behaviours;
-using SanAndreasUnity.Behaviours.Peds.AI;
-using SanAndreasUnity.Behaviours.Vehicles;
-using SanAndreasUnity.Behaviours.World;
-using SanAndreasUnity.Net;
+using Salento.Core;
 using UnityEngine;
 
 namespace Salento.Missions
@@ -92,7 +88,7 @@ namespace Salento.Missions
 
         void Update()
         {
-            if (SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt || !Loader.HasLoaded)
+            if (SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt)
                 return;
 
             if (Input.GetKeyDown(skipDialogueKey))
@@ -102,7 +98,7 @@ namespace Salento.Missions
             {
                 RefreshStartMarkers();
                 NearbyAvailableMission = FindNearbyMission();
-                if (NearbyAvailableMission != null && Input.GetKeyDown(startMissionKey) && NetStatus.IsServer)
+                if (NearbyAvailableMission != null && Input.GetKeyDown(startMissionKey))
                     StartMission(NearbyAvailableMission);
             }
             else
@@ -215,8 +211,7 @@ namespace Salento.Missions
                 case "spawnVehicle":
                 {
                     Vector3 p = SalentoWorld.Instance.FindFreeSpot(StepPosition(s), 2.6f) + Vector3.up * 0.5f;
-                    var v = Vehicle.Create(s.model, p, Quaternion.Euler(0, s.heading, 0));
-                    KeepAlive(v.gameObject);
+                    var v = Car.Create(s.model, p, Quaternion.Euler(0, s.heading, 0));
                     Tag(s.tag, v.gameObject, s.mustSurvive);
                     return null;
                 }
@@ -248,13 +243,13 @@ namespace Salento.Missions
                     return null;
 
                 case "setHour":
-                    if (DayTimeManager.Singleton != null && s.hour >= 0)
-                        DayTimeManager.Singleton.SetTime((byte)s.hour, (byte)s.minute, false);
+                    if (s.hour >= 0)
+                        SalentoGame.SetHour(s.hour, s.minute);
                     return null;
 
                 case "giveWeapon":
                     if (m_playerPed != null && s.weapon > 0)
-                        m_playerPed.WeaponHolder.AddWeapon(s.weapon);
+                        m_playerPed.Weapon = s.weapon;
                     return null;
 
                 case "despawn":
@@ -340,16 +335,15 @@ namespace Salento.Missions
             for (int i = 0; i < Mathf.Max(1, s.count); i++)
             {
                 int model = s.models != null && s.models.Count > 0 ? s.models[i % s.models.Count] : s.model;
-                if (model < 0) model = Ped.RandomPedId;
+                if (model < 0) model = UnityEngine.Random.Range(1, 300);
                 Vector3 p = center + (s.count > 1 ? (Quaternion.Euler(0, i * 360f / s.count, 0) * Vector3.forward * 2.5f) : Vector3.zero);
                 p = SalentoWorld.Instance.FindFreeSpot(p, 0.6f) + Vector3.up * 0.2f;
                 var rot = Quaternion.Euler(0, s.heading, 0);
 
-                PedAI ai = Ped.SpawnPedAI(model, p, rot);
+                PedAI ai = PedAI.Spawn(model, p, rot);
                 var ped = ai.MyPed;
-                KeepAlive(ped.gameObject);
                 if (s.weapon > 0)
-                    ped.WeaponHolder.AddWeapon(s.weapon);
+                    ped.Weapon = s.weapon;
 
                 switch (s.behaviour)
                 {
@@ -415,7 +409,7 @@ namespace Salento.Missions
                 if (m_tagged.TryGetValue(tag, out var list) && list.Any(go => !IsAlive(go)))
                 {
                     var dead = list.First(go => !IsAlive(go));
-                    bool isVehicle = dead != null && dead.GetComponent<Vehicle>() != null;
+                    bool isVehicle = dead != null && dead.GetComponent<Car>() != null;
                     Fail(isVehicle ? "Il veicolo è andato distrutto" : "Una persona da proteggere è morta");
                     return true;
                 }
@@ -490,16 +484,9 @@ namespace Salento.Missions
             if (go == null) return false;
             var ped = go.GetComponent<Ped>();
             if (ped != null) return ped.Health > 0;
-            var v = go.GetComponent<Vehicle>();
+            var v = go.GetComponent<Car>();
             if (v != null) return v.Health > 0;
             return true;
-        }
-
-        static void KeepAlive(GameObject go)
-        {
-            // i personaggi/veicoli della missione non devono sparire quando ci si allontana
-            var d = go.GetComponent<OutOfRangeDestroyer>();
-            if (d != null) Destroy(d);
         }
 
         void AddStepMarker(MissionMarker m) { if (m != null) m_stepMarkers.Add(m); }

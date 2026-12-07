@@ -57,24 +57,8 @@ COLORS = {
     "fanale_rosso": (0.62, 0.06, 0.05),
     "freccia": (0.95, 0.55, 0.10),
     "targa": (0.92, 0.92, 0.88),
+    "cromo": (0.78, 0.79, 0.80),             # paraurti e mascherine cromate delle auto anni '70
     "telone": (0.33, 0.36, 0.25),            # cappotta di tela (Campagnolo, cassone del 615)
-    # persone (Modelli/persone.py). "maglia" il gioco la ricolora per ogni passante (Core/Looks.cs)
-    "pelle_chiara": (0.87, 0.68, 0.55),
-    "pelle_media": (0.74, 0.54, 0.40),
-    "pelle_scura": (0.52, 0.36, 0.26),
-    "capelli_neri": (0.07, 0.06, 0.05),
-    "capelli_castani": (0.25, 0.16, 0.09),
-    "capelli_grigi": (0.62, 0.61, 0.58),
-    "maglia": (0.75, 0.75, 0.72),
-    "camicia_bianca": (0.90, 0.89, 0.85),
-    "jeans": (0.20, 0.27, 0.40),
-    "pantaloni_grigi": (0.32, 0.31, 0.30),
-    "giacca_scura": (0.14, 0.14, 0.16),
-    "vestito_nero": (0.08, 0.08, 0.09),      # le nonne in nero
-    "vestito_fiori": (0.55, 0.25, 0.30),
-    "tuta_blu": (0.13, 0.20, 0.38),          # tuta da lavoro
-    "scarpe": (0.07, 0.07, 0.07),
-    "scarpe_marroni": (0.28, 0.17, 0.09),
 }
 # metri per ripetizione della texture; i materiali senza voce sono a tinta unita
 TILE = {"pietra": 4.0, "zoccolo": 3.0, "basolato": 4.0, "intonaco_bianco": 5.0, "intonaco_giallo": 5.0,

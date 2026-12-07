@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using Salento.Missions;
-using SanAndreasUnity.Behaviours;
-using SanAndreasUnity.Behaviours.Vehicles;
-using SanAndreasUnity.Net;
+using Salento.Core;
 using UnityEngine;
 
 namespace Salento.World
@@ -10,7 +8,7 @@ namespace Salento.World
     /// <summary>
     /// Traffico: auto guidate dall'IA lungo la rete stradale (vie vere dei paesi + statali/provinciali).
     /// Nascono fuori vista attorno al giocatore e spariscono quando sono lontane.
-    /// Le auto usano la fisica vera del gioco: acceleratore e sterzo, come un giocatore.
+    /// Le auto usano la stessa fisica del giocatore (Core/Car.cs): acceleratore e sterzo.
     /// </summary>
     public class TrafficManager : MonoBehaviour
     {
@@ -28,7 +26,7 @@ namespace Salento.World
         void Update()
         {
             var world = SalentoWorld.Instance;
-            if (!NetStatus.IsServer || world == null || !world.IsBuilt || !Loader.HasLoaded) return;
+            if (world == null || !world.IsBuilt) return;
             if (Network == null) Network = RoadNetwork.Build(world);
             if (Time.time < m_nextCheck) return;
             m_nextCheck = Time.time + checkInterval;
@@ -77,14 +75,10 @@ namespace Salento.World
                 try
                 {
                     int model = VehicleCatalog.RandomParkedModel(m_rng, 410);
-                    var v = Vehicle.Create(model, pos, Quaternion.LookRotation(dir));
-                    var d = v.GetComponent<OutOfRangeDestroyer>();
-                    if (d != null) Destroy(d);
+                    var v = Car.Create(model, pos, Quaternion.LookRotation(dir));
 
-                    var driver = Ped.SpawnPed(driverModels[m_rng.Next(driverModels.Length)], pos + right * 3f, Quaternion.identity, true);
-                    var dd = driver.GetComponent<OutOfRangeDestroyer>();
-                    if (dd != null) Destroy(dd);
-                    driver.EnterVehicle(v, Vehicle.SeatAlignment.FrontLeft, true);
+                    var driver = Ped.Spawn(driverModels[m_rng.Next(driverModels.Length)], pos + right * 3f, Quaternion.identity);
+                    driver.EnterVehicle(v);
 
                     var ai = v.gameObject.AddComponent<TrafficDriver>();
                     ai.Init(net, from, edge.to, driver);
@@ -110,7 +104,7 @@ namespace Salento.World
     /// <summary>Guidatore IA di un'auto del traffico.</summary>
     public class TrafficDriver : MonoBehaviour
     {
-        public Vehicle Vehicle { get; private set; }
+        public Car Vehicle { get; private set; }
         RoadNetwork m_net;
         int m_prev, m_cur;
         float m_speed = 8f, m_width = 7f;
@@ -129,7 +123,7 @@ namespace Salento.World
             m_prev = from;
             m_cur = to;
             m_driver = driver;
-            Vehicle = GetComponent<Vehicle>();
+            Vehicle = GetComponent<Car>();
             m_rb = Vehicle != null ? Vehicle.RigidBody : null;
             m_lastHealth = Vehicle != null ? Vehicle.Health : 0f;
             ReadEdge();
@@ -144,6 +138,7 @@ namespace Salento.World
         /// <summary>Il giocatore ha preso l'auto: l'IA smette di guidare.</summary>
         public void Release()
         {
+            if (m_driver != null && !m_driver.IsInVehicle) Destroy(m_driver.gameObject, 30f); // il guidatore buttato fuori se ne va
             Destroy(this);
         }
 
@@ -155,12 +150,12 @@ namespace Salento.World
 
         void SetInput(float acc, float steer, bool brake)
         {
-            Vehicle.Input = new Vehicle.VehicleInput { accelerator = acc, steering = steer, isHandBrakeOn = brake };
+            Vehicle.accelerator = acc; Vehicle.steering = steer; Vehicle.handBrake = brake;
         }
 
         void FixedUpdate()
         {
-            if (!NetStatus.IsServer || Vehicle == null || m_net == null) return;
+            if (Vehicle == null || m_net == null) return;
 
             // colpita o senza guidatore: si ferma e resta lì (un incidente, un pistolero...)
             if (Vehicle.Health < m_lastHealth - 1f) m_panic = true;
@@ -196,7 +191,7 @@ namespace Salento.World
             if (Mathf.Abs(angle) > 30f) targetSpeed *= 0.45f;
             if (toTarget.magnitude < 25f && to.edges.Count > 2) targetSpeed = Mathf.Min(targetSpeed, 6f);
 
-            float speed = Vector3.Dot(m_rb != null ? m_rb.velocity : Vector3.zero, transform.forward);
+            float speed = Vector3.Dot(m_rb != null ? m_rb.linearVelocity : Vector3.zero, transform.forward);
 
             // ostacoli davanti: auto, persone, il giocatore
             float look = 4f + Mathf.Max(0f, speed) * 1.4f;

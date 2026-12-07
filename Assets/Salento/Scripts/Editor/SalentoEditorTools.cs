@@ -8,104 +8,28 @@ namespace Salento.EditorTools
 {
     public static class SalentoEditorTools
     {
-        const string DemoScene = "Assets/Scenes/Demo.unity";
         const string SalentoScene = "Assets/Scenes/Salento.unity";
-        const string UiPrefab = "Assets/Prefabs/UI.prefab";
-        const string WorldPrefab = "Assets/Prefabs/World.prefab";
 
         /// <summary>
-        /// Crea Assets/Scenes/Salento.unity partendo dalla scena Demo (che non carica il mondo di San Andreas),
-        /// rimuove i cubi di prova, la aggiunge alle Build Settings e al menu "Start Game".
+        /// Crea Assets/Scenes/Salento.unity (vuota: mondo, giocatore, telecamera e sole li crea SalentoBootstrap)
+        /// e la mette come prima scena nelle Build Settings.
         /// </summary>
         [MenuItem("Salento/1. Crea scena Salento")]
         public static void CreateScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(SalentoScene) == null)
             {
-                if (!AssetDatabase.CopyAsset(DemoScene, SalentoScene))
-                {
-                    EditorUtility.DisplayDialog("Salento", "Impossibile copiare " + DemoScene, "OK");
-                    return;
-                }
+                System.IO.Directory.CreateDirectory("Assets/Scenes");
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorSceneManager.SaveScene(scene, SalentoScene);
             }
-
-            var scene = EditorSceneManager.OpenScene(SalentoScene, OpenSceneMode.Single);
-            foreach (var root in scene.GetRootGameObjects())
-            {
-                string n = root.name;
-                if (n == "Ground" || n == "Obstacles" || n.StartsWith("Cube"))
-                    Object.DestroyImmediate(root);
-            }
-            UnityEditor.AI.NavMeshBuilder.ClearAllNavMeshes();
-
-            // Ciclo giorno/notte: prendiamo il prefab World (sole + DayTimeManager) togliendo il mondo di San Andreas.
-            // Serve perché le missioni notturne usano "setHour".
-            if (Object.FindObjectOfType<SanAndreasUnity.Behaviours.World.DayTimeManager>() == null)
-            {
-                var worldPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(WorldPrefab);
-                if (worldPrefab != null)
-                {
-                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(worldPrefab, scene);
-                    PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-                    inst.name = "Giorno e notte";
-                    foreach (var childName in new[] { "Cell", "Water", "Player Spawns", "Preview Camera", "Focus" })
-                    {
-                        var child = inst.transform.Find(childName);
-                        if (child != null) Object.DestroyImmediate(child.gameObject);
-                    }
-                    // il sole lo porta il prefab: togliamo quello della scena Demo
-                    foreach (var root in scene.GetRootGameObjects())
-                        if (root.name == "Directional Light")
-                            Object.DestroyImmediate(root);
-                }
-            }
-
-            if (Object.FindObjectOfType<SalentoWorld>() == null)
-            {
-                var go = new GameObject("Salento Systems");
-                go.AddComponent<SalentoWorld>();
-                go.AddComponent<SalentoNavMesh>();
-                go.AddComponent<Missions.MissionManager>();
-                go.AddComponent<Missions.MissionHUD>();
-                go.AddComponent<ParkedVehicles>();
-                go.AddComponent<TrafficManager>();
-                go.AddComponent<PedestrianManager>();
-                go.AddComponent<Missions.SalentoMinimap>();
-            }
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-
-            // Build Settings
-            var scenes = EditorBuildSettings.scenes.ToList();
-            if (!scenes.Any(s => s.path == SalentoScene))
-            {
-                scenes.Add(new EditorBuildSettingsScene(SalentoScene, true));
-                EditorBuildSettings.scenes = scenes.ToArray();
-            }
-
-            AddToStartGameWindow();
-
-            EditorUtility.DisplayDialog("Salento",
-                "Scena Salento creata.\n\nApri Assets/Scenes/Startup.unity, premi Play, poi Start Game → \"Salento\".", "Mena!");
-        }
-
-        static void AddToStartGameWindow()
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(UiPrefab);
-            if (prefab == null) return;
-            var win = prefab.GetComponentInChildren<SanAndreasUnity.UI.StartGameWindow>(true);
-            if (win == null) return;
-            var so = new SerializedObject(win);
-            var prop = so.FindProperty("m_availableScenes");
-            for (int i = 0; i < prop.arraySize; i++)
-                if (prop.GetArrayElementAtIndex(i).stringValue == SalentoBootstrap.SceneName) return;
-            prop.InsertArrayElementAtIndex(0);
-            prop.GetArrayElementAtIndex(0).stringValue = SalentoBootstrap.SceneName;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            PrefabUtility.SavePrefabAsset(prefab);
+            EditorSceneManager.OpenScene(SalentoScene, OpenSceneMode.Single);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SalentoScene, true) }
+                .Concat(EditorBuildSettings.scenes.Where(s => s.path != SalentoScene)).ToArray();
+            if (AssetDatabase.LoadAssetAtPath<Object>("Assets/Salento/Resources/Salento/Persone/Persona.controller") == null)
+                PersonaAnimator.Build();
+            Debug.Log("[Salento] Scena pronta: premi Play.");
         }
 
         /// <summary>Genera la mappa nella scena aperta, senza premere Play (utile per guardarla dall'alto).</summary>
@@ -125,9 +49,33 @@ namespace Salento.EditorTools
         [MenuItem("Salento/3. Rimuovi anteprima")]
         public static void ClearPreview()
         {
-            foreach (var w in Object.FindObjectsOfType<SalentoWorld>())
+            foreach (var w in Object.FindObjectsByType<SalentoWorld>())
                 if (w.gameObject.name == "Salento (anteprima)")
                     Object.DestroyImmediate(w.gameObject);
+        }
+
+        /// <summary>Crea la scena se manca, rifà il controller delle animazioni e costruisce Build/GTA-Galatina.exe.</summary>
+        [MenuItem("Salento/4. Crea eseguibile Windows")]
+        public static void BuildWindows()
+        {
+            CreateScene();
+            PersonaAnimator.Build();
+            // shader che il codice cerca per nome (Shader.Find): senza questo nella build mancherebbero
+            var gs = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]);
+            var list = gs.FindProperty("m_AlwaysIncludedShaders");
+            foreach (var name in new[] { "Standard", "Unlit/Color", "Unlit/Texture", "Sprites/Default" })
+            {
+                var sh = Shader.Find(name);
+                bool has = false;
+                for (int i = 0; i < list.arraySize; i++) has |= list.GetArrayElementAtIndex(i).objectReferenceValue == sh;
+                if (sh == null || has) continue;
+                list.InsertArrayElementAtIndex(list.arraySize);
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = sh;
+            }
+            gs.ApplyModifiedPropertiesWithoutUndo();
+            var report = BuildPipeline.BuildPlayer(new[] { SalentoScene }, "Build/GTA-Galatina.exe",
+                BuildTarget.StandaloneWindows64, BuildOptions.None);
+            Debug.Log("[Salento] Build: " + report.summary.result + ", errori: " + report.summary.totalErrors);
         }
 
         [MenuItem("Salento/Azzera salvataggio")]
