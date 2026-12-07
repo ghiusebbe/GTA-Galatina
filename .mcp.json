@@ -9,6 +9,14 @@
         "--transport",
         "stdio"
       ]
+    },
+    "meshy": {
+      "type": "http",
+      "url": "https://mcp.meshy.ai/mcp"
+    },
+    "huggingface": {
+      "type": "http",
+      "url": "https://huggingface.co/mcp"
     }
   }
 }

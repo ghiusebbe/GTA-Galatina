@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "meshy": {
+      "url": "https://mcp.meshy.ai/mcp"
+    },
+    "huggingface": {
+      "url": "https://huggingface.co/mcp"
+    }
+  }
+}

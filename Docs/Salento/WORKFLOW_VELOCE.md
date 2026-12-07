@@ -6,18 +6,22 @@ Guida pratica ai 3 strumenti configurati nel repository per velocizzare costruzi
 
 ## 1. Unity MCP + Git LFS (gia' configurati)
 
-### Unity MCP (`CoplayDev/unity-mcp`)
-Permette a Claude / Antigravity di ispezionare la scena Unity aperta, leggere gli errori di console, premere Play/Stop, creare prefab e modificare componenti in tempo reale senza passaggi manuali.
+### Unity MCP (`CoplayDev/unity-mcp`) + MCP 3D Gratuiti (`Meshy` e `Hugging Face`)
+Permettono a Claude / Antigravity sia di controllare Unity sia di generare/riggare direttamente modelli 3D low-poly stile GTA senza passaggi manuali:
 
-- **Pacchetto Unity**: gia' aggiunto in `Packages/manifest.json` (`com.coplaydev.unity-mcp`). Alla prossima apertura del progetto Unity lo installa automaticamente.
-- **Configurazione client MCP**: gia' presente in `.mcp.json` nella root del progetto (riconosciuta automaticamente da Claude Code).
-- **Unico prerequisito sul PC** (una volta sola, serve `uvx` per avviare il server Python del bridge):
+- **Unity MCP**: pacchetto gia' aggiunto in `Packages/manifest.json` (`com.coplaydev.unity-mcp`) e in `.mcp.json`.
+- **Meshy MCP (`https://mcp.meshy.ai/mcp`)**: piano gratuito con crediti mensili, fa **Text-to-3D Low-Poly → Auto-Rigging → Animazioni** direttamente via MCP.
+- **Hugging Face MCP (`https://huggingface.co/mcp`)**: 100% gratuito, collega l'agente agli Space pubblici (**FLUX** per immagini 2D + **Hunyuan3D-2** / **TRELLIS** per il 3D).
+- **Dove sono configurati**:
+  - **Antigravity**: plugin di progetto pronto in `.agents/plugins/salento-3d-mcp/mcp_config.json` (aprilo da **`...` → MCP Servers** e fai il login gratuito OAuth la prima volta, poi avvia una nuova chat per usare subito i tool).
+  - **Claude Code**: gia' in `.mcp.json` nella root del progetto (lancia `/mcp` in Claude Code per completare il login OAuth).
+- **Unico prerequisito locale per Unity MCP** (una volta sola, serve `uvx` per il bridge Unity; Meshy e Hugging Face sono remoti e non richiedono nulla sul PC):
   ```powershell
   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
   ```
-- **Come attivarlo**:
+- **Come attivare Unity MCP**:
   1. Apri il progetto in Unity 6000.6 (`Tools > MCP for Unity` o `Window > MCP for Unity`) e verifica che lo stato sia **Connected / Running**.
-  2. Riavvia la sessione Claude Code nella cartella del progetto: leggera' `.mcp.json` e vedra' subito i tool `UnityMCP`.
+  2. Riavvia la sessione Claude Code nella cartella del progetto: leggera' `.mcp.json` e vedra' subito i tool `UnityMCP`, `meshy` e `huggingface`.
 
 ### Git LFS
 Gia' inizializzato localmente e configurato in `.gitattributes` per tutti i nuovi file binari pesanti (`.blend`, `.fbx`, `.glb`, `.bin`, `.psd`, `.wav`, `.ogg`).
