@@ -239,13 +239,33 @@ def make_upper_facade(bg_fn, shutter_col, arched, seed):
     return img
 
 
-def make_ground_facade(bg_fn, shutter_col, wood_col, arched, seed):
+def load_base(name, h, w, scale=1):
+    """Carica una texture fotografica da OUT/<name>.png (generata da prepara_texture_reali.py)
+    e la piastrella senza cuciture fino a (h, w). Ritorna None se il file non esiste."""
+    p = os.path.join(OUT, name + ".png")
+    if not os.path.exists(p):
+        return None
+    im = bpy.data.images.load(p, check_existing=False)
+    im.alpha_mode = "CHANNEL_PACKED"
+    bw, bh = im.size
+    px = np.array(im.pixels[:], dtype=np.float32).reshape(bh, bw, im.channels)[:, :, :3].copy()
+    bpy.data.images.remove(im)
+    if scale > 1:
+        nh, nw = max(1, bh // scale), max(1, bw // scale)
+        px = px[: nh * scale, : nw * scale].reshape(nh, scale, nw, scale, 3).mean(axis=(1, 3))
+        bh, bw = nh, nw
+    ry = (h + bh - 1) // bh
+    rx = (w + bw - 1) // bw
+    return np.clip(np.tile(px, (ry, rx, 1))[:h, :w], 0.0, 1.0)
+
+
+def make_ground_facade(bg_fn, shutter_col, wood_col, arched, seed, zoc_fn=None):
     """Piano terra (7.6 m x 3.7 m) -> 512x256: zoccolo in tufo, portone ad arco + finestra con inferriata."""
     rng = np.random.default_rng(seed)
     H, W = 256, 512
     img = bg_fn(H, W, rng)
     # zoccolo in carparo/tufo (0..0.9 m -> 62 px) con leggera sporcatura da strada alla base
-    zoc = tufo_wall(64, W, rng)
+    zoc = zoc_fn(64, W, rng) if zoc_fn is not None else tufo_wall(64, W, rng)
     img[0:64, :] = zoc
     fill_rect(img, 0, 62, W, 67, STONE_HI)
     mult_rect(img, 0, 0, W, 14, 0.82)
@@ -259,23 +279,41 @@ def make_ground_facade(bg_fn, shutter_col, wood_col, arched, seed):
     return img
 
 
-def main():
+def main(force_procedural=False):
     rng = np.random.default_rng(42)
 
-    # 1. Materiali base senza finestre (tetti, muri ciechi, chiese secondarie, strade)
-    save_png(stone_blocks(256, 256, (0.886, 0.745, 0.502), 12, 5, rng, 0.06, 0.84), "pietra_leccese.png")
-    save_png(tufo_wall(256, 256, rng), "tufo.png")
-    save_png(plaster(256, 256, (0.94, 0.925, 0.886), rng, 0.045), "intonaco_calce.png")
-    save_png(plaster(256, 256, (0.91, 0.86, 0.77), rng, 0.055), "intonaco_panna.png")
-    save_png(plaster(256, 256, (0.87, 0.77, 0.59), rng, 0.06), "intonaco_ocra.png")
-    save_png(stone_blocks(256, 256, (0.76, 0.74, 0.70), 6, 6, rng, 0.05, 0.82), "lastrico.png")
-    save_png(stone_blocks(256, 256, (0.78, 0.72, 0.60), 8, 4, rng, 0.08, 0.73), "basolato.png")
+    # 1. Materiali base senza finestre: se ci sono gia' le foto CC0 di prepara_texture_reali.py le conserva
+    base_specs = [
+        ("pietra_leccese.png", lambda: stone_blocks(256, 256, (0.886, 0.745, 0.502), 12, 5, rng, 0.06, 0.84)),
+        ("tufo.png",           lambda: tufo_wall(256, 256, rng)),
+        ("intonaco_calce.png", lambda: plaster(256, 256, (0.94, 0.925, 0.886), rng, 0.045)),
+        ("intonaco_panna.png", lambda: plaster(256, 256, (0.91, 0.86, 0.77), rng, 0.055)),
+        ("intonaco_ocra.png",  lambda: plaster(256, 256, (0.87, 0.77, 0.59), rng, 0.06)),
+        ("lastrico.png",       lambda: stone_blocks(256, 256, (0.76, 0.74, 0.70), 6, 6, rng, 0.05, 0.82)),
+        ("basolato.png",       lambda: stone_blocks(256, 256, (0.78, 0.72, 0.60), 8, 4, rng, 0.08, 0.73)),
+    ]
+    kept = 0
+    for fname, fn in base_specs:
+        if force_procedural or not os.path.exists(os.path.join(OUT, fname)):
+            save_png(fn(), fname)
+        else:
+            kept += 1
 
-    # 2. Facciate piani superiori (2 campate = 7.6 x 3.7 m)
-    bg_calce = lambda h, w, r: plaster(h, w, (0.94, 0.925, 0.886), r, 0.045)
-    bg_panna = lambda h, w, r: plaster(h, w, (0.91, 0.86, 0.77), r, 0.055)
-    bg_ocra = lambda h, w, r: plaster(h, w, (0.87, 0.77, 0.59), r, 0.060)
-    bg_pietra = lambda h, w, r: stone_blocks(h, w, (0.886, 0.745, 0.502), 10, 8, r, 0.06, 0.84)
+    def bg_or(base_name, fallback_fn, scale=1):
+        def _bg(h, w, r):
+            if not force_procedural:
+                real = load_base(base_name, h, w, scale=scale)
+                if real is not None:
+                    return real
+            return fallback_fn(h, w, r)
+        return _bg
+
+    # 2. Facciate piani superiori (2 campate = 7.6 x 3.7 m) sulle basi fotografiche (o procedurali se mancano)
+    bg_calce = bg_or("intonaco_calce", lambda h, w, r: plaster(h, w, (0.94, 0.925, 0.886), r, 0.045))
+    bg_panna = bg_or("intonaco_panna", lambda h, w, r: plaster(h, w, (0.91, 0.86, 0.77), r, 0.055))
+    bg_ocra = bg_or("intonaco_ocra", lambda h, w, r: plaster(h, w, (0.87, 0.77, 0.59), r, 0.060))
+    bg_pietra = bg_or("pietra_leccese", lambda h, w, r: stone_blocks(h, w, (0.886, 0.745, 0.502), 10, 8, r, 0.06, 0.84))
+    zoc_tufo = bg_or("tufo", lambda h, w, r: tufo_wall(h, w, r), scale=2)
 
     save_png(make_upper_facade(bg_calce, SHUTTER_G, False, 101), "facciata_calce.png")
     save_png(make_upper_facade(bg_panna, SHUTTER_B, True, 102), "facciata_panna.png")
@@ -283,13 +321,14 @@ def main():
     save_png(make_upper_facade(bg_pietra, SHUTTER_B, True, 104), "facciata_pietra.png")
 
     # 3. Facciate piano terra (zoccolo + portone ad arco + finestra ferrata)
-    save_png(make_ground_facade(bg_calce, SHUTTER_G, WOOD, False, 201), "facciata_pt_calce.png")
-    save_png(make_ground_facade(bg_panna, SHUTTER_B, WOOD * 0.88, True, 202), "facciata_pt_panna.png")
-    save_png(make_ground_facade(bg_ocra, SHUTTER_G, WOOD, False, 203), "facciata_pt_ocra.png")
-    save_png(make_ground_facade(bg_pietra, SHUTTER_B, WOOD * 0.82, True, 204), "facciata_pt_pietra.png")
+    save_png(make_ground_facade(bg_calce, SHUTTER_G, WOOD, False, 201, zoc_tufo), "facciata_pt_calce.png")
+    save_png(make_ground_facade(bg_panna, SHUTTER_B, WOOD * 0.88, True, 202, zoc_tufo), "facciata_pt_panna.png")
+    save_png(make_ground_facade(bg_ocra, SHUTTER_G, WOOD, False, 203, zoc_tufo), "facciata_pt_ocra.png")
+    save_png(make_ground_facade(bg_pietra, SHUTTER_B, WOOD * 0.82, True, 204, zoc_tufo), "facciata_pt_pietra.png")
 
-    print("Generate 15 texture citta in", OUT)
+    print(f"Generate facciate citta in {OUT} (basi fotografiche mantenute: {kept}/{len(base_specs)})")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(force_procedural="--procedurale" in sys.argv)

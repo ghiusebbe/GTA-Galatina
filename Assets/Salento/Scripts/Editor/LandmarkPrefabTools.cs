@@ -25,6 +25,12 @@ namespace Salento.EditorTools
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path));
 
+                // Gli FBX esportati da Tools/blender_landmark.py (axis_forward="Z") hanno i vertici già
+                // allineati agli assi di Unity (X=est, Y=alto, Z=nord) ma una rotazione nodo di 180° su Y.
+                foreach (Transform child in go.transform)
+                    if (Mathf.Abs(Mathf.DeltaAngle(child.localEulerAngles.y, 180f)) < 1f)
+                        child.localRotation = Quaternion.identity;
+
                 bool hasCollider = false;
                 foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
                 {
