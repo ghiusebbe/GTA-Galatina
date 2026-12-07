@@ -50,7 +50,11 @@ namespace Salento.EditorTools
                     }
                 }
 
-                PrefabUtility.SaveAsPrefabAsset(go, Landmarks + "/" + Path.GetFileNameWithoutExtension(path) + ".prefab");
+                string name = Path.GetFileNameWithoutExtension(path);
+                string legacyFbx = Landmarks + "/" + name + ".fbx";
+                if (File.Exists(legacyFbx))
+                    AssetDatabase.DeleteAsset(legacyFbx);
+                PrefabUtility.SaveAsPrefabAsset(go, Landmarks + "/" + name + ".prefab");
                 Object.DestroyImmediate(go);
                 count++;
             }

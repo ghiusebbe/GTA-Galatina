@@ -12,3 +12,8 @@ Scaricati in glTF a 1k; qui c'è solo la texture del colore. `Modelli/kit.py` li
 | `plastic_monobloc_chair_01` | Plastic Monobloc Chair 01 (sedia di plastica) |
 | `metal_trash_can` | Metal Trash Can (cestino) |
 | `potted_plant_02` | Potted Plant 02 (vaso con pianta) |
+| `potted_plant_04` | Potted Plant 04 (vaso con pianta grassa) |
+| `planter_pot_clay` | Planter Pot Clay (vaso in terracotta) |
+| `wine_barrel_01` | Wine Barrel 01 (botte in legno) |
+| `wooden_crate_01` | Wooden Crate 01 (cassetta in legno) |
+| `large_iron_gate` | Large Iron Gate (cancello in ferro battuto) |

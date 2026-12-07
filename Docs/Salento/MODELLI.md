@@ -144,6 +144,10 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 | `galatina_bar` | `Modelli/piazza.py` | Bar Sport (di fantasia), ingombro 12 x 9 m come il segnaposto |
 | `galatina_pasticceria` | `Modelli/piazza.py` | Pasticceria De Paolis (di fantasia) |
 | `galatina_cappella` | `Modelli/piazza.py` | Cappella di San Paolo: ricostruzione verosimile, non da foto |
+| `galatina_pupa` | `Modelli/piazza.py` | Fontana della Pupa (Piazza Alighieri) con palme Washingtonia |
+| `lecce_porta_napoli` | `Modelli/monumenti.py` | Porta Napoli dalle foto Wikimedia, allineata alla sagoma OSM, stemma di Carlo V e iscrizione |
+| `lecce_santoronzo` | `Modelli/monumenti.py` | Colonna di Sant'Oronzo dalle foto Wikimedia: piedistallo, doppio capitello barocco, statua in bronzo |
+| `galatina_casa_nonna` | `Modelli/monumenti.py` | Casa di nonna Tetta: casa a corte salentina con cancello in ferro e arredi CC0 Poly Haven |
 
 `Modelli/kit.py` contiene gli attrezzi comuni (forme, texture generate, scritte) e alleggerisce gli arredi CC0 di
 Poly Haven che stanno in `Modelli/props_cc0/`.
