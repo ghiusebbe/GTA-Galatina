@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""
+Genera la minimappa del gioco e la geometria delle strade extraurbane.
+
+  Assets/Salento/Resources/Salento/strade.json          curve delle strade fra i paesi (le usa anche il gioco,
+                                                        così mappa e strade coincidono)
+  Assets/Salento/Resources/Salento/Minimappa/r<riga>c<col>.jpg   riquadri 2048x2048 della mappa
+  Assets/Salento/Resources/Salento/Minimappa/minimappa.json      estensione in coordinate di gioco
+
+Disegna: mare e costa (anche quella vera dei paesi di mare), strade statali/provinciali, vie, piazze, parchi
+ed edifici dei paesi importati da OpenStreetMap, nomi dei paesi.
+
+Uso:  python3 Tools/genera_minimappa.py      (rilanciarlo dopo aver cambiato world.json o i paesi)
+Richiede pillow (pip install pillow).
+"""
+import json
+import math
+import os
+
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RES = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento")
+OUT = os.path.join(RES, "Minimappa")
+TILES = 3
+TILE_PX = 2048
+
+SEA = (52, 108, 140)
+LAND = (196, 168, 132)
+TOWN_GROUND = (214, 196, 168)
+STREET = (250, 250, 245)
+STATALE = (245, 200, 70)
+PROVINCIALE = (255, 255, 255)
+STERRATA = (170, 140, 100)
+BUILDING = (166, 150, 128)
+CHURCH = (190, 150, 90)
+PARK = (130, 165, 95)
+PIAZZA = (236, 226, 205)
+RAIL = (90, 90, 95)
+
+
+def h(s):
+    v = 23
+    for ch in s:
+        v = (v * 31 + ord(ch)) & 0x7fffffff
+    return v
+
+
+def smooth_noise(seed, x):
+    """Rumore morbido deterministico (somma di sinusoidi con fasi dal seme), in [0, 1]."""
+    a = (seed % 1000) * 0.0137
+    b = (seed % 777) * 0.0211
+    return 0.5 + 0.28 * math.sin(1.7 * x + a) + 0.17 * math.sin(3.3 * x + b) + 0.05 * math.sin(7.1 * x + a + b)
+
+
+def point_in_poly(poly, x, y):
+    inside = False
+    j = len(poly) - 1
+    for i in range(len(poly)):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def main():
+    w = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
+    lat0, lon0, scale = w["origin"]["lat"], w["origin"]["lon"], w["mapScale"]
+    cos0 = math.cos(math.radians(lat0))
+
+    def to_world(lat, lon):
+        return ((lon - lon0) * 111320 * cos0 * scale, (lat - lat0) * 110574 * scale)
+
+    def real_m(lat_a, lon_a, lat_b, lon_b):
+        return ((lon_b - lon_a) * 111320 * cos0, (lat_b - lat_a) * 110574)
+
+    coast = [to_world(c["lat"], c["lon"]) for c in w["coastline"]]
+    towns = {t["id"]: t for t in w["towns"]}
+    tc = {t["id"]: to_world(t["lat"], t["lon"]) for t in w["towns"]}
+
+    # dati OSM dei paesi
+    osm = {}
+    for tid in towns:
+        p = os.path.join(RES, "towns", tid + ".json")
+        if os.path.exists(p):
+            osm[tid] = json.load(open(p, encoding="utf-8"))
+
+    def town_land(tid, x, y):
+        """Maschera della costa vera (coordinate locali in metri)."""
+        d = osm.get(tid)
+        if not d or not d.get("maskRuns"):
+            return None
+        R, cell, n = d["radius"], d["maskCell"], d["maskSize"]
+        col, row = int((x + R) / cell), int((y + R) / cell)
+        if not (0 <= col < n and 0 <= row < n):
+            return None
+        if "_rows" not in d:
+            rows, i = [], 0
+            runs = d["maskRuns"]
+            for _ in range(n):
+                cnt = runs[i]; i += 1
+                rr = []
+                for _ in range(cnt):
+                    rr.append((runs[i], runs[i] + runs[i + 1])); i += 2
+                rows.append(rr)
+            d["_rows"] = rows
+        return any(a <= col < b for a, b in d["_rows"][row])
+
+    def is_land(x, z):
+        for tid, d in osm.items():
+            cx, cz = tc[tid]
+            if math.hypot(x - cx, z - cz) < d["radius"]:
+                v = town_land(tid, x - cx, z - cz)
+                if v is not None:
+                    return v
+        return point_in_poly(coast, x, z)
+
+    # posizioni dei luoghi (come ResolvePois nel gioco, compresa la spinta dentro terra)
+    def poi_world(p):
+        if p.get("town"):
+            t = towns[p["town"]]
+            cx, cz = tc[p["town"]]
+            lx, lz = p.get("offset", {}).get("x", 0), p.get("offset", {}).get("y", 0)
+            if p.get("lat"):
+                mx, mz = real_m(t["lat"], t["lon"], p["lat"], p["lon"])
+                lx, lz = lx + mx, lz + mz
+            return cx + lx, cz + lz
+        x, z = to_world(p["lat"], p["lon"])
+        x += p.get("offset", {}).get("x", 0)
+        z += p.get("offset", {}).get("y", 0)
+        if not point_in_poly(coast, x, z):
+            # spinta dentro terra (stesso calcolo di PolygonUtil.ClosestPointOnPolygonEdge)
+            area = sum(coast[j][0] * coast[i][1] - coast[i][0] * coast[j][1]
+                       for i, j in zip(range(len(coast)), [len(coast) - 1] + list(range(len(coast) - 1))))
+            ccw = area > 0
+            best, bp, bn = 1e18, (x, z), (0, 0)
+            for i in range(len(coast)):
+                a, b = coast[i - 1], coast[i]
+                abx, abz = b[0] - a[0], b[1] - a[1]
+                t = max(0, min(1, ((x - a[0]) * abx + (z - a[1]) * abz) / max(abx * abx + abz * abz, 1e-6)))
+                cx, cz = a[0] + abx * t, a[1] + abz * t
+                d2 = (cx - x) ** 2 + (cz - z) ** 2
+                if d2 < best:
+                    L = math.hypot(abx, abz) or 1
+                    ex, ez = abx / L, abz / L
+                    best, bp, bn = d2, (cx, cz), ((-ez, ex) if ccw else (ez, -ex))
+            k = p.get("clearRadius", 14) + 10
+            return bp[0] + bn[0] * k, bp[1] + bn[1] * k
+        return x, z
+
+    pois = {p["id"]: poi_world(p) for p in w["pois"]}
+
+    # --- strade extraurbane curve (stessa forma che usava il gioco, ma calcolata qui una volta sola)
+    roads_out = []
+    for r in w["roads"]:
+        pts = [tc[s] if s in tc else pois[s] for s in r["towns"] if s in tc or s in pois]
+        seed = h(r["id"])
+        line = []
+        for i in range(len(pts) - 1):
+            (ax, az), (bx, bz) = pts[i], pts[i + 1]
+            L = math.hypot(bx - ax, bz - az)
+            steps = max(2, math.ceil(L / 120))
+            dx, dz = (bx - ax) / max(L, 1e-6), (bz - az) / max(L, 1e-6)
+            sx, sz = dz, -dx                                    # lato destro (come Vector3.Cross(up, dir))
+            for s in range(steps):
+                t = s / steps
+                wob = (smooth_noise(seed + i * 101, t * 3) - 0.5) * min(L * 0.12, 250) * math.sin(t * math.pi)
+                line.append((ax + (bx - ax) * t + sx * wob, az + (bz - az) * t + sz * wob))
+        if pts:
+            line.append(pts[-1])
+        roads_out.append({"id": r["id"], "points": [round(c, 2) for p in line for c in p]})
+    json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
+               "roads": roads_out}, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
+
+    # --- estensione della mappa
+    xs = [p[0] for p in coast]
+    zs = [p[1] for p in coast]
+    pad = 400
+    min_x, min_z = min(xs) - pad, min(zs) - pad
+    size = max(max(xs) - min(xs), max(zs) - min(zs)) + 2 * pad
+    N = TILES * TILE_PX
+    k = N / size
+
+    def px(x, z):
+        return ((x - min_x) * k, (min_z + size - z) * k)
+
+    img = Image.new("RGB", (N, N), SEA)
+    d = ImageDraw.Draw(img)
+    d.polygon([px(*p) for p in coast], fill=LAND)
+
+    # paesi: terreno, costa vera, piazze, parchi, vie, binari, edifici
+    for tid, data in osm.items():
+        cx, cz = tc[tid]
+        R = data["radius"]
+
+        def tp(flat):
+            return [px(cx + flat[i], cz + flat[i + 1]) for i in range(0, len(flat) - 1, 2)]
+
+        d.ellipse([px(cx - R, cz + R), px(cx + R, cz - R)], fill=TOWN_GROUND)
+        if data.get("maskRuns"):
+            cell, n = data["maskCell"], data["maskSize"]
+            town_land(tid, 0, 0)  # prepara le righe
+            for row, runs in enumerate(data["_rows"]):
+                for col in range(n):
+                    x, z = cx - R + (col + 0.5) * cell, cz - R + (row + 0.5) * cell
+                    if math.hypot(x - cx, z - cz) >= R:
+                        continue
+                    land = any(a <= col < b for a, b in runs)
+                    in_poly = point_in_poly(coast, x, z)
+                    if land:
+                        col_ = TOWN_GROUND
+                    elif not in_poly:
+                        col_ = SEA
+                    else:
+                        continue  # nel gioco resta terra (la mappa in scala non viene "scavata")
+                    d.rectangle([px(x - cell / 2, z + cell / 2), px(x + cell / 2, z - cell / 2)], fill=col_)
+        for a in data["areas"]:
+            c = PIAZZA if a["kind"] == "piazza" else PARK if a["kind"] in ("parco", "campo") else (150, 150, 150)
+            d.polygon(tp(a["points"]), fill=c)
+        for wy in data["ways"]:
+            pts = tp(wy["points"])
+            if len(pts) < 2:
+                continue
+            if wy["kind"] == "rail":
+                d.line(pts, fill=RAIL, width=max(1, int(2.5 * k)))
+                continue
+            if wy["kind"] in ("footway",):
+                continue
+            d.line(pts, fill=STREET, width=max(1, int(wy["width"] * k * 1.3)), joint="curve")
+        for b in data["buildings"]:
+            church = b["kind"] in ("church", "basilica", "chapel", "cathedral")
+            d.polygon(tp(b["points"]), fill=CHURCH if church else BUILDING)
+
+    # strade extraurbane (fuori dai paesi importati, come nel gioco)
+    circles = [(tc[t], towns[t]["radius"] * 0.8) for t in osm]
+    for r, geo in zip(w["roads"], roads_out):
+        flat = geo["points"]
+        line = [(flat[i], flat[i + 1]) for i in range(0, len(flat), 2)]
+        color = STATALE if r["kind"] == "statale" else STERRATA if r["kind"] == "sterrata" else PROVINCIALE
+        width = max(2, int(r["width"] * k * 2.2))
+        piece = []
+        for p in line:
+            inside = any(math.hypot(p[0] - c[0], p[1] - c[1]) < rad for c, rad in circles)
+            if inside:
+                if piece:
+                    piece.append(p)
+                    if len(piece) > 1:
+                        d.line([px(*q) for q in piece], fill=(60, 60, 60), width=width + 4, joint="curve")
+                        d.line([px(*q) for q in piece], fill=color, width=width, joint="curve")
+                piece = []
+            else:
+                piece.append(p)
+        if len(piece) > 1:
+            d.line([px(*q) for q in piece], fill=(60, 60, 60), width=width + 4, joint="curve")
+            d.line([px(*q) for q in piece], fill=color, width=width, joint="curve")
+
+    # nomi dei paesi
+    try:
+        f = ImageFont.truetype("DejaVuSans-Bold.ttf", 46)
+    except OSError:
+        f = ImageFont.load_default()
+    for tid, t in towns.items():
+        x, y = px(*tc[tid])
+        tw = d.textlength(t["name"].upper(), font=f)
+        d.text((x - tw / 2, y - t["radius"] * k - 60), t["name"].upper(), font=f, fill=(40, 40, 40),
+               stroke_width=5, stroke_fill=(255, 255, 255))
+
+    os.makedirs(OUT, exist_ok=True)
+    for f_ in os.listdir(OUT):
+        if f_.endswith(".jpg"):
+            os.remove(os.path.join(OUT, f_))
+    for r in range(TILES):          # r = 0 è la riga più a NORD (in alto)
+        for c in range(TILES):
+            tile = img.crop((c * TILE_PX, r * TILE_PX, (c + 1) * TILE_PX, (r + 1) * TILE_PX))
+            tile.save(os.path.join(OUT, f"r{r}c{c}.jpg"), quality=86, optimize=True)
+    json.dump({"minX": round(min_x, 2), "minZ": round(min_z, 2), "size": round(size, 2), "tiles": TILES, "tilePx": TILE_PX,
+               "note": "Riquadro r<riga>c<col>: riga 0 = nord. Generato da Tools/genera_minimappa.py"},
+              open(os.path.join(OUT, "minimappa.json"), "w", encoding="utf-8"), indent=1)
+    img.resize((1024, 1024), Image.LANCZOS).save(os.path.join(HERE, "..", "Docs", "Salento", "minimappa.png"))
+    print(f"minimappa {N}x{N} px ({size / N:.1f} m/px), {len(roads_out)} strade -> {OUT}")
+
+
+if __name__ == "__main__":
+    main()

@@ -237,6 +237,39 @@ def fill_frontage(ways, buildings, areas, keep_out, radius, seed, mask_info=None
     return added
 
 
+def clip_to_circle(pts, radius):
+    """Taglia una polilinea al cerchio del paese: restituisce i pezzi che stanno dentro."""
+    def inside(p):
+        return math.hypot(p[0], p[1]) <= radius
+
+    def cross(a, b):
+        # punto in cui il segmento a-b attraversa la circonferenza
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        A = dx * dx + dy * dy
+        B = 2 * (a[0] * dx + a[1] * dy)
+        C = a[0] ** 2 + a[1] ** 2 - radius ** 2
+        disc = max(0.0, B * B - 4 * A * C)
+        for t in sorted(((-B - math.sqrt(disc)) / (2 * A), (-B + math.sqrt(disc)) / (2 * A))):
+            if 0 <= t <= 1:
+                return (round(a[0] + dx * t, 1), round(a[1] + dy * t, 1))
+        return b
+
+    pieces, cur = [], []
+    for i, p in enumerate(pts):
+        if inside(p):
+            if not cur and i > 0:
+                cur.append(cross(pts[i - 1], p))
+            cur.append(p)
+        else:
+            if cur:
+                cur.append(cross(pts[i - 1], p))
+                pieces.append(cur)
+                cur = []
+    if cur:
+        pieces.append(cur)
+    return [pc for pc in pieces if len(pc) > 1]
+
+
 def convert(osm_path, town_id, radius=None, fill=True):
     world = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     town = next((t for t in world["towns"] if t["id"] == town_id), None)
@@ -291,7 +324,8 @@ def convert(osm_path, town_id, radius=None, fill=True):
             continue
 
         if tags.get("railway") in ("rail", "light_rail"):
-            ways.append({"kind": "rail", "width": 3.0, "name": "", "points": flat})
+            for piece in clip_to_circle(pts, radius):
+                ways.append({"kind": "rail", "width": 3.0, "name": "", "points": [c for p in piece for c in p]})
             continue
 
         if "highway" in tags and tags["highway"] not in SKIP_HIGHWAY:
@@ -305,7 +339,9 @@ def convert(osm_path, town_id, radius=None, fill=True):
             elif hw in ("residential", "unclassified", "living_street", "service") and \
                     min(math.hypot(x, y) for x, y in pts) < radius * 0.4:
                 width = 4.5  # vicoli del centro storico
-            ways.append({"kind": hw, "width": width, "name": tags.get("name", ""), "points": flat})
+            for piece in clip_to_circle(pts, radius):
+                ways.append({"kind": hw, "width": width, "name": tags.get("name", ""),
+                             "points": [c for p in piece for c in p]})
 
     # --- paesi di mare: maschera terra/mare dalla costa vera, e via ciò che sta in acqua
     mask_info = None

@@ -16,6 +16,7 @@ costruito sul motore open source [SanAndreasUnity](https://github.com/in0finite/
 | **Paesi reali** | Tutti i 20 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap; dove OSM non ha gli edifici vengono generate case a schiera lungo le vie vere. Nei paesi di mare c'è la costa vera (l'isola di Gallipoli, il porto di Otranto, la baia di Leuca). Monumenti alle coordinate reali. Vedi [anteprima](Docs/Salento/paesi_anteprima.png). |
 | **Locali** | ~1.500 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero. |
 | **Veicoli e pubblicità** | I veicoli hanno nomi di marche italiane storpiate (Fiet Pandora, Piaggo Apetta, Alfa Remo Giulietto, Lancetta Dedalo...), mostrati quando sali; le auto parcheggiate sono soprattutto utilitarie e pick-up da campagna. Lungo le strade ci sono cartelloni illustrati con marchi salentini storpiati (Caffè Quinta, Birra Ruffo, Radio Norma, Ferrovie del Sud Estremo, La Notte della Tarantola...). |
+| **Vita in strada** | Minimappa del Salento (vie ed edifici veri, obiettivi e missioni), traffico con auto guidate dall'IA sulle strade vere e pedoni che passeggiano sui marciapiedi dei paesi. |
 | **Modelli 3D** | Ogni monumento può essere sostituito da un modello vero (fotogrammetria o Blender): vedi [MODELLI.md](Docs/Salento/MODELLI.md). |
 
 ## Requisiti importanti
@@ -43,6 +44,7 @@ Per guardare la mappa senza giocare: **Salento → 2. Anteprima mappa nell'edito
 | **Y** | Inizia la missione (dentro la colonna gialla) |
 | **Spazio** | Salta la battuta di dialogo |
 | **J** | Diario delle missioni |
+| **Tab** | Mappa grande (rotellina = zoom, frecce = sposta) |
 
 ## Struttura
 
@@ -68,6 +70,7 @@ Tools/
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
   genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
   genera_pubblicita.py  disegna i cartelloni da pubblicita.json
+  genera_minimappa.py   disegna la minimappa e salva le curve delle strade (strade.json)
 Docs/Salento/          storia, formato delle missioni, roadmap
 ```
 

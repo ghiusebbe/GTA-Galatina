@@ -70,6 +70,9 @@ namespace Salento.EditorTools
                 go.AddComponent<Missions.MissionManager>();
                 go.AddComponent<Missions.MissionHUD>();
                 go.AddComponent<ParkedVehicles>();
+                go.AddComponent<TrafficManager>();
+                go.AddComponent<PedestrianManager>();
+                go.AddComponent<Missions.SalentoMinimap>();
             }
 
             EditorSceneManager.MarkSceneDirty(scene);

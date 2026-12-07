@@ -19,9 +19,9 @@
 2. ~~**Paesi veri**~~ — fatto per tutti i 20 paesi: vie, piazze, edifici e costa da OSM, monumenti alle coordinate reali,
    ~1.500 locali con nome storpiato. Restano: **modelli 3D** dei monumenti (vedi MODELLI.md) e la revisione a mano dei nomi automatici.
 3. **Costa più precisa**: la costa ha ~25 punti. Si può ricavare da OSM (`natural=coastline`) con molti più punti.
-4. **Traffico e pedoni**: SanAndreasUnity usa i "path nodes" di San Andreas per far camminare i pedoni e guidare le auto;
-   vanno generati dalle nostre strade (o sostituiti con la NavMesh).
-5. **Minimappa**: quella attuale mostra San Andreas. Va generata una texture dalla nostra mappa (si può riusare la logica di `preview_map.py`).
+4. ~~**Traffico e pedoni**~~ — fatto: auto guidate dall'IA sulla rete stradale vera (Traffic.cs, RoadNetwork.cs) e pedoni sui
+   marciapiedi (Pedestrians.cs). Da migliorare: sensi unici, semafori/precedenze, pedoni che attraversano.
+5. ~~**Minimappa**~~ — fatto: SalentoMinimap.cs + Tools/genera_minimappa.py (mappa grande con Tab).
 6. **Asset propri** (il passo grosso): personaggi, auto (Ape Piaggio, Panda, Fiat Uno, Vespa), armi, suoni e animazioni originali,
    per non dipendere dai file di GTA San Andreas e poter pubblicare il gioco.
 7. **Acqua vera** (nuotare, barche) per missioni in mare (contrabbando, Grotta Zinzulusa).

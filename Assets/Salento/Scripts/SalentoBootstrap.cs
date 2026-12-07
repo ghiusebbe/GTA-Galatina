@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Salento.Missions;
+using SanAndreasUnity.UI;
 using Salento.World;
 using SanAndreasUnity.Behaviours;
 using SanAndreasUnity.Behaviours.Vehicles;
@@ -33,6 +34,13 @@ namespace Salento
             if (SpawnManager.Instance != null)
                 SpawnManager.Instance.SpawnHandler = isSalento ? new SalentoSpawnHandler() : null;
 
+            // minimappa e pedoni del motore sono fatti per San Andreas: nella scena Salento li sostituiamo
+            if (MiniMap.Instance != null)
+                MiniMap.Instance.gameObject.SetActive(!isSalento);
+            var npcSpawner = Object.FindObjectOfType<NPCPedSpawner>(true);
+            if (npcSpawner != null)
+                npcSpawner.enabled = !isSalento;
+
             if (!isSalento) return;
             if (Object.FindObjectOfType<SalentoWorld>() != null) return; // già presente nella scena
 
@@ -43,6 +51,9 @@ namespace Salento
             go.AddComponent<MissionManager>();
             go.AddComponent<MissionHUD>();
             go.AddComponent<ParkedVehicles>();
+            go.AddComponent<TrafficManager>();
+            go.AddComponent<PedestrianManager>();
+            go.AddComponent<SalentoMinimap>();
         }
     }
 
@@ -89,9 +100,12 @@ namespace Salento
 
             foreach (var town in world.Data.towns)
             {
-                if (m_spawnedTowns.Contains(town.id)) continue;
                 Vector3 c = world.GetTownCenter(town.id);
-                if (Vector3.Distance(c, ped.transform.position) > activationDistance + town.radius) continue;
+                float dist = Vector3.Distance(c, ped.transform.position);
+                // il motore elimina i veicoli oltre 250 m: quando ti allontani il paese va "riempito" di nuovo
+                if (dist > activationDistance + town.radius + 300f) m_spawnedTowns.Remove(town.id);
+                if (m_spawnedTowns.Contains(town.id)) continue;
+                if (dist > activationDistance + town.radius) continue;
                 m_spawnedTowns.Add(town.id);
 
                 var rng = new System.Random(SalentoWorld.Hash(town.id) + 7);

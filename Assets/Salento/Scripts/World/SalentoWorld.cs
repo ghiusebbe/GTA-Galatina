@@ -33,6 +33,10 @@ namespace Salento.World
         public List<Vector2> Coast2D { get; } = new List<Vector2>();
         /// <summary>Polilinee delle strade extraurbane (piano XZ) con la loro larghezza.</summary>
         public List<(RoadData road, List<Vector2> line)> Roads2D { get; } = new List<(RoadData, List<Vector2>)>();
+        /// <summary>Tratti di strada extraurbana effettivamente costruiti (fuori dai paesi importati): li usa il traffico.</summary>
+        public List<(RoadData road, List<Vector3> line)> DrivablePieces { get; } = new List<(RoadData, List<Vector3>)>();
+        /// <summary>Centri dei paesi (coordinate di gioco).</summary>
+        public Vector3 TownCenter(TownData t) => m_townCenters[t.id];
 
         readonly Dictionary<string, Vector3> m_townCenters = new Dictionary<string, Vector3>();
         readonly Dictionary<string, OsmTownData> m_osmTowns = new Dictionary<string, OsmTownData>();
@@ -385,6 +389,7 @@ namespace Salento.World
         void BuildRoads()
         {
             var batch = new MeshBatcher(m_root, "Strade", false);
+            var geometry = LoadRoadGeometry();
             foreach (var road in Data.roads)
             {
                 var pts = new List<Vector3>();
@@ -397,14 +402,18 @@ namespace Salento.World
                     }
                     pts.Add(p);
                 }
-                var line = Curvify(pts, Hash(road.id));
+                // curve precalcolate da Tools/genera_minimappa.py (così coincidono con la minimappa)
+                List<Vector3> line = geometry != null && geometry.TryGetValue(road.id, out var g) ? g : Curvify(pts, Hash(road.id));
                 var line2 = new List<Vector2>(line.Count);
                 foreach (var p in line) line2.Add(new Vector2(p.x, p.z));
                 Roads2D.Add((road, line2));
 
                 Material mat = road.kind == "sterrata" ? Materials.Sterrato : Materials.Asfalto;
                 foreach (var piece in ClipOutsideOsmTowns(line))
+                {
                     batch.Get(mat).AddRibbon(piece, road.width, 0.04f);
+                    DrivablePieces.Add((road, piece));
+                }
             }
             batch.Flush();
         }
@@ -439,6 +448,25 @@ namespace Salento.World
                 }
             }
             if (current.Count > 1) result.Add(current);
+            return result;
+        }
+
+        [System.Serializable] class RoadGeo { public string id; public List<float> points = new List<float>(); }
+        [System.Serializable] class RoadGeoList { public List<RoadGeo> roads = new List<RoadGeo>(); }
+
+        static Dictionary<string, List<Vector3>> LoadRoadGeometry()
+        {
+            var ta = Resources.Load<TextAsset>("Salento/strade");
+            if (ta == null) return null;
+            var list = JsonUtility.FromJson<RoadGeoList>(ta.text);
+            var result = new Dictionary<string, List<Vector3>>();
+            foreach (var r in list.roads)
+            {
+                var pts = new List<Vector3>(r.points.Count / 2);
+                for (int i = 0; i + 1 < r.points.Count; i += 2)
+                    pts.Add(new Vector3(r.points[i], 0, r.points[i + 1]));
+                if (pts.Count > 1) result[r.id] = pts;
+            }
             return result;
         }
 
