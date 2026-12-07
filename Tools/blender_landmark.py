@@ -85,7 +85,7 @@ def crea(poi_id):
 
         # stessa posizione che calcola SalentoWorld.ResolvePois / OsmTownBuilder.ToPoints (coordinate relative al paese)
         off = poi.get("offset", {"x": 0, "y": 0})
-        px, py = meters(town["lat"], town["lon"], poi["lat"], poi["lon"], cos0)
+        px, py = meters(town["lat"], town["lon"], poi.get("lat", town["lat"]), poi.get("lon", town["lon"]), cos0)
         px, py = px + off["x"], py + off["y"]
         sx, sy = meters(town["lat"], town["lon"], osm["centerLat"], osm["centerLon"], cos0)
 

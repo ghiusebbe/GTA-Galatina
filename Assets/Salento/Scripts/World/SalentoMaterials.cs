@@ -65,13 +65,19 @@ namespace Salento.World
         }
 
         // ---- palette ----
-        public Material TerraRossa => Get("terra_rossa", Color.white, 0.05f, NoiseTexture("terra", C(150, 78, 48), C(118, 60, 38), 6f));
-        public Material Asfalto => Get("asfalto", Color.white, 0.2f, NoiseTexture("asfalto", C(58, 58, 60), C(44, 44, 46), 30f));
+        public Material TerraRossa => LoadTex("terra_rossa") != null
+            ? Get("terra_rossa", Color.white, 0.05f, LoadTex("terra_rossa"))
+            : Get("terra_rossa", Color.white, 0.05f, NoiseTexture("terra", C(150, 78, 48), C(118, 60, 38), 6f));
+        public Material Asfalto => LoadTex("asfalto") != null
+            ? Get("asfalto", Color.white, 0.18f, LoadTex("asfalto"))
+            : Get("asfalto", Color.white, 0.2f, NoiseTexture("asfalto", C(58, 58, 60), C(44, 44, 46), 30f));
         public Material Sterrato => Get("sterrato", C(176, 140, 100));
         public Material Basolato => LoadTex("basolato") != null
             ? Get("basolato", Color.white, 0.14f, LoadTex("basolato"))
             : Get("basolato", Color.white, 0.15f, NoiseTexture("basolato", C(206, 190, 160), C(180, 163, 133), 18f));
-        public Material Prato => Get("prato", Color.white, 0.05f, NoiseTexture("prato", C(112, 128, 70), C(90, 105, 55), 20f));
+        public Material Prato => LoadTex("prato") != null
+            ? Get("prato", Color.white, 0.05f, LoadTex("prato"))
+            : Get("prato", Color.white, 0.05f, NoiseTexture("prato", C(112, 128, 70), C(90, 105, 55), 20f));
         public Material Pietrisco => Get("pietrisco", C(130, 122, 112));
         public Material Mare => Get("mare", C(18, 120, 150), 0.9f, null, 0.85f);
         public Material Fondale => Get("fondale", C(200, 190, 150));
@@ -85,7 +91,7 @@ namespace Salento.World
 
         public Material PietraSeccaTinta(string name, Color tint)
         {
-            var tex = Resources.Load<Texture2D>("Salento/Textures/muretto");
+            var tex = LoadTex("muretto");
             if (tex == null) return Get(name, tint == Color.white ? C(170, 160, 140) : tint);
             // la texture ha già i suoi colori: il colore dell'oggetto la schiarisce/scurisce appena
             float l = tint == Color.white ? 1f : Mathf.Clamp(tint.grayscale / 0.62f, 0.8f, 1.15f);
