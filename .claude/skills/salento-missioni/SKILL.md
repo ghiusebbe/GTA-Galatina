@@ -14,7 +14,7 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 - **Tono**: storia originale sul tarantismo come metafora (il "ragno" Spada, il veleno dei debiti, la cura della comunità).
   Tradizioni, santi e feste sono lo sfondo e la cura, **mai da prendere in giro**.
 - **Dialetto + `it`**: ogni battuta in salentino ha la traduzione nel campo `it`. Il dialetto cambia da paese a paese
-  (Galatina ≠ Lecce ≠ Gallipoli; griko nella Grecìa): quando lo scrivi, avvisa che va rivisto da un parlante.
+  (Galatina ≠ Lecce ≠ Gallipoli; griko nella Grecìa): per scriverlo usa la skill **salento-dialetto**.
 - **Niente persone o clan reali**; luoghi pubblici veri sì, attività commerciali sempre inventate.
 - Battute brevi (una o due frasi), da sottotitolo: chi parla si capisce dal campo `speaker`.
 
