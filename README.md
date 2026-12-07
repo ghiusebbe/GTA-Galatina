@@ -71,6 +71,7 @@ Tools/
   genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
   genera_pubblicita.py  disegna i cartelloni da pubblicita.json
   genera_minimappa.py   disegna la minimappa e salva le curve delle strade (strade.json)
+  modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks)
 Docs/Salento/          storia, formato delle missioni, roadmap
 ```
 

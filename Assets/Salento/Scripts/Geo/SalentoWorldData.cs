@@ -68,6 +68,8 @@ namespace Salento.Geo
         public string signTesto;
         /// <summary>Indice dell'icona in Resources/Salento/Insegne/_icone.png (griglia 8x4).</summary>
         public int icon;
+        /// <summary>Rotazione in più per il modello 3D, se in Unity risulta girato (gradi).</summary>
+        public float modelYaw;
         /// <summary>Verso della facciata: 0 = sud, 90 = ovest, 180 = nord, 270 = est.</summary>
         public float heading;
     }

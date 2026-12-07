@@ -14,10 +14,25 @@ namespace Salento.World
         public static void Build(SalentoWorld world, PoiData poi, Vector3 p, Quaternion r,
             MeshBatcher solid, MeshBatcher deco, SalentoMaterials m)
         {
+            // modello 3D (prefab o FBX in Resources/Salento/Landmarks/<id>)
             var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.id);
             if (prefab != null)
             {
-                Object.Instantiate(prefab, p, r, world.transform).name = poi.name;
+                var go = Object.Instantiate(prefab, p, r * Quaternion.Euler(0, poi.modelYaw, 0), world.transform);
+                go.name = poi.name;
+                // senza collider si passerebbe attraverso i muri: uno per ogni pezzo del modello
+                if (go.GetComponentInChildren<Collider>() == null)
+                    foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                        mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                var rends = go.GetComponentsInChildren<Renderer>();
+                if (rends.Length > 0)
+                {
+                    var b = rends[0].bounds;
+                    foreach (var rr in rends) b.Encapsulate(rr.bounds);
+                    Debug.Log($"[Salento] Modello '{poi.id}': {b.size.x:0.#} x {b.size.y:0.#} x {b.size.z:0.#} m");
+                }
+                if (poi.landmark == "insegna" || poi.landmark == "negozio")
+                    Sign(world, poi.name, p + r * new Vector3(0, 5f, -1.5f), r);
                 return;
             }
 

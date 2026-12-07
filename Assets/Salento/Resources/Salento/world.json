@@ -109,7 +109,7 @@
     { "id": "nardo_piazza",             "name": "Piazza Salandra",                       "town": "nardo",     "lat": 40.17925, "lon": 18.03094, "landmark": "piazza",   "clearRadius": 9 },
     { "id": "gallipoli_porto",          "name": "Porto di Gallipoli",                    "town": "gallipoli", "lat": 40.05486, "lon": 17.97891, "landmark": "porto",    "clearRadius": 12 },
     { "id": "gallipoli_mercato",        "name": "Mercato del pesce",                     "town": "gallipoli", "lat": 40.05610, "lon": 17.97836, "landmark": "insegna",  "clearRadius": 0 },
-    { "id": "otranto_castello",         "name": "Castello Aragonese",                    "town": "otranto",   "lat": 40.14446, "lon": 18.49235, "landmark": "castello", "clearRadius": 32 },
+    { "id": "otranto_castello",         "name": "Castello Aragonese",                    "town": "otranto",   "lat": 40.14446, "lon": 18.49235, "landmark": "castello", "clearRadius": 42 },
     { "id": "otranto_porto",            "name": "Porto di Otranto",                      "town": "otranto",   "lat": 40.14749, "lon": 18.49805, "landmark": "porto",    "clearRadius": 12 },
     { "id": "castro_grotta",            "name": "Grotta Zinzulusa",                      "lat": 40.01192, "lon": 18.43121, "landmark": "porto",    "clearRadius": 20 },
     { "id": "tricase_quercia",          "name": "Quercia Vallonea",                      "town": "tricase",   "offset": { "x": -230, "y": -60 }, "landmark": "quercia",  "clearRadius": 25 },

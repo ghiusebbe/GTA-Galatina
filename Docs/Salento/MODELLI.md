@@ -13,6 +13,38 @@ Quando il prefab c'è, la sagoma presa da OpenStreetMap sotto quel punto viene t
 
 ---
 
+## Modelli già pronti (fatti con script per Blender)
+
+![Modelli](modelli_anteprima.png)
+
+| Luogo | File | Script |
+|---|---|---|
+| Guglia di Raimondello, Soleto | `Landmarks/soleto_guglia.fbx` | `Tools/modelli/soleto_guglia.py` |
+| Porta Napoli, Lecce (con il fornice percorribile) | `Landmarks/lecce_porta_napoli.fbx` | `Tools/modelli/lecce_porta_napoli.py` |
+| Colonna di Sant'Oronzo, Lecce | `Landmarks/lecce_santoronzo.fbx` | `Tools/modelli/lecce_santoronzo.py` |
+| Faro di Santa Maria di Leuca | `Landmarks/leuca_faro.fbx` | `Tools/modelli/leuca_faro.py` |
+| Castello Aragonese di Otranto | `Landmarks/otranto_castello.fbx` | `Tools/modelli/otranto_castello.py` |
+
+Sono **modelli stilizzati** (poche centinaia/migliaia di facce, colori pieni): riconoscibili, ma non copie esatte.
+Ogni modello è uno script Python: si apre, si cambia una misura, si rilancia.
+
+```bash
+blender -b --python Tools/modelli/soleto_guglia.py     # uno
+sh Tools/modelli/esporta_tutti.sh                       # tutti
+```
+
+L'FBX finisce direttamente in `Resources/Salento/Landmarks/` (il gioco lo carica da solo, aggiunge i collider e
+scrive nella Console le dimensioni) e l'anteprima in `Docs/Salento/modelli/`. Le funzioni comuni (pietra leccese,
+colonne, archi, cornici, aperture vere con la sottrazione booleana) sono in `Tools/modelli/_comune.py`.
+
+Se in Unity un modello risulta **girato**, aggiungi `"modelYaw": 180` (o 90, 270) al luogo in `world.json`.
+
+### Le chiese di Galatina: servono le foto
+
+Per la Chiesa Madre, la Cappella di San Paolo e Santa Caterina non bastano le descrizioni: servono **foto della
+facciata** (di fronte, dritte, con buona luce) e possibilmente le misure a passi. Con quelle si può fare un modello
+fedele, oppure provare direttamente la fotogrammetria (sotto).
+
 ## Tre strade per ottenere i modelli
 
 ### 1. Fotogrammetria col telefono (consigliata per chiese e facciate barocche)
