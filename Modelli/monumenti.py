@@ -6,6 +6,8 @@ Monumenti salentini e luoghi della storia ad alto dettaglio (pipeline kit.py + a
 - soleto_guglia       : Guglia di Raimondello Orsini (Soleto, 1397) — allineata alla sagoma OSM reale
 - leuca_faro          : Faro di Santa Maria di Leuca (1866, 48 m) — allineato alla sagoma OSM reale
 - masseria_li_ragni   : Masseria Li Ragni (masseria fortificata salentina con torre colombaia e corte)
+- galatina_stazione   : Stazione di Galatina (FSE, allineata alla sagoma OSM con pensilina verde e binari)
+- galatina_villa      : Piazza Fortunato Cesari (Villetta di Galatina con stele all'aviatore, fontana e pini)
 
 Uso:
     blender -b --python Tools/blender_landmark.py -- crea <id>       (una volta sola)
@@ -25,6 +27,10 @@ Riferimenti fotografici (solo per guardare, non ridistribuiti):
 - Faro di Santa Maria di Leuca:
   * Wikimedia Commons "File:Faro di Santa Maria di Leuca 01.jpg", "...02.jpg" (Bernard Gagnon, CC0)
   * Wikimedia Commons "File:Santa Maria di Leuca Faro-3179.jpg" (Isiwal, CC BY-SA 4.0)
+- Stazione di Galatina:
+  * Wikimedia Commons "File:Galatina, stazione (1).jpg", "File:Galatina, stazione (2).jpg" (Palickap, CC BY-SA 4.0)
+- Piazza Fortunato Cesari (Galatina):
+  * Wikimedia Commons "File:Inaugurazione della lapide commemorativa intitolata al S.Ten Pilota M.O.V.M. Fortunato Cesari - p.zza F. Cesari - Galatina.jpg" (Pierorusso72, CC BY-SA 4.0)
 """
 import math
 import os
@@ -1100,6 +1106,326 @@ def masseria_li_ragni():
     kit.place(pot, 6.4, 10.5, 0.06, scale=1.8)
 
 
+# ---- 7. Stazione di Galatina (FSE, allineata alla sagoma OSM) -----------------------
+def galatina_stazione():
+    # Lato frontale verso Piazza Stazione: (-13.27, -6.88) -> (14.73, -1.38) (largo 28.54 m, profondo 8.6 m verso i binari)
+    kit.set_frame((-13.27, -6.88), (14.73, -1.38))
+
+    W_WING = 14.20   # semilarghezza totale con le due ali basse (28.4 m)
+    W_MAIN = 9.20    # semilarghezza corpo centrale a due piani (18.4 m)
+    D = 8.60         # profondità fabbricato viaggiatori (d in [-D, 0])
+    H_WING = 4.65
+    H_MAIN = 8.40
+    Z_G = 4.45       # marcapiano
+
+    # 1. Corpo centrale a 2 piani + avancorpo centrale leggermente sporgente (3 campate centrali)
+    box("intonaco_panna", -W_MAIN, W_MAIN, 0.0, H_MAIN, -D, 0.0)
+    box("intonaco_panna", -5.50, 5.50, 0.0, H_MAIN + 0.35, -D - 0.12, 0.14)
+    # Due ali laterali simmetriche a 1 piano (come in galatina_stazione_1.jpg)
+    for s in (-1, 1):
+        box("intonaco_panna", s * W_MAIN, s * W_WING, 0.0, H_WING, -D + 0.20, -0.25)
+        box("zoccolo", s * W_MAIN, s * (W_WING + 0.05), 0.0, 0.72, -D + 0.15, -0.20)
+        box("pietra", s * W_MAIN, s * (W_WING + 0.14), H_WING - 0.30, H_WING, -D + 0.08, -0.12)
+        # parapetto delle ali
+        box("intonaco_panna", s * W_MAIN, s * W_WING, H_WING, H_WING + 0.55, -0.50, -0.25)
+        box("pietra", s * W_MAIN, s * (W_WING + 0.06), H_WING + 0.55, H_WING + 0.68, -0.55, -0.20)
+        # lesena d'angolo sulle ali
+        box("pietra", s * (W_WING - 0.55), s * (W_WING + 0.04), 0.72, H_WING - 0.30, -D + 0.16, -0.18)
+
+    # Zoccolo, lesene verticali, marcapiano, cornicione e parapetto del corpo centrale
+    box("zoccolo", -W_MAIN - 0.06, W_MAIN + 0.06, 0.0, 0.72, -D - 0.16, 0.20)
+    for px in (-8.90, -5.45, 5.45, 8.90):
+        box("pietra", px - 0.32, px + 0.32, 0.72, H_MAIN - 0.25, -D - 0.18, 0.24)
+    box("pietra", -W_MAIN - 0.12, W_MAIN + 0.12, Z_G - 0.14, Z_G + 0.14, -D - 0.20, 0.28)
+    box("pietra", -W_MAIN - 0.18, W_MAIN + 0.18, H_MAIN - 0.38, H_MAIN - 0.08, -D - 0.24, 0.34)
+    box("pietra", -W_MAIN - 0.30, W_MAIN + 0.30, H_MAIN - 0.08, H_MAIN + 0.14, -D - 0.32, 0.44)
+    # parapetto sommitale a gradino (più alto sulle 3 campate centrali, identico alla foto)
+    box("intonaco_panna", -W_MAIN, W_MAIN, H_MAIN + 0.14, H_MAIN + 0.65, -0.35, 0.0)
+    box("intonaco_panna", -5.50, 5.50, H_MAIN + 0.14, H_MAIN + 0.92, -0.25, 0.14)
+    box("pietra", -W_MAIN - 0.06, W_MAIN + 0.06, H_MAIN + 0.65, H_MAIN + 0.78, -0.40, 0.06)
+    box("pietra", -5.56, 5.56, H_MAIN + 0.92, H_MAIN + 1.06, -0.30, 0.20)
+
+    def arched_portal(ax, d_face, outw=1, glazed=True, hw=1.22, z_imp=2.35):
+        """Portale o nicchia ad arco a tutto sesto (i 3 grandi archi vetrati centrali e le nicchie laterali)."""
+        d0 = d_face if outw == 1 else d_face - 0.14
+        d1 = d_face + 0.14 if outw == 1 else d_face
+        for s in (-1, 1):
+            box("pietra", ax + s * hw, ax + s * (hw + 0.28), 0.0, z_imp, d0, d1)
+        arch_band("pietra", ax, z_imp, hw + 0.28, hw + 0.28, 0.28, d0, d1, n=12)
+        if glazed:
+            # portone metallico inferiore + lunetta vetrata con raggiatura in ferro
+            di0 = d_face + (0.04 if outw == 1 else -0.10)
+            di1 = d_face + (0.10 if outw == 1 else -0.04)
+            box("ferro", ax - hw, ax + hw, 0.0, 1.15, di0, di1)
+            box("vetrina", ax - hw, ax + hw, 1.15, z_imp, di0, di1)
+            half_disc("vetrina", ax, z_imp, hw, di0, di1, seg=12)
+            # montanti in ferro della vetrata + raggiera nella lunetta
+            dm0 = d_face + (0.10 if outw == 1 else -0.13)
+            dm1 = d_face + (0.13 if outw == 1 else -0.10)
+            for mx in (ax - hw * 0.5, ax, ax + hw * 0.5):
+                box("ferro", mx - 0.03, mx + 0.03, 0.0, z_imp, dm0, dm1)
+            for mz in (1.15, 1.75, z_imp):
+                box("ferro", ax - hw, ax + hw, mz - 0.03, mz + 0.03, dm0, dm1)
+            arch_band("ferro", ax, z_imp, hw * 0.56, hw * 0.56, 0.04, dm0, dm1, n=8)
+            for a_deg in (30, 60, 90, 120, 150):
+                ar = math.radians(a_deg)
+                tube("ferro", (ax, z_imp, (dm0 + dm1) / 2),
+                     (ax + hw * math.cos(ar), z_imp + hw * math.sin(ar), (dm0 + dm1) / 2), 0.022, 0.022, 4)
+        else:
+            # nicchia cieca intonacata leggermente rientrante
+            di0 = d_face + (0.01 if outw == 1 else -0.05)
+            di1 = d_face + (0.05 if outw == 1 else -0.01)
+            box("intonaco_giallo", ax - hw, ax + hw, 0.72, z_imp, di0, di1)
+            half_disc("intonaco_giallo", ax, z_imp, hw, di0, di1, seg=10)
+
+    # Fronte Piazza Stazione (d = 0.14 sull'avancorpo centrale, d = 0.0 sulle campate laterali, d = -0.25 sulle ali)
+    for ax in (-3.35, 0.0, 3.35):
+        arched_portal(ax, 0.14, outw=1, glazed=True, hw=1.22, z_imp=2.35)
+    for ax in (-7.20, 7.20):
+        arched_portal(ax, 0.0, outw=1, glazed=False, hw=0.88, z_imp=2.25)
+    # Ali laterali: porticina a sinistra, nicchia cieca a destra (come in galatina_stazione_1.jpg)
+    arched_portal(-11.70, -0.25, outw=1, glazed=True, hw=0.80, z_imp=2.25)
+    arched_portal(11.70, -0.25, outw=1, glazed=False, hw=0.82, z_imp=2.25)
+
+    # 5 finestre ad arco ribassato al primo piano (su entrambi i fronti)
+    for d_base, outw in ((0.0, 1), (-D, -1)):
+        for wx in (-7.20, -3.35, 0.0, 3.35, 7.20):
+            df = d_base + ((0.14 if outw == 1 else -0.12) if abs(wx) < 5.0 else 0.0)
+            d0, d1 = (df, df + 0.14) if outw == 1 else (df - 0.14, df)
+            box("pietra", wx - 0.78, wx + 0.78, 5.45, 7.15, d0, d1)
+            arch_band("pietra", wx, 7.05, 0.78, 0.36, 0.18, d0, d1, n=8)
+            ds = df + 0.24 * outw
+            box("pietra", wx - 0.88, wx + 0.88, 5.30, 5.46, min(df, ds), max(df, ds))
+            dv0 = df + (0.10 if outw == 1 else -0.15)
+            dv1 = df + (0.15 if outw == 1 else -0.10)
+            box("vetrina", wx - 0.60, wx + 0.60, 5.48, 7.10, dv0, dv1)
+            half_disc("vetrina", wx, 7.05, 0.60, dv0, dv1, seg=8)
+            # croce del serramento
+            dm0 = df + (0.14 if outw == 1 else -0.17)
+            dm1 = df + (0.17 if outw == 1 else -0.14)
+            box("ferro", wx - 0.03, wx + 0.03, 5.48, 7.38, dm0, dm1)
+            box("ferro", wx - 0.60, wx + 0.60, 6.42, 6.48, dm0, dm1)
+
+    # Insegna verde FSE sopra l'arco centrale verso la piazza (come in galatina_stazione_1.jpg)
+    box("verde_fse", -1.65, 1.65, 4.48, 5.08, 0.14, 0.30)
+    kit.inscription("FSE  GALATINA", -1.42, 1.42, 4.78, 0.24, 0.315, "statua")
+
+    # 4 fioriere in pietra davanti ai pilastri centrali (identiche alla foto)
+    for fx in (-4.80, -1.68, 1.68, 4.80):
+        box("pietra", fx - 0.52, fx + 0.52, 0.0, 0.56, 0.22, 0.86)
+        box("terra", fx - 0.42, fx + 0.42, 0.48, 0.58, 0.32, 0.76)
+
+    # 2. Fronte binari (d = -D) + Marciapiede rialzato + Pensilina verde FSE a struttura reticolare (galatina_stazione_2.jpg)
+    for ax in (-3.35, 0.0, 3.35):
+        arched_portal(ax, -D - 0.12, outw=-1, glazed=True, hw=1.12, z_imp=2.35)
+    for ax in (-7.20, 7.20):
+        arched_portal(ax, -D, outw=-1, glazed=True, hw=0.88, z_imp=2.25)
+
+    # Marciapiede rialzato in basolato con bordo in pietra chiara (37 m lungo i binari, profondo 4.9 m)
+    W_PLAT = 18.5
+    D_PLAT = -D - 4.90   # -13.50
+    box("basolato", -W_PLAT, W_PLAT, -0.10, 0.55, D_PLAT + 0.35, -D + 0.10)
+    box("statua", -W_PLAT, W_PLAT, -0.10, 0.58, D_PLAT, D_PLAT + 0.40)   # cordolo lato binario
+    # rampe laterali d'accesso al marciapiede
+    for s in (-1, 1):
+        wedge("basolato", s * W_PLAT, s * (W_PLAT + 1.8) if s == 1 else s * (W_PLAT + 1.8),
+              [(D_PLAT, 0.0), (D_PLAT, 0.55), (-D, 0.55), (-D, 0.0)])
+
+    # Pensilina moderna FSE: 7 colonne tonde in cemento chiaro, travatura reticolare scura e fascia verde brillante
+    W_CAN = 17.4
+    Z_CAN = 4.05
+    col_d = -D - 3.35
+    col_xs = [-15.6 + i * 5.2 for i in range(7)]
+    for cx_col in col_xs:
+        cyl("statua", cx_col, col_d, 0.55, Z_CAN, 0.24, 0.23, seg=12)
+        cyl("zoccolo", cx_col, col_d, 0.55, 0.80, 0.28, 0.26, seg=12)
+    # copertura e fascia verde FSE perimetrale (come in galatina_stazione_2.jpg)
+    box("ferro", -W_CAN, W_CAN, Z_CAN + 0.18, Z_CAN + 0.34, D_PLAT + 0.15, -D)
+    box("verde_fse", -W_CAN - 0.10, W_CAN + 0.10, Z_CAN + 0.14, Z_CAN + 0.50, D_PLAT + 0.05, D_PLAT + 0.24)
+    for s in (-1, 1):
+        box("verde_fse", s * W_CAN, s * (W_CAN + 0.14), Z_CAN + 0.14, Z_CAN + 0.50, D_PLAT + 0.05, -D)
+    # travi reticolari e controventi diagonali sotto la pensilina (a vista)
+    for td in (D_PLAT + 0.45, col_d, -D - 0.60):
+        tube("ferro", (-W_CAN, Z_CAN - 0.02, td), (W_CAN, Z_CAN - 0.02, td), 0.05, 0.05, 6)
+    for cx_col in col_xs:
+        tube("ferro", (cx_col, Z_CAN - 0.02, D_PLAT + 0.45), (cx_col, Z_CAN - 0.02, -D - 0.40), 0.055, 0.055, 6)
+        # puntoni diagonali dal capitello della colonna verso la griglia superiore
+        for dx, dd in ((-1.3, 0.0), (1.3, 0.0), (0.0, -1.3), (0.0, 1.3)):
+            tube("ferro", (cx_col, Z_CAN - 0.18, col_d), (cx_col + dx, Z_CAN + 0.18, col_d + dd), 0.032, 0.032, 4)
+
+    # 2 cartelli pensili verdi FSE GALATINA centrati tra i pilastri (x = ±7.8)
+    for sx in (-7.8, 7.8):
+        box("verde_fse", sx - 1.55, sx + 1.55, 2.85, 3.48, col_d - 0.55, col_d - 0.45)
+        for s in (-1, 1):
+            tube("ferro", (sx + s * 1.15, 3.48, col_d - 0.50), (sx + s * 1.15, Z_CAN, col_d - 0.50), 0.022, 0.022, 4)
+        # scritta visibile dal lato binari (frame girato verso -d)
+        old = kit.frame[:]
+        kit.frame[:] = [old[0], old[1], -old[2], -old[3], -old[4], -old[5]]
+        kit.inscription("FSE  GALATINA", -sx - 1.35, -sx + 1.35, 3.16, 0.24, -(col_d - 0.565), "statua")
+        kit.frame[:] = old
+
+    kit.build("galatina_stazione")
+
+    # 3. Arredi CC0 di Poly Haven (panchine sotto la pensilina, cestini, lampioni e piante nelle fioriere)
+    bench = kit.prop("modular_street_seating", 360, key="panchina", keep=lambda n: n in (
+        "arm_rest_01", "arm_rest_02", "back_support_l", "back_support_r", "crossbar", "legs_double", "legs_single",
+        "seat", "seat_back", "suspended_support_01"))
+    bin_ = kit.prop("metal_trash_can", 150, key="cestino", keep=lambda n: n in (
+        "metal_trash_can", "metal_trash_can_handle_left", "metal_trash_can_handle_right"))
+    lamp = kit.prop("street_lamp_01", 380)
+    plant_succ = kit.prop("potted_plant_04", 260)
+
+    ang_f = math.atan2(kit.frame[3], kit.frame[2])
+    for bx in (-10.4, -2.6, 5.2, 13.0):
+        p = kit.P(bx, 0.55, -D - 1.25)
+        kit.place(bench, p[0], p[1], p[2], rot=ang_f + math.pi)
+    for bx in (-6.5, 9.1):
+        p = kit.P(bx, 0.55, -D - 1.20)
+        kit.place(bin_, p[0], p[1], p[2])
+    for lx in (-17.8, 17.8):
+        p = kit.P(lx, 0.55, D_PLAT + 0.90)
+        kit.place(lamp, p[0], p[1], p[2], rot=ang_f, scale=1.15)
+    for fx in (-4.80, -1.68, 1.68, 4.80):
+        p = kit.P(fx, 0.56, 0.54)
+        kit.place(plant_succ, p[0], p[1], p[2], scale=1.65)
+
+
+# ---- 8. Piazza Fortunato Cesari / Villetta, Galatina --------------------------------
+def pine_tree(px, py, h, seed):
+    """Pino domestico mediterraneo low-poly (tronco leggermente curvo + chioma a ombrello a strati)."""
+    import random
+    rng = random.Random(seed)
+    lean = (rng.uniform(-0.45, 0.45), rng.uniform(-0.45, 0.45))
+
+    def pt3(x, y, z):
+        return (x, z, -y)
+
+    # tronco in 6 segmenti
+    for i in range(6):
+        z0, z1 = h * 0.65 * i / 6, h * 0.65 * (i + 1) / 6
+        x0, y0 = px + lean[0] * (i / 6) ** 1.6, py + lean[1] * (i / 6) ** 1.6
+        x1, y1 = px + lean[0] * ((i + 1) / 6) ** 1.6, py + lean[1] * ((i + 1) / 6) ** 1.6
+        tube("tronco", pt3(x0, y0, z0), pt3(x1, y1, z1), 0.34 - 0.12 * i / 6, 0.34 - 0.12 * (i + 1) / 6, 7)
+
+    tx, ty, tz = px + lean[0], py + lean[1], h * 0.65
+    # 4 rami principali che reggono l'ombrello
+    for k in range(4):
+        a = k * math.pi / 2 + rng.uniform(-0.3, 0.3)
+        r_b = rng.uniform(1.4, 2.0)
+        bx, by, bz = tx + math.cos(a) * r_b, ty + math.sin(a) * r_b, tz + h * 0.16
+        tube("tronco", pt3(tx, ty, tz - 0.3), pt3(bx, by, bz), 0.14, 0.08, 5)
+        # cuscino di aghi per ogni ramo
+        lathe("foglie", bx, -by, bz - 0.35, [
+            (0.0, 0.4), (0.35, 1.85), (0.85, 2.05), (1.35, 1.40), (1.65, 0.35)
+        ], seg=10)
+    # calotta superiore centrale dell'ombrello
+    lathe("foglie", tx, -ty, tz + h * 0.14, [
+        (0.0, 0.8), (0.45, 2.75), (1.15, 2.95), (1.85, 2.10), (2.30, 0.60)
+    ], seg=12)
+
+
+def galatina_villa():
+    kit.set_origin(0.0, 0.0)
+
+    # 1. Piazza circolare pavimentata in basolato (r = 14.8 m) + 4 aiuole verdi rialzate con cordolo in carparo
+    lathe("basolato", 0.0, 0.0, -0.14, [(0.0, 14.8), (0.20, 14.8)], seg=36)
+    # 4 spicchi d'aiuola attorno al centro (lasciando 4 viali larghi 4.2 m lungo gli assi N/S/E/O)
+    for q in range(4):
+        a_start = q * (math.pi / 2) + 0.24
+        a_end = (q + 1) * (math.pi / 2) - 0.24
+        n_arc = 7
+        r_in, r_out = 7.4, 13.6
+        pts_curb = ([(r_in * math.cos(a_start + (a_end - a_start) * i / n_arc),
+                      r_in * math.sin(a_start + (a_end - a_start) * i / n_arc)) for i in range(n_arc + 1)] +
+                    [(r_out * math.cos(a_end - (a_end - a_start) * i / n_arc),
+                      r_out * math.sin(a_end - (a_end - a_start) * i / n_arc)) for i in range(n_arc + 1)])
+        slab("zoccolo", pts_curb, 0.04, 0.34)
+        # tappeto erboso interno leggermente più stretto
+        r_in2, r_out2 = 7.65, 13.35
+        a0, a1 = a_start + 0.04, a_end - 0.04
+        pts_grass = ([(r_in2 * math.cos(a0 + (a1 - a0) * i / n_arc),
+                       r_in2 * math.sin(a0 + (a1 - a0) * i / n_arc)) for i in range(n_arc + 1)] +
+                     [(r_out2 * math.cos(a1 - (a1 - a0) * i / n_arc),
+                       r_out2 * math.sin(a1 - (a1 - a0) * i / n_arc)) for i in range(n_arc + 1)])
+        slab("prato", pts_grass, 0.26, 0.38)
+
+    # 2. Stele commemorativa al S.Ten. Pilota Fortunato Cesari M.O.V.M. (nord del centro, d = -3.4 -> y = +3.4)
+    # Ispirata direttamente alla foto reale di Piazza Fortunato Cesari (galatina_cesari.jpg)
+    md = -3.6
+    # gradinata e basamento del monumento
+    box("zoccolo", -3.2, 3.2, 0.06, 0.26, md - 1.4, md + 1.8)
+    box("pietra", -2.7, 2.7, 0.26, 0.46, md - 1.1, md + 1.4)
+    # muretto curvo di fondo + grande stele semicircolare bianca in pietra leccese
+    box("pietra", -2.35, 2.35, 0.46, 2.15, md - 0.55, md - 0.05)
+    box("statua", -2.42, 2.42, 2.15, 2.28, md - 0.62, md + 0.02)
+    box("statua", -1.45, 1.45, 0.46, 2.05, md - 0.15, md + 0.32)
+    half_disc("statua", 0.0, 2.05, 1.45, md - 0.15, md + 0.32, seg=18)
+    arch_band("pietra", 0.0, 2.05, 1.56, 1.56, 0.16, md - 0.18, md + 0.38, n=18)
+    # aquila / ali da aviatore scolpite in cima alla stele (visibili nella foto reale!)
+    for s in (-1, 1):
+        tube("bronzo", (s * 0.12, 3.05, md + 0.36), (s * 0.78, 3.16, md + 0.36), 0.065, 0.03, 5)
+        tube("bronzo", (s * 0.12, 2.98, md + 0.36), (s * 0.62, 3.02, md + 0.36), 0.045, 0.02, 5)
+    ball("bronzo", 0.0, 3.05, md + 0.38, 0.10, 7)
+    # iscrizione reale trascritta dalla lapide di Piazza Fortunato Cesari
+    kit.inscription("S. TENENTE PILOTA", -1.05, 1.05, 2.66, 0.14, md + 0.335, "lettere")
+    kit.inscription("FORTUNATO CESARI", -1.22, 1.22, 2.38, 0.18, md + 0.335, "lettere")
+    kit.inscription("MEDAGLIA D'ORO", -1.02, 1.02, 2.06, 0.14, md + 0.335, "lettere")
+    kit.inscription("AL VALOR MILITARE", -1.15, 1.15, 1.80, 0.14, md + 0.335, "lettere")
+    # colonnine in ferro con catene davanti alla stele (identiche a galatina_cesari.jpg)
+    p_xs = [-2.6, -1.3, 0.0, 1.3, 2.6]
+    for bx in p_xs:
+        cyl("ferro", bx, md + 1.55, 0.26, 1.08, 0.055, 0.045, 6)
+        ball("ferro", bx, 1.12, md + 1.55, 0.075, 6)
+    for x0, x1 in zip(p_xs, p_xs[1:]):
+        pts = [(x0 + (x1 - x0) * k / 4.0, 0.96 - 0.18 * math.sin(math.pi * k / 4.0), md + 1.55) for k in range(5)]
+        for a, b in zip(pts, pts[1:]):
+            tube("ferro", a, b, 0.018, 0.018, 4)
+
+    # 3. Fontana moderna a vasca ottagonale al centro della piazza (d = +2.8 -> y = -2.8)
+    fd = 2.8
+    lathe("pietra", 0.0, fd, 0.06, [
+        (0.0, 2.85), (0.20, 2.85), (0.20, 2.45), (0.72, 2.45), (0.78, 2.55),
+        (0.78, 2.18), (0.15, 2.18)
+    ], seg=8)
+    lathe("acqua", 0.0, fd, 0.08, [(0.0, 2.20), (0.56, 2.20)], seg=8)
+    # colonna centrale e 4 getti d'acqua a parabola
+    lathe("statua", 0.0, fd, 0.10, [(0.0, 0.48), (0.65, 0.34), (1.15, 0.52), (1.32, 0.22)], seg=10)
+    lathe("schiuma", 0.0, fd, 1.32, [(0.0, 0.08), (0.65, 0.05), (1.15, 0.01)], seg=6)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        ca, sa = math.cos(a), math.sin(a)
+        pts = [(ca * (0.25 + 1.35 * t), 1.32 + 0.55 * math.sin(math.pi * t) - 0.72 * t * t,
+                fd + sa * (0.25 + 1.35 * t)) for t in (i / 5.0 for i in range(6))]
+        for p0, p1 in zip(pts, pts[1:]):
+            tube("schiuma", p0, p1, 0.032, 0.024, 5)
+
+    # 4. 4 pini domestici mediterranei nelle 4 aiuole verdi (ombra sulla villetta!)
+    for idx, a_deg in enumerate((45, 135, 225, 315)):
+        ar = math.radians(a_deg)
+        pine_tree(10.5 * math.cos(ar), 10.5 * math.sin(ar), 9.5 + (idx % 2) * 1.4, seed=20 + idx)
+
+    kit.build("galatina_villa")
+
+    # 5. Arredi CC0 di Poly Haven (lampioni storici, panchine, cestini e vasi in terracotta)
+    lamp = kit.prop("street_lamp_01", 380)
+    bench = kit.prop("painted_wooden_bench", 360)
+    bin_ = kit.prop("metal_trash_can", 150, key="cestino", keep=lambda n: n in (
+        "metal_trash_can", "metal_trash_can_handle_left", "metal_trash_can_handle_right"))
+    plant = kit.prop("potted_plant_02", 320)
+
+    for a_deg in (25, 65, 115, 155, 205, 245, 295, 335):
+        t = math.radians(a_deg)
+        if a_deg in (25, 115, 205, 295):
+            kit.place(lamp, 6.6 * math.cos(t), 6.6 * math.sin(t), 0.06, rot=t, scale=1.2)
+        else:
+            kit.place(bench, 6.4 * math.cos(t), 6.4 * math.sin(t), 0.06, rot=t + math.pi / 2)
+    for a_deg in (30, 210):
+        t = math.radians(a_deg)
+        kit.place(bin_, 6.8 * math.cos(t), 6.8 * math.sin(t), 0.06)
+    for s in (-1, 1):
+        kit.place(plant, s * 2.85, 3.6 - 0.6, 0.06, scale=1.55)
+
+
 WHAT = {
     "lecce_porta_napoli": porta_napoli,
     "lecce_santoronzo": santoronzo,
@@ -1107,6 +1433,8 @@ WHAT = {
     "soleto_guglia": soleto_guglia,
     "leuca_faro": leuca_faro,
     "masseria_li_ragni": masseria_li_ragni,
+    "galatina_stazione": galatina_stazione,
+    "galatina_villa": galatina_villa,
 }
 
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]

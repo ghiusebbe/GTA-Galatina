@@ -49,20 +49,37 @@ namespace Salento.World
 
         static Color C(int r, int g, int b) => new Color(r / 255f, g / 255f, b / 255f);
 
+        Texture2D LoadTex(string resName)
+        {
+            if (m_textures.TryGetValue("res_" + resName, out var cached)) return cached;
+            var t = Resources.Load<Texture2D>("Salento/Textures/" + resName);
+            if (t != null) t.wrapMode = TextureWrapMode.Repeat;
+            m_textures["res_" + resName] = t;
+            return t;
+        }
+
+        Material Textured(string name, string resName, Color fallback, float smoothness = 0.08f)
+        {
+            var t = LoadTex(resName);
+            return t != null ? Get(name, Color.white, smoothness, t) : Get(name, fallback, smoothness);
+        }
+
         // ---- palette ----
         public Material TerraRossa => Get("terra_rossa", Color.white, 0.05f, NoiseTexture("terra", C(150, 78, 48), C(118, 60, 38), 6f));
         public Material Asfalto => Get("asfalto", Color.white, 0.2f, NoiseTexture("asfalto", C(58, 58, 60), C(44, 44, 46), 30f));
         public Material Sterrato => Get("sterrato", C(176, 140, 100));
-        public Material Basolato => Get("basolato", Color.white, 0.15f, NoiseTexture("basolato", C(206, 190, 160), C(180, 163, 133), 18f));
+        public Material Basolato => LoadTex("basolato") != null
+            ? Get("basolato", Color.white, 0.14f, LoadTex("basolato"))
+            : Get("basolato", Color.white, 0.15f, NoiseTexture("basolato", C(206, 190, 160), C(180, 163, 133), 18f));
         public Material Prato => Get("prato", Color.white, 0.05f, NoiseTexture("prato", C(112, 128, 70), C(90, 105, 55), 20f));
         public Material Pietrisco => Get("pietrisco", C(130, 122, 112));
         public Material Mare => Get("mare", C(18, 120, 150), 0.9f, null, 0.85f);
         public Material Fondale => Get("fondale", C(200, 190, 150));
-        public Material Calce => Get("calce", C(240, 236, 226));         // case bianche a calce
-        public Material Panna => Get("panna", C(232, 220, 196));
-        public Material Ocra => Get("ocra", C(222, 196, 150));
-        public Material PietraLeccese => Get("pietra_leccese", C(226, 190, 128)); // barocco leccese, caldo e dorato
-        public Material Tufo => Get("tufo", C(205, 175, 125));
+        public Material Calce => Textured("calce", "intonaco_calce", C(240, 236, 226), 0.06f);
+        public Material Panna => Textured("panna", "intonaco_panna", C(232, 220, 196), 0.06f);
+        public Material Ocra => Textured("ocra", "intonaco_ocra", C(222, 196, 150), 0.06f);
+        public Material PietraLeccese => Textured("pietra_leccese", "pietra_leccese", C(226, 190, 128), 0.08f);
+        public Material Tufo => Textured("tufo", "tufo", C(205, 175, 125), 0.06f);
         /// <summary>Muretti a secco e pajare: texture di pietre (Tools/genera_texture.py) se c'è, altrimenti colore pieno.</summary>
         public Material PietraSecca => PietraSeccaTinta("pietra_secca", Color.white);
 
@@ -74,7 +91,7 @@ namespace Salento.World
             float l = tint == Color.white ? 1f : Mathf.Clamp(tint.grayscale / 0.62f, 0.8f, 1.15f);
             return Get(name + "_tex", new Color(l, l, l), 0.05f, tex);
         }
-        public Material Lastrico => Get("lastrico", C(190, 185, 175));    // terrazze piane
+        public Material Lastrico => Textured("lastrico", "lastrico", C(190, 185, 175), 0.08f);
         public Material Infisso => Get("infisso", C(60, 100, 90));       // porte e persiane verdi
         public Material Tenda => Get("tenda", C(170, 40, 40));            // tende dei negozi
         public Material Tronco => Get("tronco", C(95, 80, 62));
@@ -86,6 +103,35 @@ namespace Salento.World
         public Material Faro => Get("faro_bianco", C(245, 245, 245), 0.4f);
         public Material Vetro => Get("vetro", C(200, 230, 255), 0.95f, null, 0.6f);
         public Material Marker => Get("marker", new Color(1f, 0.85f, 0.1f), 0.5f, null, 0.45f);
+
+        // ---- facciate degli edifici secondari (Tools/genera_texture_citta.py) ----
+        public Material FacciataCalce => Textured("facciata_calce", "facciata_calce", C(240, 236, 226), 0.10f);
+        public Material FacciataPanna => Textured("facciata_panna", "facciata_panna", C(232, 220, 196), 0.10f);
+        public Material FacciataOcra => Textured("facciata_ocra", "facciata_ocra", C(222, 196, 150), 0.10f);
+        public Material FacciataPietra => Textured("facciata_pietra", "facciata_pietra", C(226, 190, 128), 0.10f);
+        public Material FacciataPtCalce => Textured("facciata_pt_calce", "facciata_pt_calce", C(240, 236, 226), 0.10f);
+        public Material FacciataPtPanna => Textured("facciata_pt_panna", "facciata_pt_panna", C(232, 220, 196), 0.10f);
+        public Material FacciataPtOcra => Textured("facciata_pt_ocra", "facciata_pt_ocra", C(222, 196, 150), 0.10f);
+        public Material FacciataPtPietra => Textured("facciata_pt_pietra", "facciata_pt_pietra", C(226, 190, 128), 0.10f);
+
+        public struct BuildingStyle
+        {
+            public Material Ground;
+            public Material Upper;
+            public Material Plain;
+        }
+
+        public BuildingStyle[] CaseStili => new[]
+        {
+            new BuildingStyle { Ground = FacciataPtCalce,  Upper = FacciataCalce,  Plain = Calce },
+            new BuildingStyle { Ground = FacciataPtCalce,  Upper = FacciataCalce,  Plain = Calce },
+            new BuildingStyle { Ground = FacciataPtCalce,  Upper = FacciataCalce,  Plain = Calce },
+            new BuildingStyle { Ground = FacciataPtPanna,  Upper = FacciataPanna,  Plain = Panna },
+            new BuildingStyle { Ground = FacciataPtPanna,  Upper = FacciataPanna,  Plain = Panna },
+            new BuildingStyle { Ground = FacciataPtOcra,   Upper = FacciataOcra,   Plain = Ocra },
+            new BuildingStyle { Ground = FacciataPtOcra,   Upper = FacciataOcra,   Plain = Ocra },
+            new BuildingStyle { Ground = FacciataPtPietra, Upper = FacciataPietra, Plain = PietraLeccese },
+        };
 
         public Material[] CaseColori => new[] { Calce, Calce, Calce, Panna, Ocra, Lastrico };
 

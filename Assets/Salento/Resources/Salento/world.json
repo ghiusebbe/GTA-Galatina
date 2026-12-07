@@ -83,9 +83,9 @@
     { "id": "galatina_pasticceria",     "name": "Pasticceria De Paolis (fittizia)",      "town": "galatina", "lat": 40.17338, "lon": 18.16975, "offset": { "x": 4, "y": 0 }, "landmark": "pasticceria", "clearRadius": 9, "heading": 90 },
     { "id": "galatina_bar",             "name": "Bar Sport (fittizio)",                  "town": "galatina", "lat": 40.17424, "lon": 18.16880, "landmark": "bar",         "clearRadius": 9, "heading": 270 },
     { "id": "galatina_casa_nonna",      "name": "Casa di nonna Tetta",                     "town": "galatina", "lat": 40.17587, "lon": 18.17021, "landmark": "casa",        "clearRadius": 9, "heading": 90 },
-    { "id": "galatina_stazione",        "name": "Stazione di Galatina",                  "town": "galatina", "lat": 40.17906, "lon": 18.16466, "landmark": "insegna",     "clearRadius": 0, "heading": 0 },
+    { "id": "galatina_stazione",        "name": "Stazione di Galatina",                  "town": "galatina", "lat": 40.17906, "lon": 18.16466, "offset": { "x": 2.6, "y": -12.5 }, "landmark": "insegna", "clearRadius": 0, "heading": 0 },
     { "id": "galatina_pupa",            "name": "Lampada senza luce (la Pupa)",          "town": "galatina", "lat": 40.17423, "lon": 18.16860, "landmark": "",            "clearRadius": 10, "heading": 90 },
-    { "id": "galatina_villa",           "name": "Piazza Fortunato Cesari",               "town": "galatina", "lat": 40.17364, "lon": 18.16630, "landmark": "",            "clearRadius": 0 },
+    { "id": "galatina_villa",           "name": "Piazza Fortunato Cesari",               "town": "galatina", "lat": 40.17364, "lon": 18.16630, "landmark": "",            "clearRadius": 16 },
 
     { "id": "uliveto_nonna",            "name": "Uliveto di nonna Tetta",                "lat": 40.1650, "lon": 18.1480, "landmark": "", "clearRadius": 0 },
     { "id": "punta_palascia",           "name": "Punta Palascia",                        "lat": 40.1063, "lon": 18.5160, "landmark": "", "clearRadius": 0 },

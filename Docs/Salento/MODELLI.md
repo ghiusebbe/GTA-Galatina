@@ -151,6 +151,8 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 | `soleto_guglia` | `Modelli/monumenti.py` | Guglia di Raimondello dalle foto Wikimedia: bifore gotiche, doccioni, lanterna ottagonale e cupola a maioliche |
 | `leuca_faro` | `Modelli/monumenti.py` | Faro di Santa Maria di Leuca (48 m) dalle foto Wikimedia, allineato alla sagoma OSM |
 | `masseria_li_ragni` | `Modelli/monumenti.py` | Masseria fortificata salentina con torre colombaia, portale carraio apribile e corte con arredi CC0 |
+| `galatina_stazione` | `Modelli/monumenti.py` | Stazione di Galatina (FSE) dalle foto Wikimedia, allineata alla sagoma OSM, pensilina verde e marciapiede |
+| `galatina_villa` | `Modelli/monumenti.py` | Piazza Fortunato Cesari (Villetta): stele all'aviatore M.O.V.M., fontana ottagonale, pini e panchine CC0 |
 
 `Modelli/kit.py` contiene gli attrezzi comuni (forme, texture generate, scritte) e alleggerisce gli arredi CC0 di
 Poly Haven che stanno in `Modelli/props_cc0/`.
