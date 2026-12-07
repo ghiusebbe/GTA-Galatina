@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// Armi. Gli id sono quelli già usati nelle missioni (campo "weapon"): 336 mazza, 346 pistola,
-    /// 350 doppietta, 352 mitraglietta, 357 fucile da caccia. 0 = pugni.
+    /// Armi del Salento: 0 pugni, 336 mazza, 346 pistola, 350 doppietta, 352 mitraglietta, 357 fucile da caccia.
+    /// Include modelli 3D leggeri attaccati alla mano destra del personaggio, scia proiettile, lampo di bocca
+    /// e feedback hitmarker per l'HUD.
     /// </summary>
     public static class Weapons
     {
@@ -13,34 +14,179 @@ namespace Salento.Core
         {
             public string name;
             public float damage, range, interval;
+            public int pellets;
+            public float spread;
+            public bool IsFirearm => range > 3f;
         }
+
+        public static readonly int[] Order = { 0, 336, 346, 350, 352, 357 };
 
         static readonly Dictionary<int, Weapon> s_list = new Dictionary<int, Weapon>
         {
-            { 0,   new Weapon { name = "Pugni",            damage = 8,  range = 1.6f, interval = 0.5f } },
-            { 336, new Weapon { name = "Mazza",            damage = 25, range = 2.2f, interval = 0.7f } },
-            { 346, new Weapon { name = "Pistola",          damage = 20, range = 60,   interval = 0.35f } },
-            { 350, new Weapon { name = "Doppietta",        damage = 55, range = 18,   interval = 1f } },
-            { 352, new Weapon { name = "Mitraglietta",     damage = 9,  range = 45,   interval = 0.09f } },
-            { 357, new Weapon { name = "Fucile da caccia", damage = 70, range = 150,  interval = 1.2f } },
+            { 0,   new Weapon { name = "Pugni",            damage = 12, range = 1.8f, interval = 0.45f, pellets = 1, spread = 0f } },
+            { 336, new Weapon { name = "Mazza",            damage = 28, range = 2.4f, interval = 0.62f, pellets = 1, spread = 0f } },
+            { 346, new Weapon { name = "Pistola",          damage = 22, range = 65f,  interval = 0.32f, pellets = 1, spread = 0.012f } },
+            { 350, new Weapon { name = "Doppietta",        damage = 16, range = 24f,  interval = 0.95f, pellets = 5, spread = 0.065f } },
+            { 352, new Weapon { name = "Mitraglietta",     damage = 10, range = 48f,  interval = 0.09f, pellets = 1, spread = 0.032f } },
+            { 357, new Weapon { name = "Fucile da caccia", damage = 75, range = 150f, interval = 1.15f, pellets = 1, spread = 0.004f } },
         };
 
         public static Weapon Get(int id) => s_list.TryGetValue(id, out var w) ? w : s_list[346];
+        public static bool IsFirearm(int id) => Get(id).IsFirearm;
+
+        // feedback hitmarker per l'HUD del giocatore
+        public static float LastHitTime { get; private set; } = -10f;
+        public static bool LastHitKill { get; private set; }
+
+        public static void RecordPlayerHit(bool kill)
+        {
+            LastHitTime = Time.time;
+            LastHitKill = kill;
+        }
 
         static Material s_tracerMat;
+        static Material s_flashMat;
 
         /// <summary>Scia del proiettile, visibile per un attimo.</summary>
         public static void Tracer(Vector3 from, Vector3 to)
         {
-            if (s_tracerMat == null) s_tracerMat = new Material(Shader.Find("Sprites/Default")) { color = new Color(1f, 0.9f, 0.5f, 0.8f) };
+            if (s_tracerMat == null)
+            {
+                var sh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
+                s_tracerMat = new Material(sh) { color = new Color(1f, 0.92f, 0.52f, 0.9f) };
+            }
             var go = new GameObject("Sparo");
             var lr = go.AddComponent<LineRenderer>();
             lr.sharedMaterial = s_tracerMat;
-            lr.startWidth = 0.03f;
-            lr.endWidth = 0.01f;
+            lr.startWidth = 0.035f;
+            lr.endWidth = 0.012f;
+            lr.positionCount = 2;
             lr.SetPosition(0, from);
             lr.SetPosition(1, to);
-            Object.Destroy(go, 0.05f);
+            if (Application.isPlaying) Object.Destroy(go, 0.06f);
+            else Object.DestroyImmediate(go);
+        }
+
+        /// <summary>Lampo di bocca rapido davanti all'arma.</summary>
+        public static void MuzzleFlash(Vector3 pos, Vector3 dir)
+        {
+            if (!Application.isPlaying) return;
+            if (s_flashMat == null)
+            {
+                var sh = Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
+                s_flashMat = new Material(sh) { color = new Color(1f, 0.85f, 0.35f) };
+            }
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Object.Destroy(go.GetComponent<Collider>());
+            go.name = "LampoSparo";
+            go.transform.position = pos + dir.normalized * 0.25f;
+            go.transform.localScale = Vector3.one * 0.16f;
+            go.GetComponent<MeshRenderer>().sharedMaterial = s_flashMat;
+            Object.Destroy(go, 0.045f);
+        }
+
+        /// <summary>Monta il modello 3D dell'arma sulla mano destra del personaggio (o la rimuove se pugni).</summary>
+        public static void AttachVisual(Transform pedRoot, int weaponId)
+        {
+            if (pedRoot == null) return;
+            var old = FindDeep(pedRoot, "ArmaInMano");
+            if (old != null)
+            {
+                if (Application.isPlaying) Object.Destroy(old.gameObject);
+                else Object.DestroyImmediate(old.gameObject);
+            }
+            if (weaponId == 0) return;
+
+            Transform hand = FindRightHand(pedRoot);
+            var root = new GameObject("ArmaInMano").transform;
+            bool firearm = IsFirearm(weaponId);
+            if (hand != null)
+            {
+                root.SetParent(hand, false);
+                if (firearm)
+                {
+                    // in Quaternius UAL l'asse +Y di DEF-hand.R punta in avanti lungo il braccio teso
+                    root.localPosition = new Vector3(0.01f, 0.08f, 0.02f);
+                    root.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                }
+                else
+                {
+                    root.localPosition = new Vector3(0f, 0.07f, 0.02f);
+                    root.localRotation = Quaternion.Euler(0f, 0f, -90f);
+                }
+            }
+            else
+            {
+                root.SetParent(pedRoot, false);
+                root.localPosition = new Vector3(0.26f, 1.05f, 0.25f);
+                root.localRotation = Quaternion.identity;
+            }
+
+            var metal = Looks.Material("arma_metallo", new Color(0.18f, 0.19f, 0.22f));
+            var dark = Looks.Material("arma_nera", new Color(0.09f, 0.09f, 0.10f));
+            var wood = Looks.Material("arma_legno", new Color(0.45f, 0.28f, 0.14f));
+
+            // NB: PrimitiveType.Cylinder in Unity è alto 2m (scale.y = mezza lunghezza!)
+            switch (weaponId)
+            {
+                case 336: // Mazza di legno (~72 cm)
+                    Part(PrimitiveType.Cylinder, root, new Vector3(0f, 0.30f, 0f), new Vector3(0.052f, 0.34f, 0.052f), Quaternion.identity, wood);
+                    Part(PrimitiveType.Cylinder, root, new Vector3(0f, 0.03f, 0f), new Vector3(0.036f, 0.09f, 0.036f), Quaternion.identity, dark);
+                    break;
+                case 346: // Pistola (~22 cm)
+                    Part(PrimitiveType.Cube, root, new Vector3(0f, 0.03f, 0.08f), new Vector3(0.036f, 0.052f, 0.22f), Quaternion.identity, metal);
+                    Part(PrimitiveType.Cube, root, new Vector3(0f, -0.045f, 0.0f), new Vector3(0.032f, 0.11f, 0.052f), Quaternion.Euler(14f, 0f, 0f), dark);
+                    break;
+                case 350: // Doppietta (~82 cm totali: calcio legno + doppia canna)
+                    Part(PrimitiveType.Cube, root, new Vector3(0f, -0.01f, -0.14f), new Vector3(0.044f, 0.08f, 0.26f), Quaternion.Euler(8f, 0f, 0f), wood);
+                    Part(PrimitiveType.Cube, root, new Vector3(0f, 0.01f, 0.06f), new Vector3(0.048f, 0.06f, 0.18f), Quaternion.identity, wood);
+                    Part(PrimitiveType.Cylinder, root, new Vector3(-0.015f, 0.028f, 0.30f), new Vector3(0.025f, 0.26f, 0.025f), Quaternion.Euler(90f, 0f, 0f), metal);
+                    Part(PrimitiveType.Cylinder, root, new Vector3(0.015f, 0.028f, 0.30f), new Vector3(0.025f, 0.26f, 0.025f), Quaternion.Euler(90f, 0f, 0f), metal);
+                    break;
+                case 352: // Mitraglietta compatta (~38 cm)
+                    Part(PrimitiveType.Cube, root, new Vector3(0f, 0.025f, 0.11f), new Vector3(0.048f, 0.075f, 0.34f), Quaternion.identity, dark);
+                    Part(PrimitiveType.Cube, root, new Vector3(0f, -0.075f, 0.14f), new Vector3(0.030f, 0.15f, 0.042f), Quaternion.Euler(10f, 0f, 0f), metal);
+                    Part(PrimitiveType.Cube, root, new Vector3(0f, -0.045f, -0.01f), new Vector3(0.032f, 0.10f, 0.048f), Quaternion.Euler(15f, 0f, 0f), dark);
+                    break;
+                default: // 357 Fucile da caccia (~98 cm totali)
+                    Part(PrimitiveType.Cube, root, new Vector3(0f, -0.01f, -0.16f), new Vector3(0.042f, 0.082f, 0.28f), Quaternion.Euler(6f, 0f, 0f), wood);
+                    Part(PrimitiveType.Cube, root, new Vector3(0f, 0.01f, 0.10f), new Vector3(0.040f, 0.056f, 0.26f), Quaternion.identity, wood);
+                    Part(PrimitiveType.Cylinder, root, new Vector3(0f, 0.028f, 0.36f), new Vector3(0.022f, 0.32f, 0.022f), Quaternion.Euler(90f, 0f, 0f), metal);
+                    break;
+            }
+        }
+
+        static void Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Quaternion rot, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            if (Application.isPlaying) Object.Destroy(go.GetComponent<Collider>());
+            else Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            go.transform.localScale = scale;
+            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        }
+
+        static Transform FindRightHand(Transform root)
+        {
+            foreach (var name in new[] { "DEF-hand.R", "hand_r", "RightHand", "mixamorig:RightHand", "Hand_R", "hand.R" })
+            {
+                var t = FindDeep(root, name);
+                if (t != null) return t;
+            }
+            return null;
+        }
+
+        static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                var r = FindDeep(t.GetChild(i), name);
+                if (r != null) return r;
+            }
+            return null;
         }
     }
 }

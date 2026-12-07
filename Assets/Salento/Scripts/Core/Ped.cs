@@ -31,6 +31,7 @@ namespace Salento.Core
 
         CharacterController m_cc;
         Animator m_anim;
+        int m_visualWeapon = -1;
         float m_vy, m_nextShot;
         NavMeshPath m_path;
         Vector3 m_pathDest;
@@ -46,6 +47,7 @@ namespace Salento.Core
             var ped = go.AddComponent<Ped>();
             ped.m_cc = cc;
             ped.Model = model;
+            if (!All.Contains(ped)) All.Add(ped);
             Looks.Person(model, go.transform);
             ped.RefreshAnimator();
             return ped;
@@ -73,6 +75,15 @@ namespace Salento.Core
                 if (a.runtimeAnimatorController != null) { m_anim = a; break; }
             }
             if (m_anim != null && IsInVehicle) m_anim.SetBool("InCar", true);
+            m_visualWeapon = -1;
+            SyncWeaponVisual();
+        }
+
+        public void SyncWeaponVisual()
+        {
+            if (m_visualWeapon == Weapon) return;
+            m_visualWeapon = Weapon;
+            Weapons.AttachVisual(transform, Weapon);
         }
 
         void OnDestroy()
@@ -83,6 +94,7 @@ namespace Salento.Core
 
         void Update()
         {
+            SyncWeaponVisual();
             if (IsDead || IsInVehicle) return;
 
             Vector3 move = Vector3.ClampMagnitude(new Vector3(Movement.x, 0, Movement.z), 1f);
@@ -143,25 +155,128 @@ namespace Salento.Core
 
         // ------------------------------------------------------------------ armi
 
-        /// <summary>Spara (o tira un pugno) verso dir. Restituisce false se l'arma non è ancora pronta.</summary>
+        /// <summary>Spara (o tira un pugno/mazzata) verso dir. Restituisce false se l'arma non è ancora pronta.</summary>
         public bool Fire(Vector3 dir)
         {
             if (IsDead || IsInVehicle || Time.time < m_nextShot) return false;
+            SyncWeaponVisual();
             var w = Weapons.Get(Weapon);
             m_nextShot = Time.time + w.interval;
-            if (m_anim != null && w.range <= 3f) m_anim.SetTrigger("Punch");
-            Vector3 from = transform.position + Vector3.up * 1.4f;
-            Heading = new Vector3(dir.x, 0, dir.z);
-            if (Physics.Raycast(from + dir * 0.4f, dir, out var hit, w.range, ~0, QueryTriggerInteraction.Ignore))
+            if (dir.sqrMagnitude < 0.001f) dir = transform.forward;
+            dir.Normalize();
+
+            Vector3 flatDir = new Vector3(dir.x, 0f, dir.z);
+            if (flatDir.sqrMagnitude > 0.001f)
             {
-                var ped = hit.collider.GetComponentInParent<Ped>();
-                if (ped != null && ped != this) ped.Damage(w.damage, this);
-                var car = hit.collider.GetComponentInParent<Car>();
-                if (car != null) car.Damage(w.damage);
-                if (hit.rigidbody != null) hit.rigidbody.AddForceAtPosition(dir * w.damage * 20f, hit.point);
-                if (w.range > 3f) Weapons.Tracer(from, hit.point);
+                Heading = flatDir.normalized;
+                transform.rotation = Quaternion.LookRotation(Heading);
             }
-            else if (w.range > 3f) Weapons.Tracer(from, from + dir * w.range);
+
+            Vector3 from = transform.position + Vector3.up * 1.38f;
+
+            // 1) Corpo a corpo (Pugni, Mazza): colpisce in modo affidabile chiunque sia nel cono frontale
+            if (!w.IsFirearm)
+            {
+                if (m_anim != null) m_anim.SetTrigger("Punch");
+                Ped bestPed = null;
+                float bestDist = w.range + 0.55f;
+                Vector3 fwd = flatDir.sqrMagnitude > 0.001f ? flatDir.normalized : transform.forward;
+                for (int i = 0; i < All.Count; i++)
+                {
+                    var other = All[i];
+                    if (other == null || other == this || other.IsDead || other.IsInVehicle) continue;
+                    Vector3 to = other.transform.position - transform.position;
+                    to.y = 0f;
+                    float d = to.magnitude;
+                    if (d > bestDist) continue;
+                    if (d > 0.35f && Vector3.Dot(fwd, to / d) < 0.30f) continue;
+                    bestDist = d;
+                    bestPed = other;
+                }
+                if (bestPed != null)
+                {
+                    bool wasAlive = !bestPed.IsDead;
+                    bestPed.Damage(w.damage, this);
+                    if (this == Instance && wasAlive) Weapons.RecordPlayerHit(bestPed.IsDead);
+                    return true;
+                }
+                // colpisce anche veicoli davanti
+                if (Physics.SphereCast(from, 0.35f, fwd, out var mhit, w.range, ~0, QueryTriggerInteraction.Ignore)
+                    && mhit.collider.transform.root != transform.root)
+                {
+                    var car = mhit.collider.GetComponentInParent<Car>();
+                    if (car != null) car.Damage(w.damage);
+                }
+                return true;
+            }
+
+            // 2) Armi da fuoco (Pistola, Doppietta, Mitraglietta, Fucile da caccia)
+            Weapons.MuzzleFlash(from + transform.right * 0.14f, dir);
+            int pellets = Mathf.Max(1, w.pellets);
+            bool playerHitAny = false, playerKilledAny = false;
+
+            for (int p = 0; p < pellets; p++)
+            {
+                Vector3 shotDir = dir;
+                if (w.spread > 0f)
+                    shotDir = (dir + Random.insideUnitSphere * w.spread).normalized;
+
+                // 2a. trova l'ostacolo fisico più vicino (muro, auto, ped)
+                var hits = Physics.RaycastAll(from, shotDir, w.range, ~0, QueryTriggerInteraction.Ignore);
+                RaycastHit? bestHit = null;
+                float bestD = w.range;
+                for (int i = 0; i < hits.Length; i++)
+                {
+                    if (hits[i].collider.transform.root == transform.root) continue;
+                    if (hits[i].distance < bestD) { bestD = hits[i].distance; bestHit = hits[i]; }
+                }
+
+                // 2b. controlla anche i Ped lungo il raggio prima dell'ostacolo (tolleranza 0.42 m sul busto)
+                Ped hitPed = bestHit.HasValue ? bestHit.Value.collider.GetComponentInParent<Ped>() : null;
+                Vector3 hitPoint = bestHit.HasValue ? bestHit.Value.point : from + shotDir * w.range;
+                if (hitPed == null || hitPed == this)
+                {
+                    float bestPedD = bestD;
+                    for (int i = 0; i < All.Count; i++)
+                    {
+                        var other = All[i];
+                        if (other == null || other == this || other.IsDead || other.IsInVehicle) continue;
+                        Vector3 center = other.transform.position + Vector3.up * 1.05f;
+                        Vector3 rel = center - from;
+                        float along = Vector3.Dot(rel, shotDir);
+                        if (along < 0.2f || along >= bestPedD) continue;
+                        Vector3 closest = from + shotDir * along;
+                        Vector3 diff = center - closest;
+                        if (diff.x * diff.x + diff.z * diff.z <= 0.42f * 0.42f && Mathf.Abs(diff.y) <= 0.92f)
+                        {
+                            bestPedD = along;
+                            hitPed = other;
+                            hitPoint = closest;
+                        }
+                    }
+                }
+
+                if (hitPed != null && hitPed != this)
+                {
+                    bool wasAlive = !hitPed.IsDead;
+                    hitPed.Damage(w.damage, this);
+                    if (this == Instance && wasAlive)
+                    {
+                        playerHitAny = true;
+                        if (hitPed.IsDead) playerKilledAny = true;
+                    }
+                }
+                else if (bestHit.HasValue)
+                {
+                    var car = bestHit.Value.collider.GetComponentInParent<Car>();
+                    if (car != null) car.Damage(w.damage);
+                    if (bestHit.Value.rigidbody != null)
+                        bestHit.Value.rigidbody.AddForceAtPosition(shotDir * w.damage * 18f, bestHit.Value.point);
+                }
+
+                Weapons.Tracer(from + transform.right * 0.14f, hitPoint);
+            }
+            if (playerHitAny) Weapons.RecordPlayerHit(playerKilledAny);
             return true;
         }
 

@@ -252,7 +252,15 @@ namespace Salento.Missions
 
                 case "giveWeapon":
                     if (m_playerPed != null && s.weapon > 0)
+                    {
                         m_playerPed.Weapon = s.weapon;
+                        Save.OwnWeapon(s.weapon);
+                        var w = Weapons.Get(s.weapon);
+                        string how = w.IsFirearm
+                            ? "[Click dx] Mira · [Click sx] Spara · [Q / 1-6] Cambia arma"
+                            : "[Click sx] Colpisci · [Click dx] Mira · [Q / 1-6] Cambia arma";
+                        onBigMessage("ARMA: " + w.name.ToUpperInvariant(), how);
+                    }
                     return null;
 
                 case "despawn":

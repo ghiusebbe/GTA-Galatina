@@ -26,7 +26,7 @@ namespace Salento.World
 
         public Material Get(string name, Color color, float smoothness = 0.1f, Texture2D tex = null, float alpha = 1f)
         {
-            if (m_cache.TryGetValue(name, out var m)) return m;
+            if (m_cache.TryGetValue(name, out var m) && m != null) return m;
             m = new Material(Shader_) { name = name };
             color.a = alpha;
             m.color = color;

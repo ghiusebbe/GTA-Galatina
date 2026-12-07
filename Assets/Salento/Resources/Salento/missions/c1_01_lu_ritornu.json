@@ -84,13 +84,13 @@
     {
       "type": "spawnPeds",
       "tag": "esattori",
-      "poi": "galatina_piazza",
+      "poi": "galatina_pasticceria",
       "count": 2,
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -6,
-        "y": -10
+        "x": -11,
+        "y": -4
       },
       "heading": 0,
       "mustSurvive": false,
@@ -126,7 +126,7 @@
     {
       "type": "spawnPeds",
       "tag": "esattori_ostili",
-      "poi": "galatina_piazza",
+      "poi": "galatina_pasticceria",
       "models": [
         124,
         125
@@ -135,8 +135,8 @@
       "behaviour": "hostile",
       "weapon": -1,
       "offset": {
-        "x": -6,
-        "y": -10
+        "x": -11,
+        "y": -4
       }
     },
     {

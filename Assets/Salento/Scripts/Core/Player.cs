@@ -12,7 +12,9 @@ namespace Salento.Core
         public static bool UiOpen;
 
         public KeyCode enterKey = KeyCode.F;
+        public KeyCode nextWeaponKey = KeyCode.Q;
         public float speedBoostUntil;
+        public bool IsAiming { get; private set; }
         Ped m_ped;
 
         void Awake() => m_ped = GetComponent<Ped>();
@@ -60,18 +62,66 @@ namespace Salento.Core
             Vector3 r = cam.transform.right; r.y = 0; r.Normalize();
             m_ped.Movement = f * Input.GetAxis("Vertical") + r * Input.GetAxis("Horizontal");
             m_ped.IsRunOn = Input.GetKey(KeyCode.LeftShift);
+            HandleWeaponSwitch();
+
             bool aiming = Input.GetMouseButton(1);
+            IsAiming = aiming;
             m_ped.Heading = aiming ? f : Vector3.zero;
 
             if (Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked)
             {
-                // mira dove guarda il centro dello schermo
-                Vector3 aim = Physics.Raycast(cam.transform.position + cam.transform.forward * 3f, cam.transform.forward, out var hit, 200f, ~0, QueryTriggerInteraction.Ignore)
-                    ? hit.point : cam.transform.position + cam.transform.forward * 200f;
-                Vector3 dir = aim - (transform.position + Vector3.up * 1.4f);
-                if (!aiming && Weapons.Get(m_ped.Weapon).range < 3f) dir = transform.forward; // pugno: davanti a sé
+                // mira dove guarda il centro dello schermo (ignorando il giocatore stesso)
+                Vector3 aim = FindCrosshairTarget(cam);
+                Vector3 from = transform.position + Vector3.up * 1.38f;
+                Vector3 dir = aim - from;
+                if (!aiming && !Weapons.IsFirearm(m_ped.Weapon)) dir = transform.forward;
                 m_ped.Fire(dir.normalized);
             }
+        }
+
+        Vector3 FindCrosshairTarget(Camera cam)
+        {
+            var ray = new Ray(cam.transform.position, cam.transform.forward);
+            var hits = Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore);
+            float bestD = float.MaxValue;
+            Vector3 bestP = ray.origin + ray.direction * 200f;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                if (hits[i].collider.transform.root == transform.root) continue;
+                if (hits[i].distance < 1.2f) continue;
+                if (hits[i].distance < bestD) { bestD = hits[i].distance; bestP = hits[i].point; }
+            }
+            return bestP;
+        }
+
+        void HandleWeaponSwitch()
+        {
+            var mm = Salento.Missions.MissionManager.Instance;
+            var save = mm != null ? mm.Save : null;
+            // Tasti 1..6: selezione diretta arma posseduta
+            for (int i = 0; i < Weapons.Order.Length; i++)
+            {
+                if (Input.GetKeyDown(KeyCode.Alpha1 + i))
+                {
+                    int id = Weapons.Order[i];
+                    if (id == 0 || m_ped.Weapon == id || (save != null && save.HasWeapon(id)))
+                        m_ped.Weapon = id;
+                    return;
+                }
+            }
+            // Q o rotellina mouse: cicla tra le armi possedute
+            int delta = Input.GetKeyDown(nextWeaponKey) ? 1 : 0;
+            float wheel = Input.mouseScrollDelta.y;
+            if (delta == 0 && Mathf.Abs(wheel) > 0.1f) delta = wheel > 0 ? 1 : -1;
+            if (delta == 0) return;
+
+            var owned = new System.Collections.Generic.List<int>();
+            foreach (int id in Weapons.Order)
+                if (id == 0 || m_ped.Weapon == id || (save != null && save.HasWeapon(id)))
+                    owned.Add(id);
+            if (owned.Count <= 1) return;
+            int cur = Mathf.Max(0, owned.IndexOf(m_ped.Weapon));
+            m_ped.Weapon = owned[(cur + delta + owned.Count) % owned.Count];
         }
 
         Car NearestCar(float maxDist)
@@ -128,9 +178,10 @@ namespace Salento.Core
                 m_pitch = Mathf.Lerp(m_pitch, 12f, Time.deltaTime * 2f);
             }
 
-            Vector3 pivot = target.position + Vector3.up * (car != null ? 1.8f : 1.6f);
+            bool aiming = car == null && !PlayerController.UiOpen && Input.GetMouseButton(1);
             Quaternion rot = Quaternion.Euler(m_pitch, m_yaw, 0);
-            float dist = car != null ? distanceInCar : distanceOnFoot;
+            Vector3 pivot = target.position + Vector3.up * (car != null ? 1.8f : 1.58f) + (aiming ? rot * (Vector3.right * 0.45f) : Vector3.zero);
+            float dist = car != null ? distanceInCar : (aiming ? 2.6f : distanceOnFoot);
             Vector3 back = rot * Vector3.back;
             if (Physics.SphereCast(pivot, 0.25f, back, out var hit, dist, ~0, QueryTriggerInteraction.Ignore)
                 && hit.collider.transform.root != target.root)

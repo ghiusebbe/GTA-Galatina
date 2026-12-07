@@ -208,8 +208,60 @@ namespace Salento.Missions
                     Shadow(new Rect(0, H * 0.3f + 70, W, 40), m_bigSub, m_sub);
             }
 
+            // mirino al centro schermo (quando impugni un'arma da fuoco o tieni premuto Click dx) + hitmarker
+            if (me != null && !me.IsInVehicle && !me.IsDead && !PlayerController.UiOpen)
+            {
+                bool aiming = Input.GetMouseButton(1);
+                if (aiming || Weapons.IsFirearm(me.Weapon))
+                    DrawCrosshair(W * 0.5f, H * 0.5f, aiming);
+
+                if (Cursor.lockState != CursorLockMode.Locked)
+                {
+                    var tipStyle = new GUIStyle(m_small) { alignment = TextAnchor.UpperCenter, fontSize = 15 };
+                    Shadow(new Rect(W * 0.25f, H - 56, W * 0.5f, 24),
+                        "<color=#ffd24d>Clicca nello schermo per bloccare il mouse · [Click dx] Mira · [Click sx] Spara / Colpisci</color>", tipStyle);
+                }
+            }
+
             if (m_journal) DrawJournal(mm, W, H);
-            else GUI.Label(new Rect(10, H - 26, 600, 22), $"[{journalKey}] Diario · [E] Attività · [R] Radio · [Tab] Mappa", m_small);
+            else
+            {
+                string bar = me != null && me.IsInVehicle
+                    ? $"[WASD] Guida · [Spazio] Derapa · [F] Scendi · [E] Officina · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
+                    : $"[Click sx] Spara/Pugno · [Click dx] Mira · [Q/1-6] Arma · [F] Auto · [Y] Missione · [E] Attività · [{journalKey}] Diario · [Tab] Mappa";
+                GUI.Label(new Rect(10, H - 26, W - 20, 22), bar, m_small);
+            }
+        }
+
+        static Texture2D s_px;
+
+        static void DrawCrosshair(float cx, float cy, bool tight)
+        {
+            if (s_px == null)
+            {
+                s_px = new Texture2D(1, 1);
+                s_px.SetPixel(0, 0, Color.white);
+                s_px.Apply();
+            }
+            float gap = tight ? 4f : 8f;
+            float len = tight ? 9f : 11f;
+            bool hit = Time.time - Weapons.LastHitTime < 0.18f;
+            Color col = hit ? (Weapons.LastHitKill ? new Color(1f, 0.22f, 0.22f) : new Color(1f, 0.85f, 0.2f)) : Color.white;
+
+            void Bar(float x, float y, float w, float h)
+            {
+                GUI.color = new Color(0f, 0f, 0f, 0.75f);
+                GUI.DrawTexture(new Rect(x - 1, y - 1, w + 2, h + 2), s_px);
+                GUI.color = col;
+                GUI.DrawTexture(new Rect(x, y, w, h), s_px);
+            }
+
+            Bar(cx - gap - len, cy - 1, len, 2);
+            Bar(cx + gap,       cy - 1, len, 2);
+            Bar(cx - 1, cy - gap - len, 2, len);
+            Bar(cx - 1, cy + gap,       2, len);
+            if (tight || hit) Bar(cx - 1, cy - 1, 2, 2);
+            GUI.color = Color.white;
         }
 
         Vector2 m_scroll;

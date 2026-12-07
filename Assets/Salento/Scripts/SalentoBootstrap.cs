@@ -80,9 +80,10 @@ namespace Salento
             var sun = RenderSettings.sun;
             if (sun == null) return;
             float t = (hour + minute / 60f) / 24f;               // 0 = mezzanotte
-            float elevation = Mathf.Sin((t - 0.25f) * Mathf.PI * 2f) * 70f; // 6:00 all'orizzonte, 12:00 in alto
+            // luce estiva salentina: alba ~5:30, tramonto dorato alle 18:30-19:30, notte piena dopo le 20:30
+            float elevation = Mathf.Sin((t - 0.25f) * Mathf.PI * 2f) * 65f + 16f;
             sun.transform.rotation = Quaternion.Euler(Mathf.Max(elevation, -10f), t * 360f - 90f, 0);
-            float day = Mathf.Clamp01((elevation + 5f) / 25f);
+            float day = Mathf.Clamp01((elevation + 3f) / 20f);
             sun.intensity = Mathf.Lerp(0.05f, 1.15f, day);
             sun.color = Color.Lerp(new Color(1f, 0.6f, 0.4f), new Color(1f, 0.96f, 0.88f), Mathf.Clamp01(elevation / 30f));
             RenderSettings.ambientLight = Color.Lerp(new Color(0.08f, 0.09f, 0.16f), new Color(0.55f, 0.52f, 0.5f), day);
