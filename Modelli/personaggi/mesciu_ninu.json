@@ -1,0 +1,12 @@
+{
+  "nome": "Mesciu Ninu, pescatore di Gallipoli, circa 68 anni, 1,70 m, tarchiato",
+  "phenotype": {"gender": 1.0, "age": 0.83, "muscle": 0.6, "weight": 0.9, "height": 0.35, "proportions": 0.5,
+                "race": {"caucasian": 0.9, "african": 0.05, "asian": 0.05}},
+  "skin": "old_caucasian_male",
+  "proxy": "male1591",
+  "eyebrows": "eyebrow009",
+  "hair": "short04",
+  "clothes": ["toigo_fisherman_sweater", "toigo_wool_pants", "jujube_newsboy_cap", "culturalibre_male_boots"],
+  "colori": {"toigo_fisherman_sweater": [0.2, 0.26, 0.45], "toigo_wool_pants": [0.28, 0.27, 0.25], "short04": [0.4, 0.4, 0.4, 0.55]},
+  "sotto": {"toigo_wool_pants": ["toigo_fisherman_sweater", "culturalibre_male_boots"]}
+}

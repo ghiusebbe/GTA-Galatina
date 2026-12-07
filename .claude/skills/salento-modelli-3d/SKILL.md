@@ -26,8 +26,50 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"
 - `<id>` è l'id del luogo in `Assets/Salento/Resources/Salento/world.json` (es. `galatina_bar`).
 - `esporta` unisce tutto in una mesh e crea `<id>_LOD0`, `<id>_LOD1` (senza pezzi < 1 m, metà triangoli) e `<id>_collider`.
 
-### 2. Personaggi stile GTA (MCP Meshy / Hugging Face + Import)
+### 2. Personaggi della storia: Microsoft Rocketbox + animazioni Quaternius (prima scelta, dic 2026)
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) ha 115 persone realistiche già riggate, con licenza MIT. L'utente le ha trovate molto più belle di MPFB.
+- Per scegliere, scarica le anteprime da `raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/Assets/Avatars/<Adults|Professions>/<Nome>/<Nome>.png` (il repo non usa LFS). Per un personaggio servono `Export/<Nome>.fbx` e `Textures/*.tga`.
+- Dentro ci sono anche animali utili al Salento: asini, capre, galline, cani, mucche.
+- Uccio = `Male_Adult_20` (viso mediterraneo, felpa scura, jeans), circa 7k triangoli.
+- Procedura:
+  1. Apri l'FBX in Blender e ricollega le immagini a `Textures/`, perché i percorsi puntano a una cartella interna di Microsoft.
+  2. Salva il `.blend`.
+  3. Lancia `Tools/rig_ual.py` sul `.blend`, come per MPFB: riconosce lo scheletro Biped (`Bip01 ...`) e passa i pesi delle ossa del viso alla testa.
+
+### 2a. Personaggi MPFB + animazioni Quaternius (ripiego: per chi non ha un Rocketbox adatto)
+I modelli generati da immagine (TRELLIS/Meshy + UniRig/Mesh2Motion) sono stati scartati: l'utente ha detto che "non sembrano
+corpi veri" e la corsa veniva storta. Ora si usano corpi MakeHuman veri e animazioni fatte a mano:
+```bash
+B5=<scratchpad>/tools/blender-5.3.0-windows-x64/blender.exe   # Blender 5.3 portatile, con l'estensione MPFB 2.0.18
+"$B5" -b --python Tools/persona_mpfb.py -- Modelli/personaggi/<nome>.json <scratch>/<nome>_mpfb.blend
+"$B5" -b <scratch>/<nome>_mpfb.blend --python Tools/rig_ual.py -- <AnimationLibrary_Godot_Standard.glb> \
+     Assets/Salento/Resources/Salento/Personaggi/<nome>.fbx Idle_Loop,Walk_Loop,Jog_Fwd_Loop,...
+```
+- **Il json** (`Modelli/personaggi/uccio.json`, `mesciu_ninu.json` come esempi) contiene:
+  - `phenotype`: età, peso, muscoli, altezza;
+  - `skin`, `proxy` (male1591), `hair` e `clothes` presi dalla libreria MPFB;
+  - `colori` {capo: [r,g,b,(luce)]}: ritinge sulla luminanza della texture; `luce` schiarisce, per esempio i capelli grigi;
+  - `pelle` [r,g,b]: scalda l'incarnato;
+  - `ritocca` {capo: [[x0,y0,x1,y1]]}: cancella loghi e scritte (es. "MAKEHUMAN" sulla maglietta);
+  - `sotto` {capo: [capi sopra]}: toglie i bordi che spuntano.
+  Tutte le tinte sono scritte nei pixel, perché l'FBX non porta i nodi.
+- **Asset CC0**: MPFB (estensione da extensions.blender.org). Pacchetti `makehuman_system_assets`, `shirts01`, `pants01`, `shoes01`, `hats01`, `hats02` (`*_cc0.zip` da files.makehumancommunity.org), caricati con `bpy.ops.mpfb.load_pack`. Le versioni 02 di shirts, pants e shoes non esistono in CC0. Non c'è una giacca di jeans.
+- **Animazioni**: Universal Animation Library 1 di Quaternius, CC0 (opengameart.org), 45 clip.
+- **Come lavora `rig_ual.py`**:
+  - porta MPFB dalla A-pose alla T-pose di Quaternius;
+  - toglie la pelle coperta dai vestiti con un raggio lungo la normale;
+  - smussa i pesi dei vestiti, contro le "spalline" del maglione;
+  - sposta lo scheletro Quaternius sulle articolazioni, così le animazioni restano intatte;
+  - riduce le texture a 512 px (1024 la pelle) e le scarpe sopra i 3.000 poligoni;
+  - esporta con `axis_forward='Z'`, così in Unity il personaggio guarda +Z.
+  - **Non usare Corrective Smooth**: fa rientrare i vestiti nel corpo.
+- **Unity**: `PersonaAnimator` importa la cartella `Personaggi` come Generic, toglie il ".001" che Blender aggiunge ai nomi delle clip, mette il loop alle `*_Loop` e crea `Personaggio.controller` con gli stessi parametri di Ped. `Looks.Named` collega l'id modello al file: 0 = uccio (il giocatore), 900 = mesciu_ninu (nelle missioni con `"tag": "ninu"`).
+- Circa 16k triangoli e 11 MB per personaggio, quasi tutti di animazioni campionate.
+
+### 2b. Personaggi da immagine (MCP Meshy / Hugging Face + Import) — solo comparse o oggetti
 - Per personaggi umani espressivi e vestiti in vero stile GTA San Andreas / Vice City, **usa i server MCP 3D** configurati in `.agents/plugins/salento-3d-mcp/mcp_config.json` e `.mcp.json` (**Meshy MCP** per Text/Image-to-3D Low-Poly + Auto-Rig + animazioni, oppure **Hugging Face MCP** con FLUX + Hunyuan3D-2/TRELLIS + Mixamo), quindi normalizza l'FBX/GLB con `Tools/importa_modello_esterno.py`.
+- **Meshy, piano gratuito** (100 crediti/mese): fa un task alla volta e l'API **rifiuta `download_model`** ("upgrade plan"), sia per i modelli normali sia per quelli riggati. Prima di spendere crediti per rig/animazioni, controlla che il download funzioni (sito meshy.ai o piano a pagamento); altrimenti rigga gratis con Mixamo dopo aver scaricato il modello dal sito.
+- **Da immagine (TRELLIS, Meshy, UniRig, Mesh2Motion): provato e scartato** (dic 2026). Il corpo e le animazioni venivano finti, e gli script sono stati cancellati. Per un modello statico da foto resta lo Space HF `trellis-community/TRELLIS`, che col token gratuito in `HF_TOKEN` fa circa un modello al giorno; i personaggi animati si fanno con il flusso 2.
 - Evita di estrudere vestiti procedurali via codice su corpi nudi (sembrano manichini anziche' personaggi GTA).
 
 ### 3. Modelli esterni (Hunyuan3D, Tripo AI, RealityScan, Kenney, Quaternius, Mixamo)

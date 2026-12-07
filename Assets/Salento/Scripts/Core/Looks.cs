@@ -30,8 +30,19 @@ namespace Salento.Core
             new Color(0.6f, 0.6f, 0.62f), new Color(0.3f, 0.45f, 0.3f), new Color(0.85f, 0.75f, 0.45f), new Color(0.35f, 0.55f, 0.75f)
         };
 
+        /// <summary>Personaggi della storia (Resources/Salento/Personaggi, MPFB + animazioni Quaternius): id modello -> file.</summary>
+        static readonly System.Collections.Generic.Dictionary<int, string> Named = new() { { 0, "uccio" }, { 900, "mesciu_ninu" } };
+
         public static Transform Person(int model, Transform parent)
         {
+            if (Named.TryGetValue(model, out var name) && Resources.Load<GameObject>("Salento/Personaggi/" + name) is GameObject hero)
+            {
+                var t = Spawn(hero, parent);
+                var anim = t.GetComponentInChildren<Animator>() ?? t.gameObject.AddComponent<Animator>();
+                anim.runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("Salento/Personaggi/Personaggio");
+                anim.applyRootMotion = false;
+                return t;
+            }
             int h = Mathf.Abs(model * 7919 + 13);
             var prefab = PersonPrefab(model, h);
             if (prefab != null)
@@ -134,6 +145,9 @@ namespace Salento.Core
                     g => g.name != "giocatore" && g.name != "animazioni" && g.GetComponentInChildren<SkinnedMeshRenderer>() != null);
             return s_people.Length > 0 ? s_people[h % s_people.Length] : null;
         }
+
+        /// <summary>Vernicia la carrozzeria di un veicolo (materiali "vernice*") senza creare materiali nuovi.</summary>
+        public static void Paint(Transform t, Color c) => Tint(t, "vernice", c);
 
         /// <summary>Ricolora i materiali il cui nome inizia per "prefix" (es. "vernice", "maglia") senza creare materiali nuovi.</summary>
         static void Tint(Transform t, string prefix, Color c)

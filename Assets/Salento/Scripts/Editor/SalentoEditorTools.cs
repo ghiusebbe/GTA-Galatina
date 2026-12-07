@@ -27,7 +27,8 @@ namespace Salento.EditorTools
             EditorSceneManager.OpenScene(SalentoScene, OpenSceneMode.Single);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SalentoScene, true) }
                 .Concat(EditorBuildSettings.scenes.Where(s => s.path != SalentoScene)).ToArray();
-            if (AssetDatabase.LoadAssetAtPath<Object>("Assets/Salento/Resources/Salento/Persone/Persona.controller") == null)
+            if (AssetDatabase.LoadAssetAtPath<Object>("Assets/Salento/Resources/Salento/Persone/Persona.controller") == null
+                || AssetDatabase.LoadAssetAtPath<Object>("Assets/Salento/Resources/Salento/Personaggi/Personaggio.controller") == null)
                 PersonaAnimator.Build();
             Debug.Log("[Salento] Scena pronta: premi Play.");
         }
