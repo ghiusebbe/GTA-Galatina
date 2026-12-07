@@ -24,6 +24,25 @@ Quando il prefab c'è, la sagoma presa da OpenStreetMap sotto quel punto viene t
 | Colonna di Sant'Oronzo, Lecce | `Landmarks/lecce_santoronzo.fbx` | `Tools/modelli/lecce_santoronzo.py` |
 | Faro di Santa Maria di Leuca | `Landmarks/leuca_faro.fbx` | `Tools/modelli/leuca_faro.py` |
 | Castello Aragonese di Otranto | `Landmarks/otranto_castello.fbx` | `Tools/modelli/otranto_castello.py` |
+| **Basilica di Santa Caterina, Galatina (esplorabile)** | `Landmarks/galatina_santa_caterina.fbx` | `Tools/modelli/galatina_santa_caterina.py` |
+
+### Basilica di Santa Caterina d'Alessandria, Galatina — esplorabile
+
+![Basilica fuori](modelli/galatina_santa_caterina.png) ![Basilica dentro](modelli/galatina_santa_caterina_interno.png)
+
+Si entra dal portale centrale. Dentro: cinque navate con archi a sesto acuto, volta della navata centrale,
+presbiterio ottagonale con altare e sepolcro di Raimondello Orsini, panche, vetrate, punti luce (nel gioco
+diventano luci calde). Pareti e volte sono **affrescate in stile** (texture disegnate da `Tools/genera_texture.py`:
+registri di scene con santi, cieli stellati con medaglioni): non sono copie degli affreschi veri.
+Misure e orientamento dall'ingombro reale su OpenStreetMap. Script: `Tools/modelli/galatina_santa_caterina.py`.
+
+### Campagna: ulivi, pajare, muretti a secco
+
+![Campagna](modelli/campagna.png)
+
+`Tools/modelli/props_campagna.py` crea 4 ulivi secolari, 2 ulivi seccati dalla Xylella e 2 pajare, esportati come
+JSON leggero in `Resources/Salento/Props/`: il gioco li copia migliaia di volte nella campagna. I muretti a secco
+hanno la sezione a trapezio e la texture delle pietre (`Resources/Salento/Textures/muretto.jpg`).
 
 Sono **modelli stilizzati** (poche centinaia/migliaia di facce, colori pieni): riconoscibili, ma non copie esatte.
 Ogni modello è uno script Python: si apre, si cambia una misura, si rilancia.

@@ -252,6 +252,67 @@ def unisci_per_materiale(nome):
     return radice
 
 
+CARTELLA_TEXTURE = os.path.join(QUI, "texture")
+
+
+def materiale_texture(nome, file_texture, ruvidezza=0.85, emissione=0.0):
+    """Materiale con un'immagine (in Tools/modelli/texture): finisce dentro l'FBX."""
+    if nome in _materiali:
+        return _materiali[nome]
+    m = bpy.data.materials.new(nome)
+    m.use_nodes = True
+    nodi = m.node_tree.nodes
+    bsdf = nodi.get("Principled BSDF")
+    img = nodi.new("ShaderNodeTexImage")
+    img.image = bpy.data.images.load(os.path.join(CARTELLA_TEXTURE, file_texture))
+    m.node_tree.links.new(img.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = ruvidezza
+    if emissione:
+        m.node_tree.links.new(img.outputs["Color"], bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = emissione
+    _materiali[nome] = m
+    return m
+
+
+def uv_cubo(obj, metri_per_texture):
+    """Coordinate texture "a cubo" in metri: pareti con v = altezza (gli affreschi restano in fila col pavimento)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    uv = bm.loops.layers.uv.verify()
+    k = 1.0 / metri_per_texture
+    for f in bm.faces:
+        n = f.normal
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        for loop in f.loops:
+            co = obj.matrix_world @ loop.vert.co
+            if ax == 0:
+                loop[uv].uv = (co.y * k, co.z * k)
+            elif ax == 1:
+                loop[uv].uv = (co.x * k, co.z * k)
+            else:
+                loop[uv].uv = (co.x * k, co.y * k)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
+def capovolgi(obj):
+    """Inverte le facce: per vedere un volume "da dentro" (soffitti, volte)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
+def luce(nome, posizione):
+    """Punto luce: nel gioco diventa una luce calda (oggetto vuoto il cui nome comincia per 'luce')."""
+    e = bpy.data.objects.new("luce_" + nome, None)
+    e.location = posizione
+    return _collega(e)
+
+
 def esporta(nome, anteprima=True, distanza=None, altezza_camera=None):
     unisci_per_materiale(nome)
     os.makedirs(CARTELLA_FBX, exist_ok=True)
@@ -259,7 +320,8 @@ def esporta(nome, anteprima=True, distanza=None, altezza_camera=None):
     bpy.ops.export_scene.fbx(
         filepath=percorso, use_selection=False, object_types={"EMPTY", "MESH"},
         apply_scale_options="FBX_SCALE_UNITS", axis_forward="-Z", axis_up="Y",
-        bake_space_transform=True, mesh_smooth_type="FACE", add_leaf_bones=False)
+        bake_space_transform=True, mesh_smooth_type="FACE", add_leaf_bones=False,
+        path_mode="COPY", embed_textures=True)
     tris = sum(len(o.data.polygons) for o in bpy.context.scene.objects if o.type == "MESH")
     print(f"ESPORTATO {percorso} ({tris} facce)")
     if anteprima:

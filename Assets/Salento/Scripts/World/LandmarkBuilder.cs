@@ -31,8 +31,17 @@ namespace Salento.World
                     foreach (var rr in rends) b.Encapsulate(rr.bounds);
                     Debug.Log($"[Salento] Modello '{poi.id}': {b.size.x:0.#} x {b.size.y:0.#} x {b.size.z:0.#} m");
                 }
-                if (poi.landmark == "insegna" || poi.landmark == "negozio")
-                    Sign(world, poi.name, p + r * new Vector3(0, 5f, -1.5f), r);
+                // punti luce del modello (oggetti "luce_..." esportati da Blender): luci calde, per gli interni
+                foreach (var t in go.GetComponentsInChildren<Transform>())
+                {
+                    if (!t.name.StartsWith("luce")) continue;
+                    var l = t.gameObject.AddComponent<Light>();
+                    l.type = LightType.Point;
+                    l.range = 14f;
+                    l.intensity = 1.3f;
+                    l.color = new Color(1f, 0.86f, 0.62f);
+                    l.shadows = LightShadows.None;
+                }
                 return;
             }
 
