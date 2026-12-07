@@ -148,6 +148,9 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 | `lecce_porta_napoli` | `Modelli/monumenti.py` | Porta Napoli dalle foto Wikimedia, allineata alla sagoma OSM, stemma di Carlo V e iscrizione |
 | `lecce_santoronzo` | `Modelli/monumenti.py` | Colonna di Sant'Oronzo dalle foto Wikimedia: piedistallo, doppio capitello barocco, statua in bronzo |
 | `galatina_casa_nonna` | `Modelli/monumenti.py` | Casa di nonna Tetta: casa a corte salentina con cancello in ferro e arredi CC0 Poly Haven |
+| `soleto_guglia` | `Modelli/monumenti.py` | Guglia di Raimondello dalle foto Wikimedia: bifore gotiche, doccioni, lanterna ottagonale e cupola a maioliche |
+| `leuca_faro` | `Modelli/monumenti.py` | Faro di Santa Maria di Leuca (48 m) dalle foto Wikimedia, allineato alla sagoma OSM |
+| `masseria_li_ragni` | `Modelli/monumenti.py` | Masseria fortificata salentina con torre colombaia, portale carraio apribile e corte con arredi CC0 |
 
 `Modelli/kit.py` contiene gli attrezzi comuni (forme, texture generate, scritte) e alleggerisce gli arredi CC0 di
 Poly Haven che stanno in `Modelli/props_cc0/`.

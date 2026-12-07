@@ -16,4 +16,6 @@ Scaricati in glTF a 1k; qui c'è solo la texture del colore. `Modelli/kit.py` li
 | `planter_pot_clay` | Planter Pot Clay (vaso in terracotta) |
 | `wine_barrel_01` | Wine Barrel 01 (botte in legno) |
 | `wooden_crate_01` | Wooden Crate 01 (cassetta in legno) |
+| `wooden_crate_02` | Wooden Crate 02 (cassa agricola in legno) |
+| `painted_wooden_bench` | Painted Wooden Bench (panchina classica in legno) |
 | `large_iron_gate` | Large Iron Gate (cancello in ferro battuto) |

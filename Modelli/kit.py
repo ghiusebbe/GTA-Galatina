@@ -44,11 +44,12 @@ COLORS = {
     "foglie": (0.36, 0.46, 0.27),            # palme a ventaglio: verde grigio
     "foglie_secche": (0.42, 0.31, 0.18),     # gonna di foglie secche delle Washingtonia
     "tronco": (0.37, 0.31, 0.24),            # Tronco
+    "maiolica": (0.86, 0.84, 0.78),          # tegole maiolicate policrome (cupola Guglia di Soleto)
 }
 # metri per ripetizione della texture; i materiali senza voce sono a tinta unita
 TILE = {"pietra": 4.0, "zoccolo": 3.0, "basolato": 4.0, "intonaco_bianco": 5.0, "intonaco_giallo": 5.0,
         "intonaco_panna": 5.0, "legno": 1.3, "persiana": 0.6, "tenda_rossa": 0.5, "tenda_verde": 0.5,
-        "vetrina": 3.0, "grata": 0.6, "statua": 2.0, "tronco": 1.2}
+        "vetrina": 3.0, "grata": 0.6, "statua": 2.0, "tronco": 1.2, "maiolica": 1.6}
 FLAT_SHEETS = ("lettere", "lettere_oro", "foglie", "foglie_secche")     # fogli piatti con verso deciso da noi (niente ricalcolo delle normali)
 
 parts = {}
@@ -337,6 +338,18 @@ def _textures(names):
         out["tronco"] = t
     if "statua" in names:
         out["statua"] = base("statua", 64) * (1 + rng.uniform(-0.05, 0.03, (64, 64)))[..., None]
+    if "maiolica" in names:                     # maioliche a spina di pesce (bianco, verde, bruno, ocra: Soleto)
+        n = 128
+        y, x = np.mgrid[0:n, 0:n]
+        zig = (y + np.abs((x % 32) - 16)) % 32
+        t = np.ones((n, n, 3)) * np.array((0.92, 0.90, 0.85))
+        t[(zig >= 8) & (zig < 16)] = (0.14, 0.36, 0.22)     # verde smaltato
+        t[(zig >= 16) & (zig < 24)] = (0.44, 0.24, 0.14)    # bruno terracotta
+        t[(zig >= 24) & (zig < 32)] = (0.82, 0.64, 0.24)    # giallo ocra
+        # fughe sottili tra le tegole
+        t[(zig % 8) == 0] *= 0.65
+        t[(x % 8) == 0] *= 0.82
+        out["maiolica"] = t * (1 + rng.uniform(-0.03, 0.03, (n, n)))[..., None]
 
     folder = os.path.join(HERE, "textures")
     os.makedirs(folder, exist_ok=True)

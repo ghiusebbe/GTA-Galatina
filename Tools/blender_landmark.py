@@ -66,25 +66,8 @@ def prism(name, pts, h, coll):
 def crea(poi_id):
     world = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     poi = next((p for p in world["pois"] if p["id"] == poi_id), None)
-    if not poi or not poi.get("town"):
-        sys.exit(f"Luogo '{poi_id}' non trovato (o non è in un paese) in world.json")
-    town = next(t for t in world["towns"] if t["id"] == poi["town"])
-    osm = json.load(open(os.path.join(RES, "towns", poi["town"] + ".json"), encoding="utf-8"))
-    cos0 = math.cos(math.radians(world["origin"]["lat"]))
-
-    # stessa posizione che calcola SalentoWorld.ResolvePois / OsmTownBuilder.ToPoints (coordinate relative al paese)
-    off = poi.get("offset", {"x": 0, "y": 0})
-    px, py = meters(town["lat"], town["lon"], poi["lat"], poi["lon"], cos0)
-    px, py = px + off["x"], py + off["y"]
-    sx, sy = meters(town["lat"], town["lon"], osm["centerLat"], osm["centerLon"], cos0)
-
-    # mondo -> locale del prefab: togli il punto e annulla la rotazione Euler(0, heading, 0) di Unity
-    a = math.radians(poi.get("heading", 0))
-    ca, sa = math.cos(a), math.sin(a)
-
-    def local(x, y):
-        dx, dy = x + sx - px, y + sy - py
-        return dx * ca - dy * sa, dx * sa + dy * ca
+    if not poi:
+        sys.exit(f"Luogo '{poi_id}' non trovato in world.json")
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -95,20 +78,39 @@ def crea(poi_id):
     scene.collection.children.link(ref)
 
     found = False
-    for i, b in enumerate(osm["buildings"]):
-        f = b["points"]
-        pts = [local(f[k], f[k + 1]) for k in range(0, len(f) - 1, 2)]
-        if len(pts) > 1 and pts[0] == pts[-1]:
-            pts.pop()
-        if len(pts) < 3 or min(math.hypot(x, y) for x, y in pts) > REF_RADIUS:
-            continue
-        if not found and contains(pts, 0.0, 0.0):
-            found = True
-            prism(poi_id, pts, height(b), model)
-        else:
-            ob = prism(f"edificio_{i}", pts, height(b), ref)
-            ob.display_type = "WIRE"
-            ob.hide_select = True
+    if poi.get("town"):
+        town = next(t for t in world["towns"] if t["id"] == poi["town"])
+        osm = json.load(open(os.path.join(RES, "towns", poi["town"] + ".json"), encoding="utf-8"))
+        cos0 = math.cos(math.radians(world["origin"]["lat"]))
+
+        # stessa posizione che calcola SalentoWorld.ResolvePois / OsmTownBuilder.ToPoints (coordinate relative al paese)
+        off = poi.get("offset", {"x": 0, "y": 0})
+        px, py = meters(town["lat"], town["lon"], poi["lat"], poi["lon"], cos0)
+        px, py = px + off["x"], py + off["y"]
+        sx, sy = meters(town["lat"], town["lon"], osm["centerLat"], osm["centerLon"], cos0)
+
+        # mondo -> locale del prefab: togli il punto e annulla la rotazione Euler(0, heading, 0) di Unity
+        a = math.radians(poi.get("heading", 0))
+        ca, sa = math.cos(a), math.sin(a)
+
+        def local(x, y):
+            dx, dy = x + sx - px, y + sy - py
+            return dx * ca - dy * sa, dx * sa + dy * ca
+
+        for i, b in enumerate(osm["buildings"]):
+            f = b["points"]
+            pts = [local(f[k], f[k + 1]) for k in range(0, len(f) - 1, 2)]
+            if len(pts) > 1 and pts[0] == pts[-1]:
+                pts.pop()
+            if len(pts) < 3 or min(math.hypot(x, y) for x, y in pts) > REF_RADIUS:
+                continue
+            if not found and contains(pts, 0.0, 0.0):
+                found = True
+                prism(poi_id, pts, height(b), model)
+            else:
+                ob = prism(f"edificio_{i}", pts, height(b), ref)
+                ob.display_type = "WIRE"
+                ob.hide_select = True
 
     if not found:
         print(f"ATTENZIONE: nessuna sagoma OSM sotto '{poi_id}': parti da zero (o correggi lat/lon/offset)")
