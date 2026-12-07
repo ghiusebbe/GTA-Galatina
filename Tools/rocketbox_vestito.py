@@ -26,7 +26,9 @@ def importa(f):
                 n.image.reload()
     return m, nuovi
 
-def e_testa(o, f): return "head" in o.data.materials[f.material_index].name
+def e_testa(o, f):
+    n = o.data.materials[f.material_index].name.lower()
+    return "head" in n or "opacity" in n
 
 def cucitura(o):
     """Vertici sul confine testa/corpo (coordinate del mondo) e colore medio della pelle del collo nella texture della testa."""
