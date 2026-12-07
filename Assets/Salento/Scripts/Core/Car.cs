@@ -382,7 +382,7 @@ namespace Salento.Core
         }
     }
 
-    /// <summary>Misure e prestazioni per tipo e classe di veicolo.</summary>
+    /// <summary>Misure e prestazioni per tipo e classe di veicolo (lette da veicoli.json con fallback sicuro).</summary>
     public struct VehicleSpec
     {
         public string kind;
@@ -392,19 +392,62 @@ namespace Salento.Core
 
         public static VehicleSpec For(string kind, int model = 0)
         {
+            var entry = VehicleCatalog.GetEntry(model);
+            string resolvedKind = !string.IsNullOrEmpty(kind) ? kind : (entry != null && !string.IsNullOrEmpty(entry.tipo) ? entry.tipo : "auto");
+            string classId = entry != null && !string.IsNullOrEmpty(entry.classe) ? entry.classe : DefaultClassFor(resolvedKind);
+            var cls = VehicleCatalog.GetClassSpec(classId);
+
+            VehicleSpec spec = cls != null ? FromClass(cls, resolvedKind) : FallbackFor(resolvedKind);
+
+            // Eventuali override sul singolo veicolo in veicoli.json
+            if (entry != null)
+            {
+                if (entry.mass > 0f) spec.mass = entry.mass;
+                if (entry.torque > 0f) spec.torque = entry.torque;
+                if (entry.maxSpeed > 0f) spec.maxSpeed = entry.maxSpeed;
+                if (entry.steer > 0f) spec.steer = entry.steer;
+                if (entry.wheelRadius > 0f) spec.wheelRadius = entry.wheelRadius;
+                if (entry.fwdGrip > 0f) spec.fwdGrip = entry.fwdGrip;
+                if (entry.sideGrip > 0f) spec.sideGrip = entry.sideGrip;
+            }
+            return spec;
+        }
+
+        static string DefaultClassFor(string kind) => kind switch
+        {
+            "moto" => "moto_urbana",
+            "ape" => "ape",
+            "trattore" => "trattore",
+            "furgone" => "furgone",
+            "camion" => "camion",
+            "bus" => "bus",
+            _ => "berlina"
+        };
+
+        static VehicleSpec FromClass(VehicleClassSpec c, string fallbackKind)
+        {
+            return new VehicleSpec
+            {
+                kind = string.IsNullOrEmpty(c.tipo) ? fallbackKind : c.tipo,
+                size = c.size != null && c.size.Length >= 3 ? new Vector3(c.size[0], c.size[1], c.size[2]) : new Vector3(1.75f, 1.45f, 4.1f),
+                seat = c.seat != null && c.seat.Length >= 3 ? new Vector3(c.seat[0], c.seat[1], c.seat[2]) : new Vector3(-0.38f, 0.35f, 0f),
+                mass = c.mass > 0f ? c.mass : 1180f,
+                torque = c.torque > 0f ? c.torque : 2500f,
+                maxSpeed = c.maxSpeed > 0f ? c.maxSpeed : 43f,
+                steer = c.steer > 0f ? c.steer : 33f,
+                wheelRadius = c.wheelRadius > 0f ? c.wheelRadius : 0.32f,
+                fwdGrip = c.fwdGrip > 0f ? c.fwdGrip : 1.55f,
+                sideGrip = c.sideGrip > 0f ? c.sideGrip : 1.85f,
+                showsDriver = c.showsDriver
+            };
+        }
+
+        static VehicleSpec FallbackFor(string kind)
+        {
             switch (kind)
             {
                 case "moto":
-                {
-                    bool sport = model == 521 || model == 522 || model == 581 || model == 461 || model == 463 || model == 586 || model == 468;
-                    return new VehicleSpec
-                    {
-                        kind = kind, size = new Vector3(0.8f, 1.1f, 2f), mass = sport ? 210 : 185,
-                        torque = sport ? 680 : 420, maxSpeed = sport ? 50 : 29, steer = 32, wheelRadius = 0.3f,
-                        fwdGrip = sport ? 2.1f : 1.4f, sideGrip = 2.0f,
-                        seat = new Vector3(0, 0.38f, -0.28f), showsDriver = true
-                    };
-                }
+                    return new VehicleSpec { kind = kind, size = new Vector3(0.8f, 1.1f, 2f), mass = 185, torque = 420, maxSpeed = 29, steer = 32, wheelRadius = 0.3f, fwdGrip = 1.4f, sideGrip = 2.0f, seat = new Vector3(0, 0.38f, -0.28f), showsDriver = true };
                 case "ape":
                     return new VehicleSpec { kind = kind, size = new Vector3(1.3f, 1.7f, 3f), mass = 460, torque = 520, maxSpeed = 20, steer = 34, wheelRadius = 0.25f, fwdGrip = 1.3f, sideGrip = 1.8f, seat = new Vector3(0, 0.25f, 0.55f) };
                 case "trattore":
@@ -416,24 +459,7 @@ namespace Salento.Core
                 case "bus":
                     return new VehicleSpec { kind = kind, size = new Vector3(2.5f, 3.1f, 11f), mass = 8200, torque = 10200, maxSpeed = 28, steer = 26, wheelRadius = 0.5f, fwdGrip = 1.65f, sideGrip = 1.8f, seat = new Vector3(-0.7f, 0.9f, 4.6f) };
                 default:
-                {
-                    // Differenziato per classe: utilitaria, berlina, sportiva italiana, super-berlina
-                    bool superCar = model == 580;
-                    bool limo = model == 409;
-                    bool sport = model == 516 || model == 405 || model == 551 || model == 540 || model == 466 || model == 566;
-                    bool compact = model == 410 || model == 436 || model == 547;
-                    float mass = superCar ? 1420 : limo ? 1950 : compact ? 920 : 1180;
-                    float torque = superCar ? 4800 : limo ? 3600 : sport ? 3600 : compact ? 1650 : 2500;
-                    float maxSpeed = superCar ? 60 : limo ? 48 : sport ? 52 : compact ? 35 : 43;
-                    float fwdGrip = superCar ? 2.5f : limo ? 1.85f : sport ? 2.0f : compact ? 1.25f : 1.55f;
-                    float sideGrip = superCar ? 2.3f : sport ? 2.05f : 1.85f;
-                    return new VehicleSpec
-                    {
-                        kind = "auto", size = new Vector3(1.75f, 1.45f, 4.1f), mass = mass,
-                        torque = torque, maxSpeed = maxSpeed, steer = 33, wheelRadius = 0.32f, fwdGrip = fwdGrip, sideGrip = sideGrip,
-                        seat = new Vector3(-0.38f, 0.35f, 0f)
-                    };
-                }
+                    return new VehicleSpec { kind = "auto", size = new Vector3(1.75f, 1.45f, 4.1f), mass = 1180, torque = 2500, maxSpeed = 43, steer = 33, wheelRadius = 0.32f, fwdGrip = 1.55f, sideGrip = 1.85f, seat = new Vector3(-0.38f, 0.35f, 0f) };
             }
         }
     }

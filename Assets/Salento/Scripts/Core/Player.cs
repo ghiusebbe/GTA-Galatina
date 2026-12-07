@@ -61,7 +61,9 @@ namespace Salento.Core
             Vector3 f = cam.transform.forward; f.y = 0; f.Normalize();
             Vector3 r = cam.transform.right; r.y = 0; r.Normalize();
             m_ped.Movement = f * Input.GetAxis("Vertical") + r * Input.GetAxis("Horizontal");
+            if (Input.GetKeyDown(KeyCode.C)) m_ped.IsCrouching = !m_ped.IsCrouching;
             m_ped.IsRunOn = Input.GetKey(KeyCode.LeftShift);
+            if (m_ped.IsRunOn) m_ped.IsCrouching = false;
             HandleWeaponSwitch();
 
             bool aiming = Input.GetMouseButton(1);

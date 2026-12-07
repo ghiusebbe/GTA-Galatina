@@ -6,9 +6,8 @@ using UnityEngine;
 namespace Salento.World
 {
     /// <summary>
-    /// Traffico: auto guidate dall'IA lungo la rete stradale (vie vere dei paesi + statali/provinciali).
-    /// Nascono fuori vista attorno al giocatore e spariscono quando sono lontane.
-    /// Le auto usano la stessa fisica del giocatore (Core/Car.cs): acceleratore e sterzo.
+    /// Gestore del traffico stradale: genera e rimuove auto guidate da VehicleAI lungo la rete stradale
+    /// (vie vere dei paesi + statali/provinciali) con guidatori e personalità randomizzati.
     /// </summary>
     public class TrafficManager : MonoBehaviour
     {
@@ -66,10 +65,10 @@ namespace Salento.World
                 var edge = node.edges[m_rng.Next(node.edges.Count)];
                 Vector3 dir = net.nodes[edge.to].pos - node.pos;
                 dir.y = 0;
-                if (dir.sqrMagnitude < 1f) continue;
+                if (dir.sqrMagnitude < 4f) continue;
                 Vector3 right = Vector3.Cross(Vector3.up, dir.normalized);
-                Vector3 pos = node.pos + right * TrafficDriver.LaneOffset(edge.width) + Vector3.up * 0.8f;
-                if (Physics.CheckBox(pos + Vector3.up * 0.6f, new Vector3(1.5f, 0.8f, 3f), Quaternion.LookRotation(dir), ~0, QueryTriggerInteraction.Ignore))
+                Vector3 pos = node.pos + right * VehicleAI.LaneOffset(edge.width) + Vector3.up * 0.8f;
+                if (Physics.CheckBox(pos + Vector3.up * 0.6f, new Vector3(1.5f, 0.8f, 3.2f), Quaternion.LookRotation(dir), ~0, QueryTriggerInteraction.Ignore))
                     continue;
 
                 try
@@ -77,12 +76,13 @@ namespace Salento.World
                     int model = VehicleCatalog.RandomParkedModel(m_rng, 410);
                     var v = Car.Create(model, pos, Quaternion.LookRotation(dir));
 
-                    var driver = Ped.Spawn(driverModels[m_rng.Next(driverModels.Length)], pos + right * 3f, Quaternion.identity);
+                    int driverModel = CharacterCatalog.PickDriverModel(m_rng, driverModels);
+                    var driver = Ped.Spawn(driverModel, pos + right * 3f, Quaternion.identity, m_rng.Next());
                     driver.EnterVehicle(v);
 
-                    var ai = v.gameObject.AddComponent<TrafficDriver>();
-                    ai.Init(net, from, edge.to, driver);
-                    m_cars.Add(ai);
+                    var td = v.gameObject.AddComponent<TrafficDriver>();
+                    td.Init(net, from, edge.to, driver, VehicleAI.DriverProfile.Random(m_rng), m_rng.Next());
+                    m_cars.Add(td);
                 }
                 catch (System.Exception e)
                 {
@@ -101,146 +101,35 @@ namespace Salento.World
         }
     }
 
-    /// <summary>Guidatore IA di un'auto del traffico.</summary>
+    /// <summary>
+    /// Wrapper retrocompatibile del traffico civile: delega tutta la guida al componente modulare VehicleAI.
+    /// </summary>
     public class TrafficDriver : MonoBehaviour
     {
-        public Car Vehicle { get; private set; }
-        RoadNetwork m_net;
-        int m_prev, m_cur;
-        float m_speed = 8f, m_width = 7f;
-        Ped m_driver;
-        Rigidbody m_rb;
-        float m_lastHealth;
-        bool m_panic;
-        float m_blockedSince = -1f;
-        float m_stuckSince = -1f;
+        public Car Vehicle => AI != null ? AI.Vehicle : GetComponent<Car>();
+        public VehicleAI AI { get; private set; }
 
-        public static float LaneOffset(float roadWidth) => Mathf.Clamp(roadWidth * 0.25f, 1.2f, 3f);
+        public static float LaneOffset(float roadWidth) => VehicleAI.LaneOffset(roadWidth);
 
         public void Init(RoadNetwork net, int from, int to, Ped driver)
+            => Init(net, from, to, driver, VehicleAI.DriverProfile.Default, 0);
+
+        public void Init(RoadNetwork net, int from, int to, Ped driver, VehicleAI.DriverProfile profile, int seed)
         {
-            m_net = net;
-            m_prev = from;
-            m_cur = to;
-            m_driver = driver;
-            Vehicle = GetComponent<Car>();
-            m_rb = Vehicle != null ? Vehicle.RigidBody : null;
-            m_lastHealth = Vehicle != null ? Vehicle.Health : 0f;
-            ReadEdge();
+            AI = GetComponent<VehicleAI>() ?? gameObject.AddComponent<VehicleAI>();
+            AI.InitTraffic(net, from, to, driver, profile, seed);
         }
 
-        void ReadEdge()
-        {
-            foreach (var e in m_net.nodes[m_prev].edges)
-                if (e.to == m_cur) { m_speed = e.speed; m_width = e.width; return; }
-        }
-
-        /// <summary>Il giocatore ha preso l'auto: l'IA smette di guidare.</summary>
         public void Release()
         {
-            if (m_driver != null && !m_driver.IsInVehicle) Destroy(m_driver.gameObject, 30f); // il guidatore buttato fuori se ne va
+            if (AI != null) AI.Release();
             Destroy(this);
         }
 
         public void DestroyCar()
         {
-            if (m_driver != null) Destroy(m_driver.gameObject);
-            if (Vehicle != null) Destroy(Vehicle.gameObject);
-        }
-
-        void SetInput(float acc, float steer, bool brake)
-        {
-            Vehicle.accelerator = acc; Vehicle.steering = steer; Vehicle.handBrake = brake;
-        }
-
-        void FixedUpdate()
-        {
-            if (Vehicle == null || m_net == null) return;
-
-            // colpita o senza guidatore: si ferma e resta lì (un incidente, un pistolero...)
-            if (Vehicle.Health < m_lastHealth - 1f) m_panic = true;
-            m_lastHealth = Vehicle.Health;
-            if (m_panic || m_driver == null || m_driver.CurrentVehicle != Vehicle)
-            {
-                SetInput(0f, 0f, true);
-                return;
-            }
-
-            Vector3 pos = transform.position; pos.y = 0;
-            var from = m_net.nodes[m_prev];
-            var to = m_net.nodes[m_cur];
-            Vector3 seg = to.pos - from.pos; seg.y = 0;
-            Vector3 segDir = seg.sqrMagnitude > 0.01f ? seg.normalized : transform.forward;
-            Vector3 right = Vector3.Cross(Vector3.up, segDir);
-            Vector3 target = to.pos + right * LaneOffset(m_width);
-
-            if ((target - pos).magnitude < Mathf.Max(5f, m_speed * 0.6f))
-            {
-                Advance();
-                return;
-            }
-
-            // sterzo verso il punto
-            Vector3 fwd = transform.forward; fwd.y = 0; fwd.Normalize();
-            Vector3 toTarget = target - pos;
-            float angle = Vector3.SignedAngle(fwd, toTarget, Vector3.up);
-            float steer = Mathf.Clamp(angle / 35f, -1f, 1f);
-
-            // velocità: più piano in curva e vicino a un incrocio stretto
-            float targetSpeed = m_speed;
-            if (Mathf.Abs(angle) > 30f) targetSpeed *= 0.45f;
-            if (toTarget.magnitude < 25f && to.edges.Count > 2) targetSpeed = Mathf.Min(targetSpeed, 6f);
-
-            float speed = Vector3.Dot(m_rb != null ? m_rb.linearVelocity : Vector3.zero, transform.forward);
-
-            // ostacoli davanti: auto, persone, il giocatore
-            float look = 4f + Mathf.Max(0f, speed) * 1.4f;
-            if (Physics.BoxCast(transform.position + Vector3.up * 0.9f + fwd * 2.6f, new Vector3(0.9f, 0.5f, 0.4f), fwd,
-                    out RaycastHit hit, Quaternion.LookRotation(fwd), look, ~0, QueryTriggerInteraction.Ignore))
-            {
-                bool movingThing = (hit.rigidbody != null && hit.rigidbody != m_rb) || hit.collider.GetComponentInParent<Ped>() != null;
-                if (movingThing)
-                {
-                    if (m_blockedSince < 0) m_blockedSince = Time.time;
-                    // dopo qualche secondo prova a passare piano (evita i blocchi fra due auto dell'IA)
-                    bool otherIsTraffic = hit.collider.GetComponentInParent<TrafficDriver>() != null;
-                    targetSpeed = otherIsTraffic && Time.time - m_blockedSince > 6f ? 2f : 0f;
-                }
-            }
-            else m_blockedSince = -1f;
-
-            float acc = Mathf.Clamp((targetSpeed - speed) * 0.3f, -1f, 1f);
-            bool handBrake = targetSpeed <= 0.01f && speed < 1.5f;
-            SetInput(acc, steer, handBrake);
-
-            // incastrata (contro un muro, ribaltata...): per un po' riprova, poi si arrende
-            if (speed < 0.5f && targetSpeed > 1f)
-            {
-                if (m_stuckSince < 0) m_stuckSince = Time.time;
-                if (Time.time - m_stuckSince > 20f) m_panic = true;
-            }
-            else m_stuckSince = -1f;
-        }
-
-        void Advance()
-        {
-            var node = m_net.nodes[m_cur];
-            int next = -1;
-            int options = 0;
-            foreach (var e in node.edges) if (e.to != m_prev) options++;
-            if (options == 0) next = m_prev; // vicolo cieco: inversione
-            else
-            {
-                int pick = Random.Range(0, options);
-                foreach (var e in node.edges)
-                {
-                    if (e.to == m_prev) continue;
-                    if (pick-- == 0) { next = e.to; break; }
-                }
-            }
-            m_prev = m_cur;
-            m_cur = next;
-            ReadEdge();
+            if (AI != null) AI.DestroyCar();
+            else Destroy(gameObject);
         }
     }
 }

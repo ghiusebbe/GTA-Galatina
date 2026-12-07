@@ -1,16 +1,32 @@
 # Mette un personaggio sullo scheletro e le animazioni CC0 della Universal Animation Library di Quaternius.
 # Personaggi: MPFB (Tools/persona_mpfb.py, rig "game_engine") oppure Microsoft Rocketbox (MIT, scheletro Biped
 # "Bip01 ...": aprire prima l'FBX in Blender e salvarlo in .blend).
-# Uso: blender -b <personaggio.blend> --python Tools/rig_ual.py -- <AnimationLibrary_Godot_Standard.glb> <out.fbx|.blend> [Anim1,Anim2,...]
+# Uso: blender -b <personaggio.blend> --python Tools/rig_ual.py -- <AnimationLibrary_Godot_Standard.glb> <out.fbx|.blend> [Anim1,Anim2,...] [--solo-mesh] [--tex-size 512]
+#   --solo-mesh     esporta solo mesh + armatura UAL senza duplicare le clip nell'FBX (~500 KB invece di ~11 MB!)
+#   --tex-size N    lato massimo texture pelle/vestiti (default: 1024 pelle, 512 vestiti)
 # 1) il corpo MPFB (in A-pose) viene messo nella T-pose di Quaternius e la posa diventa la forma di riposo;
 # 2) lo scheletro Quaternius si sposta sulle articolazioni del personaggio (stesso orientamento delle ossa,
 #    cosi' le animazioni valgono senza ritoccarle); 3) i pesi di MPFB passano alle ossa omonime di Quaternius.
 import bpy, sys, os
 from mathutils import Matrix
 
-a = sys.argv[sys.argv.index("--") + 1:]
-ual, out = a[0], a[1]
-anims = a[2].split(",") if len(a) > 2 else []
+raw_args = sys.argv[sys.argv.index("--") + 1:]
+solo_mesh = "--solo-mesh" in raw_args
+tex_override = None
+pos_args = []
+i = 0
+while i < len(raw_args):
+    if raw_args[i] == "--solo-mesh":
+        i += 1
+    elif raw_args[i] == "--tex-size" and i + 1 < len(raw_args):
+        tex_override = int(raw_args[i + 1])
+        i += 2
+    else:
+        pos_args.append(raw_args[i])
+        i += 1
+
+ual, out = pos_args[0], pos_args[1]
+anims = pos_args[2].split(",") if len(pos_args) > 2 else []
 
 MAPPA = {"Root": "root", "pelvis": "DEF-hips", "spine_01": "DEF-spine.001", "spine_02": "DEF-spine.002",
          "spine_03": "DEF-spine.003", "neck_01": "DEF-neck", "head": "DEF-head"}
@@ -151,13 +167,19 @@ bpy.ops.object.join()
 bpy.data.objects.remove(K)
 corpo.name = os.path.splitext(os.path.basename(out))[0]; U.name = "Armature"
 
-# animazioni: tracce NLA per l'export (tutte se non le scegli)
-for act in bpy.data.actions: act.use_fake_user = True
-scelte = anims or sorted(x.name for x in bpy.data.actions if x.name != "A_TPose")
-for an in scelte:
-    act = bpy.data.actions[an]
-    tr = U.animation_data.nla_tracks.new(); tr.name = an; tr.strips.new(an, int(act.frame_range[0]), act)  # in FBX diventa "an.001": lo toglie PersonaAnimator
-print("triangoli", sum(len(p.vertices) - 2 for p in corpo.data.polygons), "animazioni", len(scelte))
+# animazioni: tracce NLA per l'export (saltate se --solo-mesh, cosi' l'FBX pesa ~500 KB e usa le clip condivise)
+if solo_mesh:
+    for tr in list(U.animation_data.nla_tracks):
+        U.animation_data.nla_tracks.remove(tr)
+    U.animation_data.action = None
+    scelte = []
+else:
+    for act in bpy.data.actions: act.use_fake_user = True
+    scelte = anims or sorted(x.name for x in bpy.data.actions if x.name != "A_TPose")
+    for an in scelte:
+        act = bpy.data.actions[an]
+        tr = U.animation_data.nla_tracks.new(); tr.name = an; tr.strips.new(an, int(act.frame_range[0]), act)  # in FBX diventa "an.001": lo toglie PersonaAnimator
+print("triangoli", sum(len(p.vertices) - 2 for p in corpo.data.polygons), "animazioni", len(scelte), "(solo-mesh)" if solo_mesh else "")
 
 # l'FBX porta solo una texture attaccata direttamente al Base Color: salta i nodi di MakeSkin
 for mat in corpo.data.materials:
@@ -169,7 +191,7 @@ for mat in corpo.data.materials:
             mat.node_tree.links.new(l[0].from_node.outputs[0], bsdf.inputs["Base Color"]); break
         if l: coda += list(l[0].from_node.inputs)
 
-# texture leggere per Unity: 512 px i vestiti, 1024 la pelle (il viso si vede da vicino)
+# texture leggere per Unity: 512 px i vestiti, 1024 la pelle (o --tex-size per la folla)
 def nome_file(im):
     """Nome dal file d'origine (m027_head_color) se c'e', se no dal datablock (\"Map #0\" non dice niente)."""
     f = os.path.splitext(os.path.basename(im.filepath_raw.replace("\\", "/")))[0]
@@ -177,7 +199,8 @@ def nome_file(im):
 
 for im in bpy.data.images:
     if im.size[0] == 0: continue
-    lato = 1024 if any(k in nome_file(im).lower() for k in ("skin", "male_diffuse", "body", "head")) else 512
+    default_lato = 1024 if any(k in nome_file(im).lower() for k in ("skin", "male_diffuse", "body", "head")) else 512
+    lato = min(default_lato, tex_override) if tex_override else default_lato
     if max(im.size) > lato: im.scale(lato, lato); im.pack()
 
 if out.endswith(".blend"):
@@ -198,8 +221,8 @@ else:
         nome = re.sub(r"[^A-Za-z0-9_.-]", "_", re.sub(r"\.png(\.\d+)?$", "", nome_file(im), flags=re.I)) + ".png"
         f = os.path.join(cartella, nome); im.file_format = "PNG"; im.save(filepath=f); im.filepath_raw = f
     bpy.ops.object.select_all(action='DESELECT'); U.select_set(True); corpo.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=out, use_selection=True, add_leaf_bones=False, bake_anim=True,
-                             bake_anim_use_nla_strips=True, bake_anim_use_all_actions=False,
-                             bake_anim_force_startend_keying=True, path_mode='RELATIVE', embed_textures=False,
+    bpy.ops.export_scene.fbx(filepath=out, use_selection=True, add_leaf_bones=False, bake_anim=not solo_mesh,
+                             bake_anim_use_nla_strips=not solo_mesh, bake_anim_use_all_actions=False,
+                             bake_anim_force_startend_keying=not solo_mesh, path_mode='RELATIVE', embed_textures=False,
                              armature_nodetype='NULL', apply_scale_options='FBX_SCALE_UNITS')
 print("salvato", out)

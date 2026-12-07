@@ -1,0 +1,30 @@
+{
+  "note": "Ricetta open source per generare tutto il cast e la folla del Salento da Microsoft Rocketbox (licenza MIT) + Quaternius UAL (CC0) con la stessa qualita' di Uccio, esportando FBX leggeri (--solo-mesh) senza duplicare le animazioni.",
+  "uso": "blender -b --python Tools/genera_folla_rocketbox.py -- --rocketbox <path_clone_rocketbox> --ual <path_UAL.glb> [--solo id1,id2] [--con-anim]",
+  "personaggi": [
+    { "id": "zio_cosimo",      "testa": "Adults/Male_Adult_09",    "corpo": "Professions/Chef_Male_01",     "texSize": 512, "note": "Zio Cosimo, pasticciere in Piazza San Pietro" },
+    { "id": "nonna_tetta",     "testa": "Adults/Female_Adult_14",  "corpo": "Adults/Female_Adult_14",       "texSize": 512, "note": "Nonna Tetta, anziana di Galatina" },
+    { "id": "ninetta",         "testa": "Adults/Female_Adult_08",  "corpo": "Adults/Female_Adult_05",       "texSize": 512, "note": "Ninetta, giornalista di Radio Grecia" },
+    { "id": "padre_vito",      "testa": "Adults/Male_Adult_12",    "corpo": "Professions/Business_Male_04", "texSize": 512, "note": "Padre Vito (veste scura)" },
+    { "id": "don_mimmo",       "testa": "Adults/Male_Adult_15",    "corpo": "Professions/Construction_Male_01", "texSize": 512, "note": "Don Mimmo all'Officina" },
+    { "id": "gino",            "testa": "Adults/Male_Adult_06",    "corpo": "Adults/Male_Adult_03",         "texSize": 512, "note": "Gino Lu Barista" },
+    { "id": "spada",           "testa": "Adults/Male_Adult_17",    "corpo": "Professions/Business_Male_01", "texSize": 512, "note": "Ottavio Spada, il Ragno" },
+    { "id": "carrozzo",        "testa": "Adults/Male_Adult_11",    "corpo": "Professions/Business_Male_03", "texSize": 512, "note": "Avv. Carrozzo / Ing. Marra" },
+    { "id": "greco",           "testa": "Adults/Male_Adult_10",    "corpo": "Professions/Police_Male_01",   "texSize": 512, "note": "Maresciallo Greco" },
+    { "id": "scarpone",        "testa": "Adults/Male_Adult_19",    "corpo": "Adults/Male_Adult_18",         "texSize": 512, "note": "Rocco Lu Scarpone" },
+    { "id": "scagnozzo_01",    "testa": "Adults/Male_Adult_16",    "corpo": "Adults/Male_Adult_07",         "texSize": 512, "note": "Scagnozzo Li Fiacchi 1" },
+    { "id": "scagnozzo_02",    "testa": "Adults/Male_Adult_13",    "corpo": "Adults/Male_Adult_04",         "texSize": 512, "note": "Scagnozzo Li Fiacchi 2" },
+    { "id": "scagnozzo_03",    "testa": "Adults/Male_Adult_21",    "corpo": "Adults/Male_Adult_14",         "texSize": 512, "note": "Scagnozzo Li Fiacchi 3" },
+    { "id": "pescatore_01",    "testa": "Adults/Male_Adult_18",    "corpo": "Adults/Male_Adult_08",         "texSize": 512, "note": "Pescatore di Gallipoli" },
+    { "id": "folla_uomo_01",   "testa": "Adults/Male_Adult_01",    "corpo": "Adults/Male_Adult_05",         "texSize": 512, "note": "Paesano casual 1" },
+    { "id": "folla_uomo_02",   "testa": "Adults/Male_Adult_02",    "corpo": "Adults/Male_Adult_11",         "texSize": 512, "note": "Giovane salentino" },
+    { "id": "folla_uomo_03",   "testa": "Adults/Male_Adult_04",    "corpo": "Adults/Male_Adult_09",         "texSize": 512, "note": "Paesano camicia" },
+    { "id": "folla_uomo_04",   "testa": "Adults/Male_Adult_08",    "corpo": "Adults/Male_Adult_02",         "texSize": 512, "note": "Paesano polo" },
+    { "id": "folla_donna_01",  "testa": "Adults/Female_Adult_01",  "corpo": "Adults/Female_Adult_03",       "texSize": 512, "note": "Donna salentina 1" },
+    { "id": "folla_donna_02",  "testa": "Adults/Female_Adult_04",  "corpo": "Adults/Female_Adult_07",       "texSize": 512, "note": "Donna estiva / turista" },
+    { "id": "folla_donna_03",  "testa": "Adults/Female_Adult_09",  "corpo": "Adults/Female_Adult_02",       "texSize": 512, "note": "Donna salentina 3" },
+    { "id": "folla_anziano_01","testa": "Adults/Male_Adult_14",    "corpo": "Adults/Male_Adult_12",         "texSize": 512, "note": "Anziano del paese" },
+    { "id": "folla_anziana_01","testa": "Adults/Female_Adult_12",  "corpo": "Adults/Female_Adult_11",       "texSize": 512, "note": "Anziana del paese" },
+    { "id": "folla_elegante_01","testa": "Adults/Male_Adult_05",   "corpo": "Professions/Business_Male_02", "texSize": 512, "note": "Professionista elegante" }
+  ]
+}

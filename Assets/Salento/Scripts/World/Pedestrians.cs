@@ -64,7 +64,8 @@ namespace Salento.World
                 if (Physics.CheckCapsule(pos + Vector3.up * 0.5f, pos + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 try
                 {
-                    var ped = Ped.Spawn(models[m_rng.Next(models.Length)], pos + Vector3.up * 0.1f,
+                    int pedModel = CharacterCatalog.PickPedestrianModel(m_rng, models);
+                    var ped = Ped.Spawn(pedModel, pos + Vector3.up * 0.1f,
                         Quaternion.LookRotation(sw.dir));
                     var walker = ped.gameObject.AddComponent<SalentoWalker>();
                     walker.Init(ped, m_rng.Next());
@@ -131,8 +132,9 @@ namespace Salento.World
             {
                 if (m_dest != null && !fleeing && m_rng.NextDouble() < 0.35)
                 {
-                    // si ferma un po' (a guardare una vetrina, a salutare qualcuno)
+                    // si ferma un po' (a guardare una vetrina o a chiacchierare)
                     m_pauseUntil = Time.time + 3f + (float)m_rng.NextDouble() * 6f;
+                    m_ped.IsTalking = m_rng.NextDouble() < 0.55;
                     m_dest = null;
                     Stand();
                     return;
@@ -140,6 +142,7 @@ namespace Salento.World
                 PickDestination();
             }
 
+            m_ped.IsTalking = false;
             Vector3 dir = m_dest.HasValue ? m_ped.PathDirection(m_dest.Value) : Vector3.zero;
             m_ped.IsWalkOn = !fleeing;
             m_ped.IsRunOn = fleeing;

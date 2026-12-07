@@ -24,21 +24,41 @@ namespace Salento.Core
 
         // input del "cervello"
         public Vector3 Movement;                // direzione nel piano XZ (lunghezza 0..1)
-        public bool IsRunOn, IsWalkOn;
+        public bool IsRunOn, IsWalkOn, IsCrouching, IsTalking;
         public Vector3 Heading;                 // dove guarda (0 = verso il movimento)
 
         public float walkSpeed = 1.6f, runSpeed = 5.5f;
 
         CharacterController m_cc;
         Animator m_anim;
+        readonly HashSet<int> m_animParams = new HashSet<int>();
         int m_visualWeapon = -1;
+        int m_punchCombo;
+        float m_cycleOffset;
         float m_vy, m_nextShot;
         NavMeshPath m_path;
         Vector3 m_pathDest;
         float m_pathTime = -10f;
         int m_corner;
 
-        public static Ped Spawn(int model, Vector3 pos, Quaternion rot)
+        static readonly int P_Speed = Animator.StringToHash("Speed");
+        static readonly int P_CycleOffset = Animator.StringToHash("CycleOffset");
+        static readonly int P_InCar = Animator.StringToHash("InCar");
+        static readonly int P_OnMoto = Animator.StringToHash("OnMoto");
+        static readonly int P_Talking = Animator.StringToHash("Talking");
+        static readonly int P_Crouch = Animator.StringToHash("Crouch");
+        static readonly int P_Dead = Animator.StringToHash("Dead");
+        static readonly int P_Aim = Animator.StringToHash("Aim");
+        static readonly int P_Armed = Animator.StringToHash("Armed");
+        static readonly int P_Punch = Animator.StringToHash("Punch");
+        static readonly int P_PunchIndex = Animator.StringToHash("PunchIndex");
+        static readonly int P_Shoot = Animator.StringToHash("Shoot");
+        static readonly int P_Hit = Animator.StringToHash("Hit");
+        static readonly int P_Interact = Animator.StringToHash("Interact");
+
+        static int s_spawnCounter = 1;
+
+        public static Ped Spawn(int model, Vector3 pos, Quaternion rot, int variantSeed = 0)
         {
             var go = new GameObject("Persona " + model);
             go.transform.SetPositionAndRotation(pos, rot);
@@ -48,7 +68,18 @@ namespace Salento.Core
             ped.m_cc = cc;
             ped.Model = model;
             if (!All.Contains(ped)) All.Add(ped);
-            Looks.Person(model, go.transform);
+            int seed = variantSeed != 0 ? variantSeed : (s_spawnCounter++ * 7919 + model * 31);
+            Looks.Person(model, go.transform, seed, out var profile);
+            if (model != 0 && profile.speedScale > 0.4f)
+            {
+                ped.walkSpeed *= profile.speedScale;
+                ped.runSpeed *= Mathf.Lerp(1f, profile.speedScale, 0.5f);
+            }
+            if (model != 0 && profile.heightScale > 0.5f)
+            {
+                cc.height = 1.75f * profile.heightScale;
+                cc.center = new Vector3(0, cc.height * 0.5f, 0);
+            }
             ped.RefreshAnimator();
             return ped;
         }
@@ -69,15 +100,35 @@ namespace Salento.Core
         public void RefreshAnimator()
         {
             m_anim = null;
+            m_animParams.Clear();
             foreach (var a in GetComponentsInChildren<Animator>())
             {
                 if (a.transform.name == "Aspetto_Old" || a.transform.parent?.name == "Aspetto_Old") continue;
                 if (a.runtimeAnimatorController != null) { m_anim = a; break; }
             }
-            if (m_anim != null && IsInVehicle) m_anim.SetBool("InCar", true);
+            if (m_anim != null)
+            {
+                foreach (var p in m_anim.parameters) m_animParams.Add(p.nameHash);
+                if (m_cycleOffset <= 0f) m_cycleOffset = Random.value;
+                SetAnimFloat(P_CycleOffset, m_cycleOffset);
+                if (Model != 0) m_anim.speed = Mathf.Clamp(walkSpeed / 1.6f, 0.85f, 1.15f);
+                if (IsInVehicle)
+                {
+                    SetAnimBool(P_InCar, true);
+                    SetAnimBool(P_OnMoto, CurrentVehicle != null && CurrentVehicle.ShowsDriver);
+                }
+                if (IsDead) SetAnimBool(P_Dead, true);
+            }
             m_visualWeapon = -1;
             SyncWeaponVisual();
         }
+
+        public void TriggerInteract() => SetAnimTrigger(P_Interact);
+
+        void SetAnimBool(int hash, bool val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetBool(hash, val); }
+        void SetAnimFloat(int hash, float val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetFloat(hash, val); }
+        void SetAnimInt(int hash, int val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetInteger(hash, val); }
+        void SetAnimTrigger(int hash) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetTrigger(hash); }
 
         public void SyncWeaponVisual()
         {
@@ -98,7 +149,13 @@ namespace Salento.Core
             if (IsDead || IsInVehicle) return;
 
             Vector3 move = Vector3.ClampMagnitude(new Vector3(Movement.x, 0, Movement.z), 1f);
-            float speed = move.sqrMagnitude < 0.01f ? 0f : IsRunOn ? runSpeed : walkSpeed * (IsWalkOn ? 1f : 1.6f);
+            bool armed = Weapons.IsFirearm(Weapon);
+            bool aiming = Heading.sqrMagnitude > 0.01f && armed;
+            float speed = move.sqrMagnitude < 0.01f ? 0f
+                : IsCrouching ? walkSpeed * 0.95f
+                : aiming ? walkSpeed * 1.25f
+                : IsRunOn ? runSpeed
+                : walkSpeed * (IsWalkOn ? 1f : 1.6f);
             m_vy = m_cc.isGrounded ? -1f : m_vy + Physics.gravity.y * Time.deltaTime;
             m_cc.Move((move * speed + Vector3.up * m_vy) * Time.deltaTime);
 
@@ -109,8 +166,11 @@ namespace Salento.Core
 
             if (m_anim != null)
             {
-                m_anim.SetFloat("Speed", speed * move.magnitude, 0.1f, Time.deltaTime);
-                m_anim.SetBool("Aim", Heading.sqrMagnitude > 0.01f && Weapons.Get(Weapon).range > 3f);
+                if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, speed * move.magnitude, 0.1f, Time.deltaTime);
+                SetAnimBool(P_Aim, aiming);
+                SetAnimBool(P_Armed, armed);
+                SetAnimBool(P_Crouch, IsCrouching);
+                SetAnimBool(P_Talking, IsTalking && speed < 0.1f);
             }
         }
 
@@ -142,14 +202,29 @@ namespace Salento.Core
         {
             if (IsDead) return;
             Health -= amount;
-            if (Health > 0) return;
+            if (Health > 0)
+            {
+                SetAnimTrigger(P_Hit);
+                return;
+            }
             Health = 0;
             if (IsInVehicle) ExitVehicle();
             Movement = Vector3.zero;
+            IsTalking = false;
+            IsCrouching = false;
             if (m_cc != null) m_cc.enabled = false;
-            if (m_anim != null) m_anim.enabled = false;   // si ferma la posa e cade di lato
-            transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0); // a terra
-            transform.position += Vector3.up * 0.3f;
+            if (m_anim != null && m_animParams.Contains(P_Dead))
+            {
+                SetAnimBool(P_Aim, false);
+                SetAnimBool(P_Armed, false);
+                SetAnimBool(P_Dead, true);
+            }
+            else
+            {
+                if (m_anim != null) m_anim.enabled = false;   // fallback legacy senza clip Death01
+                transform.rotation = Quaternion.Euler(-90f, transform.eulerAngles.y, 0);
+                transform.position += Vector3.up * 0.3f;
+            }
             if (this != Instance) Destroy(gameObject, 30f);
         }
 
@@ -177,7 +252,9 @@ namespace Salento.Core
             // 1) Corpo a corpo (Pugni, Mazza): colpisce in modo affidabile chiunque sia nel cono frontale
             if (!w.IsFirearm)
             {
-                if (m_anim != null) m_anim.SetTrigger("Punch");
+                SetAnimInt(P_PunchIndex, m_punchCombo);
+                m_punchCombo = 1 - m_punchCombo;
+                SetAnimTrigger(P_Punch);
                 Ped bestPed = null;
                 float bestDist = w.range + 0.55f;
                 Vector3 fwd = flatDir.sqrMagnitude > 0.001f ? flatDir.normalized : transform.forward;
@@ -211,6 +288,7 @@ namespace Salento.Core
             }
 
             // 2) Armi da fuoco (Pistola, Doppietta, Mitraglietta, Fucile da caccia)
+            SetAnimTrigger(P_Shoot);
             Weapons.MuzzleFlash(from + transform.right * 0.14f, dir);
             int pellets = Mathf.Max(1, w.pellets);
             bool playerHitAny = false, playerKilledAny = false;
@@ -293,7 +371,10 @@ namespace Salento.Core
             transform.localPosition = car.Seat;
             transform.localRotation = Quaternion.identity;
             SetVisible(car.ShowsDriver);
-            if (m_anim != null) m_anim.SetBool("InCar", true);
+            IsTalking = false;
+            IsCrouching = false;
+            SetAnimBool(P_OnMoto, car.ShowsDriver);
+            SetAnimBool(P_InCar, true);
         }
 
         public void ExitVehicle()
@@ -309,7 +390,8 @@ namespace Salento.Core
             transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
             if (m_cc != null) m_cc.enabled = !IsDead;
             SetVisible(true);
-            if (m_anim != null) m_anim.SetBool("InCar", false);
+            SetAnimBool(P_OnMoto, false);
+            SetAnimBool(P_InCar, false);
         }
 
         static Vector3 FindSafeExitPosition(Car car)
