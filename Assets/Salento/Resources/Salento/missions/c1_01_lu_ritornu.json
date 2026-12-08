@@ -18,6 +18,14 @@
       "minute": 30
     },
     {
+      "type": "spawnVehicle",
+      "tag": "auto_uccio",
+      "poi": "galatina_stazione",
+      "model": 410,
+      "heading": 90,
+      "offset": { "x": 6, "y": -4 }
+    },
+    {
       "type": "dialogue",
       "lines": [
         {

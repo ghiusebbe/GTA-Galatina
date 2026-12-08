@@ -377,6 +377,28 @@ def render_anteprima(nome, distanza=None, altezza_camera=None, larga=False):
 CARTELLA_PROPS = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento", "Props")
 
 
+def _parte_con_uv(bm, mi):
+    """Come in esporta_prop, ma un vertice per ogni coppia (vertice, uv): le cuciture UV restano nette."""
+    uv_layer = bm.loops.layers.uv.active
+    v, n, uv, t, indice = [], [], [], [], {}
+    bm.verts.index_update()
+    bm.faces.index_update()
+    for f in bm.faces:
+        ids = []
+        for loop in f.loops:
+            co, no = loop.vert.co, (loop.vert.normal if f.smooth else f.normal)
+            u = loop[uv_layer].uv if uv_layer else (0.0, 0.0)
+            k = (loop.vert.index, round(u[0], 4), round(u[1], 4), "s" if f.smooth else f.index)
+            if k not in indice:
+                indice[k] = len(v) // 3
+                v += [round(co.x, 3), round(co.z, 3), round(co.y, 3)]
+                n += [round(no.x, 3), round(no.z, 3), round(no.y, 3)]
+                uv += [round(u[0], 4), round(u[1], 4)]
+            ids.append(indice[k])
+        t += [ids[0], ids[2], ids[1]]
+    return {"m": mi, "v": v, "n": n, "uv": uv, "t": t}
+
+
 def esporta_prop(nome):
     """
     Esporta la scena come "oggetto ripetuto" in JSON leggero (Resources/Salento/Props/<nome>.json):
@@ -402,6 +424,14 @@ def esporta_prop(nome):
                 return 12.92 * v if v <= 0.0031308 else 1.055 * (v ** (1 / 2.4)) - 0.055
             materiali.append({"name": nome_mat, "color": [round(to_srgb(c[0]), 4), round(to_srgb(c[1]), 4), round(to_srgb(c[2]), 4)]})
         mi = [m["name"] for m in materiali].index(nome_mat)
+        tex = mat.get("tex") if mat else None
+        if tex:
+            # materiale con texture: colore bianco (la texture dà il colore) e coordinate UV vere
+            materiali[mi]["color"] = [1, 1, 1]
+            materiali[mi]["tex"] = tex
+            parti.append(_parte_con_uv(bm, mi))
+            bm.free()
+            continue
         v, n, t = [], [], []
         for vert in bm.verts:
             # Blender (x, y, z) -> Unity (x, z, y)
@@ -419,3 +449,38 @@ def esporta_prop(nome):
     nv = sum(len(p["v"]) // 3 for p in parti)
     print(f"PROP {percorso} ({nv} vertici)")
     return nv
+
+
+# ---- alberi (tronchi a tubo e chiome a ciuffi), usati da props_campagna.py e alberi_citta.py ----
+def tubo(nome, punti, raggi, mat, lati=6):
+    """Tubo lungo una polilinea, con raggio variabile (tronchi e rami)."""
+    bm = bmesh.new()
+    anelli = []
+    for i, p in enumerate(punti):
+        p = Vector(p)
+        d = (Vector(punti[min(i + 1, len(punti) - 1)]) - Vector(punti[max(i - 1, 0)])).normalized()
+        a = d.orthogonal().normalized()
+        b = d.cross(a).normalized()
+        anello = []
+        for k in range(lati):
+            ang = 2 * math.pi * k / lati
+            anello.append(bm.verts.new(p + (a * math.cos(ang) + b * math.sin(ang)) * raggi[i]))
+        anelli.append(anello)
+    for i in range(len(anelli) - 1):
+        for k in range(lati):
+            bm.faces.new([anelli[i][k], anelli[i][(k + 1) % lati], anelli[i + 1][(k + 1) % lati], anelli[i + 1][k]])
+    bm.faces.new(list(reversed(anelli[0])))
+    bm.faces.new(anelli[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _mesh_da_bmesh(nome, bm, mat)
+
+
+def ciuffo(nome, centro, raggio, mat, rng, schiaccia=0.65, scabro=0.22):
+    """Ciuffo di foglie: icosfera deformata."""
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=1, radius=raggio)
+    for v in bm.verts:
+        v.co *= 1 + rng.uniform(-scabro, scabro)
+        v.co.z *= schiaccia
+    bmesh.ops.translate(bm, vec=centro, verts=bm.verts)
+    return _mesh_da_bmesh(nome, bm, mat)

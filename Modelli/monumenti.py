@@ -1308,20 +1308,22 @@ def pine_tree(px, py, h, seed):
         tube("tronco", pt3(x0, y0, z0), pt3(x1, y1, z1), 0.34 - 0.12 * i / 6, 0.34 - 0.12 * (i + 1) / 6, 7)
 
     tx, ty, tz = px + lean[0], py + lean[1], h * 0.65
+    # cuscino di aghi: cupola schiacciata e un po irregolare (normali vere, non foglio piatto)
+    def cuscino(x, y, z, r):
+        prof = [(r * 0.45 * (1 - math.cos(t)), r * math.sin(t) * rng.uniform(0.9, 1.1))
+                for t in (math.pi * i / 6 for i in range(1, 6))]
+        lathe("chioma_pino", x, -y, z, prof, seg=9)
     # 4 rami principali che reggono l'ombrello
     for k in range(4):
         a = k * math.pi / 2 + rng.uniform(-0.3, 0.3)
         r_b = rng.uniform(1.4, 2.0)
         bx, by, bz = tx + math.cos(a) * r_b, ty + math.sin(a) * r_b, tz + h * 0.16
         tube("tronco", pt3(tx, ty, tz - 0.3), pt3(bx, by, bz), 0.14, 0.08, 5)
-        # cuscino di aghi per ogni ramo
-        lathe("foglie", bx, -by, bz - 0.35, [
-            (0.0, 0.4), (0.35, 1.85), (0.85, 2.05), (1.35, 1.40), (1.65, 0.35)
-        ], seg=10)
-    # calotta superiore centrale dell'ombrello
-    lathe("foglie", tx, -ty, tz + h * 0.14, [
-        (0.0, 0.8), (0.45, 2.75), (1.15, 2.95), (1.85, 2.10), (2.30, 0.60)
-    ], seg=12)
+        # ciuffi di aghi in fondo a ogni ramo e a metà
+        cuscino(bx, by, bz - 0.2, rng.uniform(1.7, 2.1))
+        cuscino((tx + bx) / 2 + rng.uniform(-0.6, 0.6), (ty + by) / 2 + rng.uniform(-0.6, 0.6), bz + 0.15, rng.uniform(1.3, 1.6))
+    # calotta in cima, più bassa e larga
+    cuscino(tx, ty, tz + h * 0.17, 2.4)
 
 
 def galatina_villa():

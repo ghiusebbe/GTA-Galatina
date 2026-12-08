@@ -42,6 +42,7 @@ COLORS = {
     "terra": (0.47, 0.30, 0.19),             # TerraRossa, per le aiuole
     "schiuma": (0.86, 0.93, 0.95),           # getti d'acqua
     "foglie": (0.36, 0.46, 0.27),            # palme a ventaglio: verde grigio
+    "chioma_pino": (0.17, 0.27, 0.13),       # aghi dei pini domestici (come foglie_pino di Tools/modelli/alberi_citta.py)
     "foglie_secche": (0.42, 0.31, 0.18),     # gonna di foglie secche delle Washingtonia
     "tronco": (0.37, 0.31, 0.24),            # Tronco
     "maiolica": (0.86, 0.84, 0.78),          # tegole maiolicate policrome (cupola Guglia di Soleto)

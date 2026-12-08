@@ -12,6 +12,25 @@ namespace Salento.World
         public string kind;
         public string name;
         public float width = 7f;
+        /// <summary>Larghezza del marciapiede per lato (Tools/dettagli_citta.py): 0 = niente, -1 = non misurato.</summary>
+        public float marciapiede = -1f;
+        public List<float> points = new List<float>();
+    }
+
+    /// <summary>Oggetto vero da OSM: albero, lampione, panchina, fontana, fontanella, cestino, monumento, strisce.</summary>
+    [Serializable]
+    public class OsmOggetto
+    {
+        public string kind;
+        public float x, y;
+    }
+
+    /// <summary>Muro, siepe o recinzione (OSM barrier, muri di sostegno DBT).</summary>
+    [Serializable]
+    public class OsmMuro
+    {
+        public string kind;
+        public float height = 1.8f;
         public List<float> points = new List<float>();
     }
 
@@ -44,6 +63,8 @@ namespace Salento.World
         public List<OsmWay> ways = new List<OsmWay>();
         public List<OsmBuilding> buildings = new List<OsmBuilding>();
         public List<OsmArea> areas = new List<OsmArea>();
+        public List<OsmOggetto> oggetti = new List<OsmOggetto>();
+        public List<OsmMuro> muri = new List<OsmMuro>();
         /// <summary>Maschera terra/mare (solo paesi di mare): lato cella in metri, celle per lato, tratti di terra per riga.</summary>
         public float maskCell;
         public int maskSize;
@@ -57,6 +78,15 @@ namespace Salento.World
     /// </summary>
     public static class OsmTownBuilder
     {
+        // arredi da Resources/Salento/Props (lampioni, panchine, vasi da Poly Haven): caricati una volta per materiali
+        static PropLibrary s_lib;
+        static SalentoMaterials s_libMats;
+        internal static PropLibrary Lib(SalentoMaterials mats)
+        {
+            if (s_lib == null || s_libMats != mats) { s_lib = PropLibrary.Load(mats); s_libMats = mats; }
+            return s_lib;
+        }
+
         public static void Build(SalentoWorld world, TownData town, Vector3 center, OsmTownData data,
             MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats, int seed)
         {
@@ -107,7 +137,9 @@ namespace Salento.World
                     // marciapiedi in pietra / lastrico sotto l'asfalto (+1.8 m per lato)
                     Vector3 mid = pts[pts.Count / 2];
                     bool historic = (new Vector2(mid.x, mid.z) - center2).magnitude < radius * 0.52f;
-                    (historic ? mbBasolato : mbLastrico).AddRibbon(pts, way.width + 3.6f, 0.036f);
+                    float marc = way.marciapiede >= 0f ? way.marciapiede : 1.8f;
+                    if (marc > 0f)
+                        (historic ? mbBasolato : mbLastrico).AddRibbon(pts, way.width + 2f * marc, 0.036f);
                 }
                 Material m = isPedestrian ? mats.Basolato
                     : isTrack ? mats.Sterrato : mats.Asfalto;
@@ -155,13 +187,25 @@ namespace Salento.World
                 float distNorm = (c2 - center2).magnitude / radius;
                 float h;
                 if (b.height > 0) h = b.height;
-                else if (isChurch) h = b.kind == "chapel" ? 9f : b.kind == "basilica" ? 20f : 15f;
-                else if (b.levels > 0) h = b.levels * 3.7f;
+                else if (isChurch)
+                {
+                    // altezze realistiche: la basilica principale (~24 m navata), cattedrale/duomo 18 m,
+                    // chiesa normale 15 m, cappella 9 m
+                    h = b.kind == "basilica" || b.kind == "cathedral" ? 24f
+                        : b.kind == "chapel" ? 9f : 15f;
+                }
+                else if (b.levels > 0) h = b.levels * 3.5f;
                 else
                 {
-                    // senza dati: nel centro storico più case a due piani, in periferia quasi tutte a uno
-                    int floors = R() < Mathf.Lerp(0.6f, 0.2f, distNorm) ? 2 : 1;
-                    h = floors * 3.7f + R() * 0.5f;
+                    // centro storico (distNorm < 0.45): 70% due piani, 30% tre piani
+                    // semicentro (< 0.70): 50% due piani
+                    // periferia: 80% un piano
+                    float r = R();
+                    int floors;
+                    if (distNorm < 0.45f)      floors = r < 0.30f ? 3 : r < 0.90f ? 2 : 1;
+                    else if (distNorm < 0.70f)  floors = r < 0.50f ? 2 : 1;
+                    else                        floors = r < 0.20f ? 2 : 1;
+                    h = floors * 3.5f + R() * 0.4f;
                 }
 
                 if (isChurch || isIndustrial)
@@ -170,8 +214,14 @@ namespace Salento.World
                     Extrude(buildings.Get(mat), pts, h, true);
                     if (isChurch)
                     {
+                        // cornicione in pietra leccese su tutte le chiese
                         ExtrudeCornice(props.Get(mats.PietraLeccese), pts, h - 0.18f, 0.28f, 0.24f);
-                        props.Get(mats.PietraLeccese).AddBox(new Vector3(centroid.x, h, centroid.z), new Vector3(1.6f, 2.2f, 0.5f), 0f);
+                        // campanile sopra il centroide: più alto per la basilica
+                        float towerH = b.kind == "basilica" || b.kind == "cathedral" ? 14f : 6f;
+                        float towerW = b.kind == "basilica" || b.kind == "cathedral" ? 2.8f : 1.6f;
+                        props.Get(mats.PietraLeccese).AddBox(
+                            new Vector3(centroid.x, h, centroid.z),
+                            new Vector3(towerW, towerH, towerW * 0.8f), 0f);
                     }
                     else
                     {
@@ -180,11 +230,7 @@ namespace Salento.World
                 }
                 else
                 {
-                    // centro storico: più probabilità di facciate in pietra leccese e ocra
-                    var stile = (distNorm < 0.35f && R() < 0.22f)
-                        ? stili[stili.Length - 1]
-                        : stili[rng.Next(stili.Length)];
-                    BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, distNorm < 0.55f, stile, rng);
+                    BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, distNorm < 0.60f, stili, rng);
                 }
             }
 
@@ -335,7 +381,7 @@ namespace Salento.World
         /// </summary>
         static void BuildSalentoBuilding(SalentoWorld world, MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats,
             Material[] tendeMats, List<Vector3> footprint, Vector3 centroid, float height, bool historic,
-            SalentoMaterials.BuildingStyle stile, System.Random rng)
+            SalentoMaterials.BuildingStyle[] stili, System.Random rng)
         {
             var poly = new List<Vector2>(footprint.Count);
             foreach (var p in footprint) poly.Add(new Vector2(p.x, p.z));
@@ -347,19 +393,26 @@ namespace Salento.World
             if (footprint.Count < 3) return;
             bool ccw = PolygonUtil.SignedArea(poly) > 0;
 
-            const float FloorH = 3.7f;
+            // piani: nei palazzi storici ~4.3 m (piano nobile alto), nelle case recenti ~3.3 m
+            float FloorH = historic ? 4.3f : 3.3f;
             float groundH = Mathf.Min(height, FloorH);
             float upperH = height - groundH;
             int upperFloors = upperH > 1.2f ? Mathf.Max(1, Mathf.RoundToInt(upperH / FloorH)) : 0;
 
-            var mbGround = buildings.Get(stile.Ground);
-            var mbUpper = buildings.Get(stile.Upper);
+            // stili del centro storico o delle case recenti (Resources/Salento/facciate.json)
+            var pool = new List<SalentoMaterials.BuildingStyle>();
+            foreach (var s in stili) if (s.Storico == historic) pool.Add(s);
+            if (pool.Count == 0) pool.AddRange(stili);
+            var stile = pool[rng.Next(pool.Count)];
             var mbPlain = buildings.Get(stile.Plain);
+            var corrente = stile;
+            float floorUp = upperFloors > 0 ? upperH / upperFloors : upperH;
             var mbStone = props.Get(mats.PietraLeccese);
             var mbIron = props.Get(mats.Ferro);
             var mbPot = props.Get(mats.Terracotta);
             var mbLeaf = props.Get(mats.Pino);
             var mbFlower = props.Get(mats.Tenda);
+            var lib = Lib(mats);
 
             for (int i = 0; i < footprint.Count; i++)
             {
@@ -369,38 +422,71 @@ namespace Salento.World
                 float len = edge.magnitude;
                 if (len < 0.05f) continue;
 
-                // piano terra: su lati >= 2.8 m usa la facciata con portone/finestra a campate intere (1 campata = 3.8 m = 0.5 u)
-                if (len >= 2.8f)
+                // un isolato DBT è una fila di case: il lato si divide in tratti di 2-4 campate (3.8 m l'una),
+                // ognuno con la sua facciata; i lati corti restano a intonaco liscio
+                int baysTot = len >= 2.8f ? Mathf.Max(1, Mathf.RoundToInt(len / 3.8f)) : 0;
+                int fatte = 0;
+                do
                 {
-                    int bays = Mathf.Max(1, Mathf.RoundToInt(len / 3.8f));
-                    float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
-                    mbGround.QuadUV(a, a + Vector3.up * groundH, b + Vector3.up * groundH, b,
-                        uOff, uOff + bays * 0.5f, 0f, groundH / FloorH);
-                }
-                else
-                {
-                    mbPlain.QuadUV(a, a + Vector3.up * groundH, b + Vector3.up * groundH, b,
-                        0f, len * 0.25f, 0f, groundH * 0.25f);
-                }
+                    int g = baysTot == 0 ? 0 : Mathf.Min(baysTot - fatte, 2 + rng.Next(3));
+                    if (baysTot - fatte - g == 1) g++;   // niente campata singola avanzata in fondo
+                    Vector3 ca = baysTot == 0 ? a : a + edge * ((float)fatte / baysTot);
+                    Vector3 cb = baysTot == 0 ? b : a + edge * ((float)(fatte + g) / baysTot);
+                    fatte += g;
+                    float clen = (cb - ca).magnitude;
+                    if (baysTot > 0 && rng.NextDouble() < 0.6) corrente = pool[rng.Next(pool.Count)];
+                    var cPlain = buildings.Get(corrente.Plain);
 
-                // piani superiori
-                if (upperH > 0.2f)
-                {
-                    Vector3 a1 = a + Vector3.up * groundH, b1 = b + Vector3.up * groundH;
-                    Vector3 up = Vector3.up * upperH;
-                    if (len >= 2.6f && upperFloors > 0)
+                    // piano terra con portone e finestra (u: 512 px = 1 u = 2 campate)
+                    if (g > 0)
                     {
-                        int bays = Mathf.Max(1, Mathf.RoundToInt(len / 3.8f));
                         float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
-                        mbUpper.QuadUV(a1, a1 + up, b1 + up, b1,
-                            uOff, uOff + bays * 0.5f, 0f, upperFloors);
+                        buildings.Get(corrente.Ground).QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb,
+                            uOff, uOff + g * 0.5f, 0f, groundH / FloorH);
+                        // portoni (centri storici) e serrande (case recenti) sopra quelli dipinti, a u = k + 0.25
+                        if (groundH >= FloorH * 0.95f)
+                        {
+                            Vector3 eDir = edge / len;
+                            Vector3 eOut = Vector3.Cross(Vector3.up, eDir).normalized;
+                            float eYaw = Mathf.Atan2(eOut.x, eOut.z) * Mathf.Rad2Deg;
+                            for (int k = 0; k <= g; k++)
+                            {
+                                float t = (k + 0.25f - uOff) / (g * 0.5f);
+                                if (t <= 0.08f || t >= 0.92f) continue;
+                                Vector3 dp = ca + eDir * (t * clen);
+                                if (world.IsInsidePoiClearance(new Vector2(dp.x, dp.z), 1.5f)) continue;
+                                double r = rng.NextDouble();
+                                if (historic && r < 0.3 && lib.Has("portone"))
+                                    lib.Add("portone", props, props, dp, eYaw, 0.8f);
+                                else if (!historic && r < 0.3 && lib.Has("serranda_1"))
+                                    lib.Add(r < 0.24 ? "serranda_1" : "serranda_2", props, props, dp, eYaw, 1.2f);
+                            }
+                        }
                     }
                     else
+                        cPlain.QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb, 0f, clen * 0.25f, 0f, groundH * 0.25f);
+
+                    // piani superiori: il primo è il piano nobile (metà bassa della texture), gli altri la metà alta
+                    if (upperH > 0.2f)
                     {
-                        mbPlain.QuadUV(a1, a1 + up, b1 + up, b1,
-                            0f, len * 0.25f, 0f, upperH * 0.25f);
+                        if (g > 0 && upperFloors > 0)
+                        {
+                            var mbUp = buildings.Get(corrente.Upper);
+                            float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
+                            for (int f = 0; f < upperFloors; f++)
+                            {
+                                Vector3 y0 = Vector3.up * (groundH + f * floorUp), y1 = Vector3.up * (groundH + (f + 1) * floorUp);
+                                float v0 = f == 0 ? 0f : 0.5f;
+                                mbUp.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, uOff, uOff + g * 0.5f, v0, v0 + 0.5f);
+                            }
+                        }
+                        else
+                        {
+                            Vector3 y0 = Vector3.up * groundH, y1 = Vector3.up * height;
+                            cPlain.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, 0f, clen * 0.25f, 0f, upperH * 0.25f);
+                        }
                     }
-                }
+                } while (fatte < baysTot);
 
                 Vector3 dir = edge / len;
                 Vector3 outward = Vector3.Cross(Vector3.up, dir).normalized;
@@ -432,9 +518,19 @@ namespace Salento.World
                     {
                         Vector3 potPos = mid + dir * (s * 1.65f) + outward * 0.38f;
                         if (world.IsInsidePoiClearance(new Vector2(potPos.x, potPos.z), 1f)) continue;
+                        if (lib.Has("vaso_pianta")) { lib.Add("vaso_pianta", props, props, potPos, (float)rng.NextDouble() * 360f, 0.9f); continue; }
                         mbPot.AddCylinder(potPos, 0.20f, 0.42f, 7, 0.26f);
                         mbLeaf.AddCylinder(potPos + Vector3.up * 0.40f, 0.28f, 0.46f, 7, 0.14f);
                     }
+                }
+
+                // lanterna in ferro a braccio sulle facciate del centro storico, vicino a un angolo
+                // (lontana dalla tenda, che sta al centro del fronte); di notte si accende col vetro caldo
+                if (historic && height >= 4.4f && len >= 6f && rng.NextDouble() < 0.2 && lib.Has("lanterna_muro"))
+                {
+                    Vector3 lp = a + dir * 0.9f + Vector3.up * 2.5f;
+                    if (!world.IsInsidePoiClearance(new Vector2(lp.x, lp.z), 1f))
+                        lib.Add("lanterna_muro", props, props, lp, yaw, 1f);
                 }
 
                 // balcone 3D salentino al primo piano sui fronti principali (pietra leccese + mensole + ringhiera + fioriere)
@@ -478,8 +574,9 @@ namespace Salento.World
                 }
             }
 
-            // tetto piano ("lastrico solare") con texture dedicata e collider
-            var mbRoof = buildings.Get(mats.Lastrico);
+            // tetto piano ("lastrico solare"): cemento, calce bianca o guaina, con collider
+            double rt = rng.NextDouble();
+            var mbRoof = buildings.Get(rt < 0.5 ? mats.Lastrico : rt < 0.82 ? mats.Calce : mats.Get("guaina", new Color(0.47f, 0.46f, 0.44f)));
             int start = mbRoof.vertices.Count;
             foreach (var p in poly)
             {
@@ -493,6 +590,45 @@ namespace Salento.World
             // cornicione aggettante in pietra leccese + parapetto del terrazzo ("pàramu")
             ExtrudeCornice(mbStone, footprint, height - 0.16f, 0.22f, 0.20f);
             Extrude(props.Get(stile.Plain), footprint, 0.55f, false, height + 0.04f);
+
+            // sul terrazzo: cisterna dell'acqua, antenna TV, pannello solare (punti a caso dentro la sagoma)
+            Vector3 RoofSpot()
+            {
+                for (int k = 0; k < 6; k++)
+                {
+                    var c = new Vector2(centroid.x, centroid.z);
+                    var q = Vector2.Lerp(c, poly[rng.Next(poly.Count)], 0.25f + (float)rng.NextDouble() * 0.5f);
+                    if (PolygonUtil.Contains(poly, q)) return new Vector3(q.x, height, q.y);
+                }
+                return new Vector3(centroid.x, height, centroid.z);
+            }
+            float roofArea = Mathf.Abs(PolygonUtil.SignedArea(poly));
+            if (roofArea > 40f)
+            {
+                var mbWhite = props.Get(mats.Faro);
+                if (rng.NextDouble() < 0.45)
+                {
+                    Vector3 tp = RoofSpot();
+                    mbIron.AddBox(tp, new Vector3(1.1f, 0.35f, 1.1f), 0f);
+                    mbWhite.AddCylinder(tp + Vector3.up * 0.35f, 0.6f, 1.2f, 10);
+                }
+                if (rng.NextDouble() < 0.3)
+                {
+                    Vector3 ap = RoofSpot();
+                    mbIron.AddCylinder(ap, 0.03f, 2.6f, 4);
+                    float ay = (float)rng.NextDouble() * 180f;
+                    mbIron.AddBox(ap + Vector3.up * 2.2f, new Vector3(1.2f, 0.03f, 0.03f), ay);
+                    mbIron.AddBox(ap + Vector3.up * 2.45f, new Vector3(0.8f, 0.03f, 0.03f), ay);
+                }
+                if (!historic && rng.NextDouble() < 0.25)
+                {
+                    // pannello solare termico verso sud, col suo serbatoio
+                    Vector3 sp = RoofSpot();
+                    props.Get(mats.Get("pannello_solare", new Color(0.12f, 0.16f, 0.26f), 0.7f)).AddBox(sp + Vector3.up * 0.3f, new Vector3(2f, 0.06f, 1.1f), 0f);
+                    mbIron.AddBox(sp, new Vector3(1.9f, 0.3f, 0.06f), 0f);
+                    mbWhite.AddBox(sp + new Vector3(0f, 0.8f, 0.55f), new Vector3(1.8f, 0.45f, 0.45f), 0f);
+                }
+            }
 
             // camino salentino sul terrazzo (~35% degli edifici)
             if (rng.NextDouble() < 0.35)
@@ -564,6 +700,7 @@ namespace Salento.World
                 for (int i = 0; i < wpts.Count - 1; i++)
                     roadSegs.Add((new Vector2(wpts[i].x, wpts[i].z), new Vector2(wpts[i + 1].x, wpts[i + 1].z), hw));
             }
+            world.TownRoadSegs.AddRange(roadSegs);
 
             bool OnAnyRoad(Vector2 p, float extraMargin)
             {
@@ -591,8 +728,11 @@ namespace Salento.World
                 return false;
             }
 
+            var lib = Lib(mats);
+
             void AddLamp(Vector3 p)
             {
+                if (lib.Has("lampione")) { lib.Add("lampione", props, props, p, (float)rng.NextDouble() * 360f, 1f); return; }
                 mbIron.AddCylinder(p, 0.13f, 0.65f, 5, 0.08f);
                 mbIron.AddCylinder(p + Vector3.up * 0.65f, 0.065f, 3.55f, 5, 0.048f);
                 mbIron.AddBox(p + Vector3.up * 4.58f, new Vector3(0.46f, 0.12f, 0.46f), 0f);
@@ -606,7 +746,13 @@ namespace Salento.World
 
             void AddPlanter(Vector3 p, float yaw, bool terracotta)
             {
-                if (terracotta)
+                if (terracotta && lib.Has("vaso_terracotta"))
+                {
+                    // vaso di coccio vero (0.27 m -> ~0.6 m) con il cespuglio d'ulivo sopra
+                    lib.Add("vaso_terracotta", props, props, p, yaw, 2.3f);
+                    mbOlive.AddCylinder(p + Vector3.up * 0.46f, 0.42f, 0.62f, 6, 0.16f);
+                }
+                else if (terracotta)
                 {
                     mbPot.AddCylinder(p, 0.30f, 0.52f, 6, 0.40f);
                     mbOlive.AddCylinder(p + Vector3.up * 0.48f, 0.46f, 0.68f, 6, 0.18f);
@@ -620,6 +766,8 @@ namespace Salento.World
 
             void AddBench(Vector3 p, float yaw)
             {
+                // panchina in ghisa e legno: il modello ha lo schienale verso +Z, la vecchia verso -Z
+                if (lib.Has("panchina")) { lib.Add("panchina", props, props, p, yaw + 180f, 0.8f); return; }
                 Quaternion q = Quaternion.Euler(0, yaw, 0);
                 mbStone.AddBox(p + q * new Vector3(-0.68f, 0f, 0f), new Vector3(0.18f, 0.42f, 0.48f), yaw);
                 mbStone.AddBox(p + q * new Vector3(0.68f, 0f, 0f), new Vector3(0.18f, 0.42f, 0.48f), yaw);
@@ -631,6 +779,10 @@ namespace Salento.World
             {
                 // aiuola in pietra leccese + tronco slanciato + chioma a ombrello mediterraneo alta da terra
                 mbStone.AddBox(p, new Vector3(1.25f, 0.16f, 1.25f), 0f);
+                // leccio (e ogni tanto una palma) da Tools/modelli/alberi_citta.py; se mancano, la chioma a dischi
+                int k = Mathf.Abs(Mathf.RoundToInt(p.x * 7.3f + p.z * 3.1f));
+                string nome = k % 7 == 0 ? "palma_1" : (k % 2 == 0 ? "leccio_1" : "leccio_2");
+                if (lib.Has(nome)) { lib.Add(nome, props, props, p + Vector3.up * 0.15f, k % 360, h / (nome == "palma_1" ? 6.5f : 6f)); return; }
                 mbTrunk.AddCylinder(p + Vector3.up * 0.15f, 0.16f, h * 0.66f, 5, 0.11f);
                 mbPine.AddCylinder(p + Vector3.up * (h * 0.62f), h * 0.34f, h * 0.18f, 7, h * 0.36f);
                 mbOlive.AddCylinder(p + Vector3.up * (h * 0.78f), h * 0.32f, h * 0.18f, 7, h * 0.10f);
@@ -644,6 +796,10 @@ namespace Salento.World
                     && !InsideAnyBuilding(p2, buildingPolys, buildingMargin)
                     && !OnAnyRoad(p2, roadMargin);
             }
+
+            // --- 0. oggetti e muri veri (OSM / DBT): prima di quelli generati, che poi stanno alla larga
+            PlaceRealObjects(world, data, center, shift, roadSegs, FreePoint, lamps, furniture, trees,
+                AddLamp, AddBench, AddTrashBin, AddStreetTree, props, mats);
 
             // --- 1. lungo le strade urbane
             const float LampSpacing = 28f;
@@ -669,7 +825,7 @@ namespace Salento.World
                 float treeAcc = TreeSpacing * 0.5f;
                 float bollardAcc = 5f;
                 int sideSign = 1;
-                float curbOffset = way.width * 0.5f + 0.55f;
+                float curbOffset = way.width * 0.5f + (way.marciapiede >= 0f ? Mathf.Max(0.4f, way.marciapiede * 0.5f) : 0.55f);
 
                 for (int i = 0; i < pts.Count - 1; i++)
                 {
@@ -809,6 +965,105 @@ namespace Salento.World
                         t += 11f;
                     }
                     walked += ln;
+                }
+            }
+        }
+
+        static void PlaceRealObjects(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
+            List<(Vector2 a, Vector2 b, float halfW)> roadSegs, Func<Vector3, float, float, bool> free,
+            List<Vector2> lamps, List<Vector2> furniture, List<Vector2> trees,
+            Action<Vector3> addLamp, Action<Vector3, float> addBench, Action<Vector3> addBin, Action<Vector3, float> addTree,
+            MeshBatcher props, SalentoMaterials mats)
+        {
+            // segmento di carreggiata più vicino: direzione della via e mezza larghezza
+            bool NearestRoad(Vector2 p, float maxDist, out Vector2 dir, out float halfW, out Vector2 proj)
+            {
+                float best = maxDist * maxDist; dir = Vector2.up; halfW = 0f; proj = p;
+                foreach (var s in roadSegs)
+                {
+                    Vector2 ab = s.b - s.a;
+                    float l2 = ab.sqrMagnitude;
+                    if (l2 < 0.01f) continue;
+                    Vector2 q = s.a + ab * Mathf.Clamp01(Vector2.Dot(p - s.a, ab) / l2);
+                    float d2 = (p - q).sqrMagnitude;
+                    if (d2 < best) { best = d2; dir = ab / Mathf.Sqrt(l2); halfW = s.halfW; proj = q; }
+                }
+                return best < maxDist * maxDist;
+            }
+
+            var mbStone = props.Get(mats.PietraLeccese);
+            var mbIron = props.Get(mats.Ferro);
+            var mbWhite = props.Get(mats.Faro);
+            foreach (var o in data.oggetti)
+            {
+                Vector3 p = center + new Vector3(o.x + shift.x, 0f, o.y + shift.y);
+                var p2 = new Vector2(p.x, p.z);
+                if (o.kind == "strisce")
+                {
+                    // strisce bianche larghe 0.5 m ogni metro, lunghe 3 m nel verso della via
+                    if (!NearestRoad(p2, 4f, out var d, out var hw, out var q) || hw < 2f) continue;
+                    var side = new Vector2(d.y, -d.x);
+                    float yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
+                    for (float t = -hw + 0.5f; t <= hw - 0.4f; t += 1f)
+                    {
+                        Vector2 c = q + side * t;
+                        mbWhite.AddBox(new Vector3(c.x, 0.058f, c.y), new Vector3(0.5f, 0.006f, 3f), yaw);
+                    }
+                    continue;
+                }
+                if (!free(p, 0.3f, 0f)) continue;
+                switch (o.kind)
+                {
+                    case "albero": addTree(p, 6.5f); trees.Add(p2); break;
+                    case "lampione": addLamp(p); lamps.Add(p2); break;
+                    case "cestino": addBin(p); furniture.Add(p2); break;
+                    case "panchina":
+                    {
+                        // seduta rivolta verso la via più vicina
+                        float yaw = 0f;
+                        if (NearestRoad(p2, 30f, out _, out _, out var q))
+                            yaw = Mathf.Atan2(q.x - p2.x, q.y - p2.y) * Mathf.Rad2Deg;
+                        addBench(p, yaw); furniture.Add(p2); break;
+                    }
+                    case "fontana":
+                        mbStone.AddCylinder(p, 1.9f, 0.55f, 14);
+                        props.Get(mats.Mare).AddCylinder(p + Vector3.up * 0.5f, 1.65f, 0.02f, 14);
+                        mbStone.AddCylinder(p + Vector3.up * 0.5f, 0.35f, 1.3f, 8, 0.22f);
+                        mbStone.AddCylinder(p + Vector3.up * 1.8f, 0.7f, 0.18f, 10, 0.5f);
+                        furniture.Add(p2); break;
+                    case "fontanella":
+                        // fontanina in ghisa
+                        mbIron.AddCylinder(p, 0.22f, 1.15f, 8, 0.16f);
+                        mbIron.AddBox(p + Vector3.up * 0.75f + Vector3.forward * 0.2f, new Vector3(0.06f, 0.06f, 0.25f), 0f);
+                        furniture.Add(p2); break;
+                    case "monumento":
+                        // basamento e stele in pietra leccese
+                        mbStone.AddBox(p, new Vector3(1.6f, 0.5f, 1.6f), 0f);
+                        mbStone.AddBox(p + Vector3.up * 0.5f, new Vector3(0.9f, 2.4f, 0.9f), 0f);
+                        furniture.Add(p2); break;
+                }
+            }
+
+            var mbWall = props.Get(mats.PietraSecca);
+            var mbHedge = props.Get(mats.Pino);
+            foreach (var m in data.muri)
+            {
+                var pts = ToPoints(m.points, center, shift);
+                for (int i = 0; i + 1 < pts.Count; i++)
+                {
+                    Vector3 a = pts[i], b = pts[i + 1];
+                    float len = Vector3.Distance(a, b);
+                    if (len < 0.2f) continue;
+                    Vector3 mid = (a + b) * 0.5f;
+                    var mid2 = new Vector2(mid.x, mid.z);
+                    if (!world.IsOnLand(mid) || world.IsInsidePoiClearance(mid2, 1f)) continue;
+                    // niente muri in mezzo alla carreggiata (OSM e DBT non sempre combaciano)
+                    if (NearestRoad(mid2, 20f, out _, out var hw, out var q) && (mid2 - q).magnitude < hw - 0.5f) continue;
+                    float yaw = Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
+                    float h = Mathf.Clamp(m.height, 0.6f, 5f);
+                    if (m.kind == "siepe") mbHedge.AddBox(mid, new Vector3(0.8f, h, len), yaw);
+                    else if (m.kind == "recinzione") mbIron.AddBox(mid, new Vector3(0.05f, h, len), yaw);
+                    else mbWall.AddWall(mid, len + 0.1f, yaw, 0.5f, 0.4f, h);
                 }
             }
         }

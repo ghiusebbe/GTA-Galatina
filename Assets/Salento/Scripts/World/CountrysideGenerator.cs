@@ -132,7 +132,10 @@ namespace Salento.World
 
         public static void Pine(MeshBatcher deco, MeshBatcher solid, SalentoMaterials m, Vector3 p, float h)
         {
-            // pino domestico ("a ombrello"), tipico delle pinete costiere
+            // pino domestico ("a ombrello"), tipico delle pinete costiere: modello vero (Tools/modelli/alberi_citta.py) se c è
+            var lib = OsmTownBuilder.Lib(m);
+            int k = Mathf.Abs(Mathf.RoundToInt(p.x * 7.3f + p.z * 3.1f));
+            if (lib.Has("pino_1")) { lib.Add(k % 2 == 0 ? "pino_1" : "pino_2", solid, deco, p, k % 360, h / 12f); return; }
             solid.Get(m.Tronco).AddCylinder(p, 0.35f, h, 5, 0.25f, false);
             deco.Get(m.Pino).AddCylinder(p + Vector3.up * (h - 1f), h * 0.45f, 1.2f, 10, h * 0.35f);
             deco.Get(m.Pino).AddCylinder(p + Vector3.up * (h + 0.2f), h * 0.35f, 1.0f, 10, 0f);

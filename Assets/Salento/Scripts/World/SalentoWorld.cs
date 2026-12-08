@@ -507,6 +507,25 @@ namespace Salento.World
 
         List<(Vector2 pos, float radius)> m_clearAreas;
 
+        /// <summary>Carreggiate dei paesi OSM (le riempie OsmTownBuilder): per non mettere tavolini in strada.</summary>
+        public readonly List<(Vector2 a, Vector2 b, float halfW)> TownRoadSegs = new List<(Vector2 a, Vector2 b, float halfW)>();
+
+        // ponytail: scansione lineare, va bene per i pochi controlli dei locali; griglia se diventa un controllo frequente
+        public bool IsOnTownRoad(Vector2 p, float margin = 0f)
+        {
+            foreach (var s in TownRoadSegs)
+            {
+                float lim = s.halfW + margin;
+                if (p.x < Mathf.Min(s.a.x, s.b.x) - lim || p.x > Mathf.Max(s.a.x, s.b.x) + lim) continue;
+                if (p.y < Mathf.Min(s.a.y, s.b.y) - lim || p.y > Mathf.Max(s.a.y, s.b.y) + lim) continue;
+                Vector2 ab = s.b - s.a;
+                float l2 = ab.sqrMagnitude;
+                Vector2 q = l2 > 1e-4f ? s.a + ab * Mathf.Clamp01(Vector2.Dot(p - s.a, ab) / l2) : s.a;
+                if ((p - q).sqrMagnitude < lim * lim) return true;
+            }
+            return false;
+        }
+
         public bool IsInsidePoiClearance(Vector2 p, float margin = 0f)
         {
             if (m_clearAreas == null)

@@ -17,41 +17,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _comune import *  # noqa: E402,F401
-from _comune import _mesh_da_bmesh  # noqa: E402
-
-
-def tubo(nome, punti, raggi, mat, lati=6):
-    """Tubo lungo una polilinea, con raggio variabile (tronchi e rami)."""
-    bm = bmesh.new()
-    anelli = []
-    for i, p in enumerate(punti):
-        p = Vector(p)
-        d = (Vector(punti[min(i + 1, len(punti) - 1)]) - Vector(punti[max(i - 1, 0)])).normalized()
-        a = d.orthogonal().normalized()
-        b = d.cross(a).normalized()
-        anello = []
-        for k in range(lati):
-            ang = 2 * math.pi * k / lati
-            anello.append(bm.verts.new(p + (a * math.cos(ang) + b * math.sin(ang)) * raggi[i]))
-        anelli.append(anello)
-    for i in range(len(anelli) - 1):
-        for k in range(lati):
-            bm.faces.new([anelli[i][k], anelli[i][(k + 1) % lati], anelli[i + 1][(k + 1) % lati], anelli[i + 1][k]])
-    bm.faces.new(list(reversed(anelli[0])))
-    bm.faces.new(anelli[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return _mesh_da_bmesh(nome, bm, mat)
-
-
-def ciuffo(nome, centro, raggio, mat, rng, schiaccia=0.65):
-    """Ciuffo di foglie: icosfera deformata."""
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=1, radius=raggio)
-    for v in bm.verts:
-        v.co *= 1 + rng.uniform(-0.22, 0.22)
-        v.co.z *= schiaccia
-    bmesh.ops.translate(bm, vec=centro, verts=bm.verts)
-    return _mesh_da_bmesh(nome, bm, mat)
+from _comune import _mesh_da_bmesh, ciuffo, tubo  # noqa: E402,F401
 
 
 def ulivo(seed, secco=False):

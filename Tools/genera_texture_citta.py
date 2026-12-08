@@ -5,11 +5,12 @@ i vicoli e le terrazze di tutta la città (usate a runtime da SalentoMaterials.c
   Assets/Salento/Resources/Salento/Textures/
     - pietra_leccese.png, tufo.png, intonaco_calce.png, intonaco_panna.png, intonaco_ocra.png
     - lastrico.png, basolato.png
-    - facciata_calce.png, facciata_panna.png, facciata_ocra.png, facciata_pietra.png        (2 campate = 7.6 x 3.7 m)
-    - facciata_pt_calce.png, facciata_pt_panna.png, facciata_pt_ocra.png, facciata_pt_pietra.png (piano terra: portone + finestra)
+    - con --varianti: facciata_<id>.png (piani sopra, 2 campate x 2 piani: nobile sotto, normale sopra)
+      e facciata_pt_<id>.png (piano terra), id s1..s9 centri storici, r1..r6 case recenti; elenco in facciate.json
 
 Uso (da Blender, non richiede PIL):
     blender -b --python Tools/genera_texture_citta.py
+    blender -b --python Tools/genera_texture_citta.py -- --varianti   (facciate facciata_s*/r* + Resources/Salento/facciate.json)
 """
 import math
 import os
@@ -308,27 +309,210 @@ def main(force_procedural=False):
             return fallback_fn(h, w, r)
         return _bg
 
-    # 2. Facciate piani superiori (2 campate = 7.6 x 3.7 m) sulle basi fotografiche (o procedurali se mancano)
-    bg_calce = bg_or("intonaco_calce", lambda h, w, r: plaster(h, w, (0.94, 0.925, 0.886), r, 0.045))
-    bg_panna = bg_or("intonaco_panna", lambda h, w, r: plaster(h, w, (0.91, 0.86, 0.77), r, 0.055))
-    bg_ocra = bg_or("intonaco_ocra", lambda h, w, r: plaster(h, w, (0.87, 0.77, 0.59), r, 0.060))
-    bg_pietra = bg_or("pietra_leccese", lambda h, w, r: stone_blocks(h, w, (0.886, 0.745, 0.502), 10, 8, r, 0.06, 0.84))
-    zoc_tufo = bg_or("tufo", lambda h, w, r: tufo_wall(h, w, r), scale=2)
-
-    save_png(make_upper_facade(bg_calce, SHUTTER_G, False, 101), "facciata_calce.png")
-    save_png(make_upper_facade(bg_panna, SHUTTER_B, True, 102), "facciata_panna.png")
-    save_png(make_upper_facade(bg_ocra, SHUTTER_G, False, 103), "facciata_ocra.png")
-    save_png(make_upper_facade(bg_pietra, SHUTTER_B, True, 104), "facciata_pietra.png")
-
-    # 3. Facciate piano terra (zoccolo + portone ad arco + finestra ferrata)
-    save_png(make_ground_facade(bg_calce, SHUTTER_G, WOOD, False, 201, zoc_tufo), "facciata_pt_calce.png")
-    save_png(make_ground_facade(bg_panna, SHUTTER_B, WOOD * 0.88, True, 202, zoc_tufo), "facciata_pt_panna.png")
-    save_png(make_ground_facade(bg_ocra, SHUTTER_G, WOOD, False, 203, zoc_tufo), "facciata_pt_ocra.png")
-    save_png(make_ground_facade(bg_pietra, SHUTTER_B, WOOD * 0.82, True, 204, zoc_tufo), "facciata_pt_pietra.png")
+    # le facciate con finestre sono in varianti() (--varianti)
 
     print(f"Generate facciate citta in {OUT} (basi fotografiche mantenute: {kept}/{len(base_specs)})")
 
 
+
+
+# ---- varianti: tante facciate diverse (centri storici e case recenti) ---------------------------------
+# Ogni stile: piano terra 512x256 (2 campate x 1 piano) e piani superiori 512x512 (sotto il piano nobile,
+# sopra il piano normale: il gioco usa la metà bassa per il primo piano e quella alta per gli altri).
+# Il portone del piano terra resta a u = 0.25 (x = 128): lì il gioco mette portoni e serrande 3D.
+COLORI = {
+    "calce": (0.94, 0.925, 0.886), "panna": (0.91, 0.86, 0.77), "ocra": (0.87, 0.77, 0.59),
+    "giallo": (0.93, 0.82, 0.55), "rosa": (0.90, 0.75, 0.68), "grigio": (0.80, 0.79, 0.76),
+    "celeste": (0.80, 0.86, 0.88),
+}
+PERSIANE = {
+    "verde": SHUTTER_G, "marrone": SHUTTER_B, "grigio": np.array((0.52, 0.55, 0.54), dtype=np.float32),
+    "azzurro": np.array((0.33, 0.48, 0.58), dtype=np.float32), "avorio": np.array((0.84, 0.81, 0.72), dtype=np.float32),
+    "bordeaux": np.array((0.42, 0.16, 0.14), dtype=np.float32),
+}
+# id: (colore, persiane, finestra piano nobile, finestra piani sopra, portone, marcapiano)
+STILI_STORICI = {
+    "s1": ("calce", "verde", "portafinestra", "finestra", "arco", True),
+    "s2": ("panna", "marrone", "arco", "arco", "arco", True),
+    "s3": ("ocra", "verde", "portafinestra", "arco", "rettangolare", True),
+    "s4": ("giallo", "grigio", "finestra", "finestra", "arco", False),
+    "s5": ("rosa", "verde", "portafinestra", "finestra", "rettangolare", True),
+    "s6": ("pietra", "marrone", "arco", "arco", "arco", True),
+    "s7": ("grigio", "azzurro", "portafinestra", "finestra", "rettangolare", False),
+    "s8": ("celeste", "avorio", "finestra", "finestra", "arco", True),
+    "s9": ("calce", "bordeaux", "arco", "finestra", "rettangolare", False),
+}
+# id: (colore, tapparelle, telaio)
+STILI_RECENTI = {
+    "r1": ("calce", (0.80, 0.80, 0.78), (0.92, 0.92, 0.90)),
+    "r2": ("panna", (0.74, 0.66, 0.52), (0.40, 0.30, 0.22)),
+    "r3": ("giallo", (0.62, 0.63, 0.62), (0.92, 0.92, 0.90)),
+    "r4": ("rosa", (0.90, 0.88, 0.84), (0.92, 0.92, 0.90)),
+    "r5": ("grigio", (0.40, 0.41, 0.42), (0.30, 0.31, 0.33)),
+    "r6": ("ocra", (0.74, 0.66, 0.52), (0.55, 0.42, 0.30)),
+}
+
+
+def tinta(colore, rng):
+    """Sfondo d'intonaco: la foto della calce ricolorata (resta la grana vera), o il procedurale."""
+    def _bg(h, w, r):
+        if colore == "pietra":
+            real = load_base("pietra_leccese", h, w)
+            return real if real is not None else stone_blocks(h, w, (0.886, 0.745, 0.502), 10, 8, r, 0.06, 0.84)
+        base = load_base("intonaco_calce", h, w)
+        if base is None:
+            return plaster(h, w, COLORI[colore], r, 0.05)
+        return np.clip(base / base.reshape(-1, 3).mean(axis=0) * np.array(COLORI[colore], dtype=np.float32), 0, 1)
+    return _bg
+
+
+def draw_railing(img, cx, y0, hw):
+    """Ringhiera in ferro dipinta davanti a una portafinestra (balconcino)."""
+    fill_rect(img, cx - hw - 20, y0 - 8, cx + hw + 20, y0, STONE_HI)          # lastra del balconcino
+    mult_rect(img, cx - hw - 20, y0 - 16, cx + hw + 20, y0 - 8, 0.72)        # ombra sotto
+    for gx in range(int(cx - hw - 16), int(cx + hw + 18), 9):
+        fill_rect(img, gx, y0, gx + 2, y0 + 64, IRON)
+    fill_rect(img, cx - hw - 18, y0 + 62, cx + hw + 18, y0 + 66, IRON)
+    fill_rect(img, cx - hw - 18, y0 + 14, cx + hw + 18, y0 + 16, IRON)
+
+
+def draw_rect_door(img, cx, y0, y1, hw, wood_col):
+    """Portone rettangolare con cornice in pietra e sopraluce a grata."""
+    fill_rect(img, cx - hw - 14, y0, cx + hw + 14, y1 + 14, STONE)
+    fill_rect(img, cx - hw - 18, y1 + 10, cx + hw + 18, y1 + 20, STONE_HI)
+    fill_rect(img, cx - hw, y1 - 34, cx + hw, y1, (0.09, 0.09, 0.11))
+    for gx in range(int(cx - hw + 6), int(cx + hw), 10):
+        fill_rect(img, gx, y1 - 34, gx + 2, y1, IRON)
+    fill_rect(img, cx - hw, y0, cx + hw, y1 - 36, wood_col)
+    fill_rect(img, cx - 2, y0, cx + 2, y1 - 36, wood_col * 0.45)
+    for sx in (-1, 1):
+        px0 = cx - hw + 8 if sx == -1 else cx + 6
+        px1 = cx - 6 if sx == -1 else cx + hw - 8
+        for py0, py1 in ((y0 + 12, y0 + 60), (y0 + 70, y1 - 46)):
+            fill_rect(img, px0, py0, px1, py1, wood_col * 0.78)
+            fill_rect(img, px0 + 4, py0 + 4, px1 - 4, py1 - 4, wood_col * 1.12)
+    fill_rect(img, cx - hw - 16, y0, cx + hw + 16, y0 + 9, STONE_SH)
+
+
+def draw_modern_window(img, cx, y0, y1, hw, frame, tap, frac):
+    """Finestra in alluminio con cassonetto e tapparella abbassata per 'frac'."""
+    frame = np.array(frame, dtype=np.float32)
+    tap = np.array(tap, dtype=np.float32)
+    mult_rect(img, cx - hw - 6, y1, cx + hw + 6, y1 + 22, 0.93)                 # cassonetto
+    fill_rect(img, cx - hw - 10, y0 - 6, cx + hw + 10, y0, (0.86, 0.85, 0.82))   # davanzale in marmo
+    mult_rect(img, cx - hw - 10, y0 - 12, cx + hw + 10, y0 - 6, 0.8)
+    fill_rect(img, cx - hw, y0, cx + hw, y1, frame)
+    draw_glass_pane(img, cx - hw + 5, y0 + 5, cx + hw - 5, y1 - 5)
+    yt = int(y1 - (y1 - y0) * frac)
+    fill_rect(img, cx - hw + 3, yt, cx + hw - 3, y1 - 2, tap)
+    for sy in range(yt, int(y1) - 2, 5):
+        fill_rect(img, cx - hw + 3, sy, cx + hw - 3, sy + 1, tap * 0.8)
+
+
+def facciata_storica(stile, seed):
+    colore, pers, nobile, sopra, _, marcap = stile
+    rng = np.random.default_rng(seed)
+    img = tinta(colore, rng)(512, 512, rng)
+    sh = PERSIANE[pers]
+    for meta, tipo in ((0, nobile), (1, sopra)):
+        sub = img[meta * 256:(meta + 1) * 256]
+        if marcap:
+            fill_rect(sub, 0, 256 - 14, 512, 256, STONE)
+            fill_rect(sub, 0, 256 - 16, 512, 256 - 14, STONE_SH)
+            mult_rect(sub, 0, 256 - 24, 512, 256 - 16, 0.86)
+        else:
+            mult_rect(sub, 0, 256 - 6, 512, 256, 0.9)
+        for i, cx in enumerate((128, 384)):
+            aperta = (i == 1) != (meta == 1)
+            if tipo == "portafinestra":
+                draw_window(sub, cx, 14, 214, 34, sh, open_shutters=True, arched=False)
+                draw_railing(sub, cx, 14, 34)
+            else:
+                draw_window(sub, cx, 66 if meta == 0 else 62, 210 if meta == 0 else 204, 36, sh,
+                            open_shutters=aperta, arched=(tipo == "arco"))
+    return img
+
+
+def facciata_recente(stile, seed):
+    colore, tap, telaio = stile
+    rng = np.random.default_rng(seed)
+    img = tinta(colore, rng)(512, 512, rng)
+    for meta in (0, 1):
+        sub = img[meta * 256:(meta + 1) * 256]
+        fill_rect(sub, 0, 256 - 10, 512, 256, (0.74, 0.73, 0.70))       # cordolo del solaio
+        mult_rect(sub, 0, 256 - 14, 512, 256 - 10, 0.85)
+        for i, cx in enumerate((128, 384)):
+            frac = (0.3, 0.6, 0.15, 0.9)[(i + 2 * meta + seed) % 4]
+            if meta == 0 and i == 0:
+                draw_modern_window(sub, cx, 10, 206, 40, telaio, tap, frac)   # portafinestra sul balcone
+                draw_railing(sub, cx, 10, 40)
+            else:
+                draw_modern_window(sub, cx, 80, 200, 44, telaio, tap, frac)
+    return img
+
+
+def piano_terra_storico(stile, seed):
+    colore, pers, _, _, portone, _ = stile
+    rng = np.random.default_rng(seed)
+    img = tinta(colore, rng)(256, 512, rng)
+    zoc = load_base("tufo", 64, 512, scale=2)
+    img[0:64, :] = zoc if zoc is not None else tufo_wall(64, 512, rng)
+    fill_rect(img, 0, 62, 512, 67, STONE_HI)
+    mult_rect(img, 0, 0, 512, 14, 0.82)
+    fill_rect(img, 0, 256 - 16, 512, 256, STONE)
+    fill_rect(img, 0, 256 - 18, 512, 256 - 16, STONE_SH)
+    wood = WOOD * float(rng.uniform(0.78, 1.05))
+    if portone == "arco":
+        draw_door(img, 128, 0, 198, 44, wood)
+    else:
+        draw_rect_door(img, 128, 0, 196, 44, wood)
+    draw_window(img, 384, 82, 204, 36, PERSIANE[pers], open_shutters=False, arched=False, grille=True)
+    return img
+
+
+def piano_terra_recente(stile, seed):
+    colore, tap, telaio = stile
+    rng = np.random.default_rng(seed)
+    img = tinta(colore, rng)(256, 512, rng)
+    fill_rect(img, 0, 0, 512, 46, (0.66, 0.65, 0.62))                # zoccolo in pietra di Trani / cemento
+    for gx in range(0, 512, 64):
+        fill_rect(img, gx, 0, gx + 2, 46, (0.55, 0.54, 0.52))
+    fill_rect(img, 0, 46, 512, 50, (0.78, 0.77, 0.74))
+    fill_rect(img, 0, 256 - 10, 512, 256, (0.74, 0.73, 0.70))
+    # garage / bottega con serranda (sotto ci va la serranda 3D) e finestra con grata
+    fill_rect(img, 128 - 50, 0, 128 + 50, 196, (0.55, 0.56, 0.57))
+    for sy in range(4, 192, 6):
+        fill_rect(img, 128 - 48, sy, 128 + 48, sy + 2, (0.45, 0.46, 0.47))
+    fill_rect(img, 128 - 54, 196, 128 + 54, 204, (0.40, 0.41, 0.42))
+    draw_modern_window(img, 384, 90, 200, 44, telaio, tap, 0.5)
+    for gx in range(384 - 40, 384 + 44, 11):
+        fill_rect(img, gx, 90, gx + 2, 200, IRON)
+    return img
+
+
+def varianti():
+    import json
+    stili = []
+    for k, (sid, st) in enumerate(STILI_STORICI.items()):
+        save_png(facciata_storica(st, 300 + k), f"facciata_{sid}.png")
+        save_png(piano_terra_storico(st, 400 + k), f"facciata_pt_{sid}.png")
+        stili.append({"id": sid, "storico": True, "intonaco": "pietra" if st[0] == "pietra" else "intonaco_" + st[0]})
+    for k, (sid, st) in enumerate(STILI_RECENTI.items()):
+        save_png(facciata_recente(st, 500 + k), f"facciata_{sid}.png")
+        save_png(piano_terra_recente(st, 600 + k), f"facciata_pt_{sid}.png")
+        stili.append({"id": sid, "storico": False, "intonaco": "intonaco_" + st[0]})
+    # intonaci lisci dei colori nuovi (lati corti e muri ciechi)
+    rng = np.random.default_rng(7)
+    for colore in COLORI:
+        if not os.path.exists(os.path.join(OUT, f"intonaco_{colore}.png")):
+            save_png(tinta(colore, rng)(256, 256, rng), f"intonaco_{colore}.png")
+    json.dump({"stili": stili}, open(os.path.join(OUT, "..", "facciate.json"), "w", encoding="utf-8"), indent=1)
+    print(f"Varianti facciate: {len(stili)} stili")
+
+
 if __name__ == "__main__":
     import sys
-    main(force_procedural="--procedurale" in sys.argv)
+    if "--varianti" in sys.argv:
+        varianti()
+    else:
+        main(force_procedural="--procedurale" in sys.argv)

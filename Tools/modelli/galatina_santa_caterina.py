@@ -22,11 +22,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _comune import *  # noqa: E402,F401
 
 nuova_scena()
-P, S, O = PIETRA_LECCESE(), PIETRA_SCURA(), OMBRA()
+import bpy  # noqa: E402
+P, S, O = materiale_texture("pietra_leccese", "pietra_leccese.png"), PIETRA_SCURA(), OMBRA()
 AFF = materiale_texture("affreschi_pareti", "affreschi_pareti.jpg")
 VOLTA = materiale_texture("affreschi_volta", "affreschi_volta.jpg")
 PAV = materiale_texture("pavimento_chiesa", "pavimento_chiesa.jpg")
-TETTO = materiale("chianche_tetto", srgb(170, 150, 120))
+TETTO = materiale_texture("coppi_tetto", "coppi.png")
 MARMO = materiale("marmo_bianco", srgb(235, 230, 220), 0.4)
 VETRATA = materiale("vetrata", srgb(90, 120, 200), 0.2, emissione=srgb(120, 150, 230))
 ORO = materiale("oro_altare", srgb(210, 165, 60), 0.3, 0.8)
@@ -239,6 +240,79 @@ for row in range(8):
         box("panca_schienale", (sx * 2.2, y - 0.22, 0.45), (3.4, 0.06, 0.55), LEGNO_P)
         for dx in (-1.5, 1.5):
             box("panca_gamba", (sx * 2.2 + dx, y, 0), (0.08, 0.45, 0.45), LEGNO_P)
+
+# ---------------------------------------------------------------- dettagli esterni (dic 2026: "a blocchi" -> pietra viva)
+# zoccolo in pietra più scura tutto intorno (navate e facciata)
+for sx in (-1, 1):
+    box("zoccolo_lato", (sx * (XO + 0.12), 0, 0), (0.3, L, 0.9), S)
+box("zoccolo_facciata", (0, YF + 0.12, 0), (2 * XO + 0.5, 0.3, 0.9), S)
+sottrai(bpy.data.objects["zoccolo_facciata"], box("taglio_z", (0, YF, -0.2), (3.6, 2.0, 2.0), O))
+
+# contrafforti fra le campate e archetti pensili sotto le gronde (navatelle esterne e cleristorio)
+for sx in (-1, 1):
+    for y in (YF - 1.0, 9.75, 0.0, -9.75, YB + 1.0):
+        box("contrafforte", (sx * (XO + 0.45), y, 0), (0.9, 1.1, HO - 1.2), S)
+        wedge_h = 1.2
+        prisma("contrafforte_cima", [(sx * XO, y - 0.55), (sx * (XO + 0.9), y - 0.55), (sx * (XO + 0.9), y + 0.55), (sx * XO, y + 0.55)], HO - 1.2, 0.35, S)
+    n = int((L - 2.0) / 1.3)
+    for k in range(n + 1):
+        y = YB + 1.0 + k * (L - 2.0) / n
+        box("archetto_gronda", (sx * (XO + 0.12), y, HO - 0.7), (0.25, 0.45, 0.55), S)
+        box("archetto_cleristorio", (sx * (XI + 0.62), y, HI - 0.6), (0.25, 0.45, 0.45), S)
+    box("cornice_gronda", (sx * (XO + 0.2), 0, HO - 0.2), (0.45, L + 0.4, 0.22), S)
+    box("cornice_cleristorio", (sx * (XI + 0.65), 0, HI - 0.18), (0.4, L - 2 * T, 0.2), S)
+    # cornici in pietra attorno alle vetrate dei fianchi, con l'archetto acuto in cima
+    for y in BAYS:
+        box("stipite", (sx * (XO + 0.06), y - 0.62, 3.3), (0.14, 0.24, 2.9), S)
+        box("stipite", (sx * (XO + 0.06), y + 0.62, 3.3), (0.14, 0.24, 2.9), S)
+        box("davanzale", (sx * (XO + 0.08), y, 3.2), (0.2, 1.5, 0.15), S)
+        for d in (-1, 1):
+            # due conci inclinati a punta sopra la finestra (ruotati attorno al loro centro)
+            c = (sx * (XO + 0.06), y + d * 0.3, 6.1)
+            t = box("ogiva", (0, 0, -0.1), (0.14, 0.75, 0.2), S)
+            t.data.transform(Matrix.Translation(c) @ Matrix.Rotation(math.radians(-d * 35), 4, "X"))
+    # spioventi inclinati delle ali della facciata (prima erano piatti)
+    import bmesh as _bm2
+    bm = _bm2.new()
+    tri = [(sx * (XC + 1.0), HI + 0.5), (sx * (XO + 0.35), HI + 0.5 - 1.2), (sx * (XC + 1.0), HI + 0.5 + 1.9)]
+    f = bm.faces.new([bm.verts.new((x, YF - T, z)) for x, z in tri])
+    ext = _bm2.ops.extrude_face_region(bm, geom=[f])
+    _bm2.ops.translate(bm, vec=(0, T + 0.2, 0), verts=[v for v in ext["geom"] if isinstance(v, _bm2.types.BMVert)])
+    _bm2.ops.recalc_face_normals(bm, faces=bm.faces)
+    _mesh_da_bmesh("spiovente_ala", bm, P)
+
+# frontone: cornice inclinata con archetti pensili lungo i due spioventi e croce in cima
+alt_f, mezza = 4.5, XC + 1.2
+pend = math.atan2(alt_f, mezza)
+for sx in (-1, 1):
+    c = box("cornice_frontone", (0, 0, 0), (mezza / math.cos(pend) + 0.6, 0.5, 0.35), S)
+    c.rotation_euler = (0, -sx * pend, 0)
+    c.location = (-sx * mezza / 2, YF + 0.15, HC + 3.0 + alt_f / 2 - 0.05)
+    for k in range(1, 7):
+        t = k / 7
+        a = box("archetto_frontone", (-sx * mezza * (1 - t), YF + 0.12, HC + 3.0 + alt_f * t - 0.75), (0.3, 0.22, 0.45), S)
+box("croce", (0, YF - T / 2, HC + 7.5), (0.18, 0.18, 1.8), S)
+box("croce_braccio", (0, YF - T / 2, HC + 8.6), (0.9, 0.18, 0.18), S)
+# paraste della parte centrale (dividono la facciata in tre) e cornice sopra il portale
+for sx in (-1, 1):
+    box("parasta_centrale", (sx * (XC + 0.7), YF + 0.15, 0), (0.6, 0.5, HC + 3.0), S)
+box("cornice_portale", (0, YF + 0.2, 7.9), (2 * XC + 0.8, 0.45, 0.3), S)
+# protiro: due colonnine sui leoni e tettuccio a capanna sopra il portale centrale
+for sx in (-1, 1):
+    colonna("colonna_protiro", (sx * 2.25, YF + 1.6, 0.45), 0.18, 3.6, P)
+    box("leone_protiro", (sx * 2.25, YF + 1.6, 0), (0.55, 1.1, 0.5), S)
+box("architrave_protiro", (0, YF + 1.2, 4.05), (5.2, 1.2, 0.35), S)
+bm = bmesh.new()
+f = bm.faces.new([bm.verts.new((x, YF + 0.3, z)) for x, z in ((-2.8, 4.4), (2.8, 4.4), (0, 5.8))])
+ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+bmesh.ops.translate(bm, vec=(0, 1.6, 0), verts=[v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)])
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+_mesh_da_bmesh("tetto_protiro", bm, P)
+
+# texture: pietra leccese vera sulle pareti (2.5 m per ripetizione), coppi sui tetti
+for o in list(bpy.context.scene.objects):
+    if o.type == "MESH" and o.data.materials and o.data.materials[0] in (P, TETTO):
+        uv_cubo(o, 2.5 if o.data.materials[0] == P else 3.0)
 
 # ---------------------------------------------------------------- luci (il gioco le trasforma in luci calde)
 for i, y in enumerate(BAYS):

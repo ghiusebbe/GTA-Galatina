@@ -11,8 +11,9 @@ namespace Salento.World
     /// </summary>
     public class PropLibrary
     {
-        [Serializable] class PropMat { public string name; public List<float> color = new List<float>(); }
-        [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<int> t = new List<int>(); }
+        // tex (facoltativo): texture in Resources/Salento/Textures/<tex>; uv (facoltativo): coordinate texture per vertice
+        [Serializable] class PropMat { public string name; public string tex; public List<float> color = new List<float>(); }
+        [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<float> uv = new List<float>(); public List<int> t = new List<int>(); }
         [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); }
 
         class Part
@@ -20,6 +21,7 @@ namespace Salento.World
             public Material mat;
             public bool solid;       // tronchi, pietre: con collider; foglie: senza
             public Vector3[] v, n;
+            public Vector2[] uv;     // null: coordinate "a parete" calcolate al momento
             public int[] t;
         }
 
@@ -38,16 +40,26 @@ namespace Salento.World
                     {
                         var pm = json.materials[p.m];
                         var color = new Color(pm.color[0], pm.color[1], pm.color[2]);
-                        // le pietre a secco usano la texture delle pietre, le altre parti il loro colore
-                        Material mat = pm.name.StartsWith("pietra_a_secco") ? mats.PietraSeccaTinta(pm.name, color) : mats.Get("prop_" + pm.name, color);
+                        // le pietre a secco usano la texture delle pietre, i vetri dei lampioni il vetro caldo,
+                        // gli oggetti da Poly Haven la loro texture, le altre parti il loro colore
+                        Material mat;
+                        if (pm.name.StartsWith("pietra_a_secco")) mat = mats.PietraSeccaTinta(pm.name, color);
+                        else if (pm.name.StartsWith("lanterna")) mat = mats.Lanterna;
+                        else if (pm.name.StartsWith("vetro")) mat = mats.Vetro;
+                        else if (!string.IsNullOrEmpty(pm.tex))
+                            mat = mats.Get("prop_" + pm.name, color, 0.1f, Resources.Load<Texture2D>("Salento/Textures/" + pm.tex));
+                        else mat = mats.Get("prop_" + pm.name, color);
                         var part = new Part
                         {
                             mat = mat,
-                            solid = !pm.name.Contains("foglie"),
+                            solid = !pm.name.Contains("foglie") && !pm.name.StartsWith("vetro"),
                             v = new Vector3[p.v.Count / 3],
                             n = new Vector3[p.n.Count / 3],
+                            uv = p.uv.Count > 0 ? new Vector2[p.uv.Count / 2] : null,
                             t = p.t.ToArray(),
                         };
+                        if (part.uv != null)
+                            for (int i = 0; i < part.uv.Length; i++) part.uv[i] = new Vector2(p.uv[i * 2], p.uv[i * 2 + 1]);
                         for (int i = 0; i < part.v.Length; i++)
                         {
                             part.v[i] = new Vector3(p.v[i * 3], p.v[i * 3 + 1], p.v[i * 3 + 2]);
@@ -91,8 +103,8 @@ namespace Salento.World
                     Vector3 w = pos + r * (part.v[i] * scale);
                     mb.vertices.Add(w);
                     mb.normals.Add(r * part.n[i]);
-                    // coordinate texture "a parete": vanno bene per le pietre delle pajare
-                    mb.uvs.Add(new Vector2((w.x + w.z) * 0.5f, w.y));
+                    // coordinate texture del modello, oppure "a parete" (vanno bene per le pietre delle pajare)
+                    mb.uvs.Add(part.uv != null ? part.uv[i] : new Vector2((w.x + w.z) * 0.5f, w.y));
                 }
                 for (int i = 0; i < part.t.Length; i++)
                     mb.triangles.Add(off + part.t[i]);

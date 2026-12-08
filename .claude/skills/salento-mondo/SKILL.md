@@ -38,7 +38,20 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non c'è Python di sistema
 "$B" -b --python Tools/osm_download.py -- ...                       # vedi il docstring per gli argomenti
 "$B" -b --python Tools/osm_to_salento.py -- <file.osm> <id paese>
+"$B" -b --python Tools/altezze_dbt.py -- <id paese>                # SEMPRE dopo osm_to_salento
+"$B" -b --python Tools/dettagli_citta.py -- <id paese>             # poi: larghezze vie, verde, alberi, muri...
+"$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
+
+`dettagli_citta.py` legge `Tools/osm_cache/<paese>.osm` (scaricalo una volta con `osm_download.py --town <paese> --km 0.8`)
+e gli strati DBT 51/50/19/15. Nel DBT le aree stradali vanno da facciata a facciata: la larghezza misurata è
+il totale, e il marciapiede (`ways[].marciapiede`) si stima dal totale dove il DBT non lo disegna.
+Aggiunge `oggetti` (alberi, lampioni, panchine, fontane, strisce...) e `muri` veri.
+
+`altezze_dbt.py` prende dal DBT 2006 della Regione Puglia (servizio ArcGIS pubblico del SIT) le altezze vere
+(EDIFC_QE − quota del terreno) e sostituisce le case `procedurale` con le sagome vere (`kind: "dbt"`).
+Gli isolati DBT che contengono un luogo con modello 3D vengono saltati (lì restano le case inventate).
+Cache in `Tools/dbt_cache/`. Ricordarsi di citare "Regione Puglia – SIT Puglia" nei crediti.
 
 Prima di lanciarli verifica che leggano gli argomenti da `sys.argv` dopo `--`: se no, adattali o passa i valori
 in un piccolo script. Rispetta le regole dell'API OSM: un download per paese, niente ripetizioni inutili.

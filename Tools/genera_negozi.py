@@ -8,6 +8,7 @@ Crea i locali inventati di un paese a partire da Tools/negozi_<paese>.json:
 Uso:
   python3 Tools/genera_negozi.py                       (tutti i paesi: Tools/negozi_*.json)
   python3 Tools/genera_negozi.py Tools/negozi_lecce.json [--osm lecce.osm]
+  python3 Tools/genera_negozi.py --senza-insegne      (solo posizioni, senza pillow: dopo altezze_dbt.py)
 
 Le insegne di Galatina sono immagini PNG disegnate qui ("insegne_png": true nel file del paese);
 per gli altri paesi l'insegna è composta dal gioco (pannello colorato, testi e icona da _icone.png),
@@ -26,7 +27,10 @@ import random
 import sys
 import xml.etree.ElementTree as ET
 
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:  # con --senza-insegne basta riposizionare i locali (es. dopo altezze_dbt.py)
+    Image = ImageDraw = ImageFont = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento")
@@ -277,6 +281,7 @@ def sign_fields(n):
 def process(spec_path, osm_path, out_all):
     spec = json.load(open(spec_path, encoding="utf-8"))
     png = spec.get("insegne_png", False)
+    disegna = "--senza-insegne" not in sys.argv
     if osm_path is None:
         cached = os.path.join(HERE, "osm_cache", spec["town"] + ".osm")
         osm_path = cached if os.path.exists(cached) else None
@@ -321,17 +326,30 @@ def process(spec_path, osm_path, out_all):
         pts = [(p[i], p[i + 1]) for i in range(0, len(p) - 1, 2)]
         cx = sum(x for x, _ in pts) / len(pts)
         cy = sum(y for _, y in pts) / len(pts)
-        if any(math.hypot(cx - x, cy - y) < r for x, y, r in cleared):
+        # isolati veri del DBT (altezze_dbt.py): lati lunghi decine di metri e centro spesso dentro l'area
+        # libera di un luogo, quindi si divide il lato in tratti di ~6 m e l'area libera si controlla per tratto
+        isolato = b["kind"] == "dbt"
+        if not isolato and any(math.hypot(cx - x, cy - y) < r for x, y, r in cleared):
             continue
+        # verso della sagoma: la normale esterna non si può ricavare dal centro in un isolato concavo
+        orario = sum(pts[i][0] * pts[i + 1][1] - pts[i + 1][0] * pts[i][1] for i in range(len(pts) - 1)) < 0
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
             L = math.hypot(bx - ax, by - ay)
             if L < 5:
                 continue
-            mx, my = (ax + bx) / 2, (ay + by) / 2
-            nx, ny = (by - ay) / L, -(bx - ax) / L
-            if (mx - cx) * nx + (my - cy) * ny < 0:  # normale verso l'esterno
+            nx, ny = (by - ay) / L, -(bx - ax) / L   # esterna per una sagoma antioraria
+            if isolato and orario:
                 nx, ny = -nx, -ny
-            edges.append((mx, my, nx, ny, L))
+            pezzi = max(1, int(L // 6)) if isolato else 1
+            for k in range(pezzi):
+                t = (k + 0.5) / pezzi
+                mx, my = ax + (bx - ax) * t, ay + (by - ay) * t
+                if isolato:
+                    if any(math.hypot(mx - x, my - y) < r for x, y, r in cleared):
+                        continue
+                elif (mx - cx) * nx + (my - cy) * ny < 0:  # normale verso l'esterno
+                    nx, ny = -nx, -ny
+                edges.append((mx, my, nx, ny, L / pezzi))
 
     rng = random.Random(7)
     out = []
@@ -386,7 +404,8 @@ def process(spec_path, osm_path, out_all):
                 "landmark": "negozio", "clearRadius": 0, "heading": round(heading, 1), "color": n["sfondo"],
             }
             if png:
-                draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
+                if disegna:
+                    draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
             else:
                 poi.update(sign_fields(n))
             out.append(poi)
@@ -437,7 +456,8 @@ def process(spec_path, osm_path, out_all):
             "landmark": "negozio", "clearRadius": 0, "heading": round(heading, 1), "color": n["sfondo"],
         }
         if png:
-            draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
+            if disegna:
+                draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
         else:
             poi.update(sign_fields(n))
         out.append(poi)
@@ -448,13 +468,15 @@ def process(spec_path, osm_path, out_all):
 
 def main():
     osm_path = sys.argv[sys.argv.index("--osm") + 1] if "--osm" in sys.argv else None
-    args = [a for a in sys.argv[1:] if not a.startswith("--") and a != osm_path]
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]   # anche da blender -b --python
+    args = [a for a in argv if not a.startswith("--") and a != osm_path]
     specs = args or sorted(glob.glob(os.path.join(HERE, "negozi_*.json")))
     out = []
     for spec_path in specs:
         process(spec_path, osm_path, out)
     os.makedirs(os.path.join(RES, "Insegne"), exist_ok=True)
-    draw_icon_atlas(os.path.join(RES, "Insegne", "_icone.png"))
+    if "--senza-insegne" not in sys.argv:
+        draw_icon_atlas(os.path.join(RES, "Insegne", "_icone.png"))
     path = os.path.join(RES, "negozi.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"note": "Generato da Tools/genera_negozi.py: non modificare a mano, modifica Tools/negozi_<paese>.json",

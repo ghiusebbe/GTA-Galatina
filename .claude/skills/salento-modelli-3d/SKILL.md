@@ -104,6 +104,12 @@ B5=<scratchpad>/tools/blender-5.3.0-windows-x64/blender.exe   # Blender 5.3 port
    - Scarpe chiuse (niente piedi/dita che compenetrano), vestiti con pieghe e contrasti leggibili da lontano, volto espressivo con incarnato mediterraneo caldo, zero chiazze/artefatti UV, scheletro compatibile **Unity Humanoid** (Mixamo-ready).
 4. **Budget personaggi**: ~2.500–8.000 triangoli per pedoni, fino a ~12.000 per il protagonista.
 
+## Texture dei monumenti in Unity
+
+- Unity non usa le immagini messe dentro l'FBX: cerca la texture **per nome del file** in `Assets/Salento/Resources/Salento/Textures/`. Se un monumento usa una texture nuova (es. `coppi.png`), copiala anche lì, altrimenti in gioco quella parte esce grigia.
+- Alberi dei paesi: `Tools/modelli/alberi_citta.py` (pino_1-2, leccio_1-2, palma_1). Vetrine dei negozi: `Tools/modelli/vetrine.py` (vetrina_1-2). Le parti con il nome che comincia per `vetro` diventano vetro trasparente.
+- Con `box()` di `_comune.py` l'origine dell'oggetto è nell'origine del mondo: per inclinare un pezzo usa `o.data.transform(Matrix.Translation(c) @ Matrix.Rotation(...))`, non `rotation_euler`.
+
 ## Fedeltà ai luoghi veri
 
 - Monumenti reali: cerca foto su **Wikimedia Commons** (`commons.wikimedia.org/w/api.php`), scarica nello scratchpad, misura in proporzione alla sagoma OSM e cita le licenze CC BY-SA.

@@ -63,10 +63,27 @@ namespace Salento.World
                     if (string.IsNullOrEmpty(poi.color) || !ColorUtility.TryParseHtmlString(poi.color, out c))
                         c = new Color(0.65f, 0.15f, 0.15f);
                     var tenda = m.Get("tenda_" + poi.color, c);
-                    P.Box(deco, m.Infisso, -1.5f, -0.08f, 1.3f, 2.3f, 0.16f);          // porta
-                    P.Box(deco, m.Vetro, 1.3f, -0.07f, 2.4f, 1.7f, 0.12f, 0.5f);       // vetrina
-                    P.Box(deco, tenda, 0, -1.0f, 5.4f, 0.1f, 2.0f, 2.42f);              // tenda
-                    P.Box(deco, tenda, 0, -1.98f, 5.4f, 0.35f, 0.05f, 2.1f);            // mantovana della tenda
+                    // vetrina con cornice, porta a vetri e scaffali (Tools/modelli/vetrine.py); se manca, le scatole di prima
+                    var libV = OsmTownBuilder.Lib(m);
+                    string vName = (poi.id.GetHashCode() & 1) == 0 ? "vetrina_1" : "vetrina_2";
+                    if (libV.Has(vName)) libV.Add(vName, deco, deco, P.L(0, 0, 0), yaw + 180f, 1f);
+                    else
+                    {
+                        P.Box(deco, m.Infisso, -1.5f, -0.08f, 1.3f, 2.3f, 0.16f);
+                        P.Box(deco, m.Vetro, 1.3f, -0.07f, 2.4f, 1.7f, 0.12f, 0.5f);
+                    }
+                    // tenda inclinata sotto l'insegna (dal muro a 2.5 m giù fino a 2.15 m, sporge 1.1 m) vista da sopra e da sotto, con le guance
+                    var mbT = deco.Get(tenda);
+                    Vector3 t0 = P.L(-2.7f, 2.5f, -0.2f), t1 = P.L(2.7f, 2.5f, -0.2f), t2 = P.L(2.7f, 2.15f, -1.3f), t3 = P.L(-2.7f, 2.15f, -1.3f);
+                    mbT.AddQuad(t0, t1, t2, t3);
+                    mbT.AddQuad(t3, t2, t1, t0);
+                    foreach (float sx in new[] { -2.7f, 2.7f })
+                    {
+                        mbT.AddTriangle(P.L(sx, 2.5f, -0.2f), P.L(sx, 2.15f, -1.3f), P.L(sx, 2.25f, -0.2f));
+                        mbT.AddTriangle(P.L(sx, 2.25f, -0.2f), P.L(sx, 2.15f, -1.3f), P.L(sx, 2.5f, -0.2f));
+                    }
+                    P.Box(deco, tenda, 0, -1.32f, 5.4f, 0.28f, 0.03f, 1.88f);            // mantovana della tenda
+                    Dehors(world, poi, P, yaw, deco, m);
                     if (!Logo(world, poi.id, P.L(0, 3.1f, -0.1f), r, 3.2f))
                     {
                         if (!string.IsNullOrEmpty(poi.signTitolo))
@@ -261,6 +278,27 @@ namespace Salento.World
                     Sign(world, poi.name, P.L(0, 15, -2.2f), r);
                     break;
             }
+        }
+
+        static readonly string[] Ristoro = { "bar", "caff", "café", "pasticceria", "gelateria", "pizzeria", "ristorante",
+            "trattoria", "osteria", "enoteca", "pub", "bistrot", "panificio", "rosticceria" };
+
+        /// <summary>Bar e ristoranti: due tavolini sotto la tenda e la lavagnetta col menù, se lì non passa la strada.</summary>
+        static void Dehors(SalentoWorld world, PoiData poi, Placer P, float yaw, MeshBatcher deco, SalentoMaterials m)
+        {
+            string n = (poi.name ?? "").ToLowerInvariant();
+            bool ristoro = false;
+            foreach (var r in Ristoro) if (n.StartsWith(r)) { ristoro = true; break; }
+            if (!ristoro) return;
+            var lib = OsmTownBuilder.Lib(m);
+            bool Libero(Vector3 q) => !world.IsOnTownRoad(new Vector2(q.x, q.z), 0.4f);
+            foreach (float x in new[] { -1.6f, 1.6f })
+            {
+                Vector3 q = P.L(x, 0f, -1.5f);
+                if (Libero(q) && lib.Has("tavolino_bar")) lib.Add("tavolino_bar", deco, deco, q, yaw + 90f, 1f);
+            }
+            Vector3 lv = P.L(-3.4f, 0f, -0.7f);
+            if (Libero(lv) && lib.Has("lavagnetta")) lib.Add("lavagnetta", deco, deco, lv, yaw + 180f, 1f);
         }
 
         static string ShortName(PoiData poi)

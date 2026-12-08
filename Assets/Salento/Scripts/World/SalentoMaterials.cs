@@ -32,6 +32,21 @@ namespace Salento.World
             m.color = color;
             if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smoothness);
             if (tex != null) m.mainTexture = tex;
+            if (tex != null && m.HasProperty("_BumpMap"))
+            {
+                // rilievo: <texture>_n (Tools/normal_map.py) e, sulle facciate, la grana dell'intonaco (ambientCG)
+                var n = LoadTex(tex.name + "_n");
+                if (n != null) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
+                bool facciata = tex.name.StartsWith("facciata");
+                var d = facciata || tex.name.StartsWith("intonaco") ? LoadTex("dettaglio_intonaco_n") : null;
+                if (d != null)
+                {
+                    m.SetTexture("_DetailNormalMap", d);
+                    m.SetFloat("_DetailNormalMapScale", 0.7f);
+                    m.SetTextureScale("_DetailAlbedoMap", facciata ? new Vector2(4f, 2f) : new Vector2(2f, 2f));
+                    m.EnableKeyword("_DETAIL_MULX2");
+                }
+            }
             if (alpha < 1f && m.HasProperty("_Mode"))
             {
                 // Standard shader in modalità "Transparent"
@@ -117,34 +132,40 @@ namespace Salento.World
         public Material Vetro => Get("vetro", C(200, 230, 255), 0.95f, null, 0.6f);
         public Material Marker => Get("marker", new Color(1f, 0.85f, 0.1f), 0.5f, null, 0.45f);
 
-        // ---- facciate degli edifici secondari (Tools/genera_texture_citta.py) ----
-        public Material FacciataCalce => Textured("facciata_calce", "facciata_calce", C(240, 236, 226), 0.10f);
-        public Material FacciataPanna => Textured("facciata_panna", "facciata_panna", C(232, 220, 196), 0.10f);
-        public Material FacciataOcra => Textured("facciata_ocra", "facciata_ocra", C(222, 196, 150), 0.10f);
-        public Material FacciataPietra => Textured("facciata_pietra", "facciata_pietra", C(226, 190, 128), 0.10f);
-        public Material FacciataPtCalce => Textured("facciata_pt_calce", "facciata_pt_calce", C(240, 236, 226), 0.10f);
-        public Material FacciataPtPanna => Textured("facciata_pt_panna", "facciata_pt_panna", C(232, 220, 196), 0.10f);
-        public Material FacciataPtOcra => Textured("facciata_pt_ocra", "facciata_pt_ocra", C(222, 196, 150), 0.10f);
-        public Material FacciataPtPietra => Textured("facciata_pt_pietra", "facciata_pt_pietra", C(226, 190, 128), 0.10f);
-
+        // ---- facciate degli edifici secondari (Tools/genera_texture_citta.py -- --varianti) ----
         public struct BuildingStyle
         {
             public Material Ground;
             public Material Upper;
             public Material Plain;
+            public bool Storico;
         }
 
-        public BuildingStyle[] CaseStili => new[]
+        [System.Serializable] class StileJson { public string id; public bool storico; public string intonaco; }
+        [System.Serializable] class StiliJson { public List<StileJson> stili = new List<StileJson>(); }
+        BuildingStyle[] m_stili;
+
+        /// <summary>Stili da Resources/Salento/facciate.json: facciata_pt_<id> (piano terra), facciata_<id> (piani sopra).</summary>
+        public BuildingStyle[] CaseStili
         {
-            new BuildingStyle { Ground = FacciataPtCalce,  Upper = FacciataCalce,  Plain = Calce },
-            new BuildingStyle { Ground = FacciataPtCalce,  Upper = FacciataCalce,  Plain = Calce },
-            new BuildingStyle { Ground = FacciataPtCalce,  Upper = FacciataCalce,  Plain = Calce },
-            new BuildingStyle { Ground = FacciataPtPanna,  Upper = FacciataPanna,  Plain = Panna },
-            new BuildingStyle { Ground = FacciataPtPanna,  Upper = FacciataPanna,  Plain = Panna },
-            new BuildingStyle { Ground = FacciataPtOcra,   Upper = FacciataOcra,   Plain = Ocra },
-            new BuildingStyle { Ground = FacciataPtOcra,   Upper = FacciataOcra,   Plain = Ocra },
-            new BuildingStyle { Ground = FacciataPtPietra, Upper = FacciataPietra, Plain = PietraLeccese },
-        };
+            get
+            {
+                if (m_stili != null) return m_stili;
+                var ta = Resources.Load<TextAsset>("Salento/facciate");
+                var lista = new List<BuildingStyle>();
+                if (ta != null)
+                    foreach (var j in JsonUtility.FromJson<StiliJson>(ta.text).stili)
+                        lista.Add(new BuildingStyle
+                        {
+                            Ground = Textured("facciata_pt_" + j.id, "facciata_pt_" + j.id, C(232, 220, 196), 0.10f),
+                            Upper = Textured("facciata_" + j.id, "facciata_" + j.id, C(232, 220, 196), 0.10f),
+                            Plain = j.intonaco == "pietra" ? PietraLeccese : Textured(j.intonaco, j.intonaco, C(232, 220, 196), 0.06f),
+                            Storico = j.storico,
+                        });
+                if (lista.Count == 0) lista.Add(new BuildingStyle { Ground = Calce, Upper = Calce, Plain = Calce, Storico = true });
+                return m_stili = lista.ToArray();
+            }
+        }
 
         public Material[] CaseColori => new[] { Calce, Calce, Calce, Panna, Ocra, Lastrico };
 

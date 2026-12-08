@@ -1,0 +1,79 @@
+{
+ "stili": [
+  {
+   "id": "s1",
+   "storico": true,
+   "intonaco": "intonaco_calce"
+  },
+  {
+   "id": "s2",
+   "storico": true,
+   "intonaco": "intonaco_panna"
+  },
+  {
+   "id": "s3",
+   "storico": true,
+   "intonaco": "intonaco_ocra"
+  },
+  {
+   "id": "s4",
+   "storico": true,
+   "intonaco": "intonaco_giallo"
+  },
+  {
+   "id": "s5",
+   "storico": true,
+   "intonaco": "intonaco_rosa"
+  },
+  {
+   "id": "s6",
+   "storico": true,
+   "intonaco": "pietra"
+  },
+  {
+   "id": "s7",
+   "storico": true,
+   "intonaco": "intonaco_grigio"
+  },
+  {
+   "id": "s8",
+   "storico": true,
+   "intonaco": "intonaco_celeste"
+  },
+  {
+   "id": "s9",
+   "storico": true,
+   "intonaco": "intonaco_calce"
+  },
+  {
+   "id": "r1",
+   "storico": false,
+   "intonaco": "intonaco_calce"
+  },
+  {
+   "id": "r2",
+   "storico": false,
+   "intonaco": "intonaco_panna"
+  },
+  {
+   "id": "r3",
+   "storico": false,
+   "intonaco": "intonaco_giallo"
+  },
+  {
+   "id": "r4",
+   "storico": false,
+   "intonaco": "intonaco_rosa"
+  },
+  {
+   "id": "r5",
+   "storico": false,
+   "intonaco": "intonaco_grigio"
+  },
+  {
+   "id": "r6",
+   "storico": false,
+   "intonaco": "intonaco_ocra"
+  }
+ ]
+}
