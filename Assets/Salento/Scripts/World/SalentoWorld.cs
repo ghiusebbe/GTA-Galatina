@@ -607,6 +607,8 @@ namespace Salento.World
         public static void SafeDestroy(Object o)
         {
             if (o == null) return;
+            // Destroy vale a fine frame: un collider resterebbe attivo e fermerebbe i raggi di questo frame
+            if (o is Collider c) c.enabled = false;
             if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
         }
 

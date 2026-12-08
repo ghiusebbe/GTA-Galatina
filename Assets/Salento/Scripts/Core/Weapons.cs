@@ -78,7 +78,7 @@ namespace Salento.Core
                 s_flashMat = new Material(sh) { color = new Color(1f, 0.85f, 0.35f) };
             }
             var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Object.Destroy(go.GetComponent<Collider>());
+            Salento.World.SalentoWorld.SafeDestroy(go.GetComponent<Collider>());
             go.name = "LampoSparo";
             go.transform.position = pos + dir.normalized * 0.25f;
             go.transform.localScale = Vector3.one * 0.16f;
@@ -90,11 +90,13 @@ namespace Salento.Core
         public static void AttachVisual(Transform pedRoot, int weaponId)
         {
             if (pedRoot == null) return;
-            var old = FindDeep(pedRoot, "ArmaInMano");
-            if (old != null)
+            // rinomina prima di distruggere: Destroy è differito, e una seconda chiamata nello stesso frame
+            // ritroverebbe la vecchia arma lasciando in mano due modelli
+            Transform old;
+            while ((old = FindDeep(pedRoot, "ArmaInMano")) != null)
             {
-                if (Application.isPlaying) Object.Destroy(old.gameObject);
-                else Object.DestroyImmediate(old.gameObject);
+                old.name = "ArmaInMano_Old";
+                Salento.World.SalentoWorld.SafeDestroy(old.gameObject);
             }
             if (weaponId == 0) return;
 
@@ -160,8 +162,7 @@ namespace Salento.Core
         static void Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Quaternion rot, Material mat)
         {
             var go = GameObject.CreatePrimitive(type);
-            if (Application.isPlaying) Object.Destroy(go.GetComponent<Collider>());
-            else Object.DestroyImmediate(go.GetComponent<Collider>());
+            Salento.World.SalentoWorld.SafeDestroy(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
             go.transform.localRotation = rot;

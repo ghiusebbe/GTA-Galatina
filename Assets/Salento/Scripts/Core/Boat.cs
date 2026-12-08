@@ -31,6 +31,8 @@ namespace Salento.Core
         float m_turnRate = 58f;
         float m_waveSeed;
         Transform m_visual;
+        BoxCollider m_col;
+        static readonly RaycastHit[] s_hits = new RaycastHit[8];
         readonly Transform[] m_wake = new Transform[4];
         readonly float[] m_wakePhase = { 0f, 0.25f, 0.5f, 0.75f };
 
@@ -58,7 +60,7 @@ namespace Salento.Core
             Seat = fast ? new Vector3(0f, 0.42f, -0.55f) : new Vector3(0f, 0.36f, -0.85f);
             m_waveSeed = Random.Range(0f, 10f);
 
-            var col = gameObject.AddComponent<BoxCollider>();
+            var col = m_col = gameObject.AddComponent<BoxCollider>();
             col.size = fast ? new Vector3(2.0f, 0.9f, 5.2f) : new Vector3(1.85f, 0.85f, 4.6f);
             col.center = new Vector3(0f, 0.35f, 0f);
 
@@ -158,8 +160,8 @@ namespace Salento.Core
                 Speed = Mathf.MoveTowards(Speed, 0f, 3.2f * dt);
             }
 
-            // Virata (funziona anche a bassa velocità grazie al getto/timone)
-            float steerFactor = Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(Mathf.Abs(Speed) / 6f));
+            // Virata: il timone lavora solo se la barca si muove (da ferma non gira sul posto)
+            float steerFactor = Mathf.Clamp01(Mathf.Abs(Speed) / 6f);
             float yawDelta = steerIn * m_turnRate * steerFactor * (Speed < -0.5f ? -1f : 1f) * dt;
             transform.Rotate(0f, yawDelta, 0f, Space.World);
 
@@ -169,9 +171,13 @@ namespace Salento.Core
 
             // Impedisce di salire sulla terraferma (frena dolcemente a riva)
             Vector3 bowCheck = nextPos + fwd * (Speed >= 0f ? 2.6f : -2.6f);
-            if (world != null && world.IsOnLand(bowCheck))
+            if (world != null && (world.IsOnLand(bowCheck) || !world.PlayableBounds.Contains(new Vector3(bowCheck.x, 0f, bowCheck.z))))
             {
                 Speed *= 0.25f;
+            }
+            else if (Blocked(fwd * Mathf.Sign(Speed), Mathf.Abs(Speed) * dt + 0.2f))
+            {
+                Speed *= -0.2f;   // urto contro molo o altra barca: piccolo rimbalzo
             }
             else
             {
@@ -189,6 +195,23 @@ namespace Salento.Core
             AnimateWake(dt);
         }
 
+        /// <summary>Molo, scogli o un'altra barca lungo dir entro dist (la parte sotto il pelo dell'acqua è esclusa).</summary>
+        bool Blocked(Vector3 dir, float dist)
+        {
+            if (m_col == null || Mathf.Abs(Speed) < 0.05f) return false;
+            Vector3 half = new Vector3(m_col.size.x * 0.5f, 0.3f, m_col.size.z * 0.5f);
+            Vector3 c = transform.position + transform.rotation * new Vector3(0f, 0.45f, 0f);
+            int n = Physics.BoxCastNonAlloc(c, half, dir, s_hits, transform.rotation, dist, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var h = s_hits[i];
+                if (h.collider == m_col || h.distance <= 0f) continue;   // se stessa o già a contatto all'inizio
+                if (Driver != null && h.collider.transform.IsChildOf(Driver.transform)) continue;
+                return true;
+            }
+            return false;
+        }
+
         void AnimateWake(float dt)
         {
             float absS = Mathf.Abs(Speed);
@@ -202,7 +225,9 @@ namespace Salento.Core
                 m_wakePhase[i] = (m_wakePhase[i] + dt * (0.8f + absS * 0.08f)) % 1f;
                 float u = m_wakePhase[i];
                 float side = ((i & 1) == 0 ? -1f : 1f) * (0.25f + u * 0.9f);
-                w.localPosition = new Vector3(side, 0.04f, sternZ - u * (2.5f + absS * 0.25f));
+                // in retromarcia la spuma esce dalla prua
+                float z = sternZ - u * (2.5f + absS * 0.25f);
+                w.localPosition = new Vector3(side, 0.04f, Speed >= 0f ? z : -z);
                 float sc = Mathf.Lerp(0.35f, 0.95f, u) * (1f - u);
                 w.localScale = new Vector3(sc * 1.4f, sc * 0.25f, sc * 1.8f);
             }

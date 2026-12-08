@@ -326,6 +326,7 @@ namespace Salento.Missions
             var ped = Ped.Instance;
             var mm = MissionManager.Instance;
             if (ped == null || mm == null) return;
+            if (ped.IsDead && m_openSpot != null) ClosePanel();
 
             if (m_simRunning)
                 UpdateSimulation();

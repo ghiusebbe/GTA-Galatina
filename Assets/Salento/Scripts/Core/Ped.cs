@@ -29,6 +29,7 @@ namespace Salento.Core
         public Vector3 Movement;                // direzione nel piano XZ (lunghezza 0..1)
         public bool IsRunOn, IsWalkOn, IsCrouching, IsTalking;
         public Vector3 Heading;                 // dove guarda (0 = verso il movimento)
+        public bool JumpRequested;              // salta al prossimo frame se è a terra
 
         public float walkSpeed = 1.6f, runSpeed = 5.5f;
 
@@ -38,7 +39,7 @@ namespace Salento.Core
         int m_visualWeapon = -1;
         int m_punchCombo;
         float m_cycleOffset;
-        float m_vy, m_nextShot;
+        float m_vy, m_nextShot, m_airTime;
         NavMeshPath m_path;
         Vector3 m_pathDest;
         float m_pathTime = -10f;
@@ -59,6 +60,7 @@ namespace Salento.Core
         static readonly int P_Shoot = Animator.StringToHash("Shoot");
         static readonly int P_Hit = Animator.StringToHash("Hit");
         static readonly int P_Interact = Animator.StringToHash("Interact");
+        static readonly int P_Airborne = Animator.StringToHash("Airborne");
 
         static int s_spawnCounter = 1;
 
@@ -125,6 +127,8 @@ namespace Salento.Core
             }
             m_visualWeapon = -1;
             SyncWeaponVisual();
+            // cambio vestito in auto chiusa: il modello nuovo non deve spuntare dal tetto
+            if (IsInVehicle) SetVisible(CurrentVehicle.ShowsDriver);
         }
 
         public void TriggerInteract() => SetAnimTrigger(P_Interact);
@@ -136,7 +140,7 @@ namespace Salento.Core
 
         public void SyncWeaponVisual()
         {
-            int desired = (IsSwimming || IsInBoat) ? 0 : Weapon;
+            int desired = (IsSwimming || IsInBoat || IsInVehicle) ? 0 : Weapon;
             if (m_visualWeapon == desired) return;
             m_visualWeapon = desired;
             Weapons.AttachVisual(transform, desired);
@@ -166,15 +170,18 @@ namespace Salento.Core
                 float targetY = Boat.WaterY - 1.12f + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 float dy = (targetY - transform.position.y) * Mathf.Clamp01(Time.deltaTime * 6f);
                 m_vy = 0f;
+                Vector3 before = transform.position;
                 m_cc.Move(move * (swimSpeed * Time.deltaTime) + Vector3.up * dy);
 
-                // Se nuotando raggiunge la terraferma, risale dolcemente sulla riva
+                // Se nuotando raggiunge la terraferma risale sulla riva, ma solo se lassù c'è posto (niente muri del molo)
                 if (world.IsOnLand(transform.position))
                 {
+                    Vector3 q = new Vector3(transform.position.x, 0.12f, transform.position.z);
+                    bool free = !Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.55f, 0.35f, ~0, QueryTriggerInteraction.Ignore);
                     m_cc.enabled = false;
-                    transform.position = new Vector3(transform.position.x, 0.12f, transform.position.z);
+                    transform.position = free ? q : before;
                     m_cc.enabled = true;
-                    IsSwimming = false;
+                    if (free) IsSwimming = false;
                 }
 
                 if (move.sqrMagnitude > 0.01f)
@@ -184,6 +191,7 @@ namespace Salento.Core
                 {
                     if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, swimSpeed * move.magnitude, 0.15f, Time.deltaTime);
                     SetAnimBool(P_Swimming, IsSwimming);
+                    SetAnimBool(P_Airborne, false);
                     SetAnimBool(P_Aim, false);
                     SetAnimBool(P_Armed, false);
                     SetAnimBool(P_Crouch, false);
@@ -200,8 +208,22 @@ namespace Salento.Core
                 : aiming ? walkSpeed * 1.25f
                 : IsRunOn ? runSpeed
                 : walkSpeed * (IsWalkOn ? 1f : 1.6f);
-            m_vy = m_cc.isGrounded ? -1f : m_vy + Physics.gravity.y * Time.deltaTime;
+            if (m_cc.isGrounded)
+            {
+                // all'atterraggio m_vy è ancora la velocità di caduta: oltre 13 m/s (~9 m di volo) fa male
+                if (m_vy < -13f)
+                {
+                    Damage((-m_vy - 13f) * 11f, null);
+                    if (IsDead) return;
+                }
+                m_vy = JumpRequested && !IsCrouching ? 5.2f : -1f;
+            }
+            else m_vy = Mathf.Max(m_vy + Physics.gravity.y * Time.deltaTime, -40f);   // velocità terminale
+            JumpRequested = false;
             m_cc.Move((move * speed + Vector3.up * m_vy) * Time.deltaTime);
+            // in aria: subito se ha saltato, dopo un attimo se cade (niente scatti scendendo un gradino)
+            m_airTime = m_cc.isGrounded ? 0f : m_airTime + Time.deltaTime;
+            SetAnimBool(P_Airborne, m_vy > 0.5f || m_airTime > 0.25f);
 
             Vector3 look = Heading.sqrMagnitude > 0.01f ? Heading : move;
             look.y = 0;
@@ -283,6 +305,8 @@ namespace Salento.Core
         public bool Fire(Vector3 dir)
         {
             if (IsDead || IsInVehicle || IsInBoat || IsSwimming || Time.time < m_nextShot) return false;
+            // il giocatore che mira col tasto destro (Heading impostato) spara più preciso che dal fianco
+            bool steady = Heading.sqrMagnitude > 0.01f;
             SyncWeaponVisual();
             var w = Weapons.Get(Weapon);
             m_nextShot = Time.time + w.interval;
@@ -311,12 +335,14 @@ namespace Salento.Core
                 for (int i = 0; i < All.Count; i++)
                 {
                     var other = All[i];
-                    if (other == null || other == this || other.IsDead || other.IsInVehicle) continue;
+                    if (!CanHit(other)) continue;
                     Vector3 to = other.transform.position - transform.position;
+                    if (Mathf.Abs(to.y) > 1.3f) continue;   // niente pugni al piano di sopra
                     to.y = 0f;
                     float d = to.magnitude;
                     if (d > bestDist) continue;
                     if (d > 0.35f && Vector3.Dot(fwd, to / d) < 0.30f) continue;
+                    if (!InSight(from, other)) continue;    // né attraverso i muri
                     bestDist = d;
                     bestPed = other;
                 }
@@ -342,13 +368,14 @@ namespace Salento.Core
             SalentoChatter.NotifyGunshot(from, this);
             Weapons.MuzzleFlash(from + transform.right * 0.14f, dir);
             int pellets = Mathf.Max(1, w.pellets);
-            bool playerHitAny = false, playerKilledAny = false;
+            float spread = w.spread * (this == Instance ? (steady ? 0.45f : 1.6f) : 1f);
+            s_damage.Clear();
 
             for (int p = 0; p < pellets; p++)
             {
                 Vector3 shotDir = dir;
-                if (w.spread > 0f)
-                    shotDir = (dir + Random.insideUnitSphere * w.spread).normalized;
+                if (spread > 0f)
+                    shotDir = (dir + Random.insideUnitSphere * spread).normalized;
 
                 // 2a. trova l'ostacolo fisico più vicino (muro, auto, ped)
                 var hits = Physics.RaycastAll(from, shotDir, w.range, ~0, QueryTriggerInteraction.Ignore);
@@ -365,18 +392,21 @@ namespace Salento.Core
                 Vector3 hitPoint = bestHit.HasValue ? bestHit.Value.point : from + shotDir * w.range;
                 if (hitPed == null || hitPed == this)
                 {
-                    float bestPedD = bestD;
+                    // chi guida Vespa/moto/trattore sta dietro al primo collider (il mezzo): lascia un po' di margine
+                    var hitCar = bestHit.HasValue ? bestHit.Value.collider.GetComponentInParent<Car>() : null;
+                    float bestPedD = bestD + (hitCar != null && hitCar.ShowsDriver && hitCar.Driver != null ? 1.2f : 0f);
                     for (int i = 0; i < All.Count; i++)
                     {
                         var other = All[i];
-                        if (other == null || other == this || other.IsDead || other.IsInVehicle) continue;
-                        Vector3 center = other.transform.position + Vector3.up * 1.05f;
+                        if (!CanHit(other)) continue;
+                        Vector3 center = other.Chest;
                         Vector3 rel = center - from;
                         float along = Vector3.Dot(rel, shotDir);
                         if (along < 0.2f || along >= bestPedD) continue;
                         Vector3 closest = from + shotDir * along;
                         Vector3 diff = center - closest;
-                        if (diff.x * diff.x + diff.z * diff.z <= 0.42f * 0.42f && Mathf.Abs(diff.y) <= 0.92f)
+                        if (diff.x * diff.x + diff.z * diff.z <= 0.42f * 0.42f && Mathf.Abs(diff.y) <= 0.92f
+                            && InSight(closest, other))   // il margine di 0.42 m non deve girare dietro gli spigoli
                         {
                             bestPedD = along;
                             hitPed = other;
@@ -387,25 +417,58 @@ namespace Salento.Core
 
                 if (hitPed != null && hitPed != this)
                 {
-                    bool wasAlive = !hitPed.IsDead;
-                    hitPed.Damage(w.damage, this);
-                    if (this == Instance && wasAlive)
-                    {
-                        playerHitAny = true;
-                        if (hitPed.IsDead) playerKilledAny = true;
-                    }
+                    bool head = !hitPed.IsInVehicle && hitPed.m_cc != null
+                        && hitPoint.y - hitPed.transform.position.y > hitPed.m_cc.height * 0.84f;
+                    s_damage.TryGetValue(hitPed, out float sum);
+                    s_damage[hitPed] = sum + w.damage * (head ? 1.75f : 1f);
                 }
                 else if (bestHit.HasValue)
                 {
                     var car = bestHit.Value.collider.GetComponentInParent<Car>();
                     if (car != null) car.Damage(w.damage);
                     if (bestHit.Value.rigidbody != null)
-                        bestHit.Value.rigidbody.AddForceAtPosition(shotDir * w.damage * 18f, bestHit.Value.point);
+                        bestHit.Value.rigidbody.AddForceAtPosition(shotDir * w.damage * 0.4f, bestHit.Value.point, ForceMode.Impulse);
                 }
 
                 Weapons.Tracer(from + transform.right * 0.14f, hitPoint);
             }
-            if (playerHitAny) Weapons.RecordPlayerHit(playerKilledAny);
+
+            // un solo Damage (e una sola segnalazione ai Carabinieri) per bersaglio, anche con i 5 pallini della doppietta
+            bool playerHitAny = false, playerKilledAny = false;
+            foreach (var kv in s_damage)
+            {
+                if (kv.Key == null || kv.Key.IsDead) continue;
+                kv.Key.Damage(kv.Value, this);
+                playerHitAny = true;
+                if (kv.Key.IsDead) playerKilledAny = true;
+            }
+            s_damage.Clear();
+            if (playerHitAny && this == Instance) Weapons.RecordPlayerHit(playerKilledAny);
+            return true;
+        }
+
+        static readonly Dictionary<Ped, float> s_damage = new Dictionary<Ped, float>();
+        static readonly RaycastHit[] s_sight = new RaycastHit[16];
+
+        Vector3 Chest => transform.position + Vector3.up * (IsInVehicle ? 0.6f : 1.05f);
+
+        bool CanHit(Ped o) => o != null && o != this && !o.IsDead && (!o.IsInVehicle || o.CurrentVehicle.ShowsDriver);
+
+        /// <summary>Vero se tra from e il busto di target non c'è un muro (le altre persone non coprono).</summary>
+        bool InSight(Vector3 from, Ped target)
+        {
+            Vector3 to = target.Chest - from;
+            float d = to.magnitude;
+            if (d < 0.05f) return true;
+            int n = Physics.RaycastNonAlloc(from, to / d, s_sight, d, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = s_sight[i].collider;
+                var root = c.transform.root;
+                if (root == transform.root || root == target.transform.root) continue;
+                if (c.GetComponentInParent<Ped>() != null) continue;
+                return false;
+            }
             return true;
         }
 
@@ -438,6 +501,7 @@ namespace Salento.Core
             var car = CurrentVehicle;
             if (car == null) return;
             SalentoAudio.PlayDoor(car.transform.position);
+            float exitSpeed = Mathf.Abs(car.Speed);
             CurrentVehicle = null;
             if (car.Driver == this) car.Driver = null;
             car.accelerator = car.steering = 0;
@@ -445,11 +509,14 @@ namespace Salento.Core
             transform.SetParent(null, true);
             transform.position = FindSafeExitPosition(car);
             transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
-            m_vy = 0f;
+            m_vy = 0f; m_airTime = 0f;
+            SetAnimBool(P_Airborne, false);
             if (m_cc != null) m_cc.enabled = !IsDead;
             SetVisible(true);
             SetAnimBool(P_OnMoto, false);
             SetAnimBool(P_InCar, false);
+            // buttarsi giù da un mezzo lanciato fa male (oltre ~32 km/h)
+            if (this == Instance && !IsDead && exitSpeed > 9f) Damage((exitSpeed - 9f) * 3.5f, null);
         }
 
         // ------------------------------------------------------------------ barche
