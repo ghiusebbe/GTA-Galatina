@@ -5,10 +5,11 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// Un veicolo: Rigidbody + 4 WheelCollider. Chi guida (giocatore o IA) scrive accelerator / steering / handBrake.
+    /// Un veicolo: Rigidbody + 4 WheelCollider con barre antirollio, curva di coppia progressiva,
+    /// sterzo adattivo alla velocità, controllo di stabilità (ESC) / derapata controllata col freno a mano,
+    /// frenata ABS, hill-hold, deportanza alle alte velocità e piega dinamica per moto/Vespa.
     /// Prestazioni e misure dipendono dal tipo e dal modello in veicoli.json; supporta elaborazioni
-    /// dell'Officina Don Mimmo (motore, assetto, carrozzeria rinforzata, verniciatura carrozzeria e cerchioni),
-    /// luci stop, fari notturni e fumo motore da danneggiamento.
+    /// dell'Officina Don Mimmo, luci stop, fari notturni e fumo motore da danneggiamento.
     /// </summary>
     public class Car : MonoBehaviour
     {
@@ -24,17 +25,24 @@ namespace Salento.Core
         public Ped Driver;
         public Vector3 Seat { get; private set; }
         public float HalfWidth { get; private set; }
+        public Vector3 BodySize => m_bodySize;
+        public string Kind => m_kind;
         public bool ShowsDriver { get; private set; }   // su moto e trattori il guidatore si vede
         public bool IsWrecked => Health <= 0;
+        public bool IsDrifting { get; private set; }
 
         [Range(-1, 1)] public float accelerator, steering;
         public bool handBrake = true;
 
+        string m_kind = "auto";
         float m_maxTorque, m_maxSpeed, m_maxSteer;
         float m_baseTorque, m_baseMaxSpeed, m_baseFwdStiff, m_baseSideStiff, m_baseSpring, m_baseSuspDist;
-        float m_baseComY;
+        float m_baseComY, m_baseComZ;
         float m_brakeMult = 1f;
+        float m_steerCurrent;
+        float m_leanAngle;
         Vector3 m_bodySize;
+        Transform m_visual;
         bool m_lastBrakeLights;
         Light m_headlight;
         Transform m_damageSmoke;
@@ -59,6 +67,7 @@ namespace Salento.Core
         void Setup(int model, VehicleSpec s)
         {
             Model = model;
+            m_kind = string.IsNullOrEmpty(s.kind) ? "auto" : s.kind;
             HalfWidth = s.size.x / 2;
             ShowsDriver = s.showsDriver;
             Seat = s.seat;
@@ -67,26 +76,31 @@ namespace Salento.Core
             m_maxSteer = s.steer;
             m_baseFwdStiff = s.fwdGrip;
             m_baseSideStiff = s.sideGrip;
-            m_baseSpring = s.mass * 28f;
-            m_baseSuspDist = s.kind == "moto" || s.kind == "ape" ? 0.16f : 0.20f;
+            m_baseSpring = s.mass * (m_kind == "bus" || m_kind == "camion" ? 26f : 32f);
+            m_baseSuspDist = m_kind == "moto" || m_kind == "ape" ? 0.16f : 0.22f;
 
             RigidBody = gameObject.AddComponent<Rigidbody>();
             RigidBody.mass = s.mass;
-            RigidBody.linearDamping = 0.04f;
-            RigidBody.angularDamping = 0.65f;
+            RigidBody.linearDamping = 0.035f;
+            RigidBody.angularDamping = m_kind == "moto" ? 1.4f : 0.85f;
             RigidBody.interpolation = RigidbodyInterpolation.Interpolate;
-            m_baseComY = s.wheelRadius * 0.55f;
-            RigidBody.centerOfMass = new Vector3(0, m_baseComY, 0);
 
-            var visual = Looks.Vehicle(model, s, transform);
-            float wx = Mathf.Max(0.3f, s.size.x / 2 - s.wheelRadius * 0.4f), wz = s.size.z / 2 - s.wheelRadius * 1.3f;
+            // Baricentro basso e leggermente avanzato: auto piantata in curva, niente ribaltamenti facili
+            m_baseComY = m_kind == "moto" ? -0.08f
+                : (m_kind == "ape" || m_kind == "furgone" || m_kind == "bus" || m_kind == "camion") ? 0.02f
+                : Mathf.Clamp(s.wheelRadius * 0.25f - 0.05f, -0.06f, 0.10f);
+            m_baseComZ = m_kind == "moto" ? 0f : 0.10f;
+            RigidBody.centerOfMass = new Vector3(0, m_baseComY, m_baseComZ);
+
+            m_visual = Looks.Vehicle(model, s, transform);
+            float wx = Mathf.Max(0.32f, s.size.x / 2 - s.wheelRadius * 0.35f), wz = s.size.z / 2 - s.wheelRadius * 1.25f;
             Vector3[] pos =
             {
-                new Vector3(-wx, s.wheelRadius + 0.1f, wz), new Vector3(wx, s.wheelRadius + 0.1f, wz),
-                new Vector3(-wx, s.wheelRadius + 0.1f, -wz), new Vector3(wx, s.wheelRadius + 0.1f, -wz)
+                new Vector3(-wx, s.wheelRadius + 0.11f, wz), new Vector3(wx, s.wheelRadius + 0.11f, wz),
+                new Vector3(-wx, s.wheelRadius + 0.11f, -wz), new Vector3(wx, s.wheelRadius + 0.11f, -wz)
             };
             Vector3 size = s.size;
-            if (FitToModel(visual, pos, ref s.wheelRadius, ref size))
+            if (FitToModel(m_visual, pos, ref s.wheelRadius, ref size))
             {
                 HalfWidth = size.x / 2;
                 if (!ShowsDriver)
@@ -94,10 +108,22 @@ namespace Salento.Core
             }
             m_bodySize = size;
 
-            // carrozzeria sollevata da terra: il collider non deve toccare la strada, ci pensano le ruote
+            // Su moto e Ape allarghiamo leggermente la carreggiata fisica invisibile così non si ribaltano mai di lato
+            if (m_kind == "moto")
+            {
+                for (int i = 0; i < 4; i++)
+                    pos[i].x = (i % 2 == 0 ? -0.34f : 0.34f);
+            }
+            else if (m_kind == "ape")
+            {
+                pos[0].x = -0.36f;
+                pos[1].x = 0.36f;
+            }
+
+            // Carrozzeria sollevata da terra: il collider non striscia sull'asfalto, ci pensano le ruote
             var body = gameObject.AddComponent<BoxCollider>();
             float bottom = s.wheelRadius + 0.15f;
-            body.size = new Vector3(size.x, Mathf.Max(0.4f, size.y - bottom + 0.1f), size.z);
+            body.size = new Vector3(size.x * 0.94f, Mathf.Max(0.4f, size.y - bottom + 0.08f), size.z * 0.96f);
             body.center = new Vector3(0, bottom + body.size.y / 2, 0);
 
             for (int i = 0; i < 4; i++)
@@ -107,17 +133,36 @@ namespace Salento.Core
                 wgo.transform.localPosition = pos[i];
                 var w = wgo.AddComponent<WheelCollider>();
                 w.radius = s.wheelRadius;
-                w.mass = 20f;
+                w.mass = Mathf.Clamp(s.mass * 0.02f, 15f, 45f);
+                w.wheelDampingRate = 0.35f;
                 w.suspensionDistance = m_baseSuspDist;
+                w.forceAppPointDistance = 0.18f; // stabilizza il rollio in curva (standard WheelCollider)
+
                 var spring = w.suspensionSpring;
                 spring.spring = m_baseSpring;
-                spring.damper = s.mass * 3.0f;
+                spring.damper = s.mass * 3.6f;
                 spring.targetPosition = 0.5f;
                 w.suspensionSpring = spring;
-                var fwd = w.forwardFriction; fwd.stiffness = m_baseFwdStiff; w.forwardFriction = fwd;
-                var side = w.sidewaysFriction; side.stiffness = m_baseSideStiff; w.sidewaysFriction = side;
+
+                // Curve di attrito morbide e progressive (addio pattinamento scivoloso di default Unity!)
+                var fwd = w.forwardFriction;
+                fwd.extremumSlip = 0.38f;
+                fwd.extremumValue = 1.0f;
+                fwd.asymptoteSlip = 0.85f;
+                fwd.asymptoteValue = 0.68f;
+                fwd.stiffness = m_baseFwdStiff;
+                w.forwardFriction = fwd;
+
+                var side = w.sidewaysFriction;
+                side.extremumSlip = 0.26f;
+                side.extremumValue = 1.0f;
+                side.asymptoteSlip = 0.72f;
+                side.asymptoteValue = 0.76f;
+                side.stiffness = m_baseSideStiff;
+                w.sidewaysFriction = side;
+
                 m_wheels[i] = w;
-                m_wheelVisuals[i] = visual != null ? Deep(visual, "Ruota" + i) : null;
+                m_wheelVisuals[i] = m_visual != null ? Deep(m_visual, "Ruota" + i) : null;
                 if (m_wheelVisuals[i] != null) m_wheelOffsets[i] = Quaternion.Inverse(transform.rotation) * m_wheelVisuals[i].rotation;
             }
         }
@@ -148,7 +193,7 @@ namespace Salento.Core
             }
             size = b.size;
             wheelRadius = Mathf.Max(0.2f, L(w[0]).y - b.min.y);
-            for (int i = 0; i < 4; i++) wheelPos[i] = L(w[i]) + Vector3.up * 0.1f;
+            for (int i = 0; i < 4; i++) wheelPos[i] = L(w[i]) + Vector3.up * 0.11f;
             return true;
         }
 
@@ -169,75 +214,189 @@ namespace Salento.Core
         void FixedUpdate()
         {
             if (m_wheels[0] == null) return;
+            float dt = Time.fixedDeltaTime;
             bool dead = IsWrecked || Driver == null;
-            float acc = dead ? 0f : accelerator;
+            float acc = dead ? 0f : Mathf.Clamp(accelerator, -1f, 1f);
+            float targetSteerInput = dead ? 0f : Mathf.Clamp(steering, -1f, 1f);
             float speed = Speed;
+            float absSpeed = Mathf.Abs(speed);
 
-            // acceleratore all'indietro mentre si va avanti = freno (e viceversa)
-            bool braking = (acc < -0.05f && speed > 1f) || (acc > 0.05f && speed < -1f);
-            float maxBack = Mathf.Min(12f, m_maxSpeed * 0.35f);
+            // 1) Sterzo progressivo amico della tastiera: agile nei vicoli, fluido e preciso in velocità, ritorno scattante
+            float steerSpeed = Mathf.Abs(targetSteerInput) < 0.05f
+                ? 11.0f
+                : Mathf.Lerp(7.2f, 3.6f, Mathf.Clamp01(absSpeed / 36f));
+            m_steerCurrent = Mathf.MoveTowards(m_steerCurrent, targetSteerInput, dt * steerSpeed);
+
+            float speedRatio = Mathf.Clamp01(absSpeed / 44f);
+            float maxSteerAtSpeed = Mathf.Lerp(m_maxSteer, Mathf.Max(5.8f, m_maxSteer * 0.20f), Mathf.Pow(speedRatio, 0.72f));
+            float steerAngle = m_steerCurrent * maxSteerAtSpeed;
+
+            // 2) Gestione pulita gas / freno ABS / retromarcia / hill-hold
+            bool braking = (acc < -0.05f && speed > 0.65f) || (acc > 0.05f && speed < -0.65f);
+            bool hillHold = !dead && Mathf.Abs(acc) < 0.05f && absSpeed < 0.45f;
+            float maxBack = Mathf.Min(12f, m_maxSpeed * 0.36f);
             bool overLimit = (acc > 0f && speed > m_maxSpeed) || (acc < 0f && speed < -maxBack);
-            float torque = braking || overLimit ? 0f : acc * m_maxTorque;
-            float brake = braking ? m_maxTorque * 2.2f * m_brakeMult
-                : (handBrake || dead) ? m_maxTorque * 3.0f
-                : (Mathf.Abs(acc) < 0.05f ? m_maxTorque * 0.12f : 0f);
-            float steer = (dead ? 0f : steering) * Mathf.Lerp(m_maxSteer, m_maxSteer * 0.32f, Mathf.Abs(speed) / 38f);
-            bool drifting = !dead && handBrake && Mathf.Abs(speed) > 6f;
 
+            // Curva di coppia realistica: spunto vivo ai bassi regimi, progressivo verso la velocità massima
+            float speedFrac = acc >= 0f ? Mathf.Clamp01(speed / Mathf.Max(1f, m_maxSpeed)) : Mathf.Clamp01(-speed / maxBack);
+            float torqueCurve = Mathf.Lerp(1.26f, 0.35f, speedFrac * speedFrac);
+            float torque = (braking || overLimit || (handBrake && absSpeed < 4f)) ? 0f : acc * m_maxTorque * torqueCurve;
+
+            float brake = braking ? m_maxTorque * 2.6f * m_brakeMult
+                : (handBrake || dead) ? m_maxTorque * 3.2f
+                : hillHold ? m_maxTorque * 1.4f
+                : (Mathf.Abs(acc) < 0.05f ? m_maxTorque * 0.16f : 0f);
+
+            bool drifting = !dead && handBrake && absSpeed > 5.5f;
+            IsDrifting = drifting;
+
+            int groundedCount = 0;
+            float handlingMult = HandlingLevel > 0 ? 1.22f : 1f;
             for (int i = 0; i < 4; i++)
             {
                 var w = m_wheels[i];
+                if (w.isGrounded) groundedCount++;
+
                 if (i < 2)
                 {
-                    w.steerAngle = steer;
-                    w.motorTorque = torque * 0.45f; // trazione integrale sbilanciata al posteriore (scattante e stabile)
+                    w.steerAngle = steerAngle;
+                    w.motorTorque = torque * 0.42f;
                 }
                 else
                 {
-                    w.motorTorque = torque * 0.55f;
-                    // freno a mano in velocità: riduce grip posteriore per derapare in curva
+                    w.motorTorque = torque * 0.58f;
                     var side = w.sidewaysFriction;
-                    float targetSide = drifting ? m_baseSideStiff * 0.45f : m_baseSideStiff * (HandlingLevel > 0 ? 1.25f : 1f);
+                    float targetSide = drifting ? m_baseSideStiff * 0.40f : m_baseSideStiff * handlingMult;
                     if (Mathf.Abs(side.stiffness - targetSide) > 0.02f)
                     {
                         side.stiffness = targetSide;
                         w.sidewaysFriction = side;
                     }
                 }
+                // Con freno a mano in curva frenano solo le posteriori per innescare una derapata fluida
                 w.brakeTorque = drifting && i < 2 ? 0f : brake;
+
                 if (m_wheelVisuals[i] != null)
                 {
                     w.GetWorldPose(out var p, out var r);
+                    // Sulle moto le ruote visive restano sull'asse centrale del telaio anche con carreggiata fisica allargata
+                    if (m_kind == "moto")
+                    {
+                        Vector3 lp = transform.InverseTransformPoint(p);
+                        lp.x = i % 2 == 0 ? -0.038f : 0.038f;
+                        p = transform.TransformPoint(lp);
+                    }
+                    else if (m_kind == "ape" && i < 2)
+                    {
+                        Vector3 lp = transform.InverseTransformPoint(p);
+                        lp.x = i == 0 ? -0.045f : 0.045f;
+                        p = transform.TransformPoint(lp);
+                    }
                     m_wheelVisuals[i].SetPositionAndRotation(p, r * m_wheelOffsets[i]);
                 }
             }
 
-            // luci di stop quando freni o tieni il freno a mano
-            bool brakeOn = !dead && (braking || (handBrake && Mathf.Abs(speed) > 0.5f));
+            // 3) Barre antirollio reali anteriore e posteriore (eliminano il dondolio e il sollevamento ruote)
+            float antiRoll = RigidBody.mass * ((m_kind == "furgone" || m_kind == "bus" || m_kind == "camion" || m_kind == "ape") ? 7.8f : 5.6f);
+            ApplyAntiRoll(0, 1, antiRoll);
+            ApplyAntiRoll(2, 3, antiRoll * 0.92f);
+
+            // 4) Aiuti di guida arcade-sim quando almeno 2 ruote toccano terra:
+            //    - spunto morbido in salita/partenza, frenata ABS netta, stabilità laterale (ESC) e deportanza
+            if (groundedCount >= 2 && !dead)
+            {
+                // Spunto pulito ai bassi regimi (evita impuntamenti su cordoli/salite)
+                if (!braking && !overLimit && !handBrake && Mathf.Abs(acc) > 0.1f && absSpeed < 14f)
+                {
+                    float launchBoost = (1f - absSpeed / 14f) * (m_maxTorque / Mathf.Max(300f, RigidBody.mass)) * 1.15f;
+                    RigidBody.AddForce(transform.forward * (acc * RigidBody.mass * launchBoost), ForceMode.Force);
+                }
+
+                // Frenata ABS netta e prevedibile (niente scivolate infinite prima degli incroci!)
+                if (braking)
+                {
+                    float decel = Mathf.Lerp(9.5f, 15.5f, Mathf.Clamp01(absSpeed / 25f)) * m_brakeMult;
+                    RigidBody.AddForce(-transform.forward * (Mathf.Sign(speed) * RigidBody.mass * decel), ForceMode.Force);
+                }
+
+                // Stabilità laterale (ESC) e controllo imbardata: guida fluida e precisa, derapata gestibile con Spazio
+                float latVel = Vector3.Dot(RigidBody.linearVelocity, transform.right);
+                float latDamp = drifting ? 1.15f : (3.8f * handlingMult);
+                RigidBody.AddForce(-transform.right * (latVel * RigidBody.mass * latDamp), ForceMode.Force);
+
+                // Limita l'imbardata eccessiva per evitare testacoda incontrollabili da tastiera
+                Vector3 angVel = RigidBody.angularVelocity;
+                float maxYaw = drifting ? 2.15f : Mathf.Lerp(1.9f, 1.15f, speedRatio);
+                if (Mathf.Abs(angVel.y) > maxYaw)
+                {
+                    angVel.y = Mathf.MoveTowards(angVel.y, Mathf.Sign(angVel.y) * maxYaw, dt * 6f);
+                    RigidBody.angularVelocity = angVel;
+                }
+                else if (!drifting && Mathf.Abs(m_steerCurrent) < 0.05f && absSpeed > 2f)
+                {
+                    // Raddrizzamento pulito quando rilasci A/D
+                    angVel.y = Mathf.MoveTowards(angVel.y, 0f, dt * 5.5f);
+                    RigidBody.angularVelocity = angVel;
+                }
+
+                // Deportanza aerodinamica proporzionale a v^2 (auto piantata anche a 160+ km/h!)
+                if (absSpeed > 12f)
+                {
+                    float downforce = Mathf.Min(RigidBody.mass * 14f, RigidBody.mass * 0.0022f * absSpeed * absSpeed);
+                    RigidBody.AddForce(-transform.up * downforce, ForceMode.Force);
+                }
+            }
+
+            // 5) Piega dinamica visiva su moto e Vespa in curva!
+            if (m_kind == "moto" && m_visual != null)
+            {
+                float targetLean = dead ? 0f : -m_steerCurrent * Mathf.Clamp01(absSpeed / 14f) * 24f;
+                m_leanAngle = Mathf.Lerp(m_leanAngle, targetLean, dt * 8f);
+                var e = m_visual.localEulerAngles;
+                m_visual.localRotation = Quaternion.Euler(0f, e.y, m_leanAngle);
+            }
+
+            // Luci di stop quando freni o tieni il freno a mano
+            bool brakeOn = !dead && (braking || (handBrake && absSpeed > 0.5f));
             if (brakeOn != m_lastBrakeLights)
             {
                 m_lastBrakeLights = brakeOn;
                 Looks.SetBrakeLights(transform, brakeOn);
             }
 
-            // fari notturni sul mezzo guidato dal giocatore
             UpdateHeadlights();
             AnimateDamageSmoke();
 
-            // aiuto anti-ribaltamento (moto + recupero se un'auto si capovolge)
-            if (!dead && transform.up.y < 0.65f)
+            // Anti-ribaltamento (moto/Ape sempre dritte + recupero morbido se un'auto si capovolge)
+            float uprightLimit = (m_kind == "moto" || m_kind == "ape") ? 0.96f : 0.68f;
+            if (!dead && transform.up.y < uprightLimit)
             {
-                float mult = transform.up.y < 0.15f ? 16f : 10f;
+                float mult = (m_kind == "moto" || m_kind == "ape") ? 18f : (transform.up.y < 0.15f ? 18f : 11f);
                 RigidBody.AddTorque(Vector3.Cross(transform.up, Vector3.up) * RigidBody.mass * mult, ForceMode.Force);
             }
 
-            // se un'auto cade in mare profondo: motore allagato ed espulsione sicura del guidatore (a nuoto!)
+            // Se un'auto cade in mare profondo: motore allagato ed espulsione sicura del guidatore (a nuoto!)
             var world = Salento.World.SalentoWorld.Instance;
             if (!IsWrecked && transform.position.y < Boat.WaterY - 0.55f && world != null && !world.IsOnLand(transform.position))
             {
                 if (Driver != null) Driver.ExitVehicle();
                 Damage(MaxHealth);
             }
+        }
+
+        void ApplyAntiRoll(int leftIdx, int rightIdx, float antiRollForce)
+        {
+            var wL = m_wheels[leftIdx];
+            var wR = m_wheels[rightIdx];
+            float travelL = 1f, travelR = 1f;
+            bool gL = wL.GetGroundHit(out var hitL);
+            if (gL) travelL = (-wL.transform.InverseTransformPoint(hitL.point).y - wL.radius) / Mathf.Max(0.05f, wL.suspensionDistance);
+            bool gR = wR.GetGroundHit(out var hitR);
+            if (gR) travelR = (-wR.transform.InverseTransformPoint(hitR.point).y - wR.radius) / Mathf.Max(0.05f, wR.suspensionDistance);
+
+            float force = (travelL - travelR) * antiRollForce;
+            if (gL) RigidBody.AddForceAtPosition(wL.transform.up * -force, wL.transform.position);
+            if (gR) RigidBody.AddForceAtPosition(wR.transform.up * force, wR.transform.position);
         }
 
         void UpdateHeadlights()
@@ -341,13 +500,13 @@ namespace Salento.Core
             m_brakeMult = HandlingLevel > 0 ? 1.3f : 1f;
 
             if (RigidBody != null)
-                RigidBody.centerOfMass = new Vector3(0, HandlingLevel > 0 ? m_baseComY * 0.65f : m_baseComY, 0);
+                RigidBody.centerOfMass = new Vector3(0, HandlingLevel > 0 ? m_baseComY - 0.06f : m_baseComY, m_baseComZ);
 
             for (int i = 0; i < 4; i++)
             {
                 var w = m_wheels[i];
                 if (w == null) continue;
-                w.suspensionDistance = HandlingLevel > 0 ? m_baseSuspDist * 0.72f : m_baseSuspDist;
+                w.suspensionDistance = HandlingLevel > 0 ? m_baseSuspDist * 0.74f : m_baseSuspDist;
                 var sp = w.suspensionSpring;
                 sp.spring = HandlingLevel > 0 ? m_baseSpring * 1.35f : m_baseSpring;
                 w.suspensionSpring = sp;
@@ -355,7 +514,7 @@ namespace Salento.Core
                 fwd.stiffness = m_baseFwdStiff * (1f + TurboLevel * 0.20f + (HandlingLevel > 0 ? 0.14f : 0f));
                 w.forwardFriction = fwd;
                 var side = w.sidewaysFriction;
-                side.stiffness = HandlingLevel > 0 ? m_baseSideStiff * 1.25f : m_baseSideStiff;
+                side.stiffness = HandlingLevel > 0 ? m_baseSideStiff * 1.22f : m_baseSideStiff;
                 w.sidewaysFriction = side;
             }
             UpdateDamageSmoke();
@@ -385,7 +544,6 @@ namespace Salento.Core
             }
             Health = 0;
             UpdateDamageSmoke();
-            // carcassa annerita, ferma
             var black = Looks.Material("bruciato", new Color(0.08f, 0.08f, 0.08f));
             foreach (var r in GetComponentsInChildren<MeshRenderer>()) if (r.GetComponentInParent<Ped>() == null) r.sharedMaterial = black;
             if (Driver != null) Driver.Damage(1000f, null);
@@ -409,7 +567,6 @@ namespace Salento.Core
 
             VehicleSpec spec = cls != null ? FromClass(cls, resolvedKind) : FallbackFor(resolvedKind);
 
-            // Eventuali override sul singolo veicolo in veicoli.json
             if (entry != null)
             {
                 if (entry.mass > 0f) spec.mass = entry.mass;
@@ -452,25 +609,15 @@ namespace Salento.Core
             };
         }
 
-        static VehicleSpec FallbackFor(string kind)
+        static VehicleSpec FallbackFor(string kind) => kind switch
         {
-            switch (kind)
-            {
-                case "moto":
-                    return new VehicleSpec { kind = kind, size = new Vector3(0.8f, 1.1f, 2f), mass = 185, torque = 420, maxSpeed = 29, steer = 32, wheelRadius = 0.3f, fwdGrip = 1.4f, sideGrip = 2.0f, seat = new Vector3(0, 0.38f, -0.28f), showsDriver = true };
-                case "ape":
-                    return new VehicleSpec { kind = kind, size = new Vector3(1.3f, 1.7f, 3f), mass = 460, torque = 520, maxSpeed = 20, steer = 34, wheelRadius = 0.25f, fwdGrip = 1.3f, sideGrip = 1.8f, seat = new Vector3(0, 0.25f, 0.55f) };
-                case "trattore":
-                    return new VehicleSpec { kind = kind, size = new Vector3(1.8f, 2.4f, 3.4f), mass = 2500, torque = 4200, maxSpeed = 14, steer = 30, wheelRadius = 0.6f, fwdGrip = 2.0f, sideGrip = 1.8f, seat = new Vector3(0, 0.9f, -0.5f), showsDriver = true };
-                case "furgone":
-                    return new VehicleSpec { kind = kind, size = new Vector3(2f, 2.4f, 5f), mass = 2100, torque = 3400, maxSpeed = 36, steer = 30, wheelRadius = 0.36f, fwdGrip = 1.55f, sideGrip = 1.75f, seat = new Vector3(-0.45f, 0.5f, 1.4f) };
-                case "camion":
-                    return new VehicleSpec { kind = kind, size = new Vector3(2.4f, 3f, 7f), mass = 5600, torque = 7200, maxSpeed = 28, steer = 28, wheelRadius = 0.5f, fwdGrip = 1.6f, sideGrip = 1.7f, seat = new Vector3(-0.55f, 1f, 2.4f) };
-                case "bus":
-                    return new VehicleSpec { kind = kind, size = new Vector3(2.5f, 3.1f, 11f), mass = 8200, torque = 10200, maxSpeed = 28, steer = 26, wheelRadius = 0.5f, fwdGrip = 1.65f, sideGrip = 1.8f, seat = new Vector3(-0.7f, 0.9f, 4.6f) };
-                default:
-                    return new VehicleSpec { kind = "auto", size = new Vector3(1.75f, 1.45f, 4.1f), mass = 1180, torque = 2500, maxSpeed = 43, steer = 33, wheelRadius = 0.32f, fwdGrip = 1.55f, sideGrip = 1.85f, seat = new Vector3(-0.38f, 0.35f, 0f) };
-            }
-        }
+            "moto" => new VehicleSpec { kind = kind, size = new Vector3(0.8f, 1.1f, 1.95f), seat = new Vector3(0, 0.38f, -0.28f), mass = 190, torque = 460, maxSpeed = 32, steer = 32, wheelRadius = 0.30f, fwdGrip = 1.5f, sideGrip = 2.0f, showsDriver = true },
+            "ape" => new VehicleSpec { kind = kind, size = new Vector3(1.3f, 1.7f, 3.0f), seat = new Vector3(0, 0.25f, 0.55f), mass = 460, torque = 520, maxSpeed = 20, steer = 34, wheelRadius = 0.25f, fwdGrip = 1.3f, sideGrip = 1.8f },
+            "trattore" => new VehicleSpec { kind = kind, size = new Vector3(1.8f, 2.4f, 3.4f), seat = new Vector3(0, 0.9f, -0.5f), mass = 2500, torque = 4200, maxSpeed = 14, steer = 30, wheelRadius = 0.60f, fwdGrip = 2.0f, sideGrip = 1.8f, showsDriver = true },
+            "furgone" => new VehicleSpec { kind = kind, size = new Vector3(2.0f, 2.4f, 5.0f), seat = new Vector3(-0.45f, 0.5f, 1.4f), mass = 2100, torque = 3400, maxSpeed = 36, steer = 30, wheelRadius = 0.36f, fwdGrip = 1.55f, sideGrip = 1.75f },
+            "camion" => new VehicleSpec { kind = kind, size = new Vector3(2.4f, 3.0f, 7.0f), seat = new Vector3(-0.55f, 1.0f, 2.4f), mass = 5600, torque = 7200, maxSpeed = 28, steer = 28, wheelRadius = 0.50f, fwdGrip = 1.6f, sideGrip = 1.7f },
+            "bus" => new VehicleSpec { kind = kind, size = new Vector3(2.5f, 3.1f, 11.0f), seat = new Vector3(-0.7f, 0.9f, 4.6f), mass = 8200, torque = 10200, maxSpeed = 28, steer = 26, wheelRadius = 0.50f, fwdGrip = 1.65f, sideGrip = 1.8f },
+            _ => new VehicleSpec { kind = "auto", size = new Vector3(1.75f, 1.45f, 4.1f), seat = new Vector3(-0.38f, 0.35f, 0f), mass = 1180, torque = 2500, maxSpeed = 43, steer = 33, wheelRadius = 0.32f, fwdGrip = 1.55f, sideGrip = 1.85f }
+        };
     }
 }
