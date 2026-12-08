@@ -51,7 +51,17 @@ File: `Assets/Salento/Resources/Salento/veicoli.json`.
 
 ---
 
-## 3. Validazione rapida prima di una Pull Request
+## 3. Personalizzare l'audio (`audio.json` e `Resources/Salento/Audio/`)
+
+Il gioco include un sintetizzatore procedurale integrato (`SalentoAudio.cs`) così da funzionare subito senza asset pesanti: spari per ogni arma, motore dinamico per classe di mezzo, stridio gomme, clacson (`H`), urti, portiere, passi, cicale/mare salentino e sirena bitonale italiana dei Carabinieri.
+
+Per sostituire qualsiasi suono con un file **CC0** reale (`.ogg` o `.wav`):
+- Metti il file in `Assets/Salento/Resources/Salento/Audio/<id>.ogg` (es. `pistol.ogg`, `shotgun.ogg`, `siren.ogg`, `horn.ogg`, `cicadas.ogg`, `sea.ogg`).
+- Oppure regola i volumi e le mappature in `Assets/Salento/Resources/Salento/audio.json`.
+
+---
+
+## 4. Validazione rapida prima di una Pull Request
 
 Senza nemmeno aprire Unity, puoi validare mappa, missioni, veicoli e personaggi con il Python incluso in Blender:
 

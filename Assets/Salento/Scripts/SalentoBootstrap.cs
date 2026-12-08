@@ -35,6 +35,8 @@ namespace Salento
             go.AddComponent<MissionHUD>();
             go.AddComponent<SalentoActivities>();
             go.AddComponent<SalentoRadio>();
+            go.AddComponent<SalentoAudio>();
+            go.AddComponent<WantedSystem>();
             go.AddComponent<ParkedVehicles>();
             go.AddComponent<TrafficManager>();
             go.AddComponent<PedestrianManager>();

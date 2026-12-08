@@ -1,0 +1,27 @@
+{
+  "note": "Configurazione audio modulare (open source / data-driven). Per sostituire un suono procedurale con un file CC0 reale (.ogg/.wav), metti il file in Assets/Salento/Resources/Salento/Audio/<nome> e (opzionale) mappalo in 'clip'.",
+  "volumi": {
+    "master": 0.85,
+    "sfx": 0.85,
+    "motori": 0.55,
+    "ambiente": 0.30,
+    "sirene": 0.50,
+    "ui": 0.65
+  },
+  "clip": [
+    { "id": "pistol",   "risorsa": "Salento/Audio/pistol" },
+    { "id": "shotgun",  "risorsa": "Salento/Audio/shotgun" },
+    { "id": "smg",      "risorsa": "Salento/Audio/smg" },
+    { "id": "rifle",    "risorsa": "Salento/Audio/rifle" },
+    { "id": "punch",    "risorsa": "Salento/Audio/punch" },
+    { "id": "bat",      "risorsa": "Salento/Audio/bat" },
+    { "id": "hit",      "risorsa": "Salento/Audio/hit" },
+    { "id": "hit_kill", "risorsa": "Salento/Audio/hit_kill" },
+    { "id": "door",     "risorsa": "Salento/Audio/door" },
+    { "id": "horn",     "risorsa": "Salento/Audio/horn" },
+    { "id": "crash",    "risorsa": "Salento/Audio/crash" },
+    { "id": "footstep", "risorsa": "Salento/Audio/footstep" },
+    { "id": "ui_ok",    "risorsa": "Salento/Audio/ui_ok" },
+    { "id": "siren",    "risorsa": "Salento/Audio/siren" }
+  ]
+}

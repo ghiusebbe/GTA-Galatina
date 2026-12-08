@@ -202,7 +202,9 @@ namespace Salento.Core
         {
             if (IsDead) return;
             Health -= amount;
-            if (Health > 0)
+            bool killed = Health <= 0f;
+            WantedSystem.NotifyPedHarmed(this, attacker, killed);
+            if (!killed)
             {
                 SetAnimTrigger(P_Hit);
                 return;
@@ -248,6 +250,7 @@ namespace Salento.Core
             }
 
             Vector3 from = transform.position + Vector3.up * 1.38f;
+            SalentoAudio.PlayShot(Weapon, from);
 
             // 1) Corpo a corpo (Pugni, Mazza): colpisce in modo affidabile chiunque sia nel cono frontale
             if (!w.IsFirearm)
@@ -363,7 +366,12 @@ namespace Salento.Core
         public void EnterVehicle(Car car)
         {
             if (car == null || IsDead || car.IsWrecked) return;
-            if (car.Driver != null && car.Driver != this) car.Driver.ExitVehicle();
+            if (car.Driver != null && car.Driver != this)
+            {
+                if (this == Instance) WantedSystem.NotifyCarStolen(car.Driver);
+                car.Driver.ExitVehicle();
+            }
+            SalentoAudio.PlayDoor(car.transform.position);
             CurrentVehicle = car;
             car.Driver = this;
             if (m_cc != null) m_cc.enabled = false;
@@ -381,6 +389,7 @@ namespace Salento.Core
         {
             var car = CurrentVehicle;
             if (car == null) return;
+            SalentoAudio.PlayDoor(car.transform.position);
             CurrentVehicle = null;
             if (car.Driver == this) car.Driver = null;
             car.accelerator = car.steering = 0;
