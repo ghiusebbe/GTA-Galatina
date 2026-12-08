@@ -11,6 +11,33 @@ namespace Salento.World
     /// </summary>
     public static class LandmarkBuilder
     {
+        // I materiali degli FBX arrivano con smoothness 0.5: la pietra riflette il cielo e diventa grigio-azzurra.
+        // Copia per materiale (condivisa fra tutti i monumenti) con la lucidità giusta per il nome.
+        static readonly System.Collections.Generic.Dictionary<Material, Material> s_opachi =
+            new System.Collections.Generic.Dictionary<Material, Material>();
+
+        static Material[] Opachi(Material[] mats)
+        {
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var m = mats[i];
+                if (m == null || !m.HasProperty("_Glossiness")) continue;
+                if (!s_opachi.TryGetValue(m, out var c))
+                {
+                    c = new Material(m) { name = m.name };
+                    string n = m.name;
+                    float g = n.StartsWith("vetr") ? 0.85f
+                            : n.StartsWith("marmo") || n.StartsWith("oro") ? 0.45f
+                            : n.StartsWith("ferro") || n.StartsWith("bronzo") || n.StartsWith("cera") ? 0.3f
+                            : 0.08f;
+                    c.SetFloat("_Glossiness", g);
+                    s_opachi[m] = c;
+                }
+                mats[i] = c;
+            }
+            return mats;
+        }
+
         public static void Build(SalentoWorld world, PoiData poi, Vector3 p, Quaternion r,
             MeshBatcher solid, MeshBatcher deco, SalentoMaterials m)
         {
@@ -25,6 +52,7 @@ namespace Salento.World
                     foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
                         mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
                 var rends = go.GetComponentsInChildren<Renderer>();
+                foreach (var rr in rends) rr.sharedMaterials = Opachi(rr.sharedMaterials);
                 if (rends.Length > 0)
                 {
                     var b = rends[0].bounds;
@@ -32,9 +60,25 @@ namespace Salento.World
                     Debug.Log($"[Salento] Modello '{poi.id}': {b.size.x:0.#} x {b.size.y:0.#} x {b.size.z:0.#} m");
                 }
                 // punti luce del modello (oggetti "luce_..." esportati da Blender): luci calde, per gli interni
+                bool interno = false;
                 foreach (var t in go.GetComponentsInChildren<Transform>())
                 {
                     if (!t.name.StartsWith("luce")) continue;
+                    if (!interno && rends.Length > 0)
+                    {
+                        // interno = sagoma del modello senza i 2 m esterni (gradini, protiro), in coordinate locali
+                        interno = true;
+                        var lb = new Bounds(go.transform.InverseTransformPoint(rends[0].bounds.center), Vector3.zero);
+                        foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                        {
+                            var rb = mf.sharedMesh.bounds;
+                            for (int k = 0; k < 8; k++)
+                                lb.Encapsulate(go.transform.InverseTransformPoint(mf.transform.TransformPoint(new Vector3(
+                                    (k & 1) == 0 ? rb.min.x : rb.max.x, (k & 2) == 0 ? rb.min.y : rb.max.y, (k & 4) == 0 ? rb.min.z : rb.max.z))));
+                        }
+                        lb.Expand(new Vector3(-4f, 0f, -4f));
+                        SalentoAtmosphere.Interni.Add((go.transform, lb));
+                    }
                     var l = t.gameObject.AddComponent<Light>();
                     l.type = LightType.Point;
                     l.range = 14f;

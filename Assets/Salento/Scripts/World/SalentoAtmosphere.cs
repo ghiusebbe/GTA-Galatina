@@ -33,6 +33,12 @@ namespace Salento.World
         float m_lightningFlash;
         float m_nextLightning;
 
+        /// <summary>Interni dei monumenti (box locale), registrati da LandmarkBuilder. Con le ombre spente il sole
+        /// passerebbe dal tetto e brucerebbe i pavimenti: quando la camera è dentro, sole e ambiente si abbassano.</summary>
+        public static readonly System.Collections.Generic.List<(Transform t, Bounds b)> Interni =
+            new System.Collections.Generic.List<(Transform t, Bounds b)>();
+        float m_interno;
+
         Transform m_rainRoot;
         readonly Transform[] m_drops = new Transform[48];
         readonly Vector3[] m_dropOffsets = new Vector3[48];
@@ -137,7 +143,14 @@ namespace Salento.World
             float storm = WeatherWeight(Weather.TemporaleEstivo);
 
             float sunMult = 1f - cloudy * 0.35f - storm * 0.65f - scirocco * 0.12f;
-            sun.intensity = Mathf.Lerp(0.06f, 1.15f, day) * sunMult + m_lightningFlash * 1.4f;
+            bool dentro = false;
+            var cam = Camera.main;
+            if (cam != null)
+                foreach (var (tr, b) in Interni)
+                    if (tr != null && b.Contains(tr.InverseTransformPoint(cam.transform.position))) { dentro = true; break; }
+            m_interno = Mathf.MoveTowards(m_interno, dentro ? 1f : 0f, Time.deltaTime * 2f);
+
+            sun.intensity = (Mathf.Lerp(0.06f, 1.15f, day) * sunMult + m_lightningFlash * 1.4f) * Mathf.Lerp(1f, 0.12f, m_interno);
 
             Color sunCol = Color.Lerp(new Color(1f, 0.58f, 0.36f), new Color(1f, 0.96f, 0.88f), Mathf.Clamp01(elevation / 30f));
             sunCol = Color.Lerp(sunCol, new Color(1f, 0.86f, 0.62f), scirocco * 0.6f);
@@ -148,7 +161,7 @@ namespace Salento.World
             amb = Color.Lerp(amb, new Color(0.42f, 0.44f, 0.48f), cloudy * 0.45f);
             amb = Color.Lerp(amb, new Color(0.22f, 0.25f, 0.32f), storm * 0.65f);
             amb += Color.white * (m_lightningFlash * 0.35f);
-            RenderSettings.ambientLight = amb;
+            RenderSettings.ambientLight = amb * Mathf.Lerp(1f, 0.7f, m_interno);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
 
             Color haze = Color.Lerp(new Color(0.05f, 0.06f, 0.11f), new Color(0.78f, 0.82f, 0.86f), day);
@@ -166,7 +179,7 @@ namespace Salento.World
             RenderSettings.fogStartDistance = Mathf.Lerp(40f, 140f, day) * fogDensity;
             RenderSettings.fogEndDistance = Mathf.Lerp(360f, 900f, day) * fogDensity;
 
-            var cam = Camera.main;
+            cam = Camera.main;
             if (cam != null)
             {
                 cam.clearFlags = CameraClearFlags.SolidColor;

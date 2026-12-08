@@ -427,14 +427,80 @@ def anello_3d(nome, centro, r_in, r_out, profondita, mat, lati=28, ang0=0.0, ang
     return _mesh_da_bmesh(nome, bm, mat)
 
 
-def archetto_pensile_3d(nome, centro, larghezza, prof, mat, asse="Y"):
-    """Vero archetto pensile romanico-gotico (semicircolare con peduccio), non un cubetto piatto."""
-    r = larghezza * 0.45
-    anello_3d(nome + "_arco", (centro[0], centro[1], centro[2] + 0.16), r * 0.55, r, prof, mat, lati=8, ang0=0.0, ang1=math.pi, asse=asse)
-    if asse == "Y":
-        box(nome + "_ped", (centro[0] - r, centro[1], centro[2]), (0.14, prof, 0.24), mat)
-    else:
-        box(nome + "_ped", (centro[0], centro[1] - r, centro[2]), (prof, 0.14, 0.24), mat)
+def archetto_pensile_3d(nome, centro, larghezza, prof, mat, asse="Y", gamba=0.25):
+    """Archetto pensile come nella foto: arco a tutto sesto su due gambe pendenti (gamba = lunghezza sotto
+    l'imposta), ognuna chiusa da una mensolina. centro = punto d'imposta al centro dell'arco."""
+    r = larghezza / 2
+    sp = max(0.08, larghezza * 0.16)               # spessore di anello e gambe
+    cx, cy, cz = centro
+    anello_3d(nome + "_arco", (cx, cy, cz), r - sp, r, prof, mat, lati=10, ang0=0.0, ang1=math.pi, asse=asse)
+    for s in (-1, 1):
+        d = s * (r - sp / 2)
+        if asse == "Y":
+            box(nome + "_gamba", (cx + d, cy, cz - gamba), (sp, prof, gamba), mat)
+            box(nome + "_mensola", (cx + d, cy + 0.02, cz - gamba - 0.12), (sp + 0.06, prof + 0.04, 0.12), mat)
+        else:
+            box(nome + "_gamba", (cx, cy + d, cz - gamba), (prof, sp, gamba), mat)
+            box(nome + "_mensola", (cx + 0.02, cy + d, cz - gamba - 0.12), (prof + 0.04, sp + 0.06, 0.12), mat)
+
+
+def _profilo_trilobo(ri, n=13):
+    """Bordo interno trilobato (unione di 3 cerchi), da 0 a pi: per ogni direzione il punto più lontano."""
+    lobi = ((0.55 * ri, 0.0), (-0.55 * ri, 0.0), (0.0, 0.55 * ri))
+    q = 0.45 * ri
+    pts = []
+    for i in range(n + 1):
+        a = math.pi * i / n
+        u = (math.cos(a), math.sin(a))
+        t = max(u[0] * cx + u[1] * cz + math.sqrt(max(0.0, q * q - cx * cx - cz * cz + (u[0] * cx + u[1] * cz) ** 2))
+                for cx, cz in lobi)
+        pts.append((t * u[0], t * u[1]))
+    return pts
+
+
+def mensola_gradini(nome, x, y_fronte, z_alto, larg, prof, mat):
+    """Mensola modanata a 3 gradini sotto il peduccio (come sotto gli archetti della facciata)."""
+    zb = z_alto
+    for i, (dl, dp, h) in enumerate(((0.06, 0.06, 0.1), (0.02, 0.03, 0.09), (-0.02, 0.0, 0.09))):
+        zb -= h
+        box(f"{nome}_m{i}", (x, y_fronte - (prof + dp) / 2, zb), (larg + dl, prof + dp, h), mat)
+
+
+def fila_archetti(nome, xs, z_imposta, z_cima, r, y_fronte, prof, mat, gamba=0.25, trilobi=None, sp=0.09):
+    """Archetti pensili CONTIGUI come nella foto: gli archi sono aperture ricavate in una fascia di pietra in rilievo
+    che riempie i pennacchi e sale fino alla cornice (z_cima(x), di solito il sotto della cornice). Archi orizzontali
+    a gradini lungo la falda; il peduccio fra due archi è in comune e la gamba dell'arco più alto scende fino al
+    livello del vicino, poi una mensola a gradini. xs: centri in ordine; trilobi(k): True = arco trilobato."""
+    zs = [z_imposta(x) for x in xs]
+    peducci = {}                                          # x del peduccio -> (cima, piede): uno solo se condiviso
+    for k, (x, z) in enumerate(zip(xs, zs)):
+        ri = r - sp
+        if trilobi and trilobi(k):
+            interno = [(x + px, z + pz) for px, pz in _profilo_trilobo(ri)]
+        else:
+            interno = [(x + ri * math.cos(math.pi * i / 14), z + ri * math.sin(math.pi * i / 14)) for i in range(15)]
+        # pezzo di fascia: dal centro del peduccio condiviso (o dal bordo, in fondo alla fila) fino alla cornice
+        bordi = []
+        for lato in (-1, 1):
+            ha_vicino = any(abs(xj - (x + lato * (2 * r - sp))) < 0.05 for xj in xs)
+            bordi.append(x + lato * (r - sp / 2 if ha_vicino else r))
+        xa, xb = bordi
+        cima = [(xa + (xb - xa) * t / 4, z_cima(xa + (xb - xa) * t / 4)) for t in range(5)]   # 5 punti: segue il colmo
+        contorno = [(xa, z)] + cima + [(xb, z)] + interno     # interno va da (x+ri, z) a (x-ri, z)
+        dy = 0.006 * (k % 2)                              # pezzi vicini non complanari (niente spicchi neri)
+        estrudi_xz(f"{nome}_arco{k}", contorno, y_fronte - prof + dy, y_fronte + dy, mat)
+        for lato in (-1, 1):
+            xl = x + lato * (r - sp / 2)
+            vicini = [zj for xj, zj in zip(xs, zs) if abs(xj - (x + lato * (2 * r - sp))) < 0.05]
+            z_basso = min([z] + vicini)                   # scende fino all'imposta del vicino più basso
+            chiave = round(xl, 2)
+            cima, piede = peducci.get(chiave, (z, z_basso - gamba))
+            peducci[chiave] = (max(cima, z), min(piede, z_basso - gamba))
+    # gambe e mensole create una volta: due box coincidenti, fusi all'export, davano facce nere
+    for i, (xl, (cima, piede)) in enumerate(sorted(peducci.items())):
+        if cima - piede > 1e-3:
+            box(f"{nome}_gamba{i}", (xl, y_fronte - prof / 2 + 0.01, piede), (sp, prof, cima - piede), mat)   # 1 cm davanti agli archi
+        mensola_gradini(f"{nome}_mens{i}", xl, y_fronte + 0.04, piede, sp + 0.08, prof + 0.04, mat)
 
 
 def arco_campata(nome, larghezza, imposta, freccia, spessore, mat, lati=12):
@@ -717,7 +783,10 @@ def arcone_trasversale(nome, y, x0, x1, z_imposta, z_lunetta, mat, spessore=0.52
 
 
 # ---------------------------------------------------------------- pavimento
-uv_cubo(box("pavimento", (0, 0, -0.13), (W, L, 0.15), PAV), 2.0)
+# il piano sta a +ALZO_PAV (dopo l'abbassamento): sopra le pavimentazioni della piazza (fino a 9 cm), che in Unity
+# passano sotto la chiesa e coprivano il pavimento. Gli arredi salgono con lui.
+ALZO_PAV = 0.12
+uv_cubo(box("pavimento", (0, 0, -0.13), (W, L, 0.13 + ALZO_PAV / SCALA_Z), PAV), 2.0)
 
 # ---------------------------------------------------------------- muri perimetrali laterali (navatelle affrescate!)
 for sx in (-1, 1):
@@ -822,14 +891,20 @@ for s in (-1, 1):
                                        ((6.85, Z_MARC), (8.5, 10.55), YF - 0.4, YF + 0.22),
                                        ((8.5, 10.55), (10.2, Z_MARC), YF - 0.4, YF + 0.22)):
         estrudi_xz("fac_cornice_falda", [(s * xa, za), (s * xb, zb), (s * xb, zb - 0.26), (s * xa, za - 0.26)], y0, y1, P)
-    # archetti pensili a gradini sotto le falde e sotto la gronda delle ali
-    for k in range(7):
-        x = 0.55 + k * 0.72
-        archetto_pensile_3d(f"fac_arch_c{s}_{k}", (s * x, Y_ALTO + 0.1, 18.4 - x * 4.4 / 5.35 - 0.85), 0.62, 0.2, P)
-    for x in (7.45, 7.95, 9.05, 9.55):
-        archetto_pensile_3d(f"fac_arch_t{s}_{x}", (s * x, YF + 0.1, 10.4 - abs(x - 8.5) * 0.93 - 0.85), 0.5, 0.2, P)
-    for k in range(6):
-        archetto_pensile_3d(f"fac_arch_a{s}_{k}", (s * (10.45 + k * 0.68), YF + 0.1, Z_MARC - 0.95), 0.58, 0.2, P)
+    # timpanetti delle navatelle (colmo 10.55 a x 8.5): 5 archetti contigui a gradini, trilobato quello al colmo
+    fila_archetti(f"fac_arch_t{s}", [s * (8.5 + j * 0.56) for j in range(-2, 3)],
+                  lambda x: 10.55 - 0.26 - 0.97 * abs(abs(x) - 8.5) - 0.3 - 0.32,
+                  lambda x: 10.55 - 0.26 - 0.97 * abs(abs(x) - 8.5) + 0.03, 0.32, YF + 0.18, 0.18, P,
+                  gamba=0.32, trilobi=lambda k: k % 2 == 0, sp=0.08)
+    # ali: fila orizzontale di archi contigui su mensole a gradini, fascia liscia sopra fino alla cornice
+    fila_archetti(f"fac_arch_a{s}", [s * (10.55 + k * 0.72) for k in range(5)],
+                  lambda x: Z_MARC - 0.18 - 0.9 - 0.4, lambda x: Z_MARC - 0.18 + 0.03, 0.4, YF + 0.18, 0.18, P,
+                  gamba=0.0, trilobi=lambda k: k % 2 == 1, sp=0.08)
+# timpano centrale (cornice 18.55 -> 14.0 su 5.55 m): 9 + 9 archetti contigui a gradini, coppia trilobata al colmo
+XS_C = sorted(s * (0.29 + k * 0.58) for s in (-1, 1) for k in range(9))
+fila_archetti("fac_arch_c", XS_C, lambda x: 18.55 - 0.26 - 0.82 * abs(x) - 0.6 - 0.335,
+              lambda x: 18.55 - 0.26 - 0.82 * abs(x) + 0.03, 0.335, Y_ALTO + 0.2, 0.2, P,
+              gamba=0.45, trilobi=lambda k: int(abs(k - 8.5) - 0.5) % 2 == 0)
 box("croce", (0, YF - T / 2, 18.3), (0.2, 0.2, 1.5), S)
 box("croce_braccio", (0, YF - T / 2, 19.2), (0.8, 0.2, 0.2), S)
 
@@ -929,6 +1004,7 @@ uv_planare_y(fod_contro, -(XC - 0.05), XC - 0.05, 0.0, HC, v0=0.0, v1=1.0, inver
 # Sagrato a gradini davanti alla porta maggiore + stipiti e architrave del passaggio
 for g in range(3):
     box(f"sagrato_{g}", (0, YF + 0.60 + g * 0.42, 0.0), (9.0 + g * 0.7, 0.48, 0.15 * (3 - g) / 2.2), S)
+box("sagrato_soglia", (0, YF + 0.17, 0.0), (PORTA_W + 0.4, 0.4, 0.2), S)   # chiude il buco fra muro e primo gradino
 for sx in (-1, 1):
     box("stipite_portale", (sx * (PORTA_W / 2 + 0.08), YF - T / 2, 0), (0.18, T - 0.1, PORTA_H), S)
 box("architrave_passaggio", (0, YF - T / 2, PORTA_H), (PORTA_W + 0.36, T - 0.1, 0.20), S)
@@ -1201,7 +1277,7 @@ lampadario_gotico("lampadario_presbiterio", (PC[0], PC[1], H_P + 4.2), 8.8, ragg
 
 tp = cilindro("tetto_presbiterio", (PC[0], PC[1], H_P), R_OTT + 0.95, 5.5, TETTO, lati=8, raggio_alto=0.01)
 ruota_z(tp, 22.5, (PC[0], PC[1], 0))
-pav_p = cilindro("pavimento_presbiterio", (PC[0], PC[1], -0.13), R_OTT - 0.05, 0.15, PAV, lati=8)
+pav_p = cilindro("pavimento_presbiterio", (PC[0], PC[1], -0.13), R_OTT - 0.05, 0.13 + ALZO_PAV / SCALA_Z, PAV, lati=8)
 ruota_z(pav_p, 22.5, (PC[0], PC[1], 0))
 uv_cubo(pav_p, 2.0)
 
@@ -1293,7 +1369,7 @@ for o in list(bpy.context.scene.objects):
     o.matrix_world = Matrix.Identity(4)
     if nome.startswith(ARREDI):
         zmin = min(v.co.z for v in o.data.vertices)
-        o.data.transform(Matrix.Translation((0, 0, zmin * (SCALA_Z - 1))))
+        o.data.transform(Matrix.Translation((0, 0, zmin * (SCALA_Z - 1) + (ALZO_PAV if zmin < 1.0 else 0.0))))   # campane: no
     else:
         o.data.transform(Matrix.Diagonal((1, 1, SCALA_Z, 1)))
 
@@ -1470,6 +1546,15 @@ if qa_dir:
     scena.render.resolution_x, scena.render.resolution_y = 840, 840
     scena.render.filepath = os.path.join(qa_dir, "sc_qa_facciata.png")
     bpy.ops.render.render(write_still=True)
+
+    # Archetti pensili da vicino: timpano centrale e ala con timpanetto (da confrontare con la foto)
+    for nome_qa, guarda, dist in (("sc_qa_timpano.png", (2.0, YF, 16.2), 9.0), ("sc_qa_ala.png", (10.0, YF, 8.6), 7.0)):
+        cam.location = (guarda[0] - 1.0, YF + dist, guarda[2] - 1.5)
+        cam.rotation_euler = (Vector(guarda) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        cam.data.lens = 40
+        scena.render.resolution_x, scena.render.resolution_y = 900, 600
+        scena.render.filepath = os.path.join(qa_dir, nome_qa)
+        bpy.ops.render.render(write_still=True)
 
     # Interno: primo piano presbiterio, balaustra, altare maggiore con polittico, coro ligneo e sepolcri Orsini!
     scena.view_settings.exposure = 0.35
