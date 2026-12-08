@@ -21,9 +21,9 @@ namespace Salento.Core
 
     /// <summary>
     /// Vita di strada reattiva e fumetti in dialetto salentino sopra i pedoni (da Resources/Salento/frasi_salento.json):
-    /// - Reagisce agli spari (panico di pedoni e auto del traffico entro raggio);
-    /// - Reagisce a orario, meteo (Scirocco / Temporale), stelle Carabinieri, auto di lusso o auto che sfiorano;
-    /// - Mostra al massimo 2 fumetti leggeri contemporaneamente (zero affollamento, zero allocazioni in Update).
+    /// - Reagisce agli spari con cooldown (niente spam a 11 Hz con la mitraglietta);
+    /// - Sceglie pedoni visibili in camera e non occlusi da muri;
+    /// - Nasconde immediatamente i fumetti sui pedoni morti o durante i dialoghi di missione.
     /// </summary>
     public class SalentoChatter : MonoBehaviour
     {
@@ -32,6 +32,7 @@ namespace Salento.Core
         class Bubble
         {
             public Transform target;
+            public Ped ped;
             public string text;
             public float until;
             public bool urgent;
@@ -42,6 +43,7 @@ namespace Salento.Core
         ChatterData m_data;
         bool m_initialized;
         float m_nextAmbientAt;
+        static float s_lastGunshotNotifyAt = -10f;
         GUIStyle m_style, m_urgentStyle;
 
         void Awake() => EnsureInitialized();
@@ -69,13 +71,18 @@ namespace Salento.Core
         }
 
         public int PhraseCount =>
-            (m_data?.chiacchiere?.Count ?? 0) + (m_data?.panico?.Count ?? 0) + (m_data?.autoVicina?.Count ?? 0);
+            (m_data?.chiacchiere?.Count ?? 0) + (m_data?.sera?.Count ?? 0)
+            + (m_data?.scirocco?.Count ?? 0) + (m_data?.pioggia?.Count ?? 0)
+            + (m_data?.panico?.Count ?? 0) + (m_data?.autoVicina?.Count ?? 0)
+            + (m_data?.ricercato?.Count ?? 0) + (m_data?.autoLusso?.Count ?? 0);
 
-        /// <summary>Propaga il panico di uno sparo ai pedoni (SalentoWalker) e al traffico (VehicleAI) vicini.</summary>
+        /// <summary>Propaga il panico di uno sparo ai pedoni (SalentoWalker) e al traffico (VehicleAI) vicini (con cooldown anti-spam).</summary>
         public static void NotifyGunshot(Vector3 pos, Ped shooter)
         {
-            // Pedoni entro 28 m scappano
-            Transform panickedSpeaker = null;
+            if (Time.time - s_lastGunshotNotifyAt < 0.55f) return;
+            s_lastGunshotNotifyAt = Time.time;
+
+            Ped panickedSpeaker = null;
             float bestD = 20f;
             for (int i = 0; i < Ped.All.Count; i++)
             {
@@ -87,11 +94,10 @@ namespace Salento.Core
                 if (walker != null)
                 {
                     walker.PanicFrom(pos, 12f);
-                    if (d < bestD) { bestD = d; panickedSpeaker = p.transform; }
+                    if (d < bestD) { bestD = d; panickedSpeaker = p; }
                 }
             }
 
-            // Auto del traffico entro 25 m entrano in fuga (PanicFlee)
             for (int i = 0; i < Car.All.Count; i++)
             {
                 var c = Car.All[i];
@@ -103,31 +109,32 @@ namespace Salento.Core
             }
 
             if (panickedSpeaker != null && Instance != null)
-                Instance.Say(panickedSpeaker, Instance.Pick(Instance.m_data.panico), 3.4f, true);
+                Instance.Say(panickedSpeaker.transform, panickedSpeaker, Instance.Pick(Instance.m_data.panico), 3.4f, true);
         }
 
         public static void SayNearMiss(Transform pedTransform)
         {
             if (Instance == null || pedTransform == null) return;
-            Instance.Say(pedTransform, Instance.Pick(Instance.m_data.autoVicina), 2.8f, true);
+            var ped = pedTransform.GetComponent<Ped>();
+            if (ped != null && ped.IsDead) return;
+            Instance.Say(pedTransform, ped, Instance.Pick(Instance.m_data.autoVicina), 2.8f, true);
         }
 
         void Update()
         {
             if (SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;
-            if (PlayerController.UiOpen || Time.time < m_nextAmbientAt) return;
+            if (PlayerController.UiOpen || MissionHUD.IsShowingDialogue || Time.time < m_nextAmbientAt) return;
             m_nextAmbientAt = Time.time + UnityEngine.Random.Range(5.5f, 10.5f);
 
             var player = Ped.Instance;
-            if (player == null || player.IsDead) return;
-            // Non disturbare durante dialoghi di missione
-            var mm = MissionManager.Instance;
-            if (mm != null && mm.ActiveMission != null && string.IsNullOrEmpty(mm.CurrentObjective)) return;
+            var cam = Camera.main;
+            if (player == null || player.IsDead || cam == null) return;
 
-            // Trova un pedone civile vicino e visibile
+            // Trova un pedone civile vicino, VISIBILE in camera e non nascosto dietro un muro
             Ped chosen = null;
-            float bestD = 15f;
+            float bestD = 16f;
             Vector3 pPos = player.transform.position;
+            Vector3 camPos = cam.transform.position;
             for (int i = 0; i < Ped.All.Count; i++)
             {
                 var p = Ped.All[i];
@@ -135,6 +142,13 @@ namespace Salento.Core
                 if (p.GetComponent<SalentoWalker>() == null) continue;
                 float d = Vector3.Distance(p.transform.position, pPos);
                 if (d < 2.2f || d > bestD) continue;
+                Vector3 head = p.transform.position + Vector3.up * 1.7f;
+                Vector3 vp = cam.WorldToViewportPoint(head);
+                if (vp.z <= 1f || vp.x < 0.08f || vp.x > 0.92f || vp.y < 0.1f || vp.y > 0.9f) continue;
+                Vector3 toHead = head - camPos;
+                if (Physics.Raycast(camPos, toHead.normalized, out var hit, toHead.magnitude - 0.5f, ~0, QueryTriggerInteraction.Ignore)
+                    && hit.collider.transform.root != p.transform.root && hit.collider.transform.root != player.transform.root)
+                    continue;
                 bestD = d;
                 chosen = p;
             }
@@ -142,7 +156,7 @@ namespace Salento.Core
 
             string line = PickContextualLine(player);
             if (!string.IsNullOrEmpty(line))
-                Say(chosen.transform, line, 4.2f, false);
+                Say(chosen.transform, chosen, line, 4.2f, false);
         }
 
         string PickContextualLine(Ped player)
@@ -173,7 +187,7 @@ namespace Salento.Core
 
         string Pick(List<string> pool) => pool != null && pool.Count > 0 ? pool[UnityEngine.Random.Range(0, pool.Count)] : null;
 
-        void Say(Transform speaker, string text, float duration, bool urgent)
+        void Say(Transform speaker, Ped ped, string text, float duration, bool urgent)
         {
             if (speaker == null || string.IsNullOrEmpty(text)) return;
             int slot = -1;
@@ -186,6 +200,7 @@ namespace Salento.Core
             if (slot < 0) return;
 
             m_bubbles[slot].target = speaker;
+            m_bubbles[slot].ped = ped;
             m_bubbles[slot].text = text;
             m_bubbles[slot].until = Time.time + duration;
             m_bubbles[slot].urgent = urgent;
@@ -193,7 +208,7 @@ namespace Salento.Core
 
         void OnGUI()
         {
-            if (PlayerController.UiOpen) return;
+            if (PlayerController.UiOpen || MissionHUD.IsShowingDialogue) return;
             var cam = Camera.main;
             if (cam == null) return;
 
@@ -214,6 +229,7 @@ namespace Salento.Core
             {
                 var b = m_bubbles[i];
                 if (b.target == null || now >= b.until) continue;
+                if (b.ped != null && b.ped.IsDead) { b.until = 0f; continue; }
                 Vector3 sp = cam.WorldToScreenPoint(b.target.position + Vector3.up * 2.08f);
                 if (sp.z <= 0.5f || sp.z > 28f) continue;
 

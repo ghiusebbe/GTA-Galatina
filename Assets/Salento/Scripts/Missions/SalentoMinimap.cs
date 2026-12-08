@@ -8,14 +8,18 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Minimappa del Salento (in basso a sinistra, nord in alto) e mappa grande (tasto Tab).
-    /// I riquadri sono disegnati da Tools/genera_minimappa.py: vie, edifici, costa e strade veri.
+    /// Blocca correttamente i comandi tramite PlayerController.UiOpen, gestisce pan/zoom in metri reali
+    /// con clamp ai bordi, nomi dei paesi, tutti i nemici/taglie e le posizioni esatte dei marker.
     /// </summary>
     public class SalentoMinimap : MonoBehaviour
     {
+        public static SalentoMinimap Instance { get; private set; }
+
         public KeyCode bigMapKey = KeyCode.Tab;
         public float size = 240f;
         public float viewOnFoot = 260f;     // metri mostrati a piedi
         public float viewInVehicle = 650f;  // ... e in macchina
+        public bool IsBigMapOpen => m_bigMap;
 
         [Serializable] class Info { public float minX, minZ, size; public int tiles = 3; }
 
@@ -25,8 +29,11 @@ namespace Salento.Missions
         bool m_bigMap;
         float m_view;
         float m_bigZoom = 1f;
-        Vector2 m_bigPan;
+        Vector3 m_bigCenter; // centro mappa grande in metri reali del mondo!
         readonly List<Vector3> m_patrolPos = new List<Vector3>(8);
+
+        void Awake() => Instance = this;
+        void OnDestroy() { if (Instance == this) Instance = null; }
 
         void Start()
         {
@@ -40,22 +47,69 @@ namespace Salento.Missions
             m_white = Texture2D.whiteTexture;
             m_arrow = MakeArrow();
             m_view = viewOnFoot;
+            m_bigCenter = new Vector3(m_info.minX + m_info.size * 0.5f, 0f, m_info.minZ + m_info.size * 0.5f);
         }
 
         void Update()
         {
-            if (Input.GetKeyDown(bigMapKey)) { m_bigMap = !m_bigMap; m_bigZoom = 1f; m_bigPan = Vector2.zero; }
+            if (m_info == null) return;
             var ped = Ped.Instance;
+            bool otherUiOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen)
+                || (MissionHUD.Instance != null && MissionHUD.Instance.IsJournalOpen);
+
+            if (ped != null && ped.IsDead) m_bigMap = false;
+
+            if (Input.GetKeyDown(bigMapKey) && !otherUiOpen && (ped == null || !ped.IsDead))
+            {
+                m_bigMap = !m_bigMap;
+                if (m_bigMap)
+                {
+                    m_bigZoom = 1f;
+                    m_bigCenter = new Vector3(m_info.minX + m_info.size * 0.5f, 0f, m_info.minZ + m_info.size * 0.5f);
+                }
+            }
+            else if (m_bigMap && Input.GetKeyDown(KeyCode.Escape))
+            {
+                m_bigMap = false;
+            }
+
             float wanted = ped != null && (ped.IsInVehicle || ped.IsInBoat) ? viewInVehicle : viewOnFoot;
             m_view = Mathf.Lerp(m_view, wanted, Time.deltaTime * 1.5f);
+
             if (m_bigMap)
             {
-                m_bigZoom = Mathf.Clamp(m_bigZoom * (1f + Input.mouseScrollDelta.y * 0.15f), 1f, 12f);
-                float pan = 400f * Time.deltaTime / m_bigZoom;
-                if (Input.GetKey(KeyCode.LeftArrow)) m_bigPan.x -= pan;
-                if (Input.GetKey(KeyCode.RightArrow)) m_bigPan.x += pan;
-                if (Input.GetKey(KeyCode.UpArrow)) m_bigPan.y += pan;
-                if (Input.GetKey(KeyCode.DownArrow)) m_bigPan.y -= pan;
+                float prevZoom = m_bigZoom;
+                float scroll = Input.mouseScrollDelta.y;
+                if (Mathf.Abs(scroll) > 0.01f)
+                {
+                    m_bigZoom = Mathf.Clamp(m_bigZoom * (1f + scroll * 0.18f), 1f, 14f);
+                    // Al primo zoom da vista intera, centra dolcemente verso il giocatore
+                    if (prevZoom <= 1.05f && m_bigZoom > 1.05f && ped != null)
+                        m_bigCenter = Vector3.Lerp(m_bigCenter, new Vector3(ped.transform.position.x, 0f, ped.transform.position.z), 0.55f);
+                }
+
+                float viewMeters = m_info.size / m_bigZoom;
+                float panSpeed = viewMeters * 0.65f * Time.deltaTime;
+                if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) m_bigCenter.x -= panSpeed;
+                if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) m_bigCenter.x += panSpeed;
+                if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W)) m_bigCenter.z += panSpeed;
+                if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S)) m_bigCenter.z -= panSpeed;
+
+                // Tasto C: ricentra subito sul giocatore
+                if (Input.GetKeyDown(KeyCode.C) && ped != null)
+                {
+                    m_bigCenter = new Vector3(ped.transform.position.x, 0f, ped.transform.position.z);
+                    if (m_bigZoom < 3f) m_bigZoom = 4f;
+                }
+
+                // Clamp pulito dentro i confini reali della mappa (impossibile finire nel vuoto nero!)
+                float halfView = (m_info.size / m_bigZoom) * 0.5f;
+                float minCx = m_info.minX + halfView;
+                float maxCx = m_info.minX + m_info.size - halfView;
+                float minCz = m_info.minZ + halfView;
+                float maxCz = m_info.minZ + m_info.size - halfView;
+                m_bigCenter.x = minCx <= maxCx ? Mathf.Clamp(m_bigCenter.x, minCx, maxCx) : m_info.minX + m_info.size * 0.5f;
+                m_bigCenter.z = minCz <= maxCz ? Mathf.Clamp(m_bigCenter.z, minCz, maxCz) : m_info.minZ + m_info.size * 0.5f;
             }
         }
 
@@ -69,17 +123,19 @@ namespace Salento.Missions
 
             if (m_bigMap)
             {
-                float s = Mathf.Min(Screen.width, Screen.height) * 0.86f;
-                var rect = new Rect((Screen.width - s) / 2, (Screen.height - s) / 2, s, s);
+                // Sfondo leggermente oscurato dietro la mappa grande
+                GUI.color = new Color(0f, 0f, 0f, 0.55f);
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), m_white);
+                GUI.color = Color.white;
+
+                float s = Mathf.Min(Screen.width, Screen.height) * 0.84f;
+                var rect = new Rect((Screen.width - s) / 2f, (Screen.height - s) / 2f - 10f, s, s);
                 float view = m_info.size / m_bigZoom;
-                Vector3 c = m_bigZoom <= 1.001f
-                    ? new Vector3(m_info.minX + m_info.size / 2, 0, m_info.minZ + m_info.size / 2)
-                    : center + new Vector3(m_bigPan.x, 0, m_bigPan.y) * view;
-                DrawMap(rect, c, view, true);
-                GUI.Label(new Rect(rect.x, rect.yMax + 4, rect.width, 22),
-                    $"[{bigMapKey}] chiudi · rotellina: zoom · frecce: sposta", Small());
+                DrawMap(rect, m_bigCenter, view, true);
+                GUI.Label(new Rect(rect.x, rect.yMax + 6, rect.width, 24),
+                    $"[{bigMapKey} / Esc] Chiudi  ·  Rotellina: Zoom ({m_bigZoom:0.0}x)  ·  WASD/Frecce: Sposta  ·  [C] Centra su Uccio", Small());
             }
-            else
+            else if (!PlayerController.UiOpen)
             {
                 var rect = new Rect(16, Screen.height - size - 40, size, size);
                 DrawMap(rect, center, m_view, false);
@@ -96,8 +152,7 @@ namespace Salento.Missions
 
         void DrawMap(Rect rect, Vector3 center, float view, bool big)
         {
-            // bordo
-            GUI.color = new Color(0, 0, 0, 0.75f);
+            GUI.color = new Color(0, 0, 0, 0.82f);
             GUI.DrawTexture(new Rect(rect.x - 3, rect.y - 3, rect.width + 6, rect.height + 6), m_white);
             GUI.color = Color.white;
 
@@ -109,19 +164,35 @@ namespace Salento.Missions
                 {
                     var tex = m_tiles[r, c];
                     if (tex == null) continue;
-                    // riga 0 = nord (z massima)
                     float x0 = m_info.minX + c * tileSize;
                     float zTop = m_info.minZ + m_info.size - r * tileSize;
-                    var tr = new Rect((x0 - center.x) * pxPerM + rect.width / 2,
-                                      (center.z - zTop) * pxPerM + rect.height / 2,
+                    var tr = new Rect((x0 - center.x) * pxPerM + rect.width / 2f,
+                                      (center.z - zTop) * pxPerM + rect.height / 2f,
                                       tileSize * pxPerM, tileSize * pxPerM);
                     if (tr.xMax < 0 || tr.yMax < 0 || tr.x > rect.width || tr.y > rect.height) continue;
                     GUI.DrawTexture(tr, tex);
                 }
 
+            // Nomi dei paesi sulla mappa grande per orientarsi nel Salento
+            if (big && SalentoWorld.Instance.Data != null && SalentoWorld.Instance.Data.towns != null)
+            {
+                var towns = SalentoWorld.Instance.Data.towns;
+                for (int i = 0; i < towns.Count; i++)
+                {
+                    Vector3 tc = SalentoWorld.Instance.GetTownCenter(towns[i].id);
+                    Vector2 tp = ToMap(tc, center, pxPerM, rect);
+                    if (tp.x < 10 || tp.x > rect.width - 10 || tp.y < 10 || tp.y > rect.height - 10) continue;
+                    var lr = new Rect(tp.x - 65, tp.y - 22, 130, 18);
+                    GUI.color = new Color(0, 0, 0, 0.85f);
+                    GUI.Label(new Rect(lr.x + 1, lr.y + 1, lr.width, lr.height), $"<b>{towns[i].name}</b>", Center(11));
+                    GUI.color = new Color(1f, 0.96f, 0.82f);
+                    GUI.Label(lr, $"<b>{towns[i].name}</b>", Center(11));
+                    GUI.color = Color.white;
+                }
+            }
+
             var mm = MissionManager.Instance;
             var acts = SalentoActivities.Instance;
-            // attività libere (viola: € scommesse, P pasticceria, B bar, F ferramenta, O officina)
             if (acts != null)
             {
                 for (int i = 0; i < acts.Spots.Count; i++)
@@ -137,27 +208,49 @@ namespace Salento.Missions
                 }
             }
 
-            // inizio delle missioni disponibili
+            // Inizio delle missioni disponibili (usa la posizione REALE del marker con offset!)
             if (mm != null && mm.ActiveMission == null)
+            {
                 foreach (var m in mm.Missions)
-                    if (mm.IsAvailable(m) && SalentoWorld.Instance.TryGetPoi(m.startPoi, out var p, out _))
-                        Blip(ToMap(p, center, pxPerM, rect), m.IsSide ? new Color(0.35f, 0.85f, 0.35f) : new Color(1f, 0.82f, 0.1f),
-                            big ? 14 : 10, rect, !m.IsSide, m.IsSide ? "S" : "M");
-            // obiettivo corrente (missione o taglia del Maresciallo Greco)
-            if (mm != null && mm.CurrentTarget.HasValue)
-                Blip(ToMap(mm.CurrentTarget.Value, center, pxPerM, rect), new Color(0.3f, 0.75f, 1f), big ? 14 : 11, rect, true, null);
-            else if (acts != null && acts.ActiveBountyTarget.HasValue)
-                Blip(ToMap(acts.ActiveBountyTarget.Value, center, pxPerM, rect), new Color(1f, 0.32f, 0.2f), big ? 14 : 11, rect, true, "T");
+                {
+                    if (!mm.IsAvailable(m)) continue;
+                    Vector3 mp;
+                    if (!mm.TryGetStartMarkerPosition(m.id, out mp) && !SalentoWorld.Instance.TryGetPoi(m.startPoi, out mp, out _))
+                        continue;
+                    Blip(ToMap(mp, center, pxPerM, rect), m.IsSide ? new Color(0.35f, 0.85f, 0.35f) : new Color(1f, 0.82f, 0.1f),
+                        big ? 14 : 10, rect, !m.IsSide, m.IsSide ? "S" : "M");
+                }
+            }
 
-            // barche ormeggiate nei porti (azzurro "B")
+            // Tutti i nemici/inseguitori attivi nella missione (rosso!) o destinazione (azzurro)
+            bool drewEnemies = false;
+            if (mm != null && mm.ActiveMission != null)
+            {
+                var enemies = mm.GetActiveEnemyPositions();
+                for (int i = 0; i < enemies.Count; i++)
+                {
+                    Blip(ToMap(enemies[i], center, pxPerM, rect), new Color(0.96f, 0.20f, 0.16f), big ? 12 : 10, rect, true, null);
+                    drewEnemies = true;
+                }
+                if (!drewEnemies && mm.CurrentTarget.HasValue)
+                    Blip(ToMap(mm.CurrentTarget.Value, center, pxPerM, rect), new Color(0.28f, 0.78f, 1f), big ? 14 : 11, rect, true, null);
+            }
+            else if (acts != null)
+            {
+                var bounties = acts.GetActiveBountyPositions();
+                for (int i = 0; i < bounties.Count; i++)
+                    Blip(ToMap(bounties[i], center, pxPerM, rect), new Color(1f, 0.32f, 0.2f), big ? 13 : 10, rect, true, "T");
+            }
+
+            // Barche ormeggiate nei porti (azzurro "N" = Nautica, distinto da "B" = Bar!)
             for (int i = 0; i < Boat.All.Count; i++)
             {
                 var b = Boat.All[i];
                 if (b != null)
-                    Blip(ToMap(b.transform.position, center, pxPerM, rect), new Color(0.25f, 0.82f, 0.96f), big ? 11 : 9, rect, false, "B");
+                    Blip(ToMap(b.transform.position, center, pxPerM, rect), new Color(0.25f, 0.82f, 0.96f), big ? 11 : 9, rect, false, "N");
             }
 
-            // pattuglie Carabinieri durante un inseguimento (blu/rosso lampeggiante "C")
+            // Pattuglie Carabinieri durante un inseguimento (blu/rosso lampeggiante "C")
             WantedSystem.FillPatrolPositions(m_patrolPos);
             if (m_patrolPos.Count > 0)
             {
@@ -168,40 +261,39 @@ namespace Salento.Missions
                     Blip(ToMap(m_patrolPos[i], center, pxPerM, rect), pCol, big ? 13 : 10, rect, true, "C");
             }
 
-            // giocatore
+            // Giocatore
             var ped = Ped.Instance;
             if (ped != null)
             {
                 Vector2 pp = ToMap(ped.transform.position, center, pxPerM, rect);
                 float yaw = ped.transform.eulerAngles.y;
                 var m0 = GUI.matrix;
-                GUIUtility.RotateAroundPivot(yaw, pp); // coordinate del gruppo
+                GUIUtility.RotateAroundPivot(yaw, pp);
                 GUI.DrawTexture(new Rect(pp.x - 9, pp.y - 11, 18, 22), m_arrow);
                 GUI.matrix = m0;
             }
             GUI.EndGroup();
 
-            // "N"
-            GUI.Label(new Rect(rect.x + rect.width / 2 - 8, rect.y + 2, 20, 20), "<b>N</b>", Small());
+            GUI.Label(new Rect(rect.x + rect.width / 2f - 8, rect.y + 2, 20, 20), "<b>N</b>", Small());
         }
 
         static Vector2 ToMap(Vector3 w, Vector3 center, float pxPerM, Rect rect) =>
-            new Vector2((w.x - center.x) * pxPerM + rect.width / 2, (center.z - w.z) * pxPerM + rect.height / 2);
+            new Vector2((w.x - center.x) * pxPerM + rect.width / 2f, (center.z - w.z) * pxPerM + rect.height / 2f);
 
         void Blip(Vector2 p, Color col, float s, Rect area, bool clampToEdge, string letter)
         {
             if (clampToEdge)
             {
-                p.x = Mathf.Clamp(p.x, s / 2, area.width - s / 2);
-                p.y = Mathf.Clamp(p.y, s / 2, area.height - s / 2);
+                p.x = Mathf.Clamp(p.x, s / 2f, area.width - s / 2f);
+                p.y = Mathf.Clamp(p.y, s / 2f, area.height - s / 2f);
             }
             GUI.color = Color.black;
-            GUI.DrawTexture(new Rect(p.x - s / 2 - 1.5f, p.y - s / 2 - 1.5f, s + 3, s + 3), m_white);
+            GUI.DrawTexture(new Rect(p.x - s / 2f - 1.5f, p.y - s / 2f - 1.5f, s + 3, s + 3), m_white);
             GUI.color = col;
-            GUI.DrawTexture(new Rect(p.x - s / 2, p.y - s / 2, s, s), m_white);
+            GUI.DrawTexture(new Rect(p.x - s / 2f, p.y - s / 2f, s, s), m_white);
             GUI.color = Color.white;
             if (letter != null)
-                GUI.Label(new Rect(p.x - s / 2, p.y - s / 2 - 1, s, s), $"<color=black><b>{letter}</b></color>", Center((int)(s * 0.9f)));
+                GUI.Label(new Rect(p.x - s / 2f, p.y - s / 2f - 1, s, s), $"<color=black><b>{letter}</b></color>", Center((int)(s * 0.9f)));
         }
 
         static Texture2D MakeArrow()
@@ -212,8 +304,7 @@ namespace Salento.Missions
             for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
-                // triangolo che punta in alto (nord), bordo nero
-                float fy = (float)y / (h - 1);              // 0 in basso, 1 in alto
+                float fy = (float)y / (h - 1);
                 float half = (1f - fy) * (w / 2f);
                 float dx = Mathf.Abs(x + 0.5f - w / 2f);
                 bool inside = dx <= half && y > 2;

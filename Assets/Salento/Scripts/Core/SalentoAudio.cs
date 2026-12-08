@@ -33,24 +33,23 @@ namespace Salento.Core
 
     /// <summary>
     /// Sistema audio modulare di GTA-Galatina (data-driven da Resources/Salento/audio.json):
-    /// carica eventuali clip CC0 in Resources/Salento/Audio/ e sintetizza proceduralmente una volta
-    /// all'avvio tutte le clip mancanti (spari per ogni arma, pugni/mazza, motore continuo per classe di mezzo,
-    /// stridio gomme, clacson tasto H, urti, portiere, passi, cicale/mare salentino e sirena bitonale italiana).
-    /// Zero allocazioni in Update().
+    /// pool 3D anti-corruzione (20 sorgenti), loop procedurali privi di click/pop con integrazione di fase,
+    /// urto metallico con cooldown, passi legati al movimento reale a terra, motore con fade/marce,
+    /// pioggia/tuoni e ambiente cicale/mare sincronizzato con SalentoAtmosphere.
     /// </summary>
     public class SalentoAudio : MonoBehaviour
     {
         public static SalentoAudio Instance { get; private set; }
 
         const int SampleRate = 22050;
-        const int SfxPoolSize = 10;
+        const int SfxPoolSize = 20;
 
         AudioVolumes m_vol = new AudioVolumes();
         readonly Dictionary<string, string> m_overrides = new Dictionary<string, string>();
         readonly Dictionary<string, AudioClip> m_clips = new Dictionary<string, AudioClip>();
 
         AudioSource[] m_pool;
-        int m_poolCursor;
+        float[] m_poolStartedAt;
         AudioSource m_uiSource;
         AudioSource m_engineSource;
         AudioSource m_skidSource;
@@ -58,9 +57,14 @@ namespace Salento.Core
 
         bool m_initialized;
         float m_stepTimer;
+        Vector3 m_lastPedPos;
+        bool m_hasLastPedPos;
+        GameObject m_lastCraft;
         float m_hornCooldown;
+        float m_lastCrashAt = -10f;
         float m_nextAmbientCheck;
         bool m_nearSea;
+        AudioClip m_desiredAmbient;
 
         public static float SirenVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sirene : 0.4f;
 
@@ -107,6 +111,7 @@ namespace Salento.Core
         void BuildSources()
         {
             m_pool = new AudioSource[SfxPoolSize];
+            m_poolStartedAt = new float[SfxPoolSize];
             for (int i = 0; i < SfxPoolSize; i++)
             {
                 var go = new GameObject("Sfx_" + i);
@@ -114,7 +119,7 @@ namespace Salento.Core
                 var s = go.AddComponent<AudioSource>();
                 s.spatialBlend = 0.85f;
                 s.rolloffMode = AudioRolloffMode.Linear;
-                s.minDistance = 4f;
+                s.minDistance = 5f;
                 s.maxDistance = 95f;
                 s.playOnAwake = false;
                 m_pool[i] = s;
@@ -139,7 +144,6 @@ namespace Salento.Core
 
         void WarmClips()
         {
-            // Ogni clip tenta prima Resources/Salento/Audio/<id>, poi genera la versione procedurale
             Register("pistol",   () => SynthShot(0.16f, 220f, 55f, 0.85f, 18f));
             Register("shotgun",  () => SynthShot(0.32f, 150f, 38f, 1.00f, 9f));
             Register("smg",      () => SynthShot(0.09f, 280f, 80f, 0.65f, 26f));
@@ -150,27 +154,37 @@ namespace Salento.Core
             Register("hit_kill", () => SynthTone(0.11f, 920f, 1480f, 0.45f));
             Register("door",     () => SynthThud(0.14f, 110f, 48f, 0.60f));
             Register("horn",     () => SynthHorn(0.38f, 410f, 515f));
-            Register("crash",    () => SynthShot(0.35f, 120f, 32f, 0.90f, 7f));
+            Register("crash",    () => SynthCrash(0.42f));
             Register("footstep", () => SynthThud(0.06f, 160f, 70f, 0.32f));
             Register("ui_ok",    () => SynthChime(0.26f, 523.25f, 659.25f, 783.99f));
             Register("engine",   () => SynthEngineLoop(1.0f));
             Register("skid",     () => SynthSkidLoop(1.0f));
             Register("cicadas",  () => SynthCicadasLoop(2.5f));
             Register("sea",      () => SynthSeaLoop(3.5f));
+            Register("rain",     () => SynthRainLoop(2.8f));
+            Register("thunder",  () => SynthThunder(1.8f));
             Register("siren",    () => SynthItalianSirenLoop(1.2f));
 
             m_engineSource.clip = GetClip("engine");
             m_skidSource.clip = GetClip("skid");
-            m_ambientSource.clip = GetClip("cicadas");
+            m_desiredAmbient = GetClip("cicadas");
+            m_ambientSource.clip = m_desiredAmbient;
         }
 
         void Register(string id, Func<AudioClip> synth)
         {
             AudioClip custom = null;
+            string defaultPath = "Salento/Audio/" + id;
             if (m_overrides.TryGetValue(id, out string res))
+            {
                 custom = Resources.Load<AudioClip>(res);
-            if (custom == null)
-                custom = Resources.Load<AudioClip>("Salento/Audio/" + id);
+                if (custom == null && res != defaultPath)
+                    custom = Resources.Load<AudioClip>(defaultPath);
+            }
+            else
+            {
+                custom = Resources.Load<AudioClip>(defaultPath);
+            }
             m_clips[id] = custom != null ? custom : synth();
         }
 
@@ -190,8 +204,9 @@ namespace Salento.Core
             UpdateFootsteps(ped);
             UpdateAmbient(world, ped);
 
-            // Clacson con tasto H quando si guida
-            if (!PlayerController.UiOpen && ped.IsInVehicle && Input.GetKeyDown(KeyCode.H) && Time.time >= m_hornCooldown)
+            // Clacson con tasto H solo se il mezzo non è un relitto
+            if (!PlayerController.UiOpen && ped.IsInVehicle && !ped.CurrentVehicle.IsWrecked
+                && Input.GetKeyDown(KeyCode.H) && Time.time >= m_hornCooldown)
             {
                 m_hornCooldown = Time.time + 0.45f;
                 PlayHorn(ped.CurrentVehicle.transform.position);
@@ -200,24 +215,42 @@ namespace Salento.Core
 
         void UpdateEngineAndSkid(Ped ped)
         {
+            float uiDuck = PlayerController.UiOpen ? 0.25f : 1f;
             var boat = ped.CurrentBoat;
+            var car = ped.CurrentVehicle;
+            GameObject curCraft = boat != null ? boat.gameObject : (car != null && !car.IsWrecked ? car.gameObject : null);
+
+            if (curCraft != m_lastCraft)
+            {
+                m_lastCraft = curCraft;
+                if (curCraft != null)
+                {
+                    m_engineSource.volume = 0f;
+                    m_engineSource.pitch = 0.85f;
+                }
+            }
+
             if (boat != null)
             {
                 if (!m_engineSource.isPlaying) m_engineSource.Play();
-                if (m_skidSource.isPlaying) m_skidSource.Stop();
+                FadeOutSkid();
                 float absB = Mathf.Abs(boat.Speed);
                 float rpmB = Mathf.Clamp01(0.20f + Mathf.Abs(boat.throttle) * 0.45f + absB / 28f * 0.40f);
                 float baseB = boat.Kind == "motoscafo" ? 1.15f : 0.78f;
                 m_engineSource.pitch = Mathf.Lerp(m_engineSource.pitch, baseB * Mathf.Lerp(0.75f, 1.75f, rpmB), Time.deltaTime * 6f);
-                m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, m_vol.master * m_vol.motori * Mathf.Lerp(0.26f, 0.68f, rpmB), Time.deltaTime * 6f);
+                m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, m_vol.master * m_vol.motori * Mathf.Lerp(0.26f, 0.68f, rpmB) * uiDuck, Time.deltaTime * 6f);
                 return;
             }
 
-            var car = ped.CurrentVehicle;
             if (car == null || car.IsWrecked)
             {
-                if (m_engineSource.isPlaying) m_engineSource.Stop();
-                if (m_skidSource.isPlaying) m_skidSource.Stop();
+                // Fade morbido all'uscita dal veicolo (zero click!)
+                if (m_engineSource.isPlaying)
+                {
+                    m_engineSource.volume = Mathf.MoveTowards(m_engineSource.volume, 0f, Time.deltaTime * 4.5f);
+                    if (m_engineSource.volume <= 0.005f) m_engineSource.Stop();
+                }
+                FadeOutSkid();
                 return;
             }
 
@@ -232,67 +265,112 @@ namespace Salento.Core
 
             float absSpeed = Mathf.Abs(car.Speed);
             float throttle = Mathf.Abs(car.accelerator);
-            // Simulazione marce semplice (5 marce morbide) per realismo acustico
-            float gearPhase = (absSpeed % 9.5f) / 9.5f;
-            float rpm = Mathf.Clamp01(0.18f + gearPhase * 0.55f + throttle * 0.30f + Mathf.Clamp01(absSpeed / 45f) * 0.25f);
-            m_engineSource.pitch = Mathf.Lerp(m_engineSource.pitch, basePitch * Mathf.Lerp(0.72f, 1.85f, rpm), Time.deltaTime * 8f);
-            float targetVol = m_vol.master * m_vol.motori * Mathf.Lerp(0.28f, 0.72f, rpm);
+            // 5 marce progressivamente distanziate in avanti, marcia unica in retromarcia
+            float gearPhase;
+            if (car.Speed < -0.5f)
+                gearPhase = Mathf.Clamp01(absSpeed / 11f);
+            else if (absSpeed < 9f) gearPhase = absSpeed / 9f;
+            else if (absSpeed < 18f) gearPhase = 0.25f + (absSpeed - 9f) / 9f * 0.75f;
+            else if (absSpeed < 28f) gearPhase = 0.30f + (absSpeed - 18f) / 10f * 0.70f;
+            else if (absSpeed < 40f) gearPhase = 0.35f + (absSpeed - 28f) / 12f * 0.65f;
+            else gearPhase = Mathf.Clamp01(0.45f + (absSpeed - 40f) / 18f * 0.55f);
+
+            float rpm = Mathf.Clamp01(0.18f + gearPhase * 0.52f + throttle * 0.32f + Mathf.Clamp01(absSpeed / 50f) * 0.18f);
+            m_engineSource.pitch = Mathf.Lerp(m_engineSource.pitch, basePitch * Mathf.Lerp(0.72f, 1.82f, rpm), Time.deltaTime * 8f);
+            float targetVol = m_vol.master * m_vol.motori * Mathf.Lerp(0.26f, 0.70f, rpm) * uiDuck;
             m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, targetVol, Time.deltaTime * 8f);
 
-            // Stridio gomme in derapata o frenata brusca
-            bool skidding = absSpeed > 6f && (car.handBrake || (car.accelerator < -0.5f && car.Speed > 8f));
+            bool skidding = !PlayerController.UiOpen && absSpeed > 6f && (car.IsDrifting || car.handBrake || (car.accelerator < -0.5f && car.Speed > 8f));
             if (skidding)
             {
                 if (!m_skidSource.isPlaying) m_skidSource.Play();
-                m_skidSource.volume = Mathf.Lerp(m_skidSource.volume, m_vol.master * m_vol.sfx * 0.35f, Time.deltaTime * 10f);
+                m_skidSource.volume = Mathf.Lerp(m_skidSource.volume, m_vol.master * m_vol.sfx * 0.34f, Time.deltaTime * 10f);
                 m_skidSource.pitch = Mathf.Lerp(0.9f, 1.15f, Mathf.Clamp01(absSpeed / 28f));
             }
-            else if (m_skidSource.isPlaying)
+            else
             {
-                m_skidSource.volume = Mathf.Lerp(m_skidSource.volume, 0f, Time.deltaTime * 12f);
-                if (m_skidSource.volume < 0.01f) m_skidSource.Stop();
+                FadeOutSkid();
             }
+        }
+
+        void FadeOutSkid()
+        {
+            if (!m_skidSource.isPlaying) return;
+            m_skidSource.volume = Mathf.MoveTowards(m_skidSource.volume, 0f, Time.deltaTime * 4f);
+            if (m_skidSource.volume <= 0.005f) m_skidSource.Stop();
         }
 
         void UpdateFootsteps(Ped ped)
         {
-            if (ped.IsDead || ped.IsInVehicle || ped.IsInBoat || ped.IsSwimming) return;
-            float moveMag = ped.Movement.magnitude;
-            if (moveMag < 0.15f) { m_stepTimer = 0.08f; return; }
+            Vector3 curPos = ped.transform.position;
+            if (!m_hasLastPedPos) { m_lastPedPos = curPos; m_hasLastPedPos = true; return; }
+            float dt = Mathf.Max(0.0001f, Time.deltaTime);
+            float horizSpeed = new Vector2(curPos.x - m_lastPedPos.x, curPos.z - m_lastPedPos.z).magnitude / dt;
+            m_lastPedPos = curPos;
+
+            if (ped.IsDead || ped.IsInVehicle || ped.IsInBoat || ped.IsSwimming || PlayerController.UiOpen) return;
+            var cc = ped.GetComponent<CharacterController>();
+            bool grounded = cc == null || cc.isGrounded;
+            // Passi solo quando tocca davvero terra e si sposta realmente (mai a mezz'aria o spingendo un muro!)
+            if (!grounded || horizSpeed < 0.65f || ped.Movement.sqrMagnitude < 0.02f)
+            {
+                m_stepTimer = Mathf.Max(m_stepTimer, 0.14f);
+                return;
+            }
 
             m_stepTimer -= Time.deltaTime;
             if (m_stepTimer <= 0f)
             {
-                bool running = ped.IsRunOn && !ped.IsCrouching;
+                bool running = ped.IsRunOn && !ped.IsCrouching && horizSpeed > 3.5f;
                 m_stepTimer = running ? 0.31f : (ped.IsCrouching ? 0.58f : 0.46f);
-                Play3D("footstep", ped.transform.position, running ? 0.38f : 0.22f, UnityEngine.Random.Range(0.92f, 1.10f));
+                Play3D("footstep", curPos, running ? 0.36f : 0.22f, UnityEngine.Random.Range(0.92f, 1.10f));
             }
         }
 
         void UpdateAmbient(SalentoWorld world, Ped ped)
         {
+            var atmo = SalentoAtmosphere.Instance;
+            bool storming = atmo != null && atmo.CurrentWeather == SalentoAtmosphere.Weather.TemporaleEstivo;
+
             if (Time.time >= m_nextAmbientCheck)
             {
                 m_nextAmbientCheck = Time.time + 2.5f;
                 Vector3 p = ped.transform.position;
-                // Controlla se vicino alla costa (uno dei 4 punti a 90 m finisce in mare)
-                m_nearSea = !world.IsOnLand(p + Vector3.forward * 90f)
-                         || !world.IsOnLand(p - Vector3.forward * 90f)
-                         || !world.IsOnLand(p + Vector3.right * 90f)
-                         || !world.IsOnLand(p - Vector3.right * 90f);
-                var desired = GetClip(m_nearSea ? "sea" : "cicadas");
-                if (desired != null && m_ambientSource.clip != desired)
+                m_nearSea = !world.IsOnLand(p)
+                         || !world.IsOnLand(p + new Vector3(90f, 0, 0))
+                         || !world.IsOnLand(p + new Vector3(-90f, 0, 0))
+                         || !world.IsOnLand(p + new Vector3(0, 0, 90f))
+                         || !world.IsOnLand(p + new Vector3(0, 0, -90f))
+                         || !world.IsOnLand(p + new Vector3(65f, 0, 65f))
+                         || !world.IsOnLand(p + new Vector3(-65f, 0, 65f))
+                         || !world.IsOnLand(p + new Vector3(65f, 0, -65f))
+                         || !world.IsOnLand(p + new Vector3(-65f, 0, -65f));
+            }
+
+            // Sotto temporale suona la pioggia (mai le cicale estive sotto il diluvio!)
+            m_desiredAmbient = GetClip(storming ? "rain" : (m_nearSea ? "sea" : "cicadas"));
+
+            // Cambio clip con fade morbido (zero taglio secco)
+            if (m_desiredAmbient != null && m_ambientSource.clip != m_desiredAmbient)
+            {
+                m_ambientSource.volume = Mathf.MoveTowards(m_ambientSource.volume, 0f, Time.deltaTime * 1.4f);
+                if (m_ambientSource.volume <= 0.005f)
                 {
-                    m_ambientSource.clip = desired;
+                    m_ambientSource.clip = m_desiredAmbient;
                     m_ambientSource.Play();
                 }
+                return;
             }
 
             if (!m_ambientSource.isPlaying && m_ambientSource.clip != null) m_ambientSource.Play();
-            // Di notte abbassa leggermente le cicale, vicino al mare tiene la risacca
-            bool night = RenderSettings.sun != null && RenderSettings.sun.intensity < 0.35f;
-            float mult = m_nearSea ? 0.85f : (night ? 0.25f : 0.55f);
+
+            // Notte letta dall'orologio di SalentoAtmosphere (non da sun.intensity, che cala nei monumenti a mezzogiorno!)
+            bool night = atmo != null
+                ? (atmo.CurrentHour >= 20 || atmo.CurrentHour < 6)
+                : (RenderSettings.sun != null && RenderSettings.sun.intensity < 0.35f);
+            float mult = storming ? 0.90f : (m_nearSea ? 0.82f : (night ? 0.22f : 0.55f));
             if (ped.IsInVehicle) mult *= 0.45f;
+            if (atmo != null && atmo.IsIndoors) mult *= 0.35f;
             m_ambientSource.volume = Mathf.Lerp(m_ambientSource.volume, m_vol.master * m_vol.ambiente * mult, Time.deltaTime * 2f);
         }
 
@@ -334,7 +412,19 @@ namespace Salento.Core
 
         public static void PlayCrash(Vector3 pos, float intensity01)
         {
-            Instance?.Play3D("crash", pos, Mathf.Clamp(intensity01, 0.2f, 0.95f), UnityEngine.Random.Range(0.85f, 1.12f));
+            if (Instance == null) return;
+            // Cooldown anti-spam su sfregamenti continui contro i muri
+            if (Time.time - Instance.m_lastCrashAt < 0.28f) return;
+            Instance.m_lastCrashAt = Time.time;
+            Instance.Play3D("crash", pos, Mathf.Clamp(intensity01, 0.22f, 0.95f), UnityEngine.Random.Range(0.86f, 1.12f));
+        }
+
+        public static void PlayThunder(float vol = 0.65f)
+        {
+            if (Instance == null) return;
+            var clip = GetClip("thunder");
+            if (clip != null)
+                Instance.m_uiSource.PlayOneShot(clip, Instance.m_vol.master * Instance.m_vol.ambiente * Mathf.Clamp01(vol) * 2.2f);
         }
 
         public static void PlayUi(string id = "ui_ok")
@@ -348,21 +438,56 @@ namespace Salento.Core
         void Play3D(string id, Vector3 pos, float volume, float pitch)
         {
             if (!m_clips.TryGetValue(id, out var clip) || clip == null) return;
-            var src = m_pool[m_poolCursor];
-            m_poolCursor = (m_poolCursor + 1) % m_pool.Length;
+
+            // Sceglie una sorgente LIBERA (mai mutare pitch/posizione di una sorgente già in riproduzione!)
+            int chosen = -1;
+            float oldestTime = float.MaxValue;
+            int oldestIdx = 0;
+            for (int i = 0; i < m_pool.Length; i++)
+            {
+                if (!m_pool[i].isPlaying) { chosen = i; break; }
+                if (m_poolStartedAt[i] < oldestTime) { oldestTime = m_poolStartedAt[i]; oldestIdx = i; }
+            }
+            if (chosen < 0)
+            {
+                chosen = oldestIdx;
+                m_pool[chosen].Stop();
+            }
+
+            var src = m_pool[chosen];
+            m_poolStartedAt[chosen] = Time.time;
+
+            // I suoni del giocatore stesso (passi, spari, clacson) restano centrati anche con camera in 3ª persona
+            var player = Ped.Instance;
+            bool isPlayerSound = player != null && (pos - player.transform.position).sqrMagnitude < 9f;
+            src.spatialBlend = isPlayerSound ? 0.28f : 0.85f;
             src.transform.position = pos;
             src.pitch = pitch;
+            src.clip = clip;
             src.volume = Mathf.Clamp01(volume * m_vol.master * m_vol.sfx);
-            src.PlayOneShot(clip);
+            src.Play();
         }
 
-        // ------------------------------------------------------------------ Sintesi procedurale leggera
+        // ------------------------------------------------------------------ Sintesi procedurale pulita (zero click/pop)
 
         static AudioClip MakeClip(string name, float[] samples)
         {
             var clip = AudioClip.Create(name, samples.Length, 1, SampleRate, false);
             clip.SetData(samples, 0);
             return clip;
+        }
+
+        /// <summary>Sfuma la coda sulla testa del buffer per un loop perfettamente continuo senza scatti.</summary>
+        static void CrossfadeLoop(float[] data, int fadeSamples)
+        {
+            int n = data.Length;
+            int f = Mathf.Clamp(fadeSamples, 8, n / 4);
+            for (int i = 0; i < f; i++)
+            {
+                float t = (float)i / f;
+                int tailIdx = n - f + i;
+                data[i] = data[i] * t + data[tailIdx] * (1f - t);
+            }
         }
 
         static AudioClip SynthShot(float dur, float fStart, float fEnd, float noiseAmt, float decay)
@@ -384,6 +509,34 @@ namespace Salento.Core
                 data[i] = Mathf.Clamp((lp * noiseAmt + body * 0.55f) * env, -1f, 1f);
             }
             return MakeClip("shot", data);
+        }
+
+        static AudioClip SynthCrash(float dur)
+        {
+            // Urto metallico automobilistico: colpo basso + risonanza lamiera inarmonica + sfrigolio vetri/detriti
+            int n = Mathf.Max(128, Mathf.RoundToInt(dur * SampleRate));
+            var data = new float[n];
+            var rng = new System.Random(777);
+            float p1 = 0f, p2 = 0f, p3 = 0f, lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate;
+                float u = (float)i / n;
+                float punchEnv = Mathf.Exp(-t * 14f);
+                float metalEnv = Mathf.Exp(-t * 8.5f);
+                float debrisEnv = Mathf.Exp(-t * 6.0f);
+                p1 += 2f * Mathf.PI * Mathf.Lerp(95f, 36f, u) / SampleRate;
+                p2 += 2f * Mathf.PI * 317f / SampleRate;
+                p3 += 2f * Mathf.PI * 541f / SampleRate;
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.65f + noise * 0.35f;
+                float hi = noise - lp;
+                float s = Mathf.Sin(p1) * 0.65f * punchEnv
+                        + (Mathf.Sin(p2) * 0.28f + Mathf.Sin(p3) * 0.22f) * metalEnv
+                        + (lp * 0.55f + hi * 0.42f) * debrisEnv;
+                data[i] = Mathf.Clamp(s * 0.95f, -1f, 1f);
+            }
+            return MakeClip("crash", data);
         }
 
         static AudioClip SynthThud(float dur, float fStart, float fEnd, float gain)
@@ -440,13 +593,15 @@ namespace Salento.Core
         {
             int n = Mathf.RoundToInt(dur * SampleRate);
             var data = new float[n];
+            float phase = 0f;
             for (int i = 0; i < n; i++)
             {
-                float t = (float)i / SampleRate;
                 float u = (float)i / n;
                 float f = u < 0.33f ? f1 : u < 0.66f ? f2 : f3;
-                float env = Mathf.Pow(1f - u, 1.4f);
-                data[i] = Mathf.Sin(2f * Mathf.PI * f * t) * env * 0.45f;
+                // Integrazione di fase continua: zero scatti sui cambi di nota!
+                phase += 2f * Mathf.PI * f / SampleRate;
+                float env = Mathf.Clamp01(u * 30f) * Mathf.Pow(1f - u, 1.4f);
+                data[i] = Mathf.Sin(phase) * env * 0.45f;
             }
             return MakeClip("chime", data);
         }
@@ -459,14 +614,15 @@ namespace Salento.Core
             float lp = 0f;
             for (int i = 0; i < n; i++)
             {
-                float t = (float)i / SampleRate;
-                // Armoniche fondamentali morbide (48 Hz + 96 Hz + 144 Hz) con lieve rombo filtrato
-                float hum = Mathf.Sin(2f * Mathf.PI * 48f * t) * 0.48f
-                          + Mathf.Sin(2f * Mathf.PI * 96f * t) * 0.28f
-                          + Mathf.Sin(2f * Mathf.PI * 144f * t) * 0.14f;
+                float u = (float)i / n;
+                // Cicli interi esatti nel loop (48 / 96 / 144 cicli) + crossfade del rumore filtrato
+                float hum = Mathf.Sin(2f * Mathf.PI * 48f * u) * 0.48f
+                          + Mathf.Sin(2f * Mathf.PI * 96f * u) * 0.28f
+                          + Mathf.Sin(2f * Mathf.PI * 144f * u) * 0.14f;
                 lp = lp * 0.92f + (float)(rng.NextDouble() * 2.0 - 1.0) * 0.08f;
                 data[i] = Mathf.Clamp((hum + lp * 0.5f) * 0.55f, -1f, 1f);
             }
+            CrossfadeLoop(data, SampleRate / 12);
             return MakeClip("engine", data);
         }
 
@@ -475,13 +631,19 @@ namespace Salento.Core
             int n = Mathf.RoundToInt(dur * SampleRate);
             var data = new float[n];
             var rng = new System.Random(202);
+            float phase = 0f, lp = 0f;
             for (int i = 0; i < n; i++)
             {
-                float t = (float)i / SampleRate;
+                float u = (float)i / n;
                 float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
-                float squeal = Mathf.Sin(2f * Mathf.PI * (880f + Mathf.Sin(t * 25f) * 35f) * t);
-                data[i] = Mathf.Clamp((squeal * 0.55f + noise * 0.35f) * 0.45f, -1f, 1f);
+                lp = lp * 0.72f + noise * 0.28f;
+                // Integrazione di fase FM corretta (frequenza modulata 880 ± 32 Hz a 4 cicli/loop, zero derive!)
+                float freq = 880f + Mathf.Sin(2f * Mathf.PI * 4f * u) * 32f;
+                phase += 2f * Mathf.PI * freq / SampleRate;
+                float squeal = Mathf.Sin(phase) * 0.48f + Mathf.Sin(phase * 1.48f) * 0.14f;
+                data[i] = Mathf.Clamp((squeal + (noise - lp) * 0.42f) * 0.45f, -1f, 1f);
             }
+            CrossfadeLoop(data, SampleRate / 10);
             return MakeClip("skid", data);
         }
 
@@ -493,14 +655,15 @@ namespace Salento.Core
             float lp = 0f;
             for (int i = 0; i < n; i++)
             {
-                float t = (float)i / SampleRate;
-                // Frinire caldo e morbido di cicale estive salentine (pulsazione 7 Hz)
-                float pulse = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 7.2f * t);
-                float carrier = Mathf.Sin(2f * Mathf.PI * 3400f * t) * 0.14f + Mathf.Sin(2f * Mathf.PI * 4100f * t) * 0.10f;
+                float u = (float)i / n;
+                // Cicli interi esatti per pulsazione e portanti (18 cicli / 8500 / 10250 cicli) -> loop perfetto!
+                float pulse = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 18f * u);
+                float carrier = Mathf.Sin(2f * Mathf.PI * 8500f * u) * 0.14f + Mathf.Sin(2f * Mathf.PI * 10250f * u) * 0.10f;
                 float breeze = (float)(rng.NextDouble() * 2.0 - 1.0);
                 lp = lp * 0.96f + breeze * 0.04f;
                 data[i] = Mathf.Clamp(carrier * pulse * 0.35f + lp * 0.45f, -1f, 1f);
             }
+            CrossfadeLoop(data, SampleRate / 6);
             return MakeClip("cicadas", data);
         }
 
@@ -513,25 +676,67 @@ namespace Salento.Core
             for (int i = 0; i < n; i++)
             {
                 float u = (float)i / n;
-                float wave = 0.35f + 0.65f * Mathf.Sin(u * Mathf.PI);
+                float wave = 0.42f + 0.58f * (0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * u));
                 float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
                 lp = lp * 0.93f + noise * 0.07f;
                 data[i] = Mathf.Clamp(lp * wave * 1.15f, -1f, 1f);
             }
+            CrossfadeLoop(data, SampleRate / 4);
             return MakeClip("sea", data);
+        }
+
+        static AudioClip SynthRainLoop(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(505);
+            float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.80f + noise * 0.20f;
+                lp2 = lp2 * 0.96f + noise * 0.04f;
+                // Banda media (gocce fitte) + soffio morbido di fondo
+                float s = (lp - lp2 * 0.55f) * 0.72f + noise * 0.14f;
+                data[i] = Mathf.Clamp(s, -1f, 1f);
+            }
+            CrossfadeLoop(data, SampleRate / 5);
+            return MakeClip("rain", data);
+        }
+
+        static AudioClip SynthThunder(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(606);
+            float lp = 0f, phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate;
+                float u = (float)i / n;
+                float attack = Mathf.Clamp01(t * 14f);
+                float rumble = Mathf.Exp(-t * 1.6f) * (0.75f + 0.25f * Mathf.Sin(t * 9f));
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.975f + noise * 0.025f;
+                phase += 2f * Mathf.PI * Mathf.Lerp(62f, 32f, u) / SampleRate;
+                data[i] = Mathf.Clamp((lp * 3.8f + Mathf.Sin(phase) * 0.22f) * attack * rumble, -1f, 1f);
+            }
+            return MakeClip("thunder", data);
         }
 
         static AudioClip SynthItalianSirenLoop(float dur)
         {
-            // Classica bitonale Carabinieri / Polizia italiana (La4 440 Hz <-> Mi5 659 Hz, 0.6 s ciascuna)
+            // Bitonale Carabinieri italiana (440 Hz <-> 660 Hz, esattamente 264 e 396 cicli interi in 1.2 s -> ZERO click!)
             int n = Mathf.RoundToInt(dur * SampleRate);
+            int half = n / 2;
             var data = new float[n];
-            float phase = 0f;
             for (int i = 0; i < n; i++)
             {
-                float u = (float)i / n;
-                float freq = u < 0.5f ? 440f : 659.25f;
-                phase += 2f * Mathf.PI * freq / SampleRate;
+                float phase;
+                if (i < half)
+                    phase = 2f * Mathf.PI * 264f * ((float)i / half);
+                else
+                    phase = 2f * Mathf.PI * 396f * ((float)(i - half) / (n - half));
                 float s = Mathf.Sin(phase) * 0.65f + Mathf.Sin(phase * 2f) * 0.18f + Mathf.Sin(phase * 3f) * 0.08f;
                 data[i] = Mathf.Clamp(s * 0.55f, -1f, 1f);
             }

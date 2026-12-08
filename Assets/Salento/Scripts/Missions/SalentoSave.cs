@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Salento.Core;
 using UnityEngine;
 
 namespace Salento.Missions
 {
-    /// <summary>Salvataggio della partita (missioni completate e soldi) in PlayerPrefs.</summary>
+    /// <summary>Salvataggio della partita (missioni, soldi, attività, armi, moduli carrozzeria) in PlayerPrefs.</summary>
     [Serializable]
     public class SalentoSave
     {
@@ -17,6 +18,7 @@ namespace Salento.Missions
         public int betsPlaced;
         public int betsWon;
         public int totalBetProfit;
+        public int totalBriscolaProfit;
         public int pasticciottiEaten;
         public int maxHealthBonus;
         public int briscolaPlayed;
@@ -28,8 +30,13 @@ namespace Salento.Missions
         public int carWheelIdx = -1;
         public int bountiesCompleted;
         public string uccioOutfit = "uccio";
+        public int equippedWeapon;
+        public float savedHour = -1f;
         public List<int> ownedWeapons = new List<int>();
         public List<string> collectibles = new List<string>();
+
+        // moduli estetici personalizzati in Officina Don Mimmo (es. "Mod_Opt_Spoiler:1", "Mod_Spoiler:0")
+        public List<string> carModules = new List<string>();
 
         public bool IsCompleted(string id) => completed.Contains(id);
         public bool HasWeapon(int weaponId) => weaponId == 0 || (ownedWeapons != null && ownedWeapons.Contains(weaponId));
@@ -69,7 +76,7 @@ namespace Salento.Missions
         {
             briscolaPlayed++;
             if (won) briscolaWon++;
-            totalBetProfit += payout - stake;
+            totalBriscolaProfit += payout - stake;
             if (payout > 0) money += payout;
             Store();
         }
@@ -80,6 +87,38 @@ namespace Salento.Missions
             if (weaponId > 0 && !ownedWeapons.Contains(weaponId))
                 ownedWeapons.Add(weaponId);
             Store();
+        }
+
+        public void SetEquippedWeapon(int weaponId)
+        {
+            if (equippedWeapon == weaponId) return;
+            equippedWeapon = weaponId;
+            Store();
+        }
+
+        public void SetCarModule(string moduleName, bool enabled)
+        {
+            if (string.IsNullOrEmpty(moduleName)) return;
+            if (carModules == null) carModules = new List<string>();
+            string prefix = moduleName + ":";
+            carModules.RemoveAll(e => e != null && e.StartsWith(prefix, StringComparison.Ordinal));
+            carModules.Add(prefix + (enabled ? "1" : "0"));
+            Store();
+        }
+
+        public void ApplySavedCarModules(Car car)
+        {
+            if (car == null || carModules == null || carModules.Count == 0) return;
+            for (int i = 0; i < carModules.Count; i++)
+            {
+                string entry = carModules[i];
+                if (string.IsNullOrEmpty(entry)) continue;
+                int sep = entry.IndexOf(':');
+                if (sep <= 0 || sep + 1 >= entry.Length) continue;
+                string modName = entry.Substring(0, sep);
+                bool enabled = entry[sep + 1] == '1';
+                car.SetVisualModule(modName, enabled);
+            }
         }
 
         public bool Collect(string id, int reward)
@@ -108,6 +147,7 @@ namespace Salento.Missions
                 if (s.completed == null) s.completed = new List<string>();
                 if (s.ownedWeapons == null) s.ownedWeapons = new List<int>();
                 if (s.collectibles == null) s.collectibles = new List<string>();
+                if (s.carModules == null) s.carModules = new List<string>();
                 return s;
             }
             catch { return new SalentoSave(); }
@@ -117,6 +157,8 @@ namespace Salento.Missions
         {
             PlayerPrefs.DeleteKey(Key);
             PlayerPrefs.Save();
+            if (MissionManager.Instance != null)
+                MissionManager.Instance.ReloadSave();
         }
     }
 }

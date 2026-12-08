@@ -89,28 +89,44 @@ namespace Salento.World
             return has;
         }
 
+        /// <summary>Limiti giocabili del mondo (terra + fascia di mare navigabile).</summary>
+        public Bounds PlayableBounds { get; private set; }
+
         /// <summary>
-        /// Cerca il punto libero più vicino (niente muri, auto o persone) attorno a p, a spirale.
-        /// Serve perché con gli edifici veri di OpenStreetMap un punto scelto "a occhio" può cadere dentro una casa.
+        /// Cerca il punto libero più vicino (su terraferma, fuori dagli edifici cavi, niente muri/auto/persone) attorno a p, a spirale.
         /// </summary>
         public Vector3 FindFreeSpot(Vector3 p, float halfSize = 0.8f, float maxDistance = 40f)
         {
             p.y = 0f;
-            if (IsFree(p, halfSize)) return p;
+            if (IsOnLand(p) && IsFree(p, halfSize)) return p;
+            Vector3 firstLand = Vector3.zero;
+            bool hasLand = IsOnLand(p);
+            if (hasLand) firstLand = p;
+
             for (float r = 1.5f; r <= maxDistance; r += 1.5f)
             {
                 int steps = Mathf.Max(8, Mathf.RoundToInt(r * 2f));
                 for (int i = 0; i < steps; i++)
                 {
                     Vector3 q = p + Quaternion.Euler(0, i * 360f / steps, 0) * Vector3.forward * r;
-                    if (IsOnLand(q) && IsFree(q, halfSize)) return q;
+                    if (!IsOnLand(q)) continue;
+                    if (!hasLand) { hasLand = true; firstLand = q; }
+                    if (IsFree(q, halfSize)) return q;
                 }
             }
-            return p;
+            return hasLand ? firstLand : p;
         }
 
-        static bool IsFree(Vector3 q, float halfSize) =>
-            !Physics.CheckBox(new Vector3(q.x, 1.15f, q.z), new Vector3(halfSize, 1f, halfSize), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+        static bool IsFree(Vector3 q, float halfSize)
+        {
+            // Controllo dall'alto: impedisce di spawnare dentro edifici OSM/procedurali cavi!
+            if (Physics.Raycast(new Vector3(q.x, 60f, q.z), Vector3.down, out var hit, 65f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                string n = hit.collider.gameObject.name;
+                if (n != "Terra" && n != "Terra vera (costa)") return false;
+            }
+            return !Physics.CheckBox(new Vector3(q.x, 1.15f, q.z), new Vector3(halfSize, 1f, halfSize), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+        }
 
         public bool TryGetOsmTown(string townId, out OsmTownData data) => m_osmTowns.TryGetValue(townId, out data);
 
@@ -135,9 +151,11 @@ namespace Salento.World
         {
             TownData best = null;
             distance = float.MaxValue;
+            if (Data == null || Data.towns == null) return null;
             foreach (var t in Data.towns)
             {
-                float d = Vector3.Distance(p, m_townCenters[t.id]);
+                if (!m_townCenters.TryGetValue(t.id, out var tc)) continue;
+                float d = Vector3.Distance(p, tc);
                 if (d < distance) { distance = d; best = t; }
             }
             return best;
@@ -213,11 +231,19 @@ namespace Salento.World
                 if (!string.IsNullOrEmpty(poi.town))
                 {
                     var town = Data.GetTown(poi.town);
-                    Vector3 c = Projection.ToWorld(town.lat, town.lon);
-                    Vector2 local = poi.offset;
-                    if (poi.lat != 0 || poi.lon != 0)
-                        local += Projection.RealMetersBetween(town.lat, town.lon, poi.lat, poi.lon); // scala urbana 1:1
-                    p = c + new Vector3(local.x, 0, local.y);
+                    if (town == null)
+                    {
+                        Debug.LogWarning($"[Salento] POI '{poi.id}': città '{poi.town}' sconosciuta.");
+                        p = Projection.ToWorld(poi.lat, poi.lon) + new Vector3(poi.offset.x, 0, poi.offset.y);
+                    }
+                    else
+                    {
+                        Vector3 c = Projection.ToWorld(town.lat, town.lon);
+                        Vector2 local = poi.offset;
+                        if (poi.lat != 0 || poi.lon != 0)
+                            local += Projection.RealMetersBetween(town.lat, town.lon, poi.lat, poi.lon); // scala urbana 1:1
+                        p = c + new Vector3(local.x, 0, local.y);
+                    }
                 }
                 else
                 {
@@ -232,21 +258,16 @@ namespace Salento.World
                 var mask = MaskAt(p);
                 if (mask != null && (poi.landmark == "porto" || !onLand))
                 {
-                    // paese di mare con la costa vera
-                    if (mask.NearestSea(p, 400f, out Vector3 sea))
+                    // Se il POI parte già in mare, riportalo prima sulla terraferma vicina!
+                    if (!onLand) p = FindLandNear(p, mask);
+                    if (poi.landmark == "porto" && mask.NearestSea(p, 400f, out Vector3 sea))
                     {
-                        Vector3 dir = (sea - p); dir.y = 0;
+                        Vector3 dir = sea - p; dir.y = 0;
                         if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
                         dir.Normalize();
-                        if (poi.landmark == "porto")
-                        {
-                            p = sea - dir * 5f;
-                            rot = Quaternion.LookRotation(dir);
-                        }
-                        else if (!onLand)
-                        {
-                            p = FindLandNear(p, mask);
-                        }
+                        Vector3 cand = sea - dir * 5f;
+                        p = IsOnLand(cand) ? cand : FindLandNear(cand, mask);
+                        rot = Quaternion.LookRotation(dir);
                     }
                 }
                 else if (poi.landmark == "porto" || !onLand)
@@ -261,7 +282,8 @@ namespace Salento.World
                     {
                         p2 = edge + inward * (poi.clearRadius + 10f);
                     }
-                    p = new Vector3(p2.x, 0, p2.y);
+                    Vector3 cand = new Vector3(p2.x, 0, p2.y);
+                    p = IsOnLand(cand) ? cand : new Vector3(edge.x + inward.x * 2f, 0, edge.y + inward.y * 2f);
                 }
 
                 m_poiPositions[poi.id] = p;
@@ -298,8 +320,8 @@ namespace Salento.World
                         int start = col;
                         while (col < mask.Size && NeedsPatch(mask, row, col)) col++;
                         float h = mask.Cell * 0.5f;
-                        Vector3 a = mask.CellCenter(row, start) + new Vector3(-h, 0, -h);
-                        Vector3 b = mask.CellCenter(row, col - 1) + new Vector3(h, 0, -h);
+                        Vector3 a = mask.CellCenter(row, start) + new Vector3(-h, 0.004f, -h);
+                        Vector3 b = mask.CellCenter(row, col - 1) + new Vector3(h, 0.004f, -h);
                         Vector3 c2 = b + new Vector3(0, 0, mask.Cell);
                         Vector3 d = a + new Vector3(0, 0, mask.Cell);
                         mb.AddQuad(a, d, c2, b, 0.05f);
@@ -376,13 +398,30 @@ namespace Salento.World
             seabed.transform.localScale = new Vector3(size, 1f, size);
             seabed.GetComponent<MeshRenderer>().sharedMaterial = Materials.Fondale;
 
-            // confine nord della mappa (la provincia continua verso Brindisi, ma qui finisce il gioco)
+            // Confini sui 4 lati della mappa (nord al confine provinciale, est/ovest/sud oltre la fascia di mare navigabile)
+            float seaMargin = 1800f;
+            float minX = bounds.min.x - seaMargin;
+            float maxX = bounds.max.x + seaMargin;
+            float minZ = bounds.min.z - seaMargin;
+            float maxZ = bounds.max.z + 5f;
+            PlayableBounds = new Bounds(
+                new Vector3((minX + maxX) * 0.5f, 0f, (minZ + maxZ) * 0.5f),
+                new Vector3(maxX - minX, 100f, maxZ - minZ));
+
             var walls = new GameObject("Confini");
             walls.transform.SetParent(m_root, false);
-            float n = bounds.max.z;
-            var wall = walls.AddComponent<BoxCollider>();
-            wall.center = new Vector3(bounds.center.x, 50f, n + 5f);
-            wall.size = new Vector3(bounds.size.x + 200f, 100f, 10f);
+            void AddWall(Vector3 center, Vector3 wSize)
+            {
+                var wc = walls.AddComponent<BoxCollider>();
+                wc.center = center;
+                wc.size = wSize;
+            }
+            float spanX = (maxX - minX) + 40f;
+            float spanZ = (maxZ - minZ) + 40f;
+            AddWall(new Vector3((minX + maxX) * 0.5f, 40f, maxZ + 5f), new Vector3(spanX, 100f, 10f)); // Nord
+            AddWall(new Vector3((minX + maxX) * 0.5f, 40f, minZ - 5f), new Vector3(spanX, 100f, 10f)); // Sud
+            AddWall(new Vector3(maxX + 5f, 40f, (minZ + maxZ) * 0.5f), new Vector3(10f, 100f, spanZ)); // Est
+            AddWall(new Vector3(minX - 5f, 40f, (minZ + maxZ) * 0.5f), new Vector3(10f, 100f, spanZ)); // Ovest
         }
 
         void BuildRoads()
@@ -430,6 +469,9 @@ namespace Salento.World
 
             var result = new List<List<Vector3>>();
             var current = new List<Vector3>();
+            bool prevInside = false;
+            Vector3 prevPt = Vector3.zero;
+            bool hasPrev = false;
             foreach (var p in line)
             {
                 bool inside = false;
@@ -437,14 +479,19 @@ namespace Salento.World
                     if ((p - circle.c).magnitude < circle.r) { inside = true; break; }
                 if (inside)
                 {
-                    if (current.Count > 0) current.Add(p); // chiudi sul bordo
+                    if (current.Count > 0) current.Add(p); // chiudi sul bordo in ingresso
                     if (current.Count > 1) result.Add(current);
                     current = new List<Vector3>();
                 }
                 else
                 {
+                    if (hasPrev && prevInside && current.Count == 0)
+                        current.Add(prevPt); // aggancia sul bordo anche in uscita!
                     current.Add(p);
                 }
+                prevInside = inside;
+                prevPt = p;
+                hasPrev = true;
             }
             if (current.Count > 1) result.Add(current);
             return result;
