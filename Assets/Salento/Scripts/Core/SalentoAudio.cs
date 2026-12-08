@@ -195,6 +195,19 @@ namespace Salento.Core
 
         void UpdateEngineAndSkid(Ped ped)
         {
+            var boat = ped.CurrentBoat;
+            if (boat != null)
+            {
+                if (!m_engineSource.isPlaying) m_engineSource.Play();
+                if (m_skidSource.isPlaying) m_skidSource.Stop();
+                float absB = Mathf.Abs(boat.Speed);
+                float rpmB = Mathf.Clamp01(0.20f + Mathf.Abs(boat.throttle) * 0.45f + absB / 28f * 0.40f);
+                float baseB = boat.Kind == "motoscafo" ? 1.15f : 0.78f;
+                m_engineSource.pitch = Mathf.Lerp(m_engineSource.pitch, baseB * Mathf.Lerp(0.75f, 1.75f, rpmB), Time.deltaTime * 6f);
+                m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, m_vol.master * m_vol.motori * Mathf.Lerp(0.26f, 0.68f, rpmB), Time.deltaTime * 6f);
+                return;
+            }
+
             var car = ped.CurrentVehicle;
             if (car == null || car.IsWrecked)
             {
@@ -238,7 +251,7 @@ namespace Salento.Core
 
         void UpdateFootsteps(Ped ped)
         {
-            if (ped.IsDead || ped.IsInVehicle) return;
+            if (ped.IsDead || ped.IsInVehicle || ped.IsInBoat || ped.IsSwimming) return;
             float moveMag = ped.Movement.magnitude;
             if (moveMag < 0.15f) { m_stepTimer = 0.08f; return; }
 

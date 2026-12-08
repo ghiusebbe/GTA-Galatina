@@ -151,6 +151,7 @@ namespace Salento.EditorTools
             ac.AddParameter("OnMoto", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Talking", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Crouch", AnimatorControllerParameterType.Bool);
+            ac.AddParameter("Swimming", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Dead", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Aim", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Armed", AnimatorControllerParameterType.Bool);
@@ -189,6 +190,12 @@ namespace Salento.EditorTools
             crouchTree.AddChild(Get("Crouch_Idle_Loop", "Idle_Loop"), 0f);
             crouchTree.AddChild(Get("Crouch_Fwd_Loop", "Walk_Loop"), 1.6f);
 
+            var swim = ac.CreateBlendTreeInController("Nuoto", out var swimTree, 0);
+            swimTree.blendParameter = "Speed";
+            swimTree.useAutomaticThresholds = false;
+            swimTree.AddChild(Get("Swim_Idle_Loop", "Idle_Loop"), 0f);
+            swimTree.AddChild(Get("Swim_Fwd_Loop", "Walk_Loop"), 2.2f);
+
             var drive = State(sm, "Guida", Get("Driving_Loop", "Sitting_Idle_Loop"));
             var moto = State(sm, "Moto", Get("Sitting_Idle_Loop", "Driving_Loop"));
             var dead = State(sm, "Morto", Get("Death01", "Idle_Loop"));
@@ -204,7 +211,11 @@ namespace Salento.EditorTools
             Go(move, crouch, "Crouch", true, 0.15f);
             Go(crouch, move, "Crouch", false, 0.15f);
 
-            foreach (var st in new[] { move, talk, crouch })
+            Go(move, swim, "Swimming", true, 0.2f);
+            Go(crouch, swim, "Swimming", true, 0.2f);
+            Go(swim, move, "Swimming", false, 0.2f);
+
+            foreach (var st in new[] { move, talk, crouch, swim })
             {
                 var toCar = Go(st, drive, "InCar", true, 0.12f);
                 toCar.AddCondition(AnimatorConditionMode.IfNot, 0, "OnMoto");
@@ -248,15 +259,18 @@ namespace Salento.EditorTools
             var toArmed = Go(empty, armed, "Armed", true, 0.14f);
             toArmed.AddCondition(AnimatorConditionMode.IfNot, 0, "InCar");
             toArmed.AddCondition(AnimatorConditionMode.IfNot, 0, "Dead");
+            toArmed.AddCondition(AnimatorConditionMode.IfNot, 0, "Swimming");
             toArmed.AddCondition(AnimatorConditionMode.IfNot, 0, "Aim");
             Go(armed, empty, "Armed", false, 0.14f);
             Go(armed, empty, "InCar", true, 0.1f);
+            Go(armed, empty, "Swimming", true, 0.1f);
             Go(armed, empty, "Dead", true, 0.1f);
 
             foreach (var st in new[] { empty, armed })
             {
                 var toAim = Go(st, aim, "Aim", true, 0.1f);
                 toAim.AddCondition(AnimatorConditionMode.IfNot, 0, "InCar");
+                toAim.AddCondition(AnimatorConditionMode.IfNot, 0, "Swimming");
                 toAim.AddCondition(AnimatorConditionMode.IfNot, 0, "Dead");
             }
             var aimToArmed = Go(aim, armed, "Aim", false, 0.12f);
@@ -264,6 +278,7 @@ namespace Salento.EditorTools
             var aimToEmpty = Go(aim, empty, "Aim", false, 0.12f);
             aimToEmpty.AddCondition(AnimatorConditionMode.IfNot, 0, "Armed");
             Go(aim, empty, "InCar", true, 0.1f);
+            Go(aim, empty, "Swimming", true, 0.1f);
             Go(aim, empty, "Dead", true, 0.1f);
 
             // Trigger UpperBody (da AnyState filtrati su !InCar e !Dead)
