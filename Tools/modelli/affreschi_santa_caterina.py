@@ -54,13 +54,17 @@ def foto(titolo):
     path = os.path.join(CACHE, nome)
     if titolo not in meta:
         q = "https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1280&format=json&titles=" + urllib.parse.quote("File:" + titolo)
-        info = next(iter(json.loads(scarica(q))["query"]["pages"].values()))["imageinfo"][0]
+        pag = next(iter(json.loads(scarica(q))["query"]["pages"].values()))
+        if "imageinfo" not in pag:
+            raise FileNotFoundError(f"File non trovato su Commons: {titolo}")
+        info = pag["imageinfo"][0]
         m = info.get("extmetadata", {})
         autore = re.sub(r"<[^>]*>", "", m.get("Artist", {}).get("value", "?")).strip()
         meta[titolo] = [autore, m.get("LicenseShortName", {}).get("value", "?"), info["thumburl"]]
         json.dump(meta, open(META, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     fonti[titolo] = tuple(meta[titolo][:2])
     if not os.path.exists(path):
+        print("scarico:", titolo, flush=True)
         dati = scarica(meta[titolo][2])   # prima scarica, poi crea il file (niente file vuoti se fallisce)
         open(path, "wb").write(dati)
     img = bpy.data.images.load(path, check_existing=False)
@@ -140,12 +144,14 @@ def parete(righe, basso=(), W=1024, H=1792):
     for i, (y0, y1, scene) in enumerate(righe):
         ya, yb = int(y0 * H), int(y1 * H)
         celle = []
-        if i == 0:   # finestra in mezzo
+        if i == 0 and yb > ya:   # finestra in mezzo
             celle = [(0.05, 0.43), (0.57, 0.95)]
             fx0, fx1 = int(0.45 * W), int(0.55 * W)
             g = np.linspace(1.0, 0.75, yb - ya)[:, None, None]
             t[ya:yb, fx0:fx1] = np.array([0.95, 0.95, 0.9]) * g
             cornice(t, fx0, ya, fx1, yb, 10)
+        elif yb <= ya:
+            continue
         else:
             n = len(scene)
             celle = [(0.05 + 0.9 * k / n + 0.006, 0.05 + 0.9 * (k + 1) / n - 0.006) for k in range(n)]
