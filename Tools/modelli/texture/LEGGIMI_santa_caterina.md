@@ -1,6 +1,6 @@
 # Texture di Santa Caterina d'Alessandria (Galatina)
 
-Ricavate da foto di Wikimedia Commons con `Tools/modelli/affreschi_santa_caterina.py` (ritagli e composizioni).
+Ricavate da foto di Wikimedia Commons con `Tools/modelli/affreschi_santa_caterina.py` (ritagli, pulitura zoccoli e composizioni architettoniche trecentesche).
 Le texture `sc_*.jpg` sono opere derivate e restano sotto la licenza della foto di partenza (per lo più CC BY-SA 4.0).
 
 | File su Commons | Autore | Licenza |
@@ -17,8 +17,6 @@ Le texture `sc_*.jpg` sono opere derivate e restano sotto la licenza della foto 
 | [Cena in casa del fariseo. Galatina, Santa Caterina -FG.jpg](https://commons.wikimedia.org/wiki/File:Cena_in_casa_del_fariseo._Galatina%2C_Santa_Caterina_-FG.jpg) | Fabrizio Garrisi | CC0 |
 | [Crocifissione. Galatina, Santa Caterina -FG.jpg](https://commons.wikimedia.org/wiki/File:Crocifissione._Galatina%2C_Santa_Caterina_-FG.jpg) | Fabrizio Garrisi | CC0 |
 | [Dipinti del presbiterio di Santa Caterina d'Alessandria a Galatina, con storie di Santa Caterina -FG1.jpg](https://commons.wikimedia.org/wiki/File:Dipinti_del_presbiterio_di_Santa_Caterina_d%27Alessandria_a_Galatina%2C_con_storie_di_Santa_Caterina_-FG1.jpg) | Fabrizio Garrisi | CC0 |
-| [Dipinti del presbiterio di Santa Caterina d'Alessandria a Galatina, con storie di Santa Caterina -FG2.jpg](https://commons.wikimedia.org/wiki/File:Dipinti_del_presbiterio_di_Santa_Caterina_d%27Alessandria_a_Galatina%2C_con_storie_di_Santa_Caterina_-FG2.jpg) | Fabrizio Garrisi | CC0 |
-| [Dipinti del presbiterio di Santa Caterina d'Alessandria a Galatina, con storie di Santa Caterina -FG3.jpg](https://commons.wikimedia.org/wiki/File:Dipinti_del_presbiterio_di_Santa_Caterina_d%27Alessandria_a_Galatina%2C_con_storie_di_Santa_Caterina_-FG3.jpg) | Fabrizio Garrisi | CC0 |
 | [Disputa di Santa Caterina con i saggi. Galatina, chiesa di Santa Caterina -FG 02.jpg](https://commons.wikimedia.org/wiki/File:Disputa_di_Santa_Caterina_con_i_saggi._Galatina%2C_chiesa_di_Santa_Caterina_-FG_02.jpg) | Fabrizio Garrisi | CC0 |
 | [Disputa di Santa Caterina con l'imperatore. Galatina, chiesa di Santa Caterina -FG.jpg](https://commons.wikimedia.org/wiki/File:Disputa_di_Santa_Caterina_con_l%27imperatore._Galatina%2C_chiesa_di_Santa_Caterina_-FG.jpg) | Fabrizio Garrisi | CC0 |
 | [Entrata a Gerusalemme. Galatina, Santa Caterina -FG.jpg](https://commons.wikimedia.org/wiki/File:Entrata_a_Gerusalemme._Galatina%2C_Santa_Caterina_-FG.jpg) | Fabrizio Garrisi | CC0 |
