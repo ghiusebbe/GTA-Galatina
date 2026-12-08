@@ -20,6 +20,22 @@ namespace Salento.Core
         public int Stars { get; private set; }
         public bool IsEscaping { get; private set; }
 
+        /// <summary>Popola la lista con le posizioni delle pattuglie Carabinieri attive (per la minimappa, zero allocazioni).</summary>
+        public static void FillPatrolPositions(List<Vector3> results)
+        {
+            results.Clear();
+            if (Instance == null) return;
+            var list = Instance.m_patrols;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var u = list[i];
+                if (u.officer != null && u.officer.MyPed != null && !u.officer.MyPed.IsDead)
+                    results.Add(u.officer.transform.position);
+                else if (u.car != null && !u.car.IsWrecked)
+                    results.Add(u.car.transform.position);
+            }
+        }
+
         class PatrolUnit
         {
             public Car car;

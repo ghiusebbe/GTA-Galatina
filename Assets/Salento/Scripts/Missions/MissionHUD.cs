@@ -60,14 +60,17 @@ namespace Salento.Missions
             var world = SalentoWorld.Instance;
             var ped = Ped.Instance;
             if (world == null || !world.IsBuilt || ped == null) return;
-            // nome del veicolo quando ci sali (marche italiane storpiate, da veicoli.json)
-            var veh = ped.CurrentVehicle != null ? ped.CurrentVehicle.gameObject : null;
+            // nome del veicolo o della barca quando ci sali
+            var veh = ped.CurrentVehicle != null ? ped.CurrentVehicle.gameObject
+                    : (ped.CurrentBoat != null ? ped.CurrentBoat.gameObject : null);
             if (veh != m_lastVehicle)
             {
                 m_lastVehicle = veh;
                 if (veh != null)
                 {
-                    m_vehicleName = VehicleCatalog.GetName(ped.CurrentVehicle.Model);
+                    m_vehicleName = ped.CurrentVehicle != null
+                        ? VehicleCatalog.GetName(ped.CurrentVehicle.Model)
+                        : ped.CurrentBoat.DisplayName;
                     m_vehicleUntil = m_vehicleName != null ? Time.time + 3.5f : 0f;
                 }
             }
@@ -166,7 +169,28 @@ namespace Salento.Missions
                     $"<b><size=28>{kmh}</size> km/h</b>  ·  Stato <color={hpCol}><b>{hpPct}%</b></color>{tags}", spStyle);
             }
 
-            // obiettivo + direzione
+            else if (me != null && me.CurrentBoat != null)
+            {
+                var boat = me.CurrentBoat;
+                int kn = Mathf.RoundToInt(Mathf.Abs(boat.Speed) * 1.94384f);
+                var spStyle = new GUIStyle(m_small) { alignment = TextAnchor.LowerRight, fontSize = 18 };
+                Shadow(new Rect(W - 360, H - 78, 340, 52),
+                    $"<b><size=28>{kn}</size> nodi</b>  ·  <color=#7fd4ff>{boat.DisplayName}</color>", spStyle);
+            }
+            else if (me != null && !me.IsDead && !PlayerController.UiOpen)
+            {
+                // Prompt contestuale leggero vicino a barche ormeggiate
+                for (int i = 0; i < Boat.All.Count; i++)
+                {
+                    var b = Boat.All[i];
+                    if (b != null && Vector3.Distance(b.transform.position, me.transform.position) < 6.5f)
+                    {
+                        Shadow(new Rect(W / 2f - 180, H - 156, 360, 28),
+                            $"<color=#7fd4ff><b>[F]</b></color> Sali su {b.DisplayName}", m_objective);
+                        break;
+                    }
+                }
+            }
             if (!string.IsNullOrEmpty(mm.CurrentObjective))
             {
                 string txt = mm.CurrentObjective;

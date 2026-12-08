@@ -181,11 +181,15 @@ namespace Salento.EditorTools
                 tempObjs.Add(sysGo);
                 var audio = sysGo.AddComponent<SalentoAudio>();
                 audio.EnsureInitialized();
+                var chatter = sysGo.AddComponent<SalentoChatter>();
+                chatter.EnsureInitialized();
                 var atmo = sysGo.AddComponent<SalentoAtmosphere>();
                 var wanted = sysGo.AddComponent<WantedSystem>();
                 Check(audio != null && SalentoAudio.GetClip("pistol") != null && SalentoAudio.GetClip("siren") != null,
                     "SalentoAudio inizializzato (clip procedurali pronte)",
                     $"pistol={SalentoAudio.GetClip("pistol")?.samples ?? 0} campioni, siren={SalentoAudio.GetClip("siren")?.samples ?? 0} campioni");
+                Check(chatter != null && chatter.PhraseCount >= 10,
+                    "SalentoChatter caricato da frasi_salento.json", $"frasi={chatter?.PhraseCount ?? 0}");
                 Check(atmo != null && wanted != null, "SalentoAtmosphere e WantedSystem inizializzati");
             }
             catch (Exception e)

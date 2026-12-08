@@ -1,0 +1,53 @@
+{
+  "note": "Battute ambientali dei pedoni del Salento (data-driven, open source). Aggiungi o correggi frasi in dialetto senza toccare codice C#. Ogni categoria scatta in base al contesto: chiacchiere, sera, scirocco, pioggia, panico, autoVicina, ricercato, autoLusso.",
+  "chiacchiere": [
+    "Nu caffè in ghiacciu cu latte de mandorla!",
+    "Cci beddhu pasticciottu cautu stamane!",
+    "Oi, ci vitimu cchiù tardu in piazza!",
+    "A Galatina sempre aria de festa!",
+    "Quistu nu è lu nipote de Ziu Cosimu?",
+    "Li ulivi seccati... cci peccatu pi la terra noscia.",
+    "Stasera se scoca na partita a briscola au Bar Sport!",
+    "Li rustici cauti furnati mo mo!",
+    "Bongiornu cumpà, tuttu appostu?",
+    "Passamu da Piazza San Pietru prima de mezzogiornu."
+  ],
+  "sera": [
+    "Mo ca cala lu sole se respira nu picca!",
+    "A st'ora la piazza è na meraviglia.",
+    "Senti li tamburrieddhi? Quarcunu sta sona pizzica!",
+    "Sta sera aria fresca de tramuntana."
+  ],
+  "scirocco": [
+    "Oi mamma mia cci sciroccu ogge!",
+    "Cu stu caluru ce ole sulu nu bagnu a Gallipoli!",
+    "Aria pesante ogge, proprio sciroccu forte."
+  ],
+  "pioggia": [
+    "Sta chiove! Cugghiti li panni!",
+    "Nu temporale estivu, cinque minuti e passa!",
+    "Ohi, bagnati finu all'ossa!"
+  ],
+  "panico": [
+    "Mamma mia, sparanu! Scappati!",
+    "Chiamati li Carabinieri subitu!",
+    "Ohi! Via de qua, è pericolosu!",
+    "Madonna mia, cci sta succede?!"
+  ],
+  "autoVicina": [
+    "Ohi! Addhu vai cu ssa machina?!",
+    "Ma la patente addhu l'hai pigghiata?!",
+    "Attentu ca me metti sutta!",
+    "Vai pianu ca quai è centru storicu!"
+  ],
+  "ricercato": [
+    "Senti le sirene? Sta scappannu de li Carabinieri!",
+    "Ohi, lassalu stare ca quistu tene li guai!",
+    "Eccoli li Carabinieri, spostamuni!"
+  ],
+  "autoLusso": [
+    "Ohi cci machina! E chi è, nu signore de Lecce?",
+    "Bella sta carrozzeria, passa dall'Officina de Don Mimmo!",
+    "Quanta bella, pare nova de zecca!"
+  ]
+}

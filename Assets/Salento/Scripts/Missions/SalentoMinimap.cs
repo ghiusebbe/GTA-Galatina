@@ -26,6 +26,7 @@ namespace Salento.Missions
         float m_view;
         float m_bigZoom = 1f;
         Vector2 m_bigPan;
+        readonly List<Vector3> m_patrolPos = new List<Vector3>(8);
 
         void Start()
         {
@@ -45,7 +46,7 @@ namespace Salento.Missions
         {
             if (Input.GetKeyDown(bigMapKey)) { m_bigMap = !m_bigMap; m_bigZoom = 1f; m_bigPan = Vector2.zero; }
             var ped = Ped.Instance;
-            float wanted = ped != null && ped.IsInVehicle ? viewInVehicle : viewOnFoot;
+            float wanted = ped != null && (ped.IsInVehicle || ped.IsInBoat) ? viewInVehicle : viewOnFoot;
             m_view = Mathf.Lerp(m_view, wanted, Time.deltaTime * 1.5f);
             if (m_bigMap)
             {
@@ -82,6 +83,14 @@ namespace Salento.Missions
             {
                 var rect = new Rect(16, Screen.height - size - 40, size, size);
                 DrawMap(rect, center, m_view, false);
+                var atmo = SalentoAtmosphere.Instance;
+                if (atmo != null)
+                {
+                    string wLabel = atmo.CurrentWeather == SalentoAtmosphere.Weather.TemporaleEstivo ? "Temporale"
+                                  : atmo.CurrentWeather.ToString();
+                    GUI.Label(new Rect(rect.x, rect.y - 24, rect.width, 20),
+                        $"<b>{atmo.TimeFormatted}</b> · {wLabel}", Small());
+                }
             }
         }
 
@@ -139,6 +148,25 @@ namespace Salento.Missions
                 Blip(ToMap(mm.CurrentTarget.Value, center, pxPerM, rect), new Color(0.3f, 0.75f, 1f), big ? 14 : 11, rect, true, null);
             else if (acts != null && acts.ActiveBountyTarget.HasValue)
                 Blip(ToMap(acts.ActiveBountyTarget.Value, center, pxPerM, rect), new Color(1f, 0.32f, 0.2f), big ? 14 : 11, rect, true, "T");
+
+            // barche ormeggiate nei porti (azzurro "B")
+            for (int i = 0; i < Boat.All.Count; i++)
+            {
+                var b = Boat.All[i];
+                if (b != null)
+                    Blip(ToMap(b.transform.position, center, pxPerM, rect), new Color(0.25f, 0.82f, 0.96f), big ? 11 : 9, rect, false, "B");
+            }
+
+            // pattuglie Carabinieri durante un inseguimento (blu/rosso lampeggiante "C")
+            WantedSystem.FillPatrolPositions(m_patrolPos);
+            if (m_patrolPos.Count > 0)
+            {
+                Color pCol = (Mathf.FloorToInt(Time.time * 6f) % 2 == 0)
+                    ? new Color(0.2f, 0.45f, 1f)
+                    : new Color(1f, 0.22f, 0.22f);
+                for (int i = 0; i < m_patrolPos.Count; i++)
+                    Blip(ToMap(m_patrolPos[i], center, pxPerM, rect), pCol, big ? 13 : 10, rect, true, "C");
+            }
 
             // giocatore
             var ped = Ped.Instance;

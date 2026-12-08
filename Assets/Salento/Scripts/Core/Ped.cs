@@ -338,6 +338,7 @@ namespace Salento.Core
 
             // 2) Armi da fuoco (Pistola, Doppietta, Mitraglietta, Fucile da caccia)
             SetAnimTrigger(P_Shoot);
+            SalentoChatter.NotifyGunshot(from, this);
             Weapons.MuzzleFlash(from + transform.right * 0.14f, dir);
             int pellets = Mathf.Max(1, w.pellets);
             bool playerHitAny = false, playerKilledAny = false;

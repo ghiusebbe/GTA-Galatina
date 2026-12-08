@@ -36,6 +36,7 @@ namespace Salento
             go.AddComponent<SalentoActivities>();
             go.AddComponent<SalentoRadio>();
             go.AddComponent<SalentoAudio>();
+            go.AddComponent<SalentoChatter>();
             go.AddComponent<WantedSystem>();
             go.AddComponent<SalentoAtmosphere>();
             go.AddComponent<BoatManager>();
