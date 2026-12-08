@@ -224,6 +224,7 @@ namespace Salento.Core
                 var t = Spawn(prefab, parent);
                 PolishVehicle(t);
                 Tint(t, "vernice", Paints[Random.Range(0, Paints.Length)]);   // ogni auto il suo colore
+                VehicleCustomizer.ApplyDefaults(t);                          // nasconde Mod_Opt_* sui mezzi di serie
                 return t;
             }
 
@@ -313,7 +314,7 @@ namespace Salento.Core
         {
             Color col = on ? new Color(1.0f, 0.14f, 0.08f) : new Color(0.62f, 0.08f, 0.06f);
             Color em = on ? new Color(1.4f, 0.12f, 0.05f) : new Color(0.18f, 0.02f, 0.01f);
-            foreach (var r in t.GetComponentsInChildren<Renderer>())
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
             {
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
@@ -329,10 +330,10 @@ namespace Salento.Core
 
         static readonly System.Collections.Generic.HashSet<Material> s_polished = new();
 
-        /// <summary>Dà riflessi realistici ai materiali dei veicoli FBX (carrozzeria lucida, vetri, cerchi in lega, gomme opache).</summary>
+        /// <summary>Dà riflessi realistici ai materiali dei veicoli FBX (carrozzeria lucida, vetri, cerchi in lega, dischi freno, gomme opache).</summary>
         static void PolishVehicle(Transform t)
         {
-            foreach (var r in t.GetComponentsInChildren<Renderer>())
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
             {
                 foreach (var m in r.sharedMaterials)
                 {
@@ -340,30 +341,40 @@ namespace Salento.Core
                     string n = m.name;
                     if (n.StartsWith("vernice") || n.StartsWith("bianco_auto") || n.StartsWith("verde_fse"))
                     {
-                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.25f);
-                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.65f);
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.28f);
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.72f);
                     }
                     else if (n.StartsWith("vetro_auto"))
                     {
-                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.12f);
-                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.85f);
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.16f);
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.90f);
                     }
-                    else if (n.StartsWith("cerchione") || n.StartsWith("cromo"))
+                    else if (n.StartsWith("cerchione") || n.StartsWith("cromo") || n.StartsWith("disco_freno"))
                     {
-                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.72f);
-                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.76f);
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.80f);
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", n.StartsWith("disco_freno") ? 0.62f : 0.82f);
                     }
-                    else if (n.StartsWith("gomma") || n.StartsWith("plastica"))
+                    else if (n.StartsWith("pinza_rossa"))
+                    {
+                        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.35f);
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.70f);
+                    }
+                    else if (n.StartsWith("gomma") || n.StartsWith("plastica") || n.StartsWith("interni") || n.StartsWith("griglia_nera") || n.StartsWith("telone"))
                     {
                         if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0f);
-                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.14f);
+                        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", n.StartsWith("plastica") ? 0.24f : 0.12f);
+                    }
+                    else if (n.StartsWith("luce_blu"))
+                    {
+                        m.EnableKeyword("_EMISSION");
+                        if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", new Color(0.15f, 0.45f, 1.35f));
                     }
                     else if (n.StartsWith("fanale_rosso"))
                     {
                         m.EnableKeyword("_EMISSION");
                         if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", new Color(0.18f, 0.02f, 0.01f));
                     }
-                    else if (n.StartsWith("fanale"))
+                    else if (n.StartsWith("fanale") || n.StartsWith("retromarcia"))
                     {
                         m.EnableKeyword("_EMISSION");
                         if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", new Color(0.35f, 0.32f, 0.22f));
@@ -372,11 +383,11 @@ namespace Salento.Core
             }
         }
 
-        /// <summary>Ricolora i materiali il cui nome inizia per "prefix" (es. "vernice", "maglia") senza creare materiali nuovi.</summary>
+        /// <summary>Ricolora i materiali il cui nome inizia per "prefix" (es. "vernice", "maglia") anche sui moduli opzionali disattivi.</summary>
         static int Tint(Transform t, string prefix, Color c)
         {
             int hits = 0;
-            foreach (var r in t.GetComponentsInChildren<Renderer>())
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
             {
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)

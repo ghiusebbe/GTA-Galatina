@@ -1392,6 +1392,40 @@ namespace Salento.Missions
             GUILayout.BeginHorizontal();
             for (int i = 0; i < s_wheelPaints.Length; i++) WheelPaintBtn(save, nearest, i);
             GUILayout.EndHorizontal();
+
+            // 6. Kit Carrozzeria Modulare (parti reali separate dell'FBX: alettone GT, minigonne, presa d'aria, ecc.)
+            if (nearest != null)
+            {
+                var mods = new (string id, string label)[]
+                {
+                    (VehicleCustomizer.OptSpoiler, "Alettone GT"),
+                    (VehicleCustomizer.OptSkirts, "Minigonne"),
+                    (VehicleCustomizer.OptScoop, "Presa d'Aria"),
+                    (VehicleCustomizer.StockSpoiler, "Spoiler Lip"),
+                    ("Mod_BarreTetto", "Barre Tetto"),
+                    ("Mod_Fascia", "Fasce Offroad"),
+                };
+                bool anyMod = false;
+                for (int i = 0; i < mods.Length; i++)
+                    if (nearest.HasVisualModule(mods[i].id)) { anyMod = true; break; }
+                if (anyMod)
+                {
+                    GUILayout.Space(6);
+                    GUILayout.Label("<b>Kit Carrozzeria Modulare (Gratis)</b>", m_label);
+                    GUILayout.BeginHorizontal();
+                    for (int i = 0; i < mods.Length; i++)
+                    {
+                        if (!nearest.HasVisualModule(mods[i].id)) continue;
+                        bool on = nearest.IsVisualModuleActive(mods[i].id);
+                        if (GUILayout.Button(on ? $"✓ {mods[i].label}" : mods[i].label, m_button, GUILayout.Height(26)))
+                        {
+                            bool next = nearest.ToggleVisualModule(mods[i].id);
+                            SetStatus(next ? $"{mods[i].label} montato!" : $"{mods[i].label} smontato.");
+                        }
+                    }
+                    GUILayout.EndHorizontal();
+                }
+            }
             GUI.enabled = true;
         }
 

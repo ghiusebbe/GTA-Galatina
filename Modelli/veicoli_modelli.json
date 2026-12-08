@@ -1,0 +1,138 @@
+{
+  "note": "Catalogo modulare dei modelli 3D dei veicoli (letto da Modelli/veicoli.py). Modifica proporzioni, stile, fari, griglia, cerchi o moduli per personalizzare o aggiungere mezzi senza toccare il codice Python.",
+  "archetipi": {
+    "pandora": {
+      "tipo": "auto",
+      "L": 3.48, "W": 1.54, "g": 0.23, "belt": 0.88, "roof": 1.46, "r": 0.28,
+      "hood": 0.68, "trunk": 0.0, "ws": 0.44, "rs": 0.14, "fo": 0.62, "ro": 0.50,
+      "porte": 2, "tondo": 0.11, "muso": 0.18, "rientro": 0.12,
+      "fari": "classici", "griglia": "pannello", "paraurti": "plastica", "cerchi": "acciaio",
+      "moduli": ["fascia"]
+    },
+    "duo": {
+      "tipo": "auto",
+      "L": 3.74, "W": 1.58, "g": 0.22, "belt": 0.86, "roof": 1.40, "r": 0.28,
+      "hood": 0.84, "trunk": 0.0, "ws": 0.52, "rs": 0.28, "fo": 0.68, "ro": 0.54,
+      "porte": 4, "tondo": 0.15, "muso": 0.22, "rientro": 0.15,
+      "fari": "classici", "griglia": "barre", "paraurti": "plastica", "cerchi": "lega5",
+      "moduli": []
+    },
+    "primula": {
+      "tipo": "auto",
+      "L": 3.82, "W": 1.60, "g": 0.22, "belt": 0.83, "roof": 1.35, "r": 0.28,
+      "hood": 0.94, "trunk": 0.0, "ws": 0.52, "rs": 0.46, "fo": 0.68, "ro": 0.58,
+      "porte": 2, "tondo": 0.19, "muso": 0.20, "rientro": 0.17,
+      "fari": "tondi2", "griglia": "righe", "paraurti": "cromo", "cerchi": "acciaio",
+      "moduli": []
+    },
+    "berlina": {
+      "tipo": "auto",
+      "L": 4.28, "W": 1.68, "g": 0.23, "belt": 0.90, "roof": 1.38, "r": 0.30,
+      "hood": 1.16, "trunk": 0.80, "ws": 0.54, "rs": 0.44, "fo": 0.72, "ro": 0.76,
+      "porte": 4, "tondo": 0.14, "muso": 0.16, "rientro": 0.15,
+      "fari": "tondi2", "griglia": "righe", "paraurti": "cromo", "cerchi": "lega8",
+      "moduli": []
+    },
+    "bassa_marea": {
+      "tipo": "auto",
+      "L": 4.50, "W": 1.74, "g": 0.24, "belt": 0.91, "roof": 1.46, "r": 0.31,
+      "hood": 1.08, "trunk": 0.0, "ws": 0.58, "rs": 0.20, "fo": 0.76, "ro": 0.78,
+      "porte": 4, "tondo": 0.17, "muso": 0.23, "rientro": 0.16,
+      "fari": "moderni", "griglia": "barre", "paraurti": "vernice", "cerchi": "lega5",
+      "moduli": ["barre_tetto"]
+    },
+    "alfa": {
+      "tipo": "auto",
+      "L": 4.44, "W": 1.78, "g": 0.20, "belt": 0.86, "roof": 1.36, "r": 0.32,
+      "hood": 1.28, "trunk": 0.76, "ws": 0.66, "rs": 0.52, "fo": 0.78, "ro": 0.78,
+      "porte": 4, "tondo": 0.21, "muso": 0.26, "rientro": 0.19,
+      "fari": "moderni", "griglia": "scudetto", "paraurti": "vernice", "cerchi": "sport",
+      "moduli": ["spoiler", "doppio_scarico"]
+    },
+    "cinqueporte": {
+      "tipo": "auto",
+      "L": 4.92, "W": 1.86, "g": 0.21, "belt": 0.89, "roof": 1.39, "r": 0.33,
+      "hood": 1.42, "trunk": 0.90, "ws": 0.66, "rs": 0.54, "fo": 0.82, "ro": 0.86,
+      "porte": 4, "tondo": 0.22, "muso": 0.25, "rientro": 0.19,
+      "fari": "moderni", "griglia": "ovale", "paraurti": "vernice", "cerchi": "sport",
+      "moduli": ["spoiler", "doppio_scarico"]
+    },
+    "limousine": {
+      "tipo": "auto",
+      "L": 5.55, "W": 1.88, "g": 0.23, "belt": 0.92, "roof": 1.44, "r": 0.33,
+      "hood": 1.42, "trunk": 1.00, "ws": 0.62, "rs": 0.50, "fo": 0.84, "ro": 0.94,
+      "porte": 4, "tondo": 0.16, "muso": 0.18, "rientro": 0.16,
+      "fari": "moderni", "griglia": "righe", "paraurti": "cromo", "cerchi": "lega8",
+      "moduli": ["doppio_scarico"]
+    },
+    "taxi": {
+      "tipo": "auto",
+      "L": 4.38, "W": 1.74, "g": 0.23, "belt": 0.90, "roof": 1.39, "r": 0.31,
+      "hood": 1.16, "trunk": 0.82, "ws": 0.56, "rs": 0.45, "fo": 0.74, "ro": 0.76,
+      "porte": 4, "tondo": 0.16, "muso": 0.20, "rientro": 0.16,
+      "tinta": "bianco_auto", "fari": "moderni", "griglia": "righe", "paraurti": "vernice", "cerchi": "lega5",
+      "moduli": ["taxi"]
+    },
+    "pickup": {
+      "tipo": "auto",
+      "L": 4.98, "W": 1.78, "g": 0.36, "belt": 1.08, "roof": 1.70, "r": 0.36,
+      "hood": 1.18, "trunk": 1.92, "ws": 0.44, "rs": 0.08, "fo": 0.84, "ro": 1.08,
+      "porte": 2, "tondo": 0.13, "muso": 0.16, "rientro": 0.12,
+      "fari": "classici", "griglia": "righe", "paraurti": "plastica", "cerchi": "lega8",
+      "moduli": ["pickup", "rollbar", "fascia"]
+    },
+    "campagnolo": {
+      "tipo": "auto",
+      "L": 3.85, "W": 1.66, "g": 0.36, "belt": 0.98, "roof": 1.84, "r": 0.36,
+      "hood": 1.02, "trunk": 0.0, "ws": 0.18, "rs": 0.06, "fo": 0.66, "ro": 0.60,
+      "porte": 2, "tondo": 0.09, "muso": 0.10, "rientro": 0.08,
+      "cabina": "telone", "fari": "tondi2", "griglia": "barre", "paraurti": "cromo", "cerchi": "acciaio",
+      "moduli": ["fascia"]
+    },
+    "ducatone": {
+      "tipo": "furgone",
+      "L": 5.00, "W": 1.96, "g": 0.30, "belt": 1.02, "roof": 2.26, "r": 0.34,
+      "hood": 0.74, "ws": 0.58, "fo": 0.85, "ro": 1.00, "tinta": "vernice", "moduli": []
+    },
+    "scudetto": {
+      "tipo": "furgone",
+      "L": 4.50, "W": 1.82, "g": 0.28, "belt": 0.96, "roof": 1.88, "r": 0.31,
+      "hood": 0.86, "ws": 0.58, "fo": 0.80, "ro": 0.85, "tinta": "vernice", "moduli": []
+    },
+    "ambulanza": {
+      "tipo": "furgone",
+      "L": 5.40, "W": 2.02, "g": 0.30, "belt": 1.02, "roof": 2.46, "r": 0.34,
+      "hood": 0.74, "ws": 0.58, "fo": 0.85, "ro": 1.10, "tinta": "bianco_auto",
+      "moduli": ["ambulanza"]
+    },
+    "camion_615": {
+      "tipo": "camion",
+      "L": 5.90, "W": 2.05, "g": 0.58, "r": 0.44, "cab_len": 1.32, "cab_h": 2.34,
+      "hood": 1.12, "bed_h": 0.45, "sponde": "legno", "telone": true
+    },
+    "camion_682": {
+      "tipo": "camion",
+      "L": 7.00, "W": 2.40, "g": 0.66, "r": 0.52, "cab_len": 1.72, "cab_h": 2.88,
+      "hood": 0.0, "bed_h": 0.70, "sponde": "vernice", "telone": false
+    },
+    "bus": { "tipo": "bus", "L": 11.0, "W": 2.52, "g": 0.42, "belt": 1.25, "roof": 3.05, "r": 0.50 },
+    "ape": { "tipo": "ape", "L": 3.00, "W": 1.36, "g": 0.28, "r": 0.25 },
+    "vespetta": { "tipo": "vespa", "cassetta": false },
+    "vespetta_pizza": { "tipo": "vespa", "cassetta": true },
+    "moto": { "tipo": "moto" },
+    "trattore": { "tipo": "trattore" }
+  },
+  "mappa": {
+    "auto": "berlina", "furgone": "ducatone", "camion": "camion_682", "bus": "bus",
+    "ape": "ape", "moto": "moto", "trattore": "trattore",
+    "410": "pandora", "436": "duo", "547": "primula", "546": "duo",
+    "404": "bassa_marea", "479": "bassa_marea",
+    "516": "alfa", "405": "alfa", "551": "alfa", "466": "duo",
+    "580": "cinqueporte", "421": "cinqueporte", "409": "limousine",
+    "420": "taxi", "422": "pickup", "543": "pickup", "400": "campagnolo",
+    "418": "ducatone", "482": "scudetto", "440": "ducatone", "498": "ducatone", "499": "scudetto",
+    "416": "ambulanza", "478": "camion_615", "455": "camion_682",
+    "431": "bus", "437": "bus", "600": "ape",
+    "462": "vespetta", "448": "vespetta_pizza", "531": "trattore"
+  }
+}

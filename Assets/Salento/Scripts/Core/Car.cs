@@ -184,6 +184,7 @@ namespace Salento.Core
             var b = new Bounds(L(w[0]), Vector3.zero);
             foreach (var mf in visual.GetComponentsInChildren<MeshFilter>())
             {
+                if (mf.sharedMesh == null || mf.name.StartsWith(VehicleCustomizer.OptPrefix)) continue;
                 var mb = mf.sharedMesh.bounds;
                 for (int c = 0; c < 8; c++)
                 {
@@ -517,8 +518,19 @@ namespace Salento.Core
                 side.stiffness = HandlingLevel > 0 ? m_baseSideStiff * 1.22f : m_baseSideStiff;
                 w.sidewaysFriction = side;
             }
+            VehicleCustomizer.ApplyTuningVisuals(m_visual, TurboLevel, HandlingLevel, ArmorLevel);
             UpdateDamageSmoke();
         }
+
+        /// <summary>Attiva o disattiva un singolo modulo della carrozzeria (es. Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria).</summary>
+        public bool SetVisualModule(string moduleName, bool enabled) => VehicleCustomizer.SetModule(m_visual, moduleName, enabled);
+
+        /// <summary>Alterna un modulo della carrozzeria (Officina Don Mimmo / personalizzazione).</summary>
+        public bool ToggleVisualModule(string moduleName) => VehicleCustomizer.ToggleModule(m_visual, moduleName);
+
+        public bool HasVisualModule(string moduleName) => VehicleCustomizer.HasModule(m_visual, moduleName);
+
+        public bool IsVisualModuleActive(string moduleName) => VehicleCustomizer.IsModuleActive(m_visual, moduleName);
 
         /// <summary>Ripara completamente il veicolo (Officina Don Mimmo) e spegne il fumo motore.</summary>
         public void Repair()
