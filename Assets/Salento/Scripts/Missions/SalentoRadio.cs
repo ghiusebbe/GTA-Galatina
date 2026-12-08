@@ -6,9 +6,9 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// Radio salentina (tasto R per cambiare stazione): Radio Norma, Radio Grecìa (con Ninetta, notizie
-    /// che reagiscono ai capitoli completati nella storia) e TeleRamo FM (pubblicità e calcio locale).
-    /// Non disturba mai i dialoghi delle missioni.
+    /// Radio salentina (tasto R in auto/barca per cambiare stazione): Radio Norma, Radio Grecìa
+    /// (con Ninetta, notizie dinamiche sui capitoli completati) e TeleRamo FM.
+    /// Non disturba mai i dialoghi delle missioni e si posiziona sopra la minimappa (zero sovrapposizioni HUD).
     /// </summary>
     public class SalentoRadio : MonoBehaviour
     {
@@ -41,15 +41,23 @@ namespace Salento.Missions
             "TeleRamo FM: Sala Slot SalentoBet: virtualini ogni minuto e Slot La Taranta d'Oro!"
         };
 
+        static readonly string[] s_wantedFlashLines =
+        {
+            "Radio Grecìa — FLASH: Pattuglie dei Carabinieri in azione nel Salento! Sirene spiegate sulle provinciali.",
+            "Radio Grecìa — FLASH: Posti di blocco segnalati tra Galatina e Lecce, prudenza alla guida!",
+            "Radio Grecìa — FLASH: Gazzelle in inseguimento! I Carabinieri invitano a liberare le carreggiate."
+        };
+
         int m_station = 1; // parte su Radio Norma quando si sale in macchina
         float m_bannerUntil;
         string m_currentLine;
+        string m_lastLine;
         float m_lineUntil;
         float m_nextLineAt = 16f;
         bool m_wasInCar;
 
         GUIStyle m_stationStyle, m_tickerStyle;
-        readonly List<string> m_newsPool = new List<string>(12);
+        readonly List<string> m_newsPool = new List<string>(14);
 
         void Update()
         {
@@ -57,13 +65,32 @@ namespace Salento.Missions
             if (PlayerController.UiOpen) return;
 
             var ped = Ped.Instance;
-            bool inCar = ped != null && (ped.IsInVehicle || ped.IsInBoat);
-            if (inCar && !m_wasInCar && m_station > 0)
+            bool inCar = ped != null && !ped.IsDead && (ped.IsInVehicle || ped.IsInBoat);
+
+            // Se scendi dal mezzo o inizia un dialogo, silenzia subito la radio
+            if (!inCar)
+            {
+                if (m_wasInCar)
+                {
+                    m_currentLine = null;
+                    m_bannerUntil = 0f;
+                }
+                m_wasInCar = false;
+                return;
+            }
+
+            if (MissionHUD.IsShowingDialogue)
+            {
+                m_currentLine = null;
+                return;
+            }
+
+            if (!m_wasInCar && m_station > 0)
             {
                 m_bannerUntil = Time.time + 3.5f;
                 m_nextLineAt = Time.time + 6f;
             }
-            m_wasInCar = inCar;
+            m_wasInCar = true;
 
             if (Input.GetKeyDown(switchKey))
             {
@@ -76,36 +103,45 @@ namespace Salento.Missions
 
             if (m_station == 0) return;
 
-            // trasmette soprattutto in auto (o subito dopo aver premuto R)
-            if (Time.time >= m_nextLineAt && (inCar || Time.time < m_bannerUntil + 5f))
+            if (Time.time >= m_nextLineAt)
             {
                 m_nextLineAt = Time.time + Random.Range(18f, 28f);
                 var mm = MissionManager.Instance;
-                // non sovrapporsi durante un dialogo di missione
-                if (mm != null && mm.ActiveMission != null && string.IsNullOrEmpty(mm.CurrentObjective)) return;
                 m_currentLine = PickLine(mm?.Save);
+                m_lastLine = m_currentLine;
                 m_lineUntil = Time.time + 7f;
             }
+        }
+
+        string PickNoRepeat(IList<string> pool)
+        {
+            if (pool == null || pool.Count == 0) return null;
+            if (pool.Count == 1) return pool[0];
+            for (int k = 0; k < 5; k++)
+            {
+                string cand = pool[Random.Range(0, pool.Count)];
+                if (cand != m_lastLine) return cand;
+            }
+            return pool[Random.Range(0, pool.Count)];
         }
 
         string PickLine(SalentoSave save)
         {
             if (m_station == 1)
-                return s_normaLines[Random.Range(0, s_normaLines.Length)];
+                return PickNoRepeat(s_normaLines);
             if (m_station == 3)
-                return s_teleramoLines[Random.Range(0, s_teleramoLines.Length)];
+                return PickNoRepeat(s_teleramoLines);
 
             // Radio Grecìa: notizie dinamiche in base all'avanzamento della storia!
+            if (WantedSystem.Instance != null && WantedSystem.Instance.Stars >= 2 && Random.value < 0.65f)
+                return PickNoRepeat(s_wantedFlashLines);
+
             m_newsPool.Clear();
             m_newsPool.Add("Radio Grecìa (Ninetta): Buongiorno Salento! Le nostre antenne restano accese, contro ogni minaccia.");
             if (save == null || !save.IsCompleted("c1_01_lu_ritornu"))
-            {
                 m_newsPool.Add("Radio Grecìa: A Galatina i commercianti denunciano nuove pressioni. Chi c'è dietro 'Li Fiacchi'?");
-            }
             else
-            {
                 m_newsPool.Add("Radio Grecìa: Clamoroso a Galatina! Un ragazzo tornato dal Nord ha cacciato due esattori da Piazza San Pietro.");
-            }
             if (save != null && save.IsCompleted("c1_02b_gli_ulivi"))
                 m_newsPool.Add("Radio Grecìa: Nelle campagne di Galatina respinto un tentativo di occupazione di un uliveto secolare!");
             if (save != null && save.IsCompleted("c2_02b_radio_pirata"))
@@ -127,9 +163,6 @@ namespace Salento.Missions
             if (save != null && save.IsCompleted("s_marra_02_tradimento"))
                 m_newsPool.Add("Radio Grecìa: Clamoroso! L'ingegner Corrado Marra collabora con la giustizia: crolla il castello di carte del resort!");
 
-            // Flash live su meteo salentino e inseguimenti Carabinieri
-            if (WantedSystem.Instance != null && WantedSystem.Instance.Stars >= 2)
-                return "Radio Grecìa — FLASH: Pattuglie dei Carabinieri in azione nel Salento! Sirene spiegate lungo le strade provinciali.";
             var atmo = SalentoAtmosphere.Instance;
             if (atmo != null)
             {
@@ -138,29 +171,31 @@ namespace Salento.Missions
                 else if (atmo.CurrentWeather == SalentoAtmosphere.Weather.Scirocco)
                     m_newsPool.Add("Radio Grecìa Meteo: Vento caldo di scirocco su tutto il Salento, mare mosso sullo Ionio.");
             }
-            return m_newsPool[Random.Range(0, m_newsPool.Count)];
+            return PickNoRepeat(m_newsPool);
         }
 
         void InitStyles()
         {
             if (m_stationStyle != null) return;
-            m_stationStyle = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperLeft, richText = true };
+            m_stationStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerLeft, richText = true };
             m_stationStyle.normal.textColor = new Color(1f, 0.85f, 0.35f);
-            m_tickerStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Italic, alignment = TextAnchor.UpperLeft, wordWrap = true, richText = true };
+            m_tickerStyle = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Italic, alignment = TextAnchor.UpperLeft, wordWrap = true, richText = true };
             m_tickerStyle.normal.textColor = new Color(0.92f, 0.96f, 1f);
         }
 
         void OnGUI()
         {
             if (SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;
-            if (PlayerController.UiOpen) return;
+            if (PlayerController.UiOpen || MissionHUD.IsShowingDialogue) return;
             InitStyles();
 
+            // Posizionato in basso a sinistra sopra la minimappa e sopra l'orologio: ZERO sovrapposizioni HUD!
+            float baseY = Screen.height - 388f;
             if (Time.time < m_bannerUntil)
-                Shadow(new Rect(18, 16, 460, 32), $"♫  {s_stations[m_station]}", m_stationStyle);
+                Shadow(new Rect(16, baseY, 420, 26), $"♫  {s_stations[m_station]}", m_stationStyle);
 
             if (!string.IsNullOrEmpty(m_currentLine) && Time.time < m_lineUntil)
-                Shadow(new Rect(18, 48, 520, 54), m_currentLine, m_tickerStyle);
+                Shadow(new Rect(16, baseY + 28, 440, 48), m_currentLine, m_tickerStyle);
         }
 
         static void Shadow(Rect r, string text, GUIStyle style)

@@ -171,7 +171,7 @@ namespace Salento.Core
 
             // Impedisce di salire sulla terraferma (frena dolcemente a riva)
             Vector3 bowCheck = nextPos + fwd * (Speed >= 0f ? 2.6f : -2.6f);
-            if (world != null && (world.IsOnLand(bowCheck) || !world.SeaBounds.Contains(new Vector3(bowCheck.x, 0f, bowCheck.z))))
+            if (world != null && (world.IsOnLand(bowCheck) || !world.PlayableBounds.Contains(new Vector3(bowCheck.x, 0f, bowCheck.z))))
             {
                 Speed *= 0.25f;
             }

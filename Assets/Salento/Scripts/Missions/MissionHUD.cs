@@ -5,14 +5,19 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// Interfaccia della storia: nome del paese quando ci entri, obiettivo corrente, sottotitoli
-    /// (in dialetto con traduzione), messaggi grandi, soldi, timer e diario delle missioni (tasto J).
-    /// Usa IMGUI (semplice, niente prefab).
+    /// Interfaccia della storia: nome del paese, obiettivo corrente, sottotitoli (dialetto + traduzione),
+    /// feedback danno rosso, messaggi grandi, soldi, timer, mirino e diario delle missioni (tasto J).
+    /// Coordina in modo centralizzato PlayerController.UiOpen (Diario + Attività + Mappa Grande).
     /// </summary>
     public class MissionHUD : MonoBehaviour
     {
-        public KeyCode journalKey = KeyCode.J;
+        public static MissionHUD Instance { get; private set; }
+        public static bool IsShowingDialogue { get; private set; }
 
+        public KeyCode journalKey = KeyCode.J;
+        public bool IsJournalOpen => m_journal;
+
+        MissionManager m_hookedManager;
         DialogueLine m_line;
         float m_lineUntil;
         string m_bigTitle, m_bigSub;
@@ -23,45 +28,90 @@ namespace Salento.Missions
         string m_vehicleName;
         float m_vehicleUntil;
         GameObject m_lastVehicle;
+        float m_lastPlayerHp = -1f;
+        float m_damageFlashUntil;
         bool m_journal;
         int m_journalTab; // 0 = Storia & Missioni, 1 = Attività & Salento
 
-        GUIStyle m_title, m_sub, m_objective, m_subtitle, m_subtitleIt, m_small, m_area, m_areaSmall;
+        GUIStyle m_title, m_sub, m_objective, m_subtitle, m_subtitleIt, m_small, m_barStyle, m_area, m_areaSmall;
         GUIStyle m_moneyStyle, m_hudRightStyle, m_timerStyle, m_speedStyle, m_tipStyle;
 
-        void Start()
+        void Awake() => Instance = this;
+
+        void Start() => TryHook();
+
+        void OnDestroy()
         {
-            TryHook();
+            Unhook();
+            if (Instance == this) Instance = null;
+            IsShowingDialogue = false;
         }
 
-        bool m_hooked;
+        void OnBigMessage(string t, string s)
+        {
+            m_bigTitle = t;
+            m_bigSub = s;
+            m_bigUntil = Time.time + 4.5f;
+        }
+
+        void OnDialogue(DialogueLine l)
+        {
+            m_line = l;
+            float d = l != null && l.duration > 0 ? l.duration : Mathf.Clamp(2f + (l?.text?.Length ?? 0) * 0.055f, 2.5f, 9f);
+            m_lineUntil = Time.time + d;
+        }
+
+        void OnDialogueEnd()
+        {
+            m_lineUntil = Mathf.Min(m_lineUntil, Time.time + 0.35f);
+        }
+
         void TryHook()
         {
             var mm = MissionManager.Instance;
-            if (m_hooked || mm == null) return;
-            mm.onBigMessage += (t, s) => { m_bigTitle = t; m_bigSub = s; m_bigUntil = Time.time + 4.5f; };
-            mm.onDialogue += l =>
-            {
-                m_line = l;
-                float d = l.duration > 0 ? l.duration : Mathf.Clamp(2f + l.text.Length * 0.055f, 2.5f, 9f);
-                m_lineUntil = Time.time + d;
-            };
-            mm.onDialogueEnd += () => m_lineUntil = Mathf.Min(m_lineUntil, Time.time + 0.5f);
-            m_hooked = true;
+            if (mm == m_hookedManager) return;
+            Unhook();
+            if (mm == null) return;
+            mm.onBigMessage += OnBigMessage;
+            mm.onDialogue += OnDialogue;
+            mm.onDialogueEnd += OnDialogueEnd;
+            m_hookedManager = mm;
+        }
+
+        void Unhook()
+        {
+            if (m_hookedManager == null) return;
+            m_hookedManager.onBigMessage -= OnBigMessage;
+            m_hookedManager.onDialogue -= OnDialogue;
+            m_hookedManager.onDialogueEnd -= OnDialogueEnd;
+            m_hookedManager = null;
         }
 
         void Update()
         {
             TryHook();
+            var ped = Ped.Instance;
             bool actOpen = SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen;
-            if (!actOpen && Input.GetKeyDown(journalKey)) m_journal = !m_journal;
-            if (m_journal && (Input.GetKeyDown(KeyCode.Escape) || (Ped.Instance != null && Ped.Instance.IsDead))) m_journal = false;
-            PlayerController.UiOpen = m_journal || actOpen;
+            bool mapOpen = SalentoMinimap.Instance != null && SalentoMinimap.Instance.IsBigMapOpen;
+
+            if (ped != null && ped.IsDead) m_journal = false;
+            if (!actOpen && !mapOpen && (ped == null || !ped.IsDead) && Input.GetKeyDown(journalKey))
+                m_journal = !m_journal;
+            if (m_journal && Input.GetKeyDown(KeyCode.Escape))
+                m_journal = false;
+
+            PlayerController.UiOpen = m_journal || actOpen || mapOpen;
+            IsShowingDialogue = m_line != null && Time.time < m_lineUntil;
 
             var world = SalentoWorld.Instance;
-            var ped = Ped.Instance;
             if (world == null || !world.IsBuilt || ped == null) return;
-            // nome del veicolo o della barca quando ci sali
+
+            // Flash rosso quando Uccio subisce danni
+            if (m_lastPlayerHp >= 0f && ped.Health < m_lastPlayerHp - 0.5f)
+                m_damageFlashUntil = Time.time + 0.42f;
+            m_lastPlayerHp = ped.Health;
+
+            // Nome del veicolo o della barca quando ci sali
             var veh = ped.CurrentVehicle != null ? ped.CurrentVehicle.gameObject
                     : (ped.CurrentBoat != null ? ped.CurrentBoat.gameObject : null);
             if (veh != m_lastVehicle)
@@ -98,14 +148,16 @@ namespace Salento.Missions
             m_objective = Mk(20, FontStyle.Bold, Color.white, TextAnchor.UpperCenter);
             m_subtitle = Mk(22, FontStyle.Normal, Color.white, TextAnchor.LowerCenter);
             m_subtitleIt = Mk(16, FontStyle.Italic, new Color(0.85f, 0.85f, 0.85f), TextAnchor.UpperCenter);
-            m_small = Mk(16, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
+            m_small = Mk(15, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
+            m_barStyle = Mk(13, FontStyle.Normal, new Color(0.94f, 0.94f, 0.94f), TextAnchor.MiddleLeft);
+            m_barStyle.wordWrap = false;
             m_area = Mk(40, FontStyle.BoldAndItalic, new Color(0.95f, 0.9f, 0.75f), TextAnchor.LowerRight);
             m_areaSmall = Mk(22, FontStyle.Italic, new Color(0.95f, 0.9f, 0.75f), TextAnchor.UpperRight);
             m_moneyStyle = Mk(26, FontStyle.Bold, Color.white, TextAnchor.UpperRight);
             m_hudRightStyle = Mk(16, FontStyle.Normal, Color.white, TextAnchor.UpperRight);
             m_timerStyle = Mk(24, FontStyle.Bold, Color.white, TextAnchor.UpperRight);
             m_speedStyle = Mk(18, FontStyle.Normal, Color.white, TextAnchor.LowerRight);
-            m_tipStyle = Mk(15, FontStyle.Normal, Color.white, TextAnchor.UpperCenter);
+            m_tipStyle = Mk(14, FontStyle.Normal, Color.white, TextAnchor.UpperCenter);
         }
 
         static GUIStyle Mk(int size, FontStyle fs, Color c, TextAnchor a)
@@ -132,14 +184,36 @@ namespace Salento.Missions
             InitStyles();
             float W = Screen.width, H = Screen.height;
 
-            // soldi
-            Shadow(new Rect(W - 260, 12, 240, 30), $"<b>€ {mm.Save.money:N0}</b>", m_moneyStyle);
-            // vita e arma
             var me = Ped.Instance;
+
+            // Flash rosso quando il giocatore viene colpito (chiaro feedback di danno!)
+            if (Time.time < m_damageFlashUntil)
+            {
+                EnsurePixel();
+                float a = Mathf.Clamp01((m_damageFlashUntil - Time.time) / 0.42f) * 0.34f;
+                GUI.color = new Color(0.92f, 0.08f, 0.06f, a);
+                GUI.DrawTexture(new Rect(0, 0, W, H), s_px);
+                GUI.color = Color.white;
+            }
+
+            // Schermata "FUORI GIOCO" leggera durante i secondi prima del ricovero
+            if (me != null && me.IsDead)
+            {
+                EnsurePixel();
+                GUI.color = new Color(0.18f, 0.02f, 0.02f, 0.42f);
+                GUI.DrawTexture(new Rect(0, 0, W, H), s_px);
+                GUI.color = Color.white;
+                Shadow(new Rect(0, H * 0.36f, W, 68), "<color=#ff5555><b>FUORI GIOCO</b></color>", m_title);
+                Shadow(new Rect(0, H * 0.36f + 68, W, 38), "Ti stanno portando al pronto soccorso...", m_sub);
+            }
+
+            // Soldi
+            Shadow(new Rect(W - 260, 12, 240, 30), $"<b>€ {mm.Save.money:N0}</b>", m_moneyStyle);
+            // Vita e arma
             if (me != null)
                 Shadow(new Rect(W - 380, 44, 360, 26), $"Vita {Mathf.CeilToInt(me.Health)}/{Mathf.CeilToInt(me.MaxHealth)}   ·   {Weapons.Get(me.Weapon).name}", m_hudRightStyle);
 
-            // timer (sotto la riga vita/arma)
+            // Timer
             if (mm.TimeLeft >= 0)
             {
                 int t = Mathf.CeilToInt(mm.TimeLeft);
@@ -147,7 +221,7 @@ namespace Salento.Missions
                 Shadow(new Rect(W - 260, 72, 240, 30), $"<color={col}><b>{t / 60}:{t % 60:00}</b></color>", m_timerStyle);
             }
 
-            // nome del paese
+            // Nome del paese
             if (Time.time < m_areaUntil && m_areaName != null)
             {
                 Shadow(new Rect(W - 620, H - 190, 580, 60), m_areaName, m_area);
@@ -155,11 +229,12 @@ namespace Salento.Missions
                     Shadow(new Rect(W - 620, H - 128, 580, 30), m_areaDialect, m_areaSmall);
             }
 
-            // nome del veicolo
+            // Nome del veicolo
             if (Time.time < m_vehicleUntil && m_vehicleName != null)
                 Shadow(new Rect(W - 620, H - 250, 580, 50), m_vehicleName, m_areaSmall);
 
-            // tachimetro compatto, stato veicolo e badge Officina Don Mimmo quando sei alla guida
+            // Tachimetro / stato veicolo / prompt [F] (allineato alla logica di salita reale e mai sovrapposto ai sottotitoli!)
+            bool dialogueActive = m_line != null && Time.time < m_lineUntil;
             if (me != null && me.CurrentVehicle != null)
             {
                 var car = me.CurrentVehicle;
@@ -182,55 +257,59 @@ namespace Salento.Missions
             }
             else if (me != null && !me.IsDead && !PlayerController.UiOpen)
             {
-                // Prompt contestuale leggero vicino a auto o barche
-                bool shown = false;
-                for (int i = 0; i < Boat.All.Count; i++)
+                float promptY = dialogueActive ? H - 212 : H - 156;
+                Car nearCar = null;
+                float bestCarD = 5.0f;
+                if (!me.IsSwimming)
                 {
-                    var b = Boat.All[i];
-                    if (b != null && Vector3.Distance(b.transform.position, me.transform.position) < 6.5f)
-                    {
-                        Shadow(new Rect(W / 2f - 180, H - 156, 360, 28),
-                            $"<color=#7fd4ff><b>[F]</b></color> Sali su {b.DisplayName}", m_objective);
-                        shown = true;
-                        break;
-                    }
-                }
-                if (!shown && !me.IsSwimming)
-                {
-                    Car nearCar = null;
-                    float bestD = 4.6f;
                     for (int i = 0; i < Car.All.Count; i++)
                     {
                         var c = Car.All[i];
                         if (c == null || c.IsWrecked) continue;
                         float d = Vector3.Distance(c.transform.position, me.transform.position);
-                        if (d < bestD) { bestD = d; nearCar = c; }
-                    }
-                    if (nearCar != null)
-                    {
-                        string cname = VehicleCatalog.GetName(nearCar.Model) ?? "veicolo";
-                        Shadow(new Rect(W / 2f - 180, H - 156, 360, 28),
-                            $"<color=#ffd24d><b>[F]</b></color> Sali su {cname}", m_objective);
+                        if (d < bestCarD) { bestCarD = d; nearCar = c; }
                     }
                 }
+                Boat nearBoat = null;
+                float bestBoatD = 6.5f;
+                for (int i = 0; i < Boat.All.Count; i++)
+                {
+                    var b = Boat.All[i];
+                    if (b == null) continue;
+                    float d = Vector3.Distance(b.transform.position, me.transform.position);
+                    if (d < bestBoatD) { bestBoatD = d; nearBoat = b; }
+                }
+
+                if (nearCar != null && (nearBoat == null || bestCarD <= bestBoatD))
+                {
+                    string cname = VehicleCatalog.GetName(nearCar.Model) ?? "veicolo";
+                    Shadow(new Rect(W / 2f - 190, promptY, 380, 28),
+                        $"<color=#ffd24d><b>[F]</b></color> Sali su {cname}", m_objective);
+                }
+                else if (nearBoat != null)
+                {
+                    Shadow(new Rect(W / 2f - 190, promptY, 380, 28),
+                        $"<color=#7fd4ff><b>[F]</b></color> Sali su {nearBoat.DisplayName}", m_objective);
+                }
             }
+
+            // Obiettivo missione (in alto al centro)
             if (!string.IsNullOrEmpty(mm.CurrentObjective))
             {
                 string txt = mm.CurrentObjective;
-                var ped = Ped.Instance;
-                if (mm.CurrentTarget.HasValue && ped != null && Camera.main != null)
+                if (mm.CurrentTarget.HasValue && me != null && Camera.main != null)
                 {
-                    Vector3 to = mm.CurrentTarget.Value - ped.transform.position;
+                    Vector3 to = mm.CurrentTarget.Value - me.transform.position;
                     float d = new Vector2(to.x, to.z).magnitude;
                     Vector3 camF = Camera.main.transform.forward; camF.y = 0;
                     float ang = Vector3.SignedAngle(camF, new Vector3(to.x, 0, to.z), Vector3.up);
                     string arrow = Mathf.Abs(ang) < 30 ? "↑" : Mathf.Abs(ang) > 150 ? "↓" : ang > 0 ? "→" : "←";
                     txt += $"   <color=#9fd8ff>{arrow} {(d > 1000 ? (d / 1000f).ToString("0.0") + " km" : Mathf.RoundToInt(d) + " m")}</color>";
                 }
-                Shadow(new Rect(W * 0.15f, 14, W * 0.7f, 60), txt, m_objective);
+                Shadow(new Rect(W * 0.16f, 14, W * 0.68f, 60), txt, m_objective);
             }
 
-            // prompt di inizio missione
+            // Prompt di inizio missione
             if (mm.NearbyAvailableMission != null)
             {
                 var m = mm.NearbyAvailableMission;
@@ -238,61 +317,63 @@ namespace Salento.Missions
                     $"<b>{m.giver}</b> — «{m.title}»\nPremi <b>{mm.startMissionKey}</b> per iniziare", m_objective);
             }
 
-            // sottotitoli
-            if (m_line != null && Time.time < m_lineUntil)
+            // Sottotitoli
+            if (dialogueActive)
             {
                 string who = string.IsNullOrEmpty(m_line.speaker) ? "" : $"<color=#ffd24d><b>{m_line.speaker}:</b></color> ";
-                Shadow(new Rect(W * 0.1f, H - 170, W * 0.8f, 90), who + m_line.text, m_subtitle);
+                Shadow(new Rect(W * 0.1f, H - 172, W * 0.8f, 88), who + m_line.text, m_subtitle);
                 if (!string.IsNullOrEmpty(m_line.it))
-                    Shadow(new Rect(W * 0.1f, H - 78, W * 0.8f, 50), "(" + m_line.it + ")", m_subtitleIt);
+                    Shadow(new Rect(W * 0.1f, H - 82, W * 0.8f, 48), "(" + m_line.it + ")", m_subtitleIt);
             }
 
-            // messaggio grande
+            // Messaggio grande
             if (Time.time < m_bigUntil && !string.IsNullOrEmpty(m_bigTitle))
             {
-                Shadow(new Rect(0, H * 0.3f, W, 70), m_bigTitle, m_title);
+                Shadow(new Rect(0, H * 0.28f, W, 70), m_bigTitle, m_title);
                 if (!string.IsNullOrEmpty(m_bigSub))
-                    Shadow(new Rect(0, H * 0.3f + 70, W, 40), m_bigSub, m_sub);
+                    Shadow(new Rect(0, H * 0.28f + 70, W, 40), m_bigSub, m_sub);
             }
 
-            // mirino al centro schermo (solo a piedi, fuori dall'acqua, quando impugni un'arma da fuoco o tieni Click dx)
+            // Mirino e suggerimento blocco mouse (nascosto durante i sottotitoli così non si sovrappone!)
             if (me != null && !me.IsInVehicle && !me.IsInBoat && !me.IsSwimming && !me.IsDead && !PlayerController.UiOpen)
             {
-                bool aiming = Input.GetMouseButton(1);
+                bool aiming = Input.GetMouseButton(1) && Weapons.IsFirearm(me.Weapon);
                 if (aiming || Weapons.IsFirearm(me.Weapon))
                     DrawCrosshair(W * 0.5f, H * 0.5f, aiming);
 
-                if (Cursor.lockState != CursorLockMode.Locked)
+                if (!dialogueActive && Cursor.lockState != CursorLockMode.Locked)
                 {
-                    Shadow(new Rect(W * 0.25f, H - 56, W * 0.5f, 24),
+                    Shadow(new Rect(W * 0.2f, H - 56, W * 0.6f, 24),
                         "<color=#ffd24d>Clicca nello schermo per bloccare il mouse · [Click dx] Mira · [Click sx] Spara / Colpisci</color>", m_tipStyle);
                 }
             }
 
             if (m_journal) DrawJournal(mm, W, H);
-            else
+            else if (!PlayerController.UiOpen)
             {
                 string bar = me != null && me.IsInBoat
                     ? $"[WASD] Naviga · [F] Sbarca · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
                     : me != null && me.IsSwimming
                     ? $"[WASD/Shift] Nuota · [F] Sali in barca · [{journalKey}] Diario · [Tab] Mappa"
                     : me != null && me.IsInVehicle
-                    ? $"[WASD] Guida · [Spazio] Derapa · [H] Clacson · [F] Scendi · [E] Officina · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
-                    : $"[Click sx] Spara/Pugno · [Click dx] Mira · [C] Accovaccia · [Q/1-6] Arma · [F] Auto/Barca · [Y] Missione · [E] Attività · [{journalKey}] Diario · [Tab] Mappa";
-                GUI.Label(new Rect(10, H - 26, W - 20, 22), bar, m_small);
+                    ? $"[WASD] Guida · [Spazio] Derapa · [V] Camera · [C] Retro · [H] Clacson · [F] Scendi · [E] Officina · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
+                    : $"[WASD/Shift] Muovi · [Click sx] Spara/Pugno · [Click dx] Mira · [C] Accovaccia · [Q/1-6] Arma · [F] Auto/Barca · [Y] Missione · [E] Attività · [{journalKey}] Diario · [Tab] Mappa";
+                GUI.Label(new Rect(10, H - 26, W - 20, 24), bar, m_barStyle);
             }
         }
 
         static Texture2D s_px;
+        static void EnsurePixel()
+        {
+            if (s_px != null) return;
+            s_px = new Texture2D(1, 1);
+            s_px.SetPixel(0, 0, Color.white);
+            s_px.Apply();
+        }
 
         static void DrawCrosshair(float cx, float cy, bool tight)
         {
-            if (s_px == null)
-            {
-                s_px = new Texture2D(1, 1);
-                s_px.SetPixel(0, 0, Color.white);
-                s_px.Apply();
-            }
+            EnsurePixel();
             float gap = tight ? 4f : 8f;
             float len = tight ? 9f : 11f;
             bool hit = Time.time - Weapons.LastHitTime < 0.18f;
@@ -318,7 +399,7 @@ namespace Salento.Missions
 
         void DrawJournal(MissionManager mm, float W, float H)
         {
-            var r = new Rect(W * 0.18f, H * 0.10f, W * 0.64f, H * 0.76f);
+            var r = new Rect(W * 0.18f, H * 0.10f, W * 0.64f, H * 0.78f);
             GUI.Box(r, "");
             GUI.Box(r, "");
             GUILayout.BeginArea(new Rect(r.x + 16, r.y + 12, r.width - 32, r.height - 24));
@@ -341,11 +422,15 @@ namespace Salento.Missions
                         GUILayout.Space(8);
                         GUILayout.Label(m.IsSide ? "<b>Missioni secondarie</b> <color=#7CFC00>(colonne verdi)</color>" : $"<b>Capitolo {m.chapter}</b>", m_small);
                     }
-                    string state = mm.Save.IsCompleted(m.id) && !m.repeatable ? "<color=#7CFC00>✔</color>"
+                    bool isActive = mm.ActiveMission == m;
+                    string state = isActive ? "<color=#7fd4ff>▶</color>"
+                        : mm.Save.IsCompleted(m.id) && !m.repeatable ? "<color=#7CFC00>✔</color>"
                         : mm.IsAvailable(m) ? "<color=#ffd24d>●</color>" : "<color=#888888>○</color>";
-                    bool visible = mm.Save.IsCompleted(m.id) || mm.IsAvailable(m);
-                    string again = m.repeatable ? " <color=#9fd8ff>(ripetibile)</color>" : "";
-                    GUILayout.Label($"{state}  <b>{(visible ? m.title : "???")}</b>{again}" +
+                    bool visible = isActive || mm.Save.IsCompleted(m.id) || mm.IsAvailable(m);
+                    string extra = isActive ? " <color=#7fd4ff>(IN CORSO)</color>"
+                        : m.repeatable ? " <color=#9fd8ff>(ripetibile)</color>" : "";
+                    string rew = visible && m.reward > 0 ? $" · <color=#7CFC00>€ {m.reward:N0}</color>" : "";
+                    GUILayout.Label($"{state}  <b>{(visible ? m.title : "???")}</b>{extra}{rew}" +
                                     (visible ? $"  <i>{m.dialectTitle}</i>\n      {m.summary}" : ""), m_small);
                 }
             }
@@ -356,32 +441,50 @@ namespace Salento.Missions
                 int totTamb = acts != null ? acts.Collectibles.Count : 10;
                 int gotTamb = s.collectibles != null ? s.collectibles.Count : 0;
                 GUILayout.Label("<b>Statistiche nel Salento</b>", m_small);
-                GUILayout.Label($"  • Giocate in sala slot / virtualini: <b>{s.betsPlaced}</b>  (vinte: <b>{s.betsWon}</b>, bilancio: <b>{(s.totalBetProfit >= 0 ? "+" : "")}€ {s.totalBetProfit:N0}</b>)", m_small);
-                GUILayout.Label($"  • Partite a Briscola al Bar: <b>{s.briscolaPlayed}</b>  (vinte: <b>{s.briscolaWon}</b>)", m_small);
+                GUILayout.Label($"  • Sala Slot & Virtualini: <b>{s.betsPlaced}</b>  (vinte: <b>{s.betsWon}</b>, bilancio: <b>{(s.totalBetProfit >= 0 ? "+" : "")}€ {s.totalBetProfit:N0}</b>)", m_small);
+                GUILayout.Label($"  • Briscola al Bar: <b>{s.briscolaPlayed}</b>  (vinte: <b>{s.briscolaWon}</b>, bilancio: <b>{(s.totalBriscolaProfit >= 0 ? "+" : "")}€ {s.totalBriscolaProfit:N0}</b>)", m_small);
                 GUILayout.Label($"  • Elaborazione Officina Don Mimmo: <b>Motore Liv. {s.carTurboLevel}/3</b> · Assetto: <b>{(s.carHandlingLevel > 0 ? "Sportivo" : "Base")}</b> · Carrozzeria: <b>{(s.carArmorLevel > 0 ? "Rinforzata" : "Base")}</b>", m_small);
                 GUILayout.Label($"  • Taglie del Maresciallo completate: <b>{s.bountiesCompleted}</b>", m_small);
                 GUILayout.Label($"  • Pasticciotti mangiati: <b>{s.pasticciottiEaten}</b>", m_small);
-                GUILayout.Label($"  • Tamburelli della Taranta trovati: <b><color=#ffd24d>{gotTamb} / {totTamb}</color></b>  (+€ 200 ciascuno, +€ 3.000 tutti)", m_small);
+                GUILayout.Label($"  • Tamburelli della Taranta: <b><color=#ffd24d>{gotTamb} / {totTamb}</color></b>  (+€ 200 ciascuno, +€ 3.000 tutti)", m_small);
 
                 GUILayout.Space(10);
                 GUILayout.Label("<b>Guardaroba di Uccio</b> <color=#9fd8ff>(cambia vestito subito)</color>", m_small);
+                string curOutfit = string.IsNullOrEmpty(s.uccioOutfit) ? "uccio" : s.uccioOutfit;
                 GUILayout.BeginHorizontal();
                 int col = 0;
-                foreach (var (oid, olabel) in Salento.Core.Looks.UccioOutfits)
+                foreach (var (oid, olabel) in Looks.UccioOutfits)
                 {
-                    bool active = (s.uccioOutfit ?? "uccio") == oid;
+                    bool active = curOutfit == oid;
                     if (GUILayout.Button(active ? $"▶ {olabel}" : olabel, GUILayout.Height(26)))
                     {
-                        if (Salento.Core.Looks.SetPlayerOutfit(oid))
+                        if (Looks.SetPlayerOutfit(oid))
                         {
                             s.uccioOutfit = oid;
                             s.Store();
+                            // Se Uccio è dentro un'auto chiusa, mantiene nascosto il corpo dentro l'abitacolo
+                            var p = Ped.Instance;
+                            if (p != null && p.IsInVehicle && !p.CurrentVehicle.ShowsDriver)
+                                foreach (var ren in p.GetComponentsInChildren<Renderer>()) ren.enabled = false;
                         }
                     }
                     col++;
-                    if (col == 4) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
+                    if (col % 4 == 0) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
                 }
                 GUILayout.EndHorizontal();
+
+                if (acts != null && acts.Collectibles.Count > 0)
+                {
+                    GUILayout.Space(10);
+                    GUILayout.Label("<b>Checklist Tamburelli della Taranta</b>", m_small);
+                    for (int i = 0; i < acts.Collectibles.Count; i++)
+                    {
+                        var c = acts.Collectibles[i];
+                        bool got = s.IsCollected(c.id);
+                        string mark = got ? "<color=#7CFC00>✔</color>" : "<color=#888888>○</color>";
+                        GUILayout.Label($"  {mark} {(got ? $"<b>{c.title}</b>" : c.title)}", m_small);
+                    }
+                }
 
                 GUILayout.Space(10);
                 GUILayout.Label("<b>Attività libere</b> <color=#d8a6ff>(colonne viola · premi E)</color>", m_small);
@@ -403,11 +506,15 @@ namespace Salento.Missions
 
                 GUILayout.Space(10);
                 GUILayout.Label("<b>Comandi rapidi</b>", m_small);
-                GUILayout.Label("  • <b>Y</b> avvia missione · <b>E</b> entra in attività · <b>F</b> sali/scendi veicolo · <b>R</b> cambia radio · <b>Tab</b> mappa grande · <b>Spazio</b> salta dialogo", m_small);
+                GUILayout.Label("  • <b>Y</b> avvia missione · <b>E</b> attività · <b>F</b> sali/scendi · <b>R</b> radio (in auto) · <b>Tab</b> mappa · <b>Invio/Spazio</b> salta dialogo", m_small);
             }
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
-            if (mm.ActiveMission != null && GUILayout.Button("Abbandona missione", GUILayout.Width(200))) mm.AbortMission();
+            if (mm.ActiveMission != null && GUILayout.Button("Abbandona missione", GUILayout.Width(200)))
+            {
+                mm.AbortMission();
+                m_journal = false;
+            }
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Chiudi", GUILayout.Width(120))) m_journal = false;
             GUILayout.EndHorizontal();

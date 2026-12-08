@@ -5,10 +5,9 @@ namespace Salento.World
 {
     /// <summary>
     /// Ciclo Giorno/Notte e Meteo Salentino:
-    /// - Scorre il tempo (default 0.75 min/s ≈ 32 min reali per un giorno completo) e rispetta sempre
-    ///   eventuali forzature di orario delle missioni tramite SalentoGame.SetHour(h, m).
-    /// - 4 condizioni meteo salentine con transizioni lente e naturali: Sereno, Scirocco (foschia calda),
-    ///   Nuvoloso e TemporaleEstivo (pioggia leggera attorno alla camera + lampi lontani).
+    /// - Luce diurna e lunare sempre sopra l'orizzonte (mai luce da sottoterra attraverso il terreno!);
+    /// - 4 condizioni meteo salentine con transizioni fluide: Sereno, Scirocco, Nuvoloso e TemporaleEstivo
+    ///   (pioggia in world-space disattivata al chiuso + lampi + tuoni sincronizzati con SalentoAudio).
     /// </summary>
     public class SalentoAtmosphere : MonoBehaviour
     {
@@ -24,35 +23,44 @@ namespace Salento.World
         public int CurrentHour => Mathf.FloorToInt(Hours) % 24;
         public int CurrentMinute => Mathf.FloorToInt((Hours - Mathf.Floor(Hours)) * 60f) % 60;
         public Weather CurrentWeather => m_targetWeather;
+        public bool IsIndoors => m_interno > 0.5f;
         public string TimeFormatted => $"{CurrentHour:00}:{CurrentMinute:00}";
 
         Weather m_fromWeather = Weather.Sereno;
         Weather m_targetWeather = Weather.Sereno;
         float m_weatherBlend = 1f;
-        float m_nextWeatherChange = 360f; // primi 6 minuti sempre sereno salentino
+        float m_nextWeatherChange;
         float m_lightningFlash;
         float m_nextLightning;
 
-        /// <summary>Interni dei monumenti (box locale), registrati da LandmarkBuilder. Con le ombre spente il sole
-        /// passerebbe dal tetto e brucerebbe i pavimenti: quando la camera è dentro, sole e ambiente si abbassano.</summary>
+        /// <summary>Interni dei monumenti (box locale), registrati da LandmarkBuilder.</summary>
         public static readonly System.Collections.Generic.List<(Transform t, Bounds b)> Interni =
             new System.Collections.Generic.List<(Transform t, Bounds b)>();
         float m_interno;
 
         Transform m_rainRoot;
         readonly Transform[] m_drops = new Transform[48];
-        readonly Vector3[] m_dropOffsets = new Vector3[48];
+        readonly Vector3[] m_dropWorldPos = new Vector3[48];
         readonly float[] m_dropSpeeds = new float[48];
+        bool m_rainInitialized;
 
-        void Awake()
+        void Awake() => EnsureInitialized();
+
+        public void EnsureInitialized()
         {
-            if (Instance != null && Instance != this) { Destroy(this); return; }
+            if (Instance != null && Instance != this) { SalentoWorld.SafeDestroy(this); return; }
             Instance = this;
+            m_nextWeatherChange = Time.time + 360f; // primi 6 minuti reali sempre sereno salentino
+            m_nextLightning = Time.time + Random.Range(4f, 10f);
         }
 
         void OnDestroy()
         {
-            if (Instance == this) Instance = null;
+            if (Instance == this)
+            {
+                Instance = null;
+                Interni.Clear(); // evita riferimenti a Transform distrutti tra reload di scena
+            }
         }
 
         public static void SyncFromSetHour(int hour, int minute)
@@ -65,10 +73,25 @@ namespace Salento.World
         public static void SetWeather(Weather w, bool instant = false)
         {
             if (Instance == null) return;
-            Instance.m_fromWeather = Instance.m_targetWeather;
-            Instance.m_targetWeather = w;
-            Instance.m_weatherBlend = instant ? 1f : 0f;
+            if (instant)
+            {
+                Instance.m_fromWeather = w;
+                Instance.m_targetWeather = w;
+                Instance.m_weatherBlend = 1f;
+            }
+            else if (w != Instance.m_targetWeather)
+            {
+                // Se a metà transizione, mantieni il meteo dominante come partenza per evitare scatti bruschi
+                if (Instance.m_weatherBlend > 0.5f)
+                    Instance.m_fromWeather = Instance.m_targetWeather;
+                Instance.m_targetWeather = w;
+                Instance.m_weatherBlend = 0f;
+            }
             Instance.m_nextWeatherChange = Time.time + Random.Range(320f, 600f);
+            if (w == Weather.TemporaleEstivo)
+                Instance.m_nextLightning = Time.time + Random.Range(3f, 9f);
+            if (instant)
+                Instance.ApplyLighting();
         }
 
         void Update()
@@ -93,6 +116,8 @@ namespace Salento.World
                     m_fromWeather = m_targetWeather;
                     m_targetWeather = next;
                     m_weatherBlend = 0f;
+                    if (next == Weather.TemporaleEstivo)
+                        m_nextLightning = Time.time + Random.Range(4f, 11f);
                 }
             }
 
@@ -111,8 +136,9 @@ namespace Salento.World
             {
                 if (Time.time >= m_nextLightning)
                 {
-                    m_nextLightning = Time.time + Random.Range(8f, 20f);
+                    m_nextLightning = Time.time + Random.Range(9f, 22f);
                     m_lightningFlash = 1f;
+                    SalentoAudio.PlayThunder(Mathf.Lerp(0.45f, 0.85f, stormAmt));
                 }
             }
             if (m_lightningFlash > 0f)
@@ -130,13 +156,19 @@ namespace Salento.World
         {
             var sun = RenderSettings.sun;
             if (sun == null) return;
+            var cam = Camera.main;
 
             float t = Hours / 24f;
             float elevation = Mathf.Sin((t - 0.25f) * Mathf.PI * 2f) * 65f + 16f;
-            sun.transform.rotation = Quaternion.Euler(Mathf.Max(elevation, -10f), t * 360f - 90f, 0f);
-
             float day = Mathf.Clamp01((elevation + 3f) / 20f);
             float dusk = Mathf.Clamp01(1f - Mathf.Abs(elevation - 4f) / 14f);
+
+            // Di notte la luce direzionale passa a una luce lunare morbida SOPRA l'orizzonte (+22°..+32°),
+            // MAI sotto zero (evita la luce che attraversa il terreno da sotto illuminando i sottotetti!)
+            float lightPitch = elevation >= 4f
+                ? elevation
+                : Mathf.Lerp(26f, 4f, Mathf.Clamp01((elevation + 18f) / 22f));
+            sun.transform.rotation = Quaternion.Euler(lightPitch, t * 360f - 90f, 0f);
 
             float scirocco = WeatherWeight(Weather.Scirocco);
             float cloudy = WeatherWeight(Weather.Nuvoloso);
@@ -144,23 +176,34 @@ namespace Salento.World
 
             float sunMult = 1f - cloudy * 0.35f - storm * 0.65f - scirocco * 0.12f;
             bool dentro = false;
-            var cam = Camera.main;
             if (cam != null)
-                foreach (var (tr, b) in Interni)
+                for (int i = 0; i < Interni.Count; i++)
+                {
+                    var (tr, b) = Interni[i];
                     if (tr != null && b.Contains(tr.InverseTransformPoint(cam.transform.position))) { dentro = true; break; }
+                }
             m_interno = Mathf.MoveTowards(m_interno, dentro ? 1f : 0f, Time.deltaTime * 2f);
 
-            sun.intensity = (Mathf.Lerp(0.06f, 1.15f, day) * sunMult + m_lightningFlash * 1.4f) * Mathf.Lerp(1f, 0.12f, m_interno);
+            float outdoorFlash = m_lightningFlash * (1f - m_interno);
+            float baseIntensity = Mathf.Lerp(0.14f, 1.15f, day) * sunMult + outdoorFlash * 1.35f;
+            sun.intensity = baseIntensity * Mathf.Lerp(1f, 0.12f, m_interno);
+            sun.shadows = sun.intensity > 0.22f ? LightShadows.Soft : LightShadows.None;
 
-            Color sunCol = Color.Lerp(new Color(1f, 0.58f, 0.36f), new Color(1f, 0.96f, 0.88f), Mathf.Clamp01(elevation / 30f));
-            sunCol = Color.Lerp(sunCol, new Color(1f, 0.86f, 0.62f), scirocco * 0.6f);
+            // Colore: blu lunare freddo di notte, arancio caldo al tramonto/alba, sole mediterraneo di giorno
+            Color moonCol = new Color(0.55f, 0.68f, 0.90f);
+            Color sunsetCol = new Color(1f, 0.58f, 0.36f);
+            Color noonCol = new Color(1f, 0.96f, 0.88f);
+            Color sunCol = Color.Lerp(sunsetCol, noonCol, Mathf.Clamp01(elevation / 30f));
+            sunCol = Color.Lerp(moonCol, sunCol, day);
+            sunCol = Color.Lerp(sunCol, new Color(1f, 0.86f, 0.62f), scirocco * 0.6f * day);
             sunCol = Color.Lerp(sunCol, new Color(0.75f, 0.80f, 0.90f), storm * 0.7f);
+            sunCol = Color.Lerp(sunCol, Color.white, outdoorFlash * 0.85f);
             sun.color = sunCol;
 
-            Color amb = Color.Lerp(new Color(0.08f, 0.10f, 0.18f), new Color(0.55f, 0.52f, 0.50f), day);
+            Color amb = Color.Lerp(new Color(0.09f, 0.11f, 0.19f), new Color(0.55f, 0.52f, 0.50f), day);
             amb = Color.Lerp(amb, new Color(0.42f, 0.44f, 0.48f), cloudy * 0.45f);
             amb = Color.Lerp(amb, new Color(0.22f, 0.25f, 0.32f), storm * 0.65f);
-            amb += Color.white * (m_lightningFlash * 0.35f);
+            amb += Color.white * (outdoorFlash * 0.30f);
             RenderSettings.ambientLight = amb * Mathf.Lerp(1f, 0.7f, m_interno);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
 
@@ -169,7 +212,7 @@ namespace Salento.World
             haze = Color.Lerp(haze, new Color(0.86f, 0.75f, 0.56f), scirocco * 0.65f * day);
             haze = Color.Lerp(haze, new Color(0.64f, 0.67f, 0.71f), cloudy * 0.60f * day);
             haze = Color.Lerp(haze, new Color(0.28f, 0.32f, 0.38f), storm * 0.80f);
-            haze += Color.white * (m_lightningFlash * 0.22f);
+            haze += Color.white * (outdoorFlash * 0.22f);
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
@@ -179,7 +222,6 @@ namespace Salento.World
             RenderSettings.fogStartDistance = Mathf.Lerp(40f, 140f, day) * fogDensity;
             RenderSettings.fogEndDistance = Mathf.Lerp(360f, 900f, day) * fogDensity;
 
-            cam = Camera.main;
             if (cam != null)
             {
                 cam.clearFlags = CameraClearFlags.SolidColor;
@@ -191,7 +233,8 @@ namespace Salento.World
         void UpdateRain()
         {
             float stormAmt = WeatherWeight(Weather.TemporaleEstivo);
-            if (stormAmt < 0.15f)
+            // Spegne la pioggia se non piove o se la camera è dentro un monumento chiuso!
+            if (stormAmt < 0.15f || m_interno > 0.5f)
             {
                 if (m_rainRoot != null && m_rainRoot.gameObject.activeSelf)
                     m_rainRoot.gameObject.SetActive(false);
@@ -200,12 +243,22 @@ namespace Salento.World
 
             if (m_rainRoot == null) CreateRainSystem();
             if (!m_rainRoot.gameObject.activeSelf) m_rainRoot.gameObject.SetActive(true);
+            if (PlayerController.UiOpen) return;
 
-            var cam = Camera.main;
-            Vector3 center = cam != null ? cam.transform.position + cam.transform.forward * 9f : Vector3.zero;
+            var focus = Ped.Instance != null ? Ped.Instance.transform : (Camera.main != null ? Camera.main.transform : null);
+            Vector3 center = focus != null ? focus.position : Vector3.zero;
             float dt = Time.deltaTime;
-            int activeCount = Mathf.RoundToInt(Mathf.Lerp(10, m_drops.Length, stormAmt));
+            int activeCount = Mathf.RoundToInt(Mathf.Lerp(12, m_drops.Length, stormAmt));
+            const float BoxHalf = 14f;
 
+            if (!m_rainInitialized)
+            {
+                m_rainInitialized = true;
+                for (int i = 0; i < m_drops.Length; i++)
+                    m_dropWorldPos[i] = center + new Vector3(Random.Range(-BoxHalf, BoxHalf), Random.Range(0f, 14f), Random.Range(-BoxHalf, BoxHalf));
+            }
+
+            // Gocce in coordinate world-space (wrap attorno al giocatore: ruotare la camera NON fa oscillare la pioggia!)
             for (int i = 0; i < m_drops.Length; i++)
             {
                 var d = m_drops[i];
@@ -214,15 +267,17 @@ namespace Salento.World
                 if (d.gameObject.activeSelf != on) d.gameObject.SetActive(on);
                 if (!on) continue;
 
-                m_dropOffsets[i].y -= m_dropSpeeds[i] * dt;
-                if (m_dropOffsets[i].y < -4f)
+                Vector3 p = m_dropWorldPos[i];
+                p.y -= m_dropSpeeds[i] * dt;
+                if (p.y < center.y - 1.5f || Mathf.Abs(p.x - center.x) > BoxHalf + 2f || Mathf.Abs(p.z - center.z) > BoxHalf + 2f)
                 {
-                    m_dropOffsets[i] = new Vector3(
-                        Random.Range(-14f, 14f),
-                        Random.Range(8f, 15f),
-                        Random.Range(-14f, 14f));
+                    p = new Vector3(
+                        center.x + Random.Range(-BoxHalf, BoxHalf),
+                        center.y + Random.Range(9f, 16f),
+                        center.z + Random.Range(-BoxHalf, BoxHalf));
                 }
-                d.position = center + m_dropOffsets[i];
+                m_dropWorldPos[i] = p;
+                d.position = p;
             }
         }
 
@@ -232,17 +287,17 @@ namespace Salento.World
             root.transform.SetParent(transform, false);
             m_rainRoot = root.transform;
 
-            var mat = Looks.Material("goccia_pioggia", new Color(0.76f, 0.84f, 0.94f));
+            var sh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
+            var mat = new Material(sh) { color = new Color(0.80f, 0.88f, 0.96f, 0.42f) };
             for (int i = 0; i < m_drops.Length; i++)
             {
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 SalentoWorld.SafeDestroy(go.GetComponent<Collider>());
                 go.name = "Goccia" + i;
                 go.transform.SetParent(m_rainRoot, false);
-                go.transform.localScale = new Vector3(0.025f, 0.65f, 0.025f);
+                go.transform.localScale = new Vector3(0.018f, 0.72f, 0.018f);
                 go.GetComponent<MeshRenderer>().sharedMaterial = mat;
                 m_drops[i] = go.transform;
-                m_dropOffsets[i] = new Vector3(Random.Range(-14f, 14f), Random.Range(-3f, 14f), Random.Range(-14f, 14f));
                 m_dropSpeeds[i] = Random.Range(22f, 30f);
             }
         }

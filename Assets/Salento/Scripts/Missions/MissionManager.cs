@@ -9,8 +9,9 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// Esegue le missioni della storia. Pensato per il gioco in singolo (host locale):
-    /// la logica gira sul server, l'HUD sul client locale.
+    /// Esegue le missioni della storia e le secondarie del Salento.
+    /// Gestisce marker di avvio, passi sequenziali, fallimento pulito senza softlock,
+    /// despawn sicuro dei veicoli di missione e posizioni bersagli per la minimappa.
     /// </summary>
     public class MissionManager : MonoBehaviour
     {
@@ -22,6 +23,7 @@ namespace Salento.Missions
 
         public IReadOnlyList<MissionData> Missions => m_missions;
         public MissionData ActiveMission { get; private set; }
+        public MissionData LastFailedMission { get; private set; }
         public string CurrentObjective { get; private set; }
         public Vector3? CurrentTarget { get; private set; }
         public float TimeLeft { get; private set; } = -1f;
@@ -32,10 +34,13 @@ namespace Salento.Missions
         readonly Dictionary<string, List<GameObject>> m_tagged = new Dictionary<string, List<GameObject>>();
         readonly HashSet<string> m_mustSurvive = new HashSet<string>();
         readonly List<MissionMarker> m_stepMarkers = new List<MissionMarker>();
+        readonly List<Vector3> m_activeEnemyPositions = new List<Vector3>();
 
         Coroutine m_running;
         Ped m_playerPed;
         bool m_skipRequested;
+        bool m_betToppedUpThisMission;
+        string m_activeHostileTag;
         float m_timerEnd = -1f;
         float m_nextMarkerRefresh;
         string m_failReason;
@@ -48,6 +53,39 @@ namespace Salento.Missions
 
         public void ShowBigMessage(string title, string sub) => onBigMessage(title, sub);
         public void ShowSubtitle(DialogueLine line) => onDialogue(line);
+
+        /// <summary>Ricarica il salvataggio in memoria (chiamato dopo SalentoSave.Reset).</summary>
+        public void ReloadSave()
+        {
+            Save = SalentoSave.Load();
+            m_nextMarkerRefresh = 0f;
+        }
+
+        /// <summary>Restituisce la posizione reale del marker di avvio (con offset + FindFreeSpot) per la minimappa.</summary>
+        public bool TryGetStartMarkerPosition(string missionId, out Vector3 pos)
+        {
+            if (missionId != null && m_startMarkers.TryGetValue(missionId, out var mk) && mk != null)
+            {
+                pos = mk.transform.position;
+                return true;
+            }
+            pos = Vector3.zero;
+            return false;
+        }
+
+        /// <summary>Elenco live di tutti i nemici/inseguitori vivi nel passo corrente (KillAll / Escape) per la minimappa.</summary>
+        public IReadOnlyList<Vector3> GetActiveEnemyPositions()
+        {
+            m_activeEnemyPositions.Clear();
+            if (ActiveMission != null && !string.IsNullOrEmpty(m_activeHostileTag)
+                && m_tagged.TryGetValue(m_activeHostileTag, out var list))
+            {
+                for (int i = 0; i < list.Count; i++)
+                    if (IsAlive(list[i]))
+                        m_activeEnemyPositions.Add(list[i].transform.position);
+            }
+            return m_activeEnemyPositions;
+        }
 
         void Awake()
         {
@@ -101,8 +139,20 @@ namespace Salento.Missions
             if (SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt)
                 return;
 
-            if (Input.GetKeyDown(skipDialogueKey))
-                m_skipRequested = true;
+            // Evita conflitto con il freno a mano in auto (Space) e con i menu aperti:
+            // Invio/Backspace saltano sempre il dialogo; Space solo a piedi e senza UI aperta.
+            if (!PlayerController.UiOpen)
+            {
+                var ped = Ped.Instance;
+                bool inCar = ped != null && ped.IsInVehicle;
+                if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Backspace)
+                    || (!inCar && Input.GetKeyDown(skipDialogueKey)))
+                    m_skipRequested = true;
+
+                // Sincronizza l'arma equipaggiata nel salvataggio
+                if (ped != null && !ped.IsDead && Save != null && ped.Weapon != Save.equippedWeapon && Save.HasWeapon(ped.Weapon))
+                    Save.SetEquippedWeapon(ped.Weapon);
+            }
 
             if (ActiveMission == null)
             {
@@ -131,7 +181,12 @@ namespace Salento.Missions
                 m_startMarkers.TryGetValue(m.id, out var marker);
                 if (available && marker == null)
                 {
-                    Vector3 p = world.FindFreeSpot(world.GetPoi(m.startPoi) + new Vector3(m.startOffset.x, 0, m.startOffset.y), 1f);
+                    if (!world.TryGetPoi(m.startPoi, out Vector3 poiPos, out _))
+                    {
+                        Debug.LogWarning($"[Salento] POI avvio '{m.startPoi}' mancante per missione '{m.id}'");
+                        continue;
+                    }
+                    Vector3 p = world.FindFreeSpot(poiPos + new Vector3(m.startOffset.x, 0, m.startOffset.y), 1f);
                     m_startMarkers[m.id] = MissionMarker.Create(p, startMarkerRadius,
                         m.IsSide ? MissionMarker.Kind.SideMissionStart : MissionMarker.Kind.MissionStart, m.giver);
                 }
@@ -146,7 +201,7 @@ namespace Salento.Missions
         MissionData FindNearbyMission()
         {
             var ped = Ped.Instance;
-            if (ped == null) return null;
+            if (ped == null || ped.IsDead) return null;
             foreach (var kv in m_startMarkers)
             {
                 if (kv.Value == null) continue;
@@ -158,8 +213,12 @@ namespace Salento.Missions
 
         public void StartMission(MissionData mission)
         {
-            if (ActiveMission != null) return;
+            if (ActiveMission != null || mission == null) return;
+            var ped = Ped.Instance;
+            if (ped == null || ped.IsDead) return;
             ActiveMission = mission;
+            LastFailedMission = null;
+            m_betToppedUpThisMission = false;
             foreach (var marker in m_startMarkers.Values) if (marker != null) Destroy(marker.gameObject);
             m_startMarkers.Clear();
             m_running = StartCoroutine(RunMission(mission));
@@ -173,7 +232,14 @@ namespace Salento.Missions
             m_playerPed = Ped.Instance;
             m_failReason = null;
             onBigMessage(mission.title.ToUpperInvariant(), mission.dialectTitle);
-            yield return new WaitForSeconds(2.5f);
+
+            // Controlla fallimento anche durante la schermata titolo iniziale di 2.5 s
+            float titleEnd = Time.time + 2.5f;
+            while (Time.time < titleEnd)
+            {
+                if (CheckFail()) yield break;
+                yield return null;
+            }
 
             foreach (var step in mission.steps)
             {
@@ -187,25 +253,23 @@ namespace Salento.Missions
             }
 
             if (m_failReason != null)
-            {
                 yield break; // Fail() ha già fatto pulizia
-            }
 
-            // completata!
+            // Completata! Prima puliamo la missione (senza troncare i sottotitoli) e poi mostriamo l'outro per tutti i 6 secondi!
             Save.Complete(mission.id, mission.reward);
             SalentoAudio.PlayUi("ui_ok");
             WantedSystem.ClearWanted();
-            m_nextMarkerRefresh = 0f;
-            onBigMessage("MISSIONE COMPIUTA", mission.reward > 0 ? $"+ € {mission.reward:N0}" : "");
-            if (!string.IsNullOrEmpty(mission.outro))
-                onDialogue(new DialogueLine { speaker = "", text = mission.outro, duration = 6f });
-            Cleanup();
+            string outro = mission.outro;
+            int reward = mission.reward;
+            Cleanup(clearDialogue: false);
+            onBigMessage("MISSIONE COMPIUTA", reward > 0 ? $"+ € {reward:N0}" : "");
+            if (!string.IsNullOrEmpty(outro))
+                onDialogue(new DialogueLine { speaker = "", text = outro, duration = 6f });
         }
 
         // Ogni passo è una coroutine che termina quando l'obiettivo è raggiunto.
         IEnumerator RunStep(MissionStep s)
         {
-            var world = SalentoWorld.Instance;
             CurrentObjective = s.text;
 
             switch (s.type)
@@ -227,7 +291,7 @@ namespace Salento.Missions
 
                 case "spawnVehicle":
                 {
-                    Vector3 p = SalentoWorld.Instance.FindFreeSpot(StepPosition(s), 2.6f) + Vector3.up * 0.5f;
+                    Vector3 p = SalentoWorld.Instance.FindFreeSpot(StepPosition(s), 2.6f) + Vector3.up * 0.25f;
                     var v = Car.Create(s.model, p, Quaternion.Euler(0, s.heading, 0));
                     Tag(s.tag, v.gameObject, s.mustSurvive);
                     return null;
@@ -244,9 +308,7 @@ namespace Salento.Missions
                     return KillAll(s);
 
                 case "protect":
-                    // attende "seconds" secondi mentre il tag deve sopravvivere
-                    if (!string.IsNullOrEmpty(s.tag)) m_mustSurvive.Add(s.tag);
-                    return WaitSeconds(s.seconds);
+                    return ProtectStep(s);
 
                 case "escape":
                     return Escape(s);
@@ -269,6 +331,7 @@ namespace Salento.Missions
                     {
                         m_playerPed.Weapon = s.weapon;
                         Save.OwnWeapon(s.weapon);
+                        Save.SetEquippedWeapon(s.weapon);
                         var w = Weapons.Get(s.weapon);
                         string how = w.IsFirearm
                             ? "[Click dx] Mira · [Click sx] Spara · [Q / 1-6] Cambia arma"
@@ -328,6 +391,19 @@ namespace Salento.Missions
             }
         }
 
+        IEnumerator ProtectStep(MissionStep s)
+        {
+            bool addedTemp = !string.IsNullOrEmpty(s.tag) && !m_mustSurvive.Contains(s.tag);
+            if (addedTemp) m_mustSurvive.Add(s.tag);
+            float end = Time.time + s.seconds;
+            while (Time.time < end)
+            {
+                if (CheckFail()) yield break;
+                yield return null;
+            }
+            if (addedTemp) m_mustSurvive.Remove(s.tag);
+        }
+
         IEnumerator GoTo(MissionStep s, Vector3 target)
         {
             CurrentTarget = target;
@@ -336,11 +412,18 @@ namespace Salento.Missions
             {
                 if (CheckFail()) yield break;
                 var ped = m_playerPed;
-                bool inRequiredVehicle = string.IsNullOrEmpty(s.vehicleTag) ||
-                                         (ped.CurrentVehicle != null && FirstTagged(s.vehicleTag) == ped.CurrentVehicle.gameObject);
+                bool requiresVehicle = !string.IsNullOrEmpty(s.vehicleTag);
+                GameObject reqCar = requiresVehicle ? FirstTagged(s.vehicleTag) : null;
+                if (requiresVehicle && !IsAlive(reqCar))
+                {
+                    Fail("Il veicolo della missione è andato distrutto");
+                    yield break;
+                }
+                bool inRequiredVehicle = !requiresVehicle
+                    || (ped.CurrentVehicle != null && reqCar == ped.CurrentVehicle.gameObject);
                 if (inRequiredVehicle && Vector3.Distance(Flat(ped.transform.position), Flat(target)) < s.radius)
                     yield break;
-                if (!inRequiredVehicle && !string.IsNullOrEmpty(s.vehicleTag))
+                if (!inRequiredVehicle)
                     CurrentObjective = "Torna sul veicolo!";
                 else
                     CurrentObjective = s.text;
@@ -351,13 +434,21 @@ namespace Salento.Missions
         IEnumerator EnterVehicle(MissionStep s)
         {
             var vgo = FirstTagged(s.tag);
-            if (vgo == null) yield break;
+            if (!IsAlive(vgo))
+            {
+                Fail("Il veicolo della missione è andato distrutto");
+                yield break;
+            }
             AddStepMarker(MissionMarker.Follow(vgo.transform, MissionMarker.Kind.Vehicle));
             while (true)
             {
                 if (CheckFail()) yield break;
                 vgo = FirstTagged(s.tag);
-                if (vgo == null) { Fail("Il veicolo è andato distrutto"); yield break; }
+                if (!IsAlive(vgo))
+                {
+                    Fail("Il veicolo è andato distrutto");
+                    yield break;
+                }
                 CurrentTarget = vgo.transform.position;
                 if (m_playerPed.CurrentVehicle != null && m_playerPed.CurrentVehicle.gameObject == vgo)
                     yield break;
@@ -400,9 +491,14 @@ namespace Salento.Missions
         IEnumerator KillAll(MissionStep s)
         {
             List<GameObject> list;
-            if (!m_tagged.TryGetValue(s.tag ?? "", out list)) yield break;
+            if (!m_tagged.TryGetValue(s.tag ?? "", out list))
+            {
+                Debug.LogWarning($"[Salento] KillAll: tag '{s.tag}' non trovato.");
+                yield break;
+            }
+            m_activeHostileTag = s.tag;
             foreach (var go in list)
-                if (go != null) AddStepMarker(MissionMarker.Follow(go.transform, MissionMarker.Kind.Enemy));
+                if (IsAlive(go)) AddStepMarker(MissionMarker.Follow(go.transform, MissionMarker.Kind.Enemy));
             while (true)
             {
                 if (CheckFail()) yield break;
@@ -418,6 +514,7 @@ namespace Salento.Missions
         IEnumerator Escape(MissionStep s)
         {
             // allontanati di almeno "radius" metri da tutti i personaggi col tag
+            m_activeHostileTag = s.tag;
             while (true)
             {
                 if (CheckFail()) yield break;
@@ -439,8 +536,11 @@ namespace Salento.Missions
             if (acts == null) yield break;
 
             int minStake = Mathf.Max(10, s.minStake);
-            if (Save.money < minStake)
+            if (!m_betToppedUpThisMission && Save.money < minStake)
+            {
+                m_betToppedUpThisMission = true;
                 Save.AddMoney(minStake - Save.money);
+            }
 
             bool done = false;
             CurrentObjective = string.IsNullOrEmpty(s.text) ? "Piazza una scommessa al SalentoBet" : s.text;
@@ -475,19 +575,21 @@ namespace Salento.Missions
         void Fail(string reason)
         {
             if (ActiveMission == null || m_failReason != null) return;
+            LastFailedMission = ActiveMission;
             m_failReason = reason;
+            WantedSystem.ClearWanted();
             onBigMessage("MISSIONE FALLITA", reason);
             if (m_running != null) StopCoroutine(m_running);
-            Cleanup();
+            Cleanup(clearDialogue: true);
         }
 
-        void Cleanup()
+        void Cleanup(bool clearDialogue)
         {
             ClearStepState();
             foreach (var kv in m_tagged)
                 foreach (var go in kv.Value)
-                    if (go != null && (m_playerPed == null || m_playerPed.CurrentVehicle == null || m_playerPed.CurrentVehicle.gameObject != go))
-                        Destroy(go, 8f);
+                    if (go != null)
+                        StartCoroutine(DespawnWhenUnoccupied(go, 8f));
             m_tagged.Clear();
             m_mustSurvive.Clear();
             m_timerEnd = -1f;
@@ -496,7 +598,24 @@ namespace Salento.Missions
             ActiveMission = null;
             m_running = null;
             if (SalentoActivities.Instance != null) SalentoActivities.Instance.CancelMissionBet();
-            onDialogueEnd();
+            if (clearDialogue) onDialogueEnd();
+        }
+
+        IEnumerator DespawnWhenUnoccupied(GameObject go, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            while (go != null)
+            {
+                var p = Ped.Instance;
+                // Non distrugge mai il veicolo finché il giocatore è seduto dentro o vicinissimo!
+                bool playerUsing = p != null && p.CurrentVehicle != null && p.CurrentVehicle.gameObject == go;
+                if (!playerUsing)
+                {
+                    Destroy(go);
+                    yield break;
+                }
+                yield return new WaitForSeconds(2f);
+            }
         }
 
         void ClearStepState()
@@ -505,15 +624,21 @@ namespace Salento.Missions
             m_stepMarkers.Clear();
             CurrentObjective = null;
             CurrentTarget = null;
+            m_activeHostileTag = null;
         }
 
         // ------------------------------------------------------------------ utilità
 
         Vector3 StepPosition(MissionStep s)
         {
-            Vector3 p = string.IsNullOrEmpty(s.poi)
-                ? (m_playerPed != null ? m_playerPed.transform.position : Vector3.zero)
-                : SalentoWorld.Instance.GetPoi(s.poi);
+            Vector3 p;
+            if (string.IsNullOrEmpty(s.poi))
+                p = m_playerPed != null ? m_playerPed.transform.position : Vector3.zero;
+            else if (!SalentoWorld.Instance.TryGetPoi(s.poi, out p, out _))
+            {
+                Debug.LogWarning($"[Salento] POI passo '{s.poi}' non trovato, uso posizione giocatore.");
+                p = m_playerPed != null ? m_playerPed.transform.position : Vector3.zero;
+            }
             return p + new Vector3(s.offset.x, 0, s.offset.y);
         }
 
@@ -531,7 +656,14 @@ namespace Salento.Missions
         void DestroyTag(string tag)
         {
             if (tag == null || !m_tagged.TryGetValue(tag, out var list)) return;
-            foreach (var go in list) if (go != null) Destroy(go);
+            foreach (var go in list)
+            {
+                if (go == null) continue;
+                var p = Ped.Instance;
+                if (p != null && p.CurrentVehicle != null && p.CurrentVehicle.gameObject == go)
+                    p.ExitVehicle();
+                Destroy(go);
+            }
             m_tagged.Remove(tag);
             m_mustSurvive.Remove(tag);
         }

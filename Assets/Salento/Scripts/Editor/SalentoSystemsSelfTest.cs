@@ -13,8 +13,9 @@ namespace Salento.EditorTools
     /// <summary>
     /// Self-test automatico end-to-end dei sistemi modulari di GTA-Galatina (eseguibile dal menu
     /// "Salento -> Verifica sistemi (Self-Test)" oppure in batchmode con -executeMethod).
-    /// Verifica: PersonaAnimator.Build (2 layer + clip condivise proportion-safe), CharacterCatalog &amp; 22 FBX,
-    /// CharacterRandomizer, VehicleCatalog &amp; fisica JSON, SalentoAudio, Boat, VehicleAI e WantedSystem.
+    /// Verifica: PersonaAnimator (2 layer + clip condivise proportion-safe), CharacterCatalog &amp; 24 FBX,
+    /// VehicleCatalog &amp; VehicleCustomizer, SalentoSave moduli, RoadNetwork, SalentoAudio (tutte le 20 clip),
+    /// SalentoChatter, SalentoAtmosphere, Boat, VehicleAI e WantedSystem.
     /// </summary>
     public static class SalentoSystemsSelfTest
     {
@@ -55,12 +56,16 @@ namespace Salento.EditorTools
 
             sb.AppendLine("=== SALENTO SYSTEMS SELF-TEST ===");
 
-            // 1) Ricostruisce e verifica Personaggio.controller (2 layer + clip proportion-safe)
+            // 1) Verifica Personaggio.controller (lo costruisce solo se mancante per non sporcare asset su disco)
             try
             {
-                PersonaAnimator.Build();
                 var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/Salento/Resources/Salento/Personaggi/Personaggio.controller");
-                Check(ac != null, "Personaggio.controller creato");
+                if (ac == null)
+                {
+                    PersonaAnimator.Build();
+                    ac = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/Salento/Resources/Salento/Personaggi/Personaggio.controller");
+                }
+                Check(ac != null, "Personaggio.controller presente");
                 if (ac != null)
                 {
                     Check(ac.layers.Length == 2, "Controller a 2 layer", $"layers={ac.layers.Length}");
@@ -96,10 +101,10 @@ namespace Salento.EditorTools
             }
             catch (Exception e)
             {
-                Check(false, "PersonaAnimator.Build eccezione", e.ToString());
+                Check(false, "PersonaAnimator eccezione", e.ToString());
             }
 
-            // 2) CharacterCatalog + tutti i 22 nuovi FBX Rocketbox
+            // 2) CharacterCatalog + tutti i 24 personaggi FBX
             try
             {
                 CharacterCatalog.Reload();
@@ -155,15 +160,17 @@ namespace Salento.EditorTools
                 Check(false, "VehicleCatalog eccezione", e.ToString());
             }
 
-            // 4) Spawn reale Ped + CharacterRandomizer + Car + VehicleAI + Boat + SalentoAudio (con cleanup)
+            // 4) Spawn reale Ped + Car modulare + Boat + SalentoAudio (tutte le 20 clip) + Chatter + Atmosphere (cleanup garantito)
             var tempObjs = new List<GameObject>();
+            string prevOutfit = Looks.CurrentUccioOutfit;
+            var prevPed = Ped.Instance;
             try
             {
-                var p1 = Ped.Spawn(44, Vector3.zero, Quaternion.identity, 101); // Zio Cosimo
-                var p2 = Ped.Spawn(40, Vector3.right * 2f, Quaternion.identity, 202); // Ninetta
-                var p3 = Ped.Spawn(280, Vector3.right * 4f, Quaternion.identity, 303); // Maresciallo Greco
-                var p4 = Ped.Spawn(14, Vector3.right * 6f, Quaternion.identity, 404); // Folla randomizzata
-                var hero = Ped.Spawn(0, Vector3.right * 8f, Quaternion.identity);
+                var p1 = Ped.Spawn(44, Vector3.zero, Quaternion.identity, 101); tempObjs.Add(p1.gameObject);
+                var p2 = Ped.Spawn(40, Vector3.right * 2f, Quaternion.identity, 202); tempObjs.Add(p2.gameObject);
+                var p3 = Ped.Spawn(280, Vector3.right * 4f, Quaternion.identity, 303); tempObjs.Add(p3.gameObject);
+                var p4 = Ped.Spawn(14, Vector3.right * 6f, Quaternion.identity, 404); tempObjs.Add(p4.gameObject);
+                var hero = Ped.Spawn(0, Vector3.right * 8f, Quaternion.identity); tempObjs.Add(hero.gameObject);
                 Ped.Instance = hero;
                 hero.Weapon = 346;
                 hero.SyncWeaponVisual();
@@ -174,37 +181,55 @@ namespace Salento.EditorTools
                 foreach (var tr in hero.GetComponentsInChildren<Transform>())
                     if (tr.name == "ArmaInMano" && (oldAsp == null || !tr.IsChildOf(oldAsp))) handWeapon = tr;
                 bool weaponOk = outfitSwapped && newAsp != null && handWeapon != null && handWeapon.IsChildOf(newAsp);
-                Looks.SetPlayerOutfit("uccio");
-                Ped.Instance = null;
-                tempObjs.AddRange(new[] { p1.gameObject, p2.gameObject, p3.gameObject, p4.gameObject, hero.gameObject });
                 Check(p1 != null && p2 != null && p3 != null && p4 != null, "Spawn Ped (eroi + folla UAL randomizzata)");
                 Check(weaponOk, "Cambio vestito Uccio conserva l'arma sulla mano nuova");
 
-                var car = Car.Create(516, new Vector3(10f, 0f, 0f), Quaternion.identity);
+                var car = Car.Create(516, new Vector3(10f, 0f, 0f), Quaternion.identity); tempObjs.Add(car.gameObject);
                 var ai = car.gameObject.AddComponent<VehicleAI>();
                 ai.SetPursuit(p1.transform);
-                tempObjs.Add(car.gameObject);
                 Check(car != null && ai.CurrentMode == VehicleAI.Mode.Pursuit, "Spawn Car (Alfa Remo 157) + VehicleAI Pursuit");
 
-                var gozzo = Boat.Create("gozzo", new Vector3(20f, Boat.WaterY, 0f), Quaternion.identity);
-                var moto = Boat.Create("motoscafo", new Vector3(28f, Boat.WaterY, 0f), Quaternion.identity);
-                tempObjs.AddRange(new[] { gozzo.gameObject, moto.gameObject });
+                // Verifica modularità FBX (Mod_Opt_Spoiler nascosto di default, attivabile a runtime)
+                bool hasModOpt = car.HasVisualModule(VehicleCustomizer.OptSpoiler);
+                bool defaultHidden = hasModOpt && !car.IsVisualModuleActive(VehicleCustomizer.OptSpoiler);
+                car.SetVisualModule(VehicleCustomizer.OptSpoiler, true);
+                bool toggledOn = car.IsVisualModuleActive(VehicleCustomizer.OptSpoiler);
+                Check(hasModOpt && defaultHidden && toggledOn, "Modularità veicolo (VehicleCustomizer Mod_Opt_Spoiler)");
+
+                var gozzo = Boat.Create("gozzo", new Vector3(20f, Boat.WaterY, 0f), Quaternion.identity); tempObjs.Add(gozzo.gameObject);
+                var moto = Boat.Create("motoscafo", new Vector3(28f, Boat.WaterY, 0f), Quaternion.identity); tempObjs.Add(moto.gameObject);
                 Check(gozzo != null && moto != null, "Spawn Boat (Gozzo Salentino + Motoscafo)");
 
                 var sysGo = new GameObject("_SelfTestSystems");
                 tempObjs.Add(sysGo);
                 var audio = sysGo.AddComponent<SalentoAudio>();
                 audio.EnsureInitialized();
+                string[] requiredClips =
+                {
+                    "pistol", "shotgun", "smg", "rifle", "punch", "bat", "hit", "hit_kill",
+                    "door", "horn", "crash", "footstep", "ui_ok", "engine", "skid",
+                    "cicadas", "sea", "rain", "thunder", "siren"
+                };
+                int okClips = 0;
+                foreach (var cid in requiredClips)
+                {
+                    var clip = SalentoAudio.GetClip(cid);
+                    if (clip != null && clip.samples > 0) okClips++;
+                }
+                Check(okClips == requiredClips.Length, "SalentoAudio tutte le 20 clip pronte", $"{okClips}/{requiredClips.Length}");
+
                 var chatter = sysGo.AddComponent<SalentoChatter>();
                 chatter.EnsureInitialized();
+                Check(chatter.PhraseCount >= 20, "SalentoChatter tutte le frasi caricate", $"frasi={chatter.PhraseCount}");
+
                 var atmo = sysGo.AddComponent<SalentoAtmosphere>();
-                var wanted = sysGo.AddComponent<WantedSystem>();
-                Check(audio != null && SalentoAudio.GetClip("pistol") != null && SalentoAudio.GetClip("siren") != null,
-                    "SalentoAudio inizializzato (clip procedurali pronte)",
-                    $"pistol={SalentoAudio.GetClip("pistol")?.samples ?? 0} campioni, siren={SalentoAudio.GetClip("siren")?.samples ?? 0} campioni");
-                Check(chatter != null && chatter.PhraseCount >= 10,
-                    "SalentoChatter caricato da frasi_salento.json", $"frasi={chatter?.PhraseCount ?? 0}");
-                Check(atmo != null && wanted != null, "SalentoAtmosphere e WantedSystem inizializzati");
+                atmo.EnsureInitialized();
+                SalentoAtmosphere.SyncFromSetHour(2, 30);
+                SalentoAtmosphere.SetWeather(SalentoAtmosphere.Weather.TemporaleEstivo, true);
+                Check(SalentoAtmosphere.Instance == atmo && atmo.CurrentHour == 2
+                    && atmo.CurrentWeather == SalentoAtmosphere.Weather.TemporaleEstivo,
+                    "SalentoAtmosphere orario notturno e cambio meteo istantaneo",
+                    $"ora={atmo.TimeFormatted}, meteo={atmo.CurrentWeather}");
             }
             catch (Exception e)
             {
@@ -212,8 +237,33 @@ namespace Salento.EditorTools
             }
             finally
             {
+                Looks.CurrentUccioOutfit = prevOutfit;
+                Ped.Instance = prevPed;
                 foreach (var go in tempObjs)
                     if (go != null) UnityEngine.Object.DestroyImmediate(go);
+            }
+
+            // 5) Verifica logica RoadNetwork anti-deadlock incroci
+            try
+            {
+                var net = new RoadNetwork();
+                var n0 = new RoadNetwork.Node { id = 0, pos = Vector3.zero };
+                n0.edges.Add(new RoadNetwork.Edge { to = 1, priority = 1, width = 6f, speed = 8f });
+                n0.edges.Add(new RoadNetwork.Edge { to = 2, priority = 1, width = 6f, speed = 8f });
+                n0.edges.Add(new RoadNetwork.Edge { to = 3, priority = 2, width = 8f, speed = 11f });
+                net.nodes.Add(n0);
+                for (int i = 1; i <= 3; i++)
+                    net.nodes.Add(new RoadNetwork.Node { id = i, pos = Vector3.forward * i * 10f });
+
+                bool aLock = net.TryReserveIntersection(0, 100, 1, 10f);
+                bool bBlocked = !net.TryReserveIntersection(0, 200, 2, 11f);
+                bool aExpired = !net.TryReserveIntersection(0, 100, 1, 17f); // supera MaxReserveHold (6.5s) -> anti-deadlock!
+                bool bNowFree = net.TryReserveIntersection(0, 200, 2, 17.1f);
+                Check(aLock && bBlocked && aExpired && bNowFree, "RoadNetwork prenotazione incroci anti-deadlock");
+            }
+            catch (Exception e)
+            {
+                Check(false, "RoadNetwork test eccezione", e.ToString());
             }
 
             sb.AppendLine($"=== RISULTATO: {passed} PASS, {failed} FAIL ===");

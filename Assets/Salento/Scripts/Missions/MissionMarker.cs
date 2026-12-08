@@ -1,10 +1,11 @@
+using Salento.Core;
 using UnityEngine;
 
 namespace Salento.Missions
 {
     /// <summary>
     /// Segnale luminoso nel mondo: colonna gialla per l'inizio missione, cerchio per le destinazioni,
-    /// "freccia" sopra veicoli e nemici.
+    /// "freccia" sopra veicoli e nemici (sparisce automaticamente quando il bersaglio muore o viene distrutto).
     /// </summary>
     public class MissionMarker : MonoBehaviour
     {
@@ -14,6 +15,8 @@ namespace Salento.Missions
         public Transform follow;
         public string label;
         bool m_wasFollowing;
+        Ped m_followPed;
+        Car m_followCar;
 
         static Material s_matStart, s_matDest, s_matEnemy, s_matSide, s_matActivity, s_matCollectible;
 
@@ -21,18 +24,20 @@ namespace Salento.Missions
         {
             switch (k)
             {
-                case Kind.Enemy: return s_matEnemy != null ? s_matEnemy : (s_matEnemy = Make(new Color(0.9f, 0.15f, 0.1f)));
-                case Kind.SideMissionStart: return s_matSide != null ? s_matSide : (s_matSide = Make(new Color(0.35f, 0.85f, 0.35f)));
-                case Kind.MissionStart: return s_matStart != null ? s_matStart : (s_matStart = Make(new Color(1f, 0.8f, 0.1f)));
-                case Kind.Activity: return s_matActivity != null ? s_matActivity : (s_matActivity = Make(new Color(0.75f, 0.35f, 1f)));
-                case Kind.Collectible: return s_matCollectible != null ? s_matCollectible : (s_matCollectible = Make(new Color(1f, 0.65f, 0.1f)));
-                default: return s_matDest != null ? s_matDest : (s_matDest = Make(new Color(0.2f, 0.7f, 1f)));
+                case Kind.Enemy: return s_matEnemy != null ? s_matEnemy : (s_matEnemy = Make(new Color(0.95f, 0.16f, 0.12f, 0.90f), opaque: true));
+                case Kind.SideMissionStart: return s_matSide != null ? s_matSide : (s_matSide = Make(new Color(0.32f, 0.88f, 0.35f, 0.55f)));
+                case Kind.MissionStart: return s_matStart != null ? s_matStart : (s_matStart = Make(new Color(1f, 0.82f, 0.12f, 0.58f)));
+                case Kind.Activity: return s_matActivity != null ? s_matActivity : (s_matActivity = Make(new Color(0.75f, 0.38f, 1f, 0.48f)));
+                case Kind.Collectible: return s_matCollectible != null ? s_matCollectible : (s_matCollectible = Make(new Color(1f, 0.68f, 0.12f, 1f), opaque: true));
+                default: return s_matDest != null ? s_matDest : (s_matDest = Make(new Color(0.20f, 0.72f, 1f, 0.52f)));
             }
         }
 
-        static Material Make(Color c)
+        static Material Make(Color c, bool opaque = false)
         {
-            var sh = Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
+            Shader sh = opaque
+                ? (Shader.Find("Unlit/Color") ?? Shader.Find("Standard"))
+                : (Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard"));
             var m = new Material(sh);
             m.color = c;
             return m;
@@ -63,17 +68,17 @@ namespace Salento.Missions
             var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             Salento.World.SalentoWorld.SafeDestroy(ring.GetComponent<Collider>());
             ring.transform.SetParent(go.transform, false);
-            ring.transform.localScale = new Vector3(radius * 2f, 0.05f, radius * 2f);
-            ring.transform.localPosition = Vector3.up * 0.1f;
+            ring.transform.localScale = new Vector3(radius * 2f, 0.04f, radius * 2f);
+            ring.transform.localPosition = Vector3.up * 0.09f;
             ring.GetComponent<Renderer>().sharedMaterial = Mat(kind);
 
-            // colonna di luce visibile da lontano (più bassa per le attività)
+            // colonna di luce semitrasparente visibile da lontano senza accecare la strada
             var beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             Salento.World.SalentoWorld.SafeDestroy(beam.GetComponent<Collider>());
             beam.transform.SetParent(go.transform, false);
-            float h = kind == Kind.Activity ? 10f
-                : (kind == Kind.MissionStart || kind == Kind.SideMissionStart) ? 30f : 60f;
-            float w = kind == Kind.Activity ? 0.3f : 0.6f;
+            float h = kind == Kind.Activity ? 9f
+                : (kind == Kind.MissionStart || kind == Kind.SideMissionStart) ? 26f : 48f;
+            float w = kind == Kind.Activity ? 0.28f : 0.55f;
             beam.transform.localScale = new Vector3(w, h, w);
             beam.transform.localPosition = Vector3.up * h;
             beam.GetComponent<Renderer>().sharedMaterial = Mat(kind);
@@ -87,10 +92,15 @@ namespace Salento.Missions
             mk.kind = kind;
             mk.follow = target;
             mk.m_wasFollowing = target != null;
+            if (target != null)
+            {
+                mk.m_followPed = target.GetComponent<Ped>();
+                mk.m_followCar = target.GetComponent<Car>();
+            }
             var arrow = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Salento.World.SalentoWorld.SafeDestroy(arrow.GetComponent<Collider>());
             arrow.transform.SetParent(go.transform, false);
-            arrow.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
+            arrow.transform.localScale = new Vector3(0.48f, 0.48f, 0.48f);
             arrow.transform.localRotation = Quaternion.Euler(45, 0, 45);
             arrow.GetComponent<Renderer>().sharedMaterial = Mat(kind);
             return mk;
@@ -101,12 +111,15 @@ namespace Salento.Missions
             if (m_wasFollowing)
             {
                 if (follow == null) { Destroy(gameObject); return; }
-                transform.position = follow.position + Vector3.up * (kind == Kind.Vehicle ? 3.2f : 2.4f) + Vector3.up * Mathf.Sin(Time.time * 4f) * 0.2f;
+                // Rimuove subito il segnalino se il nemico è morto o il veicolo è andato distrutto
+                if (m_followPed != null && m_followPed.IsDead) { Destroy(gameObject); return; }
+                if (m_followCar != null && m_followCar.IsWrecked) { Destroy(gameObject); return; }
+                transform.position = follow.position + Vector3.up * (kind == Kind.Vehicle ? 3.2f : 2.35f) + Vector3.up * Mathf.Sin(Time.time * 4f) * 0.2f;
                 transform.Rotate(0, 120f * Time.deltaTime, 0, Space.World);
             }
             else if (follow != null)
             {
-                transform.position = follow.position + Vector3.up * (kind == Kind.Vehicle ? 3.2f : 2.4f) + Vector3.up * Mathf.Sin(Time.time * 4f) * 0.2f;
+                transform.position = follow.position + Vector3.up * (kind == Kind.Vehicle ? 3.2f : 2.35f) + Vector3.up * Mathf.Sin(Time.time * 4f) * 0.2f;
                 transform.Rotate(0, 120f * Time.deltaTime, 0, Space.World);
             }
             else if (kind == Kind.Collectible && transform.childCount > 0)
@@ -115,11 +128,12 @@ namespace Salento.Missions
                 disc.localPosition = Vector3.up * (1.15f + Mathf.Sin(Time.time * 3f) * 0.18f);
                 disc.Rotate(0, 0, 110f * Time.deltaTime, Space.Self);
             }
-            else if (kind != Kind.MissionStart && kind != Kind.SideMissionStart && kind != Kind.Activity && transform.childCount > 1)
+            else if (kind != Kind.Activity && transform.childCount > 1)
             {
                 var beam = transform.GetChild(1);
                 var s = beam.localScale;
-                s.x = s.z = 0.6f + Mathf.Sin(Time.time * 3f) * 0.15f;
+                float baseW = (kind == Kind.MissionStart || kind == Kind.SideMissionStart) ? 0.50f : 0.55f;
+                s.x = s.z = baseW + Mathf.Sin(Time.time * 3f) * 0.12f;
                 beam.localScale = s;
             }
         }
