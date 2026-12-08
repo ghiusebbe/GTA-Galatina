@@ -125,12 +125,67 @@ namespace Salento
             var player = Ped.Instance;
             if (player == null) { SpawnPlayer(world); return; }
             if (!player.IsDead) { m_deadSince = -1f; return; }
-            if (m_deadSince < 0) m_deadSince = Time.time;
+            if (m_deadSince < 0)
+            {
+                m_deadSince = Time.time;
+                m_deathPos = player.transform.position;
+                m_hospitalTown = NearestTown(world, m_deathPos);
+            }
             if (Time.time - m_deadSince > respawnDelay)
             {
                 Destroy(player.gameObject);
                 Ped.Instance = null;
+                m_respawnInTown = true;
             }
+        }
+
+        // ---- ricovero: si rinasce nel paese più vicino a dove si è morti, pagando le cure
+        const int HospitalCost = 60;
+        Vector3 m_deathPos;
+        string m_hospitalTown;
+        bool m_respawnInTown;
+        int m_paid;
+        float m_bannerUntil;
+        GUIStyle m_bannerBig, m_bannerSmall;
+
+        static string NearestTown(SalentoWorld world, Vector3 p)
+        {
+            string best = null;
+            float bestD = float.MaxValue;
+            foreach (var t in world.Data.towns)
+            {
+                float d = (world.GetTownCenter(t.id) - p).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = t.id; }
+            }
+            return best;
+        }
+
+        string TownName(SalentoWorld world)
+        {
+            foreach (var t in world.Data.towns) if (t.id == m_hospitalTown) return t.name;
+            return null;
+        }
+
+        void OnGUI()
+        {
+            var p = Ped.Instance;
+            bool dead = p != null && p.IsDead;
+            if (!dead && Time.time > m_bannerUntil) return;
+            if (m_bannerBig == null)
+            {
+                m_bannerBig = new GUIStyle(GUI.skin.label) { fontSize = 46, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
+                m_bannerSmall = new GUIStyle(m_bannerBig) { fontSize = 20, fontStyle = FontStyle.Normal };
+            }
+            var world = SalentoWorld.Instance;
+            string town = world != null ? TownName(world) : null;
+            float h = Screen.height;
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(new Rect(0, h * 0.36f, Screen.width, h * 0.2f), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(0, h * 0.37f, Screen.width, h * 0.1f), "<color=#ff5a4a>RICOVERATO</color>", m_bannerBig);
+            string sub = dead ? "Ti portano all'ospedale" + (town != null ? " di " + town : "") + "..."
+                : (town != null ? "Dimesso a " + town : "Dimesso") + (m_paid > 0 ? $" · cure: -{m_paid} €" : "");
+            GUI.Label(new Rect(0, h * 0.47f, Screen.width, h * 0.06f), sub, m_bannerSmall);
         }
 
         // Prova automatica: "GTA-Galatina.exe -salentoFoto foto.png" fa una foto 10 s dopo la nascita del giocatore ed esce.
@@ -150,8 +205,17 @@ namespace Salento
         void SpawnPlayer(SalentoWorld world)
         {
             world.TryGetPoi(world.Data.startPoi, out Vector3 pos, out Quaternion rot);
-            pos = world.FindFreeSpot(pos, 0.8f);
             var save = MissionManager.Instance != null ? MissionManager.Instance.Save : null;
+            if (m_respawnInTown && m_hospitalTown != null)
+            {
+                pos = world.GetTownCenter(m_hospitalTown);
+                m_paid = save != null ? Mathf.Min(HospitalCost, save.money) : 0;
+                if (m_paid > 0) save.AddMoney(-m_paid);
+                m_bannerUntil = Time.time + 4f;
+                PlayerController.UiOpen = false;
+            }
+            m_respawnInTown = false;
+            pos = world.FindFreeSpot(pos, 0.8f);
             if (save != null && !string.IsNullOrEmpty(save.uccioOutfit))
                 Looks.CurrentUccioOutfit = save.uccioOutfit;
             var ped = Ped.Spawn(playerModel, pos + Vector3.up * 0.2f, rot);
@@ -195,8 +259,11 @@ namespace Salento
                 // lontano: via le auto parcheggiate (tranne quella del giocatore), si rimettono quando torni
                 if (dist > activationDistance + town.radius + 300f && m_spawnedTowns.Remove(town.id))
                 {
+                    // l'auto che il giocatore guida o ha appena lasciato qui vicino resta dov'è
                     foreach (var car in m_cars[town.id])
-                        if (car != null && car.Driver == null) Destroy(car.gameObject);
+                        if (car != null && car.Driver == null
+                            && (car.transform.position - ped.transform.position).sqrMagnitude > 140f * 140f)
+                            Destroy(car.gameObject);
                     m_cars.Remove(town.id);
                 }
                 if (m_spawnedTowns.Contains(town.id)) continue;

@@ -160,6 +160,7 @@ namespace Salento.EditorTools
             ac.AddParameter("Punch", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("Interact", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("Airborne", AnimatorControllerParameterType.Bool);
 
             // --- LAYER 0: BASE (gambe + stati full-body) ---
             var sm = ac.layers[0].stateMachine;
@@ -224,6 +225,28 @@ namespace Salento.EditorTools
             }
             Go(drive, move, "InCar", false, 0.15f);
             Go(moto, move, "InCar", false, 0.15f);
+
+            // Salto / caduta: stacco -> in aria -> atterraggio (Airborne lo imposta Ped)
+            var jStart = State(sm, "Salto", Get("Jump_Start", "Idle_Loop"));
+            var jLoop = State(sm, "InAria", Get("Jump_Loop", "Idle_Loop"));
+            var jLand = State(sm, "Atterra", Get("Jump_Land", "Idle_Loop"));
+            Go(move, jStart, "Airborne", true, 0.08f);
+            Go(crouch, jStart, "Airborne", true, 0.08f);
+            var startToLoop = jStart.AddTransition(jLoop);
+            startToLoop.hasExitTime = true; startToLoop.exitTime = 0.85f; startToLoop.duration = 0.1f;
+            Go(jStart, jLand, "Airborne", false, 0.06f);
+            Go(jLoop, jLand, "Airborne", false, 0.06f);
+            var landToMove = jLand.AddTransition(move);
+            landToMove.hasExitTime = true; landToMove.exitTime = 0.55f; landToMove.duration = 0.15f;
+            Go(jLand, jStart, "Airborne", true, 0.08f);   // salto subito dopo l'atterraggio
+            foreach (var st in new[] { jStart, jLoop, jLand })
+            {
+                Go(st, swim, "Swimming", true, 0.2f);
+                var toCar = Go(st, drive, "InCar", true, 0.12f);
+                toCar.AddCondition(AnimatorConditionMode.IfNot, 0, "OnMoto");
+                var toMoto = Go(st, moto, "InCar", true, 0.12f);
+                toMoto.AddCondition(AnimatorConditionMode.If, 0, "OnMoto");
+            }
 
             var toDead = sm.AddAnyStateTransition(dead);
             toDead.hasExitTime = false;

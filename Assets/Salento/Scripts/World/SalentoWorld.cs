@@ -28,6 +28,9 @@ namespace Salento.World
         public SalentoMaterials Materials { get; private set; }
         public bool IsBuilt { get; private set; }
 
+        /// <summary>Fin dove si può andare per mare: la costa più 1,5 km tutt'attorno (y ignorata).</summary>
+        public Bounds SeaBounds { get; private set; }
+
         /// <summary>Costa scalata nel piano XZ (x, z).</summary>
         public List<Vector2> Coast2D { get; } = new List<Vector2>();
         /// <summary>Polilinee delle strade extraurbane (piano XZ) con la loro larghezza.</summary>
@@ -360,6 +363,7 @@ namespace Salento.World
             Bounds bounds = new Bounds(Vector3.zero, Vector3.zero);
             foreach (var v in Coast2D) bounds.Encapsulate(new Vector3(v.x, 0, v.y));
             float size = Mathf.Max(bounds.size.x, bounds.size.z) + 6000f;
+            SeaBounds = new Bounds(bounds.center, bounds.size + new Vector3(3000f, 0f, 3000f));
 
             var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
             sea.name = "Mare";
@@ -560,6 +564,8 @@ namespace Salento.World
         public static void SafeDestroy(Object o)
         {
             if (o == null) return;
+            // Destroy vale a fine frame: un collider resterebbe attivo e fermerebbe i raggi di questo frame
+            if (o is Collider c) c.enabled = false;
             if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
         }
 

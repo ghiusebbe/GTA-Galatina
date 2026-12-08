@@ -55,7 +55,7 @@ namespace Salento.Missions
             TryHook();
             bool actOpen = SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen;
             if (!actOpen && Input.GetKeyDown(journalKey)) m_journal = !m_journal;
-            if (m_journal && Input.GetKeyDown(KeyCode.Escape)) m_journal = false;
+            if (m_journal && (Input.GetKeyDown(KeyCode.Escape) || (Ped.Instance != null && Ped.Instance.IsDead))) m_journal = false;
             PlayerController.UiOpen = m_journal || actOpen;
 
             var world = SalentoWorld.Instance;

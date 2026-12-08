@@ -32,6 +32,11 @@ namespace Salento.Core
                     m_ped.CurrentVehicle.steering = 0f;
                     m_ped.CurrentVehicle.handBrake = true;
                 }
+                if (m_ped.CurrentBoat != null)
+                {
+                    m_ped.CurrentBoat.throttle = 0f;
+                    m_ped.CurrentBoat.steering = 0f;
+                }
                 return;
             }
             var cam = Camera.main;
@@ -45,13 +50,12 @@ namespace Salento.Core
                 else if (m_ped.IsInVehicle) m_ped.ExitVehicle();
                 else
                 {
-                    var car = NearestCar(5f);
-                    if (car != null) m_ped.EnterVehicle(car);
-                    else
-                    {
-                        var boat = NearestBoat(6.5f);
-                        if (boat != null) m_ped.EnterBoat(boat);
-                    }
+                    // vince il mezzo più vicino; in acqua si sale solo sulle barche
+                    float dCar = float.MaxValue;
+                    var car = m_ped.IsSwimming ? null : NearestCar(5f, out dCar);
+                    var boat = NearestBoat(6.5f, out float dBoat);
+                    if (car != null && (boat == null || dCar <= dBoat)) m_ped.EnterVehicle(car);
+                    else if (boat != null) m_ped.EnterBoat(boat);
                 }
             }
 
@@ -75,7 +79,9 @@ namespace Salento.Core
 
             Vector3 f = cam.transform.forward; f.y = 0; f.Normalize();
             Vector3 r = cam.transform.right; r.y = 0; r.Normalize();
-            m_ped.Movement = f * Input.GetAxis("Vertical") + r * Input.GetAxis("Horizontal");
+            // Raw: a piedi si parte e ci si ferma subito, senza l'inerzia molle di GetAxis
+            m_ped.Movement = f * Input.GetAxisRaw("Vertical") + r * Input.GetAxisRaw("Horizontal");
+            if (Input.GetKeyDown(KeyCode.Space)) m_ped.JumpRequested = true;
             if (Input.GetKeyDown(KeyCode.C)) m_ped.IsCrouching = !m_ped.IsCrouching;
             m_ped.IsRunOn = Input.GetKey(KeyCode.LeftShift);
             if (m_ped.IsRunOn) m_ped.IsCrouching = false;
@@ -85,7 +91,8 @@ namespace Salento.Core
             IsAiming = aiming;
             m_ped.Heading = aiming ? f : Vector3.zero;
 
-            if (Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked)
+            if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
+            if (Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
             {
                 // mira dove guarda il centro dello schermo (ignorando il giocatore stesso)
                 Vector3 aim = FindCrosshairTarget(cam);
@@ -102,10 +109,12 @@ namespace Salento.Core
             var hits = Physics.RaycastAll(ray, 200f, ~0, QueryTriggerInteraction.Ignore);
             float bestD = float.MaxValue;
             Vector3 bestP = ray.origin + ray.direction * 200f;
+            // conta solo ciò che sta davanti al giocatore: tra camera e Uccio c'è roba alle sue spalle
+            float minD = Vector3.Dot(transform.position + Vector3.up * 1.38f - ray.origin, ray.direction) + 0.3f;
             for (int i = 0; i < hits.Length; i++)
             {
                 if (hits[i].collider.transform.root == transform.root) continue;
-                if (hits[i].distance < 1.2f) continue;
+                if (hits[i].distance < minD) continue;
                 if (hits[i].distance < bestD) { bestD = hits[i].distance; bestP = hits[i].point; }
             }
             return bestP;
@@ -141,23 +150,23 @@ namespace Salento.Core
             m_ped.Weapon = owned[(cur + delta + owned.Count) % owned.Count];
         }
 
-        Car NearestCar(float maxDist)
+        Car NearestCar(float maxDist, out float bestD)
         {
             Car best = null;
-            float bestD = maxDist;
+            bestD = maxDist;
             foreach (var c in Car.All)
             {
-                if (c.IsWrecked) continue;
+                if (c.IsWrecked || Mathf.Abs(c.Speed) > 4f) continue;   // niente salti dentro un'auto lanciata
                 float d = Vector3.Distance(c.transform.position, transform.position);
                 if (d < bestD) { bestD = d; best = c; }
             }
             return best;
         }
 
-        Boat NearestBoat(float maxDist)
+        Boat NearestBoat(float maxDist, out float bestD)
         {
             Boat best = null;
-            float bestD = maxDist;
+            bestD = maxDist;
             foreach (var b in Boat.All)
             {
                 if (b == null) continue;
@@ -177,7 +186,12 @@ namespace Salento.Core
         Vector3 m_smoothPivot;
         bool m_hasPivot;
         float m_reverseTimer;
+        float m_dist = -1f;
         Camera m_cam;
+        static readonly RaycastHit[] s_hits = new RaycastHit[16];
+
+        /// <summary>Il clic che ha bloccato il mouse non deve anche sparare: resta vero finché il tasto non si rilascia.</summary>
+        public static bool SwallowClick;
 
         void LateUpdate()
         {
@@ -189,7 +203,11 @@ namespace Salento.Core
             }
             else
             {
-                if (Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Locked;
+                if (Input.GetMouseButtonDown(0) && Cursor.lockState != CursorLockMode.Locked)
+                {
+                    Cursor.lockState = CursorLockMode.Locked;
+                    SwallowClick = true;
+                }
                 if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = CursorLockMode.Locked != Cursor.lockState;
             }
@@ -201,7 +219,7 @@ namespace Salento.Core
             bool inCraft = car != null || boat != null;
             Transform target = car != null ? car.transform : (boat != null ? boat.transform : ped.transform);
 
-            if (car != null && !PlayerController.UiOpen && Input.GetKeyDown(KeyCode.V))
+            if (inCraft && !PlayerController.UiOpen && Input.GetKeyDown(KeyCode.V))
                 m_carCamMode = (m_carCamMode + 1) % 3;
 
             if (!PlayerController.UiOpen && Cursor.lockState == CursorLockMode.Locked)
@@ -235,13 +253,22 @@ namespace Salento.Core
                 m_pitch = Mathf.Lerp(m_pitch, targetPitch, Time.deltaTime * 3.5f);
             }
 
-            bool aiming = !inCraft && !ped.IsSwimming && !PlayerController.UiOpen && Input.GetMouseButton(1);
+            // zoom di mira solo con armi da fuoco, mai da morto
+            bool aiming = !inCraft && !ped.IsSwimming && !ped.IsDead && !PlayerController.UiOpen
+                && Input.GetMouseButton(1) && Weapons.IsFirearm(ped.Weapon);
             float activeYaw = lookBack ? m_yaw + 180f : m_yaw;
             Quaternion rot = Quaternion.Euler(m_pitch, activeYaw, 0);
 
             float carHeight = car != null ? Mathf.Clamp(car.BodySize.y * 0.85f + 0.55f, 1.45f, 3.1f) : 1.8f;
-            Vector3 desiredPivot = target.position + Vector3.up * (boat != null ? 2.1f : (car != null ? carHeight : 1.58f))
-                + (aiming ? rot * (Vector3.right * 0.45f) : Vector3.zero);
+            Vector3 desiredPivot = target.position + Vector3.up * (boat != null ? 2.1f : (car != null ? carHeight : 1.58f));
+            if (aiming)
+            {
+                // spalla destra, ma senza entrare nel muro accanto
+                Vector3 side = rot * Vector3.right;
+                float off = 0.45f;
+                if (NearestHit(desiredPivot, 0.2f, side, off, target.root, out float hd)) off = Mathf.Max(0f, hd - 0.05f);
+                desiredPivot += side * off;
+            }
             if (!m_hasPivot || Vector3.SqrMagnitude(desiredPivot - m_smoothPivot) > 64f)
             {
                 m_smoothPivot = desiredPivot;
@@ -256,11 +283,11 @@ namespace Salento.Core
 
             // Distanza proporzionata alla lunghezza reale del mezzo (Vespa ravvicinata, bus ampio) + tasto V
             float dist;
-            if (boat != null) dist = 10.5f;
+            float modeMult = m_carCamMode == 1 ? 0.78f : (m_carCamMode == 2 ? 1.25f : 1.0f);
+            if (boat != null) dist = 10.5f * modeMult;
             else if (car != null)
             {
                 float baseDist = Mathf.Clamp(car.BodySize.z * 1.32f + 1.15f, 4.8f, 13.5f);
-                float modeMult = m_carCamMode == 1 ? 0.78f : (m_carCamMode == 2 ? 1.25f : 1.0f);
                 dist = baseDist * modeMult + Mathf.Clamp(Mathf.Abs(craftSpeed) * 0.035f, 0f, 1.2f);
             }
             else dist = aiming ? 2.6f : distanceOnFoot;
@@ -273,10 +300,31 @@ namespace Salento.Core
             }
 
             Vector3 back = rot * Vector3.back;
-            if (Physics.SphereCast(m_smoothPivot, 0.25f, back, out var hit, dist, ~0, QueryTriggerInteraction.Ignore)
-                && hit.collider.transform.root != target.root)
-                dist = Mathf.Max(0.8f, hit.distance);
-            transform.SetPositionAndRotation(m_smoothPivot + back * dist, rot);
+            // si avvicina di colpo davanti a un muro (mai attraverso), si allontana con calma
+            if (m_dist < 0f) m_dist = dist;
+            else m_dist = Mathf.Lerp(m_dist, dist, 1f - Mathf.Exp(-5f * Time.deltaTime));
+            if (NearestHit(m_smoothPivot, 0.25f, back, m_dist, target.root, out float wall))
+                m_dist = Mathf.Max(0.8f, wall);
+            Vector3 pos = m_smoothPivot + back * m_dist;
+            // nuotando o in barca la telecamera non va sott'acqua
+            if ((ped.IsSwimming || boat != null) && pos.y < Boat.WaterY + 0.4f) pos.y = Boat.WaterY + 0.4f;
+            transform.SetPositionAndRotation(pos, rot);
+        }
+
+        /// <summary>Primo ostacolo lungo dir che non sia il giocatore o il suo mezzo (SphereCast si fermerebbe su di loro).</summary>
+        static bool NearestHit(Vector3 from, float radius, Vector3 dir, float maxDist, Transform ignoreRoot, out float dist)
+        {
+            dist = maxDist;
+            bool found = false;
+            int n = Physics.SphereCastNonAlloc(from, radius, dir, s_hits, maxDist, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var root = s_hits[i].collider.transform.root;
+                if (root == ignoreRoot || s_hits[i].collider.GetComponentInParent<Ped>() != null) continue;
+                if (s_hits[i].distance <= 0f) continue;   // già dentro all'inizio del lancio
+                if (s_hits[i].distance < dist) { dist = s_hits[i].distance; found = true; }
+            }
+            return found;
         }
     }
 }
