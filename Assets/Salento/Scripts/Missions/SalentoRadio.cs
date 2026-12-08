@@ -189,8 +189,8 @@ namespace Salento.Missions
             if (PlayerController.UiOpen || MissionHUD.IsShowingDialogue) return;
             InitStyles();
 
-            // Posizionato in basso a sinistra sopra la minimappa: ZERO sovrapposizioni con Obiettivo o Taglie!
-            float baseY = Screen.height - 355f;
+            // Posizionato in basso a sinistra sopra la minimappa e sopra l'orologio: ZERO sovrapposizioni HUD!
+            float baseY = Screen.height - 388f;
             if (Time.time < m_bannerUntil)
                 Shadow(new Rect(16, baseY, 420, 26), $"♫  {s_stations[m_station]}", m_stationStyle);
 
