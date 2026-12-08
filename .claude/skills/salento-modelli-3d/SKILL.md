@@ -107,6 +107,9 @@ B5=<scratchpad>/tools/blender-5.3.0-windows-x64/blender.exe   # Blender 5.3 port
 ## Texture dei monumenti in Unity
 
 - Unity non usa le immagini messe dentro l'FBX: cerca la texture **per nome del file** in `Assets/Salento/Resources/Salento/Textures/`. Se un monumento usa una texture nuova (es. `coppi.png`), copiala anche lì, altrimenti in gioco quella parte esce grigia.
+- L'FBX porta la texture solo se l'Image Texture è collegata **direttamente** al Base Color. Nodi in mezzo (AO, Mix per tinte) → in Unity il modello esce tutto bianco anche se il render Blender è perfetto. `galatina_santa_caterina.py` ricollega le texture prima di `esporta()` e poi ripristina i nodi: copia quel blocco. Controlla sempre con le foto in gioco, non solo col render.
+- Facciate da foto prese di sbieco: raddrizzale con un'omografia (4 spigoli di un rettangolo vero + un cerchio, es. il rosone, che deve venire tondo), vedi `_genera_facciata_intera` in `galatina_santa_caterina.py`. Le parti su un altro piano (pilastri, fianchi visibili) restano storte: correggile a mano. Misura altezze vere dalla foto raddrizzata e confrontale con l'interno prima di costruire.
+- Foto proiettate su pareti spesse (`uv_planare_x/y`): le facce di taglio (sottarchi, fianchi dei pilastri) vanno su un altro materiale, se no la foto si stira a righe (vedi `_lati_a_parte`).
 - Alberi dei paesi: `Tools/modelli/alberi_citta.py` (pino_1-2, leccio_1-2, palma_1). Vetrine dei negozi: `Tools/modelli/vetrine.py` (vetrina_1-2). Le parti con il nome che comincia per `vetro` diventano vetro trasparente.
 - Con `box()` di `_comune.py` l'origine dell'oggetto è nell'origine del mondo: per inclinare un pezzo usa `o.data.transform(Matrix.Translation(c) @ Matrix.Rotation(...))`, non `rotation_euler`.
 

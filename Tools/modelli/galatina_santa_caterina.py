@@ -109,6 +109,46 @@ def _genera_pietra_scura_e_normali():
 
 _genera_pietra_scura_e_normali()
 
+# ---------------------------------------------------------------- materiali della facciata dalle foto (solo materiali)
+# La facciata è un modello 3D: dalle foto frontali di Commons si prendono solo i MATERIALI, cioè le fasce
+# scolpite degli stipiti del portale maggiore e un pezzo di muro in conci. Ogni ritaglio è ripetuto a specchio,
+# così si ripete senza giunture. Foto: "Galatina - Santa Caterina d'Alessandria - 01.jpg" (vedi LEGGIMI).
+FOTO_PORTALE = os.path.join(RADICE, "Tools", "ref_models", "santa_caterina", "Galatina_-_Santa_Caterina_d_Alessandria_-_01.jpg")
+
+
+def _genera_texture_facciata():
+    uscite = {"sc_fregio.jpg": ((367, 1360, 430, 1900), "v"),      # fascia a girali (stipite sinistro)
+              "sc_fregio2.jpg": ((242, 1360, 292, 1900), "v"),     # fascia a foglie
+              "sc_conci.jpg": ((20, 20, 240, 300), "vh")}          # muro in conci sopra il marcapiano
+    if all(os.path.exists(os.path.join(CARTELLA_TEXTURE, n)) for n in uscite):
+        return
+    img = bpy.data.images.load(FOTO_PORTALE, check_existing=False)
+    w, h = img.size
+    a = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(a)
+    bpy.data.images.remove(img)
+    a = a.reshape(h, w, 4)[::-1, :, :3]                       # righe dall'alto
+    k = w / 1280.0                                             # misure prese sulla versione larga 1280
+    for nome, ((x0, y0, x1, y1), specchio) in uscite.items():
+        t = a[int(y0 * k):int(y1 * k), int(x0 * k):int(x1 * k)]
+        if "v" in specchio:
+            t = np.concatenate([t, t[::-1]], 0)
+        if "h" in specchio:
+            t = np.concatenate([t, t[:, ::-1]], 1)
+        H, W = t.shape[:2]
+        out = bpy.data.images.new(nome, W, H, alpha=False)
+        px = np.ones((H, W, 4), np.float32)
+        px[..., :3] = t[::-1]
+        out.pixels.foreach_set(px.ravel())
+        out.file_format = "JPEG"
+        for d in (os.path.join(CARTELLA_TEXTURE, nome), os.path.join(CARTELLA_TEX_UNITY, nome)):
+            out.filepath_raw = d
+            out.save()
+        bpy.data.images.remove(out)
+
+
+_genera_texture_facciata()
+
 
 def mat_rilievo(nome, file_texture, ruv_min=0.72, ruv_max=0.95, forza_norm=0.8, ao_forza=0.45, ao_dist=2.2, tinta=None):
     """Materiale PBR con texture, normal map reale, rugosità variabile e Ambient Occlusion nelle cavità."""
@@ -186,9 +226,9 @@ def mat_rilievo(nome, file_texture, ruv_min=0.72, ruv_max=0.95, forza_norm=0.8, 
 P = mat_rilievo("pietra_leccese", "pietra_leccese.png", 0.74, 0.96, forza_norm=0.95, ao_forza=0.52, ao_dist=2.6)
 S = mat_rilievo("sc_pietra_scura", "sc_pietra_scura.jpg", 0.70, 0.95, forza_norm=1.05, ao_forza=0.55, ao_dist=2.2)
 INT_FAC = mat_rilievo("sc_intonaco_facciata", "sc_intonaco_facciata.jpg", 0.76, 0.94, forza_norm=0.55, ao_forza=0.48, ao_dist=2.5)
-FAC_CENT = mat_rilievo("sc_facciata_portale", "sc_facciata_portale.jpg", 0.72, 0.94, forza_norm=0.90, ao_forza=0.35, ao_dist=1.6)
-PORTA_SX = mat_rilievo("sc_porta_sx", "sc_porta_sx.jpg", 0.72, 0.94, forza_norm=0.85, ao_forza=0.30, ao_dist=1.4)
-PORTA_DX = mat_rilievo("sc_porta_dx", "sc_porta_dx.jpg", 0.72, 0.94, forza_norm=0.85, ao_forza=0.30, ao_dist=1.4)
+FREGIO = mat_rilievo("sc_fregio", "sc_fregio.jpg", 0.72, 0.94, forza_norm=1.1, ao_forza=0.5, ao_dist=1.2)
+FREGIO2 = mat_rilievo("sc_fregio2", "sc_fregio2.jpg", 0.72, 0.94, forza_norm=1.1, ao_forza=0.5, ao_dist=1.2)
+CONCI_M = mat_rilievo("sc_conci", "sc_conci.jpg", 0.74, 0.95, forza_norm=0.9, ao_forza=0.45, ao_dist=2.0)
 O = OMBRA()
 
 # Affreschi coerenti dell'intera basilica
@@ -235,8 +275,8 @@ Y_INT_F, Y_INT_B = YF - T, YB + T      # +19.6 .. -19.6 (interno 39.2 m)
 L_INT = Y_INT_F - Y_INT_B
 
 XC, XI, XO = 4.5, 9.5, 14.0
+SCALA_Z = 0.8                          # abbassamento dell'interno (vedi "interno abbassato")
 HC, HI, HO = 17.0, 10.2, 7.5
-H_FAC_C = 18.0
 
 BAY_LEN = L_INT / 3.0                  # 13.067 m ciascuna (1=Apocalisse, 2=Genesi, 3=Nuovo Testamento)
 BAYS_Y = [(Y_INT_F - (i + 1) * BAY_LEN, Y_INT_F - i * BAY_LEN) for i in range(3)]
@@ -245,7 +285,39 @@ PIERS_Y = [Y_INT_F - BAY_LEN, Y_INT_F - 2 * BAY_LEN]
 
 
 # ---------------------------------------------------------------- utilità UV e geometria scolpita
-def uv_planare_y(obj, x0, x1, z0, z1, v0=0.0, v1=1.0, inverti_u=False):
+def _lati_a_parte(obj, bm, uv, asse, mat_lati, metri=1.5, fronte=None, zona=None):
+    """
+    Le facce di taglio (spessore, sottarchi dei tagli ad arco, fianchi dei pilastri) non guardano l'asse della
+    proiezione: con la foto proiettata diventerebbero righe stirate. Prendono mat_lati con UV a cubo, oppure
+    (zona = u0, v0, u1, v1) un riquadro della stessa texture steso su ogni faccia: muro vero della stessa foto.
+    """
+    if mat_lati is None:
+        return
+    mats = obj.data.materials
+    if mat_lati.name not in [m.name for m in mats if m]:
+        mats.append(mat_lati)
+    idx = [m.name if m else "" for m in mats].index(mat_lati.name)
+    rot = obj.matrix_world.to_3x3()
+    for f in bm.faces:
+        n = rot @ f.normal
+        if (n[asse] * fronte if fronte else abs(n[asse])) >= 0.5:
+            continue
+        f.material_index = idx
+        a, b = (1, 2) if abs(n.x) >= max(abs(n.y), abs(n.z)) else ((0, 2) if abs(n.y) >= abs(n.z) else (0, 1))
+        cos = [obj.matrix_world @ loop.vert.co for loop in f.loops]
+        if zona:
+            amin, amax = min(c[a] for c in cos), max(c[a] for c in cos)
+            bmin, bmax = min(c[b] for c in cos), max(c[b] for c in cos)
+        for loop, co in zip(f.loops, cos):
+            if zona:
+                ta = (co[a] - amin) / max(amax - amin, 1e-4)
+                tb = (co[b] - bmin) / max(bmax - bmin, 1e-4)
+                loop[uv].uv = (zona[0] + ta * (zona[2] - zona[0]), zona[1] + tb * (zona[3] - zona[1]))
+            else:
+                loop[uv].uv = (co[a] / metri, co[b] / metri)
+
+
+def uv_planare_y(obj, x0, x1, z0, z1, v0=0.0, v1=1.0, inverti_u=False, mat_lati=None, fronte=None, zona=None):
     x0, x1 = min(x0, x1), max(x0, x1)
     bm = bmesh.new()
     bm.from_mesh(obj.data)
@@ -259,12 +331,13 @@ def uv_planare_y(obj, x0, x1, z0, z1, v0=0.0, v1=1.0, inverti_u=False):
                 u = 1.0 - u
             v = v0 + (co.z - z0) / dz * (v1 - v0)
             loop[uv].uv = (min(max(u, 0.0), 1.0), min(max(v, 0.0), 1.0))
+    _lati_a_parte(obj, bm, uv, 1, mat_lati or SOTTARCO, fronte=fronte, zona=zona)
     bm.to_mesh(obj.data)
     bm.free()
     return obj
 
 
-def uv_planare_x(obj, y0, y1, z0, z1, inverti_u=False, rep_u=1.0):
+def uv_planare_x(obj, y0, y1, z0, z1, inverti_u=False, rep_u=1.0, mat_lati=None):
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     uv = bm.loops.layers.uv.verify()
@@ -277,6 +350,7 @@ def uv_planare_x(obj, y0, y1, z0, z1, inverti_u=False, rep_u=1.0):
                 u = rep_u - u
             v = (co.z - z0) / dz
             loop[uv].uv = (u if rep_u > 1.0 else min(max(u, 0.0), 1.0), min(max(v, 0.0), 1.0))
+    _lati_a_parte(obj, bm, uv, 0, mat_lati or SOTTARCO)
     bm.to_mesh(obj.data)
     bm.free()
     return obj
@@ -657,173 +731,227 @@ for sx in (-1, 1):
         mat_pala_lat = PRESB_S if (idx_b + (1 if sx > 0 else 0)) % 2 == 0 else PRESB_D
         altare_laterale(f"altare_lat_{sx}_{idx_b}", sx * (XO - T - 0.06), y, -sx, mat_pala_lat)
 
-# ---------------------------------------------------------------- facciata tripartita (rilievi 3D + portoni aperti)
-W_FAC_C = 2 * (XC + 0.8)               # 10.6 m
-X_FAC_C = W_FAC_C / 2                  # 5.3 m
-PORTA_W, PORTA_H = 3.3, 5.1
+# ---------------------------------------------------------------- facciata 3D (misure dalle foto frontali, simmetrica)
+# Tutto è modellato: muro basso intonacato, corpo centrale alto in conci, cornici, archetti pensili, pilastri,
+# protiro su leoni e colonne, archivolti a fasce scolpite, rosone tondo a 12 petali, portali laterali, oculi.
+# Le misure vengono dalle foto frontali e dalla foto intera raddrizzata, ma il disegno è dritto e simmetrico.
+# x modello: + a SINISTRA di chi guarda la facciata (che guarda +Y). La facciata non segue SCALA_Z.
+PORTA_W, PORTA_H = 2.5, 4.0
+Z_MARC = 8.95                       # marcapiano
+Y_ALTO = YF - 0.25                  # il corpo centrale alto è arretrato: il muro basso ne nasconde il piede
 
-facciata = box("facciata_centrale", (0, YF - T / 2, 0), (W_FAC_C, T, H_FAC_C), INT_FAC)
-sottrai(facciata, box("taglio_porta_muro", (0, YF - T / 2, -0.1), (PORTA_W, T + 1.0, PORTA_H + 0.1), O))
-uv_cubo(facciata, 3.0)
 
-fac_foto = box("facciata_foto_centrale", (0, YF + 0.03, 0), (W_FAC_C, 0.05, H_FAC_C), FAC_CENT)
-sottrai(fac_foto, box("taglio_porta_foto", (0, YF + 0.03, -0.1), (PORTA_W, 0.6, PORTA_H + 0.1), O))
-uv_planare_y(fac_foto, -X_FAC_C, X_FAC_C, 0.0, H_FAC_C, v0=0.075, v1=1.0, inverti_u=True)
+def estrudi_xz(nome, pts, y0, y1, mat):
+    """Poligono nel piano XZ estruso da y0 a y1 (riusa falda)."""
+    return falda(nome, pts, y0, y1, mat)
 
-# Controfacciata affrescata interna (ripulita in basso con zoccolo trecentesco!)
+
+def specchia(mezza):
+    return [(x, z) for x, z in reversed(mezza)] + [(-x, z) for x, z in mezza[1:]]
+
+
+def uv_fascia(obj, cx, cz, r_in, r_out, verticale=False):
+    """Fascia scolpita: u attraverso la fascia, v lungo l'arco (o lungo z) con le proporzioni della texture."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    uv = bm.loops.layers.uv.verify()
+    larg = max(r_out - r_in, 1e-3)
+    img = obj.data.materials[0].node_tree.nodes["Image Texture"].image
+    passo = larg * img.size[1] / img.size[0]
+    rm = (r_in + r_out) / 2
+    for f in bm.faces:
+        cos = [obj.matrix_world @ lp.vert.co for lp in f.loops]
+        if verticale:
+            for lp, co in zip(f.loops, cos):
+                lp[uv].uv = ((abs(co.x - cx) - r_in) / larg, co.z / passo)
+            continue
+        ang = [math.atan2(co.z - cz, co.x - cx) for co in cos]
+        if max(ang) - min(ang) > math.pi:
+            ang = [x + 2 * math.pi if x < 0 else x for x in ang]
+        for lp, co, an in zip(f.loops, cos, ang):
+            r = math.hypot(co.x - cx, co.z - cz)
+            lp[uv].uv = ((r - r_in) / larg, an * rm / passo)
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
+def ghiera(nome, cx, cz, r_in, r_out, y_fronte, prof, mat, ang0=0.0, ang1=math.pi, lati=24):
+    o = anello_3d(nome, (cx, y_fronte - prof / 2, cz), r_in, r_out, prof, mat, lati=lati, ang0=ang0, ang1=ang1)
+    return uv_fascia(o, cx, cz, r_in, r_out) if mat in (FREGIO, FREGIO2) else o
+
+
+def portale(nome, cx, z_imp, fasce, y_muro, porta_w, porta_h, lunetta_mat):
+    """Portale strombato: fasce concentriche (r_in, r_out, sporgenza, materiale) ad arco + stipiti fino a terra."""
+    for i, (r0, r1, sp, mat) in enumerate(fasce):
+        ghiera(f"{nome}_arco{i}", cx, z_imp, r0, r1, y_muro + sp, sp + 0.05, mat)
+        for s in (-1, 1):
+            o = box(f"{nome}_stipite{i}", (cx + s * (r0 + r1) / 2, y_muro + sp / 2 - 0.025, 0), (r1 - r0, sp + 0.05, z_imp), mat)
+            if mat in (FREGIO, FREGIO2):
+                uv_fascia(o, cx, 0, r0, r1, verticale=True)
+    r_l = fasce[0][0]
+    # lunetta intonacata e architrave sopra la porta
+    uv_cubo(anello_3d(f"{nome}_lunetta", (cx, y_muro + 0.01, z_imp), 0.001, r_l, 0.04, lunetta_mat, lati=20, ang0=0, ang1=math.pi), 3.0)
+    uv_cubo(box(f"{nome}_lunetta_piede", (cx, y_muro + 0.01, porta_h), (2 * r_l, 0.04, z_imp - porta_h), lunetta_mat), 3.0)
+    box(f"{nome}_architrave", (cx, y_muro + 0.06, porta_h), (porta_w + 0.2, 0.14, min(0.45, z_imp - porta_h)), P)
+
+
+# --- muro basso (z <= marcapiano, con i timpanetti delle navate laterali), intonacato
+BASSO = [(0.0, Z_MARC), (6.95, Z_MARC), (8.5, 10.4), (10.1, Z_MARC), (14.1, Z_MARC), (14.1, 0.0)]
+muro_basso = estrudi_xz("fac_muro_basso", specchia(BASSO), YF - T, YF, INT_FAC)
+sottrai(muro_basso, box("taglio_porta", (0, YF - T / 2, -0.1), (PORTA_W, T + 1.0, PORTA_H + 0.1), O))
+uv_cubo(muro_basso, 3.0)
+# --- corpo centrale alto in conci, arretrato, con i due pilastri d'angolo
+ALTO = [(0.0, 18.4), (5.35, 14.0), (5.35, Z_MARC - 0.3)]
+uv_cubo(estrudi_xz("fac_muro_alto", specchia(ALTO), YF - T, Y_ALTO, CONCI_M), 2.4)
+for s in (-1, 1):
+    uv_cubo(box("fac_pilastro", (s * 5.78, YF - T / 2 - 0.1, Z_MARC - 0.3), (0.85, T, 13.3 - Z_MARC + 0.3), CONCI_M), 2.4)
+    box("fac_pilastro_cimasa", (s * 5.78, YF - T / 2 - 0.05, 13.3), (1.0, T + 0.2, 0.22), P)
+    # colonnine libere ai fianchi del timpano (sopra le navatelle) con capitello
+    cilindro("fac_colonnina", (s * 6.62, YF - 0.55, Z_MARC), 0.24, 4.0, P, lati=12)
+    box("fac_colonnina_cap", (s * 6.62, YF - 0.55, Z_MARC + 4.0), (0.62, 0.62, 0.3), P)
+    # statue sugli angoli del timpano
+    cilindro("fac_statua", (s * 5.6, YF - 0.3, 13.52), 0.2, 0.75, P, lati=10, raggio_alto=0.14)
+    sfera("fac_statua_testa", (s * 5.6, YF - 0.3, 14.4), 0.13, P, anelli=5, segmenti=8)
+
+# --- cornici: marcapiano, falde del timpano centrale e dei timpanetti, gronde delle ali
+box("fac_marcapiano", (0, YF + 0.06, Z_MARC - 0.18), (12.6, 0.3, 0.22), P)
+for s in (-1, 1):
+    box("fac_cornice_ala", (s * 12.1, YF + 0.06, Z_MARC - 0.18), (4.1, 0.3, 0.22), P)
+    for (xa, za), (xb, zb), y0, y1 in (((0.0, 18.55), (5.55, 14.0), YF - T - 0.1, Y_ALTO + 0.28),
+                                       ((6.85, Z_MARC), (8.5, 10.55), YF - 0.4, YF + 0.22),
+                                       ((8.5, 10.55), (10.2, Z_MARC), YF - 0.4, YF + 0.22)):
+        estrudi_xz("fac_cornice_falda", [(s * xa, za), (s * xb, zb), (s * xb, zb - 0.26), (s * xa, za - 0.26)], y0, y1, P)
+    # archetti pensili a gradini sotto le falde e sotto la gronda delle ali
+    for k in range(7):
+        x = 0.55 + k * 0.72
+        archetto_pensile_3d(f"fac_arch_c{s}_{k}", (s * x, Y_ALTO + 0.1, 18.4 - x * 4.4 / 5.35 - 0.85), 0.62, 0.2, P)
+    for x in (7.45, 7.95, 9.05, 9.55):
+        archetto_pensile_3d(f"fac_arch_t{s}_{x}", (s * x, YF + 0.1, 10.4 - abs(x - 8.5) * 0.93 - 0.85), 0.5, 0.2, P)
+    for k in range(6):
+        archetto_pensile_3d(f"fac_arch_a{s}_{k}", (s * (10.45 + k * 0.68), YF + 0.1, Z_MARC - 0.95), 0.58, 0.2, P)
+box("croce", (0, YF - T / 2, 18.3), (0.2, 0.2, 1.5), S)
+box("croce_braccio", (0, YF - T / 2, 19.2), (0.8, 0.2, 0.2), S)
+
+# --- ROSONE tondo a 12 petali (centro a 10.07 m; il piede finisce dietro il muro basso)
+ZR = 10.07
+VETRO_F = materiale("vetro_facciata", srgb(78, 88, 102), 0.18)   # da fuori il vetro è grigio, non luminoso
+YR = Y_ALTO
+anello_3d("fac_rosone_vetro", (0, YR + 0.01, ZR), 0.001, 1.52, 0.02, VETRO_F, lati=36)
+ghiera("fac_rosone_telaio", 0, ZR, 1.46, 1.6, YR + 0.14, 0.14, P, 0, 2 * math.pi, lati=40)
+ghiera("fac_rosone_fascia1", 0, ZR, 1.6, 1.84, YR + 0.19, 0.19, FREGIO, 0, 2 * math.pi, lati=40)
+ghiera("fac_rosone_fascia2", 0, ZR, 1.84, 2.08, YR + 0.24, 0.24, FREGIO2, 0, 2 * math.pi, lati=40)
+ghiera("fac_rosone_cappa", 0, ZR, 2.2, 2.42, YR + 0.36, 0.3, FREGIO, math.radians(15), math.radians(165), lati=24)
+for s in (-1, 1):
+    box("fac_rosone_mensola", (s * 2.31, YR + 0.2, ZR + 0.42), (0.34, 0.38, 0.3), P)
+anello_3d("fac_rosone_mozzo", (0, YR + 0.1, ZR), 0.19, 0.31, 0.2, P, lati=20)
+for i in range(12):
+    a = math.radians(i * 30)
+    c, sn = math.cos(a), math.sin(a)
+    q = (-sn * 0.055, c * 0.055)
+    p0, p1 = (0.3 * c, ZR + 0.3 * sn), (1.47 * c, ZR + 1.47 * sn)
+    estrudi_xz("fac_rosone_raggio", [(p0[0] + q[0], p0[1] + q[1]), (p1[0] + q[0], p1[1] + q[1]),
+                                     (p1[0] - q[0], p1[1] - q[1]), (p0[0] - q[0], p0[1] - q[1])], YR + 0.01, YR + 0.17, P)
+    b = a + math.radians(15)                       # petalo fra due raggi, punta tonda
+    anello_3d("fac_rosone_petalo", (1.17 * math.cos(b), YR + 0.09, ZR + 1.17 * math.sin(b)), 0.22, 0.3, 0.16, P,
+              lati=8, ang0=b - math.pi / 2, ang1=b + math.pi / 2)
+
+# --- portale maggiore: 4 fasce scolpite strombate, lunetta, architrave con Cristo e 12 apostoli
+Z_IMP = 5.2
+portale("fac_portale", 0, Z_IMP, [(1.3, 1.62, 0.1, FREGIO), (1.62, 1.95, 0.2, FREGIO2), (1.95, 2.3, 0.3, FREGIO),
+                                  (2.3, 2.67, 0.4, FREGIO2)], YF, PORTA_W, PORTA_H, INT_FAC)
+box("fac_fregio_apostoli", (0, YF + 0.06, PORTA_H + 0.2), (2.68, 0.2, 0.68), P)
+for i in range(13):
+    x = (i - 6) * 0.2
+    alto = 0.62 if i == 6 else 0.5
+    box("fac_apostolo", (x, YF + 0.2, PORTA_H + 0.24), (0.15 if i != 6 else 0.22, 0.1, alto - 0.1), P)
+    sfera("fac_apostolo_testa", (x, YF + 0.21, PORTA_H + 0.18 + alto), 0.055 if i != 6 else 0.075, P, anelli=4, segmenti=6)
+box("fac_lunetta_cornice", (0, YF + 0.03, PORTA_H + 0.88), (2.8, 0.12, 0.1), P)
+
+# --- protiro: cornice a timpano su capitelli, colonne su leoni stilofori, grifi sui capitelli
+ARCO_P = [(2.95 * math.cos(math.radians(a)), Z_IMP + 0.18 + 2.95 * math.sin(math.radians(a))) for a in range(0, 181, 12)]
+cornice_protiro = [(3.3, Z_IMP + 0.18), (3.3, 7.18), (0.0, 9.13), (-3.3, 7.18), (-3.3, Z_IMP + 0.18)] + ARCO_P[::-1]
+estrudi_xz("fac_protiro", cornice_protiro, YF, YF + 0.6, P)
+for s in (-1, 1):
+    estrudi_xz("fac_protiro_falda", [(0.0, 9.3), (s * 3.55, 7.2), (s * 3.55, 6.98), (0.0, 9.06)], YF, YF + 0.75, P)
+    for k in range(1, 9):
+        x = k * 0.37
+        sfera("fac_protiro_bugna", (s * x, YF + 0.66, 9.13 - x * 1.95 / 3.3 - 0.1), 0.07, P, anelli=4, segmenti=6)
+    leone_stiloforo_3d(f"fac_leone_{s}", (s * 2.88, YF + 0.95, 0), P, scala=1.0)
+    box("fac_leone_base", (s * 2.88, YF + 0.95, 0.64), (0.5, 0.5, 0.31), P)
+    cilindro("fac_colonna_protiro", (s * 2.88, YF + 0.95, 0.95), 0.18, 3.75, P, lati=14)
+    box("fac_capitello", (s * 2.88, YF + 0.95, 4.7), (0.48, 0.48, 0.5), P)
+    box("fac_abaco", (s * 2.88, YF + 0.9, 5.2), (0.7, 0.9, 0.18), P)
+    # grifo accucciato sull'abaco, davanti alla cornice
+    box("fac_grifo_corpo", (s * 2.88, YF + 1.0, 5.38), (0.3, 0.5, 0.36), P)
+    sfera("fac_grifo_petto", (s * 2.88, YF + 1.18, 5.78), 0.17, P, anelli=5, segmenti=8)
+    sfera("fac_grifo_testa", (s * 2.88, YF + 1.25, 6.02), 0.11, P, anelli=4, segmenti=8)
+    for d in (-1, 1):
+        box("fac_grifo_ala", (s * 2.88 + d * 0.16, YF + 0.95, 5.55), (0.05, 0.4, 0.45), P)
+    # nicchie cieche ai lati del protiro
+    for d in (3.13, 3.72):
+        box("fac_nicchia_lesena", (s * d, YF + 0.03, 0.15), (0.1, 0.06, 4.0), P)
+    ghiera(f"fac_nicchia_arco{s}", s * 3.425, 4.15, 0.25, 0.35, YF + 0.06, 0.06, P, lati=8)
+
+# --- portali laterali (centro 6.85 m): 2 fasce scolpite, architrave con iscrizione, lunetta; porte chiuse
+for s in (-1, 1):
+    cx = s * 6.85
+    portale(f"fac_portale_lat{s}", cx, 3.89, [(0.79, 1.07, 0.12, FREGIO2), (1.07, 1.35, 0.22, FREGIO)], YF, 1.55, 2.95, INT_FAC)
+    box("fac_porta_lat", (cx, YF + 0.02, 0), (1.55, 0.06, 2.95), LEGNO_SCURO)
+    for r in range(3):
+        for c in (-1, 1):
+            box("fac_porta_lat_cassetto", (cx + c * 0.38, YF + 0.05, 0.3 + r * 0.88), (0.6, 0.04, 0.7), LEGNO_P)
+    box("fac_soglia_lat", (cx, YF + 0.35, 0), (3.0, 0.7, 0.12), S)
+
+FORO = materiale("foro_scuro", srgb(28, 26, 30))
+# --- oculi: rosetta traforata sopra il portale di sinistra, vetro semplice a destra, finestre tonde sulle ali
+for cx, cz, r_v, r_c, traforo in ((6.75, 6.15, 0.46, 0.72, True), (-6.75, 6.0, 0.42, 0.62, False),
+                                  (10.5, 6.1, 0.5, 0.75, False), (-10.5, 6.1, 0.5, 0.75, False)):
+    ghiera(f"fac_oculo{cx}", cx, cz, r_v, r_c, YF + 0.16, 0.16, FREGIO2, 0, 2 * math.pi, lati=24)
+    if traforo:
+        anello_3d("fac_oculo_disco", (cx, YF + 0.05, cz), 0.001, r_v, 0.06, P, lati=20)
+        for i in range(9):
+            rr, aa = (0.0, 0.0) if i == 8 else (0.27, i * math.pi / 4)
+            anello_3d("fac_oculo_foro", (cx + rr * math.cos(aa), YF + 0.081, cz + rr * math.sin(aa)), 0.001, 0.075, 0.01, FORO, lati=10)
+    else:
+        anello_3d("fac_oculo_vetro", (cx, YF + 0.01, cz), 0.001, r_v, 0.02, VETRO_F, lati=20)
+        for a in (0, math.pi / 2):
+            q = (math.cos(a) * r_v, math.sin(a) * r_v)
+            estrudi_xz("fac_oculo_grata", [(cx - q[0] - 0.02, cz - q[1]), (cx + q[0] - 0.02, cz + q[1]),
+                                           (cx + q[0] + 0.02, cz + q[1]), (cx - q[0] + 0.02, cz - q[1])], YF + 0.01, YF + 0.05, FERRO_B)
+
+
+# Controfacciata affrescata interna (il taglio della porta è alto PORTA_H dopo l'abbassamento)
 fod_contro = box("fodera_controfacciata", (0, Y_INT_F - 0.03, 0), (2 * XC - 0.1, 0.06, HC), CONTROFAC)
-sottrai(fod_contro, box("taglio_porta_int", (0, Y_INT_F - 0.03, -0.1), (PORTA_W, 0.6, PORTA_H + 0.1), O))
+sottrai(fod_contro, box("taglio_porta_int", (0, Y_INT_F - 0.03, -0.1), (PORTA_W, 0.6, PORTA_H / SCALA_Z + 0.1), O))
 uv_planare_y(fod_contro, -(XC - 0.05), XC - 0.05, 0.0, HC, v0=0.0, v1=1.0, inverti_u=False)
 
-# Sagrato a 3 gradini larghi davanti alla facciata + stipiti del passaggio
+# Sagrato a gradini davanti alla porta maggiore + stipiti e architrave del passaggio
 for g in range(3):
-    box(f"sagrato_{g}", (0, YF + 0.60 + g * 0.42, 0.0), (W_FAC_C + 1.8 + g * 0.7, 0.48, 0.15 * (3 - g) / 2.2), S)
+    box(f"sagrato_{g}", (0, YF + 0.60 + g * 0.42, 0.0), (9.0 + g * 0.7, 0.48, 0.15 * (3 - g) / 2.2), S)
 for sx in (-1, 1):
-    box("stipite_portale", (sx * (PORTA_W / 2 + 0.08), YF - T / 2, 0), (0.18, T + 0.14, PORTA_H), S)
-box("architrave_passaggio", (0, YF - T / 2, PORTA_H), (PORTA_W + 0.36, T + 0.14, 0.20), S)
+    box("stipite_portale", (sx * (PORTA_W / 2 + 0.08), YF - T / 2, 0), (0.18, T - 0.1, PORTA_H), S)
+box("architrave_passaggio", (0, YF - T / 2, PORTA_H), (PORTA_W + 0.36, T - 0.1, 0.20), S)
 
-# PORTONI LIGNEI A CASSETTONI APERTI VERSO L'INTERNO (danno profondità vera al varco d'ingresso!)
+# Portoni lignei a cassettoni aperti verso l'interno
 for sx in (-1, 1):
-    ante = []
-    aw, ah = 1.52, PORTA_H - 0.15
-    ante.append(box(f"anta_porta_{sx}", (0, 0, 0), (aw, 0.12, ah), LEGNO_SCURO))
-    for r in range(4):
+    aw, ah = PORTA_W / 2 - 0.04, PORTA_H - 0.15
+    ante = [box(f"anta_porta_{sx}", (0, 0, 0), (aw, 0.12, ah), LEGNO_SCURO)]
+    for r in range(3):
         for c in range(2):
-            bx = -aw / 2 + 0.38 + c * 0.74
-            bz = 0.50 + r * 1.12
-            ante.append(box(f"cassetto_{sx}_{r}_{c}", (bx, 0.0, bz), (0.52, 0.16, 0.84), LEGNO_P))
-    # ruota l'anta attorno al cardine (±PORTA_W/2, Y_INT_F) aprendola ~100° verso l'interno della chiesa
-    ang_open = math.radians(-102 * sx)
+            ante.append(box(f"cassetto_{sx}_{r}_{c}", (-aw / 4 + c * aw / 2, 0.0, 0.4 + r * 1.15), (aw * 0.38, 0.16, 0.85), LEGNO_P))
     piv = Vector((sx * (PORTA_W / 2 - 0.06), Y_INT_F - 0.08, 0.02))
-    shift_x = -sx * (aw / 2)
-    m_anta = Matrix.Translation(piv) @ Matrix.Rotation(ang_open, 4, "Z") @ Matrix.Translation((shift_x, 0, 0))
+    m_anta = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-102 * sx), 4, "Z") @ Matrix.Translation((-sx * aw / 2, 0, 0))
     for ob in ante:
         ob.data.transform(m_anta)
 
-# Rilievi scultorei 3D del portale maggiore
-anello_3d("archivolto_portale_in", (0, YF + 0.22, 6.2), 2.35, 2.85, 0.34, S, lati=24, ang0=0.0, ang1=math.pi, asse="Y")
-anello_3d("archivolto_portale_out", (0, YF + 0.34, 6.2), 2.85, 3.32, 0.50, S, lati=24, ang0=0.0, ang1=math.pi, asse="Y")
+# Fodere interne affrescate delle ali della facciata
 for sx in (-1, 1):
-    box("piedritto_in", (sx * 2.60, YF + 0.18, 0.0), (0.50, 0.32, 6.25), S)
-    box("piedritto_out", (sx * 3.10, YF + 0.26, 0.0), (0.48, 0.44, 6.25), S)
-    # Leoni stilofori SCOLPITI 3D + colonne marmoree + leoncini sul capitello
-    x_col = sx * (X_FAC_C * 0.72)
-    leone_stiloforo_3d(f"leone_base_{sx}", (x_col, YF + 0.62, 0.0), S, scala=1.05)
-    colonna("colonna_portale", (x_col, YF + 0.58, 0.72), 0.21, 6.45, MARMO)
-    leone_stiloforo_3d(f"leone_cima_{sx}", (x_col, YF + 0.58, 7.17), S, scala=0.72)
-    # Paraste centrali con gugliotto/pinnacolo in cima!
-    box("parasta_centrale", (sx * (X_FAC_C + 0.16), YF + 0.22, 0), (0.72, 0.54, H_FAC_C), S)
-    box("parasta_centrale_base", (sx * (X_FAC_C + 0.16), YF + 0.28, 0), (0.94, 0.68, 1.15), S)
-    pinnacolo_gotico(f"pinnacolo_fac_{sx}", (sx * (X_FAC_C + 0.16), YF + 0.16, H_FAC_C), 0.32, 2.0, S)
-
-# Protiro a cuspide 3D sopra il portale
-PROT_W, PROT_Z0, PROT_Z1 = 4.30, 8.45, 11.95
-prot_ang = math.atan2(PROT_Z1 - PROT_Z0, PROT_W)
-prot_len = math.hypot(PROT_W, PROT_Z1 - PROT_Z0)
-for sx in (-1, 1):
-    falda_p = box(f"protiro_cuspide_{sx}", (0, 0, 0), (prot_len + 0.25, 0.68, 0.30), S)
-    falda_p.rotation_euler = (0, -sx * prot_ang, 0)
-    falda_p.location = (-sx * PROT_W / 2, YF + 0.36, (PROT_Z0 + PROT_Z1) / 2)
-box("protiro_chiave", (0, YF + 0.40, PROT_Z1 - 0.20), (0.62, 0.72, 0.40), S)
-
-# Cornice marcapiano + Rosone 3D a 12 raggi centrati
-box("cornice_marcapiano", (0, YF + 0.22, 12.10), (W_FAC_C + 0.85, 0.46, 0.28), S)
-box("cornice_marcapiano_b", (0, YF + 0.16, 11.87), (W_FAC_C + 0.65, 0.32, 0.23), S)
-Z_ROS = 14.88
-anello_3d("rosone_ghiera_est", (0, YF + 0.22, Z_ROS), 2.18, 2.75, 0.42, S, lati=36, asse="Y")
-anello_3d("rosone_ghiera_int", (0, YF + 0.14, Z_ROS), 1.92, 2.22, 0.26, MARMO, lati=36, asse="Y")
-anello_3d("rosone_oculo_centro", (0, YF + 0.18, Z_ROS), 0.24, 0.42, 0.28, MARMO, lati=20, asse="Y")
-for k in range(12):
-    a = k * math.pi / 6
-    r = box(f"rosone_raggio_{k}", (0, 0, 0.38), (0.10, 0.18, 1.58), MARMO)
-    r.data.transform(Matrix.Rotation(a, 4, "Y"))
-    r.data.transform(Matrix.Translation((0, YF + 0.15, Z_ROS)))
-
-# Ali laterali della facciata + archetti pensili AD ARCO + gugliotti d'angolo + portali laterali
-ALA_W = XO - X_FAC_C
-ALA_X = X_FAC_C + ALA_W / 2
-H_ALA_IN, H_ALA_OUT = HI + 2.1, HO + 1.5
-
-for sx in (-1, 1):
-    bm = bmesh.new()
-    pts_ala = [(sx * X_FAC_C, 0.0), (sx * (XO + 0.04), 0.0), (sx * (XO + 0.04), H_ALA_OUT), (sx * X_FAC_C, H_ALA_IN)]
-    f = bm.faces.new([bm.verts.new((x, YF - T, z)) for x, z in pts_ala])
-    ext = bmesh.ops.extrude_face_region(bm, geom=[f])
-    bmesh.ops.translate(bm, vec=(0, T, 0), verts=[v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    uv_cubo(_mesh_da_bmesh(f"facciata_ala{sx}", bm, INT_FAC), 2.5)
-
-    dx_a, dz_a = ALA_W, H_ALA_IN - H_ALA_OUT
-    lung_a = math.hypot(dx_a, dz_a)
-    ang_a = math.atan2(dz_a, dx_a)
-    c_ala = box(f"cornice_ala{sx}", (0, 0, 0), (lung_a + 0.65, 0.62, 0.34), S)
-    c_ala.rotation_euler = (0, sx * ang_a, 0)
-    c_ala.location = (sx * ALA_X, YF + 0.24, (H_ALA_IN + H_ALA_OUT) / 2 - 0.05)
-    for k in range(1, 9):
-        t = k / 9
-        ax = sx * (X_FAC_C + dx_a * t)
-        az = H_ALA_IN - dz_a * t - 0.65
-        archetto_pensile_3d(f"arch_ala_{sx}_{k}", (ax, YF + 0.14, az), 0.90, 0.28, S, asse="Y")
-
-    box("parasta_angolo", (sx * (XO - 0.22), YF + 0.20, 0), (0.76, 0.50, H_ALA_OUT), S)
-    box("parasta_angolo_base", (sx * (XO - 0.22), YF + 0.26, 0), (0.96, 0.64, 1.05), S)
-    pinnacolo_gotico(f"pinnacolo_ala_{sx}", (sx * (XO - 0.22), YF + 0.14, H_ALA_OUT + 0.05), 0.28, 1.55, S)
-
-    px_porta = sx * 9.5
-    if sx == 1:
-        pw, ph = 3.2, 7.65
-        pannello_quad("portale_foto_sx",
-                      (px_porta + pw / 2, YF + 0.04, 0.0), (px_porta - pw / 2, YF + 0.04, 0.0),
-                      (px_porta - pw / 2, YF + 0.04, ph), (px_porta + pw / 2, YF + 0.04, ph), PORTA_SX)
-        anello_3d("oculo_sx_3d", (px_porta, YF + 0.16, 6.72), 0.62, 0.94, 0.28, S, lati=24, asse="Y")
-    else:
-        pw, ph = 3.1, 6.15
-        pannello_quad("portale_foto_dx",
-                      (px_porta + pw / 2, YF + 0.04, 0.0), (px_porta - pw / 2, YF + 0.04, 0.0),
-                      (px_porta - pw / 2, YF + 0.04, ph), (px_porta + pw / 2, YF + 0.04, ph), PORTA_DX,
-                      uv_rect=(0.0, 0.11, 1.0, 1.0))
-        anello_3d("oculo_dx_3d", (px_porta, YF + 0.18, 7.45), 0.56, 0.92, 0.30, S, lati=24, asse="Y")
-        ocv = cilindro("oculo_dx_vetro", (0, 0, -0.06), 0.58, 0.12, VETRATA, lati=20)
-        ocv.data.transform(Matrix.Rotation(math.pi / 2, 4, "X"))
-        ocv.data.transform(Matrix.Translation((px_porta, YF + 0.06, 7.45)))
-
-    for d in (-1, 1):
-        box("stipite_lat_3d", (px_porta + d * (pw / 2 + 0.06), YF + 0.18, 0.0), (0.28, 0.34, 4.35), S)
-    anello_3d("archivolto_lat_3d", (px_porta, YF + 0.20, 4.30), pw / 2 - 0.10, pw / 2 + 0.22, 0.34, S, lati=20, ang0=0.0, ang1=math.pi, asse="Y")
-    box("gradino_lat_1", (px_porta, YF + 0.35, 0.0), (pw + 0.7, 0.65, 0.22), S)
-
-    # Fodere interne delle ali della facciata AFFRESCATE con sc_navatella!
     f_ai = box(f"fodera_ala_i{sx}", (sx * (XC + XI) / 2, Y_INT_F - 0.03, 0), (XI - XC - 0.9, 0.06, HI - 0.25), NAVATELLA)
     uv_planare_y(f_ai, sx * (XC + 0.45), sx * (XI - 0.45), 0.0, HI - 0.25)
     f_ae = box(f"fodera_ala_e{sx}", (sx * (XI + XO - T) / 2, Y_INT_F - 0.03, 0), (XO - XI - T - 0.6, 0.06, HO - 0.25), NAVATELLA)
     uv_planare_y(f_ae, sx * (XI + 0.4), sx * (XO - T - 0.2), 0.0, HO - 0.25)
 
-# Frontone centrale con archetti pensili AD ARCO e croce
-H_FRONT = 4.8
-MEZZA_F = X_FAC_C + 0.38
-bm = bmesh.new()
-tri_f = [(-MEZZA_F, H_FAC_C), (MEZZA_F, H_FAC_C), (0, H_FAC_C + H_FRONT)]
-f = bm.faces.new([bm.verts.new((x, YF - T, z)) for x, z in tri_f])
-ext = bmesh.ops.extrude_face_region(bm, geom=[f])
-bmesh.ops.translate(bm, vec=(0, T + 0.08, 0), verts=[v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)])
-bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-uv_cubo(_mesh_da_bmesh("frontone", bm, INT_FAC), 2.5)
-
-box("cornice_sotto_frontone", (0, YF + 0.24, H_FAC_C - 0.16), (W_FAC_C + 0.85, 0.48, 0.24), S)
-for k in range(11):
-    ax = -X_FAC_C + 0.55 + k * (W_FAC_C - 1.1) / 10
-    archetto_pensile_3d(f"arch_fac_{k}", (ax, YF + 0.15, H_FAC_C - 0.72), 0.85, 0.28, S, asse="Y")
-pend = math.atan2(H_FRONT, MEZZA_F)
-for sx in (-1, 1):
-    c = box("cornice_frontone", (0, 0, 0), (MEZZA_F / math.cos(pend) + 0.15, 0.66, 0.38), S)
-    c.rotation_euler = (0, -sx * pend, 0)
-    c.location = (-sx * MEZZA_F / 2, YF + 0.24, H_FAC_C + H_FRONT / 2 - 0.06)
-    for k in range(1, 7):
-        t = k / 7
-        archetto_pensile_3d(f"arch_front_{sx}_{k}", (-sx * MEZZA_F * (1 - t), YF + 0.15, H_FAC_C + H_FRONT * t - 0.78), 0.80, 0.26, S, asse="Y")
-box("croce_base", (0, YF - T / 2 + 0.12, H_FAC_C + H_FRONT - 0.18), (0.58, 0.52, 0.34), S)
-box("croce", (0, YF - T / 2, H_FAC_C + H_FRONT), (0.18, 0.18, 1.85), S)
-box("croce_braccio", (0, YF - T / 2, H_FAC_C + H_FRONT + 1.15), (0.95, 0.18, 0.18), S)
 
 # ---------------------------------------------------------------- muro di fondo + ARCO TRIONFALE AFFRESCATO
 # Larghezza 6.0 m: combacia al centimetro con il lato anteriore aperto dell'ottagono (R_OTT=7.8 -> lato 5.97 m)!
@@ -970,7 +1098,7 @@ for sx in (-1, 1):
     falda(f"tetto_i{sx}", [(sx * (XC + 0.2), HI), (sx * (XI + 0.65), HI - 0.22), (sx * (XC + 0.2), HI + 1.95)], YB, YF - T, TETTO)
     falda(f"tetto_e{sx}", [(sx * (XI + 0.2), HO), (sx * (XO + 0.55), HO - 0.22), (sx * (XI + 0.2), HO + 1.65)], YB, YF - T, TETTO)
 
-falda_cava("tetto_centrale", -XC - 1.25, XC + 1.25, HC + 0.15, HC + 5.45, YB - 0.15, YF - T + 0.15, TETTO, spessore=0.35)
+falda_cava("tetto_centrale", -XC - 1.25, XC + 1.25, HC - 0.6, HC + 5.0, YB - 0.15, YF - T + 0.15, TETTO, spessore=0.35)   # sotto gli spioventi della facciata
 
 # ---------------------------------------------------------------- ARREDI LITURGICI DELLA NAVATA
 # 1) PANCHE ORIENTATE CORRETTAMENTE VERSO L'ALTARE (-Y)!
@@ -1128,8 +1256,6 @@ for sx_t, nome_t in ((1, "raimondello"), (-1, "giovanni_antonio")):
 # ---------------------------------------------------------------- dettagli esterni (zoccolo, contrafforti, archetti ad arco)
 for sx in (-1, 1):
     box("zoccolo_lato", (sx * (XO + 0.14), 0, 0), (0.34, L, 0.95), S)
-    box("zoccolo_fac_est", (sx * 12.6, YF + 0.12, 0), (2.8, 0.28, 0.72), S)
-    box("zoccolo_fac_int", (sx * 6.5, YF + 0.12, 0), (2.4, 0.28, 0.72), S)
 
     for y in (YF - 1.8, PIERS_Y[0], PIERS_Y[1], YB + 1.4):
         box("contrafforte_base", (sx * (XO + 0.46), y, 0), (1.08, 1.28, 1.6), S)
@@ -1145,6 +1271,32 @@ for sx in (-1, 1):
         archetto_pensile_3d(f"arch_cl_{sx}_{k}", (sx * (XI + 0.54), y, HI - 0.78), 1.18, 0.26, S, asse="X")
     box("cornice_gronda", (sx * (XO + 0.26), 0, HO - 0.22), (0.58, L + 0.5, 0.26), S)
     box("cornice_cleristorio", (sx * (XI + 0.62), 0, HI - 0.20), (0.52, L_INT, 0.24), S)
+
+# ---------------------------------------------------------------- interno abbassato all'altezza vera
+# Il modello era stato pensato più alto: la facciata vera (foto raddrizzata) ha il timpano a 18.4 m e i pilastrini
+# del corpo centrale a ~13.5 m. Tutta l'architettura si abbassa di SCALA_Z (pareti della navata 17 -> 13.6 m,
+# colmo 22.5 -> 18 m, sotto la punta del timpano). Facciata e protiro restano veri; gli arredi tengono le misure
+# e scendono solo con il pavimento su cui poggiano.
+FACCIATA_VERA = {"facciata", "croce", "croce_braccio", "leone_stiloforo", "colonna_protiro", "capitello_grifo",
+                 "timpano_protiro", "stipite_portale", "architrave_passaggio"}
+FACCIATA_PREF = ("sagrato_", "anta_porta_", "cassetto_", "fac_")
+ARREDI = ("panca", "pulpito", "altare", "mensa_altare", "tabernacolo", "polittico", "candelabro", "candela",
+          "croce_altare", "acquasantiera", "sarcofago", "gisant", "coro_", "bal_", "balaustro", "paliotto",
+          "campana", "giogo", "basamento", "gradini_altare", "gradino_altare")
+for o in list(bpy.context.scene.objects):
+    if o.type != "MESH":
+        continue
+    nome = o.name.split(".")[0]
+    if nome in FACCIATA_VERA or nome.startswith(FACCIATA_PREF):
+        continue
+    o.data.transform(o.matrix_world)
+    o.matrix_world = Matrix.Identity(4)
+    if nome.startswith(ARREDI):
+        zmin = min(v.co.z for v in o.data.vertices)
+        o.data.transform(Matrix.Translation((0, 0, zmin * (SCALA_Z - 1))))
+    else:
+        o.data.transform(Matrix.Diagonal((1, 1, SCALA_Z, 1)))
+
 
 # UV automatiche su tutte le pietre, marmi, legni e coppi
 for o in list(bpy.context.scene.objects):
@@ -1169,8 +1321,48 @@ luce("presbiterio", (PC[0], PC[1], 8.2))
 luce("presbiterio_alto", (PC[0], PC[1], 13.2))
 luce("altare", (PC[0], PC[1] - 0.5, 4.2))
 
+for o in bpy.context.scene.objects:          # le luci seguono l'abbassamento
+    if o.type == "EMPTY" and o.name.startswith("luce_"):
+        o.location.z *= SCALA_Z
+
 # ---------------------------------------------------------------- esportazione + anteprime
+# L'FBX porta la texture solo se è collegata DIRETTAMENTE al Base Color: per l'export si salta il nodo AO
+# (Unity non lo legge comunque); i materiali tinti (legno, marmo rosso) passano come colore pieno. Dopo si ripristina.
+ripristina = []
+for m in bpy.data.materials:
+    if not m.use_nodes or not m.node_tree.nodes.get("Principled BSDF"):
+        continue
+    bc = m.node_tree.nodes["Principled BSDF"].inputs["Base Color"]
+    tex = next((n for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image
+                and n.image.colorspace_settings.name != "Non-Color"), None)
+    if not bc.is_linked or tex is None or bc.links[0].from_node == tex:
+        continue
+    ripristina.append((m, bc.links[0].from_socket, tuple(bc.default_value)))
+    tinta = next((n.inputs["B"].default_value for n in m.node_tree.nodes
+                  if n.type == "MIX" and n.inputs["B"].is_linked is False and n.inputs["A"].is_linked
+                  and n.inputs["A"].links[0].from_node == tex), None)
+    m.node_tree.links.remove(bc.links[0])
+    if tinta is not None:
+        px = np.array(tex.image.pixels[:]).reshape(-1, 4)[:, :3].mean(axis=0)   # colore medio x tinta
+        bc.default_value = (*(px * np.array(tinta[:3])), 1.0)
+    else:
+        m.node_tree.links.new(tex.outputs["Color"], bc)
 esporta("galatina_santa_caterina", anteprima=False)
+# Unity cerca le texture per nome in Resources/Salento/Textures: copia quelle che mancano
+import shutil  # noqa: E402
+for img in bpy.data.images:
+    if img.filepath and img.colorspace_settings.name != "Non-Color":
+        dst = os.path.join(CARTELLA_TEX_UNITY, os.path.basename(img.filepath))
+        if not os.path.exists(dst) and os.path.exists(bpy.path.abspath(img.filepath)):
+            shutil.copy(bpy.path.abspath(img.filepath), dst)
+            print("texture copiata per Unity:", os.path.basename(dst))
+for m, sock, val in ripristina:
+    bc = m.node_tree.nodes["Principled BSDF"].inputs["Base Color"]
+    if bc.is_linked:
+        m.node_tree.links.remove(bc.links[0])
+    bc.default_value = val
+    m.node_tree.links.new(sock, bc)
+print("materiali ricollegati per l'FBX:", len(ripristina))
 
 scena = bpy.context.scene
 scena.render.engine = "CYCLES"

@@ -49,3 +49,5 @@ Le texture `sc_*.jpg` sono opere derivate e restano sotto la licenza della foto 
 | [Seconda campata - Storie della Genesi, parete destra -FG.jpg](https://commons.wikimedia.org/wiki/File:Seconda_campata_-_Storie_della_Genesi%2C_parete_destra_-FG.jpg) | Fabrizio Garrisi | CC BY-SA 4.0 |
 | [Trasfigurazione. Galatina, Santa Caterina -FG.jpg](https://commons.wikimedia.org/wiki/File:Trasfigurazione._Galatina%2C_Santa_Caterina_-FG.jpg) | Fabrizio Garrisi | CC0 |
 | [Visitazione. Galatina, Santa Caterina -FG.jpg](https://commons.wikimedia.org/wiki/File:Visitazione._Galatina%2C_Santa_Caterina_-FG.jpg) | Fabrizio Garrisi | CC0 |
+
+`sc_fregio.jpg`, `sc_fregio2.jpg`, `sc_conci.jpg` (materiali della facciata 3D): ritagli ripetuti a specchio da [Galatina - Santa Caterina d%27Alessandria - 01.jpg](https://commons.wikimedia.org/wiki/File:Galatina_-_Santa_Caterina_d%27Alessandria_-_01.jpg) (vedi licenza sulla pagina). Le misure della facciata vengono anche da [01- Santa Caterina d%27Alessandria a Galatina, facciata -FG.jpg](https://commons.wikimedia.org/wiki/File:01-_Santa_Caterina_d%27Alessandria_a_Galatina,_facciata_-FG.jpg), Fabrizio Garrisi, CC BY-SA 4.0.
