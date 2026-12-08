@@ -67,7 +67,7 @@ namespace Salento.Core
             {
                 m_visual = Instantiate(custom, transform, false).transform;
                 m_visual.name = "Scafo";
-                foreach (var c in m_visual.GetComponentsInChildren<Collider>()) Destroy(c);
+                foreach (var c in m_visual.GetComponentsInChildren<Collider>()) SalentoWorld.SafeDestroy(c);
             }
             else
             {
@@ -118,7 +118,7 @@ namespace Salento.Core
             for (int i = 0; i < m_wake.Length; i++)
             {
                 var p = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                Destroy(p.GetComponent<Collider>());
+                SalentoWorld.SafeDestroy(p.GetComponent<Collider>());
                 p.name = "Scia" + i;
                 p.transform.SetParent(transform, false);
                 p.transform.localPosition = new Vector3(0f, 0.02f, sternZ);
@@ -131,7 +131,7 @@ namespace Salento.Core
         static void Prim(Transform parent, Vector3 pos, Vector3 scale, Material mat)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(go.GetComponent<Collider>());
+            SalentoWorld.SafeDestroy(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
             go.transform.localScale = scale;

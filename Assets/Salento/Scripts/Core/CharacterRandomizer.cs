@@ -243,7 +243,7 @@ namespace Salento.Core
                 : (NextFloat(ref rng) < 0.5f ? new Color(0.24f, 0.23f, 0.22f) : new Color(0.32f, 0.28f, 0.23f));
             var mat = Looks.Material(lightColor ? "acc_paglia" : "acc_coppola", col);
             var crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Object.Destroy(crown.GetComponent<Collider>());
+            SalentoWorld.SafeDestroy(crown.GetComponent<Collider>());
             crown.transform.SetParent(root, false);
             crown.transform.localPosition = new Vector3(0f, 0.01f, -0.008f);
             crown.transform.localScale = new Vector3(0.21f, 0.095f, 0.23f);
@@ -254,7 +254,7 @@ namespace Salento.Core
         static void MakeBox(Transform parent, Vector3 pos, Vector3 scale, Material mat)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.Destroy(go.GetComponent<Collider>());
+            SalentoWorld.SafeDestroy(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos;
             go.transform.localScale = scale;
@@ -263,7 +263,7 @@ namespace Salento.Core
 
         static void StripColliders(Transform t)
         {
-            foreach (var c in t.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            foreach (var c in t.GetComponentsInChildren<Collider>()) SalentoWorld.SafeDestroy(c);
         }
 
         static Transform FindBone(Transform root, params string[] names)

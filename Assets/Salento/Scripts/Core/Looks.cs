@@ -395,7 +395,7 @@ namespace Salento.Core
         {
             var t = Object.Instantiate(prefab, parent, false).transform;
             t.name = "Aspetto";
-            foreach (var c in t.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            foreach (var c in t.GetComponentsInChildren<Collider>()) SalentoWorld.SafeDestroy(c);
             return t;
         }
 

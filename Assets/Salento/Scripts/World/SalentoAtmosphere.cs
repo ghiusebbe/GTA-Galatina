@@ -33,8 +33,10 @@ namespace Salento.World
         float m_lightningFlash;
         float m_nextLightning;
 
-        ParticleSystem m_rain;
-        Transform m_rainTransform;
+        Transform m_rainRoot;
+        readonly Transform[] m_drops = new Transform[48];
+        readonly Vector3[] m_dropOffsets = new Vector3[48];
+        readonly float[] m_dropSpeeds = new float[48];
 
         void Awake()
         {
@@ -178,46 +180,58 @@ namespace Salento.World
             float stormAmt = WeatherWeight(Weather.TemporaleEstivo);
             if (stormAmt < 0.15f)
             {
-                if (m_rain != null && m_rain.isPlaying) m_rain.Stop();
+                if (m_rainRoot != null && m_rainRoot.gameObject.activeSelf)
+                    m_rainRoot.gameObject.SetActive(false);
                 return;
             }
 
-            if (m_rain == null) CreateRainSystem();
-            var cam = Camera.main;
-            if (cam != null)
-                m_rainTransform.position = cam.transform.position + Vector3.up * 14f + cam.transform.forward * 10f;
+            if (m_rainRoot == null) CreateRainSystem();
+            if (!m_rainRoot.gameObject.activeSelf) m_rainRoot.gameObject.SetActive(true);
 
-            var emission = m_rain.emission;
-            emission.rateOverTime = Mathf.Lerp(0f, 450f, stormAmt);
-            if (!m_rain.isPlaying) m_rain.Play();
+            var cam = Camera.main;
+            Vector3 center = cam != null ? cam.transform.position + cam.transform.forward * 9f : Vector3.zero;
+            float dt = Time.deltaTime;
+            int activeCount = Mathf.RoundToInt(Mathf.Lerp(10, m_drops.Length, stormAmt));
+
+            for (int i = 0; i < m_drops.Length; i++)
+            {
+                var d = m_drops[i];
+                if (d == null) continue;
+                bool on = i < activeCount;
+                if (d.gameObject.activeSelf != on) d.gameObject.SetActive(on);
+                if (!on) continue;
+
+                m_dropOffsets[i].y -= m_dropSpeeds[i] * dt;
+                if (m_dropOffsets[i].y < -4f)
+                {
+                    m_dropOffsets[i] = new Vector3(
+                        Random.Range(-14f, 14f),
+                        Random.Range(8f, 15f),
+                        Random.Range(-14f, 14f));
+                }
+                d.position = center + m_dropOffsets[i];
+            }
         }
 
         void CreateRainSystem()
         {
-            var go = new GameObject("PioggiaSalentina");
-            go.transform.SetParent(transform, false);
-            m_rainTransform = go.transform;
-            m_rain = go.AddComponent<ParticleSystem>();
+            var root = new GameObject("PioggiaSalentina");
+            root.transform.SetParent(transform, false);
+            m_rainRoot = root.transform;
 
-            var main = m_rain.main;
-            main.loop = true;
-            main.startLifetime = 0.9f;
-            main.startSpeed = 24f;
-            main.startSize = 0.06f;
-            main.startColor = new Color(0.78f, 0.84f, 0.92f, 0.55f);
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.maxParticles = 600;
-
-            var shape = m_rain.shape;
-            shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(36f, 1f, 36f);
-            shape.rotation = new Vector3(95f, 0f, 0f);
-
-            var ren = go.GetComponent<ParticleSystemRenderer>();
-            ren.renderMode = ParticleSystemRenderMode.Stretch;
-            ren.lengthScale = 6f;
-            var sh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
-            ren.sharedMaterial = new Material(sh) { color = new Color(0.8f, 0.86f, 0.95f, 0.45f) };
+            var mat = Looks.Material("goccia_pioggia", new Color(0.76f, 0.84f, 0.94f));
+            for (int i = 0; i < m_drops.Length; i++)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                SalentoWorld.SafeDestroy(go.GetComponent<Collider>());
+                go.name = "Goccia" + i;
+                go.transform.SetParent(m_rainRoot, false);
+                go.transform.localScale = new Vector3(0.025f, 0.65f, 0.025f);
+                go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                m_drops[i] = go.transform;
+                m_dropOffsets[i] = new Vector3(Random.Range(-14f, 14f), Random.Range(-3f, 14f), Random.Range(-14f, 14f));
+                m_dropSpeeds[i] = Random.Range(22f, 30f);
+            }
         }
     }
 }

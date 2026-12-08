@@ -56,6 +56,7 @@ namespace Salento.Core
         AudioSource m_skidSource;
         AudioSource m_ambientSource;
 
+        bool m_initialized;
         float m_stepTimer;
         float m_hornCooldown;
         float m_nextAmbientCheck;
@@ -63,9 +64,13 @@ namespace Salento.Core
 
         public static float SirenVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sirene : 0.4f;
 
-        void Awake()
+        void Awake() => EnsureInitialized();
+
+        public void EnsureInitialized()
         {
-            if (Instance != null && Instance != this) { Destroy(this); return; }
+            if (m_initialized) return;
+            if (Instance != null && Instance != this) { SalentoWorld.SafeDestroy(this); return; }
+            m_initialized = true;
             Instance = this;
             LoadConfig();
             BuildSources();
