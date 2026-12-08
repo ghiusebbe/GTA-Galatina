@@ -20,6 +20,22 @@ namespace Salento.Core
         public int Stars { get; private set; }
         public bool IsEscaping { get; private set; }
 
+        /// <summary>Popola la lista con le posizioni delle pattuglie Carabinieri attive (per la minimappa, zero allocazioni).</summary>
+        public static void FillPatrolPositions(List<Vector3> results)
+        {
+            results.Clear();
+            if (Instance == null) return;
+            var list = Instance.m_patrols;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var u = list[i];
+                if (u.officer != null && u.officer.MyPed != null && !u.officer.MyPed.IsDead)
+                    results.Add(u.officer.transform.position);
+                else if (u.car != null && !u.car.IsWrecked)
+                    results.Add(u.car.transform.position);
+            }
+        }
+
         class PatrolUnit
         {
             public Car car;
@@ -82,7 +98,8 @@ namespace Salento.Core
                 return;
             }
 
-            // Ignora nemici ostili delle missioni (scagnozzi di Spada, esattori, ecc.)
+            // Ignora nemici ostili delle missioni e bersagli delle taglie del Maresciallo Greco
+            if (victim.GetComponent<BountyTargetTag>() != null) return;
             var pedAi = victim.GetComponent<PedAI>();
             if (pedAi != null && pedAi.mode == PedAI.Mode.Hostile) return;
 
@@ -361,6 +378,9 @@ namespace Salento.Core
 
     /// <summary>Marker leggero per distinguere gli agenti delle pattuglie dai civili.</summary>
     public class PatrolOfficerTag : MonoBehaviour { }
+
+    /// <summary>Marker leggero per i ricercati delle taglie del Maresciallo Greco (non generano stelle Carabinieri).</summary>
+    public class BountyTargetTag : MonoBehaviour { }
 
     /// <summary>Barra lampeggiante blu/rossa sul tetto della Gazzella + sirena bitonale italiana 3D.</summary>
     public class CarabinieriLightbar : MonoBehaviour

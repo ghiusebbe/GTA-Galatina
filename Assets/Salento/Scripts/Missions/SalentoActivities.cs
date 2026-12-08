@@ -321,6 +321,7 @@ namespace Salento.Missions
                     c.marker = null;
                     if (mm.Save.Collect(c.id, 200))
                     {
+                        SalentoAudio.PlayUi("ui_ok");
                         int count = mm.Save.collectibles.Count;
                         int total = m_collectibles.Count;
                         mm.ShowBigMessage($"TAMBURELLO TROVATO ({count}/{total})", $"+ € 200 — {c.title}");
@@ -339,6 +340,8 @@ namespace Salento.Missions
                 NearbySpot = FindNearbySpot(pp);
                 if (NearbySpot != null && Input.GetKeyDown(interactKey))
                 {
+                    ped.TriggerInteract();
+                    SalentoAudio.PlayUi("hit");
                     m_openSpot = NearbySpot;
                     m_statusMsg = null;
                     m_foodTab = 0;
@@ -1471,12 +1474,14 @@ namespace Salento.Missions
                 Vector3 p = center + Quaternion.Euler(0, i * 360f / b.count, 0) * Vector3.forward * 3.2f;
                 p = world.FindFreeSpot(p, 0.7f) + Vector3.up * 0.2f;
                 var ai = PedAI.Spawn(124 + (i % 4), p, Quaternion.identity);
+                ai.gameObject.AddComponent<BountyTargetTag>();
                 if (b.weapon > 0) ai.MyPed.Weapon = b.weapon;
                 ai.StartIdling(); // restano al punto della taglia finche' il giocatore non si avvicina
                 m_bountyTargets.Add(ai.MyPed);
                 var mk = MissionMarker.Follow(ai.MyPed.transform, MissionMarker.Kind.Enemy);
                 if (mk != null) m_bountyMarkers.Add(mk);
             }
+            SalentoAudio.PlayUi("ui_ok");
             var mm = MissionManager.Instance;
             if (mm != null)
                 mm.ShowBigMessage("TAGLIA ACCETTATA", $"{b.title} (+ € {b.reward})");
@@ -1514,11 +1519,21 @@ namespace Salento.Missions
                     }
                 }
             }
+            // rimuove subito il marker rosso dai bersagli eliminati
+            for (int i = 0; i < m_bountyTargets.Count && i < m_bountyMarkers.Count; i++)
+            {
+                if ((m_bountyTargets[i] == null || m_bountyTargets[i].IsDead) && m_bountyMarkers[i] != null)
+                {
+                    Destroy(m_bountyMarkers[i].gameObject);
+                    m_bountyMarkers[i] = null;
+                }
+            }
             if (CountAliveBountyTargets() == 0)
             {
                 var b = s_bounties[m_activeBounty];
                 mm.Save.bountiesCompleted++;
                 mm.Save.AddMoney(b.reward);
+                SalentoAudio.PlayUi("ui_ok");
                 mm.ShowBigMessage("TAGLIA COMPLETATA!", $"+ € {b.reward} — {b.title}");
                 ClearBounty();
             }

@@ -57,7 +57,7 @@ namespace Salento.Missions
             if (PlayerController.UiOpen) return;
 
             var ped = Ped.Instance;
-            bool inCar = ped != null && ped.IsInVehicle;
+            bool inCar = ped != null && (ped.IsInVehicle || ped.IsInBoat);
             if (inCar && !m_wasInCar && m_station > 0)
             {
                 m_bannerUntil = Time.time + 3.5f;
@@ -71,6 +71,7 @@ namespace Salento.Missions
                 m_bannerUntil = Time.time + 3.5f;
                 m_currentLine = null;
                 m_nextLineAt = Time.time + 2.5f;
+                SalentoAudio.PlayUi("hit");
             }
 
             if (m_station == 0) return;
@@ -125,6 +126,18 @@ namespace Salento.Missions
                 m_newsPool.Add("Radio Grecìa: Blitz notturno a Copertino! Il Maresciallo Greco sequestra un furgone pieno di atti falsi.");
             if (save != null && save.IsCompleted("s_marra_02_tradimento"))
                 m_newsPool.Add("Radio Grecìa: Clamoroso! L'ingegner Corrado Marra collabora con la giustizia: crolla il castello di carte del resort!");
+
+            // Flash live su meteo salentino e inseguimenti Carabinieri
+            if (WantedSystem.Instance != null && WantedSystem.Instance.Stars >= 2)
+                return "Radio Grecìa — FLASH: Pattuglie dei Carabinieri in azione nel Salento! Sirene spiegate lungo le strade provinciali.";
+            var atmo = SalentoAtmosphere.Instance;
+            if (atmo != null)
+            {
+                if (atmo.CurrentWeather == SalentoAtmosphere.Weather.TemporaleEstivo)
+                    m_newsPool.Add("Radio Grecìa Meteo: Temporale estivo sulla Terra d'Otranto! Prudenza su statali e litoranea.");
+                else if (atmo.CurrentWeather == SalentoAtmosphere.Weather.Scirocco)
+                    m_newsPool.Add("Radio Grecìa Meteo: Vento caldo di scirocco su tutto il Salento, mare mosso sullo Ionio.");
+            }
             return m_newsPool[Random.Range(0, m_newsPool.Count)];
         }
 

@@ -13,6 +13,7 @@ namespace Salento.Missions
         public Kind kind;
         public Transform follow;
         public string label;
+        bool m_wasFollowing;
 
         static Material s_matStart, s_matDest, s_matEnemy, s_matSide, s_matActivity, s_matCollectible;
 
@@ -49,7 +50,7 @@ namespace Salento.Missions
             {
                 // tamburello dorato sospeso che ruota
                 var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                Destroy(disc.GetComponent<Collider>());
+                Salento.World.SalentoWorld.SafeDestroy(disc.GetComponent<Collider>());
                 disc.transform.SetParent(go.transform, false);
                 disc.transform.localScale = new Vector3(0.9f, 0.08f, 0.9f);
                 disc.transform.localPosition = Vector3.up * 1.15f;
@@ -60,7 +61,7 @@ namespace Salento.Missions
 
             // cerchio a terra
             var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Destroy(ring.GetComponent<Collider>());
+            Salento.World.SalentoWorld.SafeDestroy(ring.GetComponent<Collider>());
             ring.transform.SetParent(go.transform, false);
             ring.transform.localScale = new Vector3(radius * 2f, 0.05f, radius * 2f);
             ring.transform.localPosition = Vector3.up * 0.1f;
@@ -68,7 +69,7 @@ namespace Salento.Missions
 
             // colonna di luce visibile da lontano (più bassa per le attività)
             var beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Destroy(beam.GetComponent<Collider>());
+            Salento.World.SalentoWorld.SafeDestroy(beam.GetComponent<Collider>());
             beam.transform.SetParent(go.transform, false);
             float h = kind == Kind.Activity ? 10f
                 : (kind == Kind.MissionStart || kind == Kind.SideMissionStart) ? 30f : 60f;
@@ -85,8 +86,9 @@ namespace Salento.Missions
             var mk = go.AddComponent<MissionMarker>();
             mk.kind = kind;
             mk.follow = target;
+            mk.m_wasFollowing = target != null;
             var arrow = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(arrow.GetComponent<Collider>());
+            Salento.World.SalentoWorld.SafeDestroy(arrow.GetComponent<Collider>());
             arrow.transform.SetParent(go.transform, false);
             arrow.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
             arrow.transform.localRotation = Quaternion.Euler(45, 0, 45);
@@ -96,7 +98,13 @@ namespace Salento.Missions
 
         void LateUpdate()
         {
-            if (follow != null)
+            if (m_wasFollowing)
+            {
+                if (follow == null) { Destroy(gameObject); return; }
+                transform.position = follow.position + Vector3.up * (kind == Kind.Vehicle ? 3.2f : 2.4f) + Vector3.up * Mathf.Sin(Time.time * 4f) * 0.2f;
+                transform.Rotate(0, 120f * Time.deltaTime, 0, Space.World);
+            }
+            else if (follow != null)
             {
                 transform.position = follow.position + Vector3.up * (kind == Kind.Vehicle ? 3.2f : 2.4f) + Vector3.up * Mathf.Sin(Time.time * 4f) * 0.2f;
                 transform.Rotate(0, 120f * Time.deltaTime, 0, Space.World);

@@ -232,6 +232,18 @@ def main():
             if not isinstance(v, (int, float)) or v < 0 or v > 1.5:
                 errors.append(f"audio.json: volume '{k}' fuori range ({v})")
 
+    # --- frasi_salento.json
+    chatter_path = os.path.join(ROOT, "frasi_salento.json")
+    if os.path.exists(chatter_path):
+        try:
+            fdata = json.load(open(chatter_path, encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            errors.append(f"frasi_salento.json: JSON non valido ({e})")
+            fdata = {}
+        for cat in ("chiacchiere", "panico", "autoVicina"):
+            if not fdata.get(cat):
+                errors.append(f"frasi_salento.json: categoria '{cat}' vuota o mancante")
+
     for w in warnings:
         print("ATTENZIONE:", w)
     for e in errors:

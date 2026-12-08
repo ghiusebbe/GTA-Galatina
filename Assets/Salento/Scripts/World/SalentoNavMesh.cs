@@ -43,6 +43,7 @@ namespace Salento.World
             if (focus == null) return;
 
             Vector3 c = focus.position;
+            if (!world.IsOnLand(c)) return; // in mare aperto o in barca non ricostruire la NavMesh sull'acqua vuota
             if (m_lastCenter.HasValue && Vector3.Distance(m_lastCenter.Value, c) < rebuildDistance) return;
             m_lastCenter = c;
 

@@ -306,10 +306,11 @@ namespace Salento.Core
         /// <summary>Vernicia i cerchioni (materiali "cerchione*") senza creare materiali nuovi.</summary>
         public static void PaintWheels(Transform t, Color c) => Tint(t, "cerchione", c);
 
+        static readonly MaterialPropertyBlock s_mpb = new MaterialPropertyBlock();
+
         /// <summary>Imposta luci di stop sui fanali posteriori (emissione rossa intensa in frenata).</summary>
         public static void SetBrakeLights(Transform t, bool on)
         {
-            var mpb = new MaterialPropertyBlock();
             Color col = on ? new Color(1.0f, 0.14f, 0.08f) : new Color(0.62f, 0.08f, 0.06f);
             Color em = on ? new Color(1.4f, 0.12f, 0.05f) : new Color(0.18f, 0.02f, 0.01f);
             foreach (var r in t.GetComponentsInChildren<Renderer>())
@@ -318,10 +319,10 @@ namespace Salento.Core
                 for (int i = 0; i < mats.Length; i++)
                 {
                     if (mats[i] == null || !mats[i].name.StartsWith("fanale_rosso")) continue;
-                    r.GetPropertyBlock(mpb, i);
-                    mpb.SetColor("_Color", col);
-                    mpb.SetColor("_EmissionColor", em);
-                    r.SetPropertyBlock(mpb, i);
+                    r.GetPropertyBlock(s_mpb, i);
+                    s_mpb.SetColor("_Color", col);
+                    s_mpb.SetColor("_EmissionColor", em);
+                    r.SetPropertyBlock(s_mpb, i);
                 }
             }
         }
@@ -375,16 +376,16 @@ namespace Salento.Core
         static int Tint(Transform t, string prefix, Color c)
         {
             int hits = 0;
-            var mpb = new MaterialPropertyBlock();
             foreach (var r in t.GetComponentsInChildren<Renderer>())
             {
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
                     if (mats[i] == null || !mats[i].name.StartsWith(prefix)) continue;
-                    r.GetPropertyBlock(mpb, i);
-                    mpb.SetColor("_Color", c);
-                    r.SetPropertyBlock(mpb, i);
+                    r.GetPropertyBlock(s_mpb, i);
+                    s_mpb.SetColor("_Color", c);
+                    s_mpb.SetColor("_BaseColor", c);
+                    r.SetPropertyBlock(s_mpb, i);
                     hits++;
                 }
             }
@@ -395,7 +396,7 @@ namespace Salento.Core
         {
             var t = Object.Instantiate(prefab, parent, false).transform;
             t.name = "Aspetto";
-            foreach (var c in t.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            foreach (var c in t.GetComponentsInChildren<Collider>()) SalentoWorld.SafeDestroy(c);
             return t;
         }
 
