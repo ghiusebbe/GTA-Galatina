@@ -29,7 +29,11 @@ namespace Salento.Core
         public string Kind => m_kind;
         public bool ShowsDriver { get; private set; }   // su moto e trattori il guidatore si vede
         public bool IsWrecked => Health <= 0;
+        public bool IsBurning => m_explodeAt > 0f && !IsWrecked;   // pochi secondi per scendere prima del botto
         public bool IsDrifting { get; private set; }
+        float m_explodeAt = -1f, m_nextCrashDamage;
+        Ped m_lastAttacker;
+        Material m_fireMat;
 
         [Range(-1, 1)] public float accelerator, steering;
         public bool handBrake = true;
@@ -367,6 +371,7 @@ namespace Salento.Core
 
             UpdateHeadlights();
             AnimateDamageSmoke();
+            if (IsBurning && Time.time >= m_explodeAt) Explode();
 
             // Anti-ribaltamento (moto/Ape sempre dritte + recupero morbido se un'auto si capovolge)
             float uprightLimit = (m_kind == "moto" || m_kind == "ape") ? 0.96f : 0.68f;
@@ -381,7 +386,7 @@ namespace Salento.Core
             if (!IsWrecked && transform.position.y < Boat.WaterY - 0.55f && world != null && !world.IsOnLand(transform.position))
             {
                 if (Driver != null) Driver.ExitVehicle();
-                Damage(MaxHealth);
+                Wreck();   // in acqua il motore si allaga: niente incendio
             }
         }
 
@@ -402,9 +407,9 @@ namespace Salento.Core
 
         void UpdateHeadlights()
         {
-            bool isPlayerCar = Driver != null && Driver == Ped.Instance && !IsWrecked;
+            bool driven = Driver != null && !IsWrecked;   // giocatore, traffico e Carabinieri
             bool night = RenderSettings.sun != null && RenderSettings.sun.intensity < 0.45f;
-            if (isPlayerCar && night)
+            if (driven && night)
             {
                 if (m_headlight == null)
                 {
@@ -414,7 +419,7 @@ namespace Salento.Core
                     go.transform.localRotation = Quaternion.Euler(8f, 0f, 0f);
                     m_headlight = go.AddComponent<Light>();
                     m_headlight.type = LightType.Spot;
-                    m_headlight.range = 42f;
+                    m_headlight.range = Driver == Ped.Instance ? 42f : 26f;
                     m_headlight.spotAngle = 62f;
                     m_headlight.intensity = 2.6f;
                     m_headlight.color = new Color(1f, 0.95f, 0.80f);
@@ -430,7 +435,7 @@ namespace Salento.Core
 
         void UpdateDamageSmoke()
         {
-            bool smoking = !IsWrecked && Health < MaxHealth * 0.40f;
+            bool smoking = (!IsWrecked && Health < MaxHealth * 0.40f) || IsBurning;
             if (smoking)
             {
                 if (m_damageSmoke == null)
@@ -451,6 +456,12 @@ namespace Salento.Core
                     }
                 }
                 if (!m_damageSmoke.gameObject.activeSelf) m_damageSmoke.gameObject.SetActive(true);
+                if (IsBurning)
+                {
+                    // il fumo diventa fiamma
+                    if (m_fireMat == null) m_fireMat = Looks.Material("fuoco_motore", new Color(1f, 0.45f, 0.08f));
+                    foreach (var p in m_smokePuffs) if (p != null) p.GetComponent<MeshRenderer>().sharedMaterial = m_fireMat;
+                }
             }
             else if (m_damageSmoke != null && m_damageSmoke.gameObject.activeSelf)
             {
@@ -468,7 +479,7 @@ namespace Salento.Core
                 m_smokePhase[i] = (m_smokePhase[i] + Time.fixedDeltaTime * 0.85f) % 1f;
                 float t = m_smokePhase[i];
                 p.localPosition = new Vector3(Mathf.Sin(t * 6f + i) * 0.14f, t * 1.4f, -t * 0.3f);
-                float sc = Mathf.Lerp(0.18f, 0.55f, t) * (1f - t * 0.45f);
+                float sc = Mathf.Lerp(0.18f, 0.55f, t) * (1f - t * 0.45f) * (IsBurning ? 1.8f : 1f);
                 p.localScale = Vector3.one * sc;
             }
         }
@@ -476,15 +487,19 @@ namespace Salento.Core
         void OnCollisionEnter(Collision c)
         {
             float hit = c.relativeVelocity.magnitude;
+            if (hit <= 4f || Time.time < m_nextCrashDamage) return;
+            // un urto ne genera diversi nello stesso istante (più punti di contatto): conta il primo
+            m_nextCrashDamage = Time.time + 0.25f;
             if (hit > 5.0f)
                 SalentoAudio.PlayCrash(transform.position, Mathf.Clamp01((hit - 4f) / 18f));
             if (hit > 6.5f)
             {
                 float dmgMult = ArmorLevel > 0 ? 0.65f : 1f;
-                Damage((hit - 6.5f) * 11f * dmgMult);
+                var other = c.collider.GetComponentInParent<Car>();
+                Damage((hit - 6.5f) * 11f * dmgMult, other != null ? other.Driver : null);
             }
             var ped = c.collider.GetComponentInParent<Ped>();
-            if (ped != null && hit > 4f) ped.Damage(hit * 6f, Driver);
+            if (ped != null) ped.Damage(hit * 6f, Driver);
         }
 
         /// <summary>Applica le elaborazioni dell'Officina Don Mimmo (motore, carrozzeria rinforzata, assetto sportivo).</summary>
@@ -535,6 +550,8 @@ namespace Salento.Core
         /// <summary>Ripara completamente il veicolo (Officina Don Mimmo) e spegne il fumo motore.</summary>
         public void Repair()
         {
+            if (IsWrecked) return;   // un relitto bruciato non si resuscita
+            m_explodeAt = -1f;
             Health = MaxHealth;
             UpdateDamageSmoke();
         }
@@ -545,20 +562,95 @@ namespace Salento.Core
         /// <summary>Vernicia i cerchioni.</summary>
         public void PaintWheels(Color color) => Looks.PaintWheels(transform, color);
 
-        public void Damage(float amount)
+        public void Damage(float amount, Ped attacker = null)
         {
             if (IsWrecked) return;
-            Health -= amount;
-            if (Health > 0)
+            if (attacker != null) m_lastAttacker = attacker;
+            if (IsBurning)
             {
-                UpdateDamageSmoke();
+                // altri colpi mentre brucia anticipano il botto
+                m_explodeAt = Mathf.Min(m_explodeAt, Time.time + 0.6f);
                 return;
             }
+            Health -= amount;
+            if (Health <= 0)
+            {
+                // prende fuoco: qualche secondo per scendere, poi esplode
+                Health = 1f;
+                m_explodeAt = Time.time + 4.5f;
+            }
+            UpdateDamageSmoke();
+        }
+
+        /// <summary>Relitto annerito, senza esplosione (auto finita in mare).</summary>
+        void Wreck()
+        {
+            if (IsWrecked) return;
             Health = 0;
+            m_explodeAt = -1f;
             UpdateDamageSmoke();
             var black = Looks.Material("bruciato", new Color(0.08f, 0.08f, 0.08f));
-            foreach (var r in GetComponentsInChildren<MeshRenderer>()) if (r.GetComponentInParent<Ped>() == null) r.sharedMaterial = black;
-            if (Driver != null) Driver.Damage(1000f, null);
+            // tutti i materiali neri, e via la vernice (MaterialPropertyBlock) che altrimenti lo ricolora
+            foreach (var r in GetComponentsInChildren<MeshRenderer>())
+            {
+                if (r.GetComponentInParent<Ped>() != null) continue;
+                var mats = new Material[r.sharedMaterials.Length];
+                for (int i = 0; i < mats.Length; i++) { mats[i] = black; r.SetPropertyBlock(null, i); }
+                r.sharedMaterials = mats;
+                r.SetPropertyBlock(null);
+            }
+            if (Driver != null) Driver.Damage(1000f, m_lastAttacker);
+        }
+
+        static readonly Collider[] s_blast = new Collider[64];
+        static readonly HashSet<Object> s_blasted = new HashSet<Object>();
+
+        void Explode()
+        {
+            Wreck();
+            const float radius = 7.5f;
+            Vector3 c = transform.position + Vector3.up * 0.8f;
+            SalentoAudio.PlayExplosion(c);
+            SalentoChatter.NotifyGunshot(c, m_lastAttacker);   // i passanti scappano
+
+            // lampo
+            var flash = new GameObject("Esplosione").AddComponent<Light>();
+            flash.transform.position = c + Vector3.up;
+            flash.type = LightType.Point;
+            flash.color = new Color(1f, 0.6f, 0.2f);
+            flash.range = 18f;
+            flash.intensity = 6f;
+            Destroy(flash.gameObject, 0.35f);
+
+            // salta in aria anche il relitto
+            RigidBody.AddForce(Vector3.up * RigidBody.mass * 6f, ForceMode.Impulse);
+            RigidBody.AddTorque(Random.onUnitSphere * RigidBody.mass * 2f, ForceMode.Impulse);
+
+            // danno ad area a persone e mezzi vicini (una volta sola ciascuno), attribuito a chi l'ha fatta saltare
+            s_blasted.Clear();
+            s_blasted.Add(this);
+            int n = Physics.OverlapSphereNonAlloc(c, radius, s_blast, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var col = s_blast[i];
+                float falloff = 1f - Mathf.Clamp01(Vector3.Distance(c, col.ClosestPoint(c)) / radius);
+                var ped = col.GetComponentInParent<Ped>();
+                if (ped != null && ped.transform.root != transform && s_blasted.Add(ped))
+                {
+                    ped.Damage(140f * falloff, m_lastAttacker);
+                    continue;
+                }
+                var car = col.GetComponentInParent<Car>();
+                if (car != null && s_blasted.Add(car))
+                {
+                    car.Damage(700f * falloff, m_lastAttacker);   // reazione a catena
+                    car.RigidBody.AddExplosionForce(car.RigidBody.mass * 7f, c, radius, 1.2f, ForceMode.Impulse);
+                    continue;
+                }
+                var rb = col.attachedRigidbody;
+                if (rb != null && s_blasted.Add(rb)) rb.AddExplosionForce(rb.mass * 7f, c, radius, 1.2f, ForceMode.Impulse);
+            }
+            s_blasted.Clear();
         }
     }
 

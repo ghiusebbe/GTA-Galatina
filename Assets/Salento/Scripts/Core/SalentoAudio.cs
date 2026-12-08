@@ -427,6 +427,14 @@ namespace Salento.Core
                 Instance.m_uiSource.PlayOneShot(clip, Instance.m_vol.master * Instance.m_vol.ambiente * Mathf.Clamp01(vol) * 2.2f);
         }
 
+        /// <summary>Botto di un'auto che esplode: doppietta molto bassa + lamiere.</summary>
+        public static void PlayExplosion(Vector3 pos)
+        {
+            if (Instance == null) return;
+            Instance.Play3D("shotgun", pos, 1f, 0.42f);
+            Instance.Play3D("crash", pos, 0.95f, 0.7f);
+        }
+
         public static void PlayUi(string id = "ui_ok")
         {
             if (Instance == null) return;

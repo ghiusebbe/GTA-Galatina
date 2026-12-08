@@ -21,6 +21,10 @@ namespace Salento.Core
         float m_nextTacticAt;
         float m_crouchUntil;
         float m_lastHealth;
+        // ritmo di fuoco umano: reazione, raffiche, pause, ricarica
+        float m_fireAt;
+        bool m_sawTarget;
+        int m_burstLeft, m_magLeft = -1, m_officer = -1;
 
         void Awake()
         {
@@ -66,7 +70,7 @@ namespace Salento.Core
             switch (mode)
             {
                 case Mode.Hostile:
-                    if (target != null && !target.IsDead) Attack(target, 1f);
+                    if (target != null && !target.IsDead) Attack(target, Accuracy());
                     break;
                 case Mode.Ally:
                     var enemy = NearestHostile(28f);
@@ -95,9 +99,16 @@ namespace Salento.Core
             float engageRange = w.IsFirearm ? Mathf.Min(w.range * 0.78f, 34f) : w.range * 0.9f;
             if (d > engageRange || !canSee)
             {
+                m_sawTarget = false;
                 me.Movement = me.PathDirection(victim.transform.position);
                 me.IsRunOn = true;
                 return;
+            }
+            // appena ti vede ci mette un attimo a reagire
+            if (!m_sawTarget)
+            {
+                m_sawTarget = true;
+                m_fireAt = Mathf.Max(m_fireAt, Time.time + Random.Range(0.45f, 0.95f));
             }
 
             Vector3 dir = aimAt - eye;
@@ -125,15 +136,62 @@ namespace Salento.Core
                     Vector3 move = right * (m_strafeDir * 0.65f);
                     if (d < preferredMin) move -= flatDir * 0.55f;
                     else if (d > engageRange * 0.8f) move += flatDir * 0.45f;
-                    me.Movement = move.normalized * 0.75f;
+                    move = move.normalized;
+                    // niente passi laterali verso il mare o contro un muro: cambia lato, o resta fermo
+                    if (!FreeStep(move))
+                    {
+                        m_strafeDir = -m_strafeDir;
+                        move = Vector3.zero;
+                    }
+                    me.Movement = move * 0.75f;
                 }
             }
 
-            // Mira imprecisa, più da lontano (leggermente più precisa da accovacciati)
+            if (Time.time < m_fireAt) return;
+
+            // Mira imprecisa: dipende dall'abilità, dalla distanza e da quanto si muove il bersaglio
             float accBoost = me.IsCrouching ? 0.10f : 0f;
-            float spreadScale = (1f - Mathf.Clamp01(accuracy * 0.85f + accBoost)) * Mathf.Clamp01(d / 30f);
+            float acc = Mathf.Clamp01(accuracy + accBoost);
+            float moving = victim.IsInVehicle && victim.CurrentVehicle.RigidBody != null
+                ? Mathf.Clamp01(victim.CurrentVehicle.RigidBody.linearVelocity.magnitude / 20f) : (victim.Movement.sqrMagnitude > 0.1f ? 0.4f : 0f);
+            float spreadScale = Mathf.Lerp(0.16f, 0.025f, acc) * (0.5f + d / 30f) * (1f + moving);
             Vector3 shotDir = (dir.normalized + Random.insideUnitSphere * spreadScale).normalized;
-            me.Fire(shotDir);
+            if (!me.Fire(shotDir)) return;
+
+            // raffiche con pause, e ogni tanto ricarica
+            if (m_magLeft < 0) m_magLeft = MagSize(me.Weapon);
+            if (w.IsFirearm && --m_magLeft <= 0)
+            {
+                m_magLeft = MagSize(me.Weapon);
+                m_burstLeft = 0;
+                m_fireAt = Time.time + Random.Range(1.6f, 2.4f);   // ricarica
+                return;
+            }
+            if (--m_burstLeft <= 0)
+            {
+                m_burstLeft = me.Weapon == 352 ? Random.Range(4, 8) : me.Weapon == 346 ? Random.Range(2, 4) : 1;
+                m_fireAt = Time.time + Random.Range(0.6f, 1.4f);
+            }
+        }
+
+        static int MagSize(int weapon) => weapon == 352 ? 30 : weapon == 350 ? 2 : weapon == 357 ? 5 : 12;
+
+        /// <summary>Precisione 0..1: i Carabinieri migliorano con le stelle (1 stella = poco più che dilettanti).</summary>
+        float Accuracy()
+        {
+            if (m_officer < 0) m_officer = GetComponent<PatrolOfficerTag>() != null ? 1 : 0;   // il tag arriva dopo lo spawn
+            if (m_officer == 1)
+                return 0.12f + 0.13f * (WantedSystem.Instance != null ? WantedSystem.Instance.Stars : 1);
+            return 0.5f;
+        }
+
+        bool FreeStep(Vector3 move)
+        {
+            if (move.sqrMagnitude < 0.01f) return true;
+            Vector3 p = transform.position + move * 1.2f;
+            var world = Salento.World.SalentoWorld.Instance;
+            if (world != null && !world.IsOnLand(p)) return false;
+            return !Physics.Raycast(transform.position + Vector3.up * 0.9f, move, 1.2f, ~0, QueryTriggerInteraction.Ignore);
         }
 
         Ped NearestHostile(float range)

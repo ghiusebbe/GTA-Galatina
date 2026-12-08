@@ -112,7 +112,8 @@ namespace Salento.Core
             if (Instance == null || previousDriver == null || previousDriver == Ped.Instance) return;
             var pedAi = previousDriver.GetComponent<PedAI>();
             if (pedAi != null && pedAi.mode == PedAI.Mode.Hostile) return;
-            ReportCrime(1, forceIncrement: false);
+            // rubare la Gazzella ai Carabinieri vale subito 2 stelle
+            ReportCrime(previousDriver.GetComponent<PatrolOfficerTag>() != null ? 2 : 1, forceIncrement: false);
         }
 
         public static void ClearWanted()
@@ -138,10 +139,24 @@ namespace Salento.Core
 
             if (Stars == 0)
             {
+                // le Gazzelle se ne vanno per strada e spariscono solo fuori vista, non davanti agli occhi
                 if (m_patrols.Count > 0 && Time.time >= m_nextCheckAt)
                 {
                     m_nextCheckAt = Time.time + 1.5f;
-                    CleanupAllPatrols();
+                    for (int i = m_patrols.Count - 1; i >= 0; i--)
+                    {
+                        var u = m_patrols[i];
+                        Vector3 up = u.car != null ? u.car.transform.position : (u.officer != null ? u.officer.transform.position : player.transform.position + Vector3.one * 999f);
+                        if (!TrafficManager.IsVisible(up) || Vector3.Distance(up, player.transform.position) > 200f)
+                        {
+                            DespawnUnit(u);
+                            m_patrols.RemoveAt(i);
+                        }
+                        else if (u.ai != null && u.ai.CurrentMode == VehicleAI.Mode.Pursuit)
+                            u.ai.ResumeTraffic();
+                        else if (u.officer != null && u.officer.mode == PedAI.Mode.Hostile)
+                            u.officer.StartIdling();
+                    }
                 }
                 return;
             }
@@ -159,13 +174,15 @@ namespace Salento.Core
                 bool carGone = u.car == null || u.car.IsWrecked;
                 bool offGone = u.officer == null || u.officer.MyPed == null || u.officer.MyPed.IsDead;
 
-                if (carGone && offGone)
+                // agente morto: lo slot si libera (altrimenti nessuna nuova pattuglia arriva più); la Gazzella resta lì
+                if (offGone)
                 {
+                    if (u.ai != null) Destroy(u.ai);
                     m_patrols.RemoveAt(i);
                     continue;
                 }
 
-                Vector3 unitPos = !offGone ? u.officer.transform.position : u.car.transform.position;
+                Vector3 unitPos = u.officer.transform.position;
                 float dist = Vector3.Distance(unitPos, pPos);
 
                 // Troppo lontana: despawna per lasciare spazio a pattuglie vicine
@@ -177,17 +194,25 @@ namespace Salento.Core
                 }
 
                 // Linea di vista sul giocatore
-                if (!offGone && dist < 68f && HasLineOfSight(unitPos + Vector3.up * 1.5f, pPos + Vector3.up * 1.2f, player.transform))
+                if (dist < 68f && HasLineOfSight(unitPos + Vector3.up * 1.5f, pPos + Vector3.up * 1.2f, player.transform, u.car))
                 {
                     playerSpotted = true;
                 }
 
-                // Se la pattuglia è vicina al giocatore a piedi o l'auto è bloccata vicino, l'agente scende e insegue!
-                if (!offGone && !u.dismounted && u.officer.MyPed.IsInVehicle)
+                // Agente a piedi senza ordini (gli hanno rubato la Gazzella, o è sceso da solo): insegue il giocatore
+                if (!u.dismounted && !u.officer.MyPed.IsInVehicle)
+                {
+                    u.dismounted = true;
+                    if (u.ai != null) Destroy(u.ai);
+                    u.officer.MyPed.Weapon = WeaponForStars(Stars);
+                    u.officer.StartChasing(player);
+                }
+                // Se la pattuglia è vicina al giocatore, l'agente scende e insegue (solo ad auto quasi ferma)
+                else if (!u.dismounted && u.officer.MyPed.IsInVehicle)
                 {
                     float dismountDist = player.IsInVehicle ? 11f : 18f;
-                    bool carSlow = u.car == null || Mathf.Abs(u.car.Speed) < 4.5f;
-                    if (dist < dismountDist && (carSlow || !player.IsInVehicle))
+                    bool carSlow = u.car == null || Mathf.Abs(u.car.Speed) < 5f;
+                    if (dist < dismountDist && carSlow)
                     {
                         u.dismounted = true;
                         u.officer.MyPed.ExitVehicle();
@@ -197,7 +222,7 @@ namespace Salento.Core
                     }
                 }
                 // Se il giocatore scappa lontano in auto, l'agente a piedi rimonta se ha ancora la Gazzella vicina
-                else if (!offGone && u.dismounted && !carGone && u.car.Driver == null && dist > 38f)
+                else if (u.dismounted && !carGone && u.car.Driver == null && dist > 38f)
                 {
                     if (Vector3.Distance(u.officer.transform.position, u.car.transform.position) < 16f)
                     {
@@ -206,6 +231,7 @@ namespace Salento.Core
                         u.officer.MyPed.EnterVehicle(u.car);
                         u.ai = u.car.gameObject.AddComponent<VehicleAI>();
                         u.ai.InitTraffic(TrafficManager.Network, 0, 0, u.officer.MyPed, VehicleAI.DriverProfile.Default, m_rng.Next());
+                        u.ai.ResumeTraffic();   // nodi veri vicino alla Gazzella, non il nodo 0 della provincia
                         u.ai.SetPursuit(player.transform, Mathf.Clamp01(0.65f + Stars * 0.08f));
                     }
                 }
@@ -235,8 +261,9 @@ namespace Salento.Core
             }
 
             // Genera nuove pattuglie fino al massimo per il livello stelle corrente
+            // mentre il giocatore è nascosto non arrivano pattuglie nuove che sanno già dov'è
             int maxPatrols = Mathf.Clamp(Stars, 1, 4);
-            if (m_patrols.Count < maxPatrols && Time.time >= m_nextSpawnAt)
+            if (!IsEscaping && m_patrols.Count < maxPatrols && Time.time >= m_nextSpawnAt)
             {
                 if (TrySpawnPatrol(player))
                     m_nextSpawnAt = Time.time + Mathf.Max(3.5f, 9f - Stars * 1.2f);
@@ -248,7 +275,8 @@ namespace Salento.Core
         bool TrySpawnPatrol(Ped player)
         {
             var net = TrafficManager.Network;
-            if (net == null) return false;
+            var world = SalentoWorld.Instance;
+            if (net == null || world == null) return false;
 
             Vector3 focus = player.transform.position;
             for (int attempt = 0; attempt < 8; attempt++)
@@ -274,8 +302,9 @@ namespace Salento.Core
                 if (dir.sqrMagnitude < 4f) continue;
                 dir.Normalize();
 
-                Vector3 pos = node.pos + Vector3.Cross(Vector3.up, dir) * 1.8f + Vector3.up * 0.8f;
-                if (Physics.CheckBox(pos + Vector3.up * 0.6f, new Vector3(1.6f, 0.9f, 3.2f), Quaternion.LookRotation(dir), ~0, QueryTriggerInteraction.Ignore))
+                Vector3 pos = node.pos + Vector3.Cross(Vector3.up, dir) * 1.8f;
+                if (TrafficManager.IsVisible(pos) || !world.IsOnLand(pos)
+                    || !TrafficManager.FitsAt(PatrolCarModel, pos, Quaternion.LookRotation(dir)))
                     continue;
 
                 var car = Car.Create(PatrolCarModel, pos, Quaternion.LookRotation(dir));
@@ -304,11 +333,23 @@ namespace Salento.Core
 
         static int WeaponForStars(int stars) => stars >= 4 ? 352 : stars >= 3 ? 350 : 346;
 
-        static bool HasLineOfSight(Vector3 eye, Vector3 target, Transform targetRoot)
+        static readonly RaycastHit[] s_los = new RaycastHit[12];
+
+        /// <summary>Vede il giocatore? La carrozzeria della propria Gazzella non fa da muro.</summary>
+        static bool HasLineOfSight(Vector3 eye, Vector3 target, Transform targetRoot, Car ownCar)
         {
-            if (!Physics.Linecast(eye, target, out var hit, ~0, QueryTriggerInteraction.Ignore))
-                return true;
-            return hit.collider.transform.root == targetRoot.root;
+            Vector3 d = target - eye;
+            float len = d.magnitude;
+            if (len < 0.1f) return true;
+            int n = Physics.RaycastNonAlloc(eye, d / len, s_los, len, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var root = s_los[i].collider.transform.root;
+                if (root == targetRoot.root || (ownCar != null && root == ownCar.transform)) continue;
+                if (s_los[i].collider.GetComponentInParent<Ped>() != null) continue;
+                return false;
+            }
+            return true;
         }
 
         void DespawnUnit(PatrolUnit u)
@@ -400,7 +441,7 @@ namespace Salento.Core
             m_car = GetComponent<Car>();
             var bar = new GameObject("Lampeggiante").transform;
             bar.SetParent(transform, false);
-            bar.localPosition = new Vector3(0f, 1.48f, -0.05f);
+            bar.localPosition = new Vector3(0f, m_car != null ? m_car.BodySize.y + 0.03f : 1.48f, -0.05f);   // sul tetto vero del modello
 
             var baseMat = Looks.Material("barra_base", new Color(0.1f, 0.1f, 0.12f));
             var lensMat = Looks.Material("barra_lente", Color.white);
@@ -434,7 +475,9 @@ namespace Salento.Core
 
         void Update()
         {
-            bool active = m_car != null && !m_car.IsWrecked && m_car.Driver != null;
+            // accesa anche con l'agente sceso a piedi, finché l'inseguimento dura
+            bool active = m_car != null && !m_car.IsWrecked
+                && (m_car.Driver != null || (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0));
             if (m_light != null) m_light.enabled = active;
             if (m_siren != null)
             {

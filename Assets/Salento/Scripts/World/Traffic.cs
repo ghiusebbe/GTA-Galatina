@@ -67,13 +67,14 @@ namespace Salento.World
                 dir.y = 0;
                 if (dir.sqrMagnitude < 4f) continue;
                 Vector3 right = Vector3.Cross(Vector3.up, dir.normalized);
-                Vector3 pos = node.pos + right * VehicleAI.LaneOffset(edge.width) + Vector3.up * 0.8f;
-                if (Physics.CheckBox(pos + Vector3.up * 0.6f, new Vector3(1.5f, 0.8f, 3.2f), Quaternion.LookRotation(dir), ~0, QueryTriggerInteraction.Ignore))
-                    continue;
+                // Car.Create alza già di 0.3 m: niente salto di un metro all'arrivo
+                Vector3 pos = node.pos + right * VehicleAI.LaneOffset(edge.width);
+                if (!SalentoWorld.Instance.IsOnLand(pos)) continue;
+                int model = VehicleCatalog.RandomParkedModel(m_rng, 410);
+                if (!FitsAt(model, pos, Quaternion.LookRotation(dir))) continue;
 
                 try
                 {
-                    int model = VehicleCatalog.RandomParkedModel(m_rng, 410);
                     var v = Car.Create(model, pos, Quaternion.LookRotation(dir));
 
                     int driverModel = CharacterCatalog.PickDriverModel(m_rng, driverModels);
@@ -92,7 +93,17 @@ namespace Salento.World
             }
         }
 
-        static bool IsVisible(Vector3 p)
+        void OnDestroy() => Network = null;   // statica: non deve sopravvivere al mondo che l'ha costruita
+
+        /// <summary>C'è posto per questo modello (bus e camion sono ben più lunghi di un'utilitaria)?</summary>
+        public static bool FitsAt(int model, Vector3 pos, Quaternion rot)
+        {
+            var size = VehicleSpec.For(VehicleCatalog.GetKind(model), model).size;
+            Vector3 half = new Vector3(size.x * 0.5f + 0.2f, size.y * 0.5f, size.z * 0.5f + 0.3f);
+            return !Physics.CheckBox(pos + Vector3.up * (half.y + 0.35f), half, rot, ~0, QueryTriggerInteraction.Ignore);
+        }
+
+        public static bool IsVisible(Vector3 p)
         {
             var cam = Camera.main;
             if (cam == null) return false;

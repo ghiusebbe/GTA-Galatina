@@ -23,6 +23,24 @@ namespace Salento.World
         readonly System.Random m_rng = new System.Random(77);
         float m_next;
 
+        /// <summary>Indici dei marciapiedi entro 160 m dal giocatore: pescare in tutta la provincia lasciava i paesi vuoti.</summary>
+        public static readonly List<int> LocalSidewalks = new List<int>();
+        static Vector3 s_localCenter = new Vector3(1e9f, 0f, 0f);
+
+        static void RefreshLocal(RoadNetwork net, Vector3 focus)
+        {
+            if ((focus - s_localCenter).sqrMagnitude < 30f * 30f) return;
+            s_localCenter = focus;
+            LocalSidewalks.Clear();
+            for (int i = 0; i < net.sidewalks.Count; i++)
+            {
+                Vector3 d = net.sidewalks[i].pos - focus; d.y = 0f;
+                if (d.sqrMagnitude < 160f * 160f) LocalSidewalks.Add(i);
+            }
+        }
+
+        void OnDestroy() { LocalSidewalks.Clear(); s_localCenter = new Vector3(1e9f, 0f, 0f); }
+
         void Update()
         {
             var world = SalentoWorld.Instance;
@@ -49,12 +67,13 @@ namespace Salento.World
             // solo in paese (in campagna non c'è nessuno a passeggio)
             var town = world.GetNearestTown(focus, out float dist);
             if (town == null || dist > town.radius + 30f) return;
-            if (m_peds.Count >= maxPeds || net.sidewalks.Count == 0) return;
+            RefreshLocal(net, focus);
+            if (m_peds.Count >= maxPeds || LocalSidewalks.Count == 0) return;
 
             int spawnBudget = m_peds.Count < maxPeds / 2 ? 2 : 1;
             for (int attempt = 0; attempt < 55 && spawnBudget > 0 && m_peds.Count < maxPeds; attempt++)
             {
-                var sw = net.sidewalks[m_rng.Next(net.sidewalks.Count)];
+                var sw = net.sidewalks[LocalSidewalks[m_rng.Next(LocalSidewalks.Count)]];
                 float d = Vector3.Distance(sw.pos, focus);
                 if (d < spawnMin || d > spawnMax) continue;
                 Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
@@ -113,9 +132,20 @@ namespace Salento.World
             Vector3 away = transform.position - threatPos;
             away.y = 0f;
             if (away.sqrMagnitude < 0.01f) away = transform.forward;
-            m_dest = transform.position + away.normalized * 48f;
+            away.Normalize();
+            // via dalla minaccia, ma su terraferma: prova a girare un po' se dritto c'è il mare
+            var world = SalentoWorld.Instance;
+            Vector3 here = transform.position;
+            m_dest = here + away * 48f;
+            foreach (float a in s_fleeAngles)
+            {
+                Vector3 p = here + Quaternion.Euler(0f, a, 0f) * away * 40f;
+                if (world == null || world.IsOnLand(p)) { m_dest = p; break; }
+            }
             m_giveUpAt = Time.time + duration;
         }
+
+        static readonly float[] s_fleeAngles = { 0f, 30f, -30f, 60f, -60f, 90f, -90f };
 
         void Update()
         {
@@ -125,8 +155,8 @@ namespace Salento.World
             // colpito: scappa lontano dal giocatore
             if (m_ped.Health < m_lastHealth - 0.5f)
             {
-                var player = Ped.Instance;
-                PanicFrom(player != null ? player.transform.position : transform.position - transform.forward, 12f);
+                var attacker = m_ped.LastAttacker != null ? m_ped.LastAttacker : Ped.Instance;
+                PanicFrom(attacker != null ? attacker.transform.position : transform.position - transform.forward, 12f);
             }
             m_lastHealth = m_ped.Health;
 
@@ -137,14 +167,20 @@ namespace Salento.World
                 for (int i = 0; i < Car.All.Count; i++)
                 {
                     var car = Car.All[i];
-                    if (car == null || car.IsWrecked || Mathf.Abs(car.Speed) < 4.5f) continue;
+                    float spd = car != null ? car.Speed : 0f;
+                    if (car == null || car.IsWrecked || Mathf.Abs(spd) < 4.5f) continue;
                     Vector3 rel = transform.position - car.transform.position;
                     rel.y = 0f;
-                    if (rel.sqrMagnitude < 16f && Vector3.Dot(car.transform.forward, rel) > 0f)
+                    // direzione in cui si muove davvero (anche in retromarcia), e zona lunga quanto il mezzo + 0,7 s di corsa
+                    Vector3 vdir = car.transform.forward * Mathf.Sign(spd); vdir.y = 0f; vdir.Normalize();
+                    Vector3 side = Vector3.Cross(Vector3.up, vdir);
+                    float ahead = Vector3.Dot(vdir, rel), lat = Vector3.Dot(side, rel);
+                    float halfLen = car.BodySize.z * 0.5f;
+                    if (ahead > -halfLen && ahead < halfLen + 1.5f + Mathf.Abs(spd) * 0.7f && Mathf.Abs(lat) < car.HalfWidth + 1.3f)
                     {
-                        Vector3 side = Vector3.Cross(Vector3.up, car.transform.forward);
-                        if (Vector3.Dot(side, rel) < 0f) side = -side;
-                        m_dest = transform.position + side.normalized * 6f;
+                        if (lat < 0f) side = -side;
+                        m_dest = transform.position + side * 6f;
+                        m_giveUpAt = Time.time + 2.2f;   // altrimenti una meta scaduta cancella subito la schivata
                         m_fleeUntil = Mathf.Max(m_fleeUntil, Time.time + 2.2f);
                         if (Time.time - m_lastNearMissAt > 6f)
                         {
@@ -197,11 +233,12 @@ namespace Salento.World
         {
             var net = TrafficManager.Network;
             Vector3 here = transform.position;
-            if (net != null && net.sidewalks.Count > 0)
+            var local = PedestrianManager.LocalSidewalks;
+            if (net != null && local.Count > 0)
             {
                 for (int i = 0; i < 30; i++)
                 {
-                    var sw = net.sidewalks[m_rng.Next(net.sidewalks.Count)];
+                    var sw = net.sidewalks[local[m_rng.Next(local.Count)]];
                     float d = Flat(sw.pos - here).magnitude;
                     if (d < 12f || d > 70f) continue;
                     Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
@@ -210,10 +247,20 @@ namespace Salento.World
                     return;
                 }
             }
-            // niente marciapiedi vicini: due passi a caso
-            float a = (float)m_rng.NextDouble() * 360f;
-            m_dest = here + Quaternion.Euler(0, a, 0) * Vector3.forward * 15f;
-            m_giveUpAt = Time.time + 20f;
+            // niente marciapiedi vicini: due passi a caso, ma non in mare né dentro un muro
+            var world = SalentoWorld.Instance;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 dir = Quaternion.Euler(0, (float)m_rng.NextDouble() * 360f, 0) * Vector3.forward;
+                Vector3 p = here + dir * 15f;
+                if (world != null && !world.IsOnLand(p)) continue;
+                if (Physics.Raycast(here + Vector3.up, dir, 15f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                m_dest = p;
+                m_giveUpAt = Time.time + 20f;
+                return;
+            }
+            m_dest = null;                                // resta dov'è e riprova più tardi
+            m_pauseUntil = Time.time + 4f;
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }

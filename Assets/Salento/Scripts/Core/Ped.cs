@@ -265,9 +265,13 @@ namespace Salento.Core
 
         // ------------------------------------------------------------------ danni
 
+        /// <summary>Chi l'ha colpito per ultimo (i passanti scappano da lui, non dal giocatore a caso).</summary>
+        public Ped LastAttacker { get; private set; }
+
         public void Damage(float amount, Ped attacker)
         {
             if (IsDead) return;
+            if (attacker != null && attacker != this) LastAttacker = attacker;
             Health -= amount;
             bool killed = Health <= 0f;
             WantedSystem.NotifyPedHarmed(this, attacker, killed);
@@ -358,7 +362,7 @@ namespace Salento.Core
                     && mhit.collider.transform.root != transform.root)
                 {
                     var car = mhit.collider.GetComponentInParent<Car>();
-                    if (car != null) car.Damage(w.damage);
+                    if (car != null) car.Damage(w.damage, this);
                 }
                 return true;
             }
@@ -425,7 +429,7 @@ namespace Salento.Core
                 else if (bestHit.HasValue)
                 {
                     var car = bestHit.Value.collider.GetComponentInParent<Car>();
-                    if (car != null) car.Damage(w.damage);
+                    if (car != null) car.Damage(w.damage, this);
                     if (bestHit.Value.rigidbody != null)
                         bestHit.Value.rigidbody.AddForceAtPosition(shotDir * w.damage * 0.4f, bestHit.Value.point, ForceMode.Impulse);
                 }
@@ -479,8 +483,10 @@ namespace Salento.Core
             if (car == null || IsDead || car.IsWrecked) return;
             if (car.Driver != null && car.Driver != this)
             {
-                if (this == Instance) WantedSystem.NotifyCarStolen(car.Driver);
-                car.Driver.ExitVehicle();
+                var robbed = car.Driver;
+                if (this == Instance) WantedSystem.NotifyCarStolen(robbed);
+                robbed.ExitVehicle();
+                if (this == Instance) ReactToCarTheft(robbed);
             }
             SalentoAudio.PlayDoor(car.transform.position);
             CurrentVehicle = car;
@@ -494,6 +500,25 @@ namespace Salento.Core
             IsCrouching = false;
             SetAnimBool(P_OnMoto, car.ShowsDriver);
             SetAnimBool(P_InCar, true);
+        }
+
+        /// <summary>Il carabiniere derubato insegue il ladro; il civile scappa invece di restare impalato.</summary>
+        void ReactToCarTheft(Ped robbed)
+        {
+            if (robbed == null || robbed.IsDead) return;
+            var ai = robbed.GetComponent<PedAI>();
+            if (ai != null)
+            {
+                if (robbed.GetComponent<PatrolOfficerTag>() != null) ai.StartChasing(this);
+                return;
+            }
+            var walker = robbed.GetComponent<Salento.World.SalentoWalker>();
+            if (walker == null)
+            {
+                walker = robbed.gameObject.AddComponent<Salento.World.SalentoWalker>();
+                walker.Init(robbed, Random.Range(1, int.MaxValue));
+            }
+            walker.PanicFrom(transform.position, 14f);
         }
 
         public void ExitVehicle()

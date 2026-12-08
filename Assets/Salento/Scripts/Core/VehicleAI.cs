@@ -57,6 +57,7 @@ namespace Salento.Core
         Ped m_driver;
         Rigidbody m_rb;
         Transform m_pursuitTarget;
+        Ped m_targetPed;
         List<Vector3> m_waypoints;
         int m_waypointIndex;
         bool m_loopWaypoints;
@@ -72,6 +73,16 @@ namespace Salento.Core
         float m_laneShift;       // offset laterale per aggirare auto ferme/ostacoli
         float m_laneShiftTarget;
         float m_steerSmoothed;
+        float m_shiftHoldUntil;  // tiene lo scarto laterale finché ha superato l'ostacolo
+
+        enum Block { None, Pedestrian, Car, Static }
+        Block m_blockKind;
+
+        // inseguimento: percorso sulla NavMesh (aggira i palazzi invece di andarci contro)
+        UnityEngine.AI.NavMeshPath m_chasePath;
+        float m_chasePathAt = -10f;
+        int m_chaseCorner;
+        static readonly RaycastHit[] s_hits = new RaycastHit[12];
 
         public static float LaneOffset(float roadWidth) => Mathf.Clamp(roadWidth * 0.25f, 1.2f, 3f);
 
@@ -98,6 +109,7 @@ namespace Salento.Core
             BindVehicle();
             m_mode = Mode.Pursuit;
             m_pursuitTarget = target;
+            m_targetPed = target != null ? target.GetComponent<Ped>() : null;
             m_profile.aggression = Mathf.Clamp01(aggression);
             m_profile.speedFactor = Mathf.Max(m_profile.speedFactor, 1.25f);
             ReleaseReserved();
@@ -125,8 +137,43 @@ namespace Salento.Core
         public void Release()
         {
             ReleaseReserved();
-            if (m_driver != null && !m_driver.IsInVehicle) Destroy(m_driver.gameObject, 30f);
+            // i civili derubati spariscono dopo un po'; agenti e personaggi delle missioni (PedAI) restano a chi li gestisce
+            if (m_driver != null && !m_driver.IsInVehicle && m_driver.GetComponent<PedAI>() == null)
+                Destroy(m_driver.gameObject, 30f);
+            enabled = false;   // smette subito di toccare i comandi (Destroy vale solo a fine frame)
             Destroy(this);
+        }
+
+        /// <summary>Torna a girare per le strade (fine inseguimento, o agente che rimonta in auto).</summary>
+        public void ResumeTraffic()
+        {
+            BindVehicle();
+            m_pursuitTarget = null;
+            m_mode = Mode.Traffic;
+            m_profile = DriverProfile.Default;
+            if (m_net == null) m_net = TrafficManager.Network;
+            if (m_net == null) return;
+            // arco più vicino nella direzione del muso
+            int best = -1, bestTo = -1;
+            float bestScore = float.MaxValue;
+            Vector3 fwd = transform.forward; fwd.y = 0f;
+            foreach (int id in m_net.Near(transform.position, 60f))
+            {
+                var n = m_net.nodes[id];
+                foreach (var e in n.edges)
+                {
+                    Vector3 d = m_net.nodes[e.to].pos - n.pos; d.y = 0f;
+                    if (d.sqrMagnitude < 1f) continue;
+                    float score = Vector3.Distance(n.pos, transform.position) - Vector3.Dot(d.normalized, fwd) * 15f;
+                    if (score < bestScore) { bestScore = score; best = id; bestTo = e.to; }
+                }
+            }
+            if (best < 0) return;
+            if (m_rng == null) m_rng = new System.Random(m_aiId * 7919);
+            m_prev = best;
+            m_cur = bestTo;
+            ReadEdge();
+            m_next = m_net.PickNextNode(m_prev, m_cur, m_rng);
         }
 
         public void DestroyCar()
@@ -175,6 +222,13 @@ namespace Salento.Core
         {
             if (Vehicle == null) return;
 
+            // Qualcun altro al volante (il giocatore l'ha rubata): via subito, altrimenti tiene il freno a mano tirato
+            if (Vehicle.Driver != null && Vehicle.Driver != m_driver)
+            {
+                Release();
+                return;
+            }
+
             // Danni subiti: passa in fuga (PanicFlee) invece di bloccarsi in mezzo alla strada
             if (Vehicle.Health < m_lastHealth - 2f)
                 TriggerPanic(20f);
@@ -206,9 +260,7 @@ namespace Salento.Core
 
             if (m_mode == Mode.Pursuit && m_pursuitTarget != null)
             {
-                targetPoint = m_pursuitTarget.position;
-                float d = Vector3.Distance(transform.position, targetPoint);
-                targetSpeed = d > 18f ? 26f * m_profile.speedFactor : Mathf.Lerp(5f, 22f, d / 18f);
+                targetPoint = ComputePursuitTarget(out targetSpeed);
             }
             else if (m_mode == Mode.Waypoint && m_waypoints != null && m_waypoints.Count > 0)
             {
@@ -223,10 +275,14 @@ namespace Salento.Core
             // 3) Sterzo fluido Pure Pursuit (evita di lanciarsi in mare durante inseguimenti vicino ai porti)
             Vector3 fwd = transform.forward; fwd.y = 0;
             if (fwd.sqrMagnitude < 0.0001f) fwd = Vector3.forward; else fwd.Normalize();
+            // velocità voluta dal percorso, prima che sensori e mare la azzerino: serve a capire se è incastrata
+            bool wantsToMove = targetSpeed > 1.2f && !shouldYield;
+            m_blockKind = Block.None;
             var world = SalentoWorld.Instance;
             if (world != null && !world.IsOnLand(transform.position + fwd * 6.5f))
             {
                 targetSpeed = 0f;
+                m_blockKind = Block.Static;
             }
             Vector3 toTarget = targetPoint - transform.position;
             toTarget.y = 0;
@@ -254,8 +310,11 @@ namespace Salento.Core
             bool handBrake = targetSpeed <= 0.1f && Mathf.Abs(speed) < 1.2f;
             SetInput(acc, m_steerSmoothed, handBrake);
 
-            // 6) Rilevazione incastramento -> manovra automatica in retromarcia
-            if (targetSpeed > 1.2f && !shouldYield && Mathf.Abs(speed) < 0.45f)
+            // 6) Rilevazione incastramento -> manovra automatica in retromarcia.
+            //    Davanti a un pedone si aspetta; in coda dietro un'auto si aspetta di più prima di fare manovra.
+            bool stuckCandidate = wantsToMove && Mathf.Abs(speed) < 0.45f && m_blockKind != Block.Pedestrian
+                && (m_blockKind != Block.Car || (m_blockedSince > 0f && Time.time - m_blockedSince > 8f));
+            if (stuckCandidate)
             {
                 if (m_stuckSince < 0f) m_stuckSince = Time.time;
                 if (Time.time - m_stuckSince > 2.4f)
@@ -351,7 +410,9 @@ namespace Salento.Core
 
             // Pure Pursuit lookahead: scorre sul segmento corrente e continua dolcemente sul segmento successivo
             m_laneShift = Mathf.MoveTowards(m_laneShift, m_laneShiftTarget, Time.fixedDeltaTime * 2.4f);
-            float lane = LaneOffset(m_edgeWidth) + m_laneShift;
+            // lo scarto non porta mai fuori dalla carreggiata (né oltre la corsia opposta)
+            float laneLimit = Mathf.Max(0.3f, m_edgeWidth * 0.5f - Vehicle.HalfWidth - 0.3f);
+            float lane = Mathf.Clamp(LaneOffset(m_edgeWidth) + m_laneShift, -laneLimit, laneLimit);
             float lookAhead = Mathf.Clamp(5.5f + Mathf.Max(0f, speed) * 0.52f, 5.5f, 18f);
 
             float targetAlong = along + lookAhead;
@@ -364,9 +425,69 @@ namespace Salento.Core
             {
                 float overflow = targetAlong - segLen;
                 Vector3 nextRight = Vector3.Cross(Vector3.up, nextDir);
-                float nextLane = LaneOffset(m_edgeWidth) + m_laneShift * 0.5f;
+                float nextLane = Mathf.Clamp(LaneOffset(m_edgeWidth) + m_laneShift * 0.5f, -laneLimit, laneLimit);
                 return pTo + nextDir * Mathf.Min(overflow, 12f) + nextRight * nextLane;
             }
+        }
+
+        Vector3 ComputePursuitTarget(out float targetSpeed)
+        {
+            Vector3 here = transform.position;
+            Vector3 tp = m_pursuitTarget.position;
+            Vector3 vel = Vector3.zero;
+            var tCar = m_targetPed != null ? m_targetPed.CurrentVehicle : null;
+            if (tCar != null && tCar.RigidBody != null) vel = tCar.RigidBody.linearVelocity;
+            vel.y = 0f;
+            float d = Vector3.Distance(new Vector3(here.x, 0f, here.z), new Vector3(tp.x, 0f, tp.z));
+
+            // mira a dove sarà, non a dove è
+            Vector3 aim = tp + vel * Mathf.Clamp(d / 25f, 0f, 1.2f);
+            if (tCar != null)
+                targetSpeed = d > 25f ? 30f * m_profile.speedFactor : Mathf.Max(vel.magnitude + 5f, Mathf.Lerp(8f, 26f, d / 25f));
+            else   // a piedi: arriva vicino e si ferma, così l'agente scende
+                targetSpeed = d < 14f ? 0f : Mathf.Lerp(7f, 30f * m_profile.speedFactor, Mathf.Clamp01((d - 14f) / 40f));
+
+            // se un palazzo copre la linea diretta segue la NavMesh (le strade), altrimenti punta dritto
+            if (Time.time - m_chasePathAt > 0.8f)
+            {
+                m_chasePathAt = Time.time;
+                if (m_chasePath == null) m_chasePath = new UnityEngine.AI.NavMeshPath();
+                m_chasePath.ClearCorners();
+                m_chaseCorner = 1;
+                if (!LineClear(here + Vector3.up, aim + Vector3.up)
+                    && UnityEngine.AI.NavMesh.SamplePosition(here, out var a, 5f, UnityEngine.AI.NavMesh.AllAreas)
+                    && UnityEngine.AI.NavMesh.SamplePosition(aim, out var b, 8f, UnityEngine.AI.NavMesh.AllAreas))
+                    UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, UnityEngine.AI.NavMesh.AllAreas, m_chasePath);
+            }
+            if (m_chasePath != null)
+            {
+                var corners = m_chasePath.corners;
+                while (m_chaseCorner < corners.Length && Vector3.Distance(corners[m_chaseCorner], here) < 7f) m_chaseCorner++;
+                if (m_chaseCorner < corners.Length - 1)
+                {
+                    targetSpeed = Mathf.Min(targetSpeed, 16f);   // tra i vicoli non a tavoletta
+                    return corners[m_chaseCorner];
+                }
+            }
+            return aim;
+        }
+
+        /// <summary>Niente muri tra a e b (ignora se stessa, il bersaglio e le persone).</summary>
+        bool LineClear(Vector3 a, Vector3 b)
+        {
+            Vector3 d = b - a;
+            float len = d.magnitude;
+            if (len < 0.1f) return true;
+            int n = Physics.RaycastNonAlloc(a, d / len, s_hits, len, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = s_hits[i].collider;
+                var root = c.transform.root;
+                if (root == transform.root || (m_pursuitTarget != null && root == m_pursuitTarget.root)) continue;
+                if (c.GetComponentInParent<Ped>() != null || c.GetComponentInParent<Car>() != null) continue;
+                return false;
+            }
+            return true;
         }
 
         Vector3 ComputeWaypointTarget(out float targetSpeed)
@@ -385,19 +506,32 @@ namespace Salento.Core
         void ApplyObstacleSensing(Vector3 fwd, float speed, ref float targetSpeed, bool alreadyYielding)
         {
             bool panic = m_mode == Mode.PanicFlee;
+            bool pursuit = m_mode == Mode.Pursuit && m_pursuitTarget != null;
             float lookDist = Mathf.Clamp((5.2f + Mathf.Max(0f, speed) * 1.35f) * m_profile.caution, 5.2f, 28f);
-            Vector3 origin = transform.position + Vector3.up * 0.9f + fwd * (Vehicle.HalfWidth + 1.5f);
+            // parte appena davanti al muso vero (bus e camion sono lunghi, non larghi)
+            Vector3 origin = transform.position + Vector3.up * 0.9f + fwd * (Vehicle.BodySize.z * 0.5f + 0.55f);
             Quaternion rot = Quaternion.LookRotation(fwd);
 
-            // Raggio centrale leggermente ruotato verso lo sterzo (segue la curva!)
+            // Raggio centrale leggermente ruotato verso lo sterzo (segue la curva!), primo ostacolo che non sia se stessa
             Vector3 probeDir = Quaternion.Euler(0f, m_steerSmoothed * 14f, 0f) * fwd;
-            bool hitCenter = Physics.BoxCast(origin, new Vector3(Vehicle.HalfWidth * 0.82f, 0.52f, 0.35f),
-                probeDir, out RaycastHit hit, rot, lookDist, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.BoxCastNonAlloc(origin, new Vector3(Vehicle.HalfWidth * 0.82f, 0.52f, 0.35f),
+                probeDir, s_hits, rot, lookDist, ~0, QueryTriggerInteraction.Ignore);
+            bool hitCenter = false;
+            RaycastHit hit = default;
+            for (int i = 0; i < n; i++)
+            {
+                if (s_hits[i].collider.transform.root == transform.root || s_hits[i].distance <= 0f) continue;
+                if (!hitCenter || s_hits[i].distance < hit.distance) { hit = s_hits[i]; hitCenter = true; }
+            }
 
-            if (!hitCenter || hit.collider.transform.root == transform.root)
+            // l'inseguitore non frena dietro al bersaglio: lo sperona
+            if (hitCenter && pursuit && hit.collider.transform.root == m_pursuitTarget.root && m_targetPed != null && m_targetPed.IsInVehicle)
+                hitCenter = false;
+
+            if (!hitCenter)
             {
                 m_blockedSince = -1f;
-                m_laneShiftTarget = 0f;
+                if (Time.time > m_shiftHoldUntil) m_laneShiftTarget = 0f;
                 return;
             }
 
@@ -409,6 +543,7 @@ namespace Salento.Core
                 {
                     targetSpeed = hit.distance < 5f ? 0f : Mathf.Min(targetSpeed, hit.distance * 0.6f);
                     m_blockedSince = m_blockedSince < 0f ? Time.time : m_blockedSince;
+                    m_blockKind = Block.Pedestrian;
                 }
                 return;
             }
@@ -417,18 +552,19 @@ namespace Salento.Core
             var otherCar = hit.collider.GetComponentInParent<Car>();
             if (otherCar != null && otherCar != Vehicle)
             {
+                m_blockKind = Block.Car;
                 float otherSpeed = otherCar.RigidBody != null ? Vector3.Dot(otherCar.RigidBody.linearVelocity, fwd) : 0f;
                 bool otherStopped = Mathf.Abs(otherSpeed) < 0.7f;
 
-                if (otherStopped && !alreadyYielding && m_edgeWidth >= 6.5f && hit.distance < 12f)
+                if (otherStopped && !alreadyYielding && m_edgeWidth >= 4.5f && hit.distance < 12f)
                 {
                     // Verifica se la corsia sinistra (opposta) è libera per aggirare l'auto parcheggiata/ferma
                     Vector3 leftOrigin = origin - transform.right * (Vehicle.HalfWidth * 2.1f);
                     bool leftClear = !Physics.BoxCast(leftOrigin, new Vector3(Vehicle.HalfWidth * 0.75f, 0.5f, 0.35f),
                         fwd, Quaternion.LookRotation(fwd), lookDist * 0.85f, ~0, QueryTriggerInteraction.Ignore);
-                    if (leftClear && (panic || m_profile.aggression > 0.25f || (m_blockedSince > 0f && Time.time - m_blockedSince > 1.8f)))
+                    if (leftClear && (panic || pursuit || m_profile.aggression > 0.25f || (m_blockedSince > 0f && Time.time - m_blockedSince > 1.8f)))
                     {
-                        m_laneShiftTarget = -Mathf.Clamp(Vehicle.HalfWidth * 2.2f, 2.2f, 3.4f);
+                        Shift(-Mathf.Clamp(Vehicle.HalfWidth * 2.2f, 2.2f, 3.4f));
                         targetSpeed = Mathf.Min(targetSpeed, 6.5f);
                         return;
                     }
@@ -447,23 +583,32 @@ namespace Salento.Core
                 // Anti-deadlock tra due auto dell'IA bloccate faccia a faccia
                 if (otherStopped && Time.time - m_blockedSince > 5f && otherCar.GetComponent<VehicleAI>() != null)
                 {
-                    m_laneShiftTarget = -2.0f;
+                    Shift(-2.0f);
                     targetSpeed = Mathf.Max(targetSpeed, 2.4f);
                 }
+                else if (!otherStopped && Time.time > m_shiftHoldUntil)
+                    m_laneShiftTarget = 0f;   // in coda dietro un'auto che si muove: resta nella sua corsia
                 return;
             }
 
             // 3) Ostacolo statico (muro, palo, edificio): prova a scartare lateralmente e rallenta
             if (hit.distance < 6f)
             {
+                m_blockKind = Block.Static;
                 Vector3 rightOrigin = origin + transform.right * 1.4f;
                 Vector3 leftOrigin = origin - transform.right * 1.4f;
                 bool rightBlocked = Physics.Raycast(rightOrigin, fwd, 6f, ~0, QueryTriggerInteraction.Ignore);
                 bool leftBlocked = Physics.Raycast(leftOrigin, fwd, 6f, ~0, QueryTriggerInteraction.Ignore);
-                if (!leftBlocked && rightBlocked) m_laneShiftTarget = -2.2f;
-                else if (!rightBlocked && leftBlocked) m_laneShiftTarget = 1.6f;
+                if (!leftBlocked && rightBlocked) Shift(-2.2f);
+                else if (!rightBlocked && leftBlocked) Shift(1.6f);
                 targetSpeed = Mathf.Min(targetSpeed, hit.distance < 2.8f ? 0f : 3.5f);
             }
+        }
+
+        void Shift(float target)
+        {
+            m_laneShiftTarget = target;
+            m_shiftHoldUntil = Time.time + 1.5f;   // finisce di superare l'ostacolo prima di rientrare
         }
 
         void AdvanceRoadNode()
