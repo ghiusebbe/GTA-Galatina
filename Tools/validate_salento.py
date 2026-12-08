@@ -220,6 +220,18 @@ def main():
                     warnings.append(f"personaggi.json: model {cm} ({c.get('id')}) senza risorsa o fallback presente su disco")
         char_count = len(seen_c)
 
+    # --- audio.json
+    audio_path = os.path.join(ROOT, "audio.json")
+    if os.path.exists(audio_path):
+        try:
+            adata = json.load(open(audio_path, encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            errors.append(f"audio.json: JSON non valido ({e})")
+            adata = {}
+        for k, v in adata.get("volumi", {}).items():
+            if not isinstance(v, (int, float)) or v < 0 or v > 1.5:
+                errors.append(f"audio.json: volume '{k}' fuori range ({v})")
+
     for w in warnings:
         print("ATTENZIONE:", w)
     for e in errors:

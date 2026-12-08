@@ -19,7 +19,10 @@ namespace Salento.Core
         public float Health = 100f, MaxHealth = 100f;
         public int Weapon;                      // 0 = pugni, altrimenti id in Weapons
         public Car CurrentVehicle { get; private set; }
+        public Boat CurrentBoat { get; private set; }
         public bool IsInVehicle => CurrentVehicle != null;
+        public bool IsInBoat => CurrentBoat != null;
+        public bool IsSwimming { get; private set; }
         public bool IsDead => Health <= 0;
 
         // input del "cervello"
@@ -47,6 +50,7 @@ namespace Salento.Core
         static readonly int P_OnMoto = Animator.StringToHash("OnMoto");
         static readonly int P_Talking = Animator.StringToHash("Talking");
         static readonly int P_Crouch = Animator.StringToHash("Crouch");
+        static readonly int P_Swimming = Animator.StringToHash("Swimming");
         static readonly int P_Dead = Animator.StringToHash("Dead");
         static readonly int P_Aim = Animator.StringToHash("Aim");
         static readonly int P_Armed = Animator.StringToHash("Armed");
@@ -146,9 +150,48 @@ namespace Salento.Core
         void Update()
         {
             SyncWeaponVisual();
-            if (IsDead || IsInVehicle) return;
+            if (IsDead || IsInVehicle || IsInBoat) return;
 
+            var world = Salento.World.SalentoWorld.Instance;
+            bool inSea = world != null && !world.IsOnLand(transform.position) && transform.position.y < Boat.WaterY + 0.2f;
             Vector3 move = Vector3.ClampMagnitude(new Vector3(Movement.x, 0, Movement.z), 1f);
+
+            if (inSea)
+            {
+                IsSwimming = true;
+                IsCrouching = false;
+                IsTalking = false;
+                float swimSpeed = move.sqrMagnitude < 0.01f ? 0f : (IsRunOn ? 3.4f : 2.1f);
+                float targetY = Boat.WaterY - 1.12f + Mathf.Sin(Time.time * 2.2f) * 0.04f;
+                float dy = (targetY - transform.position.y) * Mathf.Clamp01(Time.deltaTime * 6f);
+                m_vy = 0f;
+                m_cc.Move(move * (swimSpeed * Time.deltaTime) + Vector3.up * dy);
+
+                // Se nuotando raggiunge la terraferma, risale dolcemente sulla riva
+                if (world.IsOnLand(transform.position))
+                {
+                    m_cc.enabled = false;
+                    transform.position = new Vector3(transform.position.x, 0.12f, transform.position.z);
+                    m_cc.enabled = true;
+                    IsSwimming = false;
+                }
+
+                if (move.sqrMagnitude > 0.01f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(move), 360f * Time.deltaTime);
+
+                if (m_anim != null)
+                {
+                    if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, swimSpeed * move.magnitude, 0.15f, Time.deltaTime);
+                    SetAnimBool(P_Swimming, IsSwimming);
+                    SetAnimBool(P_Aim, false);
+                    SetAnimBool(P_Armed, false);
+                    SetAnimBool(P_Crouch, false);
+                    SetAnimBool(P_Talking, false);
+                }
+                return;
+            }
+
+            IsSwimming = false;
             bool armed = Weapons.IsFirearm(Weapon);
             bool aiming = Heading.sqrMagnitude > 0.01f && armed;
             float speed = move.sqrMagnitude < 0.01f ? 0f
@@ -167,6 +210,7 @@ namespace Salento.Core
             if (m_anim != null)
             {
                 if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, speed * move.magnitude, 0.1f, Time.deltaTime);
+                SetAnimBool(P_Swimming, false);
                 SetAnimBool(P_Aim, aiming);
                 SetAnimBool(P_Armed, armed);
                 SetAnimBool(P_Crouch, IsCrouching);
@@ -202,14 +246,18 @@ namespace Salento.Core
         {
             if (IsDead) return;
             Health -= amount;
-            if (Health > 0)
+            bool killed = Health <= 0f;
+            WantedSystem.NotifyPedHarmed(this, attacker, killed);
+            if (!killed)
             {
                 SetAnimTrigger(P_Hit);
                 return;
             }
             Health = 0;
             if (IsInVehicle) ExitVehicle();
+            if (IsInBoat) ExitBoat();
             Movement = Vector3.zero;
+            IsSwimming = false;
             IsTalking = false;
             IsCrouching = false;
             if (m_cc != null) m_cc.enabled = false;
@@ -233,7 +281,7 @@ namespace Salento.Core
         /// <summary>Spara (o tira un pugno/mazzata) verso dir. Restituisce false se l'arma non è ancora pronta.</summary>
         public bool Fire(Vector3 dir)
         {
-            if (IsDead || IsInVehicle || Time.time < m_nextShot) return false;
+            if (IsDead || IsInVehicle || IsInBoat || IsSwimming || Time.time < m_nextShot) return false;
             SyncWeaponVisual();
             var w = Weapons.Get(Weapon);
             m_nextShot = Time.time + w.interval;
@@ -248,6 +296,7 @@ namespace Salento.Core
             }
 
             Vector3 from = transform.position + Vector3.up * 1.38f;
+            SalentoAudio.PlayShot(Weapon, from);
 
             // 1) Corpo a corpo (Pugni, Mazza): colpisce in modo affidabile chiunque sia nel cono frontale
             if (!w.IsFirearm)
@@ -363,7 +412,12 @@ namespace Salento.Core
         public void EnterVehicle(Car car)
         {
             if (car == null || IsDead || car.IsWrecked) return;
-            if (car.Driver != null && car.Driver != this) car.Driver.ExitVehicle();
+            if (car.Driver != null && car.Driver != this)
+            {
+                if (this == Instance) WantedSystem.NotifyCarStolen(car.Driver);
+                car.Driver.ExitVehicle();
+            }
+            SalentoAudio.PlayDoor(car.transform.position);
             CurrentVehicle = car;
             car.Driver = this;
             if (m_cc != null) m_cc.enabled = false;
@@ -381,6 +435,7 @@ namespace Salento.Core
         {
             var car = CurrentVehicle;
             if (car == null) return;
+            SalentoAudio.PlayDoor(car.transform.position);
             CurrentVehicle = null;
             if (car.Driver == this) car.Driver = null;
             car.accelerator = car.steering = 0;
@@ -388,6 +443,69 @@ namespace Salento.Core
             transform.SetParent(null, true);
             transform.position = FindSafeExitPosition(car);
             transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
+            if (m_cc != null) m_cc.enabled = !IsDead;
+            SetVisible(true);
+            SetAnimBool(P_OnMoto, false);
+            SetAnimBool(P_InCar, false);
+        }
+
+        // ------------------------------------------------------------------ barche
+
+        public void EnterBoat(Boat boat)
+        {
+            if (boat == null || IsDead) return;
+            if (boat.Driver != null && boat.Driver != this) boat.Driver.ExitBoat();
+            SalentoAudio.PlayDoor(boat.transform.position);
+            CurrentBoat = boat;
+            boat.Driver = this;
+            IsSwimming = false;
+            IsTalking = false;
+            IsCrouching = false;
+            if (m_cc != null) m_cc.enabled = false;
+            transform.SetParent(boat.transform, false);
+            transform.localPosition = boat.Seat;
+            transform.localRotation = Quaternion.identity;
+            SetVisible(true);
+            SetAnimBool(P_Swimming, false);
+            SetAnimBool(P_OnMoto, true);
+            SetAnimBool(P_InCar, true);
+        }
+
+        public void ExitBoat()
+        {
+            var boat = CurrentBoat;
+            if (boat == null) return;
+            SalentoAudio.PlayDoor(boat.transform.position);
+            CurrentBoat = null;
+            if (boat.Driver == this) boat.Driver = null;
+            boat.throttle = boat.steering = 0f;
+            transform.SetParent(null, true);
+
+            // Se c'è terraferma vicino (molo/spiaggia entro 8 m), sbarca direttamente all'asciutto; altrimenti in mare a nuoto
+            Vector3 c = boat.transform.position;
+            Vector3 exitPos = c + boat.transform.right * 2.2f;
+            exitPos.y = Boat.WaterY - 0.8f;
+            var world = Salento.World.SalentoWorld.Instance;
+            if (world != null)
+            {
+                bool foundShore = false;
+                for (float r = 2.5f; r <= 9f && !foundShore; r += 2f)
+                {
+                    for (int a = 0; a < 12; a++)
+                    {
+                        Vector3 q = c + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * r;
+                        q.y = 0.2f;
+                        if (world.IsOnLand(q) && !Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.55f, 0.35f, ~0, QueryTriggerInteraction.Ignore))
+                        {
+                            exitPos = q;
+                            foundShore = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            transform.position = exitPos;
+            transform.rotation = Quaternion.Euler(0f, boat.transform.eulerAngles.y, 0f);
             if (m_cc != null) m_cc.enabled = !IsDead;
             SetVisible(true);
             SetAnimBool(P_OnMoto, false);

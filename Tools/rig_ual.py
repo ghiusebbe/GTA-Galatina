@@ -69,11 +69,33 @@ if any(o.name.endswith(("male1591", "female1605", "male_generic", "female_generi
     bpy.data.objects.remove(bpy.data.objects["Human"])  # c'e' il proxy: la mesh base (pesante) non serve
 mesh = [o for o in sc.objects if o.type == 'MESH']
 
-bpy.ops.import_scene.gltf(filepath=ual)
+if ual.lower().endswith(".fbx"):
+    bpy.ops.import_scene.fbx(filepath=ual)
+else:
+    bpy.ops.import_scene.gltf(filepath=ual)
 U = next(o for o in sc.objects if o.type == 'ARMATURE' and o != K)
 for o in list(sc.objects):
     if o.type == 'MESH' and o not in mesh: bpy.data.objects.remove(o)
-U.animation_data.action = None
+if U.animation_data:
+    U.animation_data.action = None
+for _pb in U.pose.bones:
+    _pb.matrix_basis = Matrix.Identity(4)
+bpy.context.view_layer.update()
+# Se lo scheletro UAL arriva da un FBX gia' esportato verso +Y (es. uccio.fbx), DEF-hand.L sta su X < 0:
+# riportiamolo in posa canonica (-Y) prima del retargeting, cosi' la rotazione finale di 180° lo porta su +Z.
+if "DEF-hand.L" in U.data.bones and (U.matrix_world @ U.data.bones["DEF-hand.L"].head_local).x < 0:
+    import math as _m
+    _R = Matrix.Rotation(_m.pi, 4, 'Z')
+    bpy.context.view_layer.objects.active = U
+    bpy.ops.object.mode_set(mode='EDIT')
+    for _eb in U.data.edit_bones:
+        _eb.use_connect = False
+    for _eb in U.data.edit_bones:
+        _eb.transform(U.matrix_world.inverted() @ _R @ U.matrix_world, roll=True)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for _pb in U.pose.bones:
+        _pb.matrix_basis = Matrix.Identity(4)
+    bpy.context.view_layer.update()
 rest = {b.name: U.matrix_world @ b.head_local for b in U.data.bones}
 
 # 1) A-pose -> T-pose di Quaternius
@@ -169,11 +191,17 @@ corpo.name = os.path.splitext(os.path.basename(out))[0]; U.name = "Armature"
 
 # animazioni: tracce NLA per l'export (saltate se --solo-mesh, cosi' l'FBX pesa ~500 KB e usa le clip condivise)
 if solo_mesh:
-    for tr in list(U.animation_data.nla_tracks):
-        U.animation_data.nla_tracks.remove(tr)
-    U.animation_data.action = None
+    if U.animation_data:
+        for tr in list(U.animation_data.nla_tracks):
+            U.animation_data.nla_tracks.remove(tr)
+        U.animation_data.action = None
+    for _pb in U.pose.bones:
+        _pb.matrix_basis = Matrix.Identity(4)
+    bpy.context.view_layer.update()
     scelte = []
 else:
+    if not U.animation_data:
+        U.animation_data_create()
     for act in bpy.data.actions: act.use_fake_user = True
     scelte = anims or sorted(x.name for x in bpy.data.actions if x.name != "A_TPose")
     for an in scelte:

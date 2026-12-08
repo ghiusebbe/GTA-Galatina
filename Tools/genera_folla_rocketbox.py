@@ -29,6 +29,25 @@ OUT_DIR = os.path.join(REPO_ROOT, "Assets", "Salento", "Resources", "Salento", "
 DEFAULT_RECIPE = os.path.join(REPO_ROOT, "Modelli", "personaggi", "folla_salento.json")
 
 
+def resolve_lfs_if_needed(path):
+    """Se il file e' un pointer Git LFS (es. in una copia sandbox), risolve il binario reale da .git/lfs/objects."""
+    if not os.path.exists(path) or os.path.getsize(path) > 512:
+        return path
+    try:
+        txt = open(path, encoding="utf-8", errors="ignore").read()
+        if "git-lfs.github.com/spec/v1" in txt:
+            import re
+            m = re.search(r"sha256:([0-9a-f]{64})", txt)
+            if m:
+                sha = m.group(1)
+                obj = os.path.join(REPO_ROOT, ".git", "lfs", "objects", sha[:2], sha[2:4], sha)
+                if os.path.exists(obj):
+                    return obj
+    except Exception:
+        pass
+    return path
+
+
 def find_rocketbox_fbx(rb_root, rel_spec):
     """Risolve 'Adults/Male_Adult_09' -> <rb_root>/Assets/Avatars/Adults/Male_Adult_09/Export/Male_Adult_09.fbx."""
     parts = rel_spec.replace("\\", "/").split("/")
@@ -48,11 +67,12 @@ def find_rocketbox_fbx(rb_root, rel_spec):
 def import_single_to_blend(blender_exe, fbx_path, out_blend):
     """Importa un singolo avatar Rocketbox ricollegando le texture a ../Textures e salva un .blend pulito."""
     expr = (
-        "import bpy, os, sys; "
-        "a = sys.argv[sys.argv.index('--') + 1:]; f, out = a[0], a[1]; "
-        "bpy.ops.wm.read_factory_settings(use_empty=True); "
-        "bpy.ops.import_scene.fbx(filepath=f); "
-        "tex = os.path.join(os.path.dirname(f), '..', 'Textures'); "
+        "import bpy, os, sys\n"
+        "a = sys.argv[sys.argv.index('--') + 1:]\n"
+        "f, out = a[0], a[1]\n"
+        "bpy.ops.wm.read_factory_settings(use_empty=True)\n"
+        "bpy.ops.import_scene.fbx(filepath=f)\n"
+        "tex = os.path.join(os.path.dirname(f), '..', 'Textures')\n"
         "for o in bpy.data.objects:\n"
         "  if o.type != 'MESH': continue\n"
         "  for m in o.data.materials:\n"
@@ -61,9 +81,9 @@ def import_single_to_blend(blender_exe, fbx_path, out_blend):
         "      if n.type == 'TEX_IMAGE' and n.image:\n"
         "        p = os.path.abspath(os.path.join(tex, os.path.basename(n.image.filepath.replace('\\\\','/'))))\n"
         "        if os.path.exists(p): n.image.filepath = p; n.image.reload()\n"
-        "bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out))"
+        "bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out))\n"
     )
-    subprocess.run([blender_exe, "-b", "--python-expr", expr, "--", fbx_path, out_blend], check=True)
+    subprocess.run([blender_exe, "-b", "--python-exit-code", "1", "--python-expr", expr, "--", fbx_path, out_blend], check=True)
 
 
 def main():
@@ -84,10 +104,18 @@ def main():
     recipe = json.load(open(args.ricetta, encoding="utf-8"))
     wanted = {x.strip() for x in args.solo.split(",") if x.strip()} if args.solo else None
 
+    ual_path = resolve_lfs_if_needed(args.ual)
     os.makedirs(OUT_DIR, exist_ok=True)
     ok, skipped = 0, 0
 
     with tempfile.TemporaryDirectory(prefix="salento_rb_") as tmp:
+        # Se ual_path e' un oggetto LFS senza estensione .fbx, copialo con estensione .fbx per Blender
+        if ual_path != args.ual and args.ual.lower().endswith(".fbx"):
+            import shutil
+            ual_tmp = os.path.join(tmp, "ual_ref.fbx")
+            shutil.copyfile(ual_path, ual_tmp)
+            ual_path = ual_tmp
+
         for entry in recipe.get("personaggi", []):
             cid = entry["id"]
             if wanted and cid not in wanted:
@@ -116,7 +144,7 @@ def main():
 
             rig_cmd = [
                 blender_exe, "-b", tmp_blend, "--python", os.path.join(TOOLS_DIR, "rig_ual.py"),
-                "--", args.ual, out_fbx
+                "--", ual_path, out_fbx
             ]
             if not args.con_anim:
                 rig_cmd.append("--solo-mesh")

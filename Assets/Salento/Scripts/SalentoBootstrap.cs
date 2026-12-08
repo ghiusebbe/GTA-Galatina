@@ -35,6 +35,10 @@ namespace Salento
             go.AddComponent<MissionHUD>();
             go.AddComponent<SalentoActivities>();
             go.AddComponent<SalentoRadio>();
+            go.AddComponent<SalentoAudio>();
+            go.AddComponent<WantedSystem>();
+            go.AddComponent<SalentoAtmosphere>();
+            go.AddComponent<BoatManager>();
             go.AddComponent<ParkedVehicles>();
             go.AddComponent<TrafficManager>();
             go.AddComponent<PedestrianManager>();
@@ -77,6 +81,11 @@ namespace Salento
         /// <summary>Ora del giorno (usata dal passo "setHour" delle missioni): sposta il sole e la luce ambiente.</summary>
         public static void SetHour(int hour, int minute)
         {
+            if (SalentoAtmosphere.Instance != null)
+            {
+                SalentoAtmosphere.SyncFromSetHour(hour, minute);
+                return;
+            }
             var sun = RenderSettings.sun;
             if (sun == null) return;
             float t = (hour + minute / 60f) / 24f;               // 0 = mezzanotte

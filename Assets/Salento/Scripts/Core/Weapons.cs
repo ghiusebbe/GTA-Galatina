@@ -42,6 +42,7 @@ namespace Salento.Core
         {
             LastHitTime = Time.time;
             LastHitKill = kill;
+            SalentoAudio.PlayHit(kill);
         }
 
         static Material s_tracerMat;

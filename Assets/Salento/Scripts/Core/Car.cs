@@ -308,6 +308,8 @@ namespace Salento.Core
         void OnCollisionEnter(Collision c)
         {
             float hit = c.relativeVelocity.magnitude;
+            if (hit > 5.0f)
+                SalentoAudio.PlayCrash(transform.position, Mathf.Clamp01((hit - 4f) / 18f));
             if (hit > 6.5f)
             {
                 float dmgMult = ArmorLevel > 0 ? 0.65f : 1f;

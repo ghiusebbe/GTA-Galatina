@@ -1,0 +1,278 @@
+using System.Collections.Generic;
+using Salento.World;
+using UnityEngine;
+
+namespace Salento.Core
+{
+    /// <summary>
+    /// Barca guidabile sul mare del Salento (Gozzo Salentino in legno o Motoscafo veloce):
+    /// - Galleggiamento elastico con rollio/beccheggio e scia di spuma bianca a poppa;
+    /// - Comandi identici all'auto (W/S gas/retro, A/D timone, F sali/scendi);
+    /// - Supporta modelli custom CC0 in Resources/Salento/Barche/&lt;tipo&gt; (es. gozzo, motoscafo),
+    ///   con fallback procedurale leggero in stile Salento.
+    /// </summary>
+    public class Boat : MonoBehaviour
+    {
+        public static readonly List<Boat> All = new List<Boat>();
+
+        public const float WaterY = -0.6f;
+
+        public string Kind { get; private set; } // "gozzo" | "motoscafo"
+        public string DisplayName { get; private set; }
+        public Ped Driver;
+        public Vector3 Seat { get; private set; }
+        public float Speed { get; private set; }
+
+        [Range(-1f, 1f)] public float throttle;
+        [Range(-1f, 1f)] public float steering;
+
+        float m_maxSpeed = 14f;
+        float m_accel = 6f;
+        float m_turnRate = 58f;
+        float m_waveSeed;
+        Transform m_visual;
+        readonly Transform[] m_wake = new Transform[4];
+        readonly float[] m_wakePhase = { 0f, 0.25f, 0.5f, 0.75f };
+
+        public static Boat Create(string kind, Vector3 pos, Quaternion rot)
+        {
+            bool fast = kind == "motoscafo";
+            var go = new GameObject(fast ? "Motoscafo Salentino" : "Gozzo Salentino");
+            go.transform.SetPositionAndRotation(new Vector3(pos.x, WaterY, pos.z), rot);
+            var boat = go.AddComponent<Boat>();
+            boat.Setup(fast ? "motoscafo" : "gozzo");
+            return boat;
+        }
+
+        void Awake() => All.Add(this);
+        void OnDestroy() => All.Remove(this);
+
+        void Setup(string kind)
+        {
+            Kind = kind;
+            bool fast = kind == "motoscafo";
+            DisplayName = fast ? "Motoscafo Adriatico" : "Gozzo Salentino";
+            m_maxSpeed = fast ? 24f : 13.5f;
+            m_accel = fast ? 11f : 5.5f;
+            m_turnRate = fast ? 66f : 52f;
+            Seat = fast ? new Vector3(0f, 0.42f, -0.55f) : new Vector3(0f, 0.36f, -0.85f);
+            m_waveSeed = Random.Range(0f, 10f);
+
+            var col = gameObject.AddComponent<BoxCollider>();
+            col.size = fast ? new Vector3(2.0f, 0.9f, 5.2f) : new Vector3(1.85f, 0.85f, 4.6f);
+            col.center = new Vector3(0f, 0.35f, 0f);
+
+            var custom = Resources.Load<GameObject>("Salento/Barche/" + kind);
+            if (custom != null)
+            {
+                m_visual = Instantiate(custom, transform, false).transform;
+                m_visual.name = "Scafo";
+                foreach (var c in m_visual.GetComponentsInChildren<Collider>()) Destroy(c);
+            }
+            else
+            {
+                m_visual = BuildProceduralHull(fast);
+            }
+
+            BuildWake(fast ? -2.7f : -2.35f);
+        }
+
+        Transform BuildProceduralHull(bool fast)
+        {
+            var root = new GameObject("Scafo").transform;
+            root.SetParent(transform, false);
+
+            var hullMat = Looks.Material(fast ? "scafo_motoscafo" : "scafo_gozzo",
+                fast ? new Color(0.92f, 0.93f, 0.95f) : new Color(0.94f, 0.92f, 0.86f));
+            var trimMat = Looks.Material(fast ? "fascia_rossa" : "fascia_blu",
+                fast ? new Color(0.75f, 0.14f, 0.12f) : new Color(0.12f, 0.34f, 0.62f));
+            var woodMat = Looks.Material("legno_barca", new Color(0.55f, 0.36f, 0.18f));
+            var glassMat = Looks.Material("vetro_barca", new Color(0.22f, 0.38f, 0.48f));
+            var motorMat = Looks.Material("motore_barca", new Color(0.14f, 0.15f, 0.18f));
+
+            if (fast)
+            {
+                Prim(root, new Vector3(0f, 0.22f, 0f), new Vector3(1.95f, 0.52f, 4.4f), hullMat);
+                Prim(root, new Vector3(0f, 0.26f, 2.35f), new Vector3(1.25f, 0.44f, 1.0f), hullMat); // prua
+                Prim(root, new Vector3(0f, 0.44f, 0.1f), new Vector3(2.02f, 0.12f, 4.2f), trimMat);  // fascia sportiva
+                Prim(root, new Vector3(0f, 0.56f, 0.7f), new Vector3(1.5f, 0.35f, 0.55f), glassMat); // parabrezza
+                Prim(root, new Vector3(0f, 0.48f, -0.7f), new Vector3(1.45f, 0.28f, 0.9f), woodMat); // panca guida
+                Prim(root, new Vector3(0f, 0.45f, -2.45f), new Vector3(0.42f, 0.65f, 0.55f), motorMat); // fuoribordo
+            }
+            else
+            {
+                // Gozzo salentino tradizionale (bianco, fascia blu mare, panche in legno)
+                Prim(root, new Vector3(0f, 0.20f, 0f), new Vector3(1.80f, 0.54f, 3.8f), hullMat);
+                Prim(root, new Vector3(0f, 0.24f, 2.1f), new Vector3(1.15f, 0.48f, 0.85f), hullMat);
+                Prim(root, new Vector3(0f, 0.42f, 0.1f), new Vector3(1.88f, 0.14f, 3.7f), trimMat);
+                Prim(root, new Vector3(0f, 0.42f, 0.6f), new Vector3(1.55f, 0.10f, 0.45f), woodMat);
+                Prim(root, new Vector3(0f, 0.42f, -0.75f), new Vector3(1.55f, 0.10f, 0.50f), woodMat);
+                Prim(root, new Vector3(0f, 0.36f, -2.05f), new Vector3(0.32f, 0.55f, 0.42f), motorMat);
+            }
+            return root;
+        }
+
+        void BuildWake(float sternZ)
+        {
+            var foamMat = Looks.Material("spuma_mare", new Color(0.92f, 0.96f, 1.0f));
+            for (int i = 0; i < m_wake.Length; i++)
+            {
+                var p = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Destroy(p.GetComponent<Collider>());
+                p.name = "Scia" + i;
+                p.transform.SetParent(transform, false);
+                p.transform.localPosition = new Vector3(0f, 0.02f, sternZ);
+                p.transform.localScale = Vector3.zero;
+                p.GetComponent<MeshRenderer>().sharedMaterial = foamMat;
+                m_wake[i] = p.transform;
+            }
+        }
+
+        static void Prim(Transform parent, Vector3 pos, Vector3 scale, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = scale;
+            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        }
+
+        void FixedUpdate()
+        {
+            var world = SalentoWorld.Instance;
+            float dt = Time.fixedDeltaTime;
+
+            bool driven = Driver != null && !Driver.IsDead;
+            float accIn = driven ? throttle : 0f;
+            float steerIn = driven ? steering : 0f;
+
+            // Accelerazione e resistenza idrodinamica
+            if (Mathf.Abs(accIn) > 0.05f)
+            {
+                float target = accIn > 0f ? m_maxSpeed * accIn : -m_maxSpeed * 0.35f * (-accIn);
+                Speed = Mathf.MoveTowards(Speed, target, m_accel * dt);
+            }
+            else
+            {
+                Speed = Mathf.MoveTowards(Speed, 0f, 3.2f * dt);
+            }
+
+            // Virata (funziona anche a bassa velocità grazie al getto/timone)
+            float steerFactor = Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(Mathf.Abs(Speed) / 6f));
+            float yawDelta = steerIn * m_turnRate * steerFactor * (Speed < -0.5f ? -1f : 1f) * dt;
+            transform.Rotate(0f, yawDelta, 0f, Space.World);
+
+            Vector3 fwd = transform.forward; fwd.y = 0f; fwd.Normalize();
+            Vector3 nextPos = transform.position + fwd * (Speed * dt);
+            nextPos.y = WaterY + Mathf.Sin(Time.time * 1.9f + m_waveSeed) * 0.08f;
+
+            // Impedisce di salire sulla terraferma (frena dolcemente a riva)
+            Vector3 bowCheck = nextPos + fwd * (Speed >= 0f ? 2.6f : -2.6f);
+            if (world != null && world.IsOnLand(bowCheck))
+            {
+                Speed *= 0.25f;
+            }
+            else
+            {
+                transform.position = nextPos;
+            }
+
+            // Rollio in virata e beccheggio in accelerazione sullo scafo
+            if (m_visual != null)
+            {
+                float pitch = -Mathf.Clamp(Speed / m_maxSpeed, -0.3f, 1f) * 5.5f + Mathf.Cos(Time.time * 1.7f + m_waveSeed) * 1.5f;
+                float roll = -steerIn * Mathf.Clamp01(Mathf.Abs(Speed) / 10f) * 9.5f + Mathf.Sin(Time.time * 1.4f + m_waveSeed) * 2.0f;
+                m_visual.localRotation = Quaternion.Lerp(m_visual.localRotation, Quaternion.Euler(pitch, 0f, roll), dt * 5f);
+            }
+
+            AnimateWake(dt);
+        }
+
+        void AnimateWake(float dt)
+        {
+            float absS = Mathf.Abs(Speed);
+            bool moving = absS > 1.5f;
+            float sternZ = Kind == "motoscafo" ? -2.7f : -2.35f;
+            for (int i = 0; i < m_wake.Length; i++)
+            {
+                var w = m_wake[i];
+                if (w == null) continue;
+                if (!moving) { w.localScale = Vector3.zero; continue; }
+                m_wakePhase[i] = (m_wakePhase[i] + dt * (0.8f + absS * 0.08f)) % 1f;
+                float u = m_wakePhase[i];
+                float side = ((i & 1) == 0 ? -1f : 1f) * (0.25f + u * 0.9f);
+                w.localPosition = new Vector3(side, 0.04f, sternZ - u * (2.5f + absS * 0.25f));
+                float sc = Mathf.Lerp(0.35f, 0.95f, u) * (1f - u);
+                w.localScale = new Vector3(sc * 1.4f, sc * 0.25f, sc * 1.8f);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Ormeggia barche salentine pronte all'uso nei porti reali del Salento (Gallipoli, Otranto,
+    /// Castro / Grotta Zinzulusa, Santa Maria di Leuca, Porto Cesareo).
+    /// </summary>
+    public class BoatManager : MonoBehaviour
+    {
+        static readonly (string poi, string[] kinds)[] Ports =
+        {
+            ("gallipoli_porto",       new[] { "gozzo", "motoscafo" }),
+            ("otranto_porto",         new[] { "gozzo", "motoscafo" }),
+            ("castro_grotta",         new[] { "gozzo" }),
+            ("leuca_porto",           new[] { "gozzo", "motoscafo" }),
+            ("portocesareo_spiaggia", new[] { "gozzo" }),
+        };
+
+        bool m_spawned;
+
+        void Update()
+        {
+            if (m_spawned) return;
+            var world = SalentoWorld.Instance;
+            if (world == null || !world.IsBuilt) return;
+            m_spawned = true;
+
+            int count = 0;
+            for (int i = 0; i < Ports.Length; i++)
+            {
+                if (!world.TryGetPoi(Ports[i].poi, out Vector3 poiPos, out Quaternion poiRot)) continue;
+                Vector3 seaDir = FindSeaDirection(world, poiPos, poiRot * Vector3.forward);
+                Vector3 right = Vector3.Cross(Vector3.up, seaDir);
+
+                var kinds = Ports[i].kinds;
+                for (int k = 0; k < kinds.Length; k++)
+                {
+                    Vector3 waterSpot = FindWaterSpot(world, poiPos + right * ((k - (kinds.Length - 1) * 0.5f) * 6f), seaDir);
+                    Boat.Create(kinds[k], waterSpot, Quaternion.LookRotation(seaDir));
+                    count++;
+                }
+            }
+            Debug.Log($"[Salento] Ormeggiate {count} barche nei porti del Salento");
+        }
+
+        static Vector3 FindSeaDirection(SalentoWorld world, Vector3 origin, Vector3 hint)
+        {
+            hint.y = 0f;
+            if (hint.sqrMagnitude > 0.01f && !world.IsOnLand(origin + hint.normalized * 25f))
+                return hint.normalized;
+            for (int a = 0; a < 16; a++)
+            {
+                Vector3 d = Quaternion.Euler(0f, a * 22.5f, 0f) * Vector3.forward;
+                if (!world.IsOnLand(origin + d * 25f)) return d;
+            }
+            return Vector3.forward;
+        }
+
+        static Vector3 FindWaterSpot(SalentoWorld world, Vector3 origin, Vector3 seaDir)
+        {
+            for (float dist = 6f; dist <= 60f; dist += 3f)
+            {
+                Vector3 p = origin + seaDir * dist;
+                if (!world.IsOnLand(p) && !world.IsOnLand(p + seaDir * 3f))
+                    return new Vector3(p.x, Boat.WaterY, p.z);
+            }
+            return new Vector3(origin.x + seaDir.x * 16f, Boat.WaterY, origin.z + seaDir.z * 16f);
+        }
+    }
+}
