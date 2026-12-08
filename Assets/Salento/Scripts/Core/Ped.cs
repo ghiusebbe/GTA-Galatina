@@ -136,9 +136,10 @@ namespace Salento.Core
 
         public void SyncWeaponVisual()
         {
-            if (m_visualWeapon == Weapon) return;
-            m_visualWeapon = Weapon;
-            Weapons.AttachVisual(transform, Weapon);
+            int desired = (IsSwimming || IsInBoat) ? 0 : Weapon;
+            if (m_visualWeapon == desired) return;
+            m_visualWeapon = desired;
+            Weapons.AttachVisual(transform, desired);
         }
 
         void OnDestroy()
@@ -444,6 +445,7 @@ namespace Salento.Core
             transform.SetParent(null, true);
             transform.position = FindSafeExitPosition(car);
             transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
+            m_vy = 0f;
             if (m_cc != null) m_cc.enabled = !IsDead;
             SetVisible(true);
             SetAnimBool(P_OnMoto, false);

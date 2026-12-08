@@ -163,8 +163,22 @@ namespace Salento.EditorTools
                 var p2 = Ped.Spawn(40, Vector3.right * 2f, Quaternion.identity, 202); // Ninetta
                 var p3 = Ped.Spawn(280, Vector3.right * 4f, Quaternion.identity, 303); // Maresciallo Greco
                 var p4 = Ped.Spawn(14, Vector3.right * 6f, Quaternion.identity, 404); // Folla randomizzata
-                tempObjs.AddRange(new[] { p1.gameObject, p2.gameObject, p3.gameObject, p4.gameObject });
+                var hero = Ped.Spawn(0, Vector3.right * 8f, Quaternion.identity);
+                Ped.Instance = hero;
+                hero.Weapon = 346;
+                hero.SyncWeaponVisual();
+                bool outfitSwapped = Looks.SetPlayerOutfit("uccio_camicia");
+                var newAsp = hero.transform.Find("Aspetto");
+                var oldAsp = hero.transform.Find("Aspetto_Old");
+                Transform handWeapon = null;
+                foreach (var tr in hero.GetComponentsInChildren<Transform>())
+                    if (tr.name == "ArmaInMano" && (oldAsp == null || !tr.IsChildOf(oldAsp))) handWeapon = tr;
+                bool weaponOk = outfitSwapped && newAsp != null && handWeapon != null && handWeapon.IsChildOf(newAsp);
+                Looks.SetPlayerOutfit("uccio");
+                Ped.Instance = null;
+                tempObjs.AddRange(new[] { p1.gameObject, p2.gameObject, p3.gameObject, p4.gameObject, hero.gameObject });
                 Check(p1 != null && p2 != null && p3 != null && p4 != null, "Spawn Ped (eroi + folla UAL randomizzata)");
+                Check(weaponOk, "Cambio vestito Uccio conserva l'arma sulla mano nuova");
 
                 var car = Car.Create(516, new Vector3(10f, 0f, 0f), Quaternion.identity);
                 var ai = car.gameObject.AddComponent<VehicleAI>();

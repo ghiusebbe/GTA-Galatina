@@ -27,6 +27,7 @@ namespace Salento.Missions
         int m_journalTab; // 0 = Storia & Missioni, 1 = Attività & Salento
 
         GUIStyle m_title, m_sub, m_objective, m_subtitle, m_subtitleIt, m_small, m_area, m_areaSmall;
+        GUIStyle m_moneyStyle, m_hudRightStyle, m_timerStyle, m_speedStyle, m_tipStyle;
 
         void Start()
         {
@@ -100,6 +101,11 @@ namespace Salento.Missions
             m_small = Mk(16, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
             m_area = Mk(40, FontStyle.BoldAndItalic, new Color(0.95f, 0.9f, 0.75f), TextAnchor.LowerRight);
             m_areaSmall = Mk(22, FontStyle.Italic, new Color(0.95f, 0.9f, 0.75f), TextAnchor.UpperRight);
+            m_moneyStyle = Mk(26, FontStyle.Bold, Color.white, TextAnchor.UpperRight);
+            m_hudRightStyle = Mk(16, FontStyle.Normal, Color.white, TextAnchor.UpperRight);
+            m_timerStyle = Mk(24, FontStyle.Bold, Color.white, TextAnchor.UpperRight);
+            m_speedStyle = Mk(18, FontStyle.Normal, Color.white, TextAnchor.LowerRight);
+            m_tipStyle = Mk(15, FontStyle.Normal, Color.white, TextAnchor.UpperCenter);
         }
 
         static GUIStyle Mk(int size, FontStyle fs, Color c, TextAnchor a)
@@ -127,18 +133,18 @@ namespace Salento.Missions
             float W = Screen.width, H = Screen.height;
 
             // soldi
-            Shadow(new Rect(W - 260, 12, 240, 30), $"<b>€ {mm.Save.money:N0}</b>", new GUIStyle(m_objective) { alignment = TextAnchor.UpperRight, fontSize = 26 });
+            Shadow(new Rect(W - 260, 12, 240, 30), $"<b>€ {mm.Save.money:N0}</b>", m_moneyStyle);
             // vita e arma
             var me = Ped.Instance;
             if (me != null)
-                Shadow(new Rect(W - 380, 44, 360, 26), $"Vita {Mathf.CeilToInt(me.Health)}/{Mathf.CeilToInt(me.MaxHealth)}   ·   {Weapons.Get(me.Weapon).name}", new GUIStyle(m_small) { alignment = TextAnchor.UpperRight });
+                Shadow(new Rect(W - 380, 44, 360, 26), $"Vita {Mathf.CeilToInt(me.Health)}/{Mathf.CeilToInt(me.MaxHealth)}   ·   {Weapons.Get(me.Weapon).name}", m_hudRightStyle);
 
             // timer (sotto la riga vita/arma)
             if (mm.TimeLeft >= 0)
             {
                 int t = Mathf.CeilToInt(mm.TimeLeft);
                 string col = t <= 15 ? "#ff6666" : "#ffd24d";
-                Shadow(new Rect(W - 260, 72, 240, 30), $"<color={col}><b>{t / 60}:{t % 60:00}</b></color>", new GUIStyle(m_objective) { alignment = TextAnchor.UpperRight, fontSize = 24 });
+                Shadow(new Rect(W - 260, 72, 240, 30), $"<color={col}><b>{t / 60}:{t % 60:00}</b></color>", m_timerStyle);
             }
 
             // nome del paese
@@ -164,22 +170,20 @@ namespace Salento.Missions
                 if (car.TurboLevel > 0) tags += $" <color=#ffd24d>[T{car.TurboLevel}]</color>";
                 if (car.HandlingLevel > 0) tags += " <color=#7fd4ff>[Assetto]</color>";
                 if (car.ArmorLevel > 0) tags += " <color=#b8ff9e>[Rinf.]</color>";
-                var spStyle = new GUIStyle(m_small) { alignment = TextAnchor.LowerRight, fontSize = 18 };
                 Shadow(new Rect(W - 360, H - 78, 340, 52),
-                    $"<b><size=28>{kmh}</size> km/h</b>  ·  Stato <color={hpCol}><b>{hpPct}%</b></color>{tags}", spStyle);
+                    $"<b><size=28>{kmh}</size> km/h</b>  ·  Stato <color={hpCol}><b>{hpPct}%</b></color>{tags}", m_speedStyle);
             }
-
             else if (me != null && me.CurrentBoat != null)
             {
                 var boat = me.CurrentBoat;
                 int kn = Mathf.RoundToInt(Mathf.Abs(boat.Speed) * 1.94384f);
-                var spStyle = new GUIStyle(m_small) { alignment = TextAnchor.LowerRight, fontSize = 18 };
                 Shadow(new Rect(W - 360, H - 78, 340, 52),
-                    $"<b><size=28>{kn}</size> nodi</b>  ·  <color=#7fd4ff>{boat.DisplayName}</color>", spStyle);
+                    $"<b><size=28>{kn}</size> nodi</b>  ·  <color=#7fd4ff>{boat.DisplayName}</color>", m_speedStyle);
             }
             else if (me != null && !me.IsDead && !PlayerController.UiOpen)
             {
-                // Prompt contestuale leggero vicino a barche ormeggiate
+                // Prompt contestuale leggero vicino a auto o barche
+                bool shown = false;
                 for (int i = 0; i < Boat.All.Count; i++)
                 {
                     var b = Boat.All[i];
@@ -187,7 +191,26 @@ namespace Salento.Missions
                     {
                         Shadow(new Rect(W / 2f - 180, H - 156, 360, 28),
                             $"<color=#7fd4ff><b>[F]</b></color> Sali su {b.DisplayName}", m_objective);
+                        shown = true;
                         break;
+                    }
+                }
+                if (!shown && !me.IsSwimming)
+                {
+                    Car nearCar = null;
+                    float bestD = 4.6f;
+                    for (int i = 0; i < Car.All.Count; i++)
+                    {
+                        var c = Car.All[i];
+                        if (c == null || c.IsWrecked) continue;
+                        float d = Vector3.Distance(c.transform.position, me.transform.position);
+                        if (d < bestD) { bestD = d; nearCar = c; }
+                    }
+                    if (nearCar != null)
+                    {
+                        string cname = VehicleCatalog.GetName(nearCar.Model) ?? "veicolo";
+                        Shadow(new Rect(W / 2f - 180, H - 156, 360, 28),
+                            $"<color=#ffd24d><b>[F]</b></color> Sali su {cname}", m_objective);
                     }
                 }
             }
@@ -232,8 +255,8 @@ namespace Salento.Missions
                     Shadow(new Rect(0, H * 0.3f + 70, W, 40), m_bigSub, m_sub);
             }
 
-            // mirino al centro schermo (quando impugni un'arma da fuoco o tieni premuto Click dx) + hitmarker
-            if (me != null && !me.IsInVehicle && !me.IsDead && !PlayerController.UiOpen)
+            // mirino al centro schermo (solo a piedi, fuori dall'acqua, quando impugni un'arma da fuoco o tieni Click dx)
+            if (me != null && !me.IsInVehicle && !me.IsInBoat && !me.IsSwimming && !me.IsDead && !PlayerController.UiOpen)
             {
                 bool aiming = Input.GetMouseButton(1);
                 if (aiming || Weapons.IsFirearm(me.Weapon))
@@ -241,18 +264,21 @@ namespace Salento.Missions
 
                 if (Cursor.lockState != CursorLockMode.Locked)
                 {
-                    var tipStyle = new GUIStyle(m_small) { alignment = TextAnchor.UpperCenter, fontSize = 15 };
                     Shadow(new Rect(W * 0.25f, H - 56, W * 0.5f, 24),
-                        "<color=#ffd24d>Clicca nello schermo per bloccare il mouse · [Click dx] Mira · [Click sx] Spara / Colpisci</color>", tipStyle);
+                        "<color=#ffd24d>Clicca nello schermo per bloccare il mouse · [Click dx] Mira · [Click sx] Spara / Colpisci</color>", m_tipStyle);
                 }
             }
 
             if (m_journal) DrawJournal(mm, W, H);
             else
             {
-                string bar = me != null && me.IsInVehicle
-                    ? $"[WASD] Guida · [Spazio] Derapa · [F] Scendi · [E] Officina · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
-                    : $"[Click sx] Spara/Pugno · [Click dx] Mira · [Q/1-6] Arma · [F] Auto · [Y] Missione · [E] Attività · [{journalKey}] Diario · [Tab] Mappa";
+                string bar = me != null && me.IsInBoat
+                    ? $"[WASD] Naviga · [F] Sbarca · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
+                    : me != null && me.IsSwimming
+                    ? $"[WASD/Shift] Nuota · [F] Sali in barca · [{journalKey}] Diario · [Tab] Mappa"
+                    : me != null && me.IsInVehicle
+                    ? $"[WASD] Guida · [Spazio] Derapa · [H] Clacson · [F] Scendi · [E] Officina · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
+                    : $"[Click sx] Spara/Pugno · [Click dx] Mira · [C] Accovaccia · [Q/1-6] Arma · [F] Auto/Barca · [Y] Missione · [E] Attività · [{journalKey}] Diario · [Tab] Mappa";
                 GUI.Label(new Rect(10, H - 26, W - 20, 22), bar, m_small);
             }
         }

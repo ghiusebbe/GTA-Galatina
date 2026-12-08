@@ -220,9 +220,14 @@ namespace Salento.Core
                 targetPoint = ComputeRoadTarget(speed, out targetSpeed, out shouldYield);
             }
 
-            // 3) Sterzo fluido Pure Pursuit
+            // 3) Sterzo fluido Pure Pursuit (evita di lanciarsi in mare durante inseguimenti vicino ai porti)
             Vector3 fwd = transform.forward; fwd.y = 0;
             if (fwd.sqrMagnitude < 0.0001f) fwd = Vector3.forward; else fwd.Normalize();
+            var world = SalentoWorld.Instance;
+            if (world != null && !world.IsOnLand(transform.position + fwd * 6.5f))
+            {
+                targetSpeed = 0f;
+            }
             Vector3 toTarget = targetPoint - transform.position;
             toTarget.y = 0;
 

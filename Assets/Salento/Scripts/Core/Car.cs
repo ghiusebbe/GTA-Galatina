@@ -230,6 +230,14 @@ namespace Salento.Core
                 float mult = transform.up.y < 0.15f ? 16f : 10f;
                 RigidBody.AddTorque(Vector3.Cross(transform.up, Vector3.up) * RigidBody.mass * mult, ForceMode.Force);
             }
+
+            // se un'auto cade in mare profondo: motore allagato ed espulsione sicura del guidatore (a nuoto!)
+            var world = Salento.World.SalentoWorld.Instance;
+            if (!IsWrecked && transform.position.y < Boat.WaterY - 0.55f && world != null && !world.IsOnLand(transform.position))
+            {
+                if (Driver != null) Driver.ExitVehicle();
+                Damage(MaxHealth);
+            }
         }
 
         void UpdateHeadlights()
