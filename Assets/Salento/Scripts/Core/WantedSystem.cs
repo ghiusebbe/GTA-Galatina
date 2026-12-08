@@ -43,6 +43,7 @@ namespace Salento.Core
             public PedAI officer;
             public CarabinieriLightbar lightbar;
             public bool dismounted;
+            public float stuckSince = -1f;
         }
 
         readonly List<PatrolUnit> m_patrols = new List<PatrolUnit>();
@@ -210,7 +211,19 @@ namespace Salento.Core
                 // Se la pattuglia è vicina al giocatore, l'agente scende e insegue (solo ad auto quasi ferma)
                 else if (!u.dismounted && u.officer.MyPed.IsInVehicle)
                 {
-                    float dismountDist = player.IsInVehicle ? 11f : 18f;
+                    // Gazzella incastrata (vicoli, muri): fuori vista la si sostituisce con una nuova su strada,
+                    // in vista l'agente scende e continua a piedi
+                    bool stuck = u.car != null && Mathf.Abs(u.car.Speed) < 1f;
+                    if (!stuck) u.stuckSince = -1f;
+                    else if (u.stuckSince < 0f) u.stuckSince = Time.time;
+                    bool longStuck = u.stuckSince > 0f && Time.time - u.stuckSince > 6f;
+                    if (longStuck && dist > 40f && !TrafficManager.IsVisible(u.car.transform.position))
+                    {
+                        DespawnUnit(u);
+                        m_patrols.RemoveAt(i);
+                        continue;
+                    }
+                    float dismountDist = longStuck ? 60f : player.IsInVehicle ? 11f : 18f;
                     bool carSlow = u.car == null || Mathf.Abs(u.car.Speed) < 5f;
                     if (dist < dismountDist && carSlow)
                     {

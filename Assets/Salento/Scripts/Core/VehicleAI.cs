@@ -137,9 +137,17 @@ namespace Salento.Core
         public void Release()
         {
             ReleaseReserved();
-            // i civili derubati spariscono dopo un po'; agenti e personaggi delle missioni (PedAI) restano a chi li gestisce
+            // i civili scesi diventano pedoni come gli altri; agenti e personaggi delle missioni (PedAI) restano a chi li gestisce
             if (m_driver != null && !m_driver.IsInVehicle && m_driver.GetComponent<PedAI>() == null)
-                Destroy(m_driver.gameObject, 30f);
+            {
+                var w = m_driver.GetComponent<Salento.World.SalentoWalker>();
+                if (w == null)
+                {
+                    w = m_driver.gameObject.AddComponent<Salento.World.SalentoWalker>();
+                    w.Init(m_driver, Random.Range(1, int.MaxValue));
+                }
+                Salento.World.PedestrianManager.Adopt(w);
+            }
             enabled = false;   // smette subito di toccare i comandi (Destroy vale solo a fine frame)
             Destroy(this);
         }

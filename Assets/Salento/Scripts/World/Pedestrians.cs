@@ -22,6 +22,16 @@ namespace Salento.World
         readonly List<SalentoWalker> m_peds = new List<SalentoWalker>();
         readonly System.Random m_rng = new System.Random(77);
         float m_next;
+        static PedestrianManager s_instance;
+
+        void Awake() => s_instance = this;
+
+        /// <summary>Un pedone nato altrove (es. automobilista derubato) sparisce come gli altri: solo lontano e fuori vista.</summary>
+        public static void Adopt(SalentoWalker w)
+        {
+            if (s_instance != null && w != null && !s_instance.m_peds.Contains(w)) s_instance.m_peds.Add(w);
+            else if (s_instance == null && w != null) Destroy(w.gameObject, 30f);
+        }
 
         /// <summary>Indici dei marciapiedi entro 160 m dal giocatore: pescare in tutta la provincia lasciava i paesi vuoti.</summary>
         public static readonly List<int> LocalSidewalks = new List<int>();
