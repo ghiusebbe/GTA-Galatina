@@ -65,6 +65,7 @@ namespace Salento
             }
             cam.farClipPlane = 2500f;
             cam.gameObject.AddComponent<FollowCamera>();
+            cam.gameObject.AddComponent<PsxLook>();
 
             if (RenderSettings.sun == null)
             {
