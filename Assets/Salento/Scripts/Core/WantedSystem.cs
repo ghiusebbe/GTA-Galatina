@@ -98,7 +98,8 @@ namespace Salento.Core
                 return;
             }
 
-            // Ignora nemici ostili delle missioni (scagnozzi di Spada, esattori, ecc.)
+            // Ignora nemici ostili delle missioni e bersagli delle taglie del Maresciallo Greco
+            if (victim.GetComponent<BountyTargetTag>() != null) return;
             var pedAi = victim.GetComponent<PedAI>();
             if (pedAi != null && pedAi.mode == PedAI.Mode.Hostile) return;
 
@@ -377,6 +378,9 @@ namespace Salento.Core
 
     /// <summary>Marker leggero per distinguere gli agenti delle pattuglie dai civili.</summary>
     public class PatrolOfficerTag : MonoBehaviour { }
+
+    /// <summary>Marker leggero per i ricercati delle taglie del Maresciallo Greco (non generano stelle Carabinieri).</summary>
+    public class BountyTargetTag : MonoBehaviour { }
 
     /// <summary>Barra lampeggiante blu/rossa sul tetto della Gazzella + sirena bitonale italiana 3D.</summary>
     public class CarabinieriLightbar : MonoBehaviour
