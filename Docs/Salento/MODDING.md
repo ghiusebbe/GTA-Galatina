@@ -1,0 +1,66 @@
+# Guida Open Source & Modding — GTA-Galatina
+
+GTA-Galatina (*Lu Mussu te la Taranta*) è progettato con il principio **dati prima del codice**: personaggi, vestiti, veicoli, missioni, negozi e mappa sono descritti in file JSON dentro `Assets/Salento/Resources/Salento/`, così chiunque può estendere il gioco senza scrivere C#.
+
+## Licenze ammesse (regola ferrea)
+
+Ogni contributo deve usare **solo asset liberi**:
+- **Codice e script**: MIT (`LICENSE`).
+- **Personaggi**: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (**MIT**) oppure [MPFB / MakeHuman](https://www.makehumancommunity.org/) (**CC0**).
+- **Animazioni**: [Quaternius Universal Animation Library](https://quaternius.com/) (**CC0**).
+- **Veicoli, monumenti, texture, arredi**: modelli nostri (Blender Python) o pack **CC0** (Poly Haven, ambientCG, Kenney, Quaternius).
+- **Dati geografici**: OpenStreetMap (**ODbL**, citare i contributori).
+
+Non è ammesso alcun file estratto da giochi commerciali o con licenza non compatibile.
+
+---
+
+## 1. Aggiungere o sostituire personaggi (`personaggi.json`)
+
+File: `Assets/Salento/Resources/Salento/personaggi.json`.
+
+- **`outfitsGiocatore`**: elenco dei vestiti indossabili da Uccio nel guardaroba. Basta aggiungere una voce `{ "id": "...", "label": "...", "risorsa": "Salento/Personaggi/<file>" }` e mettere l'FBX nella cartella `Assets/Salento/Resources/Salento/Personaggi/`.
+- **`personaggi`**: mappa gli ID modello usati nelle missioni (`model: 44` = Zio Cosimo, `900` = Mesciu Ninu, `280` = Maresciallo Greco, ecc.):
+  - `risorsa`: il modello dedicato (se presente su disco viene caricato automaticamente).
+  - `fallbackRisorsa`: modello UAL di ripiego se il modello dedicato non è ancora stato esportato.
+  - `archetipo`: categoria (es. `paese`, `anziano`, `scagnozzo`, `carabiniere`).
+  - `randomizza`: se `true`, abilita la variazione automatica di aspetto, tinta vestiti/pelle, altezza e passo.
+- **`archetipi`**: definisce i pool di folla (pesi di comparsa, lista risorse UAL, range `scalaMin/Max`, `larghezzaMin/Max`, `velocitaMin/Max`, palette `tinteVestiti` e `tintePelle`).
+- **`folla.preferisciUal`**: se `true`, anche tutti i pedoni e guidatori del traffico usano personaggi riggati Quaternius UAL (stessa qualità di Uccio) con randomizzazione runtime, al posto dei vecchi modelli low-poly in `Persone/`.
+
+### Pipeline Blender per nuovi personaggi (stessa qualità di Uccio)
+1. **Con Microsoft Rocketbox (MIT)**:
+   - Un singolo avatar o un mix testa+corpo (`Tools/rocketbox_vestito.py`).
+   - Rig sullo scheletro Quaternius UAL con `Tools/rig_ual.py` (con `--solo-mesh` per esportare solo mesh + scheletro leggero ~500 KB, condividendo la libreria di animazioni di Unity!).
+2. **Con MPFB / MakeHuman (CC0)**:
+   - Definisci il fenotipo in JSON e genera il `.blend` con `Tools/persona_mpfb.py`, poi rigga con `Tools/rig_ual.py`.
+3. In Unity lancia **Salento → Crea animazioni personaggi** (ricostruisce il controller unificato).
+
+---
+
+## 2. Aggiungere o tarare veicoli (`veicoli.json`)
+
+File: `Assets/Salento/Resources/Salento/veicoli.json`.
+
+- **`classi`**: profili fisici riutilizzabili (`utilitaria`, `berlina`, `sportiva`, `supercar`, `limousine`, `moto_urbana`, `moto_sport`, `ape`, `trattore`, `furgone`, `camion`, `bus`) con `size`, `seat`, `mass`, `torque`, `maxSpeed`, `steer`, `wheelRadius`, `fwdGrip`, `sideGrip`, `showsDriver`.
+- **`veicoli`**: ogni veicolo sceglie una `"classe"` e può sovrascrivere qualsiasi parametro fisico (es. `"maxSpeed": 48`, `"torque": 3200`) direttamente nel JSON.
+- **Modello 3D**: metti `<model>.fbx` in `Assets/Salento/Resources/Salento/Veicoli/`. Convenzioni:
+  - Base a `Y = 0`, muso verso `+Z`.
+  - Ruote nominate `Ruota0..3` (ant. sx, ant. dx, post. sx, post. dx).
+  - Materiali riconosciuti automaticamente da `Looks.cs`: `vernice*` (colorabile), `cerchione*`, `vetro_auto*`, `gomma*`, `fanale_rosso*` (stop), `fanale*` (fari).
+
+---
+
+## 3. Validazione rapida prima di una Pull Request
+
+Senza nemmeno aprire Unity, puoi validare mappa, missioni, veicoli e personaggi con il Python incluso in Blender:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 4.4\blender.exe" -b --python-exit-code 1 --python Tools/validate_salento.py
+```
+
+Per verificare la compilazione C# in batch (Unity 6):
+
+```powershell
+& "C:\Program Files\Unity\Hub\Editor\6000.6.3f1\Editor\Unity.exe" -batchmode -nographics -projectPath . -quit -logFile compile.log
+```

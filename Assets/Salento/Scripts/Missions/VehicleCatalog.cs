@@ -5,6 +5,23 @@ using UnityEngine;
 namespace Salento.Missions
 {
     [Serializable]
+    public class VehicleClassSpec
+    {
+        public string id;
+        public string tipo;
+        public float[] size;
+        public float[] seat;
+        public float mass;
+        public float torque;
+        public float maxSpeed;
+        public float steer;
+        public float wheelRadius;
+        public float fwdGrip;
+        public float sideGrip;
+        public bool showsDriver;
+    }
+
+    [Serializable]
     public class VehicleEntry
     {
         public int model;
@@ -13,6 +30,16 @@ namespace Salento.Missions
         public string ispirato_a;
         public int peso;
         public string tipo;   // auto (se vuoto), moto, ape, furgone, camion, bus, trattore
+        public string classe; // profilo fisico in "classi" (es. utilitaria, berlina, sportiva, supercar...)
+
+        // override fisici opzionali sul singolo veicolo (> 0 sovrascrive la classe)
+        public float mass;
+        public float torque;
+        public float maxSpeed;
+        public float steer;
+        public float wheelRadius;
+        public float fwdGrip;
+        public float sideGrip;
 
         public string DisplayName => string.IsNullOrEmpty(modello) ? marca : $"{marca} {modello}";
     }
@@ -20,16 +47,18 @@ namespace Salento.Missions
     [Serializable]
     class VehicleList
     {
+        public List<VehicleClassSpec> classi = new List<VehicleClassSpec>();
         public List<VehicleEntry> veicoli = new List<VehicleEntry>();
     }
 
     /// <summary>
-    /// Nomi "salentini" dei veicoli (marche italiane storpiate) da Resources/Salento/veicoli.json.
-    /// Il "tipo" decide forma e guida del veicolo (vedi Core/Car.cs).
+    /// Catalogo modulare dei veicoli (marche italiane storpiate + profili fisici) da Resources/Salento/veicoli.json.
+    /// Il "tipo" e la "classe" decidono forma e guida del veicolo (vedi Core/Car.cs).
     /// </summary>
     public static class VehicleCatalog
     {
         static Dictionary<int, VehicleEntry> s_byModel;
+        static Dictionary<string, VehicleClassSpec> s_classes;
         static List<VehicleEntry> s_parked;
         static int s_totalWeight;
 
@@ -37,19 +66,45 @@ namespace Salento.Missions
         {
             if (s_byModel != null) return;
             s_byModel = new Dictionary<int, VehicleEntry>();
+            s_classes = new Dictionary<string, VehicleClassSpec>();
             s_parked = new List<VehicleEntry>();
+            s_totalWeight = 0;
+
             var ta = Resources.Load<TextAsset>("Salento/veicoli");
             if (ta == null) return;
             var list = JsonUtility.FromJson<VehicleList>(ta.text);
-            foreach (var v in list.veicoli)
+            if (list == null) return;
+
+            if (list.classi != null)
+                foreach (var c in list.classi)
+                    if (c != null && !string.IsNullOrEmpty(c.id))
+                        s_classes[c.id] = c;
+
+            if (list.veicoli != null)
             {
-                s_byModel[v.model] = v;
-                if (v.peso > 0)
+                foreach (var v in list.veicoli)
                 {
-                    s_parked.Add(v);
-                    s_totalWeight += v.peso;
+                    if (v == null) continue;
+                    s_byModel[v.model] = v;
+                    if (v.peso > 0)
+                    {
+                        s_parked.Add(v);
+                        s_totalWeight += v.peso;
+                    }
                 }
             }
+        }
+
+        public static VehicleEntry GetEntry(int model)
+        {
+            Load();
+            return s_byModel.TryGetValue(model, out var v) ? v : null;
+        }
+
+        public static VehicleClassSpec GetClassSpec(string classId)
+        {
+            Load();
+            return !string.IsNullOrEmpty(classId) && s_classes.TryGetValue(classId, out var c) ? c : null;
         }
 
         public static string GetKind(int model)

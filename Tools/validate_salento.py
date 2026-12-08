@@ -9,9 +9,12 @@ Uso:  python3 Tools/validate_salento.py
 import json
 import math
 import os
+import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento")
+RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources")
+HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
               "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "message", "bet", "heal"}
 LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
@@ -130,12 +133,99 @@ def main():
     for mid in set(missions) - done:
         errors.append(f"missione '{mid}' irraggiungibile (prerequisiti circolari?)")
 
+    # --- veicoli.json
+    veh_path = os.path.join(ROOT, "veicoli.json")
+    veh_count = 0
+    if os.path.exists(veh_path):
+        try:
+            vdata = json.load(open(veh_path, encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            errors.append(f"veicoli.json: JSON non valido ({e})")
+            vdata = {}
+        class_ids = set()
+        for c in vdata.get("classi", []):
+            cid = c.get("id")
+            if not cid:
+                errors.append("veicoli.json: classe senza 'id'")
+                continue
+            if cid in class_ids:
+                errors.append(f"veicoli.json: classe duplicata '{cid}'")
+            class_ids.add(cid)
+            for field in ("mass", "torque", "maxSpeed", "steer", "wheelRadius"):
+                if c.get(field, 0) <= 0:
+                    errors.append(f"veicoli.json: classe '{cid}' ha '{field}' non positivo")
+        seen_v = set()
+        for v in vdata.get("veicoli", []):
+            vm = v.get("model")
+            if vm in seen_v:
+                errors.append(f"veicoli.json: model {vm} duplicato")
+            seen_v.add(vm)
+            if v.get("classe") and class_ids and v["classe"] not in class_ids:
+                errors.append(f"veicoli.json: model {vm} usa classe inesistente '{v['classe']}'")
+        veh_count = len(seen_v)
+
+    # --- personaggi.json
+    char_path = os.path.join(ROOT, "personaggi.json")
+    char_count = 0
+    if os.path.exists(char_path):
+        try:
+            cdata = json.load(open(char_path, encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            errors.append(f"personaggi.json: JSON non valido ({e})")
+            cdata = {}
+
+        def resource_exists(res_path):
+            if not res_path:
+                return False
+            base = os.path.join(RES_ROOT, *res_path.split("/"))
+            return any(os.path.exists(base + ext) for ext in (".fbx", ".glb", ".prefab", ".asset"))
+
+        arch_ids = set()
+        for a in cdata.get("archetipi", []):
+            aid = a.get("id")
+            if not aid:
+                errors.append("personaggi.json: archetipo senza 'id'")
+                continue
+            if aid in arch_ids:
+                errors.append(f"personaggi.json: archetipo duplicato '{aid}'")
+            arch_ids.add(aid)
+            if a.get("scalaMin", 1) > a.get("scalaMax", 1):
+                errors.append(f"personaggi.json: archetipo '{aid}' ha scalaMin > scalaMax")
+            if a.get("velocitaMin", 1) > a.get("velocitaMax", 1):
+                errors.append(f"personaggi.json: archetipo '{aid}' ha velocitaMin > velocitaMax")
+            for k in ("tinteVestiti", "tintePelle"):
+                for hx in a.get(k, []):
+                    if not HEX_RE.match(hx):
+                        errors.append(f"personaggi.json: archetipo '{aid}' ha colore non valido '{hx}'")
+            if a.get("risorse") and not any(resource_exists(r) for r in a["risorse"]):
+                warnings.append(f"personaggi.json: archetipo '{aid}' non ha ancora risorse presenti su disco")
+
+        for o in cdata.get("outfitsGiocatore", []):
+            res = o.get("risorsa") or f"Salento/Personaggi/{o.get('id', '')}"
+            if not resource_exists(res):
+                errors.append(f"personaggi.json: outfit giocatore '{o.get('id')}' punta a risorsa mancante '{res}'")
+
+        seen_c = set()
+        for c in cdata.get("personaggi", []):
+            cm = c.get("model")
+            if cm in seen_c:
+                errors.append(f"personaggi.json: model {cm} duplicato")
+            seen_c.add(cm)
+            for k in ("tintaVestiti", "tintaPelle"):
+                if c.get(k) and not HEX_RE.match(c[k]):
+                    errors.append(f"personaggi.json: model {cm} ha colore non valido '{c[k]}'")
+            if not resource_exists(c.get("risorsa")) and not resource_exists(c.get("fallbackRisorsa")):
+                arch = next((x for x in cdata.get("archetipi", []) if x.get("id") == c.get("archetipo")), None)
+                if not arch or not any(resource_exists(r) for r in arch.get("risorse", [])):
+                    warnings.append(f"personaggi.json: model {cm} ({c.get('id')}) senza risorsa o fallback presente su disco")
+        char_count = len(seen_c)
+
     for w in warnings:
         print("ATTENZIONE:", w)
     for e in errors:
         print("ERRORE:", e)
-    print(f"\n{len(towns)} città, {len(pois)} luoghi, {len(world['roads'])} strade, {len(missions)} missioni — "
-          f"{len(errors)} errori, {len(warnings)} avvisi")
+    print(f"\n{len(towns)} città, {len(pois)} luoghi, {len(world['roads'])} strade, {len(missions)} missioni, "
+          f"{veh_count} veicoli, {char_count} personaggi — {len(errors)} errori, {len(warnings)} avvisi")
     return 1 if errors else 0
 
 
