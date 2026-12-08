@@ -37,6 +37,7 @@ namespace Salento.Missions
         Ped m_playerPed;
         bool m_skipRequested;
         float m_timerEnd = -1f;
+        float m_nextMarkerRefresh;
         string m_failReason;
 
         public MissionData NearbyAvailableMission { get; private set; }
@@ -84,8 +85,14 @@ namespace Salento.Missions
             Debug.Log($"[Salento] Caricate {m_missions.Count} missioni");
         }
 
-        public bool IsAvailable(MissionData m) =>
-            (m.repeatable || !Save.IsCompleted(m.id)) && m.requires.All(Save.IsCompleted);
+        public bool IsAvailable(MissionData m)
+        {
+            if (!m.repeatable && Save.IsCompleted(m.id)) return false;
+            if (m.requires != null)
+                for (int i = 0; i < m.requires.Count; i++)
+                    if (!Save.IsCompleted(m.requires[i])) return false;
+            return true;
+        }
 
         // ------------------------------------------------------------------ ciclo principale
 
@@ -99,7 +106,11 @@ namespace Salento.Missions
 
             if (ActiveMission == null)
             {
-                RefreshStartMarkers();
+                if (Time.time >= m_nextMarkerRefresh)
+                {
+                    m_nextMarkerRefresh = Time.time + 1.0f;
+                    RefreshStartMarkers();
+                }
                 NearbyAvailableMission = PlayerController.UiOpen ? null : FindNearbyMission();
                 if (NearbyAvailableMission != null && Input.GetKeyDown(startMissionKey))
                     StartMission(NearbyAvailableMission);
@@ -182,6 +193,9 @@ namespace Salento.Missions
 
             // completata!
             Save.Complete(mission.id, mission.reward);
+            SalentoAudio.PlayUi("ui_ok");
+            WantedSystem.ClearWanted();
+            m_nextMarkerRefresh = 0f;
             onBigMessage("MISSIONE COMPIUTA", mission.reward > 0 ? $"+ € {mission.reward:N0}" : "");
             if (!string.IsNullOrEmpty(mission.outro))
                 onDialogue(new DialogueLine { speaker = "", text = mission.outro, duration = 6f });
@@ -478,6 +492,7 @@ namespace Salento.Missions
             m_mustSurvive.Clear();
             m_timerEnd = -1f;
             TimeLeft = -1f;
+            m_nextMarkerRefresh = 0f;
             ActiveMission = null;
             m_running = null;
             if (SalentoActivities.Instance != null) SalentoActivities.Instance.CancelMissionBet();

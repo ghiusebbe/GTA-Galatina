@@ -42,6 +42,7 @@ namespace Salento.Core
         {
             LastHitTime = Time.time;
             LastHitKill = kill;
+            SalentoAudio.PlayHit(kill);
         }
 
         static Material s_tracerMat;
@@ -180,6 +181,7 @@ namespace Salento.Core
 
         static Transform FindDeep(Transform t, string name)
         {
+            if (t.name == "Aspetto_Old") return null; // ignora vecchio modello in distruzione al cambio vestito
             if (t.name == name) return t;
             for (int i = 0; i < t.childCount; i++)
             {

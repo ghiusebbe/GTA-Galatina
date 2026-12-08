@@ -64,7 +64,8 @@ namespace Salento.World
                 if (Physics.CheckCapsule(pos + Vector3.up * 0.5f, pos + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 try
                 {
-                    var ped = Ped.Spawn(models[m_rng.Next(models.Length)], pos + Vector3.up * 0.1f,
+                    int pedModel = CharacterCatalog.PickPedestrianModel(m_rng, models);
+                    var ped = Ped.Spawn(pedModel, pos + Vector3.up * 0.1f,
                         Quaternion.LookRotation(sw.dir));
                     var walker = ped.gameObject.AddComponent<SalentoWalker>();
                     walker.Init(ped, m_rng.Next());
@@ -94,7 +95,7 @@ namespace Salento.World
         Ped m_ped;
         System.Random m_rng;
         Vector3? m_dest;
-        float m_pauseUntil, m_giveUpAt, m_fleeUntil;
+        float m_pauseUntil, m_giveUpAt, m_fleeUntil, m_nextCarCheck, m_lastNearMissAt;
         float m_lastHealth;
 
         public void Init(Ped ped, int seed)
@@ -102,6 +103,18 @@ namespace Salento.World
             m_ped = ped;
             m_rng = new System.Random(seed);
             m_lastHealth = ped.Health;
+        }
+
+        /// <summary>Fa scappare il pedone da una minaccia (es. spari nelle vicinanze).</summary>
+        public void PanicFrom(Vector3 threatPos, float duration = 11f)
+        {
+            m_fleeUntil = Mathf.Max(m_fleeUntil, Time.time + duration);
+            m_pauseUntil = 0f;
+            Vector3 away = transform.position - threatPos;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = transform.forward;
+            m_dest = transform.position + away.normalized * 48f;
+            m_giveUpAt = Time.time + duration;
         }
 
         void Update()
@@ -112,13 +125,37 @@ namespace Salento.World
             // colpito: scappa lontano dal giocatore
             if (m_ped.Health < m_lastHealth - 0.5f)
             {
-                m_fleeUntil = Time.time + 10f;
                 var player = Ped.Instance;
-                Vector3 away = player != null ? (transform.position - player.transform.position) : transform.forward;
-                away.y = 0;
-                m_dest = transform.position + away.normalized * 45f;
+                PanicFrom(player != null ? player.transform.position : transform.position - transform.forward, 12f);
             }
             m_lastHealth = m_ped.Health;
+
+            // schivata e protesta se un'auto veloce sfiora il pedone
+            if (Time.time >= m_nextCarCheck)
+            {
+                m_nextCarCheck = Time.time + 0.35f;
+                for (int i = 0; i < Car.All.Count; i++)
+                {
+                    var car = Car.All[i];
+                    if (car == null || car.IsWrecked || Mathf.Abs(car.Speed) < 4.5f) continue;
+                    Vector3 rel = transform.position - car.transform.position;
+                    rel.y = 0f;
+                    if (rel.sqrMagnitude < 16f && Vector3.Dot(car.transform.forward, rel) > 0f)
+                    {
+                        Vector3 side = Vector3.Cross(Vector3.up, car.transform.forward);
+                        if (Vector3.Dot(side, rel) < 0f) side = -side;
+                        m_dest = transform.position + side.normalized * 6f;
+                        m_fleeUntil = Mathf.Max(m_fleeUntil, Time.time + 2.2f);
+                        if (Time.time - m_lastNearMissAt > 6f)
+                        {
+                            m_lastNearMissAt = Time.time;
+                            SalentoChatter.SayNearMiss(transform);
+                        }
+                        break;
+                    }
+                }
+            }
+
             bool fleeing = Time.time < m_fleeUntil;
 
             if (!fleeing && Time.time < m_pauseUntil)
@@ -131,8 +168,9 @@ namespace Salento.World
             {
                 if (m_dest != null && !fleeing && m_rng.NextDouble() < 0.35)
                 {
-                    // si ferma un po' (a guardare una vetrina, a salutare qualcuno)
+                    // si ferma un po' (a guardare una vetrina o a chiacchierare)
                     m_pauseUntil = Time.time + 3f + (float)m_rng.NextDouble() * 6f;
+                    m_ped.IsTalking = m_rng.NextDouble() < 0.55;
                     m_dest = null;
                     Stand();
                     return;
@@ -140,6 +178,7 @@ namespace Salento.World
                 PickDestination();
             }
 
+            m_ped.IsTalking = false;
             Vector3 dir = m_dest.HasValue ? m_ped.PathDirection(m_dest.Value) : Vector3.zero;
             m_ped.IsWalkOn = !fleeing;
             m_ped.IsRunOn = fleeing;

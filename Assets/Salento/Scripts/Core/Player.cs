@@ -41,12 +41,26 @@ namespace Salento.Core
 
             if (Input.GetKeyDown(enterKey))
             {
-                if (m_ped.IsInVehicle) m_ped.ExitVehicle();
+                if (m_ped.IsInBoat) m_ped.ExitBoat();
+                else if (m_ped.IsInVehicle) m_ped.ExitVehicle();
                 else
                 {
                     var car = NearestCar(5f);
                     if (car != null) m_ped.EnterVehicle(car);
+                    else
+                    {
+                        var boat = NearestBoat(6.5f);
+                        if (boat != null) m_ped.EnterBoat(boat);
+                    }
                 }
+            }
+
+            var activeBoat = m_ped.CurrentBoat;
+            if (activeBoat != null)
+            {
+                activeBoat.throttle = Input.GetAxis("Vertical");
+                activeBoat.steering = Input.GetAxis("Horizontal");
+                return;
             }
 
             var vehicle = m_ped.CurrentVehicle;
@@ -61,7 +75,9 @@ namespace Salento.Core
             Vector3 f = cam.transform.forward; f.y = 0; f.Normalize();
             Vector3 r = cam.transform.right; r.y = 0; r.Normalize();
             m_ped.Movement = f * Input.GetAxis("Vertical") + r * Input.GetAxis("Horizontal");
+            if (Input.GetKeyDown(KeyCode.C)) m_ped.IsCrouching = !m_ped.IsCrouching;
             m_ped.IsRunOn = Input.GetKey(KeyCode.LeftShift);
+            if (m_ped.IsRunOn) m_ped.IsCrouching = false;
             HandleWeaponSwitch();
 
             bool aiming = Input.GetMouseButton(1);
@@ -136,6 +152,19 @@ namespace Salento.Core
             }
             return best;
         }
+
+        Boat NearestBoat(float maxDist)
+        {
+            Boat best = null;
+            float bestD = maxDist;
+            foreach (var b in Boat.All)
+            {
+                if (b == null) continue;
+                float d = Vector3.Distance(b.transform.position, transform.position);
+                if (d < bestD) { bestD = d; best = b; }
+            }
+            return best;
+        }
     }
 
     /// <summary>Telecamera in terza persona: gira col mouse, segue il giocatore o la sua auto, non passa nei muri.</summary>
@@ -161,7 +190,9 @@ namespace Salento.Core
             var ped = Ped.Instance;
             if (ped == null) return;
             var car = ped.CurrentVehicle;
-            Transform target = car != null ? car.transform : ped.transform;
+            var boat = ped.CurrentBoat;
+            bool inCraft = car != null || boat != null;
+            Transform target = car != null ? car.transform : (boat != null ? boat.transform : ped.transform);
 
             if (!PlayerController.UiOpen && Cursor.lockState == CursorLockMode.Locked)
             {
@@ -170,18 +201,19 @@ namespace Salento.Core
                 m_yaw += mx * sensitivity;
                 m_pitch = Mathf.Clamp(m_pitch - my * sensitivity, -30f, 70f);
             }
-            // in auto, se non tocchi il mouse, la telecamera torna dietro
-            if (car != null && Time.time - m_lastMouse > 1.5f && Mathf.Abs(car.Speed) > 2f)
+            // in auto o in barca, se non tocchi il mouse, la telecamera torna dietro
+            float craftSpeed = car != null ? car.Speed : (boat != null ? boat.Speed : 0f);
+            if (inCraft && Time.time - m_lastMouse > 1.5f && Mathf.Abs(craftSpeed) > 2f)
             {
-                float behind = target.eulerAngles.y + (car.Speed < 0 ? 180f : 0f);
+                float behind = target.eulerAngles.y + (craftSpeed < 0 ? 180f : 0f);
                 m_yaw = Mathf.LerpAngle(m_yaw, behind, Time.deltaTime * 2f);
                 m_pitch = Mathf.Lerp(m_pitch, 12f, Time.deltaTime * 2f);
             }
 
-            bool aiming = car == null && !PlayerController.UiOpen && Input.GetMouseButton(1);
+            bool aiming = !inCraft && !ped.IsSwimming && !PlayerController.UiOpen && Input.GetMouseButton(1);
             Quaternion rot = Quaternion.Euler(m_pitch, m_yaw, 0);
-            Vector3 pivot = target.position + Vector3.up * (car != null ? 1.8f : 1.58f) + (aiming ? rot * (Vector3.right * 0.45f) : Vector3.zero);
-            float dist = car != null ? distanceInCar : (aiming ? 2.6f : distanceOnFoot);
+            Vector3 pivot = target.position + Vector3.up * (boat != null ? 2.1f : (car != null ? 1.8f : 1.58f)) + (aiming ? rot * (Vector3.right * 0.45f) : Vector3.zero);
+            float dist = boat != null ? 10.5f : (car != null ? distanceInCar : (aiming ? 2.6f : distanceOnFoot));
             Vector3 back = rot * Vector3.back;
             if (Physics.SphereCast(pivot, 0.25f, back, out var hit, dist, ~0, QueryTriggerInteraction.Ignore)
                 && hit.collider.transform.root != target.root)

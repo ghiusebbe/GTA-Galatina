@@ -1,0 +1,480 @@
+using System.Collections.Generic;
+using Salento.World;
+using UnityEngine;
+
+namespace Salento.Core
+{
+    /// <summary>
+    /// IA modulare e riusabile per qualsiasi veicolo (traffico civile, fuga in panico, inseguimenti,
+    /// pattuglie Carabinieri, gare e scorte):
+    /// - Sterzo Pure Pursuit con lookahead adattivo proiettato anche sul segmento successivo (curve fluide);
+    /// - Sensing multi-raggio (fronte + baffi laterali): car-following morbido, precedenza ai pedoni,
+    ///   aggiramento/sorpasso di auto parcheggiate o ostacoli fermi;
+    /// - Precedenze leggere agli incroci secondo priorità OSM (RoadNetwork);
+    /// - Sblocco automatico in retromarcia quando incastrata;
+    /// - Personalità di guida randomizzabile (prudente, normale, frettoloso).
+    /// </summary>
+    public class VehicleAI : MonoBehaviour
+    {
+        public enum Mode { Traffic, PanicFlee, Pursuit, Waypoint }
+
+        public struct DriverProfile
+        {
+            public float speedFactor;   // 0.82 .. 1.18
+            public float caution;       // 0.75 .. 1.35 (distanza di sicurezza e frenata in curva)
+            public float aggression;    // 0 .. 1 (propensione al sorpasso e fuga)
+
+            public static DriverProfile Random(System.Random rng)
+            {
+                float r1 = (float)rng.NextDouble();
+                float r2 = (float)rng.NextDouble();
+                float r3 = (float)rng.NextDouble();
+                return new DriverProfile
+                {
+                    speedFactor = Mathf.Lerp(0.84f, 1.16f, r1),
+                    caution = Mathf.Lerp(0.78f, 1.32f, r2),
+                    aggression = r3
+                };
+            }
+
+            public static DriverProfile Default => new DriverProfile { speedFactor = 1f, caution = 1f, aggression = 0.5f };
+        }
+
+        public Car Vehicle { get; private set; }
+        public Ped Driver => m_driver;
+        public Mode CurrentMode => m_mode;
+
+        static int s_nextId = 1;
+        int m_aiId;
+        Mode m_mode = Mode.Traffic;
+        DriverProfile m_profile = DriverProfile.Default;
+        RoadNetwork m_net;
+        int m_prev = -1, m_cur = -1, m_next = -1;
+        int m_reservedNode = -1;
+        float m_edgeSpeed = 8f, m_edgeWidth = 7f;
+        int m_edgePriority = 1;
+
+        Ped m_driver;
+        Rigidbody m_rb;
+        Transform m_pursuitTarget;
+        List<Vector3> m_waypoints;
+        int m_waypointIndex;
+        bool m_loopWaypoints;
+
+        System.Random m_rng;
+        float m_lastHealth;
+        float m_panicUntil;
+        float m_blockedSince = -1f;
+        float m_stuckSince = -1f;
+        float m_reverseUntil = -1f;
+        float m_reverseSteer;
+        int m_unstickAttempts;
+        float m_laneShift;       // offset laterale per aggirare auto ferme/ostacoli
+        float m_laneShiftTarget;
+        float m_steerSmoothed;
+
+        public static float LaneOffset(float roadWidth) => Mathf.Clamp(roadWidth * 0.25f, 1.2f, 3f);
+
+        void Awake() => m_aiId = s_nextId++;
+
+        public void InitTraffic(RoadNetwork net, int from, int to, Ped driver, DriverProfile profile, int seed = 0)
+        {
+            if (m_aiId == 0) m_aiId = s_nextId++;
+            m_net = net;
+            m_driver = driver;
+            m_profile = profile;
+            m_mode = Mode.Traffic;
+            m_rng = new System.Random(seed != 0 ? seed : m_aiId * 7919);
+            BindVehicle();
+
+            m_prev = from;
+            m_cur = to;
+            ReadEdge();
+            m_next = m_net != null ? m_net.PickNextNode(m_prev, m_cur, m_rng) : -1;
+        }
+
+        public void SetPursuit(Transform target, float aggression = 0.9f)
+        {
+            BindVehicle();
+            m_mode = Mode.Pursuit;
+            m_pursuitTarget = target;
+            m_profile.aggression = Mathf.Clamp01(aggression);
+            m_profile.speedFactor = Mathf.Max(m_profile.speedFactor, 1.25f);
+            ReleaseReserved();
+        }
+
+        public void SetWaypoints(List<Vector3> waypoints, bool loop = false, float speedFactor = 1.15f)
+        {
+            BindVehicle();
+            m_mode = Mode.Waypoint;
+            m_waypoints = waypoints;
+            m_waypointIndex = 0;
+            m_loopWaypoints = loop;
+            m_profile.speedFactor = speedFactor;
+            ReleaseReserved();
+        }
+
+        public void TriggerPanic(float duration = 18f)
+        {
+            m_panicUntil = Mathf.Max(m_panicUntil, Time.time + duration);
+            if (m_mode == Mode.Traffic) m_mode = Mode.PanicFlee;
+            ReleaseReserved();
+        }
+
+        /// <summary>Rilascia il controllo (es. quando il giocatore ruba l'auto).</summary>
+        public void Release()
+        {
+            ReleaseReserved();
+            if (m_driver != null && !m_driver.IsInVehicle) Destroy(m_driver.gameObject, 30f);
+            Destroy(this);
+        }
+
+        public void DestroyCar()
+        {
+            ReleaseReserved();
+            if (m_driver != null) Destroy(m_driver.gameObject);
+            if (Vehicle != null) Destroy(Vehicle.gameObject);
+        }
+
+        void BindVehicle()
+        {
+            if (Vehicle == null) Vehicle = GetComponent<Car>();
+            if (m_rb == null && Vehicle != null) m_rb = Vehicle.RigidBody;
+            if (Vehicle != null) m_lastHealth = Vehicle.Health;
+        }
+
+        void OnDestroy() => ReleaseReserved();
+
+        void ReleaseReserved()
+        {
+            if (m_net != null && m_reservedNode >= 0)
+            {
+                m_net.ReleaseIntersection(m_reservedNode, m_aiId);
+                m_reservedNode = -1;
+            }
+        }
+
+        void ReadEdge()
+        {
+            if (m_net != null && m_net.TryGetEdge(m_prev, m_cur, out var e))
+            {
+                m_edgeSpeed = e.speed;
+                m_edgeWidth = e.width;
+                m_edgePriority = e.priority;
+            }
+        }
+
+        void SetInput(float acc, float steer, bool brake)
+        {
+            Vehicle.accelerator = Mathf.Clamp(acc, -1f, 1f);
+            Vehicle.steering = Mathf.Clamp(steer, -1f, 1f);
+            Vehicle.handBrake = brake;
+        }
+
+        void FixedUpdate()
+        {
+            if (Vehicle == null) return;
+
+            // Danni subiti: passa in fuga (PanicFlee) invece di bloccarsi in mezzo alla strada
+            if (Vehicle.Health < m_lastHealth - 2f)
+                TriggerPanic(20f);
+            m_lastHealth = Vehicle.Health;
+
+            if (Vehicle.IsWrecked || m_driver == null || m_driver.IsDead || m_driver.CurrentVehicle != Vehicle)
+            {
+                ReleaseReserved();
+                SetInput(0f, 0f, true);
+                return;
+            }
+
+            if (m_mode == Mode.PanicFlee && Time.time > m_panicUntil)
+                m_mode = Mode.Traffic;
+
+            float speed = m_rb != null ? Vector3.Dot(m_rb.linearVelocity, transform.forward) : 0f;
+
+            // 1) Manovra di sblocco in retromarcia attiva
+            if (Time.time < m_reverseUntil)
+            {
+                SetInput(-0.65f, m_reverseSteer, false);
+                return;
+            }
+
+            // 2) Calcola punto bersaglio (Pure Pursuit) e velocità desiderata
+            Vector3 targetPoint;
+            float targetSpeed;
+            bool shouldYield = false;
+
+            if (m_mode == Mode.Pursuit && m_pursuitTarget != null)
+            {
+                targetPoint = m_pursuitTarget.position;
+                float d = Vector3.Distance(transform.position, targetPoint);
+                targetSpeed = d > 18f ? 26f * m_profile.speedFactor : Mathf.Lerp(5f, 22f, d / 18f);
+            }
+            else if (m_mode == Mode.Waypoint && m_waypoints != null && m_waypoints.Count > 0)
+            {
+                targetPoint = ComputeWaypointTarget(out targetSpeed);
+            }
+            else
+            {
+                if (m_net == null || m_prev < 0 || m_cur < 0) { SetInput(0f, 0f, true); return; }
+                targetPoint = ComputeRoadTarget(speed, out targetSpeed, out shouldYield);
+            }
+
+            // 3) Sterzo fluido Pure Pursuit (evita di lanciarsi in mare durante inseguimenti vicino ai porti)
+            Vector3 fwd = transform.forward; fwd.y = 0;
+            if (fwd.sqrMagnitude < 0.0001f) fwd = Vector3.forward; else fwd.Normalize();
+            var world = SalentoWorld.Instance;
+            if (world != null && !world.IsOnLand(transform.position + fwd * 6.5f))
+            {
+                targetSpeed = 0f;
+            }
+            Vector3 toTarget = targetPoint - transform.position;
+            toTarget.y = 0;
+
+            float angle = Vector3.SignedAngle(fwd, toTarget, Vector3.up);
+            float steerGain = Mathf.Lerp(26f, 44f, Mathf.Clamp01(Mathf.Abs(speed) / 22f));
+            float rawSteer = Mathf.Clamp(angle / steerGain, -1f, 1f);
+            m_steerSmoothed = Mathf.MoveTowards(m_steerSmoothed, rawSteer, Time.fixedDeltaTime * 4.5f);
+
+            // Rallenta in curva stretta
+            float absAngle = Mathf.Abs(angle);
+            if (absAngle > 45f) targetSpeed = Mathf.Min(targetSpeed, 5.5f);
+            else if (absAngle > 22f) targetSpeed *= Mathf.Lerp(1f, 0.52f, (absAngle - 22f) / 23f);
+
+            // 4) Sensing multi-raggio: pedoni, auto in coda (IDM), ostacoli fissi (sorpasso)
+            ApplyObstacleSensing(fwd, speed, ref targetSpeed, shouldYield);
+
+            // 5) Controllo acceleratore / freno morbido
+            float acc;
+            if (targetSpeed <= 0.1f)
+                acc = speed > 0.6f ? -0.85f : 0f;
+            else
+                acc = Mathf.Clamp((targetSpeed - speed) * 0.34f, -0.9f, 1f);
+
+            bool handBrake = targetSpeed <= 0.1f && Mathf.Abs(speed) < 1.2f;
+            SetInput(acc, m_steerSmoothed, handBrake);
+
+            // 6) Rilevazione incastramento -> manovra automatica in retromarcia
+            if (targetSpeed > 1.2f && !shouldYield && Mathf.Abs(speed) < 0.45f)
+            {
+                if (m_stuckSince < 0f) m_stuckSince = Time.time;
+                if (Time.time - m_stuckSince > 2.4f)
+                {
+                    m_stuckSince = -1f;
+                    m_unstickAttempts++;
+                    if (m_unstickAttempts <= 4)
+                    {
+                        m_reverseUntil = Time.time + 1.5f;
+                        // Sterza dal lato opposto per staccarsi dal muro/ostacolo
+                        m_reverseSteer = m_steerSmoothed >= 0f ? -0.85f : 0.85f;
+                        m_laneShiftTarget = 0f;
+                    }
+                    else
+                    {
+                        // Ultima risorsa dopo troppi blocchi consecutivi: ricalcola bivio
+                        m_unstickAttempts = 0;
+                        if (m_net != null) AdvanceRoadNode();
+                    }
+                }
+            }
+            else
+            {
+                m_stuckSince = -1f;
+                if (speed > 2.5f) m_unstickAttempts = 0;
+            }
+        }
+
+        Vector3 ComputeRoadTarget(float speed, out float targetSpeed, out bool shouldYield)
+        {
+            shouldYield = false;
+            Vector3 pos = transform.position; pos.y = 0;
+            Vector3 pFrom = m_net.nodes[m_prev].pos;
+            Vector3 pTo = m_net.nodes[m_cur].pos;
+            Vector3 seg = pTo - pFrom; seg.y = 0;
+            float segLen = seg.magnitude;
+            Vector3 segDir = segLen > 0.05f ? seg / segLen : transform.forward;
+            Vector3 right = Vector3.Cross(Vector3.up, segDir);
+
+            // Avanzamento progressivo lungo il segmento corrente
+            float along = Vector3.Dot(pos - pFrom, segDir);
+            float distToEnd = segLen - along;
+
+            float switchDist = Mathf.Clamp(3.8f + Mathf.Max(0f, speed) * 0.25f, 3.8f, 9f);
+            if (distToEnd < switchDist)
+            {
+                ReleaseReserved();
+                AdvanceRoadNode();
+                pFrom = m_net.nodes[m_prev].pos;
+                pTo = m_net.nodes[m_cur].pos;
+                seg = pTo - pFrom; seg.y = 0;
+                segLen = seg.magnitude;
+                segDir = segLen > 0.05f ? seg / segLen : transform.forward;
+                right = Vector3.Cross(Vector3.up, segDir);
+                along = Mathf.Max(0f, Vector3.Dot(pos - pFrom, segDir));
+                distToEnd = segLen - along;
+            }
+
+            // Velocità base del tratto + personalità (o fuga in panico)
+            bool panic = m_mode == Mode.PanicFlee;
+            targetSpeed = m_edgeSpeed * (panic ? 1.55f : m_profile.speedFactor);
+
+            // Anticipo curva al prossimo nodo (rallenta prima di svoltare!)
+            Vector3 nextDir = segDir;
+            if (m_next >= 0 && m_next < m_net.nodes.Count)
+            {
+                Vector3 ns = m_net.nodes[m_next].pos - pTo; ns.y = 0;
+                if (ns.sqrMagnitude > 0.05f) nextDir = ns.normalized;
+                float turnAngle = Vector3.Angle(segDir, nextDir);
+                float brakeZone = (12f + speed * 1.1f) * m_profile.caution;
+                if (turnAngle > 28f && distToEnd < brakeZone)
+                {
+                    float cornerSpeed = Mathf.Lerp(11f, 4.5f, Mathf.Clamp01((turnAngle - 28f) / 70f));
+                    if (panic) cornerSpeed *= 1.35f;
+                    targetSpeed = Mathf.Min(targetSpeed, cornerSpeed);
+                }
+            }
+
+            // Precedenze leggere agli incroci (ignorate in PanicFlee)
+            var curNode = m_net.nodes[m_cur];
+            if (!panic && curNode.IsIntersection && distToEnd < 13f && distToEnd > 2.5f)
+            {
+                if (m_net.TryReserveIntersection(m_cur, m_aiId, m_edgePriority, Time.time))
+                {
+                    m_reservedNode = m_cur;
+                }
+                else
+                {
+                    shouldYield = true;
+                    targetSpeed = distToEnd < 7f ? 0f : Mathf.Min(targetSpeed, 2.5f);
+                }
+            }
+
+            // Pure Pursuit lookahead: scorre sul segmento corrente e continua dolcemente sul segmento successivo
+            m_laneShift = Mathf.MoveTowards(m_laneShift, m_laneShiftTarget, Time.fixedDeltaTime * 2.4f);
+            float lane = LaneOffset(m_edgeWidth) + m_laneShift;
+            float lookAhead = Mathf.Clamp(5.5f + Mathf.Max(0f, speed) * 0.52f, 5.5f, 18f);
+
+            float targetAlong = along + lookAhead;
+            if (targetAlong <= segLen || m_next < 0 || m_next >= m_net.nodes.Count)
+            {
+                float clamped = Mathf.Clamp(targetAlong, 0f, segLen);
+                return pFrom + segDir * clamped + right * lane;
+            }
+            else
+            {
+                float overflow = targetAlong - segLen;
+                Vector3 nextRight = Vector3.Cross(Vector3.up, nextDir);
+                float nextLane = LaneOffset(m_edgeWidth) + m_laneShift * 0.5f;
+                return pTo + nextDir * Mathf.Min(overflow, 12f) + nextRight * nextLane;
+            }
+        }
+
+        Vector3 ComputeWaypointTarget(out float targetSpeed)
+        {
+            Vector3 wp = m_waypoints[m_waypointIndex];
+            Vector3 to = wp - transform.position; to.y = 0;
+            if (to.magnitude < 7f)
+            {
+                if (m_waypointIndex + 1 < m_waypoints.Count) m_waypointIndex++;
+                else if (m_loopWaypoints) m_waypointIndex = 0;
+            }
+            targetSpeed = 18f * m_profile.speedFactor;
+            return m_waypoints[m_waypointIndex];
+        }
+
+        void ApplyObstacleSensing(Vector3 fwd, float speed, ref float targetSpeed, bool alreadyYielding)
+        {
+            bool panic = m_mode == Mode.PanicFlee;
+            float lookDist = Mathf.Clamp((5.2f + Mathf.Max(0f, speed) * 1.35f) * m_profile.caution, 5.2f, 28f);
+            Vector3 origin = transform.position + Vector3.up * 0.9f + fwd * (Vehicle.HalfWidth + 1.5f);
+            Quaternion rot = Quaternion.LookRotation(fwd);
+
+            // Raggio centrale leggermente ruotato verso lo sterzo (segue la curva!)
+            Vector3 probeDir = Quaternion.Euler(0f, m_steerSmoothed * 14f, 0f) * fwd;
+            bool hitCenter = Physics.BoxCast(origin, new Vector3(Vehicle.HalfWidth * 0.82f, 0.52f, 0.35f),
+                probeDir, out RaycastHit hit, rot, lookDist, ~0, QueryTriggerInteraction.Ignore);
+
+            if (!hitCenter || hit.collider.transform.root == transform.root)
+            {
+                m_blockedSince = -1f;
+                m_laneShiftTarget = 0f;
+                return;
+            }
+
+            // 1) Pedone davanti: frenata decisa (anche in panico cerca di rallentare un po')
+            var ped = hit.collider.GetComponentInParent<Ped>();
+            if (ped != null && !ped.IsDead && !ped.IsInVehicle)
+            {
+                if (!panic)
+                {
+                    targetSpeed = hit.distance < 5f ? 0f : Mathf.Min(targetSpeed, hit.distance * 0.6f);
+                    m_blockedSince = m_blockedSince < 0f ? Time.time : m_blockedSince;
+                }
+                return;
+            }
+
+            // 2) Altro veicolo davanti: distingue tra auto in marcia (IDM) e auto ferma/parcheggiata (sorpasso!)
+            var otherCar = hit.collider.GetComponentInParent<Car>();
+            if (otherCar != null && otherCar != Vehicle)
+            {
+                float otherSpeed = otherCar.RigidBody != null ? Vector3.Dot(otherCar.RigidBody.linearVelocity, fwd) : 0f;
+                bool otherStopped = Mathf.Abs(otherSpeed) < 0.7f;
+
+                if (otherStopped && !alreadyYielding && m_edgeWidth >= 6.5f && hit.distance < 12f)
+                {
+                    // Verifica se la corsia sinistra (opposta) è libera per aggirare l'auto parcheggiata/ferma
+                    Vector3 leftOrigin = origin - transform.right * (Vehicle.HalfWidth * 2.1f);
+                    bool leftClear = !Physics.BoxCast(leftOrigin, new Vector3(Vehicle.HalfWidth * 0.75f, 0.5f, 0.35f),
+                        fwd, Quaternion.LookRotation(fwd), lookDist * 0.85f, ~0, QueryTriggerInteraction.Ignore);
+                    if (leftClear && (panic || m_profile.aggression > 0.25f || (m_blockedSince > 0f && Time.time - m_blockedSince > 1.8f)))
+                    {
+                        m_laneShiftTarget = -Mathf.Clamp(Vehicle.HalfWidth * 2.2f, 2.2f, 3.4f);
+                        targetSpeed = Mathf.Min(targetSpeed, 6.5f);
+                        return;
+                    }
+                }
+
+                // Car-following morbido (adegua la velocità alla distanza dall'auto davanti)
+                float safeGap = 4.2f + Mathf.Max(0f, speed) * 0.55f * m_profile.caution;
+                if (hit.distance < safeGap)
+                {
+                    float ratio = Mathf.Clamp01((hit.distance - 2.6f) / Mathf.Max(1f, safeGap - 2.6f));
+                    float followSpeed = Mathf.Max(0f, otherSpeed) * ratio;
+                    targetSpeed = Mathf.Min(targetSpeed, followSpeed);
+                }
+
+                if (m_blockedSince < 0f) m_blockedSince = Time.time;
+                // Anti-deadlock tra due auto dell'IA bloccate faccia a faccia
+                if (otherStopped && Time.time - m_blockedSince > 5f && otherCar.GetComponent<VehicleAI>() != null)
+                {
+                    m_laneShiftTarget = -2.0f;
+                    targetSpeed = Mathf.Max(targetSpeed, 2.4f);
+                }
+                return;
+            }
+
+            // 3) Ostacolo statico (muro, palo, edificio): prova a scartare lateralmente e rallenta
+            if (hit.distance < 6f)
+            {
+                Vector3 rightOrigin = origin + transform.right * 1.4f;
+                Vector3 leftOrigin = origin - transform.right * 1.4f;
+                bool rightBlocked = Physics.Raycast(rightOrigin, fwd, 6f, ~0, QueryTriggerInteraction.Ignore);
+                bool leftBlocked = Physics.Raycast(leftOrigin, fwd, 6f, ~0, QueryTriggerInteraction.Ignore);
+                if (!leftBlocked && rightBlocked) m_laneShiftTarget = -2.2f;
+                else if (!rightBlocked && leftBlocked) m_laneShiftTarget = 1.6f;
+                targetSpeed = Mathf.Min(targetSpeed, hit.distance < 2.8f ? 0f : 3.5f);
+            }
+        }
+
+        void AdvanceRoadNode()
+        {
+            int next = m_next >= 0 && m_next < m_net.nodes.Count
+                ? m_next
+                : m_net.PickNextNode(m_prev, m_cur, m_rng);
+            m_prev = m_cur;
+            m_cur = next;
+            ReadEdge();
+            m_next = m_net.PickNextNode(m_prev, m_cur, m_rng);
+        }
+    }
+}

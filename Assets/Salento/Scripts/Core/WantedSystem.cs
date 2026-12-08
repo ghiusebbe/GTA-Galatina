@@ -1,0 +1,474 @@
+using System.Collections.Generic;
+using Salento.World;
+using UnityEngine;
+
+namespace Salento.Core
+{
+    /// <summary>
+    /// Sistema Ricercato stile GTA (1–5 stelle) con pattuglie dei Carabinieri (Alfa Remo 157 blu notte
+    /// con lampeggianti blu/rossi e sirena bitonale italiana, guidate da VehicleAI in modalità Pursuit
+    /// e agenti in divisa model 280 / greco.fbx).
+    /// Non scatta durante scontri legittimi contro nemici ostili delle missioni.
+    /// </summary>
+    public class WantedSystem : MonoBehaviour
+    {
+        public static WantedSystem Instance { get; private set; }
+
+        public const int OfficerModel = 280;     // Maresciallo / Carabiniere in divisa (personaggi.json)
+        public const int PatrolCarModel = 516;   // Alfa Remo 157 "Gazzella"
+
+        public int Stars { get; private set; }
+        public bool IsEscaping { get; private set; }
+
+        /// <summary>Popola la lista con le posizioni delle pattuglie Carabinieri attive (per la minimappa, zero allocazioni).</summary>
+        public static void FillPatrolPositions(List<Vector3> results)
+        {
+            results.Clear();
+            if (Instance == null) return;
+            var list = Instance.m_patrols;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var u = list[i];
+                if (u.officer != null && u.officer.MyPed != null && !u.officer.MyPed.IsDead)
+                    results.Add(u.officer.transform.position);
+                else if (u.car != null && !u.car.IsWrecked)
+                    results.Add(u.car.transform.position);
+            }
+        }
+
+        class PatrolUnit
+        {
+            public Car car;
+            public VehicleAI ai;
+            public PedAI officer;
+            public CarabinieriLightbar lightbar;
+            public bool dismounted;
+        }
+
+        readonly List<PatrolUnit> m_patrols = new List<PatrolUnit>();
+        readonly System.Random m_rng = new System.Random(112112);
+
+        float m_lastCrimeTime;
+        float m_lastSeenTime;
+        float m_nextSpawnAt;
+        float m_nextCheckAt;
+
+        GUIStyle m_starStyle, m_labelStyle;
+
+        void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(this); return; }
+            Instance = this;
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        /// <summary>Segnala un reato del giocatore (civile colpito/ucciso, furto con testimoni, attacco a un agente).</summary>
+        public static void ReportCrime(int minStars, bool forceIncrement = false)
+        {
+            if (Instance == null) return;
+            var player = Ped.Instance;
+            if (player == null || player.IsDead) return;
+
+            int next = forceIncrement ? Mathf.Max(Instance.Stars + 1, minStars) : Mathf.Max(Instance.Stars, minStars);
+            next = Mathf.Clamp(next, 0, 5);
+            if (next > Instance.Stars)
+            {
+                Instance.Stars = next;
+                SalentoAudio.PlayUi("ui_ok");
+            }
+            Instance.m_lastCrimeTime = Time.time;
+            Instance.m_lastSeenTime = Time.time;
+            Instance.IsEscaping = false;
+        }
+
+        /// <summary>Chiamato da Ped.Damage quando un NPC subisce danni dal giocatore.</summary>
+        public static void NotifyPedHarmed(Ped victim, Ped attacker, bool killed)
+        {
+            if (Instance == null || victim == null || attacker == null || attacker != Ped.Instance || victim == attacker)
+                return;
+
+            // Gli agenti Carabinieri fanno salire subito la ricercatezza
+            if (victim.Model == OfficerModel && victim.GetComponent<PatrolOfficerTag>() != null)
+            {
+                ReportCrime(killed ? 3 : 2, forceIncrement: killed);
+                return;
+            }
+
+            // Ignora nemici ostili delle missioni e bersagli delle taglie del Maresciallo Greco
+            if (victim.GetComponent<BountyTargetTag>() != null) return;
+            var pedAi = victim.GetComponent<PedAI>();
+            if (pedAi != null && pedAi.mode == PedAI.Mode.Hostile) return;
+
+            ReportCrime(killed ? 2 : 1, forceIncrement: killed);
+        }
+
+        /// <summary>Chiamato quando il giocatore ruba un'auto con un guidatore a bordo.</summary>
+        public static void NotifyCarStolen(Ped previousDriver)
+        {
+            if (Instance == null || previousDriver == null || previousDriver == Ped.Instance) return;
+            var pedAi = previousDriver.GetComponent<PedAI>();
+            if (pedAi != null && pedAi.mode == PedAI.Mode.Hostile) return;
+            ReportCrime(1, forceIncrement: false);
+        }
+
+        public static void ClearWanted()
+        {
+            if (Instance == null) return;
+            Instance.Stars = 0;
+            Instance.IsEscaping = false;
+            Instance.CleanupAllPatrols();
+        }
+
+        void Update()
+        {
+            var world = SalentoWorld.Instance;
+            var player = Ped.Instance;
+            if (world == null || !world.IsBuilt || player == null) return;
+
+            // Se il giocatore muore, azzera la ricercatezza
+            if (player.IsDead)
+            {
+                if (Stars > 0 || m_patrols.Count > 0) ClearWanted();
+                return;
+            }
+
+            if (Stars == 0)
+            {
+                if (m_patrols.Count > 0 && Time.time >= m_nextCheckAt)
+                {
+                    m_nextCheckAt = Time.time + 1.5f;
+                    CleanupAllPatrols();
+                }
+                return;
+            }
+
+            if (Time.time < m_nextCheckAt) return;
+            m_nextCheckAt = Time.time + 0.5f;
+
+            Vector3 pPos = player.transform.position;
+            bool playerSpotted = false;
+
+            // Aggiorna pattuglie esistenti
+            for (int i = m_patrols.Count - 1; i >= 0; i--)
+            {
+                var u = m_patrols[i];
+                bool carGone = u.car == null || u.car.IsWrecked;
+                bool offGone = u.officer == null || u.officer.MyPed == null || u.officer.MyPed.IsDead;
+
+                if (carGone && offGone)
+                {
+                    m_patrols.RemoveAt(i);
+                    continue;
+                }
+
+                Vector3 unitPos = !offGone ? u.officer.transform.position : u.car.transform.position;
+                float dist = Vector3.Distance(unitPos, pPos);
+
+                // Troppo lontana: despawna per lasciare spazio a pattuglie vicine
+                if (dist > 260f)
+                {
+                    DespawnUnit(u);
+                    m_patrols.RemoveAt(i);
+                    continue;
+                }
+
+                // Linea di vista sul giocatore
+                if (!offGone && dist < 68f && HasLineOfSight(unitPos + Vector3.up * 1.5f, pPos + Vector3.up * 1.2f, player.transform))
+                {
+                    playerSpotted = true;
+                }
+
+                // Se la pattuglia è vicina al giocatore a piedi o l'auto è bloccata vicino, l'agente scende e insegue!
+                if (!offGone && !u.dismounted && u.officer.MyPed.IsInVehicle)
+                {
+                    float dismountDist = player.IsInVehicle ? 11f : 18f;
+                    bool carSlow = u.car == null || Mathf.Abs(u.car.Speed) < 4.5f;
+                    if (dist < dismountDist && (carSlow || !player.IsInVehicle))
+                    {
+                        u.dismounted = true;
+                        u.officer.MyPed.ExitVehicle();
+                        u.officer.MyPed.Weapon = WeaponForStars(Stars);
+                        u.officer.StartChasing(player);
+                        if (u.ai != null) Destroy(u.ai);
+                    }
+                }
+                // Se il giocatore scappa lontano in auto, l'agente a piedi rimonta se ha ancora la Gazzella vicina
+                else if (!offGone && u.dismounted && !carGone && u.car.Driver == null && dist > 38f)
+                {
+                    if (Vector3.Distance(u.officer.transform.position, u.car.transform.position) < 16f)
+                    {
+                        u.dismounted = false;
+                        u.officer.StartIdling();
+                        u.officer.MyPed.EnterVehicle(u.car);
+                        u.ai = u.car.gameObject.AddComponent<VehicleAI>();
+                        u.ai.InitTraffic(TrafficManager.Network, 0, 0, u.officer.MyPed, VehicleAI.DriverProfile.Default, m_rng.Next());
+                        u.ai.SetPursuit(player.transform, Mathf.Clamp01(0.65f + Stars * 0.08f));
+                    }
+                }
+            }
+
+            if (playerSpotted)
+            {
+                m_lastSeenTime = Time.time;
+                IsEscaping = false;
+            }
+            else
+            {
+                float hideDuration = 16f + Stars * 4f;
+                IsEscaping = Time.time - m_lastSeenTime > 4f;
+                if (Time.time - m_lastSeenTime >= hideDuration)
+                {
+                    // Fuga riuscita! Scende di una stella alla volta (o azzera se lontano)
+                    Stars = Mathf.Max(0, Stars - 1);
+                    m_lastSeenTime = Time.time - hideDuration * 0.45f;
+                    if (Stars == 0)
+                    {
+                        IsEscaping = false;
+                        CleanupAllPatrols();
+                        return;
+                    }
+                }
+            }
+
+            // Genera nuove pattuglie fino al massimo per il livello stelle corrente
+            int maxPatrols = Mathf.Clamp(Stars, 1, 4);
+            if (m_patrols.Count < maxPatrols && Time.time >= m_nextSpawnAt)
+            {
+                if (TrySpawnPatrol(player))
+                    m_nextSpawnAt = Time.time + Mathf.Max(3.5f, 9f - Stars * 1.2f);
+                else
+                    m_nextSpawnAt = Time.time + 2f;
+            }
+        }
+
+        bool TrySpawnPatrol(Ped player)
+        {
+            var net = TrafficManager.Network;
+            if (net == null) return false;
+
+            Vector3 focus = player.transform.position;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                int from = net.RandomNodeAround(focus, 75f, 175f, m_rng);
+                if (from < 0) return false;
+                var node = net.nodes[from];
+                if (node.edges.Count == 0) continue;
+
+                // Scegli l'arco che punta più verso il giocatore
+                int bestTo = node.edges[0].to;
+                float bestDot = -2f;
+                Vector3 toPlayer = (focus - node.pos).normalized;
+                for (int i = 0; i < node.edges.Count; i++)
+                {
+                    Vector3 d = (net.nodes[node.edges[i].to].pos - node.pos).normalized;
+                    float dot = Vector3.Dot(d, toPlayer);
+                    if (dot > bestDot) { bestDot = dot; bestTo = node.edges[i].to; }
+                }
+
+                Vector3 dir = net.nodes[bestTo].pos - node.pos;
+                dir.y = 0;
+                if (dir.sqrMagnitude < 4f) continue;
+                dir.Normalize();
+
+                Vector3 pos = node.pos + Vector3.Cross(Vector3.up, dir) * 1.8f + Vector3.up * 0.8f;
+                if (Physics.CheckBox(pos + Vector3.up * 0.6f, new Vector3(1.6f, 0.9f, 3.2f), Quaternion.LookRotation(dir), ~0, QueryTriggerInteraction.Ignore))
+                    continue;
+
+                var car = Car.Create(PatrolCarModel, pos, Quaternion.LookRotation(dir));
+                car.Paint(new Color(0.06f, 0.10f, 0.22f)); // Blu notte Carabinieri
+                car.ApplyTuning(Mathf.Min(Stars - 1, 2), Stars >= 3 ? 1 : 0, 1);
+
+                var officer = PedAI.Spawn(OfficerModel, pos + Vector3.right * 2.5f, Quaternion.LookRotation(dir));
+                officer.gameObject.AddComponent<PatrolOfficerTag>();
+                officer.MyPed.Weapon = WeaponForStars(Stars);
+                officer.MyPed.MaxHealth = 90f + Stars * 15f;
+                officer.MyPed.Health = officer.MyPed.MaxHealth;
+                officer.MyPed.EnterVehicle(car);
+
+                var ai = car.gameObject.AddComponent<VehicleAI>();
+                ai.InitTraffic(net, from, bestTo, officer.MyPed, VehicleAI.DriverProfile.Default, m_rng.Next());
+                ai.SetPursuit(player.transform, Mathf.Clamp01(0.65f + Stars * 0.08f));
+
+                var lightbar = car.gameObject.AddComponent<CarabinieriLightbar>();
+                lightbar.Attach();
+
+                m_patrols.Add(new PatrolUnit { car = car, ai = ai, officer = officer, lightbar = lightbar });
+                return true;
+            }
+            return false;
+        }
+
+        static int WeaponForStars(int stars) => stars >= 4 ? 352 : stars >= 3 ? 350 : 346;
+
+        static bool HasLineOfSight(Vector3 eye, Vector3 target, Transform targetRoot)
+        {
+            if (!Physics.Linecast(eye, target, out var hit, ~0, QueryTriggerInteraction.Ignore))
+                return true;
+            return hit.collider.transform.root == targetRoot.root;
+        }
+
+        void DespawnUnit(PatrolUnit u)
+        {
+            if (u.ai != null) Destroy(u.ai);
+            if (u.officer != null && u.officer.MyPed != null)
+            {
+                if (u.officer.MyPed.IsInVehicle) u.officer.MyPed.ExitVehicle();
+                Destroy(u.officer.gameObject);
+            }
+            if (u.car != null && (Ped.Instance == null || Ped.Instance.CurrentVehicle != u.car))
+                Destroy(u.car.gameObject);
+        }
+
+        void CleanupAllPatrols()
+        {
+            for (int i = m_patrols.Count - 1; i >= 0; i--)
+                DespawnUnit(m_patrols[i]);
+            m_patrols.Clear();
+        }
+
+        void OnGUI()
+        {
+            if (Stars <= 0) return;
+            var world = SalentoWorld.Instance;
+            if (world == null || !world.IsBuilt) return;
+
+            if (m_starStyle == null)
+            {
+                m_starStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 26,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.UpperRight,
+                    richText = true
+                };
+                m_labelStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 13,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.UpperRight,
+                    richText = true
+                };
+            }
+
+            bool blinkOn = !IsEscaping || (Mathf.FloorToInt(Time.time * 4f) % 2 == 0);
+            string activeCol = IsEscaping ? (blinkOn ? "#66B2FF" : "#334466") : "#FFD23F";
+            string s = "";
+            for (int i = 0; i < 5; i++)
+                s += i < Stars ? $"<color={activeCol}>★</color>" : "<color=#444444>☆</color>";
+
+            float W = Screen.width;
+            var r = new Rect(W - 260, 104, 240, 32);
+            m_starStyle.normal.textColor = new Color(0, 0, 0, 0.8f);
+            GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), s, m_starStyle);
+            m_starStyle.normal.textColor = Color.white;
+            GUI.Label(r, s, m_starStyle);
+
+            string tag = IsEscaping ? "<color=#8CC8FF>IN FUGA DAI CARABINIERI...</color>" : "<color=#FF7777>CARABINIERI ALL'INSEGUIMENTO</color>";
+            var rl = new Rect(W - 280, 134, 260, 20);
+            m_labelStyle.normal.textColor = new Color(0, 0, 0, 0.8f);
+            GUI.Label(new Rect(rl.x + 1, rl.y + 1, rl.width, rl.height), tag, m_labelStyle);
+            m_labelStyle.normal.textColor = Color.white;
+            GUI.Label(rl, tag, m_labelStyle);
+        }
+    }
+
+    /// <summary>Marker leggero per distinguere gli agenti delle pattuglie dai civili.</summary>
+    public class PatrolOfficerTag : MonoBehaviour { }
+
+    /// <summary>Marker leggero per i ricercati delle taglie del Maresciallo Greco (non generano stelle Carabinieri).</summary>
+    public class BountyTargetTag : MonoBehaviour { }
+
+    /// <summary>Barra lampeggiante blu/rossa sul tetto della Gazzella + sirena bitonale italiana 3D.</summary>
+    public class CarabinieriLightbar : MonoBehaviour
+    {
+        Light m_light;
+        Renderer m_blueLens, m_redLens;
+        AudioSource m_siren;
+        Car m_car;
+        readonly MaterialPropertyBlock m_mpb = new MaterialPropertyBlock();
+
+        static readonly Color BlueOn = new Color(0.15f, 0.45f, 1f);
+        static readonly Color RedOn = new Color(1f, 0.15f, 0.15f);
+        static readonly Color Off = new Color(0.12f, 0.12f, 0.15f);
+
+        public void Attach()
+        {
+            m_car = GetComponent<Car>();
+            var bar = new GameObject("Lampeggiante").transform;
+            bar.SetParent(transform, false);
+            bar.localPosition = new Vector3(0f, 1.48f, -0.05f);
+
+            var baseMat = Looks.Material("barra_base", new Color(0.1f, 0.1f, 0.12f));
+            var lensMat = Looks.Material("barra_lente", Color.white);
+            MakeCube(bar, Vector3.zero, new Vector3(0.92f, 0.06f, 0.20f), baseMat);
+            m_blueLens = MakeCube(bar, new Vector3(-0.30f, 0.055f, 0f), new Vector3(0.28f, 0.08f, 0.16f), lensMat);
+            m_redLens = MakeCube(bar, new Vector3(0.30f, 0.055f, 0f), new Vector3(0.28f, 0.08f, 0.16f), lensMat);
+
+            var lgo = new GameObject("LuceSirena");
+            lgo.transform.SetParent(bar, false);
+            lgo.transform.localPosition = new Vector3(0f, 0.25f, 0f);
+            m_light = lgo.AddComponent<Light>();
+            m_light.type = LightType.Point;
+            m_light.range = 14f;
+            m_light.intensity = 3.2f;
+            m_light.shadows = LightShadows.None;
+
+            var sirenClip = SalentoAudio.GetClip("siren");
+            if (sirenClip != null)
+            {
+                m_siren = bar.gameObject.AddComponent<AudioSource>();
+                m_siren.clip = sirenClip;
+                m_siren.loop = true;
+                m_siren.spatialBlend = 0.9f;
+                m_siren.rolloffMode = AudioRolloffMode.Linear;
+                m_siren.minDistance = 6f;
+                m_siren.maxDistance = 120f;
+                m_siren.volume = SalentoAudio.SirenVolume;
+                m_siren.Play();
+            }
+        }
+
+        void Update()
+        {
+            bool active = m_car != null && !m_car.IsWrecked && m_car.Driver != null;
+            if (m_light != null) m_light.enabled = active;
+            if (m_siren != null)
+            {
+                m_siren.volume = SalentoAudio.SirenVolume;
+                if (active && !m_siren.isPlaying) m_siren.Play();
+                else if (!active && m_siren.isPlaying) m_siren.Stop();
+            }
+            if (!active) return;
+
+            bool phase = (Mathf.FloorToInt(Time.time * 7f) % 2) == 0;
+            if (m_light != null) m_light.color = phase ? BlueOn : RedOn;
+            TintLens(m_blueLens, phase ? BlueOn : Off);
+            TintLens(m_redLens, phase ? Off : RedOn);
+        }
+
+        void TintLens(Renderer r, Color c)
+        {
+            if (r == null) return;
+            r.GetPropertyBlock(m_mpb);
+            m_mpb.SetColor("_Color", c);
+            m_mpb.SetColor("_EmissionColor", c * 2f);
+            r.SetPropertyBlock(m_mpb);
+        }
+
+        static Renderer MakeCube(Transform parent, Vector3 pos, Vector3 scale, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = scale;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            return r;
+        }
+    }
+}

@@ -30,33 +30,34 @@ namespace Salento.Core
             new Color(0.6f, 0.6f, 0.62f), new Color(0.3f, 0.45f, 0.3f), new Color(0.85f, 0.75f, 0.45f), new Color(0.35f, 0.55f, 0.75f)
         };
 
-        /// <summary>Personaggi della storia (Resources/Salento/Personaggi, MPFB/Rocketbox + animazioni Quaternius): id modello -> file.</summary>
-        static readonly System.Collections.Generic.Dictionary<int, string> Named = new() { { 0, "uccio" }, { 900, "mesciu_ninu" } };
         static readonly System.Collections.Generic.Dictionary<string, RuntimeAnimatorController> s_heroCtrls = new();
 
-        /// <summary>Vestiti disponibili per Uccio (tutti gli FBX in Resources/Salento/Personaggi/uccio*).</summary>
-        public static readonly (string id, string label)[] UccioOutfits =
-        {
-            ("uccio",          "Felpa marrone"),
-            ("uccio_camicia",  "Camicia azzurra"),
-            ("uccio_jeans",    "Giubbotto jeans"),
-            ("uccio_quadri",   "Camicia a quadri"),
-            ("uccio_estate",   "Polo estiva"),
-            ("uccio_tuta",     "Tuta sportiva"),
-            ("uccio_elegante", "Giacca e cravatta"),
-        };
+        /// <summary>Vestiti disponibili per Uccio (letti da Resources/Salento/personaggi.json).</summary>
+        public static (string id, string label)[] UccioOutfits => CharacterCatalog.PlayerOutfits;
 
         public static string CurrentUccioOutfit { get; set; } = "uccio";
 
-        static RuntimeAnimatorController HeroControllerFor(string name)
+        static bool? s_hasSharedClips;
+
+        static RuntimeAnimatorController HeroControllerFor(string resourcePath)
         {
-            if (s_heroCtrls.TryGetValue(name, out var cached)) return cached;
+            if (s_heroCtrls.TryGetValue(resourcePath, out var cached)) return cached;
             var baseCtrl = Resources.Load<RuntimeAnimatorController>("Salento/Personaggi/Personaggio");
             if (baseCtrl == null) return null;
 
-            // Ogni personaggio Generic (MPFB o Rocketbox) usa le SUE clip per rispettare le proporzioni delle ossa
-            // (evita che le curve m_LocalPosition di uccio.fbx deformino spalle/collo di altri personaggi come mesciu_ninu).
-            var ownClips = Resources.LoadAll<AnimationClip>("Salento/Personaggi/" + name);
+            // Se esistono le clip UAL condivise proportion-safe (generate da PersonaAnimator.Build in Personaggi/Clip/),
+            // tutti i personaggi UAL (inclusi gli FBX leggeri --solo-mesh) usano direttamente il controller unificato!
+            if (!s_hasSharedClips.HasValue)
+                s_hasSharedClips = Resources.Load<AnimationClip>("Salento/Personaggi/Clip/Idle_Loop") != null;
+            if (s_hasSharedClips.Value)
+            {
+                s_heroCtrls[resourcePath] = baseCtrl;
+                return baseCtrl;
+            }
+
+            // Compatibilità prima che venga lanciato "Salento -> Crea animazioni personaggi":
+            // usa le clip interne dell'FBX tramite OverrideController se presenti.
+            var ownClips = Resources.LoadAll<AnimationClip>(resourcePath);
             if (ownClips != null && ownClips.Length > 0)
             {
                 var byName = new System.Collections.Generic.Dictionary<string, AnimationClip>();
@@ -79,12 +80,12 @@ namespace Salento.Core
                 if (replacedAny)
                 {
                     ov.ApplyOverrides(pairs);
-                    s_heroCtrls[name] = ov;
+                    s_heroCtrls[resourcePath] = ov;
                     return ov;
                 }
                 Object.Destroy(ov);
             }
-            s_heroCtrls[name] = baseCtrl;
+            s_heroCtrls[resourcePath] = baseCtrl;
             return baseCtrl;
         }
 
@@ -92,7 +93,8 @@ namespace Salento.Core
         public static bool SetPlayerOutfit(string outfit)
         {
             if (string.IsNullOrEmpty(outfit)) outfit = "uccio";
-            if (Resources.Load<GameObject>("Salento/Personaggi/" + outfit) == null) return false;
+            string res = CharacterCatalog.OutfitResource(outfit);
+            if (CharacterCatalog.LoadPrefab(res) == null) return false;
             CurrentUccioOutfit = outfit;
             var ped = Ped.Instance;
             if (ped == null) return true;
@@ -107,29 +109,86 @@ namespace Salento.Core
             return true;
         }
 
-        public static Transform Person(int model, Transform parent)
+        public static Transform Person(int model, Transform parent, int variantSeed = 0)
         {
-            string heroName = null;
-            if (model == 0 && !string.IsNullOrEmpty(CurrentUccioOutfit)) heroName = CurrentUccioOutfit;
-            else Named.TryGetValue(model, out heroName);
+            return Person(model, parent, variantSeed, out _);
+        }
 
-            if (!string.IsNullOrEmpty(heroName) && Resources.Load<GameObject>("Salento/Personaggi/" + heroName) is GameObject hero)
+        public static Transform Person(int model, Transform parent, int variantSeed, out CharacterRandomizer.AppliedProfile profile)
+        {
+            profile = new CharacterRandomizer.AppliedProfile { heightScale = 1f, widthScale = 1f, speedScale = 1f };
+
+            // 1) Giocatore (model 0): outfit attivo da personaggi.json
+            if (model == 0)
             {
-                var t = Spawn(hero, parent);
-                var anim = t.GetComponentInChildren<Animator>() ?? t.gameObject.AddComponent<Animator>();
-                anim.runtimeAnimatorController = HeroControllerFor(heroName);
-                anim.applyRootMotion = false;
-                return t;
+                string outfitRes = CharacterCatalog.OutfitResource(CurrentUccioOutfit);
+                var hero = CharacterCatalog.LoadPrefab(outfitRes);
+                if (hero != null) return SpawnUalPerson(hero, outfitRes, parent);
             }
-            int h = Mathf.Abs(model * 7919 + 13);
-            var prefab = PersonPrefab(model, h);
-            if (prefab != null)
+
+            // 2) Personaggio definito in personaggi.json (eroi, comprimari, scagnozzi)
+            var entry = CharacterCatalog.GetCharacter(model);
+            if (entry != null)
             {
-                var t = Spawn(prefab, parent);
+                string chosenRes = null;
+                GameObject prefab = CharacterCatalog.LoadPrefab(entry.risorsa);
+                if (prefab != null) chosenRes = entry.risorsa;
+                else if (!string.IsNullOrEmpty(entry.fallbackRisorsa))
+                {
+                    prefab = CharacterCatalog.LoadPrefab(entry.fallbackRisorsa);
+                    if (prefab != null) chosenRes = entry.fallbackRisorsa;
+                }
+
+                var arch = CharacterCatalog.GetArchetype(entry.archetipo);
+                // Se il personaggio consente randomizzazione e non ha un modello dedicato su disco, pesca dall'archetipo
+                if (prefab == null || (entry.randomizza && chosenRes != entry.risorsa))
+                {
+                    var pool = CharacterCatalog.AvailableResources(arch);
+                    if (pool != null && pool.Count > 0)
+                    {
+                        int idx = Mathf.Abs((variantSeed != 0 ? variantSeed : model * 7919) + 31) % pool.Count;
+                        chosenRes = pool[idx];
+                        prefab = CharacterCatalog.LoadPrefab(chosenRes);
+                    }
+                }
+
+                if (prefab != null)
+                {
+                    var t = SpawnUalPerson(prefab, chosenRes, parent);
+                    profile = CharacterRandomizer.Apply(t, model, entry, arch, variantSeed != 0 ? variantSeed : model * 9973);
+                    return t;
+                }
+            }
+
+            // 3) Folla unificata UAL (stessa qualità di Uccio) quando abilitata in personaggi.json
+            int h = Mathf.Abs((variantSeed != 0 ? variantSeed : model) * 7919 + 13);
+            if (CharacterCatalog.PreferUalForCrowd)
+            {
+                var arch = CharacterCatalog.PickCrowdArchetype(h);
+                var pool = CharacterCatalog.AvailableResources(arch);
+                if (pool != null && pool.Count > 0)
+                {
+                    string res = pool[(h / 7) % pool.Count];
+                    var prefabUal = CharacterCatalog.LoadPrefab(res);
+                    if (prefabUal != null)
+                    {
+                        var t = SpawnUalPerson(prefabUal, res, parent);
+                        profile = CharacterRandomizer.Apply(t, model, null, arch, h);
+                        return t;
+                    }
+                }
+            }
+
+            // 4) Fallback legacy (Scitizia People in Resources/Salento/Persone)
+            var legacy = PersonPrefab(model, h);
+            if (legacy != null)
+            {
+                var t = Spawn(legacy, parent);
                 var anim = t.GetComponentInChildren<Animator>() ?? t.gameObject.AddComponent<Animator>();
                 if (anim.runtimeAnimatorController == null)
                     anim.runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>("Salento/Persone/Persona");
                 anim.applyRootMotion = false;
+                profile = CharacterRandomizer.Apply(t, model, entry, null, h);
                 return t;
             }
 
@@ -146,6 +205,15 @@ namespace Salento.Core
             Prim(PrimitiveType.Sphere, root, new Vector3(0, 1.6f, 0), new Vector3(0.26f, 0.28f, 0.26f), skin);
             Prim(PrimitiveType.Cube, root, new Vector3(0, 1.62f, 0.12f), new Vector3(0.1f, 0.05f, 0.04f), Mat("occhi", new Color(0.1f, 0.1f, 0.1f)));
             return root;
+        }
+
+        static Transform SpawnUalPerson(GameObject prefab, string resourcePath, Transform parent)
+        {
+            var t = Spawn(prefab, parent);
+            var anim = t.GetComponentInChildren<Animator>() ?? t.gameObject.AddComponent<Animator>();
+            anim.runtimeAnimatorController = HeroControllerFor(resourcePath);
+            anim.applyRootMotion = false;
+            return t;
         }
 
         public static Transform Vehicle(int model, VehicleSpec s, Transform parent)
@@ -238,10 +306,11 @@ namespace Salento.Core
         /// <summary>Vernicia i cerchioni (materiali "cerchione*") senza creare materiali nuovi.</summary>
         public static void PaintWheels(Transform t, Color c) => Tint(t, "cerchione", c);
 
+        static readonly MaterialPropertyBlock s_mpb = new MaterialPropertyBlock();
+
         /// <summary>Imposta luci di stop sui fanali posteriori (emissione rossa intensa in frenata).</summary>
         public static void SetBrakeLights(Transform t, bool on)
         {
-            var mpb = new MaterialPropertyBlock();
             Color col = on ? new Color(1.0f, 0.14f, 0.08f) : new Color(0.62f, 0.08f, 0.06f);
             Color em = on ? new Color(1.4f, 0.12f, 0.05f) : new Color(0.18f, 0.02f, 0.01f);
             foreach (var r in t.GetComponentsInChildren<Renderer>())
@@ -250,10 +319,10 @@ namespace Salento.Core
                 for (int i = 0; i < mats.Length; i++)
                 {
                     if (mats[i] == null || !mats[i].name.StartsWith("fanale_rosso")) continue;
-                    r.GetPropertyBlock(mpb, i);
-                    mpb.SetColor("_Color", col);
-                    mpb.SetColor("_EmissionColor", em);
-                    r.SetPropertyBlock(mpb, i);
+                    r.GetPropertyBlock(s_mpb, i);
+                    s_mpb.SetColor("_Color", col);
+                    s_mpb.SetColor("_EmissionColor", em);
+                    r.SetPropertyBlock(s_mpb, i);
                 }
             }
         }
@@ -307,16 +376,16 @@ namespace Salento.Core
         static int Tint(Transform t, string prefix, Color c)
         {
             int hits = 0;
-            var mpb = new MaterialPropertyBlock();
             foreach (var r in t.GetComponentsInChildren<Renderer>())
             {
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
                     if (mats[i] == null || !mats[i].name.StartsWith(prefix)) continue;
-                    r.GetPropertyBlock(mpb, i);
-                    mpb.SetColor("_Color", c);
-                    r.SetPropertyBlock(mpb, i);
+                    r.GetPropertyBlock(s_mpb, i);
+                    s_mpb.SetColor("_Color", c);
+                    s_mpb.SetColor("_BaseColor", c);
+                    r.SetPropertyBlock(s_mpb, i);
                     hits++;
                 }
             }
@@ -327,7 +396,7 @@ namespace Salento.Core
         {
             var t = Object.Instantiate(prefab, parent, false).transform;
             t.name = "Aspetto";
-            foreach (var c in t.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            foreach (var c in t.GetComponentsInChildren<Collider>()) SalentoWorld.SafeDestroy(c);
             return t;
         }
 
