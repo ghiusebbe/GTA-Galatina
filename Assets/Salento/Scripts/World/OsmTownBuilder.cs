@@ -589,6 +589,11 @@ namespace Salento.World
                     float y = Mathf.Atan2(o.x, o.z) * Mathf.Rad2Deg;
                     foreach (var (q, s) in new[] { (p0, 1f), (p1, -1f) })
                         mbStone.AddBox(q + d * (s * 0.24f) + o * 0.03f, new Vector3(0.48f, height, 0.06f), y);
+                    // doccioni in pietra che scaricano il lastrico solare, uno ogni 5-8 m sotto il parapetto
+                    int nd = Mathf.Max(1, Mathf.RoundToInt(l / 6.5f));
+                    for (int k = 0; k < nd; k++)
+                        lib.AddInstanced("kit_doccione", p0 + d * (l * (k + 0.5f) / nd) + Vector3.up * (height - 0.2f) + o * 0.005f,
+                            y, Vector3.one, KitDistance, true);
                 }
             }
 

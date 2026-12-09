@@ -95,13 +95,24 @@ def persiana(nome, x0, x1, z0, z1, y, mat):
 def finestra(sp, M):
     h, hw = sp["h"], sp["hw"]
     sh = col(sp["col"], "persiana")
-    # cornice in pietra leccese sporgente: stipiti, davanzale, architrave (il vano resta incassato)
+    # cornice in pietra leccese sporgente (o fascia d'intonaco più sottile nelle case popolari)
+    cor = sp.get("cornice", "pietra")
+    P = M["pietra"] if cor == "pietra" else col(cor, "intonaco")
+    k = 1.0 if cor == "pietra" else 0.45
     for s in (-1, 1):
-        b(f"stipite{s}", s * hw, s * (hw + 10), 0, h + 6, 0, 0.09, M["pietra"])
-    b("davanzale", -(hw + 16), hw + 16, -9, 2, 0, 0.16, M["pietra"])
-    b("architrave", -(hw + 15), hw + 15, h + 1, h + 14, 0, 0.12, M["pietra"])
+        b(f"stipite{s}", s * hw, s * (hw + 10), 0, h + 6, 0, 0.09 * k, P)
+    b("davanzale", -(hw + 16), hw + 16, -9, 2, 0, 0.16 if cor == "pietra" else 0.08, P)
+    b("architrave", -(hw + 15), hw + 15, h + 1, h + 14, 0, 0.12 * k, P)
     if sp["arco"]:
-        semidisco("lunetta", hw + 6, 16, h + 10, 0, 0.1, M["pietra"])
+        semidisco("lunetta", hw + 6, 16, h + 10, 0, 0.1, P)
+    tp = sp.get("timpano", "")
+    if tp == "curvo":
+        semidisco("timpano", hw + 18, 24, h + 14, 0, 0.12, P)
+        anello("timpano_bordo", hw + 20, 26, hw + 14, 20, h + 14, 0, 0.16, P)
+    elif tp == "tri":
+        for k2 in range(5):      # timpano triangolare a gradini (5 lastre sempre più corte)
+            ww = (hw + 18) * (1 - k2 / 5.0)
+            b(f"timpano{k2}", -ww, ww, h + 14 + k2 * 5.2, h + 14 + (k2 + 1) * 5.2, 0, 0.12 if k2 else 0.16, P)
     if sp["aperta"]:
         b("vetro", -hw, hw, 2, h, 0, 0.015, M["vetro"])
         b("tenda", -hw + 3, hw - 3, 4, h * 0.5, 0.015, 0.02, M["tenda"])
@@ -167,8 +178,14 @@ def balcone(sp, M):
     w = hw + 20
     d = 0.85
     b("lastra", -w, w, -8, 0, 0, d, M["pietra"])
-    for s in (-1, 1):
-        b(f"mensola{s}", s * (w * 0.62) - 6, s * (w * 0.62) + 6, -28, -8, 0, d * 0.72, M["pietra"])
+    if sp.get("mensoloni"):
+        # tre mensoloni scolpiti a gradoni che si stringono verso il basso (come a Palazzo Scrimieri)
+        for mx in (-(hw + 6), 0, hw + 6):
+            for k2, (w_, z0, z1, dd) in enumerate(((9, -18, -8, 0.80), (7, -28, -18, 0.62), (5, -40, -28, 0.42), (4, -52, -40, 0.22))):
+                b(f"mensolone{mx}_{k2}", mx - w_, mx + w_, z0, z1, 0, dd, M["pietra"])
+    else:
+        for s in (-1, 1):
+            b(f"mensola{s}", s * (w * 0.62) - 6, s * (w * 0.62) + 6, -28, -8, 0, d * 0.72, M["pietra"])
     alto = 0.95 / PX
     for xx in range(int(-w + 3), int(w - 2), 8):
         b(f"bacchetta{xx}", xx, xx + 1.6, 0, alto, d - 0.07, d - 0.05, M["ferro"])
@@ -216,10 +233,94 @@ def grata(sp, M):
         b(f"bar_o{int(gz)}", -hw, hw, gz - 1, gz + 1, 0.04, 0.06, M["ferro"])
 
 
+def portale(sp, M):
+    """Portale ad arco: conci a raggiera (o bugnato barocco con stemma), ventaglio in ferro, battenti, paracarri."""
+    h, hw = sp["h"], sp["hw"]
+    legno = col(sp["col"], "legno")
+    z_imp = int(h * 0.70)
+    ry = h - z_imp
+    barocco = sp.get("stile") == "barocco"
+    if barocco:
+        for k2, zb in enumerate(range(0, z_imp, 22)):
+            w_ = 22 if k2 % 2 == 0 else 14
+            for s in (-1, 1):
+                b(f"bugna{s}_{k2}", s * hw, s * (hw + w_), zb, zb + 20, 0, 0.16 if k2 % 2 == 0 else 0.12, M["pietra"])
+        conci, sp_ = 13, 22
+    else:
+        for s in (-1, 1):
+            b(f"stipite{s}", s * hw, s * (hw + 16), 0, z_imp, 0, 0.12, M["pietra"])
+            b(f"imposta{s}", s * (hw - 2), s * (hw + 18), z_imp - 6, z_imp, 0, 0.15, M["pietra"])
+        conci, sp_ = 15, 26
+    # conci dell'arco: un blocco per concio, sporgenze alterne
+    for k2 in range(conci):
+        a0, a1 = math.pi * k2 / conci, math.pi * (k2 + 1) / conci
+        bm = bmesh.new()
+        dy = 0.14 if k2 % 2 == 0 else 0.11
+        pts = []
+        for a in (a0 + 0.01, a1 - 0.01):
+            pts.append(((math.cos(a) * hw) * PX, (z_imp + math.sin(a) * ry) * PX))
+            pts.append(((math.cos(a) * (hw + sp_)) * PX, (z_imp + math.sin(a) * (ry + sp_)) * PX))
+        (i0, o0), (i1, o1) = (pts[0], pts[1]), (pts[2], pts[3])
+        quad = [i0, o0, o1, i1]
+        fr = [bm.verts.new((x, dy, z)) for x, z in quad]
+        bk = [bm.verts.new((x, 0, z)) for x, z in quad]
+        bm.faces.new(fr)
+        for j in range(4):
+            bm.faces.new((fr[j], bk[j], bk[(j + 1) % 4], fr[(j + 1) % 4]))
+        bm.normal_update()
+        o = _mesh_da_bmesh(f"concio{k2}", bm, M["pietra"])
+        o["spigoli"] = 1
+    b("chiave", -8, 8, z_imp + ry - 4, z_imp + ry + 24, 0, 0.18, M["pietra"])
+    if barocco:
+        semidisco("stemma", 13, 16, z_imp + ry + 26, 0, 0.12, M["pietra"])
+        b("stemma_base", -13, 13, z_imp + ry + 24, z_imp + ry + 30, 0, 0.14, M["pietra"])
+        b("corona", -14, 14, z_imp + ry + 40, z_imp + ry + 46, 0, 0.13, M["pietra"])
+    semidisco("lunetta", hw, ry, z_imp, 0, 0.01, M["buio"])
+    for k2 in range(1, 6):
+        a = math.pi * k2 / 6
+        b(f"ventaglio{k2}", math.cos(a) * hw * 0.5 - 1, math.cos(a) * hw * 0.5 + 1, z_imp, z_imp + math.sin(a) * ry * 0.92, 0.012, 0.025, M["ferro"])
+    anello("ventaglio_arco", hw * 0.8, ry * 0.8, hw * 0.74, ry * 0.74, z_imp, 0.012, 0.025, M["ferro"])
+    battenti(-hw, hw, z_imp, legno, M)
+    b("soglia", -(hw + 16), hw + 16, 0, 9, 0, 0.3, M["pietra"])
+    # paracarri: tronchi di cono in pietra ai lati
+    for s in (-1, 1):
+        for k2 in range(4):
+            r = (9 - k2 * 2.0)
+            b(f"paracarro{s}_{k2}", s * (hw + 10) - r, s * (hw + 10) + r, k2 * 7.5, (k2 + 1) * 7.5, 0, r * PX * 2.2, M["pietra"])
+
+
+def murata(sp, M):
+    """Finestra murata: resta solo la cornice in pietra (il tamponamento è nel disegno)."""
+    h, hw = sp["h"], sp["hw"]
+    for s in (-1, 1):
+        b(f"stipite{s}", s * hw, s * (hw + 10), 0, h + 6, 0, 0.09, M["pietra"])
+    b("davanzale", -(hw + 16), hw + 16, -7, 2, 0, 0.12, M["pietra"])
+    b("architrave", -(hw + 15), hw + 15, h + 4, h + 14, 0, 0.1, M["pietra"])
+
+
+def edicola(sp, M):
+    """Edicola votiva: cornice ad arco, mensolina con il lumino."""
+    b("mensolina", -20, 20, -6, 0, 0, 0.14, M["pietra"])
+    for s in (-1, 1):
+        b(f"lato{s}", s * 11, s * 17, 0, 40, 0, 0.08, M["pietra"])
+    anello("arco", 17, 17, 11, 11, 40, 0, 0.08, M["pietra"])
+    b("tettuccio", -21, 21, 58, 62, 0, 0.16, M["pietra"])
+    b("lumino", -2, 2, 0, 8, 0.06, 0.1, materiale("kit_lumino", srgb(200, 50, 40)))
+
+
+def doccione(sp, M):
+    """Doccione in pietra: canale che sputa l'acqua del lastrico solare fuori dal muro."""
+    b("canale", -7, 7, 0, 9, 0, 0.42, M["pietra"])
+    b("bocca", -5, 5, 2, 9, 0.30, 0.43, M["buio"])
+    b("base", -10, 10, -4, 0, 0, 0.12, M["pietra"])
+
+
 COSTRUISCI = {"finestra": finestra, "portone": portone, "portone_rett": portone_rett, "balcone": balcone,
-              "moderna": moderna, "serranda": serranda, "grata": grata}
+              "moderna": moderna, "serranda": serranda, "grata": grata, "portale": portale, "murata": murata,
+              "edicola": edicola, "doccione": doccione}
 
 kit = json.load(open(os.path.join(QUI, "kit_facciate.json"), encoding="utf-8"))
+kit["kit_doccione"] = {"t": "doccione"}       # lo posa il gioco lungo la linea del tetto delle case storiche
 # via i pezzi di un kit vecchio
 cartella = os.path.join(QUI, "..", "..", "Assets", "Salento", "Resources", "Salento", "Props")
 for f in os.listdir(cartella):
@@ -298,9 +399,10 @@ M = mats()
 x = 0
 visti = set()
 for nome, sp in kit.items():
-    if (sp["t"], sp.get("aperta"), sp.get("arco")) in visti:
+    chiave = (sp["t"], sp.get("aperta"), sp.get("arco"), sp.get("timpano"), sp.get("stile"), sp.get("mensoloni"), sp.get("cornice", "pietra") == "pietra")
+    if chiave in visti or sp["t"] in ("moderna", "serranda", "grata", "portone_rett"):
         continue
-    visti.add((sp["t"], sp.get("aperta"), sp.get("arco")))
+    visti.add(chiave)
     prima = set(bpy.context.scene.objects)
     COSTRUISCI[sp["t"]](sp, M)
     for o in set(bpy.context.scene.objects) - prima:

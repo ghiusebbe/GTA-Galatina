@@ -9,22 +9,17 @@
 {
 "e": [
 {
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_94acf306",
 "u": 0.25,
-"v": 0.0547
+"v": 0.2422
 },
 {
-"k": "kit_balcone_36061ef4",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_55dbbd22",
 "u": 0.75,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_049c529f",
 "u": 0.75,
 "v": 0.0547
 }
@@ -33,12 +28,12 @@
 {
 "e": [
 {
-"k": "kit_finestra_59974a3c",
+"k": "kit_finestra_73934d3b",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_411d1cab",
+"k": "kit_murata_4e99244e",
 "u": 0.75,
 "v": 0.2422
 }
@@ -47,31 +42,26 @@
 {
 "e": [
 {
-"k": "kit_finestra_a0ce131a",
+"k": "kit_finestra_b85dcc00",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_acba8468",
 "u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
+"v": 0.2422
 }
 ]
 },
 {
 "e": [
 {
-"k": "kit_finestra_8c040668",
+"k": "kit_finestra_1616947d",
 "u": 0.25,
 "v": 0.3594
 },
 {
-"k": "kit_finestra_27caf040",
+"k": "kit_finestra_e7e3e93a",
 "u": 0.75,
 "v": 0.3594
 }
@@ -80,712 +70,31 @@
 ],
 "pt": [
 {
-"k": "kit_portone_f1bb1e42",
+"k": "kit_portale_22e3679d",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_70a96fa8",
+"k": "kit_finestra_ba3d055e",
 "u": 0.75,
-"v": 0.3203
+"v": 0.5469
 }
 ],
 "pt_v": [
 {
-"k": "kit_portone_80631132",
+"k": "kit_portale_71362add",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_70a96fa8",
+"k": "kit_finestra_ba3d055e",
 "u": 0.75,
-"v": 0.3203
+"v": 0.5469
 }
 ]
 },
 {
 "id": "s2",
-"storico": true,
-"intonaco": "intonaco_panna",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_832ddbea",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_06779c42",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_9128d4ba",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_888f4c30",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_f4563698",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_49bf38da",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_b1308c57",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_7681d557",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_221b0fa3",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_e75a7c2c",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_4c185d92",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_e75a7c2c",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s3",
-"storico": true,
-"intonaco": "intonaco_ocra",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_37d5ed46",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_finestra_37d5ed46",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_50d38b47",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_a0ce131a",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_411d1cab",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_37d5ed46",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_8c040668",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_27caf040",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_rett_9f4760ac",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_70a96fa8",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_rett_d2053798",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_70a96fa8",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s4",
-"storico": true,
-"intonaco": "intonaco_giallo",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_e1818149",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_aba0eefc",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_2e68b7be",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_75f149cc",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_3fabddc0",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_0fe2df6e",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_7e4d500a",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_e0ab2058",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_bbdf5d05",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_903e82b8",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_6250a83b",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_903e82b8",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s5",
-"storico": true,
-"intonaco": "intonaco_rosa",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_37d5ed46",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_finestra_37d5ed46",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_59974a3c",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_411d1cab",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_a0ce131a",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_37d5ed46",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_8c040668",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_27caf040",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_rett_0b9fd99d",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_70a96fa8",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_rett_ef158122",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_70a96fa8",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s6",
-"storico": true,
-"intonaco": "pietra",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_832ddbea",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_06779c42",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_9128d4ba",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_888f4c30",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_f4563698",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_49bf38da",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_b1308c57",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_7681d557",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_d9c23d14",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_e75a7c2c",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_6250a83b",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_e75a7c2c",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s7",
-"storico": true,
-"intonaco": "intonaco_grigio",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_9920d89c",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_finestra_9920d89c",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_e9d7c32b",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_510af373",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_fa2798a6",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_9920d89c",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_c19928ea",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_bfdf6d2b",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_rett_d2053798",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_1cfbb95a",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_rett_acbd0440",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_1cfbb95a",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s8",
-"storico": true,
-"intonaco": "intonaco_celeste",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_4f047390",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_513288cb",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_9e3ea3ac",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_30b529ae",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_467f9dcd",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_c442c056",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_d4298e98",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_1637d5c7",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_2369697c",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_6881cbd4",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_32f2dd7b",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_6881cbd4",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s9",
 "storico": true,
 "intonaco": "intonaco_calce",
 "vecchio": true,
@@ -793,45 +102,17 @@
 {
 "e": [
 {
-"k": "kit_finestra_b5056006",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_945cd9a0",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_cacb3f08",
+"k": "kit_finestra_8ac65213",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_43a8a98e",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_f9442f25",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_cdf27088",
+"k": "kit_finestra_299b9f4c",
 "u": 0.75,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_049c529f",
 "u": 0.75,
 "v": 0.0547
 }
@@ -840,12 +121,40 @@
 {
 "e": [
 {
-"k": "kit_finestra_03ed9937",
+"k": "kit_finestra_861fd103",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_murata_4e99244e",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_murata_4e99244e",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_bb3a2fb9",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_8e30db46",
 "u": 0.25,
 "v": 0.3594
 },
 {
-"k": "kit_finestra_c4edbc6f",
+"k": "kit_finestra_f05de03b",
 "u": 0.75,
 "v": 0.3594
 }
@@ -854,26 +163,707 @@
 ],
 "pt": [
 {
-"k": "kit_portone_rett_5322c996",
+"k": "kit_portale_a8ca08b5",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_32586e45",
+"k": "kit_finestra_5dfab1ed",
 "u": 0.75,
-"v": 0.3203
+"v": 0.5469
 }
 ],
 "pt_v": [
 {
-"k": "kit_portone_rett_1d34baa2",
+"k": "kit_portale_39d74f9b",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_32586e45",
+"k": "kit_finestra_5dfab1ed",
 "u": 0.75,
-"v": 0.3203
+"v": 0.5469
+}
+]
+},
+{
+"id": "s3",
+"storico": true,
+"intonaco": "intonaco_panna",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_94acf306",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_55dbbd22",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_73934d3b",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_murata_4e99244e",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_murata_4e99244e",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_acba8468",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_1616947d",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_e7e3e93a",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portale_22e3679d",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_ba3d055e",
+"u": 0.75,
+"v": 0.5469
+},
+{
+"k": "kit_edicola_71ee2581",
+"u": 0.5312,
+"v": 0.4609
+}
+],
+"pt_v": [
+{
+"k": "kit_portale_efebaa1e",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_ba3d055e",
+"u": 0.75,
+"v": 0.5469
+},
+{
+"k": "kit_edicola_71ee2581",
+"u": 0.5312,
+"v": 0.4609
+}
+]
+},
+{
+"id": "s4",
+"storico": true,
+"intonaco": "intonaco_calce",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_e1f20b7d",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_4244d106",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_00cc8628",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_murata_4e99244e",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_murata_4e99244e",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_c29d334c",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_38dad910",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_5d0b526e",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portale_b1f7ff32",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_e56fde5b",
+"u": 0.75,
+"v": 0.5469
+}
+],
+"pt_v": [
+{
+"k": "kit_portale_e5c6922a",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_e56fde5b",
+"u": 0.75,
+"v": 0.5469
+}
+]
+},
+{
+"id": "s5",
+"storico": true,
+"intonaco": "intonaco_ocra",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_8ac65213",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_299b9f4c",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_861fd103",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_8ac65213",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_7f8a8a5a",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_bb3a2fb9",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_8e30db46",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_f05de03b",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portale_b1f7ff32",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_5dfab1ed",
+"u": 0.75,
+"v": 0.5469
+},
+{
+"k": "kit_edicola_71ee2581",
+"u": 0.5312,
+"v": 0.4609
+}
+],
+"pt_v": [
+{
+"k": "kit_portale_62453622",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_5dfab1ed",
+"u": 0.75,
+"v": 0.5469
+}
+]
+},
+{
+"id": "s6",
+"storico": true,
+"intonaco": "intonaco_calce",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_487d6af8",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_d833d27a",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_14c179e9",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_421307f2",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_487d6af8",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_00983c3f",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_5186c449",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_950fed40",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_rett_e9f6e03c",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_3daa4b26",
+"u": 0.75,
+"v": 0.3359
+},
+{
+"k": "kit_edicola_71ee2581",
+"u": 0.5234,
+"v": 0.4688
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_rett_700f35ae",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_01165728",
+"u": 0.75,
+"v": 0.3359
+}
+]
+},
+{
+"id": "s7",
+"storico": true,
+"intonaco": "intonaco_calce",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_ea77a9bd",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_aded9554",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_e476473f",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_3c8b437a",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_ea77a9bd",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_c23afb35",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_cd3ffd84",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_adddd33b",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_rett_bb532519",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_5711aa40",
+"u": 0.75,
+"v": 0.3359
+},
+{
+"k": "kit_edicola_71ee2581",
+"u": 0.5234,
+"v": 0.4688
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_rett_9739dc66",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_5711aa40",
+"u": 0.75,
+"v": 0.3359
+}
+]
+},
+{
+"id": "s8",
+"storico": true,
+"intonaco": "intonaco_panna",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_5530a36d",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_1d93208d",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_54b676ed",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_0f4b04d6",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_murata_4e99244e",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_a7dd37b0",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_eaf25ae3",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_9b50d136",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_rett_2a50b953",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_73183056",
+"u": 0.75,
+"v": 0.3359
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_rett_9398b1be",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_1cf6fcf5",
+"u": 0.75,
+"v": 0.3359
+}
+]
+},
+{
+"id": "s9",
+"storico": true,
+"intonaco": "intonaco_rosa",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_92560202",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_7b6361cf",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_b01482a1",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_murata_4e99244e",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_92560202",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_c8ca7b0d",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_87560eb5",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_2dbba08b",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_rett_df7a59cc",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_1d70e636",
+"u": 0.75,
+"v": 0.3359
+},
+{
+"k": "kit_edicola_71ee2581",
+"u": 0.5234,
+"v": 0.4688
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_rett_7ad21cac",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_1d70e636",
+"u": 0.75,
+"v": 0.3359
 }
 ]
 },
@@ -886,22 +876,17 @@
 {
 "e": [
 {
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_c590d708",
 "u": 0.25,
-"v": 0.0547
+"v": 0.2422
 },
 {
-"k": "kit_balcone_36061ef4",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_57249cd8",
 "u": 0.75,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_049c529f",
 "u": 0.75,
 "v": 0.0547
 }
@@ -910,12 +895,12 @@
 {
 "e": [
 {
-"k": "kit_finestra_59974a3c",
+"k": "kit_finestra_373380e9",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_411d1cab",
+"k": "kit_finestra_2a87f028",
 "u": 0.75,
 "v": 0.2422
 }
@@ -924,31 +909,26 @@
 {
 "e": [
 {
-"k": "kit_finestra_a0ce131a",
+"k": "kit_finestra_c590d708",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_4ada279e",
 "u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
+"v": 0.2422
 }
 ]
 },
 {
 "e": [
 {
-"k": "kit_finestra_8c040668",
+"k": "kit_finestra_bc99bf38",
 "u": 0.25,
 "v": 0.3594
 },
 {
-"k": "kit_finestra_27caf040",
+"k": "kit_finestra_2bd39948",
 "u": 0.75,
 "v": 0.3594
 }
@@ -957,77 +937,49 @@
 ],
 "pt": [
 {
-"k": "kit_portone_e114fea2",
+"k": "kit_portone_rett_7dfd0b98",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_70a96fa8",
+"k": "kit_finestra_16d360f8",
 "u": 0.75,
-"v": 0.3203
+"v": 0.3359
 }
 ],
 "pt_v": [
 {
-"k": "kit_portone_221b0fa3",
+"k": "kit_portone_rett_24589595",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_70a96fa8",
+"k": "kit_finestra_16d360f8",
 "u": 0.75,
-"v": 0.3203
+"v": 0.3359
 }
 ]
 },
 {
 "id": "s11",
 "storico": true,
-"intonaco": "intonaco_panna",
+"intonaco": "intonaco_giallo",
 "vecchio": true,
 "su": [
 {
 "e": [
 {
-"k": "kit_finestra_832ddbea",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_06779c42",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_77d490f2",
+"k": "kit_finestra_7a7f2536",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_f4563698",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_888f4c30",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_49bf38da",
+"k": "kit_finestra_410357c0",
 "u": 0.75,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_049c529f",
 "u": 0.75,
 "v": 0.0547
 }
@@ -1036,12 +988,40 @@
 {
 "e": [
 {
-"k": "kit_finestra_b1308c57",
+"k": "kit_finestra_af783c50",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_murata_4e99244e",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_7a7f2536",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_af783c50",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_e3225e38",
 "u": 0.25,
 "v": 0.3594
 },
 {
-"k": "kit_finestra_7681d557",
+"k": "kit_finestra_1a0ff885",
 "u": 0.75,
 "v": 0.3594
 }
@@ -1050,227 +1030,36 @@
 ],
 "pt": [
 {
-"k": "kit_portone_6250a83b",
+"k": "kit_portone_rett_4f1ca9b6",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_e75a7c2c",
+"k": "kit_finestra_33541734",
 "u": 0.75,
-"v": 0.3203
+"v": 0.3359
+},
+{
+"k": "kit_edicola_71ee2581",
+"u": 0.5234,
+"v": 0.4688
 }
 ],
 "pt_v": [
 {
-"k": "kit_portone_80631132",
+"k": "kit_portone_rett_700f35ae",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_e75a7c2c",
+"k": "kit_finestra_b77d95fb",
 "u": 0.75,
-"v": 0.3203
+"v": 0.3359
 }
 ]
 },
 {
 "id": "s12",
-"storico": true,
-"intonaco": "intonaco_calce",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_e05ec992",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_42fc8d83",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_59974a3c",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_411d1cab",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_a0ce131a",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_37d5ed46",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_8c040668",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_27caf040",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_e65bafc0",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_70a96fa8",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_6250a83b",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_70a96fa8",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s13",
-"storico": true,
-"intonaco": "intonaco_ocra",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_cdf27088",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_finestra_cdf27088",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_aa9a236b",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_f9442f25",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_43a8a98e",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_cdf27088",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_03ed9937",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_c4edbc6f",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_rett_914e62a5",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_32586e45",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_rett_381b2aff",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_32586e45",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s14",
 "storico": true,
 "intonaco": "pietra",
 "vecchio": true,
@@ -1278,22 +1067,22 @@
 {
 "e": [
 {
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_788250b9",
 "u": 0.25,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_029152be",
 "u": 0.25,
 "v": 0.0547
 },
 {
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_788250b9",
 "u": 0.75,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_029152be",
 "u": 0.75,
 "v": 0.0547
 }
@@ -1302,12 +1091,12 @@
 {
 "e": [
 {
-"k": "kit_finestra_50d38b47",
+"k": "kit_finestra_7001cdcc",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_a0ce131a",
+"k": "kit_finestra_e30b43a0",
 "u": 0.75,
 "v": 0.2422
 }
@@ -1316,31 +1105,31 @@
 {
 "e": [
 {
-"k": "kit_finestra_411d1cab",
+"k": "kit_finestra_55dbbd22",
 "u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_acba8468",
+"u": 0.75,
 "v": 0.2422
-},
-{
-"k": "kit_finestra_37d5ed46",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
 }
 ]
 },
 {
 "e": [
 {
-"k": "kit_finestra_8c040668",
+"k": "kit_finestra_1616947d",
 "u": 0.25,
 "v": 0.3594
 },
 {
-"k": "kit_finestra_27caf040",
+"k": "kit_finestra_e7e3e93a",
 "u": 0.75,
 "v": 0.3594
 }
@@ -1349,26 +1138,232 @@
 ],
 "pt": [
 {
-"k": "kit_portone_7450b623",
+"k": "kit_portale_0aac7016",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_70a96fa8",
+"k": "kit_finestra_e49be95e",
 "u": 0.75,
-"v": 0.3203
+"v": 0.3516
 }
 ],
 "pt_v": [
 {
-"k": "kit_portone_5f4a493c",
+"k": "kit_portale_e8171e8a",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_70a96fa8",
+"k": "kit_finestra_e49be95e",
 "u": 0.75,
-"v": 0.3203
+"v": 0.3516
+}
+]
+},
+{
+"id": "s13",
+"storico": true,
+"intonaco": "intonaco_panna",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_ee8bac36",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_029152be",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_ee8bac36",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_029152be",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_c24252f2",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_fca0bf97",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_299b9f4c",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_bb3a2fb9",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_8e30db46",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_f05de03b",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portale_9acb5128",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_3f99423e",
+"u": 0.75,
+"v": 0.3516
+}
+],
+"pt_v": [
+{
+"k": "kit_portale_b3dff8b9",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_3f99423e",
+"u": 0.75,
+"v": 0.3516
+}
+]
+},
+{
+"id": "s14",
+"storico": true,
+"intonaco": "intonaco_ocra",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_788250b9",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_029152be",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_788250b9",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_029152be",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_7001cdcc",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_e30b43a0",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_55dbbd22",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_acba8468",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_1616947d",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_e7e3e93a",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portale_fc4b71bf",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_e49be95e",
+"u": 0.75,
+"v": 0.3516
+}
+],
+"pt_v": [
+{
+"k": "kit_portale_fc4b71bf",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_e49be95e",
+"u": 0.75,
+"v": 0.3516
 }
 ]
 },
@@ -1381,45 +1376,22 @@
 {
 "e": [
 {
-"k": "kit_finestra_00b0f555",
+"k": "kit_finestra_653ba6fd",
 "u": 0.25,
-"v": 0.2578
+"v": 0.0547
 },
 {
-"k": "kit_finestra_2403bf87",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_9128d4ba",
+"k": "kit_balcone_029152be",
 "u": 0.25,
-"v": 0.2422
+"v": 0.0547
 },
 {
-"k": "kit_finestra_888f4c30",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_f4563698",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_49bf38da",
+"k": "kit_finestra_653ba6fd",
 "u": 0.75,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_029152be",
 "u": 0.75,
 "v": 0.0547
 }
@@ -1428,12 +1400,45 @@
 {
 "e": [
 {
-"k": "kit_finestra_b1308c57",
+"k": "kit_finestra_4cc65146",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_9a97ec6d",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_4244d106",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_c29d334c",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_38dad910",
 "u": 0.25,
 "v": 0.3594
 },
 {
-"k": "kit_finestra_7681d557",
+"k": "kit_finestra_5d0b526e",
 "u": 0.75,
 "v": 0.3594
 }
@@ -1442,124 +1447,31 @@
 ],
 "pt": [
 {
-"k": "kit_portone_b6b05865",
+"k": "kit_portale_26ebb017",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_e75a7c2c",
+"k": "kit_finestra_e71d746c",
 "u": 0.75,
-"v": 0.3203
+"v": 0.3516
 }
 ],
 "pt_v": [
 {
-"k": "kit_portone_5b8aa78a",
+"k": "kit_portale_b9cb8dcb",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_e75a7c2c",
+"k": "kit_finestra_e71d746c",
 "u": 0.75,
-"v": 0.3203
+"v": 0.3516
 }
 ]
 },
 {
 "id": "s16",
-"storico": true,
-"intonaco": "intonaco_ocra",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_547f0fb5",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_7f85382d",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_59974a3c",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_411d1cab",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_a0ce131a",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_37d5ed46",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_8c040668",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_27caf040",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_rett_b68bc18c",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_70a96fa8",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_rett_9f4760ac",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_70a96fa8",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s17",
 "storico": true,
 "intonaco": "intonaco_rosa",
 "vecchio": true,
@@ -1567,22 +1479,22 @@
 {
 "e": [
 {
-"k": "kit_finestra_0fe2df6e",
+"k": "kit_finestra_788250b9",
 "u": 0.25,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_029152be",
 "u": 0.25,
 "v": 0.0547
 },
 {
-"k": "kit_finestra_0fe2df6e",
+"k": "kit_finestra_788250b9",
 "u": 0.75,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_029152be",
 "u": 0.75,
 "v": 0.0547
 }
@@ -1591,12 +1503,12 @@
 {
 "e": [
 {
-"k": "kit_finestra_2e68b7be",
+"k": "kit_finestra_7001cdcc",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_75f149cc",
+"k": "kit_finestra_e30b43a0",
 "u": 0.75,
 "v": 0.2422
 }
@@ -1605,31 +1517,31 @@
 {
 "e": [
 {
-"k": "kit_finestra_3fabddc0",
+"k": "kit_finestra_55dbbd22",
 "u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_acba8468",
+"u": 0.75,
 "v": 0.2422
-},
-{
-"k": "kit_finestra_0fe2df6e",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
 }
 ]
 },
 {
 "e": [
 {
-"k": "kit_finestra_7e4d500a",
+"k": "kit_finestra_1616947d",
 "u": 0.25,
 "v": 0.3594
 },
 {
-"k": "kit_finestra_e0ab2058",
+"k": "kit_finestra_e7e3e93a",
 "u": 0.75,
 "v": 0.3594
 }
@@ -1638,77 +1550,49 @@
 ],
 "pt": [
 {
-"k": "kit_portone_7450b623",
+"k": "kit_portale_6f463658",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_903e82b8",
+"k": "kit_finestra_e49be95e",
 "u": 0.75,
-"v": 0.3203
+"v": 0.3516
 }
 ],
 "pt_v": [
 {
-"k": "kit_portone_b2ddcd16",
+"k": "kit_portale_b249a71f",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_903e82b8",
+"k": "kit_finestra_e49be95e",
 "u": 0.75,
-"v": 0.3203
+"v": 0.3516
 }
 ]
 },
 {
-"id": "s18",
+"id": "s17",
 "storico": true,
-"intonaco": "intonaco_muratura",
+"intonaco": "intonaco_calce",
 "vecchio": true,
 "su": [
 {
 "e": [
 {
-"k": "kit_finestra_00b0f555",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_2403bf87",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_77d490f2",
+"k": "kit_finestra_94acf306",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_f4563698",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_888f4c30",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_49bf38da",
+"k": "kit_finestra_55dbbd22",
 "u": 0.75,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_049c529f",
 "u": 0.75,
 "v": 0.0547
 }
@@ -1717,12 +1601,40 @@
 {
 "e": [
 {
-"k": "kit_finestra_b1308c57",
+"k": "kit_finestra_73934d3b",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_94acf306",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_murata_4e99244e",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_acba8468",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_1616947d",
 "u": 0.25,
 "v": 0.3594
 },
 {
-"k": "kit_finestra_7681d557",
+"k": "kit_finestra_e7e3e93a",
 "u": 0.75,
 "v": 0.3594
 }
@@ -1731,31 +1643,31 @@
 ],
 "pt": [
 {
-"k": "kit_portone_rett_d2053798",
+"k": "kit_portone_0632a942",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_e75a7c2c",
+"k": "kit_portone_8a2515e1",
 "u": 0.75,
-"v": 0.3203
+"v": 0.0
 }
 ],
 "pt_v": [
 {
-"k": "kit_portone_rett_07a2feaf",
+"k": "kit_portone_22283973",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_e75a7c2c",
+"k": "kit_portone_869e83b3",
 "u": 0.75,
-"v": 0.3203
+"v": 0.0
 }
 ]
 },
 {
-"id": "s19",
+"id": "s18",
 "storico": true,
 "intonaco": "intonaco_panna",
 "vecchio": true,
@@ -1763,22 +1675,17 @@
 {
 "e": [
 {
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_8ac65213",
 "u": 0.25,
-"v": 0.0547
+"v": 0.2422
 },
 {
-"k": "kit_balcone_36061ef4",
-"u": 0.25,
-"v": 0.0547
-},
-{
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_299b9f4c",
 "u": 0.75,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_049c529f",
 "u": 0.75,
 "v": 0.0547
 }
@@ -1787,12 +1694,12 @@
 {
 "e": [
 {
-"k": "kit_finestra_50d38b47",
+"k": "kit_finestra_861fd103",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_a0ce131a",
+"k": "kit_finestra_8ac65213",
 "u": 0.75,
 "v": 0.2422
 }
@@ -1801,31 +1708,26 @@
 {
 "e": [
 {
-"k": "kit_finestra_411d1cab",
+"k": "kit_murata_4e99244e",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_37d5ed46",
+"k": "kit_finestra_bb3a2fb9",
 "u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
+"v": 0.2422
 }
 ]
 },
 {
 "e": [
 {
-"k": "kit_finestra_8c040668",
+"k": "kit_finestra_8e30db46",
 "u": 0.25,
 "v": 0.3594
 },
 {
-"k": "kit_finestra_27caf040",
+"k": "kit_finestra_f05de03b",
 "u": 0.75,
 "v": 0.3594
 }
@@ -1834,217 +1736,124 @@
 ],
 "pt": [
 {
-"k": "kit_portone_e114fea2",
+"k": "kit_portone_560d94d8",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_70a96fa8",
+"k": "kit_portone_c4d1a0de",
 "u": 0.75,
-"v": 0.3203
+"v": 0.0
 }
 ],
 "pt_v": [
 {
-"k": "kit_portone_b2ddcd16",
+"k": "kit_portone_0c6f64b6",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_70a96fa8",
+"k": "kit_portone_4dac60cb",
 "u": 0.75,
-"v": 0.3203
+"v": 0.0
+}
+]
+},
+{
+"id": "s19",
+"storico": true,
+"intonaco": "intonaco_calce",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_59e94819",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_0cd8f02a",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_baae744d",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_murata_4e99244e",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_aaca76ca",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_d89133ea",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_711e7445",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_9c2c13a5",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_962a9fe3",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_portone_882d5e86",
+"u": 0.75,
+"v": 0.0
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_b653ebd0",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_portone_0e78e376",
+"u": 0.75,
+"v": 0.0
 }
 ]
 },
 {
 "id": "s20",
-"storico": true,
-"intonaco": "intonaco_giallo",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_00b0f555",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_2403bf87",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_9128d4ba",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_888f4c30",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_f4563698",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_49bf38da",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_b1308c57",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_7681d557",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_2b0f89b0",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_e75a7c2c",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_c0e08932",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_e75a7c2c",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s21",
-"storico": true,
-"intonaco": "intonaco_celeste",
-"vecchio": true,
-"su": [
-{
-"e": [
-{
-"k": "kit_finestra_4e5b2d0d",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_4f94f3f2",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_cacb3f08",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_43a8a98e",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_f9442f25",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_cdf27088",
-"u": 0.75,
-"v": 0.0547
-},
-{
-"k": "kit_balcone_36061ef4",
-"u": 0.75,
-"v": 0.0547
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_03ed9937",
-"u": 0.25,
-"v": 0.3594
-},
-{
-"k": "kit_finestra_c4edbc6f",
-"u": 0.75,
-"v": 0.3594
-}
-]
-}
-],
-"pt": [
-{
-"k": "kit_portone_rett_07a2feaf",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_32586e45",
-"u": 0.75,
-"v": 0.3203
-}
-],
-"pt_v": [
-{
-"k": "kit_portone_rett_9f4760ac",
-"u": 0.25,
-"v": 0.0
-},
-{
-"k": "kit_finestra_32586e45",
-"u": 0.75,
-"v": 0.3203
-}
-]
-},
-{
-"id": "s22",
 "storico": true,
 "intonaco": "intonaco_muratura",
 "vecchio": true,
@@ -2052,45 +1861,17 @@
 {
 "e": [
 {
-"k": "kit_finestra_99d7113e",
-"u": 0.25,
-"v": 0.2578
-},
-{
-"k": "kit_finestra_942cccb3",
-"u": 0.75,
-"v": 0.2578
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_fa26bc2f",
+"k": "kit_finestra_8ac65213",
 "u": 0.25,
 "v": 0.2422
 },
 {
-"k": "kit_finestra_fa2798a6",
-"u": 0.75,
-"v": 0.2422
-}
-]
-},
-{
-"e": [
-{
-"k": "kit_finestra_510af373",
-"u": 0.25,
-"v": 0.2422
-},
-{
-"k": "kit_finestra_9920d89c",
+"k": "kit_finestra_299b9f4c",
 "u": 0.75,
 "v": 0.0547
 },
 {
-"k": "kit_balcone_36061ef4",
+"k": "kit_balcone_049c529f",
 "u": 0.75,
 "v": 0.0547
 }
@@ -2099,12 +1880,40 @@
 {
 "e": [
 {
-"k": "kit_finestra_c19928ea",
+"k": "kit_finestra_861fd103",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_murata_4e99244e",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_7f8a8a5a",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_bb3a2fb9",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_8e30db46",
 "u": 0.25,
 "v": 0.3594
 },
 {
-"k": "kit_finestra_bfdf6d2b",
+"k": "kit_finestra_f05de03b",
 "u": 0.75,
 "v": 0.3594
 }
@@ -2113,26 +1922,232 @@
 ],
 "pt": [
 {
-"k": "kit_portone_80631132",
+"k": "kit_portale_d7e81494",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_1cfbb95a",
+"k": "kit_finestra_5dfab1ed",
 "u": 0.75,
-"v": 0.3203
+"v": 0.5469
+},
+{
+"k": "kit_edicola_71ee2581",
+"u": 0.5312,
+"v": 0.4609
 }
 ],
 "pt_v": [
 {
-"k": "kit_portone_2369697c",
+"k": "kit_portale_a8ca08b5",
 "u": 0.25,
 "v": 0.0
 },
 {
-"k": "kit_finestra_1cfbb95a",
+"k": "kit_finestra_5dfab1ed",
 "u": 0.75,
-"v": 0.3203
+"v": 0.5469
+},
+{
+"k": "kit_edicola_71ee2581",
+"u": 0.5312,
+"v": 0.4609
+}
+]
+},
+{
+"id": "s21",
+"storico": true,
+"intonaco": "intonaco_muratura",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_5b34382d",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_935cb447",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_c381abc7",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_cb662b39",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_murata_4e99244e",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_af9e2f8c",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_c697c121",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_5df6593c",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_rett_2258cb9c",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_767885f2",
+"u": 0.75,
+"v": 0.3359
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_rett_df7a59cc",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_d9577a71",
+"u": 0.75,
+"v": 0.3359
+}
+]
+},
+{
+"id": "s22",
+"storico": true,
+"intonaco": "intonaco_giallo",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_8fc0f592",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_029152be",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_8fc0f592",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_029152be",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_2ded56d8",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_3e528736",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_1364ebce",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_049c529f",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_3a295a17",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_1d009407",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_e9613b17",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portale_4103943e",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_f9dd3e02",
+"u": 0.75,
+"v": 0.3516
+}
+],
+"pt_v": [
+{
+"k": "kit_portale_b3dff8b9",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_f9dd3e02",
+"u": 0.75,
+"v": 0.3516
 }
 ]
 },
@@ -2150,7 +2165,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.25,
 "v": 0.0391
 },
@@ -2188,7 +2203,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.75,
 "v": 0.0391
 }
@@ -2258,7 +2273,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.25,
 "v": 0.0391
 },
@@ -2296,7 +2311,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.75,
 "v": 0.0391
 }
@@ -2366,7 +2381,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.25,
 "v": 0.0391
 },
@@ -2404,7 +2419,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.75,
 "v": 0.0391
 }
@@ -2474,7 +2489,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.25,
 "v": 0.0391
 },
@@ -2512,7 +2527,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.75,
 "v": 0.0391
 }
@@ -2582,7 +2597,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.25,
 "v": 0.0391
 },
@@ -2620,7 +2635,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.75,
 "v": 0.0391
 }
@@ -2690,7 +2705,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.25,
 "v": 0.0391
 },
@@ -2728,7 +2743,7 @@
 "v": 0.0391
 },
 {
-"k": "kit_balcone_2a161826",
+"k": "kit_balcone_cf3e93f0",
 "u": 0.75,
 "v": 0.0391
 }
