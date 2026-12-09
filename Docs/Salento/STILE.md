@@ -1,0 +1,32 @@
+# Stile grafico di GTA-Galatina
+
+Deciso dall'utente a dicembre 2026. Vale per modelli, texture, mondo ed effetti.
+
+## Stile PS2, misure vere
+
+- **Stile PS2**, alla GTA San Andreas. Quando l'utente dice "psx" intende questo, non la PS1.
+  - Immagine a 480 righe e morbida: `Core/PsxLook.cs` più `Resources/Salento/PsxPost.shader`.
+  - Texture piccole (128–256 px) ma filtrate, non a pixel netti.
+  - Niente PBR, niente vertici che tremolano, niente dithering forte. Il 240p della PS1 è stato provato e scartato perché troppo basso.
+- **Dimensioni reali**. Altezze degli edifici dal DBT Puglia, larghezze di strade e marciapiedi, piani da 4,3 m nelle case storiche e 3,3 m in quelle recenti. Lo stile cambia il look, mai le misure.
+- **Dettaglio**: chiese e monumenti restano ricchi di forme e ornamenti, ma con pochi poligoni per pezzo e texture in stile PS2.
+- **Prima le meccaniche**: il gioco deve avere tante cose da fare. Come lista di idee c'è [raduacg/game-mechanics-optimizations](https://github.com/raduacg/game-mechanics-optimizations), con licenza MIT, ma è solo una lista e non ha codice.
+
+## Due tipi di edificio, due regole diverse
+
+| | Palazzi e monumenti storici | Case comuni (centro storico e case recenti) |
+|---|---|---|
+| Esempi | Chiese, Palazzo Mezio, Palazzo Mongiò-Vernaleone, Castello Castriota Scanderbeg, porte (Luce, Nuova, Cappuccini), Monumento ai Caduti | Tutte le altre case generate da OSM e DBT |
+| Quanto simili al vero | **Molto simili a quell'edificio preciso** | Devono "sembrare Galatina", non una casa precisa |
+| Fonte della texture | **Foto vere di quell'edificio**: Wikimedia Commons, Mapillary (CC BY-SA, citando l'autore) o foto dell'utente | Texture di tipo (`facciate.json`, stili s1-s9 e r1-r6): foto vere di case qualsiasi del paese, oppure immagini generate dall'utente |
+| IA generativa | **Mai per inventare la facciata**. Al massimo per togliere auto e passanti da una foto vera | Ammessa |
+| Lavorazione | Foto raddrizzata (omografia, vedi `galatina_santa_caterina.py`), misurata sulla sagoma OSM, ridotta a risoluzione PS2 | Ritaglio di 2 campate, ripetibile in orizzontale, ridotta a 256 px |
+
+### Formato delle texture di tipo (case comuni)
+- **Piano terra** `facciata_pt_<id>`: 2 campate (circa 7,6 m) per un piano, proporzione 2:1. Al centro di ogni campata, cioè a u = 0,25 e 0,75, c'è il portone, la serranda o la finestra, perché lì il gioco mette i portoni 3D.
+- **Piani sopra** `facciata_<id>`: 2 campate per 2 piani (il piano nobile sotto, un piano normale sopra), proporzione 1:1.
+- Le immagini devono essere **frontali**, senza cielo, strada o auto. Il bordo sinistro deve continuare nel destro, quindi niente spigoli o pluviali sui lati. La luce va diffusa, senza ombre forti.
+
+## Asset esterni
+- Si usano solo asset **CC0** o con licenza che permette di metterli nel repo. "Characters PSX" di Elbolilloduro vieta la ridistribuzione: non va messo nel repo.
+- Gli asset "PSX" di itch.io sono più poveri della PS2: si usano solo come base, con giudizio.

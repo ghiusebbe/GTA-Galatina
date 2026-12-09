@@ -79,7 +79,7 @@ namespace Salento.Core
         Block m_blockKind;
 
         // inseguimento: percorso sulla NavMesh (aggira i palazzi invece di andarci contro)
-        UnityEngine.AI.NavMeshPath m_chasePath;
+        readonly List<Vector3> m_chasePath = new List<Vector3>();
         float m_chasePathAt = -10f;
         int m_chaseCorner;
         static readonly RaycastHit[] s_hits = new RaycastHit[12];
@@ -455,29 +455,80 @@ namespace Salento.Core
             else   // a piedi: arriva vicino e si ferma, così l'agente scende
                 targetSpeed = d < 14f ? 0f : Mathf.Lerp(7f, 30f * m_profile.speedFactor, Mathf.Clamp01((d - 14f) / 40f));
 
-            // se un palazzo copre la linea diretta segue la NavMesh (le strade), altrimenti punta dritto
-            if (Time.time - m_chasePathAt > 0.8f)
+            // se un palazzo copre la linea diretta segue la rete stradale (solo vie dove passa un'auto), altrimenti punta dritto
+            if (Time.time - m_chasePathAt > 1.2f)
             {
                 m_chasePathAt = Time.time;
-                if (m_chasePath == null) m_chasePath = new UnityEngine.AI.NavMeshPath();
-                m_chasePath.ClearCorners();
-                m_chaseCorner = 1;
-                if (!LineClear(here + Vector3.up, aim + Vector3.up)
-                    && UnityEngine.AI.NavMesh.SamplePosition(here, out var a, 5f, UnityEngine.AI.NavMesh.AllAreas)
-                    && UnityEngine.AI.NavMesh.SamplePosition(aim, out var b, 8f, UnityEngine.AI.NavMesh.AllAreas))
-                    UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, UnityEngine.AI.NavMesh.AllAreas, m_chasePath);
+                m_chasePath.Clear();
+                m_chaseCorner = 0;
+                if (m_net != null && !LineClear(here + Vector3.up, aim + Vector3.up))
+                    RoadPath(NearestCarNode(here), NearestCarNode(aim), m_chasePath);
             }
-            if (m_chasePath != null)
+            while (m_chaseCorner < m_chasePath.Count && Vector3.Distance(m_chasePath[m_chaseCorner], here) < 8f) m_chaseCorner++;
+            if (m_chaseCorner < m_chasePath.Count)
             {
-                var corners = m_chasePath.corners;
-                while (m_chaseCorner < corners.Length && Vector3.Distance(corners[m_chaseCorner], here) < 7f) m_chaseCorner++;
-                if (m_chaseCorner < corners.Length - 1)
-                {
-                    targetSpeed = Mathf.Min(targetSpeed, 16f);   // tra i vicoli non a tavoletta
-                    return corners[m_chaseCorner];
-                }
+                targetSpeed = Mathf.Min(targetSpeed, 18f);   // agli incroci non a tavoletta
+                return m_chasePath[m_chaseCorner];
             }
             return aim;
+        }
+
+        const float CarRoadWidth = 3.5f;   // sotto, è un vicolo pedonale
+
+        int NearestCarNode(Vector3 p)
+        {
+            int best = -1; float bd = float.MaxValue;
+            foreach (int id in m_net.Near(p, 60f))
+            {
+                var n = m_net.nodes[id];
+                bool drivable = false;
+                foreach (var e in n.edges) if (e.width >= CarRoadWidth) { drivable = true; break; }
+                if (!drivable) continue;
+                float d = (n.pos - p).sqrMagnitude;
+                if (d < bd) { bd = d; best = id; }
+            }
+            return best;
+        }
+
+        static readonly Dictionary<int, float> s_g = new Dictionary<int, float>();
+        static readonly Dictionary<int, int> s_from = new Dictionary<int, int>();
+        static readonly List<int> s_open = new List<int>();
+
+        /// <summary>A* sui nodi della rete stradale, solo archi larghi abbastanza per un'auto.
+        /// ponytail: lista aperta con ricerca lineare e limite di 2500 nodi; heap se le pattuglie diventano tante.</summary>
+        void RoadPath(int start, int goal, List<Vector3> path)
+        {
+            if (start < 0 || goal < 0 || start == goal) return;
+            Vector3 gp = m_net.nodes[goal].pos;
+            s_g.Clear(); s_from.Clear(); s_open.Clear();
+            s_g[start] = 0f; s_open.Add(start);
+            for (int it = 0; it < 2500 && s_open.Count > 0; it++)
+            {
+                int bi = 0; float bf = float.MaxValue;
+                for (int i = 0; i < s_open.Count; i++)
+                {
+                    int id = s_open[i];
+                    float f = s_g[id] + Vector3.Distance(m_net.nodes[id].pos, gp);
+                    if (f < bf) { bf = f; bi = i; }
+                }
+                int cur = s_open[bi];
+                s_open[bi] = s_open[s_open.Count - 1]; s_open.RemoveAt(s_open.Count - 1);
+                if (cur == goal)
+                {
+                    for (int n = goal; n != start; n = s_from[n]) path.Add(m_net.nodes[n].pos);
+                    path.Reverse();
+                    return;
+                }
+                var cn = m_net.nodes[cur];
+                foreach (var e in cn.edges)
+                {
+                    if (e.width < CarRoadWidth) continue;
+                    float g = s_g[cur] + Vector3.Distance(cn.pos, m_net.nodes[e.to].pos);
+                    if (s_g.TryGetValue(e.to, out float old) && old <= g) continue;
+                    if (!s_g.ContainsKey(e.to)) s_open.Add(e.to);
+                    s_g[e.to] = g; s_from[e.to] = cur;
+                }
+            }
         }
 
         /// <summary>Niente muri tra a e b (ignora se stessa, il bersaglio e le persone).</summary>

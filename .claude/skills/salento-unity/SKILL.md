@@ -37,6 +37,11 @@ poi cerca `error CS` nel log.
 - Gli strumenti dell'editor vanno in `Scripts/Editor/` con `[MenuItem("Salento/...")]`.
 - Testi visibili al giocatore in italiano (o dialetto con traduzione, vedi la skill `salento-missioni`).
 
+## Stile PS2 (vedi `Docs/Salento/STILE.md`)
+
+- `Core/PsxLook.cs` sulla camera principale, aggiunto da `SalentoBootstrap`, con `Resources/Salento/PsxPost.shader`: immagine a 480 righe, morbida, dithering leggero. L'HUD in OnGUI resta nitido. Non tornare ai 240p della PS1.
+- Priorità dell'utente: **prima le meccaniche**, tante cose da fare. Lista di idee (MIT, senza codice): github.com/raduacg/game-mechanics-optimizations.
+
 ## Prestazioni (l'utente ha chiesto che "giri bene")
 
 - **Draw call**: la geometria generata è già unita per materiale da `MeshBatcher`. I modelli 3D arrivano come una mesh

@@ -154,7 +154,7 @@ namespace Salento.Core
             float acc = Mathf.Clamp01(accuracy + accBoost);
             float moving = victim.IsInVehicle && victim.CurrentVehicle.RigidBody != null
                 ? Mathf.Clamp01(victim.CurrentVehicle.RigidBody.linearVelocity.magnitude / 20f) : (victim.Movement.sqrMagnitude > 0.1f ? 0.4f : 0f);
-            float spreadScale = Mathf.Lerp(0.16f, 0.025f, acc) * (0.5f + d / 30f) * (1f + moving);
+            float spreadScale = Mathf.Lerp(0.28f, 0.025f, acc) * (0.5f + d / 30f) * (1f + moving);
             Vector3 shotDir = (dir.normalized + Random.insideUnitSphere * spreadScale).normalized;
             if (!me.Fire(shotDir)) return;
 
@@ -169,8 +169,8 @@ namespace Salento.Core
             }
             if (--m_burstLeft <= 0)
             {
-                m_burstLeft = me.Weapon == 352 ? Random.Range(4, 8) : me.Weapon == 346 ? Random.Range(2, 4) : 1;
-                m_fireAt = Time.time + Random.Range(0.6f, 1.4f);
+                m_burstLeft = me.Weapon == 352 ? Random.Range(4, 8) : me.Weapon == 346 ? Random.Range(1, 4) : 1;
+                m_fireAt = Time.time + Random.Range(0.9f, 2f);
             }
         }
 

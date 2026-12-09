@@ -424,7 +424,9 @@ namespace Salento.Core
                     bool head = !hitPed.IsInVehicle && hitPed.m_cc != null
                         && hitPoint.y - hitPed.transform.position.y > hitPed.m_cc.height * 0.84f;
                     s_damage.TryGetValue(hitPed, out float sum);
-                    s_damage[hitPed] = sum + w.damage * (head ? 1.75f : 1f);
+                    // i colpi dei PNG sul giocatore fanno meno male (come in GTA): si muore per errori, non in 3 secondi
+                    float scale = hitPed == Instance && this != Instance ? 0.6f : 1f;
+                    s_damage[hitPed] = sum + w.damage * (head ? 1.75f : 1f) * scale;
                 }
                 else if (bestHit.HasValue)
                 {

@@ -443,7 +443,7 @@ namespace Salento.Core
         Renderer m_blueLens, m_redLens;
         AudioSource m_siren;
         Car m_car;
-        readonly MaterialPropertyBlock m_mpb = new MaterialPropertyBlock();
+        MaterialPropertyBlock m_mpb;   // creato al primo uso: Unity non vuole oggetti nativi negli inizializzatori
 
         static readonly Color BlueOn = new Color(0.15f, 0.45f, 1f);
         static readonly Color RedOn = new Color(1f, 0.15f, 0.15f);
@@ -509,6 +509,7 @@ namespace Salento.Core
         void TintLens(Renderer r, Color c)
         {
             if (r == null) return;
+            if (m_mpb == null) m_mpb = new MaterialPropertyBlock();
             r.GetPropertyBlock(m_mpb);
             m_mpb.SetColor("_Color", c);
             m_mpb.SetColor("_EmissionColor", c * 2f);

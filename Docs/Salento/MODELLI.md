@@ -1,5 +1,7 @@
 # Come fare i modelli 3D dei monumenti
 
+> **Stile**: PS2 con misure vere. I monumenti e i palazzi storici devono essere molto simili a quelli veri, usando foto vere e mai facciate inventate dall'IA. Regole complete in [STILE.md](STILE.md).
+
 Il gioco usa già un modello 3D al posto della forma semplice, se lo trova. Basta salvare un **prefab** con
 l'id del luogo (quello di `world.json`) in:
 

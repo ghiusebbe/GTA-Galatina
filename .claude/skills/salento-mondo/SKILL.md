@@ -65,6 +65,7 @@ in un piccolo script. Rispetta le regole dell'API OSM: un download per paese, ni
   Lascia libero il centro delle piazze (è dove compaiono giocatore e personaggi) e i sagrati delle chiese.
 - **Densità**: centro storico fitto e a due piani, periferia rada (lo fa già `OsmTownBuilder`); non riempire a mano.
 - **Coerenza col vero**: luoghi pubblici reali al loro posto; attività commerciali inventate, ma in zone credibili.
+- **Stile e fedeltà** (vedi `Docs/Salento/STILE.md`): misure sempre reali, look PS2. I palazzi e i monumenti storici devono essere molto simili a quelli veri, usando foto vere di quell'edificio; le case comuni usano texture "di tipo".
 
 ## Controllo prima di dire "fatto"
 

@@ -84,11 +84,21 @@ B5=<scratchpad>/tools/blender-5.3.0-windows-x64/blender.exe   # Blender 5.3 port
 - **Veicoli**: `Modelli/veicoli.py` (ruote `Ruota0..3` separate) oppure starter pack CC0 Kenney in `Modelli/packs_cc0/kenney_auto/` e `kenney_moto_pickup/` (esportati in `Assets/Salento/Veicoli/`).
 - **Personaggi**: generati via MCP (`meshy` / `huggingface`) o scaricati da Mixamo/CC0 -> importati e normalizzati con `Tools/importa_modello_esterno.py --tipo personaggio` in `Assets/Salento/Personaggi/`.
 
-## Regole di stile e dettagli (coerenti, stile GTA PS2/PS3, leggeri)
+## Stile deciso: PS2 con misure vere (leggi `Docs/Salento/STILE.md`)
+
+- Lo stile è **PS2** (GTA San Andreas): texture da 128 a 256 px, filtrate, niente PBR. Quando l'utente dice "psx" intende la PS2.
+- **Le misure restano quelle reali.**
+- **Palazzi e monumenti storici**: devono essere **molto simili all'edificio vero**.
+  - Usa solo foto vere di quell'edificio: Wikimedia Commons, Mapillary o foto dell'utente.
+  - Raddrizza le foto, misurale sulla sagoma OSM e riducile a risoluzione PS2.
+  - L'IA generativa non deve mai inventare la facciata.
+- **Case comuni**: bastano texture "di tipo" che sembrino Galatina, prese da foto di case qualsiasi o da immagini generate dall'utente. Il formato è in `STILE.md`.
+
+## Regole di stile e dettagli (coerenti, stile GTA PS2, leggeri)
 
 ### Luoghi ed edifici
 1. **Colori da `kit.COLORS`** (allineati a `SalentoMaterials.cs`); aggiungi nuove tinte lì con commento.
-2. **Texture ≤ 256 px** per edifici/arredi (`kit._textures`, `Tools/genera_texture_citta.py`); fino a **512 px** per personaggi e monumenti hero.
+2. **Texture da 128 a 256 px** per edifici e arredi (`kit._textures`, `Tools/genera_texture_citta.py`). Fino a **512 px** solo per la facciata intera di un monumento importante e per il protagonista.
 3. **Dettaglio leggibile e non "a scatola"**: ogni edificio deve avere cornicioni, fasce marcapiano, balconi 3D, persiane/infissi incassati, zoccolatura a piano terra, comignoli/parapetti e arredi coerenti.
 4. **Budget LOD0**: bottega/casa 2–5k, piccola chiesa 3–6k, piazza con arredi ≤ 10k, monumento importante ≤ 15k (Chiesa Madre ~44k solo su richiesta esplicita).
 5. **Arredi CC0**: da `Modelli/props_cc0/` via `kit.prop(id, triangoli)` (150–500 tris). Solo CC0 (Poly Haven, Kenney, Quaternius, MakeHuman) documentati in `LEGGIMI.md`. Mai modelli estratti da altri giochi.
