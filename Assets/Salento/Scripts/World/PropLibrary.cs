@@ -142,7 +142,19 @@ namespace Salento.World
 
         static PropInstancer s_inst;
         readonly Dictionary<Vector2Int, Tile> m_tiles = new Dictionary<Vector2Int, Tile>();
-        readonly Dictionary<(Mesh, Material, Vector2Int), Batch> m_batches = new Dictionary<(Mesh, Material, Vector2Int), Batch>();
+        readonly Dictionary<(Mesh, Material, Vector2Int, int), Batch> m_batches = new Dictionary<(Mesh, Material, Vector2Int, int), Batch>();
+        /// <summary>Proprietario delle copie aggiunte d'ora in poi (0 = mappa fissa, altrimenti l'hash del paese).</summary>
+        public static int Owner;
+
+        /// <summary>Toglie tutte le copie di un proprietario (paese scaricato).</summary>
+        public static void RemoveOwner(int owner)
+        {
+            if (s_inst == null || owner == 0) return;
+            var via = new List<(Mesh, Material, Vector2Int, int)>();
+            foreach (var kv in s_inst.m_batches)
+                if (kv.Key.Item4 == owner) { via.Add(kv.Key); s_inst.m_tiles[kv.Key.Item3].batches.Remove(kv.Value); }
+            foreach (var k in via) s_inst.m_batches.Remove(k);
+        }
         readonly Plane[] m_planes = new Plane[6];
 
         public static void Add(Mesh mesh, Material mat, Matrix4x4 m)
@@ -152,9 +164,9 @@ namespace Salento.World
             Vector3 p = m.GetColumn(3);
             var key = new Vector2Int(Mathf.FloorToInt(p.x / TileSize), Mathf.FloorToInt(p.z / TileSize));
             if (!s_inst.m_tiles.TryGetValue(key, out var tile)) s_inst.m_tiles[key] = tile = new Tile();
-            if (!s_inst.m_batches.TryGetValue((mesh, mat, key), out var b))
+            if (!s_inst.m_batches.TryGetValue((mesh, mat, key, Owner), out var b))
             {
-                s_inst.m_batches[(mesh, mat, key)] = b = new Batch { mesh = mesh, mat = mat };
+                s_inst.m_batches[(mesh, mat, key, Owner)] = b = new Batch { mesh = mesh, mat = mat };
                 tile.batches.Add(b);
             }
             b.m.Add(m);

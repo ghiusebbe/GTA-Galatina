@@ -63,6 +63,7 @@ namespace Salento.EditorTools
             for (int i = 0; i < luoghi.Count; i++)
             {
                 var (p, nome) = luoghi[i];
+                w.LoadTownsAround(p, 100f);
                 // telecamera dove dal luogo la si vede davvero (nessun muro in mezzo); altrimenti dall'alto
                 Vector3 occhio = p + Vector3.up * 1.5f, camPos = p + Vector3.up * 30f + Vector3.back * 6f;
                 for (int a = 0; a < 360; a += 20)

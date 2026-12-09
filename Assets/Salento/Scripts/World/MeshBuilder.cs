@@ -162,9 +162,12 @@ namespace Salento.World
         public const int MaxVerticesPerChunk = 500000;
 
         public bool HasCollider => m_addCollider;
+        /// <summary>Mesh create da questo batcher (da distruggere a mano: Destroy del GameObject non le libera).</summary>
+        public readonly List<Mesh> Meshes = new List<Mesh>();
 
-        public MeshBatcher(Transform parent, string name, bool addCollider)
+        public MeshBatcher(Transform parent, string name, bool addCollider, float tileSize = TileSize)
         {
+            m_tile = tileSize;
             m_parent = parent;
             m_name = name;
             m_addCollider = addCollider;
@@ -187,6 +190,9 @@ namespace Salento.World
         /// <summary>Lato delle zone in cui si divide ogni blocco: mesh piccole così la camera scarta quelle fuori vista
         /// e la NavMesh non le ignora (Unity salta le sorgenti oltre 1e9 m³).</summary>
         public const float TileSize = 1000f;
+        /// <summary>Lato delle zone di questo batcher (i paesi usano zone piccole: la NavMesh costruisce ogni suo pezzo
+        /// scorrendo tutte le mesh che lo toccano, e una mesh da 1 km la teneva occupata per secondi).</summary>
+        readonly float m_tile = TileSize;
 
         readonly Dictionary<Vector2Int, List<int>> m_tiles = new Dictionary<Vector2Int, List<int>>();
         readonly MeshBuilder m_part = new MeshBuilder();
@@ -201,7 +207,7 @@ namespace Salento.World
             for (int i = 0; i < t.Count; i += 3)
             {
                 Vector3 c = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3f;
-                var key = new Vector2Int(Mathf.FloorToInt(c.x / TileSize), Mathf.FloorToInt(c.z / TileSize));
+                var key = new Vector2Int(Mathf.FloorToInt(c.x / m_tile), Mathf.FloorToInt(c.z / m_tile));
                 if (!m_tiles.TryGetValue(key, out var list)) m_tiles[key] = list = new List<int>();
                 list.Add(i);
             }
@@ -234,6 +240,7 @@ namespace Salento.World
             go.transform.SetParent(m_parent, false);
             go.isStatic = true;
             var mesh = b.ToMesh(go.name);
+            Meshes.Add(mesh);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
@@ -241,6 +248,16 @@ namespace Salento.World
                 s_pendingColliders.Add((go, mesh));   // il collider arriva in BakePendingColliders, calcolato in parallelo
             else
                 mesh.UploadMeshData(true);   // senza collider nessuno la rilegge: via la copia in RAM, resta solo sulla GPU
+        }
+
+        /// <summary>Come Flush, un materiale per passo (costruzione a fette).</summary>
+        public System.Collections.IEnumerator FlushSteps()
+        {
+            foreach (var kv in new List<KeyValuePair<Material, MeshBuilder>>(m_builders))
+            {
+                FlushOne(kv.Key, kv.Value);
+                yield return null;
+            }
         }
 
         public void Flush()
@@ -260,6 +277,26 @@ namespace Salento.World
         /// <summary>Aggiunge i collider di tutti i blocchi creati finora. La parte lenta (il "cooking" PhysX)
         /// gira su tutti i core con Physics.BakeMesh; poi MeshCollider trova la mesh già pronta.
         /// Da chiamare a fine generazione: prima di allora i blocchi non hanno collisioni.</summary>
+        /// <summary>Come BakePendingColliders, ma senza fermare il gioco: il calcolo gira sui core mentre i fotogrammi vanno avanti.</summary>
+        public static System.Collections.IEnumerator BakePendingCollidersSteps()
+        {
+            if (s_pendingColliders.Count == 0) yield break;
+            var mine = new List<(GameObject go, Mesh mesh)>(s_pendingColliders);
+            s_pendingColliders.Clear();
+            var ids = new NativeArray<EntityId>(mine.Count, Allocator.Persistent);
+            for (int i = 0; i < ids.Length; i++) ids[i] = mine[i].mesh.GetEntityId();
+            var h = new BakeJob { meshIds = ids }.Schedule(ids.Length, 1);
+            JobHandle.ScheduleBatchedJobs();
+            while (!h.IsCompleted) yield return SalentoWorld.NextFrame;
+            h.Complete();
+            ids.Dispose();
+            for (int i = 0; i < mine.Count; i++)
+            {
+                if (mine[i].go != null) mine[i].go.AddComponent<MeshCollider>().sharedMesh = mine[i].mesh;
+                if ((i & 31) == 31) yield return null;
+            }
+        }
+
         public static void BakePendingColliders()
         {
             if (s_pendingColliders.Count == 0) return;

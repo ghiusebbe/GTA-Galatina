@@ -87,7 +87,9 @@ namespace Salento.World
             return s_lib;
         }
 
-        public static void Build(SalentoWorld world, TownData town, Vector3 center, OsmTownData data,
+        /// <summary>Costruisce il paese a pezzi: ogni <c>yield return null</c> è un punto in cui la costruzione
+        /// può fermarsi e riprendere al fotogramma dopo (vedi SalentoWorld, caricamento a zone).</summary>
+        public static System.Collections.IEnumerator Build(SalentoWorld world, TownData town, Vector3 center, OsmTownData data,
             MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats, int seed)
         {
             var rng = new System.Random(seed);
@@ -99,6 +101,7 @@ namespace Salento.World
 
             // --- 1. pavimentazione urbana continua (copre cortili, marciapiedi, slarghi e vicoli: addio terra rossa in città)
             BuildUrbanGround(world, center, shift, radius, data, props, mats);
+            yield return null;
 
             // --- 2. piazze, parchi, parcheggi (superfici a terra sopra la pavimentazione urbana)
             var plazaAreas = new List<(string name, List<Vector3> pts)>();
@@ -137,6 +140,7 @@ namespace Salento.World
             var mbCordolo = buildings.Get(mats.Cordolo);
             for (int w = 0; w < data.ways.Count; w++)
             {
+                if ((w & 31) == 31) yield return null;
                 var way = data.ways[w];
                 var pts = wayPts[w];
                 if (pts.Count < 2) continue;
@@ -177,8 +181,10 @@ namespace Salento.World
             var buildingPolys = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
             var stili = mats.CaseStili;
             var tendeMats = new[] { mats.Tenda, mats.TendaVerde, mats.TendaBlu, mats.TendaOcra };
+            int nb = 0;
             foreach (var b in data.buildings)
             {
+                if ((++nb & 15) == 0) yield return null;
                 var pts = ToPoints(b.points, center, shift);
                 if (pts.Count < 3) continue;
 
@@ -255,8 +261,11 @@ namespace Salento.World
                 }
             }
 
+            // la NavMesh dei pedoni usa le piante delle case (prismi bassi), non le facciate dettagliate
+            world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
+
             // --- 5. arredo urbano lungo strade e piazze (lampioni, fioriere, panchine, cestini, dissuasori, alberi)
-            PlaceUrbanDetails(world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi);
+            yield return PlaceUrbanDetails(world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi);
         }
 
         /// <summary>
@@ -693,7 +702,7 @@ namespace Salento.World
         /// panchine in legno e pietra leccese, dissuasori nelle zone pedonali, alberi lungo i viali larghi
         /// e arredi perimetrali in tutte le piazze dei paesi.
         /// </summary>
-        static void PlaceUrbanDetails(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
+        static System.Collections.IEnumerator PlaceUrbanDetails(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
             List<(Vector2 min, Vector2 max, List<Vector2> poly)> buildingPolys,
             List<(string name, List<Vector3> pts)> plazaAreas,
             MeshBatcher props, MeshBatcher solid, SalentoMaterials mats, System.Random rng,
@@ -835,7 +844,7 @@ namespace Salento.World
             }
 
             // --- 0. oggetti e muri veri (OSM / DBT): prima di quelli generati, che poi stanno alla larga
-            PlaceRealObjects(world, data, center, shift, roadSegs, FreePoint, lamps, furniture, trees,
+            yield return PlaceRealObjects(world, data, center, shift, roadSegs, FreePoint, lamps, furniture, trees,
                 AddLamp, AddBench, AddTrashBin, AddStreetTree, props, mats);
 
             // --- 1. lungo le strade urbane
@@ -849,6 +858,7 @@ namespace Salento.World
 
             for (int wi = 0; wi < data.ways.Count; wi++)
             {
+                if ((wi & 15) == 15) yield return null;
                 var way = data.ways[wi];
                 bool isPed = way.kind == "pedestrian" || way.kind == "living_street";
                 bool isMain = way.kind == "secondary" || way.kind == "tertiary" || way.kind == "primary";
@@ -968,6 +978,7 @@ namespace Salento.World
             // --- 2. arredo perimetrale delle piazze OSM (esclusa Piazza San Pietro che ha il suo prefab CC0)
             foreach (var plaza in plazaAreas)
             {
+                yield return null;
                 if (plaza.name.IndexOf("San Pietro", StringComparison.OrdinalIgnoreCase) >= 0)
                     continue;
                 var pts = plaza.pts;
@@ -1019,7 +1030,7 @@ namespace Salento.World
             }
         }
 
-        static void PlaceRealObjects(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
+        static System.Collections.IEnumerator PlaceRealObjects(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
             List<(Vector2 a, Vector2 b, float halfW)> roadSegs, Func<Vector3, float, float, bool> free,
             List<Vector2> lamps, List<Vector2> furniture, List<Vector2> trees,
             Action<Vector3> addLamp, Action<Vector3, float> addBench, Action<Vector3> addBin, Action<Vector3, float> addTree,
@@ -1044,8 +1055,10 @@ namespace Salento.World
             var mbStone = props.Get(mats.PietraLeccese);
             var mbIron = props.Get(mats.Ferro);
             var mbWhite = props.Get(mats.Faro);
+            int no = 0;
             foreach (var o in data.oggetti)
             {
+                if ((++no & 15) == 0) yield return null;   // NearestRoad scorre tutte le vie: a Lecce sono secondi
                 Vector3 p = center + new Vector3(o.x + shift.x, 0f, o.y + shift.y);
                 var p2 = new Vector2(p.x, p.z);
                 if (o.kind == "strisce")
@@ -1098,6 +1111,7 @@ namespace Salento.World
             var mbHedge = props.Get(mats.Pino);
             foreach (var m in data.muri)
             {
+                yield return null;
                 var pts = ToPoints(m.points, center, shift);
                 for (int i = 0; i + 1 < pts.Count; i++)
                 {
@@ -1235,7 +1249,8 @@ namespace Salento.World
                 float extB = i < pts.Count - 2 ? BendExt(a, b, pts[i + 2], half + marc) : 0f;
                 float from = -extA, to = len + extB;
                 // tratti liberi = [from, to] meno i buchi degli incroci
-                var cuts = new List<Vector2>();
+                var cuts = s_cuts;
+                cuts.Clear();
                 foreach (var g in gaps)
                     if (g.y - s0 > from && g.x - s0 < to) cuts.Add(new Vector2(g.x - s0, g.y - s0));
                 cuts.Sort((p, q) => p.x.CompareTo(q.x));
@@ -1249,6 +1264,8 @@ namespace Salento.World
                 s0 += len;
             }
         }
+
+        static readonly List<Vector2> s_cuts = new List<Vector2>();
 
         static float BendExt(Vector3 p0, Vector3 p1, Vector3 p2, float r)
         {
@@ -1280,10 +1297,10 @@ namespace Salento.World
         static void WorldQuad(MeshBuilder mb, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 want)
         {
             int i = mb.vertices.Count;
-            foreach (var v in new[] { a, b, c, d })
-            {
-                mb.vertices.Add(v); mb.normals.Add(want); mb.uvs.Add(new Vector2(v.x, v.z) * 0.16f);
-            }
+            mb.vertices.Add(a); mb.vertices.Add(b); mb.vertices.Add(c); mb.vertices.Add(d);
+            for (int k = 0; k < 4; k++) mb.normals.Add(want);
+            mb.uvs.Add(new Vector2(a.x, a.z) * 0.16f); mb.uvs.Add(new Vector2(b.x, b.z) * 0.16f);
+            mb.uvs.Add(new Vector2(c.x, c.z) * 0.16f); mb.uvs.Add(new Vector2(d.x, d.z) * 0.16f);
             bool flip = Vector3.Dot(Vector3.Cross(b - a, d - a), want) < 0f;
             if (!flip) { mb.triangles.Add(i); mb.triangles.Add(i + 1); mb.triangles.Add(i + 3); mb.triangles.Add(i + 1); mb.triangles.Add(i + 2); mb.triangles.Add(i + 3); }
             else { mb.triangles.Add(i); mb.triangles.Add(i + 3); mb.triangles.Add(i + 1); mb.triangles.Add(i + 1); mb.triangles.Add(i + 3); mb.triangles.Add(i + 2); }
