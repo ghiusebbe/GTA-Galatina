@@ -159,7 +159,7 @@ namespace Salento.World
 
         /// <summary>Oltre questa soglia un materiale si svuota (diviso per zone): tiene bassa la RAM durante la generazione.
         /// Più è alta, meno pezzi per zona.</summary>
-        public const int MaxVerticesPerChunk = 500000;
+        public const int MaxVerticesPerChunk = 120000;   // 500k: liste da decine di MB per materiale, la memoria .NET restava gonfia
 
         public bool HasCollider => m_addCollider;
         /// <summary>Mesh create da questo batcher (da distruggere a mano: Destroy del GameObject non le libera).</summary>
@@ -277,6 +277,14 @@ namespace Salento.World
         /// <summary>Aggiunge i collider di tutti i blocchi creati finora. La parte lenta (il "cooking" PhysX)
         /// gira su tutti i core con Physics.BakeMesh; poi MeshCollider trova la mesh già pronta.
         /// Da chiamare a fine generazione: prima di allora i blocchi non hanno collisioni.</summary>
+        /// <summary>Collider dalla mesh già cotta, poi via la copia della mesh in RAM: la fisica tiene i suoi dati,
+        /// il disegno quelli sulla scheda video (prima ogni muro stava tre volte in memoria).</summary>
+        public static void AddBakedCollider(GameObject go, Mesh mesh)
+        {
+            go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            if (Application.isPlaying) mesh.UploadMeshData(true);
+        }
+
         /// <summary>Come BakePendingColliders, ma senza fermare il gioco: il calcolo gira sui core mentre i fotogrammi vanno avanti.</summary>
         public static System.Collections.IEnumerator BakePendingCollidersSteps()
         {
@@ -292,7 +300,7 @@ namespace Salento.World
             ids.Dispose();
             for (int i = 0; i < mine.Count; i++)
             {
-                if (mine[i].go != null) mine[i].go.AddComponent<MeshCollider>().sharedMesh = mine[i].mesh;
+                if (mine[i].go != null) AddBakedCollider(mine[i].go, mine[i].mesh);
                 if ((i & 31) == 31) yield return null;
             }
         }
@@ -305,7 +313,7 @@ namespace Salento.World
             new BakeJob { meshIds = ids }.Schedule(ids.Length, 1).Complete();
             ids.Dispose();
             foreach (var (go, mesh) in s_pendingColliders)
-                if (go != null) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+                if (go != null) AddBakedCollider(go, mesh);
             s_pendingColliders.Clear();
         }
     }

@@ -27,6 +27,40 @@ namespace Salento.World
         }
 
         readonly Dictionary<string, List<Part>> m_props = new Dictionary<string, List<Part>>();
+        readonly Dictionary<string, List<(Mesh, Material)>> m_merged = new Dictionary<string, List<(Mesh, Material)>>();
+
+        static Bounds PartBounds(Part p)
+        {
+            var b = new Bounds(p.v[0], Vector3.zero);
+            foreach (var v in p.v) b.Encapsulate(v);
+            return b;
+        }
+
+        /// <summary>Le parti dell'oggetto unite in una mesh per materiale (uv "a parete" se il modello non le ha).</summary>
+        static List<(Mesh, Material)> Merge(string name, List<Part> parts)
+        {
+            var list = new List<(Mesh, Material)>();
+            var byMat = new Dictionary<Material, MeshBuilder>();
+            foreach (var part in parts)
+            {
+                if (!byMat.TryGetValue(part.mat, out var mb)) byMat[part.mat] = mb = new MeshBuilder();
+                int off = mb.vertices.Count;
+                for (int i = 0; i < part.v.Length; i++)
+                {
+                    mb.vertices.Add(part.v[i]);
+                    mb.normals.Add(part.n[i]);
+                    mb.uvs.Add(part.uv != null ? part.uv[i] : new Vector2((part.v[i].x + part.v[i].z) * 0.5f, part.v[i].y));
+                }
+                foreach (int t in part.t) mb.triangles.Add(off + t);
+            }
+            foreach (var kv in byMat)
+            {
+                var mesh = kv.Value.ToMesh(name);
+                mesh.UploadMeshData(true);
+                list.Add((mesh, kv.Key));
+            }
+            return list;
+        }
 
         public static PropLibrary Load(SalentoMaterials mats)
         {
@@ -91,10 +125,26 @@ namespace Salento.World
         }
 
         /// <summary>Aggiunge una copia dell'oggetto: le parti solide in 'solid' (con collider), le altre in 'deco'.</summary>
-        public void Add(string name, MeshBatcher solid, MeshBatcher deco, Vector3 pos, float yawDeg, float scale)
+        /// <param name="trunkColliders">se c'è, anche le parti solide vanno in instancing e la collisione è una capsula
+        /// verticale su questo oggetto (alberi: prima ogni tronco copiato in mesh e collider pesava ~120 MB in campagna)</param>
+        public void Add(string name, MeshBatcher solid, MeshBatcher deco, Vector3 pos, float yawDeg, float scale,
+                        GameObject trunkColliders = null)
         {
             if (!m_props.TryGetValue(name, out var parts)) return;
             Quaternion r = Quaternion.Euler(0, yawDeg, 0);
+            if (trunkColliders != null)
+            {
+                // tutto l'oggetto in instancing, una mesh per materiale; collisione: capsula sul tronco (la prima parte)
+                if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
+                var trs = Matrix4x4.TRS(pos, r, Vector3.one * scale);
+                foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, mat, trs);
+                Bounds b = PartBounds(parts[0]);
+                var cc = trunkColliders.AddComponent<CapsuleCollider>();
+                cc.center = pos - trunkColliders.transform.position + Vector3.up * (b.center.y * scale);
+                cc.height = b.size.y * scale;
+                cc.radius = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * scale * 0.5f, 0.15f, 0.4f);
+                return;
+            }
             foreach (var part in parts)
             {
                 var target = part.solid ? solid : deco;

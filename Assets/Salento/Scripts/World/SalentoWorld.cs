@@ -611,12 +611,12 @@ namespace Salento.World
                 float d = new Vector2(g.x - mask.Center.x, g.z - mask.Center.z).magnitude;
                 if (d - rad > mask.Radius) continue;          // tutto fuori
                 if (d + rad < mask.Radius) return;            // tutto dentro: scartato
-                if (longest <= MaskOverlap * MaskOverlap)     // a cavallo del bordo, già piccolo
+                if (longest <= LandBorderEdge * LandBorderEdge)     // a cavallo del bordo, già piccolo
                 {
                     if (d < mask.Radius) return;
                     continue;
                 }
-                max = MaskOverlap * MaskOverlap;               // a cavallo del bordo: va spezzato fino a 8 m
+                max = LandBorderEdge * LandBorderEdge;               // a cavallo del bordo: va spezzato fino a 16 m
                 break;
             }
             if (longest > max)
@@ -629,14 +629,24 @@ namespace Salento.World
                 AddSplit(mb, m, b, c);
                 return;
             }
-            int i = mb.vertices.Count;
-            foreach (var p in new[] { a, b, c })
-            {
-                mb.vertices.Add(p);
-                mb.normals.Add(Vector3.up);
-                mb.uvs.Add(new Vector2(p.x, p.z) * 0.05f);
-            }
-            mb.triangles.Add(i); mb.triangles.Add(i + 1); mb.triangles.Add(i + 2);
+            mb.triangles.Add(LandVertex(mb, a)); mb.triangles.Add(LandVertex(mb, b)); mb.triangles.Add(LandVertex(mb, c));
+        }
+
+        /// <summary>Lato massimo dei triangoli di terra a cavallo del cerchio di un paese di mare (sotto MaskOverlap*2:
+        /// la maschera del paese sborda di 8 m e copre lo scalino).</summary>
+        const float LandBorderEdge = 16f;
+
+        // vertici condivisi tra i triangoli della terra (prima 3 per triangolo: 1,8 milioni, 124 MB + la fisica)
+        readonly Dictionary<Vector3, int> m_landVerts = new Dictionary<Vector3, int>();
+        int LandVertex(MeshBuilder mb, Vector3 p)
+        {
+            if (m_landVerts.TryGetValue(p, out int i)) return i;
+            i = mb.vertices.Count;
+            mb.vertices.Add(p);
+            mb.normals.Add(Vector3.up);
+            mb.uvs.Add(new Vector2(p.x, p.z) * 0.05f);
+            m_landVerts[p] = i;
+            return i;
         }
 
         void BuildLandAndSea()
@@ -651,8 +661,12 @@ namespace Salento.World
             }
             // triangoli lunghi chilometri rendono instabile la fisica: si spezzano finché ogni lato è sotto i 400 m
             var tris = PolygonUtil.Triangulate(Coast2D);
+            var coastVerts = new List<Vector3>(mb.vertices);
+            mb.Clear();
+            m_landVerts.Clear();
             for (int i = 0; i < tris.Count; i += 3)
-                AddSplit(mb, mb.vertices[tris[i]], mb.vertices[tris[i + 1]], mb.vertices[tris[i + 2]]);
+                AddSplit(mb, coastVerts[tris[i]], coastVerts[tris[i + 1]], coastVerts[tris[i + 2]]);
+            m_landVerts.Clear();
 
             var land = new GameObject("Terra");
             land.transform.SetParent(m_root, false);
@@ -660,7 +674,8 @@ namespace Salento.World
             var mesh = mb.ToMesh("Terra");
             land.AddComponent<MeshFilter>().sharedMesh = mesh;
             land.AddComponent<MeshRenderer>().sharedMaterial = Materials.TerraRossa;
-            land.AddComponent<MeshCollider>().sharedMesh = mesh;
+            Physics.BakeMesh(mesh.GetEntityId(), false);
+            MeshBatcher.AddBakedCollider(land, mesh);
 
             // bordo della costa: scogliera bassa (dà spessore alla terra vista dal mare)
             var cliff = new MeshBuilder();
