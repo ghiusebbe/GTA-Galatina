@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Jobs;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -236,7 +238,7 @@ namespace Salento.World
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             if (m_addCollider)
-                go.AddComponent<MeshCollider>().sharedMesh = mesh;
+                s_pendingColliders.Add((go, mesh));   // il collider arriva in BakePendingColliders, calcolato in parallelo
             else
                 mesh.UploadMeshData(true);   // senza collider nessuno la rilegge: via la copia in RAM, resta solo sulla GPU
         }
@@ -245,6 +247,29 @@ namespace Salento.World
         {
             foreach (var kv in m_builders)
                 FlushOne(kv.Key, kv.Value);
+        }
+
+        static readonly List<(GameObject go, Mesh mesh)> s_pendingColliders = new List<(GameObject, Mesh)>();
+
+        struct BakeJob : IJobParallelFor
+        {
+            [ReadOnly] public NativeArray<EntityId> meshIds;
+            public void Execute(int i) => Physics.BakeMesh(meshIds[i], false);
+        }
+
+        /// <summary>Aggiunge i collider di tutti i blocchi creati finora. La parte lenta (il "cooking" PhysX)
+        /// gira su tutti i core con Physics.BakeMesh; poi MeshCollider trova la mesh già pronta.
+        /// Da chiamare a fine generazione: prima di allora i blocchi non hanno collisioni.</summary>
+        public static void BakePendingColliders()
+        {
+            if (s_pendingColliders.Count == 0) return;
+            var ids = new NativeArray<EntityId>(s_pendingColliders.Count, Allocator.TempJob);
+            for (int i = 0; i < ids.Length; i++) ids[i] = s_pendingColliders[i].mesh.GetEntityId();
+            new BakeJob { meshIds = ids }.Schedule(ids.Length, 1).Complete();
+            ids.Dispose();
+            foreach (var (go, mesh) in s_pendingColliders)
+                if (go != null) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            s_pendingColliders.Clear();
         }
     }
 }

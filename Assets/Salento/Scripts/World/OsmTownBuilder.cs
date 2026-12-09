@@ -702,11 +702,26 @@ namespace Salento.World
             }
             world.TownRoadSegs.AddRange(roadSegs);
 
+            // griglie per i controlli di FreePoint; oltre questi margini si torna a controllare tutto
+            const float GridBuildingMargin = 2.5f, GridRoadMargin = 1f;
+            var buildingGrid = new CellGrid();
+            for (int i = 0; i < buildingPolys.Count; i++)
+                buildingGrid.Add(i, buildingPolys[i].min - Vector2.one * GridBuildingMargin, buildingPolys[i].max + Vector2.one * GridBuildingMargin);
+            var roadGrid = new CellGrid();
+            for (int i = 0; i < roadSegs.Count; i++)
+            {
+                var s = roadSegs[i];
+                var m = Vector2.one * (s.halfW + GridRoadMargin);
+                roadGrid.Add(i, Vector2.Min(s.a, s.b) - m, Vector2.Max(s.a, s.b) + m);
+            }
+
             bool OnAnyRoad(Vector2 p, float extraMargin)
             {
-                for (int i = 0; i < roadSegs.Count; i++)
+                var ids = extraMargin <= GridRoadMargin ? roadGrid.At(p) : null;
+                int n = ids != null ? ids.Count : roadSegs.Count;
+                for (int k = 0; k < n; k++)
                 {
-                    var s = roadSegs[i];
+                    var s = roadSegs[ids != null ? ids[k] : k];
                     float lim = s.halfW + extraMargin;
                     float minX = Mathf.Min(s.a.x, s.b.x) - lim, maxX = Mathf.Max(s.a.x, s.b.x) + lim;
                     if (p.x < minX || p.x > maxX) continue;
@@ -793,7 +808,7 @@ namespace Salento.World
                 var p2 = new Vector2(p.x, p.z);
                 return world.IsOnLand(p)
                     && !world.IsInsidePoiClearance(p2, 1.2f)
-                    && !InsideAnyBuilding(p2, buildingPolys, buildingMargin)
+                    && !InsideAnyBuilding(p2, buildingPolys, buildingMargin, buildingMargin <= GridBuildingMargin ? buildingGrid.At(p2) : null)
                     && !OnAnyRoad(p2, roadMargin);
             }
 
@@ -1068,11 +1083,36 @@ namespace Salento.World
             }
         }
 
-        static bool InsideAnyBuilding(Vector2 p, List<(Vector2 min, Vector2 max, List<Vector2> poly)> polys, float margin = 0.3f)
+        /// <summary>Griglia di celle da 32 m: ogni punto controlla solo gli edifici e le strade della sua cella,
+        /// non tutti quelli del paese (era la parte più lenta dell'arredo urbano).</summary>
+        sealed class CellGrid
         {
-            for (int i = 0; i < polys.Count; i++)
+            const float Cell = 32f;
+            static readonly List<int> s_none = new List<int>();
+            readonly Dictionary<Vector2Int, List<int>> m_cells = new Dictionary<Vector2Int, List<int>>();
+
+            public void Add(int id, Vector2 min, Vector2 max)
             {
-                var b = polys[i];
+                for (int x = Mathf.FloorToInt(min.x / Cell); x <= Mathf.FloorToInt(max.x / Cell); x++)
+                    for (int y = Mathf.FloorToInt(min.y / Cell); y <= Mathf.FloorToInt(max.y / Cell); y++)
+                    {
+                        var k = new Vector2Int(x, y);
+                        if (!m_cells.TryGetValue(k, out var l)) m_cells[k] = l = new List<int>();
+                        l.Add(id);
+                    }
+            }
+
+            public List<int> At(Vector2 p) =>
+                m_cells.TryGetValue(new Vector2Int(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell)), out var l) ? l : s_none;
+        }
+
+        /// <summary>only: indici degli edifici da controllare (dalla griglia); null = tutti.</summary>
+        static bool InsideAnyBuilding(Vector2 p, List<(Vector2 min, Vector2 max, List<Vector2> poly)> polys, float margin = 0.3f, List<int> only = null)
+        {
+            int n = only != null ? only.Count : polys.Count;
+            for (int k = 0; k < n; k++)
+            {
+                var b = polys[only != null ? only[k] : k];
                 if (p.x < b.min.x - margin || p.x > b.max.x + margin || p.y < b.min.y - margin || p.y > b.max.y + margin)
                     continue;
                 if (PolygonUtil.Contains(b.poly, p)) return true;

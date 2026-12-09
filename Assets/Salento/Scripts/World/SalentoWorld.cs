@@ -167,6 +167,9 @@ namespace Salento.World
         {
             if (IsBuilt) return;
             Instance = this;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var tempi = new System.Text.StringBuilder();
+            void Lap(string fase) { tempi.Append($" {fase} {sw.Elapsed.TotalSeconds:0.0}s"); sw.Restart(); }
 
             Data = SalentoWorldData.LoadFromResources();
             float scale = mapScaleOverride > 0 ? mapScaleOverride : Data.mapScale;
@@ -198,29 +201,37 @@ namespace Salento.World
                     m_masks.Add(new TownLandMask(m_townCenters[t.id], osm));
             }
 
+            Lap("dati+OSM");
             ResolvePois();
             BuildLandAndSea();
             BuildTownLandPatches();
             BuildRoads();
+            Lap("terra+strade");
 
             var buildings = new MeshBatcher(m_root, "Edifici", true);
             var props = new MeshBatcher(m_root, "Dettagli", false);
 
             foreach (var t in Data.towns)
                 TownGenerator.Build(this, t, m_townCenters[t.id], buildings, props, Materials, Hash(t.id));
+            Lap("paesi");
 
             foreach (var poi in Data.pois)
                 if (!string.IsNullOrEmpty(poi.landmark) || HasLandmarkPrefab(poi.id))   // anche i luoghi senza segnaposto, se hanno un modello
                     LandmarkBuilder.Build(this, poi, m_poiPositions[poi.id], m_poiRotations[poi.id], buildings, props, Materials);
 
+            Lap("monumenti");
             CountrysideGenerator.Build(this, buildings, props, Materials, m_rng, oliveGroves, deadOliveRatio);
+            Lap("campagna");
             BillboardGenerator.Build(this, buildings, Materials);
 
             buildings.Flush();
             props.Flush();
+            Lap("cartelloni+mesh");
+            MeshBatcher.BakePendingColliders();
+            Lap("collider");
 
             IsBuilt = true;
-            Debug.Log($"[Salento] Mappa '{Data.name}' generata: {Data.towns.Count} paesi, {Data.roads.Count} strade, {Data.pois.Count} luoghi, scala {scale}");
+            Debug.Log($"[Salento] Mappa '{Data.name}' generata: {Data.towns.Count} paesi, {Data.roads.Count} strade, {Data.pois.Count} luoghi, scala {scale}; tempi:{tempi}");
         }
 
         void ResolvePois()
@@ -568,14 +579,66 @@ namespace Salento.World
 
         // ------------------------------------------------------------------ utilità per i generatori
 
+        // segmenti delle strade extraurbane in celle da 200 m: la distanza si cerca ad anelli attorno al punto
+        // invece che su tutti i segmenti (era ~90 µs a chiamata, decine di migliaia di chiamate per gli uliveti)
+        const float RoadCell = 200f;
+        Dictionary<Vector2Int, List<(Vector2 a, Vector2 b, RoadData road)>> m_roadGrid;
+        int m_roadGridCount = -1;
+        Vector2Int m_roadGridMin, m_roadGridMax;
+        float m_roadMaxHalfWidth;
+
+        static Vector2Int RoadCellOf(Vector2 p) => new Vector2Int(Mathf.FloorToInt(p.x / RoadCell), Mathf.FloorToInt(p.y / RoadCell));
+
+        void BuildRoadGrid()
+        {
+            m_roadGrid = new Dictionary<Vector2Int, List<(Vector2, Vector2, RoadData)>>();
+            m_roadGridCount = Roads2D.Count;
+            m_roadGridMin = new Vector2Int(int.MaxValue, int.MaxValue);
+            m_roadGridMax = new Vector2Int(int.MinValue, int.MinValue);
+            m_roadMaxHalfWidth = 0f;
+            foreach (var (road, line) in Roads2D)
+            {
+                m_roadMaxHalfWidth = Mathf.Max(m_roadMaxHalfWidth, road.width * 0.5f);
+                for (int i = 0; i < line.Count - 1; i++)
+                {
+                    Vector2Int c0 = RoadCellOf(Vector2.Min(line[i], line[i + 1])), c1 = RoadCellOf(Vector2.Max(line[i], line[i + 1]));
+                    m_roadGridMin = Vector2Int.Min(m_roadGridMin, c0);
+                    m_roadGridMax = Vector2Int.Max(m_roadGridMax, c1);
+                    for (int x = c0.x; x <= c1.x; x++)
+                        for (int y = c0.y; y <= c1.y; y++)
+                        {
+                            var k = new Vector2Int(x, y);
+                            if (!m_roadGrid.TryGetValue(k, out var l)) m_roadGrid[k] = l = new List<(Vector2, Vector2, RoadData)>();
+                            l.Add((line[i], line[i + 1], road));
+                        }
+                }
+            }
+        }
+
         public float DistanceToNearestRoad(Vector2 p, out RoadData road)
         {
+            if (m_roadGrid == null || m_roadGridCount != Roads2D.Count) BuildRoadGrid();
             float best = float.MaxValue;
             road = null;
-            foreach (var entry in Roads2D)
+            if (m_roadGrid.Count == 0) return best;
+            var c = RoadCellOf(p);
+            // anelli fino a coprire tutta la griglia
+            int maxRing = Mathf.Max(Mathf.Max(Mathf.Abs(c.x - m_roadGridMin.x), Mathf.Abs(c.x - m_roadGridMax.x)),
+                                    Mathf.Max(Mathf.Abs(c.y - m_roadGridMin.y), Mathf.Abs(c.y - m_roadGridMax.y)));
+            for (int ring = 0; ring <= maxRing; ring++)
             {
-                float d = PolygonUtil.DistanceToPolyline(entry.line, p) - entry.road.width * 0.5f;
-                if (d < best) { best = d; road = entry.road; }
+                // ogni cella dell'anello dista almeno (ring - 1) celle dal punto: oltre, niente può essere più vicino
+                if (best + m_roadMaxHalfWidth <= (ring - 1) * RoadCell) break;
+                for (int dx = -ring; dx <= ring; dx++)
+                    for (int dy = -ring; dy <= ring; dy += (dx == -ring || dx == ring || ring == 0) ? 1 : 2 * ring)   // solo il bordo
+                    {
+                        if (!m_roadGrid.TryGetValue(new Vector2Int(c.x + dx, c.y + dy), out var segs)) continue;
+                        foreach (var s in segs)
+                        {
+                            float d = (PolygonUtil.ClosestPointOnSegment(s.a, s.b, p) - p).magnitude - s.road.width * 0.5f;
+                            if (d < best) { best = d; road = s.road; }
+                        }
+                    }
             }
             return best;
         }
