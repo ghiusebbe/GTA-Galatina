@@ -3,7 +3,9 @@
 *Titolo di lavoro.* Un gioco open-world ambientato nel **Salento**, con una storia salentina che parte da **Galatina**,
 nato sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) (licenza MIT) e ora con un nucleo di gioco tutto suo.
 
-![Anteprima della mappa](Docs/Salento/mappa_anteprima.png)
+![La mappa del gioco](Docs/Salento/mappa_gioco.png)
+
+*La mappa come si vede in gioco (Tab): vie, piazze, parchi ed edifici veri di 20 paesi, statali e provinciali. Ingrandimento della zona di Galatina, Soleto e Cutrofiano: [mappa_centro.png](Docs/Salento/mappa_centro.png). Schema con i luoghi delle missioni: [mappa_anteprima.png](Docs/Salento/mappa_anteprima.png).*
 
 ## Cosa c'è
 
@@ -92,7 +94,7 @@ Assets/Salento/
   Scripts/Editor/     menu "Salento" in Unity
 Tools/
   validate_salento.py   controlla mappa e missioni
-  preview_map.py        disegna Docs/Salento/mappa_anteprima.png
+  preview_map.py        disegna lo schema Docs/Salento/mappa_anteprima.png (paesi e luoghi delle missioni)
   osm_download.py       scarica un'area da OpenStreetMap
   osm_to_salento.py     la converte per il gioco (+ case generate dove mancano)
   preview_town.py       disegna la pianta di un paese importato
