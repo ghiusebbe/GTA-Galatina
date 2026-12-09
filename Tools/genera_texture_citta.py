@@ -432,6 +432,57 @@ def tinta(colore, rng):
     return _bg
 
 
+def frattale(H, W, rng, base=4, ottave=6, persistenza=0.55):
+    """Rumore frattale periodico (fbm): somma di ottave sempre più fini, -1..1 circa. Dà bordi frastagliati e
+    'filigrane' come le macchie vere, non le chiazze tonde del rumore semplice."""
+    tot = np.zeros((H, W), dtype=np.float32)
+    amp, norm = 1.0, 0.0
+    gh = max(2, round(base * H / W)) if W >= H else base
+    gw = base if W >= H else max(2, round(base * W / H))
+    for _ in range(ottave):
+        tot += amp * seamless_noise(H, W, min(gh, H), min(gw, W), rng)
+        norm += amp
+        amp *= persistenza
+        gh, gw = gh * 2, gw * 2
+    return tot / norm * 1.6
+
+
+def venature(H, W, rng, base=6):
+    """Filigrana di venature sottili (rumore 'a creste'): sporco che segue le microfessure dell'intonaco."""
+    n = frattale(H, W, rng, base, 5, 0.5)
+    return np.clip(1.0 - np.abs(n) * 6.0, 0, 1) ** 3
+
+
+def bolle(img, rng, H, W, xx, yy, piatto, zone, quante, grandi):
+    """Intonaco che si gonfia per l'umidità e si sfoglia: in ogni zona un gruppo di bolle storte che si fondono.
+    Dove è già caduto resta una scaglia frastagliata sul tufo; attorno l'intonaco ancora gonfio (luce sopra,
+    ombra sotto) e qualche bolla intatta."""
+    buchi = np.zeros((H, W), dtype=bool)
+    gonfio = np.zeros((H, W), dtype=np.float32)
+    frast = frattale(H, W, rng, 10, 5, 0.65)
+    for _ in range(quante):
+        zx, zy = zone[int(rng.integers(len(zone)))]
+        gx = rng.uniform(0, W) if zx is None else zx + rng.normal(0, 25)
+        gy = rng.uniform(H * 0.1, H * 0.9) if zy is None else zy - abs(rng.normal(0, 18))
+        for _ in range(int(rng.integers(2, 6))):
+            cx, cy = gx + rng.normal(0, 10), gy + rng.normal(0, 6)
+            rx = rng.uniform(4, 12) * (1.7 if rng.random() < grandi else 1.0)
+            ry = rx * rng.uniform(0.35, 0.8)                  # le scaglie si allungano in orizzontale
+            sl = (slice(max(0, int(cy - 2.5 * ry)), min(H, int(cy + 2.5 * ry) + 1)), slice(max(0, int(cx - 2.5 * rx)), min(W, int(cx + 2.5 * rx) + 1)))
+            if sl[0].start >= sl[0].stop or sl[1].start >= sl[1].stop:
+                continue
+            d = np.sqrt(((xx[sl] - cx) / rx) ** 2 + ((yy[sl] - cy) / ry) ** 2) + 0.7 * frast[sl]
+            gonfio[sl] = np.maximum(gonfio[sl], np.clip(1.6 - d, 0, 1))
+            if rng.random() < 0.35 + 0.35 * grandi:
+                buchi[sl] |= (d < 0.75) & piatto[sl]
+    # rilievo dell'intonaco gonfio: gradiente verticale del gonfiore (y cresce verso l'alto)
+    gy_, _ = np.gradient(gonfio)
+    k = (piatto & ~buchi)
+    img[k] *= (1.0 + np.clip(gy_[k] * 0.9, -0.12, 0.12))[:, None]
+    img[k] *= (1.0 - 0.04 * gonfio[k])[:, None]
+    return buchi
+
+
 def muratura(H, W, rng, alto=17, lungo=34):
     """Muro in conci di tufo (50x25 cm) a corsi sfalsati con la malta: quello che c'è sotto l'intonaco.
     Ripetibile in orizzontale (W multiplo di 'lungo')."""
@@ -483,8 +534,8 @@ def scrosta(img, buco, rng):
 def muffa(img, rng, dove, forza):
     """Muffa e alghe: verde scuro / nero a chiazze dove la maschera 'dove' (0..1) lo permette."""
     H, W, _ = img.shape
-    n = seamless_noise(H, W, max(2, H // 24), max(2, W // 24), rng) * 0.7 + seamless_noise(H, W, max(3, H // 12), max(3, W // 12), rng) * 0.3
-    k = np.clip((n + 0.2) * 1.4, 0, 1) ** 1.5 * dove * forza
+    n = frattale(H, W, rng, 6, 6, 0.62)
+    k = np.clip((n + 0.1) * 1.6, 0, 1) ** 1.3 * dove * forza
     col = np.array((0.42, 0.46, 0.36), dtype=np.float32)          # verde muschio scuro
     nero = np.array((0.30, 0.31, 0.29), dtype=np.float32)
     t = np.clip(seamless_noise(H, W, max(2, H // 40), max(2, W // 40), rng) + 0.5, 0, 1)[..., None]
@@ -527,8 +578,11 @@ def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None, vecchio=Fa
     piatto0 = np.abs(img - np.median(img.reshape(-1, 3), axis=0)).sum(axis=-1) < 0.25   # intonaco, non infissi
     punti_crepe = [(x0, y) for x0, x1, y in COLATURE] + [(x1, y) for x0, x1, y in COLATURE]
     # macchie larghe e grana di sporco
-    m = seamless_noise(H, W, max(2, H // 96), 6, rng) * 0.6 + seamless_noise(H, W, max(4, H // 20), 24, rng) * 0.4
-    img *= (1.0 - 0.06 * np.clip(m + 0.4, 0, 1.4))[..., None]
+    m = frattale(H, W, rng, 3, 7, 0.6)
+    img *= (1.0 - 0.07 * np.clip(m + 0.3, 0, 1.4))[..., None]
+    # filigrana: venature di sporco nelle microfessure, più fitte in basso dove l'acqua schizza
+    vena = venature(H, W, rng) * (0.5 + 0.5 * np.clip(1 - yy / H, 0, 1))
+    img *= (1.0 - (0.08 if storico else 0.04) * vena)[..., None]
     # colature: righe verticali morbide sotto ogni sporgenza, più scure in alto
     sporgenze = list(COLATURE)
     COLATURE.clear()
@@ -552,8 +606,8 @@ def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None, vecchio=Fa
         # umidità di risalita: fascia scura e un po' verdastra fino a ~1 m, con il bordo ondulato e il salnitro chiaro
         alto = 110 if vecchio else 66
         bordo = alto + (18 if vecchio else 10) * seamless_noise(1, W, 1, 5, rng)[0] + 5 * seamless_noise(1, W, 1, 23, rng)[0]
-        sotto = np.clip((bordo[None, :] - yy) / 30.0, 0, 1) ** 0.8
-        macchia = 0.8 + 0.2 * seamless_noise(H, W, max(2, H // 32), 20, rng)
+        sotto = np.clip((bordo[None, :] + 14 * frattale(H, W, rng, 6, 5, 0.6) - yy) / 22.0, 0, 1) ** 0.8
+        macchia = 0.8 + 0.2 * frattale(H, W, rng, 8, 5, 0.6)
         umido = np.array((0.76, 0.75, 0.68) if vecchio else (0.86, 0.85, 0.79), dtype=np.float32)
         muro = np.abs(img - np.median(img.reshape(-1, 3), axis=0)).sum(axis=-1) < 0.35   # non sporca porte e serrande
         k = (sotto * muro)[..., None]
@@ -579,16 +633,12 @@ def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None, vecchio=Fa
             orlo = (r >= 1.0) & (r < 1.12) & piatto
             img[orlo] = np.minimum(img[orlo] * 1.1, 1)          # bordo della pellicola sollevata
     if storico:
-        # intonaco caduto: chiazze dove si vedono i conci di tufo (solo sull'intonaco, non su porte e finestre)
-        n_buchi = {0: (1, 4), 1: (4, 8), 2: (7, 12)}[grado]
-        k = {0: 1.0, 1: 1.8, 2: 2.6}[grado]
-        buchi = np.zeros((H, W), dtype=bool)
-        for _ in range(int(rng.integers(*n_buchi))):
-            cx = rng.uniform(0, W)
-            cy = rng.uniform(H * 0.05, H * 0.6) if (grado == 2 and rng.random() < 0.5) else rng.uniform(H * 0.1, H * 0.9)
-            rx, ry = rng.uniform(14, 40) * k, rng.uniform(8, 22) * k
-            r = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 + 0.45 * seamless_noise(H, W, max(2, H // 16), 32, rng)
-            buchi |= r < 1.0
+        # intonaco caduto a bolle: dove c'è umidità (base, sotto davanzali e marcapiano) e qualche punto a caso
+        zone = [(None, None)] + [((x0 + x1) / 2, y) for x0, x1, y in sporgenze]
+        if terra:
+            zone += [(None, 70.0)] * 3
+        quante = int(rng.integers(*{0: (2, 4), 1: (5, 9), 2: (10, 16)}[grado]))
+        buchi = bolle(img, rng, H, W, xx, yy, piatto, zone, quante, (0.05, 0.15, 0.35)[grado])
         scrosta(img, buchi & piatto, rng)
     if storico or grado >= 1:
         # crepe dagli spigoli di davanzali e balconi
@@ -598,8 +648,9 @@ def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None, vecchio=Fa
     if terra:
         dove = np.maximum(dove, np.clip(1 - yy / (140 if vecchio else 80), 0, 1))
     for x0, x1, y in sporgenze:
-        dove[max(0, int(y) - 40):max(0, int(y)), max(0, int(x0)):int(x1)] = np.maximum(
-            dove[max(0, int(y) - 40):max(0, int(y)), max(0, int(x0)):int(x1)], 0.5)
+        cx, hw = (x0 + x1) / 2, (x1 - x0) / 2 + 6
+        sfuma = np.exp(-np.maximum(np.abs(xx - cx) - hw * 0.6, 0) / (hw * 0.3 + 1)) * np.clip(1 - (y - yy) / 45, 0, 1) * (yy < y)
+        dove = np.maximum(dove, 0.55 * sfuma)
     if cima:
         dove = np.maximum(dove, np.clip((yy - (H - 70)) / 70, 0, 1))
     if storico or grado >= 1:
