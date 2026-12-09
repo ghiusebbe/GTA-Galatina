@@ -185,7 +185,8 @@ namespace Salento.World
             m_interno = Mathf.MoveTowards(m_interno, dentro ? 1f : 0f, Time.deltaTime * 2f);
 
             float outdoorFlash = m_lightningFlash * (1f - m_interno);
-            float baseIntensity = Mathf.Lerp(0.14f, 1.15f, day) * sunMult + outdoorFlash * 1.35f;
+            // 0.95 + ambiente 0.42: con 1.15 + 0.55 (spazio colore Gamma) pavimenti chiari e piazze al sole si bruciavano in bianco
+            float baseIntensity = Mathf.Lerp(0.14f, 0.95f, day) * sunMult + outdoorFlash * 1.35f;
             sun.intensity = baseIntensity * Mathf.Lerp(1f, 0.12f, m_interno);
             sun.shadows = sun.intensity > 0.22f ? LightShadows.Soft : LightShadows.None;
 
@@ -200,7 +201,7 @@ namespace Salento.World
             sunCol = Color.Lerp(sunCol, Color.white, outdoorFlash * 0.85f);
             sun.color = sunCol;
 
-            Color amb = Color.Lerp(new Color(0.09f, 0.11f, 0.19f), new Color(0.55f, 0.52f, 0.50f), day);
+            Color amb = Color.Lerp(new Color(0.09f, 0.11f, 0.19f), new Color(0.42f, 0.40f, 0.39f), day);
             amb = Color.Lerp(amb, new Color(0.42f, 0.44f, 0.48f), cloudy * 0.45f);
             amb = Color.Lerp(amb, new Color(0.22f, 0.25f, 0.32f), storm * 0.65f);
             amb += Color.white * (outdoorFlash * 0.30f);
