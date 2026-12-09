@@ -938,6 +938,193 @@
    0.18
   ]
  },
+ "kit_finestra_00b0f555": {
+  "t": "finestra",
+  "h": 144,
+  "hw": 36,
+  "col": [
+   0.4,
+   0.28,
+   0.18
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false
+ },
+ "kit_finestra_2403bf87": {
+  "t": "finestra",
+  "h": 144,
+  "hw": 36,
+  "col": [
+   0.4,
+   0.28,
+   0.18
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false
+ },
+ "kit_portone_b6b05865": {
+  "t": "portone",
+  "h": 198,
+  "hw": 44,
+  "col": [
+   0.41,
+   0.29,
+   0.18
+  ]
+ },
+ "kit_portone_5b8aa78a": {
+  "t": "portone",
+  "h": 198,
+  "hw": 44,
+  "col": [
+   0.43,
+   0.3,
+   0.19
+  ]
+ },
+ "kit_finestra_547f0fb5": {
+  "t": "finestra",
+  "h": 144,
+  "hw": 36,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": true,
+  "grata": false
+ },
+ "kit_finestra_7f85382d": {
+  "t": "finestra",
+  "h": 144,
+  "hw": 36,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": true,
+  "grata": false
+ },
+ "kit_portone_rett_b68bc18c": {
+  "t": "portone_rett",
+  "h": 196,
+  "hw": 44,
+  "col": [
+   0.45,
+   0.32,
+   0.2
+  ]
+ },
+ "kit_portone_b2ddcd16": {
+  "t": "portone",
+  "h": 198,
+  "hw": 44,
+  "col": [
+   0.46,
+   0.32,
+   0.2
+  ]
+ },
+ "kit_portone_rett_07a2feaf": {
+  "t": "portone_rett",
+  "h": 196,
+  "hw": 44,
+  "col": [
+   0.46,
+   0.32,
+   0.2
+  ]
+ },
+ "kit_portone_2b0f89b0": {
+  "t": "portone",
+  "h": 198,
+  "hw": 44,
+  "col": [
+   0.48,
+   0.33,
+   0.21
+  ]
+ },
+ "kit_portone_c0e08932": {
+  "t": "portone",
+  "h": 198,
+  "hw": 44,
+  "col": [
+   0.45,
+   0.31,
+   0.2
+  ]
+ },
+ "kit_finestra_4e5b2d0d": {
+  "t": "finestra",
+  "h": 144,
+  "hw": 36,
+  "col": [
+   0.42,
+   0.16,
+   0.14
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false
+ },
+ "kit_finestra_4f94f3f2": {
+  "t": "finestra",
+  "h": 144,
+  "hw": 36,
+  "col": [
+   0.42,
+   0.16,
+   0.14
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false
+ },
+ "kit_finestra_99d7113e": {
+  "t": "finestra",
+  "h": 144,
+  "hw": 36,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": false,
+  "arco": true,
+  "grata": false
+ },
+ "kit_finestra_942cccb3": {
+  "t": "finestra",
+  "h": 144,
+  "hw": 36,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": true,
+  "arco": true,
+  "grata": false
+ },
+ "kit_finestra_fa26bc2f": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 36,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": true,
+  "arco": true,
+  "grata": false
+ },
  "kit_moderna_91596bf1": {
   "t": "moderna",
   "h": 196,

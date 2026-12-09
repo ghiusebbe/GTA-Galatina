@@ -1373,6 +1373,770 @@
 ]
 },
 {
+"id": "s15",
+"storico": true,
+"intonaco": "intonaco_calce",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_00b0f555",
+"u": 0.25,
+"v": 0.2578
+},
+{
+"k": "kit_finestra_2403bf87",
+"u": 0.75,
+"v": 0.2578
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_9128d4ba",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_888f4c30",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_f4563698",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_49bf38da",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_b1308c57",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_7681d557",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_b6b05865",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_e75a7c2c",
+"u": 0.75,
+"v": 0.3203
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_5b8aa78a",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_e75a7c2c",
+"u": 0.75,
+"v": 0.3203
+}
+]
+},
+{
+"id": "s16",
+"storico": true,
+"intonaco": "intonaco_ocra",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_547f0fb5",
+"u": 0.25,
+"v": 0.2578
+},
+{
+"k": "kit_finestra_7f85382d",
+"u": 0.75,
+"v": 0.2578
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_59974a3c",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_411d1cab",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_a0ce131a",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_37d5ed46",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_8c040668",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_27caf040",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_rett_b68bc18c",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_70a96fa8",
+"u": 0.75,
+"v": 0.3203
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_rett_9f4760ac",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_70a96fa8",
+"u": 0.75,
+"v": 0.3203
+}
+]
+},
+{
+"id": "s17",
+"storico": true,
+"intonaco": "intonaco_rosa",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_0fe2df6e",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_0fe2df6e",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_2e68b7be",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_75f149cc",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_3fabddc0",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_0fe2df6e",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_7e4d500a",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_e0ab2058",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_7450b623",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_903e82b8",
+"u": 0.75,
+"v": 0.3203
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_b2ddcd16",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_903e82b8",
+"u": 0.75,
+"v": 0.3203
+}
+]
+},
+{
+"id": "s18",
+"storico": true,
+"intonaco": "intonaco_muratura",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_00b0f555",
+"u": 0.25,
+"v": 0.2578
+},
+{
+"k": "kit_finestra_2403bf87",
+"u": 0.75,
+"v": 0.2578
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_77d490f2",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_f4563698",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_888f4c30",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_49bf38da",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_b1308c57",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_7681d557",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_rett_d2053798",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_e75a7c2c",
+"u": 0.75,
+"v": 0.3203
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_rett_07a2feaf",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_e75a7c2c",
+"u": 0.75,
+"v": 0.3203
+}
+]
+},
+{
+"id": "s19",
+"storico": true,
+"intonaco": "intonaco_panna",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_37d5ed46",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.25,
+"v": 0.0547
+},
+{
+"k": "kit_finestra_37d5ed46",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_50d38b47",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_a0ce131a",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_411d1cab",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_37d5ed46",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_8c040668",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_27caf040",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_e114fea2",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_70a96fa8",
+"u": 0.75,
+"v": 0.3203
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_b2ddcd16",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_70a96fa8",
+"u": 0.75,
+"v": 0.3203
+}
+]
+},
+{
+"id": "s20",
+"storico": true,
+"intonaco": "intonaco_giallo",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_00b0f555",
+"u": 0.25,
+"v": 0.2578
+},
+{
+"k": "kit_finestra_2403bf87",
+"u": 0.75,
+"v": 0.2578
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_9128d4ba",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_888f4c30",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_f4563698",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_49bf38da",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_b1308c57",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_7681d557",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_2b0f89b0",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_e75a7c2c",
+"u": 0.75,
+"v": 0.3203
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_c0e08932",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_e75a7c2c",
+"u": 0.75,
+"v": 0.3203
+}
+]
+},
+{
+"id": "s21",
+"storico": true,
+"intonaco": "intonaco_celeste",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_4e5b2d0d",
+"u": 0.25,
+"v": 0.2578
+},
+{
+"k": "kit_finestra_4f94f3f2",
+"u": 0.75,
+"v": 0.2578
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_cacb3f08",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_43a8a98e",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_f9442f25",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_cdf27088",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_03ed9937",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_c4edbc6f",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_rett_07a2feaf",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_32586e45",
+"u": 0.75,
+"v": 0.3203
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_rett_9f4760ac",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_32586e45",
+"u": 0.75,
+"v": 0.3203
+}
+]
+},
+{
+"id": "s22",
+"storico": true,
+"intonaco": "intonaco_muratura",
+"vecchio": true,
+"su": [
+{
+"e": [
+{
+"k": "kit_finestra_99d7113e",
+"u": 0.25,
+"v": 0.2578
+},
+{
+"k": "kit_finestra_942cccb3",
+"u": 0.75,
+"v": 0.2578
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_fa26bc2f",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_fa2798a6",
+"u": 0.75,
+"v": 0.2422
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_510af373",
+"u": 0.25,
+"v": 0.2422
+},
+{
+"k": "kit_finestra_9920d89c",
+"u": 0.75,
+"v": 0.0547
+},
+{
+"k": "kit_balcone_36061ef4",
+"u": 0.75,
+"v": 0.0547
+}
+]
+},
+{
+"e": [
+{
+"k": "kit_finestra_c19928ea",
+"u": 0.25,
+"v": 0.3594
+},
+{
+"k": "kit_finestra_bfdf6d2b",
+"u": 0.75,
+"v": 0.3594
+}
+]
+}
+],
+"pt": [
+{
+"k": "kit_portone_80631132",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_1cfbb95a",
+"u": 0.75,
+"v": 0.3203
+}
+],
+"pt_v": [
+{
+"k": "kit_portone_2369697c",
+"u": 0.25,
+"v": 0.0
+},
+{
+"k": "kit_finestra_1cfbb95a",
+"u": 0.75,
+"v": 0.3203
+}
+]
+},
+{
 "id": "r1",
 "storico": false,
 "intonaco": "intonaco_calce",
