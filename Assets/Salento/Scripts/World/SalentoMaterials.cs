@@ -97,13 +97,13 @@ namespace Salento.World
             : Get("asfalto", Color.white, 0.2f, NoiseTexture("asfalto", C(58, 58, 60), C(44, 44, 46), 30f));
         public Material Sterrato => Get("sterrato", C(176, 140, 100));
         public Material Basolato => LoadTex("basolato") != null
-            ? Get("basolato", new Color(0.84f, 0.81f, 0.75f), 0.08f, LoadTex("basolato"))
+            ? Get("basolato", Color.white, 0.12f, LoadTex("basolato"))
             : Get("basolato", Color.white, 0.12f, NoiseTexture("basolato", C(190, 174, 146), C(166, 150, 122), 18f));
         public Material Prato => LoadTex("prato") != null
             ? Get("prato", Color.white, 0.05f, LoadTex("prato"))
             : Get("prato", Color.white, 0.05f, NoiseTexture("prato", C(112, 128, 70), C(90, 105, 55), 20f));
         public Material Pietrisco => Get("pietrisco", C(130, 122, 112));
-        public Material Cordolo => Get("cordolo", C(196, 192, 182));     // cordoli dei marciapiedi in pietra chiara
+        public Material Cordolo => Textured("cordolo", "cordolo", C(196, 192, 182), 0.06f);     // cordoli dei marciapiedi in pietra chiara
         public Material Mare => Get("mare", C(18, 120, 150), 0.9f, null, 0.85f);
         public Material Fondale => Get("fondale", C(200, 190, 150));
         public Material Calce => Textured("calce", "intonaco_calce", C(240, 236, 226), 0.06f);
@@ -123,7 +123,7 @@ namespace Salento.World
             return Get(name + "_tex", new Color(l, l, l), 0.05f, tex);
         }
         public Material Lastrico => LoadTex("lastrico") != null
-            ? Get("lastrico", new Color(0.76f, 0.74f, 0.70f), 0.06f, LoadTex("lastrico"))
+            ? Get("lastrico", Color.white, 0.06f, LoadTex("lastrico"))
             : Get("lastrico", C(168, 164, 156), 0.06f);
         public Material Infisso => Get("infisso", C(60, 100, 90));       // porte e persiane verdi
         public Material Tenda => Get("tenda", C(168, 48, 42));           // tende dei negozi (bordeaux)

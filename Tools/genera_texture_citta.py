@@ -916,10 +916,11 @@ def facciata_storica(st, seed):
             elif palazzo and fascia == 1:
                 draw_window(sub, cx, 62, 204, 34, sh, open_shutters=aperta,
                             timpano="curvo" if st["timpano"] == "tri" else "tri")
-            elif fascia == 0 and i == 1 or (fascia == 2 and i == 0 and palazzo):
+            elif fascia == 0 and i == 0:
+                # come nelle case vere: un solo balcone, al primo piano e sopra il portone
                 draw_window(sub, cx, 14, 214, 34, sh, open_shutters=True, cornice=corn)
                 draw_railing(sub, cx, 14, 34)
-            elif not palazzo and fascia >= 1 and i == (fascia % 2) and rng.random() < 0.45:
+            elif not palazzo and fascia >= 1 and i == 1 and rng.random() < 0.3:
                 draw_murata(sub, cx, 62, 196, 32)
             else:
                 draw_window(sub, cx, 62, 204, 34, sh, open_shutters=aperta, cornice=corn,
@@ -940,7 +941,7 @@ def facciata_recente(stile, seed):
         mult_rect(sub, 0, 256 - 14, 512, 256 - 10, 0.85)
         for i, cx in enumerate((128, 384)):
             frac = (0.3, 0.6, 0.15, 0.9, 0.45, 0.05)[(i + 2 * meta + seed) % 6]
-            if (meta == 0 and i == 0) or (meta == 2 and i == 1):
+            if i == 0:   # condominio: balconi in colonna a ogni piano, sopra il garage
                 draw_modern_window(sub, cx, 10, 206, 40, telaio, tap, frac)   # portafinestra sul balcone
                 draw_railing(sub, cx, 10, 40)
             else:
@@ -1068,9 +1069,125 @@ def varianti():
     print(f"Varianti facciate: {len(stili)} stili, {len(KIT)} pezzi del kit")
 
 
+def _righe(rng, W, lmin, lmax):
+    """Lunghezze casuali che sommano esattamente a W (riga di lastre ripetibile in orizzontale)."""
+    out = []
+    while sum(out) < W:
+        out.append(int(rng.integers(lmin, lmax + 1)))
+    out[-1] -= sum(out) - W
+    if out[-1] < lmin // 2 and len(out) > 1:
+        out[-2] += out.pop()
+    return out
+
+
+def chianche(N=512, riga=32, seed=11):
+    """Chianche del centro storico (pietra di Cursi / leccese): file da ~40 cm di lastre lunghe 45-90 cm,
+    sfalsate, ognuna col suo tono, consumate e lucidate dal passaggio, fughe sporche, qualche spigolo rotto
+    e qualche lastra crepata. 512 px = 6.25 m (UV mondo 0.16)."""
+    rng = np.random.default_rng(seed)
+    img = np.ones((N, N, 3), dtype=np.float32) * np.array((0.74, 0.72, 0.66), dtype=np.float32)
+    grana = frattale(N, N, rng, 16, 5, 0.55)
+    macchie = frattale(N, N, rng, 3, 6, 0.6)
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    for r in range(N // riga):
+        y0 = r * riga
+        x = int(rng.integers(0, 60))
+        for l in _righe(rng, N, 48, 96):
+            tono = np.array((0.75, 0.73, 0.67), dtype=np.float32) * rng.uniform(0.91, 1.04)
+            tono = tono * np.array((1, 1, rng.uniform(0.96, 1.03)), dtype=np.float32)
+            xs = np.arange(x, x + l) % N
+            blk = img[y0:y0 + riga][:, xs]
+            # bordi della lastra più scuri, centro lucidato più chiaro
+            ly, lx = np.mgrid[0:riga, 0:l].astype(np.float32)
+            d = np.minimum(np.minimum(lx, l - 1 - lx), np.minimum(ly, riga - 1 - ly))
+            lucido = np.clip(d / 6.0, 0, 1)
+            blk[:] = tono * (0.84 + 0.2 * lucido)[..., None]
+            if rng.random() < 0.08:                                   # spigolo rotto
+                cx_, cy_ = (0 if rng.random() < 0.5 else l - 1), (0 if rng.random() < 0.5 else riga - 1)
+                rotto = (lx - cx_) ** 2 + (ly - cy_) ** 2 < rng.uniform(16, 60)
+                blk[rotto] *= 0.62
+            if rng.random() < 0.04:                                   # crepa in diagonale
+                t = np.linspace(0, 1, 60)
+                cxs = (t * l + 3 * np.sin(t * 9)).astype(int).clip(0, l - 1)
+                cys = (t * riga * rng.uniform(0.3, 1)).astype(int).clip(0, riga - 1)
+                blk[cys, cxs] *= 0.55
+            img[y0:y0 + riga, xs] = blk
+            img[y0:y0 + riga, xs[:1]] = (0.40, 0.38, 0.34)            # fuga verticale
+            x += l
+        img[y0:y0 + 1] = (0.40, 0.38, 0.34)                           # fuga orizzontale
+    img *= (1 + 0.09 * grana)[..., None]
+    img *= (1 - 0.10 * np.clip(macchie, 0, 1))[..., None]              # sporco e umido a chiazze larghe
+    # macchie scure (olio, gomme) qua e là
+    for _ in range(18):
+        cx_, cy_, rr = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(2, 7)
+        m = ((xx - cx_) ** 2 + (yy - cy_) ** 2) < rr * rr
+        img[m] *= rng.uniform(0.7, 0.88)
+    return np.clip(img, 0, 1)
+
+
+def mattonelle(N=512, lato=32, seed=12):
+    """Marciapiede dei quartieri: mattonelle di cemento (graniglia) da ~40 cm, grigio caldo, con fughe sottili,
+    qualche mattonella rifatta di un altro tono, crepe, gomme da masticare e macchie. 512 px = 6.25 m."""
+    rng = np.random.default_rng(seed)
+    n = N // lato
+    base = np.array((0.68, 0.67, 0.63), dtype=np.float32)
+    img = np.zeros((N, N, 3), dtype=np.float32)
+    for i in range(n):
+        for j in range(n):
+            t = base * rng.uniform(0.94, 1.04)
+            if rng.random() < 0.05:
+                t = t * np.array((1.06, 1.03, 0.95)) if rng.random() < 0.5 else t * 0.86   # mattonella rifatta
+            img[i * lato:(i + 1) * lato, j * lato:(j + 1) * lato] = t
+            if rng.random() < 0.06:
+                cy_ = i * lato + int(rng.integers(4, lato - 4))
+                img[cy_:cy_ + 1, j * lato:(j + 1) * lato] *= 0.6
+    # graniglia: puntini chiari e scuri
+    pun = rng.random((N, N))
+    img[pun < 0.05] *= 0.82
+    img[pun > 0.96] = np.minimum(img[pun > 0.96] * 1.15, 1)
+    for k in range(n):
+        img[k * lato:k * lato + 1] *= 0.62
+        img[:, k * lato:k * lato + 1] *= 0.62
+        img[k * lato + 1:k * lato + 2] *= 1.06
+        img[:, k * lato + 1:k * lato + 2] *= 1.06
+    img *= (1 + 0.06 * frattale(N, N, rng, 12, 5, 0.55))[..., None]
+    img *= (1 - 0.12 * np.clip(frattale(N, N, rng, 3, 6, 0.6), 0, 1))[..., None]
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    for _ in range(40):                                                   # gomme e macchie
+        cx_, cy_, rr = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(1, 3) if rng.random() < 0.7 else rng.uniform(4, 10)
+        m = ((xx - cx_) ** 2 + (yy - cy_) ** 2) < rr * rr
+        img[m] *= rng.uniform(0.55, 0.85)
+    return np.clip(img, 0, 1)
+
+
+def cordolo(N=256, seed=13):
+    """Cordolo in pietra di Trani: un blocco per metro (u 0..1 = 1 m), fronte alto 15 cm (v 0..0.15 = 38 px):
+    sporco in basso dove batte l'asfalto, spigolo in alto consumato e chiaro, scheggiature."""
+    rng = np.random.default_rng(seed)
+    img = np.ones((N, N, 3), dtype=np.float32) * np.array((0.84, 0.82, 0.77), dtype=np.float32)
+    img *= (1 + 0.07 * frattale(N, N, rng, 8, 5, 0.55))[..., None]
+    yy = np.mgrid[0:N, 0:N][0].astype(np.float32)
+    img *= (0.72 + 0.28 * np.clip(yy / 30.0, 0, 1))[..., None]          # sporco della strada in basso
+    img[34:38] = np.minimum(img[34:38] * 1.1, 1)                          # spigolo consumato
+    img[:, 0:3] *= 0.55                                                   # giunto tra i blocchi
+    for _ in range(6):
+        x = int(rng.integers(4, N - 10))
+        img[30:38, x:x + int(rng.integers(3, 9))] *= 0.75
+    return np.clip(img, 0, 1)
+
+
+def pavimenti():
+    save_png(chianche(), "basolato.png")
+    save_png(mattonelle(), "lastrico.png")
+    save_png(cordolo(), "cordolo.png")
+    print("Pavimenti: basolato (chianche), lastrico (mattonelle), cordolo")
+
+
 if __name__ == "__main__":
     import sys
-    if "--varianti" in sys.argv:
+    if "--pavimenti" in sys.argv:
+        pavimenti()
+    elif "--varianti" in sys.argv:
         varianti()
     else:
         main(force_procedural="--procedurale" in sys.argv)

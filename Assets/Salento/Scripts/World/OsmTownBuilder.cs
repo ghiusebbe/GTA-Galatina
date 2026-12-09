@@ -111,7 +111,8 @@ namespace Salento.World
                 if (pts.Count < 3) continue;
                 Material m = area.kind == "piazza" ? mats.Basolato
                     : area.kind == "parcheggio" ? mats.Asfalto : mats.Prato;
-                float y = area.kind == "piazza" ? 0.076f : 0.068f;
+                // le piazze a chianche stanno sotto l'asfalto, come le vie del centro (lastricate prima)
+                float y = area.kind == "piazza" ? ChiancheY + 0.004f : 0.068f;
                 Flat(props.Get(m), pts, y);
                 if (area.kind == "parco")
                     PlantTrees(world, pts, props, buildings, mats, rng);
@@ -138,6 +139,7 @@ namespace Salento.World
                 }
             }
             var mbCordolo = buildings.Get(mats.Cordolo);
+            var carreggiate = new Carreggiate(wayPts, data.ways);
             for (int w = 0; w < data.ways.Count; w++)
             {
                 if ((w & 31) == 31) yield return null;
@@ -153,23 +155,35 @@ namespace Salento.World
                 }
                 bool isPedestrian = way.kind == "pedestrian" || way.kind == "footway" || way.kind == "living_street";
                 bool isTrack = way.kind == "track";
+                bool vicolo = VicoloStorico(way, pts, center, radius);
                 if (!isPedestrian && !isTrack)
                 {
                     // marciapiedi in pietra / lastrico sotto l'asfalto (+1.8 m per lato)
                     Vector3 mid = pts[pts.Count / 2];
                     bool historic = (new Vector2(mid.x, mid.z) - center2).magnitude < radius * 0.52f;
                     float marc = way.marciapiede >= 0f ? way.marciapiede : 1.8f;
+                    if (vicolo)
+                    {
+                        // vie del centro: chianche da muro a muro, qualche cm sotto asfalto e cemento venuti dopo
+                        mbBasolato.AddRibbon(pts, way.width + 2f * marc, ChiancheY, true);
+                        continue;
+                    }
                     if (marc > 0f)
                     {
                         (historic ? mbBasolato : mbLastrico).AddRibbon(pts, way.width + 2f * marc, 0.036f);
                         RaisedSidewalks(buildings.Get(historic ? mats.Basolato : mats.Lastrico), mbCordolo,
-                            pts, way.width * 0.5f, marc, SidewalkGaps(pts, w, nodi, data.ways, marc));
+                            pts, way.width * 0.5f, marc, SidewalkGaps(pts, w, nodi, data.ways, marc, carreggiate));
                     }
                 }
-                Material m = isPedestrian ? mats.Basolato
+                Material m = isPedestrian || vicolo ? mats.Basolato
                     : isTrack ? mats.Sterrato : mats.Asfalto;
-                float roadY = way.kind == "footway" ? 0.048f : isPedestrian ? 0.052f : 0.056f;
-                props.Get(m).AddRibbon(pts, way.width, roadY);
+                if (isPedestrian)
+                {
+                    props.Get(m).AddRibbon(pts, way.width, way.kind == "footway" ? ChiancheY + 0.002f : ChiancheY + 0.001f, true);
+                    continue;
+                }
+                // l'asfalto è steso sopra: bordo verticale di 5 cm dove finisce sulle chianche o sul cemento
+                props.Get(m).AddRibbon(pts, way.width, 0.056f, false, isTrack ? 0f : 0.05f);
             }
 
             // --- 4. edifici: le sagome che contengono un monumento con un modello 3D vengono saltate
@@ -265,7 +279,7 @@ namespace Salento.World
             world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
 
             // --- 5. arredo urbano lungo strade e piazze (lampioni, fioriere, panchine, cestini, dissuasori, alberi)
-            yield return PlaceUrbanDetails(world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi);
+            yield return PlaceUrbanDetails(world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi, carreggiate);
         }
 
         /// <summary>
@@ -466,10 +480,11 @@ namespace Salento.World
                     if (baysTot > 0 && rng.NextDouble() < 0.6) corrente = pool[rng.Next(pool.Count)];
                     var cPlain = buildings.Get(corrente.Plain);
 
-                    // piano terra con portone e finestra (u: 512 px = 1 u = 2 campate); case vecchie: umidità alta
+                    // piano terra con portone e finestra (u: 512 px = 1 u = 2 campate); case vecchie: umidità alta.
+                    // Lo stesso uOff per tutti i piani: finestre e balconi restano in asse con portoni e vetrine
+                    float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
                     if (g > 0)
                     {
-                        float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
                         var pt = corrente.GroundVecchio != null && rng.NextDouble() < (historic ? 0.45 : 0.15)
                             ? corrente.GroundVecchio : corrente.Ground;
                         // la texture copre il piano terra fino a 4.5 m (si stira poco: è disegnata per 3.8 m);
@@ -493,7 +508,6 @@ namespace Salento.World
                         if (g > 0 && upperFloors > 0)
                         {
                             var mbUp = buildings.Get(corrente.Upper);
-                            float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
                             int alterna = rng.Next(2);
                             for (int f = 0; f < upperFloors; f++)
                             {
@@ -728,7 +742,7 @@ namespace Salento.World
             List<(Vector2 min, Vector2 max, List<Vector2> poly)> buildingPolys,
             List<(string name, List<Vector3> pts)> plazaAreas,
             MeshBatcher props, MeshBatcher solid, SalentoMaterials mats, System.Random rng,
-            Dictionary<long, List<int>> nodi)
+            Dictionary<long, List<int>> nodi, Carreggiate carreggiate)
         {
             var mbIron = props.Get(mats.Ferro);
             var mbLantern = props.Get(mats.Lanterna);
@@ -896,8 +910,8 @@ namespace Salento.World
                 float bollardAcc = 5f;
                 int sideSign = 1;
                 // sul marciapiede rialzato gli oggetti stanno a quota AltMarc, tranne nei buchi degli incroci
-                float marcW = way.marciapiede >= 0f ? way.marciapiede : 1.8f;
-                var gapsW = isPed || marcW <= 0f ? null : SidewalkGaps(pts, wi, nodi, data.ways, marcW);
+                float marcW = VicoloStorico(way, pts, center, radius) ? 0f : way.marciapiede >= 0f ? way.marciapiede : 1.8f;
+                var gapsW = isPed || marcW <= 0f ? null : SidewalkGaps(pts, wi, nodi, data.ways, marcW, carreggiate);
                 float sSeg = 0f;
                 Vector3 Su(Vector3 p, float off, float s)
                 {
@@ -1232,16 +1246,93 @@ namespace Salento.World
             }
         }
 
+        /// <summary>Via del centro storico (non le strade di scorrimento): come a Galatina vera è lastricata a chianche
+        /// da muro a muro, senza asfalto né marciapiede rialzato.</summary>
+        static bool VicoloStorico(OsmWay way, List<Vector3> pts, Vector3 center, float radius)
+        {
+            if (way.kind != "residential" && way.kind != "unclassified" && way.kind != "service") return false;
+            Vector3 mid = pts[pts.Count / 2];
+            return new Vector2(mid.x - center.x, mid.z - center.z).magnitude < radius * 0.45f;
+        }
+
+        /// <summary>Carreggiate delle vie in una griglia da 16 m, per sapere se un punto cade sulla strada di un'altra via.</summary>
+        sealed class Carreggiate
+        {
+            const float Cell = 16f;
+            readonly Dictionary<long, List<(Vector2 a, Vector2 b, float hw, int w)>> m_celle = new Dictionary<long, List<(Vector2, Vector2, float, int)>>();
+
+            public Carreggiate(List<List<Vector3>> wayPts, List<OsmWay> ways)
+            {
+                for (int w = 0; w < ways.Count; w++)
+                {
+                    string k = ways[w].kind;
+                    if (k == "footway" || k == "track" || k == "rail") continue;
+                    var p = wayPts[w];
+                    for (int i = 0; i < p.Count - 1; i++)
+                    {
+                        var a = new Vector2(p[i].x, p[i].z); var b = new Vector2(p[i + 1].x, p[i + 1].z);
+                        float hw = ways[w].width * 0.5f;
+                        int x0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - hw) / Cell), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x) + hw) / Cell);
+                        int z0 = Mathf.FloorToInt((Mathf.Min(a.y, b.y) - hw) / Cell), z1 = Mathf.FloorToInt((Mathf.Max(a.y, b.y) + hw) / Cell);
+                        for (int x = x0; x <= x1; x++)
+                            for (int z = z0; z <= z1; z++)
+                            {
+                                long key = ((long)x << 32) ^ (uint)z;
+                                if (!m_celle.TryGetValue(key, out var l)) m_celle[key] = l = new List<(Vector2, Vector2, float, int)>();
+                                l.Add((a, b, hw, w));
+                            }
+                    }
+                }
+            }
+
+            public bool Copre(Vector3 p, int self)
+            {
+                long key = ((long)Mathf.FloorToInt(p.x / Cell) << 32) ^ (uint)Mathf.FloorToInt(p.z / Cell);
+                if (!m_celle.TryGetValue(key, out var l)) return false;
+                var q = new Vector2(p.x, p.z);
+                foreach (var (a, b, hw, w) in l)
+                {
+                    if (w == self) continue;
+                    Vector2 ab = b - a;
+                    float t = Mathf.Clamp01(Vector2.Dot(q - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-4f));
+                    if ((a + ab * t - q).sqrMagnitude < hw * hw) return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>Quota delle chianche (vie del centro, isole pedonali, piazze): sotto l'asfalto a 0.056.</summary>
+        public const float ChiancheY = 0.02f;
+
         /// <summary>Altezza del piano del marciapiede rialzato (il cordolo sporge ~10 cm sull'asfalto a 0.056).</summary>
         public const float AltMarc = 0.15f;
 
         static long NodeKey(Vector3 p) => ((long)Mathf.RoundToInt(p.x * 4f) << 32) ^ (uint)Mathf.RoundToInt(p.z * 4f);
 
         /// <summary>Tratti (in metri lungo la via) dove il marciapiede si interrompe: attorno a ogni nodo condiviso con un'altra via.</summary>
-        static List<Vector2> SidewalkGaps(List<Vector3> pts, int self, Dictionary<long, List<int>> nodi, List<OsmWay> ways, float marc)
+        static List<Vector2> SidewalkGaps(List<Vector3> pts, int self, Dictionary<long, List<int>> nodi, List<OsmWay> ways, float marc,
+            Carreggiate carreggiate)
         {
             var gaps = new List<Vector2>();
             float s = 0f;
+            // anche dove il marciapiede passa sopra la carreggiata di un'altra via che non condivide il nodo
+            // (rotatorie, vie che si sfiorano, svincoli): lì niente marciapiede rialzato in mezzo all'asfalto
+            float half = ways[self].width * 0.5f, sc = 0f;
+            for (int i = 0; i < pts.Count - 1; i++)
+            {
+                Vector3 a = pts[i], b = pts[i + 1];
+                float len = Vector3.Distance(a, b);
+                if (len < 0.05f) continue;
+                Vector3 dir = (b - a) / len, side = Vector3.Cross(Vector3.up, dir);
+                for (float t = 0.5f; t < len; t += 1f)
+                    foreach (float k in new[] { 0.3f, 0.95f })
+                    {
+                        Vector3 c = a + dir * t;
+                        if (carreggiate.Copre(c + side * (half + marc * k), self) || carreggiate.Copre(c - side * (half + marc * k), self))
+                        { gaps.Add(new Vector2(sc + t - 1f, sc + t + 1f)); break; }
+                    }
+                sc += len;
+            }
             for (int i = 0; i < pts.Count; i++)
             {
                 if (i > 0) s += Vector3.Distance(pts[i - 1], pts[i]);

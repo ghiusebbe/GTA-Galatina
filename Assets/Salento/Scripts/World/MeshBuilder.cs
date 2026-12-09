@@ -118,7 +118,10 @@ namespace Salento.World
         }
 
         /// <summary>Striscia piatta lungo una polilinea (strade, muretti a terra, marciapiedi).</summary>
-        public void AddRibbon(IList<Vector3> points, float width, float y)
+        /// <param name="uvMondo">UV dalle coordinate mondo (0.16/m, come la pavimentazione urbana): le lastre
+        /// continuano senza giunte tra un pezzo e l'altro e tra vie diverse</param>
+        /// <param name="bordo">altezza del bordo verticale lungo i lati e in testa (asfalto steso sopra il resto)</param>
+        public void AddRibbon(IList<Vector3> points, float width, float y, bool uvMondo = false, float bordo = 0f)
         {
             for (int i = 0; i < points.Count - 1; i++)
             {
@@ -130,7 +133,18 @@ namespace Salento.World
                 // piccolo prolungamento per chiudere i giunti
                 Vector3 ext = dir.normalized * (width * 0.5f);
                 Vector3 a2 = a - (i == 0 ? Vector3.zero : ext), b2 = b + (i == points.Count - 2 ? Vector3.zero : ext);
+                int v = vertices.Count;
                 AddQuad(a2 - side, b2 - side, b2 + side, a2 + side, 0.1f);
+                if (uvMondo)
+                    for (int k = v; k < v + 4; k++) uvs[k] = new Vector2(vertices[k].x, vertices[k].z) * 0.16f;
+                if (bordo > 0f)
+                {
+                    Vector3 d = Vector3.down * bordo;
+                    AddQuad(a2 + side, b2 + side, b2 + side + d, a2 + side + d, 1f);   // lati
+                    AddQuad(b2 - side, a2 - side, a2 - side + d, b2 - side + d, 1f);
+                    if (i == 0) AddQuad(a2 - side, a2 + side, a2 + side + d, a2 - side + d, 1f);   // testate
+                    if (i == points.Count - 2) AddQuad(b2 + side, b2 - side, b2 - side + d, b2 + side + d, 1f);
+                }
             }
         }
 
