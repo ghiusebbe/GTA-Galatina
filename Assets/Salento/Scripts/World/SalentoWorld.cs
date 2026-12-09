@@ -349,19 +349,42 @@ namespace Salento.World
             }
         }
 
+        // dentro il cerchio di un paese di mare la terra è SOLO quella della maschera (costa vera): il terreno in scala
+        // si ferma al cerchio e le toppe della maschera lo superano di MaskOverlap, così al bordo non restano buchi
+        const float MaskOverlap = 8f;
+
         bool NeedsPatch(TownLandMask mask, int row, int col)
         {
             if (!mask.IsLandCell(row, col)) return false;
             Vector3 c = mask.CellCenter(row, col);
-            return mask.Covers(c) && !PolygonUtil.Contains(Coast2D, new Vector2(c.x, c.z));
+            return new Vector2(c.x - mask.Center.x, c.z - mask.Center.z).magnitude < mask.Radius + MaskOverlap;
         }
 
-        /// <summary>Aggiunge il triangolo abc (terreno piatto), spezzando il lato più lungo finché tutti i lati sono sotto i 400 m.</summary>
-        static void AddSplit(MeshBuilder mb, Vector3 a, Vector3 b, Vector3 c)
+        /// <summary>
+        /// Aggiunge il triangolo abc (terreno piatto), spezzando il lato più lungo finché tutti i lati sono sotto i 400 m.
+        /// I pezzi che cadono dentro il cerchio di un paese di mare vengono scartati (lì disegna la maschera).
+        /// </summary>
+        void AddSplit(MeshBuilder mb, Vector3 a, Vector3 b, Vector3 c)
         {
-            const float Max = 400f * 400f;
             float ab = (b - a).sqrMagnitude, bc = (c - b).sqrMagnitude, ca = (a - c).sqrMagnitude;
-            if (ab > Max || bc > Max || ca > Max)
+            float longest = Mathf.Max(ab, Mathf.Max(bc, ca));
+            float max = 400f * 400f;
+            Vector3 g = (a + b + c) / 3f;
+            float rad = Mathf.Sqrt(Mathf.Max((a - g).sqrMagnitude, Mathf.Max((b - g).sqrMagnitude, (c - g).sqrMagnitude)));
+            foreach (var mask in m_masks)
+            {
+                float d = new Vector2(g.x - mask.Center.x, g.z - mask.Center.z).magnitude;
+                if (d - rad > mask.Radius) continue;          // tutto fuori
+                if (d + rad < mask.Radius) return;            // tutto dentro: scartato
+                if (longest <= MaskOverlap * MaskOverlap)     // a cavallo del bordo, già piccolo
+                {
+                    if (d < mask.Radius) return;
+                    continue;
+                }
+                max = MaskOverlap * MaskOverlap;               // a cavallo del bordo: va spezzato fino a 8 m
+                break;
+            }
+            if (longest > max)
             {
                 // ruota in modo che il lato più lungo sia ab, mantenendo il verso dei triangoli
                 if (bc >= ab && bc >= ca) { var t = a; a = b; b = c; c = t; }
@@ -409,6 +432,7 @@ namespace Salento.World
             for (int i = 0, j = Coast2D.Count - 1; i < Coast2D.Count; j = i++)
             {
                 Vector3 a = new Vector3(Coast2D[j].x, 0, Coast2D[j].y), b = new Vector3(Coast2D[i].x, 0, Coast2D[i].y);
+                if (MaskAt(a) != null && MaskAt(b) != null) continue;   // nei paesi di mare vale la costa vera
                 cliff.AddQuad(a + Vector3.down * 4f, a, b, b + Vector3.down * 4f);
                 cliff.AddQuad(b + Vector3.down * 4f, b, a, a + Vector3.down * 4f);
             }

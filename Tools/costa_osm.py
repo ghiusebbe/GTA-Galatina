@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""
+Costa vera del Salento da OpenStreetMap (natural=coastline) -> world.json "coastline".
+
+Prende la linea di costa della terraferma (non le isole), la taglia dentro il riquadro della mappa
+(a ovest il meridiano 17.70, a nord il parallelo 40.45, come la costa a mano di prima) e la semplifica
+(Douglas-Peucker, TOLLERANZA metri veri). Nei paesi di mare il gioco usa comunque la maschera a 4 m.
+
+Uso:   blender -b --python Tools/costa_osm.py          (oppure python3 Tools/costa_osm.py)
+Il download resta in Tools/osm_cache/costa_salento.json: per riscaricarlo cancella il file.
+Dati © OpenStreetMap contributors (ODbL).
+"""
+import json, math, os, re, sys, urllib.parse, urllib.request
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+WORLD = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "world.json")
+CACHE = os.path.join(QUI, "osm_cache", "costa_salento.json")
+OVEST, NORD = 17.70, 40.45
+TOLLERANZA = 80.0   # m veri (in gioco la mappa è in scala 0.35: ~28 m)
+
+
+def scarica():
+    if os.path.exists(CACHE):
+        return json.load(open(CACHE, encoding="utf-8"))
+    q = '[out:json][timeout:120];way["natural"="coastline"](39.70,17.60,40.55,18.60);out geom;'
+    req = urllib.request.Request("https://overpass-api.de/api/interpreter",
+                                 data=urllib.parse.urlencode({"data": q}).encode(),
+                                 headers={"User-Agent": "salento-map-importer/1.0"})
+    data = json.load(urllib.request.urlopen(req, timeout=180))
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    json.dump(data, open(CACHE, "w", encoding="utf-8"))
+    return data
+
+
+def catene(ways):
+    """Unisce i tratti di costa (fine di uno = inizio del successivo) in linee continue."""
+    per_inizio = {}
+    for w in ways:
+        per_inizio.setdefault(w["nodes"][0], []).append(w)
+    usati, linee = set(), []
+    for w in ways:
+        if w["id"] in usati:
+            continue
+        usati.add(w["id"])
+        pts, nodi = list(w["geometry"]), list(w["nodes"])
+        # avanti
+        while True:
+            nxt = [x for x in per_inizio.get(nodi[-1], []) if x["id"] not in usati]
+            if not nxt:
+                break
+            usati.add(nxt[0]["id"]); pts += nxt[0]["geometry"][1:]; nodi += nxt[0]["nodes"][1:]
+        # indietro
+        per_fine = {x["nodes"][-1]: x for x in ways if x["id"] not in usati}
+        while nodi[0] in per_fine and per_fine[nodi[0]]["id"] not in usati:
+            p = per_fine.pop(nodi[0]); usati.add(p["id"])
+            pts = p["geometry"][:-1] + pts; nodi = p["nodes"][:-1] + nodi
+        linee.append([(g["lat"], g["lon"]) for g in pts])
+    return linee
+
+
+def semplifica(pts, tol, cos0):
+    def xy(p): return ((p[1]) * 111320 * cos0, p[0] * 110574)
+    P = [xy(p) for p in pts]
+    tieni = [False] * len(pts); tieni[0] = tieni[-1] = True
+    pila = [(0, len(pts) - 1)]
+    while pila:
+        a, b = pila.pop()
+        (ax, ay), (bx, by) = P[a], P[b]
+        dx, dy = bx - ax, by - ay
+        L = math.hypot(dx, dy) or 1e-9
+        best, bi = -1.0, -1
+        for i in range(a + 1, b):
+            d = abs((P[i][0] - ax) * dy - (P[i][1] - ay) * dx) / L
+            if d > best:
+                best, bi = d, i
+        if best > tol:
+            tieni[bi] = True
+            pila += [(a, bi), (bi, b)]
+
+    # la semplificazione può far incrociare la linea (lingue di terra strette): lì si rimette il punto
+    # originale a metà del tratto, finché nessun lato ne taglia un altro (il gioco triangola il poligono)
+    def cr(o, a, b): return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    while True:
+        ids = [i for i, k in enumerate(tieni) if k]
+        rotti = set()
+        for u in range(len(ids) - 1):
+            a, b = P[ids[u]], P[ids[u + 1]]
+            for v in range(u + 2, len(ids) - 1):
+                c, d = P[ids[v]], P[ids[v + 1]]
+                if cr(a, b, c) * cr(a, b, d) < 0 and cr(c, d, a) * cr(c, d, b) < 0:
+                    rotti |= {u, v}
+        if not rotti:
+            break
+        for u in rotti:
+            if ids[u + 1] - ids[u] > 1:
+                tieni[(ids[u] + ids[u + 1]) // 2] = True
+    return [p for p, k in zip(pts, tieni) if k]
+
+
+def main():
+    data = scarica()
+    ways = [e for e in data["elements"] if e["type"] == "way" and e.get("geometry")]
+    linee = catene(ways)
+    terra = max(linee, key=len)   # la terraferma: la linea con più punti
+    print(f"{len(ways)} tratti di costa, {len(linee)} linee; terraferma {len(terra)} punti")
+
+    # la costa OSM ha la terra a SINISTRA: dallo Ionio scende a Leuca e risale sull'Adriatico.
+    # Si tiene il tratto dentro il riquadro: dall'ingresso da ovest (lon 17.70) all'uscita a nord (lat 40.45).
+    def taglia(a, b, lon=None, lat=None):
+        t = (lon - a[1]) / (b[1] - a[1]) if lon is not None else (lat - a[0]) / (b[0] - a[0])
+        return (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+
+    i0 = next(i for i in range(len(terra) - 1)
+              if terra[i][1] < OVEST <= terra[i + 1][1] and terra[i][0] < NORD)
+    i1 = next(i for i in range(i0 + 1, len(terra) - 1)
+              if terra[i][0] <= NORD < terra[i + 1][0] and terra[i][1] > 18.0)
+    tratto = [taglia(terra[i0], terra[i0 + 1], lon=OVEST)] + terra[i0 + 1:i1 + 1] + \
+             [taglia(terra[i1], terra[i1 + 1], lat=NORD)]
+    cos0 = math.cos(math.radians(40.17))
+    tratto = semplifica(tratto, TOLLERANZA, cos0)
+
+    # stesso verso della costa a mano: angolo NO, lungo il nord, giù per l'Adriatico, Leuca, su per lo Ionio
+    poligono = [(NORD, OVEST)] + tratto[::-1]
+    print(f"costa: {len(poligono)} punti (ovest {tratto[0][0]:.4f}N, nord {tratto[-1][1]:.4f}E)")
+
+    testo = open(WORLD, encoding="utf-8").read()
+    righe = ",\n".join(f'    {{ "lat": {la:.5f}, "lon": {lo:.5f} }}' for la, lo in poligono)
+    nuovo, n = re.subn(r'"coastline": \[.*?\]', '"coastline": [\n' + righe + "\n  ]", testo, count=1, flags=re.S)
+    assert n == 1
+    open(WORLD, "w", encoding="utf-8", newline="\n").write(nuovo)
+    print("world.json aggiornato")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,7 +1,7 @@
 {
  "minX": -14376.87,
- "minZ": -15250.31,
- "size": 26323.24,
+ "minZ": -15285.53,
+ "size": 26358.46,
  "tiles": 3,
  "tilePx": 2048,
  "note": "Riquadro r<riga>c<col>: riga 0 = nord. Generato da Tools/genera_minimappa.py"

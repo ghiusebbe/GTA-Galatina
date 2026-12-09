@@ -117,6 +117,25 @@ def main():
                     return v
         return point_in_poly(coast, x, z)
 
+    def dentro_terra(x, z, k):
+        """Punto sul bordo della costa più vicino a (x, z), spostato di k metri verso terra
+        (stesso calcolo di PolygonUtil.ClosestPointOnPolygonEdge)."""
+        best, bp, bn = 1e18, (x, z), (0, 0)
+        for i in range(len(coast)):
+            a, b = coast[i - 1], coast[i]
+            abx, abz = b[0] - a[0], b[1] - a[1]
+            t = max(0, min(1, ((x - a[0]) * abx + (z - a[1]) * abz) / max(abx * abx + abz * abz, 1e-6)))
+            cx, cz = a[0] + abx * t, a[1] + abz * t
+            d2 = (cx - x) ** 2 + (cz - z) ** 2
+            if d2 < best:
+                L = math.hypot(abx, abz) or 1
+                ex, ez = abx / L, abz / L
+                best, bp, bn = d2, (cx, cz), ((-ez, ex) if coast_ccw else (ez, -ex))
+        return bp[0] + bn[0] * k, bp[1] + bn[1] * k
+
+    coast_ccw = sum(coast[j][0] * coast[i][1] - coast[i][0] * coast[j][1]
+                    for i, j in zip(range(len(coast)), [len(coast) - 1] + list(range(len(coast) - 1)))) > 0
+
     # posizioni dei luoghi (come ResolvePois nel gioco, compresa la spinta dentro terra)
     def poi_world(p):
         if p.get("town"):
@@ -131,23 +150,7 @@ def main():
         x += p.get("offset", {}).get("x", 0)
         z += p.get("offset", {}).get("y", 0)
         if not point_in_poly(coast, x, z):
-            # spinta dentro terra (stesso calcolo di PolygonUtil.ClosestPointOnPolygonEdge)
-            area = sum(coast[j][0] * coast[i][1] - coast[i][0] * coast[j][1]
-                       for i, j in zip(range(len(coast)), [len(coast) - 1] + list(range(len(coast) - 1))))
-            ccw = area > 0
-            best, bp, bn = 1e18, (x, z), (0, 0)
-            for i in range(len(coast)):
-                a, b = coast[i - 1], coast[i]
-                abx, abz = b[0] - a[0], b[1] - a[1]
-                t = max(0, min(1, ((x - a[0]) * abx + (z - a[1]) * abz) / max(abx * abx + abz * abz, 1e-6)))
-                cx, cz = a[0] + abx * t, a[1] + abz * t
-                d2 = (cx - x) ** 2 + (cz - z) ** 2
-                if d2 < best:
-                    L = math.hypot(abx, abz) or 1
-                    ex, ez = abx / L, abz / L
-                    best, bp, bn = d2, (cx, cz), ((-ez, ex) if ccw else (ez, -ex))
-            k = p.get("clearRadius", 14) + 10
-            return bp[0] + bn[0] * k, bp[1] + bn[1] * k
+            return dentro_terra(x, z, p.get("clearRadius", 14) + 10)
         return x, z
 
     pois = {p["id"]: poi_world(p) for p in w["pois"]}
@@ -170,6 +173,9 @@ def main():
                 line.append((ax + (bx - ax) * t + sx * wob, az + (bz - az) * t + sz * wob))
         if pts:
             line.append(pts[-1])
+        # con la costa vera alcune curve (litoranee) uscivano in mare: fuori dai paesi si riportano a 150 m dalla riva
+        fuori = lambda x, z: all(math.hypot(x - tc[t][0], z - tc[t][1]) >= osm[t]["radius"] for t in osm)
+        line = [dentro_terra(x, z, 150) if fuori(x, z) and not point_in_poly(coast, x, z) else (x, z) for x, z in line]
         roads_out.append({"id": r["id"], "points": [round(c, 2) for p in line for c in p]})
     json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
                "roads": roads_out}, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
