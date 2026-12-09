@@ -146,7 +146,7 @@ def elabora(town_id, world, cos0):
     punti_modelli = []
     for p in world["pois"]:
         if p.get("town") == town_id and p["id"] in modelli:
-            x, y = local(p["lon"], p["lat"])
+            x, y = local(p["lon"], p["lat"]) if "lon" in p else (0.0, 0.0)   # senza coordinate: centro paese + offset
             off = p.get("offset") or {}
             r = 2 * (p.get("clearRadius") or 6)
             punti_modelli.append(((x + off.get("x", 0), y + off.get("y", 0)), INGOMBRI.get(p["id"], (r, r))))
