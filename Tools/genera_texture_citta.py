@@ -100,6 +100,36 @@ IRON = np.array((0.18, 0.19, 0.21), dtype=np.float32)
 
 # sporgenze da cui cola l'acqua piovana (x0, x1, y): le riempiono i disegni, le consuma invecchia()
 COLATURE = []
+# finestre, porte e ringhiere disegnate (in px della fascia): il gioco ci mette sopra i pezzi 3D del kit
+# (Tools/modelli/kit_facciate.py), così da vicino hanno rilievo e da lontano resta il disegno
+ELEMENTI = []
+KIT = {}
+
+
+def _rgb(c):
+    return [round(float(x), 2) for x in c]
+
+
+def registra(**spec):
+    """Elemento disegnato -> pezzo del kit (stesso spec = stesso modello 3D)."""
+    cx, y0 = spec.pop("cx"), spec.pop("y0")
+    for k, v in list(spec.items()):
+        if isinstance(v, (np.ndarray, tuple, list)):
+            spec[k] = _rgb(v)
+        elif isinstance(v, (float, np.floating)):
+            spec[k] = round(float(v), 2)
+        elif isinstance(v, (np.integer,)):
+            spec[k] = int(v)
+    import hashlib, json as _j
+    nome = "kit_" + spec["t"] + "_" + hashlib.md5(_j.dumps(spec, sort_keys=True).encode()).hexdigest()[:8]
+    KIT[nome] = spec
+    ELEMENTI.append({"k": nome, "u": round(cx / 512.0, 4), "v": round(y0 / 256.0, 4)})
+
+
+def prendi_elementi():
+    out = list(ELEMENTI)
+    ELEMENTI.clear()
+    return out
 
 
 def fill_rect(img, x0, y0, x1, y1, col):
@@ -155,6 +185,8 @@ def draw_glass_pane(img, x0, y0, x1, y1):
 
 
 def draw_window(img, cx, y0, y1, hw, shutter_col, open_shutters=False, arched=False, grille=False):
+    registra(t="finestra", cx=cx, y0=y0, h=y1 - y0, hw=hw, col=shutter_col, aperta=bool(open_shutters),
+             arco=bool(arched), grata=bool(grille))
     # ombra portata leggera sotto davanzale e architrave
     mult_rect(img, cx - hw - 14, y0 - 14, cx + hw + 14, y0 - 4, 0.76)
     mult_rect(img, cx - hw - 12, y1 - 2, cx + hw + 12, y1 + 8, 0.80)
@@ -200,6 +232,7 @@ def draw_window(img, cx, y0, y1, hw, shutter_col, open_shutters=False, arched=Fa
 
 def draw_door(img, cx, y0, y1, hw, wood_col):
     """Portone salentino ad arco in pietra leccese con battenti a pannelli e lunetta con grata."""
+    registra(t="portone", cx=cx, y0=y0, h=y1 - y0, hw=hw, col=wood_col)
     z_imp = y0 + int((y1 - y0) * 0.72)
     # stipiti in pietra
     fill_rect(img, cx - hw - 14, y0, cx + hw + 14, z_imp + 4, STONE)
@@ -329,8 +362,9 @@ def main(force_procedural=False):
 
 
 # ---- varianti: tante facciate diverse (centri storici e case recenti) ---------------------------------
-# Ogni stile: piano terra 512x256 (2 campate x 1 piano) e piani superiori 512x512 (sotto il piano nobile,
-# sopra il piano normale: il gioco usa la metà bassa per il primo piano e quella alta per gli altri).
+# Ogni stile: piano terra 512x256 (2 campate x 1 piano da 3.8 m), anche "vecchio" (_v: umidità alta, salnitro,
+# intonaco sbriciolato), e piani superiori 512x1024 in 4 fasce da 3.8 m: piano nobile, due piani normali diversi,
+# ultimo piano (il gioco sceglie la fascia per piano, vedi OsmTownBuilder.BuildSalentoBuilding).
 # Il portone del piano terra resta a u = 0.25 (x = 128): lì il gioco mette portoni e serrande 3D.
 COLORI = {
     "calce": (0.94, 0.925, 0.886), "panna": (0.91, 0.86, 0.77), "ocra": (0.87, 0.77, 0.59),
@@ -354,6 +388,13 @@ STILI_STORICI = {
     "s7": ("grigio", "azzurro", "portafinestra", "finestra", "rettangolare", False),
     "s8": ("celeste", "avorio", "finestra", "finestra", "arco", True),
     "s9": ("calce", "bordeaux", "arco", "finestra", "rettangolare", False),
+    # centro storico di Galatina: palazzi signorili col piano terra a bugnato in pietra leccese,
+    # case vecchie con l'intonaco caduto e il tufo a vista, palazzo tutto in pietra
+    "s10": ("calce", "verde", "portafinestra", "finestra", "arco", True, "bugnato"),
+    "s11": ("panna", "marrone", "arco", "finestra", "arco", True, "bugnato"),
+    "s12": ("calce", "verde", "finestra", "finestra", "arco", False, "tufo"),
+    "s13": ("ocra", "bordeaux", "portafinestra", "arco", "rettangolare", True, "tufo"),
+    "s14": ("pietra", "verde", "portafinestra", "arco", "arco", True, "bugnato"),
 }
 # id: (colore, tapparelle, telaio)
 STILI_RECENTI = {
@@ -379,7 +420,7 @@ def tinta(colore, rng):
     return _bg
 
 
-def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None):
+def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None, vecchio=False):
     """Sporco vero: macchie d'umido, colature sotto davanzali/balconi/marcapiano, umidità di risalita al piano terra
     (con il bordo di salnitro), intonaco scrostato sul tufo nelle case vecchie. y=0 in basso; ripetibile in orizzontale."""
     H, W, _ = img.shape
@@ -408,21 +449,30 @@ def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None):
             img[yb, xb] *= (1.0 - forza * g * fade)[..., None]
     if terra:
         # umidità di risalita: fascia scura e un po' verdastra fino a ~1 m, con il bordo ondulato e il salnitro chiaro
-        bordo = 66 + 10 * seamless_noise(1, W, 1, 5, rng)[0] + 4 * seamless_noise(1, W, 1, 23, rng)[0]
+        alto = 110 if vecchio else 66
+        bordo = alto + (18 if vecchio else 10) * seamless_noise(1, W, 1, 5, rng)[0] + 5 * seamless_noise(1, W, 1, 23, rng)[0]
         sotto = np.clip((bordo[None, :] - yy) / 30.0, 0, 1) ** 0.8
         macchia = 0.8 + 0.2 * seamless_noise(H, W, max(2, H // 32), 20, rng)
-        umido = np.array((0.86, 0.85, 0.79), dtype=np.float32)
+        umido = np.array((0.76, 0.75, 0.68) if vecchio else (0.86, 0.85, 0.79), dtype=np.float32)
         muro = np.abs(img - np.median(img.reshape(-1, 3), axis=0)).sum(axis=-1) < 0.35   # non sporca porte e serrande
         k = (sotto * muro)[..., None]
         img *= (1 - k * (1 - umido[None, None, :] * macchia[..., None]))
-        img += (np.exp(-((yy - bordo[None, :]) / 2.5) ** 2) * 0.035 * muro)[..., None]
+        img += (np.exp(-((yy - bordo[None, :]) / (4.0 if vecchio else 2.5)) ** 2) * (0.08 if vecchio else 0.035) * muro)[..., None]
+        if vecchio:
+            # intonaco sbriciolato alla base: si vede il tufo a chiazze nei primi 50 cm
+            tufo = load_base("tufo", H, W, scale=2)
+            if tufo is not None:
+                sbr = (seamless_noise(H, W, max(2, H // 12), 40, rng) + (40 - yy) / 40.0) > 0.55
+                sbr &= muro & (yy < 48)
+                img[sbr] = tufo[sbr] * 0.85
     if storico:
         # intonaco caduto: due o tre chiazze che lasciano vedere il tufo (solo sui muri, non su porte e finestre)
         tufo = load_base("tufo", H, W, scale=2)
         if tufo is not None:
-            for _ in range(rng.integers(1, 4)):
+            for _ in range(rng.integers(4, 8) if vecchio else rng.integers(1, 4)):
                 cx, cy = rng.uniform(0, W), rng.uniform(H * 0.1, H * 0.9)
-                rx, ry = rng.uniform(14, 40), rng.uniform(8, 22)
+                k = 1.8 if vecchio else 1.0
+                rx, ry = rng.uniform(14, 40) * k, rng.uniform(8, 22) * k
                 r = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 + 0.35 * seamless_noise(H, W, max(2, H // 16), 32, rng)
                 buco = r < 1.0
                 # solo dove c'è intonaco "piatto" (le finestre e le pietre hanno contrasto alto)
@@ -437,6 +487,7 @@ def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None):
 
 def draw_railing(img, cx, y0, hw):
     """Ringhiera in ferro dipinta davanti a una portafinestra (balconcino)."""
+    registra(t="balcone", cx=cx, y0=y0, hw=hw)
     fill_rect(img, cx - hw - 20, y0 - 8, cx + hw + 20, y0, STONE_HI)          # lastra del balconcino
     mult_rect(img, cx - hw - 20, y0 - 16, cx + hw + 20, y0 - 8, 0.72)        # ombra sotto
     for gx in range(int(cx - hw - 16), int(cx + hw + 18), 9):
@@ -448,6 +499,7 @@ def draw_railing(img, cx, y0, hw):
 
 def draw_rect_door(img, cx, y0, y1, hw, wood_col):
     """Portone rettangolare con cornice in pietra e sopraluce a grata."""
+    registra(t="portone_rett", cx=cx, y0=y0, h=y1 - y0, hw=hw, col=wood_col)
     fill_rect(img, cx - hw - 14, y0, cx + hw + 14, y1 + 14, STONE)
     fill_rect(img, cx - hw - 18, y1 + 10, cx + hw + 18, y1 + 20, STONE_HI)
     fill_rect(img, cx - hw, y1 - 34, cx + hw, y1, (0.09, 0.09, 0.11))
@@ -466,6 +518,7 @@ def draw_rect_door(img, cx, y0, y1, hw, wood_col):
 
 def draw_modern_window(img, cx, y0, y1, hw, frame, tap, frac):
     """Finestra in alluminio con cassonetto e tapparella abbassata per 'frac'."""
+    registra(t="moderna", cx=cx, y0=y0, h=y1 - y0, hw=hw, col=frame, tap=tap, frac=round(float(frac), 2))
     frame = np.array(frame, dtype=np.float32)
     tap = np.array(tap, dtype=np.float32)
     mult_rect(img, cx - hw - 6, y1, cx + hw + 6, y1 + 22, 0.93)                 # cassonetto
@@ -480,57 +533,84 @@ def draw_modern_window(img, cx, y0, y1, hw, frame, tap, frac):
         fill_rect(img, cx - hw + 3, sy, cx + hw - 3, sy + 1, tap * 0.8)
 
 
+FASCE = []
+
+
 def facciata_storica(stile, seed):
-    colore, pers, nobile, sopra, _, marcap = stile
+    """Piani sopra, 512x1024 = 4 fasce da 3.8 m: piano nobile, due piani normali diversi, ultimo piano (finestre basse)."""
+    colore, pers, nobile, sopra, _, marcap = stile[:6]
+    speciale = stile[6] if len(stile) > 6 else None
     rng = np.random.default_rng(seed)
-    img = tinta(colore, rng)(512, 512, rng)
+    img = tinta(colore, rng)(1024, 512, rng)
     sh = PERSIANE[pers]
-    for meta, tipo in ((0, nobile), (1, sopra)):
-        sub = img[meta * 256:(meta + 1) * 256]
-        if marcap:
+    altro = "arco" if sopra == "finestra" else "finestra"
+    for fascia, tipo in enumerate((nobile, sopra, altro, "ultimo")):
+        sub = img[fascia * 256:(fascia + 1) * 256]
+        if marcap and fascia < 3:
             fill_rect(sub, 0, 256 - 14, 512, 256, STONE)
             fill_rect(sub, 0, 256 - 16, 512, 256 - 14, STONE_SH)
             mult_rect(sub, 0, 256 - 24, 512, 256 - 16, 0.86)
         else:
             mult_rect(sub, 0, 256 - 6, 512, 256, 0.9)
         for i, cx in enumerate((128, 384)):
-            aperta = (i == 1) != (meta == 1)
-            if tipo == "portafinestra":
+            aperta = (i == 1) != (fascia % 2 == 1)
+            if tipo == "portafinestra" or (fascia == 2 and i == 1):
                 draw_window(sub, cx, 14, 214, 34, sh, open_shutters=True, arched=False)
                 draw_railing(sub, cx, 14, 34)
+            elif tipo == "ultimo":
+                draw_window(sub, cx, 92, 190, 30, sh, open_shutters=aperta, arched=False)
             else:
-                draw_window(sub, cx, 66 if meta == 0 else 62, 210 if meta == 0 else 204, 36, sh,
+                draw_window(sub, cx, 66 if fascia == 0 else 62, 210 if fascia == 0 else 204, 36, sh,
                             open_shutters=aperta, arched=(tipo == "arco"))
-        invecchia(sub, rng, storico=colore != "pietra", marcapiano_y=256 - 16 if marcap else None)
+        invecchia(sub, rng, storico=colore != "pietra", marcapiano_y=256 - 16 if marcap else None,
+                  vecchio=speciale == "tufo")
+        FASCE.append(prendi_elementi())
     return img
 
 
 def facciata_recente(stile, seed):
     colore, tap, telaio = stile
     rng = np.random.default_rng(seed)
-    img = tinta(colore, rng)(512, 512, rng)
-    for meta in (0, 1):
+    img = tinta(colore, rng)(1024, 512, rng)
+    for meta in range(4):
         sub = img[meta * 256:(meta + 1) * 256]
         fill_rect(sub, 0, 256 - 10, 512, 256, (0.74, 0.73, 0.70))       # cordolo del solaio
         mult_rect(sub, 0, 256 - 14, 512, 256 - 10, 0.85)
         for i, cx in enumerate((128, 384)):
-            frac = (0.3, 0.6, 0.15, 0.9)[(i + 2 * meta + seed) % 4]
-            if meta == 0 and i == 0:
+            frac = (0.3, 0.6, 0.15, 0.9, 0.45, 0.05)[(i + 2 * meta + seed) % 6]
+            if (meta == 0 and i == 0) or (meta == 2 and i == 1):
                 draw_modern_window(sub, cx, 10, 206, 40, telaio, tap, frac)   # portafinestra sul balcone
                 draw_railing(sub, cx, 10, 40)
             else:
                 draw_modern_window(sub, cx, 80, 200, 44, telaio, tap, frac)
         invecchia(sub, rng, storico=False, marcapiano_y=256 - 14)
+        FASCE.append(prendi_elementi())
     return img
 
 
-def piano_terra_storico(stile, seed):
-    colore, pers, _, _, portone, _ = stile
+def bugnato(img, y1):
+    """Piano terra a bugnato in pietra leccese (palazzi signorili): filari da 40 cm con fughe incise e conci sfalsati."""
+    pietra = load_base("pietra_leccese", img.shape[0], img.shape[1])
+    if pietra is not None:
+        img[:y1] = pietra[:y1] * 1.02
+    for k, y in enumerate(range(0, y1, 27)):
+        mult_rect(img, 0, y, 512, y + 3, 0.62)              # fuga orizzontale
+        fill_rect(img, 0, y + 3, 512, y + 5, STONE_HI)       # spigolo del concio in luce
+        for x in range((k % 2) * 48, 512, 96):
+            mult_rect(img, x, y, x + 3, y + 27, 0.7)
+
+
+def piano_terra_storico(stile, seed, vecchio=False):
+    colore, pers, _, _, portone, _ = stile[:6]
+    speciale = stile[6] if len(stile) > 6 else None
     rng = np.random.default_rng(seed)
     img = tinta(colore, rng)(256, 512, rng)
-    zoc = load_base("tufo", 64, 512, scale=2)
-    img[0:64, :] = zoc if zoc is not None else tufo_wall(64, 512, rng)
-    fill_rect(img, 0, 62, 512, 67, STONE_HI)
+    if speciale == "bugnato":
+        bugnato(img, 256 - 18)
+    else:
+        zoc = load_base("tufo", 64, 512, scale=2)
+        img[0:64, :] = zoc if zoc is not None else tufo_wall(64, 512, rng)
+        fill_rect(img, 0, 62, 512, 67, STONE_HI)
     mult_rect(img, 0, 0, 512, 14, 0.82)
     fill_rect(img, 0, 256 - 16, 512, 256, STONE)
     fill_rect(img, 0, 256 - 18, 512, 256 - 16, STONE_SH)
@@ -540,11 +620,12 @@ def piano_terra_storico(stile, seed):
     else:
         draw_rect_door(img, 128, 0, 196, 44, wood)
     draw_window(img, 384, 82, 204, 36, PERSIANE[pers], open_shutters=False, arched=False, grille=True)
-    invecchia(img, rng, terra=True, storico=colore != "pietra", marcapiano_y=256 - 18)
+    invecchia(img, rng, terra=speciale != "bugnato" or vecchio, storico=colore != "pietra" and speciale != "bugnato",
+              marcapiano_y=256 - 18, vecchio=vecchio or speciale == "tufo")
     return img
 
 
-def piano_terra_recente(stile, seed):
+def piano_terra_recente(stile, seed, vecchio=False):
     colore, tap, telaio = stile
     rng = np.random.default_rng(seed)
     img = tinta(colore, rng)(256, 512, rng)
@@ -553,7 +634,8 @@ def piano_terra_recente(stile, seed):
         fill_rect(img, gx, 0, gx + 2, 46, (0.55, 0.54, 0.52))
     fill_rect(img, 0, 46, 512, 50, (0.78, 0.77, 0.74))
     fill_rect(img, 0, 256 - 10, 512, 256, (0.74, 0.73, 0.70))
-    # garage / bottega con serranda (sotto ci va la serranda 3D) e finestra con grata
+    # garage / bottega con serranda e finestra con grata
+    registra(t="serranda", cx=128, y0=0, h=196, hw=50)
     fill_rect(img, 128 - 50, 0, 128 + 50, 196, (0.55, 0.56, 0.57))
     for sy in range(4, 192, 6):
         fill_rect(img, 128 - 48, sy, 128 + 48, sy + 2, (0.45, 0.46, 0.47))
@@ -561,28 +643,43 @@ def piano_terra_recente(stile, seed):
     draw_modern_window(img, 384, 90, 200, 44, telaio, tap, 0.5)
     for gx in range(384 - 40, 384 + 44, 11):
         fill_rect(img, gx, 90, gx + 2, 200, IRON)
-    invecchia(img, rng, terra=True, storico=False, marcapiano_y=256 - 10)
+    registra(t="grata", cx=384, y0=90, h=110, hw=44)
+    invecchia(img, rng, terra=True, storico=False, marcapiano_y=256 - 10, vecchio=vecchio)
     return img
 
 
 def varianti():
     import json
     stili = []
+
+    def stile(sid, storico, intonaco, su_fn, pt_fn, pt_v_fn):
+        FASCE.clear()
+        ELEMENTI.clear()
+        save_png(su_fn(), f"facciata_{sid}.png")
+        su = list(FASCE)
+        save_png(pt_fn(), f"facciata_pt_{sid}.png")
+        pt = prendi_elementi()
+        save_png(pt_v_fn(), f"facciata_pt_{sid}_v.png")
+        pt_v = prendi_elementi()
+        stili.append({"id": sid, "storico": storico, "intonaco": intonaco, "vecchio": True,
+                      "su": [{"e": f} for f in su], "pt": pt, "pt_v": pt_v})
+
     for k, (sid, st) in enumerate(STILI_STORICI.items()):
-        save_png(facciata_storica(st, 300 + k), f"facciata_{sid}.png")
-        save_png(piano_terra_storico(st, 400 + k), f"facciata_pt_{sid}.png")
-        stili.append({"id": sid, "storico": True, "intonaco": "pietra" if st[0] == "pietra" else "intonaco_" + st[0]})
+        stile(sid, True, "pietra" if st[0] == "pietra" else "intonaco_" + st[0],
+              lambda: facciata_storica(st, 300 + k), lambda: piano_terra_storico(st, 400 + k),
+              lambda: piano_terra_storico(st, 700 + k, vecchio=True))
     for k, (sid, st) in enumerate(STILI_RECENTI.items()):
-        save_png(facciata_recente(st, 500 + k), f"facciata_{sid}.png")
-        save_png(piano_terra_recente(st, 600 + k), f"facciata_pt_{sid}.png")
-        stili.append({"id": sid, "storico": False, "intonaco": "intonaco_" + st[0]})
+        stile(sid, False, "intonaco_" + st[0],
+              lambda: facciata_recente(st, 500 + k), lambda: piano_terra_recente(st, 600 + k),
+              lambda: piano_terra_recente(st, 800 + k, vecchio=True))
     # intonaci lisci dei colori nuovi (lati corti e muri ciechi)
     rng = np.random.default_rng(7)
     for colore in COLORI:
         if colore != "calce":
             save_png(tinta(colore, rng)(256, 256, rng), f"intonaco_{colore}.png")
-    json.dump({"stili": stili}, open(os.path.join(OUT, "..", "facciate.json"), "w", encoding="utf-8"), indent=1)
-    print(f"Varianti facciate: {len(stili)} stili")
+    json.dump({"stili": stili}, open(os.path.join(OUT, "..", "facciate.json"), "w", encoding="utf-8"), indent=0)
+    json.dump(KIT, open(os.path.join(HERE, "modelli", "kit_facciate.json"), "w", encoding="utf-8"), indent=1)
+    print(f"Varianti facciate: {len(stili)} stili, {len(KIT)} pezzi del kit")
 
 
 if __name__ == "__main__":

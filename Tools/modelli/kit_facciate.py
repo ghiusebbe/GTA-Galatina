@@ -1,0 +1,311 @@
+"""
+Kit 3D delle facciate: un pezzo per ogni finestra, portone, balcone, serranda disegnati da
+Tools/genera_texture_citta.py (elenco in Tools/modelli/kit_facciate.json). Le misure sono quelle del disegno
+(256 px = 3.8 m), così il pezzo si posa esattamente sopra la finestra dipinta: da vicino c'è il rilievo
+(cornici in pietra leccese, persiane a stecche, battenti a specchiature, ringhiere, balconi su mensole),
+da lontano resta la texture. Origine: al centro in basso del vano, sul muro; +y (Blender) = fuori dal muro.
+
+    blender -b --python Tools/modelli/kit_facciate.py
+Anteprima in Docs/Salento/modelli/kit_facciate.png.
+"""
+import hashlib
+import json
+import math
+import os
+import sys
+
+import bmesh
+from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _comune import (_mesh_da_bmesh, box, esporta_prop, materiale, nuova_scena, render_anteprima,  # noqa: E402
+                     srgb, uv_cubo)
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+PX = 3.8 / 256.0          # metri per pixel del disegno
+
+
+def col(c, nome):
+    return materiale(f"{nome}_{int(c[0]*100)}_{int(c[1]*100)}_{int(c[2]*100)}", srgb(c[0] * 255, c[1] * 255, c[2] * 255))
+
+
+def mats():
+    pietra = materiale("kit_pietra", srgb(226, 192, 134))
+    pietra["tex"] = "pietra_leccese"
+    return {
+        "pietra": pietra,
+        "ferro": materiale("kit_ferro", srgb(46, 48, 52)),
+        "vetro": materiale("kit_vetro", srgb(40, 52, 64)),
+        "tenda": materiale("kit_tenda", srgb(170, 162, 146)),
+        "buio": materiale("kit_buio", srgb(24, 24, 28)),
+        "marmo": materiale("kit_marmo", srgb(222, 220, 212)),
+        "cemento": materiale("kit_cemento", srgb(190, 186, 178)),
+    }
+
+
+def b(nome, x0, x1, z0, z1, y0, y1, mat):
+    """Scatola: x e z in px del disegno (x attorno al centro del vano, z dal fondo del vano), y in metri fuori dal muro."""
+    x0, x1 = sorted((x0 * PX, x1 * PX))
+    z0, z1 = sorted((z0 * PX, z1 * PX))
+    o = box(nome, ((x0 + x1) / 2, (y0 + y1) / 2, z0), (x1 - x0, y1 - y0, z1 - z0), mat)
+    o["spigoli"] = 1
+    return o
+
+
+def anello(nome, rx_out, ry_out, rx_in, ry_in, z0, y0, y1, mat, n=12):
+    """Mezzo anello ellittico (arco in pietra) sopra z0, spessore da y0 a y1 (metri). Raggi in px."""
+    bm = bmesh.new()
+    fr, re_ = [], []
+    for k in range(n + 1):
+        a = math.pi * k / n
+        for y, lst in ((y1, fr), (y0, re_)):
+            lst.append((bm.verts.new((math.cos(a) * rx_out * PX, y, z0 * PX + math.sin(a) * ry_out * PX)),
+                        bm.verts.new((math.cos(a) * rx_in * PX, y, z0 * PX + math.sin(a) * ry_in * PX))))
+    for k in range(n):
+        (fo, fi), (fo2, fi2) = fr[k], fr[k + 1]
+        (ro, ri), (ro2, ri2) = re_[k], re_[k + 1]
+        bm.faces.new((fo, fo2, fi2, fi))       # davanti
+        bm.faces.new((fo, ro, ro2, fo2))       # estradosso
+        bm.faces.new((fi, fi2, ri2, ri))       # intradosso
+    bm.normal_update()
+    o = _mesh_da_bmesh(nome, bm, mat)
+    o["spigoli"] = 1
+    return o
+
+
+def semidisco(nome, rx, ry, z0, y0, y1, mat, n=12):
+    bm = bmesh.new()
+    davanti = [bm.verts.new((0, y1, z0 * PX))] + [bm.verts.new((math.cos(math.pi * k / n) * rx * PX, y1, z0 * PX + math.sin(math.pi * k / n) * ry * PX)) for k in range(n + 1)]
+    for k in range(1, n + 1):
+        bm.faces.new((davanti[0], davanti[k], davanti[k + 1]))
+    o = _mesh_da_bmesh(nome, bm, mat)
+    o["spigoli"] = 1
+    return o
+
+
+def persiana(nome, x0, x1, z0, z1, y, mat):
+    """Anta a stecche: fondo + una stecca sporgente ogni 9 px (ombre vere tra le stecche)."""
+    b(nome + "_fondo", x0, x1, z0, z1, y, y + 0.03, mat)
+    b(nome + "_telaio_s", x0, x0 + 4, z0, z1, y + 0.03, y + 0.05, mat)
+    b(nome + "_telaio_d", x1 - 4, x1, z0, z1, y + 0.03, y + 0.05, mat)
+    for zz in range(int(z0) + 8, int(z1) - 6, 9):
+        b(f"{nome}_st{zz}", x0 + 4, x1 - 4, zz, zz + 3, y + 0.03, y + 0.045, mat)
+
+
+def finestra(sp, M):
+    h, hw = sp["h"], sp["hw"]
+    sh = col(sp["col"], "persiana")
+    # cornice in pietra leccese sporgente: stipiti, davanzale, architrave (il vano resta incassato)
+    for s in (-1, 1):
+        b(f"stipite{s}", s * hw, s * (hw + 10), 0, h + 6, 0, 0.09, M["pietra"])
+    b("davanzale", -(hw + 16), hw + 16, -9, 2, 0, 0.16, M["pietra"])
+    b("architrave", -(hw + 15), hw + 15, h + 1, h + 14, 0, 0.12, M["pietra"])
+    if sp["arco"]:
+        semidisco("lunetta", hw + 6, 16, h + 10, 0, 0.1, M["pietra"])
+    if sp["aperta"]:
+        b("vetro", -hw, hw, 2, h, 0, 0.015, M["vetro"])
+        b("tenda", -hw + 3, hw - 3, 4, h * 0.5, 0.015, 0.02, M["tenda"])
+        b("montante", -2, 2, 2, h, 0.015, 0.035, M["buio"])
+        b("traverso", -hw, hw, h * 0.55 - 2, h * 0.55 + 2, 0.015, 0.035, M["buio"])
+        lw = hw - 2
+        persiana("anta_s", -(hw + 10 + lw), -(hw + 10), 2, h, 0.0, sh)
+        persiana("anta_d", hw + 10, hw + 10 + lw, 2, h, 0.0, sh)
+    else:
+        persiana("anta_s", -hw, -2, 2, h, 0.02, sh)
+        persiana("anta_d", 2, hw, 2, h, 0.02, sh)
+    if sp["grata"]:
+        for gx in range(int(-hw + 8), int(hw), 12):
+            b(f"grata{gx}", gx, gx + 2, 2, h, 0.10, 0.12, M["ferro"])
+        for gz in (h / 3, 2 * h / 3):
+            b(f"grata_o{int(gz)}", -hw, hw, gz, gz + 2, 0.10, 0.12, M["ferro"])
+
+
+def battenti(x0, x1, z1, legno, M):
+    b("battenti", x0, x1, 0, z1, 0, 0.03, legno)
+    b("battuta", -2, 2, 0, z1, 0.03, 0.045, M["buio"])
+    for sx in (-1, 1):
+        px0, px1 = (x0 + 8, -6) if sx == -1 else (6, x1 - 8)
+        for pz0, pz1 in ((12, 62), (74, z1 - 12)):
+            b(f"specchio{sx}{pz0}", px0, px1, pz0, pz1, 0.03, 0.05, legno)
+    b("maniglia", 6, 11, 62, 78, 0.05, 0.07, materiale("kit_bronzo", srgb(90, 72, 44)))
+
+
+def portone(sp, M):
+    h, hw = sp["h"], sp["hw"]
+    legno = col(sp["col"], "legno")
+    z_imp = int(h * 0.72)
+    ry = int((h - z_imp) * 1.18)
+    for s in (-1, 1):
+        b(f"stipite{s}", s * hw, s * (hw + 14), 0, z_imp + 4, 0, 0.12, M["pietra"])
+        b(f"imposta{s}", s * (hw - 2), s * (hw + 16), z_imp, z_imp + 7, 0, 0.15, M["pietra"])
+    anello("arco", hw + 14, ry, hw, ry - 14, z_imp, 0, 0.12, M["pietra"])
+    b("chiave", -7, 7, z_imp + ry - 15, z_imp + ry + 2, 0, 0.16, M["pietra"])
+    semidisco("lunetta", hw, ry - 14, z_imp, 0, 0.01, M["buio"])
+    for k in range(1, 4):
+        a = math.pi * k / 4
+        b(f"raggio{k}", math.cos(a) * hw * 0.5 - 1, math.cos(a) * hw * 0.5 + 1, z_imp, z_imp + math.sin(a) * (ry - 14) * 0.9, 0.012, 0.025, M["ferro"])
+    battenti(-hw, hw, z_imp, legno, M)
+    b("soglia", -(hw + 16), hw + 16, 0, 9, 0, 0.3, M["pietra"])
+
+
+def portone_rett(sp, M):
+    h, hw = sp["h"], sp["hw"]
+    legno = col(sp["col"], "legno")
+    for s in (-1, 1):
+        b(f"stipite{s}", s * hw, s * (hw + 14), 0, h + 14, 0, 0.12, M["pietra"])
+    b("architrave", -(hw + 18), hw + 18, h + 10, h + 20, 0, 0.15, M["pietra"])
+    b("sopraluce", -hw, hw, h - 34, h, 0, 0.01, M["buio"])
+    for gx in range(int(-hw + 6), int(hw), 10):
+        b(f"grata{gx}", gx, gx + 2, h - 34, h, 0.01, 0.025, M["ferro"])
+    battenti(-hw, hw, h - 36, legno, M)
+    b("soglia", -(hw + 16), hw + 16, 0, 9, 0, 0.3, M["pietra"])
+
+
+def balcone(sp, M):
+    """Balcone su mensole: lastra sporgente 85 cm sotto la portafinestra, ringhiera in ferro sul bordo."""
+    hw = sp["hw"]
+    w = hw + 20
+    d = 0.85
+    b("lastra", -w, w, -8, 0, 0, d, M["pietra"])
+    for s in (-1, 1):
+        b(f"mensola{s}", s * (w * 0.62) - 6, s * (w * 0.62) + 6, -28, -8, 0, d * 0.72, M["pietra"])
+    alto = 0.95 / PX
+    for xx in range(int(-w + 3), int(w - 2), 8):
+        b(f"bacchetta{xx}", xx, xx + 1.6, 0, alto, d - 0.07, d - 0.05, M["ferro"])
+    b("corrimano", -w + 2, w - 2, alto - 3, alto, d - 0.09, d - 0.03, M["ferro"])
+    b("traverso", -w + 2, w - 2, 6, 8, d - 0.08, d - 0.04, M["ferro"])
+    for s in (-1, 1):
+        b(f"lato{s}", s * (w - 4), s * (w - 2), alto - 3, alto, 0, d - 0.03, M["ferro"])
+        b(f"lato_basso{s}", s * (w - 4), s * (w - 2), 6, 8, 0, d - 0.03, M["ferro"])
+
+
+def moderna(sp, M):
+    h, hw = sp["h"], sp["hw"]
+    telaio = col(sp["col"], "telaio")
+    tap = col(sp["tap"], "tapparella")
+    b("davanzale", -(hw + 10), hw + 10, -6, 0, 0, 0.07, M["marmo"])
+    for s in (-1, 1):
+        b(f"montante{s}", s * hw, s * (hw - 5), 0, h, 0, 0.05, telaio)
+    b("telaio_alto", -hw, hw, h - 5, h, 0, 0.05, telaio)
+    b("telaio_basso", -hw, hw, 0, 5, 0, 0.05, telaio)
+    b("vetro", -hw + 5, hw - 5, 5, h - 5, 0, 0.015, M["vetro"])
+    yt = h - h * sp["frac"]
+    if yt < h - 3:
+        b("tapparella", -hw + 3, hw - 3, yt, h - 2, 0.015, 0.035, tap)
+        for zz in range(int(yt) + 2, int(h) - 4, 6):
+            b(f"stecca{zz}", -hw + 3, hw - 3, zz, zz + 1, 0.035, 0.04, materiale("kit_tap_ombra", srgb(110, 108, 100)))
+    b("cassonetto", -(hw + 6), hw + 6, h, h + 22, 0, 0.03, M["cemento"])
+
+
+def serranda(sp, M):
+    h, hw = sp["h"], sp["hw"]
+    lamiera = materiale("kit_serranda", srgb(150, 152, 155))
+    b("serranda", -hw, hw, 0, h, 0, 0.04, lamiera)
+    for zz in range(4, int(h) - 2, 6):
+        b(f"onda{zz}", -hw, hw, zz, zz + 2, 0.04, 0.05, materiale("kit_serranda_ombra", srgb(112, 114, 118)))
+    b("cassonetto", -(hw + 4), hw + 4, h, h + 8, 0, 0.14, M["cemento"])
+    for s in (-1, 1):
+        b(f"guida{s}", s * hw, s * (hw + 4), 0, h, 0, 0.06, lamiera)
+
+
+def grata(sp, M):
+    h, hw = sp["h"], sp["hw"]
+    for gx in range(int(-hw + 4), int(hw), 11):
+        b(f"bar{gx}", gx, gx + 2, 0, h, 0.04, 0.06, M["ferro"])
+    for gz in (4, h / 2, h - 4):
+        b(f"bar_o{int(gz)}", -hw, hw, gz - 1, gz + 1, 0.04, 0.06, M["ferro"])
+
+
+COSTRUISCI = {"finestra": finestra, "portone": portone, "portone_rett": portone_rett, "balcone": balcone,
+              "moderna": moderna, "serranda": serranda, "grata": grata}
+
+kit = json.load(open(os.path.join(QUI, "kit_facciate.json"), encoding="utf-8"))
+# via i pezzi di un kit vecchio
+cartella = os.path.join(QUI, "..", "..", "Assets", "Salento", "Resources", "Salento", "Props")
+for f in os.listdir(cartella):
+    if f.startswith("kit_") and f[:-5] not in kit and f.endswith(".json"):
+        os.remove(os.path.join(cartella, f))
+        if os.path.exists(os.path.join(cartella, f + ".meta")):
+            os.remove(os.path.join(cartella, f + ".meta"))
+# ---- atlante: tutto il kit con UN materiale (una sola chiamata di disegno per pezzo): a sinistra la pietra
+# leccese (512x256: u 0..0.5, 1 ripetizione = 4 m), a destra le tinte piatte in celle da 16 px
+import bpy  # noqa: E402
+import numpy as np  # noqa: E402
+
+TINTE = {}          # nome materiale -> (u, v) al centro della sua cella
+
+
+def cella(m):
+    if m.name not in TINTE:
+        k = len(TINTE)
+        cx, cy = k % 16, k // 16
+        TINTE[m.name] = (0.5 + (cx + 0.5) / 32.0, (cy + 0.5) / 16.0, tuple(m.diffuse_color[:3]))
+    return TINTE[m.name][:2]
+
+
+def in_atlante(o, atlante):
+    m = o.data.materials[0]
+    if m.get("tex"):
+        uv_cubo(o, 4.0)
+        for loop_uv in o.data.uv_layers.active.data:
+            u, v = loop_uv.uv
+            loop_uv.uv = (min(0.495, max(0.005, (u + 0.5) * 0.5)), min(0.995, max(0.005, v + 0.1)))
+    else:
+        u, v = cella(m)
+        if not o.data.uv_layers:
+            o.data.uv_layers.new()
+        for loop_uv in o.data.uv_layers.active.data:
+            loop_uv.uv = (u, v)
+    o.data.materials[0] = atlante
+
+
+def salva_atlante():
+    def lin2srgb(c):
+        return 12.92 * c if c <= 0.0031308 else 1.055 * (c ** (1 / 2.4)) - 0.055
+    px = np.ones((256, 512, 4), dtype=np.float32)
+    pietra = bpy.data.images.load(os.path.join(QUI, "..", "..", "Assets", "Salento", "Resources", "Salento", "Textures", "pietra_leccese.png"))
+    w, h = pietra.size
+    pp = np.array(pietra.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    px[:, :256] = pp[np.linspace(0, h - 1, 256).astype(int)][:, np.linspace(0, w - 1, 256).astype(int)]
+    for nome, (u, v, c) in TINTE.items():
+        x0 = int((u - 0.5) * 512 - 8 + 256)
+        y0 = int(v * 256 - 8)
+        px[y0:y0 + 16, x0:x0 + 16, :3] = [lin2srgb(x) for x in c]
+    img = bpy.data.images.new("kit_atlas", 512, 256, alpha=False)
+    img.pixels[:] = px.ravel()
+    img.filepath_raw = os.path.join(QUI, "..", "..", "Assets", "Salento", "Resources", "Salento", "Textures", "props", "kit_atlas.png")
+    img.file_format = "PNG"
+    img.save()
+    print("atlante:", len(TINTE), "tinte")
+
+
+for nome, sp in kit.items():
+    nuova_scena()
+    M = mats()
+    atlante = materiale("kit_atlas", (1, 1, 1))
+    atlante["tex"] = "props/kit_atlas"
+    COSTRUISCI[sp["t"]](sp, M)
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH":
+            in_atlante(o, atlante)
+    esporta_prop(nome)
+salva_atlante()
+
+# anteprima: un pezzo per tipo, in fila sul muro
+import bpy  # noqa: E402
+nuova_scena()
+M = mats()
+x = 0
+visti = set()
+for nome, sp in kit.items():
+    if (sp["t"], sp.get("aperta"), sp.get("arco")) in visti:
+        continue
+    visti.add((sp["t"], sp.get("aperta"), sp.get("arco")))
+    prima = set(bpy.context.scene.objects)
+    COSTRUISCI[sp["t"]](sp, M)
+    for o in set(bpy.context.scene.objects) - prima:
+        o.location.x += x
+        o.location.z += 1.0 if sp["t"] in ("finestra", "moderna", "balcone") else 0.0
+    x += 2.6
+box("muro", (x / 2 - 1.3, -0.1, 0), (x + 1, 0.2, 4.5), materiale("muro", srgb(236, 230, 214)))
+render_anteprima("kit_facciate", distanza=x * 0.9, altezza_camera=2.5, larga=True)

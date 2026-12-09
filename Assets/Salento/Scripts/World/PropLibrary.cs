@@ -114,6 +114,15 @@ namespace Salento.World
 
         public bool Has(string name) => m_props.ContainsKey(name);
 
+        /// <summary>Copia disegnata in instancing (una mesh per materiale), senza collider, con scala anche non uniforme.</summary>
+        public void AddInstanced(string name, Vector3 pos, float yawDeg, Vector3 scale, float drawDistance, bool ombre = true)
+        {
+            if (!m_props.TryGetValue(name, out var parts)) return;
+            if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
+            var trs = Matrix4x4.TRS(pos, Quaternion.Euler(0, yawDeg, 0), scale);
+            foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, mat, trs, drawDistance, ombre);
+        }
+
         /// <summary>Tutte le varianti con questo prefisso (es. "ulivo_" → ulivo_1..4).</summary>
         public List<string> Variants(string prefix)
         {
@@ -187,7 +196,7 @@ namespace Salento.World
         const float DrawDistance = 900f;
         const int MaxPerCall = 1023;
 
-        class Batch { public Mesh mesh; public Material mat; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
+        class Batch { public Mesh mesh; public Material mat; public float maxSq = DrawDistance * DrawDistance; public bool ombre = true; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
         class Tile { public Bounds bounds; public bool hasBounds; public readonly List<Batch> batches = new List<Batch>(); }
 
         static PropInstancer s_inst;
@@ -207,7 +216,8 @@ namespace Salento.World
         }
         readonly Plane[] m_planes = new Plane[6];
 
-        public static void Add(Mesh mesh, Material mat, Matrix4x4 m)
+        /// <param name="drawDistance">oltre questa distanza la copia non si disegna (pezzi piccoli: da lontano basta la texture)</param>
+        public static void Add(Mesh mesh, Material mat, Matrix4x4 m, float drawDistance = DrawDistance, bool ombre = true)
         {
             if (s_inst == null) s_inst = new GameObject("Arredi (instancing)").AddComponent<PropInstancer>();
             mat.enableInstancing = true;
@@ -216,7 +226,7 @@ namespace Salento.World
             if (!s_inst.m_tiles.TryGetValue(key, out var tile)) s_inst.m_tiles[key] = tile = new Tile();
             if (!s_inst.m_batches.TryGetValue((mesh, mat, key, Owner), out var b))
             {
-                s_inst.m_batches[(mesh, mat, key, Owner)] = b = new Batch { mesh = mesh, mat = mat };
+                s_inst.m_batches[(mesh, mat, key, Owner)] = b = new Batch { mesh = mesh, mat = mat, maxSq = drawDistance * drawDistance, ombre = ombre };
                 tile.batches.Add(b);
             }
             b.m.Add(m);
@@ -236,12 +246,14 @@ namespace Salento.World
             foreach (var tile in m_tiles.Values)
             {
                 if (tile.bounds.SqrDistance(cp) > maxSq || !GeometryUtility.TestPlanesAABB(m_planes, tile.bounds)) continue;
+                float dSq = tile.bounds.SqrDistance(cp);
                 foreach (var b in tile.batches)
                 {
+                    if (dSq > b.maxSq) continue;
                     var rp = new RenderParams(b.mat)
                     {
                         worldBounds = tile.bounds,
-                        shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On,
+                        shadowCastingMode = b.ombre ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off,
                         receiveShadows = true,
                     };
                     for (int s = 0; s < b.m.Count; s += MaxPerCall)

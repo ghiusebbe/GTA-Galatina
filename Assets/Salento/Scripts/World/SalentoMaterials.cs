@@ -146,12 +146,18 @@ namespace Salento.World
         public struct BuildingStyle
         {
             public Material Ground;
-            public Material Upper;
+            public Material GroundVecchio;   // piano terra con più umidità e intonaco sbriciolato (o null)
+            public Material Upper;           // 4 fasce: piano nobile, due piani normali, ultimo piano
+            public Elemento[] Pt, PtVecchio;  // pezzi 3D del kit sopra il disegno del piano terra
+            public Elemento[][] Su;          // ... e di ogni fascia dei piani superiori
             public Material Plain;
             public bool Storico;
         }
 
-        [System.Serializable] class StileJson { public string id; public bool storico; public string intonaco; }
+        [System.Serializable] class StileJson { public string id; public bool storico; public string intonaco; public bool vecchio; public List<Elemento> pt, pt_v; public List<FasciaJson> su; }
+        [System.Serializable] class FasciaJson { public List<Elemento> e; }
+        /// <summary>Finestra/porta/balcone disegnati: pezzo del kit (Props/kit_*.json) e posizione nella texture (u, v del fondo del vano).</summary>
+        [System.Serializable] public class Elemento { public string k; public float u, v; }
         [System.Serializable] class StiliJson { public List<StileJson> stili = new List<StileJson>(); }
         BuildingStyle[] m_stili;
 
@@ -168,9 +174,13 @@ namespace Salento.World
                         lista.Add(new BuildingStyle
                         {
                             Ground = Textured("facciata_pt_" + j.id, "facciata_pt_" + j.id, C(232, 220, 196), 0.10f),
+                            GroundVecchio = j.vecchio ? Textured("facciata_pt_" + j.id + "_v", "facciata_pt_" + j.id + "_v", C(232, 220, 196), 0.10f) : null,
                             Upper = Textured("facciata_" + j.id, "facciata_" + j.id, C(232, 220, 196), 0.10f),
                             Plain = j.intonaco == "pietra" ? PietraLeccese : Textured(j.intonaco, j.intonaco, C(232, 220, 196), 0.06f),
                             Storico = j.storico,
+                            Pt = j.pt != null ? j.pt.ToArray() : new Elemento[0],
+                            PtVecchio = j.pt_v != null ? j.pt_v.ToArray() : null,
+                            Su = j.su != null ? j.su.ConvertAll(f => f.e.ToArray()).ToArray() : new Elemento[0][],
                         });
                 if (lista.Count == 0) lista.Add(new BuildingStyle { Ground = Calce, Upper = Calce, Plain = Calce, Storico = true });
                 return m_stili = lista.ToArray();

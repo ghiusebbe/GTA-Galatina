@@ -423,11 +423,9 @@ namespace Salento.World
             if (footprint.Count < 3) return;
             bool ccw = PolygonUtil.SignedArea(poly) > 0;
 
-            // piani: nei palazzi storici ~4.3 m (piano nobile alto), nelle case recenti ~3.3 m
-            float FloorH = historic ? 4.3f : 3.3f;
-            float groundH = Mathf.Min(height, FloorH);
+            // piani dall'altezza vera (DBT): numero di piani e altezza di ognuno, piano terra più alto
+            Piani(height, historic, out float groundH, out int upperFloors, out float floorUp);
             float upperH = height - groundH;
-            int upperFloors = upperH > 1.2f ? Mathf.Max(1, Mathf.RoundToInt(upperH / FloorH)) : 0;
 
             // stili del centro storico o delle case recenti (Resources/Salento/facciate.json)
             var pool = new List<SalentoMaterials.BuildingStyle>();
@@ -436,7 +434,6 @@ namespace Salento.World
             var stile = pool[rng.Next(pool.Count)];
             var mbPlain = buildings.Get(stile.Plain);
             var corrente = stile;
-            float floorUp = upperFloors > 0 ? upperH / upperFloors : upperH;
             var mbStone = props.Get(mats.PietraLeccese);
             var mbIron = props.Get(mats.Ferro);
             var mbPot = props.Get(mats.Terracotta);
@@ -451,6 +448,8 @@ namespace Salento.World
                 Vector3 edge = b - a;
                 float len = edge.magnitude;
                 if (len < 0.05f) continue;
+                Vector3 kitOut = Vector3.Cross(Vector3.up, edge / len).normalized;
+                float kitYaw = Mathf.Atan2(kitOut.x, kitOut.z) * Mathf.Rad2Deg;
 
                 // un isolato DBT è una fila di case: il lato si divide in tratti di 2-4 campate (3.8 m l'una),
                 // ognuno con la sua facciata; i lati corti restano a intonaco liscio
@@ -467,47 +466,43 @@ namespace Salento.World
                     if (baysTot > 0 && rng.NextDouble() < 0.6) corrente = pool[rng.Next(pool.Count)];
                     var cPlain = buildings.Get(corrente.Plain);
 
-                    // piano terra con portone e finestra (u: 512 px = 1 u = 2 campate)
+                    // piano terra con portone e finestra (u: 512 px = 1 u = 2 campate); case vecchie: umidità alta
                     if (g > 0)
                     {
                         float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
-                        buildings.Get(corrente.Ground).QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb,
-                            uOff, uOff + g * 0.5f, 0f, groundH / FloorH);
-                        // portoni (centri storici) e serrande (case recenti) sopra quelli dipinti, a u = k + 0.25
-                        if (groundH >= FloorH * 0.95f)
-                        {
-                            Vector3 eDir = edge / len;
-                            Vector3 eOut = Vector3.Cross(Vector3.up, eDir).normalized;
-                            float eYaw = Mathf.Atan2(eOut.x, eOut.z) * Mathf.Rad2Deg;
-                            for (int k = 0; k <= g; k++)
-                            {
-                                float t = (k + 0.25f - uOff) / (g * 0.5f);
-                                if (t <= 0.08f || t >= 0.92f) continue;
-                                Vector3 dp = ca + eDir * (t * clen);
-                                if (world.IsInsidePoiClearance(new Vector2(dp.x, dp.z), 1.5f)) continue;
-                                double r = rng.NextDouble();
-                                if (historic && r < 0.3 && lib.Has("portone"))
-                                    lib.Add("portone", props, props, dp, eYaw, 0.8f);
-                                else if (!historic && r < 0.3 && lib.Has("serranda_1"))
-                                    lib.Add(r < 0.24 ? "serranda_1" : "serranda_2", props, props, dp, eYaw, 1.2f);
-                            }
-                        }
+                        var pt = corrente.GroundVecchio != null && rng.NextDouble() < (historic ? 0.45 : 0.15)
+                            ? corrente.GroundVecchio : corrente.Ground;
+                        // la texture copre il piano terra fino a 4.5 m (si stira poco: è disegnata per 3.8 m);
+                        // nei piani unici più alti sopra resta intonaco liscio
+                        float yTex = Mathf.Min(groundH, 4.5f);
+                        buildings.Get(pt).QuadUV(ca, ca + Vector3.up * yTex, cb + Vector3.up * yTex, cb,
+                            uOff, uOff + g * 0.5f, 0f, 1f);
+                        if (yTex < groundH - 0.05f)
+                            cPlain.QuadUV(ca + Vector3.up * yTex, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb + Vector3.up * yTex,
+                                0f, clen * 0.25f, yTex * 0.25f, groundH * 0.25f);
+                        // pezzi 3D del kit sopra portoni, finestre e serrande disegnati
+                        PosaKit(lib, pt == corrente.GroundVecchio ? corrente.PtVecchio : corrente.Pt, ca, cb, kitOut, kitYaw,
+                            uOff, g * 0.5f, 0f, yTex);
                     }
                     else
                         cPlain.QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb, 0f, clen * 0.25f, 0f, groundH * 0.25f);
 
-                    // piani superiori: il primo è il piano nobile (metà bassa della texture), gli altri la metà alta
+                    // piani superiori: fascia 0 piano nobile, 1-2 piani normali alternati, 3 ultimo piano (finestre basse)
                     if (upperH > 0.2f)
                     {
                         if (g > 0 && upperFloors > 0)
                         {
                             var mbUp = buildings.Get(corrente.Upper);
                             float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
+                            int alterna = rng.Next(2);
                             for (int f = 0; f < upperFloors; f++)
                             {
                                 Vector3 y0 = Vector3.up * (groundH + f * floorUp), y1 = Vector3.up * (groundH + (f + 1) * floorUp);
-                                float v0 = f == 0 ? 0f : 0.5f;
-                                mbUp.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, uOff, uOff + g * 0.5f, v0, v0 + 0.5f);
+                                int fascia = f == 0 ? 0 : (f == upperFloors - 1 && upperFloors >= 3) ? 3 : 1 + (f + alterna) % 2;
+                                float v0 = fascia * 0.25f;
+                                mbUp.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, uOff, uOff + g * 0.5f, v0, v0 + 0.25f);
+                                if (corrente.Su != null && fascia < corrente.Su.Length)
+                                    PosaKit(lib, corrente.Su[fascia], ca, cb, kitOut, kitYaw, uOff, g * 0.5f, y0.y, floorUp);
                             }
                         }
                         else
@@ -563,45 +558,6 @@ namespace Salento.World
                         lib.Add("lanterna_muro", props, props, lp, yaw, 1f);
                 }
 
-                // balcone 3D salentino al primo piano sui fronti principali (pietra leccese + mensole + ringhiera + fioriere)
-                if (upperFloors >= 1 && len >= 5.2f && rng.NextDouble() < (historic ? 0.48 : 0.30))
-                {
-                    float bw = Mathf.Min(2.5f, len * 0.42f);
-                    const float bd = 0.85f;
-                    Vector3 balcBase = mid + outward * (bd * 0.5f) + Vector3.up * (FloorH - 0.14f);
-                    mbStone.AddBox(balcBase, new Vector3(bw, 0.18f, bd), yaw);
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        Vector3 corbel = mid + dir * (s * bw * 0.34f) + outward * (bd * 0.36f) + Vector3.up * (FloorH - 0.46f);
-                        mbStone.AddBox(corbel, new Vector3(0.18f, 0.34f, bd * 0.72f), yaw);
-                    }
-                    float railY = FloorH + 0.04f;
-                    const float railH = 0.92f;
-                    Vector3 frontBar = mid + outward * (bd - 0.05f);
-                    mbIron.AddBox(frontBar + Vector3.up * (railY + railH - 0.04f), new Vector3(bw, 0.045f, 0.045f), yaw);
-                    mbIron.AddBox(frontBar + Vector3.up * (railY + 0.08f), new Vector3(bw, 0.035f, 0.035f), yaw);
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        Vector3 sideMid = mid + dir * (s * (bw * 0.5f - 0.03f)) + outward * (bd * 0.5f);
-                        mbIron.AddBox(sideMid + Vector3.up * (railY + railH - 0.04f), new Vector3(0.045f, 0.045f, bd), yaw);
-                    }
-                    int bars = Mathf.Clamp(Mathf.RoundToInt(bw / 0.36f), 4, 8);
-                    for (int k = 0; k <= bars; k++)
-                    {
-                        float t = (float)k / bars - 0.5f;
-                        Vector3 post = frontBar + dir * (t * (bw - 0.08f)) + Vector3.up * railY;
-                        mbIron.AddBox(post, new Vector3(0.03f, railH, 0.03f), yaw);
-                    }
-
-                    // fioriera con gerani sul balcone (~65%)
-                    if (rng.NextDouble() < 0.65)
-                    {
-                        Vector3 fpos = mid + outward * (bd - 0.16f) + Vector3.up * railY;
-                        mbPot.AddBox(fpos, new Vector3(bw * 0.56f, 0.18f, 0.18f), yaw);
-                        mbLeaf.AddBox(fpos + Vector3.up * 0.18f, new Vector3(bw * 0.54f, 0.16f, 0.18f), yaw);
-                        mbFlower.AddBox(fpos + Vector3.up * 0.32f, new Vector3(bw * 0.40f, 0.08f, 0.12f), yaw);
-                    }
-                }
             }
 
             // tetto piano ("lastrico solare"): cemento, calce bianca o guaina, con collider
@@ -616,6 +572,25 @@ namespace Salento.World
             }
             foreach (int idx in PolygonUtil.Triangulate(poly))
                 mbRoof.triangles.Add(start + idx);
+
+            // rilievi continui: marcapiano a ogni piano e cantonali in pietra agli angoli (case storiche)
+            if (historic)
+            {
+                for (int f = 0; f < upperFloors; f++)
+                    ExtrudeCornice(mbStone, footprint, groundH + f * floorUp - 0.21f * (floorUp / 3.8f), 0.21f * (floorUp / 3.8f), 0.07f);
+                for (int i = 0; i < footprint.Count; i++)
+                {
+                    Vector3 p0 = footprint[i], p1 = footprint[(i + 1) % footprint.Count];
+                    if (!ccw) { var t = p0; p0 = p1; p1 = t; }
+                    Vector3 e = p1 - p0;
+                    float l = e.magnitude;
+                    if (l < 2f) continue;
+                    Vector3 d = e / l, o = Vector3.Cross(Vector3.up, d).normalized;
+                    float y = Mathf.Atan2(o.x, o.z) * Mathf.Rad2Deg;
+                    foreach (var (q, s) in new[] { (p0, 1f), (p1, -1f) })
+                        mbStone.AddBox(q + d * (s * 0.24f) + o * 0.03f, new Vector3(0.48f, height, 0.06f), y);
+                }
+            }
 
             // cornicione aggettante in pietra leccese + parapetto del terrazzo ("pàramu")
             ExtrudeCornice(mbStone, footprint, height - 0.16f, 0.22f, 0.20f);
@@ -668,6 +643,48 @@ namespace Salento.World
                 props.Get(stile.Plain).AddBox(cpos, new Vector3(0.65f, ch, 0.65f), 0f);
                 mbStone.AddBox(cpos + Vector3.up * ch, new Vector3(0.82f, 0.14f, 0.82f), 0f);
             }
+        }
+
+        /// <summary>Distanza fino a cui si disegnano i pezzi 3D delle facciate: oltre basta la texture dipinta.</summary>
+        const float KitDistance = 170f;
+
+        /// <summary>
+        /// Posa i pezzi del kit lungo un tratto di facciata ca-cb su cui la texture va da u = uOff a uOff + uLen
+        /// (1 u = 2 campate = 7.6 m) e, in verticale, da yBase per hFascia metri (256 px = 3.8 m, si stira come il disegno).
+        /// </summary>
+        static void PosaKit(PropLibrary lib, SalentoMaterials.Elemento[] els, Vector3 ca, Vector3 cb, Vector3 fuori, float yaw,
+            float uOff, float uLen, float yBase, float hFascia)
+        {
+            if (els == null || els.Length == 0) return;
+            Vector3 seg = cb - ca;
+            float clen = seg.magnitude;
+            if (clen < 0.5f) return;
+            Vector3 dir = seg / clen;
+            var scala = new Vector3(clen / (uLen * 7.6f), hFascia / 3.8f, 1f);
+            foreach (var e in els)
+                for (float U = Mathf.Floor(uOff) + e.u; U < uOff + uLen; U += 1f)
+                {
+                    if (U <= uOff) continue;
+                    float t = (U - uOff) / uLen;
+                    Vector3 p = ca + dir * (t * clen) + Vector3.up * (yBase + e.v * hFascia) + fuori * 0.005f;
+                    // ombre solo dai balconi: per cornici e persiane basta la normal map (e costano metà dei disegni)
+                    lib.AddInstanced(e.k, p, yaw, scala, KitDistance, e.k.StartsWith("kit_balcone"));
+                }
+        }
+
+        /// <summary>
+        /// Piani dall'altezza vera dell'edificio. Centro storico: piano terra a volta ~1.15 volte gli altri (~3.8 m);
+        /// case recenti: piani da ~3.05 m, piano terra appena più alto. Mai piani più bassi di 3.2 m (storico) / 2.7 m.
+        /// </summary>
+        public static void Piani(float height, bool historic, out float groundH, out int upperFloors, out float floorUp)
+        {
+            float tipico = historic ? 3.8f : 3.05f, minimo = historic ? 3.2f : 2.7f, pesoTerra = historic ? 1.15f : 1.05f;
+            int n = Mathf.RoundToInt((height - (pesoTerra - 1f) * tipico) / tipico);
+            n = Mathf.Max(1, Mathf.Min(n, Mathf.FloorToInt(height / minimo - pesoTerra + 1f)));   // mai piani sotto il minimo
+            if (n == 1) { groundH = height; upperFloors = 0; floorUp = 0f; return; }
+            floorUp = height / (pesoTerra + n - 1);
+            groundH = floorUp * pesoTerra;
+            upperFloors = n - 1;
         }
 
         /// <summary>Cornicione aggettante attorno al perimetro dell'edificio.</summary>

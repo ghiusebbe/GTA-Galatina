@@ -441,6 +441,8 @@ def esporta_prop(nome):
             materiali[mi]["tex"] = tex
             if mat.get("cutout"):
                 materiali[mi]["cutout"] = True
+        if tex or ob.get("spigoli"):
+            # spigoli: normali per faccia (scatole del kit delle facciate), non smussate tra le facce
             parti.append(_parte_con_uv(bm, mi, ob))
             bm.free()
             continue
