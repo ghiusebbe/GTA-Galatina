@@ -53,12 +53,6 @@ namespace Salento.World
                         mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
                 var rends = go.GetComponentsInChildren<Renderer>();
                 foreach (var rr in rends) rr.sharedMaterials = Opachi(rr.sharedMaterials);
-                if (rends.Length > 0)
-                {
-                    var b = rends[0].bounds;
-                    foreach (var rr in rends) b.Encapsulate(rr.bounds);
-                    Debug.Log($"[Salento] Modello '{poi.id}': {b.size.x:0.#} x {b.size.y:0.#} x {b.size.z:0.#} m");
-                }
                 // punti luce del modello (oggetti "luce_..." esportati da Blender): luci calde, per gli interni
                 bool interno = false;
                 foreach (var t in go.GetComponentsInChildren<Transform>())

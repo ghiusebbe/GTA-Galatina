@@ -23,6 +23,7 @@ namespace Salento.World
             public Vector3[] v, n;
             public Vector2[] uv;     // null: coordinate "a parete" calcolate al momento
             public int[] t;
+            public Mesh mesh;        // per l'instancing, creata al primo uso
         }
 
         readonly Dictionary<string, List<Part>> m_props = new Dictionary<string, List<Part>>();
@@ -96,7 +97,20 @@ namespace Salento.World
             Quaternion r = Quaternion.Euler(0, yawDeg, 0);
             foreach (var part in parts)
             {
-                var mb = (part.solid ? solid : deco).Get(part.mat);
+                var target = part.solid ? solid : deco;
+                // senza collider e con le sue coordinate texture: una sola mesh disegnata in instancing, non una copia per oggetto
+                if (!target.HasCollider && part.uv != null)
+                {
+                    if (part.mesh == null)
+                    {
+                        part.mesh = new Mesh { name = name, vertices = part.v, normals = part.n, uv = part.uv, triangles = part.t };
+                        part.mesh.RecalculateBounds();
+                        part.mesh.UploadMeshData(true);
+                    }
+                    PropInstancer.Add(part.mesh, part.mat, Matrix4x4.TRS(pos, r, Vector3.one * scale));
+                    continue;
+                }
+                var mb = target.Get(part.mat);
                 int off = mb.vertices.Count;
                 for (int i = 0; i < part.v.Length; i++)
                 {
@@ -108,6 +122,69 @@ namespace Salento.World
                 }
                 for (int i = 0; i < part.t.Length; i++)
                     mb.triangles.Add(off + part.t[i]);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Disegna in GPU instancing gli oggetti ripetuti senza collider (portoni, serrande, vasi, lampioni...):
+    /// una mesh per tipo più una matrice per copia, invece di copiarne i vertici nelle mesh unite (erano GB di RAM).
+    /// Divisi in zone: si disegnano solo quelle in vista e entro DrawDistance.
+    /// </summary>
+    public class PropInstancer : MonoBehaviour
+    {
+        const float TileSize = 300f;
+        const float DrawDistance = 900f;
+        const int MaxPerCall = 1023;
+
+        class Batch { public Mesh mesh; public Material mat; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
+        class Tile { public Bounds bounds; public bool hasBounds; public readonly List<Batch> batches = new List<Batch>(); }
+
+        static PropInstancer s_inst;
+        readonly Dictionary<Vector2Int, Tile> m_tiles = new Dictionary<Vector2Int, Tile>();
+        readonly Dictionary<(Mesh, Material, Vector2Int), Batch> m_batches = new Dictionary<(Mesh, Material, Vector2Int), Batch>();
+        readonly Plane[] m_planes = new Plane[6];
+
+        public static void Add(Mesh mesh, Material mat, Matrix4x4 m)
+        {
+            if (s_inst == null) s_inst = new GameObject("Arredi (instancing)").AddComponent<PropInstancer>();
+            mat.enableInstancing = true;
+            Vector3 p = m.GetColumn(3);
+            var key = new Vector2Int(Mathf.FloorToInt(p.x / TileSize), Mathf.FloorToInt(p.z / TileSize));
+            if (!s_inst.m_tiles.TryGetValue(key, out var tile)) s_inst.m_tiles[key] = tile = new Tile();
+            if (!s_inst.m_batches.TryGetValue((mesh, mat, key), out var b))
+            {
+                s_inst.m_batches[(mesh, mat, key)] = b = new Batch { mesh = mesh, mat = mat };
+                tile.batches.Add(b);
+            }
+            b.m.Add(m);
+            var wb = new Bounds(p, Vector3.one * (mesh.bounds.extents.magnitude + mesh.bounds.center.magnitude) * 2f * m.lossyScale.x);
+            if (tile.hasBounds) tile.bounds.Encapsulate(wb); else { tile.bounds = wb; tile.hasBounds = true; }
+        }
+
+        void OnDestroy() { if (s_inst == this) s_inst = null; }
+
+        void Update()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            GeometryUtility.CalculateFrustumPlanes(cam, m_planes);
+            Vector3 cp = cam.transform.position;
+            float maxSq = DrawDistance * DrawDistance;
+            foreach (var tile in m_tiles.Values)
+            {
+                if (tile.bounds.SqrDistance(cp) > maxSq || !GeometryUtility.TestPlanesAABB(m_planes, tile.bounds)) continue;
+                foreach (var b in tile.batches)
+                {
+                    var rp = new RenderParams(b.mat)
+                    {
+                        worldBounds = tile.bounds,
+                        shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On,
+                        receiveShadows = true,
+                    };
+                    for (int s = 0; s < b.m.Count; s += MaxPerCall)
+                        Graphics.RenderMeshInstanced(rp, b.mesh, 0, b.m, Mathf.Min(MaxPerCall, b.m.Count - s), s);
+                }
             }
         }
     }

@@ -192,6 +192,8 @@ def esporta():
     materials = list(joined.data.materials)
     bm = bmesh.new()
     bm.from_mesh(joined.data)
+    # poligoni a molti lati concavi: Unity non sa triangolarli e li scarta (buchi), Blender sì
+    bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
     bpy.data.objects.remove(joined)
     lods = [_variant(bm, name + "_LOD0", materials, 0.0, 1.0, out_coll),
             _variant(bm, name + "_LOD1", materials, LOD1_MIN_SIZE, LOD1_RATIO, out_coll),

@@ -345,6 +345,31 @@ namespace Salento.World
             return mask.Covers(c) && !PolygonUtil.Contains(Coast2D, new Vector2(c.x, c.z));
         }
 
+        /// <summary>Aggiunge il triangolo abc (terreno piatto), spezzando il lato più lungo finché tutti i lati sono sotto i 400 m.</summary>
+        static void AddSplit(MeshBuilder mb, Vector3 a, Vector3 b, Vector3 c)
+        {
+            const float Max = 400f * 400f;
+            float ab = (b - a).sqrMagnitude, bc = (c - b).sqrMagnitude, ca = (a - c).sqrMagnitude;
+            if (ab > Max || bc > Max || ca > Max)
+            {
+                // ruota in modo che il lato più lungo sia ab, mantenendo il verso dei triangoli
+                if (bc >= ab && bc >= ca) { var t = a; a = b; b = c; c = t; }
+                else if (ca >= ab && ca >= bc) { var t = a; a = c; c = b; b = t; }
+                Vector3 m = (a + b) * 0.5f;
+                AddSplit(mb, a, m, c);
+                AddSplit(mb, m, b, c);
+                return;
+            }
+            int i = mb.vertices.Count;
+            foreach (var p in new[] { a, b, c })
+            {
+                mb.vertices.Add(p);
+                mb.normals.Add(Vector3.up);
+                mb.uvs.Add(new Vector2(p.x, p.z) * 0.05f);
+            }
+            mb.triangles.Add(i); mb.triangles.Add(i + 1); mb.triangles.Add(i + 2);
+        }
+
         void BuildLandAndSea()
         {
             // terra: poligono della costa triangolato
@@ -355,7 +380,10 @@ namespace Salento.World
                 mb.normals.Add(Vector3.up);
                 mb.uvs.Add(v * 0.05f);
             }
-            mb.triangles.AddRange(PolygonUtil.Triangulate(Coast2D));
+            // triangoli lunghi chilometri rendono instabile la fisica: si spezzano finché ogni lato è sotto i 400 m
+            var tris = PolygonUtil.Triangulate(Coast2D);
+            for (int i = 0; i < tris.Count; i += 3)
+                AddSplit(mb, mb.vertices[tris[i]], mb.vertices[tris[i + 1]], mb.vertices[tris[i + 2]]);
 
             var land = new GameObject("Terra");
             land.transform.SetParent(m_root, false);

@@ -146,7 +146,7 @@ namespace Salento.World
         }
     }
 
-    /// <summary>Un MeshBuilder per materiale; crea GameObject a blocchi quando la mesh diventa troppo grande.</summary>
+    /// <summary>Un MeshBuilder per materiale; quando si svuota crea un GameObject per ogni zona di TileSize metri.</summary>
     public class MeshBatcher
     {
         readonly Transform m_parent;
@@ -155,7 +155,11 @@ namespace Salento.World
         readonly Dictionary<Material, MeshBuilder> m_builders = new Dictionary<Material, MeshBuilder>();
         int m_chunkCounter;
 
-        public const int MaxVerticesPerChunk = 60000;
+        /// <summary>Oltre questa soglia un materiale si svuota (diviso per zone): tiene bassa la RAM durante la generazione.
+        /// Più è alta, meno pezzi per zona.</summary>
+        public const int MaxVerticesPerChunk = 500000;
+
+        public bool HasCollider => m_addCollider;
 
         public MeshBatcher(Transform parent, string name, bool addCollider)
         {
@@ -178,9 +182,52 @@ namespace Salento.World
             return b;
         }
 
+        /// <summary>Lato delle zone in cui si divide ogni blocco: mesh piccole così la camera scarta quelle fuori vista
+        /// e la NavMesh non le ignora (Unity salta le sorgenti oltre 1e9 m³).</summary>
+        public const float TileSize = 1000f;
+
+        readonly Dictionary<Vector2Int, List<int>> m_tiles = new Dictionary<Vector2Int, List<int>>();
+        readonly MeshBuilder m_part = new MeshBuilder();
+        int[] m_remap = new int[0], m_stamp = new int[0];
+        int m_stampId;
+
         void FlushOne(Material mat, MeshBuilder b)
         {
             if (b.VertexCount == 0) return;
+            var v = b.vertices; var t = b.triangles;
+            foreach (var l in m_tiles.Values) l.Clear();
+            for (int i = 0; i < t.Count; i += 3)
+            {
+                Vector3 c = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3f;
+                var key = new Vector2Int(Mathf.FloorToInt(c.x / TileSize), Mathf.FloorToInt(c.z / TileSize));
+                if (!m_tiles.TryGetValue(key, out var list)) m_tiles[key] = list = new List<int>();
+                list.Add(i);
+            }
+            if (m_remap.Length < v.Count) { m_remap = new int[v.Count]; m_stamp = new int[v.Count]; }
+            foreach (var list in m_tiles.Values)
+            {
+                if (list.Count == 0) continue;
+                m_part.Clear();
+                m_stampId++;
+                foreach (int i in list)
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int idx = t[i + k];
+                        if (m_stamp[idx] != m_stampId)
+                        {
+                            m_stamp[idx] = m_stampId;
+                            m_remap[idx] = m_part.vertices.Count;
+                            m_part.vertices.Add(v[idx]); m_part.normals.Add(b.normals[idx]); m_part.uvs.Add(b.uvs[idx]);
+                        }
+                        m_part.triangles.Add(m_remap[idx]);
+                    }
+                Emit(mat, m_part);
+            }
+            b.Clear();
+        }
+
+        void Emit(Material mat, MeshBuilder b)
+        {
             var go = new GameObject($"{m_name}_{mat.name}_{m_chunkCounter++}");
             go.transform.SetParent(m_parent, false);
             go.isStatic = true;
@@ -190,7 +237,8 @@ namespace Salento.World
             mr.sharedMaterial = mat;
             if (m_addCollider)
                 go.AddComponent<MeshCollider>().sharedMesh = mesh;
-            b.Clear();
+            else
+                mesh.UploadMeshData(true);   // senza collider nessuno la rilegge: via la copia in RAM, resta solo sulla GPU
         }
 
         public void Flush()
