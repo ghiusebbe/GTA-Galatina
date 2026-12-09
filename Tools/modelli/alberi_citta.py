@@ -13,230 +13,112 @@ import random
 import sys
 
 import bmesh
-import bpy
-import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _comune import (CARTELLA_PROPS, RADICE, _mesh_da_bmesh, ciuffo, esporta_prop, materiale,  # noqa: E402
-                     nuova_scena, render_anteprima, srgb, tubo, uv_cubo)
+from _comune import _mesh_da_bmesh, esporta_prop, nuova_scena, render_anteprima  # noqa: E402
+from _alberi import chioma, mat_tex, mostra, tex_chioma, tex_corteccia, tex_fronda, tronco  # noqa: E402
 
-CARTELLA_TEX = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento", "Textures", "props")
-
-
-# ---- texture (128 px: macchie di foglie, corteccia a strisce) ----------------------------------
-def rumore(n, celle, rng):
-    g = rng.uniform(-1, 1, (celle, celle))
-    xs = np.linspace(0, celle, n, endpoint=False)
-    i0 = np.floor(xs).astype(int) % celle
-    i1 = (i0 + 1) % celle
-    f = xs - np.floor(xs)
-    f = f * f * (3 - 2 * f)
-    a = g[i0][:, i0] * (1 - f)[None, :] + g[i0][:, i1] * f[None, :]
-    b = g[i1][:, i0] * (1 - f)[None, :] + g[i1][:, i1] * f[None, :]
-    return a * (1 - f)[:, None] + b * f[:, None]
+T_PINO = tex_chioma("chioma_pino", (40, 66, 38), (112, 140, 78), 1, foglia=(7.0, 0.9), n=150, aghi=True)
+T_LECCIO = tex_chioma("chioma_leccio", (34, 52, 30), (98, 118, 70), 2, foglia=(5.5, 3.2), n=420)
+T_PALMA = tex_fronda("fronda_palma", (62, 92, 44), (138, 162, 90), 3)
+C_PINO = tex_corteccia("corteccia_pino", (124, 90, 66), 4, fessure=0.35)
+C_LECCIO = tex_corteccia("corteccia_leccio", (88, 80, 72), 5)
+C_PALMA = tex_corteccia("corteccia_palma", (128, 110, 86), 6, squame=True, fessure=0.0)
 
 
-def salva_tex(nome, rgb):
-    n = rgb.shape[0]
-    img = bpy.data.images.new(nome, n, n, alpha=False)
-    px = np.ones((n, n, 4), dtype=np.float32)
-    px[..., :3] = np.clip(rgb, 0, 1)
-    img.pixels[:] = px.ravel()
-    os.makedirs(CARTELLA_TEX, exist_ok=True)
-    img.filepath_raw = os.path.join(CARTELLA_TEX, nome + ".png")
-    img.file_format = "PNG"
-    img.save()
-    bpy.data.images.remove(img)
-    return "props/" + nome
-
-
-def tex_foglie(nome, colore, seed):
-    rng = np.random.default_rng(seed)
-    base = np.array(colore, dtype=np.float32) / 255
-    v = 0.75 + 0.35 * rumore(128, 16, rng) + 0.2 * rumore(128, 48, rng) + rng.uniform(-0.12, 0.12, (128, 128))
-    luci = rng.random((128, 128)) < 0.04                  # foglie che prendono il sole
-    v[luci] += 0.35
-    return salva_tex(nome, base[None, None, :] * v[..., None])
-
-
-def tex_corteccia(nome, colore, seed, squame=False):
-    rng = np.random.default_rng(seed)
-    base = np.array(colore, dtype=np.float32) / 255
-    righe = np.tile(rng.uniform(-1, 1, (1, 128)), (128, 1))
-    v = 0.85 + 0.12 * np.repeat(rumore(128, 32, rng)[:, :8], 16, axis=1) + 0.1 * righe + rng.uniform(-0.06, 0.06, (128, 128))
-    if squame:   # cicatrici a rombo delle palme
-        y, x = np.mgrid[0:128, 0:128]
-        v *= 0.8 + 0.25 * (np.abs(((x + y) % 32) - 16) > 3) * (np.abs(((x - y) % 32) - 16) > 3)
-    return salva_tex(nome, base[None, None, :] * v[..., None])
-
-
-def mat_tex(nome, colore, tex):
-    m = materiale(nome, srgb(*colore))
-    m["tex"] = tex
-    return m
-
-
-def unisci(nomi_prefisso, nome):
-    obs = [o for o in bpy.context.scene.objects if o.type == "MESH" and o.name.startswith(nomi_prefisso)]
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in obs:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = obs[0]
-    bpy.ops.object.join()
-    obs[0].name = nome
-    return obs[0]
-
-
-# ---- modelli ------------------------------------------------------------------------------------
-def pino(seed, foglie, corteccia):
+def pino(seed):
+    """Pino domestico a ombrello: fusto alto e un po' storto, rami che si aprono in alto, chioma piatta e larga."""
     rng = random.Random(seed)
     nuova_scena()
-    foglie, corteccia = mat_tex(*foglie), mat_tex(*corteccia)
+    foglie, corteccia = mat_tex("pino_foglie", T_PINO, cutout=True), mat_tex("pino_tronco", C_PINO)
     h = rng.uniform(9.5, 11.5)
     lean = Vector((rng.uniform(0.4, 1.1), rng.uniform(-0.3, 0.3), 0))
-    pts = [Vector((0, 0, 0)) + lean * (t * t) + Vector((0, 0, h * 0.72 * t)) for t in (0, 0.25, 0.5, 0.75, 1)]
-    tubo("tronco", pts, [0.42, 0.3, 0.26, 0.23, 0.2], corteccia, lati=7)
+    pts = [lean * (t * t) + Vector((0, 0, h * 0.72 * t)) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
+    tronco("tronco", pts, [0.45, 0.33, 0.29, 0.26, 0.23, 0.2], corteccia, rng, lati=8, nodi=0.08, metri_tex=1.6)
     cima = pts[-1]
-    punte = []
-    for k in range(4):
-        a = 2 * math.pi * k / 4 + rng.uniform(-0.4, 0.4)
-        l = rng.uniform(2.2, 3.2)
-        fine = cima + Vector((math.cos(a) * l, math.sin(a) * l, rng.uniform(1.2, 2.0)))
-        tubo(f"ramo{k}", [cima, (cima + fine) / 2 + Vector((0, 0, 0.3)), fine], [0.17, 0.11, 0.06], corteccia, lati=5)
-        punte.append(fine)
-    # chioma a ombrello: ciuffi piatti sulle punte dei rami e in mezzo
-    centro = sum(punte, Vector()) / len(punte)
-    for i, p in enumerate(punte):
-        ciuffo(f"chioma_p{i}", p + Vector((0, 0, 0.5)), rng.uniform(1.8, 2.3), foglie, rng, schiaccia=0.42, scabro=0.1)
-    for i in range(11):
-        a = rng.uniform(0, 2 * math.pi)
-        r = rng.uniform(0.5, 3.6)
-        ciuffo(f"chioma_{i}", centro + Vector((math.cos(a) * r, math.sin(a) * r, rng.uniform(0.6, 1.3))),
-               rng.uniform(1.3, 1.9), foglie, rng, schiaccia=0.4, scabro=0.1)
+    ciuffi = []
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + rng.uniform(-0.3, 0.3)
+        l = rng.uniform(2.4, 3.4)
+        fine = cima + Vector((math.cos(a) * l, math.sin(a) * l, rng.uniform(1.0, 1.8)))
+        tronco(f"ramo{k}", [cima, (cima + fine) / 2 + Vector((0, 0, 0.3)), fine], [0.17, 0.11, 0.06], corteccia, rng, lati=5, nodi=0.05)
+        ciuffi.append((fine + Vector((0, 0, 0.5)), (2.0, 2.0, 0.75)))
+    centro = sum((c for c, _ in ciuffi), Vector()) / len(ciuffi)
+    ciuffi.append((centro + Vector((0, 0, 0.7)), (2.6, 2.6, 0.8)))
+    chioma("chioma", ciuffi, foglie, rng, lato=2.0, densita=1.2)
 
 
-def leccio(seed, foglie, corteccia):
+def leccio(seed):
+    """Leccio dei viali e delle ville comunali: tronco corto, chioma tonda, fitta e scura."""
     rng = random.Random(seed)
     nuova_scena()
-    foglie, corteccia = mat_tex(*foglie), mat_tex(*corteccia)
+    foglie, corteccia = mat_tex("leccio_foglie", T_LECCIO, cutout=True), mat_tex("leccio_tronco", C_LECCIO)
     h0 = rng.uniform(2.0, 2.6)
-    tubo("tronco", [(0, 0, 0), (0.1, 0, h0 * 0.5), (0.15, 0.05, h0)], [0.3, 0.24, 0.22], corteccia, lati=7)
     cima = Vector((0.15, 0.05, h0))
+    tronco("tronco", [(0, 0, 0), (0.1, 0, h0 * 0.5), cima], [0.3, 0.24, 0.22], corteccia, rng, lati=8, nodi=0.12)
     punte = []
     for k in range(3):
         a = 2 * math.pi * k / 3 + rng.uniform(-0.5, 0.5)
         fine = cima + Vector((math.cos(a) * 1.3, math.sin(a) * 1.3, rng.uniform(1.6, 2.2)))
-        tubo(f"ramo{k}", [cima, fine], [0.16, 0.08], corteccia, lati=5)
+        tronco(f"ramo{k}", [cima, fine], [0.16, 0.08], corteccia, rng, lati=5, nodi=0.05)
         punte.append(fine)
-    centro = sum(punte, Vector()) / 3 + Vector((0, 0, 0.9))
-    for i in range(11):
-        a = 2 * math.pi * i / 11 + rng.uniform(-0.3, 0.3)
-        r = rng.uniform(1.2, 2.0)
-        ciuffo(f"chioma_{i}", centro + Vector((math.cos(a) * r, math.sin(a) * r, rng.uniform(-0.6, 0.6))),
-               rng.uniform(1.1, 1.6), foglie, rng, schiaccia=0.85, scabro=0.1)
-    ciuffo("chioma_cima", centro + Vector((0, 0, 1.1)), 1.7, foglie, rng, schiaccia=0.8, scabro=0.1)
+    centro = sum(punte, Vector()) / 3 + Vector((0, 0, 0.6))
+    ciuffi = [(centro, (2.3, 2.3, 2.0))]
+    for i in range(6):
+        a = 2 * math.pi * i / 6 + rng.uniform(-0.3, 0.3)
+        ciuffi.append((centro + Vector((math.cos(a) * 1.4, math.sin(a) * 1.4, rng.uniform(-0.5, 0.6))), (1.3, 1.3, 1.1)))
+    chioma("chioma", ciuffi, foglie, rng, lato=1.4, densita=1.4)
 
 
-def fronda(bm, base, ang, elev, lung, larg):
-    """Fronda di palma: nastro ad arco piegato a V, con le due facce (si vede da sopra e da sotto)."""
+def fronda(bm, uvl, base, ang, elev, lung, larg):
+    """Fronda di palma: nastro ad arco piegato a V con le foglioline nella texture (u attraverso, v lungo)."""
     d = Vector((math.cos(ang), math.sin(ang), 0))
     lato = Vector((-math.sin(ang), math.cos(ang), 0))
     n = 6
     file = []
     for k in range(n + 1):
         t = k / n
-        # arco: sale con l'angolo iniziale e poi ricade per il peso
         p = base + d * (lung * t * math.cos(elev)) + Vector((0, 0, lung * t * math.sin(elev) - 1.6 * lung * 0.35 * t * t))
-        w = larg * math.sin(math.pi * min(1, t * 1.15)) ** 0.6 if k else 0.05
-        file.append((p + lato * w + Vector((0, 0, -0.08 * w)), p + Vector((0, 0, 0.06)), p - lato * w + Vector((0, 0, -0.08 * w))))
-    davanti = [[bm.verts.new(q) for q in tri] for tri in file]
-    dietro = [[bm.verts.new(q) for q in tri] for tri in file]   # vertici propri: normali verso l'altro lato
+        file.append((p + lato * larg + Vector((0, 0, -0.12 * larg)), p + Vector((0, 0, 0.05)), p - lato * larg + Vector((0, 0, -0.12 * larg))))
+    vs = [[bm.verts.new(q) for q in tri] for tri in file]
     for k in range(n):
         for j in range(2):
-            v, w = davanti, dietro
-            bm.faces.new((v[k][j], v[k][j + 1], v[k + 1][j + 1], v[k + 1][j]))
-            bm.faces.new((w[k + 1][j], w[k + 1][j + 1], w[k][j + 1], w[k][j]))
+            f = bm.faces.new((vs[k][j], vs[k][j + 1], vs[k + 1][j + 1], vs[k + 1][j]))
+            for loop, (jj, kk) in zip(f.loops, ((j, k), (j + 1, k), (j + 1, k + 1), (j, k + 1))):
+                loop[uvl].uv = (jj / 2, kk / n)
 
 
-def palma(seed, foglie, corteccia):
+def palma(seed):
+    """Palma delle Canarie delle piazze: fusto squamato, ingrossato in cima, corona di fronde ad arco."""
     rng = random.Random(seed)
     nuova_scena()
-    foglie, corteccia = mat_tex(*foglie), mat_tex(*corteccia)
+    foglie, corteccia = mat_tex("palma_foglie", T_PALMA, cutout=True), mat_tex("palma_tronco", C_PALMA)
     h = rng.uniform(6.5, 8.0)
-    pts = [Vector((0.15 * math.sin(t * 2), 0, h * t)) for t in np.linspace(0, 1, 9)]
-    raggi = [0.62 if k == 0 else (0.5 if k % 2 else 0.46) for k in range(9)]
-    tubo("tronco", pts, raggi, corteccia, lati=9)
+    pts = [Vector((0.15 * math.sin(t * 2), 0, h * t)) for t in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.0)]
+    raggi = [0.62, 0.5, 0.47, 0.46, 0.46, 0.48, 0.55, 0.5]
+    tronco("tronco", pts, raggi, corteccia, rng, lati=9, nodi=0.04, metri_tex=1.0)
     cima = pts[-1]
     bm = bmesh.new()
-    for k in range(22):
-        ang = 2 * math.pi * k / 22 * 2.4    # disposizione a spirale
-        elev = math.radians(55 - 75 * (k / 21) + rng.uniform(-6, 6))
-        fronda(bm, cima + Vector((0, 0, 0.2)), ang, elev, rng.uniform(3.4, 4.3), 0.45)
-    _mesh_da_bmesh("fronde", bm, foglie)
-    ciuffo("chioma_capo", cima + Vector((0, 0, 0.15)), 0.65, foglie, rng, schiaccia=1.0)
+    uvl = bm.loops.layers.uv.new()
+    for k in range(26):
+        ang = 2 * math.pi * k / 26 * 2.4    # disposizione a spirale
+        elev = math.radians(60 - 85 * (k / 25) + rng.uniform(-6, 6))
+        fronda(bm, uvl, cima + Vector((0, 0, 0.2)), ang, elev, rng.uniform(3.6, 4.6), 0.75)
+    ob = _mesh_da_bmesh("fronde", bm, foglie)
+    ob["centro_chioma"] = list(cima + Vector((0, 0, 0.3)))
+    ob["raggi_chioma"] = [4.0, 4.0, 1.5]
+    ob["doppia"] = 1
 
-
-def finisci(nome):
-    """UV a proiezione cubica su chioma e tronco (le texture si ripetono ogni 2 m), poi export."""
-    for o in list(bpy.context.scene.objects):
-        if o.type == "MESH":
-            uv_cubo(o, 2.0)
-            for poly in o.data.polygons:   # normali lisce: chiome tonde, non a faccette
-                poly.use_smooth = not o.name.startswith("fronde")
-    print(nome, sum(len(o.data.polygons) for o in bpy.context.scene.objects if o.type == "MESH"), "facce")
-    esporta_prop(nome)
-
-
-t_pino = tex_foglie("foglie_pino", (62, 98, 52), 1)
-t_leccio = tex_foglie("foglie_leccio", (52, 78, 44), 2)
-t_palma = tex_foglie("foglie_palma", (98, 128, 62), 3)
-c_pino = tex_corteccia("corteccia_pino", (120, 88, 66), 4)
-c_leccio = tex_corteccia("corteccia_leccio", (92, 84, 76), 5)
-c_palma = tex_corteccia("corteccia_palma", (128, 110, 86), 6, squame=True)
 
 for s in (1, 2):
-    pino(s, ("foglie_pino", (62, 98, 52), t_pino), ("corteccia_pino", (120, 88, 66), c_pino))
-    finisci(f"pino_{s}")
+    pino(s)
+    esporta_prop(f"pino_{s}")
 for s in (1, 2):
-    leccio(10 + s, ("foglie_leccio", (52, 78, 44), t_leccio), ("corteccia_leccio", (92, 84, 76), c_leccio))
-    finisci(f"leccio_{s}")
-palma(21, ("foglie_palma", (98, 128, 62), t_palma), ("corteccia_palma", (128, 110, 86), c_palma))
-finisci("palma_1")
+    leccio(10 + s)
+    esporta_prop(f"leccio_{s}")
+palma(21)
+esporta_prop("palma_1")
 
-# anteprima: i cinque alberi in fila, con le loro texture
-import json  # noqa: E402
-
-nuova_scena()
-x = 0
-for nome in ("pino_1", "pino_2", "leccio_1", "leccio_2", "palma_1"):
-    d = json.load(open(os.path.join(CARTELLA_PROPS, nome + ".json")))
-    larg = 11 if nome.startswith("pino") else 8
-    x += larg / 2
-    for p in d["parts"]:
-        m = d["materials"][p["m"]]
-        mat = materiale(m["name"] + "_ant", (1, 1, 1))
-        if m.get("tex"):
-            img = bpy.data.images.load(os.path.join(CARTELLA_TEX, m["tex"].split("/")[-1] + ".png"))
-            nt = mat.node_tree
-            tn = nt.nodes.new("ShaderNodeTexImage")
-            tn.image = img
-            nt.links.new(tn.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
-        bm = bmesh.new()
-        uvl = bm.loops.layers.uv.new()
-        vs = [bm.verts.new((p["v"][i] + x, p["v"][i + 2], p["v"][i + 1])) for i in range(0, len(p["v"]), 3)]
-        uv = p.get("uv") or []
-        for i in range(0, len(p["t"]), 3):
-            idx = (p["t"][i], p["t"][i + 2], p["t"][i + 1])
-            try:
-                f = bm.faces.new([vs[j] for j in idx])
-            except ValueError:
-                continue
-            if uv:
-                for loop, j in zip(f.loops, idx):
-                    loop[uvl].uv = (uv[2 * j], uv[2 * j + 1])
-        o = _mesh_da_bmesh(nome, bm, mat)
-        for poly in o.data.polygons:
-            poly.use_smooth = True
-    x += larg / 2
+mostra(("pino_1", "pino_2", "leccio_1", "leccio_2", "palma_1"), lambda nome: 11 if nome.startswith("pino") else 8)
 render_anteprima("alberi_citta", distanza=58, altezza_camera=7, larga=True)

@@ -24,7 +24,7 @@ namespace Salento.World
         static Shader s_shader;
         static Shader Shader_ => s_shader != null ? s_shader : (s_shader = FindShader());
 
-        public Material Get(string name, Color color, float smoothness = 0.1f, Texture2D tex = null, float alpha = 1f)
+        public Material Get(string name, Color color, float smoothness = 0.1f, Texture2D tex = null, float alpha = 1f, bool cutout = false)
         {
             if (m_cache.TryGetValue(name, out var m) && m != null) return m;
             m = new Material(Shader_) { name = name };
@@ -46,6 +46,15 @@ namespace Salento.World
                     m.SetTextureScale("_DetailAlbedoMap", facciata ? new Vector2(4f, 2f) : new Vector2(2f, 2f));
                     m.EnableKeyword("_DETAIL_MULX2");
                 }
+            }
+            if (cutout && m.HasProperty("_Mode"))
+            {
+                // Standard in modalità "Cutout": foglie ritagliate dalla texture (alberi a carte), con le ombre ritagliate
+                m.SetFloat("_Mode", 1);
+                m.SetFloat("_Cutoff", 0.5f);
+                m.SetOverrideTag("RenderType", "TransparentCutout");
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
             if (alpha < 1f && m.HasProperty("_Mode"))
             {

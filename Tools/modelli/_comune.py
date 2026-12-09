@@ -377,9 +377,13 @@ def render_anteprima(nome, distanza=None, altezza_camera=None, larga=False):
 CARTELLA_PROPS = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento", "Props")
 
 
-def _parte_con_uv(bm, mi):
-    """Come in esporta_prop, ma un vertice per ogni coppia (vertice, uv): le cuciture UV restano nette."""
+def _parte_con_uv(bm, mi, ob=None):
+    """Come in esporta_prop, ma un vertice per ogni coppia (vertice, uv): le cuciture UV restano nette.
+    Chiome a carte (_alberi.chioma): normali sferiche dal centro della chioma e triangoli anche sul retro."""
     uv_layer = bm.loops.layers.uv.active
+    centro = Vector(ob["centro_chioma"]) if ob is not None and "centro_chioma" in ob else None
+    raggi = Vector(ob["raggi_chioma"]) if centro is not None else None
+    doppia = ob is not None and ob.get("doppia")
     v, n, uv, t, indice = [], [], [], [], {}
     bm.verts.index_update()
     bm.faces.index_update()
@@ -387,6 +391,10 @@ def _parte_con_uv(bm, mi):
         ids = []
         for loop in f.loops:
             co, no = loop.vert.co, (loop.vert.normal if f.smooth else f.normal)
+            if centro is not None:
+                d = co - centro
+                no = (Vector((d.x / max(raggi.x, 0.1), d.y / max(raggi.y, 0.1), d.z / max(raggi.z, 0.1))).normalized()
+                      + Vector((0, 0, 0.35))).normalized()
             u = loop[uv_layer].uv if uv_layer else (0.0, 0.0)
             k = (loop.vert.index, round(u[0], 4), round(u[1], 4), "s" if f.smooth else f.index)
             if k not in indice:
@@ -396,6 +404,8 @@ def _parte_con_uv(bm, mi):
                 uv += [round(u[0], 4), round(u[1], 4)]
             ids.append(indice[k])
         t += [ids[0], ids[2], ids[1]]
+        if doppia:
+            t += [ids[0], ids[1], ids[2]]
     return {"m": mi, "v": v, "n": n, "uv": uv, "t": t}
 
 
@@ -429,7 +439,9 @@ def esporta_prop(nome):
             # materiale con texture: colore bianco (la texture dà il colore) e coordinate UV vere
             materiali[mi]["color"] = [1, 1, 1]
             materiali[mi]["tex"] = tex
-            parti.append(_parte_con_uv(bm, mi))
+            if mat.get("cutout"):
+                materiali[mi]["cutout"] = True
+            parti.append(_parte_con_uv(bm, mi, ob))
             bm.free()
             continue
         v, n, t = [], [], []
