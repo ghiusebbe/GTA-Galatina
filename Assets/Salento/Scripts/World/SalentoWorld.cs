@@ -136,8 +136,22 @@ namespace Salento.World
             foreach (var mask in m_masks)
                 if (mask.Covers(p))
                     return mask.IsLand(p);
+            // griglia grossa: le celle tutte lontane dalla costa rispondono subito (la costa ha ~1300 punti)
+            int cx = Mathf.FloorToInt(p.x / LandCell), cz = Mathf.FloorToInt(p.z / LandCell);
+            long key = ((long)cx << 32) ^ (uint)cz;
+            if (!m_landCells.TryGetValue(key, out sbyte k))
+            {
+                var c = new Vector2((cx + 0.5f) * LandCell, (cz + 0.5f) * LandCell);
+                float d = (PolygonUtil.ClosestPointOnPolygonEdge(Coast2D, c, out _) - c).magnitude;
+                k = d > LandCell * 0.75f ? (PolygonUtil.Contains(Coast2D, c) ? (sbyte)1 : (sbyte)-1) : (sbyte)0;
+                m_landCells[key] = k;
+            }
+            if (k != 0) return k > 0;
             return PolygonUtil.Contains(Coast2D, new Vector2(p.x, p.z));
         }
+
+        const float LandCell = 200f;
+        readonly Dictionary<long, sbyte> m_landCells = new Dictionary<long, sbyte>();
 
         TownLandMask MaskAt(Vector3 p)
         {
@@ -211,12 +225,25 @@ namespace Salento.World
             var buildings = new MeshBatcher(m_root, "Edifici", true);
             var props = new MeshBatcher(m_root, "Dettagli", false);
 
-            foreach (var t in Data.towns)
-                TownGenerator.Build(this, t, m_townCenters[t.id], buildings, props, Materials, Hash(t.id));
+            // i paesi (con i loro monumenti) sono pezzi a sé: in gioco si caricano solo quelli vicini (vedi Update)
+            foreach (var t in Data.towns) m_townExtent[t.id] = t.radius;
+            foreach (var poi in Data.pois)
+                if (!string.IsNullOrEmpty(poi.town) && m_townExtent.ContainsKey(poi.town) && IsLandmark(poi))
+                {
+                    var d = m_poiPositions[poi.id] - m_townCenters[poi.town]; d.y = 0f;
+                    m_townExtent[poi.town] = Mathf.Max(m_townExtent[poi.town], d.magnitude + 40f);
+                }
+            if (Application.isPlaying)
+            {
+                TryGetPoi(Data.startPoi, out var start, out _);
+                LoadTownsAround(start, LoadDistance);
+            }
+            else
+                LoadTownsAround(Vector3.zero, 1e9f);   // anteprima nell'editor: tutto
             Lap("paesi");
 
             foreach (var poi in Data.pois)
-                if (!string.IsNullOrEmpty(poi.landmark) || HasLandmarkPrefab(poi.id))   // anche i luoghi senza segnaposto, se hanno un modello
+                if (IsLandmark(poi) && (string.IsNullOrEmpty(poi.town) || !m_townExtent.ContainsKey(poi.town)))
                     LandmarkBuilder.Build(this, poi, m_poiPositions[poi.id], m_poiRotations[poi.id], buildings, props, Materials);
 
             Lap("monumenti");
@@ -232,6 +259,214 @@ namespace Salento.World
 
             IsBuilt = true;
             Debug.Log($"[Salento] Mappa '{Data.name}' generata: {Data.towns.Count} paesi, {Data.roads.Count} strade, {Data.pois.Count} luoghi, scala {scale}; tempi:{tempi}");
+        }
+
+        // ------------------------------------------------------------------ paesi caricati a zone
+
+        /// <summary>Un paese si carica entro questa distanza dal suo bordo e si scarica oltre UnloadDistance.</summary>
+        public const float LoadDistance = 700f, UnloadDistance = 1200f;
+
+        class TownChunk { public Transform root; public MeshBatcher solid, deco; public Mesh nav; public readonly List<Bounds> navBoxes = new List<Bounds>(); }
+        readonly Dictionary<string, TownChunk> m_loadedTowns = new Dictionary<string, TownChunk>();
+        readonly Dictionary<string, float> m_townExtent = new Dictionary<string, float>();
+        float m_nextStreamCheck;
+
+        /// <summary>Dove vanno gli oggetti creati dai costruttori (il pezzo del paese in costruzione, o la mappa).</summary>
+        public Transform BuildParent => m_buildParent != null ? m_buildParent : transform;
+        Transform m_buildParent;
+        /// <summary>Cresce a ogni paese caricato o scaricato (la NavMesh rilegge le collisioni).</summary>
+        public int GeometryVersion { get; private set; }
+
+        bool IsLandmark(PoiData poi) => !string.IsNullOrEmpty(poi.landmark) || HasLandmarkPrefab(poi.id);   // anche i luoghi senza segnaposto, se hanno un modello
+
+        public bool IsTownLoaded(string id) => m_loadedTowns.ContainsKey(id);
+
+        float DistanceToTownEdge(TownData t, Vector3 p)
+        {
+            var d = p - m_townCenters[t.id]; d.y = 0f;
+            return d.magnitude - m_townExtent[t.id];
+        }
+
+        /// <summary>Carica subito (nello stesso fotogramma) i paesi entro <paramref name="distance"/> m da <paramref name="p"/>.</summary>
+        public void LoadTownsAround(Vector3 p, float distance = 0f)
+        {
+            foreach (var t in Data.towns)
+                if (!m_loadedTowns.ContainsKey(t.id) && DistanceToTownEdge(t, p) < distance)
+                {
+                    if (m_jobTown != t) { RunJob(float.MaxValue); StartJob(t); }
+                    RunJob(float.MaxValue);
+                }
+        }
+
+        // costruzione a fette: un paese alla volta, qualche millisecondo per fotogramma
+        /// <summary>Un passo della costruzione che chiede di aspettare il fotogramma dopo (es. collider in calcolo sui core).</summary>
+        public static readonly object NextFrame = new object();
+        readonly Stack<System.Collections.IEnumerator> m_job = new Stack<System.Collections.IEnumerator>();
+        TownData m_jobTown;
+        TownChunk m_jobChunk;
+        System.Diagnostics.Stopwatch m_jobTime;
+
+        void StartJob(TownData t)
+        {
+            var root = new GameObject("Paese " + t.name).transform;
+            root.SetParent(m_root, false);
+            m_jobChunk = new TownChunk { root = root, solid = new MeshBatcher(root, "Edifici", true, 200f), deco = new MeshBatcher(root, "Dettagli", false, 200f) };
+            m_jobTown = t;
+            m_jobTime = System.Diagnostics.Stopwatch.StartNew();
+            m_job.Clear();
+            m_job.Push(TownSteps(t, m_jobChunk));
+        }
+
+        System.Collections.IEnumerator TownSteps(TownData t, TownChunk chunk)
+        {
+            yield return TownGenerator.Build(this, t, m_townCenters[t.id], chunk.solid, chunk.deco, Materials, Hash(t.id));
+            foreach (var poi in Data.pois)
+                if (poi.town == t.id && IsLandmark(poi))
+                {
+                    int prima = chunk.root.childCount;
+                    LandmarkBuilder.Build(this, poi, m_poiPositions[poi.id], m_poiRotations[poi.id], chunk.solid, chunk.deco, Materials);
+                    // ingombro del modello 3D per la NavMesh (le insegne no)
+                    for (int i = prima; i < chunk.root.childCount; i++)
+                    {
+                        var c = chunk.root.GetChild(i);
+                        if (c.name.StartsWith("Insegna")) continue;
+                        var rs = c.GetComponentsInChildren<Renderer>();
+                        if (rs.Length == 0) continue;
+                        var b = rs[0].bounds;
+                        foreach (var r in rs) b.Encapsulate(r.bounds);
+                        chunk.navBoxes.Add(b);
+                    }
+                    yield return null;
+                }
+            yield return chunk.solid.FlushSteps();
+            yield return chunk.deco.FlushSteps();
+            yield return MeshBatcher.BakePendingCollidersSteps();
+        }
+
+        /// <summary>Porta avanti il paese in costruzione per al massimo <paramref name="budgetMs"/> ms.</summary>
+        void RunJob(float budgetMs)
+        {
+            if (m_jobTown == null) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            m_buildParent = m_jobChunk.root;
+            PropInstancer.Owner = Hash(m_jobTown.id);
+            try
+            {
+                while (m_job.Count > 0)
+                {
+                    var top = m_job.Peek();
+                    bool more = top.MoveNext();
+                    if (!more) { m_job.Pop(); continue; }
+                    if (top.Current is System.Collections.IEnumerator inner) { m_job.Push(inner); continue; }
+                    if (sw.ElapsedMilliseconds >= budgetMs || (top.Current == NextFrame && budgetMs < float.MaxValue)) return;
+                }
+            }
+            finally { m_buildParent = null; PropInstancer.Owner = 0; }
+            m_loadedTowns[m_jobTown.id] = m_jobChunk;
+            GeometryVersion++;
+            Debug.Log($"[Salento] Paese {m_jobTown.name} caricato in {m_jobTime.ElapsedMilliseconds} ms ({m_loadedTowns.Count} in memoria)");
+            m_jobTown = null;
+            m_jobChunk = null;
+        }
+
+        /// <summary>Piante delle case del paese in costruzione: diventano prismi bassi "non calpestabili" per la NavMesh.</summary>
+        public void AddNavFootprints(List<List<Vector2>> polys)
+        {
+            if (m_jobChunk == null) return;
+            const float H = 1.0f;   // sotto l'altezza dei pedoni (agentHeight 1.75): il suolo coperto non è calpestabile
+            var mb = new MeshBuilder();
+            foreach (var poly in polys)
+            {
+                var pp = new List<Vector2>(poly);
+                if (pp.Count > 3 && (pp[0] - pp[pp.Count - 1]).sqrMagnitude < 0.01f) pp.RemoveAt(pp.Count - 1);
+                if (pp.Count < 3) continue;
+                int start = mb.vertices.Count;
+                foreach (var q in pp) { mb.vertices.Add(new Vector3(q.x, H, q.y)); mb.normals.Add(Vector3.up); mb.uvs.Add(Vector2.zero); }
+                foreach (int idx in PolygonUtil.Triangulate(pp)) mb.triangles.Add(start + idx);
+                for (int i = 0; i < pp.Count; i++)
+                {
+                    Vector2 a = pp[i], b = pp[(i + 1) % pp.Count];
+                    mb.AddQuad(new Vector3(a.x, 0f, a.y), new Vector3(b.x, 0f, b.y), new Vector3(b.x, H, b.y), new Vector3(a.x, H, a.y));
+                }
+            }
+            if (mb.VertexCount == 0) return;
+            m_jobChunk.nav = mb.ToMesh("NavMesh piante " + m_jobTown.id);
+        }
+
+        /// <summary>Geometria semplice per la NavMesh: suolo piatto + piante delle case + ingombri dei monumenti dei paesi caricati.</summary>
+        public void CollectNavSources(List<UnityEngine.AI.NavMeshBuildSource> list, Vector3 center, float size)
+        {
+            list.Clear();
+            list.Add(new UnityEngine.AI.NavMeshBuildSource
+            {
+                shape = UnityEngine.AI.NavMeshBuildSourceShape.Box,
+                size = new Vector3(size + 20f, 0.2f, size + 20f),
+                transform = Matrix4x4.Translate(new Vector3(center.x, -0.1f, center.z)),
+                area = 0,
+            });
+            foreach (var chunk in m_loadedTowns.Values)
+            {
+                if (chunk.nav != null)
+                    list.Add(new UnityEngine.AI.NavMeshBuildSource
+                    {
+                        shape = UnityEngine.AI.NavMeshBuildSourceShape.Mesh, sourceObject = chunk.nav,
+                        transform = Matrix4x4.identity, area = 1,
+                    });
+                foreach (var b in chunk.navBoxes)
+                    list.Add(new UnityEngine.AI.NavMeshBuildSource
+                    {
+                        shape = UnityEngine.AI.NavMeshBuildSourceShape.Box,
+                        size = new Vector3(b.size.x, 1.0f, b.size.z),
+                        transform = Matrix4x4.Translate(new Vector3(b.center.x, 0.5f, b.center.z)),
+                        area = 1,
+                    });
+            }
+        }
+
+        void UnloadTown(TownData t)
+        {
+            if (!m_loadedTowns.TryGetValue(t.id, out var chunk)) return;
+            m_loadedTowns.Remove(t.id);
+            Debug.Log($"[Salento] Paese {t.name} scaricato");
+            foreach (var m in chunk.solid.Meshes) SafeDestroy(m);
+            foreach (var m in chunk.deco.Meshes) SafeDestroy(m);
+            foreach (var c in chunk.root.GetComponentsInChildren<Collider>()) c.enabled = false;
+            SafeDestroy(chunk.root.gameObject);
+            SafeDestroy(chunk.nav);
+            PropInstancer.RemoveOwner(Hash(t.id));
+            SalentoAtmosphere.Interni.RemoveAll(x => x.Item1 == null || x.Item1.IsChildOf(chunk.root));
+            GeometryVersion++;
+        }
+
+        void Update()
+        {
+            if (!IsBuilt || !Application.isPlaying) return;
+            Transform focus = Salento.Core.Ped.Instance != null ? Salento.Core.Ped.Instance.transform
+                : (Camera.main != null ? Camera.main.transform : null);
+            if (focus == null) return;
+            Vector3 p = focus.position;
+            if (m_jobTown != null)
+            {
+                // dentro il paese ancora vuoto (es. teletrasporto): fette più grosse, deve comparire presto
+                RunJob(DistanceToTownEdge(m_jobTown, p) < 50f ? 25f : 5f);
+                return;
+            }
+            if (Time.time < m_nextStreamCheck) return;
+            m_nextStreamCheck = Time.time + 0.5f;
+            foreach (var t in Data.towns)
+            {
+                float d = DistanceToTownEdge(t, p);
+                if (d > UnloadDistance && m_loadedTowns.ContainsKey(t.id)) UnloadTown(t);
+            }
+            // un paese alla volta: prima quello più vicino
+            TownData best = null; float bestD = LoadDistance;
+            foreach (var t in Data.towns)
+            {
+                if (m_loadedTowns.ContainsKey(t.id)) continue;
+                float d = DistanceToTownEdge(t, p);
+                if (d < bestD) { bestD = d; best = t; }
+            }
+            if (best != null) StartJob(best);
         }
 
         void ResolvePois()
@@ -349,19 +584,42 @@ namespace Salento.World
             }
         }
 
+        // dentro il cerchio di un paese di mare la terra è SOLO quella della maschera (costa vera): il terreno in scala
+        // si ferma al cerchio e le toppe della maschera lo superano di MaskOverlap, così al bordo non restano buchi
+        const float MaskOverlap = 8f;
+
         bool NeedsPatch(TownLandMask mask, int row, int col)
         {
             if (!mask.IsLandCell(row, col)) return false;
             Vector3 c = mask.CellCenter(row, col);
-            return mask.Covers(c) && !PolygonUtil.Contains(Coast2D, new Vector2(c.x, c.z));
+            return new Vector2(c.x - mask.Center.x, c.z - mask.Center.z).magnitude < mask.Radius + MaskOverlap;
         }
 
-        /// <summary>Aggiunge il triangolo abc (terreno piatto), spezzando il lato più lungo finché tutti i lati sono sotto i 400 m.</summary>
-        static void AddSplit(MeshBuilder mb, Vector3 a, Vector3 b, Vector3 c)
+        /// <summary>
+        /// Aggiunge il triangolo abc (terreno piatto), spezzando il lato più lungo finché tutti i lati sono sotto i 400 m.
+        /// I pezzi che cadono dentro il cerchio di un paese di mare vengono scartati (lì disegna la maschera).
+        /// </summary>
+        void AddSplit(MeshBuilder mb, Vector3 a, Vector3 b, Vector3 c)
         {
-            const float Max = 400f * 400f;
             float ab = (b - a).sqrMagnitude, bc = (c - b).sqrMagnitude, ca = (a - c).sqrMagnitude;
-            if (ab > Max || bc > Max || ca > Max)
+            float longest = Mathf.Max(ab, Mathf.Max(bc, ca));
+            float max = 400f * 400f;
+            Vector3 g = (a + b + c) / 3f;
+            float rad = Mathf.Sqrt(Mathf.Max((a - g).sqrMagnitude, Mathf.Max((b - g).sqrMagnitude, (c - g).sqrMagnitude)));
+            foreach (var mask in m_masks)
+            {
+                float d = new Vector2(g.x - mask.Center.x, g.z - mask.Center.z).magnitude;
+                if (d - rad > mask.Radius) continue;          // tutto fuori
+                if (d + rad < mask.Radius) return;            // tutto dentro: scartato
+                if (longest <= LandBorderEdge * LandBorderEdge)     // a cavallo del bordo, già piccolo
+                {
+                    if (d < mask.Radius) return;
+                    continue;
+                }
+                max = LandBorderEdge * LandBorderEdge;               // a cavallo del bordo: va spezzato fino a 16 m
+                break;
+            }
+            if (longest > max)
             {
                 // ruota in modo che il lato più lungo sia ab, mantenendo il verso dei triangoli
                 if (bc >= ab && bc >= ca) { var t = a; a = b; b = c; c = t; }
@@ -371,14 +629,24 @@ namespace Salento.World
                 AddSplit(mb, m, b, c);
                 return;
             }
-            int i = mb.vertices.Count;
-            foreach (var p in new[] { a, b, c })
-            {
-                mb.vertices.Add(p);
-                mb.normals.Add(Vector3.up);
-                mb.uvs.Add(new Vector2(p.x, p.z) * 0.05f);
-            }
-            mb.triangles.Add(i); mb.triangles.Add(i + 1); mb.triangles.Add(i + 2);
+            mb.triangles.Add(LandVertex(mb, a)); mb.triangles.Add(LandVertex(mb, b)); mb.triangles.Add(LandVertex(mb, c));
+        }
+
+        /// <summary>Lato massimo dei triangoli di terra a cavallo del cerchio di un paese di mare (sotto MaskOverlap*2:
+        /// la maschera del paese sborda di 8 m e copre lo scalino).</summary>
+        const float LandBorderEdge = 16f;
+
+        // vertici condivisi tra i triangoli della terra (prima 3 per triangolo: 1,8 milioni, 124 MB + la fisica)
+        readonly Dictionary<Vector3, int> m_landVerts = new Dictionary<Vector3, int>();
+        int LandVertex(MeshBuilder mb, Vector3 p)
+        {
+            if (m_landVerts.TryGetValue(p, out int i)) return i;
+            i = mb.vertices.Count;
+            mb.vertices.Add(p);
+            mb.normals.Add(Vector3.up);
+            mb.uvs.Add(new Vector2(p.x, p.z) * 0.05f);
+            m_landVerts[p] = i;
+            return i;
         }
 
         void BuildLandAndSea()
@@ -393,8 +661,12 @@ namespace Salento.World
             }
             // triangoli lunghi chilometri rendono instabile la fisica: si spezzano finché ogni lato è sotto i 400 m
             var tris = PolygonUtil.Triangulate(Coast2D);
+            var coastVerts = new List<Vector3>(mb.vertices);
+            mb.Clear();
+            m_landVerts.Clear();
             for (int i = 0; i < tris.Count; i += 3)
-                AddSplit(mb, mb.vertices[tris[i]], mb.vertices[tris[i + 1]], mb.vertices[tris[i + 2]]);
+                AddSplit(mb, coastVerts[tris[i]], coastVerts[tris[i + 1]], coastVerts[tris[i + 2]]);
+            m_landVerts.Clear();
 
             var land = new GameObject("Terra");
             land.transform.SetParent(m_root, false);
@@ -402,13 +674,15 @@ namespace Salento.World
             var mesh = mb.ToMesh("Terra");
             land.AddComponent<MeshFilter>().sharedMesh = mesh;
             land.AddComponent<MeshRenderer>().sharedMaterial = Materials.TerraRossa;
-            land.AddComponent<MeshCollider>().sharedMesh = mesh;
+            Physics.BakeMesh(mesh.GetEntityId(), false);
+            MeshBatcher.AddBakedCollider(land, mesh);
 
             // bordo della costa: scogliera bassa (dà spessore alla terra vista dal mare)
             var cliff = new MeshBuilder();
             for (int i = 0, j = Coast2D.Count - 1; i < Coast2D.Count; j = i++)
             {
                 Vector3 a = new Vector3(Coast2D[j].x, 0, Coast2D[j].y), b = new Vector3(Coast2D[i].x, 0, Coast2D[i].y);
+                if (MaskAt(a) != null && MaskAt(b) != null) continue;   // nei paesi di mare vale la costa vera
                 cliff.AddQuad(a + Vector3.down * 4f, a, b, b + Vector3.down * 4f);
                 cliff.AddQuad(b + Vector3.down * 4f, b, a, a + Vector3.down * 4f);
             }

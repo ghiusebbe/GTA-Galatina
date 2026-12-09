@@ -50,7 +50,8 @@ def main():
         errors.append(f"id usati sia per città che per POI: {dup}")
 
     for t in world["towns"]:
-        if not point_in_poly(coast, t["lon"], t["lat"]):
+        # nei paesi di mare vale la costa vera della maschera: il centro può stare sul porto (Leuca)
+        if not t.get("coastal") and not point_in_poly(coast, t["lon"], t["lat"]):
             errors.append(f"città '{t['id']}' fuori dalla costa")
 
     # città troppo vicine (alla scala della mappa gli abitati si sovrapporrebbero)

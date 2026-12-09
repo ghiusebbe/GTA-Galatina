@@ -14,5 +14,17 @@ namespace Salento.EditorTools
                 return;
             ((ModelImporter)assetImporter).isReadable = true;
         }
+
+        /// <summary>Foglie degli alberi a carte: senza questo, con le mipmap le chiome si svuotano da lontano.</summary>
+        void OnPreprocessTexture()
+        {
+            var nome = System.IO.Path.GetFileName(assetPath);
+            if (!assetPath.StartsWith("Assets/Salento/Resources/Salento/Textures/props/") ||
+                !(nome.StartsWith("chioma_") || nome.StartsWith("fronda_"))) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.alphaIsTransparency = true;
+            ti.mipMapsPreserveCoverage = true;
+            ti.alphaTestReferenceValue = 0.5f;
+        }
     }
 }

@@ -21,6 +21,9 @@ namespace Salento.World
             var healthy = props.Variants("ulivo_").FindAll(n => !n.Contains("secco"));
             var deadOnes = props.Variants("ulivo_secco_");
             var pajare = props.Variants("pajara_");
+            var tronchi = new GameObject("Campagna tronchi (collider)");
+            tronchi.transform.SetParent(world.transform, false);
+            tronchi.isStatic = true;
 
             // --- muretti a secco ai lati delle strade extraurbane, con varchi per i poderi
             foreach (var entry in world.Roads2D)
@@ -87,7 +90,7 @@ namespace Salento.World
                     bool dead = sickZone && R() < 0.75f;
                     var list = dead ? deadOnes : healthy;
                     if (list.Count > 0)
-                        props.Add(list[rng.Next(list.Count)], cs.At(tp), cd.At(tp), tp, R() * 360f, 0.8f + R() * 0.4f);
+                        props.Add(list[rng.Next(list.Count)], cs.At(tp), cd.At(tp), tp, R() * 360f, 0.8f + R() * 0.4f, tronchi);
                     else
                         Olive(cd.At(tp), cs.At(tp), m, tp, R(), dead);
                 }

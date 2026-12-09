@@ -172,9 +172,18 @@ namespace Salento.Missions
             }
         }
 
+        int m_markerGeometry = -1;
+
         void RefreshStartMarkers()
         {
             var world = SalentoWorld.Instance;
+            // un paese è stato caricato o scaricato: i segnali si ripiazzano (FindFreeSpot vede i muri nuovi)
+            if (world.GeometryVersion != m_markerGeometry)
+            {
+                m_markerGeometry = world.GeometryVersion;
+                foreach (var mk in m_startMarkers.Values) if (mk != null) Destroy(mk.gameObject);
+                m_startMarkers.Clear();
+            }
             foreach (var m in m_missions)
             {
                 bool available = IsAvailable(m);

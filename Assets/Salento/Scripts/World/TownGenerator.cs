@@ -13,14 +13,18 @@ namespace Salento.World
     /// </summary>
     public static class TownGenerator
     {
-        public static void Build(SalentoWorld world, TownData town, Vector3 center,
+        public static System.Collections.IEnumerator Build(SalentoWorld world, TownData town, Vector3 center,
             MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats, int seed)
         {
             if (world.TryGetOsmTown(town.id, out var osm))
-            {
-                OsmTownBuilder.Build(world, town, center, osm, buildings, props, mats, seed);
-                return;
-            }
+                return OsmTownBuilder.Build(world, town, center, osm, buildings, props, mats, seed);
+            BuildGrid(world, town, center, buildings, props, mats, seed);
+            return null;
+        }
+
+        static void BuildGrid(SalentoWorld world, TownData town, Vector3 center,
+            MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats, int seed)
+        {
 
             var rng = new System.Random(seed);
             System.Func<float> R = () => (float)rng.NextDouble();

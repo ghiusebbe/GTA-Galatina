@@ -235,6 +235,8 @@ namespace Salento.Missions
                 if (!drewEnemies && mm.CurrentTarget.HasValue)
                     Blip(ToMap(mm.CurrentTarget.Value, center, pxPerM, rect), new Color(0.28f, 0.78f, 1f), big ? 14 : 11, rect, true, null);
             }
+            else if (SalentoJobs.Instance != null && SalentoJobs.Instance.Target.HasValue)
+                Blip(ToMap(SalentoJobs.Instance.Target.Value, center, pxPerM, rect), new Color(0.28f, 0.78f, 1f), big ? 14 : 11, rect, true, "L");
             else if (acts != null)
             {
                 var bounties = acts.GetActiveBountyPositions();

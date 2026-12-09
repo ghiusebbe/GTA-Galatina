@@ -29,6 +29,7 @@ namespace Salento.Missions
         public int carPaintIdx = -1;
         public int carWheelIdx = -1;
         public int bountiesCompleted;
+        public int jobBestApe;           // lavori ripetibili (SalentoJobs): livello massimo raggiunto
         public string uccioOutfit = "uccio";
         public int equippedWeapon;
         public float savedHour = -1f;

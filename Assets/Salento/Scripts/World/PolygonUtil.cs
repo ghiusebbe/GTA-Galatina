@@ -95,7 +95,20 @@ namespace Salento.World
                     clipped = true;
                     break;
                 }
-                if (!clipped) break; // poligono degenere: meglio una mappa incompleta che un loop infinito
+                if (!clipped)
+                {
+                    // poligono degenere (lati che si toccano): si chiude il primo vertice convesso anche se l'orecchio
+                    // non è pulito, così non resta un buco nella terra; se non ce n'è nessuno ci si ferma
+                    for (int k = 0; k < idx.Count && !clipped; k++)
+                    {
+                        int i0 = idx[(k + idx.Count - 1) % idx.Count], i1 = idx[k], i2 = idx[(k + 1) % idx.Count];
+                        if (Cross(poly[i1] - poly[i0], poly[i2] - poly[i1]) <= 0) continue;
+                        AddUpTriangle(result, i0, i1, i2);
+                        idx.RemoveAt(k);
+                        clipped = true;
+                    }
+                    if (!clipped) break;
+                }
             }
             if (idx.Count == 3)
                 AddUpTriangle(result, idx[0], idx[1], idx[2]);

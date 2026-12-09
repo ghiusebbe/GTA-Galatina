@@ -12,8 +12,9 @@ namespace Salento.World
     /// </summary>
     public class SalentoNavMesh : MonoBehaviour
     {
-        public float areaSize = 520f;
-        public float rebuildDistance = 120f;
+        // 360 m bastano: i pedoni vivono entro 160 m dal giocatore (PedestrianManager)
+        public float areaSize = 360f;
+        public float rebuildDistance = 100f;
         public float checkInterval = 1.2f;
 
         NavMeshData m_data;
@@ -21,6 +22,7 @@ namespace Salento.World
         readonly List<NavMeshBuildSource> m_sources = new List<NavMeshBuildSource>();
         AsyncOperation m_op;
         Vector3? m_lastCenter;
+        int m_geometryVersion = -1;
 
         void Start()
         {
@@ -37,25 +39,6 @@ namespace Salento.World
             {
                 SalentoWorld.SafeDestroy(m_data);
                 m_data = null;
-            }
-        }
-
-        void CollectCleanSources(SalentoWorld world)
-        {
-            m_sources.Clear();
-            var raw = new List<NavMeshBuildSource>();
-            NavMeshBuilder.CollectSources(world.transform, ~0, NavMeshCollectGeometry.PhysicsColliders, 0,
-                new List<NavMeshBuildMarkup>(), raw);
-            for (int i = 0; i < raw.Count; i++)
-            {
-                var src = raw[i];
-                // Esclude fondale marino e confini periferici dalla NavMesh camminabile
-                if (src.component != null)
-                {
-                    string n = src.component.gameObject.name;
-                    if (n == "Fondale" || n == "Confini") continue;
-                }
-                m_sources.Add(src);
             }
         }
 
@@ -77,11 +60,20 @@ namespace Salento.World
                 c = world.GetTownCenter(nearTown.id);
             }
 
+            // un paese caricato o scaricato: si rileggono le collisioni e si rifà la NavMesh
+            if (world.GeometryVersion != m_geometryVersion)
+            {
+                m_geometryVersion = world.GeometryVersion;
+                m_sources.Clear();
+                m_lastCenter = null;
+            }
+
             if (m_lastCenter.HasValue && Vector3.Distance(m_lastCenter.Value, c) < rebuildDistance) return;
             m_lastCenter = c;
 
-            if (m_sources.Count == 0)
-                CollectCleanSources(world);
+            // suolo piatto + piante delle case + ingombri dei monumenti: leggere le facciate dettagliate costava
+            // 200-300 ms per pezzo di NavMesh e fermava la fisica (Physics.Simulate) per secondi nei paesi densi
+            world.CollectNavSources(m_sources, c, areaSize);
 
             var settings = NavMesh.GetSettingsByID(0);
             settings.minRegionArea = 10f;

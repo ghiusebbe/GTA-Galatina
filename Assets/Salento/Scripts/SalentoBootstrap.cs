@@ -34,6 +34,7 @@ namespace Salento
             go.AddComponent<MissionManager>();
             go.AddComponent<MissionHUD>();
             go.AddComponent<SalentoActivities>();
+            go.AddComponent<SalentoJobs>();
             go.AddComponent<SalentoRadio>();
             go.AddComponent<SalentoAudio>();
             go.AddComponent<SalentoChatter>();
@@ -216,6 +217,7 @@ namespace Salento
                 PlayerController.UiOpen = false;
             }
             m_respawnInTown = false;
+            world.LoadTownsAround(pos, 50f);   // case e muri ci devono essere prima di cercare il posto libero
             pos = world.FindFreeSpot(pos, 0.8f);
             if (save != null && !string.IsNullOrEmpty(save.uccioOutfit))
                 Looks.CurrentUccioOutfit = save.uccioOutfit;

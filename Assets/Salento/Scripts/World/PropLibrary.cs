@@ -12,7 +12,7 @@ namespace Salento.World
     public class PropLibrary
     {
         // tex (facoltativo): texture in Resources/Salento/Textures/<tex>; uv (facoltativo): coordinate texture per vertice
-        [Serializable] class PropMat { public string name; public string tex; public List<float> color = new List<float>(); }
+        [Serializable] class PropMat { public string name; public string tex; public bool cutout; public List<float> color = new List<float>(); }
         [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<float> uv = new List<float>(); public List<int> t = new List<int>(); }
         [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); }
 
@@ -27,6 +27,40 @@ namespace Salento.World
         }
 
         readonly Dictionary<string, List<Part>> m_props = new Dictionary<string, List<Part>>();
+        readonly Dictionary<string, List<(Mesh, Material)>> m_merged = new Dictionary<string, List<(Mesh, Material)>>();
+
+        static Bounds PartBounds(Part p)
+        {
+            var b = new Bounds(p.v[0], Vector3.zero);
+            foreach (var v in p.v) b.Encapsulate(v);
+            return b;
+        }
+
+        /// <summary>Le parti dell'oggetto unite in una mesh per materiale (uv "a parete" se il modello non le ha).</summary>
+        static List<(Mesh, Material)> Merge(string name, List<Part> parts)
+        {
+            var list = new List<(Mesh, Material)>();
+            var byMat = new Dictionary<Material, MeshBuilder>();
+            foreach (var part in parts)
+            {
+                if (!byMat.TryGetValue(part.mat, out var mb)) byMat[part.mat] = mb = new MeshBuilder();
+                int off = mb.vertices.Count;
+                for (int i = 0; i < part.v.Length; i++)
+                {
+                    mb.vertices.Add(part.v[i]);
+                    mb.normals.Add(part.n[i]);
+                    mb.uvs.Add(part.uv != null ? part.uv[i] : new Vector2((part.v[i].x + part.v[i].z) * 0.5f, part.v[i].y));
+                }
+                foreach (int t in part.t) mb.triangles.Add(off + t);
+            }
+            foreach (var kv in byMat)
+            {
+                var mesh = kv.Value.ToMesh(name);
+                mesh.UploadMeshData(true);
+                list.Add((mesh, kv.Key));
+            }
+            return list;
+        }
 
         public static PropLibrary Load(SalentoMaterials mats)
         {
@@ -48,7 +82,7 @@ namespace Salento.World
                         else if (pm.name.StartsWith("lanterna")) mat = mats.Lanterna;
                         else if (pm.name.StartsWith("vetro")) mat = mats.Vetro;
                         else if (!string.IsNullOrEmpty(pm.tex))
-                            mat = mats.Get("prop_" + pm.name, color, 0.1f, Resources.Load<Texture2D>("Salento/Textures/" + pm.tex));
+                            mat = mats.Get("prop_" + pm.name, color, 0.1f, Resources.Load<Texture2D>("Salento/Textures/" + pm.tex), cutout: pm.cutout);
                         else mat = mats.Get("prop_" + pm.name, color);
                         var part = new Part
                         {
@@ -91,10 +125,26 @@ namespace Salento.World
         }
 
         /// <summary>Aggiunge una copia dell'oggetto: le parti solide in 'solid' (con collider), le altre in 'deco'.</summary>
-        public void Add(string name, MeshBatcher solid, MeshBatcher deco, Vector3 pos, float yawDeg, float scale)
+        /// <param name="trunkColliders">se c'è, anche le parti solide vanno in instancing e la collisione è una capsula
+        /// verticale su questo oggetto (alberi: prima ogni tronco copiato in mesh e collider pesava ~120 MB in campagna)</param>
+        public void Add(string name, MeshBatcher solid, MeshBatcher deco, Vector3 pos, float yawDeg, float scale,
+                        GameObject trunkColliders = null)
         {
             if (!m_props.TryGetValue(name, out var parts)) return;
             Quaternion r = Quaternion.Euler(0, yawDeg, 0);
+            if (trunkColliders != null)
+            {
+                // tutto l'oggetto in instancing, una mesh per materiale; collisione: capsula sul tronco (la prima parte)
+                if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
+                var trs = Matrix4x4.TRS(pos, r, Vector3.one * scale);
+                foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, mat, trs);
+                Bounds b = PartBounds(parts[0]);
+                var cc = trunkColliders.AddComponent<CapsuleCollider>();
+                cc.center = pos - trunkColliders.transform.position + Vector3.up * (b.center.y * scale);
+                cc.height = b.size.y * scale;
+                cc.radius = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * scale * 0.5f, 0.15f, 0.4f);
+                return;
+            }
             foreach (var part in parts)
             {
                 var target = part.solid ? solid : deco;
@@ -142,7 +192,19 @@ namespace Salento.World
 
         static PropInstancer s_inst;
         readonly Dictionary<Vector2Int, Tile> m_tiles = new Dictionary<Vector2Int, Tile>();
-        readonly Dictionary<(Mesh, Material, Vector2Int), Batch> m_batches = new Dictionary<(Mesh, Material, Vector2Int), Batch>();
+        readonly Dictionary<(Mesh, Material, Vector2Int, int), Batch> m_batches = new Dictionary<(Mesh, Material, Vector2Int, int), Batch>();
+        /// <summary>Proprietario delle copie aggiunte d'ora in poi (0 = mappa fissa, altrimenti l'hash del paese).</summary>
+        public static int Owner;
+
+        /// <summary>Toglie tutte le copie di un proprietario (paese scaricato).</summary>
+        public static void RemoveOwner(int owner)
+        {
+            if (s_inst == null || owner == 0) return;
+            var via = new List<(Mesh, Material, Vector2Int, int)>();
+            foreach (var kv in s_inst.m_batches)
+                if (kv.Key.Item4 == owner) { via.Add(kv.Key); s_inst.m_tiles[kv.Key.Item3].batches.Remove(kv.Value); }
+            foreach (var k in via) s_inst.m_batches.Remove(k);
+        }
         readonly Plane[] m_planes = new Plane[6];
 
         public static void Add(Mesh mesh, Material mat, Matrix4x4 m)
@@ -152,9 +214,9 @@ namespace Salento.World
             Vector3 p = m.GetColumn(3);
             var key = new Vector2Int(Mathf.FloorToInt(p.x / TileSize), Mathf.FloorToInt(p.z / TileSize));
             if (!s_inst.m_tiles.TryGetValue(key, out var tile)) s_inst.m_tiles[key] = tile = new Tile();
-            if (!s_inst.m_batches.TryGetValue((mesh, mat, key), out var b))
+            if (!s_inst.m_batches.TryGetValue((mesh, mat, key, Owner), out var b))
             {
-                s_inst.m_batches[(mesh, mat, key)] = b = new Batch { mesh = mesh, mat = mat };
+                s_inst.m_batches[(mesh, mat, key, Owner)] = b = new Batch { mesh = mesh, mat = mat };
                 tile.batches.Add(b);
             }
             b.m.Add(m);

@@ -51,6 +51,9 @@ namespace Salento.Core
 
         float m_lastCrimeTime;
         float m_lastSeenTime;
+        Vector3 m_lastKnownPos;   // dove i Carabinieri sanno che sei (reato o ultimo avvistamento)
+        const float FleeDistance = 60f;    // per seminarli bisogna allontanarsi da lì, non basta restare fermi
+        const float GiveUpTime = 90f;      // ma se in 90 s nessuno riesce a vederti, si arrendono comunque
         float m_nextSpawnAt;
         float m_nextCheckAt;
 
@@ -83,6 +86,7 @@ namespace Salento.Core
             }
             Instance.m_lastCrimeTime = Time.time;
             Instance.m_lastSeenTime = Time.time;
+            Instance.m_lastKnownPos = player.transform.position;
             Instance.IsEscaping = false;
         }
 
@@ -253,13 +257,18 @@ namespace Salento.Core
             if (playerSpotted)
             {
                 m_lastSeenTime = Time.time;
+                m_lastKnownPos = pPos;
                 IsEscaping = false;
             }
             else
             {
                 float hideDuration = 16f + Stars * 4f;
-                IsEscaping = Time.time - m_lastSeenTime > 4f;
-                if (Time.time - m_lastSeenTime >= hideDuration)
+                float unseen = Time.time - m_lastSeenTime;
+                // in fuga solo se nessuno ti vede E ti sei allontanato da dove ti cercano: chi resta sul posto
+                // continua a ricevere pattuglie (prima bastavano 4 s senza volanti arrivate per fermarle tutte)
+                Vector3 fled = pPos - m_lastKnownPos; fled.y = 0f;
+                IsEscaping = unseen > 4f && (fled.sqrMagnitude > FleeDistance * FleeDistance || unseen > GiveUpTime);
+                if (IsEscaping && unseen >= hideDuration)
                 {
                     // Fuga riuscita! Scende di una stella alla volta (o azzera se lontano)
                     Stars = Mathf.Max(0, Stars - 1);

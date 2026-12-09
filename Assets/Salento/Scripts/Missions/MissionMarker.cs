@@ -70,7 +70,7 @@ namespace Salento.Missions
             ring.transform.SetParent(go.transform, false);
             ring.transform.localScale = new Vector3(radius * 2f, 0.04f, radius * 2f);
             ring.transform.localPosition = Vector3.up * 0.09f;
-            ring.GetComponent<Renderer>().sharedMaterial = Mat(kind);
+            ring.GetComponent<Renderer>().sharedMaterial = Faint(kind, 0.32f);
 
             // colonna di luce semitrasparente visibile da lontano senza accecare la strada
             var beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -81,8 +81,22 @@ namespace Salento.Missions
             float w = kind == Kind.Activity ? 0.28f : 0.55f;
             beam.transform.localScale = new Vector3(w, h, w);
             beam.transform.localPosition = Vector3.up * h;
-            beam.GetComponent<Renderer>().sharedMaterial = Mat(kind);
+            beam.GetComponent<Renderer>().sharedMaterial = Faint(kind, 0.16f);
             return mk;
+        }
+
+        // cerchio e colonna: velo leggero che si vede da lontano ma lascia vedere la piazza dietro
+        static readonly System.Collections.Generic.Dictionary<(Kind, float), Material> s_faint =
+            new System.Collections.Generic.Dictionary<(Kind, float), Material>();
+
+        static Material Faint(Kind k, float alpha)
+        {
+            if (s_faint.TryGetValue((k, alpha), out var m) && m != null) return m;
+            var c = Mat(k).color;
+            m = Make(new Color(c.r, c.g, c.b, alpha));
+            m.renderQueue = 3100;   // dopo le vetrine trasparenti
+            s_faint[(k, alpha)] = m;
+            return m;
         }
 
         public static MissionMarker Follow(Transform target, Kind kind)
