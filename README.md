@@ -10,18 +10,26 @@ nato sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAn
 | | |
 |---|---|
 | **Mappa del Salento** | Generata a runtime da `world.json`: costa, 20 paesi (Galatina, Lecce, Gallipoli, Otranto, Leuca, Soleto...), statali e provinciali, uliveti (anche quelli seccati dalla Xylella), muretti a secco, pajare, monumenti (Guglia di Soleto, Faro di Leuca, castelli, chiese in pietra leccese). Distanze fra paesi in scala ~1:3, paesi in scala 1:1. |
-| **Storia** | 13 missioni in 6 capitoli, da Galatina a Santa Maria di Leuca. Dialoghi in dialetto salentino con traduzione. Vedi [STORIA.md](Docs/Salento/STORIA.md). |
+| **Storia** | 20 missioni principali in 6 capitoli, da Galatina a Santa Maria di Leuca, più 30 missioni secondarie nei paesi. Dialoghi in dialetto salentino con traduzione. Vedi [STORIA.md](Docs/Salento/STORIA.md). |
 | **Sistema missioni** | Missioni in JSON, senza scrivere codice: dialoghi, spostamenti, veicoli, nemici, alleati, timer, ora del giorno. Vedi [MISSIONI.md](Docs/Salento/MISSIONI.md). |
-| **HUD** | Nome del paese (anche in dialetto) quando ci entri, obiettivi con distanza e direzione, sottotitoli, soldi, diario (**J**). |
+| **HUD** | Nome del paese (anche in dialetto) quando ci entri, obiettivi con distanza e direzione, sottotitoli, soldi, tachimetro, tasti a schermo secondo la situazione (a piedi, in auto, in barca, a nuoto), diario (**J**). |
+| **Combattimento** | Pugni e armi da fuoco con mira, salto e accovacciamento, telecamera libera. Ricovero all'ospedale quando si viene messi KO. |
+| **Polizia** | Livello di ricercato da 1 a 5 stelle: le "Gazzelle" dei Carabinieri inseguono sulle strade vere, con lampeggianti e sirena. Non scatta negli scontri delle missioni. |
+| **Veicoli e barche** | Si possono rubare le auto, anche con qualcuno dentro. Fisica di guida rifatta, esplosioni, officina per riparare e personalizzare (**E**). In mare si nuota e si guidano gozzi e motoscafi. |
+| **Attività** | Nei marcatori viola (**E**): sala slot e "virtualini", pasticceria e bar (il caffè leccese fa correre di più), ferramenta/armeria, officina e garage, taglie. Da collezionare: i 10 Tamburelli della Taranta. |
+| **Radio** | In auto e in barca (**R**): Radio Norma, Radio Grecìa (con le notizie di Ninetta sui capitoli fatti) e TeleRamo FM. |
+| **Stile PS2** | Immagine a 480 righe, morbida, con dithering leggero; texture piccole ma filtrate, misure degli edifici vere (DBT Puglia). Le regole sono in [STILE.md](Docs/Salento/STILE.md). |
 | **Paesi reali** | Tutti i 20 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap; dove OSM non ha gli edifici vengono generate case a schiera lungo le vie vere. Nei paesi di mare c'è la costa vera (l'isola di Gallipoli, il porto di Otranto, la baia di Leuca). Monumenti alle coordinate reali. Vedi [anteprima](Docs/Salento/paesi_anteprima.png). |
 | **Locali** | ~1.500 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero. |
 | **Veicoli e pubblicità** | I veicoli hanno nomi di marche italiane storpiate (Fiet Pandora, Piaggo Apetta, Alfa Remo Giulietto, Lancetta Dedalo...), mostrati quando sali; le auto parcheggiate sono soprattutto utilitarie e pick-up da campagna. Lungo le strade ci sono cartelloni illustrati con marchi salentini storpiati (Caffè Quinta, Birra Ruffo, Radio Norma, Ferrovie del Sud Estremo, La Notte della Tarantola...). |
-| **Vita in strada** | Minimappa del Salento (vie ed edifici veri, obiettivi e missioni), traffico con auto guidate dall'IA sulle strade vere e pedoni che passeggiano sui marciapiedi dei paesi. |
-| **Modelli 3D** | Ogni monumento può essere sostituito da un modello vero (fotogrammetria o Blender): vedi [MODELLI.md](Docs/Salento/MODELLI.md). |
+| **Vita in strada** | Minimappa del Salento (vie ed edifici veri, obiettivi e missioni), traffico con auto guidate dall'IA sulle strade vere e pedoni che passeggiano sui marciapiedi dei paesi. I passanti derubati non spariscono sotto gli occhi. |
+| **Modelli 3D** | Monumenti fatti con script Blender da foto vere (es. la Basilica di Santa Caterina, con facciata raddrizzata, affreschi e volte), veicoli modulari, arredi urbani CC0 in GPU instancing. Vedi [MODELLI.md](Docs/Salento/MODELLI.md). |
+| **Modding** | Personaggi, vestiti, veicoli, missioni, negozi e mappa sono file JSON: si estende il gioco senza scrivere C#. Vedi [MODDING.md](Docs/Salento/MODDING.md). |
 
 ## Requisiti
 
-- **Unity 6** (6000.x), con un account Unity collegato in Unity Hub (licenza Personal gratuita).
+- **Unity 6** (il progetto è su 6000.6.3f1), con un account Unity collegato in Unity Hub (licenza Personal gratuita).
+- **Git LFS**, per scaricare i file pesanti (`.blend`, `.fbx`, `.glb`, `.bin`...): `git lfs install` prima di clonare.
 - Nessun file di altri giochi: mondo, personaggi, veicoli e armi sono tutti nostri o CC0.
 
 ## Come provarlo
@@ -30,18 +38,35 @@ nato sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAn
 2. Menu **Salento → 1. Crea scena Salento** (crea `Assets/Scenes/Salento.unity`, vuota: il resto lo crea il codice).
 3. Premi **Play**. Si parte dalla stazione di Galatina: entra nella colonna gialla e premi **Y**.
 
-Per guardare la mappa senza giocare: **Salento → 2. Anteprima mappa nell'editor**.
+Altre voci del menu **Salento**:
 
-| Tasto | |
+| Voce | |
 |---|---|
-| **WASD** / **Shift** | Cammina / corri (in auto: gas, freno/retro, sterzo) |
-| **Mouse** | Gira la telecamera (clic per catturare il mouse, **Esc** per liberarlo) |
-| **Tasto destro** / **sinistro** | Mira / spara (senza arma: pugno) |
-| **F** | Sali / scendi dall'auto (anche quelle con qualcuno dentro) |
-| **Spazio** | Freno a mano; salta la battuta di dialogo |
-| **Y** | Inizia la missione (dentro la colonna gialla) |
-| **J** | Diario delle missioni |
-| **Tab** | Mappa grande (rotellina = zoom, frecce = sposta) |
+| **2. Anteprima mappa nell'editor** / **3. Rimuovi anteprima** | Guarda la mappa senza giocare |
+| **4. Crea eseguibile Windows** | Build del gioco |
+| **Controllo partita (30 s)** | Avvia il Play, chiama i Carabinieri e dopo 30 s scrive OK o FALLITO (errori in console, RAM oltre 5,5 GB, nessuna volante arrivata) |
+| **Verifica sistemi (Self-Test)** | Controlla che i sistemi di gioco siano a posto |
+| **Test → Prova prima missione e armi** | Prova veloce della missione 1 |
+| **Crea prefab dei monumenti dai modelli** / **Crea animazioni personaggi** | Rigenera prefab e animazioni dopo aver cambiato i modelli |
+| **Azzera salvataggio** | Ricomincia da capo |
+
+| Tasto | A piedi | In auto / in barca |
+|---|---|---|
+| **WASD** / **Shift** | Cammina / corri | Gas, freno/retro, sterzo |
+| **Mouse** | Gira la telecamera (clic per catturare il mouse, **Esc** per liberarlo) | |
+| **Tasto sinistro** / **destro** | Spara (senza arma: pugno) / mira | |
+| **Q**, **1–6** | Cambia arma | |
+| **Spazio** | Salta; salta la battuta di dialogo | Freno a mano / derapata |
+| **C** | Accovacciati | Retromarcia |
+| **V** | | Cambia telecamera |
+| **H** | | Clacson |
+| **F** | Sali in auto o in barca (anche se c'è qualcuno dentro) | Scendi |
+| **E** | Attività (marcatori viola) | Officina |
+| **R** | | Cambia stazione radio |
+| **Y** | Inizia la missione (dentro la colonna gialla) | |
+| **Invio** / **Backspace** | Salta la battuta di dialogo | Salta la battuta di dialogo |
+| **J** | Diario delle missioni | |
+| **Tab** | Mappa grande (rotellina = zoom, frecce = sposta) | |
 
 ## Struttura
 
@@ -52,12 +77,17 @@ Assets/Salento/
   Resources/Salento/towns/<id>.json   ← vie, edifici e costa reali da OpenStreetMap (tutti i paesi)
   Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)
   Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
+  Resources/Salento/personaggi.json   ← protagonista, vestiti, personaggi delle missioni e folla
+  Resources/Salento/facciate.json     ← texture delle facciate delle case comuni
+  Resources/Salento/audio.json, frasi_salento.json ← suoni, radio e frasi dei passanti
+  Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
   Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
-  Resources/Salento/Veicoli/, Persone/ ← veicoli (Modelli/veicoli.py) e persone CC0 (.glb di Scitizia People)
-  Scripts/Core/       personaggi, veicoli, armi, IA, comandi e telecamera
-  Scripts/World/      generatori: terra e mare, paesi, campagna, monumenti, NavMesh
-  Scripts/Missions/   gestore missioni, marcatori, HUD, salvataggio
+  Resources/Salento/Veicoli/, Personaggi/, Persone/ ← veicoli (Modelli/veicoli.py) e personaggi CC0/MIT
+  Scripts/Core/       personaggi, veicoli, barche, armi, polizia, IA, comandi, telecamera, stile PS2
+  Scripts/World/      generatori: terra e mare, paesi, campagna, monumenti, arredi, traffico, pedoni, NavMesh
+  Scripts/Missions/   gestore missioni, marcatori, HUD, minimappa, attività, radio, salvataggio
+  Scripts/Geo/        lettura di world.json e proiezione delle coordinate
   Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
   Scripts/Editor/     menu "Salento" in Unity
 Tools/
@@ -70,19 +100,31 @@ Tools/
   genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
   genera_pubblicita.py  disegna i cartelloni da pubblicita.json
   genera_minimappa.py   disegna la minimappa e salva le curve delle strade (strade.json)
+  altezze_dbt.py        altezze degli edifici dal DBT Puglia (cache in Tools/dbt_cache)
   modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks)
-Docs/Salento/          storia, formato delle missioni, roadmap
+Modelli/               file .blend, script dei veicoli (veicoli.py) e arredi CC0
+Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap
 ```
 
 
-## Roadmap
+## Documentazione
 
-Vedi [ROADMAP.md](Docs/Salento/ROADMAP.md).
+| | |
+|---|---|
+| [STORIA.md](Docs/Salento/STORIA.md) | Trama, personaggi e capitoli |
+| [MISSIONI.md](Docs/Salento/MISSIONI.md) | Come si scrive una missione in JSON |
+| [MODELLI.md](Docs/Salento/MODELLI.md) | Monumenti, veicoli e personaggi 3D |
+| [STILE.md](Docs/Salento/STILE.md) | Regole grafiche (stile PS2, misure vere, asset ammessi) |
+| [MODDING.md](Docs/Salento/MODDING.md) | Licenze ammesse e come estendere il gioco coi JSON |
+| [WORKFLOW_VELOCE.md](Docs/Salento/WORKFLOW_VELOCE.md) | Unity MCP, Git LFS e strumenti per lavorare più in fretta |
+| [COPIONE_DOPPIAGGIO.md](Docs/Salento/COPIONE_DOPPIAGGIO.md) | Copione per il doppiaggio in dialetto |
+| [ROADMAP.md](Docs/Salento/ROADMAP.md) | Cosa è fatto e cosa resta da fare |
 
 ## Licenze e crediti
 
 - Nato da [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) © James King e contributori, licenza MIT (vedi `LICENSE`).
-- Persone: [Scitizia People](https://github.com/kayquer/scitizia-pessoas-64), CC0. I veicoli sono nostri (script Blender in `Modelli/veicoli.py`).
+- Personaggi: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT), animazioni [Quaternius Universal Animation Library](https://quaternius.com/) (CC0), folla di [Scitizia People](https://github.com/kayquer/scitizia-pessoas-64) (CC0).
+- Arredi urbani: [Poly Haven](https://polyhaven.com/models), CC0 (elenco in `Modelli/props_cc0/LEGGIMI.md`). I veicoli e i monumenti sono nostri (script Blender in `Modelli/`).
   README originale: [Docs/README_SanAndreasUnity.md](Docs/README_SanAndreasUnity.md).
 - Dati dei paesi e delle attività: © OpenStreetMap contributors, licenza ODbL (va citato nei crediti del gioco).
 - Storia, personaggi e attività commerciali sono inventati. I luoghi pubblici sono reali.
