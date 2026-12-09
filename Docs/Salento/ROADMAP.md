@@ -18,7 +18,7 @@
    aprire il progetto, sistemare eventuali errori di compilazione, provare la missione 1.
 2. ~~**Paesi veri**~~ — fatto per tutti i 20 paesi: vie, piazze, edifici e costa da OSM, monumenti alle coordinate reali,
    ~1.500 locali con nome storpiato. Restano: **modelli 3D** dei monumenti (vedi MODELLI.md) e la revisione a mano dei nomi automatici.
-3. **Costa più precisa**: la costa ha ~25 punti. Si può ricavare da OSM (`natural=coastline`) con molti più punti.
+3. ~~**Costa più precisa**~~ — fatto: 1.273 punti da OSM (`Tools/costa_osm.py`), allineata alla costa vera dei paesi di mare.
 4. ~~**Traffico e pedoni**~~ — fatto: auto guidate dall'IA sulla rete stradale vera (Traffic.cs, RoadNetwork.cs) e pedoni sui
    marciapiedi (Pedestrians.cs). Da migliorare: sensi unici, semafori/precedenze, pedoni che attraversano.
 5. ~~**Minimappa**~~ — fatto: SalentoMinimap.cs + Tools/genera_minimappa.py (mappa grande con Tab).
