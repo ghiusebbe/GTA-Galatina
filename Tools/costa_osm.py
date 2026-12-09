@@ -4,7 +4,8 @@ Costa vera del Salento da OpenStreetMap (natural=coastline) -> world.json "coast
 
 Prende la linea di costa della terraferma (non le isole), la taglia dentro il riquadro della mappa
 (a ovest il meridiano 17.70, a nord il parallelo 40.45, come la costa a mano di prima) e la semplifica
-(Douglas-Peucker, TOLLERANZA metri veri). Nei paesi di mare il gioco usa comunque la maschera a 4 m.
+(Douglas-Peucker, TOLLERANZA metri veri). Vicino ai paesi di mare la costa è "piegata" (vedi piega())
+perché combaci con la costa vera del paese: i punti salvati NON sono più coordinate geografiche esatte.
 
 Uso:   blender -b --python Tools/costa_osm.py          (oppure python3 Tools/costa_osm.py)
 Il download resta in Tools/osm_cache/costa_salento.json: per riscaricarlo cancella il file.
@@ -58,9 +59,8 @@ def catene(ways):
     return linee
 
 
-def semplifica(pts, tol, cos0):
-    def xy(p): return ((p[1]) * 111320 * cos0, p[0] * 110574)
-    P = [xy(p) for p in pts]
+def semplifica(pts, P, tol):
+    """Douglas-Peucker su P (coordinate di gioco); tol(i) = tolleranza ammessa sul punto i."""
     tieni = [False] * len(pts); tieni[0] = tieni[-1] = True
     pila = [(0, len(pts) - 1)]
     while pila:
@@ -73,7 +73,7 @@ def semplifica(pts, tol, cos0):
             d = abs((P[i][0] - ax) * dy - (P[i][1] - ay) * dx) / L
             if d > best:
                 best, bi = d, i
-        if best > tol:
+        if bi >= 0 and best > tol(bi):
             tieni[bi] = True
             pila += [(a, bi), (bi, b)]
 
@@ -97,6 +97,52 @@ def semplifica(pts, tol, cos0):
     return [p for p, k in zip(pts, tieni) if k]
 
 
+def piega(world):
+    """
+    Funzione (lat, lon) -> coordinate di gioco della costa, allineata ai paesi di mare.
+    Il gioco mette i paesi in scala vera attorno al loro centro e la campagna in scala mapScale: senza
+    correzione, al bordo del paese la costa vera e quella in scala non combaciano (cuneo di mare a Gallipoli).
+    Ogni punto si sposta in direzione radiale dal centro del paese: entro il raggio R è in scala vera
+    (combacia con la maschera del paese), oltre lo spostamento cala come exp(-(d-R)/L) con L = 2.5 R,
+    abbastanza piano da non ripiegare la linea (serve L > R (1-s)/s).
+    """
+    s = world["mapScale"]
+    assert 2.5 > (1 - s) / s, "scala troppo piccola per L = 2.5 R: la costa si ripiegherebbe"
+    lat0, lon0 = world["origin"]["lat"], world["origin"]["lon"]
+    cos0 = math.cos(math.radians(lat0))
+
+    def reale(lat, lon):
+        return (lon - lon0) * 111320 * cos0, (lat - lat0) * 110574
+
+    paesi = []
+    for t in world["towns"]:
+        p = os.path.join(os.path.dirname(WORLD), "towns", t["id"] + ".json")
+        if os.path.exists(p):
+            d = json.load(open(p, encoding="utf-8"))
+            if d.get("maskSize", 0) > 0 and d.get("maskRuns"):
+                paesi.append((reale(t["lat"], t["lon"]), d.get("radius") or t["radius"]))
+
+    def f(lat, lon):
+        """(x, z di gioco, vicino a un paese di mare?)"""
+        px, py = reale(lat, lon)
+        x, y, vicino = px * s, py * s, False
+        for (cx, cy), R in paesi:
+            dx, dy = px - cx, py - cy
+            d = math.hypot(dx, dy)
+            if d < 1e-6:
+                continue
+            sposta = (1 - s) * (d if d <= R else R * math.exp(-(d - R) / (2.5 * R)))
+            x += dx / d * sposta
+            y += dy / d * sposta
+            vicino |= d < 3.5 * R
+        return x, y, vicino
+
+    def inversa(x, y):
+        return lat0 + y / s / 110574, lon0 + x / s / (111320 * cos0)
+
+    return f, inversa, len(paesi)
+
+
 def main():
     data = scarica()
     ways = [e for e in data["elements"] if e["type"] == "way" and e.get("geometry")]
@@ -116,15 +162,21 @@ def main():
               if terra[i][0] <= NORD < terra[i + 1][0] and terra[i][1] > 18.0)
     tratto = [taglia(terra[i0], terra[i0 + 1], lon=OVEST)] + terra[i0 + 1:i1 + 1] + \
              [taglia(terra[i1], terra[i1 + 1], lat=NORD)]
-    cos0 = math.cos(math.radians(40.17))
-    tratto = semplifica(tratto, TOLLERANZA, cos0)
+    world = json.load(open(WORLD, encoding="utf-8"))
+    f, inversa, n_paesi = piega(world)
+    W = [f(la, lo) for la, lo in tratto]
+    # lontano dai paesi basta TOLLERANZA; vicino serve il dettaglio della maschera (celle da 4 m)
+    tratto = semplifica(tratto, [(x, y) for x, y, _ in W],
+                        lambda i: 4.0 if W[i][2] else TOLLERANZA * world["mapScale"])
+    tratto = [inversa(*f(la, lo)[:2]) for la, lo in tratto]
+    print(f"piegata attorno a {n_paesi} paesi di mare")
 
     # stesso verso della costa a mano: angolo NO, lungo il nord, giù per l'Adriatico, Leuca, su per lo Ionio
     poligono = [(NORD, OVEST)] + tratto[::-1]
     print(f"costa: {len(poligono)} punti (ovest {tratto[0][0]:.4f}N, nord {tratto[-1][1]:.4f}E)")
 
     testo = open(WORLD, encoding="utf-8").read()
-    righe = ",\n".join(f'    {{ "lat": {la:.5f}, "lon": {lo:.5f} }}' for la, lo in poligono)
+    righe = ",\n".join(f'    {{ "lat": {la:.6f}, "lon": {lo:.6f} }}' for la, lo in poligono)
     nuovo, n = re.subn(r'"coastline": \[.*?\]', '"coastline": [\n' + righe + "\n  ]", testo, count=1, flags=re.S)
     assert n == 1
     open(WORLD, "w", encoding="utf-8", newline="\n").write(nuovo)

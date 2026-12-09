@@ -155,10 +155,28 @@ def main():
 
     pois = {p["id"]: poi_world(p) for p in w["pois"]}
 
+    def porta(tid, verso):
+        """Punto di terraferma a 0.85 R dal centro del paese di mare, nella direzione più vicina a `verso`
+        (il gioco taglia le strade extraurbane a 0.8 R: dentro ci sono le vie vere)."""
+        cx, cz = tc[tid]
+        R = towns[tid]["radius"]
+        a0 = math.atan2(verso[1] - cz, verso[0] - cx)
+        for passo in range(0, 180, 3):
+            for a in (a0 + math.radians(passo), a0 - math.radians(passo)):
+                if all(town_land(tid, R * f * math.cos(a), R * f * math.sin(a)) for f in (0.75, 0.85, 0.95)):
+                    return cx + R * 0.85 * math.cos(a), cz + R * 0.85 * math.sin(a)
+        return cx, cz
+
     # --- strade extraurbane curve (stessa forma che usava il gioco, ma calcolata qui una volta sola)
     roads_out = []
     for r in w["roads"]:
-        pts = [tc[s] if s in tc else pois[s] for s in r["towns"] if s in tc or s in pois]
+        tappe = [s for s in r["towns"] if s in tc or s in pois]
+        pts = [tc[s] if s in tc else pois[s] for s in tappe]
+        # nei paesi di mare la strada non punta al centro (la retta può passare sulle baie, es. Gallipoli):
+        # finisce su una "porta" di terraferma al bordo del paese, verso la tappa vicina
+        for k in (0, len(pts) - 1):
+            if len(pts) > 1 and tappe[k] in tc and osm.get(tappe[k], {}).get("maskRuns"):
+                pts[k] = porta(tappe[k], pts[1] if k == 0 else pts[-2])
         seed = h(r["id"])
         line = []
         for i in range(len(pts) - 1):
@@ -176,6 +194,8 @@ def main():
         # con la costa vera alcune curve (litoranee) uscivano in mare: fuori dai paesi si riportano a 150 m dalla riva
         fuori = lambda x, z: all(math.hypot(x - tc[t][0], z - tc[t][1]) >= osm[t]["radius"] for t in osm)
         line = [dentro_terra(x, z, 150) if fuori(x, z) and not point_in_poly(coast, x, z) else (x, z) for x, z in line]
+        # dentro un paese di mare i punti in mare (prima della porta) si tolgono: la strada va dritta alla porta
+        line = [p for i, p in enumerate(line) if i in (0, len(line) - 1) or fuori(*p) or is_land(*p)]
         roads_out.append({"id": r["id"], "points": [round(c, 2) for p in line for c in p]})
     json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
                "roads": roads_out}, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
