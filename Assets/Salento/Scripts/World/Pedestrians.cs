@@ -94,7 +94,7 @@ namespace Salento.World
                 try
                 {
                     int pedModel = CharacterCatalog.PickPedestrianModel(m_rng, models);
-                    var ped = Ped.Spawn(pedModel, pos + Vector3.up * 0.1f,
+                    var ped = Ped.Spawn(pedModel, pos + Vector3.up * 0.3f,   // sopra il marciapiede rialzato
                         Quaternion.LookRotation(sw.dir));
                     var walker = ped.gameObject.AddComponent<SalentoWalker>();
                     walker.Init(ped, m_rng.Next());
