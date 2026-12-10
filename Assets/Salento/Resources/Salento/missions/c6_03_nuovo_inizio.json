@@ -44,8 +44,23 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Pija la Vespetta e fatte nu giru. Vidi quai: quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' vindere.",
-          "it": "Prendi la Vespetta e fatti un giro. Guarda qui: questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo."
+          "text": "E tie? Resti o fusci?",
+          "it": "E tu? Resti o scappi?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Non lo so ancora, nonna."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Nu lu sape mai ciuvieddhri.",
+          "it": "Non lo sa mai nessuno.",
+          "nota": "Lo guarda, quasi sorride"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Pija la Vespetta e fatte nu giru. Quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' lu vindere.",
+          "it": "Prendi la Vespetta e fatti un giro. Questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo."
         }
       ]
     },
@@ -81,7 +96,11 @@
       "lines": [
         {
           "speaker": "Radio Grecìa",
-          "text": "Ultim'ora: depositata la prima lista per le elezioni di Galatina. Capolista: Ottavio Scrascia junior. Programma: «Luci per tutti»."
+          "text": "Ultim'ora: depositata la prima lista per le elezioni di Galatina. Capolista: Ottavio Scrascia junior, ventitré anni."
+        },
+        {
+          "speaker": "Radio Grecìa",
+          "text": "Programma: «Luci per tutti». Il candidato promette luminarie gratis. Pagano gli altri."
         },
         {
           "speaker": "Uccio",
@@ -98,6 +117,32 @@
         "x": 0,
         "y": -7
       }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino (al telefono)",
+          "text": "Uccio! Lu sai? Scrascia junior m'à offertu nu postu da assessore a lu turismu!",
+          "it": "Uccio! Lo sai? Scrascia junior mi ha offerto un posto da assessore al turismo!",
+          "nota": "Al telefono, agitatissimo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E tu?"
+        },
+        {
+          "speaker": "Gino (al telefono)",
+          "text": "Aggiu dittu no.",
+          "it": "Ho detto no."
+        },
+        {
+          "speaker": "Gino (al telefono)",
+          "text": "Aggiu dittu no, Uccio! Ce m'ài cumbinatu? Me sta faci diventare onestu!",
+          "it": "Ho detto no, Uccio! Che mi hai combinato? Mi stai facendo diventare onesto!",
+          "nota": "Disperato e fiero"
+        }
+      ]
     },
     {
       "type": "goto",
@@ -130,16 +175,46 @@
         {
           "speaker": "Zio Cosimo",
           "text": "Vidi la vetrina nova? L'aggiu pacata cu li sordi de lu cuntributu ca nu aggiu pacatu.",
-          "it": "Vedi la vetrina nuova? L'ho pagata coi soldi del contributo che non ho pagato."
+          "it": "Vedi la vetrina nuova? L'ho pagata coi soldi del contributo che non ho pagato.",
+          "nota": "Orgoglioso, la lucida con la manica"
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino: resistono alla Xylella. Ci vorranno vent'anni."
+          "text": "Niente vento, quest'anno?"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Vint'anni? Allora te tocca cu resti.",
-          "it": "Vent'anni? Allora ti tocca restare."
+          "text": "Lu ventu? Lu ventu sta in Procura.",
+          "it": "Il vento? Il vento è in Procura."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino. Resistono alla Xylella."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "E quantu ci òlenu pe' l'ulive?",
+          "it": "E quanto ci vuole per le olive?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Vent'anni."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Vint'anni? ...Allora te tocca cu resti.",
+          "it": "Vent'anni? ...Allora ti tocca restare.",
+          "nota": "Pausa, poi lo dice come una cosa da niente"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mi sa di sì."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Ài mangiatu?",
+          "it": "Hai mangiato?",
+          "nota": "Ultima battuta del gioco. Felice"
         }
       ]
     },

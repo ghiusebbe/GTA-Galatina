@@ -133,6 +133,7 @@ Confermati dall'utente (Galatina):
 - **pagare** *pacare*: "cu nu pacu" ("se non pago"), "comu se paca"
 - confermati anche: *se scioca a briscula*, *stìa priparandu*, *me chiùdene*, *prufessionista / ingegneri*
 - **correre** *fuscire*: "Fusci!", "Ma fusci." — non *curri* (dic 2026)
+- **parlare** *cuntare*: "Cuntamu de fatìa", "cunti troppu", "sta cunta de politica" — mai *parlare* nel dialetto (confermato dall'utente, dic 2026)
 - **nessuno** *ciuvieddhri* a Galatina (Rohlfs Vol. 1 `ciuveddi`: *ciuvieddi* `L ga, so`; *ciuveddi* a Maglie, Leuca, Tricase, Alessano e altri paesi del Capo; *ciujeddi* a Gallipoli → nel gioco *ciujeddhri*, confermato dall'utente per Gallipoli). **nisciunu** si usa di più ad Aradeo: non usarlo nei paesi che dicono *ciuvieddhri*. È un pronome ("nessuno" persona): per "nessun graffio" usa *mancu nu graffiu*
 - **nessuno a Lecce** (ricerca dic 2026, non ancora confermata dall'utente): Rohlfs attesta per il leccese (`L 6`) sia *nisciunu* sia *ceddi* (*ceddi* anche a Cavallino `L 21`, Nardò e altri; *cieddi* `L 11, 14, 16`); in rete, nei testi e proverbi leccesi (*Nisciunu nasce mparatu*) si trova solo *nisciunu*. Per i personaggi di Lecce (Scrascia, esattori, Carrozzo, Lu Scarpone) usa **nisciunu**; *ceddi* suona più antico/rurale
 
@@ -150,7 +151,7 @@ Forme entrate nelle missioni con la revisione del dialetto (dic 2026), da riusar
 - "aspettare" non è *aspettare*: *spettare*.
 - *àttere* è **picchiare**: "àttime" = "picchiami". Per "battimi (in gara)" usa *vinci tie*.
 - niente *sennò*: per "altrimenti" usa *ci nu / ci noni / casenò* (Rohlfs Vol. 3) o *auramente* (Garrisi/Rohlfs).
-- italianismi già corretti, da non rimettere: *sunu* (→ *suntu*), *cchiù* a Galatina (→ *cchiùi*), *pesce* (→ *pisce*), *soldi* (→ *sordi*), *scappare* (→ *fuscire*), *odora* (→ *sape de*), *vende* (→ *inde*), *arriva* (→ *rria*), *comincia* (→ *ncigna*), *sali* (→ *nchiana*), *oggi* (→ *osci*), *favore* (→ *piacìre*), *Porto Selvaggio* (→ *Portu Sarvaggiu*), *terracotta* (→ *crita*).
+- italianismi già corretti, da non rimettere: *sunu* (→ *suntu*), *cchiù* a Galatina (→ *cchiùi*), *pesce* (→ *pisce*), *soldi* (→ *sordi*), *scappare* (→ *fuscire*), *odora* (→ *sape de*), *vende* (→ *inde*), *arriva* (→ *rria*), *parlare* (→ *cuntare*), *comincia* (→ *ncigna*), *sali* (→ *nchiana*), *oggi* (→ *osci*), *favore* (→ *piacìre*), *Porto Selvaggio* (→ *Portu Sarvaggiu*), *terracotta* (→ *crita*).
 - niente *caudu*: "caldo" è *cautu / cauti* (a Leuca/Galatone Rohlfs attesta anche *còtu*).
 
 ## Regole per le battute

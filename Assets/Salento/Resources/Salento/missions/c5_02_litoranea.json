@@ -41,16 +41,56 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Zio, nel libro di Scrascia ci sei anche tu. Se lo consegno alla commissaria, finisci nei guai."
+          "text": "Zio, nel libro ci sei anche tu. Quindici anni di luminarie. Se lo porto alla commissaria, finisci nei guai."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Trent'anni aggiu pacatu e statu zittu, Uccio. Sìrata disse no e se ne scìu. Tie dillu, e resta.",
-          "it": "Trent'anni ho pagato e sono stato zitto, Uccio. Tuo padre disse no e se ne andò. Tu dillo, e resta."
+          "text": "...Ài mangiatu?",
+          "it": "...Hai mangiato?",
+          "nota": "Al telefono. Lunga pausa"
         },
         {
           "speaker": "Uccio",
-          "text": "La commissaria è a Leuca, a un convegno sulla legalità. Con buffet. Ci vado."
+          "text": "Zio."
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Aggiu fattu na teglia de pasticciotti. Te la mandu a Leuca?",
+          "it": "Ho fatto una teglia di pasticciotti. Te la mando a Leuca?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zio. Il libro."
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Trent'anni aggiu pacatu e statu zittu, Uccio. Sìrata disse no e se ne scìu.",
+          "it": "Trent'anni ho pagato e sono stato zitto, Uccio. Tuo padre disse no e se ne andò.",
+          "nota": "Al telefono. Finalmente serio"
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Tie dillu. E resta.",
+          "it": "Tu dillo. E resta."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La commissaria è a Leuca, a un convegno sulla legalità. Con buffet."
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Cu buffet? E ci li face li dolci?",
+          "it": "Con buffet? E chi li fa i dolci?",
+          "nota": "Al telefono. Subito professionale"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Non lo so, zio."
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Dopu li portu iu. Mo' fusci.",
+          "it": "Dopo li porto io. Adesso corri."
         }
       ]
     },
@@ -84,6 +124,32 @@
         "y": -40
       },
       "vehicleTag": "auto_prove"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Uccio, sei in diretta. Cioè, non tu. Io. Racconto la tua corsa sulla litoranea.",
+          "nota": "Al telefono, eccitata"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Non dire dove sono!"
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Ho detto «un ragazzo coraggioso, zona Tricase». Poi ho messo un pezzo di musica."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ninetta! Sto andando a Tricase!"
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "...Ah. Allora corri."
+        }
+      ]
     },
     {
       "type": "spawnPeds",

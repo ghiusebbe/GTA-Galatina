@@ -39,11 +39,19 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Qui sorge il primo sole d'Italia. E qui Scrascia imbarca le sue carte, per farle sparire oltre il canale."
+          "text": "Qui sorge il primo sole d'Italia. Ed è il primo posto da cui Scrascia imbarca le carte, per farle sparire oltre il canale."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Hai dormito?"
         },
         {
           "speaker": "Ninetta",
-          "text": "Hai tre minuti. Il traghetto non aspetta nessuno, nemmeno i delinquenti."
+          "text": "Due ore. In macchina. Abbracciata a un registratore."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Hai tre minuti. Il traghetto non aspetta nessuno. Nemmeno i delinquenti. Che pagano in anticipo."
         }
       ]
     },
@@ -116,11 +124,27 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Nel bagagliaio c'è solo metà delle carte. Il resto, dicono, è alla Zinzulusa."
+          "text": "Nel bagagliaio c'è solo metà delle carte. E una borsa frigo."
         },
         {
           "speaker": "Uccio",
-          "text": "In una grotta. Ma certo."
+          "text": "Cosa c'è nella borsa frigo?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Pasticciotti. Senza zucchero."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Si era portato la merenda."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "L'altra metà delle carte, dicono, è alla Zinzulusa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "In una grotta. Ma certo. Dove, se no."
         }
       ]
     }

@@ -39,12 +39,43 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio! Ànu telefunatu: stanotte bruciano la pasticceria! Dicenu ca è pe' tie!",
-          "it": "Uccio! Hanno telefonato: stanotte bruciano la pasticceria! Dicono che è per te!"
+          "text": "Uccio! Ànu telefunatu. Stanotte ènenu a la pasticceria. Dìcenu ca è pe' tie.",
+          "it": "Uccio! Hanno telefonato. Stanotte vengono alla pasticceria. Dicono che è per te.",
+          "nota": "Agitato, col grembiule"
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, stai dietro di me. Nessuno tocca la pasticceria."
+          "text": "Chi ha telefonato?"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Nu nùmeru privatu. Ma tenìa na voce gentile. Quiddhi gentili suntu li peggiori.",
+          "it": "Un numero privato. Ma aveva una voce gentile. Quelli gentili sono i peggiori."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zio, chiuditi dentro e stai giù."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "E la crema? Aggiu la crema sul focu!",
+          "it": "E la crema? Ho la crema sul fuoco!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zio!"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Va bonu, va bonu. Stutu lu focu.",
+          "it": "Va bene, va bene. Spengo il fuoco.",
+          "nota": "Brontola rientrando"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "...Mo' rria lu ventu, eh?",
+          "it": "...Adesso arriva il vento, eh?",
+          "nota": "Dalla porta, mezzo sorriso, ha paura"
         }
       ]
     },
@@ -87,6 +118,17 @@
       "seconds": 2
     },
     {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Uccio! Lu furnu! Nu me sparati a lu furnu!",
+          "it": "Uccio! Il forno! Non mi sparate al forno!",
+          "nota": "Urla da dentro il negozio"
+        }
+      ]
+    },
+    {
       "type": "spawnPeds",
       "tag": "ondata2",
       "poi": "galatina_pupa",
@@ -126,22 +168,50 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Suntu sanu, Uccio. Ma la pasticceria... sessant'anni de lu nonnu.",
-          "it": "Sto bene, Uccio. Ma la pasticceria... sessant'anni del nonno."
+          "text": "Suntu sanu, Uccio. Suntu sanu. La crema s'à mpazzita, ma iu suntu sanu.",
+          "it": "Sto bene, Uccio. Sto bene. La crema è impazzita, ma io sto bene.",
+          "nota": "Seduto per terra, sotto shock"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Sessant'anni de lu nonnu, sta putéa...",
+          "it": "Sessant'anni del nonno, questa bottega..."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Bonasira, Uccio. T'aggiu datu fatìa, sordi, rispettu. E tie me rrubbi le carte. Sinti comu sìrata: unu ca dice no.",
-          "it": "Buonasera, Uccio. Ti ho dato lavoro, soldi, rispetto. E tu mi rubi le carte. Sei come tuo padre: uno che dice no."
+          "text": "Bonasira, Uccio. Bella serata, eh? Galatina de notte pare na cartolina.",
+          "it": "Buonasera, Uccio. Bella serata, eh? Galatina di notte sembra una cartolina.",
+          "nota": "Al telefono. Rilassato"
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "T'aggiu datu fatìa. Sordi. Rispettu. E tie me rrubbi le carte e le porti a na radio ca la sèntenu quattrucentu cristiani.",
+          "it": "Ti ho dato lavoro. Soldi. Rispetto. E tu mi rubi le carte e le porti a una radio che la sentono quattrocento persone."
         },
         {
           "speaker": "Uccio",
-          "text": "Mio padre? Che c'entra mio padre?"
+          "text": "Trecento. Quattrocento con la casa di riposo."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Dumanda a Caddhripuli. Dumanda a Mesciu Ninu.",
-          "it": "Chiedi a Gallipoli. Chiedi a Mesciu Ninu."
+          "text": "Ah, scherzi. Comu sìrata. Iddhu puru scherzava. Poi disse no, e se ne scìu.",
+          "it": "Ah, scherzi. Come tuo padre. Anche lui scherzava. Poi disse no, e se ne andò.",
+          "nota": "Al telefono. La voce si raffredda"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mio padre? Cosa c'entra mio padre?"
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Dumanda a Caddhripuli. Dumanda a Mesciu Ninu. Iddhu se ricorda tuttu, quannu nu è mbriacu.",
+          "it": "Chiedi a Gallipoli. Chiedi a Mastro Nino. Lui si ricorda tutto, quando non è ubriaco."
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Saluti a zìuta. E dìcili ca lu pasticciottu, ieu, lu pigghiu sempre senza zuccheru.",
+          "it": "Saluti a tuo zio. E digli che il pasticciotto, io, lo prendo sempre senza zucchero.",
+          "nota": "Al telefono. Gentilissimo. Riattacca"
         }
       ]
     }

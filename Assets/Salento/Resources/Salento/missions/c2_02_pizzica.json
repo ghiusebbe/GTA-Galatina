@@ -39,19 +39,40 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Scrascia ti ha messo a gestire le comparse? Cinquanta euro e il pranzo per fare le tarantate in diretta TV."
+          "text": "Allora, capo delle comparse. Com'è la squadra?"
         },
         {
           "speaker": "Uccio",
-          "text": "Due sono studentesse Erasmus di Valencia. Una mi ha chiesto se il ragno è compreso nel prezzo."
+          "text": "Dodici tarantate. Cinquanta euro e il pranzo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Due sono Erasmus di Valencia. Una mi ha chiesto se il ragno è compreso nel prezzo."
         },
         {
           "speaker": "Ninetta",
-          "text": "La pizzica è nata per curare un veleno, Uccio. Stasera la vendono in prima serata."
+          "text": "E l'altra?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Se può ballare con le cuffiette."
         },
         {
           "speaker": "Ninetta",
-          "text": "Lu Scarpone è vicino al palco: un pieno di benzina per ogni voto a Malafronte. Prendi il suo quaderno."
+          "text": "La pizzica è nata per curare un veleno. Stasera la vendono in prima serata, tra due pubblicità di materassi.",
+          "nota": "Amara, senza fermarsi"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Lu Scarpone è vicino al palco. Ha un quaderno: nomi, voti, pieni di benzina. Lo voglio."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E come glielo prendo?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Sei del giro. Vai a salutarlo. Poi improvvisa."
         }
       ]
     },
@@ -85,13 +106,39 @@
       "lines": [
         {
           "speaker": "Lu Scarpone",
-          "text": "Na preferenza, nnu pienu de benzina. Ci uei puru la bombola, te la portu a casa.",
-          "it": "Una preferenza, un pieno di benzina. Se vuoi anche la bombola, te la porto a casa."
+          "text": "Ohu! Lu turinese de la diretta! Ce te serve? Na preferenza, nu pienu.",
+          "it": "Ehi! Il torinese della diretta! Che ti serve? Una preferenza, un pieno.",
+          "nota": "Da imbonitore, braccia larghe"
         },
         {
           "speaker": "Lu Scarpone",
-          "text": "Uccio, lu turinese de lu capu. Nu me fidu de tie. Carusi, cquài!",
-          "it": "Uccio, il torinese del capo. Non mi fido di te. Ragazzi, qua!"
+          "text": "Doi preferenze: pienu e lavaggiu. Tre: te portu puru la bombola a casa.",
+          "it": "Due preferenze: pieno e lavaggio. Tre: ti porto anche la bombola a casa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Bel quaderno."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Quistu? Ete la Bibbia, carusu. Ci nu stae quai intra, nu vota.",
+          "it": "Questo? È la Bibbia, ragazzo. Chi non sta qui dentro, non vota."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "...Ma tie pecché lu sta guardi?",
+          "it": "...Ma tu perché lo stai guardando?",
+          "nota": "Sospettoso di colpo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mi piace la calligrafia."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "La calligrafia. Lu turinese. Carusi! Cquài! Quistu face troppe dumande!",
+          "it": "La calligrafia. Il torinese. Ragazzi! Qua! Questo fa troppe domande!",
+          "nota": "Urla, indietreggia"
         }
       ]
     },
@@ -158,15 +205,36 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Trecentoquaranta nomi. Mezzo consiglio comunale... e tua zia Filomena di Noha."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Zia Filomena ha venduto il voto per un pieno? Non ha nemmeno la macchina!"
+          "text": "Trecentoquaranta nomi. Mezzo consiglio comunale. Due sagrestani. Un vigile.",
+          "nota": "Sfoglia, incredula e divertita"
         },
         {
           "speaker": "Ninetta",
-          "text": "Per una bombola del gas. Ognuno ha il suo prezzo."
+          "text": "...E tua zia Filomena di Noha."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zia Filomena? Per un pieno? Non ha nemmeno la macchina!"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Per una bombola del gas. A novembre fa freddo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mi aveva detto che votava per «quello bello»."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "E chi era quello bello?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Malafronte."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Ecco."
         }
       ]
     }
