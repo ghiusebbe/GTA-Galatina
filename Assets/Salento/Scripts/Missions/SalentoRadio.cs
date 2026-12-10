@@ -39,13 +39,12 @@ namespace Salento.Missions
             "♪ Tamburelli in diretta da Piazza San Pietro: 'Pizzica de Galatina' ♪",
             "Radio Norma: chi balla la pizzica nu sente la stanchezza!",
             "♪ 'Kalinifta' — dedicata a tutti i paesi della Grecìa salentina ♪",
-            "Radio Norma: telefona Uccia de Sogliano. Lu maritu è sciutu a pijare lu pane intra lu novantottu. Uccia, nu lu spettare cchiùi!",
-            "Radio Norma — L'oroscopo de la nonna. Ariete: mìntite la maglia de lana. Toru: la maglia de lana. Tutti l'addhri: la maglia!",
-            "Radio Norma — Meteo: sule, sule, sule. Dumane? Sule. Ci ole la nive, cu se ne scia a Torinu.",
-            "Radio Norma: dedica de Cosimino a la zita: «Te oiu bene comu lu mare a scirocco». Idda: «Cosimì, ridammi le chiavi de la machina.»",
-            "Radio Norma: telefona nu signore de Nardò. Ole cu sàpenu li nipoti ca la Panda è de iddhru e nu se tocca. Fattu, mesciu!",
-            "Radio Norma — Concorsu «Lu cchiù fessa de lu paese»: avimu ricevutu trecentu telefonate. Tutte de lu stessu numeru.",
-            "Radio Norma: avvisu a ci tene na Punto grigia parcheggiata in doppia fila a Galatina. Mena, ca lu vigile sta scrive lu romanzu!"
+            "Radio Norma — L'oroscopo de la nonna Assunta. Ariete: sta simana l'amore te cerca. Nu te fare truvare, ca tieni la canottiera sporca.|Toru: Marte te dice cu cangi fatìa. La nonna te dice cu te nzuri. Marte nu capisce nu cazzu.|Gemelli: unu de vui doi è fessa. Sapiti già quale.|Cancru: nu scire a mare dopu mangiatu. E mancu prima. Stai a casa, ca è megghiu.|Tutti l'addhri segni: mìntite la maglia de lana, ca lu friddu nu guarda lu calendariu. Bona simana!",
+            "Radio Norma: avimu Uccia de Sogliano in linea. Uccia, ce ne cunti? «Totò, marituma è sciutu a pijare lu pane intra lu novantottu.»|«Ogni tantu me manda na cartolina de Caracas. Dice ca lu panificiu sta ncora chiusu.»|«Ieu nu me lamentu, eh. Sulu ca lu pane mo' lu ccattu ieu. Ventisei anni de pane.»|E la canzone, Uccia? «Na cosa allegra. Tantu iddhu nu la sente.» Mena, partimu!",
+            "Radio Norma — Lu meteo cu Mesciu Pippi, ca guarda lu celu de lu balcone. Allora: sule.|Dumane: sule. Dopudumane: sule. Lu fine settimana? Sule, cu na nuvola. Ma nu è la noscia, è de Brindisi.|Scirocco a Gallipoli: ci tene li capiddhri longhi, cu nu nesca. Ci li tene curti, cu li saluta.|Ci ole la nive, cu se ne scia a Torinu. Ci ole lu friscu, cu se mente intra lu frigorifero. Ieu me ne vau a la controra.",
+            "Radio Norma: dedica de Cosimino de Cutrofiano a la zita, Addolorata: «Te oiu bene comu lu mare a scirocco, comu la frisa a lu pummitoru.»|Addolorata è in linea. Ce rispunni? «Cosimì, ridamme le chiavi de la machina. E la tessera de lu supermercatu: li punti sò mei.»|Cosimino? «Addolorata, cu li punti aggiu pijatu la pentola a pressione. È pe' tie.» «Tienitila.»|Bellu, l'amore! Mo' na pizzica pe' Cosimino, ca stasera mangia sulu.",
+            "Radio Norma — Torna lu concorsu «Lu cchiù fessa de lu paese»! Lu premiu: nu viaggiu a Leuca, sulu andata.|Avimu ricevutu trecentu telefonate. Tutte de lu stessu numeru. Signore, avimu capitu: vinci tie.|Mo' lu signore ole cu telefona n'addhra fiata pe' votare la mugghiere. Mena, ca è na famiglia de campioni!",
+            "Radio Norma: avvisu urgente pe' ci tene na Punto grigia in doppia fila davanti a la chiesa de Galatina.|Lu vigile sta scrive la multa de mezz'ora. È rrivatu a pagina dudici, e tene nu finale a sorpresa.|Mena, ca a pagina trenta more lu protagonista. E lu protagonista è la machina toa."
         };
 
         static readonly string[] s_teleramoLines =
@@ -55,27 +54,26 @@ namespace Salento.Missions
             "TeleRamo FM: Forza Lupi! Domenica tutti allo stadio — e in sala slot già girano i virtualini!",
             "TeleRamo FM: Ferrovie del Sud Estremo — prima o poi arriviamo.",
             "TeleRamo FM: Banca Impopolare Pugliese — i tuoi soldi, i nostri interessi!",
-            "TeleRamo FM: Sala Slot SalentoBet: virtualini ogni minuto e Slot La Taranta d'Oro!",
-            "TeleRamo FM: Autoscuola Mena Mena — patente in tre giorni! La precedenza? A ci rria primu.",
-            "TeleRamo FM: Materassi Ronfalò — dormi come uno zio dopo il pranzo della domenica. Rate da zero euro per novecento anni!",
-            "TeleRamo FM: Viaggi Fuciddhru — le Maldive a Porto Cesareo! Palme di plastica incluse. Il ritorno? Quando vi va.",
-            "TeleRamo FM: Palestra Bicipite d'Oro — primo mese gratis! Gli altri cinque li paghi doppi.",
-            "TeleRamo FM: Studio Legale Torto & Ragione — tu hai sempre ragione. Noi abbiamo sempre la parcella.",
-            "TeleRamo FM: Gelateria Scirocco, gusti nuovi: frisella, cozza e caffè in ghiaccio. Il cono portatelo da casa.",
-            "TeleRamo FM: SalentoBet presenta «Indovina la Sagra»: punta su quante pittule si mangia il sindaco!"
+            "TeleRamo FM: Stanco di fermarti agli stop? Di guardare negli specchietti? Di frenare? Autoscuola Mena Mena!|Patente in tre giorni. Primo giorno: avanti. Secondo: retromarcia. Terzo: scappare dai vigili.|La precedenza? A ci rria primu! La rotonda? Si fa come si vuole, anche al contrario.|Autoscuola Mena Mena. (Non rispondiamo di multe, fossi, muretti a secco e cassonetti.)",
+            "TeleRamo FM: Insonnia? Mal di schiena? Una moglie che russa come una Vespa senza marmitta? Materassi Ronfalò!|Memory foam, molle insacchettate e un pizzico di controra in ogni cucitura.|Dormirai come uno zio dopo il pranzo della domenica: bocca aperta e televisore acceso sul televideo.|Rate da zero euro per novecento anni. Gli eredi ringraziano. Materassi Ronfalò!",
+            "TeleRamo FM: Sogni le Maldive? Sabbia bianca, acqua cristallina, palme? Viaggi Fuciddhru ti porta tutto questo...|...a Porto Cesareo! Palme di plastica incluse, pesci tropicali dipinti a mano dal cugino.|Pacchetto «Luna di Miele»: una settimana in roulotte con vista parcheggio. Suocera inclusa, non rimovibile.|Viaggi Fuciddhru. Il ritorno? Quando vi va. Il rimborso? Mai.",
+            "TeleRamo FM: Quest'estate a Gallipoli vuoi farti guardare? Palestra Bicipite d'Oro!|Istruttori professionisti: Ciccio, Cosimo e Ciccio il grande. Nessun diploma, tanta convinzione.|Programma «Lido 30»: trenta giorni di panche, pesi e pittule. Il petto lo guardano. La pancia pure.|Primo mese gratis, gli altri cinque li paghi doppi. Bicipite d'Oro: aria condizionata dal 2031.",
+            "TeleRamo FM: Hai tamponato? Sfondato? Investito una fontana barocca? Non è colpa tua!|Studio Legale Torto & Ragione: hai ragione anche se guidavi contromano sulla spiaggia.|Chiama ora: ti diciamo quello che vuoi sentire, a novanta euro l'ora più IVA, più caffè.|Torto & Ragione. Tu hai sempre ragione. Noi abbiamo sempre la parcella.",
+            "TeleRamo FM: Gelateria Scirocco presenta i gusti dell'estate! Frisella e pomodoro. Cozza cruda. Caffè in ghiaccio.|E la novità: gusto «Controra». Non sa di niente, ma ti addormenti sulla sdraio.|Il cono? Portatelo da casa. Gelateria Scirocco: freddo fuori, caldo dentro, solo contanti.",
+            "TeleRamo FM: SalentoBet presenta «Indovina la Sagra»! Punta su quante pittule si mangia il sindaco stasera.|Trenta pittule: quota uno e mezzo. Cinquanta: quota tre. Il sindaco che balla la pizzica: quota duecento.|SalentoBet. Vietato ai minori. Può causare dipendenza, debiti e cugini che ti chiedono soldi."
         };
 
         /// <summary>Notizie assurde di Radio Grecìa, sempre in rotazione.</summary>
         static readonly string[] s_greciaBizzarre =
         {
-            "Radio Grecìa: A Maglie un pensionato occupa la rotonda da tre giorni. «Prima o poi qualcuno mi darà la precedenza.»",
-            "Radio Grecìa: Cutrofiano installa il suo primo semaforo. Ventidue auto ferme al verde: nessuno sa cosa voglia dire.",
-            "Radio Grecìa: Gallipoli, un turista chiede un cappuccino alle sei di sera. Il barista è sotto shock, la piazza in silenzio.",
-            "Radio Grecìa: Lecce, avvistato un parcheggio libero in centro. Era un miraggio: si cerca ancora la Fiat che ci ha provato.",
-            "Radio Grecìa: Otranto, un polpo ruba il telefono a un turista. Ha già pubblicato tre storie e ha più follower del Comune.",
-            "Radio Grecìa: Nardò, la sagra del cecio resta senza ceci. Gli organizzatori ripiegano sulla «sagra dell'attesa».",
-            "Radio Grecìa Meteo: Tramontana così forte a Leuca che un ombrellone è arrivato in Albania. Ha chiesto asilo.",
-            "Radio Grecìa: Soleto, trovata in un ufficio una pratica del 1972. È stata evasa ieri: festa grande al Comune."
+            "Radio Grecìa: Maglie, terzo giorno di presidio per il signor Tommaso, ottantun anni, fermo con la Panda all'ingresso della rotonda.|«Aspetto che qualcuno mi dia la precedenza», ha detto ai nostri microfoni. Dietro di lui, quattro chilometri di coda.|La moglie gli porta da mangiare tre volte al giorno. Il sindaco vuole intitolargli la rotonda. Lui: «Prima passo».",
+            "Radio Grecìa: Cutrofiano inaugura il suo primo semaforo. Taglio del nastro, banda e rinfresco.|Ventidue auto sono rimaste ferme due ore al verde. «Era troppo bello per essere vero», spiega un pensionato.|Al rosso, invece, sono passati tutti. Il Comune ne valuta uno solo giallo: «Così ognuno fa come vuole, come sempre».",
+            "Radio Grecìa: Tensione sul lungomare di Gallipoli: un turista ha ordinato un cappuccino alle sei di sera.|Il barista, sotto shock, è stato soccorso dai colleghi con un caffè in ghiaccio. La piazza si è ammutolita.|Il turista ha poi chiesto il pesce «ben cotto». È stato accompagnato con gentilezza fino alla statale.",
+            "Radio Grecìa: Lecce, segnalato un parcheggio libero in pieno centro. Decine di automobilisti si sono precipitati.|Era un miraggio dovuto al caldo. Si cercano ancora una Multipla e il suo conducente, avvistati l'ultima volta in tangenziale.",
+            "Radio Grecìa: Otranto, un polpo ha sottratto lo smartphone a un turista che faceva il bagno sotto le mura.|In poche ore ha pubblicato tre storie, un balletto e una recensione negativa di un lido. Ha più follower del Comune.|Il turista chiede la restituzione. Il polpo ha risposto con la foto di un piede. Anzi, di otto.",
+            "Radio Grecìa: Nardò, la sagra del cecio resta senza ceci: il camion è finito per errore a una sagra rivale.|Gli organizzatori non si arrendono: stasera «sagra dell'attesa». Si mangia quando arrivano. Sedie portate da casa.",
+            "Radio Grecìa Meteo: tramontana fortissima su Leuca. Un ombrellone del lido «La Sirenetta» si è alzato in volo alle nove.|Alle undici è stato avvistato sopra Valona. Le autorità albanesi confermano: ha chiesto asilo.|Il gestore del lido: «Lo capisco. Da noi stava al sole dieci ore al giorno, senza ferie».",
+            "Radio Grecìa: Soleto, ritrovata in uno scantinato comunale una pratica edilizia del 1972.|La pratica è stata evasa ieri, con timbro e firma. Il richiedente, oggi novantaquattrenne, può costruire il garage.|«Ormai non guido più», ha detto commosso. «Ma ci metterò i nipoti»."
         };
 
         static readonly string[] s_wantedFlashLines =
@@ -90,6 +88,8 @@ namespace Salento.Missions
         string m_currentLine;
         string m_lastLine;
         float m_lineUntil;
+        string[] m_segs;   // pezzo lungo diviso in battute con '|': una alla volta
+        int m_segIdx;
         float m_nextLineAt = 16f;
         bool m_wasInCar;
 
@@ -115,6 +115,7 @@ namespace Salento.Missions
                 if (m_wasInCar)
                 {
                     m_currentLine = null;
+                    m_segs = null;
                     m_bannerUntil = 0f;
                 }
                 m_wasInCar = false;
@@ -128,6 +129,7 @@ namespace Salento.Missions
             if (MissionHUD.IsShowingDialogue)
             {
                 m_currentLine = null;
+                m_segs = null;
                 return;
             }
 
@@ -143,6 +145,7 @@ namespace Salento.Missions
                 m_station = (m_station + 1) % s_stations.Length;
                 m_bannerUntil = Time.time + 3.5f;
                 m_currentLine = null;
+                m_segs = null;
                 m_nextLineAt = Time.time + 2.5f;
                 if (m_music != null) m_music.Stop();
                 SalentoAudio.PlayUi("hit");
@@ -156,9 +159,17 @@ namespace Salento.Missions
             {
                 m_nextLineAt = Time.time + Random.Range(18f, 28f);
                 var mm = MissionManager.Instance;
-                m_currentLine = PickLine(mm?.Save);
-                m_lastLine = m_currentLine;
-                m_lineUntil = Time.time + 7f;
+                m_lastLine = PickLine(mm?.Save);
+                m_segs = m_lastLine?.Split('|');
+                m_segIdx = 0;
+                MostraSegmento();
+                if (m_segs != null && m_segs.Length > 1)
+                    m_nextLineAt += m_segs.Length * 6.5f;
+            }
+            else if (m_segs != null && Time.time >= m_lineUntil)
+            {
+                if (++m_segIdx < m_segs.Length) MostraSegmento();
+                else m_segs = null;
             }
         }
 
@@ -180,9 +191,18 @@ namespace Salento.Missions
             m_lastClip = clip;
             m_music.clip = clip;
             m_music.Play();
+            m_segs = null;
             m_currentLine = $"♪ {clip.name} ♪";
             m_lineUntil = Time.time + 7f;
             m_nextLineAt = Time.time + Random.Range(18f, 28f);
+        }
+
+        void MostraSegmento()
+        {
+            if (m_segs == null || m_segIdx >= m_segs.Length) { m_currentLine = null; return; }
+            string t = m_segs[m_segIdx].Trim();
+            m_currentLine = m_segIdx > 0 ? "… " + t : t;
+            m_lineUntil = Time.time + Mathf.Clamp(t.Length * 0.055f, 5f, 8f);
         }
 
         string PickNoRepeat(IList<string> pool)
@@ -280,7 +300,7 @@ namespace Salento.Missions
                 Shadow(new Rect(16, baseY, 420, 26), $"♫  {s_stations[m_station]}", m_stationStyle);
 
             if (!string.IsNullOrEmpty(m_currentLine) && Time.time < m_lineUntil)
-                Shadow(new Rect(16, baseY + 28, 440, 48), m_currentLine, m_tickerStyle);
+                Shadow(new Rect(16, baseY + 28, 440, 54), m_currentLine, m_tickerStyle);
         }
 
         static void Shadow(Rect r, string text, GUIStyle style)
