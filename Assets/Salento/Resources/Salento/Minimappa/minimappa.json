@@ -4,5 +4,127 @@
  "size": 26497.13,
  "tiles": 3,
  "tilePx": 2048,
+ "paesi": [
+  {
+   "id": "galatina",
+   "minX": -750.0,
+   "minZ": -750.0,
+   "size": 1500
+  },
+  {
+   "id": "noha",
+   "minX": -251.39,
+   "minZ": -964.2,
+   "size": 320
+  },
+  {
+   "id": "soleto",
+   "minX": 692.36,
+   "minZ": 90.84,
+   "size": 960
+  },
+  {
+   "id": "sogliano",
+   "minX": 346.29,
+   "minZ": -1403.0,
+   "size": 840
+  },
+  {
+   "id": "cutrofiano",
+   "minX": 444.73,
+   "minZ": -2369.19,
+   "size": 1020
+  },
+  {
+   "id": "corigliano",
+   "minX": 2197.54,
+   "minZ": -1045.03,
+   "size": 960
+  },
+  {
+   "id": "melpignano",
+   "minX": 3239.32,
+   "minZ": -1103.33,
+   "size": 880
+  },
+  {
+   "id": "maglie",
+   "minX": 3141.09,
+   "minZ": -2867.96,
+   "size": 1420
+  },
+  {
+   "id": "lecce",
+   "minX": -915.63,
+   "minZ": 5896.18,
+   "size": 2020
+  },
+  {
+   "id": "copertino",
+   "minX": -4209.81,
+   "minZ": 3111.79,
+   "size": 1320
+  },
+  {
+   "id": "nardo",
+   "minX": -4843.61,
+   "minZ": -631.05,
+   "size": 1420
+  },
+  {
+   "id": "galatone",
+   "minX": -3559.35,
+   "minZ": -1821.34,
+   "size": 1220
+  },
+  {
+   "id": "gallipoli",
+   "minX": -6321.41,
+   "minZ": -5285.22,
+   "size": 1420
+  },
+  {
+   "id": "ugento",
+   "minX": -774.64,
+   "minZ": -10070.75,
+   "size": 1120
+  },
+  {
+   "id": "tricase",
+   "minX": 4922.52,
+   "minZ": -10045.28,
+   "size": 1220
+  },
+  {
+   "id": "castro",
+   "minX": 7096.85,
+   "minZ": -7087.02,
+   "size": 960
+  },
+  {
+   "id": "otranto",
+   "minX": 8954.31,
+   "minZ": -1714.91,
+   "size": 1220
+  },
+  {
+   "id": "leuca",
+   "minX": 5140.86,
+   "minZ": -15218.75,
+   "size": 1240
+  },
+  {
+   "id": "portocesareo",
+   "minX": -8629.84,
+   "minZ": 2868.9,
+   "size": 1120
+  },
+  {
+   "id": "sancataldo",
+   "minX": 3629.31,
+   "minZ": 7918.23,
+   "size": 880
+  }
+ ],
  "note": "Riquadro r<riga>c<col>: riga 0 = nord. Generato da Tools/genera_minimappa.py"
 }

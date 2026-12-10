@@ -206,102 +206,121 @@ def main():
     pad = 400
     min_x, min_z = min(xs) - pad, min(zs) - pad
     size = max(max(xs) - min(xs), max(zs) - min(zs)) + 2 * pad
-    N = TILES * TILE_PX
-    k = N / size
 
-    def px(x, z):
-        return ((x - min_x) * k, (min_z + size - z) * k)
+    def disegna(min_x, min_z, size, N, nomi):
+        """Disegna la mappa del riquadro (min_x, min_z, size) in N x N pixel."""
+        k = N / size
 
-    img = Image.new("RGB", (N, N), SEA)
-    d = ImageDraw.Draw(img)
-    d.polygon([px(*p) for p in coast], fill=LAND)
+        def px(x, z):
+            return ((x - min_x) * k, (min_z + size - z) * k)
 
-    # paesi: terreno, costa vera, piazze, parchi, vie, binari, edifici
-    for tid, data in osm.items():
-        cx, cz = tc[tid]
-        R = data["radius"]
+        img = Image.new("RGB", (N, N), SEA)
+        d = ImageDraw.Draw(img)
+        d.polygon([px(*p) for p in coast], fill=LAND)
 
-        def tp(flat):
-            return [px(cx + flat[i], cz + flat[i + 1]) for i in range(0, len(flat) - 1, 2)]
+        # paesi: terreno, costa vera, piazze, parchi, vie, binari, edifici
+        for tid, data in osm.items():
+            cx, cz = tc[tid]
+            R = data["radius"]
 
-        d.ellipse([px(cx - R, cz + R), px(cx + R, cz - R)], fill=TOWN_GROUND)
-        if data.get("maskRuns"):
-            cell, n = data["maskCell"], data["maskSize"]
-            town_land(tid, 0, 0)  # prepara le righe
-            for row, runs in enumerate(data["_rows"]):
-                for col in range(n):
-                    x, z = cx - R + (col + 0.5) * cell, cz - R + (row + 0.5) * cell
-                    if math.hypot(x - cx, z - cz) >= R:
-                        continue
-                    land = any(a <= col < b for a, b in runs)
-                    in_poly = point_in_poly(coast, x, z)
-                    if land:
-                        col_ = TOWN_GROUND
-                    elif not in_poly:
-                        col_ = SEA
-                    else:
-                        continue  # nel gioco resta terra (la mappa in scala non viene "scavata")
-                    d.rectangle([px(x - cell / 2, z + cell / 2), px(x + cell / 2, z - cell / 2)], fill=col_)
-        for a in data["areas"]:
-            c = PIAZZA if a["kind"] == "piazza" else PARK if a["kind"] in ("parco", "campo") else (150, 150, 150)
-            d.polygon(tp(a["points"]), fill=c)
-        for wy in data["ways"]:
-            pts = tp(wy["points"])
-            if len(pts) < 2:
-                continue
-            if wy["kind"] == "rail":
-                d.line(pts, fill=RAIL, width=max(1, int(2.5 * k)))
-                continue
-            if wy["kind"] in ("footway",):
-                continue
-            d.line(pts, fill=STREET, width=max(1, int(wy["width"] * k * 1.3)), joint="curve")
-        for b in data["buildings"]:
-            church = b["kind"] in ("church", "basilica", "chapel", "cathedral")
-            d.polygon(tp(b["points"]), fill=CHURCH if church else BUILDING)
+            def tp(flat):
+                return [px(cx + flat[i], cz + flat[i + 1]) for i in range(0, len(flat) - 1, 2)]
 
-    # strade extraurbane (fuori dai paesi importati, come nel gioco)
-    circles = [(tc[t], towns[t]["radius"] * 0.8) for t in osm]
-    for r, geo in zip(w["roads"], roads_out):
-        flat = geo["points"]
-        line = [(flat[i], flat[i + 1]) for i in range(0, len(flat), 2)]
-        color = STATALE if r["kind"] == "statale" else STERRATA if r["kind"] == "sterrata" else PROVINCIALE
-        width = max(2, int(r["width"] * k * 2.2))
-        piece = []
-        for p in line:
-            inside = any(math.hypot(p[0] - c[0], p[1] - c[1]) < rad for c, rad in circles)
-            if inside:
-                if piece:
+            d.ellipse([px(cx - R, cz + R), px(cx + R, cz - R)], fill=TOWN_GROUND)
+            if data.get("maskRuns"):
+                cell, n = data["maskCell"], data["maskSize"]
+                town_land(tid, 0, 0)  # prepara le righe
+                for row, runs in enumerate(data["_rows"]):
+                    for col in range(n):
+                        x, z = cx - R + (col + 0.5) * cell, cz - R + (row + 0.5) * cell
+                        if math.hypot(x - cx, z - cz) >= R:
+                            continue
+                        land = any(a <= col < b for a, b in runs)
+                        in_poly = point_in_poly(coast, x, z)
+                        if land:
+                            col_ = TOWN_GROUND
+                        elif not in_poly:
+                            col_ = SEA
+                        else:
+                            continue  # nel gioco resta terra (la mappa in scala non viene "scavata")
+                        d.rectangle([px(x - cell / 2, z + cell / 2), px(x + cell / 2, z - cell / 2)], fill=col_)
+            for a in data["areas"]:
+                c = PIAZZA if a["kind"] == "piazza" else PARK if a["kind"] in ("parco", "campo") else (150, 150, 150)
+                d.polygon(tp(a["points"]), fill=c)
+            for wy in data["ways"]:
+                pts = tp(wy["points"])
+                if len(pts) < 2:
+                    continue
+                if wy["kind"] == "rail":
+                    d.line(pts, fill=RAIL, width=max(1, int(2.5 * k)))
+                    continue
+                if wy["kind"] in ("footway",):
+                    continue
+                d.line(pts, fill=STREET, width=max(1, int(wy["width"] * k * 1.3)), joint="curve")
+            for b in data["buildings"]:
+                church = b["kind"] in ("church", "basilica", "chapel", "cathedral")
+                d.polygon(tp(b["points"]), fill=CHURCH if church else BUILDING)
+
+        # strade extraurbane (fuori dai paesi importati, come nel gioco)
+        circles = [(tc[t], towns[t]["radius"] * 0.8) for t in osm]
+        for r, geo in zip(w["roads"], roads_out):
+            flat = geo["points"]
+            line = [(flat[i], flat[i + 1]) for i in range(0, len(flat), 2)]
+            color = STATALE if r["kind"] == "statale" else STERRATA if r["kind"] == "sterrata" else PROVINCIALE
+            width = max(2, int(r["width"] * k * 2.2))
+            piece = []
+            for p in line:
+                inside = any(math.hypot(p[0] - c[0], p[1] - c[1]) < rad for c, rad in circles)
+                if inside:
+                    if piece:
+                        piece.append(p)
+                        if len(piece) > 1:
+                            d.line([px(*q) for q in piece], fill=(60, 60, 60), width=width + 4, joint="curve")
+                            d.line([px(*q) for q in piece], fill=color, width=width, joint="curve")
+                    piece = []
+                else:
                     piece.append(p)
-                    if len(piece) > 1:
-                        d.line([px(*q) for q in piece], fill=(60, 60, 60), width=width + 4, joint="curve")
-                        d.line([px(*q) for q in piece], fill=color, width=width, joint="curve")
-                piece = []
-            else:
-                piece.append(p)
-        if len(piece) > 1:
-            d.line([px(*q) for q in piece], fill=(60, 60, 60), width=width + 4, joint="curve")
-            d.line([px(*q) for q in piece], fill=color, width=width, joint="curve")
+            if len(piece) > 1:
+                d.line([px(*q) for q in piece], fill=(60, 60, 60), width=width + 4, joint="curve")
+                d.line([px(*q) for q in piece], fill=color, width=width, joint="curve")
 
-    # nomi dei paesi
-    try:
-        f = ImageFont.truetype("DejaVuSans-Bold.ttf", 46)
-    except OSError:
-        f = ImageFont.load_default()
-    for tid, t in towns.items():
-        x, y = px(*tc[tid])
-        tw = d.textlength(t["name"].upper(), font=f)
-        d.text((x - tw / 2, y - t["radius"] * k - 60), t["name"].upper(), font=f, fill=(40, 40, 40),
-               stroke_width=5, stroke_fill=(255, 255, 255))
+        if nomi:
+            # nomi dei paesi
+            try:
+                f = ImageFont.truetype("DejaVuSans-Bold.ttf", 46)
+            except OSError:
+                f = ImageFont.load_default()
+            for tid, t in towns.items():
+                x, y = px(*tc[tid])
+                tw = d.textlength(t["name"].upper(), font=f)
+                d.text((x - tw / 2, y - t["radius"] * k - 60), t["name"].upper(), font=f, fill=(40, 40, 40),
+                       stroke_width=5, stroke_fill=(255, 255, 255))
+
+        return img
+
+    N = TILES * TILE_PX
+    img = disegna(min_x, min_z, size, N, True)
 
     os.makedirs(OUT, exist_ok=True)
     for f_ in os.listdir(OUT):
-        if f_.endswith(".jpg"):
+        if f_.endswith(".jpg") or f_.startswith("paese_"):
             os.remove(os.path.join(OUT, f_))
+
+    # dettaglio dei paesi: 0.75 m per pixel (la mappa intera è a ~4 m/px e nei vicoli si vede sgranata)
+    paesi = []
+    for tid, data in osm.items():
+        cx, cz = tc[tid]
+        R = data["radius"] + 60
+        n = min(2048, int(2 * R / 0.75))
+        disegna(cx - R, cz - R, 2 * R, n, False).save(os.path.join(OUT, f"paese_{tid}.png"), optimize=True)
+        paesi.append({"id": tid, "minX": round(cx - R, 2), "minZ": round(cz - R, 2), "size": round(2 * R, 2)})
+
     for r in range(TILES):          # r = 0 è la riga più a NORD (in alto)
         for c in range(TILES):
             tile = img.crop((c * TILE_PX, r * TILE_PX, (c + 1) * TILE_PX, (r + 1) * TILE_PX))
             tile.save(os.path.join(OUT, f"r{r}c{c}.jpg"), quality=86, optimize=True)
     json.dump({"minX": round(min_x, 2), "minZ": round(min_z, 2), "size": round(size, 2), "tiles": TILES, "tilePx": TILE_PX,
+               "paesi": paesi,
                "note": "Riquadro r<riga>c<col>: riga 0 = nord. Generato da Tools/genera_minimappa.py"},
               open(os.path.join(OUT, "minimappa.json"), "w", encoding="utf-8"), indent=1)
     img.resize((1024, 1024), Image.LANCZOS).save(os.path.join(HERE, "..", "Docs", "Salento", "minimappa.png"))

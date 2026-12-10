@@ -21,7 +21,8 @@ namespace Salento.Missions
         public float viewInVehicle = 650f;  // ... e in macchina
         public bool IsBigMapOpen => m_bigMap;
 
-        [Serializable] class Info { public float minX, minZ, size; public int tiles = 3; }
+        [Serializable] class Paese { public string id; public float minX, minZ, size; [NonSerialized] public Texture2D tex; [NonSerialized] public bool caricato; }
+        [Serializable] class Info { public float minX, minZ, size; public int tiles = 3; public Paese[] paesi; }
 
         Info m_info;
         Texture2D[,] m_tiles;
@@ -64,8 +65,10 @@ namespace Salento.Missions
                 m_bigMap = !m_bigMap;
                 if (m_bigMap)
                 {
-                    m_bigZoom = 1f;
-                    m_bigCenter = new Vector3(m_info.minX + m_info.size * 0.5f, 0f, m_info.minZ + m_info.size * 0.5f);
+                    // si apre sul giocatore, con il paese intorno (circa 1.5 km)
+                    m_bigZoom = m_info.size / 1500f;
+                    m_bigCenter = ped != null ? new Vector3(ped.transform.position.x, 0f, ped.transform.position.z)
+                        : new Vector3(m_info.minX + m_info.size * 0.5f, 0f, m_info.minZ + m_info.size * 0.5f);
                 }
             }
             else if (m_bigMap && Input.GetKeyDown(KeyCode.Escape))
@@ -78,15 +81,12 @@ namespace Salento.Missions
 
             if (m_bigMap)
             {
-                float prevZoom = m_bigZoom;
+                // zoom: rotellina, oppure +/- e Q/E (tenuti premuti); da tutto il Salento fino a 250 m
                 float scroll = Input.mouseScrollDelta.y;
-                if (Mathf.Abs(scroll) > 0.01f)
-                {
-                    m_bigZoom = Mathf.Clamp(m_bigZoom * (1f + scroll * 0.18f), 1f, 14f);
-                    // Al primo zoom da vista intera, centra dolcemente verso il giocatore
-                    if (prevZoom <= 1.05f && m_bigZoom > 1.05f && ped != null)
-                        m_bigCenter = Vector3.Lerp(m_bigCenter, new Vector3(ped.transform.position.x, 0f, ped.transform.position.z), 0.55f);
-                }
+                if (Input.GetKey(KeyCode.KeypadPlus) || Input.GetKey(KeyCode.Equals) || Input.GetKey(KeyCode.Plus) || Input.GetKey(KeyCode.E)) scroll += Time.unscaledDeltaTime * 4f;
+                if (Input.GetKey(KeyCode.KeypadMinus) || Input.GetKey(KeyCode.Minus) || Input.GetKey(KeyCode.Q)) scroll -= Time.unscaledDeltaTime * 4f;
+                if (Mathf.Abs(scroll) > 0.001f)
+                    m_bigZoom = Mathf.Clamp(m_bigZoom * Mathf.Pow(1.25f, scroll), 1f, m_info.size / 250f);
 
                 float viewMeters = m_info.size / m_bigZoom;
                 float panSpeed = viewMeters * 0.65f * Time.deltaTime;
@@ -99,7 +99,7 @@ namespace Salento.Missions
                 if (Input.GetKeyDown(KeyCode.C) && ped != null)
                 {
                     m_bigCenter = new Vector3(ped.transform.position.x, 0f, ped.transform.position.z);
-                    if (m_bigZoom < 3f) m_bigZoom = 4f;
+                    m_bigZoom = Mathf.Max(m_bigZoom, m_info.size / 1500f);
                 }
 
                 // Clamp pulito dentro i confini reali della mappa (impossibile finire nel vuoto nero!)
@@ -133,7 +133,7 @@ namespace Salento.Missions
                 float view = m_info.size / m_bigZoom;
                 DrawMap(rect, m_bigCenter, view, true);
                 GUI.Label(new Rect(rect.x, rect.yMax + 6, rect.width, 24),
-                    $"[{bigMapKey} / Esc] Chiudi  ·  Rotellina: Zoom ({m_bigZoom:0.0}x)  ·  WASD/Frecce: Sposta  ·  [C] Centra su Uccio", Small());
+                    $"[{bigMapKey} / Esc] Chiudi  ·  Rotellina o Q/E: Zoom ({m_info.size / m_bigZoom / 1000f:0.0} km)  ·  WASD/Frecce: Sposta  ·  [C] Centra su Uccio", Small());
             }
             else if (!PlayerController.UiOpen)
             {
@@ -171,6 +171,18 @@ namespace Salento.Missions
                                       tileSize * pxPerM, tileSize * pxPerM);
                     if (tr.xMax < 0 || tr.yMax < 0 || tr.x > rect.width || tr.y > rect.height) continue;
                     GUI.DrawTexture(tr, tex);
+                }
+            // sopra, il dettaglio dei paesi (0.75 m per pixel): si carica la prima volta che entra nella vista
+            if (m_info.paesi != null)
+                foreach (var pa in m_info.paesi)
+                {
+                    var tr = new Rect((pa.minX - center.x) * pxPerM + rect.width / 2f,
+                                      (center.z - (pa.minZ + pa.size)) * pxPerM + rect.height / 2f,
+                                      pa.size * pxPerM, pa.size * pxPerM);
+                    if (tr.xMax < 0 || tr.yMax < 0 || tr.x > rect.width || tr.y > rect.height) continue;
+                    if (tr.width < 40f) continue;   // da lontano basta la mappa intera
+                    if (!pa.caricato) { pa.tex = Resources.Load<Texture2D>("Salento/Minimappa/paese_" + pa.id); pa.caricato = true; }
+                    if (pa.tex != null) GUI.DrawTexture(tr, pa.tex);
                 }
 
             // Nomi dei paesi sulla mappa grande per orientarsi nel Salento
