@@ -99,6 +99,16 @@
       "text": "Sali sul furgone con la statua"
     },
     {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Allora, Mozart. Si va a Gallipoli. Tu stai zitto e guarda il mare.",
+          "nota": "Parla alla statua nello specchietto"
+        }
+      ]
+    },
+    {
       "type": "deliver",
       "text": "Riporta il cantante sul lungomare di Gallipoli",
       "poi": "gallipoli_porto",
@@ -128,12 +138,13 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Turnatu! Moi manca sulu cu nci mettimu li piedi: quiddhi ànu lassatu sulu li piedi, sopra a lu basamentu.",
-          "it": "Tornato! Adesso manca solo di rimettergli i piedi: quelli hanno lasciato solo i piedi, sul basamento."
+          "text": "Li piedi l'ànu lassati sopra a lu basamentu. Moi lu turnamu a postu.",
+          "it": "I piedi li hanno lasciati sul basamento. Adesso lo rimettiamo a posto.",
+          "nota": "Asciutto"
         },
         {
           "speaker": "Uccio",
-          "text": "Almeno non è scappato."
+          "text": "Almeno stavolta non è scappato."
         }
       ]
     }

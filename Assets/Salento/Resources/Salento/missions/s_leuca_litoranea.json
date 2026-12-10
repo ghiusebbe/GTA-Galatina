@@ -33,8 +33,21 @@
       "lines": [
         {
           "speaker": "Giovane",
-          "text": "La litoranea Leuca–Otrantu ete la strata cchiùi bella de lu mundu. Ma tie quantu nci metti?",
-          "it": "La litoranea Leuca–Otranto è la strada più bella del mondo. Ma tu quanto ci metti?"
+          "text": "La litoranea Leuca–Otrantu ete la strata cchiùi bella de lu mundu. Iu la fazzu in setti minuti. Tie?",
+          "it": "La litoranea Leuca–Otranto è la strada più bella del mondo. Io la faccio in sette minuti. Tu?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Io la faccio guardando il panorama."
+        },
+        {
+          "speaker": "Giovane",
+          "text": "Tandu nci metti tre giorni.",
+          "it": "Allora ci metti tre giorni."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mi sembra un buon programma."
         }
       ]
     },

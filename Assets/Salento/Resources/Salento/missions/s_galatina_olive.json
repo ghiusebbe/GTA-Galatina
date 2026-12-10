@@ -33,13 +33,23 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "La Xylella s'à pijatu mezzu uliveto. Ma l'arberi ca restanu ànu fattu ulie belle.",
-          "it": "La Xylella si è presa mezzo uliveto. Ma gli alberi che restano hanno fatto olive belle."
+          "text": "La Xylella s'à pijatu mezzu ulivetu. Ma l'arberi ca restanu ànu fattu ulie belle.",
+          "it": "La Xylella si è presa mezzo uliveto. Ma gli alberi che restano hanno fatto belle olive."
         },
         {
           "speaker": "Nonna Tetta",
           "text": "Pija l'Apetta de lu nonnu e portale a lu trappitu de Sujanu.",
           "it": "Prendi l'Apetta del nonno e portale al frantoio di Sogliano."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "L'Apetta del nonno? Parte ancora?"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Parte. Ma nu li dire ca ài dubitatu.",
+          "it": "Parte. Ma non dirle che hai dubitato.",
+          "nota": "Seria"
         }
       ]
     },
@@ -128,6 +138,10 @@
           "speaker": "Frantoiano",
           "text": "Ulie sane! Quist'annu l'oju de la nonna Tetta ete lu meju de lu paese.",
           "it": "Olive sane! Quest'anno l'olio di nonna Tetta è il migliore del paese."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Glielo dico. Lei lo sa già, ma le piace sentirselo dire."
         }
       ]
     }

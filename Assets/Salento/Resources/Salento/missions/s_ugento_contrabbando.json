@@ -38,13 +38,22 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Sta notte corrimu comu na fiata, ma cu pesce veru: gamberi rossi de Gallipoli!",
-          "it": "Stanotte corriamo come una volta, ma con pesce vero: gamberi rossi di Gallipoli!"
+          "text": "Stanotte fazzu n'atra fiata la strata ca facìa cu sìrata. Ma cu gamberi rossi, stavolta.",
+          "it": "Stanotte rifaccio la strada che facevo con tuo padre. Ma con gamberi rossi, stavolta."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Gamberi. Gamberi veri, giusto?"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Pija sta Alfa Remo e porta le casse a lu portu de Caddhripuli prima de mezzanotte. Sta' attentu su la statale!",
-          "it": "Prendi questa Alfa Remo e porta le casse al porto di Gallipoli prima di mezzanotte. Stai attento sulla statale!"
+          "text": "Gamberi. Lu restu l'aggiu chiusu trent'anni fa.",
+          "it": "Gamberi. Il resto l'ho chiuso trent'anni fa."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Porta le casse a lu portu de Caddhripuli prima de menzanotte. Su la statale nu te fermare pe' ciujeddhri.",
+          "it": "Porta le casse al porto di Gallipoli prima di mezzanotte. Sulla statale non fermarti per nessuno."
         }
       ]
     },

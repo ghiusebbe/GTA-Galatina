@@ -34,7 +34,19 @@
         {
           "speaker": "Volontaria",
           "text": "Ogni estate la pineta se inchie de buttije e plastica. Ne sèrvenu doi manu de cchiùi.",
-          "it": "Ogni estate la pineta si riempie di bottiglie e plastica. Servono due mani in più."
+          "it": "Ogni estate la pineta si riempie di bottiglie e plastica. Ci servono due mani in più."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ma chi viene in pineta con le bottiglie e se ne va senza?"
+        },
+        {
+          "speaker": "Volontaria",
+          "text": "Tutti. Poi su Instagram scrivono «paradiso»."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Arrivo. A Torino la raccolta differenziata me l'hanno insegnata a multe."
         }
       ]
     },
@@ -92,6 +104,23 @@
       "type": "message",
       "text": "Pineta pulita!",
       "seconds": 2.5
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Volontaria",
+          "text": "Diciotto sacchi! Il record era dodici."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ho trovato una ciabatta, un materassino e un frigorifero. Un frigorifero. In pineta."
+        },
+        {
+          "speaker": "Volontaria",
+          "text": "L'anno scorso una lavatrice."
+        }
+      ]
     }
   ],
   "reward": 150,

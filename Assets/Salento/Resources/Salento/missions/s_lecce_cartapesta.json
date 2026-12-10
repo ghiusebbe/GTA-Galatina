@@ -33,13 +33,18 @@
       "lines": [
         {
           "speaker": "Mastro cartapestaio",
-          "text": "Carta, colla e gessu. Tre misi te fatìa pe' sta statua te Santu Paulu.",
-          "it": "Carta, colla e gesso. Tre mesi di fatica per questa statua di San Paolo."
+          "text": "Carta, colla e gessu. Tre misi de fatìa pe' sta statua de Santu Paulu.",
+          "it": "Carta, colla e gesso. Tre mesi di lavoro per questa statua di San Paolo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Tre mesi. Io in tre mesi a Torino ho montato un armadio. Male."
         },
         {
           "speaker": "Mastro cartapestaio",
-          "text": "Padre Vito la spetta a Galatina pe' la festa. Nu la rumpire!",
-          "it": "Padre Vito la aspetta a Galatina per la festa. Non romperla!"
+          "text": "Padre Vito la spetta a Galatina. Ci la rumpi, nu turnare a Lecce.",
+          "it": "Padre Vito l'aspetta a Galatina. Se la rompi, non tornare a Lecce.",
+          "nota": "Serio, non sta scherzando"
         }
       ]
     },
@@ -59,6 +64,16 @@
       "type": "enterVehicle",
       "tag": "furgone",
       "text": "Sali sul furgone con la statua"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Faccio piano sulle buche. Cioè, ci provo: è tutta una buca.",
+          "nota": "Guarda la statua nello specchietto"
+        }
+      ]
     },
     {
       "type": "timer",
@@ -97,7 +112,15 @@
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "È perfetta. Sembra che stia per parlare. La porteremo in processione il 29 giugno."
+          "text": "È perfetta. La porteremo in processione il 29 giugno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ho guidato come se dietro ci fosse la nonna."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "Hai fatto bene. Il mastro mi avrebbe chiamato per primo."
         }
       ]
     }

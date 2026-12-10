@@ -40,13 +40,22 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, doppu lu colpu a Lecce l'avvocatu Carrozzo sta trasloca tutti li timbri falsi a Cupirtinu, propriu davanti a lu Castellu.",
-          "it": "Uccio, dopo il colpo a Lecce l'avvocato Carrozzo sta spostando tutti i timbri falsi a Copertino, proprio davanti al Castello."
+          "text": "Uccio, dopu lu colpu a Lecce l'avvocatu Carrozzo sta trasloca tutti li timbri falsi a Cupirtinu, davanti a lu Castellu.",
+          "it": "Uccio, dopo il colpo a Lecce l'avvocato Carrozzo sta traslocando tutti i timbri falsi a Copertino, davanti al Castello."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quanti timbri ha questo Carrozzo?"
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Se rrianu a bruciare le carte prima ca rria la mia pattuglia, perdimu tuttu. Va a Cupirtinu e tieni fermi li carusi de Scrascia!",
-          "it": "Se riescono a bruciare le carte prima che arrivi la mia pattuglia, perdiamo tutto. Vai a Copertino e tieni fermi gli uomini di Scrascia!"
+          "text": "Cchiùi de la Prefettura.",
+          "it": "Più della Prefettura."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Se bruciano le carte prima ca rria la pattuglia, perdimu tuttu. Va' a Cupirtinu.",
+          "it": "Se bruciano le carte prima che arrivi la pattuglia, perdiamo tutto. Vai a Copertino."
         }
       ]
     },
@@ -120,13 +129,23 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Furgone intattu e timbri sequestrati! Carrozzo stavolta nu pote cchiùi insabbiare nienti.",
-          "it": "Furgone intatto e timbri sequestrati! Carrozzo stavolta non può più insabbiare niente."
+          "text": "Furgone intattu e timbri sequestrati. Carrozzo stavolta nu pote insabbiare nienti.",
+          "it": "Furgone intatto e timbri sequestrati. Carrozzo stavolta non può insabbiare niente."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Grazii, Uccio. Sìrata sarìa statu fieru de tie.",
+          "text": "Grazie, Uccio. Sìrata sarìa statu fieru de tie.",
           "it": "Grazie, Uccio. Tuo padre sarebbe stato fiero di te."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mio padre diceva che ero bravo solo a mangiare."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Lu dicìa, sì. Ma ridìa quannu lu dicìa.",
+          "it": "Lo diceva, sì. Ma rideva quando lo diceva.",
+          "nota": "Piano"
         }
       ]
     }

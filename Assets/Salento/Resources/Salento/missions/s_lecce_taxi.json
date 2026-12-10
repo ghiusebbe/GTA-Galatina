@@ -33,8 +33,17 @@
       "lines": [
         {
           "speaker": "Tassista",
-          "text": "Me sta dole la schiena... Fammi lu piacìre, porta tie li turisti osçe.",
-          "it": "Ho il mal di schiena... Fammi il favore, porta tu i turisti oggi."
+          "text": "Me dole la schena... Fammi lu piacìre, porta tie li turisti osçe. Lu taxi lu sai guidare?",
+          "it": "Mi fa male la schiena... Fammi il favore, porta tu i turisti oggi. Il taxi lo sai guidare?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ho guidato in tangenziale a Torino alle otto di mattina. Lecce mi fa il solletico."
+        },
+        {
+          "speaker": "Tassista",
+          "text": "Lecce ete cchiùi difficile. Quai la gente attraversa quannu li pare.",
+          "it": "Lecce è più difficile. Qui la gente attraversa quando le pare."
         }
       ]
     },
@@ -85,11 +94,19 @@
       "lines": [
         {
           "speaker": "Turista",
-          "text": "Hello! Ehm... Santa Croce, please? The baroque church!"
+          "text": "Hello! Santa Croce, please? The baroque church!"
         },
         {
           "speaker": "Uccio",
-          "text": "Mena, sali. Ti faccio vedere la Firenze del Sud."
+          "text": "Yes! Sali, sali. Welcome to the Florence of the South."
+        },
+        {
+          "speaker": "Turista",
+          "text": "Florence? Is it far?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "No, no. It's a... compliment."
         }
       ]
     },
@@ -117,7 +134,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Pietra leccese. Morbida da scolpire, dura da dimenticare."
+          "text": "Pietra leccese. Soft to... ehm... very soft. Very old. Very nice.",
+          "nota": "Il suo inglese finisce qui"
         }
       ]
     },
@@ -155,7 +173,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Grazie a tie. E mangia nu pasticciottu, prima de partire!"
+          "text": "Thank you! And eat a pasticciotto before you go. Is mandatory."
         }
       ]
     }

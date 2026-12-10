@@ -34,18 +34,27 @@
       "lines": [
         {
           "speaker": "Don Mimmo",
-          "text": "Uccio! Sinti propriu lu nipote de Cosimu. Sienti: stanotte m'ànu rrubbatu l'Alfa Remo 157 ca stìa priparandu de tri misi.",
-          "it": "Uccio! Sei proprio il nipote di Cosimo. Senti: stanotte mi hanno rubato l'Alfa Remo 157 che stavo preparando da tre mesi."
+          "text": "Uccio. Sinti lu nipote de Cosimu. Stanotte m'ànu rrubbatu l'Alfa. Tre misi de fatìa.",
+          "it": "Uccio. Sei il nipote di Cosimo. Stanotte mi hanno rubato l'Alfa. Tre mesi di lavoro.",
+          "nota": "Ferito, come per una persona"
         },
         {
           "speaker": "Uccio",
-          "text": "Sempre la stessa gente, Don Mimmu?",
-          "it": "Sempre la stessa gente, Don Mimmo?"
+          "text": "Chi è stato?"
         },
         {
           "speaker": "Don Mimmo",
-          "text": "Sì, Li Fiacchi. L'ànu purtata a la Masseria Li Ragni pe' se la tenire. Pijala e riportamela sana: poi te fazzu vidire iu comu se pripara nu mutore!",
-          "it": "Sì, Li Fiacchi. L'hanno portata alla Masseria Li Ragni per tenersela. Prendila e riportamela sana: poi ti faccio vedere io come si prepara un motore!"
+          "text": "Li Fiacchi. L'ànu purtata a la Masseria Li Ragni.",
+          "it": "I Fiacchi. L'hanno portata alla Masseria Li Ragni."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quella del matrimonio? Ormai lì mi conoscono. Magari mi fanno lo sconto."
+        },
+        {
+          "speaker": "Don Mimmo",
+          "text": "Riportamela sana. Quiddha machina tene cchiùi anima de certi cristiani.",
+          "it": "Riportamela sana. Quella macchina ha più anima di certe persone."
         }
       ]
     },
@@ -122,13 +131,23 @@
       "lines": [
         {
           "speaker": "Don Mimmo",
-          "text": "Sienti comu canta stu mutore! Mancu nu graffiu! Bravu Uccio, tieni la manu bona.",
-          "it": "Senti come canta questo motore! Neanche un graffio! Bravo Uccio, hai la mano buona."
+          "text": "Sienti comu canta. Mancu nu graffiu.",
+          "it": "Senti come canta. Neanche un graffio."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Canta? A me sembra che tossisca."
         },
         {
           "speaker": "Don Mimmo",
-          "text": "Quandu uèi elaborare na macchina, cambiare culure o rinforzare la carrozzeria, fermate quai a l'officina!",
-          "it": "Quando vuoi elaborare un'auto, cambiare colore o rinforzare la carrozzeria, fermati qui all'officina!"
+          "text": "Tossisce pecché l'ànu guidata li fessi. Cu tie respira.",
+          "it": "Tossisce perché l'hanno guidata i fessi. Con te respira.",
+          "nota": "Serio, accarezza il cofano"
+        },
+        {
+          "speaker": "Don Mimmo",
+          "text": "Quannu uèi elaborare na machina, cambiare culure o rinforzare la carrozzeria, fermate quai.",
+          "it": "Quando vuoi elaborare una macchina, cambiare colore o rinforzare la carrozzeria, fermati qui."
         }
       ]
     }

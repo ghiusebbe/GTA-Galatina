@@ -33,8 +33,18 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio! Tre vassoi pe' li bar de lu centru. Ca lu pasticciottu friddu nu se inde!",
-          "it": "Uccio! Tre vassoi per i bar del centro. Che il pasticciotto freddo non si vende!"
+          "text": "Uccio. Tre vassoi pe' li bar de lu centru. Tre minuti.",
+          "it": "Uccio. Tre vassoi per i bar del centro. Tre minuti."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zio, un pasticciotto non si fredda in tre minuti."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Lu pasticciottu no. Li clienti sì.",
+          "it": "Il pasticciotto no. I clienti sì.",
+          "nota": "Asciutto"
         }
       ]
     },
@@ -104,6 +114,26 @@
     },
     {
       "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Tuttu cautu?",
+          "it": "Tutto caldo?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Caldissimo. Uno l'ho assaggiato, per controllare."
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Lu sapìa. Ne aggiu misu unu de cchiùi.",
+          "it": "Lo sapevo. Ne ho messo uno in più.",
+          "nota": "Al telefono. Lo conosce"
+        }
+      ]
     }
   ],
   "reward": 120,

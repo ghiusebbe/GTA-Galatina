@@ -34,13 +34,23 @@
       "lines": [
         {
           "speaker": "Don Mimmo",
-          "text": "Uccio, me serve n'autru piacìre: a Caddhripuli, a l'officina de lu portu, tènenu li carburatori doppi pe' la prossima gara.",
-          "it": "Uccio, mi serve un altro favore: a Gallipoli, all'officina del porto, hanno i carburatori doppi per la prossima gara."
+          "text": "Uccio, n'atru piacìre: a Caddhripuli, a l'officina de lu portu, tènenu li carburatori doppi pe' la gara.",
+          "it": "Uccio, un altro favore: a Gallipoli, all'officina del porto, hanno i carburatori doppi per la gara."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Carburatori doppi. Li montiamo sull'Apetta della nonna?"
         },
         {
           "speaker": "Don Mimmo",
-          "text": "Pija lu furgone miu e va a Caddhripuli. Ma sta' attentu a lu ritornu, ca quiddhi de Scrascia spìanu la strata de Nardò.",
-          "it": "Prendi il mio furgone e vai a Gallipoli. Ma stai attento al ritorno, che quelli di Scrascia spiano la strada di Nardò."
+          "text": "L'Apetta de la nonna nu tene bisognu de nienti. Ete già perfetta.",
+          "it": "L'Apetta della nonna non ha bisogno di niente. È già perfetta.",
+          "nota": "Serissimo"
+        },
+        {
+          "speaker": "Don Mimmo",
+          "text": "Pija lu furgone. E sta' attentu a la strata de Nardò: quiddhi de Scrascia la spìanu.",
+          "it": "Prendi il furgone. E stai attento alla strada di Nardò: quelli di Scrascia la sorvegliano."
         }
       ]
     },
@@ -143,8 +153,12 @@
       "lines": [
         {
           "speaker": "Don Mimmo",
-          "text": "Ete tuttu sanu! Cu sti carburatori, Uccio, la prossima macchina ca porti quai la fazzu addiventare nu fulmine.",
-          "it": "È tutto intero! Con questi carburatori, Uccio, la prossima auto che porti qui la faccio diventare un fulmine."
+          "text": "Ete tuttu sanu. Cu sti carburatori, la prossima machina ca me porti la fazzu addiventare nu fulmine.",
+          "it": "È tutto intatto. Con questi carburatori, la prossima macchina che mi porti la faccio diventare un fulmine."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Va bene. Ma con la quarta, eh."
         }
       ]
     }

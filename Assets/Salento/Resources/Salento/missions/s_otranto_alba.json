@@ -38,12 +38,16 @@
       "lines": [
         {
           "speaker": "Fotografa",
-          "text": "A Punta Palascia il sole sorge prima che in tutta Italia. Ma se arriviamo tardi, niente foto!"
+          "text": "A Punta Palascia il sole sorge prima che in tutta Italia. Se arriviamo tardi, niente foto."
         },
         {
           "speaker": "Uccio",
-          "text": "Mena, nchiana. Lu sule nu spetta a ciuvieddhri.",
-          "it": "Dai, sali. Il sole non aspetta nessuno."
+          "text": "Il primo sole d'Italia. A Torino in dieci anni l'ho visto due volte. Una era un lampione."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sali. Lu sule nu spetta a ciuvieddhri.",
+          "nota": "Gli scappa il dialetto"
         }
       ]
     },
@@ -67,6 +71,27 @@
       "type": "enterVehicle",
       "tag": "auto",
       "text": "Sali sulla Fiet Pandora"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Fotografa",
+          "text": "Posso mettere la musica?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Basta che non sia pizzica. Quest'anno ne ho sentita per tre vite."
+        },
+        {
+          "speaker": "Fotografa",
+          "text": "E cosa ascolti, allora?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il silenzio. A Torino era una rarità."
+        }
+      ]
     },
     {
       "type": "timer",
@@ -111,6 +136,10 @@
         {
           "speaker": "Fotografa",
           "text": "Eccolo... il primo sole d'Italia. E noi siamo i primi a vederlo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Bello. ...Se lo racconto alla nonna, mi chiede perché non ero a letto."
         }
       ]
     }

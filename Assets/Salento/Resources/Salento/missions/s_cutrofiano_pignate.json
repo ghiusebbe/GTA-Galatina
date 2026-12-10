@@ -33,13 +33,27 @@
       "lines": [
         {
           "speaker": "Mesciu Pasquale",
-          "text": "Pignate, capase, cutrubbi e fischietti de crita. A Cutrufianu li facimu de cinquecent'anni.",
-          "it": "Pignatte, capase, cutrubbi e fischietti di creta. A Cutrofiano li facciamo da cinquecento anni."
+          "text": "Pignate, capase, cutrubbi. A Cutrufianu li facimu de cinquecent'anni. Cu la stessa crita.",
+          "it": "Pignatte, capase, cutrubbi. A Cutrofiano li facciamo da cinquecento anni. Con la stessa argilla."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E se ne rompo una?"
         },
         {
           "speaker": "Mesciu Pasquale",
-          "text": "Portali a lu mercatu de Maje. Va chianu, ca se rùmpene!",
-          "it": "Portali al mercato di Maglie. Vai piano, che si rompono!"
+          "text": "Tandu sinti lu primu in cinquecent'anni.",
+          "it": "Allora sei il primo in cinquecento anni.",
+          "nota": "Serio, lo guarda"
+        },
+        {
+          "speaker": "Mesciu Pasquale",
+          "text": "Va chianu. Ma lu mercatu de Maje chiude a menzadia.",
+          "it": "Vai piano. Ma il mercato di Maglie chiude a mezzogiorno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Piano ma in fretta. Dovrebbe essere il motto del Salento."
         }
       ]
     },
@@ -83,8 +97,12 @@
       "lines": [
         {
           "speaker": "Venditrice",
-          "text": "Tutte sane! Mesciu Pascali sape scocchiare li curieri.",
-          "it": "Tutte intere! Mastro Pasquale sa scegliere i corrieri."
+          "text": "Tutte sane! Mesciu Pascali sape scegghiere li curieri.",
+          "it": "Tutte sane! Mastro Pasquale sa scegliere i corrieri."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ho guidato come se fossero uova. Di dinosauro."
         }
       ]
     }
