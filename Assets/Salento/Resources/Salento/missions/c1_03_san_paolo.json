@@ -39,31 +39,38 @@
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "Uccio De Paolis. L'ultima volta che ti ho visto qui avevi dieci anni e hai rotto un candelabro."
+          "text": "Uccio De Paolis. L'ultima volta che ti ho visto qui avevi dieci anni e hai rotto un candelabro.",
+          "nota": "Senza alzare gli occhi, divertito"
         },
         {
           "speaker": "Uccio",
-          "text": "Era già rotto, padre."
+          "text": "Era già rotto, padre.",
+          "nota": "Pronto, da bambino colto in fallo"
         },
         {
           "speaker": "Padre Vito",
-          "text": "Certo."
+          "text": "Certo.",
+          "nota": "Secco, non ci crede"
         },
         {
           "speaker": "Padre Vito",
-          "text": "Hanno rubato il registro delle terre della parrocchia. Ci sono i confini di mezza Galatina. Anche i vostri."
+          "text": "Hanno rubato il registro delle terre della parrocchia. Ci sono i confini di mezza Galatina. Anche i vostri.",
+          "nota": "Torna serio"
         },
         {
           "speaker": "Padre Vito",
-          "text": "La settimana scorsa Scrascia voleva la cappella per una sfilata. Gli ho detto di no. Due giorni dopo il registro è sparito. Sarò malizioso io."
+          "text": "La settimana scorsa Scrascia voleva la cappella per una sfilata. Gli ho detto di no. Due giorni dopo il registro è sparito. Sarò malizioso io.",
+          "nota": "Lascia la frase finale sospesa, ironico"
         },
         {
           "speaker": "Uccio",
-          "text": "E dove sarebbe?"
+          "text": "E dove sarebbe?",
+          "nota": "Ha già capito"
         },
         {
           "speaker": "Padre Vito",
-          "text": "Alla Masseria Li Ragni. Stasera c'è un matrimonio. Io non ti ho detto niente, eh."
+          "text": "Alla Masseria Li Ragni. Stasera c'è un matrimonio. Io non ti ho detto niente, eh.",
+          "nota": "L'ultima frase sottovoce, guardandosi intorno"
         }
       ]
     },
@@ -167,35 +174,42 @@
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "...Non ti chiedo come hai fatto."
+          "text": "...Non ti chiedo come hai fatto.",
+          "nota": "Guarda il registro, poi Uccio"
         },
         {
           "speaker": "Uccio",
-          "text": "Meglio, padre."
+          "text": "Meglio, padre.",
+          "nota": "Col fiatone, mezzo sorriso"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
           "text": "Uccio De Paolis? Ottavio Scrascia. No, nu chiudire.",
-          "it": "Uccio De Paolis? Ottavio Scrascia. No, non chiudere."
+          "it": "Uccio De Paolis? Ottavio Scrascia. No, non chiudere.",
+          "nota": "Al telefono. Cordiale, come un vecchio amico"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
           "text": "Ài rovinatu nnu matrimoniu te centumila euro, e la sposa à fattu dò milioni de visualizzazioni. Me ài fattu nnu piacìre.",
-          "it": "Hai rovinato un matrimonio da centomila euro, e la sposa ha fatto due milioni di visualizzazioni. Mi hai fatto un favore."
+          "it": "Hai rovinato un matrimonio da centomila euro, e la sposa ha fatto due milioni di visualizzazioni. Mi hai fatto un favore.",
+          "nota": "Al telefono. Ride piano, sincero"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
           "text": "Crai passa te l'ufficiu. Parlamu de fatìa. E de lu debitu te zìuta.",
-          "it": "Domani passa dall'ufficio. Parliamo di lavoro. E del debito di tuo zio."
+          "it": "Domani passa dall'ufficio. Parliamo di lavoro. E del debito di tuo zio.",
+          "nota": "Al telefono. Pausa prima di «E de lu debitu»"
         },
         {
           "speaker": "Uccio",
-          "text": "...Che debito?"
+          "text": "...Che debito?",
+          "nota": "Gelato"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
           "text": "Ah. Nu te l'à dittu.",
-          "it": "Ah. Non te l'ha detto."
+          "it": "Ah. Non te l'ha detto.",
+          "nota": "Al telefono. Dolce, quasi dispiaciuto: è la battuta più cattiva"
         }
       ]
     }
