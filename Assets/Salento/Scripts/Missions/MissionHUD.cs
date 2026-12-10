@@ -1,4 +1,4 @@
-using Salento.World;
+﻿using Salento.World;
 using Salento.Core;
 using UnityEngine;
 
@@ -186,6 +186,19 @@ namespace Salento.Missions
 
             var me = Ped.Instance;
 
+            // bande nere da cinema durante le scene
+            if (PlayerController.CutsceneActive)
+            {
+                EnsurePixel();
+                GUI.color = Color.black;
+                GUI.DrawTexture(new Rect(0, 0, W, H * 0.11f), s_px);
+                GUI.DrawTexture(new Rect(0, H * 0.89f, W, H * 0.11f), s_px);
+                GUI.color = Color.white;
+                // come nei GTA: durante la scena solo bande e sottotitoli, niente soldi, vita, comandi
+                if (m_line != null && Time.time < m_lineUntil) DrawSubtitle(W, H);
+                return;
+            }
+
             // Flash rosso quando il giocatore viene colpito (chiaro feedback di danno!)
             if (Time.time < m_damageFlashUntil)
             {
@@ -318,13 +331,7 @@ namespace Salento.Missions
             }
 
             // Sottotitoli
-            if (dialogueActive)
-            {
-                string who = string.IsNullOrEmpty(m_line.speaker) ? "" : $"<color=#ffd24d><b>{m_line.speaker}:</b></color> ";
-                Shadow(new Rect(W * 0.1f, H - 172, W * 0.8f, 88), who + m_line.text, m_subtitle);
-                if (!string.IsNullOrEmpty(m_line.it))
-                    Shadow(new Rect(W * 0.1f, H - 82, W * 0.8f, 48), "(" + m_line.it + ")", m_subtitleIt);
-            }
+            if (dialogueActive) DrawSubtitle(W, H);
 
             // Messaggio grande
             if (Time.time < m_bigUntil && !string.IsNullOrEmpty(m_bigTitle))
@@ -360,6 +367,14 @@ namespace Salento.Missions
                     : $"[WASD/Shift] Muovi · [Click sx] Spara/Pugno · [Click dx] Mira · [C] Accovaccia · [Q/1-6] Arma · [F] Auto/Barca · [Y] Missione · [E] Attività · [{journalKey}] Diario · [Tab] Mappa";
                 GUI.Label(new Rect(10, H - 26, W - 20, 24), bar, m_barStyle);
             }
+        }
+
+        void DrawSubtitle(float W, float H)
+        {
+            string who = string.IsNullOrEmpty(m_line.speaker) ? "" : $"<color=#ffd24d><b>{m_line.speaker}:</b></color> ";
+            Shadow(new Rect(W * 0.1f, H - 172, W * 0.8f, 88), who + m_line.text, m_subtitle);
+            if (!string.IsNullOrEmpty(m_line.it))
+                Shadow(new Rect(W * 0.1f, H - 82, W * 0.8f, 48), "(" + m_line.it + ")", m_subtitleIt);
         }
 
         static Texture2D s_px;

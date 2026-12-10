@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ namespace Salento.Missions
     /// Gestisce marker di avvio, passi sequenziali, fallimento pulito senza softlock,
     /// despawn sicuro dei veicoli di missione e posizioni bersagli per la minimappa.
     /// </summary>
-    public class MissionManager : MonoBehaviour
+    public partial class MissionManager : MonoBehaviour
     {
         public static MissionManager Instance { get; private set; }
 
@@ -250,10 +250,18 @@ namespace Salento.Missions
                 yield return null;
             }
 
-            foreach (var step in mission.steps)
+            m_prespawned.Clear();
+            for (int si = 0; si < mission.steps.Count; si++)
             {
+                var step = mission.steps[si];
                 if (m_failReason != null) break;
                 IEnumerator routine = null;
+                // chi aspetta all'arrivo (spawn subito dopo il goto) viene messo lì prima, mentre il giocatore è lontano:
+                // così non compare dal nulla davanti alla telecamera
+                m_spawnAhead.Clear();
+                if (step.type == "goto" || step.type == "deliver")
+                    for (int k = si + 1; k < mission.steps.Count && (mission.steps[k].type == "spawnPeds" || mission.steps[k].type == "spawnVehicle"); k++)
+                        m_spawnAhead.Add(mission.steps[k]);
                 try { routine = RunStep(step); }
                 catch (Exception e) { Debug.LogException(e); }
                 if (routine != null)
@@ -284,7 +292,7 @@ namespace Salento.Missions
             switch (s.type)
             {
                 case "dialogue":
-                    return Dialogue(s);
+                    return Scene(s);
 
                 case "message":
                     onBigMessage(s.text, "");
@@ -297,6 +305,13 @@ namespace Salento.Missions
                 case "goto":
                 case "deliver":
                     return GoTo(s, SalentoWorld.Instance.FindFreeSpot(StepPosition(s), s.radius > 4f ? 1.5f : 1f));
+
+                case "spawnVehicle" when m_prespawned.Contains(s):
+                    return null;
+
+                case "spawnPeds" when m_prespawned.Contains(s):
+                    Wake(s);   // erano già lì ad aspettare: ora fanno quello che devono
+                    return null;
 
                 case "spawnVehicle":
                 {
@@ -347,6 +362,15 @@ namespace Salento.Missions
                             : "[Click sx] Colpisci · [Click dx] Mira · [Q / 1-6] Cambia arma";
                         onBigMessage("ARMA: " + w.name.ToUpperInvariant(), how);
                     }
+                    return null;
+
+                case "attack":   // i personaggi col tag (magari appena usati in una scena) attaccano il giocatore
+                    if (m_tagged.TryGetValue(s.tag ?? "", out var atk))
+                        foreach (var go in atk)
+                        {
+                            var ai = go != null ? go.GetComponent<PedAI>() : null;
+                            if (ai != null && m_playerPed != null) ai.StartChasing(m_playerPed);
+                        }
                     return null;
 
                 case "despawn":
@@ -413,14 +437,27 @@ namespace Salento.Missions
             if (addedTemp) m_mustSurvive.Remove(s.tag);
         }
 
+        readonly HashSet<MissionStep> m_prespawned = new HashSet<MissionStep>();
+        readonly List<MissionStep> m_spawnAhead = new List<MissionStep>();
+
         IEnumerator GoTo(MissionStep s, Vector3 target)
         {
             CurrentTarget = target;
             AddStepMarker(MissionMarker.Create(target, s.radius, MissionMarker.Kind.Destination, null));
+            var ahead = new List<MissionStep>(m_spawnAhead);
             while (true)
             {
                 if (CheckFail()) yield break;
                 var ped = m_playerPed;
+                if (ahead.Count > 0 && Vector3.Distance(Flat(ped.transform.position), Flat(target)) < 90f)
+                {
+                    foreach (var a in ahead)
+                    {
+                        if (a.type == "spawnPeds") SpawnPeds(a, idleOnly: true); else RunStep(a);
+                        m_prespawned.Add(a);
+                    }
+                    ahead.Clear();
+                }
                 bool requiresVehicle = !string.IsNullOrEmpty(s.vehicleTag);
                 GameObject reqCar = requiresVehicle ? FirstTagged(s.vehicleTag) : null;
                 if (requiresVehicle && !IsAlive(reqCar))
@@ -465,7 +502,19 @@ namespace Salento.Missions
             }
         }
 
-        void SpawnPeds(MissionStep s)
+        void Wake(MissionStep s)
+        {
+            if (m_playerPed == null || !m_tagged.TryGetValue(s.tag ?? "_", out var list)) return;
+            foreach (var go in list)
+            {
+                var ai = go != null ? go.GetComponent<PedAI>() : null;
+                if (ai == null) continue;
+                if (s.behaviour == "hostile") ai.StartChasing(m_playerPed);
+                else if (s.behaviour == "ally") ai.Recruit(m_playerPed);
+            }
+        }
+
+        void SpawnPeds(MissionStep s, bool idleOnly = false)
         {
             Vector3 center = StepPosition(s);
             for (int i = 0; i < Mathf.Max(1, s.count); i++)
@@ -481,7 +530,7 @@ namespace Salento.Missions
                 if (s.weapon > 0)
                     ped.Weapon = s.weapon;
 
-                switch (s.behaviour)
+                switch (idleOnly ? "idle" : s.behaviour)
                 {
                     case "hostile":
                         if (m_playerPed != null) ai.StartChasing(m_playerPed);
@@ -608,6 +657,13 @@ namespace Salento.Missions
             m_running = null;
             if (SalentoActivities.Instance != null) SalentoActivities.Instance.CancelMissionBet();
             if (clearDialogue) onDialogueEnd();
+            if (PlayerController.CutsceneActive)
+            {
+                PlayerController.CutsceneActive = false;
+                foreach (var p in m_sceneWalk.Keys) if (p != null) p.Movement = Vector3.zero;
+                m_sceneWalk.Clear();
+                m_sceneGesture.Clear();
+            }
         }
 
         IEnumerator DespawnWhenUnoccupied(GameObject go, float delay)

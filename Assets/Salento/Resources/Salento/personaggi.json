@@ -20,6 +20,7 @@
     { "model": 7,   "id": "gino",         "nome": "Gino 'Lu Barista'",         "archetipo": "paese",      "risorsa": "Salento/Personaggi/gino",         "fallbackRisorsa": "Salento/Personaggi/uccio_camicia", "altezza": 1.00, "randomizza": false },
     { "model": 113, "id": "spada",        "nome": "Ottavio Scrascia",            "archetipo": "boss",       "risorsa": "Salento/Personaggi/spada",        "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.03, "randomizza": false },
     { "model": 147, "id": "carrozzo",     "nome": "Avv. Carrozzo / Ing. Marra","archetipo": "elegante",   "risorsa": "Salento/Personaggi/carrozzo",     "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.01, "randomizza": false },
+    { "model": 281, "id": "carabiniere",  "nome": "Carabiniere",               "archetipo": "carabiniere","risorsa": "Salento/Personaggi/carabiniere_01", "fallbackRisorsa": "Salento/Personaggi/greco", "altezza": 1.00, "randomizza": true },
     { "model": 280, "id": "greco",        "nome": "Maresciallo Greco",         "archetipo": "carabiniere","risorsa": "Salento/Personaggi/greco",        "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.01, "randomizza": false },
     { "model": 124, "id": "scagnozzo_1",  "nome": "Esattore Li Fiacchi",       "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_01", "fallbackRisorsa": "Salento/Personaggi/uccio_jeans",   "tintaVestiti": "#3E424B", "altezza": 1.02, "randomizza": true },
     { "model": 125, "id": "scagnozzo_2",  "nome": "Scagnozzo Li Fiacchi",      "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_02", "fallbackRisorsa": "Salento/Personaggi/uccio",         "tintaVestiti": "#383436", "altezza": 1.00, "randomizza": true },
@@ -44,15 +45,19 @@
         "Salento/Personaggi/folla_uomo_02",
         "Salento/Personaggi/folla_uomo_03",
         "Salento/Personaggi/folla_uomo_04",
+        "Salento/Personaggi/folla_uomo_05",
+        "Salento/Personaggi/folla_uomo_06",
+        "Salento/Personaggi/folla_uomo_07",
+        "Salento/Personaggi/folla_uomo_08",
+        "Salento/Personaggi/folla_uomo_09",
         "Salento/Personaggi/folla_donna_01",
         "Salento/Personaggi/folla_donna_02",
+        "Salento/Personaggi/folla_donna_03",
+        "Salento/Personaggi/folla_donna_04",
+        "Salento/Personaggi/folla_donna_05",
+        "Salento/Personaggi/folla_donna_06",
         "Salento/Personaggi/folla_anziano_01",
-        "Salento/Personaggi/uccio_camicia",
-        "Salento/Personaggi/uccio_quadri",
-        "Salento/Personaggi/uccio_estate",
-        "Salento/Personaggi/uccio_jeans",
-        "Salento/Personaggi/uccio_tuta",
-        "Salento/Personaggi/mesciu_ninu"
+        "Salento/Personaggi/pescatore_01"
       ],
       "scalaMin": 0.93,
       "scalaMax": 1.06,
@@ -68,12 +73,15 @@
       "peso": 8,
       "risorse": [
         "Salento/Personaggi/folla_uomo_02",
+        "Salento/Personaggi/folla_uomo_05",
+        "Salento/Personaggi/folla_uomo_07",
+        "Salento/Personaggi/folla_uomo_08",
+        "Salento/Personaggi/folla_uomo_09",
         "Salento/Personaggi/folla_donna_01",
         "Salento/Personaggi/folla_donna_02",
-        "Salento/Personaggi/uccio_estate",
-        "Salento/Personaggi/uccio_tuta",
-        "Salento/Personaggi/uccio_jeans",
-        "Salento/Personaggi/uccio_camicia"
+        "Salento/Personaggi/folla_donna_04",
+        "Salento/Personaggi/folla_donna_05",
+        "Salento/Personaggi/folla_donna_09"
       ],
       "scalaMin": 0.94,
       "scalaMax": 1.06,
@@ -89,10 +97,9 @@
       "peso": 5,
       "risorse": [
         "Salento/Personaggi/folla_anziano_01",
-        "Salento/Personaggi/folla_anziana_01",
-        "Salento/Personaggi/mesciu_ninu",
-        "Salento/Personaggi/uccio_quadri",
-        "Salento/Personaggi/uccio_camicia"
+        "Salento/Personaggi/folla_uomo_01",
+        "Salento/Personaggi/folla_uomo_03",
+        "Salento/Personaggi/folla_elegante_01"
       ],
       "scalaMin": 0.90,
       "scalaMax": 0.99,
@@ -108,8 +115,8 @@
       "peso": 4,
       "risorse": [
         "Salento/Personaggi/folla_anziana_01",
-        "Salento/Personaggi/folla_donna_01",
-        "Salento/Personaggi/mesciu_ninu"
+        "Salento/Personaggi/folla_donna_03",
+        "Salento/Personaggi/folla_donna_07"
       ],
       "scalaMin": 0.88,
       "scalaMax": 0.96,
@@ -127,8 +134,14 @@
         "Salento/Personaggi/folla_donna_01",
         "Salento/Personaggi/folla_donna_02",
         "Salento/Personaggi/folla_donna_03",
-        "Salento/Personaggi/uccio_estate",
-        "Salento/Personaggi/uccio_camicia"
+        "Salento/Personaggi/folla_donna_04",
+        "Salento/Personaggi/folla_donna_05",
+        "Salento/Personaggi/folla_donna_06",
+        "Salento/Personaggi/folla_donna_07",
+        "Salento/Personaggi/folla_donna_08",
+        "Salento/Personaggi/folla_donna_09",
+        "Salento/Personaggi/folla_donna_10",
+        "Salento/Personaggi/folla_donna_11"
       ],
       "scalaMin": 0.91,
       "scalaMax": 1.01,
@@ -144,8 +157,9 @@
       "peso": 3,
       "risorse": [
         "Salento/Personaggi/pescatore_01",
-        "Salento/Personaggi/mesciu_ninu",
-        "Salento/Personaggi/uccio_quadri"
+        "Salento/Personaggi/folla_uomo_01",
+        "Salento/Personaggi/folla_uomo_03",
+        "Salento/Personaggi/folla_anziano_01"
       ],
       "scalaMin": 0.95,
       "scalaMax": 1.04,
@@ -161,9 +175,10 @@
       "peso": 4,
       "risorse": [
         "Salento/Personaggi/folla_donna_02",
+        "Salento/Personaggi/folla_donna_06",
+        "Salento/Personaggi/folla_donna_11",
         "Salento/Personaggi/folla_uomo_02",
-        "Salento/Personaggi/uccio_estate",
-        "Salento/Personaggi/uccio_camicia"
+        "Salento/Personaggi/folla_uomo_07"
       ],
       "scalaMin": 0.93,
       "scalaMax": 1.07,
@@ -179,8 +194,9 @@
       "peso": 2,
       "risorse": [
         "Salento/Personaggi/folla_elegante_01",
-        "Salento/Personaggi/uccio_elegante",
-        "Salento/Personaggi/uccio_camicia"
+        "Salento/Personaggi/folla_donna_10",
+        "Salento/Personaggi/folla_donna_06",
+        "Salento/Personaggi/carrozzo"
       ],
       "scalaMin": 0.96,
       "scalaMax": 1.05,
@@ -197,10 +213,9 @@
       "risorse": [
         "Salento/Personaggi/scagnozzo_01",
         "Salento/Personaggi/scagnozzo_02",
-        "Salento/Personaggi/scagnozzo_03",
-        "Salento/Personaggi/uccio_jeans",
-        "Salento/Personaggi/uccio",
-        "Salento/Personaggi/uccio_tuta"
+        "Salento/Personaggi/scarpone",
+        "Salento/Personaggi/folla_uomo_04",
+        "Salento/Personaggi/folla_uomo_06"
       ],
       "scalaMin": 0.98,
       "scalaMax": 1.07,
@@ -215,8 +230,11 @@
       "id": "carabiniere",
       "peso": 0,
       "risorse": [
-        "Salento/Personaggi/greco",
-        "Salento/Personaggi/uccio_elegante"
+        "Salento/Personaggi/carabiniere_01",
+        "Salento/Personaggi/carabiniere_02",
+        "Salento/Personaggi/carabiniere_03",
+        "Salento/Personaggi/carabiniere_04",
+        "Salento/Personaggi/carabiniere_05"
       ],
       "scalaMin": 0.98,
       "scalaMax": 1.04,
@@ -224,19 +242,17 @@
       "larghezzaMax": 1.05,
       "velocitaMin": 1.00,
       "velocitaMax": 1.08,
-      "tinteVestiti": ["#8C96AA"],
+      "tinteVestiti": ["#FFFFFF"],
       "tintePelle": ["#FFFFFF", "#F5E2CE", "#EBD0B4"]
     }
   ],
   "folla": {
     "preferisciUal": true,
     "modelliPedoni": [
-      7, 9, 10, 11, 12, 13, 14, 15, 31, 32, 33, 34, 35, 38, 39, 40, 41, 43, 44, 55, 56, 57, 58, 59, 60,
-      69, 72, 76, 88, 89, 93, 94, 95, 98, 128, 129, 130, 131, 132, 133, 141, 150, 151, 157, 158, 159,
-      160, 161, 196, 197, 198, 199, 206, 210, 211, 214, 215, 216, 218, 219, 224, 225, 226, 231, 232, 233
+      9, 10, 11, 12, 13, 14, 15, 31, 32, 33, 34, 35, 38, 41, 43, 55, 56, 57, 58, 59, 60, 69, 72, 76, 88, 89, 93, 94, 95, 98, 128, 129, 130, 131, 132, 133, 141, 150, 151, 157, 158, 159, 160, 161, 196, 197, 198, 199, 206, 210, 211, 214, 215, 216, 218, 219, 224, 225, 226, 231, 232, 233
     ],
     "modelliGuidatori": [
-      7, 14, 15, 17, 20, 23, 29, 32, 33, 34, 43, 44, 46, 47, 48, 57, 58, 59, 60, 72, 98, 128, 132, 133, 158, 161, 184, 185, 202, 206
+      14, 15, 17, 20, 23, 29, 32, 33, 34, 43, 46, 47, 48, 57, 58, 59, 60, 72, 98, 128, 132, 133, 158, 161, 184, 185, 202, 206
     ]
   }
 }

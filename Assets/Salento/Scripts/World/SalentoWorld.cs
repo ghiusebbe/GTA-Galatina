@@ -434,6 +434,7 @@ namespace Salento.World
             SafeDestroy(chunk.root.gameObject);
             SafeDestroy(chunk.nav);
             PropInstancer.RemoveOwner(Hash(t.id));
+            Lampioni.Clear(t.id);
             SalentoAtmosphere.Interni.RemoveAll(x => x.Item1 == null || x.Item1.IsChildOf(chunk.root));
             GeometryVersion++;
         }

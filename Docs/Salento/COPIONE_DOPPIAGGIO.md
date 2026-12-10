@@ -5,11 +5,11 @@
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
 - **Parte 1:** missioni principali (capitoli 1–6, 20 missioni — 441 battute)
-- **Parte 2:** missioni secondarie (308 battute)
+- **Parte 2:** missioni secondarie (309 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (108 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **857 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **858 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -27,7 +27,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | Voce | Battute nelle missioni | Zona / Registro | Come recitarla |
 |---|---:|---|---|
-| **Uccio** | 276 | Italiano di Torino, scappa il galatinese | Spiritoso, autoironico; si ferma nei momenti veri |
+| **Uccio** | 277 | Italiano di Torino, scappa il galatinese | Spiritoso, autoironico; si ferma nei momenti veri |
 | **Ninetta** | 81 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
 | **Mesciu Ninu** | 63 | Gallipoli | Poche parole, pause, umorismo asciutto e amaro |
 | **Zio Cosimo** | 52 | Galatina | Caldo, minimizza, svia sul cibo |
@@ -1088,7 +1088,8 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 |---|---|---|---|---|---|
 | `s_soleto_gara_01_tot_lu_vespista` | Totò lu Vespista | — | Dìcenu ca la Guja la fìcera li diauli intra na notte. Iu fazzu lu giru de la Grecìa intra tre minuti. | Dicono che la Guglia l'abbiano fatta i diavoli in una notte. Io faccio il giro della Grecìa in tre minuti. | — |
 | `s_soleto_gara_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | I diavoli almeno avevano tutta la notte. E non erano in Vespa. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `s_soleto_gara_03_tot_lu_vespista` | Totò lu Vespista | — | Vinci tie, e la Vespetta ete toa pe' osci. Perdi tie, e pe' na simana me chiami «mesciu». | Vinci tu, e la Vespetta è tua per oggi. Perdi tu, e per una settimana mi chiami «maestro». | — |
+| `s_soleto_gara_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | I diavoli almeno avevano tutta la notte. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_soleto_gara_04_tot_lu_vespista` | Totò lu Vespista | — | Vinci tie, e la Vespetta ete toa pe' osci. Perdi tie, e pe' na simana me chiami «mesciu». | Vinci tu, e la Vespetta è tua per oggi. Perdi tu, e per una settimana mi chiami «maestro». | — |
 
 #### `s_tricase_loculo` — *Il loculo XL* (*Lu loculu strittu*)
 
@@ -1396,6 +1397,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 ---
 
+<<<<<<< HEAD
 ---
 
 ---
@@ -1403,6 +1405,11 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 ---
 
 ---
+
+---
+
+=======
+>>>>>>> origin/main
 
 ---
 

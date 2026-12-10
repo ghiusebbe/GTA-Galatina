@@ -91,11 +91,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -4,
-        "y": 2
+        "x": -3,
+        "y": 3
       },
-      "heading": 270,
-      "mustSurvive": false,
+      "heading": 90,
       "model": 44
     },
     {
@@ -103,38 +102,74 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Zio. La sorpresa è la vetrina sfondata?"
+          "text": "Zio. La sorpresa è la vetrina sfondata?",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "cammina",
+              "target": "Uccio"
+            }
+          ],
+          "mood": "boh"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Ce vetrina? Ah, quista. Nienti. Ventu.",
-          "it": "Che vetrina? Ah, questa. Niente. Vento."
+          "it": "Che vetrina? Ah, questa. Niente. Vento.",
+          "mood": "boh"
         },
         {
           "speaker": "Uccio",
-          "text": "Il vento. Col mattone dentro. Con scritto sopra «PAGA»."
+          "text": "Il vento. Col mattone dentro. Con scritto sopra «PAGA».",
+          "shot": "primo",
+          "actions": [
+            {
+              "who": "Uccio",
+              "act": "guarda",
+              "target": "cosimo"
+            }
+          ]
         },
         {
           "speaker": "Zio Cosimo",
           "text": "...Ventu cu la penna.",
           "it": "...Vento con la penna.",
-          "nota": "Serissimo"
+          "nota": "Serissimo",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "Fuma"
+            }
+          ],
+          "mood": "triste"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Fatte vidire. Madonna mia, si' tuttu ossa. Pari nu stendinu.",
           "it": "Fatti vedere. Madonna mia, sei tutto ossa. Sembri uno stendino.",
-          "nota": "Lo palpa come al mercato"
+          "nota": "Lo palpa come al mercato",
+          "shot": "primo",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "cammina",
+              "target": "Uccio"
+            }
+          ],
+          "mood": "felice"
         },
         {
           "speaker": "Uccio",
-          "text": "Pure tu stai benissimo, zio. Hai la faccia di uno che non dorme dal 2015."
+          "text": "Pure tu stai benissimo, zio. Hai la faccia di uno che non dorme dal 2015.",
+          "mood": "boh"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Dal 2014.",
           "it": "Dal 2014.",
-          "nota": "Secco"
+          "nota": "Secco",
+          "mood": "sorpreso"
         }
       ]
     },
@@ -146,11 +181,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -11,
-        "y": -4
+        "x": -17,
+        "y": -7
       },
-      "heading": 0,
-      "mustSurvive": false,
+      "heading": 45,
       "models": [
         124,
         125
@@ -163,37 +197,61 @@
           "speaker": "Esattore",
           "text": "Mesciu Cosimu! Bonasira. Uh, ce macellu. Ci è statu, lu ventu?",
           "it": "Mastro Cosimo! Buonasera. Uh, che macello. Chi è stato, il vento?",
-          "nota": "Gentilissimo, finto"
+          "nota": "Gentilissimo, finto",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "esattori",
+              "act": "cammina",
+              "target": "cosimo"
+            }
+          ],
+          "mood": "felice"
         },
         {
           "speaker": "Esattore giovane",
           "text": "Lu ventu, sì! Ventu forte! Ventu de...",
           "it": "Il vento, sì! Vento forte! Vento di...",
-          "nota": "Ride come uno scemo"
+          "nota": "Ride come uno scemo",
+          "shot": "primo"
         },
         {
           "speaker": "Esattore",
           "text": "Ciccittu. Statte cittu.",
-          "it": "Ciccittu. Stai zitto."
+          "it": "Ciccittu. Stai zitto.",
+          "mood": "boh"
         },
         {
           "speaker": "Esattore",
           "text": "Allora, mesciu Cosimu. Luminarie: duemila. Le lampadine nu se ddùmanu cu le preghiere.",
-          "it": "Allora, mastro Cosimo. Luminarie: duemila. Le lampadine non si accendono con le preghiere."
+          "it": "Allora, mastro Cosimo. Luminarie: duemila. Le lampadine non si accendono con le preghiere.",
+          "mood": "arrabbiato"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Simana ca ene, Pinu. Te lu giuru su l'anima de màtrima.",
-          "it": "La settimana prossima, Pino. Te lo giuro sull'anima di mamma."
+          "it": "La settimana prossima, Pino. Te lo giuro sull'anima di mamma.",
+          "shot": "primo",
+          "mood": "paura"
         },
         {
           "speaker": "Esattore",
           "text": "Màmmata è morta de vint'anni, Cosimu. A st'ura l'anima soa me deve puru l'interessi.",
-          "it": "Tua madre è morta da vent'anni, Cosimo. A quest'ora la sua anima mi deve anche gli interessi."
+          "it": "Tua madre è morta da vent'anni, Cosimo. A quest'ora la sua anima mi deve anche gli interessi.",
+          "mood": "disgusto"
         },
         {
           "speaker": "Uccio",
-          "text": "Scusate. Voi chi cazzo siete?"
+          "text": "Scusate. Voi chi cazzo siete?",
+          "shot": "spalle",
+          "actions": [
+            {
+              "who": "Uccio",
+              "act": "cammina",
+              "target": "cosimo"
+            }
+          ],
+          "mood": "sorpreso"
         },
         {
           "speaker": "Esattore",
@@ -203,7 +261,8 @@
         {
           "speaker": "Esattore giovane",
           "text": "Pare nu tossicu de lu Nord!",
-          "it": "Sembra un tossico del Nord!"
+          "it": "Sembra un tossico del Nord!",
+          "mood": "sorpreso"
         },
         {
           "speaker": "Uccio",
@@ -213,16 +272,19 @@
           "speaker": "Esattore",
           "text": "Lampadine de merda? Uagliò, quiste suntu luminarie artistiche! Ènenu li giapponesi cu le fotocamere!",
           "it": "Lampadine di merda? Ragazzo, queste sono luminarie artistiche! Vengono i giapponesi con le macchine fotografiche!",
-          "nota": "Offeso nell'arte"
+          "nota": "Offeso nell'arte",
+          "mood": "felice"
         },
         {
           "speaker": "Esattore giovane",
           "text": "L'annu passatu nc'era puru nu cinese ca chiangìa!",
-          "it": "L'anno scorso c'era anche un cinese che piangeva!"
+          "it": "L'anno scorso c'era anche un cinese che piangeva!",
+          "mood": "sorpreso"
         },
         {
           "speaker": "Uccio",
-          "text": "Piangeva per il prezzo."
+          "text": "Piangeva per il prezzo.",
+          "mood": "boh"
         },
         {
           "speaker": "Esattore",
@@ -243,7 +305,8 @@
         {
           "speaker": "Uccio",
           "text": "Zio. Vai dentro.",
-          "nota": "Calmo. È il punto di non ritorno"
+          "nota": "Calmo. È il punto di non ritorno",
+          "mood": "boh"
         }
       ]
     },
@@ -252,28 +315,12 @@
       "weapon": 336
     },
     {
-      "type": "spawnPeds",
-      "tag": "esattori_ostili",
-      "poi": "galatina_pasticceria",
-      "models": [
-        124,
-        125
-      ],
-      "count": 2,
-      "behaviour": "hostile",
-      "weapon": -1,
-      "offset": {
-        "x": -11,
-        "y": -4
-      }
-    },
-    {
-      "type": "despawn",
+      "type": "attack",
       "tag": "esattori"
     },
     {
       "type": "killAll",
-      "tag": "esattori_ostili",
+      "tag": "esattori",
       "text": "Caccia gli esattori dalla piazza"
     },
     {
@@ -283,7 +330,16 @@
           "speaker": "Zio Cosimo",
           "text": "Uccio! Ce cazzu ài fattu?!",
           "it": "Uccio! Che cazzo hai fatto?!",
-          "nota": "Senza fiato"
+          "nota": "Senza fiato",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "cammina",
+              "target": "Uccio"
+            }
+          ],
+          "mood": "sorpreso"
         },
         {
           "speaker": "Uccio",
@@ -292,26 +348,44 @@
         {
           "speaker": "Zio Cosimo",
           "text": "Mannaggia la ciuccia zzoppa... Mo' tòrnanu cu li cumpari. E li cumpari tènenu li cumpari.",
-          "it": "Mannaggia l'asina zoppa... Ora tornano con i compari. E i compari hanno i compari."
+          "it": "Mannaggia l'asina zoppa... Ora tornano con i compari. E i compari hanno i compari.",
+          "mood": "paura"
         },
         {
           "speaker": "Uccio",
-          "text": "Duemila euro, zio. Da quanto paghi?"
+          "text": "Duemila euro, zio. Da quanto paghi?",
+          "mood": "sorpreso"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Quindici anni. Pàcanu tutti. Ci nu paca... ventu.",
           "it": "Quindici anni. Pagano tutti. Chi non paga... vento.",
-          "nota": "Indica la vetrina"
+          "nota": "Indica la vetrina",
+          "mood": "boh"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Trasi, ca te fazzu nu pasticciottu. Ca pari nu stendinu.",
-          "it": "Entra, che ti faccio un pasticciotto. Che sembri uno stendino."
+          "it": "Entra, che ti faccio un pasticciotto. Che sembri uno stendino.",
+          "mood": "triste"
         }
       ]
     }
   ],
   "reward": 200,
-  "outro": "Duemila euro per accendere le luci della festa. A Galatina pagano tutti. E il vento, quando qualcuno non paga, è sempre puntuale."
+  "outro": "Duemila euro per accendere le luci della festa. A Galatina pagano tutti. E il vento, quando qualcuno non paga, è sempre puntuale.",
+  "cast": [
+    {
+      "name": "Zio Cosimo",
+      "tag": "cosimo"
+    },
+    {
+      "name": "Esattore",
+      "tag": "esattori"
+    },
+    {
+      "name": "Esattore giovane",
+      "tag": "esattori"
+    }
+  ]
 }

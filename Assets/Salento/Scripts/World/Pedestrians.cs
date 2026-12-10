@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Salento.Core;
 using UnityEngine;
 
@@ -124,7 +124,9 @@ namespace Salento.World
         Ped m_ped;
         System.Random m_rng;
         Vector3? m_dest;
-        float m_pauseUntil, m_giveUpAt, m_fleeUntil, m_nextCarCheck, m_lastNearMissAt;
+        float m_pauseUntil, m_giveUpAt, m_fleeUntil, m_nextCarCheck, m_lastNearMissAt, m_coverUntil;
+        static readonly string[] s_pose = { "Telefono", "Braccia", "Fuma", "Gesticola" };
+        static float s_lastFight;
         float m_lastHealth;
 
         public void Init(Ped ped, int seed)
@@ -155,6 +157,35 @@ namespace Salento.World
             m_giveUpAt = Time.time + duration;
         }
 
+        /// <summary>Spari vicini: si butta giù con le mani sulla testa per qualche secondo, poi scappa.</summary>
+        public void Riparati(Vector3 threatPos)
+        {
+            PanicFrom(threatPos, 16f);
+            m_coverUntil = Time.time + 2.5f + (float)m_rng.NextDouble() * 2.5f;
+            m_ped.IsTalking = false;
+            m_ped.Gesto("Riparati");
+        }
+
+        /// <summary>Una rissa: chi passa vicino (e non scappa già) si ferma a guardare.</summary>
+        public static void FightNearby(Vector3 pos, Ped a, Ped b)
+        {
+            if (Time.time - s_lastFight < 1f) return;
+            s_lastFight = Time.time;
+            foreach (var p in Ped.All)
+            {
+                if (p == null || p == a || p == b || p.IsDead || p.IsInVehicle) continue;
+                var w = p.GetComponent<SalentoWalker>();
+                if (w == null || Time.time < w.m_fleeUntil || Flat(p.transform.position - pos).magnitude > 14f || w.m_rng.NextDouble() > 0.6) continue;
+                w.m_pauseUntil = Time.time + 5f + (float)w.m_rng.NextDouble() * 5f;
+                w.m_dest = null;
+                w.Stand();
+                p.IsTalking = false;
+                Vector3 to = Flat(pos - p.transform.position);
+                if (to.sqrMagnitude > 0.01f) p.transform.rotation = Quaternion.LookRotation(to);
+                p.Gesto("Guarda");
+            }
+        }
+
         static readonly float[] s_fleeAngles = { 0f, 30f, -30f, 60f, -60f, 90f, -90f };
 
         void Update()
@@ -167,7 +198,9 @@ namespace Salento.World
             {
                 var attacker = m_ped.LastAttacker != null ? m_ped.LastAttacker : Ped.Instance;
                 PanicFrom(attacker != null ? attacker.transform.position : transform.position - transform.forward, 12f);
+                m_coverUntil = 0f;
             }
+            if (Time.time < m_coverUntil) { Stand(); return; }
             m_lastHealth = m_ped.Health;
 
             // schivata e protesta se un'auto veloce sfiora il pedone
@@ -216,9 +249,12 @@ namespace Salento.World
                 {
                     // si ferma un po' (a guardare una vetrina o a chiacchierare)
                     m_pauseUntil = Time.time + 3f + (float)m_rng.NextDouble() * 6f;
-                    m_ped.IsTalking = m_rng.NextDouble() < 0.55;
+                    double r = m_rng.NextDouble();
+                    m_ped.IsTalking = r < 0.4;
                     m_dest = null;
                     Stand();
+                    // gli altri: telefono, braccia conserte, sigaretta, o a gesti (la mano a pigna)
+                    if (r >= 0.4 && r < 0.9) m_ped.Gesto(s_pose[m_rng.Next(s_pose.Length)]);
                     return;
                 }
                 PickDestination();

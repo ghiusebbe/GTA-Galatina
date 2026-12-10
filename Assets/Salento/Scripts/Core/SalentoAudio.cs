@@ -15,6 +15,7 @@ namespace Salento.Core
         public float ambiente = 0.30f;
         public float sirene = 0.50f;
         public float ui = 0.65f;
+        public float radio = 0.6f;
     }
 
     [Serializable]
@@ -66,6 +67,7 @@ namespace Salento.Core
         bool m_nearSea;
         AudioClip m_desiredAmbient;
 
+        public static float RadioVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.radio : 0.5f;
         public static float SirenVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sirene : 0.4f;
 
         void Awake() => EnsureInitialized();

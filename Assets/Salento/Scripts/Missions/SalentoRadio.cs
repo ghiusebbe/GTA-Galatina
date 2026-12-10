@@ -7,7 +7,9 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Radio salentina (tasto R in auto/barca per cambiare stazione): Radio Norma, Radio Grecìa
-    /// (con Ninetta, notizie dinamiche sui capitoli completati) e TeleRamo FM.
+    /// (con Ninetta, notizie dinamiche sui capitoli completati), TeleRamo FM e Radio Eden (reggae e raggamuffin).
+    /// Ogni stazione suona i brani che trova in Resources/Salento/Radio/&lt;cartella&gt;/ (nome file = "Artista - Titolo");
+    /// senza brani va avanti solo col DJ scritto.
     /// Non disturba mai i dialoghi delle missioni e si posiziona sopra la minimappa (zero sovrapposizioni HUD).
     /// </summary>
     public class SalentoRadio : MonoBehaviour
@@ -19,7 +21,16 @@ namespace Salento.Missions
             "Spenta",
             "Radio Norma — Pizzica & Tradizione",
             "Radio Grecìa — Con Ninetta (Notizie)",
-            "TeleRamo FM — Sport & Pubblicità"
+            "TeleRamo FM — Sport & Pubblicità",
+            "Radio Eden — Reggae & Raggamuffin salentino"
+        };
+
+        /// <summary>Cartella dei brani di ogni stazione, in Resources/Salento/Radio/.</summary>
+        static readonly string[] s_cartelle = { null, "Norma", "Grecia", "TeleRamo", "Eden" };
+
+        static readonly string[] s_edenLines =
+        {
+            // le battute del DJ le scrive l'autore del copione
         };
 
         static readonly string[] s_normaLines =
@@ -56,6 +67,10 @@ namespace Salento.Missions
         float m_nextLineAt = 16f;
         bool m_wasInCar;
 
+        AudioSource m_music;
+        readonly Dictionary<int, AudioClip[]> m_brani = new Dictionary<int, AudioClip[]>();
+        AudioClip m_lastClip;
+
         GUIStyle m_stationStyle, m_tickerStyle;
         readonly List<string> m_newsPool = new List<string>(14);
 
@@ -70,6 +85,7 @@ namespace Salento.Missions
             // Se scendi dal mezzo o inizia un dialogo, silenzia subito la radio
             if (!inCar)
             {
+                if (m_music != null) m_music.Stop();
                 if (m_wasInCar)
                 {
                     m_currentLine = null;
@@ -78,6 +94,10 @@ namespace Salento.Missions
                 m_wasInCar = false;
                 return;
             }
+
+            // la musica non si ferma per un dialogo: si abbassa, come in auto vera
+            if (m_music != null)
+                m_music.volume = Mathf.MoveTowards(m_music.volume, SalentoAudio.RadioVolume * (MissionHUD.IsShowingDialogue ? 0.15f : 1f), Time.deltaTime * 1.5f);
 
             if (MissionHUD.IsShowingDialogue)
             {
@@ -98,10 +118,13 @@ namespace Salento.Missions
                 m_bannerUntil = Time.time + 3.5f;
                 m_currentLine = null;
                 m_nextLineAt = Time.time + 2.5f;
+                if (m_music != null) m_music.Stop();
                 SalentoAudio.PlayUi("hit");
             }
 
             if (m_station == 0) return;
+
+            Musica();
 
             if (Time.time >= m_nextLineAt)
             {
@@ -111,6 +134,29 @@ namespace Salento.Missions
                 m_lastLine = m_currentLine;
                 m_lineUntil = Time.time + 7f;
             }
+        }
+
+        /// <summary>Il brano dopo: a caso tra quelli della stazione, mai lo stesso due volte di fila; il titolo va nella scritta.</summary>
+        void Musica()
+        {
+            if (!m_brani.TryGetValue(m_station, out var brani))
+                m_brani[m_station] = brani = Resources.LoadAll<AudioClip>("Salento/Radio/" + s_cartelle[m_station]);
+            if (brani.Length == 0 || (m_music != null && m_music.isPlaying)) return;
+            if (m_music == null)
+            {
+                m_music = gameObject.AddComponent<AudioSource>();
+                m_music.spatialBlend = 0f;
+                m_music.playOnAwake = false;
+                m_music.volume = SalentoAudio.RadioVolume;
+            }
+            var clip = brani[Random.Range(0, brani.Length)];
+            if (clip == m_lastClip && brani.Length > 1) clip = brani[(System.Array.IndexOf(brani, clip) + 1) % brani.Length];
+            m_lastClip = clip;
+            m_music.clip = clip;
+            m_music.Play();
+            m_currentLine = $"♪ {clip.name} ♪";
+            m_lineUntil = Time.time + 7f;
+            m_nextLineAt = Time.time + Random.Range(18f, 28f);
         }
 
         string PickNoRepeat(IList<string> pool)
@@ -131,6 +177,8 @@ namespace Salento.Missions
                 return PickNoRepeat(s_normaLines);
             if (m_station == 3)
                 return PickNoRepeat(s_teleramoLines);
+            if (m_station == 4)
+                return PickNoRepeat(s_edenLines);
 
             // Radio Grecìa: notizie dinamiche in base all'avanzamento della storia!
             if (WantedSystem.Instance != null && WantedSystem.Instance.Stars >= 2 && Random.value < 0.65f)

@@ -16,7 +16,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", 
 RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources")
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
-              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "message", "bet", "heal"}
+              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal"}
 LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
              "cava", "pineta", "quercia", "giardino", "porta"}
@@ -116,12 +116,24 @@ def main():
                 warnings.append(f"{at}: nessun 'poi' (verrà usata la posizione del giocatore)")
             if t in ("spawnVehicle", "spawnPeds") and s.get("tag"):
                 tags.add(s["tag"])
-            if t in ("enterVehicle", "killAll", "escape", "despawn") and s.get("tag") not in tags:
+            if t in ("enterVehicle", "killAll", "escape", "despawn", "attack") and s.get("tag") not in tags:
                 errors.append(f"{at}: tag '{s.get('tag')}' usato prima di essere creato")
             if s.get("vehicleTag") and s["vehicleTag"] not in tags:
                 errors.append(f"{at}: vehicleTag '{s['vehicleTag']}' usato prima di essere creato")
             if t == "dialogue" and not s.get("lines"):
                 errors.append(f"{at}: dialogo vuoto")
+            cast = {c.get("name"): c.get("tag") for c in m.get("cast", [])}
+            for ln in s.get("lines", []):
+                sp = ln.get("speaker")
+                if sp in cast and cast[sp] not in tags:
+                    warnings.append(f"{at}: '{sp}' parla prima che il tag '{cast[sp]}' esista (niente scena su di lui)")
+                for a in ln.get("actions", []):
+                    for k in ("who", "target"):
+                        v = a.get(k)
+                        if v and v not in ("Uccio", "player") and v not in tags:
+                            errors.append(f"{at}: azione '{a.get('act')}' con {k} '{v}' prima che il tag esista")
+                    if a.get("poi") and a["poi"] not in pois and a["poi"] not in towns:
+                        errors.append(f"{at}: azione con poi '{a['poi']}' inesistente")
 
     # ogni missione deve essere raggiungibile
     done, changed = set(), True

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Salento.Core
 {
@@ -10,6 +10,8 @@ namespace Salento.Core
     {
         /// <summary>Impostato a true mentre è aperto un pannello UI (Diario, Centro Scommesse, Negozi).</summary>
         public static bool UiOpen;
+        /// <summary>Durante le scene delle missioni: niente comandi, la telecamera la muove la scena.</summary>
+        public static bool CutsceneActive;
 
         public KeyCode enterKey = KeyCode.F;
         public KeyCode nextWeaponKey = KeyCode.Q;
@@ -21,7 +23,7 @@ namespace Salento.Core
 
         void Update()
         {
-            if (m_ped.IsDead) return;
+            if (m_ped.IsDead || CutsceneActive) return;
             if (UiOpen)
             {
                 m_ped.Movement = Vector3.zero;
@@ -54,7 +56,7 @@ namespace Salento.Core
                     float dCar = float.MaxValue;
                     var car = m_ped.IsSwimming ? null : NearestCar(5f, out dCar);
                     var boat = NearestBoat(6.5f, out float dBoat);
-                    if (car != null && (boat == null || dCar <= dBoat)) m_ped.EnterVehicle(car);
+                    if (car != null && (boat == null || dCar <= dBoat)) m_ped.EnterVehicleAnimated(car);
                     else if (boat != null) m_ped.EnterBoat(boat);
                 }
             }
@@ -213,7 +215,7 @@ namespace Salento.Core
             }
 
             var ped = Ped.Instance;
-            if (ped == null) return;
+            if (ped == null || PlayerController.CutsceneActive) return;
             var car = ped.CurrentVehicle;
             var boat = ped.CurrentBoat;
             bool inCraft = car != null || boat != null;

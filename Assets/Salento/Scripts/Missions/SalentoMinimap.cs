@@ -117,7 +117,7 @@ namespace Salento.Missions
 
         void OnGUI()
         {
-            if (m_info == null || SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;
+            if (m_info == null || PlayerController.CutsceneActive || SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;
             var ped = Ped.Instance;
             Vector3 center = ped != null ? ped.transform.position : (Camera.main != null ? Camera.main.transform.position : Vector3.zero);
 

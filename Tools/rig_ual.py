@@ -12,11 +12,15 @@ from mathutils import Matrix
 
 raw_args = sys.argv[sys.argv.index("--") + 1:]
 solo_mesh = "--solo-mesh" in raw_args
+# --viso: tiene le forme del viso di Rocketbox *_facial.fbx (bocca per le sillabe ed espressioni), le altre vanno via
+viso = "--viso" in raw_args
+VISO = ["AA_VI_%02d" % i for i in range(15)] + ["AK_%02d" % i for i in
+        (1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 30, 31, 44, 45, 50, 51)]
 tex_override = None
 pos_args = []
 i = 0
 while i < len(raw_args):
-    if raw_args[i] == "--solo-mesh":
+    if raw_args[i] in ("--solo-mesh", "--viso"):
         i += 1
     elif raw_args[i] == "--tex-size" and i + 1 < len(raw_args):
         tex_override = int(raw_args[i + 1])
@@ -125,11 +129,38 @@ def liscia_pesi(o, volte=4):
         col = W[:, gi]; vg.remove(list(range(nv)))
         for i in np.nonzero(col > 0.002)[0]: vg.add([int(i)], float(col[i]), "REPLACE")
 
+def applica_con_forme(o):
+    """convert non va con le forme: applica la posa (braccia in T) alla base e a ogni forma, una alla volta,
+    se no la mesh resta a braccia giù e in gioco le mani vengono tirate via (le "ali")."""
+    kb = o.data.shape_keys.key_blocks
+    for k in kb: k.value = 0.0
+
+    def coordinate():
+        dg = bpy.context.evaluated_depsgraph_get(); dg.update()
+        e = o.evaluated_get(dg); me = e.to_mesh()
+        c = [v.co.copy() for v in me.vertices]; e.to_mesh_clear(); return c
+
+    base = coordinate()
+    forme = {}
+    for k in kb[1:]:
+        k.value = 1.0; forme[k.name] = coordinate(); k.value = 0.0
+    for m in list(o.modifiers): o.modifiers.remove(m)
+    for i, c in enumerate(base): o.data.vertices[i].co = c; kb[0].data[i].co = c
+    for k in kb[1:]:
+        for i, c in enumerate(forme[k.name]): k.data[i].co = c
+    print("posa applicata con", len(kb) - 1, "forme")
+
+
 PROXY = ("male1591", "female1605", "male_generic", "female_generic", "proxy741", "Human")
 corpo = next((o for o in mesh if o.name.endswith(PROXY)), max(mesh, key=lambda o: len(o.data.polygons)))
 for o in mesh:
     bpy.context.view_layer.objects.active = o
-    if o.data.shape_keys: bpy.ops.object.shape_key_remove(all=True, apply_mix=True)
+    if o.data.shape_keys and viso:
+        for kb in list(o.data.shape_keys.key_blocks)[1:]:
+            if not any(kb.name.startswith(v) for v in VISO): o.shape_key_remove(kb)
+
+        print("forme del viso tenute:", len(o.data.shape_keys.key_blocks) - 1)
+    elif o.data.shape_keys: bpy.ops.object.shape_key_remove(all=True, apply_mix=True)
     if o != corpo and o.vertex_groups:
         # vestiti: pesi smussati, se no il maglione fa le spalline quando il braccio sale in T-pose
         liscia_pesi(o)
@@ -138,7 +169,8 @@ for o in mesh:
     # Decimate per i capi troppo pesanti (stivali 15k). Niente Corrective Smooth: fa rientrare i vestiti nel corpo
     if o != corpo and len(o.data.polygons) > 3000: o.modifiers.new("dec", "DECIMATE").ratio = 3000 / len(o.data.polygons)
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
-    bpy.ops.object.convert(target='MESH')  # applica tutto, i gruppi di vertici restano
+    if not o.data.shape_keys: bpy.ops.object.convert(target='MESH')  # applica tutto, i gruppi di vertici restano
+    else: applica_con_forme(o)
 
 # pelle sotto i vestiti: via le facce del corpo coperte (un raggio lungo la normale tocca un capo entro 4 cm)
 import bmesh
@@ -241,7 +273,7 @@ else:
     bpy.context.view_layer.objects.active = U; bpy.ops.object.mode_set(mode='EDIT')
     for eb in U.data.edit_bones: eb.transform(U.matrix_world.inverted() @ R @ U.matrix_world, roll=True)
     bpy.ops.object.mode_set(mode='OBJECT')
-    corpo.data.transform(corpo.matrix_world.inverted() @ R @ corpo.matrix_world)
+    corpo.data.transform(corpo.matrix_world.inverted() @ R @ corpo.matrix_world, shape_keys=True)
     # texture in PNG accanto all'FBX (<nome>_tex/): Unity non estrae quelle incorporate e lascia i materiali bianchi
     import re
     cartella = os.path.abspath(os.path.splitext(out)[0] + "_tex"); os.makedirs(cartella, exist_ok=True)

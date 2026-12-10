@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Salento.Core
 {
@@ -52,7 +52,7 @@ namespace Salento.Core
         void Update()
         {
             var me = MyPed;
-            if (me == null || me.IsDead || me.IsInVehicle || me.IsInBoat) return;
+            if (me == null || me.IsDead || me.IsInVehicle || me.IsInBoat || PlayerController.CutsceneActive) return;
 
             // Se colpito, cambia subito direzione di strafe per non restare bersaglio fisso
             if (me.Health < m_lastHealth - 0.5f)
