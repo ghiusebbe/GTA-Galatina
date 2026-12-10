@@ -39,15 +39,28 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Hanno tagliato il ripetitore sotto la Guglia. Se stasera non leggiamo il quaderno in diretta, domani lo bruciano."
-        },
-        {
-          "speaker": "Ninetta",
-          "text": "Prendi l'Alfa e corri a Soleto. Io scaldo la voce."
+          "text": "Hanno tagliato il cavo del ripetitore sotto la Guglia. Stasera leggo il quaderno in diretta, o domani lo bruciano."
         },
         {
           "speaker": "Uccio",
-          "text": "Una radio che va in onda solo se uno di Torino guida come un pazzo. Gran sistema informativo."
+          "text": "Quanti ascoltatori?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Trecento. Quattrocento con la casa di riposo. E la casa di riposo vota tutta.",
+          "nota": "Seria, è un dato elettorale"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Prendi l'Alfa. Io scaldo la voce."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Una radio che va in onda solo se uno di Torino guida come un pazzo."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Benvenuto nel servizio pubblico."
         }
       ]
     },
@@ -67,6 +80,32 @@
       "type": "enterVehicle",
       "tag": "alfa",
       "text": "Sali sull'Alfa Remo 157"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Uccio, una cosa. Non toccare l'autoradio dell'Alfa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Perché?"
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "È sintonizzata su Radio Norma. Se la cambi, il proprietario se ne accorge."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E chi è il proprietario?"
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "...Guida, Uccio.",
+          "nota": "Chiude subito"
+        }
+      ]
     },
     {
       "type": "timer",
@@ -133,8 +172,17 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta",
-          "text": "Qui Radio Grecìa: stasera leggiamo i nomi di chi ha venduto il voto per un pieno. Mettetevi comodi, sono tanti."
+          "speaker": "Ninetta (alla radio)",
+          "text": "Buonasera Grecìa. Stasera niente musica. Stasera leggiamo nomi.",
+          "nota": "Voce da radio, calda e lentissima"
+        },
+        {
+          "speaker": "Ninetta (alla radio)",
+          "text": "Chi ha venduto il voto per un pieno di benzina si metta comodo. Chi l'ha venduto per una bombola, pure. Sono tanti."
+        },
+        {
+          "speaker": "Ninetta (alla radio)",
+          "text": "Primo nome: assessore Malafronte. Lui non ha venduto niente. Lui comprava."
         }
       ]
     },
@@ -189,7 +237,16 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Uccio... è appena uscita l'agenzia. Il Prefetto ha sciolto il consiglio comunale di Galatina per infiltrazioni!"
+          "text": "Uccio... è uscita l'agenzia. Il Prefetto ha sciolto il consiglio comunale di Galatina. Infiltrazioni.",
+          "nota": "Legge dal telefono, le tremano le mani"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sciolto tipo... finito?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Tipo diciotto mesi di commissaria da Roma. Poi si rivota."
         },
         {
           "speaker": "Uccio",
@@ -197,7 +254,19 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Ha già mandato un comunicato: «Piena fiducia nella magistratura». E ha offerto il rinfresco per la commissaria."
+          "text": "Ha già mandato un comunicato. «Piena fiducia nella magistratura»."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "E ha offerto il rinfresco alla commissaria."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Pasticciotti?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Senza zucchero."
         }
       ]
     }

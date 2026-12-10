@@ -38,16 +38,71 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta",
-          "text": "Scrascia ti manda alla cava con un carico di «materiale inerte»? Alle quattro e mezza di notte?"
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Uccio, fiju miu. Na fatìa facile facile. Nu caricu de materiale inerte a la cava. Stanotte.",
+          "it": "Uccio, figlio mio. Un lavoro facile facile. Un carico di materiale inerte alla cava. Stanotte.",
+          "nota": "Al telefono. Paterno"
         },
         {
           "speaker": "Uccio",
-          "text": "Ha detto che è terra. La terra non si trasporta con le maschere antigas."
+          "text": "Inerte tipo?"
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Terra, Uccio. Terra. Petre. Cose ca nu se mòvenu.",
+          "it": "Terra, Uccio. Terra. Pietre. Cose che non si muovono."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E perché di notte?"
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Pe' rispettu de la gente ca dorme. Ieu tegnu nu core, Uccio.",
+          "it": "Per rispetto della gente che dorme. Io ho un cuore, Uccio.",
+          "nota": "Al telefono. Quasi commosso da sé stesso"
+        }
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Materiale inerte. Alle quattro e mezza di notte."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ha detto che è terra. Per rispetto della gente che dorme."
         },
         {
           "speaker": "Ninetta",
-          "text": "Vai. Se è quello che penso, porta via il furgone con tutto il carico."
+          "text": "E i ragazzi che caricano, li hai visti?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Con le maschere antigas. Ho pensato che fosse per la polvere."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Uccio."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lo so.",
+          "nota": "Pausa. Lo sa"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Se è quello che penso, prendi il furgone e portalo via. Con tutto il carico."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E se è terra davvero?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Allora ti offro un caffè e chiedo scusa a Scrascia. In diretta."
         }
       ]
     },
@@ -67,6 +122,24 @@
       "type": "enterVehicle",
       "tag": "pickup",
       "text": "Sali sul pick-up col «materiale inerte»"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Radio Norma",
+          "text": "Radio Norma, la radio che ti tiene sveglio. Sono le quattro e trentuno.",
+          "nota": "Speaker notturno, voce impastata"
+        },
+        {
+          "speaker": "Radio Norma",
+          "text": "Se sei sveglio a quest'ora, o sei fornaio, o stai facendo qualcosa che non devi."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Fornaio. Diciamo fornaio."
+        }
+      ]
     },
     {
       "type": "goto",
@@ -147,7 +220,16 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Fusti di amianto e oli esausti. Li interrano sotto il parco agrivoltaico: energia pulita sopra, veleno sotto."
+          "text": "Fusti. Amianto, oli esausti, roba d'ospedale. Li interrano sotto il parco agrivoltaico.",
+          "nota": "Senza fiato, con la torcia"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Energia pulita sopra."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Veleno sotto. È il modello di business."
         },
         {
           "speaker": "Uccio",
@@ -155,7 +237,20 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Benvenuto dalla parte sbagliata. Si sta strettini, ma si respira."
+          "text": "Benvenuto dalla parte sbagliata. Si sta stretti, ma si respira."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mi devi un caffè, comunque."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Perché?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Avevi ragione. Mi sarebbe piaciuto avere torto.",
+          "nota": "Piano, stanco"
         }
       ]
     }

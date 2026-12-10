@@ -39,11 +39,31 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Negli atti c'è un contadino di Copertino, Don Totò. Morto nel 2023. Peccato che stamattina abbia telefonato in radio."
+          "text": "Don Totò, contadino di Copertino. Morto nel 2023, dicono gli atti."
         },
         {
           "speaker": "Ninetta",
-          "text": "Si nasconde nella bottega della cartapesta. I sicari di Carrozzo vogliono rendere vero il certificato di morte."
+          "text": "Stamattina ha chiamato in radio per lamentarsi del tempo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Un morto che si lamenta del tempo."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "È un contadino. Si lamentano del tempo anche da morti."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Si nasconde nella bottega della cartapesta. Gli uomini di Carrozzo vogliono rendere vero il certificato."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E io?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Tu lo porti via. Vivo. Possibilmente."
         }
       ]
     },
@@ -97,8 +117,20 @@
       "lines": [
         {
           "speaker": "Don Totò",
-          "text": "Vagnone! Iu suntu muertu de tre anni, e nu m'aggiu mai sentutu cusì bonu. Ma moi òlenu cu lu fazzu daveru!",
-          "it": "Ragazzo! Io sono morto da tre anni, e non mi sono mai sentito così bene. Ma ora vogliono che lo faccia davvero!"
+          "text": "Vagnone! Sinti quiddhu de la radio? Iu suntu muertu de tre anni, e nu m'aggiu mai sentutu cusì bonu.",
+          "it": "Ragazzo! Sei quello della radio? Io sono morto da tre anni, e non mi sono mai sentito così bene.",
+          "nota": "Allegro, tra le statue di cartapesta"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Nu pagu l'IMU, li parenti nu me chiàmanu, lu mèticu nu me ole cchiùi vidire.",
+          "it": "Non pago l'IMU, i parenti non mi chiamano, il medico non mi vuole più vedere."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Ma moi quisti òlenu cu lu fazzu daveru!",
+          "it": "Ma ora questi vogliono che lo faccia davvero!",
+          "nota": "Si butta dietro un San Paolo di cartapesta"
         }
       ]
     },
@@ -129,6 +161,56 @@
       "text": "Prendi la Lancetta Kapa a Porta Napoli"
     },
     {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò",
+          "text": "Va chianu, ca suntu muertu, ma nu suntu fessa.",
+          "it": "Vai piano, che sono morto, ma non sono fesso.",
+          "nota": "In macchina, aggrappato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lei è sempre così rilassato?"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Vagnone, aggiu vistu lu certificatu miu. Nc'era scrittu: «deceduto serenamente».",
+          "it": "Ragazzo, ho visto il mio certificato. C'era scritto: «deceduto serenamente»."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Serenamente! Nu m'aggiu mai godutu nienti cusì.",
+          "it": "Serenamente! Non mi sono mai goduto niente così.",
+          "nota": "Commosso davvero"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Chi l'ha firmato?"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Nu mèticu de Lecce ca nu aggiu mai vistu. Tenìa na firma bella, però.",
+          "it": "Un medico di Lecce che non ho mai visto. Aveva una bella firma, però."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Na cosa sula me dispiace: a lu funerale miu nu nc'è vinutu mancu nu cane.",
+          "it": "Una cosa sola mi dispiace: al mio funerale non è venuto neanche un cane."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Perché non c'è stato nessun funerale."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "E ce scusa ete quista?",
+          "it": "E che scusa è questa?",
+          "nota": "Offeso"
+        }
+      ]
+    },
+    {
       "type": "timer",
       "seconds": 260
     },
@@ -151,16 +233,22 @@
       "lines": [
         {
           "speaker": "Don Totò",
-          "text": "Lu Comune m'à fattu muertu, e moi lu Comune nu c'è cchiùi. Ci me face turnare vivu?",
+          "text": "Lu Comune m'à fattu muertu, e moi lu Comune nu nc'è cchiùi. Ci me face turnare vivu?",
           "it": "Il Comune mi ha fatto morto, e ora il Comune non c'è più. Chi mi fa tornare vivo?"
         },
         {
           "speaker": "Uccio",
           "text": "Una commissaria da Roma. Dicono che sia brava a resuscitare la gente."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Da Roma? ...Allora restu muertu n'atru picca. Nu tegnu prescia.",
+          "it": "Da Roma? ...Allora resto morto un altro po'. Non ho fretta.",
+          "nota": "Si risistema, contento"
         }
       ]
     }
   ],
   "reward": 1600,
-  "outro": "Don Totò è al sicuro. Per lo Stato resta morto, ma almeno ha smesso di pagare l'IMU."
+  "outro": "Don Totò è al sicuro. Per lo Stato resta morto, e per ora gli va benissimo così."
 }

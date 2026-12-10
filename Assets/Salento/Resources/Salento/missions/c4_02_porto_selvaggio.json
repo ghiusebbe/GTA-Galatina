@@ -50,7 +50,7 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Trent'anni fa a Portu Sarvaggiu sbarcavanu sigarette. Moi sbarcanu le elezioni.",
+          "text": "Trent'anni fa a Portu Sarvaggiu sbarcavanu sigarette. Moi sbàrcanu le elezioni.",
           "it": "Trent'anni fa a Porto Selvaggio sbarcavano sigarette. Ora sbarcano le elezioni."
         }
       ]
@@ -59,6 +59,48 @@
       "type": "enterVehicle",
       "tag": "auto",
       "text": "Sali sul pick-up con Mesciu Ninu"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Quistu ete lu camioncinu de zìuta? Quiddhu senza la quarta?",
+          "it": "Questo è il camioncino di tuo zio? Quello senza la quarta?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lo conosce?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Ci l'aggiu vindutu iu, a zìuta. Era già senza la quarta.",
+          "it": "Gliel'ho venduto io, a tuo zio. Era già senza la quarta."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ovviamente."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Sìrata guidava cussì. Cu na manu. L'atra fore de lu finestrinu.",
+          "it": "Tuo padre guidava così. Con una mano. L'altra fuori dal finestrino.",
+          "nota": "Guarda fuori, piano"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E di cosa parlavate?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Iddhu cuntava le stelle. Dicìa ca a Turinu nu se vìdenu. Tenìa ragione?",
+          "it": "Lui contava le stelle. Diceva che a Torino non si vedono. Aveva ragione?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Aveva ragione."
+        }
+      ]
     },
     {
       "type": "goto",
@@ -104,8 +146,13 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Varda quai: sacchi de sordi... e manifesti già stampati. «Malafronte sindaco»! Lu Comune è scotu, e iddhu già se candida.",
-          "it": "Guarda qui: sacchi di soldi... e manifesti già stampati. «Malafronte sindaco»! Il Comune è sciolto, e lui già si candida."
+          "text": "Varda quai: sacchi de sordi. E manifesti già stampati. «Malafronte sindaco».",
+          "it": "Guarda qua: sacchi di soldi. E manifesti già stampati. «Malafronte sindaco»."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Lu Comune è scotu, e iddhu già se candida.",
+          "it": "Il Comune è sciolto, e lui già si candida."
         },
         {
           "speaker": "Uccio",
@@ -113,8 +160,23 @@
         },
         {
           "speaker": "Mesciu Ninu",
+          "text": "Lu gelatu. Pascali avìa dittu la stessa cosa.",
+          "it": "Il gelato. Pasquale avrebbe detto la stessa cosa.",
+          "nota": "Ride, poi no"
+        },
+        {
+          "speaker": "Mesciu Ninu",
           "text": "Scrascia è fusciutu versu Otrantu. Ninetta te spetta a lu castellu, a l'alba.",
           "it": "Scrascia è scappato verso Otranto. Ninetta ti aspetta al castello, all'alba."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lei viene?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Iu a st'ura dormu. Settantott'anni, vagnone. Nu suntu de ferru.",
+          "it": "Io a quest'ora dormo. Settantotto anni, ragazzo. Non sono di ferro."
         }
       ]
     }

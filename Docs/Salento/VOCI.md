@@ -93,3 +93,25 @@ Oggi i personaggi stanno fermi mentre parlano. Quando ci saranno le clip, si col
 | fumare / accendersi una sigaretta | Mesciu Ninu, gli esattori che aspettano |
 | braccia conserte / appoggiato al muro | esattori, Lu Scarpone, Ninetta che aspetta |
 | indicare (sui personaggi, non solo sulla folla) | «Guarda dietro di te», gli esattori |
+
+## Tormentoni e tono (stile GTA)
+
+Studiati sui copioni di GTA V e San Andreas: il protagonista fa da spalla seria, chi gli sta intorno esagera;
+si litiga per sciocchezze mentre succedono cose gravi; il momento serio arriva subito dopo la risata.
+Battute corte (3–12 parole), monologhi lunghi solo per il cattivo nel finale.
+
+| Tormentone | Chi | Dove torna |
+|---|---|---|
+| «Ventu» — la vetrina, e chi non paga, si rompe sempre per il vento | Zio Cosimo | c1_01 → c3_03 → c6_03 («Lu ventu sta in Procura») |
+| «Ài mangiatu?» — cambia discorso col cibo | Zio Cosimo | c1_01, c5_02, ultima battuta del gioco |
+| «Era già rotto» | Uccio | c1_02, c1_03 |
+| «Quantu stai? Na simana?» | Gino | c1_02 → c6_02 («"Vediamo". Quistu ete già nu sì») |
+| «Nu lu sape mai ciuvieddhri» | Gino, Nonna | c1_02 → c6_03 |
+| Trecento ascoltatori, quattrocento con la casa di riposo | Ninetta, Uccio | c2_01, c2_02b, c3_03, c6_02 |
+| Pasticciotto senza zucchero | Scrascia | c1_03, c2_02b, c3_03, c5_01 |
+| Il camioncino senza la quarta | Zio Cosimo, Mesciu Ninu | c1_02b → c4_02 |
+| La diretta del matrimonio | Ninetta, Lu Scarpone, Padre Vito | c1_03, c2_01, c2_02 |
+| «Logistica» invece di contrabbando | Mesciu Ninu | c4_01 |
+
+Le chiacchiere si mettono soprattutto **in macchina** (dialogo subito dopo `enterVehicle`) e nelle **telefonate**
+(`Personaggio (al telefono)`), come in GTA. Non esistono ancora battute che scattano se il giocatore sbatte o resta indietro.

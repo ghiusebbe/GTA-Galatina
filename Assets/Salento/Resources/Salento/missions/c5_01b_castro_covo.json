@@ -39,8 +39,22 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "A la Zinzulusa Scrascia tene la cascia cchiùi mpurtante: lu libru de li piacìri. Ci li deve quarcosa, sta scrittu addài intra.",
-          "it": "Alla Zinzulusa Scrascia tiene la cassa più importante: il libro dei favori. Chi gli deve qualcosa, è scritto lì dentro."
+          "text": "Vagnone. Aggiu durmitu doi ure e suntu vinutu. Pe' tie.",
+          "it": "Ragazzo. Ho dormito due ore e sono venuto. Per te."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Grazie."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Pe' tie e pe' lu libru. A la Zinzulusa Scrascia tene la cascia cchiùi mpurtante: lu libru de li piacìri.",
+          "it": "Per te e per il libro. Alla Zinzulusa Scrascia tiene la cassa più importante: il libro dei favori."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Ci li deve quarcosa, sta scrittu addài intra.",
+          "it": "Chi gli deve qualcosa, è scritto lì dentro."
         },
         {
           "speaker": "Uccio",
@@ -64,6 +78,35 @@
       "type": "enterVehicle",
       "tag": "berlina_castro",
       "text": "Sali sull'Alfa Remo verso Castro"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Lu sai pecché se chiama Zinzulusa? Pe' li zinzuli, li stracci. Le petre pèndenu comu stracci.",
+          "it": "Lo sai perché si chiama Zinzulusa? Per gli zinzuli, gli stracci. Le pietre pendono come stracci."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lei sa tutto."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Aggiu ammucciatu sigarette intra a tutte le grotte de lu Capu. Le canùsciu meju de li speleologi.",
+          "it": "Ho nascosto sigarette in tutte le grotte del Capo. Le conosco meglio degli speleologi.",
+          "nota": "Fiero"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E la finanza?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "La finanza stìa a lu bar. Era cchiùi comudu pe' tutti.",
+          "it": "La finanza stava al bar. Era più comodo per tutti."
+        }
+      ]
     },
     {
       "type": "goto",
@@ -124,16 +167,41 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "C'è tutto il Salento. Sindaci, assessori, baristi, un vescovo in pensione... Zio Cosimo, per le luminarie. Gino, per i virtualini."
+          "text": "C'è tutto il Salento. Sindaci, assessori, baristi, un vescovo in pensione...",
+          "nota": "Sfoglia, sempre più piano"
         },
         {
           "speaker": "Uccio",
-          "text": "E c'è anche il mio nome. «Uccio De Paolis: debito dello zio cancellato. Fedeltà: da verificare.»"
+          "text": "Gino. «Virtualini». Lo sapevo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zio Cosimo. «Luminarie: quindici anni, mai un ritardo»."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E c'è il mio nome. «Uccio De Paolis: debito dello zio cancellato. Fedeltà: da verificare»."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Stamu tutti intra a lu libru, vagnone. Lu fattu è ci se ne ole scire.",
-          "it": "Stiamo tutti dentro il libro, ragazzo. Il punto è chi ne vuole uscire."
+          "text": "Stamu tutti intra a lu libru, vagnone. Puru iu. Pagina dodici.",
+          "it": "Siamo tutti dentro il libro, ragazzo. Anche io. Pagina dodici.",
+          "nota": "Dopo una pausa"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Cosa c'è scritto?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "«Pescatore. Innocuo.» M'à offisu cchiùi quistu ca tuttu lu restu.",
+          "it": "«Pescatore. Innocuo.» Mi ha offeso più questo che tutto il resto.",
+          "nota": "Offeso davvero"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Lu fattu nu ete ci ce stae intra. Ete ci se ne ole scire.",
+          "it": "Il punto non è chi ci sta dentro. È chi ne vuole uscire."
         }
       ]
     },

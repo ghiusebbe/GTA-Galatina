@@ -39,8 +39,13 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Scummessa: ci vinci tie, lu corriere te dice l'ura de lu sbarcu.",
-          "it": "Scommessa: se vinci tu, il corriere ti dice l'ora dello sbarco."
+          "text": "Lu corriere ete quiddhu cu la catenina d'oro. Ogni sira porta l'incassi de l'affitti a Nardò.",
+          "it": "Il corriere è quello con la catenina d'oro. Ogni sera porta gli incassi degli affitti a Nardò."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Scummessa: ci vinci tie, te dice l'ura de lu sbarcu.",
+          "it": "Scommessa: se vinci tu, ti dice l'ora dello sbarco."
         },
         {
           "speaker": "Uccio",
@@ -48,8 +53,18 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Ci perdi, te pijanu l'Alfa. E la dignità, ma quiddha la recuperi.",
-          "it": "Se perdi, ti prendono l'Alfa. E la dignità, ma quella la recuperi."
+          "text": "Te pìjanu l'Alfa. E la dignità.",
+          "it": "Ti prendono l'Alfa. E la dignità."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La dignità l'ho persa al matrimonio in diretta."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Allora rìschi sulu l'Alfa.",
+          "it": "Allora rischi solo l'Alfa.",
+          "nota": "Ride di gusto"
         }
       ]
     },
@@ -69,6 +84,26 @@
       "type": "enterVehicle",
       "tag": "alfa_gara",
       "text": "Sali sull'Alfa Remo 157"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Il corriere",
+          "text": "Ohu, turinese! A Turinu tèniti li tornanti? Quai tenimu le rotonde. Quattrucentu.",
+          "it": "Ehi, torinese! A Torino avete i tornanti? Qui abbiamo le rotonde. Quattrocento.",
+          "nota": "Dal finestrino, sgasando"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Me la caverò."
+        },
+        {
+          "speaker": "Il corriere",
+          "text": "Ci perdi, l'Alfa la vindu a nu tedescu. Li tedeschi pàcanu bonu.",
+          "it": "Se perdi, l'Alfa la vendo a un tedesco. I tedeschi pagano bene."
+        }
+      ]
     },
     {
       "type": "message",
@@ -96,6 +131,26 @@
       "seconds": 2
     },
     {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu (al telefono)",
+          "text": "Vagnone, sacci na cosa. Aggiu scummisu cinquanta euro contru de tie.",
+          "it": "Ragazzo, sappi una cosa. Ho scommesso cinquanta euro contro di te.",
+          "nota": "Al telefono, tranquillissimo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Grazie per la fiducia!"
+        },
+        {
+          "speaker": "Mesciu Ninu (al telefono)",
+          "text": "Pe' sicurezza. Ci vinci tie, li perdu cuntentu. Fusci!",
+          "it": "Per sicurezza. Se vinci tu, li perdo contento. Corri!"
+        }
+      ]
+    },
+    {
       "type": "deliver",
       "text": "Torna al Porto di Gallipoli prima dello scadere del tempo",
       "poi": "gallipoli_porto",
@@ -114,12 +169,23 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu corriere à parlatu: sabatu, a menzanotte, a Portu Sarvaggiu.",
-          "it": "Il corriere ha parlato: sabato, a mezzanotte, a Porto Selvaggio."
+          "text": "Lu corriere à cuntatu. Sabatu, a menzanotte, Portu Sarvaggiu.",
+          "it": "Il corriere ha parlato. Sabato, a mezzanotte, Porto Selvaggio."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "E m'à turnatu puru li cinquanta euro. Simpaticu, lu vagnone.",
+          "it": "E mi ha ridato anche i cinquanta euro. Simpatico, il ragazzo."
         },
         {
           "speaker": "Uccio",
-          "text": "Mezzanotte, in pineta, con i soldi di Scrascia. Cosa può andare storto?"
+          "text": "Mezzanotte, in pineta, coi soldi di Scrascia e un pensionato. Cosa può andare storto?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Iu nu suntu pensionatu. Pe' l'INPS nu aggiu mai fatiatu.",
+          "it": "Io non sono pensionato. Per l'INPS non ho mai lavorato.",
+          "nota": "Orgoglioso"
         }
       ]
     }

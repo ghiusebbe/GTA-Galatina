@@ -39,8 +39,19 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Tie sinti lu fiju de Pascali. Tenìa la stessa faccia, quannu nu li piacìa quarcosa.",
-          "it": "Tu sei il figlio di Pasquale. Aveva la stessa faccia, quando non gli piaceva qualcosa."
+          "text": "Tie sinti lu fiju de Pascali.",
+          "it": "Tu sei il figlio di Pasquale.",
+          "nota": "Senza girarsi, aggiusta una rete"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Come lo sa?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Tieni la stessa faccia ca facìa iddhu quannu nu li piacìa quarcosa. Cioè sempre.",
+          "it": "Hai la stessa faccia che faceva lui quando qualcosa non gli piaceva. Cioè sempre.",
+          "nota": "Ride, tossisce"
         },
         {
           "speaker": "Uccio",
@@ -48,13 +59,37 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Nell'anni Novanta purtavamu le bionde cu lu motoscafu, iu e iddhu, pe' lu patre de Scrascia. Te cuntu tuttu... dopu ca cacci l'esattori de lu mercatu.",
-          "it": "Negli anni Novanta portavamo le sigarette col motoscafo, io e lui, per il padre di Scrascia. Ti racconto tutto... dopo che cacci gli esattori dal mercato."
+          "text": "Tre anni intra a nu motoscafu, iu e iddhu. Ete cchiùi de nu matrimoniu.",
+          "it": "Tre anni dentro un motoscafo, io e lui. È più di un matrimonio."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Moi Scrascia porta turisti: diciassette intra na casa pe' nove. E lu pizzu lu pàcanu li piscaturi.",
-          "it": "Ora Scrascia porta turisti: diciassette in una casa per nove. E il pizzo lo pagano i pescatori."
+          "text": "Te cuntu tuttu. Ma prima, nu piacìre.",
+          "it": "Ti racconto tutto. Ma prima, un favore."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ovviamente."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "A lu mercatu ci suntu l'esattori de Scrascia. Mo' affitta case a li turisti: diciassette cristiani intra na casa pe' nove.",
+          "it": "Al mercato ci sono gli esattori di Scrascia. Ora affitta case ai turisti: diciassette persone in una casa per nove."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "E lu pizzu lu pàcanu li piscaturi. Pe' lu «decoro».",
+          "it": "E il pizzo lo pagano i pescatori. Per il «decoro».",
+          "nota": "Sputa la parola"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E lei perché non li caccia da solo?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Vagnone, iu tegnu settantott'anni. Iu caccio sulu li rizzi.",
+          "it": "Ragazzo, io ho settantotto anni. Io caccio solo i ricci."
         }
       ]
     },
@@ -108,17 +143,59 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Na notte lu patre de Scrascia ulìa cu purtamu armi, no sigarette. Sìrata disse no. Na parola sula. La simana dopu partìu pe' Turinu.",
-          "it": "Una notte il padre di Scrascia voleva che portassimo armi, non sigarette. Tuo padre disse no. Una parola sola. La settimana dopo partì per Torino."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Mi ha sempre detto che era partito per la fabbrica."
+          "text": "Bravu. Pari sìrata. Puru cu le mani.",
+          "it": "Bravo. Sembri tuo padre. Anche con le mani."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Quai, pe' dire no, tocca cu parti. Sabatu a Portu Sarvaggiu rria nu carico de Scrascia. Pe' sapire l'ura, vinci la cursa contru lu corriere.",
-          "it": "Qui, per dire no, devi partire. Sabato a Porto Selvaggio arriva un carico di Scrascia. Per sapere l'ora, vinci la corsa contro il corriere."
+          "text": "Anni Novanta. Iu e Pascali purtavamu le bionde cu lu motoscafu. Pe' lu patre de Scrascia.",
+          "it": "Anni Novanta. Io e Pasquale portavamo le sigarette col motoscafo. Per il padre di Scrascia."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mio padre faceva il contrabbandiere?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Contrabbandiere ete na parola brutta. Nui facìamu... logistica.",
+          "it": "Contrabbandiere è una parola brutta. Noi facevamo... logistica.",
+          "nota": "Serissimo"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Na notte lu vecchiu Scrascia ulìa cu purtamu armi. No sigarette. Armi.",
+          "it": "Una notte il vecchio Scrascia voleva che portassimo armi. Non sigarette. Armi.",
+          "nota": "Smette di ridere"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Sìrata disse no. Na parola sula. La simana dopu partìu pe' Turinu.",
+          "it": "Tuo padre disse no. Una parola sola. La settimana dopo partì per Torino."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "A me ha sempre detto che era partito per la fabbrica."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Puru pe' quiddhu. Ma quai, pe' dire no, tocca cu parti.",
+          "it": "Anche per quello. Ma qui, per dire no, devi partire.",
+          "nota": "Lento"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Sabatu Scrascia face sbarcare quarcosa a Portu Sarvaggiu. Pe' sapire l'ura, tocca cu vinci na cursa.",
+          "it": "Sabato Scrascia fa sbarcare qualcosa a Porto Selvaggio. Per sapere l'ora, devi vincere una corsa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Una corsa."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Contru lu corriere sou. Iddhu tene l'ura. Tie tieni quiddha faccia.",
+          "it": "Contro il suo corriere. Lui ha l'ora. Tu hai quella faccia.",
+          "nota": "Torna a ridere"
         }
       ]
     }

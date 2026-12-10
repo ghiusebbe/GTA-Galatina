@@ -95,11 +95,43 @@
       "model": 900
     },
     {
+      "type": "spawnPeds",
+      "tag": "gino",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 6.5,
+        "y": 4.5
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 7
+    },
+    {
       "type": "dialogue",
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "Quest'anno le luminarie le hanno montate i ragazzi del paese. Storte, ma non le ha pagate nessuno."
+          "text": "Quest'anno le luminarie le hanno montate i ragazzi del paese. Storte. Una dice «BUONA FESA».",
+          "nota": "Guarda in alto, divertito"
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "Ma non le ha pagate nessuno. È il primo miracolo di San Paolo da anni."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "Il secondo è che sei venuto in chiesa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sono venuto per la festa, padre."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "Lo so. Ma mi piace raccontarla così."
         },
         {
           "speaker": "Nonna Tetta",
@@ -107,22 +139,49 @@
           "it": "Vedi, Uccio? Il paese intero balla. Come quando ero piccola."
         },
         {
+          "speaker": "Uccio",
+          "text": "E tu non balli, nonna?"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Iu? Tegnu novant'anni. ...Dàmme la manu, sù.",
+          "it": "Io? Ho novant'anni. ...Dammi la mano, su.",
+          "nota": "Prima seccata, poi gli tende la mano"
+        },
+        {
           "speaker": "Zio Cosimo",
-          "text": "Pasticciotti gratis stasira. Lu cuntributu pe' la festa lu dau iu, e lu dau cuntentu.",
-          "it": "Pasticciotti gratis stasera. Il contributo per la festa lo do io, e lo do contento."
+          "text": "Pasticciotti aggratis stasira! Lu cuntributu pe' la festa lu dau iu, e lu dau cuntentu!",
+          "it": "Pasticciotti gratis stasera! Il contributo per la festa lo do io, e lo do contento!",
+          "nota": "A tutta la piazza"
         },
         {
-          "speaker": "Mesciu Ninu",
-          "text": "Sìrata se ne fusciu pe' dire no. Tie l'ài dittu restandu. È cchiùi difficile.",
-          "it": "Tuo padre è scappato per dire no. Tu l'hai detto restando. È più difficile."
-        },
-        {
-          "speaker": "Ninetta",
-          "text": "Radio Grecìa in diretta dalla festa di San Paolo. Stasera nessuno vende biglietti."
+          "speaker": "Gino",
+          "text": "Uccio! Allora? Quantu stai? Na simana?",
+          "it": "Uccio! Allora? Quanto resti? Una settimana?"
         },
         {
           "speaker": "Uccio",
-          "text": "Papà... sono a casa."
+          "text": "Vediamo, Gino."
+        },
+        {
+          "speaker": "Gino",
+          "text": "«Vediamo». Quistu ete già nu sì.",
+          "it": "«Vediamo». Questo è già un sì.",
+          "nota": "Lo abbraccia"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Sìrata se ne fusciu pe' dire no. Tie l'ài dittu restandu. Ete cchiùi difficile.",
+          "it": "Tuo padre scappò per dire no. Tu l'hai detto restando. È più difficile."
+        },
+        {
+          "speaker": "Ninetta (alla radio)",
+          "text": "Radio Grecìa in diretta dalla festa di San Paolo. Stasera siamo in quattrocento. Senza la casa di riposo: la casa di riposo è in piazza."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Papà... sono a casa.",
+          "nota": "Tra sé, piano"
         },
         {
           "speaker": "Padre Vito",

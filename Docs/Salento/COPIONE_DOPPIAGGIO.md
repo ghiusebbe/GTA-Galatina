@@ -2,12 +2,12 @@
 
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
-- **Parte 1:** missioni principali (capitoli 1–6, 20 missioni — 221 battute)
+- **Parte 1:** missioni principali (capitoli 1–6, 20 missioni — 442 battute)
 - **Parte 2:** missioni secondarie (138 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (108 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **467 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **688 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -25,25 +25,27 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | Voce | Battute nelle missioni | Zona / Registro | Come recitarla |
 |---|---:|---|---|
-| **Uccio** | 90 | Italiano di Torino, scappa il galatinese | Asciutto; ironico solo quando è a disagio |
-| **Zio Cosimo** | 43 | Galatina | Caldo, minimizza, svia sul cibo |
-| **Ninetta** | 34 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
-| **Mesciu Ninu** | 25 | Gallipoli | Poche parole, pause, ride delle cose gravi |
-| **Gino** | 20 | Galatina | Forte, allegro, una frase vera di passaggio |
-| **Nonna Tetta** | 19 | Galatina | Lenta, ordini brevi, ricordi come risposte |
+| **Uccio** | 173 | Italiano di Torino, scappa il galatinese | Asciutto; ironico solo quando è a disagio |
+| **Ninetta** | 81 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
+| **Zio Cosimo** | 57 | Galatina | Caldo, minimizza, svia sul cibo |
+| **Mesciu Ninu** | 55 | Gallipoli | Poche parole, pause, ride delle cose gravi |
+| **Ottavio Scrascia** | 27 | Lecce | Cortese, caldo; più è pericoloso più parla piano |
+| **Gino** | 25 | Galatina | Forte, allegro, una frase vera di passaggio |
+| **Nonna Tetta** | 22 | Galatina | Lenta, ordini brevi, ricordi come risposte |
 | **Maresciallo Greco** | 18 | Galatina, registro da caserma | Calmo, stanco, onesto |
-| **Padre Vito** | 12 | Italiano colto, cadenza salentina | Ironia secca, prudente, mai predica |
-| **Ottavio Scrascia** | 10 | Lecce | Cortese, caldo; più è pericoloso più parla piano |
+| **Padre Vito** | 15 | Italiano colto, cadenza salentina | Ironia secca, prudente, mai predica |
+| **Don Totò** | 11 | Copertino (Arneo) | Anziano incredulo, quasi divertito |
 | **Esattore** | 8 | Lecce | Falsa educazione, commenta i danni come il meteo |
 | **Don Mimmo** | 7 | Galatina | Appassionato di motori, parla dei pezzi come di persone |
+| **Lu Scarpone** | 5 | Lecce | Sbrigativo, sospettoso |
 | **Uomo di Scrascia** | 4 | Lecce | Strafottente |
 | **Esattore giovane** | 3 | Lecce | Annoiato, legge tutto dal telefono, parla troppo |
+| **Avv. Carrozzo** | 3 | Lecce, registro alto | Altezzoso, poi panico |
 | **La sposa** | 2 | Italiano da influencer | Sempre in diretta, eccitata anche dalle disgrazie |
-| **Lu Scarpone** | 2 | Lecce | Sbrigativo, sospettoso |
-| **Don Totò** | 2 | Copertino (Arneo) | Anziano incredulo, quasi divertito |
+| **Radio Norma** | 2 | Italiano (speaker notturno) | Voce impastata, battute da radio di notte |
+| **Il corriere** | 2 | Gallipoli / Nardò | Spaccone, sgasa e sfotte |
+| **Radio Grecìa** | 2 | Italiano (speaker) | Tono da notiziario |
 | **Barista Gino** | 2 | Galatina | Forte, allegro |
-| **Avv. Carrozzo** | 1 | Lecce, registro alto | Altezzoso, poi panico |
-| **Radio Grecìa** | 1 | Italiano (speaker) | Tono da notiziario |
 | Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | 56 | Ognuno col dialetto del suo paese | Vedi colonna zona |
 
 ---
@@ -84,7 +86,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c1_01_21_esattore` | Esattore | Lecce | Lu ventu, eh? Brutta bestia lu ventu, quist'annu. | Il vento, eh? Brutta bestia il vento, quest'anno. | Falsa educazione, commenta i danni come il meteo |
 | `c1_01_22_esattore_giovane` | Esattore giovane | Lecce | Allora... De Paolis Cosimo, pasticceria. Quota luminarie: duemila. | Allora... De Paolis Cosimo, pasticceria. Quota luminarie: duemila. | Legge dal telefono, annoiato, come un impiegato |
 | `c1_01_23_esattore_giovane` | Esattore giovane | Lecce | Più la vetrina, ca quiddha la facimu nui... cioè, la rifacimu nui. | Più la vetrina, che quella l'abbiamo fatta noi... cioè, la rifacciamo noi. | Si accorge tardi di cosa ha detto |
-| `c1_01_24_esattore` | Esattore | Lecce | Chiudi lu telefonu, ca parli troppu. | Chiudi il telefono, che parli troppo. | Senza girarsi |
+| `c1_01_24_esattore` | Esattore | Lecce | Chiudi lu telefonu, ca cunti troppu. | Chiudi il telefono, che parli troppo. | Senza girarsi |
 | `c1_01_25_zio_cosimo` | Zio Cosimo | Galatina | Simana ca ene. Ve lu giuru su la crema. | La settimana prossima. Ve lo giuro sulla crema. | Supplica, poi si vergogna |
 | `c1_01_26_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Duemila euro per due lampadine? | — | Asciutto; ironico solo quando è a disagio |
 | `c1_01_27_esattore` | Esattore | Lecce | Lampadine? Carusu, quiddha è arte. Ènenu de la Germania pe' le luminarie. | Lampadine? Ragazzo, quella è arte. Vengono dalla Germania per le luminarie. | Offeso, quasi sincero |
@@ -111,14 +113,14 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 |---|---|---|---|---|---|
 | `c1_02_01_zio_cosimo` | Zio Cosimo | Galatina | Uccio! Sùsite! Ete tardu! | Uccio! Alzati! È tardi! | Entra urlando |
 | `c1_02_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio... sono le sei e quaranta. | — | Mezzo addormentato |
-| `c1_02_03_zio_cosimo` | Zio Cosimo | Galatina | Appuntu! Lu ragioniere a le sette, se nu tene lu pasticciottu, se mette a parlare de politica. | Appunto! Il ragioniere alle sette, se non ha il pasticciotto, si mette a parlare di politica. | Caldo, minimizza, svia sul cibo |
+| `c1_02_03_zio_cosimo` | Zio Cosimo | Galatina | Appuntu! Lu ragioniere a le sette, se nu tene lu pasticciottu, se mette a cuntare de politica. | Appunto! Il ragioniere alle sette, se non ha il pasticciotto, si mette a parlare di politica. | Caldo, minimizza, svia sul cibo |
 | `c1_02_04_zio_cosimo` | Zio Cosimo | Galatina | E nisciunu... ciuvieddhri lu ole sentire. | E nessuno lo vuole sentire. | Si corregge da solo |
 | `c1_02_05_zio_cosimo` | Zio Cosimo | Galatina | Quisti a lu Bar Sport, quisti a la nonna. Va chianu cu lu motorinu, ca ete de lu cumpare. | Questi al Bar Sport, questi alla nonna. Vai piano col motorino, che è del compare. | Caldo, minimizza, svia sul cibo |
 | `c1_02_06_zio_cosimo` | Zio Cosimo | Galatina | ...Ma fusci. | ...Ma corri. | Subito dopo, serissimo |
 | `c1_02_07_gino` | Gino (al telefono) | Galatina | Uccio! È veru ca sì turnatu? Me l'à dittu la cugnata de lu barbiere. | Uccio! È vero che sei tornato? Me l'ha detto la cognata del barbiere. | Al telefono, gridando sopra il rumore del bar |
 | `c1_02_08_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ciao Gino. Sono arrivato ieri sera. | — | Asciutto; ironico solo quando è a disagio |
 | `c1_02_09_gino` | Gino (al telefono) | Galatina | Ieri sira! E iu lu sacciu stamatina! Quistu paese se ne sta scìa a pùttane, Uccio. | Ieri sera! E io lo so stamattina! Questo paese sta andando a rotoli, Uccio. | Al telefono. Offeso davvero |
-| `c1_02_10_gino` | Gino (al telefono) | Galatina | Porta li pasticciotti, ca quai lu ragioniere già sta parla de li dazi. | Porta i pasticciotti, che qui il ragioniere sta già parlando dei dazi. | Al telefono. Forte, allegro, una frase vera di passaggio |
+| `c1_02_10_gino` | Gino (al telefono) | Galatina | Porta li pasticciotti, ca quai lu ragioniere già sta cunta de li dazi. | Porta i pasticciotti, che qui il ragioniere sta già parlando dei dazi. | Al telefono. Forte, allegro, una frase vera di passaggio |
 | `c1_02_11_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Arrivo, arrivo. | — | Asciutto; ironico solo quando è a disagio |
 | `c1_02_12_gino` | Gino | Galatina | Uccioooo! Lu turinese! Fatte vidire! Ce ài, la barba de lu filosofu? | Uccioooo! Il torinese! Fatti vedere! Che hai, la barba del filosofo? | Braccia al cielo, a tutto il bar |
 | `c1_02_13_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ciao Gino. | — | Asciutto; ironico solo quando è a disagio |
@@ -203,7 +205,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c1_03_16_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Ài rovinatu nnu matrimoniu de centumila euro. Ma la diretta à fattu dò milioni. Lu sponsor è cuntentu. | Hai rovinato un matrimonio da centomila euro. Ma la diretta ha fatto due milioni. Lo sponsor è contento. | Al telefono. Ride piano, sincero |
 | `c1_03_17_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Chi le ha dato questo numero? | — | Asciutto; ironico solo quando è a disagio |
 | `c1_03_18_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Carusu, a Galatina li numeri li tegnu tutti. Puru quiddhu de zìuta. | Ragazzo, a Galatina i numeri li ho tutti. Anche quello di tuo zio. | Al telefono. Dolce |
-| `c1_03_19_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Crai passa te l'ufficiu. Parlamu de fatìa. E de lu debitu de zìuta. | Domani passa in ufficio. Parliamo di lavoro. E del debito di tuo zio. | Al telefono. Pausa prima del debito |
+| `c1_03_19_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Crai passa te l'ufficiu. Cuntamu de fatìa. E de lu debitu de zìuta. | Domani passa in ufficio. Parliamo di lavoro. E del debito di tuo zio. | Al telefono. Pausa prima del debito |
 | `c1_03_20_uccio` | Uccio | Italiano di Torino, scappa il galatinese | ...Che debito? | — | Gelato |
 | `c1_03_21_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Ah. Nu te l'à dittu. | Ah. Non te l'ha detto. | Al telefono. Quasi dispiaciuto: è la battuta più cattiva |
 | `c1_03_22_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Porta nu pasticciottu, crai. Iu lu pigghiu senza zuccheru. | Porta un pasticciotto, domani. Io lo prendo senza zucchero. | Al telefono. Leggero, chiude e riattacca |
@@ -216,14 +218,39 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c2_01_01_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Primo incarico: spaventare una giornalista. A Torino almeno avvitavo bulloni. | — | Asciutto; ironico solo quando è a disagio |
-| `c2_01_02_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Sei tu il nuovo di Scrascia? Ninetta, Radio Grecìa. Se sei venuto a spaventarmi, mettiti in fila. | — | Rapida, pratica, impaziente |
-| `c2_01_03_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | La leggenda dice che la Guglia l'hanno alzata i diavoli in una notte. Il parco solare di Scrascia pure: in una notte, con i permessi dell'assessore Malafronte. | — | Rapida, pratica, impaziente |
-| `c2_01_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Senti, a me hanno detto solo di parlarti. | — | Asciutto; ironico solo quando è a disagio |
-| `c2_01_05_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | A loro, invece, hanno detto un'altra cosa. Guarda dietro di te. | — | Rapida, pratica, impaziente |
-| `c2_01_06_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Efcharistò. Nel griko di mio nonno vuol dire grazie. | — | Rapida, pratica, impaziente |
-| `c2_01_07_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Nel mio contratto di lavoro, credo voglia dire «licenziato». | — | Asciutto; ironico solo quando è a disagio |
-| `c2_01_08_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Non licenziarti. Resta dentro. Mi servono occhi nell'organizzazione di Scrascia. | — | Rapida, pratica, impaziente |
+| `c2_01_01_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Uccio! Puntuale. Me piace. Lu turinese è puntuale. | Uccio! Puntuale. Mi piace. Il torinese è puntuale. | Al telefono. Caldo, soddisfatto |
+| `c2_01_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mi ha detto mezzanotte sotto la Guglia. Sono le undici e cinquantotto. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_03_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Bravu. Mo' rria na carusa. Scrive pe' na radio. Face troppe dumande. | Bravo. Adesso arriva una ragazza. Scrive per una radio. Fa troppe domande. | Al telefono. Cortese, caldo; più è pericoloso più parla piano |
+| `c2_01_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E io cosa devo fare? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_05_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Nienti de male. Cuntali. Spiegali ca le dumande fannu male a la salute. | Niente di male. Parlale. Spiegale che le domande fanno male alla salute. | Al telefono. Cortese, caldo; più è pericoloso più parla piano |
+| `c2_01_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Alla salute di chi? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_07_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | ...A la soa, Uccio. Ieu stau benissimu. | ...Alla sua, Uccio. Io sto benissimo. | Al telefono. Ride piano |
+| `c2_01_08_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | E nu la tuccare, eh. Nui simu gente perbene. Pe' l'atre cose ci suntu l'atri. | E non toccarla, eh. Noi siamo gente perbene. Per le altre cose ci sono gli altri. | Al telefono. Cortese, caldo; più è pericoloso più parla piano |
+| `c2_01_09_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Quali altri? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_10_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Bonanotte, Uccio. | Buonanotte, Uccio. | Al telefono. Riattacca |
+| `c2_01_11_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Sei tu il nuovo di Scrascia? Quello del matrimonio. Due milioni di visualizzazioni. | — | Arriva veloce, mani in tasca, per niente spaventata |
+| `c2_01_12_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Io con la radio ne faccio trecento. Quattrocento se accendono la casa di riposo. | — | Rapida, pratica, impaziente |
+| `c2_01_13_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mi hanno detto di parlarti. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_14_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Parlami. Hai tre minuti, poi chiudo il pezzo sull'assessore Malafronte. | — | Rapida, pratica, impaziente |
+| `c2_01_15_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | La sai la leggenda? La Guglia l'hanno alzata i diavoli in una notte. | — | Rapida, pratica, impaziente |
+| `c2_01_16_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Me la raccontava la nonna. Con molta più paura. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_17_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Il parco solare di Scrascia, uguale. In una notte. Permessi firmati da Malafronte alle quattro del mattino. Di domenica. | — | Elenca, sempre più veloce |
+| `c2_01_18_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ecco: devo dirti di smettere con le domande. L'ho detto. Possiamo andare a dormire? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_19_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Tu sì. Quelli invece non mi sa che sono venuti a parlare. Girati. | — | Calma, guarda oltre la spalla di Uccio |
+| `c2_01_20_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Gira a destra. No, l'altra destra. | — | In macchina, col fiatone |
+| `c2_01_21_uccio` | Uccio | Italiano di Torino, scappa il galatinese | C'è una destra sola. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_22_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | In Grecìa no. Qui pure le strade parlano due lingue. | — | Rapida, pratica, impaziente |
+| `c2_01_23_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Chi erano quelli? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_24_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Gente di Lu Scarpone. Raccoglie voti per Scrascia. Un pieno di benzina, una preferenza. | — | Rapida, pratica, impaziente |
+| `c2_01_25_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E Scrascia ha mandato pure me. Perché? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_26_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Tu sei quello che si vede. Loro sono quelli che non si vedono. Benvenuto in azienda. | — | Rapida, pratica, impaziente |
+| `c2_01_27_uccio` | Uccio | Italiano di Torino, scappa il galatinese | A Torino almeno avevo un contratto. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_28_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Qui il contratto è uno sguardo. Vale finché non abbassi gli occhi. | — | Rapida, pratica, impaziente |
+| `c2_01_29_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Efcharistò. In griko vuol dire grazie. | — | Rapida, pratica, impaziente |
+| `c2_01_30_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Prego. In torinese vuol dire «ma cosa sto facendo». | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_31_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Resta dentro, Uccio. Mi servono occhi da Scrascia. Lavori per lui e per me. | — | Rapida, pratica, impaziente |
+| `c2_01_32_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Due stipendi? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_33_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Uno. E non è il mio. | — | Già se ne va |
 
 #### `c2_02_pizzica` — *Tarantate a gettone* (*Pizzica e tamburrieddhi*)
 
@@ -231,15 +258,30 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c2_02_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Scrascia ti ha messo a gestire le comparse? Cinquanta euro e il pranzo per fare le tarantate in diretta TV. | — | Rapida, pratica, impaziente |
-| `c2_02_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Due sono studentesse Erasmus di Valencia. Una mi ha chiesto se il ragno è compreso nel prezzo. | — | Asciutto; ironico solo quando è a disagio |
-| `c2_02_03_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | La pizzica è nata per curare un veleno, Uccio. Stasera la vendono in prima serata. | — | Rapida, pratica, impaziente |
-| `c2_02_04_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Lu Scarpone è vicino al palco: un pieno di benzina per ogni voto a Malafronte. Prendi il suo quaderno. | — | Rapida, pratica, impaziente |
-| `c2_02_05_lu_scarpone` | Lu Scarpone | Lecce | Na preferenza, nnu pienu de benzina. Ci uei puru la bombola, te la portu a casa. | Una preferenza, un pieno di benzina. Se vuoi anche la bombola, te la porto a casa. | Sbrigativo, sospettoso |
-| `c2_02_06_lu_scarpone` | Lu Scarpone | Lecce | Uccio, lu turinese de lu capu. Nu me fidu de tie. Carusi, cquài! | Uccio, il torinese del capo. Non mi fido di te. Ragazzi, qua! | Sbrigativo, sospettoso |
-| `c2_02_07_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Trecentoquaranta nomi. Mezzo consiglio comunale... e tua zia Filomena di Noha. | — | Rapida, pratica, impaziente |
-| `c2_02_08_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zia Filomena ha venduto il voto per un pieno? Non ha nemmeno la macchina! | — | Asciutto; ironico solo quando è a disagio |
-| `c2_02_09_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Per una bombola del gas. Ognuno ha il suo prezzo. | — | Rapida, pratica, impaziente |
+| `c2_02_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Allora, capo delle comparse. Com'è la squadra? | — | Rapida, pratica, impaziente |
+| `c2_02_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Dodici tarantate. Cinquanta euro e il pranzo. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Due sono Erasmus di Valencia. Una mi ha chiesto se il ragno è compreso nel prezzo. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02_04_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E l'altra? | — | Rapida, pratica, impaziente |
+| `c2_02_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Se può ballare con le cuffiette. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02_06_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | La pizzica è nata per curare un veleno. Stasera la vendono in prima serata, tra due pubblicità di materassi. | — | Amara, senza fermarsi |
+| `c2_02_07_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Lu Scarpone è vicino al palco. Ha un quaderno: nomi, voti, pieni di benzina. Lo voglio. | — | Rapida, pratica, impaziente |
+| `c2_02_08_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E come glielo prendo? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02_09_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Sei del giro. Vai a salutarlo. Poi improvvisa. | — | Rapida, pratica, impaziente |
+| `c2_02_10_lu_scarpone` | Lu Scarpone | Lecce | Ohu! Lu turinese de la diretta! Ce te serve? Na preferenza, nu pienu. | Ehi! Il torinese della diretta! Che ti serve? Una preferenza, un pieno. | Da imbonitore, braccia larghe |
+| `c2_02_11_lu_scarpone` | Lu Scarpone | Lecce | Doi preferenze: pienu e lavaggiu. Tre: te portu puru la bombola a casa. | Due preferenze: pieno e lavaggio. Tre: ti porto anche la bombola a casa. | Sbrigativo, sospettoso |
+| `c2_02_12_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Bel quaderno. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02_13_lu_scarpone` | Lu Scarpone | Lecce | Quistu? Ete la Bibbia, carusu. Ci nu stae quai intra, nu vota. | Questo? È la Bibbia, ragazzo. Chi non sta qui dentro, non vota. | Sbrigativo, sospettoso |
+| `c2_02_14_lu_scarpone` | Lu Scarpone | Lecce | ...Ma tie pecché lu sta guardi? | ...Ma tu perché lo stai guardando? | Sospettoso di colpo |
+| `c2_02_15_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mi piace la calligrafia. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02_16_lu_scarpone` | Lu Scarpone | Lecce | La calligrafia. Lu turinese. Carusi! Cquài! Quistu face troppe dumande! | La calligrafia. Il torinese. Ragazzi! Qua! Questo fa troppe domande! | Urla, indietreggia |
+| `c2_02_17_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Trecentoquaranta nomi. Mezzo consiglio comunale. Due sagrestani. Un vigile. | — | Sfoglia, incredula e divertita |
+| `c2_02_18_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | ...E tua zia Filomena di Noha. | — | Rapida, pratica, impaziente |
+| `c2_02_19_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zia Filomena? Per un pieno? Non ha nemmeno la macchina! | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02_20_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Per una bombola del gas. A novembre fa freddo. | — | Rapida, pratica, impaziente |
+| `c2_02_21_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mi aveva detto che votava per «quello bello». | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02_22_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E chi era quello bello? | — | Rapida, pratica, impaziente |
+| `c2_02_23_uccio` | Uccio | Italiano di Torino, scappa il galatinese | ...Malafronte. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02_24_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Ecco. | — | Rapida, pratica, impaziente |
 
 #### `c2_02b_radio_pirata` — *Radio libera* (*La voce de la Grecìa*)
 
@@ -247,13 +289,28 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c2_02b_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Hanno tagliato il ripetitore sotto la Guglia. Se stasera non leggiamo il quaderno in diretta, domani lo bruciano. | — | Rapida, pratica, impaziente |
-| `c2_02b_02_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Prendi l'Alfa e corri a Soleto. Io scaldo la voce. | — | Rapida, pratica, impaziente |
-| `c2_02b_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Una radio che va in onda solo se uno di Torino guida come un pazzo. Gran sistema informativo. | — | Asciutto; ironico solo quando è a disagio |
-| `c2_02b_04_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Qui Radio Grecìa: stasera leggiamo i nomi di chi ha venduto il voto per un pieno. Mettetevi comodi, sono tanti. | — | Rapida, pratica, impaziente |
-| `c2_02b_05_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Uccio... è appena uscita l'agenzia. Il Prefetto ha sciolto il consiglio comunale di Galatina per infiltrazioni! | — | Rapida, pratica, impaziente |
-| `c2_02b_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E Scrascia? | — | Asciutto; ironico solo quando è a disagio |
-| `c2_02b_07_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Ha già mandato un comunicato: «Piena fiducia nella magistratura». E ha offerto il rinfresco per la commissaria. | — | Rapida, pratica, impaziente |
+| `c2_02b_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Hanno tagliato il cavo del ripetitore sotto la Guglia. Stasera leggo il quaderno in diretta, o domani lo bruciano. | — | Rapida, pratica, impaziente |
+| `c2_02b_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Quanti ascoltatori? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02b_03_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Trecento. Quattrocento con la casa di riposo. E la casa di riposo vota tutta. | — | Seria, è un dato elettorale |
+| `c2_02b_04_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Prendi l'Alfa. Io scaldo la voce. | — | Rapida, pratica, impaziente |
+| `c2_02b_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Una radio che va in onda solo se uno di Torino guida come un pazzo. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02b_06_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Benvenuto nel servizio pubblico. | — | Rapida, pratica, impaziente |
+| `c2_02b_07_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Uccio, una cosa. Non toccare l'autoradio dell'Alfa. | — | Al telefono. Rapida, pratica, impaziente |
+| `c2_02b_08_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Perché? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02b_09_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | È sintonizzata su Radio Norma. Se la cambi, il proprietario se ne accorge. | — | Al telefono. Rapida, pratica, impaziente |
+| `c2_02b_10_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E chi è il proprietario? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02b_11_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | ...Guida, Uccio. | — | Al telefono. Chiude subito |
+| `c2_02b_12_ninetta` | Ninetta (alla radio) | Italiano veloce (radio), qualche parola griko | Buonasera Grecìa. Stasera niente musica. Stasera leggiamo nomi. | — | Voce da radio, calda e lentissima |
+| `c2_02b_13_ninetta` | Ninetta (alla radio) | Italiano veloce (radio), qualche parola griko | Chi ha venduto il voto per un pieno di benzina si metta comodo. Chi l'ha venduto per una bombola, pure. Sono tanti. | — | Rapida, pratica, impaziente |
+| `c2_02b_14_ninetta` | Ninetta (alla radio) | Italiano veloce (radio), qualche parola griko | Primo nome: assessore Malafronte. Lui non ha venduto niente. Lui comprava. | — | Rapida, pratica, impaziente |
+| `c2_02b_15_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Uccio... è uscita l'agenzia. Il Prefetto ha sciolto il consiglio comunale di Galatina. Infiltrazioni. | — | Legge dal telefono, le tremano le mani |
+| `c2_02b_16_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Sciolto tipo... finito? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02b_17_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Tipo diciotto mesi di commissaria da Roma. Poi si rivota. | — | Rapida, pratica, impaziente |
+| `c2_02b_18_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E Scrascia? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02b_19_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Ha già mandato un comunicato. «Piena fiducia nella magistratura». | — | Rapida, pratica, impaziente |
+| `c2_02b_20_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E ha offerto il rinfresco alla commissaria. | — | Rapida, pratica, impaziente |
+| `c2_02b_21_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Pasticciotti? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_02b_22_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Senza zucchero. | — | Rapida, pratica, impaziente |
 
 #### `c2_03_cava` — *Materiale inerte* (*Petra e veleni*)
 
@@ -261,12 +318,31 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c2_03_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Scrascia ti manda alla cava con un carico di «materiale inerte»? Alle quattro e mezza di notte? | — | Rapida, pratica, impaziente |
-| `c2_03_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ha detto che è terra. La terra non si trasporta con le maschere antigas. | — | Asciutto; ironico solo quando è a disagio |
-| `c2_03_03_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Vai. Se è quello che penso, porta via il furgone con tutto il carico. | — | Rapida, pratica, impaziente |
-| `c2_03_04_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Fusti di amianto e oli esausti. Li interrano sotto il parco agrivoltaico: energia pulita sopra, veleno sotto. | — | Rapida, pratica, impaziente |
-| `c2_03_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Adesso Scrascia sa che sono con te. | — | Asciutto; ironico solo quando è a disagio |
-| `c2_03_06_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Benvenuto dalla parte sbagliata. Si sta strettini, ma si respira. | — | Rapida, pratica, impaziente |
+| `c2_03_01_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Uccio, fiju miu. Na fatìa facile facile. Nu caricu de materiale inerte a la cava. Stanotte. | Uccio, figlio mio. Un lavoro facile facile. Un carico di materiale inerte alla cava. Stanotte. | Al telefono. Paterno |
+| `c2_03_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Inerte tipo? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_03_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Terra, Uccio. Terra. Petre. Cose ca nu se mòvenu. | Terra, Uccio. Terra. Pietre. Cose che non si muovono. | Al telefono. Cortese, caldo; più è pericoloso più parla piano |
+| `c2_03_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E perché di notte? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_05_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Pe' rispettu de la gente ca dorme. Ieu tegnu nu core, Uccio. | Per rispetto della gente che dorme. Io ho un cuore, Uccio. | Al telefono. Quasi commosso da sé stesso |
+| `c2_03_06_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Materiale inerte. Alle quattro e mezza di notte. | — | Rapida, pratica, impaziente |
+| `c2_03_07_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ha detto che è terra. Per rispetto della gente che dorme. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_08_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E i ragazzi che caricano, li hai visti? | — | Rapida, pratica, impaziente |
+| `c2_03_09_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Con le maschere antigas. Ho pensato che fosse per la polvere. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_10_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Uccio. | — | Rapida, pratica, impaziente |
+| `c2_03_11_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Lo so. | — | Pausa. Lo sa |
+| `c2_03_12_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Se è quello che penso, prendi il furgone e portalo via. Con tutto il carico. | — | Rapida, pratica, impaziente |
+| `c2_03_13_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E se è terra davvero? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_14_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Allora ti offro un caffè e chiedo scusa a Scrascia. In diretta. | — | Rapida, pratica, impaziente |
+| `c2_03_15_radio_norma` | Radio Norma | Italiano (speaker notturno) | Radio Norma, la radio che ti tiene sveglio. Sono le quattro e trentuno. | — | Speaker notturno, voce impastata |
+| `c2_03_16_radio_norma` | Radio Norma | Italiano (speaker notturno) | Se sei sveglio a quest'ora, o sei fornaio, o stai facendo qualcosa che non devi. | — | Voce impastata, battute da radio di notte |
+| `c2_03_17_uccio` | Uccio | Italiano di Torino, scappa il galatinese | ...Fornaio. Diciamo fornaio. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_18_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Fusti. Amianto, oli esausti, roba d'ospedale. Li interrano sotto il parco agrivoltaico. | — | Senza fiato, con la torcia |
+| `c2_03_19_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Energia pulita sopra. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_20_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Veleno sotto. È il modello di business. | — | Rapida, pratica, impaziente |
+| `c2_03_21_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Adesso Scrascia sa che sono con te. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_22_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Benvenuto dalla parte sbagliata. Si sta stretti, ma si respira. | — | Rapida, pratica, impaziente |
+| `c2_03_23_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mi devi un caffè, comunque. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_24_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Perché? | — | Rapida, pratica, impaziente |
+| `c2_03_25_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Avevi ragione. Mi sarebbe piaciuto avere torto. | — | Piano, stanco |
 
 ### Capitolo 3 — Lecce e Copertino
 
@@ -276,12 +352,23 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c3_01_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Lo studio di Carrozzo è lì. Compra uliveti secchi a mille euro l'ettaro e li rivende come parco solare a duecentomila. | — | Rapida, pratica, impaziente |
-| `c3_01_02_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | All'una chiude per pranzo. Un avvocato leccese non salta il pranzo nemmeno per un processo. Hai poco tempo. | — | Rapida, pratica, impaziente |
-| `c3_01_03_avv_carrozzo` | Avv. Carrozzo | Lecce, registro alto | Fermu! Quiddhe carte suntu riservate! Ièu chiamu li carabinieri... no, megghiu: chiamu li carusi! | Fermo! Quelle carte sono riservate! Io chiamo i carabinieri... no, meglio: chiamo i ragazzi! | Altezzoso, poi panico |
-| `c3_01_04_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Guarda le firme. Questo venditore è morto nel 2019. Questo nel 2021. Questo non risulta nemmeno nato. | — | Rapida, pratica, impaziente |
-| `c3_01_05_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Scrascia compra la terra dai morti, Uccio. | — | Rapida, pratica, impaziente |
-| `c3_01_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Certo. Sono gli unici che non gli dicono mai di no. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_01_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Lo studio di Carrozzo è lì sopra. Avvocato, consulente, mediatore. E cugino del vescovo, dice lui. | — | Rapida, pratica, impaziente |
+| `c3_01_02_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Compra uliveti secchi a mille euro l'ettaro. Li rivende a Scrascia per il parco solare a duecentomila. | — | Rapida, pratica, impaziente |
+| `c3_01_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ottimo margine. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_01_04_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Non fare il torinese. | — | Rapida, pratica, impaziente |
+| `c3_01_05_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | All'una chiude per pranzo. Un avvocato leccese non salta il pranzo nemmeno per la Cassazione. | — | Rapida, pratica, impaziente |
+| `c3_01_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E se oggi digiuna? | — | Asciutto; ironico solo quando è a disagio |
+| `c3_01_07_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Allora è morto qualcuno. Controlla che non sia lui. | — | Rapida, pratica, impaziente |
+| `c3_01_08_avv_carrozzo` | Avv. Carrozzo | Lecce, registro alto | Ohè! Ce faci cu quiddhe carte? Suntu riservate! | Ehi! Che fai con quelle carte? Sono riservate! | Entra col tovagliolo ancora al collo |
+| `c3_01_09_uccio` | Uccio | Italiano di Torino, scappa il galatinese | La credevo a pranzo, avvocato. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_01_10_avv_carrozzo` | Avv. Carrozzo | Lecce, registro alto | Ieu? Aggiu turnatu pe' lu pasticciottu ca m'aggiu scurdatu! E trovu nu latru! | Io? Sono tornato per il pasticciotto che avevo dimenticato! E trovo un ladro! | Offeso soprattutto per il pranzo interrotto |
+| `c3_01_11_avv_carrozzo` | Avv. Carrozzo | Lecce, registro alto | Mo' chiamu li carabinieri... No. Megghiu de no. Carusi! Cquài! | Ora chiamo i carabinieri... No. Meglio di no. Ragazzi! Qua! | Ci ripensa a metà frase |
+| `c3_01_12_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Guarda le firme. Questo venditore è morto nel 2019. Questo nel 2021. | — | Rapida, pratica, impaziente |
+| `c3_01_13_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E questo non risulta nemmeno nato. | — | Rapida, pratica, impaziente |
+| `c3_01_14_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Un uliveto venduto da uno mai nato. Che talento. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_01_15_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Scrascia compra la terra dai morti, Uccio. | — | Rapida, pratica, impaziente |
+| `c3_01_16_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Certo. Sono gli unici che non gli dicono mai di no. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_01_17_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Uno però l'ha detto. Stamattina. In radio. | — | Sorride, ha una notizia |
 
 #### `c3_02_il_prestanome` — *Il morto che cammina* (*Lu muertu ca camina*)
 
@@ -289,11 +376,28 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c3_02_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Negli atti c'è un contadino di Copertino, Don Totò. Morto nel 2023. Peccato che stamattina abbia telefonato in radio. | — | Rapida, pratica, impaziente |
-| `c3_02_02_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Si nasconde nella bottega della cartapesta. I sicari di Carrozzo vogliono rendere vero il certificato di morte. | — | Rapida, pratica, impaziente |
-| `c3_02_03_don_tot` | Don Totò | Copertino (Arneo) | Vagnone! Iu suntu muertu de tre anni, e nu m'aggiu mai sentutu cusì bonu. Ma moi òlenu cu lu fazzu daveru! | Ragazzo! Io sono morto da tre anni, e non mi sono mai sentito così bene. Ma ora vogliono che lo faccia davvero! | Anziano incredulo, quasi divertito |
-| `c3_02_04_don_tot` | Don Totò | Copertino (Arneo) | Lu Comune m'à fattu muertu, e moi lu Comune nu c'è cchiùi. Ci me face turnare vivu? | Il Comune mi ha fatto morto, e ora il Comune non c'è più. Chi mi fa tornare vivo? | Anziano incredulo, quasi divertito |
-| `c3_02_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Una commissaria da Roma. Dicono che sia brava a resuscitare la gente. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_02_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Don Totò, contadino di Copertino. Morto nel 2023, dicono gli atti. | — | Rapida, pratica, impaziente |
+| `c3_02_02_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Stamattina ha chiamato in radio per lamentarsi del tempo. | — | Rapida, pratica, impaziente |
+| `c3_02_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Un morto che si lamenta del tempo. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_02_04_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | È un contadino. Si lamentano del tempo anche da morti. | — | Rapida, pratica, impaziente |
+| `c3_02_05_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Si nasconde nella bottega della cartapesta. Gli uomini di Carrozzo vogliono rendere vero il certificato. | — | Rapida, pratica, impaziente |
+| `c3_02_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E io? | — | Asciutto; ironico solo quando è a disagio |
+| `c3_02_07_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Tu lo porti via. Vivo. Possibilmente. | — | Rapida, pratica, impaziente |
+| `c3_02_08_don_tot` | Don Totò | Copertino (Arneo) | Vagnone! Sinti quiddhu de la radio? Iu suntu muertu de tre anni, e nu m'aggiu mai sentutu cusì bonu. | Ragazzo! Sei quello della radio? Io sono morto da tre anni, e non mi sono mai sentito così bene. | Allegro, tra le statue di cartapesta |
+| `c3_02_09_don_tot` | Don Totò | Copertino (Arneo) | Nu pagu l'IMU, li parenti nu me chiàmanu, lu mèticu nu me ole cchiùi vidire. | Non pago l'IMU, i parenti non mi chiamano, il medico non mi vuole più vedere. | Anziano incredulo, quasi divertito |
+| `c3_02_10_don_tot` | Don Totò | Copertino (Arneo) | Ma moi quisti òlenu cu lu fazzu daveru! | Ma ora questi vogliono che lo faccia davvero! | Si butta dietro un San Paolo di cartapesta |
+| `c3_02_11_don_tot` | Don Totò | Copertino (Arneo) | Va chianu, ca suntu muertu, ma nu suntu fessa. | Vai piano, che sono morto, ma non sono fesso. | In macchina, aggrappato |
+| `c3_02_12_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Lei è sempre così rilassato? | — | Asciutto; ironico solo quando è a disagio |
+| `c3_02_13_don_tot` | Don Totò | Copertino (Arneo) | Vagnone, aggiu vistu lu certificatu miu. Nc'era scrittu: «deceduto serenamente». | Ragazzo, ho visto il mio certificato. C'era scritto: «deceduto serenamente». | Anziano incredulo, quasi divertito |
+| `c3_02_14_don_tot` | Don Totò | Copertino (Arneo) | Serenamente! Nu m'aggiu mai godutu nienti cusì. | Serenamente! Non mi sono mai goduto niente così. | Commosso davvero |
+| `c3_02_15_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Chi l'ha firmato? | — | Asciutto; ironico solo quando è a disagio |
+| `c3_02_16_don_tot` | Don Totò | Copertino (Arneo) | Nu mèticu de Lecce ca nu aggiu mai vistu. Tenìa na firma bella, però. | Un medico di Lecce che non ho mai visto. Aveva una bella firma, però. | Anziano incredulo, quasi divertito |
+| `c3_02_17_don_tot` | Don Totò | Copertino (Arneo) | Na cosa sula me dispiace: a lu funerale miu nu nc'è vinutu mancu nu cane. | Una cosa sola mi dispiace: al mio funerale non è venuto neanche un cane. | Anziano incredulo, quasi divertito |
+| `c3_02_18_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Perché non c'è stato nessun funerale. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_02_19_don_tot` | Don Totò | Copertino (Arneo) | E ce scusa ete quista? | E che scusa è questa? | Offeso |
+| `c3_02_20_don_tot` | Don Totò | Copertino (Arneo) | Lu Comune m'à fattu muertu, e moi lu Comune nu nc'è cchiùi. Ci me face turnare vivu? | Il Comune mi ha fatto morto, e ora il Comune non c'è più. Chi mi fa tornare vivo? | Anziano incredulo, quasi divertito |
+| `c3_02_21_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Una commissaria da Roma. Dicono che sia brava a resuscitare la gente. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_02_22_don_tot` | Don Totò | Copertino (Arneo) | Da Roma? ...Allora restu muertu n'atru picca. Nu tegnu prescia. | Da Roma? ...Allora resto morto un altro po'. Non ho fretta. | Si risistema, contento |
 
 #### `c3_03_vendetta_ragno` — *La vendetta del Ragno* (*La vendetta de lu Ragnu*)
 
@@ -301,12 +405,24 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c3_03_01_zio_cosimo` | Zio Cosimo | Galatina | Uccio! Ànu telefunatu: stanotte bruciano la pasticceria! Dicenu ca è pe' tie! | Uccio! Hanno telefonato: stanotte bruciano la pasticceria! Dicono che è per te! | Caldo, minimizza, svia sul cibo |
-| `c3_03_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio, stai dietro di me. Nessuno tocca la pasticceria. | — | Asciutto; ironico solo quando è a disagio |
-| `c3_03_03_zio_cosimo` | Zio Cosimo | Galatina | Suntu sanu, Uccio. Ma la pasticceria... sessant'anni de lu nonnu. | Sto bene, Uccio. Ma la pasticceria... sessant'anni del nonno. | Caldo, minimizza, svia sul cibo |
-| `c3_03_04_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Bonasira, Uccio. T'aggiu datu fatìa, sordi, rispettu. E tie me rrubbi le carte. Sinti comu sìrata: unu ca dice no. | Buonasera, Uccio. Ti ho dato lavoro, soldi, rispetto. E tu mi rubi le carte. Sei come tuo padre: uno che dice no. | Al telefono. Cortese, caldo; più è pericoloso più parla piano |
-| `c3_03_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mio padre? Che c'entra mio padre? | — | Asciutto; ironico solo quando è a disagio |
-| `c3_03_06_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Dumanda a Caddhripuli. Dumanda a Mesciu Ninu. | Chiedi a Gallipoli. Chiedi a Mesciu Ninu. | Al telefono. Cortese, caldo; più è pericoloso più parla piano |
+| `c3_03_01_zio_cosimo` | Zio Cosimo | Galatina | Uccio! Ànu telefunatu. Stanotte ènenu a la pasticceria. Dìcenu ca è pe' tie. | Uccio! Hanno telefonato. Stanotte vengono alla pasticceria. Dicono che è per te. | Agitato, col grembiule |
+| `c3_03_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Chi ha telefonato? | — | Asciutto; ironico solo quando è a disagio |
+| `c3_03_03_zio_cosimo` | Zio Cosimo | Galatina | Nu nùmeru privatu. Ma tenìa na voce gentile. Quiddhi gentili suntu li peggiori. | Un numero privato. Ma aveva una voce gentile. Quelli gentili sono i peggiori. | Caldo, minimizza, svia sul cibo |
+| `c3_03_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio, chiuditi dentro e stai giù. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_03_05_zio_cosimo` | Zio Cosimo | Galatina | E la crema? Aggiu la crema sul focu! | E la crema? Ho la crema sul fuoco! | Caldo, minimizza, svia sul cibo |
+| `c3_03_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio! | — | Asciutto; ironico solo quando è a disagio |
+| `c3_03_07_zio_cosimo` | Zio Cosimo | Galatina | Va bonu, va bonu. Stutu lu focu. | Va bene, va bene. Spengo il fuoco. | Brontola rientrando |
+| `c3_03_08_zio_cosimo` | Zio Cosimo | Galatina | ...Mo' rria lu ventu, eh? | ...Adesso arriva il vento, eh? | Dalla porta, mezzo sorriso, ha paura |
+| `c3_03_09_zio_cosimo` | Zio Cosimo | Galatina | Uccio! Lu furnu! Nu me sparati a lu furnu! | Uccio! Il forno! Non mi sparate al forno! | Urla da dentro il negozio |
+| `c3_03_10_zio_cosimo` | Zio Cosimo | Galatina | Suntu sanu, Uccio. Suntu sanu. La crema s'à mpazzita, ma iu suntu sanu. | Sto bene, Uccio. Sto bene. La crema è impazzita, ma io sto bene. | Seduto per terra, sotto shock |
+| `c3_03_11_zio_cosimo` | Zio Cosimo | Galatina | Sessant'anni de lu nonnu, sta putéa... | Sessant'anni del nonno, questa bottega... | Caldo, minimizza, svia sul cibo |
+| `c3_03_12_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Bonasira, Uccio. Bella serata, eh? Galatina de notte pare na cartolina. | Buonasera, Uccio. Bella serata, eh? Galatina di notte sembra una cartolina. | Al telefono. Rilassato |
+| `c3_03_13_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | T'aggiu datu fatìa. Sordi. Rispettu. E tie me rrubbi le carte e le porti a na radio ca la sèntenu quattrucentu cristiani. | Ti ho dato lavoro. Soldi. Rispetto. E tu mi rubi le carte e le porti a una radio che la sentono quattrocento persone. | Al telefono. Cortese, caldo; più è pericoloso più parla piano |
+| `c3_03_14_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Trecento. Quattrocento con la casa di riposo. | — | Asciutto; ironico solo quando è a disagio |
+| `c3_03_15_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Ah, scherzi. Comu sìrata. Iddhu puru scherzava. Poi disse no, e se ne scìu. | Ah, scherzi. Come tuo padre. Anche lui scherzava. Poi disse no, e se ne andò. | Al telefono. La voce si raffredda |
+| `c3_03_16_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mio padre? Cosa c'entra mio padre? | — | Asciutto; ironico solo quando è a disagio |
+| `c3_03_17_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Dumanda a Caddhripuli. Dumanda a Mesciu Ninu. Iddhu se ricorda tuttu, quannu nu è mbriacu. | Chiedi a Gallipoli. Chiedi a Mastro Nino. Lui si ricorda tutto, quando non è ubriaco. | Al telefono. Cortese, caldo; più è pericoloso più parla piano |
+| `c3_03_18_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Saluti a zìuta. E dìcili ca lu pasticciottu, ieu, lu pigghiu sempre senza zuccheru. | Saluti a tuo zio. E digli che il pasticciotto, io, lo prendo sempre senza zucchero. | Al telefono. Gentilissimo. Riattacca |
 
 ### Capitolo 4 — Gallipoli e Porto Selvaggio
 
@@ -316,13 +432,28 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c4_01_01_mesciu_ninu` | Mesciu Ninu | Gallipoli | Tie sinti lu fiju de Pascali. Tenìa la stessa faccia, quannu nu li piacìa quarcosa. | Tu sei il figlio di Pasquale. Aveva la stessa faccia, quando non gli piaceva qualcosa. | Poche parole, pause, ride delle cose gravi |
-| `c4_01_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Lei conosceva mio padre? | — | Asciutto; ironico solo quando è a disagio |
-| `c4_01_03_mesciu_ninu` | Mesciu Ninu | Gallipoli | Nell'anni Novanta purtavamu le bionde cu lu motoscafu, iu e iddhu, pe' lu patre de Scrascia. Te cuntu tuttu... dopu ca cacci l'esattori de lu mercatu. | Negli anni Novanta portavamo le sigarette col motoscafo, io e lui, per il padre di Scrascia. Ti racconto tutto... dopo che cacci gli esattori dal mercato. | Poche parole, pause, ride delle cose gravi |
-| `c4_01_04_mesciu_ninu` | Mesciu Ninu | Gallipoli | Moi Scrascia porta turisti: diciassette intra na casa pe' nove. E lu pizzu lu pàcanu li piscaturi. | Ora Scrascia porta turisti: diciassette in una casa per nove. E il pizzo lo pagano i pescatori. | Poche parole, pause, ride delle cose gravi |
-| `c4_01_05_mesciu_ninu` | Mesciu Ninu | Gallipoli | Na notte lu patre de Scrascia ulìa cu purtamu armi, no sigarette. Sìrata disse no. Na parola sula. La simana dopu partìu pe' Turinu. | Una notte il padre di Scrascia voleva che portassimo armi, non sigarette. Tuo padre disse no. Una parola sola. La settimana dopo partì per Torino. | Poche parole, pause, ride delle cose gravi |
-| `c4_01_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mi ha sempre detto che era partito per la fabbrica. | — | Asciutto; ironico solo quando è a disagio |
-| `c4_01_07_mesciu_ninu` | Mesciu Ninu | Gallipoli | Quai, pe' dire no, tocca cu parti. Sabatu a Portu Sarvaggiu rria nu carico de Scrascia. Pe' sapire l'ura, vinci la cursa contru lu corriere. | Qui, per dire no, devi partire. Sabato a Porto Selvaggio arriva un carico di Scrascia. Per sapere l'ora, vinci la corsa contro il corriere. | Poche parole, pause, ride delle cose gravi |
+| `c4_01_01_mesciu_ninu` | Mesciu Ninu | Gallipoli | Tie sinti lu fiju de Pascali. | Tu sei il figlio di Pasquale. | Senza girarsi, aggiusta una rete |
+| `c4_01_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Come lo sa? | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01_03_mesciu_ninu` | Mesciu Ninu | Gallipoli | Tieni la stessa faccia ca facìa iddhu quannu nu li piacìa quarcosa. Cioè sempre. | Hai la stessa faccia che faceva lui quando qualcosa non gli piaceva. Cioè sempre. | Ride, tossisce |
+| `c4_01_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Lei conosceva mio padre? | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01_05_mesciu_ninu` | Mesciu Ninu | Gallipoli | Tre anni intra a nu motoscafu, iu e iddhu. Ete cchiùi de nu matrimoniu. | Tre anni dentro un motoscafo, io e lui. È più di un matrimonio. | Poche parole, pause, ride delle cose gravi |
+| `c4_01_06_mesciu_ninu` | Mesciu Ninu | Gallipoli | Te cuntu tuttu. Ma prima, nu piacìre. | Ti racconto tutto. Ma prima, un favore. | Poche parole, pause, ride delle cose gravi |
+| `c4_01_07_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ovviamente. | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01_08_mesciu_ninu` | Mesciu Ninu | Gallipoli | A lu mercatu ci suntu l'esattori de Scrascia. Mo' affitta case a li turisti: diciassette cristiani intra na casa pe' nove. | Al mercato ci sono gli esattori di Scrascia. Ora affitta case ai turisti: diciassette persone in una casa per nove. | Poche parole, pause, ride delle cose gravi |
+| `c4_01_09_mesciu_ninu` | Mesciu Ninu | Gallipoli | E lu pizzu lu pàcanu li piscaturi. Pe' lu «decoro». | E il pizzo lo pagano i pescatori. Per il «decoro». | Sputa la parola |
+| `c4_01_10_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E lei perché non li caccia da solo? | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01_11_mesciu_ninu` | Mesciu Ninu | Gallipoli | Vagnone, iu tegnu settantott'anni. Iu caccio sulu li rizzi. | Ragazzo, io ho settantotto anni. Io caccio solo i ricci. | Poche parole, pause, ride delle cose gravi |
+| `c4_01_12_mesciu_ninu` | Mesciu Ninu | Gallipoli | Bravu. Pari sìrata. Puru cu le mani. | Bravo. Sembri tuo padre. Anche con le mani. | Poche parole, pause, ride delle cose gravi |
+| `c4_01_13_mesciu_ninu` | Mesciu Ninu | Gallipoli | Anni Novanta. Iu e Pascali purtavamu le bionde cu lu motoscafu. Pe' lu patre de Scrascia. | Anni Novanta. Io e Pasquale portavamo le sigarette col motoscafo. Per il padre di Scrascia. | Poche parole, pause, ride delle cose gravi |
+| `c4_01_14_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mio padre faceva il contrabbandiere? | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01_15_mesciu_ninu` | Mesciu Ninu | Gallipoli | Contrabbandiere ete na parola brutta. Nui facìamu... logistica. | Contrabbandiere è una parola brutta. Noi facevamo... logistica. | Serissimo |
+| `c4_01_16_mesciu_ninu` | Mesciu Ninu | Gallipoli | Na notte lu vecchiu Scrascia ulìa cu purtamu armi. No sigarette. Armi. | Una notte il vecchio Scrascia voleva che portassimo armi. Non sigarette. Armi. | Smette di ridere |
+| `c4_01_17_mesciu_ninu` | Mesciu Ninu | Gallipoli | Sìrata disse no. Na parola sula. La simana dopu partìu pe' Turinu. | Tuo padre disse no. Una parola sola. La settimana dopo partì per Torino. | Poche parole, pause, ride delle cose gravi |
+| `c4_01_18_uccio` | Uccio | Italiano di Torino, scappa il galatinese | A me ha sempre detto che era partito per la fabbrica. | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01_19_mesciu_ninu` | Mesciu Ninu | Gallipoli | Puru pe' quiddhu. Ma quai, pe' dire no, tocca cu parti. | Anche per quello. Ma qui, per dire no, devi partire. | Lento |
+| `c4_01_20_mesciu_ninu` | Mesciu Ninu | Gallipoli | Sabatu Scrascia face sbarcare quarcosa a Portu Sarvaggiu. Pe' sapire l'ura, tocca cu vinci na cursa. | Sabato Scrascia fa sbarcare qualcosa a Porto Selvaggio. Per sapere l'ora, devi vincere una corsa. | Poche parole, pause, ride delle cose gravi |
+| `c4_01_21_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Una corsa. | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01_22_mesciu_ninu` | Mesciu Ninu | Gallipoli | Contru lu corriere sou. Iddhu tene l'ura. Tie tieni quiddha faccia. | Contro il suo corriere. Lui ha l'ora. Tu hai quella faccia. | Torna a ridere |
 
 #### `c4_01b_corsa_molo` — *Scommesse sul molo* (*La cursa de la notte*)
 
@@ -330,11 +461,22 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c4_01b_01_mesciu_ninu` | Mesciu Ninu | Gallipoli | Scummessa: ci vinci tie, lu corriere te dice l'ura de lu sbarcu. | Scommessa: se vinci tu, il corriere ti dice l'ora dello sbarco. | Poche parole, pause, ride delle cose gravi |
-| `c4_01b_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E se perdo? | — | Asciutto; ironico solo quando è a disagio |
-| `c4_01b_03_mesciu_ninu` | Mesciu Ninu | Gallipoli | Ci perdi, te pijanu l'Alfa. E la dignità, ma quiddha la recuperi. | Se perdi, ti prendono l'Alfa. E la dignità, ma quella la recuperi. | Poche parole, pause, ride delle cose gravi |
-| `c4_01b_04_mesciu_ninu` | Mesciu Ninu | Gallipoli | Lu corriere à parlatu: sabatu, a menzanotte, a Portu Sarvaggiu. | Il corriere ha parlato: sabato, a mezzanotte, a Porto Selvaggio. | Poche parole, pause, ride delle cose gravi |
-| `c4_01b_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mezzanotte, in pineta, con i soldi di Scrascia. Cosa può andare storto? | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01b_01_mesciu_ninu` | Mesciu Ninu | Gallipoli | Lu corriere ete quiddhu cu la catenina d'oro. Ogni sira porta l'incassi de l'affitti a Nardò. | Il corriere è quello con la catenina d'oro. Ogni sera porta gli incassi degli affitti a Nardò. | Poche parole, pause, ride delle cose gravi |
+| `c4_01b_02_mesciu_ninu` | Mesciu Ninu | Gallipoli | Scummessa: ci vinci tie, te dice l'ura de lu sbarcu. | Scommessa: se vinci tu, ti dice l'ora dello sbarco. | Poche parole, pause, ride delle cose gravi |
+| `c4_01b_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E se perdo? | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01b_04_mesciu_ninu` | Mesciu Ninu | Gallipoli | Te pìjanu l'Alfa. E la dignità. | Ti prendono l'Alfa. E la dignità. | Poche parole, pause, ride delle cose gravi |
+| `c4_01b_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | La dignità l'ho persa al matrimonio in diretta. | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01b_06_mesciu_ninu` | Mesciu Ninu | Gallipoli | Allora rìschi sulu l'Alfa. | Allora rischi solo l'Alfa. | Ride di gusto |
+| `c4_01b_07_il_corriere` | Il corriere | Gallipoli / Nardò | Ohu, turinese! A Turinu tèniti li tornanti? Quai tenimu le rotonde. Quattrucentu. | Ehi, torinese! A Torino avete i tornanti? Qui abbiamo le rotonde. Quattrocento. | Dal finestrino, sgasando |
+| `c4_01b_08_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Me la caverò. | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01b_09_il_corriere` | Il corriere | Gallipoli / Nardò | Ci perdi, l'Alfa la vindu a nu tedescu. Li tedeschi pàcanu bonu. | Se perdi, l'Alfa la vendo a un tedesco. I tedeschi pagano bene. | Spaccone, sgasa e sfotte |
+| `c4_01b_10_mesciu_ninu` | Mesciu Ninu (al telefono) | Gallipoli | Vagnone, sacci na cosa. Aggiu scummisu cinquanta euro contru de tie. | Ragazzo, sappi una cosa. Ho scommesso cinquanta euro contro di te. | Al telefono, tranquillissimo |
+| `c4_01b_11_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Grazie per la fiducia! | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01b_12_mesciu_ninu` | Mesciu Ninu (al telefono) | Gallipoli | Pe' sicurezza. Ci vinci tie, li perdu cuntentu. Fusci! | Per sicurezza. Se vinci tu, li perdo contento. Corri! | Al telefono. Poche parole, pause, ride delle cose gravi |
+| `c4_01b_13_mesciu_ninu` | Mesciu Ninu | Gallipoli | Lu corriere à cuntatu. Sabatu, a menzanotte, Portu Sarvaggiu. | Il corriere ha parlato. Sabato, a mezzanotte, Porto Selvaggio. | Poche parole, pause, ride delle cose gravi |
+| `c4_01b_14_mesciu_ninu` | Mesciu Ninu | Gallipoli | E m'à turnatu puru li cinquanta euro. Simpaticu, lu vagnone. | E mi ha ridato anche i cinquanta euro. Simpatico, il ragazzo. | Poche parole, pause, ride delle cose gravi |
+| `c4_01b_15_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mezzanotte, in pineta, coi soldi di Scrascia e un pensionato. Cosa può andare storto? | — | Asciutto; ironico solo quando è a disagio |
+| `c4_01b_16_mesciu_ninu` | Mesciu Ninu | Gallipoli | Iu nu suntu pensionatu. Pe' l'INPS nu aggiu mai fatiatu. | Io non sono pensionato. Per l'INPS non ho mai lavorato. | Orgoglioso |
 
 #### `c4_02_porto_selvaggio` — *Porto Selvaggio* (*Portu Sarvaggiu*)
 
@@ -342,10 +484,22 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c4_02_01_mesciu_ninu` | Mesciu Ninu | Gallipoli | Trent'anni fa a Portu Sarvaggiu sbarcavanu sigarette. Moi sbarcanu le elezioni. | Trent'anni fa a Porto Selvaggio sbarcavano sigarette. Ora sbarcano le elezioni. | Poche parole, pause, ride delle cose gravi |
-| `c4_02_02_mesciu_ninu` | Mesciu Ninu | Gallipoli | Varda quai: sacchi de sordi... e manifesti già stampati. «Malafronte sindaco»! Lu Comune è scotu, e iddhu già se candida. | Guarda qui: sacchi di soldi... e manifesti già stampati. «Malafronte sindaco»! Il Comune è sciolto, e lui già si candida. | Poche parole, pause, ride delle cose gravi |
-| `c4_02_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Da noi le cose sciolte si rapprendono. Come il gelato rimesso in frigo. | — | Asciutto; ironico solo quando è a disagio |
-| `c4_02_04_mesciu_ninu` | Mesciu Ninu | Gallipoli | Scrascia è fusciutu versu Otrantu. Ninetta te spetta a lu castellu, a l'alba. | Scrascia è scappato verso Otranto. Ninetta ti aspetta al castello, all'alba. | Poche parole, pause, ride delle cose gravi |
+| `c4_02_01_mesciu_ninu` | Mesciu Ninu | Gallipoli | Trent'anni fa a Portu Sarvaggiu sbarcavanu sigarette. Moi sbàrcanu le elezioni. | Trent'anni fa a Porto Selvaggio sbarcavano sigarette. Ora sbarcano le elezioni. | Poche parole, pause, ride delle cose gravi |
+| `c4_02_02_mesciu_ninu` | Mesciu Ninu | Gallipoli | Quistu ete lu camioncinu de zìuta? Quiddhu senza la quarta? | Questo è il camioncino di tuo zio? Quello senza la quarta? | Poche parole, pause, ride delle cose gravi |
+| `c4_02_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Lo conosce? | — | Asciutto; ironico solo quando è a disagio |
+| `c4_02_04_mesciu_ninu` | Mesciu Ninu | Gallipoli | Ci l'aggiu vindutu iu, a zìuta. Era già senza la quarta. | Gliel'ho venduto io, a tuo zio. Era già senza la quarta. | Poche parole, pause, ride delle cose gravi |
+| `c4_02_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ovviamente. | — | Asciutto; ironico solo quando è a disagio |
+| `c4_02_06_mesciu_ninu` | Mesciu Ninu | Gallipoli | Sìrata guidava cussì. Cu na manu. L'atra fore de lu finestrinu. | Tuo padre guidava così. Con una mano. L'altra fuori dal finestrino. | Guarda fuori, piano |
+| `c4_02_07_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E di cosa parlavate? | — | Asciutto; ironico solo quando è a disagio |
+| `c4_02_08_mesciu_ninu` | Mesciu Ninu | Gallipoli | Iddhu cuntava le stelle. Dicìa ca a Turinu nu se vìdenu. Tenìa ragione? | Lui contava le stelle. Diceva che a Torino non si vedono. Aveva ragione? | Poche parole, pause, ride delle cose gravi |
+| `c4_02_09_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Aveva ragione. | — | Asciutto; ironico solo quando è a disagio |
+| `c4_02_10_mesciu_ninu` | Mesciu Ninu | Gallipoli | Varda quai: sacchi de sordi. E manifesti già stampati. «Malafronte sindaco». | Guarda qua: sacchi di soldi. E manifesti già stampati. «Malafronte sindaco». | Poche parole, pause, ride delle cose gravi |
+| `c4_02_11_mesciu_ninu` | Mesciu Ninu | Gallipoli | Lu Comune è scotu, e iddhu già se candida. | Il Comune è sciolto, e lui già si candida. | Poche parole, pause, ride delle cose gravi |
+| `c4_02_12_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Da noi le cose sciolte si rapprendono. Come il gelato rimesso in frigo. | — | Asciutto; ironico solo quando è a disagio |
+| `c4_02_13_mesciu_ninu` | Mesciu Ninu | Gallipoli | Lu gelatu. Pascali avìa dittu la stessa cosa. | Il gelato. Pasquale avrebbe detto la stessa cosa. | Ride, poi no |
+| `c4_02_14_mesciu_ninu` | Mesciu Ninu | Gallipoli | Scrascia è fusciutu versu Otrantu. Ninetta te spetta a lu castellu, a l'alba. | Scrascia è scappato verso Otranto. Ninetta ti aspetta al castello, all'alba. | Poche parole, pause, ride delle cose gravi |
+| `c4_02_15_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Lei viene? | — | Asciutto; ironico solo quando è a disagio |
+| `c4_02_16_mesciu_ninu` | Mesciu Ninu | Gallipoli | Iu a st'ura dormu. Settantott'anni, vagnone. Nu suntu de ferru. | Io a quest'ora dormo. Settantotto anni, ragazzo. Non sono di ferro. | Poche parole, pause, ride delle cose gravi |
 
 ### Capitolo 5 — Otranto, Castro e la litoranea
 
@@ -355,10 +509,16 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c5_01_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Qui sorge il primo sole d'Italia. E qui Scrascia imbarca le sue carte, per farle sparire oltre il canale. | — | Rapida, pratica, impaziente |
-| `c5_01_02_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Hai tre minuti. Il traghetto non aspetta nessuno, nemmeno i delinquenti. | — | Rapida, pratica, impaziente |
-| `c5_01_03_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Nel bagagliaio c'è solo metà delle carte. Il resto, dicono, è alla Zinzulusa. | — | Rapida, pratica, impaziente |
-| `c5_01_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | In una grotta. Ma certo. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01_01_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Qui sorge il primo sole d'Italia. Ed è il primo posto da cui Scrascia imbarca le carte, per farle sparire oltre il canale. | — | Rapida, pratica, impaziente |
+| `c5_01_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Hai dormito? | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01_03_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Due ore. In macchina. Abbracciata a un registratore. | — | Rapida, pratica, impaziente |
+| `c5_01_04_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Hai tre minuti. Il traghetto non aspetta nessuno. Nemmeno i delinquenti. Che pagano in anticipo. | — | Rapida, pratica, impaziente |
+| `c5_01_05_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Nel bagagliaio c'è solo metà delle carte. E una borsa frigo. | — | Rapida, pratica, impaziente |
+| `c5_01_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Cosa c'è nella borsa frigo? | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01_07_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Pasticciotti. Senza zucchero. | — | Rapida, pratica, impaziente |
+| `c5_01_08_uccio` | Uccio | Italiano di Torino, scappa il galatinese | ...Si era portato la merenda. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01_09_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | L'altra metà delle carte, dicono, è alla Zinzulusa. | — | Rapida, pratica, impaziente |
+| `c5_01_10_uccio` | Uccio | Italiano di Torino, scappa il galatinese | In una grotta. Ma certo. Dove, se no. | — | Asciutto; ironico solo quando è a disagio |
 
 #### `c5_01b_castro_covo` — *Il libro dei favori* (*Lu libru de li piaciri*)
 
@@ -366,11 +526,24 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c5_01b_01_mesciu_ninu` | Mesciu Ninu | Gallipoli | A la Zinzulusa Scrascia tene la cascia cchiùi mpurtante: lu libru de li piacìri. Ci li deve quarcosa, sta scrittu addài intra. | Alla Zinzulusa Scrascia tiene la cassa più importante: il libro dei favori. Chi gli deve qualcosa, è scritto lì dentro. | Poche parole, pause, ride delle cose gravi |
-| `c5_01b_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Andiamo a leggere chi siamo. | — | Asciutto; ironico solo quando è a disagio |
-| `c5_01b_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | C'è tutto il Salento. Sindaci, assessori, baristi, un vescovo in pensione... Zio Cosimo, per le luminarie. Gino, per i virtualini. | — | Asciutto; ironico solo quando è a disagio |
-| `c5_01b_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E c'è anche il mio nome. «Uccio De Paolis: debito dello zio cancellato. Fedeltà: da verificare.» | — | Asciutto; ironico solo quando è a disagio |
-| `c5_01b_05_mesciu_ninu` | Mesciu Ninu | Gallipoli | Stamu tutti intra a lu libru, vagnone. Lu fattu è ci se ne ole scire. | Stiamo tutti dentro il libro, ragazzo. Il punto è chi ne vuole uscire. | Poche parole, pause, ride delle cose gravi |
+| `c5_01b_01_mesciu_ninu` | Mesciu Ninu | Gallipoli | Vagnone. Aggiu durmitu doi ure e suntu vinutu. Pe' tie. | Ragazzo. Ho dormito due ore e sono venuto. Per te. | Poche parole, pause, ride delle cose gravi |
+| `c5_01b_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Grazie. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01b_03_mesciu_ninu` | Mesciu Ninu | Gallipoli | Pe' tie e pe' lu libru. A la Zinzulusa Scrascia tene la cascia cchiùi mpurtante: lu libru de li piacìri. | Per te e per il libro. Alla Zinzulusa Scrascia tiene la cassa più importante: il libro dei favori. | Poche parole, pause, ride delle cose gravi |
+| `c5_01b_04_mesciu_ninu` | Mesciu Ninu | Gallipoli | Ci li deve quarcosa, sta scrittu addài intra. | Chi gli deve qualcosa, è scritto lì dentro. | Poche parole, pause, ride delle cose gravi |
+| `c5_01b_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Andiamo a leggere chi siamo. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01b_06_mesciu_ninu` | Mesciu Ninu | Gallipoli | Lu sai pecché se chiama Zinzulusa? Pe' li zinzuli, li stracci. Le petre pèndenu comu stracci. | Lo sai perché si chiama Zinzulusa? Per gli zinzuli, gli stracci. Le pietre pendono come stracci. | Poche parole, pause, ride delle cose gravi |
+| `c5_01b_07_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Lei sa tutto. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01b_08_mesciu_ninu` | Mesciu Ninu | Gallipoli | Aggiu ammucciatu sigarette intra a tutte le grotte de lu Capu. Le canùsciu meju de li speleologi. | Ho nascosto sigarette in tutte le grotte del Capo. Le conosco meglio degli speleologi. | Fiero |
+| `c5_01b_09_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E la finanza? | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01b_10_mesciu_ninu` | Mesciu Ninu | Gallipoli | La finanza stìa a lu bar. Era cchiùi comudu pe' tutti. | La finanza stava al bar. Era più comodo per tutti. | Poche parole, pause, ride delle cose gravi |
+| `c5_01b_11_uccio` | Uccio | Italiano di Torino, scappa il galatinese | C'è tutto il Salento. Sindaci, assessori, baristi, un vescovo in pensione... | — | Sfoglia, sempre più piano |
+| `c5_01b_12_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Gino. «Virtualini». Lo sapevo. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01b_13_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio Cosimo. «Luminarie: quindici anni, mai un ritardo». | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01b_14_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E c'è il mio nome. «Uccio De Paolis: debito dello zio cancellato. Fedeltà: da verificare». | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01b_15_mesciu_ninu` | Mesciu Ninu | Gallipoli | Stamu tutti intra a lu libru, vagnone. Puru iu. Pagina dodici. | Siamo tutti dentro il libro, ragazzo. Anche io. Pagina dodici. | Dopo una pausa |
+| `c5_01b_16_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Cosa c'è scritto? | — | Asciutto; ironico solo quando è a disagio |
+| `c5_01b_17_mesciu_ninu` | Mesciu Ninu | Gallipoli | «Pescatore. Innocuo.» M'à offisu cchiùi quistu ca tuttu lu restu. | «Pescatore. Innocuo.» Mi ha offeso più questo che tutto il resto. | Offeso davvero |
+| `c5_01b_18_mesciu_ninu` | Mesciu Ninu | Gallipoli | Lu fattu nu ete ci ce stae intra. Ete ci se ne ole scire. | Il punto non è chi ci sta dentro. È chi ne vuole uscire. | Poche parole, pause, ride delle cose gravi |
 
 #### `c5_02_litoranea` — *La litoranea* (*La strata de lu mare*)
 
@@ -378,9 +551,22 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c5_02_01_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio, nel libro di Scrascia ci sei anche tu. Se lo consegno alla commissaria, finisci nei guai. | — | Asciutto; ironico solo quando è a disagio |
-| `c5_02_02_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Trent'anni aggiu pacatu e statu zittu, Uccio. Sìrata disse no e se ne scìu. Tie dillu, e resta. | Trent'anni ho pagato e sono stato zitto, Uccio. Tuo padre disse no e se ne andò. Tu dillo, e resta. | Al telefono. Caldo, minimizza, svia sul cibo |
-| `c5_02_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | La commissaria è a Leuca, a un convegno sulla legalità. Con buffet. Ci vado. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_02_01_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio, nel libro ci sei anche tu. Quindici anni di luminarie. Se lo porto alla commissaria, finisci nei guai. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_02_02_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | ...Ài mangiatu? | ...Hai mangiato? | Al telefono. Lunga pausa |
+| `c5_02_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_02_04_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Aggiu fattu na teglia de pasticciotti. Te la mandu a Leuca? | Ho fatto una teglia di pasticciotti. Te la mando a Leuca? | Al telefono. Caldo, minimizza, svia sul cibo |
+| `c5_02_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio. Il libro. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_02_06_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Trent'anni aggiu pacatu e statu zittu, Uccio. Sìrata disse no e se ne scìu. | Trent'anni ho pagato e sono stato zitto, Uccio. Tuo padre disse no e se ne andò. | Al telefono. Finalmente serio |
+| `c5_02_07_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Tie dillu. E resta. | Tu dillo. E resta. | Al telefono. Caldo, minimizza, svia sul cibo |
+| `c5_02_08_uccio` | Uccio | Italiano di Torino, scappa il galatinese | La commissaria è a Leuca, a un convegno sulla legalità. Con buffet. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_02_09_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Cu buffet? E ci li face li dolci? | Con buffet? E chi li fa i dolci? | Al telefono. Subito professionale |
+| `c5_02_10_uccio` | Uccio | Italiano di Torino, scappa il galatinese | ...Non lo so, zio. | — | Asciutto; ironico solo quando è a disagio |
+| `c5_02_11_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Dopu li portu iu. Mo' fusci. | Dopo li porto io. Adesso corri. | Al telefono. Caldo, minimizza, svia sul cibo |
+| `c5_02_12_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Uccio, sei in diretta. Cioè, non tu. Io. Racconto la tua corsa sulla litoranea. | — | Al telefono, eccitata |
+| `c5_02_13_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Non dire dove sono! | — | Asciutto; ironico solo quando è a disagio |
+| `c5_02_14_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Ho detto «un ragazzo coraggioso, zona Tricase». Poi ho messo un pezzo di musica. | — | Al telefono. Rapida, pratica, impaziente |
+| `c5_02_15_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ninetta! Sto andando a Tricase! | — | Asciutto; ironico solo quando è a disagio |
+| `c5_02_16_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | ...Ah. Allora corri. | — | Al telefono. Rapida, pratica, impaziente |
 
 ### Capitolo 6 — Santa Maria di Leuca e Galatina
 
@@ -390,13 +576,27 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c6_01_01_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Uccio, Scrascia è salito al faro. Ha un elicottero prenotato e un discorso pronto. | — | Al telefono. Rapida, pratica, impaziente |
-| `c6_01_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | La fine della terra. Mi sembra il posto giusto per finire anche lui. | — | Asciutto; ironico solo quando è a disagio |
-| `c6_01_03_ottavio_scrascia` | Ottavio Scrascia | Lecce | Uccio De Paolis. Lu fiju de Pascali, ca disse no e scìu a fatiare pe' li piemontesi. | Uccio De Paolis. Il figlio di Pasquale, che disse no e andò a lavorare per i piemontesi. | Cortese, caldo; più è pericoloso più parla piano |
-| `c6_01_04_ottavio_scrascia` | Ottavio Scrascia | Lecce | Cce criti? Ièu aggiu datu a stu Salentu fatìa, feste, luci, turisti. Senza de mie, quai ete sulu petra e vecchi. | Che credi? Io ho dato a questo Salento lavoro, feste, luci, turisti. Senza di me, qui c'è solo pietra e vecchi. | Cortese, caldo; più è pericoloso più parla piano |
-| `c6_01_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ci hai dato le luci, Scrascia. Ma le hai fatte pagare a chi stava al buio. | — | Asciutto; ironico solo quando è a disagio |
-| `c6_01_06_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | È finita. La commissaria ha il libro dei favori, la Procura tutto il resto. | — | Rapida, pratica, impaziente |
-| `c6_01_07_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E tuo zio si è presentato in Procura da solo, con un vassoio di pasticciotti per tutti. | — | Rapida, pratica, impaziente |
+| `c6_01_01_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Uccio, Scrascia è salito al faro. Ha un elicottero prenotato per le sette e un discorso pronto. | — | Al telefono. Rapida, pratica, impaziente |
+| `c6_01_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Un discorso? | — | Asciutto; ironico solo quando è a disagio |
+| `c6_01_03_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | L'ha mandato alle redazioni. Due pagine. Si intitola «Il Salento che ho amato». | — | Al telefono. Rapida, pratica, impaziente |
+| `c6_01_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Lo leggo dopo. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_01_05_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Io l'ho letto. Quattro errori di grammatica e nessun nome. | — | Al telefono. Rapida, pratica, impaziente |
+| `c6_01_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | La fine della terra. Mi sembra il posto giusto. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_01_07_ottavio_scrascia` | Ottavio Scrascia | Lecce | Uccio De Paolis. Lu fiju de Pascali, ca disse no e scìu a fatiare pe' li piemontesi. | Uccio De Paolis. Il figlio di Pasquale, che disse no e andò a lavorare per i piemontesi. | Seduto, giacca sulle spalle, calmo |
+| `c6_01_08_ottavio_scrascia` | Ottavio Scrascia | Lecce | Assèttate. L'elicotteru ritarda. Ete de na ditta de Brindisi. | Siediti. L'elicottero ritarda. È di una ditta di Brindisi. | Sinceramente seccato |
+| `c6_01_09_ottavio_scrascia` | Ottavio Scrascia | Lecce | Ce criti, ca suntu nu mostru? Ieu aggiu datu a stu Salentu fatìa, feste, luci, turisti. | Cosa credi, che sia un mostro? Io ho dato a questo Salento lavoro, feste, luci, turisti. | Cortese, caldo; più è pericoloso più parla piano |
+| `c6_01_10_ottavio_scrascia` | Ottavio Scrascia | Lecce | Senza de mie, quai ete sulu petra, vecchi e treni ca nu rrìvanu. | Senza di me, qui ci sono solo pietre, vecchi e treni che non arrivano. | Cortese, caldo; più è pericoloso più parla piano |
+| `c6_01_11_ottavio_scrascia` | Ottavio Scrascia | Lecce | Tie a Turinu ce ài fattu? Call center. Pe' na ditta ca mo' sta in Albania. Ieu almenu li sordi li tegnu quai. | Tu a Torino cos'hai fatto? Call center. Per una ditta che adesso sta in Albania. Io almeno i soldi li tengo qui. | Sale di tono, per la prima volta |
+| `c6_01_12_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Ci hai dato le luci, Scrascia. Ma le hai fatte pagare a chi stava al buio. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_01_13_ottavio_scrascia` | Ottavio Scrascia | Lecce | ...Bella. Te l'à scritta la carusa de la radio? | ...Bella. Te l'ha scritta la ragazza della radio? | Cortese, caldo; più è pericoloso più parla piano |
+| `c6_01_14_uccio` | Uccio | Italiano di Torino, scappa il galatinese | No. Me l'ha detta mia nonna. In dialetto suonava meglio. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_01_15_ottavio_scrascia` | Ottavio Scrascia | Lecce | Peccatu. Unu comu tie me servìa. | Peccato. Uno come te mi serviva. | Si alza, piano |
+| `c6_01_16_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | È finita. La commissaria ha il libro dei favori. La Procura tutto il resto. | — | Rapida, pratica, impaziente |
+| `c6_01_17_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E lo zio? | — | Asciutto; ironico solo quando è a disagio |
+| `c6_01_18_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Tuo zio si è presentato in Procura da solo. Con un vassoio di pasticciotti. | — | Rapida, pratica, impaziente |
+| `c6_01_19_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Ha confessato quindici anni di luminarie. Poi ha chiesto al magistrato se li voleva caldi. | — | Rapida, pratica, impaziente |
+| `c6_01_20_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E il magistrato? | — | Asciutto; ironico solo quando è a disagio |
+| `c6_01_21_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Li ha presi caldi. | — | Rapida, pratica, impaziente |
 
 #### `c6_02_san_paolo` — *Il 29 di giugno* (*Lu vintinove de giugnu*)
 
@@ -404,13 +604,22 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c6_02_01_padre_vito` | Padre Vito | Italiano colto, cadenza salentina | Quest'anno le luminarie le hanno montate i ragazzi del paese. Storte, ma non le ha pagate nessuno. | — | Ironia secca, prudente, mai predica |
-| `c6_02_02_nonna_tetta` | Nonna Tetta | Galatina | Vidi, Uccio? Lu paese ntieru balla. Comu quannu era piccinna. | Vedi, Uccio? Il paese intero balla. Come quando ero piccola. | Lenta, ordini brevi, ricordi come risposte |
-| `c6_02_03_zio_cosimo` | Zio Cosimo | Galatina | Pasticciotti gratis stasira. Lu cuntributu pe' la festa lu dau iu, e lu dau cuntentu. | Pasticciotti gratis stasera. Il contributo per la festa lo do io, e lo do contento. | Caldo, minimizza, svia sul cibo |
-| `c6_02_04_mesciu_ninu` | Mesciu Ninu | Gallipoli | Sìrata se ne fusciu pe' dire no. Tie l'ài dittu restandu. È cchiùi difficile. | Tuo padre è scappato per dire no. Tu l'hai detto restando. È più difficile. | Poche parole, pause, ride delle cose gravi |
-| `c6_02_05_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Radio Grecìa in diretta dalla festa di San Paolo. Stasera nessuno vende biglietti. | — | Rapida, pratica, impaziente |
-| `c6_02_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Papà... sono a casa. | — | Asciutto; ironico solo quando è a disagio |
-| `c6_02_07_padre_vito` | Padre Vito | Italiano colto, cadenza salentina | San Paolo guariva dal morso della taranta. Il veleno di oggi è più lento: si chiama «tanto lo fanno tutti». Buona festa, figli miei. | — | Ironia secca, prudente, mai predica |
+| `c6_02_01_padre_vito` | Padre Vito | Italiano colto, cadenza salentina | Quest'anno le luminarie le hanno montate i ragazzi del paese. Storte. Una dice «BUONA FESA». | — | Guarda in alto, divertito |
+| `c6_02_02_padre_vito` | Padre Vito | Italiano colto, cadenza salentina | Ma non le ha pagate nessuno. È il primo miracolo di San Paolo da anni. | — | Ironia secca, prudente, mai predica |
+| `c6_02_03_padre_vito` | Padre Vito | Italiano colto, cadenza salentina | Il secondo è che sei venuto in chiesa. | — | Ironia secca, prudente, mai predica |
+| `c6_02_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Sono venuto per la festa, padre. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_02_05_padre_vito` | Padre Vito | Italiano colto, cadenza salentina | Lo so. Ma mi piace raccontarla così. | — | Ironia secca, prudente, mai predica |
+| `c6_02_06_nonna_tetta` | Nonna Tetta | Galatina | Vidi, Uccio? Lu paese ntieru balla. Comu quannu era piccinna. | Vedi, Uccio? Il paese intero balla. Come quando ero piccola. | Lenta, ordini brevi, ricordi come risposte |
+| `c6_02_07_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E tu non balli, nonna? | — | Asciutto; ironico solo quando è a disagio |
+| `c6_02_08_nonna_tetta` | Nonna Tetta | Galatina | Iu? Tegnu novant'anni. ...Dàmme la manu, sù. | Io? Ho novant'anni. ...Dammi la mano, su. | Prima seccata, poi gli tende la mano |
+| `c6_02_09_zio_cosimo` | Zio Cosimo | Galatina | Pasticciotti aggratis stasira! Lu cuntributu pe' la festa lu dau iu, e lu dau cuntentu! | Pasticciotti gratis stasera! Il contributo per la festa lo do io, e lo do contento! | A tutta la piazza |
+| `c6_02_10_gino` | Gino | Galatina | Uccio! Allora? Quantu stai? Na simana? | Uccio! Allora? Quanto resti? Una settimana? | Forte, allegro, una frase vera di passaggio |
+| `c6_02_11_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Vediamo, Gino. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_02_12_gino` | Gino | Galatina | «Vediamo». Quistu ete già nu sì. | «Vediamo». Questo è già un sì. | Lo abbraccia |
+| `c6_02_13_mesciu_ninu` | Mesciu Ninu | Gallipoli | Sìrata se ne fusciu pe' dire no. Tie l'ài dittu restandu. Ete cchiùi difficile. | Tuo padre scappò per dire no. Tu l'hai detto restando. È più difficile. | Poche parole, pause, ride delle cose gravi |
+| `c6_02_14_ninetta` | Ninetta (alla radio) | Italiano veloce (radio), qualche parola griko | Radio Grecìa in diretta dalla festa di San Paolo. Stasera siamo in quattrocento. Senza la casa di riposo: la casa di riposo è in piazza. | — | Rapida, pratica, impaziente |
+| `c6_02_15_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Papà... sono a casa. | — | Tra sé, piano |
+| `c6_02_16_padre_vito` | Padre Vito | Italiano colto, cadenza salentina | San Paolo guariva dal morso della taranta. Il veleno di oggi è più lento: si chiama «tanto lo fanno tutti». Buona festa, figli miei. | — | Ironia secca, prudente, mai predica |
 
 #### `c6_03_nuovo_inizio` — *Il giorno dopo* (*Lu giurnu doppu*)
 
@@ -419,12 +628,26 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
 | `c6_03_01_nonna_tetta` | Nonna Tetta | Galatina | Uccio, la commissaria se ne vae a dicembre. Poi se vota n'atra fiata. | Uccio, la commissaria se ne va a dicembre. Poi si vota un'altra volta. | Lenta, ordini brevi, ricordi come risposte |
-| `c6_03_02_nonna_tetta` | Nonna Tetta | Galatina | Pija la Vespetta e fatte nu giru. Vidi quai: quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' vindere. | Prendi la Vespetta e fatti un giro. Guarda qui: questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo. | Lenta, ordini brevi, ricordi come risposte |
-| `c6_03_03_radio_grecia` | Radio Grecìa | Italiano (speaker) | Ultim'ora: depositata la prima lista per le elezioni di Galatina. Capolista: Ottavio Scrascia junior. Programma: «Luci per tutti». | — | Tono da notiziario |
-| `c6_03_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Certo. Il ragno cade e la ragnatela si candida. | — | Asciutto; ironico solo quando è a disagio |
-| `c6_03_05_zio_cosimo` | Zio Cosimo | Galatina | Vidi la vetrina nova? L'aggiu pacata cu li sordi de lu cuntributu ca nu aggiu pacatu. | Vedi la vetrina nuova? L'ho pagata coi soldi del contributo che non ho pagato. | Caldo, minimizza, svia sul cibo |
-| `c6_03_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino: resistono alla Xylella. Ci vorranno vent'anni. | — | Asciutto; ironico solo quando è a disagio |
-| `c6_03_07_zio_cosimo` | Zio Cosimo | Galatina | Vint'anni? Allora te tocca cu resti. | Vent'anni? Allora ti tocca restare. | Caldo, minimizza, svia sul cibo |
+| `c6_03_02_nonna_tetta` | Nonna Tetta | Galatina | E tie? Resti o fusci? | E tu? Resti o scappi? | Lenta, ordini brevi, ricordi come risposte |
+| `c6_03_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Non lo so ancora, nonna. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_03_04_nonna_tetta` | Nonna Tetta | Galatina | Nu lu sape mai ciuvieddhri. | Non lo sa mai nessuno. | Lo guarda, quasi sorride |
+| `c6_03_05_nonna_tetta` | Nonna Tetta | Galatina | Pija la Vespetta e fatte nu giru. Quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' lu vindere. | Prendi la Vespetta e fatti un giro. Questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo. | Lenta, ordini brevi, ricordi come risposte |
+| `c6_03_06_radio_grecia` | Radio Grecìa | Italiano (speaker) | Ultim'ora: depositata la prima lista per le elezioni di Galatina. Capolista: Ottavio Scrascia junior, ventitré anni. | — | Tono da notiziario |
+| `c6_03_07_radio_grecia` | Radio Grecìa | Italiano (speaker) | Programma: «Luci per tutti». Il candidato promette luminarie gratis. Pagano gli altri. | — | Tono da notiziario |
+| `c6_03_08_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Certo. Il ragno cade e la ragnatela si candida. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_03_09_gino` | Gino (al telefono) | Galatina | Uccio! Lu sai? Scrascia junior m'à offertu nu postu da assessore a lu turismu! | Uccio! Lo sai? Scrascia junior mi ha offerto un posto da assessore al turismo! | Al telefono, agitatissimo |
+| `c6_03_10_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E tu? | — | Asciutto; ironico solo quando è a disagio |
+| `c6_03_11_gino` | Gino (al telefono) | Galatina | Aggiu dittu no. | Ho detto no. | Al telefono. Forte, allegro, una frase vera di passaggio |
+| `c6_03_12_gino` | Gino (al telefono) | Galatina | Aggiu dittu no, Uccio! Ce m'ài cumbinatu? Me sta faci diventare onestu! | Ho detto no, Uccio! Che mi hai combinato? Mi stai facendo diventare onesto! | Al telefono. Disperato e fiero |
+| `c6_03_13_zio_cosimo` | Zio Cosimo | Galatina | Vidi la vetrina nova? L'aggiu pacata cu li sordi de lu cuntributu ca nu aggiu pacatu. | Vedi la vetrina nuova? L'ho pagata coi soldi del contributo che non ho pagato. | Orgoglioso, la lucida con la manica |
+| `c6_03_14_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Niente vento, quest'anno? | — | Asciutto; ironico solo quando è a disagio |
+| `c6_03_15_zio_cosimo` | Zio Cosimo | Galatina | Lu ventu? Lu ventu sta in Procura. | Il vento? Il vento è in Procura. | Caldo, minimizza, svia sul cibo |
+| `c6_03_16_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino. Resistono alla Xylella. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_03_17_zio_cosimo` | Zio Cosimo | Galatina | E quantu ci òlenu pe' l'ulive? | E quanto ci vuole per le olive? | Caldo, minimizza, svia sul cibo |
+| `c6_03_18_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Vent'anni. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_03_19_zio_cosimo` | Zio Cosimo | Galatina | Vint'anni? ...Allora te tocca cu resti. | Vent'anni? ...Allora ti tocca restare. | Pausa, poi lo dice come una cosa da niente |
+| `c6_03_20_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mi sa di sì. | — | Asciutto; ironico solo quando è a disagio |
+| `c6_03_21_zio_cosimo` | Zio Cosimo | Galatina | Ài mangiatu? | Hai mangiato? | Ultima battuta del gioco. Felice |
 
 ---
 
@@ -549,7 +772,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `s_gino_01_debiti_01_gino` | Gino | Galatina | Uccio! Oh, ancora nu te cridu ca sinti turnatu! Me servi na manu gruessa. | Uccio! Oh, ancora non ci credo che sei tornato! Mi serve una mano grossa. | Forte, allegro, una frase vera di passaggio |
 | `s_gino_01_debiti_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Gino, lu caffè è bbuenu comu na fiata, ma tie tieni na faccia bianca. Ce è successu? | Gino, il caffè è buono come una volta, ma tu hai una faccia bianca. Cosa è successo? | Asciutto; ironico solo quando è a disagio |
 | `s_gino_01_debiti_03_gino` | Gino | Galatina | Aggiu fattu lu fessu ai virtualini de la Sala Slot... e quiddhi de Scrascia me tènenu le cambiali de lu bar. Cu nu pacu stasira, me chiùdene. | Ho fatto lo stupido ai virtualini della Sala Slot... e quelli di Scrascia tengono le cambiali del bar. Se non pago stasera, mi chiudono. | Forte, allegro, una frase vera di passaggio |
-| `s_gino_01_debiti_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Stai tranquillu. Vau iu a parlare cu quiddhi signori. | Stai tranquillo. Vado io a parlare con quei signori. | Asciutto; ironico solo quando è a disagio |
+| `s_gino_01_debiti_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Stai tranquillu. Vau iu a cuntare cu quiddhi signori. | Stai tranquillo. Vado io a parlare con quei signori. | Asciutto; ironico solo quando è a disagio |
 | `s_gino_01_debiti_05_esattore` | Esattore | Lecce | Ancora tie? Cce criti, ca li debiti te lu barista se cancellanu a chiacchiere? | Ancora tu? Che credi, che i debiti del barista si cancellano a chiacchiere? | Falsa educazione, commenta i danni come il meteo |
 | `s_gino_01_debiti_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Li virtualini vosci suntu truccati. Damme le cambiali de Gino e spicciamula quai. | I vostri virtualini sono truccati. Dammi le cambiali di Gino e finiamola qui. | Asciutto; ironico solo quando è a disagio |
 | `s_gino_01_debiti_07_esattore` | Esattore | Lecce | Carusi, fàteli vidire comu se paca cquài! | Ragazzi, fategli vedere come si paga qui! | Falsa educazione, commenta i danni come il meteo |
@@ -570,7 +793,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
 | `s_greco_01_soffiata_01_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Uccio, fermate nu minutu. Conoscìa a sìrata: era n'omu d'onore. E iu nu me la sentu cchiùi de stare a guardare. | Uccio, fermati un minuto. Conoscevo tuo padre: era un uomo d'onore. E io non me la sento più di stare a guardare. | Calmo, stanco, onesto |
-| `s_greco_01_soffiata_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Maresciallu Greco? Se ve videnu parlare cu mie... | Maresciallo Greco? Se vi vedono parlare con me... | Asciutto; ironico solo quando è a disagio |
+| `s_greco_01_soffiata_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Maresciallu Greco? Se ve videnu cuntare cu mie... | Maresciallo Greco? Se vi vedono parlare con me... | Asciutto; ironico solo quando è a disagio |
 | `s_greco_01_soffiata_03_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | L'avvocatu Carrozzo me blocca ogni carta in procura. Ma stasira a Curiànu, sutta lu Castellu de' Monti, passa lu currieri de Scrascia cu le bustarelle pe' li permessi de Portu Sarvaggiu. | L'avvocato Carrozzo mi blocca ogni pratica in procura. Ma stasera a Corigliano, sotto il Castello de' Monti, passa il corriere di Scrascia con le tangenti per i permessi di Porto Selvaggio. | Calmo, stanco, onesto |
 | `s_greco_01_soffiata_04_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Fermalu prima ca sparisce e portame la cartella quai a la Villetta. Iu nu sacciu nienti. | Fermalo prima che sparisca e portami la cartella qui alla Villetta. Io non so niente. | Calmo, stanco, onesto |
 | `s_greco_01_soffiata_05_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Quai intra nc'ete pure la firma de l'ingegneri Marra, quiddu ca sta disegna lu resort abusivu! | Qui dentro c'è anche la firma dell'ingegner Marra, quello che sta progettando il resort abusivo! | Calmo, stanco, onesto |
@@ -638,7 +861,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `s_marra_02_tradimento_01_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Uccio! L'ingegneri Marra m'à chiamatu disperatu: ole testimoniare contru Scrascia, ma li sicari l'ànu bluccatu a lu portu de Otrantu! | Uccio! L'ingegner Marra mi ha chiamato disperato: vuole testimoniare contro Scrascia, ma i sicari l'hanno bloccato al porto di Otranto! | Calmo, stanco, onesto |
 | `s_marra_02_tradimento_02_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Corri a lu portu, salvalu vivu e portalu quai sutta lu Castellu! Ci more, perdimu lu testimone chiave. | Corri al porto, salvalo vivo e portalo qui sotto il Castello! Se muore, perdiamo il testimone chiave. | Calmo, stanco, onesto |
 | `s_marra_02_tradimento_03_ing_marra` | Ing. Marra | — | Grazie al cielo! Scrascia è impazzito, voleva buttarmi a mare! Portami subito dal Maresciallo, firmo tutto! | — | — |
-| `s_marra_02_tradimento_04_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Ecculu quai! Ingegneri, sta sera dormi a lu sicuru e crai matina parli cu lu giudice. | Eccolo qui! Ingegnere, stasera dormi al sicuro e domani mattina parli col giudice. | Calmo, stanco, onesto |
+| `s_marra_02_tradimento_04_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Ecculu quai! Ingegneri, sta sera dormi a lu sicuru e crai matina cunti cu lu giudice. | Eccolo qui! Ingegnere, stasera dormi al sicuro e domani mattina parli col giudice. | Calmo, stanco, onesto |
 | `s_marra_02_tradimento_05_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Uccio, cu la testimonianza de Marra l'imperu de Scrascia è finitu prima ncora de Lèuche. | Uccio, con la testimonianza di Marra l'impero di Scrascia è finito prima ancora di Leuca. | Calmo, stanco, onesto |
 
 #### `s_melpignano_tamburelli` — *Tamburelli per la Notte* (*Tamburrieddhi*)
@@ -991,6 +1214,8 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 ---
 
+---
+
 ## PARTE 7 — Forme dialettali da confermare
 
 Prima di registrare, controlla queste forme (le altre sono già state riviste; le regole sono nella skill `salento-dialetto`):
@@ -998,8 +1223,11 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Capitolo 1:** *Sùsite!* · *la putéa* («la bottega») · *aggratis* · *te scippa le ricchie* · *Simana ca ene* ·
   *Tieni lu nasu de sìrata* · *se ne sta scìa a pùttane* («va a rotoli») · *sta parla* / *stamu facimu* ·
   *nu à mai bisugnatu* · *se freddà* · *chiantàu* / *nascisti* · *ete toa* · *dò milioni* · *passa te l'ufficiu*
-- **Storia:** *se stutanu* · *piccinna* · *addài intra* · *scotu* («sciolto») · *se ne scìu* / *scìu a fatiare* · *fusciu* ·
-  *Lu libru de li piacìri* · *li piseddhi* · *fàusa* · *ddùma* · *lunedìa* · *nu ccèrcanu* · *Trasìu!* · *n'atra fiata*
+- **Capitoli 2–6:** *Cuntali* · *Spiegali* · *nu la tuccare* · *Ieu tegnu nu core* · *Ce faci cu quiddhe carte?* ·
+  *Aggiu turnatu* · *Megghiu de no* · *nu me ole cchiùi vidire* · *nu nc'è vinutu mancu nu cane* · *n'atru picca* ·
+  *s'à mpazzita* (la crema) · *Iu caccio sulu li rizzi* · *tèniti li tornanti?* · *fore de lu finestrinu* · *avìa dittu* ·
+  *ammucciatu* · *zinzuli* · *pèndenu* · *se ne ole scire* · *Dàmme la manu, sù* · *Me sta faci diventare onestu* ·
+  *se stutanu* · *scotu* («sciolto») · *se ne scìu* / *scìu a fatiare* · *fusciu* / *fusciutu* · *Lu libru de li piacìri* · *n'atra fiata*
 - **Lecce:** per «nessuno» i leccesi dicono *nisciunu* (scelta provvisoria) o *ceddi*?
 - **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* · *tegnu premura* o *tegnu prescia* ·
   i costrutti *sta spara* / *sta rria*

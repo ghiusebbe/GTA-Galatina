@@ -24,11 +24,27 @@
       "lines": [
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "Uccio, Scrascia è salito al faro. Ha un elicottero prenotato e un discorso pronto."
+          "text": "Uccio, Scrascia è salito al faro. Ha un elicottero prenotato per le sette e un discorso pronto."
         },
         {
           "speaker": "Uccio",
-          "text": "La fine della terra. Mi sembra il posto giusto per finire anche lui."
+          "text": "Un discorso?"
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "L'ha mandato alle redazioni. Due pagine. Si intitola «Il Salento che ho amato»."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lo leggo dopo."
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Io l'ho letto. Quattro errori di grammatica e nessun nome."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La fine della terra. Mi sembra il posto giusto."
         }
       ]
     },
@@ -102,16 +118,49 @@
         {
           "speaker": "Ottavio Scrascia",
           "text": "Uccio De Paolis. Lu fiju de Pascali, ca disse no e scìu a fatiare pe' li piemontesi.",
-          "it": "Uccio De Paolis. Il figlio di Pasquale, che disse no e andò a lavorare per i piemontesi."
+          "it": "Uccio De Paolis. Il figlio di Pasquale, che disse no e andò a lavorare per i piemontesi.",
+          "nota": "Seduto, giacca sulle spalle, calmo"
         },
         {
           "speaker": "Ottavio Scrascia",
-          "text": "Cce criti? Ièu aggiu datu a stu Salentu fatìa, feste, luci, turisti. Senza de mie, quai ete sulu petra e vecchi.",
-          "it": "Che credi? Io ho dato a questo Salento lavoro, feste, luci, turisti. Senza di me, qui c'è solo pietra e vecchi."
+          "text": "Assèttate. L'elicotteru ritarda. Ete de na ditta de Brindisi.",
+          "it": "Siediti. L'elicottero ritarda. È di una ditta di Brindisi.",
+          "nota": "Sinceramente seccato"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Ce criti, ca suntu nu mostru? Ieu aggiu datu a stu Salentu fatìa, feste, luci, turisti.",
+          "it": "Cosa credi, che sia un mostro? Io ho dato a questo Salento lavoro, feste, luci, turisti."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Senza de mie, quai ete sulu petra, vecchi e treni ca nu rrìvanu.",
+          "it": "Senza di me, qui ci sono solo pietre, vecchi e treni che non arrivano."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Tie a Turinu ce ài fattu? Call center. Pe' na ditta ca mo' sta in Albania. Ieu almenu li sordi li tegnu quai.",
+          "it": "Tu a Torino cos'hai fatto? Call center. Per una ditta che adesso sta in Albania. Io almeno i soldi li tengo qui.",
+          "nota": "Sale di tono, per la prima volta"
         },
         {
           "speaker": "Uccio",
           "text": "Ci hai dato le luci, Scrascia. Ma le hai fatte pagare a chi stava al buio."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "...Bella. Te l'à scritta la carusa de la radio?",
+          "it": "...Bella. Te l'ha scritta la ragazza della radio?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "No. Me l'ha detta mia nonna. In dialetto suonava meglio."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Peccatu. Unu comu tie me servìa.",
+          "it": "Peccato. Uno come te mi serviva.",
+          "nota": "Si alza, piano"
         }
       ]
     },
@@ -144,11 +193,27 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "È finita. La commissaria ha il libro dei favori, la Procura tutto il resto."
+          "text": "È finita. La commissaria ha il libro dei favori. La Procura tutto il resto."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E lo zio?"
         },
         {
           "speaker": "Ninetta",
-          "text": "E tuo zio si è presentato in Procura da solo, con un vassoio di pasticciotti per tutti."
+          "text": "Tuo zio si è presentato in Procura da solo. Con un vassoio di pasticciotti."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Ha confessato quindici anni di luminarie. Poi ha chiesto al magistrato se li voleva caldi."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E il magistrato?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Li ha presi caldi."
         }
       ]
     }
