@@ -191,11 +191,15 @@ def draw_window(img, cx, y0, y1, hw, shutter_col, open_shutters=False, arched=Fa
     muro = np.median(img.reshape(-1, 3), axis=0)
     if cornice == "intonaco":
         S, S_HI, S_SH = muro * 1.03, np.minimum(muro * 1.08, 1), muro * 0.78
+    elif cornice != "pietra":
+        # fascia dipinta attorno alle finestre (case di mare: gialla o azzurra sulla calce, bianca sul pastello)
+        c = np.array(cornice, dtype=np.float32)
+        S, S_HI, S_SH = c, np.minimum(c * 1.05, 1), c * 0.8
     else:
         S, S_HI, S_SH = STONE, STONE_HI, STONE_SH
     registra(t="finestra", cx=cx, y0=y0, h=y1 - y0, hw=hw, col=shutter_col, aperta=bool(open_shutters),
              arco=bool(arched), grata=bool(grille), timpano=timpano or "",
-             cornice=_rgb(S) if cornice == "intonaco" else "pietra")
+             cornice="pietra" if isinstance(cornice, str) and cornice == "pietra" else _rgb(S))
     # ombra portata leggera sotto davanzale e architrave
     mult_rect(img, cx - hw - 14, y0 - 14, cx + hw + 14, y0 - 4, 0.76)
     mult_rect(img, cx - hw - 12, y1 - 2, cx + hw + 12, y1 + 8, 0.80)
@@ -539,6 +543,10 @@ COLORI = {
     # tinte sbiadite dal sole come sulle case vere (prima giallo, rosa e celeste erano da cartolina ligure)
     "giallo": (0.90, 0.81, 0.62), "rosa": (0.88, 0.79, 0.73), "grigio": (0.80, 0.79, 0.76),
     "celeste": (0.84, 0.86, 0.85),
+    # paesi di mare (Otranto, Gallipoli): calce rifatta ogni anno, più bianca; Lecce: rosa-pesca scrostato
+    "bianco": (0.97, 0.965, 0.95), "pesca": (0.91, 0.77, 0.64),
+    # case color pastello sul lungomare (Santa Maria al Bagno)
+    "verdino": (0.80, 0.85, 0.76), "lilla": (0.84, 0.79, 0.84),
 }
 PERSIANE = {
     "verde": SHUTTER_G, "marrone": SHUTTER_B, "grigio": np.array((0.52, 0.55, 0.54), dtype=np.float32),
@@ -554,8 +562,15 @@ PERSIANE = {
 #            balconi su mensoloni con ringhiera panciuta
 #  bottega - piano terra con due botteghe ad arco
 # degrado: "" tenuta, "tufo" vecchia, "rudere", "strati" (tinte vecchie sfogliate), "muratura" (tufo a vista)
-def _s(tipo, colore, pers, degrado="", timpano="tri", portale="raggiera"):
-    return {"tipo": tipo, "colore": colore, "pers": pers, "degrado": degrado, "timpano": timpano, "portale": portale}
+def _s(tipo, colore, pers, degrado="", timpano="tri", portale="raggiera", zona="", corn=None, balaustra=False,
+       lungo=False, beccatelli=False):
+    """zona: "" ovunque, "lecce" (Lecce, Nardò, Galatone, Copertino, Maglie), "costa" (paesi di mare);
+    corn: colore della fascia dipinta attorno alle finestre (None: pietra o intonaco secondo il tipo)."""
+    return {"tipo": tipo, "colore": colore, "pers": pers, "degrado": degrado, "timpano": timpano, "portale": portale,
+            "zona": zona, "corn": corn, "balaustra": balaustra, "lungo": lungo, "beccatelli": beccatelli}
+
+
+GIALLO_C, AZZURRO_C, BIANCO_C = (0.93, 0.80, 0.45), (0.55, 0.72, 0.84), (0.97, 0.96, 0.94)
 
 
 STILI_STORICI = {
@@ -570,6 +585,32 @@ STILI_STORICI = {
     "s17": _s("bottega", "calce", "verde"), "s18": _s("bottega", "panna", "marrone", "tufo"),
     "s19": _s("bottega", "calce", "bordeaux", "rudere"), "s20": _s("corte", "muratura", "marrone", "muratura"),
     "s21": _s("schiera", "muratura", "verde", "muratura"), "s22": _s("palazzo", "giallo", "azzurro", "rudere", "curvo", "barocco"),
+    # Lecce e i centri del barocco leccese (foto "Streets in Lecce", Wikimedia Commons):
+    #  l1 palazzo in pietra leccese a vista con balconi a balaustra su mensoloni (via Palmieri)
+    #  l2 palazzetto in pietra con balconcino in ferro e portone in legno (via dei Perroni)
+    #  l3 casa rosa-pesca con l'intonaco che cade a strati (via Paladini)
+    #  l4 corte vecchia a pietrame irregolare (dietro San Matteo)
+    #  l5 palazzo a intonaco panna, balaustra e timpani curvi
+    "l1": _s("palazzo", "pietra", "verde", "", "curvo", "barocco", "lecce", balaustra=True),
+    "l2": _s("schiera", "pietra", "marrone", "", zona="lecce", corn="pietra"),
+    "l3": _s("schiera", "pesca", "verde", "strati", zona="lecce"),
+    "l4": _s("corte", "pietrame", "marrone", "muratura", zona="lecce"),
+    "l5": _s("palazzo", "panna", "verde", "tufo", "curvo", "barocco", "lecce", balaustra=True),
+    # paesi di mare (foto di Otranto e Santa Maria al Bagno): calce bianchissima, fasce dipinte attorno alle
+    # finestre, persiane verdi o azzurre, case color pastello sul lungomare con le cornici bianche
+    "c1": _s("schiera", "bianco", "verde", zona="costa", corn=GIALLO_C),
+    "c2": _s("schiera", "bianco", "azzurro", zona="costa", corn=AZZURRO_C),
+    "c3": _s("corte", "bianco", "verde", "tufo", zona="costa"),
+    "c4": _s("palazzo", "bianco", "verde", "", "curvo", "raggiera", "costa"),
+    "c5": _s("schiera", "verdino", "avorio", zona="costa", corn=BIANCO_C),
+    "c6": _s("schiera", "lilla", "verde", "strati", zona="costa", corn=BIANCO_C),
+    "c7": _s("bottega", "bianco", "azzurro", "rudere", zona="costa"),
+    #  l6 palazzo col balcone lungo su tutto il piano nobile (municipio di Maglie, palazzi di via Basilica a Otranto)
+    #  l7 palazzo a calce con la fila di beccatelli sotto il cornicione (Galatone, palazzo marchesale)
+    #  c8 casa a calce con il balcone a balaustra in pietra (Otranto)
+    "l6": _s("palazzo", "pietra", "verde", "", "tri", "barocco", "lecce", lungo=True),
+    "l7": _s("palazzo", "calce", "marrone", "tufo", "tri", "raggiera", "lecce", beccatelli=True),
+    "c8": _s("schiera", "bianco", "verde", zona="costa", corn=BIANCO_C, balaustra=True),
 }
 # id: (colore, tapparelle, telaio)
 STILI_RECENTI = {
@@ -579,7 +620,11 @@ STILI_RECENTI = {
     "r4": ("rosa", (0.90, 0.88, 0.84), (0.92, 0.92, 0.90)),
     "r5": ("grigio", (0.40, 0.41, 0.42), (0.30, 0.31, 0.33)),
     "r6": ("ocra", (0.74, 0.66, 0.52), (0.55, 0.42, 0.30)),
+    "r7": ("bianco", (0.86, 0.86, 0.84), (0.36, 0.55, 0.70)),    # villette al mare: infissi azzurri
+    "r8": ("bianco", (0.55, 0.42, 0.30), (0.92, 0.92, 0.90)),
+    "r9": ("pesca", (0.80, 0.80, 0.78), (0.92, 0.92, 0.90)),
 }
+ZONA_RECENTI = {"r7": "costa", "r8": "costa", "r9": "lecce"}
 
 
 def tinta(colore, rng):
@@ -587,6 +632,8 @@ def tinta(colore, rng):
     def _bg(h, w, r):
         if colore == "muratura":
             return muratura(h, w, r)
+        if colore == "pietrame":
+            return pietrame(h, w, r)
         if colore == "pietra":
             real = load_base("pietra_leccese", h, w)
             return real if real is not None else stone_blocks(h, w, (0.886, 0.745, 0.502), 10, 8, r, 0.06, 0.84)
@@ -672,6 +719,59 @@ def muratura(H, W, rng, alto=17, lungo=34):
     # tufo eroso: alveoli scuri sparsi
     buchi = seamless_noise(H, W, max(2, H // 6), max(2, W // 6), rng) > 0.72
     img[buchi] *= 0.82
+    return np.clip(img, 0, 1)
+
+
+def pietrame(H, W, rng, n=None):
+    """Muro a pietrame irregolare (case rurali e corti vecchie, foto di Lecce): pietre di tufo di misure diverse,
+    più larghe che alte, con la malta grossa in mezzo. Celle di Voronoi schiacciate, ripetibile in orizzontale."""
+    n = n or H * W // 520
+    px = rng.uniform(0, W, n).astype(np.float32)
+    py = rng.uniform(0, H, n).astype(np.float32)
+    tono = rng.uniform(0.86, 1.08, n).astype(np.float32)
+    px3 = np.concatenate([px - W, px, px + W]); py3 = np.concatenate([py, py, py]); t3 = np.concatenate([tono] * 3)
+    d1 = np.empty((H, W), np.float32); d2 = np.empty((H, W), np.float32); idx = np.empty((H, W), np.int32)
+    # contorni deformati da un rumore: pietre tonde e storte, non poligoni
+    wx = (frattale(H, W, rng, 8, 3, 0.5) - 0.5).astype(np.float32) * 14
+    wy = (frattale(H, W, rng, 8, 3, 0.5) - 0.5).astype(np.float32) * 9
+    xs = np.arange(W, dtype=np.float32)
+    for y0 in range(0, H, 32):
+        ys = np.arange(y0, min(H, y0 + 32), dtype=np.float32)
+        X = xs[None, :] + wx[y0:y0 + len(ys)]
+        Y = ys[:, None] + wy[y0:y0 + len(ys)]
+        dx = X[..., None] - px3[None, None, :]
+        dy = (Y[..., None] - py3[None, None, :]) * 1.7               # pietre più larghe che alte
+        d = dx * dx + dy * dy
+        o = np.argpartition(d, 1, axis=2)[..., :2]
+        a = np.take_along_axis(d, o, 2)
+        sw = a[..., 0] > a[..., 1]
+        i0 = np.where(sw, o[..., 1], o[..., 0]); a0 = np.minimum(a[..., 0], a[..., 1]); a1 = np.maximum(a[..., 0], a[..., 1])
+        d1[y0:y0 + len(ys)], d2[y0:y0 + len(ys)], idx[y0:y0 + len(ys)] = np.sqrt(a0), np.sqrt(a1), i0
+    tufo = load_base("tufo", H, W, scale=2)
+    if tufo is None:
+        tufo = np.full((H, W, 3), 0.8, np.float32)
+    img = np.clip(tufo / tufo.reshape(-1, 3).mean(axis=0) * np.array((0.80, 0.72, 0.56), np.float32), 0, 1)
+    # ogni pietra ha il suo colore: tufo giallo, calcare grigio, qualche pietra bruciata dal sole
+    tinte = np.array([(1.0, 1.0, 1.0), (0.93, 0.95, 1.02), (1.04, 0.98, 0.88), (0.88, 0.86, 0.84)], np.float32)
+    t_idx = rng.integers(0, len(tinte), n)
+    img *= (t3[idx][..., None] * tinte[np.concatenate([t_idx] * 3)][idx])
+    bordo = d2 - d1
+    # pietra bombata: luce dall'alto (y cresce verso l'alto nella texture), ombra sotto e verso la malta
+    ys = np.arange(H, dtype=np.float32)[:, None]
+    alto = np.clip((ys - py3[idx]) / 9.0, -1, 1)
+    img *= (0.94 + 0.10 * alto)[..., None]
+    img *= np.clip(0.62 + bordo / 9.0, 0.62, 1.0)[..., None] ** 0.6
+    grana = frattale(H, W, rng, 48, 3, 0.6)                                  # pori e alveoli del tufo
+    img *= (0.93 + 0.14 * grana)[..., None]
+    # colore medio delle pietre riportato al tufo chiaro delle foto (le ombre sopra lo scurivano troppo)
+    img *= np.array((0.80, 0.72, 0.57), np.float32) / img[d2 - d1 >= 4.0].mean(axis=0)
+    # malta grossa e incassata, con granelli
+    malta = bordo < 4.0
+    m = np.array((0.66, 0.62, 0.55), np.float32) * (0.8 + 0.2 * rng.random((int(malta.sum()), 1))).astype(np.float32)
+    img[malta] = m
+    sotto = np.zeros_like(malta); sotto[:-1] = malta[:-1] & ~malta[1:]       # malta subito sotto una pietra: ombra
+    for k in range(3):
+        img[np.roll(sotto, -k, 0)] *= 0.72
     return np.clip(img, 0, 1)
 
 
@@ -824,17 +924,39 @@ def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None, vecchio=Fa
     return img
 
 
-def draw_railing(img, cx, y0, hw, mensoloni=False):
+def draw_railing(img, cx, y0, hw, mensoloni=False, balaustra=False):
     """Ringhiera in ferro dipinta davanti a una portafinestra (balconcino). mensoloni: balcone dei palazzi
-    su tre mensoloni scolpiti in pietra leccese e ringhiera panciuta ("a petto d'oca")."""
-    registra(t="balcone", cx=cx, y0=y0, hw=hw, mensoloni=bool(mensoloni))
+    su tre mensoloni scolpiti in pietra leccese e ringhiera panciuta ("a petto d'oca").
+    balaustra: parapetto in pietra a colonnine (palazzi di Lecce e Nardò)."""
+    spec = dict(t="balcone", cx=cx, y0=y0, hw=hw, mensoloni=bool(mensoloni))
+    if balaustra:
+        spec["balaustra"] = True
+    registra(**spec)
     if mensoloni:
-        for mx in (cx - hw - 6, cx, cx + hw + 6):
+        for mx in np.linspace(cx - hw - 6, cx + hw + 6, max(3, round((2 * hw + 12) / 90) + 1)):
             for k, (w_, h_) in enumerate(((9, 10), (7, 10), (5, 12))):
                 fill_rect(img, mx - w_, y0 - 8 - 10 * k - h_, mx + w_, y0 - 8 - 10 * k, STONE if k % 2 else STONE_HI)
             mult_rect(img, mx - 9, y0 - 46, mx + 9, y0 - 40, 0.75)
     fill_rect(img, cx - hw - 20, y0 - 8, cx + hw + 20, y0, STONE_HI)          # lastra del balconcino
     mult_rect(img, cx - hw - 20, y0 - 16, cx + hw + 20, y0 - 8, 0.72)        # ombra sotto
+    if balaustra:
+        H, W, _ = img.shape
+        xa, xb = int(cx - hw - 20), int(cx + hw + 20)
+        mult_rect(img, xa, y0, xb, y0 + 58, 0.55)                            # ombra dietro le colonnine
+        fill_rect(img, xa, y0, xb, y0 + 7, STONE_SH)                         # zoccolo
+        yy = np.arange(y0 + 7, y0 + 56)
+        prof = 2.0 + 2.6 * np.sin(np.clip((yy - y0 - 7) / 49.0, 0, 1) * np.pi) ** 1.5   # colonnina a vaso
+        for gx in range(xa + 7, xb - 4, 11):
+            for y, r in zip(yy, prof):
+                if 0 <= y < H:
+                    img[y, max(0, int(gx - r)):min(W, int(gx + r) + 1)] = STONE
+                    img[y, max(0, int(gx - r)):max(0, int(gx - r)) + 1] = STONE_HI
+        fill_rect(img, xa - 2, y0 + 56, xb + 2, y0 + 66, STONE_HI)          # corrimano in pietra
+        mult_rect(img, xa - 2, y0 + 56, xb + 2, y0 + 58, 0.8)
+        for x0 in (xa, xb - 6):                                              # pilastrini alle estremità
+            fill_rect(img, x0, y0 + 7, x0 + 6, y0 + 56, STONE)
+        COLATURE.append((xa, xb, y0 - 16))
+        return
     for gx in range(int(cx - hw - 16), int(cx + hw + 18), 9):
         fill_rect(img, gx, y0, gx + 2, y0 + 64, IRON)
     fill_rect(img, cx - hw - 18, y0 + 62, cx + hw + 18, y0 + 66, IRON)
@@ -891,7 +1013,8 @@ def facciata_storica(st, seed):
     img = tinta(colore, rng)(1024, 512, rng)
     sh = PERSIANE[st["pers"]]
     palazzo = tipo == "palazzo"
-    corn = "intonaco" if tipo == "schiera" else "pietra"
+    corn = st.get("corn") or ("intonaco" if tipo == "schiera" else "pietra")
+    sasso = colore in ("pietra", "muratura", "pietrame")
     if palazzo:                                                     # lesene in pietra leccese ai lati
         for x0 in (0, 498):
             fill_rect(img, x0, 0, x0 + 14, 1024, STONE)
@@ -912,20 +1035,32 @@ def facciata_storica(st, seed):
                 draw_window(sub, cx, 92, 190, 30, sh, open_shutters=aperta, cornice=corn)
             elif palazzo and fascia == 0:
                 draw_window(sub, cx, 14, 214, 36, sh, open_shutters=True, timpano=st["timpano"])
-                draw_railing(sub, cx, 14, 36, mensoloni=True)
+                if st.get("lungo"):
+                    if i == 1:                                           # un balcone solo da una campata all'altra
+                        draw_railing(sub, 256, 14, 214, mensoloni=True, balaustra=st.get("balaustra", False))
+                else:
+                    draw_railing(sub, cx, 14, 36, mensoloni=True, balaustra=st.get("balaustra", False))
             elif palazzo and fascia == 1:
                 draw_window(sub, cx, 62, 204, 34, sh, open_shutters=aperta,
                             timpano="curvo" if st["timpano"] == "tri" else "tri")
             elif fascia == 0 and i == 0:
                 # come nelle case vere: un solo balcone, al primo piano e sopra il portone
                 draw_window(sub, cx, 14, 214, 34, sh, open_shutters=True, cornice=corn)
-                draw_railing(sub, cx, 14, 34)
+                draw_railing(sub, cx, 14, 34, balaustra=st.get("balaustra", False))
             elif not palazzo and fascia >= 1 and i == 1 and rng.random() < 0.3:
                 draw_murata(sub, cx, 62, 196, 32)
             else:
                 draw_window(sub, cx, 62, 204, 34, sh, open_shutters=aperta, cornice=corn,
                             arched=tipo != "schiera" and fascia == 2)
-        invecchia(sub, rng, storico=colore not in ("pietra", "muratura"), marcapiano_y=256 - 16 if palazzo else None,
+        if fascia == 3 and st.get("beccatelli"):
+            # beccatelli: mensolette in pietra a tre gradoni sotto il cornicione, come una merlatura rovesciata
+            fill_rect(sub, 0, 244, 512, 256, STONE)
+            for bx in range(8, 512, 32):
+                for k, (w_, h_) in enumerate(((10, 8), (8, 8), (6, 8))):
+                    fill_rect(sub, bx - w_, 244 - 8 * (k + 1), bx + w_, 244 - 8 * k, STONE_HI if k == 0 else STONE)
+                mult_rect(sub, bx - 6, 212, bx + 6, 220, 0.72)
+            mult_rect(sub, 0, 242, 512, 244, 0.7)
+        invecchia(sub, rng, storico=not sasso, marcapiano_y=256 - 16 if palazzo else None,
                   grado=GRADO.get(st["degrado"], 0), cima=fascia == 3)
         FASCE.append(prendi_elementi())
     return img
@@ -974,7 +1109,7 @@ def piano_terra_storico(st, seed, vecchio=False):
         zoc = load_base("tufo", 64, 512, scale=2)
         img[0:64, :] = zoc if zoc is not None else tufo_wall(64, 512, rng)
         fill_rect(img, 0, 62, 512, 67, STONE_HI)
-    elif colore != "muratura":
+    elif colore not in ("muratura", "pietrame", "pietra"):
         # zoccolatura grigia (pietra di Trani o cemento dipinto) delle case a calce
         fill_rect(img, 0, 0, 512, 40, (0.60, 0.60, 0.58))
         fill_rect(img, 0, 40, 512, 43, (0.70, 0.70, 0.68))
@@ -996,7 +1131,7 @@ def piano_terra_storico(st, seed, vecchio=False):
             draw_edicola(img, 272, 118, seed)
     elif tipo == "schiera":
         draw_rect_door(img, 128, 0, 196, 40, wood)
-        draw_window(img, 384, 86, 200, 32, sh, grille=True, cornice="intonaco")
+        draw_window(img, 384, 86, 200, 32, sh, grille=True, cornice=st.get("corn") or "intonaco")
         if rng.random() < 0.35:
             draw_edicola(img, 268, 120, seed)
     elif tipo == "palazzo":
@@ -1006,7 +1141,7 @@ def piano_terra_storico(st, seed, vecchio=False):
         draw_door(img, 128, 0, 206, 50, wood)
         draw_door(img, 384, 0, 206, 50, wood * 0.9)
     g = GRADO.get(st["degrado"], 0)
-    invecchia(img, rng, terra=not palazzo or vecchio, storico=colore not in ("pietra", "muratura") and not palazzo,
+    invecchia(img, rng, terra=not palazzo or vecchio, storico=colore not in ("pietra", "muratura", "pietrame") and not palazzo,
               marcapiano_y=256 - 18, grado=2 if (vecchio and g == 1) else (1 if vecchio and g == 0 else g))
     return img
 
@@ -1038,7 +1173,7 @@ def varianti():
     import json
     stili = []
 
-    def stile(sid, storico, intonaco, su_fn, pt_fn, pt_v_fn):
+    def stile(sid, storico, intonaco, su_fn, pt_fn, pt_v_fn, zona=""):
         FASCE.clear()
         ELEMENTI.clear()
         save_png(su_fn(), f"facciata_{sid}.png")
@@ -1047,23 +1182,24 @@ def varianti():
         pt = prendi_elementi()
         save_png(pt_v_fn(), f"facciata_pt_{sid}_v.png")
         pt_v = prendi_elementi()
-        stili.append({"id": sid, "storico": storico, "intonaco": intonaco, "vecchio": True,
+        stili.append({"id": sid, "storico": storico, "intonaco": intonaco, "vecchio": True, "zona": zona,
                       "su": [{"e": f} for f in su], "pt": pt, "pt_v": pt_v})
 
     for k, (sid, st) in enumerate(STILI_STORICI.items()):
         stile(sid, True, "pietra" if st["colore"] == "pietra" else "intonaco_" + st["colore"],
               lambda: facciata_storica(st, 300 + k), lambda: piano_terra_storico(st, 400 + k),
-              lambda: piano_terra_storico(st, 700 + k, vecchio=True))
+              lambda: piano_terra_storico(st, 700 + k, vecchio=True), st["zona"])
     for k, (sid, st) in enumerate(STILI_RECENTI.items()):
         stile(sid, False, "intonaco_" + st[0],
               lambda: facciata_recente(st, 500 + k), lambda: piano_terra_recente(st, 600 + k),
-              lambda: piano_terra_recente(st, 800 + k, vecchio=True))
+              lambda: piano_terra_recente(st, 800 + k, vecchio=True), ZONA_RECENTI.get(sid, ""))
     # intonaci lisci dei colori nuovi (lati corti e muri ciechi)
     rng = np.random.default_rng(7)
     for colore in COLORI:
         if colore != "calce":
             save_png(tinta(colore, rng)(256, 256, rng), f"intonaco_{colore}.png")
     save_png(muratura(255, 272, rng), "intonaco_muratura.png")
+    save_png(pietrame(256, 256, rng), "intonaco_pietrame.png")
     json.dump({"stili": stili}, open(os.path.join(OUT, "..", "facciate.json"), "w", encoding="utf-8"), indent=0)
     json.dump(KIT, open(os.path.join(HERE, "modelli", "kit_facciate.json"), "w", encoding="utf-8"), indent=1)
     print(f"Varianti facciate: {len(stili)} stili, {len(KIT)} pezzi del kit")

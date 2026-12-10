@@ -2314,6 +2314,1014 @@
   "timpano": "",
   "cornice": "pietra"
  },
+ "kit_finestra_7bc2b0eb": {
+  "t": "finestra",
+  "h": 200,
+  "hw": 36,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "curvo",
+  "cornice": "pietra"
+ },
+ "kit_balcone_50dd1235": {
+  "t": "balcone",
+  "hw": 36,
+  "mensoloni": true,
+  "balaustra": true
+ },
+ "kit_finestra_30920ca2": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "tri",
+  "cornice": "pietra"
+ },
+ "kit_finestra_723f5097": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "tri",
+  "cornice": "pietra"
+ },
+ "kit_finestra_d8641c1a": {
+  "t": "finestra",
+  "h": 114,
+  "hw": 32,
+  "col": [
+   0.4,
+   0.28,
+   0.18
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": true,
+  "timpano": "",
+  "cornice": "pietra"
+ },
+ "kit_portone_rett_02f45a10": {
+  "t": "portone_rett",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.4,
+   0.28,
+   0.18
+  ]
+ },
+ "kit_finestra_2fd7049e": {
+  "t": "finestra",
+  "h": 200,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.94,
+   0.8,
+   0.66
+  ]
+ },
+ "kit_finestra_65b398fc": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.93,
+   0.79,
+   0.66
+  ]
+ },
+ "kit_finestra_49452d3c": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.94,
+   0.8,
+   0.66
+  ]
+ },
+ "kit_finestra_ed1d6552": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.94,
+   0.79,
+   0.66
+  ]
+ },
+ "kit_finestra_588f2be1": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.94,
+   0.8,
+   0.66
+  ]
+ },
+ "kit_finestra_f3390fd5": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.94,
+   0.79,
+   0.66
+  ]
+ },
+ "kit_finestra_66a2b755": {
+  "t": "finestra",
+  "h": 98,
+  "hw": 30,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.94,
+   0.8,
+   0.66
+  ]
+ },
+ "kit_finestra_bb726cac": {
+  "t": "finestra",
+  "h": 98,
+  "hw": 30,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.94,
+   0.79,
+   0.66
+  ]
+ },
+ "kit_portone_rett_a8fbb78a": {
+  "t": "portone_rett",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.18,
+   0.33,
+   0.27
+  ]
+ },
+ "kit_finestra_9dc61ded": {
+  "t": "finestra",
+  "h": 114,
+  "hw": 32,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": true,
+  "timpano": "",
+  "cornice": [
+   0.93,
+   0.78,
+   0.65
+  ]
+ },
+ "kit_portone_rett_d3f324e5": {
+  "t": "portone_rett",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.2,
+   0.37,
+   0.31
+  ]
+ },
+ "kit_finestra_64838b53": {
+  "t": "finestra",
+  "h": 114,
+  "hw": 32,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": true,
+  "timpano": "",
+  "cornice": [
+   0.92,
+   0.78,
+   0.65
+  ]
+ },
+ "kit_portale_4871113b": {
+  "t": "portale",
+  "h": 214,
+  "hw": 48,
+  "col": [
+   0.39,
+   0.27,
+   0.17
+  ],
+  "stile": "raggiera"
+ },
+ "kit_portale_e05c1ad5": {
+  "t": "portale",
+  "h": 216,
+  "hw": 48,
+  "col": [
+   0.17,
+   0.31,
+   0.26
+  ],
+  "stile": "barocco"
+ },
+ "kit_portale_33dc6f5a": {
+  "t": "portale",
+  "h": 216,
+  "hw": 48,
+  "col": [
+   0.19,
+   0.33,
+   0.28
+  ],
+  "stile": "barocco"
+ },
+ "kit_finestra_febdd866": {
+  "t": "finestra",
+  "h": 200,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.93,
+   0.8,
+   0.45
+  ]
+ },
+ "kit_finestra_07cd26a7": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.93,
+   0.8,
+   0.45
+  ]
+ },
+ "kit_finestra_467974a0": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.93,
+   0.8,
+   0.45
+  ]
+ },
+ "kit_finestra_7f009284": {
+  "t": "finestra",
+  "h": 98,
+  "hw": 30,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.93,
+   0.8,
+   0.45
+  ]
+ },
+ "kit_finestra_a1fe4ae0": {
+  "t": "finestra",
+  "h": 98,
+  "hw": 30,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.93,
+   0.8,
+   0.45
+  ]
+ },
+ "kit_finestra_bcff4672": {
+  "t": "finestra",
+  "h": 114,
+  "hw": 32,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": true,
+  "timpano": "",
+  "cornice": [
+   0.93,
+   0.8,
+   0.45
+  ]
+ },
+ "kit_portone_rett_3f6b16d9": {
+  "t": "portone_rett",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.2,
+   0.36,
+   0.3
+  ]
+ },
+ "kit_finestra_833c789a": {
+  "t": "finestra",
+  "h": 200,
+  "hw": 34,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.55,
+   0.72,
+   0.84
+  ]
+ },
+ "kit_finestra_fc0e9cf3": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.55,
+   0.72,
+   0.84
+  ]
+ },
+ "kit_finestra_1caa8d52": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.55,
+   0.72,
+   0.84
+  ]
+ },
+ "kit_finestra_3d6295af": {
+  "t": "finestra",
+  "h": 98,
+  "hw": 30,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.55,
+   0.72,
+   0.84
+  ]
+ },
+ "kit_finestra_c94546b0": {
+  "t": "finestra",
+  "h": 98,
+  "hw": 30,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.55,
+   0.72,
+   0.84
+  ]
+ },
+ "kit_portone_rett_63361a29": {
+  "t": "portone_rett",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.45,
+   0.32,
+   0.2
+  ]
+ },
+ "kit_finestra_161d5760": {
+  "t": "finestra",
+  "h": 114,
+  "hw": 32,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": true,
+  "timpano": "",
+  "cornice": [
+   0.55,
+   0.72,
+   0.84
+  ]
+ },
+ "kit_portale_fddea5b8": {
+  "t": "portale",
+  "h": 214,
+  "hw": 48,
+  "col": [
+   0.17,
+   0.3,
+   0.25
+  ],
+  "stile": "raggiera"
+ },
+ "kit_portale_658d09af": {
+  "t": "portale",
+  "h": 216,
+  "hw": 48,
+  "col": [
+   0.45,
+   0.31,
+   0.2
+  ],
+  "stile": "raggiera"
+ },
+ "kit_portale_10a1d597": {
+  "t": "portale",
+  "h": 216,
+  "hw": 48,
+  "col": [
+   0.2,
+   0.35,
+   0.29
+  ],
+  "stile": "raggiera"
+ },
+ "kit_finestra_57071a29": {
+  "t": "finestra",
+  "h": 200,
+  "hw": 34,
+  "col": [
+   0.84,
+   0.81,
+   0.72
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_finestra_024fff99": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.84,
+   0.81,
+   0.72
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_finestra_10cf0053": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.84,
+   0.81,
+   0.72
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_finestra_6c8be266": {
+  "t": "finestra",
+  "h": 98,
+  "hw": 30,
+  "col": [
+   0.84,
+   0.81,
+   0.72
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_finestra_81285a13": {
+  "t": "finestra",
+  "h": 98,
+  "hw": 30,
+  "col": [
+   0.84,
+   0.81,
+   0.72
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_finestra_e38cd57f": {
+  "t": "finestra",
+  "h": 114,
+  "hw": 32,
+  "col": [
+   0.84,
+   0.81,
+   0.72
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": true,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_portone_rett_84b4f21b": {
+  "t": "portone_rett",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.42,
+   0.29,
+   0.18
+  ]
+ },
+ "kit_finestra_5777e220": {
+  "t": "finestra",
+  "h": 200,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_finestra_cbf3b048": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_finestra_c54230ba": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_finestra_1a8139b6": {
+  "t": "finestra",
+  "h": 98,
+  "hw": 30,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_finestra_d9a60241": {
+  "t": "finestra",
+  "h": 98,
+  "hw": 30,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_portone_rett_437e03b8": {
+  "t": "portone_rett",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.21,
+   0.37,
+   0.31
+  ]
+ },
+ "kit_finestra_673ce531": {
+  "t": "finestra",
+  "h": 114,
+  "hw": 32,
+  "col": [
+   0.22,
+   0.39,
+   0.34
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": true,
+  "timpano": "",
+  "cornice": [
+   0.97,
+   0.96,
+   0.94
+  ]
+ },
+ "kit_portone_rett_aed7d25f": {
+  "t": "portone_rett",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.39,
+   0.27,
+   0.17
+  ]
+ },
+ "kit_finestra_1364ebce": {
+  "t": "finestra",
+  "h": 200,
+  "hw": 34,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": "pietra"
+ },
+ "kit_finestra_a0bd3f17": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.33,
+   0.48,
+   0.58
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "",
+  "cornice": "pietra"
+ },
+ "kit_portone_4a6d0412": {
+  "t": "portone",
+  "h": 206,
+  "hw": 50,
+  "col": [
+   0.38,
+   0.27,
+   0.17
+  ]
+ },
+ "kit_portone_bd7c2a42": {
+  "t": "portone",
+  "h": 206,
+  "hw": 50,
+  "col": [
+   0.34,
+   0.24,
+   0.15
+  ]
+ },
+ "kit_balcone_9dcbeede": {
+  "t": "balcone",
+  "hw": 214,
+  "mensoloni": true
+ },
+ "kit_portale_0b96a92b": {
+  "t": "portale",
+  "h": 216,
+  "hw": 48,
+  "col": [
+   0.19,
+   0.35,
+   0.29
+  ],
+  "stile": "barocco"
+ },
+ "kit_portale_5461d082": {
+  "t": "portale",
+  "h": 216,
+  "hw": 48,
+  "col": [
+   0.48,
+   0.33,
+   0.21
+  ],
+  "stile": "barocco"
+ },
+ "kit_finestra_3892fa2c": {
+  "t": "finestra",
+  "h": 200,
+  "hw": 36,
+  "col": [
+   0.4,
+   0.28,
+   0.18
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "tri",
+  "cornice": "pietra"
+ },
+ "kit_finestra_f0f9926b": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.4,
+   0.28,
+   0.18
+  ],
+  "aperta": true,
+  "arco": false,
+  "grata": false,
+  "timpano": "curvo",
+  "cornice": "pietra"
+ },
+ "kit_finestra_0940927f": {
+  "t": "finestra",
+  "h": 142,
+  "hw": 34,
+  "col": [
+   0.4,
+   0.28,
+   0.18
+  ],
+  "aperta": false,
+  "arco": false,
+  "grata": false,
+  "timpano": "curvo",
+  "cornice": "pietra"
+ },
+ "kit_portale_9844374a": {
+  "t": "portale",
+  "h": 216,
+  "hw": 48,
+  "col": [
+   0.46,
+   0.32,
+   0.2
+  ],
+  "stile": "raggiera"
+ },
+ "kit_portale_cf5c9741": {
+  "t": "portale",
+  "h": 216,
+  "hw": 48,
+  "col": [
+   0.42,
+   0.29,
+   0.18
+  ],
+  "stile": "raggiera"
+ },
+ "kit_balcone_6d2d6ff8": {
+  "t": "balcone",
+  "hw": 34,
+  "mensoloni": false,
+  "balaustra": true
+ },
  "kit_moderna_91596bf1": {
   "t": "moderna",
   "h": 196,
@@ -2998,6 +4006,230 @@
    0.74,
    0.66,
    0.52
+  ],
+  "frac": 0.5
+ },
+ "kit_moderna_76fae8e4": {
+  "t": "moderna",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.36,
+   0.55,
+   0.7
+  ],
+  "tap": [
+   0.86,
+   0.86,
+   0.84
+  ],
+  "frac": 0.15
+ },
+ "kit_moderna_e9bac1b0": {
+  "t": "moderna",
+  "h": 120,
+  "hw": 44,
+  "col": [
+   0.36,
+   0.55,
+   0.7
+  ],
+  "tap": [
+   0.86,
+   0.86,
+   0.84
+  ],
+  "frac": 0.9
+ },
+ "kit_moderna_dca35b16": {
+  "t": "moderna",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.36,
+   0.55,
+   0.7
+  ],
+  "tap": [
+   0.86,
+   0.86,
+   0.84
+  ],
+  "frac": 0.45
+ },
+ "kit_moderna_1d098a58": {
+  "t": "moderna",
+  "h": 120,
+  "hw": 44,
+  "col": [
+   0.36,
+   0.55,
+   0.7
+  ],
+  "tap": [
+   0.86,
+   0.86,
+   0.84
+  ],
+  "frac": 0.05
+ },
+ "kit_moderna_04f6ed42": {
+  "t": "moderna",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.36,
+   0.55,
+   0.7
+  ],
+  "tap": [
+   0.86,
+   0.86,
+   0.84
+  ],
+  "frac": 0.3
+ },
+ "kit_moderna_47b569c2": {
+  "t": "moderna",
+  "h": 120,
+  "hw": 44,
+  "col": [
+   0.36,
+   0.55,
+   0.7
+  ],
+  "tap": [
+   0.86,
+   0.86,
+   0.84
+  ],
+  "frac": 0.6
+ },
+ "kit_moderna_708b0981": {
+  "t": "moderna",
+  "h": 110,
+  "hw": 44,
+  "col": [
+   0.36,
+   0.55,
+   0.7
+  ],
+  "tap": [
+   0.86,
+   0.86,
+   0.84
+  ],
+  "frac": 0.5
+ },
+ "kit_moderna_d8041dc6": {
+  "t": "moderna",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.92,
+   0.92,
+   0.9
+  ],
+  "tap": [
+   0.55,
+   0.42,
+   0.3
+  ],
+  "frac": 0.9
+ },
+ "kit_moderna_4f82e487": {
+  "t": "moderna",
+  "h": 120,
+  "hw": 44,
+  "col": [
+   0.92,
+   0.92,
+   0.9
+  ],
+  "tap": [
+   0.55,
+   0.42,
+   0.3
+  ],
+  "frac": 0.45
+ },
+ "kit_moderna_dbdf76bb": {
+  "t": "moderna",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.92,
+   0.92,
+   0.9
+  ],
+  "tap": [
+   0.55,
+   0.42,
+   0.3
+  ],
+  "frac": 0.05
+ },
+ "kit_moderna_339f4179": {
+  "t": "moderna",
+  "h": 120,
+  "hw": 44,
+  "col": [
+   0.92,
+   0.92,
+   0.9
+  ],
+  "tap": [
+   0.55,
+   0.42,
+   0.3
+  ],
+  "frac": 0.3
+ },
+ "kit_moderna_df2a5247": {
+  "t": "moderna",
+  "h": 196,
+  "hw": 40,
+  "col": [
+   0.92,
+   0.92,
+   0.9
+  ],
+  "tap": [
+   0.55,
+   0.42,
+   0.3
+  ],
+  "frac": 0.6
+ },
+ "kit_moderna_dbcfb5ef": {
+  "t": "moderna",
+  "h": 120,
+  "hw": 44,
+  "col": [
+   0.92,
+   0.92,
+   0.9
+  ],
+  "tap": [
+   0.55,
+   0.42,
+   0.3
+  ],
+  "frac": 0.15
+ },
+ "kit_moderna_7a82f0fd": {
+  "t": "moderna",
+  "h": 110,
+  "hw": 44,
+  "col": [
+   0.92,
+   0.92,
+   0.9
+  ],
+  "tap": [
+   0.55,
+   0.42,
+   0.3
   ],
   "frac": 0.5
  }

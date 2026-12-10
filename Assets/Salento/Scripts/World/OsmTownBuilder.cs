@@ -271,7 +271,7 @@ namespace Salento.World
                 }
                 else
                 {
-                    BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, distNorm < 0.60f, stili, rng);
+                    BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, distNorm < 0.60f, stili, rng, ZonaDi(town.id));
                 }
             }
 
@@ -423,9 +423,20 @@ namespace Salento.World
         /// portone ad arco e finestra ferrata; piani superiori con persiane verdi/legno e marcapiano), tetto a lastrico,
         /// cornicione in pietra leccese, parapetto ("pàramu"), balconi 3D con fioriere, tende di bottega e camini.
         /// </summary>
+        /// <summary>Zona architettonica del paese: barocco leccese in pietra o paese di mare a calce bianca.</summary>
+        static string ZonaDi(string townId)
+        {
+            switch (townId)
+            {
+                case "lecce": case "nardo": case "galatone": case "copertino": case "maglie": return "lecce";
+                case "gallipoli": case "otranto": case "leuca": case "castro": case "portocesareo": case "sancataldo": return "costa";
+                default: return "";
+            }
+        }
+
         static void BuildSalentoBuilding(SalentoWorld world, MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats,
             Material[] tendeMats, List<Vector3> footprint, Vector3 centroid, float height, bool historic,
-            SalentoMaterials.BuildingStyle[] stili, System.Random rng)
+            SalentoMaterials.BuildingStyle[] stili, System.Random rng, string zona)
         {
             var poly = new List<Vector2>(footprint.Count);
             foreach (var p in footprint) poly.Add(new Vector2(p.x, p.z));
@@ -443,7 +454,13 @@ namespace Salento.World
 
             // stili del centro storico o delle case recenti (Resources/Salento/facciate.json)
             var pool = new List<SalentoMaterials.BuildingStyle>();
-            foreach (var s in stili) if (s.Storico == historic) pool.Add(s);
+            // stili comuni a tutto il Salento più quelli della zona del paese (tre volte più frequenti)
+            foreach (var s in stili)
+            {
+                if (s.Storico != historic) continue;
+                if (string.IsNullOrEmpty(s.Zona)) pool.Add(s);
+                else if (s.Zona == zona) { pool.Add(s); pool.Add(s); pool.Add(s); }
+            }
             if (pool.Count == 0) pool.AddRange(stili);
             var stile = pool[rng.Next(pool.Count)];
             var mbPlain = buildings.Get(stile.Plain);

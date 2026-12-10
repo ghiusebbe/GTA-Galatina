@@ -152,9 +152,10 @@ namespace Salento.World
             public Elemento[][] Su;          // ... e di ogni fascia dei piani superiori
             public Material Plain;
             public bool Storico;
+            public string Zona;              // "" ovunque, "lecce", "costa" (vedi OsmTownBuilder.ZonaDi)
         }
 
-        [System.Serializable] class StileJson { public string id; public bool storico; public string intonaco; public bool vecchio; public List<Elemento> pt, pt_v; public List<FasciaJson> su; }
+        [System.Serializable] class StileJson { public string id; public string zona; public bool storico; public string intonaco; public bool vecchio; public List<Elemento> pt, pt_v; public List<FasciaJson> su; }
         [System.Serializable] class FasciaJson { public List<Elemento> e; }
         /// <summary>Finestra/porta/balcone disegnati: pezzo del kit (Props/kit_*.json) e posizione nella texture (u, v del fondo del vano).</summary>
         [System.Serializable] public class Elemento { public string k; public float u, v; }
@@ -178,6 +179,7 @@ namespace Salento.World
                             Upper = Textured("facciata_" + j.id, "facciata_" + j.id, C(232, 220, 196), 0.10f),
                             Plain = j.intonaco == "pietra" ? PietraLeccese : Textured(j.intonaco, j.intonaco, C(232, 220, 196), 0.06f),
                             Storico = j.storico,
+                            Zona = j.zona ?? "",
                             Pt = j.pt != null ? j.pt.ToArray() : new Elemento[0],
                             PtVecchio = j.pt_v != null ? j.pt_v.ToArray() : null,
                             Su = j.su != null ? j.su.ConvertAll(f => f.e.ToArray()).ToArray() : new Elemento[0][],

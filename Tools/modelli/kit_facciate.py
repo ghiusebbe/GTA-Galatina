@@ -180,13 +180,27 @@ def balcone(sp, M):
     b("lastra", -w, w, -8, 0, 0, d, M["pietra"])
     if sp.get("mensoloni"):
         # tre mensoloni scolpiti a gradoni che si stringono verso il basso (come a Palazzo Scrimieri)
-        for mx in (-(hw + 6), 0, hw + 6):
+        n_m = max(3, round((2 * hw + 12) / 90) + 1)                   # un mensolone ogni 1.3 m circa
+        for mx in [-(hw + 6) + (2 * hw + 12) * k / (n_m - 1) for k in range(n_m)]:
             for k2, (w_, z0, z1, dd) in enumerate(((9, -18, -8, 0.80), (7, -28, -18, 0.62), (5, -40, -28, 0.42), (4, -52, -40, 0.22))):
                 b(f"mensolone{mx}_{k2}", mx - w_, mx + w_, z0, z1, 0, dd, M["pietra"])
     else:
         for s in (-1, 1):
             b(f"mensola{s}", s * (w * 0.62) - 6, s * (w * 0.62) + 6, -28, -8, 0, d * 0.72, M["pietra"])
     alto = 0.95 / PX
+    if sp.get("balaustra"):
+        # parapetto in pietra a colonnine (palazzi di Lecce): zoccolo, colonnine a vaso, corrimano, pilastrini
+        p = M["pietra"]
+        b("zoccolo", -w, w, 0, 7, d - 0.16, d - 0.02, p)
+        b("corrimano", -w - 2, w + 2, 56, 66, d - 0.18, d, p)
+        for xx in range(int(-w + 7), int(w - 4), 11):
+            b(f"col{xx}_a", xx - 2, xx + 2, 7, 18, d - 0.12, d - 0.06, p)
+            b(f"col{xx}_b", xx - 4, xx + 4, 18, 42, d - 0.13, d - 0.05, p)
+            b(f"col{xx}_c", xx - 2, xx + 2, 42, 56, d - 0.12, d - 0.06, p)
+        for s_ in (-1, 1):
+            b(f"pilastrino{s_}", s_ * w - 3, s_ * w + 3, 0, 56, d - 0.17, d - 0.01, p)
+            b(f"spalla{s_}", s_ * (w - 3), s_ * w, 0, 66, 0, d - 0.16, p)
+        return
     for xx in range(int(-w + 3), int(w - 2), 8):
         b(f"bacchetta{xx}", xx, xx + 1.6, 0, alto, d - 0.07, d - 0.05, M["ferro"])
     b("corrimano", -w + 2, w - 2, alto - 3, alto, d - 0.09, d - 0.03, M["ferro"])
@@ -399,7 +413,7 @@ M = mats()
 x = 0
 visti = set()
 for nome, sp in kit.items():
-    chiave = (sp["t"], sp.get("aperta"), sp.get("arco"), sp.get("timpano"), sp.get("stile"), sp.get("mensoloni"), sp.get("cornice", "pietra") == "pietra")
+    chiave = (sp["t"], sp.get("aperta"), sp.get("arco"), sp.get("timpano"), sp.get("stile"), sp.get("mensoloni"), sp.get("balaustra"), sp.get("cornice", "pietra") == "pietra")
     if chiave in visti or sp["t"] in ("moderna", "serranda", "grata", "portone_rett"):
         continue
     visti.add(chiave)
