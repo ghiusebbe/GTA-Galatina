@@ -33,8 +33,18 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio! Unu vestutu de carabinieri à dittu a Za' Rosina ca la fija à fattu n'incidente. S'à pijatu tuttu l'oru de la dote!",
-          "it": "Uccio! Uno vestito da carabiniere ha detto a Za' Rosina che la figlia ha avuto un incidente. Si è preso tutto l'oro della dote!"
+          "text": "Uccio! Unu vestutu de carabinieri à dittu a Za' Rosina ca la fija à fattu n'incidente. S'à pijatu tuttu l'oru de la dote.",
+          "it": "Uccio! Uno vestito da carabiniere ha detto a Za' Rosina che la figlia ha fatto un incidente. Si è preso tutto l'oro della dote.",
+          "nota": "Arrabbiata, non spaventata"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nonna, e tu come lo sai?"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Za' Rosina à chiamatu a mie. Iu aggiu chiamatu a tie. Li carabinieri veri li chiamamu dopu.",
+          "it": "Za' Rosina ha chiamato me. Io ho chiamato te. I carabinieri veri li chiamiamo dopo."
         },
         {
           "speaker": "Nonna Tetta",
@@ -105,6 +115,16 @@
           "speaker": "Maresciallo Greco",
           "text": "Dinni a tutti: li carabinieri veri nu ccèrcanu mai l'oru. E nu chiamanu mai pe' na fija in ospedale.",
           "it": "Dillo a tutti: i carabinieri veri non chiedono mai l'oro. E non chiamano mai per una figlia in ospedale."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lo dico a tutti. Comincio dalla nonna: apre pure a quelli dell'aspirapolvere."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Quiddhi suntu peggiu.",
+          "it": "Quelli sono peggio.",
+          "nota": "Serissimo"
         }
       ]
     },
@@ -124,11 +144,17 @@
         {
           "speaker": "Nonna Tetta",
           "text": "Za' Rosina dice ca t'ole cu te sposi la niputa. Iu l'aggiu dittu ca no.",
-          "it": "Za' Rosina dice che vuole che tu sposi la nipote. Io le ho detto di no."
+          "it": "Za' Rosina dice che vuole che sposi sua nipote. Io le ho detto di no."
         },
         {
           "speaker": "Uccio",
-          "text": "Grazie, nonna."
+          "text": "Grazie, nonna. ...Perché no?"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Pecché la niputa tene giudiziu.",
+          "it": "Perché la nipote ha giudizio.",
+          "nota": "Senza sorridere"
         }
       ]
     }

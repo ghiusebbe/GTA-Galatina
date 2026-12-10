@@ -97,16 +97,16 @@
       "lines": [
         {
           "speaker": "Ing. Marra",
-          "text": "Chi è questo? Avevo detto massima discrezione! Io sono un professionista, non un bandito di paese!"
+          "text": "Chi è questo? Avevo detto massima discrezione! Io sono un professionista, non un bandito di paese!",
+          "nota": "Giacca bianca, scandalizzato"
         },
         {
           "speaker": "Uccio",
-          "text": "Nu prufessionista ca ole murare Portu Sarvaggiu cu lu cementu. Damme li disegni, ingegneri.",
-          "it": "Un professionista che vuole murare Porto Selvaggio col cemento. Dammi i progetti, ingegnere."
+          "text": "Un professionista che vuole murare Porto Selvaggio. Mi dia i disegni, ingegnere."
         },
         {
           "speaker": "Ing. Marra",
-          "text": "Ragazzi, toglietemelo davanti subito!"
+          "text": "Ragazzi, toglietemelo davanti!"
         }
       ]
     },
@@ -142,12 +142,12 @@
       "lines": [
         {
           "speaker": "Ing. Marra",
-          "text": "Fermo, fermo! Prendi la chiavetta, prendi tutto! Ma se Scrascia scopre che ho perso i progetti, mi fa sparire prima di domani..."
+          "text": "Fermo, fermo! Prendi la chiavetta, prendi tutto! Se Scrascia scopre che ho perso i progetti, mi fa sparire prima di domani...",
+          "nota": "In ginocchio, terrorizzato"
         },
         {
           "speaker": "Uccio",
-          "text": "Penzaci prima de firmare la prossima fiata. Moi scomparisci de Lecce.",
-          "it": "Pensaci prima di firmare la prossima volta. Ora sparisci da Lecce."
+          "text": "Ci pensi prima di firmare, la prossima volta. E sparisca da Lecce. Con quella giacca bianca la vedono da Brindisi."
         }
       ]
     }

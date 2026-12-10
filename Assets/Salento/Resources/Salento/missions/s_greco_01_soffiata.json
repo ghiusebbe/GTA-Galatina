@@ -39,23 +39,33 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, fermate nu minutu. Conoscìa a sìrata: era n'omu d'onore. E iu nu me la sentu cchiùi de stare a guardare.",
-          "it": "Uccio, fermati un minuto. Conoscevo tuo padre: era un uomo d'onore. E io non me la sento più di stare a guardare."
+          "text": "Uccio, fèrmate nu minutu. Conoscìa a sìrata. Era n'omu onestu.",
+          "it": "Uccio, fermati un minuto. Conoscevo tuo padre. Era un uomo onesto.",
+          "nota": "Calmo, si guarda intorno"
         },
         {
           "speaker": "Uccio",
-          "text": "Maresciallu Greco? Se ve videnu cuntare cu mie...",
-          "it": "Maresciallo Greco? Se vi vedono parlare con me..."
+          "text": "Maresciallo, se la vedono parlare con me, le tolgono la pensione."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "L'avvocatu Carrozzo me blocca ogni carta in procura. Ma stasira a Curiànu, sutta lu Castellu de' Monti, passa lu currieri de Scrascia cu le bustarelle pe' li permessi de Portu Sarvaggiu.",
-          "it": "L'avvocato Carrozzo mi blocca ogni pratica in procura. Ma stasera a Corigliano, sotto il Castello de' Monti, passa il corriere di Scrascia con le tangenti per i permessi di Porto Selvaggio."
+          "text": "Me mancanu sei misi. Ci me la lèvanu, vau a piscare.",
+          "it": "Mi mancano sei mesi. Se me la tolgono, vado a pescare.",
+          "nota": "Asciutto"
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Fermalu prima ca sparisce e portame la cartella quai a la Villetta. Iu nu sacciu nienti.",
-          "it": "Fermalo prima che sparisca e portami la cartella qui alla Villetta. Io non so niente."
+          "text": "L'avvocatu Carrozzo me blocca ogni carta in procura. Ma stasira a Curiànu passa lu corriere de Scrascia, cu le bustarelle pe' li permessi de Portu Sarvaggiu.",
+          "it": "L'avvocato Carrozzo mi blocca ogni carta in procura. Ma stasera a Corigliano passa il corriere di Scrascia, con le bustarelle per i permessi di Porto Selvaggio."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Portame la cartella quai a la Villetta. Iu nu sacciu nienti.",
+          "it": "Portami la cartella qui alla Villetta. Io non so niente."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lei non sa niente. Perfetto. Neanche io."
         }
       ]
     },
@@ -119,13 +129,17 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Quai intra nc'ete pure la firma de l'ingegneri Marra, quiddu ca sta disegna lu resort abusivu!",
-          "it": "Qui dentro c'è anche la firma dell'ingegner Marra, quello che sta progettando il resort abusivo!"
+          "text": "Quai intra nc'è puru la firma de l'ingegneri Marra. Quiddhu ca disegna lu resort.",
+          "it": "Qui dentro c'è anche la firma dell'ingegner Marra. Quello che disegna il resort."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quello che vuole il cemento a Porto Selvaggio? Quello farebbe un parcheggio pure sulla luna."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Stai prontu, Uccio. Quandu rriamu a Lecce, chistu fascicolu face saltare tuttu.",
-          "it": "Stai pronto, Uccio. Quando arriviamo a Lecce, questo fascicolo fa saltare tutto."
+          "text": "Statte prontu, Uccio. Quannu rriamu a Lecce, quistu fascicolu face zumpare tuttu.",
+          "it": "Tieniti pronto, Uccio. Quando arriviamo a Lecce, questo fascicolo fa saltare tutto."
         }
       ]
     }

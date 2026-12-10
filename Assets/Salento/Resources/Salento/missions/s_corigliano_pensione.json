@@ -33,12 +33,18 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, me serve na manu a Curiànu. Unu dice ca lu sire è a Svizzera. Li vicini dìcenu ca la Svizzera puzza.",
-          "it": "Uccio, mi serve una mano a Corigliano. Uno dice che il padre è in Svizzera. I vicini dicono che la Svizzera puzza."
+          "text": "Uccio, me serve na manu a Curiànu. Unu dice ca lu sire è in Svizzera. Li vicini dìcenu ca la Svizzera puzza.",
+          "it": "Uccio, mi serve una mano a Corigliano. Uno dice che il padre è in Svizzera. I vicini dicono che la Svizzera puzza.",
+          "nota": "Stanco, dice tutto senza enfasi"
         },
         {
           "speaker": "Uccio",
-          "text": "Arrivo. Porto anche una mascherina."
+          "text": "La Svizzera. Cioccolato, banche e... va bene. Porto una mascherina."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Pòrtane doi.",
+          "it": "Portane due."
         }
       ]
     },
@@ -74,8 +80,9 @@
       "lines": [
         {
           "speaker": "Il figlio",
-          "text": "Me sire è a Svizzera! Quiddhu intra casa nu è iddhu!",
-          "it": "Mio padre è in Svizzera! Quello dentro casa non è lui!"
+          "text": "Me sire è in Svizzera! Quiddhu intra casa nu è iddhu!",
+          "it": "Mio padre è in Svizzera! Quello in casa non è lui!",
+          "nota": "Nel panico"
         },
         {
           "speaker": "Uccio",
@@ -83,8 +90,12 @@
         },
         {
           "speaker": "Il figlio",
-          "text": "...Nu lu sàcciu. Ma nu è iddhu! Cuggì, aiutame!",
-          "it": "...Non lo so. Ma non è lui! Cugino, aiutami!"
+          "text": "...Nu lu sàcciu! Ma nu è iddhu! Cuggì, aiutame!",
+          "it": "...Non lo so! Ma non è lui! Cugino, aiutami!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "C'è sempre un cugino."
         }
       ]
     },
@@ -117,12 +128,18 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Maresciallo... come si arriva a fare una cosa così?"
+          "text": "...Per un anno niente piselli.",
+          "nota": "Prova a scherzare, non ci riesce"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Maresciallo, come si arriva a fare una cosa così?"
         },
         {
           "speaker": "Maresciallo Greco",
           "text": "Quai li vecchi suntu l'unicu stipendiu fissu, Uccio. Quannu li carusi pàrtenu, ci resta campa de ci more.",
-          "it": "Qui i vecchi sono l'unico stipendio fisso, Uccio. Quando i ragazzi partono, chi resta campa di chi muore."
+          "it": "Qui i vecchi sono l'unico stipendio fisso, Uccio. Quando i ragazzi partono, chi resta campa di chi muore.",
+          "nota": "Piano, guarda la casa"
         }
       ]
     }

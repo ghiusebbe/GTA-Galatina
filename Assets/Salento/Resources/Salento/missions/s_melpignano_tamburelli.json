@@ -38,8 +38,18 @@
       "lines": [
         {
           "speaker": "La tamburellista",
-          "text": "Lu concertone ncigna fra cinque minuti e li tamburrieddhi restara a Curiànu e a Sulìtu!",
-          "it": "Il concertone comincia tra cinque minuti e i tamburelli sono rimasti a Corigliano e a Soleto!"
+          "text": "Lu concertone ncigna fra cinque minuti e li tamburrieddhi suntu restati a Curiànu e a Sulìtu!",
+          "it": "Il concertone comincia fra cinque minuti e i tamburelli sono rimasti a Corigliano e a Soleto!",
+          "nota": "Nel panico, già sudata"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Come si dimenticano i tamburelli a una festa di tamburelli?"
+        },
+        {
+          "speaker": "La tamburellista",
+          "text": "Comu lu telefunu: lu tieni sempre, e poi no. Fusci!",
+          "it": "Come il telefono: ce l'hai sempre, e poi no. Corri!"
         }
       ]
     },
@@ -97,6 +107,20 @@
       "seconds": 2.5
     },
     {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "La tamburellista (al telefono)",
+          "text": "Uccio! Lu presentatore sta cunta barzellette pe' perdere tempu. Ete na tortura. Fusci!",
+          "it": "Uccio! Il presentatore sta raccontando barzellette per perdere tempo. È una tortura. Corri!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Arrivo! Digli di raccontare quella del carabiniere. Dura di più."
+        }
+      ]
+    },
+    {
       "type": "deliver",
       "text": "Torna di corsa a Melpignano",
       "poi": "melpignano_convento",
@@ -121,7 +145,17 @@
         {
           "speaker": "La tamburellista",
           "text": "Giusti giusti! Sienti? Mo' sì ca la pizzica pote ncignare.",
-          "it": "Giusto in tempo! Senti? Ora sì che la pizzica può cominciare."
+          "it": "Giusti giusti! Senti? Adesso sì che la pizzica può cominciare."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E io? Ballo?"
+        },
+        {
+          "speaker": "La tamburellista",
+          "text": "Tie? Cu quiddhi piedi de turinese? Batti le mani.",
+          "it": "Tu? Con quei piedi da torinese? Batti le mani.",
+          "nota": "Ride, lo spinge via"
         }
       ]
     }

@@ -36,13 +36,19 @@
       "lines": [
         {
           "speaker": "Pellegrina",
-          "text": "Quai a Cupirtinu nc'era Santu Giuseppe, lu santu ca vulava. Iu invece nu nchianu cchiùi mancu le scale!",
-          "it": "Qui a Copertino c'era San Giuseppe, il santo che volava. Io invece non salgo più nemmeno le scale!"
+          "text": "Fiju miu, ne porti a Galatina pe' la festa de Santu Paulu? La corriera la duminica nu passa cchiùi.",
+          "it": "Figlio mio, ci porti a Galatina per la festa di San Paolo? La corriera la domenica non passa più.",
+          "nota": "Anziana, gentile, decisa"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Certo, signora. Taxi Uccio. Accettiamo preghiere e contanti."
         },
         {
           "speaker": "Pellegrina",
-          "text": "Ne porti a Galatina pe' la festa de Santu Paulu?",
-          "it": "Ci porti a Galatina per la festa di San Paolo?"
+          "text": "Le preghiere te le facimu. Li cuntanti nu li tenimu.",
+          "it": "Le preghiere te le facciamo. I contanti non li abbiamo.",
+          "nota": "Seria, senza malizia"
         }
       ]
     },
@@ -66,6 +72,37 @@
       "type": "enterVehicle",
       "tag": "auto",
       "text": "Sali in macchina con i pellegrini"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Pellegrina",
+          "text": "Va chianu, fiju. Nu tenimu prescia: sessant'anni ca facimu sta strata.",
+          "it": "Vai piano, figlio. Non abbiamo fretta: sessant'anni che facciamo questa strada."
+        },
+        {
+          "speaker": "Pellegrino",
+          "text": "Sessantadoi.",
+          "it": "Sessantadue.",
+          "nota": "Dal sedile dietro, preciso"
+        },
+        {
+          "speaker": "Pellegrina",
+          "text": "Iddhu li cunta tutti.",
+          "it": "Lui li conta tutti."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sessantadue anni di pellegrinaggi. Io a Torino non arrivavo in palestra neanche a febbraio."
+        },
+        {
+          "speaker": "Pellegrino",
+          "text": "Ognunu tene la fede soa.",
+          "it": "Ognuno ha la sua fede.",
+          "nota": "Asciutto"
+        }
+      ]
     },
     {
       "type": "deliver",
@@ -100,8 +137,12 @@
       "lines": [
         {
           "speaker": "Pellegrina",
-          "text": "Grazie, fiju miu. Santu Paulu e Santu Giuseppe cu te benadicanu tutti e doi!",
-          "it": "Grazie, figlio mio. San Paolo e San Giuseppe ti benedicano tutti e due!"
+          "text": "Grazie, fiju miu. Santu Paulu e Santu Giuseppe cu te benadicanu.",
+          "it": "Grazie, figlio mio. San Paolo e San Giuseppe ti benedicano."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Grazie, signora. Ne prendo tutte quelle che arrivano."
         }
       ]
     }

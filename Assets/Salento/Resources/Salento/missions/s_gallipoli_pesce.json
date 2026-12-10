@@ -38,8 +38,12 @@
       "lines": [
         {
           "speaker": "Pescivendolo",
-          "text": "Rizzi, cozze, scampi. Lu pisce de Caddhripuli se mangia la matina stessa, ci nu ete peccatu!",
-          "it": "Ricci, cozze, scampi. Il pesce di Gallipoli si mangia la mattina stessa, sennò è peccato!"
+          "text": "Rizzi, cozze, scampi. Lu pisce de Caddhripuli se mangia la matina stessa, o ete peccatu.",
+          "it": "Ricci, cozze, scampi. Il pesce di Gallipoli si mangia la mattina stessa, o è peccato."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La mattina stessa. Sono le sei. A Torino a quest'ora ero al secondo sonno."
         }
       ]
     },
@@ -83,8 +87,18 @@
       "lines": [
         {
           "speaker": "Cuoco",
-          "text": "Mmh, sape de mare. Stasira crudu de mare pe' tutti!",
-          "it": "Mmh, sa di mare. Stasera crudo di mare per tutti!"
+          "text": "Sape de mare. Stasira crudu pe' tutti.",
+          "it": "Sa di mare. Stasera crudo per tutti."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Anche per l'autista?"
+        },
+        {
+          "speaker": "Cuoco",
+          "text": "L'autista lava li piatti.",
+          "it": "L'autista lava i piatti.",
+          "nota": "Senza alzare gli occhi"
         }
       ]
     }

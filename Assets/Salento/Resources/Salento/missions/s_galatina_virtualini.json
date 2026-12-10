@@ -34,13 +34,22 @@
       "lines": [
         {
           "speaker": "Compare Peppe",
-          "text": "Uè Uccio! Serata libera? Quai in sala slot stanno partendu li virtualini: Galatina contro Lecce!",
-          "it": "Ehi Uccio! Serata libera? Qui in sala slot stanno partendo i virtualini: Galatina contro Lecce!"
+          "text": "Uè Uccio! Stasira virtualini: Galatina contro Lecce. Cavalli finti, sordi veri!",
+          "it": "Ehi Uccio! Stasera virtualini: Galatina contro Lecce. Cavalli finti, soldi veri!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Peppe, sono cavalli disegnati al computer."
         },
         {
           "speaker": "Compare Peppe",
-          "text": "Facimu na sfida tra amici: gioca nu virtualinu quai, poi pija la Pandora mia e rria a la sala slot de Maje prima ca chiude la giornata!",
-          "it": "Facciamo una sfida tra amici: gioca un virtualino qua, poi prendi la mia Pandora e arriva alla sala slot di Maglie prima che chiuda la giornata!"
+          "text": "E allora? Puru certi assessori pàrenu disegnati, e l'imu vutati.",
+          "it": "E allora? Anche certi assessori sembrano disegnati, e li abbiamo votati."
+        },
+        {
+          "speaker": "Compare Peppe",
+          "text": "Gioca unu quai, poi pija la Pandora mia e rria a Maje pe' la rivincita!",
+          "it": "Giocane uno qui, poi prendi la mia Pandora e arriva a Maglie per la rivincita!"
         }
       ]
     },
@@ -54,8 +63,17 @@
       "lines": [
         {
           "speaker": "Compare Peppe",
-          "text": "Vistu comu giranu li virtualini? Moi sali subitu su la Pandora e mena versu Maje!",
-          "it": "Visto come girano i virtualini? Ora sali subito sulla Pandora e fila verso Maglie!"
+          "text": "Vistu comu gira? Moi mena versu Maje!",
+          "it": "Visto come gira? Adesso vai verso Maglie!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ho perso dieci euro, Peppe."
+        },
+        {
+          "speaker": "Compare Peppe",
+          "text": "Tandu la rivincita te serve cchiùi a tie ca a mie.",
+          "it": "Allora la rivincita serve più a te che a me."
         }
       ]
     },
@@ -75,6 +93,29 @@
       "type": "enterVehicle",
       "tag": "pandora_peppe",
       "text": "Sali sulla Fiet Pandora di Peppe"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Compare Peppe (al telefono)",
+          "text": "Uccio, la Pandora tira a destra. Nu ete nienti: tieni lu vulante a manca.",
+          "it": "Uccio, la Pandora tira a destra. Non è niente: tieni il volante a sinistra."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quanto a sinistra?"
+        },
+        {
+          "speaker": "Compare Peppe (al telefono)",
+          "text": "Tantu. Tantu tantu.",
+          "it": "Tanto. Tanto tanto."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Perfetto. Vado a Maglie in diagonale."
+        }
+      ]
     },
     {
       "type": "timer",

@@ -33,13 +33,23 @@
       "lines": [
         {
           "speaker": "Barista Gino",
-          "text": "Uccio, me serve na manu! Sta face nu cautu ca se squaja puru la petra!",
-          "it": "Uccio, mi serve una mano! Sta facendo un caldo che si scioglie pure la pietra!"
+          "text": "Uccio! Sta face nu cautu ca se squaja puru la petra leccese!",
+          "it": "Uccio! Fa un caldo che si scioglie pure la pietra leccese!",
+          "nota": "Sudato, sventola un vassoio"
         },
         {
           "speaker": "Barista Gino",
-          "text": "Porta sti sacchi de ghiacciu e latte de mandorla a tre bar de lu centru prima ca diventa acqua. Mena!",
-          "it": "Porta questi sacchi di ghiaccio e latte di mandorla a tre bar del centro prima che diventi acqua. Sbrigati!"
+          "text": "Tre bar: ghiacciu e latte de mandorla. Ci rrivi tardi, invece de caffè in ghiacciu porti brodu.",
+          "it": "Tre bar: ghiaccio e latte di mandorla. Se arrivi tardi, invece del caffè in ghiaccio porti brodo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Gino, tu hai un bar. Perché rifornisci gli altri bar?"
+        },
+        {
+          "speaker": "Barista Gino",
+          "text": "Pecché suntu amici. E pecché me pàcanu. Soprattuttu pecché me pàcanu. Mena!",
+          "it": "Perché sono amici. E perché mi pagano. Soprattutto perché mi pagano. Vai!"
         }
       ]
     },
@@ -109,6 +119,25 @@
     },
     {
       "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Barista Gino (al telefono)",
+          "text": "Arrivatu tuttu? Lu ghiacciu è sanu?",
+          "it": "Arrivato tutto? Il ghiaccio è intero?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mezzo ghiaccio. L'altro mezzo è sulla mia maglietta."
+        },
+        {
+          "speaker": "Barista Gino (al telefono)",
+          "text": "Va bonu. Ete rinfrescante.",
+          "it": "Va bene. È rinfrescante."
+        }
+      ]
     }
   ],
   "reward": 140,

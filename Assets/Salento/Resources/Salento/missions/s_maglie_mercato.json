@@ -33,13 +33,27 @@
       "lines": [
         {
           "speaker": "Mesciu Pippi",
-          "text": "Carusu, aiutame! Tre delinquenti m'hannu rrubbatu lu Ducatone cu tutta la merce de lu mercatu!",
-          "it": "Ragazzo, aiutami! Tre delinquenti mi hanno rubato il Ducatone con tutta la merce del mercato!"
+          "text": "Carusu, aiutame! M'ànu rrubbatu lu Ducatone cu tutta la merce de lu mercatu!",
+          "it": "Ragazzo, aiutami! Mi hanno rubato il Ducatone con tutta la merce del mercato!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Che merce era?"
         },
         {
           "speaker": "Mesciu Pippi",
-          "text": "Li hannu visti vicinu a Via San Giuseppe. Ci me lu riporti, te pagu bene!",
-          "it": "Li hanno visti vicino a Via San Giuseppe. Se me lo riporti, ti pago bene!"
+          "text": "Calzetti, mutande e pignate.",
+          "it": "Calzini, mutande e pentole."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Tre delinquenti per rubare mutande."
+        },
+        {
+          "speaker": "Mesciu Pippi",
+          "text": "La crisi, fiju miu. Li ànu visti a Via San Giuseppe.",
+          "it": "La crisi, figlio mio. Li hanno visti in Via San Giuseppe.",
+          "nota": "Rassegnato"
         }
       ]
     },
@@ -103,8 +117,18 @@
       "lines": [
         {
           "speaker": "Mesciu Pippi",
-          "text": "Lu furgone miu! Senza nu graffiu! Grazie davvero, Maje nu se scorda de ci aiuta!",
-          "it": "Il mio furgone! Senza un graffio! Grazie davvero, Maglie non si dimentica di chi aiuta!"
+          "text": "Lu furgone miu! Mancu nu graffiu! Maje nu se scorda de ci aiuta.",
+          "it": "Il mio furgone! Neanche un graffio! Maglie non si dimentica di chi aiuta."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Posso tenere un paio di calzini come ricordo?"
+        },
+        {
+          "speaker": "Mesciu Pippi",
+          "text": "Pìjate li calzetti. Le mutande no.",
+          "it": "Prenditi i calzini. Le mutande no.",
+          "nota": "Serio"
         }
       ]
     }

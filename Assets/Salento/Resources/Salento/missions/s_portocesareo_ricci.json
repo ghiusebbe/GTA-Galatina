@@ -33,8 +33,18 @@
       "lines": [
         {
           "speaker": "Pescatore",
-          "text": "Li rizzi se mangianu cu lu pane, a la riva. Ma a Lecce li paganu bònu, ci rrìanu frischi!",
-          "it": "I ricci si mangiano col pane, in riva al mare. Ma a Lecce li pagano bene, se arrivano freschi!"
+          "text": "Li rizzi se mangianu cu lu pane, a la riva. Ma a Lecce li pàcanu bonu, ci rrìvanu frischi.",
+          "it": "I ricci si mangiano col pane, in riva. Ma a Lecce li pagano bene, se arrivano freschi."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Li mangiavo da bambino, qui. Con mio padre."
+        },
+        {
+          "speaker": "Pescatore",
+          "text": "Tandu sai ca nu se mangianu in machina. Mena.",
+          "it": "Allora sai che non si mangiano in macchina. Vai.",
+          "nota": "Asciutto"
         }
       ]
     },
@@ -79,7 +89,11 @@
         {
           "speaker": "Cuoco",
           "text": "Frischi frischi! Spaghetti cu li rizzi pe' tutti stasira.",
-          "it": "Freschissimi! Spaghetti ai ricci per tutti stasera."
+          "it": "Freschissimi! Spaghetti coi ricci per tutti stasera."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mi sono punto tre volte. Uno per curva."
         }
       ]
     }

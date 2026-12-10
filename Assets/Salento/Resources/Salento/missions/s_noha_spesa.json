@@ -10,7 +10,7 @@
     "y": 4
   },
   "requires": [
-    "c1_02_pasticciotti"
+    "c2_02_pizzica"
   ],
   "summary": "Nonna Tetta vuole mandare una cassetta di fichi e friselle alla sorella a Noha. Vai con l'Apetta e riporta le conserve di pomodoro!",
   "steps": [
@@ -33,13 +33,23 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio beddhu, famme stu piacire: porta sta cassetta de fiche e friselle a zia Filomena a Nòha.",
-          "it": "Uccio bello, fammi questo piacere: porta questa cassetta di fichi e friselle a zia Filomena a Noha."
+          "text": "Uccio, porta sta cassetta de fiche e friselle a zia Filomena a Nòha.",
+          "it": "Uccio, porta questa cassetta di fichi e friselle a zia Filomena a Noha."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "E nu correre cu l'Apetta, ca ci me rumpi le bottije de salsa te fazzu vidire iu!",
-          "it": "E non correre con l'Apetta, che se mi rompi le bottiglie di salsa ti faccio vedere io!"
+          "text": "E nu fuscire cu l'Apetta: ci me rumpi le bottije de salsa, nu mangi pe' na simana.",
+          "it": "E non correre con l'Apetta: se mi rompi le bottiglie di salsa, non mangi per una settimana."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nonna, è una minaccia?"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Ete na promessa.",
+          "it": "È una promessa.",
+          "nota": "Secca"
         }
       ]
     },
@@ -90,8 +100,18 @@
       "lines": [
         {
           "speaker": "Zia Filomena",
-          "text": "Uè Uccio! Sinti sempre cchiù bellu! Pija ste sei buttije de salsa de pomodoru fresca e dì a Tetta ca la salutu!",
-          "it": "Ehi Uccio! Sei sempre più bello! Prendi queste sei bottiglie di salsa di pomodoro fresca e di' a Tetta che la saluto!"
+          "text": "Uè Uccio! Sinti sempre cchiùi beddhu. Pija ste sei bottije de salsa e dinni a Tetta ca la salutu.",
+          "it": "Ehi Uccio! Sei sempre più bello. Prendi queste sei bottiglie di salsa e di' a Tetta che la saluto."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zia... ma è vero che hai venduto il voto per una bombola?"
+        },
+        {
+          "speaker": "Zia Filomena",
+          "text": "Face friddu a Nòha, fiju miu. La bombola scarfa. Lu sindacu no.",
+          "it": "Fa freddo a Noha, figlio mio. La bombola scalda. Il sindaco no.",
+          "nota": "Tranquillissima"
         }
       ]
     },
@@ -111,8 +131,22 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Bravu nipote miu! Tutte intere! Pija sti sordi e vatte a mangiare nu pasticciottu!",
-          "it": "Bravo nipote mio! Tutte intere! Prendi questi soldi e vatti a mangiare un pasticciotto!"
+          "text": "Tutte intere. Bravu.",
+          "it": "Tutte intere. Bravo."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Pija sti sordi. E nu li spendere a li virtualini cu Gino.",
+          "it": "Prendi questi soldi. E non spenderli ai virtualini con Gino."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nonna, come fai a sapere dei virtualini?"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Iu sacciu tuttu.",
+          "it": "Io so tutto."
         }
       ]
     }

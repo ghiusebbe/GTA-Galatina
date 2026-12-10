@@ -40,13 +40,17 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio! L'ingegneri Marra m'à chiamatu disperatu: ole testimoniare contru Scrascia, ma li sicari l'ànu bluccatu a lu portu de Otrantu!",
-          "it": "Uccio! L'ingegner Marra mi ha chiamato disperato: vuole testimoniare contro Scrascia, ma i sicari l'hanno bloccato al porto di Otranto!"
+          "text": "Uccio! L'ingegneri Marra m'à chiamatu disperatu: ole testimoniare contru Scrascia, ma li sicari l'ànu bluccatu a lu portu de Otrantu.",
+          "it": "Uccio! L'ingegner Marra mi ha chiamato disperato: vuole testimoniare contro Scrascia, ma i sicari l'hanno bloccato al porto di Otranto."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Marra? Quello che mi ha chiamato «bandito di paese»?"
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Corri a lu portu, salvalu vivu e portalu quai sutta lu Castellu! Ci more, perdimu lu testimone chiave.",
-          "it": "Corri al porto, salvalo vivo e portalo qui sotto il Castello! Se muore, perdiamo il testimone chiave."
+          "text": "Quiddhu. Fusci a lu portu e portalu vivu quai sutta lu Castellu. Ci more, perdimu lu testimone.",
+          "it": "Quello. Corri al porto e portalo vivo qui sotto il Castello. Se muore, perdiamo il testimone."
         }
       ]
     },
@@ -116,6 +120,10 @@
         {
           "speaker": "Ing. Marra",
           "text": "Grazie al cielo! Scrascia è impazzito, voleva buttarmi a mare! Portami subito dal Maresciallo, firmo tutto!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ingegnere, il bandito di paese la saluta. Cammini."
         }
       ]
     },
@@ -152,13 +160,13 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Ecculu quai! Ingegneri, sta sera dormi a lu sicuru e crai matina cunti cu lu giudice.",
-          "it": "Eccolo qui! Ingegnere, stasera dormi al sicuro e domani mattina parli col giudice."
+          "text": "Ecculu quai. Ingegneri, stasira dormi a lu sicuru, e crai matina cunti cu lu giudice.",
+          "it": "Eccolo qua. Ingegnere, stasera dorme al sicuro, e domattina parla col giudice."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, cu la testimonianza de Marra l'imperu de Scrascia è finitu prima ncora de Lèuche.",
-          "it": "Uccio, con la testimonianza di Marra l'impero di Scrascia è finito prima ancora di Leuca."
+          "text": "Uccio, cu la testimonianza de Marra Scrascia tene li giorni cuntati.",
+          "it": "Uccio, con la testimonianza di Marra Scrascia ha i giorni contati."
         }
       ]
     }

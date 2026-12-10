@@ -34,23 +34,31 @@
       "lines": [
         {
           "speaker": "Gino",
-          "text": "Uccio! Oh, ancora nu te cridu ca sinti turnatu! Me servi na manu gruessa.",
-          "it": "Uccio! Oh, ancora non ci credo che sei tornato! Mi serve una mano grossa."
+          "text": "Uccio! Me servi na manu. Na manu grossa.",
+          "it": "Uccio! Mi serve una mano. Una mano grossa."
         },
         {
           "speaker": "Uccio",
-          "text": "Gino, lu caffè è bbuenu comu na fiata, ma tie tieni na faccia bianca. Ce è successu?",
-          "it": "Gino, il caffè è buono come una volta, ma tu hai una faccia bianca. Cosa è successo?"
+          "text": "Gino, il caffè è buono come una volta, ma hai la faccia di uno che ha visto la bolletta."
         },
         {
           "speaker": "Gino",
-          "text": "Aggiu fattu lu fessu ai virtualini de la Sala Slot... e quiddhi de Scrascia me tènenu le cambiali de lu bar. Cu nu pacu stasira, me chiùdene.",
-          "it": "Ho fatto lo stupido ai virtualini della Sala Slot... e quelli di Scrascia tengono le cambiali del bar. Se non pago stasera, mi chiudono."
+          "text": "Peggiu. Aggiu fattu lu fessu a li virtualini, e quiddhi de Scrascia tènenu le cambiali de lu bar. Ci nu pacu stasira, me chiùdenu.",
+          "it": "Peggio. Ho fatto il fesso ai virtualini, e quelli di Scrascia hanno le cambiali del bar. Se non pago stasera, mi chiudono."
         },
         {
           "speaker": "Uccio",
-          "text": "Stai tranquillu. Vau iu a cuntare cu quiddhi signori.",
-          "it": "Stai tranquillo. Vado io a parlare con quei signori."
+          "text": "Gino. Sono cavalli disegnati."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Lu sacciu! Ma unu se chiamava «Galatina Bella». Comu facìa cu nu lu giocu?",
+          "it": "Lo so! Ma uno si chiamava «Galatina Bella». Come facevo a non giocarlo?",
+          "nota": "Disperato e sincero"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Va bene. Vado a parlarci io."
         }
       ]
     },
@@ -88,18 +96,18 @@
       "lines": [
         {
           "speaker": "Esattore",
-          "text": "Ancora tie? Cce criti, ca li debiti te lu barista se cancellanu a chiacchiere?",
-          "it": "Ancora tu? Che credi, che i debiti del barista si cancellano a chiacchiere?"
+          "text": "N'atra fiata tie? Criti ca li debiti de lu barista se cancellanu a chiacchiere?",
+          "it": "Ancora tu? Credi che i debiti del barista si cancellino a chiacchiere?",
+          "nota": "Annoiato, minaccioso"
         },
         {
           "speaker": "Uccio",
-          "text": "Li virtualini vosci suntu truccati. Damme le cambiali de Gino e spicciamula quai.",
-          "it": "I vostri virtualini sono truccati. Dammi le cambiali di Gino e finiamola qui."
+          "text": "I vostri virtualini sono truccati. Datemi le cambiali di Gino e finiamola qui."
         },
         {
           "speaker": "Esattore",
-          "text": "Carusi, fàteli vidire comu se paca cquài!",
-          "it": "Ragazzi, fategli vedere come si paga qui!"
+          "text": "Truccati? Nui li chiamamu «ottimizzati». Carusi!",
+          "it": "Truccati? Noi li chiamiamo «ottimizzati». Ragazzi!"
         }
       ]
     },
@@ -144,13 +152,22 @@
       "lines": [
         {
           "speaker": "Gino",
-          "text": "Me l'ài salvatu lu bar, Uccio! Giuru ca ai virtualini nu nci tornu cchiùi.",
-          "it": "Me l'hai salvato il bar, Uccio! Giuro che ai virtualini non ci torno più."
+          "text": "Me l'ài salvatu lu bar, Uccio! Giuru ca a li virtualini nu nci tornu cchiùi.",
+          "it": "Mi hai salvato il bar, Uccio! Giuro che ai virtualini non ci torno più."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Giuri?"
         },
         {
           "speaker": "Gino",
-          "text": "Quandu uèi, intra a lu bar t'aspetta lu tavulu de la briscula... e lu caffè te lu offrimu nui!",
-          "it": "Quando vuoi, dentro al bar ti aspetta il tavolo della briscola... e il caffè te lo offriamo noi!"
+          "text": "...A menu ca nu nc'è n'atru cavallu cu nu nome bellu.",
+          "it": "...A meno che non ci sia un altro cavallo con un bel nome."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Lu tavulu de la briscula è sempre apertu. E lu caffè pe' tie ete aggratis. Pe' sempre. Cioè, pe' nu mese.",
+          "it": "Il tavolo della briscola è sempre aperto. E il caffè per te è gratis. Per sempre. Cioè, per un mese."
         }
       ]
     }

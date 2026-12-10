@@ -37,8 +37,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Sciamu. La macchina ete quai.",
-          "it": "Andiamo. La macchina è qui."
+          "text": "Andiamo. La macchina è qui."
         }
       ]
     },
@@ -62,6 +61,27 @@
       "type": "enterVehicle",
       "tag": "auto",
       "text": "Sali sulla Fiet Bassa Marea"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Guida",
+          "text": "Cento cavalieri sotto una quercia sola."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E i cavalli dove li mettevano?"
+        },
+        {
+          "speaker": "Guida",
+          "text": "...Non me l'ha mai chiesto nessuno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Dieci anni di call center. Le domande scomode sono il mio talento."
+        }
+      ]
     },
     {
       "type": "deliver",
@@ -94,6 +114,10 @@
         {
           "speaker": "Guida",
           "text": "Eccola: secoli di storia sotto queste fronde. In Salento anche gli alberi hanno qualcosa da raccontare."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Cento cavalieri, una quercia, e neanche un parcheggio. Bei tempi."
         }
       ]
     }

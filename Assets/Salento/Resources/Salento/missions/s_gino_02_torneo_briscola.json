@@ -39,13 +39,26 @@
       "lines": [
         {
           "speaker": "Gino",
-          "text": "Uccio, stasira tenimu lu torneu de briscula cu tutti l'anziani de Sampietru, ma quiddhi de Scrascia m'ànu rrubbatu lu furgone cu la Birra Ruffo e lu Caffè Quinta!",
-          "it": "Uccio, stasera abbiamo il torneo di briscola con tutti gli anziani di Galatina, ma quelli di Scrascia mi hanno rubato il furgone con la Birra Ruffo e il Caffè Quinta!"
+          "text": "Uccio, disastru! Stasira tenimu lu torneu de briscula cu l'anziani de Sampietru, e quiddhi de Scrascia m'ànu rrubbatu lu furgone cu la birra e lu caffè!",
+          "it": "Uccio, disastro! Stasera abbiamo il torneo di briscola con gli anziani di San Pietro, e quelli di Scrascia mi hanno rubato il furgone con la birra e il caffè!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Un torneo di briscola senza birra?"
         },
         {
           "speaker": "Gino",
-          "text": "L'ànu vistu fuscire versu Sulìtu, sutta la Guja. Ci me lu riporti intra a na mezz'ora, lu torneu nu se ferma!",
-          "it": "L'hanno visto scappare verso Soleto, sotto la Guglia. Se me lo riporti entro mezz'ora, il torneo non si ferma!"
+          "text": "Senza birra l'anziani se mìntenu a cuntare de politica. E finisce a sedie.",
+          "it": "Senza birra gli anziani si mettono a parlare di politica. E finisce a sedie."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Dove l'hanno portato?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Sutta la Guja de Sulìtu. Mezz'ora, Uccio!",
+          "it": "Sotto la Guglia di Soleto. Mezz'ora, Uccio!"
         }
       ]
     },
@@ -121,13 +134,31 @@
       "lines": [
         {
           "speaker": "Gino",
-          "text": "A posto! Le buttije suntu ncora frischi! Stasira se scioca a briscula finu a menzanotte!",
-          "it": "A posto! Le bottiglie sono ancora fresche! Stasera si gioca a briscola fino a mezzanotte!"
+          "text": "Le buttije suntu ncora frische! Stasira se scioca finu a menzanotte!",
+          "it": "Le bottiglie sono ancora fresche! Stasera si gioca fino a mezzanotte!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E chi vince?"
         },
         {
           "speaker": "Gino",
-          "text": "Sienti a mie, Uccio: passa puru de Don Mimmu a l'officina, ca tene na storia sua cu quiddhi de Scrascia.",
-          "it": "Ascoltami, Uccio: passa anche da Don Mimmo all'officina, che ha una faccenda sua con quelli di Scrascia."
+          "text": "Sempre lu stessu: Zi' Ntoni, novantadoi anni. Bara.",
+          "it": "Sempre lo stesso: zio Antonio, novantadue anni. Bara."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Bara a briscola a novantadue anni?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Ete l'unicu sport ca li resta.",
+          "it": "È l'unico sport che gli resta."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Ah: passa de Don Mimmu a l'officina. Tene na storia soa cu quiddhi de Scrascia.",
+          "it": "Ah: passa da Don Mimmo all'officina. Ha una storia sua con quelli di Scrascia."
         }
       ]
     }

@@ -33,13 +33,17 @@
       "lines": [
         {
           "speaker": "Totò lu Vespista",
-          "text": "Vidi quai ce bestia: na Ducatti Monstro! Da Porta Napoli finu a lu mare de Santu Catàudu in menu de cinque minuti!",
-          "it": "Guarda qua che bestia: una Ducatti Monstro! Da Porta Napoli fino al mare di San Cataldo in meno di cinque minuti!"
+          "text": "Vidi ce bestia: na Ducatti Monstro! Da Porta Napoli finu a lu mare de Santu Catàudu in menu de cinque minuti!",
+          "it": "Guarda che bestia: una Ducatti Monstro! Da Porta Napoli fino al mare di San Cataldo in meno di cinque minuti!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Una Monster per andare al mare. A Torino al mare non ci andavamo proprio: non c'era."
         },
         {
           "speaker": "Totò lu Vespista",
-          "text": "Ci vinci tie, te pagu la cena de pesce!",
-          "it": "Se vinci tu, ti pago la cena di pesce!"
+          "text": "Ci vinci tie, te pagu la cena de pisce. Ci perdi, la paghi tie. E iu mangiu assai.",
+          "it": "Se vinci tu, ti pago la cena di pesce. Se perdi, la paghi tu. E io mangio tanto."
         }
       ]
     },

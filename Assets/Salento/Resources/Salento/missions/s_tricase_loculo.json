@@ -70,6 +70,16 @@
       "text": "Sali sul furgone (c'è la cassa: guida con rispetto)"
     },
     {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Signore, mi scusi per le buche. Il Comune fa i loculi stretti e le strade piene di buche.",
+          "nota": "Parla alla cassa, con rispetto"
+        }
+      ]
+    },
+    {
       "type": "deliver",
       "text": "Porta la cassa dal falegname in Piazza Aldo Moro, a Maglie",
       "poi": "maglie_piazza",
@@ -100,12 +110,17 @@
         {
           "speaker": "Mesciu Rocco",
           "text": "Settanta centimetri? Lu Comune misura li loculi cu lu metru de li vivi. Dammi dieci minuti.",
-          "it": "Settanta centimetri? Il Comune misura i loculi col metro dei vivi. Dammi dieci minuti."
+          "it": "Settanta centimetri? Il Comune misura i loculi col metro dei vivi. Dammi dieci minuti.",
+          "nota": "Scuote la testa"
         },
         {
           "speaker": "Mesciu Rocco",
-          "text": "Fatta: sessantanove. E nu te preoccupare, lu signore intra nu s'è lamentatu.",
-          "it": "Fatta: sessantanove. E non preoccuparti, il signore dentro non si è lamentato."
+          "text": "Fatta. Sessantanove. Quarant'anni ca fazzu casce, e na cosa cussì mai.",
+          "it": "Fatta. Sessantanove. Quarant'anni che faccio casse, e una cosa così mai."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Speriamo che nessuno gli dica che è stretta."
         }
       ]
     },
