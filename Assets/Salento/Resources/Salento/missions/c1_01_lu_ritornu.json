@@ -10,7 +10,7 @@
     "y": 0
   },
   "requires": [],
-  "summary": "Uccio torna a Galatina da Torino, senza lavoro e senza soldi. La vetrina della pasticceria dello zio è rotta: gli esattori vogliono il «contributo per le luminarie» della festa.",
+  "summary": "Uccio torna a Galatina da Torino, senza lavoro e senza soldi. Lo zio Cosimo dice che va tutto bene. La vetrina della pasticceria dice un'altra cosa.",
   "steps": [
     {
       "type": "setHour",
@@ -33,12 +33,12 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Dieci anni a Torino, e alla fine la fabbrica ha chiuso lo stesso. Almeno mi hanno dato una targa."
+          "text": "«Ieni, ca quai nc'è bisognu.» Dieci anni, e lo zio mi scrive questo. Senza punto.",
+          "it": "«Vieni, che qui c'è bisogno.» Dieci anni, e lo zio mi scrive questo. Senza punto."
         },
         {
           "speaker": "Uccio",
-          "text": "Galatina... lu sule, li campanili, l'odore de li pasticciotti. Nu è cangiatu nienti.",
-          "it": "Galatina... il sole, i campanili, l'odore dei pasticciotti. Non è cambiato niente."
+          "text": "Vabbè. Almeno qui c'è il sole."
         }
       ]
     },
@@ -71,24 +71,28 @@
       "type": "dialogue",
       "lines": [
         {
+          "speaker": "Uccio",
+          "text": "Ziu... la vetrina.",
+          "it": "Zio... la vetrina."
+        },
+        {
           "speaker": "Zio Cosimo",
-          "text": "Uccio! Fiju miu! Sinti turnatu daveru!",
-          "it": "Uccio! Figlio mio! Sei tornato davvero!"
+          "text": "Nienti, nienti. Nu carusu cu lu pallone.",
+          "it": "Niente, niente. Un ragazzino col pallone."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Ma quantu si' sciupatu! A Turinu nu mangianu?",
+          "it": "Ma quanto sei sciupato! A Torino non mangiano?"
         },
         {
           "speaker": "Uccio",
-          "text": "Ziu, ce t'è successu? La vetrina è scasciata.",
-          "it": "Zio, cosa ti è successo? La vetrina è rotta."
+          "text": "Zio. Il pallone?"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Lu cuntributu pe' le luminarie de la festa: duemila euro ogni negoziu. Ci nu paca, le luci se stutanu... e puru la vetrina.",
-          "it": "Il contributo per le luminarie della festa: duemila euro ogni negozio. Chi non paga, le luci si spengono... e anche la vetrina."
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Le luminarie le face Scrascia. Puru la banda, li fochi, li lidi. E li debiti.",
-          "it": "Le luminarie le fa Scrascia. Anche la banda, i fuochi, i lidi. E i debiti."
+          "text": "...Ài mangiatu? Te fazzu nu pasticciottu.",
+          "it": "...Hai mangiato? Ti faccio un pasticciotto."
         }
       ]
     },
@@ -115,17 +119,36 @@
       "lines": [
         {
           "speaker": "Esattore",
-          "text": "Mesciu Cosimu! Le luminarie nu se pàcanu sule. Lu signor Scrascia spetta.",
-          "it": "Mastro Cosimo! Le luminarie non si pagano da sole. Il signor Scrascia aspetta."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Il signor Scrascia può aspettare ancora un po'. In Piemonte la chiamano educazione."
+          "text": "Bonasira, mesciu Cosimu. Tuttu a postu? Vidimu ca la vetrina... peccatu.",
+          "it": "Buonasera, mastro Cosimo. Tutto a posto? Vediamo che la vetrina... peccato."
         },
         {
           "speaker": "Esattore",
-          "text": "E tie ci sinti? Lu nipote te Turinu? Moi te la mparamu nui la crianza.",
-          "it": "E tu chi sei? Il nipote di Torino? Ora te la insegniamo noi l'educazione."
+          "text": "Pe' le luminarie, allora? La festa è a giugnu, le luci nu se ddùmanu sule.",
+          "it": "Per le luminarie, allora? La festa è a giugno, le luci non si accendono da sole."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Simana ca ene, ve lu giuru. Simana ca ene.",
+          "it": "La settimana prossima, ve lo giuro. La settimana prossima."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quanto vi deve?"
+        },
+        {
+          "speaker": "Esattore",
+          "text": "E tie ci sinti?",
+          "it": "E tu chi sei?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il nipote. Quanto?"
+        },
+        {
+          "speaker": "Esattore",
+          "text": "Lu nipote te Turinu. Allora sai fare li cunti: duemila. E pe' tie na lezione de crianza, gratis.",
+          "it": "Il nipote di Torino. Allora sai fare i conti: duemila. E per te una lezione di educazione, gratis."
         }
       ]
     },
@@ -163,17 +186,26 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Mannaggia... moi Scrascia se rrecorda de nui. Ma grazie, Uccio.",
-          "it": "Mannaggia... ora Scrascia si ricorderà di noi. Ma grazie, Uccio."
+          "text": "Uccio... cce ài fattu.",
+          "it": "Uccio... cosa hai fatto."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Duemila euro per le luminarie, zio? E tu paghi?"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Resta cu mie, fiju. Tocca cu me dai na manu.",
-          "it": "Resta con me, figlio. Devi darmi una mano."
+          "text": "Pàcanu tutti. Iu nu suntu meju de l'atri.",
+          "it": "Pagano tutti. Io non sono meglio degli altri."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "...Lu pasticciottu, allora? Ete cautu.",
+          "it": "...Il pasticciotto, allora? È caldo."
         }
       ]
     }
   ],
   "reward": 200,
-  "outro": "La piazza ha visto tutto. A Galatina le notizie corrono più veloci dei motorini."
+  "outro": "Duemila euro per accendere le luci della festa. A Galatina, a quanto pare, pagano tutti."
 }

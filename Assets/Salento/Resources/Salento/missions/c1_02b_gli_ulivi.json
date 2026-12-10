@@ -12,7 +12,7 @@
   "requires": [
     "c1_02_pasticciotti"
   ],
-  "summary": "Gli uomini di Scrascia danno fuoco agli ulivi secchi del nonno: un uliveto bruciato vale di più, se ci devi piantare i pannelli solari.",
+  "summary": "C'è fumo nell'uliveto del nonno, quello con gli alberi seccati dalla Xylella. Qualcuno ha fretta di farli sparire.",
   "steps": [
     {
       "type": "setHour",
@@ -39,17 +39,22 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio, ànu telefunatu de la campagna: ce sta fumu a l'ulivetu de lu nonnu!",
-          "it": "Uccio, hanno telefonato dalla campagna: c'è fumo all'uliveto del nonno!"
+          "text": "Uccio! À chiamatu Ucciu de la campagna... no, l'atru Ucciu. Ce sta fumu a l'ulivetu de lu nonnu.",
+          "it": "Uccio! Ha chiamato Uccio della campagna... no, l'altro Uccio. C'è fumo all'uliveto del nonno."
         },
         {
           "speaker": "Uccio",
-          "text": "Fumo? Quegli ulivi sono secchi da anni, zio. Chi brucia un albero già morto?"
+          "text": "Fumo? Ma quegli ulivi sono secchi da anni."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Ci ole cu nci mette li pannelli. N'arberu siccu face pena; unu bruciatu nu face pena a nisciunu.",
-          "it": "Chi ci vuole mettere i pannelli. Un albero secco fa pena; uno bruciato non fa pena a nessuno."
+          "text": "Appuntu.",
+          "it": "Appunto."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Pija lu camioncinu. E nu fare lu fessu.",
+          "it": "Prendi il camioncino. E non fare lo stupido."
         }
       ]
     },
@@ -68,7 +73,7 @@
     {
       "type": "enterVehicle",
       "tag": "camioncino",
-      "text": "Sali sul Fiet 615 e corri all'uliveto"
+      "text": "Sali sul Fiet 615"
     },
     {
       "type": "goto",
@@ -108,19 +113,19 @@
       "lines": [
         {
           "speaker": "Uomo di Scrascia",
-          "text": "Cce uei, turinese? Quai facimu energia pulita! Lu dice puru lu cartellu.",
-          "it": "Che vuoi, torinese? Qui facciamo energia pulita! Lo dice anche il cartello."
+          "text": "Oh! Proprietà privata! ...Ah, ete toa? E allora fatte nu giru, ca quai stamu fatiandu.",
+          "it": "Oh! Proprietà privata! ...Ah, è tua? E allora fatti un giro, che qui stiamo lavorando."
         }
       ]
     },
     {
       "type": "killAll",
       "tag": "uomini_uliveto",
-      "text": "Caccia gli incendiari di Scrascia dall'uliveto"
+      "text": "Caccia chi sta bruciando l'uliveto"
     },
     {
       "type": "message",
-      "text": "Sul cartello bruciacchiato: «PARCO AGRIVOLTAICO SAN PAOLO — Energia pulita per un Salento pulito».",
+      "text": "Piantato tra gli ulivi bruciati, un cartello nuovo: «PARCO AGRIVOLTAICO SAN PAOLO — Energia pulita per un Salento pulito».",
       "seconds": 4
     },
     {
@@ -138,17 +143,26 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Hanno piantato un cartello: «Parco Agrivoltaico San Paolo». Ci hanno messo pure il nome del santo."
+          "text": "Hanno lasciato un cartello. «Parco Agrivoltaico San Paolo»."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Scrascia mette lu nome de li santi su tuttu: la festa, li lidi, li pannelli. Pe' iddhu è na marca.",
-          "it": "Scrascia mette il nome dei santi su tutto: la festa, i lidi, i pannelli. Per lui è un marchio."
+          "text": "...San Paulu.",
+          "it": "...San Paolo."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Vane da Padre Vito, a la cappella. Iddhu sape a ci ete la terra, a Galatina.",
-          "it": "Vai da Padre Vito, alla cappella. Lui sa di chi è la terra, a Galatina."
+          "text": "Lu nonnu chiantàu quiddhi arberi quannu nascisti tie, lu sai?",
+          "it": "Il nonno piantò quegli alberi quando sei nato tu, lo sai?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "No. Non lo sapevo."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Vane da Padre Vito. Iddhu sape de ci ete la terra, a Galatina.",
+          "it": "Vai da Padre Vito. Lui sa di chi è la terra, a Galatina."
         }
       ]
     }
