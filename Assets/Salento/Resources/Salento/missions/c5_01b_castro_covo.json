@@ -1,7 +1,7 @@
 {
   "id": "c5_01b_castro_covo",
   "chapter": 5,
-  "title": "La grotta del tesoro",
+  "title": "La grotta dei defunti",
   "dialectTitle": "La grotta de Castru",
   "giver": "Mesciu Ninu",
   "startPoi": "otranto_porto",
@@ -12,7 +12,7 @@
   "requires": [
     "c5_01_otranto"
   ],
-  "summary": "Prima di fuggire a Leuca, gli uomini di Spada stanno spostando l'ultima cassa di documenti compromettenti dalla Grotta Zinzulusa a Castro. Intercettali!",
+  "summary": "Alla Grotta Zinzulusa Spada nasconde la cassa con i nomi di tutti i morti che gli hanno «venduto» la terra. Uno di quei nomi lo conosci bene.",
   "steps": [
     {
       "type": "setHour",
@@ -39,13 +39,12 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Prima ca parti cu la macchina de le prove, sienti: i pescatori de Castru hannu vistu nu furgone de Spada a la Grotta Zinzulusa.",
-          "it": "Prima che parti con la macchina delle prove, senti: i pescatori di Castro hanno visto un furgone di Spada alla Grotta Zinzulusa."
+          "text": "A la Zinzulusa Spada tene la cascia cchiùi mpurtante: li nomi de tutti li muerti ca ànu vindutu terra.",
+          "it": "Alla Zinzulusa Spada tiene la cassa più importante: i nomi di tutti i morti che hanno venduto terra."
         },
         {
-          "speaker": "Mesciu Ninu",
-          "text": "Lì dintra tenenu li conti de le società finte e li nomi de li complici. Ci le piji, Spada nu se salva mancu cu dieci avvocati!",
-          "it": "Lì dentro tengono i conti delle società finte e i nomi dei complici. Se le prendi, Spada non si salva neanche con dieci avvocati!"
+          "speaker": "Uccio",
+          "text": "Andiamo. È una grotta: almeno lì i morti sono di casa."
         }
       ]
     },
@@ -107,7 +106,7 @@
     },
     {
       "type": "goto",
-      "text": "Recupera la cassa dei documenti",
+      "text": "Apri la cassa dei «venditori defunti»",
       "poi": "castro_grotta",
       "radius": 4,
       "offset": {
@@ -117,15 +116,24 @@
     },
     {
       "type": "message",
-      "text": "Hai recuperato i documenti di Castro!",
+      "text": "Hai trovato il registro dei venditori defunti",
       "seconds": 2.5
     },
     {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta (al telefono)",
-          "text": "Ottimo lavoro, Uccio! Torna al porto di Otranto: l'auto con tutte le prove è pronta per la corsa finale fino a Leuca."
+          "speaker": "Uccio",
+          "text": "C'è un atto. Uliveto De Paolis, Galatina. Venditore: Giuseppe De Paolis. Il nonno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Firmato a marzo. A marzo il nonno era in frigo."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Allora la vendita è fàusa, vagnone. Ma pe' dimustrarlu, tocca cu dici quannu è muertu daveru.",
+          "it": "Allora la vendita è falsa, ragazzo. Ma per dimostrarlo, devi dire quando è morto davvero."
         }
       ]
     },
@@ -141,5 +149,5 @@
     }
   ],
   "reward": 2600,
-  "outro": "Tutte le prove sono al sicuro. Ora resta solo la corsa sulla litoranea verso la fine della terra."
+  "outro": "Per salvare l'uliveto bisogna dire la verità sul nonno. E la verità, a casa De Paolis, sta in frigo."
 }

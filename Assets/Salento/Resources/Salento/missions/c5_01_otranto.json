@@ -12,7 +12,7 @@
   "requires": [
     "c4_02_porto_selvaggio"
   ],
-  "summary": "Spada sta per fuggire dal porto di Otranto. Prendi l'auto con le prove prima che parta la barca.",
+  "summary": "All'alba, sotto il castello aragonese, Ninetta scopre che l'auto di Spada col dossier dei «venditori defunti» sta per imbarcarsi al porto di Otranto. Corri.",
   "steps": [
     {
       "type": "setHour",
@@ -39,11 +39,11 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Otranto: la città più a est d'Italia. Il primo sole d'Italia sorge qui."
+          "text": "Qui sorge il primo sole d'Italia. E qui Spada imbarca le sue carte, per farle sparire oltre il canale."
         },
         {
           "speaker": "Ninetta",
-          "text": "L'auto di Spada è al porto. Dentro ci sono i registri originali. Senza quelli, niente processo."
+          "text": "Hai tre minuti. Il traghetto non aspetta nessuno, nemmeno i delinquenti."
         }
       ]
     },
@@ -96,7 +96,7 @@
     {
       "type": "killAll",
       "tag": "scorta",
-      "text": "Elimina la scorta"
+      "text": "Elimina la scorta prima che l'auto salga sul traghetto"
     },
     {
       "type": "clearTimer"
@@ -110,8 +110,21 @@
       "type": "message",
       "text": "Spada è scappato via terra, verso Leuca!",
       "seconds": 3
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Nel bagagliaio c'è solo metà del dossier. Il resto, dicono, è alla Zinzulusa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Una grotta. Ma certo. Dove altro metti una lista di morti?"
+        }
+      ]
     }
   ],
   "reward": 2500,
-  "outro": "Il primo sole d'Italia illumina un'auto nera che corre verso sud."
+  "outro": "Metà del dossier è vostra. L'altra metà è nascosta in una grotta."
 }

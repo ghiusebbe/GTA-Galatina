@@ -1,8 +1,8 @@
 {
   "id": "c3_02_il_prestanome",
   "chapter": 3,
-  "title": "Il prestanome",
-  "dialectTitle": "Lu testimone",
+  "title": "Il morto che cammina",
+  "dialectTitle": "Lu muertu ca camina",
   "giver": "Ninetta",
   "startPoi": "lecce_santa_croce",
   "startOffset": {
@@ -12,7 +12,7 @@
   "requires": [
     "c3_01_barocco"
   ],
-  "summary": "Uno dei firmatari degli atti falsi di Carrozzo è ancora vivo: Don Totò, un vecchio contadino raggirato con la scusa dei contributi per la Xylella. Salvalo dai sicari e portalo a Copertino.",
+  "summary": "Don Totò, contadino di Copertino, è vivo, ma per l'anagrafe è morto da tre anni: Carrozzo l'ha fatto «defunto» per vendere la sua terra. Ora i sicari vogliono mettere in pari il certificato. Portalo al Castello di Copertino.",
   "steps": [
     {
       "type": "setHour",
@@ -39,11 +39,11 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Don Totò è un vecchio agricoltore: Carrozzo gli ha fatto firmare un foglio in bianco dicendo che erano i rimborsi per gli ulivi secchi, e invece gli ha venduto i terreni!"
+          "text": "Negli atti c'è un contadino di Copertino, Don Totò. Morto nel 2023. Peccato che stamattina abbia telefonato in radio."
         },
         {
           "speaker": "Ninetta",
-          "text": "Si è nascosto vicino alla bottega della cartapesta qui a Lecce. Se gli uomini di Carrozzo lo trovano prima di noi, perdiamo l'unico testimone!"
+          "text": "Si nasconde nella bottega della cartapesta. I sicari di Carrozzo vogliono rendere vero il certificato di morte."
         }
       ]
     },
@@ -97,8 +97,8 @@
       "lines": [
         {
           "speaker": "Don Totò",
-          "text": "Ièu nu ssapìa nienti! M'ànu dittu ca èranu carte pe' l'ulivi sicchi! Aiùtame, fìgghiu!",
-          "it": "Io non sapevo niente! Mi hanno detto che erano carte per gli ulivi secchi! Aiutami, figlio!"
+          "text": "Vagnone! Iu suntu muertu de tre anni, e nu m'aggiu mai sentutu cusì bonu. Ma moi òlenu cu lu fazzu daveru!",
+          "it": "Ragazzo! Io sono morto da tre anni, e non mi sono mai sentito così bene. Ma ora vogliono che lo faccia davvero!"
         }
       ]
     },
@@ -134,7 +134,7 @@
     },
     {
       "type": "deliver",
-      "text": "Porta Don Totò al sicuro al Castello di Copertino",
+      "text": "Porta il «defunto» Don Totò al sicuro al Castello di Copertino",
       "poi": "copertino_castello",
       "radius": 14,
       "offset": {
@@ -151,16 +151,16 @@
       "lines": [
         {
           "speaker": "Don Totò",
-          "text": "Grazie, carusu... cu te benadica San Giuseppi te Cupertinu. Ièu testimòniu tuttu davanti a lu giudice.",
-          "it": "Grazie, ragazzo... che ti benedica San Giuseppe da Copertino. Io testimonio tutto davanti al giudice."
+          "text": "Lu Comune m'à fattu muertu, e moi lu Comune nu c'è cchiùi. Ci me face turnare vivu?",
+          "it": "Il Comune mi ha fatto morto, e ora il Comune non c'è più. Chi mi fa tornare vivo?"
         },
         {
-          "speaker": "Ninetta (al telefono)",
-          "text": "Uccio! Torna subito a Galatina! Spada ha mandato i suoi uomini da zio Cosimo in Piazza San Pietro! Sbrigati!"
+          "speaker": "Uccio",
+          "text": "Una commissaria da Roma. Pare che coi morti sia bravissima. Fin troppo."
         }
       ]
     }
   ],
   "reward": 1600,
-  "outro": "Don Totò è al sicuro a Copertino. Ma Spada ha deciso di colpire Galatina!"
+  "outro": "Don Totò è al sicuro. Per lo Stato resta morto, ma almeno ha smesso di pagare l'IMU."
 }

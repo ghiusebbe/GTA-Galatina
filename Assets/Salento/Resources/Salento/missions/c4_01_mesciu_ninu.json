@@ -12,7 +12,7 @@
   "requires": [
     "c3_03_vendetta_ragno"
   ],
-  "summary": "Al porto di Gallipoli, un vecchio pescatore sa tutto dei motoscafi di Spada. Ma prima vuole essere sicuro di te.",
+  "summary": "A Gallipoli Mesciu Ninu, ex contrabbandiere in pensione, sa da dove arrivano i soldi di Spada. Prima però vuole il mercato del pesce libero dagli esattori del suo nuovo affare: le case vacanza.",
   "steps": [
     {
       "type": "setHour",
@@ -39,18 +39,17 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu nipote de Cosimu... Lu pasticciottu de zìuta ete l'unica cosa onesta ca nc'ete a Galatina.",
-          "it": "Il nipote di Cosimo... Il pasticciotto di tuo zio è l'unica cosa onesta che c'è a Galatina."
+          "text": "Nell'anni Novanta purtava le bionde cu lu motoscafu. Moi su' pensionatu: pensione vera, iu. De vivu.",
+          "it": "Negli anni Novanta portavo le sigarette col motoscafo. Ora sono pensionato: pensione vera, io. Da vivo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Lo sa tutto il Salento, vero?"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Iu facìa le bionde, sine. Ma poi aggiu spicciatu. Spada no.",
-          "it": "Io facevo le sigarette di contrabbando, sì. Ma poi ho smesso. Spada no."
-        },
-        {
-          "speaker": "Mesciu Ninu",
-          "text": "Li vagnuni soi stannu a lu mercatu de lu pisce e se pijanu lu pizzu de li piscaturi. Falli fuscire e te cuntu tuttu.",
-          "it": "I suoi ragazzi stanno al mercato del pesce e prendono il pizzo dai pescatori. Falli scappare e ti racconto tutto."
+          "text": "Spada nu porta cchiùi sigarette: porta turisti. Diciassette intra na casa pe' nove, e lu pizzu lu pacanu li piscaturi. Caccia l'esattori de lu mercatu, e parlamu.",
+          "it": "Spada non porta più sigarette: porta turisti. Diciassette in una casa per nove, e il pizzo lo pagano i pescatori. Caccia gli esattori dal mercato, e parliamo."
         }
       ]
     },
@@ -104,17 +103,17 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Bravu. Allora sienti: stanotte nu motoscafu rria a Portu Sarvaggiu, sutta la pineta.",
-          "it": "Bravo. Allora senti: stanotte un motoscafo arriva a Porto Selvaggio, sotto la pineta."
+          "text": "Bravu vagnone. Sabatu notte, a Portu Sarvaggiu, rria nu carico. Nu suntu bionde: suntu sordi.",
+          "it": "Bravo ragazzo. Sabato notte, a Porto Selvaggio, arriva un carico. Non sono sigarette: sono soldi."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Iu egnu cu tie. Tegnu cunti de sistemare.",
-          "it": "Io vengo con te. Ho dei conti da sistemare."
+          "text": "Pe' sapire l'ura, tocca cu vinci la cursa contru lu corriere de Spada.",
+          "it": "Per sapere l'ora, devi vincere la corsa contro il corriere di Spada."
         }
       ]
     }
   ],
   "reward": 800,
-  "outro": "Il mare di Gallipoli è calmo. Troppo calmo."
+  "outro": "Il mercato respira, il pesce è fresco. I turisti dormono ancora in diciassette."
 }

@@ -12,7 +12,7 @@
   "requires": [
     "c3_02_il_prestanome"
   ],
-  "summary": "Furioso per il furto a Lecce, Spada manda una squadra armata in Piazza San Pietro contro la pasticceria di famiglia. Difendi zio Cosimo e Galatina!",
+  "summary": "Spada scopre chi gli ha rubato gli atti e manda i suoi in Piazza San Pietro. Difendi zio Cosimo, la pasticceria... e soprattutto la cella frigorifera.",
   "steps": [
     {
       "type": "setHour",
@@ -39,13 +39,12 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio! Hannu telefonatu: dicenu ca stanotte brucianu la pasticceria! Suntu già in piazza!",
-          "it": "Uccio! Hanno telefonato: dicono che stanotte bruciano la pasticceria! Sono già in piazza!"
+          "text": "Uccio! Ànu telefunatu: stanotte bruciano la pasticceria! E lu nonnu è turnatu intra la cella!",
+          "it": "Uccio! Hanno telefonato: stanotte bruciano la pasticceria! E il nonno è tornato dentro la cella!"
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, stai dietro a mie. Nessunu tocca la pasticceria nostra!",
-          "it": "Zio, stai dietro di me. Nessuno tocca la nostra pasticceria!"
+          "text": "Zio, stai dietro di me. Nessuno tocca la pasticceria. E nessuno apre quel frigo."
         }
       ]
     },
@@ -127,22 +126,21 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Sta me tremanu le gambe, ma simu vivi... e la pasticceria ete ancora in piedi.",
-          "it": "Mi stanno tremando le gambe, ma siamo vivi... e la pasticceria è ancora in piedi."
+          "text": "Suntu sanu, Uccio. Ma unu de quiddhi à apertu la cella. À vistu lu nonnu.",
+          "it": "Sto bene, Uccio. Ma uno di quelli ha aperto la cella. Ha visto il nonno."
+        },
+        {
+          "speaker": "Ottavio Spada (al telefono)",
+          "text": "Bonasira, Cosimu. Saluti a lu nonnu, ca me pare nnu picca friddu. O me turnati le carte, o la commissaria sape tuttu.",
+          "it": "Buonasera, Cosimo. Saluti al nonno, che mi sembra un po' freddo. O mi restituite le carte, o la commissaria sa tutto."
         },
         {
           "speaker": "Uccio",
-          "text": "Guarda ce tenìa in tasca lu capu loro: na ricevuta de lu portu de Gallipoli. 'Mesciu Ninu'.",
-          "it": "Guarda cosa aveva in tasca il loro capo: una ricevuta del porto di Gallipoli. 'Mesciu Ninu'."
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Va' a Caddhripuli, Uccio. Chiudi sta storia na fiata pe' tutte. E stai attentu, fiju miu.",
-          "it": "Vai a Gallipoli, Uccio. Chiudi questa storia una volta per tutte. E stai attento, figlio mio."
+          "text": "Ha sbagliato famiglia da ricattare. Ninetta dice che i soldi di Spada passano da Gallipoli: andiamo a prenderglieli."
         }
       ]
     }
   ],
   "reward": 1800,
-  "outro": "Fine del Capitolo 3. Galatina ha resistito al morso del ragno. La strada porta allo Ionio: Gallipoli."
+  "outro": "Spada ha in mano il vostro segreto, voi le sue carte. Stallo alla salentina."
 }

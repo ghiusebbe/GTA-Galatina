@@ -1,0 +1,147 @@
+{
+  "id": "s_gallipoli_pollaio",
+  "chapter": 0,
+  "title": "La casa pollaio",
+  "dialectTitle": "La casa de li puddhi",
+  "giver": "Mesciu Ninu",
+  "startPoi": "gallipoli_porto",
+  "startOffset": {
+    "x": 0,
+    "y": -12
+  },
+  "requires": [
+    "c4_01_mesciu_ninu"
+  ],
+  "summary": "Diciassette turisti di Milano in una casa vacanze per nove, e il padrone vuole altri soldi per il bagno. Caccia i suoi uomini e porta i turisti in un B&B onesto a Nardò.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 10,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "gallipoli_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "heading": 0,
+      "model": 900
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Diciassette milanesi intra na casa pe' nove. Lu padrone ole cinquanta euro a testa pe' lu bagnu.",
+          "it": "Diciassette milanesi in una casa per nove. Il padrone vuole cinquanta euro a testa per il bagno."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Quiddhi de lu padrone suntu sopra a lu molu. Caccia l'esattori e porta li turisti a Nardò, a nu postu onestu.",
+          "it": "Quelli del padrone sono sul molo. Caccia gli esattori e porta i turisti a Nardò, in un posto onesto."
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "padrone",
+      "poi": "gallipoli_porto",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 336,
+      "offset": {
+        "x": 25,
+        "y": 10
+      },
+      "heading": 0,
+      "models": [
+        21,
+        28,
+        29
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "padrone",
+      "text": "Caccia gli uomini del padrone dal molo"
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone",
+      "poi": "gallipoli_porto",
+      "model": 418,
+      "offset": {
+        "x": -6,
+        "y": -14
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone",
+      "text": "Sali sul furgone con i turisti (sono in diciassette, ma ci stanno)"
+    },
+    {
+      "type": "timer",
+      "seconds": 240
+    },
+    {
+      "type": "deliver",
+      "text": "Porta i turisti al B&B in Piazza Salandra a Nardò",
+      "poi": "nardo_piazza",
+      "radius": 22,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "vehicleTag": "furgone"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "turista",
+      "poi": "nardo_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": -8
+      },
+      "heading": 0,
+      "model": 131
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Turista",
+          "text": "Che vacanza autentica! Il mare, la pizzica, la rissa sul molo. L'anno prossimo torniamo!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Bene. In quanti?"
+        },
+        {
+          "speaker": "Turista",
+          "text": "In diciotto. Ma ci stringiamo."
+        }
+      ]
+    }
+  ],
+  "reward": 600,
+  "outro": "I turisti sono salvi. Il padrone di casa ha già messo l'annuncio: «Rustico vista mare, 20 posti letto»."
+}

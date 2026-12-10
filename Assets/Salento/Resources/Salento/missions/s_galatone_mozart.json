@@ -1,0 +1,143 @@
+{
+  "id": "s_galatone_mozart",
+  "chapter": 0,
+  "title": "Il Mozart di Galatone",
+  "dialectTitle": "Lu Mozart de Galàtune",
+  "giver": "Il collezionista",
+  "startPoi": "lecce_cartapesta",
+  "startOffset": {
+    "x": 0,
+    "y": -8
+  },
+  "requires": [
+    "c4_01_mesciu_ninu"
+  ],
+  "summary": "Due ladri di Galatone hanno segato alle caviglie la statua del cantante sul lungomare di Gallipoli e l'hanno venduta a un collezionista di Lecce dicendo che era Mozart. Riprenditi il cantante e riportalo a casa.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "collezionista",
+      "poi": "lecce_cartapesta",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": -6
+      },
+      "heading": 0,
+      "model": 147
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Il collezionista",
+          "text": "Ammiri pure: un Mozart in bronzo, autentico! Pagato duemila euro a due gentiluomini di Galatone."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "È la statua del cantante del lungomare di Gallipoli. Mozart non portava gli occhiali da sole."
+        },
+        {
+          "speaker": "Il collezionista",
+          "text": "...Ecco perché non gli trovavo il violino. E i due gentiluomini stanno tornando: mi hanno promesso un Beethoven."
+        }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ladri",
+      "poi": "lecce_cartapesta",
+      "count": 2,
+      "behaviour": "hostile",
+      "weapon": 336,
+      "offset": {
+        "x": -16,
+        "y": -6
+      },
+      "heading": 270,
+      "models": [
+        21,
+        28
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ladro di Galatone",
+          "text": "Dottore! V'imu purtatu Beethoven! Ete nu picca cchiùi beddhu de lu sindacu de Nardò, ma ete iddhu.",
+          "it": "Dottore! Vi abbiamo portato Beethoven! È un po' più bello del sindaco di Nardò, ma è lui."
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
+      "type": "killAll",
+      "tag": "ladri",
+      "text": "Ferma i due «mercanti d'arte» di Galatone"
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone",
+      "poi": "lecce_cartapesta",
+      "model": 418,
+      "offset": {
+        "x": 10,
+        "y": -12
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone",
+      "text": "Sali sul furgone con la statua"
+    },
+    {
+      "type": "deliver",
+      "text": "Riporta il cantante sul lungomare di Gallipoli",
+      "poi": "gallipoli_porto",
+      "radius": 18,
+      "offset": {
+        "x": 0,
+        "y": -12
+      },
+      "vehicleTag": "furgone"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "gallipoli_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "heading": 0,
+      "model": 900
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Turnatu! Moi manca sulu cu nci mettimu li piedi: quiddhi ànu lassatu sulu li piedi, sopra a lu basamentu.",
+          "it": "Tornato! Adesso manca solo di rimettergli i piedi: quelli hanno lasciato solo i piedi, sul basamento."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Almeno non è scappato."
+        }
+      ]
+    }
+  ],
+  "reward": 700,
+  "outro": "Il cantante è tornato sul lungomare. Mozart, a Salisburgo, non ha mai saputo niente."
+}

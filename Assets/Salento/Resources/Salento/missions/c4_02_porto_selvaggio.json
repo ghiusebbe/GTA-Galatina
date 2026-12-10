@@ -12,7 +12,7 @@
   "requires": [
     "c4_01b_corsa_molo"
   ],
-  "summary": "Notte nella pineta di Porto Selvaggio: il carico di Spada sta arrivando. Proteggi Mesciu Ninu e ferma lo sbarco.",
+  "summary": "Mezzanotte nella pineta di Porto Selvaggio: lo sbarco di Spada non porta sigarette ma contanti, per comprarsi le prossime elezioni. Con Mesciu Ninu, fermali.",
   "steps": [
     {
       "type": "setHour",
@@ -50,8 +50,8 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Sciamu. E sta' attentu: a Portu Sarvaggiu li pini tènenu l'ecchi.",
-          "it": "Andiamo. E stai attento: a Porto Selvaggio i pini hanno gli occhi."
+          "text": "Trent'anni fa a Portu Sarvaggiu sbarcavanu sigarette. Moi sbarcanu le elezioni.",
+          "it": "Trent'anni fa a Porto Selvaggio sbarcavano sigarette. Ora sbarcano le elezioni."
         }
       ]
     },
@@ -104,17 +104,21 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Vidi quai... nu suntu sigarette. Suntu sordi. Casse de sordi.",
-          "it": "Guarda qua... non sono sigarette. Sono soldi. Casse di soldi."
+          "text": "Varda quai: sacchi de sordi... e manifesti già stampati. «Malafronte sindaco»! Lu Comune è scotu, e iddhu già se candida.",
+          "it": "Guarda qui: sacchi di soldi... e manifesti già stampati. «Malafronte sindaco»! Il Comune è sciolto, e lui già si candida."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Da noi le cose sciolte si rapprendono. Come il gelato rimesso in frigo."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Spada stanotte scappa. Cu la barca de Otrantu, versu l'Albania. Ma prima passa cu se pija li sordi a lu castellu.",
-          "it": "Spada stanotte scappa. Con la barca da Otranto, verso l'Albania. Ma prima passa a prendere i soldi al castello."
+          "text": "Spada è fusciutu cu l'urtimi sordi versu Otrantu. Ninetta te spetta a lu castellu, a l'alba.",
+          "it": "Spada è scappato con gli ultimi soldi verso Otranto. Ninetta ti aspetta al castello, all'alba."
         }
       ]
     }
   ],
   "reward": 2000,
-  "outro": "Fine del Capitolo 4. Sull'altro mare, l'Adriatico, sta per sorgere il sole."
+  "outro": "Il Comune è sciolto, ma la campagna elettorale è già cominciata. Spada scappa verso Otranto."
 }

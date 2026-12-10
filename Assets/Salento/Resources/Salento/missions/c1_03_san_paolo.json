@@ -12,7 +12,7 @@
   "requires": [
     "c1_02b_gli_ulivi"
   ],
-  "summary": "Dalla Cappella di San Paolo è sparito il registro con i nomi delle terre donate alla parrocchia. Lo hanno preso Li Fiacchi.",
+  "summary": "Uccio chiede a Padre Vito un posto al cimitero per il nonno, senza dire troppo. Scopre che i loculi sono stati venduti due volte e che il registro delle terre della parrocchia è finito alla Masseria Li Ragni.",
   "steps": [
     {
       "type": "setHour",
@@ -39,19 +39,19 @@
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "Sai la storia, Uccio? Il 29 giugno qui venivano le tarantate. Pizzicate dal ragno, dicevano."
+          "text": "Qui, fino agli anni Cinquanta, portavano le tarantate. Ballavano per giorni, poi bevevano l'acqua del pozzo e chiedevano la grazia a San Paolo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Padre, mi serve un loculo. Per... un parente che torna dalla Svizzera. In orizzontale."
         },
         {
           "speaker": "Padre Vito",
-          "text": "Ballavano per giorni, al ritmo dei tamburelli, finché San Paolo non le liberava dal veleno."
+          "text": "Figlio mio, i loculi del cimitero l'ufficio dell'assessore Malafronte li ha venduti due volte. Ci sono defunti in fila come alle Poste."
         },
         {
           "speaker": "Padre Vito",
-          "text": "Oggi i ragni camminano su due gambe. Hanno rubato il registro delle terre della parrocchia: senza quello, Spada si prende tutto."
-        },
-        {
-          "speaker": "Padre Vito",
-          "text": "L'hanno portato alla Masseria Li Ragni, sulla strada per Soleto. Vai, e che il Santo ti protegga."
+          "text": "E stanotte hanno rubato il registro delle terre della parrocchia: dentro ci sono i confini di mezza Galatina e la pineta di Porto Selvaggio. Dicono che sia alla Masseria Li Ragni."
         }
       ]
     },
@@ -101,7 +101,7 @@
     },
     {
       "type": "goto",
-      "text": "Prendi il registro dalla masseria",
+      "text": "Prendi il registro delle terre dalla masseria",
       "poi": "masseria_li_ragni",
       "radius": 3,
       "offset": {
@@ -111,7 +111,7 @@
     },
     {
       "type": "message",
-      "text": "Hai recuperato il registro",
+      "text": "Hai recuperato il registro delle terre",
       "seconds": 2
     },
     {
@@ -155,15 +155,15 @@
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "Il registro... Grazie, figliolo. Qui c'è scritto che la pineta di Porto Selvaggio non è di Spada. Non lo sarà mai."
+          "text": "Il registro! San Paolo ti benedica... e ti perdoni quello che non mi hai detto."
         },
         {
           "speaker": "Padre Vito",
-          "text": "Ma adesso ti cercheranno. A Soleto c'è una ragazza che fa domande su Spada da mesi. Ninetta. Trovala."
+          "text": "Per il loculo, torna dopo la festa. I morti sanno aspettare: sono i vivi che hanno sempre fretta."
         }
       ]
     }
   ],
   "reward": 400,
-  "outro": "Fine del Capitolo 1. Galatina ti ha riabbracciato. Ora il veleno del ragno si sta spargendo."
+  "outro": "Il registro è salvo. Padre Vito sa più di quel che dice. Come tutti, a Galatina."
 }

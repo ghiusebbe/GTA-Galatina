@@ -1,9 +1,9 @@
 {
   "id": "c2_03_cava",
   "chapter": 2,
-  "title": "La cava",
-  "dialectTitle": "La cava de petra",
-  "giver": "Ninetta",
+  "title": "Il nonno in gita",
+  "dialectTitle": "Lu nonnu a spassu",
+  "giver": "Zio Cosimo",
   "startPoi": "cutrofiano_fornace",
   "startOffset": {
     "x": 0,
@@ -12,7 +12,7 @@
   "requires": [
     "c2_02b_radio_pirata"
   ],
-  "summary": "Nella cava abbandonata Spada nasconde il carico arrivato dal mare. Ruba il furgone e portalo a Ninetta.",
+  "summary": "La commissaria manda un ispettore a contare i pensionati. Il nonno va spostato: dalla fornace di Cutrofiano, dove lo zio l'ha «parcheggiato», al fresco della cava di pietra. Ma alla cava ci sono gli uomini di Spada.",
   "steps": [
     {
       "type": "setHour",
@@ -21,7 +21,7 @@
     },
     {
       "type": "spawnPeds",
-      "tag": "ninetta",
+      "tag": "cosimo",
       "poi": "cutrofiano_fornace",
       "count": 1,
       "behaviour": "idle",
@@ -32,18 +32,24 @@
       },
       "heading": 0,
       "mustSurvive": false,
-      "model": 40
+      "model": 44
     },
     {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta",
-          "text": "Cutrofiano: qui facevano le pignate e i piatti di terracotta. Ora Spada usa la cava qui vicino come magazzino."
+          "speaker": "Zio Cosimo",
+          "text": "Crai rria l'ispettore de la commissaria. Lu nonnu l'aggiu purtatu quai, a la fornace de nu cumpare...",
+          "it": "Domani arriva l'ispettore della commissaria. Il nonno l'ho portato qui, alla fornace di un compare..."
         },
         {
-          "speaker": "Ninetta",
-          "text": "Prendi il pick-up, vai alla cava e porta via il furgone col carico. Io ti aspetto a Corigliano."
+          "speaker": "Zio Cosimo",
+          "text": "...ma lu cumpare lunedìa ddùma lu furnu. Portalu a la cava de petra: addài ete friscu tuttu l'annu.",
+          "it": "...ma il compare lunedì accende il forno. Portalo alla cava di pietra: lì è fresco tutto l'anno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sto per portare a spasso il cadavere di mio nonno su un pick-up. Mamma sarebbe fiera."
         }
       ]
     },
@@ -62,11 +68,11 @@
     {
       "type": "enterVehicle",
       "tag": "pickup",
-      "text": "Sali sul pick-up"
+      "text": "Sali sul pick-up (il nonno è nel cassone, sotto le cassette)"
     },
     {
       "type": "goto",
-      "text": "Raggiungi la cava",
+      "text": "Porta il nonno alla cava di pietra",
       "poi": "cava_tufo",
       "radius": 30,
       "offset": {
@@ -101,7 +107,7 @@
     {
       "type": "killAll",
       "tag": "guardiani",
-      "text": "Elimina i guardiani della cava"
+      "text": "Alla cava ci sono gli uomini di Spada: eliminali"
     },
     {
       "type": "spawnVehicle",
@@ -118,7 +124,7 @@
     {
       "type": "enterVehicle",
       "tag": "furgone",
-      "text": "Sali sul furgone col carico"
+      "text": "Sposta il nonno sul furgone di Spada (dentro ci sono i progetti) e scappa"
     },
     {
       "type": "timer",
@@ -126,7 +132,7 @@
     },
     {
       "type": "deliver",
-      "text": "Porta il furgone al Castello di Corigliano",
+      "text": "Porta il furgone, i progetti e il nonno da Ninetta al Castello di Corigliano",
       "poi": "corigliano_castello",
       "radius": 12,
       "offset": {
@@ -143,15 +149,19 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Sigarette, documenti falsi... e queste. Planimetrie. 'Resort Porto Selvaggio'. Lo vuole costruire davvero."
+          "text": "I progetti del parco solare! E... Uccio, perché nel furgone c'è un vecchio seduto che non respira?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "È mio nonno. È di passaggio. Ti spiego tutto, ma non alla radio."
         },
         {
           "speaker": "Ninetta",
-          "text": "Le carte originali sono nello studio del suo avvocato a Lecce. Carrozzo. Dobbiamo prenderle."
+          "text": "Va bene. Questa è la prima notizia della mia vita che non darò mai."
         }
       ]
     }
   ],
   "reward": 900,
-  "outro": "Fine del Capitolo 2. Il veleno ha un nome e un indirizzo: Lecce."
+  "outro": "Il nonno ha visto più Salento da morto che da vivo."
 }

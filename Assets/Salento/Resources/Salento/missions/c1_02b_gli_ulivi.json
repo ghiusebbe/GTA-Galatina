@@ -1,8 +1,8 @@
 {
   "id": "c1_02b_gli_ulivi",
   "chapter": 1,
-  "title": "Gli ulivi di famiglia",
-  "dialectTitle": "L'ulivetu de lu nonnu",
+  "title": "L'ulivo che brucia",
+  "dialectTitle": "Fòcu a l'ulivetu",
   "giver": "Zio Cosimo",
   "startPoi": "galatina_pasticceria",
   "startOffset": {
@@ -12,7 +12,7 @@
   "requires": [
     "c1_02_pasticciotti"
   ],
-  "summary": "Gli uomini di Spada stanno già recintando l'uliveto di famiglia fuori Galatina senza nessun diritto. Vai col pick-up, cacciali via e scopri cosa stanno cercando.",
+  "summary": "Gli uomini di Spada danno fuoco agli ulivi secchi del nonno: un uliveto bruciato vale di più, se ci devi piantare i pannelli solari.",
   "steps": [
     {
       "type": "setHour",
@@ -39,18 +39,17 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio! M'à chiamatu nu vicinu de campagna: li uomini de Spada stannu a l'ulivetu de lu nonnu!",
-          "it": "Uccio! Mi ha chiamato un vicino di campagna: gli uomini di Spada stanno all'uliveto del nonno!"
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Òlenu cu dicenu ca la terra ete già loro! Pija lu camioncinu e cacciali fora!",
-          "it": "Vogliono dire che la terra è già loro! Prendi il camioncino e cacciali fuori!"
+          "text": "Uccio, ànu telefunatu de la campagna: ce sta fumu a l'ulivetu de lu nonnu!",
+          "it": "Uccio, hanno telefonato dalla campagna: c'è fumo all'uliveto del nonno!"
         },
         {
           "speaker": "Uccio",
-          "text": "Stai tranquillu, zio. Quiddhi ulivi l'à piantati lu nonnu: nu se li pija nessuno.",
-          "it": "Stai tranquillo, zio. Quegli ulivi li ha piantati il nonno: non se li prende nessuno."
+          "text": "Fumo? Quegli ulivi sono secchi da anni, zio. Chi brucia un albero già morto?"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Ci ole cu nci mette li pannelli. N'arberu siccu face pena; unu bruciatu nu face pena a nisciunu.",
+          "it": "Chi ci vuole mettere i pannelli. Un albero secco fa pena; uno bruciato non fa pena a nessuno."
         }
       ]
     },
@@ -69,11 +68,11 @@
     {
       "type": "enterVehicle",
       "tag": "camioncino",
-      "text": "Sali sul Fiet 615 da campagna"
+      "text": "Sali sul Fiet 615 e corri all'uliveto"
     },
     {
       "type": "goto",
-      "text": "Vai all'uliveto di famiglia fuori Galatina",
+      "text": "Raggiungi l'uliveto del nonno, prima che bruci tutto",
       "poi": "uliveto_nonna",
       "radius": 24,
       "offset": {
@@ -108,21 +107,21 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Capo squadra",
-          "text": "Fermu! Sta terra ete già de lu signor Spada! Stanotte pijamu puru lu registru de la parrocchia!",
-          "it": "Fermo! Questa terra è già del signor Spada! Stanotte prendiamo pure il registro della parrocchia!"
+          "speaker": "Uomo di Spada",
+          "text": "Cce uei, turinese? Quai facimu energia pulita! Lu dice puru lu cartellu.",
+          "it": "Che vuoi, torinese? Qui facciamo energia pulita! Lo dice anche il cartello."
         }
       ]
     },
     {
       "type": "killAll",
       "tag": "uomini_uliveto",
-      "text": "Caccia gli uomini di Spada dall'uliveto"
+      "text": "Caccia gli incendiari di Spada dall'uliveto"
     },
     {
       "type": "message",
-      "text": "Uliveto liberato! Corri ad avvisare Padre Vito!",
-      "seconds": 2.5
+      "text": "Sul cartello bruciacchiato: «PARCO AGRIVOLTAICO SAN PAOLO — Energia pulita per un Salento pulito».",
+      "seconds": 4
     },
     {
       "type": "goto",
@@ -139,17 +138,21 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Li aggiu cacciati, zio. Ma parlavano de lu registru de la parrocchia!",
-          "it": "Li ho cacciati, zio. Ma parlavano del registro della parrocchia!"
+          "text": "Hanno piantato un cartello: «Parco Agrivoltaico San Paolo». Ci hanno messo pure il nome del santo."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Santu Paulu meu! Corri subitu de Padre Vito a la Cappella de San Paulu!",
-          "it": "San Paolo mio! Corri subito da Padre Vito alla Cappella di San Paolo!"
+          "text": "Lu santu nu c'entra nienti, Uccio. Ma lu terrenu ete intestatu a lu nonnu... e lu nonnu nu pote firmare.",
+          "it": "Il santo non c'entra niente, Uccio. Ma il terreno è intestato al nonno... e il nonno non può firmare."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Vane da Padre Vito, a la cappella. Iddhu sape a ci ete la terra, a Galatina.",
+          "it": "Vai da Padre Vito, alla cappella. Lui sa di chi è la terra, a Galatina."
         }
       ]
     }
   ],
   "reward": 300,
-  "outro": "L'uliveto del nonno è salvo, ma ora sai cosa vuole davvero Spada: il registro di Padre Vito."
+  "outro": "L'uliveto è salvo, per ora. Ma è intestato a un uomo che vive in una cella frigorifera."
 }

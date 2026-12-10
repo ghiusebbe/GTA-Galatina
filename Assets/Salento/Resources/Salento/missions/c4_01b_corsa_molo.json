@@ -12,7 +12,7 @@
   "requires": [
     "c4_01_mesciu_ninu"
   ],
-  "summary": "Per scoprire l'ora esatta dello sbarco a Porto Selvaggio devi battere il tempo del corriere di Spada nella gara clandestina notturna da Gallipoli a Nardò e ritorno.",
+  "summary": "Gara clandestina notturna in Alfa Remo 157 contro il corriere di Spada, che ogni notte porta a Nardò gli incassi degli affitti in nero. Se vinci, ti dice l'ora dello sbarco.",
   "steps": [
     {
       "type": "setHour",
@@ -39,13 +39,17 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Sienti quai, carusu: lu corriere de Spada se crede lu re de la statale. Stasera se gioca tuttu su la cursa finu a Nardò.",
-          "it": "Senti qua, ragazzo: il corriere di Spada si crede il re della statale. Stasera si gioca tutto sulla corsa fino a Nardò."
+          "text": "Scummessa: ci vinci tie, lu corriere te dice l'ura de lu sbarcu.",
+          "it": "Scommessa: se vinci tu, il corriere ti dice l'ora dello sbarco."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E se perdo?"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Pija sta Alfa Remo 157, vai a Piazza Salandra a Nardò e torna a lu portu prima ca scade lu tempu. Ci vinci tie, canta tuttu!",
-          "it": "Prendi questa Alfa Remo 157, vai a Piazza Salandra a Nardò e torna al porto prima che scada il tempo. Se vinci tu, canta tutto!"
+          "text": "Ci perdi, te pijanu l'Alfa. E la dignità, ma quiddha la recuperi.",
+          "it": "Se perdi, ti prendono l'Alfa. E la dignità, ma quella la recuperi."
         }
       ]
     },
@@ -110,17 +114,16 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Mamma mia comu guidi! Lu corriere de Spada s'è fattu jancu in faccia e à parlatu: lo sbarcu ete stanotte a Porto Selvaggio!",
-          "it": "Mamma mia come guidi! Il corriere di Spada è diventato bianco in faccia e ha parlato: lo sbarco è stanotte a Porto Selvaggio!"
+          "text": "Lu curriere à parlatu: sabatu, a menzanotte, a Portu Sarvaggiu.",
+          "it": "Il corriere ha parlato: sabato, a mezzanotte, a Porto Selvaggio."
         },
         {
           "speaker": "Uccio",
-          "text": "Perfetto, Mesciu Ninu. Prepara lu fucile: stanotte chiudimu lu molo a Spada.",
-          "it": "Perfetto, Mastro Nino. Prepara il fucile: stanotte chiudiamo il molo a Spada."
+          "text": "Mezzanotte, in pineta, con i soldi di Spada. Cosa può andare storto?"
         }
       ]
     }
   ],
   "reward": 1200,
-  "outro": "Hai stracciato il record della statale. Ora sai l'ora esatta dello sbarco a Porto Selvaggio."
+  "outro": "Il corriere ha parlato. Sabato, mezzanotte, Porto Selvaggio."
 }

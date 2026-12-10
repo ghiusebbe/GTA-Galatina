@@ -1,7 +1,7 @@
 {
   "id": "c2_02_pizzica",
   "chapter": 2,
-  "title": "Pizzica a Melpignano",
+  "title": "Pizzica e preferenze",
   "dialectTitle": "Pizzica e tamburrieddhi",
   "giver": "Ninetta",
   "startPoi": "melpignano_convento",
@@ -12,7 +12,7 @@
   "requires": [
     "c2_01_guglia"
   ],
-  "summary": "Durante la grande festa della pizzica, gli uomini di Spada taglieggiano i venditori ambulanti. Fermali senza rovinare la festa.",
+  "summary": "Alla festa di Melpignano, tra i tamburelli, Lu Scarpone regala pieni di benzina in cambio di voti per Malafronte. Nel suo quaderno ci sono i nomi di chi si è venduto. Prendilo.",
   "steps": [
     {
       "type": "setHour",
@@ -39,11 +39,11 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Senti i tamburelli? Diecimila persone a ballare. E in mezzo, tre uomini di Spada che girano coi soldi dei venditori."
+          "text": "Senti i tamburelli? La pizzica è nata per curare un veleno. Stasera proviamo a curarne un altro."
         },
         {
           "speaker": "Ninetta",
-          "text": "Quello col borsello è Rocco, detto 'Lu Scarpone'. Se lo prendiamo, prendiamo il libro dei conti."
+          "text": "Lu Scarpone è vicino al palco: un pieno di benzina per ogni voto a Malafronte. Tiene un quaderno con tutti i nomi."
         }
       ]
     },
@@ -77,8 +77,13 @@
       "lines": [
         {
           "speaker": "Lu Scarpone",
-          "text": "E tie ci sinti? Ah... lu nipote te lu pasticceri. Carusi! Cquài!",
-          "it": "E tu chi sei? Ah... il nipote del pasticciere. Ragazzi! Qui!"
+          "text": "Na preferenza, nnu pienu de benzina. Ci uei puru la bombola, te la portu a casa.",
+          "it": "Una preferenza, un pieno di benzina. Se vuoi anche la bombola, te la porto a casa."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Ah, sinti lu nipote te Turinu. A tie nu te dau nienti. Carusi, cquài!",
+          "it": "Ah, sei il nipote di Torino. A te non do niente. Ragazzi, qua!"
         }
       ]
     },
@@ -123,7 +128,7 @@
     {
       "type": "killAll",
       "tag": "scarpone_ostile",
-      "text": "Ferma Lu Scarpone e prendi il libro dei conti"
+      "text": "Ferma Lu Scarpone e prendi il quaderno dei voti"
     },
     {
       "type": "killAll",
@@ -132,7 +137,7 @@
     },
     {
       "type": "goto",
-      "text": "Porta il libro dei conti a Ninetta",
+      "text": "Porta il quaderno a Ninetta",
       "poi": "melpignano_convento",
       "radius": 5,
       "offset": {
@@ -145,11 +150,19 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Guarda qua: 'Cava, martedì, tre camion'. Spada nasconde qualcosa nella vecchia cava tra Cutrofiano e Melpignano."
+          "text": "Trecentoquaranta nomi. Mezzo consiglio comunale... e tua zia Filomena di Noha."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zia Filomena ha venduto il voto per un pieno? Non ha nemmeno la macchina!"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Per una bombola del gas. Fa le friselle in casa, Uccio. Ognuno ha il suo prezzo."
         }
       ]
     }
   ],
   "reward": 600,
-  "outro": "La festa continua. I tamburelli non si sono mai fermati."
+  "outro": "Il quaderno di Lu Scarpone scotta più di un tamburello alla terza ora di pizzica."
 }

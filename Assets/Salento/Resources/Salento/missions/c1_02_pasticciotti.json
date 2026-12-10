@@ -1,8 +1,8 @@
 {
   "id": "c1_02_pasticciotti",
   "chapter": 1,
-  "title": "Pasticciotti caldi",
-  "dialectTitle": "Pasticciotti cauti",
+  "title": "Pasticciotti caldi, nonno freddo",
+  "dialectTitle": "Pasticciotti cauti, nonnu friddu",
   "giver": "Zio Cosimo",
   "startPoi": "galatina_pasticceria",
   "startOffset": {
@@ -12,7 +12,7 @@
   "requires": [
     "c1_01_lu_ritornu"
   ],
-  "summary": "Consegna i pasticciotti appena sfornati prima che si raffreddino: il bar e la nonna aspettano.",
+  "summary": "Consegna a tempo in motorino: i pasticciotti al Bar Sport, poi da nonna Tetta, che ha in mano una lettera dell'INPS per la «Svizzera».",
   "steps": [
     {
       "type": "setHour",
@@ -39,13 +39,13 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Lu pasticciottu se mangia cautu, cu la crema ca te arde la lingua. Auramente nu è pasticciottu.",
-          "it": "Il pasticciotto si mangia caldo, con la crema che ti brucia la lingua. Altrimenti non è un pasticciotto."
+          "text": "Li pasticciotti se mangianu cauti. Friddi nu sèrvenu a nienti... comu certi segreti.",
+          "it": "I pasticciotti si mangiano caldi. Freddi non servono a niente... come certi segreti."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Pija lu motorinu. Prima lu bar, poi la nonna Tetta. Mena!",
-          "it": "Prendi il motorino. Prima il bar, poi nonna Tetta. Sbrigati!"
+          "text": "Prima a lu Bar Sport, poi a casa de la nonna. Curri, ca la crema nu spetta!",
+          "it": "Prima al Bar Sport, poi a casa della nonna. Corri, che la crema non aspetta!"
         }
       ]
     },
@@ -100,9 +100,9 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Barista",
-          "text": "Uè, finalmente! Lu caffè cu lu pasticciottu, comu Diu cumanda.",
-          "it": "Ehi, finalmente! Il caffè col pasticciotto, come Dio comanda."
+          "speaker": "Gino",
+          "text": "Uccio! Allora è veru ca sinti turnatu. Salutame lu nonnu a Svizzera: strano, nu ae mai pijatu mancu lu trenu pe' Lecce.",
+          "it": "Uccio! Allora è vero che sei tornato. Salutami il nonno in Svizzera: strano, non ha mai preso neanche il treno per Lecce."
         }
       ]
     },
@@ -140,22 +140,27 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio beddhu! Fatte vidire... sinti siccu comu nu chiou!",
-          "it": "Uccio bello! Fatti vedere... sei magro come un chiodo!"
+          "text": "Uccio, beddhu de la nonna. Lu sai, ca? Iu ogni duminica li portu nu fiuru intra la cella.",
+          "it": "Uccio, bello della nonna. Lo sai, eh? Io ogni domenica gli porto un fiore dentro la cella."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Lu Cosimu nu te dice tuttu. Spada nu bole la pasticceria: ole la terra noscia a Portu Sarvaggiu.",
-          "it": "Cosimo non ti dice tutto. Spada non vuole la pasticceria: vuole la nostra terra a Porto Selvaggio."
+          "text": "È rriata sta lettera de l'INPS: òlenu la prova ca lu nonnu è ncora vivu, a Svizzera.",
+          "it": "È arrivata questa lettera dell'INPS: vogliono la prova che il nonno è ancora vivo, in Svizzera."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Passa de la cappella de San Paulu. Padre Vito te cerca.",
-          "it": "Passa dalla cappella di San Paolo. Padre Vito ti cerca."
+          "text": "Li muerti s'ànu a 'nterrare, fiju. Pe' lu vintinove de giugnu, a San Paulu, oju cu lu nonnu stae a lu postu sou.",
+          "it": "I morti si devono seppellire, figlio. Per il ventinove di giugno, a San Paolo, voglio che il nonno stia al suo posto."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "E statte attentu: Spada nu ole sulu la pasticceria. Ole l'ulivetu de lu nonnu.",
+          "it": "E stai attento: Spada non vuole solo la pasticceria. Vuole l'uliveto del nonno."
         }
       ]
     }
   ],
   "reward": 150,
-  "outro": "Consegne fatte. La crema era ancora calda: la reputazione della famiglia è salva."
+  "outro": "L'obiettivo dell'estate è chiaro: seppellire il nonno per San Paolo, prima che se ne accorga l'INPS. O Spada."
 }
