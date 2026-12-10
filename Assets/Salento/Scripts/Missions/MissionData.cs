@@ -23,6 +23,11 @@ namespace Salento.Missions
         public string nota;
         /// <summary>Cosa fanno i personaggi mentre si dice la battuta.</summary>
         public List<SceneAction> actions = new List<SceneAction>();
+
+        /// <summary>Quanto resta a schermo: le battute secche ("Torino.") durano poco, le lunghe al massimo 9 s.</summary>
+        public float Durata => duration > 0 ? duration : Mathf.Clamp(1.1f + (text?.Length ?? 0) * 0.06f, 1.5f, 9f);
+
+        public bool AlTelefono => speaker != null && (speaker.Contains("(al telefono)") || speaker.Contains("(alla radio)"));
     }
 
     /// <summary>Un'azione in una scena: who/target = tag (o "Uccio"); act = cammina, corri, guarda, colpisci, calcia, spara,

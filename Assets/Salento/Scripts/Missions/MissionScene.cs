@@ -184,6 +184,7 @@ namespace Salento.Missions
             m_sceneWalk.Clear();
             m_sceneGesture.Clear();
             float fov = cam != null ? cam.fieldOfView : 60f;
+            bool squillato = false, telefonoInMano = false;
             float side = 0f;
             Ped last = null;
             int shotN = 0;
@@ -191,6 +192,15 @@ namespace Salento.Missions
             foreach (var line in s.lines)
             {
                 m_skipRequested = false;
+                if (line.AlTelefono && line.speaker.Contains("(al telefono)") && !squillato)
+                {
+                    // prima telefonata della scena: squilla, Uccio (se è fermo a piedi) si porta il telefono all'orecchio
+                    squillato = true;
+                    SalentoAudio.PlayUi("squillo");
+                    if (player != null && !player.IsInVehicle && !cine) { player.Gesto("Telefono"); telefonoInMano = true; }
+                    float fine = Time.time + 1.3f;
+                    while (Time.time < fine) { if (CheckFail()) { EndScene(cam, fov); yield break; } yield return null; }
+                }
                 var sp = SpeakerPed(line.speaker);
                 if (line.actions != null)
                     foreach (var a in line.actions) DoAction(a);
@@ -211,7 +221,7 @@ namespace Salento.Missions
                 }
 
                 onDialogue(line);
-                float d = line.duration > 0 ? line.duration : Mathf.Clamp(2f + line.text.Length * 0.055f, 2.5f, 9f);
+                float d = line.Durata;
                 if (Norm(line.nota).Contains("pausa")) d += 0.8f;
                 var faccia = Faccia.Of(sp);
                 if (faccia != null) { faccia.Umore(umore); faccia.Parla(line.text, d); }
@@ -256,6 +266,7 @@ namespace Salento.Missions
                 if (faccia != null) faccia.Zitto();
                 if (sp != null) last = sp;
             }
+            if (telefonoInMano && player != null && !player.IsInVehicle) player.Gesto("A piedi");
             // chi sta ancora camminando finisce la strada (al massimo 3 s) con la telecamera ferma sull'ultima inquadratura
             float stop = Time.time + 3f;
             while (m_sceneWalk.Count > 0 && Time.time < stop)

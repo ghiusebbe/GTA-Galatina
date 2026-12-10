@@ -405,7 +405,7 @@ namespace Salento.Missions
             {
                 m_skipRequested = false;
                 onDialogue(line);
-                float d = line.duration > 0 ? line.duration : Mathf.Clamp(2f + line.text.Length * 0.055f, 2.5f, 9f);
+                float d = line.Durata;
                 float end = Time.time + d;
                 while (Time.time < end && !m_skipRequested)
                 {

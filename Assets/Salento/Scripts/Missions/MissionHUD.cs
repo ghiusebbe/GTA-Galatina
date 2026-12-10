@@ -57,7 +57,7 @@ namespace Salento.Missions
         void OnDialogue(DialogueLine l)
         {
             m_line = l;
-            float d = l != null && l.duration > 0 ? l.duration : Mathf.Clamp(2f + (l?.text?.Length ?? 0) * 0.055f, 2.5f, 9f);
+            float d = l != null ? l.Durata : 2.5f;
             m_lineUntil = Time.time + d;
         }
 
@@ -371,7 +371,10 @@ namespace Salento.Missions
 
         void DrawSubtitle(float W, float H)
         {
-            string who = string.IsNullOrEmpty(m_line.speaker) ? "" : $"<color=#ffd24d><b>{m_line.speaker}:</b></color> ";
+            string who = string.IsNullOrEmpty(m_line.speaker) ? ""
+                : m_line.AlTelefono   // voce che arriva dal telefono o dalla radio: nome azzurro col simbolo, senza la parentesi
+                ? $"<color=#8fd3ff><b>{(m_line.speaker.Contains("(alla radio)") ? "♫" : "☎")} {m_line.speaker.Replace(" (al telefono)", "").Replace(" (alla radio)", "")}:</b></color> "
+                : $"<color=#ffd24d><b>{m_line.speaker}:</b></color> ";
             Shadow(new Rect(W * 0.1f, H - 172, W * 0.8f, 88), who + m_line.text, m_subtitle);
             if (!string.IsNullOrEmpty(m_line.it))
                 Shadow(new Rect(W * 0.1f, H - 82, W * 0.8f, 48), "(" + m_line.it + ")", m_subtitleIt);

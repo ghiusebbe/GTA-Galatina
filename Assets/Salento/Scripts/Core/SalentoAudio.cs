@@ -158,6 +158,7 @@ namespace Salento.Core
             Register("horn",     () => SynthHorn(0.38f, 410f, 515f));
             Register("crash",    () => SynthCrash(0.42f));
             Register("footstep", () => SynthThud(0.06f, 160f, 70f, 0.32f));
+            Register("squillo",  () => SynthSquillo());
             Register("ui_ok",    () => SynthChime(0.26f, 523.25f, 659.25f, 783.99f));
             Register("engine",   () => SynthEngineLoop(1.0f));
             Register("skid",     () => SynthSkidLoop(1.0f));
@@ -565,6 +566,23 @@ namespace Salento.Core
                 data[i] = Mathf.Clamp((Mathf.Sin(phase) * 0.85f + noise) * env * gain, -1f, 1f);
             }
             return MakeClip("thud", data);
+        }
+
+        /// <summary>Squillo del cellulare: due trilli brevi (due note alternate veloci).</summary>
+        static AudioClip SynthSquillo()
+        {
+            int n = Mathf.RoundToInt(1.2f * SampleRate);
+            var data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate;
+                float tr = t % 0.6f;                       // un trillo ogni 0.6 s, lungo 0.4 s
+                if (tr > 0.4f) continue;
+                float f = ((int)(tr / 0.05f) % 2 == 0) ? 1320f : 990f;
+                float env = Mathf.Min(1f, tr * 60f) * Mathf.Min(1f, (0.4f - tr) * 60f);
+                data[i] = Mathf.Sign(Mathf.Sin(2f * Mathf.PI * f * t)) * 0.18f * env;   // onda quadra, suono da telefonino
+            }
+            return MakeClip("squillo", data);
         }
 
         static AudioClip SynthTone(float dur, float f0, float f1, float gain)
