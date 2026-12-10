@@ -1049,8 +1049,8 @@ namespace Salento.World
                 AddLamp, AddBench, AddTrashBin, AddStreetTree, props, mats);
 
             // --- 1. lungo le strade urbane
-            const float LampSpacing = 20f;          // nei centri storici una luce ogni 15-20 m (pali o lanterne a muro)
-            const float LampMinSq = 15f * 15f;
+            const float LampSpacing = 17f;          // nei centri storici una luce ogni 15-20 m (pali o lanterne a muro)
+            const float LampMinSq = 13f * 13f;
             const float FurnSpacing = 24f;
             const float FurnMinSq = 18f * 18f;
             const float TreeSpacing = 32f;

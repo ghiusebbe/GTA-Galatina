@@ -186,14 +186,16 @@ namespace Salento.World
 
             float outdoorFlash = m_lightningFlash * (1f - m_interno);
             // 0.95 + ambiente 0.42: con 1.15 + 0.55 (spazio colore Gamma) pavimenti chiari e piazze al sole si bruciavano in bianco
-            float baseIntensity = Mathf.Lerp(0.14f, 0.95f, day) * sunMult + outdoorFlash * 1.35f;
+            // di notte la luna fa ombre morbide (dà forma a case e vicoli), di giorno il sole è un filo più basso: il selciato chiaro non si brucia
+            float baseIntensity = Mathf.Lerp(0.40f, 0.88f, day) * sunMult + outdoorFlash * 1.35f;
             sun.intensity = baseIntensity * Mathf.Lerp(1f, 0.12f, m_interno);
-            sun.shadows = sun.intensity > 0.22f ? LightShadows.Soft : LightShadows.None;
+            sun.shadows = sun.intensity > 0.2f ? LightShadows.Soft : LightShadows.None;
+            sun.shadowStrength = Mathf.Lerp(0.55f, 0.85f, day);
 
             // Colore: blu lunare freddo di notte, arancio caldo al tramonto/alba, sole mediterraneo di giorno
-            Color moonCol = new Color(0.55f, 0.68f, 0.90f);
-            Color sunsetCol = new Color(1f, 0.58f, 0.36f);
-            Color noonCol = new Color(1f, 0.96f, 0.88f);
+            Color moonCol = new Color(0.50f, 0.62f, 0.95f);
+            Color sunsetCol = new Color(1f, 0.52f, 0.26f);
+            Color noonCol = new Color(1f, 0.93f, 0.80f);
             Color sunCol = Color.Lerp(sunsetCol, noonCol, Mathf.Clamp01(elevation / 30f));
             sunCol = Color.Lerp(moonCol, sunCol, day);
             sunCol = Color.Lerp(sunCol, new Color(1f, 0.86f, 0.62f), scirocco * 0.6f * day);
@@ -201,12 +203,35 @@ namespace Salento.World
             sunCol = Color.Lerp(sunCol, Color.white, outdoorFlash * 0.85f);
             sun.color = sunCol;
 
-            Color amb = Color.Lerp(new Color(0.09f, 0.11f, 0.19f), new Color(0.42f, 0.40f, 0.39f), day);
-            amb = Color.Lerp(amb, new Color(0.42f, 0.44f, 0.48f), cloudy * 0.45f);
-            amb = Color.Lerp(amb, new Color(0.22f, 0.25f, 0.32f), storm * 0.65f);
-            amb += Color.white * (outdoorFlash * 0.30f);
-            RenderSettings.ambientLight = amb * Mathf.Lerp(1f, 0.7f, m_interno);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            // ambiente a tre toni: cielo dall'alto, orizzonte di lato, riflesso caldo della pietra leccese da sotto.
+            // Di notte è scuro e blu, così le pozze dei lampioni si staccano.
+            Color cielo = Color.Lerp(new Color(0.14f, 0.18f, 0.32f), new Color(0.46f, 0.53f, 0.64f), day);
+            Color orizz = Color.Lerp(new Color(0.10f, 0.11f, 0.18f), new Color(0.42f, 0.39f, 0.35f), day);
+            Color terra = Color.Lerp(new Color(0.05f, 0.05f, 0.08f), new Color(0.34f, 0.27f, 0.19f), day);
+            orizz = Color.Lerp(orizz, new Color(0.55f, 0.36f, 0.30f), dusk * 0.5f);
+            Color grigio = new Color(0.42f, 0.44f, 0.48f), tempesta = new Color(0.22f, 0.25f, 0.32f);
+            cielo = Color.Lerp(Color.Lerp(cielo, grigio, cloudy * 0.45f), tempesta, storm * 0.65f);
+            orizz = Color.Lerp(Color.Lerp(orizz, grigio, cloudy * 0.45f), tempesta, storm * 0.65f);
+            terra = Color.Lerp(terra, tempesta * 0.6f, storm * 0.65f);
+            float dentroK = Mathf.Lerp(1f, 0.7f, m_interno);
+            Color lampo = Color.white * (outdoorFlash * 0.30f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = (cielo + lampo) * dentroK;
+            RenderSettings.ambientEquatorColor = (orizz + lampo) * dentroK;
+            RenderSettings.ambientGroundColor = (terra + lampo) * dentroK;
+            RenderSettings.ambientLight = (orizz + lampo) * dentroK;   // chi legge ancora il colore piatto
+
+            // correzione colore del filtro PS2 (PsxPost): contrasto, saturazione, tinta e ombre per l'ora del giorno
+            float notte = 1f - day;
+            Shader.SetGlobalVector("_SalentoGrade", new Vector4(
+                Mathf.Lerp(1.12f, 1.08f, day),                          // contrasto
+                Mathf.Lerp(0.82f, 1.12f, day) + dusk * 0.10f,          // saturazione: notte spenta, giorno mediterraneo
+                Mathf.Lerp(0.10f, 0.22f, day),                          // spalla sulle alte luci (niente bianco bruciato)
+                Mathf.Lerp(0.30f, 0.18f, day)));                        // vignetta
+            Color tinta = Color.Lerp(new Color(0.92f, 0.97f, 1.08f), new Color(1.03f, 1.0f, 0.95f), day);
+            tinta = Color.Lerp(tinta, new Color(1.10f, 0.96f, 0.86f), dusk * 0.6f);
+            Shader.SetGlobalColor("_SalentoTint", tinta);
+            Shader.SetGlobalColor("_SalentoLift", new Color(0.004f, 0.010f, 0.030f) * notte);
 
             Color haze = Color.Lerp(new Color(0.05f, 0.06f, 0.11f), new Color(0.78f, 0.82f, 0.86f), day);
             haze = Color.Lerp(haze, new Color(0.92f, 0.55f, 0.32f), dusk * 0.72f);
