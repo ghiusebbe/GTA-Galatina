@@ -32,15 +32,55 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Uccio",
-          "text": "«Ieni, ca quai nc'è bisognu.» Dieci anni, e lo zio mi scrive questo. Senza punto.",
-          "it": "«Vieni, che qui c'è bisogno.» Dieci anni, e lo zio mi scrive questo. Senza punto.",
-          "nota": "Legge il messaggio sul telefono, a mezza voce, poi sbuffa"
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Prontu? Uccio? Sinti tie?",
+          "it": "Pronto? Uccio? Sei tu?",
+          "nota": "Urla nel telefono come se fosse una radio"
         },
         {
           "speaker": "Uccio",
-          "text": "Vabbè. Almeno qui c'è il sole.",
-          "nota": "Strizza gli occhi al sole, rassegnato"
+          "text": "Zio, mi hai chiamato tu.",
+          "nota": "Stanco del viaggio"
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "E ce sacciu iu ci rispunde! Addu sinti?",
+          "it": "E che ne so io chi risponde! Dove sei?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Stazione. Ho noleggiato una Pandora. Diciannove euro al giorno."
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Diciannove euro?! Te la dava lu cumpare Ntoni, aggratis!",
+          "it": "Diciannove euro?! Te la dava compare Antonio, gratis!",
+          "nota": "Scandalizzato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Compare Ntoni non ha la macchina."
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Tene quiddha de lu frate.",
+          "it": "Ha quella del fratello."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il fratello è morto, zio."
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "E la machina camina lu stessu!",
+          "it": "E la macchina cammina lo stesso!",
+          "nota": "Come fosse ovvio"
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Ieni a la putéa, ca t'aggiu fattu na sorpresa.",
+          "it": "Vieni in negozio, che ti ho fatto una sorpresa.",
+          "nota": "Cambia tono, troppo allegro"
         }
       ]
     },
@@ -74,32 +114,49 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Ziu... la vetrina.",
-          "it": "Zio... la vetrina.",
-          "nota": "Si ferma, guarda il vetro rotto"
+          "text": "Zio. La sorpresa è la vetrina?",
+          "nota": "Fermo davanti al vetro rotto"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Nienti, nienti. Nu carusu cu lu pallone.",
-          "it": "Niente, niente. Un ragazzino col pallone.",
-          "nota": "Veloce, già sta abbracciando il nipote"
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Ma quantu si' sciupatu! A Turinu nu mangianu?",
-          "it": "Ma quanto sei sciupato! A Torino non mangiano?",
-          "nota": "Lo tiene per le braccia, lo guarda; affetto vero, anche per cambiare discorso"
+          "text": "Ce vetrina? Ah, quista. Nienti, nienti. Ventu.",
+          "it": "Che vetrina? Ah, questa. Niente, niente. Vento.",
+          "nota": "Liquida la cosa con la mano"
         },
         {
           "speaker": "Uccio",
-          "text": "Zio. Il pallone?",
-          "nota": "Fermo, non ci casca"
+          "text": "Il vento. Con un mattone dentro."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "...Ài mangiatu? Te fazzu nu pasticciottu.",
-          "it": "...Hai mangiato? Ti faccio un pasticciotto.",
-          "nota": "Pausa lunga, poi finge allegria"
+          "text": "Ventu forte. Te ricordi lu ventu de quai? Te scippa le ricchie.",
+          "it": "Vento forte. Ti ricordi il vento di qui? Ti strappa le orecchie."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Fatte vidire... Madonna, quantu si' sciupatu! A Turinu ce mangiati, la nebbia?",
+          "it": "Fatti vedere... Madonna, quanto sei sciupato! A Torino cosa mangiate, la nebbia?",
+          "nota": "Lo afferra per le braccia, sincero"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lavoravo in un call center, zio. Non in miniera."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "E mo'?",
+          "it": "E adesso?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mo' l'hanno spostato in Albania. Pure il capo. Dice che si trova benissimo.",
+          "nota": "Ironico, ma gli brucia"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Visti? Se ne vannu tutti e stannu tutti bonu. Restamu nui, cu lu ventu.",
+          "it": "Visto? Se ne vanno tutti e stanno tutti bene. Restiamo noi, col vento.",
+          "nota": "Ride, ma non è una battuta"
         }
       ]
     },
@@ -126,43 +183,78 @@
       "lines": [
         {
           "speaker": "Esattore",
-          "text": "Bonasira, mesciu Cosimu. Tuttu a postu? Vidimu ca la vetrina... peccatu.",
-          "it": "Buonasera, mastro Cosimo. Tutto a posto? Vediamo che la vetrina... peccato.",
-          "nota": "Gentilissimo, finto; guarda la vetrina"
+          "text": "Mesciu Cosimu! Bonasira. Uh, la vetrina. Ce peccatu.",
+          "it": "Mastro Cosimo! Buonasera. Uh, la vetrina. Che peccato.",
+          "nota": "Gentilissimo, finto"
         },
         {
           "speaker": "Esattore",
-          "text": "Pe' le luminarie, allora? La festa è a giugnu, le luci nu se ddùmanu sule.",
-          "it": "Per le luminarie, allora? La festa è a giugno, le luci non si accendono da sole.",
-          "nota": "Come chi parla del tempo"
+          "text": "Lu ventu, eh? Brutta bestia lu ventu, quist'annu.",
+          "it": "Il vento, eh? Brutta bestia il vento, quest'anno."
+        },
+        {
+          "speaker": "Esattore giovane",
+          "text": "Allora... De Paolis Cosimo, pasticceria. Quota luminarie: duemila.",
+          "it": "Allora... De Paolis Cosimo, pasticceria. Quota luminarie: duemila.",
+          "nota": "Legge dal telefono, annoiato, come un impiegato"
+        },
+        {
+          "speaker": "Esattore giovane",
+          "text": "Più la vetrina, ca quiddha la facimu nui... cioè, la rifacimu nui.",
+          "it": "Più la vetrina, che quella l'abbiamo fatta noi... cioè, la rifacciamo noi.",
+          "nota": "Si accorge tardi di cosa ha detto"
+        },
+        {
+          "speaker": "Esattore",
+          "text": "Chiudi lu telefonu, ca parli troppu.",
+          "it": "Chiudi il telefono, che parli troppo.",
+          "nota": "Senza girarsi"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Simana ca ene, ve lu giuru. Simana ca ene.",
-          "it": "La settimana prossima, ve lo giuro. La settimana prossima.",
-          "nota": "In fretta, supplichevole, la seconda volta più piano"
+          "text": "Simana ca ene. Ve lu giuru su la crema.",
+          "it": "La settimana prossima. Ve lo giuro sulla crema.",
+          "nota": "Supplica, poi si vergogna"
         },
         {
           "speaker": "Uccio",
-          "text": "Quanto vi deve?",
-          "nota": "Secco"
+          "text": "Duemila euro per due lampadine?"
         },
         {
           "speaker": "Esattore",
-          "text": "E tie ci sinti?",
-          "it": "E tu chi sei?",
-          "nota": "Squadrandolo"
+          "text": "Lampadine? Carusu, quiddha è arte. Ènenu de la Germania pe' le luminarie.",
+          "it": "Lampadine? Ragazzo, quella è arte. Vengono dalla Germania per le luminarie.",
+          "nota": "Offeso, quasi sincero"
+        },
+        {
+          "speaker": "Esattore",
+          "text": "Tie de addu ieni?",
+          "it": "Tu da dove vieni?"
         },
         {
           "speaker": "Uccio",
-          "text": "Il nipote. Quanto?",
-          "nota": "Non abbassa lo sguardo"
+          "text": "Torino."
         },
         {
           "speaker": "Esattore",
-          "text": "Lu nipote te Turinu. Allora sai fare li cunti: duemila. E pe' tie na lezione de crianza, gratis.",
-          "it": "Il nipote di Torino. Allora sai fare i conti: duemila. E per te una lezione di educazione, gratis.",
-          "nota": "Sorride, sta per menare"
+          "text": "Ah, lu Nord. Allora capisci de economia. Quistu è indottu.",
+          "it": "Ah, il Nord. Allora capisci di economia. Questo è indotto."
+        },
+        {
+          "speaker": "Esattore giovane",
+          "text": "Cumpà, ma è veru ca a Turinu a la pizza ne mintenu l'ananas?",
+          "it": "Compare, ma è vero che a Torino sulla pizza ci mettono l'ananas?",
+          "nota": "Curiosità genuina, fuori luogo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "No. Quello è... lascia stare.",
+          "nota": "Si arrende"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zio, entra dentro. Il negozio è chiuso. Pure per il vento.",
+          "nota": "Calmo. È il punto di non ritorno"
         }
       ]
     },
@@ -200,30 +292,48 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio... cce ài fattu.",
-          "it": "Uccio... cosa hai fatto.",
+          "text": "Uccio! Ma a Turinu ce faciai, lu call center o lu pugile?",
+          "it": "Uccio! Ma a Torino che facevi, il call center o il pugile?",
           "nota": "Senza fiato, metà paura metà orgoglio"
         },
         {
           "speaker": "Uccio",
-          "text": "Duemila euro per le luminarie, zio? E tu paghi?",
-          "nota": "Ancora col fiatone, incredulo"
+          "text": "Otto ore al giorno con gente che ti urla addosso. Impari a sfogarti."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Pàcanu tutti. Iu nu suntu meju de l'atri.",
-          "it": "Pagano tutti. Io non sono meglio degli altri.",
-          "nota": "Piano, senza guardarlo"
+          "text": "Mannaggia... mo' tòrnanu cu li cumpari.",
+          "it": "Mannaggia... adesso tornano con gli amici."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Duemila euro, zio. E tu paghi?"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "...Lu pasticciottu, allora? Ete cautu.",
-          "it": "...Il pasticciotto, allora? È caldo.",
-          "nota": "Si riprende, quasi sorride"
+          "text": "Pàcanu tutti. Lu barbiere, lu farmacista, lu fiuraru. Puru lu prete, pe' le luci de la prucessione.",
+          "it": "Pagano tutti. Il barbiere, il farmacista, il fioraio. Anche il prete, per le luci della processione.",
+          "nota": "Elenca come fosse normale"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E chi non paga?"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "...Ventu.",
+          "it": "...Vento.",
+          "nota": "Indica la vetrina. Pausa"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Trasi, ca te fazzu nu pasticciottu. Cautu.",
+          "it": "Entra, che ti faccio un pasticciotto. Caldo.",
+          "nota": "Torna allegro di colpo"
         }
       ]
     }
   ],
   "reward": 200,
-  "outro": "Duemila euro per accendere le luci della festa. A Galatina, a quanto pare, pagano tutti."
+  "outro": "Duemila euro per accendere le luci della festa. A Galatina pagano tutti. E il vento, quando qualcuno non paga, è sempre puntuale."
 }
