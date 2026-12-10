@@ -193,6 +193,7 @@ namespace Salento.World
                     prefabSpots.Add(new Vector2(pp.x, pp.z));
 
             var buildingPolys = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
+            var porte = new List<Vector2>();   // portoni delle case: davanti non ci vanno i pali dei lampioni
             var stili = mats.CaseStili;
             var tendeMats = new[] { mats.Tenda, mats.TendaVerde, mats.TendaBlu, mats.TendaOcra };
             int nb = 0;
@@ -267,7 +268,7 @@ namespace Salento.World
                 }
                 else
                 {
-                    BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, distNorm < 0.60f, stili, rng, ZonaDi(town.id));
+                    BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, distNorm < 0.60f, stili, rng, ZonaDi(town.id), porte);
                 }
             }
 
@@ -275,7 +276,7 @@ namespace Salento.World
             world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
 
             // --- 5. arredo urbano lungo strade e piazze (lampioni, fioriere, panchine, cestini, dissuasori, alberi)
-            yield return PlaceUrbanDetails(town.id, world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi, carreggiate);
+            yield return PlaceUrbanDetails(town.id, world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi, carreggiate, porte);
         }
 
         /// <summary>
@@ -434,7 +435,7 @@ namespace Salento.World
 
         static void BuildSalentoBuilding(SalentoWorld world, MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats,
             Material[] tendeMats, List<Vector3> footprint, Vector3 centroid, float height, bool historic,
-            SalentoMaterials.BuildingStyle[] stili, System.Random rng, string zona)
+            SalentoMaterials.BuildingStyle[] stili, System.Random rng, string zona, List<Vector2> porte)
         {
             var poly = new List<Vector2>(footprint.Count);
             foreach (var p in footprint) poly.Add(new Vector2(p.x, p.z));
@@ -513,6 +514,17 @@ namespace Salento.World
                         // pezzi 3D del kit sopra portoni, finestre e serrande disegnati
                         var elsPt = pt == corrente.GroundVecchio ? corrente.PtVecchio : corrente.Pt;
                         PosaKit(lib, elsPt, ca, cb, kitOut, kitYaw, uOff, g * 0.5f, 0f, yTex);
+                        if (elsPt != null)
+                            foreach (var e in elsPt)
+                            {
+                                if (!e.k.StartsWith("kit_portale") && !e.k.StartsWith("kit_portone")) continue;
+                                for (float U = Mathf.Floor(uOff) + e.u; U < uOff + g * 0.5f; U += 1f)
+                                    if (U > uOff)
+                                    {
+                                        Vector3 pd = ca + (cb - ca) * ((U - uOff) / (g * 0.5f));
+                                        porte.Add(new Vector2(pd.x, pd.z));
+                                    }
+                            }
                         // gradino di pietra consumato davanti ai portoni di qualche casa vecchia, oltre la soglia
                         if (historic && elsPt != null && rng.NextDouble() < 0.3 && lib.Has("gradini_1"))
                             foreach (var e in elsPt)
@@ -882,7 +894,7 @@ namespace Salento.World
             List<(Vector2 min, Vector2 max, List<Vector2> poly)> buildingPolys,
             List<(string name, List<Vector3> pts)> plazaAreas,
             MeshBatcher props, MeshBatcher solid, SalentoMaterials mats, System.Random rng,
-            Dictionary<long, List<int>> nodi, Carreggiate carreggiate)
+            Dictionary<long, List<int>> nodi, Carreggiate carreggiate, List<Vector2> porte)
         {
             var mbIron = props.Get(mats.Ferro);
             var mbLantern = props.Get(mats.Lanterna);
@@ -1110,7 +1122,8 @@ namespace Salento.World
                             sideSign = -sideSign;
                             aMuro = false;
                         }
-                        else if (!vicino && FreePoint(p, 0.4f))
+                        // palo: mai davanti a un portone, se no lanterna a muro (ponytail: scansione lineare dei portoni, griglia se la costruzione rallenta)
+                        else if (!vicino && FreePoint(p, 0.4f) && !TooClose(porte, p2, 1.8f * 1.8f))
                         {
                             aMuro = true;
                             lamps.Add(p2);
