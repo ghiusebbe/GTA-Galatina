@@ -39,7 +39,7 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio, la commissaria se ne vae a dicembre. Poi se vota n'atra fiata.",
+          "text": "Uccio, la commissaria se ne vae a dicembre. Poi se vota n'addhra fiata.",
           "it": "Uccio, la commissaria se ne va a dicembre. Poi si vota un'altra volta."
         },
         {
@@ -58,8 +58,8 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Pija la Vespetta e fatte nu giru. Quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' lu vindere.",
-          "it": "Prendi la Vespetta e fatti un giro. Questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo."
+          "text": "Mena, pija la Vespetta e fatte nu giru. Quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' lu vindere.",
+          "it": "Su, prendi la Vespetta e fatti un giro. Questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo."
         }
       ]
     },
@@ -137,8 +137,8 @@
         },
         {
           "speaker": "Gino (al telefono)",
-          "text": "Aggiu dittu no, Uccio! Ce cazzu m'ài cumbinatu? Me sta faci diventare onestu, fiju de ndrocchia!",
-          "it": "Ho detto no, Uccio! Che cazzo mi hai combinato? Mi stai facendo diventare onesto, figlio di buona donna!",
+          "text": "Mena, Uccio! Aggiu dittu no! Ce cazzu m'ài cumbinatu? Me sta faci diventare onestu, fiju de ndrocchia!",
+          "it": "Ma dai, Uccio! Ho detto no! Che cazzo mi hai combinato? Mi stai facendo diventare onesto, figlio di buona donna!",
           "nota": "Disperato e fiero"
         }
       ]
@@ -183,8 +183,8 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Lu ventu sta in Procura.",
-          "it": "Il vento è in Procura."
+          "text": "Lu ventu sta in Procura. A lu squajare de la nive, pàrenu li strunzi.",
+          "it": "Il vento è in Procura. Quando si scioglie la neve, vengono fuori gli stronzi."
         },
         {
           "speaker": "Uccio",
