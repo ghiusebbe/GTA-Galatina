@@ -251,8 +251,10 @@ namespace Salento.Missions
             }
 
             m_prespawned.Clear();
+            CompletaCast(mission);
             for (int si = 0; si < mission.steps.Count; si++)
             {
+                m_stepIndex = si;
                 var step = mission.steps[si];
                 if (m_failReason != null) break;
                 IEnumerator routine = null;
@@ -468,7 +470,10 @@ namespace Salento.Missions
                 bool inRequiredVehicle = !requiresVehicle
                     || (ped.CurrentVehicle != null && reqCar == ped.CurrentVehicle.gameObject);
                 if (inRequiredVehicle && Vector3.Distance(Flat(ped.transform.position), Flat(target)) < s.radius)
+                {
+                    Sbarca();
                     yield break;
+                }
                 if (!inRequiredVehicle)
                     CurrentObjective = "Torna sul veicolo!";
                 else
@@ -497,7 +502,10 @@ namespace Salento.Missions
                 }
                 CurrentTarget = vgo.transform.position;
                 if (m_playerPed.CurrentVehicle != null && m_playerPed.CurrentVehicle.gameObject == vgo)
+                {
+                    Imbarca(m_playerPed.CurrentVehicle);
                     yield break;
+                }
                 yield return null;
             }
         }
@@ -644,6 +652,7 @@ namespace Salento.Missions
         void Cleanup(bool clearDialogue)
         {
             ClearStepState();
+            Sbarca();
             foreach (var kv in m_tagged)
                 foreach (var go in kv.Value)
                     if (go != null)

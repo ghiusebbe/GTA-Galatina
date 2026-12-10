@@ -30,9 +30,125 @@ namespace Salento.Missions
             if (name == "Uccio") return m_playerPed;
             var cast = ActiveMission != null ? ActiveMission.cast : null;
             if (cast != null)
-                foreach (var c in cast)
-                    if (c.name == name) return Actor(c.tag);
+                foreach (var c in cast)   // lo stesso nome può stare su più tag (ninetta, ninetta_scorta): vale il primo che c'è
+                    if (c.name == name) { var p = Actor(c.tag); if (p != null) return p; }
             return null;
+        }
+
+        int m_stepIndex;
+        readonly List<Ped> m_passeggeri = new List<Ped>();
+
+        static string Norm(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            var sb = new System.Text.StringBuilder();
+            foreach (char c in s.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD))
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark) sb.Append(c);
+            return sb.ToString();
+        }
+
+        /// <summary>Chi parla e non è nel cast lo cerca tra i personaggi della missione: una parola del nome (4+ lettere)
+        /// nel tag ("Zio Cosimo" -> cosimo, "Esattore giovane" -> esattori) o nel nome del modello ("Gino" -> Gino 'lu barista').
+        /// Le voci "(al telefono)" restano senza corpo.</summary>
+        void CompletaCast(MissionData m)
+        {
+            if (m.cast == null) m.cast = new List<CastEntry>();
+            var spawn = m.steps.Where(s => s.type == "spawnPeds" && !string.IsNullOrEmpty(s.tag)).ToList();
+            var nomi = m.steps.Where(s => s.type == "dialogue" && s.lines != null).SelectMany(s => s.lines).Select(l => l.speaker).Distinct().ToList();
+            foreach (var name in nomi)
+            {
+                if (string.IsNullOrEmpty(name) || name == "Uccio" || name.Contains("(") || m.cast.Any(c => c.name == name)) continue;
+                var parole = Norm(name).Split(' ', '\'', '-').Where(w => w.Length >= 4).Select(w => w.Substring(0, Mathf.Min(5, w.Length))).ToList();
+                if (parole.Count == 0) continue;
+                foreach (var s in spawn)
+                {
+                    string tag = Norm(s.tag).Replace("_", "");
+                    var modelli = s.model >= 0 ? new List<int> { s.model } : (s.models ?? new List<int>());
+                    bool ok = parole.Any(w => tag.Contains(w)) || modelli.Any(x =>
+                    {
+                        var e = CharacterCatalog.GetCharacter(x);
+                        string n = Norm(e != null ? e.nome : null);
+                        return n.Length > 0 && parole.Any(w => n.Contains(w));
+                    });
+                    if (ok && !m.cast.Any(c => c.name == name && c.tag == s.tag)) m.cast.Add(new CastEntry { name = name, tag = s.tag });
+                }
+            }
+        }
+
+        /// <summary>L'umore dalla nota di recitazione, quando il copione non lo dice: parole chiave, il resto resta neutro.</summary>
+        static string UmoreDaNota(string nota)
+        {
+            string n = Norm(nota);
+            if (n.Length == 0) return null;
+            if (n.Contains("dispera") || n.Contains("piange")) return "disperato";
+            if (n.Contains("supplic") || n.Contains("implor") || n.Contains("paura") || n.Contains("senza fiato") || n.Contains("trema")) return "paura";
+            if (n.Contains("urla") || n.Contains("arrabb") || n.Contains("minacc") || n.Contains("offes") || n.Contains("rabbia") || n.Contains("secc") || n.Contains("grida") || n.Contains("furios")) return "arrabbiato";
+            if (n.Contains("disgust") || n.Contains("disprezz") || n.Contains("schif")) return "disgusto";
+            if (n.Contains("sorpres") || n.Contains("scandaliz") || n.Contains("si accorge") || n.Contains("stupit") || n.Contains("incredul")) return "sorpreso";
+            if (n.Contains("ride") || n.Contains("allegr") || n.Contains("felice") || n.Contains("entusias") || n.Contains("sorrid")) return "felice";
+            if (n.Contains("triste") || n.Contains("stanc") || n.Contains("abbatt") || n.Contains("lent") || n.Contains("vergogn") || n.Contains("amar")) return "triste";
+            if (n.Contains("liquida") || n.Contains("arrende") || n.Contains("annoiat") || n.Contains("spallucce") || n.Contains("come fosse normale")) return "boh";
+            return null;
+        }
+
+        /// <summary>Il prossimo obiettivo di viaggio (goto/deliver) se tra qui e lì ci sono solo passi che non si fermano.</summary>
+        MissionStep NextObjective()
+        {
+            var steps = ActiveMission != null ? ActiveMission.steps : null;
+            if (steps == null) return null;
+            for (int k = m_stepIndex + 1; k < steps.Count; k++)
+            {
+                var t = steps[k].type;
+                if (t == "goto" || t == "deliver") return steps[k];
+                if (t != "timer" && t != "clearTimer" && t != "spawnPeds" && t != "spawnVehicle" && t != "despawn" && t != "setHour" && t != "giveWeapon") return null;
+            }
+            return null;
+        }
+
+        /// <summary>Appena sali in macchina, chi parla nella prossima scena e ti sta vicino sale con te (nascosto, come l'autista).</summary>
+        void Imbarca(Car car)
+        {
+            var steps = ActiveMission != null ? ActiveMission.steps : null;
+            if (car == null || steps == null) return;
+            MissionStep scena = null;
+            for (int k = m_stepIndex + 1; k < steps.Count && scena == null; k++)
+                if (steps[k].type == "dialogue") scena = steps[k];
+            if (scena == null || scena.lines == null) return;
+            foreach (var l in scena.lines)
+            {
+                var p = SpeakerPed(l.speaker);
+                if (p == null || p == m_playerPed || p.IsDead || m_passeggeri.Contains(p) || p.IsInVehicle) continue;
+                if ((p.transform.position - car.transform.position).sqrMagnitude > 40f * 40f) continue;
+                var ai = p.GetComponent<PedAI>(); if (ai != null) ai.enabled = false;
+                var cc = p.GetComponent<CharacterController>(); if (cc != null) cc.enabled = false;
+                p.Movement = Vector3.zero;
+                p.enabled = false;
+                p.transform.SetParent(car.transform, false);
+                p.transform.localPosition = new Vector3(-car.Seat.x, car.Seat.y, car.Seat.z - (m_passeggeri.Count > 0 ? 0.9f : 0f));
+                p.transform.localRotation = Quaternion.identity;
+                foreach (var rr in p.GetComponentsInChildren<Renderer>()) rr.enabled = false;
+                m_passeggeri.Add(p);
+            }
+        }
+
+        /// <summary>All'arrivo (o a fine missione) i passeggeri scendono e si mettono accanto alla macchina.</summary>
+        void Sbarca()
+        {
+            int i = 0;
+            foreach (var p in m_passeggeri)
+            {
+                if (p == null) continue;
+                var car = p.transform.parent;
+                p.transform.SetParent(null, true);
+                if (car != null)
+                    p.transform.position = SalentoWorld.Instance.FindFreeSpot(car.position + car.right * 1.8f - car.forward * (0.9f * i++), 1f);
+                p.transform.rotation = Quaternion.Euler(0, p.transform.eulerAngles.y, 0);
+                foreach (var rr in p.GetComponentsInChildren<Renderer>()) rr.enabled = true;
+                var cc = p.GetComponent<CharacterController>(); if (cc != null) cc.enabled = true;
+                p.enabled = true;
+                var ai = p.GetComponent<PedAI>(); if (ai != null) ai.enabled = true;
+            }
+            m_passeggeri.Clear();
         }
 
         IEnumerator Scene(MissionStep s)
@@ -45,7 +161,7 @@ namespace Salento.Missions
             bool cine = cam != null && player != null && !driving && s.lines.Any(l =>
             {
                 var p = SpeakerPed(l.speaker);
-                return p != null && p != player && !p.IsDead && (p.transform.position - player.transform.position).sqrMagnitude < 40f * 40f;
+                return p != null && p != player && !p.IsDead && !m_passeggeri.Contains(p) && (p.transform.position - player.transform.position).sqrMagnitude < 40f * 40f;
             });
             if (cine)
             {
@@ -54,6 +170,17 @@ namespace Salento.Missions
                 player.Heading = Vector3.zero;
                 player.IsRunOn = false;
             }
+            // chiacchiere in auto: la meta si vede subito e si guida mentre si parla
+            bool inAuto = !cine && player != null && player.IsInVehicle;
+            var meta = inAuto ? NextObjective() : null;
+            if (meta != null)
+            {
+                Vector3 dove = StepPosition(meta);
+                CurrentObjective = meta.text;
+                CurrentTarget = dove;
+                AddStepMarker(MissionMarker.Create(dove, meta.radius, MissionMarker.Kind.Destination, null));
+            }
+            bool serveAuto = meta != null && !string.IsNullOrEmpty(meta.vehicleTag);   // se scendi, la chiacchierata aspetta
             m_sceneWalk.Clear();
             m_sceneGesture.Clear();
             float fov = cam != null ? cam.fieldOfView : 60f;
@@ -74,9 +201,10 @@ namespace Salento.Missions
                 foreach (var g in m_sceneGesture.ToList())
                     if (g != sp && g != null) { g.Gesto("A piedi"); m_sceneGesture.Remove(g); }
                 bool agisce = line.actions != null && line.actions.Exists(x => x.act != "guarda" && (Actor(x.who) == sp || (x.who != null && m_tagged.TryGetValue(x.who, out var l) && sp != null && l.Contains(sp.gameObject))));
-                if (sp != null && !agisce && !m_sceneWalk.ContainsKey(sp) && !sp.IsInVehicle)
+                string umore = !string.IsNullOrEmpty(line.mood) ? line.mood : UmoreDaNota(line.nota);
+                if (sp != null && !agisce && !m_sceneWalk.ContainsKey(sp) && !sp.IsInVehicle && !m_passeggeri.Contains(sp))
                 {
-                    string corpo = CorpoDi(line.mood);
+                    string corpo = CorpoDi(umore);
                     if (corpo != null) { sp.Gesto(corpo); m_sceneGesture.Add(sp); }
                     else if (Random.value < 0.5f) { sp.Gesto("Gesticola"); m_sceneGesture.Add(sp); }
                     else sp.IsTalking = true;
@@ -84,8 +212,9 @@ namespace Salento.Missions
 
                 onDialogue(line);
                 float d = line.duration > 0 ? line.duration : Mathf.Clamp(2f + line.text.Length * 0.055f, 2.5f, 9f);
+                if (Norm(line.nota).Contains("pausa")) d += 0.8f;
                 var faccia = Faccia.Of(sp);
-                if (faccia != null) { faccia.Umore(line.mood); faccia.Parla(line.text, d); }
+                if (faccia != null) { faccia.Umore(umore); faccia.Parla(line.text, d); }
                 string shot = !string.IsNullOrEmpty(line.shot) ? line.shot : shotN == 0 ? "campo" : shotN % 2 == 1 ? "spalle" : "primo";
                 shotN++;
                 if (cine && side == 0f && sp != null && ls != null)   // resta dallo stesso lato per tutta la scena
@@ -98,6 +227,25 @@ namespace Salento.Missions
                 while (Time.time < t0 + d && !m_skipRequested)
                 {
                     if (CheckFail()) { EndScene(cam, fov); yield break; }
+                    var auto = player != null ? player.CurrentVehicle : null;
+                    if (inAuto && ((auto != null && auto.LastCrash > t0) || (serveAuto && auto == null)))
+                    {
+                        // botta o sei sceso: chi parla si zittisce; quando guidi di nuovo tranquillo ridice la battuta interrotta
+                        if (sp != null) sp.IsTalking = false;
+                        if (faccia != null) faccia.Zitto();
+                        onDialogueEnd();
+                        while (true)
+                        {
+                            if (CheckFail()) { EndScene(cam, fov); yield break; }
+                            auto = player.CurrentVehicle;
+                            if (!(serveAuto && auto == null) && (auto == null || Time.time > auto.LastCrash + 2.5f)) break;
+                            yield return null;
+                        }
+                        onDialogue(line);
+                        if (faccia != null) faccia.Parla(line.text, d);
+                        t0 = Time.time;
+                        continue;
+                    }
                     StepWalkers();
                     Face(sp, ls);
                     Face(ls, sp);

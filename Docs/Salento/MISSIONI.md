@@ -63,6 +63,13 @@ Ogni `dialogue` diventa una scena se chi parla è lì vicino: bande nere, teleca
 chi parla gesticola e chi ascolta si gira. Al volante o al telefono resta coi soli sottotitoli.
 
 - **`cast`** (nella missione): `[{"name": "Zio Cosimo", "tag": "cosimo"}]` lega il nome in `speaker` al personaggio. "Uccio" è sempre il giocatore.
+  Si può omettere: chi parla viene cercato da solo tra i `spawnPeds` (una parola del nome di 4+ lettere nel tag, o nel `nome` del modello in
+  `personaggi.json`). Le voci `(al telefono)` restano senza corpo.
+- **`nota`** (nella battuta): nota di recitazione. Se manca `mood`, l'umore si ricava dalle parole chiave (ride, urla, supplica, stanco, sorpreso, disprezzo...);
+  "pausa" allunga la battuta.
+- **In auto**: se la scena parte con Uccio al volante e il passo dopo è un `goto`/`deliver`, la meta si vede subito; un urto interrompe la battuta,
+  che riparte quando la guida torna tranquilla, e se il `deliver` chiede la macchina la chiacchierata aspetta che risali. Chi parla nella scena dopo
+  un `enterVehicle` e sta entro 40 m sale con Uccio (nascosto, come l'autista) e scende all'arrivo del `goto`/`deliver`.
 - **`mood`** (nella battuta): `felice`, `triste`, `arrabbiato`, `sorpreso`, `paura`, `disperato`, `disgusto`, `boh`. Cambia il corpo di chi parla
   (punta il dito, testa bassa, mani nei capelli, si tira indietro coi palmi aperti, ride, implora a mani giunte, fa no, alza le spalle)
   e, per chi ha la faccia animata (Uccio e i personaggi della storia), sopracciglia, occhi e bocca. Chi parla muove le labbra sulla battuta. Se chi parla ha già

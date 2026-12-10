@@ -24,6 +24,8 @@ namespace Salento.Core
         public Rigidbody RigidBody { get; private set; }
         public Ped Driver;
         public Vector3 Seat { get; private set; }
+        /// <summary>Quando ha preso l'ultimo urto forte (le chiacchiere in auto si interrompono).</summary>
+        public float LastCrash { get; private set; } = -99f;
         public float HalfWidth { get; private set; }
         public Vector3 BodySize => m_bodySize;
         public string Kind => m_kind;
@@ -494,6 +496,7 @@ namespace Salento.Core
                 SalentoAudio.PlayCrash(transform.position, Mathf.Clamp01((hit - 4f) / 18f));
             if (hit > 6.5f)
             {
+                LastCrash = Time.time;
                 float dmgMult = ArmorLevel > 0 ? 0.65f : 1f;
                 var other = c.collider.GetComponentInParent<Car>();
                 Damage((hit - 6.5f) * 11f * dmgMult, other != null ? other.Driver : null);
