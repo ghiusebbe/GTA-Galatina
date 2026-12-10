@@ -132,7 +132,7 @@ Confermati dall'utente (Galatina):
 - **parenti col possessivo attaccato** (confermato dall'utente, dic 2026; Rohlfs `ga` = Galatina): **-ma** "mio/mia", **-ta** "tuo/tua", **-sa** "suo/sua". Vale per tutti i parenti; non scrivere *lu patre tou*, *lu ziu tou*, *me sire*, *lu maritu meu*:
   - padre: *sìrama* "mio padre", *sìrata* "tuo padre", *sìrasa* "suo padre" (non *tàtuta*); con un nome si dice *lu sire de Scrascia*
   - zio: *zìuma*, *zìuta*, *zìusa*; fratello: *fràtuma*, *fràtuta*; marito: *marìtuma*, *marìtuta*, *marìtusa*; moglie: *mujèrama* (Galatina); figlio: *fìjuma*
-  - **madre, eccezione**: a Galatina *màtrima* "mia madre" (utente); nel basso Salento *màuma* o *mama* (utente). Rohlfs dà *màmmata* "tua mamma" a Galatina e a Lecce, e *màtrita* "tua madre" a Sogliano. *Tua/sua madre* a Galatina non sono ancora confermate dall'utente
+  - **madre, eccezione** (confermato dall'utente, dic 2026): a Galatina *màtrima* "mia madre", **màmmata** "tua madre", **màmmasa** "sua madre"; nel basso Salento *màuma* o *mama* "mia madre". Rohlfs dà *màmmata* anche a Lecce; non usare *màtrita* (Sogliano) né *mamma toa*
 - **pagare** *pacare*: "cu nu pacu" ("se non pago"), "comu se paca"
 - confermati anche: *se scioca a briscula*, *stìa priparandu*, *me chiùdene*, *prufessionista / ingegneri*
 - **correre** *fuscire*: "Fusci!", "Ma fusci." — non *curri* (dic 2026)
