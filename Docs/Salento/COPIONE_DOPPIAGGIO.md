@@ -6,10 +6,10 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 - **Parte 1:** missioni principali (capitoli 1–6, 20 missioni — 446 battute)
 - **Parte 2:** missioni secondarie (312 battute)
-- **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (129 battute)
+- **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **887 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1004 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -1385,33 +1385,249 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `radio_norma_07` | **Banca Impopolare Pugliese** | Speaker veloce | *Banca Impopolare Pugliese: i tuoi soldi, i nostri interessi. Mutui a tassi... ne sentimu!* | Spot comico stile GTA |
 | `radio_norma_08` | **La Notte della Tarantola** | Speaker entusiasta | *Torna a Melpignano La Notte della Tarantola! Tamburrieddhi, pizzica e lu sule ca nasce. Nu mancare!* | Carico, da evento |
 
-### 6.3 Radio in auto (DJ, spot e notizie assurde, da `SalentoRadio.cs`)
+### 6.3 Radio in auto (da `SalentoRadio.cs` e `SalentoRadio.Programmi.cs`)
 
-Le barre « / » sono i cambi di sottotitolo: in registrazione è un pezzo unico, con una piccola pausa.
+Radio Norma e TeleRamo montano i programmi **a caso** da frammenti: ogni frammento si registra da solo, il gioco li incolla.
+Nei frammenti, `{0}` è il nome di chi telefona (si registra anche la versione col nome generico, o si taglia).
+Le barre « / » nei pezzi fissi sono i cambi di sottotitolo: si registra un pezzo unico con una piccola pausa.
 
-| ID file | Stazione | Testo | Nota |
-|---|---|---|---|
-| `radio_norma_dj_01` | Radio Norma | *L'oroscopo de la nonna Assunta. Ariete: sta simana l'amore te cerca. Nu te fare truvare, ca tieni la canottiera sporca. / Toru: Marte te dice cu cangi fatìa. La nonna te dice cu te nzuri. Marte nu capisce nu cazzu. / Gemelli: unu de vui doi è fessa. Sapiti già quale. / Cancru: nu scire a mare dopu mangiatu. E mancu prima. Stai a casa, ca è megghiu. / Tutti l'addhri segni: mìntite la maglia de lana, ca lu friddu nu guarda lu calendariu. Bona simana!* | DJ di paese, caldo e sornione; le voci al telefono le fanno altri attori |
-| `radio_norma_dj_02` | Radio Norma | *avimu Uccia de Sogliano in linea. Uccia, ce ne cunti? «Totò, marituma è sciutu a pijare lu pane intra lu novantottu.» / «Ogni tantu me manda na cartolina de Caracas. Dice ca lu panificiu sta ncora chiusu.» / «Ieu nu me lamentu, eh. Sulu ca lu pane mo' lu ccattu ieu. Ventisei anni de pane.» / E la canzone, Uccia? «Na cosa allegra. Tantu iddhu nu la sente.» Mena, partimu!* | DJ di paese, caldo e sornione; le voci al telefono le fanno altri attori |
-| `radio_norma_dj_03` | Radio Norma | *Lu meteo cu Mesciu Pippi, ca guarda lu celu de lu balcone. Allora: sule. / Dumane: sule. Dopudumane: sule. Lu fine settimana? Sule, cu na nuvola. Ma nu è la noscia, è de Brindisi. / Scirocco a Gallipoli: ci tene li capiddhri longhi, cu nu nesca. Ci li tene curti, cu li saluta. / Ci ole la nive, cu se ne scia a Torinu. Ci ole lu friscu, cu se mente intra lu frigorifero. Ieu me ne vau a la controra.* | DJ di paese, caldo e sornione; le voci al telefono le fanno altri attori |
-| `radio_norma_dj_04` | Radio Norma | *dedica de Cosimino de Cutrofiano a la zita, Addolorata: «Te oiu bene comu lu mare a scirocco, comu la frisa a lu pummitoru.» / Addolorata è in linea. Ce rispunni? «Cosimì, ridamme le chiavi de la machina. E la tessera de lu supermercatu: li punti sò mei.» / Cosimino? «Addolorata, cu li punti aggiu pijatu la pentola a pressione. È pe' tie.» «Tienitila.» / Bellu, l'amore! Mo' na pizzica pe' Cosimino, ca stasera mangia sulu.* | DJ di paese, caldo e sornione; le voci al telefono le fanno altri attori |
-| `radio_norma_dj_05` | Radio Norma | *Torna lu concorsu «Lu cchiù fessa de lu paese»! Lu premiu: nu viaggiu a Leuca, sulu andata. / Avimu ricevutu trecentu telefonate. Tutte de lu stessu numeru. Signore, avimu capitu: vinci tie. / Mo' lu signore ole cu telefona n'addhra fiata pe' votare la mugghiere. Mena, ca è na famiglia de campioni!* | DJ di paese, caldo e sornione; le voci al telefono le fanno altri attori |
-| `radio_norma_dj_06` | Radio Norma | *avvisu urgente pe' ci tene na Punto grigia in doppia fila davanti a la chiesa de Galatina. / Lu vigile sta scrive la multa de mezz'ora. È rrivatu a pagina dudici, e tene nu finale a sorpresa. / Mena, ca a pagina trenta more lu protagonista. E lu protagonista è la machina toa.* | DJ di paese, caldo e sornione; le voci al telefono le fanno altri attori |
-| `radio_teleramo_01` | TeleRamo FM | *Stanco di fermarti agli stop? Di guardare negli specchietti? Di frenare? Autoscuola Mena Mena! / Patente in tre giorni. Primo giorno: avanti. Secondo: retromarcia. Terzo: scappare dai vigili. / La precedenza? A ci rria primu! La rotonda? Si fa come si vuole, anche al contrario. / Autoscuola Mena Mena. (Non rispondiamo di multe, fossi, muretti a secco e cassonetti.)* | Spot comico stile GTA: entusiasta, l'avvertenza finale velocissima |
-| `radio_teleramo_02` | TeleRamo FM | *Insonnia? Mal di schiena? Una moglie che russa come una Vespa senza marmitta? Materassi Ronfalò! / Memory foam, molle insacchettate e un pizzico di controra in ogni cucitura. / Dormirai come uno zio dopo il pranzo della domenica: bocca aperta e televisore acceso sul televideo. / Rate da zero euro per novecento anni. Gli eredi ringraziano. Materassi Ronfalò!* | Spot comico stile GTA: entusiasta, l'avvertenza finale velocissima |
-| `radio_teleramo_03` | TeleRamo FM | *Sogni le Maldive? Sabbia bianca, acqua cristallina, palme? Viaggi Fuciddhru ti porta tutto questo... / ...a Porto Cesareo! Palme di plastica incluse, pesci tropicali dipinti a mano dal cugino. / Pacchetto «Luna di Miele»: una settimana in roulotte con vista parcheggio. Suocera inclusa, non rimovibile. / Viaggi Fuciddhru. Il ritorno? Quando vi va. Il rimborso? Mai.* | Spot comico stile GTA: entusiasta, l'avvertenza finale velocissima |
-| `radio_teleramo_04` | TeleRamo FM | *Quest'estate a Gallipoli vuoi farti guardare? Palestra Bicipite d'Oro! / Istruttori professionisti: Ciccio, Cosimo e Ciccio il grande. Nessun diploma, tanta convinzione. / Programma «Lido 30»: trenta giorni di panche, pesi e pittule. Il petto lo guardano. La pancia pure. / Primo mese gratis, gli altri cinque li paghi doppi. Bicipite d'Oro: aria condizionata dal 2031.* | Spot comico stile GTA: entusiasta, l'avvertenza finale velocissima |
-| `radio_teleramo_05` | TeleRamo FM | *Hai tamponato? Sfondato? Investito una fontana barocca? Non è colpa tua! / Studio Legale Torto & Ragione: hai ragione anche se guidavi contromano sulla spiaggia. / Chiama ora: ti diciamo quello che vuoi sentire, a novanta euro l'ora più IVA, più caffè. / Torto & Ragione. Tu hai sempre ragione. Noi abbiamo sempre la parcella.* | Spot comico stile GTA: entusiasta, l'avvertenza finale velocissima |
-| `radio_teleramo_06` | TeleRamo FM | *Gelateria Scirocco presenta i gusti dell'estate! Frisella e pomodoro. Cozza cruda. Caffè in ghiaccio. / E la novità: gusto «Controra». Non sa di niente, ma ti addormenti sulla sdraio. / Il cono? Portatelo da casa. Gelateria Scirocco: freddo fuori, caldo dentro, solo contanti.* | Spot comico stile GTA: entusiasta, l'avvertenza finale velocissima |
-| `radio_teleramo_07` | TeleRamo FM | *SalentoBet presenta «Indovina la Sagra»! Punta su quante pittule si mangia il sindaco stasera. / Trenta pittule: quota uno e mezzo. Cinquanta: quota tre. Il sindaco che balla la pizzica: quota duecento. / SalentoBet. Vietato ai minori. Può causare dipendenza, debiti e cugini che ti chiedono soldi.* | Spot comico stile GTA: entusiasta, l'avvertenza finale velocissima |
-| `radio_grecia_news_01` | Radio Grecìa | *Maglie, terzo giorno di presidio per il signor Tommaso, ottantun anni, fermo con la Panda all'ingresso della rotonda. / «Aspetto che qualcuno mi dia la precedenza», ha detto ai nostri microfoni. Dietro di lui, quattro chilometri di coda. / La moglie gli porta da mangiare tre volte al giorno. Il sindaco vuole intitolargli la rotonda. Lui: «Prima passo».* | Ninetta, tono da TG serissimo |
-| `radio_grecia_news_02` | Radio Grecìa | *Cutrofiano inaugura il suo primo semaforo. Taglio del nastro, banda e rinfresco. / Ventidue auto sono rimaste ferme due ore al verde. «Era troppo bello per essere vero», spiega un pensionato. / Al rosso, invece, sono passati tutti. Il Comune ne valuta uno solo giallo: «Così ognuno fa come vuole, come sempre».* | Ninetta, tono da TG serissimo |
-| `radio_grecia_news_03` | Radio Grecìa | *Tensione sul lungomare di Gallipoli: un turista ha ordinato un cappuccino alle sei di sera. / Il barista, sotto shock, è stato soccorso dai colleghi con un caffè in ghiaccio. La piazza si è ammutolita. / Il turista ha poi chiesto il pesce «ben cotto». È stato accompagnato con gentilezza fino alla statale.* | Ninetta, tono da TG serissimo |
-| `radio_grecia_news_04` | Radio Grecìa | *Lecce, segnalato un parcheggio libero in pieno centro. Decine di automobilisti si sono precipitati. / Era un miraggio dovuto al caldo. Si cercano ancora una Multipla e il suo conducente, avvistati l'ultima volta in tangenziale.* | Ninetta, tono da TG serissimo |
-| `radio_grecia_news_05` | Radio Grecìa | *Otranto, un polpo ha sottratto lo smartphone a un turista che faceva il bagno sotto le mura. / In poche ore ha pubblicato tre storie, un balletto e una recensione negativa di un lido. Ha più follower del Comune. / Il turista chiede la restituzione. Il polpo ha risposto con la foto di un piede. Anzi, di otto.* | Ninetta, tono da TG serissimo |
-| `radio_grecia_news_06` | Radio Grecìa | *Nardò, la sagra del cecio resta senza ceci: il camion è finito per errore a una sagra rivale. / Gli organizzatori non si arrendono: stasera «sagra dell'attesa». Si mangia quando arrivano. Sedie portate da casa.* | Ninetta, tono da TG serissimo |
-| `radio_grecia_news_07` | Radio Grecìa Meteo | *tramontana fortissima su Leuca. Un ombrellone del lido «La Sirenetta» si è alzato in volo alle nove. / Alle undici è stato avvistato sopra Valona. Le autorità albanesi confermano: ha chiesto asilo. / Il gestore del lido: «Lo capisco. Da noi stava al sole dieci ore al giorno, senza ferie».* | Ninetta, tono da TG serissimo |
-| `radio_grecia_news_08` | Radio Grecìa | *Soleto, ritrovata in uno scantinato comunale una pratica edilizia del 1972. / La pratica è stata evasa ieri, con timbro e firma. Il richiedente, oggi novantaquattrenne, può costruire il garage. / «Ormai non guido più», ha detto commosso. «Ma ci metterò i nipoti».* | Ninetta, tono da TG serissimo |
+#### Radio Norma — pezzi fissi
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_norma_fisso_01` | *dedica de Cosimino de Cutrofiano a la zita, Addolorata: «Te oiu bene comu lu mare a scirocco, comu la frisa a lu pummitoru.» / Addolorata è in linea. Ce rispunni? «Cosimì, ridamme le chiavi de la machina. E la tessera de lu supermercatu: li punti sò mei.» / Cosimino? «Addolorata, cu li punti aggiu pijatu la pentola a pressione. È pe' tie.» «Tienitila.» / Bellu, l'amore! Mo' na pizzica pe' Cosimino, ca stasera mangia sulu.* | DJ di paese, caldo e sornione |
+| `radio_norma_fisso_02` | *Torna lu concorsu «Lu cchiù fessa de lu paese»! Lu premiu: nu viaggiu a Leuca, sulu andata. / Avimu ricevutu trecentu telefonate. Tutte de lu stessu numeru. Signore, avimu capitu: vinci tie. / Mo' lu signore ole cu telefona n'addhra fiata pe' votare la mugghiere. Mena, ca è na famiglia de campioni!* | DJ di paese, caldo e sornione |
+
+#### Oroscopo de la nonna — attacchi
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_oro_intro_01` | *Radio Norma — L'oroscopo de la nonna Assunta!* | Voce della nonna Assunta, solenne |
+| `radio_oro_intro_02` | *Radio Norma — Nonna Assunta legge le stelle. Senza ucchiali.* | Voce della nonna Assunta, solenne |
+| `radio_oro_intro_03` | *Radio Norma — L'oroscopo: la nonna à guardatu lu celu, e puru lu fundu de lu caffè.* | Voce della nonna Assunta, solenne |
+
+#### Oroscopo — segni (si dicono da soli)
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_oro_segno_01` | *Ariete* | Nonna, scandito |
+| `radio_oro_segno_02` | *Toru* | Nonna, scandito |
+| `radio_oro_segno_03` | *Gemelli* | Nonna, scandito |
+| `radio_oro_segno_04` | *Cancru* | Nonna, scandito |
+| `radio_oro_segno_05` | *Leone* | Nonna, scandito |
+| `radio_oro_segno_06` | *Vergine* | Nonna, scandito |
+| `radio_oro_segno_07` | *Bilancia* | Nonna, scandito |
+| `radio_oro_segno_08` | *Scorpione* | Nonna, scandito |
+| `radio_oro_segno_09` | *Sagittariu* | Nonna, scandito |
+| `radio_oro_segno_10` | *Capricornu* | Nonna, scandito |
+| `radio_oro_segno_11` | *Acquariu* | Nonna, scandito |
+| `radio_oro_segno_12` | *Pesci* | Nonna, scandito |
+
+#### Oroscopo — previsioni
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_oro_prev_01` | *sta simana l'amore te cerca. Nu te fare truvare, ca tieni la canottiera sporca.* | Nonna, sicura di sé |
+| `radio_oro_prev_02` | *Marte te dice cu cangi fatìa. La nonna te dice cu te nzuri. Marte nu capisce nu cazzu.* | Nonna, sicura di sé |
+| `radio_oro_prev_03` | *nu scire a mare dopu mangiatu. E mancu prima. Stai a casa, ca è megghiu.* | Nonna, sicura di sé |
+| `radio_oro_prev_04` | *Venere è cuntenta. Màmmata no.* | Nonna, sicura di sé |
+| `radio_oro_prev_05` | *la furtuna gira. Gira, gira... e se ne scia a Copertino.* | Nonna, sicura di sé |
+| `radio_oro_prev_06` | *ccatta nu bigliettu de la lotteria. Poi stràzzalu, ca tantu nu vinci.* | Nonna, sicura di sé |
+| `radio_oro_prev_07` | *ncontri na persona speciale a lu mercatu. È la cumare, e te cunta tutti li fatti soi.* | Nonna, sicura di sé |
+| `radio_oro_prev_08` | *nu prestare la machina a lu cumpare. Mai. Mancu sta simana.* | Nonna, sicura di sé |
+| `radio_oro_prev_09` | *tieni la luna storta. Mìntite la maglia de lana e nu cuntare cu ciuvieddhri.* | Nonna, sicura di sé |
+| `radio_oro_prev_10` | *la salute è bona. La panza puru troppu.* | Nonna, sicura di sé |
+| `radio_oro_prev_11` | *nu te scurdare lu compleannu de la socra. Iddha nu se scorda de tie, purtroppu.* | Nonna, sicura di sé |
+| `radio_oro_prev_12` | *Giove te porta sordi. Sìrata te li leva prima ca rrìvanu.* | Nonna, sicura di sé |
+| `radio_oro_prev_13` | *sta simana nu fare nienti. Comu l'addhre simane, ma cu la cuscienza a postu.* | Nonna, sicura di sé |
+
+#### Oroscopo — chiusure
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_oro_fine_01` | *Tutti l'addhri segni: mìntite la maglia de lana, ca lu friddu nu guarda lu calendariu!* | Nonna, affettuosa |
+| `radio_oro_fine_02` | *Pe' tutti l'addhri: la nonna dice ca site sciupati. Mangiati!* | Nonna, affettuosa |
+| `radio_oro_fine_03` | *Bona simana, e nu ve fidati de le stelle: fidàtive de la nonna.* | Nonna, affettuosa |
+
+#### Telefonate — nomi e paesi (si dicono da soli)
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_tel_nome_01` | *Uccia* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_02` | *Addolorata* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_03` | *Assunta* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_04` | *Lucia* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_05` | *Immacolata* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_06` | *Ninella* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_07` | *Cosimino* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_08` | *Ninu* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_09` | *Pippi* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_10` | *Totò* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_11` | *Rocco* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_12` | *Uccio de lu bar* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_13` | *Sogliano* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_14` | *Cutrofiano* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_15` | *Nardò* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_16` | *Maglie* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_17` | *Soleto* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_18` | *Copertino* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_19` | *Aradeo* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_20` | *Galatone* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_21` | *Collepasso* | DJ di paese, caldo e sornione |
+| `radio_tel_nome_22` | *Noha* | DJ di paese, caldo e sornione |
+
+#### Telefonate — problemi (ascoltatrici)
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_tel_donna_01` | *«Marituma è sciutu a pijare lu pane intra lu novantottu. Ogni tantu manda na cartolina de Caracas.»* | Al telefono, voce di donna, seria |
+| `radio_tel_donna_02` | *«Aggiu fattu le friseddhre pe' tutta la famiglia. Simu in tre. Ne aggiu fatte quattrucentu.»* | Al telefono, voce di donna, seria |
+| `radio_tel_donna_03` | *«Lu gattu miu se mangia sulu lu pesce de Gallipoli. Quiddhru de Taranto lu guarda stortu.»* | Al telefono, voce di donna, seria |
+| `radio_tel_donna_04` | *«Fìjama s'à fattu nu tatuaggiu cu lu nome de lu zitu. Lu zitu nu è cchiùi lu zitu.»* | Al telefono, voce di donna, seria |
+| `radio_tel_donna_05` | *«Me chiama ogni giurnu nu call center. Mo' simu amici: dumane ene a mangiare a casa.»* | Al telefono, voce di donna, seria |
+
+#### Telefonate — problemi (ascoltatori)
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_tel_omu_01` | *«Aggiu pijatu na multa pe' eccessu de velocità. Cu l'Ape. In discesa. Sò fieru.»* | Al telefono, voce d'uomo, seria |
+| `radio_tel_omu_02` | *«Lu vicinu canta a le tre de notte. Se crite ca è a Sanremo.»* | Al telefono, voce d'uomo, seria |
+| `radio_tel_omu_03` | *«Màtrima ole cu me nzuru. Tegnu sessant'anni, e stau bonu cussì.»* | Al telefono, voce d'uomo, seria |
+| `radio_tel_omu_04` | *«Aggiu lassatu la machina a Lecce tre simane fa. Nu me ricordu la strada. Mancu la machina.»* | Al telefono, voce d'uomo, seria |
+| `radio_tel_omu_05` | *«Aggiu pittatu la casa de giallu. Lu Comune dice ca pare na banana. Ieu dicu ca è arte.»* | Al telefono, voce d'uomo, seria |
+
+#### Telefonate — risposte del DJ
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_tel_risp_01` | *Eh, {0}, a tutte vande è la stessa storia.* | DJ di paese, caldo e sornione |
+| `radio_tel_risp_02` | *{0}, quistu è lu Salento: o ridi, o ridi.* | DJ di paese, caldo e sornione |
+| `radio_tel_risp_03` | *Nu te preoccupare, {0}: ntorna a telefonare dumane e vidimu.* | DJ di paese, caldo e sornione |
+| `radio_tel_risp_04` | *{0}, la nonna Assunta dice ca è colpa de la luna.* | DJ di paese, caldo e sornione |
+| `radio_tel_risp_05` | *Oimmena, {0}! Mancu a la televisione se sentenu ste cose.* | DJ di paese, caldo e sornione |
+
+#### Telefonate — chiusure
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_tel_fine_01` | *E la canzone? «Na cosa allegra.» Mena, partimu!* | DJ di paese, caldo e sornione |
+| `radio_tel_fine_02` | *Te dedicamu na pizzica, {0}. Bàllala, ca passa tuttu!* | DJ di paese, caldo e sornione |
+| `radio_tel_fine_03` | *Grazie {0}! E mo', pubblicità.* | DJ di paese, caldo e sornione |
+
+#### Meteo de Mesciu Pippi — previsioni
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_meteo_01` | *Dumane: sule. Dopudumane: sule. Lu fine settimana? Sule, cu na nuvola. Ma nu è la noscia, è de Brindisi.* | Mesciu Pippi, anziano, dal balcone |
+| `radio_meteo_02` | *Scirocco a Gallipoli: ci tene li capiddhri longhi, cu nu nesca. Ci li tene curti, cu li saluta.* | Mesciu Pippi, anziano, dal balcone |
+| `radio_meteo_03` | *Tramuntana a Otranto: stindite li panni e salutali. Li ritrovi a Corfù.* | Mesciu Pippi, anziano, dal balcone |
+| `radio_meteo_04` | *A Lecce trentottu gradi a l'ùmbra. L'ùmbra però nu se trova.* | Mesciu Pippi, anziano, dal balcone |
+| `radio_meteo_05` | *Chioe su la Grecìa: dieci minuti. Poi se ne lamentanu tutti pe' na simana.* | Mesciu Pippi, anziano, dal balcone |
+| `radio_meteo_06` | *Mare: calmu a Leuca, mossu a Gallipoli, agitatu a casa mia, ca màtrima à vistu la bolletta.* | Mesciu Pippi, anziano, dal balcone |
+
+#### Meteo — chiusure
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_meteo_fine_01` | *Ci ole la nive, cu se ne scia a Torinu. Ieu me ne vau a la controra.* | Mesciu Pippi |
+| `radio_meteo_fine_02` | *Bona giurnata, e mìntite la crema.* | Mesciu Pippi |
+| `radio_meteo_fine_03` | *Previsioni garantite. Ci nu è veru, lamentàtive cu lu celu.* | Mesciu Pippi |
+
+#### Avvisi urgenti — veicoli e posti (si dicono da soli)
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_avv_dove_01` | *na Punto grigia* | DJ di paese, caldo e sornione |
+| `radio_avv_dove_02` | *n'Ape verde* | DJ di paese, caldo e sornione |
+| `radio_avv_dove_03` | *na Panda cu lu portapacchi* | DJ di paese, caldo e sornione |
+| `radio_avv_dove_04` | *na Vespa senza specchietti* | DJ di paese, caldo e sornione |
+| `radio_avv_dove_05` | *nu trattore rossu* | DJ di paese, caldo e sornione |
+| `radio_avv_dove_06` | *in doppia fila davanti a la chiesa de Galatina* | DJ di paese, caldo e sornione |
+| `radio_avv_dove_07` | *a mmenzu a la rotonda de Maglie* | DJ di paese, caldo e sornione |
+| `radio_avv_dove_08` | *sopra lu marciapiede a Lecce* | DJ di paese, caldo e sornione |
+| `radio_avv_dove_09` | *davanti a lu mercatu de Nardò* | DJ di paese, caldo e sornione |
+| `radio_avv_dove_10` | *intra lu parcheggiu de lu cimiteru de Soleto, de tre giurni* | DJ di paese, caldo e sornione |
+
+#### Avvisi urgenti — guai
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_avv_guai_01` | *Lu vigile sta scrive la multa de mezz'ora: è rrivatu a pagina dudici, e tene nu finale a sorpresa.* | DJ di paese, caldo e sornione |
+| `radio_avv_guai_02` | *Na signora ci à misu sopra le friseddhre a seccare.* | DJ di paese, caldo e sornione |
+| `radio_avv_guai_03` | *Nu cane ci à fattu casa. Tene già lu campanellu.* | DJ di paese, caldo e sornione |
+| `radio_avv_guai_04` | *Nu turista la sta fotografa: crite ca è nu monumentu.* | DJ di paese, caldo e sornione |
+
+#### Avvisi urgenti — chiusure
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_avv_fine_01` | *Mena, ca a pagina trenta more lu protagonista!* | DJ di paese, caldo e sornione |
+| `radio_avv_fine_02` | *Mena, prima ca diventa patrimoniu de l'Unesco!* | DJ di paese, caldo e sornione |
+| `radio_avv_fine_03` | *Mena, o se la pija lu sindacu pe' la campagna elettorale.* | DJ di paese, caldo e sornione |
+
+#### TeleRamo FM — spot fissi
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_teleramo_fisso_01` | *Caffè Quinta — lu caffè de Lecce, tostatu comu 'na fiata!* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_02` | *Birra Ruffo! Na Ruffo e passa la calura!* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_03` | *Forza Lupi! Domenica tutti allo stadio — e in sala slot già girano i virtualini!* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_04` | *Ferrovie del Sud Estremo — prima o poi arriviamo.* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_05` | *Banca Impopolare Pugliese — i tuoi soldi, i nostri interessi!* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_06` | *Stanco di fermarti agli stop? Di guardare negli specchietti? Di frenare? Autoscuola Mena Mena! / Patente in tre giorni. Primo giorno: avanti. Secondo: retromarcia. Terzo: scappare dai vigili. / La precedenza? A ci rria primu! La rotonda? Si fa come si vuole, anche al contrario. / Autoscuola Mena Mena. (Non rispondiamo di multe, fossi, muretti a secco e cassonetti.)* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_07` | *Insonnia? Mal di schiena? Una moglie che russa come una Vespa senza marmitta? Materassi Ronfalò! / Memory foam, molle insacchettate e un pizzico di controra in ogni cucitura. / Dormirai come uno zio dopo il pranzo della domenica: bocca aperta e televisore acceso sul televideo. / Rate da zero euro per novecento anni. Gli eredi ringraziano. Materassi Ronfalò!* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_08` | *Sogni le Maldive? Sabbia bianca, acqua cristallina, palme? Viaggi Fuciddhru ti porta tutto questo... / ...a Porto Cesareo! Palme di plastica incluse, pesci tropicali dipinti a mano dal cugino. / Pacchetto «Luna di Miele»: una settimana in roulotte con vista parcheggio. Suocera inclusa, non rimovibile. / Viaggi Fuciddhru. Il ritorno? Quando vi va. Il rimborso? Mai.* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_09` | *Quest'estate a Gallipoli vuoi farti guardare? Palestra Bicipite d'Oro! / Istruttori professionisti: Ciccio, Cosimo e Ciccio il grande. Nessun diploma, tanta convinzione. / Programma «Lido 30»: trenta giorni di panche, pesi e pittule. Il petto lo guardano. La pancia pure. / Primo mese gratis, gli altri cinque li paghi doppi. Bicipite d'Oro: aria condizionata dal 2031.* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_10` | *Hai tamponato? Sfondato? Investito una fontana barocca? Non è colpa tua! / Studio Legale Torto & Ragione: hai ragione anche se guidavi contromano sulla spiaggia. / Chiama ora: ti diciamo quello che vuoi sentire, a novanta euro l'ora più IVA, più caffè. / Torto & Ragione. Tu hai sempre ragione. Noi abbiamo sempre la parcella.* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_11` | *Gelateria Scirocco presenta i gusti dell'estate! Frisella e pomodoro. Cozza cruda. Caffè in ghiaccio. / E la novità: gusto «Controra». Non sa di niente, ma ti addormenti sulla sdraio. / Il cono? Portatelo da casa. Gelateria Scirocco: freddo fuori, caldo dentro, solo contanti.* | Spot comico stile GTA: entusiasta |
+| `radio_teleramo_fisso_12` | *SalentoBet presenta «Indovina la Sagra»! Punta su quante pittule si mangia il sindaco stasera. / Trenta pittule: quota uno e mezzo. Cinquanta: quota tre. Il sindaco che balla la pizzica: quota duecento. / SalentoBet. Vietato ai minori. Può causare dipendenza, debiti e cugini che ti chiedono soldi.* | Spot comico stile GTA: entusiasta |
+
+#### TeleRamo FM — marchi (prima parte dello spot)
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_spot_marchio_01` | *Mobilificio Sdraio d'Oro! Divani così comodi che la suocera non si alza più.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_marchio_02` | *Ruggine Motors! Auto usate da un solo proprietario. Più i suoi sei cugini.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_marchio_03` | *Ottica Vedi Lontano! Occhiali nuovi: finalmente vedrai le buche prima di finirci dentro.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_marchio_04` | *Ristorante Da Totò! Cucina tipica, porzioni da matrimonio, conto da divorzio.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_marchio_05` | *Ferramenta Il Bullone! Tutto quello che serve per finire i lavori iniziati nel 1994.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_marchio_06` | *Acqua Fonte Secca! Leggera, purissima, introvabile ad agosto.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_marchio_07` | *Lido Ombrellone Selvaggio! Prima fila a novanta euro. Il mare si vede dalla quinta, se ti alzi.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_marchio_08` | *Scuola di Pizzica Taranta Turbo! Impari in un weekend, il ginocchio lo recuperi in un mese.* | Spot comico stile GTA: entusiasta |
+
+#### TeleRamo FM — offerte
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_spot_offerta_01` | *Solo questa settimana: paghi uno, prendi uno! Sì, è normale. Ma detto alla radio sembra un affare.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_offerta_02` | *Finanziamento a tasso zero! Lo zero è il tasso. Il resto è tutto da pagare.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_offerta_03` | *Chiama ora: risponde mia cugina. Se non risponde, è a mare.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_offerta_04` | *Ci trovi a Galatina, Lecce e Maglie! Cioè, solo a Maglie. Ma il furgone gira.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_offerta_05` | *Ai primi cento clienti un portachiavi in omaggio! Agli altri, un portachiavi uguale.* | Spot comico stile GTA: entusiasta |
+| `radio_spot_offerta_06` | *Aperti tutti i giorni, tranne la controra, la domenica, i ponti e quando gioca il Lecce.* | Spot comico stile GTA: entusiasta |
+
+#### TeleRamo FM — avvertenze finali
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_spot_avv_01` | *(Offerta valida fino a esaurimento della pazienza del titolare.)* | Velocissimo, sottovoce, come nelle pubblicità vere |
+| `radio_spot_avv_02` | *(Le immagini sono puramente indicative. Anche alla radio.)* | Velocissimo, sottovoce, come nelle pubblicità vere |
+| `radio_spot_avv_03` | *(Prodotto non testato sulle suocere. Leggere attentamente le avvertenze.)* | Velocissimo, sottovoce, come nelle pubblicità vere |
+| `radio_spot_avv_04` | *(Il titolare non risponde di cugini, buche, scirocco e altre cause di forza maggiore.)* | Velocissimo, sottovoce, come nelle pubblicità vere |
+| `radio_spot_avv_05` | *(Prezzi IVA esclusa, caffè escluso, simpatia inclusa.)* | Velocissimo, sottovoce, come nelle pubblicità vere |
+
+#### Radio Grecìa — notizie assurde (fisse)
+
+| ID file | Testo | Nota |
+|---|---|---|
+| `radio_grecia_news_01` | *Maglie, terzo giorno di presidio per il signor Tommaso, ottantun anni, fermo con la Panda all'ingresso della rotonda. / «Aspetto che qualcuno mi dia la precedenza», ha detto ai nostri microfoni. Dietro di lui, quattro chilometri di coda. / La moglie gli porta da mangiare tre volte al giorno. Il sindaco vuole intitolargli la rotonda. Lui: «Prima passo».* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_02` | *Cutrofiano inaugura il suo primo semaforo. Taglio del nastro, banda e rinfresco. / Ventidue auto sono rimaste ferme due ore al verde. «Era troppo bello per essere vero», spiega un pensionato. / Al rosso, invece, sono passati tutti. Il Comune ne valuta uno solo giallo: «Così ognuno fa come vuole, come sempre».* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_03` | *Tensione sul lungomare di Gallipoli: un turista ha ordinato un cappuccino alle sei di sera. / Il barista, sotto shock, è stato soccorso dai colleghi con un caffè in ghiaccio. La piazza si è ammutolita. / Il turista ha poi chiesto il pesce «ben cotto». È stato accompagnato con gentilezza fino alla statale.* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_04` | *Lecce, segnalato un parcheggio libero in pieno centro. Decine di automobilisti si sono precipitati. / Era un miraggio dovuto al caldo. Si cercano ancora una Multipla e il suo conducente, avvistati l'ultima volta in tangenziale.* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_05` | *Otranto, un polpo ha sottratto lo smartphone a un turista che faceva il bagno sotto le mura. / In poche ore ha pubblicato tre storie, un balletto e una recensione negativa di un lido. Ha più follower del Comune. / Il turista chiede la restituzione. Il polpo ha risposto con la foto di un piede. Anzi, di otto.* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_06` | *Nardò, la sagra del cecio resta senza ceci: il camion è finito per errore a una sagra rivale. / Gli organizzatori non si arrendono: stasera «sagra dell'attesa». Si mangia quando arrivano. Sedie portate da casa.* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_07` | *tramontana fortissima su Leuca. Un ombrellone del lido «La Sirenetta» si è alzato in volo alle nove. / Alle undici è stato avvistato sopra Valona. Le autorità albanesi confermano: ha chiesto asilo. / Il gestore del lido: «Lo capisco. Da noi stava al sole dieci ore al giorno, senza ferie».* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_08` | *Soleto, ritrovata in uno scantinato comunale una pratica edilizia del 1972. / La pratica è stata evasa ieri, con timbro e firma. Il richiedente, oggi novantaquattrenne, può costruire il garage. / «Ormai non guido più», ha detto commosso. «Ma ci metterò i nipoti».* | Ninetta, tono da TG serissimo |
 
 ---
 

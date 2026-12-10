@@ -12,7 +12,7 @@ namespace Salento.Missions
     /// senza brani va avanti solo col DJ scritto.
     /// Non disturba mai i dialoghi delle missioni e si posiziona sopra la minimappa (zero sovrapposizioni HUD).
     /// </summary>
-    public class SalentoRadio : MonoBehaviour
+    public partial class SalentoRadio : MonoBehaviour
     {
         public KeyCode switchKey = KeyCode.R;
 
@@ -39,12 +39,8 @@ namespace Salento.Missions
             "♪ Tamburelli in diretta da Piazza San Pietro: 'Pizzica de Galatina' ♪",
             "Radio Norma: chi balla la pizzica nu sente la stanchezza!",
             "♪ 'Kalinifta' — dedicata a tutti i paesi della Grecìa salentina ♪",
-            "Radio Norma — L'oroscopo de la nonna Assunta. Ariete: sta simana l'amore te cerca. Nu te fare truvare, ca tieni la canottiera sporca.|Toru: Marte te dice cu cangi fatìa. La nonna te dice cu te nzuri. Marte nu capisce nu cazzu.|Gemelli: unu de vui doi è fessa. Sapiti già quale.|Cancru: nu scire a mare dopu mangiatu. E mancu prima. Stai a casa, ca è megghiu.|Tutti l'addhri segni: mìntite la maglia de lana, ca lu friddu nu guarda lu calendariu. Bona simana!",
-            "Radio Norma: avimu Uccia de Sogliano in linea. Uccia, ce ne cunti? «Totò, marituma è sciutu a pijare lu pane intra lu novantottu.»|«Ogni tantu me manda na cartolina de Caracas. Dice ca lu panificiu sta ncora chiusu.»|«Ieu nu me lamentu, eh. Sulu ca lu pane mo' lu ccattu ieu. Ventisei anni de pane.»|E la canzone, Uccia? «Na cosa allegra. Tantu iddhu nu la sente.» Mena, partimu!",
-            "Radio Norma — Lu meteo cu Mesciu Pippi, ca guarda lu celu de lu balcone. Allora: sule.|Dumane: sule. Dopudumane: sule. Lu fine settimana? Sule, cu na nuvola. Ma nu è la noscia, è de Brindisi.|Scirocco a Gallipoli: ci tene li capiddhri longhi, cu nu nesca. Ci li tene curti, cu li saluta.|Ci ole la nive, cu se ne scia a Torinu. Ci ole lu friscu, cu se mente intra lu frigorifero. Ieu me ne vau a la controra.",
             "Radio Norma: dedica de Cosimino de Cutrofiano a la zita, Addolorata: «Te oiu bene comu lu mare a scirocco, comu la frisa a lu pummitoru.»|Addolorata è in linea. Ce rispunni? «Cosimì, ridamme le chiavi de la machina. E la tessera de lu supermercatu: li punti sò mei.»|Cosimino? «Addolorata, cu li punti aggiu pijatu la pentola a pressione. È pe' tie.» «Tienitila.»|Bellu, l'amore! Mo' na pizzica pe' Cosimino, ca stasera mangia sulu.",
-            "Radio Norma — Torna lu concorsu «Lu cchiù fessa de lu paese»! Lu premiu: nu viaggiu a Leuca, sulu andata.|Avimu ricevutu trecentu telefonate. Tutte de lu stessu numeru. Signore, avimu capitu: vinci tie.|Mo' lu signore ole cu telefona n'addhra fiata pe' votare la mugghiere. Mena, ca è na famiglia de campioni!",
-            "Radio Norma: avvisu urgente pe' ci tene na Punto grigia in doppia fila davanti a la chiesa de Galatina.|Lu vigile sta scrive la multa de mezz'ora. È rrivatu a pagina dudici, e tene nu finale a sorpresa.|Mena, ca a pagina trenta more lu protagonista. E lu protagonista è la machina toa."
+            "Radio Norma — Torna lu concorsu «Lu cchiù fessa de lu paese»! Lu premiu: nu viaggiu a Leuca, sulu andata.|Avimu ricevutu trecentu telefonate. Tutte de lu stessu numeru. Signore, avimu capitu: vinci tie.|Mo' lu signore ole cu telefona n'addhra fiata pe' votare la mugghiere. Mena, ca è na famiglia de campioni!"
         };
 
         static readonly string[] s_teleramoLines =
@@ -219,10 +215,11 @@ namespace Salento.Missions
 
         string PickLine(SalentoSave save)
         {
+            // Radio Norma e TeleRamo: programmi montati a caso (SalentoRadio.Programmi.cs) o pezzi fissi
             if (m_station == 1)
-                return PickNoRepeat(s_normaLines);
+                return Random.value < 0.6f ? ProgrammaNorma() : PickNoRepeat(s_normaLines);
             if (m_station == 3)
-                return PickNoRepeat(s_teleramoLines);
+                return Random.value < 0.5f ? SpotTeleRamo() : PickNoRepeat(s_teleramoLines);
             if (m_station == 4)
                 return PickNoRepeat(s_edenLines);
 
