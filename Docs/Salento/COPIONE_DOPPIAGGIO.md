@@ -116,7 +116,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c1_02_01_zio_cosimo` | Zio Cosimo | Galatina | Uccio! Sùsite! Ete tardu! | Uccio! Alzati! È tardi! | Entra urlando |
 | `c1_02_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Zio... sono le sei e quaranta. | — | Mezzo addormentato |
 | `c1_02_03_zio_cosimo` | Zio Cosimo | Galatina | Appuntu! Lu ragioniere a le sette, se nu tene lu pasticciottu, se mette a cuntare de politica. | Appunto! Il ragioniere alle sette, se non ha il pasticciotto, si mette a parlare di politica. | Caldo, minimizza, svia sul cibo |
-| `c1_02_04_zio_cosimo` | Zio Cosimo | Galatina | E nisciunu... ciuvieddhri lu ole sentire. | E nessuno lo vuole sentire. | Si corregge da solo |
+| `c1_02_04_zio_cosimo` | Zio Cosimo | Galatina | E ciuvieddhri lu ole sentire. | E nessuno lo vuole sentire. | Sbrigativo, già pensa ai vassoi |
 | `c1_02_05_zio_cosimo` | Zio Cosimo | Galatina | Quisti a lu Bar Sport, quisti a la nonna. Va chianu cu lu motorinu, ca ete de lu cumpare. | Questi al Bar Sport, questi alla nonna. Vai piano col motorino, che è del compare. | Caldo, minimizza, svia sul cibo |
 | `c1_02_06_zio_cosimo` | Zio Cosimo | Galatina | ...Ma fusci. | ...Ma corri. | Subito dopo, serissimo |
 | `c1_02_07_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Piano ma veloce. Tipo le Sud Est, ma al contrario. | — | Asciutto; ironico solo quando è a disagio |
@@ -1215,6 +1215,8 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `radio_norma_06` | **Ferrovie del Sud Estremo** | Annuncio da stazione | *Ferrovie del Sud Estremo: Lecce, Galatina, Gallipoli, Otranto, Leuca. Prima o poi... arriviamo!* | Tono da altoparlante stazione, ironico |
 | `radio_norma_07` | **Banca Impopolare Pugliese** | Speaker veloce | *Banca Impopolare Pugliese: i tuoi soldi, i nostri interessi. Mutui a tassi... ne sentimu!* | Spot comico stile GTA |
 | `radio_norma_08` | **La Notte della Tarantola** | Speaker entusiasta | *Torna a Melpignano La Notte della Tarantola! Tamburrieddhi, pizzica e lu sule ca nasce. Nu mancare!* | Carico, da evento |
+
+---
 
 ---
 
