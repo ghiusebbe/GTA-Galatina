@@ -43,7 +43,7 @@ python3 Tools/preview_map.py          # rigenera Docs/Salento/mappa_anteprima.pn
 | `deliver` | come `goto` + `vehicleTag` | Raggiungi il punto **a bordo** del veicolo indicato. |
 | `spawnVehicle` | `tag, poi, offset, heading, model, mustSurvive` | Crea un veicolo. |
 | `enterVehicle` | `tag, text` | Sali sul veicolo. |
-| `spawnPeds` | `tag, poi, offset, model` o `models[], count, behaviour, weapon, mustSurvive` | Crea personaggi: `behaviour` = `idle` (fermi), `hostile` (ti attaccano), `ally` (ti seguono). |
+| `spawnPeds` | `tag, poi, offset, model` o `models[], count, behaviour, weapon, mustSurvive` | Crea personaggi: `behaviour` = `idle` (fermi), `hostile` (ti attaccano), `ally` (ti seguono). Se vengono subito dopo un `goto`, compaiono già quando sei a 90 m (fermi; i nemici ti attaccano quando arrivi), così non spuntano dal nulla davanti a te. Chi deve entrare in scena va creato subito prima del suo dialogo e fatto arrivare con `cammina`. |
 | `killAll` | `tag, text` | Elimina tutti i personaggi col tag. |
 | `escape` | `tag, radius, text` | Allontanati di `radius` metri dai personaggi col tag. |
 | `protect` | `tag, seconds` | Resisti `seconds` secondi: se il tag muore, missione fallita. |

@@ -67,23 +67,6 @@
       "model": 44
     },
     {
-      "type": "spawnPeds",
-      "tag": "esattori",
-      "poi": "galatina_pasticceria",
-      "count": 2,
-      "behaviour": "idle",
-      "weapon": -1,
-      "offset": {
-        "x": -17,
-        "y": -7
-      },
-      "heading": 45,
-      "models": [
-        124,
-        125
-      ]
-    },
-    {
       "type": "dialogue",
       "lines": [
         {
@@ -131,6 +114,23 @@
           "shot": "primo",
           "mood": "arrabbiato"
         }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "esattori",
+      "poi": "galatina_pasticceria",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -17,
+        "y": -7
+      },
+      "heading": 45,
+      "models": [
+        124,
+        125
       ]
     },
     {
