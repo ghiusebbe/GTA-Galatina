@@ -34,7 +34,7 @@
         {
           "speaker": "Pescatore",
           "text": "Li rizzi se mangianu cu lu pane, a la riva. Ma a Lecce li pàcanu bonu, ci rrìvanu frischi.",
-          "it": "I ricci si mangiano col pane, in riva. Ma a Lecce li pagano bene, se arrivano freschi."
+          "it": "I ricci si mangiano col pane, sulla riva. Ma a Lecce li pagano bene, se arrivano freschi."
         },
         {
           "speaker": "Uccio",
@@ -43,8 +43,7 @@
         {
           "speaker": "Pescatore",
           "text": "Tandu sai ca nu se mangianu in machina. Mena.",
-          "it": "Allora sai che non si mangiano in macchina. Vai.",
-          "nota": "Asciutto"
+          "it": "Allora sai che non si mangiano in macchina. Vai."
         }
       ]
     },
@@ -93,7 +92,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Mi sono punto tre volte. Uno per curva."
+          "text": "Mi sono punto tre volte. Una per curva."
+        },
+        {
+          "speaker": "Cuoco",
+          "text": "Tre spine pe' na cena de rizzi. Ete lu prezzu giustu.",
+          "it": "Tre spine per una cena di ricci. È il prezzo giusto."
         }
       ]
     }

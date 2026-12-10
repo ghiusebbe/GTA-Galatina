@@ -39,11 +39,19 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Uccio, guarda che nome salta fuori dalle carte di Carrozzo: Ingegner Corrado Marra. È lui la mente del resort di cemento a Porto Selvaggio."
+          "text": "Uccio, guarda che nome salta fuori dalle carte di Carrozzo: ingegner Corrado Marra. È lui la mente del resort di cemento a Porto Selvaggio."
         },
         {
           "speaker": "Ninetta",
-          "text": "Alle sei incontra la scorta di Scrascia davanti alla Basilica di Santa Croce per consegnare le varianti truccate. Fermali e prendi i rilievi!"
+          "text": "Alle sei incontra la scorta di Scrascia davanti a Santa Croce per consegnare le varianti truccate. Fermali e prendi i rilievi!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Un ingegnere che vuole cementificare una pineta. Che originalità."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "È un ingegnere di qui. L'originalità non è richiesta. Il cemento sì."
         }
       ]
     },
@@ -97,16 +105,15 @@
       "lines": [
         {
           "speaker": "Ing. Marra",
-          "text": "Chi è questo? Avevo detto massima discrezione! Io sono un professionista, non un bandito di paese!",
-          "nota": "Giacca bianca, scandalizzato"
+          "text": "Chi è questo? Avevo detto massima discrezione! Io sono un professionista, non un bandito di paese!"
         },
         {
           "speaker": "Uccio",
-          "text": "Un professionista che vuole murare Porto Selvaggio. Mi dia i disegni, ingegnere."
+          "text": "Un professionista che vuole murare Porto Selvaggio. Mi dia i disegni, ingegnere, o glieli faccio ingoiare arrotolati."
         },
         {
           "speaker": "Ing. Marra",
-          "text": "Ragazzi, toglietemelo davanti!"
+          "text": "Ragazzi, toglietemelo davanti! Ma non sulla giacca, è di lino!"
         }
       ]
     },
@@ -142,12 +149,11 @@
       "lines": [
         {
           "speaker": "Ing. Marra",
-          "text": "Fermo, fermo! Prendi la chiavetta, prendi tutto! Se Scrascia scopre che ho perso i progetti, mi fa sparire prima di domani...",
-          "nota": "In ginocchio, terrorizzato"
+          "text": "Fermo, fermo! Prendi la chiavetta, prendi tutto! Se Scrascia scopre che ho perso i progetti, mi fa sparire prima di domani..."
         },
         {
           "speaker": "Uccio",
-          "text": "Ci pensi prima di firmare, la prossima volta. E sparisca da Lecce. Con quella giacca bianca la vedono da Brindisi."
+          "text": "Ci pensi prima di firmare, la prossima volta. E sparisca da Lecce. Con quella giacca bianca la vedono da Brindisi. Pure i gabbiani."
         }
       ]
     }

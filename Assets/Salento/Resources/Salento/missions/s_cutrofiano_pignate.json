@@ -34,7 +34,7 @@
         {
           "speaker": "Mesciu Pasquale",
           "text": "Pignate, capase, cutrubbi. A Cutrufianu li facimu de cinquecent'anni. Cu la stessa crita.",
-          "it": "Pignatte, capase, cutrubbi. A Cutrofiano li facciamo da cinquecento anni. Con la stessa argilla."
+          "it": "Pignatte, capase, orci. A Cutrofiano li facciamo da cinquecento anni. Con la stessa argilla."
         },
         {
           "speaker": "Uccio",
@@ -42,9 +42,9 @@
         },
         {
           "speaker": "Mesciu Pasquale",
-          "text": "Tandu sinti lu primu in cinquecent'anni.",
-          "it": "Allora sei il primo in cinquecento anni.",
-          "nota": "Serio, lo guarda"
+          "text": "Tandu sinti lu primu fessa in cinquecent'anni. E nu ete nu record ca se festeggia.",
+          "it": "Allora sei il primo fesso in cinquecento anni. E non è un record che si festeggia.",
+          "nota": "Serio"
         },
         {
           "speaker": "Mesciu Pasquale",
@@ -53,7 +53,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Piano ma in fretta. Dovrebbe essere il motto del Salento."
+          "text": "Piano ma in fretta. Dovrebbero scriverlo sulla bandiera del Salento."
         }
       ]
     },
@@ -102,7 +102,21 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ho guidato come se fossero uova. Di dinosauro."
+          "text": "Ho guidato come se dietro ci fossero uova di dinosauro. Con sopra la nonna."
+        },
+        {
+          "speaker": "Venditrice",
+          "text": "Comunque una era già rutta. Mesciu Pascali la mette sempre, pe' vidire ci si' onestu.",
+          "it": "Comunque una era già rotta. Mastro Pasquale la mette sempre, per vedere se sei onesto."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E io non l'ho detto."
+        },
+        {
+          "speaker": "Venditrice",
+          "text": "Appuntu. Mo' lu sape.",
+          "it": "Appunto. Adesso lo sa."
         }
       ]
     }

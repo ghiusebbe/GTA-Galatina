@@ -34,7 +34,7 @@
         {
           "speaker": "Nonna Tetta",
           "text": "La Xylella s'à pijatu mezzu ulivetu. Ma l'arberi ca restanu ànu fattu ulie belle.",
-          "it": "La Xylella si è presa mezzo uliveto. Ma gli alberi che restano hanno fatto belle olive."
+          "it": "La Xylella si è presa mezzo uliveto. Ma gli alberi rimasti hanno fatto olive belle."
         },
         {
           "speaker": "Nonna Tetta",
@@ -43,13 +43,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "L'Apetta del nonno? Parte ancora?"
+          "text": "L'Apetta del nonno? Parte ancora? Ha più anni di me."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Parte. Ma nu li dire ca ài dubitatu.",
-          "it": "Parte. Ma non dirle che hai dubitato.",
-          "nota": "Seria"
+          "text": "E la matina parte meju de tie. Ma nu li dire ca ài dubitatu: è permalosa.",
+          "it": "E la mattina parte meglio di te. Ma non dirle che hai dubitato: è permalosa."
         }
       ]
     },
@@ -104,8 +103,8 @@
       "lines": [
         {
           "speaker": "Raccoglitore",
-          "text": "Le cassette suntu pronte. Mena, ca lu trappitu chiude a menzadia!",
-          "it": "Le cassette sono pronte. Dai, che il frantoio chiude a mezzogiorno!"
+          "text": "Le cassette suntu pronte. Mena, ca lu trappitu chiude a menzadia! E nu curvare forte, ca l'Apetta se gira comu na tartaruca.",
+          "it": "Le cassette sono pronte. Dai, che il frantoio chiude a mezzogiorno! E non curvare forte, che l'Apetta si ribalta come una tartaruga."
         }
       ]
     },
@@ -141,7 +140,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Glielo dico. Lei lo sa già, ma le piace sentirselo dire."
+          "text": "Glielo dico. Lo sa già, ma le piace sentirselo dire."
+        },
+        {
+          "speaker": "Frantoiano",
+          "text": "Dinni puru ca l'annu passatu lu meju era lu meu. Cussì se ncazza e l'annu ca ene torna.",
+          "it": "Dille pure che l'anno scorso il migliore era il mio. Così si arrabbia e l'anno prossimo torna."
         }
       ]
     }

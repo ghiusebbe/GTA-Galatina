@@ -49,8 +49,8 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Cchiùi de la Prefettura.",
-          "it": "Più della Prefettura."
+          "text": "Cchiùi de la Prefettura. E funziònanu meju.",
+          "it": "Più della Prefettura. E funzionano meglio."
         },
         {
           "speaker": "Maresciallo Greco",
@@ -144,8 +144,7 @@
         {
           "speaker": "Maresciallo Greco",
           "text": "Lu dicìa, sì. Ma ridìa quannu lu dicìa.",
-          "it": "Lo diceva, sì. Ma rideva quando lo diceva.",
-          "nota": "Piano"
+          "it": "Lo diceva, sì. Ma rideva quando lo diceva."
         }
       ]
     }

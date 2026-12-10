@@ -39,17 +39,16 @@
         {
           "speaker": "La tamburellista",
           "text": "Lu concertone ncigna fra cinque minuti e li tamburrieddhi suntu restati a Curiànu e a Sulìtu!",
-          "it": "Il concertone comincia fra cinque minuti e i tamburelli sono rimasti a Corigliano e a Soleto!",
-          "nota": "Nel panico, già sudata"
+          "it": "Il concertone comincia fra cinque minuti e i tamburelli sono rimasti a Corigliano e a Soleto!"
         },
         {
           "speaker": "Uccio",
-          "text": "Come si dimenticano i tamburelli a una festa di tamburelli?"
+          "text": "Come cazzo si dimenticano i tamburelli a una festa di tamburelli?"
         },
         {
           "speaker": "La tamburellista",
-          "text": "Comu lu telefunu: lu tieni sempre, e poi no. Fusci!",
-          "it": "Come il telefono: ce l'hai sempre, e poi no. Corri!"
+          "text": "Comu lu telefunu: lu tieni sempre, e poi no. Nu me rumpere, fusci!",
+          "it": "Come il telefono: lo hai sempre, e poi no. Non rompermi, corri!"
         }
       ]
     },
@@ -111,12 +110,12 @@
       "lines": [
         {
           "speaker": "La tamburellista (al telefono)",
-          "text": "Uccio! Lu presentatore sta cunta barzellette pe' perdere tempu. Ete na tortura. Fusci!",
-          "it": "Uccio! Il presentatore sta raccontando barzellette per perdere tempo. È una tortura. Corri!"
+          "text": "Uccio! Lu presentatore sta cunta barzellette pe' perdere tempu. Ete na tortura. La gente sta chiange. Fusci!",
+          "it": "Uccio! Il presentatore sta raccontando barzellette per perdere tempo. È una tortura. La gente sta piangendo. Corri!"
         },
         {
           "speaker": "Uccio",
-          "text": "Arrivo! Digli di raccontare quella del carabiniere. Dura di più."
+          "text": "Arrivo! Digli di raccontare quella del carabiniere. Dura di più ed è uguale a tutte le altre."
         }
       ]
     },
@@ -153,9 +152,8 @@
         },
         {
           "speaker": "La tamburellista",
-          "text": "Tie? Cu quiddhi piedi de turinese? Batti le mani.",
-          "it": "Tu? Con quei piedi da torinese? Batti le mani.",
-          "nota": "Ride, lo spinge via"
+          "text": "Tie? Cu quiddhi piedi de turinese? Pari na sèggia mbriaca. Batti le mani.",
+          "it": "Tu? Con quei piedi da torinese? Sembri una sedia ubriaca. Batti le mani."
         }
       ]
     }

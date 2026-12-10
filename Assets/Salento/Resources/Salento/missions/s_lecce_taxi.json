@@ -33,7 +33,7 @@
       "lines": [
         {
           "speaker": "Tassista",
-          "text": "Me dole la schena... Fammi lu piacìre, porta tie li turisti osçe. Lu taxi lu sai guidare?",
+          "text": "Me dole la schena... Fàmme lu piacìre, porta tie li turisti osce. Lu taxi lu sai guidare?",
           "it": "Mi fa male la schiena... Fammi il favore, porta tu i turisti oggi. Il taxi lo sai guidare?"
         },
         {
@@ -42,8 +42,8 @@
         },
         {
           "speaker": "Tassista",
-          "text": "Lecce ete cchiùi difficile. Quai la gente attraversa quannu li pare.",
-          "it": "Lecce è più difficile. Qui la gente attraversa quando le pare."
+          "text": "Lecce ete cchiùi difficile. Quai la gente attraversa quannu li pare. E ci la mmesti, la curpa ete toa. Puru ci ete mbriaca.",
+          "it": "Lecce è più difficile. Qui la gente attraversa quando le pare. E se la investi, la colpa è tua. Anche se è ubriaca."
         }
       ]
     },
@@ -106,7 +106,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "No, no. It's a... compliment."
+          "text": "No, no. It's a... compliment. Sort of. Never say it to a Florentine."
         }
       ]
     },
@@ -134,8 +134,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Pietra leccese. Soft to... ehm... very soft. Very old. Very nice.",
-          "nota": "Il suo inglese finisce qui"
+          "text": "Pietra leccese. Very soft. Very old. Like my uncle."
         }
       ]
     },
@@ -173,7 +172,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Thank you! And eat a pasticciotto before you go. Is mandatory."
+          "text": "...Two euros. Thank you. Eat a pasticciotto before you go. Is mandatory. Is the law."
         }
       ]
     }

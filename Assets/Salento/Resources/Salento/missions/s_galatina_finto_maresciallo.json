@@ -34,8 +34,7 @@
         {
           "speaker": "Nonna Tetta",
           "text": "Uccio! Unu vestutu de carabinieri à dittu a Za' Rosina ca la fija à fattu n'incidente. S'à pijatu tuttu l'oru de la dote.",
-          "it": "Uccio! Uno vestito da carabiniere ha detto a Za' Rosina che la figlia ha fatto un incidente. Si è preso tutto l'oro della dote.",
-          "nota": "Arrabbiata, non spaventata"
+          "it": "Uccio! Uno vestito da carabiniere ha detto a zia Rosina che la figlia ha fatto un incidente. Si è preso tutto l'oro della dote."
         },
         {
           "speaker": "Uccio",
@@ -43,13 +42,14 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Za' Rosina à chiamatu a mie. Iu aggiu chiamatu a tie. Li carabinieri veri li chiamamu dopu.",
-          "it": "Za' Rosina ha chiamato me. Io ho chiamato te. I carabinieri veri li chiamiamo dopo."
+          "text": "Za' Rosina à chiamatu a mie. Iu aggiu chiamatu a tie. Li carabinieri veri li chiamamu dopu. Prima le cose serie.",
+          "it": "Zia Rosina ha chiamato me. Io ho chiamato te. I carabinieri veri li chiamiamo dopo. Prima le cose serie."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Moi ete a la villa, cu nu cumpare sou. Fusci!",
-          "it": "Ora è alla villa, con un suo compare. Corri!"
+          "text": "Moi ete a la villa, cu nu cumpare sou. Fusci! E ci lu pigghi, nu lu tuccare troppu. Lassalu a Za' Rosina, ca ete peggiu de tie.",
+          "it": "Adesso è alla villa, con un suo compare. Corri! E se lo prendi, non toccarlo troppo. Lascialo a zia Rosina, che è peggio di te.",
+          "nota": "Secca, già col cappotto"
         }
       ]
     },
@@ -118,13 +118,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Lo dico a tutti. Comincio dalla nonna: apre pure a quelli dell'aspirapolvere."
+          "text": "Lo dico a tutti. Comincio dalla nonna: apre pure a quelli degli aspirapolvere. L'ultima volta ne ha comprati due."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Quiddhi suntu peggiu.",
-          "it": "Quelli sono peggio.",
-          "nota": "Serissimo"
+          "text": "Quiddhi suntu peggiu de li latri. Li latri armenu nu te fannu la dimostrazione.",
+          "it": "Quelli sono peggio dei ladri. I ladri almeno non ti fanno la dimostrazione."
         }
       ]
     },
@@ -144,7 +143,7 @@
         {
           "speaker": "Nonna Tetta",
           "text": "Za' Rosina dice ca t'ole cu te sposi la niputa. Iu l'aggiu dittu ca no.",
-          "it": "Za' Rosina dice che vuole che sposi sua nipote. Io le ho detto di no."
+          "it": "Zia Rosina dice che ti vuole far sposare la nipote. Io le ho detto di no."
         },
         {
           "speaker": "Uccio",
@@ -152,9 +151,8 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Pecché la niputa tene giudiziu.",
-          "it": "Perché la nipote ha giudizio.",
-          "nota": "Senza sorridere"
+          "text": "Pecché la niputa tene giudiziu. E tie tieni trent'anni e dormi ncora a casa mia.",
+          "it": "Perché la nipote ha giudizio. E tu hai trent'anni e dormi ancora a casa mia."
         }
       ]
     }

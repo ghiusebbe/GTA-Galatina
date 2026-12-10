@@ -36,19 +36,18 @@
       "lines": [
         {
           "speaker": "Pellegrina",
-          "text": "Fiju miu, ne porti a Galatina pe' la festa de Santu Paulu? La corriera la duminica nu passa cchiùi.",
-          "it": "Figlio mio, ci porti a Galatina per la festa di San Paolo? La corriera la domenica non passa più.",
-          "nota": "Anziana, gentile, decisa"
+          "text": "Fiju miu, ne porti a Galatina pe' la festa de Santu Paulu? La corriera la duminica nu passa cchiùi. Mancu lu luni, a dire la verità.",
+          "it": "Figlio mio, ci porti a Galatina per la festa di San Paolo? La corriera la domenica non passa più. Nemmeno il lunedì, a dire la verità."
         },
         {
           "speaker": "Uccio",
-          "text": "Certo, signora. Taxi Uccio. Accettiamo preghiere e contanti."
+          "text": "Certo, signora. Taxi Uccio: accettiamo preghiere, contanti e taralli."
         },
         {
           "speaker": "Pellegrina",
-          "text": "Le preghiere te le facimu. Li cuntanti nu li tenimu.",
-          "it": "Le preghiere te le facciamo. I contanti non li abbiamo.",
-          "nota": "Seria, senza malizia"
+          "text": "Le preghiere te le facimu. Li taralli puru. Li cuntanti li tene iddhu, e nu li caccia mai.",
+          "it": "Le preghiere te le facciamo. I taralli pure. I contanti li ha lui, e non li tira fuori mai.",
+          "nota": "Indica il marito, asciutta"
         }
       ]
     },
@@ -84,23 +83,30 @@
         {
           "speaker": "Pellegrino",
           "text": "Sessantadoi.",
-          "it": "Sessantadue.",
-          "nota": "Dal sedile dietro, preciso"
+          "it": "Sessantadue."
         },
         {
           "speaker": "Pellegrina",
-          "text": "Iddhu li cunta tutti.",
-          "it": "Lui li conta tutti."
+          "text": "Iddhu cunta tuttu. Puru li sordi. Specialmente li sordi.",
+          "it": "Lui conta tutto. Anche i soldi. Specialmente i soldi."
         },
         {
           "speaker": "Uccio",
-          "text": "Sessantadue anni di pellegrinaggi. Io a Torino non arrivavo in palestra neanche a febbraio."
+          "text": "Sessantadue anni di pellegrinaggi. Io a Torino in palestra ci sono andato tre volte. Due per disdire l'abbonamento."
+        },
+        {
+          "speaker": "Pellegrino",
+          "text": "E la terza?",
+          "it": "E la terza?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mi sono perso negli spogliatoi."
         },
         {
           "speaker": "Pellegrino",
           "text": "Ognunu tene la fede soa.",
-          "it": "Ognuno ha la sua fede.",
-          "nota": "Asciutto"
+          "it": "Ognuno ha la sua fede."
         }
       ]
     },
@@ -141,8 +147,13 @@
           "it": "Grazie, figlio mio. San Paolo e San Giuseppe ti benedicano."
         },
         {
+          "speaker": "Pellegrino",
+          "text": "E trovate na zita. A trent'anni sulu nu se sta.",
+          "it": "E trovati una fidanzata. A trent'anni da solo non si sta."
+        },
+        {
           "speaker": "Uccio",
-          "text": "Grazie, signora. Ne prendo tutte quelle che arrivano."
+          "text": "Le benedizioni le prendo. Per la zita ci vuole un miracolo, e quello lo chiedo la prossima volta."
         }
       ]
     }

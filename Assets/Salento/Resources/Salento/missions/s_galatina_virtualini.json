@@ -43,13 +43,13 @@
         },
         {
           "speaker": "Compare Peppe",
-          "text": "E allora? Puru certi assessori pàrenu disegnati, e l'imu vutati.",
-          "it": "E allora? Anche certi assessori sembrano disegnati, e li abbiamo votati."
+          "text": "E allora? Puru certi assessori pàrenu disegnati, e l'imu vutati. Armenu li cavalli fùscenu.",
+          "it": "E allora? Pure certi assessori sembrano disegnati, e li abbiamo votati. Almeno i cavalli corrono."
         },
         {
           "speaker": "Compare Peppe",
           "text": "Gioca unu quai, poi pija la Pandora mia e rria a Maje pe' la rivincita!",
-          "it": "Giocane uno qui, poi prendi la mia Pandora e arriva a Maglie per la rivincita!"
+          "it": "Gioca uno qui, poi prendi la mia Pandora e vai a Maglie per la rivincita!"
         }
       ]
     },
@@ -64,7 +64,7 @@
         {
           "speaker": "Compare Peppe",
           "text": "Vistu comu gira? Moi mena versu Maje!",
-          "it": "Visto come gira? Adesso vai verso Maglie!"
+          "it": "Visto come gira? Ora vai verso Maglie!"
         },
         {
           "speaker": "Uccio",
@@ -72,8 +72,8 @@
         },
         {
           "speaker": "Compare Peppe",
-          "text": "Tandu la rivincita te serve cchiùi a tie ca a mie.",
-          "it": "Allora la rivincita serve più a te che a me."
+          "text": "Tandu la rivincita te serve cchiùi a tie ca a mie. Iu aggiu persu cinquanta, ma suntu abituatu.",
+          "it": "Allora la rivincita serve più a te che a me. Io ho perso cinquanta, ma sono abituato."
         }
       ]
     },
@@ -108,12 +108,12 @@
         },
         {
           "speaker": "Compare Peppe (al telefono)",
-          "text": "Tantu. Tantu tantu.",
-          "it": "Tanto. Tanto tanto."
+          "text": "Tantu. Tantu tantu. E ci freni, prea.",
+          "it": "Tanto. Tanto tanto. E se freni, prega."
         },
         {
           "speaker": "Uccio",
-          "text": "Perfetto. Vado a Maglie in diagonale."
+          "text": "Perfetto. Vado a Maglie in diagonale, senza freni. Come ho vissuto gli ultimi dieci anni."
         }
       ]
     },

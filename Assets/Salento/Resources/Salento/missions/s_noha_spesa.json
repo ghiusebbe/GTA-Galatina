@@ -47,9 +47,8 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Ete na promessa.",
-          "it": "È una promessa.",
-          "nota": "Secca"
+          "text": "Ete na promessa. Le minacce le face Scrascia. Iu mantegnu.",
+          "it": "È una promessa. Le minacce le fa Scrascia. Io mantengo."
         }
       ]
     },
@@ -110,8 +109,16 @@
         {
           "speaker": "Zia Filomena",
           "text": "Face friddu a Nòha, fiju miu. La bombola scarfa. Lu sindacu no.",
-          "it": "Fa freddo a Noha, figlio mio. La bombola scalda. Il sindaco no.",
-          "nota": "Tranquillissima"
+          "it": "Fa freddo a Noha, figlio mio. La bombola scalda. Il sindaco no."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E Malafronte? Quello bello?"
+        },
+        {
+          "speaker": "Zia Filomena",
+          "text": "Beddhu era beddhu. Ma la bombola dura de cchiùi.",
+          "it": "Bello era bello. Ma la bombola dura di più."
         }
       ]
     },
@@ -145,8 +152,8 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Iu sacciu tuttu.",
-          "it": "Io so tutto."
+          "text": "Iu sacciu tuttu. La mamma de Gino cunta.",
+          "it": "Io so tutto. La mamma di Gino parla."
         }
       ]
     }

@@ -42,12 +42,18 @@
         },
         {
           "speaker": "Giovane",
-          "text": "Tandu nci metti tre giorni.",
-          "it": "Allora ci metti tre giorni."
+          "text": "Tandu nci metti tre giorni, nonnu.",
+          "it": "Allora ci metti tre giorni, nonno."
         },
         {
           "speaker": "Uccio",
-          "text": "Mi sembra un buon programma."
+          "text": "Chiamami un'altra volta nonno e il panorama te lo faccio vedere dal fondo della scogliera."
+        },
+        {
+          "speaker": "Giovane",
+          "text": "Uh, lu turinese s'à ncazzatu! Va bonu, va bonu. Setti minuti... nonnu.",
+          "it": "Uh, il torinese si è incazzato! Va bene, va bene. Sette minuti... nonno.",
+          "nota": "Ride e scappa"
         }
       ]
     },

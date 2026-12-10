@@ -47,7 +47,7 @@
         {
           "speaker": "Uccio",
           "text": "Sali. Lu sule nu spetta a ciuvieddhri.",
-          "nota": "Gli scappa il dialetto"
+          "it": "Sali. Il sole non aspetta nessuno."
         }
       ]
     },
@@ -89,7 +89,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Il silenzio. A Torino era una rarità."
+          "text": "Il silenzio. A Torino era una rarità. Lì pure i piccioni suonano il clacson."
         }
       ]
     },
@@ -139,7 +139,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Bello. ...Se lo racconto alla nonna, mi chiede perché non ero a letto."
+          "text": "Bello. ...Se lo racconto alla nonna, mi chiede perché non ero a letto. E con chi."
         }
       ]
     }
