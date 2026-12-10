@@ -1,7 +1,8 @@
 // Shader leggero per case, strade e arredi (al posto dello Standard di Unity, pesante sui telefoni):
 // diffuso semplice stile PS2 (niente riflessi), ombre del sole, nebbia, rilievo opzionale.
 // Di notte somma la luce dei lampioni letta dalla "mappa di luce" vista dall'alto che disegna Lampioni.cs:
-// R = quanta luce arriva in quel punto, G = altezza del selciato sotto il lampione (la luce sfuma salendo sui muri).
+// ogni cella sa qual è il lampione più vicino (R = c'è, G = quota della lanterna, BA = dove sta rispetto alla cella),
+// e qui si calcola la luce come una lampada vera: distanza e superficie girata verso la lanterna (muri compresi).
 Shader "Salento/Mondo"
 {
     Properties
@@ -30,11 +31,11 @@ Shader "Salento/Mondo"
 
         sampler2D _SalentoLuce;       // mappa di luce dei lampioni (vista dall'alto)
         float4 _SalentoLuceRect;      // xy = angolo in basso (x, z), zw = 1 / lato in metri
-        float4 _SalentoLuceTerra;     // x = quota base, y = escursione (G 0..1 -> quota)
+        float4 _SalentoLuceTerra;     // x = quota base, y = escursione (G 0..1 -> quota), z = raggio della luce, w = celle per lato
         float4 _SalentoLuceColore;    // colore e forza della luce al sodio
         float _SalentoLampade;        // 0 giorno .. 1 notte
 
-        struct Input { float2 uv_MainTex; float3 worldPos; };
+        struct Input { float2 uv_MainTex; float3 worldPos; float3 worldNormal; INTERNAL_DATA };
 
         void surf (Input IN, inout SurfaceOutput o)
         {
@@ -51,9 +52,16 @@ Shader "Salento/Mondo"
                 float2 uv = (IN.worldPos.xz - _SalentoLuceRect.xy) * _SalentoLuceRect.zw;
                 float4 L = tex2D(_SalentoLuce, uv);
                 float dentro = step(0, uv.x) * step(uv.x, 1) * step(0, uv.y) * step(uv.y, 1);
-                float suolo = _SalentoLuceTerra.x + L.g * _SalentoLuceTerra.y;
-                float h = IN.worldPos.y - suolo;
-                luce = L.r * saturate(1 - h / 6.5) * saturate(h + 1.5) * dentro * _SalentoLampade;
+                float raggio = _SalentoLuceTerra.z;
+                float2 cella = (floor(uv * _SalentoLuceTerra.w) + 0.5) / _SalentoLuceTerra.w;
+                float2 xz = _SalentoLuceRect.xy + cella / _SalentoLuceRect.zw + (L.ba * 2 - 1) * raggio;
+                float3 lanterna = float3(xz.x, _SalentoLuceTerra.x + L.g * _SalentoLuceTerra.y, xz.y);
+                float3 d = lanterna - IN.worldPos;
+                float dist = length(d) + 1e-3;
+                float att = saturate(1 - dist / raggio); att *= att;
+                float3 n = WorldNormalVector(IN, o.Normal);
+                float ndl = saturate((dot(n, d / dist) + 0.3) / 1.3);   // un filo di luce anche di sbieco
+                luce = L.r * att * ndl * dentro * _SalentoLampade * 1.6;
             }
             o.Emission = o.Albedo * _SalentoLuceColore.rgb * luce + _EmissionColor.rgb;
         }
