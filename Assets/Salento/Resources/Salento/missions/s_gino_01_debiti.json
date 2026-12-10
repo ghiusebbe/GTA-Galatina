@@ -58,6 +58,11 @@
         {
           "speaker": "Uccio",
           "text": "Va bene. Vado a farci due chiacchiere."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Tie? Lu cacarone ca chiangìa pe' na puntura? ...Grazie, Uccio.",
+          "it": "Tu? Il fifone che piangeva per un'iniezione? ...Grazie, Uccio."
         }
       ]
     },
