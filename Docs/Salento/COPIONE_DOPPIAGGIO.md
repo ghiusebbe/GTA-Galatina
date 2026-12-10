@@ -83,8 +83,8 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c1_01_17_esattore_giovane` | Esattore giovane | Lecce | Lu ventu, sì! Ventu forte! Ventu de... | Il vento, sì! Vento forte! Vento di... | Ride come uno scemo |
 | `c1_01_18_esattore` | Esattore | Lecce | Ciccittu. Statte cittu. | Ciccittu. Stai zitto. | Falsa educazione, commenta i danni come il meteo |
 | `c1_01_19_esattore` | Esattore | Lecce | Allora, mesciu Cosimu. Luminarie: duemila. Le lampadine nu se ddùmanu cu le preghiere. | Allora, mastro Cosimo. Luminarie: duemila. Le lampadine non si accendono con le preghiere. | Falsa educazione, commenta i danni come il meteo |
-| `c1_01_20_zio_cosimo` | Zio Cosimo | Galatina | Simana ca ene, Pinu. Te lu giuru su l'anima de mamma. | La settimana prossima, Pino. Te lo giuro sull'anima di mamma. | Caldo, minimizza, svia sul cibo |
-| `c1_01_21_esattore` | Esattore | Lecce | Mamma toa è morta de vint'anni, Cosimu. A st'ura l'anima soa me deve puru l'interessi. | Tua madre è morta da vent'anni, Cosimo. A quest'ora la sua anima mi deve anche gli interessi. | Falsa educazione, commenta i danni come il meteo |
+| `c1_01_20_zio_cosimo` | Zio Cosimo | Galatina | Simana ca ene, Pinu. Te lu giuru su l'anima de màtrima. | La settimana prossima, Pino. Te lo giuro sull'anima di mamma. | Caldo, minimizza, svia sul cibo |
+| `c1_01_21_esattore` | Esattore | Lecce | Màmmata è morta de vint'anni, Cosimu. A st'ura l'anima soa me deve puru l'interessi. | Tua madre è morta da vent'anni, Cosimo. A quest'ora la sua anima mi deve anche gli interessi. | Falsa educazione, commenta i danni come il meteo |
 | `c1_01_22_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Scusate. Voi chi cazzo siete? | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c1_01_23_esattore` | Esattore | Lecce | Oh. E quistu ci ete? Lu stendinu? | Oh. E questo chi è? Lo stendino? | Falsa educazione, commenta i danni come il meteo |
 | `c1_01_24_esattore_giovane` | Esattore giovane | Lecce | Pare nu tossicu de lu Nord! | Sembra un tossico del Nord! | Annoiato, legge tutto dal telefono, parla troppo |
@@ -138,7 +138,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c1_02_27_nonna_tetta` | Nonna Tetta | Galatina | Quannu era piccinna, a Santu Paulu purtavanu le tarantate. Ballavanu tre giorni. E tuttu lu paese sunava cu iddhe. | Quando ero piccola, a San Paolo portavano le tarantate. Ballavano tre giorni. E tutto il paese suonava con loro. | Cambia tono, lenta |
 | `c1_02_28_nonna_tetta` | Nonna Tetta | Galatina | Nu le lassavanu sule. | Non le lasciavano sole. | Lenta, ordini brevi, ricordi come risposte |
 | `c1_02_29_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Nonna... perché me lo racconti? | — | Capisce che c'è qualcosa sotto |
-| `c1_02_30_nonna_tetta` | Nonna Tetta | Galatina | Lu ziu tou nu sta bonu, Uccio. Nu te lu dice. Ma nu sta bonu. | Tuo zio non sta bene, Uccio. Non te lo dice. Ma non sta bene. | Piano. È il cuore della scena |
+| `c1_02_30_nonna_tetta` | Nonna Tetta | Galatina | Zìuta nu sta bonu, Uccio. Nu te lu dice. Ma nu sta bonu. | Tuo zio non sta bene, Uccio. Non te lo dice. Ma non sta bene. | Piano. È il cuore della scena |
 | `c1_02_31_nonna_tetta` | Nonna Tetta | Galatina | ...Mangia, ca se freddà. | ...Mangia, che si fredda. | Chiude il discorso, secca |
 
 #### `c1_02b_gli_ulivi` — *L'ulivo che brucia* (*Fòcu a l'ulivetu*)
@@ -441,7 +441,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c4_01_10_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E lei perché non li caccia da solo? | — | Asciutto; ironico solo quando è a disagio |
 | `c4_01_11_mesciu_ninu` | Mesciu Ninu | Gallipoli | Ci li mmenu fore iu, tòrnanu. Ci li mmeni fore tie, se ricòrdanu la faccia. Quiddha faccia. | Se li caccio io, tornano. Se li cacci tu, si ricordano la faccia. Quella faccia. | Poche parole, pause, umorismo asciutto e amaro |
 | `c4_01_12_mesciu_ninu` | Mesciu Ninu | Gallipoli | Bravu. Pari sìrata. Puru cu le mani. | Bravo. Sembri tuo padre. Anche con le mani. | Poche parole, pause, ride delle cose gravi |
-| `c4_01_13_mesciu_ninu` | Mesciu Ninu | Gallipoli | Anni Novanta. Iu e Pascali purtavamu le bionde cu lu motoscafu. Pe' lu patre de Scrascia. | Anni Novanta. Io e Pasquale portavamo le sigarette col motoscafo. Per il padre di Scrascia. | Poche parole, pause, ride delle cose gravi |
+| `c4_01_13_mesciu_ninu` | Mesciu Ninu | Gallipoli | Anni Novanta. Iu e Pascali purtavamu le bionde cu lu motoscafu. Pe' lu sire de Scrascia. | Anni Novanta. Io e Pasquale portavamo le sigarette col motoscafo. Per il padre di Scrascia. | Poche parole, pause, umorismo asciutto e amaro |
 | `c4_01_14_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Mio padre faceva il contrabbandiere?! E a me non faceva rubare neanche le figurine! | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c4_01_15_mesciu_ninu` | Mesciu Ninu | Gallipoli | Contrabbandiere ete na parola brutta. Nui facìamu... logistica. | Contrabbandiere è una parola brutta. Noi facevamo... logistica. | Serissimo |
 | `c4_01_16_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Logistica. Tipo Amazon, ma col motoscafo e senza recensioni. | — | Asciutto; ironico solo quando è a disagio |
@@ -672,10 +672,10 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `s_corigliano_pensione_01_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Uccio, me serve na manu a Curiànu. Unu dice ca lu sire è in Svizzera. Li vicini dìcenu ca la Svizzera puzza. | Uccio, mi serve una mano a Corigliano. Uno dice che il padre è in Svizzera. I vicini dicono che la Svizzera puzza. | Stanco, dice tutto senza enfasi |
+| `s_corigliano_pensione_01_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Uccio, me serve na manu a Curiànu. Unu dice ca sìrasa è in Svizzera. Li vicini dìcenu ca la Svizzera puzza. | Uccio, mi serve una mano a Corigliano. Uno dice che il padre è in Svizzera. I vicini dicono che la Svizzera puzza. | Stanco, dice tutto senza enfasi |
 | `s_corigliano_pensione_02_uccio` | Uccio | Italiano di Torino, scappa il galatinese | La Svizzera. Cioccolato, banche e... va bene. Porto una mascherina. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_corigliano_pensione_03_maresciallo_greco` | Maresciallo Greco | Galatina, registro da caserma | Pòrtane doi. | Portane due. | Calmo, stanco, onesto |
-| `s_corigliano_pensione_04_il_figlio` | Il figlio | Corigliano (Grecìa) | Me sire è in Svizzera! Quiddhu intra casa nu è iddhu! | Mio padre è in Svizzera! Quello in casa non è lui! | Nel panico |
+| `s_corigliano_pensione_04_il_figlio` | Il figlio | Corigliano (Grecìa) | Sìrama è in Svizzera! Quiddhu intra casa nu è iddhu! | Mio padre è in Svizzera! Quello in casa non è lui! | Nel panico |
 | `s_corigliano_pensione_05_uccio` | Uccio | Italiano di Torino, scappa il galatinese | E allora chi è? | — | Asciutto; ironico solo quando è a disagio |
 | `s_corigliano_pensione_06_il_figlio` | Il figlio | Corigliano (Grecìa) | ...Nu lu sàcciu! Ma nu è iddhu! Cuggì, aiutame! | ...Non lo so! Ma non è lui! Cugino, aiutami! | — |
 | `s_corigliano_pensione_07_uccio` | Uccio | Italiano di Torino, scappa il galatinese | C'è sempre un cugino. | — | Spiritoso, autoironico; si ferma nei momenti veri |
@@ -1065,7 +1065,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `s_tricase_loculo_01_za_nunziata` | Za' Nunziata | Tricase (Capo) | Vagnone, lu maritu meu, bonanima, pisava centucinquanta chili. E lu Comune à fattu li loculi de settanta centimetri! | Ragazzo, mio marito, buonanima, pesava centocinquanta chili. E il Comune ha fatto i loculi di settanta centimetri! | — |
+| `s_tricase_loculo_01_za_nunziata` | Za' Nunziata | Tricase (Capo) | Vagnone, marìtuma, bonanima, pisava centucinquanta chili. E lu Comune à fattu li loculi de settanta centimetri! | Ragazzo, mio marito, buonanima, pesava centocinquanta chili. E il Comune ha fatto i loculi di settanta centimetri! | — |
 | `s_tricase_loculo_02_za_nunziata` | Za' Nunziata | Tricase (Capo) | A Maje ce sta nu falegname ca face casce strette. Portala e torna prima de menzadia: lu prete nu spetta. | A Maglie c'è un falegname che fa casse strette. Portala e torna prima di mezzogiorno: il prete non aspetta. | — |
 | `s_tricase_loculo_03_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Una bara a dieta. Va bene. Non faccio domande. | — | Asciutto; ironico solo quando è a disagio |
 | `s_tricase_loculo_04_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Signore, mi scusi per le buche. Il Comune fa i loculi stretti e le strade piene di buche. | — | Parla alla cassa, con rispetto |
@@ -1341,6 +1341,8 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `radio_norma_06` | **Ferrovie del Sud Estremo** | Annuncio da stazione | *Ferrovie del Sud Estremo: Lecce, Galatina, Gallipoli, Otranto, Leuca. Prima o poi... arriviamo!* | Tono da altoparlante stazione, ironico |
 | `radio_norma_07` | **Banca Impopolare Pugliese** | Speaker veloce | *Banca Impopolare Pugliese: i tuoi soldi, i nostri interessi. Mutui a tassi... ne sentimu!* | Spot comico stile GTA |
 | `radio_norma_08` | **La Notte della Tarantola** | Speaker entusiasta | *Torna a Melpignano La Notte della Tarantola! Tamburrieddhi, pizzica e lu sule ca nasce. Nu mancare!* | Carico, da evento |
+
+---
 
 ---
 

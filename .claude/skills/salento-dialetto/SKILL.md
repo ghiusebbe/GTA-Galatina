@@ -129,7 +129,10 @@ Confermati dall'utente (Galatina):
 - **chiodo** *chiou*: "siccu comu nu chiou" va bene a Galatina
 - **vogliono** *òlenu*
 - **benedire**, congiuntivo: "cu te benadicanu"
-- **tuo padre**: *sìrata* (non *tàtuta*)
+- **parenti col possessivo attaccato** (confermato dall'utente, dic 2026; Rohlfs `ga` = Galatina): **-ma** "mio/mia", **-ta** "tuo/tua", **-sa** "suo/sua". Vale per tutti i parenti; non scrivere *lu patre tou*, *lu ziu tou*, *me sire*, *lu maritu meu*:
+  - padre: *sìrama* "mio padre", *sìrata* "tuo padre", *sìrasa* "suo padre" (non *tàtuta*); con un nome si dice *lu sire de Scrascia*
+  - zio: *zìuma*, *zìuta*, *zìusa*; fratello: *fràtuma*, *fràtuta*; marito: *marìtuma*, *marìtuta*, *marìtusa*; moglie: *mujèrama* (Galatina); figlio: *fìjuma*
+  - **madre, eccezione**: a Galatina *màtrima* "mia madre" (utente); nel basso Salento *màuma* o *mama* (utente). Rohlfs dà *màmmata* "tua mamma" a Galatina e a Lecce, e *màtrita* "tua madre" a Sogliano. *Tua/sua madre* a Galatina non sono ancora confermate dall'utente
 - **pagare** *pacare*: "cu nu pacu" ("se non pago"), "comu se paca"
 - confermati anche: *se scioca a briscula*, *stìa priparandu*, *me chiùdene*, *prufessionista / ingegneri*
 - **correre** *fuscire*: "Fusci!", "Ma fusci." — non *curri* (dic 2026)
