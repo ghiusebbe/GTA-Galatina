@@ -95,7 +95,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c1_02_09_nonna_tetta` | Nonna Tetta | Galatina | Uccio! Fatte vidire... sì, sinti tu. Tieni lu nasu de sìrata. | Uccio! Fatti vedere... sì, sei tu. Hai il naso di tuo padre. | Gli prende la faccia tra le mani |
 | `c1_02_10_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Nonna, i pasticciotti. Lo zio dice di mangiarli caldi. | — | Imbarazzato, porge il vassoio |
 | `c1_02_11_nonna_tetta` | Nonna Tetta | Galatina | Lu ziu tou dice tante cose. Assèttate. | Tuo zio dice tante cose. Siediti. | Asciutta, indica la sedia |
-| `c1_02_12_nonna_tetta` | Nonna Tetta | Galatina | Quannu era piccinna, a San Paulu purtavanu le tarantate. Ballavanu tre giorni. | Quando ero piccola, a San Paolo portavano le tarantate. Ballavano tre giorni. | Lenta, guardando lontano |
+| `c1_02_12_nonna_tetta` | Nonna Tetta | Galatina | Quannu era piccinna, a Santu Paulu purtavanu le tarantate. Ballavanu tre giorni. | Quando ero piccola, a San Paolo portavano le tarantate. Ballavano tre giorni. | Lenta, guardando lontano |
 | `c1_02_13_nonna_tetta` | Nonna Tetta | Galatina | E nu ballavanu sule. Ballava tuttu lu paese cu iddhe. | E non ballavano da sole. Ballava tutto il paese con loro. | Più piano, è il punto |
 | `c1_02_14_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Nonna... perché me lo racconti? | — | Capisce che c'è qualcosa sotto |
 | `c1_02_15_nonna_tetta` | Nonna Tetta | Galatina | Pe' nienti. Mangia. | Per niente. Mangia. | Secca, chiude il discorso |
@@ -112,7 +112,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c1_02b_04_zio_cosimo` | Zio Cosimo | Galatina | Pija lu camioncinu. E nu fare lu fessu. | Prendi il camioncino. E non fare lo stupido. | Gli lancia le chiavi |
 | `c1_02b_05_uomo_di_scrascia` | Uomo di Scrascia | Lecce | Oh! Proprietà privata! ...Ah, ete toa? E allora fatte nu giru, ca quai stamu fatiandu. | Oh! Proprietà privata! ...Ah, è tua? E allora fatti un giro, che qui stiamo lavorando. | Prima allarmato, poi beffardo |
 | `c1_02b_06_uccio` | Uccio | Italiano di Torino, scappa il galatinese | Hanno lasciato un cartello. «Parco Agrivoltaico San Paolo». | — | Ancora sporco di fumo, legge |
-| `c1_02b_07_zio_cosimo` | Zio Cosimo | Galatina | ...San Paulu. | ...San Paolo. | Quasi tra sé, amaro |
+| `c1_02b_07_zio_cosimo` | Zio Cosimo | Galatina | ...Santu Paulu. | ...San Paolo. | Quasi tra sé, amaro |
 | `c1_02b_08_zio_cosimo` | Zio Cosimo | Galatina | Lu nonnu chiantàu quiddhi arberi quannu nascisti tie, lu sai? | Il nonno piantò quegli alberi quando sei nato tu, lo sai? | Dolce, gli scappa |
 | `c1_02b_09_uccio` | Uccio | Italiano di Torino, scappa il galatinese | No. Non lo sapevo. | — | Colpito, piano |
 | `c1_02b_10_zio_cosimo` | Zio Cosimo | Galatina | Vane da Padre Vito. Iddhu sape de ci ete la terra, a Galatina. | Vai da Padre Vito. Lui sa di chi è la terra, a Galatina. | Torna pratico, per non commuoversi |
@@ -364,9 +364,9 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `s_copertino_pellegrini_01_pellegrina` | Pellegrina | Copertino (Arneo) | Quai a Cupirtinu nc'era San Giuseppe, lu santu ca vulava. Iu invece nu nchianu cchiùi mancu le scale! | Qui a Copertino c'era San Giuseppe, il santo che volava. Io invece non salgo più nemmeno le scale! | Anziana simpatica, ridacchia |
-| `s_copertino_pellegrini_02_pellegrina` | Pellegrina | Copertino (Arneo) | Ne porti a Galatina pe' la festa de San Paulu? | Ci porti a Galatina per la festa di San Paolo? | Gentile, speranzosa |
-| `s_copertino_pellegrini_03_pellegrina` | Pellegrina | Copertino (Arneo) | Grazie, fiju miu. San Paulu e San Giuseppe cu te benadicanu tutti e doi! | Grazie, figlio mio. San Paolo e San Giuseppe ti benedicano tutti e due! | Riconoscente, affettuosa |
+| `s_copertino_pellegrini_01_pellegrina` | Pellegrina | Copertino (Arneo) | Quai a Cupirtinu nc'era Santu Giuseppe, lu santu ca vulava. Iu invece nu nchianu cchiùi mancu le scale! | Qui a Copertino c'era San Giuseppe, il santo che volava. Io invece non salgo più nemmeno le scale! | — |
+| `s_copertino_pellegrini_02_pellegrina` | Pellegrina | Copertino (Arneo) | Ne porti a Galatina pe' la festa de Santu Paulu? | Ci porti a Galatina per la festa di San Paolo? | — |
+| `s_copertino_pellegrini_03_pellegrina` | Pellegrina | Copertino (Arneo) | Grazie, fiju miu. Santu Paulu e Santu Giuseppe cu te benadicanu tutti e doi! | Grazie, figlio mio. San Paolo e San Giuseppe ti benedicano tutti e due! | — |
 
 #### `s_corigliano_pensione` — *Il padre in Svizzera* (*Lu sire a Svizzera*)
 
@@ -519,7 +519,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `s_lecce_cartapesta_01_mastro_cartapestaio` | Mastro cartapestaio | — | Carta, colla e gessu. Tre misi te fatìa pe' sta statua te San Paulu. | Carta, colla e gesso. Tre mesi di fatica per questa statua di San Paolo. | Orgoglioso, lento |
+| `s_lecce_cartapesta_01_mastro_cartapestaio` | Mastro cartapestaio | — | Carta, colla e gessu. Tre misi te fatìa pe' sta statua te Santu Paulu. | Carta, colla e gesso. Tre mesi di fatica per questa statua di San Paolo. | — |
 | `s_lecce_cartapesta_02_mastro_cartapestaio` | Mastro cartapestaio | — | Padre Vito la spetta a Galatina pe' la festa. Nu la rumpire! | Padre Vito la aspetta a Galatina per la festa. Non romperla! | Severo, preoccupato |
 | `s_lecce_cartapesta_03_padre_vito` | Padre Vito | Italiano colto, cadenza salentina | È perfetta. Sembra che stia per parlare. La porteremo in processione il 29 giugno. | — | Meravigliato |
 
@@ -631,7 +631,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `s_sancataldo_corsa_01_tot_lu_vespista` | Totò lu Vespista | — | Vidi quai ce bestia: na Ducatti Monstro! Da Porta Napoli finu a lu mare de San Catàudu in menu de cinque minuti! | Guarda qua che bestia: una Ducatti Monstro! Da Porta Napoli fino al mare di San Cataldo in meno di cinque minuti! | — |
+| `s_sancataldo_corsa_01_tot_lu_vespista` | Totò lu Vespista | — | Vidi quai ce bestia: na Ducatti Monstro! Da Porta Napoli finu a lu mare de Santu Catàudu in menu de cinque minuti! | Guarda qua che bestia: una Ducatti Monstro! Da Porta Napoli fino al mare di San Cataldo in meno di cinque minuti! | — |
 | `s_sancataldo_corsa_02_tot_lu_vespista` | Totò lu Vespista | — | Ci vinci tie, te pagu la cena de pesce! | Se vinci tu, ti pago la cena di pesce! | — |
 
 #### `s_soleto_gara` — *La gara della Guglia* (*La cursa de la Guja*)
@@ -801,7 +801,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Zona | Battuta | Traduzione (`it`) | Nota |
 |---|---|---|---|---|
-| `npc_fuga_01` | Galatina | San Paulu miu! Stu cristianu ete pacciu! | San Paolo mio! Quest'uomo è pazzo! | Urlando mentre scappa |
+| `npc_fuga_01` | Galatina | Santu Paulu miu! Stu cristianu ete pacciu! | San Paolo mio! Quest'uomo è pazzo! | Urlando mentre scappa |
 | `npc_fuga_02` | Galatina | Fusci! Fusci ca sta spara! | Scappa! Scappa che sta sparando! | Panico |
 | `npc_fuga_03` | Galatina | Chiamati li carbunieri! Prestu! | Chiamate i carabinieri! Presto! | Urlando |
 | `npc_fuga_04` | Lecce | Madonna mia! Scappamu te cquài! | Madonna mia! Scappiamo da qui! | Panico, leccese |
@@ -906,10 +906,12 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `radio_norma_02` | **Caffè Quinta** | Speaker caldo | *Caffè Quinta: lu caffè de Lecce, tostatu comu na fiata. Senza caffè, la matina nu ncigna!* | Caldo, avvolgente |
 | `radio_norma_03` | **Birra Ruffo** | Speaker estivo | *Na Birra Ruffo e passa la calura! Fresca comu lu ientu de tramuntana.* | Fresco, estivo |
 | `radio_norma_04` | **Birra Paroni** | Speaker ironico | *Chiamami Paroni, e portamene doi! Bevi responsabilmente... mena!* | Scherzoso |
-| `radio_norma_05` | **Pasticceria De Paolis** | Voce Zio Cosimo | *Pasticceria De Paolis, Piazza San Pietro a Galatina. Lu pasticciottu originale: se nu te arde la lingua, nu ete nosciu!* | Fatto da Zio Cosimo, simpatico |
+| `radio_norma_05` | **Pasticceria De Paolis** | Voce Zio Cosimo | *Pasticceria De Paolis, chiazza Santu Pietru a Galatina. Lu pasticciottu originale: se nu te arde la lingua, nu ete nosciu!* | Fatto da Zio Cosimo, simpatico |
 | `radio_norma_06` | **Ferrovie del Sud Estremo** | Annuncio da stazione | *Ferrovie del Sud Estremo: Lecce, Galatina, Gallipoli, Otranto, Leuca. Prima o poi... arriviamo!* | Tono da altoparlante stazione, ironico |
 | `radio_norma_07` | **Banca Impopolare Pugliese** | Speaker veloce | *Banca Impopolare Pugliese: i tuoi soldi, i nostri interessi. Mutui a tassi... ne sentimu!* | Spot comico stile GTA |
 | `radio_norma_08` | **La Notte della Tarantola** | Speaker entusiasta | *Torna a Melpignano La Notte della Tarantola! Tamburrieddhi, pizzica e lu sule ca nasce. Nu mancare!* | Carico, da evento |
+
+---
 
 ---
 
