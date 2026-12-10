@@ -3,7 +3,7 @@
   "chapter": 2,
   "title": "La notte dei diavoli",
   "dialectTitle": "La notte de li diauli",
-  "giver": "Ninetta",
+  "giver": "Ottavio Scrascia",
   "startPoi": "soleto_guglia",
   "startOffset": {
     "x": 0,
@@ -12,7 +12,7 @@
   "requires": [
     "c1_03_san_paolo"
   ],
-  "summary": "A mezzanotte, sotto la Guglia di Soleto, Uccio incontra Ninetta di Radio Grecìa: ha le prove che l'assessore Malafronte firma per Spada i permessi del parco solare. I sicari la stanno seguendo.",
+  "summary": "Il primo incarico per Scrascia: a mezzanotte, sotto la Guglia di Soleto, «convincere» una giornalista di Radio Grecìa a smettere di fare domande. Ma Lu Scarpone ha mandato anche qualcun altro.",
   "steps": [
     {
       "type": "setHour",
@@ -38,20 +38,24 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta",
-          "text": "Sei tu quello delle mazzate in Piazza San Pietro? Ninetta, Radio Grecìa. Ci ascoltano in quattro, ma sono quattro che votano."
+          "speaker": "Uccio",
+          "text": "Primo incarico: spaventare una giornalista. A Torino almeno avvitavo bulloni."
         },
         {
           "speaker": "Ninetta",
-          "text": "La leggenda dice che la Guglia l'hanno alzata i diavoli in una notte. Il parco solare di Spada pure: in una notte, con i permessi firmati dall'assessore Malafronte."
+          "text": "Sei tu il nuovo di Scrascia? Ninetta, Radio Grecìa. Se sei venuto a spaventarmi, mettiti in fila."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "La leggenda dice che la Guglia l'hanno alzata i diavoli in una notte. Il parco solare di Scrascia pure: in una notte, con i permessi dell'assessore Malafronte."
         },
         {
           "speaker": "Uccio",
-          "text": "Malafronte? Quello dei manifesti «Galatina Rinasce»?"
+          "text": "Senti, a me hanno detto solo di parlarti."
         },
         {
           "speaker": "Ninetta",
-          "text": "Rinasce, sì: a rate. E le rate le paga Spada. Attento, mi hanno seguita da Lecce."
+          "text": "A loro, invece, hanno detto un'altra cosa. Guarda dietro di te."
         }
       ]
     },
@@ -95,7 +99,7 @@
     {
       "type": "killAll",
       "tag": "sicari",
-      "text": "Proteggi Ninetta dai sicari di Spada"
+      "text": "Lu Scarpone ha mandato i sicari: proteggi Ninetta"
     },
     {
       "type": "spawnVehicle",
@@ -130,15 +134,19 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Efcharistò, Uccio. Nel griko di mio nonno vuol dire grazie. Nella lingua di Spada vuol dire che adesso siamo in due."
+          "text": "Efcharistò. Nel griko di mio nonno vuol dire grazie."
         },
         {
           "speaker": "Uccio",
-          "text": "Perfetto. Ho uno zio indebitato, un nonno in frigo e una giornalista. Torino era più semplice."
+          "text": "Nel mio contratto di lavoro, credo voglia dire «licenziato»."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Non licenziarti. Resta dentro. Mi servono occhi nell'organizzazione di Scrascia."
         }
       ]
     }
   ],
   "reward": 500,
-  "outro": "Il castello di Corigliano vi nasconde per stanotte. Ninetta ha un piano: la festa di Melpignano."
+  "outro": "Uccio lavora per Scrascia. E per Ninetta. Due stipendi, zero contributi."
 }

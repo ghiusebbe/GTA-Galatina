@@ -1,9 +1,9 @@
 {
   "id": "c2_03_cava",
   "chapter": 2,
-  "title": "Il nonno in gita",
-  "dialectTitle": "Lu nonnu a spassu",
-  "giver": "Zio Cosimo",
+  "title": "Materiale inerte",
+  "dialectTitle": "Petra e veleni",
+  "giver": "Ninetta",
   "startPoi": "cutrofiano_fornace",
   "startOffset": {
     "x": 0,
@@ -12,7 +12,7 @@
   "requires": [
     "c2_02b_radio_pirata"
   ],
-  "summary": "La commissaria manda un ispettore a contare i pensionati. Il nonno va spostato: dalla fornace di Cutrofiano, dove lo zio l'ha «parcheggiato», al fresco della cava di pietra. Ma alla cava ci sono gli uomini di Spada.",
+  "summary": "Scrascia mette alla prova Uccio: un carico di «materiale inerte» da portare di notte alla cava di pietra. Sotto il futuro parco solare si interra qualcosa che di inerte non ha niente.",
   "steps": [
     {
       "type": "setHour",
@@ -21,7 +21,7 @@
     },
     {
       "type": "spawnPeds",
-      "tag": "cosimo",
+      "tag": "ninetta",
       "poi": "cutrofiano_fornace",
       "count": 1,
       "behaviour": "idle",
@@ -32,24 +32,22 @@
       },
       "heading": 0,
       "mustSurvive": false,
-      "model": 44
+      "model": 40
     },
     {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Zio Cosimo",
-          "text": "Crai rria l'ispettore de la commissaria. Lu nonnu l'aggiu purtatu quai, a la fornace de nu cumpare...",
-          "it": "Domani arriva l'ispettore della commissaria. Il nonno l'ho portato qui, alla fornace di un compare..."
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "...ma lu cumpare lunedìa ddùma lu furnu. Portalu a la cava de petra: addài ete friscu tuttu l'annu.",
-          "it": "...ma il compare lunedì accende il forno. Portalo alla cava di pietra: lì è fresco tutto l'anno."
+          "speaker": "Ninetta",
+          "text": "Scrascia ti manda alla cava con un carico di «materiale inerte»? Alle quattro e mezza di notte?"
         },
         {
           "speaker": "Uccio",
-          "text": "Sto per portare a spasso il cadavere di mio nonno su un pick-up. Mamma sarebbe fiera."
+          "text": "Ha detto che è terra. La terra non si trasporta con le maschere antigas."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Vai. Se è quello che penso, porta via il furgone con tutto il carico."
         }
       ]
     },
@@ -68,11 +66,11 @@
     {
       "type": "enterVehicle",
       "tag": "pickup",
-      "text": "Sali sul pick-up (il nonno è nel cassone, sotto le cassette)"
+      "text": "Sali sul pick-up col «materiale inerte»"
     },
     {
       "type": "goto",
-      "text": "Porta il nonno alla cava di pietra",
+      "text": "Porta il carico alla cava di pietra",
       "poi": "cava_tufo",
       "radius": 30,
       "offset": {
@@ -107,7 +105,7 @@
     {
       "type": "killAll",
       "tag": "guardiani",
-      "text": "Alla cava ci sono gli uomini di Spada: eliminali"
+      "text": "I guardiani della cava ti hanno riconosciuto: eliminali"
     },
     {
       "type": "spawnVehicle",
@@ -124,7 +122,7 @@
     {
       "type": "enterVehicle",
       "tag": "furgone",
-      "text": "Sposta il nonno sul furgone di Spada (dentro ci sono i progetti) e scappa"
+      "text": "Sali sul furgone pieno di fusti"
     },
     {
       "type": "timer",
@@ -132,7 +130,7 @@
     },
     {
       "type": "deliver",
-      "text": "Porta il furgone, i progetti e il nonno da Ninetta al Castello di Corigliano",
+      "text": "Porta il furgone e i fusti da Ninetta al Castello di Corigliano",
       "poi": "corigliano_castello",
       "radius": 12,
       "offset": {
@@ -149,19 +147,19 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "I progetti del parco solare! E... Uccio, perché nel furgone c'è un vecchio seduto che non respira?"
+          "text": "Fusti di amianto e oli esausti. Li interrano sotto il parco agrivoltaico: energia pulita sopra, veleno sotto."
         },
         {
           "speaker": "Uccio",
-          "text": "È mio nonno. È di passaggio. Ti spiego tutto, ma non alla radio."
+          "text": "Adesso Scrascia sa che sono con te."
         },
         {
           "speaker": "Ninetta",
-          "text": "Va bene. Questa è la prima notizia della mia vita che non darò mai."
+          "text": "Benvenuto dalla parte sbagliata. Si sta strettini, ma si respira."
         }
       ]
     }
   ],
   "reward": 900,
-  "outro": "Il nonno ha visto più Salento da morto che da vivo."
+  "outro": "Energia pulita sopra, veleno sotto. Adesso Scrascia sa da che parte sta Uccio."
 }

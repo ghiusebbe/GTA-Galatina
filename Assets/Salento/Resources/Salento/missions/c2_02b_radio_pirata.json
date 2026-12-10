@@ -12,7 +12,7 @@
   "requires": [
     "c2_02_pizzica"
   ],
-  "summary": "Spada ha sabotato il ripetitore di Radio Grecìa. Riaccendilo sotto la Guglia e difendi Ninetta mentre legge in diretta i nomi del quaderno. Il giorno dopo, il Comune di Galatina non c'è più.",
+  "summary": "Il ripetitore di Radio Grecìa è stato sabotato. Riaccendilo sotto la Guglia e difendi Ninetta mentre legge in diretta i nomi del quaderno.",
   "steps": [
     {
       "type": "setHour",
@@ -134,7 +134,7 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Qui Radio Grecìa: stasera leggiamo i nomi di chi ha venduto Galatina per un pieno. Mettetevi comodi, sono tanti."
+          "text": "Qui Radio Grecìa: stasera leggiamo i nomi di chi ha venduto il voto per un pieno. Mettetevi comodi, sono tanti."
         }
       ]
     },
@@ -182,7 +182,7 @@
     {
       "type": "killAll",
       "tag": "assalto_radio",
-      "text": "Difendi Ninetta e la radio dagli uomini di Spada"
+      "text": "Difendi Ninetta e la radio dagli uomini di Scrascia"
     },
     {
       "type": "dialogue",
@@ -192,16 +192,16 @@
           "text": "Uccio... è appena uscita l'agenzia. Il Prefetto ha sciolto il consiglio comunale di Galatina per infiltrazioni!"
         },
         {
-          "speaker": "Ninetta",
-          "text": "Arriva una commissaria da Roma. Dicono che come prima cosa voglia controllare le pensioni degli ultranovantenni."
+          "speaker": "Uccio",
+          "text": "E Scrascia?"
         },
         {
-          "speaker": "Uccio",
-          "text": "...Tutte?"
+          "speaker": "Ninetta",
+          "text": "Ha già mandato un comunicato: «Piena fiducia nella magistratura». E ha offerto il rinfresco per la commissaria."
         }
       ]
     }
   ],
   "reward": 750,
-  "outro": "Il Comune è sciolto. Galatina festeggia. Zio Cosimo no."
+  "outro": "Il Comune è sciolto. Scrascia esprime piena fiducia nella magistratura, e offre il rinfresco."
 }

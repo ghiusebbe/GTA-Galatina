@@ -12,7 +12,7 @@
   "requires": [
     "c4_02_porto_selvaggio"
   ],
-  "summary": "All'alba, sotto il castello aragonese, Ninetta scopre che l'auto di Spada col dossier dei «venditori defunti» sta per imbarcarsi al porto di Otranto. Corri.",
+  "summary": "All'alba, sotto il castello aragonese: l'auto di Scrascia con le sue carte sta per imbarcarsi al porto di Otranto. Corri.",
   "steps": [
     {
       "type": "setHour",
@@ -39,7 +39,7 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Qui sorge il primo sole d'Italia. E qui Spada imbarca le sue carte, per farle sparire oltre il canale."
+          "text": "Qui sorge il primo sole d'Italia. E qui Scrascia imbarca le sue carte, per farle sparire oltre il canale."
         },
         {
           "speaker": "Ninetta",
@@ -104,11 +104,11 @@
     {
       "type": "enterVehicle",
       "tag": "auto_spada",
-      "text": "Prendi l'auto di Spada"
+      "text": "Prendi l'auto di Scrascia"
     },
     {
       "type": "message",
-      "text": "Spada è scappato via terra, verso Leuca!",
+      "text": "Scrascia è scappato via terra, verso Leuca!",
       "seconds": 3
     },
     {
@@ -116,15 +116,15 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Nel bagagliaio c'è solo metà del dossier. Il resto, dicono, è alla Zinzulusa."
+          "text": "Nel bagagliaio c'è solo metà delle carte. Il resto, dicono, è alla Zinzulusa."
         },
         {
           "speaker": "Uccio",
-          "text": "Una grotta. Ma certo. Dove altro metti una lista di morti?"
+          "text": "In una grotta. Ma certo."
         }
       ]
     }
   ],
   "reward": 2500,
-  "outro": "Metà del dossier è vostra. L'altra metà è nascosta in una grotta."
+  "outro": "Metà delle carte è vostra. L'altra metà è nascosta in una grotta."
 }

@@ -45,8 +45,8 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Se rrianu a bruciare le carte prima ca rria la mia pattuglia, perdimu tuttu. Va a Cupirtinu e tieni fermi li carusi de Spada!",
-          "it": "Se riescono a bruciare le carte prima che arrivi la mia pattuglia, perdiamo tutto. Vai a Copertino e tieni fermi gli uomini di Spada!"
+          "text": "Se rrianu a bruciare le carte prima ca rria la mia pattuglia, perdimu tuttu. Va a Cupirtinu e tieni fermi li carusi de Scrascia!",
+          "it": "Se riescono a bruciare le carte prima che arrivi la mia pattuglia, perdiamo tutto. Vai a Copertino e tieni fermi gli uomini di Scrascia!"
         }
       ]
     },
@@ -132,5 +132,5 @@
     }
   ],
   "reward": 1100,
-  "outro": "I timbri falsi di Carrozzo sono sotto sequestro. Il cerchio attorno a Spada si stringe sempre di più!"
+  "outro": "I timbri falsi di Carrozzo sono sotto sequestro. Il cerchio attorno a Scrascia si stringe sempre di più!"
 }

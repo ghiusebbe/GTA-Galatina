@@ -12,7 +12,7 @@
   "requires": [
     "c5_01b_castro_covo"
   ],
-  "summary": "Lo zio Cosimo decide: si dice la verità sul nonno. Porta le prove a Leuca, dove la commissaria è a un convegno sulla legalità, passando i posti di blocco di Spada lungo la costa.",
+  "summary": "Il libro dei favori va alla commissaria, a Leuca, anche se dentro c'è lo zio Cosimo. Lungo la costa Scrascia ha messo i suoi posti di blocco.",
   "steps": [
     {
       "type": "setHour",
@@ -41,17 +41,12 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Zio, sono io. Se diciamo che il nonno è morto a ottobre, l'uliveto torna nostro. Ma tu finisci nei guai."
+          "text": "Zio, nel libro di Scrascia ci sei anche tu. Se lo consegno alla commissaria, finisci nei guai."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Ottu misi aggiu tinutu lu nonnu a lu friddu pe' paura. Basta, Uccio. Dicitila, la verità.",
-          "it": "Otto mesi ho tenuto il nonno al freddo per paura. Basta, Uccio. Ditela, la verità."
-        },
-        {
-          "speaker": "Zio Cosimo (al telefono)",
-          "text": "Porta le carte a la commissaria. E dopu purtamu lu nonnu a casa sua.",
-          "it": "Porta le carte alla commissaria. E dopo portiamo il nonno a casa sua."
+          "text": "Trent'anni aggiu pacatu e statu zittu, Uccio. Sìrata disse no e se ne scìu. Tie dillu, e resta.",
+          "it": "Trent'anni ho pagato e sono stato zitto, Uccio. Tuo padre disse no e se ne andò. Tu dillo, e resta."
         },
         {
           "speaker": "Uccio",
@@ -134,5 +129,5 @@
     }
   ],
   "reward": 3000,
-  "outro": "Le prove sono a Leuca. Anche Spada."
+  "outro": "Il libro è a Leuca. Anche Scrascia."
 }

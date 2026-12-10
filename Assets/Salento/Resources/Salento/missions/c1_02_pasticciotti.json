@@ -1,8 +1,8 @@
 {
   "id": "c1_02_pasticciotti",
   "chapter": 1,
-  "title": "Pasticciotti caldi, nonno freddo",
-  "dialectTitle": "Pasticciotti cauti, nonnu friddu",
+  "title": "Pasticciotti caldi",
+  "dialectTitle": "Pasticciotti cauti",
   "giver": "Zio Cosimo",
   "startPoi": "galatina_pasticceria",
   "startOffset": {
@@ -12,7 +12,7 @@
   "requires": [
     "c1_01_lu_ritornu"
   ],
-  "summary": "Consegna a tempo in motorino: i pasticciotti al Bar Sport, poi da nonna Tetta, che ha in mano una lettera dell'INPS per la «Svizzera».",
+  "summary": "Consegna a tempo in motorino: i pasticciotti al Bar Sport, poi da nonna Tetta, che ha visto ballare le ultime tarantate e ha una teoria sul veleno di oggi.",
   "steps": [
     {
       "type": "setHour",
@@ -39,13 +39,13 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Li pasticciotti se mangianu cauti. Friddi nu sèrvenu a nienti... comu certi segreti.",
-          "it": "I pasticciotti si mangiano caldi. Freddi non servono a niente... come certi segreti."
+          "text": "Li pasticciotti se mangianu cauti. Prima a lu Bar Sport, poi a casa de la nonna.",
+          "it": "I pasticciotti si mangiano caldi. Prima al Bar Sport, poi a casa della nonna."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Prima a lu Bar Sport, poi a casa de la nonna. Curri, ca la crema nu spetta!",
-          "it": "Prima al Bar Sport, poi a casa della nonna. Corri, che la crema non aspetta!"
+          "text": "Curri, ca la crema nu spetta!",
+          "it": "Corri, che la crema non aspetta!"
         }
       ]
     },
@@ -101,8 +101,8 @@
       "lines": [
         {
           "speaker": "Gino",
-          "text": "Uccio! Allora è veru ca sinti turnatu. Salutame lu nonnu a Svizzera: strano, nu ae mai pijatu mancu lu trenu pe' Lecce.",
-          "it": "Uccio! Allora è vero che sei tornato. Salutami il nonno in Svizzera: strano, non ha mai preso neanche il treno per Lecce."
+          "text": "Uccio! Allora è veru ca sinti turnatu. Cerchi fatìa? Quai la fatìa la dae sulu Scrascia: luminarie, lidi, feste. Tuttu sou.",
+          "it": "Uccio! Allora è vero che sei tornato. Cerchi lavoro? Qui il lavoro lo dà solo Scrascia: luminarie, lidi, feste. Tutto suo."
         }
       ]
     },
@@ -140,27 +140,22 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio, beddhu de la nonna. Lu sai, ca? Iu ogni duminica li portu nu fiuru intra la cella.",
-          "it": "Uccio, bello della nonna. Lo sai, eh? Io ogni domenica gli porto un fiore dentro la cella."
+          "text": "Uccio, beddhu de la nonna. Quannu era piccinna, a la cappella de San Paulu purtavanu le tarantate. Iu l'aggiu viste ballare.",
+          "it": "Uccio, bello della nonna. Quando ero piccola, alla cappella di San Paolo portavano le tarantate. Io le ho viste ballare."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "È rriata sta lettera de l'INPS: òlenu la prova ca lu nonnu è ncora vivu, a Svizzera.",
-          "it": "È arrivata questa lettera dell'INPS: vogliono la prova che il nonno è ancora vivo, in Svizzera."
+          "text": "Lu veleno nu lu purtavi sulu: lu paese ntieru ballava cu tie, finu a quannu passava.",
+          "it": "Il veleno non lo portavi da solo: il paese intero ballava con te, finché passava."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Li muerti s'ànu a 'nterrare, fiju. Pe' lu vintinove de giugnu, a San Paulu, oju cu lu nonnu stae a lu postu sou.",
-          "it": "I morti si devono seppellire, figlio. Per il ventinove di giugno, a San Paolo, voglio che il nonno stia al suo posto."
-        },
-        {
-          "speaker": "Nonna Tetta",
-          "text": "E statte attentu: Spada nu ole sulu la pasticceria. Ole l'ulivetu de lu nonnu.",
-          "it": "E stai attento: Spada non vuole solo la pasticceria. Vuole l'uliveto del nonno."
+          "text": "Moi ognunu balla sulu. E Scrascia vinde li biglietti.",
+          "it": "Ora ognuno balla da solo. E Scrascia vende i biglietti."
         }
       ]
     }
   ],
   "reward": 150,
-  "outro": "L'obiettivo dell'estate è chiaro: seppellire il nonno per San Paolo, prima che se ne accorga l'INPS. O Spada."
+  "outro": "La nonna ha ragione su quasi tutto. Ma Uccio non ha nessuna intenzione di ballare."
 }

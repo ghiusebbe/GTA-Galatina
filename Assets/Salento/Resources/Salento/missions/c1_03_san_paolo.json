@@ -12,7 +12,7 @@
   "requires": [
     "c1_02b_gli_ulivi"
   ],
-  "summary": "Uccio chiede a Padre Vito un posto al cimitero per il nonno, senza dire troppo. Scopre che i loculi sono stati venduti due volte e che il registro delle terre della parrocchia è finito alla Masseria Li Ragni.",
+  "summary": "Il registro delle terre della parrocchia è stato rubato e portato alla Masseria Li Ragni, il resort di Scrascia, dove stanotte si sposa un'influencer. Entra, prendilo e scappa.",
   "steps": [
     {
       "type": "setHour",
@@ -42,22 +42,22 @@
           "text": "Qui, fino agli anni Cinquanta, portavano le tarantate. Ballavano per giorni, poi bevevano l'acqua del pozzo e chiedevano la grazia a San Paolo."
         },
         {
-          "speaker": "Uccio",
-          "text": "Padre, mi serve un loculo. Per... un parente che torna dalla Svizzera. In orizzontale."
+          "speaker": "Padre Vito",
+          "text": "Scrascia mi ha chiesto di affittargli la cappella per una sfilata. «Tarantismo couture», la chiama. Gli ho detto di no."
         },
         {
           "speaker": "Padre Vito",
-          "text": "Figlio mio, i loculi del cimitero l'ufficio dell'assessore Malafronte li ha venduti due volte. Ci sono defunti in fila come alle Poste."
+          "text": "Stanotte qualcuno ha rubato il registro delle terre della parrocchia: dentro ci sono i confini di mezza Galatina."
         },
         {
           "speaker": "Padre Vito",
-          "text": "E stanotte hanno rubato il registro delle terre della parrocchia: dentro ci sono i confini di mezza Galatina e la pineta di Porto Selvaggio. Dicono che sia alla Masseria Li Ragni."
+          "text": "È alla Masseria Li Ragni. C'è un matrimonio: duecento invitati, tre droni e un fenicottero a noleggio."
         }
       ]
     },
     {
       "type": "goto",
-      "text": "Raggiungi la Masseria Li Ragni",
+      "text": "Raggiungi la Masseria Li Ragni (stanotte c'è un matrimonio vip)",
       "poi": "masseria_li_ragni",
       "radius": 18,
       "offset": {
@@ -97,11 +97,11 @@
     {
       "type": "killAll",
       "tag": "guardie",
-      "text": "Elimina le guardie della masseria"
+      "text": "Elimina la sicurezza del matrimonio"
     },
     {
       "type": "goto",
-      "text": "Prendi il registro delle terre dalla masseria",
+      "text": "Prendi il registro dalla suite degli sposi",
       "poi": "masseria_li_ragni",
       "radius": 3,
       "offset": {
@@ -111,7 +111,7 @@
     },
     {
       "type": "message",
-      "text": "Hai recuperato il registro delle terre",
+      "text": "Hai il registro. La sposa ti sta riprendendo in diretta.",
       "seconds": 2
     },
     {
@@ -137,7 +137,7 @@
     {
       "type": "escape",
       "tag": "rinforzi",
-      "text": "Arrivano i rinforzi: scappa!",
+      "text": "La sicurezza ti insegue: scappa!",
       "radius": 160
     },
     {
@@ -155,15 +155,29 @@
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "Il registro! San Paolo ti benedica... e ti perdoni quello che non mi hai detto."
+          "text": "Il registro! San Paolo ti benedica."
         },
         {
-          "speaker": "Padre Vito",
-          "text": "Per il loculo, torna dopo la festa. I morti sanno aspettare: sono i vivi che hanno sempre fretta."
+          "speaker": "Uccio",
+          "text": "Padre, c'era un'influencer in diretta. Credo che adesso abbia due milioni di follower in più."
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Uccio De Paolis. Ài rovinatu nnu matrimoniu te centumila euro. Me piace.",
+          "it": "Uccio De Paolis. Hai rovinato un matrimonio da centomila euro. Mi piace."
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Crai ieni a fatiare pe' mie, e lu debitu te zìuta lu scancellamu.",
+          "it": "Domani vieni a lavorare per me, e il debito di tuo zio lo cancelliamo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Quanto pagate?"
         }
       ]
     }
   ],
   "reward": 400,
-  "outro": "Il registro è salvo. Padre Vito sa più di quel che dice. Come tutti, a Galatina."
+  "outro": "Primo giorno di lavoro domani. Il datore di lavoro è l'uomo che ti ha rotto la vetrina."
 }

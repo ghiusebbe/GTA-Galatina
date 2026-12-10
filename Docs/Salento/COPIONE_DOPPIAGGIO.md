@@ -1,6 +1,6 @@
 # Copione di Doppiaggio — *Lu Mussu te la Taranta*
 
-> ⚠️ **Da rigenerare (dicembre 2026):** la storia principale è stata riscritta (il nonno nella cella frigorifera, il Comune sciolto).
+> ⚠️ **Da rigenerare (dicembre 2026):** la storia principale è stata riscritta (Uccio lavora per Ottavio Scrascia, il «re delle feste»; Spada non esiste più).
 > Le battute della Parte 1 qui sotto sono quelle vecchie: per il doppiaggio fanno fede i file JSON delle missioni.
 
 Copione completo di tutte le battute del gioco:

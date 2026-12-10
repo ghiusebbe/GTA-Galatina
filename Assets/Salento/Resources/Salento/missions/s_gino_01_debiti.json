@@ -12,7 +12,7 @@
   "requires": [
     "c1_01_lu_ritornu"
   ],
-  "summary": "Gino, amico d'infanzia di Uccio al Bar Sport, è finito nei debiti dei virtualini truccati di Spada. Recupera le sue cambiali alla Sala Slot.",
+  "summary": "Gino, amico d'infanzia di Uccio al Bar Sport, è finito nei debiti dei virtualini truccati di Scrascia. Recupera le sue cambiali alla Sala Slot.",
   "steps": [
     {
       "type": "spawnPeds",
@@ -44,8 +44,8 @@
         },
         {
           "speaker": "Gino",
-          "text": "Aggiu fattu lu fessu ai virtualini de la Sala Slot... e quiddhi de Spada me tènenu le cambiali de lu bar. Cu nu pacu stasira, me chiùdene.",
-          "it": "Ho fatto lo stupido ai virtualini della Sala Slot... e quelli di Spada tengono le cambiali del bar. Se non pago stasera, mi chiudono."
+          "text": "Aggiu fattu lu fessu ai virtualini de la Sala Slot... e quiddhi de Scrascia me tènenu le cambiali de lu bar. Cu nu pacu stasira, me chiùdene.",
+          "it": "Ho fatto lo stupido ai virtualini della Sala Slot... e quelli di Scrascia tengono le cambiali del bar. Se non pago stasera, mi chiudono."
         },
         {
           "speaker": "Uccio",

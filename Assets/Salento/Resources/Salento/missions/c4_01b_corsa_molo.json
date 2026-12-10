@@ -12,7 +12,7 @@
   "requires": [
     "c4_01_mesciu_ninu"
   ],
-  "summary": "Gara clandestina notturna in Alfa Remo 157 contro il corriere di Spada, che ogni notte porta a Nardò gli incassi degli affitti in nero. Se vinci, ti dice l'ora dello sbarco.",
+  "summary": "Gara clandestina notturna in Alfa Remo 157 contro il corriere di Scrascia, che ogni notte porta a Nardò gli incassi degli affitti in nero. Se vinci, ti dice l'ora dello sbarco.",
   "steps": [
     {
       "type": "setHour",
@@ -114,12 +114,12 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu curriere à parlatu: sabatu, a menzanotte, a Portu Sarvaggiu.",
+          "text": "Lu corriere à parlatu: sabatu, a menzanotte, a Portu Sarvaggiu.",
           "it": "Il corriere ha parlato: sabato, a mezzanotte, a Porto Selvaggio."
         },
         {
           "speaker": "Uccio",
-          "text": "Mezzanotte, in pineta, con i soldi di Spada. Cosa può andare storto?"
+          "text": "Mezzanotte, in pineta, con i soldi di Scrascia. Cosa può andare storto?"
         }
       ]
     }

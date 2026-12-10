@@ -13,7 +13,7 @@
     "s_marra_01_progetto",
     "c4_02_porto_selvaggio"
   ],
-  "summary": "Spada ha ordinato di eliminare l'Ing. Corrado Marra al porto di Otranto prima che parli. Salvalo dai sicari e consegnalo vivo al Maresciallo Greco!",
+  "summary": "Scrascia ha ordinato di eliminare l'Ing. Corrado Marra al porto di Otranto prima che parli. Salvalo dai sicari e consegnalo vivo al Maresciallo Greco!",
   "steps": [
     {
       "type": "setHour",
@@ -40,8 +40,8 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio! L'ingegneri Marra m'à chiamatu disperatu: ole testimoniare contru Spada, ma li sicari l'ànu bluccatu a lu portu de Otrantu!",
-          "it": "Uccio! L'ingegner Marra mi ha chiamato disperato: vuole testimoniare contro Spada, ma i sicari l'hanno bloccato al porto di Otranto!"
+          "text": "Uccio! L'ingegneri Marra m'à chiamatu disperatu: ole testimoniare contru Scrascia, ma li sicari l'ànu bluccatu a lu portu de Otrantu!",
+          "it": "Uccio! L'ingegner Marra mi ha chiamato disperato: vuole testimoniare contro Scrascia, ma i sicari l'hanno bloccato al porto di Otranto!"
         },
         {
           "speaker": "Maresciallo Greco",
@@ -108,14 +108,14 @@
     {
       "type": "killAll",
       "tag": "sicari_marra",
-      "text": "Abbatti i sicari di Spada e proteggi l'Ing. Marra"
+      "text": "Abbatti i sicari di Scrascia e proteggi l'Ing. Marra"
     },
     {
       "type": "dialogue",
       "lines": [
         {
           "speaker": "Ing. Marra",
-          "text": "Grazie al cielo! Spada è impazzito, voleva buttarmi a mare! Portami subito dal Maresciallo, firmo tutto!"
+          "text": "Grazie al cielo! Scrascia è impazzito, voleva buttarmi a mare! Portami subito dal Maresciallo, firmo tutto!"
         }
       ]
     },
@@ -157,12 +157,12 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, cu la testimonianza de Marra l'imperu de Spada è finitu prima ncora de Lèuche.",
-          "it": "Uccio, con la testimonianza di Marra l'impero di Spada è finito prima ancora di Leuca."
+          "text": "Uccio, cu la testimonianza de Marra l'imperu de Scrascia è finitu prima ncora de Lèuche.",
+          "it": "Uccio, con la testimonianza di Marra l'impero di Scrascia è finito prima ancora di Leuca."
         }
       ]
     }
   ],
   "reward": 1400,
-  "outro": "L'Ing. Marra è sotto protezione e ha firmato la confessione completa contro Ottavio Spada!"
+  "outro": "L'Ing. Marra è sotto protezione e ha firmato la confessione completa contro Ottavio Scrascia!"
 }

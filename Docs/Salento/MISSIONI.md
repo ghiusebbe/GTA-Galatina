@@ -71,12 +71,12 @@ e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 | Nonna Tetta (anziana) | 39 | | Pick-up da campagna | 478 |
 | Padre Vito (prete) | 68 | | Berlina | 445 |
 | Ninetta | 40 | | Furgone | 418 |
-| Mesciu Ninu (pescatore) | 32 | | Auto di Spada | 409 |
-| Ottavio Spada | 113 | | | |
+| Mesciu Ninu (pescatore) | 32 | | Auto di Scrascia | 409 |
+| Ottavio Scrascia | 113 | | | |
 | Avv. Carrozzo / Ing. Marra | 147 | | **Arma** | **Id** |
 | Gino (barista) / Don Mimmo (meccanico) | 7 / 50 | | Mazza | 336 |
 | Maresciallo Greco (carabiniere) | 280 | | Pistola | 346 |
-| Uomini di Spada | 124–127 | | Lupara | 350 |
+| Uomini di Scrascia | 124–127 | | Lupara | 350 |
 | | | | Fucile da caccia | 357 |
 | | | | Mitraglietta | 352 |
 

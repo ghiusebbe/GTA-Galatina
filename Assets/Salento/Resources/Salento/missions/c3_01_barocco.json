@@ -12,7 +12,7 @@
   "requires": [
     "c2_03_cava"
   ],
-  "summary": "Nello studio dell'Avv. Carrozzo, a Lecce, ci sono gli atti con cui Spada compra gli uliveti secchi. Rubali e scappa per i vicoli del barocco. Le firme dei venditori nascondono una sorpresa.",
+  "summary": "Nello studio dell'Avv. Carrozzo, a Lecce, ci sono gli atti con cui Scrascia compra gli uliveti secchi. Rubali e scappa per i vicoli del barocco. Le firme dei venditori nascondono una sorpresa.",
   "steps": [
     {
       "type": "setHour",
@@ -164,15 +164,15 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Spada compra la terra dai morti, Uccio. Se la fa firmare dai defunti."
+          "text": "Scrascia compra la terra dai morti, Uccio."
         },
         {
           "speaker": "Uccio",
-          "text": "...Noi, almeno, i nostri li facciamo solo incassare."
+          "text": "Certo. Sono gli unici che non gli dicono mai di no."
         }
       ]
     }
   ],
   "reward": 1500,
-  "outro": "Il barocco di Lecce ne ha viste tante. Oggi ha visto anche un ladro con la coscienza sporca."
+  "outro": "Il barocco di Lecce ne ha viste tante. Oggi ha visto anche un ex dipendente molto motivato."
 }

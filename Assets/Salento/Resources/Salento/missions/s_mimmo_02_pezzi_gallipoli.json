@@ -39,8 +39,8 @@
         },
         {
           "speaker": "Don Mimmo",
-          "text": "Pija lu furgone miu e va a Caddhripuli. Ma sta' attentu a lu ritornu, ca quiddhi de Spada spìanu la strata de Nardò.",
-          "it": "Prendi il mio furgone e vai a Gallipoli. Ma stai attento al ritorno, che quelli di Spada spiano la strada di Nardò."
+          "text": "Pija lu furgone miu e va a Caddhripuli. Ma sta' attentu a lu ritornu, ca quiddhi de Scrascia spìanu la strata de Nardò.",
+          "it": "Prendi il mio furgone e vai a Gallipoli. Ma stai attento al ritorno, che quelli di Scrascia spiano la strada di Nardò."
         }
       ]
     },
@@ -108,7 +108,7 @@
     },
     {
       "type": "deliver",
-      "text": "Passa da Piazza Salandra a Nardò e forza il blocco di Spada",
+      "text": "Passa da Piazza Salandra a Nardò e forza il blocco di Scrascia",
       "poi": "nardo_piazza",
       "radius": 14,
       "offset": {
@@ -120,7 +120,7 @@
     {
       "type": "killAll",
       "tag": "imboscata_nardo",
-      "text": "Respingi l'imboscata di Spada a Nardò"
+      "text": "Respingi l'imboscata di Scrascia a Nardò"
     },
     {
       "type": "enterVehicle",

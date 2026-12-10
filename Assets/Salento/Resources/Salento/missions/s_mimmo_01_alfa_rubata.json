@@ -12,7 +12,7 @@
   "requires": [
     "c1_02_pasticciotti"
   ],
-  "summary": "Gli uomini di Spada hanno rubato la storica Alfa Remo 157 elaborata da Don Mimmo. Recuperala alla Masseria Li Ragni prima che la smontino.",
+  "summary": "Gli uomini di Scrascia hanno rubato la storica Alfa Remo 157 elaborata da Don Mimmo. Recuperala alla Masseria Li Ragni prima che la smontino.",
   "steps": [
     {
       "type": "spawnPeds",
