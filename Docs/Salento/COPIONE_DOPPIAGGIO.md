@@ -1,4 +1,6 @@
-# Copione di doppiaggio — *Lu Mussu te la Taranta*
+# Copione di doppiaggio — *Lu Mussu te la Taranta* (BOZZA TEMPORANEA)
+
+> ⚠️ Versione provvisoria: battute e dialetto ancora da rivedere, non registrare.
 
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
@@ -1373,6 +1375,8 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `radio_norma_06` | **Ferrovie del Sud Estremo** | Annuncio da stazione | *Ferrovie del Sud Estremo: Lecce, Galatina, Gallipoli, Otranto, Leuca. Prima o poi... arriviamo!* | Tono da altoparlante stazione, ironico |
 | `radio_norma_07` | **Banca Impopolare Pugliese** | Speaker veloce | *Banca Impopolare Pugliese: i tuoi soldi, i nostri interessi. Mutui a tassi... ne sentimu!* | Spot comico stile GTA |
 | `radio_norma_08` | **La Notte della Tarantola** | Speaker entusiasta | *Torna a Melpignano La Notte della Tarantola! Tamburrieddhi, pizzica e lu sule ca nasce. Nu mancare!* | Carico, da evento |
+
+---
 
 ---
 
