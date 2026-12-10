@@ -141,8 +141,11 @@ def main():
                 subprocess.run([
                     blender_exe, "-b", "--python", os.path.join(TOOLS_DIR, "rocketbox_vestito.py"),
                     "--", head_fbx, body_fbx, tmp_blend
-                ], check=True)
+                ] + (["--tieni-cappello"] if entry.get("cappello") else []), check=True)
 
+            if entry.get("spalline"):   # divise dei carabinieri: controspalline in cima alla spalla
+                subprocess.run([blender_exe, "-b", tmp_blend, "--python-exit-code", "1", "--python",
+                                os.path.join(TOOLS_DIR, "carabinieri_spalline.py")], check=True)
             rig_cmd = [
                 blender_exe, "-b", tmp_blend, "--python", os.path.join(TOOLS_DIR, "rig_ual.py"),
                 "--", ual_path, out_fbx

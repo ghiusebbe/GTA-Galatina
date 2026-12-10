@@ -140,8 +140,10 @@ namespace Salento.Core
                 }
 
                 var arch = CharacterCatalog.GetArchetype(entry.archetipo);
-                // Se il personaggio consente randomizzazione e non ha un modello dedicato su disco, pesca dall'archetipo
-                if (prefab == null || (entry.randomizza && chosenRes != entry.risorsa))
+                // chi è "randomizza" (carabinieri, scagnozzi, paesani) pesca ogni volta una faccia diversa dall'archetipo;
+                // senza seme ne sceglie uno a caso, se no tutti i carabinieri sarebbero lo stesso uomo
+                if (variantSeed == 0 && entry.randomizza) variantSeed = UnityEngine.Random.Range(1, 1 << 30);
+                if (prefab == null || entry.randomizza)
                 {
                     var pool = CharacterCatalog.AvailableResources(arch);
                     if (pool != null && pool.Count > 0)

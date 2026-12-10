@@ -7,14 +7,14 @@ namespace Salento.Core
     /// <summary>
     /// Sistema Ricercato stile GTA (1–5 stelle) con pattuglie dei Carabinieri (Alfa Remo 157 blu notte
     /// con lampeggianti blu/rossi e sirena bitonale italiana, guidate da VehicleAI in modalità Pursuit
-    /// e agenti in divisa model 280 / greco.fbx).
+    /// e agenti in divisa model 281 / carabiniere_01..05.fbx).
     /// Non scatta durante scontri legittimi contro nemici ostili delle missioni.
     /// </summary>
     public class WantedSystem : MonoBehaviour
     {
         public static WantedSystem Instance { get; private set; }
 
-        public const int OfficerModel = 280;     // Maresciallo / Carabiniere in divisa (personaggi.json)
+        public const int OfficerModel = 281;     // carabiniere di pattuglia: faccia a caso fra carabiniere_01..05 (personaggi.json)
         public const int PatrolCarModel = 516;   // Alfa Remo 157 "Gazzella"
 
         public int Stars { get; private set; }
