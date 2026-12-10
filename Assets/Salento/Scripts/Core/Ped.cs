@@ -143,6 +143,7 @@ namespace Salento.Core
         {
             m_stunUntil = Mathf.Max(m_stunUntil, Time.time + ferma);
             if (m_anim == null || !m_anim.HasState(0, Animator.StringToHash(stato))) return;
+            if (stato == "Telefono" && GetComponent<Telefonino>() == null) gameObject.AddComponent<Telefonino>();
             SetAnimFloat(P_Speed, 0f);   // se no la velocità che cala lo riporta subito a camminare
             m_anim.CrossFadeInFixedTime(stato, 0.15f, 0);
         }
