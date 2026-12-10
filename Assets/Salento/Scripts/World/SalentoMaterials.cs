@@ -21,13 +21,15 @@ namespace Salento.World
             return null;
         }
 
-        static Shader s_shader;
+        static Shader s_shader, s_mondo;
         static Shader Shader_ => s_shader != null ? s_shader : (s_shader = FindShader());
+        /// <summary>Shader leggero per le superfici opache (stile PS2, luce dei lampioni dalla mappa vista dall'alto).</summary>
+        static Shader Mondo => s_mondo != null ? s_mondo : (s_mondo = Resources.Load<Shader>("Salento/Mondo") ?? Shader_);
 
         public Material Get(string name, Color color, float smoothness = 0.1f, Texture2D tex = null, float alpha = 1f, bool cutout = false)
         {
             if (m_cache.TryGetValue(name, out var m) && m != null) return m;
-            m = new Material(Shader_) { name = name };
+            m = new Material(cutout || alpha < 1f ? Shader_ : Mondo) { name = name };
             color.a = alpha;
             m.color = color;
             if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", smoothness);

@@ -225,10 +225,10 @@ namespace Salento.World
             float notte = 1f - day;
             Shader.SetGlobalVector("_SalentoGrade", new Vector4(
                 Mathf.Lerp(1.12f, 1.08f, day),                          // contrasto
-                Mathf.Lerp(0.82f, 1.12f, day) + dusk * 0.10f,          // saturazione: notte spenta, giorno mediterraneo
+                Mathf.Lerp(0.95f, 1.12f, day) + dusk * 0.10f,          // saturazione: di notte appena spenta (il sodio dei lampioni resta arancione)
                 Mathf.Lerp(0.10f, 0.22f, day),                          // spalla sulle alte luci (niente bianco bruciato)
                 Mathf.Lerp(0.30f, 0.18f, day)));                        // vignetta
-            Color tinta = Color.Lerp(new Color(0.92f, 0.97f, 1.08f), new Color(1.03f, 1.0f, 0.95f), day);
+            Color tinta = Color.Lerp(new Color(0.96f, 0.98f, 1.04f), new Color(1.03f, 1.0f, 0.95f), day);
             tinta = Color.Lerp(tinta, new Color(1.10f, 0.96f, 0.86f), dusk * 0.6f);
             Shader.SetGlobalColor("_SalentoTint", tinta);
             Shader.SetGlobalColor("_SalentoLift", new Color(0.004f, 0.010f, 0.030f) * notte);
