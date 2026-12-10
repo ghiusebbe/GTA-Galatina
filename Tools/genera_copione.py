@@ -15,14 +15,14 @@ OUT = os.path.join(ROOT, "Docs", "Salento", "COPIONE_DOPPIAGGIO.md")
 
 # personaggio -> (zona / lingua, nota di base)
 VOCE = {
-    "Uccio": ("Italiano di Torino, scappa il galatinese", "Asciutto; ironico solo quando è a disagio"),
+    "Uccio": ("Italiano di Torino, scappa il galatinese", "Spiritoso, autoironico; si ferma nei momenti veri"),
     "Zio Cosimo": ("Galatina", "Caldo, minimizza, svia sul cibo"),
     "Nonna Tetta": ("Galatina", "Lenta, ordini brevi, ricordi come risposte"),
     "Gino": ("Galatina", "Forte, allegro, una frase vera di passaggio"),
     "Barista Gino": ("Galatina", "Forte, allegro"),
     "Padre Vito": ("Italiano colto, cadenza salentina", "Ironia secca, prudente, mai predica"),
     "Ninetta": ("Italiano veloce (radio), qualche parola griko", "Rapida, pratica, impaziente"),
-    "Mesciu Ninu": ("Gallipoli", "Poche parole, pause, ride delle cose gravi"),
+    "Mesciu Ninu": ("Gallipoli", "Poche parole, pause, umorismo asciutto e amaro"),
     "Ottavio Scrascia": ("Lecce", "Cortese, caldo; più è pericoloso più parla piano"),
     "Esattore": ("Lecce", "Falsa educazione, commenta i danni come il meteo"),
     "Esattore giovane": ("Lecce", "Annoiato, legge tutto dal telefono, parla troppo"),
@@ -34,7 +34,7 @@ VOCE = {
     "Avv. Carrozzo": ("Lecce, registro alto", "Altezzoso, poi panico"),
     "Maresciallo Greco": ("Galatina, registro da caserma", "Calmo, stanco, onesto"),
     "Don Mimmo": ("Galatina", "Appassionato di motori, parla dei pezzi come di persone"),
-    "Don Totò": ("Copertino (Arneo)", "Anziano incredulo, quasi divertito"),
+    "Don Totò": ("Copertino (Arneo)", "Dignitoso, stanco, amaro"),
     "Radio Grecìa": ("Italiano (speaker)", "Tono da notiziario"),
 }
 ZONA_SIDE = {"Pellegrina": "Copertino (Arneo)", "Za' Nunziata": "Tricase (Capo)", "Il figlio": "Corigliano (Grecìa)",

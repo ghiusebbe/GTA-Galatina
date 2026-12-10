@@ -69,6 +69,10 @@
           "text": "...Ma fusci.",
           "it": "...Ma corri.",
           "nota": "Subito dopo, serissimo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Piano ma veloce. Tipo le Sud Est, ma al contrario."
         }
       ]
     },
@@ -107,6 +111,10 @@
           "text": "Ieri sira! E iu lu sacciu stamatina! Quistu paese se ne sta scìa a pùttane, Uccio.",
           "it": "Ieri sera! E io lo so stamattina! Questo paese sta andando a rotoli, Uccio.",
           "nota": "Offeso davvero"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Gino, la cognata del barbiere è più veloce di WhatsApp."
         },
         {
           "speaker": "Gino (al telefono)",
@@ -175,7 +183,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Non lo so ancora."
+          "text": "Con la liquidazione del call center, Gino, a Santa Maria mi compro un ombrellone. Usato."
         },
         {
           "speaker": "Gino",
@@ -198,34 +206,6 @@
           "text": "...Tranquillu. Quai nu sape mai nienti ciuvieddhri. Ete specialità de lu paese, comu lu pasticciottu.",
           "it": "...Tranquillo. Qui non sa mai niente nessuno. È una specialità del paese, come il pasticciotto.",
           "nota": "Torna allegro, ma ha detto quello che doveva"
-        }
-      ]
-    },
-    {
-      "type": "dialogue",
-      "lines": [
-        {
-          "speaker": "Gino",
-          "text": "Uccioooo! Nu ce crisciu! Lu turinese!",
-          "it": "Uccio! Non ci credo! Il torinese!",
-          "nota": "Urla dal bancone, braccia al cielo"
-        },
-        {
-          "speaker": "Gino",
-          "text": "Quantu stai? Na simana? Tutti dìcenu na simana.",
-          "it": "Quanto resti? Una settimana? Tutti dicono una settimana.",
-          "nota": "Si risponde da solo, ridendo"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Non lo so ancora.",
-          "nota": "Onesto, un po' a disagio"
-        },
-        {
-          "speaker": "Gino",
-          "text": "Eh. Nu lu sape mai ciuvieddhri.",
-          "it": "Eh. Non lo sa mai nessuno.",
-          "nota": "Smette di ridere un attimo, poi torna al bancone"
         }
       ]
     },
@@ -292,9 +272,19 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Vacante. Comu la capu de lu sindacu.",
-          "it": "Vuoto. Come la testa del sindaco.",
-          "nota": "Senza sorridere"
+          "text": "Vacante.",
+          "it": "Vuoto.",
+          "nota": "Una parola sola, disgustata"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "È light, nonna. Ripieno di aria torinese."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Mangia.",
+          "it": "Mangia.",
+          "nota": "Non ride"
         },
         {
           "speaker": "Nonna Tetta",

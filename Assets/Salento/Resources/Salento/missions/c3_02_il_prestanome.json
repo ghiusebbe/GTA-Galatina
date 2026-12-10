@@ -117,20 +117,24 @@
       "lines": [
         {
           "speaker": "Don Totò",
-          "text": "Vagnone! Sinti quiddhu de la radio? Iu suntu muertu de tre anni, e nu m'aggiu mai sentutu cusì bonu.",
-          "it": "Ragazzo! Sei quello della radio? Io sono morto da tre anni, e non mi sono mai sentito così bene.",
-          "nota": "Allegro, tra le statue di cartapesta"
+          "text": "Tie sinti quiddhu de la radio? Iu suntu muertu de tre anni. Pe' lu Comune.",
+          "it": "Tu sei quello della radio? Io sono morto da tre anni. Per il Comune.",
+          "nota": "Stanco, dignitoso, tra le statue"
         },
         {
           "speaker": "Don Totò",
-          "text": "Nu pagu l'IMU, li parenti nu me chiàmanu, lu mèticu nu me ole cchiùi vidire.",
-          "it": "Non pago l'IMU, i parenti non mi chiamano, il medico non mi vuole più vedere."
+          "text": "Nu me rriva la pensione, nu pozzu vindere l'ulive, nu pozzu votare. Sulu le bollette me rrìvanu.",
+          "it": "Non mi arriva la pensione, non posso vendere le olive, non posso votare. Solo le bollette mi arrivano."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Le bollette arrivano pure ai morti. È l'unica cosa che funziona in Italia."
         },
         {
           "speaker": "Don Totò",
-          "text": "Ma moi quisti òlenu cu lu fazzu daveru!",
-          "it": "Ma ora questi vogliono che lo faccia davvero!",
-          "nota": "Si butta dietro un San Paolo di cartapesta"
+          "text": "E moi quisti òlenu cu lu fazzu daveru.",
+          "it": "E ora questi vogliono che lo faccia davvero.",
+          "nota": "Asciutto, senza paura"
         }
       ]
     },
@@ -165,48 +169,38 @@
       "lines": [
         {
           "speaker": "Don Totò",
-          "text": "Va chianu, ca suntu muertu, ma nu suntu fessa.",
-          "it": "Vai piano, che sono morto, ma non sono fesso.",
-          "nota": "In macchina, aggrappato"
+          "text": "Va chianu, vagnone.",
+          "it": "Vai piano, ragazzo."
         },
         {
           "speaker": "Uccio",
-          "text": "Lei è sempre così rilassato?"
+          "text": "Tranquillo, Don Totò. Il certificato ce l'ha già, non serve fare la prova."
         },
         {
           "speaker": "Don Totò",
-          "text": "Vagnone, aggiu vistu lu certificatu miu. Nc'era scrittu: «deceduto serenamente».",
-          "it": "Ragazzo, ho visto il mio certificato. C'era scritto: «deceduto serenamente»."
-        },
-        {
-          "speaker": "Don Totò",
-          "text": "Serenamente! Nu m'aggiu mai godutu nienti cusì.",
-          "it": "Serenamente! Non mi sono mai goduto niente così.",
-          "nota": "Commosso davvero"
+          "text": "A la mia età de quiddhu nu se scherza.",
+          "it": "Alla mia età di quello non si scherza.",
+          "nota": "Serio, non arrabbiato"
         },
         {
           "speaker": "Uccio",
-          "text": "Chi l'ha firmato?"
+          "text": "Scusi."
         },
         {
           "speaker": "Don Totò",
-          "text": "Nu mèticu de Lecce ca nu aggiu mai vistu. Tenìa na firma bella, però.",
-          "it": "Un medico di Lecce che non ho mai visto. Aveva una bella firma, però."
-        },
-        {
-          "speaker": "Don Totò",
-          "text": "Na cosa sula me dispiace: a lu funerale miu nu nc'è vinutu mancu nu cane.",
-          "it": "Una cosa sola mi dispiace: al mio funerale non è venuto neanche un cane."
+          "text": "Trent'anni aggiu zappatu quiddha terra. E na firma me l'à luata.",
+          "it": "Trent'anni ho zappato quella terra. E una firma me l'ha tolta.",
+          "nota": "Guarda fuori dal finestrino"
         },
         {
           "speaker": "Uccio",
-          "text": "Perché non c'è stato nessun funerale."
+          "text": "Gliela ridiamo, Don Totò. E le facciamo pure un certificato di nascita nuovo. La facciamo rinascere giovane."
         },
         {
           "speaker": "Don Totò",
-          "text": "E ce scusa ete quista?",
-          "it": "E che scusa è questa?",
-          "nota": "Offeso"
+          "text": "Basta cu me fannu vivu. Giòvane nu serve.",
+          "it": "Basta che mi facciano vivo. Giovane non serve.",
+          "nota": "Quasi sorride"
         }
       ]
     },
@@ -238,17 +232,17 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Una commissaria da Roma. Dicono che sia brava a resuscitare la gente."
+          "text": "Una commissaria da Roma. Dicono che sia brava a resuscitare la gente. Servono tre moduli e una marca da bollo."
         },
         {
           "speaker": "Don Totò",
-          "text": "Da Roma? ...Allora restu muertu n'atru picca. Nu tegnu prescia.",
-          "it": "Da Roma? ...Allora resto morto un altro po'. Non ho fretta.",
-          "nota": "Si risistema, contento"
+          "text": "Aggiu aspettatu tre anni. Aspettu n'atru picca.",
+          "it": "Ho aspettato tre anni. Aspetto un altro po'.",
+          "nota": "Calmo"
         }
       ]
     }
   ],
   "reward": 1600,
-  "outro": "Don Totò è al sicuro. Per lo Stato resta morto, e per ora gli va benissimo così."
+  "outro": "Don Totò è al sicuro. Per lo Stato resta morto, ma adesso qualcuno sa che è vivo."
 }

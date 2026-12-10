@@ -79,18 +79,9 @@
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Cu buffet? E ci li face li dolci?",
-          "it": "Con buffet? E chi li fa i dolci?",
-          "nota": "Al telefono. Subito professionale"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "...Non lo so, zio."
-        },
-        {
-          "speaker": "Zio Cosimo (al telefono)",
-          "text": "Dopu li portu iu. Mo' fusci.",
-          "it": "Dopo li porto io. Adesso corri."
+          "text": "Fusci, Uccio.",
+          "it": "Corri, Uccio.",
+          "nota": "Al telefono. Commosso, non lo dà a vedere"
         }
       ]
     },

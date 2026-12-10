@@ -78,6 +78,15 @@
         {
           "speaker": "Padre Vito",
           "text": "Io non ti ho detto niente. Io qui confesso, non denuncio."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E se dopo vengo a confessarmi, padre? Facciamo prima."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "Vai, Uccio.",
+          "nota": "Non raccoglie, lo benedice con lo sguardo"
         }
       ]
     },
@@ -205,14 +214,21 @@
         },
         {
           "speaker": "Padre Vito",
-          "text": "Mia nipote mi ha mandato il video. Ottantamila like. Quest'anno sei più famoso tu di San Paolo.",
-          "nota": "Asciutto"
+          "text": "Mia nipote mi ha mandato il video. Non so cosa sia un like, ma dice che ne hai tanti."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ottantamila, padre. A Torino in dieci anni ne ho fatti dodici. Undici erano dello zio."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
           "text": "Uccio De Paolis? Ottavio Scrascia. No, nu chiudire. Nu suntu de lu call center.",
           "it": "Uccio De Paolis? Ottavio Scrascia. No, non chiudere. Non sono del call center.",
           "nota": "Al telefono. Cordiale, come un vecchio amico"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Peccato. Con quelli almeno so come si chiude la chiamata."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
@@ -252,6 +268,11 @@
           "text": "Porta nu pasticciottu, crai. Iu lu pigghiu senza zuccheru.",
           "it": "Porta un pasticciotto, domani. Io lo prendo senza zucchero.",
           "nota": "Al telefono. Leggero, chiude e riattacca"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Il pasticciotto senza zucchero. Questo è davvero un criminale.",
+          "nota": "Da solo, col telefono in mano"
         }
       ]
     }

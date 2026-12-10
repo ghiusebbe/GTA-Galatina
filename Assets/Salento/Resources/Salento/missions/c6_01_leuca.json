@@ -44,7 +44,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "La fine della terra. Mi sembra il posto giusto."
+          "text": "Due pagine e un elicottero. Io quando sono andato via da Torino avevo una Pandora a noleggio."
         }
       ]
     },
@@ -126,6 +126,10 @@
           "text": "Assèttate. L'elicotteru ritarda. Ete de na ditta de Brindisi.",
           "it": "Siediti. L'elicottero ritarda. È di una ditta di Brindisi.",
           "nota": "Sinceramente seccato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Doveva prendere le Sud Est. Almeno sapeva già che non arrivava."
         },
         {
           "speaker": "Ottavio Scrascia",

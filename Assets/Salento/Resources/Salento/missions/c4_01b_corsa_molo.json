@@ -62,9 +62,9 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Allora rìschi sulu l'Alfa.",
-          "it": "Allora rischi solo l'Alfa.",
-          "nota": "Ride di gusto"
+          "text": "La dignità nu se perde a nu matrimoniu. Se perde quannu dici sì a la gente sbagliata.",
+          "it": "La dignità non si perde a un matrimonio. Si perde quando dici sì alla gente sbagliata.",
+          "nota": "Serio, guarda il mare"
         }
       ]
     },
@@ -135,18 +135,18 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu (al telefono)",
-          "text": "Vagnone, sacci na cosa. Aggiu scummisu cinquanta euro contru de tie.",
-          "it": "Ragazzo, sappi una cosa. Ho scommesso cinquanta euro contro di te.",
-          "nota": "Al telefono, tranquillissimo"
+          "text": "Vagnone, nu guardare lu corriere. Guarda la strada. Sìrata facìa cussì.",
+          "it": "Ragazzo, non guardare il corriere. Guarda la strada. Tuo padre faceva così.",
+          "nota": "Al telefono, calmo"
         },
         {
           "speaker": "Uccio",
-          "text": "Grazie per la fiducia!"
+          "text": "Mio padre faceva le gare in macchina?"
         },
         {
           "speaker": "Mesciu Ninu (al telefono)",
-          "text": "Pe' sicurezza. Ci vinci tie, li perdu cuntentu. Fusci!",
-          "it": "Per sicurezza. Se vinci tu, li perdo contento. Corri!"
+          "text": "In motoscafu. Senza luci. Fusci.",
+          "it": "In motoscafo. Senza luci. Corri."
         }
       ]
     },
@@ -173,19 +173,13 @@
           "it": "Il corriere ha parlato. Sabato, a mezzanotte, Porto Selvaggio."
         },
         {
-          "speaker": "Mesciu Ninu",
-          "text": "E m'à turnatu puru li cinquanta euro. Simpaticu, lu vagnone.",
-          "it": "E mi ha ridato anche i cinquanta euro. Simpatico, il ragazzo."
-        },
-        {
           "speaker": "Uccio",
-          "text": "Mezzanotte, in pineta, coi soldi di Scrascia e un pensionato. Cosa può andare storto?"
+          "text": "Mezzanotte, in pineta, coi soldi di Scrascia. Sembra l'inizio di una barzelletta. Di quelle che finiscono male."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Iu nu suntu pensionatu. Pe' l'INPS nu aggiu mai fatiatu.",
-          "it": "Io non sono pensionato. Per l'INPS non ho mai lavorato.",
-          "nota": "Orgoglioso"
+          "text": "Tandu nu rrivare tardu.",
+          "it": "Allora non arrivare tardi."
         }
       ]
     }

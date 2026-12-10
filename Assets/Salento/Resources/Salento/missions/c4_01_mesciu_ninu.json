@@ -49,9 +49,9 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Tieni la stessa faccia ca facìa iddhu quannu nu li piacìa quarcosa. Cioè sempre.",
-          "it": "Hai la stessa faccia che faceva lui quando qualcosa non gli piaceva. Cioè sempre.",
-          "nota": "Ride, tossisce"
+          "text": "Tieni la stessa faccia ca facìa iddhu quannu nu li piacìa quarcosa.",
+          "it": "Hai la stessa faccia che faceva lui quando qualcosa non gli piaceva.",
+          "nota": "Lo guarda a lungo"
         },
         {
           "speaker": "Uccio",
@@ -59,8 +59,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Tre anni intra a nu motoscafu, iu e iddhu. Ete cchiùi de nu matrimoniu.",
-          "it": "Tre anni dentro un motoscafo, io e lui. È più di un matrimonio."
+          "text": "Tre anni intra a nu motoscafu, iu e iddhu.",
+          "it": "Tre anni dentro un motoscafo, io e lui."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -69,7 +69,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ovviamente."
+          "text": "Ovviamente. Qui niente è gratis, neanche i ricordi."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -88,8 +88,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Vagnone, iu tegnu settantott'anni. Iu caccio sulu li rizzi.",
-          "it": "Ragazzo, io ho settantotto anni. Io caccio solo i ricci."
+          "text": "Ci li caccio iu, tòrnanu. Ci li cacci tie, se ricòrdanu la faccia.",
+          "it": "Se li caccio io, tornano. Se li cacci tu, si ricordano la faccia."
         }
       ]
     },
@@ -162,6 +162,10 @@
           "nota": "Serissimo"
         },
         {
+          "speaker": "Uccio",
+          "text": "Logistica. Tipo Amazon, ma col motoscafo e senza recensioni."
+        },
+        {
           "speaker": "Mesciu Ninu",
           "text": "Na notte lu vecchiu Scrascia ulìa cu purtamu armi. No sigarette. Armi.",
           "it": "Una notte il vecchio Scrascia voleva che portassimo armi. Non sigarette. Armi.",
@@ -193,9 +197,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Contru lu corriere sou. Iddhu tene l'ura. Tie tieni quiddha faccia.",
-          "it": "Contro il suo corriere. Lui ha l'ora. Tu hai quella faccia.",
-          "nota": "Torna a ridere"
+          "text": "Contru lu corriere sou. Iddhu tene l'ura.",
+          "it": "Contro il suo corriere. Lui ha l'ora."
         }
       ]
     }
