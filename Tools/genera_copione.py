@@ -29,6 +29,7 @@ VOCE = {
     "La sposa": ("Italiano da influencer", "Sempre in diretta, eccitata anche dalle disgrazie"),
     "Il corriere": ("Gallipoli / Nardò", "Spaccone, sgasa e sfotte"),
     "Radio Norma": ("Italiano (speaker notturno)", "Voce impastata, battute da radio di notte"),
+    "Lo sposo": ("Italiano", "Disperato, ignorato"),
     "Lu Scarpone": ("Lecce", "Sbrigativo, sospettoso"),
     "Uomo di Scrascia": ("Lecce", "Strafottente"),
     "Avv. Carrozzo": ("Lecce, registro alto", "Altezzoso, poi panico"),

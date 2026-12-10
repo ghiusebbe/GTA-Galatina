@@ -39,40 +39,27 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio! Sùsite! Ete tardu!",
-          "it": "Uccio! Alzati! È tardi!",
+          "text": "Uccio! Sùsite! Mena!",
+          "it": "Uccio! Alzati! Muoviti!",
           "nota": "Entra urlando"
         },
         {
           "speaker": "Uccio",
-          "text": "Zio... sono le sei e quaranta.",
-          "nota": "Mezzo addormentato"
+          "text": "Zio... sono le sei e quaranta."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Appuntu! Lu ragioniere a le sette, se nu tene lu pasticciottu, se mette a cuntare de politica.",
-          "it": "Appunto! Il ragioniere alle sette, se non ha il pasticciotto, si mette a parlare di politica."
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "E ciuvieddhri lu ole sentire.",
-          "it": "E nessuno lo vuole sentire.",
-          "nota": "Sbrigativo, già pensa ai vassoi"
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Quisti a lu Bar Sport, quisti a la nonna. Va chianu cu lu motorinu, ca ete de lu cumpare.",
-          "it": "Questi al Bar Sport, questi alla nonna. Vai piano col motorino, che è del compare."
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "...Ma fusci.",
-          "it": "...Ma corri.",
-          "nota": "Subito dopo, serissimo"
+          "text": "E lu ragioniere a le sette, ci nu tene lu pasticciottu, sputa velenu. L'atra fiata à minatu lu cafè an faccia a lu barista.",
+          "it": "E il ragioniere alle sette, se non ha il pasticciotto, sputa veleno. L'altra volta ha tirato il caffè in faccia al barista."
         },
         {
           "speaker": "Uccio",
-          "text": "Piano ma veloce. Tipo le Sud Est, ma al contrario."
+          "text": "Zio, tu non sei un pasticciere. Sei il suo spacciatore."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Va chianu cu lu motorinu, ca ete de lu cumpare. ...Ma fusci.",
+          "it": "Vai piano col motorino, che è del compare. ...Ma corri."
         }
       ]
     },
@@ -98,32 +85,27 @@
       "lines": [
         {
           "speaker": "Gino (al telefono)",
-          "text": "Uccio! È veru ca sì turnatu? Me l'à dittu la cugnata de lu barbiere.",
-          "it": "Uccio! È vero che sei tornato? Me l'ha detto la cognata del barbiere.",
-          "nota": "Al telefono, gridando sopra il rumore del bar"
+          "text": "Uccio! Fiju de ndrocchia! Sì turnatu e nu me dici nienti?!",
+          "it": "Uccio! Figlio di buona donna! Sei tornato e non mi dici niente?!",
+          "nota": "Al telefono, felicissimo e offeso"
         },
         {
           "speaker": "Uccio",
-          "text": "Ciao Gino. Sono arrivato ieri sera."
+          "text": "Gino, sono arrivato ieri sera."
         },
         {
           "speaker": "Gino (al telefono)",
-          "text": "Ieri sira! E iu lu sacciu stamatina! Quistu paese se ne sta scìa a pùttane, Uccio.",
-          "it": "Ieri sera! E io lo so stamattina! Questo paese sta andando a rotoli, Uccio.",
-          "nota": "Offeso davvero"
+          "text": "Ieri sira! E iu lu sacciu de la cugnata de lu barbiere! Pare ca suntu lu cornutu de lu paese: l'ultimu ca sape le cose!",
+          "it": "Ieri sera! E io lo so dalla cognata del barbiere! Sembra che sia il cornuto del paese: l'ultimo che sa le cose!"
         },
         {
           "speaker": "Uccio",
-          "text": "Gino, la cognata del barbiere è più veloce di WhatsApp."
+          "text": "Gino, sei il cornuto del paese da quando avevi dodici anni."
         },
         {
           "speaker": "Gino (al telefono)",
-          "text": "Porta li pasticciotti, ca quai lu ragioniere già sta cunta de li dazi.",
-          "it": "Porta i pasticciotti, che qui il ragioniere sta già parlando dei dazi."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Arrivo, arrivo."
+          "text": "...Vabbè, quistu ete veru. Porta li pasticciotti, ca lu ragioniere sta minaccia lu barista cu lu cucchiarinu!",
+          "it": "...Vabbè, questo è vero. Porta i pasticciotti, che il ragioniere sta minacciando il barista col cucchiaino!"
         }
       ]
     },
@@ -162,34 +144,27 @@
       "lines": [
         {
           "speaker": "Gino",
-          "text": "Uccioooo! Lu turinese! Fatte vidire! Ce ài, la barba de lu filosofu?",
-          "it": "Uccioooo! Il torinese! Fatti vedere! Che hai, la barba del filosofo?",
+          "text": "Uccioooo! Lu turinese! Mena quai, fatte basare! Ce puzza de nebbia ca tieni!",
+          "it": "Uccioooo! Il torinese! Vieni qua, fatti baciare! Che puzza di nebbia che hai!",
           "nota": "Braccia al cielo, a tutto il bar"
         },
         {
           "speaker": "Uccio",
-          "text": "Ciao Gino."
+          "text": "Ciao Gino. Sempre elegante."
         },
         {
           "speaker": "Gino",
-          "text": "«Ciao Gino». Dieci anni e «ciao Gino». Quantu stai? Na simana?",
-          "it": "«Ciao Gino». Dieci anni e «ciao Gino». Quanto resti? Una settimana?",
-          "nota": "Imita la voce di Uccio"
-        },
-        {
-          "speaker": "Gino",
-          "text": "Tutti dìcenu na simana. Poi se fannu la villa a Santa Maria e nu li vidi cchiui.",
-          "it": "Tutti dicono una settimana. Poi si fanno la villa a Santa Maria e non li vedi più."
+          "text": "Quantu stai? Na simana? Tutti dìcenu na simana. Poi se trovanu la zita a Santa Maria e li vidimu sulu a Ferragostu cu lu Suv.",
+          "it": "Quanto resti? Una settimana? Tutti dicono una settimana. Poi si trovano la fidanzata a Santa Maria e li vediamo solo a Ferragosto col Suv."
         },
         {
           "speaker": "Uccio",
-          "text": "Con la liquidazione del call center, Gino, a Santa Maria mi compro un ombrellone. Usato."
+          "text": "Con la liquidazione del call center, Gino, a Santa Maria mi compro un ombrellone. Usato. Senza asta."
         },
         {
           "speaker": "Gino",
-          "text": "Ragionie'! Lu vidi quistu? Quistu è l'Uccio ca rumpìu lu vitru de la scola cu lu pallone!",
-          "it": "Ragioniere! Lo vedi questo? Questo è l'Uccio che ruppe il vetro della scuola col pallone!",
-          "nota": "Al bar intero"
+          "text": "Ragionie'! Lu vidi quistu? Quistu ete lu fessa ca rumpìu lu vitru de la scola cu lu pallone!",
+          "it": "Ragioniere! Lo vedi questo? Questo è il fesso che ruppe il vetro della scuola col pallone!"
         },
         {
           "speaker": "Uccio",
@@ -197,15 +172,20 @@
         },
         {
           "speaker": "Gino",
-          "text": "Sì, sì. Comu la vetrina de zìuta.",
-          "it": "Sì, sì. Come la vetrina di tuo zio.",
-          "nota": "Abbassa la voce di colpo, una frase vera"
+          "text": "Era già rottu, era già rottu... Comu la capu toa.",
+          "it": "Era già rotto, era già rotto... Come la tua testa."
         },
         {
           "speaker": "Gino",
-          "text": "...Tranquillu. Quai nu sape mai nienti ciuvieddhri. Ete specialità de lu paese, comu lu pasticciottu.",
-          "it": "...Tranquillo. Qui non sa mai niente nessuno. È una specialità del paese, come il pasticciotto.",
-          "nota": "Torna allegro, ma ha detto quello che doveva"
+          "text": "Ah, la vetrina de zìuta... Iu nu sacciu nienti. Quai nu sape mai nienti ciuvieddhri.",
+          "it": "Ah, la vetrina di tuo zio... Io non so niente. Qui non sa mai niente nessuno.",
+          "nota": "Abbassa la voce"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Però a lu bar ne cuntamu tutti.",
+          "it": "Però al bar ne parliamo tutti.",
+          "nota": "Torna a voce alta"
         }
       ]
     },
@@ -243,8 +223,8 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio! Fatte vidire... sì, sinti tie. Tieni lu nasu de sìrata. Purtroppu.",
-          "it": "Uccio! Fatti vedere... sì, sei tu. Hai il naso di tuo padre. Purtroppo.",
+          "text": "Uccio. Fatte vidire. ...Tieni lu nasu de sìrata. Mannaggia.",
+          "it": "Uccio. Fatti vedere. ...Hai il naso di tuo padre. Mannaggia.",
           "nota": "Lo squadra, secca"
         },
         {
@@ -263,8 +243,7 @@
         {
           "speaker": "Nonna Tetta",
           "text": "E allora? A Turinu de matina ce mangiati? Lu cornettu vacante?",
-          "it": "E allora? A Torino la mattina cosa mangiate? Il cornetto vuoto?",
-          "nota": "Con disprezzo sincero"
+          "it": "E allora? A Torino la mattina cosa mangiate? Il cornetto vuoto?"
         },
         {
           "speaker": "Uccio",
@@ -272,30 +251,20 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Vacante.",
-          "it": "Vuoto.",
-          "nota": "Una parola sola, disgustata"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "È light, nonna. Ripieno di aria torinese."
+          "text": "Vacante. Comu la capu de ci l'à mbintatu.",
+          "it": "Vuoto. Come la testa di chi l'ha inventato.",
+          "nota": "Senza sorridere"
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Mangia.",
-          "it": "Mangia.",
-          "nota": "Non ride"
+          "text": "Quannu era piccinna, a Santu Paulu purtavanu le tarantate. Ballavanu tre giorni. E tuttu lu paese sunava cu iddhe.",
+          "it": "Quando ero piccola, a San Paolo portavano le tarantate. Ballavano tre giorni. E tutto il paese suonava con loro.",
+          "nota": "Cambia tono, lenta"
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Quannu era piccinna, a Santu Paulu purtavanu le tarantate. Ballavanu tre giorni.",
-          "it": "Quando ero piccola, a San Paolo portavano le tarantate. Ballavano tre giorni.",
-          "nota": "Cambia tono, lenta, guarda lontano"
-        },
-        {
-          "speaker": "Nonna Tetta",
-          "text": "E tuttu lu paese sunava cu iddhe. Nu le lassavanu sule.",
-          "it": "E tutto il paese suonava con loro. Non le lasciavano sole."
+          "text": "Nu le lassavanu sule.",
+          "it": "Non le lasciavano sole."
         },
         {
           "speaker": "Uccio",
@@ -310,8 +279,7 @@
         {
           "speaker": "Nonna Tetta",
           "text": "...Mangia, ca se freddà.",
-          "it": "...Mangia, che si fredda.",
-          "nota": "Chiude il discorso, secca"
+          "it": "...Mangia, che si fredda."
         }
       ]
     }
