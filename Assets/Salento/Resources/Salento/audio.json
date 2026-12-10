@@ -6,7 +6,8 @@
     "motori": 0.55,
     "ambiente": 0.30,
     "sirene": 0.50,
-    "ui": 0.65
+    "ui": 0.65,
+    "radio": 0.6
   },
   "clip": [
     { "id": "pistol",   "risorsa": "Salento/Audio/pistol" },
