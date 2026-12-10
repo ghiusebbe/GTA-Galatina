@@ -10,7 +10,7 @@ namespace Salento.World
     /// </summary>
     public class Lampioni : MonoBehaviour
     {
-        const int Luci = 10;
+        const int Luci = 12;
         const float Altezza = 2.7f;       // le lanterne del lampione CC0 stanno a 2.6-3.3 m
         const float Portata = 60f;        // oltre, la luce si spegne piano piano (niente lampioni che "scattano")
 
@@ -53,7 +53,7 @@ namespace Salento.World
                 l.type = LightType.Spot;
                 l.spotAngle = 135f;
                 l.innerSpotAngle = 70f;
-                l.range = 18f;
+                l.range = 24f;
                 l.color = new Color(1f, 0.76f, 0.46f);
                 l.renderMode = LightRenderMode.ForcePixel;
                 l.shadows = i < 2 ? LightShadows.Soft : LightShadows.None;
@@ -100,7 +100,7 @@ namespace Salento.World
                 var l = m_luci[i];
                 if (!l.enabled) continue;
                 float d = Vector3.Distance(l.transform.position, cam.transform.position);
-                l.intensity = 1.8f * buio * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Portata * 0.7f, Portata, d)));
+                l.intensity = 2.8f * buio * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Portata * 0.7f, Portata, d)));
             }
         }
 
