@@ -4,12 +4,12 @@
 
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
-- **Parte 1:** missioni principali (capitoli 1–6, 20 missioni — 442 battute)
+- **Parte 1:** missioni principali (capitoli 1–6, 20 missioni — 446 battute)
 - **Parte 2:** missioni secondarie (312 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (108 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **862 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **866 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -27,8 +27,8 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | Voce | Battute nelle missioni | Zona / Registro | Come recitarla |
 |---|---:|---|---|
-| **Uccio** | 277 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
-| **Ninetta** | 81 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
+| **Uccio** | 279 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
+| **Ninetta** | 83 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
 | **Mesciu Ninu** | 63 | Gallipoli | Poche parole, pause, umorismo asciutto e amaro |
 | **Zio Cosimo** | 52 | Galatina | Caldo, minimizza, svia sul cibo |
 | **Gino** | 29 | Galatina | Forte, allegro, una frase vera di passaggio |
@@ -552,7 +552,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 #### `c5_02_litoranea` — *La litoranea* (*La strata de lu mare*)
 
-> Il libro dei favori va alla commissaria, a Leuca, anche se dentro c'è lo zio Cosimo. Lungo la costa Scrascia ha messo i suoi posti di blocco.
+> Il libro dei favori va alla commissaria, a Leuca, anche se dentro c'è lo zio Cosimo. Lungo la costa Scrascia ha messo i suoi posti di blocco. E quando Ninetta dice Tricase in diretta, arrivano due macchine nere che sparano.
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
@@ -570,6 +570,10 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c5_02_12_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Ho detto «un ragazzo coraggioso, zona Tricase». Poi ho messo un pezzo di musica. | — | Al telefono. Rapida, pratica, impaziente |
 | `c5_02_13_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ninetta! Sto andando a Tricase! | — | Asciutto; ironico solo quando è a disagio |
 | `c5_02_14_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | ...Ah. Allora corri. E scusa. | — | Al telefono. Rapida, pratica, impaziente |
+| `c5_02_15_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ninetta. Retu de mie nc'ete doi machine nere. E nu suntu de la radio. | Ninetta. Dietro di me ci sono due macchine nere. E non sono della radio. | Guarda lo specchietto |
+| `c5_02_16_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | ...Ho detto Tricase in diretta. Lo so. Scusa. Di nuovo. | — | Al telefono. Rapida, pratica, impaziente |
+| `c5_02_17_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Mena, mena... Sparanu! Ninetta, me stannu sparandu! | Dai, dai... Sparano! Ninetta, mi stanno sparando! | Urla, sterza |
+| `c5_02_18_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | E allora chiudi il telefono e guida, cretino! | — | Al telefono. Rapida, pratica, impaziente |
 
 ### Capitolo 6 — Santa Maria di Leuca e Galatina
 
@@ -1414,6 +1418,8 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 =======
 >>>>>>> origin/main
+
+---
 
 ---
 

@@ -22,7 +22,7 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 
 1. `id` = `c<capitolo>_<nn>_<nome>`; `requires` collega la missione alla precedente. `startPoi` è un luogo di `world.json`.
 2. Struttura tipica: `setHour` (se conta l'ora) → `spawnPeds`/`spawnVehicle` → `dialogue` → obiettivo
-   (`goto`, `deliver`, `killAll`, `escape`, `protect`) → `dialogue` di chiusura → `reward` e `outro`.
+   (`goto`, `deliver`, `killAll`, `escape`, `protect`, `chase` = inseguimento armato in auto) → `dialogue` di chiusura → `reward` e `outro`.
 3. Ogni `tag` va creato (`spawnPeds`/`spawnVehicle`) prima di essere usato da un altro passo.
 4. **Offset**: in metri dal luogo, `x` = est, `y` = nord. Metti personaggi e veicoli **fuori** dagli edifici:
    se il luogo ha un modello 3D (`Assets/Salento/Modelli/`), guarda dove sta la facciata (`heading` del luogo).

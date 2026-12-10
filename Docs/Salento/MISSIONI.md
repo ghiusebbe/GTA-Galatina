@@ -46,6 +46,7 @@ python3 Tools/preview_map.py          # rigenera Docs/Salento/mappa_anteprima.pn
 | `spawnPeds` | `tag, poi, offset, model` o `models[], count, behaviour, weapon, mustSurvive` | Crea personaggi: `behaviour` = `idle` (fermi), `hostile` (ti attaccano), `ally` (ti seguono). Se vengono subito dopo un `goto`, compaiono già quando sei a 90 m (fermi; i nemici ti attaccano quando arrivi), così non spuntano dal nulla davanti a te. Chi deve entrare in scena va creato subito prima del suo dialogo e fatto arrivare con `cammina`. |
 | `killAll` | `tag, text` | Elimina tutti i personaggi col tag. |
 | `escape` | `tag, radius, text` | Allontanati di `radius` metri dai personaggi col tag. |
+| `chase` | `tag, count, model, models, weapon, radius, text` | Inseguimento armato: `count` auto (modello `model`, 580 se manca) con scagnozzi (`models`) che ti inseguono e sparano dal finestrino con `weapon`. Finisce quando ogni auto è distrutta, il tiratore è morto o l'hai seminata a più di `radius` metri (170 se manca). Se scendi e ti sono addosso, scendono e ti attaccano a piedi. |
 | `protect` | `tag, seconds` | Resisti `seconds` secondi: se il tag muore, missione fallita. |
 | `timer` / `clearTimer` | `seconds` | Avvia / ferma il limite di tempo (a zero la missione fallisce). |
 | `wait` | `seconds` | Pausa. |
