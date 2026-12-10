@@ -98,7 +98,7 @@ Gli `id` dei file sono rimasti quelli di prima (salvataggi, radio e secondarie c
 | 1 | **L'ulivo che brucia** — *Fòcu a l'ulivetu* | Galatina → uliveto di famiglia | Incendiari negli ulivi secchi del nonno, per il «Parco Agrivoltaico San Paolo». |
 | 1 | **La cappella di San Paolo** — *Lu santu de le tarante* | Galatina → Masseria Li Ragni | Il registro della parrocchia è al matrimonio vip di un'influencer. Uccio lo recupera, e Scrascia gli offre un lavoro. |
 | **2** | **La notte dei diavoli** — *La notte de li diauli* | Soleto → Corigliano d'Otranto | Primo incarico: spaventare Ninetta. Lu Scarpone manda i sicari; Uccio la salva e diventa il suo informatore. |
-| 2 | **Tarantate a gettone** — *Pizzica e tamburrieddhi* | Melpignano | Uccio gestisce le comparse della festa in TV e ruba il quaderno dei voti a Lu Scarpone. |
+| 2 | **Tarantate a gettone** — *Pizzica e tamburrieddhri* | Melpignano | Uccio gestisce le comparse della festa in TV e ruba il quaderno dei voti a Lu Scarpone. |
 | 2 | **Radio libera** — *La voce de la Grecìa* | Corigliano → Soleto → Corigliano | Il quaderno in diretta: il Comune viene sciolto. Scrascia offre il rinfresco alla commissaria. |
 | 2 | **Materiale inerte** — *Petra e veleni* | Cutrofiano → cava → Corigliano | Il carico per la cava sono fusti di amianto sotto il parco solare. Scrascia capisce da che parte sta Uccio. |
 | **3** | **Barocco e carte bollate** — *Carte e barocco* | Lecce | Furto nello studio di Carrozzo: terre comprate dai morti, «gli unici che non gli dicono mai di no». |

@@ -2,7 +2,7 @@
 Oggetti ripetuti della campagna salentina (esportati come JSON leggero per il gioco):
   ulivo_1..4        ulivi secolari, tronco contorto diviso in più fusti, chioma argentata irregolare
   ulivo_secco_1..2  ulivi seccati dalla Xylella: rami spogli e grigi
-  pajara_1          pajara (furnieddhu) circolare a gradoni con scaletta esterna
+  pajara_1          pajara (furnieddhru) circolare a gradoni con scaletta esterna
   pajara_2          pajara a pianta quadrata
 
     blender -b --python Tools/modelli/props_campagna.py

@@ -2,7 +2,7 @@
   "id": "c2_02_pizzica",
   "chapter": 2,
   "title": "Tarantate a gettone",
-  "dialectTitle": "Pizzica e tamburrieddhi",
+  "dialectTitle": "Pizzica e tamburrieddhri",
   "giver": "Ninetta",
   "startPoi": "melpignano_convento",
   "startOffset": {
@@ -117,7 +117,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Beddhu stu quaderno.",
+          "text": "Beddhru stu quaderno.",
           "it": "Bello questo quaderno."
         },
         {
