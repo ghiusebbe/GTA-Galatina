@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,6 +15,32 @@ namespace Salento.Missions
         /// <summary>Traduzione in italiano quando la battuta è in dialetto (mostrata sotto, più piccola).</summary>
         public string it;
         public float duration = 0f; // 0 = calcolata dalla lunghezza del testo
+        /// <summary>Inquadratura: campo, spalle, primo, alto (vuoto = si alternano da sole).</summary>
+        public string shot;
+        /// <summary>Cosa fanno i personaggi mentre si dice la battuta.</summary>
+        public List<SceneAction> actions = new List<SceneAction>();
+    }
+
+    /// <summary>Un'azione in una scena: who/target = tag (o "Uccio"); act = cammina, corri, guarda, colpisci, calcia, spara,
+    /// arma, sale, scende, oppure uno stato animato (Fuma, Telefono, Braccia, Gesticola, Guarda, Riparati, Atterrato...).</summary>
+    [Serializable]
+    public class SceneAction
+    {
+        public string who;
+        public string act;
+        public string target;
+        /// <summary>Per cammina/corri: luogo + offset (x est, y nord); senza luogo l'offset è dalla posizione attuale.</summary>
+        public string poi;
+        public Vector2 offset;
+        public int weapon = -1;
+    }
+
+    /// <summary>Chi è chi nelle scene: il nome che compare in "speaker" e il tag del personaggio.</summary>
+    [Serializable]
+    public class CastEntry
+    {
+        public string name;
+        public string tag;
     }
 
     [Serializable]
@@ -76,6 +102,7 @@ namespace Salento.Missions
         /// <summary>Breve riassunto per il diario.</summary>
         public string summary;
         public List<MissionStep> steps = new List<MissionStep>();
+        public List<CastEntry> cast = new List<CastEntry>();
         public int reward;
         /// <summary>Si può rifare (consegne, gare...): torna disponibile dopo ogni completamento.</summary>
         public bool repeatable;

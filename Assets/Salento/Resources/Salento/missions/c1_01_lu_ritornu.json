@@ -23,7 +23,10 @@
       "poi": "galatina_stazione",
       "model": 410,
       "heading": 90,
-      "offset": { "x": 6, "y": -4 }
+      "offset": {
+        "x": 6,
+        "y": -4
+      }
     },
     {
       "type": "dialogue",
@@ -57,37 +60,11 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -4,
-        "y": 2
+        "x": -3,
+        "y": 3
       },
-      "heading": 270,
-      "mustSurvive": false,
+      "heading": 90,
       "model": 44
-    },
-    {
-      "type": "dialogue",
-      "lines": [
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Uccio! Fiju miu! Sinti turnatu daveru!",
-          "it": "Uccio! Figlio mio! Sei tornato davvero!"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Ziu, ce t'è successu? La vetrina è scasciata.",
-          "it": "Zio, cosa ti è successo? La vetrina è rotta."
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Nienti... cose de debiti. Ci à dittu ca nu se pote cchiùi campare cu li pasticciotti?",
-          "it": "Niente... cose di debiti. Chi ha detto che non si può più vivere coi pasticciotti?"
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Quiddhi de Spada. 'Li Fiacchi', li chiamanu. Òlenu la pasticceria, la terra de lu nonnu, tuttu.",
-          "it": "Quelli di Spada. 'Li Fiacchi', li chiamano. Vogliono la pasticceria, la terra del nonno, tutto."
-        }
-      ]
     },
     {
       "type": "spawnPeds",
@@ -97,14 +74,60 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -11,
-        "y": -4
+        "x": -17,
+        "y": -7
       },
-      "heading": 0,
-      "mustSurvive": false,
+      "heading": 45,
       "models": [
         124,
         125
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Uccio! Fiju miu! Sinti turnatu daveru!",
+          "it": "Uccio! Figlio mio! Sei tornato davvero!",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "cammina",
+              "target": "Uccio"
+            }
+          ]
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ziu, ce t'è successu? La vetrina è scasciata.",
+          "it": "Zio, cosa ti è successo? La vetrina è rotta.",
+          "actions": [
+            {
+              "who": "Uccio",
+              "act": "guarda",
+              "target": "cosimo"
+            }
+          ]
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Nienti... cose de debiti. Ci à dittu ca nu se pote cchiùi campare cu li pasticciotti?",
+          "it": "Niente... cose di debiti. Chi ha detto che non si può più vivere coi pasticciotti?",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "Fuma"
+            }
+          ]
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Quiddhi de Spada. 'Li Fiacchi', li chiamanu. Òlenu la pasticceria, la terra de lu nonnu, tuttu.",
+          "it": "Quelli di Spada. 'Li Fiacchi', li chiamano. Vogliono la pasticceria, la terra del nonno, tutto.",
+          "shot": "primo"
+        }
       ]
     },
     {
@@ -113,17 +136,41 @@
         {
           "speaker": "Esattore",
           "text": "Mesciu Cosimu! Ete fine mese. Lu signor Spada spetta.",
-          "it": "Mastro Cosimo! È fine mese. Il signor Spada aspetta."
+          "it": "Mastro Cosimo! È fine mese. Il signor Spada aspetta.",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "esattori",
+              "act": "cammina",
+              "target": "cosimo"
+            }
+          ]
         },
         {
           "speaker": "Uccio",
           "text": "Lu signor Spada pote spettare ncora nu picca.",
-          "it": "Il signor Spada può aspettare ancora un po'."
+          "it": "Il signor Spada può aspettare ancora un po'.",
+          "shot": "spalle",
+          "actions": [
+            {
+              "who": "Uccio",
+              "act": "cammina",
+              "target": "cosimo"
+            }
+          ]
         },
         {
           "speaker": "Esattore",
           "text": "E tie ci sinti? Lu nipote te Turinu? Moi te la mparamu nui la crianza.",
-          "it": "E tu chi sei? Il nipote di Torino? Ora te la insegniamo noi l'educazione."
+          "it": "E tu chi sei? Il nipote di Torino? Ora te la insegniamo noi l'educazione.",
+          "shot": "primo",
+          "actions": [
+            {
+              "who": "esattori",
+              "act": "colpisci",
+              "target": "cosimo"
+            }
+          ]
         }
       ]
     },
@@ -132,28 +179,12 @@
       "weapon": 336
     },
     {
-      "type": "spawnPeds",
-      "tag": "esattori_ostili",
-      "poi": "galatina_pasticceria",
-      "models": [
-        124,
-        125
-      ],
-      "count": 2,
-      "behaviour": "hostile",
-      "weapon": -1,
-      "offset": {
-        "x": -11,
-        "y": -4
-      }
-    },
-    {
-      "type": "despawn",
+      "type": "attack",
       "tag": "esattori"
     },
     {
       "type": "killAll",
-      "tag": "esattori_ostili",
+      "tag": "esattori",
       "text": "Caccia gli esattori dalla piazza"
     },
     {
@@ -162,16 +193,42 @@
         {
           "speaker": "Zio Cosimo",
           "text": "Mannaggia... moi Spada se rrecorda de nui. Ma grazie, Uccio.",
-          "it": "Mannaggia... ora Spada si ricorderà di noi. Ma grazie, Uccio."
+          "it": "Mannaggia... ora Spada si ricorderà di noi. Ma grazie, Uccio.",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "Uccio",
+              "act": "cammina",
+              "target": "cosimo"
+            }
+          ]
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Resta cu mie, fiju. Tocca cu me dai na manu.",
-          "it": "Resta con me, figlio. Devi darmi una mano."
+          "it": "Resta con me, figlio. Devi darmi una mano.",
+          "shot": "primo",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "guarda",
+              "target": "Uccio"
+            }
+          ]
         }
       ]
     }
   ],
   "reward": 200,
-  "outro": "La piazza ha visto tutto. A Galatina le notizie corrono più veloci dei motorini."
+  "outro": "La piazza ha visto tutto. A Galatina le notizie corrono più veloci dei motorini.",
+  "cast": [
+    {
+      "name": "Zio Cosimo",
+      "tag": "cosimo"
+    },
+    {
+      "name": "Esattore",
+      "tag": "esattori"
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-using Salento.Core;
+﻿using Salento.Core;
 using UnityEngine;
 
 namespace Salento.Missions
@@ -120,8 +120,16 @@ namespace Salento.Missions
             return mk;
         }
 
+        bool m_hidden;
+
         void LateUpdate()
         {
+            // durante le scene i segnalini non devono entrare nell'inquadratura
+            if (Salento.Core.PlayerController.CutsceneActive != m_hidden)
+            {
+                m_hidden = Salento.Core.PlayerController.CutsceneActive;
+                foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = !m_hidden;
+            }
             if (m_wasFollowing)
             {
                 if (follow == null) { Destroy(gameObject); return; }

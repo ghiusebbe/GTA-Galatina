@@ -55,6 +55,32 @@ python3 Tools/preview_map.py          # rigenera Docs/Salento/mappa_anteprima.pn
 | `message` | `text, seconds` | Scritta grande al centro. |
 | `bet` | `text, minStake` | Apre la Sala Slot & Virtualini (`SalentoActivities`) e attende che il giocatore completi una giocata. |
 | `heal` | `amount` | Ripristina `amount` punti vita al giocatore (`0` = cura completa). |
+| `attack` | `tag` | I personaggi col tag (anche quelli appena usati in una scena) attaccano il giocatore. |
+
+## Scene animate (come nei GTA)
+
+Ogni `dialogue` diventa una scena se chi parla è lì vicino: bande nere, telecamera che stacca su chi parla e si muove piano,
+chi parla gesticola e chi ascolta si gira. Al volante o al telefono resta coi soli sottotitoli.
+
+- **`cast`** (nella missione): `[{"name": "Zio Cosimo", "tag": "cosimo"}]` lega il nome in `speaker` al personaggio. "Uccio" è sempre il giocatore.
+- **`shot`** (nella battuta): `campo` (tutti e due di lato), `spalle` (dietro chi ascolta), `primo` (primo piano), `alto`. Se manca si alternano da sole.
+- **`actions`** (nella battuta): cosa fanno i personaggi mentre si parla. `who`/`target` = tag o "Uccio"; un'azione su un tag vale per tutti i suoi personaggi.
+
+| `act` | Campi | Cosa fa |
+|---|---|---|
+| `cammina` / `corri` | `target` o `poi`+`offset` (o solo `offset` dalla posizione attuale) | Va lì; i compagni dello stesso tag si mettono di fianco. |
+| `guarda` | `target` | Si gira verso il target. |
+| `colpisci` / `calcia` | `target` | Gancio o calcio: il target finisce a terra e si rialza. |
+| `spara` | `target` (o in aria), `weapon` | Spara. |
+| `arma` | `weapon` | Prende in mano l'arma. |
+| `sale` / `scende` | `target` = tag del veicolo | Sale in auto (o sulla Vespa) / scende. |
+| uno stato animato | | `Fuma`, `Telefono`, `Braccia`, `Gesticola`, `Guarda`, `Riparati`, `Atterrato`, `Calcio`, `Gancio`, `Mazzata`. |
+
+Esempio (`c1_01_lu_ritornu.json`): gli esattori arrivano camminando, uno spinge a terra lo zio, poi `attack` li fa combattere.
+```json
+{ "speaker": "Esattore", "text": "Mesciu Cosimu! Ete fine mese.", "shot": "campo",
+  "actions": [ { "who": "esattori", "act": "cammina", "target": "cosimo" } ] }
+```
 
 La missione **fallisce** se il giocatore muore, se scade il timer o se muore/esplode qualcosa con `mustSurvive: true`.
 Tutto ciò che la missione ha creato viene rimosso alla fine.

@@ -1,4 +1,4 @@
-using Salento.World;
+﻿using Salento.World;
 using Salento.Core;
 using UnityEngine;
 
@@ -185,6 +185,16 @@ namespace Salento.Missions
             float W = Screen.width, H = Screen.height;
 
             var me = Ped.Instance;
+
+            // bande nere da cinema durante le scene
+            if (PlayerController.CutsceneActive)
+            {
+                EnsurePixel();
+                GUI.color = Color.black;
+                GUI.DrawTexture(new Rect(0, 0, W, H * 0.11f), s_px);
+                GUI.DrawTexture(new Rect(0, H * 0.89f, W, H * 0.11f), s_px);
+                GUI.color = Color.white;
+            }
 
             // Flash rosso quando il giocatore viene colpito (chiaro feedback di danno!)
             if (Time.time < m_damageFlashUntil)
