@@ -39,9 +39,8 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, fèrmate nu minutu. Conoscìa a sìrata. Era n'omu onestu.",
-          "it": "Uccio, fermati un minuto. Conoscevo tuo padre. Era un uomo onesto.",
-          "nota": "Calmo, si guarda intorno"
+          "text": "Uccio, fèrmate nu minutu. Canuscìa a sìrata. Era n'omu onestu. Fessa, ma onestu.",
+          "it": "Uccio, fermati un minuto. Conoscevo tuo padre. Era un uomo onesto. Fesso, ma onesto."
         },
         {
           "speaker": "Uccio",
@@ -49,9 +48,8 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Me mancanu sei misi. Ci me la lèvanu, vau a piscare.",
-          "it": "Mi mancano sei mesi. Se me la tolgono, vado a pescare.",
-          "nota": "Asciutto"
+          "text": "Me mancanu sei misi. Ci me la lèvanu, vau a piscare. Li pisci armenu nu ffìrmanu carte.",
+          "it": "Mi mancano sei mesi. Se me la tolgono, vado a pescare. I pesci almeno non firmano carte."
         },
         {
           "speaker": "Maresciallo Greco",
@@ -65,7 +63,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Lei non sa niente. Perfetto. Neanche io."
+          "text": "Lei non sa niente. Perfetto. Neanch'io. In questo paese siamo tutti ignoranti a comando."
         }
       ]
     },
@@ -134,12 +132,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Quello che vuole il cemento a Porto Selvaggio? Quello farebbe un parcheggio pure sulla luna."
+          "text": "Quello che vuole il cemento a Porto Selvaggio? Quello farebbe un parcheggio pure sulla luna. A pagamento."
         },
         {
           "speaker": "Maresciallo Greco",
           "text": "Statte prontu, Uccio. Quannu rriamu a Lecce, quistu fascicolu face zumpare tuttu.",
-          "it": "Tieniti pronto, Uccio. Quando arriviamo a Lecce, questo fascicolo fa saltare tutto."
+          "it": "Stai pronto, Uccio. Quando arriviamo a Lecce, questo fascicolo fa saltare tutto."
         }
       ]
     }

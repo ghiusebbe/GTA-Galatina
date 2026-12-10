@@ -37,7 +37,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "È la statua del cantante del lungomare di Gallipoli. Mozart non portava gli occhiali da sole."
+          "text": "È la statua del cantante del lungomare di Gallipoli. Mozart non portava gli occhiali da sole. Né la camicia aperta fino all'ombelico."
         },
         {
           "speaker": "Il collezionista",
@@ -67,8 +67,8 @@
       "lines": [
         {
           "speaker": "Ladro di Galatone",
-          "text": "Dottore! V'imu purtatu Beethoven! Ete nu picca cchiùi beddhu de lu sindacu de Nardò, ma ete iddhu.",
-          "it": "Dottore! Vi abbiamo portato Beethoven! È un po' più bello del sindaco di Nardò, ma è lui."
+          "text": "Dottore! V'imu purtatu Beethoven! Ete nu picca cchiùi beddhu de lu sindacu de Nardò, ma ete iddhu. ...Mmerda, lu turinese! Compà, fusci!",
+          "it": "Dottore! Le abbiamo portato Beethoven! È un po' più bello del sindaco di Nardò, ma è lui. ...Merda, il torinese! Compare, scappa!"
         }
       ]
     },
@@ -103,8 +103,7 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Allora, Mozart. Si va a Gallipoli. Tu stai zitto e guarda il mare.",
-          "nota": "Parla alla statua nello specchietto"
+          "text": "Allora, Mozart. Si va a Gallipoli. Tu stai zitto e guarda il mare. E non cantare, ti prego."
         }
       ]
     },
@@ -139,12 +138,16 @@
         {
           "speaker": "Mesciu Ninu",
           "text": "Li piedi l'ànu lassati sopra a lu basamentu. Moi lu turnamu a postu.",
-          "it": "I piedi li hanno lasciati sul basamento. Adesso lo rimettiamo a posto.",
-          "nota": "Asciutto"
+          "it": "I piedi li hanno lasciati sul basamento. Ora lo rimettiamo a posto."
         },
         {
           "speaker": "Uccio",
           "text": "Almeno stavolta non è scappato."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Senza piedi nu fusce ciujeddhri.",
+          "it": "Senza piedi non scappa nessuno."
         }
       ]
     }

@@ -42,8 +42,17 @@
         },
         {
           "speaker": "Totò lu Vespista",
-          "text": "Ci vinci tie, te pagu la cena de pisce. Ci perdi, la paghi tie. E iu mangiu assai.",
-          "it": "Se vinci tu, ti pago la cena di pesce. Se perdi, la paghi tu. E io mangio tanto."
+          "text": "Ci vinci tie, te pacu la cena de pisce. Ci perdi, la paghi tie. E iu mangiu comu nu porcu.",
+          "it": "Se vinci tu, ti pago la cena di pesce. Se perdi, la paghi tu. E io mangio come un maiale."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E se cado?"
+        },
+        {
+          "speaker": "Totò lu Vespista",
+          "text": "Tandu la cena la facimu a lu funerale tou. Cu le cozze.",
+          "it": "Allora la cena la facciamo al tuo funerale. Con le cozze."
         }
       ]
     },

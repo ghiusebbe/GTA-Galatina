@@ -43,7 +43,7 @@
         {
           "speaker": "Mesciu Pippi",
           "text": "Calzetti, mutande e pignate.",
-          "it": "Calzini, mutande e pentole."
+          "it": "Calzini, mutande e pignatte."
         },
         {
           "speaker": "Uccio",
@@ -51,9 +51,14 @@
         },
         {
           "speaker": "Mesciu Pippi",
-          "text": "La crisi, fiju miu. Li ànu visti a Via San Giuseppe.",
-          "it": "La crisi, figlio mio. Li hanno visti in Via San Giuseppe.",
-          "nota": "Rassegnato"
+          "text": "La crisi, fiju miu. Ci nu tene sordi, se rrobba le mutande. Ci li tene, se rrobba li Comuni.",
+          "it": "La crisi, figlio mio. Chi non ha soldi si ruba le mutande. Chi li ha si ruba i Comuni.",
+          "nota": "Asciutto"
+        },
+        {
+          "speaker": "Mesciu Pippi",
+          "text": "Li ànu visti a Via San Giuseppe.",
+          "it": "Li hanno visti in Via San Giuseppe."
         }
       ]
     },
@@ -118,7 +123,7 @@
         {
           "speaker": "Mesciu Pippi",
           "text": "Lu furgone miu! Mancu nu graffiu! Maje nu se scorda de ci aiuta.",
-          "it": "Il mio furgone! Neanche un graffio! Maglie non si dimentica di chi aiuta."
+          "it": "Il mio furgone! Neanche un graffio! Maglie non si scorda di chi aiuta."
         },
         {
           "speaker": "Uccio",
@@ -126,9 +131,8 @@
         },
         {
           "speaker": "Mesciu Pippi",
-          "text": "Pìjate li calzetti. Le mutande no.",
-          "it": "Prenditi i calzini. Le mutande no.",
-          "nota": "Serio"
+          "text": "Pìjate li calzetti. Le mutande no: quiddhe se pàcanu. Puru li eroi.",
+          "it": "Prenditi i calzini. Le mutande no: quelle si pagano. Pure gli eroi."
         }
       ]
     }

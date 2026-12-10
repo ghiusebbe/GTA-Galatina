@@ -44,12 +44,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Io ne ho dormite zero. Però ho mangiato tre pasticciotti, quindi siamo pari."
+          "text": "Io zero. Però ho mangiato tre pasticciotti, quindi siamo pari."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Pe' tie e pe' lu libru. A la Zinzulusa Scrascia tene la cascia cchiùi mpurtante: lu libru de li piacìri.",
-          "it": "Per te e per il libro. Alla Zinzulusa Scrascia tiene la cassa più importante: il libro dei favori."
+          "text": "A la Zinzulusa Scrascia tene la cascia cchiùi mpurtante: lu libru de li piacìri.",
+          "it": "Alla Zinzulusa Scrascia tiene la cassa più importante: il libro dei favori."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -94,17 +94,16 @@
         {
           "speaker": "Mesciu Ninu",
           "text": "Aggiu ammucciatu sigarette intra a tutte le grotte de lu Capu. Le canùsciu meju de li speleologi.",
-          "it": "Ho nascosto sigarette in tutte le grotte del Capo. Le conosco meglio degli speleologi.",
-          "nota": "Fiero"
+          "it": "Ho nascosto sigarette in tutte le grotte del Capo. Le conosco meglio degli speleologi."
         },
         {
           "speaker": "Uccio",
-          "text": "E la finanza?"
+          "text": "E la Finanza?"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "La finanza sapìa. Tutti sapìanu. Quai nu se ammuccia nienti: se face finta de nu vidire.",
-          "it": "La finanza sapeva. Tutti sapevano. Qui non si nasconde niente: si fa finta di non vedere."
+          "text": "La Finanza sapìa. Tutti sapìanu. Quai nu se ammuccia nienti: se face finta de nu vidire.",
+          "it": "La Finanza sapeva. Tutti sapevano. Qui non si nasconde niente: si fa finta di non vedere."
         }
       ]
     },
@@ -167,31 +166,25 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "C'è tutto il Salento. Sindaci, assessori, baristi, un vescovo in pensione...",
+          "text": "C'è tutto il Salento. Sindaci, assessori, baristi, un primario in pensione...",
           "nota": "Sfoglia, sempre più piano"
         },
         {
           "speaker": "Uccio",
-          "text": "Gino. «Virtualini». Lo sapevo."
+          "text": "Gino. «Virtualini». Lo sapevo, quel fesso."
         },
         {
           "speaker": "Uccio",
-          "text": "Zio Cosimo. «Luminarie: quindici anni, mai un ritardo»."
+          "text": "Zio Cosimo. «Luminarie: quindici anni, mai un ritardo». Pure col pizzo è puntuale."
         },
         {
           "speaker": "Uccio",
-          "text": "Mai un ritardo. Pure col pizzo, lo zio è puntuale.",
-          "nota": "Prova a scherzare, gli viene male"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "E c'è il mio nome. «Uccio De Paolis: debito dello zio cancellato. Fedeltà: da verificare»."
+          "text": "E c'è il mio nome. «Uccio De Paolis: debito dello zio cancellato. Fedeltà: da verificare». Stronzo."
         },
         {
           "speaker": "Mesciu Ninu",
           "text": "Stamu tutti intra a lu libru, vagnone. Puru iu. Pagina dodici.",
-          "it": "Siamo tutti dentro il libro, ragazzo. Anche io. Pagina dodici.",
-          "nota": "Dopo una pausa"
+          "it": "Siamo tutti dentro il libro, ragazzo. Anche io. Pagina dodici."
         },
         {
           "speaker": "Uccio",
@@ -204,9 +197,9 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Trent'anni aggiu fattu finta de essere innocuu. A la fine l'ànu cretutu.",
-          "it": "Trent'anni ho fatto finta di essere innocuo. Alla fine ci hanno creduto.",
-          "nota": "Amaro, senza ridere"
+          "text": "Trent'anni aggiu fattu finta de essere innocuu. A la fine l'ànu cretutu, li fessa.",
+          "it": "Trent'anni ho fatto finta di essere innocuo. Alla fine ci hanno creduto, i fessi.",
+          "nota": "Amaro"
         },
         {
           "speaker": "Mesciu Ninu",

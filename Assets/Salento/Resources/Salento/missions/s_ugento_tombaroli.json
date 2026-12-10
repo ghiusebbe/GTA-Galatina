@@ -52,8 +52,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Iu nu suntu nu santu, vagnone. Ma li muerti nu se tòccanu.",
-          "it": "Io non sono un santo, ragazzo. Ma i morti non si toccano."
+          "text": "Iu nu suntu nu santu, vagnone. Ma li muerti nu se tòccanu. Quisti suntu peggiu de li vermi: li vermi armenu nu rivìndenu.",
+          "it": "Io non sono un santo, ragazzo. Ma i morti non si toccano. Questi sono peggio dei vermi: i vermi almeno non rivendono."
         }
       ]
     },
@@ -95,7 +95,7 @@
         {
           "speaker": "Mesciu Ninu",
           "text": "Li muerti nu tènenu bisognu de oru. Ma li vivi tènenu bisognu de rispettu. Crai matina li turnamu a le famije.",
-          "it": "I morti non hanno bisogno dell'oro. Ma i vivi hanno bisogno di rispetto. Domattina li restituiamo alle famiglie."
+          "it": "I morti non hanno bisogno d'oro. Ma i vivi hanno bisogno di rispetto. Domattina li restituiamo alle famiglie."
         },
         {
           "speaker": "Uccio",
@@ -103,8 +103,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Ex. E nu aggiu mai rrubbatu a ciujeddhri ca nu putia scappare.",
-          "it": "Ex. E non ho mai derubato nessuno che non potesse scappare."
+          "text": "Ex. E nu aggiu mai rrubbatu a ciujeddhri ca nu putìa fuscire.",
+          "it": "Ex. E non ho mai rubato a nessuno che non potesse scappare."
         }
       ]
     }

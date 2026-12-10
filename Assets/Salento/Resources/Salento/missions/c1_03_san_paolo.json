@@ -40,31 +40,24 @@
         {
           "speaker": "Padre Vito",
           "text": "Uccio De Paolis. L'ultima volta che sei entrato qui avevi dieci anni e hai rotto un candelabro.",
-          "nota": "Senza alzare gli occhi, divertito"
+          "nota": "Senza alzare gli occhi"
         },
         {
           "speaker": "Uccio",
-          "text": "Era già rotto, padre."
+          "text": "Era già rotto, padre. Lo giuro su..."
         },
         {
           "speaker": "Padre Vito",
-          "text": "Certo. Come la vetrina di tuo zio. A Galatina le cose si rompono da sole. Un miracolo continuo.",
+          "text": "Non giurare in chiesa, Uccio. Mentire basta e avanza.",
           "nota": "Secco"
         },
         {
           "speaker": "Padre Vito",
-          "text": "Hanno rubato il registro delle terre della parrocchia. Confini, eredità, mezza Galatina. Anche i vostri ulivi.",
-          "nota": "Torna serio"
+          "text": "Hanno rubato il registro delle terre della parrocchia. Confini, eredità, mezza Galatina. Anche i vostri ulivi."
         },
         {
           "speaker": "Padre Vito",
-          "text": "La settimana scorsa Scrascia voleva la cappella per una sfilata di abiti da sposa. Gli ho detto no.",
-          "nota": "Calmo"
-        },
-        {
-          "speaker": "Padre Vito",
-          "text": "Due giorni dopo il registro è sparito. Sarò malizioso io.",
-          "nota": "Alza le spalle"
+          "text": "La settimana scorsa Scrascia voleva la cappella per una sfilata di abiti da sposa. Gli ho detto no. Due giorni dopo, il registro è sparito. Sarò malizioso io."
         },
         {
           "speaker": "Uccio",
@@ -72,21 +65,12 @@
         },
         {
           "speaker": "Padre Vito",
-          "text": "Alla Masseria Li Ragni. Stasera si sposa una con un milione di follower e zero parenti invitati.",
-          "nota": "Sottovoce, guardandosi intorno"
-        },
-        {
-          "speaker": "Padre Vito",
-          "text": "Io non ti ho detto niente. Io qui confesso, non denuncio."
+          "text": "Alla Masseria Li Ragni. Stasera si sposa una con un milione di follower. Io non ti ho detto niente.",
+          "nota": "Sottovoce"
         },
         {
           "speaker": "Uccio",
-          "text": "E se dopo vengo a confessarmi, padre? Facciamo prima."
-        },
-        {
-          "speaker": "Padre Vito",
-          "text": "Vai, Uccio.",
-          "nota": "Non raccoglie, lo benedice con lo sguardo"
+          "text": "Quindi la Chiesa mi manda a rubare a un matrimonio. A Torino al catechismo non me l'avevano detto."
         }
       ]
     },
@@ -154,13 +138,17 @@
       "lines": [
         {
           "speaker": "La sposa",
-          "text": "Ragazzi, aspettate, c'è uno nella suite! Guys, un ladro al mio matrimonio!",
+          "text": "Ragazzi! C'è uno nella suite! Guys, un LADRO al mio matrimonio! Inquadrate, inquadrate!",
           "nota": "Telefono in mano, voce da diretta, eccitatissima"
         },
         {
+          "speaker": "Lo sposo",
+          "text": "Amore, chiamo la sicurezza?",
+          "nota": "Disperato"
+        },
+        {
           "speaker": "La sposa",
-          "text": "No, non fermatelo! Prima la diretta! Mandate i cuoricini!",
-          "nota": "Felice, è il giorno più bello della sua vita"
+          "text": "No! Prima la diretta! Siamo a trecentomila! Mandate i cuoricini!"
         }
       ]
     },
@@ -218,33 +206,23 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ottantamila, padre. A Torino in dieci anni ne ho fatti dodici. Undici erano dello zio."
+          "text": "Ottantamila. A Torino in dieci anni ne ho presi dodici. Undici dello zio e uno di un bot russo."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Uccio De Paolis? Ottavio Scrascia. No, nu chiudire. Nu suntu de lu call center.",
-          "it": "Uccio De Paolis? Ottavio Scrascia. No, non chiudere. Non sono del call center.",
+          "text": "Uccio De Paolis? Ottavio Scrascia. No, nu chiudire, ca nu te vindu nienti.",
+          "it": "Uccio De Paolis? Ottavio Scrascia. No, non chiudere, che non ti vendo niente.",
           "nota": "Al telefono. Cordiale, come un vecchio amico"
         },
         {
           "speaker": "Uccio",
-          "text": "Peccato. Con quelli almeno so come si chiude la chiamata."
+          "text": "Peccato. Con quelli del call center almeno so come si attacca in faccia."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Ài rovinatu nnu matrimoniu de centumila euro. Ma la diretta à fattu dò milioni. Lu sponsor è cuntentu.",
-          "it": "Hai rovinato un matrimonio da centomila euro. Ma la diretta ha fatto due milioni. Lo sponsor è contento.",
-          "nota": "Al telefono. Ride piano, sincero"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Chi le ha dato questo numero?"
-        },
-        {
-          "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Carusu, a Galatina li numeri li tegnu tutti. Puru quiddhu de zìuta.",
-          "it": "Ragazzo, a Galatina i numeri li ho tutti. Anche quello di tuo zio.",
-          "nota": "Al telefono. Dolce"
+          "text": "Ài rovinatu nnu matrimoniu de centumila euro. Ma la diretta à fattu doi milioni, e lu sponsor è cuntentu.",
+          "it": "Hai rovinato un matrimonio da centomila euro. Ma la diretta ha fatto due milioni, e lo sponsor è contento.",
+          "nota": "Al telefono. Ride piano"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
@@ -259,19 +237,19 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Ah. Nu te l'à dittu.",
-          "it": "Ah. Non te l'ha detto.",
-          "nota": "Al telefono. Quasi dispiaciuto: è la battuta più cattiva"
+          "text": "Ah. Nu te l'à dittu?",
+          "it": "Ah. Non te l'ha detto?",
+          "nota": "Al telefono. Quasi dispiaciuto"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Porta nu pasticciottu, crai. Iu lu pigghiu senza zuccheru.",
-          "it": "Porta un pasticciotto, domani. Io lo prendo senza zucchero.",
-          "nota": "Al telefono. Leggero, chiude e riattacca"
+          "text": "E porta nu pasticciottu. Senza zuccheru, ca ieu tegnu lu diabete.",
+          "it": "E porta un pasticciotto. Senza zucchero, che io ho il diabete.",
+          "nota": "Al telefono. Leggero, riattacca"
         },
         {
           "speaker": "Uccio",
-          "text": "...Il pasticciotto senza zucchero. Questo è davvero un criminale.",
+          "text": "Un boss col diabete. Bene. Se va male, lo ammazzo con un pasticciotto normale.",
           "nota": "Da solo, col telefono in mano"
         }
       ]

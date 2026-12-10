@@ -39,11 +39,11 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Lo studio di Carrozzo è lì sopra. Avvocato, consulente, mediatore. E cugino del vescovo, dice lui."
+          "text": "Lo studio di Carrozzo è lì sopra. Avvocato, consulente, mediatore. E cugino di un sottosegretario, dice lui. Il sottosegretario dice di no."
         },
         {
           "speaker": "Ninetta",
-          "text": "Compra uliveti secchi a mille euro l'ettaro. Li rivende a Scrascia per il parco solare a duecentomila."
+          "text": "Compra uliveti secchi a mille euro l'ettaro. Li rivende a Scrascia a duecentomila."
         },
         {
           "speaker": "Uccio",
@@ -51,19 +51,19 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Non fare il torinese."
+          "text": "Non fare il torinese, che ti mollo uno schiaffo."
         },
         {
           "speaker": "Ninetta",
-          "text": "All'una chiude per pranzo. Un avvocato leccese non salta il pranzo nemmeno per la Cassazione."
+          "text": "All'una chiude per pranzo. Un avvocato leccese non salta il pranzo neanche se gli brucia lo studio."
         },
         {
           "speaker": "Uccio",
-          "text": "E se oggi digiuna?"
+          "text": "E se oggi è a dieta?"
         },
         {
           "speaker": "Ninetta",
-          "text": "Allora è morto qualcuno. Controlla che non sia lui."
+          "text": "Allora è morto. Controlla che non sia lui."
         }
       ]
     },
@@ -109,9 +109,9 @@
       "lines": [
         {
           "speaker": "Avv. Carrozzo",
-          "text": "Ohè! Ce faci cu quiddhe carte? Suntu riservate!",
-          "it": "Ehi! Che fai con quelle carte? Sono riservate!",
-          "nota": "Entra col tovagliolo ancora al collo"
+          "text": "Ohè! Ce faci cu quiddhe carte, mascalzone?!",
+          "it": "Ehi! Che fai con quelle carte, mascalzone?!",
+          "nota": "Entra col tovagliolo al collo"
         },
         {
           "speaker": "Uccio",
@@ -119,19 +119,19 @@
         },
         {
           "speaker": "Avv. Carrozzo",
-          "text": "Ieu? Aggiu turnatu pe' lu pasticciottu ca m'aggiu scurdatu! E trovu nu latru!",
-          "it": "Io? Sono tornato per il pasticciotto che avevo dimenticato! E trovo un ladro!",
-          "nota": "Offeso soprattutto per il pranzo interrotto"
-        },
-        {
-          "speaker": "Avv. Carrozzo",
-          "text": "Mo' chiamu li carabinieri... No. Megghiu de no. Carusi! Cquài!",
-          "it": "Ora chiamo i carabinieri... No. Meglio di no. Ragazzi! Qua!",
-          "nota": "Ci ripensa a metà frase"
+          "text": "Aggiu turnatu pe' lu pasticciottu ca m'aggiu scurdatu! E trovu nu latru! Latru, struzzinu, camurrista e turinese!",
+          "it": "Sono tornato per il pasticciotto che avevo dimenticato! E trovo un ladro! Ladro, strozzino, camorrista e torinese!",
+          "nota": "Insulti a catena, in crescendo"
         },
         {
           "speaker": "Uccio",
-          "text": "Avvocato, il pasticciotto glielo lascio. Le carte no."
+          "text": "Torinese non è un reato."
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "Quai sì! Mo' chiamu li carabinieri... No. Megghiu de no. Carusi! Cquài! Scupàtelu!",
+          "it": "Qui sì! Ora chiamo i carabinieri... No. Meglio di no. Ragazzi! Qua! Spazzatelo via!",
+          "nota": "Ci ripensa a metà frase"
         }
       ]
     },
@@ -209,7 +209,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Un uliveto venduto da uno mai nato. Che talento."
+          "text": "Un uliveto venduto da uno mai nato. Che talento, cazzo."
         },
         {
           "speaker": "Ninetta",
@@ -217,11 +217,11 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Certo. Sono gli unici che non gli dicono mai di no."
+          "text": "Certo. Sono gli unici che non gli rompono le palle."
         },
         {
           "speaker": "Ninetta",
-          "text": "Uno però l'ha detto. Stamattina. In radio.",
+          "text": "Uno però gliele ha rotte. Stamattina. In radio.",
           "nota": "Sorride, ha una notizia"
         }
       ]

@@ -35,8 +35,7 @@
         {
           "speaker": "Don Mimmo",
           "text": "Uccio. Sinti lu nipote de Cosimu. Stanotte m'ànu rrubbatu l'Alfa. Tre misi de fatìa.",
-          "it": "Uccio. Sei il nipote di Cosimo. Stanotte mi hanno rubato l'Alfa. Tre mesi di lavoro.",
-          "nota": "Ferito, come per una persona"
+          "it": "Uccio. Sei il nipote di Cosimo. Stanotte mi hanno rubato l'Alfa. Tre mesi di lavoro."
         },
         {
           "speaker": "Uccio",
@@ -53,8 +52,8 @@
         },
         {
           "speaker": "Don Mimmo",
-          "text": "Riportamela sana. Quiddha machina tene cchiùi anima de certi cristiani.",
-          "it": "Riportamela sana. Quella macchina ha più anima di certe persone."
+          "text": "Riportamela sana. Quiddha machina tene cchiùi anima de certi cristiani. E de tutti li Fiacchi messi nsieme.",
+          "it": "Riportamela sana. Quella macchina ha più anima di certe persone. E di tutti i Fiacchi messi insieme."
         }
       ]
     },
@@ -140,13 +139,12 @@
         },
         {
           "speaker": "Don Mimmo",
-          "text": "Tossisce pecché l'ànu guidata li fessi. Cu tie respira.",
-          "it": "Tossisce perché l'hanno guidata i fessi. Con te respira.",
-          "nota": "Serio, accarezza il cofano"
+          "text": "Tossisce pecché l'ànu guidata li fessa. Cu tie respira. Cu mie canta.",
+          "it": "Tossisce perché l'hanno guidata i fessi. Con te respira. Con me canta."
         },
         {
           "speaker": "Don Mimmo",
-          "text": "Quannu uèi elaborare na machina, cambiare culure o rinforzare la carrozzeria, fermate quai.",
+          "text": "Quannu uèi elaborare na machina, cambiare culure o rinforzare la carrozzeria, fèrmate quai.",
           "it": "Quando vuoi elaborare una macchina, cambiare colore o rinforzare la carrozzeria, fermati qui."
         }
       ]

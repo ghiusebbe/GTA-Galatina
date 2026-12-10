@@ -43,9 +43,8 @@
         },
         {
           "speaker": "Don Mimmo",
-          "text": "L'Apetta de la nonna nu tene bisognu de nienti. Ete già perfetta.",
-          "it": "L'Apetta della nonna non ha bisogno di niente. È già perfetta.",
-          "nota": "Serissimo"
+          "text": "L'Apetta de la nonna nu tene bisognu de nienti. Ete già perfetta. E la nonna me ccide.",
+          "it": "L'Apetta della nonna non ha bisogno di niente. È già perfetta. E la nonna mi ammazza."
         },
         {
           "speaker": "Don Mimmo",
@@ -94,8 +93,8 @@
       "lines": [
         {
           "speaker": "Meccanico del Porto",
-          "text": "Cassa caricata! Dì a Don Mimmu ca cu sti pezzi pure n'Apetta vola!",
-          "it": "Cassa caricata! Di' a Don Mimmo che con questi pezzi pure un'Apetta vola!"
+          "text": "Cassa caricata! Dì a Don Mimmu ca cu sti pezzi pure n'Apetta vola! E ci vola, nu ete curpa mia.",
+          "it": "Cassa caricata! Di' a Don Mimmo che con questi pezzi pure un'Apetta vola! E se vola, non è colpa mia."
         }
       ]
     },
@@ -154,11 +153,16 @@
         {
           "speaker": "Don Mimmo",
           "text": "Ete tuttu sanu. Cu sti carburatori, la prossima machina ca me porti la fazzu addiventare nu fulmine.",
-          "it": "È tutto intatto. Con questi carburatori, la prossima macchina che mi porti la faccio diventare un fulmine."
+          "it": "È tutto sano. Con questi carburatori, la prossima macchina che mi porti la faccio diventare un fulmine."
         },
         {
           "speaker": "Uccio",
           "text": "Va bene. Ma con la quarta, eh."
+        },
+        {
+          "speaker": "Don Mimmo",
+          "text": "La quarta ete n'optional. Comu lu cervellu pe' li carusi de osci.",
+          "it": "La quarta è un optional. Come il cervello per i ragazzi di oggi."
         }
       ]
     }

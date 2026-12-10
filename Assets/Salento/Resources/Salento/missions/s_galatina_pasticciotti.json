@@ -43,8 +43,17 @@
         {
           "speaker": "Zio Cosimo",
           "text": "Lu pasticciottu no. Li clienti sì.",
-          "it": "Il pasticciotto no. I clienti sì.",
-          "nota": "Asciutto"
+          "it": "Il pasticciotto no. I clienti sì."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E se cado dalla Vespetta?"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Sarva lu vassoiu. Tie te rripari de sulu.",
+          "it": "Salva il vassoio. Tu ti aggiusti da solo.",
+          "nota": "Senza alzare gli occhi"
         }
       ]
     },
@@ -125,13 +134,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Caldissimo. Uno l'ho assaggiato, per controllare."
+          "text": "Caldissimo. Uno l'ho assaggiato, per controllare. Anche due."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Lu sapìa. Ne aggiu misu unu de cchiùi.",
-          "it": "Lo sapevo. Ne ho messo uno in più.",
-          "nota": "Al telefono. Lo conosce"
+          "text": "Lu sapìa. Ne aggiu misu unu de cchiùi. Lu secondu te lu leu de la paga.",
+          "it": "Lo sapevo. Ne ho messo uno in più. Il secondo te lo tolgo dalla paga."
         }
       ]
     }

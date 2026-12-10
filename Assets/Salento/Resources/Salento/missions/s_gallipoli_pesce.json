@@ -44,6 +44,11 @@
         {
           "speaker": "Uccio",
           "text": "La mattina stessa. Sono le sei. A Torino a quest'ora ero al secondo sonno."
+        },
+        {
+          "speaker": "Pescivendolo",
+          "text": "Ci nu sape de mare quannu rria, a Nardò te lu mènanu a la capu.",
+          "it": "Se non sa di mare quando arriva, a Nardò te lo tirano in testa."
         }
       ]
     },
@@ -96,9 +101,8 @@
         },
         {
           "speaker": "Cuoco",
-          "text": "L'autista lava li piatti.",
-          "it": "L'autista lava i piatti.",
-          "nota": "Senza alzare gli occhi"
+          "text": "L'autista lava li piatti. Tantu sape de pisce puru iddhu.",
+          "it": "L'autista lava i piatti. Tanto sa di pesce pure lui."
         }
       ]
     }

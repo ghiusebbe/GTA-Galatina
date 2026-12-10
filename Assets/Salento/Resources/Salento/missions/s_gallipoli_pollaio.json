@@ -43,12 +43,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Cinquanta euro per il bagno. A Torino almeno il bagno era compreso. L'acqua calda no."
+          "text": "Cinquanta euro per il bagno? A Torino con cinquanta euro ti affitti bagno e cucina insieme. Che sono la stessa stanza."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Quiddhi de lu padrone suntu a lu molu. Càcciali e porta li turisti a Nardò, a nu postu onestu.",
-          "it": "Quelli del padrone sono al molo. Cacciali e porta i turisti a Nardò, in un posto onesto."
+          "text": "Quiddhi de lu padrone suntu a lu molu. Mmènali fore e porta li turisti a Nardò, a nu postu onestu.",
+          "it": "Quelli del padrone sono al molo. Buttali fuori e porta i turisti a Nardò, in un posto onesto."
         }
       ]
     },
@@ -105,7 +105,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Sì. Si chiama «evacuazione»."
+          "text": "Sì. Si chiama «evacuazione». Il cazzotto di benvenuto era incluso."
         },
         {
           "speaker": "Turista",
@@ -150,8 +150,7 @@
       "lines": [
         {
           "speaker": "Turista",
-          "text": "Che vacanza autentica! Il mare, la pizzica, la rissa sul molo. L'anno prossimo torniamo!",
-          "nota": "Milanese entusiasta"
+          "text": "Che vacanza autentica! Il mare, la pizzica, la rissa sul molo. L'anno prossimo torniamo!"
         },
         {
           "speaker": "Uccio",
@@ -160,6 +159,10 @@
         {
           "speaker": "Turista",
           "text": "In diciotto. Ma ci stringiamo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Perfetto. Vi preparo il bagno. Cinquanta euro."
         }
       ]
     }

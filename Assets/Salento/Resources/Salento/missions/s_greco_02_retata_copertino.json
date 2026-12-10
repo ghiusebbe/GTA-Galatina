@@ -49,12 +49,12 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Cchiùi de la Prefettura.",
-          "it": "Più della Prefettura."
+          "text": "Cchiùi de la Prefettura. E funziònanu meju.",
+          "it": "Più della Prefettura. E funzionano meglio."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Se bruciano le carte prima ca rria la pattuglia, perdimu tuttu. Va' a Cupirtinu.",
+          "text": "Ci àrdenu le carte prima ca rria la pattuglia, perdimu tuttu. Va' a Cupirtinu.",
           "it": "Se bruciano le carte prima che arrivi la pattuglia, perdiamo tutto. Vai a Copertino."
         }
       ]
@@ -144,8 +144,7 @@
         {
           "speaker": "Maresciallo Greco",
           "text": "Lu dicìa, sì. Ma ridìa quannu lu dicìa.",
-          "it": "Lo diceva, sì. Ma rideva quando lo diceva.",
-          "nota": "Piano"
+          "it": "Lo diceva, sì. Ma rideva quando lo diceva."
         }
       ]
     }

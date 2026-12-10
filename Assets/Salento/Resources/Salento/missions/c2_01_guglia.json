@@ -39,27 +39,18 @@
       "lines": [
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Uccio! Puntuale. Me piace. Lu turinese è puntuale.",
-          "it": "Uccio! Puntuale. Mi piace. Il torinese è puntuale.",
+          "text": "Uccio! Puntuale. Me piace. Li turinesi suntu puntuali: ete l'unica cosa bona ca tèniti.",
+          "it": "Uccio! Puntuale. Mi piace. I torinesi sono puntuali: è l'unica cosa buona che avete.",
           "nota": "Al telefono. Caldo, soddisfatto"
         },
         {
           "speaker": "Uccio",
-          "text": "Mi ha detto mezzanotte sotto la Guglia. Sono le undici e cinquantotto."
+          "text": "Grazie. Voi invece siete sempre in ritardo, ma con stile."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Bravu. Mo' rria na carusa. Scrive pe' na radio. Face troppe dumande.",
-          "it": "Bravo. Adesso arriva una ragazza. Scrive per una radio. Fa troppe domande."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "E io cosa devo fare?"
-        },
-        {
-          "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Nienti de male. Cuntali. Spiegali ca le dumande fannu male a la salute.",
-          "it": "Niente di male. Parlale. Spiegale che le domande fanno male alla salute."
+          "text": "Mo' rria na carusa de na radio. Face troppe dumande. Spiegali ca le dumande fannu male a la salute.",
+          "it": "Adesso arriva una ragazza di una radio. Fa troppe domande. Spiegale che le domande fanno male alla salute."
         },
         {
           "speaker": "Uccio",
@@ -67,14 +58,14 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "...A la soa, Uccio. Ieu stau benissimu.",
-          "it": "...Alla sua, Uccio. Io sto benissimo.",
+          "text": "A la soa. La mia è già rovinata de lu diabete.",
+          "it": "Alla sua. La mia è già rovinata dal diabete.",
           "nota": "Al telefono. Ride piano"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "E nu la tuccare, eh. Nui simu gente perbene. Pe' l'atre cose ci suntu l'atri.",
-          "it": "E non toccarla, eh. Noi siamo gente perbene. Per le altre cose ci sono gli altri."
+          "text": "E nu la tuccare, eh. Nui simu gente perbene. Pe' le cose brutte ci suntu l'atri.",
+          "it": "E non toccarla, eh. Noi siamo gente perbene. Per le cose brutte ci sono gli altri."
         },
         {
           "speaker": "Uccio",
@@ -88,7 +79,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Primo giorno di lavoro e già niente straordinari."
+          "text": "Primo giorno di lavoro e già niente straordinari. Proprio come a Torino."
         }
       ]
     },
@@ -97,41 +88,44 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Sei tu il nuovo di Scrascia? Quello del matrimonio. Due milioni di visualizzazioni.",
-          "nota": "Arriva veloce, mani in tasca, per niente spaventata"
-        },
-        {
-          "speaker": "Ninetta",
-          "text": "Io con la radio ne faccio trecento. Quattrocento se accendono la casa di riposo."
+          "text": "Tu sei il nuovo di Scrascia? Quello del matrimonio. Ti ho visto: correvi come una gallina col registro in mano.",
+          "nota": "Arriva veloce, per niente spaventata"
         },
         {
           "speaker": "Uccio",
-          "text": "Mi hanno detto di parlarti."
+          "text": "Era una corsa tattica."
         },
         {
           "speaker": "Ninetta",
-          "text": "Parlami. Hai tre minuti, poi chiudo il pezzo sull'assessore Malafronte."
-        },
-        {
-          "speaker": "Ninetta",
-          "text": "La sai la leggenda? La Guglia l'hanno alzata i diavoli in una notte."
+          "text": "Era una corsa da cretino. Due milioni di visualizzazioni. Io con la radio ne faccio trecento. Quattrocento se accendono la casa di riposo."
         },
         {
           "speaker": "Uccio",
-          "text": "Me la raccontava la nonna. Con molta più paura."
+          "text": "Senti, mi hanno mandato a spaventarti."
         },
         {
           "speaker": "Ninetta",
-          "text": "Il parco solare di Scrascia, uguale. In una notte. Permessi firmati da Malafronte alle quattro del mattino. Di domenica.",
-          "nota": "Elenca, sempre più veloce"
+          "text": "E spaventami. Ho tre minuti, poi chiudo il pezzo su quel ladro di Malafronte."
         },
         {
           "speaker": "Uccio",
-          "text": "Ecco: devo dirti di smettere con le domande. L'ho detto. Possiamo andare a dormire?"
+          "text": "...Bu."
         },
         {
           "speaker": "Ninetta",
-          "text": "Tu sì. Quelli invece non mi sa che sono venuti a parlare. Girati.",
+          "text": "Tutto qui? A Torino vi insegnano così?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "La Guglia, dice la leggenda, l'hanno alzata i diavoli in una notte. Il parco solare di Scrascia, uguale. Permessi firmati da Malafronte di domenica. Alle quattro di mattina."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Va bene, ho fatto il mio lavoro. Torno a dormire."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Tu sì. Quelli dietro di te, invece, non sono venuti a dire «bu».",
           "nota": "Calma, guarda oltre la spalla di Uccio"
         }
       ]
@@ -200,12 +194,12 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Gira a destra. No, l'altra destra.",
+          "text": "Gira a destra! No, l'altra destra, cretino!",
           "nota": "In macchina, col fiatone"
         },
         {
           "speaker": "Uccio",
-          "text": "C'è una destra sola."
+          "text": "C'è una destra sola!"
         },
         {
           "speaker": "Ninetta",
@@ -213,7 +207,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Chi erano quelli?"
+          "text": "Chi cazzo erano quelli?"
         },
         {
           "speaker": "Ninetta",
@@ -221,11 +215,11 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E Scrascia ha mandato pure me. Perché?"
+          "text": "E Scrascia ha mandato pure me. Doppio servizio."
         },
         {
           "speaker": "Ninetta",
-          "text": "Tu sei quello che si vede. Loro sono quelli che non si vedono. Benvenuto in azienda."
+          "text": "Tu sei la faccia pulita. Loro sono le mani sporche. Benvenuto in azienda."
         },
         {
           "speaker": "Uccio",
@@ -233,7 +227,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Qui il contratto è uno sguardo. Vale finché non abbassi gli occhi."
+          "text": "Qui il contratto è uno sguardo. E se abbassi gli occhi ti licenziano. Con la pala."
         },
         {
           "speaker": "Uccio",
@@ -261,7 +255,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Prego. In torinese vuol dire «ma cosa sto facendo»."
+          "text": "Prego. In torinese vuol dire «ma che cazzo sto facendo»."
         },
         {
           "speaker": "Ninetta",

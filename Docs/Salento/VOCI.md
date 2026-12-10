@@ -119,3 +119,17 @@ Battute corte (3–12 parole), monologhi lunghi solo per il cattivo nel finale.
 
 Le chiacchiere si mettono soprattutto **in macchina** (dialogo subito dopo `enterVehicle`) e nelle **telefonate**
 (`Personaggio (al telefono)`), come in GTA. Non esistono ancora battute che scattano se il giocatore sbatte o resta indietro.
+
+## Stile comico: volgare e diretto (scelto dall'utente, dic 2026)
+
+Riferimento: il teatro dialettale leccese di Raffaele Protopapa (A. Bitonti, «Il teatro dialettale di Raffaele Protopapa:
+lingue, comicità, scortesia», L'Idomeneo 25, 2018). Fa ridere la **scortesia**, non la battuta brillante:
+
+- **Insulti a catena e botta e risposta veloci**: «Si' preputente.» / «Sinti puntusa.» / «Pati fetente.» / «Tora scamùsa.»
+- **Minacce esagerate e concrete**: «Mo' te apru la capu e tte nde lleu le ragnatele», «Iu te ùnchiu li mussi».
+- **Imprecazioni inventate**: «Mannaggia la ciuccia zzoppa de...», «Mannaggia lu casu recotta de...».
+- **Soprannomi burleschi** (Pinu, Ciccittu, «lu stendinu», «lu turinese»).
+- **Insulti affettuosi tra amici** («fiju de ndrocchia», «cornutu», «fessa»): tra amici sono segno di affetto.
+- **Italiano storpiato** quando uno si arrabbia o vuole fare il fine.
+- Parolacce sì (*cazzu, merda, fessa, fiju de ndrocchia*), bestemmie e santi mai.
+- Gli anziani insultano secco e senza ridere; i giovani si insultano ridendo.

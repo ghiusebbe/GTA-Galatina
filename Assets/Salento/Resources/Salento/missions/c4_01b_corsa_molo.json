@@ -39,8 +39,8 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu corriere ete quiddhu cu la catenina d'oro. Ogni sira porta l'incassi de l'affitti a Nardò.",
-          "it": "Il corriere è quello con la catenina d'oro. Ogni sera porta gli incassi degli affitti a Nardò."
+          "text": "Lu corriere ete quiddhu cu la catenina d'oru e la capu vacante. Ogni sira porta l'incassi a Nardò.",
+          "it": "Il corriere è quello con la catenina d'oro e la testa vuota. Ogni sera porta gli incassi a Nardò."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -90,8 +90,8 @@
       "lines": [
         {
           "speaker": "Il corriere",
-          "text": "Ohu, turinese! A Turinu tèniti li tornanti? Quai tenimu le rotonde. Quattrucentu.",
-          "it": "Ehi, torinese! A Torino avete i tornanti? Qui abbiamo le rotonde. Quattrocento.",
+          "text": "Ohu, turinese! A Turinu tèniti li tornanti? Quai tenimu le rotonde. Quattrucentu. E nu le sape fare ciujeddhri.",
+          "it": "Ehi, torinese! A Torino avete i tornanti? Qui abbiamo le rotonde. Quattrocento. E non le sa fare nessuno.",
           "nota": "Dal finestrino, sgasando"
         },
         {
@@ -100,8 +100,12 @@
         },
         {
           "speaker": "Il corriere",
-          "text": "Ci perdi, l'Alfa la vindu a nu tedescu. Li tedeschi pàcanu bonu.",
-          "it": "Se perdi, l'Alfa la vendo a un tedesco. I tedeschi pagano bene."
+          "text": "Ci perdi, l'Alfa la vindu a nu tedescu. E a tie te vindu a n'albanese, ca te mette a lu call center.",
+          "it": "Se perdi, l'Alfa la vendo a un tedesco. E te ti vendo a un albanese, che ti mette al call center."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ci sono già stato. Si mangia meglio che a Torino."
         }
       ]
     },
@@ -135,18 +139,18 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu (al telefono)",
-          "text": "Vagnone, nu guardare lu corriere. Guarda la strada. Sìrata facìa cussì.",
+          "text": "Vagnone, nu guardare lu corriere. Guarda la strata. Sìrata facìa cussì.",
           "it": "Ragazzo, non guardare il corriere. Guarda la strada. Tuo padre faceva così.",
           "nota": "Al telefono, calmo"
         },
         {
           "speaker": "Uccio",
-          "text": "Mio padre faceva le gare in macchina?"
+          "text": "Mio padre faceva le gare?"
         },
         {
           "speaker": "Mesciu Ninu (al telefono)",
-          "text": "In motoscafu. Senza luci. Fusci.",
-          "it": "In motoscafo. Senza luci. Corri."
+          "text": "In motoscafu. Senza luci. Cu la Finanza retu. Fusci.",
+          "it": "In motoscafo. Senza luci. Con la Finanza dietro. Corri."
         }
       ]
     },
@@ -174,7 +178,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Mezzanotte, in pineta, coi soldi di Scrascia. Sembra l'inizio di una barzelletta. Di quelle che finiscono male."
+          "text": "Mezzanotte, in pineta, coi soldi di Scrascia. Sembra l'inizio di una barzelletta. Di quelle che finiscono con uno morto."
         },
         {
           "speaker": "Mesciu Ninu",

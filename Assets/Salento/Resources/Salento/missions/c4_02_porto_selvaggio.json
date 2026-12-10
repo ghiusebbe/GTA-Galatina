@@ -83,8 +83,14 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Cu na manu. L'atra fore de lu finestrinu.",
-          "it": "Con una mano. L'altra fuori dal finestrino.",
+          "text": "Catorciu ete la capu toa. Quistu ete nu camioncinu onestu.",
+          "it": "Catorcio è la tua testa. Questo è un camioncino onesto.",
+          "nota": "Secco"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Iddhu guidava cu na manu. L'atra fore de lu finestrinu.",
+          "it": "Lui guidava con una mano. L'altra fuori dal finestrino.",
           "nota": "Guarda fuori, piano"
         },
         {
@@ -98,7 +104,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Aveva ragione."
+          "text": "Aveva ragione. C'è solo la nebbia. E i parcheggiatori."
         }
       ]
     },
@@ -151,8 +157,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu Comune è scotu, e iddhu già se candida.",
-          "it": "Il Comune è sciolto, e lui già si candida."
+          "text": "Lu Comune è scotu, e quiddhu fiju de ndrocchia già se candida.",
+          "it": "Il Comune è sciolto, e quel figlio di buona donna già si candida."
         },
         {
           "speaker": "Uccio",
@@ -160,9 +166,13 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu gelatu. Pascali avìa dittu la stessa cosa.",
-          "it": "Il gelato. Pasquale avrebbe detto la stessa cosa.",
-          "nota": "Sorride appena"
+          "text": "Lu gelatu. Pascali avìa dittu la stessa cosa. Puru iddhu era fessa comu tie.",
+          "it": "Il gelato. Pasquale avrebbe detto la stessa cosa. Anche lui era fesso come te.",
+          "nota": "Quasi affettuoso"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Grazie, Mesciu Ninu."
         },
         {
           "speaker": "Mesciu Ninu",

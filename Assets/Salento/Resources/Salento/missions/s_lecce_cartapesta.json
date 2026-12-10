@@ -38,13 +38,13 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Tre mesi. Io in tre mesi a Torino ho montato un armadio. Male."
+          "text": "Tre mesi. Io in tre mesi a Torino ho montato un armadio. Male. Adesso ci vive il gatto, perché le ante non chiudono."
         },
         {
           "speaker": "Mastro cartapestaio",
-          "text": "Padre Vito la spetta a Galatina. Ci la rumpi, nu turnare a Lecce.",
-          "it": "Padre Vito l'aspetta a Galatina. Se la rompi, non tornare a Lecce.",
-          "nota": "Serio, non sta scherzando"
+          "text": "Padre Vito la spetta a Galatina. Ci la rumpi, nu turnare a Lecce. Anzi, nu turnare propriu.",
+          "it": "Padre Vito la aspetta a Galatina. Se la rompi, non tornare a Lecce. Anzi, non tornare proprio.",
+          "nota": "Senza sorridere"
         }
       ]
     },
@@ -70,8 +70,7 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Faccio piano sulle buche. Cioè, ci provo: è tutta una buca.",
-          "nota": "Guarda la statua nello specchietto"
+          "text": "Faccio piano sulle buche. Cioè, ci provo: Lecce è una buca con qualche strada intorno."
         }
       ]
     },
@@ -116,11 +115,11 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ho guidato come se dietro ci fosse la nonna."
+          "text": "Ho guidato come se dietro ci fosse la nonna. Con la ciabatta in mano."
         },
         {
           "speaker": "Padre Vito",
-          "text": "Hai fatto bene. Il mastro mi avrebbe chiamato per primo."
+          "text": "Hai fatto bene. Il mastro mi avrebbe chiamato per primo. E poi tua nonna."
         }
       ]
     }

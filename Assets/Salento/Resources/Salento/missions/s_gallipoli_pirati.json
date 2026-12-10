@@ -38,8 +38,8 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Stanotte ànu rrubbatu doi motori. Suntu sempre li stessi carusi, a lu molu.",
-          "it": "Stanotte hanno rubato due motori. Sono sempre gli stessi ragazzi, al molo."
+          "text": "Stanotte ànu rrubbatu doi motori. Suntu sempre li stessi carusi, a lu molu. Fessa e senza rispettu.",
+          "it": "Stanotte hanno rubato due motori. Sono sempre gli stessi ragazzi, al molo. Fessi e senza rispetto."
         },
         {
           "speaker": "Uccio",
@@ -47,9 +47,9 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "A li tempi mei nu se rrubbava a li piscaturi.",
-          "it": "Ai miei tempi non si rubava ai pescatori.",
-          "nota": "Secco"
+          "text": "A li tempi mei nu se rrubbava a li piscaturi. Se rrubbava a lu Statu. Ete diversu.",
+          "it": "Ai miei tempi non si rubava ai pescatori. Si rubava allo Stato. È diverso.",
+          "nota": "Serissimo"
         }
       ]
     },
@@ -96,6 +96,15 @@
           "speaker": "Mesciu Ninu",
           "text": "No.",
           "it": "No."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Perché?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Pecché cunti. Li pisci te sèntenu finu a Corfù.",
+          "it": "Perché parli. I pesci ti sentono fino a Corfù."
         }
       ]
     }

@@ -39,11 +39,11 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Gino, il caffè è buono come una volta, ma hai la faccia di uno che ha visto la bolletta."
+          "text": "Gino, hai la faccia di uno che ha visto la bolletta. O la suocera."
         },
         {
           "speaker": "Gino",
-          "text": "Peggiu. Aggiu fattu lu fessu a li virtualini, e quiddhi de Scrascia tènenu le cambiali de lu bar. Ci nu pacu stasira, me chiùdenu.",
+          "text": "Peggiu. Aggiu fattu lu fessa a li virtualini, e quiddhi de Scrascia tènenu le cambiali de lu bar. Ci nu pacu stasira, me chiùdenu.",
           "it": "Peggio. Ho fatto il fesso ai virtualini, e quelli di Scrascia hanno le cambiali del bar. Se non pago stasera, mi chiudono."
         },
         {
@@ -52,13 +52,12 @@
         },
         {
           "speaker": "Gino",
-          "text": "Lu sacciu! Ma unu se chiamava «Galatina Bella». Comu facìa cu nu lu giocu?",
-          "it": "Lo so! Ma uno si chiamava «Galatina Bella». Come facevo a non giocarlo?",
-          "nota": "Disperato e sincero"
+          "text": "Lu sacciu, cazzu! Ma unu se chiamava «Galatina Bella». Comu facìa cu nu lu giocu? Era patriottismu!",
+          "it": "Lo so, cazzo! Ma uno si chiamava «Galatina Bella». Come facevo a non giocarlo? Era patriottismo!"
         },
         {
           "speaker": "Uccio",
-          "text": "Va bene. Vado a parlarci io."
+          "text": "Va bene. Vado a farci due chiacchiere."
         }
       ]
     },
@@ -96,9 +95,8 @@
       "lines": [
         {
           "speaker": "Esattore",
-          "text": "N'atra fiata tie? Criti ca li debiti de lu barista se cancellanu a chiacchiere?",
-          "it": "Ancora tu? Credi che i debiti del barista si cancellino a chiacchiere?",
-          "nota": "Annoiato, minaccioso"
+          "text": "N'atra fiata tie, stendinu? Criti ca li debiti de lu barista se cancellanu a chiacchiere?",
+          "it": "Un'altra volta tu, stendino? Credi che i debiti del barista si cancellino a chiacchiere?"
         },
         {
           "speaker": "Uccio",
@@ -106,8 +104,8 @@
         },
         {
           "speaker": "Esattore",
-          "text": "Truccati? Nui li chiamamu «ottimizzati». Carusi!",
-          "it": "Truccati? Noi li chiamiamo «ottimizzati». Ragazzi!"
+          "text": "Truccati? Nui li chiamamu «ottimizzati». Carusi! Ottimizzàtelu puru a iddhu!",
+          "it": "Truccati? Noi li chiamiamo «ottimizzati». Ragazzi! Ottimizzate pure lui!"
         }
       ]
     },
@@ -162,12 +160,16 @@
         {
           "speaker": "Gino",
           "text": "...A menu ca nu nc'è n'atru cavallu cu nu nome bellu.",
-          "it": "...A meno che non ci sia un altro cavallo con un bel nome."
+          "it": "...A meno che non ci sia un altro cavallo con un nome bello."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Gino, sei un coglione."
         },
         {
           "speaker": "Gino",
-          "text": "Lu tavulu de la briscula è sempre apertu. E lu caffè pe' tie ete aggratis. Pe' sempre. Cioè, pe' nu mese.",
-          "it": "Il tavolo della briscola è sempre aperto. E il caffè per te è gratis. Per sempre. Cioè, per un mese."
+          "text": "Lu sacciu. Ma suntu lu coglione tou. Lu caffè pe' tie ete aggratis. Pe' sempre. Cioè, pe' nu mese. Cioè, finu a giovedì.",
+          "it": "Lo so. Ma sono il tuo coglione. Il caffè per te è gratis. Per sempre. Cioè, per un mese. Cioè, fino a giovedì."
         }
       ]
     }

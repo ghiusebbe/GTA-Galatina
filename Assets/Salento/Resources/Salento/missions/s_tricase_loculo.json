@@ -38,7 +38,7 @@
       "lines": [
         {
           "speaker": "Za' Nunziata",
-          "text": "Vagnone, lu maritu meu, bonanima, pisava centucinquanta chili. E lu Comune à fattu li loculi de settanta centimetri!",
+          "text": "Vagnone, marìtuma, bonanima, pisava centucinquanta chili. E lu Comune à fattu li loculi de settanta centimetri!",
           "it": "Ragazzo, mio marito, buonanima, pesava centocinquanta chili. E il Comune ha fatto i loculi di settanta centimetri!"
         },
         {
@@ -49,6 +49,12 @@
         {
           "speaker": "Uccio",
           "text": "Una bara a dieta. Va bene. Non faccio domande."
+        },
+        {
+          "speaker": "Za' Nunziata",
+          "text": "Bravu. Puru iddhu nu facìa dumande. Mangiava.",
+          "it": "Bravo. Neanche lui faceva domande. Mangiava.",
+          "nota": "Asciutta, nessun sorriso"
         }
       ]
     },
@@ -74,8 +80,7 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Signore, mi scusi per le buche. Il Comune fa i loculi stretti e le strade piene di buche.",
-          "nota": "Parla alla cassa, con rispetto"
+          "text": "Signore, mi scusi per le buche. Il Comune fa i loculi stretti e le buche larghe. Almeno è coerente."
         }
       ]
     },
@@ -109,9 +114,8 @@
       "lines": [
         {
           "speaker": "Mesciu Rocco",
-          "text": "Settanta centimetri? Lu Comune misura li loculi cu lu metru de li vivi. Dammi dieci minuti.",
-          "it": "Settanta centimetri? Il Comune misura i loculi col metro dei vivi. Dammi dieci minuti.",
-          "nota": "Scuote la testa"
+          "text": "Settanta centimetri? Lu Comune misura li loculi cu lu metru de li vivi. Dàmme dieci minuti.",
+          "it": "Settanta centimetri? Il Comune misura i loculi col metro dei vivi. Dammi dieci minuti."
         },
         {
           "speaker": "Mesciu Rocco",
@@ -121,6 +125,11 @@
         {
           "speaker": "Uccio",
           "text": "Speriamo che nessuno gli dica che è stretta."
+        },
+        {
+          "speaker": "Mesciu Rocco",
+          "text": "Iddhu nu se lamenta cchiùi. La mujere sì.",
+          "it": "Lui non si lamenta più. La moglie sì."
         }
       ]
     },
@@ -148,11 +157,16 @@
         {
           "speaker": "Za' Nunziata",
           "text": "Trasìu! Comu nu guantu! Diu te lu paca, fiju.",
-          "it": "È entrato! Come un guanto! Dio te lo renda, figlio."
+          "it": "È entrato! Come un guanto! Dio te lo paghi, figlio."
         },
         {
           "speaker": "Uccio",
           "text": "Prego, signora. Le mie condoglianze. E i miei complimenti al falegname."
+        },
+        {
+          "speaker": "Za' Nunziata",
+          "text": "Li cumplimenti dalli a lu Comune. Ca la prossima fiata li fazzu iu, li loculi.",
+          "it": "I complimenti dalli al Comune. Che la prossima volta i loculi li faccio io."
         }
       ]
     }

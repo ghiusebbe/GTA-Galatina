@@ -129,7 +129,10 @@ Confermati dall'utente (Galatina):
 - **chiodo** *chiou*: "siccu comu nu chiou" va bene a Galatina
 - **vogliono** *òlenu*
 - **benedire**, congiuntivo: "cu te benadicanu"
-- **tuo padre**: *sìrata* (non *tàtuta*)
+- **parenti col possessivo attaccato** (confermato dall'utente, dic 2026; Rohlfs `ga` = Galatina): **-ma** "mio/mia", **-ta** "tuo/tua", **-sa** "suo/sua". Vale per tutti i parenti; non scrivere *lu patre tou*, *lu ziu tou*, *me sire*, *lu maritu meu*:
+  - padre: *sìrama* "mio padre", *sìrata* "tuo padre", *sìrasa* "suo padre" (non *tàtuta*); con un nome si dice *lu sire de Scrascia*
+  - zio: *zìuma*, *zìuta*, *zìusa*; fratello: *fràtuma*, *fràtuta*; marito: *marìtuma*, *marìtuta*, *marìtusa*; moglie: *mujèrama* (Galatina); figlio: *fìjuma*
+  - **madre, eccezione** (confermato dall'utente, dic 2026): a Galatina *màtrima* "mia madre", **màmmata** "tua madre", **màmmasa** "sua madre"; nel basso Salento *màuma* o *mama* "mia madre". Rohlfs dà *màmmata* anche a Lecce; non usare *màtrita* (Sogliano) né *mamma toa*
 - **pagare** *pacare*: "cu nu pacu" ("se non pago"), "comu se paca"
 - confermati anche: *se scioca a briscula*, *stìa priparandu*, *me chiùdene*, *prufessionista / ingegneri*
 - **correre** *fuscire*: "Fusci!", "Ma fusci." — non *curri* (dic 2026)
@@ -151,7 +154,8 @@ Forme entrate nelle missioni con la revisione del dialetto (dic 2026), da riusar
 - "aspettare" non è *aspettare*: *spettare*.
 - *àttere* è **picchiare**: "àttime" = "picchiami". Per "battimi (in gara)" usa *vinci tie*.
 - niente *sennò*: per "altrimenti" usa *ci nu / ci noni / casenò* (Rohlfs Vol. 3) o *auramente* (Garrisi/Rohlfs).
-- italianismi già corretti, da non rimettere: *sunu* (→ *suntu*), *cchiù* a Galatina (→ *cchiùi*), *pesce* (→ *pisce*), *soldi* (→ *sordi*), *scappare* (→ *fuscire*), *odora* (→ *sape de*), *vende* (→ *inde*), *arriva* (→ *rria*), *parlare* (→ *cuntare*), *comincia* (→ *ncigna*), *sali* (→ *nchiana*), *oggi* (→ *osci*), *favore* (→ *piacìre*), *Porto Selvaggio* (→ *Portu Sarvaggiu*), *terracotta* (→ *crita*).
+- italianismi già corretti, da non rimettere: *sunu* (→ *suntu*), *cchiù* a Galatina (→ *cchiùi*), *pesce* (→ *pisce*), *soldi* (→ *sordi*), *scappare* (→ *fuscire*), *odora* (→ *sape de*), *vende* (→ *inde*), *arriva* (→ *rria*), *parlare* (→ *cuntare*), *comincia* (→ *ncigna*), *sali* (→ *nchiana*), *oggi* (→ *osci*), *favore* (→ *piacìre*), *Porto Selvaggio* (→ *Portu Sarvaggiu*), *terracotta* (→ *crita*), *vomitare* (→ *fummacare*: «fùmmacanu», confermato dall'utente per Galatina; Rohlfs: fommacare L 28, fummacare gp), *ballare* (→ *abballare*), *bruciare* (→ *àrdere*/*abbrusciare*), *cacciare via* (→ *mminare fore*), *contro* (→ *contru*), *serata* (→ *sirata*), *cartolina* (→ *cartulina*), *oro* (→ *oru*), *due* (→ *doi*), *la parlata* (→ *cunta comu...*).
+- controllo rapido: in una battuta dialettale una parola che finisce in **-o** è quasi sempre un italianismo (il dialetto chiude in **-u**: *decoru*, *contru*, *oru*); eccezioni: *no*, *mo'*, nomi propri, parole tra «virgolette» citate in italiano.
 - niente *caudu*: "caldo" è *cautu / cauti* (a Leuca/Galatone Rohlfs attesta anche *còtu*).
 
 ## Regole per le battute

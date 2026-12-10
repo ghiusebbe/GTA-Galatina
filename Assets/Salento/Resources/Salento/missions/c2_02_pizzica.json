@@ -43,11 +43,11 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Dodici tarantate. Cinquanta euro e il pranzo."
+          "text": "Dodici tarantate. Cinquanta euro e il pranzo. Tre sono Erasmus di Valencia."
         },
         {
           "speaker": "Uccio",
-          "text": "Due sono Erasmus di Valencia. Una mi ha chiesto se il ragno è compreso nel prezzo."
+          "text": "Una mi ha chiesto se il ragno lo danno loro o se deve portarselo da casa."
         },
         {
           "speaker": "Ninetta",
@@ -55,12 +55,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Se può ballare con le cuffiette."
+          "text": "Vuole ballare con le cuffiette. Ascolta reggaeton."
         },
         {
           "speaker": "Ninetta",
-          "text": "La pizzica è nata per curare un veleno. Stasera la vendono in prima serata, tra due pubblicità di materassi.",
-          "nota": "Amara, senza fermarsi"
+          "text": "La pizzica è nata per curare un veleno. Stasera la vendono in prima serata, tra due pubblicità di materassi. Che schifo.",
+          "nota": "Amara"
         },
         {
           "speaker": "Ninetta",
@@ -68,11 +68,11 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E come glielo prendo?"
+          "text": "Perché lo chiamano Scarpone?"
         },
         {
           "speaker": "Ninetta",
-          "text": "Sei del giro. Vai a salutarlo. Poi improvvisa."
+          "text": "Guardagli i piedi e lo capisci."
         }
       ]
     },
@@ -106,14 +106,14 @@
       "lines": [
         {
           "speaker": "Lu Scarpone",
-          "text": "Ohu! Lu turinese de la diretta! Ce te serve? Na preferenza, nu pienu.",
-          "it": "Ehi! Il torinese della diretta! Che ti serve? Una preferenza, un pieno.",
-          "nota": "Da imbonitore, braccia larghe"
+          "text": "Ohu! Lu turinese de la diretta! Mena quai, ca te fazzu n'offerta.",
+          "it": "Ehi! Il torinese della diretta! Vieni qua, che ti faccio un'offerta.",
+          "nota": "Da imbonitore"
         },
         {
           "speaker": "Lu Scarpone",
-          "text": "Doi preferenze: pienu e lavaggiu. Tre: te portu puru la bombola a casa.",
-          "it": "Due preferenze: pieno e lavaggio. Tre: ti porto anche la bombola a casa."
+          "text": "Na preferenza: nu pienu. Doi preferenze: pienu e lavaggiu. Tre: te portu la bombola a casa e te la ttaccu puru.",
+          "it": "Una preferenza: un pieno. Due preferenze: pieno e lavaggio. Tre: ti porto la bombola a casa e te la attacco pure."
         },
         {
           "speaker": "Uccio",
@@ -121,13 +121,13 @@
         },
         {
           "speaker": "Lu Scarpone",
-          "text": "Quistu? Ete la Bibbia, carusu. Ci nu stae quai intra, nu vota.",
-          "it": "Questo? È la Bibbia, ragazzo. Chi non sta qui dentro, non vota."
+          "text": "Quistu? Ete la Bibbia de lu paese, carusu. Ci nu stae quai intra, nu vota. E ci nu vota, nu mangia.",
+          "it": "Questo? È la Bibbia del paese, ragazzo. Chi non sta qui dentro non vota. E chi non vota non mangia."
         },
         {
           "speaker": "Lu Scarpone",
-          "text": "...Ma tie pecché lu sta guardi?",
-          "it": "...Ma tu perché lo stai guardando?",
+          "text": "...Ma tie pecché lu sta guardi? Ce sinti, de la Finanza?",
+          "it": "...Ma tu perché lo stai guardando? Cosa sei, della Finanza?",
           "nota": "Sospettoso di colpo"
         },
         {
@@ -136,8 +136,8 @@
         },
         {
           "speaker": "Lu Scarpone",
-          "text": "La calligrafia. Lu turinese. Carusi! Cquài! Quistu face troppe dumande!",
-          "it": "La calligrafia. Il torinese. Ragazzi! Qua! Questo fa troppe domande!",
+          "text": "La calligrafia. Carusi! Cquài! Quistu tene la faccia de nu sbirru e cunta comu nu milanese!",
+          "it": "La calligrafia. Ragazzi! Qua! Questo ha la faccia da sbirro e la parlata da milanese!",
           "nota": "Urla, indietreggia"
         }
       ]
@@ -205,8 +205,8 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Trecentoquaranta nomi. Mezzo consiglio comunale. Due sagrestani. Un vigile.",
-          "nota": "Sfoglia, incredula e divertita"
+          "text": "Trecentoquaranta nomi. Mezzo consiglio comunale. Due sagrestani. Un vigile. E uno che ha venduto il voto per una ruota di scorta.",
+          "nota": "Sfoglia, incredula"
         },
         {
           "speaker": "Ninetta",
@@ -214,11 +214,11 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zia Filomena? Per un pieno? Non ha nemmeno la macchina!"
+          "text": "Zia Filomena?! Per un pieno? Non ha neanche la patente!"
         },
         {
           "speaker": "Ninetta",
-          "text": "Per una bombola del gas. A novembre fa freddo."
+          "text": "Per una bombola del gas."
         },
         {
           "speaker": "Uccio",
@@ -234,7 +234,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Ecco."
+          "text": "Tua zia ha dei gusti di merda."
         }
       ]
     }

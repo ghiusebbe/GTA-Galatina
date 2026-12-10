@@ -33,14 +33,13 @@
       "lines": [
         {
           "speaker": "Barista Gino",
-          "text": "Uccio! Sta face nu cautu ca se squaja puru la petra leccese!",
-          "it": "Uccio! Fa un caldo che si scioglie pure la pietra leccese!",
-          "nota": "Sudato, sventola un vassoio"
+          "text": "Uccio! Sta face nu cautu ca se squaja puru la petra leccese! E iu sutta le ascelle.",
+          "it": "Uccio! Fa un caldo che si scioglie pure la pietra leccese! E io sotto le ascelle."
         },
         {
           "speaker": "Barista Gino",
-          "text": "Tre bar: ghiacciu e latte de mandorla. Ci rrivi tardi, invece de caffè in ghiacciu porti brodu.",
-          "it": "Tre bar: ghiaccio e latte di mandorla. Se arrivi tardi, invece del caffè in ghiaccio porti brodo."
+          "text": "Tre bar: ghiacciu e latte de mandorla. Ci rrivi tardi, invece de caffè in ghiacciu porti brodu. E lu brodu a agostu lu bìvenu sulu li milanesi.",
+          "it": "Tre bar: ghiaccio e latte di mandorla. Se arrivi tardi, invece del caffè in ghiaccio porti brodo. E il brodo ad agosto lo bevono solo i milanesi."
         },
         {
           "speaker": "Uccio",
@@ -48,8 +47,8 @@
         },
         {
           "speaker": "Barista Gino",
-          "text": "Pecché suntu amici. E pecché me pàcanu. Soprattuttu pecché me pàcanu. Mena!",
-          "it": "Perché sono amici. E perché mi pagano. Soprattutto perché mi pagano. Vai!"
+          "text": "Pecché suntu amici. E pecché me pàcanu. Soprattuttu pecché me pàcanu. Mena, fusci!",
+          "it": "Perché sono amici. E perché mi pagano. Soprattutto perché mi pagano. Dai, corri!"
         }
       ]
     },
@@ -125,17 +124,17 @@
       "lines": [
         {
           "speaker": "Barista Gino (al telefono)",
-          "text": "Arrivatu tuttu? Lu ghiacciu è sanu?",
+          "text": "Rrivatu tuttu? Lu ghiacciu è sanu?",
           "it": "Arrivato tutto? Il ghiaccio è intero?"
         },
         {
           "speaker": "Uccio",
-          "text": "Mezzo ghiaccio. L'altro mezzo è sulla mia maglietta."
+          "text": "Mezzo ghiaccio. L'altro mezzo è nelle mie mutande. Ho preso una curva brusca."
         },
         {
           "speaker": "Barista Gino (al telefono)",
-          "text": "Va bonu. Ete rinfrescante.",
-          "it": "Va bene. È rinfrescante."
+          "text": "Va bonu. Armenu tie te sinti frescu.",
+          "it": "Va bene. Almeno tu ti senti fresco."
         }
       ]
     }

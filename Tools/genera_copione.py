@@ -29,6 +29,7 @@ VOCE = {
     "La sposa": ("Italiano da influencer", "Sempre in diretta, eccitata anche dalle disgrazie"),
     "Il corriere": ("Gallipoli / Nardò", "Spaccone, sgasa e sfotte"),
     "Radio Norma": ("Italiano (speaker notturno)", "Voce impastata, battute da radio di notte"),
+    "Lo sposo": ("Italiano", "Disperato, ignorato"),
     "Lu Scarpone": ("Lecce", "Sbrigativo, sospettoso"),
     "Uomo di Scrascia": ("Lecce", "Strafottente"),
     "Avv. Carrozzo": ("Lecce, registro alto", "Altezzoso, poi panico"),
@@ -132,7 +133,9 @@ def main():
     altri = sum(n for sp, n in count.items() if sp not in VOCE)
     cast.append(f"| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | {altri} | Ognuno col dialetto del suo paese | Vedi colonna zona |")
 
-    head = f"""# Copione di doppiaggio — *Lu Mussu te la Taranta*
+    head = f"""# Copione di doppiaggio — *Lu Mussu te la Taranta* (BOZZA TEMPORANEA)
+
+> ⚠️ Versione provvisoria: battute e dialetto ancora da rivedere, non registrare.
 
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 

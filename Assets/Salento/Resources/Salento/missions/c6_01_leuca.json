@@ -32,19 +32,19 @@
         },
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "L'ha mandato alle redazioni. Due pagine. Si intitola «Il Salento che ho amato»."
+          "text": "L'ha mandato alle redazioni. Due pagine. «Il Salento che ho amato». Quattro errori di grammatica e nessun nome."
         },
         {
           "speaker": "Uccio",
-          "text": "Lo leggo dopo."
+          "text": "Due pagine e un elicottero. Io quando sono scappato da Torino avevo una Pandora a noleggio."
         },
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "Io l'ho letto. Quattro errori di grammatica e nessun nome."
+          "text": "Uccio. Non fare cazzate."
         },
         {
           "speaker": "Uccio",
-          "text": "Due pagine e un elicottero. Io quando sono andato via da Torino avevo una Pandora a noleggio."
+          "text": "Faccio solo cazzate da quando sono tornato. Perché smettere adesso?"
         }
       ]
     },
@@ -145,7 +145,11 @@
           "speaker": "Ottavio Scrascia",
           "text": "Tie a Turinu ce ài fattu? Call center. Pe' na ditta ca mo' sta in Albania. Ieu almenu li sordi li tegnu quai.",
           "it": "Tu a Torino cos'hai fatto? Call center. Per una ditta che adesso sta in Albania. Io almeno i soldi li tengo qui.",
-          "nota": "Sale di tono, per la prima volta"
+          "nota": "Sale di tono"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "In Svizzera, li tieni. Ma va bene."
         },
         {
           "speaker": "Uccio",
@@ -158,7 +162,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "No. Me l'ha detta mia nonna. In dialetto suonava meglio."
+          "text": "No. Me l'ha detta mia nonna. In dialetto c'era pure una parolaccia."
         },
         {
           "speaker": "Ottavio Scrascia",
@@ -217,7 +221,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Li ha presi caldi."
+          "text": "Li ha presi caldi. Due."
         }
       ]
     }

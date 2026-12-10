@@ -45,7 +45,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Marra? Quello che mi ha chiamato «bandito di paese»?"
+          "text": "Marra? Quello che mi ha chiamato «bandito di paese»? Lasciamolo lì un'oretta, gli fa bene."
         },
         {
           "speaker": "Maresciallo Greco",
@@ -123,7 +123,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ingegnere, il bandito di paese la saluta. Cammini."
+          "text": "Ingegnere, il bandito di paese la saluta. Cammini. E si allacci la giacca, che le trema."
         }
       ]
     },
@@ -161,12 +161,21 @@
         {
           "speaker": "Maresciallo Greco",
           "text": "Ecculu quai. Ingegneri, stasira dormi a lu sicuru, e crai matina cunti cu lu giudice.",
-          "it": "Eccolo qua. Ingegnere, stasera dorme al sicuro, e domattina parla col giudice."
+          "it": "Eccolo qua. Ingegnere, stasera dormi al sicuro, e domattina parli col giudice."
         },
         {
           "speaker": "Maresciallo Greco",
           "text": "Uccio, cu la testimonianza de Marra Scrascia tene li giorni cuntati.",
           "it": "Uccio, con la testimonianza di Marra Scrascia ha i giorni contati."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E Marra?"
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Marra tene na cella. Senza vista mare.",
+          "it": "Marra ha una cella. Senza vista mare."
         }
       ]
     }

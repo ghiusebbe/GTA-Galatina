@@ -49,8 +49,8 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Terra, Uccio. Terra. Petre. Cose ca nu se mòvenu.",
-          "it": "Terra, Uccio. Terra. Pietre. Cose che non si muovono."
+          "text": "Terra, Uccio. Petre. Cose ca nu se mòvenu. Comu lu Comune de Galatina, prima ca lu scioglìanu.",
+          "it": "Terra, Uccio. Pietre. Cose che non si muovono. Come il Comune di Galatina, prima che lo sciogliessero."
         },
         {
           "speaker": "Uccio",
@@ -58,9 +58,9 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Pe' rispettu de la gente ca dorme. Ieu tegnu nu core, Uccio.",
-          "it": "Per rispetto della gente che dorme. Io ho un cuore, Uccio.",
-          "nota": "Al telefono. Quasi commosso da sé stesso"
+          "text": "Pe' rispettu de la gente ca dorme. Ieu tegnu nu core, Uccio. Malatu, ma lu tegnu.",
+          "it": "Per rispetto della gente che dorme. Io ho un cuore, Uccio. Malato, ma ce l'ho.",
+          "nota": "Al telefono. Commosso da sé stesso"
         }
       ]
     },
@@ -69,7 +69,7 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Materiale inerte. Alle quattro e mezza di notte."
+          "text": "Materiale inerte. Alle quattro e mezza di notte. E tu ci credi."
         },
         {
           "speaker": "Uccio",
@@ -85,12 +85,11 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Uccio."
+          "text": "Uccio. Sei scemo o ci fai?"
         },
         {
           "speaker": "Uccio",
-          "text": "Lo so.",
-          "nota": "Pausa. Lo sa"
+          "text": "Un po' e un po'. Dipende dall'orario."
         },
         {
           "speaker": "Ninetta",
@@ -102,7 +101,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Allora ti offro un caffè e chiedo scusa a Scrascia. In diretta."
+          "text": "Allora ti offro un caffè e chiedo scusa a Scrascia in diretta. Ma non è terra."
         }
       ]
     },
@@ -133,7 +132,7 @@
         },
         {
           "speaker": "Radio Norma",
-          "text": "Se sei sveglio a quest'ora, o sei fornaio, o stai facendo qualcosa che non devi."
+          "text": "Se sei sveglio a quest'ora, o sei fornaio, o stai facendo qualcosa che non devi. Ciao, fornaio."
         },
         {
           "speaker": "Uccio",
@@ -220,8 +219,8 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Fusti. Amianto, oli esausti, roba d'ospedale. Li interrano sotto il parco agrivoltaico.",
-          "nota": "Senza fiato, con la torcia"
+          "text": "Fusti. Amianto, oli esausti, roba d'ospedale. Li interrano sotto il parco solare. Figli di puttana.",
+          "nota": "Con la torcia, furiosa"
         },
         {
           "speaker": "Uccio",
@@ -237,7 +236,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Benvenuto dalla parte sbagliata. Si sta stretti, ma si respira."
+          "text": "Benvenuto dalla parte sbagliata. Si sta stretti, ma si respira. Più o meno: qui c'è l'amianto."
         },
         {
           "speaker": "Uccio",
@@ -249,8 +248,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Avevi ragione. Mi sarebbe piaciuto avere torto.",
-          "nota": "Piano, stanco"
+          "text": "Avevi ragione. E a me non piace."
         }
       ]
     }
