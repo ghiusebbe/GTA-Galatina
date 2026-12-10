@@ -361,14 +361,6 @@ def draw_murata(img, cx, y0, y1, hw):
     mult_rect(img, cx - hw, y0, cx + hw, y0 + int((y1 - y0) * 0.45), 1.15)        # rappezzo d'intonaco in basso
 
 
-def _arco_mask(H, W, cx, y0, y_imp, rx, ry):
-    """Vano ad arco: rettangolo da y0 a y_imp e mezzo ellisse sopra (y cresce verso l'alto)."""
-    yy, xx = np.mgrid[0:H, 0:W]
-    rett = (np.abs(xx - cx) <= rx) & (yy >= y0) & (yy < y_imp)
-    arco = (((xx - cx) / max(rx, 1)) ** 2 + ((yy - y_imp) / max(ry, 1)) ** 2 <= 1) & (yy >= y_imp)
-    return rett | arco
-
-
 SANTI = ("madonna", "paolo", "antonio", "cuore")
 SORGENTI_EDICOLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sorgenti", "edicole")
 _IMMAGINI = {}
@@ -396,64 +388,31 @@ def _riduci(a, h, w):
     return s_ / np.maximum(n, 1)[..., None]
 
 
-def _santo(img, cx, yb, hw, ht, santo, ceramica=False, vetro=False, arco=True):
-    """Immagine sacra dentro la nicchia ad arco (larga 2hw, alta ht dal fondo yb): dipinti veri di pubblico dominio
-    (Madonna orante da Quentin Massys, Sacro Cuore di Pompeo Batoni, Sant'Antonio di Murillo, San Paolo),
-    vedi Tools/sorgenti/edicole/LEGGIMI.md. ceramica: maiolica bianca e blu (edicole barocche).
-    vetro: riflesso di una strada vera (Palermo, Poly Haven) sopra, più forte in una fascia diagonale."""
-    H, W, _ = img.shape
-    x0, y0 = int(cx - hw), int(yb)
-    w, h = int(2 * hw), int(min(ht, H - y0))
-    quadro = _riduci(_immagine("santo_" + santo), h, w)
-    if ceramica:
-        lum = quadro.mean(axis=2, keepdims=True)
-        lum = np.clip((lum - lum.min()) / max(1e-3, float(lum.max() - lum.min())), 0, 1)
-        quadro = np.array((0.16, 0.30, 0.62), np.float32) * (1 - lum) + np.array((0.96, 0.96, 0.93), np.float32) * lum
-    if vetro:
-        rifl = _riduci(_immagine("riflesso_vetro"), h, w)
-        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-        banda = np.exp(-((xx - yy * 0.6 - w * 0.1) / (w * 0.18)) ** 2)        # luce di sbieco sul vetro
-        a = (0.16 + 0.45 * banda)[..., None]
-        quadro = quadro * (1 - a) + rifl * a
-    m = (_arco_mask(H, W, cx, yb, yb + ht - hw, hw, hw)[y0:y0 + h, x0:x0 + w] if arco
-         else np.ones((h, w), bool))
-    sub = img[y0:y0 + h, x0:x0 + w]
-    sub[m] = quadro[m]
-    # ombra della nicchia: il quadro è incassato, l'arco fa ombra in alto e ai lati
-    ombra = np.ones((h, w), np.float32)
-    ombra[-6:] *= np.linspace(1.0, 0.6, 6)[:, None]
-    ombra[:, :3] *= 0.75
-    sub[m] *= ombra[m][:, None]
-
-
 def pannelli_edicole():
-    """Quadri delle edicole votive (modelli 3D edicola_* di Tools/modelli/kit_facciate.py): per ogni santo
-    la versione dietro il vetro (col riflesso di una strada vera), senza vetro (teca aperta) e in maiolica
-    (edicole barocche); più la toppa di calce bianca con l'orlo irregolare (trasparente fuori)."""
+    """Quadri delle edicole votive (modelli di Tools/modelli/edicole.py), 128x176 px:
+    <santo>_stampa   - santino stampato e invecchiato dal sole (meno saturo, ingiallito, bordi scuri),
+                       con un velo del riflesso di una strada vera (vetro della teca)
+    <santo>_maiolica - lo stesso soggetto in maiolica bianca e blu (edicole barocche)."""
     import os as _os
-    cartella = _os.path.join(OUT, "edicole")
-    _os.makedirs(cartella, exist_ok=True)
-    w, h = 128, 200                                  # 2hw x (h + hw) delle nicchie, in proporzione
+    _os.makedirs(_os.path.join(OUT, "edicole"), exist_ok=True)
+    w, h = 128, 176
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    vignetta = 1 - 0.35 * (((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2) ** 1.5
     for santo in SANTI:
-        for var in ("vetro", "nudo", "ceramica"):
-            img = np.zeros((h, w, 3), np.float32)
-            _santo(img, w / 2, 0, w / 2, h, santo, ceramica=var == "ceramica", vetro=var == "vetro", arco=False)
-            save_png(img, _os.path.join("edicole", f"{santo}_{var}.png"))
-    rng = np.random.default_rng(5)
-    H = W = 256
-    calce = load_base("intonaco_calce", H, W)
-    calce = calce if calce is not None else np.full((H, W, 3), 0.93, np.float32)
-    calce = np.clip(calce / calce.reshape(-1, 3).mean(axis=0) * np.array((0.94, 0.93, 0.90), np.float32), 0, 1)
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    bordo = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy))
-    alfa = (bordo > 14 + (frattale(H, W, rng, 12, 4, 0.6) - 0.5) * 40).astype(np.float32)
-    rgba = np.concatenate([calce, alfa[..., None]], axis=2)
-    im = bpy.data.images.new("toppa", W, H, alpha=True)
-    im.pixels[:] = rgba.ravel()
-    im.file_format = "PNG"
-    im.filepath_raw = _os.path.join(cartella, "toppa.png")
-    im.save()
-    bpy.data.images.remove(im)
+        q = _riduci(_immagine("santo_" + santo), h, w)
+        grigio = q.mean(axis=2, keepdims=True)
+        stampa = grigio + (q - grigio) * 0.72                                   # colori sbiaditi dal sole
+        stampa = stampa * np.array((1.0, 0.95, 0.82), np.float32) + 0.04         # carta ingiallita
+        stampa *= np.clip(vignetta, 0.55, 1)[..., None]
+        rifl = _riduci(_immagine("riflesso_vetro"), h, w)
+        banda = np.exp(-((xx - yy * 0.55 - w * 0.05) / (w * 0.22)) ** 2)
+        a = (0.07 + 0.22 * banda)[..., None]
+        save_png(np.clip(stampa * (1 - a) + rifl * a, 0, 1), _os.path.join("edicole", f"{santo}_stampa.png"))
+        lum = np.clip((grigio - grigio.min()) / max(1e-3, float(grigio.max() - grigio.min())), 0, 1)
+        lum = lum ** 0.8
+        maiolica = np.array((0.14, 0.27, 0.58), np.float32) * (1 - lum) + np.array((0.95, 0.94, 0.89), np.float32) * lum
+        save_png(maiolica * (0.97 + 0.03 * frattale(h, w, np.random.default_rng(3), 8, 3, 0.5))[..., None],
+                 _os.path.join("edicole", f"{santo}_maiolica.png"))
 
 
 def draw_cavi(img, rng, y):
