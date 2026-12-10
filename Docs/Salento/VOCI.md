@@ -1,0 +1,95 @@
+# Voci dei personaggi
+
+Come parla ogni personaggio, per scrivere dialoghi umani e coerenti. Vale per missioni, radio, battute di strada.
+Il dialetto di ognuno segue la skill **salento-dialetto**; qui c'è il *carattere* della voce.
+
+## Regole generali
+
+1. **Niente spiegoni.** I personaggi non si dicono cose che sanno già. Le informazioni per il giocatore vanno negli
+   obiettivi, nel riassunto del diario, nella radio, o le capisce da solo dalla scena dopo.
+2. **Sottotesto.** La gente non dice quello che prova: lo zio cambia discorso, la nonna racconta altro, Ninu ride.
+   La battuta migliore è spesso quella che risponde a una domanda diversa.
+3. **Battute corte.** Una frase, spesso mezza. Puntini, «ca?», «e allora?», domande lasciate senza risposta.
+4. **Una battuta a effetto per scena, al massimo.** E non sempre di Uccio.
+5. **Dettagli inutili e veri.** La crema che si fredda, il cliente delle sette e mezza, «l'altro Uccio».
+   Sono quelli che fanno sembrare vero un posto.
+6. **Ognuno vuole qualcosa** anche in una scena di tre righe. Se un personaggio non vuole niente, non deve parlare.
+7. **Prova finale:** leggi ad alta voce. Se non la diresti al bar, si riscrive.
+
+## Personaggi
+
+### Uccio
+- **Vuole**: non farsi fregare un'altra volta; in fondo, un posto dove stare.
+- **Evita**: dire che ha paura di restare, e che a Torino era solo.
+- **Come parla**: italiano "di Torino", asciutto. Ironico quando è a disagio. Quando è sincero o arrabbiato
+  gli scappa il dialetto (*«Ziu...»*). Fa domande corte e insiste: «Zio. Il pallone?»
+- **Mai**: discorsi, morali, battute in serie.
+
+### Zio Cosimo
+- **Vuole**: che nessuno si preoccupi per lui; che il nipote mangi.
+- **Evita**: parlare di soldi, di debiti, di Scrascia. Ammettere che ha paura.
+- **Come parla**: «Nienti, nienti». Minimizza, cambia discorso offrendo da mangiare, si attacca ai dettagli pratici
+  (la crema, il forno, l'orario). Si contraddice: «Va' chianu. Ma curri.»
+- **Tic**: il cibo come risposta a tutto.
+
+### Nonna Tetta
+- **Vuole**: che Uccio resti, senza mai chiederglielo.
+- **Evita**: le domande dirette, a cui risponde raccontando altro.
+- **Come parla**: lenta, ordini brevi (*«Assèttate.» «Mangia.»*), ricordi che sembrano divagazioni e sono la risposta.
+  Ha la memoria di tutti: nasi, parentele, chi era il nonno di chi.
+
+### Gino "Lu Barista"
+- **Vuole**: compagnia, una partita a carte, non pensare ai debiti.
+- **Come parla**: forte, ripete i nomi allungandoli (*«Uccioooo!»*), fa domande e si risponde da solo.
+  Sotto la caciara, ogni tanto una frase vera detta di passaggio («Nu lu sape mai nisciunu»).
+
+### Padre Vito
+- **Vuole**: proteggere la parrocchia e la sua gente, senza esporsi troppo.
+- **Come parla**: italiano colto, ironia secca, prudenza («Io non ti ho detto niente, eh»). Si ricorda delle
+  marachelle di tutti. Non fa prediche: quando parla di San Paolo o delle tarantate lo fa con rispetto e semplicità.
+
+### Ninetta
+- **Vuole**: la notizia, ma anche che qualcuno, almeno una volta, stia dalla sua parte.
+- **Come parla**: italiano veloce, da radio, frasi a raffica; una parola di griko quando si emoziona.
+  Pratica, impaziente, odia i giri di parole. Non è mai simpatica per forza.
+
+### Mesciu Ninu
+- **Vuole**: chiudere i conti col passato prima di morire.
+- **Come parla**: pochissimo. Frasi di tre parole, pause, ride delle cose gravi. Gallipolino.
+  Quando racconta del padre di Uccio, parla del mare e non del padre.
+
+### Ottavio Scrascia
+- **Vuole**: essere amato. Il potere gli serve per quello.
+- **Come parla**: leccese, cortese, caldo, mai una minaccia diretta: favori, gentilezze, «nu te preoccupare».
+  Sa sempre una cosa che tu non sai, e te la fa capire con mezza frase («Ah. Nu te l'à dittu.»).
+- **Mai**: urlare. Quando è pericoloso parla più piano.
+
+### Lu Scarpone e gli esattori
+- **Vogliono**: i soldi, senza fatica.
+- **Come parlano**: leccese, falsa educazione («Bonasira, tuttu a postu?»), commenti sulla vetrina rotta come
+  se parlassero del tempo. Diventano volgari solo quando perdono la pazienza.
+
+## Animazioni che servono ai dialoghi
+
+Oggi i personaggi stanno fermi mentre parlano. Quando ci saranno le clip, si collegano alle battute con un campo
+`anim` (da aggiungere a `DialogueLine`, insieme a `tag` per dire quale personaggio la fa).
+
+| Già presenti | Dove |
+|---|---|
+| parlare in piedi, parlare seduto, seduto, interagire, raccogliere, spingere, colpito, morte | `Personaggi/Clip` |
+| salutare con la mano, indicare, festeggiare, fare il tifo, spingere, sedersi | `Persone/Clip` (folla) |
+
+| Mancano (in ordine di utilità) | Per cosa |
+|---|---|
+| telefonare (telefono all'orecchio, in piedi e in auto) | Scrascia, lo zio e Ninetta parlano spesso al telefono |
+| abbracciare (due personaggi) | lo zio che accoglie Uccio, la festa finale |
+| scrollare le spalle / mani aperte | «Nienti, nienti», Uccio ironico |
+| gesticolare parlando (mano a carciofo, mani che si muovono) | il parlato salentino, quasi tutte le battute |
+| scuotere la testa / annuire | risposte senza parole |
+| porgere un oggetto | il pasticciotto, il registro, il quaderno, il libro |
+| mani nei capelli / disperazione | lo zio davanti alla vetrina, Don Totò |
+| ridere | Mesciu Ninu, Gino |
+| asciugarsi gli occhi | nonna Tetta, la festa finale |
+| fumare / accendersi una sigaretta | Mesciu Ninu, gli esattori che aspettano |
+| braccia conserte / appoggiato al muro | esattori, Lu Scarpone, Ninetta che aspetta |
+| indicare (sui personaggi, non solo sulla folla) | «Guarda dietro di te», gli esattori |

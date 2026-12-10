@@ -12,7 +12,7 @@
   "requires": [
     "c1_01_lu_ritornu"
   ],
-  "summary": "Consegna a tempo in motorino: i pasticciotti al Bar Sport, poi da nonna Tetta, che ha visto ballare le ultime tarantate e ha una teoria sul veleno di oggi.",
+  "summary": "Le consegne del mattino in motorino: il Bar Sport, poi nonna Tetta. In tempo, perché la crema non aspetta.",
   "steps": [
     {
       "type": "setHour",
@@ -39,13 +39,22 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Li pasticciotti se mangianu cauti. Prima a lu Bar Sport, poi a casa de la nonna.",
-          "it": "I pasticciotti si mangiano caldi. Prima al Bar Sport, poi a casa della nonna."
+          "text": "Ete tardu. Quisti a lu Bar Sport, quisti a la nonna.",
+          "it": "È tardi. Questi al Bar Sport, questi alla nonna."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Zio, sono le sette."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Curri, ca la crema nu spetta!",
-          "it": "Corri, che la crema non aspetta!"
+          "text": "Appuntu. Lu cliente de le sette e menza è già nervosu.",
+          "it": "Appunto. Il cliente delle sette e mezza è già nervoso."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "E va chianu cu lu motorinu. Ma curri.",
+          "it": "E vai piano col motorino. Ma corri."
         }
       ]
     },
@@ -101,14 +110,28 @@
       "lines": [
         {
           "speaker": "Gino",
-          "text": "Uccio! Allora è veru ca sinti turnatu. Cerchi fatìa? Quai la fatìa la dae sulu Scrascia: luminarie, lidi, feste. Tuttu sou.",
-          "it": "Uccio! Allora è vero che sei tornato. Cerchi lavoro? Qui il lavoro lo dà solo Scrascia: luminarie, lidi, feste. Tutto suo."
+          "text": "Uccioooo! Nu ce crisciu! Lu turinese!",
+          "it": "Uccio! Non ci credo! Il torinese!"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Quantu stai? Na simana? Tutti dìcenu na simana.",
+          "it": "Quanto resti? Una settimana? Tutti dicono una settimana."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Non lo so ancora."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Eh. Nu lu sape mai nisciunu.",
+          "it": "Eh. Non lo sa mai nessuno."
         }
       ]
     },
     {
       "type": "deliver",
-      "text": "Ora vai da nonna Tetta",
+      "text": "Ora vai da nonna Tetta, prima che la crema si freddi",
       "poi": "galatina_casa_nonna",
       "radius": 6,
       "offset": {
@@ -140,22 +163,40 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio, beddhu de la nonna. Quannu era piccinna, a la cappella de San Paulu purtavanu le tarantate. Iu l'aggiu viste ballare.",
-          "it": "Uccio, bello della nonna. Quando ero piccola, alla cappella di San Paolo portavano le tarantate. Io le ho viste ballare."
+          "text": "Uccio! Fatte vidire... sì, sinti tu. Tieni lu nasu de sìrata.",
+          "it": "Uccio! Fatti vedere... sì, sei tu. Hai il naso di tuo padre."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nonna, i pasticciotti. Lo zio dice di mangiarli caldi."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Lu veleno nu lu purtavi sulu: lu paese ntieru ballava cu tie, finu a quannu passava.",
-          "it": "Il veleno non lo portavi da solo: il paese intero ballava con te, finché passava."
+          "text": "Lu ziu tou dice tante cose. Assèttate.",
+          "it": "Tuo zio dice tante cose. Siediti."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Moi ognunu balla sulu. E Scrascia vinde li biglietti.",
-          "it": "Ora ognuno balla da solo. E Scrascia vende i biglietti."
+          "text": "Quannu era piccinna, a San Paulu purtavanu le tarantate. Ballavanu tre giorni.",
+          "it": "Quando ero piccola, a San Paolo portavano le tarantate. Ballavano tre giorni."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "E nu ballavanu sule. Ballava tuttu lu paese cu iddhe.",
+          "it": "E non ballavano da sole. Ballava tutto il paese con loro."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nonna... perché me lo racconti?"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Pe' nienti. Mangia.",
+          "it": "Per niente. Mangia."
         }
       ]
     }
   ],
   "reward": 150,
-  "outro": "La nonna ha ragione su quasi tutto. Ma Uccio non ha nessuna intenzione di ballare."
+  "outro": "La nonna non ha chiesto a Uccio se resta. Gli ha raccontato delle tarantate, che è un altro modo di chiederlo."
 }

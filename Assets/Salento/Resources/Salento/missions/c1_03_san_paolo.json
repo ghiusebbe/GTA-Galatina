@@ -12,7 +12,7 @@
   "requires": [
     "c1_02b_gli_ulivi"
   ],
-  "summary": "Il registro delle terre della parrocchia è stato rubato e portato alla Masseria Li Ragni, il resort di Scrascia, dove stanotte si sposa un'influencer. Entra, prendilo e scappa.",
+  "summary": "Dalla parrocchia è sparito il registro delle terre. Padre Vito non accusa nessuno, ma sa dov'è: alla Masseria Li Ragni, dove stanotte si sposa un'influencer.",
   "steps": [
     {
       "type": "setHour",
@@ -39,25 +39,37 @@
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "Qui, fino agli anni Cinquanta, portavano le tarantate. Ballavano per giorni, poi bevevano l'acqua del pozzo e chiedevano la grazia a San Paolo."
+          "text": "Uccio De Paolis. L'ultima volta che ti ho visto qui avevi dieci anni e hai rotto un candelabro."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Era già rotto, padre."
         },
         {
           "speaker": "Padre Vito",
-          "text": "Scrascia mi ha chiesto di affittargli la cappella per una sfilata. «Tarantismo couture», la chiama. Gli ho detto di no."
+          "text": "Certo."
         },
         {
           "speaker": "Padre Vito",
-          "text": "Stanotte qualcuno ha rubato il registro delle terre della parrocchia: dentro ci sono i confini di mezza Galatina."
+          "text": "Hanno rubato il registro delle terre della parrocchia. Ci sono i confini di mezza Galatina. Anche i vostri."
         },
         {
           "speaker": "Padre Vito",
-          "text": "È alla Masseria Li Ragni. C'è un matrimonio: duecento invitati, tre droni e un fenicottero a noleggio."
+          "text": "La settimana scorsa Scrascia voleva la cappella per una sfilata. Gli ho detto di no. Due giorni dopo il registro è sparito. Sarò malizioso io."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E dove sarebbe?"
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "Alla Masseria Li Ragni. Stasera c'è un matrimonio. Io non ti ho detto niente, eh."
         }
       ]
     },
     {
       "type": "goto",
-      "text": "Raggiungi la Masseria Li Ragni (stanotte c'è un matrimonio vip)",
+      "text": "Raggiungi la Masseria Li Ragni (stanotte c'è un matrimonio)",
       "poi": "masseria_li_ragni",
       "radius": 18,
       "offset": {
@@ -155,29 +167,39 @@
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "Il registro! San Paolo ti benedica."
+          "text": "...Non ti chiedo come hai fatto."
         },
         {
           "speaker": "Uccio",
-          "text": "Padre, c'era un'influencer in diretta. Credo che adesso abbia due milioni di follower in più."
+          "text": "Meglio, padre."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Uccio De Paolis. Ài rovinatu nnu matrimoniu te centumila euro. Me piace.",
-          "it": "Uccio De Paolis. Hai rovinato un matrimonio da centomila euro. Mi piace."
+          "text": "Uccio De Paolis? Ottavio Scrascia. No, nu chiudire.",
+          "it": "Uccio De Paolis? Ottavio Scrascia. No, non chiudere."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Crai ieni a fatiare pe' mie, e lu debitu te zìuta lu scancellamu.",
-          "it": "Domani vieni a lavorare per me, e il debito di tuo zio lo cancelliamo."
+          "text": "Ài rovinatu nnu matrimoniu te centumila euro, e la sposa à fattu dò milioni de visualizzazioni. Me ài fattu nnu piacìre.",
+          "it": "Hai rovinato un matrimonio da centomila euro, e la sposa ha fatto due milioni di visualizzazioni. Mi hai fatto un favore."
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Crai passa te l'ufficiu. Parlamu de fatìa. E de lu debitu te zìuta.",
+          "it": "Domani passa dall'ufficio. Parliamo di lavoro. E del debito di tuo zio."
         },
         {
           "speaker": "Uccio",
-          "text": "...Quanto pagate?"
+          "text": "...Che debito?"
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Ah. Nu te l'à dittu.",
+          "it": "Ah. Non te l'ha detto."
         }
       ]
     }
   ],
   "reward": 400,
-  "outro": "Primo giorno di lavoro domani. Il datore di lavoro è l'uomo che ti ha rotto la vetrina."
+  "outro": "Domani Uccio ha un appuntamento di lavoro. E una domanda per lo zio."
 }
