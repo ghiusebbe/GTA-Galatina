@@ -87,11 +87,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -4,
-        "y": 2
+        "x": -3,
+        "y": 3
       },
-      "heading": 270,
-      "mustSurvive": false,
+      "heading": 90,
       "model": 44
     },
     {
@@ -100,33 +99,68 @@
         {
           "speaker": "Uccio",
           "text": "Zio. La sorpresa è la vetrina?",
-          "nota": "Fermo davanti al vetro rotto"
+          "nota": "Fermo davanti al vetro rotto",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "cammina",
+              "target": "Uccio"
+            }
+          ],
+          "mood": "boh"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Ce vetrina? Ah, quista. Nienti, nienti. Ventu.",
           "it": "Che vetrina? Ah, questa. Niente, niente. Vento.",
-          "nota": "Liquida la cosa con la mano"
+          "nota": "Liquida la cosa con la mano",
+          "mood": "boh"
         },
         {
           "speaker": "Uccio",
-          "text": "Il vento. Con un mattone dentro."
+          "text": "Il vento. Con un mattone dentro.",
+          "shot": "primo",
+          "actions": [
+            {
+              "who": "Uccio",
+              "act": "guarda",
+              "target": "cosimo"
+            }
+          ]
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Ventu forte. Quist'annu tira forte.",
           "it": "Vento forte. Quest'anno tira forte.",
-          "nota": "Guarda altrove"
+          "nota": "Guarda altrove",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "Fuma"
+            }
+          ],
+          "mood": "triste"
         },
         {
           "speaker": "Uccio",
-          "text": "Sì, ho visto. Tira pure i mattoni."
+          "text": "Sì, ho visto. Tira pure i mattoni.",
+          "mood": "boh"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Fatte vidire... Madonna, quantu si' sciupatu! A Turinu ce mangiati, la nebbia?",
           "it": "Fatti vedere... Madonna, quanto sei sciupato! A Torino cosa mangiate, la nebbia?",
-          "nota": "Lo afferra per le braccia, sincero"
+          "nota": "Lo afferra per le braccia, sincero",
+          "shot": "primo",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "cammina",
+              "target": "Uccio"
+            }
+          ],
+          "mood": "felice"
         },
         {
           "speaker": "Uccio",
@@ -135,18 +169,22 @@
         {
           "speaker": "Zio Cosimo",
           "text": "E mo'?",
-          "it": "E adesso?"
+          "it": "E adesso?",
+          "mood": "sorpreso"
         },
         {
           "speaker": "Uccio",
           "text": "Mo' l'hanno spostato in Albania. Pure il capo. Dice che si trova benissimo.",
-          "nota": "Ironico, ma gli brucia"
+          "nota": "Ironico, ma gli brucia",
+          "mood": "triste"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Visti? Se ne vannu tutti e stannu tutti bonu. Restamu nui, cu lu ventu.",
           "it": "Visto? Se ne vanno tutti e stanno tutti bene. Restiamo noi, col vento.",
-          "nota": "Ride, ma non è una battuta"
+          "nota": "Ride, ma non è una battuta",
+          "shot": "primo",
+          "mood": "felice"
         }
       ]
     },
@@ -158,11 +196,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -11,
-        "y": -4
+        "x": -17,
+        "y": -7
       },
-      "heading": 0,
-      "mustSurvive": false,
+      "heading": 45,
       "models": [
         124,
         125
@@ -175,46 +212,71 @@
           "speaker": "Esattore",
           "text": "Mesciu Cosimu! Bonasira. Uh, la vetrina. Ce peccatu.",
           "it": "Mastro Cosimo! Buonasera. Uh, la vetrina. Che peccato.",
-          "nota": "Gentilissimo, finto"
+          "nota": "Gentilissimo, finto",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "esattori",
+              "act": "cammina",
+              "target": "cosimo"
+            }
+          ],
+          "mood": "felice"
         },
         {
           "speaker": "Esattore",
           "text": "Lu ventu, eh? Brutta bestia lu ventu, quist'annu.",
-          "it": "Il vento, eh? Brutta bestia il vento, quest'anno."
+          "it": "Il vento, eh? Brutta bestia il vento, quest'anno.",
+          "mood": "boh"
         },
         {
           "speaker": "Esattore giovane",
           "text": "Allora... De Paolis Cosimo, pasticceria. Quota luminarie: duemila.",
           "it": "Allora... De Paolis Cosimo, pasticceria. Quota luminarie: duemila.",
-          "nota": "Legge dal telefono, annoiato, come un impiegato"
+          "nota": "Legge dal telefono, annoiato, come un impiegato",
+          "shot": "primo"
         },
         {
           "speaker": "Esattore giovane",
           "text": "Più la vetrina, ca quiddha la facimu nui... cioè, la rifacimu nui.",
           "it": "Più la vetrina, che quella l'abbiamo fatta noi... cioè, la rifacciamo noi.",
-          "nota": "Si accorge tardi di cosa ha detto"
+          "nota": "Si accorge tardi di cosa ha detto",
+          "mood": "sorpreso"
         },
         {
           "speaker": "Esattore",
           "text": "Chiudi lu telefonu, ca cunti troppu.",
           "it": "Chiudi il telefono, che parli troppo.",
-          "nota": "Senza girarsi"
+          "nota": "Senza girarsi",
+          "mood": "arrabbiato"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Simana ca ene. Ve lu giuru su la crema.",
           "it": "La settimana prossima. Ve lo giuro sulla crema.",
-          "nota": "Supplica, poi si vergogna"
+          "nota": "Supplica, poi si vergogna",
+          "shot": "primo",
+          "mood": "paura"
         },
         {
           "speaker": "Uccio",
-          "text": "Duemila euro per due lampadine?"
+          "text": "Duemila euro per due lampadine?",
+          "shot": "spalle",
+          "actions": [
+            {
+              "who": "Uccio",
+              "act": "cammina",
+              "target": "cosimo"
+            }
+          ],
+          "mood": "sorpreso"
         },
         {
           "speaker": "Esattore",
           "text": "Lampadine? Carusu, quiddha è arte. Ènenu de la Germania pe' le luminarie.",
           "it": "Lampadine? Ragazzo, quella è arte. Vengono dalla Germania per le luminarie.",
-          "nota": "Offeso, quasi sincero"
+          "nota": "Offeso, quasi sincero",
+          "mood": "disgusto"
         },
         {
           "speaker": "Esattore",
@@ -228,27 +290,40 @@
         {
           "speaker": "Esattore",
           "text": "Ah, lu Nord. Allora capisci de economia. Quistu è indottu.",
-          "it": "Ah, il Nord. Allora capisci di economia. Questo è indotto."
+          "it": "Ah, il Nord. Allora capisci di economia. Questo è indotto.",
+          "mood": "felice"
         },
         {
           "speaker": "Uccio",
-          "text": "A Torino lo chiamano estorsione. Ma lì fa freddo, sono pessimisti."
+          "text": "A Torino lo chiamano estorsione. Ma lì fa freddo, sono pessimisti.",
+          "mood": "boh"
         },
         {
           "speaker": "Esattore giovane",
           "text": "Cumpà, ma è veru ca a Turinu a la pizza ne mintenu l'ananas?",
           "it": "Compare, ma è vero che a Torino sulla pizza ci mettono l'ananas?",
-          "nota": "Curiosità genuina, fuori luogo"
+          "nota": "Curiosità genuina, fuori luogo",
+          "mood": "sorpreso"
         },
         {
           "speaker": "Uccio",
           "text": "No. Quello è... lascia stare.",
-          "nota": "Si arrende"
+          "nota": "Si arrende",
+          "mood": "boh"
         },
         {
           "speaker": "Uccio",
           "text": "Zio, entra dentro. Il negozio è chiuso. Pure per il vento.",
-          "nota": "Calmo. È il punto di non ritorno"
+          "nota": "Calmo. È il punto di non ritorno",
+          "shot": "primo",
+          "actions": [
+            {
+              "who": "Uccio",
+              "act": "guarda",
+              "target": "esattori"
+            }
+          ],
+          "mood": "arrabbiato"
         }
       ]
     },
@@ -257,28 +332,12 @@
       "weapon": 336
     },
     {
-      "type": "spawnPeds",
-      "tag": "esattori_ostili",
-      "poi": "galatina_pasticceria",
-      "models": [
-        124,
-        125
-      ],
-      "count": 2,
-      "behaviour": "hostile",
-      "weapon": -1,
-      "offset": {
-        "x": -11,
-        "y": -4
-      }
-    },
-    {
-      "type": "despawn",
+      "type": "attack",
       "tag": "esattori"
     },
     {
       "type": "killAll",
-      "tag": "esattori_ostili",
+      "tag": "esattori",
       "text": "Caccia gli esattori dalla piazza"
     },
     {
@@ -288,7 +347,16 @@
           "speaker": "Zio Cosimo",
           "text": "Uccio! Ma a Turinu ce faciai, lu call center o lu pugile?",
           "it": "Uccio! Ma a Torino che facevi, il call center o il pugile?",
-          "nota": "Senza fiato, metà paura metà orgoglio"
+          "nota": "Senza fiato, metà paura metà orgoglio",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "cosimo",
+              "act": "cammina",
+              "target": "Uccio"
+            }
+          ],
+          "mood": "sorpreso"
         },
         {
           "speaker": "Uccio",
@@ -297,17 +365,20 @@
         {
           "speaker": "Zio Cosimo",
           "text": "Mannaggia... mo' tòrnanu cu li cumpari.",
-          "it": "Mannaggia... adesso tornano con gli amici."
+          "it": "Mannaggia... adesso tornano con gli amici.",
+          "mood": "paura"
         },
         {
           "speaker": "Uccio",
-          "text": "Duemila euro, zio. E tu paghi?"
+          "text": "Duemila euro, zio. E tu paghi?",
+          "mood": "sorpreso"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Pàcanu tutti. Lu barbiere, lu farmacista, lu fiuraru. Puru lu prete, pe' le luci de la prucessione.",
           "it": "Pagano tutti. Il barbiere, il farmacista, il fioraio. Anche il prete, per le luci della processione.",
-          "nota": "Elenca come fosse normale"
+          "nota": "Elenca come fosse normale",
+          "mood": "boh"
         },
         {
           "speaker": "Uccio",
@@ -317,31 +388,51 @@
           "speaker": "Zio Cosimo",
           "text": "Lu vigile è lu cugnatu de unu de quiddhi.",
           "it": "Il vigile è il cognato di uno di quelli.",
-          "nota": "Stanco, normale"
+          "nota": "Stanco, normale",
+          "mood": "triste"
         },
         {
           "speaker": "Uccio",
-          "text": "Ah. Azienda a conduzione familiare."
+          "text": "Ah. Azienda a conduzione familiare.",
+          "mood": "boh"
         },
         {
           "speaker": "Uccio",
-          "text": "E chi non paga?"
+          "text": "E chi non paga?",
+          "shot": "primo"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "...Ventu.",
           "it": "...Vento.",
-          "nota": "Indica la vetrina. Pausa"
+          "nota": "Indica la vetrina. Pausa",
+          "shot": "primo",
+          "mood": "triste"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Trasi, ca te fazzu nu pasticciottu. Cautu.",
           "it": "Entra, che ti faccio un pasticciotto. Caldo.",
-          "nota": "Torna allegro di colpo"
+          "nota": "Torna allegro di colpo",
+          "mood": "felice"
         }
       ]
     }
   ],
   "reward": 200,
-  "outro": "Duemila euro per accendere le luci della festa. A Galatina pagano tutti. E il vento, quando qualcuno non paga, è sempre puntuale."
+  "outro": "Duemila euro per accendere le luci della festa. A Galatina pagano tutti. E il vento, quando qualcuno non paga, è sempre puntuale.",
+  "cast": [
+    {
+      "name": "Zio Cosimo",
+      "tag": "cosimo"
+    },
+    {
+      "name": "Esattore",
+      "tag": "esattori"
+    },
+    {
+      "name": "Esattore giovane",
+      "tag": "esattori"
+    }
+  ]
 }
