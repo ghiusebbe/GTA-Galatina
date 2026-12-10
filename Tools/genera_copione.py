@@ -79,6 +79,7 @@ def main():
         end = old.index("## PARTE 7") if "## PARTE 7" in old else len(old)
         keep = old[old.index("## PARTE 3"):end].rstrip() + "\n"
         keep = re.sub(r"\bSpada\b", "Scrascia", keep)
+        keep = re.sub(r"(\s*---\s*)+$", "", keep.rstrip()) + "\n"  # niente "---" accumulati
     extra_lines = len(re.findall(r"^\| `", keep, re.M))
 
     missions = [json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(os.path.join(MDIR, "*.json")))]

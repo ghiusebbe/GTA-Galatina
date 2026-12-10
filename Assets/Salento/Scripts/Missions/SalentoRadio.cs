@@ -39,7 +39,13 @@ namespace Salento.Missions
             "♪ Tamburelli in diretta da Piazza San Pietro: 'Pizzica de Galatina' ♪",
             "Radio Norma: chi balla la pizzica nu sente la stanchezza!",
             "♪ 'Kalinifta' — dedicata a tutti i paesi della Grecìa salentina ♪",
-            "Radio Norma: ricordate, lu pasticciottu se mangia cautu!"
+            "Radio Norma: telefona Uccia de Sogliano. Lu maritu è sciutu a pijare lu pane intra lu novantottu. Uccia, nu lu spettare cchiùi!",
+            "Radio Norma — L'oroscopo de la nonna. Ariete: mìntite la maglia de lana. Toru: la maglia de lana. Tutti l'addhri: la maglia!",
+            "Radio Norma — Meteo: sule, sule, sule. Dumane? Sule. Ci ole la nive, cu se ne scia a Torinu.",
+            "Radio Norma: dedica de Cosimino a la zita: «Te oiu bene comu lu mare a scirocco». Idda: «Cosimì, ridammi le chiavi de la machina.»",
+            "Radio Norma: telefona nu signore de Nardò. Ole cu sàpenu li nipoti ca la Panda è de iddhru e nu se tocca. Fattu, mesciu!",
+            "Radio Norma — Concorsu «Lu cchiù fessa de lu paese»: avimu ricevutu trecentu telefonate. Tutte de lu stessu numeru.",
+            "Radio Norma: avvisu a ci tene na Punto grigia parcheggiata in doppia fila a Galatina. Mena, ca lu vigile sta scrive lu romanzu!"
         };
 
         static readonly string[] s_teleramoLines =
@@ -49,7 +55,27 @@ namespace Salento.Missions
             "TeleRamo FM: Forza Lupi! Domenica tutti allo stadio — e in sala slot già girano i virtualini!",
             "TeleRamo FM: Ferrovie del Sud Estremo — prima o poi arriviamo.",
             "TeleRamo FM: Banca Impopolare Pugliese — i tuoi soldi, i nostri interessi!",
-            "TeleRamo FM: Sala Slot SalentoBet: virtualini ogni minuto e Slot La Taranta d'Oro!"
+            "TeleRamo FM: Sala Slot SalentoBet: virtualini ogni minuto e Slot La Taranta d'Oro!",
+            "TeleRamo FM: Autoscuola Mena Mena — patente in tre giorni! La precedenza? A ci rria primu.",
+            "TeleRamo FM: Materassi Ronfalò — dormi come uno zio dopo il pranzo della domenica. Rate da zero euro per novecento anni!",
+            "TeleRamo FM: Viaggi Fuciddhru — le Maldive a Porto Cesareo! Palme di plastica incluse. Il ritorno? Quando vi va.",
+            "TeleRamo FM: Palestra Bicipite d'Oro — primo mese gratis! Gli altri cinque li paghi doppi.",
+            "TeleRamo FM: Studio Legale Torto & Ragione — tu hai sempre ragione. Noi abbiamo sempre la parcella.",
+            "TeleRamo FM: Gelateria Scirocco, gusti nuovi: frisella, cozza e caffè in ghiaccio. Il cono portatelo da casa.",
+            "TeleRamo FM: SalentoBet presenta «Indovina la Sagra»: punta su quante pittule si mangia il sindaco!"
+        };
+
+        /// <summary>Notizie assurde di Radio Grecìa, sempre in rotazione.</summary>
+        static readonly string[] s_greciaBizzarre =
+        {
+            "Radio Grecìa: A Maglie un pensionato occupa la rotonda da tre giorni. «Prima o poi qualcuno mi darà la precedenza.»",
+            "Radio Grecìa: Cutrofiano installa il suo primo semaforo. Ventidue auto ferme al verde: nessuno sa cosa voglia dire.",
+            "Radio Grecìa: Gallipoli, un turista chiede un cappuccino alle sei di sera. Il barista è sotto shock, la piazza in silenzio.",
+            "Radio Grecìa: Lecce, avvistato un parcheggio libero in centro. Era un miraggio: si cerca ancora la Fiat che ci ha provato.",
+            "Radio Grecìa: Otranto, un polpo ruba il telefono a un turista. Ha già pubblicato tre storie e ha più follower del Comune.",
+            "Radio Grecìa: Nardò, la sagra del cecio resta senza ceci. Gli organizzatori ripiegano sulla «sagra dell'attesa».",
+            "Radio Grecìa Meteo: Tramontana così forte a Leuca che un ombrellone è arrivato in Albania. Ha chiesto asilo.",
+            "Radio Grecìa: Soleto, trovata in un ufficio una pratica del 1972. È stata evasa ieri: festa grande al Comune."
         };
 
         static readonly string[] s_wantedFlashLines =
@@ -186,6 +212,7 @@ namespace Salento.Missions
 
             m_newsPool.Clear();
             m_newsPool.Add("Radio Grecìa (Ninetta): Buongiorno Salento! Le nostre antenne restano accese, contro ogni minaccia.");
+            m_newsPool.AddRange(s_greciaBizzarre);
             if (save == null || !save.IsCompleted("c1_01_lu_ritornu"))
                 m_newsPool.Add("Radio Grecìa: A Galatina duemila euro a negozio per le luminarie della festa. Chi non paga resta al buio. Chi c'è dietro 'Li Fiacchi'?");
             else

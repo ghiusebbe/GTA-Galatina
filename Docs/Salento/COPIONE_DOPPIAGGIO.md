@@ -6,10 +6,10 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 - **Parte 1:** missioni principali (capitoli 1–6, 20 missioni — 446 battute)
 - **Parte 2:** missioni secondarie (312 battute)
-- **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (108 battute)
+- **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (130 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **866 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **888 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -94,8 +94,8 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c1_01_26_esattore` | Esattore | Lecce | Lampadine de merda? Uagliò, quiste suntu luminarie artistiche! Ènenu li giapponesi cu le fotocamere! | Lampadine di merda? Ragazzo, queste sono luminarie artistiche! Vengono i giapponesi con le macchine fotografiche! | Offeso nell'arte |
 | `c1_01_27_esattore_giovane` | Esattore giovane | Lecce | L'annu passatu nc'era puru nu cinese ca chiangìa! | L'anno scorso c'era anche un cinese che piangeva! | Annoiato, legge tutto dal telefono, parla troppo |
 | `c1_01_28_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Piangeva per il prezzo. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c1_01_29_esattore` | Esattore | Lecce | Sienti, turinese. O pachi, o te ùnchiu li mussi finu a quannu pari nu pasticciottu. | Senti, torinese. O paghi, o ti gonfio la faccia finché sembri un pasticciotto. | Falsa educazione, commenta i danni come il meteo |
-| `c1_01_30_esattore_giovane` | Esattore giovane | Lecce | Bella quista, Pinu! Nu pasticciottu! | Bella questa, Pino! Un pasticciotto! | Entusiasta |
+| `c1_01_29_esattore` | Esattore | Lecce | Sienti, turinese. O pachi, o te ùnchiu li mussi finu a quannu nu pari carne a la pignata. | Senti, torinese. O paghi, o ti gonfio la faccia finché non sembri carne nella pignatta. | Falsa educazione, commenta i danni come il meteo |
+| `c1_01_30_esattore_giovane` | Esattore giovane | Lecce | Bella quista, Pinu! Carne a la pignata! | Bella questa, Pino! Carne nella pignatta! | Entusiasta |
 | `c1_01_31_esattore` | Esattore | Lecce | Ciccittu, cazzu, statte cittu ca la scena ete mia! | Ciccittu, cazzo, stai zitto che la scena è mia! | Falsa educazione, commenta i danni come il meteo |
 | `c1_01_32_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Zio. Trasi intra. | Zio. Vai dentro. | Calmo. È il punto di non ritorno |
 | `c1_01_33_zio_cosimo` | Zio Cosimo | Galatina | Uccio! Ce cazzu ài fattu?! | Uccio! Che cazzo hai fatto?! | Senza fiato |
@@ -1229,7 +1229,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 |---|---|---|---|---|
 | `npc_lec_chiac_01` | Uomo | Uè, fìgghiu miu! Cce se dice osçe a Lecce? | Ehi, figlio mio! Che si dice oggi a Lecce? | Espansivo |
 | `npc_lec_chiac_02` | Donna | Ièu me sta pìgghiu nnu caffè in ghiacciu, ca nu sse respira. | Io mi sto prendendo un caffè in ghiaccio, che non si respira. | Veloce, elegante |
-| `npc_lec_chiac_03` | Uomo | Quandu ieni a ccasa, porta nnu pasticciottu! | Quando vieni a casa, porta un pasticciotto! | Al telefono / con un amico |
+| `npc_lec_chiac_03` | Uomo | Quandu ieni a ccasa, porta lu mieru! | Quando vieni a casa, porta il vino! | Al telefono / con un amico |
 | `npc_lec_chiac_04` | Anziano | Cquài nna fiata era tutta campagna... mo' sulu macchine! | Qui una volta era tutta campagna... ora solo macchine! | Brontolone simpatico |
 
 #### Zona Grecìa *(Soleto, Corigliano, Melpignano, Cutrofiano)*
@@ -1380,58 +1380,45 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `radio_norma_02` | **Caffè Quinta** | Speaker caldo | *Caffè Quinta: lu caffè de Lecce, tostatu comu na fiata. Senza caffè, la matina nu ncigna!* | Caldo, avvolgente |
 | `radio_norma_03` | **Birra Ruffo** | Speaker estivo | *Na Birra Ruffo e passa la calura! Fresca comu lu ientu de tramuntana.* | Fresco, estivo |
 | `radio_norma_04` | **Birra Paroni** | Speaker ironico | *Chiamami Paroni, e portamene doi! Bevi responsabilmente... mena!* | Scherzoso |
-| `radio_norma_05` | **Pasticceria De Paolis** | Voce Zio Cosimo | *Pasticceria De Paolis, chiazza Santu Pietru a Galatina. Lu pasticciottu originale: se nu te arde la lingua, nu ete nosciu!* | Fatto da Zio Cosimo, simpatico |
+| `radio_norma_05` | **Pasticceria De Paolis** | Voce Zio Cosimo | *Pasticceria De Paolis, chiazza Santu Pietru a Galatina. Rustici, purcidduzzi e caffè in ghiacciu: se nu te arde la lingua, nu ete nosciu!* | Fatto da Zio Cosimo, simpatico |
 | `radio_norma_06` | **Ferrovie del Sud Estremo** | Annuncio da stazione | *Ferrovie del Sud Estremo: Lecce, Galatina, Gallipoli, Otranto, Leuca. Prima o poi... arriviamo!* | Tono da altoparlante stazione, ironico |
 | `radio_norma_07` | **Banca Impopolare Pugliese** | Speaker veloce | *Banca Impopolare Pugliese: i tuoi soldi, i nostri interessi. Mutui a tassi... ne sentimu!* | Spot comico stile GTA |
 | `radio_norma_08` | **La Notte della Tarantola** | Speaker entusiasta | *Torna a Melpignano La Notte della Tarantola! Tamburrieddhi, pizzica e lu sule ca nasce. Nu mancare!* | Carico, da evento |
 
----
+### 6.3 Radio in auto (DJ, spot e notizie assurde, da `SalentoRadio.cs`)
 
----
-
----
-
----
-
----
-
----
-
----
-
----
-
----
+| ID file | Stazione | Testo | Nota |
+|---|---|---|---|
+| `radio_norma_dj_01` | Radio Norma | *telefona Uccia de Sogliano. Lu maritu è sciutu a pijare lu pane intra lu novantottu. Uccia, nu lu spettare cchiùi!* | DJ di paese, caldo e sornione |
+| `radio_norma_dj_02` | Radio Norma | *L'oroscopo de la nonna. Ariete: mìntite la maglia de lana. Toru: la maglia de lana. Tutti l'addhri: la maglia!* | DJ di paese, caldo e sornione |
+| `radio_norma_dj_03` | Radio Norma | *Meteo: sule, sule, sule. Dumane? Sule. Ci ole la nive, cu se ne scia a Torinu.* | DJ di paese, caldo e sornione |
+| `radio_norma_dj_04` | Radio Norma | *dedica de Cosimino a la zita: «Te oiu bene comu lu mare a scirocco». Idda: «Cosimì, ridammi le chiavi de la machina.»* | DJ di paese, caldo e sornione |
+| `radio_norma_dj_05` | Radio Norma | *telefona nu signore de Nardò. Ole cu sàpenu li nipoti ca la Panda è de iddhru e nu se tocca. Fattu, mesciu!* | DJ di paese, caldo e sornione |
+| `radio_norma_dj_06` | Radio Norma | *Concorsu «Lu cchiù fessa de lu paese»: avimu ricevutu trecentu telefonate. Tutte de lu stessu numeru.* | DJ di paese, caldo e sornione |
+| `radio_norma_dj_07` | Radio Norma | *avvisu a ci tene na Punto grigia parcheggiata in doppia fila a Galatina. Mena, ca lu vigile sta scrive lu romanzu!* | DJ di paese, caldo e sornione |
+| `radio_teleramo_01` | TeleRamo FM | *Autoscuola Mena Mena — patente in tre giorni! La precedenza? A ci rria primu.* | Spot comico stile GTA, veloce |
+| `radio_teleramo_02` | TeleRamo FM | *Materassi Ronfalò — dormi come uno zio dopo il pranzo della domenica. Rate da zero euro per novecento anni!* | Spot comico stile GTA, veloce |
+| `radio_teleramo_03` | TeleRamo FM | *Viaggi Fuciddhru — le Maldive a Porto Cesareo! Palme di plastica incluse. Il ritorno? Quando vi va.* | Spot comico stile GTA, veloce |
+| `radio_teleramo_04` | TeleRamo FM | *Palestra Bicipite d'Oro — primo mese gratis! Gli altri cinque li paghi doppi.* | Spot comico stile GTA, veloce |
+| `radio_teleramo_05` | TeleRamo FM | *Studio Legale Torto & Ragione — tu hai sempre ragione. Noi abbiamo sempre la parcella.* | Spot comico stile GTA, veloce |
+| `radio_teleramo_06` | TeleRamo FM | *Gelateria Scirocco, gusti nuovi: frisella, cozza e caffè in ghiaccio. Il cono portatelo da casa.* | Spot comico stile GTA, veloce |
+| `radio_teleramo_07` | TeleRamo FM | *SalentoBet presenta «Indovina la Sagra»: punta su quante pittule si mangia il sindaco!* | Spot comico stile GTA, veloce |
+| `radio_grecia_news_01` | Radio Grecìa | *A Maglie un pensionato occupa la rotonda da tre giorni. «Prima o poi qualcuno mi darà la precedenza.»* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_02` | Radio Grecìa | *Cutrofiano installa il suo primo semaforo. Ventidue auto ferme al verde: nessuno sa cosa voglia dire.* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_03` | Radio Grecìa | *Gallipoli, un turista chiede un cappuccino alle sei di sera. Il barista è sotto shock, la piazza in silenzio.* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_04` | Radio Grecìa | *Lecce, avvistato un parcheggio libero in centro. Era un miraggio: si cerca ancora la Fiat che ci ha provato.* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_05` | Radio Grecìa | *Otranto, un polpo ruba il telefono a un turista. Ha già pubblicato tre storie e ha più follower del Comune.* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_06` | Radio Grecìa | *Nardò, la sagra del cecio resta senza ceci. Gli organizzatori ripiegano sulla «sagra dell'attesa».* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_07` | Radio Grecìa Meteo | *Tramontana così forte a Leuca che un ombrellone è arrivato in Albania. Ha chiesto asilo.* | Ninetta, tono da TG serissimo |
+| `radio_grecia_news_08` | Radio Grecìa | *Soleto, trovata in un ufficio una pratica del 1972. È stata evasa ieri: festa grande al Comune.* | Ninetta, tono da TG serissimo |
 
 ---
 
 <<<<<<< HEAD
 ---
 
----
-
----
-
----
-
----
-
 =======
 >>>>>>> origin/main
-
----
-
----
-
----
-
----
-
----
-
----
-
----
 
 ---
 
