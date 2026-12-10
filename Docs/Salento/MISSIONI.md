@@ -63,6 +63,10 @@ Ogni `dialogue` diventa una scena se chi parla è lì vicino: bande nere, teleca
 chi parla gesticola e chi ascolta si gira. Al volante o al telefono resta coi soli sottotitoli.
 
 - **`cast`** (nella missione): `[{"name": "Zio Cosimo", "tag": "cosimo"}]` lega il nome in `speaker` al personaggio. "Uccio" è sempre il giocatore.
+- **`mood`** (nella battuta): `felice`, `triste`, `arrabbiato`, `sorpreso`, `paura`, `disperato`, `disgusto`, `boh`. Cambia il corpo di chi parla
+  (punta il dito, testa bassa, mani nei capelli, si tira indietro coi palmi aperti, ride, implora a mani giunte, fa no, alza le spalle)
+  e, per chi ha la faccia animata (per ora Uccio), sopracciglia, occhi e bocca. Chi parla muove le labbra sulla battuta. Se chi parla ha già
+  un'azione nella battuta (un pugno, una camminata), quella vince sull'umore.
 - **`shot`** (nella battuta): `campo` (tutti e due di lato), `spalle` (dietro chi ascolta), `primo` (primo piano), `alto`. Se manca si alternano da sole.
 - **`actions`** (nella battuta): cosa fanno i personaggi mentre si parla. `who`/`target` = tag o "Uccio"; un'azione su un tag vale per tutti i suoi personaggi.
 

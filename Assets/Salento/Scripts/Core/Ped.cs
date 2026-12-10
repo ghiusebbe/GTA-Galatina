@@ -130,6 +130,7 @@ namespace Salento.Core
             }
             m_visualWeapon = -1;
             SyncWeaponVisual();
+            Faccia.Of(this);   // bocca e palpebre, se il modello ha le forme del viso
             // cambio vestito in auto chiusa: il modello nuovo non deve spuntare dal tetto
             if (IsInVehicle) SetVisible(CurrentVehicle.ShowsDriver);
         }

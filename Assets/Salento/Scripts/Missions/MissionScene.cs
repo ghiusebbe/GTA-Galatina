@@ -73,13 +73,19 @@ namespace Salento.Missions
 
                 foreach (var g in m_sceneGesture.ToList())
                     if (g != sp && g != null) { g.Gesto("A piedi"); m_sceneGesture.Remove(g); }
-                if (sp != null && !m_sceneWalk.ContainsKey(sp) && !sp.IsInVehicle)
+                bool agisce = line.actions != null && line.actions.Exists(x => x.act != "guarda" && (Actor(x.who) == sp || (x.who != null && m_tagged.TryGetValue(x.who, out var l) && sp != null && l.Contains(sp.gameObject))));
+                if (sp != null && !agisce && !m_sceneWalk.ContainsKey(sp) && !sp.IsInVehicle)
                 {
-                    if (Random.value < 0.5f) { sp.Gesto("Gesticola"); m_sceneGesture.Add(sp); }
+                    string corpo = CorpoDi(line.mood);
+                    if (corpo != null) { sp.Gesto(corpo); m_sceneGesture.Add(sp); }
+                    else if (Random.value < 0.5f) { sp.Gesto("Gesticola"); m_sceneGesture.Add(sp); }
                     else sp.IsTalking = true;
                 }
 
                 onDialogue(line);
+                float d = line.duration > 0 ? line.duration : Mathf.Clamp(2f + line.text.Length * 0.055f, 2.5f, 9f);
+                var faccia = Faccia.Of(sp);
+                if (faccia != null) { faccia.Umore(line.mood); faccia.Parla(line.text, d); }
                 string shot = !string.IsNullOrEmpty(line.shot) ? line.shot : shotN == 0 ? "campo" : shotN % 2 == 1 ? "spalle" : "primo";
                 shotN++;
                 if (cine && side == 0f && sp != null && ls != null)   // resta dallo stesso lato per tutta la scena
@@ -88,7 +94,6 @@ namespace Salento.Missions
                     side = Vector3.Dot(Vector3.Cross(Vector3.up, ax), cam.transform.position - sp.transform.position) >= 0f ? 1f : -1f;
                 }
 
-                float d = line.duration > 0 ? line.duration : Mathf.Clamp(2f + line.text.Length * 0.055f, 2.5f, 9f);
                 float t0 = Time.time;
                 while (Time.time < t0 + d && !m_skipRequested)
                 {
@@ -100,6 +105,7 @@ namespace Salento.Missions
                     yield return null;
                 }
                 if (sp != null) sp.IsTalking = false;
+                if (faccia != null) faccia.Zitto();
                 if (sp != null) last = sp;
             }
             // chi sta ancora camminando finisce la strada (al massimo 3 s) con la telecamera ferma sull'ultima inquadratura
@@ -113,10 +119,30 @@ namespace Salento.Missions
             EndScene(cam, fov);
         }
 
+        /// <summary>Il corpo dell'umore: chi è arrabbiato punta il dito, chi è triste abbassa la testa...</summary>
+        static string CorpoDi(string umore)
+        {
+            switch (umore)
+            {
+                case "arrabbiato": return "Arrabbiato";
+                case "triste": return "Triste";
+                case "disperato": return "Disperato";
+                case "felice": return Random.value < 0.5f ? "Ride" : "Gesticola";
+                case "sorpreso": return "Sorpreso";
+                case "paura": return "Implora";
+                case "disgusto": return "No";
+                case "boh": return "Spallucce";
+                default: return null;
+            }
+        }
+
         void EndScene(Camera cam, float fov)
         {
             foreach (var p in m_sceneWalk.Keys) if (p != null) p.Movement = Vector3.zero;
             foreach (var g in m_sceneGesture) if (g != null) g.Gesto("A piedi");
+            if (ActiveMission?.cast != null)
+                foreach (var c in ActiveMission.cast) { var f = Faccia.Of(Actor(c.tag)); if (f != null) f.Umore(null); }
+            var fu = Faccia.Of(m_playerPed); if (fu != null) fu.Umore(null);
             m_sceneWalk.Clear();
             m_sceneGesture.Clear();
             if (cam != null) cam.fieldOfView = fov;

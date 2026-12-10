@@ -270,7 +270,9 @@ namespace Salento.EditorTools
 
             // Pose da fermo (Ped.Gesto): ci si entra con CrossFade dal codice, si esce appena si cammina
             foreach (var (nome, clip) in new[] { ("Telefono", "Idle_TalkingPhone_Loop"), ("Braccia", "Idle_FoldArms_Loop"),
-                ("Fuma", "Fumare_Loop"), ("Gesticola", "Gesto_Pigna_Loop"), ("Guarda", "Guarda_Loop"), ("Riparati", "Ripararsi_Loop") })
+                ("Fuma", "Fumare_Loop"), ("Gesticola", "Gesto_Pigna_Loop"), ("Guarda", "Guarda_Loop"), ("Riparati", "Ripararsi_Loop"),
+                ("Arrabbiato", "Arrabbiato_Loop"), ("Triste", "Triste_Loop"), ("Disperato", "Disperato_Loop"), ("Ride", "Ride_Loop"),
+                ("Implora", "Implora_Loop"), ("No", "Idle_No_Loop") })
             {
                 var c = Get(clip);
                 if (c == null) continue;
@@ -293,6 +295,9 @@ namespace Salento.EditorTools
                 return st;
             }
             Colpo("Calcio", "Calcio", move, 0.85f);
+            Colpo("Sorpreso", "Sorpreso", move, 0.95f);
+            Colpo("Spallucce", "Spallucce", move, 0.95f);
+            Colpo("Si", "Yes", move, 0.9f);
             Colpo("Gancio", "Melee_Hook", move, 0.85f);
             Colpo("Mazzata", "Sword_Regular_A", move, 0.8f);
             Colpo("Scavalca", "ClimbUp_1m_RM", move, 0.92f);

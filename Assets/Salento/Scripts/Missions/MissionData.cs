@@ -17,6 +17,8 @@ namespace Salento.Missions
         public float duration = 0f; // 0 = calcolata dalla lunghezza del testo
         /// <summary>Inquadratura: campo, spalle, primo, alto (vuoto = si alternano da sole).</summary>
         public string shot;
+        /// <summary>Umore di chi parla: felice, triste, arrabbiato, sorpreso, paura, disperato, disgusto, boh (faccia e corpo).</summary>
+        public string mood;
         /// <summary>Cosa fanno i personaggi mentre si dice la battuta.</summary>
         public List<SceneAction> actions = new List<SceneAction>();
     }

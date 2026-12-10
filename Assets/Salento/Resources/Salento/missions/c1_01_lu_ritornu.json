@@ -97,7 +97,8 @@
               "act": "cammina",
               "target": "Uccio"
             }
-          ]
+          ],
+          "mood": "felice"
         },
         {
           "speaker": "Uccio",
@@ -108,25 +109,27 @@
               "who": "Uccio",
               "act": "guarda",
               "target": "cosimo"
+            },
+            {
+              "who": "cosimo",
+              "act": "Fuma"
             }
-          ]
+          ],
+          "mood": "sorpreso"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Nienti... cose de debiti. Ci à dittu ca nu se pote cchiùi campare cu li pasticciotti?",
           "it": "Niente... cose di debiti. Chi ha detto che non si può più vivere coi pasticciotti?",
-          "actions": [
-            {
-              "who": "cosimo",
-              "act": "Fuma"
-            }
-          ]
+          "actions": [],
+          "mood": "triste"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Quiddhi de Spada. 'Li Fiacchi', li chiamanu. Òlenu la pasticceria, la terra de lu nonnu, tuttu.",
           "it": "Quelli di Spada. 'Li Fiacchi', li chiamano. Vogliono la pasticceria, la terra del nonno, tutto.",
-          "shot": "primo"
+          "shot": "primo",
+          "mood": "arrabbiato"
         }
       ]
     },
@@ -157,7 +160,8 @@
               "act": "cammina",
               "target": "cosimo"
             }
-          ]
+          ],
+          "mood": "arrabbiato"
         },
         {
           "speaker": "Esattore",
@@ -170,7 +174,8 @@
               "act": "colpisci",
               "target": "cosimo"
             }
-          ]
+          ],
+          "mood": "arrabbiato"
         }
       ]
     },
@@ -201,7 +206,8 @@
               "act": "cammina",
               "target": "cosimo"
             }
-          ]
+          ],
+          "mood": "disperato"
         },
         {
           "speaker": "Zio Cosimo",
@@ -214,7 +220,8 @@
               "act": "guarda",
               "target": "Uccio"
             }
-          ]
+          ],
+          "mood": "felice"
         }
       ]
     }
