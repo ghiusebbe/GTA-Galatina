@@ -34,6 +34,9 @@ namespace Salento.Core
         public static Weapon Get(int id) => s_list.TryGetValue(id, out var w) ? w : s_list[346];
         public static bool IsFirearm(int id) => Get(id).IsFirearm;
 
+        /// <summary>Dal finestrino dell'auto si spara solo con pistola e mitraglietta (con doppietta e fucile non ci si gira).</summary>
+        public static bool CanDriveBy(int id) => id == 346 || id == 352;
+
         // feedback hitmarker per l'HUD del giocatore
         public static float LastHitTime { get; private set; } = -10f;
         public static bool LastHitKill { get; private set; }

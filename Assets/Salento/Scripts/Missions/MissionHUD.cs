@@ -342,6 +342,10 @@ namespace Salento.Missions
             }
 
             // Mirino e suggerimento blocco mouse (nascosto durante i sottotitoli così non si sovrappone!)
+            // mirino anche in auto quando si mira dal finestrino (pistola o mitraglietta, tasto destro)
+            if (me != null && me.IsInVehicle && !me.CurrentVehicle.ShowsDriver && !me.IsDead && !PlayerController.UiOpen
+                && Input.GetMouseButton(1) && Weapons.CanDriveBy(me.Weapon))
+                DrawCrosshair(W * 0.5f, H * 0.5f, true);
             if (me != null && !me.IsInVehicle && !me.IsInBoat && !me.IsSwimming && !me.IsDead && !PlayerController.UiOpen)
             {
                 bool aiming = Input.GetMouseButton(1) && Weapons.IsFirearm(me.Weapon);
