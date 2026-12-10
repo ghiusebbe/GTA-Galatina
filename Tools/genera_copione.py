@@ -25,6 +25,8 @@ VOCE = {
     "Mesciu Ninu": ("Gallipoli", "Poche parole, pause, ride delle cose gravi"),
     "Ottavio Scrascia": ("Lecce", "Cortese, caldo; più è pericoloso più parla piano"),
     "Esattore": ("Lecce", "Falsa educazione, commenta i danni come il meteo"),
+    "Esattore giovane": ("Lecce", "Annoiato, legge tutto dal telefono, parla troppo"),
+    "La sposa": ("Italiano da influencer", "Sempre in diretta, eccitata anche dalle disgrazie"),
     "Lu Scarpone": ("Lecce", "Sbrigativo, sospettoso"),
     "Uomo di Scrascia": ("Lecce", "Strafottente"),
     "Avv. Carrozzo": ("Lecce, registro alto", "Altezzoso, poi panico"),
@@ -159,8 +161,9 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 Prima di registrare, controlla queste forme (le altre sono già state riviste; le regole sono nella skill `salento-dialetto`):
 
-- **Capitolo 1:** *Ieni, ca quai nc'è bisognu* · *se ddùmanu* · *Simana ca ene* · *Nu ce crisciu* · *Tieni lu nasu de sìrata* ·
-  *Assèttate* · *chiantàu* / *nascisti* · *ete toa* · *Ucciu* (o *Uccio* anche in dialetto?) · *dò milioni* · *passa te l'ufficiu*
+- **Capitolo 1:** *Sùsite!* · *la putéa* («la bottega») · *aggratis* · *te scippa le ricchie* · *Simana ca ene* ·
+  *Tieni lu nasu de sìrata* · *se ne sta scìa a pùttane* («va a rotoli») · *sta parla* / *stamu facimu* ·
+  *nu à mai bisugnatu* · *se freddà* · *chiantàu* / *nascisti* · *ete toa* · *dò milioni* · *passa te l'ufficiu*
 - **Storia:** *se stutanu* · *piccinna* · *addài intra* · *scotu* («sciolto») · *se ne scìu* / *scìu a fatiare* · *fusciu* ·
   *Lu libru de li piacìri* · *li piseddhi* · *fàusa* · *ddùma* · *lunedìa* · *nu ccèrcanu* · *Trasìu!* · *n'atra fiata*
 - **Lecce:** per «nessuno» i leccesi dicono *nisciunu* (scelta provvisoria) o *ceddi*?

@@ -39,25 +39,38 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio! À chiamatu Ucciu de la campagna... no, l'atru Ucciu. Ce sta fumu a l'ulivetu de lu nonnu.",
-          "it": "Uccio! Ha chiamato Uccio della campagna... no, l'altro Uccio. C'è fumo all'uliveto del nonno.",
-          "nota": "Col telefono ancora in mano, si confonde da solo"
+          "text": "Uccio! À chiamatu Ucciu... no, l'atru Ucciu, quiddhu de la campagna.",
+          "it": "Uccio! Ha chiamato Uccio... no, l'altro Uccio, quello della campagna.",
+          "nota": "Col telefono ancora in mano"
         },
         {
           "speaker": "Uccio",
-          "text": "Fumo? Ma quegli ulivi sono secchi da anni.",
-          "nota": "Perplesso"
+          "text": "Quanti Uccio ci sono in questo paese?"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Appuntu.",
-          "it": "Appunto.",
-          "nota": "Grave, una parola sola"
+          "text": "Quattru, cu tie. Unu è mortu, ma lu cuntamu lu stessu.",
+          "it": "Quattro, con te. Uno è morto, ma lo contiamo lo stesso.",
+          "nota": "Serissimo"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Dice ca nc'è fumu a l'ulivetu de lu nonnu.",
+          "it": "Dice che c'è fumo nell'uliveto del nonno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ma sono secchi da anni. La Xylella."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Appuntu. Ad agostu l'ulivi secchi pìgghianu focu sulu quannu sèrve a quarchedunu.",
+          "it": "Appunto. Ad agosto gli ulivi secchi prendono fuoco solo quando serve a qualcuno."
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Pija lu camioncinu. E nu fare lu fessu.",
-          "it": "Prendi il camioncino. E non fare lo stupido.",
+          "it": "Prendi il camioncino. E non fare il fesso.",
           "nota": "Gli lancia le chiavi"
         }
       ]
@@ -78,6 +91,36 @@
       "type": "enterVehicle",
       "tag": "camioncino",
       "text": "Sali sul Fiet 615"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Uccio, la seconda nu trase. Usa la terza.",
+          "it": "Uccio, la seconda non entra. Usa la terza.",
+          "nota": "Al telefono, si è appena ricordato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E la quarta?"
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "...La quarta nu nc'è.",
+          "it": "...La quarta non c'è."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Come non c'è?"
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Nu nc'è mai stata. Quiddhu camioncinu tene quarant'anni e nu à mai bisugnatu la quarta.",
+          "it": "Non c'è mai stata. Quel camioncino ha quarant'anni e non ha mai avuto bisogno della quarta.",
+          "nota": "Orgoglioso del camioncino"
+        }
+      ]
     },
     {
       "type": "goto",
@@ -117,9 +160,33 @@
       "lines": [
         {
           "speaker": "Uomo di Scrascia",
-          "text": "Oh! Proprietà privata! ...Ah, ete toa? E allora fatte nu giru, ca quai stamu fatiandu.",
-          "it": "Oh! Proprietà privata! ...Ah, è tua? E allora fatti un giro, che qui stiamo lavorando.",
-          "nota": "Prima allarmato, poi beffardo"
+          "text": "Oh! Ma ci sinti? Quai è proprietà privata!",
+          "it": "Oh! Ma chi sei? Qui è proprietà privata!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Appunto. È di mio nonno."
+        },
+        {
+          "speaker": "Uomo di Scrascia",
+          "text": "...Ah. E lu nonnu sape ca stamu facimu la bonifica? Simu de la ditta.",
+          "it": "...Ah. E il nonno sa che stiamo facendo la bonifica? Siamo della ditta.",
+          "nota": "Improvvisa"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Bonifica. Con la tanica di benzina."
+        },
+        {
+          "speaker": "Uomo di Scrascia",
+          "text": "Bonifica ecologica. A modu nosciu.",
+          "it": "Bonifica ecologica. A modo nostro."
+        },
+        {
+          "speaker": "Uomo di Scrascia",
+          "text": "Cumpà, fatte nu giru, pìgghiate nu gelatu. Quai stamu fatiandu.",
+          "it": "Compare, fatti un giro, prenditi un gelato. Qui stiamo lavorando.",
+          "nota": "Strafottente"
         }
       ]
     },
@@ -148,31 +215,45 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Hanno lasciato un cartello. «Parco Agrivoltaico San Paolo».",
-          "nota": "Ancora sporco di fumo, legge"
+          "text": "Hanno lasciato un cartello. «Parco Agrivoltaico San Paolo. Energia pulita per un Salento pulito»."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "...Santu Paulu.",
-          "it": "...San Paolo.",
-          "nota": "Quasi tra sé, amaro"
+          "text": "Pulitu, sì. Prima lu brùcianu, poi lu pulìscenu.",
+          "it": "Pulito, sì. Prima lo bruciano, poi lo puliscono."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Lu nonnu chiantàu quiddhi arberi quannu nascisti tie, lu sai?",
-          "it": "Il nonno piantò quegli alberi quando sei nato tu, lo sai?",
-          "nota": "Dolce, gli scappa"
+          "text": "...Santu Paulu. Ci hannu misu puru lu santu.",
+          "it": "...San Paolo. Ci hanno messo pure il santo.",
+          "nota": "Amaro"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Lu nonnu chiantàu quiddhi arberi quannu nascisti tie. Dicìa: a trent'anni l'ulive suntu de Uccio.",
+          "it": "Il nonno piantò quegli alberi quando sei nato tu. Diceva: a trent'anni le olive sono di Uccio.",
+          "nota": "Gli scappa, dolce"
         },
         {
           "speaker": "Uccio",
-          "text": "No. Non lo sapevo.",
-          "nota": "Colpito, piano"
+          "text": "Ho trentadue anni, zio."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Vane da Padre Vito. Iddhu sape de ci ete la terra, a Galatina.",
-          "it": "Vai da Padre Vito. Lui sa di chi è la terra, a Galatina.",
-          "nota": "Torna pratico, per non commuoversi"
+          "text": "E l'ulive nu ci suntu cchiui.",
+          "it": "E le olive non ci sono più.",
+          "nota": "Pausa"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Vane da Padre Vito. Iddhu sape de ci ete la terra a Galatina. Iddhu e Diu.",
+          "it": "Vai da Padre Vito. Lui sa di chi è la terra a Galatina. Lui e Dio."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "E Diu nu rispunde a lu telefunu.",
+          "it": "E Dio non risponde al telefono.",
+          "nota": "Torna ironico per non commuoversi"
         }
       ]
     }
