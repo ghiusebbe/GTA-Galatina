@@ -30,14 +30,7 @@ namespace Salento.Missions
 
         static readonly string[] s_edenLines =
         {
-            "Radio Eden: bonasira Salento! Finestrini abbassati e volume a palla, ca stasira se balla.",
-            "Radio Eden: dedica da Nardò pe' la zita sua de Gallipoli. Dice: «Scusa pe' la Vespa».",
-            "Radio Eden: sole, ientu e sound system. Lu Salento nu dorme mai.",
-            "Radio Eden: chiama Totò da Otranto: «Mittiti nu pezzu forte, ca sto' sciu a lu mare cu la suocera».",
-            "Radio Eden: a tutti quelli fermi sulla statale per Leuca... respirate. E alzate il volume.",
-            "Radio Eden: nu cumandamu nui, cumanda lu bassu. Restate sintonizzati.",
-            "Radio Eden: dal Capo de Leuca alle Cesine, una sola frequenza. Pace e pasticciotti.",
-            "Radio Eden: le luminarie le pagate voi? Noi la musica ve la regaliamo."
+            // le battute del DJ le scrive l'autore del copione
         };
 
         static readonly string[] s_normaLines =
@@ -56,12 +49,7 @@ namespace Salento.Missions
             "TeleRamo FM: Forza Lupi! Domenica tutti allo stadio — e in sala slot già girano i virtualini!",
             "TeleRamo FM: Ferrovie del Sud Estremo — prima o poi arriviamo.",
             "TeleRamo FM: Banca Impopolare Pugliese — i tuoi soldi, i nostri interessi!",
-            "TeleRamo FM: Sala Slot SalentoBet: virtualini ogni minuto e Slot La Taranta d'Oro!",
-            "TeleRamo FM: Luminarie Scrascia — la tua festa più luminosa del santo. Prezzi da concordare. Con calma.",
-            "TeleRamo FM: Parco Agrivoltaico San Paolo: dove prima c'erano gli ulivi, ora c'è il futuro. Non chiedeteci cosa c'è sotto.",
-            "TeleRamo FM: Vetreria Ventu Forte — riparazioni vetrine in giornata. Il vento non avvisa, noi sì.",
-            "TeleRamo FM: Noleggio Pandora a diciannove euro al giorno! Per chi torna dal Nord senza macchina e senza lavoro.",
-            "TeleRamo FM: Call center Salento Contact cerca operatori. Sede in Albania, ma il cuore è qui."
+            "TeleRamo FM: Sala Slot SalentoBet: virtualini ogni minuto e Slot La Taranta d'Oro!"
         };
 
         static readonly string[] s_wantedFlashLines =
