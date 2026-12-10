@@ -39,7 +39,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Peppe, sono cavalli disegnati al computer."
+          "text": "Peppe, suntu cavalli disegnati a lu computer.",
+          "it": "Peppe, sono cavalli disegnati al computer."
         },
         {
           "speaker": "Compare Peppe",
@@ -68,7 +69,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ho perso dieci euro, Peppe."
+          "text": "Aggiu persu dieci euro, Peppe.",
+          "it": "Ho perso dieci euro, Peppe."
         },
         {
           "speaker": "Compare Peppe",
@@ -104,7 +106,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Quanto a sinistra?"
+          "text": "Quantu a manca?",
+          "it": "Quanto a sinistra?"
         },
         {
           "speaker": "Compare Peppe (al telefono)",

@@ -44,7 +44,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Quanti Uccio ci sono in questo paese?"
+          "text": "Quanti Uccio nc'ete a stu paese?",
+          "it": "Quanti Uccio ci sono in questo paese?"
         },
         {
           "speaker": "Zio Cosimo",
@@ -63,7 +64,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ma sono secchi da anni. La Xylella."
+          "text": "Ma suntu secchi de anni. La Xylella.",
+          "it": "Ma sono secchi da anni. La Xylella."
         },
         {
           "speaker": "Zio Cosimo",
@@ -115,7 +117,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Come non c'è?"
+          "text": "Comu nu nc'è?",
+          "it": "Come non c'è?"
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -232,7 +235,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ho trentadue anni, zio."
+          "text": "Tegnu trentadoi anni, zio.",
+          "it": "Ho trentadue anni, zio."
         },
         {
           "speaker": "Zio Cosimo",

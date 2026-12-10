@@ -45,7 +45,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Chi ha telefonato?"
+          "text": "Ci à telefunatu?",
+          "it": "Chi ha telefonato?"
         },
         {
           "speaker": "Zio Cosimo",
@@ -54,7 +55,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, chiuditi dentro e stai giù."
+          "text": "Zio, chiùditi intra e nu te mòvere.",
+          "it": "Zio, chiuditi dentro e non muoverti."
         },
         {
           "speaker": "Zio Cosimo",
@@ -63,7 +65,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, cazzo, la crema!"
+          "text": "Zio, cazzu, la crema!",
+          "it": "Zio, cazzo, la crema!"
         },
         {
           "speaker": "Zio Cosimo",
@@ -184,7 +187,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "La rimettiamo a posto, zio. A Torino ho montato tre armadi Ikea da solo. Uno è ancora in piedi."
+          "text": "La rimintimu a postu, zio. A Turinu aggiu muntatu tre armadi Ikea sulu. Unu ncora sta mpiedi.",
+          "it": "La rimettiamo a posto, zio. A Torino ho montato tre armadi Ikea da solo. Uno è ancora in piedi."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
@@ -199,7 +203,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Trecento. Quattrocento con la casa di riposo. E vaffanculo, Scrascia."
+          "text": "Trecentu. Quattrucentu cu la casa de riposu. E vaffanculu, Scrascia.",
+          "it": "Trecento. Quattrocento con la casa di riposo. E vaffanculo, Scrascia."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
@@ -209,7 +214,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Mio padre? Che cazzo c'entra mio padre?"
+          "text": "Sìrama? Ce cazzu c'entra sìrama?",
+          "it": "Mio padre? Che cazzo c'entra mio padre?"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",

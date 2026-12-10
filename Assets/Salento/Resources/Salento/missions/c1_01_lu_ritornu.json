@@ -39,7 +39,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "No, zio. È la Guardia di Finanza."
+          "text": "No, zio. Suntu la Guardia di Finanza.",
+          "it": "No, zio. È la Guardia di Finanza."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -49,7 +50,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Sono alla stazione. Ho noleggiato una Pandora. Diciannove euro al giorno."
+          "text": "Suntu a la stazione. Aggiu nuleggiatu na Pandora. Diciannove euro a lu giornu.",
+          "it": "Sono alla stazione. Ho noleggiato una Pandora. Diciannove euro al giorno."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -102,7 +104,7 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Zio. La sorpresa è la vetrina sfondata?",
+          "text": "Zio. La sorpresa ete la vetrina sfondata?",
           "shot": "campo",
           "actions": [
             {
@@ -111,7 +113,8 @@
               "target": "Uccio"
             }
           ],
-          "mood": "boh"
+          "mood": "boh",
+          "it": "Zio. La sorpresa è la vetrina sfondata?"
         },
         {
           "speaker": "Zio Cosimo",
@@ -161,8 +164,9 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Pure tu stai benissimo, zio. Hai la faccia di uno che non dorme dal 2015.",
-          "mood": "boh"
+          "text": "Puru tie stai benissimu, zio. Tieni la facce de unu ca nu dorme de lu 2015.",
+          "mood": "boh",
+          "it": "Pure tu stai benissimo, zio. Hai la faccia di uno che non dorme dal 2015."
         },
         {
           "speaker": "Zio Cosimo",
@@ -242,7 +246,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Scusate. Voi chi cazzo siete?",
+          "text": "Scusati. Bui ci cazzu siti?",
           "shot": "spalle",
           "actions": [
             {
@@ -251,7 +255,8 @@
               "target": "cosimo"
             }
           ],
-          "mood": "sorpreso"
+          "mood": "sorpreso",
+          "it": "Scusate. Voi chi cazzo siete?"
         },
         {
           "speaker": "Esattore",
@@ -266,7 +271,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Sono il nipote. E per due lampadine di merda volete duemila euro?"
+          "text": "Suntu lu nipote. E pe' doi lampadine de merda uliti duemila euro?",
+          "it": "Sono il nipote. E per due lampadine di merda volete duemila euro?"
         },
         {
           "speaker": "Esattore",
@@ -304,9 +310,10 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio. Vai dentro.",
+          "text": "Zio. Trasi intra.",
           "nota": "Calmo. È il punto di non ritorno",
-          "mood": "boh"
+          "mood": "boh",
+          "it": "Zio. Vai dentro."
         }
       ]
     },
@@ -353,8 +360,9 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Duemila euro, zio. Da quanto paghi?",
-          "mood": "sorpreso"
+          "text": "Duemila euro, zio. De quantu tiempu paghi?",
+          "mood": "sorpreso",
+          "it": "Duemila euro, zio. Da quanto tempo paghi?"
         },
         {
           "speaker": "Zio Cosimo",

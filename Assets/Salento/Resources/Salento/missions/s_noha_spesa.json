@@ -43,7 +43,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna, è una minaccia?"
+          "text": "Nonna, ete na minaccia?",
+          "it": "Nonna, è una minaccia?"
         },
         {
           "speaker": "Nonna Tetta",
@@ -104,7 +105,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zia... ma è vero che hai venduto il voto per una bombola?"
+          "text": "Zia... ma è veru ca ài vindutu lu votu pe' na bombola?",
+          "it": "Zia... ma è vero che hai venduto il voto per una bombola?"
         },
         {
           "speaker": "Zia Filomena",
@@ -113,7 +115,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E Malafronte? Quello bello?"
+          "text": "E Malafronte? Quiddhu beddhu?",
+          "it": "E Malafronte? Quello bello?"
         },
         {
           "speaker": "Zia Filomena",
@@ -148,7 +151,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna, come fai a sapere dei virtualini?"
+          "text": "Nonna, comu faci cu sai de li virtualini?",
+          "it": "Nonna, come fai a sapere dei virtualini?"
         },
         {
           "speaker": "Nonna Tetta",

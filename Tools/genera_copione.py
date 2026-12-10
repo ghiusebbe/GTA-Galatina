@@ -15,7 +15,7 @@ OUT = os.path.join(ROOT, "Docs", "Salento", "COPIONE_DOPPIAGGIO.md")
 
 # personaggio -> (zona / lingua, nota di base)
 VOCE = {
-    "Uccio": ("Italiano di Torino, scappa il galatinese", "Spiritoso, autoironico; si ferma nei momenti veri"),
+    "Uccio": ("Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta", "Spiritoso, autoironico; si ferma nei momenti veri"),
     "Zio Cosimo": ("Galatina", "Caldo, minimizza, svia sul cibo"),
     "Nonna Tetta": ("Galatina", "Lenta, ordini brevi, ricordi come risposte"),
     "Gino": ("Galatina", "Forte, allegro, una frase vera di passaggio"),
@@ -33,7 +33,7 @@ VOCE = {
     "Lu Scarpone": ("Lecce", "Sbrigativo, sospettoso"),
     "Uomo di Scrascia": ("Lecce", "Strafottente"),
     "Avv. Carrozzo": ("Lecce, registro alto", "Altezzoso, poi panico"),
-    "Maresciallo Greco": ("Galatina, registro da caserma", "Calmo, stanco, onesto"),
+    "Maresciallo Greco": ("Italiano (i carabinieri parlano sempre italiano)", "Calmo, stanco, onesto"),
     "Don Mimmo": ("Galatina", "Appassionato di motori, parla dei pezzi come di persone"),
     "Don Totò": ("Copertino (Arneo)", "Dignitoso, stanco, amaro"),
     "Radio Grecìa": ("Italiano (speaker)", "Tono da notiziario"),

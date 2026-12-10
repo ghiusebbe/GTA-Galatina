@@ -38,7 +38,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, un pasticciotto non si fredda in tre minuti."
+          "text": "Zio, nu pasticciottu nu se fridda in tre minuti.",
+          "it": "Zio, un pasticciotto non si fredda in tre minuti."
         },
         {
           "speaker": "Zio Cosimo",
@@ -47,7 +48,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E se cado dalla Vespetta?"
+          "text": "E ci cadu de la Vespetta?",
+          "it": "E se cado dalla Vespetta?"
         },
         {
           "speaker": "Zio Cosimo",

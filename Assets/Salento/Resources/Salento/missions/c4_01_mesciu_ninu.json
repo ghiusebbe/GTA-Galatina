@@ -45,7 +45,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Come lo sa?"
+          "text": "Comu lu sapiti?",
+          "it": "Come lo sa?"
         },
         {
           "speaker": "Mesciu Ninu",
@@ -55,7 +56,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Grazie. È di famiglia."
+          "text": "Grazie. Ete de famiglia.",
+          "it": "Grazie. È di famiglia."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -84,7 +86,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E lei perché non li caccia da solo?"
+          "text": "E bui pecché nu li mmeniti fore de sulu?",
+          "it": "E lei perché non li butta fuori da solo?"
         },
         {
           "speaker": "Mesciu Ninu",
@@ -153,7 +156,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Mio padre faceva il contrabbandiere?! E a me non faceva rubare neanche le figurine!"
+          "text": "Sìrama facìa lu contrabbandieri?! E a mie nu me facìa rrubbare mancu le figurine!",
+          "it": "Mio padre faceva il contrabbandiere?! E a me non faceva rubare neanche le figurine!"
         },
         {
           "speaker": "Mesciu Ninu",

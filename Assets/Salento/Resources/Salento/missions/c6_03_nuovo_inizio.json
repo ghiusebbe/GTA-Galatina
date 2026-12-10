@@ -49,7 +49,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Non lo so ancora, nonna."
+          "text": "Nu lu sacciu ncora, nonna.",
+          "it": "Non lo so ancora, nonna."
         },
         {
           "speaker": "Nonna Tetta",
@@ -103,7 +104,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ma vaffanculo. Il ragno cade e la ragnatela si candida."
+          "text": "Ma vaffanculu. Lu ragnu cade e la ragnatela se candida.",
+          "it": "Ma vaffanculo. Il ragno cade e la ragnatela si candida."
         }
       ]
     },
@@ -128,7 +130,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E tu?"
+          "text": "E tie?",
+          "it": "E tu?"
         },
         {
           "speaker": "Gino (al telefono)",
@@ -179,7 +182,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Niente vento, quest'anno?"
+          "text": "Nienti ventu, quist'annu?",
+          "it": "Niente vento, quest'anno?"
         },
         {
           "speaker": "Zio Cosimo",
@@ -188,7 +192,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino. Resistono alla Xylella."
+          "text": "Zio, crai chiantu dieci arberi de ulie novi addu c'era lu focu. Leccino. Resìstenu a la Xylella.",
+          "it": "Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino. Resistono alla Xylella."
         },
         {
           "speaker": "Zio Cosimo",
@@ -197,7 +202,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Vent'anni."
+          "text": "Vint'anni.",
+          "it": "Vent'anni."
         },
         {
           "speaker": "Zio Cosimo",
@@ -207,7 +213,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Mi sa di sì. Però il camioncino lo cambiamo. Voglio la quarta."
+          "text": "Me sa de sì. Però lu camioncinu lu cangiamu: cu la quarta.",
+          "it": "Mi sa di sì. Però il camioncino lo cambiamo: con la quarta."
         },
         {
           "speaker": "Zio Cosimo",

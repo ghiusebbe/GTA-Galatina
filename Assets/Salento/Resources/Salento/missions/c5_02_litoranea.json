@@ -51,7 +51,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, cazzo. Il libro."
+          "text": "Zio, cazzu. Lu libru.",
+          "it": "Zio, cazzo. Il libro."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -126,7 +127,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Non dire dove sono, porca miseria!"
+          "text": "Nu dire addu suntu, porca miseria!",
+          "it": "Non dire dove sono, porca miseria!"
         },
         {
           "speaker": "Ninetta (al telefono)",

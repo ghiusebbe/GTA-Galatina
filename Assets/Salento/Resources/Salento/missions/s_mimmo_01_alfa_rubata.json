@@ -39,7 +39,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Chi è stato?"
+          "text": "Ci è statu?",
+          "it": "Chi è stato?"
         },
         {
           "speaker": "Don Mimmo",
@@ -135,7 +136,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Canta? A me sembra che tossisca."
+          "text": "Canta? A mie me pare ca tossisce.",
+          "it": "Canta? A me sembra che tossisca."
         },
         {
           "speaker": "Don Mimmo",

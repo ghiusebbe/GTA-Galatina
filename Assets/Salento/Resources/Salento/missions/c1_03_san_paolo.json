@@ -232,8 +232,9 @@
         },
         {
           "speaker": "Uccio",
-          "text": "...Che debito?",
-          "nota": "Gelato"
+          "text": "...Ce debitu?",
+          "nota": "Gelato",
+          "it": "...Che debito?"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",

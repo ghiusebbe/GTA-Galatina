@@ -38,7 +38,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Che merce era?"
+          "text": "Ce merce era?",
+          "it": "Che merce era?"
         },
         {
           "speaker": "Mesciu Pippi",
@@ -47,7 +48,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Tre delinquenti per rubare mutande."
+          "text": "Tre delinquenti pe' rrubbare mutande.",
+          "it": "Tre delinquenti per rubare mutande."
         },
         {
           "speaker": "Mesciu Pippi",
@@ -127,7 +129,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Posso tenere un paio di calzini come ricordo?"
+          "text": "Pozzu tenire nu paru de calzetti pe' ricordu?",
+          "it": "Posso tenere un paio di calzini come ricordo?"
         },
         {
           "speaker": "Mesciu Pippi",

@@ -132,7 +132,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E tu non balli, nonna?"
+          "text": "E tie nu abballi, nonna?",
+          "it": "E tu non balli, nonna?"
         },
         {
           "speaker": "Nonna Tetta",
@@ -172,8 +173,9 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Papà... sono a casa.",
-          "nota": "Tra sé, piano"
+          "text": "Papà... suntu a casa.",
+          "nota": "Tra sé, piano",
+          "it": "Papà... sono a casa."
         },
         {
           "speaker": "Padre Vito",

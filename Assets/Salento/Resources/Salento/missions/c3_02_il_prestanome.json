@@ -128,7 +128,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Le bollette arrivano pure ai morti. È l'unica cosa che funziona in Italia."
+          "text": "Le bollette rrìvanu puru a li morti. Ete l'unica cosa ca funziona in Italia.",
+          "it": "Le bollette arrivano pure ai morti. È l'unica cosa che funziona in Italia."
         },
         {
           "speaker": "Don Totò",
@@ -174,7 +175,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Tranquillo, Don Totò. Il certificato ce l'ha già, non serve fare la prova."
+          "text": "Statte tranquillu, Don Totò. Lu certificatu già lu tieni, nu serve cu faci la prova.",
+          "it": "Tranquillo, Don Totò. Il certificato ce l'ha già, non serve fare la prova."
         },
         {
           "speaker": "Don Totò",
@@ -184,7 +186,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Scusi."
+          "text": "Scusati.",
+          "it": "Scusi."
         },
         {
           "speaker": "Don Totò",

@@ -70,7 +70,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Lo conosce?"
+          "text": "Lu canusciti?",
+          "it": "Lo conosce?"
         },
         {
           "speaker": "Mesciu Ninu",
@@ -79,7 +80,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Mio padre? Con questo catorcio?"
+          "text": "Sìrama? Cu stu catorciu?",
+          "it": "Mio padre? Con questo catorcio?"
         },
         {
           "speaker": "Mesciu Ninu",
@@ -95,7 +97,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E di cosa parlavate?"
+          "text": "E de ce cuntavati?",
+          "it": "E di cosa parlavate?"
         },
         {
           "speaker": "Mesciu Ninu",
@@ -181,7 +184,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Lei viene?"
+          "text": "E bui veniti?",
+          "it": "E lei viene?"
         },
         {
           "speaker": "Mesciu Ninu",

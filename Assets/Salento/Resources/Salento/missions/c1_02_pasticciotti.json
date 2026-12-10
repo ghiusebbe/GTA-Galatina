@@ -45,7 +45,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio... sono le sei e quaranta."
+          "text": "Zio... suntu le sei e quaranta.",
+          "it": "Zio... sono le sei e quaranta."
         },
         {
           "speaker": "Zio Cosimo",
@@ -91,7 +92,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Gino, sono arrivato ieri sera."
+          "text": "Gino, suntu rrivatu ieri sira.",
+          "it": "Gino, sono arrivato ieri sera."
         },
         {
           "speaker": "Gino (al telefono)",
@@ -173,7 +175,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Era già rotto."
+          "text": "Era già ruttu.",
+          "it": "Era già rotto."
         },
         {
           "speaker": "Gino",
@@ -243,7 +246,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna, sono le sette di mattina."
+          "text": "Nonna, suntu le sette de matina.",
+          "it": "Nonna, sono le sette di mattina."
         },
         {
           "speaker": "Nonna Tetta",
@@ -273,7 +277,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna... perché me lo racconti?"
+          "text": "Nonna... pecché me lu cunti?",
+          "it": "Nonna... perché me lo racconti?"
         },
         {
           "speaker": "Nonna Tetta",
