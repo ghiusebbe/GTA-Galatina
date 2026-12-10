@@ -40,21 +40,25 @@
         {
           "speaker": "Zio Cosimo",
           "text": "Uccio! À chiamatu Ucciu de la campagna... no, l'atru Ucciu. Ce sta fumu a l'ulivetu de lu nonnu.",
-          "it": "Uccio! Ha chiamato Uccio della campagna... no, l'altro Uccio. C'è fumo all'uliveto del nonno."
+          "it": "Uccio! Ha chiamato Uccio della campagna... no, l'altro Uccio. C'è fumo all'uliveto del nonno.",
+          "nota": "Col telefono ancora in mano, si confonde da solo"
         },
         {
           "speaker": "Uccio",
-          "text": "Fumo? Ma quegli ulivi sono secchi da anni."
+          "text": "Fumo? Ma quegli ulivi sono secchi da anni.",
+          "nota": "Perplesso"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Appuntu.",
-          "it": "Appunto."
+          "it": "Appunto.",
+          "nota": "Grave, una parola sola"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Pija lu camioncinu. E nu fare lu fessu.",
-          "it": "Prendi il camioncino. E non fare lo stupido."
+          "it": "Prendi il camioncino. E non fare lo stupido.",
+          "nota": "Gli lancia le chiavi"
         }
       ]
     },
@@ -114,7 +118,8 @@
         {
           "speaker": "Uomo di Scrascia",
           "text": "Oh! Proprietà privata! ...Ah, ete toa? E allora fatte nu giru, ca quai stamu fatiandu.",
-          "it": "Oh! Proprietà privata! ...Ah, è tua? E allora fatti un giro, che qui stiamo lavorando."
+          "it": "Oh! Proprietà privata! ...Ah, è tua? E allora fatti un giro, che qui stiamo lavorando.",
+          "nota": "Prima allarmato, poi beffardo"
         }
       ]
     },
@@ -143,26 +148,31 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Hanno lasciato un cartello. «Parco Agrivoltaico San Paolo»."
+          "text": "Hanno lasciato un cartello. «Parco Agrivoltaico San Paolo».",
+          "nota": "Ancora sporco di fumo, legge"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "...San Paulu.",
-          "it": "...San Paolo."
+          "it": "...San Paolo.",
+          "nota": "Quasi tra sé, amaro"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Lu nonnu chiantàu quiddhi arberi quannu nascisti tie, lu sai?",
-          "it": "Il nonno piantò quegli alberi quando sei nato tu, lo sai?"
+          "it": "Il nonno piantò quegli alberi quando sei nato tu, lo sai?",
+          "nota": "Dolce, gli scappa"
         },
         {
           "speaker": "Uccio",
-          "text": "No. Non lo sapevo."
+          "text": "No. Non lo sapevo.",
+          "nota": "Colpito, piano"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Vane da Padre Vito. Iddhu sape de ci ete la terra, a Galatina.",
-          "it": "Vai da Padre Vito. Lui sa di chi è la terra, a Galatina."
+          "it": "Vai da Padre Vito. Lui sa di chi è la terra, a Galatina.",
+          "nota": "Torna pratico, per non commuoversi"
         }
       ]
     }

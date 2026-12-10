@@ -40,21 +40,25 @@
         {
           "speaker": "Zio Cosimo",
           "text": "Ete tardu. Quisti a lu Bar Sport, quisti a la nonna.",
-          "it": "È tardi. Questi al Bar Sport, questi alla nonna."
+          "it": "È tardi. Questi al Bar Sport, questi alla nonna.",
+          "nota": "Già in agitazione, mette i vassoi in mano"
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, sono le sette."
+          "text": "Zio, sono le sette.",
+          "nota": "Ancora mezzo addormentato"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Appuntu. Lu cliente de le sette e menza è già nervosu.",
-          "it": "Appunto. Il cliente delle sette e mezza è già nervoso."
+          "it": "Appunto. Il cliente delle sette e mezza è già nervoso.",
+          "nota": "Serissimo"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "E va chianu cu lu motorinu. Ma fusci.",
-          "it": "E vai piano col motorino. Ma corri."
+          "it": "E vai piano col motorino. Ma corri.",
+          "nota": "Le due frasi di fila, senza accorgersi che si contraddice"
         }
       ]
     },
@@ -111,21 +115,25 @@
         {
           "speaker": "Gino",
           "text": "Uccioooo! Nu ce crisciu! Lu turinese!",
-          "it": "Uccio! Non ci credo! Il torinese!"
+          "it": "Uccio! Non ci credo! Il torinese!",
+          "nota": "Urla dal bancone, braccia al cielo"
         },
         {
           "speaker": "Gino",
           "text": "Quantu stai? Na simana? Tutti dìcenu na simana.",
-          "it": "Quanto resti? Una settimana? Tutti dicono una settimana."
+          "it": "Quanto resti? Una settimana? Tutti dicono una settimana.",
+          "nota": "Si risponde da solo, ridendo"
         },
         {
           "speaker": "Uccio",
-          "text": "Non lo so ancora."
+          "text": "Non lo so ancora.",
+          "nota": "Onesto, un po' a disagio"
         },
         {
           "speaker": "Gino",
           "text": "Eh. Nu lu sape mai ciuvieddhri.",
-          "it": "Eh. Non lo sa mai nessuno."
+          "it": "Eh. Non lo sa mai nessuno.",
+          "nota": "Smette di ridere un attimo, poi torna al bancone"
         }
       ]
     },
@@ -164,35 +172,42 @@
         {
           "speaker": "Nonna Tetta",
           "text": "Uccio! Fatte vidire... sì, sinti tu. Tieni lu nasu de sìrata.",
-          "it": "Uccio! Fatti vedere... sì, sei tu. Hai il naso di tuo padre."
+          "it": "Uccio! Fatti vedere... sì, sei tu. Hai il naso di tuo padre.",
+          "nota": "Gli prende la faccia tra le mani"
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna, i pasticciotti. Lo zio dice di mangiarli caldi."
+          "text": "Nonna, i pasticciotti. Lo zio dice di mangiarli caldi.",
+          "nota": "Imbarazzato, porge il vassoio"
         },
         {
           "speaker": "Nonna Tetta",
           "text": "Lu ziu tou dice tante cose. Assèttate.",
-          "it": "Tuo zio dice tante cose. Siediti."
+          "it": "Tuo zio dice tante cose. Siediti.",
+          "nota": "Asciutta, indica la sedia"
         },
         {
           "speaker": "Nonna Tetta",
           "text": "Quannu era piccinna, a San Paulu purtavanu le tarantate. Ballavanu tre giorni.",
-          "it": "Quando ero piccola, a San Paolo portavano le tarantate. Ballavano tre giorni."
+          "it": "Quando ero piccola, a San Paolo portavano le tarantate. Ballavano tre giorni.",
+          "nota": "Lenta, guardando lontano"
         },
         {
           "speaker": "Nonna Tetta",
           "text": "E nu ballavanu sule. Ballava tuttu lu paese cu iddhe.",
-          "it": "E non ballavano da sole. Ballava tutto il paese con loro."
+          "it": "E non ballavano da sole. Ballava tutto il paese con loro.",
+          "nota": "Più piano, è il punto"
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna... perché me lo racconti?"
+          "text": "Nonna... perché me lo racconti?",
+          "nota": "Capisce che c'è qualcosa sotto"
         },
         {
           "speaker": "Nonna Tetta",
           "text": "Pe' nienti. Mangia.",
-          "it": "Per niente. Mangia."
+          "it": "Per niente. Mangia.",
+          "nota": "Secca, chiude il discorso"
         }
       ]
     }
