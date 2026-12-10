@@ -3,7 +3,7 @@
   "chapter": 6,
   "title": "De finibus terrae",
   "dialectTitle": "La fine de la terra",
-  "giver": "Uccio",
+  "giver": "Ninetta",
   "startPoi": "leuca_porto",
   "startOffset": {
     "x": 0,
@@ -12,7 +12,7 @@
   "requires": [
     "c5_02_litoranea"
   ],
-  "summary": "Spada si è rifugiato al faro di Leuca, dove lo Ionio incontra l'Adriatico. È ora di finire la storia.",
+  "summary": "Spada si è chiuso al faro di Leuca in attesa di un elicottero. Ultimo confronto, dove finisce la terra.",
   "steps": [
     {
       "type": "setHour",
@@ -23,12 +23,12 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Uccio",
-          "text": "Dicono che qui i due mari si incontrano, e si vede la linea dove cambiano colore."
+          "speaker": "Ninetta (al telefono)",
+          "text": "Uccio, Spada è salito al faro. Ha un elicottero prenotato e un discorso pronto."
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna Tetta dice che le tarantate guarivano solo quando la musica finiva. Stasera finisce la musica di Spada."
+          "text": "La fine della terra. Mi sembra il posto giusto per finire anche lui."
         }
       ]
     },
@@ -101,18 +101,17 @@
       "lines": [
         {
           "speaker": "Ottavio Spada",
-          "text": "Lu nipote te lu pasticceri. Cce te criti? Ca lu Salentu se salva cu li pasticciotti?",
-          "it": "Il nipote del pasticciere. Cosa credi? Che il Salento si salva coi pasticciotti?"
+          "text": "Uccio De Paolis. Lu turinese ca porta a spassu lu nonnu muertu.",
+          "it": "Uccio De Paolis. Il torinese che porta a spasso il nonno morto."
         },
         {
           "speaker": "Ottavio Spada",
-          "text": "Ièu aggiu ccattatu ulivi muerti e nc'aggiu fattu oru. Sta terra ete te ci se la pigghia.",
-          "it": "Io ho comprato ulivi morti e ci ho fatto oro. Questa terra è di chi se la prende."
+          "text": "Cce criti, ca simu diversi? Quai tutti campanu de li muerti: l'ulivi, li paesi vacanti, li vecchi cu la pensione. Ièu sulu lu fazzu cu la partita IVA.",
+          "it": "Che credi, che siamo diversi? Qui tutti campano dei morti: gli ulivi, i paesi vuoti, i vecchi con la pensione. Io lo faccio solo con la partita IVA."
         },
         {
           "speaker": "Uccio",
-          "text": "Sta terra ete de ci la fatìa. E de ci la balla.",
-          "it": "Questa terra è di chi la lavora. E di chi la balla."
+          "text": "La differenza è che noi i nostri morti li seppelliamo. Tu ci costruisci sopra."
         }
       ]
     },
@@ -144,17 +143,16 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta (al telefono)",
-          "text": "Uccio! I Carabinieri stanno arrivando. Le prove sono in Procura. È finita."
+          "speaker": "Ninetta",
+          "text": "È finita. La commissaria ha le carte: la vendita dell'uliveto è nulla, e Porto Selvaggio resta pineta."
         },
         {
-          "speaker": "Uccio",
-          "text": "No, Ninetta. Mo' ncigna la festa.",
-          "it": "No, Ninetta. Adesso comincia la festa."
+          "speaker": "Ninetta",
+          "text": "E tuo zio stamattina si è costituito. Si è presentato in caserma con un vassoio di pasticciotti."
         }
       ]
     }
   ],
   "reward": 10000,
-  "outro": "Spada è caduto. Il veleno del ragno è uscito dalla terra."
+  "outro": "De finibus terrae: qui finisce la terra, e finisce il Ragno. Il veleno, quello, ci mette di più."
 }

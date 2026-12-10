@@ -1,0 +1,105 @@
+{
+  "id": "s_ugento_tombaroli",
+  "chapter": 0,
+  "title": "I tombaroli",
+  "dialectTitle": "Li tombaroli",
+  "giver": "Mesciu Ninu",
+  "startPoi": "ugento",
+  "startOffset": {
+    "x": 0,
+    "y": 0
+  },
+  "requires": [
+    "c4_01_mesciu_ninu"
+  ],
+  "summary": "Di notte, a Ugento, qualcuno apre le tombe per prendere l'oro dei morti: fedi, catenine, perfino i denti. Mesciu Ninu li ha visti. Fermali e riporta tutto alle famiglie.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 23,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "ugento",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 270,
+      "model": 900
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Stanotte ànu apertu tre tombe. Cercanu l'oru de li muerti: fedi, catenine, denti.",
+          "it": "Stanotte hanno aperto tre tombe. Cercano l'oro dei morti: fedi, catenine, denti."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Iu nu suntu nu santu, vagnone. Ma li muerti nu se tòccanu.",
+          "it": "Io non sono un santo, ragazzo. Ma i morti non si toccano."
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "tombaroli",
+      "poi": "ugento",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 336,
+      "offset": {
+        "x": 8,
+        "y": -6
+      },
+      "heading": 0,
+      "models": [
+        124,
+        125,
+        126
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "tombaroli",
+      "text": "Ferma i tombaroli"
+    },
+    {
+      "type": "message",
+      "text": "Hai recuperato una scatola di latta: tre fedi, sei catenine e due denti d'oro.",
+      "seconds": 3
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Li muerti nu tènenu bisognu de oru. Ma li vivi tènenu bisognu de rispettu. Crai matina li turnamu a le famije.",
+          "it": "I morti non hanno bisogno dell'oro. Ma i vivi hanno bisogno di rispetto. Domattina li restituiamo alle famiglie."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Detto da un contrabbandiere."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Ex. E nu aggiu mai rrubbatu a nisciunu ca nu putia scappare.",
+          "it": "Ex. E non ho mai derubato nessuno che non potesse scappare."
+        }
+      ]
+    }
+  ],
+  "reward": 550,
+  "outro": "Le tombe di Ugento sono di nuovo chiuse. L'oro torna alle famiglie, i denti ai legittimi proprietari."
+}

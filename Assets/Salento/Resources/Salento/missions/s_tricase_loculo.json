@@ -1,0 +1,147 @@
+{
+  "id": "s_tricase_loculo",
+  "chapter": 0,
+  "title": "Il loculo XL",
+  "dialectTitle": "Lu loculu strittu",
+  "giver": "Za' Nunziata",
+  "startPoi": "tricase",
+  "startOffset": {
+    "x": 0,
+    "y": -20
+  },
+  "requires": [
+    "c1_03_san_paolo"
+  ],
+  "summary": "A Tricase il marito di Za' Nunziata pesava centocinquanta chili, ma i loculi nuovi del cimitero sono larghi settanta centimetri. Porta la cassa dal falegname di Maglie e torna prima del funerale.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 9,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "nunziata",
+      "poi": "tricase",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 3,
+        "y": -18
+      },
+      "heading": 0,
+      "model": 39
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Za' Nunziata",
+          "text": "Vagnone, lu maritu meu, bonanima, pisava centucinquanta chili. E lu Comune à fattu li loculi de settanta centimetri!",
+          "it": "Ragazzo, mio marito, buonanima, pesava centocinquanta chili. E il Comune ha fatto i loculi di settanta centimetri!"
+        },
+        {
+          "speaker": "Za' Nunziata",
+          "text": "A Maje ce sta nu falegname ca face casce strette. Portala e torna prima de menzadia: lu prete nu spetta.",
+          "it": "A Maglie c'è un falegname che fa casse strette. Portala e torna prima di mezzogiorno: il prete non aspetta."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Una bara a dieta. Va bene. Non faccio domande."
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone",
+      "poi": "tricase",
+      "model": 418,
+      "offset": {
+        "x": 10,
+        "y": -24
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone",
+      "text": "Sali sul furgone (c'è la cassa: guida con rispetto)"
+    },
+    {
+      "type": "deliver",
+      "text": "Porta la cassa dal falegname in Piazza Aldo Moro, a Maglie",
+      "poi": "maglie_piazza",
+      "radius": 14,
+      "offset": {
+        "x": 0,
+        "y": -6
+      },
+      "vehicleTag": "furgone"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "falegname",
+      "poi": "maglie_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 270,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Rocco",
+          "text": "Settanta centimetri? Lu Comune misura li loculi cu lu metru de li vivi. Dammi dieci minuti.",
+          "it": "Settanta centimetri? Il Comune misura i loculi col metro dei vivi. Dammi dieci minuti."
+        },
+        {
+          "speaker": "Mesciu Rocco",
+          "text": "Fatta: sessantanove. E nu te preoccupare, lu signore intra nu s'è lamentatu.",
+          "it": "Fatta: sessantanove. E non preoccuparti, il signore dentro non si è lamentato."
+        }
+      ]
+    },
+    {
+      "type": "timer",
+      "seconds": 420
+    },
+    {
+      "type": "deliver",
+      "text": "Riporta la cassa a Tricase prima di mezzogiorno",
+      "poi": "tricase",
+      "radius": 16,
+      "offset": {
+        "x": 0,
+        "y": -20
+      },
+      "vehicleTag": "furgone"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Za' Nunziata",
+          "text": "Trasìu! Comu nu guantu! Diu te lu paca, fiju.",
+          "it": "È entrato! Come un guanto! Dio te lo renda, figlio."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Prego, signora. Le mie condoglianze. E i miei complimenti al falegname."
+        }
+      ]
+    }
+  ],
+  "reward": 450,
+  "outro": "Il funerale comincia in orario. Il loculo è a norma, il defunto pure."
+}

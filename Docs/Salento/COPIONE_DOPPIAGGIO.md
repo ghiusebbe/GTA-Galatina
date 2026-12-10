@@ -1,5 +1,8 @@
 # Copione di Doppiaggio — *Lu Mussu te la Taranta*
 
+> ⚠️ **Da rigenerare (dicembre 2026):** la storia principale è stata riscritta (il nonno nella cella frigorifera, il Comune sciolto).
+> Le battute della Parte 1 qui sotto sono quelle vecchie: per il doppiaggio fanno fede i file JSON delle missioni.
+
 Copione completo di tutte le battute del gioco:
 - **Parte 1:** Missioni principali (Capitoli 1–6, 13 missioni — 66 battute già nei JSON)
 - **Parte 2:** Missioni secondarie (15 missioni — 39 battute già nei JSON)

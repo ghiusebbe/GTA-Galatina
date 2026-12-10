@@ -3,7 +3,7 @@
   "chapter": 6,
   "title": "Il 29 di giugno",
   "dialectTitle": "Lu vintinove de giugnu",
-  "giver": "Zio Cosimo",
+  "giver": "Nonna Tetta",
   "startPoi": "galatina_piazza",
   "startOffset": {
     "x": 0,
@@ -12,7 +12,7 @@
   "requires": [
     "c6_01_leuca"
   ],
-  "summary": "È la festa dei Santi Pietro e Paolo. Galatina balla. Torna dove tutto è cominciato.",
+  "summary": "La festa dei Santi Pietro e Paolo. Galatina è in piazza, e nonno Pippi, dopo otto mesi, va finalmente al suo posto.",
   "steps": [
     {
       "type": "setHour",
@@ -98,32 +98,35 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Zio Cosimo",
-          "text": "La pasticceria ete ncora noscia. E stanotte li pasticciotti suntu gratis pe tutti!",
-          "it": "La pasticceria è ancora nostra. E stanotte i pasticciotti sono gratis per tutti!"
+          "speaker": "Padre Vito",
+          "text": "Il loculo c'è. La commissaria ha rimesso in ordine il cimitero: un defunto per loculo, come una volta."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio, beddhu miu. Lu santu t'à fattu la grazia. Moi balla, ca la pizzica cura tuttu.",
-          "it": "Uccio, bello mio. Il santo ti ha fatto la grazia. Ora balla, che la pizzica cura tutto."
+          "text": "Ottu misi a lu friddu, Pippi meu. Moi stai a lu postu tou, e iu sàcciu addhu te portu li fiuri.",
+          "it": "Otto mesi al freddo, Pippi mio. Ora stai al tuo posto, e io so dove portarti i fiori."
         },
         {
-          "speaker": "Padre Vito",
-          "text": "La pineta di Porto Selvaggio resterà di tutti. Il registro è tornato al suo posto."
+          "speaker": "Zio Cosimo",
+          "text": "Domiciliari intra la pasticceria. Me pare na cundanna giusta.",
+          "it": "Domiciliari dentro la pasticceria. Mi sembra una condanna giusta."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "E iu tornu a pescare. Pisci veri, stavolta.",
-          "it": "E io torno a pescare. Pesci veri, stavolta."
+          "text": "Bellu funerale. A Caddhripuli li facimu cu la banda, ma puru quai nu se more male.",
+          "it": "Bel funerale. A Gallipoli li facciamo con la banda, ma anche qui non si muore male."
         },
         {
           "speaker": "Ninetta",
-          "text": "Allora, torinese? Riparti?"
+          "text": "Radio Grecìa in diretta dalla festa di San Paolo: Galatina balla per i suoi santi e saluta un nonno che ha lavorato fino all'ultimo."
         },
         {
           "speaker": "Uccio",
-          "text": "Iu? Iu restu. Quai nc'ete tantu de fare.",
-          "it": "Io? Io resto. Qui c'è tanto da fare."
+          "text": "Ciao nonno. Grazie della pensione. Adesso riposa, stavolta per davvero."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "San Paolo guariva dal morso della taranta. Il veleno di oggi è più lento: si chiama «tanto lo fanno tutti». Buona festa, figli miei."
         }
       ]
     },
@@ -134,5 +137,5 @@
     }
   ],
   "reward": 1000,
-  "outro": "La festa dura fino all'alba. Domani mattina passa da nonna Tetta per salutare Galatina libera."
+  "outro": "Il 29 giugno Galatina balla. E per la prima volta da ottobre, nonno Pippi riposa."
 }

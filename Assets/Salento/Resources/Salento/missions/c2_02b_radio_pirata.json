@@ -12,7 +12,7 @@
   "requires": [
     "c2_02_pizzica"
   ],
-  "summary": "Ninetta sta per leggere in diretta su Radio Grecìa i nomi del libro dei conti di Lu Scarpone, ma gli uomini di Spada hanno sabotato il ripetitore a Soleto.",
+  "summary": "Spada ha sabotato il ripetitore di Radio Grecìa. Riaccendilo sotto la Guglia e difendi Ninetta mentre legge in diretta i nomi del quaderno. Il giorno dopo, il Comune di Galatina non c'è più.",
   "steps": [
     {
       "type": "setHour",
@@ -39,16 +39,15 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Uccio, è il momento! Ho tutti i nomi del libro di Lu Scarpone. Stasera li leggo in diretta su Radio Grecìa!"
+          "text": "Hanno tagliato il ripetitore sotto la Guglia. Se stasera non leggiamo il quaderno in diretta, domani lo bruciano."
         },
         {
           "speaker": "Ninetta",
-          "text": "Ma il segnale è saltato: gli uomini di Spada stanno bloccando il ripetitore sotto la Guglia di Soleto. Corri a riattivarlo!"
+          "text": "Prendi l'Alfa e corri a Soleto. Io scaldo la voce."
         },
         {
           "speaker": "Uccio",
-          "text": "Resta dentro lu castellu. Rriu a Sulìtu, li cacciu e tornu subitu!",
-          "it": "Resta dentro il castello. Arrivo a Soleto, li caccio e torno subito!"
+          "text": "Una radio che va in onda solo se uno di Torino guida come un pazzo. Gran sistema informativo."
         }
       ]
     },
@@ -134,8 +133,8 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta (al telefono)",
-          "text": "Uccio, siamo in onda! Ma davanti al Castello di Corigliano è arrivata un'auto di Spada! Corri qui!"
+          "speaker": "Ninetta",
+          "text": "Qui Radio Grecìa: stasera leggiamo i nomi di chi ha venduto Galatina per un pieno. Mettetevi comodi, sono tanti."
         }
       ]
     },
@@ -190,15 +189,19 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Ce l'abbiamo fatta, Uccio! Tutta la provincia ci ha sentiti. Kalì spera, Ottavio Spada!"
+          "text": "Uccio... è appena uscita l'agenzia. Il Prefetto ha sciolto il consiglio comunale di Galatina per infiltrazioni!"
         },
         {
           "speaker": "Ninetta",
-          "text": "Adesso Spada sposterà il carico dalla vecchia cava di Cutrofiano. Ci vediamo lì prima dell'alba."
+          "text": "Arriva una commissaria da Roma. Dicono che come prima cosa voglia controllare le pensioni degli ultranovantenni."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Tutte?"
         }
       ]
     }
   ],
   "reward": 750,
-  "outro": "Radio Grecìa ha parlato: ora tutto il Salento conosce i nomi del pizzo (premi R in auto per ascoltare le notizie!)."
+  "outro": "Il Comune è sciolto. Galatina festeggia. Zio Cosimo no."
 }

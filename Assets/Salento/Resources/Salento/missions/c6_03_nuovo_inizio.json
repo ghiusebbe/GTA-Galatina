@@ -12,7 +12,7 @@
   "requires": [
     "c6_02_san_paolo"
   ],
-  "summary": "La mattina dopo la festa di San Paolo, Galatina si sveglia libera dal veleno del ragno. Fai un giro per salutare i luoghi che hai salvato.",
+  "summary": "La mattina dopo la festa: un giro in Vespetta per Galatina libera. Libera, più o meno: a dicembre si vota.",
   "steps": [
     {
       "type": "setHour",
@@ -39,13 +39,13 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Bongiornu, Uccio beddhu! Sienti ce aria pulita osci a Galatina?",
-          "it": "Buongiorno, Uccio bello! Senti che aria pulita oggi a Galatina?"
+          "text": "Uccio, la commissaria se ne vae a dicembre. Poi se vota n'atra fiata.",
+          "it": "Uccio, la commissaria se ne va a dicembre. Poi si vota un'altra volta."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Pija la Vespetta, passa a salutare lu Bar Sport, Piazza Cesari e poi zio Cosimo. Moi lu Salentu ete tuttu tou!",
-          "it": "Prendi la Vespetta, passa a salutare il Bar Sport, Piazza Cesari e poi zio Cosimo. Ora il Salento è tutto tuo!"
+          "text": "Pija la Vespetta e fatte nu giru. Vidi quai: quistu è lu paese tou. Nu lu lassare a ci lu ole sulu muertu.",
+          "it": "Prendi la Vespetta e fatti un giro. Guarda qui: questo è il tuo paese. Non lasciarlo a chi lo vuole solo morto."
         }
       ]
     },
@@ -80,9 +80,12 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Barista Gino",
-          "text": "Uè campione! Finalmente se respira! Quando uèi farte nu caffè o nu virtualinu cu l'amici, passa quai!",
-          "it": "Ehi campione! Finalmente si respira! Quando vuoi farti un caffè o un virtualino con gli amici, passa qua!"
+          "speaker": "Radio Grecìa",
+          "text": "Ultim'ora: depositata la prima lista per le elezioni di Galatina. Capolista: Ottavio Spada junior. Programma: «Energia pulita, Salento pulito»."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Certo. Il ragno cade e la ragnatela si candida."
         }
       ]
     },
@@ -126,22 +129,26 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Pasticciotti cauti e caffè in ghiacciu! Uccio, grazie pe' tuttu. La terra nostra resta viva!",
-          "it": "Pasticciotti caldi e caffè in ghiaccio! Uccio, grazie per tutto. La nostra terra resta viva!"
+          "text": "Trecentu pasticciotti, vinduti de la finestra. E li clienti suntu tutti vivi: aggiu cuntrullatu.",
+          "it": "Trecento pasticciotti, venduti dalla finestra. E i clienti sono tutti vivi: ho controllato."
         },
         {
           "speaker": "Uccio",
-          "text": "E mo' me godu lu Salentu: giru tutti li paesi, li Tamburelli, li virtualini e le corse. Benvenutu a casa!",
-          "it": "E adesso mi godo il Salento: giro tutti i paesi, i Tamburelli, i virtualini e le corse. Benvenuto a casa!"
+          "text": "Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino: resistono alla Xylella. Ci vorranno vent'anni."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Vint'anni? Allora te tocca cu resti. Lu nonnu era cuntentu.",
+          "it": "Vent'anni? Allora ti tocca restare. Il nonno sarebbe stato contento."
         }
       ]
     },
     {
       "type": "message",
-      "text": "STORIA COMPLETATA — Il Salento è tuo!",
+      "text": "STORIA COMPLETATA — Il Salento è tuo. Le sue elezioni, un po' meno.",
       "seconds": 5
     }
   ],
   "reward": 2500,
-  "outro": "Hai completato 'Lu Mussu te la Taranta'! Continua a esplorare il Salento: missioni secondarie (verdi), Sale Slot con virtualini, negozi e i 10 Tamburelli."
+  "outro": "Fine della storia. Il ragno è caduto, la ragnatela si candida, e a Galatina crescono dieci ulivi nuovi."
 }

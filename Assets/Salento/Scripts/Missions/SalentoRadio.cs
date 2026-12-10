@@ -143,23 +143,29 @@ namespace Salento.Missions
             else
                 m_newsPool.Add("Radio Grecìa: Clamoroso a Galatina! Un ragazzo tornato dal Nord ha cacciato due esattori da Piazza San Pietro.");
             if (save != null && save.IsCompleted("c1_02b_gli_ulivi"))
-                m_newsPool.Add("Radio Grecìa: Nelle campagne di Galatina respinto un tentativo di occupazione di un uliveto secolare!");
+                m_newsPool.Add("Radio Grecìa: Incendio negli uliveti di Galatina. Tra la cenere spunta il cartello di un misterioso «Parco Agrivoltaico San Paolo».");
             if (save != null && save.IsCompleted("c2_02b_radio_pirata"))
-                m_newsPool.Add("Radio Grecìa: Grazie a un amico coraggioso siamo tornati in onda! I nomi del libro dei conti sono ormai di tutti.");
+                m_newsPool.Add("Radio Grecìa: Siamo tornati in onda! Dopo la lettura del quaderno dei voti, il Prefetto ha sciolto il consiglio comunale di Galatina.");
             if (save != null && save.IsCompleted("c3_01_barocco"))
-                m_newsPool.Add("Radio Grecìa: Terremoto a Lecce! Spariti dallo studio Carrozzo i finti atti di compravendita su Porto Selvaggio.");
+                m_newsPool.Add("Radio Grecìa: Terremoto a Lecce! Spariti dallo studio Carrozzo gli atti degli uliveti: tra i venditori, decine di defunti.");
             if (save != null && save.IsCompleted("c3_03_vendetta_ragno"))
                 m_newsPool.Add("Radio Grecìa: Galatina non si piega! Respinto l'assalto alla pasticceria De Paolis in Piazza San Pietro.");
             if (save != null && save.IsCompleted("c4_02_porto_selvaggio"))
-                m_newsPool.Add("Radio Grecìa: Sventato uno sbarco misterioso nella pineta di Porto Selvaggio! Si parla di casse di contanti.");
+                m_newsPool.Add("Radio Grecìa: Sventato uno sbarco a Porto Selvaggio: sacchi di contanti e manifesti elettorali già stampati. Il Comune è sciolto, la campagna no.");
             if (save != null && save.IsCompleted("c6_01_leuca"))
-                m_newsPool.Add("Radio Grecìa: EDIZIONE STRAORDINARIA! Ottavio Spada fermato al Faro di Leuca! Porto Selvaggio resta del Salento!");
+                m_newsPool.Add("Radio Grecìa: EDIZIONE STRAORDINARIA! Ottavio Spada fermato al Faro di Leuca! Nulle le vendite degli uliveti firmate dai defunti.");
             if (save != null && save.IsCompleted("s_gino_01_debiti"))
                 m_newsPool.Add("Radio Grecìa: Il Bar Sport di Piazza San Pietro è salvo! Stasera torneo di briscola e caffè in ghiaccio per tutti.");
             if (save != null && save.IsCompleted("s_mimmo_01_alfa_rubata"))
                 m_newsPool.Add("Radio Grecìa: Ritrovata a Galatina la leggendaria Alfa Remo 157 di Don Mimmo! L'officina riapre anche per elaborazioni.");
             if (save != null && save.IsCompleted("s_greco_02_retata_copertino"))
                 m_newsPool.Add("Radio Grecìa: Blitz notturno a Copertino! Il Maresciallo Greco sequestra un furgone pieno di atti falsi.");
+            if (save != null && save.IsCompleted("s_galatone_mozart"))
+                m_newsPool.Add("Radio Grecìa: Torna sul lungomare di Gallipoli la statua rubata, venduta a Lecce come «Mozart». Mancano ancora i piedi.");
+            if (save != null && save.IsCompleted("s_tricase_loculo"))
+                m_newsPool.Add("Radio Grecìa: Polemica a Tricase sui loculi da settanta centimetri. Il Comune: «Erano a norma per i defunti di una volta».");
+            if (save != null && save.IsCompleted("s_galatina_finto_maresciallo"))
+                m_newsPool.Add("Radio Grecìa: Preso a Galatina il finto carabiniere delle truffe agli anziani. Ricordate: i carabinieri veri non chiedono mai l'oro!");
             if (save != null && save.IsCompleted("s_marra_02_tradimento"))
                 m_newsPool.Add("Radio Grecìa: Clamoroso! L'ingegner Corrado Marra collabora con la giustizia: crolla il castello di carte del resort!");
 

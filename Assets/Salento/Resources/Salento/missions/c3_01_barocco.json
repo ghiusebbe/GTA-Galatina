@@ -12,7 +12,7 @@
   "requires": [
     "c2_03_cava"
   ],
-  "summary": "Entra nello studio dell'avvocato Carrozzo a Lecce e prendi le carte del resort. Poi scappa fino a Porta Napoli.",
+  "summary": "Nello studio dell'Avv. Carrozzo, a Lecce, ci sono gli atti con cui Spada compra gli uliveti secchi. Rubali e scappa per i vicoli del barocco. Le firme dei venditori nascondono una sorpresa.",
   "steps": [
     {
       "type": "setHour",
@@ -39,11 +39,11 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Lecce, la Firenze del Sud. Tutta pietra leccese: morbida da scolpire, dura da dimenticare."
+          "text": "Lo studio di Carrozzo è lì. Compra uliveti secchi a mille euro l'ettaro e li rivende come parco solare a duecentomila."
         },
         {
           "speaker": "Ninetta",
-          "text": "Carrozzo pranza sempre all'una e mezza. Hai venti minuti, prima che torni. Lo studio è dietro la piazza."
+          "text": "All'una chiude per pranzo. Un avvocato leccese non salta il pranzo nemmeno per un processo. Hai poco tempo."
         }
       ]
     },
@@ -63,7 +63,7 @@
     },
     {
       "type": "message",
-      "text": "Hai preso le carte del resort",
+      "text": "Hai preso gli atti di compravendita",
       "seconds": 2
     },
     {
@@ -89,7 +89,8 @@
       "lines": [
         {
           "speaker": "Avv. Carrozzo",
-          "text": "Fermo! Lei non sa con chi ha a che fare. Vigilanza!"
+          "text": "Fermu! Quiddhe carte suntu riservate! Ièu chiamu li carabinieri... no, megghiu: chiamu li carusi!",
+          "it": "Fermo! Quelle carte sono riservate! Io chiamo i carabinieri... no, meglio: chiamo i ragazzi!"
         }
       ]
     },
@@ -159,15 +160,19 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Ecco: atti di compravendita firmati da 'proprietari' morti da vent'anni. Ma un firmatario è ancora vivo: Don Totò. Lo stanno cercando."
+          "text": "Guarda le firme. Questo venditore è morto nel 2019. Questo nel 2021. Questo non risulta nemmeno nato."
         },
         {
           "speaker": "Ninetta",
-          "text": "E guarda qui: c'è anche un nome a Gallipoli, Mesciu Ninu. Prima però dobbiamo salvare Don Totò, prima che Carrozzo lo faccia tacere."
+          "text": "Spada compra la terra dai morti, Uccio. Se la fa firmare dai defunti."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Noi, almeno, i nostri li facciamo solo incassare."
         }
       ]
     }
   ],
   "reward": 1500,
-  "outro": "Le carte scottano. Carrozzo e Spada sanno che hai messo le mani nei loro affari."
+  "outro": "Il barocco di Lecce ne ha viste tante. Oggi ha visto anche un ladro con la coscienza sporca."
 }

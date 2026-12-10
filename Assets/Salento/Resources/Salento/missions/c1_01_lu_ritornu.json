@@ -3,14 +3,14 @@
   "chapter": 1,
   "title": "Il ritorno",
   "dialectTitle": "Lu ritornu",
-  "giver": "Uccio",
+  "giver": "Zio Cosimo",
   "startPoi": "galatina_stazione",
   "startOffset": {
     "x": 0,
     "y": 0
   },
   "requires": [],
-  "summary": "Uccio torna a Galatina da Torino. Lo zio Cosimo, pasticciere in Piazza San Pietro, è nei guai.",
+  "summary": "Uccio torna da Torino perché lo zio Cosimo gli ha scritto che il nonno «non sta bene». In Piazza San Pietro trova la vetrina rotta, gli esattori di Spada e un segreto nella cella frigorifera.",
   "steps": [
     {
       "type": "setHour",
@@ -23,19 +23,22 @@
       "poi": "galatina_stazione",
       "model": 410,
       "heading": 90,
-      "offset": { "x": 6, "y": -4 }
+      "offset": {
+        "x": 6,
+        "y": -4
+      }
     },
     {
       "type": "dialogue",
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Dieci anni a Torino, e alla fine la fabbrica ha chiuso lo stesso."
+          "text": "Dieci anni a Torino, e alla fine la fabbrica ha chiuso lo stesso. Almeno mi hanno dato una targa."
         },
         {
           "speaker": "Uccio",
-          "text": "Galatina... lu sule, li campanili, l'odore de li pasticciotti. Nu è cangiatu nienti.",
-          "it": "Galatina... il sole, i campanili, l'odore dei pasticciotti. Non è cambiato niente."
+          "text": "Lo zio scrive che il nonno «nu stae bonu». Detto da lui, può voler dire tutto.",
+          "it": "Lo zio scrive che il nonno «non sta bene». Detto da lui, può voler dire tutto."
         }
       ]
     },
@@ -74,18 +77,17 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ziu, ce t'è successu? La vetrina è scasciata.",
-          "it": "Zio, cosa ti è successo? La vetrina è rotta."
+          "text": "Ziu, la vetrina è scasciata. E lu nonnu addhu ete?",
+          "it": "Zio, la vetrina è rotta. E il nonno dov'è?"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Nienti... cose de debiti. Ci à dittu ca nu se pote cchiùi campare cu li pasticciotti?",
-          "it": "Niente... cose di debiti. Chi ha detto che non si può più vivere coi pasticciotti?"
+          "text": "Lu nonnu... ete a Svizzera. Pe' na cura. Na cura longa.",
+          "it": "Il nonno... è in Svizzera. Per una cura. Una cura lunga."
         },
         {
-          "speaker": "Zio Cosimo",
-          "text": "Quiddhi de Spada. 'Li Fiacchi', li chiamanu. Òlenu la pasticceria, la terra de lu nonnu, tuttu.",
-          "it": "Quelli di Spada. 'Li Fiacchi', li chiamano. Vogliono la pasticceria, la terra del nonno, tutto."
+          "speaker": "Uccio",
+          "text": "In Svizzera? Il nonno non è mai andato più in là di Maglie."
         }
       ]
     },
@@ -112,13 +114,12 @@
       "lines": [
         {
           "speaker": "Esattore",
-          "text": "Mesciu Cosimu! Ete fine mese. Lu signor Spada spetta.",
-          "it": "Mastro Cosimo! È fine mese. Il signor Spada aspetta."
+          "text": "Mesciu Cosimu! Ete fine mese. Lu signor Spada spetta, e nu tene pacienza.",
+          "it": "Mastro Cosimo! È fine mese. Il signor Spada aspetta, e non ha pazienza."
         },
         {
           "speaker": "Uccio",
-          "text": "Lu signor Spada pote spettare ncora nu picca.",
-          "it": "Il signor Spada può aspettare ancora un po'."
+          "text": "Il signor Spada può aspettare ancora un po'. In Piemonte la chiamano educazione."
         },
         {
           "speaker": "Esattore",
@@ -161,17 +162,41 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Mannaggia... moi Spada se rrecorda de nui. Ma grazie, Uccio.",
-          "it": "Mannaggia... ora Spada si ricorderà di noi. Ma grazie, Uccio."
+          "text": "Mannaggia... moi Spada se rrecorda de nui.",
+          "it": "Mannaggia... ora Spada si ricorderà di noi."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Resta cu mie, fiju. Tocca cu me dai na manu.",
-          "it": "Resta con me, figlio. Devi darmi una mano."
+          "text": "Uccio, fammi nu piacìre: pija la crema de la cella frigorifera. Ma... nu te spaventare.",
+          "it": "Uccio, fammi un favore: prendi la crema dalla cella frigorifera. Ma... non spaventarti."
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "text": "Nella cella frigorifera, tra la crema e le amarene, c'è nonno Pippi. Seduto. Sorride ancora.",
+      "seconds": 4
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Zio. Il nonno. È nel frigo."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "È muertu a ottobre, Uccio. Ma la pensione no: milletrecentu euro ogni mese. Senza quiddhi, Spada se pija la pasticceria.",
+          "it": "È morto a ottobre, Uccio. Ma la pensione no: milletrecento euro ogni mese. Senza quelli, Spada si prende la pasticceria."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Pe' lu paese, lu nonnu ete a Svizzera. Tie nu sai nienti. Resta cu mie, fiju.",
+          "it": "Per il paese, il nonno è in Svizzera. Tu non sai niente. Rimani con me, figlio."
         }
       ]
     }
   ],
   "reward": 200,
-  "outro": "La piazza ha visto tutto. A Galatina le notizie corrono più veloci dei motorini."
+  "outro": "Benvenuto a casa. A Galatina le notizie corrono più veloci dei motorini; i segreti, invece, stanno al fresco."
 }
