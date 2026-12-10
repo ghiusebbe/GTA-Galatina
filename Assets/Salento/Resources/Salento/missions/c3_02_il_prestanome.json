@@ -43,15 +43,15 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Stamattina ha chiamato in radio per lamentarsi del tempo."
+          "text": "Stamattina ha chiamato in radio per lamentarsi della grandine."
         },
         {
           "speaker": "Uccio",
-          "text": "Un morto che si lamenta del tempo."
+          "text": "Un morto che si lamenta della grandine."
         },
         {
           "speaker": "Ninetta",
-          "text": "È un contadino. Si lamentano del tempo anche da morti."
+          "text": "È un contadino. Si lamentano della grandine anche da morti."
         },
         {
           "speaker": "Ninetta",
@@ -63,7 +63,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Tu lo porti via. Vivo. Possibilmente."
+          "text": "Tu lo porti via. Vivo. Possibilmente tutto intero."
         }
       ]
     },
@@ -119,7 +119,7 @@
           "speaker": "Don Totò",
           "text": "Tie sinti quiddhu de la radio? Iu suntu muertu de tre anni. Pe' lu Comune.",
           "it": "Tu sei quello della radio? Io sono morto da tre anni. Per il Comune.",
-          "nota": "Stanco, dignitoso, tra le statue"
+          "nota": "Stanco, dignitoso"
         },
         {
           "speaker": "Don Totò",
@@ -132,8 +132,8 @@
         },
         {
           "speaker": "Don Totò",
-          "text": "E moi quisti òlenu cu lu fazzu daveru.",
-          "it": "E ora questi vogliono che lo faccia davvero.",
+          "text": "E moi quisti fiji de ndrocchia òlenu cu lu fazzu daveru.",
+          "it": "E ora questi figli di buona donna vogliono che lo faccia davvero.",
           "nota": "Asciutto, senza paura"
         }
       ]
@@ -178,8 +178,8 @@
         },
         {
           "speaker": "Don Totò",
-          "text": "A la mia età de quiddhu nu se scherza.",
-          "it": "Alla mia età di quello non si scherza.",
+          "text": "A la mia età de quiddhu nu se scherza, fessa.",
+          "it": "Alla mia età di quello non si scherza, fesso.",
           "nota": "Serio, non arrabbiato"
         },
         {
@@ -188,19 +188,23 @@
         },
         {
           "speaker": "Don Totò",
-          "text": "Trent'anni aggiu zappatu quiddha terra. E na firma me l'à luata.",
-          "it": "Trent'anni ho zappato quella terra. E una firma me l'ha tolta.",
-          "nota": "Guarda fuori dal finestrino"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Gliela ridiamo, Don Totò. E le facciamo pure un certificato di nascita nuovo. La facciamo rinascere giovane."
+          "text": "Trent'anni aggiu zappatu quiddha terra. E nu mèticu ca nu aggiu mai vistu me l'à luata cu na firma.",
+          "it": "Trent'anni ho zappato quella terra. E un medico che non ho mai visto me l'ha tolta con una firma."
         },
         {
           "speaker": "Don Totò",
-          "text": "Basta cu me fannu vivu. Giòvane nu serve.",
-          "it": "Basta che mi facciano vivo. Giovane non serve.",
-          "nota": "Quasi sorride"
+          "text": "Ci lu trovu, a quiddhu mèticu, lu certificatu li lu fazzu iu. Cu la zappa.",
+          "it": "Se lo trovo, quel medico, il certificato glielo faccio io. Con la zappa.",
+          "nota": "Calmissimo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Don Totò, la facciamo rinascere giovane. Diciotto anni. Pure la patente nuova."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Basta cu me fannu vivu. A diciott'anni era cchiùi fessa de tie.",
+          "it": "Basta che mi facciano vivo. A diciott'anni ero più fesso di te."
         }
       ]
     },
@@ -236,8 +240,8 @@
         },
         {
           "speaker": "Don Totò",
-          "text": "Aggiu aspettatu tre anni. Aspettu n'atru picca.",
-          "it": "Ho aspettato tre anni. Aspetto un altro po'.",
+          "text": "Da Roma... Aggiu aspettatu tre anni. Aspettu n'atru picca.",
+          "it": "Da Roma... Ho aspettato tre anni. Aspetto un altro po'.",
           "nota": "Calmo"
         }
       ]

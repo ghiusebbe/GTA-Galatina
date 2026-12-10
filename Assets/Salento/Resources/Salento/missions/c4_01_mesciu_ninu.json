@@ -49,18 +49,18 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Tieni la stessa faccia ca facìa iddhu quannu nu li piacìa quarcosa.",
-          "it": "Hai la stessa faccia che faceva lui quando qualcosa non gli piaceva.",
-          "nota": "Lo guarda a lungo"
+          "text": "Tieni la stessa faccia de cazzu ca facìa iddhu quannu nu li piacìa quarcosa.",
+          "it": "Hai la stessa faccia di cazzo che faceva lui quando qualcosa non gli piaceva.",
+          "nota": "Secco, senza ridere"
         },
         {
           "speaker": "Uccio",
-          "text": "Lei conosceva mio padre?"
+          "text": "Grazie. È di famiglia."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Tre anni intra a nu motoscafu, iu e iddhu.",
-          "it": "Tre anni dentro un motoscafo, io e lui."
+          "text": "Tre anni intra a nu motoscafu, iu e iddhu. Cchiùi de nu matrimoniu.",
+          "it": "Tre anni dentro un motoscafo, io e lui. Più di un matrimonio."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -73,13 +73,13 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "A lu mercatu ci suntu l'esattori de Scrascia. Mo' affitta case a li turisti: diciassette cristiani intra na casa pe' nove.",
-          "it": "Al mercato ci sono gli esattori di Scrascia. Ora affitta case ai turisti: diciassette persone in una casa per nove."
+          "text": "A lu mercatu ci suntu l'esattori de Scrascia. Mo' affitta case a li turisti: diciassette milanesi intra na casa pe' nove.",
+          "it": "Al mercato ci sono gli esattori di Scrascia. Ora affitta case ai turisti: diciassette milanesi in una casa per nove."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "E lu pizzu lu pàcanu li piscaturi. Pe' lu «decoro».",
-          "it": "E il pizzo lo pagano i pescatori. Per il «decoro».",
+          "text": "E lu pizzu lu pàcanu li piscaturi. Pe' lu «decoro». Lu decoru de lu culu sou.",
+          "it": "E il pizzo lo pagano i pescatori. Per il «decoro». Il decoro del suo culo.",
           "nota": "Sputa la parola"
         },
         {
@@ -88,8 +88,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Ci li caccio iu, tòrnanu. Ci li cacci tie, se ricòrdanu la faccia.",
-          "it": "Se li caccio io, tornano. Se li cacci tu, si ricordano la faccia."
+          "text": "Ci li mmenu fore iu, tòrnanu. Ci li mmeni fore tie, se ricòrdanu la faccia. Quiddha faccia.",
+          "it": "Se li caccio io, tornano. Se li cacci tu, si ricordano la faccia. Quella faccia."
         }
       ]
     },
@@ -153,7 +153,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Mio padre faceva il contrabbandiere?"
+          "text": "Mio padre faceva il contrabbandiere?! E a me non faceva rubare neanche le figurine!"
         },
         {
           "speaker": "Mesciu Ninu",
@@ -168,8 +168,7 @@
         {
           "speaker": "Mesciu Ninu",
           "text": "Na notte lu vecchiu Scrascia ulìa cu purtamu armi. No sigarette. Armi.",
-          "it": "Una notte il vecchio Scrascia voleva che portassimo armi. Non sigarette. Armi.",
-          "nota": "Smette di ridere"
+          "it": "Una notte il vecchio Scrascia voleva che portassimo armi. Non sigarette. Armi."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -188,17 +187,17 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Sabatu Scrascia face sbarcare quarcosa a Portu Sarvaggiu. Pe' sapire l'ura, tocca cu vinci na cursa.",
-          "it": "Sabato Scrascia fa sbarcare qualcosa a Porto Selvaggio. Per sapere l'ora, devi vincere una corsa."
+          "text": "Sabatu Scrascia face sbarcare quarcosa a Portu Sarvaggiu. Pe' sapire l'ura, tocca cu vinci na cursa contru lu corriere sou.",
+          "it": "Sabato Scrascia fa sbarcare qualcosa a Porto Selvaggio. Per sapere l'ora, devi vincere una corsa contro il suo corriere."
         },
         {
           "speaker": "Uccio",
-          "text": "Una corsa."
+          "text": "Una corsa. Ovviamente. Qui si risolve tutto con le macchine e i pasticciotti."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Contru lu corriere sou. Iddhu tene l'ura.",
-          "it": "Contro il suo corriere. Lui ha l'ora."
+          "text": "E cu la lingua citta.",
+          "it": "E con la lingua zitta."
         }
       ]
     }

@@ -151,7 +151,8 @@ Forme entrate nelle missioni con la revisione del dialetto (dic 2026), da riusar
 - "aspettare" non è *aspettare*: *spettare*.
 - *àttere* è **picchiare**: "àttime" = "picchiami". Per "battimi (in gara)" usa *vinci tie*.
 - niente *sennò*: per "altrimenti" usa *ci nu / ci noni / casenò* (Rohlfs Vol. 3) o *auramente* (Garrisi/Rohlfs).
-- italianismi già corretti, da non rimettere: *sunu* (→ *suntu*), *cchiù* a Galatina (→ *cchiùi*), *pesce* (→ *pisce*), *soldi* (→ *sordi*), *scappare* (→ *fuscire*), *odora* (→ *sape de*), *vende* (→ *inde*), *arriva* (→ *rria*), *parlare* (→ *cuntare*), *comincia* (→ *ncigna*), *sali* (→ *nchiana*), *oggi* (→ *osci*), *favore* (→ *piacìre*), *Porto Selvaggio* (→ *Portu Sarvaggiu*), *terracotta* (→ *crita*).
+- italianismi già corretti, da non rimettere: *sunu* (→ *suntu*), *cchiù* a Galatina (→ *cchiùi*), *pesce* (→ *pisce*), *soldi* (→ *sordi*), *scappare* (→ *fuscire*), *odora* (→ *sape de*), *vende* (→ *inde*), *arriva* (→ *rria*), *parlare* (→ *cuntare*), *comincia* (→ *ncigna*), *sali* (→ *nchiana*), *oggi* (→ *osci*), *favore* (→ *piacìre*), *Porto Selvaggio* (→ *Portu Sarvaggiu*), *terracotta* (→ *crita*), *vomitare* (→ *fummacare*: «fùmmacanu», confermato dall'utente per Galatina; Rohlfs: fommacare L 28, fummacare gp), *ballare* (→ *abballare*), *bruciare* (→ *àrdere*/*abbrusciare*), *cacciare via* (→ *mminare fore*), *contro* (→ *contru*), *serata* (→ *sirata*), *cartolina* (→ *cartulina*), *oro* (→ *oru*), *due* (→ *doi*), *la parlata* (→ *cunta comu...*).
+- controllo rapido: in una battuta dialettale una parola che finisce in **-o** è quasi sempre un italianismo (il dialetto chiude in **-u**: *decoru*, *contru*, *oru*); eccezioni: *no*, *mo'*, nomi propri, parole tra «virgolette» citate in italiano.
 - niente *caudu*: "caldo" è *cautu / cauti* (a Leuca/Galatone Rohlfs attesta anche *còtu*).
 
 ## Regole per le battute

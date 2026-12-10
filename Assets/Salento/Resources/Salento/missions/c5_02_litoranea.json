@@ -51,16 +51,16 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio."
+          "text": "Zio, cazzo. Il libro."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Aggiu fattu na teglia de pasticciotti. Te la mandu a Leuca?",
-          "it": "Ho fatto una teglia di pasticciotti. Te la mando a Leuca?"
+          "text": "Aggiu fattu na teglia de pasticciotti...",
+          "it": "Ho fatto una teglia di pasticciotti..."
         },
         {
           "speaker": "Uccio",
-          "text": "Zio. Il libro."
+          "text": "ZIO."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -79,8 +79,8 @@
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Fusci, Uccio.",
-          "it": "Corri, Uccio.",
+          "text": "Fusci. E a lu buffet nu mangiare li dolci de Lecce, ca suntu tutti surgelati.",
+          "it": "Corri. E al buffet non mangiare i dolci di Lecce, che sono tutti surgelati.",
           "nota": "Al telefono. Commosso, non lo dà a vedere"
         }
       ]
@@ -121,12 +121,12 @@
       "lines": [
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "Uccio, sei in diretta. Cioè, non tu. Io. Racconto la tua corsa sulla litoranea.",
+          "text": "Uccio, sei in diretta! Cioè, non tu. Io. Racconto la tua fuga sulla litoranea.",
           "nota": "Al telefono, eccitata"
         },
         {
           "speaker": "Uccio",
-          "text": "Non dire dove sono!"
+          "text": "Non dire dove sono, porca miseria!"
         },
         {
           "speaker": "Ninetta (al telefono)",
@@ -138,7 +138,7 @@
         },
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "...Ah. Allora corri."
+          "text": "...Ah. Allora corri. E scusa."
         }
       ]
     },

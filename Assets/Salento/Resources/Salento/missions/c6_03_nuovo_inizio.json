@@ -54,8 +54,7 @@
         {
           "speaker": "Nonna Tetta",
           "text": "Nu lu sape mai ciuvieddhri.",
-          "it": "Non lo sa mai nessuno.",
-          "nota": "Lo guarda, quasi sorride"
+          "it": "Non lo sa mai nessuno."
         },
         {
           "speaker": "Nonna Tetta",
@@ -104,7 +103,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Certo. Il ragno cade e la ragnatela si candida."
+          "text": "Ma vaffanculo. Il ragno cade e la ragnatela si candida."
         }
       ]
     },
@@ -123,7 +122,7 @@
       "lines": [
         {
           "speaker": "Gino (al telefono)",
-          "text": "Uccio! Lu sai? Scrascia junior m'à offertu nu postu da assessore a lu turismu!",
+          "text": "Uccio! Lu sai? Scrascia junior m'à offertu nu postu de assessore a lu turismu!",
           "it": "Uccio! Lo sai? Scrascia junior mi ha offerto un posto da assessore al turismo!",
           "nota": "Al telefono, agitatissimo"
         },
@@ -138,8 +137,8 @@
         },
         {
           "speaker": "Gino (al telefono)",
-          "text": "Aggiu dittu no, Uccio! Ce m'ài cumbinatu? Me sta faci diventare onestu!",
-          "it": "Ho detto no, Uccio! Che mi hai combinato? Mi stai facendo diventare onesto!",
+          "text": "Aggiu dittu no, Uccio! Ce cazzu m'ài cumbinatu? Me sta faci diventare onestu, fiju de ndrocchia!",
+          "it": "Ho detto no, Uccio! Che cazzo mi hai combinato? Mi stai facendo diventare onesto, figlio di buona donna!",
           "nota": "Disperato e fiero"
         }
       ]
@@ -176,7 +175,7 @@
           "speaker": "Zio Cosimo",
           "text": "Vidi la vetrina nova? L'aggiu pacata cu li sordi de lu cuntributu ca nu aggiu pacatu.",
           "it": "Vedi la vetrina nuova? L'ho pagata coi soldi del contributo che non ho pagato.",
-          "nota": "Orgoglioso, la lucida con la manica"
+          "nota": "Orgoglioso"
         },
         {
           "speaker": "Uccio",
@@ -184,8 +183,8 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Lu ventu? Lu ventu sta in Procura.",
-          "it": "Il vento? Il vento è in Procura."
+          "text": "Lu ventu sta in Procura.",
+          "it": "Il vento è in Procura."
         },
         {
           "speaker": "Uccio",
@@ -202,9 +201,9 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Vint'anni? ...Allora te tocca cu resti.",
-          "it": "Vent'anni? ...Allora ti tocca restare.",
-          "nota": "Pausa, poi lo dice come una cosa da niente"
+          "text": "Vint'anni? ...Allora te tocca cu resti, fessa.",
+          "it": "Vent'anni? ...Allora ti tocca restare, scemo.",
+          "nota": "Pausa, poi lo dice come niente"
         },
         {
           "speaker": "Uccio",
@@ -212,9 +211,9 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Ài mangiatu?",
-          "it": "Hai mangiato?",
-          "nota": "Ultima battuta del gioco. Felice"
+          "text": "Ài mangiatu? Ca pari nu stendinu.",
+          "it": "Hai mangiato? Che sembri uno stendino.",
+          "nota": "Ultima battuta del gioco"
         }
       ]
     },
