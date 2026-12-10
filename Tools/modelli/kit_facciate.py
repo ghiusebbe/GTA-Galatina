@@ -312,14 +312,102 @@ def murata(sp, M):
     b("architrave", -(hw + 15), hw + 15, h + 4, h + 14, 0, 0.1, M["pietra"])
 
 
+def pannello(nome, hw, h, y, tex, arco=True, z0=0.0, cutout=False):
+    """Pannello con texture propria (fuori dall'atlante): quadro del santo ad arco o toppa rettangolare.
+    UV da 0 a 1 su tutta la sagoma. Misure in px del disegno, y in metri fuori dal muro."""
+    m = materiale("pannello_" + tex.replace("/", "_"), (1, 1, 1))
+    m["tex"], m["proprio"] = tex, 1
+    if cutout:
+        m["cutout"] = True
+    file = os.path.join(QUI, "..", "..", "Assets", "Salento", "Resources", "Salento", "Textures", tex + ".png")
+    if os.path.exists(file) and not m.node_tree.nodes.get("Image Texture"):     # per l'anteprima in Blender
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = bpy.data.images.load(file)
+        bsdf = m.node_tree.nodes.get("Principled BSDF")
+        m.node_tree.links.new(nodo.outputs["Color"], bsdf.inputs["Base Color"])
+        if cutout:
+            m.node_tree.links.new(nodo.outputs["Alpha"], bsdf.inputs["Alpha"])
+            m.blend_method = "CLIP"
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new()
+    alto = h + (hw if arco else 0)
+    punti = [(-hw, 0), (hw, 0)] + ([(math.cos(math.pi * k / 12) * hw, h + math.sin(math.pi * k / 12) * hw) for k in range(13)]
+                                     if arco else [(hw, h), (-hw, h)])
+    f = bm.faces.new([bm.verts.new((x * PX, y, (z0 + z) * PX)) for x, z in punti])
+    for loop in f.loops:
+        loop[uv].uv = ((loop.vert.co.x / PX + hw) / (2 * hw), (loop.vert.co.z / PX - z0) / alto)
+    bm.normal_update()
+    if f.normal.y < 0:
+        f.normal_flip()
+    o = _mesh_da_bmesh(nome, bm, m)
+    o["spigoli"] = 1
+    return o
+
+
 def edicola(sp, M):
-    """Edicola votiva: cornice ad arco, mensolina con il lumino."""
-    b("mensolina", -20, 20, -6, 0, 0, 0.14, M["pietra"])
-    for s in (-1, 1):
-        b(f"lato{s}", s * 11, s * 17, 0, 40, 0, 0.08, M["pietra"])
-    anello("arco", 17, 17, 11, 11, 40, 0, 0.08, M["pietra"])
-    b("tettuccio", -21, 21, 58, 62, 0, 0.16, M["pietra"])
-    b("lumino", -2, 2, 0, 8, 0.06, 0.1, materiale("kit_lumino", srgb(200, 50, 40)))
+    """Edicola votiva (vedi draw_edicola): teca a vetri in legno con tettuccio e lanterne, nicchia col bordo
+    dipinto, o cornice barocca in pietra con la mensola a conchiglia. Il vetro (col riflesso di una strada vera)
+    e il santo sono nella texture della facciata, qui c'è solo il telaio."""
+    st = sp.get("stile", "teca")
+    hw, h = sp.get("hw", 17), sp.get("h", 40)
+    santo = sp["santo"]
+    quadro = {"teca": "nudo" if sp.get("aperta") else "vetro", "nicchia": "vetro", "barocca": "ceramica"}[st]
+    pannello("quadro", hw, h, 0.012, f"edicole/{santo}_{quadro}")
+    if st == "teca":   # toppa di calce rifatta attorno, con l'orlo irregolare
+        pannello("toppa", hw + 30, h + hw + 44, 0.004, "edicole/toppa", arco=False, z0=-18, cutout=True)
+    marmo = M["marmo"]
+    lumino = materiale("kit_lumino", srgb(200, 40, 30))
+    if st == "teca":
+        legno = col(sp["legno"], "legno")
+        b("mensola", -(hw + 16), hw + 16, -8, 0, 0, 0.22, marmo)
+        for sx in (-1, 1):
+            b(f"telaio{sx}", sx * hw, sx * (hw + 4), 0, h, 0, 0.12, legno)
+        b("telaio_basso", -hw - 4, hw + 4, 0, 3, 0, 0.12, legno)
+        anello("telaio_arco", hw + 4, hw + 4, hw, hw, h, 0, 0.12, legno)
+        if sp.get("aperta"):
+            b("anta", hw + 4, hw + 7, 0, h + hw * 0.6, 0.12, 0.12 + (2 * hw) * PX, legno)
+        else:
+            b("traverso", -hw, hw, h - 2, h, 0.08, 0.11, legno)
+        for k, dx in enumerate((-6, 0, 6)):
+            b(f"lumino{k}", dx - 2, dx + 2, 0, 6, 0.06, 0.1, lumino)
+        for sx in (-1, 1):
+            b(f"vaso{sx}", sx * (hw + 9) - 3, sx * (hw + 9) + 3, 0, 7, 0.05, 0.13, marmo)
+            fx = sx * (hw + 9)
+            b(f"stelo{sx}", fx - 0.6, fx + 0.6, 7, 15, 0.085, 0.095, materiale("kit_stelo", srgb(60, 110, 50)))
+            for k, (dx, dz, c) in enumerate(((-3, 15, (210, 40, 50)), (2, 17, (240, 210, 60)), (0, 13, (245, 245, 240)), (4, 13, (220, 90, 140)))):
+                b(f"fiore{sx}_{k}", fx + dx - 1.5, fx + dx + 1.5, dz, dz + 3, 0.075 + 0.01 * k, 0.105 + 0.01 * k,
+                  materiale(f"kit_fiore{k}", srgb(*c)))
+        if sp.get("lanterne"):
+            nero = M["ferro"]
+            for sx in (-1, 1):
+                lx = sx * (hw + 24)
+                b(f"braccio{sx}", lx - 1, lx + 1, h - 4, h + 6, 0, 0.18, nero)
+                b(f"lanterna{sx}", lx - 4, lx + 4, h - 14, h - 4, 0.12, 0.24, materiale("kit_lanterna", srgb(245, 232, 190)))
+                b(f"cappello{sx}", lx - 5, lx + 5, h - 4, h - 2, 0.11, 0.25, nero)
+        if sp.get("tetto"):
+            coppi = materiale("kit_coppi", srgb(168, 92, 60))
+            yt = h + hw + 8
+            for k in range(5):                       # due falde a gradini
+                w_ = hw + 14 - k * (hw + 14) / 5.0
+                b(f"tetto{k}", -w_, w_, yt + 3 * k, yt + 3 * k + 3, 0, 0.30 - 0.02 * k, coppi)
+    elif st == "nicchia":
+        bordo = col(sp["bordo"], "bordo")
+        b("davanzale", -(hw + 12), hw + 12, -7, 0, 0, 0.16, marmo)
+        for sx in (-1, 1):
+            b(f"bordo{sx}", sx * hw, sx * (hw + 6), 0, h, 0, 0.03, bordo)
+        anello("bordo_arco", hw + 6, hw + 6, hw, hw, h, 0, 0.03, bordo)
+        for k, dx in enumerate((-5, 5)):
+            b(f"lumino{k}", dx - 2, dx + 2, 0, 6, 0.04, 0.08, lumino)
+    else:
+        p = M["pietra"]
+        for sx in (-1, 1):
+            b(f"lesena{sx}", sx * (hw + 9), sx * (hw + 15), 0, h + 6, 0, 0.10, p)
+            b(f"stipite{sx}", sx * hw, sx * (hw + 9), 0, h, 0, 0.07, p)
+        anello("arco", hw + 12, hw + 12, hw, hw, h, 0, 0.07, p)
+        anello("timpano", hw + 16, 10, hw + 12, 6, h + hw + 10, 0, 0.12, p)
+        for k in range(4):                           # mensola a conchiglia a gradoni
+            w_ = hw + 14 - k * 5
+            b(f"conchiglia{k}", -w_, w_, -6 - 6 * k, -6 * k, 0, 0.18 - 0.035 * k, p)
 
 
 def doccione(sp, M):
@@ -360,6 +448,8 @@ def cella(m):
 
 def in_atlante(o, atlante):
     m = o.data.materials[0]
+    if m.get("proprio"):
+        return
     if m.get("tex"):
         uv_cubo(o, 4.0)
         for loop_uv in o.data.uv_layers.active.data:
@@ -404,6 +494,26 @@ for nome, sp in kit.items():
         if o.type == "MESH":
             in_atlante(o, atlante)
     esporta_prop(nome)
+# edicole votive: modelli a sé, posati dal gioco ogni tanto sulle case storiche (OsmTownBuilder)
+EDICOLE = {}
+for i, santo in enumerate(("madonna", "paolo", "antonio", "cuore")):
+    EDICOLE[f"edicola_teca_{santo}"] = {"stile": "teca", "hw": 20, "h": 44, "legno": (0.40, 0.26, 0.14), "aperta": False,
+                                        "lanterne": True, "tetto": True, "santo": santo}
+    EDICOLE[f"edicola_aperta_{santo}"] = {"stile": "teca", "hw": 20, "h": 44, "legno": (0.22, 0.38, 0.30), "aperta": True,
+                                          "lanterne": False, "tetto": True, "santo": santo}
+    EDICOLE[f"edicola_nicchia_{santo}"] = {"stile": "nicchia", "hw": 18, "h": 40, "santo": santo,
+                                           "bordo": [(0.72, 0.16, 0.14), (0.36, 0.55, 0.72), (0.94, 0.94, 0.92), (0.72, 0.16, 0.14)][i]}
+    EDICOLE[f"edicola_barocca_{santo}"] = {"stile": "barocca", "hw": 16, "h": 36, "santo": santo}
+for nome, sp in EDICOLE.items():
+    nuova_scena()
+    M = mats()
+    atlante = materiale("kit_atlas", (1, 1, 1))
+    atlante["tex"] = "props/kit_atlas"
+    edicola(sp, M)
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH":
+            in_atlante(o, atlante)
+    esporta_prop(nome)
 salva_atlante()
 
 # anteprima: un pezzo per tipo, in fila sul muro
@@ -414,6 +524,8 @@ x = 0
 visti = set()
 for nome, sp in kit.items():
     chiave = (sp["t"], sp.get("aperta"), sp.get("arco"), sp.get("timpano"), sp.get("stile"), sp.get("mensoloni"), sp.get("balaustra"), sp.get("cornice", "pietra") == "pietra")
+    if sp["t"] == "edicola":
+        chiave = (sp["t"], sp.get("stile"), sp.get("aperta"), sp.get("tetto"))
     if chiave in visti or sp["t"] in ("moderna", "serranda", "grata", "portone_rett"):
         continue
     visti.add(chiave)
@@ -425,3 +537,18 @@ for nome, sp in kit.items():
     x += 2.6
 box("muro", (x / 2 - 1.3, -0.1, 0), (x + 1, 0.2, 4.5), materiale("muro", srgb(236, 230, 214)))
 render_anteprima("kit_facciate", distanza=x * 0.9, altezza_camera=2.5, larga=True)
+
+# anteprima delle edicole: i quattro tipi con santi diversi, su un muro di tufo
+nuova_scena()
+M = mats()
+x = 0.0
+for nome in ("edicola_teca_madonna", "edicola_aperta_antonio", "edicola_nicchia_paolo", "edicola_barocca_cuore",
+             "edicola_teca_paolo", "edicola_nicchia_cuore"):
+    prima = set(bpy.context.scene.objects)
+    edicola(EDICOLE[nome], M)
+    for o in set(bpy.context.scene.objects) - prima:
+        o.location.x += x
+        o.location.z += 1.4
+    x += 1.6
+box("muro", (x / 2 - 0.8, -0.1, 0), (x + 0.6, 0.2, 3.2), materiale("muro_tufo", srgb(205, 180, 135)))
+render_anteprima("edicole", distanza=x * 1.05, altezza_camera=2.1, larga=True)

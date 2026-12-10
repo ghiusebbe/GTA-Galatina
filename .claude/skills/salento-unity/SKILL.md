@@ -63,3 +63,11 @@ poi cerca `error CS` nel log.
 - Se tocchi i dati, lancia il validatore con il Python di Blender:
   `"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe" -b --python-exit-code 1 --python Tools/validate_salento.py`
 - Elenca all'utente cosa controllare in Unity (errori in Console, il comportamento da provare in Play).
+
+## Tenere aggiornato il README
+
+Quando una modifica cambia qualcosa che si vede o si usa (una funzione di gioco nuova, un sistema rifatto, nuovi
+paesi o stili di edifici, comandi, requisiti, strumenti in `Tools/`), aggiorna anche `README.md` nello stesso
+commit. Di solito basta la riga giusta della tabella "Cosa c'è", oppure "Come provarlo" o "Struttura".
+Le correzioni piccole e i ritocchi senza effetti visibili non vanno nel README.
+Prima di pushare fai `git fetch`: il README a volte viene aggiornato anche da altre sessioni, e va unito con un rebase.

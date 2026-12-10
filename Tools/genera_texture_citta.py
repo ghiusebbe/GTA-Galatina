@@ -361,30 +361,99 @@ def draw_murata(img, cx, y0, y1, hw):
     mult_rect(img, cx - hw, y0, cx + hw, y0 + int((y1 - y0) * 0.45), 1.15)        # rappezzo d'intonaco in basso
 
 
-def draw_edicola(img, cx, y0, seed):
-    """Edicola votiva: nicchia ad arco con l'immagine del santo, mensolina, lumino."""
-    registra(t="edicola", cx=cx, y0=y0)
-    rng = np.random.default_rng(seed)
+def _arco_mask(H, W, cx, y0, y_imp, rx, ry):
+    """Vano ad arco: rettangolo da y0 a y_imp e mezzo ellisse sopra (y cresce verso l'alto)."""
+    yy, xx = np.mgrid[0:H, 0:W]
+    rett = (np.abs(xx - cx) <= rx) & (yy >= y0) & (yy < y_imp)
+    arco = (((xx - cx) / max(rx, 1)) ** 2 + ((yy - y_imp) / max(ry, 1)) ** 2 <= 1) & (yy >= y_imp)
+    return rett | arco
+
+
+SANTI = ("madonna", "paolo", "antonio", "cuore")
+SORGENTI_EDICOLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sorgenti", "edicole")
+_IMMAGINI = {}
+
+
+def _immagine(nome):
+    """Immagine di Tools/sorgenti/edicole come array float (y=0 in basso), in cache."""
+    if nome not in _IMMAGINI:
+        im = bpy.data.images.load(os.path.join(SORGENTI_EDICOLE, nome + ".png"), check_existing=False)
+        w, h = im.size
+        _IMMAGINI[nome] = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, im.channels)[:, :, :3].copy()
+        bpy.data.images.remove(im)
+    return _IMMAGINI[nome]
+
+
+def _riduci(a, h, w):
+    """Riduzione per media d'area (niente scalettature da pixel art)."""
+    sh, sw, _ = a.shape
+    ys = (np.arange(h + 1) * sh / h).astype(int)
+    xs = (np.arange(w + 1) * sw / w).astype(int)
+    c = np.zeros((sh + 1, sw + 1, 3), np.float32)
+    c[1:, 1:] = a.cumsum(0).cumsum(1)
+    s_ = c[ys[1:]][:, xs[1:]] - c[ys[:-1]][:, xs[1:]] - c[ys[1:]][:, xs[:-1]] + c[ys[:-1]][:, xs[:-1]]
+    n = ((ys[1:] - ys[:-1])[:, None] * (xs[1:] - xs[:-1])[None, :]).astype(np.float32)
+    return s_ / np.maximum(n, 1)[..., None]
+
+
+def _santo(img, cx, yb, hw, ht, santo, ceramica=False, vetro=False, arco=True):
+    """Immagine sacra dentro la nicchia ad arco (larga 2hw, alta ht dal fondo yb): dipinti veri di pubblico dominio
+    (Madonna orante da Quentin Massys, Sacro Cuore di Pompeo Batoni, Sant'Antonio di Murillo, San Paolo),
+    vedi Tools/sorgenti/edicole/LEGGIMI.md. ceramica: maiolica bianca e blu (edicole barocche).
+    vetro: riflesso di una strada vera (Palermo, Poly Haven) sopra, più forte in una fascia diagonale."""
     H, W, _ = img.shape
-    fill_rect(img, cx - 20, y0 - 6, cx + 20, y0, STONE_HI)                         # mensolina
-    fill_rect(img, cx - 17, y0, cx + 17, y0 + 40, STONE)
-    yy, xx = np.mgrid[int(y0 + 40):int(y0 + 58), int(cx - 17):int(cx + 17)]
-    r2 = ((xx - cx) / 17.0) ** 2 + ((yy - (y0 + 40)) / 17.0) ** 2
-    p = img[int(y0 + 40):int(y0 + 58), int(cx - 17):int(cx + 17)]
-    p[r2 <= 1] = STONE
-    # fondo della nicchia azzurro e il santo: manto, volto, aureola
-    fill_rect(img, cx - 11, y0 + 3, cx + 11, y0 + 42, (0.30, 0.42, 0.62))
-    yy, xx = np.mgrid[int(y0 + 42):int(y0 + 53), int(cx - 11):int(cx + 11)]
-    p = img[int(y0 + 42):int(y0 + 53), int(cx - 11):int(cx + 11)]
-    p[((xx - cx) / 11.0) ** 2 + ((yy - (y0 + 42)) / 11.0) ** 2 <= 1] = (0.30, 0.42, 0.62)
-    manto = [(0.55, 0.16, 0.14), (0.20, 0.30, 0.60), (0.45, 0.32, 0.20)][int(rng.integers(3))]
-    for yk in range(0, 28):
-        w_ = 4 + yk * 0.2
-        fill_rect(img, cx - w_, y0 + 32 - yk, cx + w_, y0 + 33 - yk, manto)
-    fill_rect(img, cx - 6, y0 + 38, cx + 6, y0 + 44, (0.92, 0.78, 0.30))           # aureola
-    fill_rect(img, cx - 3, y0 + 33, cx + 3, y0 + 40, (0.86, 0.70, 0.58))           # volto
-    fill_rect(img, cx - 2, y0 - 14, cx + 2, y0 - 6, (0.80, 0.20, 0.15))            # lumino
-    mult_rect(img, cx - 19, y0 - 20, cx + 19, y0 - 8, 0.85)
+    x0, y0 = int(cx - hw), int(yb)
+    w, h = int(2 * hw), int(min(ht, H - y0))
+    quadro = _riduci(_immagine("santo_" + santo), h, w)
+    if ceramica:
+        lum = quadro.mean(axis=2, keepdims=True)
+        lum = np.clip((lum - lum.min()) / max(1e-3, float(lum.max() - lum.min())), 0, 1)
+        quadro = np.array((0.16, 0.30, 0.62), np.float32) * (1 - lum) + np.array((0.96, 0.96, 0.93), np.float32) * lum
+    if vetro:
+        rifl = _riduci(_immagine("riflesso_vetro"), h, w)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        banda = np.exp(-((xx - yy * 0.6 - w * 0.1) / (w * 0.18)) ** 2)        # luce di sbieco sul vetro
+        a = (0.16 + 0.45 * banda)[..., None]
+        quadro = quadro * (1 - a) + rifl * a
+    m = (_arco_mask(H, W, cx, yb, yb + ht - hw, hw, hw)[y0:y0 + h, x0:x0 + w] if arco
+         else np.ones((h, w), bool))
+    sub = img[y0:y0 + h, x0:x0 + w]
+    sub[m] = quadro[m]
+    # ombra della nicchia: il quadro è incassato, l'arco fa ombra in alto e ai lati
+    ombra = np.ones((h, w), np.float32)
+    ombra[-6:] *= np.linspace(1.0, 0.6, 6)[:, None]
+    ombra[:, :3] *= 0.75
+    sub[m] *= ombra[m][:, None]
+
+
+def pannelli_edicole():
+    """Quadri delle edicole votive (modelli 3D edicola_* di Tools/modelli/kit_facciate.py): per ogni santo
+    la versione dietro il vetro (col riflesso di una strada vera), senza vetro (teca aperta) e in maiolica
+    (edicole barocche); più la toppa di calce bianca con l'orlo irregolare (trasparente fuori)."""
+    import os as _os
+    cartella = _os.path.join(OUT, "edicole")
+    _os.makedirs(cartella, exist_ok=True)
+    w, h = 128, 200                                  # 2hw x (h + hw) delle nicchie, in proporzione
+    for santo in SANTI:
+        for var in ("vetro", "nudo", "ceramica"):
+            img = np.zeros((h, w, 3), np.float32)
+            _santo(img, w / 2, 0, w / 2, h, santo, ceramica=var == "ceramica", vetro=var == "vetro", arco=False)
+            save_png(img, _os.path.join("edicole", f"{santo}_{var}.png"))
+    rng = np.random.default_rng(5)
+    H = W = 256
+    calce = load_base("intonaco_calce", H, W)
+    calce = calce if calce is not None else np.full((H, W, 3), 0.93, np.float32)
+    calce = np.clip(calce / calce.reshape(-1, 3).mean(axis=0) * np.array((0.94, 0.93, 0.90), np.float32), 0, 1)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    bordo = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy))
+    alfa = (bordo > 14 + (frattale(H, W, rng, 12, 4, 0.6) - 0.5) * 40).astype(np.float32)
+    rgba = np.concatenate([calce, alfa[..., None]], axis=2)
+    im = bpy.data.images.new("toppa", W, H, alpha=True)
+    im.pixels[:] = rgba.ravel()
+    im.file_format = "PNG"
+    im.filepath_raw = _os.path.join(cartella, "toppa.png")
+    im.save()
+    bpy.data.images.remove(im)
 
 
 def draw_cavi(img, rng, y):
@@ -1127,13 +1196,9 @@ def piano_terra_storico(st, seed, vecchio=False):
     if tipo == "corte":
         draw_portale(img, 128, 0, 214, 48, wood, "raggiera")
         draw_window(img, 384, 140, 200, 22, sh, grille=True)                  # finestrella alta della corte
-        if rng.random() < 0.6:
-            draw_edicola(img, 272, 118, seed)
     elif tipo == "schiera":
         draw_rect_door(img, 128, 0, 196, 40, wood)
         draw_window(img, 384, 86, 200, 32, sh, grille=True, cornice=st.get("corn") or "intonaco")
-        if rng.random() < 0.35:
-            draw_edicola(img, 268, 120, seed)
     elif tipo == "palazzo":
         draw_portale(img, 128, 0, 216, 48, wood, st["portale"])
         draw_window(img, 384, 90, 204, 34, sh, grille=True)
@@ -1200,6 +1265,7 @@ def varianti():
             save_png(tinta(colore, rng)(256, 256, rng), f"intonaco_{colore}.png")
     save_png(muratura(255, 272, rng), "intonaco_muratura.png")
     save_png(pietrame(256, 256, rng), "intonaco_pietrame.png")
+    pannelli_edicole()
     json.dump({"stili": stili}, open(os.path.join(OUT, "..", "facciate.json"), "w", encoding="utf-8"), indent=0)
     json.dump(KIT, open(os.path.join(HERE, "modelli", "kit_facciate.json"), "w", encoding="utf-8"), indent=1)
     print(f"Varianti facciate: {len(stili)} stili, {len(KIT)} pezzi del kit")

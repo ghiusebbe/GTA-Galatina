@@ -424,6 +424,8 @@ namespace Salento.World
         /// cornicione in pietra leccese, parapetto ("pàramu"), balconi 3D con fioriere, tende di bottega e camini.
         /// </summary>
         /// <summary>Zona architettonica del paese: barocco leccese in pietra o paese di mare a calce bianca.</summary>
+        static List<string> s_edicole;      // modelli edicola_* (Tools/modelli/kit_facciate.py)
+
         static string ZonaDi(string townId)
         {
             switch (townId)
@@ -515,6 +517,18 @@ namespace Salento.World
                         // pezzi 3D del kit sopra portoni, finestre e serrande disegnati
                         PosaKit(lib, pt == corrente.GroundVecchio ? corrente.PtVecchio : corrente.Pt, ca, cb, kitOut, kitYaw,
                             uOff, g * 0.5f, 0f, yTex);
+                        // edicola votiva ogni tanto (una per facciata al massimo), a metà fra portone e finestra
+                        if (historic && rng.NextDouble() < 0.12)
+                        {
+                            if (s_edicole == null) s_edicole = lib.Variants("edicola_");
+                            float U = Mathf.Floor(uOff) + 0.5f;
+                            if (U <= uOff) U += 1f;
+                            if (s_edicole.Count > 0 && U < uOff + g * 0.5f)
+                            {
+                                Vector3 pe = ca + (cb - ca) * ((U - uOff) / (g * 0.5f)) + Vector3.up * (120f / 256f * yTex) + kitOut * 0.005f;
+                                lib.AddInstanced(s_edicole[rng.Next(s_edicole.Count)], pe, kitYaw, Vector3.one, KitDistance, false);
+                            }
+                        }
                     }
                     else
                         cPlain.QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb, 0f, clen * 0.25f, 0f, groundH * 0.25f);
