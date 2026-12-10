@@ -129,6 +129,28 @@ def liscia_pesi(o, volte=4):
         col = W[:, gi]; vg.remove(list(range(nv)))
         for i in np.nonzero(col > 0.002)[0]: vg.add([int(i)], float(col[i]), "REPLACE")
 
+def applica_con_forme(o):
+    """convert non va con le forme: applica la posa (braccia in T) alla base e a ogni forma, una alla volta,
+    se no la mesh resta a braccia giù e in gioco le mani vengono tirate via (le "ali")."""
+    kb = o.data.shape_keys.key_blocks
+    for k in kb: k.value = 0.0
+
+    def coordinate():
+        dg = bpy.context.evaluated_depsgraph_get(); dg.update()
+        e = o.evaluated_get(dg); me = e.to_mesh()
+        c = [v.co.copy() for v in me.vertices]; e.to_mesh_clear(); return c
+
+    base = coordinate()
+    forme = {}
+    for k in kb[1:]:
+        k.value = 1.0; forme[k.name] = coordinate(); k.value = 0.0
+    for m in list(o.modifiers): o.modifiers.remove(m)
+    for i, c in enumerate(base): o.data.vertices[i].co = c; kb[0].data[i].co = c
+    for k in kb[1:]:
+        for i, c in enumerate(forme[k.name]): k.data[i].co = c
+    print("posa applicata con", len(kb) - 1, "forme")
+
+
 PROXY = ("male1591", "female1605", "male_generic", "female_generic", "proxy741", "Human")
 corpo = next((o for o in mesh if o.name.endswith(PROXY)), max(mesh, key=lambda o: len(o.data.polygons)))
 for o in mesh:
@@ -148,6 +170,7 @@ for o in mesh:
     if o != corpo and len(o.data.polygons) > 3000: o.modifiers.new("dec", "DECIMATE").ratio = 3000 / len(o.data.polygons)
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
     if not o.data.shape_keys: bpy.ops.object.convert(target='MESH')  # applica tutto, i gruppi di vertici restano
+    else: applica_con_forme(o)
 
 # pelle sotto i vestiti: via le facce del corpo coperte (un raggio lungo la normale tocca un capo entro 4 cm)
 import bmesh
