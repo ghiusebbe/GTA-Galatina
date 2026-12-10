@@ -101,7 +101,7 @@ namespace Salento.Missions
                     StepWalkers();
                     Face(sp, ls);
                     Face(ls, sp);
-                    if (cine) { Frame(cam, shot, sp, ls, side == 0f ? 1f : side, (Time.time - t0) / d); Luce(cam, sp != null ? sp : ls); }
+                    if (cine) Frame(cam, shot, sp, ls, side == 0f ? 1f : side, (Time.time - t0) / d);
                     yield return null;
                 }
                 if (sp != null) sp.IsTalking = false;
@@ -146,7 +146,6 @@ namespace Salento.Missions
             m_sceneWalk.Clear();
             m_sceneGesture.Clear();
             if (cam != null) cam.fieldOfView = fov;
-            if (s_key != null) s_key.enabled = false;
             PlayerController.CutsceneActive = false;
             onDialogueEnd();
         }
@@ -267,35 +266,6 @@ namespace Salento.Missions
             : p.transform.position + Vector3.up * 1.55f;
 
         /// <summary>Inquadratura della battuta, ricalcolata ogni fotogramma (chi parla può camminare); k 0..1 = carrellata lenta.</summary>
-        static Light s_key;
-
-        /// <summary>Luce da set sul viso di chi parla: arriva dall'alto e di lato rispetto alla telecamera, come un riflettore
-        /// morbido, così le facce si leggono anche di sera. Niente ombre, tocca solo chi è a pochi metri.</summary>
-        static void Luce(Camera cam, Ped a)
-        {
-            if (a == null) return;
-            if (s_key == null)
-            {
-                s_key = new GameObject("LuceScena").AddComponent<Light>();
-                s_key.type = LightType.Spot;
-                s_key.spotAngle = 32f;
-                s_key.range = 9f;
-                s_key.shadows = LightShadows.None;
-                s_key.renderMode = LightRenderMode.ForcePixel;
-                s_key.color = new Color(1f, 0.92f, 0.82f);
-            }
-            Vector3 h = Head(a);
-            Vector3 dal = cam.transform.position + cam.transform.right * 0.8f + Vector3.up * 0.7f;
-            Vector3 dir = h - dal;
-            if (dir.sqrMagnitude > 16f) dal = h - dir.normalized * 4f;   // la telecamera lontana (campo) non deve illuminare la strada
-            s_key.transform.SetPositionAndRotation(dal, Quaternion.LookRotation(h - dal));
-            // più forte quando è buio: di giorno basta un tocco
-            var sole = RenderSettings.sun;
-            float giorno = sole != null && sole.enabled ? Mathf.Clamp01(sole.intensity) : 0f;
-            s_key.intensity = Mathf.Lerp(1.6f, 0.5f, giorno);
-            s_key.enabled = true;
-        }
-
         static void Frame(Camera cam, string shot, Ped sp, Ped ls, float side, float k)
         {
             Ped a = sp != null ? sp : ls;

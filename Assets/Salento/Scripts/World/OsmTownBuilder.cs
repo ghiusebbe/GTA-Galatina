@@ -275,7 +275,7 @@ namespace Salento.World
             world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
 
             // --- 5. arredo urbano lungo strade e piazze (lampioni, fioriere, panchine, cestini, dissuasori, alberi)
-            yield return PlaceUrbanDetails(world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi, carreggiate);
+            yield return PlaceUrbanDetails(town.id, world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi, carreggiate);
         }
 
         /// <summary>
@@ -878,7 +878,7 @@ namespace Salento.World
         /// panchine in legno e pietra leccese, dissuasori nelle zone pedonali, alberi lungo i viali larghi
         /// e arredi perimetrali in tutte le piazze dei paesi.
         /// </summary>
-        static System.Collections.IEnumerator PlaceUrbanDetails(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
+        static System.Collections.IEnumerator PlaceUrbanDetails(string paese, SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
             List<(Vector2 min, Vector2 max, List<Vector2> poly)> buildingPolys,
             List<(string name, List<Vector3> pts)> plazaAreas,
             MeshBatcher props, MeshBatcher solid, SalentoMaterials mats, System.Random rng,
@@ -954,6 +954,7 @@ namespace Salento.World
 
             void AddLamp(Vector3 p)
             {
+                Lampioni.Add(paese, p);
                 if (lib.Has("lampione")) { lib.Add("lampione", props, props, p, (float)rng.NextDouble() * 360f, 1f); return; }
                 mbIron.AddCylinder(p, 0.13f, 0.65f, 5, 0.08f);
                 mbIron.AddCylinder(p + Vector3.up * 0.65f, 0.065f, 3.55f, 5, 0.048f);
@@ -1019,13 +1020,37 @@ namespace Salento.World
                     && !OnAnyRoad(p2, roadMargin);
             }
 
+            // Lanterna a muro dei vicoli: dove il palo non ci sta (la via è stretta), la lanterna sta sul muro della casa,
+            // su un braccio in ferro a 3.9 m, come nei centri storici del Salento
+            bool AddWallLamp(Vector3 c, Vector3 versoMuro, float daCentro, float yaw)
+            {
+                for (float t = daCentro; t < daCentro + 4f; t += 0.2f)
+                {
+                    var q = c + versoMuro * t;
+                    var q2 = new Vector2(q.x, q.z);
+                    if (!InsideAnyBuilding(q2, buildingPolys, 0f, buildingGrid.At(q2))) continue;
+                    if (t < 1.2f) return false;   // muro troppo vicino al centro della via: è un incrocio o un vicolo cieco
+                    Vector3 muro = c + versoMuro * (t - 0.05f);
+                    Vector3 testa = muro - versoMuro * 0.55f;
+                    float y = c.y + 3.9f;
+                    var dentro = Quaternion.LookRotation(versoMuro);
+                    mbIron.AddBox(new Vector3((muro.x + testa.x) * 0.5f, y + 0.42f, (muro.z + testa.z) * 0.5f), new Vector3(0.04f, 0.04f, 0.58f), dentro.eulerAngles.y);
+                    mbIron.AddBox(new Vector3(muro.x, y + 0.18f, muro.z) - versoMuro * 0.03f, new Vector3(0.12f, 0.36f, 0.04f), dentro.eulerAngles.y);
+                    mbIron.AddBox(new Vector3(testa.x, y + 0.36f, testa.z), new Vector3(0.3f, 0.06f, 0.3f), yaw);
+                    mbLantern.AddBox(new Vector3(testa.x, y, testa.z), new Vector3(0.22f, 0.36f, 0.22f), yaw);
+                    Lampioni.AddTesta(paese, new Vector3(testa.x, y + 0.1f, testa.z));
+                    return true;
+                }
+                return false;
+            }
+
             // --- 0. oggetti e muri veri (OSM / DBT): prima di quelli generati, che poi stanno alla larga
             yield return PlaceRealObjects(world, data, center, shift, roadSegs, FreePoint, lamps, furniture, trees,
                 AddLamp, AddBench, AddTrashBin, AddStreetTree, props, mats);
 
             // --- 1. lungo le strade urbane
-            const float LampSpacing = 28f;
-            const float LampMinSq = 22f * 22f;
+            const float LampSpacing = 20f;          // nei centri storici una luce ogni 15-20 m (pali o lanterne a muro)
+            const float LampMinSq = 15f * 15f;
             const float FurnSpacing = 24f;
             const float FurnMinSq = 18f * 18f;
             const float TreeSpacing = 32f;
@@ -1039,7 +1064,8 @@ namespace Salento.World
                 bool isPed = way.kind == "pedestrian" || way.kind == "living_street";
                 bool isMain = way.kind == "secondary" || way.kind == "tertiary" || way.kind == "primary";
                 bool isRes = way.kind == "residential";
-                if (!isPed && !isMain && !isRes) continue;
+                bool isMinor = way.kind == "unclassified" || way.kind == "service" || way.kind == "footway";
+                if (!isPed && !isMain && !isRes && !isMinor) continue;
 
                 var pts = ToPoints(way.points, center, shift);
                 if (pts.Count < 2) continue;
@@ -1088,12 +1114,17 @@ namespace Salento.World
                             }
                             sideSign = -sideSign;
                         }
+                        else if (!TooClose(lamps, p2, LampMinSq) && AddWallLamp(a + dir * pos, side * sideSign, way.width * 0.5f, wayYaw))
+                        {
+                            lamps.Add(p2);
+                            sideSign = -sideSign;
+                        }
                         pos += LampSpacing;
                     }
                     lampAcc = pos - seg;
 
                     // fioriere e panchine sul marciapiede opposto
-                    pos = furnAcc;
+                    pos = isMinor ? seg + 1f : furnAcc;   // vicoli e vie di servizio: solo luci, niente fioriere
                     while (pos < seg)
                     {
                         float fSide = -sideSign;
