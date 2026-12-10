@@ -59,7 +59,7 @@ def via_facce(o, tieni_testa):
     bm.to_mesh(o.data); bm.free()
 via_facce(T, True); via_facce(C, False)
 mw = T.matrix_world.copy(); T.parent = None; T.matrix_world = mw
-T.data.transform(T.matrix_world.inverted() @ Matrix.Translation(d) @ T.matrix_world)
+T.data.transform(T.matrix_world.inverted() @ Matrix.Translation(d) @ T.matrix_world, shape_keys=True)
 
 # 2) saldatura: ogni vertice del bordo della testa va sul vertice piu' vicino del bordo del corpo
 kd = KDTree(len(pos_c))
@@ -69,7 +69,10 @@ inv = T.matrix_world.inverted(); mosse = 0
 for v in T.data.vertices:
     p = T.matrix_world @ v.co
     q, _, dist = kd.find(p)
-    if dist < 0.02: v.co = inv @ q; mosse += 1
+    if dist < 0.02:
+        v.co = inv @ q; mosse += 1
+        if T.data.shape_keys:   # testa *_facial: le forme del viso hanno coordinate assolute, la cucitura va spostata anche lì
+            for kb in T.data.shape_keys.key_blocks: kb.data[v.index].co = inv @ q
 print("vertici della cucitura saldati:", mosse)
 
 # 3) pelle del corpo come quella del viso: i pixel vicini al colore della pelle originale cambiano tinta
@@ -87,6 +90,9 @@ print("pixel di pelle ricolorati:", int(simile.sum()))
 
 # 4) una mesh sola sullo scheletro del corpo (le ossa hanno gli stessi nomi Biped)
 da_togliere = [o.name for o in oggetti_t if o != T]  # armatura e vuoti della testa
+if T.data.shape_keys:   # join tiene le forme degli altri solo se l'oggetto attivo ne ha con lo stesso nome
+    C.shape_key_add(name="Basis", from_mix=False)
+    for kb in T.data.shape_keys.key_blocks[1:]: C.shape_key_add(name=kb.name, from_mix=False)
 bpy.ops.object.select_all(action='DESELECT'); T.select_set(True); C.select_set(True)
 bpy.context.view_layer.objects.active = C; bpy.ops.object.join()
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')

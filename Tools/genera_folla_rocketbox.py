@@ -48,10 +48,10 @@ def resolve_lfs_if_needed(path):
     return path
 
 
-def find_rocketbox_fbx(rb_root, rel_spec):
+def find_rocketbox_fbx(rb_root, rel_spec, viso=False):
     """Risolve 'Adults/Male_Adult_09' -> <rb_root>/Assets/Avatars/Adults/Male_Adult_09/Export/Male_Adult_09.fbx."""
     parts = rel_spec.replace("\\", "/").split("/")
-    name = parts[-1]
+    name = parts[-1] + ("_facial" if viso else "")
     candidates = [
         os.path.join(rb_root, "Assets", "Avatars", *parts, "Export", f"{name}.fbx"),
         os.path.join(rb_root, "Avatars", *parts, "Export", f"{name}.fbx"),
@@ -95,6 +95,7 @@ def main():
     ap.add_argument("--solo", default="", help="Lista separata da virgola degli id da generare")
     ap.add_argument("--con-anim", action="store_true", help="Includi animazioni NLA nell'FBX (default: --solo-mesh)")
     ap.add_argument("--dry-run", action="store_true", help="Controlla percorsi senza esportare")
+    ap.add_argument("--viso", action="store_true", help="Testa da *_facial.fbx: bocca e espressioni animate (componente Faccia)")
     args = ap.parse_args(argv)
 
     blender_exe = sys.executable
@@ -120,7 +121,7 @@ def main():
             cid = entry["id"]
             if wanted and cid not in wanted:
                 continue
-            head_fbx = find_rocketbox_fbx(args.rocketbox, entry["testa"])
+            head_fbx = find_rocketbox_fbx(args.rocketbox, entry["testa"], args.viso)
             body_fbx = find_rocketbox_fbx(args.rocketbox, entry["corpo"])
             if not head_fbx or not body_fbx:
                 print(f"[SKIP] {cid}: manca FBX Rocketbox (testa={entry['testa']} -> {head_fbx}, corpo={entry['corpo']} -> {body_fbx})")
@@ -134,8 +135,8 @@ def main():
                 continue
 
             tmp_blend = os.path.join(tmp, f"{cid}.blend")
-            if head_fbx == body_fbx:
-                import_single_to_blend(blender_exe, body_fbx, tmp_blend)
+            if entry["testa"] == entry["corpo"]:
+                import_single_to_blend(blender_exe, head_fbx, tmp_blend)
             else:
                 subprocess.run([
                     blender_exe, "-b", "--python", os.path.join(TOOLS_DIR, "rocketbox_vestito.py"),
@@ -148,6 +149,8 @@ def main():
             ]
             if not args.con_anim:
                 rig_cmd.append("--solo-mesh")
+            if args.viso:
+                rig_cmd.append("--viso")
             if entry.get("texSize"):
                 rig_cmd += ["--tex-size", str(entry["texSize"])]
 
