@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -61,6 +61,9 @@ namespace Salento.Core
         static readonly int P_Hit = Animator.StringToHash("Hit");
         static readonly int P_Interact = Animator.StringToHash("Interact");
         static readonly int P_Airborne = Animator.StringToHash("Airborne");
+        static readonly int P_Morte = Animator.StringToHash("Morte");
+        float m_stunUntil;
+        bool m_entering;
 
         static int s_spawnCounter = 1;
 
@@ -133,6 +136,19 @@ namespace Salento.Core
 
         public void TriggerInteract() => SetAnimTrigger(P_Interact);
 
+        /// <summary>Fa partire uno stato del controller (pose da fermo o mosse: "Fuma", "Calcio", "Atterrato"...).
+        /// ferma = secondi in cui non si muove da solo.</summary>
+        public void Gesto(string stato, float ferma = 0f)
+        {
+            m_stunUntil = Mathf.Max(m_stunUntil, Time.time + ferma);
+            if (m_anim == null || !m_anim.HasState(0, Animator.StringToHash(stato))) return;
+            SetAnimFloat(P_Speed, 0f);   // se no la velocità che cala lo riporta subito a camminare
+            m_anim.CrossFadeInFixedTime(stato, 0.15f, 0);
+        }
+
+        /// <summary>Buttato a terra (mazzata, calcio, tirato giù dall'auto): cade e si rialza.</summary>
+        public void Abbatti() { if (!IsDead && !IsInVehicle) Gesto("Atterrato", 2.4f); }
+
         void SetAnimBool(int hash, bool val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetBool(hash, val); }
         void SetAnimFloat(int hash, float val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetFloat(hash, val); }
         void SetAnimInt(int hash, int val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetInteger(hash, val); }
@@ -156,10 +172,13 @@ namespace Salento.Core
         {
             SyncWeaponVisual();
             if (IsDead || IsInVehicle || IsInBoat) return;
+            if (m_cc != null && !m_cc.enabled) return;   // sta scavalcando un muretto
 
             var world = Salento.World.SalentoWorld.Instance;
             bool inSea = world != null && !world.IsOnLand(transform.position) && transform.position.y < Boat.WaterY + 0.2f;
             Vector3 move = Vector3.ClampMagnitude(new Vector3(Movement.x, 0, Movement.z), 1f);
+            bool stunned = Time.time < m_stunUntil;
+            if (stunned) { move = Vector3.zero; JumpRequested = false; }
 
             if (inSea)
             {
@@ -215,7 +234,10 @@ namespace Salento.Core
                 {
                     Damage((-m_vy - 13f) * 11f, null);
                     if (IsDead) return;
+                    Abbatti();
                 }
+                else if (m_vy < -8.5f) Gesto(move.sqrMagnitude > 0.04f ? "Rotola" : "Atterrato", move.sqrMagnitude > 0.04f ? 0.5f : 1.6f);
+                if (JumpRequested && !IsCrouching && move.sqrMagnitude > 0.04f && TryVault(move)) { JumpRequested = false; return; }
                 m_vy = JumpRequested && !IsCrouching ? 5.2f : -1f;
             }
             else m_vy = Mathf.Max(m_vy + Physics.gravity.y * Time.deltaTime, -40f);   // velocità terminale
@@ -239,6 +261,40 @@ namespace Salento.Core
                 SetAnimBool(P_Crouch, IsCrouching);
                 SetAnimBool(P_Talking, IsTalking && speed < 0.1f);
             }
+        }
+
+        /// <summary>Saltando contro un muretto basso (40-140 cm) ci sale sopra con le mani invece di sbatterci.</summary>
+        bool TryVault(Vector3 move)
+        {
+            Vector3 fwd = move.normalized, foot = transform.position;
+            if (!Physics.Raycast(foot + Vector3.up * 0.3f, fwd, out var wall, 0.9f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            if (wall.collider.GetComponentInParent<Ped>() != null || wall.collider.GetComponentInParent<Car>() != null) return false;
+            if (Physics.Raycast(foot + Vector3.up * 1.55f, fwd, 1.3f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            Vector3 over = new Vector3(wall.point.x, foot.y, wall.point.z) + fwd * 0.35f;
+            if (!Physics.Raycast(over + Vector3.up * 1.6f, Vector3.down, out var top, 1.6f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            float h = top.point.y - foot.y;
+            if (h < 0.4f || h > 1.4f) return false;
+            Vector3 dest = top.point + Vector3.up * 0.02f;
+            if (Physics.CheckCapsule(dest + Vector3.up * 0.45f, dest + Vector3.up * 1.6f, 0.28f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            transform.rotation = Quaternion.LookRotation(fwd);
+            Gesto("Scavalca", 0.75f);
+            StartCoroutine(Scavalca(dest));
+            return true;
+        }
+
+        System.Collections.IEnumerator Scavalca(Vector3 dest)
+        {
+            if (m_cc != null) m_cc.enabled = false;
+            Vector3 from = transform.position;
+            for (float t = 0f; t < 0.7f && !IsDead; t += Time.deltaTime)
+            {
+                float k = t / 0.7f;   // prima su (mani sul muretto), poi avanti
+                transform.position = new Vector3(Mathf.Lerp(from.x, dest.x, Mathf.SmoothStep(0, 1, (k - 0.3f) / 0.7f)),
+                    Mathf.Lerp(from.y, dest.y, Mathf.SmoothStep(0, 1, k / 0.7f)), Mathf.Lerp(from.z, dest.z, Mathf.SmoothStep(0, 1, (k - 0.3f) / 0.7f)));
+                yield return null;
+            }
+            if (!IsDead) { transform.position = dest; if (m_cc != null) m_cc.enabled = true; }
+            m_vy = -1f;
         }
 
         /// <summary>Direzione da prendere per arrivare a dest seguendo la NavMesh (in linea retta se non c'è).</summary>
@@ -290,6 +346,7 @@ namespace Salento.Core
             if (m_cc != null) m_cc.enabled = false;
             if (m_anim != null && m_animParams.Contains(P_Dead))
             {
+                SetAnimInt(P_Morte, Random.value < 0.5f ? 0 : 1);
                 SetAnimBool(P_Aim, false);
                 SetAnimBool(P_Armed, false);
                 SetAnimBool(P_Dead, true);
@@ -330,9 +387,12 @@ namespace Salento.Core
             // 1) Corpo a corpo (Pugni, Mazza): colpisce in modo affidabile chiunque sia nel cono frontale
             if (!w.IsFirearm)
             {
-                SetAnimInt(P_PunchIndex, m_punchCombo);
-                m_punchCombo = 1 - m_punchCombo;
-                SetAnimTrigger(P_Punch);
+                // pugni: jab, diretto, calcio; mazza: mazzata con tutto il corpo. Calcio e mazza buttano a terra
+                bool heavy = Weapon == 336 || m_punchCombo == 2;
+                if (Weapon == 336) Gesto("Mazzata", 0.45f);
+                else if (m_punchCombo == 2) Gesto("Calcio", 0.5f);
+                else { SetAnimInt(P_PunchIndex, m_punchCombo); SetAnimTrigger(P_Punch); }
+                m_punchCombo = (m_punchCombo + 1) % 3;
                 Ped bestPed = null;
                 float bestDist = w.range + 0.55f;
                 Vector3 fwd = flatDir.sqrMagnitude > 0.001f ? flatDir.normalized : transform.forward;
@@ -354,6 +414,8 @@ namespace Salento.Core
                 {
                     bool wasAlive = !bestPed.IsDead;
                     bestPed.Damage(w.damage, this);
+                    if (heavy) bestPed.Abbatti();
+                    Salento.World.SalentoWalker.FightNearby(bestPed.transform.position, this, bestPed);
                     if (this == Instance && wasAlive) Weapons.RecordPlayerHit(bestPed.IsDead);
                     return true;
                 }
@@ -488,6 +550,7 @@ namespace Salento.Core
                 var robbed = car.Driver;
                 if (this == Instance) WantedSystem.NotifyCarStolen(robbed);
                 robbed.ExitVehicle();
+                robbed.Abbatti();   // tirato giù dal posto di guida
                 if (this == Instance) ReactToCarTheft(robbed);
             }
             SalentoAudio.PlayDoor(car.transform.position);
@@ -502,6 +565,30 @@ namespace Salento.Core
             IsCrouching = false;
             SetAnimBool(P_OnMoto, car.ShowsDriver);
             SetAnimBool(P_InCar, true);
+            if (car.ShowsDriver) Gesto("SaleMoto");
+        }
+
+        /// <summary>Il giocatore apre la portiera e si infila dentro prima di sparire nell'abitacolo (Vespa e moto: sale subito).</summary>
+        public void EnterVehicleAnimated(Car car)
+        {
+            if (car == null || m_entering) return;
+            if (car.ShowsDriver || IsDead) { EnterVehicle(car); return; }
+            StartCoroutine(Entra(car));
+        }
+
+        System.Collections.IEnumerator Entra(Car car)
+        {
+            m_entering = true;
+            Vector3 door = FindSafeExitPosition(car);
+            if (m_cc != null) m_cc.enabled = false;
+            transform.position = door;
+            transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
+            if (m_cc != null) m_cc.enabled = true;
+            SalentoAudio.PlayDoor(car.transform.position);
+            Gesto("Entra", 0.9f);
+            yield return new WaitForSeconds(0.8f);
+            m_entering = false;
+            if (!IsDead && !car.IsWrecked && (car.transform.position - door).sqrMagnitude < 9f) EnterVehicle(car);
         }
 
         /// <summary>Il carabiniere derubato insegue il ladro; il civile scappa invece di restare impalato.</summary>
@@ -542,6 +629,7 @@ namespace Salento.Core
             SetVisible(true);
             SetAnimBool(P_OnMoto, false);
             SetAnimBool(P_InCar, false);
+            if (!IsDead) Gesto(car.ShowsDriver ? "ScendeMoto" : "Esci", exitSpeed > 9f ? 0f : 0.6f);
             // buttarsi giù da un mezzo lanciato fa male (oltre ~32 km/h)
             if (this == Instance && !IsDead && exitSpeed > 9f) Damage((exitSpeed - 9f) * 3.5f, null);
         }

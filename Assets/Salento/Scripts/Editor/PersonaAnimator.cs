@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -31,14 +31,17 @@ namespace Salento.EditorTools
         const string HeroMaskPath = Heroes + "UpperBody.mask";
         const string HeroController = Heroes + "Personaggio.controller";
         const string HeroSource = Heroes + "uccio.fbx";
+        /// <summary>Tutte le clip sullo scheletro UAL (Tools/libreria_animazioni.py + esporta_animazioni.py): fuori da Resources,
+        /// servono solo per estrarre in Personaggi/Clip quelle che uccio.fbx non ha.</summary>
+        const string AnimLibrary = "Assets/Salento/Animazioni/animazioni.fbx";
 
-        public override uint GetVersion() => 11;
+        public override uint GetVersion() => 12;
 
         void OnPreprocessModel()
         {
-            if (assetPath.StartsWith("Assets/Salento/Resources/Salento/Veicoli/") || assetPath.StartsWith(Heroes))
+            if (assetPath.StartsWith("Assets/Salento/Resources/Salento/Veicoli/") || assetPath.StartsWith(Heroes) || assetPath == AnimLibrary)
                 ((ModelImporter)assetImporter).bakeAxisConversion = true;   // FBX da Blender: niente rotazioni sulla radice
-            if (assetPath.StartsWith(Heroes))
+            if (assetPath.StartsWith(Heroes) || assetPath == AnimLibrary)
                 ((ModelImporter)assetImporter).animationType = ModelImporterAnimationType.Generic;
         }
 
@@ -52,7 +55,7 @@ namespace Salento.EditorTools
 
         void OnPreprocessAnimation()
         {
-            if (!assetPath.StartsWith(Heroes)) return;
+            if (!assetPath.StartsWith(Heroes) && assetPath != AnimLibrary) return;
             var mi = (ModelImporter)assetImporter;
             var clips = mi.defaultClipAnimations;
             foreach (var c in clips)
@@ -108,7 +111,9 @@ namespace Salento.EditorTools
 
         static void BuildUnifiedHeroes()
         {
-            var rawClips = AssetDatabase.LoadAllAssetsAtPath(HeroSource).OfType<AnimationClip>()
+            // prima quelle di uccio.fbx (le stesse di sempre), poi le nuove della libreria
+            var rawClips = AssetDatabase.LoadAllAssetsAtPath(HeroSource)
+                .Concat(AssetDatabase.LoadAllAssetsAtPath(AnimLibrary)).OfType<AnimationClip>()
                 .Where(c => c != null && !c.name.StartsWith("__preview__")).ToArray();
             if (rawClips.Length == 0)
             {
@@ -161,6 +166,7 @@ namespace Salento.EditorTools
             ac.AddParameter("Hit", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("Interact", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("Airborne", AnimatorControllerParameterType.Bool);
+            ac.AddParameter("Morte", AnimatorControllerParameterType.Int);
 
             // --- LAYER 0: BASE (gambe + stati full-body) ---
             var sm = ac.layers[0].stateMachine;
@@ -248,12 +254,54 @@ namespace Salento.EditorTools
                 toMoto.AddCondition(AnimatorConditionMode.If, 0, "OnMoto");
             }
 
-            var toDead = sm.AddAnyStateTransition(dead);
-            toDead.hasExitTime = false;
-            toDead.duration = 0.12f;
-            toDead.canTransitionToSelf = false;
-            toDead.AddCondition(AnimatorConditionMode.If, 0, "Dead");
-            Go(dead, move, "Dead", false, 0.2f); // respawn del giocatore
+            // due modi di morire: Morte 0 si accascia, 1 vola all'indietro (Hit_Knockback finisce a terra)
+            var deadBack = State(sm, "MortoIndietro", Get("Hit_Knockback", "Death01"));
+            int nMorte = 0;
+            foreach (var d in new[] { dead, deadBack })
+            {
+                var toDead = sm.AddAnyStateTransition(d);
+                toDead.hasExitTime = false;
+                toDead.duration = 0.12f;
+                toDead.canTransitionToSelf = false;
+                toDead.AddCondition(AnimatorConditionMode.If, 0, "Dead");
+                toDead.AddCondition(AnimatorConditionMode.Equals, nMorte++, "Morte");
+                Go(d, move, "Dead", false, 0.2f); // respawn del giocatore
+            }
+
+            // Pose da fermo (Ped.Gesto): ci si entra con CrossFade dal codice, si esce appena si cammina
+            foreach (var (nome, clip) in new[] { ("Telefono", "Idle_TalkingPhone_Loop"), ("Braccia", "Idle_FoldArms_Loop"),
+                ("Fuma", "Fumare_Loop"), ("Gesticola", "Gesto_Pigna_Loop"), ("Guarda", "Guarda_Loop"), ("Riparati", "Ripararsi_Loop") })
+            {
+                var c = Get(clip);
+                if (c == null) continue;
+                var st = State(sm, nome, c);
+                st.cycleOffsetParameterActive = true;
+                st.cycleOffsetParameter = "CycleOffset";
+                var t = st.AddTransition(move);
+                t.hasExitTime = false; t.duration = 0.25f;
+                t.AddCondition(AnimatorConditionMode.Greater, 0.25f, "Speed");
+                Go(st, drive, "InCar", true, 0.12f);
+            }
+
+            // Mosse una volta sola (Ped.Gesto): finita la clip si torna a piedi (o al posto di guida)
+            AnimatorState Colpo(string nome, string clip, AnimatorState poi, float uscita = 0.9f)
+            {
+                var c = Get(clip);
+                if (c == null) return null;
+                var st = State(sm, nome, c);
+                ExitTo(st, poi, uscita, 0.15f);
+                return st;
+            }
+            Colpo("Calcio", "Calcio", move, 0.85f);
+            Colpo("Gancio", "Melee_Hook", move, 0.85f);
+            Colpo("Mazzata", "Sword_Regular_A", move, 0.8f);
+            Colpo("Scavalca", "ClimbUp_1m_RM", move, 0.92f);
+            Colpo("Rotola", "Roll", move, 0.85f);
+            Colpo("Esci", "Esci_Auto", move, 0.92f);
+            Colpo("ScendeMoto", "Scende_Moto", move, 0.92f);
+            Colpo("Entra", "Entra_Auto", drive, 0.95f);
+            Colpo("SaleMoto", "Sale_Moto", moto, 0.95f);
+            Colpo("Atterrato", "Hit_Knockback", Colpo("Rialzati", "LayToIdle", move, 0.9f) ?? move, 0.97f);
 
             // --- LAYER 1: UPPER BODY (mira, sparo, pugno, hit, interazione senza fermare le gambe!) ---
             var upperLayer = new AnimatorControllerLayer
@@ -367,6 +415,8 @@ namespace Salento.EditorTools
             {
                 bool isPos = b.propertyName.StartsWith("m_LocalPosition");
                 if (isPos && !IsRootOrHipsPath(b.path)) continue;
+                // clip *_RM: lo spostamento lo fa Ped (scavalcare), la radice resta ferma
+                if (isPos && cleanName.EndsWith("_RM") && (b.path.EndsWith("/root") || b.path == "root")) continue;
                 var curve = AnimationUtility.GetEditorCurve(src, b);
                 if (curve != null) AnimationUtility.SetEditorCurve(copy, b, curve);
             }

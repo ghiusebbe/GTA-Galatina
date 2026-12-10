@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Salento.Missions;
 using Salento.World;
@@ -93,7 +93,8 @@ namespace Salento.Core
                 var walker = p.GetComponent<SalentoWalker>();
                 if (walker != null)
                 {
-                    walker.PanicFrom(pos, 12f);
+                    if (d < 16f && UnityEngine.Random.value < 0.35f) walker.Riparati(pos);
+                    else walker.PanicFrom(pos, 12f);
                     if (d < bestD) { bestD = d; panickedSpeaker = p; }
                 }
             }

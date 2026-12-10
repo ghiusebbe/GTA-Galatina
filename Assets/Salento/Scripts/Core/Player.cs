@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Salento.Core
 {
@@ -54,7 +54,7 @@ namespace Salento.Core
                     float dCar = float.MaxValue;
                     var car = m_ped.IsSwimming ? null : NearestCar(5f, out dCar);
                     var boat = NearestBoat(6.5f, out float dBoat);
-                    if (car != null && (boat == null || dCar <= dBoat)) m_ped.EnterVehicle(car);
+                    if (car != null && (boat == null || dCar <= dBoat)) m_ped.EnterVehicleAnimated(car);
                     else if (boat != null) m_ped.EnterBoat(boat);
                 }
             }
