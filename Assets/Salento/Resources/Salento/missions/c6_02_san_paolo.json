@@ -12,7 +12,7 @@
   "requires": [
     "c6_01_leuca"
   ],
-  "summary": "La festa dei Santi Pietro e Paolo. Galatina è in piazza, e nonno Pippi, dopo otto mesi, va finalmente al suo posto.",
+  "summary": "La festa dei Santi Pietro e Paolo. Quest'anno le luminarie le hanno montate i ragazzi del paese, e non le paga nessuno.",
   "steps": [
     {
       "type": "setHour",
@@ -99,30 +99,30 @@
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "Il loculo c'è. La commissaria ha rimesso in ordine il cimitero: un defunto per loculo, come una volta."
+          "text": "Quest'anno le luminarie le hanno montate i ragazzi del paese. Storte, ma non le ha pagate nessuno."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Ottu misi a lu friddu, Pippi meu. Moi stai a lu postu tou, e iu sàcciu addhu te portu li fiuri.",
-          "it": "Otto mesi al freddo, Pippi mio. Ora stai al tuo posto, e io so dove portarti i fiori."
+          "text": "Vidi, Uccio? Lu paese ntieru balla. Comu quannu era piccinna.",
+          "it": "Vedi, Uccio? Il paese intero balla. Come quando ero piccola."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Domiciliari intra la pasticceria. Me pare na cundanna giusta.",
-          "it": "Domiciliari dentro la pasticceria. Mi sembra una condanna giusta."
+          "text": "Pasticciotti gratis stasira. Lu cuntributu pe' la festa lu dau iu, e lu dau cuntentu.",
+          "it": "Pasticciotti gratis stasera. Il contributo per la festa lo do io, e lo do contento."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Bellu funerale. A Caddhripuli li facimu cu la banda, ma puru quai nu se more male.",
-          "it": "Bel funerale. A Gallipoli li facciamo con la banda, ma anche qui non si muore male."
+          "text": "Sìrata se ne fusciu pe' dire no. Tie l'ài dittu restandu. È cchiùi difficile.",
+          "it": "Tuo padre è scappato per dire no. Tu l'hai detto restando. È più difficile."
         },
         {
           "speaker": "Ninetta",
-          "text": "Radio Grecìa in diretta dalla festa di San Paolo: Galatina balla per i suoi santi e saluta un nonno che ha lavorato fino all'ultimo."
+          "text": "Radio Grecìa in diretta dalla festa di San Paolo. Stasera nessuno vende biglietti."
         },
         {
           "speaker": "Uccio",
-          "text": "Ciao nonno. Grazie della pensione. Adesso riposa, stavolta per davvero."
+          "text": "Papà... sono a casa."
         },
         {
           "speaker": "Padre Vito",
@@ -137,5 +137,5 @@
     }
   ],
   "reward": 1000,
-  "outro": "Il 29 giugno Galatina balla. E per la prima volta da ottobre, nonno Pippi riposa."
+  "outro": "Il 29 giugno Galatina balla. Tutta insieme, come una volta."
 }

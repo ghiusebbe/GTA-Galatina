@@ -12,7 +12,7 @@
   "requires": [
     "c2_01_guglia"
   ],
-  "summary": "Il Maresciallo Greco, vecchio amico del padre di Uccio, ti passa una soffiata segreta: un corriere di Spada porta bustarelle al Castello de' Monti di Corigliano.",
+  "summary": "Il Maresciallo Greco, vecchio amico del padre di Uccio, ti passa una soffiata segreta: un corriere di Scrascia porta bustarelle al Castello de' Monti di Corigliano.",
   "steps": [
     {
       "type": "setHour",
@@ -49,8 +49,8 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "L'avvocatu Carrozzo me blocca ogni carta in procura. Ma stasira a Curiànu, sutta lu Castellu de' Monti, passa lu currieri de Spada cu le bustarelle pe' li permessi de Portu Sarvaggiu.",
-          "it": "L'avvocato Carrozzo mi blocca ogni pratica in procura. Ma stasera a Corigliano, sotto il Castello de' Monti, passa il corriere di Spada con le tangenti per i permessi di Porto Selvaggio."
+          "text": "L'avvocatu Carrozzo me blocca ogni carta in procura. Ma stasira a Curiànu, sutta lu Castellu de' Monti, passa lu currieri de Scrascia cu le bustarelle pe' li permessi de Portu Sarvaggiu.",
+          "it": "L'avvocato Carrozzo mi blocca ogni pratica in procura. Ma stasera a Corigliano, sotto il Castello de' Monti, passa il corriere di Scrascia con le tangenti per i permessi di Porto Selvaggio."
         },
         {
           "speaker": "Maresciallo Greco",

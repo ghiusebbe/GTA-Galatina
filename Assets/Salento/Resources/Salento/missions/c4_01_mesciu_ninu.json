@@ -12,7 +12,7 @@
   "requires": [
     "c3_03_vendetta_ragno"
   ],
-  "summary": "A Gallipoli Mesciu Ninu, ex contrabbandiere in pensione, sa da dove arrivano i soldi di Spada. Prima però vuole il mercato del pesce libero dagli esattori del suo nuovo affare: le case vacanza.",
+  "summary": "A Gallipoli Mesciu Ninu, ex contrabbandiere, conosceva il padre di Uccio. Prima di raccontare vuole il mercato del pesce libero dagli esattori di Scrascia, che ora affitta case vacanza a diciassette persone per volta.",
   "steps": [
     {
       "type": "setHour",
@@ -39,17 +39,22 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Nell'anni Novanta purtava le bionde cu lu motoscafu. Moi su' pensionatu: pensione vera, iu. De vivu.",
-          "it": "Negli anni Novanta portavo le sigarette col motoscafo. Ora sono pensionato: pensione vera, io. Da vivo."
+          "text": "Tie sinti lu fiju de Pascali. Tenìa la stessa faccia, quannu nu li piacìa quarcosa.",
+          "it": "Tu sei il figlio di Pasquale. Aveva la stessa faccia, quando non gli piaceva qualcosa."
         },
         {
           "speaker": "Uccio",
-          "text": "...Lo sa tutto il Salento, vero?"
+          "text": "Lei conosceva mio padre?"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Spada nu porta cchiùi sigarette: porta turisti. Diciassette intra na casa pe' nove, e lu pizzu lu pacanu li piscaturi. Caccia l'esattori de lu mercatu, e parlamu.",
-          "it": "Spada non porta più sigarette: porta turisti. Diciassette in una casa per nove, e il pizzo lo pagano i pescatori. Caccia gli esattori dal mercato, e parliamo."
+          "text": "Nell'anni Novanta purtavamu le bionde cu lu motoscafu, iu e iddhu, pe' lu patre de Scrascia. Te cuntu tuttu... dopu ca cacci l'esattori de lu mercatu.",
+          "it": "Negli anni Novanta portavamo le sigarette col motoscafo, io e lui, per il padre di Scrascia. Ti racconto tutto... dopo che cacci gli esattori dal mercato."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Moi Scrascia porta turisti: diciassette intra na casa pe' nove. E lu pizzu lu pàcanu li piscaturi.",
+          "it": "Ora Scrascia porta turisti: diciassette in una casa per nove. E il pizzo lo pagano i pescatori."
         }
       ]
     },
@@ -103,17 +108,21 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Bravu vagnone. Sabatu notte, a Portu Sarvaggiu, rria nu carico. Nu suntu bionde: suntu sordi.",
-          "it": "Bravo ragazzo. Sabato notte, a Porto Selvaggio, arriva un carico. Non sono sigarette: sono soldi."
+          "text": "Na notte lu patre de Scrascia ulìa cu purtamu armi, no sigarette. Sìrata disse no. Na parola sula. La simana dopu partìu pe' Turinu.",
+          "it": "Una notte il padre di Scrascia voleva che portassimo armi, non sigarette. Tuo padre disse no. Una parola sola. La settimana dopo partì per Torino."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mi ha sempre detto che era partito per la fabbrica."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Pe' sapire l'ura, tocca cu vinci la cursa contru lu corriere de Spada.",
-          "it": "Per sapere l'ora, devi vincere la corsa contro il corriere di Spada."
+          "text": "Quai, pe' dire no, tocca cu parti. Sabatu a Portu Sarvaggiu rria nu carico de Scrascia. Pe' sapire l'ura, vinci la cursa contru lu corriere.",
+          "it": "Qui, per dire no, devi partire. Sabato a Porto Selvaggio arriva un carico di Scrascia. Per sapere l'ora, vinci la corsa contro il corriere."
         }
       ]
     }
   ],
   "reward": 800,
-  "outro": "Il mercato respira, il pesce è fresco. I turisti dormono ancora in diciassette."
+  "outro": "Il mercato respira. E Uccio scopre perché suo padre, trent'anni fa, è partito."
 }

@@ -12,7 +12,7 @@
   "requires": [
     "c1_02_pasticciotti"
   ],
-  "summary": "Gli uomini di Spada danno fuoco agli ulivi secchi del nonno: un uliveto bruciato vale di più, se ci devi piantare i pannelli solari.",
+  "summary": "Gli uomini di Scrascia danno fuoco agli ulivi secchi del nonno: un uliveto bruciato vale di più, se ci devi piantare i pannelli solari.",
   "steps": [
     {
       "type": "setHour",
@@ -107,7 +107,7 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Uomo di Spada",
+          "speaker": "Uomo di Scrascia",
           "text": "Cce uei, turinese? Quai facimu energia pulita! Lu dice puru lu cartellu.",
           "it": "Che vuoi, torinese? Qui facciamo energia pulita! Lo dice anche il cartello."
         }
@@ -116,7 +116,7 @@
     {
       "type": "killAll",
       "tag": "uomini_uliveto",
-      "text": "Caccia gli incendiari di Spada dall'uliveto"
+      "text": "Caccia gli incendiari di Scrascia dall'uliveto"
     },
     {
       "type": "message",
@@ -142,8 +142,8 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Lu santu nu c'entra nienti, Uccio. Ma lu terrenu ete intestatu a lu nonnu... e lu nonnu nu pote firmare.",
-          "it": "Il santo non c'entra niente, Uccio. Ma il terreno è intestato al nonno... e il nonno non può firmare."
+          "text": "Scrascia mette lu nome de li santi su tuttu: la festa, li lidi, li pannelli. Pe' iddhu è na marca.",
+          "it": "Scrascia mette il nome dei santi su tutto: la festa, i lidi, i pannelli. Per lui è un marchio."
         },
         {
           "speaker": "Zio Cosimo",
@@ -154,5 +154,5 @@
     }
   ],
   "reward": 300,
-  "outro": "L'uliveto è salvo, per ora. Ma è intestato a un uomo che vive in una cella frigorifera."
+  "outro": "L'uliveto è salvo, per ora. Ma ad agosto il fuoco fa comodo a parecchia gente."
 }

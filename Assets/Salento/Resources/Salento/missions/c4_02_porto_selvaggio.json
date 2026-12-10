@@ -12,7 +12,7 @@
   "requires": [
     "c4_01b_corsa_molo"
   ],
-  "summary": "Mezzanotte nella pineta di Porto Selvaggio: lo sbarco di Spada non porta sigarette ma contanti, per comprarsi le prossime elezioni. Con Mesciu Ninu, fermali.",
+  "summary": "Mezzanotte nella pineta di Porto Selvaggio: lo sbarco di Scrascia non porta sigarette ma contanti, per comprarsi le prossime elezioni. Con Mesciu Ninu, fermali.",
   "steps": [
     {
       "type": "setHour",
@@ -113,12 +113,12 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Spada è fusciutu cu l'urtimi sordi versu Otrantu. Ninetta te spetta a lu castellu, a l'alba.",
-          "it": "Spada è scappato con gli ultimi soldi verso Otranto. Ninetta ti aspetta al castello, all'alba."
+          "text": "Scrascia è fusciutu versu Otrantu. Ninetta te spetta a lu castellu, a l'alba.",
+          "it": "Scrascia è scappato verso Otranto. Ninetta ti aspetta al castello, all'alba."
         }
       ]
     }
   ],
   "reward": 2000,
-  "outro": "Il Comune è sciolto, ma la campagna elettorale è già cominciata. Spada scappa verso Otranto."
+  "outro": "Il Comune è sciolto, ma la campagna elettorale è già cominciata. Scrascia scappa verso Otranto."
 }

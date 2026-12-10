@@ -12,7 +12,7 @@
   "requires": [
     "c3_02_il_prestanome"
   ],
-  "summary": "Spada scopre chi gli ha rubato gli atti e manda i suoi in Piazza San Pietro. Difendi zio Cosimo, la pasticceria... e soprattutto la cella frigorifera.",
+  "summary": "Scrascia scopre chi gli ha rubato gli atti e manda i suoi in Piazza San Pietro. Difendi zio Cosimo e la pasticceria. Poi Scrascia telefona, e parla di tuo padre.",
   "steps": [
     {
       "type": "setHour",
@@ -39,12 +39,12 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio! Ànu telefunatu: stanotte bruciano la pasticceria! E lu nonnu è turnatu intra la cella!",
-          "it": "Uccio! Hanno telefonato: stanotte bruciano la pasticceria! E il nonno è tornato dentro la cella!"
+          "text": "Uccio! Ànu telefunatu: stanotte bruciano la pasticceria! Dicenu ca è pe' tie!",
+          "it": "Uccio! Hanno telefonato: stanotte bruciano la pasticceria! Dicono che è per te!"
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, stai dietro di me. Nessuno tocca la pasticceria. E nessuno apre quel frigo."
+          "text": "Zio, stai dietro di me. Nessuno tocca la pasticceria."
         }
       ]
     },
@@ -83,7 +83,7 @@
     },
     {
       "type": "message",
-      "text": "Arriva il capo-squadra di Spada!",
+      "text": "Arriva il capo-squadra di Scrascia!",
       "seconds": 2
     },
     {
@@ -109,7 +109,7 @@
     {
       "type": "killAll",
       "tag": "ondata2",
-      "text": "Elimina i rinforzi di Spada davanti alla piazza"
+      "text": "Elimina i rinforzi di Scrascia davanti alla piazza"
     },
     {
       "type": "goto",
@@ -126,21 +126,26 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Suntu sanu, Uccio. Ma unu de quiddhi à apertu la cella. À vistu lu nonnu.",
-          "it": "Sto bene, Uccio. Ma uno di quelli ha aperto la cella. Ha visto il nonno."
+          "text": "Suntu sanu, Uccio. Ma la pasticceria... sessant'anni de lu nonnu.",
+          "it": "Sto bene, Uccio. Ma la pasticceria... sessant'anni del nonno."
         },
         {
-          "speaker": "Ottavio Spada (al telefono)",
-          "text": "Bonasira, Cosimu. Saluti a lu nonnu, ca me pare nnu picca friddu. O me turnati le carte, o la commissaria sape tuttu.",
-          "it": "Buonasera, Cosimo. Saluti al nonno, che mi sembra un po' freddo. O mi restituite le carte, o la commissaria sa tutto."
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Bonasira, Uccio. T'aggiu datu fatìa, sordi, rispettu. E tie me rrubbi le carte. Sinti comu sìrata: unu ca dice no.",
+          "it": "Buonasera, Uccio. Ti ho dato lavoro, soldi, rispetto. E tu mi rubi le carte. Sei come tuo padre: uno che dice no."
         },
         {
           "speaker": "Uccio",
-          "text": "Ha sbagliato famiglia da ricattare. Ninetta dice che i soldi di Spada passano da Gallipoli: andiamo a prenderglieli."
+          "text": "Mio padre? Che c'entra mio padre?"
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Dumanda a Caddhripuli. Dumanda a Mesciu Ninu.",
+          "it": "Chiedi a Gallipoli. Chiedi a Mesciu Ninu."
         }
       ]
     }
   ],
   "reward": 1800,
-  "outro": "Spada ha in mano il vostro segreto, voi le sue carte. Stallo alla salentina."
+  "outro": "Tuo padre, dice Scrascia. A Gallipoli c'è qualcuno che sa la storia."
 }

@@ -12,7 +12,7 @@
   "requires": [
     "c4_01_mesciu_ninu"
   ],
-  "summary": "Un pescatore di Ugento deve consegnare di notte delle casse di pesce pregiato al Porto di Gallipoli, ma dei vecchi compari di Spada vogliono fermarlo.",
+  "summary": "Un pescatore di Ugento deve consegnare di notte delle casse di pesce pregiato al Porto di Gallipoli, ma dei vecchi compari di Scrascia vogliono fermarlo.",
   "steps": [
     {
       "type": "setHour",

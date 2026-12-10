@@ -12,7 +12,7 @@
   "requires": [
     "c5_02_litoranea"
   ],
-  "summary": "Spada si è chiuso al faro di Leuca in attesa di un elicottero. Ultimo confronto, dove finisce la terra.",
+  "summary": "Scrascia si è chiuso al faro di Leuca in attesa di un elicottero. Ultimo confronto, dove finisce la terra.",
   "steps": [
     {
       "type": "setHour",
@@ -24,7 +24,7 @@
       "lines": [
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "Uccio, Spada è salito al faro. Ha un elicottero prenotato e un discorso pronto."
+          "text": "Uccio, Scrascia è salito al faro. Ha un elicottero prenotato e un discorso pronto."
         },
         {
           "speaker": "Uccio",
@@ -88,7 +88,7 @@
     },
     {
       "type": "goto",
-      "text": "Affronta Spada",
+      "text": "Affronta Scrascia",
       "poi": "leuca_faro",
       "radius": 6,
       "offset": {
@@ -100,18 +100,18 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ottavio Spada",
-          "text": "Uccio De Paolis. Lu turinese ca porta a spassu lu nonnu muertu.",
-          "it": "Uccio De Paolis. Il torinese che porta a spasso il nonno morto."
+          "speaker": "Ottavio Scrascia",
+          "text": "Uccio De Paolis. Lu fiju de Pascali, ca disse no e scìu a fatiare pe' li piemontesi.",
+          "it": "Uccio De Paolis. Il figlio di Pasquale, che disse no e andò a lavorare per i piemontesi."
         },
         {
-          "speaker": "Ottavio Spada",
-          "text": "Cce criti, ca simu diversi? Quai tutti campanu de li muerti: l'ulivi, li paesi vacanti, li vecchi cu la pensione. Ièu sulu lu fazzu cu la partita IVA.",
-          "it": "Che credi, che siamo diversi? Qui tutti campano dei morti: gli ulivi, i paesi vuoti, i vecchi con la pensione. Io lo faccio solo con la partita IVA."
+          "speaker": "Ottavio Scrascia",
+          "text": "Cce criti? Ièu aggiu datu a stu Salentu fatìa, feste, luci, turisti. Senza de mie, quai ete sulu petra e vecchi.",
+          "it": "Che credi? Io ho dato a questo Salento lavoro, feste, luci, turisti. Senza di me, qui c'è solo pietra e vecchi."
         },
         {
           "speaker": "Uccio",
-          "text": "La differenza è che noi i nostri morti li seppelliamo. Tu ci costruisci sopra."
+          "text": "Ci hai dato le luci, Scrascia. Ma le hai fatte pagare a chi stava al buio."
         }
       ]
     },
@@ -137,18 +137,18 @@
     {
       "type": "killAll",
       "tag": "spada_ostile",
-      "text": "Ferma Ottavio Spada"
+      "text": "Ferma Ottavio Scrascia"
     },
     {
       "type": "dialogue",
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "È finita. La commissaria ha le carte: la vendita dell'uliveto è nulla, e Porto Selvaggio resta pineta."
+          "text": "È finita. La commissaria ha il libro dei favori, la Procura tutto il resto."
         },
         {
           "speaker": "Ninetta",
-          "text": "E tuo zio stamattina si è costituito. Si è presentato in caserma con un vassoio di pasticciotti."
+          "text": "E tuo zio si è presentato in Procura da solo, con un vassoio di pasticciotti per tutti."
         }
       ]
     }

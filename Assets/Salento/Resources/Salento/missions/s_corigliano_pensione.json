@@ -1,0 +1,132 @@
+{
+  "id": "s_corigliano_pensione",
+  "chapter": 0,
+  "title": "Il padre in Svizzera",
+  "dialectTitle": "Lu sire a Svizzera",
+  "giver": "Maresciallo Greco",
+  "startPoi": "galatina_villa",
+  "startOffset": {
+    "x": 12,
+    "y": -8
+  },
+  "requires": [
+    "s_greco_01_soffiata"
+  ],
+  "summary": "A Corigliano i vicini sentono un odore strano da mesi. Il figlio dice che il padre, novantenne, è in Svizzera. Le pensioni però arrivano ancora. Il Maresciallo Greco ti chiede di accompagnarlo.",
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "greco",
+      "poi": "galatina_villa",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 10,
+        "y": -6
+      },
+      "heading": 180,
+      "model": 280
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Uccio, me serve na manu a Curiànu. Unu dice ca lu sire è a Svizzera. Li vicini dìcenu ca la Svizzera puzza.",
+          "it": "Uccio, mi serve una mano a Corigliano. Uno dice che il padre è in Svizzera. I vicini dicono che la Svizzera puzza."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Arrivo. Porto anche una mascherina."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi il Castello de' Monti a Corigliano d'Otranto",
+      "poi": "corigliano_castello",
+      "radius": 18,
+      "offset": {
+        "x": 0,
+        "y": -40
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "figlio",
+      "poi": "corigliano_castello",
+      "count": 2,
+      "behaviour": "hostile",
+      "weapon": -1,
+      "offset": {
+        "x": 6,
+        "y": -40
+      },
+      "heading": 0,
+      "models": [
+        14,
+        15
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Il figlio",
+          "text": "Me sire è a Svizzera! Quiddhu intra casa nu è iddhu!",
+          "it": "Mio padre è in Svizzera! Quello dentro casa non è lui!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E allora chi è?"
+        },
+        {
+          "speaker": "Il figlio",
+          "text": "...Nu lu sàcciu. Ma nu è iddhu! Cuggì, aiutame!",
+          "it": "...Non lo so. Ma non è lui! Cugino, aiutami!"
+        }
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "figlio",
+      "text": "Ferma il figlio e il cugino (senza armi)"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "greco2",
+      "poi": "corigliano_castello",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": -36
+      },
+      "heading": 0,
+      "model": 280
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Undici misi de pensione. Lu vecchiu stava intra lu congelatore, sutta li piseddhi.",
+          "it": "Undici mesi di pensione. Il vecchio stava nel congelatore, sotto i piselli."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Maresciallo... come si arriva a fare una cosa così?"
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Quai li vecchi suntu l'unicu stipendiu fissu, Uccio. Quannu li carusi pàrtenu, ci resta campa de ci more.",
+          "it": "Qui i vecchi sono l'unico stipendio fisso, Uccio. Quando i ragazzi partono, chi resta campa di chi muore."
+        }
+      ]
+    }
+  ],
+  "reward": 500,
+  "outro": "Il vecchio ha avuto il suo funerale, finalmente. Il figlio, un avvocato d'ufficio. La Svizzera non è stata avvisata."
+}

@@ -12,7 +12,7 @@
   "requires": [
     "s_gino_01_debiti"
   ],
-  "summary": "Gli uomini di Spada hanno rubato il furgone delle bibite del Bar Sport per sabotare la serata del torneo di briscola. Recuperalo a Soleto!",
+  "summary": "Gli uomini di Scrascia hanno rubato il furgone delle bibite del Bar Sport per sabotare la serata del torneo di briscola. Recuperalo a Soleto!",
   "steps": [
     {
       "type": "setHour",
@@ -39,8 +39,8 @@
       "lines": [
         {
           "speaker": "Gino",
-          "text": "Uccio, stasira tenimu lu torneu de briscula cu tutti l'anziani de Sampietru, ma quiddhi de Spada m'ànu rrubbatu lu furgone cu la Birra Ruffo e lu Caffè Quinta!",
-          "it": "Uccio, stasera abbiamo il torneo di briscola con tutti gli anziani di Galatina, ma quelli di Spada mi hanno rubato il furgone con la Birra Ruffo e il Caffè Quinta!"
+          "text": "Uccio, stasira tenimu lu torneu de briscula cu tutti l'anziani de Sampietru, ma quiddhi de Scrascia m'ànu rrubbatu lu furgone cu la Birra Ruffo e lu Caffè Quinta!",
+          "it": "Uccio, stasera abbiamo il torneo di briscola con tutti gli anziani di Galatina, ma quelli di Scrascia mi hanno rubato il furgone con la Birra Ruffo e il Caffè Quinta!"
         },
         {
           "speaker": "Gino",
@@ -126,8 +126,8 @@
         },
         {
           "speaker": "Gino",
-          "text": "Sienti a mie, Uccio: passa puru de Don Mimmu a l'officina, ca tene na storia sua cu quiddhi de Spada.",
-          "it": "Ascoltami, Uccio: passa anche da Don Mimmo all'officina, che ha una faccenda sua con quelli di Spada."
+          "text": "Sienti a mie, Uccio: passa puru de Don Mimmu a l'officina, ca tene na storia sua cu quiddhi de Scrascia.",
+          "it": "Ascoltami, Uccio: passa anche da Don Mimmo all'officina, che ha una faccenda sua con quelli di Scrascia."
         }
       ]
     }

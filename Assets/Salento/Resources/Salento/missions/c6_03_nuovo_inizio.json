@@ -44,8 +44,8 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Pija la Vespetta e fatte nu giru. Vidi quai: quistu è lu paese tou. Nu lu lassare a ci lu ole sulu muertu.",
-          "it": "Prendi la Vespetta e fatti un giro. Guarda qui: questo è il tuo paese. Non lasciarlo a chi lo vuole solo morto."
+          "text": "Pija la Vespetta e fatte nu giru. Vidi quai: quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' vindere.",
+          "it": "Prendi la Vespetta e fatti un giro. Guarda qui: questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo."
         }
       ]
     },
@@ -81,7 +81,7 @@
       "lines": [
         {
           "speaker": "Radio Grecìa",
-          "text": "Ultim'ora: depositata la prima lista per le elezioni di Galatina. Capolista: Ottavio Spada junior. Programma: «Energia pulita, Salento pulito»."
+          "text": "Ultim'ora: depositata la prima lista per le elezioni di Galatina. Capolista: Ottavio Scrascia junior. Programma: «Luci per tutti»."
         },
         {
           "speaker": "Uccio",
@@ -129,8 +129,8 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Trecentu pasticciotti, vinduti de la finestra. E li clienti suntu tutti vivi: aggiu cuntrullatu.",
-          "it": "Trecento pasticciotti, venduti dalla finestra. E i clienti sono tutti vivi: ho controllato."
+          "text": "Vidi la vetrina nova? L'aggiu pacata cu li sordi de lu cuntributu ca nu aggiu pacatu.",
+          "it": "Vedi la vetrina nuova? L'ho pagata coi soldi del contributo che non ho pagato."
         },
         {
           "speaker": "Uccio",
@@ -138,8 +138,8 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Vint'anni? Allora te tocca cu resti. Lu nonnu era cuntentu.",
-          "it": "Vent'anni? Allora ti tocca restare. Il nonno sarebbe stato contento."
+          "text": "Vint'anni? Allora te tocca cu resti.",
+          "it": "Vent'anni? Allora ti tocca restare."
         }
       ]
     },

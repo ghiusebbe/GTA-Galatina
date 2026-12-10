@@ -1,7 +1,7 @@
 {
   "id": "c2_02_pizzica",
   "chapter": 2,
-  "title": "Pizzica e preferenze",
+  "title": "Tarantate a gettone",
   "dialectTitle": "Pizzica e tamburrieddhi",
   "giver": "Ninetta",
   "startPoi": "melpignano_convento",
@@ -12,7 +12,7 @@
   "requires": [
     "c2_01_guglia"
   ],
-  "summary": "Alla festa di Melpignano, tra i tamburelli, Lu Scarpone regala pieni di benzina in cambio di voti per Malafronte. Nel suo quaderno ci sono i nomi di chi si è venduto. Prendilo.",
+  "summary": "Scrascia organizza la festa di Melpignano per la TV e ha messo Uccio a gestire le comparse: tarantate a cinquanta euro e il pranzo. Intanto Lu Scarpone compra voti con i pieni di benzina, e Ninetta vuole il suo quaderno.",
   "steps": [
     {
       "type": "setHour",
@@ -39,11 +39,19 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Senti i tamburelli? La pizzica è nata per curare un veleno. Stasera proviamo a curarne un altro."
+          "text": "Scrascia ti ha messo a gestire le comparse? Cinquanta euro e il pranzo per fare le tarantate in diretta TV."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Due sono studentesse Erasmus di Valencia. Una mi ha chiesto se il ragno è compreso nel prezzo."
         },
         {
           "speaker": "Ninetta",
-          "text": "Lu Scarpone è vicino al palco: un pieno di benzina per ogni voto a Malafronte. Tiene un quaderno con tutti i nomi."
+          "text": "La pizzica è nata per curare un veleno, Uccio. Stasera la vendono in prima serata."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Lu Scarpone è vicino al palco: un pieno di benzina per ogni voto a Malafronte. Prendi il suo quaderno."
         }
       ]
     },
@@ -82,8 +90,8 @@
         },
         {
           "speaker": "Lu Scarpone",
-          "text": "Ah, sinti lu nipote te Turinu. A tie nu te dau nienti. Carusi, cquài!",
-          "it": "Ah, sei il nipote di Torino. A te non do niente. Ragazzi, qua!"
+          "text": "Uccio, lu turinese de lu capu. Nu me fidu de tie. Carusi, cquài!",
+          "it": "Uccio, il torinese del capo. Non mi fido di te. Ragazzi, qua!"
         }
       ]
     },
@@ -158,7 +166,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Per una bombola del gas. Fa le friselle in casa, Uccio. Ognuno ha il suo prezzo."
+          "text": "Per una bombola del gas. Ognuno ha il suo prezzo."
         }
       ]
     }

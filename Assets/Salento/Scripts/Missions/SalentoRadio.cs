@@ -139,7 +139,7 @@ namespace Salento.Missions
             m_newsPool.Clear();
             m_newsPool.Add("Radio Grecìa (Ninetta): Buongiorno Salento! Le nostre antenne restano accese, contro ogni minaccia.");
             if (save == null || !save.IsCompleted("c1_01_lu_ritornu"))
-                m_newsPool.Add("Radio Grecìa: A Galatina i commercianti denunciano nuove pressioni. Chi c'è dietro 'Li Fiacchi'?");
+                m_newsPool.Add("Radio Grecìa: A Galatina duemila euro a negozio per le luminarie della festa. Chi non paga resta al buio. Chi c'è dietro 'Li Fiacchi'?");
             else
                 m_newsPool.Add("Radio Grecìa: Clamoroso a Galatina! Un ragazzo tornato dal Nord ha cacciato due esattori da Piazza San Pietro.");
             if (save != null && save.IsCompleted("c1_02b_gli_ulivi"))
@@ -153,13 +153,17 @@ namespace Salento.Missions
             if (save != null && save.IsCompleted("c4_02_porto_selvaggio"))
                 m_newsPool.Add("Radio Grecìa: Sventato uno sbarco a Porto Selvaggio: sacchi di contanti e manifesti elettorali già stampati. Il Comune è sciolto, la campagna no.");
             if (save != null && save.IsCompleted("c6_01_leuca"))
-                m_newsPool.Add("Radio Grecìa: EDIZIONE STRAORDINARIA! Ottavio Spada fermato al Faro di Leuca! Nulle le vendite degli uliveti firmate dai defunti.");
+                m_newsPool.Add("Radio Grecìa: EDIZIONE STRAORDINARIA! Ottavio Scrascia fermato al Faro di Leuca! La commissaria ha il suo «libro dei favori»: trema mezzo Salento.");
             if (save != null && save.IsCompleted("s_gino_01_debiti"))
                 m_newsPool.Add("Radio Grecìa: Il Bar Sport di Piazza San Pietro è salvo! Stasera torneo di briscola e caffè in ghiaccio per tutti.");
             if (save != null && save.IsCompleted("s_mimmo_01_alfa_rubata"))
                 m_newsPool.Add("Radio Grecìa: Ritrovata a Galatina la leggendaria Alfa Remo 157 di Don Mimmo! L'officina riapre anche per elaborazioni.");
             if (save != null && save.IsCompleted("s_greco_02_retata_copertino"))
                 m_newsPool.Add("Radio Grecìa: Blitz notturno a Copertino! Il Maresciallo Greco sequestra un furgone pieno di atti falsi.");
+            if (save != null && save.IsCompleted("s_corigliano_pensione"))
+                m_newsPool.Add("Radio Grecìa: Corigliano, novantenne trovato nel congelatore: per il figlio era «in Svizzera». Incassate undici pensioni.");
+            if (save != null && save.IsCompleted("c2_03_cava"))
+                m_newsPool.Add("Radio Grecìa: Fusti di amianto sotto il futuro parco agrivoltaico di Cutrofiano. Energia pulita, sottosuolo meno.");
             if (save != null && save.IsCompleted("s_galatone_mozart"))
                 m_newsPool.Add("Radio Grecìa: Torna sul lungomare di Gallipoli la statua rubata, venduta a Lecce come «Mozart». Mancano ancora i piedi.");
             if (save != null && save.IsCompleted("s_tricase_loculo"))

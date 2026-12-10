@@ -12,7 +12,7 @@
   "requires": [
     "c3_01_barocco"
   ],
-  "summary": "L'Ing. Corrado Marra, l'architetto corrotto del resort abusivo a Porto Selvaggio, si incontra con la scorta di Spada davanti a Santa Croce. Interrompi lo scambio!",
+  "summary": "L'Ing. Corrado Marra, l'architetto corrotto del resort abusivo a Porto Selvaggio, si incontra con la scorta di Scrascia davanti a Santa Croce. Interrompi lo scambio!",
   "steps": [
     {
       "type": "setHour",
@@ -43,7 +43,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Alle sei incontra la scorta di Spada davanti alla Basilica di Santa Croce per consegnare le varianti truccate. Fermali e prendi i rilievi!"
+          "text": "Alle sei incontra la scorta di Scrascia davanti alla Basilica di Santa Croce per consegnare le varianti truccate. Fermali e prendi i rilievi!"
         }
       ]
     },
@@ -142,7 +142,7 @@
       "lines": [
         {
           "speaker": "Ing. Marra",
-          "text": "Fermo, fermo! Prendi la chiavetta, prendi tutto! Ma se Spada scopre che ho perso i progetti, mi fa sparire prima di domani..."
+          "text": "Fermo, fermo! Prendi la chiavetta, prendi tutto! Ma se Scrascia scopre che ho perso i progetti, mi fa sparire prima di domani..."
         },
         {
           "speaker": "Uccio",
@@ -153,5 +153,5 @@
     }
   ],
   "reward": 900,
-  "outro": "I rilievi abusivi sono nelle mani di Ninetta. Ma l'Ing. Marra ora è nel mirino di Spada..."
+  "outro": "I rilievi abusivi sono nelle mani di Ninetta. Ma l'Ing. Marra ora è nel mirino di Scrascia..."
 }

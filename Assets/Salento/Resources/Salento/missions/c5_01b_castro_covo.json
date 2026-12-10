@@ -1,8 +1,8 @@
 {
   "id": "c5_01b_castro_covo",
   "chapter": 5,
-  "title": "La grotta dei defunti",
-  "dialectTitle": "La grotta de Castru",
+  "title": "Il libro dei favori",
+  "dialectTitle": "Lu libru de li piaciri",
   "giver": "Mesciu Ninu",
   "startPoi": "otranto_porto",
   "startOffset": {
@@ -12,7 +12,7 @@
   "requires": [
     "c5_01_otranto"
   ],
-  "summary": "Alla Grotta Zinzulusa Spada nasconde la cassa con i nomi di tutti i morti che gli hanno «venduto» la terra. Uno di quei nomi lo conosci bene.",
+  "summary": "Alla Grotta Zinzulusa Scrascia nasconde il suo vero tesoro: il libro dei favori, con il nome di tutti quelli che gli devono qualcosa. Ci sono proprio tutti.",
   "steps": [
     {
       "type": "setHour",
@@ -39,12 +39,12 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "A la Zinzulusa Spada tene la cascia cchiùi mpurtante: li nomi de tutti li muerti ca ànu vindutu terra.",
-          "it": "Alla Zinzulusa Spada tiene la cassa più importante: i nomi di tutti i morti che hanno venduto terra."
+          "text": "A la Zinzulusa Scrascia tene la cascia cchiùi mpurtante: lu libru de li piacìri. Ci li deve quarcosa, sta scrittu addài intra.",
+          "it": "Alla Zinzulusa Scrascia tiene la cassa più importante: il libro dei favori. Chi gli deve qualcosa, è scritto lì dentro."
         },
         {
           "speaker": "Uccio",
-          "text": "Andiamo. È una grotta: almeno lì i morti sono di casa."
+          "text": "Andiamo a leggere chi siamo."
         }
       ]
     },
@@ -102,11 +102,11 @@
     {
       "type": "killAll",
       "tag": "guardie_grotta",
-      "text": "Elimina gli uomini di Spada davanti alla Grotta Zinzulusa"
+      "text": "Elimina gli uomini di Scrascia davanti alla Grotta Zinzulusa"
     },
     {
       "type": "goto",
-      "text": "Apri la cassa dei «venditori defunti»",
+      "text": "Apri la cassa di Scrascia",
       "poi": "castro_grotta",
       "radius": 4,
       "offset": {
@@ -116,7 +116,7 @@
     },
     {
       "type": "message",
-      "text": "Hai trovato il registro dei venditori defunti",
+      "text": "Hai trovato il libro dei favori",
       "seconds": 2.5
     },
     {
@@ -124,16 +124,16 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "C'è un atto. Uliveto De Paolis, Galatina. Venditore: Giuseppe De Paolis. Il nonno."
+          "text": "C'è tutto il Salento. Sindaci, assessori, baristi, un vescovo in pensione... Zio Cosimo, per le luminarie. Gino, per i virtualini."
         },
         {
           "speaker": "Uccio",
-          "text": "Firmato a marzo. A marzo il nonno era in frigo."
+          "text": "E c'è anche il mio nome. «Uccio De Paolis: debito dello zio cancellato. Fedeltà: da verificare.»"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Allora la vendita è fàusa, vagnone. Ma pe' dimustrarlu, tocca cu dici quannu è muertu daveru.",
-          "it": "Allora la vendita è falsa, ragazzo. Ma per dimostrarlo, devi dire quando è morto davvero."
+          "text": "Stamu tutti intra a lu libru, vagnone. Lu fattu è ci se ne ole scire.",
+          "it": "Stiamo tutti dentro il libro, ragazzo. Il punto è chi ne vuole uscire."
         }
       ]
     },
@@ -149,5 +149,5 @@
     }
   ],
   "reward": 2600,
-  "outro": "Per salvare l'uliveto bisogna dire la verità sul nonno. E la verità, a casa De Paolis, sta in frigo."
+  "outro": "Il libro dei favori è vostro. Dentro c'è mezzo Salento, e anche voi."
 }
