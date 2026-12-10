@@ -168,14 +168,18 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Suntu sanu, Uccio. Suntu sanu. La crema s'à mpazzita, ma iu suntu sanu.",
-          "it": "Sto bene, Uccio. Sto bene. La crema è impazzita, ma io sto bene.",
+          "text": "Suntu sanu, Uccio. Suntu sanu.",
+          "it": "Sto bene, Uccio. Sto bene.",
           "nota": "Seduto per terra, sotto shock"
         },
         {
           "speaker": "Zio Cosimo",
           "text": "Sessant'anni de lu nonnu, sta putéa...",
           "it": "Sessant'anni del nonno, questa bottega..."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La rimettiamo a posto, zio. A Torino ho montato tre armadi Ikea da solo. Uno è ancora in piedi."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",

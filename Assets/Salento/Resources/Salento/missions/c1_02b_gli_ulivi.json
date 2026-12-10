@@ -49,9 +49,12 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Quattru, cu tie. Unu è mortu, ma lu cuntamu lu stessu.",
-          "it": "Quattro, con te. Uno è morto, ma lo contiamo lo stesso.",
-          "nota": "Serissimo"
+          "text": "Quattru, cu tie.",
+          "it": "Quattro, con te."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Dovremmo numerarci. Io sono Uccio quattro. Quello di Torino. Quello sfigato."
         },
         {
           "speaker": "Zio Cosimo",
@@ -116,9 +119,13 @@
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Nu nc'è mai stata. Quiddhu camioncinu tene quarant'anni e nu à mai bisugnatu la quarta.",
-          "it": "Non c'è mai stata. Quel camioncino ha quarant'anni e non ha mai avuto bisogno della quarta.",
-          "nota": "Orgoglioso del camioncino"
+          "text": "Quarant'anni ca camina senza. Camina puru osci.",
+          "it": "Quarant'anni che cammina senza. Cammina anche oggi.",
+          "nota": "Al telefono, orgoglioso"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ok. Vado a spegnere un incendio in terza. Mi sento molto pompiere."
         }
       ]
     },
@@ -187,6 +194,10 @@
           "text": "Cumpà, fatte nu giru, pìgghiate nu gelatu. Quai stamu fatiandu.",
           "it": "Compare, fatti un giro, prenditi un gelato. Qui stiamo lavorando.",
           "nota": "Strafottente"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il gelato lo prendo dopo. La bonifica la faccio io."
         }
       ]
     },
@@ -248,12 +259,6 @@
           "speaker": "Zio Cosimo",
           "text": "Vane da Padre Vito. Iddhu sape de ci ete la terra a Galatina. Iddhu e Diu.",
           "it": "Vai da Padre Vito. Lui sa di chi è la terra a Galatina. Lui e Dio."
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "E Diu nu rispunde a lu telefunu.",
-          "it": "E Dio non risponde al telefono.",
-          "nota": "Torna ironico per non commuoversi"
         }
       ]
     }

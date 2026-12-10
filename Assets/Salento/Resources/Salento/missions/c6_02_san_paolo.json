@@ -114,24 +114,16 @@
       "lines": [
         {
           "speaker": "Padre Vito",
-          "text": "Quest'anno le luminarie le hanno montate i ragazzi del paese. Storte. Una dice «BUONA FESA».",
-          "nota": "Guarda in alto, divertito"
-        },
-        {
-          "speaker": "Padre Vito",
-          "text": "Ma non le ha pagate nessuno. È il primo miracolo di San Paolo da anni."
-        },
-        {
-          "speaker": "Padre Vito",
-          "text": "Il secondo è che sei venuto in chiesa."
+          "text": "Quest'anno le luminarie le hanno montate i ragazzi del paese. Storte.",
+          "nota": "Guarda in alto"
         },
         {
           "speaker": "Uccio",
-          "text": "Sono venuto per la festa, padre."
+          "text": "Una dice «BUONA FESA». Gino dice che è voluto: fa più salentino."
         },
         {
           "speaker": "Padre Vito",
-          "text": "Lo so. Ma mi piace raccontarla così."
+          "text": "Non le ha pagate nessuno. A me basta questo."
         },
         {
           "speaker": "Nonna Tetta",

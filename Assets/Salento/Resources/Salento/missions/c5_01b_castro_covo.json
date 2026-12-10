@@ -44,7 +44,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Grazie."
+          "text": "Io ne ho dormite zero. Però ho mangiato tre pasticciotti, quindi siamo pari."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -103,8 +103,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "La finanza stìa a lu bar. Era cchiùi comudu pe' tutti.",
-          "it": "La finanza stava al bar. Era più comodo per tutti."
+          "text": "La finanza sapìa. Tutti sapìanu. Quai nu se ammuccia nienti: se face finta de nu vidire.",
+          "it": "La finanza sapeva. Tutti sapevano. Qui non si nasconde niente: si fa finta di non vedere."
         }
       ]
     },
@@ -180,6 +180,11 @@
         },
         {
           "speaker": "Uccio",
+          "text": "Mai un ritardo. Pure col pizzo, lo zio è puntuale.",
+          "nota": "Prova a scherzare, gli viene male"
+        },
+        {
+          "speaker": "Uccio",
           "text": "E c'è il mio nome. «Uccio De Paolis: debito dello zio cancellato. Fedeltà: da verificare»."
         },
         {
@@ -194,9 +199,14 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "«Pescatore. Innocuo.» M'à offisu cchiùi quistu ca tuttu lu restu.",
-          "it": "«Pescatore. Innocuo.» Mi ha offeso più questo che tutto il resto.",
-          "nota": "Offeso davvero"
+          "text": "«Pescatore. Innocuo.»",
+          "it": "«Pescatore. Innocuo.»"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Trent'anni aggiu fattu finta de essere innocuu. A la fine l'ànu cretutu.",
+          "it": "Trent'anni ho fatto finta di essere innocuo. Alla fine ci hanno creduto.",
+          "nota": "Amaro, senza ridere"
         },
         {
           "speaker": "Mesciu Ninu",

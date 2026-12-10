@@ -53,28 +53,13 @@
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Diciannove euro?! Te la dava lu cumpare Ntoni, aggratis!",
-          "it": "Diciannove euro?! Te la dava compare Antonio, gratis!",
+          "text": "Diciannove euro?! Te venìa a pigghiare iu.",
+          "it": "Diciannove euro?! Venivo a prenderti io.",
           "nota": "Scandalizzato"
         },
         {
           "speaker": "Uccio",
-          "text": "Compare Ntoni non ha la macchina."
-        },
-        {
-          "speaker": "Zio Cosimo (al telefono)",
-          "text": "Tene quiddha de lu frate.",
-          "it": "Ha quella del fratello."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Il fratello è morto, zio."
-        },
-        {
-          "speaker": "Zio Cosimo (al telefono)",
-          "text": "E la machina camina lu stessu!",
-          "it": "E la macchina cammina lo stesso!",
-          "nota": "Come fosse ovvio"
+          "text": "Col camioncino, zio? Arrivavamo per la festa. Quella dell'anno prossimo."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -129,8 +114,13 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Ventu forte. Te ricordi lu ventu de quai? Te scippa le ricchie.",
-          "it": "Vento forte. Ti ricordi il vento di qui? Ti strappa le orecchie."
+          "text": "Ventu forte. Quist'annu tira forte.",
+          "it": "Vento forte. Quest'anno tira forte.",
+          "nota": "Guarda altrove"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sì, ho visto. Tira pure i mattoni."
         },
         {
           "speaker": "Zio Cosimo",
@@ -241,6 +231,10 @@
           "it": "Ah, il Nord. Allora capisci di economia. Questo è indotto."
         },
         {
+          "speaker": "Uccio",
+          "text": "A Torino lo chiamano estorsione. Ma lì fa freddo, sono pessimisti."
+        },
+        {
           "speaker": "Esattore giovane",
           "text": "Cumpà, ma è veru ca a Turinu a la pizza ne mintenu l'ananas?",
           "it": "Compare, ma è vero che a Torino sulla pizza ci mettono l'ananas?",
@@ -314,6 +308,20 @@
           "text": "Pàcanu tutti. Lu barbiere, lu farmacista, lu fiuraru. Puru lu prete, pe' le luci de la prucessione.",
           "it": "Pagano tutti. Il barbiere, il farmacista, il fioraio. Anche il prete, per le luci della processione.",
           "nota": "Elenca come fosse normale"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E il vigile?"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Lu vigile è lu cugnatu de unu de quiddhi.",
+          "it": "Il vigile è il cognato di uno di quelli.",
+          "nota": "Stanco, normale"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ah. Azienda a conduzione familiare."
         },
         {
           "speaker": "Uccio",

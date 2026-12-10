@@ -74,17 +74,17 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Ci l'aggiu vindutu iu, a zìuta. Era già senza la quarta.",
-          "it": "Gliel'ho venduto io, a tuo zio. Era già senza la quarta."
+          "text": "Lu canùsciu. Sìrata lu guidava, prima ca lu pigghiava zìuta.",
+          "it": "Lo conosco. Tuo padre lo guidava, prima che lo prendesse tuo zio."
         },
         {
           "speaker": "Uccio",
-          "text": "Ovviamente."
+          "text": "Mio padre? Con questo catorcio?"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Sìrata guidava cussì. Cu na manu. L'atra fore de lu finestrinu.",
-          "it": "Tuo padre guidava così. Con una mano. L'altra fuori dal finestrino.",
+          "text": "Cu na manu. L'atra fore de lu finestrinu.",
+          "it": "Con una mano. L'altra fuori dal finestrino.",
           "nota": "Guarda fuori, piano"
         },
         {
@@ -162,7 +162,7 @@
           "speaker": "Mesciu Ninu",
           "text": "Lu gelatu. Pascali avìa dittu la stessa cosa.",
           "it": "Il gelato. Pasquale avrebbe detto la stessa cosa.",
-          "nota": "Ride, poi no"
+          "nota": "Sorride appena"
         },
         {
           "speaker": "Mesciu Ninu",
@@ -175,8 +175,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Iu a st'ura dormu. Settantott'anni, vagnone. Nu suntu de ferru.",
-          "it": "Io a quest'ora dormo. Settantotto anni, ragazzo. Non sono di ferro."
+          "text": "Iu aggiu fattu la parte mia trent'anni fa. Moi tocca a bui.",
+          "it": "Io ho fatto la mia parte trent'anni fa. Ora tocca a voi."
         }
       ]
     }

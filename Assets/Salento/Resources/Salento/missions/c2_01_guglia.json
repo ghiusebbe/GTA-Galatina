@@ -85,6 +85,10 @@
           "text": "Bonanotte, Uccio.",
           "it": "Buonanotte, Uccio.",
           "nota": "Al telefono. Riattacca"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Primo giorno di lavoro e già niente straordinari."
         }
       ]
     },
@@ -230,6 +234,10 @@
         {
           "speaker": "Ninetta",
           "text": "Qui il contratto è uno sguardo. Vale finché non abbassi gli occhi."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Bello. Lo metto su LinkedIn."
         }
       ]
     },

@@ -7,10 +7,13 @@ Il dialetto di ognuno segue la skill **salento-dialetto**; qui c'è il *caratter
 
 1. **Niente spiegoni.** I personaggi non si dicono cose che sanno già. Le informazioni per il giocatore vanno negli
    obiettivi, nel riassunto del diario, nella radio, o le capisce da solo dalla scena dopo.
-2. **Sottotesto.** La gente non dice quello che prova: lo zio cambia discorso, la nonna racconta altro, Ninu ride.
+2. **Sottotesto.** La gente non dice quello che prova: lo zio cambia discorso, la nonna racconta altro, Ninu tace.
    La battuta migliore è spesso quella che risponde a una domanda diversa.
 3. **Battute corte.** Una frase, spesso mezza. Puntini, «ca?», «e allora?», domande lasciate senza risposta.
-4. **Una battuta a effetto per scena, al massimo.** E non sempre di Uccio.
+4. **Chi scherza dipende dall'età.** Uccio e i giovani (Gino, Ninetta, l'esattore giovane, il corriere) sono i comici:
+   battute, autoironia, paragoni moderni (call center, WhatsApp, LinkedIn, le Sud Est). Gli anziani (zio Cosimo,
+   nonna Tetta, Mesciu Ninu, Padre Vito, Don Totò) scherzano poco: umorismo asciutto, da adulti, spesso amaro.
+   Non fanno gag. Quando un anziano dice una cosa seria, Uccio può sdrammatizzare; a volte l'anziano non ride.
 5. **Dettagli inutili e veri.** La crema che si fredda, il cliente delle sette e mezza, «l'altro Uccio».
    Sono quelli che fanno sembrare vero un posto.
 6. **Ognuno vuole qualcosa** anche in una scena di tre righe. Se un personaggio non vuole niente, non deve parlare.
@@ -21,9 +24,10 @@ Il dialetto di ognuno segue la skill **salento-dialetto**; qui c'è il *caratter
 ### Uccio
 - **Vuole**: non farsi fregare un'altra volta; in fondo, un posto dove stare.
 - **Evita**: dire che ha paura di restare, e che a Torino era solo.
-- **Come parla**: italiano "di Torino", asciutto. Ironico quando è a disagio. Quando è sincero o arrabbiato
+- **Come parla**: italiano "di Torino". Fa spesso battute, soprattutto su sé stesso (Torino, il call center,
+  i soldi che non ha). Scherza per sdrammatizzare, ma nei momenti veri si ferma. Quando è sincero o arrabbiato
   gli scappa il dialetto (*«Ziu...»*). Fa domande corte e insiste: «Zio. Il pallone?»
-- **Mai**: discorsi, morali, battute in serie.
+- **Mai**: discorsi, morali. Una battuta per volta, non a raffica.
 
 ### Zio Cosimo
 - **Vuole**: che nessuno si preoccupi per lui; che il nipote mangi.
@@ -55,7 +59,7 @@ Il dialetto di ognuno segue la skill **salento-dialetto**; qui c'è il *caratter
 
 ### Mesciu Ninu
 - **Vuole**: chiudere i conti col passato prima di morire.
-- **Come parla**: pochissimo. Frasi di tre parole, pause, ride delle cose gravi. Gallipolino.
+- **Come parla**: pochissimo. Frasi di tre parole, pause. Umorismo asciutto e amaro, mai gag. Gallipolino.
   Quando racconta del padre di Uccio, parla del mare e non del padre.
 
 ### Ottavio Scrascia
@@ -88,7 +92,7 @@ Oggi i personaggi stanno fermi mentre parlano. Quando ci saranno le clip, si col
 | scuotere la testa / annuire | risposte senza parole |
 | porgere un oggetto | il pasticciotto, il registro, il quaderno, il libro |
 | mani nei capelli / disperazione | lo zio davanti alla vetrina, Don Totò |
-| ridere | Mesciu Ninu, Gino |
+| ridere | Gino, Uccio, Ninetta |
 | asciugarsi gli occhi | nonna Tetta, la festa finale |
 | fumare / accendersi una sigaretta | Mesciu Ninu, gli esattori che aspettano |
 | braccia conserte / appoggiato al muro | esattori, Lu Scarpone, Ninetta che aspetta |
@@ -109,9 +113,9 @@ Battute corte (3–12 parole), monologhi lunghi solo per il cattivo nel finale.
 | «Nu lu sape mai ciuvieddhri» | Gino, Nonna | c1_02 → c6_03 |
 | Trecento ascoltatori, quattrocento con la casa di riposo | Ninetta, Uccio | c2_01, c2_02b, c3_03, c6_02 |
 | Pasticciotto senza zucchero | Scrascia | c1_03, c2_02b, c3_03, c5_01 |
-| Il camioncino senza la quarta | Zio Cosimo, Mesciu Ninu | c1_02b → c4_02 |
+| Il camioncino senza la quarta (era del padre) | Zio Cosimo, Mesciu Ninu, Uccio | c1_02b → c4_02 → c6_03 |
 | La diretta del matrimonio | Ninetta, Lu Scarpone, Padre Vito | c1_03, c2_01, c2_02 |
-| «Logistica» invece di contrabbando | Mesciu Ninu | c4_01 |
+| «Logistica» invece di contrabbando (l'unica battuta di Ninu) | Mesciu Ninu, Uccio | c4_01 |
 
 Le chiacchiere si mettono soprattutto **in macchina** (dialogo subito dopo `enterVehicle`) e nelle **telefonate**
 (`Personaggio (al telefono)`), come in GTA. Non esistono ancora battute che scattano se il giocatore sbatte o resta indietro.
