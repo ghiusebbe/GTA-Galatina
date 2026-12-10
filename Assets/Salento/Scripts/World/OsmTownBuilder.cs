@@ -1049,8 +1049,8 @@ namespace Salento.World
                 AddLamp, AddBench, AddTrashBin, AddStreetTree, props, mats);
 
             // --- 1. lungo le strade urbane
-            const float LampSpacing = 17f;          // nei centri storici una luce ogni 15-20 m (pali o lanterne a muro)
-            const float LampMinSq = 13f * 13f;
+            const float LampSpacing = 12f;          // nei centri storici una luce ogni 12 m circa (pali o lanterne a muro)
+            const float LampMinSq = 9f * 9f;
             const float FurnSpacing = 24f;
             const float FurnMinSq = 18f * 18f;
             const float TreeSpacing = 32f;
@@ -1075,6 +1075,7 @@ namespace Salento.World
                 float treeAcc = TreeSpacing * 0.5f;
                 float bollardAcc = 5f;
                 int sideSign = 1;
+                bool aMuro = false;   // si alternano palo e lanterna a muro (se una delle due non ci sta, si mette l'altra)
                 // sul marciapiede rialzato gli oggetti stanno a quota AltMarc, tranne nei buchi degli incroci
                 float marcW = VicoloStorico(way, pts, center, radius) ? 0f : way.marciapiede >= 0f ? way.marciapiede : 1.8f;
                 var gapsW = isPed || marcW <= 0f ? null : SidewalkGaps(pts, wi, nodi, data.ways, marcW, carreggiate);
@@ -1102,8 +1103,16 @@ namespace Salento.World
                     {
                         Vector3 p = a + dir * pos + side * (sideSign * curbOffset);
                         var p2 = new Vector2(p.x, p.z);
-                        if (FreePoint(p, 0.4f) && !TooClose(lamps, p2, LampMinSq))
+                        bool vicino = TooClose(lamps, p2, LampMinSq);
+                        if (!vicino && aMuro && AddWallLamp(a + dir * pos, side * sideSign, way.width * 0.5f, wayYaw))
                         {
+                            lamps.Add(p2);
+                            sideSign = -sideSign;
+                            aMuro = false;
+                        }
+                        else if (!vicino && FreePoint(p, 0.4f))
+                        {
+                            aMuro = true;
                             lamps.Add(p2);
                             AddLamp(Su(p, curbOffset, sSeg + pos));
                             lampCounter++;
@@ -1114,7 +1123,7 @@ namespace Salento.World
                             }
                             sideSign = -sideSign;
                         }
-                        else if (!TooClose(lamps, p2, LampMinSq) && AddWallLamp(a + dir * pos, side * sideSign, way.width * 0.5f, wayYaw))
+                        else if (!vicino && !aMuro && AddWallLamp(a + dir * pos, side * sideSign, way.width * 0.5f, wayYaw))
                         {
                             lamps.Add(p2);
                             sideSign = -sideSign;
