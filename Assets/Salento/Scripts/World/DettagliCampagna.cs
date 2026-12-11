@@ -34,8 +34,8 @@ namespace Salento.World
             m_mesh[(int)Tipo.Ciuffo] = Ciuffo(rng);
             m_mesh[(int)Tipo.CespuglioVerde] = Blob("cespuglio", rng, 3, 0.75f);
             m_mesh[(int)Tipo.CespuglioSecco] = m_mesh[(int)Tipo.CespuglioVerde];
-            m_mesh[(int)Tipo.Sasso] = Blob("sasso", rng, 1, 0.55f);
-            m_mesh[(int)Tipo.Masso] = Blob("masso", rng, 2, 0.6f);
+            m_mesh[(int)Tipo.Sasso] = Blob("sasso", rng, 1, 0.55f, 1);    // 80 facce
+            m_mesh[(int)Tipo.Masso] = Blob("masso", rng, 2, 0.6f, 2);     // 320 facce per lobo
             m_mat[(int)Tipo.Ciuffo] = m.Get("ciuffo_erba", new Color32(128, 118, 74, 255), 0.05f);
             m_mat[(int)Tipo.CespuglioVerde] = m.Get("cespuglio_verde", new Color32(78, 98, 58, 255), 0.05f);
             m_mat[(int)Tipo.CespuglioSecco] = m.Get("cespuglio_secco", new Color32(108, 106, 68, 255), 0.05f);
@@ -133,25 +133,52 @@ namespace Salento.World
         // ---- forme
 
         /// <summary>Uno o più icosaedri deformati e schiacciati, a facce piatte: sasso (1), masso (2), cespuglio (3).</summary>
-        static Mesh Blob(string nome, System.Random rng, int lobi, float schiaccia)
+        /// <param name="suddivisioni">ogni passo divide ogni faccia in quattro (20, 80, 320 facce): rocce meno spigolose</param>
+        static Mesh Blob(string nome, System.Random rng, int lobi, float schiaccia, int suddivisioni = 0)
         {
             float t = (1f + Mathf.Sqrt(5f)) * 0.5f;
             var ico = new[] { new Vector3(-1, t, 0), new Vector3(1, t, 0), new Vector3(-1, -t, 0), new Vector3(1, -t, 0), new Vector3(0, -1, t), new Vector3(0, 1, t),
                 new Vector3(0, -1, -t), new Vector3(0, 1, -t), new Vector3(t, 0, -1), new Vector3(t, 0, 1), new Vector3(-t, 0, -1), new Vector3(-t, 0, 1) };
-            var facce = new[] { 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
+            var facce0 = new[] { 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
+            // sfera di partenza: icosaedro, poi ogni faccia in quattro con i punti di mezzo riportati sulla sfera
+            var sfera = new List<Vector3>(); foreach (var p in ico) sfera.Add(p.normalized);
+            var facce = new List<int>(facce0);
+            for (int s = 0; s < suddivisioni; s++)
+            {
+                var mezzi = new Dictionary<long, int>();
+                System.Func<int, int, int> mezzo = (a, b) =>
+                {
+                    long k = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+                    if (!mezzi.TryGetValue(k, out int i)) { mezzi[k] = i = sfera.Count; sfera.Add(((sfera[a] + sfera[b]) * 0.5f).normalized); }
+                    return i;
+                };
+                var nuove = new List<int>(facce.Count * 4);
+                for (int f = 0; f < facce.Count; f += 3)
+                {
+                    int a = facce[f], b = facce[f + 1], c = facce[f + 2], ab = mezzo(a, b), bc = mezzo(b, c), ca = mezzo(c, a);
+                    nuove.AddRange(new[] { a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca });
+                }
+                facce = nuove;
+            }
             var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
             for (int lobo = 0; lobo < lobi; lobo++)
             {
                 float raggio = lobo == 0 ? 0.5f : 0.3f + (float)rng.NextDouble() * 0.15f;
                 var centro = lobo == 0 ? Vector3.zero : Quaternion.Euler(0, lobo * 137f, 0) * new Vector3(0.35f, 0, 0);
-                var pts = new Vector3[12];
-                for (int i = 0; i < 12; i++)
+                // forma larga: tre gobbe a caso che spostano interi lati; poi il dettaglio punto per punto, più fine se i punti sono tanti
+                var gobbe = new Vector3[3];
+                for (int g = 0; g < 3; g++) gobbe[g] = new Vector3((float)rng.NextDouble() - 0.5f, (float)rng.NextDouble() - 0.5f, (float)rng.NextDouble() - 0.5f).normalized;
+                float ruvido = suddivisioni == 0 ? 0.45f : 0.22f / suddivisioni;
+                var pts = new Vector3[sfera.Count];
+                for (int i = 0; i < pts.Length; i++)
                 {
-                    Vector3 d = ico[i].normalized * raggio * (0.72f + (float)rng.NextDouble() * 0.45f);
+                    float largo = 1f;
+                    if (suddivisioni > 0) foreach (var g in gobbe) largo += 0.16f * Mathf.Max(0f, Vector3.Dot(sfera[i], g));
+                    Vector3 d = sfera[i] * raggio * largo * (suddivisioni == 0 ? 0.72f : 0.86f) * (1f + (float)rng.NextDouble() * ruvido);
                     d.y = d.y * schiaccia + raggio * schiaccia * 0.6f;   // appoggiato a terra, un po' affondato
                     pts[i] = centro + d;
                 }
-                for (int f = 0; f < facce.Length; f += 3)
+                for (int f = 0; f < facce.Count; f += 3)
                 {
                     Vector3 a = pts[facce[f]], b = pts[facce[f + 1]], c = pts[facce[f + 2]];
                     Vector3 nn = Vector3.Cross(b - a, c - a).normalized;
