@@ -1084,11 +1084,27 @@ def _portone(x, hw, zt, d=0.0, arco=True, cornice="cop_portale"):
         box(cornice, x - hw - 0.4, x + hw + 0.4, zs, zs + 0.3, d - 0.02, d + 0.2)
 
 
-_COP_COLL = {"on": False, "v": [], "f": []}
+_COLL = {"on": False, "v": [], "f": [], "add": None}
 
 
-def _cop_collisioni(nome):
+def _collisioni_inizio():
+    """da qui i pezzi aggiunti mentre l'interruttore è acceso finiscono anche nella mesh delle collisioni; rende l'interruttore."""
+    _COLL.update(on=True, v=[], f=[], add=kit.add)
+
+    def add_doppio(mat, verts, faces):
+        _COLL["add"](mat, verts, faces)
+        if _COLL["on"]:
+            o = len(_COLL["v"])
+            _COLL["v"].extend(verts)
+            _COLL["f"].extend([[i + o for i in f] for f in faces])
+
+    kit.add = add_doppio
+    return lambda v: _COLL.__setitem__("on", v)
+
+
+def _collisioni_fine(nome):
     """mesh delle collisioni fatta dei soli pezzi strutturali, nella collezione "Collider": l'esportatore la usa così com'è."""
+    kit.add = _COLL["add"]
     cc = bpy.data.collections.get("Collider")
     if not cc:
         cc = bpy.data.collections.new("Collider")
@@ -1096,26 +1112,15 @@ def _cop_collisioni(nome):
     for o in list(cc.objects):
         bpy.data.objects.remove(o)
     me = bpy.data.meshes.new(nome)
-    me.from_pydata(_COP_COLL["v"], [], _COP_COLL["f"])
+    me.from_pydata(_COLL["v"], [], _COLL["f"])
     me.update()
     cc.objects.link(bpy.data.objects.new(nome, me))
     cc.hide_render = True
-    _COP_COLL["v"], _COP_COLL["f"] = [], []
+    _COLL["v"], _COLL["f"] = [], []
 
 
 def copertino_castello():
-    add_kit = kit.add
-
-    def add_doppio(mat, verts, faces):
-        add_kit(mat, verts, faces)
-        if _COP_COLL["on"]:
-            o = len(_COP_COLL["v"])
-            _COP_COLL["v"].extend(verts)
-            _COP_COLL["f"].extend([[i + o for i in f] for f in faces])
-
-    kit.add = add_doppio
-    sol = lambda v: _COP_COLL.__setitem__("on", v)   # i pezzi aggiunti mentre è acceso finiscono anche nelle collisioni
-    sol(True)
+    sol = _collisioni_inizio()
     C, S, R, K, PM, OM, BU = "cop_carparo", "cop_scarpa", "cop_roccia", "cop_cordone", "cop_portale", "cop_ombra", "cop_buio"
     h_f = kit.set_frame(COP_A, COP_B)
     F = list(kit.frame)
@@ -1473,9 +1478,8 @@ def copertino_castello():
     cyl("basolato", gx, gy, 0.0, 0.04, 4.1, seg=20)
     cyl("cop_cordone", gx, gy, 0.0, 0.05, 1.5, seg=14)
 
-    kit.add = add_kit
     ob = kit.build("copertino_castello")
-    _cop_collisioni("copertino_castello_collisioni")
+    _collisioni_fine("copertino_castello_collisioni")
     for nome, img in _cop_texture().items():
         m = ob.data.materials[ob.data.materials.find(nome)]
         nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
