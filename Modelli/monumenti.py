@@ -37,6 +37,7 @@ import os
 import sys
 
 import bpy
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
@@ -1291,65 +1292,93 @@ def galatina_stazione():
 
 
 # ---- 8. Piazza Fortunato Cesari / Villetta, Galatina --------------------------------
-def pine_tree(px, py, h, seed):
-    """Pino domestico mediterraneo low-poly (tronco leggermente curvo + chioma a ombrello a strati)."""
-    import random
-    rng = random.Random(seed)
-    lean = (rng.uniform(-0.45, 0.45), rng.uniform(-0.45, 0.45))
+# colori e texture proprie della Villetta (prato, siepe e fiori generati qui sotto; giostre a tinta unita)
+kit.COLORS.update({"villa_prato": (0.30, 0.42, 0.17), "villa_siepe": (0.13, 0.24, 0.10), "villa_fiori": (0.30, 0.40, 0.18),
+                   "giostra_rossa": (0.62, 0.10, 0.08), "giostra_gialla": (0.85, 0.62, 0.10), "giostra_blu": (0.10, 0.25, 0.55)})
+kit.TILE.update({"villa_prato": 3.0, "villa_siepe": 1.6, "villa_fiori": 1.5})
 
-    def pt3(x, y, z):
-        return (x, z, -y)
 
-    # tronco in 6 segmenti
-    for i in range(6):
-        z0, z1 = h * 0.65 * i / 6, h * 0.65 * (i + 1) / 6
-        x0, y0 = px + lean[0] * (i / 6) ** 1.6, py + lean[1] * (i / 6) ** 1.6
-        x1, y1 = px + lean[0] * ((i + 1) / 6) ** 1.6, py + lean[1] * ((i + 1) / 6) ** 1.6
-        tube("tronco", pt3(x0, y0, z0), pt3(x1, y1, z1), 0.34 - 0.12 * i / 6, 0.34 - 0.12 * (i + 1) / 6, 7)
+def _villa_texture():
+    """Prato rasato, siepe di bosso e aiuola fiorita: texture generate (numpy), salvate in Modelli/textures."""
+    rng = np.random.default_rng(31)
 
-    tx, ty, tz = px + lean[0], py + lean[1], h * 0.65
-    # cuscino di aghi: cupola schiacciata e un po irregolare (normali vere, non foglio piatto)
-    def cuscino(x, y, z, r):
-        prof = [(r * 0.45 * (1 - math.cos(t)), r * math.sin(t) * rng.uniform(0.9, 1.1))
-                for t in (math.pi * i / 6 for i in range(1, 6))]
-        lathe("chioma_pino", x, -y, z, prof, seg=9)
-    # 4 rami principali che reggono l'ombrello
-    for k in range(4):
-        a = k * math.pi / 2 + rng.uniform(-0.3, 0.3)
-        r_b = rng.uniform(1.4, 2.0)
-        bx, by, bz = tx + math.cos(a) * r_b, ty + math.sin(a) * r_b, tz + h * 0.16
-        tube("tronco", pt3(tx, ty, tz - 0.3), pt3(bx, by, bz), 0.14, 0.08, 5)
-        # ciuffi di aghi in fondo a ogni ramo e a metà
-        cuscino(bx, by, bz - 0.2, rng.uniform(1.7, 2.1))
-        cuscino((tx + bx) / 2 + rng.uniform(-0.6, 0.6), (ty + by) / 2 + rng.uniform(-0.6, 0.6), bz + 0.15, rng.uniform(1.3, 1.6))
-    # calotta in cima, più bassa e larga
-    cuscino(tx, ty, tz + h * 0.17, 2.4)
+    def sfuma(n, celle):
+        """Rumore morbido che si ripete senza cuciture: celle ingrandite e poi sfumate."""
+        a = np.kron(rng.uniform(-1, 1, (celle, celle)), np.ones((n // celle, n // celle)))
+        for _ in range(3):
+            k = max(1, n // celle // 3)
+            a = (a + np.roll(a, k, 0) + np.roll(a, -k, 0) + np.roll(a, k, 1) + np.roll(a, -k, 1)) / 5
+        return a * 1.6
+
+    out = {}
+    n = 256
+    y, x = np.mgrid[0:n, 0:n]
+    fili = rng.uniform(-1, 1, (n, n))
+    fili = (fili + np.roll(fili, 1, 0) + np.roll(fili, 2, 0) + np.roll(fili, 3, 0)) / 4          # fili d'erba: tratti verticali
+    t = np.array((0.36, 0.50, 0.21)) * (1 + 0.10 * sfuma(n, 8) + 0.07 * sfuma(n, 32) + 0.22 * fili)[..., None]
+    t[..., 0] += 0.05 * np.clip(sfuma(n, 4), 0, 1)                                              # chiazze un po' più secche
+    out["villa_prato"] = t
+    n = 128
+    foglie = np.kron(rng.uniform(-1, 1, (64, 64)), np.ones((2, 2)))
+    foglie = (foglie + np.roll(foglie, 1, 0) + np.roll(foglie, 1, 1)) / 3 * 1.5
+    t = np.array((0.17, 0.31, 0.14)) * (1 + 0.22 * foglie + 0.12 * sfuma(n, 8) + 0.05 * rng.uniform(-1, 1, (n, n)))[..., None]
+    t[foglie > 0.7] = (0.27, 0.42, 0.19)                                                         # foglioline in luce
+    t[foglie < -0.75] *= 0.7
+    out["villa_siepe"] = t
+    t = np.array((0.24, 0.40, 0.17)) * (1 + 0.2 * sfuma(n, 16) + 0.08 * rng.uniform(-1, 1, (n, n)))[..., None]
+    for colore, quanti in (((0.80, 0.12, 0.14), 70), ((0.95, 0.78, 0.15), 50), ((0.93, 0.90, 0.86), 40), ((0.75, 0.25, 0.55), 40)):
+        for _ in range(quanti):                                                                  # gerani, tagete, margherite, petunie
+            cx, cy = rng.integers(0, n, 2)
+            yy, xx = np.mgrid[0:n, 0:n]
+            dx, dy = np.minimum(abs(xx - cx), n - abs(xx - cx)), np.minimum(abs(yy - cy), n - abs(yy - cy))
+            t[dx * dx + dy * dy < rng.uniform(4, 11)] = colore
+    out["villa_fiori"] = t
+    immagini = {}
+    for nome, t in out.items():
+        h, w = t.shape[:2]
+        if nome in bpy.data.images:
+            bpy.data.images.remove(bpy.data.images[nome])
+        img = bpy.data.images.new(nome, w, h)
+        img.pixels[:] = np.concatenate([np.clip(t, 0, 1), np.ones((h, w, 1))], axis=2).astype(np.float32).ravel()
+        img.filepath_raw = os.path.join(kit.HERE, "textures", "galatina_" + nome + ".png")
+        img.file_format = "PNG"
+        img.save()
+        immagini[nome] = img
+    return immagini
 
 
 def galatina_villa():
+    """Villetta (Piazza Fortunato Cesari): giardino tondo con quattro aiuole a prato bordate di siepe e fiori,
+    stele all'aviatore, fontana a due vasche, giochi per bambini, fontanella. I pini a ombrello NON sono nel modello:
+    li mette il gioco dalla libreria (campo "arredi" del luogo in world.json), uguali a quelli delle pinete."""
     kit.set_origin(0.0, 0.0)
 
-    # 1. Piazza circolare pavimentata in basolato (r = 14.8 m) + 4 aiuole verdi rialzate con cordolo in carparo
-    lathe("basolato", 0.0, 0.0, -0.14, [(0.0, 14.8), (0.20, 14.8)], seg=36)
-    # 4 spicchi d'aiuola attorno al centro (lasciando 4 viali larghi 4.2 m lungo gli assi N/S/E/O)
+    def fascia(r0, r1, a0, a1, n=8):
+        return ([(r0 * math.cos(a0 + (a1 - a0) * i / n), r0 * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)] +
+                [(r1 * math.cos(a1 - (a1 - a0) * i / n), r1 * math.sin(a1 - (a1 - a0) * i / n)) for i in range(n + 1)])
+
+    # 1. Piazza tonda in basolato (r = 14.8 m) con cordolo; 4 aiuole a spicchio, 4 viali larghi 4,2 m lungo gli assi
+    lathe("basolato", 0.0, 0.0, -0.14, [(0.0, 14.8), (0.20, 14.8)], seg=40)
+    lathe("pietra", 0.0, 0.0, -0.14, [(0.0, 15.15), (0.28, 15.15), (0.28, 14.8), (0.0, 14.8)], seg=40)
+    slab("pietra", fascia(3.35, 3.6, 0.0, 2 * math.pi, 24)[:25], 0.0, 0.075)                      # anello chiaro attorno alla fontana
     for q in range(4):
-        a_start = q * (math.pi / 2) + 0.24
-        a_end = (q + 1) * (math.pi / 2) - 0.24
-        n_arc = 7
-        r_in, r_out = 7.4, 13.6
-        pts_curb = ([(r_in * math.cos(a_start + (a_end - a_start) * i / n_arc),
-                      r_in * math.sin(a_start + (a_end - a_start) * i / n_arc)) for i in range(n_arc + 1)] +
-                    [(r_out * math.cos(a_end - (a_end - a_start) * i / n_arc),
-                      r_out * math.sin(a_end - (a_end - a_start) * i / n_arc)) for i in range(n_arc + 1)])
-        slab("zoccolo", pts_curb, 0.04, 0.34)
-        # tappeto erboso interno leggermente più stretto
-        r_in2, r_out2 = 7.65, 13.35
-        a0, a1 = a_start + 0.04, a_end - 0.04
-        pts_grass = ([(r_in2 * math.cos(a0 + (a1 - a0) * i / n_arc),
-                       r_in2 * math.sin(a0 + (a1 - a0) * i / n_arc)) for i in range(n_arc + 1)] +
-                     [(r_out2 * math.cos(a1 - (a1 - a0) * i / n_arc),
-                       r_out2 * math.sin(a1 - (a1 - a0) * i / n_arc)) for i in range(n_arc + 1)])
-        slab("prato", pts_grass, 0.26, 0.38)
+        a0, a1 = q * (math.pi / 2) + 0.24, (q + 1) * (math.pi / 2) - 0.24
+        slab("zoccolo", fascia(7.4, 13.6, a0, a1), 0.04, 0.34)                                   # cordolo in carparo
+        slab("villa_prato", fascia(7.62, 13.38, a0 + 0.035, a1 - 0.035), 0.26, 0.40)
+        # siepe di bosso sul giro esterno e sui due fianchi; aiuola fiorita sul lato verso la fontana
+        slab("villa_siepe", fascia(12.75, 13.3, a0 + 0.04, a1 - 0.04), 0.38, 0.95)
+        for aa, sg in ((a0 + 0.04, 1), (a1 - 0.04, -1)):
+            ca, sa = math.cos(aa), math.sin(aa)
+            nx, ny = -sa * sg, ca * sg                                                           # verso l'interno dell'aiuola
+            slab("villa_siepe", [(9.3 * ca, 9.3 * sa), (12.8 * ca, 12.8 * sa), (12.8 * ca + 0.5 * nx, 12.8 * sa + 0.5 * ny),
+                                 (9.3 * ca + 0.5 * nx, 9.3 * sa + 0.5 * ny)], 0.38, 0.95)
+        slab("villa_fiori", fascia(7.75, 8.75, a0 + 0.06, a1 - 0.06), 0.38, 0.5)
+        # due cespugli di oleandro per aiuola (non in quella dei giochi)
+        for da in (() if q == 1 else (-0.36, 0.36)):
+            am = (a0 + a1) / 2 + da
+            bx, by = 11.3 * math.cos(am), 11.3 * math.sin(am)
+            lathe("villa_siepe", bx, -by, 0.38, [(0.0, 0.5), (0.5, 0.95), (1.1, 1.0), (1.6, 0.7), (1.9, 0.25)], seg=7)
+            lathe("villa_fiori", bx, -by, 1.5, [(0.0, 0.78), (0.3, 0.55), (0.47, 0.2)], seg=7)
 
     # 2. Stele commemorativa al S.Ten. Pilota Fortunato Cesari M.O.V.M. (nord del centro, d = -3.4 -> y = +3.4)
     # Ispirata direttamente alla foto reale di Piazza Fortunato Cesari (galatina_cesari.jpg)
@@ -1391,22 +1420,70 @@ def galatina_villa():
     ], seg=8)
     lathe("acqua", 0.0, fd, 0.08, [(0.0, 2.20), (0.56, 2.20)], seg=8)
     # colonna centrale e 4 getti d'acqua a parabola
-    lathe("statua", 0.0, fd, 0.10, [(0.0, 0.48), (0.65, 0.34), (1.15, 0.52), (1.32, 0.22)], seg=10)
-    lathe("schiuma", 0.0, fd, 1.32, [(0.0, 0.08), (0.65, 0.05), (1.15, 0.01)], seg=6)
-    for k in range(4):
-        a = math.pi / 4 + k * math.pi / 2
+    lathe("statua", 0.0, fd, 0.10, [(0.0, 0.55), (0.12, 0.55), (0.2, 0.34), (0.5, 0.26), (0.9, 0.22), (1.0, 0.32),
+                                    (1.12, 1.0), (1.22, 1.12), (1.22, 1.0), (1.1, 0.9)], seg=12)       # fusto e vasca alta
+    lathe("acqua", 0.0, fd, 1.24, [(0.0, 0.98), (0.03, 0.98)], seg=12)
+    lathe("statua", 0.0, fd, 1.2, [(0.0, 0.2), (0.45, 0.14), (0.55, 0.22), (0.62, 0.5), (0.68, 0.56), (0.68, 0.48)], seg=10)
+    lathe("schiuma", 0.0, fd, 1.86, [(0.0, 0.07), (0.5, 0.04), (0.85, 0.01)], seg=6)
+    for k in range(8):                         # veli d'acqua dalla vasca alta a quella grande
+        a = k * math.pi / 4 + math.pi / 8
         ca, sa = math.cos(a), math.sin(a)
-        pts = [(ca * (0.25 + 1.35 * t), 1.32 + 0.55 * math.sin(math.pi * t) - 0.72 * t * t,
-                fd + sa * (0.25 + 1.35 * t)) for t in (i / 5.0 for i in range(6))]
+        pts = [(ca * (1.05 + 0.75 * t), 1.3 + 0.18 * math.sin(math.pi * t) - 1.05 * t * t, fd + sa * (1.05 + 0.75 * t))
+               for t in (i / 5.0 for i in range(6))]
         for p0, p1 in zip(pts, pts[1:]):
-            tube("schiuma", p0, p1, 0.032, 0.024, 5)
+            tube("schiuma", p0, p1, 0.03, 0.024, 5)
+    # corona d'alloro in bronzo ai piedi della stele
+    arch_band("bronzo_patina", 0.0, 0.95, 0.42, 0.42, 0.12, md + 0.32, md + 0.42, n=12, t0=0.0, t1=2 * math.pi)
 
-    # 4. 4 pini domestici mediterranei nelle 4 aiuole verdi (ombra sulla villetta!)
-    for idx, a_deg in enumerate((45, 135, 225, 315)):
-        ar = math.radians(a_deg)
-        pine_tree(10.5 * math.cos(ar), 10.5 * math.sin(ar), 9.5 + (idx % 2) * 1.4, seed=20 + idx)
+    # 4. Giochi per bambini nell'aiuola di nord-ovest (nella villetta vera c'è l'area giochi): altalena e scivolo
+    ax, ay, rot = -4.5, 9.5, math.radians(25)
+    cr, sr = math.cos(rot), math.sin(rot)
 
-    kit.build("galatina_villa")
+    def g(lx, ly, z):                          # punto locale dei giochi -> (x, z, d) del kit
+        return (ax + lx * cr - ly * sr, z, -(ay + lx * sr + ly * cr))
+
+    for ex in (-1.5, 1.5):
+        for ey in (-0.8, 0.8):
+            tube("giostra_rossa", g(ex, ey, 0.38), g(ex, 0.0, 2.35), 0.05, seg=6)
+    tube("giostra_rossa", g(-1.6, 0.0, 2.35), g(1.6, 0.0, 2.35), 0.055, seg=6)
+    for sx in (-0.7, 0.7):
+        for e in (-0.22, 0.22):
+            tube("ferro", g(sx + e, 0.0, 2.33), g(sx + e, 0.0, 0.98), 0.012, seg=4)
+        kit.add("giostra_gialla", [kit.P(*g(sx + ux, uy, z)) for z in (0.92, 0.98) for ux, uy in ((-0.25, -0.12), (0.25, -0.12), (0.25, 0.12), (-0.25, 0.12))],
+                [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]])
+    # scivolo: scaletta, pianerottolo e discesa
+    bx, by, brot = -9.5, 4.5, math.radians(155)
+    bc, bs = math.cos(brot), math.sin(brot)
+
+    def gs(lx, ly, z):
+        ly -= 2.7
+        return (bx + lx * bc - ly * bs, z, -(by + lx * bs + ly * bc))
+
+    for e in (-0.28, 0.28):
+        tube("giostra_blu", gs(e, 0.0, 0.38), gs(e, 0.9, 1.75), 0.035, seg=5)                    # montanti della scaletta
+        tube("giostra_blu", gs(e, 0.9, 0.38), gs(e, 0.9, 2.35), 0.035, seg=5)
+        tube("giostra_blu", gs(e, 1.6, 0.38), gs(e, 1.6, 2.35), 0.035, seg=5)
+        tube("giostra_blu", gs(e, 0.9, 2.35), gs(e, 1.6, 2.35), 0.03, seg=5)
+        tube("giostra_gialla", gs(e, 1.6, 1.82), gs(e, 3.9, 0.62), 0.04, seg=5)                  # sponde della discesa
+    for k in range(5):
+        tube("giostra_blu", gs(-0.28, 0.15 + k * 0.17, 0.6 + k * 0.26), gs(0.28, 0.15 + k * 0.17, 0.6 + k * 0.26), 0.022, seg=4)
+    for (y0, z0), (y1, z1) in (((0.9, 1.7), (1.6, 1.7)), ((1.6, 1.7), (3.9, 0.5))):
+        kit.add("giostra_rossa" if y0 < 1.0 else "cromo",
+                [kit.P(*gs(e, yy, zz + dz)) for dz in (0.0, 0.05) for e, yy, zz in ((-0.28, y0, z0), (0.28, y0, z0), (0.28, y1, z1), (-0.28, y1, z1))],
+                [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]])
+
+    # 5. Fontanella in ghisa sul viale di levante
+    fx, fy = 7.1, -1.75
+    lathe("verde_fse", fx, -fy, 0.06, [(0.0, 0.2), (0.08, 0.2), (0.12, 0.11), (0.75, 0.09), (0.8, 0.14), (0.95, 0.14), (1.05, 0.06), (1.12, 0.03)], seg=8)
+    tube("ferro", (fx - 0.1, 0.78, -fy), (fx - 0.3, 0.72, -fy), 0.02, seg=5)
+    lathe("verde_fse", fx - 0.36, -fy, 0.06, [(0.0, 0.16), (0.3, 0.1), (0.36, 0.24), (0.42, 0.26), (0.42, 0.2)], seg=8)
+
+    ob = kit.build("galatina_villa")
+    for nome, img in _villa_texture().items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
     # 5. Arredi CC0 di Poly Haven (lampioni storici, panchine, cestini e vasi in terracotta)
     lamp = kit.prop("street_lamp_01", 380)

@@ -38,6 +38,30 @@ namespace Salento.World
             return mats;
         }
 
+        /// <summary>Alberi e arredi della libreria attorno a un modello 3D (campo "arredi" del luogo): così i pini di una
+        /// villetta sono gli stessi delle pinete, disegnati in instancing, e non pesano dentro il modello.</summary>
+        static void Arredi(PoiData poi, Vector3 p, Quaternion r, MeshBatcher solid, MeshBatcher deco, SalentoMaterials m)
+        {
+            if (string.IsNullOrEmpty(poi.arredi)) return;
+            var lib = OsmTownBuilder.Lib(m);
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var stile = System.Globalization.NumberStyles.Float;
+            foreach (string voce in poi.arredi.Split(';'))
+            {
+                int i = voce.IndexOf(':');
+                if (i <= 0) continue;
+                string nome = voce.Substring(0, i).Trim();
+                string[] n = voce.Substring(i + 1).Split(',');
+                if (n.Length < 2 || !lib.Has(nome)) continue;
+                if (!float.TryParse(n[0], stile, inv, out float x) || !float.TryParse(n[1], stile, inv, out float z)) continue;
+                float s = 1f;
+                if (n.Length > 2 && (!float.TryParse(n[2], stile, inv, out s) || s <= 0f)) s = 1f;
+                Vector3 q = p + r * new Vector3(x, 0f, z);
+                int k = Mathf.Abs(Mathf.RoundToInt(q.x * 7.3f + q.z * 3.1f));
+                lib.Add(nome, solid, deco, q, k % 360, s);
+            }
+        }
+
         public static void Build(SalentoWorld world, PoiData poi, Vector3 p, Quaternion r,
             MeshBatcher solid, MeshBatcher deco, SalentoMaterials m)
         {
@@ -51,6 +75,7 @@ namespace Salento.World
                 if (go.GetComponentInChildren<Collider>() == null)
                     foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
                         mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                Arredi(poi, p, go.transform.rotation, solid, deco, m);
                 var rends = go.GetComponentsInChildren<Renderer>();
                 foreach (var rr in rends) rr.sharedMaterials = Opachi(rr.sharedMaterials);
                 // punti luce del modello (oggetti "luce_..." esportati da Blender): luci calde, per gli interni

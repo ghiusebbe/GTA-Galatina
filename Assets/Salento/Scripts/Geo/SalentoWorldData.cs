@@ -72,6 +72,9 @@ namespace Salento.Geo
         public float modelYaw;
         /// <summary>Verso della facciata: 0 = sud, 90 = ovest, 180 = nord, 270 = est.</summary>
         public float heading;
+        /// <summary>Alberi e arredi della libreria (Resources/Salento/Props) messi attorno al modello 3D:
+        /// "nome:x,z[,scala]" separati da ';' (x = est, z = nord, in metri dal punto del luogo). Es. "pino_1:7.4,7.4;leccio_2:-6,3,0.9".</summary>
+        public string arredi;
     }
 
     [Serializable]
