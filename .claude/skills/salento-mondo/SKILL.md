@@ -21,6 +21,16 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 - Se un luogo ha un modello (`Landmarks/<id>.prefab`), il gioco toglie la sagoma OSM **che contiene il punto del luogo**:
   per un monumento vero, il punto deve cadere dentro l'edificio, vicino alla facciata.
 
+## Rilievo (quote del terreno)
+
+La mappa non è piatta: `Resources/Salento/rilievo.bytes` ha le quote vere (Copernicus DEM 30 m) nelle coordinate di gioco,
+a celle di 25 m. Lo genera `python3 Tools/genera_rilievo.py` (numpy + pillow; tessere in `Tools/dem_cache/`, non in git) e
+va **rilanciato** quando cambiano costa, paesi (posizione o raggio), luoghi con modello o monumento, porti o `strade.json`:
+il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e attorno ai porti, e a riva scende a quota 0.
+Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono vere ma le distanze accorciate, quindi le
+salite sono più ripide del vero. Controlla l'anteprima `Docs/Salento/rilievo_anteprima.png` e le quote stampate per paese.
+In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette il gioco (`Scripts/World/Rilievo.cs`).
+
 ## Aggiungere o spostare un luogo
 
 1. Prendi lat/lon veri (OSM o Wikipedia) per i luoghi reali; per quelli inventati scegli un punto plausibile.
@@ -30,7 +40,8 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
    su un muro o un vicolo cieco.
 4. Se il luogo è usato da missioni (`grep` dell'id in `missions/`), uno spostamento sposta anche i loro punti:
    ricontrolla gli `offset` dei passi e dillo all'utente.
-5. Lancia il validatore (sotto).
+5. Se il luogo ha un modello 3D o un monumento, o è un porto, rilancia `Tools/genera_rilievo.py`.
+6. Lancia il validatore (sotto).
 
 ## Importare un paese da OpenStreetMap
 

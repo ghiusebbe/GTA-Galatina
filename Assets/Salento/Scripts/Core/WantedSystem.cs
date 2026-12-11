@@ -324,7 +324,7 @@ namespace Salento.Core
                 if (dir.sqrMagnitude < 4f) continue;
                 dir.Normalize();
 
-                Vector3 pos = node.pos + Vector3.Cross(Vector3.up, dir) * 1.8f;
+                Vector3 pos = Rilievo.A(node.pos + Vector3.Cross(Vector3.up, dir) * 1.8f);
                 if (TrafficManager.IsVisible(pos) || !world.IsOnLand(pos)
                     || !TrafficManager.FitsAt(PatrolCarModel, pos, Quaternion.LookRotation(dir)))
                     continue;

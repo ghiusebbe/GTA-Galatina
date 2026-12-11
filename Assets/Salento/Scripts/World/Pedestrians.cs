@@ -87,7 +87,7 @@ namespace Salento.World
                 float d = Vector3.Distance(sw.pos, focus);
                 if (d < spawnMin || d > spawnMax) continue;
                 Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
-                Vector3 pos = sw.pos + side * (sw.halfWidth + 1.1f);
+                Vector3 pos = Rilievo.A(sw.pos + side * (sw.halfWidth + 1.1f));
                 if (IsVisible(pos) && d < 35f) continue;
                 if (!world.IsOnLand(pos)) continue;
                 if (Physics.CheckCapsule(pos + Vector3.up * 0.5f, pos + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
@@ -288,7 +288,7 @@ namespace Salento.World
                     float d = Flat(sw.pos - here).magnitude;
                     if (d < 12f || d > 70f) continue;
                     Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
-                    m_dest = sw.pos + side * (sw.halfWidth + 1.1f);
+                    m_dest = Rilievo.A(sw.pos + side * (sw.halfWidth + 1.1f));
                     m_giveUpAt = Time.time + 45f;
                     return;
                 }
@@ -298,7 +298,7 @@ namespace Salento.World
             for (int i = 0; i < 8; i++)
             {
                 Vector3 dir = Quaternion.Euler(0, (float)m_rng.NextDouble() * 360f, 0) * Vector3.forward;
-                Vector3 p = here + dir * 15f;
+                Vector3 p = Rilievo.A(here + dir * 15f);
                 if (world != null && !world.IsOnLand(p)) continue;
                 if (Physics.Raycast(here + Vector3.up, dir, 15f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 m_dest = p;

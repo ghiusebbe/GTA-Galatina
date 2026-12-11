@@ -716,6 +716,8 @@ namespace Salento.Missions
                 Debug.LogWarning($"[Salento] POI passo '{s.poi}' non trovato, uso posizione giocatore.");
                 p = m_playerPed != null ? m_playerPed.transform.position : Vector3.zero;
             }
+            else
+                return Rilievo.A(p + new Vector3(s.offset.x, 0, s.offset.y));   // il luogo spostato: alla quota del terreno lì
             return p + new Vector3(s.offset.x, 0, s.offset.y);
         }
 

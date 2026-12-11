@@ -151,7 +151,7 @@ namespace Salento.World
                 foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, mat, trs);
                 Bounds b = PartBounds(parts[0]);
                 var cc = trunkColliders.AddComponent<CapsuleCollider>();
-                cc.center = pos - trunkColliders.transform.position + Vector3.up * (b.center.y * scale);
+                cc.center = Rilievo.Su(pos) - trunkColliders.transform.position + Vector3.up * (b.center.y * scale);
                 cc.height = b.size.y * scale;
                 cc.radius = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * scale * 0.5f, 0.15f, 0.4f);
                 return;
@@ -223,6 +223,8 @@ namespace Salento.World
         {
             if (s_inst == null) s_inst = new GameObject("Arredi (instancing)").AddComponent<PropInstancer>();
             mat.enableInstancing = true;
+            // le copie arrivano "in piano" come il resto della geometria: qui salgono alla quota del terreno
+            m.m13 += Rilievo.Quota(m.m03, m.m23);
             Vector3 p = m.GetColumn(3);
             var key = new Vector2Int(Mathf.FloorToInt(p.x / TileSize), Mathf.FloorToInt(p.z / TileSize));
             if (!s_inst.m_tiles.TryGetValue(key, out var tile)) s_inst.m_tiles[key] = tile = new Tile();

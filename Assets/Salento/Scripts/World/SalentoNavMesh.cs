@@ -73,13 +73,14 @@ namespace Salento.World
 
             // suolo piatto + piante delle case + ingombri dei monumenti: leggere le facciate dettagliate costava
             // 200-300 ms per pezzo di NavMesh e fermava la fisica (Physics.Simulate) per secondi nei paesi densi
-            world.CollectNavSources(m_sources, c, areaSize);
+            world.CollectNavSources(m_sources, c, areaSize, out Vector2 quote);
 
             var settings = NavMesh.GetSettingsByID(0);
             settings.minRegionArea = 10f;
-            // Fascia verticale [-1.2 m .. +2.0 m]: include il suolo e i muri alla base (ostacoli), esclude tetti e fondale!
+            // Fascia verticale: da 1.2 m sotto il punto più basso del suolo a 2 m sopra il più alto (le sorgenti sono solo
+            // suolo, piante delle case e ingombri dei monumenti: niente tetti né fondale)
             m_op = NavMeshBuilder.UpdateNavMeshDataAsync(m_data, settings, m_sources,
-                new Bounds(new Vector3(c.x, 0.4f, c.z), new Vector3(areaSize, 3.2f, areaSize)));
+                new Bounds(new Vector3(c.x, (quote.x + quote.y) * 0.5f + 0.4f, c.z), new Vector3(areaSize, quote.y - quote.x + 3.2f, areaSize)));
         }
     }
 }
