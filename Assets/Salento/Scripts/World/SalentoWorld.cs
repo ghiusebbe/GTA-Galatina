@@ -187,6 +187,8 @@ namespace Salento.World
                 var c = new Vector2((cx + 0.5f) * LandCell, (cz + 0.5f) * LandCell);
                 foreach (var mask in m_masks)
                     if ((c - new Vector2(mask.Center.x, mask.Center.z)).magnitude < mask.Radius + MaskOverlap + LandCell * 0.75f) { full = false; break; }
+                // attorno a uno scavo (fossato) la griglia del rilievo lo coprirebbe: lì la terra si stende a pezzi piccoli (AddSplit), col buco
+                if (full && ScavoVicino(new Vector2(cx * LandCell, cz * LandCell), new Vector2((cx + 1) * LandCell, (cz + 1) * LandCell), 4f)) full = false;
             }
             m_fullCells[key] = full;
             return full;
