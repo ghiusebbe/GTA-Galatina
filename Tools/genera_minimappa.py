@@ -13,9 +13,11 @@ ed edifici dei paesi importati da OpenStreetMap, nomi dei paesi.
 Uso:  python3 Tools/genera_minimappa.py      (rilanciarlo dopo aver cambiato world.json o i paesi)
 Richiede pillow (pip install pillow).
 """
+import heapq
 import json
 import math
 import os
+import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -167,6 +169,68 @@ def main():
                     return cx + R * 0.85 * math.cos(a), cz + R * 0.85 * math.sin(a)
         return cx, cz
 
+    def tratto_ok(a, b):
+        """Il tratto a-b sta tutto a terra, anche 12 m ai lati (carreggiata e banchina)."""
+        L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        n = max(1, int(L / 15))
+        ox, oz = (b[1] - a[1]) / L * 12, -(b[0] - a[0]) / L * 12
+        return all(is_land(a[0] + (b[0] - a[0]) * j / n + ox * e, a[1] + (b[1] - a[1]) * j / n + oz * e)
+                   for j in range(n + 1) for e in (-1, 0, 1))
+
+    def giro(a, b, C=40):
+        """Percorso a terra da a a b: A* su una griglia di C metri, a 30 m almeno dalla riva."""
+        libero = {}
+
+        def ok(c):
+            if c not in libero:
+                x, z = c[0] * C, c[1] * C
+                libero[c] = all(is_land(x + dx, z + dz) for dx, dz in ((0, 0), (30, 0), (-30, 0), (0, 30), (0, -30)))
+            return libero[c]
+
+        def cella(p):
+            c0 = (round(p[0] / C), round(p[1] / C))
+            for rr in range(12):
+                for dx in range(-rr, rr + 1):
+                    for dz in range(-rr, rr + 1):
+                        if max(abs(dx), abs(dz)) == rr and ok((c0[0] + dx, c0[1] + dz)):
+                            return (c0[0] + dx, c0[1] + dz)
+            return None
+
+        s, g = cella(a), cella(b)
+        if s is None or g is None:
+            return None
+        coda, da, costo = [(0, s)], {s: None}, {s: 0}
+        while coda:
+            c = heapq.heappop(coda)[1]
+            if c == g:
+                break
+            if len(costo) > 60000:
+                return None
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                n = (c[0] + dx, c[1] + dz)
+                nc = costo[c] + math.hypot(dx, dz)
+                if (n not in costo or nc < costo[n]) and ok(n):
+                    costo[n], da[n] = nc, c
+                    heapq.heappush(coda, (nc + math.hypot(g[0] - n[0], g[1] - n[1]), n))
+        if g not in da:
+            return None
+        via, c = [], g
+        while c is not None:
+            via.append((c[0] * C, c[1] * C))
+            c = da[c]
+        return via[::-1]
+
+    def raddrizza(pts, avanti=12):
+        """Toglie la scaletta della griglia: da ogni punto salta al più lontano raggiungibile restando a terra."""
+        out, i = [pts[0]], 0
+        while i < len(pts) - 1:
+            j = min(len(pts) - 1, i + avanti)
+            while j > i + 1 and not tratto_ok(pts[i], pts[j]):
+                j -= 1
+            out.append(pts[j])
+            i = j
+        return out
+
     # --- strade extraurbane curve (stessa forma che usava il gioco, ma calcolata qui una volta sola)
     roads_out = []
     for r in w["roads"]:
@@ -196,9 +260,36 @@ def main():
         line = [dentro_terra(x, z, 150) if fuori(x, z) and not point_in_poly(coast, x, z) else (x, z) for x, z in line]
         # dentro un paese di mare i punti in mare (prima della porta) si tolgono: la strada va dritta alla porta
         line = [p for i, p in enumerate(line) if i in (0, len(line) - 1) or fuori(*p) or is_land(*p)]
+        # i punti stanno a terra ma i tratti fra l'uno e l'altro possono tagliare le baie (es. Porto Selvaggio–Gallipoli):
+        # quei pezzi si rifanno cercando un percorso a terra
+        guasti = [i for i in range(len(line) - 1) if not tratto_ok(line[i], line[i + 1])]
+        while guasti:
+            i1 = guasti.pop()
+            i0 = i1
+            while guasti and guasti[-1] >= i0 - 3:          # tratti guasti vicini: un pezzo solo
+                i0 = guasti.pop()
+            da, a_ = max(0, i0 - 1), min(len(line) - 1, i1 + 2)
+            via = giro(line[da], line[a_])
+            if via is None:
+                print(f"  ATTENZIONE: la strada {r['id']} passa ancora sul mare vicino a {line[i0]}")
+                continue
+            line[da:a_ + 1] = raddrizza([line[da]] + via + [line[a_]])
+        # via i gomiti rimasti (oltre 80°) fuori dai paesi, se il punto si può saltare restando a terra; le tappe restano
+        i = 1
+        while i < len(line) - 1:
+            (ax, az), (bx, bz), (cx, cz) = line[i - 1], line[i], line[i + 1]
+            cos = ((bx - ax) * (cx - bx) + (bz - az) * (cz - bz)) / ((math.hypot(bx - ax, bz - az) or 1) * (math.hypot(cx - bx, cz - bz) or 1))
+            if cos < 0.17 and line[i] not in pts and fuori(bx, bz) and tratto_ok(line[i - 1], line[i + 1]):
+                del line[i]
+                i = max(1, i - 1)
+            else:
+                i += 1
         roads_out.append({"id": r["id"], "points": [round(c, 2) for p in line for c in p]})
     json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
                "roads": roads_out}, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
+
+    if "--solo-strade" in sys.argv:      # per provare le curve senza ridisegnare i riquadri (10 minuti)
+        return
 
     # --- estensione della mappa
     xs = [p[0] for p in coast]
@@ -302,9 +393,8 @@ def main():
     img = disegna(min_x, min_z, size, N, True)
 
     os.makedirs(OUT, exist_ok=True)
-    for f_ in os.listdir(OUT):
-        if f_.endswith(".jpg") or f_.startswith("paese_"):
-            os.remove(os.path.join(OUT, f_))
+    # i file vecchi non si cancellano prima: vengono sovrascritti. Cancellarli faceva buttare a Unity (se aperto)
+    # i loro .meta, cioè le impostazioni d'importazione delle immagini
 
     # dettaglio dei paesi: 0.75 m per pixel (la mappa intera è a ~4 m/px e nei vicoli si vede sgranata)
     paesi = []
