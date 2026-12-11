@@ -40,7 +40,7 @@ namespace Salento.Missions
             "Radio Norma: chi balla la pizzica nu sente la stanchezza!",
             "♪ 'Kalinifta' — dedicata a tutti i paesi della Grecìa salentina ♪",
             "Radio Norma: dedica de Cosimino de Cutrofiano a la zita, Addolorata: «Te oiu bene comu lu mare a scirocco, comu la frisa a lu pummitoru.»|Addolorata è in linea. Ce rispunni? «Cosimì, ridamme le chiavi de la machina. E la tessera de lu supermercatu: li punti sò mei.»|Cosimino? «Addolorata, cu li punti aggiu pijatu la pentola a pressione. È pe' tie.» «Tienitila.»|Bellu, l'amore! Mo' na pizzica pe' Cosimino, ca stasera mangia sulu.",
-            "Radio Norma — Torna lu concorsu «Lu cchiù fessa de lu paese»! Lu premiu: nu viaggiu a Leuca, sulu andata.|Avimu ricevutu trecentu telefonate. Tutte de lu stessu numeru. Signore, avimu capitu: vinci tie.|Mo' lu signore ole cu telefona n'addhra fiata pe' votare la mugghiere. Mena, ca è na famiglia de campioni!"
+            "Radio Norma — Torna lu concorsu «Lu cchiùi fessa de lu paese»! Lu premiu: nu viaggiu a Leuca, sulu andata.|Avimu ricevutu trecentu telefonate. Tutte de lu stessu numeru. Signore, avimu capitu: vinci tie.|Mo' lu signore ole cu telefona n'addhra fiata pe' votare mujèrasa. Mena, ca è na famiglia de campioni!"
         };
 
         static readonly string[] s_teleramoLines =

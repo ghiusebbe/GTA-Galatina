@@ -1,0 +1,144 @@
+"""Controlla il dialetto delle battute di GTA-Galatina con le regole della skill salento-dialetto.
+
+    python3 Tools/controlla_dialetto.py            # missioni + frasi dei passanti
+    python3 Tools/controlla_dialetto.py -a         # mostra anche gli avvisi (parole in -o, forme dubbie)
+
+ERRORE = forma già corretta dall'utente che non deve tornare; AVVISO = da guardare a occhio.
+La zona di ogni personaggio viene da VOCE in Tools/genera_copione.py (Galatina, Lecce, Gallipoli...).
+Esce con 1 se trova errori.
+"""
+import glob, json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "Tools"))
+from genera_copione import VOCE  # noqa: E402
+
+MDIR = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "missions")
+FRASI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "frasi_salento.json")
+
+# (regex, messaggio): valgono per tutto il dialetto
+ERRORI = [
+    (r"ddh(?!r)", "scrivi sempre ddhr (ddh e ddhr sono lo stesso suono)"),
+    (r"\bsunu\b", "sunu → suntu"),
+    (r"\bparl(are|a|anu|amu|ati|i|u)\b", "parlare → cuntare"),
+    (r"\bcurr(i|e|ere|ire)\b", "correre → fuscire (Fusci!)"),
+    (r"\bscapp\w*", "scappare → fuscire (Fusci! / Fuscìti!)"),
+    (r"\bsennò\b", "sennò → ci nu / casenò / auramente"),
+    (r"\bpicciotti\b", "picciotti è siciliano → carusi / vagnuni"),
+    (r"\bcaud[ui]\b", "caldo → cautu"),
+    (r"\baspett", "aspettare → spettare"),
+    (r"\bsoldi\b", "soldi → sordi"),
+    (r"\bpesce\b", "pesce → pisce"),
+    (r"\bogg[ie]\b", "oggi → osci (Lecce osçe)"),
+    (r"\bfavore\b", "favore → piacìre"),
+    (r"\bvomit", "vomitare → fummacare"),
+    (r"\bn'atra fiata\b", "n'atra fiata → n'addhra fiata"),
+    (r"\bspota\b", "spota → svota"),
+    (r"\bna botta\b", "na botta → nu corpu"),
+    (r"\bmarsalura\b", "marsalura bocciata dall'utente"),
+    (r"(?<!Via )(?<!Piazza )(?<!Chiesa de )(?<!Cappella de )\bSan [A-ZÀ-Ú]", "santi in dialetto: Santu + nome (nei nomi ufficiali di vie e piazze resta San)"),
+    (r"\b(lu|la) (patre|ziu|maritu|fratu|frate|mamma|mujere|mugghiere) (tou|toa|meu|mia|sou|soa)\b",
+     "parenti: possessivo attaccato (sìrama, zìuta, marìtusa, màmmata...)"),
+    (r"\bme sire\b|\btàtuta\b|\bmàtrita\b", "padre/madre: sìrama/sìrata/sìrasa, màtrima/màmmata/màmmasa"),
+    (r"\bmieru\b(?=.*\b(dole|male)\b)", "mieru è il vino, non il male"),
+]
+# solo per chi parla galatinese (e paesi vicini)
+ERR_GALATINA = [
+    (r"\bcchiù(?!i)\b", "a Galatina cchiùi"),
+    (r"\bnisciunu\b", "a Galatina nessuno = ciuvieddhri"),
+    (r"\bièu\b", "a Galatina iu (ièu è leccese)"),
+]
+ERR_LECCE = [(r"\bciuvieddhri\b", "a Lecce nessuno = nisciunu")]
+ERR_GALLIPOLI = [(r"\bciuvieddhri\b", "a Gallipoli nessuno = ciujeddhri")]
+AVVISI_GALATINA = [(r"(?<!me)gghi(?!u curnutu)", "a Galatina di solito j (pija, fiju, oju), gghi è leccese")]
+
+# parole in -o ammesse nel dialetto
+OK_O = {"no", "mo", "mo'", "nò", "lo", "do", "cchiù", "ciao", "euro", "radio", "foto", "moto", "bravo",
+        "bello", "auto", "ok", "boh", "metro", "stereo", "video", "zero", "turbo", "eco", "ufo", "piano"}
+
+
+def zona(speaker):
+    base = re.sub(r"\s*\(.*\)$", "", speaker or "").strip()
+    v = VOCE.get(base)
+    z = (v[0] if v else "").lower()
+    if base == "Uccio":
+        return "galatina"
+    if z.startswith("italiano"):
+        return "italiano"
+    for k in ("lecce", "gallipoli", "copertino", "galatina"):
+        if k in z:
+            return k
+    return "galatina" if not z else "altro"
+
+
+def senza_citazioni(t):
+    return re.sub(r"«[^»]*»|\"[^\"]*\"|'[^']*'", " ", t)
+
+
+def controlla(testo, zn, avvisi):
+    out = []
+    t = senza_citazioni(testo)
+    regole = list(ERRORI)
+    if zn == "galatina":
+        regole += ERR_GALATINA
+    elif zn == "lecce":
+        regole += ERR_LECCE
+    elif zn == "gallipoli":
+        regole += ERR_GALLIPOLI
+    for rx, msg in regole:
+        if re.search(rx, t, re.I if not rx.startswith(r"\bSan") else 0):
+            out.append(("ERRORE", msg))
+    if avvisi:
+        if zn == "galatina":
+            for rx, msg in AVVISI_GALATINA:
+                if re.search(rx, t, re.I):
+                    out.append(("avviso", msg))
+        parole = re.findall(r"\b([a-zàèéìòù']+o)\b", t)  # minuscole: i nomi propri restano fuori
+        dubbie = [p for p in parole if p.lower() not in OK_O]
+        if dubbie:
+            out.append(("avviso", "parole in -o (italianismi?): " + ", ".join(sorted(set(dubbie)))))
+    return out
+
+
+def main():
+    avvisi = "-a" in sys.argv
+    n_err = n_avv = 0
+
+    def stampa(dove, chi, testo, problemi):
+        nonlocal n_err, n_avv
+        for liv, msg in problemi:
+            if liv == "ERRORE":
+                n_err += 1
+            else:
+                n_avv += 1
+            print(f"{liv:7} {dove} [{chi}] {msg}\n        «{testo}»")
+
+    for f in sorted(glob.glob(os.path.join(MDIR, "*.json"))):
+        m = json.load(open(f, encoding="utf-8"))
+        n = 0
+        for step in m.get("steps", []):
+            for ln in step.get("lines", []) or []:
+                n += 1
+                testo, it, chi = ln.get("text", ""), ln.get("it"), ln.get("speaker", "")
+                if not it or it.strip() == testo.strip():
+                    continue  # battuta in italiano
+                zn = zona(chi)
+                dove = f"{m['id']}#{n}"
+                if zn == "italiano":
+                    stampa(dove, chi, testo, [("ERRORE", "questo personaggio parla sempre italiano (carabinieri, Ninetta...)")])
+                    continue
+                stampa(dove, chi, testo, controlla(testo, zn, avvisi))
+
+    if os.path.exists(FRASI):
+        d = json.load(open(FRASI, encoding="utf-8"))
+        for cat, lst in d.items():
+            if isinstance(lst, list):
+                for i, testo in enumerate(lst, 1):
+                    stampa(f"frasi_salento:{cat}#{i}", "passante", testo, controlla(testo, "altro", avvisi))
+
+    print(f"\ndialetto: {n_err} errori, {n_avv} avvisi" + ("" if avvisi else " (con -a anche gli avvisi)"))
+    sys.exit(1 if n_err else 0)
+
+
+if __name__ == "__main__":
+    main()

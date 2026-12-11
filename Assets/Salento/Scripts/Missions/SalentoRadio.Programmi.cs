@@ -86,7 +86,7 @@ namespace Salento.Missions
             "«Lu vicinu canta a le tre de notte. Se crite ca è a Sanremo.»",
             "«Màtrima ole cu me nzuru. Tegnu sessant'anni, e stau bonu cussì.»",
             "«Aggiu lassatu la machina a Lecce tre simane fa. Nu me ricordu la strada. Mancu la machina.»",
-            "«Aggiu pittatu la casa de giallu. Lu Comune dice ca pare na banana. Ieu dicu ca è arte.»"
+            "«Aggiu pittatu la casa de giallu. Lu Comune dice ca pare na banana. Iu dicu ca è arte.»"
         };
         static readonly string[] s_risposte =
         {
@@ -125,7 +125,7 @@ namespace Salento.Missions
         };
         static readonly string[] s_meteoFine =
         {
-            "Ci ole la nive, cu se ne scia a Torinu. Ieu me ne vau a la controra.",
+            "Ci ole la nive, cu se ne scia a Torinu. Iu me ne vau a la controra.",
             "Bona giurnata, e mìntite la crema.",
             "Previsioni garantite. Ci nu è veru, lamentàtive cu lu celu."
         };
