@@ -155,7 +155,7 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 | `masseria_li_ragni` | `Modelli/monumenti.py` | Masseria fortificata salentina con torre colombaia, portale carraio apribile e corte con arredi CC0 |
 | `galatina_stazione` | `Modelli/monumenti.py` | Stazione di Galatina (FSE) dalle foto Wikimedia, allineata alla sagoma OSM, pensilina verde e marciapiede |
 | `galatina_villa` | `Modelli/monumenti.py` | Piazza Fortunato Cesari (Villetta): stele all'aviatore M.O.V.M., fontana ottagonale, pini e panchine CC0 |
-| `lecce_santa_croce` | `Modelli/citta_salento.py` | Basilica di Santa Croce (Lecce): facciata barocca su Via Umberto I, balaustra a telamoni, grande rosone e cupola sulla sagoma OSM |
+| `lecce_santa_croce` | `Modelli/citta_salento.py` | Basilica di Santa Croce (Lecce): facciata dalla foto vera raddrizzata (Wikimedia, F. Garrisi) stesa sui rilievi — colonne, balconata coi telamoni, rosone, fastigio; navata, transetto, cupola e fianchi sulla sagoma OSM. Texture: `Tools/modelli/lecce_santa_croce_texture.py` |
 | `corigliano_castello` | `Modelli/citta_salento.py` | Castello de' Monti (Corigliano d'Otranto): 4 torrioni cilindrici, scarpa in carparo, ponte sul fossato e facciata barocca 1667 |
 | `melpignano_convento` | `Modelli/citta_salento.py` | Convento degli Agostiniani (Melpignano): chiesa barocca, campanile a vela, loggiato ad archi e palco della Notte della Taranta |
 | `copertino_castello` | `Modelli/citta_salento.py` | Castello di Copertino (1540): fortezza stellare sui 21 vertici OSM con 4 garitte, maschio angioino e portale rinascimentale con ponte |
