@@ -385,6 +385,9 @@ namespace Salento.World
 
                 float dSq = (mx - center.x) * (mx - center.x) + (mz - center.z) * (mz - center.z);
                 cells[gz * size + gx] = dSq < histRadSq ? (byte)2 : (byte)1;
+                // celle vicine a uno scavo (fossato): a parte, stese a quadretti da 2 m saltando quelli sopra lo scavo
+                if (world.ScavoVicino(new Vector2(x0, z0), new Vector2(x1, z1)))
+                    cells[gz * size + gx] += 2;
             }
 
             // unisce tratti contigui lungo X per minimizzare i triangoli; UV in coordinate mondo (zero cuciture)
@@ -408,7 +411,22 @@ namespace Salento.World
                     float z0 = center.z + (gz - halfCells) * Cell;
                     float z1 = z0 + Cell;
 
-                    var mb = kind == 2 ? mbHist : mbOuter;
+                    var mb = kind == 2 || kind == 4 ? mbHist : mbOuter;
+                    if (kind > 2)
+                    {
+                        const float Sub = 2f;
+                        for (float sz = z0; sz < z1 - 0.01f; sz += Sub)
+                        for (float sx = x0; sx < x1 - 0.01f; sx += Sub)
+                        {
+                            float ex = sx + Sub, ez = sz + Sub;
+                            if (world.InScavo(new Vector2(sx + Sub * 0.5f, sz + Sub * 0.5f)) || world.InScavo(new Vector2(sx, sz))
+                                || world.InScavo(new Vector2(ex, sz)) || world.InScavo(new Vector2(ex, ez)) || world.InScavo(new Vector2(sx, ez)))
+                                continue;
+                            mb.QuadUV(new Vector3(sx, GroundY, sz), new Vector3(sx, GroundY, ez), new Vector3(ex, GroundY, ez), new Vector3(ex, GroundY, sz),
+                                sx * UvScale, ex * UvScale, sz * UvScale, ez * UvScale);
+                        }
+                        continue;
+                    }
                     mb.QuadUV(
                         new Vector3(x0, GroundY, z0),
                         new Vector3(x0, GroundY, z1),

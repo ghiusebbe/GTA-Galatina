@@ -6,8 +6,8 @@
   "giver": "Pellegrina",
   "startPoi": "copertino_castello",
   "startOffset": {
-    "x": 0,
-    "y": -14
+    "x": 62,
+    "y": 21
   },
   "requires": [
     "c1_01_lu_ritornu"
@@ -22,8 +22,8 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 2,
-        "y": -12
+        "x": 64,
+        "y": 23
       },
       "heading": 0,
       "models": [
@@ -61,8 +61,8 @@
       "poi": "copertino_castello",
       "model": 404,
       "offset": {
-        "x": 10,
-        "y": -18
+        "x": 76,
+        "y": 16
       },
       "heading": 90,
       "mustSurvive": true

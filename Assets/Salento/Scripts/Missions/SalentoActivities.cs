@@ -189,7 +189,7 @@ namespace Salento.Missions
             new BountyContract { id = "b_cava", title = "Esattori alla Cava di Tufo", poi = "cava_tufo", offset = new Vector2(8f, -10f), count = 3, weapon = 336, reward = 300, desc = "Tre sgherri di Scrascia controllano un carico abusivo tra Cutrofiano e Melpignano." },
             new BountyContract { id = "b_soleto", title = "Corriere sotto la Guglia", poi = "soleto_guglia", offset = new Vector2(14f, -12f), count = 3, weapon = 346, reward = 350, desc = "Scagnozzi armati segnalati attorno alla Guglia di Raimondello a Soleto." },
             new BountyContract { id = "b_gallipoli", title = "Taglieggiatori al Porto", poi = "gallipoli_porto", offset = new Vector2(10f, -10f), count = 4, weapon = 346, reward = 450, desc = "Estorsori in azione sul molo di Gallipoli: il Maresciallo Greco chiede una mano." },
-            new BountyContract { id = "b_copertino", title = "Banda al Castello di Copertino", poi = "copertino_castello", offset = new Vector2(-50f, -20f), count = 4, weapon = 350, reward = 550, desc = "Nucleo armato de Li Fiacchi avvistato davanti al ponte del Castello di Copertino." },
+            new BountyContract { id = "b_copertino", title = "Banda al Castello di Copertino", poi = "copertino_castello", offset = new Vector2(64f, 18f), count = 4, weapon = 350, reward = 550, desc = "Nucleo armato de Li Fiacchi avvistato davanti al ponte del Castello di Copertino." },
         };
         int m_activeBounty = -1;
         bool m_bountyAlerted;

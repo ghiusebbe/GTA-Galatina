@@ -167,6 +167,31 @@ def _variant(bm, name, materials, min_size, ratio, coll):
     return ob
 
 
+def _collider_a_mano(name, materials, coll):
+    """se il .blend ha una collezione "Collider" con delle mesh, le collisioni sono quelle, così come sono:
+    serve dove si deve passare da varchi stretti (androni, ponti) che la decimazione rovinerebbe."""
+    src = bpy.data.collections.get("Collider")
+    obs = [o for o in src.all_objects if o.type == "MESH"] if src else []
+    if not obs:
+        return None
+    b = bmesh.new()
+    for o in obs:
+        tmp = o.data.copy()
+        tmp.transform(o.matrix_world)
+        b.from_mesh(tmp)
+        bpy.data.meshes.remove(tmp)
+    bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
+    bmesh.ops.triangulate(b, faces=b.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
+    me = bpy.data.meshes.new(name)
+    b.to_mesh(me)
+    b.free()
+    if materials:
+        me.materials.append(materials[0])
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    return ob
+
+
 def esporta():
     """Esporta un FBX pensato per girare bene: tutto il modello unito in una mesh sola (pochi draw call) come
     <id>_LOD0, una versione da lontano <id>_LOD1 (Unity crea da solo il LODGroup) e <id>_collider per le collisioni."""
@@ -197,7 +222,8 @@ def esporta():
     bpy.data.objects.remove(joined)
     lods = [_variant(bm, name + "_LOD0", materials, 0.0, 1.0, out_coll),
             _variant(bm, name + "_LOD1", materials, LOD1_MIN_SIZE, LOD1_RATIO, out_coll),
-            _variant(bm, name + "_collider", materials, COLLIDER_MIN_SIZE, COLLIDER_RATIO, out_coll)]
+            _collider_a_mano(name + "_collider", materials, out_coll)
+            or _variant(bm, name + "_collider", materials, COLLIDER_MIN_SIZE, COLLIDER_RATIO, out_coll)]
     bm.free()
     bpy.ops.object.select_all(action="DESELECT")
     for ob in lods:

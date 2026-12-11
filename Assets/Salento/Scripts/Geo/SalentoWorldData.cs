@@ -78,6 +78,10 @@ namespace Salento.Geo
         /// <summary>Sagoma da tenere libera oltre al cerchio di clearRadius, per i luoghi larghi e non tondi (un parco):
         /// "x,z;x,z;..." in metri dal punto del luogo (x = est, z = nord). Dentro niente alberi, arredi o edifici automatici.</summary>
         public string clearArea;
+        /// <summary>Scavo nel terreno (fossato di un castello): sagoma "x,z;x,z;..." in metri dal punto del luogo (x = est, z = nord).
+        /// Dentro la sagoma la terra e la pavimentazione del paese non vengono stese: fondo e pareti li porta il modello 3D,
+        /// che deve anche coprire con un bordo di 3,5 m lo scalino irregolare (fino a 3 m) che resta attorno al buco.</summary>
+        public string scavo;
     }
 
     [Serializable]
