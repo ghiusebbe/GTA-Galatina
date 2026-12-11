@@ -238,7 +238,8 @@ namespace Salento.Core
             }
 
             // Danni subiti: passa in fuga (PanicFlee) invece di bloccarsi in mezzo alla strada
-            if (Vehicle.Health < m_lastHealth - 2f)
+            // (non per i tamponamenti leggeri del traffico: un colpetto a 8 m/s toglie ~15 e scatenava ingorghi a catena)
+            if (Vehicle.Health < m_lastHealth - 40f)
                 TriggerPanic(20f);
             m_lastHealth = Vehicle.Health;
 

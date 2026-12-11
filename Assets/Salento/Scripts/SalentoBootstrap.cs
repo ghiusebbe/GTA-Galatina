@@ -357,6 +357,11 @@ namespace Salento
                         bool doppia = !ce && sw.halfWidth >= 4.5f && rng.NextDouble() < 0.04;
                         Vector3 p = sw.pos + sw.dir * 6f + side * (sw.halfWidth - (doppia ? 2.9f : 0.55f));
                         if (!world.IsOnLand(p) || world.IsInsidePoiClearance(new Vector2(p.x, p.z), 3f)) continue;
+                        // mai a ridosso di un incrocio: il bordo di una via lì è la carreggiata dell'altra, e il traffico ci sbatte
+                        bool incrocio = false;
+                        foreach (int id in net.Near(p, 14f))
+                            if (net.nodes[id].IsIntersection && (net.nodes[id].pos - p).sqrMagnitude < 14f * 14f) { incrocio = true; break; }
+                        if (incrocio) continue;
                         posti.Add(new Posto { p = p, r = Quaternion.LookRotation(lato > 0 ? sw.dir : -sw.dir), centro = ce });
                     }
                 }
