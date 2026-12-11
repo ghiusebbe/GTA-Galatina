@@ -39,6 +39,23 @@ e se una regola si può controllare in automatico aggiungila anche a `Tools/cont
 - **nessuno a Lecce** (ricerca dic 2026, non ancora confermata dall'utente): Rohlfs attesta per il leccese (`L 6`) sia *nisciunu* sia *ceddi* (*ceddi* anche a Cavallino `L 21`, Nardò e altri; *cieddi* `L 11, 14, 16`); in rete, nei testi e proverbi leccesi (*Nisciunu nasce mparatu*) si trova solo *nisciunu*. Per i personaggi di Lecce (Scrascia, esattori, Carrozzo, Lu Scarpone) usa **nisciunu**; *ceddi* suona più antico/rurale
 - **forme confermate (dic 2026)**: *sciutu* "andato" (*è sciutu a pijare lu pane*), *spettare* (*nu lu spettare cchiùi*), *rria* "arriva" (*a ci rria primu*), *pìja / pijare*, *stau* "sto" (*stau a dieta*)
 
+## Parole fisse verificate su Rohlfs (dic 2026)
+
+| Parola del gioco | Rohlfs | Esito |
+|---|---|---|
+| *fuscire* "correre, scappare" | *fùscere / fuscire* "fuggire, scappare, correre" (`L 6, 28`); *fuscèndu* "correndo" a **Galatina** (`L ga`) | confermato |
+| *spettare* "aspettare" | *spettare* (`L 6, ar, se`), *spetta!*, *ci sta spetti?* | confermato |
+| *fummacare* "vomitare" | *fummacare* (`L 28, gp`) | confermato (a Galatina dall'utente) |
+| *osci* "oggi" | *osci* (`L gp, ot, sa, v`), Lecce *osce* (`L 6, 7, 8`) | confermato |
+| *sordi* "soldi" | *sordu*, pl. *sordi* "quattrini" (`L 8, 28, 29`) | confermato |
+| *a tutte vande* "dappertutto" | *vanna* (`L ml, ot, sa…`) / *vanda* (`L 13, gp`) "parte, lato" | confermato (*vande* dall'utente) |
+| *ntorna* "di nuovo" | *ntorna* (`L 4, 6, 7, 8, 16, 29, 33, ot`) | confermato |
+| *n'addhra fiata* | *addu* "altro" a Galatina (`L ga`), *n'adda fiata* (`L 29`) | confermato |
+| *pressa* "fretta" | *pressa* f. "fretta", *de pressa* "in fretta" (`L 6, 8, 32, 33`) | confermato |
+| *scornare* "vergognarsi" | *scurnare* rfl. "vergognarsi" (`L 6`), *scornaie!* "vergognati!" (`L ar`), *scornu* "vergogna" (`L 3, g`) | confermato; l'infinito in Rohlfs è *scurnare*, nelle forme accentate *scorna, te scorni* |
+| *cuntare* "parlare" | Rohlfs ha *cuntu* "conto, racconto" (`L 6`) e per "parlare" *faeddare, parlare*: *cuntare* vi è "raccontare" | **uso vivo dell'utente**: a Galatina *cuntare* = parlare. Tienilo |
+| *mena!* "dai, sbrigati / ma dai!" | Rohlfs ha *minare / menare* "gettare, buttare, tirare, percuotere" (`L 3, 6, 8`); l'esclamazione non è registrata | **uso vivo dell'utente**: tienilo come esclamazione |
+
 Forme entrate nelle missioni con la revisione del dialetto (dic 2026), da riusare uguali:
 - **Galatina**: *cchiùi* "più" · *ncora* "ancora" · *noscia* "nostra" · *daveru* "davvero" · *ete* "è" (anche *è*) · *à dittu* "ha detto" · *ànu* "hanno" · *resta* "rimani" · *se rrecorda* · *ncigna* "comincia" · *rria* "arriva" · *egnu* "vengo" · *tegnu cunti* "ho conti" · *tènenu* · *inde* "vende" · *misi* "mesi" · *fatìa* "fatica/lavoro" · *piacìre* "favore" · *crai* "domani" · *osci* "oggi" (Lecce *osçe*) · *stasira* · *sordi* "soldi" · *pisce / pisci / piscaturi* · *rizzi* "ricci" · *oju* "olio" · *meju* "migliore" · *ulie* "olive" · *trappitu* "frantoio" · *menzadia* "mezzogiorno" · *strata* · *mundu* · *crita* "argilla/terracotta" · *capase, cutrubbi, pignate* (vasi) · *sape de mare* "sa di mare" · *se rùmpene* "si rompono" · *va chianu* "vai piano" · *fuscire* "scappare, correre" · *nchiana* "sali" · *intra* "dentro / in" · *fìcera* "fecero" · *restara* "restarono" · *dìcenu* · *sèrvenu* · *nci metti* "ci metti" · *de cchiùi* "in più" · *bònu* "bene" (pagano bene) · *frischi frischi*
 - **Lecce** (Spada, esattori, Lu Scarpone): *te* "di" · *ièu* · *cce criti?* "che credi?" · *ccattatu* · *muerti* · *nc'aggiu fattu* · *pigghia* · *carusi, cquài!* · *crianza* · *me sta dole*
