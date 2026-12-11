@@ -17,4 +17,4 @@ posteriori porta quale santo, statue, busti e rilievi resi a grandi forme. L'isc
 non ne abbiamo il testo verificato.
 
 Portoni, piante in vaso e lanterne del cortile sono modelli CC0 di Poly Haven (Large Castle Door, Potted Plant 01 e 02,
-Street Lamp 02), in `Modelli/props_cc0/`: sono arredo generico, non le porte vere del castello.
+Street Lamp 02; per il cancello sul retro Large Iron Gate), in `Modelli/props_cc0/`: sono arredo generico, non le porte vere del castello.

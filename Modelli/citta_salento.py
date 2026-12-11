@@ -1416,11 +1416,13 @@ def _vano_muro(mat, pts, x0, x1, zt, d0, d1):
 COR_ARREDI = []
 
 
-def _arredo(pid, tris, x, z, d, sx=1.0, sz=None, dy=0.0, parte=None):
-    """prenota un arredo CC0 sul lato corrente: il suo davanti (-y) guarda fuori dal muro (d > 0)."""
+def _arredo(pid, tris, x, z, d, sx=1.0, sz=None, dy=0.0, parte=None, verso=None):
+    """prenota un arredo CC0 sul lato corrente: il suo davanti (-y) guarda fuori dal muro (d > 0); con verso = (a, b)
+    è invece il suo asse +x a puntare lungo (x, d) del lato (ante aperte). parte = pezzo del modello da tenere."""
     X, Y, Z = kit.P(x, z, d + dy * sx)
-    nx, ny = kit.frame[4], kit.frame[5]
-    COR_ARREDI.append((pid, tris, X, Y, Z, math.atan2(nx, -ny), sx, sz or sx, parte))
+    ux, uy, nx, ny = kit.frame[2:6]
+    rot = math.atan2(nx, -ny) if verso is None else math.atan2(uy * verso[0] + ny * verso[1], ux * verso[0] + nx * verso[1])
+    COR_ARREDI.append((pid, tris, X, Y, Z, rot, sx, sz or sx, parte))
 
 
 def _portone_cor(x, hw, h, d=0.0, K="cor_chiara"):
@@ -1636,7 +1638,22 @@ def corigliano_castello():
         box(S, XG - 5.3, XG - 3.5, Z_FONDO - 0.2, z, d_s - 1.7 - 0.32 * (j + 1), d_s - 1.7 - 0.32 * j)
     sol(False)
     box(K, XG - 5.45, XG - 5.3, Z_FONDO, 0.5, d_s - 1.7, d_s)
-    _portone(XG, 1.1, 3.2, d=0.8)
+    _portone_cor(XG, 1.1, 3.2, d=0.8)
+    # cancello sul muro a sud: pilastri con cimasa e palla, muretti ai lati, ante di ferro battuto aperte verso il castello
+    sol(True)
+    for s in (-1, 1):
+        xp = XG + s * 2.2
+        box(C, xp - 0.4, xp + 0.4, 0.09, 3.5, d_m - 0.3, d_m + 0.5)
+        box(K, xp - 0.47, xp + 0.47, 0.09, 0.5, d_m - 0.37, d_m + 0.57)
+        box(K, xp - 0.5, xp + 0.5, 3.5, 3.68, d_m - 0.4, d_m + 0.6)
+        box(K, xp - 0.34, xp + 0.34, 3.68, 3.8, d_m - 0.24, d_m + 0.44)
+        box(S, min(xp + s * 0.4, XG + s * 5.0), max(xp + s * 0.4, XG + s * 5.0), 0.09, 0.95, d_m - 0.45, d_m + 0.5)
+        box(K, min(xp + s * 0.4, XG + s * 5.0), max(xp + s * 0.4, XG + s * 5.0), 0.95, 1.12, d_m - 0.5, d_m + 0.55)
+    sol(False)
+    for s in (-1, 1):
+        ball(K, XG + s * 2.2, 4.08, d_m + 0.1, 0.3, seg=8)
+        _arredo("large_iron_gate", 700, XG + s * 1.74, 0.1, d_m - 0.95, 1.25, parte="left_door" if s < 0 else "right_door",
+                verso=(0, -1) if s < 0 else (0, 1))
 
     # 7. Facciata barocca (1667): sotto resta il muro cinquecentesco, sopra finestre, nicchie con statue, busti, attico
     kit.frame[:] = FA
@@ -1686,7 +1703,9 @@ def corigliano_castello():
     sol(False)
     for s in (-1, 1):
         box(K, min(XE + s * 1.2, XE + s * 1.85), max(XE + s * 1.2, XE + s * 1.85), 0.0, 2.4, 0.35, 0.8)
-        box("legno", XE + s * 1.3 - 0.05, XE + s * 1.3 + 0.05, 0.1, 3.3, -2.9, -0.55)       # battenti aperti
+        # battenti aperti contro i muri dell'androne: le due ante del portone da castello (Poly Haven, CC0)
+        _arredo("large_castle_door", 450, XE + s * 1.27, 0.1, -1.35, 1.5, 1.2, parte="left" if s < 0 else "right",
+                verso=(0, -1) if s < 0 else (0, 1))
         x = XE + s * 2.2
         _finestra(x, 7.1, 8.7, 0.45, d=0.35, cornice=K, buio=BU)
         box(OM, x - 0.5, x + 0.5, 9.75, 11.2, 0.35, 0.39)
@@ -1895,8 +1914,10 @@ def corigliano_castello():
     ob = kit.build("corigliano_castello")
     _collisioni_fine("corigliano_castello_collisioni")
     for pid, tris, X, Y, Z, rot, sx, sz, parte in COR_ARREDI:   # arredi CC0 (Poly Haven): portoni, piante, lanterne
-        if parte == "anta":                              # un'anta sola, tagliata dritta a 2 m
-            me = kit.prop(pid, tris, keep=lambda n: n.endswith("right"), key="castle_door_anta")
+        if parte and parte != "anta":                    # un pezzo solo del modello (ante aperte)
+            me = kit.prop(pid, tris, keep=lambda n, p=parte: p in n, key=pid + "_" + parte)
+        elif parte == "anta":                            # un'anta sola, tagliata dritta a 2 m
+            me = kit.prop(pid, tris, keep=lambda n: "right" in n, key="castle_door_anta")
             if "tagliata" not in me:
                 bm = bmesh.new()
                 bm.from_mesh(me)
