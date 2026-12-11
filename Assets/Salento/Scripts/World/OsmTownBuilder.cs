@@ -272,6 +272,19 @@ namespace Salento.World
                 }
             }
 
+            // parcheggi rimasti senza case attorno (OSM non le ha tutte): case basse affacciate sui lati liberi
+            foreach (var casa in CaseAttornoAiParcheggi(world, data, center, shift, buildingPolys, carreggiate, new System.Random(seed ^ 0x5ca1e)))
+            {
+                var poly2 = casa.ConvertAll(p => new Vector2(p.x, p.z));
+                Vector2 bmin = Vector2.Min(Vector2.Min(poly2[0], poly2[1]), Vector2.Min(poly2[2], poly2[3]));
+                Vector2 bmax = Vector2.Max(Vector2.Max(poly2[0], poly2[1]), Vector2.Max(poly2[2], poly2[3]));
+                buildingPolys.Add((bmin, bmax, poly2));
+                Vector3 cc = (casa[0] + casa[1] + casa[2] + casa[3]) * 0.25f;
+                float hc = (rng.NextDouble() < 0.35 ? 2 : 1) * 3.5f + R() * 0.4f;
+                BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc, hc, false, stili, rng, ZonaDi(town.id), porte);
+                yield return null;
+            }
+
             // la NavMesh dei pedoni usa le piante delle case (prismi bassi), non le facciate dettagliate
             world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
 
@@ -1498,6 +1511,72 @@ namespace Salento.World
         }
 
         /// <summary>only: indici degli edifici da controllare (dalla griglia); null = tutti.</summary>
+        /// <summary>
+        /// Case per i lati dei parcheggi che in OSM non hanno niente attorno: lungo ogni lato libero
+        /// una fila di case di 2-3 campate, profonde 9-11 m, dietro un marciapiede di 2.5 m. Una casa si salta se tocca una via,
+        /// un'altra casa, una piazza, un parco o un parcheggio, il mare o un luogo con il suo modello.
+        /// </summary>
+        static List<List<Vector3>> CaseAttornoAiParcheggi(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
+            List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, Carreggiate vie, System.Random rng)
+        {
+            var case_ = new List<List<Vector3>>();
+            var aree = new List<List<Vector2>>();
+            foreach (var a in data.areas)
+            {
+                var pa = ToPoints(a.points, center, shift);
+                if (pa.Count >= 3) aree.Add(pa.ConvertAll(p => new Vector2(p.x, p.z)));
+            }
+            var nuove = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
+            var vicini = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
+            bool Occupato(Vector2 q)
+            {
+                if (!world.IsOnLand(new Vector3(q.x, 0f, q.y)) || world.IsInsidePoiClearance(q, 2f)) return true;
+                if (vie.Copre(new Vector3(q.x, 0f, q.y), -1)) return true;
+                if (InsideAnyBuilding(q, vicini, 0.5f)) return true;
+                foreach (var a in aree) if (PolygonUtil.Contains(a, q)) return true;
+                return false;
+            }
+            for (int k = 0; k < data.areas.Count; k++)
+            {
+                if (data.areas[k].kind != "parcheggio") continue;
+                var poly = ToPoints(data.areas[k].points, center, shift).ConvertAll(p => new Vector2(p.x, p.z));
+                if (poly.Count < 3) continue;
+                for (int i = 0; i < poly.Count; i++)
+                {
+                    Vector2 a = poly[i], b = poly[(i + 1) % poly.Count];
+                    float len = (b - a).magnitude;
+                    if (len < 9f) continue;
+                    Vector2 d = (b - a) / len, o = new Vector2(d.y, -d.x);
+                    if (PolygonUtil.Contains(poly, (a + b) * 0.5f + o)) o = -o;   // o = verso fuori dal parcheggio
+                    for (float t = 0.5f; ;)
+                    {
+                        float w = rng.NextDouble() < 0.5 ? 7.6f : 11.4f, prof = 9f + (float)rng.NextDouble() * 2f;
+                        if (t + w > len - 0.5f) break;
+                        Vector2 p0 = a + d * t + o * 2.5f, p1 = p0 + d * w, p2 = p1 + o * prof, p3 = p0 + o * prof;
+                        // solo le case vicine a questo posto (a Lecce sono migliaia)
+                        Vector2 mn = Vector2.Min(Vector2.Min(p0, p1), Vector2.Min(p2, p3)) - Vector2.one * 2f;
+                        Vector2 mx = Vector2.Max(Vector2.Max(p0, p1), Vector2.Max(p2, p3)) + Vector2.one * 2f;
+                        vicini.Clear();
+                        foreach (var e in edifici) if (e.max.x > mn.x && e.min.x < mx.x && e.max.y > mn.y && e.min.y < mx.y) vicini.Add(e);
+                        foreach (var e in nuove) if (e.max.x > mn.x && e.min.x < mx.x && e.max.y > mn.y && e.min.y < mx.y) vicini.Add(e);
+                        bool ok = true;
+                        for (float u = 0.4f; u <= w - 0.4f && ok; u += 1.5f)
+                            for (float v = 0f; v <= prof + 1f && ok; v += 1.5f)
+                                if (Occupato(p0 + d * u + o * v)) ok = false;
+                        if (ok)
+                        {
+                            var pianta = new List<Vector2> { p0, p1, p2, p3 };
+                            nuove.Add((Vector2.Min(Vector2.Min(p0, p1), Vector2.Min(p2, p3)), Vector2.Max(Vector2.Max(p0, p1), Vector2.Max(p2, p3)), pianta));
+                            case_.Add(pianta.ConvertAll(p => new Vector3(p.x, 0f, p.y)));
+                            t += w;
+                        }
+                        else t += 2f;   // non ci sta: prova un po' più avanti
+                    }
+                }
+            }
+            return case_;
+        }
+
         /// <summary>
         /// Posti auto 2.5 x 5 m nei parcheggi di OSM: file doppie parallele al lato più lungo, corsia di 6 m fra una coppia
         /// e l'altra, solo dove il posto sta tutto dentro il parcheggio e lontano dalle case. Disegna le strisce bianche.
