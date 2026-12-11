@@ -10,6 +10,7 @@ Uso:
     blender -b Modelli/<id>.blend --python Modelli/citta_salento.py
     blender -b Modelli/<id>.blend --python Tools/blender_landmark.py -- esporta
 """
+import json
 import math
 import os
 import sys
@@ -21,7 +22,8 @@ import kit  # noqa: E402
 from kit import box, prism, wedge, slab, disc, half_disc, arch_band, lathe, cyl, ball, tube  # noqa: E402
 
 
-kit.COLORS["sc_bassa"] = kit.COLORS["sc_alta"] = (0.89, 0.84, 0.74)     # facciata di Santa Croce: sopra ci va la foto vera
+kit.COLORS["sc_bassa"] = kit.COLORS["sc_alta"] = (0.86, 0.81, 0.72)     # facciata di Santa Croce: sopra ci va la foto vera
+kit.COLORS["sc_pietra"] = (0.84, 0.79, 0.70)                            # conci lisci dello stesso colore (texture propria)
 
 # ---- helper riutilizzabili ----------------------------------------------------------
 def column(x, d, z0, h, r0, r1, mat="pietra", seg=10):
@@ -144,62 +146,101 @@ SANTA_CROCE_POLY = [
 ]
 
 
+# misure della foto raddrizzata, le stesse di Tools/modelli/lecce_santa_croce_texture.py
+SC_X0, SC_X1 = -12.1, 11.3
+SC_Z = (0.0, 13.3, 27.9)
+SC_ASSE = -0.32
+SC_TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "textures")
+
+
 def lecce_santa_croce():
-    # 1. Corpo della basilica fedele alla sagoma OSM di Lecce
-    slab("zoccolo", SANTA_CROCE_POLY, 0.0, 1.5)
-    slab("pietra", SANTA_CROCE_POLY, 1.5, 13.6)
+    """Basilica di Santa Croce: corpo sulla sagoma OSM in conci di pietra leccese, facciata a rilievi veri
+    (colonne, trabeazioni, mensole, rosone, fastigio ricalcato sulla foto) con la foto vera solo sulle facce frontali."""
+    with open(os.path.join(SC_TEX, "lecce_sc_profilo.json"), encoding="utf-8") as f:
+        prof = json.load(f)
+    kit.COLORS["sc_pietra"] = tuple(prof["pietra"])
+    kit.TILE["sc_pietra"] = 2.4
+    S, L, U = "sc_pietra", "sc_bassa", "sc_alta"
 
-    # 2. Facciata barocca esattamente sul fronte reale di Via Umberto I
-    half = kit.set_frame((-12.45, -30.13), (11.15, -28.13))  # ~11.84 m
-    W = half
+    # ---- 1. corpo: muri perimetrali, cornicione, parapetto e lastrico delle terrazze --------------------
+    slab(S, poly_offset(SANTA_CROCE_POLY, 0.14), 0.0, 1.3)              # zoccolo appena sporgente
+    slab(S, SANTA_CROCE_POLY, 1.3, 13.6)
+    slab(S, poly_offset(SANTA_CROCE_POLY, 0.32), 12.95, 13.25)          # cornicione a due gole
+    slab(S, poly_offset(SANTA_CROCE_POLY, 0.18), 12.7, 12.95)
+    ring_wall(S, SANTA_CROCE_POLY, poly_offset(SANTA_CROCE_POLY, -0.4), 13.6, 14.35)
+    slab("basolato", poly_offset(SANTA_CROCE_POLY, -0.4), 13.6, 13.68)
 
-    # Navata centrale rialzata + transetto + cupola ottagonale dietro la facciata
-    box("pietra", -5.8, 5.8, 13.4, 20.6, -54.0, -0.6)
-    wedge("pietra", -6.0, 6.0, [(-54.0, 20.6), (-54.0, 22.8), (-0.6, 22.8), (-0.6, 20.6)])
-    # contrafforti laterali sulla navata
-    for sy in (-10.0, -18.0, -26.0, -34.0, -42.0):
+    W = kit.set_frame((-12.45, -30.13), (11.15, -28.13))                # fronte vero su Via Umberto I (~23,7 m)
+
+    def finestra(x, z0, z1, hw, d, mat=S):
+        """Finestrone ad arco con mostra in pietra; d = filo del muro."""
+        box("vetrina", x - hw, x + hw, z0, z1, d - 0.05, d + 0.04)
+        half_disc("vetrina", x, z1, hw, d - 0.05, d + 0.04, seg=8)
+        box(mat, x - hw - 0.24, x - hw, z0 - 0.1, z1, d, d + 0.2)
+        box(mat, x + hw, x + hw + 0.24, z0 - 0.1, z1, d, d + 0.2)
+        box(mat, x - hw - 0.36, x + hw + 0.36, z0 - 0.3, z0 - 0.08, d, d + 0.28)
+        arch_band(mat, x, z1, hw + 0.24, hw + 0.24, 0.24, d, d + 0.2, n=8)
+
+    # navata centrale: muri alti con cornice, finestroni, tetto a due falde basse in lastre
+    NZ = 20.6
+    box(S, -5.8, 5.8, 13.4, NZ, -54.0, -0.6)
+    for s in (-1, 1):
+        x0, x1 = sorted((s * 5.8, s * 6.12))
+        box(S, x0, x1, NZ - 0.55, NZ, -54.0, -0.6)
+        for sy in (-10.0, -18.0, -26.0, -46.0):                         # paraste fra le finestre
+            xa, xb = sorted((s * 5.8, s * 6.05))
+            box(S, xa, xb, 13.6, NZ - 0.55, sy - 0.55, sy + 0.55)
+    wedge("basolato", -6.15, 6.15, [(-54.0, NZ), (-54.0, NZ + 0.1), (-0.6, NZ + 0.1), (-0.6, NZ)])
+    kit.add("basolato", [kit.P(x, z, d) for d in (-54.0, -0.6) for x, z in ((-6.15, NZ + 0.1), (0.0, NZ + 2.1), (6.15, NZ + 0.1))],
+            [[0, 1, 4, 3], [1, 2, 5, 4], [0, 2, 1], [3, 4, 5]])
+    for dc in (-6.0, -14.0, -22.0, -50.0):
         for s in (-1, 1):
-            box("pietra", s * 5.8, s * 7.2, 13.4, 18.2, sy - 0.7, sy + 0.7)
-            box("pietra", s * 3.8, s * 5.85, 15.8, 18.6, sy - 1.2, sy + 1.2)
-    # tamburo e cupola sopra l'incrocio del transetto
-    cyl("pietra", 0.0, -38.0, 20.5, 25.4, 5.6, 5.6, seg=8)
+            a, b = kit.P(s * 5.8, 0, dc - 1.0), kit.P(s * 5.8, 0, dc + 1.0)
+            vecchio = list(kit.frame)
+            kit.set_frame((a[0], a[1]), (b[0], b[1])) if s < 0 else kit.set_frame((b[0], b[1]), (a[0], a[1]))
+            finestra(0.0, 15.3, 17.6, 0.7, 0.0)
+            kit.frame[:] = vecchio
+
+    # transetto alto quanto la navata, con testate a timpano e oculo
+    box(S, -13.8, 9.2, 13.4, 19.6, -41.5, -30.5)
+    for x0, x1 in ((-14.1, -13.8), (9.2, 9.5)):
+        box(S, x0, x1, 19.05, 19.6, -41.8, -30.2)
+    wedge("basolato", -14.1, 9.5, [(-41.8, 19.6), (-36.0, 21.7), (-30.2, 19.6)])
+    # tamburo ottagonale con finestre e paraste, cupola emisferica, lanterna
+    DX, DD, R = 0.0, -36.0, 5.6
+    cyl(S, DX, DD, 19.4, 25.2, R, R, seg=16)
+    lathe(S, DX, DD, 25.2, [(0.0, R), (0.15, R + 0.3), (0.5, R + 0.35), (0.5, R - 0.1)], seg=16)
     for k in range(8):
-        a = k * math.pi / 4
-        cx, cd = 5.45 * math.cos(a), -38.0 + 5.45 * math.sin(a)
-        cyl("pietra", cx, cd, 20.6, 25.4, 0.36, 0.34, seg=6)
-    lathe("pietra", 0.0, -38.0, 25.4, [
-        (0.0, 5.85), (0.35, 5.65), (1.8, 5.15), (3.4, 3.95), (4.7, 2.25), (5.4, 1.05),
-    ], seg=12)
-    cyl("pietra", 0.0, -38.0, 30.7, 33.4, 1.15, 1.10, seg=8)
-    lathe("pietra", 0.0, -38.0, 33.4, [(0.0, 1.28), (1.1, 0.25), (1.5, 0.05)], seg=8)
+        a = k * math.pi / 4 + math.pi / 8
+        ca, sa = math.cos(a), math.sin(a)
+        px, pd = DX + (R + 0.02) * ca, DD + (R + 0.02) * sa
+        tx, td = -sa, ca
+        for w, z0, z1, mat, o in ((0.62, 21.4, 24.2, "vetrina", 0.0), (0.86, 21.15, 21.4, S, 0.1), (0.86, 24.2, 24.5, S, 0.1)):
+            kit.add(mat, [kit.P(px + tx * e * w + ca * f, z, pd + td * e * w + sa * f) for f in (-0.3, o + 0.05) for z in (z0, z1)
+                          for e in (-1, 1)], [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]])
+        a2 = k * math.pi / 4
+        cyl(S, DX + (R + 0.05) * math.cos(a2), DD + (R + 0.05) * math.sin(a2), 19.6, 25.2, 0.34, 0.32, seg=6)
+    lathe(S, DX, DD, 25.7, [(0.0, 5.45), (0.9, 5.3), (2.0, 4.85), (3.1, 4.05), (4.1, 2.95), (4.8, 1.8), (5.15, 1.0)], seg=16)
+    cyl(S, DX, DD, 30.8, 32.9, 1.0, 0.95, seg=8)
+    lathe(S, DX, DD, 32.9, [(0.0, 1.2), (0.12, 1.2), (0.9, 0.5), (1.3, 0.12), (1.75, 0.04)], seg=8)
+    for k in range(8):
+        a = k * math.pi / 4 + math.pi / 8
+        box("vetrina", DX + 1.0 * math.cos(a) - 0.16, DX + 1.0 * math.cos(a) + 0.16, 31.1, 32.5,
+            DD + 1.0 * math.sin(a) - 0.16, DD + 1.0 * math.sin(a) + 0.16)
 
-    # transetto alto quanto la navata, con il suo timpano
-    box("pietra", -13.8, 9.2, 13.4, 19.6, -41.5, -30.5)
-    wedge("pietra", -14.0, 9.4, [(-41.5, 19.6), (-36.0, 21.6), (-30.5, 19.6)])
-    # finestre alte della navata (cleristorio), fra un contrafforte e l'altro
-    for dc in (-6.0, -14.0, -22.0, -46.0):
-        for s in (-1, 1):
-            box("statua", s * 5.8, s * 5.86, 15.1, 18.9, dc - 1.05, dc + 1.05)
-            box("vetrina", s * 5.8, s * 5.94, 15.4, 18.6, dc - 0.75, dc + 0.75)
-
-    # fianchi sulle due vie laterali: zoccolo, lesene, finestroni ad arco e cornicione
+    # fianchi sulle due vie laterali: paraste e finestroni ad arco
     for a, b in (((9.65, -18.43), (7.85, 2.37)), ((-11.55, 0.47), (-9.95, -18.63))):
         hl = kit.set_frame(a, b)
-        box("zoccolo", -hl, hl, 0.0, 1.6, 0.0, 0.12)
-        box("pietra", -hl, hl, 12.9, 13.6, 0.0, 0.45)
-        box("pietra", -hl, hl, 13.6, 14.3, -0.25, 0.1)
         n = 4
         for k in range(n + 1):
-            lx = -hl + 0.5 + k * (2 * hl - 1.0) / n
-            box("pietra", lx - 0.45, lx + 0.45, 1.6, 12.9, 0.0, 0.3)
+            lx = -hl + 0.55 + k * (2 * hl - 1.1) / n
+            box(S, lx - 0.5, lx + 0.5, 1.3, 12.7, 0.0, 0.22)
         for k in range(n):
-            wx = -hl + 0.5 + (k + 0.5) * (2 * hl - 1.0) / n
-            window_frame(wx, 6.2, 9.6, 0.8, 0.0, shutter_mat="vetrina", arched=True)
+            finestra(-hl + 0.55 + (k + 0.5) * (2 * hl - 1.1) / n, 6.6, 9.4, 0.8, 0.0)
 
-    # ---- facciata: rilievi con sopra la foto vera raddrizzata (Tools/modelli/lecce_santa_croce_texture.py) ----
+    # ---- 2. facciata ---------------------------------------------------------------------------------
     W = kit.set_frame((-12.45, -30.13), (11.15, -28.13))
     ZB = 0.75                                  # piano in cima alla gradinata: lo zero delle misure prese sulla foto
-    L, U = "sc_bassa", "sc_alta"               # ordine inferiore (fino alla balaustra) e ordine superiore
     fx = lambda x: (x - SC_X0) / (SC_X1 - SC_X0) * 2 * W - W      # noqa: E731  (x misurata sulla foto -> x del modello)
 
     def fbox(mat, x0, x1, z0, z1, d0, d1):
@@ -208,35 +249,44 @@ def lecce_santa_croce():
     def fprism(mat, pts, d0, d1):
         prism(mat, [(fx(x), z + ZB) for x, z in pts], d0, d1)
 
-    # gradinata di cinque alzate
-    for k in range(5):
+    def fwedge(mat, x0, x1, profilo):
+        wedge(mat, fx(x0), fx(x1), [(d, z + ZB) for d, z in profilo])
+
+    for k in range(5):                         # gradinata di cinque alzate
         box("basolato", -W - 0.4, W + 0.4, k * 0.15, (k + 1) * 0.15, 0.0, 3.6 - k * 0.45)
 
-    # ordine inferiore: parete, sei colonne lisce su plinto, trabeazione con risalti
-    box(L, -W, W, ZB, ZB + 11.9, -0.6, 0.25)
+    # ordine inferiore: parete, sei colonne lisce su plinto con la loro parasta, trabeazione con risalti
+    box(L, -W, W, ZB, ZB + 12.2, -0.6, 0.25)
     for cx in (-11.1, -8.4, -4.4, 3.75, 7.75, 10.5):
+        fbox(S, cx - 0.6, cx + 0.6, 0.0, 8.1, 0.25, 0.42)             # parasta dietro la colonna (nella foto è nascosta)
         fbox(L, cx - 0.72, cx + 0.72, 0.0, 0.85, 0.25, 1.55)
-        column(fx(cx), 0.9, ZB + 0.85, 7.25, 0.46, 0.40, mat=L, seg=10)
-        fbox(L, cx - 0.78, cx + 0.78, 8.1, 10.3, 0.25, 1.6)          # risalto della trabeazione sopra la colonna
-    fbox(L, SC_X0, SC_X1, 8.1, 9.9, 0.25, 0.75)                        # architrave e fregio scolpito
-    box(L, -W - 0.2, W + 0.2, ZB + 9.9, ZB + 10.3, 0.25, 1.35)        # cornice
-    # i 13 telamoni e animali che reggono la balconata
+        column(fx(cx), 0.9, ZB + 0.85, 7.25, 0.46, 0.40, mat=L, seg=12)
+        fbox(L, cx - 0.72, cx + 0.72, 8.1, 9.9, 0.25, 1.5)            # risalto di architrave e fregio sopra la colonna
+        fbox(L, cx - 0.9, cx + 0.9, 9.9, 10.34, 0.25, 1.75)            # e della cornice
+    fbox(L, SC_X0, SC_X1, 8.1, 8.5, 0.25, 0.7)                         # architrave
+    fbox(L, SC_X0, SC_X1, 8.5, 9.5, 0.25, 0.6)                         # fregio scolpito
+    fbox(L, SC_X0, SC_X1, 9.5, 9.9, 0.25, 0.85)
+    box(L, -W - 0.15, W + 0.15, ZB + 9.9, ZB + 10.3, 0.25, 1.3)       # cornice
+    # i 13 telamoni e animali: mensoloni sagomati che reggono la balconata
     for k in range(13):
         tx = -11.5 + k * (22.1 / 12.0)
-        fbox(L, tx - 0.32, tx + 0.32, 10.35, 11.9, 0.25, 1.5)
-    box(L, -W - 0.25, W + 0.25, ZB + 11.9, ZB + 12.15, 0.25, 1.75)    # piano della balconata
-    box(L, -W - 0.2, W + 0.2, ZB + 12.15, ZB + 13.3, 1.45, 1.68)      # balaustra
+        fwedge(L, tx - 0.34, tx + 0.34, [(0.25, 10.3), (0.95, 10.3), (1.2, 10.6), (1.5, 11.3), (1.6, 11.9), (0.25, 11.9)])
+    box(L, -W - 0.2, W + 0.2, ZB + 11.9, ZB + 12.15, 0.25, 1.8)       # piano della balconata
+    box(L, -W - 0.15, W + 0.15, ZB + 12.15, ZB + 13.3, 1.5, 1.7)      # balaustra traforata
+    box(S, -W - 0.2, W + 0.2, ZB + 13.3, ZB + 13.42, 1.42, 1.78)      # corrimano
 
-    # portale maggiore: colonne binate su piedistalli, trabeazione e stemma; il portone resta incassato
+    # portale maggiore: colonne binate su piedistalli, trabeazione spezzata e stemma; il portone resta incassato
     fbox(L, -3.5, -1.25, 0.0, 7.3, 0.25, 0.7)
     fbox(L, 1.0, 3.0, 0.0, 7.3, 0.25, 0.7)
     fbox(L, -1.25, 1.0, 4.9, 7.3, 0.25, 0.7)
     for x0, x1 in ((-3.5, -1.85), (0.95, 2.7)):
         fbox(L, x0, x1, 0.0, 1.3, 0.7, 1.4)
-        fbox(L, x0, x1, 6.0, 7.2, 0.25, 1.45)
+        fbox(S, x0 + 0.1, x1 - 0.1, 1.3, 6.0, 0.7, 0.82)
+        fbox(L, x0, x1, 6.0, 6.9, 0.25, 1.4)
+        fbox(L, x0 - 0.12, x1 + 0.12, 6.9, 7.2, 0.25, 1.55)
     for cx in (-3.05, -2.25, 1.38, 2.25):
-        column(fx(cx), 1.05, ZB + 1.3, 4.7, 0.21, 0.19, mat=L, seg=8)
-    fbox(L, -0.9, 0.45, 7.2, 8.4, 0.25, 0.65)
+        column(fx(cx), 1.08, ZB + 1.3, 4.7, 0.21, 0.19, mat=L, seg=8)
+    fbox(L, -0.9, 0.45, 7.2, 8.6, 0.25, 0.7)                           # stemma
     # portali laterali con la loro edicola
     for x0, xa, xb, x1 in ((-7.4, -6.7, -5.6, -5.1), (4.7, 5.3, 6.6, 7.25)):
         fbox(L, x0, xa, 0.0, 4.1, 0.25, 0.55)
@@ -245,65 +295,88 @@ def lecce_santa_croce():
         fbox(L, x0 - 0.15, x1 + 0.15, 4.1, 4.5, 0.25, 0.8)
     # cornici dei quattro oculi
     for ox, oz, r in ((-5.8, 5.95, 1.2), (5.9, 5.95, 1.2), (-9.25, 5.3, 0.8), (9.05, 5.3, 0.8)):
-        arch_band(L, fx(ox), oz + ZB, r, r, r * 0.38, 0.25, 0.45, n=12, t0=0.0, t1=2 * math.pi)
+        arch_band(L, fx(ox), oz + ZB, r, r, r * 0.38, 0.25, 0.5, n=14, t0=0.0, t1=2 * math.pi)
 
-    # ordine superiore: parete, quattro colonne, trabeazione
-    fbox(U, -8.9, 8.25, 13.3, 20.9, -0.6, 0.25)
+    # ordine superiore: parete, quattro colonne con parasta, trabeazione con risalti
+    fbox(U, -8.9, 8.25, 12.1, 20.9, -0.6, 0.25)
     for cx in (-8.2, -4.3, 3.7, 7.55):
+        fbox(S, cx - 0.48, cx + 0.48, 13.3, 20.0, 0.25, 0.38)
         fbox(U, cx - 0.55, cx + 0.55, 13.3, 14.3, 0.25, 1.15)
-        column(fx(cx), 0.75, ZB + 14.3, 5.7, 0.38, 0.33, mat=U, seg=10)
-        fbox(U, cx - 0.62, cx + 0.62, 20.0, 22.0, 0.25, 1.25)
-    fbox(U, -9.2, 8.6, 20.0, 21.3, 0.25, 0.6)
+        column(fx(cx), 0.75, ZB + 14.3, 5.7, 0.38, 0.33, mat=U, seg=12)
+        fbox(U, cx - 0.58, cx + 0.58, 20.0, 21.3, 0.25, 1.2)
+        fbox(U, cx - 0.75, cx + 0.75, 21.3, 22.05, 0.25, 1.45)
+    fbox(U, -9.1, 8.5, 20.0, 20.4, 0.25, 0.62)
+    fbox(U, -9.1, 8.5, 20.4, 21.3, 0.25, 0.55)
     fbox(U, -9.45, 8.9, 21.3, 22.0, -0.6, 1.0)
-    # grande rosone: due ghirlande in rilievo attorno al vetro
+    # grande rosone: ghirlande concentriche in rilievo, il vetro resta in fondo
     rx, rz = fx(0.05), 16.0 + ZB
-    arch_band(U, rx, rz, 2.95, 2.95, 0.75, 0.25, 0.75, n=20, t0=0.0, t1=2 * math.pi)
-    arch_band(U, rx, rz, 2.05, 2.05, 0.42, 0.25, 0.55, n=20, t0=0.0, t1=2 * math.pi)
-    # nicchie con i santi (Benedetto e Celestino V): mensola e timpano
+    arch_band(U, rx, rz, 3.0, 3.0, 0.5, 0.25, 0.85, n=24, t0=0.0, t1=2 * math.pi)
+    arch_band(U, rx, rz, 2.5, 2.5, 0.42, 0.25, 0.68, n=24, t0=0.0, t1=2 * math.pi)
+    arch_band(U, rx, rz, 2.08, 2.08, 0.45, 0.25, 0.52, n=24, t0=0.0, t1=2 * math.pi)
+    # nicchie con i santi (Benedetto e Celestino V): mensola, stipiti e timpano
     for nx in (-6.0, 5.75):
-        fbox(U, nx - 1.15, nx + 1.15, 13.3, 13.9, 0.25, 0.7)
-        fbox(U, nx - 1.2, nx + 1.2, 17.6, 18.0, 0.25, 0.7)
-        fprism(U, [(nx - 1.2, 18.0), (nx + 1.2, 18.0), (nx, 18.8)], 0.25, 0.7)
-    # statue sulle volute ai lati (Fede e Fortezza) con il raccordo all'ordine superiore
-    fprism(U, [(-10.9, 13.3), (-8.9, 13.3), (-8.9, 18.9), (-9.5, 18.3), (-9.4, 17.6), (-9.6, 17.7), (-10.3, 17.6),
-               (-10.6, 16.0), (-10.9, 14.5)], -0.3, 0.45)
-    fprism(U, [(8.25, 13.3), (10.8, 13.3), (10.7, 14.5), (10.4, 16.0), (10.1, 17.6), (9.4, 17.7), (9.2, 17.6),
-               (9.0, 18.3), (8.25, 18.9)], -0.3, 0.45)
-    # fastigio: edicola centrale con lo stemma e due frontoni curvi ai lati
-    fprism(U, [(-2.05, 22.0), (2.1, 22.0), (2.1, 25.3), (2.35, 25.4), (2.3, 25.9), (0.9, 26.1), (0.75, 27.0),
-               (0.05, 27.75), (-0.6, 27.0), (-0.8, 26.1), (-2.3, 25.9), (-2.35, 25.4), (-2.05, 25.3)], -0.3, 0.5)
-    fprism(U, [(-6.0, 22.0), (-2.25, 22.0), (-2.3, 23.3), (-2.6, 24.3), (-3.4, 24.7), (-4.6, 24.6), (-5.5, 23.9),
-               (-6.0, 23.0)], -0.3, 0.4)
-    fprism(U, [(2.4, 22.0), (6.0, 22.0), (6.0, 23.0), (5.5, 23.9), (4.6, 24.6), (3.4, 24.7), (2.6, 24.3),
-               (2.45, 23.3)], -0.3, 0.4)
-    for x0, x1, zt in ((-7.0, -6.3, 22.7), (6.3, 7.0, 22.7), (-9.3, -8.3, 22.5), (7.7, 8.7, 22.5)):
-        fbox(U, x0, x1, 22.0, zt, -0.2, 0.5)
+        fbox(U, nx - 1.15, nx + 1.15, 13.3, 13.9, 0.25, 0.75)
+        for s in (-1, 1):
+            x0, x1 = sorted((nx + s * 0.85, nx + s * 1.2))
+            fbox(U, x0, x1, 13.9, 17.6, 0.25, 0.5)
+        fbox(U, nx - 1.25, nx + 1.25, 17.6, 18.0, 0.25, 0.75)
+        fprism(U, [(nx - 1.25, 18.0), (nx + 1.25, 18.0), (nx, 18.85)], 0.25, 0.7)
+
+    # statue sulle volute ai lati (Fede e Fortezza): contorni ricalcati sul cielo della foto, a specchio a sinistra
+    for sp in (False, True):
+        mx = (lambda x: 2 * SC_ASSE - x) if sp else (lambda x: x)      # noqa: E731
+        fprism(U, [(mx(8.2), 19.7)] + [(mx(x), z) for x, z in prof["voluta"]] + [(mx(8.2), 15.0)], -0.25, 0.4)
+        fprism(U, [(mx(8.2), 15.0)] + [(mx(x), z) for x, z in prof["piede"]] + [(mx(8.2), 13.3)], -0.25, 0.75)
+        fprism(U, [(mx(x), z) for x, z in prof["statua"]], 0.05, 0.6)
+
+    # fastigio: sagoma ricalcata sul cielo della foto; l'edicola con lo stemma sporge un po' più dei frontoni curvi
+    pezzo = []
+    for x, z in prof["fastigio"] + [(99.0, 22.0)]:
+        if z > 22.03:
+            pezzo.append((x, z))
+        elif pezzo:
+            centrale = -2.6 < sum(p[0] for p in pezzo) / len(pezzo) < 2.6
+            fprism(U, [(pezzo[0][0] - 0.05, 21.9)] + pezzo + [(pezzo[-1][0] + 0.05, 21.9)], -0.35, 0.6 if centrale else 0.42)
+            pezzo = []
 
     ob = kit.build("lecce_santa_croce")
     _foto_facciata(ob, W, ZB)
 
 
-# misure della foto raddrizzata, le stesse di Tools/modelli/lecce_santa_croce_texture.py
-SC_X0, SC_X1 = -12.1, 11.3
-SC_Z = (0.0, 13.3, 27.9)
-
-
 def _foto_facciata(ob, W, ZB):
-    """Stende la foto vera sui pezzi della facciata: proiezione piana lungo il fronte, una texture per ordine."""
-    cx, cy, ux, uy = kit.frame[0], kit.frame[1], kit.frame[2], kit.frame[3]
+    """La foto vera va solo sulle facce che guardano avanti (proiezione piana, una texture per ordine);
+    fianchi, sopra e retro dei rilievi diventano pietra liscia, così la foto non si 'spalma' di lato."""
+    cx, cy, ux, uy, nx, ny = kit.frame
     me = ob.data
     uv = me.uv_layers["UVMap"].data
-    cartella = os.path.join(os.path.dirname(os.path.abspath(__file__)), "textures")
+
+    def immagine(nome, file):
+        m = me.materials[me.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = bpy.data.images.load(os.path.join(SC_TEX, file), check_existing=True)
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+        return nodo
+
+    immagine("sc_pietra", "lecce_sc_pietra.png")
+    pietra, tile = me.materials.find("sc_pietra"), kit.TILE["sc_pietra"]
     for nome, file, z0, z1 in (("sc_bassa", "lecce_sc_facciata_bassa.png", SC_Z[0], SC_Z[1]),
                                ("sc_alta", "lecce_sc_facciata_alta.png", SC_Z[1], SC_Z[2])):
+        immagine(nome, file).extension = "EXTEND"
         mi = me.materials.find(nome)
-        m = me.materials[mi]
-        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
-        nodo.image = bpy.data.images.load(os.path.join(cartella, file), check_existing=True)
-        nodo.extension = "EXTEND"
-        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
         for p in me.polygons:
             if p.material_index != mi:
+                continue
+            n = p.normal
+            if n.x * nx + n.y * ny < 0.3:                      # non guarda avanti: pietra liscia, UV in metri
+                p.material_index = pietra
+                for li in p.loop_indices:
+                    co = me.vertices[me.loops[li].vertex_index].co
+                    if abs(n.z) >= abs(n.x) and abs(n.z) >= abs(n.y):
+                        uv[li].uv = (co.x / tile, co.y / tile)
+                    elif abs(n.x) >= abs(n.y):
+                        uv[li].uv = (co.y / tile, co.z / tile)
+                    else:
+                        uv[li].uv = (co.x / tile, co.z / tile)
                 continue
             for li in p.loop_indices:
                 co = me.vertices[me.loops[li].vertex_index].co
