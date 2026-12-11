@@ -579,8 +579,12 @@ namespace Salento.World
                                     if (lu1 < uFine) mbUp.QuadUV(lb + y0, lb + y1, cb + y1, cb + y0, lu1, uFine, v0, v0 + 0.25f);
                                     var scalaL = new Vector3((lb - la).magnitude / 7.6f, floorUp / 4.3f, 1f);
                                     Vector3 pl = (la + lb) * 0.5f + y0;
-                                    lib.AddInstanced($"loggia_{loggia}_vano", pl, kitYaw, scalaL, 900f, true);
-                                    lib.AddInstanced($"loggia_{loggia}", pl, kitYaw, scalaL, KitDistance, true);
+                                    // la pietra della loggia prende il colore del muro della casa (un po' più scura nelle cornici)
+                                    var muro = corrente.Muro;
+                                    System.Func<Material, Material> tinta = m => m.name == "prop_loggia_pietra" ? mats.Get("loggia_" + corrente.Id, muro)
+                                        : m.name == "prop_loggia_pietra_scura" ? mats.Get("loggia_sc_" + corrente.Id, muro * 0.86f) : m;
+                                    lib.AddInstanced($"loggia_{loggia}_vano", pl, kitYaw, scalaL, 900f, true, tinta);
+                                    lib.AddInstanced($"loggia_{loggia}", pl, kitYaw, scalaL, KitDistance, true, tinta);
                                 }
                                 if (corrente.Su != null && fascia < corrente.Su.Length)
                                     PosaKit(lib, corrente.Su[fascia], ca, cb, kitOut, kitYaw, uOff, g * 0.5f, y0.y, floorUp,
@@ -593,6 +597,9 @@ namespace Salento.World
                             cPlain.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, 0f, clen * 0.25f, 0f, upperH * 0.25f);
                         }
                     }
+                    // parapetto del terrazzo ("pàramu") sopra questa casa, col suo intonaco
+                    props.Get(corrente.Plain).QuadUV(ca + Vector3.up * (height + 0.04f), ca + Vector3.up * (height + 0.59f),
+                        cb + Vector3.up * (height + 0.59f), cb + Vector3.up * (height + 0.04f), 0f, clen * 0.25f, 0f, 0.55f * 0.25f);
                 } while (fatte < baysTot);
 
                 Vector3 dir = edge / len;
@@ -679,9 +686,8 @@ namespace Salento.World
                 }
             }
 
-            // cornicione aggettante in pietra leccese + parapetto del terrazzo ("pàramu")
+            // cornicione aggettante in pietra leccese (il parapetto sopra lo fa ogni casa col suo intonaco)
             ExtrudeCornice(mbStone, footprint, height - 0.16f, 0.22f, 0.20f);
-            Extrude(props.Get(stile.Plain), footprint, 0.55f, false, height + 0.04f);
 
             // sul terrazzo: cisterna dell'acqua, antenna TV, pannello solare (punti a caso dentro la sagoma)
             Vector3 RoofSpot()

@@ -1227,6 +1227,9 @@ def varianti():
     pannelli_edicole()
     json.dump({"stili": stili}, open(os.path.join(OUT, "..", "facciate.json"), "w", encoding="utf-8"), indent=0)
     json.dump(KIT, open(os.path.join(HERE, "modelli", "kit_facciate.json"), "w", encoding="utf-8"), indent=1)
+    # colore vero del muro di ogni stile (intonaco liscio e logge della stessa casa si tingono così)
+    import runpy
+    runpy.run_path(os.path.join(HERE, "tinte_facciate.py"))["aggiorna"]()
     print(f"Varianti facciate: {len(stili)} stili, {len(KIT)} pezzi del kit")
 
 

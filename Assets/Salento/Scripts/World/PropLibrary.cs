@@ -115,12 +115,14 @@ namespace Salento.World
         public bool Has(string name) => m_props.ContainsKey(name);
 
         /// <summary>Copia disegnata in instancing (una mesh per materiale), senza collider, con scala anche non uniforme.</summary>
-        public void AddInstanced(string name, Vector3 pos, float yawDeg, Vector3 scale, float drawDistance, bool ombre = true)
+        /// <param name="tinta">se c'è, cambia i materiali di questa copia (es. la pietra delle logge sul colore della casa)</param>
+        public void AddInstanced(string name, Vector3 pos, float yawDeg, Vector3 scale, float drawDistance, bool ombre = true,
+            Func<Material, Material> tinta = null)
         {
             if (!m_props.TryGetValue(name, out var parts)) return;
             if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
             var trs = Matrix4x4.TRS(pos, Quaternion.Euler(0, yawDeg, 0), scale);
-            foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, mat, trs, drawDistance, ombre);
+            foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, tinta != null ? tinta(mat) : mat, trs, drawDistance, ombre);
         }
 
         /// <summary>Tutte le varianti con questo prefisso (es. "ulivo_" → ulivo_1..4).</summary>
