@@ -1995,6 +1995,80 @@ def melpignano_convento():
     box(K, -1.45, 1.45, 11.0, 11.3, 0.0, 0.36)
     box(K, -1.45, 1.45, 14.1, 14.45, 0.0, 0.3)
     ball("statua", 0.0, 14.85, 0.15, 0.2, seg=6)
+    # dettagli della facciata: scanalature e capitelli delle colonne, lesene, dentelli, conchiglie, cherubini
+    for xc in (-7.45, -3.7, 3.7, 7.45):
+        for i in range(9):                               # scanalature sul fusto alto
+            a = math.pi * (i + 0.5) / 9
+            xr, dr = 0.385 * math.cos(a), 0.385 * math.sin(a)
+            box(K, xc + xr - 0.035, xc + xr + 0.035, 4.05, 6.85, 0.3 + dr - 0.02, 0.3 + dr + 0.03)
+        for i in range(5):                               # fascia ornata sul terzo basso
+            a = math.pi * (i + 0.5) / 5
+            ball(K, xc + 0.43 * math.cos(a), 3.05, 0.3 + 0.43 * math.sin(a), 0.085, seg=5)
+            ball(K, xc + 0.43 * math.cos(a), 2.6, 0.3 + 0.43 * math.sin(a), 0.06, seg=5)
+        lathe(K, xc, 0.3, 7.0, [(0.0, 0.4), (0.2, 0.52), (0.24, 0.44), (0.42, 0.6), (0.5, 0.6)], seg=10)   # capitello a due giri
+        for s in (-1, 1):
+            ball(K, xc + s * 0.5, 7.36, 0.72, 0.11, seg=6)
+            box(C, xc + s * 0.76 - 0.14, xc + s * 0.76 + 0.14, 2.05, 7.5, 0.0, 0.14)       # lesene ai lati della colonna
+            box(K, xc + s * 0.76 - 0.17, xc + s * 0.76 + 0.17, 7.1, 7.5, 0.0, 0.2)
+            box(K, xc + s * 0.76 - 0.17, xc + s * 0.76 + 0.17, 2.05, 2.3, 0.0, 0.2)
+        box(K, xc - 0.42, xc + 0.42, 0.45, 1.55, 0.62, 0.66)                               # specchiatura del piedistallo
+        box(Y, xc - 0.32, xc + 0.32, 0.55, 1.45, 0.66, 0.68)
+        ball("statua", xc, 8.05, 0.72, 0.14, seg=6)                                        # testa di cherubino sul risalto
+        for s in (-1, 1):
+            prism("statua", [(xc + s * 0.1, 8.0), (xc + s * 0.42, 8.2), (xc + s * 0.38, 7.95)][::s], 0.7, 0.74)
+    for j in range(int(2 * HW / 0.3)):
+        x = -HW + 0.08 + j * 0.3
+        if min(abs(x + 0.07 - c) for c in (-7.45, -3.7, 3.7, 7.45)) > 0.85:
+            box(K, x, x + 0.15, 8.17, 8.3, 0.14, 0.3)                                      # dentelli
+    for j in range(27):
+        x = -HW + 0.3 + (j + 0.5) * (2 * HW - 0.6) / 27
+        if min(abs(x - c) for c in (-7.45, -3.7, 3.7, 7.45)) > 0.8:
+            ball(K, x, 8.05, 0.15, 0.06, seg=5)                                            # bottoni tra i girali
+    for j in range(int(10.3 / 0.3)):
+        box(K, -5.1 + j * 0.3, -4.95 + j * 0.3, 15.83, 15.95, 0.04, 0.2)
+    for xn in (-5.6, 5.6):
+        for j in range(1, 8):                            # conchiglia della nicchia
+            t = math.pi * j / 8
+            tube(K, (xn, 5.3, 0.04), (xn + 0.52 * math.cos(t), 5.3 + 0.52 * math.sin(t), 0.04), 0.025, seg=4)
+        ball(K, xn, 5.3, 0.05, 0.09, seg=5)
+        for s in (-1, 1):
+            lathe(K, xn + s * 0.95, 0.14, 3.4, [(0.0, 0.1), (0.08, 0.1), (0.1, 0.07), (1.75, 0.06), (1.8, 0.1), (1.92, 0.11)], seg=6)
+            box(K, xn + s * 0.95 - 0.13, xn + s * 0.95 + 0.13, 5.32, 6.05, 0.0, 0.2)
+            box(K, xn + s * 0.95 - 0.14, xn + s * 0.95 + 0.14, 3.18, 3.4, 0.0, 0.3)
+            kit.spiral(K, xn + s * 0.5, 2.95, 0.17, 0.0, 0.2, s=s, turns=1.1, t=0.06)
+            arch_band(K, xn + s * 0.55, 6.2, 0.55, 0.42, 0.1, 0.0, 0.18, 5, 0.0 if s > 0 else math.pi - 1.9, 1.9 if s > 0 else math.pi)
+        box(K, xn - 1.12, xn + 1.12, 6.05, 6.2, 0.0, 0.26)
+        lathe(K, xn, 0.12, 6.2, [(0.0, 0.14), (0.1, 0.18), (0.3, 0.2), (0.45, 0.1), (0.55, 0.13), (0.7, 0.05)], seg=6)
+        box(K, xn - 0.45, xn + 0.45, 2.52, 2.62, 0.0, 0.08)
+    # portale: anelli delle colonne, frontone curvo spezzato, cherubino, paracarri ai lati dei gradini
+    for s in (-1, 1):
+        for xk in (1.55, 2.05):
+            for z in (2.75, 3.25, 3.75):
+                lathe(K, s * xk, 0.42, z, [(0.0, 0.14), (0.04, 0.18), (0.08, 0.14)], seg=8)
+        arch_band(K, s * 1.5, 4.95, 1.05, 0.8, 0.16, 0.25, 0.6, 6, 0.0 if s > 0 else math.pi - 2.0, 2.0 if s > 0 else math.pi)
+        for i in range(3):
+            ball(K, s * (2.3 - i * 0.45), 5.25 + i * 0.22, 0.45, 0.09, seg=5)
+        lathe(Y, s * 3.1, 2.3, 0.09, [(0.0, 0.2), (0.5, 0.17), (0.56, 0.21), (0.7, 0.14), (0.78, 0.02)], seg=8)
+        box(K, s * 0.5 - 0.5, s * 0.5 + 0.5, 4.32, 4.4, 0.0, 0.3)
+    ball("statua", 0.0, 4.53, 0.88, 0.13, seg=6)
+    box(LE, -0.04, 0.04, 0.34, 4.08, 0.2, 0.27)          # battuta delle ante
+    for s in (-1, 1):
+        ball("ferro", s * 0.14, 2.0, 0.26, 0.05, seg=5)
+    # finestrone: colonnine su mensole, frontone curvo spezzato, busti di cherubini; cornici delle aperture delle ali
+    for s in (-1, 1):
+        lathe(K, s * 1.3, 0.2, 11.3, [(0.0, 0.11), (0.1, 0.11), (0.12, 0.08), (2.6, 0.07), (2.65, 0.11), (2.8, 0.12)], seg=6)
+        prism(K, [(s * 1.18, 11.0), (s * 1.42, 11.0), (s * 1.3, 10.55)][::s], 0.0, 0.3)
+        arch_band(K, s * 0.75, 14.45, 0.75, 0.62, 0.14, 0.0, 0.3, 5, 0.0 if s > 0 else math.pi - 1.9, 1.9 if s > 0 else math.pi)
+        ball("statua", s * 1.75, 12.7, 0.12, 0.17, seg=6)
+        kit.spiral(K, s * 5.42, 13.2, 0.26, -0.1, 0.05, s=s, turns=1.2, t=0.09)
+        for xp in (3.5, 4.75):
+            ball(K, s * xp - 0.36, 15.08, 0.26, 0.08, seg=5)
+            ball(K, s * xp + 0.36, 15.08, 0.26, 0.08, seg=5)
+    for s in (-0.5, 0.5):
+        ball("statua", s, 15.02, 0.2, 0.13, seg=6)
+    for (x0, x1, z0, z1) in ((6.45, 7.05, 9.5, 10.7), (-7.1, -6.5, 9.4, 10.6), (-7.1, -6.5, 11.2, 12.3)):
+        box(K, x0 - 0.13, x1 + 0.13, z0 - 0.13, z1 + 0.13, -0.15, -0.125)
+        box(K, x0 - 0.2, x1 + 0.2, z0 - 0.22, z0 - 0.13, -0.15, -0.05)
     # fianchi della chiesa: zoccolo chiaro, lesene, finestre alte, cornice
     for (xa, da, xb, db) in ((-HW, -21.8, -HW, -1.2), (HW + 0.1, -1.2, HW + 0.1, -26.4)):
         h = lato(xa, da, xb, db)
@@ -2043,6 +2117,21 @@ def melpignano_convento():
             lathe(K, xc - PAS / 2 + 0.36 + i * (PAS - 0.72) / 3, -0.45, 7.02, [(0.0, 0.07), (0.25, 0.11), (0.5, 0.06), (0.7, 0.09)], seg=4)
     box(C, X0, h, 9.9, 10.35, -0.72, -0.18)
     box(K, X0 - 0.05, h, 10.35, 10.7, -0.84, -0.06)
+    for j in range(10):                                  # semicolonne su piedistallo davanti ai pilastri
+        xp = X0 + j * PAS
+        box(C, xp - 0.16, xp + 0.16, 6.92, 7.84, -0.3, -0.04)
+        lathe(C, xp, -0.18, 7.84, [(0.0, 0.13), (0.06, 0.13), (0.08, 0.1), (0.95, 0.09), (1.0, 0.13), (1.06, 0.15)], seg=6)
+    for j in range(9):                                   # ghiere e chiavi degli archi, dentelli sotto la cornice
+        xc = X0 + (j + 0.5) * PAS
+        r = PAS / 2 - 0.17
+        arch_band(K, xc, 9.0, r + 0.1, r + 0.1, 0.1, -0.2, -0.15, 6)
+        box(K, xc - 0.07, xc + 0.07, 9.0 + r - 0.02, 9.9, -0.2, -0.12)
+    for j in range(int((h - X0) / 0.3)):
+        box(K, X0 + 0.05 + j * 0.3, X0 + 0.2 + j * 0.3, 10.23, 10.35, -0.18, -0.08)
+    box(C, GX - 1.85, GX + 1.85, 4.55, 4.7, 0.0, 0.07)   # riquadro attorno al cancello
+    for s in (-1, 1):
+        box(C, GX + s * 1.8 - 0.07, GX + s * 1.8 + 0.07, 2.3, 4.55, 0.0, 0.07)
+        _arredo("painted_wooden_bench", 320, GX + s * 4.6, 0.1, 0.5)
     # cancello: lunetta a raggiera fissa, ante di ferro aperte verso il chiostro
     box("ferro", GX - 0.95, GX + 0.95, 1.98, 2.03, -0.47, -0.43)
     for j in range(1, 8):
@@ -2062,6 +2151,11 @@ def melpignano_convento():
     _finestra(-0.5, 7.4, 9.0, 0.5, cornice=K, buio=BU)
     _finestra(-2.4, 3.5, 4.05, 0.32, cornice=K, buio=BU)
     _porta_cor(2.6, 0.5, 2.2, d=0.06, K=Y)
+    box(K, -h, h, 6.2, 6.38, 0.0, 0.1)                   # marcapiano e cantonali
+    for j in range(13):
+        for s in (-1, 1):
+            w = 0.55 if j % 2 else 0.35
+            box(K, min(s * h, s * (h - w)), max(s * h, s * (h - w)), 2.35 + j * 0.65, 2.9 + j * 0.65, 0.0, 0.05)
     h = lato(XB0, -41.7, XB0, -19.7)
     box(Y, -h, h, 0.0, 2.0, 0.0, 0.06)
     cornice(h, Z_CONV)
