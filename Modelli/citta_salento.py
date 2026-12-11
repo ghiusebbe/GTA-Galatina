@@ -2341,7 +2341,311 @@ def melpignano_convento():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---- Stazione di Galatina: fabbricato viaggiatori, pensilina, marciapiedi e giardino ----------------------------
+# Pianta da OpenStreetMap (edificio way 423859769, pensilina 423859510, binari e marciapiedi), alzati dalle due foto
+# di Palickap su Wikimedia Commons (CC BY-SA 4.0). Origine = punto del luogo in world.json (sul piazzale, 7 m davanti
+# all'ingresso: da lì parte il giocatore), x est, y nord.
+STA_A, STA_B = (-15.35, 4.07), (12.65, 9.67)             # fronte verso il piazzale
+STA_T0, STA_T1 = (-54.65, 10.77), (45.35, 29.27)         # asse del primo binario
+kit.COLORS.update({
+    "sta_intonaco": (0.93, 0.87, 0.66), "sta_pietra": (0.79, 0.77, 0.73), "sta_zoccolo": (0.63, 0.62, 0.59),
+    "sta_porta": (0.34, 0.41, 0.50), "sta_infisso": (0.20, 0.24, 0.30), "sta_verde": (0.24, 0.58, 0.22),
+    "sta_bianco": (0.84, 0.84, 0.82), "sta_tetto": (0.27, 0.28, 0.29), "sta_giallo": (0.85, 0.69, 0.14),
+    "sta_cemento": (0.60, 0.59, 0.56), "sta_aiuola": (0.27, 0.40, 0.18), "sta_terra": (0.50, 0.44, 0.36),
+    "sta_muro": (0.88, 0.84, 0.64),
+})
+
+
+def galatina_stazione():
+    I, K, Z, PO, INF, V = "sta_intonaco", "sta_pietra", "sta_zoccolo", "sta_porta", "sta_infisso", "vetrina"
+    VE, W, CE = "sta_verde", "sta_bianco", "sta_cemento"
+    sol = _collisioni_inizio()
+    kit.set_frame(STA_A, STA_B)
+    BASE = kit.frame[:]
+
+    def G(x, d):
+        return (BASE[0] + BASE[2] * x + BASE[4] * d, BASE[1] + BASE[3] * x + BASE[5] * d)
+
+    def base():
+        kit.frame[:] = BASE
+
+    # misure: larghezze da OSM (28,5 x 8,5 m), altezze dalla foto del fronte
+    WM, WA, WW, D = 9.2, 5.45, 14.25, 8.5                # corpo a due piani, avancorpo, ali, profondità
+    SA, SB = 0.15, 0.12                                  # sporgenza dell'avancorpo davanti e dietro
+    Z0, ZM0, ZM1, ZF, ZC, ZP, ZPC = 0.55, 4.1, 4.4, 7.55, 8.1, 8.95, 9.15
+    AX, R, ZS = (-3.3, 0.0, 3.3), 1.13, 2.57             # tre arcate vetrate
+    NX, NR, NS = 7.15, 0.62, 2.58                        # nicchie delle campate laterali
+
+    # 1. Volumi
+    base()
+    sol(True)
+    for s in (-1, 1):
+        a, b = sorted((s * WA, s * WM))
+        box(I, a, b, 0.0, ZM0, -D + 0.2, -0.2)
+        box(I, a, b, ZM0, ZC, -D, 0.0)
+        a, b = sorted((s * WM, s * WW))
+        box(I, a, b, 0.0, ZM1, -D + 0.2, -0.25)
+    box(I, -WA, WA, 0.0, ZM0, -D - SB + 0.5, SA - 0.5)
+    box(I, -WA, WA, ZM0, ZC, -D - SB, SA)
+
+    def muro(x0, x1, z1, ap, d0, d1):
+        x = x0
+        for a, b, zt in sorted(ap):
+            box(I, x, a, 0.0, z1, d0, d1)
+            _arco_muro(I, (a + b) / 2, zt - (b - a) / 2, (b - a) / 2, a, b, z1, d0, d1)
+            x = b
+        box(I, x, x1, 0.0, z1, d0, d1)
+
+    def bugne(xc, w, z0, z1, d, p=0.12):
+        """lesena a bugne alterne sul filo d."""
+        n = max(1, round((z1 - z0) / 0.5))
+        hh = (z1 - z0) / n
+        box(Z, xc - w / 2, xc + w / 2, z0, z1, d, d + p - 0.04)
+        for j in range(n):
+            e = 0.05 if j % 2 else 0.0
+            box(K, xc - w / 2 - e, xc + w / 2 + e, z0 + j * hh + 0.02, z0 + (j + 1) * hh - 0.02, d, d + p)
+
+    def vetrata(a, d):
+        """portone grigio-azzurro in basso, vetrata a riquadri e lunetta a raggiera, sul piano d."""
+        box(PO, a - R, a + R, 0.0, 1.15, d - 0.04, d + 0.02)
+        box(INF, a - 0.02, a + 0.02, 0.0, 1.15, d + 0.02, d + 0.035)
+        for s in (-1, 1):
+            box(INF, a + s * R * 0.5 - 0.3, a + s * R * 0.5 + 0.3, 0.2, 0.95, d + 0.02, d + 0.03)
+            ball("ferro", a + s * 0.12, 0.95, d + 0.05, 0.04, seg=4)
+        box(V, a - R, a + R, 1.15, ZS, d - 0.04, d)
+        half_disc(V, a, ZS, R, d - 0.04, d, seg=10)
+        for k in (-0.66, -0.33, 0.0, 0.33, 0.66):
+            box(INF, a + k * R - 0.025, a + k * R + 0.025, 1.15, ZS, d, d + 0.04)
+        for z in (1.15, 1.62, 2.1, ZS):
+            box(INF, a - R, a + R, z - 0.03, z + 0.03, d, d + 0.04)
+        arch_band(INF, a, ZS, R * 0.45, R * 0.45, 0.05, d, d + 0.04, 8)
+        arch_band(INF, a, ZS, R * 0.75, R * 0.75, 0.04, d, d + 0.04, 10)
+        for j in range(1, 8):
+            t = math.pi * j / 8
+            tube(INF, (a + R * 0.45 * math.cos(t), ZS + R * 0.45 * math.sin(t), d + 0.02),
+                 (a + R * math.cos(t), ZS + R * math.sin(t), d + 0.02), 0.02, seg=4)
+
+    def fronte(av, wf, retro):
+        """un fronte nel suo riferimento: filo delle campate laterali a d = 0, avancorpo a d = av, ali a d = -wf."""
+        sol(True)
+        muro(-WA, WA, ZM0, [(a - R, a + R, ZS + R) for a in AX], av - 0.5, av)
+        for s in (-1, 1):
+            a, b = sorted((s * WA, s * WM))
+            muro(a, b, ZM0, [(s * NX - NR, s * NX + NR, NS + NR)], -0.2, 0.0)
+        sol(False)
+        # zoccolo a pezzi tra le aperture
+        for a, b in ((-WA - 0.05, -3.3 - R), (-3.3 + R, -R), (R, 3.3 - R), (3.3 + R, WA + 0.05)):
+            box(Z, a, b, 0.0, Z0, av, av + 0.06)
+        for s in (-1, 1):
+            a, b = sorted((s * WA, s * (WM + 0.05)))
+            if retro:                                    # dietro le campate laterali hanno una porta
+                box(Z, a, s * NX - NR, 0.0, Z0, 0.0, 0.05)
+                box(Z, s * NX + NR, b, 0.0, Z0, 0.0, 0.05)
+            else:
+                box(Z, a, b, 0.0, Z0, 0.0, 0.05)
+            a, b = sorted((s * WM, s * (WW + 0.05)))
+            box(Z, a, b, 0.0, Z0, -wf, -wf + 0.05)
+            # lesene a bugne: cantonali del corpo alto e bordi dell'avancorpo, sui due piani
+            for (xc, df) in ((s * 8.85, 0.0), (s * 5.1, av)):
+                bugne(xc, 0.7, Z0, ZM0, df)
+                bugne(xc, 0.7, ZM1 + 0.06, ZF, df)
+            bugne(s * 1.65, 1.04, Z0, ZS, av, 0.07)      # pilastri tra le arcate
+            bugne(s * 4.59, 0.32, Z0, ZS, av, 0.07)
+            box(K, s * (WW - 0.3) - 0.3, s * (WW - 0.3) + 0.3, Z0, ZM0, -wf, -wf + 0.08)     # cantonale dell'ala
+        for a in AX:
+            arch_band(K, a, ZS, R + 0.28, R + 0.28, 0.28, av, av + 0.1, 10)
+            prism(K, [(a - 0.14, ZS + R - 0.02), (a - 0.2, ZS + R + 0.42), (a + 0.2, ZS + R + 0.42), (a + 0.14, ZS + R - 0.02)], av, av + 0.17)
+            for s in (-1, 1):
+                box(K, a + s * (R + 0.16) - 0.17, a + s * (R + 0.16) + 0.17, ZS - 0.14, ZS + 0.04, av, av + 0.14)
+            box(K, a - R, a + R, 0.0, 0.05, av - 0.3, av + 0.12)
+            vetrata(a, av - 0.28)
+        for s in (-1, 1):
+            x = s * NX                                   # nicchia cieca davanti, porta con sopraluce dietro
+            arch_band(K, x, NS, NR + 0.2, NR + 0.2, 0.2, 0.0, 0.08, 8)
+            for t in (-1, 1):
+                box(K, x + t * (NR + 0.1) - 0.1, x + t * (NR + 0.1) + 0.1, Z0 if not retro else 0.0, NS, 0.0, 0.08)
+            if retro:
+                box(PO, x - NR, x + NR, 0.0, 2.1, -0.14, -0.1)
+                box(INF, x - 0.02, x + 0.02, 0.0, 2.1, -0.1, -0.09)
+                box(V, x - NR, x + NR, 2.1, NS, -0.14, -0.1)
+                half_disc(V, x, NS, NR, -0.14, -0.1, seg=8)
+                box(INF, x - NR, x + NR, 2.07, 2.13, -0.1, -0.08)
+            # ali: porta ad arco (a sinistra davanti, su tutte e due dietro), nicchia cieca a destra davanti
+            x = s * 11.6
+            arch_band(K, x, NS, NR + 0.2, NR + 0.2, 0.2, -wf, -wf + 0.08, 8)
+            for t in (-1, 1):
+                box(K, x + t * (NR + 0.1) - 0.1, x + t * (NR + 0.1) + 0.1, 0.0, NS, -wf, -wf + 0.08)
+            if retro or s < 0:
+                box(PO, x - NR, x + NR, 0.0, NS, -wf, -wf + 0.03)
+                half_disc(PO, x, NS, NR, -wf, -wf + 0.03, seg=8)
+                box(INF, x - 0.02, x + 0.02, 0.0, NS, -wf + 0.03, -wf + 0.045)
+                box(INF, x - NR, x + NR, NS - 0.03, NS + 0.03, -wf + 0.03, -wf + 0.045)
+        # finestre del primo piano: cinque, ad arco, con davanzale e specchiatura
+        for wx in (-NX, -3.3, 0.0, 3.3, NX):
+            df = av if abs(wx) < 5 else 0.0
+            _finestra_arco(wx, 5.4, 6.55, 0.45, d=df, cornice=K, buio=V)
+            box(INF, wx - 0.02, wx + 0.02, 5.4, 7.0, df + 0.04, df + 0.07)
+            box(INF, wx - 0.45, wx + 0.45, 6.52, 6.58, df + 0.04, df + 0.07)
+            box(K, wx - 0.55, wx + 0.55, 4.95, 5.26, df, df + 0.05)
+
+    kit.set_frame(G(-WA, 0.0), G(WA, 0.0))
+    fronte(SA, 0.25, False)
+    kit.set_frame(G(WA, -D), G(-WA, -D))
+    fronte(SB, 0.2, True)
+
+    # 2. Fasce, cornicione, attico a gradino, parapetti delle ali
+    base()
+    sol(False)
+    for (hw, d0, d1, e) in ((WM, -D, 0.0, 0.0), (WA, -D - SB, SA, 0.012)):     # e: niente facce complanari tra i due
+        box(K, -hw - 0.08, hw + 0.08, ZM0 - e, ZM1 - e, d0 - 0.08, d1 + 0.08)
+        box(K, -hw - 0.14, hw + 0.14, ZM1 - 0.07 - e, ZM1 + 0.04 + e, d0 - 0.14, d1 + 0.14)
+        box(K, -hw - 0.06, hw + 0.06, ZF - e, ZF + 0.25 + e, d0 - 0.06, d1 + 0.06)
+        box(K, -hw - 0.2, hw + 0.2, ZC - 0.3 - e, ZC - 0.14 - e, d0 - 0.2, d1 + 0.2)
+        box(K, -hw - 0.34, hw + 0.34, ZC - 0.14 - e, ZC + e, d0 - 0.34, d1 + 0.34)
+    for (d0, d1) in ((-0.3, 0.0), (-D, -D + 0.3)):
+        box(I, -WM, WM, ZC, ZP, d0, d1)
+        box(K, -WM - 0.04, WM + 0.04, ZP, ZP + 0.1, d0 - 0.04, d1 + 0.04)
+    for (d0, d1) in ((SA - 0.3, SA), (-D - SB, -D - SB + 0.3)):
+        box(I, -WA, WA, ZC, ZPC, d0, d1)
+        box(K, -WA - 0.04, WA + 0.04, ZPC, ZPC + 0.1, d0 - 0.04, d1 + 0.04)
+        for x in (-WM + 0.32, -WA + 0.32, WA - 0.32, WM - 0.32):
+            top = ZPC if abs(x) < WA else ZP
+            box(K, x - 0.34, x + 0.34, ZC, top + 0.2, d0 - 0.05, d1 + 0.05)
+    box(CE, -WM + 0.3, WM - 0.3, ZC, ZC + 0.03, -D + 0.3, -0.3)
+    for s in (-1, 1):
+        a, b = sorted((s * (WM - 0.3), s * WM))
+        box(I, a, b, ZC, ZP, -D, 0.0)
+        box(K, a - 0.04, b + 0.04, ZP, ZP + 0.1, -D, 0.0)
+        a, b = sorted((s * WM, s * (WW + 0.08)))
+        box(K, a, b, ZM0, ZM1, -D + 0.12, -0.17)
+        box(K, a, b + 0.05, ZM1 - 0.07, ZM1 + 0.04, -D + 0.07, -0.12)
+        a, b = sorted((s * WM, s * WW))
+        for (d0, d1) in ((-0.5, -0.25), (-D + 0.2, -D + 0.45)):
+            box(I, a, b, ZM1, 4.9, d0, d1)
+            box(K, a, b, 4.9, 5.0, d0 - 0.04, d1 + 0.04)
+        a, b = sorted((s * (WW - 0.25), s * WW))
+        box(I, a, b, ZM1, 4.9, -D + 0.2, -0.25)
+        box(K, a - 0.04, b + 0.04, 4.9, 5.0, -D + 0.2, -0.25)
+        a, b = sorted((s * WM, s * (WW - 0.25)))
+        box(CE, a, b, ZM1, ZM1 + 0.03, -D + 0.45, -0.5)
+    # insegna verde sopra l'arco di mezzo, lampade a braccio
+    box(VE, -1.1, 1.1, 4.43, 4.97, SA + 0.4, SA + 0.48)
+    kit.inscription("GALATINA", -0.8, 0.9, 4.7, 0.27, SA + 0.485, mat="statua")
+    for s in (-1, 1):
+        tube("ferro", (s * 0.8, 4.7, SA), (s * 0.8, 4.7, SA + 0.4), 0.025, seg=4)
+        tube("ferro", (s * 6.05, 3.85, 0.0), (s * 6.05, 3.95, 0.5), 0.02, seg=4)
+        box("ferro", s * 6.05 - 0.1, s * 6.05 + 0.1, 3.72, 3.95, 0.42, 0.62)
+        ball("statua", s * 6.05, 3.7, 0.52, 0.08, seg=5)
+
+    # 3. Marciapiede davanti con le quattro fioriere di pietra
+    sol(True)
+    box(CE, -15.0, 15.0, 0.0, 0.12, -0.25, 2.3)
+    for x in (-5.1, -1.65, 1.65, 5.1):
+        box(K, x - 0.45, x + 0.45, 0.12, 0.7, 0.5, 1.4)
+    sol(False)
+    for x in (-5.1, -1.65, 1.65, 5.1):
+        box("terra", x - 0.38, x + 0.38, 0.66, 0.73, 0.57, 1.33)
+        _arredo("potted_plant_01", 800, x, 0.1, 0.95, 1.25)
+
+    # 4. Pensilina: copertura con la fascia verde, colonne tonde bianche, travatura a piramidi con i nodi a sfera
+    X0, X1, DP0, DP1, DC = -31.5, 23.7, -12.2, -8.3, -10.4
+    box("sta_tetto", X0, X1, 4.7, 4.98, DP0, DP1)
+    box(VE, X0 - 0.1, X1 + 0.1, 4.55, 5.05, DP0 - 0.1, DP0)
+    for (a, b) in ((X0 - 0.1, -WW), (WW, X1 + 0.1)):
+        box(VE, a, b, 4.55, 5.05, DP1, DP1 + 0.1)
+    for (a, b) in ((X0 - 0.1, X0), (X1, X1 + 0.1)):
+        box(VE, a, b, 4.55, 5.05, DP0, DP1)
+    sol(True)
+    for i in range(8):
+        cyl(W, -28.5 + 7.0 * i, DC, 0.0, 3.85, 0.3, seg=10)
+    sol(False)
+    for i in range(8):
+        cyl(Z, -28.5 + 7.0 * i, DC, 0.25, 0.5, 0.33, seg=10)
+    for i in range(15):
+        x = -28.5 + 3.5 * i
+        ball(W, x, 3.95, DC, 0.11, seg=6)
+        for (sx, sd) in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
+            tube(W, (x, 3.95, DC), (x + sx * 1.75, 4.66, DC + sd * 1.55), 0.03, seg=4)
+    tube(W, (-28.5, 3.95, DC), (20.5, 3.95, DC), 0.03, seg=4)
+    for i in range(16):
+        x = -30.25 + 3.5 * i
+        tube(W, (x, 4.66, DC - 1.55), (x, 4.66, DC + 1.55), 0.025, seg=4)
+    for sd in (-1, 1):
+        tube(W, (-30.25, 4.66, DC + sd * 1.55), (22.25, 4.66, DC + sd * 1.55), 0.025, seg=4)
+    for x in (-18.0, 17.0):                              # cartelli verdi appesi, scritti sui due lati
+        box(VE, x - 1.3, x + 1.3, 2.95, 3.55, -11.44, -11.36)
+        for s in (-1, 1):
+            tube("ferro", (x + s * 1.1, 3.55, -11.4), (x + s * 1.1, 4.7, -11.4), 0.02, seg=4)
+        kit.inscription("GALATINA", x - 0.9, x + 1.1, 3.25, 0.3, -11.355, mat="statua")
+        kit.frame[:] = [BASE[0], BASE[1], -BASE[2], -BASE[3], -BASE[4], -BASE[5]]
+        kit.inscription("GALATINA", -x - 0.9, -x + 1.1, 3.25, 0.3, 11.445, mat="statua")
+        base()
+
+    # 5. Giardini ai lati (palme, fontanella), muri di cinta col cancello, casotto (plausibile)
+    for (a, b) in ((X0, -WW), (WW, 24.0)):
+        box("sta_aiuola", a, b, 0.0, 0.08, -8.6, -0.5)
+    sol(True)
+    box("sta_muro", X0, -WW, 0.0, 1.3, -0.5, -0.25)
+    box("sta_muro", WW, 16.4, 0.0, 1.9, -0.5, -0.25)
+    box("sta_muro", 18.0, 24.0, 0.0, 1.9, -0.5, -0.25)
+    box("sta_muro", 23.75, 24.0, 0.0, 1.9, -1.0, -0.5)
+    for x in (16.4, 18.0):
+        box(K, x - 0.2, x + 0.2, 0.0, 2.2, -0.58, -0.17)
+    box(I, 24.0, 28.1, 0.0, 3.0, -4.4, -1.0)
+    box(K, 18.7, 19.2, 0.0, 1.1, -7.5, -7.0)             # fontanella di pietra
+    sol(False)
+    box(K, X0, -WW, 1.3, 1.38, -0.54, -0.21)
+    box(K, WW, 16.2, 1.9, 1.98, -0.54, -0.21)
+    box(K, 18.2, 24.0, 1.9, 1.98, -0.54, -0.21)
+    for x in (16.4, 18.0):
+        box(K, x - 0.25, x + 0.25, 2.2, 2.3, -0.63, -0.12)
+    for j in range(9):
+        box("ferro", 16.66 + j * 0.135 - 0.012, 16.66 + j * 0.135 + 0.012, 0.1, 1.9, -0.39, -0.365)
+    for z in (0.2, 1.75):
+        box("ferro", 16.6, 17.8, z - 0.02, z + 0.02, -0.39, -0.36)
+    box(K, 23.95, 28.15, 3.0, 3.12, -4.45, -0.95)
+    box(PO, 25.0, 25.9, 0.0, 2.1, -1.0, -0.97)
+    _finestra(27.0, 1.2, 2.0, 0.35, d=-1.0, cornice=K, buio=V)
+    box(K, 18.6, 19.3, 1.1, 1.2, -7.6, -6.9)
+    box(K, 18.75, 19.15, 0.45, 0.6, -7.0, -6.6)
+    # le palme non sono nel modello: sono la palma_2 della libreria del gioco (campo "arredi" del luogo in world.json)
+    for (x, d, r) in ((15.6, -2.2, 0.7), (21.8, -1.6, 0.6), (17.8, -6.9, 0.55), (-17.0, -2.5, 0.75), (-29.0, -2.4, 0.65), (-24.0, -6.8, 0.6)):
+        lathe("sta_aiuola", x, d, 0.05, [(0.0, r * 0.8), (r * 0.5, r), (r * 1.0, r * 0.75), (r * 1.3, 0.1)], seg=7)
+
+    # 6. Marciapiedi lungo i binari (riferimento del primo binario: d > 0 verso il fabbricato)
+    hT = kit.set_frame(STA_T0, STA_T1)
+    sol(True)
+    box("basolato", -hT, hT, 0.0, 0.25, 1.95, 5.3)
+    box(CE, -hT, hT, 0.0, 0.27, 1.6, 1.95)
+    prism("basolato", [(hT, 0.0), (hT, 0.25), (hT + 2.5, 0.0)], 1.6, 5.3)
+    prism("basolato", [(-hT - 2.5, 0.0), (-hT, 0.25), (-hT, 0.0)], 1.6, 5.3)
+    box("sta_terra", -hT, hT, 0.0, 0.18, -3.8, -1.8)     # marciapiede tra i binari, basso, coi lampioni
+    for d in (-4.0, -1.8):
+        box(CE, -hT, hT, 0.0, 0.2, d, d + 0.2)
+    sol(False)
+    box("sta_giallo", -hT + 1.0, hT - 1.0, 0.25, 0.262, 2.4, 2.8)
+    for x in (-40.0, -20.0, 0.0, 20.0, 40.0):
+        _arredo("street_lamp_01", 340, x, 0.18, -2.8, 1.3)
+    for x in (-21.0, -18.6, 17.4, 19.8):
+        _arredo("painted_wooden_bench", 320, x, 0.25, 4.5, verso=(-1, 0))
+    _arredo("metal_trash_can", 200, 21.6, 0.25, 4.7, 0.75)
+
+    ob = kit.build("galatina_stazione")
+    _collisioni_fine("galatina_stazione_collisioni")
+    _posa_arredi()
+    spec = {"sta_intonaco": ("rumore", 256, 0.015, 0.004), "sta_muro": ("rumore", 256, 0.02, 0.005),
+            "sta_pietra": ("conci", 256, 8, 3, 0.05, 0.88, 0.10), "sta_zoccolo": ("conci", 256, 6, 3, 0.05, 0.86, 0.12),
+            "sta_cemento": ("rumore", 256, 0.04, 0.02), "sta_aiuola": ("rumore", 256, 0.05, 0.02),
+            "sta_terra": ("rumore", 256, 0.05, 0.02)}
+    for nome, img in _pietre_texture("stazione_", 1890, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
 WHAT = {
+    "galatina_stazione": galatina_stazione,
     "lecce_santa_croce": lecce_santa_croce,
     "corigliano_castello": corigliano_castello,
     "melpignano_convento": melpignano_convento,
