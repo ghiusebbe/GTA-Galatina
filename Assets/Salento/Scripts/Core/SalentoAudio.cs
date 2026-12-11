@@ -157,6 +157,7 @@ namespace Salento.Core
             Register("door",     () => SynthThud(0.14f, 110f, 48f, 0.60f));
             Register("horn",     () => SynthHorn(0.38f, 410f, 515f));
             Register("crash",    () => SynthCrash(0.42f));
+            Register("glass",    () => SynthGlass(0.34f));
             Register("footstep", () => SynthThud(0.06f, 160f, 70f, 0.32f));
             Register("squillo",  () => SynthSquillo());
             Register("ui_ok",    () => SynthChime(0.26f, 523.25f, 659.25f, 783.99f));
@@ -408,6 +409,12 @@ namespace Salento.Core
             Instance?.Play3D("door", pos, 0.55f, UnityEngine.Random.Range(0.95f, 1.05f));
         }
 
+        /// <summary>Vetro che si crepa (piano) o va in frantumi (forte).</summary>
+        public static void PlayGlass(Vector3 pos, float volume = 0.8f)
+        {
+            Instance?.Play3D("glass", pos, Mathf.Clamp01(volume), UnityEngine.Random.Range(0.90f, 1.14f));
+        }
+
         public static void PlayHorn(Vector3 pos)
         {
             Instance?.Play3D("horn", pos, 0.72f, UnityEngine.Random.Range(0.96f, 1.04f));
@@ -520,6 +527,31 @@ namespace Salento.Core
                 data[i] = Mathf.Clamp((lp * noiseAmt + body * 0.55f) * env, -1f, 1f);
             }
             return MakeClip("shot", data);
+        }
+
+        static AudioClip SynthGlass(float dur)
+        {
+            // Vetro in frantumi: schiocco secco + tintinnii acuti che si spengono
+            int n = Mathf.Max(128, Mathf.RoundToInt(dur * SampleRate));
+            var data = new float[n];
+            var rng = new System.Random(4242);
+            float lp = 0f, p1 = 0f, p2 = 0f, p3 = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate;
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.55f + noise * 0.45f;
+                float hi = noise - lp;
+                p1 += 2f * Mathf.PI * 3150f / SampleRate;
+                p2 += 2f * Mathf.PI * 4730f / SampleRate;
+                p3 += 2f * Mathf.PI * 6210f / SampleRate;
+                float sparkle = rng.NextDouble() < 0.012 ? 1f : 0f;   // singole schegge che cadono
+                float s = hi * 0.85f * Mathf.Exp(-t * 26f)
+                        + (Mathf.Sin(p1) * 0.22f + Mathf.Sin(p2) * 0.18f + Mathf.Sin(p3) * 0.12f) * Mathf.Exp(-t * 11f)
+                        + hi * sparkle * 0.6f * Mathf.Exp(-t * 5f);
+                data[i] = Mathf.Clamp(s * 0.9f, -1f, 1f);
+            }
+            return MakeClip("glass", data);
         }
 
         static AudioClip SynthCrash(float dur)
