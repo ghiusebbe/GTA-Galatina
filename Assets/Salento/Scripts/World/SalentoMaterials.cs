@@ -155,11 +155,9 @@ namespace Salento.World
             public Material Plain;
             public bool Storico;
             public string Zona;              // "" ovunque, "lecce", "costa" (vedi OsmTownBuilder.ZonaDi)
-            public string Id;
-            public Color Muro;               // colore vero del muro dei piani sopra (Tools/tinte_facciate.py): logge della casa
         }
 
-        [System.Serializable] class StileJson { public string id; public string zona; public bool storico; public string intonaco; public bool vecchio; public List<Elemento> pt, pt_v; public List<FasciaJson> su; public List<float> muro, tinta; }
+        [System.Serializable] class StileJson { public string id; public string zona; public bool storico; public string intonaco; public bool vecchio; public List<Elemento> pt, pt_v; public List<FasciaJson> su; public List<float> tinta; }
         [System.Serializable] class FasciaJson { public List<Elemento> e; }
         /// <summary>Finestra/porta/balcone disegnati: pezzo del kit (Props/kit_*.json) e posizione nella texture (u, v del fondo del vano).</summary>
         [System.Serializable] public class Elemento { public string k; public float u, v; }
@@ -186,8 +184,6 @@ namespace Salento.World
                                 : j.tinta != null && j.tinta.Count == 3 && LoadTex(j.intonaco) != null
                                     ? Get(j.intonaco + "_" + j.id, new Color(j.tinta[0], j.tinta[1], j.tinta[2]), 0.06f, LoadTex(j.intonaco))
                                     : Textured(j.intonaco, j.intonaco, C(232, 220, 196), 0.06f),
-                            Id = j.id,
-                            Muro = j.muro != null && j.muro.Count == 3 ? new Color(j.muro[0], j.muro[1], j.muro[2]) : C(226, 192, 134),
                             Storico = j.storico,
                             Zona = j.zona ?? "",
                             Pt = j.pt != null ? j.pt.ToArray() : new Elemento[0],

@@ -1,9 +1,9 @@
 """
 Colore vero del muro di ogni stile di facciata, per legare fra loro i pezzi della stessa casa.
 Aggiunge a Resources/Salento/facciate.json, per ogni stile:
-  "muro":  colore mediano della texture dei piani sopra (0-1): le logge si tingono così
-  "tinta": muro / colore mediano dell'intonaco liscio dello stile: moltiplica l'intonaco dei lati corti,
-           della fascia sopra il piano terra e del parapetto, che altrimenti è più chiaro e pulito della facciata
+  "tinta": colore mediano della texture dei piani sopra / colore mediano dell'intonaco liscio dello stile;
+           moltiplica l'intonaco liscio (lati corti, fascia sopra il piano terra, parapetto, logge),
+           che altrimenti è più chiaro e pulito della facciata
 Lo lancia genera_texture_citta.py alla fine; da solo:
     blender -b --python Tools/tinte_facciate.py
 """
@@ -32,7 +32,6 @@ def aggiorna():
     dati = json.load(open(percorso, encoding="utf-8"))
     for s in dati["stili"]:
         muro = mediana("facciata_" + s["id"])
-        s["muro"] = [round(float(x), 3) for x in muro]
         if s["intonaco"] != "pietra":
             s["tinta"] = [round(float(min(1.25, m / max(i, 0.05))), 3) for m, i in zip(muro, mediana(s["intonaco"]))]
     json.dump(dati, open(percorso, "w", encoding="utf-8"), indent=0)

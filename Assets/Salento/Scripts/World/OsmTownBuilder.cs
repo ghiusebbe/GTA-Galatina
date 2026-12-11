@@ -579,10 +579,9 @@ namespace Salento.World
                                     if (lu1 < uFine) mbUp.QuadUV(lb + y0, lb + y1, cb + y1, cb + y0, lu1, uFine, v0, v0 + 0.25f);
                                     var scalaL = new Vector3((lb - la).magnitude / 7.6f, floorUp / 4.3f, 1f);
                                     Vector3 pl = (la + lb) * 0.5f + y0;
-                                    // la pietra della loggia prende il colore del muro della casa (un po' più scura nelle cornici)
-                                    var muro = corrente.Muro;
-                                    System.Func<Material, Material> tinta = m => m.name == "prop_loggia_pietra" ? mats.Get("loggia_" + corrente.Id, muro)
-                                        : m.name == "prop_loggia_pietra_scura" ? mats.Get("loggia_sc_" + corrente.Id, muro * 0.86f) : m;
+                                    // l'intonaco della loggia (arcata, pareti, soffitto) è quello della casa: stessa texture e tinta
+                                    var intonaco = corrente.Plain;
+                                    System.Func<Material, Material> tinta = m => m.name == "prop_loggia_intonaco" ? intonaco : m;
                                     lib.AddInstanced($"loggia_{loggia}_vano", pl, kitYaw, scalaL, 900f, true, tinta);
                                     lib.AddInstanced($"loggia_{loggia}", pl, kitYaw, scalaL, KitDistance, true, tinta);
                                 }
