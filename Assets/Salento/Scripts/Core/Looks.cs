@@ -306,6 +306,34 @@ namespace Salento.Core
                 if (Tint(t, paint, c) > 0) return;
         }
 
+        /// <summary>Il colore che ha adesso la carrozzeria (quello dato con Paint, altrimenti quello del materiale).</summary>
+        public static Color PaintOf(Transform t)
+        {
+            foreach (var paint in s_bodyPaints)
+                if (TryGetTint(t, paint, out var c)) return c;
+            return Color.gray;
+        }
+
+        /// <summary>Il colore che hanno adesso i cerchioni.</summary>
+        public static Color WheelPaintOf(Transform t) => TryGetTint(t, "cerchione", out var c) ? c : new Color(0.80f, 0.82f, 0.84f);
+
+        static bool TryGetTint(Transform t, string prefix, out Color c)
+        {
+            c = Color.white;
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null || !mats[i].name.StartsWith(prefix)) continue;
+                    r.GetPropertyBlock(s_mpb, i);
+                    c = s_mpb.isEmpty ? mats[i].color : s_mpb.GetColor("_Color");
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Vernicia i cerchioni (materiali "cerchione*") senza creare materiali nuovi.</summary>
         public static void PaintWheels(Transform t, Color c) => Tint(t, "cerchione", c);
 

@@ -25,7 +25,7 @@ import sys
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
@@ -205,6 +205,10 @@ def taglia_passaruota(ob, wheel_xs, r, W, depth=0.40, extra_r=0.055):
             mod.object = cut
             bpy.ops.object.modifier_apply(modifier=mod.name)
             bpy.data.objects.remove(cut, do_unlink=True)
+    _pulisci_dopo_taglio(ob)
+
+
+def _pulisci_dopo_taglio(ob):
     me = ob.data
     for i in reversed(range(len(me.materials))):     # il booleano lascia uno slot vuoto (Blender 5)
         if me.materials[i] is None:
@@ -213,7 +217,9 @@ def taglia_passaruota(ob, wheel_xs, r, W, depth=0.40, extra_r=0.055):
     bm.from_mesh(me)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     thresh = math.radians(44.0)
-    sharp = [e for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0].normal.angle(e.link_faces[1].normal, 0.0) > thresh]
+    sharp = [e for e in bm.edges if len(e.link_faces) == 2 and (
+        e.link_faces[0].material_index != e.link_faces[1].material_index
+        or e.link_faces[0].normal.angle(e.link_faces[1].normal, 0.0) > thresh)]
     if sharp:
         bmesh.ops.split_edges(bm, edges=sharp)
     for f in bm.faces:
@@ -221,6 +227,93 @@ def taglia_passaruota(ob, wheel_xs, r, W, depth=0.40, extra_r=0.055):
     bm.to_mesh(me)
     bm.free()
     me.update()
+
+
+def scava_abitacolo(ob, scatole, mat="interni"):
+    """Scava l'abitacolo dentro la scocca piena: ogni scatola (x0, x1, z0, z1, d0, d1) viene tolta e le pareti
+    del taglio prendono il colore degli interni. Serve per sportelli che si aprono e vetri che si rompono."""
+    if ob is None or not scatole:
+        return
+    bpy.context.view_layer.objects.active = ob
+    bm = bmesh.new()                                  # ricuce gli spigoli separati: il booleano vuole un solido chiuso
+    bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.00002)
+    bm.to_mesh(ob.data)
+    bm.free()
+    m_int = _materiale_auto(mat, ob.name)
+    ob.data.materials.append(m_int)
+    for x0, x1, z0, z1, d0, d1 in scatole:
+        if x1 - x0 < 0.05 or z1 - z0 < 0.05:
+            continue
+        bm = bmesh.new()
+        vv = [bm.verts.new(kit.P(x, z, d)) for x in (x0, x1) for z in (z0, z1) for d in (d0, d1)]
+        for a, b, c, d_ in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+            bm.faces.new((vv[a], vv[b], vv[c], vv[d_]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        me = bpy.data.meshes.new("_tub")
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(m_int)
+        cut = bpy.data.objects.new("_tub", me)
+        kit.collection().objects.link(cut)
+        mod = ob.modifiers.new("tub", "BOOLEAN")
+        mod.operation = "DIFFERENCE"
+        mod.solver = "EXACT"
+        if hasattr(mod, "material_mode"):
+            mod.material_mode = "TRANSFER"
+        mod.object = cut
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        bpy.data.objects.remove(cut, do_unlink=True)
+    _pulisci_dopo_taglio(ob)
+
+
+def dai_alle_porte(ob, porte, z_min, z_max, sporgenza=0.16):
+    """Stacca da un pezzo (modanature, fasce, strisce delle livree) i tratti che stanno sugli sportelli e li
+    affida allo sportello giusto, così si aprono insieme a lui. porte = [(n, s, xa, xb, d_min)]."""
+    if ob is None:
+        return []
+    me = ob.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    piani = sorted({round(v, 4) for _, _, xa, xb, _ in porte for v in (xa, xb)})
+    for xp in piani:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=kit.P(xp, 0, 0),
+                               plane_no=(kit.frame[2], kit.frame[3], 0.0), dist=0.0005)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z_min),
+                           plane_no=(0, 0, 1), dist=0.0005)
+    bm.to_mesh(me)
+    bm.free()
+    nuovi = []
+    for n, s, xa, xb, d_min in porte:
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        scelte = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            x, d, z = c.x, -c.y, c.z           # kit.P con il riquadro di base: (x, -d, z)
+            if xa < x < xb and z_min < z < z_max and d_min - 0.03 < s * d < d_min + sporgenza:
+                scelte.append(f)
+        if not scelte:
+            bm.free()
+            continue
+        bm2 = bm.copy()
+        tieni = {f.index for f in scelte}
+        bmesh.ops.delete(bm2, geom=[f for f in bm2.faces if f.index not in tieni], context="FACES")
+        bmesh.ops.delete(bm, geom=scelte, context="FACES")
+        bm.to_mesh(me)
+        bm.free()
+        me2 = bpy.data.meshes.new(f"{ob.name}_P{n}")
+        bm2.to_mesh(me2)
+        bm2.free()
+        for m in me.materials:
+            me2.materials.append(m)
+        o2 = bpy.data.objects.new(f"{ob.name}_P{n}", me2)
+        o2["genitore"] = f"Porta{n}"
+        kit.collection().objects.link(o2)
+        nuovi.append(o2)
+    me.update()
+    return nuovi
+
 
 
 # ---- geometria matematica curva (spline monotona + loft 3D + archi saldati continui) ------------
@@ -634,6 +727,9 @@ def costruisci_auto(cfg):
         fl_r = 0.026 * math.exp(-((x - xr) / (r * 1.38)) ** 2)
         return W / 2 * (1.0 - taper) - 0.026 + fl_f + fl_r
 
+    def wb(x):                                            # base dei vetri
+        return hw(x) - 0.050
+
     def x_bow(x, d, h, z=None):
         frac = min(1.0, abs(d) / max(h, 0.15))
         uf = max(0.0, (x - (L / 2 - 0.85)) / 0.85)
@@ -716,6 +812,62 @@ def costruisci_auto(cfg):
     scocca = build_part("Scocca", split_angle=40.0)
     taglia_passaruota(scocca, (xf, xr), r, W, depth=0.42, extra_r=0.055)
 
+    # 1b) SPORTELLI E ABITACOLO VUOTO: gli sportelli sono pezzi a sé (Porta0..3, perno sulla cerniera davanti)
+    #     e sotto c'è un abitacolo vero, così si possono aprire e i vetri si possono rompere.
+    rx0, rx1 = x_rw + rs, x_ws - ws
+    xb = (rx1 + rx0) / 2 + (0.06 if porte == 4 else -0.10)
+    if spider:
+        xb = rx1 - 0.78
+    x_p0 = min(x_ws - 0.08, xf - r - 0.13)                # davanti della porta (dietro il passaruota)
+    x_min_p = xr + r + 0.13
+    x_p2 = max(x_min_p, x_rw + 0.04)                      # dietro della porta posteriore
+    if porte == 4 and xb - x_p2 < 0.40:
+        porte = 2
+    if porte != 4:
+        xb = max(xb, x_min_p)
+    x_pr = x_p2 if porte == 4 else xb                     # dove finisce l'ultima porta
+    zf = g + 0.125                                        # pavimento / battitacco
+    gioco = 0.006
+    # (numero, lato, x dietro, x davanti): 0 guidatore (sinistra = d negativo), 1 passeggero, 2 e 3 dietro
+    porte_def = [(0, -1, xb, x_p0), (1, 1, xb, x_p0)]
+    if porte == 4:
+        porte_def += [(2, -1, x_p2, xb), (3, 1, x_p2, xb)]
+    h_min = min(hw(x) for x in linspace(x_pr, x_p0, 7))
+    x_tb = max(x_rw + 0.05, -L / 2 + 0.24)
+    z_tb = max(zf, 2 * r + 0.14) if x_tb < xr + r + 0.12 else zf
+    scava_abitacolo(scocca, [
+        (x_pr, x_p0, zf, roof + 0.3, -W, W),                                   # vano porte, da parte a parte
+        (x_tb, x_pr + 0.01, z_tb, roof + 0.3, -(min(h_min, hw(x_tb)) - 0.075), min(h_min, hw(x_tb)) - 0.075),  # dietro, fra le fiancate
+    ])
+    for n_p, s, xa_p, xb_p in porte_def:
+        xs_p = linspace(xa_p + gioco, xb_p - gioco, 5)
+        anelli = []
+        for x in xs_p:
+            h, sec = half_section(x)
+            b = belt_at(x)
+            fuori = [(interp([(zq, dq) for dq, zq in sec[2:5]], zf + 0.004), zf + 0.004)] + sec[4:8] \
+                + [(wb(x) + 0.004, b + 0.004)]
+            dentro = [(wb(x) - 0.012, b - 0.004), (h - 0.060, b - 0.05), (h - 0.060, zf + 0.004)]
+            anelli.append([(x, s * dq, zq) for dq, zq in fuori + dentro])
+        loft_3d(tinta, anelli, cap_start=True, cap_end=True)
+        b_min = min(belt_at(xa_p), belt_at(xb_p))
+        d0, d1 = sorted((s * (h_min - 0.085), s * (h_min - 0.058)))
+        kit.box("interni", xa_p + 0.03, xb_p - 0.03, zf + 0.03, b_min - 0.06, d0, d1)                 # pannello interno
+        d0, d1 = sorted((s * (h_min - 0.125), s * (h_min - 0.085)))
+        kit.box("plastica", xa_p + 0.16, xb_p - 0.22, b_min - 0.22, b_min - 0.17, d0, d1)              # bracciolo
+        d_m = lato(xa_p + 0.11)[2][0] + 0.010                                                         # maniglia
+        z_m = belt_at(xa_p) - 0.115
+        d0, d1 = sorted((s * (d_m - 0.012), s * (d_m + 0.012)))
+        kit.box("plastica" if paraurti != "cromo" else "cromo", xa_p + 0.06, xa_p + 0.19, z_m - 0.014, z_m + 0.014, d0, d1)
+        if not spider:
+            for xa, xb_i in zip(xs_p, xs_p[1:]):                                                      # guarnizione del vetro
+                kit.tube("plastica", (xa, belt_at(xa) + 0.004, s * (wb(xa) + 0.006)),
+                         (xb_i, belt_at(xb_i) + 0.004, s * (wb(xb_i) + 0.006)), 0.012, seg=5)
+        porta = build_part("Porta%d" % n_p, split_angle=40.0)
+        porta["cerniera"] = kit.P(xb_p - gioco, zf + 0.004, s * (hw(xb_p) - 0.03))
+    # pezzi che stanno sugli sportelli e li seguono: [(numero, lato, x0, x1, d minimo)]
+    porte_box = [(n_p, s, xa_p + gioco, xb_p - gioco, h_min - 0.01) for n_p, s, xa_p, xb_p in porte_def]
+
     # 2) DETTAGLI SCOCCA: bordi dei passaruota, fessure di porte e cofani, maniglie, frecce laterali
     mat_arco = "plastica" if moduli & {"fascia", "pickup", "parafanghi"} else tinta
     for wx in (xf, xr):
@@ -725,23 +877,7 @@ def costruisci_auto(cfg):
             arco_continuo(mat_arco, wx, r + 0.025, r + 0.052, r + 0.100, a0, a1,
                           n=14, t0=math.radians(4), t1=math.radians(176), crown=0.008)
 
-    rx0, rx1 = x_rw + rs, x_ws - ws
-    xb = (rx1 + rx0) / 2 + (0.06 if porte == 4 else -0.10)
-    if spider:
-        xb = rx1 - 0.78
-    x_p0 = x_ws - 0.08                                    # davanti della porta
-    x_p2 = max(xr + r + 0.07, x_rw + 0.04)                # dietro della porta posteriore
-    tagli = [x_p0, xb] + ([x_p2] if porte == 4 else [])
     for s in (1, -1):
-        for tx in tagli:
-            pts_side = lato(tx)
-            for (d0, z0), (d1, z1) in zip(pts_side, pts_side[1:]):
-                kit.tube("griglia_nera", (tx, z0, s * (d0 + 0.004)), (tx, z1, s * (d1 + 0.004)), 0.0045, seg=4)
-        for tx in tagli[1:]:
-            d_m = lato(tx - 0.11)[2][0] + 0.010
-            z_m = belt_at(tx) - 0.115
-            d0, d1 = sorted((s * (d_m - 0.012), s * (d_m + 0.012)))
-            kit.box("plastica" if paraurti != "cromo" else "cromo", tx - 0.19, tx - 0.06, z_m - 0.014, z_m + 0.014, d0, d1)
         x_rep = xf + r * 0.92 if (xf + r * 0.92) < x_p0 - 0.10 else (x_p0 - 0.14)
         d_rep = lato(x_rep)[2][0] + 0.004
         z_rep = belt - 0.15
@@ -762,7 +898,7 @@ def costruisci_auto(cfg):
         h_c = hw(xc) - 0.075
         z_c = top_z(xc) + crown_at(xc) * 0.25
         kit.tube("griglia_nera", (xc, z_c + 0.002, -h_c), (xc, z_c + 0.002, h_c), 0.0045, seg=4)
-    build_part("DettagliScocca", split_angle=48.0)
+    dai_alle_porte(build_part("DettagliScocca", split_angle=48.0), porte_box, zf, belt + cuneo + 0.03)
 
     # 3) INTERNI VISIBILI + VANI RUOTA SCURI
     for wx in (xf, xr):
@@ -773,8 +909,13 @@ def costruisci_auto(cfg):
     if cabina == "vetro_auto" or spider:
         x_dash_f = x_ws - ws * 0.50
         x_dash_b = x_ws - ws * 0.86
-        kit.box("interni", x_dash_b, x_dash_f, belt - 0.06, belt + 0.075, -w_dash, w_dash)
-        kit.disc("plastica", x_dash_b - 0.05, belt + 0.09, 0.14, 0.22, 0.26, seg=14)
+        x_par = x_p0 + 0.01                                # parete parafiamma
+        kit.prism("interni", [(x_dash_b, belt - 0.10), (x_par, belt - 0.10), (x_par, belt - 0.012),
+                              (min(x_dash_f, x_par - 0.02), belt + 0.070), (x_dash_b, belt + 0.075)], -w_dash - 0.10, w_dash + 0.10)
+        kit.box("interni", x_dash_b + 0.10, x_par, zf, belt - 0.10, -0.10, 0.10)                       # tunnel centrale
+        d_vol = -min(0.30, w_dash * 0.55)                  # volante a sinistra
+        kit.tube("plastica", (x_dash_b - 0.075, belt + 0.085, d_vol), (x_dash_b - 0.050, belt + 0.075, d_vol), 0.15, seg=12)
+        kit.tube("plastica", (x_dash_b - 0.06, belt + 0.08, d_vol), (x_dash_b + 0.08, belt + 0.02, d_vol), 0.025, seg=6)
         sedili = [(x_dash_b - 0.62, 1), (x_dash_b - 0.62, -1)]
         if not spider and x_dash_b - 1.45 > rx0 - 0.1:
             sedili += [(x_dash_b - 1.42, 1), (x_dash_b - 1.42, -1)]
@@ -782,13 +923,13 @@ def costruisci_auto(cfg):
         for sx, s in sedili:
             d0, d1 = sorted((s * 0.08, s * min(0.46, w_dash - 0.02)))
             kit.box("interni", sx - 0.06, sx + 0.38, belt - 0.14, belt + 0.02, d0, d1)                  # seduta
+            kit.box("plastica", sx - 0.02, sx + 0.32, zf - 0.02, belt - 0.14, d0 + 0.05, d1 - 0.05)     # base fino al pavimento
             kit.prism("interni", [(sx - 0.10, belt - 0.10), (sx + 0.02, belt - 0.10),
                                   (sx - 0.08, belt + 0.26 * ks), (sx - 0.17, belt + 0.26 * ks)], d0, d1)  # schienale
             dm = (d0 + d1) / 2
             if sx > x_dash_b - 1.0:
                 kit.box("interni", sx - 0.18, sx - 0.10, belt + 0.27 * ks, belt + 0.38 * ks, dm - 0.09, dm + 0.09)    # poggiatesta
     if spider:
-        kit.box("interni", x_rw + 0.30, x_ws - ws * 0.5, belt - 0.02, belt + 0.016, -w_dash - 0.04, w_dash + 0.04)
         kit.box("telone", x_rw + 0.04, x_rw + 0.36, bt - 0.01, bt + 0.085, -w_dash - 0.06, w_dash + 0.06)
     build_part("Interni", bevel=0.010 if spider else 0.0, split_angle=50.0)
 
@@ -797,9 +938,6 @@ def costruisci_auto(cfg):
 
     def zg(x):
         return interp([(x_rw, bt), (rx0, zr), (rx1, zr), (x_ws, belt)], x)
-
-    def wb(x):
-        return hw(x) - 0.050
 
     def wt(x, z):
         b = belt_at(x)
@@ -831,33 +969,73 @@ def costruisci_auto(cfg):
                        (rx1 - bw - 0.025, d * w1, zr), (x_ws - bw - 0.025, d * w0, belt - 0.02)])
         loft_3d(mat, rr, cap_start=True, cap_end=True)
 
+    sp_v = 0.008                                          # spessore delle lastre
+
+    def lastra_lato(s, xa, xb_):
+        """vetro di fiancata fra due x: lastra chiusa che segue il profilo della cabina."""
+        st = sorted({round(v, 3) for v in [xa, xb_] + [v for v in gx if xa < v < xb_]})
+        rr = []
+        for x in st:
+            b = belt_at(x)
+            z_t = max(b + 0.012, zg(x))
+            w0, w1 = wb(x), wt(x, z_t)
+            wm = max(w0, w1)
+            ext = [(w0, b - 0.02), ((w0 + w1) * 0.5, (b + z_t) * 0.5), (w1, z_t)]
+            pts = ext + [(d - sp_v, z) for d, z in reversed(ext)]
+            rr.append([(glass_x_bow(x, d, wm), s * d, z) for d, z in pts])
+        loft_3d("vetro_auto", rr, cap_start=True, cap_end=True)
+
+    def lastra_sopra(xa, xb_):
+        """parabrezza o lunotto: la parte alta della cabina fra due x."""
+        st = sorted({round(v, 3) for v in [xa, xb_] + [v for v in gx if xa < v < xb_]})
+        rr = []
+        for x in st:
+            b = belt_at(x)
+            z_t = max(b + 0.012, zg(x))
+            w0, w1 = wb(x), wt(x, z_t)
+            ext = [(w1, z_t), (w1 * 0.50, z_t + 0.010), (0.0, z_t + 0.014), (-w1 * 0.50, z_t + 0.010), (-w1, z_t)]
+            pts = ext + [(d, z - sp_v) for d, z in reversed(ext)]
+            rr.append([(glass_x_bow(x, d, max(w0, w1)), d, z) for d, z in pts])
+        loft_3d("vetro_auto", rr, cap_start=True, cap_end=True)
+
+    vetri = []                                            # (nome, genitore)
     if spider:
         parabrezza()
+        build_part("Vetro_Parabrezza", split_angle=40.0)
         for s in (1, -1):
             p0, p1 = angolo(x_ws, rx1, zr, s, 0.012)
             _montante(tinta, p0, p1, 0.030, 0.024, dentro=0.035)
         w1 = wt(rx1, zr)
         kit.tube("plastica", (rx1 - 0.085, zr + 0.008, -w1), (rx1 - 0.085, zr + 0.008, w1), 0.018, seg=6)
     else:
-        if cabina != "vetro_auto":
-            parabrezza(avanti=0.03)
         gx = sorted({round(v, 3) for v in linspace(x_rw, x_ws, 14) + [rx0, rx1]})
-        g_rings = []
-        for x in gx:
-            b = belt_at(x)
-            z_t = max(b + 0.012, zg(x))
-            w0, w1 = wb(x), wt(x, z_t)
-            half = [
-                (0.0, b - 0.030),
-                (w0, b - 0.030),
-                (w0, b),
-                ((w0 + w1) * 0.5, (b + z_t) * 0.5),
-                (w1, z_t),
-                (w1 * 0.50, z_t + 0.010),
-                (0.0, z_t + 0.014),
-            ]
-            g_rings.append([(glass_x_bow(x, d, max(w0, w1)), d, z) for d, z in specchia(half)])
-        loft_3d(cabina, g_rings, cap_start=True, cap_end=True)
+        if cabina != "vetro_auto":                        # cappotta di tela: resta un blocco pieno, col parabrezza a parte
+            parabrezza(avanti=0.03)
+            build_part("Vetro_Parabrezza", split_angle=40.0)
+            g_rings = []
+            for x in gx:
+                b = belt_at(x)
+                z_t = max(b + 0.012, zg(x))
+                w0, w1 = wb(x), wt(x, z_t)
+                half = [(0.0, b - 0.030), (w0, b - 0.030), (w0, b), ((w0 + w1) * 0.5, (b + z_t) * 0.5),
+                        (w1, z_t), (w1 * 0.50, z_t + 0.010), (0.0, z_t + 0.014)]
+                g_rings.append([(glass_x_bow(x, d, max(w0, w1)), d, z) for d, z in specchia(half)])
+            loft_3d(cabina, g_rings, cap_start=True, cap_end=True)
+        else:
+            lastra_sopra(rx1, x_ws)
+            build_part("Vetro_Parabrezza", split_angle=40.0)
+            lastra_sopra(x_rw, rx0)
+            build_part("Vetro_Lunotto", split_angle=40.0)
+            for n_p, s, xa_p, xb_p in porte_def:
+                lastra_lato(s, xa_p + gioco, xb_p - gioco)
+                v = build_part("Vetro_Porta%d" % n_p, split_angle=40.0)
+                v["genitore"] = "Porta%d" % n_p
+            for i_l, s in ((0, -1), (1, 1)):              # vetri fissi: dietro le porte e l'angolino davanti
+                if x_pr - x_rw > 0.06:
+                    lastra_lato(s, x_rw, x_pr - gioco)
+                if x_ws - x_p0 > 0.03:
+                    lastra_lato(s, x_p0 + gioco, x_ws)
+                build_part("Vetro_Lato%d" % i_l, split_angle=40.0)
 
         # tetto sottile con i bordi che scendono sui vetri
         sbalzo = 0.05
@@ -890,10 +1068,12 @@ def costruisci_auto(cfg):
                 if finestrini == 3:
                     xq = max(xr + 0.10, x_rw + rs + 0.30)
                     _montante(tinta, (xq, s * wb(xq), belt_at(xq) - 0.02), (xq, s * wt(xq, zr), zr), 0.045)
-            _montante("plastica", (xb, s * (wb(xb) + 0.002), belt_at(xb) - 0.02),
-                      (xb, s * (wt(xb, zr) + 0.002), zr), 0.030, dentro=0.03, fuori=0.010)  # B
-            gx_b = linspace(x_rw + 0.04, x_ws - 0.04, 8)
-            for xa, xb_i in zip(gx_b, gx_b[1:]):
+            for xm_ in (xb,):                                                                  # B
+                zt_m = min(zr, zg(xm_))
+                _montante("plastica", (xm_, s * (wb(xm_) + 0.002), belt_at(xm_) - 0.02),
+                          (xm_, s * (wt(xm_, zt_m) + 0.002), zt_m), 0.030, dentro=0.03, fuori=0.010)
+            gx_b = [v for v in linspace(x_rw + 0.04, x_pr - gioco, 4)] if x_pr - x_rw > 0.12 else []
+            for xa, xb_i in zip(gx_b, gx_b[1:]):                                          # guarnizione dei vetri fissi
                 kit.tube("plastica", (xa, belt_at(xa) + 0.004, s * (wb(xa) + 0.006)),
                          (xb_i, belt_at(xb_i) + 0.004, s * (wb(xb_i) + 0.006)), 0.012, seg=5)
     build_part("Abitacolo", split_angle=40.0)
@@ -1051,7 +1231,7 @@ def costruisci_auto(cfg):
     build_part("FariPost", split_angle=45.0)
 
     # 9) SPECCHIETTI & SCARICO
-    x_sp = x_ws - 0.17
+    x_sp = min(x_p0 + 0.055, x_ws - 0.03)                 # sul montante, non sullo sportello che si apre
     _specchietti_auto(x_sp, belt + 0.005, wb(x_sp), tinta="plastica" if paraurti != "vernice" else tinta)
     scarichi = (-hr * 0.54, hr * 0.54) if "doppio_scarico" in moduli else (-hr * 0.50,)
     for ds in scarichi:
@@ -1073,7 +1253,7 @@ def costruisci_auto(cfg):
                     [(xb_i, s * (db - 0.03), g + 0.01), (xb_i, s * (db + 0.014), g + 0.01),
                      (xb_i, s * (db + 0.014), g + 0.25), (xb_i, s * (db - 0.03), g + 0.25)],
                 ])
-        build_part("Mod_Fascia")
+        dai_alle_porte(build_part("Mod_Fascia"), porte_box, zf, belt)
 
     if "modanatura" in moduli:                              # striscia paracolpi nera a metà porta (anni '80)
         for s in (1, -1):
@@ -1086,7 +1266,7 @@ def costruisci_auto(cfg):
                     [(xb_i, s * (db - 0.01), zb_ - 0.022), (xb_i, s * (db + 0.010), zb_ - 0.022),
                      (xb_i, s * (db + 0.010), zb_ + 0.022), (xb_i, s * (db - 0.01), zb_ + 0.022)],
                 ])
-        build_part("Mod_Modanatura")
+        dai_alle_porte(build_part("Mod_Modanatura"), porte_box, zf, belt)
 
     if moduli & {"barre_tetto", "bagagli"} and not spider:
         for s in (1, -1):
@@ -1819,7 +1999,29 @@ def costruisci(model_id):
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         if o.name.startswith("Ruota"):
             bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
+    per_nome = {o.name: o for o in objs}
+    for o in objs:                                 # sportelli: l'origine va sulla cerniera, così in Unity ruotano lì
+        if "cerniera" in o:
+            cx, cy, cz = o["cerniera"]
+            perno = Vector((cy, -cx, cz))          # la stessa rotazione di -90° fatta sopra
+            o.data.transform(Matrix.Translation(-perno))
+            o.location = perno
+    bpy.context.view_layer.update()
+    for o in objs:                                 # vetro, modanature e strisce seguono il loro sportello
+        gen = per_nome.get(o.get("genitore", ""))
+        if gen is not None:
+            o.parent = gen
+            o.matrix_parent_inverse = gen.matrix_world.inverted()
+    bpy.context.view_layer.update()
     return objs
+
+
+def apri_porte(objs, gradi=62.0):
+    """Solo per le anteprime: spalanca gli sportelli come farà Unity."""
+    for o in objs:
+        if o.name.startswith("Porta") and "cerniera" in o:
+            o.rotation_euler = (0, 0, math.radians(gradi) * (-1 if o.location.x > 0 else 1))
+    bpy.context.view_layer.update()
 
 
 def esporta(name, objs):
@@ -1887,7 +2089,7 @@ def anteprima(names, path, primo_piano=False):
             _tinta_moduli(objs, palette[color_i % len(palette)], mostra_opt=False)
             color_i += 1
             for o in objs:
-                o.parent = pivot
+                o.parent = o.parent or pivot
                 o.name = n + "_" + o.name
                 for m in o.data.materials:
                     m.name = n + "|" + m.name
@@ -1945,11 +2147,13 @@ def scheda(names, path):
     for i, n in enumerate(names):
         for j, rot in enumerate(viste):
             objs = costruisci(n)
+            if j == 2 and os.environ.get("APRI"):          # APRI=1: da dietro con gli sportelli spalancati
+                apri_porte(objs)
             piv = bpy.data.objects.new(f"{n}_{j}", None)
             kit.collection().objects.link(piv)
             _tinta_moduli(objs, PALETTE[i % len(PALETTE)], mostra_opt=False)
             for o in objs:
-                o.parent = piv
+                o.parent = o.parent or piv
                 o.name = f"{n}{j}_" + o.name
                 for m in o.data.materials:
                     m.name = f"{n}{j}|" + m.name
@@ -2005,7 +2209,7 @@ def render_studio(path_out):
         kit.collection().objects.link(piv)
         _tinta_moduli(objs, col, mostra_opt=opt)
         for o in objs:
-            o.parent = piv
+            o.parent = o.parent or piv
             o.name = f"s{idx}_" + o.name
             for m in o.data.materials:
                 m.name = f"s{idx}|" + m.name
