@@ -9,8 +9,6 @@ namespace Salento.World
     public static class Suolo
     {
         public const int Terra = 0, Coltura = 1, Incolto = 2, Pineta = 3, Macchia = 4, Spiaggia = 5, Roccia = 6;
-        /// <summary>Materiali diversi del terreno (la coltura è terra rossa come il resto).</summary>
-        public const int Strati = 6;
 
         static byte[] s_b;
         static int s_nx, s_nz;
@@ -45,7 +43,33 @@ namespace Salento.World
             return s_b[24 + iz * s_nx + ix];
         }
 
-        /// <summary>Strato (materiale) del terreno per una classe: 0 terra rossa, poi incolto, sottobosco, macchia, sabbia, roccia.</summary>
-        public static int Strato(int classe) => classe <= Coltura ? 0 : classe - 1;
+        /// <summary>
+        /// Passa allo shader Salento/Terreno la mappa dei suoli (un texel per nodo, letta con il filtro bilineare:
+        /// i passaggi fra un suolo e l'altro sono sfumati): R incolto, G sottobosco, B sabbia, A roccia.
+        /// </summary>
+        public static void ImpostaMappa()
+        {
+            Carica();
+            if (s_b == null) { Shader.SetGlobalTexture("_SalentoSuolo", Texture2D.blackTexture); return; }
+            var px = new Color32[s_nx * s_nz];
+            for (int i = 0; i < px.Length; i++)
+            {
+                switch (s_b[24 + i])
+                {
+                    case Incolto: px[i] = new Color32(255, 0, 0, 0); break;
+                    case Pineta: px[i] = new Color32(0, 255, 0, 0); break;
+                    case Macchia: px[i] = new Color32(140, 115, 0, 0); break;
+                    case Spiaggia: px[i] = new Color32(0, 0, 255, 0); break;
+                    case Roccia: px[i] = new Color32(0, 0, 0, 255); break;
+                }
+            }
+            var t = new Texture2D(s_nx, s_nz, TextureFormat.RGBA32, false, true) { name = "mappa_suolo", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            t.SetPixels32(px);
+            t.Apply(false, true);
+            float cella = 1f / s_inv;
+            Shader.SetGlobalTexture("_SalentoSuolo", t);
+            // i nodi stanno al centro dei texel
+            Shader.SetGlobalVector("_SalentoSuoloRect", new Vector4(s_x0 - cella * 0.5f, s_z0 - cella * 0.5f, s_inv / s_nx, s_inv / s_nz));
+        }
     }
 }

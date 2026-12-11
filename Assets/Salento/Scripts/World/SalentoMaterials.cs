@@ -91,22 +91,33 @@ namespace Salento.World
         }
 
         // ---- palette ----
-        public Material TerraRossa => LoadTex("terra_rossa") != null
+        public Material TerraRossa => Terreno() ?? TerraRossaSemplice;
+        Material TerraRossaSemplice => LoadTex("terra_rossa") != null
             ? Get("terra_rossa", Color.white, 0.05f, LoadTex("terra_rossa"))
             : Get("terra_rossa", Color.white, 0.05f, NoiseTexture("terra", C(150, 78, 48), C(118, 60, 38), 6f));
-        /// <summary>Terreno per strato dell'uso del suolo (Suolo.Strato): terra rossa, incolto, sottobosco, macchia, sabbia, roccia.</summary>
-        // ponytail: tinte a rumore; texture vere CC0 (Poly Haven) quando si rifinisce il look
-        public Material SuoloStrato(int strato)
+        Material m_terreno;
+        /// <summary>Terreno con tutti i suoli veri mescolati dallo shader Salento/Terreno (mappa di Suolo.cs); senza
+        /// lo shader, la terra rossa semplice.</summary>
+        Material Terreno()
         {
-            switch (strato)
-            {
-                case 1: return Get("suolo_incolto", Color.white, 0.05f, NoiseTexture("suolo_incolto", C(176, 132, 84), C(150, 104, 66), 7f));
-                case 2: return Get("suolo_sottobosco", Color.white, 0.05f, NoiseTexture("suolo_sottobosco", C(126, 96, 62), C(98, 80, 52), 7f));
-                case 3: return Get("suolo_macchia", Color.white, 0.05f, NoiseTexture("suolo_macchia", C(140, 122, 76), C(112, 100, 62), 7f));
-                case 4: return Get("suolo_sabbia", Color.white, 0.05f, NoiseTexture("suolo_sabbia", C(208, 190, 152), C(190, 172, 136), 9f));
-                case 5: return Get("suolo_roccia", Color.white, 0.05f, NoiseTexture("suolo_roccia", C(176, 164, 146), C(142, 132, 118), 5f));
-                default: return TerraRossa;
-            }
+            if (m_terreno != null) return m_terreno;
+            var sh = Resources.Load<Shader>("Salento/Terreno");
+            if (sh == null) return null;
+            m_terreno = new Material(sh) { name = "terra_rossa" };
+            m_terreno.mainTexture = LoadTex("terra_rossa") ?? NoiseTexture("terra", C(150, 78, 48), C(118, 60, 38), 6f);
+            foreach (var (prop, tex) in new[] { ("_Campo", "suolo_campo"), ("_Incolto", "suolo_incolto"), ("_Bosco", "suolo_bosco"), ("_Sabbia", "suolo_sabbia"), ("_Roccia", "suolo_roccia") })
+                m_terreno.SetTexture(prop, (Texture)LoadTex(tex) ?? m_terreno.mainTexture);
+            // rumore a tre canali indipendenti, ripetuto: macchie di tono e bordi irregolari fra i suoli
+            var r = new Texture2D(128, 128, TextureFormat.RGBA32, true) { name = "rumore_terreno", wrapMode = TextureWrapMode.Repeat };
+            var px = new Color32[128 * 128];
+            var rng = new System.Random(7);
+            for (int i = 0; i < px.Length; i++) px[i] = new Color32((byte)rng.Next(256), (byte)rng.Next(256), (byte)rng.Next(256), 255);
+            r.SetPixels32(px); r.Apply(true);
+            m_terreno.SetTexture("_Rumore", r);
+            Shader.SetGlobalTexture("_SalentoCampi", Texture2D.blackTexture);   // li mette CountrysideGenerator
+            Shader.SetGlobalVector("_SalentoCampiRect", new Vector4(0, 0, 1, 1));
+            Suolo.ImpostaMappa();
+            return m_terreno;
         }
 
         public Material Asfalto => LoadTex("asfalto") != null

@@ -123,28 +123,47 @@ namespace Salento.World
             cd.Flush();
         }
 
+        const float Campo = 160f;
+
+        /// <summary>Numero fra 0 e 1 fisso per il campo (colonna, riga) e per il seme: tipo di campo, tinta.</summary>
+        static float Sorte(int cx, int cz, int seme)
+        {
+            uint h = (uint)(cx * 73856093) ^ (uint)(cz * 19349663) ^ (uint)(seme * 83492791);
+            h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+            return (h & 0xffffff) / 16777216f;
+        }
+
+        /// <summary>Il campo è un seminativo (terra lavorata, alberi solo sul bordo)? Altrimenti è un uliveto.</summary>
+        static bool Seminativo(int cx, int cz) => Sorte(cx, cz, 1) > 0.6f;
+
         /// <summary>
-        /// Alberi secondo l'uso del suolo, a campi da 160 m: nelle colture ogni campo è un uliveto a file (sano o
-        /// seccato dalla Xylella) oppure un seminativo nudo; pini fitti nelle pinete, lecci bassi nella macchia,
-        /// qualche albero sparso negli incolti. Tutto in instancing; la collisione (capsula sul tronco) solo
-        /// vicino alle strade, dove ci si può andare a sbattere.
+        /// Alberi secondo l'uso del suolo, a campi da 160 m. Nelle colture: uliveti a file (sani o seccati dalla
+        /// Xylella), più radi dove la campagna si apre, e seminativi con gli alberi solo lungo i bordi. Pini fitti
+        /// nelle pinete, lecci bassi nella macchia, alberi sparsi negli incolti e nella terra senza dati: da nessuna
+        /// parte resta il vuoto. Tutto in instancing; la collisione (capsula sul tronco) solo vicino alle strade.
+        /// Passa allo shader del terreno la mappa dei campi (seminativo o no, tinta).
         /// </summary>
         // ponytail: alberi fissi per tutta la mappa (64 byte l'uno); a zone attorno al giocatore se la RAM non basta
         static int Pianta(SalentoWorld world, PropLibrary props, System.Collections.Generic.List<string> sani,
             System.Collections.Generic.List<string> secchi, System.Collections.Generic.List<string> pajare,
             ChunkedBatcher cs, ChunkedBatcher cd, GameObject tronchi, System.Random rng, float deadRatio, Bounds bounds)
         {
-            const float Campo = 160f, Passo = 20f, Mezzo = Campo * 0.5f, Giro = Campo * 0.75f;
+            const float Passo = 20f, Mezzo = Campo * 0.5f, Giro = Campo * 0.75f;
             System.Func<float> R = () => (float)rng.NextDouble();
             var pini = props.Variants("pino_");
             var lecci = props.Variants("leccio_");
+            int cx0 = Mathf.FloorToInt(bounds.min.x / Campo), cz0 = Mathf.FloorToInt(bounds.min.z / Campo);
+            int ncx = Mathf.CeilToInt(bounds.max.x / Campo) - cx0, ncz = Mathf.CeilToInt(bounds.max.z / Campo) - cz0;
+            var campi = new Color32[ncx * ncz];
             int n = 0;
-            for (float bz = Mathf.Floor(bounds.min.z / Campo) * Campo; bz < bounds.max.z; bz += Campo)
-            for (float bx = Mathf.Floor(bounds.min.x / Campo) * Campo; bx < bounds.max.x; bx += Campo)
+            for (int iz = 0; iz < ncz; iz++)
+            for (int ix = 0; ix < ncx; ix++)
             {
-                Vector3 c = new Vector3(bx + Mezzo, 0, bz + Mezzo);
-                float tipo = R();
-                Quaternion q = Quaternion.Euler(0, R() * 90f, 0);
+                int cx = cx0 + ix, cz = cz0 + iz;
+                bool seminativo = Seminativo(cx, cz);
+                campi[iz * ncx + ix] = new Color32((byte)(seminativo ? 255 : 0), (byte)(Sorte(cx, cz, 2) * 255f), 0, 255);
+                Vector3 c = new Vector3((cx + 0.5f) * Campo, 0, (cz + 0.5f) * Campo);
+                Quaternion q = Quaternion.Euler(0, Sorte(cx, cz, 3) * 90f, 0);
                 bool malato = Mathf.PerlinNoise(c.x * 0.0004f + 50f, c.z * 0.0004f + 50f) < deadRatio + 0.2f;
                 bool uliveto = false;
                 // controlli costosi una volta per campo: albero per albero solo dove servono davvero
@@ -155,23 +174,36 @@ namespace Salento.World
                 for (float lz = -Campo * 0.72f; lz < Campo * 0.72f; lz += Passo)
                 for (float lx = -Campo * 0.72f; lx < Campo * 0.72f; lx += Passo)
                 {
-                    float r = R(), r2 = R(), jx = R() - 0.5f, jz = R() - 0.5f;
+                    float r = R(), r2 = R(), r3 = R(), jx = R() - 0.5f, jz = R() - 0.5f;
                     Vector3 p = c + q * new Vector3(lx, 0, lz);
-                    if (Mathf.Abs(p.x - c.x) > Mezzo || Mathf.Abs(p.z - c.z) > Mezzo) continue;
+                    float bordo = Mezzo - Mathf.Max(Mathf.Abs(p.x - c.x), Mathf.Abs(p.z - c.z));   // distanza dal confine del campo
+                    if (bordo < 0f) continue;
+                    // la campagna si apre e si chiude: macchie larghe 300-400 m più o meno fitte
+                    float fitto = Mathf.PerlinNoise(p.x * 0.0028f + 9f, p.z * 0.0028f + 3f);
                     int classe = Suolo.Classe(p.x, p.z);
-                    System.Collections.Generic.List<string> scelta = null;
-                    float scala = 0.8f + r2 * 0.4f, sparso = 2f;
+                    System.Collections.Generic.List<string> scelta;
+                    float scala = 0.8f + r2 * 0.4f, sparso = 5f;
                     switch (classe)
                     {
                         case Suolo.Coltura:
-                            if (tipo > 0.62f) continue;   // seminativo: terra nuda
-                            scelta = malato && r < 0.75f ? secchi : sani;
-                            uliveto = true;
+                            if (seminativo)
+                            {
+                                // terra lavorata: un filare sul confine, e ogni tanto un albero rimasto in mezzo
+                                if (!(bordo < 12f && r3 < 0.55f) && r3 > 0.03f) continue;
+                                scelta = r < 0.8f ? sani : lecci;
+                            }
+                            else
+                            {
+                                if (r3 > Mathf.Lerp(0.5f, 1.05f, fitto)) continue;
+                                scelta = malato && r < 0.75f ? secchi : sani;
+                                uliveto = true;
+                            }
                             break;
-                        case Suolo.Pineta: scelta = pini; scala = 0.75f + r2 * 0.55f; sparso = 12f; break;
-                        case Suolo.Macchia: if (r > 0.6f) continue; scelta = lecci; scala = 0.45f + r2 * 0.4f; sparso = 12f; break;
-                        case Suolo.Incolto: if (r > 0.08f) continue; scelta = r2 < 0.5f ? secchi : lecci; scala = 0.5f + r2 * 0.5f; sparso = 12f; break;
-                        default: continue;
+                        case Suolo.Pineta: scelta = pini; scala = 0.75f + r2 * 0.55f; sparso = 14f; break;
+                        case Suolo.Macchia: if (r3 > 0.7f) continue; scelta = lecci; scala = 0.45f + r2 * 0.4f; sparso = 14f; break;
+                        case Suolo.Incolto: if (r3 > 0.06f + 0.2f * fitto) continue; scelta = r < 0.4f ? secchi : r < 0.7f ? sani : lecci; scala = 0.5f + r2 * 0.5f; sparso = 16f; break;
+                        case Suolo.Terra: if (r3 > 0.05f + 0.3f * fitto) continue; scelta = r < 0.65f ? sani : r < 0.85f ? lecci : pini; sparso = 16f; break;
+                        default: continue;   // spiaggia, roccia
                     }
                     if (scelta == null || scelta.Count == 0) continue;
                     // nelle pinete due pini per punto: bosco fitto
@@ -191,9 +223,15 @@ namespace Salento.World
                 }
                 // una pajara ogni tanto, al centro di un uliveto
                 if (uliveto && R() < 0.04f && pajare.Count > 0 && Suolo.Classe(c.x, c.z) == Suolo.Coltura
-                    && world.IsOnLand(c) && !world.IsInsideAnyTown(new Vector2(c.x, c.z), 30f) && world.DistanceToNearestRoad(new Vector2(c.x, c.z), out _) > 12f)
+                    && world.IsOnLand(c) && !world.IsInsideAnyTown(c2, 30f) && world.DistanceToNearestRoad(c2, out _) > 12f)
                     props.Add(pajare[n % pajare.Count], cs.At(c), cd.At(c), c, R() * 360f, 1f);
             }
+            // un texel per campo, senza filtro: ogni campo ha la sua terra e la sua tinta (shader Salento/Terreno)
+            var mappa = new Texture2D(ncx, ncz, TextureFormat.RGBA32, false, true) { name = "mappa_campi", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
+            mappa.SetPixels32(campi);
+            mappa.Apply(false, true);
+            Shader.SetGlobalTexture("_SalentoCampi", mappa);
+            Shader.SetGlobalVector("_SalentoCampiRect", new Vector4(cx0 * Campo, cz0 * Campo, 1f / (ncx * Campo), 1f / (ncz * Campo)));
             return n;
         }
 

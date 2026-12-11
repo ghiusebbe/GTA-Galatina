@@ -787,54 +787,39 @@ namespace Salento.World
 
             // pezzi "Terra_..." da 1 km: la camera scarta quelli fuori vista e la fisica lavora su mesh piccole
             var terra = new MeshBatcher(m_root, "Terra", true);
-            // uno strato (materiale) per tipo di suolo vero: terra rossa, incolto, sottobosco, macchia, sabbia, roccia
-            var strati = new MeshBuilder[Suolo.Strati];
-            for (int s = 0; s < strati.Length; s++) { strati[s] = terra.Get(Materials.SuoloStrato(s)); strati[s].posata = true; }
-            // i pezzi lungo la costa: ognuno nello strato del suolo che ha sotto
-            for (int i = 0; i < mb.triangles.Count; i += 3)
-            {
-                Vector3 g = (mb.vertices[mb.triangles[i]] + mb.vertices[mb.triangles[i + 1]] + mb.vertices[mb.triangles[i + 2]]) / 3f;
-                var sb = strati[Suolo.Strato(Suolo.Classe(g.x, g.z))];
-                for (int k = 0; k < 3; k++)
-                {
-                    int v = mb.triangles[i + k];
-                    sb.triangles.Add(sb.vertices.Count);
-                    sb.vertices.Add(mb.vertices[v]); sb.normals.Add(mb.normals[v]); sb.uvs.Add(mb.uvs[v]);
-                }
-            }
+            var suolo = terra.Get(Materials.TerraRossa);   // un materiale solo: i suoli li mescola lo shader (Salento/Terreno)
+            suolo.posata = true;
+            suolo.vertices.AddRange(mb.vertices); suolo.normals.AddRange(mb.normals); suolo.uvs.AddRange(mb.uvs);
+            suolo.triangles.AddRange(mb.triangles);
             if (Rilievo.Caricato)
             {
                 // lontano dalla costa: la griglia del rilievo, due triangoli per cella (diagonale sud-ovest / nord-est)
                 int nx = Rilievo.Colonne, nz = Rilievo.Righe;
                 float cella = Rilievo.Cella;
-                var nodi = new int[strati.Length][];   // per strato: indice del vertice + 1 (0 = non ancora creato)
-                int Vertice(int s, int ix, int iz)
+                var nodo = new int[nx * nz];   // indice del vertice + 1 (0 = non ancora creato)
+                int Vertice(int ix, int iz)
                 {
-                    if (nodi[s] == null) nodi[s] = new int[nx * nz];
                     int k = iz * nx + ix;
-                    if (nodi[s][k] == 0)
+                    if (nodo[k] == 0)
                     {
                         float x = Rilievo.X0 + ix * cella, z = Rilievo.Z0 + iz * cella;
-                        strati[s].vertices.Add(new Vector3(x, Rilievo.Nodo(ix, iz), z));
-                        strati[s].normals.Add(Rilievo.Normale(x, z));
-                        strati[s].uvs.Add(new Vector2(x, z) * 0.05f);
-                        nodi[s][k] = strati[s].vertices.Count;
+                        suolo.vertices.Add(new Vector3(x, Rilievo.Nodo(ix, iz), z));
+                        suolo.normals.Add(Rilievo.Normale(x, z));
+                        suolo.uvs.Add(new Vector2(x, z) * 0.05f);
+                        nodo[k] = suolo.vertices.Count;
                     }
-                    return nodi[s][k] - 1;
+                    return nodo[k] - 1;
                 }
                 for (int iz = 0; iz < nz - 1; iz++)
                     for (int ix = 0; ix < nx - 1; ix++)
                     {
                         if (!CellaPiena(ix, iz)) continue;
-                        int s = Suolo.Strato(Suolo.Classe(Rilievo.X0 + (ix + 0.5f) * cella, Rilievo.Z0 + (iz + 0.5f) * cella));
-                        int so = Vertice(s, ix, iz), se = Vertice(s, ix + 1, iz), no = Vertice(s, ix, iz + 1), ne = Vertice(s, ix + 1, iz + 1);
-                        var tr = strati[s].triangles;
-                        tr.Add(so); tr.Add(no); tr.Add(ne);
-                        tr.Add(so); tr.Add(ne); tr.Add(se);
+                        int so = Vertice(ix, iz), se = Vertice(ix + 1, iz), no = Vertice(ix, iz + 1), ne = Vertice(ix + 1, iz + 1);
+                        suolo.triangles.Add(so); suolo.triangles.Add(no); suolo.triangles.Add(ne);
+                        suolo.triangles.Add(so); suolo.triangles.Add(ne); suolo.triangles.Add(se);
                     }
             }
-            int triTerra = 0;
-            foreach (var sb in strati) triTerra += sb.triangles.Count / 3;
+            int triTerra = suolo.triangles.Count / 3;
             terra.Flush();
             MeshBatcher.BakePendingColliders();
             Debug.Log($"[Salento] Terra: {triTerra} triangoli, quota massima {Rilievo.Massima:0} m");

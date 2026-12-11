@@ -1,0 +1,89 @@
+// Terreno del Salento: terra rossa più gli altri suoli veri (incolto, sottobosco, sabbia, roccia), mescolati
+// leggendo dall'alto la mappa dell'uso del suolo (Suolo.cs, un texel ogni 25 m) con i bordi rotti da un rumore:
+// niente quadretti. I campi coltivati (160 m) hanno ognuno la sua tinta, e i seminativi la loro terra.
+// Un rumore largo cambia il tono ogni qualche decina di metri, così la texture non sembra piastrellata.
+// Stessa luce di Salento/Mondo (diffuso stile PS2, ombre, nebbia, lampioni di notte).
+Shader "Salento/Terreno"
+{
+    Properties
+    {
+        _Color ("Colore", Color) = (1, 1, 1, 1)
+        _MainTex ("Terra rossa", 2D) = "white" {}
+        _Campo ("Seminativo", 2D) = "white" {}
+        _Incolto ("Incolto", 2D) = "white" {}
+        _Bosco ("Sottobosco", 2D) = "white" {}
+        _Sabbia ("Sabbia", 2D) = "white" {}
+        _Roccia ("Roccia", 2D) = "white" {}
+        _Rumore ("Rumore", 2D) = "gray" {}
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+        LOD 200
+
+        CGPROGRAM
+        #pragma surface surf Lambert fullforwardshadows
+        #pragma target 3.0
+
+        sampler2D _MainTex, _Campo, _Incolto, _Bosco, _Sabbia, _Roccia, _Rumore;
+        fixed4 _Color;
+
+        sampler2D _SalentoSuolo;      // R incolto, G sottobosco, B sabbia, A roccia (macchia = mezzo R e mezzo G)
+        float4 _SalentoSuoloRect;     // xy = angolo in basso (x, z), zw = 1 / lato in metri
+        sampler2D _SalentoCampi;      // un texel per campo: R seminativo, G tinta del campo
+        float4 _SalentoCampiRect;
+
+        sampler2D _SalentoLuce;
+        float4 _SalentoLuceRect;
+        float4 _SalentoLuceTerra;
+        float4 _SalentoLuceColore;
+        float _SalentoLampade;
+
+        struct Input { float2 uv_MainTex; float3 worldPos; float3 worldNormal; };
+
+        void surf (Input IN, inout SurfaceOutput o)
+        {
+            float2 w = IN.worldPos.xz;
+            float largo = tex2D(_Rumore, w * 0.0037).r;                 // macchie da ~100 m
+            float2 medio = tex2D(_Rumore, w * 0.021).gb - 0.5;          // ~20 m: sposta i bordi
+            float fine = tex2D(_Rumore, w * 0.13).r - 0.5;              // ~3 m: li sfrangia
+
+            float4 m = tex2D(_SalentoSuolo, (w + medio * 34 - _SalentoSuoloRect.xy) * _SalentoSuoloRect.zw);
+            m = saturate((m - 0.5) * 2.6 + 0.5 + fine * 0.9);
+            float4 f = tex2D(_SalentoCampi, (w + medio * 7 - _SalentoCampiRect.xy) * _SalentoCampiRect.zw);
+
+            float2 uv = w * 0.11;
+            fixed3 c = tex2D(_MainTex, IN.uv_MainTex).rgb;
+            c = lerp(c, tex2D(_Campo, uv).rgb, f.r * 0.8);
+            c *= lerp(0.8, 1.14, f.g);
+            c = lerp(c, tex2D(_Incolto, uv).rgb, m.r);
+            c = lerp(c, tex2D(_Bosco, uv).rgb, m.g);
+            c = lerp(c, tex2D(_Sabbia, uv).rgb, m.b);
+            c = lerp(c, tex2D(_Roccia, uv).rgb, m.a);
+            c *= lerp(0.84, 1.12, largo);
+            o.Albedo = c * _Color.rgb;
+            o.Alpha = 1;
+
+            float luce = 0;
+            if (_SalentoLampade > 0.001)
+            {
+                float2 luv = (IN.worldPos.xz - _SalentoLuceRect.xy) * _SalentoLuceRect.zw;
+                float4 L = tex2D(_SalentoLuce, luv);
+                float dentro = step(0, luv.x) * step(luv.x, 1) * step(0, luv.y) * step(luv.y, 1);
+                float raggio = _SalentoLuceTerra.z;
+                float2 cella = (floor(luv * _SalentoLuceTerra.w) + 0.5) / _SalentoLuceTerra.w;
+                float2 xz = _SalentoLuceRect.xy + cella / _SalentoLuceRect.zw + (L.ba * 2 - 1) * raggio;
+                float3 lanterna = float3(xz.x, _SalentoLuceTerra.x + L.g * _SalentoLuceTerra.y, xz.y);
+                float3 d = lanterna - IN.worldPos;
+                float dist = length(d) + 1e-3;
+                float att = saturate(1 - dist / raggio); att *= att;
+                float ndl = saturate((dot(IN.worldNormal, d / dist) + 0.3) / 1.3);
+                luce = L.r * att * ndl * dentro * _SalentoLampade * 1.6;
+            }
+            o.Emission = o.Albedo * _SalentoLuceColore.rgb * luce;
+        }
+
+        ENDCG
+    }
+    FallBack "Legacy Shaders/Diffuse"
+}
