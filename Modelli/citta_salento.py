@@ -947,14 +947,14 @@ def _finestra(x, z0, z1, hw, d=0.0, cornice="cop_portale", buio="cop_buio"):
     box(cornice, x - hw - 0.3, x + hw + 0.3, z1 + 0.18, z1 + 0.36, d - 0.02, d + 0.2)
 
 
-def _portone(x, hw, zt, d=0.0, arco=True, cornice="cop_portale"):
+def _portone(x, hw, zt, d=0.0, arco=True, cornice="cop_portale", legno="legno"):
     """portone di legno chiuso, con stipiti e arco (o architrave) di pietra chiara."""
     zs = zt - hw if arco else zt
-    box("legno", x - hw, x + hw, 0.02, zs, d - 0.05, d + 0.05)
+    box(legno, x - hw, x + hw, 0.02, zs, d - 0.05, d + 0.05)
     box(cornice, x - hw - 0.28, x - hw, 0.02, zs, d - 0.02, d + 0.16)
     box(cornice, x + hw, x + hw + 0.28, 0.02, zs, d - 0.02, d + 0.16)
     if arco:
-        half_disc("legno", x, zs, hw, d - 0.05, d + 0.05, seg=10)
+        half_disc(legno, x, zs, hw, d - 0.05, d + 0.05, seg=10)
         arch_band(cornice, x, zs, hw + 0.28, hw + 0.28, 0.28, d - 0.02, d + 0.16, 10)
     else:
         box(cornice, x - hw - 0.4, x + hw + 0.4, zs, zs + 0.3, d - 0.02, d + 0.2)
@@ -1386,7 +1386,7 @@ COR_FOSSATO = [
 kit.COLORS.update({
     "cor_pietra": (0.83, 0.75, 0.59), "cor_scarpa": (0.66, 0.59, 0.46), "cor_roccia": (0.57, 0.52, 0.43),
     "cor_chiara": (0.92, 0.87, 0.75), "cor_ombra": (0.70, 0.62, 0.48), "cor_buio": (0.15, 0.12, 0.09),
-    "cor_cotto": (0.66, 0.38, 0.24), "cor_verde": (0.25, 0.38, 0.20),
+    "cor_cotto": (0.66, 0.38, 0.24), "cor_legno": (0.11, 0.08, 0.055), "cor_verde": (0.25, 0.38, 0.20),
     "cor_terra": (0.50, 0.46, 0.33),
 })
 kit.TILE.update({"cor_pietra": 3.2, "cor_scarpa": 3.2, "cor_roccia": 5.0, "cor_chiara": 2.4, "cor_terra": 6.0})
@@ -1412,23 +1412,32 @@ def _vano_muro(mat, pts, x0, x1, zt, d0, d1):
         prism(mat, [(xa, za), (xb, zb), (xb, zt), (xa, zt)], d0, d1)
 
 
+COR_ARREDI = []
+
+
+def _arredo(pid, tris, x, z, d, sx=1.0, sz=None, dy=0.0):
+    """prenota un arredo CC0 sul lato corrente: il suo davanti (-y) guarda fuori dal muro (d > 0)."""
+    X, Y, Z = kit.P(x, z, d + dy * sx)
+    nx, ny = kit.frame[4], kit.frame[5]
+    COR_ARREDI.append((pid, tris, X, Y, Z, math.atan2(nx, -ny), sx, sz or sx))
+
+
+def _porta_castello(x, hw, zs, d=0.0):
+    """portone da castello (Poly Haven, CC0) largo 2*hw e alto zs, appoggiato davanti al filo d."""
+    _arredo("large_castle_door", 520, x, 0.02, d, 2 * hw / 2.0, zs / 2.95, dy=0.2)
+
+
 def _lanterna(x, z, d=0.0):
-    """lanterna di ferro a braccio sul muro del lato corrente."""
-    tube("ferro", (x, z + 0.45, d), (x, z + 0.45, d + 0.4), 0.02)
-    tube("ferro", (x, z + 0.45, d + 0.4), (x, z + 0.3, d + 0.4), 0.015)
-    lathe("ferro", x, d + 0.4, z - 0.12, [(0.0, 0.06), (0.04, 0.1)], seg=4)
-    lathe("vetrina", x, d + 0.4, z - 0.08, [(0.0, 0.09), (0.3, 0.13)], seg=4)
-    lathe("ferro", x, d + 0.4, z + 0.22, [(0.0, 0.16), (0.1, 0.03)], seg=4)
+    _arredo("street_lamp_02", 260, x, z - 0.2, d, 0.9, dy=0.405)
 
 
 def _vaso(x, d, alberello=False):
     """vaso di cotto con una pianta: cespuglio tondo oppure alberello (agrume)."""
-    lathe("cor_cotto", x, d, 0.0, [(0.0, 0.22), (0.1, 0.3), (0.42, 0.4), (0.5, 0.36), (0.56, 0.42), (0.6, 0.42)], seg=8)
     if alberello:
-        cyl("tronco", x, d, 0.55, 1.5, 0.05, seg=5)
-        ball("cor_verde", x, 1.95, d, 0.62, seg=7)
+        _arredo("potted_plant_01", 800, x, 0.02, d, 1.7)
     else:
-        ball("cor_verde", x, 0.92, d, 0.46, seg=7)
+        _arredo("potted_plant_02", 520, x, 0.02, d, 1.5)
+    cyl("cor_cotto", x, d, 0.05, 0.5, 0.2, seg=6)       # anima nascosta nel vaso: serve alle collisioni
 
 
 def _statuetta(x, z, d, h, mat="statua"):
@@ -1747,7 +1756,8 @@ def corigliano_castello():
         _finestra(x, 7.6, 9.4, 0.55, cornice=K, buio=BU)
     for x in (-5.5, 5.5):
         if abs(x - xc) > 3:
-            _portone(x, 0.8, 2.9, cornice=K)
+            _portone(x, 0.8, 2.9, cornice=K, legno="cor_legno")
+            _porta_castello(x, 0.8, 2.1)
     box(K, -h, h, 6.3, 6.5, 0.0, 0.14)                   # marcapiano, stemma sopra l'androne, beccatelli in cima
     box(K, xc - 0.7, xc + 0.7, 4.4, 5.9, 0.0, 0.1)
     prism("statua", [(xc - 0.45, 5.6), (xc + 0.45, 5.6), (xc + 0.45, 5.0), (xc, 4.6), (xc - 0.45, 5.0)], 0.1, 0.18)
@@ -1779,19 +1789,17 @@ def corigliano_castello():
         prism(K, [o0, o1, i1, i0], 0.0, 0.06)
     prism(BU, _acuto_pts(0.0, 2.3, 0.55, 0.9, 4) + [(-0.55, 1.3), (0.55, 1.3)][::-1], -3.6, -3.55)   # finestra in fondo
     box(K, -0.75, 0.75, 1.1, 1.3, -3.6, -3.45)
-    _portone(2.3, 0.6, 2.2, d=-3.6, cornice=K)
+    _portone(2.3, 0.6, 2.2, d=-3.6, cornice=K, legno="cor_legno")
+    _porta_castello(2.3, 0.6, 1.6, d=-3.6)
     for xq in (-4.9, 4.9):                               # riquadri a rilievo
         box(K, xq - 0.45, xq + 0.45, 3.7, 4.7, 0.0, 0.08)
         box("statua", xq - 0.3, xq + 0.3, 3.85, 4.55, 0.08, 0.14)
     for xq, a, zt, due in ((-6.9, 1.55, 3.7, True), (6.9, 1.45, 3.6, False)):   # porte ad arco acuto ai lati
         pts = _acuto_pts(xq, zt - a * 1.25, a, a * 1.25, 5)
-        prism(OM if due else "legno", pts + [(xq - a, 0.02), (xq + a, 0.02)], 0.0, 0.04)
+        prism("cor_legno", pts + [(xq - a, 0.02), (xq + a, 0.02)], 0.0, 0.04)
         for (o0, o1, i0, i1) in zip(_acuto_pts(xq, zt - a * 1.25, a + 0.3, a * 1.25 + 0.3, 5), _acuto_pts(xq, zt - a * 1.25, a + 0.3, a * 1.25 + 0.3, 5)[1:], pts, pts[1:]):
             prism(K, [o0, o1, i1, i0], 0.0, 0.08)
-        if due:
-            for dx in (-0.7, 0.7):
-                box("legno", xq + dx - 0.55, xq + dx + 0.55, 0.02, 1.9, 0.04, 0.09)
-                half_disc("legno", xq + dx, 1.9, 0.55, 0.04, 0.09, seg=8)
+        _porta_castello(xq, 0.95, 2.55, d=0.04)
     box(K, -h, h, 6.75, 7.0, 0.0, 0.3)                   # beccatelli in cima
     for j in range(int(2 * h / 0.5)):
         box(K, -h + 0.12 + j * 0.5, -h + 0.38 + j * 0.5, 6.35, 6.75, 0.0, 0.24)
@@ -1815,7 +1823,8 @@ def corigliano_castello():
     box(OM, sx * 3.6 - 1.5, sx * 3.6 + 1.5, 0.02, 2.5, 0.0, 0.04)
     half_disc(OM, sx * 3.6, 2.5, 1.5, 0.0, 0.04, seg=10)
     arch_band(K, sx * 3.6, 2.5, 1.75, 1.75, 0.25, 0.0, 0.1, 10)
-    _portone(-sx * 2.6, 0.7, 2.6, cornice=K)
+    _portone(-sx * 2.6, 0.7, 2.6, cornice=K, legno="cor_legno")
+    _porta_castello(-sx * 2.6, 0.7, 1.9)
 
     sol(True)
     h = _lato(COR_CORTE, 2, interno=True)               # lato est: finestrone a sesto acuto, beccatelli
@@ -1828,7 +1837,8 @@ def corigliano_castello():
         prism(K, [o0, o1, i1, i0], 0.0, 0.1)
     for s in (-1, 1):
         box(K, sx * 3.4 + s * 0.92 - 0.13, sx * 3.4 + s * 0.92 + 0.13, 2.2, 3.4, 0.0, 0.1)
-    _portone(-sx * 2.5, 0.8, 2.8, cornice=K)
+    _portone(-sx * 2.5, 0.8, 2.8, cornice=K, legno="cor_legno")
+    _porta_castello(-sx * 2.5, 0.8, 2.0)
     box(K, -h, h, 8.1, 8.3, 0.0, 0.28)
     for j in range(int(2 * h / 0.5)):
         box(K, -h + 0.12 + j * 0.5, -h + 0.38 + j * 0.5, 7.7, 8.1, 0.0, 0.22)
@@ -1871,6 +1881,9 @@ def corigliano_castello():
 
     ob = kit.build("corigliano_castello")
     _collisioni_fine("corigliano_castello_collisioni")
+    for pid, tris, X, Y, Z, rot, sx, sz in COR_ARREDI:   # arredi CC0 (Poly Haven): portoni, piante in vaso, lanterne
+        o = kit.place(kit.prop(pid, tris), X, Y, Z, rot=rot)
+        o.scale = (sx, sx, sz)
     spec = {"cor_pietra": ("conci", 256, 10, 4, 0.06, 0.84, 0.07), "cor_scarpa": ("conci", 256, 10, 4, 0.08, 0.78, 0.14),
             "cor_chiara": ("conci", 256, 8, 3, 0.03, 0.91, 0.04), "cor_roccia": ("rumore", 256, 0.12, 0.06),
             "cor_terra": ("rumore", 256, 0.07, 0.05)}

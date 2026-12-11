@@ -15,3 +15,6 @@ cortine laterali a 8,5 m, mastio a 16,9 m) e il numero esatto di beccatelli e me
 che dal passaggio sul retro scende nel fossato (serve al gioco), la parete nord del cortile con lo stemma, l'arredo del cortile (pozzo, vasi, panche, lanterne), quale dei due torrioni
 posteriori porta quale santo, statue, busti e rilievi resi a grandi forme. L'iscrizione sopra il portale non c'è:
 non ne abbiamo il testo verificato.
+
+Portoni, piante in vaso e lanterne del cortile sono modelli CC0 di Poly Haven (Large Castle Door, Potted Plant 01 e 02,
+Street Lamp 02), in `Modelli/props_cc0/`: sono arredo generico, non le porte vere del castello.
