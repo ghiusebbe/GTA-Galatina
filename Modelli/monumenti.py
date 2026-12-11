@@ -1398,6 +1398,46 @@ def _rientra(poly, d):
     return out
 
 
+def _prop_libreria(nome):
+    """mesh di un oggetto della libreria del gioco (Resources/Salento/Props/<nome>.json) con le sue texture, per le anteprime."""
+    import json
+    radice = os.path.join(kit.HERE, "..", "Assets", "Salento", "Resources", "Salento")
+    dati = json.load(open(os.path.join(radice, "Props", nome + ".json")))
+    verts, facce, uv, indici = [], [], [], []
+    for parte in dati["parts"]:
+        o = len(verts)
+        pv, pt, puv = parte["v"], parte["t"], parte.get("uv")
+        verts += [(pv[k], pv[k + 2], pv[k + 1]) for k in range(0, len(pv), 3)]          # Unity (x, y, z) -> Blender (x, z, y)
+        for k in range(0, len(pt), 3):
+            tri = (pt[k], pt[k + 2], pt[k + 1])
+            facce.append([j + o for j in tri])
+            uv += [(puv[2 * j], puv[2 * j + 1]) if puv else (0.0, 0.0) for j in tri]
+            indici.append(parte["m"])
+    me = bpy.data.meshes.new("anteprima_" + nome)
+    me.from_pydata(verts, [], facce)
+    strato = me.uv_layers.new()
+    for k, c in enumerate(uv):
+        strato.data[k].uv = c
+    for md in dati["materials"]:
+        m = bpy.data.materials.get("anteprima_" + md["name"]) or bpy.data.materials.new("anteprima_" + md["name"])
+        m.use_nodes = True
+        bsdf = m.node_tree.nodes["Principled BSDF"]
+        bsdf.inputs["Base Color"].default_value = (*md["color"], 1)
+        bsdf.inputs["Roughness"].default_value = 0.9
+        if md.get("tex") and not any(n.type == "TEX_IMAGE" for n in m.node_tree.nodes):
+            nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+            nodo.image = bpy.data.images.load(os.path.join(radice, "Textures", md["tex"] + ".png"), check_existing=True)
+            m.node_tree.links.new(nodo.outputs["Color"], bsdf.inputs["Base Color"])
+            if md.get("cutout"):
+                m.node_tree.links.new(nodo.outputs["Alpha"], bsdf.inputs["Alpha"])
+        me.materials.append(m)
+    for p, k in zip(me.polygons, indici):
+        p.material_index = k
+        p.use_smooth = True
+    me.update()
+    return me
+
+
 def galatina_villa():
     """Villetta (Piazza Fortunato Cesari): il giardino vero, un rettangolo di 65 x 95 m con la pianta presa da OpenStreetMap.
     Da OSM: contorno, posto del monumento all'aviatore, area giochi, bagni, fontanella e tettoia. Viali, piazzale con fontana,
@@ -1656,32 +1696,24 @@ def galatina_villa():
     for u, v in ((-11.2, 12.4), (12.2, -12.4), (-0.9, 22), (1.9, -22), (-4.4, 29.4), (-13.5, 3.2)):
         metti(bin_, u, v)
 
-    # anteprima degli alberi (solo per le immagini: collezione "Riferimento", non viene esportata)
-    for i, (nome, u, v) in enumerate(VILLA_ALBERI):
-        k = _villa_scala(i)
-        qui(u, v)
-        if nome.startswith("pino"):
-            cyl("tronco", 0.0, 0.0, 0.0, 8.6 * k, 0.26 * k, 0.17 * k, 7)
-            lathe("chioma_pino", 0.0, 0.0, 7.6 * k, [(0.0, 0.6), (0.5, 3.6), (1.6, 4.4), (2.9, 3.7), (3.8, 1.9), (4.2, 0.2)], k=k, seg=9)
-        elif nome.startswith("leccio"):
-            cyl("tronco", 0.0, 0.0, 0.0, 3.2 * k, 0.22 * k, 0.16 * k, 7)
-            lathe("foglie", 0.0, 0.0, 2.4 * k, [(0.0, 0.5), (0.6, 2.2), (1.8, 2.9), (3.2, 2.5), (4.3, 1.4), (4.9, 0.2)], k=k, seg=9)
-        else:
-            cyl("tronco", 0.0, 0.0, 0.0, 6.5 * k, 0.24 * k, 0.2 * k, 7)
-            for j in range(9):
-                a = j * 2 * math.pi / 9
-                tube("foglie", (0.0, 6.4 * k, 0.0), (2.3 * k * math.cos(a), 6.9 * k - 1.3 * k * (j % 2), 2.3 * k * math.sin(a)), 0.3 * k, 0.03, seg=4)
-    qui()
-    alberi = kit.build("anteprima_alberi")
-    kit.collection().objects.unlink(alberi)
+    # anteprima degli alberi (solo per le immagini): gli stessi della libreria del gioco, letti dai loro JSON e messi
+    # nella collezione "Riferimento", che non viene esportata
     rif = bpy.data.collections.get("Riferimento")
     if not rif:
         rif = bpy.data.collections.new("Riferimento")
         bpy.context.scene.collection.children.link(rif)
     for o in list(rif.objects):
-        if o.name.startswith("anteprima_alberi"):
+        if o.name.startswith("anteprima_"):
             bpy.data.objects.remove(o)
-    rif.objects.link(alberi)
+    libreria = {}
+    for i, (nome, u, v) in enumerate(VILLA_ALBERI):
+        if nome not in libreria:
+            libreria[nome] = _prop_libreria(nome)
+        ob = bpy.data.objects.new("anteprima_" + nome, libreria[nome])
+        ob.location = (*W(u, v), 0.0)
+        ob.rotation_euler = (0, 0, -math.radians(i * 67 % 360))
+        ob.scale = (_villa_scala(i),) * 3
+        rif.objects.link(ob)
     print("ARREDI " + villa_arredi())
 
 
