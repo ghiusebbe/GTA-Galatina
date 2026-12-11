@@ -20,10 +20,13 @@ namespace Salento.World
         public int VertexCount => vertices.Count;
         /// <summary>Geometria già alla quota del terreno (il suolo stesso): MeshBatcher non la posa di nuovo.</summary>
         public bool posata;
+        /// <summary>Vertici "rigidi" (da, a, quota): un palazzo intero posato a una quota sola, vedi MeshBatcher.Ancora.</summary>
+        public readonly List<(int da, int a, float quota)> ancore = new List<(int, int, float)>();
+        internal int ancoraDa = -1;
 
         public void Clear()
         {
-            vertices.Clear(); normals.Clear(); uvs.Clear(); triangles.Clear();
+            vertices.Clear(); normals.Clear(); uvs.Clear(); triangles.Clear(); ancore.Clear();
         }
 
         public void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float uvScale = 0.25f)
@@ -225,7 +228,33 @@ namespace Salento.World
             m_addCollider = addCollider;
         }
 
+        // ---- palazzi rigidi: tutta la geometria chiesta fra Ancora e FineAncora si posa a una quota sola
+        static float s_ancora = float.NaN;
+        static readonly List<MeshBuilder> s_ancorati = new List<MeshBuilder>();
+
+        /// <summary>Da qui a FineAncora la geometria presa con Get (di qualunque batcher) resta rigida: piani, finestre e
+        /// tetto orizzontali alla quota data; solo i vertici a terra seguono il terreno (Rilievo.Posa).</summary>
+        public static void Ancora(float quota) { FineAncora(); s_ancora = quota; }
+
+        public static void FineAncora()
+        {
+            foreach (var b in s_ancorati)
+            {
+                if (b.vertices.Count > b.ancoraDa) b.ancore.Add((b.ancoraDa, b.vertices.Count, s_ancora));
+                b.ancoraDa = -1;
+            }
+            s_ancorati.Clear();
+            s_ancora = float.NaN;
+        }
+
         public MeshBuilder Get(Material mat)
+        {
+            var mb = Prendi(mat);
+            if (!float.IsNaN(s_ancora) && mb.ancoraDa < 0) { mb.ancoraDa = mb.vertices.Count; s_ancorati.Add(mb); }
+            return mb;
+        }
+
+        MeshBuilder Prendi(Material mat)
         {
             if (!m_builders.TryGetValue(mat, out var b))
             {
@@ -255,6 +284,9 @@ namespace Salento.World
         {
             if (b.VertexCount == 0) return;
             // i costruttori lavorano in piano: qui la geometria viene tagliata sulle facce del terreno e alzata alla sua quota
+            bool aperta = b.ancoraDa >= 0;   // svuotato a metà di un palazzo: la sua parte già scritta resta ancorata
+            if (aperta && b.vertices.Count > b.ancoraDa) b.ancore.Add((b.ancoraDa, b.vertices.Count, s_ancora));
+            if (aperta) b.ancoraDa = 0;
             if (!b.posata) Rilievo.Posa(b);
             var v = b.vertices; var t = b.triangles;
             foreach (var l in m_tiles.Values) l.Clear();

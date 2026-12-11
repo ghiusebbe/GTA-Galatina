@@ -266,6 +266,7 @@ namespace Salento.World
                     h = floors * 3.5f + R() * 0.4f;
                 }
 
+                MeshBatcher.Ancora(Rilievo.QuotaCasa(pts));   // il palazzo resta rigido: piani e tetto orizzontali
                 if (isChurch || isIndustrial)
                 {
                     Material mat = isChurch ? mats.PietraLeccese : mats.Lastrico;
@@ -286,6 +287,7 @@ namespace Salento.World
                 {
                     BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, distNorm < 0.60f, stili, rng, ZonaDi(town.id), porte);
                 }
+                MeshBatcher.FineAncora();
             }
 
             // quartieri che OSM non ha mai disegnato: case basse lungo i parcheggi e le vie rimaste vuote
@@ -299,7 +301,9 @@ namespace Salento.World
                 buildingPolys.Add((bmin, bmax, poly2));
                 Vector3 cc = (casa[0] + casa[1] + casa[2] + casa[3]) * 0.25f;
                 float hc = (rng.NextDouble() < 0.35 ? 2 : 1) * 3.5f + R() * 0.4f;
+                MeshBatcher.Ancora(Rilievo.QuotaCasa(casa));
                 BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc, hc, false, stili, rng, ZonaDi(town.id), porte);
+                MeshBatcher.FineAncora();
                 yield return null;
             }
 

@@ -119,6 +119,19 @@ namespace Salento.World
         static readonly Stack<List<int>> s_liberi = new Stack<List<int>>();
         static readonly List<float> s_s = new List<float>();
         static long[] s_faccia = new long[0];
+        static float[] s_ancora = new float[0];
+        /// <summary>Sotto questa altezza (in piano) un vertice di un palazzo rigido è "a terra" e segue il terreno.</summary>
+        const float PiedeRigido = 0.02f;
+
+        /// <summary>Quota a cui posare un palazzo intero: la più alta del terreno lungo la sua pianta (non resta mai interrato;
+        /// a valle il muro scende fino a terra).</summary>
+        // ponytail: una quota sola per pianta; un isolato lungo in forte pendenza andrebbe spezzato a gradoni
+        public static float QuotaCasa(List<Vector3> pianta)
+        {
+            float q = float.MinValue;
+            foreach (var p in pianta) q = Mathf.Max(q, Quota(p.x, p.z));
+            return q;
+        }
 
         static List<int> Lista() { if (s_liberi.Count > 0) { var l = s_liberi.Pop(); l.Clear(); return l; } return new List<int>(8); }
 
@@ -133,6 +146,16 @@ namespace Salento.World
         {
             if (s_h == null || mb.vertices.Count == 0) return;
             var v = mb.vertices; var t = mb.triangles;
+            // palazzi rigidi (MeshBatcher.Ancora): niente tagli, e sotto una quota sola per tutto il palazzo
+            int rigidi = 0;
+            if (mb.ancore.Count > 0)
+            {
+                rigidi = v.Count;
+                if (s_ancora.Length < rigidi) s_ancora = new float[Mathf.NextPowerOfTwo(rigidi)];
+                for (int i = 0; i < rigidi; i++) s_ancora[i] = float.NaN;
+                foreach (var r in mb.ancore)
+                    for (int i = r.da; i < r.a; i++) s_ancora[i] = r.quota;
+            }
             // faccia del terreno sotto ogni vertice (cella e lato della diagonale): quasi tutti i triangoli stanno
             // dentro una faccia sola e passano senza tagli
             int n = v.Count;
@@ -147,6 +170,7 @@ namespace Salento.World
             for (int i = 0; i < t.Count; i += 3)
             {
                 int a = t[i], b = t[i + 1], c = t[i + 2];
+                if (a < rigidi && !float.IsNaN(s_ancora[a])) { s_tri.Add(a); s_tri.Add(b); s_tri.Add(c); continue; }
                 if (scarta == null && ((s_faccia[a] == s_faccia[b] && s_faccia[a] == s_faccia[c]) || SenzaTagli(v[a], v[b], v[c])))
                 {
                     s_tri.Add(a); s_tri.Add(b); s_tri.Add(c);
@@ -160,7 +184,9 @@ namespace Salento.World
             for (int i = 0; i < v.Count; i++)
             {
                 Vector3 p = v[i];
-                p.y += Quota(p.x, p.z);
+                // rigido: sopra terra sta alla quota del palazzo; a terra segue il terreno (il muro arriva sempre al suolo)
+                if (i < rigidi && !float.IsNaN(s_ancora[i]) && p.y > PiedeRigido) p.y += s_ancora[i];
+                else p.y += Quota(p.x, p.z);
                 v[i] = p;
                 if (normaliDelTerreno) mb.normals[i] = Normale(p.x, p.z);
             }
