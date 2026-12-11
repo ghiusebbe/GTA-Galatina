@@ -731,6 +731,11 @@ namespace Salento.World
             if (clen < 0.5f) return;
             Vector3 dir = seg / clen;
             var scala = new Vector3(clen / (uLen * 7.6f), hFascia / 3.8f, 1f);
+            // balconi: una variante per facciata (stessa per tutti i balconi del tratto), dal punto d'inizio del muro.
+            // 0 ringhiera dipinta, 1 panciuta verde, 2 a riccioli coi gerani, 3 lamiera anni '60
+            int h = Mathf.Abs(Mathf.RoundToInt(ca.x * 3f) * 73856093 ^ Mathf.RoundToInt(ca.z * 3f) * 19349663);
+            int[] pesi = { 0, 0, 0, 1, 1, 2, 2, 2, 3, 3 };
+            int variante = pesi[h % pesi.Length];
             foreach (var e in els)
                 for (float U = Mathf.Floor(uOff) + e.u; U < uOff + uLen; U += 1f)
                 {
@@ -738,7 +743,9 @@ namespace Salento.World
                     float t = (U - uOff) / uLen;
                     Vector3 p = ca + dir * (t * clen) + Vector3.up * (yBase + e.v * hFascia) + fuori * 0.005f;
                     // ombre solo dai balconi: per cornici e persiane basta la normal map (e costano metà dei disegni)
-                    lib.AddInstanced(e.k, p, yaw, scala, KitDistance, e.k.StartsWith("kit_balcone"));
+                    string k = e.k;
+                    if (variante > 0 && k.StartsWith("kit_balcone") && lib.Has(k + "_v" + variante)) k += "_v" + variante;
+                    lib.AddInstanced(k, p, yaw, scala, KitDistance, k.StartsWith("kit_balcone"));
                 }
         }
 

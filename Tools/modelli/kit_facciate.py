@@ -73,6 +73,28 @@ def anello(nome, rx_out, ry_out, rx_in, ry_in, z0, y0, y1, mat, n=12):
     return o
 
 
+def ricciolo(nome, cx, cz, r, y0, y1, mat, giri=1.0, n=10):
+    """Anello (o spirale aperta, giri < 1) in ferro tondo: centro (cx, cz) e raggio in px, piatto nel piano del muro."""
+    bm = bmesh.new()
+    sp = 1.2                                   # mezzo spessore del ferro (px)
+    fr, re_ = [], []
+    m = max(3, int(n * giri))
+    for k in range(m + 1):
+        a = 2 * math.pi * giri * k / m
+        for y, lst in ((y1, fr), (y0, re_)):
+            lst.append((bm.verts.new(((cx + math.cos(a) * (r + sp)) * PX, y, (cz + math.sin(a) * (r + sp)) * PX)),
+                        bm.verts.new(((cx + math.cos(a) * (r - sp)) * PX, y, (cz + math.sin(a) * (r - sp)) * PX))))
+    for k in range(m):
+        (fo, fi), (fo2, fi2) = fr[k], fr[k + 1]
+        (ro, ri), (ro2, ri2) = re_[k], re_[k + 1]
+        bm.faces.new((fo, fo2, fi2, fi))
+        bm.faces.new((ro2, ro, ri, ri2))
+        bm.faces.new((fo, ro, ro2, fo2))
+        bm.faces.new((fi, fi2, ri2, ri))
+    bm.normal_update()
+    return _mesh_da_bmesh(nome, bm, mat)
+
+
 def semidisco(nome, rx, ry, z0, y0, y1, mat, n=12):
     bm = bmesh.new()
     davanti = [bm.verts.new((0, y1, z0 * PX))] + [bm.verts.new((math.cos(math.pi * k / n) * rx * PX, y1, z0 * PX + math.sin(math.pi * k / n) * ry * PX)) for k in range(n + 1)]
@@ -172,9 +194,28 @@ def portone_rett(sp, M):
     b("soglia", -(hw + 16), hw + 16, 0, 9, 0, 0.3, M["pietra"])
 
 
+VASI = ((0.62, 0.30, 0.20), (0.70, 0.40, 0.26))          # terracotta
+FIORI = ((0.80, 0.12, 0.14), (0.86, 0.36, 0.52), (0.92, 0.88, 0.86))   # gerani rossi, rosa, bianchi
+
+
+def vasi(w, d, M, n_seme):
+    """Vasi di gerani sulla lastra, lungo la ringhiera (2-4 a seconda della larghezza)."""
+    n = max(2, min(4, int(2 * w / 40)))
+    for k in range(n):
+        x = -w + 10 + (2 * w - 20) * (k + 0.5) / n
+        v = materiale(f"kit_vaso{(k + n_seme) % 2}", VASI[(k + n_seme) % 2])
+        f = materiale(f"kit_fiori{(k + n_seme) % 3}", FIORI[(k + n_seme) % 3])
+        b(f"vaso{k}", x - 7, x + 7, 0, 14, d - 0.36, d - 0.18, v)
+        b(f"foglie{k}", x - 9, x + 9, 14, 22, d - 0.38, d - 0.16, materiale("kit_foglie", (0.10, 0.25, 0.06)))
+        b(f"fiori{k}", x - 7, x + 7, 22, 27, d - 0.36, d - 0.18, f)
+
+
 def balcone(sp, M):
-    """Balcone su mensole: lastra sporgente 85 cm sotto la portafinestra, ringhiera in ferro sul bordo."""
+    """Balcone su mensole: lastra sporgente 85 cm sotto la portafinestra, ringhiera in ferro sul bordo.
+    sp["var"] (varianti, il gioco ne sceglie una per facciata): 1 ringhiera panciuta verde,
+    2 ferro battuto a riccioli con i gerani, 3 parapetto in lamiera anni '60."""
     hw = sp["hw"]
+    var = sp.get("var", 0)
     w = hw + 20
     d = 0.85
     b("lastra", -w, w, -8, 0, 0, d, M["pietra"])
@@ -200,6 +241,56 @@ def balcone(sp, M):
         for s_ in (-1, 1):
             b(f"pilastrino{s_}", s_ * w - 3, s_ * w + 3, 0, 56, d - 0.17, d - 0.01, p)
             b(f"spalla{s_}", s_ * (w - 3), s_ * w, 0, 66, 0, d - 0.16, p)
+        if var:
+            vasi(w, d - 0.2, M, var)
+        return
+    if var == 1:
+        # ringhiera panciuta: le bacchette escono in basso (in tre tratti), ferro verde
+        fe = materiale("kit_ferro_verde", srgb(38, 70, 52))
+        tratti = 6
+        for xx in range(int(-w + 3), int(w - 2), 7):
+            for k in range(tratti):
+                z0, z1 = alto * k / tratti, alto * (k + 1) / tratti
+                fuori = 0.12 * math.sin(math.pi * (k + 0.5) / tratti)   # la pancia: più in fuori a metà altezza
+                b(f"pancia{xx}_{k}", xx, xx + 1.6, z0, z1 + 0.5, d - 0.07 + fuori, d - 0.05 + fuori, fe)
+        b("corrimano", -w + 2, w - 2, alto - 3, alto, d - 0.09, d - 0.03, fe)
+        b("fascia", -w + 2, w - 2, alto / 2 - 1.5, alto / 2 + 1.5, d + 0.05, d + 0.09, fe)
+        for s in (-1, 1):
+            b(f"lato{s}", s * (w - 4), s * (w - 2), alto - 3, alto, 0, d - 0.03, fe)
+        return
+    if var == 3:
+        # parapetto in lamiera ondulata su telaio, come nelle palazzine degli anni '60 (con un vaso)
+        lam = materiale("kit_lamiera_balcone", srgb(206, 200, 184))
+        fe = materiale("kit_ferro_grigio", srgb(92, 94, 96))
+        b("pannello", -w + 3, w - 3, 8, alto - 6, d - 0.06, d - 0.04, lam)
+        for zz in range(12, int(alto) - 8, 9):
+            b(f"onda{zz}", -w + 3, w - 3, zz, zz + 3, d - 0.04, d - 0.03, materiale("kit_lamiera_ombra", srgb(170, 164, 150)))
+        b("corrimano", -w + 2, w - 2, alto - 6, alto, d - 0.09, d - 0.02, fe)
+        b("traverso", -w + 2, w - 2, 4, 8, d - 0.08, d - 0.03, fe)
+        for s in (-1, 1):
+            b(f"lato{s}", s * (w - 4), s * (w - 2), alto - 6, alto, 0, d - 0.03, fe)
+            b(f"montante{s}", s * (w - 4), s * (w - 2), 4, alto, d - 0.08, d - 0.02, fe)
+        vasi(min(w, 30), d - 0.1, M, 1)
+        return
+    if var == 2:
+        # ferro battuto: bacchette rade, fascia di riccioli (rombi) a metà, gerani sulla lastra
+        fe = materiale("kit_ferro_battuto", srgb(30, 30, 34))
+        passo = 14
+        for xx in range(int(-w + 3), int(w - 2), passo):
+            b(f"bacchetta{xx}", xx, xx + 1.8, 0, alto, d - 0.07, d - 0.05, fe)
+            if xx + passo < w - 2:
+                # una "S" fra due bacchette: due anelli uno sopra l'altro, e un anellino in basso
+                ricciolo(f"riccio_su{xx}", xx + passo / 2 + 1, 35.5, 4.6, d - 0.07, d - 0.05, fe)
+                ricciolo(f"riccio_giu{xx}", xx + passo / 2 + 1, 25.5, 4.6, d - 0.07, d - 0.05, fe)
+                ricciolo(f"anellino{xx}", xx + passo / 2 + 1, 12, 3, d - 0.07, d - 0.05, fe)
+        b("fascia_alta", -w + 2, w - 2, 40, 42, d - 0.08, d - 0.04, fe)
+        b("fascia_bassa", -w + 2, w - 2, 18, 20, d - 0.08, d - 0.04, fe)
+        b("corrimano", -w + 2, w - 2, alto - 3, alto, d - 0.09, d - 0.03, fe)
+        b("traverso", -w + 2, w - 2, 6, 8, d - 0.08, d - 0.04, fe)
+        for s in (-1, 1):
+            b(f"lato{s}", s * (w - 4), s * (w - 2), alto - 3, alto, 0, d - 0.03, fe)
+            b(f"lato_basso{s}", s * (w - 4), s * (w - 2), 6, 8, 0, d - 0.03, fe)
+        vasi(w, d, M, 2)
         return
     for xx in range(int(-w + 3), int(w - 2), 8):
         b(f"bacchetta{xx}", xx, xx + 1.6, 0, alto, d - 0.07, d - 0.05, M["ferro"])
@@ -324,6 +415,11 @@ COSTRUISCI = {"finestra": finestra, "portone": portone, "portone_rett": portone_
 
 kit = json.load(open(os.path.join(QUI, "kit_facciate.json"), encoding="utf-8"))
 kit["kit_doccione"] = {"t": "doccione"}       # lo posa il gioco lungo la linea del tetto delle case storiche
+# varianti dei balconi (<nome>_v1.._v3): il gioco ne sceglie una per facciata (OsmTownBuilder.PosaKit)
+for nome, sp in list(kit.items()):
+    if sp["t"] == "balcone":
+        for v in (1, 2, 3):
+            kit[f"{nome}_v{v}"] = dict(sp, var=v)
 # via i pezzi di un kit vecchio
 cartella = os.path.join(QUI, "..", "..", "Assets", "Salento", "Resources", "Salento", "Props")
 for f in os.listdir(cartella):
@@ -402,7 +498,7 @@ M = mats()
 x = 0
 visti = set()
 for nome, sp in kit.items():
-    chiave = (sp["t"], sp.get("aperta"), sp.get("arco"), sp.get("timpano"), sp.get("stile"), sp.get("mensoloni"), sp.get("balaustra"), sp.get("cornice", "pietra") == "pietra")
+    chiave = (sp["t"], sp.get("aperta"), sp.get("arco"), sp.get("timpano"), sp.get("stile"), sp.get("mensoloni"), sp.get("balaustra"), sp.get("cornice", "pietra") == "pietra", sp.get("var"))
     if chiave in visti or sp["t"] in ("moderna", "serranda", "grata", "portone_rett"):
         continue
     visti.add(chiave)
