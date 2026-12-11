@@ -18,6 +18,8 @@ namespace Salento.World
         public readonly List<int> triangles = new List<int>();
 
         public int VertexCount => vertices.Count;
+        /// <summary>Geometria già alla quota del terreno (il suolo stesso): MeshBatcher non la posa di nuovo.</summary>
+        public bool posata;
 
         public void Clear()
         {
@@ -252,6 +254,8 @@ namespace Salento.World
         void FlushOne(Material mat, MeshBuilder b)
         {
             if (b.VertexCount == 0) return;
+            // i costruttori lavorano in piano: qui la geometria viene tagliata sulle facce del terreno e alzata alla sua quota
+            if (!b.posata) Rilievo.Posa(b);
             var v = b.vertices; var t = b.triangles;
             foreach (var l in m_tiles.Values) l.Clear();
             for (int i = 0; i < t.Count; i += 3)

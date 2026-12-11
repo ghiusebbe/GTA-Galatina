@@ -60,21 +60,33 @@ namespace Salento.World
 
         // ------------------------------------------------------------------ API pubblica
 
-        public Vector3 GetTownCenter(string townId) =>
-            m_townCenters.TryGetValue(townId, out var p) ? p : throw new KeyNotFoundException($"Città '{townId}' non trovata");
+        // Dentro questa classe e nei costruttori le posizioni sono "in piano" (y = altezza dal suolo): la geometria
+        // viene posata sul rilievo alla fine (Rilievo.Posa). Le posizioni date al gioco sono invece già alla quota vera.
 
+        /// <summary>Centro del paese, alla quota del terreno.</summary>
+        public Vector3 GetTownCenter(string townId) =>
+            m_townCenters.TryGetValue(townId, out var p) ? Rilievo.A(p) : throw new KeyNotFoundException($"Città '{townId}' non trovata");
+
+        /// <summary>Posizione (alla quota del terreno) e orientamento di un luogo o del centro di un paese.</summary>
         public bool TryGetPoi(string id, out Vector3 position, out Quaternion rotation)
         {
             rotation = Quaternion.identity;
             if (m_poiPositions.TryGetValue(id, out position))
             {
                 m_poiRotations.TryGetValue(id, out rotation);
+                position = Rilievo.A(position);
                 return true;
             }
             if (m_townCenters.TryGetValue(id, out position))
+            {
+                position = Rilievo.A(position);
                 return true;
+            }
             return false;
         }
+
+        /// <summary>Quota del terreno (m) sotto il punto.</summary>
+        public float GroundHeight(Vector3 p) => Rilievo.Quota(p.x, p.z);
 
         public Vector3 GetPoi(string id) =>
             TryGetPoi(id, out var p, out _) ? p : throw new KeyNotFoundException($"POI '{id}' non trovato");
@@ -97,7 +109,7 @@ namespace Salento.World
         /// </summary>
         public Vector3 FindFreeSpot(Vector3 p, float halfSize = 0.8f, float maxDistance = 40f)
         {
-            p.y = 0f;
+            p = Rilievo.A(p);
             if (IsOnLand(p) && IsFree(p, halfSize)) return p;
             Vector3 firstLand = Vector3.zero;
             bool hasLand = IsOnLand(p);
@@ -108,7 +120,7 @@ namespace Salento.World
                 int steps = Mathf.Max(8, Mathf.RoundToInt(r * 2f));
                 for (int i = 0; i < steps; i++)
                 {
-                    Vector3 q = p + Quaternion.Euler(0, i * 360f / steps, 0) * Vector3.forward * r;
+                    Vector3 q = Rilievo.A(p + Quaternion.Euler(0, i * 360f / steps, 0) * Vector3.forward * r);
                     if (!IsOnLand(q)) continue;
                     if (!hasLand) { hasLand = true; firstLand = q; }
                     if (IsFree(q, halfSize)) return q;
@@ -120,12 +132,13 @@ namespace Salento.World
         static bool IsFree(Vector3 q, float halfSize)
         {
             // Controllo dall'alto: impedisce di spawnare dentro edifici OSM/procedurali cavi!
-            if (Physics.Raycast(new Vector3(q.x, 60f, q.z), Vector3.down, out var hit, 65f, ~0, QueryTriggerInteraction.Ignore))
+            if (Physics.Raycast(new Vector3(q.x, q.y + 60f, q.z), Vector3.down, out var hit, 65f, ~0, QueryTriggerInteraction.Ignore))
             {
-                string n = hit.collider.gameObject.name;
-                if (n != "Terra" && n != "Terra vera (costa)") return false;
+                if (!hit.collider.gameObject.name.StartsWith("Terra")) return false;   // "Terra_..." e "Terra vera (costa)"
             }
-            return !Physics.CheckBox(new Vector3(q.x, 1.15f, q.z), new Vector3(halfSize, 1f, halfSize), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+            // scatola appoggiata alla pendenza: in salita non deve toccare il terreno a monte
+            Vector3 su = Rilievo.Normale(q.x, q.z);
+            return !Physics.CheckBox(q + su * 1.15f, new Vector3(halfSize, 1f, halfSize), Quaternion.FromToRotation(Vector3.up, su), ~0, QueryTriggerInteraction.Ignore);
         }
 
         /// <summary>Posti auto con le strisce dei parcheggi veri di ogni paese (OsmTownBuilder), riempiti da ParkedVehicles.</summary>
@@ -140,7 +153,18 @@ namespace Salento.World
                 if (mask.Covers(p))
                     return mask.IsLand(p);
             // griglia grossa: le celle tutte lontane dalla costa rispondono subito (la costa ha ~1300 punti)
-            int cx = Mathf.FloorToInt(p.x / LandCell), cz = Mathf.FloorToInt(p.z / LandCell);
+            sbyte k = LandCellKind(Mathf.FloorToInt(p.x / LandCell), Mathf.FloorToInt(p.z / LandCell));
+            if (k != 0) return k > 0;
+            return PolygonUtil.Contains(Coast2D, new Vector2(p.x, p.z));
+        }
+
+        const float LandCell = 200f;
+        readonly Dictionary<long, sbyte> m_landCells = new Dictionary<long, sbyte>();
+        readonly Dictionary<long, bool> m_fullCells = new Dictionary<long, bool>();
+
+        /// <summary>Cella da 200 m rispetto alla costa in scala: 1 = tutta terra, -1 = tutta mare, 0 = a cavallo della costa.</summary>
+        sbyte LandCellKind(int cx, int cz)
+        {
             long key = ((long)cx << 32) ^ (uint)cz;
             if (!m_landCells.TryGetValue(key, out sbyte k))
             {
@@ -149,12 +173,43 @@ namespace Salento.World
                 k = d > LandCell * 0.75f ? (PolygonUtil.Contains(Coast2D, c) ? (sbyte)1 : (sbyte)-1) : (sbyte)0;
                 m_landCells[key] = k;
             }
-            if (k != 0) return k > 0;
-            return PolygonUtil.Contains(Coast2D, new Vector2(p.x, p.z));
+            return k;
         }
 
-        const float LandCell = 200f;
-        readonly Dictionary<long, sbyte> m_landCells = new Dictionary<long, sbyte>();
+        /// <summary>Cella da 200 m tutta di terra e fuori dai paesi di mare: lì il suolo è la griglia del rilievo così com'è.</summary>
+        bool LandCellFull(int cx, int cz)
+        {
+            long key = ((long)cx << 32) ^ (uint)cz;
+            if (m_fullCells.TryGetValue(key, out bool full)) return full;
+            full = LandCellKind(cx, cz) > 0;
+            if (full)
+            {
+                var c = new Vector2((cx + 0.5f) * LandCell, (cz + 0.5f) * LandCell);
+                foreach (var mask in m_masks)
+                    if ((c - new Vector2(mask.Center.x, mask.Center.z)).magnitude < mask.Radius + MaskOverlap + LandCell * 0.75f) { full = false; break; }
+            }
+            m_fullCells[key] = full;
+            return full;
+        }
+
+        /// <summary>La cella (colonna, riga) del rilievo sta in una cella da 200 m tutta di terra?</summary>
+        bool CellaPiena(int ix, int iz)
+        {
+            float c = Rilievo.Cella;
+            return LandCellFull(Mathf.FloorToInt((Rilievo.X0 + (ix + 0.5f) * c) / LandCell), Mathf.FloorToInt((Rilievo.Z0 + (iz + 0.5f) * c) / LandCell));
+        }
+
+        /// <summary>Il triangolo cade tutto in celle da 200 m "piene" (già coperte dalla griglia del rilievo)?</summary>
+        bool TuttoPieno(Vector3 a, Vector3 b, Vector3 c)
+        {
+            if (!Rilievo.Caricato) return false;
+            int x0 = Mathf.FloorToInt(Mathf.Min(a.x, Mathf.Min(b.x, c.x)) / LandCell), x1 = Mathf.FloorToInt(Mathf.Max(a.x, Mathf.Max(b.x, c.x)) / LandCell);
+            int z0 = Mathf.FloorToInt(Mathf.Min(a.z, Mathf.Min(b.z, c.z)) / LandCell), z1 = Mathf.FloorToInt(Mathf.Max(a.z, Mathf.Max(b.z, c.z)) / LandCell);
+            for (int x = x0; x <= x1; x++)
+                for (int z = z0; z <= z1; z++)
+                    if (!LandCellFull(x, z)) return false;
+            return true;
+        }
 
         TownLandMask MaskAt(Vector3 p)
         {
@@ -172,7 +227,7 @@ namespace Salento.World
             foreach (var t in Data.towns)
             {
                 if (!m_townCenters.TryGetValue(t.id, out var tc)) continue;
-                float d = Vector3.Distance(p, tc);
+                float d = new Vector2(p.x - tc.x, p.z - tc.z).magnitude;   // in pianta: il centro è in piano, p alla sua quota
                 if (d < distance) { distance = d; best = t; }
             }
             return best;
@@ -193,6 +248,7 @@ namespace Salento.World
             Projection = new GeoProjection(Data.origin.lat, Data.origin.lon, scale);
             Materials = new SalentoMaterials();
             m_rng = new System.Random(seed);
+            Rilievo.Load();
 
             m_root = new GameObject("Salento").transform;
             m_root.SetParent(transform, false);
@@ -393,20 +449,63 @@ namespace Salento.World
                 }
             }
             if (mb.VertexCount == 0) return;
+            Rilievo.Posa(mb);
             m_jobChunk.nav = mb.ToMesh("NavMesh piante " + m_jobTown.id);
         }
 
-        /// <summary>Geometria semplice per la NavMesh: suolo piatto + piante delle case + ingombri dei monumenti dei paesi caricati.</summary>
-        public void CollectNavSources(List<UnityEngine.AI.NavMeshBuildSource> list, Vector3 center, float size)
+        Mesh m_navSuolo;
+
+        /// <summary>Geometria semplice per la NavMesh: suolo (le facce del rilievo) + piante delle case + ingombri dei monumenti
+        /// dei paesi caricati.</summary>
+        /// <param name="quote">quota più bassa e più alta del suolo nell'area (per la fascia verticale della NavMesh)</param>
+        public void CollectNavSources(List<UnityEngine.AI.NavMeshBuildSource> list, Vector3 center, float size, out Vector2 quote)
         {
             list.Clear();
-            list.Add(new UnityEngine.AI.NavMeshBuildSource
+            quote = Vector2.zero;
+            if (Rilievo.Caricato)
             {
-                shape = UnityEngine.AI.NavMeshBuildSourceShape.Box,
-                size = new Vector3(size + 20f, 0.2f, size + 20f),
-                transform = Matrix4x4.Translate(new Vector3(center.x, -0.1f, center.z)),
-                area = 0,
-            });
+                // il suolo dell'area: una cella del rilievo = due triangoli (come la terra vera)
+                float c = Rilievo.Cella, half = size * 0.5f + 10f;
+                int ix0 = Mathf.FloorToInt((center.x - half - Rilievo.X0) / c), ix1 = Mathf.CeilToInt((center.x + half - Rilievo.X0) / c);
+                int iz0 = Mathf.FloorToInt((center.z - half - Rilievo.Z0) / c), iz1 = Mathf.CeilToInt((center.z + half - Rilievo.Z0) / c);
+                int w = ix1 - ix0 + 1, h = iz1 - iz0 + 1;
+                var verts = new Vector3[w * h];
+                var tris = new int[(w - 1) * (h - 1) * 6];
+                float lo = float.MaxValue, hi = float.MinValue;
+                for (int z = 0; z < h; z++)
+                    for (int x = 0; x < w; x++)
+                    {
+                        float q = Rilievo.Nodo(ix0 + x, iz0 + z);
+                        if (q < lo) lo = q;
+                        if (q > hi) hi = q;
+                        verts[z * w + x] = new Vector3(Rilievo.X0 + (ix0 + x) * c, q, Rilievo.Z0 + (iz0 + z) * c);
+                    }
+                for (int z = 0, t = 0; z < h - 1; z++)
+                    for (int x = 0; x < w - 1; x++)
+                    {
+                        int a = z * w + x, b = a + 1, d = a + w, e = d + 1;   // a = sud-ovest, e = nord-est
+                        tris[t++] = a; tris[t++] = d; tris[t++] = e;
+                        tris[t++] = a; tris[t++] = e; tris[t++] = b;
+                    }
+                if (m_navSuolo == null) m_navSuolo = new Mesh { name = "NavMesh suolo" };
+                m_navSuolo.Clear();
+                m_navSuolo.vertices = verts;
+                m_navSuolo.triangles = tris;
+                quote = new Vector2(lo, hi);
+                list.Add(new UnityEngine.AI.NavMeshBuildSource
+                {
+                    shape = UnityEngine.AI.NavMeshBuildSourceShape.Mesh, sourceObject = m_navSuolo,
+                    transform = Matrix4x4.identity, area = 0,
+                });
+            }
+            else
+                list.Add(new UnityEngine.AI.NavMeshBuildSource
+                {
+                    shape = UnityEngine.AI.NavMeshBuildSourceShape.Box,
+                    size = new Vector3(size + 20f, 0.2f, size + 20f),
+                    transform = Matrix4x4.Translate(new Vector3(center.x, -0.1f, center.z)),
+                    area = 0,
+                });
             foreach (var chunk in m_loadedTowns.Values)
             {
                 if (chunk.nav != null)
@@ -420,7 +519,7 @@ namespace Salento.World
                     {
                         shape = UnityEngine.AI.NavMeshBuildSourceShape.Box,
                         size = new Vector3(b.size.x, 1.0f, b.size.z),
-                        transform = Matrix4x4.Translate(new Vector3(b.center.x, 0.5f, b.center.z)),
+                        transform = Matrix4x4.Translate(new Vector3(b.center.x, Rilievo.Quota(b.center.x, b.center.z) + 0.5f, b.center.z)),
                         area = 1,
                     });
             }
@@ -578,6 +677,7 @@ namespace Salento.World
                     }
                 }
                 if (mb.VertexCount == 0) continue;
+                Rilievo.Posa(mb, true);
                 var go = new GameObject("Terra vera (costa)");
                 go.transform.SetParent(m_root, false);
                 go.isStatic = true;
@@ -639,6 +739,7 @@ namespace Salento.World
                 AddSplit(mb, m, b, c);
                 return;
             }
+            if (TuttoPieno(a, b, c)) return;   // lontano dalla costa la terra è la griglia del rilievo (BuildLandAndSea)
             mb.triangles.Add(LandVertex(mb, a)); mb.triangles.Add(LandVertex(mb, b)); mb.triangles.Add(LandVertex(mb, c));
         }
 
@@ -679,15 +780,47 @@ namespace Salento.World
             for (int i = 0; i < tris.Count; i += 3)
                 AddSplit(mb, coastVerts[tris[i]], coastVerts[tris[i + 1]], coastVerts[tris[i + 2]]);
             m_landVerts.Clear();
+            // vicino alla costa: i triangoli della costa tagliati sulle facce del rilievo (via i pezzi nelle celle "piene")
+            Rilievo.Posa(mb, true, CellaPiena);
 
-            var land = new GameObject("Terra");
-            land.transform.SetParent(m_root, false);
-            land.isStatic = true;
-            var mesh = mb.ToMesh("Terra");
-            land.AddComponent<MeshFilter>().sharedMesh = mesh;
-            land.AddComponent<MeshRenderer>().sharedMaterial = Materials.TerraRossa;
-            Physics.BakeMesh(mesh.GetEntityId(), false);
-            MeshBatcher.AddBakedCollider(land, mesh);
+            // pezzi "Terra_..." da 1 km: la camera scarta quelli fuori vista e la fisica lavora su mesh piccole
+            var terra = new MeshBatcher(m_root, "Terra", true);
+            var suolo = terra.Get(Materials.TerraRossa);
+            suolo.posata = true;
+            suolo.vertices.AddRange(mb.vertices); suolo.normals.AddRange(mb.normals); suolo.uvs.AddRange(mb.uvs);
+            suolo.triangles.AddRange(mb.triangles);
+            if (Rilievo.Caricato)
+            {
+                // lontano dalla costa: la griglia del rilievo, due triangoli per cella (diagonale sud-ovest / nord-est)
+                int nx = Rilievo.Colonne, nz = Rilievo.Righe;
+                float cella = Rilievo.Cella;
+                var nodo = new int[nx * nz];   // indice del vertice + 1 (0 = non ancora creato)
+                int Vertice(int ix, int iz)
+                {
+                    int k = iz * nx + ix;
+                    if (nodo[k] == 0)
+                    {
+                        float x = Rilievo.X0 + ix * cella, z = Rilievo.Z0 + iz * cella;
+                        suolo.vertices.Add(new Vector3(x, Rilievo.Nodo(ix, iz), z));
+                        suolo.normals.Add(Rilievo.Normale(x, z));
+                        suolo.uvs.Add(new Vector2(x, z) * 0.05f);
+                        nodo[k] = suolo.vertices.Count;
+                    }
+                    return nodo[k] - 1;
+                }
+                for (int iz = 0; iz < nz - 1; iz++)
+                    for (int ix = 0; ix < nx - 1; ix++)
+                    {
+                        if (!CellaPiena(ix, iz)) continue;
+                        int so = Vertice(ix, iz), se = Vertice(ix + 1, iz), no = Vertice(ix, iz + 1), ne = Vertice(ix + 1, iz + 1);
+                        suolo.triangles.Add(so); suolo.triangles.Add(no); suolo.triangles.Add(ne);
+                        suolo.triangles.Add(so); suolo.triangles.Add(ne); suolo.triangles.Add(se);
+                    }
+            }
+            int triTerra = suolo.triangles.Count / 3;
+            terra.Flush();
+            MeshBatcher.BakePendingColliders();
+            Debug.Log($"[Salento] Terra: {triTerra} triangoli, quota massima {Rilievo.Massima:0} m");
 
             // bordo della costa: scogliera bassa (dà spessore alla terra vista dal mare)
             var cliff = new MeshBuilder();
@@ -697,6 +830,13 @@ namespace Salento.World
                 if (MaskAt(a) != null && MaskAt(b) != null) continue;   // nei paesi di mare vale la costa vera
                 cliff.AddQuad(a + Vector3.down * 4f, a, b, b + Vector3.down * 4f);
                 cliff.AddQuad(b + Vector3.down * 4f, b, a, a + Vector3.down * 4f);
+            }
+            // l'orlo segue il terreno (dove la costa è alta diventa una scogliera), il piede resta sott'acqua
+            Rilievo.Posa(cliff);
+            for (int i = 0; i < cliff.vertices.Count; i++)
+            {
+                Vector3 p = cliff.vertices[i];
+                if (p.y < Rilievo.Quota(p.x, p.z) - 2f) { p.y = -4f; cliff.vertices[i] = p; }
             }
             var cliffGo = new GameObject("Costa");
             cliffGo.transform.SetParent(m_root, false);
@@ -731,7 +871,7 @@ namespace Salento.World
             float maxZ = bounds.max.z + 5f;
             PlayableBounds = new Bounds(
                 new Vector3((minX + maxX) * 0.5f, 0f, (minZ + maxZ) * 0.5f),
-                new Vector3(maxX - minX, 100f, maxZ - minZ));
+                new Vector3(maxX - minX, 2000f, maxZ - minZ));
 
             var walls = new GameObject("Confini");
             walls.transform.SetParent(m_root, false);
@@ -743,10 +883,12 @@ namespace Salento.World
             }
             float spanX = (maxX - minX) + 40f;
             float spanZ = (maxZ - minZ) + 40f;
-            AddWall(new Vector3((minX + maxX) * 0.5f, 40f, maxZ + 5f), new Vector3(spanX, 100f, 10f)); // Nord
-            AddWall(new Vector3((minX + maxX) * 0.5f, 40f, minZ - 5f), new Vector3(spanX, 100f, 10f)); // Sud
-            AddWall(new Vector3(maxX + 5f, 40f, (minZ + maxZ) * 0.5f), new Vector3(10f, 100f, spanZ)); // Est
-            AddWall(new Vector3(minX - 5f, 40f, (minZ + maxZ) * 0.5f), new Vector3(10f, 100f, spanZ)); // Ovest
+            // alti abbastanza anche dove il terreno sale (le serre arrivano a ~200 m)
+            float wallH = Rilievo.Massima + 110f, wallY = wallH * 0.5f - 10f;
+            AddWall(new Vector3((minX + maxX) * 0.5f, wallY, maxZ + 5f), new Vector3(spanX, wallH, 10f)); // Nord
+            AddWall(new Vector3((minX + maxX) * 0.5f, wallY, minZ - 5f), new Vector3(spanX, wallH, 10f)); // Sud
+            AddWall(new Vector3(maxX + 5f, wallY, (minZ + maxZ) * 0.5f), new Vector3(10f, wallH, spanZ)); // Est
+            AddWall(new Vector3(minX - 5f, wallY, (minZ + maxZ) * 0.5f), new Vector3(10f, wallH, spanZ)); // Ovest
         }
 
         void BuildRoads()

@@ -69,7 +69,7 @@ namespace Salento.World
             var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.id);
             if (prefab != null)
             {
-                var go = Object.Instantiate(prefab, p, r * Quaternion.Euler(0, poi.modelYaw, 0), world.BuildParent);
+                var go = Object.Instantiate(prefab, Rilievo.A(p), r * Quaternion.Euler(0, poi.modelYaw, 0), world.BuildParent);   // p è in piano
                 go.name = poi.name;
                 // senza collider si passerebbe attraverso i muri: uno per ogni pezzo del modello
                 if (go.GetComponentInChildren<Collider>() == null)
@@ -236,7 +236,7 @@ namespace Salento.World
                     deco.Get(m.Ferro).AddCylinder(P.L(0, 49.6f, 0), 2.6f, 2f, 12, 0f);
                     var light = new GameObject("Luce del faro").AddComponent<Light>();
                     light.transform.SetParent(world.BuildParent, false);
-                    light.transform.position = P.L(0, 48, 0);
+                    light.transform.position = Rilievo.Su(P.L(0, 48, 0));
                     light.type = LightType.Point; light.range = 120f; light.intensity = 3f; light.color = new Color(1f, 0.95f, 0.8f);
                     light.gameObject.AddComponent<LighthouseBeacon>();
                     break;
@@ -391,7 +391,7 @@ namespace Salento.World
 
             var root = new GameObject("Insegna " + poi.name);
             root.transform.SetParent(world.BuildParent, false);
-            root.transform.SetPositionAndRotation(P.L(0, 0, -0.13f), r);
+            root.transform.SetPositionAndRotation(Rilievo.Su(P.L(0, 0, -0.13f)), r);
 
             string titolo = poi.signTitolo ?? "";
             float fit = Mathf.Min(1f, 12f / Mathf.Max(1, titolo.Length));
@@ -476,7 +476,7 @@ namespace Salento.World
             quad.name = "Insegna " + poiId;
             SalentoWorld.SafeDestroy(quad.GetComponent<Collider>());
             quad.transform.SetParent(world.BuildParent, false);
-            quad.transform.SetPositionAndRotation(pos, rot);
+            quad.transform.SetPositionAndRotation(Rilievo.Su(pos), rot);
             quad.transform.localScale = new Vector3(width, width * tex.height / Mathf.Max(1f, tex.width), 1f);
             var mat = new Material(s_logoShader) { mainTexture = tex, name = "insegna_" + poiId };
             quad.GetComponent<MeshRenderer>().sharedMaterial = mat;
@@ -498,7 +498,7 @@ namespace Salento.World
             }
             var go = new GameObject("Insegna " + text);
             go.transform.SetParent(world.BuildParent, false);
-            go.transform.SetPositionAndRotation(pos, rot);
+            go.transform.SetPositionAndRotation(Rilievo.Su(pos), rot);
             var tm = go.AddComponent<TextMesh>();
             tm.text = text;
             tm.anchor = TextAnchor.MiddleCenter;

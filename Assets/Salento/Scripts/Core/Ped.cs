@@ -686,7 +686,7 @@ namespace Salento.Core
                     for (int a = 0; a < 12; a++)
                     {
                         Vector3 q = c + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * r;
-                        q.y = 0.2f;
+                        q.y = world.GroundHeight(q) + 0.2f;
                         if (world.IsOnLand(q) && !Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.55f, 0.35f, ~0, QueryTriggerInteraction.Ignore))
                         {
                             exitPos = q;
@@ -723,6 +723,8 @@ namespace Salento.Core
             foreach (var p in candidates)
             {
                 Vector3 q = new Vector3(p.x, c.y + 0.15f, p.z);
+                // in salita il terreno accanto all'auto è più alto: mai sotto il suolo
+                if (world != null) q.y = Mathf.Max(q.y, world.GroundHeight(q) + 0.15f);
                 if (world != null && !world.IsOnLand(q)) continue;
                 if (!Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.55f, 0.35f, ~0, QueryTriggerInteraction.Ignore))
                     return q + Vector3.up * 0.15f;

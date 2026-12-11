@@ -91,7 +91,7 @@ namespace Salento.World
                             {
                                 Vector3 sp = pts[i] + dir * t;
                                 if (world.IsOnLand(sp))
-                                    net.sidewalks.Add((sp, dir, way.width * 0.5f));
+                                    net.sidewalks.Add((Rilievo.A(sp), dir, way.width * 0.5f));
                             }
                         }
                     }
@@ -211,7 +211,7 @@ namespace Salento.World
             var key = new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z));
             if (m_byKey.TryGetValue(key, out int id)) return id;
             id = nodes.Count;
-            nodes.Add(new Node { id = id, pos = new Vector3(p.x, 0, p.z), inTown = inTown });
+            nodes.Add(new Node { id = id, pos = new Vector3(p.x, Rilievo.Quota(p.x, p.z), p.z), inTown = inTown });   // alla quota del terreno
             m_byKey[key] = id;
             var g = new Vector2Int(Mathf.FloorToInt(p.x / GridCell), Mathf.FloorToInt(p.z / GridCell));
             if (!m_grid.TryGetValue(g, out var list)) m_grid[g] = list = new List<int>();
