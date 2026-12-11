@@ -1,6 +1,6 @@
 ---
 name: salento-dialetto
-description: Scrivere o correggere battute in dialetto salentino per GTA-Galatina (dialoghi delle missioni, radio, passanti, titoli, scritte), distinguendo Galatina, Lecce, Grecìa, Gallipoli e gli altri paesi, con il Vocabolario di Rohlfs, il Dizionario leccese di Garrisi e il controllo automatico Tools/controlla_dialetto.py. Usala ogni volta che c'è da scrivere, tradurre o controllare del dialetto, o quando l'utente chiede "in dialetto", "in salentino", "come si dice".
+description: Scrivere o correggere battute in dialetto salentino per GTA-Galatina (dialoghi delle missioni, radio, passanti, titoli, scritte), distinguendo Galatina, Lecce, Grecìa, Gallipoli e gli altri paesi, con il Vocabolario di Rohlfs, il Dizionario leccese di Garrisi, i dizionari griko di Castrignano e Rize Grike e il controllo automatico Tools/controlla_dialetto.py. Usala ogni volta che c'è da scrivere, tradurre o controllare del dialetto, o quando l'utente chiede "in dialetto", "in salentino", "come si dice".
 ---
 
 # Dialetto salentino
@@ -89,8 +89,17 @@ Usa **Rohlfs** come fonte principale per **lessico, varianti per singolo paese, 
    "$B" -b --python Tools/garrisi.py -- -it Vendere Rompere    # voci il cui significato è quello
    ```
    Il dizionario di Garrisi è un'opera protetta: **non copiarlo nel repo**, cita solo le forme che usi.
-3. **Wikipedia italiana**: "Dialetti salentini", "Dialetto leccese", "Galatina" (sezione Dialetto). Fonte delle differenze areali riassunte qui sotto.
-4. **L'utente** per Galatina e per tutto quello che le fonti non dicono (o dove differiscono dall'uso vivo).
+3. **Griko (Grecìa salentina)**: due dizionari in rete, cercati insieme da `Tools/griko.py` (non stanno nel repo: nessuna licenza, cita solo le parole che usi):
+   - **C** = *Dizionario griko-italiano* del Comune di Castrignano dei Greci (`castrignanodeigreci.it`), circa 2100 voci con la categoria grammaticale;
+   - **R** = *Vocabolario* di Rize Grike (`rizegrike.com/vocabolario.php`), con frasi d'esempio e fonti (Rohlfs, Cassoni).
+   ```bash
+   "$B" -b --python Tools/griko.py -- thàlassa agàpi       # griko -> italiano (voci che iniziano così)
+   "$B" -b --python Tools/griko.py -- -it mare amore       # italiano -> griko
+   ```
+   Il griko è greco, non salentino romanzo: usalo solo per chi è della Grecìa (Corigliano, Martano, Calimera, Castrignano) e solo per colore
+   (saluti, esclamazioni, nomi di cose), con la traduzione `it`; incrocia con `rohlfs.py -griko` e nel dubbio chiedi all'utente.
+4. **Wikipedia italiana**: "Dialetti salentini", "Dialetto leccese", "Galatina" (sezione Dialetto). Fonte delle differenze areali riassunte qui sotto.
+5. **L'utente** per Galatina e per tutto quello che le fonti non dicono (o dove differiscono dall'uso vivo).
 
 ## Zone (chi parla come)
 
@@ -98,7 +107,7 @@ Usa **Rohlfs** come fonte principale per **lessico, varianti per singolo paese, 
 |---|---|---|---|
 | **Galatina** (centrale, con tratti meridionali) | Galatina, Noha, Sogliano, Soleto, Cutrofiano, Galatone | `ga`, `n`, `so`, `sl`, `cu` (`L 18`), `g` (`L 30`), `L 3` (Gorgoni) | *de* per "di"; **j** dove Lecce ha *gghi* (*fiju, pija, buttije, oju, meju, Sujanu, Maje*); *quai* "qui"; **-nd- e -mb- restano** (*quandu, mundu*); pronome dopo *sta*: **"sta me dole"**; *susu* "sopra"; *fòcu* più che *fuècu*; *ve* "vi" |
 | **Lecce** (centrale) — Garrisi | Lecce, Cavallino, Lizzanello | `l`, `cv` (`L 21`), `li`, `ce` (`L 6`), `L 1, 7, 33` | *te* per "di" (*te lu nonnu, te Turinu*); **gghi** (*fìgghiu, pigghiare, ògghiu*); *cquài* "qui"; *ièu* "io"; *nnu / nna* "un / una"; pronome prima di *sta*: **"me sta dole"**; *bu* "vi" (*spustatibu*); *osçe* "oggi"; *-mb-* > *-mm-* |
-| **Grecìa** (centrale con influsso greco) | Soleto, Martano, Corigliano, Melpignano, Cutrofiano, Zollino | `sl`, `ma`, `co`, `mp`, `cu`, `z`, `cl` (`L 15`), `st`, `cs` (griko: `•`) | come Galatina, e **passato remoto anche per cose appena successe** (*osci scìu a mmare* "oggi è andato al mare"); lessico griko dove serve colore (`rohlfs.py -griko`) |
+| **Grecìa** (centrale con influsso greco) | Soleto, Martano, Corigliano, Melpignano, Cutrofiano, Zollino | `sl`, `ma`, `co`, `mp`, `cu`, `z`, `cl` (`L 15`), `st`, `cs` (griko: `•`) | come Galatina, e **passato remoto anche per cose appena successe** (*osci scìu a mmare* "oggi è andato al mare"); lessico griko dove serve colore (`griko.py`, `rohlfs.py -griko`) |
 | **Arneo / nord-ovest** | Copertino, Nardò, Porto Cesareo | `cp`, `na` (`L 9, 29`), `lv`, `vg` | articolo *li* anche al femminile plurale, *tune* "tu" (Copertino), *mève / tève* (Nardò, Galatone) |
 | **Meridionale** | Gallipoli, Maglie, Otranto, Tricase, Leuca, Ugento, Castro | `gp` (`L 24, 27, 34`), `ml` (`L 10`), `ot` (`L 26`), `tr`, `leu`, `u` (NB: `ug` = Uggiano), `cr` | vocali più chiuse, poca metafonia; Gallipoli ha *ḍḍr* (*Caddhripuli*); nel Capo/Galatone spesso *còtu* per "caldo", e in alcuni paesi del Capo (Tricase, Alessano) *dd* < *ll* perde la cacuminalità (Rohlfs Vol. 1 p. 8) |
 
