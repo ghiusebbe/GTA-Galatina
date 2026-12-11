@@ -26,6 +26,7 @@ kit.COLORS["sc_pietra"] = (0.84, 0.767, 0.674)
 kit.COLORS["sc_liscia"] = (0.76, 0.65, 0.51)
 kit.COLORS["sc_fregio"] = (0.52, 0.43, 0.33)
 kit.TILE["sc_pietra"] = 2.4
+kit.TILE["sc_liscia"] = 1.6
 
 # ---- helper riutilizzabili ----------------------------------------------------------
 def column(x, d, z0, h, r0, r1, mat="pietra", seg=10):
@@ -213,6 +214,7 @@ def lecce_santa_croce():
     wedge("basolato", -14.1, 9.5, [(-41.8, 19.6), (-36.0, 21.7), (-30.2, 19.6)])
     # tamburo ottagonale con finestre e paraste, cupola emisferica, lanterna
     DX, DD, R = 0.0, -36.0, 5.6
+    DX0, DD0 = DX, DD
     cyl(S, DX, DD, 19.4, 25.2, R, R, seg=24)
     lathe(S, DX, DD, 25.2, [(0.0, R), (0.15, R + 0.3), (0.5, R + 0.35), (0.5, R - 0.1)], seg=24)
     for k in range(8):
@@ -246,6 +248,9 @@ def lecce_santa_croce():
         for k in range(n + 1):
             lx = -hl + 0.55 + k * (2 * hl - 1.1) / n
             box(S, lx - 0.5, lx + 0.5, 1.3, 12.7, 0.0, 0.22)
+        for k in range(int(2 * hl / 0.7)):
+            dx = -hl + 0.35 + k * 0.7
+            box(S, dx - 0.14, dx + 0.14, 12.42, 12.7, 0.0, 0.2)
         for k in range(n):
             finestra(-hl + 0.55 + (k + 0.5) * (2 * hl - 1.1) / n, 6.6, 9.4, 0.8, 0.0)
 
@@ -278,10 +283,27 @@ def lecce_santa_croce():
         zc = z0 + 0.54 + max(0.5, h - 1.34)
         lathe(C, cx, d, zc - 0.06, [(0.0, r1 * 1.02), (0.06, r1 * 1.14), (0.12, r1 * 1.02)], seg=seg)
         lathe(C, cx, d, zc + 0.02, [(0.0, r1 * 1.12), (0.3, r1 * 1.42), (0.32, r1 * 1.1)], seg=16, folds=(8, 0.13, 0.33))
+        lathe(C, cx, d, zc + 0.3, [(0.0, r1 * 1.1), (0.26, r1 * 1.5), (0.28, r1 * 1.1)], seg=16, folds=(4, 0.2, 0.3))
         a = r1 * 1.4
         for ex in (-1, 1):
             for ed in (-1, 1):
                 box(C, cx + ex * a - 0.09, cx + ex * a + 0.09, zc + 0.42, zc + 0.68, d + ed * a - 0.09, d + ed * a + 0.09)
+
+    def putto(x, z, d, k=1.0):
+        """Puttino: corpo, testa e braccia; alto circa 0,75 m per k = 1."""
+        zb = z + ZB
+        lathe(C, x, d, zb, [(0.0, 0.1), (0.14, 0.13), (0.3, 0.14), (0.44, 0.1), (0.5, 0.05)], k, 6, 0.8)
+        ball(C, x, zb + 0.6 * k, d, 0.105 * k, seg=6)
+        for e in (-1, 1):
+            tube(C, (x + e * 0.12 * k, zb + 0.42 * k, d), (x + e * 0.24 * k, zb + 0.3 * k, d + 0.08 * k), 0.04 * k, seg=4)
+            tube(C, (x + e * 0.24 * k, zb + 0.3 * k, d + 0.08 * k), (x + e * 0.16 * k, zb + 0.44 * k, d + 0.16 * k), 0.035 * k, seg=4)
+
+    def cherubino(x, z, d, k=1.0):
+        """Testa di cherubino con due ali, in rilievo."""
+        ball(C, x, z + ZB, d + 0.1 * k, 0.17 * k, seg=8)
+        for e in (-1, 1):
+            fprism(C, [(x + e * 0.12 * k, z - 0.05 * k), (x + e * 0.62 * k, z + 0.22 * k), (x + e * 0.5 * k, z - 0.02 * k), (x + e * 0.56 * k, z - 0.2 * k),
+                       (x + e * 0.3 * k, z - 0.12 * k), (x + e * 0.2 * k, z - 0.25 * k)], d, d + 0.07 * k)
 
     def urna(x, z, d, k=1.0, seg=8):
         lathe(C, x, d, z + ZB, [(0.0, 0.16), (0.08, 0.16), (0.12, 0.09), (0.2, 0.2), (0.42, 0.3), (0.6, 0.22), (0.68, 0.1), (0.76, 0.15),
@@ -331,11 +353,11 @@ def lecce_santa_croce():
             fbox(C, cx - 0.72, cx + 0.72, 0.0, 0.75, 0.25, 1.55)
             fbox(C, cx - 0.8, cx + 0.8, 0.75, 0.9, 0.25, 1.63)
             colonna(cx, 0.9, ZB + 0.9, 7.2, 0.46, 0.40)
-            fbox(C, cx - 0.72, cx + 0.72, 8.1, 8.5, 0.25, 1.5)          # risalti della trabeazione sopra la colonna
+            fbox(C, cx - 0.72, cx + 0.72, 8.08, 8.5, 0.25, 1.5)          # risalti della trabeazione sopra la colonna
             fbox(D, cx - 0.66, cx + 0.66, 8.5, 9.5, 0.25, 1.42)
             disc(C, cx, 9.0 + ZB, 0.32, 1.42, 1.5, seg=10)
             disc(D, cx, 9.0 + ZB, 0.14, 1.5, 1.53, seg=6)
-            fbox(C, cx - 0.76, cx + 0.76, 9.5, 9.9, 0.25, 1.56)
+            fbox(C, cx - 0.76, cx + 0.76, 9.48, 9.9, 0.25, 1.56)
             fbox(C, cx - 0.95, cx + 0.95, 9.88, 10.34, 0.25, 1.8)
     # archetti pensili sotto l'architrave, fra una colonna e l'altra
     for x0, x1 in ((-10.25, -8.8), (-7.5, -4.75), (4.75, 7.5), (8.8, 10.25), (-3.4, -2.9), (2.9, 3.4)):
@@ -350,6 +372,10 @@ def lecce_santa_croce():
     for x0, x1 in zip(xs[0::2], xs[1::2]):
         festoni(x0 + 0.15, x1 - 0.15, 9.0, 0.6)
         dentelli(x0 + 0.1, x1 - 0.1, 9.49, 0.85)
+        nm = max(1, int((x1 - x0) / 0.55))
+        for i in range(nm):
+            mx = x0 + (x1 - x0) * (i + 0.5) / nm
+            kit.wedge(C, mx - 0.08, mx + 0.08, [(1.08, 9.7 + ZB), (1.14, 9.7 + ZB), (1.28, 9.84 + ZB), (1.28, 9.9 + ZB), (1.08, 9.9 + ZB)])
     fbox(C, -W, W, 9.5, 9.7, 0.25, 0.85)
     fbox(C, -W - 0.15, W + 0.15, 9.9, 10.3, 0.25, 1.3)
     fbox(C, -W - 0.08, W + 0.08, 9.7, 9.9, 0.25, 1.08)
@@ -416,7 +442,11 @@ def lecce_santa_croce():
             fbox(C, px + e * 0.58, px + e * 0.95, 0.0, 2.95, 0.25, 0.55)
         fbox(C, px - 1.05, px + 1.05, 2.75, 3.1, 0.25, 0.62)
         fbox(D, px - 0.95, px + 0.95, 3.1, 3.9, 0.25, 0.48)
-        fbox(C, px - 0.28, px + 0.28, 3.2, 3.8, 0.48, 0.56)
+        fbox(C, px - 0.3, px + 0.3, 3.12, 3.22, 0.48, 0.7)
+        santo(px, 3.22, 0.58, 0.62)
+        for e in (-1, 1):
+            kit.spiral(C, px + e * 0.72, 3.5 + ZB, 0.24, 0.48, 0.54, s=e, turns=1.2, t=0.09)
+        fbox(C, px - s * 3.45 - 0.42, px - s * 3.45 + 0.42, 3.2, 3.55, 0.25, 0.3)             # lapide accanto all'oculo piccolo
         fbox(C, px - 1.15, px + 1.15, 3.9, 4.15, 0.25, 0.78)
         fprism(C, [(px - 1.15, 4.15), (px + 1.15, 4.15), (px, 4.7)], 0.25, 0.7)
         for e in (-1, 1):
@@ -437,12 +467,18 @@ def lecce_santa_croce():
             colonna(cx, 0.75, ZB + 14.3, 5.7, 0.38, 0.33)
             lathe(D, cx, 0.75, ZB + 14.9, [(0.0, 0.395), (1.2, 0.385)], seg=16)
             lathe(C, cx, 0.75, ZB + 18.0, [(0.0, 0.36), (0.1, 0.42), (0.2, 0.36)], seg=16)
+            for q in range(20):
+                a0, a1 = q * math.pi / 5, (q + 1) * math.pi / 5
+                tube(C, (cx + 0.375 * math.cos(a0), ZB + 16.35 + q * 0.08, 0.75 + 0.375 * math.sin(a0)),
+                     (cx + 0.375 * math.cos(a1), ZB + 16.35 + (q + 1) * 0.08, 0.75 + 0.375 * math.sin(a1)), 0.045, seg=4)
+                tube(C, (cx + 0.365 * math.cos(-a0), ZB + 18.25 + q * 0.085, 0.75 + 0.365 * math.sin(-a0)),
+                     (cx + 0.365 * math.cos(-a1), ZB + 18.25 + (q + 1) * 0.085, 0.75 + 0.365 * math.sin(-a1)), 0.045, seg=4)
             lathe(C, cx, 0.75, ZB + 16.1, [(0.0, 0.38), (0.1, 0.44), (0.2, 0.38)], seg=16)       # anello a un terzo del fusto
-            fbox(C, cx - 0.58, cx + 0.58, 20.0, 20.4, 0.25, 1.2)
+            fbox(C, cx - 0.58, cx + 0.58, 19.98, 20.4, 0.25, 1.2)
             fbox(D, cx - 0.52, cx + 0.52, 20.4, 21.2, 0.25, 1.12)
             disc(C, cx, 20.8 + ZB, 0.28, 1.12, 1.2, seg=10)
             disc(D, cx, 20.8 + ZB, 0.12, 1.2, 1.23, seg=6)
-            fbox(C, cx - 0.62, cx + 0.62, 21.2, 21.55, 0.25, 1.28)
+            fbox(C, cx - 0.62, cx + 0.62, 21.18, 21.55, 0.25, 1.28)
             fbox(C, cx - 0.8, cx + 0.8, 21.53, 22.05, 0.25, 1.5)
     fbox(C, -WU - 0.2, WU + 0.2, 20.0, 20.4, 0.25, 0.62)
     fbox(D, -WU - 0.2, WU + 0.2, 20.4, 21.2, 0.25, 0.55)
@@ -450,6 +486,10 @@ def lecce_santa_croce():
     for x0, x1 in zip(xs[0::2], xs[1::2]):
         festoni(x0 + 0.12, x1 - 0.12, 20.8, 0.55)
         dentelli(x0 + 0.1, x1 - 0.1, 21.34, 0.75)
+        nm = max(1, int((x1 - x0) / 0.55))
+        for i in range(nm):
+            mx = x0 + (x1 - x0) * (i + 0.5) / nm
+            kit.wedge(C, mx - 0.07, mx + 0.07, [(0.75, 21.05 + ZB), (0.8, 21.05 + ZB), (0.98, 21.28 + ZB), (0.98, 21.33 + ZB), (0.75, 21.33 + ZB)])
     fbox(C, -WU - 0.3, WU + 0.3, 21.2, 21.55, 0.25, 0.75)
     fbox(C, -WU - 0.55, WU + 0.55, 21.55, 22.0, -0.6, 1.05)
     # grande rosone: vetro con dodici raggi, tre ghirlande concentriche a gradini
@@ -492,6 +532,10 @@ def lecce_santa_croce():
         tube(C, (nx + s * 0.42, 14.0 + ZB, 0.62), (nx + s * 0.42, 16.35 + ZB, 0.62), 0.03, seg=5)      # pastorale
         anello(C, nx + s * 0.3, 16.35 + ZB, 0.15, 0.15, 0.05, 0.6, 0.65, n=6, t0=0.0, t1=math.pi)
         urna(nx, 18.9, 0.5, 0.55, 6)
+        anello(C, nx, 16.05 + ZB, 0.27, 0.27, 0.05, 0.32, 0.36, n=12)
+        for e in (-1, 1):                          # volute ai lati del timpano e putti seduti sulla mensola
+            kit.spiral(C, nx + e * 1.05, 17.45 + ZB, 0.26, 0.25, 0.4, s=e, turns=1.2, t=0.1)
+            putto(nx + e * 0.98, 13.95, 0.6, 0.75)
     # volute di raccordo e statue di Fede e Fortezza sui piedistalli ai lati
     for s in (-1, 1):
         fprism(C, [(s * 8.6, 19.5), (s * 8.95, 18.7), (s * 9.05, 17.2), (s * 9.3, 15.8), (s * 9.75, 14.9), (s * 10.5, 14.5),
@@ -538,11 +582,40 @@ def lecce_santa_croce():
             fbox(C, s * ax - 0.36, s * ax + 0.36, 22.0 + h, 22.0 + h + 0.1, 0.04, 0.76)
             urna(s * ax, 22.1 + h, 0.4, 0.95)
 
+    # -- rifiniture: putti sulla balaustra, cherubini e volute attorno al rosone, stemmi, pinnacoli --
+    for i, tx in enumerate(PIL):
+        if abs(tx) < WU + 0.9 and min(abs(abs(tx) - a) for a in CU) > 0.75:
+            putto(tx, 13.32, 1.58, 0.9 if i % 2 else 1.0)
+        else:
+            urna(tx, 13.32, 1.58, 0.6, 6)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            kit.spiral(C, sx * 2.95, 16.0 + sz * 2.95 + ZB, 0.5, 0.25, 0.34, s=sx, turns=1.4, t=0.14)
+            disc(C, sx * 2.2, 16.0 + sz * 3.35 + ZB, 0.16, 0.25, 0.33, seg=6)
+    cherubino(0.0, 19.55, 0.25, 1.3)
+    for s in (-1, 1):
+        cherubino(s * 6.0, 19.55, 0.33, 0.9)
+        putto(s * 1.05, 7.0, 0.62, 0.85)                                       # putti che reggono lo stemma del portale
+        kit.spiral(C, s * 2.62, 22.55 + ZB, 0.42, -0.1, 0.5, s=s, turns=1.3, t=0.13)      # raccordo fra edicola e frontoni curvi
+        urna(s * 4.15, 24.7, 0.2, 0.8)
+        for e in (-1, 1):
+            disc(C, s * 4.15 + e * 1.1, 22.55 + ZB, 0.2, 0.3, 0.38, seg=6)
+        fbox(D, s * 1.62, s * 1.98, 22.4, 24.9, 0.72, 0.75)
+        fprism(C, [(s * 9.6, 5.3 + 1.15), (s * 9.9, 5.3 + 1.5), (s * 9.52, 5.3 + 1.75), (s * 9.14, 5.3 + 1.5), (s * 9.44, 5.3 + 1.15)], 0.25, 0.33)
+        cherubino(s * 6.12, 7.55, 0.25, 0.8)
+    urna(0.0, 8.0, 0.5, 0.55, 6)                                               # corona sullo stemma
+    # lanterna della cupola: colonnine e cornice
+    for k in range(8):
+        a = k * math.pi / 4
+        cyl(C, DX0 + 1.08 * math.cos(a), DD0 + 1.08 * math.sin(a), 30.8, 32.9, 0.1, seg=5)
+    kit.lathe(C, DX0, DD0, 32.75, [(0.0, 1.05), (0.12, 1.32), (0.2, 1.32)], seg=16)
+
     ob = kit.build("lecce_santa_croce")
-    m = ob.data.materials[ob.data.materials.find("sc_pietra")]
-    nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
-    nodo.image = bpy.data.images.load(os.path.join(SC_TEX, "lecce_sc_pietra.png"), check_existing=True)
-    m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+    for nome in ("sc_pietra", "sc_liscia"):
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = bpy.data.images.load(os.path.join(SC_TEX, "lecce_" + nome + ".png"), check_existing=True)
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
 # ---- 2. Castello de' Monti, Corigliano d'Otranto ------------------------------------

@@ -11,6 +11,7 @@ la si riporta sul piano della facciata con un'omografia fra gli assi delle due c
 Le misure sono in metri sul piano della facciata: x dal centro, z dal piano in cima alla gradinata;
 la facciata di Modelli/citta_salento.py è modellata su quelle quote (la foto non finisce nel gioco).
 lecce_sc_pietra.png: conci lisci di pietra leccese col colore medio del muro nella foto.
+lecce_sc_liscia.png: pietra chiara a grana fine, senza giunti, per colonne, cornici e statue.
 """
 import json
 import os
@@ -182,6 +183,13 @@ def main():
     colore = out[pz(4.0):pz(1.2), px(-10.3):px(-9.7)].reshape(-1, 3).mean(axis=0)
     colore = colore * (0.6 * 0.76 * 255.0 / colore.mean()) + 0.4 * 0.76 * 255.0
     Image.fromarray(conci([float(c) for c in colore])).save(os.path.join(OUT, "lecce_sc_pietra.png"))
+    # pietra liscia dei membri scolpiti: più chiara, senza giunti, con grana fine e macchie larghe
+    rng = np.random.default_rng(5)
+    n = 128
+    macchie = np.asarray(Image.fromarray(rng.uniform(0, 255, (6, 6)).astype(np.uint8)).resize((n, n), Image.BICUBIC)) / 255.0
+    grana = np.asarray(Image.fromarray(rng.uniform(0, 255, (n, n)).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))) / 255.0
+    t = np.array((228, 213, 190), np.float32) * (1 + (macchie - 0.5) * 0.03 + (grana - 0.5) * 0.07)[..., None]
+    Image.fromarray(np.clip(t, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "lecce_sc_liscia.png"))
     print("lecce_sc_pietra.png scritta in", OUT, "- colore", [round(float(c) / 255.0, 3) for c in colore])
 
 
