@@ -97,11 +97,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Anche per l'autista?"
+          "text": "Puru pe' l'autista?",
+          "it": "Anche per l'autista?"
         },
         {
           "speaker": "Cuoco",
-          "text": "L'autista lava li piatti. Tantu sape de pisce puru iddhu.",
+          "text": "L'autista lava li piatti. Tantu sape de pisce puru iddhru.",
           "it": "L'autista lava i piatti. Tanto sa di pesce pure lui."
         }
       ]

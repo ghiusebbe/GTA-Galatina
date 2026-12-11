@@ -64,6 +64,7 @@ Altre voci del menu **Salento**:
 | **Mouse** | Gira la telecamera (clic per catturare il mouse, **Esc** per liberarlo) | |
 | **Tasto sinistro** / **destro** | Spara (senza arma: pugno) / mira | |
 | **Q**, **1–6** | Cambia arma | |
+| In auto: **destro** + **sinistro** | Spara dal finestrino (solo pistola e mitraglietta): tieni il destro, gira la telecamera verso il bersaglio e spara | |
 | **Spazio** | Salta; salta la battuta di dialogo | Freno a mano / derapata |
 | **C** | Accovacciati | Retromarcia |
 | **V** | | Cambia telecamera |

@@ -339,6 +339,9 @@ namespace Salento.Missions
                 case "escape":
                     return Escape(s);
 
+                case "chase":    // auto di scagnozzi che inseguono e sparano (MissionManager.Chase.cs)
+                    return Chase(s);
+
                 case "timer":
                     m_timerEnd = Time.time + s.seconds;
                     return null;

@@ -52,7 +52,7 @@
         },
         {
           "speaker": "Za' Nunziata",
-          "text": "Bravu. Puru iddhu nu facìa dumande. Mangiava.",
+          "text": "Bravu. Puru iddhru nu facìa dumande. Mangiava.",
           "it": "Bravo. Neanche lui faceva domande. Mangiava.",
           "nota": "Asciutta, nessun sorriso"
         }
@@ -128,7 +128,7 @@
         },
         {
           "speaker": "Mesciu Rocco",
-          "text": "Iddhu nu se lamenta cchiùi. La mujere sì.",
+          "text": "Iddhru nu se lamenta cchiùi. La mujere sì.",
           "it": "Lui non si lamenta più. La moglie sì."
         }
       ]
@@ -161,7 +161,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Prego, signora. Le mie condoglianze. E i miei complimenti al falegname."
+          "text": "Speramu ca ciuvieddhri li dice ca è stritta.",
+          "it": "Prego, signora. Le mie condoglianze. E i miei complimenti al falegname."
         },
         {
           "speaker": "Za' Nunziata",

@@ -39,7 +39,7 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio, la commissaria se ne vae a dicembre. Poi se vota n'atra fiata.",
+          "text": "Uccio, la commissaria se ne vae a dicembre. Poi se vota n'addhra fiata.",
           "it": "Uccio, la commissaria se ne va a dicembre. Poi si vota un'altra volta."
         },
         {
@@ -49,7 +49,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Non lo so ancora, nonna."
+          "text": "Nu lu sacciu ncora, nonna.",
+          "it": "Non lo so ancora, nonna."
         },
         {
           "speaker": "Nonna Tetta",
@@ -58,8 +59,8 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Pija la Vespetta e fatte nu giru. Quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' lu vindere.",
-          "it": "Prendi la Vespetta e fatti un giro. Questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo."
+          "text": "Mena, pija la Vespetta e fatte nu giru. Quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' lu vindere.",
+          "it": "Su, prendi la Vespetta e fatti un giro. Questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo."
         }
       ]
     },
@@ -103,7 +104,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ma vaffanculo. Il ragno cade e la ragnatela si candida."
+          "text": "Ma vaffanculu. Lu ragnu cade e la ragnatela se candida.",
+          "it": "Ma vaffanculo. Il ragno cade e la ragnatela si candida."
         }
       ]
     },
@@ -128,7 +130,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E tu?"
+          "text": "E tie?",
+          "it": "E tu?"
         },
         {
           "speaker": "Gino (al telefono)",
@@ -137,8 +140,8 @@
         },
         {
           "speaker": "Gino (al telefono)",
-          "text": "Aggiu dittu no, Uccio! Ce cazzu m'ài cumbinatu? Me sta faci diventare onestu, fiju de ndrocchia!",
-          "it": "Ho detto no, Uccio! Che cazzo mi hai combinato? Mi stai facendo diventare onesto, figlio di buona donna!",
+          "text": "Mena, Uccio! Aggiu dittu no! Ce cazzu m'ài cumbinatu? Me sta faci diventare onestu, fiju de ndrocchia!",
+          "it": "Ma dai, Uccio! Ho detto no! Che cazzo mi hai combinato? Mi stai facendo diventare onesto, figlio di buona donna!",
           "nota": "Disperato e fiero"
         }
       ]
@@ -179,16 +182,18 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Niente vento, quest'anno?"
+          "text": "Nienti ventu, quist'annu?",
+          "it": "Niente vento, quest'anno?"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Lu ventu sta in Procura.",
-          "it": "Il vento è in Procura."
+          "text": "Lu ventu sta in Procura. A lu squajare de la nive, pàrenu li strunzi.",
+          "it": "Il vento è in Procura. Quando si scioglie la neve, vengono fuori gli stronzi."
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino. Resistono alla Xylella."
+          "text": "Zio, crai chiantu dieci arberi de ulie novi addu c'era lu focu. Leccino. Resìstenu a la Xylella.",
+          "it": "Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino. Resistono alla Xylella."
         },
         {
           "speaker": "Zio Cosimo",
@@ -197,7 +202,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Vent'anni."
+          "text": "Vint'anni.",
+          "it": "Vent'anni."
         },
         {
           "speaker": "Zio Cosimo",
@@ -207,7 +213,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Mi sa di sì. Però il camioncino lo cambiamo. Voglio la quarta."
+          "text": "Me sa de sì. Però lu camioncinu lu cangiamu: cu la quarta.",
+          "it": "Mi sa di sì. Però il camioncino lo cambiamo: con la quarta."
         },
         {
           "speaker": "Zio Cosimo",

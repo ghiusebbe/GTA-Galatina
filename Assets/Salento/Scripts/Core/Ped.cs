@@ -365,9 +365,11 @@ namespace Salento.Core
         // ------------------------------------------------------------------ armi
 
         /// <summary>Spara (o tira un pugno/mazzata) verso dir. Restituisce false se l'arma non è ancora pronta.</summary>
-        public bool Fire(Vector3 dir)
+        /// <param name="driveBy">Sparo dal finestrino: vale solo seduti in auto e solo con armi che lo permettono (Weapons.CanDriveBy).</param>
+        public bool Fire(Vector3 dir, bool driveBy = false)
         {
-            if (IsDead || IsInVehicle || IsInBoat || IsSwimming || Time.time < m_nextShot) return false;
+            if (IsDead || IsInBoat || IsSwimming || Time.time < m_nextShot) return false;
+            if (IsInVehicle && (!driveBy || !Weapons.CanDriveBy(Weapon) || CurrentVehicle.ShowsDriver)) return false;
             // il giocatore che mira col tasto destro (Heading impostato) spara più preciso che dal fianco
             bool steady = Heading.sqrMagnitude > 0.01f;
             SyncWeaponVisual();
@@ -377,13 +379,14 @@ namespace Salento.Core
             dir.Normalize();
 
             Vector3 flatDir = new Vector3(dir.x, 0f, dir.z);
-            if (flatDir.sqrMagnitude > 0.001f)
+            if (flatDir.sqrMagnitude > 0.001f && !IsInVehicle)   // in auto chi spara resta seduto al volante
             {
                 Heading = flatDir.normalized;
                 transform.rotation = Quaternion.LookRotation(Heading);
             }
 
-            Vector3 from = transform.position + Vector3.up * 1.38f;
+            // dal finestrino il colpo parte all'altezza del vetro (la propria auto non ferma il colpo: stesso root)
+            Vector3 from = transform.position + Vector3.up * (IsInVehicle ? 0.95f : 1.38f);
             SalentoAudio.PlayShot(Weapon, from);
 
             // 1) Corpo a corpo (Pugni, Mazza): colpisce in modo affidabile chiunque sia nel cono frontale

@@ -22,7 +22,7 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 
 1. `id` = `c<capitolo>_<nn>_<nome>`; `requires` collega la missione alla precedente. `startPoi` è un luogo di `world.json`.
 2. Struttura tipica: `setHour` (se conta l'ora) → `spawnPeds`/`spawnVehicle` → `dialogue` → obiettivo
-   (`goto`, `deliver`, `killAll`, `escape`, `protect`) → `dialogue` di chiusura → `reward` e `outro`.
+   (`goto`, `deliver`, `killAll`, `escape`, `protect`, `chase` = inseguimento armato in auto) → `dialogue` di chiusura → `reward` e `outro`.
 3. Ogni `tag` va creato (`spawnPeds`/`spawnVehicle`) prima di essere usato da un altro passo.
 4. **Offset**: in metri dal luogo, `x` = est, `y` = nord. Metti personaggi e veicoli **fuori** dagli edifici:
    se il luogo ha un modello 3D (`Assets/Salento/Modelli/`), guarda dove sta la facciata (`heading` del luogo).
@@ -44,6 +44,7 @@ Sul PC non c'è Python di sistema: il validatore del repo si lancia con il Pytho
 "/c/Program Files/Blender Foundation/Blender 4.4/blender.exe" -b --python-exit-code 1 --python Tools/validate_salento.py
 ```
 
+Poi controlla il dialetto con `Tools/controlla_dialetto.py -a` (stesso comando, regole nella skill salento-dialetto): 0 errori.
 Deve finire con `0 errori`. Controlla luoghi, prerequisiti, tipi di passo e tag usati prima di essere creati.
 In Unity non puoi provare la missione (non è installato): dillo all'utente e indica cosa verificare giocando.
 Se aggiungi un capitolo o un personaggio, aggiorna la tabella in `Docs/Salento/STORIA.md`.

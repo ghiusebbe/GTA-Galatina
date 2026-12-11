@@ -48,7 +48,7 @@
         },
         {
           "speaker": "Don Mimmo",
-          "text": "Pija lu furgone. E sta' attentu a la strata de Nardò: quiddhi de Scrascia la spìanu.",
+          "text": "Pija lu furgone. E sta' attentu a la strata de Nardò: quiddhri de Scrascia la spìanu.",
           "it": "Prendi il furgone. E stai attento alla strada di Nardò: quelli di Scrascia la sorvegliano."
         }
       ]
@@ -157,7 +157,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Va bene. Ma con la quarta, eh."
+          "text": "Va bonu. Ma cu la quarta, eh.",
+          "it": "Va bene. Ma con la quarta, eh."
         },
         {
           "speaker": "Don Mimmo",

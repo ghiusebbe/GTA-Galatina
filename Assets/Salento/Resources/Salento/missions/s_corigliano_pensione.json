@@ -33,8 +33,7 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, me serve na manu a Curiànu. Unu dice ca sìrasa è in Svizzera. Li vicini dìcenu ca la Svizzera puzza.",
-          "it": "Uccio, mi serve una mano a Corigliano. Uno dice che suo padre è in Svizzera. I vicini dicono che la Svizzera puzza."
+          "text": "Uccio, mi serve una mano a Corigliano. Uno dice che suo padre è in Svizzera. I vicini dicono che la Svizzera puzza."
         },
         {
           "speaker": "Uccio",
@@ -42,8 +41,7 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Pòrtane doi. E nu mangiare prima.",
-          "it": "Portane due. E non mangiare prima."
+          "text": "Portane due. E non mangiare prima."
         }
       ]
     },
@@ -79,13 +77,14 @@
       "lines": [
         {
           "speaker": "Il figlio",
-          "text": "Sìrama è in Svizzera! Quiddhu intra casa nu è iddhu!",
+          "text": "Sìrama è in Svizzera! Quiddhru intra casa nu è iddhru!",
           "it": "Mio padre è in Svizzera! Quello dentro casa non è lui!",
           "nota": "Urla dalla finestra, sudato"
         },
         {
           "speaker": "Uccio",
-          "text": "E chi è, allora?"
+          "text": "E ci ete, tandu?",
+          "it": "E chi è, allora?"
         },
         {
           "speaker": "Il figlio",
@@ -122,12 +121,16 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Undici misi de pensione. Lu vecchiu stava intra lu congelatore, sutta li piseddhi.",
-          "it": "Undici mesi di pensione. Il vecchio stava dentro il congelatore, sotto i piselli."
+          "text": "Undici mesi di pensione. Il vecchio stava dentro il congelatore, sotto i piselli."
         },
         {
           "speaker": "Uccio",
           "text": "Sotto i piselli. Io per un anno non mangio piselli. Forse due."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Stai zitto, Uccio. Hai la faccia bianca come l'intonaco.",
+          "nota": "Asciutto"
         },
         {
           "speaker": "Uccio",
@@ -135,8 +138,7 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Quai li vecchi suntu l'unicu stipendiu fissu, Uccio. Quannu li carusi pàrtenu, ci resta campa de ci more.",
-          "it": "Qui i vecchi sono l'unico stipendio fisso, Uccio. Quando i ragazzi partono, chi resta campa di chi muore.",
+          "text": "Qui i vecchi sono l'unico stipendio fisso, Uccio. Quando i ragazzi partono, chi resta campa di chi muore.",
           "nota": "Stanco, senza ironia"
         }
       ]

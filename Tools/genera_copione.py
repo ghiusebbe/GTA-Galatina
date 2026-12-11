@@ -15,7 +15,7 @@ OUT = os.path.join(ROOT, "Docs", "Salento", "COPIONE_DOPPIAGGIO.md")
 
 # personaggio -> (zona / lingua, nota di base)
 VOCE = {
-    "Uccio": ("Italiano di Torino, scappa il galatinese", "Spiritoso, autoironico; si ferma nei momenti veri"),
+    "Uccio": ("Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta", "Spiritoso, autoironico; si ferma nei momenti veri"),
     "Zio Cosimo": ("Galatina", "Caldo, minimizza, svia sul cibo"),
     "Nonna Tetta": ("Galatina", "Lenta, ordini brevi, ricordi come risposte"),
     "Gino": ("Galatina", "Forte, allegro, una frase vera di passaggio"),
@@ -33,7 +33,7 @@ VOCE = {
     "Lu Scarpone": ("Lecce", "Sbrigativo, sospettoso"),
     "Uomo di Scrascia": ("Lecce", "Strafottente"),
     "Avv. Carrozzo": ("Lecce, registro alto", "Altezzoso, poi panico"),
-    "Maresciallo Greco": ("Galatina, registro da caserma", "Calmo, stanco, onesto"),
+    "Maresciallo Greco": ("Italiano (i carabinieri parlano sempre italiano)", "Calmo, stanco, onesto"),
     "Don Mimmo": ("Galatina", "Appassionato di motori, parla dei pezzi come di persone"),
     "Don Totò": ("Copertino (Arneo)", "Dignitoso, stanco, amaro"),
     "Radio Grecìa": ("Italiano (speaker)", "Tono da notiziario"),
@@ -79,6 +79,7 @@ def main():
         end = old.index("## PARTE 7") if "## PARTE 7" in old else len(old)
         keep = old[old.index("## PARTE 3"):end].rstrip() + "\n"
         keep = re.sub(r"\bSpada\b", "Scrascia", keep)
+        keep = re.sub(r"(\s*---\s*)+$", "", keep.rstrip()) + "\n"  # niente "---" accumulati
     extra_lines = len(re.findall(r"^\| `", keep, re.M))
 
     missions = [json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob(os.path.join(MDIR, "*.json")))]
@@ -169,7 +170,7 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Capitolo 1:** *Sùsite!* · *la putéa* («la bottega») · *aggratis* · *te scippa le ricchie* · *Simana ca ene* ·
   *Tieni lu nasu de sìrata* · *se ne sta scìa a pùttane* («va a rotoli») · *sta parla* / *stamu facimu* ·
   *nu à mai bisugnatu* · *se freddà* · *chiantàu* / *nascisti* · *ete toa* · *dò milioni* · *passa te l'ufficiu*
-- **Capitoli 2–6:** *Cuntali* · *Spiegali* · *nu la tuccare* · *Ieu tegnu nu core* · *Ce faci cu quiddhe carte?* ·
+- **Capitoli 2–6:** *Cuntali* · *Spiegali* · *nu la tuccare* · *Ieu tegnu nu core* · *Ce faci cu quiddhre carte?* ·
   *Aggiu turnatu* · *Megghiu de no* · *nu me ole cchiùi vidire* · *nu nc'è vinutu mancu nu cane* · *n'atru picca* ·
   *s'à mpazzita* (la crema) · *Iu caccio sulu li rizzi* · *tèniti li tornanti?* · *fore de lu finestrinu* · *avìa dittu* ·
   *ammucciatu* · *zinzuli* · *pèndenu* · *se ne ole scire* · *Dàmme la manu, sù* · *Me sta faci diventare onestu* ·
@@ -178,7 +179,7 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)
-- **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* · *tegnu premura* o *tegnu prescia* ·
+- **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* ·
   i costrutti *sta spara* / *sta rria*
 """
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:

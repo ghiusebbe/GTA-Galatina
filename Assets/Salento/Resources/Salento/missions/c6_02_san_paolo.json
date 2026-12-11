@@ -132,7 +132,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E tu non balli, nonna?"
+          "text": "E tie nu abballi, nonna?",
+          "it": "E tu non balli, nonna?"
         },
         {
           "speaker": "Nonna Tetta",
@@ -157,8 +158,8 @@
         },
         {
           "speaker": "Gino",
-          "text": "«Vediamo». Quistu ete già nu sì, fiju de ndrocchia!",
-          "it": "«Vediamo». Questo è già un sì, figlio di buona donna!",
+          "text": "«Vediamo». Mena, quistu ete già nu sì, fiju de ndrocchia!",
+          "it": "«Vediamo». Ma dai, questo è già un sì, figlio di buona donna!",
           "nota": "Lo abbraccia"
         },
         {
@@ -172,8 +173,9 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Papà... sono a casa.",
-          "nota": "Tra sé, piano"
+          "text": "Papà... suntu a casa.",
+          "nota": "Tra sé, piano",
+          "it": "Papà... sono a casa."
         },
         {
           "speaker": "Padre Vito",

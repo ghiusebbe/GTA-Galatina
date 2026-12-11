@@ -76,6 +76,18 @@ namespace Salento.Core
                 vehicle.accelerator = Input.GetAxisRaw("Vertical");
                 vehicle.steering = Input.GetAxisRaw("Horizontal");
                 vehicle.handBrake = Input.GetKey(KeyCode.Space);
+
+                // sparo dal finestrino: tasto destro per mirare (la telecamera resta dove la giri), sinistro per sparare
+                HandleWeaponSwitch();
+                bool driveBy = Input.GetMouseButton(1) && Weapons.CanDriveBy(m_ped.Weapon) && !vehicle.ShowsDriver;
+                IsAiming = driveBy;
+                if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
+                if (driveBy && Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
+                {
+                    Vector3 aim = FindCrosshairTarget(cam);
+                    Vector3 from = transform.position + Vector3.up * 0.95f;
+                    m_ped.Fire((aim - from).normalized, true);
+                }
                 return;
             }
 
@@ -238,7 +250,9 @@ namespace Salento.Core
             else m_reverseTimer = 0f;
 
             // In auto/barca la telecamera rientra pronta dietro al mezzo (senza scattare di 180° per brevi manovre!)
-            if (inCraft && Time.time - m_lastMouse > 0.85f && (Mathf.Abs(craftSpeed) > 0.8f || m_reverseTimer > 1.6f))
+            // mentre si mira dal finestrino la telecamera non rientra dietro all'auto
+            bool driveByAim = car != null && !PlayerController.UiOpen && Input.GetMouseButton(1) && Weapons.CanDriveBy(ped.Weapon);
+            if (inCraft && !driveByAim && Time.time - m_lastMouse > 0.85f && (Mathf.Abs(craftSpeed) > 0.8f || m_reverseTimer > 1.6f))
             {
                 float behind = target.eulerAngles.y;
                 if (car != null && car.RigidBody != null && craftSpeed > 5f)

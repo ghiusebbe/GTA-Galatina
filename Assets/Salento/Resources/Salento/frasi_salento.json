@@ -2,7 +2,7 @@
   "note": "Battute ambientali dei pedoni del Salento (data-driven, open source). Aggiungi o correggi frasi in dialetto senza toccare codice C#. Ogni categoria scatta in base al contesto: chiacchiere, sera, scirocco, pioggia, panico, autoVicina, ricercato, autoLusso.",
   "chiacchiere": [
     "Nu caffè in ghiacciu cu latte de mandorla!",
-    "Cci beddhu pasticciottu cautu stamane!",
+    "Ce cautu stamane! Se squaja puru la petra leccese.",
     "Oi, ci vitimu cchiù tardu in piazza!",
     "A Galatina sempre aria de festa!",
     "Quistu nu è lu nipote de Ziu Cosimu?",
@@ -10,18 +10,23 @@
     "Stasera se scoca na partita a briscola au Bar Sport!",
     "Li rustici cauti furnati mo mo!",
     "Bongiornu cumpà, tuttu appostu?",
-    "Passamu da Piazza San Pietru prima de mezzogiornu."
+    "Passamu da Piazza San Pietru prima de mezzogiornu.",
+    "La machina de Totò pare na lavatrice cu le rote!",
+    "Stau a dieta: sulu friseddhre e pittule.",
+    "Màtrima ole lu mare, iu oju sulu la controra.",
+    "Mena, ca passa la banda!",
+    "Ntorna tramuntana? Mìntite la maglia, ca te pìja nu corpu de friddu."
   ],
   "sera": [
     "Mo ca cala lu sole se respira nu picca!",
     "A st'ora la piazza è na meraviglia.",
-    "Senti li tamburrieddhi? Quarcunu sta sona pizzica!",
+    "Senti li tamburrieddhri? Quarcunu sta sona pizzica!",
     "Sta sera aria fresca de tramuntana."
   ],
   "scirocco": [
-    "Oi mamma mia cci sciroccu ogge!",
+    "Oi mamma mia cci sciroccu osci!",
     "Cu stu caluru ce ole sulu nu bagnu a Gallipoli!",
-    "Aria pesante ogge, proprio sciroccu forte."
+    "Aria pesante osci, propriu sciroccu forte."
   ],
   "pioggia": [
     "Sta chiove! Cugghiti li panni!",
@@ -29,19 +34,19 @@
     "Ohi, bagnati finu all'ossa!"
   ],
   "panico": [
-    "Mamma mia, sparanu! Scappati!",
+    "Mamma mia, sparanu! Fuscìti!",
     "Chiamati li Carabinieri subitu!",
     "Ohi! Via de qua, è pericolosu!",
     "Madonna mia, cci sta succede?!"
   ],
   "autoVicina": [
-    "Ohi! Addhu vai cu ssa machina?!",
-    "Ma la patente addhu l'hai pigghiata?!",
+    "Ohi! Addhru vai cu ssa machina?!",
+    "Ma la patente addù l'ài pijata?!",
     "Attentu ca me metti sutta!",
     "Vai pianu ca quai è centru storicu!"
   ],
   "ricercato": [
-    "Senti le sirene? Sta scappannu de li Carabinieri!",
+    "Sienti le sirene? Sta fusce de li Carabinieri!",
     "Ohi, lassalu stare ca quistu tene li guai!",
     "Eccoli li Carabinieri, spostamuni!"
   ],

@@ -45,16 +45,18 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Chi ha telefonato?"
+          "text": "Ci à telefunatu?",
+          "it": "Chi ha telefonato?"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Nu nùmeru privatu. Ma tenìa na voce gentile. Quiddhi gentili suntu li peggiori.",
+          "text": "Nu nùmeru privatu. Ma tenìa na voce gentile. Quiddhri gentili suntu li peggiori.",
           "it": "Un numero privato. Ma aveva una voce gentile. Quelli gentili sono i peggiori."
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, chiuditi dentro e stai giù."
+          "text": "Zio, chiùditi intra e nu te mòvere.",
+          "it": "Zio, chiuditi dentro e non muoverti."
         },
         {
           "speaker": "Zio Cosimo",
@@ -63,12 +65,13 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, cazzo, la crema!"
+          "text": "Zio, cazzu, la crema!",
+          "it": "Zio, cazzo, la crema!"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Va bonu, va bonu. Stutu lu focu. ...Ste fiji de ndrocchia me fannu perdere puru la crema.",
-          "it": "Va bene, va bene. Spengo il fuoco. ...Questi figli di buona donna mi fanno perdere pure la crema.",
+          "text": "Mena, va bonu, va bonu. Stutu lu focu. ...Ste fiji de ndrocchia me fannu perdere puru la crema.",
+          "it": "Ma dai, va bene, va bene. Spengo il fuoco. ...Questi figli di buona donna mi fanno perdere pure la crema.",
           "nota": "Brontola rientrando"
         }
       ]
@@ -179,12 +182,13 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Sessant'anni de lu nonnu, sta putéa...",
-          "it": "Sessant'anni del nonno, questa bottega..."
+          "text": "Sessant'anni de lu nonnu, sta putéa... Quindici anni aggiu pacatu, e moi me spàranu puru. Curnutu, vattutu e cacciatu de casa.",
+          "it": "Sessant'anni del nonno, questa bottega... Quindici anni ho pagato, e ora mi sparano pure. Cornuto, bastonato e cacciato di casa."
         },
         {
           "speaker": "Uccio",
-          "text": "La rimettiamo a posto, zio. A Torino ho montato tre armadi Ikea da solo. Uno è ancora in piedi."
+          "text": "La rimintimu a postu, ziu. A Turinu aggiu muntatu tre armadi Ikea sulu. Unu ncora sta mpiedi.",
+          "it": "La rimettiamo a posto, zio. A Torino ho montato tre armadi Ikea da solo. Uno è ancora in piedi."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
@@ -194,26 +198,28 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "T'aggiu datu fatìa. Sordi. Rispettu. E tie me rrubbi le carte e le porti a na radio ca la sèntenu quattrucentu cristiani.",
-          "it": "Ti ho dato lavoro. Soldi. Rispetto. E tu mi rubi le carte e le porti a una radio che la sentono quattrocento persone."
+          "text": "T'aggiu datu fatìa. Sordi. Rispettu. E tie dai nu corpu a la utte e unu a lu tampagnu: me rrubbi le carte e le porti a na radio ca la sèntenu quattrucentu cristiani.",
+          "it": "Ti ho dato lavoro. Soldi. Rispetto. E tu tieni il piede in due scarpe: mi rubi le carte e le porti a una radio che la sentono quattrocento persone."
         },
         {
           "speaker": "Uccio",
-          "text": "Trecento. Quattrocento con la casa di riposo. E vaffanculo, Scrascia."
+          "text": "Trecentu. Quattrucentu cu la casa de riposu. E vaffanculu, Scrascia.",
+          "it": "Trecento. Quattrocento con la casa di riposo. E vaffanculo, Scrascia."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Ah, li turinesi. Crisciuti bboni. Comu sìrata. Iddhu puru mannava a fanculu. Poi disse no, e se ne scìu.",
+          "text": "Ah, li turinesi. Crisciuti bboni. Comu sìrata. Iddhru puru mannava a fanculu. Poi disse no, e se ne scìu.",
           "it": "Ah, i torinesi. Educati bene. Come tuo padre. Anche lui mandava a quel paese. Poi disse no, e se ne andò.",
           "nota": "Al telefono. La voce si raffredda"
         },
         {
           "speaker": "Uccio",
-          "text": "Mio padre? Che cazzo c'entra mio padre?"
+          "text": "Sìrama? Ce cazzu c'entra sìrama?",
+          "it": "Mio padre? Che cazzo c'entra mio padre?"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Dumanda a Caddhripuli. A Mesciu Ninu. Iddhu se ricorda tuttu, quannu nu è mbriacu. Cioè la matina, de le sei a le sei e menza.",
+          "text": "Dumanda a Caddhripuli. A Mesciu Ninu. Iddhru se ricorda tuttu, quannu nu è mbriacu. Cioè la matina, de le sei a le sei e menza.",
           "it": "Chiedi a Gallipoli. A Mastro Nino. Lui si ricorda tutto, quando non è ubriaco. Cioè la mattina, dalle sei alle sei e mezza."
         },
         {

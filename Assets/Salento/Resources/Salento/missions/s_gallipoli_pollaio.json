@@ -2,7 +2,7 @@
   "id": "s_gallipoli_pollaio",
   "chapter": 0,
   "title": "La casa pollaio",
-  "dialectTitle": "La casa de li puddhi",
+  "dialectTitle": "La casa de li puddhri",
   "giver": "Mesciu Ninu",
   "startPoi": "gallipoli_porto",
   "startOffset": {
@@ -47,7 +47,7 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Quiddhi de lu padrone suntu a lu molu. Mmènali fore e porta li turisti a Nardò, a nu postu onestu.",
+          "text": "Quiddhri de lu padrone suntu a lu molu. Mmènali fore e porta li turisti a Nardò, a nu postu onestu.",
           "it": "Quelli del padrone sono al molo. Buttali fuori e porta i turisti a Nardò, in un posto onesto."
         }
       ]

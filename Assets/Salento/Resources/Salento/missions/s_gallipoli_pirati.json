@@ -85,12 +85,13 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Bravu. Li motori suntu sani. Crai se pesca.",
-          "it": "Bravo. I motori sono sani. Domani si pesca."
+          "text": "Bravu. Li motori suntu sani. Crai se pesca: lu mare è na taula.",
+          "it": "Bravo. I motori sono sani. Domani si pesca: il mare è piatto come un tavolo."
         },
         {
           "speaker": "Uccio",
-          "text": "Mi porta a pescare?"
+          "text": "Me purtati a piscare?",
+          "it": "Mi porta a pescare?"
         },
         {
           "speaker": "Mesciu Ninu",
@@ -99,7 +100,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Perché?"
+          "text": "Pecché?",
+          "it": "Perché?"
         },
         {
           "speaker": "Mesciu Ninu",

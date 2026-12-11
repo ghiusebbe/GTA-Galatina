@@ -39,7 +39,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Peppe, sono cavalli disegnati al computer."
+          "text": "Peppe, suntu cavalli disegnati a lu computer.",
+          "it": "Peppe, sono cavalli disegnati al computer."
         },
         {
           "speaker": "Compare Peppe",
@@ -68,12 +69,13 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ho perso dieci euro, Peppe."
+          "text": "Aggiu persu dieci euro, Peppe.",
+          "it": "Ho perso dieci euro, Peppe."
         },
         {
           "speaker": "Compare Peppe",
-          "text": "Tandu la rivincita te serve cchiùi a tie ca a mie. Iu aggiu persu cinquanta, ma suntu abituatu.",
-          "it": "Allora la rivincita serve più a te che a me. Io ho perso cinquanta, ma sono abituato."
+          "text": "Mena, tandu la rivincita te serve cchiùi a tie ca a mie! Iu aggiu persu cinquanta, ma suntu abituatu.",
+          "it": "Ma dai, allora la rivincita serve più a te che a me! Io ho perso cinquanta, ma sono abituato."
         }
       ]
     },
@@ -104,7 +106,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Quanto a sinistra?"
+          "text": "Quantu a manca?",
+          "it": "Quanto a sinistra?"
         },
         {
           "speaker": "Compare Peppe (al telefono)",

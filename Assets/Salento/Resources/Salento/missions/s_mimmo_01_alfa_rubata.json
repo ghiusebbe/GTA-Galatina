@@ -39,7 +39,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Chi è stato?"
+          "text": "Ci è statu?",
+          "it": "Chi è stato?"
         },
         {
           "speaker": "Don Mimmo",
@@ -52,7 +53,7 @@
         },
         {
           "speaker": "Don Mimmo",
-          "text": "Riportamela sana. Quiddha machina tene cchiùi anima de certi cristiani. E de tutti li Fiacchi messi nsieme.",
+          "text": "Riportamela sana. Quiddhra machina tene cchiùi anima de certi cristiani. E de tutti li Fiacchi messi nsieme.",
           "it": "Riportamela sana. Quella macchina ha più anima di certe persone. E di tutti i Fiacchi messi insieme."
         }
       ]
@@ -135,7 +136,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Canta? A me sembra che tossisca."
+          "text": "Canta? A mie me pare ca tossisce.",
+          "it": "Canta? A me sembra che tossisca."
         },
         {
           "speaker": "Don Mimmo",

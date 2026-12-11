@@ -40,8 +40,7 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio! L'ingegneri Marra m'à chiamatu disperatu: ole testimoniare contru Scrascia, ma li sicari l'ànu bluccatu a lu portu de Otrantu.",
-          "it": "Uccio! L'ingegner Marra mi ha chiamato disperato: vuole testimoniare contro Scrascia, ma i sicari l'hanno bloccato al porto di Otranto."
+          "text": "Uccio! L'ingegner Marra mi ha chiamato disperato: vuole testimoniare contro Scrascia, ma i sicari l'hanno bloccato al porto di Otranto."
         },
         {
           "speaker": "Uccio",
@@ -49,8 +48,7 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Quiddhu. Fusci a lu portu e portalu vivu quai sutta lu Castellu. Ci more, perdimu lu testimone.",
-          "it": "Quello. Corri al porto e portalo vivo qui sotto il Castello. Se muore, perdiamo il testimone."
+          "text": "Quello. Corri al porto e portalo vivo qui sotto il Castello. Se muore, perdiamo il testimone."
         }
       ]
     },
@@ -160,13 +158,11 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Ecculu quai. Ingegneri, stasira dormi a lu sicuru, e crai matina cunti cu lu giudice.",
-          "it": "Eccolo qua. Ingegnere, stasera dormi al sicuro, e domattina parli col giudice."
+          "text": "Eccolo qua. Ingegnere, stasera dorme al sicuro, e domattina parla col giudice."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, cu la testimonianza de Marra Scrascia tene li giorni cuntati.",
-          "it": "Uccio, con la testimonianza di Marra Scrascia ha i giorni contati."
+          "text": "Uccio, con la testimonianza di Marra Scrascia ha i giorni contati."
         },
         {
           "speaker": "Uccio",
@@ -174,8 +170,7 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Marra tene na cella. Senza vista mare.",
-          "it": "Marra ha una cella. Senza vista mare."
+          "text": "Marra ha una cella. Senza vista mare."
         }
       ]
     }

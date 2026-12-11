@@ -38,7 +38,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, un pasticciotto non si fredda in tre minuti."
+          "text": "Zio, nu pasticciottu nu se fridda in tre minuti.",
+          "it": "Zio, un pasticciotto non si fredda in tre minuti."
         },
         {
           "speaker": "Zio Cosimo",
@@ -47,7 +48,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E se cado dalla Vespetta?"
+          "text": "E ci cadu de la Vespetta?",
+          "it": "E se cado dalla Vespetta?"
         },
         {
           "speaker": "Zio Cosimo",
@@ -138,8 +140,8 @@
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Lu sapìa. Ne aggiu misu unu de cchiùi. Lu secondu te lu leu de la paga.",
-          "it": "Lo sapevo. Ne ho messo uno in più. Il secondo te lo tolgo dalla paga."
+          "text": "Lu sapìa. Ne aggiu misu unu de cchiùi. Pe' l'atru, mìntite la facce intra lu furnu. E te lu leu de la paga.",
+          "it": "Lo sapevo. Ne ho messo uno in più. Per l'altro, vergognati (mettiti la faccia nel forno). E te lo tolgo dalla paga."
         }
       ]
     }

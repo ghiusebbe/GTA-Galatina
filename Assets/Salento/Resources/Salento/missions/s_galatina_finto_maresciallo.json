@@ -38,7 +38,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna, e tu come lo sai?"
+          "text": "Nonna, e tie comu lu sai?",
+          "it": "Nonna, e tu come lo sai?"
         },
         {
           "speaker": "Nonna Tetta",
@@ -47,9 +48,19 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Moi ete a la villa, cu nu cumpare sou. Fusci! E ci lu pigghi, nu lu tuccare troppu. Lassalu a Za' Rosina, ca ete peggiu de tie.",
+          "text": "Moi ete a la villa, cu nu cumpare sou. Fusci! E ci lu piji, nu lu tuccare troppu. Lassalu a Za' Rosina, ca ete peggiu de tie.",
           "it": "Adesso è alla villa, con un suo compare. Corri! E se lo prendi, non toccarlo troppo. Lascialo a zia Rosina, che è peggio di te.",
           "nota": "Secca, già col cappotto"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quindi lo meno piano?"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Ci t'à criatu! Iu dicu fave e tie capisci piseddhri. Nu lu tuccare: lu pigghi e lu porti a Za' Rosina.",
+          "it": "Ma chi ti ha fatto! Io dico una cosa e tu ne capisci un'altra. Non toccarlo: lo prendi e lo porti a zia Rosina.",
+          "nota": "Spazientita"
         }
       ]
     },
@@ -108,13 +119,11 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Bravu Uccio. Quistu girava pe' tuttu lu Salentu: Salice, Maje, Galatina. Li vecchi àprenu la porta a na divisa.",
-          "it": "Bravo Uccio. Questo girava per tutto il Salento: Salice, Maglie, Galatina. I vecchi aprono la porta a una divisa."
+          "text": "Bravo Uccio. Questo girava per tutto il Salento: Salice, Maglie, Galatina. I vecchi aprono la porta a una divisa."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Dinni a tutti: li carabinieri veri nu ccèrcanu mai l'oru. E nu chiamanu mai pe' na fija in ospedale.",
-          "it": "Dillo a tutti: i carabinieri veri non chiedono mai l'oro. E non chiamano mai per una figlia in ospedale."
+          "text": "Dillo a tutti: i carabinieri veri non chiedono mai l'oro. E non chiamano mai per una figlia in ospedale."
         },
         {
           "speaker": "Uccio",
@@ -122,8 +131,7 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Quiddhi suntu peggiu de li latri. Li latri armenu nu te fannu la dimostrazione.",
-          "it": "Quelli sono peggio dei ladri. I ladri almeno non ti fanno la dimostrazione."
+          "text": "Quelli sono peggio dei ladri. I ladri almeno non ti fanno la dimostrazione."
         }
       ]
     },
@@ -147,12 +155,13 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Grazie, nonna. ...Perché no?"
+          "text": "Grazie, nonna. ...Pecché no?",
+          "it": "Grazie, nonna. ...Perché no?"
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Pecché la niputa tene giudiziu. E tie tieni trent'anni e dormi ncora a casa mia.",
-          "it": "Perché la nipote ha giudizio. E tu hai trent'anni e dormi ancora a casa mia."
+          "text": "Pecché la niputa tene giudiziu. E tie tieni trent'anni e dormi ncora a casa mia. Scornu.",
+          "it": "Perché la nipote ha giudizio. E tu hai trent'anni e dormi ancora a casa mia. Che vergogna."
         }
       ]
     }

@@ -12,7 +12,7 @@
   "requires": [
     "c5_01b_castro_covo"
   ],
-  "summary": "Il libro dei favori va alla commissaria, a Leuca, anche se dentro c'è lo zio Cosimo. Lungo la costa Scrascia ha messo i suoi posti di blocco.",
+  "summary": "Il libro dei favori va alla commissaria, a Leuca, anche se dentro c'è lo zio Cosimo. Lungo la costa Scrascia ha messo i suoi posti di blocco. E quando Ninetta dice Tricase in diretta, arrivano due macchine nere che sparano.",
   "steps": [
     {
       "type": "setHour",
@@ -51,7 +51,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, cazzo. Il libro."
+          "text": "Zio, cazzu. Lu libru.",
+          "it": "Zio, cazzo. Il libro."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -64,8 +65,8 @@
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Trent'anni aggiu pacatu e statu zittu, Uccio. Sìrata disse no e se ne scìu.",
-          "it": "Trent'anni ho pagato e sono stato zitto, Uccio. Tuo padre disse no e se ne andò.",
+          "text": "Oimmena... Trent'anni aggiu pacatu e statu zittu, Uccio. Sìrata disse no e se ne scìu.",
+          "it": "Mamma mia... Trent'anni ho pagato e sono stato zitto, Uccio. Tuo padre disse no e se ne andò.",
           "nota": "Al telefono. Finalmente serio"
         },
         {
@@ -126,7 +127,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Non dire dove sono, porca miseria!"
+          "text": "Nu dire addu suntu, porca miseria!",
+          "it": "Non dire dove sono, porca miseria!"
         },
         {
           "speaker": "Ninetta (al telefono)",
@@ -172,6 +174,46 @@
         "y": -20
       },
       "vehicleTag": "auto_prove"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Ninetta. Retu de mie nc'ete doi machine nere. E nu suntu de la radio.",
+          "it": "Ninetta. Dietro di me ci sono due macchine nere. E non sono della radio.",
+          "nota": "Guarda lo specchietto"
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "...Ho detto Tricase in diretta. Lo so. Scusa. Di nuovo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mena, mena... Sparanu! Ninetta, me stannu sparandu!",
+          "it": "Dai, dai... Sparano! Ninetta, mi stanno sparando!",
+          "nota": "Urla, sterza"
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "E allora chiudi il telefono e guida, cretino!"
+        }
+      ]
+    },
+    {
+      "type": "chase",
+      "tag": "inseguitori",
+      "count": 2,
+      "model": 580,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ],
+      "weapon": 352,
+      "radius": 170,
+      "text": "Semina le auto di Scrascia o fermale"
     },
     {
       "type": "deliver",

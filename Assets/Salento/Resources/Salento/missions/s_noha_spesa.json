@@ -43,7 +43,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna, è una minaccia?"
+          "text": "Nonna, ete na minaccia?",
+          "it": "Nonna, è una minaccia?"
         },
         {
           "speaker": "Nonna Tetta",
@@ -99,12 +100,13 @@
       "lines": [
         {
           "speaker": "Zia Filomena",
-          "text": "Uè Uccio! Sinti sempre cchiùi beddhu. Pija ste sei bottije de salsa e dinni a Tetta ca la salutu.",
+          "text": "Uè Uccio! Sinti sempre cchiùi beddhru. Pija ste sei bottije de salsa e dinni a Tetta ca la salutu.",
           "it": "Ehi Uccio! Sei sempre più bello. Prendi queste sei bottiglie di salsa e di' a Tetta che la saluto."
         },
         {
           "speaker": "Uccio",
-          "text": "Zia... ma è vero che hai venduto il voto per una bombola?"
+          "text": "Zia... ma è veru ca ài vindutu lu votu pe' na bombola?",
+          "it": "Zia... ma è vero che hai venduto il voto per una bombola?"
         },
         {
           "speaker": "Zia Filomena",
@@ -113,12 +115,13 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E Malafronte? Quello bello?"
+          "text": "E Malafronte? Quiddhru beddhru?",
+          "it": "E Malafronte? Quello bello?"
         },
         {
           "speaker": "Zia Filomena",
-          "text": "Beddhu era beddhu. Ma la bombola dura de cchiùi.",
-          "it": "Bello era bello. Ma la bombola dura di più."
+          "text": "Mena, Uccio. Beddhru era beddhru. Ma la bombola dura de cchiùi.",
+          "it": "Ma dai, Uccio. Bello era bello. Ma la bombola dura di più."
         }
       ]
     },
@@ -148,12 +151,13 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna, come fai a sapere dei virtualini?"
+          "text": "Nonna, comu faci cu sai de li virtualini?",
+          "it": "Nonna, come fai a sapere dei virtualini?"
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Iu sacciu tuttu. La mamma de Gino cunta.",
-          "it": "Io so tutto. La mamma di Gino parla."
+          "text": "Iu sacciu tuttu. La mamma de Gino cunta. E Gino tene la capu de tròzzula.",
+          "it": "Io so tutto. La mamma di Gino parla. E Gino ha la testa che gira a vuoto."
         }
       ]
     }

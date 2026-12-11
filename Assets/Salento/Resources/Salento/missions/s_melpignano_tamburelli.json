@@ -2,7 +2,7 @@
   "id": "s_melpignano_tamburelli",
   "chapter": 0,
   "title": "Tamburelli per la Notte",
-  "dialectTitle": "Tamburrieddhi",
+  "dialectTitle": "Tamburrieddhri",
   "giver": "La tamburellista",
   "startPoi": "melpignano_convento",
   "startOffset": {
@@ -38,17 +38,18 @@
       "lines": [
         {
           "speaker": "La tamburellista",
-          "text": "Lu concertone ncigna fra cinque minuti e li tamburrieddhi suntu restati a Curiànu e a Sulìtu!",
+          "text": "Lu concertone ncigna fra cinque minuti e li tamburrieddhri suntu restati a Curiànu e a Sulìtu!",
           "it": "Il concertone comincia fra cinque minuti e i tamburelli sono rimasti a Corigliano e a Soleto!"
         },
         {
           "speaker": "Uccio",
-          "text": "Come cazzo si dimenticano i tamburelli a una festa di tamburelli?"
+          "text": "Comu cazzu se scordanu li tamburrieddhri a na festa de tamburrieddhri?",
+          "it": "Come cazzo si dimenticano i tamburelli a una festa di tamburelli?"
         },
         {
           "speaker": "La tamburellista",
-          "text": "Comu lu telefunu: lu tieni sempre, e poi no. Nu me rumpere, fusci!",
-          "it": "Come il telefono: lo hai sempre, e poi no. Non rompermi, corri!"
+          "text": "Comu lu telefunu: lu tieni sempre, e poi no. Mena, fusci!",
+          "it": "Come il telefono: lo hai sempre, e poi no. Sbrigati, corri!"
         }
       ]
     },
@@ -148,11 +149,12 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E io? Ballo?"
+          "text": "E iu? Abballu?",
+          "it": "E io? Ballo?"
         },
         {
           "speaker": "La tamburellista",
-          "text": "Tie? Cu quiddhi piedi de turinese? Pari na sèggia mbriaca. Batti le mani.",
+          "text": "Tie? Cu quiddhri piedi de turinese? Pari na sèggia mbriaca. Batti le mani.",
           "it": "Tu? Con quei piedi da torinese? Sembri una sedia ubriaca. Batti le mani."
         }
       ]

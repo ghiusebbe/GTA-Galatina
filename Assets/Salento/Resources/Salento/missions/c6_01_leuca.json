@@ -149,7 +149,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "In Svizzera, li tieni. Ma va bene."
+          "text": "In Svizzera, li tieni. Ma va bonu.",
+          "it": "In Svizzera, li tieni. Ma va bene."
         },
         {
           "speaker": "Uccio",
@@ -166,8 +167,8 @@
         },
         {
           "speaker": "Ottavio Scrascia",
-          "text": "Peccatu. Unu comu tie me servìa.",
-          "it": "Peccato. Uno come te mi serviva.",
+          "text": "Porcu binchiatu svota la pila. Peccatu: unu comu tie me servìa.",
+          "it": "Il maiale sazio rovescia la mangiatoia. Peccato: uno come te mi serviva.",
           "nota": "Si alza, piano"
         }
       ]

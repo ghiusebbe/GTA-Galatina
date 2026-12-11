@@ -38,7 +38,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E se ne rompo una?"
+          "text": "E ci ne rumpu una?",
+          "it": "E se ne rompo una?"
         },
         {
           "speaker": "Mesciu Pasquale",
@@ -53,7 +54,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Piano ma in fretta. Dovrebbero scriverlo sulla bandiera del Salento."
+          "text": "Chianu ma de pressa. L'ìanu scrivere su la bandiera de lu Salentu.",
+          "it": "Piano ma in fretta. Dovrebbero scriverlo sulla bandiera del Salento."
         }
       ]
     },
@@ -97,7 +99,7 @@
       "lines": [
         {
           "speaker": "Venditrice",
-          "text": "Tutte sane! Mesciu Pascali sape scegghiere li curieri.",
+          "text": "Tutte sane! Mesciu Pascali sape scocchiare li curieri.",
           "it": "Tutte sane! Mastro Pasquale sa scegliere i corrieri."
         },
         {
@@ -111,7 +113,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E io non l'ho detto."
+          "text": "E iu nu l'aggiu dittu.",
+          "it": "E io non l'ho detto."
         },
         {
           "speaker": "Venditrice",

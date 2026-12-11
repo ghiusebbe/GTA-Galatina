@@ -39,16 +39,18 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Gino, hai la faccia di uno che ha visto la bolletta. O la suocera."
+          "text": "Gino, tieni la facce de unu ca à vistu la bolletta. O la socra.",
+          "it": "Gino, hai la faccia di uno che ha visto la bolletta. O la suocera."
         },
         {
           "speaker": "Gino",
-          "text": "Peggiu. Aggiu fattu lu fessa a li virtualini, e quiddhi de Scrascia tènenu le cambiali de lu bar. Ci nu pacu stasira, me chiùdenu.",
+          "text": "Peggiu. Aggiu fattu lu fessa a li virtualini, e quiddhri de Scrascia tènenu le cambiali de lu bar. Ci nu pacu stasira, me chiùdenu.",
           "it": "Peggio. Ho fatto il fesso ai virtualini, e quelli di Scrascia hanno le cambiali del bar. Se non pago stasera, mi chiudono."
         },
         {
           "speaker": "Uccio",
-          "text": "Gino. Sono cavalli disegnati."
+          "text": "Gino. Suntu cavalli disegnati.",
+          "it": "Gino. Sono cavalli disegnati."
         },
         {
           "speaker": "Gino",
@@ -58,6 +60,11 @@
         {
           "speaker": "Uccio",
           "text": "Va bene. Vado a farci due chiacchiere."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Tie? Lu cacarone ca chiangìa pe' na puntura? ...Grazie, Uccio.",
+          "it": "Tu? Il fifone che piangeva per un'iniezione? ...Grazie, Uccio."
         }
       ]
     },
@@ -95,8 +102,8 @@
       "lines": [
         {
           "speaker": "Esattore",
-          "text": "N'atra fiata tie, stendinu? Criti ca li debiti de lu barista se cancellanu a chiacchiere?",
-          "it": "Un'altra volta tu, stendino? Credi che i debiti del barista si cancellino a chiacchiere?"
+          "text": "Ntorna tie, stendinu? Tantu si longu, quantu si fessa. Criti ca li debiti de lu barista se cancellanu a chiacchiere?",
+          "it": "Di nuovo tu, stendino? Tanto sei alto quanto sei fesso. Credi che i debiti del barista si cancellino a chiacchiere?"
         },
         {
           "speaker": "Uccio",
@@ -104,7 +111,7 @@
         },
         {
           "speaker": "Esattore",
-          "text": "Truccati? Nui li chiamamu «ottimizzati». Carusi! Ottimizzàtelu puru a iddhu!",
+          "text": "Truccati? Nui li chiamamu «ottimizzati». Carusi! Ottimizzàtelu puru a iddhru!",
           "it": "Truccati? Noi li chiamiamo «ottimizzati». Ragazzi! Ottimizzate pure lui!"
         }
       ]
@@ -164,7 +171,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Gino, sei un coglione."
+          "text": "Gino, sinti nu fessa.",
+          "it": "Gino, sei un fesso."
         },
         {
           "speaker": "Gino",

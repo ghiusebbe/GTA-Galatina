@@ -16,7 +16,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", 
 RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources")
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
-              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal"}
+              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase"}
 LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
              "cava", "pineta", "quercia", "giardino", "porta"}
@@ -114,7 +114,7 @@ def main():
                 errors.append(f"{at}: poi '{s['poi']}' inesistente")
             if t in ("goto", "deliver", "spawnVehicle", "spawnPeds") and not s.get("poi"):
                 warnings.append(f"{at}: nessun 'poi' (verrà usata la posizione del giocatore)")
-            if t in ("spawnVehicle", "spawnPeds") and s.get("tag"):
+            if t in ("spawnVehicle", "spawnPeds", "chase") and s.get("tag"):
                 tags.add(s["tag"])
             if t in ("enterVehicle", "killAll", "escape", "despawn", "attack") and s.get("tag") not in tags:
                 errors.append(f"{at}: tag '{s.get('tag')}' usato prima di essere creato")

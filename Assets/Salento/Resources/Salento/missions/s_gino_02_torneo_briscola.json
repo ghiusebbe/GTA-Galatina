@@ -39,12 +39,13 @@
       "lines": [
         {
           "speaker": "Gino",
-          "text": "Uccio, disastru! Stasira tenimu lu torneu de briscula cu l'anziani de Sampietru, e quiddhi de Scrascia m'ànu rrubbatu lu furgone cu la birra e lu caffè!",
+          "text": "Uccio, disastru! Stasira tanimu lu torneu de briscula cu l'anziani de Sampietru, e quiddhri de Scrascia m'ànu rrubbatu lu furgone cu la birra e lu caffè!",
           "it": "Uccio, disastro! Stasera abbiamo il torneo di briscola con gli anziani di San Pietro, e quelli di Scrascia mi hanno rubato il furgone con la birra e il caffè!"
         },
         {
           "speaker": "Uccio",
-          "text": "Un torneo di briscola senza birra?"
+          "text": "Nu torneu de briscula senza birra?",
+          "it": "Un torneo di briscola senza birra?"
         },
         {
           "speaker": "Gino",
@@ -53,12 +54,13 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Dove l'hanno portato?"
+          "text": "Addu l'ànu purtatu?",
+          "it": "Dove l'hanno portato?"
         },
         {
           "speaker": "Gino",
-          "text": "Sutta la Guja de Sulìtu. Mezz'ora, Uccio! Poi Zi' Ntoni se ncazza, e nu lu ferma ciuvieddhri.",
-          "it": "Sotto la Guglia di Soleto. Mezz'ora, Uccio! Poi zio Antonio si incazza, e non lo ferma nessuno."
+          "text": "Sutta la Guja de Sulìtu. Mena, mezz'ora! Poi Zi' Ntoni se ncazza, e nu lu ferma ciuvieddhri.",
+          "it": "Sotto la Guglia di Soleto. Sbrigati, mezz'ora! Poi zio Antonio si incazza, e non lo ferma nessuno."
         }
       ]
     },
@@ -134,12 +136,13 @@
       "lines": [
         {
           "speaker": "Gino",
-          "text": "Le buttije suntu ncora frische! Stasira se scioca finu a menzanotte!",
-          "it": "Le bottiglie sono ancora fresche! Stasera si gioca fino a mezzanotte!"
+          "text": "Lampu! Le buttije suntu ncora frische! Stasira se scioca finu a menzanotte!",
+          "it": "Caspita! Le bottiglie sono ancora fresche! Stasera si gioca fino a mezzanotte!"
         },
         {
           "speaker": "Uccio",
-          "text": "E chi vince?"
+          "text": "E ci vince?",
+          "it": "E chi vince?"
         },
         {
           "speaker": "Gino",
@@ -148,16 +151,17 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Bara a briscola a novantadue anni?"
+          "text": "Bara a briscula a novantadoi anni?",
+          "it": "Bara a briscola a novantadue anni?"
         },
         {
           "speaker": "Gino",
-          "text": "Ete l'unicu sport ca li resta. E l'unicu ca li riesce.",
-          "it": "È l'unico sport che gli resta. E l'unico che gli riesce."
+          "text": "Ete l'unicu sport ca li resta. E nu paca mai lu caffè. Lu tirchiu è comu lu puercu: è buenu dopu muertu.",
+          "it": "È l'unico sport che gli resta. E non paga mai il caffè. L'avaro è come il maiale: è buono da morto."
         },
         {
           "speaker": "Gino",
-          "text": "Ah: passa de Don Mimmu a l'officina. Tene na storia soa cu quiddhi de Scrascia.",
+          "text": "Ah: passa de Don Mimmu a l'officina. Tene na storia soa cu quiddhri de Scrascia.",
           "it": "Ah: passa da Don Mimmo in officina. Ha una storia sua con quelli di Scrascia."
         }
       ]

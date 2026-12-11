@@ -1,13 +1,67 @@
 ---
 name: salento-dialetto
-description: Scrivere o correggere battute in dialetto salentino per GTA-Galatina (dialoghi delle missioni, titoli, nomi, scritte), distinguendo Galatina, Lecce, Grecìa e gli altri paesi, con il Vocabolario dei dialetti salentini di Gerhard Rohlfs (tutta la Terra d'Otranto + griko + repertorio italiano-salentino) e il Dizionario leccese-italiano di Antonio Garrisi. Usala ogni volta che c'è da scrivere, tradurre o controllare del dialetto, o quando l'utente chiede "in dialetto", "in salentino", "come si dice".
+description: Scrivere o correggere battute in dialetto salentino per GTA-Galatina (dialoghi delle missioni, radio, passanti, titoli, scritte), distinguendo Galatina, Lecce, Grecìa, Gallipoli e gli altri paesi, con il Vocabolario di Rohlfs, il Dizionario leccese di Garrisi e il controllo automatico Tools/controlla_dialetto.py. Usala ogni volta che c'è da scrivere, tradurre o controllare del dialetto, o quando l'utente chiede "in dialetto", "in salentino", "come si dice".
 ---
 
 # Dialetto salentino
 
-Il gioco parla il salentino **del paese dove sta il personaggio**. La base è Galatina (la storia parte da lì).
+Il gioco parla il salentino **del paese di chi parla**. La base è Galatina (la storia parte da lì).
 L'utente è di zona e conosce il dialetto: **quando non sei sicuro di una parola o di una coniugazione, chiediglielo**
-(raccogli i dubbi in un'unica domanda) invece di inventare. Le sue risposte vanno aggiunte in fondo a questo file.
+(raccogli i dubbi in un'unica domanda) invece di inventare. Le sue risposte vanno nel file giusto (vedi sotto) cambiando il segno **?** in **✔**.
+
+## File della skill (leggi solo quello che serve)
+
+| File | Quando aprirlo |
+|---|---|
+| `SKILL.md` (questo) | sempre: regole d'oro, esempi, come si lavora, zone, grafia |
+| `grammatica.md` | per coniugare un verbo, articoli, pronomi, imperativi, futuro e passato a Galatina |
+| `situazioni.md` | per scrivere saluti, ordini, liti, telefonate, battute dei passanti |
+| `parolacce.md` | per insulti, minacce, imprecazioni (stile volgare e diretto, mai bestemmie) |
+| `lessico.md` | forme confermate dall'utente, modi di dire approvati/bocciati, toponimi, parole da evitare |
+
+Segni nei file: **✔** confermato dall'utente · **R** Rohlfs/Garrisi · **?** bozza: non darla per buona, chiedila.
+
+## Regole d'oro (errori già corretti dall'utente: non rifarli)
+
+1. **Chi parla dialetto**: i **carabinieri parlano sempre italiano**, anche Ninetta e gli speaker in italiano. **Uccio metà e metà**: dialetto con famiglia, amici, anziani e gente del paese, quando si arrabbia o si commuove; italiano con forestieri, Ninetta, Marra e carabinieri. Il dialetto segue il **paese del personaggio** (zona in `VOCE` di `Tools/genera_copione.py` e in `Docs/Salento/VOCI.md`), non il luogo della missione.
+2. **Grafia**: il suono retroflesso è sempre **ddhr** (*beddhru, quiddhri, n'addhra*), mai *ddh*.
+3. **Galatina ≠ Lecce**: Galatina *iu, cchiùi, de, j* (*pija, fiju, oju, meju*), nessuno = *ciuvieddhri*; Lecce *ièu, cchiù, te, gghi* (*pigghia, fìgghiu*), nessuno = *nisciunu*; Gallipoli *ciujeddhri*.
+4. **Parole fisse**: parlare = *cuntare*; correre/scappare = *fuscire* (*Fusci!*); aspettare = *spettare*; vomitare = *fummacare*; oggi = *osci*; soldi = *sordi*; dappertutto = *a tutte vande*; di nuovo = *ntorna* alternato a *n'addhra fiata*; vergognarsi = *scornare*; fretta = *pressa* (*tegnu pressa*).
+5. **Mena** spesso, nei due sensi "sbrigati" (*Mena, fusci!*) e "ma dai!" (*Mena, Uccio!*); non vuol dire "dare".
+6. **Parenti col possessivo attaccato**: *sìrama / sìrata / sìrasa* (padre), *zìuma, fràtuta, marìtusa, mujèrama, fìjuma*; madre: *màtrima, màmmata, màmmasa* (basso Salento *màuma / mama*). Mai *lu patre tou*.
+7. **Santi**: *Santu Paulu, Santu Pietru* (mai *San* nel dialetto; nei nomi ufficiali di vie e piazze resta *San*).
+8. **Niente italianismi**: una parola in **-o** in una battuta dialettale è quasi sempre sbagliata (*quadernu, eranu, propriu, ziu*); eccezioni *no, mo'*, nomi propri, citazioni tra «».
+9. **Modi di dire veri** al posto delle traduzioni parola per parola, ma solo quelli approvati (`lessico.md`), senza ripeterli troppo; *ucca de furnu* è riservato a un futuro personaggio obeso.
+10. **Rispetto**: niente bestemmie, tradizioni e santi mai presi in giro; niente persone reali né marchi veri (parodie: Birra Ruffo, Banca Impopolare Pugliese).
+
+## Esempi: prima → dopo (correzioni vere dell'utente)
+
+| Prima (sbagliato) | Dopo (giusto) | Perché |
+|---|---|---|
+| *Nu parlare, curri!* | *Nu cuntare, fusci!* | parlare = cuntare, correre = fuscire |
+| *Aggiu aspettatu tre anni* | *Aggiu spettatu tre anni* | aspettare = spettare |
+| *Lu patre tou* / *mamma toa* | *Sìrata* / *Màmmata* | possessivo attaccato ai parenti |
+| *Ieu ogghiu la controra* (galatinese) | *Iu oju la controra* | *ieu, gghi* sono leccesi |
+| *Nisciunu lu sape* (galatinese) | *Ciuvieddhri lu sape* | nessuno a Galatina |
+| *Beddhu stu quaderno* | *Beddhru stu quadernu* | sempre ddhr; -o finale = italianismo |
+| *Di nuovo tie?* / *n'atra fiata* | *Ntorna tie?* / *n'addhra fiata* | |
+| *San Paulu ne iuta* | *Santu Paulu ne iuta* | santi con *Santu* |
+| *Sembri nu pasticciottu* | *Pari carne a la pignata* | immagine vera del posto, non il cliché |
+| Maresciallo: *Ce faci quai?* | Maresciallo: *Che fai qui?* | i carabinieri parlano italiano |
+
+## Come si lavora
+
+1. Scrivi la battuta (con la traduzione nel campo `it`, vedi la skill salento-missioni) controllando le parole dubbie con Rohlfs/Garrisi.
+2. Controlla in automatico, poi valida e rigenera il copione:
+   ```bash
+   python3 Tools/controlla_dialetto.py -a     # regole d'oro su missioni e passanti: 0 errori; gli avvisi guardali uno a uno
+   python3 Tools/validate_salento.py           # 0 errori
+   python3 Tools/genera_copione.py
+   ```
+   Sul PC dell'utente non c'è Python di sistema: lì si lanciano con Blender, es.
+   `"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe" -b --python-exit-code 1 --python Tools/controlla_dialetto.py -- -a`.
+   Il controllo legge le battute con `it` diverso dal testo (cioè in dialetto). La radio (`SalentoRadio*.cs`) e il copione non li controlla: lì guarda a occhio con le regole d'oro.
+3. **Elenca all'utente le forme di cui non sei sicuro** (e quelle segnate **?** che hai usato); quando risponde aggiorna il file giusto (**?** → **✔**, o la forma corretta) e, se la regola si può controllare a macchina, aggiungila a `Tools/controlla_dialetto.py`.
 
 ## Fonti
 
@@ -17,15 +71,14 @@ Usa **Rohlfs** come fonte principale per **lessico, varianti per singolo paese, 
    Copre 100 comuni della provincia di Lecce (più Brindisi e Taranto), i termini **griko** (marcati `•`), il **Repertorio italiano-salentino** (Vol. 3) e l'**Indice dei comuni, abitanti e nomignoli** (Vol. 3).
    Cercaci con lo strumento del repo (estrae via HTTP Range solo il testo OCR in `%TEMP%/rohlfs`, senza scaricare gli 1,1 GB di immagini e senza copiare i volumi nel repo):
    ```bash
-   PY="/c/Program Files/Blender Foundation/Blender 4.4/4.4/python/bin/python.exe"
-   "$PY" Tools/rohlfs.py pijare spettare cautu              # lemmi salentini e varianti (accetta "ddh")
-   "$PY" Tools/rohlfs.py -p galatina carusu scasciare       # filtra per paese (nome, sigla o zona: zona-galatina, grecia, sud...)
-   "$PY" Tools/rohlfs.py -it caldo rompere altrimenti       # italiano -> salentino (Repertorio Vol. 3 + definizioni)
-   "$PY" Tools/rohlfs.py -comune Galatina Gallipoli Lecce   # nomi dialettali, abitanti e nomignoli (Vol. 3)
-   "$PY" Tools/rohlfs.py -griko pane mare                   # voci grike (marcate con •)
-   "$PY" Tools/rohlfs.py --sync                             # opzionale: pre-scarica in cache tutti e 3 i volumi
+   python3 Tools/rohlfs.py pijare spettare cautu              # lemmi salentini e varianti (accetta "ddh")
+   python3 Tools/rohlfs.py -p galatina carusu scasciare       # filtra per paese (nome, sigla o zona: zona-galatina, grecia, sud...)
+   python3 Tools/rohlfs.py -it caldo rompere altrimenti       # italiano -> salentino (Repertorio Vol. 3 + definizioni)
+   python3 Tools/rohlfs.py -comune Galatina Gallipoli Lecce   # nomi dialettali, abitanti e nomignoli (Vol. 3)
+   python3 Tools/rohlfs.py -griko pane mare                   # voci grike (marcate con •)
+   python3 Tools/rohlfs.py --sync                             # opzionale: pre-scarica in cache tutti e 3 i volumi
    ```
-   *(Funziona anche tramite `"$B" -b --python Tools/rohlfs.py -- ...` come `garrisi.py`.)*
+   *(Su Windows al posto di `python3` usa il Python di Blender: `"/c/Program Files/Blender Foundation/Blender 4.4/4.4/python/bin/python.exe"`, oppure `"$B" -b --python Tools/rohlfs.py -- ...`.)*
    - **Come leggere le sigle di Rohlfs**: `L` = prov. di Lecce, `B` = Brindisi, `T` = Taranto, `BLT` = tutte e tre. Le **sigle in minuscolo** (`ga`, `gp`, `ml`, `ot`) sono inchieste dirette sul campo; i **numeri** (`L 3`, `L 6`, `L 24`) sono fonti scritte (es. `L 3` = Gorgoni, oriundo di Galatina; `L 6` = Manno, S. Cesario/leccese; `L 24` = pesci di Gallipoli).
    - **Nota sull'OCR dei PDF BAdW**: nei risultati possono comparire dieresi al posto degli accenti (`ä/ö/ü` per `à/ò/ù`) o qualche carattere sporco; `rohlfs.py` li normalizza in ricerca, ma quando riporti una parola nelle battute convertila sempre nella **grafia del gioco** qui sotto.
 2. **Antonio Garrisi, *Dizionario leccese-italiano*** (Capone, 1990), testo integrale su `antoniogarrisiopere.it`.
@@ -57,111 +110,10 @@ Tratti comuni a tutto il Salento (Rohlfs + Wikipedia):
 - complemento oggetto personale spesso introdotto da *a* (*quannu me vide a mmie*, Rohlfs Vol. 1 `a³`);
 - -d- tra vocali diventa -t- (*pete* "piede", *strata* "strada"); spesso *meju / megghiu* per "migliore".
 
-## Nomi dei paesi, abitanti e nomignoli (Rohlfs Vol. 1 e Vol. 3)
-
-Utili per battute, insegne e prese in giro bonarie tra paesi (per gli altri comuni usa `rohlfs.py -comune <nome>`):
-- **Galatina**: *Calatina / Sampietru* (griko *Aspèdro*) · abitanti *Sampetrani / sampitraru* · nomignolo *cuccuàsci*
-- **Noha**: *Nòve* · **Soleto**: *Sulìtu* (confermato dall'utente; Rohlfs *Sulitu*) (*Sulitani*) · **Cutrofiano**: *Cutrufianu* (*Cutrufiani*)
-- **Galatone**: *Galàtune* (*Galatunisi / galatunitu*) · **Copertino**: *Cupirtinu* (confermato dall'utente; Rohlfs *Cupertinu*) (*Cupertinisi*, nomignolo *macinnulari*)
-- **Lecce**: *Lecce* (griko *Luppìu*) · *Leccese / Leccisu* · nomignolo *sona-campane*
-- **Melpignano**: *Merpignanu* (griko *Lipignana*) · **Nardò**: *Nardò* (*Nardioti / Nardojani*)
-- **Gallipoli**: *Caddhripuli* (Rohlfs: *Caddipuli*) · *Caddhripulinu* · nomignoli *ciucci, uttari*
-- **Maglie**: *Maje* (*Majese*) · **Otranto**: *Òtruntu / Utràntu* (griko *Derentò*, *Utrantinu*)
-- **Tricase**: *Tricase* (*Tricasinu*) · **Leuca**: *Lèuche* (*Leuchini*)
-
 ## Grafia del gioco
 
-- Il suono retroflesso (Garrisi: **ḍḍ**, Rohlfs: **ḍḍ / dd**) si scrive **ddh**: *beddhu, quiddhi, tamburrieddhi* (il font lo mostra).
+- Il suono retroflesso (Garrisi: **ḍḍ**, Rohlfs: **ḍḍ / dd**) si scrive sempre **ddhr** (utente, dic 2026: *ddh* e *ddhr* sono lo stesso suono, usare solo *ddhr*): *beddhru, quiddhri, iddhru, tamburrieddhri, Caddhripuli, ciuvieddhri, n'addhra*.
 - *sç* di Garrisi (*sçire, osçe*) / *šc* di Rohlfs si scrive **sc** (*scire, osce / osci*) nelle battute di Galatina e dei paesi.
-- Nelle voci di Rohlfs, *sc* senza segno diacritico vale talvolta la *c* dolce toscana (*pasce* "pace"), *z* / *ẓ* distinguono sorda/sonora e *b-* iniziale si rafforza (*bbeddhu*): adatta sempre alla grafia leggibile del gioco.
+- Nelle voci di Rohlfs, *sc* senza segno diacritico vale talvolta la *c* dolce toscana (*pasce* "pace"), *z* / *ẓ* distinguono sorda/sonora e *b-* iniziale si rafforza (*bbeddhru*): adatta sempre alla grafia leggibile del gioco.
 - Accenti solo dove servono a leggere (*fìgghiu, fatìa, ìndere*); apostrofo per le forme tronche (*su', mo', pe'*).
 - Raddoppio dopo *nu, cu, a, e* come lo scrivono Garrisi e Rohlfs (*nu ppote, cu mme, a ccasa*) nelle battute di Lecce; a Galatina più leggero, segui gli esempi dell'utente.
-
-## Verbi
-
-Da Garrisi (Lecce) integrato con Rohlfs (varianti di paese; a Galatina cambiano *gghi* > *j*):
-| Italiano | Infinito | Presente | Altro |
-|---|---|---|---|
-| essere | èssere | suntu (su'), sinti (si'), ete (è), simu, siti, suntu (su') | |
-| avere | aìre | àggiu, ài, ae (à), [a]ìmu, [a]ìti, ànu | p. rem. ibbi, ibbe; pp. aùtu (come verbo pieno si usa *tenire*) |
-| volere | ulìre | ògghiu (Galatina *oju*), uèi, ole, ulimu, uliti, òlenu | negativo *nu mbògghiu, nu mbole*; cong. ògghia |
-| potere | putìre | pozzu, pueti, pote (po'), putimu, putiti, pòtenu | |
-| venire | enìre | egnu, ieni, ene, enimu, eniti, ènenu | imper. ieni |
-| andare | sçire | au (bau), ai, ae, ... | *sçiamu* "andiamo" |
-| fare | fare | fazzu, faci, face, facimu, faciti, fàcenu | impf. facìa; p. rem. fici, fice, fìcera |
-| dire | dire | dicu, ... decimu | impf. decìa; p. rem. dissi, disse; pp. dittu |
-| tenere/avere | tenire | tegnu, tieni, tene, tenimu, ..., tènenu | |
-| prendere | pigghiare (Gal. *pijare*) | pìgghiu (Gal. *piju*) | Rohlfs: *pijare* anche a `gp, nl, tr`; pp. *pigghiatu* (Gal. *pijatu*) |
-| aspettare | spettare | spettu, spietti, spetta, spettamu | Rohlfs: *ci sta spetti?* "chi aspetti?" |
-| vedere | ìtere / vitire | ìsçiu / visciu, iti, ite, etimu, etiti, ìtenu | Galatina: **vidire**, *vidi quai*; Rohlfs: *visciu* a `cu, ml, ot, ar` |
-| sapere | sapìre | sàcciu, sai, sape, sapimu, sapiti, sàpenu | |
-| credere | crìtere | crìsçiu, criti, crite | Rohlfs: *no ccrisciu* (`cu`) |
-| vendere | ìndere | indu, ..., endimu | imper. indi |
-| chiudere | chiùtere | chiùu, ..., chiutimu | pp. chiusu |
-| servire | sèrvere | servu, siervi, serve, servimu | |
-| battere (picchiare) | àttere | attu, attimu | "àttime" = picchiami, non "battimi in gara" |
-| tornare | turnare | tornu, tuerni, torna, turnamu | |
-| cominciare | ncignare | ncignu, ncignamu | |
-| finire / smettere | spicciare | spìcciu | Rohlfs (`BLT`): *doppu spicciatu*; Galatina: *aggiu spicciatu* "ho smesso" |
-| lavorare | fatiare | fatìu, fatìi, fatìa, fatiàmu, fatiàti, fatìanu | |
-| imparare / insegnare | mparare | mparu, mparamu | |
-| ricordare | rrecurdare | rrecordu, rrecuerdi, rrecorda | |
-| arrivare | rriare | rriu, rrii, rria, rriamu, rriati, rrìanu | |
-| salire | nchianare | nchianu | |
-| comprare | ccattare | ccattu | |
-| rubare | rrubbare | rrubbu | |
-| lasciare | lassare | lassu | |
-| guardare | tenire mente / mirare | | Galatina: *vidi quai* "guarda qua" |
-
-Confermati dall'utente (Galatina):
-- **rompere** *rumpire* (Rohlfs: *rùmpere / rumpire*, pp. *ruttu*): "Nu la rumpire!"
-- **sentire** *sientire*: "Allora sienti:", "Sienti?"
-- **scegliere** *scocchiare* (Rohlfs: *scucchiare / scocchiare*): "Mesciu Pascali sape scocchiare"
-- **smettere** *spicciare*: "ma poi aggiu spicciatu"
-- **bruciare (in bocca)** *ardire* (Rohlfs: *àrdere / ardire*): "la crema te arde la lingua"
-- **riempire** *inchire* (Rohlfs `L ga, ot`: *inchjire*): "la pineta se inchie de buttije"
-- **benedire** *benadire*
-- **dolere** *dulire*: "sta me dole la schiena"
-- **vedere** *vidire*: "vidi quai"
-- **rotto** *scasciatu / scasciata* (Garrisi/Rohlfs: *scasciare* "sfasciare, rompere"): "La vetrina è scasciata"
-- **essere**: a Galatina *suntu*, scritto per intero (non *sunu*, non *su'*)
-- **io**: *iu* a Galatina, *ièu* a Lecce
-- **chiodo** *chiou*: "siccu comu nu chiou" va bene a Galatina
-- **vogliono** *òlenu*
-- **benedire**, congiuntivo: "cu te benadicanu"
-- **parenti col possessivo attaccato** (confermato dall'utente, dic 2026; Rohlfs `ga` = Galatina): **-ma** "mio/mia", **-ta** "tuo/tua", **-sa** "suo/sua". Vale per tutti i parenti; non scrivere *lu patre tou*, *lu ziu tou*, *me sire*, *lu maritu meu*:
-  - padre: *sìrama* "mio padre", *sìrata* "tuo padre", *sìrasa* "suo padre" (non *tàtuta*); con un nome si dice *lu sire de Scrascia*
-  - zio: *zìuma*, *zìuta*, *zìusa*; fratello: *fràtuma*, *fràtuta*; marito: *marìtuma*, *marìtuta*, *marìtusa*; moglie: *mujèrama* (Galatina); figlio: *fìjuma*
-  - **madre, eccezione** (confermato dall'utente, dic 2026): a Galatina *màtrima* "mia madre", **màmmata** "tua madre", **màmmasa** "sua madre"; nel basso Salento *màuma* o *mama* "mia madre". Rohlfs dà *màmmata* anche a Lecce; non usare *màtrita* (Sogliano) né *mamma toa*
-- **pagare** *pacare*: "cu nu pacu" ("se non pago"), "comu se paca"
-- confermati anche: *se scioca a briscula*, *stìa priparandu*, *me chiùdene*, *prufessionista / ingegneri*
-- **correre** *fuscire*: "Fusci!", "Ma fusci." — non *curri* (dic 2026)
-- **parlare** *cuntare*: "Cuntamu de fatìa", "cunti troppu", "sta cunta de politica" — mai *parlare* nel dialetto (confermato dall'utente, dic 2026)
-- **nessuno** *ciuvieddhri* a Galatina (Rohlfs Vol. 1 `ciuveddi`: *ciuvieddi* `L ga, so`; *ciuveddi* a Maglie, Leuca, Tricase, Alessano e altri paesi del Capo; *ciujeddi* a Gallipoli → nel gioco *ciujeddhri*, confermato dall'utente per Gallipoli). **nisciunu** si usa di più ad Aradeo: non usarlo nei paesi che dicono *ciuvieddhri*. È un pronome ("nessuno" persona): per "nessun graffio" usa *mancu nu graffiu*
-- **nessuno a Lecce** (ricerca dic 2026, non ancora confermata dall'utente): Rohlfs attesta per il leccese (`L 6`) sia *nisciunu* sia *ceddi* (*ceddi* anche a Cavallino `L 21`, Nardò e altri; *cieddi* `L 11, 14, 16`); in rete, nei testi e proverbi leccesi (*Nisciunu nasce mparatu*) si trova solo *nisciunu*. Per i personaggi di Lecce (Scrascia, esattori, Carrozzo, Lu Scarpone) usa **nisciunu**; *ceddi* suona più antico/rurale
-
-Forme entrate nelle missioni con la revisione del dialetto (dic 2026), da riusare uguali:
-- **Galatina**: *cchiùi* "più" · *ncora* "ancora" · *noscia* "nostra" · *daveru* "davvero" · *ete* "è" (anche *è*) · *à dittu* "ha detto" · *ànu* "hanno" · *resta* "rimani" · *se rrecorda* · *ncigna* "comincia" · *rria* "arriva" · *egnu* "vengo" · *tegnu cunti* "ho conti" · *tènenu* · *inde* "vende" · *misi* "mesi" · *fatìa* "fatica/lavoro" · *piacìre* "favore" · *crai* "domani" · *osci* "oggi" (Lecce *osçe*) · *stasira* · *sordi* "soldi" · *pisce / pisci / piscaturi* · *rizzi* "ricci" · *oju* "olio" · *meju* "migliore" · *ulie* "olive" · *trappitu* "frantoio" · *menzadia* "mezzogiorno" · *strata* · *mundu* · *crita* "argilla/terracotta" · *capase, cutrubbi, pignate* (vasi) · *sape de mare* "sa di mare" · *se rùmpene* "si rompono" · *va chianu* "vai piano" · *fuscire* "scappare, correre" · *nchiana* "sali" · *intra* "dentro / in" · *fìcera* "fecero" · *restara* "restarono" · *dìcenu* · *sèrvenu* · *nci metti* "ci metti" · *de cchiùi* "in più" · *bònu* "bene" (pagano bene) · *frischi frischi*
-- **Lecce** (Spada, esattori, Lu Scarpone): *te* "di" · *ièu* · *cce criti?* "che credi?" · *ccattatu* · *muerti* · *nc'aggiu fattu* · *pigghia* · *carusi, cquài!* · *crianza* · *me sta dole*
-- **Toponimi nelle battute**: *Portu Sarvaggiu* · *Cupirtinu* · *Curiànu* (Corigliano) · *Sulìtu* · *Cutrufianu* · *Maje* · *Otrantu* · *Caddhripuli* · *Turinu* · *Guja* (la Guglia di Soleto)
-- **Santi maschili: sempre *Santu*** (confermato dall'utente; Rohlfs: *Santu Pietru, Santu Vitu, Santu Lasi*): *Santu Paulu, Santu Pietru, Santu Giuseppe, Santu Catàudu*. Mai «San Paulu». Nelle battute in italiano e nei nomi ufficiali (Piazza San Pietro, Cappella di San Paolo, Via San Giuseppe) resta «San».
-- Nomi propri in dialetto: *Cosimu, Pascali, Santu Paulu*; *zìuta* "tuo zio"; *bole / ole* "vuole".
-
-## Parole da evitare (errori già fatti)
-
-- *mieru* è il **vino** (Rohlfs: *mieru*, `L 1, 6, ml, na, so...`), non il "male": "ho mal di schiena" = *sta me dole la schiena*.
-- *picciotti* è siciliano: i ragazzi sono *carusi* (Rohlfs `L ga, 3`: *carusu*) o *vagnuni / vagnoni* (Rohlfs `L 3`: *vagnòne*), **sempre con la v** (anche se Garrisi scrive *uagnuni*).
-- "aspettare" non è *aspettare*: *spettare*.
-- *àttere* è **picchiare**: "àttime" = "picchiami". Per "battimi (in gara)" usa *vinci tie*.
-- niente *sennò*: per "altrimenti" usa *ci nu / ci noni / casenò* (Rohlfs Vol. 3) o *auramente* (Garrisi/Rohlfs).
-- italianismi già corretti, da non rimettere: *sunu* (→ *suntu*), *cchiù* a Galatina (→ *cchiùi*), *pesce* (→ *pisce*), *soldi* (→ *sordi*), *scappare* (→ *fuscire*), *odora* (→ *sape de*), *vende* (→ *inde*), *arriva* (→ *rria*), *parlare* (→ *cuntare*), *comincia* (→ *ncigna*), *sali* (→ *nchiana*), *oggi* (→ *osci*), *favore* (→ *piacìre*), *Porto Selvaggio* (→ *Portu Sarvaggiu*), *terracotta* (→ *crita*), *vomitare* (→ *fummacare*: «fùmmacanu», confermato dall'utente per Galatina; Rohlfs: fommacare L 28, fummacare gp), *ballare* (→ *abballare*), *bruciare* (→ *àrdere*/*abbrusciare*), *cacciare via* (→ *mminare fore*), *contro* (→ *contru*), *serata* (→ *sirata*), *cartolina* (→ *cartulina*), *oro* (→ *oru*), *due* (→ *doi*), *la parlata* (→ *cunta comu...*).
-- controllo rapido: in una battuta dialettale una parola che finisce in **-o** è quasi sempre un italianismo (il dialetto chiude in **-u**: *decoru*, *contru*, *oru*); eccezioni: *no*, *mo'*, nomi propri, parole tra «virgolette» citate in italiano.
-- niente *caudu*: "caldo" è *cautu / cauti* (a Leuca/Galatone Rohlfs attesta anche *còtu*).
-
-## Regole per le battute
-
-- Ogni battuta in dialetto ha la traduzione nel campo `it` (vedi la skill salento-missioni).
-- Il dialetto segue il **paese del personaggio**, non del luogo della missione: un leccese a Galatina parla leccese.
-- Prima di usare una parola di un paese specifico (es. Gallipoli, Otranto, Maglie, Grecìa), controllala con `Tools/rohlfs.py -p <paese>` o `-it <parola>`.
-- Battute brevi e naturali, parlate: meglio un modo di dire vero (cercalo negli esempi di Rohlfs e Garrisi) che una traduzione parola per parola dall'italiano.
-- Dopo aver scritto o corretto: valida le missioni (skill salento-missioni) e **elenca all'utente le forme di cui non sei sicuro**.

@@ -4,7 +4,7 @@ namespace Salento.World
 {
     /// <summary>
     /// La campagna salentina: uliveti secolari (molti seccati dalla Xylella), muretti a secco
-    /// lungo le strade e "pajare" (furnieddhi), le capanne coniche in pietra a secco.
+    /// lungo le strade e "pajare" (furnieddhri), le capanne coniche in pietra a secco.
     /// </summary>
     public static class CountrysideGenerator
     {

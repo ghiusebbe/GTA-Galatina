@@ -24,7 +24,7 @@ Il dialetto di ognuno segue la skill **salento-dialetto**; qui c'è il *caratter
 ### Uccio
 - **Vuole**: non farsi fregare un'altra volta; in fondo, un posto dove stare.
 - **Evita**: dire che ha paura di restare, e che a Torino era solo.
-- **Come parla**: italiano "di Torino". Fa spesso battute, soprattutto su sé stesso (Torino, il call center,
+- **Come parla**: metà e metà. Galatinese con la famiglia, Gino, gli anziani e la gente del paese, e quando è arrabbiato o commosso; italiano "di Torino" con forestieri, turisti, Ninetta, i carabinieri e nelle battute da torinese. I carabinieri invece parlano sempre italiano. Fa spesso battute, soprattutto su sé stesso (Torino, il call center,
   i soldi che non ha). Scherza per sdrammatizzare, ma nei momenti veri si ferma. Quando è sincero o arrabbiato
   gli scappa il dialetto (*«Ziu...»*). Fa domande corte e insiste: «Zio. Il pallone?»
 - **Mai**: discorsi, morali. Una battuta per volta, non a raffica.
