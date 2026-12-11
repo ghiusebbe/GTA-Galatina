@@ -47,6 +47,9 @@ ERR_GALATINA = [
     (r"\bcchiù(?!i)\b", "a Galatina cchiùi"),
     (r"\bnisciunu\b", "a Galatina nessuno = ciuvieddhri"),
     (r"\bièu\b", "a Galatina iu (ièu è leccese)"),
+    (r"\bvattinne\b", "vattene a Galatina = vabbande"),
+    (r"\baieri\b", "ieri a Galatina = ieri"),
+    (r"\bten(imu|iti)\b", "a Galatina tanimu / taniti"),
 ]
 ERR_LECCE = [(r"\bciuvieddhri\b", "a Lecce nessuno = nisciunu")]
 ERR_GALLIPOLI = [(r"\bciuvieddhri\b", "a Gallipoli nessuno = ciujeddhri")]

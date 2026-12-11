@@ -22,42 +22,43 @@ Per Lecce cambia: *te* per "di", *gghi* per *j*, *ièu*, *cchiù*, *nnu / nna* (
 |---|---|---|---|
 | io | *iu* ✔ (Lecce *ièu*) | *mie* (*a mmie*) R | *me* |
 | tu | *tie* ✔ | *tie* (*a ttie*) | *te* |
-| lui / lei | *iddhru / iddhra* ✔ | *iddhru / iddhra* | *lu / la*; a lui/lei *li* ? |
-| noi | *nui* R | *nui* | *ne* (*ne cunta*) ? |
+| lui / lei | *iddhru / iddhra* ✔ | *iddhru / iddhra* | *lu / la*; a lui/lei *li* ✔ |
+| noi | *nui* R | *nui* | *ne* (*ne cunta*) ✔ |
 | voi | *vui* R | *vui* | *ve* ✔ (Lecce *bu*) |
-| loro | *iddhri* ? | *iddhri* | *li / le* |
+| loro | *iddhri* ✔ | *iddhri* | *li / le* |
 
-- Possessivi dopo il nome: *lu cane meu* R, *la casa noscia* ✔, *li fatti soi* ✔, *nu cumpare sou* ✔; *toa / tou* ?
+- Possessivi dopo il nome: *lu cane meu* R, *la casa noscia* ✔, *li fatti soi* ✔, *nu cumpare sou* ✔; *toa / tou* ✔
 - Parenti: possessivo attaccato *-ma / -ta / -sa* ✔ (`lessico.md`).
 - Dimostrativi: *quistu / quista / quisti* ✔ "questo"; *quiddhru / quiddhra / quiddhri* ✔ "quello"; *stu / sta* ✔ "questo/a" davanti al nome.
-- Qui / lì: *quai* ✔ ("vidi quai"), *ddhrai* ? "lì".
+- Qui / lì: *quai* ✔ ("vidi quai"), *ddhrai* ✔ "lì".
 
 ## Domande e parole piccole
 
 - *ce?* "che cosa?" ✔ (*ce faci?*) · *ci?* "chi?" ✔ (*ci t'à criatu!*) · *comu?* ✔ · *quannu?* R · *quantu?* ✔
-- **dove?** *addù?* R (`L 8, sp`: *addù vai?*); attenzione: *addhru* (con la r) a Galatina è "altro" (Rohlfs `addu` ga = altro). ?
-- **niente** *nienti* R (`L 6, 8, gp`) / *nenzi* R ?; "nessuno" *ciuvieddhri* ✔; "neanche" *mancu* ✔ (*mancu nu cane*)
+- **dove?** *addù?* R (`L 8, sp`: *addù vai?*); *addhru* (con la r) a Galatina è **"altro"** ✔ (Rohlfs `addu` ga): non usarlo per "dove".
+- **niente** *nienti* / *nenzi* ✔; "nessuno" *ciuvieddhri* ✔; "neanche" *mancu* ✔ (*mancu nu cane*)
 - **ci** = "se" (*ci nu pachi* ✔) e "chi"; **ca** = "che / perché" (*ca pari nu stendinu* ✔); **cu** = "che" dopo volere/dire di fare (*ole cu vau*) e "con"
-- *puru* "anche" ✔ · *ncora* "ancora" ✔ · *mo'* "ora" ✔ · *crai* "domani" ✔ · *osci* "oggi" ✔ · *aieri* "ieri" ? · *sempre* ✔ · *cchiùi* "più" ✔ · *picca* "poco" ✔ · *assai* "molto" R
+- *puru* "anche" ✔ · *ncora* "ancora" ✔ · *mo'* "ora" ✔ · *crai* "domani" ✔ · *osci* "oggi" ✔ · *ieri* "ieri" ✔ (non *aieri*) · *sempre* ✔ · *cchiùi* "più" ✔ · *picca* "poco" ✔ · *assai* "molto" R
 
 ## Verbi: presente (Galatina)
 
 | | io | tu | lui | noi | voi | loro |
 |---|---|---|---|---|---|---|
 | essere | *suntu* ✔ | *sinti / si'* R | *ete / è* ✔ | *simu* R | *siti* R | *suntu* ✔ |
-| avere (aus.) | *aggiu* ✔ | *ài* ✔ | *à* ✔ | *imu* ? | *iti* ? | *ànu* ✔ |
-| tenere/avere | *tegnu* ✔ | *tieni* ✔ | *tene* ✔ | *tenimu* R | *teniti* R | *tènenu* ✔ |
+| avere (aus.) | *aggiu* ✔ | *ài* ✔ | *à* ✔ | (*tanimu*) | (*taniti*) | *ànu* ✔ |
+| tenere/avere | *tegnu* ✔ | *tieni* ✔ | *tene* ✔ | *tanimu* ✔ | *taniti* ✔ | *tènenu* ✔ |
 | volere | *oju* ✔ | *uei* R | *ole* ✔ | *ulimu* R | *uliti* R | *òlenu* ✔ |
 | potere | *pozzu* R | *pueti* R | *pote* R | *putimu* R | *putiti* R | *pòtenu* R |
-| andare | *vau* ? (Rohlfs `gp` *vàu*) | *vai* ? | *vae / ae* ? | *sciamu* R | *sciati* R | *vannu* ? |
+| andare | *vau* ✔ (Rohlfs `gp` *vàu*) | *vai* ✔ | *vae / ae* ✔ | *sciamu* R | *sciati* R | *vannu* ✔ |
 | venire | *egnu* ✔ | *ieni* R | *ene* ✔ | *enimu* R | *eniti* R | *ènenu* R |
 | fare | *fazzu* ✔ | *faci* ✔ | *face* ✔ | *facimu* R | *faciti* R | *fàcenu* R |
-| dire | *dicu* ✔ | *dici* R | *dice* R | *dicimu* ? | *diciti* ? | *dìcenu* ✔ |
-| prendere | *piju* ✔ | *piji* ✔ | *pija* ✔ | *pijamu* ? | *pijati* ? | *pìjanu* ✔ |
+| dire | *dicu* ✔ | *dici* R | *dice* R | *dicimu* ✔ | *diciti* ✔ | *dìcenu* ✔ |
+| prendere | *piju* ✔ | *piji* ✔ | *pija* ✔ | *pijamu* ✔ | *pijati* ✔ | *pìjanu* ✔ |
 | sapere | *sacciu* R | *sai* R | *sape* ✔ | *sapimu* R | *sapiti* ✔ | *sàpenu* ✔ |
-| vedere | *viu* ? | *vidi* ✔ | *vide* ? | *vidimu* ✔ (*ci vitimu* nelle frasi) ? | *viditi* ? | *vìdenu* ? |
-| stare | *stau* ✔ | *stai* ✔ | *sta* ✔ | *stamu* ✔ | *stati* ? | *stannu* ? |
+| vedere | *viu / visciu* ✔ | *vidi* ✔ | *vide* ✔ | *vidimu* ✔ (*ci vitimu* nelle frasi) | *viditi* ✔ | *vìdenu* ✔ |
+| stare | *stau* ✔ | *stai* ✔ | *sta* ✔ | *stamu* ✔ | *stati* ✔ | *stannu* ✔ |
 
+- **Avere / tenere** (utente): per "avere" a Galatina si usa spesso *tenire*: *tegnu, tieni, tene, **tanimu, taniti**, tènenu* (non *tenimu, teniti*). *aggiu / à / ànu* restano come ausiliare (*aggiu fattu*).
 - Verbi in *-are* regolari: *cuntu, cunti, cunta, cuntamu, cuntati, cùntanu* (✔ *cuntamu*, *cunti*); *fatìu ... fatìanu* R.
 - Verbi in *-ire/-ere*: *fusciu, fusci, fusce, fuscimu, fusciti, fùscenu* ✔ (*Fusci!*, *Sta fusce*).
 
@@ -68,22 +69,22 @@ Per Lecce cambia: *te* per "di", *gghi* per *j*, *ièu*, *cchiù*, *nnu / nna* (
 - **Imperfetto**: *-ava / -ìa*: *facìa* R, *stìa* ✔ (*stìa priparandu*), *era* R.
 - **Futuro**: non esiste. *sta + presente* (*sta egnu*), *aggiu + infinito* "devo" (*aggiu scire*), presente + avverbio (*lu fazzu crai*) R.
 - **Progressivo**: *sta + presente*: *sta cunta* "sta parlando", *sta fusce* ✔; col pronome a Galatina **dopo** *sta*: *sta me dole* ✔ (Lecce *me sta dole*).
-- **Volere / dire di fare**: *cu + indicativo*, non l'infinito: *ole cu sàpenu* ✔, *oju cu vau* ? ; dopo *potere* l'infinito: *pozzu scire* R.
+- **Volere / dire di fare**: *cu + indicativo*, non l'infinito: *ole cu sàpenu* ✔, *oju cu vau* ✔ ; dopo *potere* l'infinito: *pozzu scire* R.
 
 ## Imperativo (molto usato nelle battute)
 
 | | tu | voi |
 |---|---|---|
-| sbrigati / dai | *Mena!* ✔ | *Menati!* ? |
+| sbrigati / dai | *Mena!* ✔ | *Menati!* ✔ |
 | corri / scappa | *Fusci!* ✔ | *Fuscìti!* ✔ |
-| ascolta | *Sienti!* ✔ | *Sintiti!* ? |
-| guarda | *Vidi!* ✔ (*vidi quai*) | *Viditi!* ? |
-| entra | *Trasi!* ✔ | *Trasiti!* ? |
-| mettiti | *Mìntite* ✔ | *Mintìtive* ? |
-| vieni | *Ieni!* R | *Eniti!* ? |
-| prendi | *Pija!* ✔ | *Pijati!* ? |
-| non toccare | *Nu tuccare!* ✔ (negativo = *nu* + infinito) | *Nu tuccati!* ? |
-| vattene | *Vattinne!* ? | *Sciàtevene!* R (`L cr`) |
+| ascolta | *Sienti!* ✔ | *Sintiti!* ✔ |
+| guarda | *Vidi!* ✔ (*vidi quai*) | *Viditi!* ✔ |
+| entra | *Trasi!* ✔ | *Trasiti!* ✔ |
+| mettiti | *Mìntite* ✔ | *Mintìtive* ✔ |
+| vieni | *Ieni!* R | *Eniti!* ✔ |
+| prendi | *Pija!* ✔ | *Pijati!* ✔ |
+| non toccare | *Nu tuccare!* ✔ (negativo = *nu* + infinito) | *Nu tuccati!* ✔ |
+| vattene | *Vabbande!* ✔ (non *vattinne*) | *Sciàtevene!* R (`L cr`) |
 
 ## Confronto: verbi di Lecce (Garrisi) con varianti di Rohlfs
 

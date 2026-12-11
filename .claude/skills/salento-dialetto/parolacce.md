@@ -25,26 +25,26 @@ Segni come in `grammatica.md`: **✔** confermato · **R** Rohlfs/Garrisi · **?
 | *curnutu* (*curnutu, vattutu e cacciatu de casa*) | cornuto | ✔ |
 | *strunzu* | stronzo | ✔ (nel detto *a lu squajare de la nive pàrenu li strunzi*) |
 | *fìju de ndrocchia* | figlio di buona donna | ✔ (nelle missioni) |
-| *facce de culu* | faccia da culo | ? |
+| *facce de culu* | faccia da culo | ✔ |
 | *ucca de furnu* | mangione | ✔ **solo per il futuro personaggio obeso** |
 
 ## Esclamazioni (non blasfeme)
 
 - *Oimmena!* (sorpresa, dispiacere) ✔ · *Mena!* "ma dai!" ✔ · *Lampu!* / *Sangu!* ✔ · *Scornu!* "che vergogna!" ✔
-- *Cazzu!* · *Ci cazzu…?* "che cazzo…?" ✔ (nelle missioni) · *Mannaggia!* ? · *Mannaggia a ttie!* ?
+- *Cazzu!* · *Ci cazzu…?* "che cazzo…?" ✔ (nelle missioni) · *Mannaggia!* ✔ · *Mannaggia a ttie!* ✔
 - *Ci t'à criatu!* (a chi ti ha fatto: incredulità, rimprovero) ✔
 - *Sputa ca ncoddhra* (quando arriva uno di cui si parlava) ✔
 
 ## Minacce (per esattori, Scrascia, liti)
 
 - *Te ùnchiu li mussi finu a quannu nu pari carne a la pignata* ✔ (esattore, c1_01)
-- *Te scippu le ricchie* ? · *Te rumpu le corne* ? · *Te fazzu nu mazzu* ?
+- *Te scippu le ricchie* ✔ · *Te rumpu le corne* ✔ · *Te fazzu nu mazzu* ✔
 - *Mo' quannu ene lu tata te cunza!* ✔ (minaccia bonaria, da genitore)
-- *Àttime, ci tieni curaggiu* "picchiami, se hai coraggio" ? (*àttere* = picchiare R)
+- *Àttime, ci tieni curaggiu* "picchiami, se hai coraggio" ✔ (*àttere* = picchiare R)
 
 ## Mandare a quel paese
 
-- *Vafanculu* ? · *Ma vattinne!* ? · *Ma va' cùrcate!* "ma va' a dormire" ? · *Sciatevene!* "andatevene!" R
+- *Vafanculu* ✔ · *Ma vabbande!* "ma vattene!" ✔ · *Ma va' cùrcate!* "ma va' a dormire" ✔ · *Sciatevene!* "andatevene!" R
 
 ## Regole d'uso
 
