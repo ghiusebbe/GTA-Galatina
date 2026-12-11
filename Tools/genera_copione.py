@@ -40,7 +40,7 @@ VOCE = {
 }
 ZONA_SIDE = {"Pellegrina": "Copertino (Arneo)", "Za' Nunziata": "Tricase (Capo)", "Il figlio": "Corigliano (Grecìa)",
              "Mesciu Rocco": "Maglie", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
-             "Turista": "Italiano (Milano)"}
+             "Turista": "Italiano (Milano)", "Turista inglese": "Inglese (turista straniera)"}
 
 CAPITOLI = {1: "Galatina", 2: "Soleto, Melpignano, Corigliano, Cutrofiano (Grecìa)", 3: "Lecce e Copertino",
             4: "Gallipoli e Porto Selvaggio", 5: "Otranto, Castro e la litoranea", 6: "Santa Maria di Leuca e Galatina"}
@@ -60,14 +60,14 @@ def cell(t):
 
 
 def old_notes(text):
-    """Note già scritte a mano nel copione: battuta -> nota."""
+    """Note già scritte a mano nel copione: (personaggio, battuta) -> nota (la stessa battuta detta da due persone ha note diverse)."""
     notes = {}
     for row in text.splitlines():
         if not row.startswith("| `"):
             continue
         cols = [c.strip() for c in row.strip().strip("|").split("|")]
         if len(cols) >= 6:
-            notes[cols[3]] = cols[5]
+            notes[(base(cols[1]), cols[3])] = cols[5]
     return notes
 
 
@@ -99,7 +99,7 @@ def main():
                 sp = line.get("speaker") or "Narratore"
                 count[base(sp)] += 1
                 zona, nb = VOCE.get(base(sp), (ZONA_SIDE.get(base(sp), "—"), "—"))
-                nota = line.get("nota") or notes.get(cell(line["text"])) or nb
+                nota = line.get("nota") or notes.get((base(sp), cell(line["text"]))) or nb
                 if "(al telefono)" in sp and "telefono" not in nota.lower():
                     nota = "Al telefono. " + nota
                 out.append(f"| `{prefix}_{n:02d}_{slug(sp)}` | {sp} | {zona} | {cell(line['text'])} | {cell(line.get('it'))} | {cell(nota)} |")

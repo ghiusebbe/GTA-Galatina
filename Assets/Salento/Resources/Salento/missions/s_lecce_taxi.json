@@ -93,7 +93,7 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Turista",
+          "speaker": "Turista inglese",
           "text": "Hello! Santa Croce, please? The baroque church!"
         },
         {
@@ -101,7 +101,7 @@
           "text": "Yes! Sali, sali. Welcome to the Florence of the South."
         },
         {
-          "speaker": "Turista",
+          "speaker": "Turista inglese",
           "text": "Florence? Is it far?"
         },
         {
@@ -129,7 +129,7 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Turista",
+          "speaker": "Turista inglese",
           "text": "Wow... it looks like lace made of stone!"
         },
         {
@@ -167,7 +167,7 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Turista",
+          "speaker": "Turista inglese",
           "text": "Grazie! This is for you."
         },
         {

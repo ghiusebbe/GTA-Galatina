@@ -128,7 +128,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c1_02_15_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Con la liquidazione del call center, Gino, a Santa Maria mi compro un ombrellone. Usato. Senza asta. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c1_02_16_gino` | Gino | Galatina | Ragionie'! Lu vidi quistu? Quistu ete lu fessa ca rumpìu lu vitru de la scola cu lu pallone! | Ragioniere! Lo vedi questo? Questo è il fesso che ruppe il vetro della scuola col pallone! | Forte, allegro, una frase vera di passaggio |
 | `c1_02_17_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Era già ruttu. | Era già rotto. | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c1_02_18_gino` | Gino | Galatina | Era già rottu, era già rottu... Comu la capu toa. | Era già rotto, era già rotto... Come la tua testa. | Forte, allegro, una frase vera di passaggio |
+| `c1_02_18_gino` | Gino | Galatina | Era già ruttu, era già ruttu... Comu la capu toa. | Era già rotto, era già rotto... Come la tua testa. | Forte, allegro, una frase vera di passaggio |
 | `c1_02_19_gino` | Gino | Galatina | Ah, la vetrina de zìuta... Iu nu sacciu nienti. Quai nu sape mai nienti ciuvieddhri. | Ah, la vetrina di tuo zio... Io non so niente. Qui non sa mai niente nessuno. | Abbassa la voce |
 | `c1_02_20_gino` | Gino | Galatina | Però a lu bar ne cuntamu tutti. | Però al bar ne parliamo tutti. | Torna a voce alta |
 | `c1_02_21_nonna_tetta` | Nonna Tetta | Galatina | Uccio. Fatte vidire. ...Tieni lu nasu de sìrata. Mannaggia. | Uccio. Fatti vedere. ...Hai il naso di tuo padre. Mannaggia. | Lo squadra, secca |
@@ -293,7 +293,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c2_02b_05_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Una radio libera che va in onda solo se uno di Torino guida come un coglione. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c2_02b_06_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Benvenuto nel servizio pubblico. | — | Rapida, pratica, impaziente |
 | `c2_02b_07_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Uccio, una cosa. Non toccare l'autoradio dell'Alfa. | — | Al telefono. Rapida, pratica, impaziente |
-| `c2_02b_08_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Perché? | — | Rapida, pratica, impaziente |
+| `c2_02b_08_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Perché? | — | Sospettoso, breve |
 | `c2_02b_09_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | È sintonizzata su Radio Norma. Se la cambi, il proprietario se ne accorge. | — | Al telefono. Rapida, pratica, impaziente |
 | `c2_02b_10_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E chi è il proprietario? | — | Asciutto; ironico solo quando è a disagio |
 | `c2_02b_11_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | ...Guida, Uccio. | — | Al telefono. Chiude subito |
@@ -705,7 +705,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `s_cutrofiano_pignate_04_mesciu_pasquale` | Mesciu Pasquale | — | Va chianu. Ma lu mercatu de Maje chiude a menzadia. | Vai piano. Ma il mercato di Maglie chiude a mezzogiorno. | — |
 | `s_cutrofiano_pignate_05_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Chianu ma de pressa. L'ìanu scrivere su la bandiera de lu Salentu. | Piano ma in fretta. Dovrebbero scriverlo sulla bandiera del Salento. | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_cutrofiano_pignate_06_venditrice` | Venditrice | — | Tutte sane! Mesciu Pascali sape scocchiare li curieri. | Tutte sane! Mastro Pasquale sa scegliere i corrieri. | — |
-| `s_cutrofiano_pignate_07_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ho guidato come se dietro ci fossero uova di dinosauro. Con sopra la nonna. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_cutrofiano_pignate_07_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ho guidato come se dietro ci fossero uova di dinosauro. Ho frenato pure per le formiche. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_cutrofiano_pignate_08_venditrice` | Venditrice | — | Comunque una era già rutta. Mesciu Pascali la mette sempre, pe' vidire ci si' onestu. | Comunque una era già rotta. Mastro Pasquale la mette sempre, per vedere se sei onesto. | — |
 | `s_cutrofiano_pignate_09_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E iu nu l'aggiu dittu. | E io non l'ho detto. | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_cutrofiano_pignate_10_venditrice` | Venditrice | — | Appuntu. Mo' lu sape. | Appunto. Adesso lo sa. | — |
@@ -911,7 +911,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
 | `s_lecce_cartapesta_01_mastro_cartapestaio` | Mastro cartapestaio | — | Carta, colla e gessu. Tre misi de fatìa pe' sta statua de Santu Paulu. | Carta, colla e gesso. Tre mesi di lavoro per questa statua di San Paolo. | — |
-| `s_lecce_cartapesta_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Tre mesi. Io in tre mesi a Torino ho montato un armadio. Male. Adesso ci vive il gatto, perché le ante non chiudono. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_lecce_cartapesta_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Tre mesi di lavoro. E io devo portarla fino a Galatina in venti minuti. Nessuna pressione. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_lecce_cartapesta_03_mastro_cartapestaio` | Mastro cartapestaio | — | Padre Vito la spetta a Galatina. Ci la rumpi, nu turnare a Lecce. Anzi, nu turnare propriu. | Padre Vito la aspetta a Galatina. Se la rompi, non tornare a Lecce. Anzi, non tornare proprio. | Senza sorridere |
 | `s_lecce_cartapesta_04_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Faccio piano sulle buche. Cioè, ci provo: Lecce è una buca con qualche strada intorno. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_lecce_cartapesta_05_padre_vito` | Padre Vito | Italiano colto, cadenza salentina | È perfetta. La porteremo in processione il 29 giugno. | — | Ironia secca, prudente, mai predica |
@@ -925,13 +925,13 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `s_lecce_taxi_01_tassista` | Tassista | — | Me dole la schena... Fàmme lu piacìre, porta tie li turisti osce. Lu taxi lu sai guidare? | Mi fa male la schiena... Fammi il favore, porta tu i turisti oggi. Il taxi lo sai guidare? | — |
 | `s_lecce_taxi_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ho guidato in tangenziale a Torino alle otto di mattina. Lecce mi fa il solletico. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_lecce_taxi_03_tassista` | Tassista | — | Lecce ete cchiùi difficile. Quai la gente attraversa quannu li pare. E ci la mmesti, la curpa ete toa. Puru ci ete mbriaca. | Lecce è più difficile. Qui la gente attraversa quando le pare. E se la investi, la colpa è tua. Anche se è ubriaca. | — |
-| `s_lecce_taxi_04_turista` | Turista | Italiano (Milano) | Hello! Santa Croce, please? The baroque church! | — | — |
+| `s_lecce_taxi_04_turista_inglese` | Turista inglese | Inglese (turista straniera) | Hello! Santa Croce, please? The baroque church! | — | — |
 | `s_lecce_taxi_05_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Yes! Sali, sali. Welcome to the Florence of the South. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `s_lecce_taxi_06_turista` | Turista | Italiano (Milano) | Florence? Is it far? | — | — |
+| `s_lecce_taxi_06_turista_inglese` | Turista inglese | Inglese (turista straniera) | Florence? Is it far? | — | — |
 | `s_lecce_taxi_07_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | No, no. It's a... compliment. Sort of. Never say it to a Florentine. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `s_lecce_taxi_08_turista` | Turista | Italiano (Milano) | Wow... it looks like lace made of stone! | — | Stupita |
+| `s_lecce_taxi_08_turista_inglese` | Turista inglese | Inglese (turista straniera) | Wow... it looks like lace made of stone! | — | — |
 | `s_lecce_taxi_09_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Pietra leccese. Very soft. Very old. Like my uncle. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `s_lecce_taxi_10_turista` | Turista | Italiano (Milano) | Grazie! This is for you. | — | Grata |
+| `s_lecce_taxi_10_turista_inglese` | Turista inglese | Inglese (turista straniera) | Grazie! This is for you. | — | — |
 | `s_lecce_taxi_11_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | ...Two euros. Thank you. Eat a pasticciotto before you go. Is mandatory. Is the law. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 
 #### `s_leuca_litoranea` — *La litoranea in Vespa* (*La litoranea*)
@@ -1113,7 +1113,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `s_tricase_loculo_08_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Speriamo che nessuno gli dica che è stretta. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_tricase_loculo_09_mesciu_rocco` | Mesciu Rocco | Maglie | Iddhru nu se lamenta cchiùi. La mujere sì. | Lui non si lamenta più. La moglie sì. | — |
 | `s_tricase_loculo_10_za_nunziata` | Za' Nunziata | Tricase (Capo) | Trasìu! Comu nu guantu! Diu te lu paca, fiju. | È entrato! Come un guanto! Dio te lo paghi, figlio. | — |
-| `s_tricase_loculo_11_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Speramu ca ciuvieddhri li dice ca è stritta. | Prego, signora. Le mie condoglianze. E i miei complimenti al falegname. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_tricase_loculo_11_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Prego, signora. Le mie condoglianze. E i miei complimenti al falegname. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_tricase_loculo_12_za_nunziata` | Za' Nunziata | Tricase (Capo) | Li cumplimenti dalli a lu Comune. Ca la prossima fiata li fazzu iu, li loculi. | I complimenti dalli al Comune. Che la prossima volta i loculi li faccio io. | — |
 
 #### `s_tricase_quercia` — *La quercia dei cento cavalieri* (*La cerqua*)
@@ -1137,7 +1137,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `s_ugento_contrabbando_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Gamberi. Gamberi veri, giusto? | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_ugento_contrabbando_03_mesciu_ninu` | Mesciu Ninu | Gallipoli | Gamberi. Lu restu l'aggiu chiusu trent'anni fa. | Gamberi. Il resto l'ho chiuso trent'anni fa. | Poche parole, pause, umorismo asciutto e amaro |
 | `s_ugento_contrabbando_04_mesciu_ninu` | Mesciu Ninu | Gallipoli | Porta le casse a lu portu de Caddhripuli prima de menzanotte. Su la statale nu te fermare pe' ciujeddhri. | Porta le casse al porto di Gallipoli prima di mezzanotte. Sulla statale non fermarti per nessuno. | Poche parole, pause, umorismo asciutto e amaro |
-| `s_ugento_contrabbando_05_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Gamberi. Gamberi veri, eh? | Gamberi. Gamberi veri, eh? | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_ugento_contrabbando_05_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Gamberi. Gamberi veri, eh? E ci me ferma la Finanza? | Gamberi. Gamberi veri, eh? E se mi ferma la Finanza? | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_ugento_contrabbando_06_mesciu_ninu` | Mesciu Ninu | Gallipoli | Offri nu gamberu. Funzionava puru cu le sigarette. | Offri un gambero. Funzionava anche con le sigarette. | Serissimo |
 
 #### `s_ugento_tombaroli` — *I tombaroli* (*Li tombaroli*)
@@ -1145,7 +1145,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
 | `s_ugento_tombaroli_01_mesciu_ninu` | Mesciu Ninu | Gallipoli | Stanotte ànu apertu tre tombe. Cercanu l'oru de li muerti: fedi, catenine, denti. | Stanotte hanno aperto tre tombe. Cercano l'oro dei morti: fedi, catenine, denti. | Poche parole, pause, ride delle cose gravi |
-| `s_ugento_tombaroli_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E ci me ferma la Finanza? | Anche i denti? ...Va bene. Niente battute. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_ugento_tombaroli_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Anche i denti? ...Va bene. Niente battute. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_ugento_tombaroli_03_mesciu_ninu` | Mesciu Ninu | Gallipoli | Bravu. | Bravo. | Poche parole, pause, umorismo asciutto e amaro |
 | `s_ugento_tombaroli_04_mesciu_ninu` | Mesciu Ninu | Gallipoli | Iu nu suntu nu santu, vagnone. Ma li muerti nu se tòccanu. Quisti suntu peggiu de li vermi: li vermi armenu nu rivìndenu. | Io non sono un santo, ragazzo. Ma i morti non si toccano. Questi sono peggio dei vermi: i vermi almeno non rivendono. | Poche parole, pause, umorismo asciutto e amaro |
 | `s_ugento_tombaroli_05_mesciu_ninu` | Mesciu Ninu | Gallipoli | Li muerti nu tènenu bisognu de oru. Ma li vivi tènenu bisognu de rispettu. Crai matina li turnamu a le famije. | I morti non hanno bisogno d'oro. Ma i vivi hanno bisogno di rispetto. Domattina li restituiamo alle famiglie. | Poche parole, pause, ride delle cose gravi |
@@ -1628,14 +1628,6 @@ Le barre « / » nei pezzi fissi sono i cambi di sottotitolo: si registra un pez
 | `radio_grecia_news_06` | *Nardò, la sagra del cecio resta senza ceci: il camion è finito per errore a una sagra rivale. / Gli organizzatori non si arrendono: stasera «sagra dell'attesa». Si mangia quando arrivano. Sedie portate da casa.* | Ninetta, tono da TG serissimo |
 | `radio_grecia_news_07` | *tramontana fortissima su Leuca. Un ombrellone del lido «La Sirenetta» si è alzato in volo alle nove. / Alle undici è stato avvistato sopra Valona. Le autorità albanesi confermano: ha chiesto asilo. / Il gestore del lido: «Lo capisco. Da noi stava al sole dieci ore al giorno, senza ferie».* | Ninetta, tono da TG serissimo |
 | `radio_grecia_news_08` | *Soleto, ritrovata in uno scantinato comunale una pratica edilizia del 1972. / La pratica è stata evasa ieri, con timbro e firma. Il richiedente, oggi novantaquattrenne, può costruire il garage. / «Ormai non guido più», ha detto commosso. «Ma ci metterò i nipoti».* | Ninetta, tono da TG serissimo |
-
----
-
-<<<<<<< HEAD
----
-
-=======
->>>>>>> origin/main
 
 ---
 
