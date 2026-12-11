@@ -1,7 +1,7 @@
 """
 Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 Poly Haven):
 - lecce_santa_croce   : Basilica di Santa Croce (Lecce) — facciata barocca e pianta sulla sagoma OSM
-- corigliano_castello : Castello de' Monti (Corigliano d'Otranto) — 4 torrioni, scarpa, facciata barocca 1667
+- corigliano_castello : Castello de' Monti (Corigliano d'Otranto) — pianta OSM, 4 torrioni, fossato, ponte, facciata barocca 1667, cortile
 - melpignano_convento : Convento degli Agostiniani + Piazza della Pizzica (Melpignano)
 - copertino_castello  : Castello di Copertino (1540) — fortezza stellare sulla sagoma OSM, fossato, ponte, portale, cortile e maschio
 
@@ -618,133 +618,6 @@ def lecce_santa_croce():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
-# ---- 2. Castello de' Monti, Corigliano d'Otranto ------------------------------------
-def corigliano_castello():
-    kit.set_origin(0.0, 0.0)
-
-    # 1. Piazzale perimetrale e parapetto del fossato asciutto (fuori dall'ingombro dei 4 torrioni r=4.75 a +-13)
-    ring_wall("basolato",
-              [(-22.2, -22.2), (22.2, -22.2), (22.2, 22.2), (-22.2, 22.2)],
-              [(-18.3, -18.3), (18.3, -18.3), (18.3, 18.3), (-18.3, 18.3)],
-              0.0, 0.12)
-    # parapetto basso lungo il fossato (interrotto davanti al ponte a -Y)
-    for x0, x1 in ((-18.95, -3.4), (3.4, 18.95)):
-        box("pietra", x0, x1, 0.12, 0.95, 18.3, 18.95)
-    for s in (-1, 1):
-        box("pietra", s * 18.3, s * 18.95, 0.12, 0.95, -18.95, 18.95)
-    box("pietra", -18.95, 18.95, 0.12, 0.95, -18.95, -18.3)
-
-    # 2. Corpo quadrangolare fortificato (26 x 26 m) con scarpa in carparo e toro marcapiano
-    bot = [(-13.8, -13.8), (13.8, -13.8), (13.8, 13.8), (-13.8, 13.8)]
-    top = [(-12.9, -12.9), (12.9, -12.9), (12.9, 12.9), (-12.9, 12.9)]
-    tapered_wall("zoccolo", bot, top, 0.0, 3.8)
-    slab("pietra", poly_offset(top, 0.25), 3.8, 4.35)  # toro marcapiano
-    slab("pietra", top, 4.35, 12.2)
-
-    # Cornicione a beccatelli / caditoie sui 4 lati (z = 12.2..13.8 m)
-    slab("pietra", poly_offset(top, 0.45), 12.5, 13.8)
-    for side in range(4):
-        if side == 0:
-            kit.set_frame((-12.9, -12.9), (12.9, -12.9))
-        elif side == 1:
-            kit.set_frame((12.9, -12.9), (12.9, 12.9))
-        elif side == 2:
-            kit.set_frame((12.9, 12.9), (-12.9, 12.9))
-        else:
-            kit.set_frame((-12.9, 12.9), (-12.9, -12.9))
-        # beccatelli lungo tutta la cortina
-        for bx in range(-8, 9, 2):
-            box("pietra", bx - 0.24, bx + 0.24, 11.45, 12.55, 0.0, 0.52)
-        # finestre rinascimentali sul piano nobile (sui 3 lati non barocchi)
-        if side != 0:
-            for wx in (-6.5, -2.2, 2.2, 6.5):
-                window_frame(wx, 7.2, 9.6, 0.72, 0.0, "persiana", arched=False)
-
-    # Piano attico residenziale arretrato (corte interna e tetto)
-    kit.set_origin(0.0, 0.0)
-    box("intonaco_panna", -9.8, 9.8, 13.6, 16.4, -9.8, 9.8)
-    box("pietra", -10.05, 10.05, 16.2, 16.75, -10.05, 10.05)
-    for wx in (-6.0, -2.0, 2.0, 6.0):
-        window_frame(wx, 14.3, 15.8, 0.58, 9.8, "persiana")
-        window_frame(wx, 14.3, 15.8, 0.58, -9.8, "persiana")
-
-    # 3. Quattro grandi torrioni cilindrici d'angolo (scarpa, fusto, caditoie, parapetto)
-    for tx, ty in ((-13.0, -13.0), (13.0, -13.0), (13.0, 13.0), (-13.0, 13.0)):
-        kit.set_origin(tx, ty)
-        lathe("zoccolo", 0.0, 0.0, 0.0, [(0.0, 4.75), (3.8, 4.15)], seg=14)
-        lathe("pietra", 0.0, 0.0, 3.8, [(0.0, 4.35), (0.45, 4.35), (0.6, 4.05)], seg=14)
-        cyl("pietra", 0.0, 0.0, 4.35, 12.6, 4.02, 3.96, seg=14)
-        # beccatelli radiali + corona sommitale
-        for k in range(12):
-            a = 2 * math.pi * k / 12.0
-            ca, sa = math.cos(a), math.sin(a)
-            box("pietra", ca * 4.0 - 0.28, ca * 4.0 + 0.28, 11.7, 12.85, sa * 4.0 - 0.28, sa * 4.0 + 0.28)
-        lathe("pietra", 0.0, 0.0, 12.6, [(0.0, 4.42), (1.55, 4.42), (1.75, 4.52), (2.25, 4.52)], seg=14)
-        cyl("basolato", 0.0, 0.0, 14.0, 14.2, 3.95, 3.95, seg=12)
-        # 4 cannoniere / feritoie scure per torrione
-        for k in range(4):
-            a = k * math.pi / 2 + math.pi / 4
-            ca, sa = math.cos(a), math.sin(a)
-            box("ombra", ca * 3.98 - 0.24, ca * 3.98 + 0.24, 7.4, 9.2, sa * 3.98 - 0.24, sa * 3.98 + 0.24)
-
-    # 4. Celebre facciata barocca d'ingresso (1667, Francesco Trane) sul fronte -Y + ponte
-    kit.set_frame((-12.9, -12.9), (12.9, -12.9))
-    # Ponte in pietra sul fossato (d = 0..9.2 m)
-    box("basolato", -3.0, 3.0, 0.0, 0.55, 0.0, 9.2)
-    for sx in (-3.0, 2.55):
-        box("pietra", sx, sx + 0.45, 0.55, 1.55, 0.4, 9.2)
-        for bd in (2.5, 5.8, 8.9):
-            box("pietra", sx - 0.08, sx + 0.53, 0.55, 1.75, bd - 0.30, bd + 0.30)
-            ball("statua", sx + 0.22, 1.96, bd, 0.22, seg=6)
-
-    # Avancorpo barocco centrale (x = -6.8..6.8, z = 0..14.6 m)
-    box("pietra", -6.8, 6.8, 0.0, 13.8, -0.3, 0.72)
-    # Portale ad arco bugnato con portone chiodato in legno ben davanti allo sfondo scuro
-    box("ombra", -2.0, 2.0, 0.55, 4.65, 0.40, 0.76)
-    half_disc("ombra", 0.0, 4.65, 2.0, 0.40, 0.76, seg=12)
-    box("legno", -1.86, 1.86, 0.55, 4.55, 0.60, 0.86)
-    half_disc("legno", 0.0, 4.55, 1.86, 0.60, 0.86, seg=12)
-    box("ferro", -0.06, 0.06, 0.55, 6.4, 0.84, 0.90)
-    arch_band("pietra", 0.0, 4.65, 2.50, 2.50, 0.52, 0.68, 1.25, n=12)
-    for sx in (-3.1, 3.1):
-        column(sx, 1.05, 0.55, 6.65, 0.36, 0.32, mat="pietra", seg=8)
-    # Nicchie con statue allegoriche ai lati del portale
-    for sx in (-5.1, 5.1):
-        box("ombra", sx - 0.68, sx + 0.68, 2.8, 5.8, 0.35, 0.74)
-        half_disc("ombra", sx, 5.8, 0.68, 0.35, 0.74, seg=8)
-        arch_band("pietra", sx, 5.8, 0.90, 0.90, 0.24, 0.68, 1.02, n=8)
-        kit.statue(sx, 2.85, 0.78, h=2.25)
-
-    # Balcone barocco sopra il portale + grande stemma De' Monti + timpano
-    kit.entablature(-7.0, 7.0, 8.25, 1.05, mat="pietra", dentil=True)
-    kit.inscription("CASTELLO DE MONTI", -5.2, 5.2, 7.68, 0.34, 1.02, mat="lettere")
-    box("pietra", -3.4, 3.4, 8.25, 8.60, 0.65, 1.85)
-    box("pietra", -3.3, 3.3, 9.50, 9.73, 1.45, 1.80)
-    for i in range(9):
-        bx = -3.0 + i * 0.75
-        lathe("statua", bx, 1.62, 8.60, [(0.0, 0.11), (0.45, 0.16), (0.90, 0.11)], seg=6)
-    window_frame(0.0, 8.65, 11.55, 1.05, 0.72, "vetrina", arched=True)
-    for sx in (-4.8, 4.8):
-        window_frame(sx, 9.0, 11.4, 0.75, 0.72, "persiana", arched=True)
-    # Grande stemma scolpito e balaustra di coronamento con statue
-    disc("statua", 0.0, 13.0, 1.05, 0.72, 1.32, seg=10)
-    kit.entablature(-7.1, 7.1, 14.3, 1.05, mat="pietra", dentil=True)
-    for sx in (-6.2, -2.6, 2.6, 6.2):
-        box("pietra", sx - 0.45, sx + 0.45, 14.3, 15.0, 0.45, 1.15)
-        kit.statue(sx, 15.0, 0.80, h=1.85)
-    box("pietra", -6.2, 6.2, 14.3, 14.95, 0.65, 0.95)
-
-    kit.build("corigliano_castello")
-
-    # Arredi CC0 all'ingresso del ponte
-    lamp = kit.prop("street_lamp_01", 340)
-    bench = kit.prop("painted_wooden_bench", 320)
-    for sx in (-4.6, 4.6):
-        kit.place(lamp, sx, -21.2, 0.12, rot=0.0, scale=1.2)
-    for sx in (-9.2, 9.2):
-        kit.place(bench, sx, -20.6, 0.12, rot=0.0)
-
-
 # ---- 3. Convento degli Agostiniani + Piazza della Pizzica, Melpignano ---------------
 def melpignano_convento():
     # Nota: con kit.set_origin(0, 0), +d punta verso -Y (piazza) e -d verso +Y (dietro la facciata)
@@ -898,10 +771,11 @@ kit.COLORS.update({
 kit.TILE.update({"cop_carparo": 3.2, "cop_scarpa": 3.2, "cop_roccia": 5.0, "cop_portale": 2.4, "cop_erba": 6.0})
 
 
-def _cop_texture():
-    """Conci di carparo, scarpa annerita, roccia, pietra chiara del portale ed erba del fossato: generate, in Modelli/textures."""
+def _pietre_texture(prefisso, seme, spec):
+    """Texture di pietra generate e salvate in Modelli/textures: spec = {materiale: ("conci", lato, corsi, per_riga,
+    variazione, fuga, macchie) oppure ("rumore", lato, forza, punti)}."""
     import numpy as np
-    rng = np.random.default_rng(1540)
+    rng = np.random.default_rng(seme)
 
     def sfuma(n, celle):
         a = np.kron(rng.uniform(-1, 1, (celle, celle)), np.ones((n // celle, n // celle)))
@@ -926,25 +800,27 @@ def _cop_texture():
         t[rng.random((n, n)) < punti] *= 0.72
         return t
 
-    out = {
-        "cop_carparo": conci("cop_carparo", 256, 10, 4, 0.06, 0.82, 0.07),
-        "cop_scarpa": conci("cop_scarpa", 256, 10, 4, 0.08, 0.76, 0.14),
-        "cop_portale": conci("cop_portale", 256, 8, 3, 0.03, 0.90, 0.04),
-        "cop_roccia": rumore("cop_roccia", 256, 0.30, 0.06),
-        "cop_erba": rumore("cop_erba", 256, 0.10, 0.10),
-    }
     immagini = {}
-    for nome, t in out.items():
+    for nome, (tipo, *arg) in spec.items():
+        t = (conci if tipo == "conci" else rumore)(nome, *arg)
         h, w = t.shape[:2]
         if nome in bpy.data.images:
             bpy.data.images.remove(bpy.data.images[nome])
         img = bpy.data.images.new(nome, w, h)
         img.pixels[:] = np.concatenate([np.clip(t, 0, 1), np.ones((h, w, 1))], axis=2).astype(np.float32).ravel()
-        img.filepath_raw = os.path.join(kit.HERE, "textures", "copertino_" + nome[4:] + ".png")
+        img.filepath_raw = os.path.join(kit.HERE, "textures", prefisso + nome[4:] + ".png")
         img.file_format = "PNG"
         img.save()
         immagini[nome] = img
     return immagini
+
+
+def _cop_texture():
+    """Conci di carparo, scarpa annerita, pietra chiara del portale, roccia ed erba del fossato di Copertino."""
+    return _pietre_texture("copertino_", 1540, {
+        "cop_carparo": ("conci", 256, 10, 4, 0.06, 0.82, 0.07), "cop_scarpa": ("conci", 256, 10, 4, 0.08, 0.76, 0.14),
+        "cop_portale": ("conci", 256, 8, 3, 0.03, 0.90, 0.04), "cop_roccia": ("rumore", 256, 0.30, 0.06),
+        "cop_erba": ("rumore", 256, 0.10, 0.10)})
 
 
 def _dentro(poly, p):
@@ -1062,9 +938,9 @@ def _parete(mat, h, z1, aperture, sp=0.5, z0=0.0):
     box(mat, x, h, z0, z1, -sp, 0)
 
 
-def _finestra(x, z0, z1, hw, d=0.0, cornice="cop_portale"):
+def _finestra(x, z0, z1, hw, d=0.0, cornice="cop_portale", buio="cop_buio"):
     """finestra rettangolare con cornice di pietra chiara e vano scuro."""
-    box("cop_buio", x - hw, x + hw, z0, z1, d - 0.05, d + 0.04)
+    box(buio, x - hw, x + hw, z0, z1, d - 0.05, d + 0.04)
     box(cornice, x - hw - 0.2, x - hw, z0, z1 + 0.18, d - 0.02, d + 0.14)
     box(cornice, x + hw, x + hw + 0.2, z0, z1 + 0.18, d - 0.02, d + 0.14)
     box(cornice, x - hw - 0.3, x + hw + 0.3, z0 - 0.16, z0, d - 0.02, d + 0.2)
@@ -1481,6 +1357,460 @@ def copertino_castello():
     ob = kit.build("copertino_castello")
     _collisioni_fine("copertino_castello_collisioni")
     for nome, img in _cop_texture().items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
+# ---- 2. Castello de' Monti, Corigliano d'Otranto ------------------------------------
+# Pianta da OpenStreetMap (relazione 7737183), metri dal punto del luogo: x = est, y = nord (heading 0).
+COR_TORRI = [(-32.95, 11.41), (14.2, 33.39), (31.84, -15.75), (-10.35, -34.5)]     # NO, NE, SE, SO (raggio 7 m)
+COR_CORTINE = [((-26.4, 13.8), (8.5, 30.1)), ((15.1, 25.9), (27.8, -10.0)),        # facciata, est, retro, ovest
+               ((24.9, -16.7), (-4.7, -30.3)), ((-13.2, -28.0), (-29.0, 5.2))]
+COR_CORTE = [(-8.7, 6.2), (-3.0, -5.9), (14.9, 1.9), (9.4, 14.1)]
+COR_INGRESSO = (-8.5, 22.2)
+COR_CANCELLO = (18.9, -46.1)                    # cancello sul muro a sud: da lì parte l'accesso posteriore
+# bordo del fossato: muri di sostegno e fronti delle case attorno (OSM way 540855240/41/42 e isolati vicini);
+# l'ultimo lato è l'imbocco della rampa a trapezio che dalla piazza porta al ponte. È anche lo "scavo" in world.json
+COR_FOSSATO = [
+    (-22.4, 30.9), (-26.5, 28.4), (-29.7, 29.1), (-35.7, 28.6), (-40.8, 27.0), (-45.0, 24.2), (-48.0, 20.4), (-49.6, 16.5),
+    (-50.5, 12.5), (-50.2, 7.4), (-48.7, 3.0), (-47.0, 0.4), (-45.1, -1.6), (-42.0, -3.9), (-36.0, -10.5), (-32.6, -17.7),
+    (-28.7, -28.6), (-29.0, -33.8), (-28.3, -39.0), (-26.7, -43.4), (-23.1, -48.2), (-18.9, -51.3), (-6.5, -55.3),
+    (3.8, -47.8), (8.9, -54.8), (15.2, -50.5), (15.5, -48.8), (16.5, -47.6), (18.9, -46.1), (21.0, -44.8), (22.8, -44.2),
+    (23.8, -44.5), (50.0, -25.1), (50.2, -18.5), (49.9, -13.2), (48.7, -9.2), (50.3, -0.4), (44.5, 16.3), (42.8, 18.6),
+    (40.0, 30.9), (33.5, 35.2), (32.1, 41.6), (26.3, 49.2), (22.0, 50.8), (19.7, 51.1), (16.3, 51.2), (11.6, 50.6),
+    (6.8, 48.7), (2.3, 46.4), (-0.2, 43.1), (-1.7, 40.0), (-6.1, 38.5),
+]
+
+kit.COLORS.update({
+    "cor_pietra": (0.83, 0.75, 0.59), "cor_scarpa": (0.66, 0.59, 0.46), "cor_roccia": (0.57, 0.52, 0.43),
+    "cor_chiara": (0.92, 0.87, 0.75), "cor_ombra": (0.70, 0.62, 0.48), "cor_buio": (0.15, 0.12, 0.09),
+    "cor_terra": (0.50, 0.46, 0.33),
+})
+kit.TILE.update({"cor_pietra": 3.2, "cor_scarpa": 3.2, "cor_roccia": 5.0, "cor_chiara": 2.4, "cor_terra": 6.0})
+
+
+def _acuto_pts(xc, zs, a, alt, n=6):
+    """profilo di un arco a sesto acuto: luce 2a, imposta a zs, freccia alt (> a)."""
+    rr = (alt * alt + a * a) / (2 * a)
+    t1 = math.atan2(alt, rr - a)
+    destra = [(xc - (rr - a) + rr * math.cos(t1 * i / n), zs + rr * math.sin(t1 * i / n)) for i in range(n + 1)]
+    return destra + [(2 * xc - x, z) for x, z in destra[-2::-1]]
+
+
+def _vano_muro(mat, pts, x0, x1, zt, d0, d1):
+    """muro tra x0 e x1 dal piede del profilo fino a zt, aperto sotto il profilo (un arco di forma qualsiasi)."""
+    xs = [p[0] for p in pts]
+    zs = pts[0][1]
+    if x0 < min(xs) - 1e-3:
+        box(mat, x0, min(xs), zs, zt, d0, d1)
+    if x1 > max(xs) + 1e-3:
+        box(mat, max(xs), x1, zs, zt, d0, d1)
+    for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+        prism(mat, [(xa, za), (xb, zb), (xb, zt), (xa, zt)], d0, d1)
+
+
+def _statuetta(x, z, d, h, mat="statua"):
+    """figura panneggiata leggera (un centinaio di triangoli) per nicchie e rilievi."""
+    k = h / 1.7
+    lathe(mat, x, d, z, [(0.0, 0.28), (0.5, 0.22), (1.0, 0.2), (1.25, 0.27), (1.42, 0.12)], k, 6, 0.7)
+    ball(mat, x, z + 1.56 * k, d, 0.13 * k, seg=6)
+
+
+def _finestra_arco(x, z0, z1, hw, d=0.0, cornice="cor_chiara", buio="cor_buio"):
+    """finestra ad arco con mostra chiara: z1 è l'imposta dell'arco."""
+    box(buio, x - hw, x + hw, z0, z1, d - 0.05, d + 0.04)
+    half_disc(buio, x, z1, hw, d - 0.05, d + 0.04, seg=8)
+    box(cornice, x - hw - 0.22, x - hw, z0, z1, d - 0.02, d + 0.12)
+    box(cornice, x + hw, x + hw + 0.22, z0, z1, d - 0.02, d + 0.12)
+    arch_band(cornice, x, z1, hw + 0.22, hw + 0.22, 0.22, d - 0.02, d + 0.12, 8)
+    box(cornice, x - hw - 0.3, x + hw + 0.3, z0 - 0.14, z0, d - 0.02, d + 0.18)
+
+
+def corigliano_castello():
+    C, S, R, K, OM, BU = "cor_pietra", "cor_scarpa", "cor_roccia", "cor_chiara", "cor_ombra", "cor_buio"
+    sol = _collisioni_inizio()
+    GLOB = [0, 0, 1, 0, 0, 1]
+    Z_FONDO, Z_TERR = -5.5, 7.0
+    Q = [_incrocio(*COR_CORTINE[i - 1], *COR_CORTINE[i]) for i in range(4)]       # NO, NE, SE, SO
+    hA = _lato(Q, 0)
+    FA = list(kit.frame)
+    pa = lambda x, d: (FA[0] + FA[2] * x + FA[4] * d, FA[1] + FA[3] * x + FA[5] * d)
+    XE = _x_lato(COR_INGRESSO)
+    # la soglia del portale è un lato a sé delle mura, lasciato aperto
+    s_no = 1 if _x_lato(Q[0]) < 0 else -1
+    Q6 = [Q[0], pa(XE - 1.5 * s_no, 0), pa(XE + 1.5 * s_no, 0), Q[1], Q[2], Q[3]]
+    CIME = {0: 12.6, 1: 12.6, 2: 12.6, 3: 8.5, 4: 7.9, 5: 8.5}
+
+    # 1. Fossato asciutto: fondo di terra ed erba, controscarpa di roccia e muratura, bordo a filo piazza, muretto
+    kit.frame[:] = GLOB
+    FO = COR_FOSSATO
+    ult = len(FO) - 1
+    _tappo("cor_terra", poly_offset(FO, 0.3), [], Z_FONDO - 0.4, Z_FONDO)
+    _anello(R, FO, 0.0, 0.0, Z_FONDO - 0.2, 0.0, dentro=0.5)
+    _tappo("basolato", poly_offset(FO, 3.6), [poly_offset(FO, -0.06)], -0.25, 0.09)
+    varchi = {}
+    for i in range(len(FO)):
+        a, b = FO[i], FO[(i + 1) % len(FO)]
+        ln = math.dist(a, b)
+        c, r = COR_CANCELLO, 3.9
+        t = ((c[0] - a[0]) * (b[0] - a[0]) + (c[1] - a[1]) * (b[1] - a[1])) / ln / ln
+        q = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        if math.dist(q, c) < r and -r / ln < t < 1 + r / ln:
+            w = math.sqrt(r * r - math.dist(q, c) ** 2) / ln
+            varchi.setdefault(i, []).append((max(0.0, t - w), min(1.0, t + w)))
+    _anello(S, FO, 0.0, 0.0, 0.09, 0.95, dentro=0.4, buchi=varchi, salta={ult})
+    _anello(K, FO, -0.05, -0.05, 0.95, 1.05, dentro=0.45, buchi=varchi, salta={ult})
+
+    # 2. Cortine: scarpa fino al cordone, cordone a toro, muro dritto (facciata più alta, retro più basso e merlato)
+    _anello(S, Q6, 1.75, 1.6, Z_FONDO - 0.2, Z_FONDO + 0.5, dentro=-1.0)
+    _anello(S, Q6, 1.6, 0.25, Z_FONDO + 0.5, 2.4, dentro=-1.0, salta={1})
+    _anello(K, Q6, 0.5, 0.5, 2.4, 2.75, dentro=-1.0, salta={1})
+    for i, z in CIME.items():
+        _anello(C, Q6, 0.0, 0.0, 3.9 if i == 1 else 2.75, z, dentro=-1.0, salta=set(range(6)) - {i})
+    _tappo("basolato", poly_offset(Q, -0.9), [poly_offset(COR_CORTE, 0.2)], Z_TERR - 0.3, Z_TERR)
+
+    # 3. Torrioni: toro alla base, scarpa, cordone, fusto, giro di beccatelli, tamburo con le cannoniere
+    def raggio(c, a):
+        kit.frame[:] = [c[0], c[1], -math.sin(a), math.cos(a), math.cos(a), math.sin(a)]
+
+    for k, c in enumerate(COR_TORRI):
+        davanti = k < 2
+        kit.frame[:] = GLOB
+        sol(True)
+        lathe(S, c[0], c[1], Z_FONDO - 0.2, [(0.0, 8.2), (0.65, 8.2), (0.8, 7.95), (7.9, 6.95)], seg=24)
+        lathe(C, c[0], c[1], 2.3, [(0.4, 6.85), (6.3, 6.75), (6.3, 7.2), (7.4 if davanti else 7.3, 7.2)], seg=24)
+        sol(False)
+        lathe(K, c[0], c[1], 2.3, [(0.0, 6.95), (0.08, 7.22), (0.32, 7.26), (0.44, 6.95)], seg=24)
+        if davanti:                                      # calotta bassa arretrata
+            lathe(K, c[0], c[1], 9.7, [(0.0, 7.3), (0.16, 7.3), (0.16, 6.6)], seg=24)
+            lathe("basolato", c[0], c[1], 9.86, [(0.0, 6.6), (0.5, 5.9), (1.25, 0.8)], seg=24)
+        else:                                            # terrazza aperta col parapetto rotto
+            for j, hh in enumerate((1.1, 0.5, 1.4, 0.8, 1.2, 0.4, 1.0, 1.5, 0.6, 1.1, 0.9, 1.3, 0.5, 1.2)):
+                raggio(c, 2 * math.pi * j / 14)
+                box(C, -1.6, 1.6, 9.5, 9.6 + hh, 6.45, 7.2)
+        d_cort = (Q[k][0] - c[0], Q[k][1] - c[1])
+        fuori = math.atan2(c[1] - sum(p[1] for p in Q) / 4, c[0] - sum(p[0] for p in Q) / 4)
+        for j in range(32):                              # beccatelli
+            raggio(c, 2 * math.pi * j / 32)
+            box(K, -0.2, 0.2, 7.95, 8.6, 6.7, 7.17)
+        for j in range(-3, 4):                           # cannoniere del tamburo e troniere basse, verso l'esterno
+            raggio(c, fuori + j * 0.62)
+            box(BU, -0.6, 0.6, 8.95, 9.5, 7.15, 7.23)
+            if j % 2:
+                box(BU, -0.45, 0.45, 3.0, 3.35, 6.8, 6.9)
+                half_disc(BU, 0.0, 3.35, 0.45, 6.8, 6.9, seg=6)
+        # finestra quadrata tra due riquadri a rilievo (un santo e lo stemma dei de' Monti)
+        a_r = math.atan2(FA[5], FA[4]) if davanti else (math.atan2(-FA[3], -FA[2]) if k == 3 else math.atan2(FA[3], FA[2]))
+        a_r += (-0.5 if k in (1, 3) else 0.5)
+        raggio(c, a_r)
+        box(BU, -0.4, 0.4, 4.7, 5.6, 6.76, 6.86)
+        for x0, x1, z0, z1 in ((-0.62, -0.4, 4.7, 5.6), (0.4, 0.62, 4.7, 5.6), (-0.7, 0.7, 4.52, 4.7), (-0.7, 0.7, 5.6, 5.78)):
+            box(K, x0, x1, z0, z1, 6.74, 6.92)
+        raggio(c, a_r + 0.3)
+        box(K, -0.75, 0.75, 4.2, 6.2, 6.7, 6.84)
+        box(OM, -0.6, 0.6, 4.35, 6.05, 6.84, 6.87)
+        _statuetta(0.0, 4.4, 6.93, 1.5)
+        raggio(c, a_r - 0.3)
+        box(K, -0.7, 0.7, 4.3, 6.0, 6.7, 6.84)
+        prism("statua", [(-0.45, 5.75), (0.45, 5.75), (0.45, 5.05), (0.0, 4.5), (-0.45, 5.05)], 6.84, 6.94)
+
+    # 4. Corpi sopra la terrazza: blocco di facciata, ala ovest col mastio merlato, ala est
+    sol(True)
+    kit.frame[:] = FA
+    box(C, -hA + 5.0, hA - 5.0, Z_TERR - 0.3, 12.6, -14.0, -0.5)
+    box(C, -hA + 6.4, hA - 6.4, 12.6, 14.1, -0.5, 0.0)                 # fascia d'attico della facciata
+    hD = _lato(Q, 3)
+    FD = list(kit.frame)
+    sD = 1 if _x_lato(Q[0]) > 0 else -1                 # t = metri dal torrione di nord-ovest
+    xd = lambda t: sD * (hD - t)
+    bx = lambda mat, t0, t1, z0, z1, d0, d1: box(mat, min(xd(t0), xd(t1)), max(xd(t0), xd(t1)), z0, z1, d0, d1)
+    bx(C, 14.3, 2 * hD - 12.0, Z_TERR - 0.3, 10.5, -18.2, -4.5)
+    bx(C, 15.0, 22.0, 10.5, 15.6, -12.5, -5.5)          # mastio quadrato
+    bx(K, 14.65, 22.35, 15.6, 16.0, -12.85, -5.15)
+    sol(False)
+    bx(K, 14.3, 2 * hD - 12.0, 9.9, 10.2, -4.5, -4.2)
+    for j in range(4):
+        t = 15.0 + j * 1.95
+        bx(C, t, t + 1.15, 16.0, 16.9, -5.65, -5.15)
+        bx(C, t, t + 1.15, 16.0, 16.9, -12.85, -12.35)
+        bx(C, 14.65, 15.15, 16.0, 16.9, -12.85 + j * 1.95 + 0.4, -12.85 + j * 1.95 + 1.55)
+        bx(C, 21.85, 22.35, 16.0, 16.9, -12.85 + j * 1.95 + 0.4, -12.85 + j * 1.95 + 1.55)
+    for t in (16.8, 20.2):
+        box(BU, xd(t) - 0.3, xd(t) + 0.3, 12.4, 13.4, -5.52, -5.45)
+    sol(True)
+    hB = _lato(Q, 1)
+    sB = 1 if _x_lato(Q[1]) > 0 else -1                 # t = metri dal torrione di nord-est
+    xb = lambda t: sB * (hB - t)
+    box(C, min(xb(14.3), xb(2 * hB - 10.0)), max(xb(14.3), xb(2 * hB - 10.0)), Z_TERR - 0.3, 9.0, -8.3, -3.0)
+    sol(False)
+
+    # 5. Cortine laterali e retro: fascia di mensoline, finestre ad arco con mostra chiara, merli sul retro
+    for i, (ts, basse) in {1: ((13.0, 20.5, 28.0, 35.5), (17.0, 31.5)), 3: ((12.0, 19.5, 27.0, 34.5), (16.0, 30.5))}.items():
+        h = _lato(Q, i)
+        sg = 1 if _x_lato(Q[1 if i == 1 else 0]) > 0 else -1
+        box(K, -h + 6.5, h - 6.5, 3.4, 3.62, 0.0, 0.2)
+        for j in range(int((2 * h - 13) / 0.8)):
+            box(K, -h + 6.6 + j * 0.8, -h + 6.9 + j * 0.8, 3.14, 3.4, 0.0, 0.16)
+        for t in ts:
+            _finestra_arco(sg * (h - t), 5.0, 6.3, 0.55)
+        for t in basse:
+            box(BU, sg * (h - t) - 0.4, sg * (h - t) + 0.4, 3.75, 4.05, 0.0, 0.05)
+            half_disc(BU, sg * (h - t), 4.05, 0.4, 0.0, 0.05, seg=6)
+        box(K, -h + 6.5, h - 6.5, 8.5, 8.6, -1.05, 0.06)
+    hC = _lato(Q, 2)
+    FC = list(kit.frame)
+    XG = _x_lato(COR_CANCELLO)
+    box(K, -hC + 6.5, hC - 6.5, 3.4, 3.62, 0.0, 0.2)
+    for j in range(int((2 * hC - 14) / 2.0) + 1):
+        box(C, -hC + 7.0 + j * 2.0, -hC + 8.0 + j * 2.0, 7.9, 8.7, -1.0, 0.0)
+    for x in (-10.0, -4.0, 9.0):
+        _finestra_arco(XG + x, 4.6, 5.6, 0.45)
+
+    # 6. Accesso posteriore dal cancello a sud: terrapieno a filo strada, porta nella cortina, scala che scende nel fossato
+    sol(True)
+    d_m = (COR_CANCELLO[0] - FC[0]) * FC[4] + (COR_CANCELLO[1] - FC[1]) * FC[5]      # distanza del muro a sud
+    box(S, XG - 3.5, XG + 3.5, Z_FONDO - 0.2, -0.1, 0.2, d_m + 0.6)
+    box("basolato", XG - 3.5, XG + 3.5, -0.1, 0.1, 0.2, d_m + 0.6)
+    box(C, XG - 2.2, XG + 2.2, 0.09, 4.4, 0.0, 0.8)
+    d_s = d_m - 3.2                                      # cima della scala, sul fianco del terrapieno
+    box(S, XG + 3.5, XG + 3.9, 0.09, 0.95, 1.4, d_m - 0.4)
+    box(S, XG - 3.9, XG - 3.5, 0.09, 0.95, 1.4, d_s - 1.7)
+    box(S, XG - 3.9, XG - 3.5, 0.09, 0.95, d_s, d_m - 0.4)
+    box(S, XG - 5.3, XG - 3.5, Z_FONDO - 0.2, 0.09, d_s - 1.7, d_s)
+    n_g = 30
+    for j in range(n_g):
+        z = 0.09 + (Z_FONDO - 0.09) * (j + 1) / n_g
+        box(S, XG - 5.3, XG - 3.5, Z_FONDO - 0.2, z, d_s - 1.7 - 0.32 * (j + 1), d_s - 1.7 - 0.32 * j)
+    sol(False)
+    box(K, XG - 5.45, XG - 5.3, Z_FONDO, 0.5, d_s - 1.7, d_s)
+    _portone(XG, 1.1, 3.2, d=0.8)
+
+    # 7. Facciata barocca (1667): sotto resta il muro cinquecentesco, sopra finestre, nicchie con statue, busti, attico
+    kit.frame[:] = FA
+    for s in (-1, 1):
+        x0, x1 = (XE + s * 4.3, s * (hA - 6.5)) if s > 0 else (s * (hA - 6.5), XE + s * 4.3)
+        box(K, x0, x1, 3.4, 3.62, 0.0, 0.2)
+        for j in range(int((x1 - x0) / 0.7)):
+            box(K, x0 + 0.15 + j * 0.7, x0 + 0.45 + j * 0.7, 3.14, 3.4, 0.0, 0.16)
+        box(K, x0, x1, 6.95, 7.1, 0.0, 0.14)
+        box(K, x0, x1, 12.2, 12.6, 0.0, 0.5)                              # cornicione su mensole
+        box(K, x0, x1, 14.0, 14.2, -0.55, 0.12)
+        for j in range(int((x1 - x0) / 0.9)):
+            box(K, x0 + 0.3 + j * 0.9, x0 + 0.55 + j * 0.9, 11.9, 12.2, 0.0, 0.36)
+        for j in range(8):                                               # aperture a croce dell'attico
+            x = x0 + (x1 - x0) * (j + 0.5) / 8
+            box(BU, x - 0.28, x + 0.28, 13.2, 13.4, 0.0, 0.03)
+            box(BU, x - 0.1, x + 0.1, 12.95, 13.65, 0.0, 0.03)
+        for dx in (6.35, 9.7, 12.9, 16.0):                               # finestre alte, ognuna con un busto sopra
+            x = XE + s * dx
+            _finestra(x, 7.4, 9.6, 0.6, cornice=K, buio=BU)
+            box(K, x - 0.75, x + 0.75, 9.96, 10.1, 0.0, 0.3)
+            box(K, x - 0.3, x + 0.3, 10.1, 10.4, 0.0, 0.3)
+            lathe("statua", x, 0.18, 10.4, [(0.0, 0.24), (0.3, 0.2), (0.38, 0.1)], seg=6)
+            ball("statua", x, 10.92, 0.18, 0.15, seg=6)
+        for dx in (4.85, 8.0, 11.3, 14.5, 17.5):                         # statue allegoriche nelle nicchie a conchiglia
+            x = XE + s * dx
+            box(OM, x - 0.48, x + 0.48, 9.0, 10.5, 0.0, 0.04)
+            half_disc(OM, x, 10.5, 0.48, 0.0, 0.04, seg=8)
+            arch_band(K, x, 10.5, 0.62, 0.62, 0.14, 0.0, 0.12, 8)
+            box(K, x - 0.6, x + 0.6, 8.75, 9.0, 0.0, 0.42)
+            wedge(K, x - 0.35, x + 0.35, [(0.0, 8.75), (0.36, 8.75), (0.0, 8.3)])
+            _statuetta(x, 9.0, 0.22, 1.5)
+        for dx, z0, z1 in ((9.2, 4.2, 5.4), (15.0, 4.2, 5.4)):           # finestrelle ad arco del muro vecchio
+            _finestra_arco(XE + s * dx, z0, z1, 0.45, cornice=C)
+        box(BU, XE + s * 12.1 - 0.45, XE + s * 12.1 + 0.45, 3.75, 4.0, 0.0, 0.05)
+        half_disc(BU, XE + s * 12.1, 4.0, 0.45, 0.0, 0.05, seg=6)
+    # corpo centrale: sporge appena ed è più alto, con portale, balcone su mensole figurate e tre statue
+    sol(True)
+    box(S, XE - 4.3, XE + 4.3, Z_FONDO - 0.2, 0.0, -1.0, 0.9)
+    box("basolato", XE - 1.8, XE + 1.8, -0.3, 0.09, -14.5, 0.9)
+    for s in (-1, 1):
+        box(C, min(XE + s * 1.2, XE + s * 4.3), max(XE + s * 1.2, XE + s * 4.3), 0.0, 2.4, -0.5, 0.35)
+        box(C, XE + s * 1.65 - 0.15, XE + s * 1.65 + 0.15, 0.0, 2.6, -14.5, -0.5)
+    _arco_muro(C, XE, 2.4, 1.2, XE - 4.3, XE + 4.3, 3.9, -0.5, 0.35, 8)
+    box(C, XE - 4.3, XE + 4.3, 3.9, 14.7, -0.5, 0.35)
+    arch_band(C, XE, 2.6, 1.8, 1.8, 0.3, -14.5, -0.5, 8)
+    sol(False)
+    for s in (-1, 1):
+        box(K, min(XE + s * 1.2, XE + s * 1.85), max(XE + s * 1.2, XE + s * 1.85), 0.0, 2.4, 0.35, 0.8)
+        box("legno", XE + s * 1.3 - 0.05, XE + s * 1.3 + 0.05, 0.1, 3.3, -2.9, -0.55)       # battenti aperti
+        x = XE + s * 2.2
+        _finestra(x, 7.1, 8.7, 0.45, d=0.35, cornice=K, buio=BU)
+        box(OM, x - 0.5, x + 0.5, 9.75, 11.2, 0.35, 0.39)
+        half_disc(OM, x, 11.2, 0.5, 0.35, 0.39, seg=8)
+        arch_band(K, x, 11.2, 0.64, 0.64, 0.14, 0.35, 0.47, 8)
+        box(K, x - 0.65, x + 0.65, 9.45, 9.75, 0.35, 0.8)
+        _statuetta(x, 9.75, 0.58, 1.5)
+    _arco_muro(K, XE, 2.4, 1.2, XE - 1.85, XE + 1.85, 5.6, 0.35, 0.8, 8)
+    box(K, XE - 2.0, XE + 2.0, 5.6, 5.8, 0.35, 0.9)
+    box(OM, XE - 1.3, XE + 1.3, 4.45, 5.15, 0.8, 0.83)                    # lapide (testo non riportato)
+    for z in (4.6, 4.8, 5.0):
+        box("lettere", XE - 1.1, XE + 1.1, z - 0.03, z + 0.03, 0.83, 0.84)
+    box(K, XE - 4.55, XE + 4.55, 6.82, 7.0, 0.35, 1.8)                    # balcone
+    for j in range(10):
+        x = XE - 4.2 + j * 8.4 / 9
+        wedge(K, x - 0.16, x + 0.16, [(0.35, 6.82), (1.7, 6.82), (1.7, 6.62), (0.35, 5.95)])
+    box(K, XE - 4.55, XE + 4.55, 7.0, 7.95, 1.62, 1.8)
+    box(K, XE - 4.6, XE + 4.6, 7.95, 8.05, 1.56, 1.86)
+    for s in (-1, 1):
+        box(K, min(XE + s * 4.37, XE + s * 4.55), max(XE + s * 4.37, XE + s * 4.55), 7.0, 7.95, 0.35, 1.62)
+        for j in range(4):                                               # fregi del parapetto
+            disc("statua", XE + s * (0.9 + j * 1.0), 7.48, 0.3, 1.8, 1.85, seg=8)
+    prism("statua", [(XE - 0.36, 7.85), (XE + 0.36, 7.85), (XE + 0.36, 7.4), (XE, 7.05), (XE - 0.36, 7.4)], 1.8, 1.9)   # stemma
+    box(OM, XE - 0.9, XE + 0.9, 10.2, 10.9, 0.35, 0.39)                   # cartiglio
+    box(K, XE - 1.0, XE + 1.0, 10.9, 11.0, 0.35, 0.5)
+    box(OM, XE - 0.55, XE + 0.55, 11.55, 13.2, 0.35, 0.39)                # Francesco Trane, in asse e più in alto
+    half_disc(OM, XE, 13.2, 0.55, 0.35, 0.39, seg=8)
+    arch_band(K, XE, 13.2, 0.7, 0.7, 0.15, 0.35, 0.47, 8)
+    box(K, XE - 0.7, XE + 0.7, 11.25, 11.55, 0.35, 0.82)
+    _statuetta(XE, 11.55, 0.6, 1.65)
+    box(K, XE - 4.5, XE + 4.5, 13.9, 14.3, 0.35, 0.85)
+    box(K, XE - 4.4, XE + 4.4, 14.7, 14.85, -0.55, 0.45)
+    for j in range(10):
+        box(K, XE - 4.2 + j * 0.9, XE - 3.95 + j * 0.9, 13.6, 13.9, 0.35, 0.7)
+
+    # 8. Rampa a trapezio e ponte a due arcate: il piano è a filo della piazza, sotto restano i varchi verso il fossato
+    kit.frame[:] = [FA[0] + FA[2] * XE, FA[1] + FA[3] * XE, FA[4], FA[5], FA[2], FA[3]]     # x = distanza dalla facciata
+    GX, GY, gnx, gny, gux, guy = kit.frame
+    in_g = lambda p: ((p[0] - GX) * gnx + (p[1] - GY) * gny, (p[0] - GX) * gux + (p[1] - GY) * guy)
+    (xw0, lw0), (xw1, lw1) = in_g(FO[0]), in_g(FO[ult])
+    lo, hi = (lw0, xw0), (lw1, xw1)
+    if lo[0] > hi[0]:
+        lo, hi = hi, lo
+    X_P = 3.4                                            # fin qui i fianchi sono paralleli (ponte), poi si allargano
+    lat0 = lambda x: -2.15 if x <= X_P else -2.15 + (lo[0] + 2.15) * (x - X_P) / (lo[1] - X_P)
+    lat1 = lambda x: 2.15 if x <= X_P else 2.15 + (hi[0] - 2.15) * (x - X_P) / (hi[1] - X_P)
+    X_F = min(lo[1], hi[1]) + 0.3
+
+    def pezzo(mat, xa, za, xb, zb, zt, r0=0.0, r1=0.0):
+        """tratto della rampa tra due sezioni: sotto può salire lungo un arco, i fianchi seguono il trapezio."""
+        for x0, x1 in ((xa, min(xb, X_P)), (max(xa, X_P), xb)) if xa < X_P < xb else ((xa, xb),):
+            f = lambda x: za + (zb - za) * (x - xa) / (xb - xa)
+            v = [kit.P(x0, f(x0), lat0(x0) + r0), kit.P(x0, f(x0), lat1(x0) - r1), kit.P(x1, f(x1), lat1(x1) - r1), kit.P(x1, f(x1), lat0(x1) + r0),
+                 kit.P(x0, zt, lat0(x0) + r0), kit.P(x0, zt, lat1(x0) - r1), kit.P(x1, zt, lat1(x1) - r1), kit.P(x1, zt, lat0(x1) + r0)]
+            kit.add(mat, v, [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
+
+    sol(True)
+    pezzo("basolato", 0.8, -0.5, X_F, -0.5, 0.1)
+    zb = Z_FONDO - 0.2
+    pezzo(S, 1.6, zb, 2.1, zb, -0.5)
+    pezzo(S, 5.7, zb, 6.6, zb, -0.5)
+    pezzo(S, 10.2, zb, X_F, zb, -0.5)
+    for xc in (3.9, 8.4):
+        pts = arc_pts(xc, -2.65, 1.8, 1.8, 0, math.pi, 10)[::-1]
+        for (xa, za), (xb_, zb_) in zip(pts, pts[1:]):
+            pezzo(S, xa, za, xb_, zb_, -0.5)
+    for z0, z1, mat, e in ((0.09, 0.95, S, 0.0), (0.95, 1.05, K, 0.05)):   # parapetti pieni
+        for r0, r1 in ((-e, None), (None, -e)):
+            for xa, xb_ in ((0.8, X_P), (X_P, X_F - 0.3)):
+                v = []
+                for zz in (z0, z1):
+                    for x in (xa, xb_):
+                        a = lat0(x) + r0 if r1 is None else lat1(x) - r1 - 0.4 - 2 * e
+                        v += [kit.P(x, zz, a), kit.P(x, zz, a + 0.4 + 2 * e)]
+                kit.add(mat, v, [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]])
+    sol(False)
+
+    # 9. Cortile: in fondo il grande arco acuto con la gradinata, a destra il balcone a balaustra, in alto i beccatelli
+    kit.frame[:] = GLOB
+    sol(True)
+    _tappo("basolato", poly_offset(COR_CORTE, 0.4), [], -0.3, 0.02)
+    _anello("basolato", COR_CORTE, 1.6, 1.6, Z_TERR - 0.28, Z_TERR + 0.06, dentro=0.15)
+    h = _lato(COR_CORTE, 3, interno=True)               # lato del blocco di facciata: esce l'androne
+    xc = _x_lato(pa(XE, -14.0))
+    _parete(C, h, 12.72, [(xc - 1.5, xc + 1.5, 4.1, True)], sp=1.3)
+    sol(False)
+    arch_band(K, xc, 2.6, 1.8, 1.8, 0.3, 0.0, 0.12, 10)
+    for x in (-6.5, -2.5, 2.5, 6.5):
+        _finestra(x, 7.6, 9.4, 0.55, cornice=K, buio=BU)
+    for x in (-5.5, 5.5):
+        if abs(x - xc) > 3:
+            _portone(x, 0.8, 2.9, cornice=K)
+
+    sol(True)
+    h = _lato(COR_CORTE, 1, interno=True)               # parete di fondo
+    A_G, ALT = 3.6, 3.95
+    box(C, x, -A_G, 0.0, 7.9, -0.5, 0.0)
+    box(C, A_G, h, 0.0, 7.9, -0.5, 0.0)
+    _vano_muro(C, _acuto_pts(0.0, 1.45, A_G, ALT, 6), -A_G, A_G, 7.9, -0.5, 0.0)
+    box(C, -A_G - 0.3, -A_G, 0.0, 5.6, -3.6, -0.5)       # fianchi, fondo e cielo della grande nicchia
+    box(C, A_G, A_G + 0.3, 0.0, 5.6, -3.6, -0.5)
+    box(C, -A_G - 0.3, A_G + 0.3, 0.0, 5.9, -3.9, -3.6)
+    box(C, -A_G - 0.3, A_G + 0.3, 5.5, 5.9, -3.6, -0.5)
+    box("basolato", -A_G, A_G, -0.3, 0.68, -3.6, 0.0)
+    for j in range(4):                                   # gradinata
+        box("basolato", -2.6, 2.6, -0.2, 0.68 - 0.17 * (j + 1), 0.35 * j, 0.35 * (j + 1))
+    sol(False)
+    box(K, -0.28, 0.28, 0.0, 2.1, 1.5, 2.06)             # pilastrino davanti alla gradinata
+    box(K, -0.36, 0.36, 2.1, 2.25, 1.42, 2.14)
+    pa_g = _acuto_pts(0.0, 1.45, A_G + 0.45, ALT + 0.45, 6)
+    pb_g = _acuto_pts(0.0, 1.45, A_G, ALT, 6)
+    for (o0, o1, i0, i1) in zip(pa_g, pa_g[1:], pb_g, pb_g[1:]):         # ghiera chiara dell'arco
+        prism(K, [o0, o1, i1, i0], 0.0, 0.06)
+    prism(BU, _acuto_pts(0.0, 2.3, 0.55, 0.9, 4) + [(-0.55, 1.3), (0.55, 1.3)][::-1], -3.6, -3.55)   # finestra in fondo
+    box(K, -0.75, 0.75, 1.1, 1.3, -3.6, -3.45)
+    _portone(2.3, 0.6, 2.2, d=-3.6, cornice=K)
+    for xq in (-4.9, 4.9):                               # riquadri a rilievo
+        box(K, xq - 0.45, xq + 0.45, 3.7, 4.7, 0.0, 0.08)
+        box("statua", xq - 0.3, xq + 0.3, 3.85, 4.55, 0.08, 0.14)
+    for xq, a, zt, due in ((-6.9, 1.55, 3.7, True), (6.9, 1.45, 3.6, False)):   # porte ad arco acuto ai lati
+        pts = _acuto_pts(xq, zt - a * 1.25, a, a * 1.25, 5)
+        prism(OM if due else "legno", pts + [(xq - a, 0.02), (xq + a, 0.02)], 0.0, 0.04)
+        for (o0, o1, i0, i1) in zip(_acuto_pts(xq, zt - a * 1.25, a + 0.3, a * 1.25 + 0.3, 5), _acuto_pts(xq, zt - a * 1.25, a + 0.3, a * 1.25 + 0.3, 5)[1:], pts, pts[1:]):
+            prism(K, [o0, o1, i1, i0], 0.0, 0.08)
+        if due:
+            for dx in (-0.7, 0.7):
+                box("legno", xq + dx - 0.55, xq + dx + 0.55, 0.02, 1.9, 0.04, 0.09)
+                half_disc("legno", xq + dx, 1.9, 0.55, 0.04, 0.09, seg=8)
+    box(K, -h, h, 6.75, 7.0, 0.0, 0.3)                   # beccatelli in cima
+    for j in range(int(2 * h / 0.5)):
+        box(K, -h + 0.12 + j * 0.5, -h + 0.38 + j * 0.5, 6.35, 6.75, 0.0, 0.24)
+
+    sol(True)
+    h = _lato(COR_CORTE, 0, interno=True)               # lato ovest (a destra guardando il fondo): balcone a balaustra
+    _parete(C, h, 10.62, [], sp=1.3)
+    box(K, -h, h, 4.35, 4.55, 0.0, 1.3)
+    sol(False)
+    for j in range(9):
+        x = -h + 0.5 + j * (2 * h - 1.0) / 8
+        wedge(K, x - 0.15, x + 0.15, [(0.0, 4.35), (1.2, 4.35), (1.2, 4.2), (0.0, 3.6)])
+    box(K, -h, h, 5.35, 5.47, 1.12, 1.3)
+    for j in range(int(2 * h / 0.45)):
+        lathe(K, -h + 0.25 + j * 0.45, 1.21, 4.55, [(0.0, 0.07), (0.3, 0.11), (0.6, 0.06), (0.8, 0.08)], seg=4)
+    for x in (-3.4, 0.6, 4.2):
+        _finestra_arco(x, 4.7, 6.2, 0.6)
+    for x in (-4.0, 0.0, 4.0):
+        _finestra(x, 7.9, 9.3, 0.5, cornice=K, buio=BU)
+    sx = 1 if _x_lato(COR_CORTE[1]) > 0 else -1          # verso la parete di fondo: grande nicchia ad arco e porta
+    box(OM, sx * 3.6 - 1.5, sx * 3.6 + 1.5, 0.02, 2.5, 0.0, 0.04)
+    half_disc(OM, sx * 3.6, 2.5, 1.5, 0.0, 0.04, seg=10)
+    arch_band(K, sx * 3.6, 2.5, 1.75, 1.75, 0.25, 0.0, 0.1, 10)
+    _portone(-sx * 2.6, 0.7, 2.6, cornice=K)
+
+    sol(True)
+    h = _lato(COR_CORTE, 2, interno=True)               # lato est: finestrone a sesto acuto, beccatelli
+    _parete(C, h, 9.12, [], sp=1.3)
+    sol(False)
+    sx = 1 if _x_lato(COR_CORTE[2]) > 0 else -1
+    pts = _acuto_pts(sx * 3.4, 3.4, 0.8, 1.2, 4)
+    prism(BU, pts + [(sx * 3.4 - 0.8, 2.2), (sx * 3.4 + 0.8, 2.2)], 0.0, 0.04)
+    for (o0, o1, i0, i1) in zip(_acuto_pts(sx * 3.4, 3.4, 1.05, 1.45, 4), _acuto_pts(sx * 3.4, 3.4, 1.05, 1.45, 4)[1:], pts, pts[1:]):
+        prism(K, [o0, o1, i1, i0], 0.0, 0.1)
+    for s in (-1, 1):
+        box(K, sx * 3.4 + s * 0.92 - 0.13, sx * 3.4 + s * 0.92 + 0.13, 2.2, 3.4, 0.0, 0.1)
+    _portone(-sx * 2.5, 0.8, 2.8, cornice=K)
+    box(K, -h, h, 8.1, 8.3, 0.0, 0.28)
+    for j in range(int(2 * h / 0.5)):
+        box(K, -h + 0.12 + j * 0.5, -h + 0.38 + j * 0.5, 7.7, 8.1, 0.0, 0.22)
+
+    ob = kit.build("corigliano_castello")
+    _collisioni_fine("corigliano_castello_collisioni")
+    spec = {"cor_pietra": ("conci", 256, 10, 4, 0.06, 0.84, 0.07), "cor_scarpa": ("conci", 256, 10, 4, 0.08, 0.78, 0.14),
+            "cor_chiara": ("conci", 256, 8, 3, 0.03, 0.91, 0.04), "cor_roccia": ("rumore", 256, 0.12, 0.06),
+            "cor_terra": ("rumore", 256, 0.07, 0.05)}
+    for nome, img in _pietre_texture("corigliano_", 1667, spec).items():
         m = ob.data.materials[ob.data.materials.find(nome)]
         nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
         nodo.image = img

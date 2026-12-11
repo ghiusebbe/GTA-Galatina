@@ -80,8 +80,8 @@
       "poi": "corigliano_castello",
       "radius": 15,
       "offset": {
-        "x": 0,
-        "y": 0
+        "x": -16,
+        "y": 40
       },
       "vehicleTag": "vespa"
     },
