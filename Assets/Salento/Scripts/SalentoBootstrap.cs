@@ -235,90 +235,133 @@ namespace Salento
     }
 
     /// <summary>
-    /// Qualche veicolo parcheggiato nei paesi vicino al giocatore. Gli id sono quelli di veicoli.json
-    /// (462 è lo scooter, 478 il camion da campagna, ecc.).
+    /// Auto parcheggiate nei paesi: nei posti con le strisce dei parcheggi veri (OsmTownBuilder) e lungo le vie,
+    /// poche e piccole nel centro storico (Apette, scooter, utilitarie), di più fuori, ogni tanto una in doppia fila.
+    /// I posti si decidono quando arrivi in un paese e cambiano a ogni visita; le auto vere esistono solo entro
+    /// <see cref="raggio"/> dal giocatore (leggero anche sul cellulare).
     /// </summary>
     public class ParkedVehicles : MonoBehaviour
     {
-        public int perTown = 16;
-        public float activationDistance = 450f;
-        public int[] models = { 462, 478, 410, 436, 466, 516, 543, 549, 422, 418, 404 };
+        public float raggio = 170f;          // le auto compaiono entro questa distanza dal giocatore
+        public float via = 230f;             // e spariscono oltre questa, se nessuno le ha spostate
+        public int perGiro = 6;              // auto create al massimo per controllo, per non dare scatti
 
-        readonly HashSet<string> m_spawnedTowns = new HashSet<string>();
-        readonly Dictionary<string, List<Car>> m_cars = new Dictionary<string, List<Car>>();
+        class Posto { public Vector3 p; public Quaternion r; public bool centro, vuoto, messa; public Car car; }
+        readonly Dictionary<string, List<Posto>> m_posti = new Dictionary<string, List<Posto>>();
+        readonly List<Car> m_lasciate = new List<Car>();     // auto spostate dal giocatore: restano finché è vicino
+        int m_visite;
 
-        void Start() => InvokeRepeating(nameof(Tick), 2f, 3f);
+        void Start() => InvokeRepeating(nameof(Tick), 2f, 1f);
 
         void Tick()
         {
             var world = SalentoWorld.Instance;
             var ped = Ped.Instance;
             if (world == null || !world.IsBuilt || ped == null) return;
+            Vector3 io = ped.transform.position;
 
-            var net = TrafficManager.Network;
+            for (int i = m_lasciate.Count - 1; i >= 0; i--)
+            {
+                var car = m_lasciate[i];
+                if (car == null) { m_lasciate.RemoveAt(i); continue; }
+                if (car.Driver == null && (car.transform.position - io).sqrMagnitude > 140f * 140f)
+                {
+                    Destroy(car.gameObject);
+                    m_lasciate.RemoveAt(i);
+                }
+            }
+
+            int create = 0;
             foreach (var town in world.Data.towns)
             {
                 Vector3 c = world.GetTownCenter(town.id);
-                float dist = Vector3.Distance(c, ped.transform.position);
-                // lontano: via le auto parcheggiate (tranne quella del giocatore), si rimettono quando torni
-                if (dist > activationDistance + town.radius + 300f && m_spawnedTowns.Remove(town.id))
+                float dist = Vector3.Distance(c, io);
+                if (dist > town.radius + via + 100f)
                 {
-                    // l'auto che il giocatore guida o ha appena lasciato qui vicino resta dov'è
-                    foreach (var car in m_cars[town.id])
-                        if (car != null && car.Driver == null
-                            && (car.transform.position - ped.transform.position).sqrMagnitude > 140f * 140f)
-                            Destroy(car.gameObject);
-                    m_cars.Remove(town.id);
-                }
-                if (m_spawnedTowns.Contains(town.id)) continue;
-                if (dist > activationDistance + town.radius) continue;
-                m_spawnedTowns.Add(town.id);
-                var list = m_cars[town.id] = new List<Car>();
-
-                var rng = new System.Random(SalentoWorld.Hash(town.id) + 7);
-                int placed = 0;
-
-                // 1. parcheggia lungo i bordi delle vie del paese (auto allineate al marciapiede)
-                if (net != null && net.sidewalks.Count > 0)
-                {
-                    var localSw = new List<(Vector3 pos, Vector3 dir, float halfWidth)>();
-                    float rSq = (town.radius * 0.85f) * (town.radius * 0.85f);
-                    for (int k = 0; k < net.sidewalks.Count; k++)
+                    // andato via dal paese: alla prossima visita posti e auto nuovi
+                    if (m_posti.TryGetValue(town.id, out var vecchi))
                     {
-                        var sw = net.sidewalks[k];
-                        if (sw.halfWidth < 2.8f) continue;
-                        Vector3 d = sw.pos - c; d.y = 0;
-                        if (d.sqrMagnitude <= rSq) localSw.Add(sw);
+                        foreach (var po in vecchi) Togli(po);
+                        m_posti.Remove(town.id);
                     }
-                    int streetTarget = (perTown * 3) / 4;
-                    for (int i = 0; i < localSw.Count * 2 && i < 160 && placed < streetTarget; i++)
-                    {
-                        var sw = localSw[rng.Next(localSw.Count)];
-                        float s = rng.NextDouble() < 0.5 ? -1f : 1f;
-                        Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * s;
-                        Vector3 p = sw.pos + side * (sw.halfWidth - 0.55f);
-                        if (!world.IsOnLand(p) || world.IsInsidePoiClearance(new Vector2(p.x, p.z), 3f)) continue;
-                        Quaternion rot = Quaternion.LookRotation(s > 0 ? sw.dir : -sw.dir);
-                        if (!IsFreeSpot(p, rot)) continue;
-                        int model = VehicleCatalog.RandomParkedModel(rng, models[rng.Next(models.Length)]);
-                        list.Add(Car.Create(model, p + Vector3.up * 0.3f, rot));
-                        placed++;
-                    }
+                    continue;
                 }
-
-                // 2. resto in parcheggi e slarghi liberi del paese
-                for (int i = 0; i < perTown * 10 && placed < perTown; i++)
+                if (!m_posti.TryGetValue(town.id, out var posti))
                 {
-                    float a = (float)rng.NextDouble() * 360f, d = (float)rng.NextDouble() * town.radius * 0.7f;
-                    Vector3 p = c + Quaternion.Euler(0, a, 0) * Vector3.forward * d;
-                    if (world.IsInsidePoiClearance(new Vector2(p.x, p.z), 3f)) continue;
-                    Quaternion rot = Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0);
-                    if (!IsFreeSpot(p, rot)) continue;
-                    int model = VehicleCatalog.RandomParkedModel(rng, models[rng.Next(models.Length)]);
-                    list.Add(Car.Create(model, p + Vector3.up * 0.3f, rot));
-                    placed++;
+                    if (dist > town.radius + raggio) continue;
+                    m_posti[town.id] = posti = Prepara(world, town, c, ++m_visite);
+                }
+                foreach (var po in posti)
+                {
+                    if (po.vuoto) continue;
+                    if (po.messa && po.car == null) { po.vuoto = true; continue; }   // distrutta: resta il posto libero
+                    float d = (po.p - io).sqrMagnitude;
+                    if (po.car == null && d < raggio * raggio && create < perGiro)
+                    {
+                        if (!IsFreeSpot(po.p, po.r)) { po.vuoto = true; continue; }
+                        var rng = new System.Random(po.p.GetHashCode() ^ m_visite);
+                        int model = po.centro
+                            ? VehicleCatalog.RandomParkedModel(rng, 410, v => v.classe == "utilitaria" || v.classe == "ape" || v.classe == "moto_urbana")
+                            : VehicleCatalog.RandomParkedModel(rng, 410);
+                        po.car = Car.Create(model, po.p + Vector3.up * 0.3f, po.r);
+                        po.messa = true;
+                        create++;
+                    }
+                    else if (po.car != null && d > via * via)
+                        Togli(po);
                 }
             }
+        }
+
+        /// <summary>Toglie l'auto del posto; se il giocatore l'ha guidata o spostata resta dov'è per un po'.</summary>
+        void Togli(Posto po)
+        {
+            if (po.car == null) return;
+            if (po.car.Driver != null || (po.car.transform.position - po.p).sqrMagnitude > 9f) m_lasciate.Add(po.car);
+            else Destroy(po.car.gameObject);
+            po.car = null;
+            po.messa = false;
+        }
+
+        static List<Posto> Prepara(SalentoWorld world, Salento.Geo.TownData town, Vector3 c, int visita)
+        {
+            var rng = new System.Random(SalentoWorld.Hash(town.id) + 7919 * visita);
+            var posti = new List<Posto>();
+            float rCentro = town.radius * 0.52f;   // come le case "storiche" di OsmTownBuilder
+            System.Func<Vector3, bool> centro = p => { Vector3 d = p - c; d.y = 0f; return d.magnitude < rCentro; };
+
+            // 1. parcheggi con le strisce: pieni per due terzi, di più nel centro
+            if (world.Stalli.TryGetValue(town.id, out var stalli))
+                foreach (var s in stalli)
+                {
+                    bool ce = centro(s.position);
+                    posti.Add(new Posto { p = s.position, r = rng.NextDouble() < 0.5 ? s.rotation : s.rotation * Quaternion.Euler(0, 180f, 0),
+                        centro = ce, vuoto = rng.NextDouble() > (ce ? 0.8 : 0.6) });
+                }
+
+            // 2. lungo le vie, accostate al marciapiede: poche nel centro storico, di più fuori; ogni tanto in doppia fila
+            var net = TrafficManager.Network;
+            if (net != null)
+            {
+                float rSq = town.radius * 0.85f * town.radius * 0.85f;
+                foreach (var sw in net.sidewalks)
+                {
+                    if (sw.halfWidth < 2.8f) continue;
+                    Vector3 d = sw.pos - c; d.y = 0;
+                    if (d.sqrMagnitude > rSq) continue;
+                    bool ce = d.magnitude < rCentro;
+                    for (int lato = -1; lato <= 1; lato += 2)
+                    {
+                        if (rng.NextDouble() > (ce ? 0.22 : 0.5)) continue;
+                        Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * lato;
+                        bool doppia = !ce && sw.halfWidth >= 4.5f && rng.NextDouble() < 0.04;
+                        Vector3 p = sw.pos + sw.dir * 6f + side * (sw.halfWidth - (doppia ? 2.9f : 0.55f));
+                        if (!world.IsOnLand(p) || world.IsInsidePoiClearance(new Vector2(p.x, p.z), 3f)) continue;
+                        posti.Add(new Posto { p = p, r = Quaternion.LookRotation(lato > 0 ? sw.dir : -sw.dir), centro = ce });
+                    }
+                }
+            }
+            return posti;
         }
 
         static bool IsFreeSpot(Vector3 p, Quaternion rot)

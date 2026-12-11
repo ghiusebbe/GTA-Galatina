@@ -128,6 +128,9 @@ namespace Salento.World
             return !Physics.CheckBox(new Vector3(q.x, 1.15f, q.z), new Vector3(halfSize, 1f, halfSize), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
         }
 
+        /// <summary>Posti auto con le strisce dei parcheggi veri di ogni paese (OsmTownBuilder), riempiti da ParkedVehicles.</summary>
+        public readonly Dictionary<string, List<Pose>> Stalli = new Dictionary<string, List<Pose>>();
+
         public bool TryGetOsmTown(string townId, out OsmTownData data) => m_osmTowns.TryGetValue(townId, out data);
 
         /// <summary>Terra o mare? Nei paesi di mare importati vale la costa vera, altrove quella in scala.</summary>

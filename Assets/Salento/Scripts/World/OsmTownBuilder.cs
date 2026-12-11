@@ -275,6 +275,10 @@ namespace Salento.World
             // la NavMesh dei pedoni usa le piante delle case (prismi bassi), non le facciate dettagliate
             world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
 
+            // posti auto con le strisce nei parcheggi: le auto le mette ParkedVehicles, vicino al giocatore
+            world.Stalli[town.id] = PostiAuto(world, data, center, shift, buildingPolys, props.Get(mats.Faro));
+            yield return null;
+
             // --- 5. arredo urbano lungo strade e piazze (lampioni, fioriere, panchine, cestini, dissuasori, alberi)
             yield return PlaceUrbanDetails(town.id, world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi, carreggiate, porte);
         }
@@ -1494,6 +1498,58 @@ namespace Salento.World
         }
 
         /// <summary>only: indici degli edifici da controllare (dalla griglia); null = tutti.</summary>
+        /// <summary>
+        /// Posti auto 2.5 x 5 m nei parcheggi di OSM: file doppie parallele al lato più lungo, corsia di 6 m fra una coppia
+        /// e l'altra, solo dove il posto sta tutto dentro il parcheggio e lontano dalle case. Disegna le strisce bianche.
+        /// </summary>
+        static List<Pose> PostiAuto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
+            List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, MeshBuilder strisce)
+        {
+            var posti = new List<Pose>();
+            foreach (var area in data.areas)
+            {
+                if (area.kind != "parcheggio") continue;
+                var pts = ToPoints(area.points, center, shift);
+                if (pts.Count < 3) continue;
+                var poly = pts.ConvertAll(p => new Vector2(p.x, p.z));
+                Vector2 d = Vector2.right;
+                float lato = 0f;
+                for (int i = 0; i < poly.Count; i++)
+                {
+                    var e = poly[(i + 1) % poly.Count] - poly[i];
+                    if (e.sqrMagnitude > lato) { lato = e.sqrMagnitude; d = e.normalized; }
+                }
+                var n = new Vector2(-d.y, d.x);
+                float u0 = float.MaxValue, u1 = float.MinValue, v0 = float.MaxValue, v1 = float.MinValue;
+                foreach (var p in poly)
+                {
+                    float u = Vector2.Dot(p, d), v = Vector2.Dot(p, n);
+                    u0 = Mathf.Min(u0, u); u1 = Mathf.Max(u1, u); v0 = Mathf.Min(v0, v); v1 = Mathf.Max(v1, v);
+                }
+                float yaw = Mathf.Atan2(n.x, n.y) * Mathf.Rad2Deg;   // le auto stanno lungo n
+                int quanti = 0;
+                for (float v = v0 + 0.4f; v + 5f <= v1 && quanti < 300; v += 6f)   // 6 m di corsia dopo ogni coppia di file
+                    for (int fila = 0; fila < 2 && v + 5f <= v1; fila++, v += 5f)
+                        for (float u = u0 + 0.4f; u + 2.5f <= u1 && quanti < 300; u += 2.5f)
+                        {
+                            Vector2 c = d * (u + 1.25f) + n * (v + 2.5f);
+                            if (!PolygonUtil.Contains(poly, c + d * 1.2f + n * 2.4f) || !PolygonUtil.Contains(poly, c - d * 1.2f + n * 2.4f)
+                                || !PolygonUtil.Contains(poly, c + d * 1.2f - n * 2.4f) || !PolygonUtil.Contains(poly, c - d * 1.2f - n * 2.4f))
+                                continue;
+                            if (InsideAnyBuilding(c, edifici, 2.6f) || world.IsInsidePoiClearance(c, 2f) || !world.IsOnLand(new Vector3(c.x, 0f, c.y)))
+                                continue;
+                            foreach (float s in new[] { -1.25f, 1.25f })
+                            {
+                                Vector2 l = c + d * s;
+                                strisce.AddBox(new Vector3(l.x, 0.07f, l.y), new Vector3(0.1f, 0.006f, 5f), yaw);
+                            }
+                            posti.Add(new Pose(new Vector3(c.x, 0f, c.y), Quaternion.Euler(0f, yaw + (fila == 0 ? 180f : 0f), 0f)));
+                            quanti++;
+                        }
+            }
+            return posti;
+        }
+
         static bool InsideAnyBuilding(Vector2 p, List<(Vector2 min, Vector2 max, List<Vector2> poly)> polys, float margin = 0.3f, List<int> only = null)
         {
             int n = only != null ? only.Count : polys.Count;

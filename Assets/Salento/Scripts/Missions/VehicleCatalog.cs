@@ -60,7 +60,6 @@ namespace Salento.Missions
         static Dictionary<int, VehicleEntry> s_byModel;
         static Dictionary<string, VehicleClassSpec> s_classes;
         static List<VehicleEntry> s_parked;
-        static int s_totalWeight;
 
         static void Load()
         {
@@ -68,7 +67,6 @@ namespace Salento.Missions
             s_byModel = new Dictionary<int, VehicleEntry>();
             s_classes = new Dictionary<string, VehicleClassSpec>();
             s_parked = new List<VehicleEntry>();
-            s_totalWeight = 0;
 
             var ta = Resources.Load<TextAsset>("Salento/veicoli");
             if (ta == null) return;
@@ -89,7 +87,6 @@ namespace Salento.Missions
                     if (v.peso > 0)
                     {
                         s_parked.Add(v);
-                        s_totalWeight += v.peso;
                     }
                 }
             }
@@ -120,13 +117,16 @@ namespace Salento.Missions
         }
 
         /// <summary>Modello a caso per le auto parcheggiate, secondo i pesi del file (più Pandora e Apette che Maserotti).</summary>
-        public static int RandomParkedModel(System.Random rng, int fallback)
+        public static int RandomParkedModel(System.Random rng, int fallback, System.Func<VehicleEntry, bool> filtro = null)
         {
             Load();
-            if (s_totalWeight <= 0) return fallback;
-            int x = rng.Next(s_totalWeight);
+            int tot = 0;
+            foreach (var v in s_parked) if (filtro == null || filtro(v)) tot += v.peso;
+            if (tot <= 0) return fallback;
+            int x = rng.Next(tot);
             foreach (var v in s_parked)
             {
+                if (filtro != null && !filtro(v)) continue;
                 if (x < v.peso) return v.model;
                 x -= v.peso;
             }
