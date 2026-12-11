@@ -304,29 +304,28 @@ namespace Salento.Missions
                     Shadow(new Rect(W - 620, H - 128, 580, 30), m_areaDialect, m_areaSmall);
             }
 
-            // Logo del paese alla prima visita: entra in dissolvenza in basso a destra, poi svanisce
-            float vehicleY = H - 250;
+            // Logo del paese alla prima visita: in alto al centro, sopra il personaggio; entra in dissolvenza, poi svanisce
             float lt = Time.time - m_logoStart;
             if (m_logo != null && lt >= 0f && lt < LogoDuration)
             {
                 float a = Mathf.Clamp01(lt / 0.5f) * Mathf.Clamp01((LogoDuration - lt) / 0.9f);
                 float grow = Mathf.Lerp(0.9f, 1f, 1f - Mathf.Pow(1f - Mathf.Clamp01(lt / 0.6f), 3f));
-                float lw = Mathf.Min(W * 0.42f, 720f);
+                float lw = Mathf.Min(W * 0.5f, 760f);
                 float lh = lw * m_logo.height / m_logo.width;
-                float maxH = H * 0.24f;
+                float maxH = H * 0.2f;
                 if (lh > maxH) { lw *= maxH / lh; lh = maxH; }
                 lw *= grow; lh *= grow;
-                var lr = new Rect(W - 36 - lw, H - 92 - lh, lw, lh);
+                float top = Mathf.Max(84f, H * 0.09f);   // sotto la riga dell'obiettivo
+                var lr = new Rect((W - lw) * 0.5f, top + (maxH - lh) * 0.5f, lw, lh);
                 GUI.color = new Color(1f, 1f, 1f, a);
                 GUI.DrawTexture(lr, m_logo, ScaleMode.ScaleToFit, true);
                 GUI.color = Color.white;
-                vehicleY = Mathf.Min(vehicleY, lr.y - 54);
             }
             else if (m_logo != null && lt >= LogoDuration) m_logo = null;
 
             // Nome del veicolo
             if (Time.time < m_vehicleUntil && m_vehicleName != null)
-                Shadow(new Rect(W - 620, vehicleY, 580, 50), m_vehicleName, m_areaSmall);
+                Shadow(new Rect(W - 620, H - 250, 580, 50), m_vehicleName, m_areaSmall);
 
             // Tachimetro / stato veicolo / prompt [F] (allineato alla logica di salita reale e mai sovrapposto ai sottotitoli!)
             bool dialogueActive = m_line != null && Time.time < m_lineUntil;
