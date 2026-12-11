@@ -7,7 +7,7 @@
   "startPoi": "otranto_castello",
   "startOffset": {
     "x": 22,
-    "y": -26
+    "y": -33
   },
   "requires": [
     "s_marra_01_progetto",
@@ -30,7 +30,7 @@
       "weapon": 346,
       "offset": {
         "x": 20,
-        "y": -24
+        "y": -32
       },
       "heading": 180,
       "mustSurvive": false
@@ -150,7 +150,7 @@
       "radius": 10,
       "offset": {
         "x": 20,
-        "y": -24
+        "y": -32
       }
     },
     {
