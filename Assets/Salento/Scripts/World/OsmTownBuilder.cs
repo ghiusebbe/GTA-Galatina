@@ -551,6 +551,11 @@ namespace Salento.World
                                         mbT.AddTriangle(g2, g1, g0);
                                     }
                                     mbT.AddBox(w1 - Vector3.up * 0.25f, new Vector3(mezza * 2f, 0.25f, 0.03f), kitYaw);   // mantovana
+                                    // cassonetto contro il muro e due bracci in ferro dal muro al bordo davanti
+                                    mbIron.AddBox(c + Vector3.up * (altoS + 0.22f) + kitOut * 0.08f, new Vector3(mezza * 2f + 0.06f, 0.16f, 0.16f), kitYaw);
+                                    mbIron.AddBox(w1 - Vector3.up * 0.04f, new Vector3(mezza * 2f, 0.04f, 0.04f), kitYaw);
+                                    foreach (var s in new[] { -sx, sx })
+                                        Barra(mbIron, c + s * 0.97f + Vector3.up * (altoS - 0.45f), w1 + s * 0.97f - Vector3.up * 0.03f, 0.025f);
                                 }
                             }
                         }
@@ -755,6 +760,21 @@ namespace Salento.World
         /// Posa i pezzi del kit lungo un tratto di facciata ca-cb su cui la texture va da u = uOff a uOff + uLen
         /// (1 u = 2 campate = 7.6 m) e, in verticale, da yBase per hFascia metri (256 px = 3.8 m, si stira come il disegno).
         /// </summary>
+        /// <summary>Asta a sezione quadrata da a a b (bracci delle tende).</summary>
+        static void Barra(MeshBuilder mb, Vector3 a, Vector3 b, float r)
+        {
+            Vector3 d = (b - a).normalized;
+            Vector3 u = Vector3.Cross(d, Mathf.Abs(d.y) > 0.9f ? Vector3.right : Vector3.up).normalized * r;
+            Vector3 v = Vector3.Cross(d, u).normalized * r;
+            Vector3[] q = { u + v, u - v, -u - v, -u + v };
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 p0 = q[i], p1 = q[(i + 1) % 4];
+                mb.AddQuad(a + p0, a + p1, b + p1, b + p0);
+                mb.AddQuad(b + p0, b + p1, a + p1, a + p0);
+            }
+        }
+
         static void PosaKit(PropLibrary lib, SalentoMaterials.Elemento[] els, Vector3 ca, Vector3 cb, Vector3 fuori, float yaw,
             float uOff, float uLen, float yBase, float hFascia, float saltaU0 = 0f, float saltaU1 = 0f)
         {
