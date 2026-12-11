@@ -207,8 +207,8 @@
       "poi": "corigliano_castello",
       "radius": 12,
       "offset": {
-        "x": 0,
-        "y": -40
+        "x": -16,
+        "y": 40
       },
       "vehicleTag": "furgone"
     },
