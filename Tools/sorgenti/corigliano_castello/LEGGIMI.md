@@ -12,6 +12,6 @@ proporzioni e colori. Tutte le texture del modello sono generate dallo script (`
 Dal vero: pianta, torrioni, fossato, posto di ponte e cancello (OSM); composizione della facciata, profilo dei torrioni,
 ponte, parete di fondo del cortile (foto). Stimate: tutte le altezze (fondo del fossato a −5,5 m, facciata a 12,6 m,
 cortine laterali a 8,5 m, mastio a 16,9 m) e il numero esatto di beccatelli e merli. Di fantasia ma plausibili: la scala
-che dal passaggio sul retro scende nel fossato (serve al gioco), la parete nord del cortile, quale dei due torrioni
+che dal passaggio sul retro scende nel fossato (serve al gioco), la parete nord del cortile con lo stemma, l'arredo del cortile (pozzo, vasi, panche, lanterne), quale dei due torrioni
 posteriori porta quale santo, statue, busti e rilievi resi a grandi forme. L'iscrizione sopra il portale non c'è:
 non ne abbiamo il testo verificato.

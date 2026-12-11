@@ -1386,6 +1386,7 @@ COR_FOSSATO = [
 kit.COLORS.update({
     "cor_pietra": (0.83, 0.75, 0.59), "cor_scarpa": (0.66, 0.59, 0.46), "cor_roccia": (0.57, 0.52, 0.43),
     "cor_chiara": (0.92, 0.87, 0.75), "cor_ombra": (0.70, 0.62, 0.48), "cor_buio": (0.15, 0.12, 0.09),
+    "cor_cotto": (0.66, 0.38, 0.24), "cor_verde": (0.25, 0.38, 0.20),
     "cor_terra": (0.50, 0.46, 0.33),
 })
 kit.TILE.update({"cor_pietra": 3.2, "cor_scarpa": 3.2, "cor_roccia": 5.0, "cor_chiara": 2.4, "cor_terra": 6.0})
@@ -1409,6 +1410,25 @@ def _vano_muro(mat, pts, x0, x1, zt, d0, d1):
         box(mat, max(xs), x1, zs, zt, d0, d1)
     for (xa, za), (xb, zb) in zip(pts, pts[1:]):
         prism(mat, [(xa, za), (xb, zb), (xb, zt), (xa, zt)], d0, d1)
+
+
+def _lanterna(x, z, d=0.0):
+    """lanterna di ferro a braccio sul muro del lato corrente."""
+    tube("ferro", (x, z + 0.45, d), (x, z + 0.45, d + 0.4), 0.02)
+    tube("ferro", (x, z + 0.45, d + 0.4), (x, z + 0.3, d + 0.4), 0.015)
+    lathe("ferro", x, d + 0.4, z - 0.12, [(0.0, 0.06), (0.04, 0.1)], seg=4)
+    lathe("vetrina", x, d + 0.4, z - 0.08, [(0.0, 0.09), (0.3, 0.13)], seg=4)
+    lathe("ferro", x, d + 0.4, z + 0.22, [(0.0, 0.16), (0.1, 0.03)], seg=4)
+
+
+def _vaso(x, d, alberello=False):
+    """vaso di cotto con una pianta: cespuglio tondo oppure alberello (agrume)."""
+    lathe("cor_cotto", x, d, 0.0, [(0.0, 0.22), (0.1, 0.3), (0.42, 0.4), (0.5, 0.36), (0.56, 0.42), (0.6, 0.42)], seg=8)
+    if alberello:
+        cyl("tronco", x, d, 0.55, 1.5, 0.05, seg=5)
+        ball("cor_verde", x, 1.95, d, 0.62, seg=7)
+    else:
+        ball("cor_verde", x, 0.92, d, 0.46, seg=7)
 
 
 def _statuetta(x, z, d, h, mat="statua"):
@@ -1728,11 +1748,19 @@ def corigliano_castello():
     for x in (-5.5, 5.5):
         if abs(x - xc) > 3:
             _portone(x, 0.8, 2.9, cornice=K)
+    box(K, -h, h, 6.3, 6.5, 0.0, 0.14)                   # marcapiano, stemma sopra l'androne, beccatelli in cima
+    box(K, xc - 0.7, xc + 0.7, 4.4, 5.9, 0.0, 0.1)
+    prism("statua", [(xc - 0.45, 5.6), (xc + 0.45, 5.6), (xc + 0.45, 5.0), (xc, 4.6), (xc - 0.45, 5.0)], 0.1, 0.18)
+    box(K, -h, h, 11.3, 11.55, 0.0, 0.3)
+    for j in range(int(2 * h / 0.5)):
+        box(K, -h + 0.12 + j * 0.5, -h + 0.38 + j * 0.5, 10.9, 11.3, 0.0, 0.24)
+    for x in (xc - 2.6, xc + 2.6):
+        _lanterna(x, 3.3)
 
     sol(True)
     h = _lato(COR_CORTE, 1, interno=True)               # parete di fondo
     A_G, ALT = 3.6, 3.95
-    box(C, x, -A_G, 0.0, 7.9, -0.5, 0.0)
+    box(C, -h, -A_G, 0.0, 7.9, -0.5, 0.0)
     box(C, A_G, h, 0.0, 7.9, -0.5, 0.0)
     _vano_muro(C, _acuto_pts(0.0, 1.45, A_G, ALT, 6), -A_G, A_G, 7.9, -0.5, 0.0)
     box(C, -A_G - 0.3, -A_G, 0.0, 5.6, -3.6, -0.5)       # fianchi, fondo e cielo della grande nicchia
@@ -1804,6 +1832,42 @@ def corigliano_castello():
     box(K, -h, h, 8.1, 8.3, 0.0, 0.28)
     for j in range(int(2 * h / 0.5)):
         box(K, -h + 0.12 + j * 0.5, -h + 0.38 + j * 0.5, 7.7, 8.1, 0.0, 0.22)
+
+    # 10. Arredo del cortile (plausibile, non dalle foto): fascia chiara nel selciato, pozzo, vasi, panche, lanterne
+    kit.frame[:] = GLOB
+    _tappo(K, COR_CORTE, [poly_offset(COR_CORTE, -1.1)], 0.0, 0.04)
+    sol(True)
+    h = _lato(COR_CORTE, 1, interno=True)
+    XW, DW = 0.0, 7.6
+    lathe("basolato", XW, DW, 0.0, [(0.0, 1.8), (0.16, 1.8), (0.16, 1.45), (0.32, 1.45)], seg=8)
+    lathe(K, XW, DW, 0.32, [(0.0, 0.95), (0.08, 1.0), (0.16, 0.92), (0.7, 0.92), (0.78, 1.02), (0.9, 1.02), (0.9, 0.7)], seg=8)
+    cyl(BU, XW, DW, 0.4, 1.1, 0.7, seg=8)
+    for s_ in (-1, 1):
+        box(K, XW + s_ * 0.98 - 0.11, XW + s_ * 0.98 + 0.11, 1.22, 2.7, DW - 0.11, DW + 0.11)
+    box(K, XW - 1.25, XW + 1.25, 2.7, 2.92, DW - 0.16, DW + 0.16)
+    sol(False)
+    tube("ferro", (XW, 2.7, DW), (XW, 2.3, DW), 0.02)
+    cyl("ferro", XW, DW, 2.18, 2.34, 0.12, seg=6)
+    for x in (-5.2, 5.2):                                # lanterne e vasi ai lati del grande arco
+        _lanterna(x, 3.0)
+    sol(True)
+    for x, d, alb in ((-4.3, 0.8, True), (4.3, 0.8, True), (-8.6, 0.7, False), (8.6, 0.7, False)):
+        _vaso(x, d, alb)
+    for i in (0, 2):                                     # panche di pietra e vasi lungo le ali
+        sol(True)
+        h = _lato(COR_CORTE, i, interno=True)
+        for x in (-5.3, 5.3):
+            box(K, x - 1.1, x + 1.1, 0.42, 0.54, 0.08, 0.58)
+            for s_ in (-0.8, 0.8):
+                box(K, x + s_ - 0.1, x + s_ + 0.1, 0.0, 0.42, 0.12, 0.54)
+        _vaso(0.0, 0.6, False)
+        sol(False)
+        _lanterna(0.0, 3.2)
+    h = _lato(COR_CORTE, 3, interno=True)
+    sol(True)
+    for x in (-8.3, 8.3):
+        _vaso(x, 0.7, True)
+    sol(False)
 
     ob = kit.build("corigliano_castello")
     _collisioni_fine("corigliano_castello_collisioni")
