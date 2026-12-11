@@ -7,7 +7,19 @@ description: Scrivere o correggere battute in dialetto salentino per GTA-Galatin
 
 Il gioco parla il salentino **del paese di chi parla**. La base è Galatina (la storia parte da lì).
 L'utente è di zona e conosce il dialetto: **quando non sei sicuro di una parola o di una coniugazione, chiediglielo**
-(raccogli i dubbi in un'unica domanda) invece di inventare. Le sue risposte vanno in `lessico.md`.
+(raccogli i dubbi in un'unica domanda) invece di inventare. Le sue risposte vanno nel file giusto (vedi sotto) cambiando il segno **?** in **✔**.
+
+## File della skill (leggi solo quello che serve)
+
+| File | Quando aprirlo |
+|---|---|
+| `SKILL.md` (questo) | sempre: regole d'oro, esempi, come si lavora, zone, grafia |
+| `grammatica.md` | per coniugare un verbo, articoli, pronomi, imperativi, futuro e passato a Galatina |
+| `situazioni.md` | per scrivere saluti, ordini, liti, telefonate, battute dei passanti |
+| `parolacce.md` | per insulti, minacce, imprecazioni (stile volgare e diretto, mai bestemmie) |
+| `lessico.md` | forme confermate dall'utente, modi di dire approvati/bocciati, toponimi, parole da evitare |
+
+Segni nei file: **✔** confermato dall'utente · **R** Rohlfs/Garrisi · **?** bozza: non darla per buona, chiedila.
 
 ## Regole d'oro (errori già corretti dall'utente: non rifarli)
 
@@ -22,6 +34,21 @@ L'utente è di zona e conosce il dialetto: **quando non sei sicuro di una parola
 9. **Modi di dire veri** al posto delle traduzioni parola per parola, ma solo quelli approvati (`lessico.md`), senza ripeterli troppo; *ucca de furnu* è riservato a un futuro personaggio obeso.
 10. **Rispetto**: niente bestemmie, tradizioni e santi mai presi in giro; niente persone reali né marchi veri (parodie: Birra Ruffo, Banca Impopolare Pugliese).
 
+## Esempi: prima → dopo (correzioni vere dell'utente)
+
+| Prima (sbagliato) | Dopo (giusto) | Perché |
+|---|---|---|
+| *Nu parlare, curri!* | *Nu cuntare, fusci!* | parlare = cuntare, correre = fuscire |
+| *Aggiu aspettatu tre anni* | *Aggiu spettatu tre anni* | aspettare = spettare |
+| *Lu patre tou* / *mamma toa* | *Sìrata* / *Màmmata* | possessivo attaccato ai parenti |
+| *Ieu ogghiu la controra* (galatinese) | *Iu oju la controra* | *ieu, gghi* sono leccesi |
+| *Nisciunu lu sape* (galatinese) | *Ciuvieddhri lu sape* | nessuno a Galatina |
+| *Beddhu stu quaderno* | *Beddhru stu quadernu* | sempre ddhr; -o finale = italianismo |
+| *Di nuovo tie?* / *n'atra fiata* | *Ntorna tie?* / *n'addhra fiata* | |
+| *San Paulu ne iuta* | *Santu Paulu ne iuta* | santi con *Santu* |
+| *Sembri nu pasticciottu* | *Pari carne a la pignata* | immagine vera del posto, non il cliché |
+| Maresciallo: *Ce faci quai?* | Maresciallo: *Che fai qui?* | i carabinieri parlano italiano |
+
 ## Come si lavora
 
 1. Scrivi la battuta (con la traduzione nel campo `it`, vedi la skill salento-missioni) controllando le parole dubbie con Rohlfs/Garrisi.
@@ -34,7 +61,7 @@ L'utente è di zona e conosce il dialetto: **quando non sei sicuro di una parola
    Sul PC dell'utente non c'è Python di sistema: lì si lanciano con Blender, es.
    `"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe" -b --python-exit-code 1 --python Tools/controlla_dialetto.py -- -a`.
    Il controllo legge le battute con `it` diverso dal testo (cioè in dialetto). La radio (`SalentoRadio*.cs`) e il copione non li controlla: lì guarda a occhio con le regole d'oro.
-3. **Elenca all'utente le forme di cui non sei sicuro**; quando risponde aggiorna `lessico.md` e, se si può, le regole di `controlla_dialetto.py`.
+3. **Elenca all'utente le forme di cui non sei sicuro** (e quelle segnate **?** che hai usato); quando risponde aggiorna il file giusto (**?** → **✔**, o la forma corretta) e, se la regola si può controllare a macchina, aggiungila a `Tools/controlla_dialetto.py`.
 
 ## Fonti
 
@@ -90,41 +117,3 @@ Tratti comuni a tutto il Salento (Rohlfs + Wikipedia):
 - Nelle voci di Rohlfs, *sc* senza segno diacritico vale talvolta la *c* dolce toscana (*pasce* "pace"), *z* / *ẓ* distinguono sorda/sonora e *b-* iniziale si rafforza (*bbeddhru*): adatta sempre alla grafia leggibile del gioco.
 - Accenti solo dove servono a leggere (*fìgghiu, fatìa, ìndere*); apostrofo per le forme tronche (*su', mo', pe'*).
 - Raddoppio dopo *nu, cu, a, e* come lo scrivono Garrisi e Rohlfs (*nu ppote, cu mme, a ccasa*) nelle battute di Lecce; a Galatina più leggero, segui gli esempi dell'utente.
-
-## Verbi
-
-Da Garrisi (Lecce) integrato con Rohlfs (varianti di paese; a Galatina cambiano *gghi* > *j*):
-| Italiano | Infinito | Presente | Altro |
-|---|---|---|---|
-| essere | èssere | suntu (su'), sinti (si'), ete (è), simu, siti, suntu (su') | |
-| avere | aìre | àggiu, ài, ae (à), [a]ìmu, [a]ìti, ànu | p. rem. ibbi, ibbe; pp. aùtu (come verbo pieno si usa *tenire*) |
-| volere | ulìre | ògghiu (Galatina *oju*), uèi, ole, ulimu, uliti, òlenu | negativo *nu mbògghiu, nu mbole*; cong. ògghia |
-| potere | putìre | pozzu, pueti, pote (po'), putimu, putiti, pòtenu | |
-| venire | enìre | egnu, ieni, ene, enimu, eniti, ènenu | imper. ieni |
-| andare | sçire | au (bau), ai, ae, ... | *sçiamu* "andiamo" |
-| fare | fare | fazzu, faci, face, facimu, faciti, fàcenu | impf. facìa; p. rem. fici, fice, fìcera |
-| dire | dire | dicu, ... decimu | impf. decìa; p. rem. dissi, disse; pp. dittu |
-| tenere/avere | tenire | tegnu, tieni, tene, tenimu, ..., tènenu | |
-| prendere | pigghiare (Gal. *pijare*) | pìgghiu (Gal. *piju*) | Rohlfs: *pijare* anche a `gp, nl, tr`; pp. *pigghiatu* (Gal. *pijatu*) |
-| aspettare | spettare | spettu, spietti, spetta, spettamu | Rohlfs: *ci sta spetti?* "chi aspetti?" |
-| vedere | ìtere / vitire | ìsçiu / visciu, iti, ite, etimu, etiti, ìtenu | Galatina: **vidire**, *vidi quai*; Rohlfs: *visciu* a `cu, ml, ot, ar` |
-| sapere | sapìre | sàcciu, sai, sape, sapimu, sapiti, sàpenu | |
-| credere | crìtere | crìsçiu, criti, crite | Rohlfs: *no ccrisciu* (`cu`) |
-| vendere | ìndere | indu, ..., endimu | imper. indi |
-| chiudere | chiùtere | chiùu, ..., chiutimu | pp. chiusu |
-| servire | sèrvere | servu, siervi, serve, servimu | |
-| battere (picchiare) | àttere | attu, attimu | "àttime" = picchiami, non "battimi in gara" |
-| tornare | turnare | tornu, tuerni, torna, turnamu | |
-| cominciare | ncignare | ncignu, ncignamu | |
-| finire / smettere | spicciare | spìcciu | Rohlfs (`BLT`): *doppu spicciatu*; Galatina: *aggiu spicciatu* "ho smesso" |
-| lavorare | fatiare | fatìu, fatìi, fatìa, fatiàmu, fatiàti, fatìanu | |
-| imparare / insegnare | mparare | mparu, mparamu | |
-| ricordare | rrecurdare | rrecordu, rrecuerdi, rrecorda | |
-| arrivare | rriare | rriu, rrii, rria, rriamu, rriati, rrìanu | |
-| salire | nchianare | nchianu | |
-| comprare | ccattare | ccattu | |
-| rubare | rrubbare | rrubbu | |
-| lasciare | lassare | lassu | |
-| guardare | tenire mente / mirare | | Galatina: *vidi quai* "guarda qua" |
-
-Forme confermate, lessico delle missioni, toponimi e nomignoli, modi di dire e parole da evitare: **`lessico.md`** (leggilo prima di scrivere battute nuove).
