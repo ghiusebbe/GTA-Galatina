@@ -25,7 +25,7 @@ namespace Salento.Missions
         string m_areaName, m_areaDialect;
         float m_areaUntil;
         string m_lastTownId;
-        // logo del paese/luogo alla prima visita (Resources/Salento/Loghi/<id>.png, varianti <id>_2)
+        // logo del paese/luogo alla prima visita (Resources/Salento/Loghi/<id>.png)
         Texture2D m_logo;
         float m_logoStart = -100f;
         const float LogoDuration = 5f;
@@ -168,13 +168,7 @@ namespace Salento.Missions
             }
         }
 
-        static Texture2D LoadLogo(string id)
-        {
-            var a = Resources.Load<Texture2D>("Salento/Loghi/" + id);
-            var b = Resources.Load<Texture2D>("Salento/Loghi/" + id + "_2");
-            if (a != null && b != null) return Random.value < 0.5f ? a : b;
-            return a != null ? a : b;
-        }
+        static Texture2D LoadLogo(string id) => Resources.Load<Texture2D>("Salento/Loghi/" + id);
 
         void TryShowFirstVisitLogo(string id)
         {
