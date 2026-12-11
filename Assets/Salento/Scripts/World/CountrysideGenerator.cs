@@ -61,9 +61,20 @@ namespace Salento.World
                 }
             }
 
-            // --- uliveti: vicino a strade e paesi (dove passa il giocatore), a file regolari
             Bounds bounds = new Bounds();
             foreach (var v in world.Coast2D) bounds.Encapsulate(new Vector3(v.x, 0, v.y));
+
+            // --- con l'uso del suolo vero: uliveti e campi dove ci sono le colture, pini nelle pinete, lecci nella macchia
+            if (Suolo.Caricato)
+            {
+                int alberi = Pianta(world, props, healthy, deadOnes, pajare, cs, cd, tronchi, rng, deadRatio, bounds);
+                Debug.Log($"[Salento] Campagna: {alberi} alberi dall'uso del suolo");
+                cs.Flush();
+                cd.Flush();
+                return;
+            }
+
+            // --- senza: uliveti sparsi vicino a strade e paesi (dove passa il giocatore), a file regolari
 
             int placed = 0, attempts = 0;
             while (placed < groves && attempts++ < groves * 20)
@@ -110,6 +121,80 @@ namespace Salento.World
 
             cs.Flush();
             cd.Flush();
+        }
+
+        /// <summary>
+        /// Alberi secondo l'uso del suolo, a campi da 160 m: nelle colture ogni campo è un uliveto a file (sano o
+        /// seccato dalla Xylella) oppure un seminativo nudo; pini fitti nelle pinete, lecci bassi nella macchia,
+        /// qualche albero sparso negli incolti. Tutto in instancing; la collisione (capsula sul tronco) solo
+        /// vicino alle strade, dove ci si può andare a sbattere.
+        /// </summary>
+        // ponytail: alberi fissi per tutta la mappa (64 byte l'uno); a zone attorno al giocatore se la RAM non basta
+        static int Pianta(SalentoWorld world, PropLibrary props, System.Collections.Generic.List<string> sani,
+            System.Collections.Generic.List<string> secchi, System.Collections.Generic.List<string> pajare,
+            ChunkedBatcher cs, ChunkedBatcher cd, GameObject tronchi, System.Random rng, float deadRatio, Bounds bounds)
+        {
+            const float Campo = 160f, Passo = 20f, Mezzo = Campo * 0.5f, Giro = Campo * 0.75f;
+            System.Func<float> R = () => (float)rng.NextDouble();
+            var pini = props.Variants("pino_");
+            var lecci = props.Variants("leccio_");
+            int n = 0;
+            for (float bz = Mathf.Floor(bounds.min.z / Campo) * Campo; bz < bounds.max.z; bz += Campo)
+            for (float bx = Mathf.Floor(bounds.min.x / Campo) * Campo; bx < bounds.max.x; bx += Campo)
+            {
+                Vector3 c = new Vector3(bx + Mezzo, 0, bz + Mezzo);
+                float tipo = R();
+                Quaternion q = Quaternion.Euler(0, R() * 90f, 0);
+                bool malato = Mathf.PerlinNoise(c.x * 0.0004f + 50f, c.z * 0.0004f + 50f) < deadRatio + 0.2f;
+                bool uliveto = false;
+                // controlli costosi una volta per campo: albero per albero solo dove servono davvero
+                Vector2 c2 = new Vector2(c.x, c.z);
+                bool vicinoPaese = world.IsInsideAnyTown(c2, 30f + Giro), vicinoLuogo = world.IsInsidePoiClearance(c2, 4f + Giro);
+                bool vicinoStrada = world.DistanceToNearestRoad(c2, out _) < 35f + Giro;
+                // le file girano col campo: la griglia sborda e si tengono i punti dentro il campo
+                for (float lz = -Campo * 0.72f; lz < Campo * 0.72f; lz += Passo)
+                for (float lx = -Campo * 0.72f; lx < Campo * 0.72f; lx += Passo)
+                {
+                    float r = R(), r2 = R(), jx = R() - 0.5f, jz = R() - 0.5f;
+                    Vector3 p = c + q * new Vector3(lx, 0, lz);
+                    if (Mathf.Abs(p.x - c.x) > Mezzo || Mathf.Abs(p.z - c.z) > Mezzo) continue;
+                    int classe = Suolo.Classe(p.x, p.z);
+                    System.Collections.Generic.List<string> scelta = null;
+                    float scala = 0.8f + r2 * 0.4f, sparso = 2f;
+                    switch (classe)
+                    {
+                        case Suolo.Coltura:
+                            if (tipo > 0.62f) continue;   // seminativo: terra nuda
+                            scelta = malato && r < 0.75f ? secchi : sani;
+                            uliveto = true;
+                            break;
+                        case Suolo.Pineta: scelta = pini; scala = 0.75f + r2 * 0.55f; sparso = 12f; break;
+                        case Suolo.Macchia: if (r > 0.6f) continue; scelta = lecci; scala = 0.45f + r2 * 0.4f; sparso = 12f; break;
+                        case Suolo.Incolto: if (r > 0.08f) continue; scelta = r2 < 0.5f ? secchi : lecci; scala = 0.5f + r2 * 0.5f; sparso = 12f; break;
+                        default: continue;
+                    }
+                    if (scelta == null || scelta.Count == 0) continue;
+                    // nelle pinete due pini per punto: bosco fitto
+                    for (int copia = classe == Suolo.Pineta ? 2 : 1; copia > 0; copia--)
+                    {
+                        Vector3 tp = p + new Vector3(jx * sparso + (copia - 1) * Passo * 0.5f, 0, jz * sparso + (copia - 1) * Passo * 0.5f);
+                        Vector2 tp2 = new Vector2(tp.x, tp.z);
+                        if (!world.IsOnLand(tp) || (vicinoPaese && world.IsInsideAnyTown(tp2, 30f)) || (vicinoLuogo && world.IsInsidePoiClearance(tp2, 4f))) continue;
+                        float strada = vicinoStrada ? world.DistanceToNearestRoad(tp2, out _) : 999f;
+                        if (strada < 6f) continue;
+                        string nome = scelta[(n + copia) % scelta.Count];
+                        if (strada < 35f) props.Add(nome, cs.At(tp), cd.At(tp), tp, r * 360f, scala, tronchi);
+                        // da lontano uno su tre: il campo resta leggibile senza disegnare tutti gli alberi
+                        else props.AddInstanced(nome, tp, r * 360f, Vector3.one * scala, n % 3 == 0 ? 900f : 450f);
+                        n++;
+                    }
+                }
+                // una pajara ogni tanto, al centro di un uliveto
+                if (uliveto && R() < 0.04f && pajare.Count > 0 && Suolo.Classe(c.x, c.z) == Suolo.Coltura
+                    && world.IsOnLand(c) && !world.IsInsideAnyTown(new Vector2(c.x, c.z), 30f) && world.DistanceToNearestRoad(new Vector2(c.x, c.z), out _) > 12f)
+                    props.Add(pajare[n % pajare.Count], cs.At(c), cd.At(c), c, R() * 360f, 1f);
+            }
+            return n;
         }
 
         public static void Olive(MeshBatcher deco, MeshBatcher solid, SalentoMaterials m, Vector3 p, float r01, bool dead)

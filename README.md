@@ -11,7 +11,7 @@ nato sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAn
 
 | | |
 |---|---|
-| **Mappa del Salento** | Generata a runtime da `world.json`: costa vera da OpenStreetMap (1.273 punti, allineata ai paesi di mare), 23 paesi (Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto...), statali e provinciali, uliveti (anche quelli seccati dalla Xylella), pini, lecci e palme, muretti a secco, pajare, monumenti (Guglia di Soleto, Faro di Leuca, castelli, chiese in pietra leccese). Distanze fra paesi in scala ~1:3, paesi in scala 1:1. Rilievo vero: quote del terreno dal modello Copernicus (Galatina ~80 m, le serre fino a ~190 m, scogliere a Castro e sul Capo di Leuca), strade e paesi seguono salite e discese; i palazzi restano dritti (piani e tetti orizzontali, la base scende fino a terra). Vedi [anteprima](Docs/Salento/rilievo_anteprima.png). |
+| **Mappa del Salento** | Generata a runtime da `world.json`: costa vera da OpenStreetMap (1.273 punti, allineata ai paesi di mare), 23 paesi (Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto...), statali e provinciali, uliveti (anche quelli seccati dalla Xylella), pini, lecci e palme, muretti a secco, pajare, monumenti (Guglia di Soleto, Faro di Leuca, castelli, chiese in pietra leccese). Distanze fra paesi in scala ~1:3, paesi in scala 1:1. Rilievo vero: quote del terreno dal modello Copernicus (Galatina ~80 m, le serre fino a ~190 m, scogliere a Castro e sul Capo di Leuca), strade e paesi seguono salite e discese; campagne dall'uso del suolo vero della Regione Puglia (uliveti e seminativi sulle colture, pinete, macchia, incolti, spiagge di sabbia e scogliere); i palazzi restano dritti (piani e tetti orizzontali, la base scende fino a terra). Vedi [anteprima](Docs/Salento/rilievo_anteprima.png). |
 | **Storia** | 20 missioni principali in 6 capitoli, da Galatina a Santa Maria di Leuca, più 30 missioni secondarie nei paesi. Dialoghi in dialetto salentino con traduzione. Vedi [STORIA.md](Docs/Salento/STORIA.md). |
 | **Sistema missioni** | Missioni in JSON, senza scrivere codice: dialoghi, spostamenti, veicoli, nemici, alleati, timer, ora del giorno. Vedi [MISSIONI.md](Docs/Salento/MISSIONI.md). |
 | **HUD** | Ognuno dei 20 paesi (e Porto Selvaggio) ha un logo suo: la prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto. I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo). Poi obiettivi con distanza e direzione, sottotitoli, soldi, tachimetro, tasti a schermo secondo la situazione (a piedi, in auto, in barca, a nuoto), diario (**J**). |
@@ -86,6 +86,7 @@ Assets/Salento/
   Resources/Salento/missions/*.json   ← le missioni
   Resources/Salento/towns/<id>.json   ← vie, edifici e costa reali da OpenStreetMap (tutti i paesi)
   Resources/Salento/rilievo.bytes     ← quote del terreno (generato da Tools/genera_rilievo.py)
+  Resources/Salento/suolo.bytes       ← uso del suolo (generato da Tools/genera_suolo.py)
   Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)
   Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
   Resources/Salento/personaggi.json   ← protagonista, vestiti, personaggi delle missioni e folla
@@ -113,6 +114,7 @@ Tools/
   costa_osm.py          costa della terraferma da OpenStreetMap (natural=coastline) per world.json
   genera_minimappa.py   disegna la minimappa e salva le curve delle strade (strade.json)
   genera_rilievo.py     quote vere del terreno (rilievo.bytes): rilanciarlo se cambiano costa, paesi, luoghi o strade
+  genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia
   altezze_dbt.py        altezze degli edifici dal DBT Puglia (cache in Tools/dbt_cache)
   modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks)
 Modelli/               file .blend, script dei veicoli (veicoli.py) e arredi CC0

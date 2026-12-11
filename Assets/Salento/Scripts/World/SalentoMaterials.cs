@@ -94,6 +94,21 @@ namespace Salento.World
         public Material TerraRossa => LoadTex("terra_rossa") != null
             ? Get("terra_rossa", Color.white, 0.05f, LoadTex("terra_rossa"))
             : Get("terra_rossa", Color.white, 0.05f, NoiseTexture("terra", C(150, 78, 48), C(118, 60, 38), 6f));
+        /// <summary>Terreno per strato dell'uso del suolo (Suolo.Strato): terra rossa, incolto, sottobosco, macchia, sabbia, roccia.</summary>
+        // ponytail: tinte a rumore; texture vere CC0 (Poly Haven) quando si rifinisce il look
+        public Material SuoloStrato(int strato)
+        {
+            switch (strato)
+            {
+                case 1: return Get("suolo_incolto", Color.white, 0.05f, NoiseTexture("suolo_incolto", C(176, 132, 84), C(150, 104, 66), 7f));
+                case 2: return Get("suolo_sottobosco", Color.white, 0.05f, NoiseTexture("suolo_sottobosco", C(126, 96, 62), C(98, 80, 52), 7f));
+                case 3: return Get("suolo_macchia", Color.white, 0.05f, NoiseTexture("suolo_macchia", C(140, 122, 76), C(112, 100, 62), 7f));
+                case 4: return Get("suolo_sabbia", Color.white, 0.05f, NoiseTexture("suolo_sabbia", C(208, 190, 152), C(190, 172, 136), 9f));
+                case 5: return Get("suolo_roccia", Color.white, 0.05f, NoiseTexture("suolo_roccia", C(176, 164, 146), C(142, 132, 118), 5f));
+                default: return TerraRossa;
+            }
+        }
+
         public Material Asfalto => LoadTex("asfalto") != null
             ? Get("asfalto", Color.white, 0.18f, LoadTex("asfalto"))
             : Get("asfalto", Color.white, 0.2f, NoiseTexture("asfalto", C(58, 58, 60), C(44, 44, 46), 30f));

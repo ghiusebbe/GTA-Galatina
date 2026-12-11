@@ -203,7 +203,7 @@ namespace Salento.World
 
         static PropInstancer s_inst;
         readonly Dictionary<Vector2Int, Tile> m_tiles = new Dictionary<Vector2Int, Tile>();
-        readonly Dictionary<(Mesh, Material, Vector2Int, int), Batch> m_batches = new Dictionary<(Mesh, Material, Vector2Int, int), Batch>();
+        readonly Dictionary<(Mesh, Material, Vector2Int, int, int), Batch> m_batches = new Dictionary<(Mesh, Material, Vector2Int, int, int), Batch>();
         /// <summary>Proprietario delle copie aggiunte d'ora in poi (0 = mappa fissa, altrimenti l'hash del paese).</summary>
         public static int Owner;
 
@@ -211,7 +211,7 @@ namespace Salento.World
         public static void RemoveOwner(int owner)
         {
             if (s_inst == null || owner == 0) return;
-            var via = new List<(Mesh, Material, Vector2Int, int)>();
+            var via = new List<(Mesh, Material, Vector2Int, int, int)>();
             foreach (var kv in s_inst.m_batches)
                 if (kv.Key.Item4 == owner) { via.Add(kv.Key); s_inst.m_tiles[kv.Key.Item3].batches.Remove(kv.Value); }
             foreach (var k in via) s_inst.m_batches.Remove(k);
@@ -224,13 +224,14 @@ namespace Salento.World
             if (s_inst == null) s_inst = new GameObject("Arredi (instancing)").AddComponent<PropInstancer>();
             mat.enableInstancing = true;
             // le copie arrivano "in piano" come il resto della geometria: qui salgono alla quota del terreno
-            m.m13 += Rilievo.Quota(m.m03, m.m23);
+            m.m13 += MeshBatcher.QuotaPosa(m.m03, m.m23);   // sul palazzo in costruzione: alla sua quota, come i muri
             Vector3 p = m.GetColumn(3);
             var key = new Vector2Int(Mathf.FloorToInt(p.x / TileSize), Mathf.FloorToInt(p.z / TileSize));
             if (!s_inst.m_tiles.TryGetValue(key, out var tile)) s_inst.m_tiles[key] = tile = new Tile();
-            if (!s_inst.m_batches.TryGetValue((mesh, mat, key, Owner), out var b))
+            var chiave = (mesh, mat, key, Owner, (int)drawDistance);   // copie con distanze diverse: gruppi diversi
+            if (!s_inst.m_batches.TryGetValue(chiave, out var b))
             {
-                s_inst.m_batches[(mesh, mat, key, Owner)] = b = new Batch { mesh = mesh, mat = mat, maxSq = drawDistance * drawDistance, ombre = ombre };
+                s_inst.m_batches[chiave] = b = new Batch { mesh = mesh, mat = mat, maxSq = drawDistance * drawDistance, ombre = ombre };
                 tile.batches.Add(b);
             }
             b.m.Add(m);

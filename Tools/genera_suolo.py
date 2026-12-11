@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""
+Uso del suolo vero del Salento nelle coordinate di gioco: campi, incolti, pinete, macchia, spiagge, scogliere.
+
+  Assets/Salento/Resources/Salento/suolo.bytes   una classe per nodo, sulla stessa griglia di rilievo.bytes
+  Docs/Salento/suolo_anteprima.png               anteprima a colori (controllo a occhio)
+
+I dati vengono dal DBT della Regione Puglia (SIT Puglia, servizio ArcGIS pubblico, lo stesso di altezze_dbt.py):
+strati "coltura agricola", "pascolo o incolto", "bosco" (conifere = pinete), "forma naturale del terreno"
+(spiaggia, roccia). Il servizio disegna ogni strato come immagine: una richiesta per riquadro e per classe,
+tenute in Tools/suolo_cache/ (si scaricano una volta sola).
+
+Ogni nodo della griglia di gioco viene riportato al suo punto vero come in genera_rilievo.py:
+dentro un paese scala 1:1 dal centro del paese, fuori la scala della mappa.
+
+Uso:  python3 Tools/genera_suolo.py      (rilanciarlo dopo aver cambiato costa o paesi in world.json)
+Richiede numpy e pillow.
+"""
+import json
+import math
+import os
+import struct
+import urllib.parse
+import urllib.request
+
+import numpy as np
+from PIL import Image
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
+CACHE = os.path.join(QUI, "suolo_cache")
+ANTEPRIMA = os.path.join(QUI, "..", "Docs", "Salento", "suolo_anteprima.png")
+SERVIZIO = "http://webapps.sit.puglia.it/arcgis/rest/services/Operationals/DBTICoperturaTopologica/MapServer/export"
+
+CELLA, MARGINE = 25.0, 400.0     # come genera_rilievo.py: stessa griglia
+M_LAT, M_LON = 110574.0, 111320.0
+RIQUADRO = 0.25                  # gradi per richiesta
+PX = 1800                        # pixel per riquadro in latitudine (circa 15 m veri)
+
+# classe -> (nome, strato del DBT, filtro, colore dell'anteprima, allargamento in pixel). Le ultime vincono sulle prime.
+# Spiagge e scogliere sono strisce di 20-40 m veri: fra i paesi (scala 0,35) sparirebbero sotto il passo della
+# griglia, quindi si allargano di qualche pixel prima di campionarle.
+CLASSI = [
+    (1, "coltura", 20, None, (214, 196, 92), 0),
+    (2, "incolto", 21, None, (176, 168, 120), 0),
+    (4, "macchia", 24, "BOSCO_TY<>'02'", (96, 128, 70), 0),
+    (3, "pineta", 24, "BOSCO_TY='02'", (30, 92, 48), 1),
+    (6, "roccia", 27, "F_NTER_TY='01'", (150, 140, 130), 2),
+    (5, "spiaggia", 27, "F_NTER_TY='16'", (240, 222, 170), 4),
+]
+
+
+def allarga(m, n):
+    """Maschera allargata di n pixel in ogni direzione."""
+    for _ in range(n):
+        g = m.copy()
+        g[1:] |= m[:-1]; g[:-1] |= m[1:]; g[:, 1:] |= m[:, :-1]; g[:, :-1] |= m[:, 1:]
+        m = g
+    return m
+
+
+def riquadro(strato, filtro, nome, lat, lon, w, h):
+    """Maschera (h x w, True = classe presente) del riquadro che parte da (lat, lon) in basso a sinistra."""
+    os.makedirs(CACHE, exist_ok=True)
+    f = os.path.join(CACHE, f"{nome}_{lat:.2f}_{lon:.2f}.png")
+    if not os.path.exists(f):
+        q = {"bbox": f"{lon},{lat},{lon + RIQUADRO},{lat + RIQUADRO}", "bboxSR": 4326, "imageSR": 4326,
+             "size": f"{w},{h}", "dpi": 8,     # dpi basso: gli strati si vedono solo sotto la scala 1:10.000
+             "format": "png32", "transparent": "true", "layers": f"show:{strato}", "f": "image"}
+        if filtro:
+            q["layerDefs"] = json.dumps({str(strato): filtro})
+        print("  scarico", os.path.basename(f))
+        with urllib.request.urlopen(SERVIZIO + "?" + urllib.parse.urlencode(q), timeout=300) as r:
+            dati = r.read()
+        if not dati.startswith(b"\x89PNG"):
+            raise SystemExit("il servizio non ha risposto con un'immagine: " + dati[:200].decode("utf-8", "replace"))
+        with open(f, "wb") as o:
+            o.write(dati)
+    return np.array(Image.open(f).convert("RGBA"))[..., 3] > 0
+
+
+def main():
+    mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
+    lat0, lon0, scala = mondo["origin"]["lat"], mondo["origin"]["lon"], mondo["mapScale"]
+    cos0 = math.cos(math.radians(lat0))
+
+    def gioco(lat, lon):
+        return (lon - lon0) * M_LON * cos0 * scala, (lat - lat0) * M_LAT * scala
+
+    costa = [gioco(p["lat"], p["lon"]) for p in mondo["coastline"]]
+    xs, zs = [p[0] for p in costa], [p[1] for p in costa]
+    x0 = math.floor((min(xs) - MARGINE) / 200.0) * 200.0
+    z0 = math.floor((min(zs) - MARGINE) / 200.0) * 200.0
+    nx = int(math.ceil((max(xs) + MARGINE - x0) / CELLA)) + 1
+    nz = int(math.ceil((max(zs) + MARGINE - z0) / CELLA)) + 1
+    print(f"griglia {nx} x {nz} nodi da {CELLA:g} m, da ({x0:g}, {z0:g})")
+    X, Z = np.meshgrid(x0 + np.arange(nx) * CELLA, z0 + np.arange(nz) * CELLA)
+
+    # punto vero di ogni nodo: scala della mappa, e 1:1 dentro i paesi
+    LAT, LON = lat0 + Z / scala / M_LAT, lon0 + X / scala / (M_LON * cos0)
+    for t in mondo["towns"]:
+        cx, cz = gioco(t["lat"], t["lon"])
+        f = os.path.join(RES, "towns", t["id"] + ".json")
+        r = t["radius"]
+        if os.path.exists(f):
+            r = json.load(open(f, encoding="utf-8")).get("radius") or r
+        zona = np.hypot(X - cx, Z - cz) < r * 1.15
+        LAT[zona] = t["lat"] + (Z[zona] - cz) / M_LAT
+        LON[zona] = t["lon"] + (X[zona] - cx) / (M_LON * cos0)
+
+    la0 = math.floor(LAT.min() / RIQUADRO) * RIQUADRO
+    lo0 = math.floor(LON.min() / RIQUADRO) * RIQUADRO
+    nla = int(math.ceil((LAT.max() - la0) / RIQUADRO))
+    nlo = int(math.ceil((LON.max() - lo0) / RIQUADRO))
+    w = int(PX * cos0 * M_LON / M_LAT)
+    print(f"{nla} x {nlo} riquadri da {RIQUADRO}°, {w} x {PX} px")
+
+    suolo = np.zeros((nz, nx), np.uint8)
+    for classe, nome, strato, filtro, _, largo in CLASSI:
+        mosaico = np.zeros((nla * PX, nlo * w), bool)     # riga 0 = nord
+        for i in range(nla):
+            for j in range(nlo):
+                m = riquadro(strato, filtro, nome, la0 + i * RIQUADRO, lo0 + j * RIQUADRO, w, PX)
+                mosaico[(nla - 1 - i) * PX:(nla - i) * PX, j * w:(j + 1) * w] = m
+        mosaico = allarga(mosaico, largo)
+        riga = np.clip(((la0 + nla * RIQUADRO - LAT) / RIQUADRO * PX).astype(int), 0, nla * PX - 1)
+        col = np.clip(((LON - lo0) / RIQUADRO * w).astype(int), 0, nlo * w - 1)
+        qui = mosaico[riga, col]
+        suolo[qui] = classe
+        print(f"{nome}: {100.0 * qui.mean():.1f}% dei nodi")
+
+    with open(os.path.join(RES, "suolo.bytes"), "wb") as f:
+        f.write(b"SUO1")
+        f.write(struct.pack("<iifff", nx, nz, x0, z0, CELLA))
+        f.write(suolo.tobytes())      # righe da sud a nord, colonne da ovest a est
+    print("scritto suolo.bytes", os.path.getsize(os.path.join(RES, "suolo.bytes")) // 1024, "KB")
+
+    colori = np.zeros((7, 3), np.uint8)
+    colori[0] = (190, 96, 60)
+    for classe, _, _, _, c, _ in CLASSI:
+        colori[classe] = c
+    Image.fromarray(colori[suolo][::-1]).save(ANTEPRIMA)
+    print("anteprima", ANTEPRIMA)
+
+
+if __name__ == "__main__":
+    main()
