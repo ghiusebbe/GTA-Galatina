@@ -69,10 +69,10 @@
       "poi": "corigliano_castello",
       "model": 445,
       "offset": {
-        "x": 4,
-        "y": -24
+        "x": -30,
+        "y": 38
       },
-      "heading": 90,
+      "heading": 70,
       "mustSurvive": false
     },
     {
@@ -89,8 +89,8 @@
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
-        "x": 0,
-        "y": -24
+        "x": -22,
+        "y": 36
       }
     },
     {
@@ -99,8 +99,8 @@
       "poi": "corigliano_castello",
       "radius": 22,
       "offset": {
-        "x": 0,
-        "y": -24
+        "x": -22,
+        "y": 38
       }
     },
     {

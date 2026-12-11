@@ -7,7 +7,7 @@
   "startPoi": "melpignano_convento",
   "startOffset": {
     "x": 0,
-    "y": -20
+    "y": -27
   },
   "requires": [
     "c1_01_lu_ritornu"
@@ -28,7 +28,7 @@
       "weapon": -1,
       "offset": {
         "x": 3,
-        "y": -18
+        "y": -26
       },
       "heading": 0,
       "model": 40
@@ -60,7 +60,7 @@
       "model": 462,
       "offset": {
         "x": 8,
-        "y": -24
+        "y": -29
       },
       "heading": 0,
       "mustSurvive": true
@@ -80,8 +80,8 @@
       "poi": "corigliano_castello",
       "radius": 15,
       "offset": {
-        "x": 0,
-        "y": 0
+        "x": -16,
+        "y": 40
       },
       "vehicleTag": "vespa"
     },
@@ -127,7 +127,7 @@
       "radius": 15,
       "offset": {
         "x": 0,
-        "y": -20
+        "y": -28
       },
       "vehicleTag": "vespa"
     },

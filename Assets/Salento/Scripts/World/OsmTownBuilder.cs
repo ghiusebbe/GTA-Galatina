@@ -319,7 +319,7 @@ namespace Salento.World
         /// su una griglia leggera attorno a strade ed edifici, così dentro i paesi non traspare la terra rossa
         /// delle campagne. Verifica i 4 angoli su terraferma per non invadere mai il mare nei paesi costieri.
         /// </summary>
-        /// <summary>Suolo del paese a celle di 14 m: 0 campagna, 1 lastrico, 2 basolato del centro, 3 cortile (terra, alberi).</summary>
+        /// <summary>Suolo del paese a celle di 14 m: 0 campagna, 1 lastrico, 2 basolato del centro, 3 cortile (terra, alberi), 5 e 6 lastrico e basolato accanto a uno scavo.</summary>
         internal sealed class Suolo
         {
             public byte[] celle; public int size, half; public float cell; public Vector3 center;
@@ -445,6 +445,10 @@ namespace Salento.World
                         }
                     if (!viaVicina) cells[gz * size + gx] = 3;
                 }
+                // celle lastricate vicine a uno scavo (fossato): a parte (5 lastrico, 6 basolato), stese a quadretti
+                // da 2 m saltando quelli sopra lo scavo; i cortili (3) restano cortili
+                if (cells[gz * size + gx] != 3 && world.ScavoVicino(new Vector2(x0, z0), new Vector2(x1, z1)))
+                    cells[gz * size + gx] += 4;
             }
 
             // unisce tratti contigui lungo X per minimizzare i triangoli; UV in coordinate mondo (zero cuciture)
@@ -468,7 +472,22 @@ namespace Salento.World
                     float z0 = center.z + (gz - halfCells) * Cell;
                     float z1 = z0 + Cell;
 
-                    var mb = kind == 2 ? mbHist : mbOuter;
+                    var mb = kind == 2 || kind == 6 ? mbHist : mbOuter;
+                    if (kind > 4)
+                    {
+                        const float Sub = 2f;
+                        for (float sz = z0; sz < z1 - 0.01f; sz += Sub)
+                        for (float sx = x0; sx < x1 - 0.01f; sx += Sub)
+                        {
+                            float ex = sx + Sub, ez = sz + Sub;
+                            if (world.InScavo(new Vector2(sx + Sub * 0.5f, sz + Sub * 0.5f)) || world.InScavo(new Vector2(sx, sz))
+                                || world.InScavo(new Vector2(ex, sz)) || world.InScavo(new Vector2(ex, ez)) || world.InScavo(new Vector2(sx, ez)))
+                                continue;
+                            mb.QuadUV(new Vector3(sx, GroundY, sz), new Vector3(sx, GroundY, ez), new Vector3(ex, GroundY, ez), new Vector3(ex, GroundY, sz),
+                                sx * UvScale, ex * UvScale, sz * UvScale, ez * UvScale);
+                        }
+                        continue;
+                    }
                     mb.QuadUV(
                         new Vector3(x0, GroundY, z0),
                         new Vector3(x0, GroundY, z1),
@@ -1890,6 +1909,7 @@ namespace Salento.World
             {
                 var q = new Vector2(Mathf.Lerp(min.x, max.x, (float)rng.NextDouble()), Mathf.Lerp(min.y, max.y, (float)rng.NextDouble()));
                 if (!PolygonUtil.Contains(poly, q)) continue;
+                if (world.IsInsidePoiClearance(q, 1f)) continue;      // lì gli alberi li mette il modello del luogo (arredi)
                 CountrysideGenerator.Pine(deco, solid, mats, new Vector3(q.x, 0, q.y), 7f + (float)rng.NextDouble() * 4f);
                 count--;
             }

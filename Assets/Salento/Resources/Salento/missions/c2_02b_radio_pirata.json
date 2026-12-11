@@ -6,8 +6,8 @@
   "giver": "Ninetta",
   "startPoi": "corigliano_castello",
   "startOffset": {
-    "x": 0,
-    "y": -38
+    "x": -14,
+    "y": 37
   },
   "requires": [
     "c2_02_pizzica"
@@ -27,8 +27,8 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -4,
-        "y": -36
+        "x": -17,
+        "y": 36
       },
       "heading": 0,
       "mustSurvive": true,
@@ -70,10 +70,10 @@
       "poi": "corigliano_castello",
       "model": 516,
       "offset": {
-        "x": 8,
-        "y": -42
+        "x": -26,
+        "y": 39
       },
-      "heading": 270,
+      "heading": 250,
       "mustSurvive": false
     },
     {
@@ -201,8 +201,8 @@
       "poi": "corigliano_castello",
       "radius": 24,
       "offset": {
-        "x": 0,
-        "y": -40
+        "x": -16,
+        "y": 40
       }
     },
     {
@@ -220,8 +220,8 @@
       "behaviour": "hostile",
       "weapon": 350,
       "offset": {
-        "x": 12,
-        "y": -46
+        "x": -8,
+        "y": 45
       },
       "heading": 270,
       "mustSurvive": false,

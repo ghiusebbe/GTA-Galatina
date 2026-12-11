@@ -6,8 +6,8 @@
   "giver": "Ninetta",
   "startPoi": "otranto_castello",
   "startOffset": {
-    "x": 0,
-    "y": 0
+    "x": -28,
+    "y": 24
   },
   "requires": [
     "c4_02_porto_selvaggio"

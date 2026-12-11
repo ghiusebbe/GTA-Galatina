@@ -6,8 +6,8 @@
   "giver": "Ninetta",
   "startPoi": "melpignano_convento",
   "startOffset": {
-    "x": 0,
-    "y": 0
+    "x": -10,
+    "y": -26
   },
   "requires": [
     "c2_01_guglia"
@@ -28,7 +28,7 @@
       "weapon": -1,
       "offset": {
         "x": -10,
-        "y": -30
+        "y": -26
       },
       "heading": 0,
       "mustSurvive": false,
@@ -84,8 +84,8 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 30,
-        "y": 25
+        "x": -4,
+        "y": 57
       },
       "heading": 0,
       "mustSurvive": false,
@@ -97,8 +97,8 @@
       "poi": "melpignano_convento",
       "radius": 8,
       "offset": {
-        "x": 30,
-        "y": 20
+        "x": -4,
+        "y": 54
       }
     },
     {
@@ -155,8 +155,8 @@
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
-        "x": 30,
-        "y": 25
+        "x": -4,
+        "y": 57
       },
       "heading": 0,
       "mustSurvive": false,
@@ -170,8 +170,8 @@
       "behaviour": "hostile",
       "weapon": 336,
       "offset": {
-        "x": 40,
-        "y": 10
+        "x": 4,
+        "y": 52
       },
       "heading": 0,
       "mustSurvive": false,
@@ -198,7 +198,7 @@
       "radius": 5,
       "offset": {
         "x": -10,
-        "y": -30
+        "y": -26
       }
     },
     {

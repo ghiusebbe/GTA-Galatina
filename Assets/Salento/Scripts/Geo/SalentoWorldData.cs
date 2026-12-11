@@ -72,6 +72,16 @@ namespace Salento.Geo
         public float modelYaw;
         /// <summary>Verso della facciata: 0 = sud, 90 = ovest, 180 = nord, 270 = est.</summary>
         public float heading;
+        /// <summary>Alberi e arredi della libreria (Resources/Salento/Props) messi attorno al modello 3D:
+        /// "nome:x,z[,scala]" separati da ';' (x = est, z = nord, in metri dal punto del luogo). Es. "pino_1:7.4,7.4;leccio_2:-6,3,0.9".</summary>
+        public string arredi;
+        /// <summary>Sagoma da tenere libera oltre al cerchio di clearRadius, per i luoghi larghi e non tondi (un parco):
+        /// "x,z;x,z;..." in metri dal punto del luogo (x = est, z = nord). Dentro niente alberi, arredi o edifici automatici.</summary>
+        public string clearArea;
+        /// <summary>Scavo nel terreno (fossato di un castello): sagoma "x,z;x,z;..." in metri dal punto del luogo (x = est, z = nord).
+        /// Dentro la sagoma la terra e la pavimentazione del paese non vengono stese: fondo e pareti li porta il modello 3D,
+        /// che deve anche coprire con un bordo di 3,5 m lo scalino irregolare (fino a 3 m) che resta attorno al buco.</summary>
+        public string scavo;
     }
 
     [Serializable]

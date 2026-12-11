@@ -221,8 +221,8 @@
       "poi": "copertino_castello",
       "radius": 14,
       "offset": {
-        "x": -12,
-        "y": 0
+        "x": 74,
+        "y": 14
       },
       "vehicleTag": "auto_fuga"
     },

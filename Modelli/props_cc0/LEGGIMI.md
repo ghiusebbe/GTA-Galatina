@@ -19,3 +19,5 @@ Scaricati in glTF a 1k; qui c'è solo la texture del colore. `Modelli/kit.py` li
 | `wooden_crate_02` | Wooden Crate 02 (cassa agricola in legno) |
 | `painted_wooden_bench` | Painted Wooden Bench (panchina classica in legno) |
 | `large_iron_gate` | Large Iron Gate (cancello in ferro battuto) |
+| `large_castle_door` | Large Castle Door (portone da castello a due ante) |
+| `potted_plant_01` | Potted Plant 01 (vaso con pianta alta) |

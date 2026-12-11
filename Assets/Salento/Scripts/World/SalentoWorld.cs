@@ -187,6 +187,8 @@ namespace Salento.World
                 var c = new Vector2((cx + 0.5f) * LandCell, (cz + 0.5f) * LandCell);
                 foreach (var mask in m_masks)
                     if ((c - new Vector2(mask.Center.x, mask.Center.z)).magnitude < mask.Radius + MaskOverlap + LandCell * 0.75f) { full = false; break; }
+                // attorno a uno scavo (fossato) la griglia del rilievo lo coprirebbe: lì la terra si stende a pezzi piccoli (AddSplit), col buco
+                if (full && ScavoVicino(new Vector2(cx * LandCell, cz * LandCell), new Vector2((cx + 1) * LandCell, (cz + 1) * LandCell), 4f)) full = false;
             }
             m_fullCells[key] = full;
             return full;
@@ -710,6 +712,12 @@ namespace Salento.World
             float max = 400f * 400f;
             Vector3 g = (a + b + c) / 3f;
             float rad = Mathf.Sqrt(Mathf.Max((a - g).sqrMagnitude, Mathf.Max((b - g).sqrMagnitude, (c - g).sqrMagnitude)));
+            // attorno a uno scavo (fossato) la terra si spezza fino a 3 m, e i pezzi che lo toccano non vengono stesi
+            bool scavo = ScavoVicino(new Vector2(g.x - rad, g.z - rad), new Vector2(g.x + rad, g.z + rad));
+            if (scavo && longest <= ScavoEdge * ScavoEdge
+                && (InScavo(new Vector2(g.x, g.z)) || InScavo(new Vector2(a.x, a.z)) || InScavo(new Vector2(b.x, b.z)) || InScavo(new Vector2(c.x, c.z))))
+                return;
+            if (scavo) max = ScavoEdge * ScavoEdge;
             foreach (var mask in m_masks)
             {
                 float d = new Vector2(g.x - mask.Center.x, g.z - mask.Center.z).magnitude;
@@ -720,7 +728,7 @@ namespace Salento.World
                     if (d < mask.Radius) return;
                     continue;
                 }
-                max = LandBorderEdge * LandBorderEdge;               // a cavallo del bordo: va spezzato fino a 16 m
+                max = Mathf.Min(max, LandBorderEdge * LandBorderEdge);   // a cavallo del bordo: va spezzato fino a 16 m
                 break;
             }
             if (longest > max)
@@ -740,6 +748,8 @@ namespace Salento.World
         /// <summary>Lato massimo dei triangoli di terra a cavallo del cerchio di un paese di mare (sotto MaskOverlap*2:
         /// la maschera del paese sborda di 8 m e copre lo scalino).</summary>
         const float LandBorderEdge = 16f;
+        /// <summary>Lato massimo dei triangoli di terra attorno a uno scavo: il modello copre lo scalino con un bordo di 3,5 m.</summary>
+        const float ScavoEdge = 3f;
 
         // vertici condivisi tra i triangoli della terra (prima 3 per triangolo: 1,8 milioni, 124 MB + la fisica)
         readonly Dictionary<Vector3, int> m_landVerts = new Dictionary<Vector3, int>();
@@ -1071,6 +1081,7 @@ namespace Salento.World
         }
 
         List<(Vector2 pos, float radius)> m_clearAreas;
+        List<List<Vector2>> m_clearPolys;
 
         /// <summary>Carreggiate dei paesi OSM (le riempie OsmTownBuilder): per non mettere tavolini in strada.</summary>
         public readonly List<(Vector2 a, Vector2 b, float halfW)> TownRoadSegs = new List<(Vector2 a, Vector2 b, float halfW)>();
@@ -1091,6 +1102,58 @@ namespace Salento.World
             return false;
         }
 
+        static List<Vector2> LeggiSagoma(string testo, Vector3 c)
+        {
+            var poly = new List<Vector2>();
+            if (string.IsNullOrEmpty(testo)) return poly;
+            foreach (string voce in testo.Split(';'))
+            {
+                string[] xz = voce.Split(',');
+                if (xz.Length == 2
+                    && float.TryParse(xz[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x)
+                    && float.TryParse(xz[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float z))
+                    poly.Add(new Vector2(c.x + x, c.z + z));
+            }
+            return poly;
+        }
+
+        // ---- scavi (fossati): buchi nel terreno piatto, vedi PoiData.scavo
+        List<(List<Vector2> poly, Vector2 min, Vector2 max)> m_scavi;
+
+        void CaricaScavi()
+        {
+            m_scavi = new List<(List<Vector2>, Vector2, Vector2)>();
+            foreach (var poi in Data.pois)
+            {
+                if (string.IsNullOrEmpty(poi.scavo) || !m_poiPositions.TryGetValue(poi.id, out var c)) continue;
+                var poly = LeggiSagoma(poi.scavo, c);
+                if (poly.Count < 3) continue;
+                Vector2 min = poly[0], max = poly[0];
+                foreach (var q in poly) { min = Vector2.Min(min, q); max = Vector2.Max(max, q); }
+                m_scavi.Add((poly, min, max));
+            }
+        }
+
+        /// <summary>Il punto è dentro uno scavo (fossato)?</summary>
+        public bool InScavo(Vector2 p)
+        {
+            if (m_scavi == null) CaricaScavi();
+            foreach (var s in m_scavi)
+                if (p.x >= s.min.x && p.x <= s.max.x && p.y >= s.min.y && p.y <= s.max.y && PolygonUtil.Contains(s.poly, p))
+                    return true;
+            return false;
+        }
+
+        /// <summary>Il rettangolo (con un margine) tocca il riquadro di uno scavo?</summary>
+        public bool ScavoVicino(Vector2 min, Vector2 max, float margine = 0f)
+        {
+            if (m_scavi == null) CaricaScavi();
+            foreach (var s in m_scavi)
+                if (max.x + margine >= s.min.x && min.x - margine <= s.max.x && max.y + margine >= s.min.y && min.y - margine <= s.max.y)
+                    return true;
+            return false;
+        }
+
         public bool IsInsidePoiClearance(Vector2 p, float margin = 0f)
         {
             if (m_clearAreas == null)
@@ -1103,9 +1166,23 @@ namespace Salento.World
                         var c = m_poiPositions[poi.id];
                         m_clearAreas.Add((new Vector2(c.x, c.z), poi.clearRadius));
                     }
+                m_clearPolys = new List<List<Vector2>>();
+                foreach (var poi in Data.pois)
+                {
+                    // anche dentro uno scavo (fossato) non vanno alberi, arredi ed edifici automatici
+                    foreach (string sagoma in new[] { poi.clearArea, poi.scavo })
+                    {
+                        if (string.IsNullOrEmpty(sagoma)) continue;
+                        var poly = LeggiSagoma(sagoma, m_poiPositions[poi.id]);
+                        if (poly.Count >= 3) m_clearPolys.Add(poly);
+                    }
+                }
             }
             foreach (var area in m_clearAreas)
                 if ((area.pos - p).magnitude < area.radius + margin)
+                    return true;
+            foreach (var poly in m_clearPolys)      // sagome (clearArea): il margine qui non conta
+                if (PolygonUtil.Contains(poly, p))
                     return true;
             return false;
         }
