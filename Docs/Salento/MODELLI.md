@@ -280,9 +280,9 @@ Ogni FBX è diviso in parti con un nome, così il gioco le accende, le spegne e 
 - struttura: `Scocca`, `DettagliScocca`, `Abitacolo`, `Interni`, `ParaurtiAnt`, `ParaurtiPost`, `Mascherina`, `FariAnt`, `FariPost`, `Specchietti`, `Scarico`, `Ruota0..3`;
 - moduli di serie (`Mod_*`): fasce, modanature, barre sul tetto, valigie, paracolpi, ruota di scorta, insegna del taxi, lampeggiante, spoiler, carena delle moto;
 - moduli dell'Officina Don Mimmo (`Mod_Opt_*`, spenti finché non li compri): alettone, minigonne, presa d'aria.
-- sportelli (solo le auto): `Porta0..3`, con l'origine sulla cerniera davanti. 0 guidatore, 1 passeggero, 2 e 3 dietro.
+- sportelli (auto, furgoni, camion e Ape; bus e moto no): `Porta0..3`, con l'origine sulla cerniera davanti. 0 guidatore, 1 passeggero, 2 e 3 dietro.
   Sotto c'è un abitacolo vero (pavimento, sedili, plancia), perché la scocca viene scavata;
-- vetri (solo le auto): `Vetro_Parabrezza`, `Vetro_Lunotto`, `Vetro_Lato0/1` e `Vetro_Porta0..3`. Quelli delle porte sono
+- vetri (tutti i veicoli con un vetro: anche furgoni `Vetro_Dietro0/1`, bus `Vetro_Lato0..N`, cupolino e parabrezza delle moto): `Vetro_Parabrezza`, `Vetro_Lunotto`, `Vetro_Lato0/1` e `Vetro_Porta0..3`. In gioco conta solo il prefisso `Vetro_`. Quelli delle porte sono
   figli dello sportello e si aprono con lui;
 - i tratti di modanature, fasce e strisce che stanno su uno sportello sono figli dello sportello e si chiamano
   `<pezzo>_P0..3` (es. `Mod_Fascia_P0`).
@@ -291,6 +291,8 @@ In gioco se ne occupa `Core/CarParts.cs`: apre gli sportelli quando sali e scend
 urti, storce i paraurti e spegne i fari. L'officina rimette tutto a posto.
 
 ![Sportelli aperti e danni](veicoli_sportelli.png)
+
+![Furgoni, camion, bus, Ape e moto](veicoli_furgoni_moto.png)
 
 Per vedere gli sportelli aperti nella scheda: `APRI=1 blender -b --python Modelli/veicoli.py -- scheda 410 516`.
 

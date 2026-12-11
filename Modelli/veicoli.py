@@ -1076,6 +1076,28 @@ def costruisci_auto(cfg):
             for xa, xb_i in zip(gx_b, gx_b[1:]):                                          # guarnizione dei vetri fissi
                 kit.tube("plastica", (xa, belt_at(xa) + 0.004, s * (wb(xa) + 0.006)),
                          (xb_i, belt_at(xb_i) + 0.004, s * (wb(xb_i) + 0.006)), 0.012, seg=5)
+
+    # dettagli fini: tergicristalli, retrovisore interno, antenna, tappo del serbatoio
+    def p_ws(u, d):
+        x = x_ws + (rx1 - x_ws) * u
+        return (glass_x_bow(x, d, wb(x_ws)) + 0.018, belt + (zr - belt) * u + 0.016, d)
+    w_t = wb(x_ws)
+    for d_a, d_b in ((-0.02 - w_t * 0.62, -0.06), (0.02, w_t * 0.58)):
+        kit.tube("plastica", p_ws(0.035, d_a), p_ws(0.085, d_b), 0.009, seg=4)
+        kit.tube("plastica", p_ws(0.0, d_a + 0.02), p_ws(0.035, d_a), 0.012, seg=4)
+    if not spider and cabina == "vetro_auto":
+        kit.box("interni", rx1 - 0.05, rx1 - 0.02, zr - 0.115, zr - 0.050, -0.10, 0.10)
+        kit.tube("interni", (rx1 - 0.035, zr - 0.05, 0.0), (rx1 - 0.035, zr - 0.012, 0.0), 0.010, seg=4)
+    if not spider:
+        xa_ = rx0 + 0.10
+        kit.tube("plastica", (xa_, roof - 0.01, 0.0), (xa_ - 0.03, roof + 0.03, 0.0), 0.016, 0.010, seg=6)
+        kit.tube("plastica", (xa_ - 0.03, roof + 0.03, 0.0), (xa_ - 0.20, roof + 0.30, 0.0), 0.005, seg=4)
+    x_tp = xr - r - 0.15
+    if x_tp > -L / 2 + 0.22:
+        (da_, za_), (db_, zb_) = lato(x_tp)[1:3]
+        d_tp, z_tp = (da_ + db_) / 2, za_ + (zb_ - za_) * 0.62
+        kit.disc(tinta, x_tp, z_tp, 0.058, d_tp - 0.02, d_tp + 0.007, seg=14)
+        kit.disc("plastica", x_tp, z_tp, 0.064, d_tp - 0.02, d_tp + 0.003, seg=14)
     build_part("Abitacolo", split_angle=40.0)
 
     # 5) PARAURTI
@@ -1402,6 +1424,74 @@ def costruisci_auto(cfg):
     return crea_ruote(W, r, xf, xr, stile=cerchi)
 
 
+def porta_telaio(n, s, tinta, d_at, x0, x1, z0, z_top, finestra, scalino=None, sp=0.05, maniglia="plastica"):
+    """Sportello con il telaio del finestrino, per cabine alte (furgoni, camion, Ape): segue la fiancata d_at(x, z).
+    finestra = (x dietro, x davanti, z sotto, z sopra); z_top e z sopra possono dipendere da x.
+    scalino = (x, z): davanti a quella x lo sportello parte da z (gira attorno al passaruota).
+    Crea Porta<n> (perno sulla cerniera davanti) e il vetro Vetro_Porta<n>, figlio dello sportello."""
+    def fn(v):
+        return v if callable(v) else (lambda _x: v)
+
+    xw0, xw1, zw0, zw1 = finestra
+    z_top, zw1 = fn(z_top), fn(zw1)
+
+    def pezzo(mat, xa, xb, zlo, zhi, fuori=0.0, spess=sp):
+        if xb - xa < 0.012:
+            return
+        zlo, zhi = fn(zlo), fn(zhi)
+        rr = []
+        for x in linspace(xa, xb, max(2, int((xb - xa) / 0.22) + 2)):
+            lo = zlo(x)
+            hi = max(lo + 0.012, zhi(x))
+            zs = linspace(lo, hi, 4)
+            est = [(d_at(x, z) + fuori, z) for z in zs]
+            rr.append([(x, s * d, z) for d, z in est + [(d - spess, z) for d, z in reversed(est)]])
+        loft_3d(mat, rr, cap_start=True, cap_end=True)
+
+    z_fascia = z0
+    if scalino:
+        xs_, z_fascia = scalino
+        pezzo(tinta, x0, xs_, z0, z_fascia)                # la parte bassa, dietro la ruota
+    pezzo(tinta, x0, x1, z_fascia, zw0)                    # pannello sotto il finestrino
+    pezzo(tinta, x0, xw0, zw0, z_top)                      # telaio: dietro, davanti, sopra
+    pezzo(tinta, xw1, x1, zw0, z_top)
+    pezzo(tinta, xw0, xw1, zw1, z_top)
+    d_min = min(d_at(x, z) for x in (x0, x1) for z in (z_fascia, zw0))
+    d0, d1 = sorted((s * (d_min - sp - 0.025), s * (d_min - sp + 0.005)))
+    kit.box("interni", x0 + 0.03, x1 - 0.03, z_fascia + 0.03, zw0 - 0.03, d0, d1)                      # pannello interno
+    d0, d1 = sorted((s * (d_min - sp - 0.065), s * (d_min - sp - 0.025)))
+    kit.box("plastica", x0 + 0.14, x1 - 0.20, zw0 - 0.20, zw0 - 0.15, d0, d1)                          # bracciolo
+    if maniglia:
+        zm = zw0 - 0.12
+        dm = d_at(x0 + 0.12, zm)
+        d0, d1 = sorted((s * (dm - 0.01), s * (dm + 0.018)))
+        kit.box(maniglia, x0 + 0.06, x0 + 0.20, zm - 0.016, zm + 0.016, d0, d1)
+    porta = build_part("Porta%d" % n, split_angle=40.0)
+    porta["cerniera"] = kit.P(x1, z_fascia, s * (d_at(x1, zw0) - 0.025))
+    pezzo("vetro_auto", xw0 - 0.01, xw1 + 0.01, zw0 - 0.01, lambda x: zw1(x) + 0.01, fuori=-0.018, spess=0.008)
+    vetro = build_part("Vetro_Porta%d" % n, split_angle=40.0)
+    vetro["genitore"] = "Porta%d" % n
+    return porta
+
+
+def vetro_con_fondo(nome, x0, x1, z0, z1, d0, d1, asse="x", sp=0.012):
+    """Vetro piatto su una parete piena (lunotti dei furgoni, bus, camion) con dietro un fondo scuro:
+    quando in gioco il vetro si rompe, al suo posto resta il buio dell'interno e non la lamiera.
+    Il fondo finisce nel pezzo in costruzione, il vetro diventa un pezzo a sé chiamato 'nome'."""
+    fondo = dict(kit.parts)
+    kit.parts.clear()
+    kit.box("vetro_auto", x0, x1, z0, z1, d0, d1)
+    ob = build_part(nome, split_angle=40.0)
+    kit.parts.update(fondo)
+    if asse == "x":                                       # parete davanti o dietro: il fondo è più sottile in x
+        xm, dx = (x0 + x1) / 2, abs(x1 - x0) / 2 - 0.004
+        kit.box("interni", xm - dx, xm + dx, z0 + 0.004, z1 - 0.004, d0 + 0.004, d1 - 0.004)
+    else:                                                 # fiancata
+        dm, dd = (d0 + d1) / 2, abs(d1 - d0) / 2 - 0.004
+        kit.box("interni", x0 + 0.004, x1 - 0.004, z0 + 0.004, z1 - 0.004, dm - dd, dm + dd)
+    return ob
+
+
 # ---- FURGONI, CAMION, BUS, APE, VESPA, MOTO, TRATTORE (tutti lisci, esatti e modulari!) ---------
 def costruisci_furgone(cfg):
     L, W, g = cfg["L"], cfg["W"], cfg["g"]
@@ -1439,53 +1529,121 @@ def costruisci_furgone(cfg):
     def bot_z(x):
         return interp_smooth(bot_pts, x)
 
-    xs = sorted({round(x, 3) for x in linspace(-L / 2, L / 2, 26) + [x_ws - ws, x_ws, L / 2 - 0.14, L / 2 - 0.05]})
-    rings = []
-    for x in xs:
+    def sezione(x):
         h, zb, zt = hw(x), bot_z(x), top_z(x)
         dh = max(0.2, zt - zb)
         tp = 0.08 if zt > belt + 0.2 else 0.04
-        half = [
+        return h, [
             (0, zb), (h * 0.76, zb), (h - 0.05, zb + dh * 0.05), (h + 0.022, zb + dh * 0.36),
             (h + 0.016, zb + dh * 0.68), (h - tp * 0.55, zt - dh * 0.10),
             (h - tp - 0.05, zt - 0.015), (h * 0.5, zt + 0.03), (0, zt + 0.042),
         ]
+
+    def d_at(x, z):
+        """mezza larghezza della fiancata a quell'altezza."""
+        return interp([(zq, dq) for dq, zq in sezione(x)[1][2:7]], z)
+
+    xs = sorted({round(x, 3) for x in linspace(-L / 2, L / 2, 26) + [x_ws - ws, x_ws, L / 2 - 0.14, L / 2 - 0.05]})
+    rings = []
+    for x in xs:
+        h, half = sezione(x)
         rings.append([(x_bow(x, d, h), d, z) for d, z in specchia(half)])
     loft_3d(tinta, rings, cap_start=True, cap_end=True)
     scocca = build_part("Scocca", split_angle=44.0)
     taglia_passaruota(scocca, (xf, xr), r, W, depth=0.42, extra_r=0.055)
+
+    # Sportelli della cabina (Porta0 guidatore, Porta1 passeggero) e cabina scavata
+    x_d1 = x_ws - 0.12
+    x_d0 = x_d1 - 1.10
+    x_arco = xf - r - 0.13
+    zf = g + 0.16
+    z_sc = 2 * r + 0.17                                    # sopra il passaruota
+    scalino = (x_arco, z_sc) if x_arco < x_d1 - 0.05 else None
+    z_taglio = roof - 0.24
+
+    def z_porta(x):
+        return min(z_taglio, top_z(x) - 0.13)
+
+    def z_vetro(x):
+        return min(roof - 0.36, top_z(x) - 0.23)
+
+    scava_abitacolo(scocca, [(x_d0, x_d1, z_sc if scalino else zf, z_taglio, -W, W)]
+                    + ([(x_d0, x_arco, zf, z_sc + 0.01, -W, W)] if scalino else []))
+    for n_p, s in ((0, -1), (1, 1)):
+        porta_telaio(n_p, s, tinta, d_at, x_d0 + 0.006, x_d1 - 0.006, zf + 0.004, z_porta,
+                     (x_d0 + 0.08, x_d1 - 0.10, belt + 0.04, z_vetro), scalino=scalino)
+    porte_box = [(n_p, s, x_d0 + 0.006, x_d1 - 0.006, hw(x_d0) - 0.06) for n_p, s in ((0, -1), (1, 1))]
 
     for wx in (xf, xr):
         for s in (1, -1):
             kit.half_disc("interni", wx, r + 0.025, r + 0.052, *sorted((s * (W / 2 - 0.03), s * (W / 2 - 0.44))), seg=20)
             arco_continuo("plastica", wx, r + 0.025, r + 0.052, r + 0.108,
                           *sorted((s * (W / 2 - 0.03), s * (W / 2 + 0.040))), n=24, crown=0.010)
+    # dentro la cabina: sedili, plancia sul rialzo delle ruote, volante a sinistra
+    z_pl = z_sc if scalino else zf + 0.40
+    w_in = hw(x_d0) - 0.16
+    for s in (1, -1):
+        d0, d1 = sorted((s * 0.10, s * (w_in - 0.04)))
+        kit.box("plastica", x_d0 + 0.14, x_d0 + 0.50, zf, zf + 0.26, d0 + 0.04, d1 - 0.04)
+        kit.box("interni", x_d0 + 0.10, x_d0 + 0.56, zf + 0.26, zf + 0.40, d0, d1)
+        kit.prism("interni", [(x_d0 + 0.04, zf + 0.36), (x_d0 + 0.16, zf + 0.36), (x_d0 + 0.10, belt + 0.42),
+                              (x_d0 + 0.02, belt + 0.42)], d0, d1)
+        dm = (d0 + d1) / 2
+        kit.box("interni", x_d0 + 0.01, x_d0 + 0.08, belt + 0.43, belt + 0.60, dm - 0.10, dm + 0.10)
+    kit.prism("interni", [(x_d1 - 0.42, z_pl - 0.02), (x_d1 + 0.01, z_pl - 0.02), (x_d1 + 0.01, belt + 0.02),
+                          (x_d1 - 0.20, belt + 0.10), (x_d1 - 0.42, belt + 0.06)], -w_in, w_in)
+    kit.tube("plastica", (x_d1 - 0.50, belt + 0.10, -w_in * 0.55), (x_d1 - 0.46, belt + 0.06, -w_in * 0.55), 0.17, seg=12)
+    kit.tube("plastica", (x_d1 - 0.48, belt + 0.08, -w_in * 0.55), (x_d1 - 0.34, belt - 0.02, -w_in * 0.55), 0.025, seg=6)
+    # montanti del parabrezza: restano fissi quando lo sportello si apre
+    for s in (1, -1):
+        rr = []
+        for x in linspace(x_ws - ws * 0.98, x_d1 + 0.02, 6):
+            h, zt = hw(x), top_z(x)
+            rr.append([(x, s * (h - 0.012), zt - 0.135), (x, s * (h - 0.030), zt - 0.060),
+                       (x, s * (h - 0.150), zt + 0.012), (x, s * (h - 0.165), zt - 0.060)])
+        loft_3d(tinta, rr, cap_start=True, cap_end=True)
     build_part("Interni")
 
-    # Parabrezza curvo convesso e finestrini cabina ESATTAMENTE a filo della scocca (zero gap o n-gon concavi!)
+    # Parabrezza curvo convesso: lastra a sé, sopra il vuoto della cabina
     ws_rings = []
     for t in linspace(0.08, 0.90, 9):
         x_w = x_ws - ws * t
         zs = top_z(x_w)
         h_w = hw(x_w) - 0.14
-        half = [(0, zs - 0.045), (h_w, zs - 0.045), (h_w, zs + 0.008),
+        half = [(0, zs - 0.020), (h_w, zs - 0.020), (h_w, zs + 0.008),
                 (h_w * 0.58, zs + 0.028), (0, zs + 0.036)]
         ws_rings.append([(x_bow(x_w, d, hw(x_w)) + 0.026, d, z) for d, z in specchia(half)])
     loft_3d("vetro_auto", ws_rings, cap_start=True, cap_end=True)
+    build_part("Vetro_Parabrezza", split_angle=48.0)
 
+    # Dettagli della carrozzeria: porta scorrevole a destra, porte posteriori, fascia paracolpi, tergicristalli
+    x_sc1, x_sc0 = x_d0 - 0.06, max(xr + r + 0.16, x_d0 - 1.20)
+    for tx in (x_sc0, x_sc1):
+        kit.box("griglia_nera", tx - 0.006, tx + 0.006, g + 0.20, roof - 0.26, W / 2 + 0.004, W / 2 + 0.024)
+    kit.box("griglia_nera", x_sc0 - 0.95, x_sc1, belt + 0.02, belt + 0.045, W / 2 + 0.004, W / 2 + 0.026)         # guida
+    kit.box("plastica", x_sc1 - 0.20, x_sc1 - 0.06, belt - 0.12, belt - 0.085, W / 2 + 0.006, W / 2 + 0.034)       # maniglia
+    xt = -L / 2 + 0.01
+    kit.box("griglia_nera", xt - 0.016, xt + 0.004, g + 0.30, roof - 0.22, -0.006, 0.006)                         # battuta
+    kit.box("plastica", xt - 0.030, xt, belt - 0.02, belt + 0.03, -0.20, -0.04)
     for s in (1, -1):
-        # Finestrino laterale cabina che segue hw(x) esattamente!
-        w_rings = []
-        for x in linspace(x_ws - 1.28, x_ws - 0.10, 6):
-            z_top_w = min(roof - 0.18, top_z(x) - 0.14)
-            z_bot_w = belt + 0.04
-            if z_top_w <= z_bot_w + 0.08:
-                continue
-            h_s = hw(x)
-            d_in, d_out = sorted((s * (h_s - 0.06), s * (h_s + 0.020)))
-            w_rings.append([(x, d_in, z_bot_w), (x, d_out, z_bot_w), (x, d_out - s * 0.03, z_top_w), (x, d_in, z_top_w)])
-        if len(w_rings) >= 2:
-            loft_3d("vetro_auto", w_rings, cap_start=True, cap_end=True)
+        for zc in (g + 0.50, roof - 0.50):                                                                        # cerniere
+            kit.box("plastica", xt - 0.02, xt + 0.03, zc - 0.05, zc + 0.05, *sorted((s * (W / 2 - 0.10), s * (W / 2 - 0.04))))
+        for xa, xb_i in zip(*(lambda v: (v, v[1:]))(linspace(xr + r + 0.14, xf - r - 0.14, 6))):                  # fascia
+            za = g + 0.50
+            da, db = d_at(xa, za), d_at(xb_i, za)
+            loft_3d("plastica", [
+                [(xa, s * (da - 0.01), za - 0.035), (xa, s * (da + 0.014), za - 0.035),
+                 (xa, s * (da + 0.014), za + 0.035), (xa, s * (da - 0.01), za + 0.035)],
+                [(xb_i, s * (db - 0.01), za - 0.035), (xb_i, s * (db + 0.014), za - 0.035),
+                 (xb_i, s * (db + 0.014), za + 0.035), (xb_i, s * (db - 0.01), za + 0.035)],
+            ])
+        xw = x_ws - ws * 0.14
+        kit.tube("griglia_nera", (xw + 0.03, top_z(xw) + 0.05, s * 0.10 - 0.25),
+                 (x_ws - ws * 0.55 + 0.03, top_z(x_ws - ws * 0.55) + 0.05, s * 0.10 + 0.10), 0.010, seg=4)        # tergicristalli
+    dai_alle_porte(build_part("DettagliScocca", split_angle=48.0), porte_box, zf, belt + 0.03)
+    if "ambulanza" not in moduli:                          # i due vetri delle porte dietro
+        for i_v, (d0, d1) in enumerate(((-W / 2 + 0.22, -0.06), (0.06, W / 2 - 0.22))):
+            vetro_con_fondo("Vetro_Dietro%d" % i_v, -L / 2 - 0.004, -L / 2 + 0.05, belt + 0.16, roof - 0.42, d0, d1)
     build_part("Abitacolo", split_angle=48.0)
 
     x_fb = _paraurti_curvo("plastica", L / 2, 1, hw, bow_f, g, g + 0.24, wrap=0.34, presa_aria=True)
@@ -1526,16 +1684,31 @@ def costruisci_camion(cfg):
     belt = g + 0.78
 
     # Cabina chiusa pulita (mesh singola manifold!)
-    c_st = []
-    for x in linspace(x_cab0, xc1, 12):
+    def sezione(x):
         uf = max(0.0, (x - (xc1 - 0.32)) / 0.32)
         h, zt, zb = W / 2 * (1.0 - 0.07 * uf ** 2), cab_h - 0.14 * uf ** 2, g + 0.10
-        c_st.append((x, specchia([(0, zb), (h - 0.06, zb), (h + 0.02, (zb + zt) * 0.45),
-                                  (h - 0.04, zt - 0.16), (h - 0.14, zt), (0, zt + 0.05)])))
-    loft("vernice", c_st)
+        return [(0, zb), (h - 0.06, zb), (h + 0.02, (zb + zt) * 0.45), (h - 0.04, zt - 0.16), (h - 0.14, zt), (0, zt + 0.05)]
+
+    def d_at(x, z):
+        return interp([(zq, dq) for dq, zq in sezione(x)[1:4]], z)
+
+    loft("vernice", [(x, specchia(sezione(x))) for x in linspace(x_cab0, xc1, 12)])
     scocca = build_part("Scocca", split_angle=44.0)
     if hood <= 0.0:
         taglia_passaruota(scocca, (xf,), r, W, depth=0.38, extra_r=0.06)
+
+    # Sportelli della cabina e cabina scavata. Sul camion a cabina avanzata lo sportello sta sopra la ruota.
+    x_d0, x_d1 = x_cab0 + 0.14, xc1 - 0.18
+    if hood > 0:
+        x_d1 = min(x_d1, xf - r - 0.18)                    # dietro il parafango
+        zf = g + 0.14
+    else:
+        zf = max(g + 0.14, 2 * r + 0.17)
+    z_taglio = cab_h - 0.24
+    scava_abitacolo(scocca, [(x_d0, x_d1, zf, z_taglio, -W, W)])
+    for n_p, s in ((0, -1), (1, 1)):
+        porta_telaio(n_p, s, "vernice", d_at, x_d0 + 0.006, x_d1 - 0.006, zf + 0.004, z_taglio - 0.004,
+                     (x_d0 + 0.08, x_d1 - 0.08, belt + 0.10, cab_h - 0.34), maniglia="cromo" if hood > 0 else "plastica")
 
     # Telaio, serbatoio, eventuale cofano lungo (camion 615) e parafanghi anteriori saldati continui!
     kit.box("plastica", -L / 2 + 0.2, L / 2 - 0.2, g - 0.1, g + 0.12, -W / 2 + 0.32, W / 2 - 0.32)
@@ -1555,11 +1728,32 @@ def costruisci_camion(cfg):
         for s in (1, -1):
             arco_continuo("plastica", xf, r + 0.025, r + 0.055, r + 0.115,
                           *sorted((s * (W / 2 - 0.03), s * (W / 2 + 0.045))), n=22, crown=0.012)
+    # dentro la cabina: panca, plancia, volante grande a sinistra
+    w_in = W / 2 - 0.16
+    kit.box("plastica", x_d0 + 0.10, x_d0 + 0.46, zf, zf + 0.30, -w_in + 0.06, w_in - 0.06)
+    kit.box("interni", x_d0 + 0.06, x_d0 + 0.52, zf + 0.30, zf + 0.44, -w_in, w_in)
+    kit.prism("interni", [(x_d0 + 0.01, zf + 0.40), (x_d0 + 0.13, zf + 0.40), (x_d0 + 0.08, belt + 0.50),
+                          (x_d0 + 0.01, belt + 0.50)], -w_in, w_in)
+    x_pl = x_d1 + 0.01
+    kit.prism("interni", [(x_pl - 0.26, zf), (x_pl, zf), (x_pl, belt + 0.06), (x_pl - 0.26, belt + 0.10)], -w_in, w_in)
+    kit.tube("plastica", (x_pl - 0.36, belt + 0.16, -w_in * 0.55), (x_pl - 0.32, belt + 0.10, -w_in * 0.55), 0.21, seg=12)
+    kit.tube("plastica", (x_pl - 0.34, belt + 0.13, -w_in * 0.55), (x_pl - 0.20, belt - 0.04, -w_in * 0.55), 0.03, seg=6)
     build_part("Interni", split_angle=45.0)
 
-    kit.box("vetro_auto", xc1 - 0.03, xc1 + 0.018, belt + 0.14, cab_h - 0.24, -W / 2 + 0.18, W / 2 - 0.18)
+    vetro_con_fondo("Vetro_Parabrezza", xc1 - 0.03, xc1 + 0.018, belt + 0.14, cab_h - 0.24, -W / 2 + 0.18, W / 2 - 0.18)
+    vetro_con_fondo("Vetro_Lunotto", x_cab0 - 0.014, x_cab0 + 0.03, belt + 0.24, cab_h - 0.34, -W / 2 + 0.50, W / 2 - 0.50)
+    # dettagli: tergicristalli, mascherina, predellini, maniglioni
     for s in (1, -1):
-        kit.box("vetro_auto", x_cab0 + 0.24, xc1 - 0.22, belt + 0.14, cab_h - 0.26, *sorted((s * (W / 2 + 0.024), s * (W / 2 - 0.04))))
+        kit.tube("griglia_nera", (xc1 + 0.03, belt + 0.16, s * 0.40 - 0.30), (xc1 + 0.03, belt + 0.56, s * 0.40 + 0.02), 0.012, seg=4)
+        kit.box("ferro", x_d0 + 0.10, x_d1 - 0.10, zf - 0.34, zf - 0.30, *sorted((s * (W / 2 - 0.10), s * (W / 2 + 0.06))))   # predellino
+        kit.tube("cromo", (x_d0 - 0.03, belt + 0.10, s * (W / 2 + 0.03)), (x_d0 - 0.03, belt + 0.62, s * (W / 2 + 0.03)), 0.014, seg=6)
+    if hood <= 0:
+        kit.box("griglia_nera", xc1 - 0.01, xc1 + 0.022, g + 0.34, belt - 0.06, -W / 2 + 0.42, W / 2 - 0.42)
+        for zq in linspace(g + 0.40, belt - 0.12, 5):
+            kit.box("cromo", xc1 + 0.018, xc1 + 0.034, zq - 0.012, zq + 0.012, -W / 2 + 0.46, W / 2 - 0.46)
+    else:
+        for dq in linspace(-0.26, 0.26, 7):
+            kit.box("cromo", L / 2 - 0.015, L / 2 + 0.02, g + 0.20, belt - 0.12, dq - 0.014, dq + 0.014)
     build_part("Abitacolo")
 
     fl, xb1 = max(g + 0.12, 2 * r + 0.08), x_cab0 - 0.12
@@ -1603,12 +1797,63 @@ def costruisci_bus(cfg):
     scocca = build_part("Scocca", split_angle=44.0)
     taglia_passaruota(scocca, (xf, xr), r, W, depth=0.45, extra_r=0.06)
 
+    # Vetri a lastre separate (si rompono una alla volta) su una fascia scura; porte a destra, disegnate
+    zv0, zv1 = belt, roof - 0.36
+    xa, xb_ = -L / 2 + 0.45, L / 2 - 0.42
+    porte_bus = [(L / 2 - 1.95, L / 2 - 0.80), (-0.75, 0.55)]
+    n_v = 0
     for s in (1, -1):
         d0, d1 = sorted((s * (W / 2 + 0.030), s * (W / 2 - 0.02)))
-        kit.box("vetro_auto", -L / 2 + 0.45, L / 2 - 0.42, belt, roof - 0.36, d0, d1)
+        e0, e1 = sorted((s * (W / 2 + 0.022), s * (W / 2 - 0.02)))
+        kit.box("plastica", xa - 0.04, xb_ + 0.04, zv0 - 0.04, zv1 + 0.04, e0, e1)
         kit.box("verde_fse", -L / 2 + 0.25, L / 2 - 0.25, g + 0.28, g + 0.64, d0, d1)
-    kit.box("vetro_auto", L / 2 - 0.02, L / 2 + 0.022, 1.05, roof - 0.30, -W / 2 + 0.20, W / 2 - 0.20)
-    kit.box("vetro_auto", -L / 2 - 0.022, -L / 2 + 0.02, 1.60, roof - 0.38, -W / 2 + 0.24, W / 2 - 0.24)
+        tratti, x_c = [], xa
+        for pa, pb in (sorted(porte_bus) if s > 0 else []):
+            tratti.append((x_c, pa - 0.05, False))
+            tratti.append((pa, pb, True))
+            x_c = pb + 0.05
+        tratti.append((x_c, xb_, False))
+        for ta, tb, porta in tratti:
+            if porta:                                     # porta a due ante: vetro alto, telaio e gradino
+                zp0 = g + 0.30
+                p0, p1 = sorted((s * (W / 2 + 0.034), s * (W / 2 - 0.02)))
+                kit.box("plastica", ta - 0.03, tb + 0.03, zp0 - 0.04, zv1 + 0.06, p0, p1)
+                tm = (ta + tb) / 2
+                for va, vb in ((ta + 0.05, tm - 0.03), (tm + 0.03, tb - 0.05)):
+                    q0, q1 = sorted((s * (W / 2 + 0.042), s * (W / 2 + 0.010)))
+                    vetro_con_fondo("Vetro_Lato%d" % n_v, va, vb, zp0 + 0.10, zv1, q0, q1, asse="d")
+                    n_v += 1
+                q0, q1 = sorted((s * (W / 2 + 0.046), s * (W / 2 + 0.030)))
+                kit.box("cromo", tm - 0.10, tm - 0.07, zp0 + 0.75, zp0 + 1.15, q0, q1)
+                kit.box("cromo", tm + 0.07, tm + 0.10, zp0 + 0.75, zp0 + 1.15, q0, q1)
+            else:
+                n = max(1, int(round((tb - ta) / 1.45)))
+                for k in range(n):
+                    va = ta + (tb - ta) * k / n + 0.03
+                    vb = ta + (tb - ta) * (k + 1) / n - 0.03
+                    vetro_con_fondo("Vetro_Lato%d" % n_v, va, vb, zv0, zv1, d0, d1, asse="d")
+                    n_v += 1
+    vetro_con_fondo("Vetro_Parabrezza", L / 2 - 0.02, L / 2 + 0.022, 1.05, roof - 0.30, -W / 2 + 0.20, W / 2 - 0.20)
+    vetro_con_fondo("Vetro_Lunotto", -L / 2 - 0.022, -L / 2 + 0.02, 1.60, roof - 0.38, -W / 2 + 0.24, W / 2 - 0.24)
+    # tabella della linea, tergicristalli, griglia del motore dietro, sportelli dei bagagli, frecce laterali
+    kit.box("plastica", L / 2 - 0.02, L / 2 + 0.026, roof - 0.27, roof - 0.07, -0.80, 0.80)
+    kit.box("freccia", L / 2 + 0.024, L / 2 + 0.030, roof - 0.24, roof - 0.10, -0.70, 0.70)
+    for d_a, d_b in ((-0.95, -0.15), (0.10, 0.90)):
+        kit.tube("plastica", (L / 2 + 0.035, 1.10, d_a), (L / 2 + 0.035, 1.22, d_b), 0.014, seg=4)
+    for k in range(5):
+        zk = g + 0.86 + 0.11 * k
+        kit.box("plastica", -L / 2 - 0.024, -L / 2 + 0.02, zk, zk + 0.06, -0.80, 0.80)
+    kit.box("targa", -L / 2 - 0.026, -L / 2 + 0.02, g + 0.36, g + 0.48, -0.26, 0.26)
+    kit.box("targa", L / 2 - 0.02, L / 2 + 0.026, g + 0.30, g + 0.42, -0.26, 0.26)
+    for s in (1, -1):
+        q0, q1 = sorted((s * (W / 2 + 0.034), s * (W / 2 + 0.010)))
+        for xs_ in (xr + r + 0.45, xr + r + 1.75):
+            if xs_ + 1.1 < xf - r - 0.2:
+                kit.box("plastica", xs_, xs_ + 1.10, g + 0.66, g + 0.68, q0, q1)
+                kit.box("plastica", xs_, xs_ + 0.02, g + 0.30, g + 0.68, q0, q1)
+                kit.box("plastica", xs_ + 1.08, xs_ + 1.10, g + 0.30, g + 0.68, q0, q1)
+        for xs_ in (-L / 2 + 0.9, 0.9, L / 2 - 0.6):
+            kit.box("freccia", xs_, xs_ + 0.10, g + 0.70, g + 0.75, q0, q1)
     build_part("Abitacolo")
 
     loft("bianco_auto", [
@@ -1666,41 +1911,57 @@ def costruisci_ape(cfg):
         c_st.append((x, specchia(half)))
     loft("vernice", c_st)
 
-    # Parafango anteriore CONTINUO saldato (zero segmenti bruco!) + forcella
+    scocca = build_part("Scocca", split_angle=45.0)
+
+    # 1b) Sportelli veri e cabina vuota (sedile, manubrio), come sulle auto
+    def d_at(x, z):
+        h, zb, zt = ape_h(x), ape_zb(x), ape_zt(x)
+        dh = max(0.18, zt - zb)
+        return interp([(zb, h * 0.78), (zb + dh * 0.15, h), (zb + dh * 0.42, h + 0.020),
+                       (zb + dh * 0.74, h - 0.015), (zt - 0.08, h - 0.055), (zt, h * 0.68)], z)
+
+    x_d0, x_d1, zf, z_pt = 0.36, 1.00, g + 0.20, 1.54
+    scava_abitacolo(scocca, [
+        (x_d0, x_d1, zf, z_pt, -1.0, 1.0),
+        (0.31, 1.03, g + 0.10, 1.48, -0.38, 0.38),
+        (1.00, 1.18, g + 0.14, 1.30, -0.30, 0.30),
+        (1.16, 1.32, 0.55, 1.20, -0.26, 0.26),
+        (1.05, 1.19, 1.30, 1.80, -0.27, 0.27),            # l'apertura del parabrezza
+        (1.17, 1.33, 1.10, 1.70, -0.21, 0.21),
+    ])
+    gioco = 0.006
+    for n_p, s in ((0, -1), (1, 1)):
+        porta_telaio(n_p, s, "vernice", d_at, x_d0 + gioco, x_d1 - gioco, zf + gioco, z_pt - gioco,
+                     (x_d0 + 0.07, x_d1 - 0.09, 1.08, z_pt - 0.07), sp=0.035)
+
+    kit.box("interni", 0.36, 0.74, g + 0.10, 0.60, -0.37, 0.37)                 # sedile
+    kit.box("interni", 0.32, 0.42, 0.60, 1.12, -0.37, 0.37)
+    kit.box("plastica", 1.02, 1.17, 0.86, 1.00, -0.32, 0.32)                    # cruscotto
+    kit.tube("ferro", (1.24, 0.56, 0.0), (1.04, 1.02, 0.0), 0.022, seg=6)       # piantone e manubrio
+    kit.tube("plastica", (1.04, 1.02, -0.24), (1.04, 1.02, 0.24), 0.016, seg=6)
+    kit.box("plastica", 0.80, 1.20, g + 0.10, g + 0.115, -0.30, 0.30)           # tappetino
+    build_part("Interni", bevel=0.010)
+
+    # Parafango anteriore continuo + forcella
     arco_continuo("vernice", xf_w, r, r + 0.032, r + 0.072, -0.095, 0.095, n=22, t0=math.radians(8), t1=math.radians(172), crown=0.014)
     kit.tube("ferro", (xf_w, r, 0.0), (xf_w - 0.06, r + 0.34, 0.0), 0.026, seg=10)
-    build_part("Scocca", split_angle=45.0)
+    build_part("DettagliScocca", split_angle=45.0)
 
-    # 2) Parabrezza curvo CONVESSO + finestrini laterali a filo esatto (zero n-gon concavi o sporgenze!)
+    # 2) Parabrezza curvo (pezzo a sé: si rompe) e lunotto della cabina
     ws_rings = []
     for t in linspace(0.0, 1.0, 9):
         xw = 1.44 - 0.42 * t
         zt_s = ape_zt(xw)
         hw_w = ape_h(xw) * 0.72
-        # Sezione 100% convessa: base piatta interna + faccia esterna curva pulita sopra la corona cabina
         half = [(0, zt_s - 0.045), (hw_w, zt_s - 0.045), (hw_w, zt_s + 0.014),
                 (hw_w * 0.55, zt_s + 0.042), (0, zt_s + 0.054)]
         ws_rings.append([(xw + 0.042 - 0.022 * (abs(d) / max(hw_w, 0.1)) ** 2, d, z) for d, z in specchia(half)])
     loft_3d("vetro_auto", ws_rings, cap_start=True, cap_end=True)
+    build_part("Vetro_Parabrezza", split_angle=48.0)
 
-    for s in (1, -1):
-        sw_rings = []
-        for x in linspace(x_cab0 + 0.15, 0.98, 7):
-            h_s = ape_h(x)
-            z_b, z_t = 1.08, min(1.56, ape_zt(x) - 0.12)
-            if z_t <= z_b + 0.10:
-                continue
-            # Il vetro sporge solo 1.0 cm fuori lungo la curva esatta del profilo cabina (aderente a filo!)
-            d_in, d_out = sorted((s * (h_s - 0.050), s * (h_s + 0.008)))
-            d_top = s * (h_s - 0.012)
-            if s > 0:
-                sw_rings.append([(x, d_in, z_b), (x, d_out, z_b), (x, d_top, z_t), (x, d_in, z_t)])
-            else:
-                sw_rings.append([(x, d_in, z_b), (x, d_out, z_b), (x, d_top, z_t), (x, d_in, z_t)])
-        loft_3d("vetro_auto", sw_rings, cap_start=True, cap_end=True)
-        # Maniglia porta a filo
-        kit.tube("plastica", (x_cab0 + 0.22, 0.96, s * (ape_h(x_cab0 + 0.22) + 0.022)),
-                 (x_cab0 + 0.34, 0.96, s * (ape_h(x_cab0 + 0.34) + 0.022)), 0.012, seg=6)
+    vetro_con_fondo("Vetro_Lunotto", x_cab0 - 0.014, x_cab0 + 0.02, 1.12, 1.50, -0.36, 0.36)
+    kit.tube("plastica", (1.40, ape_zt(1.40) + 0.075, -0.02), (1.20, ape_zt(1.20) + 0.085, 0.20), 0.009, seg=4)   # tergicristallo
+    kit.box("targa", -L / 2 - 0.02, -L / 2 + 0.005, g + 0.54, g + 0.66, -0.13, 0.13)
     build_part("Abitacolo", split_angle=48.0)
 
     # 3) Faro tondo cromato centrale + frecce + paraurti anteriore in plastica
@@ -1856,9 +2117,30 @@ def costruisci_moto(cfg):
         (-0.44, specchia([(0, 0.82), (0.14, 0.84), (0.11, 0.90), (0, 0.92)])),
         (-0.14, specchia([(0, 0.83), (0.13, 0.85), (0.11, 0.92), (0, 0.94)])),
     ])
-    kit.box("ferro", -0.26, 0.34, 0.36, 0.78, -0.15, 0.15)
-    kit.disc("cromo", 0.06, 0.54, 0.15, -0.19, 0.19, seg=16)
-    kit.tube("ferro", (-0.22, 0.52, 0), (xr, r, 0), 0.042, seg=10)
+    # motore: carter, cilindro alettato, coperchi, radiatore; telaio a tubi, forcellone, ammortizzatori, pedane
+    kit.box("ferro", -0.26, 0.26, 0.34, 0.56, -0.12, 0.12)
+    kit.disc("ferro", 0.10, 0.46, 0.155, -0.15, 0.15, seg=14)
+    kit.disc("cromo", 0.10, 0.46, 0.105, -0.175, 0.175, seg=14)
+    kit.disc("cromo", -0.14, 0.45, 0.085, -0.165, 0.165, seg=12)
+    kit.box("ferro", 0.00, 0.20, 0.56, 0.79, -0.085, 0.085)
+    for k in range(6):
+        zk = 0.585 + 0.034 * k
+        kit.box("cromo", -0.025, 0.225, zk, zk + 0.013, -0.115, 0.115)
+    kit.box("plastica", 0.30, 0.335, 0.50, 0.82, -0.13, 0.13)
+    for d in (0.10, -0.10):
+        kit.tube("ferro", (0.47, 0.98, d * 0.3), (-0.20, 0.80, d), 0.022, seg=6)
+        kit.tube("ferro", (0.45, 0.94, d * 0.3), (0.26, 0.38, d), 0.022, seg=6)
+        kit.tube("ferro", (-0.20, 0.80, d), (-0.24, 0.42, d), 0.022, seg=6)
+        kit.tube("ferro", (-0.22, 0.48, d), (xr, r, d * 1.05), 0.030, seg=8)
+        kit.tube("cromo", (-0.40, 0.82, d * 1.5), (xr + 0.10, r + 0.05, d * 1.5), 0.020, seg=6)
+        kit.tube("plastica", (-0.40, 0.82, d * 1.5), (xr + 0.33, r + 0.26, d * 1.5), 0.032, seg=6)
+        kit.tube("plastica", (-0.12, 0.36, d * 1.3), (-0.12, 0.36, d * 2.6), 0.015, seg=5)
+        kit.tube("plastica", (-0.48, 0.52, d * 1.3), (-0.48, 0.52, d * 2.3), 0.013, seg=5)
+        kit.tube("plastica", (0.50, 1.09, d * 3.0), (0.46, 1.25, d * 3.4), 0.008, seg=4)
+        kit.box("plastica", 0.445, 0.465, 1.22, 1.30, *sorted((d * 2.9, d * 4.1)))
+    kit.tube("plastica", (0.53, 1.09, 0.0), (0.50, 1.16, 0.0), 0.055, seg=10)
+    kit.box("plastica", -1.07, -1.02, 0.66, 0.86, -0.02, 0.02)
+    kit.box("targa", -1.085, -1.07, 0.66, 0.80, -0.09, 0.09)
     for d in (0.09, -0.09):
         kit.tube("cromo", (xf, r, d), (0.50, 1.06, d), 0.026, seg=10)
     kit.tube("plastica", (0.50, 1.09, -0.37), (0.50, 1.09, 0.37), 0.022, seg=8)
@@ -1878,9 +2160,10 @@ def costruisci_moto(cfg):
             z0, z1 = 0.50 + 0.30 * u, 1.02 + 0.10 * math.sin(math.pi * u)
             c_st.append((x, specchia([(0, z0), (w, z0 + 0.04), (w + 0.02, (z0 + z1) * 0.5), (w * 0.8, z1 - 0.03), (0, z1)])))
         loft("vernice", c_st)
-        kit.prism("vetro_auto", [(0.50, 1.10), (0.70, 1.06), (0.56, 1.24), (0.46, 1.26)], -0.11, 0.11)
         kit.prism("vernice", [(-1.06, 0.92), (-0.66, 0.90), (-0.66, 1.00), (-1.10, 1.06)], -0.09, 0.09)
         build_part("Mod_Carena", split_angle=50.0)
+        kit.prism("vetro_auto", [(0.50, 1.10), (0.70, 1.06), (0.56, 1.24), (0.46, 1.26)], -0.11, 0.11)
+        build_part("Vetro_Parabrezza", split_angle=50.0)   # cupolino: si rompe come i vetri delle auto
     elif stile == "enduro":                                 # parafango alto, becco, paramani
         kit.prism("vernice", [(0.52, 0.80), (1.02, 0.74), (1.04, 0.78), (0.56, 0.88)], -0.07, 0.07)
         for s_ in (1, -1):
@@ -1891,6 +2174,9 @@ def costruisci_moto(cfg):
         build_part("Mod_Enduro", bevel=0.008)
     elif stile == "viaggio":                                # parabrezza, borse laterali, schienale
         kit.prism("vetro_auto", [(0.56, 1.06), (0.62, 1.04), (0.52, 1.42), (0.48, 1.42)], -0.24, 0.24)
+        build_part("Vetro_Parabrezza", split_angle=50.0)
+        for d_ in (0.16, -0.16):
+            kit.tube("cromo", (0.52, 1.02, d_), (0.57, 1.12, d_), 0.010, seg=4)
         for s_ in (1, -1):
             d0, d1 = sorted((s_ * 0.13, s_ * 0.30))
             kit.box("interni", -1.00, -0.56, 0.52, 0.82, d0, d1)
