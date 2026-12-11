@@ -272,8 +272,10 @@ namespace Salento.World
                 }
             }
 
-            // parcheggi rimasti senza case attorno (OSM non le ha tutte): case basse affacciate sui lati liberi
-            foreach (var casa in CaseAttornoAiParcheggi(world, data, center, shift, buildingPolys, carreggiate, new System.Random(seed ^ 0x5ca1e)))
+            // quartieri che OSM non ha mai disegnato: case basse lungo i parcheggi e le vie rimaste vuote
+            var nelVuoto = CaseNelVuoto(world, data, center, shift, radius, wayPts, buildingPolys, carreggiate, new System.Random(seed ^ 0x5ca1e));
+            if (nelVuoto.Count > 0) Debug.Log($"[Salento] {town.id}: {nelVuoto.Count} case dove OSM non ne ha");
+            foreach (var casa in nelVuoto)
             {
                 var poly2 = casa.ConvertAll(p => new Vector2(p.x, p.z));
                 Vector2 bmin = Vector2.Min(Vector2.Min(poly2[0], poly2[1]), Vector2.Min(poly2[2], poly2[3]));
@@ -1512,66 +1514,140 @@ namespace Salento.World
 
         /// <summary>only: indici degli edifici da controllare (dalla griglia); null = tutti.</summary>
         /// <summary>
-        /// Case per i lati dei parcheggi che in OSM non hanno niente attorno: lungo ogni lato libero
-        /// una fila di case di 2-3 campate, profonde 9-11 m, dietro un marciapiede di 2.5 m. Una casa si salta se tocca una via,
-        /// un'altra casa, una piazza, un parco o un parcheggio, il mare o un luogo con il suo modello.
+        /// Case dove OSM non le ha (quartieri nuovi mai disegnati): file di case basse di 2-3 campate, profonde 9-11 m,
+        /// lungo i lati dei parcheggi (dietro un marciapiede di 2.5 m) e lungo le vie fuori dal centro storico (dietro il
+        /// marciapiede, ogni tanto staccate come le villette di periferia). Una casa si salta se tocca una via, un'altra casa,
+        /// una piazza, un parco o un parcheggio, il mare o un luogo con il suo modello, o se dietro c'è già una casa vera
+        /// (il lotto è suo: niente case nel giardino); se non ci sta si prova 2 m più avanti.
         /// </summary>
-        static List<List<Vector3>> CaseAttornoAiParcheggi(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
-            List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, Carreggiate vie, System.Random rng)
+        static List<List<Vector3>> CaseNelVuoto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
+            List<List<Vector3>> wayPts, List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, Carreggiate vie, System.Random rng)
         {
             var case_ = new List<List<Vector3>>();
-            var aree = new List<List<Vector2>>();
+            var aree = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
             foreach (var a in data.areas)
             {
                 var pa = ToPoints(a.points, center, shift);
-                if (pa.Count >= 3) aree.Add(pa.ConvertAll(p => new Vector2(p.x, p.z)));
+                if (pa.Count < 3) continue;
+                var pp = pa.ConvertAll(p => new Vector2(p.x, p.z));
+                Vector2 amin = pp[0], amax = pp[0];
+                foreach (var p in pp) { amin = Vector2.Min(amin, p); amax = Vector2.Max(amax, p); }
+                aree.Add((amin, amax, pp));
             }
-            var nuove = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
+            // griglia di 32 m sulle case (vere e nuove): ogni posto guarda solo le case della sua zona
+            const float G = 32f;
+            var tutte = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>(edifici);
+            var griglia = new Dictionary<long, List<int>>();
+            void InGriglia(int i)
+            {
+                var e = tutte[i];
+                for (int gx = Mathf.FloorToInt(e.min.x / G); gx <= Mathf.FloorToInt(e.max.x / G); gx++)
+                    for (int gz = Mathf.FloorToInt(e.min.y / G); gz <= Mathf.FloorToInt(e.max.y / G); gz++)
+                    {
+                        long key = ((long)gx << 32) ^ (uint)gz;
+                        if (!griglia.TryGetValue(key, out var l)) griglia[key] = l = new List<int>();
+                        l.Add(i);
+                    }
+            }
+            for (int i = 0; i < tutte.Count; i++) InGriglia(i);
+            var visto = new int[tutte.Count + 4096];
+            int giro = 0;
             var vicini = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
+            var areeVicine = new List<List<Vector2>>();
             bool Occupato(Vector2 q)
             {
                 if (!world.IsOnLand(new Vector3(q.x, 0f, q.y)) || world.IsInsidePoiClearance(q, 2f)) return true;
                 if (vie.Copre(new Vector3(q.x, 0f, q.y), -1)) return true;
                 if (InsideAnyBuilding(q, vicini, 0.5f)) return true;
-                foreach (var a in aree) if (PolygonUtil.Contains(a, q)) return true;
+                foreach (var a in areeVicine) if (PolygonUtil.Contains(a, q)) return true;
                 return false;
             }
-            for (int k = 0; k < data.areas.Count; k++)
+            // una fila di case lungo il tratto a-b, sul lato o, a "arretra" metri dal tratto
+            void Fila(Vector2 a, Vector2 b, Vector2 o, float arretra, float stacco)
             {
-                if (data.areas[k].kind != "parcheggio") continue;
-                var poly = ToPoints(data.areas[k].points, center, shift).ConvertAll(p => new Vector2(p.x, p.z));
+                float len = (b - a).magnitude;
+                Vector2 d = (b - a) / len;
+                for (float t = 0.5f; ;)
+                {
+                    float w = rng.NextDouble() < 0.5 ? 7.6f : 11.4f, prof = 9f + (float)rng.NextDouble() * 2f;
+                    if (t + w > len - 0.5f) break;
+                    Vector2 p0 = a + d * t + o * arretra, p1 = p0 + d * w, p2 = p1 + o * prof, p3 = p0 + o * prof;
+                    // solo le case vicine a questo posto (a Lecce sono migliaia); dietro guarda 6 m in più
+                    Vector2 mn = Vector2.Min(Vector2.Min(p0, p1), Vector2.Min(p2 + o * 6f, p3 + o * 6f)) - Vector2.one * 2f;
+                    Vector2 mx = Vector2.Max(Vector2.Max(p0, p1), Vector2.Max(p2 + o * 6f, p3 + o * 6f)) + Vector2.one * 2f;
+                    vicini.Clear();
+                    areeVicine.Clear();
+                    giro++;
+                    int vere = 0;
+                    for (int gx = Mathf.FloorToInt(mn.x / G); gx <= Mathf.FloorToInt(mx.x / G); gx++)
+                        for (int gz = Mathf.FloorToInt(mn.y / G); gz <= Mathf.FloorToInt(mx.y / G); gz++)
+                            if (griglia.TryGetValue(((long)gx << 32) ^ (uint)gz, out var l))
+                                foreach (int i in l)
+                                {
+                                    if (visto[i] == giro) continue;
+                                    visto[i] = giro;
+                                    var e = tutte[i];
+                                    if (e.max.x > mn.x && e.min.x < mx.x && e.max.y > mn.y && e.min.y < mx.y)
+                                    {
+                                        vicini.Add(e);
+                                        if (i < edifici.Count) vere++;
+                                    }
+                                }
+                    foreach (var ar in aree) if (ar.max.x > mn.x && ar.min.x < mx.x && ar.max.y > mn.y && ar.min.y < mx.y) areeVicine.Add(ar.poly);
+                    bool ok = true;
+                    for (float u = 0.4f; u <= w - 0.4f && ok; u += 1.5f)
+                        for (float v = 0f; v <= prof + 1f && ok; v += 1.5f)
+                            if (Occupato(p0 + d * u + o * v)) ok = false;
+                    if (ok && vere > 0)
+                        for (float u = 0.4f; u <= w - 0.4f && ok; u += 2f)
+                            for (float v = prof + 1f; v <= prof + 6f && ok; v += 2.5f)
+                                if (InsideAnyBuilding(p0 + d * u + o * v, vicini, 0f)) ok = false;
+                    if (ok)
+                    {
+                        var pianta = new List<Vector2> { p0, p1, p2, p3 };
+                        tutte.Add((Vector2.Min(Vector2.Min(p0, p1), Vector2.Min(p2, p3)), Vector2.Max(Vector2.Max(p0, p1), Vector2.Max(p2, p3)), pianta));
+                        if (tutte.Count > visto.Length) System.Array.Resize(ref visto, tutte.Count * 2);
+                        InGriglia(tutte.Count - 1);
+                        case_.Add(pianta.ConvertAll(p => new Vector3(p.x, 0f, p.y)));
+                        t += w + (rng.NextDouble() < stacco ? 2f + (float)rng.NextDouble() * 3f : 0f);
+                    }
+                    else t += 2f;   // non ci sta: prova un po' più avanti
+                }
+            }
+
+            // 1. lati dei parcheggi
+            foreach (var area in data.areas)
+            {
+                if (area.kind != "parcheggio") continue;
+                var poly = ToPoints(area.points, center, shift).ConvertAll(p => new Vector2(p.x, p.z));
                 if (poly.Count < 3) continue;
                 for (int i = 0; i < poly.Count; i++)
                 {
                     Vector2 a = poly[i], b = poly[(i + 1) % poly.Count];
-                    float len = (b - a).magnitude;
-                    if (len < 9f) continue;
-                    Vector2 d = (b - a) / len, o = new Vector2(d.y, -d.x);
+                    if ((b - a).magnitude < 9f) continue;
+                    Vector2 d = (b - a).normalized, o = new Vector2(d.y, -d.x);
                     if (PolygonUtil.Contains(poly, (a + b) * 0.5f + o)) o = -o;   // o = verso fuori dal parcheggio
-                    for (float t = 0.5f; ;)
-                    {
-                        float w = rng.NextDouble() < 0.5 ? 7.6f : 11.4f, prof = 9f + (float)rng.NextDouble() * 2f;
-                        if (t + w > len - 0.5f) break;
-                        Vector2 p0 = a + d * t + o * 2.5f, p1 = p0 + d * w, p2 = p1 + o * prof, p3 = p0 + o * prof;
-                        // solo le case vicine a questo posto (a Lecce sono migliaia)
-                        Vector2 mn = Vector2.Min(Vector2.Min(p0, p1), Vector2.Min(p2, p3)) - Vector2.one * 2f;
-                        Vector2 mx = Vector2.Max(Vector2.Max(p0, p1), Vector2.Max(p2, p3)) + Vector2.one * 2f;
-                        vicini.Clear();
-                        foreach (var e in edifici) if (e.max.x > mn.x && e.min.x < mx.x && e.max.y > mn.y && e.min.y < mx.y) vicini.Add(e);
-                        foreach (var e in nuove) if (e.max.x > mn.x && e.min.x < mx.x && e.max.y > mn.y && e.min.y < mx.y) vicini.Add(e);
-                        bool ok = true;
-                        for (float u = 0.4f; u <= w - 0.4f && ok; u += 1.5f)
-                            for (float v = 0f; v <= prof + 1f && ok; v += 1.5f)
-                                if (Occupato(p0 + d * u + o * v)) ok = false;
-                        if (ok)
-                        {
-                            var pianta = new List<Vector2> { p0, p1, p2, p3 };
-                            nuove.Add((Vector2.Min(Vector2.Min(p0, p1), Vector2.Min(p2, p3)), Vector2.Max(Vector2.Max(p0, p1), Vector2.Max(p2, p3)), pianta));
-                            case_.Add(pianta.ConvertAll(p => new Vector3(p.x, 0f, p.y)));
-                            t += w;
-                        }
-                        else t += 2f;   // non ci sta: prova un po' più avanti
-                    }
+                    Fila(a, b, o, 2.5f, 0f);
+                }
+            }
+
+            // 2. vie fuori dal centro storico: dietro il marciapiede, su tutti e due i lati
+            var c2 = new Vector2(center.x, center.z);
+            for (int w = 0; w < data.ways.Count; w++)
+            {
+                string k = data.ways[w].kind;
+                if (k != "residential" && k != "unclassified" && k != "tertiary" && k != "secondary" && k != "living_street") continue;
+                var pts = wayPts[w];
+                float arretra = data.ways[w].width * 0.5f + (data.ways[w].marciapiede >= 0f ? data.ways[w].marciapiede : 1.8f) + 0.8f;
+                for (int i = 0; i + 1 < pts.Count; i++)
+                {
+                    Vector2 a = new Vector2(pts[i].x, pts[i].z), b = new Vector2(pts[i + 1].x, pts[i + 1].z);
+                    if ((b - a).magnitude < 9f) continue;
+                    float dn = ((a + b) * 0.5f - c2).magnitude / radius;
+                    if (dn < 0.45f || dn > 0.95f) continue;
+                    Vector2 d = (b - a).normalized, o = new Vector2(d.y, -d.x);
+                    Fila(a, b, o, arretra, 0.5f);
+                    Fila(b, a, -o, arretra, 0.5f);
                 }
             }
             return case_;
