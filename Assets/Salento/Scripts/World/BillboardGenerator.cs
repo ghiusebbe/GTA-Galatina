@@ -76,7 +76,7 @@ namespace Salento.World
             q.name = "Manifesto";
             SalentoWorld.SafeDestroy(q.GetComponent<Collider>());
             q.transform.SetParent(parent, false);
-            q.transform.SetPositionAndRotation(pos, rot);
+            q.transform.SetPositionAndRotation(Rilievo.Su(pos), rot);
             q.transform.localScale = new Vector3(6.2f, 3.1f, 1f);
             q.GetComponent<MeshRenderer>().sharedMaterial = mat;
         }

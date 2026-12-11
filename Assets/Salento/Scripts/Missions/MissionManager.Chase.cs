@@ -136,7 +136,7 @@ namespace Salento.Missions
                     dd.y = 0f;
                     if (dd.sqrMagnitude < 4f) continue;
                     dd.Normalize();
-                    Vector3 p = node.pos + Vector3.Cross(Vector3.up, dd) * 1.8f + dd * (index * 9f);
+                    Vector3 p = Rilievo.A(node.pos + Vector3.Cross(Vector3.up, dd) * 1.8f + dd * (index * 9f));
                     if (!world.IsOnLand(p)) continue;
                     if (attempt < 10 && TrafficManager.IsVisible(p)) continue;
                     if (!TrafficManager.FitsAt(carModel, p, Quaternion.LookRotation(dd))) continue;

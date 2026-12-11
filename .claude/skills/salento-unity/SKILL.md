@@ -21,6 +21,7 @@ poi cerca `error CS` nel log.
 | `World/SalentoWorld.cs` | Costruisce tutto da `world.json`: costa, paesi, strade, luoghi; posizioni dei POI |
 | `World/OsmTownBuilder.cs`, `TownGenerator.cs` | Paesi da OSM o procedurali |
 | `World/LandmarkBuilder.cs` | Monumenti: prefab da `Resources/Salento/Landmarks/<id>`, altrimenti forma generata |
+| `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |
 | `World/SalentoNavMesh.cs` | NavMesh dinamica attorno al giocatore |
@@ -33,6 +34,12 @@ poi cerca `error CS` nel log.
   che i dati non possono esprimere, e allora rendilo guidato da un campo JSON.
 - Riusa quello che c'è: `MeshBatcher` per la geometria generata, `SalentoMaterials.Get` per i materiali,
   `TryGetPoi` / `RealMetersBetween` per le posizioni. Niente singleton nuovi o manager "che fanno tutto".
+- **Il mondo non è piatto.** I costruttori (`OsmTownBuilder`, `LandmarkBuilder`, campagna...) lavorano "in piano":
+  `y` è l'altezza dal suolo e `MeshBatcher` posa tutto sul rilievo quando svuota (`Rilievo.Posa`). Lo stesso fanno
+  `PropInstancer.Add` e `Lampioni.Add`. Un oggetto creato a mano (`Instantiate`, `new GameObject`, `Car.Create`,
+  `Ped.Spawn`) va messo con `Rilievo.Su(p)` (p in piano) o `Rilievo.A(p)` (appoggiato a terra). Le posizioni che
+  `SalentoWorld` dà al gioco (`TryGetPoi`, `GetTownCenter`, `FindFreeSpot`) sono già alla quota vera; dentro i
+  costruttori non usarne la `y`. Mai scrivere `y = 0` per dire "a terra".
 - Niente `Find`, `FindObjectOfType` o `GetComponent` dentro `Update`: prendi i riferimenti una volta e tienili.
 - Gli strumenti dell'editor vanno in `Scripts/Editor/` con `[MenuItem("Salento/...")]`.
 - Testi visibili al giocatore in italiano (o dialetto con traduzione, vedi la skill `salento-missioni`).
