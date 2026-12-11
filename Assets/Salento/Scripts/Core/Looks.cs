@@ -297,13 +297,41 @@ namespace Salento.Core
         }
 
         /// <summary>Vernicia la carrozzeria di un veicolo (vernice*, o fallback bianco_auto*/verde_fse* su mezzi speciali).</summary>
+        static readonly string[] s_bodyPaints = { "vernice", "blu_cc", "azzurro_ps", "giallo_taxi", "bianco_auto", "verde_fse" };
+
         public static void Paint(Transform t, Color c)
         {
-            if (Tint(t, "vernice", c) == 0)
+            // le livree (carabinieri, polizia) hanno la carrozzeria di un colore fisso e il tetto o la banda bianchi
+            foreach (var paint in s_bodyPaints)
+                if (Tint(t, paint, c) > 0) return;
+        }
+
+        /// <summary>Il colore che ha adesso la carrozzeria (quello dato con Paint, altrimenti quello del materiale).</summary>
+        public static Color PaintOf(Transform t)
+        {
+            foreach (var paint in s_bodyPaints)
+                if (TryGetTint(t, paint, out var c)) return c;
+            return Color.gray;
+        }
+
+        /// <summary>Il colore che hanno adesso i cerchioni.</summary>
+        public static Color WheelPaintOf(Transform t) => TryGetTint(t, "cerchione", out var c) ? c : new Color(0.80f, 0.82f, 0.84f);
+
+        static bool TryGetTint(Transform t, string prefix, out Color c)
+        {
+            c = Color.white;
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
             {
-                if (Tint(t, "bianco_auto", c) == 0)
-                    Tint(t, "verde_fse", c);
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null || !mats[i].name.StartsWith(prefix)) continue;
+                    r.GetPropertyBlock(s_mpb, i);
+                    c = s_mpb.isEmpty ? mats[i].color : s_mpb.GetColor("_Color");
+                    return true;
+                }
             }
+            return false;
         }
 
         /// <summary>Vernicia i cerchioni (materiali "cerchione*") senza creare materiali nuovi.</summary>
@@ -341,7 +369,8 @@ namespace Salento.Core
                 {
                     if (m == null || !s_polished.Add(m)) continue;
                     string n = m.name;
-                    if (n.StartsWith("vernice") || n.StartsWith("bianco_auto") || n.StartsWith("verde_fse"))
+                    if (n.StartsWith("vernice") || n.StartsWith("bianco_auto") || n.StartsWith("verde_fse")
+                        || n.StartsWith("blu_cc") || n.StartsWith("azzurro_ps") || n.StartsWith("rosso_cc") || n.StartsWith("giallo_taxi"))
                     {
                         if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.28f);
                         if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.72f);

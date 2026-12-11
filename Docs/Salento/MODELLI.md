@@ -246,17 +246,61 @@ Conviene tenere questi locali **fuori dalle vicende criminali** della storia: le
 
 ## Veicoli
 
-I modelli 3D dei veicoli sono ancora quelli di San Andreas, ma nel gioco hanno nomi di marche italiane storpiate.
-L'elenco è in `Assets/Salento/Resources/Salento/veicoli.json`:
+![Veicoli](veicoli_anteprima.png)
 
-- `model`: id del modello di San Andreas (verificalo in gioco dal menu Vehicles);
-- `marca` e `modello`: il nome mostrato quando sali (es. "Fiet Pandora", "Piaggo Apetta Car");
-- `peso`: quanto spesso compare tra le auto parcheggiate (0 = mai).
+I veicoli sono fatti da noi, a pezzi, con `Modelli/veicoli.py`. Hanno nomi di marche italiane storpiate.
+Servono due file:
+
+- `Assets/Salento/Resources/Salento/veicoli.json`: l'elenco che usa il gioco.
+  - `model`: numero del veicolo (il file 3D è `Resources/Salento/Veicoli/<model>.fbx`);
+  - `marca` e `modello`: il nome mostrato quando sali (es. "Fiet Pandora", "Piaggo Apetta Car");
+  - `peso`: quanto spesso compare nel traffico e tra le auto parcheggiate (0 = mai);
+  - `classe`: come si guida (utilitaria, berlina, sportiva, supercar...).
+- `Modelli/veicoli_modelli.json`: la forma di ogni mezzo, senza toccare il codice.
+  - `archetipi`: misure in metri e stile (fari, mascherina, paraurti, cerchi, moduli). La `legenda` in cima al file spiega ogni voce.
+  - `mappa`: quale archetipo usa ogni numero.
+  - `base`: un archetipo può copiarne un altro e cambiare solo qualche voce. La Gazzella dei carabinieri è l'Alfa Remo 157 con `tinta`, `tetto` e `striscia` diversi.
+
+### Aggiungere un veicolo
+
+1. In `veicoli_modelli.json` aggiungi un archetipo (anche solo `{"base": "pandora", "moduli": ["bagagli"]}`) e collegalo a un numero libero in `mappa`.
+2. Aggiungi lo stesso numero a `veicoli.json` con nome, peso e classe.
+3. Rigenera il modello e guardalo:
+
+```bash
+blender -b --python Modelli/veicoli.py -- 410 424        # esporta solo quei numeri (senza numeri: tutti)
+blender -b --python Modelli/veicoli.py -- scheda 410 424 # fianco, davanti e dietro: Docs/Salento/veicoli_scheda.png
+blender -b --python Modelli/veicoli.py -- anteprima      # tutta la flotta: Docs/Salento/veicoli_anteprima.png
+```
+
+### I pezzi
+
+Ogni FBX è diviso in parti con un nome, così il gioco le accende, le spegne e le colora:
+
+- struttura: `Scocca`, `DettagliScocca`, `Abitacolo`, `Interni`, `ParaurtiAnt`, `ParaurtiPost`, `Mascherina`, `FariAnt`, `FariPost`, `Specchietti`, `Scarico`, `Ruota0..3`;
+- moduli di serie (`Mod_*`): fasce, modanature, barre sul tetto, valigie, paracolpi, ruota di scorta, insegna del taxi, lampeggiante, spoiler, carena delle moto;
+- moduli dell'Officina Don Mimmo (`Mod_Opt_*`, spenti finché non li compri): alettone, minigonne, presa d'aria.
+- sportelli (auto, furgoni, camion e Ape; bus e moto no): `Porta0..3`, con l'origine sulla cerniera davanti. 0 guidatore, 1 passeggero, 2 e 3 dietro.
+  Sotto c'è un abitacolo vero (pavimento, sedili, plancia), perché la scocca viene scavata;
+- vetri (tutti i veicoli con un vetro: anche furgoni `Vetro_Dietro0/1`, bus `Vetro_Lato0..N`, cupolino e parabrezza delle moto): `Vetro_Parabrezza`, `Vetro_Lunotto`, `Vetro_Lato0/1` e `Vetro_Porta0..3`. In gioco conta solo il prefisso `Vetro_`. Quelli delle porte sono
+  figli dello sportello e si aprono con lui;
+- i tratti di modanature, fasce e strisce che stanno su uno sportello sono figli dello sportello e si chiamano
+  `<pezzo>_P0..3` (es. `Mod_Fascia_P0`).
+
+In gioco se ne occupa `Core/CarParts.cs`: apre gli sportelli quando sali e scendi, crepa e rompe i vetri con colpi e
+urti, storce i paraurti e spegne i fari. L'officina rimette tutto a posto.
+
+![Sportelli aperti e danni](veicoli_sportelli.png)
+
+![Furgoni, camion, bus, Ape e moto](veicoli_furgoni_moto.png)
+
+Per vedere gli sportelli aperti nella scheda: `APRI=1 blender -b --python Modelli/veicoli.py -- scheda 410 516`.
+
+Il materiale `vernice` lo colora il gioco, un colore diverso per ogni auto. Le livree (`blu_cc`, `azzurro_ps`, `bianco_auto`) restano fisse.
 
 Marche: Fiat → Fiet, Lancia → Lancetta, Alfa Romeo → Alfa Remo, Piaggio → Piaggo, Ducati → Ducatti,
-Moto Guzzi → Moto Guzzo, Aprilia → Aprilla, Maserati → Maserotti, Iveco → Iveko, Autobianchi → Autonera,
-Lamborghini (trattori) → Lamborghina. Quando avremo modelli 3D propri (Panda, Ape, Uno...) si sostituisce il modello
-e il nome resta.
+Moto Guzzi → Moto Guzzo, Aprilia → Aprilla, Maserati → Maserotti, Ferrari → Ferruri, Iveco → Iveko, Autobianchi → Autonera,
+Lamborghini (trattori) → Lamborghina, Lada → Lata.
 
 ## Cartelloni pubblicitari
 
