@@ -184,6 +184,22 @@ namespace Salento.World
                 }
                 // l'asfalto è steso sopra: bordo verticale di 5 cm dove finisce sulle chianche o sul cemento
                 props.Get(m).AddRibbon(pts, way.width, 0.056f, false, isTrack ? 0f : 0.05f);
+                // segnaletica sulle vie larghe fuori dal centro storico: mezzeria tratteggiata (4.5 m ogni 12),
+                // linee di bordo continue sulle vie di scorrimento; niente vernice dentro gli incroci
+                if (!isTrack && way.width >= 6.5f)
+                {
+                    Vector3 midW = pts[pts.Count / 2];
+                    if ((new Vector2(midW.x, midW.z) - center2).magnitude >= radius * 0.52f)
+                    {
+                        var vernice = props.Get(mats.Faro);
+                        int self = w;
+                        Func<Vector3, bool> incrocio = p => carreggiate.Copre(p, self);
+                        vernice.AddDashes(pts, 0f, 0.12f, 0.062f, 4.5f, 7.5f, incrocio);
+                        if (way.width >= 8f && way.kind != "residential")
+                            for (int sgn = -1; sgn <= 1; sgn += 2)
+                                vernice.AddDashes(pts, sgn * (way.width * 0.5f - 0.3f), 0.12f, 0.062f, 1f, 0f, incrocio);
+                    }
+                }
             }
 
             // --- 4. edifici: le sagome che contengono un monumento con un modello 3D vengono saltate

@@ -768,6 +768,13 @@ namespace Salento.World
                 {
                     batch.Get(mat).AddRibbon(piece, road.width, 0.04f);
                     DrivablePieces.Add((road, piece));
+                    if (road.kind == "sterrata") continue;
+                    // banchina di terra battuta ai lati, mezzeria tratteggiata e linee di bordo continue
+                    batch.Get(Materials.Pietrisco).AddRibbon(piece, road.width + 2f, 0.025f, true);
+                    var vernice = batch.Get(Materials.Faro);
+                    vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 4.5f, 7.5f);
+                    for (int s = -1; s <= 1; s += 2)
+                        vernice.AddDashes(piece, s * (road.width * 0.5f - 0.35f), 0.15f, 0.046f, 1f, 0f);
                 }
             }
             batch.Flush();

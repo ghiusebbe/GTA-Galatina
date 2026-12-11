@@ -148,6 +148,42 @@ namespace Salento.World
             }
         }
 
+        /// <summary>
+        /// Striscia di vernice lungo una linea, spostata di lato di 'offset': tratti lunghi 'on' ogni 'on+off' m
+        /// (off = 0: continua). salta(p) = true dove non si dipinge (incroci).
+        /// </summary>
+        public void AddDashes(IList<Vector3> points, float offset, float width, float y, float on, float off, System.Func<Vector3, bool> salta = null)
+        {
+            float fase = 0f;   // metri percorsi nel ciclo tratto+vuoto, continua tra un segmento e l'altro
+            for (int i = 0; i < points.Count - 1; i++)
+            {
+                Vector3 a = points[i], b = points[i + 1];
+                a.y = b.y = y;
+                Vector3 d = b - a;
+                float len = d.magnitude;
+                if (len < 0.01f) continue;
+                d /= len;
+                Vector3 lato = Vector3.Cross(Vector3.up, d);
+                a += lato * offset; b += lato * offset;
+                Vector3 side = lato * (width * 0.5f);
+                float passo = off > 0f ? on + off : len;
+                float t = 0f;
+                while (t < len)
+                {
+                    float inCiclo = off > 0f ? fase % passo : 0f;
+                    float fine = off > 0f ? (inCiclo < on ? Mathf.Min(len, t + on - inCiclo) : Mathf.Min(len, t + passo - inCiclo)) : len;
+                    if (off <= 0f || inCiclo < on)
+                    {
+                        Vector3 p0 = a + d * t, p1 = a + d * fine;
+                        if (fine - t > 0.05f && (salta == null || !salta((p0 + p1) * 0.5f)))
+                            AddQuad(p0 - side, p1 - side, p1 + side, p0 + side, 0.1f);
+                    }
+                    fase += fine - t;
+                    t = fine;
+                }
+            }
+        }
+
         public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name };
