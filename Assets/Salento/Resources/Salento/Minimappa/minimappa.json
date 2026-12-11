@@ -90,6 +90,24 @@
    "size": 1120
   },
   {
+   "id": "casarano",
+   "minX": -939.83,
+   "minZ": -7033.73,
+   "size": 1420
+  },
+  {
+   "id": "torresangiovanni",
+   "minX": -2167.68,
+   "minZ": -11587.93,
+   "size": 960
+  },
+  {
+   "id": "corsano",
+   "minX": 5395.53,
+   "minZ": -11485.89,
+   "size": 920
+  },
+  {
    "id": "tricase",
    "minX": 4922.52,
    "minZ": -10045.28,

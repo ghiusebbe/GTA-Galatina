@@ -68,7 +68,7 @@ namespace Salento.World
                 if (dir.sqrMagnitude < 4f) continue;
                 Vector3 right = Vector3.Cross(Vector3.up, dir.normalized);
                 // Car.Create alza già di 0.3 m: niente salto di un metro all'arrivo
-                Vector3 pos = node.pos + right * VehicleAI.LaneOffset(edge.width);
+                Vector3 pos = Rilievo.A(node.pos + right * VehicleAI.LaneOffset(edge.width));
                 if (!SalentoWorld.Instance.IsOnLand(pos)) continue;
                 int model = VehicleCatalog.RandomParkedModel(m_rng, 410);
                 if (!FitsAt(model, pos, Quaternion.LookRotation(dir))) continue;

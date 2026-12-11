@@ -25,6 +25,13 @@ namespace Salento.Missions
         string m_areaName, m_areaDialect;
         float m_areaUntil;
         string m_lastTownId;
+        // logo del paese/luogo alla prima visita (Resources/Salento/Loghi/<id>.png)
+        Texture2D m_logo;
+        float m_logoStart = -100f;
+        const float LogoDuration = 5f;
+        System.Collections.Generic.List<(string id, string name, Vector3 pos, float radius)> m_logoPois;
+        float m_nextPoiCheck;
+        string m_lastPoiId;
         string m_vehicleName;
         float m_vehicleUntil;
         GameObject m_lastVehicle;
@@ -136,7 +143,56 @@ namespace Salento.Missions
                     m_areaName = town.name;
                     m_areaDialect = town.dialectName != town.name ? town.dialectName : null;
                     m_areaUntil = Time.time + 4f;
+                    TryShowFirstVisitLogo(id);
                 }
+            }
+
+            // luoghi fuori dai paesi con un logo proprio (es. Porto Selvaggio)
+            if (Time.time >= m_nextPoiCheck)
+            {
+                m_nextPoiCheck = Time.time + 0.5f;
+                if (m_logoPois == null) BuildLogoPois(world);
+                string near = null;
+                Vector3 pp = ped.transform.position;
+                for (int i = 0; i < m_logoPois.Count; i++)
+                {
+                    var lp = m_logoPois[i];
+                    float dx = pp.x - lp.pos.x, dz = pp.z - lp.pos.z;
+                    if (dx * dx + dz * dz < lp.radius * lp.radius) { near = lp.id; break; }
+                }
+                if (near != m_lastPoiId)
+                {
+                    m_lastPoiId = near;
+                    if (near != null) TryShowFirstVisitLogo(near);
+                }
+            }
+        }
+
+        static Texture2D LoadLogo(string id) => Resources.Load<Texture2D>("Salento/Loghi/" + id);
+
+        void TryShowFirstVisitLogo(string id)
+        {
+            var save = MissionManager.Instance != null ? MissionManager.Instance.Save : null;
+            if (save == null || save.visitedPlaces.Contains(id)) return;
+            var tex = LoadLogo(id);
+            save.MarkVisited(id);
+            if (tex == null) return;            // senza logo resta il solo nome scritto
+            m_logo = tex;
+            m_logoStart = Time.time;
+            m_areaUntil = 0f;                   // il logo prende il posto del nome
+        }
+
+        void BuildLogoPois(SalentoWorld world)
+        {
+            m_logoPois = new System.Collections.Generic.List<(string, string, Vector3, float)>();
+            var pois = world.Data != null ? world.Data.pois : null;
+            if (pois == null) return;
+            foreach (var poi in pois)
+            {
+                if (string.IsNullOrEmpty(poi.id) || !string.IsNullOrEmpty(poi.town)) continue;
+                if (Resources.Load<Texture2D>("Salento/Loghi/" + poi.id) == null) continue;
+                if (!world.TryGetPoi(poi.id, out var pos, out _)) continue;
+                m_logoPois.Add((poi.id, poi.name, pos, Mathf.Max(poi.clearRadius, 20f) + 150f));
             }
         }
 
@@ -241,6 +297,25 @@ namespace Salento.Missions
                 if (m_areaDialect != null)
                     Shadow(new Rect(W - 620, H - 128, 580, 30), m_areaDialect, m_areaSmall);
             }
+
+            // Logo del paese alla prima visita: in alto al centro, sopra il personaggio; entra in dissolvenza, poi svanisce
+            float lt = Time.time - m_logoStart;
+            if (m_logo != null && lt >= 0f && lt < LogoDuration)
+            {
+                float a = Mathf.Clamp01(lt / 0.5f) * Mathf.Clamp01((LogoDuration - lt) / 0.9f);
+                float grow = Mathf.Lerp(0.9f, 1f, 1f - Mathf.Pow(1f - Mathf.Clamp01(lt / 0.6f), 3f));
+                float lw = Mathf.Min(W * 0.5f, 760f);
+                float lh = lw * m_logo.height / m_logo.width;
+                float maxH = H * 0.2f;
+                if (lh > maxH) { lw *= maxH / lh; lh = maxH; }
+                lw *= grow; lh *= grow;
+                float top = Mathf.Max(84f, H * 0.09f);   // sotto la riga dell'obiettivo
+                var lr = new Rect((W - lw) * 0.5f, top + (maxH - lh) * 0.5f, lw, lh);
+                GUI.color = new Color(1f, 1f, 1f, a);
+                GUI.DrawTexture(lr, m_logo, ScaleMode.ScaleToFit, true);
+                GUI.color = Color.white;
+            }
+            else if (m_logo != null && lt >= LogoDuration) m_logo = null;
 
             // Nome del veicolo
             if (Time.time < m_vehicleUntil && m_vehicleName != null)

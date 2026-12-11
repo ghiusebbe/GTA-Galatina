@@ -15,7 +15,7 @@ namespace Salento.Core
         public static WantedSystem Instance { get; private set; }
 
         public const int OfficerModel = 281;     // carabiniere di pattuglia: faccia a caso fra carabiniere_01..05 (personaggi.json)
-        public const int PatrolCarModel = 516;   // Alfa Remo 157 "Gazzella"
+        public const int PatrolCarModel = 414;   // Alfa Remo 157 "Gazzella": livrea blu, tetto bianco e banda rossa già nel modello
 
         public int Stars { get; private set; }
         public bool IsEscaping { get; private set; }
@@ -324,13 +324,12 @@ namespace Salento.Core
                 if (dir.sqrMagnitude < 4f) continue;
                 dir.Normalize();
 
-                Vector3 pos = node.pos + Vector3.Cross(Vector3.up, dir) * 1.8f;
+                Vector3 pos = Rilievo.A(node.pos + Vector3.Cross(Vector3.up, dir) * 1.8f);
                 if (TrafficManager.IsVisible(pos) || !world.IsOnLand(pos)
                     || !TrafficManager.FitsAt(PatrolCarModel, pos, Quaternion.LookRotation(dir)))
                     continue;
 
                 var car = Car.Create(PatrolCarModel, pos, Quaternion.LookRotation(dir));
-                car.Paint(new Color(0.06f, 0.10f, 0.22f)); // Blu notte Carabinieri
                 car.ApplyTuning(Mathf.Min(Stars - 1, 2), Stars >= 3 ? 1 : 0, 1);
 
                 var officer = PedAI.Spawn(OfficerModel, pos + Vector3.right * 2.5f, Quaternion.LookRotation(dir));
@@ -461,6 +460,7 @@ namespace Salento.Core
         public void Attach()
         {
             m_car = GetComponent<Car>();
+            if (m_car != null) m_car.SetVisualModule("Mod_Lampeggiante", false);   // la barra ferma del modello lascia il posto a quella che lampeggia
             var bar = new GameObject("Lampeggiante").transform;
             bar.SetParent(transform, false);
             bar.localPosition = new Vector3(0f, m_car != null ? m_car.BodySize.y + 0.03f : 1.48f, -0.05f);   // sul tetto vero del modello

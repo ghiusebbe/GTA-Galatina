@@ -27,3 +27,6 @@
 
 *.blend1
 __pycache__/
+
+# tessere del modello delle quote (Tools/genera_rilievo.py le riscarica)
+/Tools/dem_cache/

@@ -41,7 +41,7 @@ namespace Salento.World
                 if (n != null) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); }
                 bool facciata = tex.name.StartsWith("facciata");
                 var d = facciata || tex.name.StartsWith("intonaco") ? LoadTex("dettaglio_intonaco_n") : null;
-                if (d != null)
+                if (d != null && m.HasProperty("_DetailAlbedoMap"))   // lo shader Mondo non ha la grana di dettaglio
                 {
                     m.SetTexture("_DetailNormalMap", d);
                     m.SetFloat("_DetailNormalMapScale", 0.7f);

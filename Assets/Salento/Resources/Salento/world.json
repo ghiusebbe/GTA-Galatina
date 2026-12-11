@@ -1295,6 +1295,9 @@
     { "id": "galatone",     "name": "Galatone",              "dialectName": "Galatone",      "lat": 40.14292, "lon": 18.07042, "radius": 550, "density": 0.7 },
     { "id": "gallipoli",    "name": "Gallipoli",             "dialectName": "Caddhripuli",   "lat": 40.056, "lon": 17.981, "radius": 650, "density": 0.85, "coastal": true },
     { "id": "ugento",       "name": "Ugento",                "dialectName": "Ugentu",        "lat": 39.92847, "lon": 18.16228, "radius": 500, "density": 0.6 },
+    { "id": "casarano",     "name": "Casarano",              "dialectName": "Casaranu",      "lat": 40.01082, "lon": 18.16177, "radius": 650, "density": 0.75 },
+    { "id": "torresangiovanni", "name": "Torre San Giovanni", "dialectName": "Torre San Giuanni", "lat": 39.8872, "lon": 18.1128, "radius": 420, "density": 0.5, "coastal": true },
+    { "id": "corsano",      "name": "Corsano",               "dialectName": "Cursanu",       "lat": 39.88932, "lon": 18.36618, "radius": 400, "density": 0.6 },
     { "id": "tricase",      "name": "Tricase",               "dialectName": "Tricase",       "lat": 39.93042, "lon": 18.35533, "radius": 550, "density": 0.65 },
     { "id": "castro",       "name": "Castro",                "dialectName": "Castru",        "lat": 40.0035, "lon": 18.424, "radius": 420, "density": 0.6, "coastal": true },
     { "id": "otranto",      "name": "Otranto",               "dialectName": "Utràntu",       "lat": 40.14567, "lon": 18.49076, "radius": 550, "density": 0.8, "coastal": true },
@@ -1306,7 +1309,7 @@
   "roads": [
     { "id": "ss101", "name": "SS101 Lecce–Gallipoli",            "kind": "statale",     "width": 13, "towns": ["lecce", "galatina", "galatone", "gallipoli"] },
     { "id": "ss16",  "name": "SS16 Adriatica",                   "kind": "statale",     "width": 13, "towns": ["lecce", "maglie", "otranto"] },
-    { "id": "ss275", "name": "SS275 di Santa Maria di Leuca",    "kind": "statale",     "width": 12, "towns": ["maglie", "tricase", "leuca"] },
+    { "id": "ss275", "name": "SS275 di Santa Maria di Leuca",    "kind": "statale",     "width": 12, "towns": ["maglie", "tricase", "corsano", "leuca"] },
     { "id": "ss274", "name": "SS274 Salentina Meridionale",      "kind": "statale",     "width": 12, "towns": ["gallipoli", "ugento", "leuca"] },
     { "id": "sp_grecia", "name": "Provinciale della Grecìa",     "kind": "provinciale", "width": 9,  "towns": ["galatina", "soleto", "corigliano", "melpignano", "maglie"] },
     { "id": "sp_galatina_sud", "name": "Provinciale Noha–Cutrofiano", "kind": "provinciale", "width": 9, "towns": ["noha", "galatina", "sogliano", "cutrofiano", "maglie"] },
@@ -1318,7 +1321,10 @@
     { "id": "sp_cava", "name": "Strada della cava", "kind": "sterrata", "width": 6, "towns": ["cutrofiano", "cava_tufo", "melpignano"] },
     { "id": "litoranea", "name": "Litoranea Otranto–Leuca", "kind": "litoranea", "width": 8, "towns": ["otranto", "castro", "leuca"] },
     { "id": "sp_sancataldo", "name": "Lecce–San Cataldo", "kind": "provinciale", "width": 9, "towns": ["lecce", "sancataldo"] },
-    { "id": "sp_ugento_tricase", "name": "Provinciale Ugento–Tricase", "kind": "provinciale", "width": 9, "towns": ["ugento", "tricase"] }
+    { "id": "sp_ugento_tricase", "name": "Provinciale Ugento–Tricase", "kind": "provinciale", "width": 9, "towns": ["ugento", "tricase"] },
+    { "id": "sp_casarano", "name": "Provinciale Galatone–Casarano–Ugento", "kind": "provinciale", "width": 9, "towns": ["galatone", "casarano", "ugento"] },
+    { "id": "sp_casarano_maglie", "name": "Provinciale Casarano–Maglie", "kind": "provinciale", "width": 9, "towns": ["casarano", "maglie"] },
+    { "id": "sp_torresangiovanni", "name": "Provinciale Ugento–Torre San Giovanni", "kind": "provinciale", "width": 9, "towns": ["ugento", "torresangiovanni"] }
   ],
 
   "pois": [

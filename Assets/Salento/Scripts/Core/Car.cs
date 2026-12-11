@@ -35,6 +35,7 @@ namespace Salento.Core
         public bool IsDrifting { get; private set; }
         float m_explodeAt = -1f, m_nextCrashDamage;
         Ped m_lastAttacker;
+        CarParts m_parts;   // sportelli, vetri, paraurti: solo sui modelli che li hanno
         Material m_fireMat;
 
         [Range(-1, 1)] public float accelerator, steering;
@@ -113,6 +114,7 @@ namespace Salento.Core
                     Seat = new Vector3(-size.x * 0.2f, Seat.y, Seat.z);
             }
             m_bodySize = size;
+            m_parts = CarParts.For(this, m_visual);
 
             // Su moto e Ape allarghiamo leggermente la carreggiata fisica invisibile così non si ribaltano mai di lato
             if (m_kind == "moto")
@@ -216,6 +218,33 @@ namespace Salento.Core
         }
 
         void Awake() => All.Add(this);
+
+        void Update()
+        {
+            if (m_parts != null && m_parts.Busy) m_parts.Tick(Time.deltaTime);
+        }
+
+        /// <summary>Il modello ha gli sportelli che si aprono (le auto; non furgoni, camion e moto).</summary>
+        public bool HasDoors => m_parts != null && m_parts.HasDoors;
+
+        /// <summary>Apre lo sportello del guidatore (o del passeggero), che si richiude da solo dopo "hold" secondi.</summary>
+        public void SwingDoor(bool driverSide = true, float hold = 0.9f)
+        {
+            if (m_parts != null && !IsWrecked) m_parts.Swing(driverSide, hold);
+        }
+
+        /// <summary>Spalanca o richiude tutti gli sportelli (vetrina dell'officina).</summary>
+        public void SetDoorsOpen(bool open)
+        {
+            if (m_parts != null && !IsWrecked) m_parts.SetAllDoors(open);
+        }
+
+        /// <summary>Colpo in un punto preciso (proiettile, mazza): danno al mezzo e vetro rotto se ci passa vicino.</summary>
+        public void HitAt(Vector3 worldPoint, float amount, Ped attacker = null, float glassRadius = 0.20f)
+        {
+            if (m_parts != null && !IsWrecked) m_parts.BreakGlassAt(worldPoint, glassRadius);
+            Damage(amount, attacker);
+        }
         void OnDestroy() => All.Remove(this);
 
         void FixedUpdate()
@@ -409,7 +438,8 @@ namespace Salento.Core
 
         void UpdateHeadlights()
         {
-            bool driven = Driver != null && !IsWrecked;   // giocatore, traffico e Carabinieri
+            bool driven = Driver != null && !IsWrecked    // giocatore, traffico e Carabinieri
+                && (m_parts == null || !m_parts.FrontLightsBroken);
             bool night = RenderSettings.sun != null && RenderSettings.sun.intensity < 0.45f;
             if (driven && night)
             {
@@ -492,6 +522,7 @@ namespace Salento.Core
             if (hit <= 4f || Time.time < m_nextCrashDamage) return;
             // un urto ne genera diversi nello stesso istante (più punti di contatto): conta il primo
             m_nextCrashDamage = Time.time + 0.25f;
+            if (m_parts != null && !IsWrecked && c.contactCount > 0) m_parts.Crash(c.GetContact(0).point, hit);
             if (hit > 5.0f)
                 SalentoAudio.PlayCrash(transform.position, Mathf.Clamp01((hit - 4f) / 18f));
             if (hit > 6.5f)
@@ -557,10 +588,15 @@ namespace Salento.Core
             m_explodeAt = -1f;
             Health = MaxHealth;
             UpdateDamageSmoke();
+            if (m_parts != null) m_parts.Restore();   // vetri nuovi, fari e paraurti a posto
         }
 
         /// <summary>Vernicia la carrozzeria con una tinta salentina.</summary>
         public void Paint(Color color) => Looks.Paint(transform, color);
+
+        /// <summary>Colore attuale della carrozzeria e dei cerchioni (l'officina li rimette se non compri).</summary>
+        public Color CurrentPaint => Looks.PaintOf(transform);
+        public Color CurrentWheelPaint => Looks.WheelPaintOf(transform);
 
         /// <summary>Vernicia i cerchioni.</summary>
         public void PaintWheels(Color color) => Looks.PaintWheels(transform, color);
@@ -592,6 +628,7 @@ namespace Salento.Core
             Health = 0;
             m_explodeAt = -1f;
             UpdateDamageSmoke();
+            if (m_parts != null) m_parts.WreckAll();
             var black = Looks.Material("bruciato", new Color(0.08f, 0.08f, 0.08f));
             // tutti i materiali neri, e via la vernice (MaterialPropertyBlock) che altrimenti lo ricolora
             foreach (var r in GetComponentsInChildren<MeshRenderer>())
@@ -610,7 +647,9 @@ namespace Salento.Core
 
         void Explode()
         {
+            bool wasWreck = IsWrecked;
             Wreck();
+            if (m_parts != null && !wasWreck) m_parts.BlowOff();
             const float radius = 7.5f;
             Vector3 c = transform.position + Vector3.up * 0.8f;
             SalentoAudio.PlayExplosion(c);

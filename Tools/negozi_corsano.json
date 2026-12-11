@@ -1,0 +1,58 @@
+{
+ "town": "corsano",
+ "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
+ "negozi": [
+  {
+   "id": "corsano_coiffeusa_emanuela",
+   "kind": "hairdresser",
+   "nome": "Parrucchiere",
+   "titolo": "COIFFEUSA EMANUELA",
+   "motto": "taglio · piega",
+   "icona": "forbici",
+   "sfondo": "#f4f4f4",
+   "testo": "#222222",
+   "lat": 39.889955,
+   "lon": 18.366262,
+   "ispirato_a": "Coiffeuse Emanuela"
+  },
+  {
+   "id": "corsano_del_viale",
+   "kind": "cafe",
+   "nome": "Caffè",
+   "titolo": "DEL VIALE",
+   "motto": "caffè · cornetti · pasticciotti",
+   "icona": "tazza",
+   "sfondo": "#1b2f5b",
+   "testo": "#ffffff",
+   "lat": 39.888226,
+   "lon": 18.367596,
+   "ispirato_a": "Caffè del Corso"
+  },
+  {
+   "id": "corsano_hi_tach",
+   "kind": "electronics",
+   "nome": "Elettronica",
+   "titolo": "HI TACH",
+   "motto": "elettronica · casa",
+   "icona": "telefono",
+   "sfondo": "#1b2f5b",
+   "testo": "#ffffff",
+   "lat": 39.888838,
+   "lon": 18.368819,
+   "ispirato_a": "Hi Tech"
+  },
+  {
+   "id": "corsano_caffe_break",
+   "kind": "cafe",
+   "nome": "Caffè",
+   "titolo": "CAFFÈ BREAK",
+   "motto": "caffè · cornetti · pasticciotti",
+   "icona": "tazza",
+   "sfondo": "#2f3b2a",
+   "testo": "#e9dcb8",
+   "lat": 39.889443,
+   "lon": 18.369854,
+   "ispirato_a": "Coffee Break"
+  }
+ ]
+}

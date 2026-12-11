@@ -24,14 +24,14 @@ namespace Salento.World
         public static void Add(string paese, Vector3 piede)
         {
             if (!s_lampioni.TryGetValue(paese, out var l)) s_lampioni[paese] = l = new List<Vector3>();
-            l.Add(piede + Vector3.up * Altezza);
+            l.Add(Rilievo.Su(piede) + Vector3.up * Altezza);
         }
 
         /// <summary>Lanterna già all'altezza giusta (quelle a muro dei vicoli).</summary>
         public static void AddTesta(string paese, Vector3 testa)
         {
             if (!s_lampioni.TryGetValue(paese, out var l)) s_lampioni[paese] = l = new List<Vector3>();
-            l.Add(testa);
+            l.Add(Rilievo.Su(testa));
         }
 
         public static void Clear(string paese)

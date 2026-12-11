@@ -429,7 +429,7 @@ namespace Salento.Core
                     && mhit.collider.transform.root != transform.root)
                 {
                     var car = mhit.collider.GetComponentInParent<Car>();
-                    if (car != null) car.Damage(w.damage, this);
+                    if (car != null) car.HitAt(mhit.point, w.damage, this, 0.45f);   // a mazzate si spaccano i vetri
                 }
                 return true;
             }
@@ -498,7 +498,7 @@ namespace Salento.Core
                 else if (bestHit.HasValue)
                 {
                     var car = bestHit.Value.collider.GetComponentInParent<Car>();
-                    if (car != null) car.Damage(w.damage, this);
+                    if (car != null) car.HitAt(bestHit.Value.point, w.damage, this);
                     if (bestHit.Value.rigidbody != null)
                         bestHit.Value.rigidbody.AddForceAtPosition(shotDir * w.damage * 0.4f, bestHit.Value.point, ForceMode.Impulse);
                 }
@@ -590,6 +590,7 @@ namespace Salento.Core
             transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
             if (m_cc != null) m_cc.enabled = true;
             SalentoAudio.PlayDoor(car.transform.position);
+            car.SwingDoor(true, 1.05f);   // lo sportello si apre e si richiude dietro di lui
             Gesto("Entra", 0.9f);
             yield return new WaitForSeconds(0.8f);
             m_entering = false;
@@ -620,6 +621,7 @@ namespace Salento.Core
             var car = CurrentVehicle;
             if (car == null) return;
             SalentoAudio.PlayDoor(car.transform.position);
+            if (!IsDead) car.SwingDoor(true, 0.75f);
             float exitSpeed = Mathf.Abs(car.Speed);
             CurrentVehicle = null;
             if (car.Driver == this) car.Driver = null;
@@ -684,7 +686,7 @@ namespace Salento.Core
                     for (int a = 0; a < 12; a++)
                     {
                         Vector3 q = c + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * r;
-                        q.y = 0.2f;
+                        q.y = world.GroundHeight(q) + 0.2f;
                         if (world.IsOnLand(q) && !Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.55f, 0.35f, ~0, QueryTriggerInteraction.Ignore))
                         {
                             exitPos = q;
@@ -721,6 +723,8 @@ namespace Salento.Core
             foreach (var p in candidates)
             {
                 Vector3 q = new Vector3(p.x, c.y + 0.15f, p.z);
+                // in salita il terreno accanto all'auto è più alto: mai sotto il suolo
+                if (world != null) q.y = Mathf.Max(q.y, world.GroundHeight(q) + 0.15f);
                 if (world != null && !world.IsOnLand(q)) continue;
                 if (!Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.55f, 0.35f, ~0, QueryTriggerInteraction.Ignore))
                     return q + Vector3.up * 0.15f;

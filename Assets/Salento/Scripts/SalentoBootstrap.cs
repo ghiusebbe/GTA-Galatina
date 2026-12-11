@@ -335,7 +335,7 @@ namespace Salento
                 foreach (var s in stalli)
                 {
                     bool ce = centro(s.position);
-                    posti.Add(new Posto { p = s.position, r = rng.NextDouble() < 0.5 ? s.rotation : s.rotation * Quaternion.Euler(0, 180f, 0),
+                    posti.Add(new Posto { p = Rilievo.A(s.position), r = rng.NextDouble() < 0.5 ? s.rotation : s.rotation * Quaternion.Euler(0, 180f, 0),
                         centro = ce, vuoto = rng.NextDouble() > (ce ? 0.8 : 0.6) });
                 }
 
@@ -357,7 +357,15 @@ namespace Salento
                         bool doppia = !ce && sw.halfWidth >= 4.5f && rng.NextDouble() < 0.04;
                         Vector3 p = sw.pos + sw.dir * 6f + side * (sw.halfWidth - (doppia ? 2.9f : 0.55f));
                         if (!world.IsOnLand(p) || world.IsInsidePoiClearance(new Vector2(p.x, p.z), 3f)) continue;
-                        posti.Add(new Posto { p = p, r = Quaternion.LookRotation(lato > 0 ? sw.dir : -sw.dir), centro = ce });
+                        // mai a ridosso di un incrocio: il bordo di una via lì è la carreggiata dell'altra, e il traffico ci sbatte
+                        bool incrocio = false;
+                        foreach (int id in net.Near(p, 14f))
+                        {
+                            Vector3 dn = net.nodes[id].pos - p; dn.y = 0f;   // in piano: col rilievo i punti hanno una quota
+                            if (net.nodes[id].IsIntersection && dn.sqrMagnitude < 14f * 14f) { incrocio = true; break; }
+                        }
+                        if (incrocio) continue;
+                        posti.Add(new Posto { p = Rilievo.A(p), r = Quaternion.LookRotation(lato > 0 ? sw.dir : -sw.dir), centro = ce });
                     }
                 }
             }
@@ -369,8 +377,10 @@ namespace Salento
             // libero se, guardando dall'alto, il primo oggetto colpito è il terreno e non c'è niente attorno
             if (!Physics.Raycast(p + Vector3.up * 60f, Vector3.down, out var hit, 80f)) return false;
             string hitName = hit.collider.gameObject.name;
-            if (hitName != "Terra" && hitName != "Terra vera (costa)") return false;
-            return !Physics.CheckBox(new Vector3(p.x, 1.2f, p.z), new Vector3(1.4f, 1f, 2.7f), rot, ~0, QueryTriggerInteraction.Ignore);
+            if (!hitName.StartsWith("Terra")) return false;   // "Terra_..." e "Terra vera (costa)"
+            // scatola inclinata come il terreno: in salita non deve toccare il suolo a monte
+            Vector3 su = Rilievo.Normale(p.x, p.z);
+            return !Physics.CheckBox(p + su * 1.2f, new Vector3(1.4f, 1f, 2.7f), Quaternion.FromToRotation(Vector3.up, su) * rot, ~0, QueryTriggerInteraction.Ignore);
         }
     }
 }

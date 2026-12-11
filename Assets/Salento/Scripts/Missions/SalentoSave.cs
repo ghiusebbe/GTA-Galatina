@@ -35,6 +35,8 @@ namespace Salento.Missions
         public float savedHour = -1f;
         public List<int> ownedWeapons = new List<int>();
         public List<string> collectibles = new List<string>();
+        // paesi e luoghi già visitati (per il logo che compare solo la prima volta)
+        public List<string> visitedPlaces = new List<string>();
 
         // moduli estetici personalizzati in Officina Don Mimmo (es. "Mod_Opt_Spoiler:1", "Mod_Spoiler:0")
         public List<string> carModules = new List<string>();
@@ -122,6 +124,17 @@ namespace Salento.Missions
             }
         }
 
+        /// <summary>Segna un paese o luogo come visitato; true solo la prima volta.</summary>
+        public bool MarkVisited(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            if (visitedPlaces == null) visitedPlaces = new List<string>();
+            if (visitedPlaces.Contains(id)) return false;
+            visitedPlaces.Add(id);
+            Store();
+            return true;
+        }
+
         public bool Collect(string id, int reward)
         {
             if (collectibles == null) collectibles = new List<string>();
@@ -149,6 +162,7 @@ namespace Salento.Missions
                 if (s.ownedWeapons == null) s.ownedWeapons = new List<int>();
                 if (s.collectibles == null) s.collectibles = new List<string>();
                 if (s.carModules == null) s.carModules = new List<string>();
+                if (s.visitedPlaces == null) s.visitedPlaces = new List<string>();
                 return s;
             }
             catch { return new SalentoSave(); }

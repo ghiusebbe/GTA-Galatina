@@ -207,6 +207,16 @@ namespace Salento.Core
         /// <summary>Il clic che ha bloccato il mouse non deve anche sparare: resta vero finché il tasto non si rilascia.</summary>
         public static bool SwallowClick;
 
+        /// <summary>Vetrina dell'officina: se non è null la telecamera gira attorno a questo mezzo invece di seguirlo.</summary>
+        public static Transform ShowroomTarget;
+        /// <summary>Angolo attorno al mezzo (0 = da dietro, 180 = da davanti), inclinazione e distanza della vetrina.</summary>
+        public static float ShowroomYaw, ShowroomPitch = 14f, ShowroomDist = 7f;
+        /// <summary>Punto guardato, nello spazio del mezzo.</summary>
+        public static Vector3 ShowroomLook;
+        float m_showYaw, m_showPitch, m_showDist;
+        Vector3 m_showLook;
+        bool m_showing;
+
         void LateUpdate()
         {
             if (m_cam == null) m_cam = GetComponent<Camera>();
@@ -228,6 +238,28 @@ namespace Salento.Core
 
             var ped = Ped.Instance;
             if (ped == null || PlayerController.CutsceneActive) return;
+            if (ShowroomTarget != null)
+            {
+                if (!m_showing)
+                {
+                    m_showing = true;
+                    m_showYaw = ShowroomYaw; m_showPitch = ShowroomPitch; m_showDist = ShowroomDist; m_showLook = ShowroomLook;
+                }
+                float k = 1f - Mathf.Exp(-4.5f * Time.unscaledDeltaTime);
+                m_showYaw = Mathf.LerpAngle(m_showYaw, ShowroomYaw, k);
+                m_showPitch = Mathf.Lerp(m_showPitch, ShowroomPitch, k);
+                m_showDist = Mathf.Lerp(m_showDist, ShowroomDist, k);
+                m_showLook = Vector3.Lerp(m_showLook, ShowroomLook, k);
+                Vector3 look = ShowroomTarget.TransformPoint(m_showLook);
+                Quaternion view = Quaternion.Euler(m_showPitch, ShowroomTarget.eulerAngles.y + m_showYaw, 0f);
+                float d = m_showDist;
+                if (NearestHit(look, 0.2f, view * Vector3.back, d, ShowroomTarget.root, out float blocked)) d = Mathf.Max(1.2f, blocked);
+                transform.SetPositionAndRotation(look + view * Vector3.back * d, view);
+                if (m_cam != null) m_cam.fieldOfView = Mathf.Lerp(m_cam.fieldOfView, 52f, k);
+                m_hasPivot = false;   // all'uscita la telecamera riparte da dietro l'auto, senza strappi
+                return;
+            }
+            m_showing = false;
             var car = ped.CurrentVehicle;
             var boat = ped.CurrentBoat;
             bool inCraft = car != null || boat != null;

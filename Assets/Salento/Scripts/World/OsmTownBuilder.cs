@@ -100,7 +100,7 @@ namespace Salento.World
             var center2 = new Vector2(center.x, center.z);
 
             // --- 1. pavimentazione urbana continua (copre cortili, marciapiedi, slarghi e vicoli: addio terra rossa in città)
-            BuildUrbanGround(world, center, shift, radius, data, props, mats);
+            var suolo = BuildUrbanGround(world, center, shift, radius, data, props, mats);
             yield return null;
 
             // --- 2. piazze, parchi, parcheggi (superfici a terra sopra la pavimentazione urbana)
@@ -184,6 +184,22 @@ namespace Salento.World
                 }
                 // l'asfalto è steso sopra: bordo verticale di 5 cm dove finisce sulle chianche o sul cemento
                 props.Get(m).AddRibbon(pts, way.width, 0.056f, false, isTrack ? 0f : 0.05f);
+                // segnaletica sulle vie larghe fuori dal centro storico: mezzeria tratteggiata (4.5 m ogni 12),
+                // linee di bordo continue sulle vie di scorrimento; niente vernice dentro gli incroci
+                if (!isTrack && way.width >= 6.5f)
+                {
+                    Vector3 midW = pts[pts.Count / 2];
+                    if ((new Vector2(midW.x, midW.z) - center2).magnitude >= radius * 0.52f)
+                    {
+                        var vernice = props.Get(mats.Faro);
+                        int self = w;
+                        Func<Vector3, bool> incrocio = p => carreggiate.Copre(p, self);
+                        vernice.AddDashes(pts, 0f, 0.12f, 0.062f, 4.5f, 7.5f, incrocio);
+                        if (way.width >= 8f && way.kind != "residential")
+                            for (int sgn = -1; sgn <= 1; sgn += 2)
+                                vernice.AddDashes(pts, sgn * (way.width * 0.5f - 0.3f), 0.12f, 0.062f, 1f, 0f, incrocio);
+                    }
+                }
             }
 
             // --- 4. edifici: le sagome che contengono un monumento con un modello 3D vengono saltate
@@ -272,6 +288,21 @@ namespace Salento.World
                 }
             }
 
+            // quartieri che OSM non ha mai disegnato: case basse lungo i parcheggi e le vie rimaste vuote
+            var nelVuoto = CaseNelVuoto(world, data, center, shift, radius, wayPts, buildingPolys, carreggiate, new System.Random(seed ^ 0x5ca1e));
+            if (nelVuoto.Count > 0) Debug.Log($"[Salento] {town.id}: {nelVuoto.Count} case dove OSM non ne ha");
+            foreach (var casa in nelVuoto)
+            {
+                var poly2 = casa.ConvertAll(p => new Vector2(p.x, p.z));
+                Vector2 bmin = Vector2.Min(Vector2.Min(poly2[0], poly2[1]), Vector2.Min(poly2[2], poly2[3]));
+                Vector2 bmax = Vector2.Max(Vector2.Max(poly2[0], poly2[1]), Vector2.Max(poly2[2], poly2[3]));
+                buildingPolys.Add((bmin, bmax, poly2));
+                Vector3 cc = (casa[0] + casa[1] + casa[2] + casa[3]) * 0.25f;
+                float hc = (rng.NextDouble() < 0.35 ? 2 : 1) * 3.5f + R() * 0.4f;
+                BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc, hc, false, stili, rng, ZonaDi(town.id), porte);
+                yield return null;
+            }
+
             // la NavMesh dei pedoni usa le piante delle case (prismi bassi), non le facciate dettagliate
             world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
 
@@ -280,7 +311,7 @@ namespace Salento.World
             yield return null;
 
             // --- 5. arredo urbano lungo strade e piazze (lampioni, fioriere, panchine, cestini, dissuasori, alberi)
-            yield return PlaceUrbanDetails(town.id, world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi, carreggiate, porte);
+            yield return PlaceUrbanDetails(town.id, world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi, carreggiate, porte, suolo);
         }
 
         /// <summary>
@@ -288,7 +319,18 @@ namespace Salento.World
         /// su una griglia leggera attorno a strade ed edifici, così dentro i paesi non traspare la terra rossa
         /// delle campagne. Verifica i 4 angoli su terraferma per non invadere mai il mare nei paesi costieri.
         /// </summary>
-        static void BuildUrbanGround(SalentoWorld world, Vector3 center, Vector2 shift, float radius,
+        /// <summary>Suolo del paese a celle di 14 m: 0 campagna, 1 lastrico, 2 basolato del centro, 3 cortile (terra, alberi), 5 e 6 lastrico e basolato accanto a uno scavo.</summary>
+        internal sealed class Suolo
+        {
+            public byte[] celle; public int size, half; public float cell; public Vector3 center;
+            public byte At(Vector2 p)
+            {
+                int gx = Mathf.FloorToInt((p.x - center.x) / cell) + half, gz = Mathf.FloorToInt((p.y - center.z) / cell) + half;
+                return gx >= 0 && gx < size && gz >= 0 && gz < size ? celle[gz * size + gx] : (byte)0;
+            }
+        }
+
+        static Suolo BuildUrbanGround(SalentoWorld world, Vector3 center, Vector2 shift, float radius,
             OsmTownData data, MeshBatcher props, SalentoMaterials mats)
         {
             const float Cell = 14f;
@@ -296,13 +338,18 @@ namespace Salento.World
             int halfCells = Mathf.Min(90, Mathf.CeilToInt(maxExtent / Cell));
             int size = halfCells * 2 + 1;
             var raw = new bool[size * size];
+            var viaRaw = new bool[size * size];   // celle con una via, una piazza o un parcheggio
+            bool viaOra = false;
 
             Action<float, float> mark = (wx, wz) =>
             {
                 int gx = Mathf.FloorToInt((wx - center.x) / Cell) + halfCells;
                 int gz = Mathf.FloorToInt((wz - center.z) / Cell) + halfCells;
                 if (gx >= 0 && gx < size && gz >= 0 && gz < size)
+                {
                     raw[gz * size + gx] = true;
+                    if (viaOra) viaRaw[gz * size + gx] = true;
+                }
             };
 
             foreach (var b in data.buildings)
@@ -321,6 +368,7 @@ namespace Salento.World
                 mark(cx / n, cz / n);
             }
 
+            viaOra = true;
             foreach (var w in data.ways)
             {
                 if (w.kind == "track" || w.kind == "rail") continue;
@@ -385,9 +433,22 @@ namespace Salento.World
 
                 float dSq = (mx - center.x) * (mx - center.x) + (mz - center.z) * (mz - center.z);
                 cells[gz * size + gx] = dSq < histRadSq ? (byte)2 : (byte)1;
-                // celle vicine a uno scavo (fossato): a parte, stese a quadretti da 2 m saltando quelli sopra lo scavo
-                if (world.ScavoVicino(new Vector2(x0, z0), new Vector2(x1, z1)))
-                    cells[gz * size + gx] += 2;
+                // fuori dal centro storico, a più di una cella da vie e piazze: è l'interno dell'isolato, un cortile di terra
+                if (cells[gz * size + gx] == 1)
+                {
+                    bool viaVicina = false;
+                    for (int dz = -1; dz <= 1 && !viaVicina; dz++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            int nx = gx + dx, nz = gz + dz;
+                            if (nx >= 0 && nx < size && nz >= 0 && nz < size && viaRaw[nz * size + nx]) { viaVicina = true; break; }
+                        }
+                    if (!viaVicina) cells[gz * size + gx] = 3;
+                }
+                // celle lastricate vicine a uno scavo (fossato): a parte (5 lastrico, 6 basolato), stese a quadretti
+                // da 2 m saltando quelli sopra lo scavo; i cortili (3) restano cortili
+                if (cells[gz * size + gx] != 3 && world.ScavoVicino(new Vector2(x0, z0), new Vector2(x1, z1)))
+                    cells[gz * size + gx] += 4;
             }
 
             // unisce tratti contigui lungo X per minimizzare i triangoli; UV in coordinate mondo (zero cuciture)
@@ -402,7 +463,7 @@ namespace Salento.World
                 while (gx < size)
                 {
                     byte kind = cells[gz * size + gx];
-                    if (kind == 0) { gx++; continue; }
+                    if (kind == 0 || kind == 3) { gx++; continue; }
                     int start = gx;
                     while (gx < size && cells[gz * size + gx] == kind) gx++;
 
@@ -411,8 +472,8 @@ namespace Salento.World
                     float z0 = center.z + (gz - halfCells) * Cell;
                     float z1 = z0 + Cell;
 
-                    var mb = kind == 2 || kind == 4 ? mbHist : mbOuter;
-                    if (kind > 2)
+                    var mb = kind == 2 || kind == 6 ? mbHist : mbOuter;
+                    if (kind > 4)
                     {
                         const float Sub = 2f;
                         for (float sz = z0; sz < z1 - 0.01f; sz += Sub)
@@ -435,6 +496,7 @@ namespace Salento.World
                         x0 * UvScale, x1 * UvScale, z0 * UvScale, z1 * UvScale);
                 }
             }
+            return new Suolo { celle = cells, size = size, half = halfCells, cell = Cell, center = center };
         }
 
         /// <summary>
@@ -991,7 +1053,7 @@ namespace Salento.World
             List<(Vector2 min, Vector2 max, List<Vector2> poly)> buildingPolys,
             List<(string name, List<Vector3> pts)> plazaAreas,
             MeshBatcher props, MeshBatcher solid, SalentoMaterials mats, System.Random rng,
-            Dictionary<long, List<int>> nodi, Carreggiate carreggiate, List<Vector2> porte)
+            Dictionary<long, List<int>> nodi, Carreggiate carreggiate, List<Vector2> porte, Suolo suolo)
         {
             var mbIron = props.Get(mats.Ferro);
             var mbLantern = props.Get(mats.Lanterna);
@@ -1382,6 +1444,96 @@ namespace Salento.World
                     walked += ln;
                 }
             }
+
+            yield return CortiliECampagna(paese, world, suolo, radius, FreePoint, carreggiate, solid, mats, lib);
+        }
+
+        /// <summary>
+        /// Alberi nei cortili di terra dentro gli isolati di periferia (uno o due per cella, ulivi e lecci) e una fascia di
+        /// uliveti a file regolari, fino a tre celle (~40 m) attorno all'abitato dentro il cerchio del paese, così il paese
+        /// sfuma nei campi; muretti a secco sul lato verso la campagna aperta. Alberi istanziati, disegnati solo da vicino.
+        /// </summary>
+        static System.Collections.IEnumerator CortiliECampagna(string paese, SalentoWorld world, Suolo suolo, float radius,
+            Func<Vector3, float, float, bool> libero, Carreggiate vie, MeshBatcher solid, SalentoMaterials mats, PropLibrary lib)
+        {
+            var rng = new System.Random(SalentoWorld.Hash(paese) ^ 0x0717);
+            var sani = lib.Variants("ulivo_").FindAll(n => !n.Contains("secco"));
+            var secchi = lib.Variants("ulivo_secco_");
+            if (sani.Count == 0) yield break;
+            const float DistAlberi = 300f;
+            int n = suolo.size, alberi = 0;
+            float cs = suolo.cell;
+            var muro = solid.Get(mats.PietraSecca);
+            // distanza (in celle) dall'abitato, per le celle di campagna: 1..3 = fascia degli uliveti
+            var dist = new byte[n * n];
+            for (int i = 0; i < n * n; i++) dist[i] = suolo.celle[i] != 0 ? (byte)0 : (byte)255;
+            for (int passo = 1; passo <= 4; passo++)
+                for (int gz = 0; gz < n; gz++)
+                    for (int gx = 0; gx < n; gx++)
+                    {
+                        if (dist[gz * n + gx] != 255) continue;
+                        for (int k = 0; k < 4; k++)
+                        {
+                            int nx = gx + (k == 0 ? 1 : k == 1 ? -1 : 0), nz = gz + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                            if (nx >= 0 && nx < n && nz >= 0 && nz < n && dist[nz * n + nx] == passo - 1) { dist[gz * n + gx] = (byte)passo; break; }
+                        }
+                    }
+            bool Libero(Vector3 p, float margine) => libero(p, margine, 1.5f) && !vie.Copre(p, -1);
+            for (int gz = 0; gz < n; gz++)
+            {
+                if ((gz & 7) == 7) yield return null;
+                for (int gx = 0; gx < n; gx++)
+                {
+                    byte tipo = suolo.celle[gz * n + gx];
+                    float x0 = suolo.center.x + (gx - suolo.half) * cs, z0 = suolo.center.z + (gz - suolo.half) * cs;
+                    if (tipo == 3)
+                    {
+                        // cortile: uno o due alberi lontani dai muri
+                        int quanti = rng.Next(3);
+                        for (int i = 0; i < quanti; i++)
+                        {
+                            var p = new Vector3(x0 + 2f + (float)rng.NextDouble() * (cs - 4f), 0f, z0 + 2f + (float)rng.NextDouble() * (cs - 4f));
+                            if (!Libero(p, 2.5f)) continue;
+                            string nome = rng.NextDouble() < 0.3 && lib.Has("leccio_1") ? "leccio_1" : sani[rng.Next(sani.Count)];
+                            lib.AddInstanced(nome, p, (float)rng.NextDouble() * 360f, Vector3.one * (0.7f + (float)rng.NextDouble() * 0.3f), DistAlberi);
+                            alberi++;
+                        }
+                        continue;
+                    }
+                    byte d = dist[gz * n + gx];
+                    if (tipo != 0 || d < 1 || d > 3) continue;
+                    Vector2 mid = new Vector2(x0 + cs * 0.5f, z0 + cs * 0.5f);
+                    if ((mid - new Vector2(suolo.center.x, suolo.center.z)).magnitude > radius * 1.1f) continue;
+                    if (!world.IsOnLand(new Vector3(mid.x, 0f, mid.y))) continue;
+                    // uliveto a file: punti di una maglia di 8 m fissa nel mondo (le file continuano da una cella all'altra)
+                    bool malato = Mathf.PerlinNoise(mid.x * 0.004f + 13f, mid.y * 0.004f + 7f) < 0.35f;
+                    for (float x = Mathf.Ceil(x0 / 8f) * 8f; x < x0 + cs; x += 8f)
+                        for (float z = Mathf.Ceil(z0 / 8f) * 8f; z < z0 + cs; z += 8f)
+                        {
+                            var p = new Vector3(x + (float)rng.NextDouble() - 0.5f, 0f, z + (float)rng.NextDouble() - 0.5f);
+                            if (rng.NextDouble() < 0.15 || !Libero(p, 2.5f)) continue;   // 2.5 m: entro il margine della griglia delle case
+                            bool secco = malato && secchi.Count > 0 && rng.NextDouble() < 0.6;
+                            var lista = secco ? secchi : sani;
+                            lib.AddInstanced(lista[rng.Next(lista.Count)], p, (float)rng.NextDouble() * 360f,
+                                Vector3.one * (0.75f + (float)rng.NextDouble() * 0.35f), DistAlberi);
+                            alberi++;
+                        }
+                    // muretto a secco sui lati verso la campagna aperta (fuori dalla fascia), con qualche varco
+                    if (d != 3) continue;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int nx = gx + (k == 0 ? 1 : k == 1 ? -1 : 0), nz = gz + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                        if (nx >= 0 && nx < n && nz >= 0 && nz < n && dist[nz * n + nx] <= 3) continue;
+                        if (rng.NextDouble() < 0.2) continue;
+                        bool lungoX = k >= 2;
+                        Vector3 c = lungoX ? new Vector3(x0 + cs * 0.5f, 0f, k == 2 ? z0 + cs : z0) : new Vector3(k == 0 ? x0 + cs : x0, 0f, z0 + cs * 0.5f);
+                        Vector3 asse = lungoX ? Vector3.right : Vector3.forward;
+                        if (!Libero(c, 1f) || !Libero(c + asse * (cs * 0.45f), 1f) || !Libero(c - asse * (cs * 0.45f), 1f)) continue;
+                        muro.AddWall(c, cs, lungoX ? 90f : 0f, 0.85f, 0.5f, 0.9f + (float)rng.NextDouble() * 0.3f);
+                    }
+                }
+            }
+            Debug.Log($"[Salento] {paese}: {alberi} alberi nei cortili e attorno al paese");
         }
 
         static System.Collections.IEnumerator PlaceRealObjects(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
@@ -1516,6 +1668,146 @@ namespace Salento.World
         }
 
         /// <summary>only: indici degli edifici da controllare (dalla griglia); null = tutti.</summary>
+        /// <summary>
+        /// Case dove OSM non le ha (quartieri nuovi mai disegnati): file di case basse di 2-3 campate, profonde 9-11 m,
+        /// lungo i lati dei parcheggi (dietro un marciapiede di 2.5 m) e lungo le vie fuori dal centro storico (dietro il
+        /// marciapiede, ogni tanto staccate come le villette di periferia). Una casa si salta se tocca una via, un'altra casa,
+        /// una piazza, un parco o un parcheggio, il mare o un luogo con il suo modello, o se dietro c'è già una casa vera
+        /// (il lotto è suo: niente case nel giardino); se non ci sta si prova 2 m più avanti.
+        /// </summary>
+        static List<List<Vector3>> CaseNelVuoto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
+            List<List<Vector3>> wayPts, List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, Carreggiate vie, System.Random rng)
+        {
+            var case_ = new List<List<Vector3>>();
+            var aree = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
+            foreach (var a in data.areas)
+            {
+                var pa = ToPoints(a.points, center, shift);
+                if (pa.Count < 3) continue;
+                var pp = pa.ConvertAll(p => new Vector2(p.x, p.z));
+                Vector2 amin = pp[0], amax = pp[0];
+                foreach (var p in pp) { amin = Vector2.Min(amin, p); amax = Vector2.Max(amax, p); }
+                aree.Add((amin, amax, pp));
+            }
+            // griglia di 32 m sulle case (vere e nuove): ogni posto guarda solo le case della sua zona
+            const float G = 32f;
+            var tutte = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>(edifici);
+            var griglia = new Dictionary<long, List<int>>();
+            void InGriglia(int i)
+            {
+                var e = tutte[i];
+                for (int gx = Mathf.FloorToInt(e.min.x / G); gx <= Mathf.FloorToInt(e.max.x / G); gx++)
+                    for (int gz = Mathf.FloorToInt(e.min.y / G); gz <= Mathf.FloorToInt(e.max.y / G); gz++)
+                    {
+                        long key = ((long)gx << 32) ^ (uint)gz;
+                        if (!griglia.TryGetValue(key, out var l)) griglia[key] = l = new List<int>();
+                        l.Add(i);
+                    }
+            }
+            for (int i = 0; i < tutte.Count; i++) InGriglia(i);
+            var visto = new int[tutte.Count + 4096];
+            int giro = 0;
+            var vicini = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
+            var areeVicine = new List<List<Vector2>>();
+            bool Occupato(Vector2 q)
+            {
+                if (!world.IsOnLand(new Vector3(q.x, 0f, q.y)) || world.IsInsidePoiClearance(q, 2f)) return true;
+                if (vie.Copre(new Vector3(q.x, 0f, q.y), -1)) return true;
+                if (InsideAnyBuilding(q, vicini, 0.5f)) return true;
+                foreach (var a in areeVicine) if (PolygonUtil.Contains(a, q)) return true;
+                return false;
+            }
+            // una fila di case lungo il tratto a-b, sul lato o, a "arretra" metri dal tratto
+            void Fila(Vector2 a, Vector2 b, Vector2 o, float arretra, float stacco)
+            {
+                float len = (b - a).magnitude;
+                Vector2 d = (b - a) / len;
+                for (float t = 0.5f; ;)
+                {
+                    float w = rng.NextDouble() < 0.5 ? 7.6f : 11.4f, prof = 9f + (float)rng.NextDouble() * 2f;
+                    if (t + w > len - 0.5f) break;
+                    Vector2 p0 = a + d * t + o * arretra, p1 = p0 + d * w, p2 = p1 + o * prof, p3 = p0 + o * prof;
+                    // solo le case vicine a questo posto (a Lecce sono migliaia); dietro guarda 6 m in più
+                    Vector2 mn = Vector2.Min(Vector2.Min(p0, p1), Vector2.Min(p2 + o * 6f, p3 + o * 6f)) - Vector2.one * 2f;
+                    Vector2 mx = Vector2.Max(Vector2.Max(p0, p1), Vector2.Max(p2 + o * 6f, p3 + o * 6f)) + Vector2.one * 2f;
+                    vicini.Clear();
+                    areeVicine.Clear();
+                    giro++;
+                    int vere = 0;
+                    for (int gx = Mathf.FloorToInt(mn.x / G); gx <= Mathf.FloorToInt(mx.x / G); gx++)
+                        for (int gz = Mathf.FloorToInt(mn.y / G); gz <= Mathf.FloorToInt(mx.y / G); gz++)
+                            if (griglia.TryGetValue(((long)gx << 32) ^ (uint)gz, out var l))
+                                foreach (int i in l)
+                                {
+                                    if (visto[i] == giro) continue;
+                                    visto[i] = giro;
+                                    var e = tutte[i];
+                                    if (e.max.x > mn.x && e.min.x < mx.x && e.max.y > mn.y && e.min.y < mx.y)
+                                    {
+                                        vicini.Add(e);
+                                        if (i < edifici.Count) vere++;
+                                    }
+                                }
+                    foreach (var ar in aree) if (ar.max.x > mn.x && ar.min.x < mx.x && ar.max.y > mn.y && ar.min.y < mx.y) areeVicine.Add(ar.poly);
+                    bool ok = true;
+                    for (float u = 0.4f; u <= w - 0.4f && ok; u += 1.5f)
+                        for (float v = 0f; v <= prof + 1f && ok; v += 1.5f)
+                            if (Occupato(p0 + d * u + o * v)) ok = false;
+                    if (ok && vere > 0)
+                        for (float u = 0.4f; u <= w - 0.4f && ok; u += 2f)
+                            for (float v = prof + 1f; v <= prof + 6f && ok; v += 2.5f)
+                                if (InsideAnyBuilding(p0 + d * u + o * v, vicini, 0f)) ok = false;
+                    if (ok)
+                    {
+                        var pianta = new List<Vector2> { p0, p1, p2, p3 };
+                        tutte.Add((Vector2.Min(Vector2.Min(p0, p1), Vector2.Min(p2, p3)), Vector2.Max(Vector2.Max(p0, p1), Vector2.Max(p2, p3)), pianta));
+                        if (tutte.Count > visto.Length) System.Array.Resize(ref visto, tutte.Count * 2);
+                        InGriglia(tutte.Count - 1);
+                        case_.Add(pianta.ConvertAll(p => new Vector3(p.x, 0f, p.y)));
+                        t += w + (rng.NextDouble() < stacco ? 2f + (float)rng.NextDouble() * 3f : 0f);
+                    }
+                    else t += 2f;   // non ci sta: prova un po' più avanti
+                }
+            }
+
+            // 1. lati dei parcheggi
+            foreach (var area in data.areas)
+            {
+                if (area.kind != "parcheggio") continue;
+                var poly = ToPoints(area.points, center, shift).ConvertAll(p => new Vector2(p.x, p.z));
+                if (poly.Count < 3) continue;
+                for (int i = 0; i < poly.Count; i++)
+                {
+                    Vector2 a = poly[i], b = poly[(i + 1) % poly.Count];
+                    if ((b - a).magnitude < 9f) continue;
+                    Vector2 d = (b - a).normalized, o = new Vector2(d.y, -d.x);
+                    if (PolygonUtil.Contains(poly, (a + b) * 0.5f + o)) o = -o;   // o = verso fuori dal parcheggio
+                    Fila(a, b, o, 2.5f, 0f);
+                }
+            }
+
+            // 2. vie fuori dal centro storico: dietro il marciapiede, su tutti e due i lati
+            var c2 = new Vector2(center.x, center.z);
+            for (int w = 0; w < data.ways.Count; w++)
+            {
+                string k = data.ways[w].kind;
+                if (k != "residential" && k != "unclassified" && k != "tertiary" && k != "secondary" && k != "living_street") continue;
+                var pts = wayPts[w];
+                float arretra = data.ways[w].width * 0.5f + (data.ways[w].marciapiede >= 0f ? data.ways[w].marciapiede : 1.8f) + 0.8f;
+                for (int i = 0; i + 1 < pts.Count; i++)
+                {
+                    Vector2 a = new Vector2(pts[i].x, pts[i].z), b = new Vector2(pts[i + 1].x, pts[i + 1].z);
+                    if ((b - a).magnitude < 9f) continue;
+                    float dn = ((a + b) * 0.5f - c2).magnitude / radius;
+                    if (dn < 0.45f || dn > 0.95f) continue;
+                    Vector2 d = (b - a).normalized, o = new Vector2(d.y, -d.x);
+                    Fila(a, b, o, arretra, 0.5f);
+                    Fila(b, a, -o, arretra, 0.5f);
+                }
+            }
+            return case_;
+        }
+
         /// <summary>
         /// Posti auto 2.5 x 5 m nei parcheggi di OSM: file doppie parallele al lato più lungo, corsia di 6 m fra una coppia
         /// e l'altra, solo dove il posto sta tutto dentro il parcheggio e lontano dalle case. Disegna le strisce bianche.

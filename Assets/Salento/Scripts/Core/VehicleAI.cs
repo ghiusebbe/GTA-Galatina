@@ -238,7 +238,8 @@ namespace Salento.Core
             }
 
             // Danni subiti: passa in fuga (PanicFlee) invece di bloccarsi in mezzo alla strada
-            if (Vehicle.Health < m_lastHealth - 2f)
+            // (non per i tamponamenti leggeri del traffico: un colpetto a 8 m/s toglie ~15 e scatenava ingorghi a catena)
+            if (Vehicle.Health < m_lastHealth - 40f)
                 TriggerPanic(20f);
             m_lastHealth = Vehicle.Health;
 
@@ -257,8 +258,16 @@ namespace Salento.Core
             // 1) Manovra di sblocco in retromarcia attiva
             if (Time.time < m_reverseUntil)
             {
-                SetInput(-0.65f, m_reverseSteer, false);
-                return;
+                // non a occhi chiusi: se dietro c'è qualcosa entro 2,5 m (un'auto in arrivo, un muro) la manovra finisce lì
+                Vector3 coda = transform.position + Vector3.up * 0.9f - transform.forward * (Vehicle.BodySize.z * 0.5f);
+                if (Physics.SphereCast(coda, 0.6f, -transform.forward, out var dietro, 2.5f, ~0, QueryTriggerInteraction.Ignore)
+                    && dietro.collider.transform.root != transform.root)
+                    m_reverseUntil = -1f;
+                else
+                {
+                    SetInput(-0.65f, m_reverseSteer, false);
+                    return;
+                }
             }
 
             // 2) Calcola punto bersaglio (Pure Pursuit) e velocità desiderata
