@@ -1,20 +1,16 @@
 """
-Texture della facciata di Santa Croce (Lecce) da una foto vera, raddrizzata.
+Santa Croce (Lecce): foto vera della facciata raddrizzata, usata come riferimento per le misure e per il colore.
 
-    python3 Tools/modelli/lecce_santa_croce_texture.py [--prova griglia.png]     (serve Pillow + numpy)
+    python3 Tools/modelli/lecce_santa_croce_texture.py --prova griglia.png    foto raddrizzata con la griglia in metri
+    python3 Tools/modelli/lecce_santa_croce_texture.py                         rigenera Modelli/textures/lecce_sc_pietra.png
+    (serve Pillow + numpy)
 
 La foto (Tools/sorgenti/lecce_santa_croce/facciata.jpg, vedi LEGGIMI.md) è presa di sbieco e dal basso:
 la si riporta sul piano della facciata con un'omografia fra gli assi delle due colonne esterne
 (alla base e in cima al capitello). L'altezza H delle colonne è regolata finché il rosone torna tondo.
-Le misure qui sotto sono in metri sul piano della facciata: x dal centro, z dal piano in cima alla gradinata.
-Modelli/citta_salento.py usa le stesse (X0, X1, Z_ORDINI) per le coordinate texture.
-
-Oltre alle due texture della facciata (una per ordine) scrive:
-  - lecce_sc_pietra.png   : conci lisci di pietra leccese, dello stesso colore medio della facciata (fianchi, cupola)
-  - lecce_sc_profilo.json : i contorni ricalcati sul cielo della foto (fastigio, statua e voluta di destra),
-                            così la geometria segue la sagoma vera invece di un ritaglio a occhio
-Le ombre portate della foto vengono attenuate: nel gioco le ombre le fanno i rilievi veri.
-La statua di sinistra nella foto ha dietro Palazzo dei Celestini: al suo posto va quella di destra a specchio.
+Le misure sono in metri sul piano della facciata: x dal centro, z dal piano in cima alla gradinata;
+la facciata di Modelli/citta_salento.py è modellata su quelle quote (la foto non finisce nel gioco).
+lecce_sc_pietra.png: conci lisci di pietra leccese col colore medio del muro nella foto.
 """
 import json
 import os
@@ -178,42 +174,15 @@ def main():
         im.save(sys.argv[sys.argv.index("--prova") + 1])
         return
     os.makedirs(OUT, exist_ok=True)
-    medie = []
-    for nome, z0, z1 in (("bassa", Z_ORDINI[0], Z_ORDINI[1]), ("alta", Z_ORDINI[1], Z_ORDINI[2])):
-        out, xs, zs, fuori = raddrizza(X0, X1, z0, z1, 512, 512)
-        px = lambda x: int(round((x - X0) / (X1 - X0) * 512))      # noqa: E731
-        pz = lambda z: int(round((z1 - z) / (z1 - z0) * 512))      # noqa: E731
-        if nome == "alta":
-            # a sinistra, dietro la statua, c'è Palazzo dei Celestini: ci va il lato destro (cielo pulito) a specchio
-            c0, c1 = px(8.35), px(11.25)
-            s1 = px(2 * ASSE - 8.35)
-            r0, r1 = pz(19.7), pz(13.3)
-            out[r0:r1, s1 - (c1 - c0):s1] = out[r0:r1, c0:c1][:, ::-1]
-            fuori[r0:r1, s1 - (c1 - c0):s1] = fuori[r0:r1, c0:c1][:, ::-1]
-            out = riempi(out, cielo_di(out, xs, zs, fuori))
-        else:
-            # cielo e casa accanto oltre lo spigolo destro
-            out = riempi(out, ((xs > 10.95) & (out[..., 2] > out[..., 0] - 20)) | (xs > 11.15) | fuori)
-            # nel portale di destra c'è una persona sulla soglia: ci va il portone chiuso di quello di sinistra, a specchio
-            sin = out[pz(2.75):pz(0.0), px(-6.7):px(-5.6)][:, ::-1]
-            r0, c0 = pz(2.75), px(5.35)
-            im = Image.fromarray(np.clip(sin, 0, 255).astype(np.uint8)).resize((px(6.6) - c0, pz(0.0) - r0), Image.LANCZOS)
-            out[r0:pz(0.0), c0:px(6.6)] = np.asarray(im).astype(np.float32)
-        out = appiana(out, X1 - X0, z1 - z0)
-        if nome == "bassa":                         # colore della pietra liscia: il muro nudo fra le due colonne di sinistra
-            medie.append(out[pz(4.0):pz(1.2), px(-10.3):px(-9.7)].reshape(-1, 3).mean(axis=0))
-        Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(os.path.join(OUT, f"lecce_sc_facciata_{nome}.png"))
-    colore = np.mean(medie, axis=0)                 # tinta del muro nudo, portata alla luminosità della facciata al sole
+    out, xs, zs, fuori = raddrizza(X0, X1, Z_ORDINI[0], Z_ORDINI[1], 512, 512)
+    px = lambda x: int(round((x - X0) / (X1 - X0) * 512))                               # noqa: E731
+    pz = lambda z: int(round((Z_ORDINI[1] - z) / (Z_ORDINI[1] - Z_ORDINI[0]) * 512))    # noqa: E731
+    out = appiana(out, X1 - X0, Z_ORDINI[1] - Z_ORDINI[0])
+    # colore della pietra: il muro nudo fra le due colonne di sinistra, portato alla luminosità della facciata al sole
+    colore = out[pz(4.0):pz(1.2), px(-10.3):px(-9.7)].reshape(-1, 3).mean(axis=0)
     colore = colore * (0.6 * 0.76 * 255.0 / colore.mean()) + 0.4 * 0.76 * 255.0
-    colore = [float(c) for c in colore]
-    Image.fromarray(conci(colore)).save(os.path.join(OUT, "lecce_sc_pietra.png"))
-    dati = profili()
-    dati["pietra"] = [round(c / 255.0, 3) for c in colore]
-    dati = {k: [[round(a, 2), round(b, 2)] for a, b in v] if k != "pietra" else v for k, v in dati.items()}
-    with open(os.path.join(OUT, "lecce_sc_profilo.json"), "w", encoding="utf-8") as f:
-        json.dump(dati, f, indent=1)
-    print("texture e profili della facciata di Santa Croce scritti in", OUT, "- pietra", dati["pietra"],
-          "- punti", {k: len(v) for k, v in dati.items()})
+    Image.fromarray(conci([float(c) for c in colore])).save(os.path.join(OUT, "lecce_sc_pietra.png"))
+    print("lecce_sc_pietra.png scritta in", OUT, "- colore", [round(float(c) / 255.0, 3) for c in colore])
 
 
 if __name__ == "__main__":
