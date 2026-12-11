@@ -7,7 +7,7 @@ Monumenti salentini e luoghi della storia ad alto dettaglio (pipeline kit.py + a
 - leuca_faro          : Faro di Santa Maria di Leuca (1866, 48 m) — allineato alla sagoma OSM reale
 - masseria_li_ragni   : Masseria Li Ragni (masseria fortificata salentina con torre colombaia e corte)
 - galatina_stazione   : Stazione di Galatina (FSE, allineata alla sagoma OSM con pensilina verde e binari)
-- galatina_villa      : Piazza Fortunato Cesari (Villetta di Galatina con stele all'aviatore, fontana e pini)
+- galatina_villa      : Piazza Fortunato Cesari (Villetta di Galatina: giardino con stele all'aviatore, viali e giochi)
 
 Uso:
     blender -b --python Tools/blender_landmark.py -- crea <id>       (una volta sola)
@@ -1361,7 +1361,7 @@ VILLA_ALBERI = (
     [("leccio_1" if i % 2 else "leccio_2", u, v) for i, (u, v) in enumerate([
         (-22, -8), (-18, -19), (-10, -21), (-23, -34), (-13, -38), (-18, -31.5), (19, -7), (24, -18), (15, -21), (21, -34), (12, -38),
         (20, 8), (25, 18), (13, 20), (22, 33), (13, 37), (25, 39), (-25.5, 14.5), (-9, 19), (-16, 21), (-24, 37)])] +
-    [("palma_1", u, v) for u, v in ((-21.4, 11.6), (-14.2, 11.6), (26, 5.5), (26, -5.5), (-25.5, -5.5), (-25.2, 5.5))])
+    [("palma_1", u, v) for u, v in ((-21.4, 11.6), (-14.2, 11.6), (26, 5.5), (26, -5.5), (-25.5, -5.5), (-25.2, 5.5), (0.5, 0.0))])
 
 
 def _villa_w(u, v):
@@ -1440,7 +1440,7 @@ def _prop_libreria(nome):
 
 def galatina_villa():
     """Villetta (Piazza Fortunato Cesari): il giardino vero, un rettangolo di 65 x 95 m con la pianta presa da OpenStreetMap.
-    Da OSM: contorno, posto del monumento all'aviatore, area giochi, bagni, fontanella e tettoia. Viali, piazzale con fontana,
+    Da OSM: contorno, posto del monumento all'aviatore, area giochi, bagni, fontanella e tettoia. Viali, piazzale con aiuola tonda,
     aiuole, siepi e arredi sono un disegno verosimile (OSM non li riporta). Gli alberi NON sono nel modello: li mette il gioco
     dalla libreria (campo "arredi" del luogo in world.json; la stringa la stampa questo script)."""
     W = _villa_w
@@ -1567,23 +1567,11 @@ def galatina_villa():
             tube("ferro", a, b, 0.018, 0.018, 4)
     arch_band("bronzo_patina", 0.0, 0.95, 0.42, 0.42, 0.12, md + 0.32, md + 0.42, n=12, t0=0.0, t1=2 * math.pi)   # corona d'alloro
 
-    # 5. Fontana a vasca ottagonale al centro del piazzale
+    # 5. Aiuola tonda al centro del piazzale, con una palma (messa dal gioco) in mezzo
     qui(0.5, 0.0)
-    fd = 0.0
-    lathe("pietra", 0.0, fd, Z, [(0.0, 2.85), (0.20, 2.85), (0.20, 2.45), (0.72, 2.45), (0.78, 2.55), (0.78, 2.18), (0.15, 2.18)], seg=8)
-    lathe("acqua", 0.0, fd, Z + 0.02, [(0.0, 2.20), (0.56, 2.20)], seg=8)
-    lathe("statua", 0.0, fd, Z + 0.04, [(0.0, 0.55), (0.12, 0.55), (0.2, 0.34), (0.5, 0.26), (0.9, 0.22), (1.0, 0.32),
-                                        (1.12, 1.0), (1.22, 1.12), (1.22, 1.0), (1.1, 0.9)], seg=12)
-    lathe("acqua", 0.0, fd, Z + 1.18, [(0.0, 0.98), (0.03, 0.98)], seg=12)
-    lathe("statua", 0.0, fd, Z + 1.14, [(0.0, 0.2), (0.45, 0.14), (0.55, 0.22), (0.62, 0.5), (0.68, 0.56), (0.68, 0.48)], seg=10)
-    lathe("schiuma", 0.0, fd, Z + 1.8, [(0.0, 0.07), (0.5, 0.04), (0.85, 0.01)], seg=6)
-    for k in range(8):                              # veli d'acqua dalla vasca alta a quella grande
-        a = k * math.pi / 4 + math.pi / 8
-        ca, sa = math.cos(a), math.sin(a)
-        pts = [(ca * (1.05 + 0.75 * t), Z + 1.24 + 0.18 * math.sin(math.pi * t) - 1.05 * t * t, fd + sa * (1.05 + 0.75 * t))
-               for t in (i / 5.0 for i in range(6))]
-        for p0, p1 in zip(pts, pts[1:]):
-            tube("schiuma", p0, p1, 0.03, 0.024, 5)
+    lathe("zoccolo", 0.0, 0.0, Z, [(0.0, 3.2), (0.3, 3.2), (0.3, 2.95)], seg=20)
+    lathe("villa_prato", 0.0, 0.0, Z, [(0.0, 2.95), (0.26, 2.95), (0.34, 0.0)], seg=20)
+    lathe("villa_fiori", 0.0, 0.0, Z, [(0.3, 2.75), (0.4, 2.6), (0.4, 1.7), (0.34, 1.55)], seg=20)
     qui()
 
     # 6. Area giochi (nodo OSM "playground") su gomma antitrauma: altalena, scivolo, giostrina, due molle
