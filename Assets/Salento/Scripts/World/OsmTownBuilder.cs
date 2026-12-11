@@ -1599,6 +1599,7 @@ namespace Salento.World
             {
                 var q = new Vector2(Mathf.Lerp(min.x, max.x, (float)rng.NextDouble()), Mathf.Lerp(min.y, max.y, (float)rng.NextDouble()));
                 if (!PolygonUtil.Contains(poly, q)) continue;
+                if (world.IsInsidePoiClearance(q, 1f)) continue;      // lì gli alberi li mette il modello del luogo (arredi)
                 CountrysideGenerator.Pine(deco, solid, mats, new Vector3(q.x, 0, q.y), 7f + (float)rng.NextDouble() * 4f);
                 count--;
             }

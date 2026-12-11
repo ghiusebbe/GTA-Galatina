@@ -922,6 +922,7 @@ namespace Salento.World
         }
 
         List<(Vector2 pos, float radius)> m_clearAreas;
+        List<List<Vector2>> m_clearPolys;
 
         /// <summary>Carreggiate dei paesi OSM (le riempie OsmTownBuilder): per non mettere tavolini in strada.</summary>
         public readonly List<(Vector2 a, Vector2 b, float halfW)> TownRoadSegs = new List<(Vector2 a, Vector2 b, float halfW)>();
@@ -954,9 +955,28 @@ namespace Salento.World
                         var c = m_poiPositions[poi.id];
                         m_clearAreas.Add((new Vector2(c.x, c.z), poi.clearRadius));
                     }
+                m_clearPolys = new List<List<Vector2>>();
+                foreach (var poi in Data.pois)
+                {
+                    if (string.IsNullOrEmpty(poi.clearArea)) continue;
+                    var c = m_poiPositions[poi.id];
+                    var poly = new List<Vector2>();
+                    foreach (string voce in poi.clearArea.Split(';'))
+                    {
+                        string[] xz = voce.Split(',');
+                        if (xz.Length == 2
+                            && float.TryParse(xz[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x)
+                            && float.TryParse(xz[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float z))
+                            poly.Add(new Vector2(c.x + x, c.z + z));
+                    }
+                    if (poly.Count >= 3) m_clearPolys.Add(poly);
+                }
             }
             foreach (var area in m_clearAreas)
                 if ((area.pos - p).magnitude < area.radius + margin)
+                    return true;
+            foreach (var poly in m_clearPolys)      // sagome (clearArea): il margine qui non conta
+                if (PolygonUtil.Contains(poly, p))
                     return true;
             return false;
         }
