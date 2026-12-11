@@ -958,6 +958,31 @@ namespace Salento.World
             return false;
         }
 
+        Dictionary<Vector2Int, List<Vector2>> m_poiGriglia;
+
+        /// <summary>C'è un luogo (negozio, monumento, stazione...) entro r metri (r fino a 20)?</summary>
+        public bool PoiVicino(Vector2 p, float r)
+        {
+            const float Cella = 20f;
+            if (m_poiGriglia == null)
+            {
+                m_poiGriglia = new Dictionary<Vector2Int, List<Vector2>>();
+                foreach (var c in m_poiPositions.Values)
+                {
+                    var k = new Vector2Int(Mathf.FloorToInt(c.x / Cella), Mathf.FloorToInt(c.z / Cella));
+                    if (!m_poiGriglia.TryGetValue(k, out var l)) m_poiGriglia[k] = l = new List<Vector2>();
+                    l.Add(new Vector2(c.x, c.z));
+                }
+            }
+            int cx = Mathf.FloorToInt(p.x / Cella), cz = Mathf.FloorToInt(p.y / Cella);
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dz = -1; dz <= 1; dz++)
+                    if (m_poiGriglia.TryGetValue(new Vector2Int(cx + dx, cz + dz), out var l))
+                        foreach (var q in l)
+                            if ((q - p).sqrMagnitude < r * r) return true;
+            return false;
+        }
+
         public bool IsInsideAnyTown(Vector2 p, float margin = 0f)
         {
             foreach (var t in Data.towns)

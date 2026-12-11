@@ -565,9 +565,26 @@ namespace Salento.World
                                 Vector3 y0 = Vector3.up * (groundH + f * floorUp), y1 = Vector3.up * (groundH + (f + 1) * floorUp);
                                 int fascia = f == 0 ? 0 : (f == upperFloors - 1 && upperFloors >= 3) ? 3 : 1 + (f + alterna) % 2;
                                 float v0 = fascia * 0.25f;
-                                mbUp.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, uOff, uOff + g * 0.5f, v0, v0 + 0.25f);
+                                float uFine = uOff + g * 0.5f;
+                                int loggia = f == 0 && historic ? Loggia(world, lib, ca, cb, g) : 0;
+                                if (loggia == 0)
+                                    mbUp.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, uOff, uFine, v0, v0 + 0.25f);
+                                // loggia: le due campate centrali (1 u di texture) restano senza muro, c'è il modello
+                                float lu0 = uOff + (g - 2) / 2 * 0.5f, lu1 = lu0 + 1f;
+                                if (loggia > 0)
+                                {
+                                    Vector3 P(float u) => ca + (cb - ca) * ((u - uOff) / (g * 0.5f));
+                                    Vector3 la = P(lu0), lb = P(lu1);
+                                    if (lu0 > uOff) mbUp.QuadUV(ca + y0, ca + y1, la + y1, la + y0, uOff, lu0, v0, v0 + 0.25f);
+                                    if (lu1 < uFine) mbUp.QuadUV(lb + y0, lb + y1, cb + y1, cb + y0, lu1, uFine, v0, v0 + 0.25f);
+                                    var scalaL = new Vector3((lb - la).magnitude / 7.6f, floorUp / 4.3f, 1f);
+                                    Vector3 pl = (la + lb) * 0.5f + y0;
+                                    lib.AddInstanced($"loggia_{loggia}_vano", pl, kitYaw, scalaL, 900f, true);
+                                    lib.AddInstanced($"loggia_{loggia}", pl, kitYaw, scalaL, KitDistance, true);
+                                }
                                 if (corrente.Su != null && fascia < corrente.Su.Length)
-                                    PosaKit(lib, corrente.Su[fascia], ca, cb, kitOut, kitYaw, uOff, g * 0.5f, y0.y, floorUp);
+                                    PosaKit(lib, corrente.Su[fascia], ca, cb, kitOut, kitYaw, uOff, g * 0.5f, y0.y, floorUp,
+                                        loggia > 0 ? lu0 : 0f, loggia > 0 ? lu1 : 0f);
                             }
                         }
                         else
@@ -723,7 +740,7 @@ namespace Salento.World
         /// (1 u = 2 campate = 7.6 m) e, in verticale, da yBase per hFascia metri (256 px = 3.8 m, si stira come il disegno).
         /// </summary>
         static void PosaKit(PropLibrary lib, SalentoMaterials.Elemento[] els, Vector3 ca, Vector3 cb, Vector3 fuori, float yaw,
-            float uOff, float uLen, float yBase, float hFascia)
+            float uOff, float uLen, float yBase, float hFascia, float saltaU0 = 0f, float saltaU1 = 0f)
         {
             if (els == null || els.Length == 0) return;
             Vector3 seg = cb - ca;
@@ -739,7 +756,7 @@ namespace Salento.World
             foreach (var e in els)
                 for (float U = Mathf.Floor(uOff) + e.u; U < uOff + uLen; U += 1f)
                 {
-                    if (U <= uOff) continue;
+                    if (U <= uOff || (U > saltaU0 && U < saltaU1)) continue;   // dove c'è la loggia non c'è muro
                     float t = (U - uOff) / uLen;
                     Vector3 p = ca + dir * (t * clen) + Vector3.up * (yBase + e.v * hFascia) + fuori * 0.005f;
                     // ombre solo dai balconi: per cornici e persiane basta la normal map (e costano metà dei disegni)
@@ -747,6 +764,21 @@ namespace Salento.World
                     if (variante > 0 && k.StartsWith("kit_balcone") && lib.Has(k + "_v" + variante)) k += "_v" + variante;
                     lib.AddInstanced(k, p, yaw, scala, KitDistance, k.StartsWith("kit_balcone"));
                 }
+        }
+
+        /// <summary>
+        /// Loggia del piano nobile (Tools/modelli/logge.py) per questa facciata: variante 1-3, o 0 se non ce n'è.
+        /// Solo facciate di almeno 3 campate, circa una su sei, e mai vicino a negozi o luoghi con un modello proprio:
+        /// il muro aperto scoprirebbe l'insegna o il modello dentro la casa.
+        /// </summary>
+        static int Loggia(SalentoWorld world, PropLibrary lib, Vector3 ca, Vector3 cb, int g)
+        {
+            if (g < 3 || !lib.Has("loggia_1_vano")) return 0;
+            int h = Mathf.Abs(Mathf.RoundToInt(ca.x * 7f) * 19349663 ^ Mathf.RoundToInt(ca.z * 7f) * 73856093);
+            if (h % 6 != 0) return 0;
+            var meta = new Vector2((ca.x + cb.x) * 0.5f, (ca.z + cb.z) * 0.5f);
+            if (world.PoiVicino(meta, (cb - ca).magnitude * 0.5f + 4f)) return 0;
+            return 1 + h / 6 % 3;
         }
 
         /// <summary>
