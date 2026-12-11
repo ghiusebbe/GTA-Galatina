@@ -667,7 +667,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `s_copertino_pellegrini_01_pellegrina` | Pellegrina | Copertino (Arneo) | Fiju miu, ne porti a Galatina pe' la festa de Santu Paulu? La corriera la duminica nu passa cchiùi. Mancu lu luni, a dire la verità. | Figlio mio, ci porti a Galatina per la festa di San Paolo? La corriera la domenica non passa più. Nemmeno il lunedì, a dire la verità. | — |
 | `s_copertino_pellegrini_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Certo, signora. Taxi Uccio: accettiamo preghiere, contanti e taralli. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_copertino_pellegrini_03_pellegrina` | Pellegrina | Copertino (Arneo) | Le preghiere te le facimu. Li taralli puru. Li cuntanti li tene iddhru, e nu li caccia mai. | Le preghiere te le facciamo. I taralli pure. I contanti li ha lui, e non li tira fuori mai. | Indica il marito, asciutta |
-| `s_copertino_pellegrini_04_pellegrina` | Pellegrina | Copertino (Arneo) | Va chianu, fiju. Nu tanimu prescia: sessant'anni ca facimu sta strata. | Vai piano, figlio. Non abbiamo fretta: sessant'anni che facciamo questa strada. | — |
+| `s_copertino_pellegrini_04_pellegrina` | Pellegrina | Copertino (Arneo) | Va chianu, fiju. Nu tanimu pressa: sessant'anni ca facimu sta strata. | Vai piano, figlio. Non abbiamo fretta: sessant'anni che facciamo questa strada. | — |
 | `s_copertino_pellegrini_05_pellegrino` | Pellegrino | — | Sessantadoi. | Sessantadue. | Dal sedile dietro, preciso |
 | `s_copertino_pellegrini_06_pellegrina` | Pellegrina | Copertino (Arneo) | Iddhru cunta tuttu. Puru li sordi. Specialmente li sordi. | Lui conta tutto. Anche i soldi. Specialmente i soldi. | — |
 | `s_copertino_pellegrini_07_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Sessantadue anni di pellegrinaggi. Io a Torino in palestra ci sono andato tre volte. Due per disdire l'abbonamento. | — | Spiritoso, autoironico; si ferma nei momenti veri |
@@ -703,7 +703,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `s_cutrofiano_pignate_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E ci ne rumpu una? | E se ne rompo una? | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_cutrofiano_pignate_03_mesciu_pasquale` | Mesciu Pasquale | — | Tandu sinti lu primu fessa in cinquecent'anni. E nu ete nu record ca se festeggia. | Allora sei il primo fesso in cinquecento anni. E non è un record che si festeggia. | Serio |
 | `s_cutrofiano_pignate_04_mesciu_pasquale` | Mesciu Pasquale | — | Va chianu. Ma lu mercatu de Maje chiude a menzadia. | Vai piano. Ma il mercato di Maglie chiude a mezzogiorno. | — |
-| `s_cutrofiano_pignate_05_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Chianu ma de prescia. L'ìanu scrivere su la bandiera de lu Salentu. | Piano ma in fretta. Dovrebbero scriverlo sulla bandiera del Salento. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_cutrofiano_pignate_05_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Chianu ma de pressa. L'ìanu scrivere su la bandiera de lu Salentu. | Piano ma in fretta. Dovrebbero scriverlo sulla bandiera del Salento. | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_cutrofiano_pignate_06_venditrice` | Venditrice | — | Tutte sane! Mesciu Pascali sape scocchiare li curieri. | Tutte sane! Mastro Pasquale sa scegliere i corrieri. | — |
 | `s_cutrofiano_pignate_07_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ho guidato come se dietro ci fossero uova di dinosauro. Con sopra la nonna. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_cutrofiano_pignate_08_venditrice` | Venditrice | — | Comunque una era già rutta. Mesciu Pascali la mette sempre, pe' vidire ci si' onestu. | Comunque una era già rotta. Mastro Pasquale la mette sempre, per vedere se sei onesto. | — |
@@ -1163,7 +1163,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | ID file | Battuta | Traduzione (`it`) | Situazione / Nota |
 |---|---|---|---|
 | `uccio_auto_01` | Scusa, me serve nu picca. Poi te la tornu! | Scusa, mi serve un po'. Poi te la riporto! | Ruba un'auto (ironico, di corsa) |
-| `uccio_auto_02` | Scindi, mena, ca tegnu premura! | Scendi, dai, che ho fretta! | Tira fuori il conducente |
+| `uccio_auto_02` | Scindi, mena, ca tegnu pressa! | Scendi, dai, che ho fretta! | Tira fuori il conducente |
 | `uccio_auto_03` | Na Fiet Pandora... pure a Torino la sognanu sta macchina. | Una Fiet Pandora... pure a Torino la sognano questa macchina. | Sale su una Pandora |
 | `uccio_auto_04` | L'Apetta! Chianu ma rriamu. | L'Apetta! Piano ma arriviamo. | Sale su una Piaggo Apetta |
 | `uccio_auto_05` | Vespetta e ientu nfacce. Comu na fiata. | Vespetta e vento in faccia. Come una volta. | Sale sul motorino |
@@ -1655,5 +1655,5 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)
-- **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* · *tegnu premura* o *tegnu prescia* ·
+- **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* ·
   i costrutti *sta spara* / *sta rria*

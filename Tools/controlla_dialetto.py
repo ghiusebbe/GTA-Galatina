@@ -34,6 +34,7 @@ ERRORI = [
     (r"\bvomit", "vomitare → fummacare"),
     (r"\bn'atra fiata\b", "n'atra fiata → n'addhra fiata"),
     (r"\bspota\b", "spota → svota"),
+    (r"\b(prescia|premura)\b", "fretta = pressa (tegnu pressa)"),
     (r"\bna botta\b", "na botta → nu corpu"),
     (r"\bmarsalura\b", "marsalura bocciata dall'utente"),
     (r"(?<!Via )(?<!Piazza )(?<!Chiesa de )(?<!Cappella de )\bSan [A-ZÀ-Ú]", "santi in dialetto: Santu + nome (nei nomi ufficiali di vie e piazze resta San)"),
