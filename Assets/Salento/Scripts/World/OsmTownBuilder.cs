@@ -525,6 +525,35 @@ namespace Salento.World
                                         porte.Add(new Vector2(pd.x, pd.z));
                                     }
                             }
+                        // tenda di bottega sopra qualche serranda disegnata: telo inclinato dal muro, guance e mantovana
+                        if (elsPt != null && rng.NextDouble() < (historic ? 0.5 : 0.3))
+                        {
+                            var mbT = props.Get(tendeMats[rng.Next(tendeMats.Length)]);
+                            Vector3 dirF = (cb - ca) / clen;
+                            float altoS = 196f / 256f * yTex;                     // cima della serranda (genera_texture_citta.py)
+                            float mezza = 0.95f * clen / (g * 3.8f);              // serranda larga 1.5 m, la tenda un po' di più
+                            foreach (var e in elsPt)
+                            {
+                                if (!e.k.StartsWith("kit_serranda")) continue;
+                                for (float U = Mathf.Floor(uOff) + e.u; U < uOff + g * 0.5f; U += 1f)
+                                {
+                                    if (U <= uOff) continue;
+                                    Vector3 c = ca + (cb - ca) * ((U - uOff) / (g * 0.5f));
+                                    if (world.IsInsidePoiClearance(new Vector2(c.x + kitOut.x, c.z + kitOut.z), 1.5f)) continue;
+                                    Vector3 w0 = c + Vector3.up * (altoS + 0.3f), w1 = c + Vector3.up * (altoS - 0.05f) + kitOut * 1.1f;
+                                    Vector3 sx = dirF * mezza;
+                                    mbT.AddQuad(w0 - sx, w0 + sx, w1 + sx, w1 - sx);
+                                    mbT.AddQuad(w1 - sx, w1 + sx, w0 + sx, w0 - sx);
+                                    foreach (var s in new[] { -sx, sx })
+                                    {
+                                        Vector3 g0 = w0 + s, g1 = w1 + s, g2 = c + s + Vector3.up * (altoS + 0.05f);
+                                        mbT.AddTriangle(g0, g1, g2);
+                                        mbT.AddTriangle(g2, g1, g0);
+                                    }
+                                    mbT.AddBox(w1 - Vector3.up * 0.25f, new Vector3(mezza * 2f, 0.25f, 0.03f), kitYaw);   // mantovana
+                                }
+                            }
+                        }
                         // gradino di pietra consumato davanti ai portoni di qualche casa vecchia, oltre la soglia
                         if (historic && elsPt != null && rng.NextDouble() < 0.3 && lib.Has("gradini_1"))
                             foreach (var e in elsPt)
@@ -606,24 +635,6 @@ namespace Salento.World
                 float yaw = Mathf.Atan2(outward.x, outward.z) * Mathf.Rad2Deg;
                 Vector3 mid = (a + b) * 0.5f;
 
-                // tenda parasole di bottega al piano terra su alcuni fronti principali
-                if (len >= 4.8f && groundH >= 3.2f && rng.NextDouble() < (historic ? 0.25 : 0.12))
-                {
-                    Vector2 outCheck = new Vector2(mid.x + outward.x * 0.9f, mid.z + outward.z * 0.9f);
-                    if (!world.IsInsidePoiClearance(outCheck, 1.5f))
-                    {
-                        float aw = Mathf.Min(3.4f, len * 0.48f);
-                        const float ad = 1.25f;
-                        var mbTenda = props.Get(tendeMats[rng.Next(tendeMats.Length)]);
-                        // tettoia + mantovana frontale + 2 braccetti in ferro
-                        mbTenda.AddBox(mid + outward * (ad * 0.5f) + Vector3.up * 2.62f, new Vector3(aw, 0.12f, ad), yaw);
-                        mbTenda.AddBox(mid + outward * (ad - 0.04f) + Vector3.up * 2.34f, new Vector3(aw, 0.28f, 0.06f), yaw);
-                        for (int s = -1; s <= 1; s += 2)
-                            mbIron.AddBox(mid + dir * (s * (aw * 0.46f)) + outward * (ad * 0.45f) + Vector3.up * 2.52f,
-                                new Vector3(0.04f, 0.04f, ad * 0.9f), yaw);
-                    }
-                }
-
                 // vasi in terracotta ai lati del portone su fronti lunghi del centro storico
                 if (historic && len >= 7.5f && rng.NextDouble() < 0.22)
                 {
@@ -638,7 +649,7 @@ namespace Salento.World
                 }
 
                 // lanterna in ferro a braccio sulle facciate del centro storico, vicino a un angolo
-                // (lontana dalla tenda, che sta al centro del fronte); di notte si accende col vetro caldo
+                // (le tende stanno sopra le serrande, a metà campata); di notte si accende col vetro caldo
                 if (historic && height >= 4.4f && len >= 6f && rng.NextDouble() < 0.2 && lib.Has("lanterna_muro"))
                 {
                     Vector3 lp = a + dir * 0.9f + Vector3.up * 2.5f;
