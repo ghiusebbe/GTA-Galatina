@@ -1,6 +1,7 @@
 // Terreno del Salento: terra rossa più gli altri suoli veri (incolto, sottobosco, sabbia, roccia), mescolati
 // leggendo dall'alto la mappa dell'uso del suolo (Suolo.cs, un texel ogni 25 m) con i bordi rotti da un rumore:
 // niente quadretti. I campi coltivati (160 m) hanno ognuno la sua tinta, e i seminativi la loro terra.
+// Il rumore è una texture 128x128 a caso: un texel largo s metri si ottiene campionando a 1 / (128 s).
 // Un rumore largo cambia il tono ogni qualche decina di metri, così la texture non sembra piastrellata.
 // Stessa luce di Salento/Mondo (diffuso stile PS2, ombre, nebbia, lampioni di notte).
 Shader "Salento/Terreno"
@@ -44,13 +45,17 @@ Shader "Salento/Terreno"
         void surf (Input IN, inout SurfaceOutput o)
         {
             float2 w = IN.worldPos.xz;
-            float largo = tex2D(_Rumore, w * 0.0037).r;                 // macchie da ~100 m
-            float2 medio = tex2D(_Rumore, w * 0.021).gb - 0.5;          // ~20 m: sposta i bordi
-            float fine = tex2D(_Rumore, w * 0.13).r - 0.5;              // ~3 m: li sfrangia
+            float largo = tex2D(_Rumore, w * 0.000078).r;                 // macchie da ~100 m
+            float chiazze = tex2D(_Rumore, w * 0.00031).b;               // chiazze da ~25 m
+            float2 ampio = tex2D(_Rumore, w * 0.00013).rg - 0.5;         // ~60 m: sposta i bordi di molto
+            float2 medio = tex2D(_Rumore, w * 0.00039).gb - 0.5;          // ~20 m: li rende ondulati
+            float fine = tex2D(_Rumore, w * 0.0026).r - 0.5;              // ~3 m: li sfrangia
+            float grana = tex2D(_Rumore, w * 0.0078).g - 0.5;             // ~1 m: grana
 
-            float4 m = tex2D(_SalentoSuolo, (w + medio * 34 - _SalentoSuoloRect.xy) * _SalentoSuoloRect.zw);
-            m = saturate((m - 0.5) * 2.6 + 0.5 + fine * 0.9);
-            float4 f = tex2D(_SalentoCampi, (w + medio * 7 - _SalentoCampiRect.xy) * _SalentoCampiRect.zw);
+            float2 sposta = ampio * 90 + medio * 46;
+            float4 m = tex2D(_SalentoSuolo, (w + sposta - _SalentoSuoloRect.xy) * _SalentoSuoloRect.zw);
+            m = saturate((m - 0.5) * 2.6 + 0.5 + fine * 1.5 + (chiazze - 0.5) * 0.7);
+            float4 f = tex2D(_SalentoCampi, (w + medio * 16 + fine * 3 - _SalentoCampiRect.xy) * _SalentoCampiRect.zw);
 
             float2 uv = w * 0.11;
             fixed3 c = tex2D(_MainTex, IN.uv_MainTex).rgb;
@@ -60,7 +65,7 @@ Shader "Salento/Terreno"
             c = lerp(c, tex2D(_Bosco, uv).rgb, m.g);
             c = lerp(c, tex2D(_Sabbia, uv).rgb, m.b);
             c = lerp(c, tex2D(_Roccia, uv).rgb, m.a);
-            c *= lerp(0.84, 1.12, largo);
+            c *= lerp(0.74, 1.16, largo) * lerp(0.86, 1.1, chiazze) * (1 + grana * 0.12);
             o.Albedo = c * _Color.rgb;
             o.Alpha = 1;
 

@@ -69,6 +69,9 @@ namespace Salento.World
             {
                 int alberi = Pianta(world, props, healthy, deadOnes, pajare, cs, cd, tronchi, rng, deadRatio, bounds);
                 Debug.Log($"[Salento] Campagna: {alberi} alberi dall'uso del suolo");
+                // erba, cespugli e sassi: solo attorno alla camera, in gioco
+                if (Application.isPlaying && world.GetComponent<DettagliCampagna>() == null)
+                    world.gameObject.AddComponent<DettagliCampagna>().Init(world, m);
                 cs.Flush();
                 cd.Flush();
                 return;
