@@ -360,7 +360,10 @@ namespace Salento
                         // mai a ridosso di un incrocio: il bordo di una via lì è la carreggiata dell'altra, e il traffico ci sbatte
                         bool incrocio = false;
                         foreach (int id in net.Near(p, 14f))
-                            if (net.nodes[id].IsIntersection && (net.nodes[id].pos - p).sqrMagnitude < 14f * 14f) { incrocio = true; break; }
+                        {
+                            Vector3 dn = net.nodes[id].pos - p; dn.y = 0f;   // in piano: col rilievo i punti hanno una quota
+                            if (net.nodes[id].IsIntersection && dn.sqrMagnitude < 14f * 14f) { incrocio = true; break; }
+                        }
                         if (incrocio) continue;
                         posti.Add(new Posto { p = Rilievo.A(p), r = Quaternion.LookRotation(lato > 0 ? sw.dir : -sw.dir), centro = ce });
                     }
