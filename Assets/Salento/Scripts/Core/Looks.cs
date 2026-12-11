@@ -297,13 +297,13 @@ namespace Salento.Core
         }
 
         /// <summary>Vernicia la carrozzeria di un veicolo (vernice*, o fallback bianco_auto*/verde_fse* su mezzi speciali).</summary>
+        static readonly string[] s_bodyPaints = { "vernice", "blu_cc", "azzurro_ps", "giallo_taxi", "bianco_auto", "verde_fse" };
+
         public static void Paint(Transform t, Color c)
         {
-            if (Tint(t, "vernice", c) == 0)
-            {
-                if (Tint(t, "bianco_auto", c) == 0)
-                    Tint(t, "verde_fse", c);
-            }
+            // le livree (carabinieri, polizia) hanno la carrozzeria di un colore fisso e il tetto o la banda bianchi
+            foreach (var paint in s_bodyPaints)
+                if (Tint(t, paint, c) > 0) return;
         }
 
         /// <summary>Vernicia i cerchioni (materiali "cerchione*") senza creare materiali nuovi.</summary>
@@ -341,7 +341,8 @@ namespace Salento.Core
                 {
                     if (m == null || !s_polished.Add(m)) continue;
                     string n = m.name;
-                    if (n.StartsWith("vernice") || n.StartsWith("bianco_auto") || n.StartsWith("verde_fse"))
+                    if (n.StartsWith("vernice") || n.StartsWith("bianco_auto") || n.StartsWith("verde_fse")
+                        || n.StartsWith("blu_cc") || n.StartsWith("azzurro_ps") || n.StartsWith("rosso_cc") || n.StartsWith("giallo_taxi"))
                     {
                         if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", 0.28f);
                         if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0.72f);

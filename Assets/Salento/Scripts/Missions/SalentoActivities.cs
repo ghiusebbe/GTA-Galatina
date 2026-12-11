@@ -156,7 +156,11 @@ namespace Salento.Missions
             (VehicleCustomizer.OptScoop, "Presa d'Aria"),
             (VehicleCustomizer.StockSpoiler, "Spoiler Lip"),
             ("Mod_BarreTetto", "Barre Tetto"),
+            ("Mod_Bagagli", "Valigie sul Tetto"),
             ("Mod_Fascia", "Fasce Offroad"),
+            ("Mod_Bullbar", "Paracolpi"),
+            ("Mod_RuotaScorta", "Ruota di Scorta"),
+            ("Mod_Modanatura", "Modanature"),
         };
         static readonly (string name, Color color)[] s_paints =
         {
@@ -1366,13 +1370,17 @@ namespace Salento.Missions
             GUILayout.Label("<b>Noleggio mezzi salentini:</b>", m_header);
             GarageVehicleRow(save, 462, "Piaggo Vespetta 125", "Agile nei vicoli del centro", 25);
             GarageVehicleRow(save, 600, "Piaggo Apetta Car", "Tre ruote, mille storie", 35);
+            GarageVehicleRow(save, 401, "Fiet Cinquino", "Piccola, entra in ogni vicolo", 40);
             GarageVehicleRow(save, 410, "Fiet Pandora", "La macchina di casa, va ovunque", 50);
+            GarageVehicleRow(save, 407, "Fiet Pandora 4x4", "Per le strade bianche tra gli ulivi", 70);
             GarageVehicleRow(save, 466, "Lancetta Epsilon", "Sportiva anni '90, grinta da rally", 95);
             GarageVehicleRow(save, 516, "Alfa Remo 157", "Veloce sulle statali", 120);
+            GarageVehicleRow(save, 411, "Alfa Remo Duettino", "Scoperta, per la litoranea al tramonto", 160);
             GarageVehicleRow(save, 418, "Fiet Ducatone", "Furgone robusto da carico", 140);
             GarageVehicleRow(save, 531, "Lamborghina Trattore R1", "Lento ma inarrestabile", 180);
             GarageVehicleRow(save, 521, "Ducatti Monstro", "Moto sportiva per la litoranea", 200);
             GarageVehicleRow(save, 580, "Maserotti Cinqueporte", "Lusso e 215+ km/h in Piazza San Pietro", 450);
+            GarageVehicleRow(save, 413, "Ferruri Testadura", "Bassa, larga e cattiva", 600);
             GUILayout.EndScrollView();
         }
 

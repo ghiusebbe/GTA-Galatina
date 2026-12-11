@@ -11,8 +11,9 @@ Architettura MODULARE:
        - Mod_Opt_* (parti tuning opzionali: Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria)
 
 Uso:
-  blender -b --python Modelli/veicoli.py                 # esporta tutti i 38 FBX
+  blender -b --python Modelli/veicoli.py                 # esporta tutti gli FBX della "mappa"
   blender -b --python Modelli/veicoli.py -- 516 410      # esporta solo alcuni id
+  blender -b --python Modelli/veicoli.py -- scheda 516   # fianco, davanti e dietro di alcuni id (controllo forme)
   blender -b --python Modelli/veicoli.py -- studio       # render Cycles ravvicinato (fronte + retro)
   blender -b --python Modelli/veicoli.py -- anteprima    # flotta completa: Docs/Salento/veicoli_anteprima.png
   blender -b --python Modelli/veicoli.py -- primopiano   # primi piani: Docs/Salento/veicoli_primi_piani.png
@@ -37,6 +38,21 @@ CONFIG_PATH = os.path.join(HERE, "veicoli_modelli.json")
 with open(CONFIG_PATH, encoding="utf-8") as _f:
     _CFG = json.load(_f)
 ARCHETIPI = _CFG["archetipi"]
+
+
+def _risolvi(nome, visti=()):
+    """un archetipo con "base" copia quello e cambia solo le voci scritte."""
+    cfg = ARCHETIPI[nome]
+    if "base" not in cfg:
+        return cfg
+    if nome in visti:
+        raise ValueError(f"veicoli_modelli.json: 'base' in cerchio su {nome}")
+    out = dict(_risolvi(cfg["base"], visti + (nome,)))
+    out.update({k: v for k, v in cfg.items() if k != "base"})
+    return out
+
+
+ARCHETIPI = {k: _risolvi(k) for k in ARCHETIPI}
 MAPPA = _CFG["mappa"]
 
 # Colori extra automotive (compatibili con kit.COLORS e Looks.PolishVehicle in Unity)
@@ -47,6 +63,13 @@ EXTRA_COLORS = {
     "retromarcia": (0.95, 0.97, 1.00),
     "luce_blu": (0.10, 0.36, 0.96),
     "griglia_nera": (0.04, 0.04, 0.05),
+    "blu_cc": (0.03, 0.05, 0.14),            # livrea carabinieri
+    "rosso_cc": (0.72, 0.06, 0.05),
+    "azzurro_ps": (0.22, 0.52, 0.78),        # livrea polizia
+    "giallo_taxi": (0.93, 0.72, 0.08),
+    "valigia_cuoio": (0.48, 0.31, 0.17),     # bagagli sul tetto
+    "valigia_rossa": (0.62, 0.15, 0.13),
+    "valigia_verde": (0.22, 0.38, 0.30),
 }
 for _k, _v in EXTRA_COLORS.items():
     kit.COLORS.setdefault(_k, _v)
@@ -183,6 +206,9 @@ def taglia_passaruota(ob, wheel_xs, r, W, depth=0.40, extra_r=0.055):
             bpy.ops.object.modifier_apply(modifier=mod.name)
             bpy.data.objects.remove(cut, do_unlink=True)
     me = ob.data
+    for i in reversed(range(len(me.materials))):     # il booleano lascia uno slot vuoto (Blender 5)
+        if me.materials[i] is None:
+            me.materials.pop(index=i)
     bm = bmesh.new()
     bm.from_mesh(me)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -356,7 +382,7 @@ def montante_curvo(mat, p0, p1, rx, rd, seg_len=6):
 
 
 # ---- RUOTE 3D SCOLPITE (pneumatico morbido 24-seg + cerchio + disco freno + pinza rossa!) -------
-def _ruota_3d(x, z, r, d_center, tw, stile="lega5", mat_cerchio="cerchione", seg=24, lato_esterno=None):
+def _ruota_3d(x, z, r, d_center, tw, stile="lega5", mat_cerchio="cerchione", seg=16, lato_esterno=None):
     s = lato_esterno if lato_esterno is not None else (1 if d_center >= 0 else -1)
     hw = tw / 2.0
     r_rim = r * 0.64
@@ -387,7 +413,7 @@ def _ruota_3d(x, z, r, d_center, tw, stile="lega5", mat_cerchio="cerchione", seg
     kit.add("gomma", v, f)
 
     # Disco freno metallico + pinza rossa sportiva
-    kit.disc("disco_freno", x, z, r_rim * 0.78, d_center - hw * 0.24, d_center + hw * 0.24, seg=20)
+    kit.disc("disco_freno", x, z, r_rim * 0.78, d_center - hw * 0.24, d_center + hw * 0.24, seg=12)
     d_cal0, d_cal1 = sorted((d_center + s * hw * 0.12, d_center + s * hw * 0.40))
     kit.box("pinza_rossa", x - r_rim * 0.68, x - r_rim * 0.36, z + r_rim * 0.05, z + r_rim * 0.45, d_cal0, d_cal1)
 
@@ -413,8 +439,8 @@ def _ruota_3d(x, z, r, d_center, tw, stile="lega5", mat_cerchio="cerchione", seg
 
     d_hub = d_center + s * hw * 0.72
     if stile == "acciaio":
-        kit.disc(mat_cerchio, x, z, r_rim * 0.86, *sorted((d_in, d_hub)), seg=20)
-        kit.ball("cromo", x, z, d_hub + s * 0.015, r_rim * 0.36, seg=14)
+        kit.disc(mat_cerchio, x, z, r_rim * 0.86, *sorted((d_in, d_hub)), seg=16)
+        kit.ball("cromo", x, z, d_hub + s * 0.015, r_rim * 0.36, seg=8)
     elif stile == "sport":
         kit.disc("cromo", x, z, r_rim * 0.25, *sorted((d_in, d_hub + s * 0.03)), seg=14)
         for k in range(5):
@@ -499,9 +525,9 @@ def _paraurti_curvo(mat, x_end, sgn, hw_fn, bow_mag, z0, z1, wrap=0.38, out_x=0.
         for s in (1, -1):
             df = s * (hn * 0.66)
             xf_f = x_front(df)
-            kit.tube("griglia_nera", (xf_f - sgn * 0.035, zc - 0.01, df), (xf_f + sgn * 0.010, zc - 0.01, df), 0.046, seg=14)
-            kit.tube("cromo", (xf_f - sgn * 0.020, zc - 0.01, df), (xf_f + sgn * 0.014, zc - 0.01, df), 0.038, seg=14)
-            kit.tube("fanale", (xf_f - sgn * 0.010, zc - 0.01, df), (xf_f + sgn * 0.018, zc - 0.01, df), 0.031, seg=14)
+            kit.tube("griglia_nera", (xf_f - sgn * 0.035, zc - 0.01, df), (xf_f + sgn * 0.010, zc - 0.01, df), 0.046, seg=10)
+            kit.tube("cromo", (xf_f - sgn * 0.020, zc - 0.01, df), (xf_f + sgn * 0.014, zc - 0.01, df), 0.038, seg=10)
+            kit.tube("fanale", (xf_f - sgn * 0.010, zc - 0.01, df), (xf_f + sgn * 0.018, zc - 0.01, df), 0.031, seg=10)
     else:
         # Estrattore posteriore inferiore scuro
         fascia_curva("griglia_nera", lambda d: x_front(d) - sgn * 0.015, -hn * 0.54, hn * 0.54,
@@ -523,11 +549,42 @@ def _specchietti_modulo(x, z, W, tinta="vernice", grandezza=1.0):
     return build_part("Specchietti", split_angle=48.0)
 
 
-# ---- COSTRUTTORE MODULARE AUTO (alta densità curva esatta + passaruota tagliati + 15 moduli!) ---
+# ---- COSTRUTTORE MODULARE AUTO ------------------------------------------------------------------
+# Forme pulite da auto italiane anni '70-'00: cofano teso, muso verticale, spigolo di spalla, tetto sottile,
+# montanti veri, fari incassati. Tutto deciso dai parametri di veicoli_modelli.json (vedi "legenda" nel file).
+def _montante(mat, p0, p1, lx0, lx1=None, dentro=0.045, fuori=0.014, seg=2):
+    """Montante a sezione rettangolare fra due punti (x, d, z): largo lx in lunghezza, sporge 'fuori' dal vetro."""
+    lx1 = lx0 if lx1 is None else lx1
+    s = 1 if p0[1] >= 0 else -1
+    rings = []
+    for i in range(seg + 1):
+        t = i / seg
+        x = p0[0] + (p1[0] - p0[0]) * t
+        d = p0[1] + (p1[1] - p0[1]) * t
+        z = p0[2] + (p1[2] - p0[2]) * t
+        lx = lx0 + (lx1 - lx0) * t
+        rings.append([(x - lx, d - s * dentro, z), (x + lx, d - s * dentro, z),
+                      (x + lx, d + s * fuori, z), (x - lx, d + s * fuori, z)])
+    loft_3d(mat, rings, cap_start=True, cap_end=True)
+
+
+def _specchietti_auto(x, z, d_base, tinta="plastica", k=1.0):
+    """Specchietti compatti attaccati alla porta (guscio + vetro), niente steli."""
+    for s in (1, -1):
+        d0, d1 = sorted((s * (d_base - 0.02), s * (d_base + 0.05)))
+        kit.box("plastica", x - 0.030 * k, x + 0.030 * k, z + 0.012, z + 0.060 * k, d0, d1)
+        d0, d1 = sorted((s * (d_base + 0.035), s * (d_base + 0.185 * k)))
+        kit.prism(tinta, [(x - 0.040 * k, z + 0.004), (x + 0.020 * k, z + 0.010), (x + 0.045 * k, z + 0.060 * k),
+                          (x + 0.020 * k, z + 0.118 * k), (x - 0.040 * k, z + 0.124 * k)], d0, d1)
+        d0, d1 = sorted((s * (d_base + 0.050), s * (d_base + 0.172 * k)))
+        kit.box("cromo", x - 0.046 * k, x - 0.038 * k, z + 0.018, z + 0.110 * k, d0, d1)
+    return build_part("Specchietti", split_angle=40.0)
+
+
 def costruisci_auto(cfg):
     L, W, g = cfg["L"], cfg["W"], cfg["g"]
     belt, roof, r = cfg["belt"], cfg["roof"], cfg["r"]
-    hood, trunk, ws, rs = cfg["hood"], cfg["trunk"], cfg["ws"], cfg["rs"]
+    hood, trunk, ws, rs = cfg["hood"], cfg.get("trunk", 0.0), cfg["ws"], cfg["rs"]
     fo = cfg.get("fo", r * 2.25)
     ro = cfg.get("ro", r * 2.35)
     porte = cfg.get("porte", 4)
@@ -539,425 +596,578 @@ def costruisci_auto(cfg):
     fari = cfg.get("fari", "moderni")
     griglia = cfg.get("griglia", "barre")
     paraurti = cfg.get("paraurti", "vernice")
+    mat_paraurti = tinta if paraurti == "vernice" else paraurti
     cerchi = cfg.get("cerchi", "lega5")
     moduli = set(cfg.get("moduli", []))
+    forma = cfg.get("forma") or ("pickup" if "pickup" in moduli else "3vol" if trunk > 0.2 else "2vol")
+    cuneo = cfg.get("cuneo", 0.0)            # la linea di cintura sale verso la coda (auto a cuneo)
+    coda = cfg.get("coda", 0.0)              # altezza del baule rispetto alla cintura (3 volumi)
+    faccia = cfg.get("faccia", 0.03)         # di quanto il muso è inclinato all'indietro
+    finestrini = cfg.get("finestrini", 3 if forma == "sw" else 2)
+    fari_post = cfg.get("fari_post", "orizzontali" if trunk > 0.2 else "verticali")
+    mat_tetto = cfg.get("tetto", tinta)      # tetto di un altro colore (livree, bicolore)
+    striscia = cfg.get("striscia")           # banda colorata lungo la fiancata (livree)
+    lc = cfg.get("montante_c", 0.085 if trunk > 0.2 else 0.060)
+    spider = forma == "spider"
 
+    trunk_e = max(trunk, 0.06)
     xf, xr = L / 2 - fo, -L / 2 + ro
-    x_ws, x_rw = L / 2 - hood, -L / 2 + trunk
-    nose = belt - muso
-    bow_f = 0.075 + 0.22 * tondo     # curvatura in pianta del muso verso gli angoli
-    bow_r = 0.050 + 0.14 * tondo     # curvatura in pianta della coda verso gli angoli
+    x_ws, x_rw = L / 2 - hood, -L / 2 + trunk_e
+    zn = belt - muso                         # spigolo alto del muso
+    bt = belt + cuneo                        # cintura dietro
+    zc = bt + (coda if trunk > 0.2 else 0.0)
+    bow_f = 0.05 + 0.30 * tondo              # curvatura in pianta del muso
+    bow_r = 0.04 + 0.20 * tondo
+
+    def belt_at(x):
+        if x >= x_ws:
+            return belt
+        if x <= x_rw:
+            return bt
+        return belt + cuneo * (x_ws - x) / (x_ws - x_rw)
 
     def hw(x):
         uf = max(0.0, (x - (L / 2 - 1.10)) / 1.10)
         ur = max(0.0, ((-L / 2 + 0.95) - x) / 0.95)
-        taper = tondo * 0.72 * (uf ** 2.0 + ur ** 2.1)
-        fl_f = 0.032 * math.exp(-((x - xf) / (r * 1.38)) ** 2)
-        fl_r = 0.038 * math.exp(-((x - xr) / (r * 1.38)) ** 2)
-        return W / 2 * (1.0 - taper) + fl_f + fl_r
+        taper = tondo * 0.62 * (uf ** 2.0 + ur ** 2.1)
+        fl_f = 0.022 * math.exp(-((x - xf) / (r * 1.38)) ** 2)
+        fl_r = 0.026 * math.exp(-((x - xr) / (r * 1.38)) ** 2)
+        return W / 2 * (1.0 - taper) - 0.026 + fl_f + fl_r
 
-    def x_bow(x, d, h):
-        """Curva muso e coda in pianta: i bordi laterali arretrano armoniosamente!"""
+    def x_bow(x, d, h, z=None):
         frac = min(1.0, abs(d) / max(h, 0.15))
         uf = max(0.0, (x - (L / 2 - 0.85)) / 0.85)
         ur = max(0.0, ((-L / 2 + 0.75) - x) / 0.75)
-        return x - bow_f * (uf ** 1.8) * (frac * frac) + bow_r * (ur ** 1.8) * (frac * frac)
+        return x - bow_f * (uf ** 1.8) * (frac ** 2.4) + bow_r * (ur ** 1.8) * (frac ** 2.4)
 
-    top_pts = [
-        (-L / 2, belt - (0.12 if trunk > 0 else 0.05)),
-        (-L / 2 + 0.14, belt - (0.03 if trunk > 0 else 0.01)),
-        (x_rw, belt + 0.015),
-        (x_ws, belt),
-        (x_ws + hood * 0.45, belt - muso * 0.34),
-        (L / 2 - 0.24, nose + 0.035),
-        (L / 2 - 0.08, nose - 0.025),
-        (L / 2, nose - 0.095),
-    ]
-    bot_pts = [
-        (-L / 2, g + 0.11), (-L / 2 + 0.16, g + 0.035), (-L / 2 + 0.38, g),
-        (L / 2 - 0.38, g), (L / 2 - 0.16, g + 0.035), (L / 2, g + 0.095),
-    ]
+    top_pts = [(-L / 2, zc - 0.050), (-L / 2 + 0.035, zc - 0.014), (-L / 2 + 0.09, zc)]
+    if trunk > 0.2:
+        top_pts.append((x_rw, bt))
+    top_pts += [(x_ws, belt), (x_ws + (hood - 0.12) * 0.5, belt - muso * 0.44),
+                (L / 2 - 0.12, zn), (L / 2 - 0.045, zn - 0.014), (L / 2, zn - 0.055)]
+    bot_pts = [(-L / 2, g + 0.10), (-L / 2 + 0.16, g + 0.03), (-L / 2 + 0.38, g),
+               (L / 2 - 0.38, g), (L / 2 - 0.16, g + 0.03), (L / 2, g + 0.09)]
 
     def top_z(x):
-        return interp_smooth(top_pts, x)
+        return interp(top_pts, x)
+
+    for wx, nome in ((xf, "davanti"), (xr, "dietro")):       # il passaruota non deve bucare cofano o baule
+        if top_z(wx) < 2 * r + 0.10:
+            print(f"[veicolo] ATTENZIONE: ruota {nome} troppo alta per la carrozzeria ({top_z(wx):.2f} m): "
+                  f"abbassa r o alza belt/muso")
 
     def bot_z(x):
-        return interp_smooth(bot_pts, x)
+        return interp(bot_pts, x)
 
     def belly_at(x):
-        return 0.034 * (1.0 - max(0.0, (abs(x) - (L / 2 - 0.65)) / 0.65) ** 2)
+        return 0.026 * (1.0 - max(0.0, (abs(x) - (L / 2 - 0.65)) / 0.65) ** 2)
 
     def crown_at(x):
         if x > x_ws:
-            return 0.048 * math.sin(math.pi * min(1.0, (x - x_ws) / max(hood, 0.2)) * 0.85 + 0.15)
-        if x < x_rw:
-            return 0.026
+            return 0.010 + 0.016 * math.sin(math.pi * min(1.0, (x - x_ws) / max(hood, 0.2)))
         return 0.012
 
     def half_section(x):
         h, zb, zt = hw(x), bot_z(x), top_z(x)
-        dh = max(0.18, zt - zb)
+        dh = max(0.20, zt - zb)
         bl, cr = belly_at(x), crown_at(x)
+        zs = zt - min(0.085, dh * 0.17)                   # spigolo di spalla
         return h, [
             (0.0, zb),
-            (h * 0.68, zb),
-            (h - 0.10, zb + dh * 0.04),
-            (h - 0.04, zb + dh * 0.14),
-            (h + bl * 0.45, zb + dh * 0.30),
-            (h + bl, zb + dh * 0.52),
-            (h + bl * 0.78, zb + dh * 0.74),         # nervatura spalla
-            (h + bl * 0.18, zb + dh * 0.88),
-            (h - 0.045, zt - dh * 0.03),             # spalla arrotondata verso cintura
-            (h - 0.14, zt + cr * 0.35),
-            (h * 0.46, zt + cr * 0.88),
+            (h - 0.14, zb),
+            (h - 0.035, zb + 0.045),
+            (h - 0.004, zb + 0.115),
+            (h + bl, zb + dh * 0.42),
+            (h + bl * 0.86, zs - 0.035),
+            (h - 0.002, zs),                             # spigolo
+            (h - 0.020, zt - 0.020),
+            (h - 0.070, zt + cr * 0.25),
+            (h * 0.50, zt + cr * 0.86),
             (0.0, zt + cr),
         ]
 
-    # 1) SCOCCA PRINCIPALE (34 stazioni fitte + curva 3D muso/coda + TAGLIO BOOLEANO PASSARUOTA!)
-    xs_dense = linspace(-L / 2, L / 2, 32)
-    xs_key = [-L / 2 + 0.05, -L / 2 + 0.14, x_rw, x_ws, L / 2 - 0.14, L / 2 - 0.05]
-    xs = sorted({round(v, 3) for v in xs_dense + xs_key if -L / 2 <= v <= L / 2})
+    def lato(x):
+        """profilo della fiancata dalla soglia allo spigolo: [(d, z)]."""
+        return half_section(x)[1][3:7]
+
+    # 1) SCOCCA
+    xs_key = [-L / 2 + 0.035, -L / 2 + 0.09, x_rw, x_ws, L / 2 - 0.12, L / 2 - 0.045]
+    xs = sorted({round(v, 3) for v in linspace(-L / 2, L / 2, 30) + xs_key if -L / 2 <= v <= L / 2})
     rings = []
     for x in xs:
         h, half = half_section(x)
-        rings.append([(x_bow(x, d, h), d, z) for d, z in specchia(half)])
+        zb, zt = half[0][1], half[-1][1]
+        ring = []
+        for d, z in specchia(half):
+            xx = x_bow(x, d, h)
+            if x > L / 2 - 0.01:                          # muso un po' inclinato all'indietro
+                xx -= faccia * max(0.0, (z - zb) / max(zt - zb, 0.2))
+            ring.append((xx, d, z))
+        rings.append(ring)
     loft_3d(tinta, rings, cap_start=True, cap_end=True)
 
-    if "pickup" in moduli:
+    if forma == "pickup":
         x0 = x_rw - 0.05
-        for d0, d1 in ((W / 2 - 0.06, W / 2 + 0.02), (-W / 2 - 0.02, -W / 2 + 0.06)):
-            kit.box(tinta, -L / 2 + 0.06, x0, belt, belt + 0.34, d0, d1)
-        kit.box(tinta, -L / 2 + 0.03, -L / 2 + 0.10, belt - 0.04, belt + 0.34, -W / 2 + 0.05, W / 2 - 0.05)
-        kit.box("plastica", -L / 2 + 0.10, x0, belt - 0.02, belt + 0.02, -W / 2 + 0.05, W / 2 - 0.05)
+        for d0, d1 in ((W / 2 - 0.09, W / 2 - 0.02), (-W / 2 + 0.02, -W / 2 + 0.09)):
+            kit.box(tinta, -L / 2 + 0.06, x0, bt - 0.02, bt + 0.34, d0, d1)
+        kit.box(tinta, -L / 2 + 0.03, -L / 2 + 0.10, bt - 0.04, bt + 0.34, -W / 2 + 0.04, W / 2 - 0.04)
+        kit.box("plastica", -L / 2 + 0.10, x0, bt - 0.02, bt + 0.02, -W / 2 + 0.08, W / 2 - 0.08)
 
-    scocca = build_part("Scocca", split_angle=44.0)
+    scocca = build_part("Scocca", split_angle=40.0)
     taglia_passaruota(scocca, (xf, xr), r, W, depth=0.42, extra_r=0.055)
 
-    # 2) DETTAGLI SCOCCA (bordini passaruota continui saldati + fessure porte a filo + maniglie + frecce laterali!)
-    mat_arco = "plastica" if "fascia" in moduli or "pickup" in moduli else tinta
+    # 2) DETTAGLI SCOCCA: bordi dei passaruota, fessure di porte e cofani, maniglie, frecce laterali
+    mat_arco = "plastica" if moduli & {"fascia", "pickup", "parafanghi"} else tinta
     for wx in (xf, xr):
         h_w = hw(wx)
         for s in (1, -1):
-            a0, a1 = sorted((s * (h_w - 0.04), s * (h_w + 0.042)))
-            arco_continuo(mat_arco, wx, r + 0.025, r + 0.052, r + 0.106, a0, a1,
-                          n=26, t0=math.radians(4), t1=math.radians(176), crown=0.010)
+            a0, a1 = sorted((s * (h_w - 0.04), s * (h_w + 0.040)))
+            arco_continuo(mat_arco, wx, r + 0.025, r + 0.052, r + 0.100, a0, a1,
+                          n=14, t0=math.radians(4), t1=math.radians(176), crown=0.008)
 
-    xb = (x_ws - ws + x_rw + rs) / 2 + 0.08
-    tagli = [x_ws - 0.04, xb] + ([x_rw + rs * 0.28] if porte == 4 else [])
+    rx0, rx1 = x_rw + rs, x_ws - ws
+    xb = (rx1 + rx0) / 2 + (0.06 if porte == 4 else -0.10)
+    if spider:
+        xb = rx1 - 0.78
+    x_p0 = x_ws - 0.08                                    # davanti della porta
+    x_p2 = max(xr + r + 0.07, x_rw + 0.04)                # dietro della porta posteriore
+    tagli = [x_p0, xb] + ([x_p2] if porte == 4 else [])
     for s in (1, -1):
-        # Fessure portiere che seguono ESATTAMENTE il profilo curvo della fiancata (zero clipping!)
         for tx in tagli:
-            _, half = half_section(tx)
-            # Prendi i punti di fiancata dalla soglia alla spalla
-            pts_side = [(d, z) for d, z in half[3:9]]
+            pts_side = lato(tx)
             for (d0, z0), (d1, z1) in zip(pts_side, pts_side[1:]):
-                kit.tube("griglia_nera", (tx, z0, s * (d0 + 0.005)), (tx, z1, s * (d1 + 0.005)), 0.0045, seg=4)
-        # Maniglie scolpite a filo
+                kit.tube("griglia_nera", (tx, z0, s * (d0 + 0.004)), (tx, z1, s * (d1 + 0.004)), 0.0045, seg=4)
         for tx in tagli[1:]:
-            _, half = half_section(tx - 0.11)
-            d_m = half[6][0] + 0.016
-            z_m = belt - 0.085
-            kit.tube("plastica" if paraurti != "cromo" else "cromo",
-                     (tx - 0.19, z_m, s * d_m), (tx - 0.05, z_m, s * d_m), 0.015, seg=8)
-        # Piccola freccia laterale sul parafango anteriore (tocco autentico auto italiane!)
-        x_rep = xf + r * 0.92 if (xf + r * 0.92) < x_ws - 0.10 else (x_ws - 0.16)
-        _, half_r = half_section(x_rep)
-        d_rep = half_r[6][0] + 0.006
-        z_rep = belt - 0.13
+            d_m = lato(tx - 0.11)[2][0] + 0.010
+            z_m = belt_at(tx) - 0.115
+            d0, d1 = sorted((s * (d_m - 0.012), s * (d_m + 0.012)))
+            kit.box("plastica" if paraurti != "cromo" else "cromo", tx - 0.19, tx - 0.06, z_m - 0.014, z_m + 0.014, d0, d1)
+        x_rep = xf + r * 0.92 if (xf + r * 0.92) < x_p0 - 0.10 else (x_p0 - 0.14)
+        d_rep = lato(x_rep)[2][0] + 0.004
+        z_rep = belt - 0.15
         kit.box("freccia", x_rep - 0.040, x_rep + 0.040, z_rep - 0.016, z_rep + 0.016,
-                *sorted((s * (d_rep - 0.012), s * (d_rep + 0.010))))
+                *sorted((s * (d_rep - 0.012), s * (d_rep + 0.008))))
+        if striscia:
+            for xa, xb_i in zip(*(lambda v: (v, v[1:]))(linspace(xr - r * 0.4, xf + r * 0.4, 9))):
+                da, db = lato(xa)[2][0], lato(xb_i)[2][0]
+                za, zb_ = belt_at(xa) - 0.20, belt_at(xb_i) - 0.20
+                loft_3d(striscia, [
+                    [(xa, s * (da - 0.01), za - 0.05), (xa, s * (da + 0.006), za - 0.05),
+                     (xa, s * (da + 0.006), za + 0.05), (xa, s * (da - 0.01), za + 0.05)],
+                    [(xb_i, s * (db - 0.01), zb_ - 0.05), (xb_i, s * (db + 0.006), zb_ - 0.05),
+                     (xb_i, s * (db + 0.006), zb_ + 0.05), (xb_i, s * (db - 0.01), zb_ + 0.05)],
+                ])
+    # fessura del cofano e del baule
+    for xc in ([x_ws + 0.05] + ([x_rw - 0.04] if trunk > 0.2 else [])):
+        h_c = hw(xc) - 0.075
+        z_c = top_z(xc) + crown_at(xc) * 0.25
+        kit.tube("griglia_nera", (xc, z_c + 0.002, -h_c), (xc, z_c + 0.002, h_c), 0.0045, seg=4)
     build_part("DettagliScocca", split_angle=48.0)
 
     # 3) INTERNI VISIBILI + VANI RUOTA SCURI
     for wx in (xf, xr):
         for s in (1, -1):
-            d0, d1 = sorted((s * (W / 2 - 0.03), s * (W / 2 - 0.44)))
+            d0, d1 = sorted((s * (W / 2 - 0.05), s * (W / 2 - 0.44)))
             kit.half_disc("interni", wx, r + 0.025, r + 0.052, d0, d1, seg=22)
-    if cabina == "vetro_auto":
-        # Cruscotto posizionato ESATTAMENTE dietro il parabrezza inclinato (zero fuoriuscite dal vetro!)
-        x_dash_f = x_ws - ws * 0.44
-        x_dash_b = x_ws - ws * 0.82
-        w_dash = max(0.28, hw(x_ws) - 0.21)
-        kit.box("interni", x_dash_b, x_dash_f, belt - 0.06, belt + 0.085, -w_dash, w_dash)
-        kit.disc("plastica", x_dash_b - 0.04, belt + 0.10, 0.145, 0.24, 0.28, seg=14)
-        for s in (1, -1):
-            sx_seat = xb - 0.16
-            kit.box("interni", sx_seat - 0.22, sx_seat + 0.18, belt - 0.10, belt + 0.22, s * 0.10, s * min(0.46, w_dash - 0.02))
-            kit.ball("interni", sx_seat - 0.10, belt + 0.30, s * min(0.28, w_dash * 0.55), 0.090, seg=10)
-    build_part("Interni", split_angle=50.0)
+    w_dash = max(0.28, hw(x_ws) - 0.21)
+    if cabina == "vetro_auto" or spider:
+        x_dash_f = x_ws - ws * 0.50
+        x_dash_b = x_ws - ws * 0.86
+        kit.box("interni", x_dash_b, x_dash_f, belt - 0.06, belt + 0.075, -w_dash, w_dash)
+        kit.disc("plastica", x_dash_b - 0.05, belt + 0.09, 0.14, 0.22, 0.26, seg=14)
+        sedili = [(x_dash_b - 0.62, 1), (x_dash_b - 0.62, -1)]
+        if not spider and x_dash_b - 1.45 > rx0 - 0.1:
+            sedili += [(x_dash_b - 1.42, 1), (x_dash_b - 1.42, -1)]
+        ks = min(1.0, max(0.5, (roof - 0.05 - belt - 0.05) / 0.40))     # sedili più bassi nelle auto basse
+        for sx, s in sedili:
+            d0, d1 = sorted((s * 0.08, s * min(0.46, w_dash - 0.02)))
+            kit.box("interni", sx - 0.06, sx + 0.38, belt - 0.14, belt + 0.02, d0, d1)                  # seduta
+            kit.prism("interni", [(sx - 0.10, belt - 0.10), (sx + 0.02, belt - 0.10),
+                                  (sx - 0.08, belt + 0.26 * ks), (sx - 0.17, belt + 0.26 * ks)], d0, d1)  # schienale
+            dm = (d0 + d1) / 2
+            if sx > x_dash_b - 1.0:
+                kit.box("interni", sx - 0.18, sx - 0.10, belt + 0.27 * ks, belt + 0.38 * ks, dm - 0.09, dm + 0.09)    # poggiatesta
+    if spider:
+        kit.box("interni", x_rw + 0.30, x_ws - ws * 0.5, belt - 0.02, belt + 0.016, -w_dash - 0.04, w_dash + 0.04)
+        kit.box("telone", x_rw + 0.04, x_rw + 0.36, bt - 0.01, bt + 0.085, -w_dash - 0.06, w_dash + 0.06)
+    build_part("Interni", bevel=0.010 if spider else 0.0, split_angle=50.0)
 
-    # 4) ABITACOLO (vetri curvi ancorati dentro scocca e tetto + tetto a cupola + montanti solidali: ZERO GAP!)
-    zr = roof - 0.065
-    rx0, rx1 = x_rw + rs, x_ws - ws
-
-    zg_pts = [
-        (x_rw - 0.03, belt - 0.025),
-        (x_rw + rs * 0.35, belt + (zr - belt) * 0.38),
-        (x_rw + rs * 0.72, belt + (zr - belt) * 0.78),
-        (rx0, zr + 0.012),
-        (rx1, zr + 0.012),
-        (x_ws - ws * 0.72, belt + (zr - belt) * 0.78),
-        (x_ws - ws * 0.35, belt + (zr - belt) * 0.38),
-        (x_ws + 0.03, belt - 0.025),
-    ]
+    # 4) ABITACOLO: vetri, tetto, montanti
+    zr = roof - 0.050
 
     def zg(x):
-        return interp_smooth(zg_pts, x)
+        return interp([(x_rw, bt), (rx0, zr), (rx1, zr), (x_ws, belt)], x)
 
     def wb(x):
-        return hw(x) - 0.055
+        return hw(x) - 0.050
 
     def wt(x, z):
-        th = max(0.0, min(1.0, (z - belt) / max(roof - belt, 0.2)))
-        return wb(x) - rientro * (th ** 1.12)
+        b = belt_at(x)
+        th = max(0.0, min(1.0, (z - b) / max(zr - b, 0.2)))
+        return wb(x) - rientro * th
 
     def glass_x_bow(x, d, w_cur):
         frac = min(1.0, abs(d) / max(w_cur, 0.15))
         if x > rx1:
             u = min(1.0, (x - rx1) / max(ws, 0.15))
-            return x - (0.075 * u) * (frac * frac)
+            return x - (0.085 * u) * (frac * frac)
         if x < rx0:
             u = min(1.0, (rx0 - x) / max(rs, 0.15))
-            return x + (0.060 * u) * (frac * frac)
+            return x + (0.055 * u) * (frac * frac)
         return x
 
-    # Guscio vetri (parte 2.5 cm DENTRO la scocca e arriva 1.5 cm DENTRO il tetto -> zero fessure!)
-    gx = sorted({round(v, 3) for v in linspace(x_rw - 0.02, x_ws + 0.02, 20) + [x_rw, rx0, rx1, x_ws]})
-    g_rings = []
-    for x in gx:
-        z_t = max(belt + 0.01, zg(x))
-        w0, w1 = wb(x), wt(x, z_t)
-        zm = belt + (z_t - belt) * 0.52
-        wm = (w0 + w1) * 0.5 + 0.026
-        bow_z = 0.024
-        half = [
-            (0.0, belt - 0.030),
-            (w0 - 0.01, belt - 0.030),
-            (w0, belt),
-            (wm, zm),
-            (w1, z_t),
-            (w1 * 0.50, z_t + bow_z * 0.75),
-            (0.0, z_t + bow_z),
-        ]
-        g_rings.append([(glass_x_bow(x, d, max(w0, w1)), d, z) for d, z in specchia(half)])
-    loft_3d(cabina, g_rings, cap_start=True, cap_end=True)
+    def angolo(x_base, x_top, z_top, s, dz=0.0):
+        """estremi dello spigolo fra un vetro e il fianco (dove va il montante)."""
+        w0, w1 = wb(x_base), wt(x_top, z_top)
+        return ((glass_x_bow(x_base, w0, w0), s * w0, belt_at(x_base) - 0.02),
+                (glass_x_bow(x_top, w1, w1), s * w1, z_top + dz))
 
-    # Tetto a cupola morbida (sovrapposto 2 cm al bordo superiore dei vetri e dei montanti, angoli raccordati!)
-    r_xs = linspace(rx0 - 0.04, rx1 + 0.04, 14)
-    r_rings = []
-    for i, x in enumerate(r_xs):
-        t = i / (len(r_xs) - 1)
-        arch = math.sin(math.pi * t) ** 0.55
-        w_e = (wt(x, zr) + 0.022) * (0.94 + 0.06 * arch)
-        z_r = (zr + 0.015) + (roof - zr - 0.015) * arch
-        z_bot_r = zr - 0.020
-        half = [
-            (0.0, z_bot_r),
-            (w_e * 0.96, z_bot_r),
-            (w_e + 0.008 * arch, zr + 0.010),
-            (w_e - 0.042, z_r - 0.006),
-            (w_e * 0.52, z_r + 0.020),
-            (0.0, z_r + 0.032),
-        ]
-        r_rings.append([(glass_x_bow(x, d, w_e), d, z) for d, z in specchia(half)])
-    loft_3d(tinta, r_rings, cap_start=True, cap_end=True)
+    def parabrezza(mat="vetro_auto", avanti=0.0):
+        w0, w1 = wb(x_ws) - avanti, wt(rx1, zr) - avanti
+        rr = []
+        for d in linspace(-1.0, 1.0, 9):
+            bw = 0.085 * d * d - avanti
+            rr.append([(x_ws - bw, d * w0, belt - 0.02), (rx1 - bw, d * w1, zr),
+                       (rx1 - bw - 0.025, d * w1, zr), (x_ws - bw - 0.025, d * w0, belt - 0.02)])
+        loft_3d(mat, rr, cap_start=True, cap_end=True)
 
-    # Montanti A, B, C scolpiti (ancorati 3 cm dentro la scocca e 3 cm dentro il tetto!) + guarnizioni
-    for s in (1, -1):
-        # Montante A
-        w_a0, w_a1 = wb(x_ws) - 0.006, wt(rx1, zr) + 0.006
-        pa0 = (glass_x_bow(x_ws, s * w_a0, w_a0), s * w_a0, belt - 0.030)
-        pa1 = (glass_x_bow(rx1, s * w_a1, w_a1), s * w_a1, zr + 0.028)
-        montante_curvo(tinta, pa0, pa1, rx=0.042, rd=0.026)
+    if spider:
+        parabrezza()
+        for s in (1, -1):
+            p0, p1 = angolo(x_ws, rx1, zr, s, 0.012)
+            _montante(tinta, p0, p1, 0.030, 0.024, dentro=0.035)
+        w1 = wt(rx1, zr)
+        kit.tube("plastica", (rx1 - 0.085, zr + 0.008, -w1), (rx1 - 0.085, zr + 0.008, w1), 0.018, seg=6)
+    else:
+        if cabina != "vetro_auto":
+            parabrezza(avanti=0.03)
+        gx = sorted({round(v, 3) for v in linspace(x_rw, x_ws, 14) + [rx0, rx1]})
+        g_rings = []
+        for x in gx:
+            b = belt_at(x)
+            z_t = max(b + 0.012, zg(x))
+            w0, w1 = wb(x), wt(x, z_t)
+            half = [
+                (0.0, b - 0.030),
+                (w0, b - 0.030),
+                (w0, b),
+                ((w0 + w1) * 0.5, (b + z_t) * 0.5),
+                (w1, z_t),
+                (w1 * 0.50, z_t + 0.010),
+                (0.0, z_t + 0.014),
+            ]
+            g_rings.append([(glass_x_bow(x, d, max(w0, w1)), d, z) for d, z in specchia(half)])
+        loft_3d(cabina, g_rings, cap_start=True, cap_end=True)
 
-        # Montante C (più largo e muscoloso sul posteriore)
-        w_c0, w_c1 = wb(x_rw) - 0.006, wt(rx0, zr) + 0.006
-        pc0 = (glass_x_bow(x_rw, s * w_c0, w_c0), s * w_c0, belt - 0.030)
-        pc1 = (glass_x_bow(rx0, s * w_c1, w_c1), s * w_c1, zr + 0.028)
-        montante_curvo(tinta, pc0, pc1, rx=0.068, rd=0.028)
+        # tetto sottile con i bordi che scendono sui vetri
+        sbalzo = 0.05
+        r_xs = sorted({round(v, 3) for v in [rx0 - sbalzo, rx0 - sbalzo + 0.03, rx1 + sbalzo - 0.03, rx1 + sbalzo]
+                       + linspace(rx0, rx1, 6)})
+        r_rings = []
+        for x in r_xs:
+            e = max(0.12, min(1.0, (x - (rx0 - sbalzo)) / 0.07, ((rx1 + sbalzo) - x) / 0.07))
+            xc = min(max(x, rx0), rx1)
+            um = (xc - rx0) / max(rx1 - rx0, 0.1)
+            w_e = wt(xc, zr) + 0.016
+            z_top = zr + 0.012 + (roof - zr - 0.012) * (e ** 0.6) * (0.86 + 0.14 * math.sin(math.pi * um))
+            half = [
+                (0.0, zr - 0.012),
+                (w_e - 0.012, zr - 0.012),
+                (w_e, zr + 0.002),
+                (w_e - 0.006 - 0.020 * e, z_top - 0.010 * e),
+                (w_e * 0.55, z_top + 0.004),
+                (0.0, z_top + 0.008),
+            ]
+            r_rings.append([(glass_x_bow(x, d, w_e), d, z) for d, z in specchia(half)])
+        loft_3d(mat_tetto if cabina == "vetro_auto" else cabina, r_rings, cap_start=True, cap_end=True)
 
-        # Montante B nero lucido/plastica fra finestrini anteriori e posteriori
-        w_b0, w_b1 = wb(xb) + 0.008, wt(xb, zr) + 0.008
-        montante_curvo("plastica", (xb, s * w_b0, belt - 0.020), (xb, s * w_b1, zr + 0.022), rx=0.036, rd=0.020)
+        for s in (1, -1):
+            if cabina == "vetro_auto":
+                p0, p1 = angolo(x_ws, rx1, zr, s)
+                _montante(tinta, p0, p1, 0.046, 0.040)                                   # A
+                p0, p1 = angolo(x_rw, rx0, zr, s)
+                _montante(tinta, p0, p1, lc, lc * 0.8)                                   # C (o D)
+                if finestrini == 3:
+                    xq = max(xr + 0.10, x_rw + rs + 0.30)
+                    _montante(tinta, (xq, s * wb(xq), belt_at(xq) - 0.02), (xq, s * wt(xq, zr), zr), 0.045)
+            _montante("plastica", (xb, s * (wb(xb) + 0.002), belt_at(xb) - 0.02),
+                      (xb, s * (wt(xb, zr) + 0.002), zr), 0.030, dentro=0.03, fuori=0.010)  # B
+            gx_b = linspace(x_rw + 0.04, x_ws - 0.04, 8)
+            for xa, xb_i in zip(gx_b, gx_b[1:]):
+                kit.tube("plastica", (xa, belt_at(xa) + 0.004, s * (wb(xa) + 0.006)),
+                         (xb_i, belt_at(xb_i) + 0.004, s * (wb(xb_i) + 0.006)), 0.012, seg=5)
+    build_part("Abitacolo", split_angle=40.0)
 
-        # Guarnizione nera continua alla base dei finestrini laterali
-        gx_b = linspace(x_rw + 0.04, x_ws - 0.04, 8)
-        for xa, xb_i in zip(gx_b, gx_b[1:]):
-            kit.tube("plastica", (xa, belt + 0.005, s * (wb(xa) + 0.008)),
-                     (xb_i, belt + 0.005, s * (wb(xb_i) + 0.008)), 0.014, seg=6)
-    build_part("Abitacolo", split_angle=45.0)
-
-    # 5) PARAURTI ANTERIORE E POSTERIORE CURVI AVVOLGENTI
+    # 5) PARAURTI
     zb0 = bot_z(L / 2) - 0.022
-    x_front_bmp = _paraurti_curvo(paraurti, L / 2, 1, hw, bow_f, zb0, zb0 + 0.21, wrap=0.38, presa_aria=True)
-    # Targa anteriore curva a filo paraurti
+    zbt = zb0 + 0.21
+    x_front_bmp = _paraurti_curvo(mat_paraurti, L / 2, 1, hw, bow_f, zb0, zbt, wrap=0.38, presa_aria=paraurti != "cromo")
     fascia_curva("targa", lambda d: x_front_bmp(d) + 0.002, -0.24, 0.24, zb0 + 0.055, zb0 + 0.155, 0.012, sgn_x=1, seg=6)
     build_part("ParaurtiAnt", split_angle=44.0)
 
-    x_rear_bmp = _paraurti_curvo(paraurti, -L / 2, -1, hw, bow_r, zb0, zb0 + 0.21, wrap=0.38, presa_aria=False)
+    x_rear_bmp = _paraurti_curvo(mat_paraurti, -L / 2, -1, hw, bow_r, zb0, zbt, wrap=0.38, presa_aria=False)
     fascia_curva("targa", lambda d: x_rear_bmp(d) - 0.002, -0.24, 0.24, zb0 + 0.095, zb0 + 0.195, 0.012, sgn_x=-1, seg=6)
     build_part("ParaurtiPost", split_angle=44.0)
 
-    # 6) FARI ANTERIORI CURVI & AVVOLGENTI (seguono ESATTAMENTE la curva x_bow del muso!)
-    hn = hw(L / 2 - 0.04)
+    # 6) FARI ANTERIORI incassati nel muso
+    hn = hw(L / 2 - 0.02)
 
     def x_nose(d):
-        return x_bow(L / 2, d, hn)
+        return x_bow(L / 2, d, hn) - faccia * 0.70 - 0.028
 
-    zl1 = nose - 0.025
-    zl0 = zl1 - (0.145 if fari == "tondi2" else 0.125)
+    zl1 = zn - 0.060
+    alt = {"tondi2": 0.150, "tondi1": 0.170, "moderni": 0.095, "sottili": 0.070}.get(fari, 0.125)
+    zl0 = max(zbt + 0.012, zl1 - alt)
     zm_l = (zl0 + zl1) * 0.5
-
-    if fari == "tondi2":
+    rl = min(0.080, (zl1 - zl0) * 0.5 + 0.004)
+    if fari in ("tondi2", "tondi1"):
+        n_l = 2 if fari == "tondi2" else 1
+        rl = rl if n_l == 2 else min(0.095, rl * 1.15)
         for s in (1, -1):
-            for k in (0, 1):
-                d = s * (hn - 0.15 - k * 0.18)
-                xf_l = x_nose(d)
-                kit.tube("cromo", (xf_l - 0.045, zm_l, d), (xf_l + 0.024, zm_l, d), 0.078, seg=18)
-                kit.tube("fanale", (xf_l - 0.015, zm_l, d), (xf_l + 0.032, zm_l, d), 0.064, seg=18)
-        luce_int = hn - 0.43
+            for k in range(n_l):
+                d = s * (hn - 0.07 - rl - k * (rl * 2 + 0.02))
+                xl = x_nose(d)
+                kit.tube("cromo", (xl, zm_l, d), (xl + 0.040, zm_l, d), rl, seg=16)
+                kit.tube("fanale", (xl + 0.01, zm_l, d), (xl + 0.048, zm_l, d), rl * 0.82, seg=16)
+            if n_l == 1:                                   # freccia a parte, sotto il faro
+                d_i = s * (hn - 0.07 - rl)
+                fascia_curva("freccia", x_nose, d_i - 0.05, d_i + 0.05, zl0 - 0.050, zl0 - 0.012, 0.040, sgn_x=1, seg=3)
+        luce_int = hn - 0.11 - n_l * (rl * 2 + 0.02)
     else:
+        larg = 0.46 if fari in ("moderni", "sottili") else 0.38
         for s in (1, -1):
-            d_ext = s * (hn - 0.04)
-            d_int = s * (hn - 0.42)
-            # Cornice nera incassata + lente curva avvolgente + doppi proiettori + freccia angolare curva!
-            fascia_curva("griglia_nera", lambda d: x_nose(d) - 0.030, d_int, d_ext, zl0 - 0.014, zl1 + 0.014, 0.042, sgn_x=1, seg=8)
-            fascia_curva("cromo", lambda d: x_nose(d) - 0.020, d_int, d_ext, zl0 - 0.006, zl1 + 0.006, 0.038, sgn_x=1, seg=8)
-            fascia_curva("fanale", lambda d: x_nose(d) - 0.010, d_int, s * (hn - 0.10), zl0 + 0.005, zl1 - 0.005, 0.036, sgn_x=1, seg=8)
-            fascia_curva("freccia", lambda d: x_nose(d) - 0.012, s * (hn - 0.11), d_ext, zl0 + 0.005, zl1 - 0.005, 0.034, sgn_x=1, seg=5)
-            for k in (0, 1):
-                df = s * (hn - 0.18 - k * 0.14)
-                xf_p = x_nose(df)
-                kit.tube("retromarcia", (xf_p - 0.005, zm_l, df), (xf_p + 0.030, zm_l, df), 0.042, seg=14)
-        luce_int = hn - 0.44
+            d_ext, d_int = s * (hn - 0.035), s * (hn - 0.035 - larg)
+            d_fr = s * (hn - 0.035 - 0.085)
+            fascia_curva("griglia_nera", x_nose, d_int, d_ext, zl0 - 0.010, zl1 + 0.010, 0.032, sgn_x=1, seg=8)
+            fascia_curva("fanale", x_nose, d_int + s * 0.012, d_fr, zl0, zl1, 0.040, sgn_x=1, seg=6)
+            fascia_curva("freccia", x_nose, d_fr + s * 0.006, d_ext - s * 0.008, zl0, zl1, 0.040, sgn_x=1, seg=4)
+            if fari in ("moderni", "sottili"):
+                for k in (0, 1):
+                    df = s * (hn - 0.20 - k * 0.13)
+                    xp = x_nose(df)
+                    kit.tube("retromarcia", (xp + 0.02, zm_l, df), (xp + 0.050, zm_l, df), (zl1 - zl0) * 0.36, seg=12)
+        luce_int = hn - 0.035 - larg - 0.015
     build_part("FariAnt", split_angle=45.0)
 
-    # 7) MASCHERINA ANTERIORE CURVA (Scudetto Alfa V 3D, Ovale Maserati, Barre Fiat, Pannello Panda!)
+    # 7) MASCHERINA
+    def barra(mat, z0, z1, w, sp=0.040):
+        fascia_curva(mat, x_nose, -w, w, z0, z1, sp, sgn_x=1, seg=8)
+
     if griglia == "pannello":
-        fascia_curva("plastica", lambda d: x_nose(d) - 0.025, -hn + 0.05, hn - 0.05, zl0 - 0.03, zl1 + 0.02, 0.036, sgn_x=1, seg=12)
-    fascia_curva("griglia_nera", lambda d: x_nose(d) - 0.022, -luce_int, luce_int, zl0, zl1, 0.036, sgn_x=1, seg=10)
+        barra("plastica", zl0 - 0.012, zl1 + 0.012, luce_int + 0.02, 0.034)
+        for i in range(4):
+            dq = luce_int * (0.15 + 0.2 * i)
+            kit.box("griglia_nera", x_nose(dq) + 0.030, x_nose(dq) + 0.038, zl0 + 0.02, zl1 - 0.02, dq - 0.012, dq + 0.012)
+    elif griglia != "nessuna":
+        barra("griglia_nera", zl0, zl1, luce_int, 0.030)
 
     if griglia == "scudetto":
-        # Scudetto triangolare V cromato Alfa Remo scolpito in 3D con listelli orizzontali e stemma!
-        z_v0, z_v1 = zl0 - 0.145, zl1 + 0.035
-        v_rings = []
-        for t in linspace(0.0, 1.0, 7):
-            zv = z_v0 + (z_v1 - z_v0) * t
-            wv = 0.032 + 0.140 * (t ** 0.85)
-            xv = x_nose(0.0) + 0.022 + 0.030 * (1.0 - abs(t - 0.35))
-            v_rings.append([
-                (xv - 0.045, -wv, zv), (xv, -wv * 0.92, zv), (xv + 0.012, 0.0, zv),
-                (xv, wv * 0.92, zv), (xv - 0.045, wv, zv),
-            ])
-        loft_3d("cromo", v_rings, cap_start=True, cap_end=True)
-        # Cuore scuro incassato dello scudetto + 5 barre cromate
-        g_rings = []
-        for t in linspace(0.06, 0.94, 6):
-            zv = z_v0 + (z_v1 - z_v0) * t
-            wv = (0.032 + 0.140 * (t ** 0.85)) * 0.78
-            xv = x_nose(0.0) + 0.030 + 0.030 * (1.0 - abs(t - 0.35))
-            g_rings.append([(xv - 0.03, -wv, zv), (xv + 0.008, -wv * 0.9, zv), (xv + 0.014, 0.0, zv),
-                            (xv + 0.008, wv * 0.9, zv), (xv - 0.03, wv, zv)])
-        loft_3d("griglia_nera", g_rings, cap_start=True, cap_end=True)
+        z_v0, z_v1 = zbt - 0.10, zl1 + 0.030
+        x0 = x_nose(0.0) + 0.030
+        for mat, kk, av in (("cromo", 1.0, 0.0), ("griglia_nera", 0.76, 0.012)):
+            v_rings = []
+            for t in linspace(0.0, 1.0, 7):
+                zv = z_v0 + (z_v1 - z_v0) * (t if kk == 1.0 else 0.06 + 0.88 * t)
+                wv = (0.030 + 0.125 * (t ** 0.85)) * kk
+                xv = x0 + av + 0.016 * (1.0 - abs(t - 0.4))
+                v_rings.append([(xv - 0.05, -wv, zv), (xv, -wv * 0.92, zv), (xv + 0.012, 0.0, zv),
+                                (xv, wv * 0.92, zv), (xv - 0.05, wv, zv)])
+            loft_3d(mat, v_rings, cap_start=True, cap_end=True)
         for i in range(5):
             tt = 0.16 + i * 0.16
             zs = z_v0 + (z_v1 - z_v0) * tt
-            wb_s = (0.032 + 0.140 * (tt ** 0.85)) * 0.76
-            xv = x_nose(0.0) + 0.036 + 0.028 * (1.0 - abs(tt - 0.35))
-            kit.box("cromo", xv - 0.010, xv + 0.012, zs - 0.005, zs + 0.005, -wb_s, wb_s)
-        kit.tube("pinza_rossa", (x_nose(0.0) + 0.035, z_v1 - 0.012, 0.0), (x_nose(0.0) + 0.056, z_v1 - 0.012, 0.0), 0.022, seg=12)
+            wb_s = (0.030 + 0.125 * (tt ** 0.85)) * 0.74
+            kit.box("cromo", x0 + 0.01, x0 + 0.034, zs - 0.005, zs + 0.005, -wb_s, wb_s)
+        for s in (1, -1):                                   # baffi cromati ai lati dello scudetto
+            fascia_curva("cromo", x_nose, s * 0.17, s * luce_int * 0.96, zm_l - 0.008, zm_l + 0.008, 0.040, sgn_x=1, seg=4)
     elif griglia == "ovale":
-        fascia_curva("cromo", lambda d: x_nose(d) - 0.010, -luce_int * 0.88, luce_int * 0.88, zl0 - 0.018, zl1 + 0.018, 0.034, sgn_x=1, seg=10)
-        fascia_curva("griglia_nera", lambda d: x_nose(d) - 0.002, -luce_int * 0.80, luce_int * 0.80, zl0 - 0.004, zl1 + 0.004, 0.032, sgn_x=1, seg=10)
-        for i in range(9):
-            db = -luce_int * 0.70 + i * (luce_int * 1.40 / 8.0)
-            xf_b = x_nose(db)
-            kit.box("cromo", xf_b + 0.012, xf_b + 0.034, zl0, zl1, db - 0.006, db + 0.006)
+        barra("cromo", zl0 - 0.016, zl1 + 0.016, luce_int * 0.84, 0.036)
+        barra("griglia_nera", zl0 - 0.002, zl1 + 0.002, luce_int * 0.76, 0.040)
+        for i in range(7):
+            db = luce_int * 0.66 * (i - 3) / 3.0
+            kit.box("cromo", x_nose(db) + 0.036, x_nose(db) + 0.048, zl0 + 0.004, zl1 - 0.004, db - 0.006, db + 0.006)
     elif griglia == "barre":
         for i in range(5):
-            db = (i - 2) * 0.042
-            xf_b = x_nose(db)
-            kit.box("cromo", xf_b + 0.008, xf_b + 0.024, zl0 + 0.014, zl1 - 0.014, db - 0.007, db + 0.007)
+            db = (i - 2) * 0.045
+            kit.box("cromo", x_nose(db) + 0.026, x_nose(db) + 0.040, zl0 + 0.014, zl1 - 0.014, db - 0.008, db + 0.008)
     elif griglia == "righe":
-        for i in range(3):
-            z_r = zl0 + 0.022 + i * (zl1 - zl0 - 0.044) / 2
-            fascia_curva("cromo", lambda d: x_nose(d) + 0.005, -luce_int * 0.95, luce_int * 0.95, z_r - 0.006, z_r + 0.006, 0.018, sgn_x=1, seg=8)
+        n_r = max(2, int((zl1 - zl0) / 0.035))
+        for i in range(n_r):
+            z_r = zl0 + (zl1 - zl0) * (i + 0.5) / n_r
+            barra("cromo", z_r - 0.006, z_r + 0.006, luce_int * 0.97, 0.038)
+    elif griglia == "cornice":                              # cornice cromata con stemma (berline di lusso)
+        barra("cromo", zl0 - 0.012, zl1 + 0.022, luce_int * 0.62, 0.036)
+        barra("griglia_nera", zl0, zl1 + 0.010, luce_int * 0.55, 0.042)
+        for i in range(5):
+            db = luce_int * 0.44 * (i - 2) / 2.0
+            kit.box("cromo", x_nose(db) + 0.038, x_nose(db) + 0.050, zl0 + 0.004, zl1 + 0.006, db - 0.006, db + 0.006)
+    elif griglia == "nessuna":                              # motore dietro: solo un baffo cromato e lo stemma
+        barra("cromo", zm_l - 0.006, zm_l + 0.006, luce_int * 0.80, 0.036)
+        kit.box("cromo", x_nose(0) + 0.03, x_nose(0) + 0.042, zm_l - 0.035, zm_l + 0.035, -0.03, 0.03)
     build_part("Mascherina", split_angle=45.0)
 
-    # 8) FARI POSTERIORI CURVI MULTI-FASCIA (seguono la curvatura della coda: zero mattoni piatti!)
-    zt_r = top_z(-L / 2 + 0.06)
-    hr = hw(-L / 2 + 0.04)
+    # 8) FARI POSTERIORI
+    zt_r = top_z(-L / 2 + 0.09)
+    hr = hw(-L / 2 + 0.02)
 
     def x_tail(d):
-        return x_bow(-L / 2, d, hr)
+        return x_bow(-L / 2, d, hr) + 0.028
+
+    def dietro(mat, d0, d1, z0, z1, sp=0.040, seg=5):
+        fascia_curva(mat, x_tail, d0, d1, z0, z1, sp, sgn_x=-1, seg=seg)
 
     for s in (1, -1):
-        d_ext = s * (hr - 0.03)
-        d_int = s * (hr - 0.44)
-        fascia_curva("griglia_nera", lambda d: x_tail(d) + 0.026, d_int, d_ext, zt_r - 0.24, zt_r - 0.06, 0.042, sgn_x=-1, seg=8)
-        fascia_curva("fanale_rosso", lambda d: x_tail(d) + 0.014, d_int, d_ext, zt_r - 0.165, zt_r - 0.072, 0.036, sgn_x=-1, seg=8)
-        fascia_curva("freccia", lambda d: x_tail(d) + 0.014, s * (hr - 0.21), d_ext, zt_r - 0.228, zt_r - 0.168, 0.034, sgn_x=-1, seg=5)
-        fascia_curva("retromarcia", lambda d: x_tail(d) + 0.014, d_int, s * (hr - 0.22), zt_r - 0.228, zt_r - 0.168, 0.034, sgn_x=-1, seg=5)
-    # Listello cromato sopra la targa posteriore
-    fascia_curva("cromo", lambda d: x_tail(d) + 0.008, -0.28, 0.28, zt_r - 0.27, zt_r - 0.252, 0.018, sgn_x=-1, seg=6)
+        if fari_post == "verticali":
+            d_e, d_i = s * (hr - 0.03), s * (hr - 0.17)
+            z0, z1 = zbt + 0.03, zt_r - 0.07
+            dietro("griglia_nera", d_i - s * 0.008, d_e, z0 - 0.008, z1 + 0.008, 0.032)
+            h3 = (z1 - z0)
+            dietro("fanale_rosso", d_i, d_e - s * 0.006, z0 + h3 * 0.45, z1)
+            dietro("freccia", d_i, d_e - s * 0.006, z0 + h3 * 0.20, z0 + h3 * 0.43)
+            dietro("retromarcia", d_i, d_e - s * 0.006, z0, z0 + h3 * 0.18)
+        elif fari_post == "tondi":
+            z_t = zt_r - 0.15
+            for k in (0, 1):
+                d = s * (hr - 0.13 - k * 0.165)
+                xl = x_tail(d)
+                kit.tube("cromo", (xl, z_t, d), (xl - 0.038, z_t, d), 0.074, seg=14)
+                kit.tube("fanale_rosso" if k == 0 else "freccia", (xl - 0.01, z_t, d), (xl - 0.046, z_t, d), 0.060, seg=14)
+        elif fari_post == "fascia":
+            z0, z1 = zt_r - 0.20, zt_r - 0.075
+            if s == 1:
+                dietro("griglia_nera", -(hr - 0.03), hr - 0.03, z0 - 0.008, z1 + 0.008, 0.032, seg=10)
+                dietro("fanale_rosso", -(hr - 0.40), hr - 0.40, z0, z1, seg=8)
+            dietro("fanale_rosso", s * (hr - 0.39), s * (hr - 0.15), z0, z1)
+            dietro("freccia", s * (hr - 0.145), s * (hr - 0.04), z0, z1, seg=3)
+        else:
+            d_e, d_i = s * (hr - 0.03), s * (hr - 0.44)
+            z0, z1 = zt_r - 0.215, zt_r - 0.075
+            dietro("griglia_nera", d_i - s * 0.008, d_e, z0 - 0.008, z1 + 0.008, 0.032, seg=7)
+            dietro("fanale_rosso", d_i, d_e - s * 0.006, z0 + 0.062, z1, seg=7)
+            dietro("freccia", s * (hr - 0.21), d_e - s * 0.006, z0, z0 + 0.056)
+            dietro("retromarcia", d_i, s * (hr - 0.22), z0, z0 + 0.056)
+    if paraurti == "cromo":
+        dietro("cromo", -0.28, 0.28, zbt + 0.03, zbt + 0.046, 0.036, seg=6)
     build_part("FariPost", split_angle=45.0)
 
     # 9) SPECCHIETTI & SCARICO
-    _specchietti_modulo(x_ws - 0.06, belt + 0.015, W, tinta=tinta)
+    x_sp = x_ws - 0.17
+    _specchietti_auto(x_sp, belt + 0.005, wb(x_sp), tinta="plastica" if paraurti != "vernice" else tinta)
     scarichi = (-hr * 0.54, hr * 0.54) if "doppio_scarico" in moduli else (-hr * 0.50,)
     for ds in scarichi:
-        xt_s = x_tail(ds)
-        kit.tube("cromo", (xt_s + 0.26, g + 0.055, ds), (xt_s - 0.085, g + 0.055, ds), 0.038, seg=14)
-        kit.tube("griglia_nera", (xt_s - 0.05, g + 0.055, ds), (xt_s - 0.090, g + 0.055, ds), 0.028, seg=12)
+        xt_s = x_tail(ds) - 0.028
+        kit.tube("cromo", (xt_s + 0.26, g + 0.055, ds), (xt_s - 0.085, g + 0.055, ds), 0.038, seg=12)
+        kit.tube("griglia_nera", (xt_s - 0.05, g + 0.055, ds), (xt_s - 0.090, g + 0.055, ds), 0.028, seg=10)
     build_part("Scarico", split_angle=50.0)
 
-    # 10) MODULI DI SERIE (visibili di default su questo modello)
+    # 10) MODULI DI SERIE
+    xm = (rx0 + rx1) * 0.5
+    w_tetto = wt(xm, zr)
     if "fascia" in moduli:
         for s in (1, -1):
-            d0, d1 = sorted((s * (W / 2 + 0.038), s * (W / 2 - 0.01)))
-            kit.box("plastica", xr + r + 0.10, xf - r - 0.10, g + 0.01, g + 0.26, d0, d1)
-        build_part("Mod_Fascia", bevel=0.012)
+            for xa, xb_i in zip(*(lambda v: (v, v[1:]))(linspace(xr + r + 0.10, xf - r - 0.10, 5))):
+                da, db = lato(xa)[1][0], lato(xb_i)[1][0]
+                loft_3d("plastica", [
+                    [(xa, s * (da - 0.03), g + 0.01), (xa, s * (da + 0.014), g + 0.01),
+                     (xa, s * (da + 0.014), g + 0.25), (xa, s * (da - 0.03), g + 0.25)],
+                    [(xb_i, s * (db - 0.03), g + 0.01), (xb_i, s * (db + 0.014), g + 0.01),
+                     (xb_i, s * (db + 0.014), g + 0.25), (xb_i, s * (db - 0.03), g + 0.25)],
+                ])
+        build_part("Mod_Fascia")
 
-    if "barre_tetto" in moduli:
+    if "modanatura" in moduli:                              # striscia paracolpi nera a metà porta (anni '80)
         for s in (1, -1):
-            w_r = wt((rx0 + rx1) * 0.5, zr) - 0.07
-            kit.tube("plastica", (rx0 + 0.14, roof + 0.055, s * w_r), (rx1 - 0.14, roof + 0.055, s * w_r), 0.019, seg=8)
+            for xa, xb_i in zip(*(lambda v: (v, v[1:]))(linspace(xr + r + 0.12, xf - r - 0.12, 5))):
+                za, zb_ = belt_at(xa) - 0.30, belt_at(xb_i) - 0.30
+                da, db = interp([(z, d) for d, z in lato(xa)], za), interp([(z, d) for d, z in lato(xb_i)], zb_)
+                loft_3d("plastica", [
+                    [(xa, s * (da - 0.01), za - 0.022), (xa, s * (da + 0.010), za - 0.022),
+                     (xa, s * (da + 0.010), za + 0.022), (xa, s * (da - 0.01), za + 0.022)],
+                    [(xb_i, s * (db - 0.01), zb_ - 0.022), (xb_i, s * (db + 0.010), zb_ - 0.022),
+                     (xb_i, s * (db + 0.010), zb_ + 0.022), (xb_i, s * (db - 0.01), zb_ + 0.022)],
+                ])
+        build_part("Mod_Modanatura")
+
+    if moduli & {"barre_tetto", "bagagli"} and not spider:
+        for s in (1, -1):
+            w_r = w_tetto - 0.07
+            kit.tube("plastica", (rx0 + 0.14, roof + 0.060, s * w_r), (rx1 - 0.14, roof + 0.060, s * w_r), 0.017, seg=6)
             for xp in (rx0 + 0.24, rx1 - 0.24):
-                kit.tube("plastica", (xp, roof - 0.015, s * w_r), (xp, roof + 0.055, s * w_r), 0.019, seg=8)
+                kit.tube("plastica", (xp, roof - 0.02, s * w_r), (xp, roof + 0.060, s * w_r), 0.017, seg=6)
+        for xp in (rx0 + 0.24, rx1 - 0.24):
+            kit.tube("plastica", (xp, roof + 0.060, -(w_tetto - 0.07)), (xp, roof + 0.060, w_tetto - 0.07), 0.015, seg=6)
         build_part("Mod_BarreTetto")
 
+    if "bagagli" in moduli and not spider:                  # valigie legate sul tetto: si parte per il mare
+        z0 = roof + 0.078
+        lung = (rx1 - 0.22) - (rx0 + 0.22)
+        w_b = w_tetto - 0.10
+        kit.box("valigia_cuoio", xm - lung * 0.48, xm + lung * 0.02, z0, z0 + 0.22, -w_b, w_b * 0.25)
+        kit.box("valigia_rossa", xm - lung * 0.46, xm - lung * 0.05, z0, z0 + 0.30, w_b * 0.32, w_b)
+        kit.box("valigia_verde", xm + lung * 0.06, xm + lung * 0.48, z0, z0 + 0.18, -w_b * 0.8, w_b * 0.7)
+        kit.box("telone", xm + lung * 0.10, xm + lung * 0.40, z0 + 0.18, z0 + 0.30, -w_b * 0.5, w_b * 0.4)
+        for xq in (xm - lung * 0.25, xm + lung * 0.27):
+            kit.box("plastica", xq - 0.015, xq + 0.015, z0, z0 + 0.31, -w_b - 0.01, w_b + 0.01)
+        build_part("Mod_Bagagli", bevel=0.012)
+
     if "taxi" in moduli:
-        xc_t = (rx0 + rx1) * 0.5 + 0.12
         loft("freccia", [
-            (xc_t - 0.11, specchia([(0, roof + 0.01), (0.24, roof + 0.01), (0.20, roof + 0.14), (0, roof + 0.155)])),
-            (xc_t + 0.11, specchia([(0, roof + 0.01), (0.24, roof + 0.01), (0.20, roof + 0.14), (0, roof + 0.155)])),
+            (xm + 0.01, specchia([(0, roof + 0.005), (0.24, roof + 0.005), (0.20, roof + 0.14), (0, roof + 0.155)])),
+            (xm + 0.23, specchia([(0, roof + 0.005), (0.24, roof + 0.005), (0.20, roof + 0.14), (0, roof + 0.155)])),
         ])
         build_part("Mod_Taxi", bevel=0.012)
+
+    if "lampeggiante" in moduli:                            # barra blu sul tetto (carabinieri, polizia)
+        kit.box("plastica", xm + 0.02, xm + 0.20, roof + 0.005, roof + 0.045, -w_tetto + 0.12, w_tetto - 0.12)
+        for s in (1, -1):
+            d0, d1 = sorted((s * 0.06, s * (w_tetto - 0.14)))
+            kit.box("luce_blu", xm + 0.03, xm + 0.19, roof + 0.045, roof + 0.125, d0, d1)
+        kit.box("bianco_auto", xm + 0.04, xm + 0.18, roof + 0.045, roof + 0.110, -0.06, 0.06)
+        build_part("Mod_Lampeggiante", bevel=0.012)
 
     if "rollbar" in moduli:
         x0 = x_rw - 0.12
         for s in (1, -1):
-            kit.tube("cromo", (x0, belt + 0.02, s * (W / 2 - 0.12)), (x0, roof - 0.06, s * (W / 2 - 0.24)), 0.036, seg=10)
-            kit.tube("cromo", (x0, roof - 0.06, s * (W / 2 - 0.24)), (x0 - 0.60, belt + 0.10, s * (W / 2 - 0.12)), 0.030, seg=10)
+            kit.tube("cromo", (x0, bt + 0.02, s * (W / 2 - 0.12)), (x0, roof - 0.06, s * (W / 2 - 0.24)), 0.036, seg=10)
+            kit.tube("cromo", (x0, roof - 0.06, s * (W / 2 - 0.24)), (x0 - 0.60, bt + 0.10, s * (W / 2 - 0.12)), 0.030, seg=10)
         kit.tube("cromo", (x0, roof - 0.06, -(W / 2 - 0.24)), (x0, roof - 0.06, W / 2 - 0.24), 0.036, seg=10)
         build_part("Mod_Rollbar")
 
+    if "ruota_scorta" in moduli:                            # ruota di scorta sul portellone (fuoristrada)
+        zs_ = g + r + 0.22
+        kit.tube("gomma", (-L / 2 - 0.02, zs_, 0.12), (-L / 2 - 0.21, zs_, 0.12), r * 0.96, seg=16)
+        kit.tube("cerchione", (-L / 2 - 0.19, zs_, 0.12), (-L / 2 - 0.222, zs_, 0.12), r * 0.56, seg=12)
+        build_part("Mod_RuotaScorta", bevel=0.02)
+
+    if "bullbar" in moduli:
+        xq = L / 2 + 0.13
+        for s in (1, -1):
+            kit.tube("ferro", (xq - 0.10, zb0 + 0.04, s * 0.30), (xq, zn + 0.02, s * 0.30), 0.026, seg=8)
+        for zq in (zn + 0.02, (zn + zbt) * 0.5):
+            kit.tube("ferro", (xq - 0.03, zq, -0.52), (xq - 0.03, zq, 0.52), 0.024, seg=8)
+        build_part("Mod_Bullbar")
+
     if "spoiler" in moduli:
-        # Lip spoiler basso curvo integrato sul bordo baule
         w_sp = hw(-L / 2 + 0.12) * 0.88
-        z_sp = top_z(-L / 2 + 0.12) + 0.025
-        fascia_curva(tinta, lambda d: x_bow(-L / 2 + 0.14, d, w_sp), -w_sp, w_sp, z_sp, z_sp + 0.045, 0.065, sgn_x=-1, seg=10)
+        if trunk > 0.2:
+            z_sp = top_z(-L / 2 + 0.05)
+            kit.prism(tinta, [(-L / 2 + 0.20, z_sp + 0.012), (-L / 2 + 0.03, z_sp - 0.006), (-L / 2 + 0.005, z_sp + 0.040),
+                              (-L / 2 + 0.03, z_sp + 0.052)], -w_sp, w_sp)
+        else:                                               # sul bordo del tetto, sopra il lunotto
+            w_sp = wt(rx0, zr)
+            kit.prism(tinta, [(rx0 - 0.20, zr - 0.035), (rx0 - 0.03, zr + 0.005), (rx0 - 0.03, roof - 0.01),
+                              (rx0 - 0.22, zr + 0.005)], -w_sp, w_sp)
         build_part("Mod_Spoiler")
 
-    # 11) MODULI TUNING OPZIONALI (Mod_Opt_*: attivabili in Unity da Officina Don Mimmo / VehicleCustomizer!)
-    if "pickup" not in moduli and cabina == "vetro_auto":
-        # Alettone sportivo GT curvo con paratie sagomate e piloncini aerodinamici
-        w_w = W * 0.45
-        z_base = (top_z(-L / 2 + 0.16) + 0.015) if trunk > 0.2 else (roof + 0.01)
-        z_w = z_base + (0.18 if trunk > 0.2 else 0.11)
-        x_w = (-L / 2 + 0.16) if trunk > 0.2 else (rx0 + 0.05)
+    # 11) MODULI TUNING OPZIONALI (Mod_Opt_*: li accende l'Officina Don Mimmo, vedi VehicleCustomizer.cs)
+    if forma != "pickup" and cabina == "vetro_auto":
+        w_w = W * 0.44
+        coda_alta = trunk > 0.2 or spider
+        z_base = (top_z(-L / 2 + 0.16) + 0.012) if coda_alta else (roof + 0.005)
+        z_w = z_base + (0.18 if coda_alta else 0.10)
+        x_w = (-L / 2 + 0.16) if coda_alta else (rx0 + 0.05)
         wing_rings = []
-        for d in linspace(-w_w, w_w, 11):
+        for d in linspace(-w_w, w_w, 9):
             frac = abs(d) / w_w
             dx = 0.045 * (frac * frac)
             dz = -0.012 * (frac * frac)
@@ -969,24 +1179,21 @@ def costruisci_auto(cfg):
             ])
         loft_3d(tinta, wing_rings, cap_start=True, cap_end=True)
         for s in (1, -1):
-            # Paratie laterali GT
             kit.prism("plastica", [
                 (x_w - 0.12, z_w - 0.03), (x_w + 0.14, z_w - 0.02),
                 (x_w + 0.12, z_w + 0.06), (x_w - 0.11, z_w + 0.07),
             ], *sorted((s * (w_w - 0.012), s * (w_w + 0.014))))
-            # Piloni inclinati ancorati al baule/tetto
             kit.prism("plastica", [
-                (x_w - 0.05, z_base - 0.01), (x_w + 0.07, z_base - 0.01),
+                (x_w - 0.05, z_base - 0.02), (x_w + 0.07, z_base - 0.02),
                 (x_w + 0.03, z_w + 0.01), (x_w - 0.06, z_w + 0.01),
             ], *sorted((s * (w_w * 0.52 - 0.014), s * (w_w * 0.52 + 0.014))))
         build_part("Mod_Opt_Spoiler", split_angle=45.0)
 
-        # Minigonne sportive aerodinamiche scolpite a filo sottoporta
         for s in (1, -1):
             sk_rings = []
-            for x in linspace(xr + r + 0.07, xf - r - 0.07, 8):
+            for x in linspace(xr + r + 0.07, xf - r - 0.07, 6):
                 h_s = hw(x)
-                d_in, d_out = s * (h_s - 0.06), s * (h_s + 0.050)
+                d_in, d_out = s * (h_s - 0.06), s * (h_s + 0.040)
                 if s < 0:
                     d_in, d_out = d_out, d_in
                 sk_rings.append([
@@ -997,20 +1204,19 @@ def costruisci_auto(cfg):
             loft_3d(tinta, sk_rings, cap_start=True, cap_end=True)
         build_part("Mod_Opt_Minigonne", split_angle=45.0)
 
-        # Presa d'aria turbo scolpita perfettamente appoggiata sul cofano!
         x_sc0, x_sc1 = x_ws + hood * 0.18, x_ws + hood * 0.58
         sc_rings = []
-        for t in linspace(0.0, 1.0, 6):
+        for t in linspace(0.0, 1.0, 5):
             x = x_sc0 + (x_sc1 - x_sc0) * t
-            z_b = top_z(x) + crown_at(x) - 0.010
-            h_sc = 0.015 + 0.065 * (t ** 0.75)
+            z_b = top_z(x) + crown_at(x) - 0.012
+            h_sc = 0.018 + 0.060 * (t ** 0.75)
             w_sc = 0.24 - 0.03 * t
             sc_rings.append([(x, d, z) for d, z in specchia([
                 (0.0, z_b), (w_sc, z_b), (w_sc * 0.86, z_b + h_sc * 0.82), (0.0, z_b + h_sc)
             ])])
         loft_3d(tinta, sc_rings, cap_start=True, cap_end=True)
         z_f = top_z(x_sc1) + crown_at(x_sc1)
-        kit.box("griglia_nera", x_sc1 - 0.025, x_sc1 + 0.008, z_f - 0.004, z_f + 0.056, -0.17, 0.17)
+        kit.box("griglia_nera", x_sc1 - 0.025, x_sc1 + 0.008, z_f - 0.004, z_f + 0.052, -0.17, 0.17)
         build_part("Mod_Opt_PresaAria", split_angle=45.0)
 
     return crea_ruote(W, r, xf, xr, stile=cerchi)
@@ -1482,7 +1688,72 @@ def costruisci_moto(cfg):
     kit.tube("cromo", (0.15, 0.42, 0.17), (-0.30, 0.36, 0.18), 0.032, seg=10)
     kit.tube("cromo", (-0.30, 0.36, 0.18), (-0.98, 0.56, 0.19), 0.045, 0.055, seg=12)
     build_part("Abitacolo")
+
+    stile = cfg.get("stile", "naked")
+    if stile == "sport":                                    # carena e cupolino
+        c_st = []
+        for u in linspace(0.0, 1.0, 6):
+            x = 0.20 + 0.56 * u
+            w = 0.17 - 0.09 * u * u
+            z0, z1 = 0.50 + 0.30 * u, 1.02 + 0.10 * math.sin(math.pi * u)
+            c_st.append((x, specchia([(0, z0), (w, z0 + 0.04), (w + 0.02, (z0 + z1) * 0.5), (w * 0.8, z1 - 0.03), (0, z1)])))
+        loft("vernice", c_st)
+        kit.prism("vetro_auto", [(0.50, 1.10), (0.70, 1.06), (0.56, 1.24), (0.46, 1.26)], -0.11, 0.11)
+        kit.prism("vernice", [(-1.06, 0.92), (-0.66, 0.90), (-0.66, 1.00), (-1.10, 1.06)], -0.09, 0.09)
+        build_part("Mod_Carena", split_angle=50.0)
+    elif stile == "enduro":                                 # parafango alto, becco, paramani
+        kit.prism("vernice", [(0.52, 0.80), (1.02, 0.74), (1.04, 0.78), (0.56, 0.88)], -0.07, 0.07)
+        for s_ in (1, -1):
+            d0, d1 = sorted((s_ * 0.27, s_ * 0.40))
+            kit.box("plastica", 0.50, 0.58, 1.05, 1.13, d0, d1)
+        kit.box("plastica", -1.02, -0.72, 0.96, 0.99, -0.13, 0.13)
+        kit.box("ferro", -0.30, 0.30, 0.30, 0.34, -0.14, 0.14)
+        build_part("Mod_Enduro", bevel=0.008)
+    elif stile == "viaggio":                                # parabrezza, borse laterali, schienale
+        kit.prism("vetro_auto", [(0.56, 1.06), (0.62, 1.04), (0.52, 1.42), (0.48, 1.42)], -0.24, 0.24)
+        for s_ in (1, -1):
+            d0, d1 = sorted((s_ * 0.13, s_ * 0.30))
+            kit.box("interni", -1.00, -0.56, 0.52, 0.82, d0, d1)
+            kit.box("cromo", -0.98, -0.58, 0.82, 0.835, d0, d1)
+        kit.box("interni", -0.86, -0.78, 0.96, 1.20, -0.12, 0.12)
+        build_part("Mod_Viaggio", bevel=0.012)
     return crea_ruote(0.42, r, xf, xr, tw=0.09, pairs=[(xf, 0.045), (xf, -0.045), (xr, 0.045), (xr, -0.045)], stile="sport")
+
+
+def costruisci_quad(cfg):
+    r, xf, xr, W = 0.27, 0.58, -0.56, 1.10
+    st = []
+    for u in linspace(0.0, 1.0, 8):
+        x = -0.86 + 1.74 * u
+        w = 0.20 + 0.10 * math.sin(math.pi * u) ** 0.8
+        zb, zt = 0.40 + 0.04 * u, 0.70 + 0.16 * math.sin(math.pi * min(1.0, u * 1.15)) ** 0.7
+        st.append((x, specchia([(0, zb), (w, zb + 0.03), (w + 0.02, (zb + zt) * 0.5), (w * 0.75, zt - 0.02), (0, zt)])))
+    loft("vernice", st)
+    for wx, x0, x1 in ((xf, xf - 0.30, xf + 0.32), (xr, xr - 0.32, xr + 0.30)):       # parafanghi larghi
+        for s_ in (1, -1):
+            d0, d1 = sorted((s_ * 0.22, s_ * (W / 2 + 0.04)))
+            kit.prism("vernice", [(x0, r * 2 + 0.03), (x1, r * 2 + 0.03), (x1 - 0.06, r * 2 + 0.09), (x0 + 0.06, r * 2 + 0.09)], d0, d1)
+    build_part("Scocca", split_angle=50.0)
+    kit.box("interni", -0.56, -0.02, 0.80, 0.88, -0.17, 0.17)                           # sella
+    kit.box("ferro", -0.36, 0.34, 0.26, 0.44, -0.16, 0.16)                              # motore
+    kit.tube("ferro", (0.30, 0.74, 0), (0.22, 1.02, 0), 0.03, seg=8)
+    kit.tube("plastica", (0.22, 1.03, -0.38), (0.22, 1.03, 0.38), 0.022, seg=8)
+    for s_ in (1, -1):
+        kit.tube("cromo", (0.84, 0.66, s_ * 0.14), (0.90, 0.66, s_ * 0.14), 0.06, seg=12)
+        kit.tube("fanale", (0.86, 0.66, s_ * 0.14), (0.915, 0.66, s_ * 0.14), 0.048, seg=12)
+        kit.tube("ferro", (xf, r, s_ * 0.20), (xf, r, s_ * (W / 2 - 0.10)), 0.03, seg=6)
+        kit.tube("ferro", (xr, r, s_ * 0.20), (xr, r, s_ * (W / 2 - 0.10)), 0.03, seg=6)
+    kit.box("fanale_rosso", -0.88, -0.85, 0.60, 0.66, -0.12, 0.12)
+    for xa, xb in ((0.50, 0.92), (-0.90, -0.58)):                                       # portapacchi
+        for s_ in (1, -1):
+            kit.tube("ferro", (xa, 0.90, s_ * 0.20), (xb, 0.90, s_ * 0.20), 0.014, seg=6)
+        for xq in (xa, xb):
+            kit.tube("ferro", (xq, 0.90, -0.20), (xq, 0.90, 0.20), 0.014, seg=6)
+            kit.tube("ferro", (xq, 0.76, 0.0), (xq, 0.90, 0.0), 0.014, seg=6)
+    kit.tube("cromo", (-0.20, 0.36, 0.17), (-0.84, 0.46, 0.19), 0.035, 0.045, seg=10)
+    build_part("Abitacolo")
+    d = W / 2 - 0.10
+    return crea_ruote(W, r, xf, xr, tw=0.22, pairs=[(xf, d), (xf, -d), (xr, d), (xr, -d)], stile="acciaio")
 
 
 def costruisci_trattore(cfg):
@@ -1526,6 +1797,7 @@ BUILDERS = {
     "ape": costruisci_ape,
     "vespa": costruisci_vespa,
     "moto": costruisci_moto,
+    "quad": costruisci_quad,
     "trattore": costruisci_trattore,
 }
 
@@ -1579,23 +1851,27 @@ def _tinta_moduli(objs, col, mostra_opt=False):
             o.hide_render = True
             o.hide_viewport = True
         for m in o.data.materials:
-            if m.name.startswith("vernice"):
+            if m and m.name.startswith("vernice"):
                 m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = col
+
+
+PALETTE = [
+    (0.60, 0.07, 0.06, 1),   # rosso Alfa
+    (0.09, 0.22, 0.46, 1),   # blu Salento
+    (0.84, 0.82, 0.77, 1),   # avorio
+    (0.14, 0.36, 0.22, 1),   # verde inglese
+    (0.76, 0.54, 0.10, 1),   # ocra oro
+    (0.18, 0.19, 0.22, 1),   # antracite
+    (0.68, 0.22, 0.10, 1),   # terracotta
+    (0.22, 0.44, 0.62, 1),   # azzurro
+]
 
 
 def anteprima(names, path, primo_piano=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    palette = [
-        (0.60, 0.07, 0.06, 1),   # rosso Alfa
-        (0.09, 0.22, 0.46, 1),   # blu Salento
-        (0.84, 0.82, 0.77, 1),   # avorio
-        (0.14, 0.36, 0.22, 1),   # verde inglese
-        (0.76, 0.54, 0.10, 1),   # ocra oro
-        (0.18, 0.19, 0.22, 1),   # antracite
-        (0.68, 0.22, 0.10, 1),   # terracotta
-        (0.22, 0.44, 0.62, 1),   # azzurro
-    ]
-    rows = [names] if len(names) <= 5 else [names[: (len(names) + 1) // 2], names[(len(names) + 1) // 2:]]
+    palette = PALETTE
+    per_riga = 5 if len(names) <= 10 else 7
+    rows = [names[i:i + per_riga] for i in range(0, len(names), per_riga)]
     width = 0.0
     color_i = 0
     for row_i, row in enumerate(rows):
@@ -1658,6 +1934,57 @@ def anteprima(names, path, primo_piano=False):
     scene.cycles.samples = 24
     scene.cycles.use_denoising = False
     scene.render.resolution_x, scene.render.resolution_y = (1800, 900) if primo_piano else (2200, 900)
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+def scheda(names, path):
+    """Scheda di controllo: ogni veicolo di fianco, da davanti e da dietro (una riga per veicolo)."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    dx, dy, viste = 5.8, 9.5, (90, -35, 145)
+    for i, n in enumerate(names):
+        for j, rot in enumerate(viste):
+            objs = costruisci(n)
+            piv = bpy.data.objects.new(f"{n}_{j}", None)
+            kit.collection().objects.link(piv)
+            _tinta_moduli(objs, PALETTE[i % len(PALETTE)], mostra_opt=False)
+            for o in objs:
+                o.parent = piv
+                o.name = f"{n}{j}_" + o.name
+                for m in o.data.materials:
+                    m.name = f"{n}{j}|" + m.name
+            piv.rotation_euler = (0, 0, math.radians(rot))
+            piv.location = (j * dx, -i * dy, 0)
+            kit.collection().name = f"fatto_{n}{j}"
+    scene = bpy.context.scene
+    bpy.ops.mesh.primitive_plane_add(size=900)
+    gm = bpy.data.materials.new("terra")
+    gm.diffuse_color = (0.30, 0.30, 0.30, 1)
+    bpy.context.object.data.materials.append(gm)
+    sun = bpy.data.objects.new("sole", bpy.data.lights.new("sole", "SUN"))
+    sun.data.energy = 2.6
+    sun.rotation_euler = (math.radians(50), math.radians(10), math.radians(-30))
+    scene.collection.objects.link(sun)
+    mondo = bpy.data.worlds.new("cielo")
+    mondo.use_nodes = True
+    mondo.node_tree.nodes["Background"].inputs["Color"].default_value = (0.60, 0.70, 0.85, 1.0)
+    scene.world = mondo
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.type = "ORTHO"
+    larg = len(viste) * dx
+    cam.data.ortho_scale = larg
+    el = math.radians(14)
+    cam.location = (dx, -(len(names) - 1) * dy / 2 - 80 * math.cos(el), 80 * math.sin(el) + 0.8)
+    cam.rotation_euler = (math.pi / 2 - el, 0, 0)
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 24
+    scene.cycles.use_denoising = False
+    scene.view_settings.view_transform = "Standard"
+    scene.render.resolution_x = 2000
+    scene.render.resolution_y = int(2000 * (len(names) * dy * math.sin(el) + 2.6) / larg)
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
 
@@ -1742,12 +2069,15 @@ if __name__ == "__main__":
         out = os.environ.get("STUDIO_OUT") or os.path.join(ROOT, "Docs", "Salento", "veicoli_studio.png")
         render_studio(out)
     elif args[:1] == ["anteprima"]:
-        names = args[1:] or ["410", "436", "auto", "516", "580", "404", "420", "422", "400", "418", "416", "478", "455",
-                             "bus", "600", "462", "moto", "531"]
+        names = args[1:] or ["401", "410", "406", "466", "404", "424", "425", "549", "516", "580", "411", "413", "414",
+                             "420", "422", "423", "400", "418", "416", "478", "455", "bus", "600", "462", "461", "463", "471", "531"]
         out = os.environ.get("ANTEPRIMA") or os.path.join(ROOT, "Docs", "Salento", "veicoli_anteprima.png")
         anteprima(names, out)
+    elif args[:1] == ["scheda"]:
+        out = os.environ.get("ANTEPRIMA") or os.path.join(ROOT, "Docs", "Salento", "veicoli_scheda.png")
+        scheda(args[1:] or ["410", "516", "404"], out)
     elif args[:1] == ["primopiano"]:
-        names = args[1:] or ["410", "436", "516", "580", "404", "420", "600", "462", "moto", "418"]
+        names = args[1:] or ["401", "410", "516", "411", "413", "414", "424", "423", "462", "461"]
         out = os.environ.get("ANTEPRIMA") or os.path.join(ROOT, "Docs", "Salento", "veicoli_primi_piani.png")
         anteprima(names, out, primo_piano=True)
     else:

@@ -8,7 +8,8 @@ namespace Salento.Core
     /// Ogni FBX in Resources/Salento/Veicoli/ contiene parti nominate e separate:
     ///   - Parti strutturali: Scocca, DettagliScocca, Abitacolo, Interni, ParaurtiAnt, ParaurtiPost,
     ///     Mascherina, FariAnt, FariPost, Specchietti, Scarico, Ruota0..3
-    ///   - Moduli di serie: Mod_Spoiler, Mod_BarreTetto, Mod_Fascia, Mod_Taxi, Mod_Rollbar, Mod_Lampeggiante, Mod_Cassone, Mod_Telone, Mod_Cassetta, Mod_Clima
+    ///   - Moduli di serie: Mod_Spoiler, Mod_BarreTetto, Mod_Bagagli, Mod_Fascia, Mod_Modanatura, Mod_Bullbar, Mod_RuotaScorta,
+    ///     Mod_Taxi, Mod_Rollbar, Mod_Lampeggiante, Mod_Cassone, Mod_Telone, Mod_Cassetta, Mod_Clima, Mod_Carena, Mod_Enduro, Mod_Viaggio
     ///   - Moduli tuning opzionali (nascosti di default): Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria
     /// Permette di attivare, disattivare o elencare i moduli a runtime (Officina Don Mimmo, potenziamenti, modding).
     /// </summary>
