@@ -14,6 +14,7 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1415,16 +1416,37 @@ def _vano_muro(mat, pts, x0, x1, zt, d0, d1):
 COR_ARREDI = []
 
 
-def _arredo(pid, tris, x, z, d, sx=1.0, sz=None, dy=0.0):
+def _arredo(pid, tris, x, z, d, sx=1.0, sz=None, dy=0.0, parte=None):
     """prenota un arredo CC0 sul lato corrente: il suo davanti (-y) guarda fuori dal muro (d > 0)."""
     X, Y, Z = kit.P(x, z, d + dy * sx)
     nx, ny = kit.frame[4], kit.frame[5]
-    COR_ARREDI.append((pid, tris, X, Y, Z, math.atan2(nx, -ny), sx, sz or sx))
+    COR_ARREDI.append((pid, tris, X, Y, Z, math.atan2(nx, -ny), sx, sz or sx, parte))
 
 
-def _porta_castello(x, hw, zs, d=0.0):
-    """portone da castello (Poly Haven, CC0) largo 2*hw e alto zs, appoggiato davanti al filo d."""
-    _arredo("large_castle_door", 520, x, 0.02, d, 2 * hw / 2.0, zs / 2.95, dy=0.2)
+def _portone_cor(x, hw, h, d=0.0, K="cor_chiara"):
+    """portone a due ante (Large Castle Door di Poly Haven, CC0) con la sua mostra di pietra: piedritti, imposte,
+    arco ribassato che segue il profilo vero delle ante, chiave."""
+    zs, b = h * 2.45 / 2.94, h * 0.49 / 2.94
+    box("cor_buio", x - hw, x + hw, 0.02, zs, d, d + 0.02)
+    prism("cor_buio", arc_pts(x, zs, hw, b, 0, math.pi, 8), d, d + 0.02)
+    for s_ in (-1, 1):
+        box(K, x + s_ * (hw + 0.15) - 0.15, x + s_ * (hw + 0.15) + 0.15, 0.0, zs, d, d + 0.2)
+        box(K, x + s_ * (hw + 0.15) - 0.2, x + s_ * (hw + 0.15) + 0.2, 0.0, 0.35, d, d + 0.25)
+        box(K, x + s_ * (hw + 0.15) - 0.2, x + s_ * (hw + 0.15) + 0.2, zs - 0.14, zs + 0.04, d, d + 0.25)
+    arch_band(K, x, zs, hw + 0.3, b + 0.3, 0.3, d, d + 0.2, 10)
+    prism(K, [(x - 0.13, h - 0.03), (x + 0.13, h - 0.03), (x + 0.19, h + 0.4), (x - 0.19, h + 0.4)], d, d + 0.27)
+    _arredo("large_castle_door", 520, x, 0.02, d, hw, h / 2.94, dy=0.19)
+
+
+def _porta_cor(x, hw, h, d=0.0, K="cor_chiara"):
+    """porta a un'anta (un'anta sola dello stesso portone, tagliata dritta) con stipiti, architrave e cornice."""
+    box("cor_buio", x - hw, x + hw, 0.02, h, d, d + 0.02)
+    for s_ in (-1, 1):
+        box(K, x + s_ * (hw + 0.11) - 0.11, x + s_ * (hw + 0.11) + 0.11, 0.0, h, d, d + 0.16)
+    box(K, x - hw - 0.3, x + hw + 0.3, h, h + 0.28, d, d + 0.18)
+    box(K, x - hw - 0.38, x + hw + 0.38, h + 0.28, h + 0.38, d, d + 0.27)
+    box("basolato", x - hw - 0.3, x + hw + 0.3, 0.0, 0.07, d, d + 0.4)
+    _arredo("large_castle_door", 300, x, 0.05, d, 2 * hw / 0.98, (h - 0.03) / 2.0, dy=0.17, parte="anta")
 
 
 def _lanterna(x, z, d=0.0):
@@ -1756,8 +1778,7 @@ def corigliano_castello():
         _finestra(x, 7.6, 9.4, 0.55, cornice=K, buio=BU)
     for x in (-5.5, 5.5):
         if abs(x - xc) > 3:
-            _portone(x, 0.8, 2.9, cornice=K, legno="cor_legno")
-            _porta_castello(x, 0.8, 2.1)
+            _portone_cor(x, 1.0, 3.0)
     box(K, -h, h, 6.3, 6.5, 0.0, 0.14)                   # marcapiano, stemma sopra l'androne, beccatelli in cima
     box(K, xc - 0.7, xc + 0.7, 4.4, 5.9, 0.0, 0.1)
     prism("statua", [(xc - 0.45, 5.6), (xc + 0.45, 5.6), (xc + 0.45, 5.0), (xc, 4.6), (xc - 0.45, 5.0)], 0.1, 0.18)
@@ -1789,17 +1810,13 @@ def corigliano_castello():
         prism(K, [o0, o1, i1, i0], 0.0, 0.06)
     prism(BU, _acuto_pts(0.0, 2.3, 0.55, 0.9, 4) + [(-0.55, 1.3), (0.55, 1.3)][::-1], -3.6, -3.55)   # finestra in fondo
     box(K, -0.75, 0.75, 1.1, 1.3, -3.6, -3.45)
-    _portone(2.3, 0.6, 2.2, d=-3.6, cornice=K, legno="cor_legno")
-    _porta_castello(2.3, 0.6, 1.6, d=-3.6)
+    _porta_cor(2.3, 0.5, 2.1, d=-3.6)
     for xq in (-4.9, 4.9):                               # riquadri a rilievo
         box(K, xq - 0.45, xq + 0.45, 3.7, 4.7, 0.0, 0.08)
         box("statua", xq - 0.3, xq + 0.3, 3.85, 4.55, 0.08, 0.14)
-    for xq, a, zt, due in ((-6.9, 1.55, 3.7, True), (6.9, 1.45, 3.6, False)):   # porte ad arco acuto ai lati
-        pts = _acuto_pts(xq, zt - a * 1.25, a, a * 1.25, 5)
-        prism("cor_legno", pts + [(xq - a, 0.02), (xq + a, 0.02)], 0.0, 0.04)
-        for (o0, o1, i0, i1) in zip(_acuto_pts(xq, zt - a * 1.25, a + 0.3, a * 1.25 + 0.3, 5), _acuto_pts(xq, zt - a * 1.25, a + 0.3, a * 1.25 + 0.3, 5)[1:], pts, pts[1:]):
-            prism(K, [o0, o1, i1, i0], 0.0, 0.08)
-        _porta_castello(xq, 0.95, 2.55, d=0.04)
+    for xq in (-7.7, -6.1):                              # a sinistra due porte, a destra il portone
+        _porta_cor(xq, 0.5, 2.15)
+    _portone_cor(6.9, 1.15, 3.3)
     box(K, -h, h, 6.75, 7.0, 0.0, 0.3)                   # beccatelli in cima
     for j in range(int(2 * h / 0.5)):
         box(K, -h + 0.12 + j * 0.5, -h + 0.38 + j * 0.5, 6.35, 6.75, 0.0, 0.24)
@@ -1820,11 +1837,8 @@ def corigliano_castello():
     for x in (-4.0, 0.0, 4.0):
         _finestra(x, 7.9, 9.3, 0.5, cornice=K, buio=BU)
     sx = 1 if _x_lato(COR_CORTE[1]) > 0 else -1          # verso la parete di fondo: grande nicchia ad arco e porta
-    box(OM, sx * 3.6 - 1.5, sx * 3.6 + 1.5, 0.02, 2.5, 0.0, 0.04)
-    half_disc(OM, sx * 3.6, 2.5, 1.5, 0.0, 0.04, seg=10)
-    arch_band(K, sx * 3.6, 2.5, 1.75, 1.75, 0.25, 0.0, 0.1, 10)
-    _portone(-sx * 2.6, 0.7, 2.6, cornice=K, legno="cor_legno")
-    _porta_castello(-sx * 2.6, 0.7, 1.9)
+    _portone_cor(sx * 3.6, 1.2, 3.1)
+    _porta_cor(-sx * 2.6, 0.55, 2.2)
 
     sol(True)
     h = _lato(COR_CORTE, 2, interno=True)               # lato est: finestrone a sesto acuto, beccatelli
@@ -1837,8 +1851,7 @@ def corigliano_castello():
         prism(K, [o0, o1, i1, i0], 0.0, 0.1)
     for s in (-1, 1):
         box(K, sx * 3.4 + s * 0.92 - 0.13, sx * 3.4 + s * 0.92 + 0.13, 2.2, 3.4, 0.0, 0.1)
-    _portone(-sx * 2.5, 0.8, 2.8, cornice=K, legno="cor_legno")
-    _porta_castello(-sx * 2.5, 0.8, 2.0)
+    _portone_cor(-sx * 2.5, 0.95, 2.85)
     box(K, -h, h, 8.1, 8.3, 0.0, 0.28)
     for j in range(int(2 * h / 0.5)):
         box(K, -h + 0.12 + j * 0.5, -h + 0.38 + j * 0.5, 7.7, 8.1, 0.0, 0.22)
@@ -1866,11 +1879,11 @@ def corigliano_castello():
     for i in (0, 2):                                     # panche di pietra e vasi lungo le ali
         sol(True)
         h = _lato(COR_CORTE, i, interno=True)
-        for x in (-5.3, 5.3):
-            box(K, x - 1.1, x + 1.1, 0.42, 0.54, 0.08, 0.58)
-            for s_ in (-0.8, 0.8):
-                box(K, x + s_ - 0.1, x + s_ + 0.1, 0.0, 0.42, 0.12, 0.54)
-        _vaso(0.0, 0.6, False)
+        box(K, -1.1, 1.1, 0.42, 0.54, 0.08, 0.58)
+        for s_ in (-0.8, 0.8):
+            box(K, s_ - 0.1, s_ + 0.1, 0.0, 0.42, 0.12, 0.54)
+        for x in (-5.9, 5.9):
+            _vaso(x, 0.6, False)
         sol(False)
         _lanterna(0.0, 3.2)
     h = _lato(COR_CORTE, 3, interno=True)
@@ -1881,8 +1894,20 @@ def corigliano_castello():
 
     ob = kit.build("corigliano_castello")
     _collisioni_fine("corigliano_castello_collisioni")
-    for pid, tris, X, Y, Z, rot, sx, sz in COR_ARREDI:   # arredi CC0 (Poly Haven): portoni, piante in vaso, lanterne
-        o = kit.place(kit.prop(pid, tris), X, Y, Z, rot=rot)
+    for pid, tris, X, Y, Z, rot, sx, sz, parte in COR_ARREDI:   # arredi CC0 (Poly Haven): portoni, piante, lanterne
+        if parte == "anta":                              # un'anta sola, tagliata dritta a 2 m
+            me = kit.prop(pid, tris, keep=lambda n: n.endswith("right"), key="castle_door_anta")
+            if "tagliata" not in me:
+                bm = bmesh.new()
+                bm.from_mesh(me)
+                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 2.0),
+                                       plane_no=(0, 0, 1), clear_outer=True)
+                bm.to_mesh(me)
+                bm.free()
+                me["tagliata"] = 1
+        else:
+            me = kit.prop(pid, tris)
+        o = kit.place(me, X, Y, Z, rot=rot)
         o.scale = (sx, sx, sz)
     spec = {"cor_pietra": ("conci", 256, 10, 4, 0.06, 0.84, 0.07), "cor_scarpa": ("conci", 256, 10, 4, 0.08, 0.78, 0.14),
             "cor_chiara": ("conci", 256, 8, 3, 0.03, 0.91, 0.04), "cor_roccia": ("rumore", 256, 0.12, 0.06),
