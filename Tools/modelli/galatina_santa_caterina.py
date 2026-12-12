@@ -65,10 +65,22 @@ def _genera_pietra_scura_e_normali():
             out.filepath_raw = p
             out.save()
         bpy.data.images.remove(out)
+        # pietra chiara delle cornici e delle parti scolpite della facciata: meno gialla, come nelle foto
+        grigio = lum[..., None] / max(float(lum.mean()), 1e-3)
+        chiara = np.ones_like(a)
+        chiara[..., :3] = np.clip(np.array([0.80, 0.735, 0.62]) * (0.55 * grigio + 0.45 * a[..., :3] / a[..., :3].mean(axis=(0, 1))), 0, 1)
+        out = bpy.data.images.new("sc_pietra_chiara", w, h, alpha=False)
+        out.pixels.foreach_set(chiara.astype(np.float32).ravel())
+        out.file_format = "JPEG"
+        for p in (os.path.join(CARTELLA_TEXTURE, "sc_pietra_chiara.jpg"), os.path.join(CARTELLA_TEX_UNITY, "sc_pietra_chiara.jpg")):
+            out.filepath_raw = p
+            out.save()
+        bpy.data.images.remove(out)
 
     da_normalizzare = [
         ("pietra_leccese.png", 2.6),
         ("sc_pietra_scura.jpg", 3.2),
+        ("sc_pietra_chiara.jpg", 2.6),
         ("sc_intonaco_facciata.jpg", 1.8),
         ("sc_facciata_portale.jpg", 3.4),
         ("sc_porta_sx.jpg", 3.2),
@@ -135,6 +147,8 @@ def _genera_texture_facciata():
             t = np.concatenate([t, t[::-1]], 0)
         if "h" in specchio:
             t = np.concatenate([t, t[:, ::-1]], 1)
+        if nome == "sc_conci.jpg":                               # la foto da vicino è schiarita: nella foto intera della
+            t = t * np.array([0.86, 0.80, 0.75], np.float32)     # facciata i conci sono più scuri dell'intonaco
         H, W = t.shape[:2]
         out = bpy.data.images.new(nome, W, H, alpha=False)
         px = np.ones((H, W, 4), np.float32)
@@ -228,6 +242,7 @@ S = mat_rilievo("sc_pietra_scura", "sc_pietra_scura.jpg", 0.70, 0.95, forza_norm
 INT_FAC = mat_rilievo("sc_intonaco_facciata", "sc_intonaco_facciata.jpg", 0.76, 0.94, forza_norm=0.55, ao_forza=0.48, ao_dist=2.5)
 FREGIO = mat_rilievo("sc_fregio", "sc_fregio.jpg", 0.72, 0.94, forza_norm=1.1, ao_forza=0.5, ao_dist=1.2)
 FREGIO2 = mat_rilievo("sc_fregio2", "sc_fregio2.jpg", 0.72, 0.94, forza_norm=1.1, ao_forza=0.5, ao_dist=1.2)
+PF = mat_rilievo("sc_pietra_chiara", "sc_pietra_chiara.jpg", 0.74, 0.96, forza_norm=0.95, ao_forza=0.52, ao_dist=2.6)
 CONCI_M = mat_rilievo("sc_conci", "sc_conci.jpg", 0.74, 0.95, forza_norm=0.9, ao_forza=0.45, ao_dist=2.0)
 O = OMBRA()
 
@@ -862,7 +877,7 @@ def portale(nome, cx, z_imp, fasce, y_muro, porta_w, porta_h, lunetta_mat):
     # lunetta intonacata e architrave sopra la porta
     uv_cubo(anello_3d(f"{nome}_lunetta", (cx, y_muro + 0.01, z_imp), 0.001, r_l, 0.04, lunetta_mat, lati=20, ang0=0, ang1=math.pi), 3.0)
     uv_cubo(box(f"{nome}_lunetta_piede", (cx, y_muro + 0.01, porta_h), (2 * r_l, 0.04, z_imp - porta_h), lunetta_mat), 3.0)
-    box(f"{nome}_architrave", (cx, y_muro + 0.06, porta_h), (porta_w + 0.2, 0.14, min(0.45, z_imp - porta_h)), P)
+    box(f"{nome}_architrave", (cx, y_muro + 0.06, porta_h), (porta_w + 0.2, 0.14, min(0.45, z_imp - porta_h)), PF)
 
 
 # --- muro basso (z <= marcapiano, con i timpanetti delle navate laterali), intonacato
@@ -875,35 +890,35 @@ ALTO = [(0.0, 18.4), (5.35, 14.0), (5.35, Z_MARC - 0.3)]
 uv_cubo(estrudi_xz("fac_muro_alto", specchia(ALTO), YF - T, Y_ALTO, CONCI_M), 2.4)
 for s in (-1, 1):
     uv_cubo(box("fac_pilastro", (s * 5.78, YF - T / 2 - 0.1, Z_MARC - 0.3), (0.85, T, 13.3 - Z_MARC + 0.3), CONCI_M), 2.4)
-    box("fac_pilastro_cimasa", (s * 5.78, YF - T / 2 - 0.05, 13.3), (1.0, T + 0.2, 0.22), P)
+    box("fac_pilastro_cimasa", (s * 5.78, YF - T / 2 - 0.05, 13.3), (1.0, T + 0.2, 0.22), PF)
     # colonnine libere ai fianchi del timpano (sopra le navatelle) con capitello
-    cilindro("fac_colonnina", (s * 6.62, YF - 0.55, Z_MARC), 0.24, 4.0, P, lati=12)
-    box("fac_colonnina_cap", (s * 6.62, YF - 0.55, Z_MARC + 4.0), (0.62, 0.62, 0.3), P)
+    cilindro("fac_colonnina", (s * 6.62, YF - 0.55, Z_MARC), 0.24, 4.0, PF, lati=12)
+    box("fac_colonnina_cap", (s * 6.62, YF - 0.55, Z_MARC + 4.0), (0.62, 0.62, 0.3), PF)
     # statue sugli angoli del timpano
-    cilindro("fac_statua", (s * 5.6, YF - 0.3, 13.52), 0.2, 0.75, P, lati=10, raggio_alto=0.14)
-    sfera("fac_statua_testa", (s * 5.6, YF - 0.3, 14.4), 0.13, P, anelli=5, segmenti=8)
+    cilindro("fac_statua", (s * 5.6, YF - 0.3, 13.52), 0.2, 0.75, PF, lati=10, raggio_alto=0.14)
+    sfera("fac_statua_testa", (s * 5.6, YF - 0.3, 14.4), 0.13, PF, anelli=5, segmenti=8)
 
 # --- cornici: marcapiano, falde del timpano centrale e dei timpanetti, gronde delle ali
-box("fac_marcapiano", (0, YF + 0.06, Z_MARC - 0.18), (12.6, 0.3, 0.22), P)
+box("fac_marcapiano", (0, YF + 0.06, Z_MARC - 0.18), (12.6, 0.3, 0.22), PF)
 for s in (-1, 1):
-    box("fac_cornice_ala", (s * 12.1, YF + 0.06, Z_MARC - 0.18), (4.1, 0.3, 0.22), P)
+    box("fac_cornice_ala", (s * 12.1, YF + 0.06, Z_MARC - 0.18), (4.1, 0.3, 0.22), PF)
     for (xa, za), (xb, zb), y0, y1 in (((0.0, 18.55), (5.55, 14.0), YF - T - 0.1, Y_ALTO + 0.28),
                                        ((6.85, Z_MARC), (8.5, 10.55), YF - 0.4, YF + 0.22),
                                        ((8.5, 10.55), (10.2, Z_MARC), YF - 0.4, YF + 0.22)):
-        estrudi_xz("fac_cornice_falda", [(s * xa, za), (s * xb, zb), (s * xb, zb - 0.26), (s * xa, za - 0.26)], y0, y1, P)
+        estrudi_xz("fac_cornice_falda", [(s * xa, za), (s * xb, zb), (s * xb, zb - 0.26), (s * xa, za - 0.26)], y0, y1, PF)
     # timpanetti delle navatelle (colmo 10.55 a x 8.5): 5 archetti contigui a gradini, trilobato quello al colmo
     fila_archetti(f"fac_arch_t{s}", [s * (8.5 + j * 0.56) for j in range(-2, 3)],
                   lambda x: 10.55 - 0.26 - 0.97 * abs(abs(x) - 8.5) - 0.3 - 0.32,
-                  lambda x: 10.55 - 0.26 - 0.97 * abs(abs(x) - 8.5) + 0.03, 0.32, YF + 0.18, 0.18, P,
+                  lambda x: 10.55 - 0.26 - 0.97 * abs(abs(x) - 8.5) + 0.03, 0.32, YF + 0.18, 0.18, PF,
                   gamba=0.32, trilobi=lambda k: k % 2 == 0, sp=0.08)
     # ali: fila orizzontale di archi contigui su mensole a gradini, fascia liscia sopra fino alla cornice
     fila_archetti(f"fac_arch_a{s}", [s * (10.55 + k * 0.72) for k in range(5)],
-                  lambda x: Z_MARC - 0.18 - 0.9 - 0.4, lambda x: Z_MARC - 0.18 + 0.03, 0.4, YF + 0.18, 0.18, P,
+                  lambda x: Z_MARC - 0.18 - 0.9 - 0.4, lambda x: Z_MARC - 0.18 + 0.03, 0.4, YF + 0.18, 0.18, PF,
                   gamba=0.0, trilobi=lambda k: k % 2 == 1, sp=0.08)
 # timpano centrale (cornice 18.55 -> 14.0 su 5.55 m): 9 + 9 archetti contigui a gradini, coppia trilobata al colmo
 XS_C = sorted(s * (0.29 + k * 0.58) for s in (-1, 1) for k in range(9))
 fila_archetti("fac_arch_c", XS_C, lambda x: 18.55 - 0.26 - 0.82 * abs(x) - 0.6 - 0.335,
-              lambda x: 18.55 - 0.26 - 0.82 * abs(x) + 0.03, 0.335, Y_ALTO + 0.2, 0.2, P,
+              lambda x: 18.55 - 0.26 - 0.82 * abs(x) + 0.03, 0.335, Y_ALTO + 0.2, 0.2, PF,
               gamba=0.45, trilobi=lambda k: int(abs(k - 8.5) - 0.5) % 2 == 0)
 box("croce", (0, YF - T / 2, 18.3), (0.2, 0.2, 1.5), S)
 box("croce_braccio", (0, YF - T / 2, 19.2), (0.8, 0.2, 0.2), S)
@@ -913,60 +928,60 @@ ZR = 10.07
 VETRO_F = materiale("vetro_facciata", srgb(78, 88, 102), 0.18)   # da fuori il vetro è grigio, non luminoso
 YR = Y_ALTO
 anello_3d("fac_rosone_vetro", (0, YR + 0.01, ZR), 0.001, 1.52, 0.02, VETRO_F, lati=36)
-ghiera("fac_rosone_telaio", 0, ZR, 1.46, 1.6, YR + 0.14, 0.14, P, 0, 2 * math.pi, lati=40)
+ghiera("fac_rosone_telaio", 0, ZR, 1.46, 1.6, YR + 0.14, 0.14, PF, 0, 2 * math.pi, lati=40)
 ghiera("fac_rosone_fascia1", 0, ZR, 1.6, 1.84, YR + 0.19, 0.19, FREGIO, 0, 2 * math.pi, lati=40)
 ghiera("fac_rosone_fascia2", 0, ZR, 1.84, 2.08, YR + 0.24, 0.24, FREGIO2, 0, 2 * math.pi, lati=40)
 ghiera("fac_rosone_cappa", 0, ZR, 2.2, 2.42, YR + 0.36, 0.3, FREGIO, math.radians(15), math.radians(165), lati=24)
 for s in (-1, 1):
-    box("fac_rosone_mensola", (s * 2.31, YR + 0.2, ZR + 0.42), (0.34, 0.38, 0.3), P)
-anello_3d("fac_rosone_mozzo", (0, YR + 0.1, ZR), 0.19, 0.31, 0.2, P, lati=20)
+    box("fac_rosone_mensola", (s * 2.31, YR + 0.2, ZR + 0.42), (0.34, 0.38, 0.3), PF)
+anello_3d("fac_rosone_mozzo", (0, YR + 0.1, ZR), 0.19, 0.31, 0.2, PF, lati=20)
 for i in range(12):
     a = math.radians(i * 30)
     c, sn = math.cos(a), math.sin(a)
     q = (-sn * 0.055, c * 0.055)
     p0, p1 = (0.3 * c, ZR + 0.3 * sn), (1.47 * c, ZR + 1.47 * sn)
     estrudi_xz("fac_rosone_raggio", [(p0[0] + q[0], p0[1] + q[1]), (p1[0] + q[0], p1[1] + q[1]),
-                                     (p1[0] - q[0], p1[1] - q[1]), (p0[0] - q[0], p0[1] - q[1])], YR + 0.01, YR + 0.17, P)
+                                     (p1[0] - q[0], p1[1] - q[1]), (p0[0] - q[0], p0[1] - q[1])], YR + 0.01, YR + 0.17, PF)
     b = a + math.radians(15)                       # petalo fra due raggi, punta tonda
-    anello_3d("fac_rosone_petalo", (1.17 * math.cos(b), YR + 0.09, ZR + 1.17 * math.sin(b)), 0.22, 0.3, 0.16, P,
+    anello_3d("fac_rosone_petalo", (1.17 * math.cos(b), YR + 0.09, ZR + 1.17 * math.sin(b)), 0.22, 0.3, 0.16, PF,
               lati=8, ang0=b - math.pi / 2, ang1=b + math.pi / 2)
 
 # --- portale maggiore: 4 fasce scolpite strombate, lunetta, architrave con Cristo e 12 apostoli
 Z_IMP = 5.2
 portale("fac_portale", 0, Z_IMP, [(1.3, 1.62, 0.1, FREGIO), (1.62, 1.95, 0.2, FREGIO2), (1.95, 2.3, 0.3, FREGIO),
                                   (2.3, 2.67, 0.4, FREGIO2)], YF, PORTA_W, PORTA_H, INT_FAC)
-box("fac_fregio_apostoli", (0, YF + 0.06, PORTA_H + 0.2), (2.68, 0.2, 0.68), P)
+box("fac_fregio_apostoli", (0, YF + 0.06, PORTA_H + 0.2), (2.68, 0.2, 0.68), PF)
 for i in range(13):
     x = (i - 6) * 0.2
     alto = 0.62 if i == 6 else 0.5
-    box("fac_apostolo", (x, YF + 0.2, PORTA_H + 0.24), (0.15 if i != 6 else 0.22, 0.1, alto - 0.1), P)
-    sfera("fac_apostolo_testa", (x, YF + 0.21, PORTA_H + 0.18 + alto), 0.055 if i != 6 else 0.075, P, anelli=4, segmenti=6)
-box("fac_lunetta_cornice", (0, YF + 0.03, PORTA_H + 0.88), (2.8, 0.12, 0.1), P)
+    box("fac_apostolo", (x, YF + 0.2, PORTA_H + 0.24), (0.15 if i != 6 else 0.22, 0.1, alto - 0.1), PF)
+    sfera("fac_apostolo_testa", (x, YF + 0.21, PORTA_H + 0.18 + alto), 0.055 if i != 6 else 0.075, PF, anelli=4, segmenti=6)
+box("fac_lunetta_cornice", (0, YF + 0.03, PORTA_H + 0.88), (2.8, 0.12, 0.1), PF)
 
 # --- protiro: cornice a timpano su capitelli, colonne su leoni stilofori, grifi sui capitelli
 ARCO_P = [(2.95 * math.cos(math.radians(a)), Z_IMP + 0.18 + 2.95 * math.sin(math.radians(a))) for a in range(0, 181, 12)]
 cornice_protiro = [(3.3, Z_IMP + 0.18), (3.3, 7.18), (0.0, 9.13), (-3.3, 7.18), (-3.3, Z_IMP + 0.18)] + ARCO_P[::-1]
-estrudi_xz("fac_protiro", cornice_protiro, YF, YF + 0.6, P)
+estrudi_xz("fac_protiro", cornice_protiro, YF, YF + 0.6, PF)
 for s in (-1, 1):
-    estrudi_xz("fac_protiro_falda", [(0.0, 9.3), (s * 3.55, 7.2), (s * 3.55, 6.98), (0.0, 9.06)], YF, YF + 0.75, P)
+    estrudi_xz("fac_protiro_falda", [(0.0, 9.3), (s * 3.55, 7.2), (s * 3.55, 6.98), (0.0, 9.06)], YF, YF + 0.75, PF)
     for k in range(1, 9):
         x = k * 0.37
-        sfera("fac_protiro_bugna", (s * x, YF + 0.66, 9.13 - x * 1.95 / 3.3 - 0.1), 0.07, P, anelli=4, segmenti=6)
-    leone_stiloforo_3d(f"fac_leone_{s}", (s * 2.88, YF + 0.95, 0), P, scala=1.0)
-    box("fac_leone_base", (s * 2.88, YF + 0.95, 0.64), (0.5, 0.5, 0.31), P)
-    cilindro("fac_colonna_protiro", (s * 2.88, YF + 0.95, 0.95), 0.18, 3.75, P, lati=14)
-    box("fac_capitello", (s * 2.88, YF + 0.95, 4.7), (0.48, 0.48, 0.5), P)
-    box("fac_abaco", (s * 2.88, YF + 0.9, 5.2), (0.7, 0.9, 0.18), P)
+        sfera("fac_protiro_bugna", (s * x, YF + 0.66, 9.13 - x * 1.95 / 3.3 - 0.1), 0.07, PF, anelli=4, segmenti=6)
+    leone_stiloforo_3d(f"fac_leone_{s}", (s * 2.88, YF + 0.95, 0), PF, scala=1.0)
+    box("fac_leone_base", (s * 2.88, YF + 0.95, 0.64), (0.5, 0.5, 0.31), PF)
+    cilindro("fac_colonna_protiro", (s * 2.88, YF + 0.95, 0.95), 0.18, 3.75, PF, lati=14)
+    box("fac_capitello", (s * 2.88, YF + 0.95, 4.7), (0.48, 0.48, 0.5), PF)
+    box("fac_abaco", (s * 2.88, YF + 0.9, 5.2), (0.7, 0.9, 0.18), PF)
     # grifo accucciato sull'abaco, davanti alla cornice
-    box("fac_grifo_corpo", (s * 2.88, YF + 1.0, 5.38), (0.3, 0.5, 0.36), P)
-    sfera("fac_grifo_petto", (s * 2.88, YF + 1.18, 5.78), 0.17, P, anelli=5, segmenti=8)
-    sfera("fac_grifo_testa", (s * 2.88, YF + 1.25, 6.02), 0.11, P, anelli=4, segmenti=8)
+    box("fac_grifo_corpo", (s * 2.88, YF + 1.0, 5.38), (0.3, 0.5, 0.36), PF)
+    sfera("fac_grifo_petto", (s * 2.88, YF + 1.18, 5.78), 0.17, PF, anelli=5, segmenti=8)
+    sfera("fac_grifo_testa", (s * 2.88, YF + 1.25, 6.02), 0.11, PF, anelli=4, segmenti=8)
     for d in (-1, 1):
-        box("fac_grifo_ala", (s * 2.88 + d * 0.16, YF + 0.95, 5.55), (0.05, 0.4, 0.45), P)
+        box("fac_grifo_ala", (s * 2.88 + d * 0.16, YF + 0.95, 5.55), (0.05, 0.4, 0.45), PF)
     # nicchie cieche ai lati del protiro
     for d in (3.13, 3.72):
-        box("fac_nicchia_lesena", (s * d, YF + 0.03, 0.15), (0.1, 0.06, 4.0), P)
-    ghiera(f"fac_nicchia_arco{s}", s * 3.425, 4.15, 0.25, 0.35, YF + 0.06, 0.06, P, lati=8)
+        box("fac_nicchia_lesena", (s * d, YF + 0.03, 0.15), (0.1, 0.06, 4.0), PF)
+    ghiera(f"fac_nicchia_arco{s}", s * 3.425, 4.15, 0.25, 0.35, YF + 0.06, 0.06, PF, lati=8)
 
 # --- portali laterali (centro 6.85 m): 2 fasce scolpite, architrave con iscrizione, lunetta; porte chiuse
 for s in (-1, 1):
@@ -981,19 +996,22 @@ for s in (-1, 1):
 FORO = materiale("foro_scuro", srgb(28, 26, 30))
 # --- oculi: rosetta traforata sopra il portale di sinistra, vetro semplice a destra, finestre tonde sulle ali
 for cx, cz, r_v, r_c, traforo in ((6.75, 6.15, 0.46, 0.72, True), (-6.75, 6.0, 0.42, 0.62, False),
-                                  (10.5, 6.1, 0.5, 0.75, False), (-10.5, 6.1, 0.5, 0.75, False)):
+                                  (10.3, 6.2, 0.88, 1.12, False), (-10.5, 6.1, 0.5, 0.75, False)):
+    # l'oculo dell'ala sinistra è il più grande e ha la grata a maglie (dalla foto intera della facciata)
     ghiera(f"fac_oculo{cx}", cx, cz, r_v, r_c, YF + 0.16, 0.16, FREGIO2, 0, 2 * math.pi, lati=24)
     if traforo:
-        anello_3d("fac_oculo_disco", (cx, YF + 0.05, cz), 0.001, r_v, 0.06, P, lati=20)
+        anello_3d("fac_oculo_disco", (cx, YF + 0.05, cz), 0.001, r_v, 0.06, PF, lati=20)
         for i in range(9):
             rr, aa = (0.0, 0.0) if i == 8 else (0.27, i * math.pi / 4)
             anello_3d("fac_oculo_foro", (cx + rr * math.cos(aa), YF + 0.081, cz + rr * math.sin(aa)), 0.001, 0.075, 0.01, FORO, lati=10)
     else:
         anello_3d("fac_oculo_vetro", (cx, YF + 0.01, cz), 0.001, r_v, 0.02, VETRO_F, lati=20)
-        for a in (0, math.pi / 2):
-            q = (math.cos(a) * r_v, math.sin(a) * r_v)
-            estrudi_xz("fac_oculo_grata", [(cx - q[0] - 0.02, cz - q[1]), (cx + q[0] - 0.02, cz + q[1]),
-                                           (cx + q[0] + 0.02, cz + q[1]), (cx - q[0] + 0.02, cz - q[1])], YF + 0.01, YF + 0.05, FERRO_B)
+        for off in ((-0.5, -0.25, 0.0, 0.25, 0.5) if r_v > 0.8 else (0.0,)):
+            m = math.sqrt(max(r_v ** 2 - off ** 2, 0.0))
+            estrudi_xz("fac_oculo_grata", [(cx + off - 0.02, cz - m), (cx + off + 0.02, cz - m), (cx + off + 0.02, cz + m),
+                                           (cx + off - 0.02, cz + m)], YF + 0.01, YF + 0.05, FERRO_B)
+            estrudi_xz("fac_oculo_grata", [(cx - m, cz + off - 0.02), (cx + m, cz + off - 0.02), (cx + m, cz + off + 0.02),
+                                           (cx - m, cz + off + 0.02)], YF + 0.01, YF + 0.05, FERRO_B)
 
 
 # Controfacciata affrescata interna (il taglio della porta è alto PORTA_H dopo l'abbassamento)
