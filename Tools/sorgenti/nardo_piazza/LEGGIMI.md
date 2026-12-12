@@ -36,3 +36,7 @@ Arredi: panchine, lampioni, tavolini e vasi di Poly Haven, CC0.
 
 Gli arabeschi dei pannelli scolpiti sono una texture generata dallo script (`_intaglio_texture`), non copiata dalle foto:
 il disegno vero è diverso. I lumi a muro a due globi sono messi dove sembrava verosimile.
+
+Dettagli aggiunti dopo (tutti plausibili, non ripresi uno per uno dalle foto): infissi con traversi bianchi e persiane verdi,
+portoni a due ante con specchiature, dentelli sotto i cornicioni, balaustrini e lumi appesi del Palazzo di Città, grata e croce
+di San Trifone, grondaie, comignoli, vasi (potted_plant_01, Poly Haven CC0) e tavolini.

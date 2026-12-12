@@ -3012,6 +3012,45 @@ def nardo_piazza():
     slab("nar_basolato", NAR_PZ, 0.0, 0.08)
     sol(False)
 
+    def finestra(x, z0, z1, hw, fd, cornice, buio, chiusa=None):
+        """finestra con cornice, più l'infisso: vetri con traversi bianchi oppure persiane verdi chiuse."""
+        _finestra(x, z0, z1, hw, fd, cornice, buio)
+        if chiusa is None:
+            chiusa = int(abs(x * 7.3 + z0 * 3.1 + kit.frame[0])) % 3 == 0
+        if chiusa:
+            box(VE, x - hw, x + hw, z0, z1, fd + 0.04, fd + 0.07)
+            box(B, x - 0.012, x + 0.012, z0, z1, fd + 0.07, fd + 0.076)
+            n = max(3, int((z1 - z0) / 0.5))
+            for k in range(1, n):
+                zk = z0 + (z1 - z0) * k / n
+                box(B, x - hw + 0.05, x + hw - 0.05, zk - 0.012, zk + 0.012, fd + 0.07, fd + 0.076)
+        else:
+            box(V, x - hw, x + hw, z0, z1, fd + 0.04, fd + 0.05)
+            box("nar_bianco", x - 0.03, x + 0.03, z0, z1, fd + 0.05, fd + 0.075)
+            for zk in (z0 + (z1 - z0) * 0.36, z0 + (z1 - z0) * 0.7):
+                box("nar_bianco", x - hw, x + hw, zk - 0.02, zk + 0.02, fd + 0.05, fd + 0.07)
+            for s in (-1, 1):
+                box("nar_bianco", *sorted((x + s * hw, x + s * (hw - 0.05))), z0, z1, fd + 0.05, fd + 0.07)
+
+    def portone(x, hw, zt, fd, arco, cornice, legno):
+        """portone a due ante con specchiature in rilievo, battuta e pomelli."""
+        _portone(x, hw, zt, fd, arco, cornice, legno)
+        zs = zt - hw if arco else zt
+        box(B, x - 0.014, x + 0.014, 0.02, zs, fd + 0.05, fd + 0.058)
+        for s in (-1, 1):
+            xc = x + s * hw * 0.5
+            for za, zb in ((0.22, zs * 0.4), (zs * 0.47, zs - 0.18)):
+                box(legno, xc - hw * 0.34, xc + hw * 0.34, za, zb, fd + 0.05, fd + 0.085)
+                box(legno, xc - hw * 0.22, xc + hw * 0.22, za + 0.12, zb - 0.12, fd + 0.085, fd + 0.105)
+            ball(FE, x + s * 0.09, zs * 0.44, fd + 0.08, 0.035, seg=5)
+
+    def dentelli(mat, x0, x1, z0, z1, d0, d1, passo=0.5):
+        passo *= 1.5
+        n = max(1, int((x1 - x0) / passo))
+        for k in range(n):
+            xk = x0 + (x1 - x0) * (k + 0.5) / n
+            box(mat, xk - passo * 0.2, xk + passo * 0.2, z0, z1, d0, d1)
+
     def balcone(x, z, hw, fd, sporto=0.85, mat=CR):
         box(mat, x - hw, x + hw, z - 0.16, z, fd - 0.02, fd + sporto)
         for s in (-0.7, 0.0, 0.7):
@@ -3035,18 +3074,22 @@ def nardo_piazza():
         for e in el:
             t, x = e[0], xc + e[1]
             if t == "porta":                          # x, mezza larghezza, colmo, ad arco, materiale
-                _portone(x, e[2], e[3], fd, e[4] if len(e) > 4 else False, cornice, e[5] if len(e) > 5 else LG)
+                portone(x, e[2], e[3], fd, e[4] if len(e) > 4 else False, cornice, e[5] if len(e) > 5 else LG)
             elif t == "fin":                          # x, z0, z1, mezza larghezza, timpano
                 hw = e[4] if len(e) > 4 else 0.5
-                _finestra(x, e[2], e[3], hw, fd, cornice, B)
+                finestra(x, e[2], e[3], hw, fd, cornice, B)
                 if len(e) > 5 and e[5]:
                     frontone(x, e[3] + 0.36, hw, fd, cornice)
             elif t == "arco":                         # x, z0, imposta, mezza larghezza
                 _finestra_arco(x, e[2], e[3], e[4], fd, cornice, B)
+                box(V, x - e[4], x + e[4], e[2], e[3], fd + 0.04, fd + 0.05)
+                half_disc(V, x, e[3], e[4], fd + 0.04, fd + 0.05, seg=8)
+                box("nar_bianco", x - 0.03, x + 0.03, e[2], e[3] + e[4], fd + 0.05, fd + 0.075)
+                box("nar_bianco", x - e[4], x + e[4], e[3] - 0.02, e[3] + 0.02, fd + 0.05, fd + 0.07)
             elif t == "balc":                         # x, z, mezza larghezza del balcone, [x delle portefinestre]
                 balcone(x, e[2], e[3], fd, mat=cornice)
                 for dx in (e[4] if len(e) > 4 else (0.0,)):
-                    _finestra(x + dx, e[2] + 0.02, e[2] + 2.5, 0.55, fd, cornice, B)
+                    finestra(x + dx, e[2] + 0.02, e[2] + 2.5, 0.55, fd, cornice, B, False)
                     frontone(x + dx, e[2] + 2.86, 0.55, fd, cornice)
             elif t == "vetrina":                      # x, mezza larghezza, colmo
                 box(V, x - e[2], x + e[2], 0.35, e[3], fd - 0.03, fd + 0.03)
@@ -3080,7 +3123,7 @@ def nardo_piazza():
                     xi = x - hw - 0.25 + (2 * hw + 0.5) * i / n
                     cyl(cornice, xi, fd + 0.31, e[2], e[2] + 0.85, 0.06, seg=5)
 
-    def casa(x0, x1, h, mat, el, prof=7.0, fasce=(), fd=FD, cornice=CR):
+    def casa(x0, x1, h, mat, el, prof=7.0, fasce=(), fd=FD, cornice=CR, vasi=(), tavoli=()):
         """casa del perimetro nel lato corrente: volume, zoccolo, cornicione, attico e gli elementi di facciata."""
         sol(True)
         box(mat, x0, x1, 0.0, h, -prof, fd)
@@ -3091,6 +3134,16 @@ def nardo_piazza():
         for z in fasce:
             box(cornice, x0, x1, z, z + 0.18, fd, fd + 0.1)
         elementi((x0 + x1) / 2, el, fd, cornice)
+        dentelli(cornice, x0 + 0.1, x1 - 0.1, h - 0.2, h, fd, fd + 0.2, 0.55)
+        tube(Z, (x1 - 0.22, 0.3, fd + 0.08), (x1 - 0.22, h, fd + 0.08), 0.05, seg=5)
+        tube(Z, (x1 - 0.22, h - 0.05, fd + 0.08), (x1 - 0.22, h + 0.12, fd + 0.3), 0.05, seg=5)
+        xk = x0 + (x1 - x0) * 0.3
+        box(mat, xk - 0.4, xk + 0.4, h + 0.8, h + 1.5, -prof * 0.55, -prof * 0.55 + 0.7)
+        box(cornice, xk - 0.48, xk + 0.48, h + 1.5, h + 1.6, -prof * 0.55 - 0.08, -prof * 0.55 + 0.78)
+        for xv in vasi:
+            _arredo("potted_plant_01", 250, (x0 + x1) / 2 + xv, 0.08, fd + 0.55, 1.2)
+        for xv in tavoli:
+            _arredo("outdoor_table_chair_set_01", 600, (x0 + x1) / 2 + xv, 0.08, fd + 2.4)
 
     # 2. Palazzo di Città: loggiato a sette arcate su colonne, piano nobile con l'arcone centrale e l'orologio
     hl = kit.set_frame((46.7, 1.8), (21.8, -9.1))
@@ -3109,6 +3162,8 @@ def nardo_piazza():
         _arco_muro(W, xc, ZS, RA, xc - bay / 2, xc + bay / 2, Z1, FD - 0.7, FD)
         arch_band(W, xc, ZS, RA + 0.17, RA + 0.17, 0.17, FD, FD + 0.07, 8)
         box(W, xc - 0.14, xc + 0.14, ZS + RA, ZS + RA + 0.4, FD, FD + 0.14)
+        tube(FE, (xc, ZS + RA - 0.03, FD - 0.35), (xc, ZS + 0.3, FD - 0.35), 0.012, seg=4)
+        ball("nar_bianco", xc, ZS + 0.12, FD - 0.35, 0.2, seg=8)
     for i in range(n + 1):
         x = max(-hl + 0.45, min(hl - 0.45, -hl + bay * i))
         sol(True)
@@ -3119,9 +3174,9 @@ def nardo_piazza():
         cyl(W, x, FD - 0.35, ZS - 0.44, ZS - 0.32, 0.38, seg=10)
     box(W, -hl, hl, Z1 - 0.12, Z1, FD - PL, FD - 0.7)                              # soffitto del loggiato
     for xc in (xs[1], xs[3], xs[5]):                                               # porte sotto il loggiato
-        _portone(xc, 0.8, 3.1, FD - PL, False, CR, LG)
+        portone(xc, 0.8, 3.1, FD - PL, False, CR, LG)
     for xc in (xs[0], xs[2], xs[4], xs[6]):
-        _finestra(xc, 1.4, 2.9, 0.5, FD - PL, CR, B)
+        finestra(xc, 1.4, 2.9, 0.5, FD - PL, CR, B)
     box(W, -hl - 0.1, hl + 0.1, Z1, Z1 + 0.3, FD - PL, FD + 0.4)                   # cornice marcapiano
     for i in range(n):
         x0, x1, xc = xs[i] - bay / 2, xs[i] + bay / 2, xs[i]
@@ -3141,9 +3196,12 @@ def nardo_piazza():
         else:
             box(W, x0, x1, Z1 + 0.3, Z2, FD - 0.8, FD - 0.05)
             if i < 6:
-                _finestra(xc, 8.2, 10.5, 0.6, FD - 0.05, W, B)
+                finestra(xc, 8.2, 10.5, 0.6, FD - 0.05, W, B)
                 frontone(xc, 10.86, 0.6, FD - 0.05, W)
                 box(W, xc - 1.0, xc + 1.0, 7.7, 7.9, FD - 0.05, FD + 0.45)
+                for k in range(6):
+                    cyl(W, xc - 0.85 + 0.34 * k, FD + 0.33, 7.9, 8.55, 0.07, seg=5)
+                box(W, xc - 1.0, xc + 1.0, 8.55, 8.66, FD + 0.2, FD + 0.45)
                 ball(W, xc, 7.5, FD + 0.12, 0.2, seg=6)
             else:                                                                  # orologio
                 disc(W, xc, 9.6, 0.78, FD - 0.05, FD + 0.1, seg=16)
@@ -3158,6 +3216,14 @@ def nardo_piazza():
         ball(W, x, Z2 - 1.15, FD + 0.12, 0.16, seg=5)
     box(W, -hl - 0.3, hl + 0.3, Z2 - 0.5, Z2, FD - 0.05, FD + 0.16)
     box(W, -hl - 0.3, hl + 0.3, Z2, Z2 + 0.35, -8.0, FD + 0.45)
+    dentelli(W, -hl, hl, Z2 - 0.18, Z2, FD + 0.16, FD + 0.36, 0.5)
+    dentelli(W, -hl, hl, Z1 - 0.16, Z1, FD, FD + 0.22, 0.5)
+    for i in range(n + 1):
+        if i not in (3, 4, 6, 7):
+            lathe(W, max(-hl + 0.32, min(hl - 0.32, -hl + bay * i)), FD - 0.35, Z2 + 0.9,
+                  [(0.0, 0.14), (0.08, 0.2), (0.25, 0.26), (0.42, 0.14), (0.5, 0.2), (0.56, 0.06)], seg=6)
+    for xc in (xs[1], xs[5]):                                                      # targhe di marmo sotto il loggiato
+        box("nar_bianco", xc + 1.25, xc + 1.95, 1.5, 2.4, FD - PL, FD - PL + 0.04)
     box(W, -hl, hl, Z2 + 0.35, Z2 + 0.9, -8.0, FD - 0.1)
     # torretta con la campana sopra l'orologio
     xt = xs[6]
@@ -3180,11 +3246,11 @@ def nardo_piazza():
     hl = kit.set_frame((14.7, 11.2), (44.5, 6.0))
     casa(-hl, -5.0, 11.6, CR, [("porta", -3.2, 0.65, 2.6), ("porta", 0.0, 0.95, 3.3, True), ("vetrina", 3.1, 1.1, 2.7),
                                ("balc", 0.0, 4.5, 1.5), ("fin", -3.2, 5.3, 7.0, 0.5, True), ("fin", 3.2, 5.3, 7.0, 0.5, True),
-                               ("fin", -3.2, 8.7, 10.2), ("fin", 0.0, 8.7, 10.2), ("fin", 3.2, 8.7, 10.2), ("lume", -1.6, 3.4)], fasce=(4.0, 8.0))
+                               ("fin", -3.2, 8.7, 10.2), ("fin", 0.0, 8.7, 10.2), ("fin", 3.2, 8.7, 10.2), ("lume", -1.6, 3.4)], fasce=(4.0, 8.0), vasi=(-1.5, 1.5))
     casa(-5.0, 6.0, 10.3, W, [("porta", -3.6, 0.7, 2.7), ("vetrina", 0.0, 1.3, 2.8), ("porta", 3.6, 0.9, 3.2, True),
                               ("balc", -2.7, 5.2, 1.3), ("balc", 2.7, 5.2, 1.3), ("lume", 1.9, 3.7)], fasce=(4.6,))
     casa(6.0, hl, 10.0, RO, [("vetrina", -2.2, 1.2, 2.8), ("porta", 2.2, 0.8, 2.8), ("tenda", -2.2, 1.6, 3.5),
-                             ("balc", 0.0, 5.0, 3.4, (-2.0, 2.0))], fasce=(4.4,), cornice=W)
+                             ("balc", 0.0, 5.0, 3.4, (-2.0, 2.0))], fasce=(4.4,), cornice=W, tavoli=(-3.2, -0.6))
 
     # palazzo con gli arconi vetrati e la balaustra (angolo nord-ovest)
     hl = kit.set_frame((7.8, 13.4), (14.6, 10.2))
@@ -3199,12 +3265,12 @@ def nardo_piazza():
                             ("fin", 1.5, 5.6, 7.3, 0.5, True)], fasce=(4.4,))
     hl = kit.set_frame((-20.4, 7.6), (-11.7, 16.1))
     casa(-hl, hl, 9.6, W, [("porta", -3.0, 0.9, 3.2, True), ("vetrina", 1.5, 1.4, 2.8), ("balc", -3.0, 5.0, 1.3),
-                           ("balc", 2.0, 5.0, 1.3), ("lume", -0.7, 3.6)], fasce=(4.4,))
+                           ("balc", 2.0, 5.0, 1.3), ("lume", -0.7, 3.6)], fasce=(4.4,), vasi=(-4.4,))
 
     # casa bianca tra il Sedile e San Trifone, con il bar
     hl = kit.set_frame((-25.5, -11.6), NAR_SED[0])
     casa(-hl, hl, 9.0, W, [("porta", -3.3, 0.7, 2.8), ("porta", 0.0, 0.95, 3.3, True), ("vetrina", 3.3, 1.0, 2.7),
-                           ("balc", 0.0, 5.0, 1.6), ("arco", -3.3, 5.5, 6.9, 0.5), ("arco", 3.3, 5.5, 6.9, 0.5), ("lume", 1.65, 3.6)], fasce=(4.4,))
+                           ("balc", 0.0, 5.0, 1.6), ("arco", -3.3, 5.5, 6.9, 0.5), ("arco", 3.3, 5.5, 6.9, 0.5), ("lume", 1.65, 3.6)], fasce=(4.4,), vasi=(-1.4, 1.4))
 
     # 4. Sedile: cubo di carparo con arconi vetrati su due lati, attico e coronamento con le tre statue
     hs = kit.set_frame(*NAR_SED)
@@ -3239,6 +3305,16 @@ def nardo_piazza():
             box(KC, *sorted((s * 2.62, s * 2.3)), 0.0, 3.3, FD, FD + 0.1)
         box(KC, -hs, hs, 7.4, 7.6, FD, FD + 0.2)
         box(KC, -hs, hs, 8.1, 8.4, FD, FD + 0.42)
+        dentelli(KC, -hs, hs, 7.9, 8.1, FD, FD + 0.3, 0.45)
+        box(KC, -hs, hs, 7.6, 7.66, FD, FD + 0.12)
+        for s in (-1, 1):                                                          # cancello a due ante dentro la grata
+            box(FE, *sorted((s * 0.75, s * 0.69)), 0.08, 2.5, -0.23, -0.19)
+            ball(KC, s * (hs - 0.95), 7.2, FD + 0.2, 0.13, seg=5)
+            ball(KC, s * hs, 7.2, FD + 0.2, 0.13, seg=5)
+        box(FE, -0.75, 0.75, 2.47, 2.53, -0.23, -0.19)
+        for z in (2.0, 3.0, 4.0, 5.0, 6.0):                                        # ricorsi delle paraste
+            for s in (-1, 1):
+                box(KC, *sorted((s * (hs - 0.98), s * (hs + 0.0))), z, z + 0.08, FD + 0.16, FD + 0.19)
         # attico con riquadri e stemma
         for x in (-2.7, 2.7):
             box(KC, x - 1.0, x + 1.0, 8.75, 9.4, FD - 0.1, FD - 0.02)
@@ -3279,7 +3355,7 @@ def nardo_piazza():
             box(PT, x - 0.42, x + 0.42, z1 - 0.45, z1, 0.0, 0.24)
     for z, p in ((6.4, 0.2), (6.95, 0.42), (11.5, 0.2), (11.95, 0.45)):
         box(PT, -ht - p + 0.15, ht + p - 0.15, z, z + 0.3, 0.0, p)
-    _portone(0.0, 1.05, 3.6, 0.0, False, PT, LG)
+    portone(0.0, 1.05, 3.6, 0.0, False, PT, LG)
     box(LG, -0.02, 0.02, 0.02, 3.6, 0.05, 0.07)
     frontone(0.0, 3.9, 1.05, 0.0, PT)
     box(PT, -0.5, 0.5, 4.7, 5.6, 0.0, 0.1)
@@ -3291,6 +3367,20 @@ def nardo_piazza():
         box(PT, x - 0.65, x + 0.65, 8.3, 10.4, 0.0, 0.06)
         ball(PT, x, 9.35, 0.08, 0.3, seg=6)
     _finestra_arco(0.0, 8.2, 9.8, 0.75, 0.0, PT, B)
+    for xk in (-0.38, 0.0, 0.38):
+        box(FE, xk - 0.02, xk + 0.02, 8.2, 9.8 + math.sqrt(0.75 ** 2 - xk ** 2), 0.04, 0.07)
+    for zk in (8.7, 9.25, 9.8):
+        box(FE, -0.75, 0.75, zk - 0.02, zk + 0.02, 0.04, 0.07)
+    dentelli(PT, -ht + 0.1, ht - 0.1, 6.78, 6.95, 0.0, 0.3, 0.42)
+    dentelli(PT, -ht + 0.1, ht - 0.1, 11.78, 11.95, 0.0, 0.32, 0.42)
+    box(PT, -1.9, 1.9, 0.08, 0.2, 0.0, 0.95)
+    box(PT, -1.6, 1.6, 0.2, 0.32, 0.0, 0.55)
+    box(FE, -0.035, 0.035, 15.3, 16.25, -0.305, -0.235)
+    box(FE, -0.3, 0.3, 15.85, 15.92, -0.305, -0.235)
+    for s in (-1, 1):                                                              # capitelli a ricciolo
+        for x in (-ht + 0.4, -2.1, 2.1, ht - 0.4):
+            ball(PT, x + s * 0.3, 6.12, 0.2, 0.1, seg=5)
+            ball(PT, x + s * 0.3, 11.22, 0.2, 0.1, seg=5)
     box(PT, -1.3, 1.3, 7.95, 8.1, 0.0, 0.3)
     # fastigio
     prism(PT, [(-2.4, 12.25), (-2.4, 13.0), (-1.5, 13.3), (-0.9, 14.2), (0.0, 14.9), (0.9, 14.2), (1.5, 13.3), (2.4, 13.0),
