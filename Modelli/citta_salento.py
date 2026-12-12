@@ -2658,14 +2658,14 @@ def castro_cattedrale():
 # ---- 7. Torre Capanne e mura di Castro ---------------------------------------------------
 # Torrione quadrato della cinta (OSM way 515497648) sopra il Sentiero delle Mura Aragonesi, lato mare del borgo.
 # Metri dal punto del luogo: x = est, y = nord. Dalle foto di Wikimedia Commons ("Torrione di Castro"):
-# torre di pietra grezza con finestre ad arco a grata, muri di pietrame curvi ai lati della salita, lampioni,
-# buganvillea sul terrazzo; a nord i blocchi squadrati delle mura messapiche (sito archeologico Capanne).
+# torre di pietra grezza con finestre ad arco a grata, muri di pietrame curvi ai lati della salita, lampioni;
+# a nord i blocchi squadrati delle mura messapiche (sito archeologico Capanne).
 TOR_PIANTA = [(-5.1, -2.7), (1.7, -3.3), (2.2, 3.1), (-4.5, 3.6)]
 TOR_PARAPETTO = [(2.9, -16.0), (4.8, -12.4), (6.4, -9.7), (6.8, -7.7), (6.9, -4.2), (7.0, -1.3), (7.4, 3.5), (8.1, 15.1)]
 TOR_SOSTEGNO = [(1.2, -13.0), (2.9, -9.0), (3.6, -5.5), (3.9, -1.5), (3.9, 2.5), (3.3, 6.0), (2.0, 8.5)]
 kit.COLORS.update({
     "cto_grezza": (0.62, 0.59, 0.52), "cto_conci": (0.72, 0.68, 0.59), "cto_chiara": (0.84, 0.80, 0.70),
-    "cto_buio": (0.08, 0.08, 0.08), "cto_fiori": (0.50, 0.04, 0.26), "cto_verde": (0.09, 0.19, 0.06),
+    "cto_buio": (0.08, 0.08, 0.08),
     "cto_palo": (0.16, 0.22, 0.36), "cto_messapi": (0.78, 0.72, 0.60),
 })
 kit.TILE.update({"cto_grezza": 3.0, "cto_conci": 2.4, "cto_chiara": 2.0, "cto_messapi": 3.0})
@@ -2740,11 +2740,6 @@ def castro_torrione():
     for k in range(7):                                    # gradoni della salita, tra il sostegno e il parapetto
         y = -8.0 + k * 2.6
         slab("basolato", [(4.2, y), (6.6, y + 0.1), (6.6, y + 0.55), (4.2, y + 0.45)], -1.0, 0.14)
-
-    # 3. Verde: buganvillea sul terrazzo
-    for x, y, z, r, m in ((2.9, -6.5, 3.0, 0.9, "cto_fiori"), (3.3, -4.9, 2.9, 0.75, "cto_fiori"), (2.7, -5.6, 3.5, 0.7, "cto_verde"),
-                          (3.4, -3.4, 2.8, 0.6, "cto_verde"), (2.6, -7.6, 2.9, 0.7, "cto_verde")):
-        ball(m, x, z, y, r, seg=7)
 
     # 4. Lampioni del sentiero e blocchi delle mura messapiche a nord
     _lampione_lanterna(6.2, -2.6)
