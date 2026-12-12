@@ -40,13 +40,26 @@ La chiesa è cava e ci si entra dal portale aperto. Foto guardate su Wikimedia C
 `Category:Cathedral_(Otranto)_-_Interior` (solo come riferimento, nessuna foto è finita nel modello):
 "Duomo di otranto, interno, cappella dei martiri di otranto 01/02/03" (serie Sailko), "Otranto cathedral martyrs",
 "Interno cattedrale di Otranto", "Nef de la Cathédrale d'Otrante", "Otranto cathedral, view of the nave",
-"Otranto, cathedral, interior 01/03", "Cattedrale di Otranto WLM23 004", "Otranto Cathedral 01".
-Autori e licenze delle altre foto non letti: vanno controllati sulle pagine dei file prima di citarli altrove.
+"Otranto, cathedral, interior 01/03", "Cattedrale di Otranto WLM23 004", "Otranto Cathedral 01",
+"Volta della Cappella dei Martiri.JPG" (CC BY-SA 4.0), "Otranto cathedral chapel 1.jpg" (MatthiasKabel, GFDL / CC BY 2.5).
+Dove non è scritto, autore e licenza non sono stati letti: vanno controllati sulle pagine dei file prima di citarli altrove.
 
-Dalle foto: tre navate su colonne con archi a tutto sesto, soffitto a cassettoni dorati sulla navata centrale,
-pavimento a mosaico con tondi e animali, arco trionfale, presbiterio rialzato; Cappella dei Martiri in fondo alla
-navata destra con le teche a cornice rossa piene di teschi e ossa, altare e Madonna dorata.
+Dalle foto: tre navate su colonne con archi a tutto sesto, soffitto a cassettoni dorati sulla navata centrale e
+secondo soffitto sul presbiterio, arco trionfale, presbiterio rialzato col coro di legno, pulpito dorato a destra.
+Cappella dei Martiri in fondo alla navata destra: pianta a ottagono (dalla foto della volta: otto lati, tamburo con
+otto finestre e lanterna), sette lati con le teche a cornice rossa piene di teschi e ossa e le ante color crema
+aperte, lapidi ad arco sopra le teche, fascia di marmo grigio, stemma con l'aquila sopra la teca di mezzo, altare
+di marmo con specchiature rosse, Madonna dorata seduta a mani giunte, candelieri alti, stelle di Natale; arco
+d'ingresso dorato con colonne e stemma.
 
-Semplificato o plausibile: le texture di teschi, mosaico e cassettoni sono disegnate dallo script (non copiano il
-mosaico di Pantaleone né le foto); le teche sono 5 invece di 7 e la cappella è rettangolare; numero e passo delle
-colonne (8 campate) stimati; capitelli, banchi, altare maggiore e crocifisso generici; la Madonna è una sagoma.
+Semplificato o plausibile:
+- OpenStreetMap non disegna le absidi né la cappella: l'ottagono è ricavato dentro la sagoma, largo quanto la
+  navatella (circa 5 m); misure vere non verificate.
+- Le texture di teschi, cassettoni e mosaico sono disegnate dallo script. Il mosaico della navata è un Albero della
+  Vita stilizzato (tronco al centro, rami, animali) che si ripete tre volte: non copia le figure di Pantaleone.
+  Navatelle e presbiterio hanno tondi con animali generici.
+- Le lapidi sopra le teche hanno solo righe, senza testo; l'arco trionfale è senza iscrizione; lo stemma è una
+  sagoma senza i particolari araldici.
+- Volta della cappella a gradoni (quella vera è a ombrello); cancellata di ferro dell'ingresso non fatta.
+- Numero e passo delle colonne (8 campate) stimati; capitelli, banchi, coro, cattedra, pulpito, statua nella navata,
+  acquasantiere e altare maggiore sono generici.
