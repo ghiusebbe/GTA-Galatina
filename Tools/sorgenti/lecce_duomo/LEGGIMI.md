@@ -1,0 +1,38 @@
+# Lecce, Piazza Duomo — fonti
+
+Modello `lecce_duomo` (`Modelli/citta_salento.py`, funzione `lecce_duomo`). Tutto modellato, nessuna foto nel modello.
+
+## Pianta
+OpenStreetMap (© contributori OSM, ODbL), origine lat 40.35135, lon 18.16895:
+Duomo di Lecce (way 299833831), Campanile del Duomo (way 231330891, `height=70`), Piazza Duomo (way 39704222),
+Palazzo del Seminario (relazione 9969918, contorno way 718782933).
+Episcopio e palazzi dell'ingresso non sono disegnati come edifici in OpenStreetMap: seguono il bordo della piazza,
+con una profondità stimata (10 m e 9 m).
+
+## Foto guardate (Wikimedia Commons, solo come riferimento)
+Dalle categorie `Piazza Duomo (Lecce)`, `Duomo (Lecce)`, `Bell Tower of the cathedral (Lecce)`, `Episcopio (Lecce)`,
+`Palazzo del Seminario (Lecce)`:
+"Piazza Duomo (Lecce) 01.jpg", "Lecce cathedral with tower.jpg", "Puglia Lecce1 tango7174.jpg",
+"Lecce, Duomo, facciata (1).jpg", "Duomo di Lecce - Campanile.jpg", "Episcopio Lecce.jpg",
+"Palazzo del Seminario di Lecce.jpeg", "Lecce PALAZZI GEMELLI.jpg".
+Autori e licenze non letti: vanno controllati sulle pagine dei file prima di citarli altrove.
+
+## Dalle foto
+- Facciata nord del Duomo: gradini, quattro colonne su piedistallo, portale ad arco, due nicchie con statue,
+  trabeazione, balaustra con statue, edicola di Sant'Oronzo con colonne, volute e coronamento a urne.
+- Campanile: cinque piani che si stringono, balaustre a ogni piano, monofore, lapidi, pinnacoli a piramide sugli
+  ultimi piani, tamburo ottagonale col cupolino.
+- Episcopio: pianterreno a bugne con porte ad arco, loggiato ad archi con balaustra, attico, edicola con tre
+  nicchie, orologio e campaniletto.
+- Seminario: bugnato con ordine gigante, due file di finestre, portale con balcone e trifora, balaustra, attico arretrato.
+- Palazzi gemelli dell'ingresso: archi a bugne al pianterreno, finestre al primo piano, occhi nel parapetto;
+  pilastri dei propilei con le statue.
+
+## Plausibile o semplificato
+- Facciata principale a ovest del Duomo: non avevo una foto di fronte, l'impianto (lesene, portale, nicchie,
+  timpano, campaniletto a vela) è plausibile.
+- Altezze dei corpi e dei piani stimate dalle foto (campanile 70 m da OpenStreetMap); numero di campate di Episcopio
+  e palazzi ricavato dalla lunghezza dei lati.
+- Statue generiche (anche Sant'Oronzo), lapidi senza testo, intagli resi con forme semplici, colonne lisce.
+- Il Seminario è un blocco pieno: il cortile col pozzo non c'è. Niente interni.
+- La casa d'angolo tra Seminario e ingresso e la casa bassa accanto al campanile sono volumi generici.

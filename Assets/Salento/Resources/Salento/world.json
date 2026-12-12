@@ -1359,6 +1359,7 @@
     { "id": "cutrofiano_fornace",       "name": "Fornace delle ceramiche",               "town": "cutrofiano", "offset": { "x": 60,  "y": -50 },  "landmark": "fornace",  "clearRadius": 16 },
 
     { "id": "lecce_santoronzo",         "name": "Piazza Sant'Oronzo",                    "town": "lecce", "lat": 40.35291, "lon": 18.17276, "landmark": "piazza",   "clearRadius": 10 },
+    { "id": "lecce_duomo",              "name": "Piazza Duomo",                          "town": "lecce", "lat": 40.35135, "lon": 18.16895, "landmark": "", "clearRadius": 0, "clearArea": "-86.0,62.0;-76.0,27.0;-68.0,23.0;-34.0,33.0;-33.0,26.0;-28.0,5.0;10.0,9.0;40.0,17.0;56.0,23.0;65.0,38.0;55.0,58.0;50.0,63.0;47.0,81.0;36.0,80.0;31.0,82.0;21.0,104.0;-3.0,106.0;-17.0,101.0;-38.0,96.0;-36.0,87.0;-70.0,71.0", "heading": 0 },
     { "id": "lecce_santa_croce",        "name": "Basilica di Santa Croce",               "town": "lecce", "lat": 40.35467, "lon": 18.17324, "landmark": "insegna",  "clearRadius": 0, "heading": 90 },
     { "id": "lecce_studio_avvocato",    "name": "Studio Avv. Carrozzo (fittizio)",       "town": "lecce", "lat": 40.35180, "lon": 18.17020, "landmark": "palazzo",  "clearRadius": 12 },
     { "id": "lecce_porta_napoli",       "name": "Porta Napoli",                           "town": "lecce", "lat": 40.35647, "lon": 18.16856, "landmark": "porta",    "clearRadius": 10 },
