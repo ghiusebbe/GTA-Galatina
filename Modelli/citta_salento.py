@@ -2195,6 +2195,38 @@ def _merli(mat, poly, i, z, w=1.1, vuoto=0.8, h=0.9, sp=0.5):
         box(mat, x0, x0 + passo - vuoto, z, z + h, -sp, 0)
 
 
+kit.COLORS.update({"cas_vetro": (0.93, 0.88, 0.62)})     # vetri accesi di lanterne e lampioni di Castro
+
+
+def _raggiera(mat, x, z, r0, r1, n, w, d0, d1, t0=0.0, t1=2 * math.pi):
+    """n tacche radiali (dentelli di una ghiera, ore di un orologio) tra i raggi r0 e r1."""
+    for k in range(n):
+        t = t0 + (t1 - t0) * (k + 0.5) / n
+        c, s = math.cos(t), math.sin(t)
+        prism(mat, [(x + c * r0 - s * w, z + s * r0 + c * w), (x + c * r1 - s * w, z + s * r1 + c * w),
+                    (x + c * r1 + s * w, z + s * r1 - c * w), (x + c * r0 + s * w, z + s * r0 - c * w)], d0, d1)
+
+
+def _lampione_tre_luci(x, y, h=4.3):
+    """lampione di ghisa a tre lanterne delle piazze di Castro (x, y in pianta)."""
+    kit.frame[:] = [0, 0, 1, 0, 0, 1]
+    lathe("ferro", x, y, 0.0, [(0.0, 0.3), (0.25, 0.3), (0.4, 0.16), (1.0, 0.11), (1.1, 0.15), (1.2, 0.09), (h - 0.9, 0.06)], seg=8)
+    box("ferro", x - 0.75, x + 0.75, h - 1.0, h - 0.93, y - 0.03, y + 0.03)
+    for dx, zt in ((-0.75, h - 0.93), (0.75, h - 0.93), (0.0, h - 0.45)):
+        if dx == 0.0:
+            box("ferro", x - 0.03, x + 0.03, h - 0.95, zt, y - 0.03, y + 0.03)
+        lathe("cas_vetro", x + dx, y, zt, [(0.0, 0.07), (0.38, 0.17)], seg=6)
+        lathe("ferro", x + dx, y, zt + 0.38, [(0.0, 0.2), (0.14, 0.05), (0.24, 0.02)], seg=6)
+
+
+def _panchina(x0, x1, d, mat="legno"):
+    """panchina di doghe su due fianchi di ghisa, lungo il lato corrente, a distanza d dal muro."""
+    for x in (x0 + 0.15, x1 - 0.15):
+        box("ferro", x - 0.04, x + 0.04, 0.0, 0.8, d - 0.25, d + 0.25)
+    box(mat, x0, x1, 0.4, 0.46, d - 0.22, d + 0.22)
+    box(mat, x0, x1, 0.6, 0.85, d - 0.26, d - 0.21)
+
+
 def castro_castello():
     C, S, K, BU = "cas_pietra", "cas_scarpa", "cas_chiara", "cas_buio"
     sol = _collisioni_inizio()
@@ -2246,7 +2278,7 @@ def castro_castello():
             _finestra(x, z, z + 1.0, 0.4, 0.0, K, BU)
 
     # cortile: porte ad arco delle stanze a pianterreno e finestre del piano di sopra
-    for i, xs in ((0, (-6.0, 0.0, 6.0)), (1, (0.0,)), (3, (0.0,))):
+    for i, xs in ((0, (-6.0, 0.0)), (1, (0.0,)), (3, (0.0,))):      # a destra del lato nord sale la scala
         hc = _lato(CAS_CORTE, i, interno=True)
         for x in xs:
             if abs(x) < hc - 1.2:
@@ -2319,6 +2351,58 @@ def castro_castello():
     _tappo("cas_terra", poly_offset(CAS_TERRAPIENO, -0.5), [], 1.9, 2.1)
     sol(False)
     _anello(K, CAS_TERRAPIENO, 0.06, 0.06, 3.0, 3.14, dentro=-0.76, salta={6})
+
+    # 6. Dettagli: cordone sotto i merli, finestre e cannoniere, beccatelli della torre tonda, stemma e lanterne
+    #    al portale, pozzo e scala di pietra nel cortile, asta della bandiera sul torrione
+    kit.frame[:] = GLOB
+    _anello(K, CAS_CORPO, 0.07, 0.07, H - 0.3, H - 0.14, dentro=-0.1, salta={1, 3, 5})
+    hn = _lato(CAS_CORPO, 4)                              # cortina nord: finestre ad arco e cannoniere
+    for x in (-hn * 0.55, -hn * 0.15, hn * 0.25):
+        _finestra_arco(x, 5.2, 6.6, 0.4, 0.0, K, BU)
+    for x in (-hn * 0.7, 0.0, hn * 0.6):
+        box(BU, x - 0.3, x + 0.3, 1.2, 1.6, 0.45, 0.62)
+    ho = _lato(CAS_CORPO, 6)                              # cortina ovest: la stanza di ponente guarda il mare
+    for x in (-ho * 0.4, ho * 0.3):
+        _finestra_arco(x, 5.0, 6.4, 0.4, 0.0, K, BU)
+    _lato(CAS_CORPO, 0)                                   # portale: stemma, lanterne, soglia
+    box(K, xp - 0.45, xp + 0.45, 4.0, 4.55, 0.0, 0.1)
+    box(C, xp - 0.3, xp + 0.3, 4.1, 4.45, 0.1, 0.14)
+    box("basolato", xp - 1.6, xp + 1.6, 0.0, 0.1, -1.6, 0.6)
+    for sg in (-1, 1):
+        box("ferro", xp + sg * 2.1 - 0.03, xp + sg * 2.1 + 0.03, 2.9, 2.96, 0.0, 0.4)
+        box("cas_vetro", xp + sg * 2.1 - 0.11, xp + sg * 2.1 + 0.11, 2.55, 2.9, 0.26, 0.48)
+        box("ferro", xp + sg * 2.1 - 0.14, xp + sg * 2.1 + 0.14, 2.9, 2.98, 0.23, 0.51)
+    for i in (0, 1, 3):                                   # bastione: cannoniere strombate e doccioni
+        hb2 = _lato(BI, i)
+        box(BU, -0.45, 0.45, 5.0, 5.5, -0.05, 0.03)
+        box(K, -0.6, 0.6, 4.86, 5.0, 0.0, 0.06)
+        for x in (-hb2 * 0.6, hb2 * 0.6):
+            box(K, x - 0.1, x + 0.1, 8.7, 8.86, 0.0, 0.5)
+    for j in range(20):                                   # torre tonda: beccatelli a mensola sotto la corona
+        t = 2 * math.pi * j / 20
+        kit.frame[:] = [cx, cy, -math.sin(t), math.cos(t), math.cos(t), math.sin(t)]
+        wedge(C, -0.2, 0.2, [(5.4, 9.3), (5.95, 10.15), (5.4, 10.15)])
+    kit.frame[:] = GLOB
+    lathe(K, cx, cy, 9.15, [(0.0, 5.45), (0.06, 5.56), (0.16, 5.56), (0.22, 5.45)], seg=20)
+    hc = _lato(CAS_CORTE, 0, interno=True)                # cortile: scala di pietra lungo il lato nord, pozzo
+    sol(True)
+    for k in range(14):
+        box(C, hc - 1.0 - (k + 1) * 0.42, hc - 1.0 - k * 0.42, 0.0, (k + 1) * 0.52, 0.0, 1.3)
+    box(C, hc - 1.0, hc - 0.1, 0.0, 14 * 0.52, 0.0, 1.3)
+    sol(False)
+    kit.frame[:] = GLOB
+    sol(True)
+    lathe(K, -3.0, -3.0, 0.0, [(0.0, 0.95), (0.12, 0.95), (0.12, 0.85), (0.85, 0.85), (0.85, 0.95), (0.98, 0.95), (0.98, 0.6), (0.4, 0.6)], seg=10)
+    sol(False)
+    for sg in (-1, 1):
+        box("ferro", -3.0 + sg * 0.8 - 0.03, -3.0 + sg * 0.8 + 0.03, 0.98, 2.3, -3.03, -2.97)
+    box("ferro", -3.83, -2.17, 2.3, 2.36, -3.03, -2.97)
+    sol(True)
+    slab(C, [(10.4, 21.0), (13.6, 22.5), (14.6, 20.0), (11.4, 18.6)], F, H)      # chiude l'attacco tra cortina nord e bastione
+    sol(False)
+    tc = (sum(q[0] for q in CAS_TORRIONE) / 4, sum(q[1] for q in CAS_TORRIONE) / 4)
+    lathe("ferro", tc[0], tc[1], 13.45, [(0.0, 0.06), (5.0, 0.03)], seg=6)
+    lathe(K, tc[0], tc[1], 13.45, [(0.0, 0.3), (0.3, 0.3)], seg=8)
 
     ob = kit.build("castro_castello")
     _collisioni_fine("castro_castello_collisioni")
@@ -2491,6 +2575,75 @@ def castro_cattedrale():
         box(BU, x - 0.25, x + 0.25, 4.2, 5.8, -0.05, 0.03)
         arch_band(K, x, 5.8, 0.45, 0.45, 0.16, 0.0, 0.1, 8)
         _portone(x, 0.7, 2.6, 0.0, True, K, LE)
+
+    # 7. Dettagli. Transetto: ghiera a dentelli del rosone su due mensole, lobi, dentelli della cornice, zoccolo, croce
+    hT = _cat_fr((TU1, TV), (TU0, TV))
+    arch_band(K, 0.0, 9.3, 1.78, 1.78, 0.16, 0.0, 0.24, 16, -0.3, math.pi + 0.3)
+    _raggiera(K, 0.0, 9.3, 1.42, 1.62, 22, 0.05, 0.0, 0.2, -0.3, math.pi + 0.3)
+    for sg in (-1, 1):
+        box(K, sg * 1.62 - 0.14, sg * 1.62 + 0.14, 8.55, 8.8, 0.0, 0.26)
+    for k in range(12):
+        t = 2 * math.pi * k / 12
+        disc(K, 1.02 * math.cos(t), 9.3 + 1.02 * math.sin(t), 0.15, 0.0, 0.1, 6)
+    for k in range(30):
+        x = -hT + 0.85 + k * (2 * hT - 1.7) / 29
+        box(K, x - 0.06, x + 0.06, 7.16, 7.3, 0.0, 0.1)
+    box(C, -hT, hT, 0.0, 0.55, 0.0, 0.28)
+    box(K, -hT, hT, 0.55, 0.63, 0.0, 0.32)
+    box(K, -0.07, 0.07, 13.3, 14.1, -0.3, -0.16)
+    box(K, -0.3, 0.3, 13.75, 13.87, -0.3, -0.16)
+    for k in range(9):                                   # dentelli dell'architrave del portalino
+        box(K, xp - 1.0 + k * 0.25 - 0.05, xp - 1.0 + k * 0.25 + 0.05, 2.2, 2.3, 0.0, 0.2)
+    box("basolato", xp - 1.3, xp + 1.3, 0.0, 0.14, 0.0, 0.7)
+    _panchina(-3.4, -1.6, 2.2)
+
+    # navata sopra il portico: fascia, pluviali, porta sulla terrazza, doccioni
+    hN = _cat_fr((TU0, VN), (PU0, VN))
+    box(K, -hN, hN, 8.9, 9.02, 0.0, 0.08)
+    for x in (-3.6, 0.2, 3.9):
+        box("ferro", x - 0.06, x + 0.06, zP + 0.25, 10.0, 0.02, 0.14)
+        box(K, x - 0.1, x + 0.1, 9.75, 9.9, 0.0, 0.55)
+    box(LE, -1.1, -0.3, zP + 0.25, zP + 2.2, -0.05, 0.04)
+    box(K, -1.25, -0.15, zP + 2.2, zP + 2.36, 0.0, 0.1)
+    _portone(-2.1, 0.6, 2.4, 0.0, True, K, LE)           # seconda porta in fondo al portico
+    hP = _cat_fr((TU0, PV), (PU0, PV))                   # imposte e chiavi degli archi, gradino
+    for xc, r, zs in ((1.5, 1.9, 2.2), (-2.1, 0.9, 2.3)):
+        for sg in (-1, 1):
+            box(K, xc + sg * r - 0.2, xc + sg * r + 0.2, zs - 0.16, zs, -0.5, 0.1)
+        box(K, xc - 0.14, xc + 0.14, zs + r - 0.05, zs + r + 0.34, 0.0, 0.12)
+    box("basolato", -hP, hP, 0.0, 0.12, 0.0, 0.5)
+
+    # torre: cantonali, cornici a gradini, ore dell'orologio, fornice e campanella in cima, scarpa a ovest
+    for a, b, orologio in (((TW1, TVN), (TW0, TVN), True), ((TW0, TVN), (TW0, TVS), False),
+                           ((TW0, TVS), (TW1, TVS), False), ((TW1, TVS), (TW1, TVN), True)):
+        h = _cat_fr(a, b)
+        for k in range(16):
+            w = 0.55 if k % 2 else 0.32
+            box(K, -h, -h + w, k + 0.05, k + 0.5, 0.0, 0.035)
+            box(K, h - w, h, k + 0.05, k + 0.5, 0.0, 0.035)
+        box(K, -h - 0.08, h + 0.08, 15.82, 16.0, 0.0, 0.1)
+        if orologio:
+            _raggiera(BU, 0.0, 14.3, 0.38, 0.47, 12, 0.02, 0.1, 0.12)
+    h = _cat_fr((TW0, TVN), (TW0, TVS))
+    wedge(C, -h, h, [(0.0, -0.5), (1.3, -0.5), (0.0, 6.0)])
+    for a, b in (((-12.3, 5.7), (-13.5, 5.7)), ((-13.5, 4.9), (-12.3, 4.9))):
+        h = _cat_fr(a, b)
+        box(BU, -0.28, 0.28, 17.0, 17.7, -0.05, 0.03)
+        half_disc(BU, 0.0, 17.7, 0.28, -0.05, 0.03, 6)
+
+    # facciata: gradini, stipiti e lunetta del portale, zoccolo, contrafforte a scarpa, vasi
+    hF = _cat_fr((U0, VN - 1.2), (U0, VS))
+    box("basolato", -2.2, 2.2, 0.0, 0.16, 0.0, 1.5)
+    box("basolato", -1.8, 1.8, 0.16, 0.32, 0.0, 1.0)
+    box(C, -hF + 1.3, hF - 1.3, 0.0, 0.6, 0.0, 0.2)
+    wedge(C, hF - 1.3, hF, [(0.35, 0.0), (1.5, 0.0), (0.35, 5.5)])
+    for x in (-2.4, 2.4):
+        cyl("cor_cotto", x, 0.8, 0.32, 0.75, 0.2, 0.3, seg=8)
+        ball("cor_verde", x, 1.1, 0.8, 0.38, seg=6)
+
+    # Piazza Vittoria: due lampioni a tre luci
+    for u, v in ((5.0, 11.8), (-8.5, 12.0)):
+        _lampione_tre_luci(*_cat_w(u, v))
 
     ob = kit.build("castro_cattedrale")
     spec = {"cat_pietra": ("conci", 256, 10, 4, 0.05, 0.86, 0.06), "cat_antica": ("conci", 256, 10, 4, 0.09, 0.80, 0.14),
