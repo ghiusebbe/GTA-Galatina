@@ -665,14 +665,16 @@ def _pietre_texture(prefisso, seme, spec):
             a = (a + np.roll(a, k, 0) + np.roll(a, -k, 0) + np.roll(a, k, 1) + np.roll(a, -k, 1)) / 5
         return a
 
-    def conci(nome, n, corsi, per_riga, var, fuga, macchie):
+    def conci(nome, n, corsi, per_riga, var, fuga, macchie, var_corso=0, giunti=True):
         y, x = np.mgrid[0:n, 0:n]
         corso = y * corsi // n
         xo = (x + (corso % 2) * (n // (2 * per_riga)) + corso * 29) % n
         tono = 1 + rng.uniform(-var, var * 0.8, (corsi, per_riga))[corso, xo * per_riga // n]
+        if var_corso:                                  # corsi interi più chiari o più scuri
+            tono = tono + rng.uniform(-var_corso, var_corso, corsi)[corso]
         grana = np.kron(rng.uniform(-0.035, 0.035, (64, 64)), np.ones((n // 64, n // 64)))
         t = np.ones((n, n, 3)) * np.array(kit.COLORS[nome]) * (tono + grana + sfuma(n, 8) * macchie)[..., None]
-        t[((y * corsi % n) < corsi * 1.3) | ((xo * per_riga % n) < per_riga * 1.3)] *= fuga
+        t[((y * corsi % n) < corsi * 1.3) | (((xo * per_riga % n) < per_riga * 1.3) & giunti)] *= fuga
         return t
 
     def rumore(nome, n, forza, punti):
@@ -4958,8 +4960,10 @@ kit.COLORS.update({
     "ldu_vetro": (0.14, 0.17, 0.21), "ldu_verde": (0.12, 0.20, 0.16), "ldu_porta": (0.22, 0.15, 0.10),
     "ldu_basolato": (0.63, 0.61, 0.57), "ldu_ferro": (0.10, 0.10, 0.11), "ldu_bronzo": (0.25, 0.38, 0.30),
     "ldu_orologio": (0.94, 0.93, 0.90), "ldu_maiolica": (0.55, 0.62, 0.50), "ldu_porta2": (0.31, 0.21, 0.14),
-    "ldu_verde2": (0.09, 0.15, 0.12), "ldu_luce": (1.0, 0.86, 0.5), "ldu_fuga": (0.52, 0.45, 0.32)})
-kit.TILE.update({"ldu_pietra": 3.0, "ldu_bugnato": 2.4, "ldu_intonaco": 5.0, "ldu_tetto": 4.0, "ldu_basolato": 4.0,
+    "ldu_verde2": (0.09, 0.15, 0.12), "ldu_luce": (1.0, 0.86, 0.5), "ldu_fuga": (0.52, 0.45, 0.32),
+    "ldu_guida": (0.71, 0.68, 0.62)})
+LDU_GUIDA = ((-7.7, 96.5), (-5.4, 20.2))               # asse della guida chiara del lastricato (stimato dalle foto)
+kit.TILE.update({"ldu_guida": 4.0, "ldu_pietra": 3.0, "ldu_bugnato": 2.4, "ldu_intonaco": 5.0, "ldu_tetto": 4.0, "ldu_basolato": 4.0,
                  "ldu_chiara": 3.0})
 
 
@@ -5040,7 +5044,20 @@ def lecce_duomo():
             prism(cornice, [(x - 0.16, zt + 0.02), (x + 0.16, zt + 0.02), (x + 0.11, zt + 0.42), (x - 0.11, zt + 0.42)], d + 0.16, d + 0.24)
 
     # 1. Lastricato della piazza
-    _tappo(BA, LDU_PIAZZA, [], -0.05, 0.03)
+    (gx0, gy0), (gx1, gy1) = LDU_GUIDA                  # due metà divise dalla guida: le lastre cambiano verso sull'asse
+    for lato in (1, -1):
+        def dist(p):
+            return lato * ((p[0] - gx0) * (gy1 - gy0) - (p[1] - gy0) * (gx1 - gx0))
+        meta = []
+        for i, p in enumerate(LDU_PIAZZA):
+            q = LDU_PIAZZA[(i + 1) % len(LDU_PIAZZA)]
+            dp, dq = dist(p), dist(q)
+            if dp >= 0:
+                meta.append(p)
+            if dp * dq < 0:
+                k = dp / (dp - dq)
+                meta.append((p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k))
+        _tappo(BA, meta, [], -0.05, 0.03)
 
     # 2. Duomo: corpo sulla pianta di OpenStreetMap, navata più alta col tetto a falde
     sol(True)
@@ -5485,11 +5502,9 @@ def lecce_duomo():
         kit.statue(px, 4.9, -py, 2.3)
         for sx, sy in ((-0.6, -0.6), (0.6, -0.6), (0.6, 0.6), (-0.6, 0.6)):
             ball(K, px + sx, 5.05, -py - sy, 0.16, seg=4)
+    hG = kit.set_frame(LDU_GUIDA[0], LDU_GUIDA[1])     # guida chiara sull'asse dall'ingresso all'Episcopio
+    box("ldu_guida", -hG, hG, 0.03, 0.036, -0.75, 0.75)
     hS = fr((-33.0, 78.6), (-22.7, 43.6))
-    for x in (-12.0, 0.0, 12.0):                       # fasce chiare del lastricato
-        box(K, x - 0.35, x + 0.35, 0.03, 0.045, 1.0, 24.0)
-    for dd in (9.0, 18.0):
-        box(K, -16.0, 16.0, 0.03, 0.046, dd - 0.35, dd + 0.35)
     for x in (-15.0, 15.0):
         _arredo("street_lamp_01", 340, x, 0.05, 2.6)
     h = fr((10.9, 98.3), (18.2, 76.2))
@@ -5502,7 +5517,23 @@ def lecce_duomo():
     immagini = _pietre_texture("lecce_duomo_", 1659, {
         "ldu_pietra": ("conci", 256, 12, 5, 0.06, 0.88, 0.05), "ldu_chiara": ("conci", 256, 6, 2, 0.03, 0.94, 0.04),
         "ldu_bugnato": ("conci", 256, 8, 3, 0.07, 0.72, 0.05), "ldu_tetto": ("conci", 256, 16, 8, 0.08, 0.82, 0.06),
-        "ldu_basolato": ("conci", 256, 7, 4, 0.07, 0.86, 0.08), "ldu_intonaco": ("rumore", 256, 0.03, 0.004)})
+        "ldu_basolato": ("conci", 256, 8, 5, 0.05, 0.80, 0.06, 0.06), "ldu_guida": ("conci", 128, 4, 1, 0.04, 0.88, 0.04, 0, False),
+        "ldu_intonaco": ("rumore", 256, 0.03, 0.004)})
+    # UV proprie del lastricato: corsi di lastre a 45 gradi, specchiati ai due lati della guida (a spina di pesce)
+    (ax, ay), (bx, by) = LDU_GUIDA
+    lg = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / lg, (by - ay) / lg
+    mb, mg, uvl = ob.data.materials.find("ldu_basolato"), ob.data.materials.find("ldu_guida"), ob.data.uv_layers.active.data
+    for pol in ob.data.polygons:
+        if pol.material_index in (mb, mg) and pol.normal.z > 0.9 and pol.center.z < 0.1:
+            for li in pol.loop_indices:
+                co = ob.data.vertices[ob.data.loops[li].vertex_index].co
+                sl = (co.x - ax) * ux + (co.y - ay) * uy
+                tl = abs(-(co.x - ax) * uy + (co.y - ay) * ux)
+                if pol.material_index == mg:
+                    uvl[li].uv = (0.5, sl / 4.8)
+                else:
+                    uvl[li].uv = ((sl + tl) * 0.7071 / 8.0, (sl - tl) * 0.7071 / 8.0)
     for nome, img in immagini.items():
         m = ob.data.materials[ob.data.materials.find(nome)]
         nodo = m.node_tree.nodes.new("ShaderNodeTexImage")

@@ -41,6 +41,14 @@ Autori e licenze non letti: vanno controllati sulle pagine dei file prima di cit
 Dalle foto: capitelli a foglie e rosette del fregio sulla facciata nord, conchiglie nelle nicchie, oculi sui muri
 lisci ai lati, mensole e urne sui cornicioni del campanile, rosette agli angoli delle lapidi, lesene e volute alle
 monofore, costoloni del cupolino, semicolonne del loggiato, bugne a raggiera e stemma (sagoma) del portale del
-Seminario, mensole del cornicione, persiane verdi dei palazzi, fasce chiare del lastricato.
+Seminario, mensole del cornicione, persiane verdi dei palazzi.
 Plausibili: specchiature delle porte, lanterne di ferro, tacche dell'orologio, posizione dei quattro lampioni
 (Street Lamp 01 di Poly Haven, CC0, vedi `Modelli/props_cc0/LEGGIMI.md`), figura in cima al cupolino.
+
+## Lastricato
+Dalle foto (grandangolo dall'ingresso verso l'Episcopio su Wikimedia Commons, e «2048x1056 Piazza Duomo Lecce.JPG»,
+CC BY-SA 3.0): una sola guida di lastre chiare, larga circa 1,5 m, sull'asse dall'ingresso all'Episcopio; ai due
+lati le lastre sono posate in corsi diagonali (circa 45 gradi) che cambiano verso sulla guida, con corsi interi un
+po' più chiari o più scuri. Stimati: posizione esatta dell'asse (`LDU_GUIDA`), larghezza della guida, misura delle
+lastre (corsi di 1 m). Non ho trovato una vista aerea: la griglia regolare di fasce della prima versione era
+inventata ed è stata tolta.
