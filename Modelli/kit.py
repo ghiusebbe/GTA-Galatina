@@ -205,7 +205,7 @@ def spiral(mat, x, z, r, d0, d1, s=1, turns=1.4, t=0.2):
 _font = None
 
 
-def inscription(text, x0, x1, zc, hmax, d, mat="lettere"):
+def inscription(text, x0, x1, zc, hmax, d, mat="lettere", res=1):
     """scritta in capitali: il testo diventa una mesh piatta, scalata per stare tra x0 e x1."""
     global _font
     if _font is None:
@@ -213,7 +213,7 @@ def inscription(text, x0, x1, zc, hmax, d, mat="lettere"):
         _font = bpy.data.fonts.load(path) if os.path.exists(path) else False
     cu = bpy.data.curves.new("txt", "FONT")
     cu.body = text
-    cu.resolution_u = 1
+    cu.resolution_u = res
     if _font:
         cu.font = _font
     ob = bpy.data.objects.new("txt", cu)

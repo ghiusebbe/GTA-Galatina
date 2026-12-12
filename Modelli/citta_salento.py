@@ -4,6 +4,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - corigliano_castello : Castello de' Monti (Corigliano d'Otranto) — pianta OSM, 4 torrioni, fossato, ponte, facciata barocca 1667, cortile
 - melpignano_convento : Convento degli Agostiniani + Piazza della Pizzica (Melpignano)
 - soleto_guglia       : Guglia di Raimondello (Soleto) — torre gotica a cinque ordini, bifore, lanterna ottagonale e cupola a maioliche
+- gallipoli_castello  : Castello di Gallipoli — torri tonde, torrione poligonale, Rivellino ed ex mercato coperto
 - nardo_piazza        : Piazza Salandra (Nardò) — guglia dell'Immacolata, Sedile, San Trifone, Palazzo di Città e case intorno
 - copertino_castello  : Castello di Copertino (1540) — fortezza stellare sulla sagoma OSM, fossato, ponte, portale, cortile e maschio
 
@@ -3557,7 +3558,327 @@ def nardo_piazza():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Castello di Gallipoli col Rivellino: pianta da OpenStreetMap (relazione 6344776), alzati dalle foto (vedi
+# Tools/sorgenti/gallipoli_castello/LEGGIMI.md). Origine: lat 40.05561, lon 17.97883; x = est, y = nord.
+GAL_TNE, GAL_TNW, GAL_RT = (15.2, 18.0), (-25.95, 4.3), 8.6
+GAL_CORTE = [(12.5, 8.7), (-11.6, 0.6), (-3.5, -21.9), (17.1, -14.6), (22.3, -14.9)]
+GAL_TORRIONE = [(17.6, -28.7), (27.5, -39.1), (39.0, -40.8), (49.1, -35.7), (53.6, -26.2), (51.4, -16.1), (42.3, -7.4),
+                (30.4, -7.3)]
+GAL_RIV = [(38.5, 19.1), (42.4, 10.2), (53.7, -1.8), (78.1, 6.4), (83.3, 6.9), (86.4, 7.4), (89.0, 8.1), (90.9, 9.4),
+           (92.8, 10.5), (93.8, 12.0), (94.9, 14.6), (96.0, 18.3), (95.9, 21.9), (95.3, 24.4), (94.3, 27.1), (93.5, 28.7),
+           (90.8, 30.9), (87.5, 32.0), (83.3, 32.5), (80.2, 31.6), (76.3, 29.4), (73.7, 26.3), (68.1, 25.0)]
+GAL_MERC_N = [(-44.01, -31.09), (-56.3, 9.4), (-53.5, 14.8), (-37.6, 20.6), (-36.0, 12.5), (-37.2, 3.0), (-33.5, -6.0),
+              (-28.5, -10.9), (-23.8, -25.0), (-20.6, -24.0)]
+GAL_MERC_S = [(-42.79, -35.11), (-19.2, -28.1), (-21.2, -28.9), (-19.2, -35.3), (-15.6, -34.5), (-13.2, -44.3),
+              (-16.5, -47.5), (-35.3, -52.5), (-38.2, -50.2)]
+
+kit.COLORS.update({
+    "gal_carparo": (0.76, 0.66, 0.48), "gal_scarpa": (0.69, 0.61, 0.46), "gal_cordone": (0.72, 0.63, 0.47),
+    "gal_intonaco": (0.88, 0.79, 0.60), "gal_mercato": (0.92, 0.86, 0.69), "gal_bianco": (0.95, 0.94, 0.90),
+    "gal_buio": (0.10, 0.09, 0.08), "gal_vetro": (0.16, 0.20, 0.24), "gal_legno": (0.33, 0.22, 0.13),
+    "gal_erba": (0.36, 0.42, 0.22), "gal_ferro": (0.10, 0.10, 0.11), "gal_basolato": (0.72, 0.68, 0.60),
+    "gal_persiana": (0.16, 0.38, 0.42), "gal_verde": (0.0, 0.45, 0.25), "gal_rosso": (0.78, 0.10, 0.13),
+})
+kit.TILE.update({"gal_carparo": 3.2, "gal_scarpa": 3.2, "gal_cordone": 2.0, "gal_intonaco": 5.0, "gal_mercato": 5.0,
+                 "gal_erba": 6.0, "gal_basolato": 4.0})
+
+
+def gallipoli_castello():
+    sol = _collisioni_inizio()
+    C, S, K, IN, M, W = "gal_carparo", "gal_scarpa", "gal_cordone", "gal_intonaco", "gal_mercato", "gal_bianco"
+    BU, V, LE, ER, FE, PS = "gal_buio", "gal_vetro", "gal_legno", "gal_erba", "gal_ferro", "gal_persiana"
+    RT = GAL_RT
+    RS = RT - 1.0                                     # raggio delle torri sopra la scarpa
+    Z_COR, Z_ARC, Z_TER, Z_PAR = 7.6, 12.4, 13.2, 14.4   # cordone, archetti, terrazzo, cima del parapetto delle mura
+    T_COR, T_ARC, T_PAR = 8.2, 13.6, 15.8                # lo stesso per le due torri tonde
+
+    def mondo():
+        kit.frame[:] = [0.0, 0.0, 1.0, 0.0, 0.0, -1.0]
+
+    def xloc(p):
+        return (p[0] - kit.frame[0]) * kit.frame[2] + (p[1] - kit.frame[1]) * kit.frame[3]
+
+    def archetto(x0, x1, z0, z1, fd=0.0, sporto=0.42):
+        """una campata della fascia di archetti pensili: piedritti, archetto e beccatello."""
+        xm, r = (x0 + x1) / 2, (x1 - x0) * 0.31
+        zs = z0 + 0.3
+        out = [(x0, z0), (xm - r, z0), (xm - r, zs)]
+        out += [(xm + r * math.cos(math.pi * (1 - j / 4)), zs + r * math.sin(math.pi * (1 - j / 4))) for j in (1, 2, 3)]
+        out += [(xm + r, zs), (xm + r, z0), (x1, z0), (x1, z1), (x0, z1)]
+        prism(K, out, fd - 0.03, fd + sporto)
+        wedge(K, x0 - 0.1, x0 + 0.1, [(fd, z0 - 0.45), (fd + 0.3, z0), (fd, z0)])
+
+    def archetti_lato(h, z0, z1, salta=lambda p: False):
+        n = max(1, int(round(2 * h / 0.9)))
+        for k in range(n):
+            x0, x1 = -h + 2 * h * k / n, -h + 2 * h * (k + 1) / n
+            if not salta(kit.P((x0 + x1) / 2, 0, 0)[:2]):
+                archetto(x0, x1, z0, z1)
+
+    def buco(x, z0, z1, hw, fd=0.0, cornice=True, mat=BU):
+        box(mat, x - hw, x + hw, z0, z1, fd - 0.05, fd + 0.03)
+        if cornice:
+            box(K, x - hw - 0.15, x + hw + 0.15, z0 - 0.15, z0, fd, fd + 0.1)
+            box(K, x - hw - 0.15, x + hw + 0.15, z1, z1 + 0.15, fd, fd + 0.1)
+
+    def finestra(x, z0, z1, hw, fd, cornice=K, persiana=False):
+        _finestra(x, z0, z1, hw, fd, cornice, BU)
+        if persiana:
+            box(PS, x - hw, x + hw, z0, z1, fd + 0.04, fd + 0.07)
+            box(BU, x - 0.012, x + 0.012, z0, z1, fd + 0.07, fd + 0.076)
+        else:
+            box(V, x - hw, x + hw, z0, z1, fd + 0.04, fd + 0.05)
+            box(W, x - 0.03, x + 0.03, z0, z1, fd + 0.05, fd + 0.07)
+            box(W, x - hw, x + hw, (z0 + z1) / 2 - 0.02, (z0 + z1) / 2 + 0.02, fd + 0.05, fd + 0.07)
+
+    # corpo del castello: gli spigoli di nord-est e nord-ovest stanno dentro le torri tonde
+    NWc = _incrocio((-17.2, 7.0), (7.1, 15.4), (-12.7, -31.7), (-22.5, -3.5))
+    NEc = _incrocio((-17.2, 7.0), (7.1, 15.4), (30.4, -7.3), (20.6, 12.3))
+    B0 = [NWc, NEc, (30.4, -7.3), (17.6, -28.7), (-6.6, -37.5), (-9.0, -36.9), (-11.1, -35.0), (-12.7, -31.7)]
+    B1 = poly_offset(B0, -1.2)                         # filo del muro sopra la scarpa
+    in_torre = lambda p: math.dist(p, GAL_TNE) < RS + 0.2 or math.dist(p, GAL_TNW) < RS + 0.2
+
+    # 1. Lastricato sotto tutto (banchina a sud, passaggio tra mercato e castello) e cortile
+    sol(True)
+    _tappo("gal_basolato", [(-38.0, 20.0), (-39.0, -51.0), (-27.5, -62.5), (28.5, -46.0), (27.5, -39.1), (30.4, -7.3),
+                            (22.0, 12.0), (7.0, 16.0), (-17.0, 8.0)], [], -0.06, 0.05)
+
+    # 2. Mura: scarpa, cordone, muro dritto, parapetto; terrazzo e pareti del cortile
+    _anello(S, B0, 0.0, -1.2, 0.0, Z_COR, dentro=-3.2)
+    _anello(K, B0, -1.0, -1.0, Z_COR, Z_COR + 0.3, dentro=-3.2)
+    _anello(C, B0, -1.2, -1.2, Z_COR + 0.3, Z_TER, dentro=-3.2)
+    _anello(C, B0, -1.2, -1.2, Z_TER, Z_PAR, dentro=-1.9, salta=(0, 1))
+    _anello(C, B0, -0.78, -0.78, Z_TER, Z_PAR, dentro=-1.9, salta=(2, 3, 4, 5, 6, 7))   # sopra gli archetti sporge
+    _tappo("gal_basolato", poly_offset(B0, -1.8), [poly_offset(GAL_CORTE, 0.5)], Z_TER - 0.3, Z_TER + 0.03)
+    for i in range(len(GAL_CORTE)):
+        h = _lato(GAL_CORTE, i, interno=True)
+        box(IN, -h - 0.5, h + 0.5, 0.0, Z_TER + 0.9, -0.6, 0.0)
+        box(K, -h - 0.5, h + 0.5, Z_TER + 0.9, Z_TER + 1.0, -0.66, 0.06)
+        sol(False)
+        box(K, -h, h, 6.2, 6.4, 0.0, 0.08)
+        n = max(1, int(2 * h / 5.0))
+        for k in range(n):
+            x = -h + 2 * h * (k + 0.5) / n
+            if (i + k) % 3 == 0:
+                _portone(x, 0.9, 3.0, 0.0, True, K, LE)
+            else:
+                box(K, x - 0.8, x + 0.8, 0.0, 2.5, 0.0, 0.06)
+                box(PS, x - 0.65, x + 0.65, 0.0, 2.35, 0.06, 0.1)
+            finestra(x, 8.3, 10.0, 0.55, 0.0, persiana=(i + k) % 2 == 0)
+        sol(True)
+    sol(False)
+    mondo()
+    box(K, 3.2, 5.2, 0.05, 0.95, 6.2, 8.2)             # vera del pozzo
+    box(BU, 3.5, 4.9, 0.9, 0.97, 6.5, 7.9)
+
+    # archetti pensili sulle cortine di nord e di est, finestre e feritoie
+    for i in (0, 1):
+        h = _lato(B1, i)
+        archetti_lato(h, Z_ARC, Z_TER, in_torre)
+        for x in (-h * 0.35, h * 0.3):
+            if not in_torre(kit.P(x, 0, 0)[:2]):
+                buco(x, 9.0, 10.3, 0.4)
+                box(FE, x - 0.02, x + 0.02, 9.0, 10.3, 0.03, 0.06)
+    h = _lato(B1, 3)                                   # cortina sud, verso il Seno del Canneto: finestre in fila
+    for k in range(7):
+        x = -h + 2.5 + (2 * h - 5.0) * k / 6
+        finestra(x, 10.6, 12.2, 0.5, 0.0)
+        if k in (1, 4):
+            buco(x + 1.6, 8.6, 9.6, 0.4)
+    sol(True)                                          # piano alto arretrato, sopra l'ala sud
+    box(IN, -h + 1.0, h - 5.0, Z_TER, 17.3, -11.0, -2.4)
+    box(K, -h + 0.9, h - 4.9, 17.3, 17.5, -11.1, -2.3)
+    box(C, -h + 1.0, -h + 7.5, Z_TER, 18.6, -9.0, -1.9)
+    sol(False)
+    for k in range(6):
+        x = -h + 9.5 + (2 * h - 17.0) * k / 5
+        finestra(x, 14.6, 16.2, 0.5, -2.4, persiana=k % 2 == 1)
+    for x in (-h + 2.8, -h + 5.6):
+        finestra(x, 15.2, 16.9, 0.5, -1.9)
+    h = _lato(B1, 2)                                   # tratto di sud-est, sopra il torrione
+    for x in (-h * 0.4, h * 0.2):
+        finestra(x, 11.0, 12.4, 0.45, 0.0)
+    # fronte ovest: portale con la scritta, finestroni murati con la cimasa
+    h = _lato(B0, 7)
+    xp = xloc((-15.2, -24.4))
+    sol(True)
+    box(C, xp - 2.6, xp + 2.6, 0.0, 8.6, -1.6, 0.25)
+    sol(False)
+    box(K, xp - 2.7, xp + 2.7, 8.6, 8.8, -1.6, 0.33)
+    box(K, xp - 1.75, xp + 1.75, 0.0, 5.0, 0.25, 0.37)
+    _portone(xp, 1.15, 3.6, 0.37, True, K, LE)
+    box(BU, xp - 0.012, xp + 0.012, 0.02, 2.45, 0.42, 0.43)
+    kit.inscription("CASTELLO", xp - 1.15, xp + 1.15, 4.35, 0.34, 0.38, "gal_buio", res=3)
+    buco(xp + 1.9, 6.2, 7.6, 0.45, 0.25)
+    for xg in (xp - 2.5, xp + 2.5):                    # ringhiere ai lati del portale
+        for dd in (0.6, 1.5, 2.4):
+            tube(FE, (xg, 0.05, dd), (xg, 1.0, dd), 0.025, seg=4)
+        tube(FE, (xg, 1.0, 0.4), (xg, 1.0, 2.5), 0.025, seg=4)
+    h = _lato(B1, 7)
+    for k in range(5):
+        x = -h + 6.0 + (2 * h - 20.0) * k / 4
+        if abs(x - xloc((-15.2, -24.4))) < 3.2:
+            continue
+        box(K, x - 0.75, x + 0.75, 9.4, 11.6, 0.0, 0.07)
+        box(IN, x - 0.6, x + 0.6, 9.5, 11.5, 0.07, 0.1)
+        wedge(K, x - 0.95, x + 0.95, [(0.0, 11.6), (0.3, 11.75), (0.3, 11.85), (0.0, 11.85)])
+
+    # 3. Torri tonde di nord-est e nord-ovest
+    for (cx, cy), bandiera in ((GAL_TNE, True), (GAL_TNW, False)):
+        mondo()
+        sol(True)
+        lathe(S, cx, -cy, 0.0, [(0.0, RT), (T_COR, RS)], seg=32)
+        lathe(C, cx, -cy, 0.0, [(T_COR, RS), (T_ARC + 0.8, RS)], seg=32)
+        lathe(C, cx, -cy, 0.0, [(T_ARC + 0.8, RS), (T_ARC + 0.8, RS + 0.42), (T_PAR, RS + 0.42), (T_PAR, RS - 0.35),
+                                (T_PAR - 1.1, RS - 0.35), (T_PAR - 1.1, 0.0)], seg=32)
+        sol(False)
+        lathe(K, cx, -cy, 0.0, [(T_COR - 0.05, RS), (T_COR, RS + 0.2), (T_COR + 0.2, RS + 0.26), (T_COR + 0.4, RS + 0.2),
+                                (T_COR + 0.45, RS)], seg=32)
+        lathe(K, cx, -cy, 0.0, [(T_PAR, RS + 0.46), (T_PAR + 0.12, RS + 0.46), (T_PAR + 0.12, RS - 0.38)], seg=32)
+        n = 56
+        for k in range(n):
+            a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            A = (cx + RS * math.cos(a0), cy + RS * math.sin(a0))
+            Bp = (cx + RS * math.cos(a1), cy + RS * math.sin(a1))
+            hh = kit.set_frame(A, Bp)
+            if _dentro(B1, kit.P(0, 0, 0)[:2]):
+                continue
+            archetto(-hh, hh, T_ARC, T_ARC + 0.8, 0.0)
+            if k % 9 == 4:                             # troniere e feritoie
+                buco(0.0, 5.0, 5.9, 0.55, 0.36, cornice=False)
+                buco(0.0, 10.2, 11.2, 0.3, 0.0, cornice=False)
+        if bandiera:
+            mondo()
+            tube(FE, (cx, T_PAR - 1.1, -cy), (cx, T_PAR + 7.0, -cy), 0.07, seg=6)
+            for j, m in enumerate(("gal_verde", "gal_bianco", "gal_rosso")):
+                box(m, cx + 0.07 + 0.85 * j, cx + 0.07 + 0.85 * (j + 1), T_PAR + 5.2, T_PAR + 6.9, -cy - 0.015, -cy + 0.015)
+
+    # 4. Torrione poligonale di sud-est, più basso delle mura, con l'erba in cima
+    TP = GAL_TORRIONE
+    sol(True)
+    _anello(S, TP, 0.0, -1.0, 0.0, 6.4, dentro=-3.0)
+    _anello(C, TP, -1.0, -1.0, 6.4, 10.0, dentro=-3.0)
+    _anello(C, TP, -1.0, -1.0, 10.0, 11.3, dentro=-1.8)
+    _tappo(ER, poly_offset(TP, -1.7), [], 9.9, 10.3)
+    sol(False)
+    _anello(K, TP, -0.82, -0.82, 6.4, 6.7, dentro=-2.0)
+    _anello(K, TP, -0.86, -0.86, 9.7, 9.95, dentro=-2.0)
+    _anello(K, TP, -0.92, -0.92, 11.3, 11.42, dentro=-1.88)
+    T1 = poly_offset(TP, -1.0)
+    for i in range(6):
+        h = _lato(T1, i)
+        if i in (1, 3):                                # arconi ciechi al piede (sulle foto ce ne sono due verso il porto)
+            hb = _lato(poly_offset(TP, -0.5), i)
+            arch_band(K, 0.0, 1.2, 1.7, 1.7, 0.3, -0.3, 0.12, n=8)
+            _lato(T1, i)
+        buco(0.0, 8.0, 8.9, 0.4)
+        if i % 2 == 0:
+            buco(h * 0.5, 7.2, 7.9, 0.35, cornice=False)
+
+    # 5. Rivellino: recinto staccato con la testa tonda verso il porto, archetti tutto intorno, casamatta diroccata
+    RV = GAL_RIV
+    R1 = poly_offset(RV, -0.8)
+    sol(True)
+    _anello(S, RV, 0.0, -0.8, 0.0, 4.6, dentro=-3.0)
+    _anello(C, RV, -0.8, -0.8, 4.6, 7.4, dentro=-3.0)
+    _anello(C, RV, -0.8, -0.8, 7.4, 8.2, dentro=-3.0)
+    _anello(C, RV, -0.38, -0.38, 8.2, 9.2, dentro=-1.4)
+    _tappo(ER, poly_offset(RV, -1.3), [], 7.2, 7.6)
+    sol(False)
+    _anello(K, RV, -0.62, -0.62, 4.6, 4.9, dentro=-2.0)
+    _anello(K, RV, -0.34, -0.34, 9.2, 9.3, dentro=-1.44)
+    for i in range(len(R1)):
+        h = _lato(R1, i)
+        archetti_lato(h, 7.4, 8.2)
+        if h > 6:
+            for x in (-h * 0.5, h * 0.5):
+                buco(x, 5.6, 6.4, 0.45, cornice=False)
+    sol(True)
+    kit.set_frame((80.0, 17.0), (87.6, 17.0))
+    box(C, -3.8, 3.8, 7.6, 11.4, -6.2, 0.0)
+    box(C, -3.8, -1.2, 11.4, 12.3, -6.2, 0.0)          # sommità consumata
+    box(C, 1.9, 3.8, 11.4, 11.9, -6.2, 0.0)
+    sol(False)
+    for x in (-2.2, 0.3, 2.5):
+        buco(x, 9.3, 10.6, 0.45, cornice=False)
+    kit.set_frame((87.6, 17.0), (87.6, 23.2))
+    for x in (-1.5, 1.4):
+        buco(x, 9.3, 10.6, 0.45, cornice=False)
+
+    # 6. Passerella di legno tra il castello e il rivellino
+    kit.set_frame((26.5, 2.5), (40.5, 12.5))
+    hp = math.dist((26.5, 2.5), (40.5, 12.5)) / 2
+    box(LE, -hp, hp, 0.9, 1.05, -1.2, 1.2)
+    for k in range(8):
+        x = -hp + 2 * hp * k / 7
+        for dd in (-1.15, 1.15):
+            box(LE, x - 0.07, x + 0.07, -0.3, 2.0, dd - 0.07, dd + 0.07)
+    for dd in (-1.15, 1.15):
+        box(LE, -hp, hp, 1.9, 2.0, dd - 0.05, dd + 0.05)
+        box(LE, -hp, hp, 1.45, 1.52, dd - 0.04, dd + 0.04)
+
+    # 7. Ex mercato coperto addossato al lato di città: due corpi e il passaggio verso il portale
+    def fronte(poly, i):
+        h = _lato(poly, i)
+        n = max(1, int(round(2 * h / 4.4)))
+        box("gal_basolato", -h, h, 0.0, 0.8, 0.0, 0.1)
+        box(W, -h, h, 4.5, 4.75, 0.0, 0.16)
+        for k in range(n + 1):
+            x = -h + 2 * h * k / n
+            box(W, max(-h, x - 0.28), min(h, x + 0.28), 0.8, 8.6, 0.0, 0.14)
+        for k in range(n):
+            x = -h + 2 * h * (k + 0.5) / n
+            _finestra_arco(x, 0.9, 2.9, 1.15, 0.0, W, V)
+            box(W, x - 0.03, x + 0.03, 0.9, 4.05, 0.05, 0.08)
+            box(W, x - 1.15, x + 1.15, 2.87, 2.93, 0.05, 0.08)
+            box(W, x - 1.5, x + 1.5, 5.2, 8.2, 0.0, 0.05)
+            _finestra_arco(x, 5.8, 7.0, 0.62, 0.05, W, V)
+            box(W, x - 0.025, x + 0.025, 5.8, 7.62, 0.1, 0.125)
+
+    sol(True)
+    for poly in (GAL_MERC_N, GAL_MERC_S):
+        _tappo(M, poly, [], 0.0, 8.6)
+        _tappo(W, poly_offset(poly, 0.3), [], 8.6, 9.0)
+        _tappo(M, poly_offset(poly, 0.05), [], 9.0, 9.7)
+    PASS = [GAL_MERC_S[0], GAL_MERC_N[0], GAL_MERC_N[-1], GAL_MERC_S[1]]
+    _tappo(M, PASS, [], 5.0, 8.6)
+    _tappo(W, poly_offset(PASS, 0.3), [], 8.6, 9.0)
+    _tappo(M, poly_offset(PASS, 0.05), [], 9.0, 9.7)
+    sol(False)
+    for i in (0, 1, 2):
+        fronte(GAL_MERC_N, i)
+    for i in (4, 6, 8):
+        fronte(GAL_MERC_S, i)
+    kit.set_frame(GAL_MERC_S[0], GAL_MERC_N[0])        # arco del passaggio sul fronte di città
+    hq = math.dist(GAL_MERC_S[0], GAL_MERC_N[0]) / 2
+    _vano = [(-hq, 5.0), (-hq, 3.0)] + [(hq * math.cos(math.pi * (1 - j / 8)), 3.0 + hq * 0.95 * math.sin(math.pi * (1 - j / 8)))
+                                         for j in range(1, 8)] + [(hq, 3.0), (hq, 5.0)]
+    prism(M, _vano, -0.6, 0.0)
+    arch_band(W, 0.0, 3.0, hq + 0.3, hq * 0.95 + 0.3, 0.3, 0.0, 0.14, n=10)
+    for s in (-1, 1):
+        _arredo("potted_plant_02", 300, s * (hq + 1.2), 0.05, 0.9, 1.3)
+    _lato(B0, 3)
+    for x in (-8.0, 6.0):
+        _arredo("wooden_bench_01" if False else "potted_plant_01", 250, x, 0.05, 2.6, 1.2)
+
+    ob = kit.build("gallipoli_castello")
+    _collisioni_fine("gallipoli_castello_collisioni")
+    _posa_arredi()
+    immagini = _pietre_texture("gallipoli_", 2231, {
+        "gal_carparo": ("conci", 256, 12, 5, 0.07, 0.84, 0.10), "gal_scarpa": ("conci", 256, 12, 5, 0.08, 0.80, 0.13),
+        "gal_cordone": ("conci", 256, 4, 6, 0.05, 0.86, 0.06), "gal_basolato": ("conci", 256, 7, 4, 0.07, 0.84, 0.08),
+        "gal_intonaco": ("rumore", 256, 0.05, 0.012), "gal_mercato": ("rumore", 256, 0.02, 0.004),
+        "gal_erba": ("rumore", 256, 0.12, 0.10)})
+    for nome, img in immagini.items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
 WHAT = {
+    "gallipoli_castello": gallipoli_castello,
     "nardo_piazza": nardo_piazza,
     "soleto_guglia": soleto_guglia,
     "galatina_stazione": galatina_stazione,
