@@ -4248,6 +4248,106 @@ def otranto_cattedrale():
     box(PT, -2.75, 2.75, 23.3, 23.42, -1.56, -0.44)
     lathe("otr_bronzo", 0.0, -1.0, 24.2, [(0.0, 0.34), (0.1, 0.3), (0.45, 0.2), (0.65, 0.13), (0.75, 0.0)], seg=8)
 
+    # 7. Dettagli della facciata: scanalature e capitelli delle colonne, dentelli, formelle, rosone più ricco
+    facciata()
+    for s in (-1, 1):
+        for xc in (2.72, 3.83):
+            for k in range(10):                        # scanalature nei due terzi alti del fusto
+                a = 2 * math.pi * k / 10
+                x, d = s * xc + 0.262 * math.cos(a), 0.58 + 0.262 * math.sin(a)
+                tube(PT, (x, 3.75, d), (x, 6.2, d), 0.036, 0.032, seg=3)
+            lathe(PT, s * xc, 0.58, 3.5, [(0.0, 0.3), (0.06, 0.34), (0.16, 0.34), (0.22, 0.3)], seg=10)   # fascia a ghirlanda
+            for k in range(8):                         # foglie del capitello
+                a = 2 * math.pi * (k + 0.5) / 8
+                ball(PT, s * xc + 0.33 * math.cos(a), 6.62, 0.58 + 0.33 * math.sin(a), 0.085, seg=4)
+                ball(PT, s * xc + 0.29 * math.cos(a + 0.39), 6.45, 0.58 + 0.29 * math.sin(a + 0.39), 0.07, seg=4)
+        for k in range(9):                             # dentelli sotto la cornice
+            x = s * (2.3 + 0.24 * k)
+            box(PT, x - 0.07, x + 0.07, 7.74, 7.9, 0.92, 1.03)
+        kit.disc(PT, s * 3.275, 1.0, 0.3, 1.04, 1.09, seg=8)                 # rosetta sul piedistallo
+        box(PT, *sorted((s * 2.5, s * 4.05)), 7.52, 7.84, 0.92, 0.95)        # specchiatura del fregio
+        prism(PT, [(s * 1.95, 8.9), (s * 2.25, 9.9), (s * 2.0, 10.3), (s * 1.75, 9.6)][::s], 0.3, 0.36)   # ali degli angeli
+        prism(PT, [(s * 1.15, 8.9), (s * 0.95, 9.8), (s * 1.15, 10.15), (s * 1.38, 9.6)][::s], 0.3, 0.36)
+        box(PT, *sorted((s * 1.75, s * 1.9)), 0.18, 6.15, 0.38, 0.44)        # seconda battuta dello stipite
+        arch_band(PT, s * 9.7, 9.6, 1.05, 1.05, 0.12, 0.0, 0.22, n=8)        # cappello delle monofore
+        for sx in (-1, 1):
+            wedge(PT, s * 9.7 + sx * 0.7 - 0.1, s * 9.7 + sx * 0.7 + 0.1, [(0.0, 7.1), (0.2, 7.46), (0.0, 7.46)])
+        box(PT, *sorted((s * 6.42, s * 7.38)), 19.5, 19.6, -0.78, -0.02)     # cimasa dei piedistalli delle statue
+    for i in range(4):                                 # borchie a rosetta sulle formelle della porta
+        for j in range(8):
+            xa = -1.5 + 0.76 * i + (0.06 if i > 1 else 0.0)
+            kit.disc(PT, xa + 0.31, 0.4 + 0.69 * j + 0.28, 0.07, 0.14, 0.17, seg=6)
+    for k in range(15):
+        box(PT, -1.82 + 0.26 * k - 0.07, -1.82 + 0.26 * k + 0.07, 7.9, 8.05, 0.3, 0.44)
+    box(PT, -0.55, 0.55, 18.0, 18.9, 0.0, 0.08)        # lapide sopra il rosone
+    box(C, -0.42, 0.42, 18.12, 18.78, 0.08, 0.1)
+    for k in range(32):                                # perline sulla fascia esterna del rosone e rosette
+        a = 2 * math.pi * k / 32
+        ball(PT, RX + 2.95 * math.cos(a), RZ + 2.95 * math.sin(a), 0.3, 0.06, seg=4)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        am = a + math.pi / 16
+        cx, cz = RX + 1.12 * math.cos(am), RZ + 1.12 * math.sin(am)
+        arch_band(PT, cx, cz, 0.2, 0.2, 0.05, 0.03, 0.15, n=5, t0=am - math.pi / 2, t1=am + math.pi / 2)   # archetti interni
+        kit.disc(PT, RX + 2.14 * math.cos(am), RZ + 2.14 * math.sin(am), 0.07, 0.03, 0.15, seg=6)           # bottone nei trafori
+        ball(PT, RX + 1.82 * math.cos(a), RZ + 1.82 * math.sin(a), 0.2, 0.08, seg=4)                        # capitello del raggio
+    import random
+    rnd = random.Random(7)
+    for _ in range(46):                                # buche pontaie sparse sul paramento
+        x, z = rnd.uniform(-12.8, 12.8), rnd.uniform(1.5, 17.5)
+        if abs(x) < 5.2 and z < 11.5 or math.hypot(x, z - RZ) < 3.5 or z > 10.0 - (abs(x) - HW) * 0.5 and abs(x) > 7.3 \
+                or abs(abs(x) - 9.7) < 1.4 and 6.8 < z < 11.0:
+            continue
+        box(BU, x - 0.07, x + 0.07, z, z + 0.14, -0.02, 0.02)
+
+    # 8. Fianchi: lesene e archetti pensili sotto le gronde (ricostruzione plausibile, i fianchi non si vedono nelle foto)
+    def archetti(h, z0, z1, fd):
+        n = max(1, int(round(2 * h / 0.95)))
+        for k in range(n):
+            x0, x1 = -h + 2 * h * k / n, -h + 2 * h * (k + 1) / n
+            xm, r = (x0 + x1) / 2, (x1 - x0) * 0.33
+            out = [(x0, z0), (xm - r, z0), (xm - r, z0 + 0.2)]
+            out += [(xm + r * math.cos(math.pi * (1 - j / 4)), z0 + 0.2 + r * math.sin(math.pi * (1 - j / 4))) for j in (1, 2, 3)]
+            out += [(xm + r, z0 + 0.2), (xm + r, z0), (x1, z0), (x1, z1), (x0, z1)]
+            prism(PT, out, fd, fd + 0.14)
+
+    for a, b in ((OTR_EN, OTR_FN), (OTR_FS, OTR_ES)):
+        h = kit.set_frame(a, b)
+        archetti(h, Z_AL0 - 0.95, Z_AL0 - 0.25, 0.0)
+        archetti(h, Z_NAV - 0.95, Z_NAV - 0.25, -HN)
+        for k in range(7):
+            x = -h + 0.4 + (2 * h - 0.8) * k / 6
+            box(C, x - 0.4, x + 0.4, 0.7, Z_AL0 - 0.95, 0.0, 0.16)
+            box(C, x - 0.35, x + 0.35, Z_AL1 + 0.3, Z_NAV - 0.95, -HN, -HN + 0.14)
+    h = kit.set_frame(OTR_EN, OTR_FN)                  # porta laterale sul fianco di via Basilica
+    _portone(h - 16.0, 0.9, 3.3, 0.0, True, PT, DO)
+
+    # 9. Torre: porta, feritoie, buche sotto il coronamento, doccioni, croce sulla vela
+    for i in range(4):
+        h = _lato(TW, i)
+        for k in range(7):
+            x = -h + 2 * h * (k + 0.5) / 7
+            box(BU, x - 0.09, x + 0.09, 18.2, 18.4, -0.02, 0.03)
+        for x in (-h + 0.25, h - 0.25):
+            box(PT, x - 0.05, x + 0.05, 19.0, 19.15, 0.0, 0.75)
+        box(BU, -0.12, 0.12, 6.0, 7.0, 0.04, 0.08)
+        box(PT, -0.3, 0.3, 5.85, 6.0, 0.03, 0.12)
+    h = _lato(TW, 3)
+    _portone(0.0, 0.8, 2.9, 0.22, True, PT, DO)
+    h = _lato(TW, 0)
+    box(FE, -0.03, 0.03, 26.5, 27.6, -1.03, -0.97)
+    box(FE, -0.3, 0.3, 27.15, 27.21, -1.03, -0.97)
+
+    # 10. Sagrato: lampioni, panchine e vasi (posizione plausibile)
+    facciata()
+    for x in (-11.5, 11.5):
+        _arredo("street_lamp_01", 340, x, 0.05, 4.0)
+    for x in (-7.0, 7.0):
+        _arredo("painted_wooden_bench", 320, x, 0.05, 0.9)
+    for x in (-5.3, 5.3):
+        _arredo("potted_plant_02", 300, x, 0.05, 1.3, 1.3)
+    _arredo("street_lamp_01", 340, -3.0, 0.05, 16.0)
+
     ob = kit.build("otranto_cattedrale")
     _collisioni_fine("otranto_cattedrale_collisioni")
     _posa_arredi()

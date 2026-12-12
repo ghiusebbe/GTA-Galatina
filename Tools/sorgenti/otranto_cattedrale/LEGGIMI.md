@@ -27,3 +27,9 @@ stimate dalle foto); le monofore dei fianchi (numero e posizione); il fondo senz
 portale e del rosone, resi con forme semplici (lo stemma è uno scudo con una torre, senza i particolari).
 
 Fuori dal modello: l'episcopio attaccato al fianco sud, i palazzi della piazza, la cripta e gli interni (il mosaico).
+
+Dettagli aggiunti dopo. Dalle foto: colonne scanalate con la fascia nel terzo basso, capitelli a foglie, dentelli,
+borchie sulle formelle della porta, cappello sulle monofore, lapide sopra il rosone, buche pontaie sul paramento.
+Plausibili: lesene, archetti pensili e porta laterale dei fianchi (i fianchi non si vedono nelle foto), i giri interni
+dei trafori del rosone, la porta e le feritoie della torre, lampioni, panchine e vasi del sagrato (arredi CC0 di Poly
+Haven).
