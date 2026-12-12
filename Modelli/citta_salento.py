@@ -7,6 +7,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - castro_cattedrale   : Cattedrale dell'Annunziata (Castro) — transetto col rosone, portico, torre dell'orologio, facciata
 - castro_torrione     : Torre Capanne e mura (Castro) — torrione, muri di pietrame, salita, blocchi messapici
 - castro_porto_vecchio: Porto vecchio di Castro Marina — muro con gli archi dei depositi, blocco di tufo, colonna, scalo
+- castro_zinzulusa    : Grotta Zinzulusa (Castro) — volta di roccia a strapiombo con le stalattiti, imbocco, approdo e sentiero
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
 
 Uso:
@@ -2924,6 +2925,112 @@ def castro_porto_vecchio():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---- Castro, Grotta Zinzulusa -------------------------------------------------------
+# Origine = scoglio d'approdo davanti alla volta; la falesia è a ovest (x < 0), il mare a est. Misure stimate dalle foto:
+# volta larga una cinquantina di metri e alta una trentina, a strapiombo, con le stalattiti ("zinzuli") sul bordo.
+kit.COLORS.update({
+    "zin_roccia": (0.80, 0.80, 0.76), "zin_ombra": (0.50, 0.51, 0.47), "zin_buio": (0.05, 0.05, 0.05),
+    "zin_scoglio": (0.52, 0.47, 0.40), "zin_macchia": (0.27, 0.33, 0.19),
+})
+kit.TILE.update({"zin_roccia": 9.0, "zin_ombra": 9.0, "zin_scoglio": 6.0, "zin_macchia": 8.0})
+ZIN_W, ZIN_H, ZIN_FONDO = 34.0, 32.0, -34.0
+
+
+def _zin_x(y, z, rng=None):
+    """profilo della falesia: x della parete alla quota z, più rientrata in basso al centro (la volta a strapiombo)."""
+    u = y / ZIN_W
+    conca = max(0.0, 1.0 - (u / 0.74) ** 2) ** 0.8
+    fondo = 21.0 * max(0.0, 1.0 - (max(z, 0.0) / 27.0) ** 1.7)
+    x = -0.14 * z - fondo * conca + 2.5 * math.sin(u * 7.0) * (z / ZIN_H)
+    return x + (rng.uniform(-0.9, 0.9) if rng else 0.0), fondo * conca
+
+
+def castro_zinzulusa():
+    import random
+    R, O, BU, S = "zin_roccia", "zin_ombra", "zin_buio", "zin_scoglio"
+    GLOB = [0, 0, 1, 0, 0, 1]
+    rng = random.Random(1957)
+    sol = _collisioni_inizio()
+    kit.frame[:] = GLOB
+    # 1. Falesia: una superficie a facce piane, rientrata in basso; in fondo alla volta l'imbocco scuro
+    NY, NZ = 26, 15
+    ys = [-ZIN_W + 2 * ZIN_W * i / NY for i in range(NY + 1)]
+    zs = [-3.0] + [ZIN_H * (j / NZ) ** 0.85 for j in range(1, NZ + 1)]
+    G = [[None] * (NZ + 1) for _ in range(NY + 1)]
+    for i, y in enumerate(ys):
+        for j, z in enumerate(zs):
+            x, prof = _zin_x(y, z, rng if 0 < i < NY and j < NZ else None)
+            G[i][j] = ((x, y + (rng.uniform(-0.5, 0.5) if 0 < i < NY else 0.0), z), prof)
+    for i in range(NY):
+        for j in range(NZ):
+            q = [G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]]
+            prof = sum(p for _, p in q) / 4
+            zm = sum(v[2] for v, _ in q) / 4
+            ym = sum(v[1] for v, _ in q) / 4
+            mat = BU if (prof > 16.5 and zm < 9.0 and -9.0 < ym < 7.0) or (zm < 4.5 and -25.0 < ym < -20.0) else O if prof > 9.0 else R
+            kit.add(mat, [v for v, _ in q], [[0, 1, 2, 3]])
+    top = [G[i][NZ][0] for i in range(NY + 1)]
+    for i in range(NY):                                   # pianoro in cima, con la macchia
+        a, b = top[i], top[i + 1]
+        kit.add("zin_macchia", [a, (ZIN_FONDO, a[1], ZIN_H), (ZIN_FONDO, b[1], ZIN_H), b], [[0, 1, 2, 3]])
+    for i, verso in ((0, 1), (NY, -1)):                   # fianchi
+        for j in range(NZ):
+            a, b = G[i][j][0], G[i][j + 1][0]
+            q = [a, b, (ZIN_FONDO, b[1], b[2]), (ZIN_FONDO, a[1], a[2])]
+            kit.add(R, q if verso > 0 else q[::-1], [[0, 1, 2, 3]])
+    # 2. Scoglio d'approdo a nord, specchio d'acqua che entra sotto la volta a sud
+    slab(S, [(-17.0, 3.0), (-9.0, -3.0), (-1.0, -5.0), (6.0, -3.0), (10.0, 5.0), (8.5, 17.0), (5.0, 29.0), (0.0, 34.0),
+             (-7.0, 34.0), (-9.0, 20.0), (-19.0, 10.0)], -3.0, 1.2)
+    slab(S, [(-21.0, -2.0), (-12.0, -5.0), (-9.0, 4.0), (-19.0, 9.0)], -3.0, 2.0)          # gradone davanti all'imbocco
+    slab(S, [(3.0, -14.0), (7.0, -15.0), (8.0, -10.0), (4.0, -9.0)], -3.0, 0.9)            # scogli affioranti
+    slab(S, [(-4.0, -24.0), (1.0, -26.0), (2.0, -21.0), (-3.0, -20.0)], -3.0, 1.4)
+    sol(False)
+    slab("acqua", [(-22.0, -30.0), (12.0, -32.0), (12.0, -4.0), (5.0, -4.0), (-1.0, -5.5), (-9.0, -3.5), (-13.0, -5.0), (-21.0, -2.5)],
+         -0.2, 0.05)
+    # 3. Sentiero di lastre dal fianco nord all'imbocco, ringhiera di paletti e corda verso il mare, scala che sale a nord
+    sentiero = [(-1.0, 33.5), (1.5, 26.0), (4.0, 16.0), (3.5, 6.0), (-2.0, 1.0), (-9.5, 2.0), (-15.0, 3.5)]
+    for k in range(len(sentiero) - 1):
+        a, b = sentiero[k], sentiero[k + 1]
+        hh = kit.set_frame(a, b)
+        z = 2.0 if k == len(sentiero) - 2 else 1.2
+        box("basolato", -hh - 0.4, hh + 0.4, z, z + 0.08, -0.9, 0.9)
+        if k < 4:                                         # ringhiera sul lato del mare
+            n = max(1, round(hh * 2 / 2.6))
+            for m in range(n + 1):
+                xx = -hh + 2 * hh * m / n
+                box("ferro", xx - 0.04, xx + 0.04, 1.2, 2.2, -1.3, -1.22)
+            box("legno", -hh, hh, 2.05, 2.1, -1.28, -1.24)
+            box("legno", -hh, hh, 1.65, 1.69, -1.28, -1.24)
+    sol(True)
+    kit.frame[:] = GLOB
+    for k in range(12):                                   # scala scavata nel fianco nord, verso la biglietteria in alto
+        slab(S, [(-7.0 - 0.2 * k, 34.0 + 0.5 * k), (0.5 - 0.2 * k, 34.0 + 0.5 * k), (0.5 - 0.2 * k, 34.6 + 0.5 * k),
+                 (-7.0 - 0.2 * k, 34.6 + 0.5 * k)], -3.0, 1.2 + 0.28 * (k + 1))
+    sol(False)
+    box("legno", -11.6, -11.5, 2.0, 3.6, 4.6, 4.7)                                         # cartello all'imbocco
+    box("intonaco_bianco", -12.2, -10.9, 3.0, 3.8, 4.55, 4.6)
+    box("insegna", -12.1, -11.0, 3.1, 3.7, 4.6, 4.62)
+    # 4. Stalattiti che pendono dal bordo e dal soffitto della volta
+    for _ in range(70):
+        y = rng.uniform(-22.0, 22.0)
+        z = rng.uniform(11.0, 26.5)
+        x, prof = _zin_x(y, z)
+        if prof < 2.5:
+            continue
+        lung = rng.uniform(1.2, 3.6)
+        lathe(R if prof < 9.0 else O, x + 0.4, y, z - lung, [(0.0, 0.03), (lung * 0.7, rng.uniform(0.22, 0.4)), (lung + 0.8, 0.75)], seg=5)
+
+    ob = kit.build("castro_zinzulusa")
+    _collisioni_fine("castro_zinzulusa_collisioni")
+    spec = {"zin_roccia": ("rumore", 256, 0.10, 0.06), "zin_ombra": ("rumore", 256, 0.10, 0.06),
+            "zin_scoglio": ("rumore", 256, 0.12, 0.06), "zin_macchia": ("rumore", 256, 0.10, 0.05)}
+    for nome, img in _pietre_texture("castro_zin_", 1957, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
 WHAT = {
     "lecce_santa_croce": lecce_santa_croce,
     "corigliano_castello": corigliano_castello,
@@ -2933,6 +3040,7 @@ WHAT = {
     "castro_cattedrale": castro_cattedrale,
     "castro_torrione": castro_torrione,
     "castro_porto_vecchio": castro_porto_vecchio,
+    "castro_zinzulusa": castro_zinzulusa,
 }
 
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
