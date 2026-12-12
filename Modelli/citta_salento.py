@@ -4060,8 +4060,89 @@ kit.COLORS.update({
     "otr_pietra": (0.80, 0.72, 0.56), "otr_portale": (0.88, 0.82, 0.67), "otr_tetto": (0.66, 0.62, 0.55),
     "otr_buio": (0.09, 0.08, 0.08), "otr_vetro": (0.13, 0.16, 0.20), "otr_ferro": (0.10, 0.10, 0.11),
     "otr_porta": (0.17, 0.14, 0.11), "otr_basolato": (0.70, 0.66, 0.58), "otr_bronzo": (0.25, 0.38, 0.30),
+    "otr_intonaco": (0.93, 0.91, 0.86), "otr_marmo": (0.90, 0.89, 0.87), "otr_rosa": (0.78, 0.60, 0.55),
+    "otr_luce": (0.90, 0.94, 1.0), "otr_colonna": (0.62, 0.62, 0.60), "otr_legno": (0.36, 0.22, 0.13),
+    "otr_teschi": (0.78, 0.72, 0.58), "otr_osso": (0.84, 0.79, 0.66), "otr_oro": (0.83, 0.62, 0.18),
+    "otr_rosso": (0.45, 0.12, 0.08), "otr_crema": (0.90, 0.87, 0.74), "otr_mosaico": (0.80, 0.74, 0.62),
+    "otr_soffitto": (0.80, 0.62, 0.22),
 })
-kit.TILE.update({"otr_pietra": 3.0, "otr_portale": 2.6, "otr_tetto": 4.0, "otr_basolato": 4.0})
+kit.TILE.update({"otr_pietra": 3.0, "otr_portale": 2.6, "otr_tetto": 4.0, "otr_basolato": 4.0, "otr_intonaco": 5.0,
+                 "otr_marmo": 4.0, "otr_teschi": 1.4, "otr_mosaico": 3.2, "otr_soffitto": 1.7})
+
+
+def _otr_texture(nome, file, tipo):
+    """texture generate per l'interno: "teschi" (ammasso di teschi e ossa), "mosaico" (tessere con medaglioni e figure
+    stilizzate), "cassettoni" (ottagoni dorati su fondo scuro). Tutte ripetibili."""
+    import numpy as np
+    n = 256
+    rng = np.random.default_rng(1480)
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    col = np.array(kit.COLORS[nome])
+
+    def dist(cx, cy, ax=1.0, ay=1.0):
+        dx, dy = np.abs(xx - cx % n), np.abs(yy - cy % n)
+        return np.hypot(np.minimum(dx, n - dx) / ax, np.minimum(dy, n - dy) / ay)
+
+    if tipo == "teschi":
+        t = np.ones((n, n, 3)) * np.array([0.09, 0.08, 0.07])
+        for _ in range(70):                            # ossa lunghe di traverso, sotto ai teschi
+            cx, cy, a = rng.uniform(0, n), rng.uniform(0, n), rng.uniform(0, np.pi)
+            for k in np.linspace(-9, 9, 19):
+                m = dist(cx + k * np.cos(a), cy + k * np.sin(a)) < (2.6 if abs(k) < 8 else 3.6)
+                t[m] = col * 0.62
+        for i in range(8):
+            for j in range(8):
+                cx, cy = i * 32 + 16 + rng.uniform(-5, 5) + (j % 2) * 16, j * 32 + 16 + rng.uniform(-5, 5)
+                sh = rng.uniform(0.75, 1.05)
+                t[dist(cx, cy - 6, 0.75, 0.9) < 9] = col * sh * 0.9                  # mascella (sotto, y cresce in su)
+                cr = dist(cx, cy + 3, 1.0, 1.08)
+                t[cr < 12] = col * sh
+                t[(cr < 12) & (cr > 9.5)] = col * sh * 0.8
+                for sx in (-1, 1):
+                    t[dist(cx + sx * 4.6, cy + 1.5, 1.0, 1.1) < 3.3] = (0.05, 0.04, 0.04)   # orbite
+                t[dist(cx, cy - 4.5, 0.6, 1.0) < 2.2] = (0.07, 0.06, 0.05)                  # naso
+                for k in (-4, -2, 0, 2, 4):
+                    t[dist(cx + k, cy - 9.5, 0.3, 1.0) < 1.6] = col * sh * 0.55             # denti
+        t *= (1 + rng.uniform(-0.06, 0.06, (n, n)))[..., None]
+    elif tipo == "mosaico":
+        t = np.ones((n, n, 3)) * col * (1 + rng.uniform(-0.07, 0.07, (n // 4, n // 4)).repeat(4, 0).repeat(4, 1))[..., None]
+        scuro, rosso, verde = np.array([0.22, 0.20, 0.19]), np.array([0.55, 0.27, 0.20]), np.array([0.33, 0.40, 0.30])
+        for cx, cy, fig in ((64, 64, 0), (192, 64, 1), (64, 192, 1), (192, 192, 0)):
+            r = dist(cx, cy)
+            t[(r < 56) & (r > 51)] = scuro
+            t[(r < 49) & (r > 47)] = rosso
+            t[dist(cx - 4, cy, 1.9, 1.0) < 13] = rosso if fig else verde             # corpo dell'animale
+            t[dist(cx + 22, cy + 12) < 8] = rosso if fig else verde                  # testa
+            for k in (-22, -12, 6, 16):
+                t[dist(cx + k, cy - 20, 0.35, 1.3) < 8] = scuro                      # zampe
+            t[dist(cx - 32, cy + 10, 1.6, 0.4) < 7] = scuro                          # coda
+            t[dist(cx + 25, cy + 13) < 2] = scuro                                    # occhio
+        for cx, cy in ((0, 0), (128, 0), (0, 128), (128, 128)):
+            t[dist(cx, cy, 1.0, 2.2) < 6] = verde
+            t[dist(cx, cy, 2.2, 1.0) < 6] = verde
+        t[(xx % 4 < 1) | (yy % 4 < 1)] *= 0.86                                       # fughe delle tessere
+    else:
+        t = np.ones((n, n, 3)) * np.array([0.10, 0.13, 0.22])
+        for cx, cy in ((64, 64), (192, 64), (64, 192), (192, 192)):
+            o = np.maximum(np.maximum(np.abs(xx - cx), np.abs(yy - cy)), (np.abs(xx - cx) + np.abs(yy - cy)) * 0.7071)
+            t[(o < 58) & (o > 44)] = col
+            t[(o < 46) & (o > 43)] = col * 0.6
+            t[(o < 60) & (o >= 58)] = col * 0.6
+            r = dist(cx, cy)
+            t[r < 20] = (0.93, 0.90, 0.82)
+            t[r < 9] = col
+            ang = np.arctan2(yy - cy, xx - cx)
+            t[(r < 30) & (r > 20) & (np.cos(ang * 8) > 0.3)] = (0.93, 0.90, 0.82)
+        for cx, cy in ((0, 0), (128, 0), (0, 128), (128, 128), (128, 64), (64, 128), (0, 64), (64, 0)):
+            t[dist(cx, cy) < 7] = col
+    if nome in bpy.data.images:
+        bpy.data.images.remove(bpy.data.images[nome])
+    img = bpy.data.images.new(nome, n, n)
+    img.pixels[:] = np.concatenate([np.clip(t, 0, 1), np.ones((n, n, 1))], axis=2).astype(np.float32).ravel()
+    img.filepath_raw = os.path.join(kit.HERE, "textures", file)
+    img.file_format = "PNG"
+    img.save()
+    return img
 
 
 def otranto_cattedrale():
@@ -4091,15 +4172,39 @@ def otranto_cattedrale():
     _tappo("otr_basolato", OTR_PIAZZA, [], -0.05, 0.05)
 
     # 2. Corpo a tre navate, tetti a falde, muro di facciata più alto dei tetti
+    IN, MA, LU, LE, MO = "otr_intonaco", "otr_marmo", "otr_luce", "otr_legno", "otr_mosaico"
+    D_IN, D_FO, ZP = -0.9, -51.0, 0.18                 # filo interno della facciata e del fondo, quota del pavimento
+    PROF = [(-HW, 0.0), (HW, 0.0), (HW, Z_AL0), (HN, Z_AL1), (HN, Z_NAV), (0.0, Z_COL), (-HN, Z_NAV), (-HN, Z_AL1), (-HW, Z_AL0)]
+
+    def rif(xa, da, xb, db):
+        """riferimento lungo un tratto dato nelle coordinate della facciata; il davanti (d > 0) è a sinistra andando."""
+        facciata()
+        return kit.set_frame(kit.P(xa, 0, da)[:2], kit.P(xb, 0, db)[:2])
+
+    # guscio: muri dei fianchi, testata di fondo piena, muri alti della navata, pavimento e soffitto
+    for a, b in ((OTR_EN, OTR_FN), (OTR_FS, OTR_ES)):
+        h = kit.set_frame(a, b)
+        box(C, -h, h, 0.0, Z_AL0, -0.85, 0.0)
+        box(IN, -h, h, 0.0, Z_AL0, -0.9, -0.85)
     facciata()
-    estruso(C, [(-HW, 0.0), (HW, 0.0), (HW, Z_AL0), (HN, Z_AL1), (HN, Z_NAV), (0.0, Z_COL), (-HN, Z_NAV), (-HN, Z_AL1),
-                (-HW, Z_AL0)], -0.9)
+    estruso(C, PROF, D_FO)
+    prism(IN, PROF, D_FO, D_FO + 0.05)
+    box(MO, -HW + 0.9, HW - 0.9, 0.0, ZP, D_FO, D_IN)
+    box(MO, -1.6, 1.6, 0.0, ZP, D_IN, 0.0)
+    box("otr_soffitto", -HN + 0.8, HN - 0.8, 17.45, 17.6, D_FO, D_IN)
+    for s in (-1, 1):
+        box(IN, *sorted((s * (HN - 0.8), s * (HN - 0.05))), 8.6, Z_NAV, D_FO, D_IN)
+        box(IN, *sorted((s * (HN - 0.05), s * HN)), 8.6, Z_AL1 + 0.1, D_FO, D_IN)
+        box(C, *sorted((s * (HN - 0.05), s * HN)), Z_AL1 + 0.1, Z_NAV, D_FO, D_IN)
+        box(IN, *sorted((s * (HN - 0.8), s * HN)), ZP, 8.6, D_FO, -38.5)
+    prism(IN, [(-HW, 0.0), (-1.6, 0.0), (-1.6, 6.0), (1.6, 6.0), (1.6, 0.0)] + PROF[1:], -0.95, -0.9)
+    facciata()
     for s in (-1, 1):
         estruso(TE, [(s * HW, Z_AL0), (s * (HW + 0.25), Z_AL0 + 0.02), (s * (HW + 0.25), Z_AL0 + 0.17), (s * HN, Z_AL1 + 0.15),
                      (s * HN, Z_AL1)][::s], -0.9)
         estruso(TE, [(s * HN, Z_NAV), (s * (HN + 0.25), Z_NAV + 0.02), (s * (HN + 0.25), Z_NAV + 0.17), (0.0, Z_COL + 0.15),
                      (0.0, Z_COL)][::s], -0.9)
-    FAC = [(-HW, 0.0), (HW, 0.0), (HW, 10.7), (7.5, 14.0), (7.5, 18.9), (6.2, 18.9), (0.0, 21.2), (-6.2, 18.9), (-7.5, 18.9),
+    FAC = [(-HW, 0.0), (-1.6, 0.0), (-1.6, 6.0), (1.6, 6.0), (1.6, 0.0), (HW, 0.0), (HW, 10.7), (7.5, 14.0), (7.5, 18.9), (6.2, 18.9), (0.0, 21.2), (-6.2, 18.9), (-7.5, 18.9),
            (-7.5, 14.0), (-HW, 10.7)]
     prism(C, FAC, -0.9, 0.0)
     sol(False)
@@ -4111,7 +4216,8 @@ def otranto_cattedrale():
         box(PT, *sorted((s * 6.5, s * 7.3)), 18.9, 19.5, -0.7, -0.1)      # piedistalli e statue sulle spalle
         kit.statue(s * 6.9, 19.5, -0.4, 1.5)
         monofora(s * 9.7, 7.6, 9.6, 0.62)
-    box(C, -HW, HW, 0.0, 0.7, 0.0, 0.1)
+    box(C, -HW, -2.15, 0.0, 0.7, 0.0, 0.1)
+    box(C, 2.15, HW, 0.0, 0.7, 0.0, 0.1)
     box(PT, -0.3, 0.3, 21.2, 21.6, -0.6, -0.1)         # croce di ferro sul colmo
     box(FE, -0.04, 0.04, 21.6, 23.3, -0.39, -0.31)
     box(FE, -0.45, 0.45, 22.6, 22.68, -0.39, -0.31)
@@ -4185,12 +4291,12 @@ def otranto_cattedrale():
     box(PT, -0.7, 0.7, 10.4, 10.62, 0.3, 0.6)                              # corona
     for k in range(5):
         ball(PT, -0.56 + 0.28 * k, 10.72, 0.45, 0.1, seg=5)
-    box(DO, -1.6, 1.6, 0.18, 6.0, 0.02, 0.1)
-    box(BU, -0.015, 0.015, 0.18, 6.0, 0.1, 0.11)
-    for i in range(4):                                 # formelle della porta
-        for j in range(8):
-            xa = -1.5 + 0.76 * i + (0.06 if i > 1 else 0.0)
-            box(DO, xa, xa + 0.62, 0.4 + 0.69 * j, 0.4 + 0.69 * j + 0.56, 0.1, 0.14)
+    for s in (-1, 1):                                  # porta aperta: le due ante girate verso l'interno, a formelle
+        box(DO, *sorted((s * 1.5, s * 1.6)), 0.18, 6.0, -2.5, -0.9)
+        for i in range(2):
+            for j in range(8):
+                da = -2.42 + 0.78 * i
+                box(DO, *sorted((s * 1.46, s * 1.5)), 0.4 + 0.69 * j, 0.96 + 0.69 * j, da, da + 0.64)
 
     # 5. Fianchi: monofore delle navatelle e della navata centrale
     for a, b in ((OTR_EN, OTR_FN), (OTR_FS, OTR_ES)):
@@ -4273,10 +4379,6 @@ def otranto_cattedrale():
         for sx in (-1, 1):
             wedge(PT, s * 9.7 + sx * 0.7 - 0.1, s * 9.7 + sx * 0.7 + 0.1, [(0.0, 7.1), (0.2, 7.46), (0.0, 7.46)])
         box(PT, *sorted((s * 6.42, s * 7.38)), 19.5, 19.6, -0.78, -0.02)     # cimasa dei piedistalli delle statue
-    for i in range(4):                                 # borchie a rosetta sulle formelle della porta
-        for j in range(8):
-            xa = -1.5 + 0.76 * i + (0.06 if i > 1 else 0.0)
-            kit.disc(PT, xa + 0.31, 0.4 + 0.69 * j + 0.28, 0.07, 0.14, 0.17, seg=6)
     for k in range(15):
         box(PT, -1.82 + 0.26 * k - 0.07, -1.82 + 0.26 * k + 0.07, 7.9, 8.05, 0.3, 0.44)
     box(PT, -0.55, 0.55, 18.0, 18.9, 0.0, 0.08)        # lapide sopra il rosone
@@ -4348,12 +4450,163 @@ def otranto_cattedrale():
         _arredo("potted_plant_02", 300, x, 0.05, 1.3, 1.3)
     _arredo("street_lamp_01", 340, -3.0, 0.05, 16.0)
 
+    # 11. Interno: finestre viste da dentro, arcate su colonne, arco trionfale, presbiterio, banchi
+    OS, OR, RO2, CRM, TS = "otr_osso", "otr_oro", "otr_rosso", "otr_crema", "otr_teschi"
+    for a, b in ((OTR_EN, OTR_FN), (OTR_FS, OTR_ES)):
+        h = kit.set_frame(a, b)
+        for k in range(6):
+            x = -h + 5.0 + (2 * h - 10.0) * k / 5
+            box(LU, x - 0.5, x + 0.5, 6.2, 8.0, -0.93, -0.9)
+            half_disc(LU, x, 8.0, 0.5, -0.93, -0.9, seg=8)
+    facciata()
+    kit.disc(LU, 0.0, 14.3, 2.45, -0.98, -0.95, seg=24)
+    arch_band(IN, 0.0, 14.3, 2.75, 2.75, 0.3, -1.05, -0.95, n=24, t0=0.0, t1=2 * math.pi)
+    for k in range(8):
+        a = math.pi * k / 8
+        prism(IN, [(-2.45 * math.cos(a) - 0.04 * math.sin(a), 14.3 - 2.45 * math.sin(a) + 0.04 * math.cos(a)),
+                   (-2.45 * math.cos(a) + 0.04 * math.sin(a), 14.3 - 2.45 * math.sin(a) - 0.04 * math.cos(a)),
+                   (2.45 * math.cos(a) + 0.04 * math.sin(a), 14.3 + 2.45 * math.sin(a) - 0.04 * math.cos(a)),
+                   (2.45 * math.cos(a) - 0.04 * math.sin(a), 14.3 + 2.45 * math.sin(a) + 0.04 * math.cos(a))], -1.0, -0.98)
+    for s in (-1, 1):
+        for k in range(6):
+            dd = -5.0 - 8.2 * k
+            box(LU, *sorted((s * (HN - 0.83), s * (HN - 0.8))), 15.0, 16.6, dd - 0.45, dd + 0.45)
+        box(LU, *sorted((s * 9.08, s * 10.32)), 7.6, 10.2, -0.98, -0.95)
+    NB, ZS = 8, 6.3
+    for s in (-1, 1):
+        h = rif(s * (HN - 0.4), D_IN, s * (HN - 0.4), -38.5)
+        bay = 2 * h / NB
+        sol(True)
+        for k in range(NB):
+            x0, x1 = -h + bay * k, -h + bay * (k + 1)
+            xm, r = (x0 + x1) / 2, bay / 2 - 0.45
+            out = [(x0, ZS), (xm - r, ZS)] + [(xm - r * math.cos(math.pi * j / 8), ZS + r * math.sin(math.pi * j / 8)) for j in range(1, 8)]
+            prism(IN, out + [(xm + r, ZS), (x1, ZS), (x1, 8.6), (x0, 8.6)], -0.4, 0.4)
+            if k:
+                lathe("otr_colonna", x0, 0.0, ZP, [(0.0, 0.48), (0.22, 0.48), (0.32, 0.36), (4.7, 0.31), (4.8, 0.38), (5.3, 0.52),
+                                                   (5.42, 0.55)], seg=10)
+                box(IN, x0 - 0.5, x0 + 0.5, ZP + 5.42, ZS, -0.45, 0.45)
+        box(IN, -h, -h + 0.45, ZP, ZS, -0.4, 0.4)
+        box(IN, h - 0.45, h, ZP, ZS, -0.4, 0.4)
+        sol(False)
+        for k in range(1, NB):                         # foglie dei capitelli
+            x0 = -h + bay * k
+            for j in range(8):
+                a = 2 * math.pi * j / 8
+                ball(IN, x0 + 0.47 * math.cos(a), ZP + 5.15, 0.47 * math.sin(a), 0.1, seg=4)
+    facciata()
+    sol(True)
+    AT = [(-HN + 0.8, ZP), (-5.0, ZP), (-5.0, 9.5)] + [(-5.0 * math.cos(math.pi * j / 12), 9.5 + 5.0 * math.sin(math.pi * j / 12)) for j in range(1, 12)]
+    prism(IN, AT + [(5.0, 9.5), (5.0, ZP), (HN - 0.8, ZP), (HN - 0.8, 17.45), (-HN + 0.8, 17.45)], -39.0, -38.2)
+    box(MA, -5.0, 5.0, ZP, ZP + 0.2, -40.0, -39.0)     # gradini e piano del presbiterio
+    box(MA, -5.0, 5.0, ZP, ZP + 0.4, -40.6, -40.0)
+    box(MA, -HN + 0.8, HN - 0.8, ZP, ZP + 0.6, D_FO, -40.6)
+    box(MA, -1.5, 1.5, ZP + 0.6, ZP + 1.65, -46.0, -45.0)                # altare
+    sol(False)
+    box(MA, -1.7, 1.7, ZP + 1.65, ZP + 1.75, -46.1, -44.9)
+    box("otr_rosa", -1.2, 1.2, ZP + 0.8, ZP + 1.5, -45.0, -44.97)
+    box(LE, -0.05, 0.05, ZP + 1.75, ZP + 3.3, -45.55, -45.45)            # crocifisso
+    box(LE, -0.45, 0.45, ZP + 2.75, ZP + 2.85, -45.55, -45.45)
+    box(IN, -3.2, 3.2, ZP + 0.6, 5.5, D_FO + 0.05, D_FO + 0.09)          # nicchia dell'abside (accennata) e finestra
+    half_disc(IN, 0.0, 5.5, 3.2, D_FO + 0.05, D_FO + 0.09, seg=12)
+    arch_band(MA, 0.0, 5.5, 3.5, 3.5, 0.3, D_FO + 0.05, D_FO + 0.2, n=12)
+    box(LU, -0.5, 0.5, 10.5, 12.3, D_FO + 0.05, D_FO + 0.08)
+    half_disc(LU, 0.0, 12.3, 0.5, D_FO + 0.05, D_FO + 0.08, seg=8)
+    for k in range(9):                                 # banchi
+        dd = -6.0 - 3.3 * k
+        for s in (-1, 1):
+            sol(True)
+            box(LE, *sorted((s * 0.9, s * 5.1)), ZP + 0.4, ZP + 0.46, dd - 0.2, dd + 0.2)
+            box(LE, *sorted((s * 0.9, s * 5.1)), ZP + 0.3, ZP + 0.95, dd + 0.2, dd + 0.25)
+            sol(False)
+            for xe in (0.9, 3.0, 5.06):
+                box(LE, *sorted((s * xe, s * (xe + 0.05))), ZP, ZP + 0.95, dd - 0.22, dd + 0.25)
+            box(LE, *sorted((s * 0.9, s * 5.1)), ZP + 0.12, ZP + 0.17, dd - 0.75, dd - 0.6)   # inginocchiatoio
+
+    # 12. Cappella dei Martiri in fondo alla navatella destra: marmi, teche con i teschi e le ossa, altare con la Madonna
+    CX0, CX1, CD = HN, HW - 0.9, -44.4
+    CM, CR = (CX0 + CX1) / 2, 2.0
+    sol(True)
+    AC = [(CX0, ZP), (CM - CR, ZP), (CM - CR, 4.5)] + [(CM - CR * math.cos(math.pi * j / 8), 4.5 + CR * math.sin(math.pi * j / 8)) for j in range(1, 8)]
+    prism(MA, AC + [(CM + CR, 4.5), (CM + CR, ZP), (CX1, ZP), (CX1, 10.6), (CX0, 13.7)], CD, CD + 0.4)
+    sol(False)
+    arch_band("otr_rosa", CM, 4.5, CR + 0.3, CR + 0.3, 0.3, CD + 0.4, CD + 0.48, n=8)
+    box(MA, CX0, CX1, ZP, 8.2, D_FO + 0.05, D_FO + 0.1)                   # rivestimento di marmo
+    box(MA, CX0, CX0 + 0.06, ZP, 8.2, D_FO, CD)
+    box(MA, CX1 - 0.06, CX1, ZP, 8.2, D_FO, CD)
+    box("otr_rosa", CX0 + 0.06, CX1 - 0.06, 6.7, 7.5, D_FO + 0.1, D_FO + 0.13)
+    box(MA, CX0 + 0.06, CX1 - 0.06, 6.2, 6.5, D_FO + 0.1, D_FO + 0.32)
+    box(MA, CX0 + 0.06, CX1 - 0.06, 1.2, 1.4, D_FO + 0.1, D_FO + 0.25)
+
+    def teschio(x, z, d):
+        ball(OS, x, z + 0.1, d, 0.1, seg=5)
+        box(OS, x - 0.06, x + 0.06, z - 0.02, z + 0.06, d - 0.02, d + 0.085)
+        for sx in (-0.042, 0.042):
+            box(BU, x + sx - 0.024, x + sx + 0.024, z + 0.075, z + 0.125, d + 0.07, d + 0.098)
+        box(BU, x - 0.012, x + 0.012, z + 0.03, z + 0.065, d + 0.08, d + 0.092)
+
+    def teca(xc, w, fd, ante=False):
+        """teca a muro: cornice rossa, fondo fitto di teschi e ossa, quattro file di teschi veri davanti."""
+        z0, z1 = 1.6, 5.4
+        box(TS, xc - w / 2, xc + w / 2, z0, z1, fd, fd + 0.04)
+        for xa, xb in ((xc - w / 2 - 0.1, xc - w / 2), (xc + w / 2, xc + w / 2 + 0.1)):
+            box(RO2, xa, xb, z0 - 0.1, z1 + 0.1, fd, fd + 0.34)
+        box(RO2, xc - w / 2, xc + w / 2, z0 - 0.1, z0, fd, fd + 0.34)
+        box(RO2, xc - w / 2, xc + w / 2, z1, z1 + 0.1, fd, fd + 0.34)
+        n = max(2, int(w / 0.27))
+        for j in range(4):
+            if j:
+                box(RO2, xc - w / 2, xc + w / 2, z0 + 0.36 * j - 0.02, z0 + 0.36 * j + 0.01, fd + 0.04, fd + 0.3)
+            for i in range(n):
+                x = xc - w / 2 + w * (i + 0.5) / n + (0.03 if j % 2 else -0.03)
+                teschio(x, z0 + 0.36 * j + 0.03, fd + 0.17)
+            for i in range(n - 1):                     # ossa incrociate tra i teschi
+                x = xc - w / 2 + w * (i + 1.0) / n
+                tube(OS, (x - 0.1, z0 + 0.36 * j + 0.05, fd + 0.1), (x + 0.1, z0 + 0.36 * j + 0.25, fd + 0.1), 0.02, seg=3)
+        if ante:
+            for sgn in (-1, 1):
+                xa = xc + sgn * (w / 2 + 0.1)
+                box(CRM, *sorted((xa, xa + sgn * w * 0.5)), z0 - 0.1, z1 + 0.1, fd + 0.02, fd + 0.07)
+
+    FDT = D_FO + 0.1
+    teca(CM, 1.5, FDT)
+    teca(CM - 2.0, 1.2, FDT)
+    teca(CM + 2.0, 1.2, FDT)
+    rif(CX0 + 0.06, CD - 1.6, CX0 + 0.06, D_FO + 0.8)
+    teca(0.0, 1.5, 0.0, ante=True)
+    rif(CX1 - 0.06, D_FO + 0.8, CX1 - 0.06, CD - 1.6)
+    teca(0.0, 1.5, 0.0, ante=True)
+    facciata()
+    sol(True)
+    box(MA, CM - 1.35, CM + 1.35, ZP, 1.3, FDT + 0.75, FDT + 1.55)        # altare
+    sol(False)
+    box(MA, CM - 1.5, CM + 1.5, 1.3, 1.4, FDT + 0.7, FDT + 1.6)
+    for xa in (-0.85, 0.0, 0.85):
+        box("otr_rosa", CM + xa - 0.35, CM + xa + 0.35, 0.4, 1.15, FDT + 1.55, FDT + 1.58)
+    box(MA, CM - 0.3, CM + 0.3, 1.4, 1.9, FDT + 0.75, FDT + 1.2)
+    _statuetta(CM, 1.9, FDT + 0.97, 1.15, OR)                             # Madonna dorata
+    ball(OR, CM, 3.02, FDT + 0.97, 0.12, seg=6)
+    for xa in (-1.2, -0.85, -0.5, 0.5, 0.85, 1.2):                        # candelieri
+        lathe(OR, CM + xa, FDT + 1.0, 1.4, [(0.0, 0.1), (0.05, 0.1), (0.1, 0.03), (0.45, 0.05), (0.5, 0.025), (0.8, 0.03), (0.85, 0.07)], seg=6)
+        tube(MA, (CM + xa, 2.25, FDT + 1.0), (CM + xa, 2.25 + 0.55 + 0.2 * abs(xa), FDT + 1.0), 0.018, seg=4)
+    kit.disc(OR, CM, 6.0, 0.45, FDT, FDT + 0.12, seg=10)                  # stemma dorato sopra la teca di mezzo
+    for a in range(0, 360, 45):
+        ball(OR, CM + 0.55 * math.cos(math.radians(a)), 6.0 + 0.55 * math.sin(math.radians(a)), FDT + 0.08, 0.1, seg=4)
+    prism(OR, [(CM - 0.3, 6.5), (CM - 0.15, 6.8), (CM, 6.6), (CM + 0.15, 6.8), (CM + 0.3, 6.5)], FDT, FDT + 0.1)
+    for sgn in (-1, 1):                                # vasi di fiori ai lati dell'altare
+        lathe(MA, CM + sgn * 1.75, FDT + 1.1, ZP, [(0.0, 0.14), (0.35, 0.2), (0.4, 0.16)], seg=6)
+        ball("otr_rosso", CM + sgn * 1.75, ZP + 0.6, FDT + 1.1, 0.2, seg=5)
+
     ob = kit.build("otranto_cattedrale")
     _collisioni_fine("otranto_cattedrale_collisioni")
     _posa_arredi()
     immagini = _pietre_texture("otranto_", 1163, {
         "otr_pietra": ("conci", 256, 12, 5, 0.07, 0.86, 0.05), "otr_portale": ("conci", 256, 6, 2, 0.03, 0.93, 0.05),
-        "otr_tetto": ("conci", 256, 8, 4, 0.05, 0.86, 0.08), "otr_basolato": ("conci", 256, 7, 4, 0.07, 0.84, 0.08)})
+        "otr_tetto": ("conci", 256, 8, 4, 0.05, 0.86, 0.08), "otr_basolato": ("conci", 256, 7, 4, 0.07, 0.84, 0.08),
+        "otr_intonaco": ("rumore", 256, 0.02, 0.003), "otr_marmo": ("rumore", 256, 0.05, 0.01)})
+    immagini["otr_teschi"] = _otr_texture("otr_teschi", "otranto_teschi.png", "teschi")
+    immagini["otr_mosaico"] = _otr_texture("otr_mosaico", "otranto_mosaico.png", "mosaico")
+    immagini["otr_soffitto"] = _otr_texture("otr_soffitto", "otranto_soffitto.png", "cassettoni")
     for nome, img in immagini.items():
         m = ob.data.materials[ob.data.materials.find(nome)]
         nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
