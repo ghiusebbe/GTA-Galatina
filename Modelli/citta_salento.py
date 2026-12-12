@@ -3578,7 +3578,8 @@ kit.COLORS.update({
     "gal_intonaco": (0.88, 0.79, 0.60), "gal_mercato": (0.92, 0.86, 0.69), "gal_bianco": (0.95, 0.94, 0.90),
     "gal_buio": (0.10, 0.09, 0.08), "gal_vetro": (0.16, 0.20, 0.24), "gal_legno": (0.33, 0.22, 0.13),
     "gal_erba": (0.36, 0.42, 0.22), "gal_ferro": (0.10, 0.10, 0.11), "gal_basolato": (0.72, 0.68, 0.60),
-    "gal_persiana": (0.16, 0.38, 0.42), "gal_verde": (0.0, 0.45, 0.25), "gal_rosso": (0.78, 0.10, 0.13),
+    "gal_persiana": (0.16, 0.38, 0.42), "gal_cappero": (0.21, 0.31, 0.14), "gal_rete": (0.15, 0.30, 0.55),
+    "gal_scoglio": (0.45, 0.43, 0.40), "gal_riccio": (0.13, 0.11, 0.15), "gal_azzurro": (0.20, 0.45, 0.70), "gal_verde": (0.0, 0.45, 0.25), "gal_rosso": (0.78, 0.10, 0.13),
 })
 kit.TILE.update({"gal_carparo": 3.2, "gal_scarpa": 3.2, "gal_cordone": 2.0, "gal_intonaco": 5.0, "gal_mercato": 5.0,
                  "gal_erba": 6.0, "gal_basolato": 4.0})
@@ -3829,12 +3830,28 @@ def gallipoli_castello():
             box(W, max(-h, x - 0.28), min(h, x + 0.28), 0.8, 8.6, 0.0, 0.14)
         for k in range(n):
             x = -h + 2 * h * (k + 0.5) / n
-            _finestra_arco(x, 0.9, 2.9, 1.15, 0.0, W, V)
-            box(W, x - 0.03, x + 0.03, 0.9, 4.05, 0.05, 0.08)
+            porta = k % 4 == 1
+            _finestra_arco(x, 0.0 if porta else 0.9, 2.9, 1.15, 0.0, W, LE if porta else V)
+            if porta:
+                for sx in (-0.58, 0.58):
+                    box(LE, x + sx - 0.4, x + sx + 0.4, 0.3, 2.6, 0.05, 0.09)
+            box(W if not porta else BU, x - 0.03, x + 0.03, 0.9, 4.05, 0.05, 0.08)
             box(W, x - 1.15, x + 1.15, 2.87, 2.93, 0.05, 0.08)
             box(W, x - 1.5, x + 1.5, 5.2, 8.2, 0.0, 0.05)
             _finestra_arco(x, 5.8, 7.0, 0.62, 0.05, W, V)
             box(W, x - 0.025, x + 0.025, 5.8, 7.62, 0.1, 0.125)
+            box(W, x - 0.9, x + 0.9, 5.55, 5.7, 0.05, 0.2)                # davanzale
+            wedge(W, x - 0.16, x + 0.16, [(0.0, 3.95), (0.2, 4.2), (0.2, 4.5), (0.0, 4.5)])   # chiave dell'arcone
+        for k in range(n + 1):
+            x = -h + 2 * h * k / n
+            box(W, max(-h, x - 0.34), min(h, x + 0.34), 8.2, 8.4, 0.0, 0.2)   # capitello della lesena
+            if k % 2 == 1 and k < n:
+                tube(FE, (x, 3.9, 0.14), (x, 4.1, 0.6), 0.02, seg=4)
+                ball(W, x, 3.95, 0.6, 0.17, seg=6)
+        nd = max(1, int(2 * h / 0.7))
+        for k in range(nd):
+            x = -h + 2 * h * (k + 0.5) / nd
+            box(W, x - 0.14, x + 0.14, 8.42, 8.6, 0.0, 0.2)
 
     sol(True)
     for poly in (GAL_MERC_N, GAL_MERC_S):
@@ -3860,7 +3877,158 @@ def gallipoli_castello():
         _arredo("potted_plant_02", 300, s * (hq + 1.2), 0.05, 0.9, 1.3)
     _lato(B0, 3)
     for x in (-8.0, 6.0):
-        _arredo("wooden_bench_01" if False else "potted_plant_01", 250, x, 0.05, 2.6, 1.2)
+        _arredo("potted_plant_01", 250, x, 0.05, 2.6, 1.2)
+
+    # 8. Piede sott'acqua (il mare del gioco sta a -0,6 m): scarpa che scende al fondale, muro di sponda della banchina
+    sol(True)
+    _anello(S, B0, 0.5, 0.0, -3.6, 0.0, dentro=-3.2)
+    _anello(S, TP, 0.5, 0.0, -3.6, 0.0, dentro=-3.0)
+    _anello(S, RV, 0.5, 0.0, -3.6, 0.0, dentro=-3.0)
+    mondo()
+    for cx, cy in (GAL_TNE, GAL_TNW):
+        lathe(S, cx, -cy, 0.0, [(-3.6, RT + 0.5), (0.0, RT)], seg=32)
+    _tappo("gal_basolato", [(-39.0, -51.0), (-27.5, -62.5), (28.5, -46.0), (27.5, -39.1), (17.6, -28.7), (-6.6, -37.5),
+                            (-13.2, -44.3), (-16.5, -47.5), (-35.3, -52.5)], [], -3.6, -0.06)
+    sol(False)
+
+    # 9. Capperi e cespugli sulle scarpe e in cima, buche pontaie, doccioni
+    import random
+    rnd = random.Random(40)
+    CA = "gal_cappero"
+
+    def cespugli(poly, lati, n, zc, off, zmax):
+        for _ in range(n):
+            h = _lato(poly, rnd.choice(lati))
+            x, z, r = rnd.uniform(-h * 0.9, h * 0.9), rnd.uniform(0.8, zmax), rnd.uniform(0.25, 0.5)
+            if in_torre(kit.P(x, 0, 0)[:2]):
+                continue
+            d = -off * min(1.0, z / zc)
+            ball(CA, x, z, d + r * 0.3, r, seg=5)
+            ball(CA, x + r * 0.7, z - r * 0.35, d + r * 0.2, r * 0.7, seg=5)
+
+    def macchia(poly, n, z, r0, r1):
+        xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+        mondo()
+        k = 0
+        while k < n:
+            x, y = rnd.uniform(min(xs), max(xs)), rnd.uniform(min(ys), max(ys))
+            if _dentro(poly, (x, y)):
+                r = rnd.uniform(r0, r1)
+                ball(CA, x, z + r * 0.6, -y, r, seg=5)
+                k += 1
+
+    cespugli(B0, [3, 3, 1, 0], 26, Z_COR, 1.2, 11.0)
+    cespugli(TP, [0, 1, 2, 3, 4, 5], 22, 6.4, 1.0, 9.5)
+    cespugli(RV, [0, 1, 2, 2, 3, 6, 10, 14, 18, 21, 22, 22], 30, 4.6, 0.8, 7.0)
+    macchia(poly_offset(RV, -3.5), 16, 7.6, 0.4, 0.9)
+    macchia(poly_offset(TP, -3.0), 10, 10.3, 0.35, 0.8)
+    for i in (0, 1, 3):
+        h = _lato(B1, i)
+        n = int(2 * h / 2.6)
+        for k in range(n):
+            x = -h + 2 * h * (k + 0.5) / n
+            if in_torre(kit.P(x, 0, 0)[:2]):
+                continue
+            box(BU, x - 0.1, x + 0.1, 8.6, 8.8, -0.02, 0.02)
+            box(BU, x + 1.2, x + 1.4, 9.9 if i == 3 else 11.0, 10.1 if i == 3 else 11.2, -0.02, 0.02)
+            if i < 2 and k % 2 == 0:
+                box(K, x - 0.13, x + 0.13, Z_ARC - 0.8, Z_ARC - 0.6, 0.0, 0.7)
+    for cx, cy in (GAL_TNE, GAL_TNW):
+        for k in range(56):
+            if k % 4 not in (1, 3):
+                continue
+            a0, a1 = 2 * math.pi * k / 56, 2 * math.pi * (k + 1) / 56
+            kit.set_frame((cx + RS * math.cos(a0), cy + RS * math.sin(a0)), (cx + RS * math.cos(a1), cy + RS * math.sin(a1)))
+            if _dentro(B1, kit.P(0, 0, 0)[:2]):
+                continue
+            zz = 9.6 if k % 4 == 1 else 12.0
+            box(BU, -0.1, 0.1, zz, zz + 0.2, -0.03, 0.03)
+    # camini e cornice del piano alto
+    h = _lato(B1, 3)
+    for x in (-h + 12.0, -h + 20.0, h - 8.0):
+        box(IN, x - 0.45, x + 0.45, 17.5, 18.5, -7.0, -6.2)
+        box(K, x - 0.52, x + 0.52, 18.5, 18.6, -7.07, -6.13)
+
+    # 10. Ringhiera attorno alla torre di nord-est (lato di terra), ingresso con la passerella e i portali di travi
+    mondo()
+    cx, cy = GAL_TNE
+    arco = [(cx + (RT + 1.6) * math.cos(math.radians(a)), cy + (RT + 1.6) * math.sin(math.radians(a))) for a in range(55, 206, 10)]
+    for j, (x, y) in enumerate(arco):
+        tube(FE, (x, 0.0, -y), (x, 1.05, -y), 0.03, seg=4)
+        if j:
+            x0, y0 = arco[j - 1]
+            tube(FE, (x0, 1.05, -y0), (x, 1.05, -y), 0.025, seg=4)
+            tube(FE, (x0, 0.55, -y0), (x, 0.55, -y), 0.02, seg=4)
+    h = _lato(B0, 7)
+    box(LE, xp - 1.7, xp + 1.7, 0.05, 0.14, 0.4, 5.2)
+    for dd in (1.3, 2.9, 4.5):
+        for sx in (-1.6, 1.6):
+            box(LE, xp + sx - 0.11, xp + sx + 0.11, 0.05, 3.3, dd - 0.11, dd + 0.11)
+        box(LE, xp - 1.85, xp + 1.85, 3.3, 3.55, dd - 0.11, dd + 0.11)
+    for sx in (-1.6, 1.6):
+        box(LE, xp + sx - 0.08, xp + sx + 0.08, 3.55, 3.7, 1.1, 4.7)
+    # scala esterna nel cortile, panchine
+    h = _lato(GAL_CORTE, 0, interno=True)
+    prism(IN, [(h - 8.0, 0.0), (h - 1.5, 0.0), (h - 1.5, 6.2), (h - 2.9, 6.2)], 0.0, 1.3)
+    box(K, h - 2.9, h - 1.5, 6.2, 6.3, 0.0, 1.4)
+    prism(IN, [(h - 8.0, 0.0), (h - 2.9, 6.2), (h - 2.9, 7.1), (h - 8.0, 0.9)], 1.2, 1.38)
+    _arredo("painted_wooden_bench", 320, -h + 5.0, 0.05, 0.6)
+    _arredo("potted_plant_02", 300, -h + 8.0, 0.05, 0.7, 1.2)
+
+    # 11. Banchina a sud: bitte, lampioni, panchine, reti ammucchiate e le barche ormeggiate
+    def barca(x, L, col, cabina=False):
+        Wd = L * 0.19
+        pt = lambda a, b: kit.P(x + b, 0, 0.7 + L / 2 + a)[:2]
+        st = [(-0.5, 0.55), (-0.42, 0.85), (-0.2, 1.0), (0.1, 0.95), (0.3, 0.7), (0.42, 0.4), (0.5, 0.0)]
+
+        def sagoma(k, kl=1.0):
+            return [pt(t * L * kl, w * Wd * k) for t, w in st] + [pt(t * L * kl, -w * Wd * k) for t, w in st[-2::-1]]
+
+        quad = lambda a0, a1, b0, b1: [pt(a0, b0), pt(a1, b0), pt(a1, b1), pt(a0, b1)]
+        slab(W, sagoma(1.0), -0.95, -0.28)
+        slab(col, sagoma(1.06, 1.02), -0.28, -0.17)
+        slab("gal_intonaco", sagoma(0.84, 0.94), -0.17, -0.14)
+        for a in (-0.22, 0.12):
+            slab(LE, quad(a * L, a * L + 0.25, -Wd * 0.8, Wd * 0.8), -0.14, -0.08)
+        if cabina:
+            slab(W, quad(-0.12 * L, 0.14 * L, -Wd * 0.6, Wd * 0.6), -0.14, 0.95)
+            slab(col, quad(-0.15 * L, 0.17 * L, -Wd * 0.7, Wd * 0.7), 0.95, 1.03)
+            slab(V, quad(0.14 * L, 0.14 * L + 0.03, -Wd * 0.45, Wd * 0.45), 0.4, 0.85)
+
+    hq = kit.set_frame((-27.5, -62.5), (28.5, -46.0))
+    for k in range(10):
+        x = -hq + 2.0 + (2 * hq - 4.0) * k / 9
+        cyl(FE, x, -0.5, 0.05, 0.45, 0.15, 0.11, seg=6)
+        lathe(FE, x, -0.5, 0.0, [(0.45, 0.2), (0.55, 0.2)], seg=6)
+    for x in (-20.0, 0.0, 20.0):
+        _arredo("street_lamp_01", 340, x, 0.05, -3.0)
+    for x in (-10.0, 10.0):
+        _arredo("painted_wooden_bench", 320, x, 0.05, -3.5)
+    for x, dd, m, r in ((-15.0, -2.2, "gal_rete", 0.9), (-13.6, -2.8, "gal_rosso", 0.6), (4.0, -2.0, "gal_rete", 0.8),
+                        (14.0, -2.5, "gal_rosso", 0.8), (15.3, -2.0, "gal_verde", 0.6), (-24.0, -2.4, "gal_rete", 0.7)):
+        lathe(m, x, dd, 0.05, [(0.0, r), (0.22, r * 0.7), (0.38, 0.0)], seg=7)
+    for x, L, col, cab in ((-23.0, 4.6, "gal_azzurro", False), (-19.0, 5.2, "gal_rosso", False), (-15.2, 4.4, "gal_verde", False),
+                           (-9.0, 6.4, "gal_azzurro", True), (-3.0, 4.8, "gal_bianco", False), (1.0, 4.6, "gal_azzurro", False),
+                           (7.5, 6.8, "gal_rosso", True), (13.0, 4.5, "gal_azzurro", False), (17.0, 5.0, "gal_verde", False)):
+        barca(x, L, col, cab)
+
+    # 12. Lingua d'erba e scogli al piede del rivellino, con la scultura del riccio di mare
+    slab(ER, [(46.0, -9.0), (53.2, -13.0), (55.7, -12.1), (54.5, -7.0), (60.0, -3.5), (55.0, -1.0), (47.0, 3.0)], -3.6, 0.15)
+    mondo()
+    for x, y, r in ((58.5, -11.0, 1.3), (61.0, -8.0, 0.9), (44.5, -6.0, 0.8), (63.5, -3.0, 0.7)):
+        ball("gal_scoglio", x, -0.9 + r * 0.3, -y, r, seg=6)
+    rx, ry, rz = 58.5, -11.0, 1.5
+    ball("gal_riccio", rx, rz, -ry, 0.75, seg=8)
+    for j in range(44):
+        t, f = math.acos(1 - 1.5 * (j + 0.5) / 44), j * 2.39996
+        vx, vy, vz = math.sin(t) * math.cos(f), math.sin(t) * math.sin(f), math.cos(t)
+        tube("gal_riccio", (rx + vx * 0.6, rz + vz * 0.6, -(ry + vy * 0.6)), (rx + vx * 1.9, rz + vz * 1.9, -(ry + vy * 1.9)), 0.045, 0.005, seg=3)
+
+    # lampioni e panchine davanti all'ex mercato
+    h = _lato(GAL_MERC_N, 0)
+    for x in (-h + 5.0, -h + 17.0, -h + 29.0):
+        _arredo("street_lamp_01", 340, x, 0.0, 3.5)
+        _arredo("painted_wooden_bench", 320, x + 6.0, 0.0, 2.0)
 
     ob = kit.build("gallipoli_castello")
     _collisioni_fine("gallipoli_castello_collisioni")

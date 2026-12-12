@@ -26,4 +26,10 @@ murati del fronte ovest, il fronte di città dell'ex mercato (ripete il ritmo de
 passaggio, la passerella di legno verso il Rivellino, la casamatta (forma semplificata), i vasi.
 
 Semplificazioni: l'interno del Rivellino è un piano d'erba (nella realtà è un recinto vuoto); niente interni; il mare
-non è nel modello (castello e Rivellino poggiano a quota zero); il mercato del pesce a nord resta un luogo a parte.
+non è nel modello: mura, torri e banchina scendono fino a -3,6 m, sotto il mare del gioco (a -0,6 m); il mercato del pesce a nord resta un luogo a parte.
+
+Dettagli aggiunti dopo. Dalle foto: i cespugli di cappero sulle mura, la ringhiera attorno alla torre di nord-est, i
+portali di travi e la passerella davanti al portale, la lingua d'erba al piede del Rivellino e la scultura del riccio
+di mare lì accanto (forma semplificata), le barche e le reti sulla banchina del Seno del Canneto. Plausibili: numero,
+colori e posizione di barche, reti, bitte, lampioni e panchine (panchine e lampioni sono arredi CC0 di Poly Haven),
+le buche pontaie, i doccioni, i camini, la scala del cortile, le porte, i lumi e i dentelli dell'ex mercato.
