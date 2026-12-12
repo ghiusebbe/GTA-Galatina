@@ -2755,7 +2755,14 @@ def castro_torrione():
     box("ferro", 0.9, 0.95, 0.0, 1.3, 9.0, 9.05)          # leggio del sito archeologico
     box("cto_chiara", 0.6, 1.25, 1.0, 1.45, 8.96, 9.0)
 
+    # 5. Vasi di terracotta con le gazanie sul terrazzo sotto la torre (Poly Haven, CC0)
+    for k, (x, y, s) in enumerate(((2.75, -8.2, 2.3), (2.6, -6.6, 2.0), (2.75, -4.9, 2.4), (3.0, -1.4, 2.1), (2.95, 0.4, 2.4),
+                                   (2.9, 2.2, 2.0), (3.0, 4.6, 2.3))):
+        COR_ARREDI.append(("planter_pot_clay", 260, x, y, 2.45, k * 1.3, s, s, None))
+        COR_ARREDI.append(("flower_gazania", 520, x, y, 2.45 + 0.19 * s, k * 2.1, s * 0.95, s * 0.95, "gazania_" + "hgf"[k % 3]))
+
     ob = kit.build("castro_torrione")
+    _posa_arredi()
     spec = {"cto_grezza": ("conci", 256, 7, 3, 0.16, 0.66, 0.22), "cto_conci": ("conci", 256, 10, 4, 0.08, 0.80, 0.12),
             "cto_chiara": ("conci", 256, 8, 3, 0.03, 0.92, 0.04), "cto_messapi": ("conci", 256, 4, 2, 0.06, 0.80, 0.10)}
     for nome, img in _pietre_texture("castro_tor_", 1480, spec).items():

@@ -21,3 +21,4 @@ Scaricati in glTF a 1k; qui c'è solo la texture del colore. `Modelli/kit.py` li
 | `large_iron_gate` | Large Iron Gate (cancello in ferro battuto) |
 | `large_castle_door` | Large Castle Door (portone da castello a due ante) |
 | `potted_plant_01` | Potted Plant 01 (vaso con pianta alta) |
+| `flower_gazania` | Flower Gazania (ciuffi di gazania in fiore, per i vasi) |
