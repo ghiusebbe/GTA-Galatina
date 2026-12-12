@@ -5611,9 +5611,9 @@ LCE_FUORI = _LCE([(-34.0, 66.5), (-34.1, 72.4), (-10.7, 75.1), (-11.3, 81.5), (-
                   (29.9, 11.9), (29.4, 17.6), (0.1, 15.2), (0.4, 11.6), (-18.5, 10.0), (-18.8, 13.4), (-30.1, 12.4), (-30.4, 17.0),
                   (-31.3, 17.0), (-32.8, 36.8), (-34.3, 56.5), (-34.1, 63.1)])
 LCE_CHIOSTRO = _LCE([(-17.0, 56.3), (19.2, 59.9), (21.0, 41.9), (22.9, 23.4), (-13.3, 19.8), (-15.2, 38.8)])
-LCE_A, LCE_B, LCE_C = _LCE([(-31.3, 17.0), (-34.3, 56.5), (-34.1, 72.4)])
+LCE_A, LCE_B, LCE_C = _LCE([(-30.95, 12.4), (-34.3, 56.5), (-34.1, 72.4)])
 kit.COLORS.update({
-    "lce_pietra": (0.84, 0.75, 0.56), "lce_chiara": (0.91, 0.84, 0.67), "lce_bugnato": (0.85, 0.76, 0.57),
+    "lce_pietra": (0.85, 0.76, 0.60), "lce_chiara": (0.87, 0.80, 0.69), "lce_bugnato": (0.83, 0.75, 0.63),
     "lce_intonaco": (0.88, 0.82, 0.62), "lce_buio": (0.08, 0.07, 0.06), "lce_vetro": (0.16, 0.17, 0.20),
     "lce_porta": (0.24, 0.15, 0.10), "lce_basolato": (0.66, 0.63, 0.57), "lce_terrazzo": (0.80, 0.77, 0.70),
     "lce_ferro": (0.10, 0.10, 0.11), "lce_persiana": (0.36, 0.24, 0.17)})
@@ -5627,6 +5627,8 @@ def lecce_celestini():
     PO, BA, TZ, FE, PE = "lce_porta", "lce_basolato", "lce_terrazzo", "lce_ferro", "lce_persiana"
     sol = _collisioni_inizio()
     ZT = 18.0
+    ZS = 0.84                                          # le quote sotto sono scritte per 18 m; il palazzo vero è più basso:
+    #                                                    il cornicione arriva alla balconata di Santa Croce (dalle foto)
 
     def fr(a, b, verso):
         h = kit.set_frame(a, b)
@@ -5648,13 +5650,15 @@ def lecce_celestini():
         box(C, qx - 2.0, qx + 2.0, ZT + 0.05, ZT + 2.6, -qy - 1.7, -qy + 1.7)
         box(K, qx - 2.15, qx + 2.15, ZT + 2.6, ZT + 2.75, -qy - 1.85, -qy + 1.85)
 
-    # 2. Facciata ricca a ovest (dalle foto): dieci campate, il portale nella quinta partendo dalla chiesa
+    # 2. Facciata ricca a ovest (dalle foto), fino a toccare la chiesa: undici campate, il portale nella quinta
+    #    partendo dalla chiesa
     h = fr(LCE_A, LCE_B, (-80.0, -10.0))
     cx, cy, ux, uy = kit.frame[:4]
     s = -1.0 if (LCE_A[0] - cx) * ux + (LCE_A[1] - cy) * uy < 0 else 1.0     # da che parte sta la chiesa
-    N = 10
+    N = 11
     bay = 2 * h / N
-    xp = s * (h - bay * 4.5)                           # asse del portale
+    xp = s * (h - bay * 4.5)
+    box(C, *sorted((s * h, s * (h - 4.8))), 0.0, ZT + 0.6, -0.95, 0.0)     # chiude lo scarto della pianta verso la chiesa                           # asse del portale
     box(BG, -h, h, 2.4, ZT, 0.0, 0.1)
     for a, b in ((-h, xp - 1.8), (xp + 1.8, h)):       # zoccolo a specchiature
         box(K, a, b, 0.0, 2.4, 0.0, 0.3)
@@ -5748,7 +5752,7 @@ def lecce_celestini():
         box(K, *sorted((xp + sg * 1.2, xp + sg * 1.9)), 4.55, 4.9, 0.0, 0.6)
         ped = xp + sg * 2.7                            # lampioni sui piedistalli ai lati del portale
         box(K, ped - 0.32, ped + 0.32, 0.0, 0.9, 1.3, 1.94)
-        _arredo("street_lamp_01", 340, ped, 0.9, 1.62, 0.8)
+        _arredo("street_lamp_01", 340, ped, 0.9 * ZS, 1.62, 0.8)
     box(K, xp - 1.95, xp + 1.95, 4.9, 5.25, 0.0, 0.6)
     box(K, xp - 1.85, xp + 1.85, 5.25, 5.85, 0.0, 0.5)
     box(BU, xp - 1.3, xp + 1.3, 5.33, 5.77, 0.5, 0.53)
@@ -5808,6 +5812,9 @@ def lecce_celestini():
 
     ob = kit.build("lecce_celestini")
     _collisioni_fine("lecce_celestini_collisioni")
+    for me in (ob.data, bpy.data.meshes["lecce_celestini_collisioni"]):
+        for v in me.vertices:
+            v.co.z *= ZS
     _posa_arredi()
     immagini = _pietre_texture("lecce_celestini_", 1695, {
         "lce_pietra": ("conci", 256, 12, 5, 0.06, 0.88, 0.05), "lce_chiara": ("conci", 256, 6, 2, 0.03, 0.94, 0.04),

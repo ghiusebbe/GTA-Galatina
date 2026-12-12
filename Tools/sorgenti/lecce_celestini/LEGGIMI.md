@@ -19,7 +19,8 @@ portale con stipiti, tabella e timpano curvo con lo stemma, due lampioni sui pie
 Il portale è nella quinta campata partendo dalla chiesa.
 
 ## Stimato o plausibile
-- Numero delle campate (dieci) contato su foto di scorcio; altezze (18 m in tutto) stimate a occhio.
+- Numero delle campate (undici, su 44 m di fronte fino alla chiesa) contato su foto di scorcio; altezze (circa 15 m in tutto) regolate sulla foto con Santa Croce:
+  il cornicione del palazzo arriva alla balconata della basilica, la cornice di mezzo ai capitelli delle colonne grandi.
 - Ornati semplificati: volute come dischi, stemma solo in sagoma, tabella del portale senza scritta.
 - Ala intonacata a nord: il volume è quello vero, aperture e balcone sono plausibili (una sola foto di scorcio);
   nella realtà è un po' più bassa del palazzo.
