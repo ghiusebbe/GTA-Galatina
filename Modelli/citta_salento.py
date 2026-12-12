@@ -5837,7 +5837,7 @@ kit.COLORS.update({
     "tri_intonaco": (0.93, 0.88, 0.72), "tri_buio": (0.08, 0.07, 0.06), "tri_vetro": (0.15, 0.18, 0.22),
     "tri_infisso": (0.20, 0.17, 0.15), "tri_ferro": (0.10, 0.10, 0.11), "tri_basolato": (0.68, 0.65, 0.59),
     "tri_terrazzo": (0.80, 0.77, 0.70), "tri_marmo": (0.88, 0.87, 0.84), "tri_bronzo": (0.22, 0.27, 0.22),
-    "tri_tronco": (0.30, 0.24, 0.18), "tri_chioma": (0.16, 0.30, 0.14), "tri_verde": (0.10, 0.50, 0.25),
+    "tri_verde": (0.10, 0.50, 0.25),
     "tri_bianco": (0.93, 0.93, 0.92), "tri_rosso": (0.78, 0.13, 0.15), "tri_blu": (0.10, 0.20, 0.60), "tri_legno": (0.30, 0.19, 0.12)})
 kit.TILE.update({"tri_carparo": 3.0, "tri_rustico": 3.0, "tri_chiara": 3.0, "tri_intonaco": 5.0, "tri_basolato": 5.0,
                  "tri_terrazzo": 6.0, "tri_marmo": 4.0})
@@ -5902,12 +5902,58 @@ def tricase_palazzo_gallone():
                 x = -h + 2 * h * (k + 0.5) / n
                 box(K, x - 0.13, x + 0.13, ZP - 0.82, ZP - 0.55, 0.0, 0.26)
 
-    def figura(mat, x, z, d, hf):
+    def figura(mat, cx, cy, z0, hf, verso, braccia, cappotto, barba=False):
+        """statua in piedi (sagoma di bronzo, non un ritratto): corpo continuo da uno scheletro, giacca o cappotto,
+        testa con naso e orecchie. verso = direzione in cui guarda; braccia = {lato: (gomito, polso, mano)} in metri
+        (x a destra della figura, y in avanti, z dai piedi) per una figura di 1,75 m."""
         k = hf / 1.75
-        lathe(mat, x, d, z, [(0.0, 0.2), (0.5, 0.17), (0.86, 0.24), (1.3, 0.26), (1.45, 0.2), (1.5, 0.08)], k, 8, 0.7)
-        ball(mat, x, z + 1.62 * k, d, 0.125 * k, seg=6)
+        ln = math.hypot(*verso)
+        fx, fy = verso[0] / ln, verso[1] / ln
+        rx, ry = fy, -fx
+
+        def M(x, y, z):
+            return (cx + (rx * x + fx * y) * k, cy + (ry * x + fy * y) * k, z0 + z * k)
+
+        def R(r):
+            return tuple(q * k for q in r) if isinstance(r, tuple) else r * k
+        L = {"bacino": (0.0, 0.0, 0.95, (0.17, 0.12)), "vita": (0.0, 0.0, 1.1, (0.15, 0.11)), "petto": (0.0, 0.0, 1.34, (0.19, 0.125)),
+             "collo": (0.0, 0.0, 1.5, 0.055), "testa": (0.0, 0.01, 1.56, 0.07)}
+        bones = [("bacino", "vita"), ("vita", "petto"), ("petto", "collo"), ("collo", "testa")]
+        for lato, sg in (("d", 1), ("s", -1)):
+            g, po, ma = braccia[lato]
+            L.update({"anca_" + lato: (sg * 0.1, 0.0, 0.9, 0.1), "ginocchio_" + lato: (sg * 0.115, 0.02 + 0.03 * sg, 0.5, 0.078),
+                      "caviglia_" + lato: (sg * 0.125, 0.03 * sg, 0.1, 0.058), "piede_" + lato: (sg * 0.14, 0.15 + 0.03 * sg, 0.045, (0.05, 0.04)),
+                      "spalla_" + lato: (sg * 0.215, 0.0, 1.43, 0.072), "gomito_" + lato: (*g, 0.055),
+                      "polso_" + lato: (*po, 0.04), "mano_" + lato: (*ma, (0.05, 0.028))})
+            bones += [("bacino", "anca_" + lato), ("anca_" + lato, "ginocchio_" + lato), ("ginocchio_" + lato, "caviglia_" + lato),
+                      ("caviglia_" + lato, "piede_" + lato), ("petto", "spalla_" + lato), ("spalla_" + lato, "gomito_" + lato),
+                      ("gomito_" + lato, "polso_" + lato), ("polso_" + lato, "mano_" + lato)]
+        kit.skin_body(mat, {n: (*M(*v[:3]), R(v[3])) for n, v in L.items()}, bones, "bacino", subdiv=2, ratio=0.4)
+        vecchio = list(kit.frame)
+        kit.frame[:] = [cx, cy, rx, ry, -fx, -fy]      # d = dietro la figura
+        zc = 0.56 if cappotto else 0.84                # orlo: cappotto al ginocchio oppure giacca
+        lathe(mat, 0.0, 0.0, z0, [(zc, 0.2 + (1.1 - zc) * 0.07), (zc + 0.02, 0.21 + (1.1 - zc) * 0.07), (1.1, 0.2), (1.34, 0.25),
+                                  (1.44, 0.2), (1.5, 0.08)], k, 12, 0.62, (6, 0.05, zc + 0.35) if cappotto else None)
+        lathe(mat, 0.0, -0.012 * k, z0 + 1.49 * k, [(0.0, 0.05), (0.04, 0.078), (0.1, 0.098), (0.16, 0.1), (0.21, 0.085),
+                                                    (0.245, 0.05), (0.255, 0.0)], k, 10, 1.18)            # testa
+        for sg in (-1, 1):                             # risvolti, orecchie
+            prism(mat, [(sg * 0.02 * k, z0 + 1.2 * k), (sg * 0.11 * k, z0 + 1.42 * k), (sg * 0.03 * k, z0 + 1.46 * k)], -0.175 * k, -0.13 * k)
+            box(mat, *sorted((sg * 0.092 * k, sg * 0.108 * k)), z0 + 1.6 * k, z0 + 1.66 * k, -0.02 * k, 0.02 * k)
+        tube(mat, (0.0, z0 + 1.66 * k, -0.118 * k), (0.0, z0 + 1.6 * k, -0.145 * k), 0.011 * k, 0.018 * k, seg=5)       # naso
+        box(mat, -0.075 * k, 0.075 * k, z0 + 1.672 * k, z0 + 1.69 * k, -0.128 * k, -0.09 * k)        # arcata sopraccigliare
+        box(mat, -0.035 * k, 0.035 * k, z0 + 1.575 * k, z0 + 1.59 * k, -0.126 * k, -0.1 * k)         # bocca
         for sg in (-1, 1):
-            tube(mat, (x + sg * 0.27 * k, z + 1.4 * k, d), (x + sg * 0.31 * k, z + 0.85 * k, d + 0.08 * k), 0.07 * k, 0.05 * k, seg=5)
+            lathe(mat, sg * 0.125 * k, -0.07 * k, z0, [(0.0, 0.062), (0.05, 0.062), (0.085, 0.045), (0.1, 0.0)], k, 8, 2.1)   # scarpe
+            for q in range(3 if cappotto else 2):      # bottoni
+                ball(mat, 0.03 * k, z0 + (1.12 - 0.13 * q) * k, -0.13 * k - (0.012 * q if cappotto else 0.0) * k, 0.014 * k, seg=5)
+        box(mat, -0.006 * k, 0.006 * k, z0 + (zc + 0.03) * k, z0 + 1.2 * k, -0.2 * k, -0.118 * k)   # lembo della giacca
+        if barba:                                      # barba piena e baffi
+            lathe(mat, 0.0, -0.085 * k, z0 + 1.455 * k, [(0.0, 0.015), (0.04, 0.06), (0.09, 0.082), (0.135, 0.075), (0.15, 0.05)], k, 8, 0.85)
+            for sg in (-1, 1):
+                tube(mat, (0.0, z0 + 1.6 * k, -0.135 * k), (sg * 0.06 * k, z0 + 1.585 * k, -0.115 * k), 0.016 * k, 0.008 * k, seg=5)
+        else:                                          # capelli corti
+            lathe(mat, 0.0, 0.0, z0 + 1.665 * k, [(0.0, 0.103), (0.05, 0.095), (0.085, 0.06), (0.095, 0.0)], k, 10, 1.15)
+        kit.frame[:] = vecchio
 
     # 1. Corpo del palazzo sulla pianta vera, con la corte; sotto, l'androne passante dal portale alla corte
     hF = kit.set_frame(TRI_PAL[1], TRI_PAL[0])         # facciata sulla piazza: x da ovest (-) a est (+, verso il torrione)
@@ -6019,7 +6065,9 @@ def tricase_palazzo_gallone():
     xs, ds = s * (h - 9.5), 5.5                        # statua di don Tonino Bello (sagoma) sulla sua lastra
     box(MA, xs - 1.5, xs + 1.5, 0.0, 0.12, ds - 1.2, ds + 1.2)
     box(MA, xs - 1.0, xs + 1.0, 0.12, 0.26, ds - 0.8, ds + 0.8)
-    figura(BR, xs, 0.26, ds, 1.85)
+    px, py, _ = kit.P(xs, 0.0, ds)                     # braccio destro teso in fuori, a mano aperta (dalla foto)
+    figura(BR, px, py, 0.26, 1.85, kit.frame[4:6], {"d": ((0.42, 0.1, 1.3), (0.62, 0.22, 1.27), (0.74, 0.27, 1.29)),
+                                                    "s": ((-0.27, 0.0, 1.14), (-0.27, 0.07, 0.9), (-0.27, 0.09, 0.8))}, False)
 
     # 5. Altri lati e corte: finestre semplici (plausibili)
     for i in (1, 2, 3):
@@ -6054,7 +6102,7 @@ def tricase_palazzo_gallone():
             arch_band(K, 0.0, 2.9, 1.6, 1.6, 0.5, 0.06, 0.3, n=8)
             arch_band(K, 0.0, 4.5, 1.5, 0.8, 0.2, 0.06, 0.34, n=8)
 
-    # 6. Piazza Pisanelli: aiuola lastricata, monumento a Giuseppe Pisanelli (dalla foto), lecci, lampioni, panchine
+    # 6. Piazza Pisanelli: aiuola lastricata, monumento a Giuseppe Pisanelli (dalla foto), lampioni, panchine
     _tappo(BA, TRI_STRISCIA, [], 0.0, 0.05)
     sol(True)
     _tappo(BA, TRI_PIAZZA, [], 0.0, 0.14)
@@ -6071,21 +6119,14 @@ def tricase_palazzo_gallone():
     box(MA, -1.25, 1.25, 4.3, 4.5, -1.25, 1.25)
     box(MA, -1.4, 1.4, 4.5, 4.68, -1.4, 1.4)
     box(BR, -0.7, 0.7, 4.68, 4.8, -0.6, 0.6)
-    figura(BR, 0.0, 4.8, 0.0, 3.0)
+    # Pisanelli in piedi col cappotto lungo: mano destra al petto, la sinistra regge un rotolo (posa letta dalla foto)
+    figura(BR, 28.65, 8.95, 4.8, 3.0, FR[4:6], {"d": ((0.28, 0.03, 1.15), (0.14, 0.17, 1.22), (0.06, 0.19, 1.27)),
+                                                "s": ((-0.27, 0.0, 1.14), (-0.26, 0.1, 0.92), (-0.25, 0.14, 0.83))}, True, barba=True)
+    tube(BR, (-0.25 * 3.0 / 1.75, 4.8 + 0.72 * 3.0 / 1.75, -0.2 * 3.0 / 1.75), (-0.25 * 3.0 / 1.75, 4.8 + 0.94 * 3.0 / 1.75, -0.3 * 3.0 / 1.75), 0.05, seg=6)
     mondo()
     n = len(TRI_PIAZZA)
     dentro = poly_offset(TRI_PIAZZA, -2.2)
-    import random
-    rnd = random.Random(73039)
-    for i in range(0, n, 2):                           # lecci lungo il bordo
-        x, y = dentro[i]
-        if math.dist((x, y), (28.65, 8.95)) < 5.0:
-            continue
-        hh = rnd.uniform(2.0, 2.5)
-        kit.frame[:] = [x, y, 1.0, 0.0, 0.0, -1.0]
-        tube("tri_tronco", (0.0, 0.14, 0.0), (0.0, hh, 0.0), 0.16, 0.11, seg=6)
-        for bx, bz, br in ((0.0, hh + 1.1, 1.75), (0.8, hh + 0.5, 1.2), (-0.7, hh + 0.6, 1.25), (0.1, hh + 2.0, 1.2)):
-            ball("tri_chioma", bx, bz, rnd.uniform(-0.5, 0.5), br * rnd.uniform(0.9, 1.1), seg=6)
+    # i lecci non sono nel modello: sono leccio_1 e leccio_2 della libreria del gioco (campo "arredi" in world.json)
     for i in (1, 5, 10, 14):
         x, y = dentro[i]
         kit.frame[:] = [x, y, FR[2], FR[3], FR[4], FR[5]]

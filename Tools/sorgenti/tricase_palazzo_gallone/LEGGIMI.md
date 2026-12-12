@@ -32,5 +32,8 @@ Testo: voce «Tricase» di Wikipedia in italiano (torrione a sud-est a base scar
 - Loggia a tre archi sul lato est: c'è nel testo, la forma è plausibile.
 - Lati ovest e nord, finestre della corte, terrazzo e torrini: generici.
 - Mancano: Torre Piccola, Porta Terra, le chiese della Natività e di San Domenico e le case intorno alla piazza.
-- Lecci fatti a mano (tronco e chioma a sfere); lampioni e panchine: Street Lamp 01 e Painted Wooden Bench di
-  Poly Haven (CC0), vedi `Modelli/props_cc0/LEGGIMI.md`.
+- Statue di Pisanelli e di don Tonino Bello: figure di bronzo con la posa letta dalle foto (Pisanelli col cappotto
+  lungo, la mano destra al petto e un rotolo nella sinistra; don Tonino col braccio destro teso), non ritratti.
+- Lecci: non sono nel modello, sono `leccio_1` e `leccio_2` della libreria del gioco, messi dal campo `arredi` del
+  luogo in `world.json`; numero e posizioni lungo il bordo della piazza sono plausibili.
+- Lampioni e panchine: Street Lamp 01 e Painted Wooden Bench di Poly Haven (CC0), vedi `Modelli/props_cc0/LEGGIMI.md`.
