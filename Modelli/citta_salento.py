@@ -3079,31 +3079,98 @@ GAL_RIV_TESTA = ((83.0, 27.0), 12.0)
 kit.COLORS.update({
     "gal_pietra": (0.66, 0.60, 0.47), "gal_scarpa": (0.57, 0.53, 0.43), "gal_chiara": (0.80, 0.74, 0.60),
     "gal_intonaco": (0.87, 0.83, 0.73), "gal_buio": (0.07, 0.07, 0.07), "gal_piazza": (0.74, 0.70, 0.62),
+    "gal_mattone": (0.72, 0.60, 0.40), "gal_scoglio": (0.45, 0.42, 0.37),
 })
-kit.TILE.update({"gal_pietra": 2.6, "gal_scarpa": 2.6, "gal_chiara": 2.0, "gal_intonaco": 5.0, "gal_piazza": 5.0})
+kit.TILE.update({"gal_mattone": 1.2, "gal_scoglio": 5.0, "gal_pietra": 2.6, "gal_scarpa": 2.6, "gal_chiara": 2.0, "gal_intonaco": 5.0, "gal_piazza": 5.0})
 
 
-def _gal_beccatelli(cx, cy, r, z, mat, passo=0.95):
+def _mensola(mat, x0, x1, z0, z1, d0, d1):
+    """mensolina con le sole facce che si vedono (fronte, sotto, fianchi): il dietro è nel muro, il sopra sotto il parapetto."""
+    v = [kit.P(x, z, d) for d in (d0, d1) for z in (z0, z1) for x in (x0, x1)]
+    kit.add(mat, v, [[4, 6, 7, 5], [0, 4, 5, 1], [0, 2, 6, 4], [1, 5, 7, 3]])
+
+
+def _gal_radiale(cx, cy, r, a):
+    """riferimento sulla superficie di una torre tonda, all'angolo a: x lungo la curva, d verso fuori."""
+    kit.frame[:] = [cx + r * math.cos(a), cy + r * math.sin(a), -math.sin(a), math.cos(a), math.cos(a), math.sin(a)]
+
+
+def _gal_corona(mat, cx, cy, r0, r1, z0, z1, seg=18):
+    """anello a gradino (faccia interna, piano, faccia esterna) senza tappi: gradinate, cordoni larghi."""
+    for k in range(seg):
+        a, b = 2 * math.pi * k / seg, 2 * math.pi * (k + 1) / seg
+        pa = lambda r, z, t: (cx + r * math.cos(t), cy + r * math.sin(t), z)
+        kit.add(mat, [pa(r0, z0, a), pa(r0, z0, b), pa(r0, z1, b), pa(r0, z1, a), pa(r1, z1, a), pa(r1, z1, b), pa(r1, z0, b), pa(r1, z0, a)],
+                [[1, 0, 3, 2], [3, 4, 5, 2], [4, 7, 6, 5]])
+
+
+def _gal_cannoniera(K, BU, x, z, w=0.55, h=0.5):
+    """bocca da fuoco strombata nel riferimento corrente: buco scuro con davanzale e architrave chiari."""
+    _mensola(K, x - w - 0.18, x + w + 0.18, z - 0.18, z + h * 2 + 0.18, -0.05, 0.08)     # cornice
+    v = [kit.P(xx, zz, 0.1) for zz in (z, z + h * 2) for xx in (x - w, x + w)]
+    kit.add(BU, v, [[0, 1, 3, 2]])
+
+
+def _gal_scritta(mat, testo, x0, z0, px, d):
+    """scritta a stampatello fatta di listelli (una faccia sola per tratto), nel riferimento corrente."""
+    F = {"C": ("111", "100", "100", "100", "111"), "A": ("111", "101", "111", "101", "101"), "S": ("111", "100", "111", "001", "111"),
+         "T": ("111", "010", "010", "010", "010"), "E": ("111", "100", "111", "100", "111"), "L": ("100", "100", "100", "100", "111"),
+         "O": ("111", "101", "101", "101", "111")}
+    for n, ch in enumerate(testo):
+        for r, riga in enumerate(F[ch]):
+            c = 0
+            while c < 3:
+                if riga[c] == "1":
+                    e = c
+                    while e < 3 and riga[e] == "1":
+                        e += 1
+                    xa, xb = x0 + (n * 4 + c) * px, x0 + (n * 4 + e) * px
+                    za, zb = z0 + (4 - r) * px, z0 + (5 - r) * px
+                    kit.add(mat, [kit.P(xa, za, d), kit.P(xb, za, d), kit.P(xb, zb, d), kit.P(xa, zb, d)], [[0, 1, 2, 3]])
+                    c = e
+                else:
+                    c += 1
+
+
+def _gal_cannone(x, y, rot):
+    """cannone di ferro sull'affusto di legno, in piazza."""
+    c, s_ = math.cos(rot), math.sin(rot)
+    kit.frame[:] = [x, y, c, s_, -s_, c]
+    box("legno", -0.9, 0.7, 0.25, 0.5, -0.35, -0.22)
+    box("legno", -0.9, 0.7, 0.25, 0.5, 0.22, 0.35)
+    for xx in (-0.55, 0.4):
+        box("ferro", xx - 0.28, xx + 0.28, 0.0, 0.56, -0.45, -0.37)
+        box("ferro", xx - 0.28, xx + 0.28, 0.0, 0.56, 0.37, 0.45)
+    tube("ferro", (-1.0, 0.62, 0.0), (1.5, 0.78, 0.0), 0.2, 0.13, seg=8)
+
+
+def _gal_beccatelli(cx, cy, r, z, mat, passo=1.45):
     """giro di mensoline sotto il parapetto di una torre tonda."""
     n = max(8, int(2 * math.pi * r / passo))
     for k in range(n):
         a = 2 * math.pi * k / n
-        kit.frame[:] = [cx + r * math.cos(a), cy + r * math.sin(a), -math.sin(a), math.cos(a), math.cos(a), math.sin(a)]
-        box(mat, -0.2, 0.2, z, z + 0.7, -0.1, 0.45)
+        _gal_radiale(cx, cy, r, a)
+        _mensola(mat, -0.2, 0.2, z, z + 0.7, -0.1, 0.45)
 
 
 def _gal_torre(c, r, h, C, S, K, sol, scarpa=9.0, fondo=-4.0):
     kit.frame[:] = [0, 0, 1, 0, 0, 1]
     sol(True)
-    lathe(S, c[0], c[1], 0.0, [(fondo, r + (scarpa - fondo) * 0.17), (scarpa, r)], seg=20)
-    lathe(C, c[0], c[1], 0.0, [(scarpa, r), (h - 2.2, r)], seg=20)
-    lathe(C, c[0], c[1], 0.0, [(h - 1.5, r + 0.5), (h, r + 0.5), (h, r - 0.5), (h - 1.3, r - 0.5)], seg=20)   # parapetto
-    _tappo("basolato", [(c[0] + (r - 0.3) * math.cos(2 * math.pi * k / 20), c[1] + (r - 0.3) * math.sin(2 * math.pi * k / 20))
-                        for k in range(20)], [], h - 1.6, h - 1.24)
+    lathe(S, c[0], c[1], 0.0, [(fondo, r + (scarpa - fondo) * 0.17), (scarpa, r)], seg=16)
+    lathe(C, c[0], c[1], 0.0, [(scarpa, r), (h - 2.2, r)], seg=16)
+    lathe(C, c[0], c[1], 0.0, [(h - 1.5, r + 0.5), (h, r + 0.5), (h, r - 0.5), (h - 1.3, r - 0.5)], seg=16)   # parapetto
+    _tappo("basolato", [(c[0] + (r - 0.3) * math.cos(2 * math.pi * k / 16), c[1] + (r - 0.3) * math.sin(2 * math.pi * k / 16))
+                        for k in range(16)], [], h - 1.6, h - 1.24)
     sol(False)
-    lathe(K, c[0], c[1], 0.0, [(scarpa - 0.15, r + 0.05), (scarpa, r + 0.24), (scarpa + 0.3, r + 0.24), (scarpa + 0.45, r + 0.02)], seg=20)
-    lathe(K, c[0], c[1], 0.0, [(h - 1.6, r + 0.5), (h - 1.48, r + 0.56)], seg=20)
+    lathe(K, c[0], c[1], 0.0, [(scarpa - 0.15, r + 0.05), (scarpa, r + 0.24), (scarpa + 0.3, r + 0.24), (scarpa + 0.45, r + 0.02)], seg=16)
+    lathe(K, c[0], c[1], 0.0, [(h - 1.6, r + 0.5), (h - 1.48, r + 0.56)], seg=16)
+    lathe(K, c[0], c[1], 0.0, [(h - 2.75, r + 0.02), (h - 2.6, r + 0.16), (h - 2.4, r + 0.16), (h - 2.25, r + 0.02)], seg=16)
     _gal_beccatelli(c[0], c[1], r, h - 2.2, K)
+    for k in range(6):                                    # cannoniere sopra il cordone e bocche basse nella scarpa
+        _gal_radiale(c[0], c[1], r, 2 * math.pi * (k + 0.5) / 6)
+        _gal_cannoniera(K, "gal_buio", 0.0, scarpa + 1.6)
+        _gal_radiale(c[0], c[1], r + (scarpa - 3.2) * 0.17, 2 * math.pi * (k + 0.2) / 6)
+        box("gal_buio", -0.45, 0.45, 2.8, 3.9, -0.3, 0.12)
 
 
 def gallipoli_castello():
@@ -3124,16 +3191,57 @@ def gallipoli_castello():
     _anello(K, Q, 0.2, 0.2, SC, SC + 0.3, dentro=-0.1)
     for i in range(len(Q)):
         hh = _lato(Q, i)
-        n = int(2 * hh / 0.95)
+        n = int(2 * hh / 1.45)
         for k in range(n + 1):
             x = -hh + 2 * hh * k / n
-            box(K, x - 0.2, x + 0.2, H - 1.9, H - 1.3, -0.1, 0.42)
+            _mensola(K, x - 0.2, x + 0.2, H - 1.9, H - 1.3, -0.1, 0.42)
         for k in range(int(hh * 2 / 6.0)):                 # feritoie e finestrelle
             x = -hh + 4.0 + k * 6.0
             if x < hh - 3.0:
                 box(BU, x - 0.25, x + 0.25, 10.2, 11.1, -0.05, 0.04)
+                box(K, x - 0.42, x + 0.42, 10.0, 10.2, 0.0, 0.1)
+                box(K, x + 2.9, x + 3.1, H - 2.25, H - 2.05, 0.0, 0.95)       # doccione
+                if i != IW:
+                    _gal_cannoniera(K, BU, x + 3.0, 3.0, 0.5, 0.45)
     kit.frame[:] = GLOB
-    _anello(I, GAL_CORTE, 0.0, 0.0, 0.0, 0.1, dentro=-0.1)
+    # 1b. Cortile: lastricato, portico ad archi al piano terra, finestre al piano nobile, scala, pozzo; parapetto in cima
+    sol(True)
+    _tappo("gal_piazza", GAL_CORTE, [], -0.3, 0.02)
+    sol(False)
+    _anello(K, GAL_CORTE, 0.45, 0.45, H - 1.2, H - 0.45, dentro=0.05)
+    for i in range(len(GAL_CORTE)):
+        hh = _lato(GAL_CORTE, i, interno=True)
+        box(K, -hh, hh, 6.3, 6.55, 0.0, 0.15)             # marcapiano
+        n = max(1, int(2 * hh / 4.6))
+        for k in range(n):
+            x = -hh + 2 * hh * (k + 0.5) / n
+            box(BU, x - 1.3, x + 1.3, 0.0, 3.2, -0.05, 0.05)
+            half_disc(BU, x, 3.2, 1.3, -0.05, 0.05, 5)
+            arch_band(K, x, 3.2, 1.55, 1.55, 0.25, 0.0, 0.12, 5)
+            _mensola(K, x - 0.75, x + 0.75, 7.8, 10.2, -0.05, 0.03)
+            v = [kit.P(xx, zz, 0.05) for zz in (8.0, 10.0) for xx in (x - 0.55, x + 0.55)]
+            kit.add(BU, v, [[0, 1, 3, 2]])
+    hh = _lato(GAL_CORTE, 0, interno=True)                # scala scoperta lungo un lato
+    for k in range(14):
+        box(K, -hh + 1.0 + k * 0.5, -hh + 1.5 + k * 0.5, 0.0, 0.45 * (k + 1), 0.15, 1.75)
+    box(K, -hh + 8.0, -hh + 10.5, 0.0, 6.3, 0.15, 1.75)
+    box(C, -hh + 1.0, -hh + 10.5, 0.0, 7.2, 1.75, 1.95)
+    kit.frame[:] = GLOB
+    lathe(K, 3.0, 1.0, 0.0, [(0.0, 1.15), (0.2, 1.15), (0.2, 0.9), (0.95, 0.9), (0.95, 1.0), (1.08, 1.0), (1.08, 0.72)], seg=10)   # pozzo
+    for sx in (-0.85, 0.85):
+        box("ferro", 3.0 + sx - 0.04, 3.0 + sx + 0.04, 1.08, 2.4, 0.96, 1.04)
+    box("ferro", 2.1, 3.9, 2.36, 2.44, 0.96, 1.04)
+    # 1c. Terrazzo: volumi dei vani scala, comignoli, lucernari
+    sol(True)
+    box(C, -24.0, -19.0, H - 1.2, H + 1.6, -6.0, -1.0)
+    box(C, 14.0, 19.5, H - 1.2, H + 1.4, 8.0, 12.5)
+    box(I, -6.0, -1.0, H - 1.2, H + 0.9, -24.5, -20.5)
+    sol(False)
+    box(BU, -21.9, -21.1, H - 1.2, H + 0.8, -1.0, -0.95)
+    box(BU, 16.2, 17.0, H - 1.2, H + 0.7, 7.95, 8.0)
+    for xx, yy in ((-12.0, 13.5), (-4.0, 17.0), (20.0, 2.0), (2.0, -21.0), (-19.0, -12.0)):
+        box(I, xx - 0.35, xx + 0.35, H - 1.2, H + 0.5, yy - 0.35, yy + 0.35)
+        box(K, xx - 0.45, xx + 0.45, H + 0.5, H + 0.62, yy - 0.45, yy + 0.45)
 
     # 2. Torri tonde (nord-est con la bandiera, nord-ovest, spigolo sud-ovest) e torrione poligonale a sud-est
     for c, r, h in GAL_TONDE:
@@ -3154,24 +3262,45 @@ def gallipoli_castello():
     _anello(K, T, 0.22, 0.22, SC + 1.0, SC + 1.3, dentro=-0.1)
     for i in range(len(T) - 2):
         hh = _lato(T, i)
-        n = max(2, int(2 * hh / 0.95))
+        n = max(2, int(2 * hh / 1.45))
         for k in range(n + 1):
             x = -hh + 2 * hh * k / n
-            box(K, x - 0.2, x + 0.2, HT - 2.0, HT - 1.4, -0.1, 0.47)
+            _mensola(K, x - 0.2, x + 0.2, HT - 2.0, HT - 1.4, -0.1, 0.47)
         box(BU, -0.3, 0.3, 11.0, 12.0, -0.05, 0.04)
+        box(K, -0.5, 0.5, 10.8, 11.0, 0.0, 0.1)
+        _gal_cannoniera(K, BU, hh * 0.45, 3.4, 0.5, 0.45)
+        if i == 3:                                         # stemma sulla faccia verso il porto
+            box(K, -3.6, -1.8, 10.6, 13.0, 0.0, 0.14)
+            prism("gal_scarpa", [(-3.3, 12.7), (-2.1, 12.7), (-2.1, 11.6), (-2.7, 10.9), (-3.3, 11.6)], 0.14, 0.2)
+            box(K, -2.76, -2.64, 11.2, 12.5, 0.2, 0.23)
+            box(K, -3.15, -2.25, 11.95, 12.07, 0.2, 0.23)
+    kit.frame[:] = GLOB
+    _anello(K, T, 0.16, 0.16, HT - 2.5, HT - 2.3, dentro=-0.1)
 
     # 3. Facciata ovest verso la città: arconi ciechi intonacati, finestre murate, portale con la scritta CASTELLO
     hh = _lato(Q, IW)
     for x in (-13.0, -6.5, 6.5, 13.0):
         box(I, x - 2.6, x + 2.6, 0.0, 6.2, 0.0, 0.3)
-        half_disc(I, x, 6.2, 2.6, 0.0, 0.3, 10)
-        arch_band(K, x, 6.2, 2.85, 2.85, 0.25, 0.0, 0.36, 10)
+        half_disc(I, x, 6.2, 2.6, 0.0, 0.3, 6)
+        arch_band(K, x, 6.2, 2.85, 2.85, 0.25, 0.0, 0.36, 6)
         box(K, x - 0.7, x + 0.7, 9.6, 12.2, 0.0, 0.12)     # finestra murata con la cornice
         box(I, x - 0.5, x + 0.5, 9.8, 11.9, 0.12, 0.16)
         box(K, x - 0.9, x + 0.9, 12.2, 12.4, 0.0, 0.25)
     box(K, -2.6, 2.6, 0.0, 7.4, 0.0, 0.45)                 # avancorpo del portale
     box(I, -2.0, 2.0, 4.6, 6.6, 0.45, 0.5)
-    box("lettere", -1.5, 1.5, 5.3, 5.9, 0.5, 0.52)         # CASTELLO
+    _gal_scritta("lettere", "CASTELLO", -1.52, 5.3, 0.098, 0.52)
+    for x in (-13.0, -6.5, 6.5, 13.0):                     # tamponamenti di mattoni e chiazze d'intonaco, come nelle foto
+        box("gal_mattone", x - 1.0, x + 1.0, 7.2, 8.9, 0.0, 0.07)
+    for x, z, w, hz in ((-17.5, 9.5, 1.8, 2.4), (-9.8, 7.4, 1.2, 1.6), (0.0, 8.4, 2.2, 2.6), (9.8, 9.4, 1.4, 2.0), (17.8, 7.6, 1.6, 2.8),
+                        (-2.8, 10.6, 1.0, 1.2)):
+        box(I, x - w, x + w, z, z + hz, 0.0, 0.05)
+    for sx in (-1, 1):                                     # ringhiere di ferro ai lati del portale, tabella
+        for k in range(6):
+            box("ferro", sx * (3.4 + k * 0.9) - 0.03, sx * (3.4 + k * 0.9) + 0.03, 0.0, 1.1, 2.0, 2.06)
+        box("ferro", min(sx * 3.4, sx * 7.9), max(sx * 3.4, sx * 7.9), 1.05, 1.1, 2.0, 2.06)
+        box("ferro", min(sx * 3.4, sx * 7.9), max(sx * 3.4, sx * 7.9), 0.55, 0.59, 2.0, 2.06)
+    box("intonaco_bianco", 1.5, 2.1, 0.3, 1.9, 0.62, 0.68)
+    box("insegna", 1.55, 2.05, 1.2, 1.8, 0.68, 0.69)
     box(BU, -1.2, 1.2, 0.0, 3.0, 0.3, 0.47)
     half_disc(BU, 0.0, 3.0, 1.2, 0.3, 0.47, 10)
     box("legno", -1.15, 1.15, 0.0, 3.0, 0.47, 0.52)
@@ -3203,16 +3332,25 @@ def gallipoli_castello():
     sol(False)
     lathe(K, tx, ty, 0.0, [(SR - 0.1, tr + 0.05), (SR, tr + 0.22), (SR + 0.28, tr + 0.22), (SR + 0.4, tr + 0.02)], seg=24)
     _gal_beccatelli(tx, ty, tr, HR - 1.9, K)
+    for k, (r0, r1, hz) in enumerate(((10.9, 9.7, 1.0), (9.7, 8.5, 0.7), (8.5, 7.3, 0.4))):      # gradinate del teatro
+        _gal_corona(K, tx, ty, r0, r1, HR - 1.14, HR - 1.14 + hz)
+    kit.frame[:] = GLOB
+    box("legno", tx - 9.5, tx - 5.5, HR - 1.14, HR - 0.74, ty - 4.0, ty + 4.0)                    # palco
+    for k in range(7):
+        _gal_radiale(tx, ty, tr + (SR - 3.0) * 0.17, -1.2 + 2.4 * k / 6)
+        box(BU, -0.5, 0.5, 2.6, 3.7, -0.3, 0.12)
+        _gal_radiale(tx, ty, tr, -1.3 + 2.6 * (k + 0.5) / 7)
+        _gal_cannoniera(K, BU, 0.0, SR + 0.9, 0.45, 0.4)
     kit.frame[:] = GLOB
     _anello(K, R, 0.2, 0.2, SR, SR + 0.28, dentro=-0.1)
     for i in range(len(R)):
         if i == IE:
             continue
         hh = _lato(R, i)
-        n = max(2, int(2 * hh / 0.95))
+        n = max(2, int(2 * hh / 1.45))
         for k in range(n + 1):
             x = -hh + 2 * hh * k / n
-            box(K, x - 0.2, x + 0.2, HR - 1.9, HR - 1.3, -0.1, 0.42)
+            _mensola(K, x - 0.2, x + 0.2, HR - 1.9, HR - 1.3, -0.1, 0.42)
     kit.frame[:] = GLOB
     box(BU, 58.0, 59.0, HR - 1.3, HR + 0.9, 16.95, 17.0)
     box(BU, 60.5, 61.5, HR + 0.2, HR + 1.3, 16.95, 17.0)
@@ -3224,6 +3362,28 @@ def gallipoli_castello():
                                (-52.0, 44.0)]), [], FONDO, 0.0)
     sol(False)
     _lampione_lanterna(-36.0, -20.0)
+    kit.frame[:] = GLOB
+    pal = [(-50.5, -38.0 + 6.8 * k) for k in range(13)]
+    for (xx, yy) in pal:                                   # paletti con la catena lungo la banchina
+        cyl("ferro", xx, yy, 0.0, 0.8, 0.09, 0.07, seg=6)
+    for a, b in zip(pal, pal[1:]):
+        tube("ferro", (a[0], 0.7, a[1]), (b[0], 0.7, b[1]), 0.025, seg=4)
+    _gal_cannone(-30.0, -17.0, 2.9)
+    _gal_cannone(-33.5, -2.5, 2.9)
+    hh = kit.set_frame((-44.0, -30.0), (-44.0, -24.0))
+    _panchina(-1.0, 1.0, 0.0)
+    hh = kit.set_frame((-44.0, 12.0), (-44.0, 18.0))
+    _panchina(-1.0, 1.0, 0.0)
+    kit.frame[:] = GLOB
+    sol(True)
+    for k, (xx, yy, r, hz) in enumerate(((52.0, -16.0, 3.0, 0.5), (47.0, -31.0, 3.4, 0.7), (33.0, -38.0, 3.0, 0.5), (20.0, -36.0, 2.6, 0.6),
+                                        (-8.0, -37.0, 3.0, 0.5), (60.0, 5.0, 2.8, 0.5), (97.0, 24.0, 3.0, 0.6), (93.0, 38.0, 2.6, 0.5),
+                                        (76.0, 42.0, 3.0, 0.4), (20.0, 36.0, 2.8, 0.5), (46.0, 33.0, 2.6, 0.4))):
+        n = 6 + k % 3                                      # scogli ai piedi delle mura sul mare
+        slab("gal_scoglio", [(xx + r * (0.75 + 0.3 * math.sin(k * 3.1 + m * 2.3)) * math.cos(2 * math.pi * m / n + k),
+                              yy + r * (0.75 + 0.3 * math.sin(k * 1.7 + m * 4.1)) * math.sin(2 * math.pi * m / n + k)) for m in range(n)],
+             FONDO, hz)
+    sol(False)
     _lampione_lanterna(-41.0, 4.0)
     _lampione_lanterna(-30.0, 30.0)
 
@@ -3231,7 +3391,8 @@ def gallipoli_castello():
     _collisioni_fine("gallipoli_castello_collisioni")
     spec = {"gal_pietra": ("conci", 256, 10, 4, 0.10, 0.74, 0.20), "gal_scarpa": ("conci", 256, 10, 4, 0.12, 0.70, 0.24),
             "gal_chiara": ("conci", 256, 8, 3, 0.04, 0.90, 0.06), "gal_intonaco": ("rumore", 256, 0.06, 0.05),
-            "gal_piazza": ("rumore", 256, 0.05, 0.03)}
+            "gal_piazza": ("rumore", 256, 0.05, 0.03), "gal_mattone": ("conci", 256, 6, 8, 0.05, 0.85, 0.10),
+            "gal_scoglio": ("rumore", 256, 0.12, 0.06)}
     for nome, img in _pietre_texture("gallipoli_", 1284, spec).items():
         m = ob.data.materials[ob.data.materials.find(nome)]
         nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
