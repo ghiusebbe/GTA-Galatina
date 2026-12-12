@@ -52,3 +52,9 @@ lati le lastre sono posate in corsi diagonali (circa 45 gradi) che cambiano vers
 po' più chiari o più scuri. Stimati: posizione esatta dell'asse (`LDU_GUIDA`), larghezza della guida, misura delle
 lastre (corsi di 1 m). Non ho trovato una vista aerea: la griglia regolare di fasce della prima versione era
 inventata ed è stata tolta.
+
+## Muro tra la facciata nord e il campanile
+Dalle foto («Lecce cathedral with tower.jpg», CC BY-SA 3.0, e «Lecce, Duomo, facciata (1).jpg», CC BY-SA 4.0): è un
+muro liscio più basso della facciata (arriva circa alla balaustra), con poche finestrelle, e dietro un corpo più alto
+arretrato con altre finestre. Stimati: altezza (11,5 m), arretramento (3 m), posto delle finestrelle. Plausibili:
+grate, pluviale, porticina di servizio.

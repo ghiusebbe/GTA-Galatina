@@ -5061,10 +5061,29 @@ def lecce_duomo():
 
     # 2. Duomo: corpo sulla pianta di OpenStreetMap, navata più alta col tetto a falde
     sol(True)
-    _tappo(C, LDU_DUOMO, [], 0.0, 18.0)
+    # tra la facciata nord e il campanile il muro è più basso (dalle foto): sopra, il corpo alto è arretrato di 3 m
+    alto = [{(29.1, 52.3): (31.9, 53.3), (25.0, 64.3): (27.8, 65.3)}.get(p, p) for p in LDU_DUOMO]
+    _tappo(C, LDU_DUOMO, [], 0.0, 11.5)
+    _tappo(C, alto, [], 11.5, 18.0)
     sol(False)
-    _tappo(K, poly_offset(LDU_DUOMO, 0.25), [], 17.5, 18.0)
-    _tappo(TE, poly_offset(LDU_DUOMO, -0.5), [], 18.0, 18.3)
+    _tappo(K, poly_offset(alto, 0.25), [], 17.5, 18.0)
+    _tappo(TE, poly_offset(alto, -0.5), [], 18.0, 18.3)
+    hB = fr((29.1, 52.3), (25.0, 64.3), (10.0, 60.0))
+    box(K, -hB, hB, 0.0, 0.9, 0.0, 0.12)               # zoccolo, cornice in cima e parapetto del terrazzo
+    box(K, -hB, hB, 11.1, 11.5, 0.0, 0.3)
+    box(C, -hB, hB, 11.5, 12.1, -0.3, 0.0)
+    box(K, -hB, hB, 12.1, 12.22, -0.36, 0.06)
+    for x, z in ((-2.6, 7.4), (2.4, 7.4), (-3.6, 3.4), (3.2, 3.6)):     # finestrelle con la grata
+        _finestra(x, z, z + 1.2, 0.4, 0.0, K, V)
+        for q in (-0.2, 0.0, 0.2):
+            box(FE, x + q - 0.02, x + q + 0.02, z, z + 1.2, 0.05, 0.08)
+        box(FE, x - 0.4, x + 0.4, z + 0.58, z + 0.62, 0.05, 0.08)
+    tube(FE, (-hB + 0.35, 0.3, 0.12), (-hB + 0.35, 11.1, 0.12), 0.07, seg=6)        # pluviale all'attacco col campanile
+    box(K, hB - 2.6, hB - 1.4, 0.0, 2.5, 0.0, 0.1)     # porticina di servizio verso la facciata (plausibile)
+    box(PO, hB - 2.45, hB - 1.55, 0.0, 2.3, 0.08, 0.13)
+    fr((31.9, 53.3), (27.8, 65.3), (10.0, 60.0))
+    for x in (-3.0, 2.6):
+        _finestra(x, 13.6, 15.0, 0.45, 0.0, K, V)
     WA, WB = (7.2, 20.8), (0.9, 43.6)
     hW = fr(WA, WB, (-10.0, 30.0))
     box(C, -5.6, 5.6, 18.0, 21.4, -52.0, -0.3)
