@@ -36,3 +36,11 @@ Autori e licenze non letti: vanno controllati sulle pagine dei file prima di cit
 - Statue generiche (anche Sant'Oronzo), lapidi senza testo, intagli resi con forme semplici, colonne lisce.
 - Il Seminario è un blocco pieno: il cortile col pozzo non c'è. Niente interni.
 - La casa d'angolo tra Seminario e ingresso e la casa bassa accanto al campanile sono volumi generici.
+
+## Dettagli aggiunti dopo
+Dalle foto: capitelli a foglie e rosette del fregio sulla facciata nord, conchiglie nelle nicchie, oculi sui muri
+lisci ai lati, mensole e urne sui cornicioni del campanile, rosette agli angoli delle lapidi, lesene e volute alle
+monofore, costoloni del cupolino, semicolonne del loggiato, bugne a raggiera e stemma (sagoma) del portale del
+Seminario, mensole del cornicione, persiane verdi dei palazzi, fasce chiare del lastricato.
+Plausibili: specchiature delle porte, lanterne di ferro, tacche dell'orologio, posizione dei quattro lampioni
+(Street Lamp 01 di Poly Haven, CC0, vedi `Modelli/props_cc0/LEGGIMI.md`), figura in cima al cupolino.

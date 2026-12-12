@@ -4957,7 +4957,8 @@ kit.COLORS.update({
     "ldu_intonaco": (0.90, 0.80, 0.56), "ldu_tetto": (0.72, 0.50, 0.36), "ldu_buio": (0.08, 0.07, 0.07),
     "ldu_vetro": (0.14, 0.17, 0.21), "ldu_verde": (0.12, 0.20, 0.16), "ldu_porta": (0.22, 0.15, 0.10),
     "ldu_basolato": (0.63, 0.61, 0.57), "ldu_ferro": (0.10, 0.10, 0.11), "ldu_bronzo": (0.25, 0.38, 0.30),
-    "ldu_orologio": (0.94, 0.93, 0.90), "ldu_maiolica": (0.55, 0.62, 0.50)})
+    "ldu_orologio": (0.94, 0.93, 0.90), "ldu_maiolica": (0.55, 0.62, 0.50), "ldu_porta2": (0.31, 0.21, 0.14),
+    "ldu_verde2": (0.09, 0.15, 0.12), "ldu_luce": (1.0, 0.86, 0.5), "ldu_fuga": (0.52, 0.45, 0.32)})
 kit.TILE.update({"ldu_pietra": 3.0, "ldu_bugnato": 2.4, "ldu_intonaco": 5.0, "ldu_tetto": 4.0, "ldu_basolato": 4.0,
                  "ldu_chiara": 3.0})
 
@@ -4989,27 +4990,54 @@ def lecce_duomo():
             x = x0 + (x1 - x0) * (i + 0.5) / n
             box(K, x - 0.07, x + 0.07, z + 0.14, z + 0.86, dm - 0.07, dm + 0.07)
 
-    def colonna(x, d, z0, h, r, mat=K, seg=10):
+    def colonna(x, d, z0, h, r, mat=K, seg=12):
         lathe(mat, x, d, z0, [(0.0, 1.35 * r), (0.5 * r, 1.35 * r), (0.8 * r, 1.05 * r), (h - 1.7 * r, 0.88 * r), (h - 1.5 * r, 1.0 * r),
-                              (h - 0.5 * r, 1.3 * r), (h, 1.38 * r)], seg=seg)
+                              (h - 0.5 * r, 1.3 * r), (h, 1.38 * r)], seg=seg, folds=(seg // 2, 0.05, 1e6) if seg >= 10 else None)
 
-    def nicchia(x, z0, hw, hh, d, hs=None):
+    def nicchia(x, z0, hw, hh, d, hs=None, bella=False):
         box(BU, x - hw, x + hw, z0, z0 + hh, d - 0.05, d + 0.03)
         half_disc(BU, x, z0 + hh, hw, d - 0.05, d + 0.03, seg=8)
         box(K, x - hw - 0.15, x - hw, z0, z0 + hh, d, d + 0.1)
         box(K, x + hw, x + hw + 0.15, z0, z0 + hh, d, d + 0.1)
         arch_band(K, x, z0 + hh, hw + 0.15, hw + 0.15, 0.15, d, d + 0.1, 8)
         box(K, x - hw - 0.25, x + hw + 0.25, z0 - 0.2, z0, d, d + 0.42)
-        _statuetta(x, z0, d + 0.2, hs or (hh + hw * 0.6), "statua")
+        for j in range(1, 6):                          # conchiglia nel catino
+            a = math.pi * j / 6
+            prism(K, [(x, z0 + hh), (x + hw * math.cos(a - 0.1), z0 + hh + hw * math.sin(a - 0.1)),
+                      (x + hw * math.cos(a + 0.1), z0 + hh + hw * math.sin(a + 0.1))], d + 0.03, d + 0.05)
+        if bella:
+            kit.statue(x, z0, d + 0.22, hs or (hh + hw * 0.6))
+        else:
+            _statuetta(x, z0, d + 0.2, hs or (hh + hw * 0.6), "statua")
 
     def urna(x, d, z, k=1.0):
         lathe(K, x, d, z, [(0.0, 0.16), (0.1, 0.16), (0.16, 0.08), (0.3, 0.26), (0.5, 0.3), (0.62, 0.14), (0.72, 0.18), (0.9, 0.0)], k, 6)
 
-    def fin_ricca(x, z0, z1, hw, d):
+    def fin_ricca(x, z0, z1, hw, d, persiane=False):
         """finestra con mostra, timpano e mensola sotto il davanzale."""
         _finestra(x, z0, z1, hw, d, K, V)
         prism(K, [(x - hw - 0.35, z1 + 0.36), (x + hw + 0.35, z1 + 0.36), (x, z1 + 0.85)], d - 0.02, d + 0.2)
         prism(K, [(x - hw * 0.7, z0 - 0.16), (x + hw * 0.7, z0 - 0.16), (x, z0 - 0.7)], d - 0.02, d + 0.12)
+        for sx in (-1, 1):
+            kit.disc(K, x + sx * (hw + 0.3), z1 + 0.05, 0.15, d, d + 0.16, seg=8)
+            kit.disc(K, x + sx * (hw + 0.26), z0 + 0.1, 0.11, d, d + 0.14, seg=6)
+        prism(K, [(x - 0.12, z1 + 0.2), (x + 0.12, z1 + 0.2), (x + 0.08, z1 + 0.5), (x - 0.08, z1 + 0.5)], d + 0.2, d + 0.26)
+        if persiane:
+            for sx in (-1, 1):
+                box(VE, *sorted((x + sx * 0.02, x + sx * hw)), z0, z1, d + 0.04, d + 0.07)
+
+    def porta(x, hw, zt, d, arco, cornice, legno):
+        _portone(x, hw, zt, d, arco, cornice, legno)
+        zs = zt - hw if arco else zt
+        box(BU, x - 0.02, x + 0.02, 0.02, zs, d + 0.05, d + 0.07)
+        for sx in (-1, 1):
+            for q in range(2):
+                za = 0.3 + (zs - 0.5) * q / 2
+                box("ldu_porta2" if legno == PO else "ldu_verde2", *sorted((x + sx * 0.12, x + sx * (hw - 0.12))), za, za + (zs - 0.5) / 2 - 0.2,
+                    d + 0.05, d + 0.075)
+        if arco:
+            box(cornice, x - hw, x + hw, zs - 0.06, zs + 0.06, d + 0.05, d + 0.09)
+            prism(cornice, [(x - 0.16, zt + 0.02), (x + 0.16, zt + 0.02), (x + 0.11, zt + 0.42), (x - 0.11, zt + 0.42)], d + 0.16, d + 0.24)
 
     # 1. Lastricato della piazza
     _tappo(BA, LDU_PIAZZA, [], -0.05, 0.03)
@@ -5082,11 +5110,11 @@ def lecce_duomo():
             x = sgn * xc
             box(K, x - 0.6, x + 0.6, 0.0, 2.3, FD, FD + 1.15)
             box(K, x - 0.68, x + 0.68, 2.1, 2.3, FD, FD + 1.23)
-            colonna(x, FD + 0.62, 2.3, 7.7, 0.4, K, 12)
+            colonna(x, FD + 0.62, 2.3, 7.7, 0.4, K, 16)
             box(K, x - 0.62, x + 0.62, 10.0, 11.4, FD, FD + 1.2)
             box(K, x - 0.75, x + 0.75, 11.15, 11.4, FD, FD + 1.36)
         box(K, sgn * 8.2 - 0.45, sgn * 8.2 + 0.45, 1.3, 10.0, FD, FD + 0.28)
-        nicchia(sgn * 4.5, 3.9, 0.72, 2.2, FD)
+        nicchia(sgn * 4.5, 3.9, 0.72, 2.2, FD, bella=True)
         box(K, sgn * 4.5 - 0.8, sgn * 4.5 + 0.8, 7.6, 8.9, FD, FD + 0.08)        # specchiature sopra e sotto le nicchie
         kit.disc(K, sgn * 4.5, 8.25, 0.4, FD + 0.08, FD + 0.16, seg=8)
         box(K, sgn * 4.5 - 0.7, sgn * 4.5 + 0.7, 1.7, 3.2, FD, FD + 0.08)
@@ -5102,7 +5130,7 @@ def lecce_duomo():
     for sgn in (-1, 1):
         for xc in (3.7, 6.3, 8.4):
             box(K, sgn * xc - 0.3, sgn * xc + 0.3, 11.4, 12.6, FD + 0.4, FD + 0.95)
-        _statuetta(sgn * 6.3, 12.6, FD + 0.68, 2.1, "statua")
+        kit.statue(sgn * 6.3, 12.6, FD + 0.68, 2.1)
         urna(sgn * 8.4, FD + 0.68, 12.6, 1.1)
         _finestra_arco(sgn * 6.4, 13.4, 15.6, 0.8, 0.0, K, V)
         prism(K, [(sgn * 3.3, 12.6), (sgn * 5.4, 12.6), (sgn * 5.0, 13.4), (sgn * 4.0, 13.9), (sgn * 3.7, 15.6), (sgn * 3.3, 16.2)][::sgn],
@@ -5155,6 +5183,14 @@ def lecce_duomo():
                 box(K, *sorted((sgn * (h - 0.75), sgn * h)), z0, z1 - 0.9, 0.0, 0.16)
                 box(BG, *sorted((sgn * (h - 1.75), sgn * (h - 1.15))), z0 + 1.2, z1 - 1.8, 0.0, 0.07)
             balaustra(-h - 0.3, h + 0.3, z1, 0.12, 0.36)
+            for q in range(int((2 * h - 0.4) / 0.55) + 1):                     # mensole sotto il cornicione
+                xq = -h + 0.3 + 0.55 * q
+                box(K, xq - 0.11, xq + 0.11, z1 - 1.14, z1 - 0.9, 0.0, 0.2)
+            for sgn in (-1, 1):
+                box(K, *sorted((sgn * (h - 0.85), sgn * (h + 0.02))), z1 - 1.75, z1 - 1.3, 0.0, 0.24)   # capitelli e basi
+                box(K, *sorted((sgn * (h - 0.82), sgn * h)), z0, z0 + 0.5, 0.0, 0.22)
+                if ip < 2:
+                    urna(sgn * (h + 0.2), 0.24, z1 + 1.15, 0.8)
             for sgn in (-1, 1):
                 box(K, sgn * (h + 0.2) - 0.22, sgn * (h + 0.2) + 0.22, z1, z1 + 1.15, 0.02, 0.46)
             zc = z0 + (z1 - z0) * (0.36 if ip else 0.3)
@@ -5171,21 +5207,36 @@ def lecce_duomo():
                 box(K, 1.8, 2.0, 13.8, 16.2, 0.0, 0.12)
                 for sgn in (-1, 1):
                     box(BU, sgn * 3.3 - 0.18, sgn * 3.3 + 0.18, 17.6, 18.3, 0.0, 0.03)
+                    for zz in (13.7, 16.3):            # rosette agli angoli della lapide
+                        kit.disc(K, sgn * 2.0, zz, 0.2, 0.0, 0.16, seg=8)
+                kit.disc(K, 0.0, 12.6, 0.45, 0.0, 0.12, seg=10)
+                box(K, -h, h, 4.7, 5.0, 0.0, 0.14)
+                box(K, -h, h, 12.2, 12.5, 0.0, 0.14)
             else:
                 _finestra_arco(0.0, zc - 1.4, zc + 1.3, 0.8, 0.02, K, BU)       # monofora con la campana
                 box(K, -1.5, 1.5, zc - 1.75, zc - 1.55, 0.0, 0.5)
                 balaustra(-1.2, 1.2, zc - 1.55, 0.28, 0.44, 0.4)
                 prism(K, [(-1.5, zc + 2.45), (1.5, zc + 2.45), (0.0, zc + 3.2)], 0.0, 0.25)
+                prism(K, [(-0.16, zc + 1.95), (0.16, zc + 1.95), (0.1, zc + 2.4), (-0.1, zc + 2.4)], 0.14, 0.24)
+                for sgn in (-1, 1):                    # lesene e volute ai lati della monofora
+                    box(K, *sorted((sgn * 1.15, sgn * 1.45)), zc - 1.55, zc + 2.2, 0.0, 0.14)
+                    kit.disc(K, sgn * 1.75, zc - 1.1, 0.32, 0.0, 0.14, seg=8)
+                    kit.disc(K, sgn * 1.62, zc + 1.9, 0.2, 0.0, 0.14, seg=8)
+                    for q in range(2):                 # mensole del balconcino
+                        box(K, sgn * (0.4 + 0.7 * q) - 0.1, sgn * (0.4 + 0.7 * q) + 0.1, zc - 2.15, zc - 1.75, 0.0, 0.38)
                 lathe("ldu_bronzo", 0.0, 0.08, zc - 0.9, [(0.0, 0.42), (0.1, 0.38), (0.6, 0.26), (0.85, 0.16), (0.95, 0.0)], seg=6, squash=0.4)
                 if z1 - zc > 6.5:                      # lapide in alto
                     for za, zb in ((z1 - 4.1, z1 - 3.95), (z1 - 2.3, z1 - 2.15)):
                         box(K, -1.6, 1.6, za, zb, 0.0, 0.1)
                     for sgn in (-1, 1):
                         box(K, *sorted((sgn * 1.45, sgn * 1.6)), z1 - 3.95, z1 - 2.3, 0.0, 0.1)
+                        for zz in (z1 - 4.02, z1 - 2.22):
+                            kit.disc(K, sgn * 1.6, zz, 0.17, 0.0, 0.15, seg=8)
         if ip >= 2:                                    # pinnacoli a piramide sugli spigoli
             mondo()
             for px, py in poly_offset(TW, 0.05):
                 lathe(K, px, -py, z1 + 1.0, [(0.0, 0.42), (0.25, 0.42), (0.3, 0.3), (2.6, 0.06), (2.8, 0.14), (3.0, 0.0)], seg=4)
+                ball(K, px, z1 + 4.05, -py, 0.12, seg=4)
     mondo()
     sol(True)
     lathe(C, cxT, -cyT, 59.5, [(0.0, 2.55), (4.6, 2.55)], seg=8)
@@ -5221,14 +5272,20 @@ def lecce_duomo():
             box(K, xb - 0.38, xb + 0.38, 5.2, 10.4, -0.6, 0.0)
             box(K, xb - 0.46, xb + 0.46, 8.0, 8.25, -0.66, 0.08)
             box(K, xb - 0.3, xb + 0.3, 11.0, 12.15, -0.45, 0.05)
-            ball(K, xb, 12.4, -0.2, 0.22, seg=6)
+            urna(xb, -0.2, 12.15, 0.75)
+            lathe(K, xb, 0.04, 5.34, [(0.0, 0.24), (0.12, 0.24), (0.18, 0.17), (2.35, 0.15), (2.42, 0.2), (2.6, 0.26), (2.66, 0.26)], seg=8)
+            if k % 2 == 0 and 0 < k < nb:              # lanterne di ferro sui pilastri
+                box(FE, xb - 0.03, xb + 0.03, 3.9, 3.96, 0.0, 0.5)
+                box("ldu_luce", xb - 0.12, xb + 0.12, 3.5, 3.86, 0.38, 0.62)
+                box(FE, xb - 0.15, xb + 0.15, 3.86, 3.92, 0.35, 0.65)
         for k in range(nb):
             x0, x1 = -h + bay * k, -h + bay * (k + 1)
             xm, r = (x0 + x1) / 2, bay / 2 - 0.38
             out = [(x0, 8.25), (xm - r, 8.25)] + [(xm - r * math.cos(math.pi * j / 8), 8.25 + r * math.sin(math.pi * j / 8)) for j in range(1, 8)]
             prism(K, out + [(xm + r, 8.25), (x1, 8.25), (x1, 10.4), (x0, 10.4)], -0.6, 0.0)
             balaustra(x0 + 0.38, x1 - 0.38, 5.2, -0.36, -0.12)
-            _portone(xm, 0.7, 3.5, 0.0, True, K, VE)
+            prism(K, [(xm - 0.18, 8.25 + r - 0.05), (xm + 0.18, 8.25 + r - 0.05), (xm + 0.12, 8.25 + r + 0.45), (xm - 0.12, 8.25 + r + 0.45)], -0.1, 0.1)
+            porta(xm, 0.7, 3.5, 0.0, True, K, VE)
             if k % 2 == 0:
                 box(VE, xm - 0.6, xm + 0.6, 5.2, 7.7, -2.6, -2.56)
                 box(K, xm - 0.8, xm + 0.8, 7.7, 7.95, -2.6, -2.45)
@@ -5249,6 +5306,13 @@ def lecce_duomo():
             arch_band(K, 0.0, 18.0, 1.0, 1.0, 0.15, -0.7, -0.58, n=16, t0=0.0, t1=2 * math.pi)
             box(BU, -0.03, 0.03, 18.0, 18.6, -0.62, -0.6)
             box(BU, 0.0, 0.42, 17.97, 18.03, -0.62, -0.6)
+            for q in range(12):                        # tacche delle ore
+                a = math.pi / 6 * q
+                tube(BU, (0.62 * math.cos(a), 18.0 + 0.62 * math.sin(a), -0.61), (0.76 * math.cos(a), 18.0 + 0.76 * math.sin(a), -0.61), 0.025, seg=3)
+            for sgn in (-1, 1):
+                kit.disc(K, sgn * 3.7, 17.25, 0.55, -1.5, -0.62, seg=10)
+                urna(sgn * 4.4, -1.4, 16.6, 0.9)
+                urna(sgn * 2.3, -1.15, 19.55, 0.7)
             box(K, -1.1, 1.1, 19.55, 21.5, -1.5, -0.9)                           # campaniletto a due fornici
             for sgn in (-1, 1):
                 box(BU, sgn * 0.5 - 0.3, sgn * 0.5 + 0.3, 19.9, 20.9, -1.52, -0.88)
@@ -5279,6 +5343,9 @@ def lecce_duomo():
     box(C, -hS - 0.1, hS + 0.1, 18.0, 18.7, 0.0, 0.3)
     box(K, -hS - 0.2, hS + 0.2, 18.7, 19.4, 0.0, 0.9)
     balaustra(-hS, hS, 19.4, 0.45, 0.7)
+    for q in range(int(2 * hS / 0.7)):                 # mensole del cornicione
+        xq = -hS + 0.35 + 0.7 * q
+        box(K, xq - 0.12, xq + 0.12, 18.42, 18.7, 0.3, 0.75)
     for k in range(10):
         xp = -hS + bay * k
         xp = max(-hS + 0.5, min(hS - 0.5, xp))
@@ -5286,11 +5353,17 @@ def lecce_duomo():
         box(K, xp - 0.62, xp + 0.62, 16.6, 17.4, 0.0, 0.42)
         box(K, xp - 0.6, xp + 0.6, 17.4, 19.4, 0.0, 0.5)
         box(K, xp - 0.28, xp + 0.28, 19.4, 20.55, 0.38, 0.78)
+        urna(xp, 0.58, 20.55, 0.8)
+        for q in range(1, 26):                         # fughe delle bugne
+            box("ldu_fuga", xp - 0.5, xp + 0.5, 0.9 + 0.6 * q - 0.025, 0.9 + 0.6 * q + 0.025, 0.3, 0.306)
+        for sx in (-1, 1):                             # capitello a mensola con le volute
+            kit.disc(K, xp + sx * 0.5, 16.95, 0.2, 0.3, 0.5, seg=8)
+        prism(K, [(xp - 0.3, 16.6), (xp + 0.3, 16.6), (xp, 16.0)], 0.3, 0.4)
     for k in range(9):
         xm = -hS + bay * (k + 0.5)
         _finestra(xm, 21.0, 22.4, 0.45, -3.0, K, V)
         if k == 4:
-            _portone(xm, 1.5, 6.4, 0.0, True, K, VE)
+            porta(xm, 1.5, 6.4, 0.0, True, K, VE)
             box(K, xm - 2.3, xm + 2.3, 7.6, 8.0, 0.0, 1.3)                       # balcone su mensole
             for sx in (-1.6, 0.0, 1.6):
                 prism(K, [(xm + sx - 0.2, 7.6), (xm + sx + 0.2, 7.6), (xm + sx + 0.2, 6.9), (xm + sx - 0.2, 6.9)], 0.0, 0.9)
@@ -5302,6 +5375,12 @@ def lecce_duomo():
             for sx in (-1.5, -0.5, 0.5, 1.5):
                 colonna(xm + sx, 0.12, 8.0, 3.4, 0.1, K, 6)
             box(K, xm - 1.9, xm + 1.9, 12.3, 12.6, 0.0, 0.4)
+            arch_band(BG, xm, 4.9, 2.15, 2.15, 0.6, 0.0, 0.22, n=10)            # bugne a raggiera del portale
+            for sx in (-1, 1):
+                box(BG, *sorted((xm + sx * 1.55, xm + sx * 2.15)), 0.9, 4.9, 0.0, 0.22)
+                kit.disc(K, xm + sx * 2.0, 7.2, 0.32, 0.0, 0.7, seg=8)
+            prism(K, [(xm - 0.45, 7.55), (xm + 0.45, 7.55), (xm + 0.5, 6.95), (xm, 6.45), (xm - 0.5, 6.95)], 0.22, 0.42)   # stemma
+            prism(C, [(xm - 0.3, 7.45), (xm + 0.3, 7.45), (xm + 0.33, 7.0), (xm, 6.65), (xm - 0.33, 7.0)], 0.42, 0.45)
         else:
             fin_ricca(xm, 2.4, 5.2, 0.62, 0.0)
             box(FE, xm - 0.62, xm + 0.62, 2.4, 5.2, 0.04, 0.06)
@@ -5319,8 +5398,8 @@ def lecce_duomo():
         box(BG, -h, h, 0.0, 5.3, 0.0, 0.12)
         for k in range(nb):
             xm = -h + bay * (k + 0.5)
-            _portone(xm, 1.15, 4.3, 0.12, True, BG, VE)
-            fin_ricca(xm, 6.6, 8.4, 0.55, 0.0)
+            porta(xm, 1.15, 4.3, 0.12, True, K, VE)
+            fin_ricca(xm, 6.6, 8.4, 0.55, 0.0, True)
             kit.disc(K, xm, hmax - 0.45, 0.3, 0.0, 0.08, seg=8)                  # occhi ovali del parapetto
             kit.disc(BU, xm, hmax - 0.45, 0.18, 0.08, 0.1, seg=8)
 
@@ -5352,6 +5431,70 @@ def lecce_duomo():
         box(K, px - 0.85, px + 0.85, 4.6, 4.9, -py - 0.85, -py + 0.85)
         box(K, px - 0.85, px + 0.85, 0.0, 0.7, -py - 0.85, -py + 0.85)
         _statuetta(px, 4.9, -py, 2.2, "statua")
+
+    # 8. Dettagli: capitelli e fregi della facciata nord, muri lisci ai lati, cupolino, fasce del lastricato, lampioni
+    def capitello(x, d, z, r):
+        box(K, x - 1.5 * r, x + 1.5 * r, z - 0.12, z + 0.02, d - 1.5 * r, d + 1.5 * r)
+        for j in range(8):
+            a = math.pi / 8 + math.pi / 4 * j
+            ball(K, x + 1.25 * r * math.cos(a), z - 0.42, d + 1.25 * r * math.sin(a), 0.42 * r, seg=4)
+            ball(K, x + 1.1 * r * math.cos(a + 0.39), z - 0.75, d + 1.1 * r * math.sin(a + 0.39), 0.36 * r, seg=4)
+
+    hN = fr(NA, NB, (10.0, 80.0))
+    FD = 0.6
+    for sgn in (-1, 1):
+        for xc in (2.75, 6.3):
+            capitello(sgn * xc, FD + 0.62, 10.0, 0.4)
+        capitello(sgn * 2.15, FD + 0.5, 18.0, 0.28)
+        for q in range(3):                             # specchiature della porta
+            box("ldu_porta2", *sorted((sgn * 0.2, sgn * 1.25)), 0.8 + 1.5 * q, 2.0 + 1.5 * q, FD + 0.05, FD + 0.09)
+        prism(K, [(sgn * 4.5 - 0.42, 2.45), (sgn * 4.5, 2.95), (sgn * 4.5 + 0.42, 2.45), (sgn * 4.5, 1.95)], FD + 0.08, FD + 0.14)
+        kit.disc(K, sgn * 7.25, 5.8, 0.24, FD + 0.08, FD + 0.15, seg=8)
+        kit.disc(K, sgn * 1.9, 20.25, 0.3, FD + 0.3, FD + 0.4, seg=8)             # riccioli del coronamento
+        tube(K, (sgn * 3.6, 12.75, FD + 0.6), (sgn * 5.2, 13.05, FD + 0.6), 0.2, 0.14, seg=6)   # figure sdraiate sulle volute
+        ball(K, sgn * 3.5, 13.05, FD + 0.6, 0.2, seg=6)
+    box(BU, -0.02, 0.02, 0.66, 4.95, FD + 0.05, FD + 0.1)
+    prism(K, [(-0.28, 7.95), (0.28, 7.95), (0.18, 8.55), (-0.18, 8.55)], FD + 0.3, FD + 0.6)   # chiave dell'arco
+    for k in range(13):
+        x = -hN + 0.9 + (2 * hN - 1.8) * k / 12
+        kit.disc(K, x, 10.75, 0.15, FD + 0.35, FD + 0.42, seg=8)                # rosette del fregio
+    kit.disc(K, 0.0, 17.25, 0.3, FD + 0.3, FD + 0.42, seg=8)
+    for a, b, v in (((0.9, 43.6), (7.4, 45.6), (0.0, 70.0)), ((24.3, 50.8), (29.1, 52.3), (20.0, 80.0))):
+        h = fr(a, b, v)                                # muri lisci ai lati della facciata: zoccolo, fascia, finestra
+        box(K, -h, h, 0.0, 1.3, 0.0, 0.2)
+        box(K, -h, h, 11.0, 11.4, 0.0, 0.3)
+        _finestra(0.0, 13.2, 15.6, 0.7, 0.0, K, V)
+        kit.disc(V, 0.0, 6.5, 0.55, 0.0, 0.04, seg=10)
+        arch_band(K, 0.0, 6.5, 0.72, 0.72, 0.17, 0.0, 0.14, n=12, t0=0.0, t1=2 * math.pi)
+    hW = fr(WA, WB, (-10.0, 30.0))
+    for sgn in (-1, 1):
+        capitello(sgn * 2.3, 0.65 + 0.45, 7.2, 0.3)
+        for q in range(3):
+            box("ldu_porta2", *sorted((sgn * 0.2, sgn * 1.3)), 0.7 + 1.45 * q, 1.85 + 1.45 * q, 0.7, 0.74)
+    mondo()
+    for k in range(8):                                 # cupolino: lesene, urne e costoloni
+        a = math.pi / 8 + math.pi / 4 * k
+        ca, sa = math.cos(a), math.sin(a)
+        tube(K, (cxT + 2.62 * ca, 59.6, -cyT - 2.62 * sa), (cxT + 2.62 * ca, 63.7, -cyT - 2.62 * sa), 0.2, seg=4)
+        urna(cxT + 2.75 * ca, -cyT - 2.75 * sa, 64.35, 0.8)
+        pts = [(2.38, 64.3), (2.24, 65.2), (1.74, 66.2), (0.98, 67.0), (0.32, 67.4)]
+        for (r0, z0), (r1, z1) in zip(pts, pts[1:]):
+            tube(K, (cxT + r0 * ca, z0, -cyT - r0 * sa), (cxT + r1 * ca, z1, -cyT - r1 * sa), 0.09, seg=3)
+    _statuetta(cxT, 68.5, -cyT, 1.3, FE)
+    for px, py in ((-13.2, 90.2), (-2.2, 93.6)):
+        kit.statue(px, 4.9, -py, 2.3)
+        for sx, sy in ((-0.6, -0.6), (0.6, -0.6), (0.6, 0.6), (-0.6, 0.6)):
+            ball(K, px + sx, 5.05, -py - sy, 0.16, seg=4)
+    hS = fr((-33.0, 78.6), (-22.7, 43.6))
+    for x in (-12.0, 0.0, 12.0):                       # fasce chiare del lastricato
+        box(K, x - 0.35, x + 0.35, 0.03, 0.045, 1.0, 24.0)
+    for dd in (9.0, 18.0):
+        box(K, -16.0, 16.0, 0.03, 0.046, dd - 0.35, dd + 0.35)
+    for x in (-15.0, 15.0):
+        _arredo("street_lamp_01", 340, x, 0.05, 2.6)
+    h = fr((10.9, 98.3), (18.2, 76.2))
+    for x in (-7.0, 7.0):
+        _arredo("street_lamp_01", 340, x, 0.05, 2.2)
 
     ob = kit.build("lecce_duomo")
     _collisioni_fine("lecce_duomo_collisioni")
