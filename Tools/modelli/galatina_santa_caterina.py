@@ -881,8 +881,25 @@ def portale(nome, cx, z_imp, fasce, y_muro, porta_w, porta_h, lunetta_mat):
 
 
 # --- muro basso (z <= marcapiano, con i timpanetti delle navate laterali), intonacato
-BASSO = [(0.0, Z_MARC), (6.95, Z_MARC), (8.5, 10.4), (10.1, Z_MARC), (14.1, Z_MARC), (14.1, 0.0)]
-muro_basso = estrudi_xz("fac_muro_basso", specchia(BASSO), YF - T, YF, INT_FAC)
+# Le due ali NON sono uguali (misure dalla foto intera della facciata, presa di sbieco e riportata in metri con
+# l'altezza del marcapiano): a sinistra il muro è più alto, a destra più basso. Per ogni lato: quota d'attacco al
+# corpo centrale, colmo del timpanetto, quota del tratto piano esterno.
+X_ATT, X_COLMO, X_PIANO = 6.2, 8.8, 11.4
+ALI = {1: (Z_MARC, 10.75, 9.6), -1: (8.35, 9.6, 8.1)}
+
+
+def quota_ala(s, x):
+    """Quota del filo alto del muro dell'ala s (+1 sinistra di chi guarda) all'ascissa |x|."""
+    zi, zp, zj = ALI[s]
+    x = abs(x)
+    if x <= X_COLMO:
+        return zi + (zp - zi) * (x - X_ATT) / (X_COLMO - X_ATT)
+    return zp + (zj - zp) * min(x - X_COLMO, X_PIANO - X_COLMO) / (X_PIANO - X_COLMO)
+
+
+BASSO = ([(14.1, 0.0), (14.1, ALI[1][2]), (X_PIANO, ALI[1][2]), (X_COLMO, ALI[1][1]), (X_ATT, Z_MARC), (-X_ATT, Z_MARC),
+          (-X_ATT, ALI[-1][0]), (-X_COLMO, ALI[-1][1]), (-X_PIANO, ALI[-1][2]), (-14.1, ALI[-1][2]), (-14.1, 0.0)])
+muro_basso = estrudi_xz("fac_muro_basso", BASSO, YF - T, YF, INT_FAC)
 sottrai(muro_basso, box("taglio_porta", (0, YF - T / 2, -0.1), (PORTA_W, T + 1.0, PORTA_H + 0.1), O))
 uv_cubo(muro_basso, 3.0)
 # --- corpo centrale alto in conci, arretrato, con i due pilastri d'angolo
@@ -901,24 +918,24 @@ for s in (-1, 1):
 # --- cornici: marcapiano, falde del timpano centrale e dei timpanetti, gronde delle ali
 box("fac_marcapiano", (0, YF + 0.06, Z_MARC - 0.18), (12.6, 0.3, 0.22), PF)
 for s in (-1, 1):
-    box("fac_cornice_ala", (s * 12.1, YF + 0.06, Z_MARC - 0.18), (4.1, 0.3, 0.22), PF)
-    for (xa, za), (xb, zb), y0, y1 in (((0.0, 18.55), (5.55, 14.0), YF - T - 0.1, Y_ALTO + 0.28),
-                                       ((6.85, Z_MARC), (8.5, 10.55), YF - 0.4, YF + 0.22),
-                                       ((8.5, 10.55), (10.2, Z_MARC), YF - 0.4, YF + 0.22)):
-        estrudi_xz("fac_cornice_falda", [(s * xa, za), (s * xb, zb), (s * xb, zb - 0.26), (s * xa, za - 0.26)], y0, y1, PF)
-    # timpanetti delle navatelle (colmo 10.55 a x 8.5): 5 archetti contigui a gradini, trilobato quello al colmo
-    fila_archetti(f"fac_arch_t{s}", [s * (8.5 + j * 0.56) for j in range(-2, 3)],
-                  lambda x: 10.55 - 0.26 - 0.97 * abs(abs(x) - 8.5) - 0.3 - 0.32,
-                  lambda x: 10.55 - 0.26 - 0.97 * abs(abs(x) - 8.5) + 0.03, 0.32, YF + 0.18, 0.18, PF,
-                  gamba=0.32, trilobi=lambda k: k % 2 == 0, sp=0.08)
-    # ali: fila orizzontale di archi contigui su mensole a gradini, fascia liscia sopra fino alla cornice
-    fila_archetti(f"fac_arch_a{s}", [s * (10.55 + k * 0.72) for k in range(5)],
-                  lambda x: Z_MARC - 0.18 - 0.9 - 0.4, lambda x: Z_MARC - 0.18 + 0.03, 0.4, YF + 0.18, 0.18, PF,
+    zi, zp, zj = ALI[s]
+    box("fac_cornice_ala", (s * (X_PIANO + 14.1) / 2, YF + 0.06, zj - 0.18), (14.1 - X_PIANO + 0.1, 0.3, 0.22), PF)
+    estrudi_xz("fac_cornice_falda", [(0.0, 18.55), (s * 5.55, 14.0), (s * 5.55, 14.0 - 0.26), (0.0, 18.55 - 0.26)],
+               YF - T - 0.1, Y_ALTO + 0.28, PF)
+    for (xa, za), (xb, zb) in (((X_ATT, zi + 0.04), (X_COLMO, zp + 0.15)), ((X_COLMO, zp + 0.15), (X_PIANO, zj + 0.04))):
+        estrudi_xz("fac_cornice_falda", [(s * xa, za), (s * xb, zb), (s * xb, zb - 0.22), (s * xa, za - 0.22)], YF - 0.4, YF + 0.22, PF)
+    # timpanetto: archetti contigui a gradini sotto le due falde; sono intonacati come il muro (dalla foto)
+    fila_archetti(f"fac_arch_t{s}", [s * (X_COLMO + j * 0.56) for j in range(-4, 5)],
+                  lambda x, s=s: quota_ala(s, x) - 0.2 - 0.3 - 0.32, lambda x, s=s: quota_ala(s, x) - 0.15, 0.32, YF + 0.18, 0.18,
+                  INT_FAC, gamba=0.32, trilobi=lambda k: k % 2 == 0, sp=0.08)
+    # tratto piano esterno: quattro archi su mensole, più in basso della cornice, con la fascia liscia sopra
+    fila_archetti(f"fac_arch_a{s}", [s * (X_PIANO + 0.42 + k * 0.6) for k in range(4)],
+                  lambda x, zj=zj: zj - 1.5, lambda x, zj=zj: zj - 0.18, 0.34, YF + 0.18, 0.18, INT_FAC,
                   gamba=0.0, trilobi=lambda k: k % 2 == 1, sp=0.08)
 # timpano centrale (cornice 18.55 -> 14.0 su 5.55 m): 9 + 9 archetti contigui a gradini, coppia trilobata al colmo
 XS_C = sorted(s * (0.29 + k * 0.58) for s in (-1, 1) for k in range(9))
 fila_archetti("fac_arch_c", XS_C, lambda x: 18.55 - 0.26 - 0.82 * abs(x) - 0.6 - 0.335,
-              lambda x: 18.55 - 0.26 - 0.82 * abs(x) + 0.03, 0.335, Y_ALTO + 0.2, 0.2, PF,
+              lambda x: 18.55 - 0.26 - 0.82 * abs(x) + 0.03, 0.335, Y_ALTO + 0.2, 0.2, CONCI_M,
               gamba=0.45, trilobi=lambda k: int(abs(k - 8.5) - 0.5) % 2 == 0)
 box("croce", (0, YF - T / 2, 18.3), (0.2, 0.2, 1.5), S)
 box("croce_braccio", (0, YF - T / 2, 19.2), (0.8, 0.2, 0.2), S)
@@ -996,7 +1013,7 @@ for s in (-1, 1):
 FORO = materiale("foro_scuro", srgb(28, 26, 30))
 # --- oculi: rosetta traforata sopra il portale di sinistra, vetro semplice a destra, finestre tonde sulle ali
 for cx, cz, r_v, r_c, traforo in ((6.75, 6.15, 0.46, 0.72, True), (-6.75, 6.0, 0.42, 0.62, False),
-                                  (10.3, 6.2, 0.88, 1.12, False), (-10.5, 6.1, 0.5, 0.75, False)):
+                                  (10.6, 6.3, 0.85, 1.08, False), (-10.5, 6.1, 0.5, 0.75, False)):
     # l'oculo dell'ala sinistra è il più grande e ha la grata a maglie (dalla foto intera della facciata)
     ghiera(f"fac_oculo{cx}", cx, cz, r_v, r_c, YF + 0.16, 0.16, FREGIO2, 0, 2 * math.pi, lati=24)
     if traforo:

@@ -51,3 +51,10 @@ Le texture `sc_*.jpg` sono opere derivate e restano sotto la licenza della foto 
 | [Visitazione. Galatina, Santa Caterina -FG.jpg](https://commons.wikimedia.org/wiki/File:Visitazione._Galatina%2C_Santa_Caterina_-FG.jpg) | Fabrizio Garrisi | CC0 |
 
 `sc_fregio.jpg`, `sc_fregio2.jpg`, `sc_conci.jpg` (materiali della facciata 3D): ritagli ripetuti a specchio da [Galatina - Santa Caterina d%27Alessandria - 01.jpg](https://commons.wikimedia.org/wiki/File:Galatina_-_Santa_Caterina_d%27Alessandria_-_01.jpg) (vedi licenza sulla pagina). Le misure della facciata vengono anche da [01- Santa Caterina d%27Alessandria a Galatina, facciata -FG.jpg](https://commons.wikimedia.org/wiki/File:01-_Santa_Caterina_d%27Alessandria_a_Galatina,_facciata_-FG.jpg), Fabrizio Garrisi, CC BY-SA 4.0.
+
+## Facciata: misure delle ali
+Le ali della facciata non sono simmetriche. Quote del muro, dei timpanetti e posto degli oculi vengono dalla foto
+intera «01- Santa Caterina d'Alessandria a Galatina, facciata -FG.jpg» (Fabrizio Garrisi, Wikimedia Commons), presa
+di sbieco e riportata in metri con l'altezza del marcapiano: sono stime (errore di qualche decina di centimetri).
+Dalla stessa foto: archetti intonacati come il muro, conci del timpano più scuri dell'intonaco, cornici in pietra chiara,
+oculo grande con la grata sull'ala sinistra.
