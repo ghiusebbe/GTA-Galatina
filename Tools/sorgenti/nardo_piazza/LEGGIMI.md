@@ -13,8 +13,9 @@ Modello tutto di geometria (`nardo_piazza()` in `Modelli/citta_salento.py`), sen
   - Paolo Monti, Servizio fotografico (Nardò, 1978), BEIC 6355672 e 6358352, CC BY-SA 4.0 (guglia dal loggiato,
     coronamento del Sedile).
 
-Dalle foto: Guglia dell'Immacolata (gradini tondi, due corpi con contrafforti agli spigoli e quattro statue, pinnacoli,
-cuspide a piani, sfera e statua bianca; alta 19 m); Palazzo di Città (loggiato a sette arcate su colonne, piano nobile
+Dalle foto: Guglia dell'Immacolata (pianta ottagonale; gradini tondi; corpo basso con stemmi a scudo e mensoloni a
+voluta con mascherone sugli smussi; festone; quattro statue; corpo alto a pannelli scolpiti; cornice con volute, conchiglie
+e quattro pinnacoli su vaso; cuspide a tre piani con riccioli; sfera e statua bianca con l'aureola di stelle; alta 19 m); Palazzo di Città (loggiato a sette arcate su colonne, piano nobile
 con lesene, finestre a timpano, arcone centrale, orologio e torretta della campana); ala gialla accanto; Sedile (cubo di
 carparo con arconi vetrati a grata su due lati, attico e coronamento con tre statue, volute e pinnacoli); San Trifone
 (facciata a due ordini con lesene, portale, finestrone e fastigio); casa bianca col balcone tra Sedile e San Trifone;
@@ -32,3 +33,6 @@ OpenStreetMap dietro di loro. Il prefab `Landmarks/nardo_piazza.prefab` è scrit
 le mette `LandmarkBuilder` usando il pezzo `nardo_piazza_collider`.
 
 Arredi: panchine, lampioni, tavolini e vasi di Poly Haven, CC0.
+
+Gli arabeschi dei pannelli scolpiti sono una texture generata dallo script (`_intaglio_texture`), non copiata dalle foto:
+il disegno vero è diverso. I lumi a muro a due globi sono messi dove sembrava verosimile.

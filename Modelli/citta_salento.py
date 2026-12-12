@@ -2949,15 +2949,58 @@ kit.COLORS.update({
     "nar_crema": (0.90, 0.85, 0.72), "nar_carparo": (0.76, 0.63, 0.42), "nar_pietra": (0.89, 0.83, 0.69),
     "nar_basolato": (0.74, 0.70, 0.62), "nar_zoccolo": (0.66, 0.62, 0.55), "nar_buio": (0.11, 0.10, 0.09),
     "nar_vetro": (0.17, 0.21, 0.25), "nar_ferro": (0.10, 0.10, 0.11), "nar_legno": (0.34, 0.23, 0.14),
-    "nar_verde": (0.15, 0.30, 0.21), "nar_tenda": (0.60, 0.10, 0.10), "nar_bianco": (0.95, 0.95, 0.93),
+    "nar_verde": (0.15, 0.30, 0.21), "nar_intaglio": (0.80, 0.67, 0.45), "nar_sfera": (0.70, 0.70, 0.69), "nar_tenda": (0.60, 0.10, 0.10), "nar_bianco": (0.95, 0.95, 0.93),
 })
 kit.TILE.update({"nar_calce": 5.0, "nar_giallo": 5.0, "nar_rosso": 5.0, "nar_crema": 5.0, "nar_carparo": 2.6,
-                 "nar_pietra": 2.8, "nar_basolato": 4.0, "nar_zoccolo": 3.0})
+                 "nar_pietra": 2.8, "nar_basolato": 4.0, "nar_zoccolo": 3.0, "nar_intaglio": 0.8})
+
+
+def _intaglio_texture(nome, file):
+    """texture ripetibile di pietra scolpita ad arabeschi (girali specchiati, stelo, rosetta) in rilievo chiaro su fondo scuro."""
+    import numpy as np
+    n = 128
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    pts = []
+
+    def girale(cx, cy, r, giri, s, fase):
+        for t in np.linspace(0, 1, 70):
+            a = fase + s * 2 * np.pi * giri * t
+            rr = r * (1 - 0.78 * t)
+            for mx in (cx + rr * np.cos(a), 1 - cx - rr * np.cos(a)):
+                pts.append((mx, cy + rr * np.sin(a)))
+
+    girale(0.27, 0.25, 0.20, 1.5, 1, np.pi / 2)
+    girale(0.27, 0.75, 0.20, 1.5, -1, -np.pi / 2)
+    for t in np.linspace(0, 1, 40):
+        pts.append((0.5, t))
+        pts.append((0.5 + 0.09 * np.cos(2 * np.pi * t), 0.5 + 0.09 * np.sin(2 * np.pi * t)))
+        pts.append((0.5 + 0.07 * np.cos(2 * np.pi * t), 0.0 + 0.07 * np.sin(2 * np.pi * t)))
+        for s in (-1, 1):
+            pts.append((0.5 + s * 0.23 * t, 0.5 + 0.10 * np.sin(np.pi * t)))
+            pts.append((0.5 + s * 0.23 * t, 0.0 + 0.10 * np.sin(np.pi * t)))
+    d = np.full((n, n), 9.0)
+    for px, py in pts:
+        dx = np.abs(xx - px % 1.0)
+        dy = np.abs(yy - py % 1.0)
+        d = np.minimum(d, np.hypot(np.minimum(dx, 1 - dx), np.minimum(dy, 1 - dy)))
+    h = np.clip(1.25 - d / 0.035, 0, 1)
+    luce = h - np.roll(np.roll(h, 2, 0), -2, 1)
+    rng = np.random.default_rng(1769)
+    t = np.ones((n, n, 3)) * np.array(kit.COLORS[nome]) * (0.66 + 0.40 * h + 0.35 * luce + rng.uniform(-0.03, 0.03, (n, n)))[..., None]
+    if nome in bpy.data.images:
+        bpy.data.images.remove(bpy.data.images[nome])
+    img = bpy.data.images.new(nome, n, n)
+    img.pixels[:] = np.concatenate([np.clip(t, 0, 1), np.ones((n, n, 1))], axis=2).astype(np.float32).ravel()
+    img.filepath_raw = os.path.join(kit.HERE, "textures", file)
+    img.file_format = "PNG"
+    img.save()
+    return img
 
 
 def nardo_piazza():
     W, GI, RO, CR, KC, PT = "nar_calce", "nar_giallo", "nar_rosso", "nar_crema", "nar_carparo", "nar_pietra"
     B, V, FE, LG, VE, Z = "nar_buio", "nar_vetro", "nar_ferro", "nar_legno", "nar_verde", "nar_zoccolo"
+    IN = "nar_intaglio"
     FD = 0.25                                         # i fronti stanno 25 cm davanti al filo OSM (coprono le case del gioco)
     sol = _collisioni_inizio()
 
@@ -3011,6 +3054,12 @@ def nardo_piazza():
                 for s in (-1, 1):
                     box(cornice, x + s * e[2] - 0.08 + s * 0.08, x + s * e[2] + 0.08 + s * 0.08, 0.0, e[3], fd - 0.02, fd + 0.1)
                 box(FE, x - 0.03, x + 0.03, 0.35, e[3], fd + 0.03, fd + 0.06)
+            elif t == "lume":                         # x, quota: braccio di ferro a ricciolo con due globi
+                tube(FE, (x, e[2], fd), (x, e[2] + 0.3, fd + 0.85), 0.03, seg=4)
+                tube(FE, (x, e[2] - 0.35, fd), (x, e[2] + 0.1, fd + 0.45), 0.02, seg=4)
+                tube(FE, (x - 0.24, e[2] + 0.3, fd + 0.85), (x + 0.24, e[2] + 0.3, fd + 0.85), 0.02, seg=4)
+                for s in (-1, 1):
+                    ball("nar_bianco", x + s * 0.24, e[2] + 0.5, fd + 0.85, 0.16, seg=8)
             elif t == "tenda":                        # x, mezza larghezza, quota
                 wedge("nar_tenda", x - e[2], x + e[2], [(fd, e[3]), (fd + 1.5, e[3] - 0.6), (fd + 1.5, e[3] - 0.8), (fd, e[3] - 0.12)])
             elif t == "loggia":                       # x, z0, imposta, mezza larghezza: arcone vetrato con balaustra
@@ -3122,7 +3171,7 @@ def nardo_piazza():
     # ala gialla accanto al palazzo (verso Piazza San Domenico)
     hl = kit.set_frame((21.8, -9.1), (15.2, -14.5))
     casa(-hl, hl, 13.2, GI, [("porta", -1.2, 0.75, 2.7, False, VE), ("fin", 1.9, 1.5, 2.9, 0.45),
-                             ("fin", -1.2, 4.6, 6.1, 0.5), ("balc", 0.9, 7.6, 1.3), ("fin", -2.6, 8.4, 10.1, 0.45)],
+                             ("fin", -1.2, 4.6, 6.1, 0.5), ("balc", 0.9, 7.6, 1.3), ("fin", -2.6, 8.4, 10.1, 0.45), ("lume", 2.9, 3.9)],
          prof=9.0, fasce=(3.6, 7.1), cornice=W)
     for s in (-1, 1):
         box(W, *sorted((s * hl, s * (hl - 0.5))), 0.8, 13.2, FD, FD + 0.08)
@@ -3131,9 +3180,9 @@ def nardo_piazza():
     hl = kit.set_frame((14.7, 11.2), (44.5, 6.0))
     casa(-hl, -5.0, 11.6, CR, [("porta", -3.2, 0.65, 2.6), ("porta", 0.0, 0.95, 3.3, True), ("vetrina", 3.1, 1.1, 2.7),
                                ("balc", 0.0, 4.5, 1.5), ("fin", -3.2, 5.3, 7.0, 0.5, True), ("fin", 3.2, 5.3, 7.0, 0.5, True),
-                               ("fin", -3.2, 8.7, 10.2), ("fin", 0.0, 8.7, 10.2), ("fin", 3.2, 8.7, 10.2)], fasce=(4.0, 8.0))
+                               ("fin", -3.2, 8.7, 10.2), ("fin", 0.0, 8.7, 10.2), ("fin", 3.2, 8.7, 10.2), ("lume", -1.6, 3.4)], fasce=(4.0, 8.0))
     casa(-5.0, 6.0, 10.3, W, [("porta", -3.6, 0.7, 2.7), ("vetrina", 0.0, 1.3, 2.8), ("porta", 3.6, 0.9, 3.2, True),
-                              ("balc", -2.7, 5.2, 1.3), ("balc", 2.7, 5.2, 1.3)], fasce=(4.6,))
+                              ("balc", -2.7, 5.2, 1.3), ("balc", 2.7, 5.2, 1.3), ("lume", 1.9, 3.7)], fasce=(4.6,))
     casa(6.0, hl, 10.0, RO, [("vetrina", -2.2, 1.2, 2.8), ("porta", 2.2, 0.8, 2.8), ("tenda", -2.2, 1.6, 3.5),
                              ("balc", 0.0, 5.0, 3.4, (-2.0, 2.0))], fasce=(4.4,), cornice=W)
 
@@ -3142,7 +3191,7 @@ def nardo_piazza():
     casa(-hl, hl, 10.6, CR, [("porta", 0.0, 0.85, 3.0, True), ("loggia", 0.0, 5.4, 7.2, 1.55)], fasce=(4.7,))
     hl = kit.set_frame((-2.3, 20.7), (7.8, 13.4))
     casa(-hl, hl, 10.65, CR, [("porta", -3.2, 0.7, 2.7), ("vetrina", 3.1, 1.1, 2.7), ("loggia", -3.0, 5.4, 7.2, 1.55),
-                             ("loggia", 3.0, 5.4, 7.2, 1.55)], fasce=(4.7,))
+                             ("loggia", 3.0, 5.4, 7.2, 1.55), ("lume", 0.0, 3.9)], fasce=(4.7,))
     hl = kit.set_frame((-12.4, 27.2), (-6.2, 21.3))
     casa(-hl, hl, 10.3, W, [("porta", -1.6, 0.8, 3.0, True), ("fin", 2.0, 1.5, 2.9), ("balc", 0.0, 5.0, 1.4)], fasce=(4.4,))
     hl = kit.set_frame((-11.7, 16.1), (-17.9, 22.6))
@@ -3150,12 +3199,12 @@ def nardo_piazza():
                             ("fin", 1.5, 5.6, 7.3, 0.5, True)], fasce=(4.4,))
     hl = kit.set_frame((-20.4, 7.6), (-11.7, 16.1))
     casa(-hl, hl, 9.6, W, [("porta", -3.0, 0.9, 3.2, True), ("vetrina", 1.5, 1.4, 2.8), ("balc", -3.0, 5.0, 1.3),
-                           ("balc", 2.0, 5.0, 1.3)], fasce=(4.4,))
+                           ("balc", 2.0, 5.0, 1.3), ("lume", -0.7, 3.6)], fasce=(4.4,))
 
     # casa bianca tra il Sedile e San Trifone, con il bar
     hl = kit.set_frame((-25.5, -11.6), NAR_SED[0])
     casa(-hl, hl, 9.0, W, [("porta", -3.3, 0.7, 2.8), ("porta", 0.0, 0.95, 3.3, True), ("vetrina", 3.3, 1.0, 2.7),
-                           ("balc", 0.0, 5.0, 1.6), ("arco", -3.3, 5.5, 6.9, 0.5), ("arco", 3.3, 5.5, 6.9, 0.5)], fasce=(4.4,))
+                           ("balc", 0.0, 5.0, 1.6), ("arco", -3.3, 5.5, 6.9, 0.5), ("arco", 3.3, 5.5, 6.9, 0.5), ("lume", 1.65, 3.6)], fasce=(4.4,))
 
     # 4. Sedile: cubo di carparo con arconi vetrati su due lati, attico e coronamento con le tre statue
     hs = kit.set_frame(*NAR_SED)
@@ -3193,6 +3242,7 @@ def nardo_piazza():
         # attico con riquadri e stemma
         for x in (-2.7, 2.7):
             box(KC, x - 1.0, x + 1.0, 8.75, 9.4, FD - 0.1, FD - 0.02)
+            box(IN, x - 0.88, x + 0.88, 8.83, 9.32, FD - 0.02, FD)
         box(KC, -0.6, 0.6, 8.6, 9.6, FD - 0.1, FD + 0.06)
         ball(KC, 0.0, 9.1, FD + 0.06, 0.3, seg=6)
         # coronamento: pinnacoli, volute e statue
@@ -3266,61 +3316,128 @@ def nardo_piazza():
     hb = kit.set_frame((-6.4, -20.7), (-2.6, -16.1))
     elementi(0.0, [("porta", 0.0, 0.7, 2.6), ("fin", 0.0, 5.0, 6.5)], 0.0, W)
 
-    # 7. Guglia dell'Immacolata (1769): gradini tondi, due corpi con contrafforti a volute e statue, cuspide a piani, sfera, statua
+    # 7. Guglia dell'Immacolata (1769), a pianta ottagonale: gradini tondi, corpo basso con stemmi e mensoloni a voluta,
+    #    festone, quattro statue, corpo alto a pannelli scolpiti, cornice con volute e pinnacoli, cuspide a piani, sfera, statua
     GA = math.atan2(10.9, 24.9)
+    R2 = math.sqrt(2)
 
     def gf(giro=0.0):
         a = GA + giro
         kit.frame[:] = [NAR_G[0], NAR_G[1], math.cos(a), math.sin(a), math.sin(a), -math.cos(a)]
 
+    def ott(mat, A, m, z0, z1):
+        """ottagono a lati alterni: facce principali a distanza A larghe 2m, smussi sulle diagonali."""
+        pts = []
+        for k in range(4):
+            gf(-k * math.pi / 2)
+            pts += [kit.P(-m, 0.0, A)[:2], kit.P(m, 0.0, A)[:2]]
+        pts.sort(key=lambda q: math.atan2(q[1] - NAR_G[1], q[0] - NAR_G[0]))
+        slab(mat, pts, z0, z1)
+
+    def tornito(mat, z, prof):
+        gf(math.pi / 8)
+        lathe(mat, 0.0, 0.0, z, prof, seg=8)
+
+    A1, M1 = 1.62, 1.0
+    D1 = (A1 + M1) / R2
+    A2, M2 = 1.30, 0.72
+    D2 = (A2 + M2) / R2
     gf()
     sol(True)
-    cyl(KC, 0.0, 0.0, 0.0, 0.3, 2.65, seg=20)
-    cyl(KC, 0.0, 0.0, 0.3, 0.55, 2.45, seg=20)
-    box(KC, -1.62, 1.62, 0.55, 4.3, -1.62, 1.62)
+    cyl(PT, 0.0, 0.0, 0.0, 0.24, 2.65, seg=24)
+    cyl(PT, 0.0, 0.0, 0.24, 0.30, 2.58, seg=24)
+    cyl(PT, 0.0, 0.0, 0.30, 0.52, 2.40, seg=24)
+    cyl(PT, 0.0, 0.0, 0.52, 0.58, 2.33, seg=24)
+    ott(KC, A1, M1, 0.58, 4.2)
     sol(False)
-    box(KC, -1.72, 1.72, 0.55, 1.0, -1.72, 1.72)
-    box(KC, -1.72, 1.72, 4.3, 4.5, -1.72, 1.72)
-    box(KC, -1.86, 1.86, 4.5, 4.78, -1.86, 1.86)                                   # cornice a festoni
-    box(KC, -1.3, 1.3, 4.78, 8.0, -1.3, 1.3)
-    box(KC, -1.42, 1.42, 8.0, 8.2, -1.42, 1.42)
-    box(KC, -1.56, 1.56, 8.2, 8.45, -1.56, 1.56)
-    stadi = ((0.86, 8.45, 11.0), (0.62, 11.3, 13.3), (0.44, 13.6, 15.2))
-    for w, z0, z1 in stadi:
-        box(KC, -w, w, z0, z1, -w, w)
-        box(KC, -w - 0.1, w + 0.1, z1, z1 + 0.14, -w - 0.1, w + 0.1)
-        box(KC, -w - 0.2, w + 0.2, z1 + 0.14, z1 + 0.3, -w - 0.2, w + 0.2)
-    lathe(KC, 0.0, 0.0, 15.5, [(0.0, 0.42), (0.2, 0.3), (0.45, 0.2), (0.6, 0.3), (0.72, 0.22)], seg=8)
-    ball("nar_bianco", 0.0, 16.7, 0.0, 0.5, seg=10)
-    _statuetta(0.0, 17.15, 0.0, 1.9, "nar_bianco")
+    ott(KC, A1 + 0.1, M1 + 0.04, 0.58, 1.0)
+    ott(KC, A1 + 0.05, M1 + 0.02, 1.0, 1.1)
+    ott(KC, A1 + 0.10, M1 + 0.04, 4.2, 4.34)                                       # festone a toro
+    ott(KC, A1 + 0.26, M1 + 0.10, 4.34, 4.6)
+    ott(KC, A1 + 0.10, M1 + 0.04, 4.6, 4.74)
+    ott(KC, A2, M2, 4.74, 7.9)
+    ott(KC, A2 + 0.06, M2 + 0.03, 4.74, 5.0)
+    ott(KC, A2 + 0.08, M2 + 0.03, 7.9, 8.04)                                       # cornice
+    ott(KC, A2 + 0.26, M2 + 0.11, 8.04, 8.28)
+    ott(KC, A2 + 0.40, M2 + 0.17, 8.28, 8.44)
+    tornito(KC, 8.44, [(0.0, 1.22), (0.22, 1.08), (0.9, 0.97), (1.7, 0.90), (2.3, 0.87)])
+    tornito(KC, 10.74, [(0.0, 0.93), (0.12, 1.04), (0.22, 1.12), (0.36, 1.12)])
+    tornito(KC, 11.10, [(0.0, 0.82), (0.3, 0.67), (1.2, 0.59), (2.2, 0.53), (2.5, 0.51)])
+    tornito(KC, 13.60, [(0.0, 0.56), (0.1, 0.68), (0.22, 0.76), (0.35, 0.76)])
+    tornito(KC, 13.95, [(0.0, 0.53), (0.2, 0.43), (1.0, 0.37), (1.35, 0.37)])
+    tornito(KC, 15.30, [(0.0, 0.37), (0.1, 0.50), (0.25, 0.57), (0.33, 0.43), (0.47, 0.30)])
+    gf()
+    ball("nar_sfera", 0.0, 16.27, 0.0, 0.55, seg=12)
+    # statua dell'Immacolata: veste a pieghe, manto, mani giunte, velo, aureola di stelle
+    ZI, KI, BI = 16.78, 1.25, "nar_bianco"
+    lathe(BI, 0.0, 0.0, ZI, [(0.0, 0.33), (0.08, 0.35), (0.4, 0.29), (0.75, 0.24), (0.98, 0.25), (1.14, 0.29), (1.24, 0.22),
+                             (1.31, 0.10), (1.36, 0.08)], KI, 14, 0.75, (8, 0.10, 1.0))
+    lathe(BI, 0.0, 0.04, ZI, [(1.33, 0.08), (1.40, 0.125), (1.49, 0.135), (1.57, 0.10), (1.62, 0.04)], KI, 10, 0.95)
+    lathe(BI, 0.0, -0.05, ZI, [(0.95, 0.30), (1.2, 0.27), (1.42, 0.17), (1.6, 0.14), (1.66, 0.06)], KI, 10, 0.8)   # velo e manto dietro
+    for s in (-1, 1):
+        tube(BI, (s * 0.27 * KI, ZI + 1.12 * KI, 0.0), (s * 0.20 * KI, ZI + 0.92 * KI, 0.20 * KI), 0.075 * KI, 0.06 * KI, seg=6)
+        tube(BI, (s * 0.20 * KI, ZI + 0.92 * KI, 0.20 * KI), (0.0, ZI + 1.10 * KI, 0.27 * KI), 0.06 * KI, 0.04 * KI, seg=6)
+    ball(BI, 0.0, ZI + 1.12 * KI, 0.29 * KI, 0.05 * KI, seg=5)
+    zh = ZI + 1.52 * KI
+    arch_band(FE, 0.0, zh, 0.34, 0.34, 0.016, -0.14, -0.125, 16, 0.0, 2 * math.pi)
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        box(FE, 0.34 * math.cos(a) - 0.03, 0.34 * math.cos(a) + 0.03, zh + 0.34 * math.sin(a) - 0.03,
+            zh + 0.34 * math.sin(a) + 0.03, -0.15, -0.115)
+    tube(FE, (0.0, zh - 0.1, -0.08), (0.0, zh - 0.34, -0.13), 0.012, seg=4)
+
     for k in range(4):
         gf(k * math.pi / 2)
-        # facce: stemma nel corpo basso, riquadri scolpiti in quello alto e nei piani della cuspide
-        box(KC, -0.75, 0.75, 1.5, 3.7, 1.62, 1.70)
-        prism(KC, [(-0.5, 1.8), (-0.5, 3.0), (0.0, 3.45), (0.5, 3.0), (0.5, 1.8), (0.0, 1.55)], 1.70, 1.80)
-        box(KC, -0.85, 0.85, 5.2, 7.6, 1.3, 1.37)
+        # facce principali: stemma a scudo con cartiglio, pannelli scolpiti, conchiglia sulla cornice
+        box(KC, -0.62, 0.62, 1.45, 3.75, A1, A1 + 0.07)
+        prism(KC, [(-0.46, 3.3), (0.46, 3.3), (0.46, 2.3), (0.3, 1.85), (0.0, 1.62), (-0.3, 1.85), (-0.46, 2.3)], A1 + 0.07, A1 + 0.17)
+        box(IN, -0.34, 0.34, 2.05, 3.15, A1 + 0.17, A1 + 0.19)
+        tube(KC, (-0.4, 3.5, A1 + 0.14), (0.4, 3.5, A1 + 0.14), 0.08, seg=5)
         for s in (-1, 1):
-            box(KC, s * 0.45 - 0.22, s * 0.45 + 0.22, 5.45, 7.35, 1.37, 1.44)
-        ball(KC, 0.0, 7.75, 1.4, 0.2, seg=6)
-        for w, z0, z1 in stadi:
-            box(KC, -w * 0.6, w * 0.6, z0 + 0.3, z1 - 0.3, w, w + 0.06)
-            ball(KC, 0.0, z1 - 0.1, w + 0.06, w * 0.22, seg=5)
-        # spigoli: contrafforte a mensola con mascherone, statua, lesena, voluta e pinnacolo
+            ball(KC, s * 0.44, 3.5, A1 + 0.14, 0.12, seg=5)
+            ball(KC, s * 0.3, 1.7, A1 + 0.13, 0.09, seg=5)
+        for i in range(-2, 3):                                                     # festone: borchie tra le foglie
+            ball(KC, i * 0.42, 4.47, A1 + 0.25, 0.13, seg=5)
+        box(KC, -0.6, 0.6, 5.12, 7.62, A2, A2 + 0.05)
+        box(IN, -0.5, 0.5, 5.22, 7.52, A2 + 0.05, A2 + 0.09)
+        half_disc(KC, 0.0, 8.44, 0.34, A2 + 0.02, A2 + 0.2, seg=6)
+        ball(KC, 0.0, 8.5, A2 + 0.24, 0.14, seg=5)
+        ball(KC, 0.0, 7.78, A2 + 0.1, 0.16, seg=5)
+        # cuspide: strisce scolpite, cartigli e fiocchi
+        box(IN, -0.26, 0.26, 8.95, 10.5, 0.80, 0.92)
+        ball(KC, 0.0, 10.62, 0.95, 0.19, seg=6)
+        ball(KC, 0.0, 8.75, 1.06, 0.17, seg=5)
+        box(IN, -0.17, 0.17, 11.55, 13.4, 0.46, 0.60)
+        ball(KC, 0.0, 13.5, 0.6, 0.13, seg=5)
+        ball(KC, 0.0, 11.4, 0.72, 0.14, seg=5)
+        box(IN, -0.12, 0.12, 14.2, 15.2, 0.3, 0.375)
+        ball(KC, 0.0, 15.52, 0.5, 0.1, seg=5)
+
+        # smussi: mensolone a voluta con mascherone, piedistallo, statua, pannello stretto
         gf(k * math.pi / 2 + math.pi / 4)
-        box(KC, -0.42, 0.42, 0.55, 4.3, 1.9, 2.42)
-        box(KC, -0.5, 0.5, 0.55, 1.0, 1.9, 2.5)
-        prism(KC, [(-0.42, 3.4), (-0.42, 4.3), (0.42, 4.3), (0.42, 3.4), (0.0, 3.0)], 2.42, 2.55)
-        ball(KC, 0.0, 3.75, 2.55, 0.2, seg=6)
-        box(KC, -0.52, 0.52, 4.3, 4.78, 1.9, 2.62)
-        kit.statue(0.0, 4.78, 2.2, 1.6)
-        box(KC, -0.3, 0.3, 4.78, 8.0, 1.45, 1.9)
-        box(KC, -0.36, 0.36, 8.0, 8.45, 1.45, 2.05)
-        ball(KC, 0.0, 8.25, 2.1, 0.24, seg=6)
-        lathe(KC, 0.0, 1.8, 8.45, [(0.0, 0.2), (0.25, 0.27), (0.45, 0.1), (0.8, 0.2), (1.1, 0.25), (1.4, 0.12), (2.2, 0.03)], seg=6)
-        ball(KC, 0.0, 10.7, 1.8, 0.09, seg=5)
-        tube(KC, (0.0, 8.5, 1.45), (0.0, 10.6, 0.95), 0.14, 0.07, seg=4)           # mensolone a voluta contro la cuspide
-        tube(KC, (0.0, 11.35, 1.0), (0.0, 13.0, 0.72), 0.1, 0.05, seg=4)
-        cyl(KC, 0.0, 2.35, 0.3, 0.55, 0.3, seg=6)
+        box(KC, -0.27, 0.27, 1.1, 2.75, D1, D1 + 0.1)
+        wedge(KC, -0.31, 0.31, [(D1, 2.55), (D1 + 0.14, 2.6), (D1 + 0.22, 3.1), (D1 + 0.52, 3.6), (D1 + 0.62, 4.2), (D1, 4.2)])
+        ball(KC, 0.0, 3.55, D1 + 0.47, 0.2, seg=6)
+        for s in (-1, 1):
+            ball(KC, s * 0.3, 3.9, D1 + 0.45, 0.14, seg=5)
+            ball(KC, s * 0.2, 1.3, D1 + 0.1, 0.11, seg=5)
+        tube(KC, (0.0, 3.3, D1 + 0.3), (0.0, 2.8, D1 + 0.16), 0.1, 0.05, seg=5)
+        box(KC, -0.42, 0.42, 4.2, 4.82, D1 - 0.1, D1 + 0.68)
+        box(KC, -0.46, 0.46, 4.74, 4.84, D1 - 0.1, D1 + 0.72)
+        kit.statue(0.0, 4.84, D1 + 0.3, 1.6)
+        box(KC, -0.33, 0.33, 5.12, 7.62, D2, D2 + 0.05)
+        box(IN, -0.25, 0.25, 5.22, 7.52, D2 + 0.05, D2 + 0.09)
+        # volute della cornice, pinnacolo su vaso, contrafforti a ricciolo della cuspide (in un piano radiale)
+        gf(k * math.pi / 2 + math.pi / 4 - math.pi / 2)
+        kit.spiral(KC, D2 + 0.34, 7.72, 0.3, -0.13, 0.13, s=1, turns=1.2)
+        kit.spiral(KC, 1.36, 8.84, 0.40, -0.13, 0.13, s=-1, turns=1.2)
+        kit.spiral(KC, 0.90, 11.38, 0.27, -0.09, 0.09, s=-1, turns=1.1)
+        kit.spiral(KC, 0.6, 14.2, 0.2, -0.07, 0.07, s=-1, turns=1.1)
+        ball(KC, 0.5, 15.55, 0.0, 0.1, seg=5)
+        gf(k * math.pi / 2 + math.pi / 4)
+        lathe(KC, 0.0, D2 + 0.62, 8.44, [(0.0, 0.17), (0.1, 0.25), (0.3, 0.27), (0.44, 0.12), (0.58, 0.2), (0.74, 0.25),
+                                         (0.9, 0.14), (1.0, 0.1), (1.95, 0.035)], seg=6)
+        ball(KC, 0.0, 10.46, D2 + 0.62, 0.085, seg=5)
 
     # 8. Arredi: panchine, lampioni, tavolini e vasi davanti al bar
     mondo()
@@ -3341,7 +3458,9 @@ def nardo_piazza():
             "nar_rosso": ("rumore", 256, 0.03, 0.006), "nar_crema": ("rumore", 256, 0.025, 0.005),
             "nar_carparo": ("conci", 256, 9, 4, 0.07, 0.84, 0.12), "nar_pietra": ("conci", 256, 8, 3, 0.035, 0.92, 0.06),
             "nar_basolato": ("conci", 256, 7, 4, 0.07, 0.84, 0.08), "nar_zoccolo": ("conci", 256, 6, 3, 0.05, 0.86, 0.10)}
-    for nome, img in _pietre_texture("nardo_", 1769, spec).items():
+    immagini = _pietre_texture("nardo_", 1769, spec)
+    immagini["nar_intaglio"] = _intaglio_texture("nar_intaglio", "nardo_intaglio.png")
+    for nome, img in immagini.items():
         m = ob.data.materials[ob.data.materials.find(nome)]
         nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
         nodo.image = img
