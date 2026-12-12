@@ -1375,6 +1375,7 @@
     { "id": "otranto_castello",         "name": "Castello Aragonese",                    "town": "otranto",   "lat": 40.14446, "lon": 18.49235, "landmark": "castello", "clearRadius": 56 },
     { "id": "otranto_porto",            "name": "Porto di Otranto",                      "town": "otranto",   "lat": 40.14749, "lon": 18.49805, "landmark": "porto",    "clearRadius": 12 },
     { "id": "castro_grotta",            "name": "Grotta Zinzulusa",                      "lat": 40.01192, "lon": 18.43121, "landmark": "porto",    "clearRadius": 20 },
+    { "id": "tricase_palazzo_gallone",  "name": "Palazzo Gallone e Piazza Pisanelli",    "town": "tricase",   "lat": 39.9311, "lon": 18.3608, "landmark": "", "clearRadius": 0, "clearArea": "29.0,39.8;31.1,36.2;20.6,29.0;17.7,32.5;-33.7,0.8;-43.7,19.4;-9.4,47.8;7.7,61.8;19.9,44.5;23.6,47.2", "heading": 0 },
     { "id": "tricase_quercia",          "name": "Quercia Vallonea",                      "town": "tricase",   "offset": { "x": -230, "y": -60 }, "landmark": "quercia",  "clearRadius": 25 },
     { "id": "leuca_faro",               "name": "Faro di Leuca",                         "town": "leuca",     "lat": 39.79590, "lon": 18.36841, "landmark": "faro",     "clearRadius": 14 },
     { "id": "leuca_porto",              "name": "Porto di Leuca",                        "town": "leuca",     "lat": 39.79681, "lon": 18.36160, "landmark": "porto",    "clearRadius": 12 },

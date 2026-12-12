@@ -5826,8 +5826,294 @@ def lecce_celestini():
         nodo.image = img
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
+TRI_PAL = [(17.7, 32.5), (-33.7, 0.8), (-43.7, 19.4), (-9.4, 47.8), (7.7, 61.8), (19.9, 44.5)]
+TRI_CORTE = [(5.3, 37.3), (-4.0, 49.9), (-16.5, 39.8), (-9.3, 27.8)]
+TRI_TORRE = [(20.6, 29.0), (31.1, 36.2), (23.6, 47.2), (13.1, 40.0)]
+TRI_PIAZZA = [(7.5, 10.3), (5.8, 8.2), (5.0, 5.6), (4.7, 3.2), (5.3, 0.7), (12.2, -10.6), (14.3, -11.9), (17.3, -12.2), (20.4, -12.2),
+              (41.8, 0.9), (44.2, 2.5), (45.6, 4.7), (46.4, 7.1), (46.0, 10.0), (37.2, 23.6), (35.5, 24.9), (32.8, 25.1), (30.0, 24.4)]
+TRI_STRISCIA = [(-33.7, 0.8), (17.7, 32.5), (20.6, 29.0), (22.1, 26.7), (-30.3, -4.7)]
+kit.COLORS.update({
+    "tri_carparo": (0.83, 0.71, 0.52), "tri_rustico": (0.72, 0.66, 0.55), "tri_chiara": (0.90, 0.86, 0.76),
+    "tri_intonaco": (0.93, 0.88, 0.72), "tri_buio": (0.08, 0.07, 0.06), "tri_vetro": (0.15, 0.18, 0.22),
+    "tri_infisso": (0.20, 0.17, 0.15), "tri_ferro": (0.10, 0.10, 0.11), "tri_basolato": (0.68, 0.65, 0.59),
+    "tri_terrazzo": (0.80, 0.77, 0.70), "tri_marmo": (0.88, 0.87, 0.84), "tri_bronzo": (0.22, 0.27, 0.22),
+    "tri_tronco": (0.30, 0.24, 0.18), "tri_chioma": (0.16, 0.30, 0.14), "tri_verde": (0.10, 0.50, 0.25),
+    "tri_bianco": (0.93, 0.93, 0.92), "tri_rosso": (0.78, 0.13, 0.15), "tri_blu": (0.10, 0.20, 0.60), "tri_legno": (0.30, 0.19, 0.12)})
+kit.TILE.update({"tri_carparo": 3.0, "tri_rustico": 3.0, "tri_chiara": 3.0, "tri_intonaco": 5.0, "tri_basolato": 5.0,
+                 "tri_terrazzo": 6.0, "tri_marmo": 4.0})
+
+
+def tricase_palazzo_gallone():
+    """Palazzo Gallone a Tricase con Piazza Pisanelli: pianta di OpenStreetMap; facciata sulla piazza, torrione a scarpa,
+    portale e monumento a Pisanelli dalle foto. Lati sul retro e corte: plausibili."""
+    C, R, K, IN, BU, V = "tri_carparo", "tri_rustico", "tri_chiara", "tri_intonaco", "tri_buio", "tri_vetro"
+    NF, FE, BA, TZ, MA, BR = "tri_infisso", "tri_ferro", "tri_basolato", "tri_terrazzo", "tri_marmo", "tri_bronzo"
+    sol = _collisioni_inizio()
+    ZP, ZA = 16.5, 5.6                                 # cornicione del palazzo, soffitto dell'androne
+
+    def fr(a, b, verso):
+        h = kit.set_frame(a, b)
+        cx, cy, ux, uy, nx, ny = kit.frame
+        if (verso[0] - cx) * nx + (verso[1] - cy) * ny < 0:
+            h = kit.set_frame(b, a)
+        return h
+
+    def mondo(cx=0.0, cy=0.0, ux=1.0, uy=0.0):
+        kit.frame[:] = [cx, cy, ux, uy, uy, -ux]
+
+    def finestra(x, z0, z1, hw, ricca=True, d=0.0):
+        box(V, x - hw, x + hw, z0, z1, d - 0.05, d + 0.03)
+        box(NF, x - 0.04, x + 0.04, z0, z1, d + 0.03, d + 0.06)
+        box(NF, x - hw, x + hw, z0 + (z1 - z0) * 0.62, z0 + (z1 - z0) * 0.62 + 0.06, d + 0.03, d + 0.06)
+        for sg in (-1, 1):
+            box(K, *sorted((x + sg * hw, x + sg * (hw + 0.24))), z0, z1, d, d + 0.12)
+        box(K, x - hw - 0.24, x + hw + 0.24, z1, z1 + 0.24, d, d + 0.12)
+        box(K, x - hw - 0.4, x + hw + 0.4, z0 - 0.2, z0, d, d + 0.3)                 # davanzale
+        if ricca:
+            box(K, x - hw - 0.24, x + hw + 0.24, z1 + 0.24, z1 + 0.5, d, d + 0.08)   # fregio e cornice
+            box(K, x - hw - 0.42, x + hw + 0.42, z1 + 0.5, z1 + 0.66, d, d + 0.34)
+            for sg in (-1, 1):
+                box(K, *sorted((x + sg * (hw + 0.02), x + sg * (hw + 0.22))), z0 - 0.5, z0 - 0.2, d, d + 0.2)
+
+    def grata(x, z0, z1, hw, d=0.0):
+        box(BU, x - hw, x + hw, z0, z1, d - 0.05, d + 0.02)
+        for sg in (-1, 1):
+            box(K, *sorted((x + sg * hw, x + sg * (hw + 0.14))), z0 - 0.14, z1 + 0.14, d, d + 0.08)
+        for z in (z0 - 0.14, z1):
+            box(K, x - hw, x + hw, z, z + 0.14, d, d + 0.08)
+        for q in range(1, 4):
+            box(FE, x - hw + 2 * hw * q / 4 - 0.02, x - hw + 2 * hw * q / 4 + 0.02, z0, z1, d + 0.04, d + 0.07)
+        for q in range(1, 3):
+            box(FE, x - hw, x + hw, z0 + (z1 - z0) * q / 3 - 0.02, z0 + (z1 - z0) * q / 3 + 0.02, d + 0.04, d + 0.07)
+
+    def porticina(x, hw=0.55, zt=2.2, d=0.0):
+        box("tri_legno", x - hw, x + hw, 0.0, zt, d - 0.05, d + 0.03)
+        for sg in (-1, 1):
+            box(K, *sorted((x + sg * hw, x + sg * (hw + 0.16))), 0.0, zt + 0.16, d, d + 0.08)
+        box(K, x - hw, x + hw, zt, zt + 0.16, d, d + 0.08)
+
+    def cornicione(h, dentelli=True):
+        box(K, -h, h, ZP - 1.3, ZP - 1.14, 0.0, 0.1)
+        box(K, -h, h, ZP - 0.55, ZP - 0.2, 0.0, 0.42)
+        box(K, -h, h, ZP - 0.2, ZP + 0.6, 0.0, 0.14)
+        if dentelli:
+            n = int(2 * h / 0.56)
+            for k in range(n):
+                x = -h + 2 * h * (k + 0.5) / n
+                box(K, x - 0.13, x + 0.13, ZP - 0.82, ZP - 0.55, 0.0, 0.26)
+
+    def figura(mat, x, z, d, hf):
+        k = hf / 1.75
+        lathe(mat, x, d, z, [(0.0, 0.2), (0.5, 0.17), (0.86, 0.24), (1.3, 0.26), (1.45, 0.2), (1.5, 0.08)], k, 8, 0.7)
+        ball(mat, x, z + 1.62 * k, d, 0.125 * k, seg=6)
+        for sg in (-1, 1):
+            tube(mat, (x + sg * 0.27 * k, z + 1.4 * k, d), (x + sg * 0.31 * k, z + 0.85 * k, d + 0.08 * k), 0.07 * k, 0.05 * k, seg=5)
+
+    # 1. Corpo del palazzo sulla pianta vera, con la corte; sotto, l'androne passante dal portale alla corte
+    hF = kit.set_frame(TRI_PAL[1], TRI_PAL[0])         # facciata sulla piazza: x da ovest (-) a est (+, verso il torrione)
+    XP = 9.0                                           # asse del portale (stimato: è coperto dal monumento nella foto)
+    FR = list(kit.frame)
+    e0, e1, w1, w0 = (kit.P(XP + 2.0, 0, 0)[:2], kit.P(XP + 2.0, 0, -10.8)[:2], kit.P(XP - 2.0, 0, -10.6)[:2], kit.P(XP - 2.0, 0, 0)[:2])
+    basso = [TRI_PAL[0], e0, e1] + TRI_CORTE + [w1, w0] + TRI_PAL[1:]
+    sol(True)
+    _tappo(C, basso, [], 0.0, ZA)
+    _tappo(C, TRI_PAL, [TRI_CORTE], ZA, ZP)
+    sol(False)
+    _tappo(TZ, poly_offset(TRI_PAL, -0.4), [poly_offset(TRI_CORTE, 0.4)], ZP, ZP + 0.05)
+    _tappo(C, TRI_PAL, [poly_offset(TRI_PAL, -0.4)], ZP, ZP + 0.6)
+    _tappo(C, poly_offset(TRI_CORTE, 0.4), [TRI_CORTE], ZP, ZP + 0.6)
+    _tappo(BA, TRI_CORTE, [], 0.0, 0.03)
+    _tappo(BA, [w0, w1, e1, e0], [], 0.0, 0.03)
+    mondo()
+    for qx, qy in ((-30.0, 14.0), (-2.0, 52.0)):         # torrini delle scale sul terrazzo (plausibili)
+        box(C, qx - 1.8, qx + 1.8, ZP + 0.05, ZP + 2.5, -qy - 1.6, -qy + 1.6)
+        box(K, qx - 1.95, qx + 1.95, ZP + 2.5, ZP + 2.65, -qy - 1.75, -qy + 1.75)
+
+    # 2. Facciata sulla piazza (dalle foto): finestre irregolari su tre file, portale ad arco, cornicione a dentelli
+    kit.frame[:] = FR
+    h = hF
+    box(BA, -h, h, 0.0, 0.16, 0.0, 0.9)                # gradino lungo il muro
+    cornicione(h)
+    for x in (29.0, 21.7, 16.1, XP, 2.0, -5.0, -12.0, -19.0, -26.0):
+        finestra(x, 7.2 if x < 28 else 6.6, 9.8 if x < 28 else 9.2, 0.75)
+    for x in (21.7, 16.1, XP):
+        finestra(x, 12.5, 14.1, 0.6, ricca=False)
+    for sg in (-1, 1):
+        finestra(25.6 + sg * 0.55, 7.7, 9.1, 0.36, ricca=False)       # finestrella doppia
+    disc(K, 21.7, 11.3, 0.42, 0.0, 0.1, seg=10)        # oculo
+    disc(BU, 21.7, 11.3, 0.26, 0.1, 0.12, seg=10)
+    finestra(29.0, 3.2, 5.4, 0.7)
+    finestra(21.7, 4.7, 5.7, 0.5, ricca=False)
+    finestra(16.1, 4.2, 5.1, 0.45, ricca=False)
+    for x in (-1.5, -15.5):
+        grata(x, 3.7, 4.5, 0.4)
+    for x in (-8.5, -22.0):
+        porticina(x)
+    # portale: piedritti e arco di pietra chiara, cancello aperto, targa (senza scritta), bandiere
+    for sg in (-1, 1):
+        box(K, *sorted((XP + sg * 2.0, XP + sg * 2.6)), 0.0, 3.4, -0.6, 0.14)
+        box(K, *sorted((XP + sg * 1.95, XP + sg * 2.66)), 3.2, 3.4, -0.6, 0.2)
+        box(FE, *sorted((XP + sg * 1.9, XP + sg * 1.96)), 0.0, 3.3, -2.6, -0.7)     # ante del cancello aperte
+        for q in range(8):
+            box(FE, *sorted((XP + sg * 1.88, XP + sg * 1.98)), 3.3, 3.55, -0.8 - 0.25 * q, -0.74 - 0.25 * q)
+    arch_band(C, XP, 3.4, 3.2, 3.2, 1.2, -0.5, 0.0, n=12)
+    arch_band(K, XP, 3.4, 2.6, 2.6, 0.6, -0.6, 0.14, n=12)
+    box(K, XP - 0.75, XP + 0.75, 6.05, 6.5, 0.0, 0.08)
+    for sg, cols in ((-1, ("tri_verde", "tri_bianco", "tri_rosso")), (1, ("tri_blu", "tri_blu", "tri_blu"))):
+        x0 = XP - 3.6
+        tube(FE, (x0, 4.0, 0.1), (x0 + sg * 0.45, 5.7, 1.5), 0.025, seg=4)
+        for q, cc in enumerate(cols):
+            a = 0.62 + 0.12 * q
+            b = a + 0.12
+            box(cc, *sorted((x0 + sg * 0.45 * a + sg * 0.02, x0 + sg * 0.45 * b + sg * 0.02)), 4.0 + 1.7 * a - 0.75, 4.0 + 1.7 * b,
+                0.1 + 1.4 * a, 0.12 + 1.4 * a)
+    # verso la corte: arco dell'androne
+    arch_band(C, XP, 3.4, 3.2, 3.2, 1.2, -10.5, -10.0, n=12)
+
+    # 3. Torrione a sud-est (dalla foto): scarpa, due cordoni, beccatelli, parapetto, garitta d'angolo
+    sol(True)
+    b0 = poly_offset(TRI_TORRE, 1.7)
+    kit.add(R, [(x, y, 0.0) for x, y in b0] + [(x, y, 4.8) for x, y in TRI_TORRE],
+            [[i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i] for i in range(4)])
+    _tappo(R, TRI_TORRE, [], 4.8, 16.6)
+    sol(False)
+    for z in (4.7, 10.4):
+        _tappo(R, poly_offset(TRI_TORRE, 0.14), [], z, z + 0.26)
+    _tappo(R, poly_offset(TRI_TORRE, 0.4), [poly_offset(TRI_TORRE, -0.45)], 16.6, 18.5)
+    _tappo(TZ, TRI_TORRE, [], 16.6, 16.7)
+    for i in range(4):
+        a, b = TRI_TORRE[i], TRI_TORRE[(i + 1) % 4]
+        ht = kit.set_frame(a, b)
+        n = int(2 * ht / 0.8)
+        for k in range(n):                             # beccatelli
+            x = -ht + 2 * ht * (k + 0.5) / n
+            box(R, x - 0.16, x + 0.16, 15.9, 16.6, 0.0, 0.4)
+            box(R, x - 0.16, x + 0.16, 15.55, 15.9, 0.0, 0.22)
+        if i == 0:                                     # fronte sulla piazza
+            box(R, -ht - 0.4, -ht + 3.3, 16.6, 20.6, -3.3, 0.4)                # garitta sull'angolo verso il palazzo
+            half_disc(BU, -ht + 1.45, 19.2, 0.8, 0.4, 0.42, seg=8)
+            box(BU, -ht + 0.65, -ht + 2.25, 18.2, 19.2, 0.4, 0.42)
+            finestra(3.4, 11.8, 13.2, 0.5, ricca=False)
+            box(BU, 4.3, 4.7, 9.2, 9.7, 0.0, 0.03)
+            box(BU, -0.3, 0.3, 14.0, 14.5, 0.0, 0.03)
+            box(BU, 1.0, 1.3, 7.2, 8.0, 0.0, 0.03)
+            box(R, 0.2, 2.4, 0.0, 2.7, 0.0, 1.75)      # porticina ad arco al piede della scarpa
+            box(BU, 0.75, 1.85, 0.0, 1.5, 1.75, 1.78)
+            half_disc(BU, 1.3, 1.5, 0.55, 1.75, 1.78, seg=8)
+
+    # 4. Lato est verso Piazza Don Tonino Bello: finestre dalla foto vicino al torrione; loggia in alto solo dal testo
+    h = fr(TRI_PAL[4], TRI_PAL[5], (40.0, 60.0))
+    cx, cy, ux, uy = kit.frame[:4]
+    s = 1.0 if (TRI_PAL[5][0] - cx) * ux + (TRI_PAL[5][1] - cy) * uy > 0 else -1.0     # da che parte sta il torrione
+    cornicione(h, dentelli=False)
+    for q in (3.2, 8.2, 13.2, 18.0):
+        x = s * (h - q)
+        grata(x, 2.3, 3.3, 0.6)
+        finestra(x, 5.8, 8.0, 0.65)
+    for q in (-3.2, 0.0, 3.2):                         # loggia a tre archi (forma plausibile)
+        _finestra_arco(q, 11.2, 13.0, 1.15, 0.0, K, BU)
+    box(K, -5.2, 5.2, 10.9, 11.2, 0.0, 0.3)
+    for q in range(21):
+        box(K, -5.0 + 0.5 * q - 0.07, -5.0 + 0.5 * q + 0.07, 11.2, 11.95, 0.12, 0.26)
+    box(K, -5.2, 5.2, 11.95, 12.07, 0.08, 0.3)
+    xs, ds = s * (h - 9.5), 5.5                        # statua di don Tonino Bello (sagoma) sulla sua lastra
+    box(MA, xs - 1.5, xs + 1.5, 0.0, 0.12, ds - 1.2, ds + 1.2)
+    box(MA, xs - 1.0, xs + 1.0, 0.12, 0.26, ds - 0.8, ds + 0.8)
+    figura(BR, xs, 0.26, ds, 1.85)
+
+    # 5. Altri lati e corte: finestre semplici (plausibili)
+    for i in (1, 2, 3):
+        a, b = TRI_PAL[i], TRI_PAL[i + 1]
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        h = fr(a, b, (m[0] * 3 - 0.0, m[1] * 3 - 60.0))
+        cornicione(h, dentelli=False)
+        if i == 1:
+            for k in range(3):
+                x = -h + 2 * h * (k + 0.5) / 3
+                finestra(x, 7.2, 9.8, 0.75)
+                grata(x, 3.7, 4.5, 0.4)
+    for i in range(4):
+        h = _lato(TRI_CORTE, i, interno=True)
+        box(K, -h, h, ZP - 0.5, ZP + 0.6, 0.0, 0.2)
+        box(K, -h, h, 5.9, 6.1, 0.0, 0.14)
+        m = max(1, int(2 * h / 4.5))
+        for k in range(m):
+            x = -h + 2 * h * (k + 0.5) / m
+            if i == 3 and abs(x) < 6.5:
+                continue                               # sopra l'androne
+            finestra(x, 7.2, 9.6, 0.65, ricca=False)
+            if i != 3:
+                porticina(x, 0.7, 2.5)
+        if i == 1:                                     # parete chiara col portale in fondo alla corte (dalla foto dell'androne)
+            box(IN, -5.0, 5.0, 0.0, 6.0, 0.0, 0.06)
+            box(BU, -1.1, 1.1, 0.0, 2.9, 0.06, 0.1)
+            half_disc(BU, 0.0, 2.9, 1.1, 0.06, 0.1, seg=8)
+            for sg in (-1, 1):
+                box(K, *sorted((sg * 1.1, sg * 1.6)), 0.0, 3.3, 0.06, 0.34)
+            box(K, -1.8, 1.8, 3.3 + 0.9, 3.3 + 1.2, 0.06, 0.44)
+            arch_band(K, 0.0, 2.9, 1.6, 1.6, 0.5, 0.06, 0.3, n=8)
+            arch_band(K, 0.0, 4.5, 1.5, 0.8, 0.2, 0.06, 0.34, n=8)
+
+    # 6. Piazza Pisanelli: aiuola lastricata, monumento a Giuseppe Pisanelli (dalla foto), lecci, lampioni, panchine
+    _tappo(BA, TRI_STRISCIA, [], 0.0, 0.05)
+    sol(True)
+    _tappo(BA, TRI_PIAZZA, [], 0.0, 0.14)
+    sol(False)
+    _tappo(K, poly_offset(TRI_PIAZZA, 0.25), [TRI_PIAZZA], 0.0, 0.16)
+    mondo(28.65, 8.95, FR[2], FR[3])
+    sol(True)
+    for k, (hw, z0, z1) in enumerate(((2.8, 0.14, 0.42), (2.35, 0.42, 0.7), (1.9, 0.7, 1.0))):
+        box(MA, -hw, hw, z0, z1, -hw, hw)
+    box(MA, -1.45, 1.45, 1.0, 1.7, -1.45, 1.45)
+    sol(False)
+    box(MA, -1.55, 1.55, 1.7, 1.86, -1.55, 1.55)
+    prism(MA, [(-1.25, 1.86), (1.25, 1.86), (1.0, 4.3), (-1.0, 4.3)], -1.2, 1.2)
+    box(MA, -1.25, 1.25, 4.3, 4.5, -1.25, 1.25)
+    box(MA, -1.4, 1.4, 4.5, 4.68, -1.4, 1.4)
+    box(BR, -0.7, 0.7, 4.68, 4.8, -0.6, 0.6)
+    figura(BR, 0.0, 4.8, 0.0, 3.0)
+    mondo()
+    n = len(TRI_PIAZZA)
+    dentro = poly_offset(TRI_PIAZZA, -2.2)
+    import random
+    rnd = random.Random(73039)
+    for i in range(0, n, 2):                           # lecci lungo il bordo
+        x, y = dentro[i]
+        if math.dist((x, y), (28.65, 8.95)) < 5.0:
+            continue
+        hh = rnd.uniform(2.0, 2.5)
+        kit.frame[:] = [x, y, 1.0, 0.0, 0.0, -1.0]
+        tube("tri_tronco", (0.0, 0.14, 0.0), (0.0, hh, 0.0), 0.16, 0.11, seg=6)
+        for bx, bz, br in ((0.0, hh + 1.1, 1.75), (0.8, hh + 0.5, 1.2), (-0.7, hh + 0.6, 1.25), (0.1, hh + 2.0, 1.2)):
+            ball("tri_chioma", bx, bz, rnd.uniform(-0.5, 0.5), br * rnd.uniform(0.9, 1.1), seg=6)
+    for i in (1, 5, 10, 14):
+        x, y = dentro[i]
+        kit.frame[:] = [x, y, FR[2], FR[3], FR[4], FR[5]]
+        _arredo("street_lamp_01", 340, 0.0, 0.14, 0.0, 0.85)
+    for i in (3, 7, 12, 16):
+        x, y = poly_offset(TRI_PIAZZA, -4.0)[i]
+        v = (28.65 - x, 8.95 - y)
+        ln = math.hypot(*v)
+        kit.frame[:] = [x, y, -v[1] / ln, v[0] / ln, -v[0] / ln, -v[1] / ln]
+        _arredo("painted_wooden_bench", 320, 0.0, 0.14, 0.0)
+
+    ob = kit.build("tricase_palazzo_gallone")
+    _collisioni_fine("tricase_palazzo_gallone_collisioni")
+    _posa_arredi()
+    immagini = _pietre_texture("tricase_palazzo_gallone_", 7339, {
+        "tri_carparo": ("conci", 256, 12, 5, 0.07, 0.88, 0.06), "tri_rustico": ("conci", 256, 10, 4, 0.12, 0.78, 0.10),
+        "tri_chiara": ("conci", 256, 6, 2, 0.03, 0.94, 0.04), "tri_basolato": ("conci", 256, 8, 5, 0.05, 0.82, 0.06),
+        "tri_intonaco": ("rumore", 256, 0.03, 0.004), "tri_terrazzo": ("conci", 128, 6, 3, 0.03, 0.93, 0.07),
+        "tri_marmo": ("rumore", 128, 0.02, 0.002)})
+    for nome, img in immagini.items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
 
 WHAT = {
+    "tricase_palazzo_gallone": tricase_palazzo_gallone,
     "lecce_celestini": lecce_celestini,
     "lecce_duomo": lecce_duomo,
     "otranto_cattedrale": otranto_cattedrale,
