@@ -5838,7 +5838,7 @@ kit.COLORS.update({
     "tri_infisso": (0.20, 0.17, 0.15), "tri_ferro": (0.10, 0.10, 0.11), "tri_basolato": (0.68, 0.65, 0.59),
     "tri_terrazzo": (0.80, 0.77, 0.70), "tri_marmo": (0.88, 0.87, 0.84), "tri_bronzo": (0.22, 0.27, 0.22),
     "tri_verde": (0.10, 0.50, 0.25),
-    "tri_bianco": (0.93, 0.93, 0.92), "tri_rosso": (0.78, 0.13, 0.15), "tri_blu": (0.10, 0.20, 0.60), "tri_legno": (0.30, 0.19, 0.12)})
+    "tri_rame": (0.36, 0.30, 0.26), "tri_bianco": (0.93, 0.93, 0.92), "tri_rosso": (0.78, 0.13, 0.15), "tri_blu": (0.10, 0.20, 0.60), "tri_legno": (0.30, 0.19, 0.12)})
 kit.TILE.update({"tri_carparo": 3.0, "tri_rustico": 3.0, "tri_chiara": 3.0, "tri_intonaco": 5.0, "tri_basolato": 5.0,
                  "tri_terrazzo": 6.0, "tri_marmo": 4.0})
 
@@ -5869,9 +5869,17 @@ def tricase_palazzo_gallone():
             box(K, *sorted((x + sg * hw, x + sg * (hw + 0.24))), z0, z1, d, d + 0.12)
         box(K, x - hw - 0.24, x + hw + 0.24, z1, z1 + 0.24, d, d + 0.12)
         box(K, x - hw - 0.4, x + hw + 0.4, z0 - 0.2, z0, d, d + 0.3)                 # davanzale
+        box(K, x - hw - 0.34, x + hw + 0.34, z0 - 0.26, z0 - 0.2, d, d + 0.2)      # sottodavanzale
+        for sg in (-1, 1):                             # battuta interna della mostra
+            box(K, *sorted((x + sg * (hw - 0.05), x + sg * hw)), z0, z1, d + 0.03, d + 0.09)
+        box(K, x - hw, x + hw, z1 - 0.05, z1, d + 0.03, d + 0.09)
         if ricca:
+            for sg in (-1, 1):                         # orecchie della mostra
+                box(K, *sorted((x + sg * (hw + 0.24), x + sg * (hw + 0.34))), z1 - 0.22, z1 + 0.24, d, d + 0.12)
             box(K, x - hw - 0.24, x + hw + 0.24, z1 + 0.24, z1 + 0.5, d, d + 0.08)   # fregio e cornice
-            box(K, x - hw - 0.42, x + hw + 0.42, z1 + 0.5, z1 + 0.66, d, d + 0.34)
+            box(K, x - hw - 0.34, x + hw + 0.34, z1 + 0.44, z1 + 0.5, d, d + 0.2)
+            box(K, x - hw - 0.42, x + hw + 0.42, z1 + 0.5, z1 + 0.6, d, d + 0.3)
+            box(K, x - hw - 0.48, x + hw + 0.48, z1 + 0.6, z1 + 0.68, d, d + 0.38)
             for sg in (-1, 1):
                 box(K, *sorted((x + sg * (hw + 0.02), x + sg * (hw + 0.22))), z0 - 0.5, z0 - 0.2, d, d + 0.2)
 
@@ -5930,6 +5938,15 @@ def tricase_palazzo_gallone():
                       ("gomito_" + lato, "polso_" + lato), ("polso_" + lato, "mano_" + lato)]
         kit.skin_body(mat, {n: (*M(*v[:3]), R(v[3])) for n, v in L.items()}, bones, "bacino", subdiv=2, ratio=0.4)
         vecchio = list(kit.frame)
+        kit.frame[:] = [0.0, 0.0, 1.0, 0.0, 0.0, -1.0]
+        for lato in "ds":                              # mani: palmo e pollice
+            g, po, ma = braccia[lato]
+            a, b = M(*po), M(*ma)
+            v = [b[q] - a[q] for q in range(3)]
+            ln3 = math.sqrt(sum(c * c for c in v)) or 1.0
+            e = [b[q] + v[q] / ln3 * 0.07 * k for q in range(3)]
+            tube(mat, (b[0], b[2], -b[1]), (e[0], e[2], -e[1]), 0.045 * k, 0.03 * k, seg=6)
+            tube(mat, (b[0], b[2], -b[1]), (b[0] + v[1] / ln3 * 0.05 * k, b[2] + 0.04 * k, -b[1] + v[0] / ln3 * 0.05 * k), 0.016 * k, 0.012 * k, seg=4)
         kit.frame[:] = [cx, cy, rx, ry, -fx, -fy]      # d = dietro la figura
         zc = 0.56 if cappotto else 0.84                # orlo: cappotto al ginocchio oppure giacca
         lathe(mat, 0.0, 0.0, z0, [(zc, 0.2 + (1.1 - zc) * 0.07), (zc + 0.02, 0.21 + (1.1 - zc) * 0.07), (1.1, 0.2), (1.34, 0.25),
@@ -5970,7 +5987,14 @@ def tricase_palazzo_gallone():
     _tappo(C, poly_offset(TRI_CORTE, 0.4), [TRI_CORTE], ZP, ZP + 0.6)
     _tappo(BA, TRI_CORTE, [], 0.0, 0.03)
     _tappo(BA, [w0, w1, e1, e0], [], 0.0, 0.03)
+    _tappo(K, poly_offset(TRI_PAL, 0.05), [poly_offset(TRI_PAL, -0.45)], ZP + 0.6, ZP + 0.68)     # copertina del parapetto
     mondo()
+    for qx, qy in ((-22.0, 12.0), (-8.0, 20.0), (-28.0, 22.0), (-12.0, 38.0), (12.0, 34.0), (6.0, 52.0)):     # comignoli (plausibili)
+        box(C, qx - 0.45, qx + 0.45, ZP + 0.05, ZP + 1.5, -qy - 0.35, -qy + 0.35)
+        box(K, qx - 0.55, qx + 0.55, ZP + 1.5, ZP + 1.6, -qy - 0.45, -qy + 0.45)
+        box(K, qx - 0.4, qx + 0.4, ZP + 1.75, ZP + 1.85, -qy - 0.3, -qy + 0.3)
+        for sx, sy in ((-0.36, -0.26), (0.36, -0.26), (-0.36, 0.26), (0.36, 0.26)):
+            box(C, qx + sx - 0.05, qx + sx + 0.05, ZP + 1.6, ZP + 1.75, -qy - sy - 0.05, -qy - sy + 0.05)
     for qx, qy in ((-30.0, 14.0), (-2.0, 52.0)):         # torrini delle scale sul terrazzo (plausibili)
         box(C, qx - 1.8, qx + 1.8, ZP + 0.05, ZP + 2.5, -qy - 1.6, -qy + 1.6)
         box(K, qx - 1.95, qx + 1.95, ZP + 2.5, ZP + 2.65, -qy - 1.75, -qy + 1.75)
@@ -5995,15 +6019,62 @@ def tricase_palazzo_gallone():
         grata(x, 3.7, 4.5, 0.4)
     for x in (-8.5, -22.0):
         porticina(x)
-    # portale: piedritti e arco di pietra chiara, cancello aperto, targa (senza scritta), bandiere
+    # portale: piedritti a conci, imposte, arco a cunei con la chiave, cancello di ferro aperto, androne a botte
     for sg in (-1, 1):
-        box(K, *sorted((XP + sg * 2.0, XP + sg * 2.6)), 0.0, 3.4, -0.6, 0.14)
-        box(K, *sorted((XP + sg * 1.95, XP + sg * 2.66)), 3.2, 3.4, -0.6, 0.2)
-        box(FE, *sorted((XP + sg * 1.9, XP + sg * 1.96)), 0.0, 3.3, -2.6, -0.7)     # ante del cancello aperte
-        for q in range(8):
-            box(FE, *sorted((XP + sg * 1.88, XP + sg * 1.98)), 3.3, 3.55, -0.8 - 0.25 * q, -0.74 - 0.25 * q)
+        for q in range(8):                             # conci dei piedritti, alterni
+            dd = 0.14 if q % 2 == 0 else 0.19
+            box(K, *sorted((XP + sg * 2.0, XP + sg * (2.6 if q % 2 == 0 else 2.72))), 0.4 * q, 0.4 * q + 0.385, -0.6, dd)
+        box(K, *sorted((XP + sg * 1.95, XP + sg * 2.78)), 3.2, 3.3, -0.6, 0.22)
+        box(K, *sorted((XP + sg * 1.92, XP + sg * 2.84)), 3.3, 3.4, -0.6, 0.28)
+        box(K, *sorted((XP + sg * 1.98, XP + sg * 2.7)), 0.0, 0.3, -0.6, 0.24)       # basi
+        xa = XP + sg * 1.93                            # anta aperta contro il muro dell'androne
+        for z in (0.12, 1.6, 3.1):
+            box(FE, xa - 0.03, xa + 0.03, z, z + 0.07, -2.6, -0.7)
+        for q in range(11):
+            dq = -0.7 - 0.19 * q
+            box(FE, xa - 0.018, xa + 0.018, 0.12, 3.45, dq - 0.018, dq + 0.018)
+            prism(FE, [(xa - 0.035, 3.45), (xa + 0.035, 3.45), (xa, 3.62)], dq - 0.012, dq + 0.012)
+        for q in range(5):                             # riccioli tra le traverse
+            disc(FE, xa, 1.42, 0.085, -0.9 - 0.38 * q, -0.88 - 0.38 * q, seg=6)
+        # porte dell'androne con la mostra chiara e l'arco cieco sopra (dalla foto)
+        xw = XP + sg * 2.0
+        box("tri_legno", *sorted((xw, xw - sg * 0.03)), 0.3, 2.6, -6.3, -5.0)
+        box(K, *sorted((xw, xw - sg * 0.1)), 0.3, 2.82, -6.52, -6.3)
+        box(K, *sorted((xw, xw - sg * 0.1)), 0.3, 2.82, -5.0, -4.78)
+        box(K, *sorted((xw, xw - sg * 0.1)), 2.6, 2.82, -6.3, -5.0)
+        box(K, *sorted((xw, xw - sg * 0.16)), 0.1, 0.3, -6.4, -4.9)
+        box(K, *sorted((xw, xw - sg * 0.07)), 3.3, 3.42, -9.8, -0.6)          # cornice d'imposta della volta
     arch_band(C, XP, 3.4, 3.2, 3.2, 1.2, -0.5, 0.0, n=12)
-    arch_band(K, XP, 3.4, 2.6, 2.6, 0.6, -0.6, 0.14, n=12)
+    for q in range(13):                                # cunei dell'arco, alterni
+        t0, t1 = math.pi * q / 13, math.pi * (q + 1) / 13
+        arch_band(K, XP, 3.4, 2.6 if q % 2 else 2.72, 2.6 if q % 2 else 2.72, 0.6 if q % 2 else 0.72, -0.6, 0.14 if q % 2 else 0.19,
+                  n=1, t0=t0 + 0.006, t1=t1 - 0.006)
+    prism(K, [(XP - 0.2, 5.3), (XP + 0.2, 5.3), (XP + 0.3, 6.0), (XP - 0.3, 6.0)], 0.0, 0.3)       # chiave
+    arch_band(IN, XP, 3.4, 2.25, 2.25, 0.25, -10.0, -0.6, n=10)                                   # volta a botte
+    for q in (-3.4, -6.9):                             # arconi della volta
+        arch_band(K, XP, 3.4, 2.02, 2.02, 0.12, q - 0.25, q + 0.25, n=10)
+    box(K, XP - 1.0, XP + 1.0, 6.0, 6.08, 0.0, 0.16)
+    tube(FE, (XP + 2.9, 3.6, 0.05), (XP + 2.9, 3.6, 0.5), 0.02, seg=4)          # targa tonda su braccio
+    disc("tri_bianco", XP + 2.9, 3.35, 0.24, 0.48, 0.5, seg=10)
+    # cartello su palo e bacheca accanto al portale (senza scritte)
+    tube(FE, (XP - 3.3, 0.0, 0.9), (XP - 3.3, 1.5, 0.9), 0.025, seg=5)
+    box(FE, XP - 3.62, XP - 2.98, 1.5, 2.45, 0.87, 0.93)
+    box("tri_bianco", XP - 3.57, XP - 3.03, 1.55, 2.4, 0.93, 0.94)
+    for x in (-10.0, -23.4):                           # insegne azzurre a centina vicino alle porticine
+        tube(FE, (x, 0.0, 0.5), (x, 1.2, 0.5), 0.03, seg=5)
+        box("tri_blu", x - 0.32, x + 0.32, 1.2, 2.3, 0.47, 0.53)
+        half_disc("tri_blu", x, 2.3, 0.32, 0.47, 0.53, seg=8)
+        box("tri_bianco", x - 0.25, x + 0.25, 1.3, 2.25, 0.53, 0.54)
+    for x in (-29.3, 12.6, 27.4):                      # pluviali
+        tube("tri_rame", (x, 0.3, 0.12), (x, ZP - 0.6, 0.12), 0.06, seg=6)
+        for z in (2.0, 6.0, 10.0, 14.0):
+            box(FE, x - 0.09, x + 0.09, z, z + 0.05, 0.0, 0.2)
+    for x in (-16.0, 4.0, 23.9):                       # lanterne a muro
+        _lanterna(x, 5.0)
+    n = 9
+    for k in range(n):                                 # doccioni sotto il cornicione
+        x = -h + 2 * h * (k + 0.5) / n
+        tube(K, (x, ZP - 1.0, 0.0), (x, ZP - 1.1, 0.75), 0.09, 0.06, seg=5)
     box(K, XP - 0.75, XP + 0.75, 6.05, 6.5, 0.0, 0.08)
     for sg, cols in ((-1, ("tri_verde", "tri_bianco", "tri_rosso")), (1, ("tri_blu", "tri_blu", "tri_blu"))):
         x0 = XP - 3.6
@@ -6023,8 +6094,8 @@ def tricase_palazzo_gallone():
             [[i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i] for i in range(4)])
     _tappo(R, TRI_TORRE, [], 4.8, 16.6)
     sol(False)
-    for z in (4.7, 10.4):
-        _tappo(R, poly_offset(TRI_TORRE, 0.14), [], z, z + 0.26)
+    import random
+    rnd = random.Random(1406)
     _tappo(R, poly_offset(TRI_TORRE, 0.4), [poly_offset(TRI_TORRE, -0.45)], 16.6, 18.5)
     _tappo(TZ, TRI_TORRE, [], 16.6, 16.7)
     for i in range(4):
@@ -6035,7 +6106,29 @@ def tricase_palazzo_gallone():
             x = -ht + 2 * ht * (k + 0.5) / n
             box(R, x - 0.16, x + 0.16, 15.9, 16.6, 0.0, 0.4)
             box(R, x - 0.16, x + 0.16, 15.55, 15.9, 0.0, 0.22)
+        for z in (4.85, 10.5):                         # cordoni tondi
+            tube(R, (-ht - 0.1, z, 0.03), (ht + 0.1, z, 0.03), 0.17, seg=6)
+            ball(R, ht, z, 0.03, 0.2, seg=6)
+        for k in range(n - 1):                         # archetti tra i beccatelli
+            x = -ht + 2 * ht * (k + 1.0) / n
+            half_disc(BU, x, 15.9, 0.22, 0.0, 0.03, seg=6)
+        x = -ht + 0.2
+        while x < ht - 1.0:                            # resti dei merli, consumati
+            w = rnd.uniform(0.9, 1.3)
+            if rnd.random() < 0.72 and not (i == 0 and x < -ht + 3.6):
+                box(R, x, x + w, 18.5, 18.5 + rnd.uniform(0.25, 0.95), -0.45, 0.4)
+            x += w + rnd.uniform(0.7, 1.0)
+        box(K, -ht - 0.4, ht + 0.4, 18.42, 18.5, -0.5, 0.45)
+        if i != 0:                                     # feritoie sugli altri lati (plausibili)
+            for xq, zq in ((-ht * 0.4, 8.0), (ht * 0.35, 12.6), (0.0, 14.2)):
+                box(BU, xq - 0.1, xq + 0.1, zq, zq + 0.8, 0.0, 0.03)
+                box(K, xq - 0.22, xq + 0.22, zq - 0.12, zq, 0.0, 0.05)
         if i == 0:                                     # fronte sulla piazza
+            box(R, -ht - 0.5, -ht + 3.4, 20.6, 20.8, -3.4, 0.5)                # cimasa della garitta
+            box(R, -ht - 0.4, -ht + 3.3, 16.45, 16.6, 0.4, 0.5)
+            arch_band(K, 1.3, 1.5, 0.75, 0.75, 0.2, 1.75, 1.82, n=8)           # mostra della porticina
+            for sg in (-1, 1):
+                box(K, *sorted((1.3 + sg * 0.55, 1.3 + sg * 0.75)), 0.0, 1.5, 1.75, 1.82)
             box(R, -ht - 0.4, -ht + 3.3, 16.6, 20.6, -3.3, 0.4)                # garitta sull'angolo verso il palazzo
             half_disc(BU, -ht + 1.45, 19.2, 0.8, 0.4, 0.42, seg=8)
             box(BU, -ht + 0.65, -ht + 2.25, 18.2, 19.2, 0.4, 0.42)
@@ -6065,6 +6158,9 @@ def tricase_palazzo_gallone():
     xs, ds = s * (h - 9.5), 5.5                        # statua di don Tonino Bello (sagoma) sulla sua lastra
     box(MA, xs - 1.5, xs + 1.5, 0.0, 0.12, ds - 1.2, ds + 1.2)
     box(MA, xs - 1.0, xs + 1.0, 0.12, 0.26, ds - 0.8, ds + 0.8)
+    box("tri_bianco", xs - 0.12, xs + 0.12, 0.26, 0.36, ds + 0.45, ds + 0.6)      # targhetta ai piedi (senza scritta)
+    _lanterna(s * (h - 5.7), 5.0)
+    tube("tri_rame", (-s * (h - 0.6), 0.3, 0.12), (-s * (h - 0.6), ZP - 0.6, 0.12), 0.06, seg=6)
     px, py, _ = kit.P(xs, 0.0, ds)                     # braccio destro teso in fuori, a mano aperta (dalla foto)
     figura(BR, px, py, 0.26, 1.85, kit.frame[4:6], {"d": ((0.42, 0.1, 1.3), (0.62, 0.22, 1.27), (0.74, 0.27, 1.29)),
                                                     "s": ((-0.27, 0.0, 1.14), (-0.27, 0.07, 0.9), (-0.27, 0.09, 0.8))}, False)
@@ -6090,7 +6186,7 @@ def tricase_palazzo_gallone():
             if i == 3 and abs(x) < 6.5:
                 continue                               # sopra l'androne
             finestra(x, 7.2, 9.6, 0.65, ricca=False)
-            if i != 3:
+            if i != 3 and not (i == 1 and abs(x) < 6.2) and abs(x) < h - 1.5:
                 porticina(x, 0.7, 2.5)
         if i == 1:                                     # parete chiara col portale in fondo alla corte (dalla foto dell'androne)
             box(IN, -5.0, 5.0, 0.0, 6.0, 0.0, 0.06)
@@ -6101,6 +6197,19 @@ def tricase_palazzo_gallone():
             box(K, -1.8, 1.8, 3.3 + 0.9, 3.3 + 1.2, 0.06, 0.44)
             arch_band(K, 0.0, 2.9, 1.6, 1.6, 0.5, 0.06, 0.3, n=8)
             arch_band(K, 0.0, 4.5, 1.5, 0.8, 0.2, 0.06, 0.34, n=8)
+            for sg in (-1, 1):                         # lesene, volute e vasi ai lati (dalla foto dell'androne)
+                box(K, *sorted((sg * 1.7, sg * 2.05)), 0.0, 4.2, 0.06, 0.24)
+                box(K, *sorted((sg * 1.62, sg * 2.13)), 3.9, 4.2, 0.06, 0.32)
+                box(K, *sorted((sg * 1.62, sg * 2.13)), 0.0, 0.4, 0.06, 0.32)
+                disc(K, sg * 1.75, 4.75, 0.3, 0.06, 0.26, seg=8)
+                disc(K, sg * 1.75, 4.75, 0.12, 0.26, 0.32, seg=6)
+                _arredo("potted_plant_01", 800, sg * 2.9, 0.03, 0.9, 1.5)
+            prism(K, [(-0.4, 4.6), (0.4, 4.6), (0.46, 5.2), (0.0, 5.5), (-0.46, 5.2)], 0.06, 0.3)     # stemma (sagoma)
+            box(K, -1.3, 1.3, 0.0, 0.16, 0.06, 0.9)
+            box(K, -1.1, 1.1, 0.16, 0.32, 0.06, 0.6)
+            tube(FE, (-4.2, 0.0, 0.5), (-4.2, 5.2, 0.5), 0.03, seg=5)           # asta con la bandiera
+            for q, cc in enumerate(("tri_verde", "tri_bianco", "tri_rosso")):
+                box(cc, -4.17 + 0.4 * q, -3.77 + 0.4 * q, 4.3, 5.1, 0.49, 0.51)
 
     # 6. Piazza Pisanelli: aiuola lastricata, monumento a Giuseppe Pisanelli (dalla foto), lampioni, panchine
     _tappo(BA, TRI_STRISCIA, [], 0.0, 0.05)
@@ -6116,6 +6225,14 @@ def tricase_palazzo_gallone():
     sol(False)
     box(MA, -1.55, 1.55, 1.7, 1.86, -1.55, 1.55)
     prism(MA, [(-1.25, 1.86), (1.25, 1.86), (1.0, 4.3), (-1.0, 4.3)], -1.2, 1.2)
+    box(MA, -1.5, 1.5, 1.86, 1.98, -1.42, 1.42)        # modanature al piede e in cima al fusto
+    box(MA, -1.36, 1.36, 1.98, 2.08, -1.3, 1.3)
+    box(MA, -1.12, 1.12, 4.14, 4.3, -1.3, 1.3)
+    for sg in (-1, 1):                                 # specchiature sulle due facce larghe (senza scritta)
+        box(MA, -0.78, 0.78, 2.4, 2.46, *sorted((sg * 1.2, sg * 1.23)))
+        box(MA, -0.78, 0.78, 3.7, 3.76, *sorted((sg * 1.2, sg * 1.23)))
+        for q in (-0.78, 0.72):
+            box(MA, q, q + 0.06, 2.4, 3.76, *sorted((sg * 1.2, sg * 1.23)))
     box(MA, -1.25, 1.25, 4.3, 4.5, -1.25, 1.25)
     box(MA, -1.4, 1.4, 4.5, 4.68, -1.4, 1.4)
     box(BR, -0.7, 0.7, 4.68, 4.8, -0.6, 0.6)
@@ -6127,11 +6244,15 @@ def tricase_palazzo_gallone():
     n = len(TRI_PIAZZA)
     dentro = poly_offset(TRI_PIAZZA, -2.2)
     # i lecci non sono nel modello: sono leccio_1 e leccio_2 della libreria del gioco (campo "arredi" in world.json)
-    for i in (1, 5, 10, 14):
+    for i in (1, 5, 8, 10, 14, 17):
         x, y = dentro[i]
         kit.frame[:] = [x, y, FR[2], FR[3], FR[4], FR[5]]
         _arredo("street_lamp_01", 340, 0.0, 0.14, 0.0, 0.85)
     for i in (3, 7, 12, 16):
+        x, y = poly_offset(TRI_PIAZZA, -1.2)[i]
+        kit.frame[:] = [x, y, FR[2], FR[3], FR[4], FR[5]]
+        _arredo("metal_trash_can", 200, 0.0, 0.14, 0.0, 0.75)
+    for i in (0, 3, 7, 9, 12, 13, 16):
         x, y = poly_offset(TRI_PIAZZA, -4.0)[i]
         v = (28.65 - x, 8.95 - y)
         ln = math.hypot(*v)
@@ -6142,7 +6263,7 @@ def tricase_palazzo_gallone():
     _collisioni_fine("tricase_palazzo_gallone_collisioni")
     _posa_arredi()
     immagini = _pietre_texture("tricase_palazzo_gallone_", 7339, {
-        "tri_carparo": ("conci", 256, 12, 5, 0.07, 0.88, 0.06), "tri_rustico": ("conci", 256, 10, 4, 0.12, 0.78, 0.10),
+        "tri_carparo": ("conci", 256, 12, 5, 0.09, 0.86, 0.09, 0.04), "tri_rustico": ("conci", 256, 14, 5, 0.15, 0.72, 0.13, 0.08),
         "tri_chiara": ("conci", 256, 6, 2, 0.03, 0.94, 0.04), "tri_basolato": ("conci", 256, 8, 5, 0.05, 0.82, 0.06),
         "tri_intonaco": ("rumore", 256, 0.03, 0.004), "tri_terrazzo": ("conci", 128, 6, 3, 0.03, 0.93, 0.07),
         "tri_marmo": ("rumore", 128, 0.02, 0.002)})

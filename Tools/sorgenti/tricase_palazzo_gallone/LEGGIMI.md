@@ -37,3 +37,7 @@ Testo: voce «Tricase» di Wikipedia in italiano (torrione a sud-est a base scar
 - Lecci: non sono nel modello, sono `leccio_1` e `leccio_2` della libreria del gioco, messi dal campo `arredi` del
   luogo in `world.json`; numero e posizioni lungo il bordo della piazza sono plausibili.
 - Lampioni e panchine: Street Lamp 01 e Painted Wooden Bench di Poly Haven (CC0), vedi `Modelli/props_cc0/LEGGIMI.md`.
+- Dettagli aggiunti dalle foto: conci del portale, cancello di ferro, porte dell'androne, insegne e bacheca (senza
+  scritte), pluviale, lanterna a braccio, portale della corte con i vasi e la bandiera.
+- Dettagli plausibili: numero e posto di pluviali, lanterne e doccioni, resti dei merli, feritoie sui lati non
+  fotografati del torrione, comignoli, cestini (Metal Trash Can, Poly Haven, CC0), stemma della corte solo in sagoma.
