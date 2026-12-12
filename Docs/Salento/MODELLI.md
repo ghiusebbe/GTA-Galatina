@@ -33,7 +33,8 @@ Quando il prefab c'è, la sagoma presa da OpenStreetMap sotto quel punto viene t
 ![Basilica fuori](modelli/galatina_santa_caterina.png) ![Basilica dentro](modelli/galatina_santa_caterina_interno.png)
 
 Si entra dal portale centrale. Dentro: cinque navate con archi a sesto acuto, volta della navata centrale,
-presbiterio ottagonale con altare e sepolcro di Raimondello Orsini, panche, vetrate, punti luce (nel gioco
+coro ottagonale di pietra chiara con altare semplice e i sepolcri degli Orsini del Balzo (forme
+semplificate), pavimento a lastre di pietra, panche, vetrate, punti luce (nel gioco
 diventano luci calde). Pareti e volte sono **affrescate in stile** (texture disegnate da `Tools/genera_texture.py`:
 registri di scene con santi, cieli stellati con medaglioni): non sono copie degli affreschi veri.
 Misure e orientamento dall'ingombro reale su OpenStreetMap. Script: `Tools/modelli/galatina_santa_caterina.py`.
