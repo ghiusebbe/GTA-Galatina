@@ -5,6 +5,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - melpignano_convento : Convento degli Agostiniani + Piazza della Pizzica (Melpignano)
 - copertino_castello  : Castello di Copertino (1540) — fortezza stellare sulla sagoma OSM, fossato, ponte, portale, cortile e maschio
 - castro_cattedrale   : Cattedrale dell'Annunziata (Castro) — transetto col rosone, portico, torre dell'orologio, facciata
+- castro_torrione     : Torre Capanne e mura (Castro) — torrione, muri di pietrame, salita, blocchi messapici
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
 
 Uso:
@@ -2654,6 +2655,120 @@ def castro_cattedrale():
         nodo.image = img
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
+# ---- 7. Torre Capanne e mura di Castro ---------------------------------------------------
+# Torrione quadrato della cinta (OSM way 515497648) sopra il Sentiero delle Mura Aragonesi, lato mare del borgo.
+# Metri dal punto del luogo: x = est, y = nord. Dalle foto di Wikimedia Commons ("Torrione di Castro"):
+# torre di pietra grezza con finestre ad arco a grata, muri di pietrame curvi ai lati della salita, lampioni,
+# buganvillea sul terrazzo; a nord i blocchi squadrati delle mura messapiche (sito archeologico Capanne).
+TOR_PIANTA = [(-5.1, -2.7), (1.7, -3.3), (2.2, 3.1), (-4.5, 3.6)]
+TOR_PARAPETTO = [(2.9, -16.0), (4.8, -12.4), (6.4, -9.7), (6.8, -7.7), (6.9, -4.2), (7.0, -1.3), (7.4, 3.5), (8.1, 15.1)]
+TOR_SOSTEGNO = [(1.2, -13.0), (2.9, -9.0), (3.6, -5.5), (3.9, -1.5), (3.9, 2.5), (3.3, 6.0), (2.0, 8.5)]
+kit.COLORS.update({
+    "cto_grezza": (0.62, 0.59, 0.52), "cto_conci": (0.72, 0.68, 0.59), "cto_chiara": (0.84, 0.80, 0.70),
+    "cto_buio": (0.08, 0.08, 0.08), "cto_fiori": (0.50, 0.04, 0.26), "cto_verde": (0.09, 0.19, 0.06),
+    "cto_palo": (0.16, 0.22, 0.36), "cto_messapi": (0.78, 0.72, 0.60),
+})
+kit.TILE.update({"cto_grezza": 3.0, "cto_conci": 2.4, "cto_chiara": 2.0, "cto_messapi": 3.0})
+
+
+def _muro_grezzo(mat, pts, h, sp=0.7, z0=-4.0, cimasa=None):
+    """muro di pietrame lungo la spezzata, alto h, con la cima un po' mossa."""
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]
+        hh = kit.set_frame(a, b)
+        dz = 0.18 * math.sin(i * 2.3)
+        box(mat, -hh - 0.2, hh + 0.2, z0, h + dz, -sp / 2, sp / 2)
+        if cimasa:
+            box(cimasa, -hh - 0.2, hh + 0.2, h + dz, h + dz + 0.12, -sp / 2 - 0.05, sp / 2 + 0.05)
+
+
+def _lampione_lanterna(x, y, h=3.6, mat="cto_palo"):
+    kit.frame[:] = [0, 0, 1, 0, 0, 1]
+    lathe(mat, x, y, 0.0, [(0.0, 0.14), (0.9, 0.09), (1.0, 0.12), (1.1, 0.06), (h - 0.6, 0.05)], seg=8)
+    lathe("cas_vetro", x, y, h - 0.6, [(0.0, 0.1), (0.5, 0.24)], seg=4)
+    lathe(mat, x, y, h - 0.1, [(0.0, 0.3), (0.2, 0.08), (0.32, 0.03)], seg=4)
+
+
+def castro_torrione():
+    G, C, K, BU = "cto_grezza", "cto_conci", "cto_chiara", "cto_buio"
+    GLOB = [0, 0, 1, 0, 0, 1]
+    T = TOR_PIANTA
+    # 1. Torre: base di pietrame leggermente a scarpa, fusto di conci, cima sbrecciata con un merlo d'angolo
+    kit.frame[:] = GLOB
+    _anello(G, T, 0.5, 0.5, -6.0, 0.0, dentro=-1.2)
+    _anello(G, T, 0.5, 0.0, 0.0, 5.0, dentro=-1.2)
+    _anello(C, T, 0.0, 0.0, 5.0, 11.6, dentro=-1.2)
+    _anello(K, T, 0.07, 0.07, 10.4, 10.55, dentro=-0.2)
+    _tappo("basolato", poly_offset(T, -1.0), [], 10.6, 10.85)
+    for i, tratti in ((0, ((-1.0, -0.2, 0.9), (0.35, 0.9, 0.4))), (1, ((-1.0, -0.55, 1.1), (0.1, 0.8, 0.5))),
+                      (2, ((-0.9, 0.0, 0.6),)), (3, ((-0.3, 0.6, 0.7),))):
+        hh = _lato(T, i)
+        for f0, f1, alt in tratti:                         # quel che resta del parapetto
+            box(C, hh * f0, hh * f1, 11.6, 11.6 + alt, -0.5, 0.0)
+    he = _lato(T, 1)                                      # faccia est, verso il mare: le tre finestre delle foto
+    for x, z0, z1, hw in ((-0.9, 5.6, 7.3, 0.6), (0.9, 8.6, 9.8, 0.38), (1.3, 5.9, 6.9, 0.33)):
+        box(BU, x - hw, x + hw, z0, z1, -0.05, 0.03)
+        half_disc(BU, x, z1, hw, -0.05, 0.03, 8)
+        arch_band(K, x, z1, hw + 0.14, hw + 0.14, 0.14, 0.0, 0.06, 8)
+        box(K, x - hw - 0.14, x + hw + 0.14, z0 - 0.12, z0, 0.0, 0.1)
+        n = max(2, int(hw / 0.16))
+        for k in range(-n + 1, n):                         # grata
+            box("ferro", x + k * hw / n - 0.015, x + k * hw / n + 0.015, z0, z1 + hw * 0.8, 0.03, 0.06)
+        for k in range(1, 4):
+            box("ferro", x - hw, x + hw, z0 + (z1 - z0) * k / 4 - 0.015, z0 + (z1 - z0) * k / 4 + 0.015, 0.03, 0.06)
+    box(BU, -1.6, -1.1, 2.6, 3.3, 0.2, 0.3)
+    for x in (-he * 0.1, he * 0.5):                       # pluviali
+        box("ferro", x - 0.05, x + 0.05, 4.0, 10.4, 0.02, 0.12)
+    hs = _lato(T, 0)                                      # faccia sud: una finestra alta e la porta murata
+    box(BU, -0.35, 0.35, 8.4, 9.5, -0.05, 0.03)
+    half_disc(BU, 0.0, 9.5, 0.35, -0.05, 0.03, 8)
+    arch_band(K, 0.0, 9.5, 0.5, 0.5, 0.15, 0.0, 0.06, 8)
+    hw_ = _lato(T, 3)                                     # faccia ovest, verso il paese: porta
+    _portone(0.0, 0.7, 2.6, 0.5, True, K, "legno")
+    for i in range(4):                                    # cantonali di conci chiari
+        hh = _lato(T, i)
+        for k in range(6):
+            w = 0.6 if k % 2 else 0.38
+            box(K, -hh, -hh + w, 5.2 + k * 1.0, 5.65 + k * 1.0, 0.0, 0.03)
+            box(K, hh - w, hh, 5.2 + k * 1.0, 5.65 + k * 1.0, 0.0, 0.03)
+
+    # 2. Muri di pietrame: sostegno sotto la torre (col terrazzo), parapetto verso il mare lungo il sentiero
+    _muro_grezzo(G, TOR_SOSTEGNO, 2.6, sp=0.9)
+    _muro_grezzo(G, TOR_PARAPETTO, 1.9, sp=0.7, cimasa=C)
+    kit.frame[:] = GLOB
+    slab("cas_terra", [(1.7, -9.0), (3.2, -9.0), (3.6, -1.5), (3.5, 5.8), (2.0, 8.0), (2.2, 3.1), (1.7, -3.3)], -1.0, 2.45)
+    for k in range(7):                                    # gradoni della salita, tra il sostegno e il parapetto
+        y = -8.0 + k * 2.6
+        slab("basolato", [(4.2, y), (6.6, y + 0.1), (6.6, y + 0.55), (4.2, y + 0.45)], -1.0, 0.14)
+
+    # 3. Verde: buganvillea sul terrazzo
+    for x, y, z, r, m in ((2.9, -6.5, 3.0, 0.9, "cto_fiori"), (3.3, -4.9, 2.9, 0.75, "cto_fiori"), (2.7, -5.6, 3.5, 0.7, "cto_verde"),
+                          (3.4, -3.4, 2.8, 0.6, "cto_verde"), (2.6, -7.6, 2.9, 0.7, "cto_verde")):
+        ball(m, x, z, y, r, seg=7)
+
+    # 4. Lampioni del sentiero e blocchi delle mura messapiche a nord
+    _lampione_lanterna(6.2, -2.6)
+    _lampione_lanterna(6.6, 10.5)
+    kit.frame[:] = GLOB
+    for k, (x, y, lx, ly, hz, rot) in enumerate(((-3.6, 7.2, 1.6, 0.8, 0.75, 4), (-1.9, 7.3, 1.5, 0.8, 0.7, -3), (-0.3, 7.5, 1.4, 0.8, 0.8, 6),
+                                                 (-2.8, 7.25, 1.5, 0.75, 0.65, 2), (-1.1, 7.4, 1.6, 0.75, 0.6, -5),
+                                                 (-4.4, 9.6, 1.4, 0.8, 0.7, 12), (-3.9, 11.4, 1.5, 0.8, 0.72, 18), (-3.2, 13.2, 1.3, 0.8, 0.6, 25))):
+        c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        z0 = 0.72 if k in (3, 4) else -0.6
+        slab("cto_messapi", [(x + c * dx - s * dy, y + s * dx + c * dy) for dx, dy in
+                             ((-lx / 2, -ly / 2), (lx / 2, -ly / 2), (lx / 2, ly / 2), (-lx / 2, ly / 2))], z0, z0 + hz + (0.6 if z0 < 0 else 0.0))
+    box("ferro", 0.9, 0.95, 0.0, 1.3, 9.0, 9.05)          # leggio del sito archeologico
+    box("cto_chiara", 0.6, 1.25, 1.0, 1.45, 8.96, 9.0)
+
+    ob = kit.build("castro_torrione")
+    spec = {"cto_grezza": ("conci", 256, 7, 3, 0.16, 0.66, 0.22), "cto_conci": ("conci", 256, 10, 4, 0.08, 0.80, 0.12),
+            "cto_chiara": ("conci", 256, 8, 3, 0.03, 0.92, 0.04), "cto_messapi": ("conci", 256, 4, 2, 0.06, 0.80, 0.10)}
+    for nome, img in _pietre_texture("castro_tor_", 1480, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
 
 WHAT = {
     "lecce_santa_croce": lecce_santa_croce,
@@ -2662,6 +2777,7 @@ WHAT = {
     "copertino_castello": copertino_castello,
     "castro_castello": castro_castello,
     "castro_cattedrale": castro_cattedrale,
+    "castro_torrione": castro_torrione,
 }
 
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
