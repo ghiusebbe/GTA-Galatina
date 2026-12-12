@@ -4,6 +4,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - corigliano_castello : Castello de' Monti (Corigliano d'Otranto) — pianta OSM, 4 torrioni, fossato, ponte, facciata barocca 1667, cortile
 - melpignano_convento : Convento degli Agostiniani + Piazza della Pizzica (Melpignano)
 - copertino_castello  : Castello di Copertino (1540) — fortezza stellare sulla sagoma OSM, fossato, ponte, portale, cortile e maschio
+- castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
 
 Uso:
     blender -b --python Tools/blender_landmark.py -- crea <id>       (una volta sola)
@@ -2164,12 +2165,177 @@ def melpignano_convento():
         nodo.image = img
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
+# ---- 5. Castello Aragonese di Castro --------------------------------------------------
+# Pianta da OpenStreetMap (relazione 5994818), metri dal punto del luogo (centro del cortile): x = est, y = nord.
+# Alzati dalle foto di Wikimedia Commons (categoria "Castello di Castro"): torre tonda a ponente sopra gli orti,
+# torrione alto a sud-est, bastione basso verso Piazza Perotti, portale con caditoia sulla cortina sud.
+CAS_CORPO = [(-17.4, -13.2), (13.5, -1.2), (19.6, 7.9), (16.1, 17.9), (12.0, 21.7), (-17.4, 8.7), (-20.6, -0.7)]
+CAS_CORTE = [(6.4, 7.3), (-12.5, 0.1), (-9.3, -8.1), (13.3, 0.5), (11.5, 5.1), (7.8, 3.7)]
+CAS_TORRIONE = [(14.9, -5.0), (24.5, -1.2), (21.6, 6.5), (12.0, 2.7)]                        # sud-est, il più alto
+CAS_BASTIONE = [(12.0, 21.7), (16.1, 17.9), (26.5, 22.8), (19.9, 39.3), (9.5, 29.9), (8.8, 28.9)]   # nord-est, sulla piazza
+CAS_TONDA = (-23.0, 5.5)                                                                      # torre tonda, raggio 6 m
+CAS_TERRAPIENO = [(-17.4, -13.2), (-11.8, -35.3), (-8.5, -33.8), (-7.3, -30.6), (-9.9, -21.7), (-5.0, -18.4), (-7.9, -9.6)]
+CAS_FONDO = -6.0            # le mura scendono sotto terra: a ponente il terreno cala verso il mare
+
+kit.COLORS.update({
+    "cas_pietra": (0.70, 0.62, 0.47), "cas_scarpa": (0.60, 0.54, 0.42), "cas_chiara": (0.80, 0.72, 0.55),
+    "cas_buio": (0.10, 0.09, 0.07), "cas_terra": (0.45, 0.43, 0.30),
+})
+kit.TILE.update({"cas_pietra": 2.4, "cas_scarpa": 2.4, "cas_chiara": 2.0, "cas_terra": 6.0})
+
+
+def _merli(mat, poly, i, z, w=1.1, vuoto=0.8, h=0.9, sp=0.5):
+    """merli lungo il lato i del poligono, a filo esterno."""
+    hh = _lato(poly, i)
+    n = max(1, int(2 * hh / (w + vuoto)))
+    passo = 2 * hh / n
+    for k in range(n):
+        x0 = -hh + k * passo + vuoto / 2
+        box(mat, x0, x0 + passo - vuoto, z, z + h, -sp, 0)
+
+
+def castro_castello():
+    C, S, K, BU = "cas_pietra", "cas_scarpa", "cas_chiara", "cas_buio"
+    sol = _collisioni_inizio()
+    GLOB = [0, 0, 1, 0, 0, 1]
+    F = CAS_FONDO
+    H, TETTO = 8.4, 7.6
+
+    # 1. Corpo: cortine. Sud (portale) ed est (porta sulla piazza) dritte; nord e ovest con la scarpa e il cordone
+    kit.frame[:] = GLOB
+    t_c = 1 - 8.0 / math.dist(CAS_CORPO[0], CAS_CORPO[1])            # il portale è a 8 m dal torrione
+    dt = 1.3 / math.dist(CAS_CORPO[0], CAS_CORPO[1])
+    _anello(C, CAS_CORPO, 0, 0, F, H, dentro=-1.5, salta={1, 3, 4, 6}, buchi={0: [(t_c - dt, t_c + dt)]})
+    _anello(S, CAS_CORPO, 0.9, 0.9, F, 0.0, dentro=-1.5, salta={0, 1, 2, 3, 5})
+    _anello(S, CAS_CORPO, 0.9, 0.0, 0.0, 3.6, dentro=-1.5, salta={0, 1, 2, 3, 5})
+    _anello(C, CAS_CORPO, 0, 0, 3.6, H, dentro=-1.5, salta={0, 1, 2, 3, 5})
+    _anello(C, CAS_CORTE, 0, 0, 0, H - 0.3, dentro=0.6, salta={2})
+    _tappo("basolato", poly_offset(CAS_CORPO, -0.6), [poly_offset(CAS_CORTE, 0.5)], TETTO - 0.3, TETTO)
+    _tappo("basolato", poly_offset(CAS_CORTE, 0.1), [], -0.3, 0.06)
+    sol(False)
+    _anello(K, CAS_CORPO, 0.16, 0.16, 3.6, 3.9, dentro=-0.2, salta={0, 1, 2, 3, 5})
+    for i in (0, 2, 4, 6):
+        _merli(C, CAS_CORPO, i, H)
+
+    # portale sulla cortina sud: arco, cornice di conci chiari, lunetta a sbarre, caditoia su tre mensole
+    _lato(CAS_CORPO, 0)
+    a, b = CAS_CORPO[0], CAS_CORPO[1]
+    xp = _x_lato((a[0] + (b[0] - a[0]) * t_c, a[1] + (b[1] - a[1]) * t_c))
+    sol(True)
+    _arco_muro(C, xp, 2.6, 1.3, xp - 1.3, xp + 1.3, H, -1.5, 0)
+    sol(False)
+    arch_band(K, xp, 2.6, 1.55, 1.55, 0.25, -0.02, 0.1, 10)
+    box(K, xp - 1.55, xp - 1.3, 0, 2.6, -0.02, 0.1)
+    box(K, xp + 1.3, xp + 1.55, 0, 2.6, -0.02, 0.1)
+    for k in range(-3, 4):
+        hb = math.sqrt(max(0.0, 1.3 ** 2 - (k * 0.36) ** 2))
+        box("ferro", xp + k * 0.36 - 0.03, xp + k * 0.36 + 0.03, 2.6, 2.6 + hb, -0.5, -0.44)
+    box("ferro", xp - 1.3, xp + 1.3, 2.56, 2.66, -0.51, -0.43)
+    for k in (-1, 0, 1):
+        wedge(C, xp + k * 1.05 - 0.2, xp + k * 1.05 + 0.2, [(0.0, 4.7), (0.7, 5.6), (0.0, 5.6)])
+    box(C, xp - 1.5, xp + 1.5, 5.6, 7.3, 0, 0.75)
+    box(K, xp - 1.6, xp + 1.6, 7.3, 7.45, 0, 0.85)
+    box(BU, xp - 0.35, xp + 0.35, 6.1, 6.9, 0.7, 0.78)
+
+    # porta e finestre della cortina est, verso Piazza Perotti (ingresso del museo)
+    he = _lato(CAS_CORPO, 2)
+    _portone(-1.0, 0.8, 2.7, 0.0, True, K, "legno")
+    for x, z in ((2.6, 2.2), (2.6, 5.2), (-1.0, 5.2), (-3.6, 5.2)):
+        if abs(x) < he - 0.8:
+            _finestra(x, z, z + 1.0, 0.4, 0.0, K, BU)
+
+    # cortile: porte ad arco delle stanze a pianterreno e finestre del piano di sopra
+    for i, xs in ((0, (-6.0, 0.0, 6.0)), (1, (0.0,)), (3, (0.0,))):
+        hc = _lato(CAS_CORTE, i, interno=True)
+        for x in xs:
+            if abs(x) < hc - 1.2:
+                _portone(x, 0.75, 2.5, 0.0, True, K, "legno")
+                _finestra(x, 4.6, 5.7, 0.4, 0.0, K, BU)
+
+    # 2. Torrione di sud-est: scarpa fino al toro, fusto, secondo cordone, beccatelli, parapetto merlato
+    kit.frame[:] = GLOB
+    T, TI = CAS_TORRIONE, poly_offset(CAS_TORRIONE, -0.9)
+    sol(True)
+    _anello(S, T, 0, 0, F, 0.0, dentro=-1.5)
+    _anello(S, T, 0, -0.9, 0.0, 6.2, dentro=-1.6)
+    _anello(C, T, -0.9, -0.9, 6.2, 12.7, dentro=-1.7)
+    _tappo("basolato", poly_offset(T, -1.0), [], 13.2, 13.45)
+    sol(False)
+    _anello(K, T, -0.72, -0.72, 6.2, 6.5, dentro=-1.2)
+    _anello(K, T, -0.78, -0.78, 11.9, 12.1, dentro=-1.2)
+    _anello(C, T, -0.4, -0.4, 13.3, 14.4, dentro=-1.2)
+    for i in range(4):
+        hh = _lato(TI, i)
+        n = int(2 * hh / 0.85)
+        for k in range(n + 1):
+            x = -hh + 2 * hh * k / n
+            wedge(C, x - 0.16, x + 0.16, [(0.0, 12.5), (0.5, 13.3), (0.0, 13.3)])
+        if i in (0, 1):                                  # una finestra ad arco per faccia, verso sud e verso est
+            _finestra_arco(0.4, 8.6, 10.2, 0.45, 0.0, K, BU)
+        box(BU, -0.3, 0.3, 7.0, 7.5, -0.05, 0.03)
+    TP = poly_offset(T, -0.4)
+    for i in range(4):
+        _merli(C, TP, i, 14.4, w=1.0, vuoto=0.75, h=0.85, sp=0.45)
+
+    # 3. Bastione di nord-est sulla piazza: scarpa, toro, muro liscio con due oculi, merli larghi e bassi
+    kit.frame[:] = GLOB
+    B, BI = CAS_BASTIONE, poly_offset(CAS_BASTIONE, -0.7)
+    sol(True)
+    _anello(S, B, 0, 0, F, 0.0, dentro=-1.5)
+    _anello(S, B, 0, -0.7, 0.0, 4.2, dentro=-1.6)
+    _anello(C, B, -0.7, -0.7, 4.2, 9.7, dentro=-1.7)
+    _tappo("basolato", poly_offset(B, -0.9), [], 8.8, 9.05)
+    sol(False)
+    _anello(K, B, -0.54, -0.54, 4.2, 4.48, dentro=-1.2)
+    for i in (1, 2, 3):
+        _merli(C, BI, i, 9.7, w=2.3, vuoto=0.9, h=0.75, sp=0.6)
+    hb = _lato(BI, 2)                                    # faccia verso la piazza
+    disc(BU, -hb * 0.3, 7.6, 0.5, -0.05, 0.03, 12)
+    disc(BU, hb * 0.35, 5.6, 0.45, -0.05, 0.03, 12)
+    _finestra(hb * 0.05, 6.0, 6.9, 0.35, 0.0, K, BU)
+
+    # 4. Torre tonda di ponente: scarpa, toro, fusto, beccatelli, corona merlata
+    kit.frame[:] = GLOB
+    cx, cy = CAS_TONDA
+    sol(True)
+    lathe(S, cx, cy, F, [(0.0, 6.7), (6.0, 6.5), (11.0, 5.5)], seg=20)
+    lathe(C, cx, cy, 5.0, [(0.0, 5.5), (4.5, 5.45), (5.2, 5.95), (6.4, 5.95), (6.4, 5.3), (5.6, 5.3)], seg=20)
+    sol(False)
+    lathe(K, cx, cy, 5.0, [(0.0, 5.5), (0.08, 5.72), (0.3, 5.74), (0.4, 5.5)], seg=20)
+    for j in range(20):
+        t = 2 * math.pi * (j + 0.5) / 20
+        kit.frame[:] = [cx, cy, -math.sin(t), math.cos(t), math.cos(t), math.sin(t)]
+        box(C, -0.55, 0.55, 11.4, 12.2, 5.4, 5.9)
+        box(BU, -0.12, 0.12, 9.6, 10.0, 5.9, 5.97)
+    for t, z in ((math.radians(200), 7.2), (math.radians(110), 7.2), (math.radians(290), 7.2)):
+        kit.frame[:] = [cx, cy, -math.sin(t), math.cos(t), math.cos(t), math.sin(t)]
+        box(BU, -0.3, 0.3, z, z + 0.7, 5.4, 5.5)
+
+    # 5. Terrapieno a sud (protegge Porta Terra): muro basso, cimasa chiara, piano di terra battuta
+    kit.frame[:] = GLOB
+    sol(True)
+    _anello(S, CAS_TERRAPIENO, 0, 0, F, 3.0, dentro=-0.7, salta={6})
+    _tappo("cas_terra", poly_offset(CAS_TERRAPIENO, -0.5), [], 1.9, 2.1)
+    sol(False)
+    _anello(K, CAS_TERRAPIENO, 0.06, 0.06, 3.0, 3.14, dentro=-0.76, salta={6})
+
+    ob = kit.build("castro_castello")
+    _collisioni_fine("castro_castello_collisioni")
+    spec = {"cas_pietra": ("conci", 256, 10, 4, 0.09, 0.80, 0.12), "cas_scarpa": ("conci", 256, 10, 4, 0.10, 0.76, 0.18),
+            "cas_chiara": ("conci", 256, 8, 3, 0.04, 0.90, 0.05), "cas_terra": ("rumore", 256, 0.08, 0.05)}
+    for nome, img in _pietre_texture("castro_", 1572, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
 
 WHAT = {
     "lecce_santa_croce": lecce_santa_croce,
     "corigliano_castello": corigliano_castello,
     "melpignano_convento": melpignano_convento,
     "copertino_castello": copertino_castello,
+    "castro_castello": castro_castello,
 }
 
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
