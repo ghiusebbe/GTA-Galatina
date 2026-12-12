@@ -2929,20 +2929,32 @@ def castro_porto_vecchio():
 # Origine = scoglio d'approdo davanti alla volta; la falesia è a ovest (x < 0), il mare a est. Misure stimate dalle foto:
 # volta larga una cinquantina di metri e alta una trentina, a strapiombo, con le stalattiti ("zinzuli") sul bordo.
 kit.COLORS.update({
-    "zin_roccia": (0.80, 0.80, 0.76), "zin_ombra": (0.50, 0.51, 0.47), "zin_buio": (0.05, 0.05, 0.05),
+    "zin_roccia": (0.72, 0.72, 0.68), "zin_ombra": (0.50, 0.51, 0.47), "zin_buio": (0.05, 0.05, 0.05),
     "zin_scoglio": (0.52, 0.47, 0.40), "zin_macchia": (0.27, 0.33, 0.19),
+    "zin_grigia": (0.62, 0.63, 0.60), "zin_ocra": (0.66, 0.60, 0.50), "zin_acqua": (0.05, 0.30, 0.38),
 })
-kit.TILE.update({"zin_roccia": 9.0, "zin_ombra": 9.0, "zin_scoglio": 6.0, "zin_macchia": 8.0})
-ZIN_W, ZIN_H, ZIN_FONDO = 34.0, 32.0, -34.0
+kit.TILE.update({"zin_roccia": 9.0, "zin_grigia": 9.0, "zin_ocra": 9.0, "zin_ombra": 9.0, "zin_scoglio": 6.0, "zin_macchia": 8.0})
+ZIN_W, ZIN_H, ZIN_FONDO = 36.0, 32.0, -62.0
 
 
-def _zin_x(y, z, rng=None):
-    """profilo della falesia: x della parete alla quota z, più rientrata in basso al centro (la volta a strapiombo)."""
-    u = y / ZIN_W
-    conca = max(0.0, 1.0 - (u / 0.74) ** 2) ** 0.8
-    fondo = 21.0 * max(0.0, 1.0 - (max(z, 0.0) / 27.0) ** 1.7)
-    x = -0.14 * z - fondo * conca + 2.5 * math.sin(u * 7.0) * (z / ZIN_H)
-    return x + (rng.uniform(-0.9, 0.9) if rng else 0.0), fondo * conca
+def _zin_onda(y, z):
+    """rumore morbido (somma di onde): la roccia si muove a pieghe larghe invece che a scatti."""
+    return (1.3 * math.sin(y * 0.21 + z * 0.13 + 1.0) + 0.9 * math.sin(y * 0.47 - z * 0.31 + 2.2)
+            + 0.6 * math.sin(y * 0.93 + z * 0.71) + 0.5 * math.sin(z * 0.55 + y * 0.08 + 4.0))
+
+
+def _zin_x(y, z):
+    """profilo della falesia: (x della parete, rientranza). La volta è un arco: alta al centro, bassa ai fianchi;
+    in fondo si apre il cunicolo della grotta, che entra per altri venti metri."""
+    u = (y + 2.0) / ZIN_W
+    conca = max(0.0, 1.0 - (u / 0.72) ** 2) ** 0.7
+    labbro = 7.0 + 21.0 * conca + 1.5 * math.sin(y * 0.3)              # quota del bordo della volta
+    zz = max(z, 0.0)
+    fondo = 30.0 * conca * max(0.0, 1.0 - (zz / labbro) ** 1.5) if conca > 0 else 0.0
+    cunicolo = 22.0 * math.exp(-((y + 3.0) / 6.5) ** 2) * max(0.0, 1.0 - (zz / 10.5) ** 2)
+    bocca = 7.0 * math.exp(-((y + 24.0) / 3.0) ** 2) * max(0.0, 1.0 - (zz / 5.0) ** 2)   # cavità minore a pelo d'acqua
+    x = -0.16 * z - fondo - cunicolo - bocca + _zin_onda(y, z) + 3.0 * math.sin(u * 5.0) * (z / ZIN_H)
+    return x, fondo + cunicolo + bocca
 
 
 def castro_zinzulusa():
@@ -2952,27 +2964,34 @@ def castro_zinzulusa():
     rng = random.Random(1957)
     sol = _collisioni_inizio()
     kit.frame[:] = GLOB
-    # 1. Falesia: una superficie a facce piane, rientrata in basso; in fondo alla volta l'imbocco scuro
-    NY, NZ = 26, 15
-    ys = [-ZIN_W + 2 * ZIN_W * i / NY for i in range(NY + 1)]
-    zs = [-3.0] + [ZIN_H * (j / NZ) ** 0.85 for j in range(1, NZ + 1)]
+    # 1. Falesia: superficie a facce triangolari, rientrata ad arco; in fondo alla volta il cunicolo che si perde nel buio
+    NY, NZ = 44, 22
+    cima = lambda y: ZIN_H + 2.5 * math.sin(y * 0.11 + 0.6) + 1.2 * math.sin(y * 0.37)
     G = [[None] * (NZ + 1) for _ in range(NY + 1)]
-    for i, y in enumerate(ys):
-        for j, z in enumerate(zs):
-            x, prof = _zin_x(y, z, rng if 0 < i < NY and j < NZ else None)
-            G[i][j] = ((x, y + (rng.uniform(-0.5, 0.5) if 0 < i < NY else 0.0), z), prof)
+    for i in range(NY + 1):
+        y0 = -ZIN_W + 2 * ZIN_W * i / NY
+        for j in range(NZ + 1):
+            z = -3.0 if j == 0 else cima(y0) * (j / NZ) ** 0.8
+            dentro = 0 < i < NY and 0 < j < NZ
+            y = y0 + (rng.uniform(-0.55, 0.55) if dentro else 0.0)
+            z += rng.uniform(-0.35, 0.35) if dentro else 0.0
+            x, prof = _zin_x(y, z)
+            G[i][j] = ((x + (rng.uniform(-0.35, 0.35) if dentro else 0.0), y, z), prof)
     for i in range(NY):
         for j in range(NZ):
             q = [G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]]
-            prof = sum(p for _, p in q) / 4
-            zm = sum(v[2] for v, _ in q) / 4
-            ym = sum(v[1] for v, _ in q) / 4
-            mat = BU if (prof > 16.5 and zm < 9.0 and -9.0 < ym < 7.0) or (zm < 4.5 and -25.0 < ym < -20.0) else O if prof > 9.0 else R
-            kit.add(mat, [v for v, _ in q], [[0, 1, 2, 3]])
+            for tri in ((0, 1, 2), (0, 2, 3)) if (i + j) % 2 else ((0, 1, 3), (1, 2, 3)):
+                t = [q[k] for k in tri]
+                prof = sum(p for _, p in t) / 3
+                zm = sum(v[2] for v, _ in t) / 3
+                ym = sum(v[1] for v, _ in t) / 3
+                mat = (BU if prof > 37.0 else O if prof > 12.0 else "zin_ocra" if zm < 3.2 + 1.2 * math.sin(ym * 0.6) else
+                       "zin_grigia" if math.sin(ym * 0.35 + zm * 0.22) > 0.45 else R)
+                kit.add(mat, [v for v, _ in t], [[0, 1, 2]])
     top = [G[i][NZ][0] for i in range(NY + 1)]
     for i in range(NY):                                   # pianoro in cima, con la macchia
         a, b = top[i], top[i + 1]
-        kit.add("zin_macchia", [a, (ZIN_FONDO, a[1], ZIN_H), (ZIN_FONDO, b[1], ZIN_H), b], [[0, 1, 2, 3]])
+        kit.add("zin_macchia", [a, (ZIN_FONDO, a[1], a[2] + 1.0), (ZIN_FONDO, b[1], b[2] + 1.0), b], [[0, 1, 2, 3]])
     for i, verso in ((0, 1), (NY, -1)):                   # fianchi
         for j in range(NZ):
             a, b = G[i][j][0], G[i][j + 1][0]
@@ -2985,8 +3004,16 @@ def castro_zinzulusa():
     slab(S, [(3.0, -14.0), (7.0, -15.0), (8.0, -10.0), (4.0, -9.0)], -3.0, 0.9)            # scogli affioranti
     slab(S, [(-4.0, -24.0), (1.0, -26.0), (2.0, -21.0), (-3.0, -20.0)], -3.0, 1.4)
     sol(False)
-    slab("acqua", [(-22.0, -30.0), (12.0, -32.0), (12.0, -4.0), (5.0, -4.0), (-1.0, -5.5), (-9.0, -3.5), (-13.0, -5.0), (-21.0, -2.5)],
-         -0.2, 0.05)
+    for k, (xx, yy, r, h) in enumerate(((7.5, 9.0, 3.2, 0.7), (4.0, -1.0, 3.0, 0.8), (-5.0, 12.0, 4.0, 1.75), (-12.0, 12.0, 4.5, 2.4),
+                                        (5.5, 22.0, 2.6, 0.75), (-6.0, 26.0, 3.5, 2.0), (-24.0, 6.0, 5.0, 2.6), (-30.0, -2.0, 4.0, 1.6),
+                                        (9.5, -18.0, 2.2, 1.1), (-9.0, -27.0, 3.0, 1.2), (11.0, 14.0, 2.0, 0.5))):
+        n = 6 + k % 3                                     # massi e gradoni di scoglio, a pianta irregolare
+        slab(S, [(xx + r * (0.75 + 0.3 * math.sin(k * 3.1 + m * 2.3)) * math.cos(2 * math.pi * m / n + k),
+                  yy + r * (0.75 + 0.3 * math.sin(k * 1.7 + m * 4.1)) * math.sin(2 * math.pi * m / n + k)) for m in range(n)], -3.0, h)
+    slab(S, [(-44.0, -8.0), (-20.0, -9.0), (-17.0, 2.0), (-22.0, 9.0), (-44.0, 6.0)], -3.0, 2.0)      # pavimento del cunicolo
+    sol(False)
+    slab("zin_acqua", [(-30.0, -33.0), (-8.0, -35.0), (13.0, -33.0), (14.5, -20.0), (12.0, -9.0), (7.0, -4.5), (-1.0, -5.5), (-9.0, -3.5),
+                       (-13.0, -5.5), (-21.0, -9.0), (-33.0, -12.0), (-36.0, -24.0)], -0.2, 0.05)
     # 3. Sentiero di lastre dal fianco nord all'imbocco, ringhiera di paletti e corda verso il mare, scala che sale a nord
     sentiero = [(-1.0, 33.5), (1.5, 26.0), (4.0, 16.0), (3.5, 6.0), (-2.0, 1.0), (-9.5, 2.0), (-15.0, 3.5)]
     for k in range(len(sentiero) - 1):
@@ -3011,18 +3038,21 @@ def castro_zinzulusa():
     box("intonaco_bianco", -12.2, -10.9, 3.0, 3.8, 4.55, 4.6)
     box("insegna", -12.1, -11.0, 3.1, 3.7, 4.6, 4.62)
     # 4. Stalattiti che pendono dal bordo e dal soffitto della volta
-    for _ in range(70):
-        y = rng.uniform(-22.0, 22.0)
-        z = rng.uniform(11.0, 26.5)
+    for _ in range(260):
+        y = rng.uniform(-27.0, 24.0)
+        z = rng.uniform(8.0, 29.0)
         x, prof = _zin_x(y, z)
-        if prof < 2.5:
+        x2, _ = _zin_x(y, z - 1.5)
+        if prof < 1.5 or x2 - x > 1.2 or x - x2 < 0.5:    # solo dove la roccia è davvero a strapiombo
             continue
-        lung = rng.uniform(1.2, 3.6)
-        lathe(R if prof < 9.0 else O, x + 0.4, y, z - lung, [(0.0, 0.03), (lung * 0.7, rng.uniform(0.22, 0.4)), (lung + 0.8, 0.75)], seg=5)
+        lung = rng.uniform(0.7, 3.2) * (1.4 if prof < 10.0 else 1.0)
+        r = rng.uniform(0.14, 0.34)
+        lathe(R if prof < 12.0 else O, x + 0.3, y, z - lung, [(0.0, 0.02), (lung * 0.6, r), (lung + 1.0, r * 2.4)], seg=4)
 
     ob = kit.build("castro_zinzulusa")
     _collisioni_fine("castro_zinzulusa_collisioni")
-    spec = {"zin_roccia": ("rumore", 256, 0.10, 0.06), "zin_ombra": ("rumore", 256, 0.10, 0.06),
+    spec = {"zin_roccia": ("rumore", 256, 0.10, 0.06), "zin_grigia": ("rumore", 256, 0.10, 0.06),
+            "zin_ocra": ("rumore", 256, 0.12, 0.06), "zin_ombra": ("rumore", 256, 0.10, 0.06),
             "zin_scoglio": ("rumore", 256, 0.12, 0.06), "zin_macchia": ("rumore", 256, 0.10, 0.05)}
     for nome, img in _pietre_texture("castro_zin_", 1957, spec).items():
         m = ob.data.materials[ob.data.materials.find(nome)]
