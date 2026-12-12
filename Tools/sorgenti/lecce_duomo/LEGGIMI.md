@@ -58,3 +58,9 @@ Dalle foto («Lecce cathedral with tower.jpg», CC BY-SA 3.0, e «Lecce, Duomo, 
 muro liscio più basso della facciata (arriva circa alla balaustra), con poche finestrelle, e dietro un corpo più alto
 arretrato con altre finestre. Stimati: altezza (11,5 m), arretramento (3 m), posto delle finestrelle. Plausibili:
 grate, pluviale, porticina di servizio.
+
+## Tetti
+Solo il Duomo ha il tetto a falde di coppi (dalle foto). Per gli altri edifici non ho una vista aerea: ho messo i
+terrazzi piani tipici del centro di Lecce, con parapetto, torrini delle scale e comignoli. Sono plausibili, non
+rilevati. Il Seminario ha davvero un cortile interno col pozzo barocco: nel modello c'è, ma posto, misure, archi,
+finestre e pozzo (solo sagoma) sono stimati.

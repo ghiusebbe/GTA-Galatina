@@ -4961,15 +4961,16 @@ kit.COLORS.update({
     "ldu_basolato": (0.63, 0.61, 0.57), "ldu_ferro": (0.10, 0.10, 0.11), "ldu_bronzo": (0.25, 0.38, 0.30),
     "ldu_orologio": (0.94, 0.93, 0.90), "ldu_maiolica": (0.55, 0.62, 0.50), "ldu_porta2": (0.31, 0.21, 0.14),
     "ldu_verde2": (0.09, 0.15, 0.12), "ldu_luce": (1.0, 0.86, 0.5), "ldu_fuga": (0.52, 0.45, 0.32),
-    "ldu_guida": (0.71, 0.68, 0.62)})
+    "ldu_guida": (0.71, 0.68, 0.62), "ldu_terrazzo": (0.80, 0.77, 0.70)})
 LDU_GUIDA = ((-7.7, 96.5), (-5.4, 20.2))               # asse della guida chiara del lastricato (stimato dalle foto)
-kit.TILE.update({"ldu_guida": 4.0, "ldu_pietra": 3.0, "ldu_bugnato": 2.4, "ldu_intonaco": 5.0, "ldu_tetto": 4.0, "ldu_basolato": 4.0,
+kit.TILE.update({"ldu_terrazzo": 6.0, "ldu_guida": 4.0, "ldu_pietra": 3.0, "ldu_bugnato": 2.4, "ldu_intonaco": 5.0, "ldu_tetto": 4.0, "ldu_basolato": 4.0,
                  "ldu_chiara": 3.0})
 
 
 def lecce_duomo():
     C, K, BG, IN, TE, BU, V = "ldu_pietra", "ldu_chiara", "ldu_bugnato", "ldu_intonaco", "ldu_tetto", "ldu_buio", "ldu_vetro"
     VE, PO, BA, FE = "ldu_verde", "ldu_porta", "ldu_basolato", "ldu_ferro"
+    TZ = "ldu_terrazzo"
     sol = _collisioni_inizio()
     sol(False)
     PC = (-3.0, 60.0)
@@ -5068,6 +5069,7 @@ def lecce_duomo():
     sol(False)
     _tappo(K, poly_offset(alto, 0.25), [], 17.5, 18.0)
     _tappo(TE, poly_offset(alto, -0.5), [], 18.0, 18.3)
+    _tappo(TZ, poly_offset([(29.1, 52.3), (25.0, 64.3), (27.8, 65.3), (31.9, 53.3)], -0.3), [], 11.5, 11.54)
     hB = fr((29.1, 52.3), (25.0, 64.3), (10.0, 60.0))
     box(K, -hB, hB, 0.0, 0.9, 0.0, 0.12)               # zoccolo, cornice in cima e parapetto del terrazzo
     box(K, -hB, hB, 11.1, 11.5, 0.0, 0.3)
@@ -5302,6 +5304,13 @@ def lecce_duomo():
         box(K, -h, h, 4.9, 5.2, 0.0, 0.2)
         box(K, -h, h, 10.4, 11.0, -2.6, 0.25)
         box(K, -h, h, 14.7, 15.0, -2.75, -2.35)
+        zt = 15.04 if orologio else 15.07                # terrazzo col parapetto (plausibile)
+        box(TZ, -h, h, 15.0, zt, -9.7, -2.9)
+        box(IN, -h, h, 15.0, 15.5, -2.9, -2.6)
+        box(IN, -h, h, 15.0, 15.5, -10.0, -9.7)
+        for xc in (-h * 0.5, h * 0.45):
+            box(IN, xc - 0.45, xc + 0.45, 15.0, 16.3, -8.6, -7.7)       # comignoli
+            box(K, xc - 0.55, xc + 0.55, 16.3, 16.45, -8.7, -7.6)
         balaustra(-h, h, 11.0, -0.32, -0.08)
         for k in range(nb + 1):
             xb = -h + bay * k
@@ -5366,12 +5375,39 @@ def lecce_duomo():
     # 6. Seminario: pianta di OpenStreetMap, facciata a bugne con l'ordine gigante, finestre ricche, portale col
     #    balcone e la trifora, balaustra e attico arretrato
     sol(True)
-    _tappo(C, LDU_SEMINARIO, [], 0.0, 19.4)
-    _tappo(C, poly_offset(LDU_SEMINARIO, -3.0), [], 19.4, 24.4)
+    # cortile interno (c'è davvero, col pozzo barocco; posto e misure stimati: da qui non ho una pianta)
+    cu, cn, cc = (0.282, -0.959), (-0.959, -0.282), (-47.0, 54.0)
+    CORT = [(cc[0] + a * 9.0 * cu[0] + b * 8.0 * cn[0], cc[1] + a * 9.0 * cu[1] + b * 8.0 * cn[1])
+            for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    _tappo(C, LDU_SEMINARIO, [CORT], 0.0, 19.4)
+    _tappo(C, poly_offset(LDU_SEMINARIO, -3.0), [poly_offset(CORT, 0.5)], 19.4, 24.4)
     sol(False)
-    _tappo(K, poly_offset(LDU_SEMINARIO, -2.7), [], 23.9, 24.3)
-    _tappo(BA, poly_offset(LDU_SEMINARIO, -3.4), [], 24.4, 24.5)
-    _tappo(BA, poly_offset(LDU_SEMINARIO, -0.6), [poly_offset(LDU_SEMINARIO, -2.9)], 19.4, 19.45)
+    _tappo(BA, CORT, [], 0.0, 0.03)
+    _tappo(K, poly_offset(LDU_SEMINARIO, -2.7), [poly_offset(CORT, 0.3)], 23.9, 24.3)
+    _tappo(TZ, poly_offset(LDU_SEMINARIO, -3.4), [poly_offset(CORT, 0.9)], 24.4, 24.45)
+    _tappo(C, poly_offset(LDU_SEMINARIO, -3.0), [poly_offset(LDU_SEMINARIO, -3.4)], 24.4, 24.9)     # parapetti del tetto
+    _tappo(C, poly_offset(CORT, 0.9), [poly_offset(CORT, 0.5)], 24.4, 24.9)
+    _tappo(TZ, poly_offset(LDU_SEMINARIO, -0.6), [poly_offset(LDU_SEMINARIO, -2.9)], 19.4, 19.45)
+    _tappo(K, poly_offset(CORT, 0.0), [poly_offset(CORT, -0.25)], 9.6, 9.9)                         # marcapiano del cortile
+    for i in range(4):
+        hc = _lato(CORT, i, interno=True)
+        for k in range(4):
+            xk = -hc + 2 * hc * (k + 0.5) / 4
+            _finestra_arco(xk, 0.0, 4.6, 1.3, 0.0, K, BU)
+            _finestra(xk, 11.4, 13.4, 0.55, 0.0, K, V)
+            _finestra(xk, 15.6, 17.4, 0.55, 0.0, K, V)
+    mondo()                                            # pozzo al centro del cortile (sagoma)
+    lathe(K, cc[0], -cc[1], 0.03, [(0.0, 1.5), (0.25, 1.5), (0.3, 1.15), (1.0, 1.05), (1.1, 1.25), (1.2, 1.25)], seg=10)
+    for a in range(4):
+        px, pd = cc[0] + 0.95 * math.cos(0.785 + 1.571 * a), -cc[1] + 0.95 * math.sin(0.785 + 1.571 * a)
+        tube(K, (px, 1.23, pd), (px, 3.3, pd), 0.13, seg=6)
+    lathe(K, cc[0], -cc[1], 3.3, [(0.0, 1.3), (0.25, 1.3), (0.3, 0.9), (0.9, 0.35), (1.0, 0.0)], seg=10)
+    for (qx, qy), (wx, wy) in (((-58.0, 40.0), (2.2, 1.8)), ((-60.0, 62.0), (1.8, 2.2)), ((-36.0, 50.0), (1.8, 1.8))):
+        box(C, qx - wx, qx + wx, 24.45, 26.9, -qy - wy, -qy + wy)       # torrini delle scale e comignoli (plausibili)
+        box(K, qx - wx - 0.15, qx + wx + 0.15, 26.9, 27.05, -qy - wy - 0.15, -qy + wy + 0.15)
+    for qx, qy in ((-50.0, 38.5), (-66.0, 50.0), (-52.0, 66.5), (-34.0, 62.0), (-64.0, 34.0)):
+        box(C, qx - 0.45, qx + 0.45, 24.45, 25.8, -qy - 0.45, -qy + 0.45)
+        box(K, qx - 0.55, qx + 0.55, 25.8, 25.95, -qy - 0.55, -qy + 0.55)
     hS = fr((-33.0, 78.6), (-22.7, 43.6))
     bay = 2 * hS / 9
     box(K, -hS, hS, 0.0, 0.9, 0.0, 0.25)
@@ -5448,6 +5484,13 @@ def lecce_duomo():
     for pol, hh in ((PW, 10.5), (PE, 10.5), (CB, 8.5), (PS, 10.5)):
         _tappo(IN, pol, [], 0.0, hh)
     sol(False)
+    for pol, hh in ((PW, 10.5), (PE, 10.5), (CB, 8.5), (PS, 10.5)):    # terrazzi col parapetto, torrini (plausibili)
+        _tappo(IN, pol, [poly_offset(pol, -0.35)], hh, hh + 0.45)
+        _tappo(TZ, poly_offset(pol, -0.35), [], hh, hh + 0.04)
+    for (qx, qy), hh in (((-25.6, 93.2), 10.5), ((14.5, 99.5), 10.5), ((22.0, 84.0), 10.5), ((-39.5, 85.0), 10.5)):
+        box(IN, qx - 1.6, qx + 1.6, hh + 0.04, hh + 2.5, -qy - 1.4, -qy + 1.4)
+        box(K, qx - 1.75, qx + 1.75, hh + 2.5, hh + 2.65, -qy - 1.55, -qy + 1.55)
+        box(PO, qx - 0.45, qx + 0.45, hh + 0.04, hh + 2.0, -qy + 1.4, -qy + 1.44)
     palazzo(PW[0], PW[1])
     palazzo(PE[0], PE[1])
     palazzo(PE[1], PE[2])
@@ -5537,7 +5580,7 @@ def lecce_duomo():
         "ldu_pietra": ("conci", 256, 12, 5, 0.06, 0.88, 0.05), "ldu_chiara": ("conci", 256, 6, 2, 0.03, 0.94, 0.04),
         "ldu_bugnato": ("conci", 256, 8, 3, 0.07, 0.72, 0.05), "ldu_tetto": ("conci", 256, 16, 8, 0.08, 0.82, 0.06),
         "ldu_basolato": ("conci", 256, 8, 5, 0.05, 0.80, 0.06, 0.06), "ldu_guida": ("conci", 128, 4, 1, 0.04, 0.88, 0.04, 0, False),
-        "ldu_intonaco": ("rumore", 256, 0.03, 0.004)})
+        "ldu_intonaco": ("rumore", 256, 0.03, 0.004), "ldu_terrazzo": ("conci", 128, 6, 3, 0.03, 0.93, 0.07)})
     # UV proprie del lastricato: corsi di lastre a 45 gradi, specchiati ai due lati della guida (a spina di pesce)
     (ax, ay), (bx, by) = LDU_GUIDA
     lg = math.hypot(bx - ax, by - ay)
