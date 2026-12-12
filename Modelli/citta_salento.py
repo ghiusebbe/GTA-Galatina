@@ -6,6 +6,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - copertino_castello  : Castello di Copertino (1540) — fortezza stellare sulla sagoma OSM, fossato, ponte, portale, cortile e maschio
 - castro_cattedrale   : Cattedrale dell'Annunziata (Castro) — transetto col rosone, portico, torre dell'orologio, facciata
 - castro_torrione     : Torre Capanne e mura (Castro) — torrione, muri di pietrame, salita, blocchi messapici
+- castro_porto_vecchio: Porto vecchio di Castro Marina — muro con gli archi dei depositi, blocco di tufo, colonna, scalo
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
 
 Uso:
@@ -2772,6 +2773,157 @@ def castro_torrione():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---- Castro Marina, porto vecchio ---------------------------------------------------
+# Origine = colonna in mezzo allo scalo (OSM nodo "tower:type=monument"), coordinate paese (110, -214).
+# Il muro con gli archi dei depositi dei pescatori segue il muro di sostegno OSM 341131120 e guarda la caletta a ovest.
+PV_A, PV_B = (-6.0, 28.0), (5.0, 4.0)
+PV_TUFO = [(8.5, -1.0), (26.0, -4.0), (27.0, -14.0), (23.5, -18.0), (10.5, -16.0), (7.5, -8.0)]
+PV_BANCHINA = [(-9.0, 30.0), (-22.0, 24.0), (-25.0, 6.0), (-21.0, -8.0), (-10.0, -17.0), (10.0, -21.0), (29.0, -20.5),
+               (30.0, -1.0), (12.0, 5.0), (6.0, 30.0)]
+kit.COLORS.update({
+    "cpv_grezza": (0.66, 0.63, 0.56), "cpv_tufo": (0.80, 0.68, 0.44), "cpv_chiara": (0.86, 0.81, 0.69),
+    "cpv_buio": (0.07, 0.07, 0.07), "cpv_banchina": (0.70, 0.68, 0.63), "cpv_rosso": (0.46, 0.13, 0.10),
+    "cpv_blu": (0.22, 0.45, 0.64), "cpv_bianco": (0.93, 0.93, 0.90), "cpv_giallo": (0.92, 0.72, 0.16),
+    "cpv_macchia": (0.21, 0.28, 0.15),
+})
+kit.TILE.update({"cpv_grezza": 3.0, "cpv_tufo": 6.0, "cpv_chiara": 2.0, "cpv_banchina": 6.0})
+
+
+def _barca(x, y, rot, lung, colore, pedalo=False):
+    """barca tirata in secco: scafo a punta, bordo chiaro, banco; pedalò = due scafi e lo scivolo."""
+    c, s = math.cos(rot), math.sin(rot)
+    W = lambda a, b: (x + c * a - s * b, y + s * a + c * b)
+    if pedalo:
+        for dy in (-0.55, 0.55):
+            slab(colore, [W(-lung / 2, dy - 0.3), W(lung / 2 - 0.4, dy - 0.3), W(lung / 2, dy), W(lung / 2 - 0.4, dy + 0.3),
+                          W(-lung / 2, dy + 0.3)], 0.0, 0.38)
+        slab("cpv_bianco", [W(-lung / 2 + 0.2, -0.8), W(lung / 2 - 0.9, -0.8), W(lung / 2 - 0.9, 0.8), W(-lung / 2 + 0.2, 0.8)], 0.38, 0.46)
+        slab(colore, [W(-0.5, -0.7), W(0.1, -0.7), W(0.1, 0.7), W(-0.5, 0.7)], 0.46, 0.95)
+        return
+    w = lung * 0.19
+    slab(colore, [W(-lung / 2, -w * 0.8), W(lung * 0.2, -w), W(lung / 2, 0), W(lung * 0.2, w), W(-lung / 2, w * 0.8)], 0.0, 0.55)
+    slab("cpv_bianco", [W(-lung / 2 - 0.04, -w * 0.8 - 0.04), W(lung * 0.2, -w - 0.05), W(lung / 2 + 0.06, 0), W(lung * 0.2, w + 0.05),
+                       W(-lung / 2 - 0.04, w * 0.8 + 0.04)], 0.55, 0.62)
+    slab("cpv_buio", [W(-lung / 2 + 0.2, -w * 0.6), W(lung * 0.18, -w * 0.78), W(lung / 2 - 0.5, 0), W(lung * 0.18, w * 0.78),
+                     W(-lung / 2 + 0.2, w * 0.6)], 0.62, 0.63)
+    slab("legno", [W(-0.2, -w * 0.9), W(0.15, -w * 0.9), W(0.15, w * 0.9), W(-0.2, w * 0.9)], 0.58, 0.66)
+
+
+def _ombrellone(x, y):
+    kit.frame[:] = [0, 0, 1, 0, 0, 1]
+    cyl("ferro", x, y, 0.0, 2.3, 0.03, seg=6)
+    lathe("cpv_bianco", x, y, 2.1, [(0.0, 1.5), (0.5, 0.05)], seg=8)
+
+
+def castro_porto_vecchio():
+    G, T, K, BU, Q = "cpv_grezza", "cpv_tufo", "cpv_chiara", "cpv_buio", "cpv_banchina"
+    GLOB = [0, 0, 1, 0, 0, 1]
+    sol = _collisioni_inizio()
+    # 1. Banchina dello scalo e scalinata che scende in mare verso sud-ovest
+    kit.frame[:] = GLOB
+    slab(Q, PV_BANCHINA, -3.0, 0.0)
+    hh = kit.set_frame((-21.0, -8.0), (-10.0, -17.0))
+    for k in range(1, 9):
+        box(K if k % 2 else Q, -hh + 1.0, hh - 1.0, -3.0, -0.22 * k, 0.45 * (k - 1), 0.45 * k)
+    hh = kit.set_frame((-25.0, 6.0), (-21.0, -8.0))        # scivolo delle barche a ovest
+    wedge(Q, -hh + 1.5, hh - 1.0, [(0.0, 0.0), (5.0, -1.6), (5.0, -3.0), (0.0, -3.0)])
+
+    # 2. Muro di sostegno con gli archi dei depositi: pietrame, ghiere chiare, parapetto in cima
+    H, HT = 5.9, 5.0
+    hw = kit.set_frame(PV_A, PV_B)
+    archi = ((-8.0, 1.6, 2.2, -10.6, -5.4), (-1.5, 1.5, 1.5, -3.4, 0.4), (2.0, 1.7, 0.6, 0.4, 3.6), (5.5, 1.4, 1.3, 3.6, 7.4))
+    x = -hw
+    for xc, zs, r, x0, x1 in archi:
+        box(G, x, x0, 0.0, H, -1.0, 0.0)
+        box(G, x0, xc - r, 0.0, zs, -1.0, 0.0)
+        box(G, xc + r, x1, 0.0, zs, -1.0, 0.0)
+        _arco_muro(G, xc, zs, r, x0, x1, H, -1.0, 0.0, 10)
+        x = x1
+    box(G, x, hw, 0.0, H, -1.0, 0.0)
+    box(G, -hw, hw, 0.0, HT, -7.0, -1.0)                   # il terrapieno della strada che scende dalla piazza
+    box("basolato", -hw, hw, HT, HT + 0.05, -7.0, -1.0)
+    sol(False)
+    box(K, -hw, hw, H, H + 0.14, -1.05, 0.06)              # cimasa
+    box(K, -hw, hw, HT - 0.18, HT, 0.0, 0.07)              # marcapiano all'altezza della strada
+    for xc, zs, r, x0, x1 in archi:
+        arch_band(K, xc, zs, r + 0.28, r + 0.28, 0.28, 0.0, 0.06, 10)
+        box(K, xc - r - 0.28, xc - r, 0.0, zs, 0.0, 0.05)
+        box(K, xc + r, xc + r + 0.28, 0.0, zs, 0.0, 0.05)
+        box(BU, xc - r, xc + r, 0.0, zs + r, -1.0, -0.85)  # fondo scuro del deposito
+    box("cpv_rosso", -1.5 - 1.2, -1.5 + 1.2, 0.0, 2.3, -0.85, -0.75)   # portone rosso del secondo arco
+    box("ferro", -1.5 - 0.02, -1.5 + 0.02, 0.0, 2.3, -0.75, -0.73)
+    box("cpv_blu", 2.0 - 0.6, 2.0 + 0.6, 0.0, 2.1, -0.5, -0.42)        # porticina
+    half_disc("cpv_blu", 2.0, 2.1, 0.6, -0.5, -0.42, 8)
+    box("legno", -8.0 - 1.0, -8.0 + 1.0, 0.0, 2.4, -0.85, -0.78)      # porta in fondo al grande arco
+    box("cpv_bianco", 8.3, 10.3, 2.6, 3.3, 0.0, 0.06)                  # targa dello scalo
+    box("cpv_blu", 8.4, 10.2, 2.7, 3.2, 0.06, 0.07)
+    for xx in (-12.0, -4.4, 9.2, 12.4):                               # anelli d'ormeggio e fioriere
+        box("ferro", xx - 0.12, xx + 0.12, 0.9, 1.14, 0.0, 0.08)
+    wedge("cpv_bianco", -5.2, -3.6, [(0.0, 2.9), (2.2, 2.3), (2.2, 2.2), (0.0, 2.8)])   # tenda del chiosco tra gli archi
+    box("cpv_bianco", -5.1, -3.7, 0.0, 1.0, 0.3, 1.6)
+
+    # 3. Blocco di tufo scavato (grotta, porte e finestrelle), con la macchia in cima
+    sol(True)
+    kit.frame[:] = GLOB
+    _anello(T, PV_TUFO, 0.7, 0.0, 0.0, 4.2, dentro=-3.0)
+    _anello(T, poly_offset(PV_TUFO, -0.5), 0.0, -0.3, 4.2, 6.4, dentro=-3.0)
+    _tappo(T, poly_offset(PV_TUFO, 0.05), [], 4.1, 4.25)
+    _tappo("cpv_macchia", poly_offset(PV_TUFO, -0.7), [], 6.3, 6.5)
+    sol(False)
+    for i, aperture in ((4, ((-2.5, 0.0, 2.1, 0.55, "cpv_buio"), (1.5, 1.4, 2.3, 0.4, "cpv_buio"))),
+                        (5, ((-1.5, 0.0, 2.0, 0.5, "legno"), (1.6, 1.2, 2.0, 0.35, "cpv_buio"))),
+                        (3, ((0.0, 0.0, 2.6, 1.3, "cpv_buio"), (-5.5, 0.0, 2.0, 0.5, "cpv_blu")))):
+        hh = _lato(PV_TUFO, i)
+        for xx, z0, z1, w, mat in aperture:
+            box(mat, xx - w, xx + w, z0, z1, 0.3, 0.75)
+            if w > 1.0:
+                half_disc(mat, xx, z1, w, 0.3, 0.75, 8)
+    kit.frame[:] = GLOB
+    _tappo(T, [(13.0, -5.5), (22.5, -7.0), (23.5, -12.5), (20.0, -15.0), (13.0, -13.5)], [], 6.5, 7.1)   # cresta di roccia
+
+    # 4. Colonna dello scalo: gradini, piedistallo, fusto e figura in cima
+    sol(True)
+    kit.frame[:] = GLOB
+    box(K, -1.3, 1.3, 0.0, 0.25, -1.3, 1.3)
+    box(K, -1.0, 1.0, 0.25, 0.5, -1.0, 1.0)
+    box("cpv_tufo", -0.6, 0.6, 0.5, 2.2, -0.6, 0.6)
+    sol(False)
+    box(K, -0.72, 0.72, 2.2, 2.38, -0.72, 0.72)
+    box(K, -0.66, 0.66, 0.5, 0.68, -0.66, 0.66)
+    box("cpv_bianco", -0.35, 0.35, 1.0, 1.7, -0.63, -0.6)               # lapide
+    lathe(K, 0.0, 0.0, 2.38, [(0.0, 0.36), (0.12, 0.3), (0.2, 0.26), (1.5, 0.22), (1.58, 0.3), (1.72, 0.36)], seg=10)
+    lathe("statua", 0.0, 0.0, 4.1, [(0.0, 0.3), (0.5, 0.2), (0.85, 0.17), (0.95, 0.09), (1.02, 0.12), (1.14, 0.1), (1.2, 0.03)], seg=8)
+
+    # 5. Barche in secco, pedalò, ombrelloni, bitte e lampioni
+    for xx, yy, rot, lung, col, ped in ((-15.0, 15.0, 0.4, 5.2, "cpv_blu", False), (-17.5, 10.0, 0.2, 4.6, "cpv_bianco", False),
+                                        (-13.5, 21.0, 0.7, 4.8, "cpv_rosso", False), (-16.0, 2.0, 0.1, 3.0, "cpv_giallo", True),
+                                        (-15.5, -1.5, 0.15, 3.0, "cpv_giallo", True), (-12.0, -5.0, -0.6, 3.0, "cpv_blu", True),
+                                        (-8.0, -11.0, -0.7, 4.4, "cpv_bianco", False)):
+        kit.frame[:] = GLOB
+        _barca(xx, yy, rot, lung, col, ped)
+    hw = kit.set_frame(PV_A, PV_B)
+    for xx in (-6.5, -2.2):
+        X, Y, _ = kit.P(xx, 0.0, 3.2)
+        _ombrellone(X, Y)
+    kit.frame[:] = GLOB
+    for xx, yy in ((-20.0, 20.0), (-23.0, 9.0), (-4.0, -17.5), (6.0, -19.0), (18.0, -19.5)):
+        cyl("ferro", xx, yy, 0.0, 0.45, 0.16, 0.11, seg=8)
+        cyl("ferro", xx, yy, 0.45, 0.55, 0.2, seg=8)
+    _lampione_lanterna(-6.0, 6.0)
+    _lampione_lanterna(4.0, -12.0)
+    _lampione_lanterna(-12.0, 26.0)
+
+    ob = kit.build("castro_porto_vecchio")
+    _collisioni_fine("castro_porto_vecchio_collisioni")
+    spec = {"cpv_grezza": ("conci", 256, 9, 5, 0.18, 0.66, 0.24), "cpv_chiara": ("conci", 256, 8, 3, 0.03, 0.92, 0.04),
+            "cpv_tufo": ("rumore", 256, 0.10, 0.05), "cpv_banchina": ("rumore", 256, 0.05, 0.03)}
+    for nome, img in _pietre_texture("castro_pv_", 1930, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
 WHAT = {
     "lecce_santa_croce": lecce_santa_croce,
     "corigliano_castello": corigliano_castello,
@@ -2780,6 +2932,7 @@ WHAT = {
     "castro_castello": castro_castello,
     "castro_cattedrale": castro_cattedrale,
     "castro_torrione": castro_torrione,
+    "castro_porto_vecchio": castro_porto_vecchio,
 }
 
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
