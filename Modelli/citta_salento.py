@@ -5,6 +5,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - melpignano_convento : Convento degli Agostiniani + Piazza della Pizzica (Melpignano)
 - soleto_guglia       : Guglia di Raimondello (Soleto) — torre gotica a cinque ordini, bifore, lanterna ottagonale e cupola a maioliche
 - gallipoli_castello  : Castello di Gallipoli — torri tonde, torrione poligonale, Rivellino ed ex mercato coperto
+- otranto_cattedrale  : Cattedrale di Otranto — facciata col rosone, portale barocco e Torre Campanaria
 - nardo_piazza        : Piazza Salandra (Nardò) — guglia dell'Immacolata, Sedile, San Trifone, Palazzo di Città e case intorno
 - copertino_castello  : Castello di Copertino (1540) — fortezza stellare sulla sagoma OSM, fossato, ponte, portale, cortile e maschio
 
@@ -4045,7 +4046,223 @@ def gallipoli_castello():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Cattedrale di Otranto con la Torre Campanaria: pianta da OpenStreetMap (way 425021540), alzati dalle foto (vedi
+# Tools/sorgenti/otranto_cattedrale/LEGGIMI.md). Origine: lat 40.14585, lon 18.49105; x = est, y = nord.
+OTR_FN, OTR_FS = (-30.1, -0.2), (-14.5, -22.7)        # spigoli nord e sud della facciata (27,4 m)
+OTR_EN, OTR_ES = (12.4, 29.4), (29.9, 9.0)            # spigoli di fondo
+OTR_PIAZZA = [(-46.3, -18.4), (-43.9, -11.7), (-40.5, -2.8), (-37.8, 4.0), (-35.0, 3.6), (-32.5, 2.0), (-30.1, -0.2),
+              (-14.5, -22.7), (-25.6, -30.5), (-28.3, -30.2), (-33.9, -34.1), (-39.2, -37.8), (-41.1, -40.0), (-44.5, -39.7),
+              (-43.1, -35.3), (-39.7, -20.2)]
+OTR_TORRE = [(-5.6, 24.1), (-0.6, 31.1), (-7.6, 36.1), (-12.6, 29.1)]   # posizione stimata (isolato a nord, via Basilica)
+
+kit.COLORS.update({
+    "otr_pietra": (0.80, 0.72, 0.56), "otr_portale": (0.88, 0.82, 0.67), "otr_tetto": (0.66, 0.62, 0.55),
+    "otr_buio": (0.09, 0.08, 0.08), "otr_vetro": (0.13, 0.16, 0.20), "otr_ferro": (0.10, 0.10, 0.11),
+    "otr_porta": (0.17, 0.14, 0.11), "otr_basolato": (0.70, 0.66, 0.58), "otr_bronzo": (0.25, 0.38, 0.30),
+})
+kit.TILE.update({"otr_pietra": 3.0, "otr_portale": 2.6, "otr_tetto": 4.0, "otr_basolato": 4.0})
+
+
+def otranto_cattedrale():
+    sol = _collisioni_inizio()
+    C, PT, TE, BU, V, FE, DO = "otr_pietra", "otr_portale", "otr_tetto", "otr_buio", "otr_vetro", "otr_ferro", "otr_porta"
+    HW, HN = 13.7, 6.85                                # mezza facciata, mezza navata centrale
+    Z_NAV, Z_COL, Z_AL0, Z_AL1 = 18.5, 20.7, 10.2, 13.8   # gronda e colmo della navata, gronda e attacco delle navatelle
+
+    def facciata():
+        return kit.set_frame(OTR_FN, OTR_FS)           # x: da nord (-13,7) a sud (+13,7); d > 0 verso la piazza
+
+    def fondo(x):
+        return -(51.8 + (x + HW) / (2 * HW) * 2.8)     # il muro di fondo è in sbieco
+
+    def estruso(mat, outline, d0):
+        kit._extrude(mat, [kit.P(x, z, d0) for x, z in outline], [kit.P(x, z, fondo(x)) for x, z in outline])
+
+    def monofora(x, z0, z1, hw, fd=0.0):
+        _finestra_arco(x, z0, z1, hw, fd, PT, BU)
+        for k in (-1, 0, 1):
+            box(FE, x + k * hw * 0.5 - 0.02, x + k * hw * 0.5 + 0.02, z0, z1 + hw * 0.8, fd + 0.04, fd + 0.07)
+        for zz in (z0 + (z1 - z0) * 0.33, z0 + (z1 - z0) * 0.66, z1):
+            box(FE, x - hw, x + hw, zz - 0.02, zz + 0.02, fd + 0.04, fd + 0.07)
+
+    # 1. Sagrato
+    sol(True)
+    _tappo("otr_basolato", OTR_PIAZZA, [], -0.05, 0.05)
+
+    # 2. Corpo a tre navate, tetti a falde, muro di facciata più alto dei tetti
+    facciata()
+    estruso(C, [(-HW, 0.0), (HW, 0.0), (HW, Z_AL0), (HN, Z_AL1), (HN, Z_NAV), (0.0, Z_COL), (-HN, Z_NAV), (-HN, Z_AL1),
+                (-HW, Z_AL0)], -0.9)
+    for s in (-1, 1):
+        estruso(TE, [(s * HW, Z_AL0), (s * (HW + 0.25), Z_AL0 + 0.02), (s * (HW + 0.25), Z_AL0 + 0.17), (s * HN, Z_AL1 + 0.15),
+                     (s * HN, Z_AL1)][::s], -0.9)
+        estruso(TE, [(s * HN, Z_NAV), (s * (HN + 0.25), Z_NAV + 0.02), (s * (HN + 0.25), Z_NAV + 0.17), (0.0, Z_COL + 0.15),
+                     (0.0, Z_COL)][::s], -0.9)
+    FAC = [(-HW, 0.0), (HW, 0.0), (HW, 10.7), (7.5, 14.0), (7.5, 18.9), (6.2, 18.9), (0.0, 21.2), (-6.2, 18.9), (-7.5, 18.9),
+           (-7.5, 14.0), (-HW, 10.7)]
+    prism(C, FAC, -0.9, 0.0)
+    sol(False)
+    for s in (-1, 1):                                  # cornici lungo gli spioventi, zoccolo
+        prism(PT, [(s * HW, 10.7), (s * 7.5, 14.0), (s * 7.5, 13.72), (s * HW, 10.42)][::s], 0.0, 0.14)
+        prism(PT, [(s * 6.2, 18.9), (0.0, 21.2), (0.0, 20.92), (s * 6.2, 18.62)][::s], 0.0, 0.14)
+        box(PT, *sorted((s * 6.2, s * 7.65)), 18.62, 18.9, 0.0, 0.14)
+        box(PT, *sorted((s * 7.36, s * 7.5)), 14.0, 18.62, 0.0, 0.08)
+        box(PT, *sorted((s * 6.5, s * 7.3)), 18.9, 19.5, -0.7, -0.1)      # piedistalli e statue sulle spalle
+        kit.statue(s * 6.9, 19.5, -0.4, 1.5)
+        monofora(s * 9.7, 7.6, 9.6, 0.62)
+    box(C, -HW, HW, 0.0, 0.7, 0.0, 0.1)
+    box(PT, -0.3, 0.3, 21.2, 21.6, -0.6, -0.1)         # croce di ferro sul colmo
+    box(FE, -0.04, 0.04, 21.6, 23.3, -0.39, -0.31)
+    box(FE, -0.45, 0.45, 22.6, 22.68, -0.39, -0.31)
+
+    # 3. Rosone a sedici raggi
+    RX, RZ = 0.0, 14.3
+    kit.disc(V, RX, RZ, 2.45, 0.0, 0.03, seg=32)
+    for r, t, d1 in ((3.05, 0.2, 0.3), (2.85, 0.22, 0.2), (2.63, 0.2, 0.32)):
+        arch_band(PT, RX, RZ, r, r, t, 0.0, d1, n=32, t0=0.0, t1=2 * math.pi)
+    for k in range(16):                                # tondi scolpiti nella fascia
+        a = 2 * math.pi * (k + 0.5) / 16
+        kit.disc(PT, RX + 2.74 * math.cos(a), RZ + 2.74 * math.sin(a), 0.09, 0.2, 0.25, seg=6)
+    arch_band(PT, RX, RZ, 1.82, 1.82, 0.1, 0.03, 0.2, n=32, t0=0.0, t1=2 * math.pi)
+    arch_band(PT, RX, RZ, 0.5, 0.5, 0.14, 0.03, 0.24, n=16, t0=0.0, t1=2 * math.pi)
+    kit.disc(PT, RX, RZ, 0.2, 0.03, 0.2, seg=8)
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        ca, sa = math.cos(a), math.sin(a)
+        q = lambda r, w: (RX + r * ca - w * sa, RZ + r * sa + w * ca)
+        prism(PT, [q(0.45, -0.045), q(1.78, -0.045), q(1.78, 0.045), q(0.45, 0.045)], 0.03, 0.2)       # raggio (colonnina)
+        prism(PT, [q(1.9, -0.035), q(2.45, -0.035), q(2.45, 0.035), q(1.9, 0.035)], 0.03, 0.17)
+        am = a + math.pi / 16
+        cx, cz = RX + 1.62 * math.cos(am), RZ + 1.62 * math.sin(am)
+        arch_band(PT, cx, cz, 0.3, 0.3, 0.07, 0.03, 0.17, n=6, t0=am - math.pi / 2, t1=am + math.pi / 2)   # archetto tra i raggi
+        cx, cz = RX + 2.14 * math.cos(am), RZ + 2.14 * math.sin(am)
+        arch_band(PT, cx, cz, 0.3, 0.3, 0.06, 0.03, 0.15, n=8, t0=0.0, t1=2 * math.pi)                    # traforo esterno
+
+    # 4. Portale barocco: colonne binate su piedistalli, trabeazione, stemma tra due angeli, obelischi e pigne
+    box(PT, -5.0, 5.0, 0.0, 0.18, 0.0, 1.7)
+    for s in (-1, 1):
+        sol(True)
+        box(PT, *sorted((s * 2.2, s * 4.35)), 0.18, 1.9, 0.0, 1.0)
+        sol(False)
+        box(PT, *sorted((s * 2.15, s * 4.4)), 1.75, 1.93, 0.0, 1.06)
+        box(PT, *sorted((s * 2.45, s * 4.1)), 0.5, 1.5, 1.0, 1.04)
+        box(PT, *sorted((s * 2.3, s * 4.25)), 1.9, 7.0, 0.0, 0.22)
+        for xc in (2.72, 3.83):
+            lathe(PT, s * xc, 0.58, 1.9, [(0.0, 0.36), (0.14, 0.36), (0.22, 0.28), (1.5, 0.29), (4.35, 0.24), (4.42, 0.3),
+                                          (4.5, 0.26), (4.7, 0.3), (4.95, 0.4), (5.1, 0.42)], seg=10)
+            box(PT, s * xc - 0.42, s * xc + 0.42, 6.9, 7.0, 0.16, 1.0)
+            for sx in (-1, 1):
+                ball(PT, s * xc + sx * 0.34, 6.72, 0.9, 0.1, seg=5)
+        box(PT, *sorted((s * 2.15, s * 4.4)), 7.0, 7.45, 0.0, 1.0)
+        box(PT, *sorted((s * 2.2, s * 4.35)), 7.45, 7.9, 0.0, 0.92)
+        box(PT, *sorted((s * 2.05, s * 4.5)), 7.9, 8.05, 0.0, 1.1)
+        box(PT, *sorted((s * 1.95, s * 4.6)), 8.05, 8.2, 0.0, 1.2)
+        box(PT, *sorted((s * 1.6, s * 2.15)), 0.18, 6.3, 0.0, 0.32)      # stipiti
+        box(PT, *sorted((s * 1.6, s * 1.75)), 0.18, 6.0, 0.32, 0.38)
+        # sopra la cornice: pigna (fuori) e obelisco (dentro) su piedistalli
+        box(PT, *sorted((s * 3.5, s * 4.2)), 8.2, 9.0, 0.25, 0.95)
+        box(PT, *sorted((s * 3.42, s * 4.28)), 9.0, 9.1, 0.18, 1.02)
+        lathe(PT, s * 3.85, 0.6, 9.1, [(0.0, 0.14), (0.12, 0.3), (0.4, 0.4), (0.7, 0.33), (0.95, 0.12), (1.0, 0.0)], seg=8)
+        box(PT, *sorted((s * 2.3, s * 2.9)), 8.2, 9.0, 0.25, 0.85)
+        box(PT, *sorted((s * 2.24, s * 2.96)), 9.0, 9.1, 0.2, 0.9)
+        lathe(PT, s * 2.6, 0.55, 9.1, [(0.0, 0.24), (1.3, 0.07), (1.34, 0.0)], seg=4)
+        ball(PT, s * 2.6, 10.52, 0.55, 0.1, seg=5)
+        kit.statue(s * 1.55, 8.5, 0.5, 1.75)                              # angeli ai lati dello stemma
+        ball(PT, s * 1.1, 8.75, 0.5, 0.3, seg=6)                          # volute
+        ball(PT, s * 0.85, 10.35, 0.45, 0.16, seg=5)
+    box(PT, -2.15, 2.15, 6.0, 6.3, 0.0, 0.32)
+    box(PT, -2.15, 2.15, 6.3, 8.05, 0.0, 0.3)
+    box(PT, -2.05, 2.05, 8.05, 8.2, 0.0, 0.5)
+    box(PT, -1.9, 1.9, 8.2, 8.5, 0.1, 0.8)
+    kit.disc(PT, 0.0, 7.1, 0.5, 0.3, 0.42, seg=12)                          # cartiglio sopra la porta
+    arch_band(PT, 0.0, 7.1, 0.68, 0.68, 0.1, 0.3, 0.46, n=12, t0=0.0, t1=2 * math.pi)
+    for s in (-1, 1):
+        ball(PT, s * 1.0, 7.1, 0.34, 0.2, seg=5)
+    prism(PT, [(-0.85, 10.4), (-0.95, 9.3), (-0.6, 8.75), (0.0, 8.5), (0.6, 8.75), (0.95, 9.3), (0.85, 10.4)], 0.3, 0.55)   # scudo
+    prism(C, [(-0.6, 10.2), (-0.68, 9.35), (-0.4, 8.95), (0.0, 8.78), (0.4, 8.95), (0.68, 9.35), (0.6, 10.2)], 0.55, 0.6)
+    box(PT, -0.22, 0.22, 9.2, 9.9, 0.6, 0.66)                              # torre dello stemma
+    box(PT, -0.7, 0.7, 10.4, 10.62, 0.3, 0.6)                              # corona
+    for k in range(5):
+        ball(PT, -0.56 + 0.28 * k, 10.72, 0.45, 0.1, seg=5)
+    box(DO, -1.6, 1.6, 0.18, 6.0, 0.02, 0.1)
+    box(BU, -0.015, 0.015, 0.18, 6.0, 0.1, 0.11)
+    for i in range(4):                                 # formelle della porta
+        for j in range(8):
+            xa = -1.5 + 0.76 * i + (0.06 if i > 1 else 0.0)
+            box(DO, xa, xa + 0.62, 0.4 + 0.69 * j, 0.4 + 0.69 * j + 0.56, 0.1, 0.14)
+
+    # 5. Fianchi: monofore delle navatelle e della navata centrale
+    for a, b in ((OTR_EN, OTR_FN), (OTR_FS, OTR_ES)):
+        h = kit.set_frame(a, b)
+        box(C, -h, h, 0.0, 0.7, 0.0, 0.1)
+        for k in range(6):
+            x = -h + 5.0 + (2 * h - 10.0) * k / 5
+            monofora(x, 6.2, 8.0, 0.5)
+            monofora(x, 15.0, 16.5, 0.45, -HN)
+        box(PT, -h, h, Z_AL0 - 0.25, Z_AL0, 0.0, 0.12)
+        box(PT, -h, h, Z_NAV - 0.25, Z_NAV, -HN, -HN + 0.12)
+
+    # 6. Torre Campanaria: due ordini, arconi delle campane, mensole sotto il coronamento e vela in cima
+    TW = OTR_TORRE
+    sol(True)
+    _anello(C, TW, 0.25, 0.0, 0.0, 8.0, dentro=-4.3)
+    _anello(C, TW, 0.0, 0.0, 8.0, 19.5, dentro=-4.3)
+    _anello(C, TW, 0.3, 0.3, 19.5, 20.7, dentro=-0.4)
+    _tappo("otr_basolato", poly_offset(TW, -0.3), [], 19.4, 19.7)
+    sol(False)
+    _anello(PT, TW, 0.2, 0.2, 8.0, 8.3, dentro=-0.5)
+    _anello(PT, TW, 0.15, 0.15, 14.6, 14.85, dentro=-0.5)
+    _anello(PT, TW, 0.38, 0.38, 20.7, 20.85, dentro=-0.48)
+    for i in range(4):
+        h = _lato(TW, i)
+        n = 9
+        for k in range(n):                             # mensole
+            x = -h + 2 * h * (k + 0.5) / n
+            wedge(PT, x - 0.14, x + 0.14, [(0.0, 18.9), (0.3, 19.5), (0.0, 19.5)])
+        _finestra_arco(0.0, 10.4, 12.3, 1.05, 0.0, PT, BU)
+        _finestra_arco(0.0, 15.8, 17.2, 0.7, 0.0, PT, BU)
+        box(FE, -1.05, 1.05, 11.0, 11.06, 0.04, 0.08)
+        lathe("otr_bronzo", 0.0, 0.25, 10.7, [(0.0, 0.5), (0.1, 0.46), (0.6, 0.3), (0.85, 0.2), (0.95, 0.0)], seg=8, squash=0.5)
+        for x in (-h * 0.55, h * 0.55):
+            box(BU, x - 0.08, x + 0.08, 4.0, 4.9, -0.02, 0.03)
+    # vela: muro con due fornici sotto e uno sopra, sul lato verso la cattedrale
+    h = _lato(TW, 0)
+    sol(True)
+    for x0, x1 in ((-2.6, -1.75), (-0.42, 0.42), (1.75, 2.6)):
+        box(C, x0, x1, 19.7, 22.6, -1.5, -0.5)
+    box(C, -2.6, 2.6, 22.6, 23.3, -1.5, -0.5)
+    for x0, x1 in ((-1.5, -0.65), (0.65, 1.5)):
+        box(C, x0, x1, 23.3, 25.2, -1.5, -0.5)
+    sol(False)
+    for xc in (-1.085, 1.085):
+        arch_band(C, xc, 22.0, 0.665, 0.665, 0.0, -1.5, -0.5, n=1)
+        prism(C, [(xc - 0.665, 22.0), (xc - 0.665, 22.6), (xc + 0.665, 22.6), (xc + 0.665, 22.0)] +
+              [(xc + 0.665 * math.cos(math.pi * j / 6), 22.0 + 0.6 * math.sin(math.pi * j / 6)) for j in range(1, 6)], -1.5, -0.5)
+        tube(FE, (xc, 22.5, -1.0), (xc, 22.1, -1.0), 0.03, seg=4)
+        lathe("otr_bronzo", xc, -1.0, 21.2, [(0.0, 0.4), (0.1, 0.36), (0.55, 0.24), (0.8, 0.16), (0.9, 0.0)], seg=8)
+    prism(C, [(-0.65, 25.2), (-0.65, 25.9), (0.0, 26.5), (0.65, 25.9), (0.65, 25.2)] +
+          [(0.65 * math.cos(math.pi * j / 6), 25.2 + 0.55 * math.sin(math.pi * j / 6)) for j in range(1, 6)], -1.5, -0.5)
+    prism(C, [(-1.5, 25.2), (-1.5, 25.6), (-0.65, 25.9), (-0.65, 25.2)], -1.5, -0.5)
+    prism(C, [(0.65, 25.2), (0.65, 25.9), (1.5, 25.6), (1.5, 25.2)], -1.5, -0.5)
+    box(PT, -2.75, 2.75, 23.3, 23.42, -1.56, -0.44)
+    lathe("otr_bronzo", 0.0, -1.0, 24.2, [(0.0, 0.34), (0.1, 0.3), (0.45, 0.2), (0.65, 0.13), (0.75, 0.0)], seg=8)
+
+    ob = kit.build("otranto_cattedrale")
+    _collisioni_fine("otranto_cattedrale_collisioni")
+    _posa_arredi()
+    immagini = _pietre_texture("otranto_", 1163, {
+        "otr_pietra": ("conci", 256, 12, 5, 0.07, 0.86, 0.05), "otr_portale": ("conci", 256, 6, 2, 0.03, 0.93, 0.05),
+        "otr_tetto": ("conci", 256, 8, 4, 0.05, 0.86, 0.08), "otr_basolato": ("conci", 256, 7, 4, 0.07, 0.84, 0.08)})
+    for nome, img in immagini.items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
 WHAT = {
+    "otranto_cattedrale": otranto_cattedrale,
     "gallipoli_castello": gallipoli_castello,
     "nardo_piazza": nardo_piazza,
     "soleto_guglia": soleto_guglia,

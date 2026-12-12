@@ -1369,6 +1369,7 @@
     { "id": "gallipoli_porto",          "name": "Porto di Gallipoli",                    "town": "gallipoli", "lat": 40.05486, "lon": 17.97891, "landmark": "porto",    "clearRadius": 12 },
     { "id": "gallipoli_mercato",        "name": "Mercato del pesce",                     "town": "gallipoli", "lat": 40.05610, "lon": 17.97836, "landmark": "insegna",  "clearRadius": 0 },
     { "id": "gallipoli_officina",       "name": "Officina del Porto (fittizia)",         "town": "gallipoli", "lat": 40.0554045, "lon": 17.9811279, "landmark": "negozio", "clearRadius": 0, "heading": 87.4, "color": "#1e3a5f", "signNome": "Officina", "signTitolo": "DEL PORTO", "signMotto": "riparazioni · motori", "signTesto": "#ffd400", "icon": 29 },
+    { "id": "otranto_cattedrale",       "name": "Cattedrale di Otranto",                 "town": "otranto",   "lat": 40.14585, "lon": 18.49105, "landmark": "", "clearRadius": 0, "clearArea": "30.9,12.2;29.9,9.0;-14.5,-22.7;-31.0,-0.2;12.4,30.4", "heading": 0 },
     { "id": "otranto_castello",         "name": "Castello Aragonese",                    "town": "otranto",   "lat": 40.14446, "lon": 18.49235, "landmark": "castello", "clearRadius": 56 },
     { "id": "otranto_porto",            "name": "Porto di Otranto",                      "town": "otranto",   "lat": 40.14749, "lon": 18.49805, "landmark": "porto",    "clearRadius": 12 },
     { "id": "castro_grotta",            "name": "Grotta Zinzulusa",                      "lat": 40.01192, "lon": 18.43121, "landmark": "porto",    "clearRadius": 20 },
