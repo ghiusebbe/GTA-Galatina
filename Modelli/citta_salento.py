@@ -4,6 +4,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - corigliano_castello : Castello de' Monti (Corigliano d'Otranto) — pianta OSM, 4 torrioni, fossato, ponte, facciata barocca 1667, cortile
 - melpignano_convento : Convento degli Agostiniani + Piazza della Pizzica (Melpignano)
 - copertino_castello  : Castello di Copertino (1540) — fortezza stellare sulla sagoma OSM, fossato, ponte, portale, cortile e maschio
+- castro_cattedrale   : Cattedrale dell'Annunziata (Castro) — transetto col rosone, portico, torre dell'orologio, facciata
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
 
 Uso:
@@ -2329,6 +2330,177 @@ def castro_castello():
         nodo.image = img
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
+# ---- 6. Cattedrale dell'Annunziata, Castro ---------------------------------------------
+# Pianta da OpenStreetMap (way 399072300), ruotata di 8° rispetto al nord: qui u = lungo la navata verso est,
+# v = verso Piazza Vittoria (nord). Alzati dalle foto di Wikimedia Commons (categoria "Santissima Annunziata (Castro)"):
+# fianco nord col transetto a capanna (rosone, archetti ciechi, monofora, portalino con lunetta), portico con terrazza,
+# torre dell'orologio; facciata a ovest intonacata col rosone e il campanile a due fornici accanto.
+CAT_ROT = math.radians(8.0)
+kit.COLORS.update({
+    "cat_pietra": (0.80, 0.74, 0.62), "cat_antica": (0.69, 0.64, 0.54), "cat_chiara": (0.89, 0.84, 0.73),
+    "cat_intonaco": (0.86, 0.80, 0.70), "cat_buio": (0.09, 0.08, 0.07), "cat_legno": (0.20, 0.12, 0.08),
+    "cat_bronzo": (0.25, 0.20, 0.12),
+})
+kit.TILE.update({"cat_pietra": 2.4, "cat_antica": 2.4, "cat_chiara": 2.0, "cat_intonaco": 5.0})
+
+
+def _cat_w(u, v):
+    c, s = math.cos(CAT_ROT), math.sin(CAT_ROT)
+    return (u * c - v * s, u * s + v * c)
+
+
+def _cat_fr(a, b):
+    """facciata dal punto a al punto b (in u, v): il fuori resta a destra."""
+    return kit.set_frame(_cat_w(*a), _cat_w(*b))
+
+
+def _cat_blocco(mat, u0, u1, v0, v1, z0, z1):
+    slab(mat, [_cat_w(u0, v0), _cat_w(u1, v0), _cat_w(u1, v1), _cat_w(u0, v1)], z0, z1)
+
+
+def _rosone(x, z, r, K, BU, raggi=10):
+    disc(BU, x, z, r, -0.05, 0.03, 16)
+    arch_band(K, x, z, r + 0.28, r + 0.28, 0.28, -0.02, 0.14, 20, 0.0, 2 * math.pi)
+    disc(K, x, z, r * 0.2, 0.0, 0.1, 8)
+    for k in range(raggi):
+        t = 2 * math.pi * k / raggi
+        c, s, w = math.cos(t), math.sin(t), 0.045
+        prism(K, [(x + c * r * 0.2 - s * w, z + s * r * 0.2 + c * w), (x + c * r - s * w, z + s * r + c * w),
+                  (x + c * r + s * w, z + s * r - c * w), (x + c * r * 0.2 + s * w, z + s * r * 0.2 - c * w)], 0.0, 0.08)
+
+
+def _archetti(K, x0, x1, z, n, sp=0.1):
+    """fila di archetti ciechi su mensoline, tra x0 e x1, con l'imposta a quota z."""
+    a = (x1 - x0) / n / 2
+    for k in range(n):
+        xc = x0 + a * (2 * k + 1)
+        arch_band(K, xc, z, a, a, 0.12, 0.0, sp, 6)
+    for k in range(n + 1):
+        box(K, x0 + 2 * a * k - 0.09, x0 + 2 * a * k + 0.09, z - 0.3, z, 0.0, sp + 0.04)
+
+
+def castro_cattedrale():
+    C, A, K, I, BU, LE = "cat_pietra", "cat_antica", "cat_chiara", "cat_intonaco", "cat_buio", "cat_legno"
+    U0, U1, VS, VN = -17.4, 17.5, -8.0, 4.5             # navata
+    TU0, TU1, TV = -0.8, 10.8, 8.0                       # transetto, sporge verso la piazza
+    # 1. Volumi
+    _cat_blocco(A, U0, U1, VS, VN, -0.5, 10.0)                                     # navata
+    _cat_blocco(A, TU1, 21.4, VS, 6.8, -0.5, 9.0)                                  # corpo a est
+    _cat_blocco(K, U0 - 0.12, U1 + 0.12, VS - 0.12, VN + 0.12, 10.0, 10.22)        # cornice della navata
+    hT = _cat_fr((TU1, TV), (TU0, TV))                                             # transetto a capanna
+    prism(C, [(-hT, -0.5), (hT, -0.5), (hT, 11.0), (0, 13.2), (-hT, 11.0)], -(TV - VS), 0.0)
+    for sg in (-1, 1):                                                              # falde, appena sporgenti
+        prism(K, [(sg * (hT + 0.25), 10.92), (0, 13.22), (0, 13.42), (sg * (hT + 0.25), 11.12)], -(TV - VS) - 0.1, 0.22)
+
+    # 2. Fronte del transetto su Piazza Vittoria
+    box(C, -hT, -hT + 0.7, 0, 11.0, 0.0, 0.18)                                      # lesene d'angolo
+    box(C, hT - 0.7, hT, 0, 11.0, 0.0, 0.18)
+    _rosone(0.0, 9.3, 1.05, K, BU)
+    box(K, -hT + 0.7, hT - 0.7, 7.3, 7.46, 0.0, 0.14)                               # cornice sotto il rosone
+    _archetti(K, -hT + 0.7, -1.1, 6.6, 4)
+    _archetti(K, 1.1, hT - 0.7, 6.6, 4)
+    box(BU, -0.28, 0.28, 3.6, 6.3, -0.05, 0.03)                                     # monofora tra due colonnine
+    half_disc(BU, 0.0, 6.3, 0.28, -0.05, 0.03, 8)
+    for sg in (-1, 1):
+        box(K, sg * 0.62 - 0.1, sg * 0.62 + 0.1, 3.3, 6.3, 0.0, 0.16)
+        box(K, sg * 0.95 - 0.08, sg * 0.95 + 0.08, 3.3, 6.3, 0.0, 0.1)
+    arch_band(K, 0.0, 6.3, 0.72, 0.72, 0.2, 0.0, 0.18, 10)
+    arch_band(K, 0.0, 6.3, 1.03, 1.03, 0.16, 0.0, 0.1, 10)
+    box(K, -1.1, 1.1, 3.14, 3.3, 0.0, 0.2)
+    xp = 2.6                                                                        # portalino con architrave e lunetta
+    box(LE, xp - 0.65, xp + 0.65, 0.0, 2.3, -0.05, 0.04)
+    box(K, xp - 0.9, xp - 0.65, 0.0, 2.3, 0.0, 0.14)
+    box(K, xp + 0.65, xp + 0.9, 0.0, 2.3, 0.0, 0.14)
+    box(K, xp - 1.15, xp + 1.15, 2.3, 2.62, 0.0, 0.22)
+    half_disc(C, xp, 2.62, 1.0, 0.0, 0.05, 10)
+    arch_band(K, xp, 2.62, 1.22, 1.22, 0.22, 0.0, 0.16, 10)
+    box(K, xp - 0.3, xp + 0.3, 2.85, 3.3, 0.05, 0.1)                                # lapide con lo stemma
+
+    # 3. Portico con terrazza tra il transetto e la torre: un arco grande e uno piccolo
+    PU0, PV = -10.6, 7.6
+    hP = _cat_fr((TU0, PV), (PU0, PV))
+    zP = 4.9
+    for xc, r, zs, x0, x1 in ((1.5, 1.9, 2.2, -0.6, hP), (-2.1, 0.9, 2.3, -hP, -0.6)):
+        _arco_muro(C, xc, zs, r, x0, x1, zP, -0.5, 0.0)
+        box(C, x0, xc - r, 0.0, zs, -0.5, 0.0)
+        box(C, xc + r, x1, 0.0, zs, -0.5, 0.0)
+        arch_band(K, xc, zs, r + 0.18, r + 0.18, 0.18, 0.0, 0.08, 10)
+    _cat_blocco("basolato", PU0, TU0, VN, PV, zP, zP + 0.25)
+    _cat_blocco("basolato", PU0, TU0, VN, PV, -0.3, 0.05)
+    hP = _cat_fr((TU0, PV), (PU0, PV))
+    box(K, -hP, hP, zP + 0.25, zP + 0.4, -0.35, 0.1)
+    for k in range(int(2 * hP / 0.45) + 1):                                         # balaustra della terrazza
+        x = -hP + 0.2 + k * 0.45
+        box(K, x - 0.07, x + 0.07, zP + 0.4, zP + 1.05, -0.2, -0.06)
+    box(K, -hP, hP, zP + 1.05, zP + 1.2, -0.3, 0.04)
+    hN = _cat_fr((TU0, VN), (PU0, VN))                                              # muro della navata dietro il portico
+    _portone(1.5, 0.8, 2.9, 0.0, True, K, LE)
+    for x in (-2.5, 2.5):
+        box(BU, x - 0.3, x + 0.3, 7.2, 8.4, -0.05, 0.03)
+
+    # 4. Torre dell'orologio (campanile): fusto liscio, fornici delle campane a ovest, cornice e campanella in cima
+    TW0, TW1, TVS, TVN = -15.4, -10.6, 2.9, 7.5
+    _cat_blocco(C, TW0, TW1, TVS, TVN, -0.5, 16.0)
+    _cat_blocco(K, TW0 - 0.2, TW1 + 0.2, TVS - 0.2, TVN + 0.2, 16.0, 16.3)
+    _cat_blocco(C, TW0 + 0.15, TW1 - 0.15, TVS + 0.15, TVN - 0.15, 16.3, 16.7)
+    _cat_blocco(C, -13.5, -12.3, 4.9, 5.7, 16.7, 18.1)
+    _cat_blocco(K, -13.65, -12.15, 4.75, 5.85, 18.1, 18.25)
+    for a, b, orologio in (((TW1, TVN), (TW0, TVN), True), ((TW0, TVN), (TW0, TVS), False),
+                           ((TW0, TVS), (TW1, TVS), False), ((TW1, TVS), (TW1, TVN), True)):
+        h = _cat_fr(a, b)
+        box(K, -h, h, 11.3, 11.45, 0.0, 0.1)
+        if orologio:
+            disc(K, 0.0, 14.3, 0.62, 0.0, 0.07, 16)
+            disc(I, 0.0, 14.3, 0.5, 0.05, 0.1, 16)
+            box(BU, -0.03, 0.03, 14.3, 14.7, 0.1, 0.12)
+            box(BU, 0.0, 0.3, 14.27, 14.33, 0.1, 0.12)
+            for x in (-0.6, 0.6):
+                box(BU, x - 0.2, x + 0.2, 12.1, 12.7, -0.05, 0.03)
+        else:                                                                       # due fornici con le campane
+            for x in (-0.85, 0.85):
+                box(BU, x - 0.48, x + 0.48, 12.3, 14.2, -0.05, 0.03)
+                half_disc(BU, x, 14.2, 0.48, -0.05, 0.03, 8)
+                arch_band(K, x, 14.2, 0.6, 0.6, 0.12, 0.0, 0.08, 8)
+                lathe("cat_bronzo", x, 0.12, 12.7, [(0.0, 0.34), (0.15, 0.3), (0.7, 0.16), (0.85, 0.05)], seg=8)
+
+    # 5. Facciata a ovest: campo intonacato tra due lesene di pietra, rosone, archetti a salire, portale, croce
+    hF = _cat_fr((U0, VN - 1.2), (U0, VS))
+    box(C, -hF, -hF + 1.3, 0.0, 10.6, 0.0, 0.35)
+    box(C, hF - 1.3, hF, 0.0, 10.6, 0.0, 0.35)
+    prism(I, [(-hF + 1.3, 0.0), (hF - 1.3, 0.0), (hF - 1.3, 10.3), (0.0, 11.2), (-hF + 1.3, 10.3)], 0.0, 0.12)
+    prism(C, [(-hF, 10.0), (hF, 10.0), (hF, 10.6), (0.0, 11.5), (-hF, 10.6)], -0.6, 0.0)
+    kit.frame[0] += kit.frame[4] * 0.12
+    kit.frame[1] += kit.frame[5] * 0.12
+    _archetti(K, -hF + 1.3, -0.9, 8.3, 4, sp=0.1)
+    _archetti(K, 0.9, hF - 1.3, 8.3, 4, sp=0.1)
+    arch_band(K, 0.0, 8.5, 0.9, 0.9, 0.14, 0.0, 0.1, 8)
+    _rosone(0.0, 6.4, 0.85, K, BU, raggi=8)
+    _portone(0.0, 1.0, 3.9, 0.0, True, K, LE)
+    box(K, -0.06, 0.06, 11.4, 12.2, -0.42, -0.32)
+    box(K, -0.28, 0.28, 11.85, 11.97, -0.42, -0.32)
+
+    # 6. Fianco sud e corpo a est: monofore e contrafforti
+    hS = _cat_fr((U0, VS), (U1, VS))
+    for k in range(5):
+        x = -hS + 4.0 + k * 6.6
+        box(C, x - 0.5, x + 0.5, 0.0, 7.5, 0.0, 0.45)
+        box(BU, x + 2.9, x + 3.5, 6.6, 8.2, -0.05, 0.03)
+    hE = _cat_fr((21.4, VS), (21.4, 6.8))
+    _archetti(K, -hE + 0.6, hE - 0.6, 6.4, 8)
+    for x in (-2.4, 2.4):
+        box(BU, x - 0.25, x + 0.25, 4.2, 5.8, -0.05, 0.03)
+        arch_band(K, x, 5.8, 0.45, 0.45, 0.16, 0.0, 0.1, 8)
+        _portone(x, 0.7, 2.6, 0.0, True, K, LE)
+
+    ob = kit.build("castro_cattedrale")
+    spec = {"cat_pietra": ("conci", 256, 10, 4, 0.05, 0.86, 0.06), "cat_antica": ("conci", 256, 10, 4, 0.09, 0.80, 0.14),
+            "cat_chiara": ("conci", 256, 8, 3, 0.03, 0.92, 0.04), "cat_intonaco": ("rumore", 256, 0.05, 0.01)}
+    for nome, img in _pietre_texture("castro_cat_", 1171, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
 
 WHAT = {
     "lecce_santa_croce": lecce_santa_croce,
@@ -2336,6 +2508,7 @@ WHAT = {
     "melpignano_convento": melpignano_convento,
     "copertino_castello": copertino_castello,
     "castro_castello": castro_castello,
+    "castro_cattedrale": castro_cattedrale,
 }
 
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]

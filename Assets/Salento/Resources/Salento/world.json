@@ -1372,6 +1372,7 @@
     { "id": "otranto_porto",            "name": "Porto di Otranto",                      "town": "otranto",   "lat": 40.14749, "lon": 18.49805, "landmark": "porto",    "clearRadius": 12 },
     { "id": "castro_grotta",            "name": "Grotta Zinzulusa",                      "lat": 40.01192, "lon": 18.43121, "landmark": "porto",    "clearRadius": 20 },
     { "id": "castro_castello",          "name": "Castello Aragonese",                    "town": "castro",    "lat": 40.005467, "lon": 18.426992, "landmark": "castello", "clearRadius": 0 },
+    { "id": "castro_cattedrale",        "name": "Cattedrale dell'Annunziata",             "town": "castro",    "lat": 40.004703, "lon": 18.427786, "landmark": "chiesa",   "clearRadius": 0 },
     { "id": "castro_porto",             "name": "Porto di Castro Marina",                "town": "castro",    "lat": 40.00169, "lon": 18.42539, "landmark": "porto",    "clearRadius": 12 },
     { "id": "tricase_quercia",          "name": "Quercia Vallonea",                      "town": "tricase",   "offset": { "x": -230, "y": -60 }, "landmark": "quercia",  "clearRadius": 25 },
     { "id": "leuca_faro",               "name": "Faro di Leuca",                         "town": "leuca",     "lat": 39.79590, "lon": 18.36841, "landmark": "faro",     "clearRadius": 14 },
