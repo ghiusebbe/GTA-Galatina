@@ -45,7 +45,7 @@ Il **tarantismo** è la metafora che tiene insieme tutto:
 
 | Il ragno | Il veleno | La cura |
 |---|---|---|
-| Ottavio Scrascia, «re delle feste», e la sua rete (l'Avv. Carrozzo, l'assessore Malafronte, Lu Scarpone, «Li Fiacchi») | Il favore, il debito, il «tanto lo fanno tutti», la firma che «è una formalità» (morde anche Uccio); il Salento venduto come spettacolo (la pizzica in prima serata, le tarantate a gettone) mentre i giovani partono | Dire no restando; il favore che non si scrive (l'insulina, le olive di Don Totò); la comunità che balla insieme (la pasticceria, la parrocchia, la radio, i pescatori, la festa vera); piantare ulivi che vedrà qualcun altro |
+| Ottavio Scrascia, «re delle feste», e la sua rete (l'Avv. Carrozzo, l'assessore Malafronte, Lu Scarpone, «Li Fiacchi») | Il favore, il debito, il «tanto lo fanno tutti», la firma che «è una formalità» (morde anche Uccio); il Salento venduto come spettacolo (la pizzica in prima serata, le tarantate a gettone) mentre i giovani partono | Dire no restando; il favore che non si scrive (l'insulina, la zappa da Don Totò); la comunità che balla insieme (la pasticceria, la parrocchia, la radio, i pescatori, la festa vera); piantare ulivi che vedrà qualcun altro |
 
 Il tono è quello di GTA — ironico, cinico, a tratti macabro — ma il bersaglio della satira sono politica, speculazione,
 clientelismo, turismo predatorio e i protagonisti stessi. **Santi, feste e tarantismo restano lo sfondo e la cura**, mai la
@@ -105,23 +105,23 @@ Gli `id` dei file sono rimasti quelli di prima (salvataggi, radio e secondarie c
 | **1** | **Il ritorno** — *Lu ritornu* | Galatina, stazione → Piazza San Pietro | La vetrina rotta per il «contributo luminarie», a due mesi da San Paolo: Uccio caccia gli esattori Pinu e Ciccittu. |
 | 1 | **Pasticciotti caldi** — *Pasticciotti cauti* | Galatina | Consegne a tempo. Gino: «il lavoro qui lo dà solo Scrascia: quello che ti saluta per primo, e poi il saluto glielo devi». Nonna Tetta e le tarantate: «non le lasciavano sole». |
 | 1 | **L'ulivo che brucia** — *Fòcu a l'ulivetu* | Galatina → uliveto di famiglia | Incendiari negli ulivi secchi del nonno, ad aprile, per il «Parco Agrivoltaico San Paolo». |
-| 1 | **La cappella di San Paolo** — *Lu santu de le tarante* | Galatina → Masseria Li Ragni | Il registro della parrocchia è al matrimonio vip di un'influencer. Uccio lo recupera in diretta, e Scrascia lo invita alla masseria. |
+| 1 | **La cappella di San Paolo** — *Lu santu de le tarante* | Galatina → Masseria Li Ragni | Il registro della parrocchia è nell'ufficio di Scrascia, alla masseria, la sera del matrimonio vip di un'influencer. Uccio lo recupera e finisce in diretta, e Scrascia lo invita alla masseria. |
 | **2** | **Il primo favore** — *Lu primu piacìre* | Galatina → Masseria Li Ragni → Lecce | La vetrina è già riparata, gratis. Scrascia, di persona, offre un lavoro: una busta per l'Avv. Carrozzo, con la sua macchina. E una firma da testimone: millecinquecento euro. |
 | 2 | **La notte dei diavoli** — *La notte de li diauli* | Soleto → Corigliano d'Otranto | Secondo incarico: spaventare Ninetta. Lu Scarpone, che non si fida, manda i suoi; Uccio la salva, mente a Scrascia e diventa il suo informatore. |
-| 2 | **Tarantate a gettone** — *Pizzica e tamburrieddhri* | Melpignano | Uccio gestisce le comparse della festa in TV e fotografa di nascosto il quaderno dei voti di Lu Scarpone. |
+| 2 | **Tarantate a gettone** — *Pizzica e tamburrieddhri* | Melpignano | Uccio gestisce le comparse della festa in TV. Ninetta fa saltare la corrente del palco, Lu Scarpone corre via e Uccio fotografa il quaderno dei voti. |
 | 2 | **Radio libera** — *La voce de la Grecìa* | Corigliano → Soleto → Corigliano | Il quaderno in diretta (col casco, per non farsi riconoscere): il Comune viene sciolto. Scrascia offre il rinfresco alla commissaria. |
 | 2 | **Materiale inerte** — *Petra e veleni* | Cutrofiano → cava → Corigliano | Il carico per la cava è una trappola di Lu Scarpone. Sotto il parco solare ci sono fusti di amianto. Ora Scrascia sa da che parte sta Uccio. |
 | **3** | **Barocco e carte bollate** — *Carte e barocco* | Lecce | Furto nello studio di Carrozzo: terre comprate dai morti. Su un atto, la firma di Uccio. «Era una formalità.» «È sempre una formalità.» |
 | 3 | **Il morto che cammina** — *Lu muertu ca camina* | Lecce → Copertino | Don Totò, vivo ma morto per l'anagrafe, va salvato dai sicari. In macchina Uccio gli dice chi ha firmato. |
 | 3 | **La vendetta del Ragno** — *La vendetta de lu Ragnu* | Galatina, Piazza San Pietro | Difesa della pasticceria. Scrascia: «tuo padre non era un santo: chiedi a Gallipoli per chi lavorava». |
 | **4** | **Le bionde di Mesciu Ninu** — *Le bionde de Mesciu Ninu* | Gallipoli | Il mercato paga il pizzo per le case pollaio. Mesciu Ninu racconta il no del padre di Uccio, e il proprio sì. |
-| 4 | **Scommesse sul molo** — *La cursa de la notte* | Gallipoli → Nardò → Gallipoli | Gara notturna contro il corriere degli affitti in nero: in palio l'ora dello sbarco. |
+| 4 | **Scommesse sul molo** — *La cursa de la notte* | Gallipoli → Nardò → Gallipoli | Gara notturna contro il corriere degli affitti in nero, macchina contro macchina: nel cruscotto della sua c'è l'ora dello sbarco. |
 | 4 | **Porto Selvaggio** — *Portu Sarvaggiu* | Gallipoli → Porto Selvaggio | Lo sbarco porta contanti e manifesti «Malafronte sindaco». Ogni busta ha un numero di pagina: esiste un libro. |
 | **5** | **Il castello di Otranto** — *Lu castellu* | Otranto | All'alba Lu Scarpone scappa in traghetto con la macchina e la cassa del capo. Fermato, dice dov'è il libro. In macchina c'è l'insulina di Scrascia. |
 | 5 | **Il libro dei favori** — *Lu libru de li piacìri* | Otranto → Castro → Otranto | Nella Zinzulusa il libro con tutti i debitori di Scrascia: lo zio, Gino, Mesciu Ninu («pescatore, innocuo») e Uccio. |
 | 5 | **La litoranea** — *La strata de lu mare* | Otranto → Castro → Tricase → Leuca | Uccio vuole strappare tre pagine; lo zio: «strappi le pagine degli amici tuoi, come fa lui. Dillo, e resta». Il libro arriva intero alla commissaria, al buffet della legalità. |
-| **6** | **De finibus terrae** — *La fine de la terra* | Santa Maria di Leuca | Al faro, con i pescatori di Gallipoli. Scrascia: «mi volevano bene». «Ti dovevano.» Uccio gli riporta l'insulina: «Niente. Non scriverlo». Poi va in Procura con lo zio. |
-| 6 | **Il 29 di giugno** — *Lu vintinove de giugnu* | Galatina | La festa con le luminarie montate dai ragazzi del paese. Don Totò, tornato vivo, chiude il conto: a novembre Uccio va a raccogliere le sue olive, gratis. |
+| **6** | **De finibus terrae** — *La fine de la terra* | Santa Maria di Leuca | Al faro, con i pescatori di Gallipoli. Scrascia: «mi volevano bene». «Ti dovevano, non è la stessa cosa.» Uccio gli riporta l'insulina: «Niente. Non scriverlo». Poi va in Procura con lo zio. |
+| 6 | **Il 29 di giugno** — *Lu vintinove de giugnu* | Galatina | La festa con le luminarie montate dai ragazzi del paese. Don Totò, tornato vivo, chiude il conto: quando gli ridanno la terra, Uccio va a zappare, gratis. |
 | 6 | **Il giorno dopo** — *Lu giurnu doppu* | Galatina | Il figlio di Scrascia si candida; Uccio pianta dieci ulivi e resta. |
 
 ## Tono e regole di scrittura

@@ -250,16 +250,15 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Uccio... è uscita l'agenzia. Il Prefetto ha sciolto il consiglio comunale di Galatina. Infiltrazioni!",
-          "nota": "Le tremano le mani"
+          "text": "Uccio... è uscita l'agenzia. Il Prefetto ha sospeso il consiglio comunale di Galatina. Infiltrazioni!"
         },
         {
           "speaker": "Uccio",
-          "text": "Sciolto tipo... finito?"
+          "text": "Sospeso tipo... finito?"
         },
         {
           "speaker": "Ninetta",
-          "text": "Tipo diciotto mesi di commissaria da Roma. Poi si rivota."
+          "text": "Tipo che lo sciolgono. Diciotto mesi di commissaria da Roma, poi si rivota."
         },
         {
           "speaker": "Uccio",

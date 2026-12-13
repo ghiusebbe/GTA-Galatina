@@ -12,7 +12,7 @@
   "requires": [
     "c5_01b_castro_covo"
   ],
-  "summary": "Il libro dei favori va alla commissaria, a Leuca. Dentro ci sono lo zio Cosimo, Gino e Uccio stesso: basterebbe strappare tre pagine. Lungo la costa Scrascia ha messo i suoi posti di blocco, e la macchina che guidi è la sua.",
+  "summary": "Il libro dei favori va alla commissaria, a Leuca. Dentro ci sono lo zio Cosimo, Gino e Uccio stesso: basterebbe strappare tre pagine. Lungo la costa Scrascia ha messo i suoi posti di blocco, e la macchina che guidi è la sua: la riconoscono tutti.",
   "steps": [
     {
       "type": "setHour",
@@ -138,15 +138,15 @@
         },
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "Ha l'antifurto satellitare. Ti vedono su una mappa da stamattina."
+          "text": "Uccio. Quella macchina la conosce tutta la provincia."
         },
         {
           "speaker": "Uccio",
-          "text": "E me lo dici adesso?!"
+          "text": "Era l'unica col pieno."
         },
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "L'ho letto adesso. Sul libretto. Che hai lasciato a me."
+          "text": "Da Castro in giù lavorano tutti per lui. Non fermarti nemmeno ai semafori."
         }
       ]
     },

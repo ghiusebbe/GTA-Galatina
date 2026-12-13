@@ -65,7 +65,7 @@
         },
         {
           "speaker": "Padre Vito",
-          "text": "Alla Masseria Li Ragni. Stasera si sposa una con un milione di follower. Io non ti ho detto niente.",
+          "text": "Nell'ufficio di Scrascia, alla Masseria Li Ragni. Stasera lì si sposa una con un milione di follower: guardano tutti lei. Io non ti ho detto niente.",
           "nota": "Sottovoce"
         },
         {
@@ -120,7 +120,7 @@
     },
     {
       "type": "goto",
-      "text": "Prendi il registro dalla suite degli sposi",
+      "text": "Prendi il registro dall'ufficio di Scrascia",
       "poi": "masseria_li_ragni",
       "radius": 3,
       "offset": {
@@ -130,8 +130,8 @@
     },
     {
       "type": "message",
-      "text": "Hai il registro. La sposa ti sta riprendendo in diretta.",
-      "seconds": 2
+      "text": "Hai il registro. Porta sbagliata: sei uscito nella suite degli sposi, in diretta.",
+      "seconds": 3
     },
     {
       "type": "dialogue",

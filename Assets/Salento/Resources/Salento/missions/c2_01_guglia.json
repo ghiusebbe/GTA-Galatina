@@ -107,7 +107,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "La Guglia, dice la leggenda, l'hanno alzata i diavoli in una notte. Il parco solare di Scrascia, uguale. Permessi firmati da Malafronte di domenica. Alle quattro di mattina."
+          "text": "La Guglia l'hanno alzata i diavoli in una notte, dicono. Il parco solare di Scrascia uguale: permessi firmati di domenica, alle quattro di mattina."
         },
         {
           "speaker": "Uccio",
@@ -186,7 +186,7 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Gira a destra! No, l'altra destra!"
+          "text": "Destra! L'altra destra!"
         },
         {
           "speaker": "Uccio",
@@ -194,7 +194,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "In Grecìa no. Qui pure le strade parlano due lingue."
+          "text": "E tu hai preso l'altra!"
         },
         {
           "speaker": "Uccio",
@@ -211,7 +211,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Tu sei la faccia pulita. Loro sono le mani sporche. Benvenuto in azienda."
+          "text": "Tu sei quello presentabile. Benvenuto in azienda."
         },
         {
           "speaker": "Uccio",
@@ -219,7 +219,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Qui il contratto è uno sguardo. E se abbassi gli occhi ti licenziano. Con la pala."
+          "text": "Qui ti licenziano con la pala."
         }
       ]
     },
@@ -270,7 +270,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Io ho uno zio con un debito da trentamila euro e un lavoro da millecinquecento a busta. Tu cosa offri?"
+          "text": "Lui paga millecinquecento a busta. Tu cosa offri?"
         },
         {
           "speaker": "Ninetta",

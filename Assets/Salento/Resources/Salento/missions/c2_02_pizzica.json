@@ -12,7 +12,7 @@
   "requires": [
     "c2_01_guglia"
   ],
-  "summary": "Scrascia organizza la festa di Melpignano per la TV e ha messo Uccio a gestire le comparse: tarantate a cinquanta euro e il pranzo. Vicino al palco Lu Scarpone compra voti con i pieni di benzina e segna tutto su un quaderno. Ninetta lo vuole fotografato, senza che lui se ne accorga.",
+  "summary": "Scrascia organizza la festa di Melpignano per la TV e ha messo Uccio a gestire le comparse: tarantate a cinquanta euro e il pranzo. Vicino al palco Lu Scarpone compra voti con i pieni di benzina e segna tutto su un quaderno. Ninetta lo vuole fotografato, senza che lui se ne accorga: per allontanarlo dal tavolo ci pensa lei.",
   "steps": [
     {
       "type": "setHour",
@@ -51,7 +51,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "La pizzica è nata per curare un veleno. Stasera la vendono in prima serata, tra due pubblicità di materassi. Che schifo.",
+          "text": "Mia nonna la ballava scalza, tre giorni di fila. Stasera c'è il televoto.",
           "nota": "Amara"
         },
         {
@@ -138,13 +138,29 @@
         },
         {
           "speaker": "Lu Scarpone",
-          "text": "La calligrafia. ...Me sta chiàmanu a lu palcu. Tie nu te mòvere te cquài. E nu tuccare nienti.",
-          "it": "La calligrafia. ...Mi stanno chiamando al palco. Tu non ti muovere da qui. E non toccare niente.",
-          "nota": "Lo fissa a lungo, poi va",
+          "text": "La calligrafia.",
+          "it": "La calligrafia.",
+          "nota": "Lo fissa a lungo"
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "text": "Buio. Sul palco è saltata la corrente.",
+      "seconds": 2.5
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Lampu! La currente! Carusi, a lu palcu! ...Tie nu tuccare nienti.",
+          "it": "Accidenti! La corrente! Ragazzi, al palco! ...Tu non toccare niente.",
+          "nota": "Corre via, il quaderno resta sul tavolo",
           "actions": [
             {
               "who": "scarpone",
-              "act": "cammina",
+              "act": "corri",
               "offset": {
                 "x": 34,
                 "y": 6
@@ -191,7 +207,7 @@
     {
       "type": "escape",
       "tag": "guardiani_palco",
-      "text": "Qualcuno ti ha visto al tavolo: sparisci nel buio prima che ti riconoscano",
+      "text": "Tornano i ragazzi di Lu Scarpone: sparisci nel buio prima che ti riconoscano",
       "radius": 110
     },
     {
@@ -211,6 +227,14 @@
     {
       "type": "dialogue",
       "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "La corrente l'hai staccata tu?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Io? È un impianto di Scrascia. Salta da solo."
+        },
         {
           "speaker": "Ninetta",
           "text": "Trecentoquaranta nomi. Mezzo consiglio comunale. Due sagrestani. Un vigile. E uno che ha venduto il voto per una ruota di scorta.",

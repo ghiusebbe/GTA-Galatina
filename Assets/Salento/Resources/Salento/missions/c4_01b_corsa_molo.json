@@ -12,7 +12,7 @@
   "requires": [
     "c4_01_mesciu_ninu"
   ],
-  "summary": "Sabato Scrascia fa sbarcare qualcosa a Porto Selvaggio, e l'ora la sa solo il suo corriere, che ogni notte porta a Nardò gli incassi degli affitti in nero. Gara clandestina in Alfa Remo 157: se vinci, parla.",
+  "summary": "Sabato Scrascia fa sbarcare qualcosa a Porto Selvaggio, e l'ora la sa solo il suo corriere, che ogni notte porta a Nardò gli incassi degli affitti in nero. Gara clandestina in Alfa Remo 157, macchina contro macchina: se vinci, la sua è tua, con quello che c'è dentro.",
   "steps": [
     {
       "type": "setHour",
@@ -49,8 +49,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Scummessa: ci vinci tie, te dice l'ura.",
-          "it": "Scommessa: se vinci tu, ti dice l'ora."
+          "text": "Scummessa: machina contru machina. L'ura stae intra la soa, cu l'incassi.",
+          "it": "Scommessa: macchina contro macchina. L'ora sta dentro la sua, con gli incassi."
         },
         {
           "speaker": "Uccio",
@@ -181,21 +181,30 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu corriere à bbasciatu l'ali e à cuntatu. Sabatu, a menzanotte, Portu Sarvaggiu.",
-          "it": "Il corriere ha abbassato le ali e ha parlato. Sabato, a mezzanotte, Porto Selvaggio."
+          "text": "Lu corriere à bbasciatu l'ali e à lassatu le chiavi. Intra lu cruscottu, nu bigliettu: «Sabato, mezzanotte, P.S.»",
+          "it": "Il corriere ha abbassato le ali e ha lasciato le chiavi. Nel cruscotto, un biglietto: «Sabato, mezzanotte, P.S.»"
         },
         {
           "speaker": "Uccio",
-          "text": "Mezzanotte, in pineta, coi soldi di Scrascia. Sembra l'inizio di una barzelletta. Di quelle che finiscono con uno morto."
+          "text": "Post scriptum?"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Tandu nu rrivare tardu.",
-          "it": "Allora non arrivare tardi."
+          "text": "Portu Sarvaggiu, capu vacante.",
+          "it": "Porto Selvaggio, testa vuota."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mezzanotte, in pineta, coi soldi di Scrascia. Cosa può andare storto?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Tuttu.",
+          "it": "Tutto."
         }
       ]
     }
   ],
   "reward": 1200,
-  "outro": "Il corriere ha parlato. Sabato, mezzanotte, Porto Selvaggio."
+  "outro": "Il corriere ha lasciato le chiavi. Nel cruscotto: sabato, mezzanotte, Porto Selvaggio."
 }
