@@ -8243,6 +8243,204 @@ def portocesareo_torre():
         nodo.image = img
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
+TSG_C, TSG_R, TSG_A0 = (-1.1, -3.4), 7.3, 3.0          # centro, raggio a terra e rotazione dell'ottagono (da OpenStreetMap)
+kit.COLORS.update({
+    "tsg_bianco": (0.95, 0.95, 0.93), "tsg_nero": (0.06, 0.06, 0.08), "tsg_buio": (0.07, 0.07, 0.07),
+    "tsg_ferro": (0.11, 0.11, 0.12), "tsg_verde": (0.16, 0.42, 0.36), "tsg_rosso": (0.70, 0.12, 0.10),
+    "tsg_vetro": (0.55, 0.68, 0.72), "tsg_piazza": (0.78, 0.76, 0.70), "tsg_terrazzo": (0.72, 0.70, 0.66),
+    "tsg_legno": (0.42, 0.26, 0.17), "tsg_piastra": (0.93, 0.93, 0.92), "tsg_lapide": (0.62, 0.52, 0.40)})
+kit.TILE.update({"tsg_bianco": 6.0, "tsg_piazza": 5.0, "tsg_terrazzo": 6.0, "tsg_nero": 2.2, "tsg_piastra": 2.2})
+
+
+def torresangiovanni_faro():
+    """Faro di Torre San Giovanni (Ugento): torre costiera ottagonale a scarpa, a scacchi bianchi e neri verso il mare,
+    con la casa e la torretta del faro sul terrazzo. Pianta da OpenStreetMap, forme dalle foto, altezze stimate."""
+    B, N, BU, FE, VE, RO = "tsg_bianco", "tsg_nero", "tsg_buio", "tsg_ferro", "tsg_verde", "tsg_rosso"
+    PI = "tsg_piastra"
+    sol = _collisioni_inizio()
+    ZK, ZB, ZT, ZP = 5.2, 9.6, 10.0, 10.9              # cordone, beccatelli, terrazzo, cima del parapetto
+    RS = 6.75                                          # raggio del fusto sopra la scarpa
+    QS = 2.2                                           # altezza di uno scacco
+
+    def ott(r):
+        return [(TSG_C[0] + r * math.cos(math.radians(TSG_A0 + 45 * k)), TSG_C[1] + r * math.sin(math.radians(TSG_A0 + 45 * k)))
+                for k in range(8)]
+    MARE = (5, 6, 7)                                   # lati a scacchi (più l'ultima colonna del lato 4, che gira lo spigolo)
+
+    def scacco(i, c, r):                               # colore del riquadro: tre colonne per lato, alternate di seguito
+        if i in MARE or (i == 4 and c == 2):           # anche girando gli spigoli (dalla foto ravvicinata dal mare)
+            return N if (3 * i + c + r) % 2 == 1 else PI
+        return None
+
+    # 1. Torre: scarpa, cordone, fusto, beccatelli con una caditoia per lato, parapetto e ringhiera
+    sol(True)
+    b0, b1 = ott(TSG_R), ott(RS)
+    kit.add(B, [(x, y, 0.0) for x, y in b0] + [(x, y, ZK) for x, y in b1], [[i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i] for i in range(8)])
+    _tappo(B, b1, [], ZK, ZT)
+    sol(False)
+    _tappo(B, ott(TSG_R + 0.3), [ott(TSG_R - 0.1)], 0.0, 0.28)                 # cordolo al piede
+    _tappo("tsg_terrazzo", b1, [], ZT, ZT + 0.05)
+    _tappo(B, poly_offset(b1, 0.36), [poly_offset(b1, -0.3)], ZT, ZP)
+    _tappo(B, poly_offset(b1, 0.36), [b1], ZB + 0.25, ZT)
+    for i in range(8):
+        h = kit.set_frame(b1[i], b1[(i + 1) % 8])
+        tube(B, (-h - 0.08, ZK, 0.02), (h + 0.08, ZK, 0.02), 0.16, seg=6)                  # cordone
+        for k in range(9):                             # beccatelli: tre per colonna, del colore della terza fila
+            x = -h + 2 * h * (k + 0.5) / 9
+            if abs(x) < 0.5:
+                continue
+            c = scacco(i, k // 3, 2) or B
+            box(c, x - 0.14, x + 0.14, ZB - 0.35, ZB + 0.25, 0.0, 0.36)
+            box(c, x - 0.14, x + 0.14, ZB - 0.6, ZB - 0.35, 0.0, 0.2)
+        cm = N if scacco(i, 1, 2) == N else B          # la caditoia sta nella colonna di mezzo e ne prende il colore
+        box(cm, -0.6, 0.6, ZB - 0.1, ZP + 0.2, 0.3, 0.9)                                   # caditoia
+        box(cm, -0.68, 0.68, ZP + 0.2, ZP + 0.3, 0.25, 0.97)
+        box(cm, -0.6, 0.6, ZP + 0.3, ZP + 0.38, 0.3, 0.9)
+        box(cm, -0.68, 0.68, ZB - 0.1, ZB, 0.3, 0.95)
+        box(BU, -0.36, 0.36, ZT + 0.2, ZT + 0.8, 0.9, 0.91)                                # nicchia con il fondo inclinato
+        kit.add(B, [kit.P(-0.36, ZT + 0.2, 0.98), kit.P(0.36, ZT + 0.2, 0.98), kit.P(0.36, ZT + 0.55, 0.905), kit.P(-0.36, ZT + 0.55, 0.905)],
+                [[0, 1, 2, 3]])
+        box(B, -0.44, 0.44, ZT + 0.12, ZT + 0.2, 0.9, 1.0)
+        for sg in (-1, 1):                             # mensole a tre gradini sotto la caditoia
+            for g in range(3):
+                box(cm, sg * 0.45 - 0.13, sg * 0.45 + 0.13, ZB - 0.1 - 0.3 * (g + 1), ZB - 0.1 - 0.3 * g, 0.0, 0.75 - 0.22 * g)
+        he = h + 0.36 * math.tan(math.radians(22.5))
+        for c in range(3):                             # scacchi: due file sul fusto, la terza è la fascia dei beccatelli col parapetto
+            xa, xb = -h + 2 * h * c / 3, -h + 2 * h * (c + 1) / 3
+            for r in range(2):
+                if scacco(i, c, r):
+                    box(scacco(i, c, r), xa, xb, ZK + 0.2 + QS * r, ZK + 0.2 + QS * (r + 1), 0.0, 0.025)
+            if scacco(i, c, 2):
+                box(scacco(i, c, 2), xa, xb, ZK + 0.2 + 2 * QS, ZB + 0.25, 0.0, 0.025)
+                box(scacco(i, c, 2), -he if c == 0 else xa, he if c == 2 else xb, ZB + 0.25, ZP, 0.36, 0.385)
+        if i in MARE:
+            if i in (5, 7):                            # pluviale nero dal terrazzo al piede (dalla foto)
+                tube(N, (0.0, ZB - 1.0, 0.1), (0.0, ZK + 0.1, 0.1), 0.07, seg=6)
+                tube(B, (0.0, ZK + 0.1, 0.12), (0.0, 0.4, 0.62), 0.07, seg=6)
+                tube(N, (0.0, ZB - 1.0, 0.1), (0.0, ZB - 0.75, 0.1), 0.1, seg=6)
+            if i == 6:                                 # lapide di pietra sotto il cordone che le gira sopra ad arco (senza scritta)
+                box("tsg_lapide", -0.55, 0.55, 3.75, 4.95, 0.0, 0.2)
+                box(B, -0.62, 0.62, 3.65, 3.75, 0.0, 0.26)
+                arco = [(-0.85, ZK), (-0.7, ZK + 0.12), (-0.45, ZK + 0.27), (0.0, ZK + 0.34), (0.45, ZK + 0.27), (0.7, ZK + 0.12), (0.85, ZK)]
+                for (xa, za), (xb, zb) in zip(arco, arco[1:]):
+                    tube(B, (xa, za, 0.04), (xb, zb, 0.04), 0.16, seg=6)
+                    box(B, min(xa, xb), max(xa, xb), ZK, max(za, zb), 0.0, 0.03)
+        else:                                          # lati verso terra: finestrella con lo scuro, pluviale
+            if i in (0, 2, 3):
+                box(BU, -0.35, 0.35, 6.3, 7.4, -0.05, 0.02)
+                box(B, -0.33, 0.33, 6.32, 7.38, 0.02, 0.05)
+                box(B, -0.5, 0.5, 6.18, 6.3, 0.0, 0.12)
+            tube(B, (h - 0.5, ZK + 0.1, 0.1), (h - 0.5, ZB - 0.6, 0.1), 0.06, seg=6)
+            tube(B, (h - 0.5, ZK + 0.1, 0.12), (h - 0.5, 0.4, 0.62), 0.06, seg=6)
+            for z in (6.4, 8.2):
+                box(B, h - 0.6, h - 0.4, z, z + 0.06, 0.0, 0.18)
+        hp = h + 0.36 * math.tan(math.radians(22.5))
+        for z in (ZP + 0.5, ZP + 1.0):                 # ringhiera di ferro sul parapetto
+            tube(FE, (-hp, z, 0.2), (hp, z, 0.2), 0.02, seg=4)
+        for k in range(13):
+            x = -hp + 2 * hp * k / 12
+            tube(FE, (x, ZP, 0.2), (x, ZP + 1.0, 0.2), 0.014, seg=4)
+        if i == 1:                                     # porta al piede, sul lato verso il paese (posizione plausibile)
+            box(B, -0.9, 0.9, 0.0, 2.6, 0.0, 0.55 * 1.0 + 0.3)
+            box("tsg_legno", -0.55, 0.55, 0.0, 2.1, 0.85, 0.88)
+            box(BU, -0.55, 0.55, 2.1, 2.3, 0.85, 0.87)
+
+    # 2. Sul terrazzo: torretta quadrata a filo del lato 6 e casa del faro dietro, verso terra (dalla foto dal mare)
+    t = math.radians(TSG_A0 + 22.5)
+    kit.frame[:] = [TSG_C[0], TSG_C[1], math.cos(t), math.sin(t), math.sin(t), -math.cos(t)]      # +d guarda il lato 6
+    ZC, ZF = ZT + 2 * QS, 22.6
+    TX0, TX1, TD0, TD1 = -3.0, 0.4, 1.6, 5.0           # torretta
+    HX0, HX1, HD0, HD1 = -3.4, 3.6, -4.6, 1.6          # casa
+    sol(True)
+    box(B, HX0, HX1, ZT, ZC, HD0, HD1)
+    box(B, TX0, TX1, ZT, ZF, TD0, TD1)
+    sol(False)
+    box(B, HX0 - 0.1, HX1 + 0.1, ZC, ZC + 0.35, HD0 - 0.1, HD1 + 0.1)          # parapetto del tetto della casa
+    box("tsg_terrazzo", HX0, HX1, ZC + 0.35, ZC + 0.37, HD0, HD1)
+    box(B, 2.6, 3.2, ZC, ZC + 1.5, -3.8, -3.2)         # comignolo
+    box(B, 2.5, 3.3, ZC + 1.5, ZC + 1.62, -3.9, -3.1)
+    for r in range(3):                                 # scacchi della torretta: tre file, due colonne per lato
+        for c in range(2):
+            m = N if (r + c) % 2 == 0 else PI
+            box(m, TX0 + 1.7 * c, TX0 + 1.7 * (c + 1), ZT + QS * r, ZT + QS * (r + 1), TD1, TD1 + 0.025)
+            box(m, TX0 - 0.025, TX0, ZT + QS * r, ZT + QS * (r + 1), TD0 + 1.7 * c, TD0 + 1.7 * (c + 1))
+    lc = (HD1 - HD0) / 3
+    for r in range(2):                                 # scacchi della casa: due file, tre colonne, sul lato verso il mare
+        for c in range(3):
+            box(N if (r + c) % 2 == 1 else PI, HX0 - 0.025, HX0, ZT + QS * r, ZT + QS * (r + 1), HD0 + lc * c, HD0 + lc * (c + 1))
+
+    def fin_d(x, z, w, hh):                            # finestra della torretta: telaio bianco, vetro, traversa
+        box(B, x - w / 2 - 0.1, x + w / 2 + 0.1, z - 0.1, z + hh + 0.1, TD1, TD1 + 0.07)
+        box(BU, x - w / 2, x + w / 2, z, z + hh, TD1 + 0.07, TD1 + 0.08)
+        box("tsg_vetro", x - w / 2 + 0.05, x + w / 2 - 0.05, z + 0.05, z + hh - 0.05, TD1 + 0.08, TD1 + 0.085)
+        box(B, x - 0.025, x + 0.025, z, z + hh, TD1 + 0.08, TD1 + 0.1)
+        box(B, x - w / 2 - 0.16, x + w / 2 + 0.16, z - 0.18, z - 0.1, TD1, TD1 + 0.14)
+    fin_d(-0.9, 20.3, 0.8, 0.8)
+    fin_d(-0.9, 17.5, 0.8, 0.8)
+    fin_d(-2.15, 12.5, 0.7, 1.6)
+    box(B, TX0 - 0.09, TX0 - 0.02, 12.9, 13.9, 2.9, 3.7)                        # finestrella sul fianco
+    box(BU, TX0 - 0.1, TX0 - 0.09, 13.0, 13.8, 3.0, 3.6)
+    box("tsg_legno", HX0 - 0.06, HX0 - 0.02, ZT + 0.05, ZT + 2.05, -1.5, -0.6)  # porta della casa sul terrazzo (plausibile)
+    # lampione nero a braccio sullo spigolo della casa, palo con gli strumenti, antenna, asta della bandiera
+    tube(FE, (HX1, ZC - 0.5, HD0), (HX1 + 0.8, ZC - 0.4, HD0 - 0.7), 0.035, seg=5)
+    box(FE, HX1 + 0.6, HX1 + 1.1, ZC - 0.48, ZC - 0.36, HD0 - 1.0, HD0 - 0.55)
+    tube(FE, (2.2, ZT, 3.0), (2.2, ZT + 3.4, 3.0), 0.03, seg=5)
+    box(B, 2.08, 2.32, ZT + 2.7, ZT + 3.1, 2.9, 3.1)
+    tube(FE, (1.9, ZT + 3.3, 3.0), (2.5, ZT + 3.3, 3.0), 0.015, seg=4)
+    tube(FE, (3.0, ZC + 0.35, 0.8), (3.0, ZC + 2.4, 0.8), 0.02, seg=4)
+    for z in (ZC + 1.9, ZC + 2.2):
+        tube(FE, (2.6, z, 0.8), (3.4, z, 0.8), 0.012, seg=4)
+    tube(FE, (1.0, ZC + 0.35, -3.0), (1.0, ZC + 3.4, -3.0), 0.03, seg=4)        # asta (senza bandiera)
+    # finestre della casa verso terra con gli scuri verdi (plausibili)
+    for x in (-1.6, 1.6):
+        box(BU, x - 0.45, x + 0.45, 11.3, 12.8, HD0 - 0.03, HD0 + 0.03)
+        box(VE, x - 0.45, x + 0.45, 11.3, 12.8, HD0 - 0.06, HD0 - 0.03)
+        box(B, x - 0.6, x + 0.6, 11.18, 11.3, HD0 - 0.14, HD0)
+    for d in (-3.0, -0.4):
+        box(BU, HX1 - 0.03, HX1 + 0.03, 11.3, 12.8, d - 0.45, d + 0.45)
+        box(VE, HX1 + 0.03, HX1 + 0.06, 11.3, 12.8, d - 0.45, d + 0.45)
+        box(B, HX1, HX1 + 0.14, 11.18, 11.3, d - 0.6, d + 0.6)
+    # cima della torretta: cornice, parapetto basso, lanterna nera con la fascia rossa
+    box(B, TX0 - 0.1, TX1 + 0.1, ZF, ZF + 0.15, TD0 - 0.1, TD1 + 0.1)
+    for x0, x1, d0, d1 in ((TX0 - 0.1, TX1 + 0.1, TD0 - 0.1, TD0 + 0.08), (TX0 - 0.1, TX1 + 0.1, TD1 - 0.08, TD1 + 0.1),
+                           (TX0 - 0.1, TX0 + 0.08, TD0 + 0.08, TD1 - 0.08), (TX1 - 0.08, TX1 + 0.1, TD0 + 0.08, TD1 - 0.08)):
+        box(B, x0, x1, ZF + 0.15, ZF + 0.4, d0, d1)
+    LX, LD = (TX0 + TX1) / 2, (TD0 + TD1) / 2
+    kit.cyl(N, LX, LD, ZF + 0.15, ZF + 0.55, 0.62, seg=12)
+    kit.cyl(RO, LX, LD, ZF + 0.55, ZF + 0.75, 0.64, seg=12)
+    kit.cyl("tsg_vetro", LX, LD, ZF + 0.75, ZF + 1.15, 0.5, seg=12)
+    lathe(N, LX, LD, ZF + 1.15, [(0.0, 0.66), (0.06, 0.66), (0.2, 0.5), (0.34, 0.25), (0.42, 0.06), (0.6, 0.04), (0.62, 0.0)], seg=12)
+    tube(FE, (TX1 - 0.3, ZF + 0.15, TD0 + 0.3), (TX1 - 0.3, ZF + 3.0, TD0 + 0.3), 0.02, seg=4)        # antenna
+
+    # 3. Corpo basso bianco a nord (pianta vera, altezza stimata) e lastricato intorno (generico)
+    kit.frame[:] = [0.0, 0.0, 1.0, 0.0, 0.0, -1.0]
+    sol(True)
+    _tappo(B, [(-0.8, 3.0), (-0.3, 6.7), (4.3, 5.3), (3.8, 2.0)], [], 0.0, 3.2)
+    sol(False)
+    _tappo("tsg_piazza", ott(TSG_R + 5.0), [], 0.0, 0.04)
+    rec = ott(TSG_R + 2.6)
+    for i in (4, 5, 6, 7):                             # recinzione leggera di pali e fili verso il mare (dalla foto)
+        h = kit.set_frame(rec[i], rec[(i + 1) % 8])
+        for k in range(5):
+            x = -h + 2 * h * k / 4
+            tube(B, (x, 0.0, 0.0), (x, 1.5, 0.0), 0.03, seg=4)
+        for z in (0.25, 0.6, 0.95, 1.3, 1.48):
+            tube(FE, (-h, z, 0.0), (h, z, 0.0), 0.008, seg=3)
+    kit.frame[:] = [0.0, 0.0, 1.0, 0.0, 0.0, -1.0]
+
+    ob = kit.build("torresangiovanni_faro")
+    _collisioni_fine("torresangiovanni_faro_collisioni")
+    _posa_arredi()
+    immagini = _pietre_texture("torresangiovanni_faro_", 1565, {
+        "tsg_bianco": ("rumore", 256, 0.025, 0.004), "tsg_nero": ("conci", 128, 10, 10, 0.05, 1.9, 0.0),
+        "tsg_piastra": ("conci", 128, 10, 10, 0.0, 0.94, 0.0), "tsg_piazza": ("conci", 256, 8, 4, 0.03, 0.9, 0.04),
+        "tsg_terrazzo": ("conci", 128, 6, 3, 0.03, 0.93, 0.07)})
+    for nome, img in immagini.items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
 
 # ---- Nardò, Fontana del Toro -----------------------------------------------------------
 # Origine: mezzo del muro di San Domenico contro cui sta la fontana (paese 34.85, 297.75), a terra; il muro è lungo
@@ -8566,6 +8764,7 @@ def leuca_basilica():
 
 
 WHAT = {
+    "torresangiovanni_faro": torresangiovanni_faro,
     "portocesareo_torre": portocesareo_torre,
     "tricase_palazzo_gallone": tricase_palazzo_gallone,
     "lecce_celestini": lecce_celestini,

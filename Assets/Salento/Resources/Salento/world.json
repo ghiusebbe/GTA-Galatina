@@ -1388,6 +1388,7 @@
     { "id": "leuca_faro",               "name": "Faro di Leuca",                         "town": "leuca",     "lat": 39.79590, "lon": 18.36841, "landmark": "faro",     "clearRadius": 14 },
     { "id": "leuca_basilica",           "name": "Basilica di Santa Maria de Finibus Terrae", "town": "leuca",  "lat": 39.796559, "lon": 18.368720, "landmark": "chiesa",   "clearRadius": 0, "heading": 90 },
     { "id": "leuca_porto",              "name": "Porto di Leuca",                        "town": "leuca",     "lat": 39.79681, "lon": 18.36160, "landmark": "porto",    "clearRadius": 12 },
+    { "id": "torresangiovanni_faro",    "name": "Faro di Torre San Giovanni",            "town": "torresangiovanni", "lat": 39.886444, "lon": 18.113825, "landmark": "", "clearRadius": 0, "clearArea": "6.9,-3.0;4.3,2.5;-1.5,4.6;-7.0,2.0;-9.1,-3.8;-6.5,-9.3;-0.7,-11.4;4.8,-8.8", "heading": 0 },
     { "id": "portocesareo_torre",       "name": "Torre Cesarea",                         "town": "portocesareo", "lat": 40.256935, "lon": 17.891833, "landmark": "", "clearRadius": 0, "clearArea": "12.2,3.7;4.0,-11.9;-1.6,-9.0;-3.7,-13.0;-5.8,-11.9;-7.1,-14.2;-16.2,-9.5;-14.0,-5.3;-12.2,-3.7;-3.9,12.1", "heading": 0, "arredi": "palma_2:13.6,-9.8,1.00;palma_2:19.1,-2.5,0.85;palma_2:19.7,5.1,0.90;palma_2:11.8,-19.6,0.80" },
     { "id": "portocesareo_spiaggia",    "name": "Spiaggia di Porto Cesareo",             "town": "portocesareo", "lat": 40.25977, "lon": 17.89482, "landmark": "porto", "clearRadius": 12 }
   ]
