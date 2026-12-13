@@ -179,7 +179,7 @@
     },
     {
       "type": "timer",
-      "seconds": 25
+      "seconds": 15
     },
     {
       "type": "goto",
