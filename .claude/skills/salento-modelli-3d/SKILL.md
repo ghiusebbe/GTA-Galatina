@@ -128,6 +128,10 @@ B5=<scratchpad>/tools/blender-5.3.0-windows-x64/blender.exe   # Blender 5.3 port
 
 - Monumenti reali: cerca foto su **Wikimedia Commons** (`commons.wikimedia.org/w/api.php`), scarica nello scratchpad, misura in proporzione alla sagoma OSM. Le foto restano nello scratchpad come riferimento: non vanno incollate sul modello né salvate nel progetto.
 
+## Elenco dei modelli fatti e da fare
+
+- `Docs/Salento/MODELLI_ELENCO.md` tiene il conto: leggilo prima di scegliere un modello nuovo (c'è anche cosa è in lavorazione in altre PR) e aggiornalo nello stesso commit ogni volta che fai, rifai o togli un modello.
+
 ## Controllo visivo obbligatorio prima di dire "fatto"
 
 - **Render EEVEE con sole e ombre**: sempre **vista d'insieme + primo piano ravvicinato** (sui volti e dettagli sartoriali per i personaggi; su facciata, ingressi e arredi per gli edifici).

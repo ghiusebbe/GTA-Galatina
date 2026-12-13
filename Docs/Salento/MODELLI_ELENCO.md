@@ -1,0 +1,80 @@
+# Elenco dei modelli dei luoghi: fatti e da fare
+
+Questo file tiene il conto dei modelli 3D dei luoghi (monumenti, piazze, edifici della storia).
+**Va aggiornato ogni volta che si fa, si rifà o si toglie un modello**: sposta la riga da "Da fare" a "Fatti"
+e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`.
+
+Stato dei modelli fatti:
+
+- **in gioco**: c'è il prefab o l'FBX in `Assets/Salento/Resources/Salento/Landmarks/`, il gioco lo usa già.
+- **da importare**: c'è solo l'FBX in `Assets/Salento/Modelli/`. In Unity va lanciato
+  **Salento → Crea prefab dei monumenti dai modelli**, poi va rifatto `python3 Tools/genera_rilievo.py`.
+  Nessuno di questi è stato ancora visto in gioco.
+
+## Fatti
+
+| Paese | Luogo | id | Stato | Note |
+|---|---|---|---|---|
+| Galatina | Basilica di Santa Caterina d'Alessandria | `galatina_santa_caterina` | in gioco | con interno; facciata da foto (vecchia regola) |
+| Galatina | Chiesa Madre dei SS. Pietro e Paolo | `galatina_chiesa_madre` | in gioco | |
+| Galatina | Cappella di San Paolo | `galatina_cappella` | in gioco | |
+| Galatina | Piazza San Pietro | `galatina_piazza` | in gioco | |
+| Galatina | Lampada senza luce (la Pupa) | `galatina_pupa` | in gioco | |
+| Galatina | Piazza Fortunato Cesari (villetta) | `galatina_villa` | in gioco | |
+| Galatina | Stazione | `galatina_stazione` | in gioco | |
+| Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | |
+| Galatina | Pasticceria De Paolis (fittizia) | `galatina_pasticceria` | in gioco | |
+| Galatina | Casa di nonna Tetta | `galatina_casa_nonna` | in gioco | |
+| Campagna | Masseria Li Ragni (fittizia) | `masseria_li_ragni` | in gioco | |
+| Soleto | Guglia di Raimondello | `soleto_guglia` | in gioco | |
+| Corigliano d'Otranto | Castello de' Monti | `corigliano_castello` | in gioco | |
+| Melpignano | Convento degli Agostiniani | `melpignano_convento` | in gioco | |
+| Copertino | Castello | `copertino_castello` | in gioco | |
+| Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | |
+| Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
+| Lecce | Piazza Sant'Oronzo | `lecce_santoronzo` | in gioco | |
+| Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
+| Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | |
+| Castro | Castello Aragonese | `castro_castello` | da importare | dicembre 2026 |
+| Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | da importare | dicembre 2026 |
+| Castro | Torre Capanne e mura | `castro_torrione` | da importare | dicembre 2026; vasi con gazanie CC0 |
+| Castro | Porto vecchio e depositi dei pescatori | `castro_porto_vecchio` | da importare | dicembre 2026 |
+| Castro | Grotta Zinzulusa | `castro_zinzulusa` | da importare | dicembre 2026 |
+| Gallipoli | Castello Angioino e Rivellino | `gallipoli_castello` | da importare | dicembre 2026; 14.713 triangoli, quasi al tetto |
+| Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | da importare | dicembre 2026; rilievi modellati, lato nord liscio |
+| Nardò | Piazza Salandra, Guglia dell'Immacolata | `nardo_piazza` | da importare | dicembre 2026; 12.052 triangoli |
+| Nardò | Fontana del Toro | `nardo_fontana_toro` | da importare | dicembre 2026; colori stimati da foto in bianco e nero |
+
+## In lavorazione altrove (non farli qui)
+
+| Paese | Luogo | Dove |
+|---|---|---|
+| Torre San Giovanni | Faro a scacchi | in un'altra PR dell'utente (dicembre 2026): qui è stato tolto |
+
+## Da fare
+
+Idee, in ordine sparso: sono proposte, non decisioni. I paesi segnati "nessun modello" oggi hanno solo
+edifici generici.
+
+| Paese | Luogo proposto | Note |
+|---|---|---|
+| Nardò | Sedile e Chiesa di San Trifone (Piazza Salandra) | completano la piazza attorno alla guglia |
+| Nardò | Chiesa di San Domenico | la Fontana del Toro è appoggiata al suo muro |
+| Gallipoli | Cattedrale di Sant'Agata | facciata barocca molto intagliata |
+| Gallipoli | Ponte seicentesco e mercato del pesce | accanto al castello e alla Fontana Greca |
+| Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
+| Otranto | Cattedrale | |
+| Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
+| Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
+| Santa Maria di Leuca | Basilica De Finibus Terrae, colonna e cascata | accanto al faro |
+| Maglie | Piazza Aldo Moro con il monumento | nessun modello |
+| Galatone | Santuario del Crocifisso | nessun modello |
+| Tricase | Castello dei Principi Gallone | nessun modello |
+| Casarano | Chiesa di Santa Maria della Croce (Casaranello) | nessun modello |
+| Ugento | Castello | nessun modello |
+| Noha | Torre dell'orologio e Casiceddhre | nessun modello |
+| Cutrofiano | da scegliere | nessun modello |
+| Sogliano Cavour | da scegliere | nessun modello |
+| Corsano | da scegliere | nessun modello |
+| Porto Cesareo | Torre Cesarea | nessun modello; controllare prima che non sia nell'altra PR |
+| San Cataldo | Faro e molo di Adriano | nessun modello; controllare prima che non sia nell'altra PR |

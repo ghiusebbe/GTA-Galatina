@@ -3816,20 +3816,45 @@ kit.TILE.update({"nft_muro": 4.0, "nft_bianco": 5.0, "nft_pietra": 1.8, "nft_fre
 
 
 def _nft_toro(x, z, d, k=1.0, mat="nft_fregio"):
-    """toro in piedi di profilo, muso verso sinistra di chi guarda (x positivo)."""
-    t = kit.tube
-    t(mat, (x - 0.44 * k, z + 0.52 * k, d), (x + 0.30 * k, z + 0.55 * k, d), 0.235 * k, 0.265 * k)           # corpo
-    t(mat, (x + 0.26 * k, z + 0.58 * k, d), (x + 0.50 * k, z + 0.72 * k, d), 0.25 * k, 0.16 * k)             # collo e garrese
-    t(mat, (x + 0.48 * k, z + 0.70 * k, d), (x + 0.70 * k, z + 0.58 * k, d), 0.145 * k, 0.085 * k)           # testa
+    """toro in piedi di profilo su uno zoccolo, muso verso sinistra di chi guarda (x positivo)."""
+    t = lambda a, b, r0, r1, seg=10: kit.tube(mat, (x + a[0] * k, z + a[1] * k, d + a[2] * k), (x + b[0] * k, z + b[1] * k, d + b[2] * k),
+                                              r0 * k, r1 * k, seg=seg)
+    box(mat, x - 0.62 * k, x + 0.62 * k, z, z + 0.06 * k, d - 0.26 * k, d + 0.26 * k)   # zoccolo
+    z += 0.06 * k
+    t((-0.50, 0.56, 0), (-0.22, 0.55, 0), 0.20, 0.25)      # groppa
+    t((-0.22, 0.55, 0), (0.16, 0.55, 0), 0.25, 0.27)       # ventre
+    t((0.16, 0.55, 0), (0.36, 0.60, 0), 0.27, 0.24)        # petto
+    kit.ball(mat, x + 0.24 * k, z + 0.80 * k, d, 0.15 * k, seg=8)                       # gobba del garrese
+    t((0.32, 0.64, 0), (0.52, 0.74, 0), 0.22, 0.15)        # collo
+    t((0.34, 0.44, 0), (0.50, 0.58, 0), 0.07, 0.10, 6)     # giogaia
+    t((0.50, 0.76, 0), (0.62, 0.68, 0), 0.14, 0.12)        # testa
+    t((0.62, 0.68, 0), (0.76, 0.56, 0), 0.12, 0.075)       # muso
     for s in (-1, 1):
-        t(mat, (x + 0.50 * k, z + 0.78 * k, d + s * 0.08 * k), (x + 0.60 * k, z + 0.95 * k, d + s * 0.20 * k), 0.034 * k, 0.010 * k, seg=5)
-        for xx in (-0.36, 0.24):                                                                             # zampe
-            t(mat, (x + xx * k, z + 0.40 * k, d + s * 0.12 * k), (x + xx * k, z, d + s * 0.12 * k), 0.085 * k, 0.055 * k, seg=6)
-    t(mat, (x - 0.46 * k, z + 0.62 * k, d), (x - 0.56 * k, z + 0.22 * k, d), 0.028 * k, 0.018 * k, seg=5)    # coda
+        t((0.52, 0.82, s * 0.09), (0.56, 0.93, s * 0.19), 0.035, 0.026, 5)             # corna, in due tratti
+        t((0.56, 0.93, s * 0.19), (0.64, 1.03, s * 0.17), 0.026, 0.008, 5)
+        t((0.48, 0.80, s * 0.11), (0.44, 0.78, s * 0.21), 0.035, 0.012, 5)             # orecchie
+        for xx, piega in ((-0.40, -0.03), (0.26, 0.03)):   # zampe con ginocchio e zoccolo
+            t((xx, 0.44, s * 0.13), (xx + piega, 0.22, s * 0.13), 0.085, 0.052, 6)
+            t((xx + piega, 0.22, s * 0.13), (xx, 0.05, s * 0.13), 0.052, 0.045, 6)
+            t((xx, 0.05, s * 0.13), (xx + 0.02, 0.0, s * 0.13), 0.060, 0.065, 6)
+    t((-0.52, 0.68, 0), (-0.62, 0.40, 0), 0.028, 0.018, 5)                              # coda col fiocco
+    t((-0.62, 0.40, 0), (-0.63, 0.22, 0), 0.030, 0.045, 5)
+
+
+def _nft_rosone(x, z, d, r, mat="nft_fregio"):
+    """rosone: anello, otto petali e bottone."""
+    kit.tube(mat, (x, z, d), (x, z, d + 0.04), r, r, seg=14)
+    kit.tube("nft_muro", (x, z, d + 0.04), (x, z, d + 0.05), r * 0.78, r * 0.78, seg=12)
+    for m in range(8):
+        a = 2 * math.pi * m / 8
+        kit.prism(mat, [(x + 0.16 * r * math.cos(a + 1.57), z + 0.16 * r * math.sin(a + 1.57)),
+                        (x + 0.72 * r * math.cos(a), z + 0.72 * r * math.sin(a)),
+                        (x + 0.16 * r * math.cos(a - 1.57), z + 0.16 * r * math.sin(a - 1.57))], d + 0.05, d + 0.08)
+    kit.ball(mat, x, z, d + 0.07, r * 0.20, seg=6)
 
 
 def nardo_fontana_toro():
-    M, W, P_, F, BU = "nft_muro", "nft_bianco", "nft_pietra", "nft_fregio", "nft_buio"
+    M, W, P_, F, BU, AQ = "nft_muro", "nft_bianco", "nft_pietra", "nft_fregio", "nft_buio", "nft_acqua"
     kit.frame[:] = [0, 0, -1, 0, 0, -1]                    # x locale = sinistra di chi guarda, d = verso la piazza
     sol = _collisioni_inizio()
     L, HP, HC, RA, ZA = 4.55, 6.10, 7.20, 3.10, 2.50
@@ -3838,65 +3863,106 @@ def nardo_fontana_toro():
     box(W, -RA - 0.05, RA + 0.05, 0.0, ZA + RA + 0.05, -0.25, 0.02)                   # fondo bianco dell'arco
     box(M, -L, -RA, 0.0, ZA, -0.25, 0.12)
     box(M, RA, L, 0.0, ZA, -0.25, 0.12)
-    _arco_muro(M, 0.0, ZA, RA, -L, L, HP, -0.25, 0.12, 14)
+    _arco_muro(M, 0.0, ZA, RA, -L, L, HP, -0.25, 0.12, 16)
     kit.prism(M, [(-L + 0.9, HP), (L - 0.9, HP), (0.0, HC)], -0.25, 0.12)             # timpano
     sol(False)
-    kit.arch_band(W, 0.0, ZA, RA + 0.10, RA + 0.10, 0.10, 0.12, 0.15, n=14)           # ghiera chiara dell'arco
+    kit.arch_band(W, 0.0, ZA, RA + 0.12, RA + 0.12, 0.12, 0.12, 0.16, n=16)           # ghiera chiara dell'arco
+    kit.arch_band(W, 0.0, ZA, RA + 0.22, RA + 0.22, 0.04, 0.12, 0.19, n=16)
+    kit.prism(F, [(-0.20, ZA + RA - 0.06), (0.20, ZA + RA - 0.06), (0.28, ZA + RA + 0.52), (-0.28, ZA + RA + 0.52)], 0.12, 0.24)   # chiave
     for s in (-1, 1):
         x0, x1 = sorted((s * L, s * (L - 0.9)))
         box(M, x0, x1, 0.0, HP, 0.12, 0.20)                # piedritti in aggetto
-        box(W, x0 - 0.04, x1 + 0.04, HP, HP + 0.10, -0.25, 0.24)
+        box(P_, x0 - 0.03, x1 + 0.03, 0.0, 0.55, 0.12, 0.25)                           # zoccolo di pietra
+        box(P_, x0 - 0.05, x1 + 0.05, 0.55, 0.63, 0.12, 0.27)
         box(M, x0 - 0.03, x1 + 0.03, 2.0, 2.3, 0.20, 0.25)                             # fascia del piedritto
-        kit.tube(F, (s * (L - 0.45), 1.45, 0.20), (s * (L - 0.45), 1.45, 0.24), 0.26, 0.26, seg=12)   # medaglione
-        kit.tube(M, (s * (L - 0.45), 1.45, 0.24), (s * (L - 0.45), 1.45, 0.26), 0.16, 0.16, seg=10)
+        box(M, x0 - 0.03, x1 + 0.03, HP - 0.42, HP - 0.30, 0.20, 0.25)                 # collarino
+        box(W, x0 - 0.04, x1 + 0.04, HP, HP + 0.10, -0.25, 0.24)
+        box(W, x0 - 0.07, x1 + 0.07, HP + 0.10, HP + 0.15, -0.25, 0.28)
+        _nft_rosone(s * (L - 0.45), 1.42, 0.20, 0.28)
         kit.prism(W, [(s * (L - 0.9), HP), (s * (L - 0.9), HP + 0.10), (0.0, HC + 0.10), (0.0, HC)], -0.25, 0.20)   # copertina del timpano
-    # 2. Basamento e vasca bassa con il gradino
+        kit.prism(W, [(s * (L - 0.9), HP + 0.10), (s * (L - 0.9), HP + 0.15), (0.0, HC + 0.15), (0.0, HC + 0.10)], -0.25, 0.24)
+        box(F, min(s * (RA + 0.30), s * (RA - 0.02)), max(s * (RA + 0.30), s * (RA - 0.02)), ZA - 0.14, ZA + 0.04, 0.12, 0.22)   # imposte dell'arco
+    # 2. Gradino, vasca bassa con i pannelli, banco
     sol(True)
-    box(P_, -2.85, 2.85, 0.0, 0.30, 0.02, 2.30)
-    box(P_, -2.60, 2.60, 0.30, 0.85, 0.02, 1.90)
-    box(P_, -2.30, 2.30, 0.85, 1.15, 0.02, 1.25)           # banco su cui poggiano edicola e nicchie
+    box(P_, -2.85, 2.85, 0.0, 0.26, 0.02, 2.30)
+    box(P_, -2.60, 2.60, 0.30, 0.80, 0.02, 1.90)
+    box(P_, -2.30, 2.30, 0.80, 1.15, 0.02, 1.25)           # banco su cui poggiano edicola e nicchie
     sol(False)
-    box("nft_acqua", -2.42, 2.42, 0.85, 0.87, 1.27, 1.75)  # acqua della vasca, davanti al banco
-    box(F, -2.64, 2.64, 0.78, 0.92, 1.78, 1.94)            # orlo
-    # 3. Edicola centrale: corpo ad arco, nicchia scura, fregio, medaglione, mensola e toro
-    box(P_, -1.33, 1.33, 1.15, 3.55, 0.02, 0.30)
-    kit.half_disc(P_, 0.0, 3.55, 1.33, 0.02, 0.30, seg=14)
+    box(F, -2.90, 2.90, 0.26, 0.31, 0.02, 2.35)            # toro del gradino
+    box(F, -2.66, 2.66, 0.80, 0.92, 1.76, 1.96)            # orlo modanato della vasca
+    box(F, -2.63, 2.63, 0.74, 0.815, 0.02, 1.93)
+    for s in (-1, 1):
+        box(F, min(s * 2.66, s * 2.46), max(s * 2.66, s * 2.46), 0.80, 0.92, 1.25, 1.76)
+        box(P_, min(s * 2.70, s * 2.42), max(s * 2.70, s * 2.42), 0.30, 1.02, 1.70, 1.98)   # pilastrino d'angolo
+        kit.ball(F, s * 2.56, 1.14, 1.84, 0.13, seg=8)
+        box(F, min(s * 2.60, s * 2.63), max(s * 2.60, s * 2.63), 0.38, 0.70, 0.30, 1.50)   # specchiatura sul fianco
+    for c in (-1.62, 0.0, 1.62):                           # tre specchiature sul fronte della vasca
+        box(F, c - 0.70, c + 0.70, 0.36, 0.70, 1.90, 1.93)
+        box(P_, c - 0.62, c + 0.62, 0.42, 0.64, 1.93, 1.94)
+        kit.prism(F, [(c - 0.16, 0.53), (c, 0.61), (c + 0.16, 0.53), (c, 0.45)], 1.94, 1.97)
+    box(AQ, -2.46, 2.46, 0.84, 0.87, 1.27, 1.76)           # acqua della vasca
+    box(F, -2.34, 2.34, 1.15, 1.21, 0.02, 1.29)            # cimasa del banco
+    # 3. Edicola centrale: corpo ad arco, nicchia scura, fregio, medaglione, volute, mensola e toro
+    box(P_, -1.33, 1.33, 1.21, 3.55, 0.02, 0.30)
+    kit.half_disc(P_, 0.0, 3.55, 1.33, 0.02, 0.30, seg=16)
     box(BU, -0.75, 0.75, 2.55, 3.05, 0.30, 0.31)           # nicchia
-    kit.half_disc(BU, 0.0, 3.05, 0.75, 0.30, 0.31, seg=12)
-    kit.arch_band(F, 0.0, 3.05, 0.93, 0.93, 0.16, 0.30, 0.36, n=12)                    # fregio attorno alla nicchia
+    kit.half_disc(BU, 0.0, 3.05, 0.75, 0.30, 0.31, seg=14)
+    kit.arch_band(F, 0.0, 3.05, 0.95, 0.95, 0.18, 0.30, 0.36, n=14)                    # fregio attorno alla nicchia
+    kit.arch_band(F, 0.0, 3.05, 0.79, 0.79, 0.04, 0.30, 0.39, n=14)
     for s in (-1, 1):
-        x0, x1 = sorted((s * 0.77, s * 0.93))
+        x0, x1 = sorted((s * 0.77, s * 0.95))
         box(F, x0, x1, 2.55, 3.05, 0.30, 0.36)
-        box(F, min(s * 1.05, s * 1.33), max(s * 1.05, s * 1.33), 1.15, 3.40, 0.30, 0.34)   # lesene dell'edicola
-    for m in range(9):                                     # borchie del fregio
-        a = math.pi * (m + 0.5) / 9
-        kit.ball(F, 0.85 * math.cos(a), 3.05 + 0.85 * math.sin(a), 0.36, 0.05, seg=4)
-    kit.tube(F, (0.0, 4.32, 0.30), (0.0, 4.32, 0.37), 0.34, 0.34, seg=14)              # medaglione in cima
-    kit.tube(P_, (0.0, 4.32, 0.37), (0.0, 4.32, 0.40), 0.22, 0.22, seg=12)
-    kit.arch_band(F, 0.0, 3.55, 1.33, 1.33, 0.10, 0.30, 0.35, n=14)                    # cornice dell'edicola
-    box(F, -0.90, 0.90, 2.45, 2.56, 0.30, 0.78)            # mensola del toro
-    _nft_toro(-0.02, 2.56, 0.54, k=0.92)
-    # 4. Tazza su piede, davanti all'edicola
-    kit.frame[:] = [0, 0, -1, 0, 0, -1]
-    lathe(P_, 0.0, 0.84, 1.15, [(0.0, 0.40), (0.10, 0.38), (0.18, 0.20), (0.52, 0.15), (0.66, 0.30), (0.92, 0.74),
-                                (1.08, 0.80), (1.10, 0.73)], seg=14)
-    lathe("nft_acqua", 0.0, 0.84, 2.20, [(0.0, 0.02), (0.0, 0.73)], seg=14)
-    kit.tube("ferro", (0.0, 2.50, 0.60), (0.0, 2.40, 0.90), 0.025, 0.02, seg=5)        # cannella sotto il toro
-    # 5. Nicchie laterali con il vaso e la cannella
+        x0, x1 = sorted((s * 1.05, s * 1.33))
+        box(F, x0, x1, 1.30, 3.40, 0.30, 0.34)             # lesene dell'edicola, con base e capitello
+        box(F, x0 - 0.03, x1 + 0.03, 1.21, 1.36, 0.30, 0.37)
+        box(F, x0 - 0.03, x1 + 0.03, 3.30, 3.46, 0.30, 0.37)
+    for m in range(11):                                    # borchie del fregio
+        a = math.pi * (m + 0.5) / 11
+        kit.ball(F, 0.87 * math.cos(a), 3.05 + 0.87 * math.sin(a), 0.36, 0.045, seg=4)
+    kit.prism(F, [(-0.13, 3.82), (0.13, 3.82), (0.17, 4.02), (-0.17, 4.02)], 0.36, 0.42)   # chiave della nicchia
+    _nft_rosone(0.0, 4.36, 0.30, 0.34)
+    kit.arch_band(F, 0.0, 3.55, 1.36, 1.36, 0.12, 0.30, 0.36, n=16)                    # cornice dell'edicola
+    lathe(F, 0.0, 0.18, 4.90, [(0.0, 0.16), (0.08, 0.10), (0.20, 0.17), (0.36, 0.08), (0.50, 0.03)], seg=8, squash=0.7)   # vaso in cima
+    box(F, -0.92, 0.92, 2.43, 2.50, 0.30, 0.74)            # mensola del toro, a due fasce
+    box(F, -0.98, 0.98, 2.50, 2.56, 0.30, 0.80)
+    _nft_toro(-0.04, 2.56, 0.54, k=0.84)
+    # 4. Tazza baccellata su piede, con lo zampillo e l'acqua che trabocca
+    lathe(P_, 0.0, 0.84, 1.21, [(0.0, 0.40), (0.07, 0.40), (0.12, 0.30), (0.20, 0.19), (0.34, 0.15), (0.40, 0.22),
+                                (0.46, 0.15), (0.60, 0.17)], seg=12)
+    lathe(P_, 0.0, 0.84, 1.81, [(0.0, 0.17), (0.10, 0.42), (0.26, 0.68), (0.36, 0.76), (0.40, 0.80), (0.45, 0.80),
+                                (0.45, 0.73), (0.40, 0.71)], seg=24, folds=(12, 0.09, 0.40))
+    cyl(AQ, 0.0, 0.84, 2.19, 2.235, 0.715, seg=16)
+    kit.tube("ferro", (0.0, 2.47, 0.62), (0.0, 2.44, 0.80), 0.025, 0.02, seg=5)        # cannella sotto il toro
+    kit.tube(AQ, (0.0, 2.44, 0.80), (0.0, 2.22, 0.86), 0.018, 0.022, seg=5)            # filo d'acqua
+    for s in (-1, 1):                                      # due fili che cadono dalla tazza nella vasca
+        kit.tube(AQ, (s * 0.30, 2.25, 1.60), (s * 0.31, 0.86, 1.66), 0.016, 0.024, seg=5)
+    # 5. Nicchie laterali con la conchiglia, il vaso con i manici, la cannella e la vaschetta
     for s in (-1, 1):
-        c = s * 1.78
-        box(P_, c - 0.46, c + 0.46, 1.15, 2.30, 0.02, 0.26)
-        kit.half_disc(P_, c, 2.30, 0.46, 0.02, 0.26, seg=10)
-        box(BU, c - 0.22, c + 0.22, 1.45, 2.25, 0.26, 0.27)
-        kit.half_disc(BU, c, 2.25, 0.22, 0.26, 0.27, seg=8)
-        kit.arch_band(F, c, 2.25, 0.30, 0.30, 0.07, 0.26, 0.30, n=8)
-        lathe(F, c, 0.33, 1.50, [(0.0, 0.07), (0.08, 0.05), (0.20, 0.12), (0.42, 0.13), (0.54, 0.06), (0.62, 0.09)], seg=8,
-              squash=0.6)
-        kit.tube("ferro", (c, 1.52, 0.33), (c, 1.44, 0.52), 0.02, 0.016, seg=5)
-        box(F, c - 0.50, c + 0.50, 1.15, 1.25, 0.26, 0.34)
-    # 6. Lampione e paracarri davanti
+        c = s * 1.90
+        box(P_, c - 0.46, c + 0.46, 1.21, 2.30, 0.02, 0.26)
+        kit.half_disc(P_, c, 2.30, 0.46, 0.02, 0.26, seg=12)
+        box(BU, c - 0.24, c + 0.24, 1.45, 2.25, 0.26, 0.27)
+        kit.half_disc(BU, c, 2.25, 0.24, 0.26, 0.27, seg=10)
+        kit.arch_band(F, c, 2.25, 0.32, 0.32, 0.07, 0.26, 0.30, n=10)
+        for q in (-1, 1):
+            box(F, c + q * 0.32 - 0.035, c + q * 0.32 + 0.035, 1.45, 2.25, 0.26, 0.30)
+        for m in range(5):                                 # costole della conchiglia
+            a = math.pi * (m + 0.5) / 5
+            kit.tube(F, (c, 2.26, 0.275), (c + 0.22 * math.cos(a), 2.26 + 0.22 * math.sin(a), 0.275), 0.012, 0.03, seg=4)
+        lathe(F, c, 0.34, 1.52, [(0.0, 0.07), (0.07, 0.05), (0.18, 0.12), (0.36, 0.135), (0.46, 0.07), (0.52, 0.055),
+                                 (0.58, 0.09)], seg=8, squash=0.6)
+        for q in (-1, 1):                                  # manici del vaso
+            kit.tube(F, (c + q * 0.07, 2.04, 0.34), (c + q * 0.17, 1.98, 0.34), 0.016, 0.016, seg=4)
+            kit.tube(F, (c + q * 0.17, 1.98, 0.34), (c + q * 0.13, 1.86, 0.34), 0.016, 0.016, seg=4)
+        kit.tube("ferro", (c, 1.56, 0.36), (c, 1.50, 0.54), 0.02, 0.016, seg=5)
+        kit.tube(AQ, (c, 1.50, 0.54), (c, 1.30, 0.58), 0.012, 0.016, seg=4)
+        lathe(P_, c, 0.56, 1.21, [(0.0, 0.10), (0.04, 0.20), (0.09, 0.24), (0.09, 0.20)], seg=10)   # vaschetta
+        box(F, c - 0.52, c + 0.52, 1.21, 1.31, 0.26, 0.33)
+        lathe(F, c, 0.16, 2.76, [(0.0, 0.10), (0.07, 0.06), (0.16, 0.11), (0.30, 0.03)], seg=6, squash=0.7)   # pigna sopra la nicchia
+    # 6. Paracarri davanti e griglia dello scolo
     for xx in (-3.6, 3.6):
         lathe(P_, xx, 3.1, 0.0, [(0.0, 0.17), (0.55, 0.14), (0.62, 0.17), (0.72, 0.10)], seg=8)
+    box(BU, -0.35, 0.35, 0.0, 0.012, 2.70, 3.05)
 
     ob = kit.build("nardo_fontana_toro")
     _collisioni_fine("nardo_fontana_toro_collisioni")
