@@ -72,9 +72,20 @@ namespace Salento.World
                 var go = Object.Instantiate(prefab, Rilievo.A(p), r * Quaternion.Euler(0, poi.modelYaw, 0), world.BuildParent);   // p è in piano
                 go.name = poi.name;
                 // senza collider si passerebbe attraverso i muri: uno per ogni pezzo del modello
+                // (prefab fatto a mano, senza collider: se il modello ha il pezzo "<id>_collider" fa da collisione lui e non si disegna)
                 if (go.GetComponentInChildren<Collider>() == null)
+                {
+                    bool haCollider = false;
                     foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                        if (mf.name.EndsWith("_collider")) haCollider = true;
+                    foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                    {
+                        if (haCollider && !mf.name.EndsWith("_collider")) continue;
                         mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                        var disegno = mf.GetComponent<Renderer>();
+                        if (haCollider && disegno != null) disegno.enabled = false;
+                    }
+                }
                 Arredi(poi, p, go.transform.rotation, solid, deco, m);
                 var rends = go.GetComponentsInChildren<Renderer>();
                 foreach (var rr in rends) rr.sharedMaterials = Opachi(rr.sharedMaterials);

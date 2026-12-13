@@ -51,3 +51,23 @@ Le texture `sc_*.jpg` sono opere derivate e restano sotto la licenza della foto 
 | [Visitazione. Galatina, Santa Caterina -FG.jpg](https://commons.wikimedia.org/wiki/File:Visitazione._Galatina%2C_Santa_Caterina_-FG.jpg) | Fabrizio Garrisi | CC0 |
 
 `sc_fregio.jpg`, `sc_fregio2.jpg`, `sc_conci.jpg` (materiali della facciata 3D): ritagli ripetuti a specchio da [Galatina - Santa Caterina d%27Alessandria - 01.jpg](https://commons.wikimedia.org/wiki/File:Galatina_-_Santa_Caterina_d%27Alessandria_-_01.jpg) (vedi licenza sulla pagina). Le misure della facciata vengono anche da [01- Santa Caterina d%27Alessandria a Galatina, facciata -FG.jpg](https://commons.wikimedia.org/wiki/File:01-_Santa_Caterina_d%27Alessandria_a_Galatina,_facciata_-FG.jpg), Fabrizio Garrisi, CC BY-SA 4.0.
+
+## Facciata: misure delle ali
+Le ali della facciata non sono simmetriche. Quote del muro, dei timpanetti e posto degli oculi vengono dalla foto
+intera «01- Santa Caterina d'Alessandria a Galatina, facciata -FG.jpg» (Fabrizio Garrisi, Wikimedia Commons), presa
+di sbieco e riportata in metri con l'altezza del marcapiano: sono stime (errore di qualche decina di centimetri).
+Dalla stessa foto: archetti intonacati come il muro, conci del timpano più scuri dell'intonaco, cornici in pietra chiara,
+oculo grande con la grata sull'ala sinistra.
+
+## Interni: correzioni dalla foto della navata
+
+Confronto con la foto della navata verso il coro ("Santa Caterina d'Alessandria (Galatina) - Interior01.jpg",
+Wikimedia Commons, CC BY-SA 4.0). Una sola foto: le misure sono stimate a occhio.
+
+- Pavimento: lastre di pietra liscia grigio-beige (`sc_pavimento.jpg`, generata dallo script), non più a scacchi.
+- Costoloni, chiavi di volta, arconi e ghiere: pietra chiara (`sc_pietra_chiara`) invece della pietra giallo-bruna.
+- Arco trionfale: più alto e acuto (imposta 8,2 m, freccia 4,8 m; prima 5,2 e 3,6). Misura stimata.
+- Coro ottagonale: i cinque lati di fondo sono di pietra chiara senza affreschi; più luce.
+- Tolto il polittico dorato sull'altare, che era inventato. Resta un altare semplice.
+- Sepolcro di Giovanni Antonio Orsini del Balzo al centro in fondo al coro, più alto, su colonne; quello di
+  Raimondello sul fianco. Le forme dei due sepolcri sono semplificate e generiche, non copiate dal vero.

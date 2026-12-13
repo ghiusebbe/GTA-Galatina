@@ -18,3 +18,21 @@ chiostro (resti del portico, arcate cieche, porte, pozzo con un riquadro al post
 nord-ovest, il corpo basso sul fianco destro, le statue (generiche), i girali dei fregi. Il cancello della loggia è aperto
 per poter entrare nel chiostro (nelle foto è chiuso). Il palco è un arredo del gioco: sta sul prato grande, non è un
 elemento fisso del luogo; la scritta è di fantasia. Porte del convento e lampioni: modelli CC0 di Poly Haven.
+
+## Passata di dettaglio
+
+Aggiunti sulla facciata: scanalature e fascia ornata delle colonne, capitelli, lesene ai lati, specchiature dei piedistalli,
+dentelli sotto le due cornici, conchiglie e colonnine delle nicchie, frontoni curvi spezzati su nicchie, portale e finestrone,
+teste di cherubino, paracarri ai lati dei gradini. Sul muro della loggia: semicolonne su piedistallo, ghiere e chiavi degli
+archi, dentelli, riquadro attorno al cancello. Sul corpo d'angolo: marcapiano e cantonali. La disposizione segue le foto,
+ma il disegno dei singoli ornati è generico (barocco leccese approssimato), non un rilievo. Le due panchine sono il modello
+CC0 `painted_wooden_bench` di Poly Haven (arredo di gioco). Modello a 41k triangoli (LOD1 7k, collisioni 1,7k).
+
+## Seconda passata di dettaglio
+
+Dalle foto: colonne tortili del portale, risalti della trabeazione alta sopra le paraste, ali delle figure sulle volute,
+cordolo di pietra attorno ai prati. Generici o plausibili: capitelli a volute e specchiature delle paraste, borchie del
+portone, timpani, mensole e grate delle finestre, doccioni, porta e finestra del corpo basso, tutto l'arredo del chiostro
+(prato, vialetti a croce, arco di ferro del pozzo con secchio, sedili di pietra, vasi CC0 `potted_plant_01/02` di Poly
+Haven), casse, spie e controventi del palco, due panchine CC0 lungo il viale. Modello a 59k triangoli (LOD1 8,7k,
+collisioni 1,8k).
