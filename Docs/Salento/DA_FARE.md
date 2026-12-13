@@ -45,7 +45,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 ## 5. Tecnica
 
 - [ ] **Memoria degli script**: 1,3 GB riservati dalla generazione del mondo e mai restituiti; su cellulare è il problema numero uno
-- [ ] **Controllo partita a Unity appena aperto**: rifarlo dopo le modifiche del 13 dicembre 2026 (soglia 5500 MB)
+- [x] **Controllo partita a Unity appena aperto**: rifatto il 13 dicembre 2026, OK con 3483 MB (soglia 5500). I 5700 MB di prima erano l'editor aperto da molte partite
 - [ ] **Shader del terreno su cellulare**: è diventato pesante, va misurato su un telefono
 - [ ] **Lecce**: 862 MB di mesh contro i 527 di Galatina; alleggerire o caricare a pezzi
 
