@@ -86,6 +86,16 @@ namespace Salento.World
                         if (haCollider && disegno != null) disegno.enabled = false;
                     }
                 }
+                // RAM: i pezzi che si disegnano e basta (LOD) non servono in memoria, restano sulla scheda video.
+                // Il pezzo che fa da collisione no: la fisica lo deve ancora leggere.
+                if (Application.isPlaying)
+                {
+                    var fisica = new System.Collections.Generic.HashSet<Mesh>();
+                    foreach (var mc in go.GetComponentsInChildren<MeshCollider>(true)) fisica.Add(mc.sharedMesh);
+                    foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+                        if (mf.sharedMesh != null && mf.sharedMesh.isReadable && !fisica.Contains(mf.sharedMesh))
+                            mf.sharedMesh.UploadMeshData(true);
+                }
                 Arredi(poi, p, go.transform.rotation, solid, deco, m);
                 var rends = go.GetComponentsInChildren<Renderer>();
                 foreach (var rr in rends) rr.sharedMaterials = Opachi(rr.sharedMaterials);

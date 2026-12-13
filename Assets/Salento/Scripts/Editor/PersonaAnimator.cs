@@ -35,7 +35,7 @@ namespace Salento.EditorTools
         /// servono solo per estrarre in Personaggi/Clip quelle che uccio.fbx non ha.</summary>
         const string AnimLibrary = "Assets/Salento/Animazioni/animazioni.fbx";
 
-        public override uint GetVersion() => 12;
+        public override uint GetVersion() => 13;
 
         void OnPreprocessModel()
         {
@@ -43,6 +43,10 @@ namespace Salento.EditorTools
                 ((ModelImporter)assetImporter).bakeAxisConversion = true;   // FBX da Blender: niente rotazioni sulla radice
             if (assetPath.StartsWith(Heroes) || assetPath == AnimLibrary)
                 ((ModelImporter)assetImporter).animationType = ModelImporterAnimationType.Generic;
+            // 41 forme del viso per personaggio: con le normali ogni forma pesava su tutti i vertici (7-15 MB a testa,
+            // 330 MB in tutto). Senza, restano solo i vertici che si muovono davvero; la bocca si muove uguale.
+            if (assetPath.StartsWith(Heroes))
+                ((ModelImporter)assetImporter).importBlendShapeNormals = ModelImporterNormals.None;
         }
 
         void OnPreprocessTexture()

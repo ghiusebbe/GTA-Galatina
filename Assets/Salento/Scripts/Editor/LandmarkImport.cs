@@ -18,6 +18,13 @@ namespace Salento.EditorTools
         /// <summary>Foglie degli alberi a carte: senza questo, con le mipmap le chiome si svuotano da lontano.</summary>
         void OnPreprocessTexture()
         {
+            const string R = "Assets/Salento/Resources/Salento/";
+            var tx = (TextureImporter)assetImporter;
+            // RAM: le mappe dei paesi (2000 px, non potenza di due) restavano non compresse, 40 MB l'una;
+            // insegne e cartelloni si guardano da lontano e in stile PS2 non servono più grandi di così
+            if (assetPath.StartsWith(R + "Minimappa/paese_")) { tx.npotScale = TextureImporterNPOTScale.ToNearest; tx.textureCompression = TextureImporterCompression.Compressed; }
+            if (assetPath.StartsWith(R + "Insegne/")) tx.maxTextureSize = 512;
+            if (assetPath.StartsWith(R + "Pubblicita/")) tx.maxTextureSize = 1024;
             var nome = System.IO.Path.GetFileName(assetPath);
             if (!assetPath.StartsWith("Assets/Salento/Resources/Salento/Textures/props/") ||
                 !(nome.StartsWith("chioma_") || nome.StartsWith("fronda_"))) return;

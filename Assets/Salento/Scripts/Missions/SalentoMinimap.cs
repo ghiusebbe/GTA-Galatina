@@ -179,7 +179,16 @@ namespace Salento.Missions
                     var tr = new Rect((pa.minX - center.x) * pxPerM + rect.width / 2f,
                                       (center.z - (pa.minZ + pa.size)) * pxPerM + rect.height / 2f,
                                       pa.size * pxPerM, pa.size * pxPerM);
-                    if (tr.xMax < 0 || tr.yMax < 0 || tr.x > rect.width || tr.y > rect.height) continue;
+                    if (tr.xMax < 0 || tr.yMax < 0 || tr.x > rect.width || tr.y > rect.height)
+                    {
+                        // RAM: la mappa di un paese ormai lontano si scarica (prima restavano tutte quelle già viste)
+                        if (pa.tex != null && (tr.xMax < -rect.width || tr.yMax < -rect.height || tr.x > 2f * rect.width || tr.y > 2f * rect.height))
+                        {
+                            Resources.UnloadAsset(pa.tex);
+                            pa.tex = null; pa.caricato = false;
+                        }
+                        continue;
+                    }
                     if (tr.width < 40f) continue;   // da lontano basta la mappa intera
                     if (!pa.caricato) { pa.tex = Resources.Load<Texture2D>("Salento/Minimappa/paese_" + pa.id); pa.caricato = true; }
                     if (pa.tex != null) GUI.DrawTexture(tr, pa.tex);

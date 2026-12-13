@@ -556,6 +556,7 @@ namespace Salento.World
             if (!m_loadedTowns.TryGetValue(t.id, out var chunk)) return;
             m_loadedTowns.Remove(t.id);
             Debug.Log($"[Salento] Paese {t.name} scaricato");
+            Resources.UnloadUnusedAssets();   // RAM: via i modelli e le texture dei monumenti del paese lasciato
             foreach (var m in chunk.solid.Meshes) SafeDestroy(m);
             foreach (var m in chunk.deco.Meshes) SafeDestroy(m);
             foreach (var c in chunk.root.GetComponentsInChildren<Collider>()) c.enabled = false;
@@ -625,6 +626,9 @@ namespace Salento.World
                 }
                 if (trovato) Rilievo.Spiana(p, m_poiRotations[poi.id] * Quaternion.Euler(0, poi.modelYaw, 0), b.min, b.max);
             }
+            // RAM: per leggere gli ingombri si sono caricati i modelli di tutti i monumenti del Salento (200 MB):
+            // via quelli che nessun paese caricato usa, torneranno quando si arriva nel loro paese
+            Resources.UnloadUnusedAssets();
         }
 
         void ResolvePois()
