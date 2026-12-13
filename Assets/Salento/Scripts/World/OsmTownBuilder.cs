@@ -581,6 +581,7 @@ namespace Salento.World
             var mbFlower = props.Get(mats.Tenda);
             var lib = Lib(mats);
 
+            float quotaCasa = Rilievo.QuotaCasa(footprint);
             for (int i = 0; i < footprint.Count; i++)
             {
                 Vector3 a = footprint[i], b = footprint[(i + 1) % footprint.Count];
@@ -609,7 +610,13 @@ namespace Salento.World
                     // piano terra con portone e finestra (u: 512 px = 1 u = 2 campate); case vecchie: umidità alta.
                     // Lo stesso uOff per tutti i piani: finestre e balconi restano in asse con portoni e vetrine
                     float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
-                    if (g > 0)
+                    // lato a valle: il palazzo è posato sul punto più alto e qui sotto c'è il basamento. Un portone o una
+                    // serranda resterebbero per aria: al piano terra vanno le finestre di un piano normale
+                    bool aValle = g > 0 && quotaCasa - Rilievo.Quota((ca + cb) * 0.5f) > 1.2f;
+                    if (aValle)
+                        buildings.Get(corrente.Upper).QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb,
+                            uOff, uOff + g * 0.5f, 0.25f, 0.5f);
+                    else if (g > 0)
                     {
                         var pt = corrente.GroundVecchio != null && rng.NextDouble() < (historic ? 0.45 : 0.15)
                             ? corrente.GroundVecchio : corrente.Ground;
