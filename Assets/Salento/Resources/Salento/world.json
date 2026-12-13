@@ -1380,6 +1380,7 @@
     { "id": "castro_porto",             "name": "Porto di Castro Marina",                "town": "castro",    "lat": 40.001149, "lon": 18.426187, "landmark": "porto",    "clearRadius": 12 },
     { "id": "castro_porto_vecchio",     "name": "Porto vecchio e depositi dei pescatori", "town": "castro",    "lat": 40.001565, "lon": 18.425293, "landmark": "insegna",  "clearRadius": 0 },
     { "id": "tricase_quercia",          "name": "Quercia Vallonea",                      "town": "tricase",   "offset": { "x": -230, "y": -60 }, "landmark": "quercia",  "clearRadius": 25 },
+    { "id": "torresangiovanni_faro",    "name": "Faro di Torre San Giovanni",            "town": "torresangiovanni", "lat": 39.886413, "lon": 18.113811, "landmark": "faro", "clearRadius": 14 },
     { "id": "leuca_faro",               "name": "Faro di Leuca",                         "town": "leuca",     "lat": 39.79590, "lon": 18.36841, "landmark": "faro",     "clearRadius": 14 },
     { "id": "leuca_porto",              "name": "Porto di Leuca",                        "town": "leuca",     "lat": 39.79681, "lon": 18.36160, "landmark": "porto",    "clearRadius": 12 },
     { "id": "portocesareo_spiaggia",    "name": "Spiaggia di Porto Cesareo",             "town": "portocesareo", "lat": 40.25977, "lon": 17.89482, "landmark": "porto", "clearRadius": 12 }
