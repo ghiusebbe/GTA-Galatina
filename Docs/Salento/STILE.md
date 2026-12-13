@@ -18,9 +18,9 @@ Deciso dall'utente a dicembre 2026. Vale per modelli, texture, mondo ed effetti.
 |---|---|---|
 | Esempi | Chiese, Palazzo Mezio, Palazzo Mongiò-Vernaleone, Castello Castriota Scanderbeg, porte (Luce, Nuova, Cappuccini), Monumento ai Caduti | Tutte le altre case generate da OSM e DBT |
 | Quanto simili al vero | **Molto simili a quell'edificio preciso** | Devono "sembrare Galatina", non una casa precisa |
-| Fonte della texture | **Foto vere di quell'edificio**: Wikimedia Commons, Mapillary (CC BY-SA, citando l'autore) o foto dell'utente | Texture di tipo (`facciate.json`, stili s1-s9 e r1-r6): foto vere di case qualsiasi del paese, oppure immagini generate dall'utente |
-| IA generativa | **Mai per inventare la facciata**. Al massimo per togliere auto e passanti da una foto vera | Ammessa |
-| Lavorazione | Foto raddrizzata (omografia, vedi `galatina_santa_caterina.py`), misurata sulla sagoma OSM, ridotta a risoluzione PS2 | Ritaglio di 2 campate, ripetibile in orizzontale, ridotta a 256 px |
+| Fonte della texture | **Pietra generata, niente foto incollate** (deciso a dicembre 2026): rilievi, statue, stemmi e cornici si modellano. Le foto vere dell'edificio (Wikimedia Commons, Mapillary, foto dell'utente) servono solo come riferimento per misure e colori | Texture di tipo (`facciate.json`, stili s1-s9 e r1-r6): foto vere di case qualsiasi del paese, oppure immagini generate dall'utente |
+| IA generativa | **Mai per inventare la facciata** | Ammessa |
+| Lavorazione | Misure prese dalle foto e dalla sagoma OSM, dettagli modellati in geometria semplificata (vedi `gallipoli_fontana_greca`). I monumenti già fatti con la foto in facciata restano finché non si rifanno | Ritaglio di 2 campate, ripetibile in orizzontale, ridotta a 256 px |
 
 ### Formato delle texture di tipo (case comuni)
 - **Piano terra** `facciata_pt_<id>`: 2 campate (circa 7,6 m) per un piano, proporzione 2:1. Al centro di ogni campata, cioè a u = 0,25 e 0,75, c'è il portone, la serranda o la finestra, perché lì il gioco mette i portoni 3D.
