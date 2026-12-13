@@ -6366,8 +6366,170 @@ def tricase_palazzo_gallone():
         nodo.image = img
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
+PCE_Q = [(4.0, -11.9), (12.2, 3.7), (-3.9, 12.1), (-12.1, -3.6)]       # sud, est, nord, ovest: il lato 0 guarda la piazza
+PCE_O = (0.05, 0.08)
+PCE_BASSO1 = [(-16.2, -9.5), (-14.0, -5.3), (-4.9, -10.0), (-7.1, -14.2)]
+PCE_BASSO2 = [(-5.8, -11.9), (-3.7, -13.0), (-1.6, -9.0), (-3.7, -7.9)]
+kit.COLORS.update({
+    "pce_intonaco": (0.74, 0.70, 0.62), "pce_base": (0.52, 0.49, 0.44), "pce_pietra": (0.70, 0.66, 0.57),
+    "pce_bianco": (0.93, 0.92, 0.88), "pce_buio": (0.07, 0.06, 0.06), "pce_scuro": (0.30, 0.13, 0.10),
+    "pce_legno": (0.36, 0.22, 0.13), "pce_ferro": (0.12, 0.12, 0.13), "pce_piazza": (0.80, 0.78, 0.72),
+    "pce_terrazzo": (0.62, 0.60, 0.55), "pce_azzurro": (0.25, 0.45, 0.62), "pce_tubo": (0.80, 0.79, 0.76)})
+kit.TILE.update({"pce_intonaco": 6.0, "pce_base": 4.0, "pce_pietra": 3.0, "pce_bianco": 5.0, "pce_piazza": 5.0, "pce_terrazzo": 6.0})
+
+
+def portocesareo_torre():
+    """Torre Cesarea a Porto Cesareo: torre costiera quadrata (pianta di OpenStreetMap, alta 16 m) con i tre cordoni,
+    il coronamento a beccatelli e le caditoie, dalle foto dei lati sulla piazza. Lati verso terra: plausibili."""
+    I, BS, PT, W, BU, SC = "pce_intonaco", "pce_base", "pce_pietra", "pce_bianco", "pce_buio", "pce_scuro"
+    LG, FE, PZ, TZ = "pce_legno", "pce_ferro", "pce_piazza", "pce_terrazzo"
+    sol = _collisioni_inizio()
+    Z1, Z2, Z3, ZB, ZC, ZT = 3.9, 7.0, 10.3, 13.6, 14.3, 16.0      # cordoni, beccatelli, piano del terrazzo, cima
+    S0, S1, ST = 1.0, 0.965, 0.93                      # la torre si restringe salendo
+
+    def sc(z):
+        return S0 + (S1 - S0) * z / Z1 if z < Z1 else S1 + (ST - S1) * (z - Z1) / (ZC - Z1)
+
+    def q(k):
+        return [(PCE_O[0] + (x - PCE_O[0]) * k, PCE_O[1] + (y - PCE_O[1]) * k) for x, y in PCE_Q]
+    HL = math.dist(PCE_Q[0], PCE_Q[1]) / 2             # mezzo lato a terra
+
+    def off(z):                                        # sporgenza del muro rispetto al filo in cima
+        return (sc(z) - ST) * HL
+
+    # 1. Fusto: fascia scura al piede, tre tronchi tra i cordoni
+    sol(True)
+    quote = [0.0, 1.5, Z1, Z2, Z3, ZC]
+    for j in range(len(quote) - 1):
+        a, b = q(sc(quote[j])), q(sc(quote[j + 1]))
+        kit.add(BS if j == 0 else I, [(x, y, quote[j]) for x, y in a] + [(x, y, quote[j + 1]) for x, y in b],
+                [[i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i] for i in range(4)])
+    sol(False)
+    top = q(ST)
+    _tappo(TZ, top, [], ZC, ZC + 0.06)
+    _tappo(I, poly_offset(top, 0.38), [poly_offset(top, -0.3)], ZC, ZT)             # parapetto in aggetto
+    _tappo(PT, poly_offset(top, 0.44), [poly_offset(top, -0.34)], ZT, ZT + 0.1)
+    _tappo(PT, poly_offset(top, 0.42), [top], ZC - 0.12, ZC)
+    import random
+    rnd = random.Random(1568)
+
+    def finestra(x, z0, z1, hw=0.36, scuri=True):
+        d = off((z0 + z1) / 2)
+        box(BU, x - hw, x + hw, z0, z1, d - 0.2, d + 0.02)
+        for sg in (-1, 1):
+            box(PT, *sorted((x + sg * hw, x + sg * (hw + 0.1))), z0, z1 + 0.1, d - 0.02, d + 0.06)
+        box(PT, x - hw, x + hw, z1, z1 + 0.1, d - 0.02, d + 0.06)
+        box(PT, x - hw - 0.16, x + hw + 0.16, z0 - 0.1, z0, d - 0.02, d + 0.14)
+        if scuri:
+            for sg in (-1, 1):
+                box(SC, *sorted((x + sg * 0.02, x + sg * hw)), z0, z1, d + 0.02, d + 0.045)
+
+    for i in range(4):
+        h = kit.set_frame(top[i], top[(i + 1) % 4])
+        for z in (Z1, Z2, Z3):                         # cordoni tondi
+            hz = h + off(z)
+            tube(PT, (-hz - 0.05, z, off(z) + 0.02), (hz + 0.05, z, off(z) + 0.02), 0.13, seg=6)
+        n = int(2 * h / 0.62)
+        for k in range(n):                             # beccatelli e archetti
+            x = -h + 2 * h * (k + 0.5) / n
+            box(PT, x - 0.11, x + 0.11, ZB + 0.3, ZC - 0.12, 0.0, 0.38)
+            box(PT, x - 0.11, x + 0.11, ZB, ZB + 0.3, 0.0, 0.2)
+            if k:
+                half_disc(BU, x - h / n, ZB + 0.38, 0.19, 0.0, 0.03, seg=6)
+        cad = (-0.42, 0.02, 0.46) if i == 3 else (-0.3, 0.3)
+        for f in cad:                                  # caditoie: cassetta in aggetto su due mensole, più alta del parapetto
+            x = f * h * 2 * 0.5 * 2 / 2
+            box(I, x - 0.75, x + 0.75, ZB + 0.25, ZT + 0.45, 0.3, 1.0)
+            box(PT, x - 0.8, x + 0.8, ZT + 0.45, ZT + 0.55, 0.25, 1.05)
+            box(BU, x - 0.3, x + 0.3, ZC + 0.55, ZC + 1.15, 1.0, 1.02)
+            for sg in (-1, 1):
+                prism(PT, [(x + sg * 0.5 - 0.12, ZB + 0.25), (x + sg * 0.5 + 0.12, ZB + 0.25), (x + sg * 0.5 + 0.12, ZB - 0.75),
+                           (x + sg * 0.5 - 0.12, ZB - 0.75)], 0.0, 0.32)
+                box(PT, x + sg * 0.5 - 0.12, x + sg * 0.5 + 0.12, ZB - 0.2, ZB + 0.25, 0.3, 0.95)
+        x = -h + 0.6
+        while x < h - 1.4:                             # qualche resto di merlo sul parapetto
+            w = rnd.uniform(1.0, 1.6)
+            if rnd.random() < 0.35:
+                box(I, x, x + w, ZT + 0.1, ZT + rnd.uniform(0.25, 0.45), -0.3, 0.38)
+            x += w + rnd.uniform(1.2, 2.2)
+        if i == 0:                                     # lato sulla piazza (dalle foto): due finestre sotto, una sopra
+            finestra(-0.32 * h, Z2 + 0.1, Z2 + 1.8)
+            finestra(0.32 * h, Z2 + 0.1, Z2 + 1.8)
+            finestra(0.32 * h, Z3 + 0.1, Z3 + 1.9)
+            box(PT, 0.75 * h - 0.25, 0.75 * h + 0.25, 3.0, 3.35, off(3.2), off(3.2) + 0.03)     # targhetta (senza scritta)
+        elif i == 3:                                   # lato verso il mare (dalla foto di scorcio): finestrelle in alto, pluviale, scala
+            finestra(0.1 * h, Z3 + 0.5, Z3 + 1.7, 0.28)
+            finestra(-0.3 * h, Z3 + 0.5, Z3 + 1.7, 0.28)
+            finestra(0.1 * h, Z2 + 0.6, Z2 + 1.5, 0.25, scuri=False)
+            tube("pce_tubo", (-0.55 * h, 3.0, off(3.0) + 0.1), (-0.55 * h, ZB, 0.1), 0.06, seg=6)
+            sol(True)
+            box(I, 2.6, 5.4, 0.0, 3.0, 0.0, off(0) + 2.3)                           # pianerottolo della scala esterna (plausibile)
+            sol(False)
+            for g in range(12):
+                box(I, 5.4 + 0.3 * g, 5.7 + 0.3 * g, 0.0, 3.0 - 0.25 * (g + 1), off(0) + 0.9, off(0) + 2.3)
+            box(LG, 3.4, 4.5, 3.0, 5.1, off(4.0) - 0.05, off(4.0) + 0.04)
+            for sg in (-1, 1):
+                box(PT, *sorted((3.95 + sg * 0.55, 3.95 + sg * 0.7)), 3.0, 5.25, off(4.0), off(4.0) + 0.08)
+            box(PT, 3.25, 4.65, 5.1, 5.25, off(4.0), off(4.0) + 0.08)
+        else:                                          # lati verso terra (non fotografati): finestre plausibili
+            finestra(0.0, Z2 + 0.1, Z2 + 1.8)
+            finestra(-0.3 * h if i == 1 else 0.3 * h, Z3 + 0.1, Z3 + 1.9)
+
+    # 2. Sul terrazzo: casotto della scala e antenna (plausibili; l'antenna si vede nella foto)
+    mondo = [PCE_O[0], PCE_O[1], 1.0, 0.0, 0.0, -1.0]
+    kit.frame[:] = mondo
+    box(I, -3.6, -0.8, ZC, ZC + 2.3, -1.4, 1.4)
+    box(PT, -3.7, -0.7, ZC + 2.3, ZC + 2.4, -1.5, 1.5)
+    tube(FE, (1.5, ZC, 0.5), (1.5, ZC + 4.6, 0.5), 0.03, seg=4)
+
+    # 3. Corpi bassi bianchi verso il mare (pianta vera, altezze stimate), comignolo, cancello di legno del cortile
+    sol(True)
+    _tappo(W, PCE_BASSO1, [], 0.0, 3.3)
+    _tappo(W, PCE_BASSO2, [], 0.0, 2.9)
+    sol(False)
+    _tappo(W, poly_offset(PCE_BASSO1, 0.06), [poly_offset(PCE_BASSO1, -0.25)], 3.3, 3.55)
+    for i in range(4):
+        h = _lato(PCE_BASSO1, i)
+        if h > 3.0:
+            for x in (-h * 0.5, h * 0.45):
+                box(BU, x - 0.4, x + 0.4, 1.3, 2.3, -0.02, 0.03)
+                box("pce_azzurro", x - 0.4, x + 0.4, 1.3, 2.3, 0.03, 0.06)
+            box("pce_azzurro", -0.45, 0.45, 0.0, 2.1, 0.0, 0.05)
+    kit.frame[:] = [-12.0, -9.0, 1.0, 0.0, 0.0, -1.0]
+    box(W, -0.35, 0.35, 3.3, 4.7, -0.35, 0.35)
+    box(W, -0.45, 0.45, 4.7, 4.8, -0.45, 0.45)
+    h = kit.set_frame((-1.6, -15.0), (2.6, -12.9))     # cancello a doghe tra i corpi bassi e la torre
+    for k in range(int(2 * h / 0.14)):
+        box(LG, -h + 0.14 * k, -h + 0.14 * k + 0.1, 0.1, 1.9, 0.0, 0.04)
+    for z in (0.4, 1.6):
+        box(LG, -h, h, z, z + 0.08, -0.04, 0.0)
+    for sg in (-1, 1):
+        box(W, *sorted((sg * h, sg * (h + 0.35))), 0.0, 2.1, -0.15, 0.2)
+
+    # 4. Lastricato chiaro intorno, panchine e lampioni (arredi CC0); le palme le mette il gioco (campo "arredi")
+    _tappo(PZ, poly_offset(q(1.0), 9.0), [], 0.0, 0.04)
+    h = kit.set_frame(top[0], top[1])
+    for x in (-5.5, 5.5):
+        _arredo("painted_wooden_bench", 320, x, 0.04, 6.5)
+    for x in (-h - 3.0, h + 3.0):
+        _arredo("street_lamp_01", 340, x, 0.04, 7.5, 0.9)
+
+    ob = kit.build("portocesareo_torre")
+    _collisioni_fine("portocesareo_torre_collisioni")
+    _posa_arredi()
+    immagini = _pietre_texture("portocesareo_torre_", 1568, {
+        "pce_intonaco": ("rumore", 256, 0.07, 0.02), "pce_base": ("rumore", 256, 0.09, 0.03),
+        "pce_pietra": ("conci", 128, 4, 3, 0.06, 0.85, 0.08), "pce_bianco": ("rumore", 128, 0.02, 0.003),
+        "pce_piazza": ("conci", 256, 8, 4, 0.03, 0.9, 0.04), "pce_terrazzo": ("conci", 128, 6, 3, 0.03, 0.93, 0.07)})
+    for nome, img in immagini.items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
 
 WHAT = {
+    "portocesareo_torre": portocesareo_torre,
     "tricase_palazzo_gallone": tricase_palazzo_gallone,
     "lecce_celestini": lecce_celestini,
     "lecce_duomo": lecce_duomo,
