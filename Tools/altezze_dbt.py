@@ -11,7 +11,7 @@ Cosa fa su Resources/Salento/towns/<paese>.json (da lanciare DOPO osm_to_salento
   2. le case "procedurale" (inventate dove OSM non ha edifici) vengono sostituite dalle sagome vere del DBT
      che non corrispondono a nessun edificio OSM.
 
-Uso:   python3 Tools/altezze_dbt.py galatina [altri paesi...]      (oppure: --tutti)
+Uso:   python3 Tools/altezze_dbt.py galatina [altri paesi...]      (oppure: --tutti, --solo-pulizia)
        (senza python: blender -b --python Tools/altezze_dbt.py -- galatina)
 I dati scaricati restano in Tools/dbt_cache/<paese>.json: per riscaricarli cancella il file.
 
@@ -133,6 +133,33 @@ def sottrai_rettangolo(pts, x0, y0, x1, y1):
     return [q + [q[0]] for q in pezzi if len(q) >= 3 and abs(area(q + [q[0]])) > 2]
 
 
+SPECIALI = ("church", "basilica", "cathedral", "chapel", "tower", "bell_tower", "water_tower", "lighthouse", "silo", "chimney")
+
+
+def ripulisci(edifici):
+    """Il DBT dà una quota di gronda sola per isolato: se dentro c'è un campanile, un faro o un condominio, tutte le
+    case vicine prendevano la sua altezza (a Leuca tre "grattacieli" accanto al faro, a Lecce case di un piano alte
+    49 m). Dove i piani di OSM dicono molto meno, l'altezza si ferma a piani x 4,5 + 1,5 (i piani dei palazzi vecchi
+    sono alti); una casa senza piani né nome, alta più di 1,6 volte il suo lato, perde l'altezza (la sceglie il gioco).
+    Ritorna quante ne ha corrette."""
+    n = 0
+    for b in edifici:
+        h, piani = b.get("height") or 0, b.get("levels") or 0
+        if h <= 0:
+            continue
+        if piani > 0 and h > piani * 6 + 4:
+            b["height"] = piani * 4.5 + 1.5
+            n += 1
+        elif piani == 0 and not b.get("name") and b.get("kind") not in SPECIALI and h > 14:
+            p = b["points"]
+            k = len(p) // 2
+            a = abs(sum(p[2 * i] * p[2 * ((i + 1) % k) + 1] - p[2 * ((i + 1) % k)] * p[2 * i + 1] for i in range(k))) / 2
+            if h > 1.6 * math.sqrt(max(a, 1.0)):
+                b["height"] = 0
+                n += 1
+    return n
+
+
 def elabora(town_id, world, cos0):
     path = os.path.join(RES, "towns", town_id + ".json")
     data = json.load(open(path, encoding="utf-8"))
@@ -231,7 +258,9 @@ def elabora(town_id, world, cos0):
     for b in osm:
         del b["_c"], b["_a"]
     data["buildings"] = osm + nuovi + restano
+    corrette = ripulisci(data["buildings"])
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"  {town_id}: {corrette} altezze non credibili corrette")
     print(f"  {town_id}: {con_altezza}/{len(osm)} edifici OSM con altezza vera, {len(via)} OSM sostituiti da isolati DBT, "
           f"{tolti} case inventate sostituite da {len(nuovi)} sagome DBT")
 
@@ -242,6 +271,9 @@ def _verifica():
     pezzi = sottrai_rettangolo(q, 4, 4, 6, 6)
     assert len(pezzi) == 4 and abs(sum(area(p) for p in pezzi) - 96) < 1e-6, pezzi
     assert not any(dentro((5, 5), p) for p in pezzi)
+    casa = lambda **k: dict({"levels": 0, "height": 49.0, "kind": "yes", "name": "", "points": [0, 0, 8, 0, 8, 8, 0, 8]}, **k)
+    prova = [casa(), casa(levels=1), casa(levels=13), casa(kind="tower"), casa(height=9.0), casa(points=[0, 0, 40, 0, 40, 40, 0, 40])]
+    assert ripulisci(prova) == 2 and [b["height"] for b in prova] == [0, 6.0, 49.0, 49.0, 9.0, 49.0], prova
 
 
 def main(argv):
@@ -251,6 +283,15 @@ def main(argv):
     towns = argv
     if "--tutti" in argv:
         towns = sorted(f[:-5] for f in os.listdir(os.path.join(RES, "towns")) if f.endswith(".json"))
+    if "--solo-pulizia" in argv:      # senza scaricare niente: corregge solo le altezze non credibili già nei file
+        for t in sorted(f[:-5] for f in os.listdir(os.path.join(RES, "towns")) if f.endswith(".json")):
+            path = os.path.join(RES, "towns", t + ".json")
+            data = json.load(open(path, encoding="utf-8"))
+            n = ripulisci(data["buildings"])
+            if n:
+                json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            print(f"  {t}: {n} altezze non credibili corrette")
+        return
     if not towns:
         sys.exit(__doc__)
     for t in towns:
