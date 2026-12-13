@@ -84,7 +84,7 @@ namespace Salento.Core
                 if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
                 if (driveBy && Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
                 {
-                    Vector3 aim = FindCrosshairTarget(cam);
+                    Vector3 aim = AiutoMira(cam, FindCrosshairTarget(cam), transform.position + Vector3.up * 0.95f, m_ped);
                     Vector3 from = transform.position + Vector3.up * 0.95f;
                     m_ped.Fire((aim - from).normalized, true);
                 }
@@ -109,12 +109,40 @@ namespace Salento.Core
             if (Comandi.Fuoco && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
             {
                 // mira dove guarda il centro dello schermo (ignorando il giocatore stesso)
-                Vector3 aim = FindCrosshairTarget(cam);
                 Vector3 from = transform.position + Vector3.up * 1.38f;
+                Vector3 aim = FindCrosshairTarget(cam);
+                if (Weapons.IsFirearm(m_ped.Weapon)) aim = AiutoMira(cam, aim, from, m_ped);
                 Vector3 dir = aim - from;
                 if (!aiming && !Weapons.IsFirearm(m_ped.Weapon)) dir = transform.forward;
                 m_ped.Fire(dir.normalized);
             }
+        }
+
+        /// <summary>
+        /// Mira aiutata: se il mirino passa vicino a un nemico in vista, il colpo va al suo petto. Il cono è stretto col
+        /// mouse (2°) e largo col pad (7°), dove centrare un bersaglio con la levetta è difficile. Solo sui nemici
+        /// (PedAI ostili), mai sui passanti.
+        /// </summary>
+        public static Vector3 AiutoMira(Camera cam, Vector3 aim, Vector3 from, Ped io, float conoGradi = -1f)
+        {
+            if (conoGradi < 0f) conoGradi = Comandi.PadRecente ? 7f : 2f;
+            float gittata = Weapons.Get(io.Weapon).range, migliore = conoGradi;
+            Vector3 o = cam.transform.position, f = cam.transform.forward;
+            foreach (var ai in PedAI.All)
+            {
+                var p = ai.MyPed;
+                if (ai.mode != PedAI.Mode.Hostile || p == null || p == io || p.IsDead) continue;
+                Vector3 petto = p.transform.position + Vector3.up * (p.IsCrouching ? 0.8f : 1.2f);
+                if ((petto - from).sqrMagnitude > gittata * gittata) continue;
+                float ang = Vector3.Angle(f, petto - o);
+                if (ang >= migliore) continue;
+                // dietro un muro non vale
+                if (Physics.Linecast(from, petto, out var h, ~0, QueryTriggerInteraction.Ignore)
+                    && h.collider.transform.root != p.transform.root && h.collider.transform.root != io.transform.root) continue;
+                migliore = ang;
+                aim = petto;
+            }
+            return aim;
         }
 
         Vector3 FindCrosshairTarget(Camera cam)

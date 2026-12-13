@@ -16,6 +16,7 @@ namespace Salento.Core
         public Ped MyPed { get; private set; }
 
         static readonly System.Collections.Generic.List<PedAI> s_all = new System.Collections.Generic.List<PedAI>();
+        public static System.Collections.Generic.IReadOnlyList<PedAI> All => s_all;
 
         float m_strafeDir = 1f;
         float m_nextTacticAt;

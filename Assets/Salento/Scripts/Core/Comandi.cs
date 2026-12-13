@@ -38,7 +38,18 @@ namespace Salento.Core
         /// <summary>Sparo a piedi: tasto sinistro del mouse o RT.</summary>
         public static bool Fuoco => Input.GetMouseButton(0) || Gas > Soglia;
         /// <summary>Il giocatore sta usando il pad in questo momento (levette o grilletti).</summary>
-        public static bool PadInUso => Visuale.sqrMagnitude > 0.04f || Gas > 0.1f || Freno > 0.1f;
+        public static bool PadInUso
+        {
+            get
+            {
+                bool si = Visuale.sqrMagnitude > 0.04f || Gas > 0.1f || Freno > 0.1f;
+                if (si) s_ultimoPad = Time.unscaledTime;
+                return si;
+            }
+        }
+        static float s_ultimoPad = -100f;
+        /// <summary>Si sta giocando col pad (toccato negli ultimi secondi): la mira viene aiutata di più che col mouse.</summary>
+        public static bool PadRecente => Time.unscaledTime - s_ultimoPad < 4f;
 
         static void Croce()
         {

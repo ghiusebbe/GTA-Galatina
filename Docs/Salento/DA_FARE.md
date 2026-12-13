@@ -28,6 +28,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 ## 2. Cose da fare
 
 - [ ] **Combattimento**: mira assistita, coperture, nemici che si spostano e reagiscono (il codice di armi e nemici è molto corto: da verificare)
+  - Letto il codice il 14/12/2026: i nemici già si spostano di lato, si accovacciano, sparano a raffiche con pause e ricarica, e mirano peggio se ti muovi. Mancavano mira aiutata e coperture.
+  - Fatto lo stesso giorno, la mira aiutata (`PlayerController.AiutoMira`): se il mirino passa vicino a un nemico in vista il colpo va al petto; cono di 2° col mouse, 7° col pad; mai sui passanti, mai attraverso i muri. Provata con un nemico finto (aggancio, muro, passante, danno).
+  - Manca: provarla giocando una sparatoria vera (i 7° col pad sono una stima); mirino che cambia colore sul bersaglio; nemici che usano le coperture; aggancio del bersaglio col pad.
 - [ ] **Polizia**: livelli di ricercato che crescono, posti di blocco, modi chiari per seminarla (cambiare auto, officina, nascondersi)
 - [ ] **Attività brevi e frequenti**: consegne con l'Ape, gare tra paesi, pesca, raccolta delle olive
 - [ ] **Economia**: i soldi comprano cose desiderabili (auto, modifiche in officina, case nei paesi, vestiti)
