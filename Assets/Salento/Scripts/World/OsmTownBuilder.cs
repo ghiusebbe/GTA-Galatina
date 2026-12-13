@@ -267,6 +267,7 @@ namespace Salento.World
                 }
 
                 MeshBatcher.Ancora(Rilievo.QuotaCasa(pts));   // il palazzo resta rigido: piani e tetto orizzontali
+                Basamento(buildings.Get(mats.Tufo), pts);
                 if (isChurch || isIndustrial)
                 {
                     Material mat = isChurch ? mats.PietraLeccese : mats.Lastrico;
@@ -302,6 +303,7 @@ namespace Salento.World
                 Vector3 cc = (casa[0] + casa[1] + casa[2] + casa[3]) * 0.25f;
                 float hc = (rng.NextDouble() < 0.35 ? 2 : 1) * 3.5f + R() * 0.4f;
                 MeshBatcher.Ancora(Rilievo.QuotaCasa(casa));
+                Basamento(buildings.Get(mats.Tufo), casa);
                 BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc, hc, false, stili, rng, ZonaDi(town.id), porte);
                 MeshBatcher.FineAncora();
                 yield return null;
@@ -1019,6 +1021,42 @@ namespace Salento.World
             floorUp = height / (pesoTerra + n - 1);
             groundH = floorUp * pesoTerra;
             upperFloors = n - 1;
+        }
+
+        /// <summary>Muro di sostegno sotto un palazzo in pendenza. Il palazzo è posato alla quota più alta della pianta
+        /// (MeshBatcher.Ancora): a valle il piede del muro scende fino a terra e la facciata si stira. Qui un basamento
+        /// in tufo, sporgente di 35 cm, copre quel tratto dal piano del palazzo fino al terreno.
+        /// Va chiamato dentro l'ancora: il bordo alto resta rigido, quello basso segue il terreno.</summary>
+        static void Basamento(MeshBuilder mb, List<Vector3> pianta)
+        {
+            const float Sporge = 0.35f, Cima = 0.03f, DislivelloMinimo = 1.5f;
+            float quota = Rilievo.QuotaCasa(pianta), piuBasso = quota;
+            var poly = new List<Vector2>(pianta.Count);
+            foreach (var p in pianta) { poly.Add(new Vector2(p.x, p.z)); piuBasso = Mathf.Min(piuBasso, Rilievo.Quota(p.x, p.z)); }
+            if (quota - piuBasso < DislivelloMinimo) return;
+            bool ccw = PolygonUtil.SignedArea(poly) > 0;
+            for (int i = 0; i < pianta.Count; i++)
+            {
+                Vector3 a = pianta[i], b = pianta[(i + 1) % pianta.Count];
+                if (!ccw) { var t = a; a = b; b = t; }
+                a.y = b.y = Cima;
+                Vector3 lato = b - a;
+                float len = lato.magnitude;
+                if (len < 0.1f) continue;
+                Vector3 dir = lato / len, fuori = Vector3.Cross(Vector3.up, dir);
+                Vector3 a1 = a + (fuori - dir) * Sporge, b1 = b + (fuori + dir) * Sporge;   // filo esterno, allungato agli spigoli
+                float da = quota + Cima - Rilievo.Quota(a1.x, a1.z), db = quota + Cima - Rilievo.Quota(b1.x, b1.z);
+                if (da < 0.3f && db < 0.3f) continue;   // lato a monte: niente da coprire
+                Vector3 a0 = a1, b0 = b1;
+                a0.y = b0.y = 0f;                       // a terra: segue il terreno
+                int v = mb.vertices.Count;
+                mb.AddQuad(a1, b1, b0, a0);
+                // coordinate texture dalle misure vere (in piano il muro è alto 3 cm)
+                float u = (len + 2f * Sporge) * 0.25f;
+                mb.uvs[v] = new Vector2(0f, 0f); mb.uvs[v + 1] = new Vector2(u, 0f);
+                mb.uvs[v + 2] = new Vector2(u, -db * 0.25f); mb.uvs[v + 3] = new Vector2(0f, -da * 0.25f);
+                mb.AddQuad(a, b, b1, a1);               // copertina fra il muro del palazzo e il filo esterno
+            }
         }
 
         /// <summary>Cornicione aggettante attorno al perimetro dell'edificio.</summary>
