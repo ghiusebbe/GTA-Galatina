@@ -47,8 +47,7 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Trecento. Quattrocento con la casa di riposo. E la casa di riposo vota compatta. Come un esercito.",
-          "nota": "Seria, è un dato elettorale"
+          "text": "Trecento. Quattrocento con la casa di riposo. E la casa di riposo vota compatta."
         },
         {
           "speaker": "Ninetta",
@@ -113,10 +112,6 @@
           "speaker": "Ninetta (al telefono)",
           "text": "...Guida, Uccio.",
           "nota": "Chiude subito"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Perfetto. Guido una macchina rubata, con un casco da Ape, per la libertà di stampa."
         }
       ]
     },

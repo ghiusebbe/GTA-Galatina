@@ -70,7 +70,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Quindi la Chiesa mi manda a rubare a un matrimonio. A Torino al catechismo non me l'avevano detto."
+          "text": "Quindi la Chiesa mi manda a rubare a un matrimonio."
         }
       ]
     },
@@ -250,8 +250,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Un boss col diabete. Bene. Se va male, lo ammazzo con un pasticciotto normale.",
-          "nota": "Da solo, col telefono in mano"
+          "text": "Se va male, lo ammazzo con un pasticciotto normale."
         }
       ]
     }

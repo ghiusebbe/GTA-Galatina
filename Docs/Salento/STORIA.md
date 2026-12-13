@@ -120,7 +120,7 @@ Gli `id` dei file sono rimasti quelli di prima (salvataggi, radio e secondarie c
 | **5** | **Il castello di Otranto** — *Lu castellu* | Otranto | All'alba Lu Scarpone scappa in traghetto con la macchina e la cassa del capo. Fermato, dice dov'è il libro. In macchina c'è l'insulina di Scrascia. |
 | 5 | **Il libro dei favori** — *Lu libru de li piacìri* | Otranto → Castro → Otranto | Nella Zinzulusa il libro con tutti i debitori di Scrascia: lo zio, Gino, Mesciu Ninu («pescatore, innocuo») e Uccio. |
 | 5 | **La litoranea** — *La strata de lu mare* | Otranto → Castro → Tricase → Leuca | Uccio vuole strappare tre pagine; lo zio: «strappi le pagine degli amici tuoi, come fa lui. Dillo, e resta». Il libro arriva intero alla commissaria, al buffet della legalità. |
-| **6** | **De finibus terrae** — *La fine de la terra* | Santa Maria di Leuca | Al faro, con i pescatori di Gallipoli. Scrascia: «mi volevano bene». «Ti dovevano, non è la stessa cosa.» Uccio gli riporta l'insulina: «Niente. Non scriverlo». Poi va in Procura con lo zio. |
+| **6** | **De finibus terrae** — *La fine de la terra* | Santa Maria di Leuca | Al faro, con i pescatori di Gallipoli. Scrascia: «mi volevano bene». «Ti dovevano.» Uccio gli riporta l'insulina: «Niente. Non scriverlo». Poi va in Procura con lo zio. |
 | 6 | **Il 29 di giugno** — *Lu vintinove de giugnu* | Galatina | La festa con le luminarie montate dai ragazzi del paese. Don Totò, tornato vivo, chiude il conto: quando gli ridanno la terra, Uccio va a zappare, gratis. |
 | 6 | **Il giorno dopo** — *Lu giurnu doppu* | Galatina | Il figlio di Scrascia si candida; Uccio pianta dieci ulivi e resta. |
 
