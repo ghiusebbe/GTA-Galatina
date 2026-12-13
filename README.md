@@ -134,6 +134,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
 | [WORKFLOW_VELOCE.md](Docs/Salento/WORKFLOW_VELOCE.md) | Unity MCP, Git LFS e strumenti per lavorare più in fretta |
 | [COPIONE_DOPPIAGGIO.md](Docs/Salento/COPIONE_DOPPIAGGIO.md) | Copione per il doppiaggio in dialetto |
 | [ROADMAP.md](Docs/Salento/ROADMAP.md) | Cosa è fatto e cosa resta da fare |
+| [DA_FARE.md](Docs/Salento/DA_FARE.md) | Lista da spuntare: cosa manca perché il gioco si giochi bene |
 
 ## Licenze e crediti
 

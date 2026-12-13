@@ -1,0 +1,59 @@
+# Da fare: cosa rende il gioco giocabile bene
+
+Lista da spuntare. Si spunta una voce solo dopo averla **provata in gioco**, non quando il codice è scritto.
+Le voci "da verificare" sono ipotesi nate leggendo il codice: prima si prova, poi si decide se c'è lavoro.
+
+Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male finché guida e comandi non sono a posto.
+
+## 1. Le basi che si sentono in ogni secondo
+
+- [ ] **Guida**: auto con peso, derapata controllabile, freno a mano; differenze nette tra Ape, utilitaria e moto (da verificare giocando)
+- [ ] **Telecamera**: segue bene in curva, non entra nei muri dei vicoli stretti, si allarga in velocità
+- [ ] **Fluidità**: nessuno scatto entrando in città (Lecce si carica in 11 s e pesa il doppio di Galatina); misurare col Profiler
+- [ ] **Controller**: gamepad per guida, a piedi, menu e mappa
+- [ ] **Touch**: comandi a schermo per il cellulare
+
+## 2. Cose da fare
+
+- [ ] **Combattimento**: mira assistita, coperture, nemici che si spostano e reagiscono (il codice di armi e nemici è molto corto: da verificare)
+- [ ] **Polizia**: livelli di ricercato che crescono, posti di blocco, modi chiari per seminarla (cambiare auto, officina, nascondersi)
+- [ ] **Attività brevi e frequenti**: consegne con l'Ape, gare tra paesi, pesca, raccolta delle olive
+- [ ] **Economia**: i soldi comprano cose desiderabili (auto, modifiche in officina, case nei paesi, vestiti)
+- [ ] **Missioni varie**: non solo "vai lì, torna qui"; inseguimenti, pedinamenti, fughe, missioni a tempo
+- [ ] **Checkpoint a metà missione**: se si fallisce non si rifà tutto
+
+## 3. Il mondo che risponde
+
+- [ ] **Pedoni**: si scansano, si spaventano, litigano
+- [ ] **Traffico**: frena, suona il clacson, reagisce agli incidenti
+- [ ] **Suono**: motori diversi per veicolo, passi, campane, mare, cicale in campagna (non ci sono file in `Resources/Salento/Audio`: da verificare cosa c'è)
+- [ ] **Motivi per esplorare**: oggetti da trovare, punti panoramici, salti, sagre e mercati in giorni diversi
+- [ ] **Interni**: pochi ma entrabili (bar, officina, casa di Uccio)
+
+## 4. Chiarezza
+
+- [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
+- [ ] **Avvisi di fallimento**: si capisce sempre perché una missione è fallita
+- [ ] **Primi dieci minuti**: una missione iniziale che insegna guida, mappa e telefonino senza muri di testo
+- [ ] **Salvataggio automatico** dopo ogni missione
+- [ ] **Ripresa veloce** dopo la morte o l'arresto
+
+## 5. Tecnica
+
+- [ ] **Memoria degli script**: 1,3 GB riservati dalla generazione del mondo e mai restituiti; su cellulare è il problema numero uno
+- [ ] **Controllo partita a Unity appena aperto**: rifarlo dopo le modifiche del 13 dicembre 2026 (soglia 5500 MB)
+- [ ] **Shader del terreno su cellulare**: è diventato pesante, va misurato su un telefono
+- [ ] **Lecce**: 862 MB di mesh contro i 527 di Galatina; alleggerire o caricare a pezzi
+
+## 6. Mondo: cose lasciate a metà
+
+- [ ] **Muretti dei campi**: ora sono dipinti sul terreno, da vicino sono piatti
+- [ ] **Campi a scacchiera**: griglia regolare da 160 m, dall'alto si nota
+- [ ] **Castro**: blocco di tufo dietro al castello
+- [ ] **Leuca**: piazza lastricata in pendio dietro al faro
+- [ ] **Isolati grandi**: il centro resta un tetto unico (le terrazze coprono solo la fascia dietro le facciate)
+- [ ] **Rilievo vero**: gobbe e solchi sono solo colore, le facce del terreno restano piane da 25 m
+- [ ] **Riva**: niente schiuma dove il mare tocca la terra
+- [ ] **Nardò**: innestare la Guglia dell'Immacolata dettagliata (`nardo_guglia_immacolata` nello script) nella piazza
+- [ ] **Castello di Gallipoli**: scegliere la versione
+- [ ] **Paesi non ricontrollati** dopo le ultime modifiche: Copertino e Corigliano (fossati), Torre San Giovanni e Porto Cesareo (scoglio a quota bassa)
