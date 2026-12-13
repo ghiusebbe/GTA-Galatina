@@ -127,6 +127,7 @@ namespace Salento.World
         }
 
         const float Campo = 160f;
+        static Texture2D s_mappaCampi;
 
         /// <summary>Numero fra 0 e 1 fisso per il campo (colonna, riga) e per il seme: tipo di campo, tinta.</summary>
         static float Sorte(int cx, int cz, int seme)
@@ -233,6 +234,7 @@ namespace Salento.World
             var mappa = new Texture2D(ncx, ncz, TextureFormat.RGBA32, false, true) { name = "mappa_campi", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
             mappa.SetPixels32(campi);
             mappa.Apply(false, true);
+            s_mappaCampi = mappa;   // tenuta: Resources.UnloadUnusedAssets butta le texture che conosce solo lo shader
             Shader.SetGlobalTexture("_SalentoCampi", mappa);
             Shader.SetGlobalVector("_SalentoCampiRect", new Vector4(cx0 * Campo, cz0 * Campo, 1f / (ncx * Campo), 1f / (ncz * Campo)));
             return n;

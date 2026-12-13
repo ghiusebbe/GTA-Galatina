@@ -11,6 +11,7 @@ namespace Salento.World
         public const int Terra = 0, Coltura = 1, Incolto = 2, Pineta = 3, Macchia = 4, Spiaggia = 5, Roccia = 6;
 
         static byte[] s_b;
+        static Texture2D s_mappa;
         static int s_nx, s_nz;
         static float s_x0, s_z0, s_inv;
         static bool s_cercato;
@@ -67,6 +68,7 @@ namespace Salento.World
             t.SetPixels32(px);
             t.Apply(false, true);
             float cella = 1f / s_inv;
+            s_mappa = t;   // tenuta: Resources.UnloadUnusedAssets butta le texture che conosce solo lo shader
             Shader.SetGlobalTexture("_SalentoSuolo", t);
             // i nodi stanno al centro dei texel
             Shader.SetGlobalVector("_SalentoSuoloRect", new Vector4(s_x0 - cella * 0.5f, s_z0 - cella * 0.5f, s_inv / s_nx, s_inv / s_nz));
