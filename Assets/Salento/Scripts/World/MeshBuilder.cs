@@ -264,6 +264,88 @@ namespace Salento.World
         /// <summary>Balconi, persiane, cornicioni: la telecamera li disegna solo da vicino (vedi SalentoBootstrap).</summary>
         public const int LayerDettagli = 30;
         public const float DistanzaDettagli = 320f;
+
+        // ---- case da lontano: misurato a Lecce il 13/12/2026, 149 materiali = 1700 pezzetti da 50 triangoli nel campo visivo.
+        /// <summary>Se vero, per ogni zona nasce anche un pezzo unico a tinte piatte che oltre DistanzaDettagli prende
+        /// il posto dei pezzi veri (uno per materiale). Le collisioni restano sui pezzi veri.</summary>
+        public bool Lontano;
+        class Zona
+        {
+            public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
+            public readonly List<Color32> c = new List<Color32>();
+            public readonly List<int> t = new List<int>();
+            public readonly List<Renderer> vicini = new List<Renderer>();
+        }
+        readonly Dictionary<Vector2Int, Zona> m_zone = new Dictionary<Vector2Int, Zona>();
+        static readonly Dictionary<Material, Color32> s_tinte = new Dictionary<Material, Color32>();
+        static Material s_matLontano;
+        static Texture2D s_px;
+
+        /// <summary>Tinta media di un materiale: colore per il livello più piccolo della texture.</summary>
+        static Color32 Tinta(Material m)
+        {
+            if (s_tinte.TryGetValue(m, out var c)) return c;
+            Color col = m.HasProperty("_Color") ? m.color : Color.white;
+            var tex = m.HasProperty("_MainTex") ? m.mainTexture : null;
+            if (tex != null)
+            {
+                if (s_px == null) s_px = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                var rt = RenderTexture.GetTemporary(1, 1, 0);
+                var prima = RenderTexture.active;
+                Graphics.Blit(tex, rt);
+                RenderTexture.active = rt;
+                s_px.ReadPixels(new Rect(0, 0, 1, 1), 0, 0);
+                RenderTexture.active = prima;
+                RenderTexture.ReleaseTemporary(rt);
+                Color p = s_px.GetPixel(0, 0); p.a = 1f;
+                col *= p;
+            }
+            if (QualitySettings.activeColorSpace == ColorSpace.Linear) col = col.linear;
+            c = col;
+            s_tinte[m] = c;
+            return c;
+        }
+
+        void Accoda(Vector2Int key, Material mat, MeshBuilder b, Renderer vicino)
+        {
+            if (!m_zone.TryGetValue(key, out var z)) m_zone[key] = z = new Zona();
+            int da = z.v.Count;
+            Color32 tinta = Tinta(mat);
+            z.v.AddRange(b.vertices); z.n.AddRange(b.normals);
+            for (int i = 0; i < b.vertices.Count; i++) z.c.Add(tinta);
+            foreach (int i in b.triangles) z.t.Add(da + i);
+            z.vicini.Add(vicino);
+        }
+
+        void EmettiLontani()
+        {
+            if (m_zone.Count == 0) return;
+            if (s_matLontano == null) s_matLontano = new Material(Resources.Load<Shader>("Salento/Lontano")) { name = "lontano" };
+            foreach (var kv in m_zone)
+            {
+                var z = kv.Value;
+                var go = new GameObject($"Lontano_{kv.Key.x}_{kv.Key.y}");
+                go.transform.SetParent(m_parent, false);
+                go.isStatic = true;
+                var mesh = new Mesh { name = go.name };
+                if (z.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(z.v); mesh.SetNormals(z.n); mesh.SetColors(z.c); mesh.SetTriangles(z.t, 0);
+                mesh.UploadMeshData(true);
+                Meshes.Add(mesh);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = s_matLontano;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                var lg = go.AddComponent<LODGroup>();
+                lg.SetLODs(new[] { new LOD(0.5f, z.vicini.ToArray()), new LOD(0.0005f, new Renderer[] { mr }) });
+                lg.RecalculateBounds();
+                // Unity cambia livello per altezza sullo schermo: questa è l'altezza della zona vista da DistanzaDettagli (campo visivo 60°)
+                float soglia = Mathf.Clamp(lg.size * QualitySettings.lodBias / (DistanzaDettagli * 1.1547f), 0.02f, 0.95f);
+                lg.SetLODs(new[] { new LOD(soglia, z.vicini.ToArray()), new LOD(0.0005f, new Renderer[] { mr }) });
+            }
+            m_zone.Clear();
+        }
         readonly bool m_addCollider;
         readonly Dictionary<Material, MeshBuilder> m_builders = new Dictionary<Material, MeshBuilder>();
         int m_chunkCounter;
@@ -361,8 +443,9 @@ namespace Salento.World
                 list.Add(i);
             }
             if (m_remap.Length < v.Count) { m_remap = new int[v.Count]; m_stamp = new int[v.Count]; }
-            foreach (var list in m_tiles.Values)
+            foreach (var zona in m_tiles)
             {
+                var list = zona.Value;
                 if (list.Count == 0) continue;
                 m_part.Clear();
                 m_stampId++;
@@ -378,12 +461,13 @@ namespace Salento.World
                         }
                         m_part.triangles.Add(m_remap[idx]);
                     }
-                Emit(mat, m_part);
+                var mr = Emit(mat, m_part);
+                if (Lontano) Accoda(zona.Key, mat, m_part, mr);
             }
             b.Clear();
         }
 
-        void Emit(Material mat, MeshBuilder b)
+        MeshRenderer Emit(Material mat, MeshBuilder b)
         {
             var go = new GameObject($"{m_name}_{mat.name}_{m_chunkCounter++}");
             go.transform.SetParent(m_parent, false);
@@ -398,6 +482,7 @@ namespace Salento.World
                 s_pendingColliders.Add((go, mesh));   // il collider arriva in BakePendingColliders, calcolato in parallelo
             else
                 mesh.UploadMeshData(true);   // senza collider nessuno la rilegge: via la copia in RAM, resta solo sulla GPU
+            return mr;
         }
 
         /// <summary>Come Flush, un materiale per passo (costruzione a fette).</summary>
@@ -408,12 +493,14 @@ namespace Salento.World
                 FlushOne(kv.Key, kv.Value);
                 yield return null;
             }
+            EmettiLontani();
         }
 
         public void Flush()
         {
             foreach (var kv in m_builders)
                 FlushOne(kv.Key, kv.Value);
+            EmettiLontani();
         }
 
         static readonly List<(GameObject go, Mesh mesh)> s_pendingColliders = new List<(GameObject, Mesh)>();

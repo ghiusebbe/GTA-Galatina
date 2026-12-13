@@ -395,7 +395,7 @@ namespace Salento.World
         {
             var root = new GameObject("Paese " + t.name).transform;
             root.SetParent(m_root, false);
-            m_jobChunk = new TownChunk { root = root, solid = new MeshBatcher(root, "Edifici", true, 200f), deco = new MeshBatcher(root, "Dettagli", false, 200f) };
+            m_jobChunk = new TownChunk { root = root, solid = new MeshBatcher(root, "Edifici", true, 200f) { Lontano = true }, deco = new MeshBatcher(root, "Dettagli", false, 200f) };
             m_jobTown = t;
             m_jobTime = System.Diagnostics.Stopwatch.StartNew();
             m_job.Clear();
