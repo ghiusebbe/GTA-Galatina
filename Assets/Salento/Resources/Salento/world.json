@@ -1382,6 +1382,7 @@
     { "id": "castro_porto_vecchio",     "name": "Porto vecchio e depositi dei pescatori", "town": "castro",    "lat": 40.001565, "lon": 18.425293, "landmark": "insegna",  "clearRadius": 0 },
     { "id": "tricase_quercia",          "name": "Quercia Vallonea",                      "town": "tricase",   "offset": { "x": -230, "y": -60 }, "landmark": "quercia",  "clearRadius": 25 },
     { "id": "leuca_faro",               "name": "Faro di Leuca",                         "town": "leuca",     "lat": 39.79590, "lon": 18.36841, "landmark": "faro",     "clearRadius": 14 },
+    { "id": "leuca_basilica",           "name": "Basilica di Santa Maria de Finibus Terrae", "town": "leuca",  "lat": 39.796559, "lon": 18.368720, "landmark": "chiesa",   "clearRadius": 0, "heading": 90 },
     { "id": "leuca_porto",              "name": "Porto di Leuca",                        "town": "leuca",     "lat": 39.79681, "lon": 18.36160, "landmark": "porto",    "clearRadius": 12 },
     { "id": "portocesareo_spiaggia",    "name": "Spiaggia di Porto Cesareo",             "town": "portocesareo", "lat": 40.25977, "lon": 17.89482, "landmark": "porto", "clearRadius": 12 }
   ]
