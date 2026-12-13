@@ -758,9 +758,29 @@ namespace Salento.World
                             cPlain.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, 0f, clen * 0.25f, 0f, upperH * 0.25f);
                         }
                     }
-                    // parapetto del terrazzo ("pàramu") sopra questa casa, col suo intonaco
-                    props.Get(corrente.Plain).QuadUV(ca + Vector3.up * (height + 0.04f), ca + Vector3.up * (height + 0.59f),
-                        cb + Vector3.up * (height + 0.59f), cb + Vector3.up * (height + 0.04f), 0f, clen * 0.25f, 0f, 0.55f * 0.25f);
+                    // parapetto del terrazzo ("pàramu") sopra questa casa, col suo intonaco: un muretto vero (si vede anche
+                    // dal terrazzo), alto diverso da casa a casa
+                    float parH = 0.45f + (float)rng.NextDouble() * 0.6f;
+                    props.Get(corrente.Plain).AddBox((ca + cb) * 0.5f - kitOut * 0.1f + Vector3.up * (height + 0.04f),
+                        new Vector3(clen, parH, 0.2f), kitYaw);
+                    // il terrazzo di questa casa: una fascia di tetto col suo materiale e il muretto che la divide dal vicino
+                    // (un isolato intero aveva un tetto solo, enorme e tutto uguale)
+                    if (g > 0 && clen > 3f)
+                    {
+                        float prof = 6f + (float)rng.NextDouble() * 6f;
+                        Vector2 A2 = new Vector2(ca.x, ca.z), B2 = new Vector2(cb.x, cb.z), in2 = new Vector2(-kitOut.x, -kitOut.z);
+                        while (prof >= 3f && !(PolygonUtil.Contains(poly, A2 + in2 * prof) && PolygonUtil.Contains(poly, B2 + in2 * prof)
+                            && PolygonUtil.Contains(poly, (A2 + B2) * 0.5f + in2 * prof) && PolygonUtil.Contains(poly, (A2 + B2) * 0.5f + in2 * (prof * 0.5f))))
+                            prof *= 0.6f;
+                        if (prof >= 3f)
+                        {
+                            double rtc = rng.NextDouble();
+                            var terrazzo = rtc < 0.4 ? mats.Calce : rtc < 0.75 ? mats.Lastrico : mats.Get("guaina", new Color(0.47f, 0.46f, 0.44f));
+                            Vector3 su = Vector3.up * (height + 0.02f), fondo = -kitOut * prof;
+                            QuadSu(props.Get(terrazzo), ca + su, cb + su, cb + fondo + su, ca + fondo + su);
+                            props.Get(corrente.Plain).AddBox(ca - kitOut * (prof * 0.5f) + Vector3.up * height, new Vector3(0.18f, 0.4f, prof), kitYaw);
+                        }
+                    }
                 } while (fatte < baysTot);
 
                 Vector3 dir = edge / len;
@@ -844,7 +864,9 @@ namespace Salento.World
                 return new Vector3(centroid.x, height, centroid.z);
             }
             float roofArea = Mathf.Abs(PolygonUtil.SignedArea(poly));
-            if (roofArea > 40f)
+            // un giro di arredi ogni 150 m2 di tetto: un isolato intero aveva una cisterna sola
+            int giri = Mathf.Clamp(Mathf.RoundToInt(roofArea / 150f), 1, 10);
+            for (int giro = 0; giro < giri && roofArea > 40f; giro++)
             {
                 var mbWhite = props.Get(mats.Faro);
                 if (rng.NextDouble() < 0.45)
@@ -871,11 +893,20 @@ namespace Salento.World
                 }
             }
 
-            // camino salentino sul terrazzo (~35% degli edifici)
+            // torrino delle scale che sbuca sul terrazzo, sui tetti grandi
+            for (int giro = 0; giro < giri && roofArea > 250f; giro++)
+                if (rng.NextDouble() < 0.4)
+                {
+                    Vector3 tp = RoofSpot();
+                    props.Get(stile.Plain).AddBox(tp, new Vector3(2.6f, 2.4f, 3.2f), (float)rng.NextDouble() * 90f);
+                }
+
+            // camino salentino sul terrazzo (~35% delle case)
+            for (int giro = 0; giro < giri; giro++)
             if (rng.NextDouble() < 0.35)
             {
                 float ch = 1.15f + (float)rng.NextDouble() * 0.55f;
-                Vector3 cpos = new Vector3(centroid.x, height, centroid.z);
+                Vector3 cpos = giri == 1 ? new Vector3(centroid.x, height, centroid.z) : RoofSpot();
                 props.Get(stile.Plain).AddBox(cpos, new Vector3(0.65f, ch, 0.65f), 0f);
                 mbStone.AddBox(cpos + Vector3.up * ch, new Vector3(0.82f, 0.14f, 0.82f), 0f);
             }
@@ -2219,6 +2250,21 @@ namespace Salento.World
             for (int i = 0; i + 1 < flat.Count; i += 2)
                 list.Add(center + new Vector3(flat[i] + shift.x, 0, flat[i + 1] + shift.y));
             return list;
+        }
+
+        /// <summary>Quadrilatero orizzontale girato verso l'alto, qualunque sia il verso dei punti (UV dal mondo).</summary>
+        static void QuadSu(MeshBuilder mb, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            if (Vector3.Cross(b - a, c - a).y < 0f) { var t = b; b = d; d = t; }
+            int i = mb.vertices.Count;
+            foreach (var v in new[] { a, b, c, d })
+            {
+                mb.vertices.Add(v);
+                mb.normals.Add(Vector3.up);
+                mb.uvs.Add(new Vector2(v.x, v.z) * 0.35f);
+            }
+            mb.triangles.Add(i); mb.triangles.Add(i + 1); mb.triangles.Add(i + 2);
+            mb.triangles.Add(i); mb.triangles.Add(i + 2); mb.triangles.Add(i + 3);
         }
 
         public static void Extrude(MeshBuilder mb, List<Vector3> footprint, float height, bool roof = true, float baseY = 0f)
