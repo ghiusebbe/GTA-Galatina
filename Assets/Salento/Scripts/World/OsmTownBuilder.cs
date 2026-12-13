@@ -281,6 +281,9 @@ namespace Salento.World
                 float piuBasso = float.MaxValue;
                 foreach (var p in pts) piuBasso = Mathf.Min(piuBasso, Rilievo.Quota(p.x, p.z));
                 float salto = Rilievo.QuotaCasa(pts) - piuBasso;
+                // casa a cavallo di una scogliera (dislivello oltre un terzo della sua larghezza): resterebbe in cima
+                // a una colonna di tufo. La griglia del rilievo (25 m) lì non sa fare il gradino vero: niente casa
+                if (salto >= 4f && salto > 0.35f * (bmax - bmin).magnitude) continue;
                 // Isolato lungo su una pendenza dolce (meno dell'8%): segue il terreno, come la via che ha davanti.
                 // Tenuto in piano sul punto più alto, a un capo restava un muraglione con sopra un piano solo.
                 bool segueIlTerreno = salto >= 1.5f && salto < 0.08f * (bmax - bmin).magnitude;
