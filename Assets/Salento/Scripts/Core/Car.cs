@@ -275,10 +275,10 @@ namespace Salento.Core
 
             // Curva di coppia realistica: spunto vivo ai bassi regimi, progressivo verso la velocità massima
             float speedFrac = acc >= 0f ? Mathf.Clamp01(speed / Mathf.Max(1f, m_maxSpeed)) : Mathf.Clamp01(-speed / maxBack);
-            float torqueCurve = Mathf.Lerp(1.26f, 0.35f, speedFrac * speedFrac);
+            float torqueCurve = Mathf.Lerp(0.37f, 0.35f, speedFrac * speedFrac);   // spunto da auto, non da razzo: la velocità massima resta uguale
             float torque = (braking || overLimit || (handBrake && absSpeed < 4f)) ? 0f : acc * m_maxTorque * torqueCurve;
 
-            float brake = braking ? m_maxTorque * 2.6f * m_brakeMult
+            float brake = braking ? RigidBody.mass * 0.68f * m_brakeMult   // per ruota: circa 0,9 g in tutto, più l'aiuto ABS sotto
                 : (handBrake || dead) ? m_maxTorque * 3.2f
                 : hillHold ? m_maxTorque * 1.4f
                 : (Mathf.Abs(acc) < 0.05f ? m_maxTorque * 0.16f : 0f);
@@ -344,14 +344,14 @@ namespace Salento.Core
                 // Spunto pulito ai bassi regimi (evita impuntamenti su cordoli/salite)
                 if (!braking && !overLimit && !handBrake && Mathf.Abs(acc) > 0.1f && absSpeed < 14f)
                 {
-                    float launchBoost = (1f - absSpeed / 14f) * (m_maxTorque / Mathf.Max(300f, RigidBody.mass)) * 1.15f;
+                    float launchBoost = (1f - absSpeed / 14f) * (m_maxTorque / Mathf.Max(300f, RigidBody.mass)) * 0.3f;
                     RigidBody.AddForce(transform.forward * (acc * RigidBody.mass * launchBoost), ForceMode.Force);
                 }
 
                 // Frenata ABS netta e prevedibile (niente scivolate infinite prima degli incroci!)
                 if (braking)
                 {
-                    float decel = Mathf.Lerp(9.5f, 15.5f, Mathf.Clamp01(absSpeed / 25f)) * m_brakeMult;
+                    float decel = Mathf.Lerp(2f, 4f, Mathf.Clamp01(absSpeed / 25f)) * m_brakeMult;   // aiuto ai freni delle ruote, che fanno già il grosso
                     RigidBody.AddForce(-transform.forward * (Mathf.Sign(speed) * RigidBody.mass * decel), ForceMode.Force);
                 }
 

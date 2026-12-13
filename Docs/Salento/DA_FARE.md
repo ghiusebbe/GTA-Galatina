@@ -7,10 +7,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 ## 1. Le basi che si sentono in ogni secondo
 
-- [ ] **Guida**: auto con peso, derapata controllabile, freno a mano; differenze nette tra Ape, utilitaria e moto (da verificare giocando)
+- [ ] **Guida**: auto con peso, derapata controllabile, freno a mano; differenze nette tra Ape, utilitaria e moto
+  - Fatto il 13/12/2026, misurato con una prova automatica su rettilineo: spunto e freni. Sportiva 0-100 in 4,3 s (prima 1,7), Cinquino 6,3 s (prima 2,8), Ape 0-50 in 5,2 s, Vespa 0-100 in 8,2 s. Da 50 km/h ci si ferma in 7 m.
+  - Manca: provarla con le mani (la sensazione non si misura), tenuta in curva (ancora "sui binari": a 43 km/h gira in 9 m senza scivolare), derapata col freno a mano, missioni a tempo e inseguimenti con le auto più lente a partire.
 - [ ] **Telecamera**: segue bene in curva, non entra nei muri dei vicoli stretti, si allarga in velocità
 - [ ] **Fluidità**: nessuno scatto entrando in città (Lecce si carica in 11 s e pesa il doppio di Galatina); misurare col Profiler
 - [ ] **Controller**: gamepad per guida, a piedi, menu e mappa
+  - Scritto il 13/12/2026 (`Scripts/Core/Comandi.cs`, schema nel README), compila e il gioco parte. **Mai provato con un pad vero**: non ce n'era uno collegato.
+  - Manca: selezione nei pannelli fatti col mouse (scommesse, negozi, diario), scelta diretta dell'arma, vibrazione, scritte a schermo che dicono ancora "premi F".
 - [ ] **Touch**: comandi a schermo per il cellulare
 
 ## 2. Cose da fare
