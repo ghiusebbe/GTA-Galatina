@@ -9,6 +9,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - castro_porto_vecchio: Porto vecchio di Castro Marina — muro con gli archi dei depositi, blocco di tufo, colonna, scalo
 - castro_zinzulusa    : Grotta Zinzulusa (Castro) — volta di roccia a strapiombo con le stalattiti, imbocco, approdo e sentiero
 - nardo_piazza        : Piazza Salandra a Nardò — Guglia dell'Immacolata a cinque ordini con i santi e la statua in cima
+- nardo_fontana_toro  : Fontana del Toro a Nardò — muro a timpano, arco bianco, edicola col toro, tazza, vasca
 - gallipoli_fontana_greca: Fontana Greca di Gallipoli — facciata antica coi rilievi modellati, attico, vasca
 - gallipoli_castello  : Castello Angioino di Gallipoli — cortine a scarpa, torri tonde, torrione poligonale, Rivellino
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
@@ -3801,6 +3802,114 @@ def nardo_piazza():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---- Nardò, Fontana del Toro -----------------------------------------------------------
+# Origine: mezzo del muro di San Domenico contro cui sta la fontana (paese 34.85, 297.75), a terra; il muro è lungo
+# 9.1 m (OSM way 417667267) e guarda a nord-ovest verso la piazza (heading 145). Misure da una foto di riferimento
+# (120 px per metro): piedritti alti 6.1 m, colmo del timpano a 7.2 m, arco bianco di raggio 3.1 m, edicola alta 4.9 m.
+# Tutto modellato: il toro, la tazza, le nicchie con i vasi e la vasca sono geometria semplificata.
+kit.COLORS.update({
+    "nft_muro": (0.66, 0.64, 0.58), "nft_bianco": (0.92, 0.91, 0.87), "nft_pietra": (0.76, 0.71, 0.60),
+    "nft_fregio": (0.84, 0.80, 0.70), "nft_buio": (0.07, 0.07, 0.07), "nft_acqua": (0.18, 0.38, 0.42),
+    "nft_piazza": (0.56, 0.54, 0.50),
+})
+kit.TILE.update({"nft_muro": 4.0, "nft_bianco": 5.0, "nft_pietra": 1.8, "nft_fregio": 1.5, "nft_piazza": 4.0})
+
+
+def _nft_toro(x, z, d, k=1.0, mat="nft_fregio"):
+    """toro in piedi di profilo, muso verso sinistra di chi guarda (x positivo)."""
+    t = kit.tube
+    t(mat, (x - 0.44 * k, z + 0.52 * k, d), (x + 0.30 * k, z + 0.55 * k, d), 0.235 * k, 0.265 * k)           # corpo
+    t(mat, (x + 0.26 * k, z + 0.58 * k, d), (x + 0.50 * k, z + 0.72 * k, d), 0.25 * k, 0.16 * k)             # collo e garrese
+    t(mat, (x + 0.48 * k, z + 0.70 * k, d), (x + 0.70 * k, z + 0.58 * k, d), 0.145 * k, 0.085 * k)           # testa
+    for s in (-1, 1):
+        t(mat, (x + 0.50 * k, z + 0.78 * k, d + s * 0.08 * k), (x + 0.60 * k, z + 0.95 * k, d + s * 0.20 * k), 0.034 * k, 0.010 * k, seg=5)
+        for xx in (-0.36, 0.24):                                                                             # zampe
+            t(mat, (x + xx * k, z + 0.40 * k, d + s * 0.12 * k), (x + xx * k, z, d + s * 0.12 * k), 0.085 * k, 0.055 * k, seg=6)
+    t(mat, (x - 0.46 * k, z + 0.62 * k, d), (x - 0.56 * k, z + 0.22 * k, d), 0.028 * k, 0.018 * k, seg=5)    # coda
+
+
+def nardo_fontana_toro():
+    M, W, P_, F, BU = "nft_muro", "nft_bianco", "nft_pietra", "nft_fregio", "nft_buio"
+    kit.frame[:] = [0, 0, -1, 0, 0, -1]                    # x locale = sinistra di chi guarda, d = verso la piazza
+    sol = _collisioni_inizio()
+    L, HP, HC, RA, ZA = 4.55, 6.10, 7.20, 3.10, 2.50
+    # 1. Sagrato di basoli e muro a timpano con il grande arco bianco
+    box("nft_piazza", -6.0, 6.0, -0.30, 0.0, -0.30, 5.0)
+    box(W, -RA - 0.05, RA + 0.05, 0.0, ZA + RA + 0.05, -0.25, 0.02)                   # fondo bianco dell'arco
+    box(M, -L, -RA, 0.0, ZA, -0.25, 0.12)
+    box(M, RA, L, 0.0, ZA, -0.25, 0.12)
+    _arco_muro(M, 0.0, ZA, RA, -L, L, HP, -0.25, 0.12, 14)
+    kit.prism(M, [(-L + 0.9, HP), (L - 0.9, HP), (0.0, HC)], -0.25, 0.12)             # timpano
+    sol(False)
+    kit.arch_band(W, 0.0, ZA, RA + 0.10, RA + 0.10, 0.10, 0.12, 0.15, n=14)           # ghiera chiara dell'arco
+    for s in (-1, 1):
+        x0, x1 = sorted((s * L, s * (L - 0.9)))
+        box(M, x0, x1, 0.0, HP, 0.12, 0.20)                # piedritti in aggetto
+        box(W, x0 - 0.04, x1 + 0.04, HP, HP + 0.10, -0.25, 0.24)
+        box(M, x0 - 0.03, x1 + 0.03, 2.0, 2.3, 0.20, 0.25)                             # fascia del piedritto
+        kit.tube(F, (s * (L - 0.45), 1.45, 0.20), (s * (L - 0.45), 1.45, 0.24), 0.26, 0.26, seg=12)   # medaglione
+        kit.tube(M, (s * (L - 0.45), 1.45, 0.24), (s * (L - 0.45), 1.45, 0.26), 0.16, 0.16, seg=10)
+        kit.prism(W, [(s * (L - 0.9), HP), (s * (L - 0.9), HP + 0.10), (0.0, HC + 0.10), (0.0, HC)], -0.25, 0.20)   # copertina del timpano
+    # 2. Basamento e vasca bassa con il gradino
+    sol(True)
+    box(P_, -2.85, 2.85, 0.0, 0.30, 0.02, 2.30)
+    box(P_, -2.60, 2.60, 0.30, 0.85, 0.02, 1.90)
+    box(P_, -2.30, 2.30, 0.85, 1.15, 0.02, 1.25)           # banco su cui poggiano edicola e nicchie
+    sol(False)
+    box("nft_acqua", -2.42, 2.42, 0.85, 0.87, 1.27, 1.75)  # acqua della vasca, davanti al banco
+    box(F, -2.64, 2.64, 0.78, 0.92, 1.78, 1.94)            # orlo
+    # 3. Edicola centrale: corpo ad arco, nicchia scura, fregio, medaglione, mensola e toro
+    box(P_, -1.33, 1.33, 1.15, 3.55, 0.02, 0.30)
+    kit.half_disc(P_, 0.0, 3.55, 1.33, 0.02, 0.30, seg=14)
+    box(BU, -0.75, 0.75, 2.55, 3.05, 0.30, 0.31)           # nicchia
+    kit.half_disc(BU, 0.0, 3.05, 0.75, 0.30, 0.31, seg=12)
+    kit.arch_band(F, 0.0, 3.05, 0.93, 0.93, 0.16, 0.30, 0.36, n=12)                    # fregio attorno alla nicchia
+    for s in (-1, 1):
+        x0, x1 = sorted((s * 0.77, s * 0.93))
+        box(F, x0, x1, 2.55, 3.05, 0.30, 0.36)
+        box(F, min(s * 1.05, s * 1.33), max(s * 1.05, s * 1.33), 1.15, 3.40, 0.30, 0.34)   # lesene dell'edicola
+    for m in range(9):                                     # borchie del fregio
+        a = math.pi * (m + 0.5) / 9
+        kit.ball(F, 0.85 * math.cos(a), 3.05 + 0.85 * math.sin(a), 0.36, 0.05, seg=4)
+    kit.tube(F, (0.0, 4.32, 0.30), (0.0, 4.32, 0.37), 0.34, 0.34, seg=14)              # medaglione in cima
+    kit.tube(P_, (0.0, 4.32, 0.37), (0.0, 4.32, 0.40), 0.22, 0.22, seg=12)
+    kit.arch_band(F, 0.0, 3.55, 1.33, 1.33, 0.10, 0.30, 0.35, n=14)                    # cornice dell'edicola
+    box(F, -0.90, 0.90, 2.45, 2.56, 0.30, 0.78)            # mensola del toro
+    _nft_toro(-0.02, 2.56, 0.54, k=0.92)
+    # 4. Tazza su piede, davanti all'edicola
+    kit.frame[:] = [0, 0, -1, 0, 0, -1]
+    lathe(P_, 0.0, 0.84, 1.15, [(0.0, 0.40), (0.10, 0.38), (0.18, 0.20), (0.52, 0.15), (0.66, 0.30), (0.92, 0.74),
+                                (1.08, 0.80), (1.10, 0.73)], seg=14)
+    lathe("nft_acqua", 0.0, 0.84, 2.20, [(0.0, 0.02), (0.0, 0.73)], seg=14)
+    kit.tube("ferro", (0.0, 2.50, 0.60), (0.0, 2.40, 0.90), 0.025, 0.02, seg=5)        # cannella sotto il toro
+    # 5. Nicchie laterali con il vaso e la cannella
+    for s in (-1, 1):
+        c = s * 1.78
+        box(P_, c - 0.46, c + 0.46, 1.15, 2.30, 0.02, 0.26)
+        kit.half_disc(P_, c, 2.30, 0.46, 0.02, 0.26, seg=10)
+        box(BU, c - 0.22, c + 0.22, 1.45, 2.25, 0.26, 0.27)
+        kit.half_disc(BU, c, 2.25, 0.22, 0.26, 0.27, seg=8)
+        kit.arch_band(F, c, 2.25, 0.30, 0.30, 0.07, 0.26, 0.30, n=8)
+        lathe(F, c, 0.33, 1.50, [(0.0, 0.07), (0.08, 0.05), (0.20, 0.12), (0.42, 0.13), (0.54, 0.06), (0.62, 0.09)], seg=8,
+              squash=0.6)
+        kit.tube("ferro", (c, 1.52, 0.33), (c, 1.44, 0.52), 0.02, 0.016, seg=5)
+        box(F, c - 0.50, c + 0.50, 1.15, 1.25, 0.26, 0.34)
+    # 6. Lampione e paracarri davanti
+    for xx in (-3.6, 3.6):
+        lathe(P_, xx, 3.1, 0.0, [(0.0, 0.17), (0.55, 0.14), (0.62, 0.17), (0.72, 0.10)], seg=8)
+
+    ob = kit.build("nardo_fontana_toro")
+    _collisioni_fine("nardo_fontana_toro_collisioni")
+    spec = {"nft_muro": ("rumore", 256, 0.12, 0.08), "nft_bianco": ("rumore", 256, 0.04, 0.02),
+            "nft_pietra": ("rumore", 256, 0.09, 0.06), "nft_fregio": ("rumore", 256, 0.07, 0.05),
+            "nft_piazza": ("conci", 256, 6, 5, 0.10, 0.80, 0.10)}
+    for nome, img in _pietre_texture("nardo_ft_", 1930, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
 WHAT = {
     "lecce_santa_croce": lecce_santa_croce,
     "corigliano_castello": corigliano_castello,
@@ -3814,6 +3923,7 @@ WHAT = {
     "gallipoli_castello": gallipoli_castello,
     "gallipoli_fontana_greca": gallipoli_fontana_greca,
     "nardo_piazza": nardo_piazza,
+    "nardo_fontana_toro": nardo_fontana_toro,
 }
 
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
