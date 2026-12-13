@@ -14,6 +14,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fatto il 13/12/2026, a piedi: con le spalle al muro la telecamera finiva dentro il muro (15 prove su 112 nei vicoli di Galatina), ora 0 su 120. Se è a meno di 45 cm il personaggio sparisce.
   - Manca: la stessa prova in auto nei vicoli, alzare la visuale quando è schiacciata (la testa copre il centro dello schermo), giudicare a mano come segue in curva.
 - [ ] **Fluidità**: nessuno scatto entrando in città (Lecce si carica in 11 s e pesa il doppio di Galatina); misurare col Profiler
+  - Fatto il 13/12/2026, misurato nell'editor fermi al centro di Lecce: da 48 a 26 ms a fotogramma (da 21 a 38 al secondo), Galatina da 15 a 11 ms. Tolto il secondo passaggio di disegno per le ombre a cascata; balconi e persiane si disegnano solo entro 320 m.
+  - Manca: gli scatti mentre Lecce si carica (4 fotogrammi oltre 250 ms, uno da più di un secondo); le case sono spezzate in 149 materiali, cioè migliaia di pezzetti da 50 triangoli: da lontano servirebbe un pezzo unico per isolato; misurare in una build vera e su telefono.
 - [ ] **Controller**: gamepad per guida, a piedi, menu e mappa
   - Scritto il 13/12/2026 (`Scripts/Core/Comandi.cs`, schema nel README), compila e il gioco parte. **Mai provato con un pad vero**: non ce n'era uno collegato.
   - Manca: selezione nei pannelli fatti col mouse (scommesse, negozi, diario), scelta diretta dell'arma, vibrazione, scritte a schermo che dicono ancora "premi F".

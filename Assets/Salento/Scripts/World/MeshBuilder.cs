@@ -261,6 +261,9 @@ namespace Salento.World
     {
         readonly Transform m_parent;
         readonly string m_name;
+        /// <summary>Balconi, persiane, cornicioni: la telecamera li disegna solo da vicino (vedi SalentoBootstrap).</summary>
+        public const int LayerDettagli = 30;
+        public const float DistanzaDettagli = 320f;
         readonly bool m_addCollider;
         readonly Dictionary<Material, MeshBuilder> m_builders = new Dictionary<Material, MeshBuilder>();
         int m_chunkCounter;
@@ -384,6 +387,7 @@ namespace Salento.World
         {
             var go = new GameObject($"{m_name}_{mat.name}_{m_chunkCounter++}");
             go.transform.SetParent(m_parent, false);
+            if (m_name == "Dettagli") go.layer = LayerDettagli;
             go.isStatic = true;
             var mesh = b.ToMesh(go.name);
             Meshes.Add(mesh);
