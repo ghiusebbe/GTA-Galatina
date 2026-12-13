@@ -17,6 +17,7 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
   (Galatina ≠ Lecce ≠ Gallipoli; griko nella Grecìa): per scriverlo usa la skill **salento-dialetto**.
 - **Niente persone o clan reali**; luoghi pubblici veri sì, attività commerciali sempre inventate.
 - Battute brevi (una o due frasi), da sottotitolo: chi parla si capisce dal campo `speaker`.
+- Dopo aver scritto o cambiato dei dialoghi, ripassali con la skill **salento-dialoghi** (battute troppo scritte, spiegoni, chiuse a effetto).
 
 ## Come si costruisce una missione
 
