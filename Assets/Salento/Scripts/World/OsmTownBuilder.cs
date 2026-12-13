@@ -287,8 +287,10 @@ namespace Salento.World
                 if (!segueIlTerreno)
                 {
                     // l'altezza vera (DBT) parte dal punto più basso del terreno; il palazzo è posato su quello più alto:
-                    // la differenza la fa il basamento, non altri piani
-                    if (b.height > 0) h = Mathf.Max(h - salto, 3.5f);
+                    // la differenza la fa il basamento, non altri piani. Mai sotto i due piani (o l'altezza vera, se è
+                    // più bassa): il rilievo del gioco è più ripido di quello vero e schiacciava a un piano solo
+                    // i centri storici sulle mura (Gallipoli, Castro)
+                    if (b.height > 0) h = Mathf.Max(h - salto, Mathf.Min(h, 7f));
                     MeshBatcher.Ancora(Rilievo.QuotaCasa(pts));   // il palazzo resta rigido: piani e tetto orizzontali
                     Basamento(buildings.Get(mats.Tufo), pts);
                 }
