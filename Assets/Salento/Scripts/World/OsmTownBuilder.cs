@@ -278,16 +278,20 @@ namespace Salento.World
                     h = floors * 3.5f + R() * 0.4f;
                 }
 
-                if (b.height > 0)
+                float piuBasso = float.MaxValue;
+                foreach (var p in pts) piuBasso = Mathf.Min(piuBasso, Rilievo.Quota(p.x, p.z));
+                float salto = Rilievo.QuotaCasa(pts) - piuBasso;
+                // Isolato lungo su una pendenza dolce (meno dell'8%): segue il terreno, come la via che ha davanti.
+                // Tenuto in piano sul punto più alto, a un capo restava un muraglione con sopra un piano solo.
+                bool segueIlTerreno = salto >= 1.5f && salto < 0.08f * (bmax - bmin).magnitude;
+                if (!segueIlTerreno)
                 {
                     // l'altezza vera (DBT) parte dal punto più basso del terreno; il palazzo è posato su quello più alto:
                     // la differenza la fa il basamento, non altri piani
-                    float piuBasso = float.MaxValue;
-                    foreach (var p in pts) piuBasso = Mathf.Min(piuBasso, Rilievo.Quota(p.x, p.z));
-                    h = Mathf.Max(h - (Rilievo.QuotaCasa(pts) - piuBasso), 3.5f);
+                    if (b.height > 0) h = Mathf.Max(h - salto, 3.5f);
+                    MeshBatcher.Ancora(Rilievo.QuotaCasa(pts));   // il palazzo resta rigido: piani e tetto orizzontali
+                    Basamento(buildings.Get(mats.Tufo), pts);
                 }
-                MeshBatcher.Ancora(Rilievo.QuotaCasa(pts));   // il palazzo resta rigido: piani e tetto orizzontali
-                Basamento(buildings.Get(mats.Tufo), pts);
                 if (isChurch || isIndustrial)
                 {
                     Material mat = isChurch ? mats.PietraLeccese : mats.Lastrico;
@@ -612,7 +616,7 @@ namespace Salento.World
                     float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
                     // lato a valle: il palazzo è posato sul punto più alto e qui sotto c'è il basamento. Un portone o una
                     // serranda resterebbero per aria: al piano terra vanno le finestre di un piano normale
-                    bool aValle = g > 0 && quotaCasa - Rilievo.Quota((ca + cb) * 0.5f) > 1.2f;
+                    bool aValle = g > 0 && MeshBatcher.Ancorato && quotaCasa - Rilievo.Quota((ca + cb) * 0.5f) > 1.2f;
                     if (aValle)
                         buildings.Get(corrente.Upper).QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb,
                             uOff, uOff + g * 0.5f, 0.25f, 0.5f);

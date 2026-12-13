@@ -289,6 +289,9 @@ namespace Salento.World
         /// tetto orizzontali alla quota data; solo i vertici a terra seguono il terreno (Rilievo.Posa).</summary>
         public static void Ancora(float quota) { FineAncora(); s_ancora = quota; }
 
+        /// <summary>Si sta costruendo un palazzo rigido (fra Ancora e FineAncora)?</summary>
+        public static bool Ancorato => !float.IsNaN(s_ancora);
+
         /// <summary>Quota a cui posare un oggetto singolo (porte, finestre, balconi in instancing): quella del palazzo
         /// che si sta costruendo, altrimenti il terreno nel punto.</summary>
         public static float QuotaPosa(float x, float z) => float.IsNaN(s_ancora) ? Rilievo.Quota(x, z) : s_ancora;
