@@ -30,13 +30,14 @@ VOCE = {
     "Il corriere": ("Gallipoli / Nardò", "Spaccone, sgasa e sfotte"),
     "Radio Norma": ("Italiano (speaker notturno)", "Voce impastata, battute da radio di notte"),
     "Lo sposo": ("Italiano", "Disperato, ignorato"),
-    "Lu Scarpone": ("Lecce", "Sbrigativo, sospettoso"),
+    "Lu Scarpone": ("Lecce", "Sospettoso, parla poco e guarda molto; vigliacco quando resta solo"),
     "Uomo di Scrascia": ("Lecce", "Strafottente"),
     "Avv. Carrozzo": ("Lecce, registro alto", "Altezzoso, poi panico"),
     "Maresciallo Greco": ("Italiano (i carabinieri parlano sempre italiano)", "Calmo, stanco, onesto"),
     "Don Mimmo": ("Galatina", "Appassionato di motori, parla dei pezzi come di persone"),
     "Don Totò": ("Copertino (Arneo)", "Dignitoso, stanco, amaro"),
     "Radio Grecìa": ("Italiano (speaker)", "Tono da notiziario"),
+    "La commissaria": ("Italiano (Roma, registro da prefettura)", "Asciutta, stanca, non si stupisce più di niente"),
 }
 ZONA_SIDE = {"Pellegrina": "Copertino (Arneo)", "Za' Nunziata": "Tricase (Capo)", "Il figlio": "Corigliano (Grecìa)",
              "Mesciu Rocco": "Maglie", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
@@ -176,6 +177,16 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
   *ammucciatu* · *zinzuli* · *pèndenu* · *se ne ole scire* · *Dàmme la manu, sù* · *Me sta faci diventare onestu* ·
   *se stutanu* · *scotu* («sciolto») · *se ne scìu* / *scìu a fatiare* · *fusciu* / *fusciutu* · *Lu libru de li piacìri* · *n'atra fiata*
 - **Lecce:** per «nessuno» i leccesi dicono *nisciunu* (scelta provvisoria) o *ceddi*?
+- **Riscrittura della storia (dic 2026), forme nuove:** *De aprile* · *Ce ài cumbinatu?* · *sta me minaccia* · *Sta cercu fatìa* ·
+  *li lu devi tie* · *L'ànu misa stanotte* · *Ete quistu lu fattu* · *la carta la strazzu* / *Strazzu tre pagine* · *quiddhru ca cunza* ·
+  *aggiu ncignatu cu na schedina* · *Iu dissi sì. E suntu rimastu* · *Tandu nu tieni nienti de perdire* · *spettava iu, cu le luci stutate* ·
+  *l'ìa brusciatu* · *ammucciàvamu* · *Sciamu a lèggere ci simu* · *nci sinti puru tie* · *Totò lu furnaru* · *Comu face iddhru* ·
+  *Sta me spàranu* · *nu nchiani sulu* · *l'ànu sbajata* · *Te duvìanu* · *spèttame* · *l'aggiu dire* · *se n'à mangiati doi* ·
+  *Quattru ure* · *le ulie de cujire* · *Meju cussì* · *Quannu tornu vivu, ne cuntamu* · *Camina* («guida»)
+- **Riscrittura, leccese (Scrascia, Lu Scarpone, Carrozzo):** *nu chiùtere* · *nu te indu* · *zùccaru* · *pigghialu tie* · *Osçe* · *muvimentu* ·
+  *impeditu* · *la pacanu bonu* · *abbàllanu fore tiempu* · *Me sta chiàmanu* · *nu ene / ene* · *te la mìntenu te subra* · *megghiu te mie* ·
+  *me lassi nchianare* · *Ci noni* · *na cascia te fierru* · *nu vàlenu cchiù nienti* · *Me ulìanu bene* · *me basàvanu le mani* ·
+  *cce uèi a cangiu?* · *Nu lu scrìvere* · *lu canuscìi?* (al Maresciallo, dandogli del voi)
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)

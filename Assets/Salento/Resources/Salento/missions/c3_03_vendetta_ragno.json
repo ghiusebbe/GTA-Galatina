@@ -12,7 +12,7 @@
   "requires": [
     "c3_02_il_prestanome"
   ],
-  "summary": "Scrascia scopre chi gli ha rubato gli atti e manda i suoi in Piazza San Pietro. Difendi zio Cosimo e la pasticceria. Poi Scrascia telefona, e parla di tuo padre.",
+  "summary": "Scrascia sa chi gli ha rubato gli atti e manda i suoi in Piazza San Pietro. Difendi zio Cosimo e la pasticceria. Poi Scrascia telefona, e parla di tuo padre.",
   "steps": [
     {
       "type": "setHour",
@@ -70,9 +70,8 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Mena, va bonu, va bonu. Stutu lu focu. ...Ste fiji de ndrocchia me fannu perdere puru la crema.",
-          "it": "Ma dai, va bene, va bene. Spengo il fuoco. ...Questi figli di buona donna mi fanno perdere pure la crema.",
-          "nota": "Brontola rientrando"
+          "text": "Mena, va bonu, va bonu. Stutu lu focu. ...Quisti me fannu perdere puru la crema.",
+          "it": "Ma dai, va bene, va bene. Spengo il fuoco. ...Questi mi fanno perdere pure la crema."
         }
       ]
     },
@@ -111,7 +110,7 @@
     },
     {
       "type": "message",
-      "text": "Arriva il capo-squadra di Scrascia!",
+      "text": "Tornano Pinu e Ciccittu, coi compari!",
       "seconds": 2
     },
     {
@@ -159,7 +158,7 @@
     {
       "type": "killAll",
       "tag": "ondata2",
-      "text": "Elimina i rinforzi di Scrascia davanti alla piazza"
+      "text": "Respingi i compari di Scrascia davanti alla piazza"
     },
     {
       "type": "goto",
@@ -182,35 +181,31 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Sessant'anni de lu nonnu, sta putéa... Quindici anni aggiu pacatu, e moi me spàranu puru. Curnutu, vattutu e cacciatu de casa.",
-          "it": "Sessant'anni del nonno, questa bottega... Quindici anni ho pagato, e ora mi sparano pure. Cornuto, bastonato e cacciato di casa."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "La rimintimu a postu, ziu. A Turinu aggiu muntatu tre armadi Ikea sulu. Unu ncora sta mpiedi.",
-          "it": "La rimettiamo a posto, zio. A Torino ho montato tre armadi Ikea da solo. Uno è ancora in piedi."
+          "text": "Quindici anni aggiu pacatu, e moi me spàranu puru. Curnutu, vattutu e cacciatu de casa.",
+          "it": "Quindici anni ho pagato, e ora mi sparano pure. Cornuto, bastonato e cacciato di casa."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Bonasira, Uccio. Bella sirata, eh? Galatina de notte pare na cartulina. Cu quarche bucu.",
+          "text": "Bonasira, Uccio. Bella sirata, eh? Galatina te notte pare na cartulina. Cu quarche bucu.",
           "it": "Buonasera, Uccio. Bella serata, eh? Galatina di notte sembra una cartolina. Con qualche buco.",
-          "nota": "Al telefono. Rilassato"
+          "nota": "Al telefono. Dolce"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "T'aggiu datu fatìa. Sordi. Rispettu. E tie dai nu corpu a la utte e unu a lu tampagnu: me rrubbi le carte e le porti a na radio ca la sèntenu quattrucentu cristiani.",
-          "it": "Ti ho dato lavoro. Soldi. Rispetto. E tu tieni il piede in due scarpe: mi rubi le carte e le porti a una radio che la sentono quattrocento persone."
+          "text": "T'aggiu datu fatìa. Sordi. Rispettu. E tie dai nu corpu a la utte e unu a lu tampagnu.",
+          "it": "Ti ho dato lavoro. Soldi. Rispetto. E tu tieni il piede in due scarpe.",
+          "nota": "Al telefono. Più piano"
         },
         {
           "speaker": "Uccio",
-          "text": "Trecentu. Quattrucentu cu la casa de riposu. E vaffanculu, Scrascia.",
-          "it": "Trecento. Quattrocento con la casa di riposo. E vaffanculo, Scrascia."
+          "text": "Vafanculu, Scrascia.",
+          "it": "Vaffanculo, Scrascia."
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Ah, li turinesi. Crisciuti bboni. Comu sìrata. Iddhru puru mannava a fanculu. Poi disse no, e se ne scìu.",
-          "it": "Ah, i torinesi. Educati bene. Come tuo padre. Anche lui mandava a quel paese. Poi disse no, e se ne andò.",
-          "nota": "Al telefono. La voce si raffredda"
+          "text": "Comu sìrata. Iddhru puru mandava a fanculu. Poi disse no, e se ne scìu.",
+          "it": "Come tuo padre. Anche lui mandava a quel paese. Poi disse no, e se ne andò.",
+          "nota": "Al telefono. Quasi con affetto"
         },
         {
           "speaker": "Uccio",
@@ -219,18 +214,30 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Dumanda a Caddhripuli. A Mesciu Ninu. Iddhru se ricorda tuttu, quannu nu è mbriacu. Cioè la matina, de le sei a le sei e menza.",
-          "it": "Chiedi a Gallipoli. A Mastro Nino. Lui si ricorda tutto, quando non è ubriaco. Cioè la mattina, dalle sei alle sei e mezza."
+          "text": "Criti ca era nu santu? Dumanda a Caddhripuli, a Mesciu Ninu, pe' ci fatiava. Poi me dici ci sinti megghiu te mie.",
+          "it": "Credi che fosse un santo? Chiedi a Gallipoli, a Mastro Nino, per chi lavorava. Poi mi dici se sei meglio di me.",
+          "nota": "Al telefono. È il colpo vero"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Saluti a zìuta. E dìcili ca lu furnu ci lu pacu ieu. Cu l'interessi.",
+          "text": "Saluti a zìuta. E dìcili ca lu furnu ci lu pacu ièu. Cu l'interessi.",
           "it": "Saluti a tuo zio. E digli che il forno glielo pago io. Con gli interessi.",
-          "nota": "Al telefono. Gentilissimo. Riattacca"
+          "nota": "Al telefono. Riattacca"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ziu. Pe' ci fatiava sìrama?",
+          "it": "Zio. Per chi lavorava mio padre?"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "...S'à mpazzita la crema.",
+          "it": "...È impazzita la crema.",
+          "nota": "Si gira verso il forno. Non risponde"
         }
       ]
     }
   ],
   "reward": 1800,
-  "outro": "Tuo padre, dice Scrascia. A Gallipoli c'è qualcuno che sa la storia."
+  "outro": "Tuo padre non era un santo, dice Scrascia. A Gallipoli c'è qualcuno che sa per chi lavorava."
 }

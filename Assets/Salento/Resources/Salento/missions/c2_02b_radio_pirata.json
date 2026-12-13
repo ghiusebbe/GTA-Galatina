@@ -12,7 +12,7 @@
   "requires": [
     "c2_02_pizzica"
   ],
-  "summary": "Il ripetitore di Radio Grecìa è stato sabotato. Riaccendilo sotto la Guglia e difendi Ninetta mentre legge in diretta i nomi del quaderno.",
+  "summary": "Il ripetitore di Radio Grecìa è stato sabotato. Riaccendilo sotto la Guglia e difendi Ninetta mentre legge in diretta i nomi del quaderno. Col casco in testa: nessuno deve riconoscerti.",
   "steps": [
     {
       "type": "setHour",
@@ -39,7 +39,7 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Quei bastardi hanno tagliato il cavo del ripetitore sotto la Guglia. Stasera leggo il quaderno in diretta, o domani lo bruciano."
+          "text": "Hanno tagliato il cavo del ripetitore sotto la Guglia. Stasera leggo i nomi in diretta, o domani quel quaderno cambia pagine."
         },
         {
           "speaker": "Uccio",
@@ -52,15 +52,23 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Prendi l'Alfa e vola. Io scaldo la voce."
+          "text": "Prendi l'Alfa e vola. E mettiti questo."
         },
         {
           "speaker": "Uccio",
-          "text": "Una radio libera che va in onda solo se uno di Torino guida come un coglione."
+          "text": "Un casco."
         },
         {
           "speaker": "Ninetta",
-          "text": "Benvenuto nel servizio pubblico."
+          "text": "Di mio nonno. Se ti riconoscono, sei morto tu ed è morta la mia fonte."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "È un casco da Ape."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Mio nonno era prudente."
         }
       ]
     },
@@ -108,7 +116,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Perfetto. Guido una macchina rubata per la libertà di stampa. Se mi fermano, dico che sono un giornalista d'inchiesta."
+          "text": "Perfetto. Guido una macchina rubata, con un casco da Ape, per la libertà di stampa."
         }
       ]
     },
@@ -156,7 +164,7 @@
     {
       "type": "killAll",
       "tag": "sabotatori",
-      "text": "Elimina i sabotatori al ripetitore"
+      "text": "Liberati dei sabotatori al ripetitore"
     },
     {
       "type": "goto",
@@ -268,10 +276,23 @@
         {
           "speaker": "Ninetta",
           "text": "Senza zucchero. Ha il diabete, lo stronzo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Adesso Scarpone cerca chi ha letto il suo quaderno."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Cerca uno con un casco da Ape."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Cerca uno a cui piaceva la calligrafia.",
+          "nota": "Non ride"
         }
       ]
     }
   ],
   "reward": 750,
-  "outro": "Il Comune è sciolto. Scrascia esprime piena fiducia nella magistratura, e offre il rinfresco."
+  "outro": "Il Comune è sciolto. Scrascia esprime piena fiducia nella magistratura, e offre il rinfresco. Lu Scarpone cerca chi ha letto il suo quaderno."
 }

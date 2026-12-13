@@ -12,7 +12,7 @@
   "requires": [
     "c2_01_guglia"
   ],
-  "summary": "Scrascia organizza la festa di Melpignano per la TV e ha messo Uccio a gestire le comparse: tarantate a cinquanta euro e il pranzo. Intanto Lu Scarpone compra voti con i pieni di benzina, e Ninetta vuole il suo quaderno.",
+  "summary": "Scrascia organizza la festa di Melpignano per la TV e ha messo Uccio a gestire le comparse: tarantate a cinquanta euro e il pranzo. Vicino al palco Lu Scarpone compra voti con i pieni di benzina e segna tutto su un quaderno. Ninetta lo vuole fotografato, senza che lui se ne accorga.",
   "steps": [
     {
       "type": "setHour",
@@ -51,20 +51,16 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "E l'altra?"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Vuole ballare con le cuffiette. Ascolta reggaeton."
-        },
-        {
-          "speaker": "Ninetta",
           "text": "La pizzica è nata per curare un veleno. Stasera la vendono in prima serata, tra due pubblicità di materassi. Che schifo.",
           "nota": "Amara"
         },
         {
           "speaker": "Ninetta",
-          "text": "Lu Scarpone è vicino al palco. Ha un quaderno: nomi, voti, pieni di benzina. Lo voglio."
+          "text": "Lu Scarpone è vicino al palco. Ha un quaderno: nomi, voti, pieni di benzina."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Non rubarlo. Fotografalo. Se sparisce il quaderno, sparisci anche tu."
         },
         {
           "speaker": "Uccio",
@@ -106,14 +102,19 @@
       "lines": [
         {
           "speaker": "Lu Scarpone",
-          "text": "Ohu! Lu turinese de la diretta! Mena quai, ca te fazzu n'offerta.",
-          "it": "Ehi! Il torinese della diretta! Vieni qua, che ti faccio un'offerta.",
-          "nota": "Da imbonitore"
+          "text": "Lu turinese. Le tarantate toi abbàllanu fore tiempu.",
+          "it": "Il torinese. Le tue tarantate ballano fuori tempo.",
+          "nota": "Senza alzare gli occhi dal quaderno"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Tre sono di Valencia."
         },
         {
           "speaker": "Lu Scarpone",
           "text": "Na preferenza: nu pienu. Doi preferenze: pienu e lavaggiu. Tre: te portu la bombola a casa e te la ttaccu puru.",
-          "it": "Una preferenza: un pieno. Due preferenze: pieno e lavaggio. Tre: ti porto la bombola a casa e te la attacco pure."
+          "it": "Una preferenza: un pieno. Due preferenze: pieno e lavaggio. Tre: ti porto la bombola a casa e te la attacco pure.",
+          "nota": "A un passante, da imbonitore"
         },
         {
           "speaker": "Uccio",
@@ -122,13 +123,13 @@
         },
         {
           "speaker": "Lu Scarpone",
-          "text": "Quistu? Ete la Bibbia de lu paese, carusu. Ci nu stae quai intra, nu vota. E ci nu vota, nu mangia.",
+          "text": "Quistu? Ete la Bibbia te lu paese, carusu. Ci nu stae cquài intra, nu vota. E ci nu vota, nu mangia.",
           "it": "Questo? È la Bibbia del paese, ragazzo. Chi non sta qui dentro non vota. E chi non vota non mangia."
         },
         {
           "speaker": "Lu Scarpone",
-          "text": "...Ma tie pecché lu sta guardi? Ce sinti, de la Finanza?",
-          "it": "...Ma tu perché lo stai guardando? Cosa sei, della Finanza?",
+          "text": "...Ma tie pecché lu sta guardi?",
+          "it": "...Ma tu perché lo stai guardando?",
           "nota": "Sospettoso di colpo"
         },
         {
@@ -137,63 +138,69 @@
         },
         {
           "speaker": "Lu Scarpone",
-          "text": "La calligrafia. Carusi! Cquài! Quistu tene la faccia de nu sbirru e cunta comu nu milanese!",
-          "it": "La calligrafia. Ragazzi! Qua! Questo ha la faccia da sbirro e la parlata da milanese!",
-          "nota": "Urla, indietreggia"
+          "text": "La calligrafia. ...Me sta chiàmanu a lu palcu. Tie nu te mòvere te cquài. E nu tuccare nienti.",
+          "it": "La calligrafia. ...Mi stanno chiamando al palco. Tu non ti muovere da qui. E non toccare niente.",
+          "nota": "Lo fissa a lungo, poi va",
+          "actions": [
+            {
+              "who": "scarpone",
+              "act": "cammina",
+              "offset": {
+                "x": 34,
+                "y": 6
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "type": "despawn",
-      "tag": "scarpone"
-    },
-    {
-      "type": "spawnPeds",
-      "tag": "scarpone_ostile",
+      "type": "goto",
+      "text": "Fotografa il quaderno sul tavolo di Lu Scarpone",
       "poi": "melpignano_convento",
-      "count": 1,
-      "behaviour": "hostile",
-      "weapon": 346,
+      "radius": 2.5,
       "offset": {
         "x": -4,
-        "y": 57
-      },
-      "heading": 0,
-      "mustSurvive": false,
-      "model": 126
+        "y": 58
+      }
+    },
+    {
+      "type": "message",
+      "text": "Trecentoquaranta nomi fotografati. Il quaderno è rimasto al suo posto.",
+      "seconds": 3
     },
     {
       "type": "spawnPeds",
-      "tag": "picciotti",
+      "tag": "guardiani_palco",
       "poi": "melpignano_convento",
       "count": 3,
       "behaviour": "hostile",
       "weapon": 336,
       "offset": {
-        "x": 4,
-        "y": 52
+        "x": 26,
+        "y": 60
       },
-      "heading": 0,
+      "heading": 270,
       "mustSurvive": false,
       "models": [
         124,
         125,
-        126
+        127
       ]
     },
     {
-      "type": "killAll",
-      "tag": "scarpone_ostile",
-      "text": "Ferma Lu Scarpone e prendi il quaderno dei voti"
+      "type": "escape",
+      "tag": "guardiani_palco",
+      "text": "Qualcuno ti ha visto al tavolo: sparisci nel buio prima che ti riconoscano",
+      "radius": 110
     },
     {
-      "type": "killAll",
-      "tag": "picciotti",
-      "text": "Sistema gli scagnozzi"
+      "type": "despawn",
+      "tag": "guardiani_palco"
     },
     {
       "type": "goto",
-      "text": "Porta il quaderno a Ninetta",
+      "text": "Porta le foto a Ninetta",
       "poi": "melpignano_convento",
       "radius": 5,
       "offset": {
@@ -242,5 +249,5 @@
     }
   ],
   "reward": 600,
-  "outro": "Il quaderno di Lu Scarpone scotta più di un tamburello alla terza ora di pizzica."
+  "outro": "Trecentoquaranta nomi in un telefono. Il quaderno è ancora sul tavolo, e Lu Scarpone non sa niente. Per ora."
 }

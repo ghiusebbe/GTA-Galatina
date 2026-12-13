@@ -27,7 +27,7 @@ Il dialetto di ognuno segue la skill **salento-dialetto**; qui c'è il *caratter
 - **Come parla**: metà e metà. Galatinese con la famiglia, Gino, gli anziani e la gente del paese, e quando è arrabbiato o commosso; italiano "di Torino" con forestieri, turisti, Ninetta, i carabinieri e nelle battute da torinese. I carabinieri invece parlano sempre italiano. Fa spesso battute, soprattutto su sé stesso (Torino, il call center,
   i soldi che non ha). Scherza per sdrammatizzare, ma nei momenti veri si ferma. Quando è sincero o arrabbiato
   gli scappa il dialetto (*«Ziu...»*). Fa domande corte e insiste: «Zio. Il pallone?»
-- **Mai**: discorsi, morali. Una battuta per volta, non a raffica.
+- **Mai**: discorsi, morali. Una battuta per volta, non a raffica. Dopo le frasi che contano (la firma, «pe' dire no tocca cu parti», Don Totò in macchina) non fa nessuna battuta: la scena finisce lì.
 
 ### Zio Cosimo
 - **Vuole**: che nessuno si preoccupi per lui; che il nipote mangi.
@@ -107,12 +107,15 @@ Battute corte (3–12 parole), monologhi lunghi solo per il cattivo nel finale.
 | Tormentone | Chi | Dove torna |
 |---|---|---|
 | «Ventu» — la vetrina, e chi non paga, si rompe sempre per il vento | Zio Cosimo | c1_01 → c3_03 → c6_03 («Lu ventu sta in Procura») |
-| «Ài mangiatu?» — cambia discorso col cibo | Zio Cosimo | c1_01, c5_02, ultima battuta del gioco |
+| «Ài mangiatu?» — cambia discorso col cibo | Zio Cosimo | c2_00, c3_03 («s'à mpazzita la crema»), c5_02, ultima battuta del gioco |
 | «Era già rotto» | Uccio | c1_02, c1_03 |
 | «Quantu stai? Na simana?» | Gino | c1_02 → c6_02 («"Vediamo". Quistu ete già nu sì») |
 | «Nu lu sape mai ciuvieddhri» | Gino, Nonna | c1_02 → c6_03 |
-| Trecento ascoltatori, quattrocento con la casa di riposo | Ninetta, Uccio | c2_01, c2_02b, c3_03, c6_02 |
-| Pasticciotto senza zucchero | Scrascia | c1_03, c2_02b, c3_03, c5_01 |
+| Trecento ascoltatori, quattrocento con la casa di riposo | Ninetta, Uccio | c2_01, c2_02b, c6_02 |
+| Pasticciotto senza zucchero e insulina | Scrascia, Uccio | c1_03, c2_00, c2_02b, c5_01 (la borsa frigo), c5_01b, c6_01 (Uccio gliela riporta) |
+| «Mi piace la calligrafia» | Uccio, Lu Scarpone | c2_02 → c2_02b → c2_03 (la trappola) → c5_01 (Uccio la ripete a lui) |
+| «Una formalità» — la firma da testimone | Carrozzo, Uccio, Ninetta, Don Totò | c2_00 → c3_01 → c3_02 → c4_01b → c5_01b → c6_01 → c6_02 |
+| «Pescatore. Innocuo.» | Mesciu Ninu | c5_01b → c6_01 («pagina dodici l'hanno sbagliata») |
 | Il camioncino senza la quarta (era del padre) | Zio Cosimo, Mesciu Ninu, Uccio | c1_02b → c4_02 → c6_03 |
 | La diretta del matrimonio | Ninetta, Lu Scarpone, Padre Vito | c1_03, c2_01, c2_02 |
 | «Logistica» invece di contrabbando (l'unica battuta di Ninu) | Mesciu Ninu, Uccio | c4_01 |
@@ -129,7 +132,7 @@ lingue, comicità, scortesia», L'Idomeneo 25, 2018). Fa ridere la **scortesia**
 - **Minacce esagerate e concrete**: «Mo' te apru la capu e tte nde lleu le ragnatele», «Iu te ùnchiu li mussi».
 - **Imprecazioni inventate**: «Mannaggia la ciuccia zzoppa de...», «Mannaggia lu casu recotta de...».
 - **Soprannomi burleschi** (Pinu, Ciccittu, «lu stendinu», «lu turinese»).
-- **Insulti affettuosi tra amici** («fiju de ndrocchia», «cornutu», «fessa»): tra amici sono segno di affetto.
+- **Insulti affettuosi tra amici** («fiju de ndrocchia», «cornutu», «fessa»): tra amici sono segno di affetto. «Fiju de ndrocchia» è di Gino: gli altri hanno il loro (lo zio «fessa» e «la ciuccia zzoppa», Ninu «faccia de cazzu» e «capu vacante»), così le voci non si confondono.
 - **Italiano storpiato** quando uno si arrabbia o vuole fare il fine.
 - Parolacce sì (*cazzu, merda, fessa, fiju de ndrocchia*), bestemmie e santi mai.
 - Gli anziani insultano secco e senza ridere; i giovani si insultano ridendo.

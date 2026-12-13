@@ -12,7 +12,7 @@
   "requires": [
     "c5_01b_castro_covo"
   ],
-  "summary": "Il libro dei favori va alla commissaria, a Leuca, anche se dentro c'è lo zio Cosimo. Lungo la costa Scrascia ha messo i suoi posti di blocco. E quando Ninetta dice Tricase in diretta, arrivano due macchine nere che sparano.",
+  "summary": "Il libro dei favori va alla commissaria, a Leuca. Dentro ci sono lo zio Cosimo, Gino e Uccio stesso: basterebbe strappare tre pagine. Lungo la costa Scrascia ha messo i suoi posti di blocco, e la macchina che guidi è la sua.",
   "steps": [
     {
       "type": "setHour",
@@ -34,14 +34,15 @@
     {
       "type": "enterVehicle",
       "tag": "auto_prove",
-      "text": "Sali sull'auto con le prove"
+      "text": "Sali sull'auto di Scrascia con il libro"
     },
     {
       "type": "dialogue",
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Zio, nel libro ci sei anche tu. Quindici anni di luminarie. Se lo porto alla commissaria, finisci nei guai."
+          "text": "Ziu, intra lu libru nci sinti puru tie. Lu furnu, le luminarie. E nci suntu iu.",
+          "it": "Zio, nel libro ci sei anche tu. Il forno, le luminarie. E ci sono io."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -51,23 +52,31 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio, cazzu. Lu libru.",
-          "it": "Zio, cazzo. Il libro."
+          "text": "Ziu. Strazzu tre pagine. La toa, la mia, quiddhra de Gino. Nu lu sape ciuvieddhri.",
+          "it": "Zio. Strappo tre pagine. La tua, la mia, quella di Gino. Non lo sa nessuno.",
+          "nota": "In fretta. Ci ha già pensato"
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Aggiu fattu na teglia de pasticciotti...",
-          "it": "Ho fatto una teglia di pasticciotti..."
+          "text": "E Totò lu furnaru? E la cummare Rosaria? Strazzi puru le loru?",
+          "it": "E Totò il fornaio? E la comare Rosaria? Strappi anche le loro?",
+          "nota": "Al telefono. Calmo"
         },
         {
           "speaker": "Uccio",
-          "text": "ZIO."
+          "text": "Nu li canusciu.",
+          "it": "Non li conosco."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Oimmena... Trent'anni aggiu pacatu e statu zittu, Uccio. Sìrata disse no e se ne scìu.",
-          "it": "Mamma mia... Trent'anni ho pagato e sono stato zitto, Uccio. Tuo padre disse no e se ne andò.",
-          "nota": "Al telefono. Finalmente serio"
+          "text": "Appuntu. Strazzi le pagine de l'amici toi. Comu face iddhru.",
+          "it": "Appunto. Strappi le pagine degli amici tuoi. Come fa lui.",
+          "nota": "Al telefono. È la cosa più dura che abbia mai detto"
+        },
+        {
+          "speaker": "Zio Cosimo (al telefono)",
+          "text": "Quindici anni aggiu pacatu e suntu statu cittu, Uccio. Sìrata disse no e se ne scìu.",
+          "it": "Quindici anni ho pagato e sono stato zitto, Uccio. Tuo padre disse no e se ne andò."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -80,9 +89,8 @@
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Fusci. E a lu buffet nu mangiare li dolci de Lecce, ca suntu tutti surgelati.",
-          "it": "Corri. E al buffet non mangiare i dolci di Lecce, che sono tutti surgelati.",
-          "nota": "Al telefono. Commosso, non lo dà a vedere"
+          "text": "Fusci. E a lu buffet nu mangiare li dolci, ca suntu tutti surgelati.",
+          "it": "Corri. E al buffet non mangiare i dolci, che sono tutti surgelati."
         }
       ]
     },
@@ -122,25 +130,23 @@
       "lines": [
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "Uccio, sei in diretta! Cioè, non tu. Io. Racconto la tua fuga sulla litoranea.",
-          "nota": "Al telefono, eccitata"
+          "text": "Uccio, che macchina stai guidando?"
         },
         {
           "speaker": "Uccio",
-          "text": "Nu dire addu suntu, porca miseria!",
-          "it": "Non dire dove sono, porca miseria!"
+          "text": "Quella di Scrascia. È comoda."
         },
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "Ho detto «un ragazzo coraggioso, zona Tricase». Poi ho messo un pezzo di musica."
+          "text": "Ha l'antifurto satellitare. Ti vedono su una mappa da stamattina."
         },
         {
           "speaker": "Uccio",
-          "text": "Ninetta! Sto andando a Tricase!"
+          "text": "E me lo dici adesso?!"
         },
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "...Ah. Allora corri. E scusa."
+          "text": "L'ho letto adesso. Sul libretto. Che hai lasciato a me."
         }
       ]
     },
@@ -180,19 +186,25 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Ninetta. Retu de mie nc'ete doi machine nere. E nu suntu de la radio.",
-          "it": "Ninetta. Dietro di me ci sono due macchine nere. E non sono della radio.",
-          "nota": "Guarda lo specchietto"
+          "text": "Ninetta. Retu de mie nc'ete doi machine nere.",
+          "it": "Ninetta. Dietro di me ci sono due macchine nere."
         },
         {
           "speaker": "Ninetta (al telefono)",
-          "text": "...Ho detto Tricase in diretta. Lo so. Scusa. Di nuovo."
+          "text": "Cambia macchina!"
         },
         {
           "speaker": "Uccio",
-          "text": "Mena, mena... Sparanu! Ninetta, me stannu sparandu!",
-          "it": "Dai, dai... Sparano! Ninetta, mi stanno sparando!",
-          "nota": "Urla, sterza"
+          "text": "Dentro c'è il libro! E l'insulina!"
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Che te ne fai dell'insulina?!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nu lu sacciu! Mena, mena... Sta me spàranu!",
+          "it": "Non lo so! Dai, dai... Mi stanno sparando!"
         },
         {
           "speaker": "Ninetta (al telefono)",
@@ -225,8 +237,83 @@
         "y": -25
       },
       "vehicleTag": "auto_prove"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "commissaria",
+      "poi": "leuca_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 6,
+        "y": -30
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 902
+    },
+    {
+      "type": "goto",
+      "text": "Porta il libro alla commissaria, al convegno sul lungomare",
+      "poi": "leuca_porto",
+      "radius": 5,
+      "offset": {
+        "x": 6,
+        "y": -27
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "La commissaria",
+          "text": "Il convegno è su invito. E lei ha un vetro rotto nei capelli.",
+          "nota": "Bicchiere d'acqua in mano. Non si scompone"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ho un libro per lei. L'ha scritto Ottavio Scrascia."
+        },
+        {
+          "speaker": "La commissaria",
+          "text": "...Qui dentro c'è mezza provincia.",
+          "nota": "Sfoglia in piedi, veloce"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "A pagina duecentosei c'è mio zio. A duecentosette ci sono io."
+        },
+        {
+          "speaker": "La commissaria",
+          "text": "E me lo porta lo stesso."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mio zio dice di sì. Io ho solo guidato."
+        },
+        {
+          "speaker": "La commissaria",
+          "text": "A pagina uno ci sono io. «Offerto rinfresco. Ha preso solo l'acqua.»",
+          "nota": "Quasi sorride"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ha fatto bene. I dolci sono surgelati."
+        },
+        {
+          "speaker": "La commissaria",
+          "text": "Lo so. Li ha offerti lui."
+        }
+      ]
     }
   ],
   "reward": 3000,
-  "outro": "Il libro è a Leuca. Anche Scrascia."
+  "outro": "Il libro è della commissaria, con tutte le pagine. Scrascia è salito al faro, e aspetta un elicottero.",
+  "cast": [
+    {
+      "name": "La commissaria",
+      "tag": "commissaria"
+    }
+  ]
 }

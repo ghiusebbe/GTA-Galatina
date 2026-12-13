@@ -12,7 +12,7 @@
   "requires": [
     "c2_03_cava"
   ],
-  "summary": "Nello studio dell'Avv. Carrozzo, a Lecce, ci sono gli atti con cui Scrascia compra gli uliveti secchi. Rubali e scappa per i vicoli del barocco. Le firme dei venditori nascondono una sorpresa.",
+  "summary": "Nello studio dell'Avv. Carrozzo, a Lecce, ci sono gli atti con cui Scrascia compra gli uliveti secchi. Uccio ci è già stato, con una busta. Rubali e scappa per i vicoli del barocco: tra le firme ce n'è una che conosce.",
   "steps": [
     {
       "type": "setHour",
@@ -47,11 +47,16 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ottimo margine."
+          "text": "Lo conosco. Gli ho portato una busta."
         },
         {
           "speaker": "Ninetta",
-          "text": "Non fare il torinese, che ti mollo uno schiaffo."
+          "text": "Che busta?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Una busta.",
+          "nota": "Taglia corto"
         },
         {
           "speaker": "Ninetta",
@@ -109,9 +114,8 @@
       "lines": [
         {
           "speaker": "Avv. Carrozzo",
-          "text": "Ohè! Ce faci cu quiddhre carte, mascalzone?!",
-          "it": "Ehi! Che fai con quelle carte, mascalzone?!",
-          "nota": "Entra col tovagliolo al collo"
+          "text": "Ohè! Cce faci cu quiddhre carte, mascalzone?!",
+          "it": "Ehi! Che fai con quelle carte, mascalzone?!"
         },
         {
           "speaker": "Uccio",
@@ -119,19 +123,18 @@
         },
         {
           "speaker": "Avv. Carrozzo",
-          "text": "Aggiu turnatu pe' lu pasticciottu ca m'aggiu scurdatu! E trovu nu latru! Latru, struzzinu, camurrista e turinese!",
-          "it": "Sono tornato per il pasticciotto che avevo dimenticato! E trovo un ladro! Ladro, strozzino, camorrista e torinese!",
-          "nota": "Insulti a catena, in crescendo"
+          "text": "Aggiu turnatu pe' lu pasticciottu ca m'aggiu scurdatu! ...Ma tie sinti lu testimone! Quiddhru te la busta!",
+          "it": "Sono tornato per il pasticciotto che avevo dimenticato! ...Ma tu sei il testimone! Quello della busta!",
+          "nota": "Lo riconosce a metà frase"
         },
         {
           "speaker": "Uccio",
-          "text": "Torinese non è un reato."
+          "text": "Ho cambiato lavoro."
         },
         {
           "speaker": "Avv. Carrozzo",
-          "text": "Quai sì! Mo' chiamu li carabinieri... No. Megghiu de no. Carusi! Cquài! Scupàtelu!",
-          "it": "Qui sì! Ora chiamo i carabinieri... No. Meglio di no. Ragazzi! Qua! Spazzatelo via!",
-          "nota": "Ci ripensa a metà frase"
+          "text": "Mo' chiamu li carabinieri... No. Megghiu te no. Carusi! Cquài! Scupàtelu!",
+          "it": "Ora chiamo i carabinieri... No. Meglio di no. Ragazzi! Qua! Spazzatelo via!"
         }
       ]
     },
@@ -217,16 +220,30 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Certo. Sono gli unici che non gli rompono le palle."
+          "text": "Certo. Sono gli unici che non gli dicono mai di no."
         },
         {
           "speaker": "Ninetta",
-          "text": "Uno però gliele ha rotte. Stamattina. In radio.",
-          "nota": "Sorride, ha una notizia"
+          "text": "E questo. Uliveto a Copertino. Venditore deceduto nel 2023. Atto firmato il mese scorso."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Testimone: De Paolis Antonio.",
+          "nota": "Alza gli occhi dal foglio"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Era una formalità.",
+          "nota": "Piano"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "È sempre una formalità.",
+          "nota": "Senza cattiveria. È peggio"
         }
       ]
     }
   ],
   "reward": 1500,
-  "outro": "Il barocco di Lecce ne ha viste tante. Oggi ha visto anche un ex dipendente molto motivato."
+  "outro": "Scrascia compra la terra dai morti. E su un atto, accanto alla firma di un morto, c'è quella di Uccio."
 }

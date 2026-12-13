@@ -12,7 +12,7 @@
   "requires": [
     "c4_02_porto_selvaggio"
   ],
-  "summary": "All'alba, sotto il castello aragonese: l'auto di Scrascia con le sue carte sta per imbarcarsi al porto di Otranto. Corri.",
+  "summary": "All'alba, sotto il castello aragonese: Lu Scarpone ha capito che Scrascia affonda e scappa in traghetto, con la macchina del capo e la cassa. È l'unico che sa dov'è il libro. Corri al porto prima che si imbarchi.",
   "steps": [
     {
       "type": "setHour",
@@ -39,7 +39,7 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Qui sorge il primo sole d'Italia. Ed è il primo posto da cui Scrascia imbarca le carte, per farle sparire oltre il canale."
+          "text": "Qui sorge il primo sole d'Italia. Stamattina il primo a vederlo vuole essere Lu Scarpone. Dal ponte di un traghetto."
         },
         {
           "speaker": "Uccio",
@@ -89,7 +89,6 @@
       "models": [
         124,
         125,
-        126,
         127
       ]
     },
@@ -108,10 +107,68 @@
     {
       "type": "killAll",
       "tag": "scorta",
-      "text": "Elimina la scorta prima che l'auto salga sul traghetto"
+      "text": "Ferma la scorta prima che l'auto salga sul traghetto"
     },
     {
       "type": "clearTimer"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "otranto_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 7,
+        "y": -11
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Fermu! Fermu! Nu sparare! Ièu nu aggiu fattu nienti! Ièu scrivìa sulu!",
+          "it": "Fermo! Fermo! Non sparare! Io non ho fatto niente! Io scrivevo soltanto!",
+          "nota": "Mani in alto, esce da dietro la macchina",
+          "mood": "paura"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La calligrafia, eh?"
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Lu quadernu miu è nienti. Voti, benzina. Lu libru veru lu tene iddhru.",
+          "it": "Il mio quaderno è niente. Voti, benzina. Il libro vero ce l'ha lui."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Addù?",
+          "it": "Dove?"
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Ci te lu dicu, me lassi nchianare?",
+          "it": "Se te lo dico, mi lasci salire?",
+          "nota": "Guarda il traghetto"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ci me lu dici, te lassu a li carabinieri. Ci noni, a li piscaturi de Caddhripuli.",
+          "it": "Se me lo dici, ti lascio ai carabinieri. Se no, ai pescatori di Gallipoli."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "...A la Zinzulusa. Intra la grotta. Na cascia te fierru.",
+          "it": "...Alla Zinzulusa. Dentro la grotta. Una cassa di ferro.",
+          "nota": "Ci pensa poco"
+        }
+      ]
     },
     {
       "type": "enterVehicle",
@@ -119,40 +176,46 @@
       "text": "Prendi l'auto di Scrascia"
     },
     {
-      "type": "message",
-      "text": "Scrascia è scappato via terra, verso Leuca!",
-      "seconds": 3
-    },
-    {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta",
-          "text": "Nel bagagliaio c'è solo metà delle carte. E una borsa frigo."
+          "speaker": "Ninetta (al telefono)",
+          "text": "Scarpone se lo prende il Maresciallo. Cosa c'è in macchina?"
         },
         {
           "speaker": "Uccio",
+          "text": "La cassa. E una borsa frigo."
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
           "text": "Cosa c'è nella borsa frigo?"
         },
         {
-          "speaker": "Ninetta",
+          "speaker": "Uccio",
           "text": "Pasticciotti senza zucchero. E l'insulina."
         },
         {
-          "speaker": "Uccio",
-          "text": "...Si era portato la merenda. Quasi mi fa pena."
-        },
-        {
-          "speaker": "Ninetta",
-          "text": "L'altra metà delle carte, dicono, è alla Zinzulusa."
+          "speaker": "Ninetta (al telefono)",
+          "text": "Ha rubato la macchina al suo capo con le medicine dentro."
         },
         {
           "speaker": "Uccio",
-          "text": "In una grotta. Ma certo, cazzo. Dove, se no."
+          "text": "...Quasi mi fa pena.",
+          "nota": "Pausa"
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Quasi."
         }
       ]
     }
   ],
   "reward": 2500,
-  "outro": "Metà delle carte è vostra. L'altra metà è nascosta in una grotta."
+  "outro": "Lu Scarpone è dei carabinieri. Il libro è in una grotta. E in macchina c'è la merenda di Scrascia.",
+  "cast": [
+    {
+      "name": "Lu Scarpone",
+      "tag": "scarpone"
+    }
+  ]
 }

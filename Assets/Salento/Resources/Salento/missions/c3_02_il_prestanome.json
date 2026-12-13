@@ -12,7 +12,7 @@
   "requires": [
     "c3_01_barocco"
   ],
-  "summary": "Don Totò, contadino di Copertino, è vivo, ma per l'anagrafe è morto da tre anni: Carrozzo l'ha fatto «defunto» per vendere la sua terra. Ora i sicari vogliono mettere in pari il certificato. Portalo al Castello di Copertino.",
+  "summary": "Don Totò, contadino di Copertino, è vivo, ma per l'anagrafe è morto da tre anni: così Carrozzo ha venduto la sua terra, con la firma di Uccio come testimone. Ora i sicari vogliono mettere in pari il certificato. Portalo al Castello di Copertino. E diglielo.",
   "steps": [
     {
       "type": "setHour",
@@ -39,7 +39,7 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Don Totò, contadino di Copertino. Morto nel 2023, dicono gli atti."
+          "text": "Don Totò, contadino di Copertino. Il venditore del tuo atto. Morto nel 2023, dicono le carte."
         },
         {
           "speaker": "Ninetta",
@@ -59,11 +59,11 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E io?"
+          "text": "Ci vado io."
         },
         {
           "speaker": "Ninetta",
-          "text": "Tu lo porti via. Vivo. Possibilmente tutto intero."
+          "text": "Lo so che ci vai tu. Hai firmato tu."
         }
       ]
     },
@@ -90,7 +90,7 @@
       },
       "heading": 90,
       "mustSurvive": true,
-      "model": 44
+      "model": 901
     },
     {
       "type": "spawnPeds",
@@ -133,9 +133,8 @@
         },
         {
           "speaker": "Don Totò",
-          "text": "E moi quisti fiji de ndrocchia òlenu cu lu fazzu daveru.",
-          "it": "E ora questi figli di buona donna vogliono che lo faccia davvero.",
-          "nota": "Asciutto, senza paura"
+          "text": "E moi quisti òlenu cu lu fazzu daveru.",
+          "it": "E ora questi vogliono che lo faccia davvero."
         }
       ]
     },
@@ -174,40 +173,48 @@
           "it": "Vai piano, ragazzo."
         },
         {
-          "speaker": "Uccio",
-          "text": "Statte tranquillu, Don Totò. Lu certificatu già lu tieni, nu serve cu faci la prova.",
-          "it": "Tranquillo, Don Totò. Il certificato ce l'ha già, non serve fare la prova."
-        },
-        {
-          "speaker": "Don Totò",
-          "text": "A la mia età de quiddhru nu se scherza, fessa.",
-          "it": "Alla mia età di quello non si scherza, fesso.",
-          "nota": "Serio, non arrabbiato"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Scusati.",
-          "it": "Scusi."
-        },
-        {
           "speaker": "Don Totò",
           "text": "Trent'anni aggiu zappatu quiddhra terra. E nu mèticu ca nu aggiu mai vistu me l'à luata cu na firma.",
           "it": "Trent'anni ho zappato quella terra. E un medico che non ho mai visto me l'ha tolta con una firma."
         },
         {
-          "speaker": "Don Totò",
-          "text": "Ci lu trovu, a quiddhru mèticu, lu certificatu li lu fazzu iu. Cu la zappa.",
-          "it": "Se lo trovo, quel medico, il certificato glielo faccio io. Con la zappa.",
-          "nota": "Calmissimo"
+          "speaker": "Uccio",
+          "text": "...Le firme suntu doi, Don Totò.",
+          "it": "...Le firme sono due, Don Totò.",
+          "nota": "Guarda la strada. Gli costa"
         },
         {
           "speaker": "Uccio",
-          "text": "Don Totò, la facciamo rinascere giovane. Diciotto anni. Pure la patente nuova."
+          "text": "Lu mèticu. E lu testimone. Lu testimone suntu iu.",
+          "it": "Il medico. E il testimone. Il testimone sono io."
         },
         {
           "speaker": "Don Totò",
-          "text": "Basta cu me fannu vivu. A diciott'anni era cchiùi fessa de tie.",
-          "it": "Basta che mi facciano vivo. A diciott'anni ero più fesso di te."
+          "text": "...",
+          "nota": "Silenzio lungo. Guarda fuori dal finestrino",
+          "duration": 4
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Quantu t'ànu datu?",
+          "it": "Quanto ti hanno dato?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Millecinquecentu.",
+          "it": "Millecinquecento."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Trent'anni de zappa. Millecinquecentu euro.",
+          "it": "Trent'anni di zappa. Millecinquecento euro.",
+          "nota": "Fa il conto, senza rabbia"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Camina.",
+          "it": "Guida.",
+          "nota": "Non lo guarda più"
         }
       ]
     },
@@ -239,17 +246,23 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Una commissaria da Roma. Dicono che sia brava a resuscitare la gente. Servono tre moduli e una marca da bollo."
+          "text": "Una commissaria da Roma. Servono tre moduli e una marca da bollo."
         },
         {
           "speaker": "Don Totò",
-          "text": "Da Roma... Aggiu spettatu tre anni. Spettu n'addhru picca.",
-          "it": "Da Roma... Ho aspettato tre anni. Aspetto un altro po'.",
-          "nota": "Calmo"
+          "text": "Quannu tornu vivu, ne cuntamu. Iu e tie.",
+          "it": "Quando torno vivo, ne parliamo. Io e te.",
+          "nota": "Scende senza salutare"
         }
       ]
     }
   ],
   "reward": 1600,
-  "outro": "Don Totò è al sicuro. Per lo Stato resta morto, ma adesso qualcuno sa che è vivo."
+  "outro": "Don Totò è al sicuro. Per lo Stato resta morto. Con Uccio ha un conto aperto, ed è l'unico debito che Uccio vuole pagare.",
+  "cast": [
+    {
+      "name": "Don Totò",
+      "tag": "dontoto"
+    }
+  ]
 }

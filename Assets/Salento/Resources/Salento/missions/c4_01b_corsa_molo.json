@@ -12,7 +12,7 @@
   "requires": [
     "c4_01_mesciu_ninu"
   ],
-  "summary": "Gara clandestina notturna in Alfa Remo 157 contro il corriere di Scrascia, che ogni notte porta a Nardò gli incassi degli affitti in nero. Se vinci, ti dice l'ora dello sbarco.",
+  "summary": "Sabato Scrascia fa sbarcare qualcosa a Porto Selvaggio, e l'ora la sa solo il suo corriere, che ogni notte porta a Nardò gli incassi degli affitti in nero. Gara clandestina in Alfa Remo 157: se vinci, parla.",
   "steps": [
     {
       "type": "setHour",
@@ -39,13 +39,18 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu corriere ete quiddhru cu la catenina d'oru e la capu vacante. Ogni sira porta l'incassi a Nardò.",
-          "it": "Il corriere è quello con la catenina d'oro e la testa vuota. Ogni sera porta gli incassi a Nardò."
+          "text": "Sabatu Scrascia face sbarcare quarcosa a Portu Sarvaggiu. L'ura la sape sulu lu corriere sou.",
+          "it": "Sabato Scrascia fa sbarcare qualcosa a Porto Selvaggio. L'ora la sa solo il suo corriere."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Scummessa: ci vinci tie, te dice l'ura de lu sbarcu.",
-          "it": "Scommessa: se vinci tu, ti dice l'ora dello sbarco."
+          "text": "Quiddhru cu la catenina d'oru e la capu vacante. Ogni sira porta l'incassi a Nardò.",
+          "it": "Quello con la catenina d'oro e la testa vuota. Ogni sera porta gli incassi a Nardò."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Scummessa: ci vinci tie, te dice l'ura.",
+          "it": "Scommessa: se vinci tu, ti dice l'ora."
         },
         {
           "speaker": "Uccio",
@@ -59,13 +64,13 @@
         },
         {
           "speaker": "Uccio",
-          "text": "La dignità l'ho persa al matrimonio in diretta."
+          "text": "La dignità l'aggiu persa a Lecce. Cu na firma.",
+          "it": "La dignità l'ho persa a Lecce. Con una firma."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "La dignità nu se perde a nu matrimoniu. Se perde quannu dici sì a la gente sbagliata.",
-          "it": "La dignità non si perde a un matrimonio. Si perde quando dici sì alla gente sbagliata.",
-          "nota": "Serio, guarda il mare"
+          "text": "Tandu nu tieni nienti de perdire. Fusci.",
+          "it": "Allora non hai niente da perdere. Corri."
         }
       ]
     },

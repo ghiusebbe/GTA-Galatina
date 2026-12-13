@@ -55,11 +55,6 @@
           "nota": "Secco, senza ridere"
         },
         {
-          "speaker": "Uccio",
-          "text": "Grazie. Ete de famiglia.",
-          "it": "Grazie. È di famiglia."
-        },
-        {
           "speaker": "Mesciu Ninu",
           "text": "Tre anni intra a nu motoscafu, iu e iddhru. Cchiùi de nu matrimoniu.",
           "it": "Tre anni dentro un motoscafo, io e lui. Più di un matrimonio."
@@ -80,9 +75,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "E lu pizzu lu pàcanu li piscaturi. Pe' lu «decoro». Lu decoru de lu culu sou.",
-          "it": "E il pizzo lo pagano i pescatori. Per il «decoro». Il decoro del suo culo.",
-          "nota": "Sputa la parola"
+          "text": "E lu pizzu lu pàcanu li piscaturi. Pe' lu «decoro».",
+          "it": "E il pizzo lo pagano i pescatori. Per il «decoro»."
         },
         {
           "speaker": "Uccio",
@@ -166,10 +160,6 @@
           "nota": "Serissimo"
         },
         {
-          "speaker": "Uccio",
-          "text": "Logistica. Tipo Amazon, ma col motoscafo e senza recensioni."
-        },
-        {
           "speaker": "Mesciu Ninu",
           "text": "Na notte lu vecchiu Scrascia ulìa cu purtamu armi. No sigarette. Armi.",
           "it": "Una notte il vecchio Scrascia voleva che portassimo armi. Non sigarette. Armi."
@@ -190,22 +180,19 @@
           "nota": "Lento"
         },
         {
-          "speaker": "Mesciu Ninu",
-          "text": "Sabatu Scrascia face sbarcare quarcosa a Portu Sarvaggiu. Pe' sapire l'ura, tocca cu vinci na cursa contru lu corriere sou.",
-          "it": "Sabato Scrascia fa sbarcare qualcosa a Porto Selvaggio. Per sapere l'ora, devi vincere una corsa contro il suo corriere."
-        },
-        {
           "speaker": "Uccio",
-          "text": "Una corsa. Ovviamente. Qui si risolve tutto con le macchine e i pasticciotti."
+          "text": "E vui?",
+          "it": "E lei?"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "E cu la lingua citta.",
-          "it": "E con la lingua zitta."
+          "text": "Iu dissi sì. E suntu rimastu.",
+          "it": "Io dissi sì. E sono rimasto.",
+          "nota": "Guarda il mare. Fine della scena, nessuna battuta dopo"
         }
       ]
     }
   ],
   "reward": 800,
-  "outro": "Il mercato respira. E Uccio scopre perché suo padre, trent'anni fa, è partito."
+  "outro": "Il mercato respira. E Uccio sa perché suo padre, trent'anni fa, è partito. E chi invece è rimasto."
 }
