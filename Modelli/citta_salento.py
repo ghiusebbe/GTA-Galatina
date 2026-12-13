@@ -8,6 +8,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - castro_torrione     : Torre Capanne e mura (Castro) — torrione, muri di pietrame, salita, blocchi messapici
 - castro_porto_vecchio: Porto vecchio di Castro Marina — muro con gli archi dei depositi, blocco di tufo, colonna, scalo
 - castro_zinzulusa    : Grotta Zinzulusa (Castro) — volta di roccia a strapiombo con le stalattiti, imbocco, approdo e sentiero
+- nardo_piazza        : Piazza Salandra a Nardò — Guglia dell'Immacolata a cinque ordini con i santi e la statua in cima
 - gallipoli_fontana_greca: Fontana Greca di Gallipoli — facciata antica coi rilievi modellati, attico, vasca
 - gallipoli_castello  : Castello Angioino di Gallipoli — cortine a scarpa, torri tonde, torrione poligonale, Rivellino
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
@@ -3595,6 +3596,152 @@ def gallipoli_fontana_greca():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---- Nardò, Piazza Salandra: Guglia dell'Immacolata ------------------------------------
+# Origine: centro della guglia (paese 32.5, 327.2; OSM way 417662337, base tonda larga 5.4 m). Alta 19 m.
+# Proporzioni prese da una foto di riferimento (65 px per metro): base a gradini, cinque ordini ottagonali che si
+# stringono, quattro santi sul primo cornicione, quattro pinnacoli al terzo, globo e statua bianca in cima.
+# Niente foto incollate: specchiature, cartigli e volute sono modellati, semplificati.
+kit.COLORS.update({
+    "ngu_carparo": (0.55, 0.45, 0.31), "ngu_chiaro": (0.68, 0.59, 0.43), "ngu_scuro": (0.38, 0.31, 0.22),
+    "ngu_statua": (0.82, 0.78, 0.68), "ngu_bianco": (0.94, 0.93, 0.90), "ngu_piazza": (0.56, 0.54, 0.50),
+})
+kit.TILE.update({"ngu_carparo": 1.6, "ngu_chiaro": 1.4, "ngu_scuro": 1.2, "ngu_statua": 1.5, "ngu_bianco": 2.0, "ngu_piazza": 4.0})
+
+
+def _ngu_v(k, r):
+    a = math.radians(22.5 + 45 * k)
+    return (r * math.cos(a), r * math.sin(a))
+
+
+def _ngu_ott(r):
+    return [_ngu_v(k, r) for k in range(8)]
+
+
+def _ngu_fusto(mat, r0, z0, r1, z1):
+    """le otto facce piane di un ordine, tra due quote."""
+    kit.frame[:] = [0, 0, 1, 0, 0, 1]
+    for k in range(8):
+        (ax, ay), (bx, by) = _ngu_v(k, r0), _ngu_v(k + 1, r0)
+        (cx, cy), (dx, dy) = _ngu_v(k + 1, r1), _ngu_v(k, r1)
+        kit.add(mat, [(ax, ay, z0), (bx, by, z0), (cx, cy, z1), (dx, dy, z1)], [[0, 1, 2, 3]])
+
+
+def _ngu_cornice(z, r, sporge, alta, mat="ngu_chiaro"):
+    """cornicione a tre fasce: gola, toro sporgente, listello."""
+    _tappo(mat, _ngu_ott(r + sporge * 0.45), [], z, z + alta * 0.30)
+    _tappo(mat, _ngu_ott(r + sporge), [], z + alta * 0.30, z + alta * 0.72)
+    _tappo(mat, _ngu_ott(r + sporge * 0.6), [], z + alta * 0.72, z + alta)
+
+
+def _ngu_statua(a, r, z, h, mat="ngu_statua"):
+    """santo in piedi, panneggiato: veste a campana, busto, testa, braccia raccolte."""
+    kit.frame[:] = [r * math.cos(a), r * math.sin(a), -math.sin(a), math.cos(a), math.cos(a), math.sin(a)]
+    lathe(mat, 0.0, 0.0, z, [(0.0, 0.150 * h), (0.06 * h, 0.160 * h), (0.30 * h, 0.125 * h), (0.52 * h, 0.105 * h),
+                             (0.64 * h, 0.115 * h), (0.75 * h, 0.150 * h), (0.80 * h, 0.150 * h), (0.835 * h, 0.060 * h),
+                             (0.87 * h, 0.045 * h)], seg=8, squash=0.72)
+    kit.ball(mat, 0.0, z + 0.928 * h, 0.0, 0.068 * h, seg=8)
+    for s in (-1, 1):
+        g = (s * 0.175 * h, z + 0.60 * h, 0.05 * h)
+        kit.tube(mat, (s * 0.135 * h, z + 0.775 * h, 0.0), g, 0.042 * h, 0.036 * h)
+        kit.tube(mat, g, (s * 0.03 * h, z + 0.68 * h, 0.12 * h), 0.036 * h, 0.028 * h)
+
+
+def nardo_piazza():
+    C, K, SC = "ngu_carparo", "ngu_chiaro", "ngu_scuro"
+    GLOB = [0, 0, 1, 0, 0, 1]
+    sol = _collisioni_inizio()
+    # 1. Basolato della piazza e base tonda a gradini
+    kit.frame[:] = GLOB
+    box("ngu_piazza", -9.0, 9.0, -0.30, 0.0, -9.0, 9.0)
+    lathe(C, 0.0, 0.0, 0.0, [(0.0, 2.75), (0.38, 2.75), (0.40, 2.50), (0.80, 2.50), (0.85, 2.38)], seg=20)
+    # 2. I cinque ordini: (quota sotto, quota sopra, raggio, sporto e altezza del cornicione)
+    ordini = ((0.85, 3.85, 2.25, 0.20, 0.45), (4.30, 7.40, 1.80, 0.28, 0.60), (8.00, 10.30, 1.35, 0.25, 0.50),
+              (10.80, 12.50, 0.92, 0.16, 0.40), (12.90, 14.60, 0.63, 0.12, 0.50))
+    for i, (z0, z1, r, sp, hc) in enumerate(ordini):
+        _ngu_fusto(C, r, z0, r, z1)
+        _ngu_cornice(z1, r, sp, hc)
+        if i == 0:
+            sol(False)
+    # 3. Rilievi delle facce: lesene sugli spigoli, specchiature, cartigli
+    for i, (z0, z1, r, sp, hc) in enumerate(ordini):
+        hz = z1 - z0
+        for k in range(8):
+            h = kit.set_frame(_ngu_v(k, r), _ngu_v(k + 1, r))
+            le = 0.14 * h + 0.03
+            for s in (-1, 1):                              # lesena sullo spigolo, con base e capitello
+                x0, x1 = sorted((s * h, s * (h - le)))
+                box(K, x0, x1, z0, z1, 0.0, 0.05)
+            box(K, -h, h, z0, z0 + 0.10 * hz, 0.0, 0.07)
+            box(K, -h, h, z1 - 0.07 * hz, z1, 0.0, 0.07)
+            w = h - le - 0.06
+            za, zb = z0 + 0.18 * hz, z1 - 0.14 * hz
+            if w < 0.12:
+                continue
+            if i == 0 and k % 2 == 1:                      # epigrafi sulle facce principali del primo ordine
+                box(K, -w, w, za, zb, 0.0, 0.05)
+                box(SC, -w + 0.09, w - 0.09, za + 0.09, zb - 0.09, 0.05, 0.06)
+            elif i == 0:                                   # mensola a voluta sotto ogni santo
+                kit.spiral(K, 0.0, zb - 0.05, min(w, 0.42), 0.0, 0.10, 1, turns=1.0, t=0.10)
+                box(K, -0.10, 0.10, za, zb - 0.45, 0.0, 0.07)
+            else:                                          # specchiatura col cartiglio
+                box(K, -w, w, za, zb, 0.0, 0.03)
+                box(SC, -w + 0.06, w - 0.06, za + 0.06, zb - 0.06, 0.03, 0.04)
+                zc, a = (za + zb) / 2, min(w - 0.10, 0.34)
+                if a > 0.08:
+                    kit.prism(K, [(a * math.cos(2 * math.pi * m / 10), zc + 1.45 * a * math.sin(2 * math.pi * m / 10))
+                                  for m in range(10)], 0.04, 0.10)                       # cartiglio ovale
+                    kit.ball(K, 0.0, zc, 0.10, a * 0.42, seg=6)
+                    for s in (-1, 1):
+                        box(K, -a * 0.55, a * 0.55, zc + s * a * 1.62 - 0.035, zc + s * a * 1.62 + 0.035, 0.04, 0.08)
+    # 4. Santi sul primo cornicione, volute al secondo, pinnacoli al terzo (sugli spigoli diagonali)
+    for q in range(4):
+        a = math.radians(45 + 90 * q)
+        _ngu_statua(a, 2.12, 4.30, 1.65)
+        kit.frame[:] = [0, 0, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]     # x lungo il raggio
+        box(K, 1.80, 2.42, 4.02, 4.30, -0.30, 0.30)                                    # mensola del santo
+        kit.spiral(K, 2.05, 7.72, 0.40, -0.13, 0.13, 1, turns=1.1, t=0.11)             # volutone del secondo ordine
+        kit.spiral(K, 1.52, 10.62, 0.26, -0.09, 0.09, 1, turns=1.0, t=0.08)
+        lathe(K, 1.62, 0.0, 10.80, [(0.0, 0.16), (0.16, 0.16), (0.22, 0.09), (0.38, 0.17), (0.54, 0.09), (0.62, 0.11),
+                                    (1.75, 0.03), (1.82, 0.07), (1.92, 0.02)], seg=8)   # pinnacolo
+    for q in range(4):                                     # vasi piccoli sulle facce principali del quarto ordine
+        a = math.radians(90 * q)
+        kit.frame[:] = [0, 0, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]
+        lathe(K, 1.02, 0.0, 12.90, [(0.0, 0.08), (0.10, 0.12), (0.26, 0.06), (0.40, 0.02)], seg=6)
+    # 5. Collo, capitello, globo e statua dell'Immacolata
+    kit.frame[:] = GLOB
+    lathe(K, 0.0, 0.0, 15.10, [(0.0, 0.50), (0.12, 0.42), (0.55, 0.36), (0.66, 0.50), (0.78, 0.52), (0.86, 0.38)], seg=10)
+    kit.ball("ngu_statua", 0.0, 16.42, 0.0, 0.52, seg=12)
+    _ngu_statua(math.radians(-90), 0.0, 16.90, 2.05, mat="ngu_bianco")
+    # 6. Arredo della piazza: paracarri attorno, panchine, lampioni
+    kit.frame[:] = GLOB
+    sol(True)
+    for k in range(8):
+        x, y = 3.9 * math.cos(math.radians(45 * k)), 3.9 * math.sin(math.radians(45 * k))
+        lathe(C, x, y, 0.0, [(0.0, 0.17), (0.55, 0.14), (0.62, 0.17), (0.72, 0.10)], seg=8)
+    sol(False)
+    for k in range(8):
+        a0, a1 = math.radians(45 * k), math.radians(45 * k + 45)
+        if k % 2:
+            continue                                       # catena un tratto sì e uno no, per passare
+        p0, p1 = (3.9 * math.cos(a0), 3.9 * math.sin(a0)), (3.9 * math.cos(a1), 3.9 * math.sin(a1))
+        pm = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+        kit.tube("ferro", (p0[0], 0.60, p0[1]), (pm[0], 0.42, pm[1]), 0.018, 0.018, seg=4)
+        kit.tube("ferro", (pm[0], 0.42, pm[1]), (p1[0], 0.60, p1[1]), 0.018, 0.018, seg=4)
+    _lampione_lanterna(-7.0, -6.0)
+    _lampione_lanterna(7.0, 6.0)
+
+    ob = kit.build("nardo_piazza")
+    _collisioni_fine("nardo_piazza_collisioni")
+    spec = {"ngu_carparo": ("conci", 256, 10, 4, 0.10, 0.74, 0.22), "ngu_chiaro": ("rumore", 256, 0.10, 0.07),
+            "ngu_scuro": ("rumore", 256, 0.10, 0.08), "ngu_statua": ("rumore", 256, 0.07, 0.05),
+            "ngu_bianco": ("rumore", 256, 0.03, 0.02), "ngu_piazza": ("conci", 256, 6, 5, 0.10, 0.80, 0.10)}
+    for nome, img in _pietre_texture("nardo_", 1769, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
 WHAT = {
     "lecce_santa_croce": lecce_santa_croce,
     "corigliano_castello": corigliano_castello,
@@ -3607,6 +3754,7 @@ WHAT = {
     "castro_zinzulusa": castro_zinzulusa,
     "gallipoli_castello": gallipoli_castello,
     "gallipoli_fontana_greca": gallipoli_fontana_greca,
+    "nardo_piazza": nardo_piazza,
 }
 
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]

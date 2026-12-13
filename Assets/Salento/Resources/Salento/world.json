@@ -1364,7 +1364,7 @@
     { "id": "lecce_porta_napoli",       "name": "Porta Napoli",                           "town": "lecce", "lat": 40.35647, "lon": 18.16856, "landmark": "porta",    "clearRadius": 10 },
     { "id": "lecce_scommesse",          "name": "Sala Slot SalentoBet Lecce (fittizia)", "town": "lecce", "lat": 40.3544674, "lon": 18.170659, "landmark": "negozio", "clearRadius": 0, "heading": 99.7, "color": "#0d5c33", "signNome": "Sala Slot", "signTitolo": "SALENTOBET", "signMotto": "virtualini · slot · calcio", "signTesto": "#ffd400", "icon": 12 },
 
-    { "id": "nardo_piazza",             "name": "Piazza Salandra",                       "town": "nardo",     "lat": 40.17925, "lon": 18.03094, "landmark": "piazza",   "clearRadius": 9 },
+    { "id": "nardo_piazza",             "name": "Piazza Salandra",                       "town": "nardo",     "lat": 40.179219, "lon": 18.031022, "landmark": "piazza",   "clearRadius": 9 },
     { "id": "gallipoli_porto",          "name": "Porto di Gallipoli",                    "town": "gallipoli", "lat": 40.05486, "lon": 17.97891, "landmark": "porto",    "clearRadius": 12 },
     { "id": "gallipoli_castello",       "name": "Castello Angioino e Rivellino",         "town": "gallipoli", "lat": 40.055548, "lon": 17.978884, "landmark": "castello", "clearRadius": 0 },
     { "id": "gallipoli_fontana_greca",  "name": "Fontana Greca",                         "town": "gallipoli", "lat": 40.055911, "lon": 17.981079, "landmark": "insegna",  "clearRadius": 0 },
