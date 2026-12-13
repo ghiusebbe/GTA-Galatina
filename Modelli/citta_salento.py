@@ -3603,7 +3603,7 @@ def gallipoli_fontana_greca():
 # Niente foto incollate: specchiature, cartigli e volute sono modellati, semplificati.
 kit.COLORS.update({
     "ngu_carparo": (0.55, 0.45, 0.31), "ngu_chiaro": (0.68, 0.59, 0.43), "ngu_scuro": (0.38, 0.31, 0.22),
-    "ngu_statua": (0.82, 0.78, 0.68), "ngu_bianco": (0.94, 0.93, 0.90), "ngu_piazza": (0.56, 0.54, 0.50),
+    "ngu_statua": (0.82, 0.78, 0.68), "ngu_bianco": (0.94, 0.93, 0.90), "ngu_piazza": (0.56, 0.54, 0.50), "ngu_oro": (0.80, 0.62, 0.20),
 })
 kit.TILE.update({"ngu_carparo": 1.6, "ngu_chiaro": 1.4, "ngu_scuro": 1.2, "ngu_statua": 1.5, "ngu_bianco": 2.0, "ngu_piazza": 4.0})
 
@@ -3626,103 +3626,162 @@ def _ngu_fusto(mat, r0, z0, r1, z1):
         kit.add(mat, [(ax, ay, z0), (bx, by, z0), (cx, cy, z1), (dx, dy, z1)], [[0, 1, 2, 3]])
 
 
-def _ngu_cornice(z, r, sporge, alta, mat="ngu_chiaro"):
-    """cornicione a tre fasce: gola, toro sporgente, listello."""
-    _tappo(mat, _ngu_ott(r + sporge * 0.45), [], z, z + alta * 0.30)
-    _tappo(mat, _ngu_ott(r + sporge), [], z + alta * 0.30, z + alta * 0.72)
-    _tappo(mat, _ngu_ott(r + sporge * 0.6), [], z + alta * 0.72, z + alta)
+def _ngu_profilo(mat, z, profilo):
+    """modanatura ottagonale: profilo = [(altezza, raggio)], comprese le facce piane tra un raggio e l'altro."""
+    for (h0, r0), (h1, r1) in zip(profilo, profilo[1:]):
+        _ngu_fusto(mat, r0, z + h0, r1, z + h1)
+    kit.frame[:] = [0, 0, 1, 0, 0, 1]
 
 
-def _ngu_statua(a, r, z, h, mat="ngu_statua"):
-    """santo in piedi, panneggiato: veste a campana, busto, testa, braccia raccolte."""
+def _ngu_cornice(z, r, sp, h, mat="ngu_chiaro"):
+    """cornicione: listello, gola, toro sporgente, gocciolatoio e piano sopra, chiuso sotto e sopra."""
+    _ngu_profilo(mat, z, [(0.0, r - 0.02), (0.0, r + 0.25 * sp), (0.14 * h, r + 0.25 * sp), (0.20 * h, r + 0.45 * sp),
+                          (0.42 * h, r + 0.95 * sp), (0.60 * h, r + sp), (0.74 * h, r + 0.85 * sp), (0.80 * h, r + 0.62 * sp),
+                          (h, r + 0.62 * sp), (h, 0.05)])
+
+
+def _ngu_voluta(x, z, r, d0, d1, s, v=1, giri=1.05, n=9, mat="ngu_chiaro"):
+    """voluta piena a spirale nel piano (x, z): s = verso in x, v = verso in z."""
+    pts = []
+    for i in range(n + 1):
+        a = 2 * math.pi * giri * i / n
+        ro = r * (1 - 0.74 * i / n)
+        ri = ro * 0.62 - 0.01
+        pts.append(((x + s * ro * math.cos(a), z - v * ro * math.sin(a)), (x + s * ri * math.cos(a), z - v * ri * math.sin(a))))
+    for (o0, i0), (o1, i1) in zip(pts, pts[1:]):
+        kit.prism(mat, [o0, i0, i1, o1], d0, d1)
+
+
+def _ngu_statua(a, r, z, h, mat="ngu_statua", attributo=0):
+    """figura in piedi col mantello; attributo: 0 mani giunte, 1 bastone, 2 libro, 3 croce, 4 palma."""
     kit.frame[:] = [r * math.cos(a), r * math.sin(a), -math.sin(a), math.cos(a), math.cos(a), math.sin(a)]
-    lathe(mat, 0.0, 0.0, z, [(0.0, 0.150 * h), (0.06 * h, 0.160 * h), (0.30 * h, 0.125 * h), (0.52 * h, 0.105 * h),
-                             (0.64 * h, 0.115 * h), (0.75 * h, 0.150 * h), (0.80 * h, 0.150 * h), (0.835 * h, 0.060 * h),
-                             (0.87 * h, 0.045 * h)], seg=8, squash=0.72)
-    kit.ball(mat, 0.0, z + 0.928 * h, 0.0, 0.068 * h, seg=8)
-    for s in (-1, 1):
-        g = (s * 0.175 * h, z + 0.60 * h, 0.05 * h)
-        kit.tube(mat, (s * 0.135 * h, z + 0.775 * h, 0.0), g, 0.042 * h, 0.036 * h)
-        kit.tube(mat, g, (s * 0.03 * h, z + 0.68 * h, 0.12 * h), 0.036 * h, 0.028 * h)
+    box(mat, -0.19 * h, 0.19 * h, z, z + 0.05 * h, -0.15 * h, 0.15 * h)                 # zoccolo
+    z += 0.05 * h
+    h *= 0.95
+    lathe(mat, 0.0, 0.0, z, [(0.0, 0.150 * h), (0.05 * h, 0.158 * h), (0.28 * h, 0.122 * h), (0.50 * h, 0.100 * h),
+                             (0.63 * h, 0.108 * h), (0.75 * h, 0.140 * h), (0.80 * h, 0.140 * h), (0.835 * h, 0.058 * h),
+                             (0.87 * h, 0.044 * h)], seg=8, squash=0.70)
+    lathe(mat, 0.0, -0.035 * h, z + 0.10 * h, [(0.0, 0.185 * h), (0.30 * h, 0.170 * h), (0.60 * h, 0.172 * h),
+                                               (0.71 * h, 0.180 * h), (0.76 * h, 0.120 * h)], seg=8, squash=0.42)   # mantello
+    kit.ball(mat, 0.0, z + 0.928 * h, 0.0, 0.066 * h, seg=8)
+    kit.ball(mat, 0.0, z + 0.935 * h, -0.025 * h, 0.078 * h, seg=6)                     # velo o capelli
+    mani = {0: ((-0.025, 0.68), (0.025, 0.68)), 1: ((-0.20, 0.60), (0.03, 0.66)), 2: ((-0.05, 0.62), (0.05, 0.62)),
+            3: ((-0.04, 0.66), (0.22, 0.74)), 4: ((-0.19, 0.56), (0.06, 0.68))}[attributo]
+    for s, (mx, mz) in zip((-1, 1), mani):
+        g = (s * 0.172 * h, z + 0.60 * h, 0.05 * h)
+        kit.tube(mat, (s * 0.128 * h, z + 0.775 * h, 0.0), g, 0.042 * h, 0.036 * h)
+        kit.tube(mat, g, (mx * h, z + mz * h, 0.12 * h), 0.036 * h, 0.028 * h)
+    if attributo == 1:
+        kit.tube(mat, (-0.21 * h, z + 0.02 * h, 0.12 * h), (-0.20 * h, z + 0.98 * h, 0.12 * h), 0.016 * h, 0.016 * h, seg=5)
+    elif attributo == 2:
+        box(mat, -0.07 * h, 0.07 * h, z + 0.58 * h, z + 0.70 * h, 0.12 * h, 0.16 * h)
+    elif attributo == 3:
+        kit.tube(mat, (0.22 * h, z + 0.55 * h, 0.12 * h), (0.22 * h, z + 1.05 * h, 0.12 * h), 0.015 * h, 0.015 * h, seg=5)
+        kit.tube(mat, (0.15 * h, z + 0.94 * h, 0.12 * h), (0.29 * h, z + 0.94 * h, 0.12 * h), 0.015 * h, 0.015 * h, seg=5)
+    elif attributo == 4:
+        kit.tube(mat, (-0.19 * h, z + 0.50 * h, 0.12 * h), (-0.26 * h, z + 0.98 * h, 0.10 * h), 0.022 * h, 0.006 * h, seg=5)
 
 
 def nardo_piazza():
     C, K, SC = "ngu_carparo", "ngu_chiaro", "ngu_scuro"
     GLOB = [0, 0, 1, 0, 0, 1]
+    F = math.cos(math.radians(22.5))                       # dal raggio dei vertici alla distanza delle facce
     sol = _collisioni_inizio()
-    # 1. Basolato della piazza e base tonda a gradini
+    # 1. Basolato della piazza e base tonda a tre gradini
     kit.frame[:] = GLOB
     box("ngu_piazza", -9.0, 9.0, -0.30, 0.0, -9.0, 9.0)
-    lathe(C, 0.0, 0.0, 0.0, [(0.0, 2.75), (0.38, 2.75), (0.40, 2.50), (0.80, 2.50), (0.85, 2.38)], seg=20)
-    # 2. I cinque ordini: (quota sotto, quota sopra, raggio, sporto e altezza del cornicione)
-    ordini = ((0.85, 3.85, 2.25, 0.20, 0.45), (4.30, 7.40, 1.80, 0.28, 0.60), (8.00, 10.30, 1.35, 0.25, 0.50),
-              (10.80, 12.50, 0.92, 0.16, 0.40), (12.90, 14.60, 0.63, 0.12, 0.50))
-    for i, (z0, z1, r, sp, hc) in enumerate(ordini):
-        _ngu_fusto(C, r, z0, r, z1)
-        _ngu_cornice(z1, r, sp, hc)
+    lathe(C, 0.0, 0.0, 0.0, [(0.0, 2.78), (0.26, 2.78), (0.28, 2.62), (0.54, 2.62), (0.56, 2.48), (0.80, 2.48),
+                             (0.86, 2.40)], seg=20)
+    # 2. I quattro ordini ottagonali, rastremati: (sotto, sopra, raggio sotto, raggio sopra, sporto e altezza del cornicione)
+    ordini = ((0.86, 3.85, 2.32, 2.22, 0.30, 0.50), (4.35, 7.40, 1.86, 1.72, 0.34, 0.62),
+              (8.02, 10.30, 1.38, 1.27, 0.28, 0.52), (10.82, 12.45, 0.95, 0.85, 0.20, 0.42))
+    for i, (z0, z1, r0, r1, sp, hc) in enumerate(ordini):
+        _ngu_fusto(C, r0, z0, r1, z1)
+        _ngu_profilo(K, z0, [(0.0, r0 + 0.10), (0.16, r0 + 0.10), (0.26, r0 + 0.02)])   # zoccolo dell'ordine
+        _ngu_cornice(z1, r1, sp, hc)
         if i == 0:
             sol(False)
-    # 3. Rilievi delle facce: lesene sugli spigoli, specchiature, cartigli
-    for i, (z0, z1, r, sp, hc) in enumerate(ordini):
-        hz = z1 - z0
+    # 3. Lesene sugli spigoli e rilievi delle facce
+    for i, (z0, z1, r0, r1, sp, hc) in enumerate(ordini):
+        hz, rm = z1 - z0, (r0 + r1) / 2
         for k in range(8):
-            h = kit.set_frame(_ngu_v(k, r), _ngu_v(k + 1, r))
-            le = 0.14 * h + 0.03
-            for s in (-1, 1):                              # lesena sullo spigolo, con base e capitello
-                x0, x1 = sorted((s * h, s * (h - le)))
-                box(K, x0, x1, z0, z1, 0.0, 0.05)
-            box(K, -h, h, z0, z0 + 0.10 * hz, 0.0, 0.07)
-            box(K, -h, h, z1 - 0.07 * hz, z1, 0.0, 0.07)
-            w = h - le - 0.06
-            za, zb = z0 + 0.18 * hz, z1 - 0.14 * hz
-            if w < 0.12:
-                continue
-            if i == 0 and k % 2 == 1:                      # epigrafi sulle facce principali del primo ordine
-                box(K, -w, w, za, zb, 0.0, 0.05)
-                box(SC, -w + 0.09, w - 0.09, za + 0.09, zb - 0.09, 0.05, 0.06)
-            elif i == 0:                                   # mensola a voluta sotto ogni santo
-                kit.spiral(K, 0.0, zb - 0.05, min(w, 0.42), 0.0, 0.10, 1, turns=1.0, t=0.10)
-                box(K, -0.10, 0.10, za, zb - 0.45, 0.0, 0.07)
-            else:                                          # specchiatura col cartiglio
-                box(K, -w, w, za, zb, 0.0, 0.03)
-                box(SC, -w + 0.06, w - 0.06, za + 0.06, zb - 0.06, 0.03, 0.04)
-                zc, a = (za + zb) / 2, min(w - 0.10, 0.34)
-                if a > 0.08:
-                    kit.prism(K, [(a * math.cos(2 * math.pi * m / 10), zc + 1.45 * a * math.sin(2 * math.pi * m / 10))
-                                  for m in range(10)], 0.04, 0.10)                       # cartiglio ovale
-                    kit.ball(K, 0.0, zc, 0.10, a * 0.42, seg=6)
-                    for s in (-1, 1):
-                        box(K, -a * 0.55, a * 0.55, zc + s * a * 1.62 - 0.035, zc + s * a * 1.62 + 0.035, 0.04, 0.08)
-    # 4. Santi sul primo cornicione, volute al secondo, pinnacoli al terzo (sugli spigoli diagonali)
+            a = math.radians(22.5 + 45 * k)                # lesena sullo spigolo, con capitello
+            kit.frame[:] = [0, 0, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]
+            lw = 0.07 + 0.045 * rm
+            box(K, rm - 0.10, rm + 0.075, z0 + 0.26, z1, -lw, lw)
+            box(K, rm - 0.10, rm + 0.12, z1 - 0.13 * hz, z1 - 0.04 * hz, -lw - 0.03, lw + 0.03)
+            h = kit.set_frame(_ngu_v(k, rm), _ngu_v(k + 1, rm))
+            w = h - lw - 0.09
+            za, zb = z0 + 0.26 + 0.07 * hz, z1 - 0.17 * hz
+            zc = (za + zb) / 2
+            if i == 0 and k % 2 == 0:
+                continue                                   # facce diagonali del primo ordine: ci va il mensolone
+            box(K, -w, w, za, zb, -0.06, 0.035)            # specchiatura con la cornice
+            box(SC, -w + 0.07, w - 0.07, za + 0.07, zb - 0.07, 0.035, 0.045)
+            if i == 0:                                     # stemma sopra l'epigrafe
+                kit.prism(K, [(-0.30, zb - 0.22), (0.30, zb - 0.22), (0.30, zb - 0.62), (0.0, zb - 0.92), (-0.30, zb - 0.62)],
+                          0.045, 0.10)
+                box(K, -0.22, 0.22, zb - 0.20, zb - 0.10, 0.045, 0.10)
+                for n in range(4):                         # righe dell'epigrafe
+                    box(K, -w + 0.22, w - 0.22, za + 0.30 + 0.22 * n, za + 0.36 + 0.22 * n, 0.045, 0.055)
+            elif i < 3:                                    # cartiglio ovale con il bottone e due ricci
+                a2 = min(w - 0.12, 0.36 - 0.08 * i)
+                ovale = lambda q, e: [(q * math.cos(2 * math.pi * m / 10), zc + e * q * math.sin(2 * math.pi * m / 10))
+                                      for m in range(10)]
+                kit.prism(K, ovale(a2, 1.45), 0.045, 0.10)
+                kit.prism(SC, ovale(a2 * 0.55, 1.45), 0.10, 0.115)
+                for s in (-1, 1):
+                    kit.prism(K, [(-a2 * 0.7, zc + s * a2 * 1.58), (a2 * 0.7, zc + s * a2 * 1.58),
+                                  (0.0, zc + s * a2 * 2.05)], 0.045, 0.09)             # fastigio a punta sopra e sotto
+    # 4. Sugli spigoli diagonali: mensoloni coi santi, volutoni del secondo ordine, pinnacoli del terzo
     for q in range(4):
         a = math.radians(45 + 90 * q)
-        _ngu_statua(a, 2.12, 4.30, 1.65)
         kit.frame[:] = [0, 0, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]     # x lungo il raggio
-        box(K, 1.80, 2.42, 4.02, 4.30, -0.30, 0.30)                                    # mensola del santo
-        kit.spiral(K, 2.05, 7.72, 0.40, -0.13, 0.13, 1, turns=1.1, t=0.11)             # volutone del secondo ordine
-        kit.spiral(K, 1.52, 10.62, 0.26, -0.09, 0.09, 1, turns=1.0, t=0.08)
-        lathe(K, 1.62, 0.0, 10.80, [(0.0, 0.16), (0.16, 0.16), (0.22, 0.09), (0.38, 0.17), (0.54, 0.09), (0.62, 0.11),
-                                    (1.75, 0.03), (1.82, 0.07), (1.92, 0.02)], seg=8)   # pinnacolo
-    for q in range(4):                                     # vasi piccoli sulle facce principali del quarto ordine
-        a = math.radians(90 * q)
+        f1 = 2.27 * F
+        box(K, f1 - 0.05, f1 + 0.16, 1.55, 3.45, -0.17, 0.17)                          # mensolone a S sotto il santo
+        _ngu_voluta(f1 + 0.36, 3.42, 0.40, -0.17, 0.17, 1, v=1)
+        _ngu_voluta(f1 + 0.20, 1.55, 0.26, -0.15, 0.15, 1, v=-1)
+        box(K, f1 + 0.02, f1 + 0.56, 3.78, 3.90, -0.30, 0.30)                          # tavola sopra il mensolone
+        f2 = 1.72 * F
+        _ngu_voluta(f2 + 0.50, 7.70, 0.44, -0.13, 0.13, 1, v=1)                        # volutone del secondo ordine
+        _ngu_voluta(f2 + 0.20, 7.05, 0.22, -0.11, 0.11, 1, v=-1)
+        box(K, f2 - 0.04, f2 + 0.14, 7.05, 7.55, -0.11, 0.11)
+        f3 = 1.27 * F
+        _ngu_voluta(f3 + 0.34, 10.62, 0.27, -0.09, 0.09, 1, v=1)                       # mensola del pinnacolo
+        lathe(K, f3 + 0.42, 0.0, 10.82, [(0.0, 0.17), (0.16, 0.17), (0.22, 0.09), (0.40, 0.18), (0.56, 0.09), (0.64, 0.12),
+                                         (0.74, 0.07), (1.80, 0.03), (1.87, 0.075), (1.98, 0.02)], seg=8)
+        _ngu_statua(a, 2.30, 4.35, 1.62, attributo=q + 1)
+    for k in range(8):                                     # vasetti sugli spigoli del quarto cornicione
+        a = math.radians(22.5 + 45 * k)
         kit.frame[:] = [0, 0, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]
-        lathe(K, 1.02, 0.0, 12.90, [(0.0, 0.08), (0.10, 0.12), (0.26, 0.06), (0.40, 0.02)], seg=6)
-    # 5. Collo, capitello, globo e statua dell'Immacolata
+        lathe(K, 0.92, 0.0, 12.87, [(0.0, 0.07), (0.10, 0.11), (0.24, 0.05), (0.36, 0.015)], seg=6)
+    # 5. Parte alta tonda a balaustro, capitello, globo e statua dell'Immacolata con l'aureola
     kit.frame[:] = GLOB
-    lathe(K, 0.0, 0.0, 15.10, [(0.0, 0.50), (0.12, 0.42), (0.55, 0.36), (0.66, 0.50), (0.78, 0.52), (0.86, 0.38)], seg=10)
-    kit.ball("ngu_statua", 0.0, 16.42, 0.0, 0.52, seg=12)
-    _ngu_statua(math.radians(-90), 0.0, 16.90, 2.05, mat="ngu_bianco")
-    # 6. Arredo della piazza: paracarri attorno, panchine, lampioni
+    lathe(K, 0.0, 0.0, 12.87, [(0.0, 0.70), (0.14, 0.74), (0.32, 0.60), (0.80, 0.50), (1.22, 0.56), (1.50, 0.72),
+                               (1.66, 0.74), (1.80, 0.54), (2.05, 0.40), (2.58, 0.33), (2.74, 0.47), (2.90, 0.52),
+                               (3.02, 0.40)], seg=12)
+    for q in range(4):                                     # quattro riccioli attorno al balaustro
+        a = math.radians(45 + 90 * q)
+        kit.frame[:] = [0, 0, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]
+        _ngu_voluta(0.74, 14.25, 0.24, -0.07, 0.07, 1, v=1, n=7)
+    kit.frame[:] = GLOB
+    kit.ball("ngu_statua", 0.0, 16.36, 0.0, 0.50, seg=12)
+    _ngu_statua(math.radians(-90), 0.0, 16.82, 2.15, mat="ngu_bianco")
+    kit.frame[:] = [0, 0, -1, 0, 0, -1]                    # aureola di stelle dietro la testa, vista da sud
+    for m in range(12):
+        a0, a1 = 2 * math.pi * m / 12, 2 * math.pi * (m + 1) / 12
+        kit.tube("ngu_oro", (0.30 * math.cos(a0), 18.86 + 0.30 * math.sin(a0), -0.06),
+                 (0.30 * math.cos(a1), 18.86 + 0.30 * math.sin(a1), -0.06), 0.014, 0.014, seg=4)
+        kit.ball("ngu_oro", 0.30 * math.cos(a0), 18.86 + 0.30 * math.sin(a0), -0.06, 0.035, seg=4)
+    # 6. Arredo della piazza: paracarri con la catena, lampioni
     kit.frame[:] = GLOB
     sol(True)
     for k in range(8):
         x, y = 3.9 * math.cos(math.radians(45 * k)), 3.9 * math.sin(math.radians(45 * k))
         lathe(C, x, y, 0.0, [(0.0, 0.17), (0.55, 0.14), (0.62, 0.17), (0.72, 0.10)], seg=8)
     sol(False)
-    for k in range(8):
+    for k in range(0, 8, 2):                               # catena un tratto sì e uno no, per passare
         a0, a1 = math.radians(45 * k), math.radians(45 * k + 45)
-        if k % 2:
-            continue                                       # catena un tratto sì e uno no, per passare
         p0, p1 = (3.9 * math.cos(a0), 3.9 * math.sin(a0)), (3.9 * math.cos(a1), 3.9 * math.sin(a1))
         pm = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
         kit.tube("ferro", (p0[0], 0.60, p0[1]), (pm[0], 0.42, pm[1]), 0.018, 0.018, seg=4)
