@@ -68,8 +68,23 @@ Shader "Salento/Terreno"
             float2 uv = w * 0.11;
             float misto = smoothstep(0.3, 0.7, chiazze + fine * 0.3);
             fixed3 c = sparsa(_MainTex, IN.uv_MainTex, misto);
-            c = lerp(c, sparsa(_Campo, uv, misto), f.r * 0.8);
+            fixed3 campo = sparsa(_Campo, uv, misto);
+            c = lerp(c, campo, f.r * 0.8);
             c *= lerp(0.8, 1.14, f.g);
+            // Campagna: non solo terra nuda. Dove la mappa dice coltura (nessun altro suolo): un seminativo su tre è
+            // verde (grano in erba, foraggio), lungo i confini dei campi (160 m, come CountrysideGenerator.Campo)
+            // corre una striscia d'erba e in mezzo il muretto a secco, con qualche varco.
+            float coltura = 1 - saturate(max(max(m.r, m.g), max(m.b, m.a)) * 2);
+            // non c'è una texture d'erba: il verde prende la grana da quella del campo
+            fixed3 erbaTex = fixed3(0.36, 0.43, 0.19) * (0.45 + dot(campo, fixed3(0.4, 0.4, 0.4)) * 1.5) * (0.85 + chiazze * 0.3);
+            float verde = smoothstep(0.6, 0.68, f.g) * f.r * coltura;
+            c = lerp(c, erbaTex, verde * 0.9);
+            float2 nelCampo = frac((w + medio * 16 + fine * 3) / 160.0) * 160.0;
+            float confine = min(min(nelCampo.x, 160 - nelCampo.x), min(nelCampo.y, 160 - nelCampo.y));
+            float erba = (1 - smoothstep(1.2, 4.5 + chiazze * 4, confine)) * coltura;
+            c = lerp(c, erbaTex * fixed3(1.05, 0.95, 0.8), erba * 0.7);
+            float muretto = (1 - smoothstep(0.45, 0.7, confine)) * coltura * step(0.3, largo);
+            c = lerp(c, sparsa(_Roccia, uv * 3, misto) * (1.05 + grana * 0.5), muretto);
             c = lerp(c, tex2D(_Incolto, uv).rgb, m.r);
             c = lerp(c, tex2D(_Bosco, uv).rgb, m.g);
             // a pelo d'acqua e sui pendii ripidi la terra rossa non c'è: scoglio (la sabbia della mappa resta sabbia)
