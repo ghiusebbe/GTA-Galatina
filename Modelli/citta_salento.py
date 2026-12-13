@@ -6612,7 +6612,12 @@ def torresangiovanni_faro():
     def ott(r):
         return [(TSG_C[0] + r * math.cos(math.radians(TSG_A0 + 45 * k)), TSG_C[1] + r * math.sin(math.radians(TSG_A0 + 45 * k)))
                 for k in range(8)]
-    MARE = (3, 4, 5, 6)                                # lati a scacchi: da ovest-nord-ovest a sud-sud-est
+    MARE = (5, 6, 7)                                   # lati a scacchi (più l'ultima colonna del lato 4, che gira lo spigolo)
+
+    def scacco(i, c, r):                               # colore del riquadro: tre colonne per lato, alternate di seguito
+        if i in MARE or (i == 4 and c == 2):           # anche girando gli spigoli (dalla foto ravvicinata dal mare)
+            return N if (3 * i + c + r) % 2 == 1 else PI
+        return None
 
     # 1. Torre: scarpa, cordone, fusto, beccatelli con una caditoia per lato, parapetto e ringhiera
     sol(True)
@@ -6627,47 +6632,48 @@ def torresangiovanni_faro():
     for i in range(8):
         h = kit.set_frame(b1[i], b1[(i + 1) % 8])
         tube(B, (-h - 0.08, ZK, 0.02), (h + 0.08, ZK, 0.02), 0.16, seg=6)                  # cordone
-        col = N if i in MARE else B
-        n = 9
-        for k in range(n):                             # beccatelli
-            x = -h + 2 * h * (k + 0.5) / n
+        for k in range(9):                             # beccatelli: tre per colonna, del colore della terza fila
+            x = -h + 2 * h * (k + 0.5) / 9
             if abs(x) < 0.5:
                 continue
-            c = (N if (k < n // 2) == (i % 2 == 0) else B) if i in MARE else B
+            c = scacco(i, k // 3, 2) or B
             box(c, x - 0.14, x + 0.14, ZB - 0.35, ZB + 0.25, 0.0, 0.36)
             box(c, x - 0.14, x + 0.14, ZB - 0.6, ZB - 0.35, 0.0, 0.2)
-        box(B, -0.6, 0.6, ZB - 0.1, ZP + 0.2, 0.3, 0.9)                                    # caditoia
-        box(B, -0.68, 0.68, ZP + 0.2, ZP + 0.3, 0.25, 0.97)
-        box(B, -0.6, 0.6, ZP + 0.3, ZP + 0.38, 0.3, 0.9)
-        box(B, -0.68, 0.68, ZB - 0.1, ZB, 0.3, 0.95)
+        cm = N if scacco(i, 1, 2) == N else B          # la caditoia sta nella colonna di mezzo e ne prende il colore
+        box(cm, -0.6, 0.6, ZB - 0.1, ZP + 0.2, 0.3, 0.9)                                   # caditoia
+        box(cm, -0.68, 0.68, ZP + 0.2, ZP + 0.3, 0.25, 0.97)
+        box(cm, -0.6, 0.6, ZP + 0.3, ZP + 0.38, 0.3, 0.9)
+        box(cm, -0.68, 0.68, ZB - 0.1, ZB, 0.3, 0.95)
         box(BU, -0.36, 0.36, ZT + 0.2, ZT + 0.8, 0.9, 0.91)                                # nicchia con il fondo inclinato
         kit.add(B, [kit.P(-0.36, ZT + 0.2, 0.98), kit.P(0.36, ZT + 0.2, 0.98), kit.P(0.36, ZT + 0.55, 0.905), kit.P(-0.36, ZT + 0.55, 0.905)],
                 [[0, 1, 2, 3]])
         box(B, -0.44, 0.44, ZT + 0.12, ZT + 0.2, 0.9, 1.0)
-        cm = N if i in MARE else B
         for sg in (-1, 1):                             # mensole a tre gradini sotto la caditoia
             for g in range(3):
                 box(cm, sg * 0.45 - 0.13, sg * 0.45 + 0.13, ZB - 0.1 - 0.3 * (g + 1), ZB - 0.1 - 0.3 * g, 0.0, 0.75 - 0.22 * g)
-        if i in MARE:                                  # scacchi: due file sul fusto, mezza fila sul parapetto
+        he = h + 0.36 * math.tan(math.radians(22.5))
+        for c in range(3):                             # scacchi: due file sul fusto, la terza è la fascia dei beccatelli col parapetto
+            xa, xb = -h + 2 * h * c / 3, -h + 2 * h * (c + 1) / 3
             for r in range(2):
-                for c in range(2):
-                    box(N if (r + c + i) % 2 == 0 else PI, -h + h * c, -h + h * (c + 1), ZK + 0.2 + QS * r, ZK + 0.2 + QS * (r + 1), 0.0, 0.025)
-            if i in (4, 6):                            # pluviale nero dal terrazzo al piede (dalla foto)
+                if scacco(i, c, r):
+                    box(scacco(i, c, r), xa, xb, ZK + 0.2 + QS * r, ZK + 0.2 + QS * (r + 1), 0.0, 0.025)
+            if scacco(i, c, 2):
+                box(scacco(i, c, 2), xa, xb, ZK + 0.2 + 2 * QS, ZB + 0.25, 0.0, 0.025)
+                box(scacco(i, c, 2), -he if c == 0 else xa, he if c == 2 else xb, ZB + 0.25, ZP, 0.36, 0.385)
+        if i in MARE:
+            if i in (5, 7):                            # pluviale nero dal terrazzo al piede (dalla foto)
                 tube(N, (0.0, ZB - 1.0, 0.1), (0.0, ZK + 0.1, 0.1), 0.07, seg=6)
                 tube(B, (0.0, ZK + 0.1, 0.12), (0.0, 0.4, 0.62), 0.07, seg=6)
                 tube(N, (0.0, ZB - 1.0, 0.1), (0.0, ZB - 0.75, 0.1), 0.1, seg=6)
-            if i == 5:                                 # lapide di pietra sotto il cordone che le gira sopra ad arco (senza scritta)
+            if i == 6:                                 # lapide di pietra sotto il cordone che le gira sopra ad arco (senza scritta)
                 box("tsg_lapide", -0.55, 0.55, 3.75, 4.95, 0.0, 0.2)
                 box(B, -0.62, 0.62, 3.65, 3.75, 0.0, 0.26)
                 arco = [(-0.85, ZK), (-0.7, ZK + 0.12), (-0.45, ZK + 0.27), (0.0, ZK + 0.34), (0.45, ZK + 0.27), (0.7, ZK + 0.12), (0.85, ZK)]
                 for (xa, za), (xb, zb) in zip(arco, arco[1:]):
                     tube(B, (xa, za, 0.04), (xb, zb, 0.04), 0.16, seg=6)
                     box(B, min(xa, xb), max(xa, xb), ZK, max(za, zb), 0.0, 0.03)
-            for c in range(2):
-                if (c + i) % 2 == 1:
-                    box(N, *sorted((-h - 0.15 + (h + 0.15) * c, -h - 0.15 + (h + 0.15) * (c + 1))), ZB + 0.25, ZP, 0.36, 0.385)
         else:                                          # lati verso terra: finestrella con lo scuro, pluviale
-            if i in (0, 2, 7):
+            if i in (0, 2, 3):
                 box(BU, -0.35, 0.35, 6.3, 7.4, -0.05, 0.02)
                 box(B, -0.33, 0.33, 6.32, 7.38, 0.02, 0.05)
                 box(B, -0.5, 0.5, 6.18, 6.3, 0.0, 0.12)
@@ -6686,73 +6692,72 @@ def torresangiovanni_faro():
             box("tsg_legno", -0.55, 0.55, 0.0, 2.1, 0.85, 0.88)
             box(BU, -0.55, 0.55, 2.1, 2.3, 0.85, 0.87)
 
-    # 2. Sul terrazzo: casa del faro e torretta quadrata con la lanterna; scacchi sui lati verso il mare
+    # 2. Sul terrazzo: torretta quadrata a filo del lato 6 e casa del faro dietro, verso terra (dalla foto dal mare)
     t = math.radians(TSG_A0 + 22.5)
-    kit.frame[:] = [TSG_C[0], TSG_C[1], math.cos(t), math.sin(t), math.sin(t), -math.cos(t)]      # +d e -x guardano il mare
-    ZC, ZF = 15.3, 22.6
+    kit.frame[:] = [TSG_C[0], TSG_C[1], math.cos(t), math.sin(t), math.sin(t), -math.cos(t)]      # +d guarda il lato 6
+    ZC, ZF = ZT + 2 * QS, 22.6
+    TX0, TX1, TD0, TD1 = -3.0, 0.4, 1.6, 5.0           # torretta
+    HX0, HX1, HD0, HD1 = -3.4, 3.6, -4.6, 1.6          # casa
     sol(True)
-    box(B, -1.2, 5.0, ZT, ZC, -4.2, 3.4)               # casa
-    box(B, -4.6, -1.2, ZT, ZF, 0.6, 4.0)               # torretta
+    box(B, HX0, HX1, ZT, ZC, HD0, HD1)
+    box(B, TX0, TX1, ZT, ZF, TD0, TD1)
     sol(False)
-    box(B, -1.3, 5.1, ZC, ZC + 0.35, -4.3, 3.5)        # parapetto del tetto della casa
-    box("tsg_terrazzo", -1.1, 4.9, ZC + 0.3, ZC + 0.36, -4.1, 3.3)
-    box(B, 3.6, 4.2, ZC, ZC + 1.5, -3.4, -2.8)         # comignolo
-    box(B, 3.5, 4.3, ZC + 1.5, ZC + 1.62, -3.5, -2.7)
-    for r in range(2):                                 # scacchi sulla casa (lato mare) e sulla torretta
-        for c in range(3):
-            if (r + c) % 2 == 0:
-                box(N, -1.2 + 2.067 * c, -1.2 + 2.067 * (c + 1), ZT + QS * r + 0.9, ZT + QS * (r + 1) + 0.9, 3.4, 3.425)
-    for r in range(3):
+    box(B, HX0 - 0.1, HX1 + 0.1, ZC, ZC + 0.35, HD0 - 0.1, HD1 + 0.1)          # parapetto del tetto della casa
+    box("tsg_terrazzo", HX0, HX1, ZC + 0.35, ZC + 0.37, HD0, HD1)
+    box(B, 2.6, 3.2, ZC, ZC + 1.5, -3.8, -3.2)         # comignolo
+    box(B, 2.5, 3.3, ZC + 1.5, ZC + 1.62, -3.9, -3.1)
+    for r in range(3):                                 # scacchi della torretta: tre file, due colonne per lato
         for c in range(2):
-            if (r + c) % 2 == 1:
-                box(N, -4.6 + 1.7 * c, -2.9 + 1.7 * c, ZT + QS * r + 0.9, ZT + QS * (r + 1) + 0.9, 4.0, 4.025)
-            if (r + c) % 2 == 0:
-                box(N, -4.625, -4.6, ZT + QS * r + 0.9, ZT + QS * (r + 1) + 0.9, 0.6 + 1.7 * c, 2.3 + 1.7 * c)
-    def fin_d(x, z, w, hh):                            # finestra sul lato mare della torretta: telaio bianco, vetro, traversa
-        box(B, x - w / 2 - 0.1, x + w / 2 + 0.1, z - 0.1, z + hh + 0.1, 4.0, 4.07)
-        box(BU, x - w / 2, x + w / 2, z, z + hh, 4.07, 4.08)
-        box("tsg_vetro", x - w / 2 + 0.05, x + w / 2 - 0.05, z + 0.05, z + hh - 0.05, 4.08, 4.085)
-        box(B, x - 0.025, x + 0.025, z, z + hh, 4.08, 4.1)
-        box(B, x - w / 2 - 0.16, x + w / 2 + 0.16, z - 0.18, z - 0.1, 4.0, 4.14)
-    fin_d(-2.9, 20.6, 0.8, 0.8)
-    fin_d(-2.9, 18.0, 0.8, 0.8)
-    fin_d(-2.9, 12.4, 0.75, 1.7)
-    box(B, -4.67, -4.6, 13.3, 14.3, 1.8, 2.6)          # finestrella sul fianco
-    box(BU, -4.68, -4.67, 13.4, 14.2, 1.9, 2.5)
-    box("tsg_legno", 0.6, 1.5, ZT + 0.05, ZT + 2.1, 3.4, 3.44)                  # porta della casa sul terrazzo, verso il mare
-    box(B, 0.5, 1.6, ZT + 2.1, ZT + 2.22, 3.4, 3.5)
-    box(BU, 3.0, 3.8, ZT + 1.0, ZT + 2.0, 3.425, 3.44)
-    # lampione nero a braccio sullo spigolo della casa, palo con la stazione meteo, antenne (dalla foto)
-    tube(FE, (5.0, ZC - 0.6, -4.2), (5.9, ZC - 0.5, -4.9), 0.035, seg=5)
-    box(FE, 5.75, 6.25, ZC - 0.58, ZC - 0.46, -5.2, -4.75)
-    tube(FE, (-0.6, ZT, 2.6), (-0.6, ZT + 3.4, 2.6), 0.03, seg=5)
-    box(B, -0.72, -0.48, ZT + 2.7, ZT + 3.1, 2.5, 2.7)
-    tube(FE, (-0.9, ZT + 3.3, 2.6), (-0.3, ZT + 3.3, 2.6), 0.015, seg=4)
-    tube(FE, (4.4, ZC + 0.35, 2.9), (4.4, ZC + 2.4, 2.9), 0.02, seg=4)
+            m = N if (r + c) % 2 == 0 else PI
+            box(m, TX0 + 1.7 * c, TX0 + 1.7 * (c + 1), ZT + QS * r, ZT + QS * (r + 1), TD1, TD1 + 0.025)
+            box(m, TX0 - 0.025, TX0, ZT + QS * r, ZT + QS * (r + 1), TD0 + 1.7 * c, TD0 + 1.7 * (c + 1))
+    lc = (HD1 - HD0) / 3
+    for r in range(2):                                 # scacchi della casa: due file, tre colonne, sul lato verso il mare
+        for c in range(3):
+            box(N if (r + c) % 2 == 1 else PI, HX0 - 0.025, HX0, ZT + QS * r, ZT + QS * (r + 1), HD0 + lc * c, HD0 + lc * (c + 1))
+
+    def fin_d(x, z, w, hh):                            # finestra della torretta: telaio bianco, vetro, traversa
+        box(B, x - w / 2 - 0.1, x + w / 2 + 0.1, z - 0.1, z + hh + 0.1, TD1, TD1 + 0.07)
+        box(BU, x - w / 2, x + w / 2, z, z + hh, TD1 + 0.07, TD1 + 0.08)
+        box("tsg_vetro", x - w / 2 + 0.05, x + w / 2 - 0.05, z + 0.05, z + hh - 0.05, TD1 + 0.08, TD1 + 0.085)
+        box(B, x - 0.025, x + 0.025, z, z + hh, TD1 + 0.08, TD1 + 0.1)
+        box(B, x - w / 2 - 0.16, x + w / 2 + 0.16, z - 0.18, z - 0.1, TD1, TD1 + 0.14)
+    fin_d(-0.9, 20.3, 0.8, 0.8)
+    fin_d(-0.9, 17.5, 0.8, 0.8)
+    fin_d(-2.15, 12.5, 0.7, 1.6)
+    box(B, TX0 - 0.09, TX0 - 0.02, 12.9, 13.9, 2.9, 3.7)                        # finestrella sul fianco
+    box(BU, TX0 - 0.1, TX0 - 0.09, 13.0, 13.8, 3.0, 3.6)
+    box("tsg_legno", HX0 - 0.06, HX0 - 0.02, ZT + 0.05, ZT + 2.05, -1.5, -0.6)  # porta della casa sul terrazzo (plausibile)
+    # lampione nero a braccio sullo spigolo della casa, palo con gli strumenti, antenna, asta della bandiera
+    tube(FE, (HX1, ZC - 0.5, HD0), (HX1 + 0.8, ZC - 0.4, HD0 - 0.7), 0.035, seg=5)
+    box(FE, HX1 + 0.6, HX1 + 1.1, ZC - 0.48, ZC - 0.36, HD0 - 1.0, HD0 - 0.55)
+    tube(FE, (2.2, ZT, 3.0), (2.2, ZT + 3.4, 3.0), 0.03, seg=5)
+    box(B, 2.08, 2.32, ZT + 2.7, ZT + 3.1, 2.9, 3.1)
+    tube(FE, (1.9, ZT + 3.3, 3.0), (2.5, ZT + 3.3, 3.0), 0.015, seg=4)
+    tube(FE, (3.0, ZC + 0.35, 0.8), (3.0, ZC + 2.4, 0.8), 0.02, seg=4)
     for z in (ZC + 1.9, ZC + 2.2):
-        tube(FE, (4.0, z, 2.9), (4.8, z, 2.9), 0.012, seg=4)
-    box(B, -1.35, 5.15, ZC + 0.35, ZC + 0.43, -4.35, 3.55)                      # copertina del parapetto della casa
-    box("tsg_terrazzo", -1.2, 5.0, ZC + 0.35, ZC + 0.44, -4.2, 3.4)
-    # finestre della casa verso terra con gli scuri verdi
-    for x, d in ((1.0, -4.2), (3.6, -4.2)):
-        box(BU, x - 0.45, x + 0.45, 12.3, 13.8, d - 0.03, d + 0.03)
-        box(VE, x - 0.45, x + 0.45, 12.3, 13.8, d - 0.06, d - 0.03)
-        box(B, x - 0.6, x + 0.6, 12.18, 12.3, d - 0.14, d)
-    for d in (-2.0, 1.2):
-        box(BU, 4.97, 5.03, 12.3, 13.8, d - 0.45, d + 0.45)
-        box(VE, 5.03, 5.06, 12.3, 13.8, d - 0.45, d + 0.45)
-        box(B, 5.0, 5.14, 12.18, 12.3, d - 0.6, d + 0.6)
-    box("tsg_legno", 4.97, 5.05, ZT + 0.05, ZT + 2.1, -0.9, 0.0)               # porta sul terrazzo
-    # cima della torretta: cornice, ringhiera, lanterna nera con la fascia rossa
-    box(B, -4.7, -1.1, ZF, ZF + 0.15, 0.5, 4.1)
-    for x0, x1, d0, d1 in ((-4.7, -1.1, 0.5, 0.68), (-4.7, -1.1, 3.92, 4.1), (-4.7, -4.52, 0.68, 3.92), (-1.28, -1.1, 0.68, 3.92)):
+        tube(FE, (2.6, z, 0.8), (3.4, z, 0.8), 0.012, seg=4)
+    tube(FE, (1.0, ZC + 0.35, -3.0), (1.0, ZC + 3.4, -3.0), 0.03, seg=4)        # asta (senza bandiera)
+    # finestre della casa verso terra con gli scuri verdi (plausibili)
+    for x in (-1.6, 1.6):
+        box(BU, x - 0.45, x + 0.45, 11.3, 12.8, HD0 - 0.03, HD0 + 0.03)
+        box(VE, x - 0.45, x + 0.45, 11.3, 12.8, HD0 - 0.06, HD0 - 0.03)
+        box(B, x - 0.6, x + 0.6, 11.18, 11.3, HD0 - 0.14, HD0)
+    for d in (-3.0, -0.4):
+        box(BU, HX1 - 0.03, HX1 + 0.03, 11.3, 12.8, d - 0.45, d + 0.45)
+        box(VE, HX1 + 0.03, HX1 + 0.06, 11.3, 12.8, d - 0.45, d + 0.45)
+        box(B, HX1, HX1 + 0.14, 11.18, 11.3, d - 0.6, d + 0.6)
+    # cima della torretta: cornice, parapetto basso, lanterna nera con la fascia rossa
+    box(B, TX0 - 0.1, TX1 + 0.1, ZF, ZF + 0.15, TD0 - 0.1, TD1 + 0.1)
+    for x0, x1, d0, d1 in ((TX0 - 0.1, TX1 + 0.1, TD0 - 0.1, TD0 + 0.08), (TX0 - 0.1, TX1 + 0.1, TD1 - 0.08, TD1 + 0.1),
+                           (TX0 - 0.1, TX0 + 0.08, TD0 + 0.08, TD1 - 0.08), (TX1 - 0.08, TX1 + 0.1, TD0 + 0.08, TD1 - 0.08)):
         box(B, x0, x1, ZF + 0.15, ZF + 0.4, d0, d1)
-    kit.cyl(N, -2.9, 2.3, ZF + 0.15, ZF + 0.55, 0.62, seg=12)
-    kit.cyl(RO, -2.9, 2.3, ZF + 0.55, ZF + 0.75, 0.64, seg=12)
-    kit.cyl("tsg_vetro", -2.9, 2.3, ZF + 0.75, ZF + 1.15, 0.5, seg=12)
-    lathe(N, -2.9, 2.3, ZF + 1.15, [(0.0, 0.66), (0.06, 0.66), (0.2, 0.5), (0.34, 0.25), (0.42, 0.06), (0.6, 0.04), (0.62, 0.0)], seg=12)
-    tube(FE, (2.0, ZC + 0.35, 2.0), (2.0, ZC + 3.6, 2.0), 0.03, seg=4)          # asta della bandiera (senza bandiera)
-    tube(FE, (-1.6, ZF + 0.15, 0.9), (-1.6, ZF + 3.0, 0.9), 0.02, seg=4)        # antenna
+    LX, LD = (TX0 + TX1) / 2, (TD0 + TD1) / 2
+    kit.cyl(N, LX, LD, ZF + 0.15, ZF + 0.55, 0.62, seg=12)
+    kit.cyl(RO, LX, LD, ZF + 0.55, ZF + 0.75, 0.64, seg=12)
+    kit.cyl("tsg_vetro", LX, LD, ZF + 0.75, ZF + 1.15, 0.5, seg=12)
+    lathe(N, LX, LD, ZF + 1.15, [(0.0, 0.66), (0.06, 0.66), (0.2, 0.5), (0.34, 0.25), (0.42, 0.06), (0.6, 0.04), (0.62, 0.0)], seg=12)
+    tube(FE, (TX1 - 0.3, ZF + 0.15, TD0 + 0.3), (TX1 - 0.3, ZF + 3.0, TD0 + 0.3), 0.02, seg=4)        # antenna
 
     # 3. Corpo basso bianco a nord (pianta vera, altezza stimata) e lastricato intorno (generico)
     kit.frame[:] = [0.0, 0.0, 1.0, 0.0, 0.0, -1.0]
@@ -6761,7 +6766,7 @@ def torresangiovanni_faro():
     sol(False)
     _tappo("tsg_piazza", ott(TSG_R + 5.0), [], 0.0, 0.04)
     rec = ott(TSG_R + 2.6)
-    for i in MARE:                                     # recinzione leggera di pali e fili verso il mare (dalla foto)
+    for i in (4, 5, 6, 7):                             # recinzione leggera di pali e fili verso il mare (dalla foto)
         h = kit.set_frame(rec[i], rec[(i + 1) % 8])
         for k in range(5):
             x = -h + 2 * h * k / 4

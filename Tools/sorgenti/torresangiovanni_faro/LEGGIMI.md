@@ -26,9 +26,14 @@ torretta, lampione nero a braccio sulla casa, palo con strumenti e antenne, reci
 ## Stimato o plausibile
 - Tutte le altezze, in proporzione sulle foto: cordone 5,2 m, terrazzo 10 m, tetto della casa 15,3 m, cima della
   torretta 22,6 m, lanterna a 24 m circa. Scacchi di 2,2 m.
-- Quali lati sono a scacchi (quattro, da ovest-nord-ovest a sud-sud-est) e il disegno preciso degli scacchi.
+- Scacchi: ricopiati riquadro per riquadro dalla foto ravvicinata dal mare (la più recente): tre colonne per lato,
+  alternate di seguito anche girando lo spigolo; due file sul fusto, la terza è la fascia dei beccatelli con il
+  parapetto e la caditoia; torretta tre file per due colonne, casa due file per tre colonne. Dalla foto si leggono
+  due lati della torre e una colonna del terzo: che anche il lato successivo (verso sud-est) sia a scacchi è stimato.
+  La foto più vecchia mostra un disegno diverso (ridipinto): ho seguito quella recente.
+- Torretta a filo del lato con la lapide, casa dietro verso terra: disposizione letta dalla stessa foto.
 - Posizione e misure di casa e torretta sul terrazzo; numero di beccatelli e caditoie.
-- Su quale lato sta la lapide (la scritta non è riprodotta); posizione di pluviali, lampione, palo e antenne; porta
+- La scritta della lapide non è riprodotta; posizione di pluviali, lampione, palo e antenne; porta
   della casa sul terrazzo. Le piastrelle sono disegnate sfalsate, quelle vere sono in griglia.
 - Porta al piede, finestrelle e pluviali sui lati verso terra, finestre della casa: plausibili.
 - Corpo basso bianco a nord: pianta da OpenStreetMap semplificata, altezza stimata. Gli altri edifici intorno non sono fatti.
