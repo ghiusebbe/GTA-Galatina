@@ -63,6 +63,18 @@ namespace Salento.Core
         static readonly int P_Airborne = Animator.StringToHash("Airborne");
         static readonly int P_Morte = Animator.StringToHash("Morte");
         float m_stunUntil;
+        // spostamento breve imposto dall'esterno: scatto verso chi si colpisce, arretramento di chi è colpito
+        Vector3 m_spinta;
+        float m_spintaFino, m_ultimoColpo = -10f;
+
+        /// <summary>Sposta il personaggio di tot metri in tot secondi, qualunque cosa stia facendo.</summary>
+        public void Spingi(Vector3 dir, float metri, float secondi)
+        {
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.0001f || metri <= 0f) return;
+            m_spinta = dir.normalized * (metri / secondi);
+            m_spintaFino = Time.time + secondi;
+        }
         bool m_entering;
 
         static int s_spawnCounter = 1;
@@ -244,7 +256,7 @@ namespace Salento.Core
             }
             else m_vy = Mathf.Max(m_vy + Physics.gravity.y * Time.deltaTime, -40f);   // velocità terminale
             JumpRequested = false;
-            m_cc.Move((move * speed + Vector3.up * m_vy) * Time.deltaTime);
+            m_cc.Move((move * speed + Vector3.up * m_vy + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime);
             // in aria: subito se ha saltato, dopo un attimo se cade (niente scatti scendendo un gradino)
             m_airTime = m_cc.isGrounded ? 0f : m_airTime + Time.deltaTime;
             SetAnimBool(P_Airborne, m_vy > 0.5f || m_airTime > 0.25f);
@@ -393,13 +405,16 @@ namespace Salento.Core
             if (!w.IsFirearm)
             {
                 // pugni: jab, diretto, calcio; mazza: mazzata con tutto il corpo. Calcio e mazza buttano a terra
+                if (Time.time - m_ultimoColpo > 1.2f) m_punchCombo = 0;   // la serie jab-diretto-calcio riparte se ci si ferma
+                m_ultimoColpo = Time.time;
                 bool heavy = Weapon == 336 || m_punchCombo == 2;
                 if (Weapon == 336) Gesto("Mazzata", 0.45f);
                 else if (m_punchCombo == 2) Gesto("Calcio", 0.5f);
                 else { SetAnimInt(P_PunchIndex, m_punchCombo); SetAnimTrigger(P_Punch); }
                 m_punchCombo = (m_punchCombo + 1) % 3;
                 Ped bestPed = null;
-                float bestDist = w.range + 0.55f;
+                // oltre la portata vera c'è 1,2 m di scatto: il personaggio si butta sul bersaglio invece di colpire l'aria
+                float portata = w.range + 0.55f, bestDist = portata + 1.2f;
                 Vector3 fwd = flatDir.sqrMagnitude > 0.001f ? flatDir.normalized : transform.forward;
                 for (int i = 0; i < All.Count; i++)
                 {
@@ -418,8 +433,18 @@ namespace Salento.Core
                 if (bestPed != null)
                 {
                     bool wasAlive = !bestPed.IsDead;
+                    Vector3 verso = bestPed.transform.position - transform.position;
+                    verso.y = 0f;
+                    if (verso.sqrMagnitude > 0.01f)
+                    {
+                        transform.rotation = Quaternion.LookRotation(verso);
+                        Spingi(verso, bestDist - 1f, 0.12f);   // si ferma a un metro: niente scatto se è già addosso
+                    }
                     bestPed.Damage(w.damage, this);
                     if (heavy) bestPed.Abbatti();
+                    // chi le prende arretra e perde il tempo: non può rispondere subito
+                    bestPed.Spingi(verso, heavy ? 1.4f : 0.45f, heavy ? 0.25f : 0.15f);
+                    bestPed.m_nextShot = Mathf.Max(bestPed.m_nextShot, Time.time + 0.45f);
                     Salento.World.SalentoWalker.FightNearby(bestPed.transform.position, this, bestPed);
                     if (this == Instance && wasAlive) Weapons.RecordPlayerHit(bestPed.IsDead);
                     return true;
