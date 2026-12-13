@@ -12,7 +12,7 @@
   "requires": [
     "c2_01_guglia"
   ],
-  "summary": "Scrascia organizza la festa di Melpignano per la TV e ha messo Uccio a gestire le comparse: tarantate a cinquanta euro e il pranzo. Vicino al palco Lu Scarpone compra voti con i pieni di benzina e segna tutto su un quaderno. Ninetta lo vuole fotografato, senza che lui se ne accorga: per allontanarlo dal tavolo ci pensa lei.",
+  "summary": "Domani Scrascia porta la festa di Melpignano in TV e ha messo Uccio a trovare le comparse: tarantate a cinquanta euro e il pranzo. Stasera la piazza è vuota: a un tavolo sotto il convento Lu Scarpone compra voti con i pieni di benzina e segna tutto su un quaderno. Ninetta lo vuole fotografato, senza che lui se ne accorga.",
   "steps": [
     {
       "type": "setHour",
@@ -51,16 +51,28 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Mia nonna la ballava scalza, tre giorni di fila. Stasera c'è il televoto.",
+          "text": "Mia nonna la ballava scalza, tre giorni di fila. Domani c'è il televoto.",
           "nota": "Amara"
         },
         {
           "speaker": "Ninetta",
-          "text": "Lu Scarpone è vicino al palco. Ha un quaderno: nomi, voti, pieni di benzina."
+          "text": "Lu Scarpone è al tavolo sotto il convento. Ha un quaderno: nomi, voti, pieni di benzina."
         },
         {
           "speaker": "Ninetta",
           "text": "Non rubarlo. Fotografalo. Se sparisce il quaderno, sparisci anche tu."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Alle dieci Scrascia lo chiama, tutte le sere. E lui col capo davanti alla gente non parla: si alza."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E io quanto tempo ho?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Una telefonata."
         },
         {
           "speaker": "Uccio",
@@ -114,7 +126,7 @@
           "speaker": "Lu Scarpone",
           "text": "Na preferenza: nu pienu. Doi preferenze: pienu e lavaggiu. Tre: te portu la bombola a casa e te la ttaccu puru.",
           "it": "Una preferenza: un pieno. Due preferenze: pieno e lavaggio. Tre: ti porto la bombola a casa e te la attacco pure.",
-          "nota": "A un passante, da imbonitore"
+          "nota": "Recita il listino a memoria, da imbonitore"
         },
         {
           "speaker": "Uccio",
@@ -145,22 +157,17 @@
       ]
     },
     {
-      "type": "message",
-      "text": "Buio. Sul palco è saltata la corrente.",
-      "seconds": 2.5
-    },
-    {
       "type": "dialogue",
       "lines": [
         {
           "speaker": "Lu Scarpone",
-          "text": "Lampu! La currente! Carusi, a lu palcu! ...Tie nu tuccare nienti.",
-          "it": "Accidenti! La corrente! Ragazzi, al palco! ...Tu non toccare niente.",
-          "nota": "Corre via, il quaderno resta sul tavolo",
+          "text": "Don Ottà. Sine, sine. ...Tie nu tuccare nienti.",
+          "it": "Don Ottà. Sì, sì. ...Tu non toccare niente.",
+          "nota": "Gli squilla il telefono: si alza e si allontana per parlare, il quaderno resta sul tavolo",
           "actions": [
             {
               "who": "scarpone",
-              "act": "corri",
+              "act": "cammina",
               "offset": {
                 "x": 34,
                 "y": 6
@@ -171,8 +178,12 @@
       ]
     },
     {
+      "type": "timer",
+      "seconds": 25
+    },
+    {
       "type": "goto",
-      "text": "Fotografa il quaderno sul tavolo di Lu Scarpone",
+      "text": "Fotografa il quaderno prima che finisca la telefonata",
       "poi": "melpignano_convento",
       "radius": 2.5,
       "offset": {
@@ -181,38 +192,18 @@
       }
     },
     {
+      "type": "clearTimer"
+    },
+    {
       "type": "message",
       "text": "Trecentoquaranta nomi fotografati. Il quaderno è rimasto al suo posto.",
       "seconds": 3
     },
     {
-      "type": "spawnPeds",
-      "tag": "guardiani_palco",
-      "poi": "melpignano_convento",
-      "count": 3,
-      "behaviour": "hostile",
-      "weapon": 336,
-      "offset": {
-        "x": 26,
-        "y": 60
-      },
-      "heading": 270,
-      "mustSurvive": false,
-      "models": [
-        124,
-        125,
-        127
-      ]
-    },
-    {
       "type": "escape",
-      "tag": "guardiani_palco",
-      "text": "Tornano i ragazzi di Lu Scarpone: sparisci nel buio prima che ti riconoscano",
-      "radius": 110
-    },
-    {
-      "type": "despawn",
-      "tag": "guardiani_palco"
+      "tag": "scarpone",
+      "text": "Allontanati dal tavolo prima che Lu Scarpone si giri",
+      "radius": 60
     },
     {
       "type": "goto",
@@ -227,14 +218,6 @@
     {
       "type": "dialogue",
       "lines": [
-        {
-          "speaker": "Uccio",
-          "text": "La corrente l'hai staccata tu?"
-        },
-        {
-          "speaker": "Ninetta",
-          "text": "Io? È un impianto di Scrascia. Salta da solo."
-        },
         {
           "speaker": "Ninetta",
           "text": "Trecentoquaranta nomi. Mezzo consiglio comunale. Due sagrestani. Un vigile. E uno che ha venduto il voto per una ruota di scorta.",
