@@ -12,6 +12,8 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - castro_torrione     : Torre Capanne e mura (Castro) — torrione, muri di pietrame, salita, blocchi messapici
 - castro_porto_vecchio: Porto vecchio di Castro Marina — muro con gli archi dei depositi, blocco di tufo, colonna, scalo
 - castro_zinzulusa    : Grotta Zinzulusa (Castro) — volta di roccia a strapiombo con le stalattiti, imbocco, approdo e sentiero
+- nardo_piazza        : Piazza Salandra a Nardò — Guglia dell'Immacolata a cinque ordini con i santi e la statua in cima
+- nardo_fontana_toro  : Fontana del Toro a Nardò — muro a timpano, arco bianco, edicola col toro, tazza, vasca
 - gallipoli_fontana_greca: Fontana Greca di Gallipoli — facciata antica coi rilievi modellati, attico, vasca
 - gallipoli_castello  : Castello Angioino di Gallipoli — cortine a scarpa, torri tonde, torrione poligonale, Rivellino
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
@@ -5004,6 +5006,213 @@ def nardo_piazza():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---- Nardò, Piazza Salandra: Guglia dell'Immacolata ------------------------------------
+# NON registrata: "nardo_piazza" è la piazza intera (qui sopra). Questa è solo la guglia, più dettagliata:
+# da innestare nella piazza al posto della sua guglia.
+# Origine: centro della guglia (paese 32.5, 327.2; OSM way 417662337, base tonda larga 5.4 m). Alta 19 m.
+# Proporzioni prese da una foto di riferimento (65 px per metro): base a gradini, cinque ordini ottagonali che si
+# stringono, quattro santi sul primo cornicione, quattro pinnacoli al terzo, globo e statua bianca in cima.
+# Niente foto incollate: specchiature, cartigli e volute sono modellati, semplificati.
+kit.COLORS.update({
+    "ngu_carparo": (0.55, 0.45, 0.31), "ngu_chiaro": (0.68, 0.59, 0.43), "ngu_scuro": (0.38, 0.31, 0.22),
+    "ngu_statua": (0.82, 0.78, 0.68), "ngu_bianco": (0.94, 0.93, 0.90), "ngu_piazza": (0.56, 0.54, 0.50), "ngu_oro": (0.80, 0.62, 0.20),
+})
+kit.TILE.update({"ngu_carparo": 1.6, "ngu_chiaro": 1.4, "ngu_scuro": 1.2, "ngu_statua": 1.5, "ngu_bianco": 2.0, "ngu_piazza": 4.0})
+
+
+def _ngu_v(k, r):
+    a = math.radians(22.5 + 45 * k)
+    return (r * math.cos(a), r * math.sin(a))
+
+
+def _ngu_ott(r):
+    return [_ngu_v(k, r) for k in range(8)]
+
+
+def _ngu_fusto(mat, r0, z0, r1, z1):
+    """le otto facce piane di un ordine, tra due quote."""
+    kit.frame[:] = [0, 0, 1, 0, 0, 1]
+    for k in range(8):
+        (ax, ay), (bx, by) = _ngu_v(k, r0), _ngu_v(k + 1, r0)
+        (cx, cy), (dx, dy) = _ngu_v(k + 1, r1), _ngu_v(k, r1)
+        kit.add(mat, [(ax, ay, z0), (bx, by, z0), (cx, cy, z1), (dx, dy, z1)], [[0, 1, 2, 3]])
+
+
+def _ngu_profilo(mat, z, profilo):
+    """modanatura ottagonale: profilo = [(altezza, raggio)], comprese le facce piane tra un raggio e l'altro."""
+    for (h0, r0), (h1, r1) in zip(profilo, profilo[1:]):
+        _ngu_fusto(mat, r0, z + h0, r1, z + h1)
+    kit.frame[:] = [0, 0, 1, 0, 0, 1]
+
+
+def _ngu_cornice(z, r, sp, h, mat="ngu_chiaro"):
+    """cornicione: listello, gola, toro sporgente, gocciolatoio e piano sopra, chiuso sotto e sopra."""
+    _ngu_profilo(mat, z, [(0.0, r - 0.02), (0.0, r + 0.25 * sp), (0.14 * h, r + 0.25 * sp), (0.20 * h, r + 0.45 * sp),
+                          (0.42 * h, r + 0.95 * sp), (0.60 * h, r + sp), (0.74 * h, r + 0.85 * sp), (0.80 * h, r + 0.62 * sp),
+                          (h, r + 0.62 * sp), (h, 0.05)])
+
+
+def _ngu_voluta(x, z, r, d0, d1, s, v=1, giri=1.05, n=9, mat="ngu_chiaro"):
+    """voluta piena a spirale nel piano (x, z): s = verso in x, v = verso in z."""
+    pts = []
+    for i in range(n + 1):
+        a = 2 * math.pi * giri * i / n
+        ro = r * (1 - 0.74 * i / n)
+        ri = ro * 0.62 - 0.01
+        pts.append(((x + s * ro * math.cos(a), z - v * ro * math.sin(a)), (x + s * ri * math.cos(a), z - v * ri * math.sin(a))))
+    for (o0, i0), (o1, i1) in zip(pts, pts[1:]):
+        kit.prism(mat, [o0, i0, i1, o1], d0, d1)
+
+
+def _ngu_statua(a, r, z, h, mat="ngu_statua", attributo=0):
+    """figura in piedi col mantello; attributo: 0 mani giunte, 1 bastone, 2 libro, 3 croce, 4 palma."""
+    kit.frame[:] = [r * math.cos(a), r * math.sin(a), -math.sin(a), math.cos(a), math.cos(a), math.sin(a)]
+    box(mat, -0.19 * h, 0.19 * h, z, z + 0.05 * h, -0.15 * h, 0.15 * h)                 # zoccolo
+    z += 0.05 * h
+    h *= 0.95
+    lathe(mat, 0.0, 0.0, z, [(0.0, 0.150 * h), (0.05 * h, 0.158 * h), (0.28 * h, 0.122 * h), (0.50 * h, 0.100 * h),
+                             (0.63 * h, 0.108 * h), (0.75 * h, 0.140 * h), (0.80 * h, 0.140 * h), (0.835 * h, 0.058 * h),
+                             (0.87 * h, 0.044 * h)], seg=8, squash=0.70)
+    lathe(mat, 0.0, -0.035 * h, z + 0.10 * h, [(0.0, 0.185 * h), (0.30 * h, 0.170 * h), (0.60 * h, 0.172 * h),
+                                               (0.71 * h, 0.180 * h), (0.76 * h, 0.120 * h)], seg=8, squash=0.42)   # mantello
+    kit.ball(mat, 0.0, z + 0.928 * h, 0.0, 0.066 * h, seg=8)
+    kit.ball(mat, 0.0, z + 0.935 * h, -0.025 * h, 0.078 * h, seg=6)                     # velo o capelli
+    mani = {0: ((-0.025, 0.68), (0.025, 0.68)), 1: ((-0.20, 0.60), (0.03, 0.66)), 2: ((-0.05, 0.62), (0.05, 0.62)),
+            3: ((-0.04, 0.66), (0.22, 0.74)), 4: ((-0.19, 0.56), (0.06, 0.68))}[attributo]
+    for s, (mx, mz) in zip((-1, 1), mani):
+        g = (s * 0.172 * h, z + 0.60 * h, 0.05 * h)
+        kit.tube(mat, (s * 0.128 * h, z + 0.775 * h, 0.0), g, 0.042 * h, 0.036 * h)
+        kit.tube(mat, g, (mx * h, z + mz * h, 0.12 * h), 0.036 * h, 0.028 * h)
+    if attributo == 1:
+        kit.tube(mat, (-0.21 * h, z + 0.02 * h, 0.12 * h), (-0.20 * h, z + 0.98 * h, 0.12 * h), 0.016 * h, 0.016 * h, seg=5)
+    elif attributo == 2:
+        box(mat, -0.07 * h, 0.07 * h, z + 0.58 * h, z + 0.70 * h, 0.12 * h, 0.16 * h)
+    elif attributo == 3:
+        kit.tube(mat, (0.22 * h, z + 0.55 * h, 0.12 * h), (0.22 * h, z + 1.05 * h, 0.12 * h), 0.015 * h, 0.015 * h, seg=5)
+        kit.tube(mat, (0.15 * h, z + 0.94 * h, 0.12 * h), (0.29 * h, z + 0.94 * h, 0.12 * h), 0.015 * h, 0.015 * h, seg=5)
+    elif attributo == 4:
+        kit.tube(mat, (-0.19 * h, z + 0.50 * h, 0.12 * h), (-0.26 * h, z + 0.98 * h, 0.10 * h), 0.022 * h, 0.006 * h, seg=5)
+
+
+def nardo_guglia_immacolata():
+    C, K, SC = "ngu_carparo", "ngu_chiaro", "ngu_scuro"
+    GLOB = [0, 0, 1, 0, 0, 1]
+    F = math.cos(math.radians(22.5))                       # dal raggio dei vertici alla distanza delle facce
+    sol = _collisioni_inizio()
+    # 1. Basolato della piazza e base tonda a tre gradini
+    kit.frame[:] = GLOB
+    box("ngu_piazza", -9.0, 9.0, -0.30, 0.0, -9.0, 9.0)
+    lathe(C, 0.0, 0.0, 0.0, [(0.0, 2.78), (0.26, 2.78), (0.28, 2.62), (0.54, 2.62), (0.56, 2.48), (0.80, 2.48),
+                             (0.86, 2.40)], seg=20)
+    # 2. I quattro ordini ottagonali, rastremati: (sotto, sopra, raggio sotto, raggio sopra, sporto e altezza del cornicione)
+    ordini = ((0.86, 3.85, 2.32, 2.22, 0.30, 0.50), (4.35, 7.40, 1.86, 1.72, 0.34, 0.62),
+              (8.02, 10.30, 1.38, 1.27, 0.28, 0.52), (10.82, 12.45, 0.95, 0.85, 0.20, 0.42))
+    for i, (z0, z1, r0, r1, sp, hc) in enumerate(ordini):
+        _ngu_fusto(C, r0, z0, r1, z1)
+        _ngu_profilo(K, z0, [(0.0, r0 + 0.10), (0.16, r0 + 0.10), (0.26, r0 + 0.02)])   # zoccolo dell'ordine
+        _ngu_cornice(z1, r1, sp, hc)
+        if i == 0:
+            sol(False)
+    # 3. Lesene sugli spigoli e rilievi delle facce
+    for i, (z0, z1, r0, r1, sp, hc) in enumerate(ordini):
+        hz, rm = z1 - z0, (r0 + r1) / 2
+        for k in range(8):
+            a = math.radians(22.5 + 45 * k)                # lesena sullo spigolo, con capitello
+            kit.frame[:] = [0, 0, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]
+            lw = 0.07 + 0.045 * rm
+            box(K, rm - 0.10, rm + 0.075, z0 + 0.26, z1, -lw, lw)
+            box(K, rm - 0.10, rm + 0.12, z1 - 0.13 * hz, z1 - 0.04 * hz, -lw - 0.03, lw + 0.03)
+            h = kit.set_frame(_ngu_v(k, rm), _ngu_v(k + 1, rm))
+            w = h - lw - 0.09
+            za, zb = z0 + 0.26 + 0.07 * hz, z1 - 0.17 * hz
+            zc = (za + zb) / 2
+            if i == 0 and k % 2 == 0:
+                continue                                   # facce diagonali del primo ordine: ci va il mensolone
+            box(K, -w, w, za, zb, -0.06, 0.035)            # specchiatura con la cornice
+            box(SC, -w + 0.07, w - 0.07, za + 0.07, zb - 0.07, 0.035, 0.045)
+            if i == 0:                                     # stemma sopra l'epigrafe
+                kit.prism(K, [(-0.30, zb - 0.22), (0.30, zb - 0.22), (0.30, zb - 0.62), (0.0, zb - 0.92), (-0.30, zb - 0.62)],
+                          0.045, 0.10)
+                box(K, -0.22, 0.22, zb - 0.20, zb - 0.10, 0.045, 0.10)
+                for n in range(4):                         # righe dell'epigrafe
+                    box(K, -w + 0.22, w - 0.22, za + 0.30 + 0.22 * n, za + 0.36 + 0.22 * n, 0.045, 0.055)
+            elif i < 3:                                    # cartiglio ovale con il bottone e due ricci
+                a2 = min(w - 0.12, 0.36 - 0.08 * i)
+                ovale = lambda q, e: [(q * math.cos(2 * math.pi * m / 10), zc + e * q * math.sin(2 * math.pi * m / 10))
+                                      for m in range(10)]
+                kit.prism(K, ovale(a2, 1.45), 0.045, 0.10)
+                kit.prism(SC, ovale(a2 * 0.55, 1.45), 0.10, 0.115)
+                for s in (-1, 1):
+                    kit.prism(K, [(-a2 * 0.7, zc + s * a2 * 1.58), (a2 * 0.7, zc + s * a2 * 1.58),
+                                  (0.0, zc + s * a2 * 2.05)], 0.045, 0.09)             # fastigio a punta sopra e sotto
+    # 4. Sugli spigoli diagonali: mensoloni coi santi, volutoni del secondo ordine, pinnacoli del terzo
+    for q in range(4):
+        a = math.radians(45 + 90 * q)
+        kit.frame[:] = [0, 0, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]     # x lungo il raggio
+        f1 = 2.27 * F
+        box(K, f1 - 0.05, f1 + 0.16, 1.55, 3.45, -0.17, 0.17)                          # mensolone a S sotto il santo
+        _ngu_voluta(f1 + 0.36, 3.42, 0.40, -0.17, 0.17, 1, v=1)
+        _ngu_voluta(f1 + 0.20, 1.55, 0.26, -0.15, 0.15, 1, v=-1)
+        box(K, f1 + 0.02, f1 + 0.56, 3.78, 3.90, -0.30, 0.30)                          # tavola sopra il mensolone
+        f2 = 1.72 * F
+        _ngu_voluta(f2 + 0.50, 7.70, 0.44, -0.13, 0.13, 1, v=1)                        # volutone del secondo ordine
+        _ngu_voluta(f2 + 0.20, 7.05, 0.22, -0.11, 0.11, 1, v=-1)
+        box(K, f2 - 0.04, f2 + 0.14, 7.05, 7.55, -0.11, 0.11)
+        f3 = 1.27 * F
+        _ngu_voluta(f3 + 0.34, 10.62, 0.27, -0.09, 0.09, 1, v=1)                       # mensola del pinnacolo
+        lathe(K, f3 + 0.42, 0.0, 10.82, [(0.0, 0.17), (0.16, 0.17), (0.22, 0.09), (0.40, 0.18), (0.56, 0.09), (0.64, 0.12),
+                                         (0.74, 0.07), (1.80, 0.03), (1.87, 0.075), (1.98, 0.02)], seg=8)
+        _ngu_statua(a, 2.30, 4.35, 1.62, attributo=q + 1)
+    for k in range(8):                                     # vasetti sugli spigoli del quarto cornicione
+        a = math.radians(22.5 + 45 * k)
+        kit.frame[:] = [0, 0, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]
+        lathe(K, 0.92, 0.0, 12.87, [(0.0, 0.07), (0.10, 0.11), (0.24, 0.05), (0.36, 0.015)], seg=6)
+    # 5. Parte alta tonda a balaustro, capitello, globo e statua dell'Immacolata con l'aureola
+    kit.frame[:] = GLOB
+    lathe(K, 0.0, 0.0, 12.87, [(0.0, 0.70), (0.14, 0.74), (0.32, 0.60), (0.80, 0.50), (1.22, 0.56), (1.50, 0.72),
+                               (1.66, 0.74), (1.80, 0.54), (2.05, 0.40), (2.58, 0.33), (2.74, 0.47), (2.90, 0.52),
+                               (3.02, 0.40)], seg=12)
+    for q in range(4):                                     # quattro riccioli attorno al balaustro
+        a = math.radians(45 + 90 * q)
+        kit.frame[:] = [0, 0, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]
+        _ngu_voluta(0.74, 14.25, 0.24, -0.07, 0.07, 1, v=1, n=7)
+    kit.frame[:] = GLOB
+    kit.ball("ngu_statua", 0.0, 16.36, 0.0, 0.50, seg=12)
+    _ngu_statua(math.radians(-90), 0.0, 16.82, 2.15, mat="ngu_bianco")
+    kit.frame[:] = [0, 0, -1, 0, 0, -1]                    # aureola di stelle dietro la testa, vista da sud
+    for m in range(12):
+        a0, a1 = 2 * math.pi * m / 12, 2 * math.pi * (m + 1) / 12
+        kit.tube("ngu_oro", (0.30 * math.cos(a0), 18.86 + 0.30 * math.sin(a0), -0.06),
+                 (0.30 * math.cos(a1), 18.86 + 0.30 * math.sin(a1), -0.06), 0.014, 0.014, seg=4)
+        kit.ball("ngu_oro", 0.30 * math.cos(a0), 18.86 + 0.30 * math.sin(a0), -0.06, 0.035, seg=4)
+    # 6. Arredo della piazza: paracarri con la catena, lampioni
+    kit.frame[:] = GLOB
+    sol(True)
+    for k in range(8):
+        x, y = 3.9 * math.cos(math.radians(45 * k)), 3.9 * math.sin(math.radians(45 * k))
+        lathe(C, x, y, 0.0, [(0.0, 0.17), (0.55, 0.14), (0.62, 0.17), (0.72, 0.10)], seg=8)
+    sol(False)
+    for k in range(0, 8, 2):                               # catena un tratto sì e uno no, per passare
+        a0, a1 = math.radians(45 * k), math.radians(45 * k + 45)
+        p0, p1 = (3.9 * math.cos(a0), 3.9 * math.sin(a0)), (3.9 * math.cos(a1), 3.9 * math.sin(a1))
+        pm = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+        kit.tube("ferro", (p0[0], 0.60, p0[1]), (pm[0], 0.42, pm[1]), 0.018, 0.018, seg=4)
+        kit.tube("ferro", (pm[0], 0.42, pm[1]), (p1[0], 0.60, p1[1]), 0.018, 0.018, seg=4)
+    _lampione_lanterna(-7.0, -6.0)
+    _lampione_lanterna(7.0, 6.0)
+
+    ob = kit.build("nardo_guglia_immacolata")
+    _collisioni_fine("nardo_guglia_immacolata_collisioni")
+    spec = {"ngu_carparo": ("conci", 256, 10, 4, 0.10, 0.74, 0.22), "ngu_chiaro": ("rumore", 256, 0.10, 0.07),
+            "ngu_scuro": ("rumore", 256, 0.10, 0.08), "ngu_statua": ("rumore", 256, 0.07, 0.05),
+            "ngu_bianco": ("rumore", 256, 0.03, 0.02), "ngu_piazza": ("conci", 256, 6, 5, 0.10, 0.80, 0.10)}
+    for nome, img in _pietre_texture("nardo_", 1769, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Castello di Gallipoli col Rivellino: pianta da OpenStreetMap (relazione 6344776), alzati dalle foto (vedi
 # Tools/sorgenti/gallipoli_castello/LEGGIMI.md). Origine: lat 40.05561, lon 17.97883; x = est, y = nord.
@@ -8034,6 +8243,180 @@ def portocesareo_torre():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---- Nardò, Fontana del Toro -----------------------------------------------------------
+# Origine: mezzo del muro di San Domenico contro cui sta la fontana (paese 34.85, 297.75), a terra; il muro è lungo
+# 9.1 m (OSM way 417667267) e guarda a nord-ovest verso la piazza (heading 145). Misure da una foto di riferimento
+# (120 px per metro): piedritti alti 6.1 m, colmo del timpano a 7.2 m, arco bianco di raggio 3.1 m, edicola alta 4.9 m.
+# Tutto modellato: il toro, la tazza, le nicchie con i vasi e la vasca sono geometria semplificata.
+kit.COLORS.update({
+    "nft_muro": (0.66, 0.64, 0.58), "nft_bianco": (0.92, 0.91, 0.87), "nft_pietra": (0.76, 0.71, 0.60),
+    "nft_fregio": (0.84, 0.80, 0.70), "nft_buio": (0.07, 0.07, 0.07), "nft_acqua": (0.18, 0.38, 0.42),
+    "nft_piazza": (0.56, 0.54, 0.50),
+})
+kit.TILE.update({"nft_muro": 4.0, "nft_bianco": 5.0, "nft_pietra": 1.8, "nft_fregio": 1.5, "nft_piazza": 4.0})
+
+
+def _nft_toro(x, z, d, k=1.0, mat="nft_fregio"):
+    """toro in piedi di profilo su uno zoccolo, muso verso sinistra di chi guarda (x positivo)."""
+    t = lambda a, b, r0, r1, seg=10: kit.tube(mat, (x + a[0] * k, z + a[1] * k, d + a[2] * k), (x + b[0] * k, z + b[1] * k, d + b[2] * k),
+                                              r0 * k, r1 * k, seg=seg)
+    box(mat, x - 0.62 * k, x + 0.62 * k, z, z + 0.06 * k, d - 0.26 * k, d + 0.26 * k)   # zoccolo
+    z += 0.06 * k
+    t((-0.50, 0.56, 0), (-0.22, 0.55, 0), 0.20, 0.25)      # groppa
+    t((-0.22, 0.55, 0), (0.16, 0.55, 0), 0.25, 0.27)       # ventre
+    t((0.16, 0.55, 0), (0.36, 0.60, 0), 0.27, 0.24)        # petto
+    kit.ball(mat, x + 0.24 * k, z + 0.80 * k, d, 0.15 * k, seg=8)                       # gobba del garrese
+    t((0.32, 0.64, 0), (0.52, 0.74, 0), 0.22, 0.15)        # collo
+    t((0.34, 0.44, 0), (0.50, 0.58, 0), 0.07, 0.10, 6)     # giogaia
+    t((0.50, 0.76, 0), (0.62, 0.68, 0), 0.14, 0.12)        # testa
+    t((0.62, 0.68, 0), (0.76, 0.56, 0), 0.12, 0.075)       # muso
+    for s in (-1, 1):
+        t((0.52, 0.82, s * 0.09), (0.56, 0.93, s * 0.19), 0.035, 0.026, 5)             # corna, in due tratti
+        t((0.56, 0.93, s * 0.19), (0.64, 1.03, s * 0.17), 0.026, 0.008, 5)
+        t((0.48, 0.80, s * 0.11), (0.44, 0.78, s * 0.21), 0.035, 0.012, 5)             # orecchie
+        for xx, piega in ((-0.40, -0.03), (0.26, 0.03)):   # zampe con ginocchio e zoccolo
+            t((xx, 0.44, s * 0.13), (xx + piega, 0.22, s * 0.13), 0.085, 0.052, 6)
+            t((xx + piega, 0.22, s * 0.13), (xx, 0.05, s * 0.13), 0.052, 0.045, 6)
+            t((xx, 0.05, s * 0.13), (xx + 0.02, 0.0, s * 0.13), 0.060, 0.065, 6)
+    t((-0.52, 0.68, 0), (-0.62, 0.40, 0), 0.028, 0.018, 5)                              # coda col fiocco
+    t((-0.62, 0.40, 0), (-0.63, 0.22, 0), 0.030, 0.045, 5)
+
+
+def _nft_rosone(x, z, d, r, mat="nft_fregio"):
+    """rosone: anello, otto petali e bottone."""
+    kit.tube(mat, (x, z, d), (x, z, d + 0.04), r, r, seg=14)
+    kit.tube("nft_muro", (x, z, d + 0.04), (x, z, d + 0.05), r * 0.78, r * 0.78, seg=12)
+    for m in range(8):
+        a = 2 * math.pi * m / 8
+        kit.prism(mat, [(x + 0.16 * r * math.cos(a + 1.57), z + 0.16 * r * math.sin(a + 1.57)),
+                        (x + 0.72 * r * math.cos(a), z + 0.72 * r * math.sin(a)),
+                        (x + 0.16 * r * math.cos(a - 1.57), z + 0.16 * r * math.sin(a - 1.57))], d + 0.05, d + 0.08)
+    kit.ball(mat, x, z, d + 0.07, r * 0.20, seg=6)
+
+
+def nardo_fontana_toro():
+    M, W, P_, F, BU, AQ = "nft_muro", "nft_bianco", "nft_pietra", "nft_fregio", "nft_buio", "nft_acqua"
+    kit.frame[:] = [0, 0, -1, 0, 0, -1]                    # x locale = sinistra di chi guarda, d = verso la piazza
+    sol = _collisioni_inizio()
+    L, HP, HC, RA, ZA = 4.55, 6.10, 7.20, 3.10, 2.50
+    # 1. Sagrato di basoli e muro a timpano con il grande arco bianco
+    box("nft_piazza", -6.0, 6.0, -0.30, 0.0, -0.30, 5.0)
+    box(W, -RA - 0.05, RA + 0.05, 0.0, ZA + RA + 0.05, -0.25, 0.02)                   # fondo bianco dell'arco
+    box(M, -L, -RA, 0.0, ZA, -0.25, 0.12)
+    box(M, RA, L, 0.0, ZA, -0.25, 0.12)
+    _arco_muro(M, 0.0, ZA, RA, -L, L, HP, -0.25, 0.12, 16)
+    kit.prism(M, [(-L + 0.9, HP), (L - 0.9, HP), (0.0, HC)], -0.25, 0.12)             # timpano
+    sol(False)
+    kit.arch_band(W, 0.0, ZA, RA + 0.12, RA + 0.12, 0.12, 0.12, 0.16, n=16)           # ghiera chiara dell'arco
+    kit.arch_band(W, 0.0, ZA, RA + 0.22, RA + 0.22, 0.04, 0.12, 0.19, n=16)
+    kit.prism(F, [(-0.20, ZA + RA - 0.06), (0.20, ZA + RA - 0.06), (0.28, ZA + RA + 0.52), (-0.28, ZA + RA + 0.52)], 0.12, 0.24)   # chiave
+    for s in (-1, 1):
+        x0, x1 = sorted((s * L, s * (L - 0.9)))
+        box(M, x0, x1, 0.0, HP, 0.12, 0.20)                # piedritti in aggetto
+        box(P_, x0 - 0.03, x1 + 0.03, 0.0, 0.55, 0.12, 0.25)                           # zoccolo di pietra
+        box(P_, x0 - 0.05, x1 + 0.05, 0.55, 0.63, 0.12, 0.27)
+        box(M, x0 - 0.03, x1 + 0.03, 2.0, 2.3, 0.20, 0.25)                             # fascia del piedritto
+        box(M, x0 - 0.03, x1 + 0.03, HP - 0.42, HP - 0.30, 0.20, 0.25)                 # collarino
+        box(W, x0 - 0.04, x1 + 0.04, HP, HP + 0.10, -0.25, 0.24)
+        box(W, x0 - 0.07, x1 + 0.07, HP + 0.10, HP + 0.15, -0.25, 0.28)
+        _nft_rosone(s * (L - 0.45), 1.42, 0.20, 0.28)
+        kit.prism(W, [(s * (L - 0.9), HP), (s * (L - 0.9), HP + 0.10), (0.0, HC + 0.10), (0.0, HC)], -0.25, 0.20)   # copertina del timpano
+        kit.prism(W, [(s * (L - 0.9), HP + 0.10), (s * (L - 0.9), HP + 0.15), (0.0, HC + 0.15), (0.0, HC + 0.10)], -0.25, 0.24)
+        box(F, min(s * (RA + 0.30), s * (RA - 0.02)), max(s * (RA + 0.30), s * (RA - 0.02)), ZA - 0.14, ZA + 0.04, 0.12, 0.22)   # imposte dell'arco
+    # 2. Gradino, vasca bassa con i pannelli, banco
+    sol(True)
+    box(P_, -2.85, 2.85, 0.0, 0.26, 0.02, 2.30)
+    box(P_, -2.60, 2.60, 0.30, 0.80, 0.02, 1.90)
+    box(P_, -2.30, 2.30, 0.80, 1.15, 0.02, 1.25)           # banco su cui poggiano edicola e nicchie
+    sol(False)
+    box(F, -2.90, 2.90, 0.26, 0.31, 0.02, 2.35)            # toro del gradino
+    box(F, -2.66, 2.66, 0.80, 0.92, 1.76, 1.96)            # orlo modanato della vasca
+    box(F, -2.63, 2.63, 0.74, 0.815, 0.02, 1.93)
+    for s in (-1, 1):
+        box(F, min(s * 2.66, s * 2.46), max(s * 2.66, s * 2.46), 0.80, 0.92, 1.25, 1.76)
+        box(P_, min(s * 2.70, s * 2.42), max(s * 2.70, s * 2.42), 0.30, 1.02, 1.70, 1.98)   # pilastrino d'angolo
+        kit.ball(F, s * 2.56, 1.14, 1.84, 0.13, seg=8)
+        box(F, min(s * 2.60, s * 2.63), max(s * 2.60, s * 2.63), 0.38, 0.70, 0.30, 1.50)   # specchiatura sul fianco
+    for c in (-1.62, 0.0, 1.62):                           # tre specchiature sul fronte della vasca
+        box(F, c - 0.70, c + 0.70, 0.36, 0.70, 1.90, 1.93)
+        box(P_, c - 0.62, c + 0.62, 0.42, 0.64, 1.93, 1.94)
+        kit.prism(F, [(c - 0.16, 0.53), (c, 0.61), (c + 0.16, 0.53), (c, 0.45)], 1.94, 1.97)
+    box(AQ, -2.46, 2.46, 0.84, 0.87, 1.27, 1.76)           # acqua della vasca
+    box(F, -2.34, 2.34, 1.15, 1.21, 0.02, 1.29)            # cimasa del banco
+    # 3. Edicola centrale: corpo ad arco, nicchia scura, fregio, medaglione, volute, mensola e toro
+    box(P_, -1.33, 1.33, 1.21, 3.55, 0.02, 0.30)
+    kit.half_disc(P_, 0.0, 3.55, 1.33, 0.02, 0.30, seg=16)
+    box(BU, -0.75, 0.75, 2.55, 3.05, 0.30, 0.31)           # nicchia
+    kit.half_disc(BU, 0.0, 3.05, 0.75, 0.30, 0.31, seg=14)
+    kit.arch_band(F, 0.0, 3.05, 0.95, 0.95, 0.18, 0.30, 0.36, n=14)                    # fregio attorno alla nicchia
+    kit.arch_band(F, 0.0, 3.05, 0.79, 0.79, 0.04, 0.30, 0.39, n=14)
+    for s in (-1, 1):
+        x0, x1 = sorted((s * 0.77, s * 0.95))
+        box(F, x0, x1, 2.55, 3.05, 0.30, 0.36)
+        x0, x1 = sorted((s * 1.05, s * 1.33))
+        box(F, x0, x1, 1.30, 3.40, 0.30, 0.34)             # lesene dell'edicola, con base e capitello
+        box(F, x0 - 0.03, x1 + 0.03, 1.21, 1.36, 0.30, 0.37)
+        box(F, x0 - 0.03, x1 + 0.03, 3.30, 3.46, 0.30, 0.37)
+    for m in range(11):                                    # borchie del fregio
+        a = math.pi * (m + 0.5) / 11
+        kit.ball(F, 0.87 * math.cos(a), 3.05 + 0.87 * math.sin(a), 0.36, 0.045, seg=4)
+    kit.prism(F, [(-0.13, 3.82), (0.13, 3.82), (0.17, 4.02), (-0.17, 4.02)], 0.36, 0.42)   # chiave della nicchia
+    _nft_rosone(0.0, 4.36, 0.30, 0.34)
+    kit.arch_band(F, 0.0, 3.55, 1.36, 1.36, 0.12, 0.30, 0.36, n=16)                    # cornice dell'edicola
+    lathe(F, 0.0, 0.18, 4.90, [(0.0, 0.16), (0.08, 0.10), (0.20, 0.17), (0.36, 0.08), (0.50, 0.03)], seg=8, squash=0.7)   # vaso in cima
+    box(F, -0.92, 0.92, 2.43, 2.50, 0.30, 0.74)            # mensola del toro, a due fasce
+    box(F, -0.98, 0.98, 2.50, 2.56, 0.30, 0.80)
+    _nft_toro(-0.04, 2.56, 0.54, k=0.84)
+    # 4. Tazza baccellata su piede, con lo zampillo e l'acqua che trabocca
+    lathe(P_, 0.0, 0.84, 1.21, [(0.0, 0.40), (0.07, 0.40), (0.12, 0.30), (0.20, 0.19), (0.34, 0.15), (0.40, 0.22),
+                                (0.46, 0.15), (0.60, 0.17)], seg=12)
+    lathe(P_, 0.0, 0.84, 1.81, [(0.0, 0.17), (0.10, 0.42), (0.26, 0.68), (0.36, 0.76), (0.40, 0.80), (0.45, 0.80),
+                                (0.45, 0.73), (0.40, 0.71)], seg=24, folds=(12, 0.09, 0.40))
+    cyl(AQ, 0.0, 0.84, 2.19, 2.235, 0.715, seg=16)
+    kit.tube("ferro", (0.0, 2.47, 0.62), (0.0, 2.44, 0.80), 0.025, 0.02, seg=5)        # cannella sotto il toro
+    kit.tube(AQ, (0.0, 2.44, 0.80), (0.0, 2.22, 0.86), 0.018, 0.022, seg=5)            # filo d'acqua
+    for s in (-1, 1):                                      # due fili che cadono dalla tazza nella vasca
+        kit.tube(AQ, (s * 0.30, 2.25, 1.60), (s * 0.31, 0.86, 1.66), 0.016, 0.024, seg=5)
+    # 5. Nicchie laterali con la conchiglia, il vaso con i manici, la cannella e la vaschetta
+    for s in (-1, 1):
+        c = s * 1.90
+        box(P_, c - 0.46, c + 0.46, 1.21, 2.30, 0.02, 0.26)
+        kit.half_disc(P_, c, 2.30, 0.46, 0.02, 0.26, seg=12)
+        box(BU, c - 0.24, c + 0.24, 1.45, 2.25, 0.26, 0.27)
+        kit.half_disc(BU, c, 2.25, 0.24, 0.26, 0.27, seg=10)
+        kit.arch_band(F, c, 2.25, 0.32, 0.32, 0.07, 0.26, 0.30, n=10)
+        for q in (-1, 1):
+            box(F, c + q * 0.32 - 0.035, c + q * 0.32 + 0.035, 1.45, 2.25, 0.26, 0.30)
+        for m in range(5):                                 # costole della conchiglia
+            a = math.pi * (m + 0.5) / 5
+            kit.tube(F, (c, 2.26, 0.275), (c + 0.22 * math.cos(a), 2.26 + 0.22 * math.sin(a), 0.275), 0.012, 0.03, seg=4)
+        lathe(F, c, 0.34, 1.52, [(0.0, 0.07), (0.07, 0.05), (0.18, 0.12), (0.36, 0.135), (0.46, 0.07), (0.52, 0.055),
+                                 (0.58, 0.09)], seg=8, squash=0.6)
+        for q in (-1, 1):                                  # manici del vaso
+            kit.tube(F, (c + q * 0.07, 2.04, 0.34), (c + q * 0.17, 1.98, 0.34), 0.016, 0.016, seg=4)
+            kit.tube(F, (c + q * 0.17, 1.98, 0.34), (c + q * 0.13, 1.86, 0.34), 0.016, 0.016, seg=4)
+        kit.tube("ferro", (c, 1.56, 0.36), (c, 1.50, 0.54), 0.02, 0.016, seg=5)
+        kit.tube(AQ, (c, 1.50, 0.54), (c, 1.30, 0.58), 0.012, 0.016, seg=4)
+        lathe(P_, c, 0.56, 1.21, [(0.0, 0.10), (0.04, 0.20), (0.09, 0.24), (0.09, 0.20)], seg=10)   # vaschetta
+        box(F, c - 0.52, c + 0.52, 1.21, 1.31, 0.26, 0.33)
+        lathe(F, c, 0.16, 2.76, [(0.0, 0.10), (0.07, 0.06), (0.16, 0.11), (0.30, 0.03)], seg=6, squash=0.7)   # pigna sopra la nicchia
+    # 6. Paracarri davanti e griglia dello scolo
+    for xx in (-3.6, 3.6):
+        lathe(P_, xx, 3.1, 0.0, [(0.0, 0.17), (0.55, 0.14), (0.62, 0.17), (0.72, 0.10)], seg=8)
+    box(BU, -0.35, 0.35, 0.0, 0.012, 2.70, 3.05)
+
+    ob = kit.build("nardo_fontana_toro")
+    _collisioni_fine("nardo_fontana_toro_collisioni")
+    spec = {"nft_muro": ("rumore", 256, 0.12, 0.08), "nft_bianco": ("rumore", 256, 0.04, 0.02),
+            "nft_pietra": ("rumore", 256, 0.09, 0.06), "nft_fregio": ("rumore", 256, 0.07, 0.05),
+            "nft_piazza": ("conci", 256, 6, 5, 0.10, 0.80, 0.10)}
+    for nome, img in _pietre_texture("nardo_ft_", 1930, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
 WHAT = {
     "portocesareo_torre": portocesareo_torre,
     "tricase_palazzo_gallone": tricase_palazzo_gallone,
@@ -8054,6 +8437,7 @@ WHAT = {
     "castro_porto_vecchio": castro_porto_vecchio,
     "castro_zinzulusa": castro_zinzulusa,
     "gallipoli_fontana_greca": gallipoli_fontana_greca,
+    "nardo_fontana_toro": nardo_fontana_toro,
 }
 
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
