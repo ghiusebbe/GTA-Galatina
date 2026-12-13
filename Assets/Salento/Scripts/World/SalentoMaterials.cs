@@ -132,7 +132,48 @@ namespace Salento.World
             : Get("prato", Color.white, 0.05f, NoiseTexture("prato", C(112, 128, 70), C(90, 105, 55), 20f));
         public Material Pietrisco => Get("pietrisco", C(130, 122, 112));
         public Material Cordolo => Textured("cordolo", "cordolo", C(196, 192, 182), 0.06f);     // cordoli dei marciapiedi in pietra chiara
-        public Material Mare => Get("mare", C(18, 120, 150), 0.9f, null, 0.85f);
+        /// <summary>Mare e fontane: shader Salento/Mare con le onde che scorrono (se manca, il vecchio piano trasparente).</summary>
+        public Material Mare
+        {
+            get
+            {
+                if (m_cache.TryGetValue("mare", out var m) && m != null) return m;
+                var sh = Resources.Load<Shader>("Salento/Mare");
+                if (sh == null) return Get("mare", C(18, 120, 150), 0.9f, null, 0.85f);
+                m = new Material(sh) { name = "mare" };
+                m.SetTexture("_Onde", Onde());
+                m_cache["mare"] = m;
+                return m;
+            }
+        }
+
+        /// <summary>Texture delle onde, che si ripete senza giunte: R e G sono la pendenza dell'acqua nei due versi
+        /// (somma di onde sinusoidali con un numero intero di cicli per lato).</summary>
+        static Texture2D Onde()
+        {
+            const int N = 128;
+            var rng = new System.Random(7);
+            var onde = new (int kx, int ky, float fase, float peso)[14];
+            for (int i = 0; i < onde.Length; i++)
+                onde[i] = (rng.Next(-6, 7), rng.Next(1, 7), (float)rng.NextDouble() * 6.2832f, 0.5f + (float)rng.NextDouble());
+            var px = new Color32[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float gx = 0, gy = 0, tot = 0;
+                    foreach (var o in onde)
+                    {
+                        float c = Mathf.Cos((o.kx * x + o.ky * y) * 6.2832f / N + o.fase) * o.peso;
+                        float k = Mathf.Sqrt(o.kx * o.kx + o.ky * o.ky);
+                        gx += c * o.kx / k; gy += c * o.ky / k; tot += o.peso;
+                    }
+                    px[y * N + x] = new Color32((byte)Mathf.Clamp(128 + gx / tot * 380f, 0, 255), (byte)Mathf.Clamp(128 + gy / tot * 380f, 0, 255), 128, 255);
+                }
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, true, true) { name = "onde", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+            tex.SetPixels32(px);
+            tex.Apply(true, true);
+            return tex;
+        }
         public Material Fondale => Get("fondale", C(200, 190, 150));
         public Material Calce => Textured("calce", "intonaco_calce", C(240, 236, 226), 0.06f);
         public Material Panna => Textured("panna", "intonaco_panna", C(232, 220, 196), 0.06f);
