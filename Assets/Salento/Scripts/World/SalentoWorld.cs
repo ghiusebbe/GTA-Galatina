@@ -715,23 +715,53 @@ namespace Salento.World
             foreach (var mask in m_masks)
             {
                 var mb = new MeshBuilder();
-                for (int row = 0; row < mask.Size; row++)
-                {
-                    int col = 0;
-                    while (col < mask.Size)
+                // La maschera è a quadretti da 4 m: stesa così la riva veniva a scalini. Si ammorbidisce (metà cella,
+                // metà media delle 9 attorno: i moli larghi una cella restano) e il bordo si taglia dove vale 0,5.
+                int n = mask.Size;
+                var f = new float[n, n];
+                for (int r = 0; r < n; r++)
+                    for (int c = 0; c < n; c++)
                     {
-                        if (!NeedsPatch(mask, row, col)) { col++; continue; }
-                        int start = col;
-                        while (col < mask.Size && NeedsPatch(mask, row, col)) col++;
-                        float h = mask.Cell * 0.5f;
-                        Vector3 a = mask.CellCenter(row, start) + new Vector3(-h, 0.004f, -h);
-                        Vector3 b = mask.CellCenter(row, col - 1) + new Vector3(h, 0.004f, -h);
-                        Vector3 c2 = b + new Vector3(0, 0, mask.Cell);
-                        Vector3 d = a + new Vector3(0, 0, mask.Cell);
-                        mb.AddQuad(a, d, c2, b, 0.05f);
+                        int attorno = 0;
+                        for (int dr = -1; dr <= 1; dr++)
+                            for (int dc = -1; dc <= 1; dc++)
+                                if (r + dr >= 0 && c + dc >= 0 && r + dr < n && c + dc < n && NeedsPatch(mask, r + dr, c + dc)) attorno++;
+                        f[r, c] = (NeedsPatch(mask, r, c) ? 0.5f : 0f) + attorno / 18f;
+                    }
+                Vector3 su = Vector3.up * 0.004f;
+                var giro = new List<Vector3>(8);
+                for (int r = 0; r < n - 1; r++)
+                {
+                    int c = 0;
+                    while (c < n - 1)
+                    {
+                        float so = f[r, c], no = f[r + 1, c], ne = f[r + 1, c + 1], se = f[r, c + 1];
+                        if (so < 0.5f && no < 0.5f && ne < 0.5f && se < 0.5f) { c++; continue; }
+                        if (so >= 0.5f && no >= 0.5f && ne >= 0.5f && se >= 0.5f)
+                        {
+                            // tutta terra: un quadrato solo per tutto il tratto di riga
+                            int start = c;
+                            while (c < n - 1 && f[r, c] >= 0.5f && f[r + 1, c] >= 0.5f && f[r + 1, c + 1] >= 0.5f && f[r, c + 1] >= 0.5f) c++;
+                            mb.AddQuad(mask.CellCenter(r, start) + su, mask.CellCenter(r + 1, start) + su,
+                                mask.CellCenter(r + 1, c) + su, mask.CellCenter(r, c) + su, 0.05f);
+                            continue;
+                        }
+                        // a cavallo della riva: il pezzo di quadrato dalla parte della terra
+                        var p = new[] { mask.CellCenter(r, c), mask.CellCenter(r + 1, c), mask.CellCenter(r + 1, c + 1), mask.CellCenter(r, c + 1) };
+                        var v = new[] { so, no, ne, se };
+                        giro.Clear();
+                        for (int k = 0; k < 4; k++)
+                        {
+                            int k2 = (k + 1) % 4;
+                            if (v[k] >= 0.5f) giro.Add(p[k] + su);
+                            if ((v[k] >= 0.5f) != (v[k2] >= 0.5f)) giro.Add(Vector3.Lerp(p[k], p[k2], (0.5f - v[k]) / (v[k2] - v[k])) + su);
+                        }
+                        for (int k = 1; k + 1 < giro.Count; k++) mb.AddTriangle(giro[0], giro[k], giro[k + 1]);
+                        c++;
                     }
                 }
                 if (mb.VertexCount == 0) continue;
+                for (int i = 0; i < mb.uvs.Count; i++) mb.uvs[i] = new Vector2(mb.vertices[i].x, mb.vertices[i].z) * 0.05f;   // come il resto della terra
                 Rilievo.Posa(mb, true);
                 var go = new GameObject("Terra vera (costa)");
                 go.transform.SetParent(m_root, false);

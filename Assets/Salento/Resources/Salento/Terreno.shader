@@ -42,6 +42,14 @@ Shader "Salento/Terreno"
 
         struct Input { float2 uv_MainTex; float3 worldPos; float3 worldNormal; };
 
+        // La stessa texture a due grandezze (la seconda più larga e girata), mescolate a chiazze: dall'alto non si
+        // vede più la griglia delle piastrelle che si ripetono.
+        fixed3 sparsa(sampler2D t, float2 uv, float k)
+        {
+            float2 uv2 = float2(uv.x * 0.41 - uv.y * 0.29, uv.x * 0.29 + uv.y * 0.41);
+            return lerp(tex2D(t, uv).rgb, tex2D(t, uv2).rgb, k);
+        }
+
         void surf (Input IN, inout SurfaceOutput o)
         {
             float2 w = IN.worldPos.xz;
@@ -58,13 +66,19 @@ Shader "Salento/Terreno"
             float4 f = tex2D(_SalentoCampi, (w + medio * 16 + fine * 3 - _SalentoCampiRect.xy) * _SalentoCampiRect.zw);
 
             float2 uv = w * 0.11;
-            fixed3 c = tex2D(_MainTex, IN.uv_MainTex).rgb;
-            c = lerp(c, tex2D(_Campo, uv).rgb, f.r * 0.8);
+            float misto = smoothstep(0.3, 0.7, chiazze + fine * 0.3);
+            fixed3 c = sparsa(_MainTex, IN.uv_MainTex, misto);
+            c = lerp(c, sparsa(_Campo, uv, misto), f.r * 0.8);
             c *= lerp(0.8, 1.14, f.g);
             c = lerp(c, tex2D(_Incolto, uv).rgb, m.r);
             c = lerp(c, tex2D(_Bosco, uv).rgb, m.g);
+            // a pelo d'acqua e sui pendii ripidi la terra rossa non c'è: scoglio (la sabbia della mappa resta sabbia)
+            float riva = saturate((1.3 - IN.worldPos.y + fine * 0.8) / 0.9);
+            float ripido = saturate((0.93 - IN.worldNormal.y) * 9 + fine);
+            fixed3 roccia = sparsa(_Roccia, uv, misto);
+            c = lerp(c, roccia, riva);
             c = lerp(c, tex2D(_Sabbia, uv).rgb, m.b);
-            c = lerp(c, tex2D(_Roccia, uv).rgb, m.a);
+            c = lerp(c, roccia, max(m.a, ripido));
             c *= lerp(0.74, 1.16, largo) * lerp(0.86, 1.1, chiazze) * (1 + grana * 0.12);
             o.Albedo = c * _Color.rgb;
             o.Alpha = 1;
