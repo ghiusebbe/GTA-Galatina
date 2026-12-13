@@ -8,7 +8,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - castro_torrione     : Torre Capanne e mura (Castro) — torrione, muri di pietrame, salita, blocchi messapici
 - castro_porto_vecchio: Porto vecchio di Castro Marina — muro con gli archi dei depositi, blocco di tufo, colonna, scalo
 - castro_zinzulusa    : Grotta Zinzulusa (Castro) — volta di roccia a strapiombo con le stalattiti, imbocco, approdo e sentiero
-- gallipoli_fontana_greca: Fontana Greca di Gallipoli — facciata antica con la foto vera dei rilievi, attico, vasca
+- gallipoli_fontana_greca: Fontana Greca di Gallipoli — facciata antica coi rilievi modellati, attico, vasca
 - gallipoli_castello  : Castello Angioino di Gallipoli — cortine a scarpa, torri tonde, torrione poligonale, Rivellino
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
 
@@ -3382,28 +3382,30 @@ def gallipoli_castello():
 
 # ---- Gallipoli, Fontana Greca ----------------------------------------------------------
 # Origine: centro del monumento ai piedi della facciata antica (paese 6.7, -9.8), che guarda a sud verso il ponte.
-# Misure dalla foto frontale di Palickap (Wikimedia Commons, CC BY-SA 4.0): 109 px per metro, corpo largo 5.3 m,
+# Misure prese su una foto frontale (Wikimedia Commons, Palickap): 109 px per metro, corpo largo 5.3 m,
 # cornice a 3.56 m, colmo del timpano a 5.2 m; pianta OSM (way 426644155) 7.6 x 5.4 m con le vasche.
-# La facciata antica porta la foto vera raddrizzata (Tools/sorgenti/gallipoli); il lato nord del 1765 resta liscio.
-FGR_LARGA, FGR_ALTA = 5.615, 6.193          # metri coperti dalla texture della facciata
+# Niente foto incollate: lesene con le cariatidi, tre scene con le figure, ninfe distese, fregio a girali e stemmi
+# sono modellati in rilievo, semplificati. Il lato nord del 1765 resta liscio.
 kit.COLORS.update({
-    "fgr_foto": (0.78, 0.72, 0.60), "fgr_pietra": (0.76, 0.68, 0.54), "fgr_chiara": (0.84, 0.80, 0.70),
-    "fgr_bianco": (0.93, 0.92, 0.88), "fgr_acqua": (0.16, 0.36, 0.40), "fgr_piazza": (0.60, 0.58, 0.54),
+    "fgr_pietra": (0.72, 0.66, 0.54), "fgr_fondo": (0.64, 0.58, 0.47), "fgr_rilievo": (0.78, 0.73, 0.62),
+    "fgr_fregio": (0.79, 0.74, 0.63), "fgr_volute": (0.52, 0.39, 0.28), "fgr_carparo": (0.63, 0.53, 0.41), "fgr_cornice": (0.50, 0.37, 0.27),
+    "fgr_chiara": (0.84, 0.80, 0.70), "fgr_bianco": (0.93, 0.92, 0.88), "fgr_acqua": (0.16, 0.36, 0.40),
+    "fgr_piazza": (0.60, 0.58, 0.54),
 })
-kit.TILE.update({"fgr_pietra": 2.2, "fgr_chiara": 2.4, "fgr_bianco": 3.0, "fgr_piazza": 4.0})
+kit.TILE.update({"fgr_pietra": 2.2, "fgr_fondo": 1.6, "fgr_rilievo": 1.5, "fgr_fregio": 1.5, "fgr_volute": 1.5, "fgr_carparo": 1.4,
+                 "fgr_cornice": 1.5, "fgr_chiara": 2.4, "fgr_bianco": 3.0, "fgr_piazza": 4.0})
 FGR_TIMPANO = [(-2.57, 3.56), (2.57, 3.56), (2.57, 4.42), (1.80, 4.62), (0.52, 5.08), (0.52, 5.20),
                (-0.52, 5.20), (-0.52, 5.08), (-1.80, 4.62), (-2.57, 4.42)]
+FGR_R = "fgr_rilievo"
 
 
-def _fgr_lastra(pts, d0, d1, foto=True, mat="fgr_pietra"):
-    """sagoma (x, z) spessa da d0 (dietro) a d1 (davanti): fianchi e retro di pietra, davanti la foto."""
+def _fgr_lastra(pts, d0, d1, mat="fgr_pietra", fronte=None):
+    """sagoma (x, z) spessa da d0 (dietro) a d1 (davanti); la faccia davanti può avere un altro materiale."""
     n = len(pts)
     c = (sum(p[0] for p in pts[:2]) / 2, pts[0][1])
     ventaglio = [[n, i, (i + 1) % n] for i in range(1, n)]
-    fr = [kit.P(x, z, d1) for x, z in pts] + [kit.P(c[0], c[1], d1)]
-    kit.add("fgr_foto" if foto else mat, fr, ventaglio)
-    re = [kit.P(x, z, d0) for x, z in pts] + [kit.P(c[0], c[1], d0)]
-    kit.add(mat, re, [f[::-1] for f in ventaglio])
+    kit.add(fronte or mat, [kit.P(x, z, d1) for x, z in pts] + [kit.P(c[0], c[1], d1)], [f[::-1] for f in ventaglio])
+    kit.add(mat, [kit.P(x, z, d0) for x, z in pts] + [kit.P(c[0], c[1], d0)], ventaglio)
     lati = [kit.P(x, z, d) for x, z in pts for d in (d0, d1)]
     kit.add(mat, lati, [[2 * i, 2 * i + 1, 2 * ((i + 1) % n) + 1, 2 * ((i + 1) % n)] for i in range(1, n)])
 
@@ -3415,35 +3417,139 @@ def _fgr_pigna(x, d, z, h, r):
                                          (h, 0.02)], seg=8)
 
 
+def _fgr_ricciolo(x, z, r, s, d, mat="fgr_fregio", giri=1.15, n=11):
+    """girale a nastro appena staccato dal fondo: una voluta che si stringe verso il centro."""
+    v = []
+    for i in range(n + 1):
+        a = 2 * math.pi * giri * i / n
+        ro = r * (1 - 0.72 * i / n)
+        ri = ro - 0.30 * r * (1 - 0.5 * i / n)
+        v += [kit.P(x + s * ro * math.cos(a), z + ro * math.sin(a), d), kit.P(x + s * ri * math.cos(a), z + ri * math.sin(a), d)]
+    kit.add(mat, v, [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(n)])
+
+
+def _fgr_figura(x, z0, h, d, mani, passo=0.07, veste=False):
+    """figura in piedi a mezzo rilievo: gambe (o veste), bacino, busto, testa, braccia fino ai punti 'mani' (dx, dz) in altezze."""
+    t = kit.tube
+    if veste:
+        t(FGR_R, (x, z0, d), (x, z0 + 0.30 * h, d), 0.175 * h, 0.135 * h)
+        t(FGR_R, (x, z0 + 0.30 * h, d), (x, z0 + 0.52 * h, d), 0.135 * h, 0.105 * h)
+    else:
+        for s in (-1, 1):
+            gin = (x + s * 0.75 * passo * h, z0 + 0.27 * h, d + 0.01)
+            t(FGR_R, (x + s * passo * h, z0 + 0.02 * h, d), gin, 0.036 * h, 0.050 * h)
+            t(FGR_R, gin, (x + s * 0.05 * h, z0 + 0.52 * h, d), 0.050 * h, 0.072 * h)
+            t(FGR_R, (x + s * passo * h - 0.03 * h, z0 + 0.02 * h, d), (x + s * passo * h + 0.05 * h, z0 + 0.02 * h, d), 0.03 * h)
+    t(FGR_R, (x, z0 + 0.46 * h, d), (x, z0 + 0.60 * h, d), 0.115 * h, 0.090 * h)       # bacino e vita
+    t(FGR_R, (x, z0 + 0.60 * h, d), (x, z0 + 0.78 * h, d), 0.090 * h, 0.125 * h)       # torace
+    t(FGR_R, (x, z0 + 0.78 * h, d), (x, z0 + 0.83 * h, d), 0.125 * h, 0.050 * h)       # spalle
+    t(FGR_R, (x, z0 + 0.82 * h, d), (x, z0 + 0.87 * h, d), 0.040 * h, 0.038 * h)
+    kit.ball(FGR_R, x, z0 + 0.925 * h, d, 0.070 * h, seg=8)
+    for s, (mx, mz) in zip((-1, 1), mani):
+        sp = (x + s * 0.125 * h, z0 + 0.79 * h, d)
+        ma = (x + mx * h, z0 + mz * h, d)
+        go = ((sp[0] + ma[0]) / 2 + s * 0.05 * h, (sp[1] + ma[1]) / 2 - 0.05 * h, d + 0.01)
+        t(FGR_R, sp, go, 0.040 * h, 0.033 * h)
+        t(FGR_R, go, ma, 0.033 * h, 0.026 * h)
+        kit.ball(FGR_R, ma[0], ma[1], d, 0.032 * h, seg=6)
+
+
+def _fgr_distesa(c, z, s, d):
+    """ninfa distesa sopra la vasca: busto sollevato sul gomito, gambe piegate."""
+    t = kit.tube
+    t(FGR_R, (c - s * 0.10, z + 0.19, d), (c + s * 0.10, z + 0.25, d), 0.125, 0.100)
+    t(FGR_R, (c + s * 0.10, z + 0.25, d), (c + s * 0.30, z + 0.35, d), 0.100, 0.120)
+    t(FGR_R, (c + s * 0.30, z + 0.35, d), (c + s * 0.36, z + 0.38, d), 0.120, 0.045)
+    kit.ball(FGR_R, c + s * 0.45, z + 0.42, d, 0.082, seg=8)
+    t(FGR_R, (c - s * 0.10, z + 0.19, d), (c - s * 0.36, z + 0.31, d), 0.105, 0.070)
+    t(FGR_R, (c - s * 0.36, z + 0.31, d), (c - s * 0.54, z + 0.11, d), 0.065, 0.042)
+    t(FGR_R, (c - s * 0.06, z + 0.13, d), (c - s * 0.50, z + 0.07, d), 0.075, 0.045)
+    t(FGR_R, (c + s * 0.29, z + 0.32, d), (c + s * 0.23, z + 0.09, d), 0.046, 0.040)
+    t(FGR_R, (c + s * 0.12, z + 0.31, d), (c - s * 0.14, z + 0.38, d), 0.042, 0.032)
+
+
+def _fgr_stemma(x, z, w, h, d):
+    """riquadro bruno con la lastra chiara e lo scudo coronato."""
+    box("fgr_cornice", x - w / 2, x + w / 2, z, z + h, -0.04, d)
+    box(FGR_R, x - w / 2 + 0.09, x + w / 2 - 0.09, z + 0.09, z + h - 0.09, d, d + 0.02)
+    a, zc = w * 0.24, z + h * 0.50
+    kit.prism(FGR_R, [(x - a, zc + a * 0.9), (x + a, zc + a * 0.9), (x + a, zc - a * 0.3), (x, zc - a * 1.3), (x - a, zc - a * 0.3)],
+              d + 0.02, d + 0.06)
+    box(FGR_R, x - a * 0.8, x + a * 0.8, zc + a * 1.0, zc + a * 1.35, d + 0.02, d + 0.06)       # corona
+    for s in (-1, 1):
+        _fgr_ricciolo(x + s * a * 1.25, zc - a * 0.2, a * 0.42, s, d + 0.035, n=8)
+
+
 def gallipoli_fontana_greca():
-    PI, K, B = "fgr_pietra", "fgr_chiara", "fgr_bianco"
+    PI, K, B, FO = "fgr_pietra", "fgr_chiara", "fgr_bianco", "fgr_fondo"
     kit.frame[:] = [0, 0, -1, 0, 0, -1]                    # x locale verso ovest, d verso sud: la facciata antica guarda a sud
     sol = _collisioni_inizio()
     SP = 1.30                                              # spessore del muro
-    # 1. Piazzetta di basoli attorno e gradino
+    # 1. Piazzetta di basoli attorno
     box("fgr_piazza", -5.2, 5.2, -0.30, 0.0, -4.0, 3.4)
-    # 2. Corpo con i rilievi, fregio, cornice, attico col timpano
-    _fgr_lastra([(-2.65, 0.0), (2.65, 0.0), (2.62, 2.78), (-2.62, 2.78)], -SP, 0.0)
-    _fgr_lastra([(-2.60, 2.78), (2.60, 2.78), (2.60, 3.33), (-2.60, 3.33)], -SP, 0.03)
-    _fgr_lastra([(-2.76, 3.33), (2.76, 3.33), (2.76, 3.56), (-2.76, 3.56)], -SP - 0.12, 0.16)
-    _fgr_lastra(FGR_TIMPANO, -SP + 0.15, -0.04)
+    # 2. Corpo, fregio, cornice a gradini, attico col timpano
+    _fgr_lastra([(-2.65, 0.0), (2.65, 0.0), (2.62, 2.78), (-2.62, 2.78)], -SP, 0.0, fronte=FO)
+    _fgr_lastra([(-2.60, 2.78), (2.60, 2.78), (2.60, 3.33), (-2.60, 3.33)], -SP, 0.03, fronte=FO)
+    box(FGR_R, -2.68, 2.68, 3.33, 3.41, -SP - 0.04, 0.08)
+    box(FGR_R, -2.76, 2.76, 3.41, 3.56, -SP - 0.12, 0.17)
+    _fgr_lastra(FGR_TIMPANO, -SP + 0.15, -0.04, fronte="fgr_carparo")
     sol(False)
-    for s in (-1, 1):                                      # riquadri d'angolo con gli stemmi e cornice del timpano
-        x0, x1 = sorted((s * 1.84, s * 2.55))
-        _fgr_lastra([(x0, 3.60), (x1, 3.60), (x1, 4.42), (x0, 4.42)], -0.04, 0.03)
+    # 3. Intelaiatura dei rilievi: lesene con le cariatidi, fasce, zoccolo con le maschere
+    box(FGR_R, -2.62, 2.62, 2.69, 2.82, 0.0, 0.07)         # architrave sopra le scene
+    box(FGR_R, -2.62, 2.62, 3.27, 3.33, 0.03, 0.07)        # listello sopra il fregio
+    box(PI, -2.65, 2.65, 0.0, 0.14, 0.0, 0.08)
+    for x in (-2.42, -0.80, 0.80, 2.42):
+        box(PI, x - 0.21, x + 0.21, 0.14, 2.69, 0.0, 0.07)
+        box(FGR_R, x - 0.24, x + 0.24, 0.14, 0.62, 0.07, 0.13)          # dado con la maschera e la cannella
+        kit.ball(FGR_R, x, 0.42, 0.13, 0.085, seg=6)
+        kit.tube("ferro", (x, 0.38, 0.14), (x, 0.33, 0.30), 0.022, 0.018, seg=5)
+        box(FGR_R, x - 0.19, x + 0.19, 0.66, 1.20, 0.07, 0.12)          # piedistallo
+        kit.tube(FGR_R, (x, 1.22, 0.08), (x, 1.78, 0.08), 0.155, 0.125)   # veste a erma
+        kit.tube(FGR_R, (x, 1.74, 0.08), (x, 2.18, 0.08), 0.125, 0.150)   # busto
+        for q in (-1, 1):                                               # braccia raccolte sul petto
+            kit.tube(FGR_R, (x + q * 0.15, 2.12, 0.10), (x + q * 0.17, 1.90, 0.13), 0.045, 0.040)
+            kit.tube(FGR_R, (x + q * 0.17, 1.90, 0.13), (x - q * 0.03, 1.98, 0.17), 0.040, 0.034)
+        kit.ball(FGR_R, x, 2.32, 0.09, 0.105, seg=8)
+        box(FGR_R, x - 0.25, x + 0.25, 2.48, 2.69, 0.0, 0.15)           # capitello
+    for c, s in ((-1.61, 1), (0.0, -1), (1.61, -1)):       # i tre scomparti
+        w = 0.60 if c else 0.59
+        box(PI, c - w, c + w, 1.18, 1.25, 0.0, 0.05)       # fascia tra la scena e la ninfa
+        box(PI, c - w, c + w, 0.58, 0.64, 0.0, 0.05)
+        box(FGR_R, c - w + 0.06, c + w - 0.06, 1.27, 2.66, 0.0, 0.015)   # lastra della scena, più chiara del fondo
+        _fgr_distesa(c, 0.66, s, 0.02)
+        for q in (-1, 1):                                  # girali dello zoccolo
+            _fgr_ricciolo(c + q * 0.27, 0.36, 0.17, q, 0.02)
+    _fgr_figura(1.72, 1.30, 1.22, 0.03, ((-0.22, 0.52), (0.30, 0.95)))               # a sinistra: figura col braccio alzato
+    box(FGR_R, 1.08, 1.28, 1.27, 1.80, 0.015, 0.07)                                  # ara
+    _fgr_figura(-0.10, 1.30, 1.25, 0.03, ((-0.28, 0.70), (0.26, 0.45)), passo=0.12)  # al centro: figura che avanza
+    kit.tube(FGR_R, (-0.45, 1.32, 0.04), (-0.47, 2.50, 0.04), 0.022, 0.022, seg=5)   # asta
+    kit.ball(FGR_R, 0.40, 2.42, 0.03, 0.075, seg=8)                                  # amorino in alto
+    kit.tube(FGR_R, (0.40, 2.36, 0.03), (0.34, 2.14, 0.03), 0.06, 0.045)
+    kit.tube(FGR_R, (0.36, 2.28, 0.03), (0.16, 2.36, 0.03), 0.025, 0.02, seg=5)
+    _fgr_figura(-1.48, 1.30, 1.22, 0.03, ((-0.24, 0.84), (0.20, 0.50)), veste=True)  # a destra: figura con la veste
+    kit.tube(FGR_R, (-1.98, 1.30, 0.03), (-1.94, 2.20, 0.03), 0.05, 0.035)           # albero
+    for dx, dz in ((-0.16, 0.20), (0.14, 0.16), (-0.04, 0.36)):
+        kit.tube(FGR_R, (-1.94, 2.12, 0.03), (-1.94 + dx, 2.20 + dz, 0.03), 0.03, 0.02, seg=5)
+    for k in range(12):                                    # fregio a girali
+        _fgr_ricciolo(-2.31 + 0.42 * k, 3.045, 0.19, 1 if k % 2 else -1, 0.045)
+    # 4. Attico: riquadri con gli stemmi, girali sugli spioventi, pinnacoli bianchi
+    for s in (-1, 1):
+        _fgr_stemma(s * 2.195, 3.60, 0.71, 0.82, 0.03)
         box(B, min(s * 2.57, s * 2.72), max(s * 2.57, s * 2.72), 3.56, 4.66, -SP + 0.15, -0.10)   # paraste bianche ai fianchi
-        kit.ball(B, s * 2.12, 4.84, -0.55, 0.15)           # palle sugli angoli
+        kit.ball(B, s * 2.12, 4.84, -0.55, 0.15)
         cyl(B, s * 2.12, -0.55, 4.42, 4.72, 0.13, 0.07, seg=8)
         _fgr_pigna(s * 1.10, -0.60, 4.80, 0.62, 0.11)
         _fgr_pigna(s * 0.38, -0.60, 5.20, 0.42, 0.09)
-    _fgr_lastra([(-0.50, 3.62), (0.50, 3.62), (0.50, 5.20), (-0.50, 5.20)], -0.04, 0.05)   # edicola dello stemma al centro
+        for k in range(7):                                 # girali di carparo lungo lo spiovente
+            f = (k + 0.5) / 7
+            _fgr_ricciolo(s * (1.84 - 1.30 * f), 4.59 + 0.47 * f, 0.13, s if k % 2 else -s, -0.02, mat="fgr_volute")
+        kit.prism("fgr_cornice", [(s * 1.84, 4.50), (s * 0.50, 4.98), (s * 0.50, 5.09), (s * 1.84, 4.61)], -0.04, 0.03)
+    _fgr_stemma(0.0, 3.62, 1.00, 1.58, 0.05)
+    for s in (-1, 1):
+        _fgr_ricciolo(s * 0.14, 5.33, 0.14, s, -0.02, mat="fgr_volute")
     box(B, -0.24, 0.24, 5.20, 5.42, -0.86, -0.38)          # il fastigio bianco in cima
     lathe(B, 0.0, -0.62, 5.42, [(0.0, 0.14), (0.12, 0.24), (0.30, 0.20), (0.44, 0.10), (0.56, 0.05), (0.62, 0.02)], seg=8)
-    for s in (-1, 1):                                      # le quattro lesene con le cariatidi sporgono un poco
-        for x in (s * 2.42, s * 0.80):
-            _fgr_lastra([(x - 0.21, 0.62), (x + 0.21, 0.62), (x + 0.21, 2.78), (x - 0.21, 2.78)], 0.0, 0.04)
-    _fgr_lastra([(-2.65, 0.0), (2.65, 0.0), (2.65, 0.60), (-2.65, 0.60)], 0.0, 0.05)        # zoccolo con le bocche d'acqua
-    # 3. Vasca davanti, tra due paracarri
+    # 5. Vasca davanti, tra due paracarri
     sol(True)
     V0, V1, VH = 3.05, 1.15, 0.50
     box(K, -V0, V0, 0.0, VH, V1 - 0.20, V1)
@@ -3451,10 +3557,8 @@ def gallipoli_fontana_greca():
         box(K, min(s * V0, s * (V0 - 0.20)), max(s * V0, s * (V0 - 0.20)), 0.0, VH, 0.0, V1 - 0.20)
         cyl(K, s * (V0 + 0.24), V1 - 0.18, 0.0, 0.82, 0.19, 0.17, seg=10)
     sol(False)
-    box("fgr_acqua", -V0 + 0.20, V0 - 0.20, 0.0, 0.36, 0.05, V1 - 0.20)
-    for x in (-1.62, 0.0, 1.62):                           # cannelle
-        kit.tube("ferro", (x, 0.62, 0.05), (x, 0.56, 0.24), 0.025, 0.02)
-    # 4. Lato nord (1765): abbeveratoio lungo il muro
+    box("fgr_acqua", -V0 + 0.20, V0 - 0.20, 0.0, 0.36, 0.08, V1 - 0.20)
+    # 6. Lato nord (1765): abbeveratoio lungo il muro
     sol(True)
     box(K, -2.30, 2.30, 0.0, 0.62, -SP - 0.85, -SP - 0.70)
     for s in (-1, 1):
@@ -3462,39 +3566,33 @@ def gallipoli_fontana_greca():
     sol(False)
     box("fgr_acqua", -2.15, 2.15, 0.0, 0.48, -SP - 0.70, -SP)
     box(K, -2.62, 2.62, 2.70, 2.82, -SP - 0.06, -SP)       # marcapiano sul retro
-    # 5. Paletti con la catena davanti alla vasca
+    # 7. Paletti con la catena davanti alla vasca
     pali = [(-3.9, 0.4), (-3.9, 2.1), (-2.0, 2.4), (0.0, 2.4), (2.0, 2.4), (3.9, 2.1), (3.9, 0.4)]
     for i, (x, d) in enumerate(pali):
         cyl("ferro", x, d, 0.0, 0.85, 0.04, 0.035, seg=6)
         if i:
             xa, da = pali[i - 1]
             xm, dm = (x + xa) / 2, (d + da) / 2
-            kit.tube("ferro", (xa, 0.80, da), (xm, 0.62, dm), 0.015, 0.015)
-            kit.tube("ferro", (xm, 0.62, dm), (x, 0.80, d), 0.015, 0.015)
+            kit.tube("ferro", (xa, 0.80, da), (xm, 0.62, dm), 0.015, 0.015, seg=4)
+            kit.tube("ferro", (xm, 0.62, dm), (x, 0.80, d), 0.015, 0.015, seg=4)
 
     ob = kit.build("gallipoli_fontana_greca")
     _collisioni_fine("gallipoli_fontana_greca_collisioni")
     me = ob.data
-    spec = {"fgr_pietra": ("conci", 256, 8, 3, 0.07, 0.86, 0.16), "fgr_chiara": ("rumore", 256, 0.05, 0.03),
-            "fgr_bianco": ("rumore", 256, 0.04, 0.02), "fgr_piazza": ("conci", 256, 6, 5, 0.10, 0.80, 0.10)}
-    immagini = _pietre_texture("gallipoli_fg_", 1765, spec)
-    foto = bpy.data.images.load(os.path.join(kit.HERE, "textures", "gallipoli_fg_facciata.jpg"), check_existing=True)
-    foto.name = "fgr_foto"
-    immagini["fgr_foto"] = foto
-    for nome, img in immagini.items():
+    k = {me.materials.find(n) for n in ("fgr_fregio", "fgr_volute")}   # i nastri dei girali sono fogli aperti: tutti verso sud
+    for p in me.polygons:
+        if p.material_index in k and p.normal.y > 0:
+            p.flip()
+    spec = {"fgr_pietra": ("conci", 256, 8, 3, 0.07, 0.86, 0.16), "fgr_fondo": ("rumore", 256, 0.10, 0.07),
+            "fgr_rilievo": ("rumore", 256, 0.09, 0.06), "fgr_fregio": ("rumore", 256, 0.06, 0.04), "fgr_volute": ("rumore", 256, 0.08, 0.05),
+            "fgr_carparo": ("conci", 256, 8, 4, 0.08, 0.80, 0.18), "fgr_cornice": ("rumore", 256, 0.08, 0.05),
+            "fgr_chiara": ("rumore", 256, 0.05, 0.03), "fgr_bianco": ("rumore", 256, 0.04, 0.02),
+            "fgr_piazza": ("conci", 256, 6, 5, 0.10, 0.80, 0.10)}
+    for nome, img in _pietre_texture("gallipoli_fg_", 1765, spec).items():
         m = me.materials[me.materials.find(nome)]
         nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
         nodo.image = img
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
-    k = me.materials.find("fgr_foto")                      # la foto si stende sulla facciata in metri veri
-    uv = me.uv_layers[0].data
-    for p in me.polygons:
-        if p.material_index == k:
-            if p.normal.y > 0:                             # la foto guarda sempre a sud
-                p.flip()
-            for li in p.loop_indices:
-                co = me.vertices[me.loops[li].vertex_index].co
-                uv[li].uv = (co.x / FGR_LARGA + 0.5, co.z / FGR_ALTA)
 
 
 WHAT = {
