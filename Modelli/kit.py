@@ -209,8 +209,9 @@ def inscription(text, x0, x1, zc, hmax, d, mat="lettere"):
     """scritta in capitali: il testo diventa una mesh piatta, scalata per stare tra x0 e x1."""
     global _font
     if _font is None:
-        path = "C:/Windows/Fonts/times.ttf"
-        _font = bpy.data.fonts.load(path) if os.path.exists(path) else False
+        path = next((f for f in ("C:/Windows/Fonts/times.ttf", "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+                                 "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf") if os.path.exists(f)), None)
+        _font = bpy.data.fonts.load(path) if path else False
     cu = bpy.data.curves.new("txt", "FONT")
     cu.body = text
     cu.resolution_u = 1

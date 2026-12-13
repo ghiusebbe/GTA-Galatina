@@ -3111,27 +3111,6 @@ def _gal_cannoniera(K, BU, x, z, w=0.55, h=0.5):
     kit.add(BU, v, [[0, 1, 3, 2]])
 
 
-def _gal_scritta(mat, testo, x0, z0, px, d):
-    """scritta a stampatello fatta di listelli (una faccia sola per tratto), nel riferimento corrente."""
-    F = {"C": ("111", "100", "100", "100", "111"), "A": ("111", "101", "111", "101", "101"), "S": ("111", "100", "111", "001", "111"),
-         "T": ("111", "010", "010", "010", "010"), "E": ("111", "100", "111", "100", "111"), "L": ("100", "100", "100", "100", "111"),
-         "O": ("111", "101", "101", "101", "111")}
-    for n, ch in enumerate(testo):
-        for r, riga in enumerate(F[ch]):
-            c = 0
-            while c < 3:
-                if riga[c] == "1":
-                    e = c
-                    while e < 3 and riga[e] == "1":
-                        e += 1
-                    xa, xb = x0 + (n * 4 + c) * px, x0 + (n * 4 + e) * px
-                    za, zb = z0 + (4 - r) * px, z0 + (5 - r) * px
-                    kit.add(mat, [kit.P(xa, za, d), kit.P(xb, za, d), kit.P(xb, zb, d), kit.P(xa, zb, d)], [[0, 1, 2, 3]])
-                    c = e
-                else:
-                    c += 1
-
-
 def _gal_cannone(x, y, rot):
     """cannone di ferro sull'affusto di legno, in piazza."""
     c, s_ = math.cos(rot), math.sin(rot)
@@ -3288,9 +3267,9 @@ def gallipoli_castello():
         box(K, x - 0.9, x + 0.9, 12.2, 12.4, 0.0, 0.25)
     box(K, -2.6, 2.6, 0.0, 7.4, 0.0, 0.45)                 # avancorpo del portale
     box(I, -2.0, 2.0, 4.6, 6.6, 0.45, 0.5)
-    _gal_scritta("lettere", "CASTELLO", -1.52, 5.3, 0.098, 0.52)
-    for x in (-13.0, -6.5, 6.5, 13.0):                     # tamponamenti di mattoni e chiazze d'intonaco, come nelle foto
-        box("gal_mattone", x - 1.0, x + 1.0, 7.2, 8.9, 0.0, 0.07)
+    kit.inscription("C A S T E L L O", -1.6, 1.6, 5.6, 0.5, 0.52)       # capitali con le grazie, come sull'intonaco vero
+    box(K, -2.0, 2.0, 6.5, 6.62, 0.45, 0.56)                           # cornicetta sopra e sotto la targa
+    box(K, -2.0, 2.0, 4.6, 4.7, 0.45, 0.56)
     for x, z, w, hz in ((-17.5, 9.5, 1.8, 2.4), (-9.8, 7.4, 1.2, 1.6), (0.0, 8.4, 2.2, 2.6), (9.8, 9.4, 1.4, 2.0), (17.8, 7.6, 1.6, 2.8),
                         (-2.8, 10.6, 1.0, 1.2)):
         box(I, x - w, x + w, z, z + hz, 0.0, 0.05)
