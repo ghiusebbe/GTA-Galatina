@@ -44,6 +44,7 @@ Stato dei modelli fatti:
 | Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | da importare | dicembre 2026; rilievi modellati, lato nord liscio |
 | Nardò | Piazza Salandra, Guglia dell'Immacolata | `nardo_piazza` | da importare | dicembre 2026; 12.052 triangoli |
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | da importare | dicembre 2026; colori stimati da foto in bianco e nero |
+| Santa Maria di Leuca | Basilica De Finibus Terrae e colonna | `leuca_basilica` | da importare | dicembre 2026; corpo dietro e portici del convento semplificati |
 
 ## In lavorazione altrove (non farli qui)
 
@@ -66,7 +67,7 @@ edifici generici.
 | Otranto | Cattedrale | |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
-| Santa Maria di Leuca | Basilica De Finibus Terrae, colonna e cascata | accanto al faro |
+| Santa Maria di Leuca | Cascata monumentale e scalinata | sotto il faro e la basilica |
 | Maglie | Piazza Aldo Moro con il monumento | nessun modello |
 | Galatone | Santuario del Crocifisso | nessun modello |
 | Tricase | Castello dei Principi Gallone | nessun modello |

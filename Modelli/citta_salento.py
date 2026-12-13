@@ -14,6 +14,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - castro_zinzulusa    : Grotta Zinzulusa (Castro) — volta di roccia a strapiombo con le stalattiti, imbocco, approdo e sentiero
 - nardo_piazza        : Piazza Salandra a Nardò — Guglia dell'Immacolata a cinque ordini con i santi e la statua in cima
 - nardo_fontana_toro  : Fontana del Toro a Nardò — muro a timpano, arco bianco, edicola col toro, tazza, vasca
+- leuca_basilica      : Basilica De Finibus Terrae a Leuca — facciata a due ordini, angeli, croce, colonna nel piazzale
 - gallipoli_fontana_greca: Fontana Greca di Gallipoli — facciata antica coi rilievi modellati, attico, vasca
 - gallipoli_castello  : Castello Angioino di Gallipoli — cortine a scarpa, torri tonde, torrione poligonale, Rivellino
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
@@ -5064,9 +5065,9 @@ def _ngu_voluta(x, z, r, d0, d1, s, v=1, giri=1.05, n=9, mat="ngu_chiaro"):
         kit.prism(mat, [o0, i0, i1, o1], d0, d1)
 
 
-def _ngu_statua(a, r, z, h, mat="ngu_statua", attributo=0):
+def _ngu_statua(a, r, z, h, mat="ngu_statua", attributo=0, centro=(0.0, 0.0)):
     """figura in piedi col mantello; attributo: 0 mani giunte, 1 bastone, 2 libro, 3 croce, 4 palma."""
-    kit.frame[:] = [r * math.cos(a), r * math.sin(a), -math.sin(a), math.cos(a), math.cos(a), math.sin(a)]
+    kit.frame[:] = [centro[0] + r * math.cos(a), centro[1] + r * math.sin(a), -math.sin(a), math.cos(a), math.cos(a), math.sin(a)]
     box(mat, -0.19 * h, 0.19 * h, z, z + 0.05 * h, -0.15 * h, 0.15 * h)                 # zoccolo
     z += 0.05 * h
     h *= 0.95
@@ -8417,6 +8418,153 @@ def nardo_fontana_toro():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---- Santa Maria di Leuca, Basilica De Finibus Terrae e colonna ------------------------
+# Origine: mezzo della facciata a terra (paese 486.5, -48.75); la facciata guarda a ovest sul piazzale (heading 90).
+# Pianta da OSM (way 378619879): fronte largo 20.2 m, corpo profondo circa 37 m; colonna (way 378619787) 48.5 m
+# davanti e 4.85 m a destra. Altezze da una foto frontale di riferimento (43 px per metro): cornicione basso a 7.0 m,
+# cornicione alto a 13.5 m, attico a 14.3 m. Tutto modellato, niente foto incollate.
+kit.COLORS.update({
+    "lbs_pietra": (0.80, 0.69, 0.48), "lbs_lesena": (0.70, 0.60, 0.42), "lbs_chiara": (0.88, 0.80, 0.62),
+    "lbs_intonaco": (0.90, 0.86, 0.76), "lbs_buio": (0.07, 0.07, 0.07), "lbs_bronzo": (0.20, 0.27, 0.22),
+    "lbs_lapide": (0.90, 0.89, 0.85), "lbs_statua": (0.93, 0.92, 0.88), "lbs_gradino": (0.82, 0.80, 0.74),
+})
+kit.TILE.update({"lbs_pietra": 2.4, "lbs_lesena": 1.6, "lbs_chiara": 2.0, "lbs_intonaco": 5.0, "lbs_lapide": 2.0,
+                 "lbs_statua": 2.0, "lbs_gradino": 3.0})
+
+
+def _lbs_arco(mat, xc, w, z0, zt, d0, d1, n=10):
+    """campo ad arco pieno: rettangolo fino all'imposta e mezzo tondo sopra (zt = quota della chiave)."""
+    r = w / 2
+    box(mat, xc - r, xc + r, z0, zt - r, d0, d1)
+    kit.half_disc(mat, xc, zt - r, r, d0, d1, seg=n)
+
+
+def _lbs_finestra(xc, z0, cappello=True):
+    box("lbs_chiara", xc - 0.52, xc + 0.52, z0 - 0.12, z0 + 1.42, 0.0, 0.06)        # mostra
+    box("legno", xc - 0.36, xc + 0.36, z0, z0 + 1.25, 0.06, 0.07)
+    for xa, xb in ((xc - 0.31, xc - 0.03), (xc + 0.03, xc + 0.31)):
+        box("lbs_buio", xa, xb, z0 + 0.06, z0 + 1.19, 0.07, 0.085)
+    box("lbs_chiara", xc - 0.62, xc + 0.62, z0 - 0.22, z0 - 0.12, 0.0, 0.14)        # davanzale
+    if cappello:
+        box("lbs_chiara", xc - 0.70, xc + 0.70, z0 + 1.62, z0 + 1.74, 0.0, 0.16)    # cimasa
+        box("lbs_chiara", xc - 0.58, xc + 0.58, z0 + 1.50, z0 + 1.62, 0.0, 0.09)
+
+
+def leuca_basilica():
+    PI, LE, K, IN, BU = "lbs_pietra", "lbs_lesena", "lbs_chiara", "lbs_intonaco", "lbs_buio"
+    kit.frame[:] = [0, 0, -1, 0, 0, -1]                    # x locale = sinistra di chi guarda la facciata, d = verso il piazzale
+    sol = _collisioni_inizio()
+    H1, H2, HA = 7.0, 13.5, 14.3
+    # 1. Volumi: fronte basso di pietra, corpo alto della facciata, chiesa e convento dietro a intonaco
+    box(PI, -10.1, 10.1, 0.0, H1, -6.0, 0.0)
+    box(PI, -7.0, 7.0, H1, H2, -14.0, 0.0)
+    box(PI, -6.75, 6.75, H2, HA, -13.75, -0.25)            # attico
+    box(IN, -13.0, 15.0, 0.0, 9.6, -37.0, -6.0)
+    box(IN, -9.5, -7.0, 9.6, 12.6, -13.5, -11.0)           # campaniletto a vela dietro
+    box(IN, 10.1, 15.0, 0.0, 5.6, -6.0, -1.5)              # corpo basso a sinistra, verso il convento
+    # 2. Scalinata davanti e muro ad archi verso il mare
+    for i in range(3):
+        box("lbs_gradino", -22.0, 3.0 + 0.45 * i, 0.0, 0.42 - 0.14 * i, 0.0, 1.6 + 0.9 * i)
+    box(PI, -22.0, -10.1, 0.0, 2.9, -1.2, -0.6)
+    sol(False)
+    for xc in (-13.4, -18.4):
+        _lbs_arco(BU, xc, 2.2, 0.42, 2.45, -0.6, -0.59)
+        kit.arch_band(K, xc, 1.35, 1.22, 1.22, 0.12, -0.6, -0.56, n=10)
+    box(K, -22.0, -10.1, 2.9, 3.02, -1.25, -0.55)
+    # 3. Ordine basso: lesene bugnate, archi ciechi, portali, lapidi, cornicione
+    lesene = ((-10.1, -9.1), (-7.4, -6.25), (-3.2, -1.85), (1.85, 3.2), (6.25, 7.4), (9.1, 10.1))
+    for x0, x1 in lesene:
+        box(LE, x0, x1, 0.0, H1 - 0.55, 0.0, 0.14)
+        for n in range(11):                                # fughe del bugnato
+            box(PI, x0, x1, 0.55 + 0.55 * n, 0.59 + 0.55 * n, 0.14, 0.145)
+        box(K, x0 - 0.06, x1 + 0.06, 0.0, 0.35, 0.0, 0.20)
+        box(K, x0 - 0.06, x1 + 0.06, H1 - 0.85, H1 - 0.55, 0.0, 0.20)
+    box(K, -10.25, 10.25, H1 - 0.55, H1 - 0.30, -0.1, 0.16)                           # architrave
+    box(K, -10.40, 10.40, H1 - 0.30, H1, -0.1, 0.34)                                 # cornicione
+    box(K, -10.30, 10.30, H1 - 0.36, H1 - 0.30, -0.1, 0.26)
+    for xc in (-4.8, 4.8):                                 # archi ciechi delle campate laterali
+        kit.arch_band(K, xc, 4.45, 1.48, 1.48, 0.10, 0.0, 0.05, n=12)
+        for s in (-1, 1):
+            box(K, xc + s * 1.43 - 0.05, xc + s * 1.43 + 0.05, 0.35, 4.45, 0.0, 0.05)
+    kit.arch_band(K, 0.0, 4.50, 1.50, 1.50, 0.14, 0.0, 0.08, n=12)                    # arco della campata centrale
+    for s in (-1, 1):
+        box(K, s * 1.43 - 0.07, s * 1.43 + 0.07, 0.42, 4.50, 0.0, 0.08)
+    _lbs_arco(BU, 0.0, 2.36, 0.42, 4.34, 0.0, 0.02)                                  # portale centrale
+    box("lbs_bronzo", -1.18, 1.18, 0.42, 3.05, 0.02, 0.05)                           # porta di bronzo
+    box(BU, -0.012, 0.012, 0.42, 3.05, 0.05, 0.055)
+    kit.half_disc("lbs_bronzo", 0.0, 3.16, 1.18, 0.02, 0.04, seg=10)                  # lunetta
+    box(K, -1.30, 1.30, 3.05, 3.17, 0.02, 0.09)
+    box("lbs_lapide", -0.95, 0.95, 4.82, 5.12, 0.0, 0.04)                            # targa col titolo
+    kit.prism(K, [(-0.30, 6.05), (0.30, 6.05), (0.30, 5.62), (0.0, 5.32), (-0.30, 5.62)], 0.0, 0.10)   # stemma in chiave
+    box(K, -0.22, 0.22, 6.07, 6.22, 0.0, 0.10)
+    for s in (-1, 1):
+        kit.tube("lbs_lapide", (s * 1.02, 4.42, 0.0), (s * 1.02, 4.42, 0.05), 0.20, 0.20, seg=10)   # stemmini ai lati
+        xc = s * 8.25                                      # porte delle campate estreme
+        _lbs_arco(BU, xc, 1.80, 0.0, 3.25, 0.0, 0.02)
+        kit.arch_band(K, xc, 2.35, 1.02, 1.02, 0.12, 0.0, 0.06, n=10)
+        for q in (-1, 1):
+            box(K, xc + q * 0.96 - 0.06, xc + q * 0.96 + 0.06, 0.0, 2.35, 0.0, 0.06)
+    box("legno", 7.40, 9.10, 0.0, 2.2, 0.02, 0.05)                                   # portone del museo, a sinistra
+    for xc, w in ((4.8, 1.08), (-3.95, 1.08), (-5.75, 0.92)):                        # lapidi
+        box("lbs_lapide", xc - w / 2, xc + w / 2, 2.05, 3.60, 0.0, 0.04)
+        for n in range(9):
+            box(LE, xc - w / 2 + 0.10, xc + w / 2 - 0.10, 2.22 + 0.15 * n, 2.25 + 0.15 * n, 0.04, 0.045)
+    # 4. Ordine alto: lesene, finestre su due piani, cornicione, attico e croce
+    for x0, x1 in ((-7.0, -5.55), (-2.65, -1.4), (1.4, 2.65), (5.55, 7.0)):
+        box(LE, x0, x1, H1, H2 - 0.60, 0.0, 0.12)
+        box(K, x0 - 0.05, x1 + 0.05, H1, H1 + 0.30, 0.0, 0.17)
+        box(K, x0 - 0.05, x1 + 0.05, H2 - 1.75, H2 - 1.50, 0.0, 0.17)                # collarino
+        box(K, x0 - 0.05, x1 + 0.05, H2 - 0.90, H2 - 0.60, 0.0, 0.17)
+    box(K, -7.15, 7.15, H2 - 0.60, H2 - 0.32, -0.1, 0.14)
+    box(K, -7.40, 7.40, H2 - 0.32, H2, -0.1, 0.42)                                   # cornicione alto
+    box(K, -7.28, 7.28, H2 - 0.40, H2 - 0.32, -0.1, 0.30)
+    box(K, -6.85, 6.85, HA - 0.10, HA, -13.85, -0.15)                                # copertina dell'attico
+    for x0, x1 in ((-6.75, -5.4), (-2.6, -1.45), (1.45, 2.6), (5.4, 6.75)):
+        box(K, x0, x1, H2, HA - 0.10, -0.25, -0.19)
+    for xc in (-4.1, 0.0, 4.1):
+        _lbs_finestra(xc, 7.75)
+        _lbs_finestra(xc, 11.05, cappello=False)
+        box(K, xc - 0.62, xc + 0.62, 12.42, 12.52, 0.0, 0.10)
+    kit.tube("ferro", (0.0, HA, -0.6), (0.0, HA + 1.75, -0.6), 0.05, 0.04, seg=6)     # croce di ferro
+    kit.tube("ferro", (-0.62, HA + 1.25, -0.6), (0.62, HA + 1.25, -0.6), 0.04, 0.04, seg=6)
+    lathe("ferro", 0.0, -0.6, HA, [(0.0, 0.16), (0.30, 0.10), (0.42, 0.20), (0.55, 0.05)], seg=8)
+    for xc in (-2.0, 2.0):                                 # i due angeli sul cornicione basso (x locale = -x del modello)
+        _ngu_statua(math.radians(-90), 0.20, H1, 1.45, mat="lbs_statua", centro=(-xc, 0.0))
+    kit.frame[:] = [0, 0, -1, 0, 0, -1]
+    # 5. Colonna con la statua della Madonna, nel piazzale
+    kit.frame[:] = [4.85, -48.5, -1, 0, 0, -1]
+    sol(True)
+    box(PI, -1.5, 1.5, 0.0, 0.30, -1.5, 1.5)
+    box(PI, -1.2, 1.2, 0.30, 2.60, -1.2, 1.2)
+    box(K, -1.3, 1.3, 2.60, 2.85, -1.3, 1.3)
+    lathe(K, 0.0, 0.0, 2.85, [(0.0, 0.85), (0.18, 0.80), (0.30, 0.62), (0.42, 0.66), (0.50, 0.56)], seg=14)
+    lathe(PI, 0.0, 0.0, 3.35, [(0.0, 0.56), (2.0, 0.55), (5.6, 0.47)], seg=14)
+    sol(False)
+    lathe(K, 0.0, 0.0, 8.95, [(0.0, 0.47), (0.10, 0.52), (0.18, 0.47), (0.55, 0.56), (0.80, 0.78), (0.92, 0.82),
+                              (0.92, 0.60)], seg=12, folds=None)
+    for q in range(4):                                     # volute del capitello
+        a = math.radians(45 + 90 * q)
+        kit.frame[:] = [4.85, -48.5, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]
+        _ngu_voluta(0.78, 9.68, 0.20, -0.07, 0.07, 1, v=1, n=7, mat=K)
+    for n in range(4):                                     # fasce del basamento
+        kit.frame[:] = [4.85, -48.5, -1, 0, 0, -1]
+        box(K, -1.22, 1.22, 0.80 + 0.5 * n, 0.84 + 0.5 * n, -1.22, 1.22)
+    _ngu_statua(math.radians(-90), 0.0, 9.87, 1.75, mat="lbs_statua", centro=(4.85, -48.5))
+    kit.frame[:] = [0, 0, -1, 0, 0, -1]
+
+    ob = kit.build("leuca_basilica")
+    _collisioni_fine("leuca_basilica_collisioni")
+    spec = {"lbs_pietra": ("conci", 256, 10, 4, 0.07, 0.84, 0.14), "lbs_lesena": ("conci", 256, 8, 2, 0.08, 0.78, 0.16),
+            "lbs_chiara": ("rumore", 256, 0.06, 0.04), "lbs_intonaco": ("rumore", 256, 0.04, 0.02),
+            "lbs_lapide": ("rumore", 256, 0.03, 0.02), "lbs_statua": ("rumore", 256, 0.04, 0.03),
+            "lbs_gradino": ("conci", 256, 4, 3, 0.05, 0.88, 0.06)}
+    for nome, img in _pietre_texture("leuca_bas_", 1755, spec).items():
+        m = ob.data.materials[ob.data.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
 WHAT = {
     "portocesareo_torre": portocesareo_torre,
     "tricase_palazzo_gallone": tricase_palazzo_gallone,
@@ -8437,6 +8585,7 @@ WHAT = {
     "castro_porto_vecchio": castro_porto_vecchio,
     "castro_zinzulusa": castro_zinzulusa,
     "gallipoli_fontana_greca": gallipoli_fontana_greca,
+    "leuca_basilica": leuca_basilica,
     "nardo_fontana_toro": nardo_fontana_toro,
 }
 
