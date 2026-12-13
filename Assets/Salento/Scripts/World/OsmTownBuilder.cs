@@ -300,9 +300,11 @@ namespace Salento.World
                 if (isChurch || isIndustrial)
                 {
                     Material mat = isChurch ? mats.PietraLeccese : mats.Lastrico;
-                    Extrude(buildings.Get(mat), pts, h, true);
+                    Extrude(buildings.Get(mat), pts, h, !isChurch);
                     if (isChurch)
                     {
+                        // tetto di lastre grigie: tutto in pietra gialla, dall'alto la chiesa era un cubo liscio
+                        Extrude(buildings.Get(mats.Lastrico), pts, 0.02f, true, h);
                         // cornicione in pietra leccese su tutte le chiese
                         ExtrudeCornice(props.Get(mats.PietraLeccese), pts, h - 0.18f, 0.28f, 0.24f);
                         // facciata vera verso la via, sagrato coi gradini e campanile (Tools/modelli/chiese_piazze.py)
