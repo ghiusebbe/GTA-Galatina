@@ -7,19 +7,28 @@ Genera la minimappa del gioco e la geometria delle strade extraurbane.
   Assets/Salento/Resources/Salento/Minimappa/r<riga>c<col>.jpg   riquadri 2048x2048 della mappa
   Assets/Salento/Resources/Salento/Minimappa/minimappa.json      estensione in coordinate di gioco
 
-Disegna: mare e costa (anche quella vera dei paesi di mare), strade statali/provinciali, vie, piazze, parchi
-ed edifici dei paesi importati da OpenStreetMap, nomi dei paesi.
+Disegna: mare (più chiaro sotto costa) e costa (anche quella vera dei paesi di mare), il rilievo vero
+(tinte altimetriche, ombreggiatura e curve di livello da rilievo.bytes), strade statali/provinciali, vie, piazze,
+parchi ed edifici dei paesi importati da OpenStreetMap, nomi dei mari. I nomi dei paesi li scrive il gioco
+(SalentoMinimap): qui compaiono solo nell'anteprima Docs/Salento/minimappa.png.
 
-Uso:  python3 Tools/genera_minimappa.py      (rilanciarlo dopo aver cambiato world.json o i paesi)
-Richiede pillow (pip install pillow).
+Uso:  python3 Tools/genera_minimappa.py      (rilanciarlo dopo aver cambiato world.json o i paesi, e dopo
+                                              genera_rilievo.py: la mappa mostra le quote di rilievo.bytes)
+      python3 Tools/genera_minimappa.py --anteprima <cartella> [paese ...]
+                                             (solo immagini di prova in <cartella>: non tocca i file del gioco)
+Richiede numpy e pillow (pip install numpy pillow).
 """
 import heapq
 import json
 import math
 import os
+import struct
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+Image.MAX_IMAGE_PIXELS = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento")
@@ -27,18 +36,62 @@ OUT = os.path.join(RES, "Minimappa")
 TILES = 3
 TILE_PX = 2048
 
-SEA = (52, 108, 140)
-LAND = (196, 168, 132)
-TOWN_GROUND = (214, 196, 168)
-STREET = (250, 250, 245)
-STATALE = (245, 200, 70)
-PROVINCIALE = (255, 255, 255)
-STERRATA = (170, 140, 100)
-BUILDING = (166, 150, 128)
-CHURCH = (190, 150, 90)
-PARK = (130, 165, 95)
-PIAZZA = (236, 226, 205)
+MARE_FONDO = (44, 96, 132)        # mare al largo
+MARE_BASSO = (104, 176, 190)      # acqua bassa sotto costa
+SCHIUMA = (214, 236, 232)         # filo di schiuma a riva
+SABBIA = (238, 226, 188)          # striscia chiara a riva
+# tinte altimetriche della terra: (quota in metri, colore)
+QUOTE = [(0, (198, 210, 158)), (45, (222, 216, 166)), (95, (230, 202, 152)), (150, (214, 174, 128)), (200, (190, 146, 108))]
+CURVE_OGNI = 20.0                 # una curva di livello ogni tanti metri
+ESAGERA = 4.0                     # esagerazione delle pendenze nell'ombreggiatura (il Salento è quasi piatto)
+TOWN_GROUND = (236, 226, 204)
+STREET = (255, 253, 247)
+STREET_BORDO = (188, 174, 152)
+STATALE = (247, 198, 76)
+PROVINCIALE = (255, 252, 244)
+STERRATA = (178, 148, 106)
+STRADA_BORDO = (88, 74, 60)
+BUILDING = (204, 176, 150)
+BUILDING_BORDO = (156, 128, 106)
+CHURCH = (178, 98, 74)
+CHURCH_BORDO = (112, 56, 44)
+PARK = (150, 190, 112)
+PIAZZA = (246, 238, 218)
 RAIL = (90, 90, 95)
+SCRITTE = (58, 44, 34)
+SCRITTE_ALONE = (255, 250, 236)
+SCRITTE_MARE = (190, 222, 232)
+MARI = [("MAR IONIO", -9900, -7000), ("MARE\nADRIATICO", 8500, 7400)]   # nome, x, z di gioco
+
+
+def carica_rilievo():
+    """Quote (m) e ombreggiatura dal rilievo del gioco, come immagini col nord in alto.
+    Ritorna (quote, ombra, x del primo nodo, z della riga in alto, passo)."""
+    raw = open(os.path.join(RES, "rilievo.bytes"), "rb").read()
+    if raw[:4] != b"RLV1":
+        raise SystemExit("rilievo.bytes non valido: rilanciare Tools/genera_rilievo.py")
+    nx, nz, x0, z0, cella = struct.unpack("<iifff", raw[4:24])
+    q = np.maximum(np.frombuffer(raw, "<i2", offset=24).reshape(nz, nx).astype(np.float32) / 100.0, 0)[::-1]
+    gr, gc = np.gradient(q, cella)                       # gr: verso sud (righe), gc: verso est
+    nxv, nyv = -gc * ESAGERA, gr * ESAGERA               # normale del terreno (est, nord, su = 1)
+    lx, ly, lz = -0.5, 0.5, 0.7071                       # luce da nord-ovest, alta 45°
+    ombra = (nxv * lx + nyv * ly + lz) / np.sqrt(nxv * nxv + nyv * nyv + 1.0) / lz    # 1 = terreno in piano
+    return (Image.fromarray(np.ascontiguousarray(q)), Image.fromarray(ombra.astype(np.float32)),
+            x0, z0 + (nz - 1) * cella, cella)
+
+
+def ritaglia(campo, x0, z_alto, passo, nodi, min_x, min_z, size, N):
+    """Ricampiona un campo del mondo (immagine 'F', nord in alto) sul riquadro della mappa, N x N pixel.
+    nodi=True: i valori stanno sui nodi (x0 è il primo nodo); False: sui pixel (x0 è il bordo sinistro)."""
+    o = 0.5 if nodi else 0.0
+    box = ((min_x - x0) / passo + o, (z_alto - (min_z + size)) / passo + o,
+           (min_x + size - x0) / passo + o, (z_alto - min_z) / passo + o)
+    return np.asarray(campo.transform((N, N), Image.EXTENT, box, Image.BICUBIC), dtype=np.float32)
+
+
+def gradino(a, b, x):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
 
 
 def h(s):
@@ -285,8 +338,10 @@ def main():
             else:
                 i += 1
         roads_out.append({"id": r["id"], "points": [round(c, 2) for p in line for c in p]})
-    json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
-               "roads": roads_out}, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
+    anteprima = sys.argv[sys.argv.index("--anteprima") + 1:] if "--anteprima" in sys.argv else None
+    if anteprima is None:
+        json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
+                   "roads": roads_out}, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
 
     if "--solo-strade" in sys.argv:      # per provare le curve senza ridisegnare i riquadri (10 minuti)
         return
@@ -298,6 +353,9 @@ def main():
     min_x, min_z = min(xs) - pad, min(zs) - pad
     size = max(max(xs) - min(xs), max(zs) - min(zs)) + 2 * pad
 
+    quote, ombra, rx0, rz_alto, rpasso = carica_rilievo()
+    acqua = {}      # campo "acqua bassa" di tutta la mappa: lo riempie il primo disegno (quello intero)
+
     def disegna(min_x, min_z, size, N, nomi):
         """Disegna la mappa del riquadro (min_x, min_z, size) in N x N pixel."""
         k = N / size
@@ -305,19 +363,22 @@ def main():
         def px(x, z):
             return ((x - min_x) * k, (min_z + size - z) * k)
 
-        img = Image.new("RGB", (N, N), SEA)
-        d = ImageDraw.Draw(img)
-        d.polygon([px(*p) for p in coast], fill=LAND)
-
-        # paesi: terreno, costa vera, piazze, parchi, vie, binari, edifici
+        # --- 1. terra e mare (maschera), terreno chiaro dei paesi (sfumato al bordo)
+        terra = Image.new("L", (N, N), 0)
+        d = ImageDraw.Draw(terra)
+        d.polygon([px(*p) for p in coast], fill=255)
+        abitato = np.zeros((N, N), np.float32)
         for tid, data in osm.items():
             cx, cz = tc[tid]
             R = data["radius"]
-
-            def tp(flat):
-                return [px(cx + flat[i], cz + flat[i + 1]) for i in range(0, len(flat) - 1, 2)]
-
-            d.ellipse([px(cx - R, cz + R), px(cx + R, cz - R)], fill=TOWN_GROUND)
+            (xa, ya), (xb, yb) = px(cx - R, cz + R), px(cx + R, cz - R)
+            if xb < 0 or yb < 0 or xa > N or ya > N:
+                continue
+            c0, c1, r0, r1 = max(0, int(xa)), min(N, int(xb) + 1), max(0, int(ya)), min(N, int(yb) + 1)
+            xx = (np.arange(c0, c1) + 0.5) / k + min_x - cx
+            zz = min_z + size - (np.arange(r0, r1) + 0.5) / k - cz
+            dist = np.hypot(xx[None, :], zz[:, None])
+            abitato[r0:r1, c0:c1] = np.maximum(abitato[r0:r1, c0:c1], 1 - gradino(0.72 * R, R, dist))
             if data.get("maskRuns"):
                 cell, n = data["maskCell"], data["maskSize"]
                 town_land(tid, 0, 0)  # prepara le righe
@@ -327,67 +388,184 @@ def main():
                         if math.hypot(x - cx, z - cz) >= R:
                             continue
                         land = any(a <= col < b for a, b in runs)
-                        in_poly = point_in_poly(coast, x, z)
-                        if land:
-                            col_ = TOWN_GROUND
-                        elif not in_poly:
-                            col_ = SEA
-                        else:
+                        if not land and point_in_poly(coast, x, z):
                             continue  # nel gioco resta terra (la mappa in scala non viene "scavata")
-                        d.rectangle([px(x - cell / 2, z + cell / 2), px(x + cell / 2, z - cell / 2)], fill=col_)
+                        d.rectangle([px(x - cell / 2, z + cell / 2), px(x + cell / 2, z - cell / 2)], fill=255 if land else 0)
+
+        # --- 2. acqua bassa: distanza sfumata dalla costa, calcolata una volta sola sulla mappa intera
+        #        (i riquadri dei paesi la ritagliano da lì, così combaciano con la mappa sotto)
+        if not acqua:
+            n2 = 1536
+            piccola = terra.resize((n2, n2), Image.BILINEAR)
+            m_px = size / n2
+            vicino = np.asarray(piccola.filter(ImageFilter.GaussianBlur(260 / m_px)), np.float32) / 255
+            lontano = np.asarray(piccola.filter(ImageFilter.GaussianBlur(900 / m_px)), np.float32) / 255
+            acqua.update(campo=Image.fromarray(np.clip(0.65 * vicino + 0.75 * lontano, 0, 1).astype(np.float32)),
+                         x0=min_x, z_alto=min_z + size, passo=m_px)
+        bassa = ritaglia(acqua["campo"], acqua["x0"], acqua["z_alto"], acqua["passo"], False, min_x, min_z, size, N)
+        riva = np.asarray(terra.filter(ImageFilter.GaussianBlur(max(1.0, 7 * k))), np.float32) / 255
+        m = np.asarray(terra, np.float32) / 255
+
+        # --- 3. rilievo: tinte altimetriche, ombreggiatura, curve di livello
+        q = ritaglia(quote, rx0, rz_alto, rpasso, True, min_x, min_z, size, N)
+        om = ritaglia(ombra, rx0, rz_alto, rpasso, True, min_x, min_z, size, N)
+        liv = np.floor(q / CURVE_OGNI).astype(np.int16)
+        curva = np.zeros((N, N), bool)
+        curva[:, :-1] |= liv[:, :-1] != liv[:, 1:]
+        curva[:-1, :] |= liv[:-1, :] != liv[1:, :]
+        maestra = np.zeros((N, N), bool)                 # una curva più marcata ogni 100 m
+        l5 = liv // 5
+        maestra[:, :-1] |= l5[:, :-1] != l5[:, 1:]
+        maestra[:-1, :] |= l5[:-1, :] != l5[1:, :]
+
+        out = np.empty((N, N, 3), np.uint8)
+        qs = np.array([a for a, _ in QUOTE], np.float32)
+        for r0 in range(0, N, 512):                      # a fasce, per non riempire la memoria
+            f = slice(r0, min(N, r0 + 512))
+            col = np.stack([np.interp(q[f], qs, [c[i] for _, c in QUOTE]) for i in range(3)], axis=-1).astype(np.float32)
+            ab = (abitato[f] * 0.8)[..., None]
+            col = col * (1 - ab) + np.array(TOWN_GROUND, np.float32) * ab
+            sab = ((1 - gradino(0.55, 0.98, riva[f])) * 0.7)[..., None]
+            col = col * (1 - sab) + np.array(SABBIA, np.float32) * sab
+            luce = np.clip(1 + (om[f] - 1) * (1 - 0.65 * abitato[f]), 0.62, 1.22)
+            col *= luce[..., None]
+            col *= (1 - 0.13 * curva[f] - 0.12 * maestra[f])[..., None]
+            b = gradino(0.03, 0.75, bassa[f])[..., None]
+            mare = np.array(MARE_FONDO, np.float32) * (1 - b) + np.array(MARE_BASSO, np.float32) * b
+            s = (gradino(0.12, 0.5, riva[f]) * 0.8)[..., None]
+            mare = mare * (1 - s) + np.array(SCHIUMA, np.float32) * s
+            mf = m[f][..., None]
+            out[f] = np.clip(col * mf + mare * (1 - mf), 0, 255).astype(np.uint8)
+        del q, om, liv, l5, curva, maestra, abitato, bassa, riva, m
+
+        img = Image.fromarray(out)
+        d = ImageDraw.Draw(img)
+        bordi = k > 0.5          # da vicino vie ed edifici hanno il bordo; nella mappa intera sarebbe solo sporco
+
+        # --- 4. paesi: piazze, parchi, vie, binari, edifici
+        for tid, data in osm.items():
+            cx, cz = tc[tid]
+            R = data["radius"]
+            (xa, ya), (xb, yb) = px(cx - R, cz + R), px(cx + R, cz - R)
+            if xb < 0 or yb < 0 or xa > N or ya > N:
+                continue
+
+            def tp(flat):
+                return [px(cx + flat[i], cz + flat[i + 1]) for i in range(0, len(flat) - 1, 2)]
+
             for a in data["areas"]:
-                c = PIAZZA if a["kind"] == "piazza" else PARK if a["kind"] in ("parco", "campo") else (150, 150, 150)
+                c = PIAZZA if a["kind"] == "piazza" else PARK if a["kind"] in ("parco", "campo") else (168, 164, 156)
                 d.polygon(tp(a["points"]), fill=c)
-            for wy in data["ways"]:
-                pts = tp(wy["points"])
-                if len(pts) < 2:
-                    continue
+            vie = [(tp(wy["points"]), wy) for wy in data["ways"] if wy["kind"] != "footway"]
+            vie = [(pts, wy) for pts, wy in vie if len(pts) > 1]
+            if bordi:
+                for pts, wy in vie:
+                    if wy["kind"] != "rail":
+                        d.line(pts, fill=STREET_BORDO, width=max(1, int(wy["width"] * k * 1.3)) + 2, joint="curve")
+            for pts, wy in vie:
                 if wy["kind"] == "rail":
                     d.line(pts, fill=RAIL, width=max(1, int(2.5 * k)))
-                    continue
-                if wy["kind"] in ("footway",):
-                    continue
-                d.line(pts, fill=STREET, width=max(1, int(wy["width"] * k * 1.3)), joint="curve")
+                else:
+                    d.line(pts, fill=STREET, width=max(1, int(wy["width"] * k * 1.3)), joint="curve")
             for b in data["buildings"]:
                 church = b["kind"] in ("church", "basilica", "chapel", "cathedral")
-                d.polygon(tp(b["points"]), fill=CHURCH if church else BUILDING)
+                d.polygon(tp(b["points"]), fill=CHURCH if church else BUILDING,
+                          outline=(CHURCH_BORDO if church else BUILDING_BORDO) if bordi else None)
 
-        # strade extraurbane (fuori dai paesi importati, come nel gioco)
+        # --- 5. strade extraurbane (fuori dai paesi importati, come nel gioco)
         circles = [(tc[t], towns[t]["radius"] * 0.8) for t in osm]
+        pezzi = []
         for r, geo in zip(w["roads"], roads_out):
             flat = geo["points"]
             line = [(flat[i], flat[i + 1]) for i in range(0, len(flat), 2)]
             color = STATALE if r["kind"] == "statale" else STERRATA if r["kind"] == "sterrata" else PROVINCIALE
-            width = max(2, int(r["width"] * k * 2.2))
+            larga = (2.6 if r["kind"] == "statale" else 2.0) if k < 0.5 else 1.3    # nella mappa intera più larghe del vero
+            width = max(2, int(r["width"] * k * larga))
             piece = []
             for p in line:
                 inside = any(math.hypot(p[0] - c[0], p[1] - c[1]) < rad for c, rad in circles)
                 if inside:
                     if piece:
                         piece.append(p)
-                        if len(piece) > 1:
-                            d.line([px(*q) for q in piece], fill=(60, 60, 60), width=width + 4, joint="curve")
-                            d.line([px(*q) for q in piece], fill=color, width=width, joint="curve")
+                        pezzi.append((piece, color, width, r["kind"]))
                     piece = []
                 else:
                     piece.append(p)
-            if len(piece) > 1:
-                d.line([px(*q) for q in piece], fill=(60, 60, 60), width=width + 4, joint="curve")
-                d.line([px(*q) for q in piece], fill=color, width=width, joint="curve")
+            pezzi.append((piece, color, width, r["kind"]))
+        pezzi = [(p, c, wd, kind) for p, c, wd, kind in pezzi if len(p) > 1]
+        pezzi.sort(key=lambda t: {"sterrata": 0, "statale": 2}.get(t[3], 1))     # le statali sopra
+        for piece, color, width, kind in pezzi:          # prima tutti i bordi, poi i colori: gli incroci restano puliti
+            d.line([px(*q_) for q_ in piece], fill=STRADA_BORDO, width=width + max(2, int(width * 0.5)), joint="curve")
+        for piece, color, width, kind in pezzi:
+            d.line([px(*q_) for q_ in piece], fill=color, width=width, joint="curve")
 
         if nomi:
-            # nomi dei paesi
-            try:
-                f = ImageFont.truetype("DejaVuSans-Bold.ttf", 46)
-            except OSError:
-                f = ImageFont.load_default()
-            for tid, t in towns.items():
-                x, y = px(*tc[tid])
-                tw = d.textlength(t["name"].upper(), font=f)
-                d.text((x - tw / 2, y - t["radius"] * k - 60), t["name"].upper(), font=f, fill=(40, 40, 40),
-                       stroke_width=5, stroke_fill=(255, 255, 255))
+            e = N / 6144.0
+
+            def carattere(nome, punti):
+                try:
+                    return ImageFont.truetype(nome, max(8, int(punti * e)))
+                except OSError:
+                    return ImageFont.load_default()
+
+            # nomi dei mari: corsivo largo, chiaro
+            f = carattere("LiberationSerif-Italic.ttf", 120)
+            for nome, x, z in MARI:
+                x, y = px(x, z)
+                for i, riga in enumerate(nome.split("\n")):
+                    larga = "  ".join(riga)
+                    d.text((x - d.textlength(larga, font=f) / 2, y + i * f.size * 1.25), larga, font=f, fill=SCRITTE_MARE)
 
         return img
+
+    def scrivi_paesi(img, min_x, min_z, size):
+        """Nomi dei paesi, solo per l'anteprima in Docs: nel gioco li scrive SalentoMinimap sopra la mappa."""
+        N = img.width
+        k, e = N / size, N / 6144.0
+        d = ImageDraw.Draw(img)
+
+        def px(x, z):
+            return ((x - min_x) * k, (min_z + size - z) * k)
+
+        def carattere(nome, punti):
+            try:
+                return ImageFont.truetype(nome, max(8, int(punti * e)))
+            except OSError:
+                return ImageFont.load_default()
+
+        # nomi dei paesi: più grandi i paesi più grandi; se il posto sopra è occupato si prova sotto e ai lati
+        messi = []
+        for tid, t in sorted(towns.items(), key=lambda kv: -kv[1]["radius"]):
+            f = carattere("DejaVuSans-Bold.ttf", 34 + min(22, t["radius"] / 45))
+            x, y = px(*tc[tid])
+            nome = t["name"].upper()
+            tw, th, rr = d.textlength(nome, font=f), f.size * 1.15, t["radius"] * k
+            posti = [(x - tw / 2, y - rr - th - 8 * e), (x - tw / 2, y + rr + 8 * e),
+                     (x + rr + 10 * e, y - th / 2), (x - rr - 10 * e - tw, y - th / 2)]
+            libero = lambda p: all(p[0] + tw < a or p[0] > c or p[1] + th < b or p[1] > dd for a, b, c, dd in messi)
+            p = next((p for p in posti if libero(p)), posti[0])
+            messi.append((p[0] - 6 * e, p[1] - 4 * e, p[0] + tw + 6 * e, p[1] + th + 4 * e))
+            d.text(p, nome, font=f, fill=SCRITTE, stroke_width=max(2, int(5 * e)), stroke_fill=SCRITTE_ALONE)
+        return img
+
+    if anteprima is not None:       # solo immagini di prova, senza toccare i file del gioco
+        os.makedirs(anteprima[0], exist_ok=True)
+        xs, zs = [p[0] for p in coast], [p[1] for p in coast]
+        mx, mz = min(xs) - 400, min(zs) - 400
+        lato = max(max(xs) - min(xs), max(zs) - min(zs)) + 800
+        intera = disegna(mx, mz, lato, TILES * TILE_PX, True)
+        intera.resize((2048, 2048), Image.LANCZOS).save(os.path.join(anteprima[0], "mappa_gioco.png"))        # come nel gioco
+        scrivi_paesi(intera, mx, mz, lato).resize((2048, 2048), Image.LANCZOS).save(os.path.join(anteprima[0], "mappa_intera.png"))
+        cx, cz = tc["galatina"]
+        px0, py0 = (cx - mx) / lato * intera.width, (mz + lato - cz) / lato * intera.height
+        intera.crop((int(px0 - 900), int(py0 - 700), int(px0 + 900), int(py0 + 700))).save(
+            os.path.join(anteprima[0], "mappa_zoom_galatina.png"))
+        for tid in anteprima[1:]:
+            R = osm[tid]["radius"] + 60
+            disegna(tc[tid][0] - R, tc[tid][1] - R, 2 * R, min(2048, int(2 * R / 0.75)), False).save(
+                os.path.join(anteprima[0], f"paese_{tid}.png"))
+        print("anteprime in", anteprima[0])
+        return
 
     N = TILES * TILE_PX
     img = disegna(min_x, min_z, size, N, True)
@@ -413,7 +591,7 @@ def main():
                "paesi": paesi,
                "note": "Riquadro r<riga>c<col>: riga 0 = nord. Generato da Tools/genera_minimappa.py"},
               open(os.path.join(OUT, "minimappa.json"), "w", encoding="utf-8"), indent=1)
-    img.resize((1024, 1024), Image.LANCZOS).save(os.path.join(HERE, "..", "Docs", "Salento", "minimappa.png"))
+    scrivi_paesi(img, min_x, min_z, size).resize((1024, 1024), Image.LANCZOS).save(os.path.join(HERE, "..", "Docs", "Salento", "minimappa.png"))
     print(f"minimappa {N}x{N} px ({size / N:.1f} m/px), {len(roads_out)} strade -> {OUT}")
 
 

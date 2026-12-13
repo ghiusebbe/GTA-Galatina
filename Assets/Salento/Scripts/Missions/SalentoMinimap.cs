@@ -186,22 +186,7 @@ namespace Salento.Missions
                 }
 
             // Nomi dei paesi sulla mappa grande per orientarsi nel Salento
-            if (big && SalentoWorld.Instance.Data != null && SalentoWorld.Instance.Data.towns != null)
-            {
-                var towns = SalentoWorld.Instance.Data.towns;
-                for (int i = 0; i < towns.Count; i++)
-                {
-                    Vector3 tc = SalentoWorld.Instance.GetTownCenter(towns[i].id);
-                    Vector2 tp = ToMap(tc, center, pxPerM, rect);
-                    if (tp.x < 10 || tp.x > rect.width - 10 || tp.y < 10 || tp.y > rect.height - 10) continue;
-                    var lr = new Rect(tp.x - 65, tp.y - 22, 130, 18);
-                    GUI.color = new Color(0, 0, 0, 0.85f);
-                    GUI.Label(new Rect(lr.x + 1, lr.y + 1, lr.width, lr.height), $"<b>{towns[i].name}</b>", Center(11));
-                    GUI.color = new Color(1f, 0.96f, 0.82f);
-                    GUI.Label(lr, $"<b>{towns[i].name}</b>", Center(11));
-                    GUI.color = Color.white;
-                }
-            }
+            if (big) DrawTownNames(center, pxPerM, rect);
 
             var mm = MissionManager.Instance;
             var acts = SalentoActivities.Instance;
@@ -290,6 +275,74 @@ namespace Salento.Missions
 
             GUI.Label(new Rect(rect.x + rect.width / 2f - 8, rect.y + 2, 20, 20), "<b>N</b>", Small());
         }
+
+        /// <summary>
+        /// Nomi dei paesi sulla mappa grande: sopra l'abitato (non sopra le case), più grandi per i paesi più grandi,
+        /// con il bordo scuro tutto attorno. Se il posto è occupato da un altro nome si prova sotto e ai lati;
+        /// quando si è dentro un paese il nome resta sul bordo della mappa.
+        /// </summary>
+        void DrawTownNames(Vector3 center, float pxPerM, Rect rect)
+        {
+            var world = SalentoWorld.Instance;
+            if (world.Data == null || world.Data.towns == null) return;
+            if (m_nomi == null)
+            {
+                m_nomi = new List<NomePaese>(world.Data.towns.Count);
+                foreach (var t in world.Data.towns)
+                    m_nomi.Add(new NomePaese { testo = new GUIContent(t.name.ToUpperInvariant()), centro = world.GetTownCenter(t.id), raggio = t.radius });
+                m_nomi.Sort((x, y) => y.raggio.CompareTo(x.raggio));   // prima i paesi grandi: scelgono il posto migliore
+            }
+            if (s_nome == null)
+                s_nome = new GUIStyle(GUI.skin.label) { richText = false, wordWrap = false, fontStyle = FontStyle.Bold,
+                                                        alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
+            m_occupati.Clear();
+            m_occupati.Add(new Rect(rect.width / 2f - 14f, 0f, 28f, 24f));   // la "N" del nord
+
+            for (int i = 0; i < m_nomi.Count; i++)
+            {
+                var n = m_nomi[i];
+                Vector2 tp = ToMap(n.centro, center, pxPerM, rect);
+                float r = n.raggio * pxPerM;
+                if (tp.x + r < 0 || tp.x - r > rect.width || tp.y + r < 0 || tp.y - r > rect.height) continue;
+
+                s_nome.fontSize = Mathf.RoundToInt(Mathf.Clamp(11f + n.raggio / 110f, 12f, 18f));
+                Vector2 sz = s_nome.CalcSize(n.testo);
+                sz.x += 8f;
+                Rect posto = default;
+                for (int k = 0; k < 4; k++)
+                {
+                    Vector2 p = k == 0 ? new Vector2(tp.x - sz.x / 2f, tp.y - r - sz.y - 2f)      // sopra
+                              : k == 1 ? new Vector2(tp.x - sz.x / 2f, tp.y + r + 2f)             // sotto
+                              : k == 2 ? new Vector2(tp.x + r + 4f, tp.y - sz.y / 2f)             // a destra
+                              :          new Vector2(tp.x - r - 4f - sz.x, tp.y - sz.y / 2f);     // a sinistra
+                    p.x = Mathf.Clamp(p.x, 4f, Mathf.Max(4f, rect.width - sz.x - 4f));
+                    p.y = Mathf.Clamp(p.y, 4f, Mathf.Max(4f, rect.height - sz.y - 4f));
+                    var lr = new Rect(p.x, p.y, sz.x, sz.y);
+                    bool libero = true;
+                    for (int j = 0; j < m_occupati.Count && libero; j++) libero = !m_occupati[j].Overlaps(lr);
+                    if (k == 0 || libero) posto = lr;
+                    if (libero) break;
+                }
+                m_occupati.Add(posto);
+
+                GUI.color = new Color(0.13f, 0.09f, 0.06f, 0.9f);
+                for (int k = 0; k < 8; k++)
+                    GUI.Label(new Rect(posto.x + s_bordo[k].x, posto.y + s_bordo[k].y, posto.width, posto.height), n.testo, s_nome);
+                GUI.color = new Color(1f, 0.97f, 0.86f);
+                GUI.Label(posto, n.testo, s_nome);
+            }
+            GUI.color = Color.white;
+        }
+
+        class NomePaese { public GUIContent testo; public Vector3 centro; public float raggio; }
+        List<NomePaese> m_nomi;
+        readonly List<Rect> m_occupati = new List<Rect>(32);
+        static GUIStyle s_nome;
+        static readonly Vector2[] s_bordo =
+        {
+            new Vector2(-1.5f, 0f), new Vector2(1.5f, 0f), new Vector2(0f, -1.5f), new Vector2(0f, 1.5f),
+            new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f),
+        };
 
         static Vector2 ToMap(Vector3 w, Vector3 center, float pxPerM, Rect rect) =>
             new Vector2((w.x - center.x) * pxPerM + rect.width / 2f, (center.z - w.z) * pxPerM + rect.height / 2f);
