@@ -210,7 +210,7 @@ namespace Salento.Core
 
             // Clacson con tasto H solo se il mezzo non è un relitto
             if (!PlayerController.UiOpen && ped.IsInVehicle && !ped.CurrentVehicle.IsWrecked
-                && Input.GetKeyDown(KeyCode.H) && Time.time >= m_hornCooldown)
+                && Comandi.Giu(KeyCode.H) && Time.time >= m_hornCooldown)
             {
                 m_hornCooldown = Time.time + 0.45f;
                 PlayHorn(ped.CurrentVehicle.transform.position);

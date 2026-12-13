@@ -136,7 +136,7 @@ namespace Salento.Missions
             }
             m_wasInCar = true;
 
-            if (Input.GetKeyDown(switchKey))
+            if (Salento.Core.Comandi.Giu(switchKey))
             {
                 m_station = (m_station + 1) % s_stations.Length;
                 m_bannerUntil = Time.time + 3.5f;

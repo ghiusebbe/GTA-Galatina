@@ -102,9 +102,9 @@ namespace Salento.Missions
             bool mapOpen = SalentoMinimap.Instance != null && SalentoMinimap.Instance.IsBigMapOpen;
 
             if (ped != null && ped.IsDead) m_journal = false;
-            if (!actOpen && !mapOpen && (ped == null || !ped.IsDead) && Input.GetKeyDown(journalKey))
+            if (!actOpen && !mapOpen && (ped == null || !ped.IsDead) && Salento.Core.Comandi.Giu(journalKey))
                 m_journal = !m_journal;
-            if (m_journal && Input.GetKeyDown(KeyCode.Escape))
+            if (m_journal && Salento.Core.Comandi.Giu(KeyCode.Escape))
                 m_journal = false;
 
             PlayerController.UiOpen = m_journal || actOpen || mapOpen;
@@ -423,7 +423,7 @@ namespace Salento.Missions
                 DrawCrosshair(W * 0.5f, H * 0.5f, true);
             if (me != null && !me.IsInVehicle && !me.IsInBoat && !me.IsSwimming && !me.IsDead && !PlayerController.UiOpen)
             {
-                bool aiming = Input.GetMouseButton(1) && Weapons.IsFirearm(me.Weapon);
+                bool aiming = Salento.Core.Comandi.Mira && Weapons.IsFirearm(me.Weapon);
                 if (aiming || Weapons.IsFirearm(me.Weapon))
                     DrawCrosshair(W * 0.5f, H * 0.5f, aiming);
 

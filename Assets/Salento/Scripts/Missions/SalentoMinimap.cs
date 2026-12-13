@@ -60,7 +60,7 @@ namespace Salento.Missions
 
             if (ped != null && ped.IsDead) m_bigMap = false;
 
-            if (Input.GetKeyDown(bigMapKey) && !otherUiOpen && (ped == null || !ped.IsDead))
+            if (Salento.Core.Comandi.Giu(bigMapKey) && !otherUiOpen && (ped == null || !ped.IsDead))
             {
                 m_bigMap = !m_bigMap;
                 if (m_bigMap)
@@ -71,7 +71,7 @@ namespace Salento.Missions
                         : new Vector3(m_info.minX + m_info.size * 0.5f, 0f, m_info.minZ + m_info.size * 0.5f);
                 }
             }
-            else if (m_bigMap && Input.GetKeyDown(KeyCode.Escape))
+            else if (m_bigMap && Salento.Core.Comandi.Giu(KeyCode.Escape))
             {
                 m_bigMap = false;
             }
@@ -83,20 +83,19 @@ namespace Salento.Missions
             {
                 // zoom: rotellina, oppure +/- e Q/E (tenuti premuti); da tutto il Salento fino a 250 m
                 float scroll = Input.mouseScrollDelta.y;
-                if (Input.GetKey(KeyCode.KeypadPlus) || Input.GetKey(KeyCode.Equals) || Input.GetKey(KeyCode.Plus) || Input.GetKey(KeyCode.E)) scroll += Time.unscaledDeltaTime * 4f;
-                if (Input.GetKey(KeyCode.KeypadMinus) || Input.GetKey(KeyCode.Minus) || Input.GetKey(KeyCode.Q)) scroll -= Time.unscaledDeltaTime * 4f;
+                if (Salento.Core.Comandi.Tasto(KeyCode.KeypadPlus) || Salento.Core.Comandi.Tasto(KeyCode.Equals) || Salento.Core.Comandi.Tasto(KeyCode.Plus) || Salento.Core.Comandi.Tasto(KeyCode.E)) scroll += Time.unscaledDeltaTime * 4f;
+                if (Salento.Core.Comandi.Tasto(KeyCode.KeypadMinus) || Salento.Core.Comandi.Tasto(KeyCode.Minus) || Salento.Core.Comandi.Tasto(KeyCode.Q)) scroll -= Time.unscaledDeltaTime * 4f;
                 if (Mathf.Abs(scroll) > 0.001f)
                     m_bigZoom = Mathf.Clamp(m_bigZoom * Mathf.Pow(1.25f, scroll), 1f, m_info.size / 250f);
 
                 float viewMeters = m_info.size / m_bigZoom;
                 float panSpeed = viewMeters * 0.65f * Time.deltaTime;
-                if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) m_bigCenter.x -= panSpeed;
-                if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) m_bigCenter.x += panSpeed;
-                if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W)) m_bigCenter.z += panSpeed;
-                if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S)) m_bigCenter.z -= panSpeed;
+                // frecce, WASD o levetta sinistra
+                m_bigCenter.x += Input.GetAxisRaw("Horizontal") * panSpeed;
+                m_bigCenter.z += Input.GetAxisRaw("Vertical") * panSpeed;
 
                 // Tasto C: ricentra subito sul giocatore
-                if (Input.GetKeyDown(KeyCode.C) && ped != null)
+                if (Salento.Core.Comandi.Giu(KeyCode.C) && ped != null)
                 {
                     m_bigCenter = new Vector3(ped.transform.position.x, 0f, ped.transform.position.z);
                     m_bigZoom = Mathf.Max(m_bigZoom, m_info.size / 1500f);

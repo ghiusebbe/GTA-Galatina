@@ -326,7 +326,7 @@ namespace Salento.Missions
             if (m_activeBounty >= 0)
                 UpdateBounty(ped, mm);
 
-            if (m_openSpot != null && !m_missionBetMode && !m_simRunning && Input.GetKeyDown(KeyCode.Escape))
+            if (m_openSpot != null && !m_missionBetMode && !m_simRunning && Salento.Core.Comandi.Giu(KeyCode.Escape))
                 ClosePanel();
 
             // raccogli Tamburelli della Taranta automaticamente (solo da vivo e senza menu aperti)
@@ -369,13 +369,13 @@ namespace Salento.Missions
                     cand = null;
 
                 NearbySpot = cand;
-                if (NearbySpot != null && Input.GetKeyDown(interactKey) && NearbySpot.type == ActivityType.Garage
+                if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey) && NearbySpot.type == ActivityType.Garage
                     && ped.CurrentVehicle != null && !ped.CurrentVehicle.IsWrecked)
                 {
                     // al volante si entra nell'officina vera: telecamera attorno all'auto e menu dei pezzi
                     m_shop.Open(NearbySpot.title, ped.CurrentVehicle, mm.Save);
                 }
-                else if (NearbySpot != null && Input.GetKeyDown(interactKey))
+                else if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey))
                 {
                     ped.TriggerInteract();
                     SalentoAudio.PlayUi("hit");

@@ -63,7 +63,7 @@ namespace Salento.Missions
             if (m_fase == Fase.Spento)
             {
                 if (me != null && !me.IsDead && InApe(me) && mm.ActiveMission == null && !PlayerController.UiOpen
-                    && Input.GetKeyDown(jobKey))
+                    && Salento.Core.Comandi.Giu(jobKey))
                     Inizia(w, me);
                 return;
             }
@@ -71,7 +71,7 @@ namespace Salento.Missions
             // fine del lavoro: morte, missione, Apetta distrutta, a piedi troppo a lungo, tempo scaduto, tasto L
             if (me == null || me.IsDead) { Finisci("Lavoro finito"); return; }
             if (mm.ActiveMission != null) { Finisci(null); return; }
-            if (Input.GetKeyDown(jobKey) && !PlayerController.UiOpen) { Finisci("Hai smesso di lavorare"); return; }
+            if (Salento.Core.Comandi.Giu(jobKey) && !PlayerController.UiOpen) { Finisci("Hai smesso di lavorare"); return; }
             if (!InApe(me))
             {
                 if (m_fuoriDal < 0f) m_fuoriDal = Time.time;

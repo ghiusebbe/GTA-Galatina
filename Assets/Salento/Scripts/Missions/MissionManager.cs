@@ -145,8 +145,8 @@ namespace Salento.Missions
             {
                 var ped = Ped.Instance;
                 bool inCar = ped != null && ped.IsInVehicle;
-                if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Backspace)
-                    || (!inCar && Input.GetKeyDown(skipDialogueKey)))
+                if (Salento.Core.Comandi.Giu(KeyCode.Return) || Salento.Core.Comandi.Giu(KeyCode.Backspace)
+                    || (!inCar && Salento.Core.Comandi.Giu(skipDialogueKey)))
                     m_skipRequested = true;
 
                 // Sincronizza l'arma equipaggiata nel salvataggio
@@ -162,7 +162,7 @@ namespace Salento.Missions
                     RefreshStartMarkers();
                 }
                 NearbyAvailableMission = PlayerController.UiOpen ? null : FindNearbyMission();
-                if (NearbyAvailableMission != null && Input.GetKeyDown(startMissionKey))
+                if (NearbyAvailableMission != null && Salento.Core.Comandi.Giu(startMissionKey))
                     StartMission(NearbyAvailableMission);
             }
             else

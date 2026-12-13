@@ -78,6 +78,11 @@ Altre voci del menu **Salento**:
 | **J** | Diario delle missioni | |
 | **Tab** | Mappa grande (rotellina = zoom, frecce = sposta) | |
 
+**Gamepad** (disposizione Xbox, ancora da provare con un pad vero): levetta sinistra muove o sterza, levetta destra gira la telecamera.
+**RT** gas (a piedi: spara), **LT** freno e retromarcia (a piedi: mira). **A** corre / freno a mano / conferma, **B** si accovaccia / guarda indietro / chiude,
+**X** salta / freno a mano, **Y** sale e scende, **LB** cambia arma. Croce: **su** azione vicina (missione, negozio, lavoro), **destra** radio, **giù** clacson.
+**Start** mappa grande (LB/RB zoom), **Back** diario, levetta destra premuta cambia visuale. Tutto in `Scripts/Core/Comandi.cs`.
+
 ## Struttura
 
 ```
