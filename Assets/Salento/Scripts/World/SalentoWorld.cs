@@ -301,6 +301,7 @@ namespace Salento.World
 
             Lap("dati+OSM");
             ResolvePois();
+            SpianaMonumenti();
             BuildLandAndSea();
             BuildTownLandPatches();
             BuildRoads();
@@ -595,6 +596,32 @@ namespace Salento.World
                 if (d < bestD) { bestD = d; best = t; }
             }
             if (best != null) StartJob(best);
+        }
+
+        /// <summary>Terreno in piano sotto la pianta di ogni monumento con un modello 3D (i modelli hanno il pavimento
+        /// piatto): vedi Rilievo.Spiana.</summary>
+        void SpianaMonumenti()
+        {
+            foreach (var poi in Data.pois)
+            {
+                if (!HasLandmarkPrefab(poi.id) || !m_poiPositions.TryGetValue(poi.id, out var p)) continue;
+                var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.id);
+                bool trovato = false;
+                var b = new Bounds();
+                foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (!mf.name.EndsWith("_LOD0") || mf.sharedMesh == null) continue;
+                    var mb = mf.sharedMesh.bounds;
+                    var tr = prefab.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var q = tr.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents,
+                            new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1)));
+                        if (trovato) b.Encapsulate(q); else { b = new Bounds(q, Vector3.zero); trovato = true; }
+                    }
+                }
+                if (trovato) Rilievo.Spiana(p, m_poiRotations[poi.id] * Quaternion.Euler(0, poi.modelYaw, 0), b.min, b.max);
+            }
         }
 
         void ResolvePois()

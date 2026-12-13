@@ -85,6 +85,28 @@ namespace Salento.World
 
         public static float Quota(Vector3 p) => Quota(p.x, p.z);
 
+        /// <summary>Spiana il terreno sotto un rettangolo girato (la pianta di un monumento: min e max nel suo sistema,
+        /// attorno a centro): i nodi di terra della griglia che toccano la pianta prendono la quota del centro, e la
+        /// pendenza riprende nella cella dopo. Va chiamato prima di costruire terra, strade e paesi.
+        /// Senza, un modello col pavimento in piano restava per aria da un lato e interrato dall'altro.</summary>
+        public static void Spiana(Vector3 centro, Quaternion rot, Vector3 min, Vector3 max)
+        {
+            if (s_h == null) return;
+            float q = Quota(centro.x, centro.z), m = s_cella * 1.45f;   // 1,45 celle: copre ogni cella che tocca la pianta
+            float r = new Vector2(Mathf.Max(-min.x, max.x), Mathf.Max(-min.z, max.z)).magnitude + m;
+            var inv = Quaternion.Inverse(rot);
+            int ix0 = Mathf.Max(0, Mathf.FloorToInt((centro.x - r - s_x0) * s_inv)), ix1 = Mathf.Min(s_nx - 1, Mathf.CeilToInt((centro.x + r - s_x0) * s_inv));
+            int iz0 = Mathf.Max(0, Mathf.FloorToInt((centro.z - r - s_z0) * s_inv)), iz1 = Mathf.Min(s_nz - 1, Mathf.CeilToInt((centro.z + r - s_z0) * s_inv));
+            for (int iz = iz0; iz <= iz1; iz++)
+                for (int ix = ix0; ix <= ix1; ix++)
+                {
+                    int i = iz * s_nx + ix;
+                    if (s_h[i] <= 0f) continue;   // i nodi in mare restano: servono alla riva
+                    var l = inv * new Vector3(s_x0 + ix * s_cella - centro.x, 0f, s_z0 + iz * s_cella - centro.z);
+                    if (l.x >= min.x - m && l.x <= max.x + m && l.z >= min.z - m && l.z <= max.z + m) s_h[i] = q;
+                }
+        }
+
         /// <summary>Quota del nodo (colonna, riga) della griglia.</summary>
         public static float Nodo(int ix, int iz)
         {
