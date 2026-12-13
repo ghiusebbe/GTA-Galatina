@@ -3173,13 +3173,18 @@ def castro_zinzulusa():
                        "zin_grigia" if math.sin(ym * 0.35 + zm * 0.22) > 0.45 else R)
                 kit.add(mat, [v for v, _ in t], [[0, 1, 2]])
     top = [G[i][NZ][0] for i in range(NY + 1)]
-    for i in range(NY):                                   # pianoro in cima, con la macchia
+    # In gioco dietro la falesia non c'è una collina: il dorso scende fino a terra verso l'interno, come un promontorio,
+    # così da dietro e dai fianchi il modello è chiuso (prima si vedeva dentro, dal rovescio delle facce).
+    PIEDE = -1.0
+    for i in range(NY):                                   # dorso con la macchia, dal ciglio fino a terra
         a, b = top[i], top[i + 1]
-        kit.add("zin_macchia", [a, (ZIN_FONDO, a[1], a[2] + 1.0), (ZIN_FONDO, b[1], b[2] + 1.0), b], [[0, 1, 2, 3]])
-    for i, verso in ((0, 1), (NY, -1)):                   # fianchi
+        kit.add("zin_macchia", [a, (ZIN_FONDO, a[1], PIEDE), (ZIN_FONDO, b[1], PIEDE), b], [[3, 2, 1, 0]])   # verso l'alto
+    for i, verso in ((0, 1), (NY, -1)):                   # fianchi, sotto la linea del dorso
+        c = top[i]
+        dorso = lambda z: max(ZIN_FONDO, c[0] + (ZIN_FONDO - c[0]) * (c[2] - z) / (c[2] - PIEDE))
         for j in range(NZ):
             a, b = G[i][j][0], G[i][j + 1][0]
-            q = [a, b, (ZIN_FONDO, b[1], b[2]), (ZIN_FONDO, a[1], a[2])]
+            q = [a, b, (dorso(b[2]), b[1], b[2]), (dorso(a[2]), a[1], a[2])]
             kit.add(R, q if verso > 0 else q[::-1], [[0, 1, 2, 3]])
     # 2. Scoglio d'approdo a nord, specchio d'acqua che entra sotto la volta a sud
     slab(S, [(-17.0, 3.0), (-9.0, -3.0), (-1.0, -5.0), (6.0, -3.0), (10.0, 5.0), (8.5, 17.0), (5.0, 29.0), (0.0, 34.0),
@@ -3233,7 +3238,14 @@ def castro_zinzulusa():
         r = rng.uniform(0.14, 0.34)
         lathe(R if prof < 12.0 else O, x + 0.3, y, z - lung, [(0.0, 0.02), (lung * 0.6, r), (lung + 1.0, r * 2.4)], seg=4)
 
-    ob = kit.build("castro_zinzulusa")
+    # La roccia è fatta di triangoli staccati col verso deciso qui: il ricalcolo delle normali di kit.build su facce
+    # staccate sceglie a caso, e in Unity metà della falesia spariva (facce girate).
+    prima = kit.FLAT_SHEETS
+    kit.FLAT_SHEETS = tuple(prima) + ("zin_roccia", "zin_grigia", "zin_ocra", "zin_ombra", "zin_buio", "zin_macchia")
+    try:
+        ob = kit.build("castro_zinzulusa")
+    finally:
+        kit.FLAT_SHEETS = prima
     _collisioni_fine("castro_zinzulusa_collisioni")
     spec = {"zin_roccia": ("rumore", 256, 0.10, 0.06), "zin_grigia": ("rumore", 256, 0.10, 0.06),
             "zin_ocra": ("rumore", 256, 0.12, 0.06), "zin_ombra": ("rumore", 256, 0.10, 0.06),

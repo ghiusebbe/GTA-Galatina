@@ -152,6 +152,10 @@ def _variant(bm, name, materials, min_size, ratio, coll):
     b.faces.index_update()
     small = list({v for diag, verts in _islands(b) if diag < min_size for v in verts})
     bmesh.ops.delete(b, geom=small, context="VERTS")
+    if ratio < 1:
+        # superfici fatte di triangoli staccati (rocce, falesie): senza saldarli l'alleggerimento ne cancella metà
+        # e restano i buchi
+        bmesh.ops.remove_doubles(b, verts=b.verts[:], dist=0.001)
     me = bpy.data.meshes.new(name)
     b.to_mesh(me)
     b.free()
