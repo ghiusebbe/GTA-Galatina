@@ -8,6 +8,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - castro_torrione     : Torre Capanne e mura (Castro) — torrione, muri di pietrame, salita, blocchi messapici
 - castro_porto_vecchio: Porto vecchio di Castro Marina — muro con gli archi dei depositi, blocco di tufo, colonna, scalo
 - castro_zinzulusa    : Grotta Zinzulusa (Castro) — volta di roccia a strapiombo con le stalattiti, imbocco, approdo e sentiero
+- gallipoli_fontana_greca: Fontana Greca di Gallipoli — facciata antica con la foto vera dei rilievi, attico, vasca
 - gallipoli_castello  : Castello Angioino di Gallipoli — cortine a scarpa, torri tonde, torrione poligonale, Rivellino
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
 
@@ -2004,7 +2005,7 @@ def melpignano_convento():
     # fianchi della chiesa: zoccolo chiaro, lesene, finestre alte, cornice
     for (xa, da, xb, db) in ((-HW, -21.8, -HW, -1.2), (HW + 0.1, -1.2, HW + 0.1, -26.4)):
         h = lato(xa, da, xb, db)
-        box(Y, -h, h, 0.0, 1.7, 0.0, 0.07)
+        box(Y, -h, h, 0.0, 1.7, 0.0, 0.04)
         cornice(h, Z_NAV)
         for j in range(4):
             x = -h + 0.4 + j * (2 * h - 0.8) / 3
@@ -3379,6 +3380,123 @@ def gallipoli_castello():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# ---- Gallipoli, Fontana Greca ----------------------------------------------------------
+# Origine: centro del monumento ai piedi della facciata antica (paese 6.7, -9.8), che guarda a sud verso il ponte.
+# Misure dalla foto frontale di Palickap (Wikimedia Commons, CC BY-SA 4.0): 109 px per metro, corpo largo 5.3 m,
+# cornice a 3.56 m, colmo del timpano a 5.2 m; pianta OSM (way 426644155) 7.6 x 5.4 m con le vasche.
+# La facciata antica porta la foto vera raddrizzata (Tools/sorgenti/gallipoli); il lato nord del 1765 resta liscio.
+FGR_LARGA, FGR_ALTA = 5.615, 6.193          # metri coperti dalla texture della facciata
+kit.COLORS.update({
+    "fgr_foto": (0.78, 0.72, 0.60), "fgr_pietra": (0.76, 0.68, 0.54), "fgr_chiara": (0.84, 0.80, 0.70),
+    "fgr_bianco": (0.93, 0.92, 0.88), "fgr_acqua": (0.16, 0.36, 0.40), "fgr_piazza": (0.60, 0.58, 0.54),
+})
+kit.TILE.update({"fgr_pietra": 2.2, "fgr_chiara": 2.4, "fgr_bianco": 3.0, "fgr_piazza": 4.0})
+FGR_TIMPANO = [(-2.57, 3.56), (2.57, 3.56), (2.57, 4.42), (1.80, 4.62), (0.52, 5.08), (0.52, 5.20),
+               (-0.52, 5.20), (-0.52, 5.08), (-1.80, 4.62), (-2.57, 4.42)]
+
+
+def _fgr_lastra(pts, d0, d1, foto=True, mat="fgr_pietra"):
+    """sagoma (x, z) spessa da d0 (dietro) a d1 (davanti): fianchi e retro di pietra, davanti la foto."""
+    n = len(pts)
+    c = (sum(p[0] for p in pts[:2]) / 2, pts[0][1])
+    ventaglio = [[n, i, (i + 1) % n] for i in range(1, n)]
+    fr = [kit.P(x, z, d1) for x, z in pts] + [kit.P(c[0], c[1], d1)]
+    kit.add("fgr_foto" if foto else mat, fr, ventaglio)
+    re = [kit.P(x, z, d0) for x, z in pts] + [kit.P(c[0], c[1], d0)]
+    kit.add(mat, re, [f[::-1] for f in ventaglio])
+    lati = [kit.P(x, z, d) for x, z in pts for d in (d0, d1)]
+    kit.add(mat, lati, [[2 * i, 2 * i + 1, 2 * ((i + 1) % n) + 1, 2 * ((i + 1) % n)] for i in range(1, n)])
+
+
+def _fgr_pigna(x, d, z, h, r):
+    """pinnacolo di stucco bianco: dado, collo e fiamma a punta."""
+    box("fgr_bianco", x - r, x + r, z, z + 0.16, d - r, d + r)
+    lathe("fgr_bianco", x, d, z + 0.16, [(0.0, r * 0.55), (h * 0.18, r * 0.95), (h * 0.45, r * 0.7), (h * 0.8, r * 0.28),
+                                         (h, 0.02)], seg=8)
+
+
+def gallipoli_fontana_greca():
+    PI, K, B = "fgr_pietra", "fgr_chiara", "fgr_bianco"
+    kit.frame[:] = [0, 0, -1, 0, 0, -1]                    # x locale verso ovest, d verso sud: la facciata antica guarda a sud
+    sol = _collisioni_inizio()
+    SP = 1.30                                              # spessore del muro
+    # 1. Piazzetta di basoli attorno e gradino
+    box("fgr_piazza", -5.2, 5.2, -0.30, 0.0, -4.0, 3.4)
+    # 2. Corpo con i rilievi, fregio, cornice, attico col timpano
+    _fgr_lastra([(-2.65, 0.0), (2.65, 0.0), (2.62, 2.78), (-2.62, 2.78)], -SP, 0.0)
+    _fgr_lastra([(-2.60, 2.78), (2.60, 2.78), (2.60, 3.33), (-2.60, 3.33)], -SP, 0.03)
+    _fgr_lastra([(-2.76, 3.33), (2.76, 3.33), (2.76, 3.56), (-2.76, 3.56)], -SP - 0.12, 0.16)
+    _fgr_lastra(FGR_TIMPANO, -SP + 0.15, -0.04)
+    sol(False)
+    for s in (-1, 1):                                      # riquadri d'angolo con gli stemmi e cornice del timpano
+        x0, x1 = sorted((s * 1.84, s * 2.55))
+        _fgr_lastra([(x0, 3.60), (x1, 3.60), (x1, 4.42), (x0, 4.42)], -0.04, 0.03)
+        box(B, min(s * 2.57, s * 2.72), max(s * 2.57, s * 2.72), 3.56, 4.66, -SP + 0.15, -0.10)   # paraste bianche ai fianchi
+        kit.ball(B, s * 2.12, 4.84, -0.55, 0.15)           # palle sugli angoli
+        cyl(B, s * 2.12, -0.55, 4.42, 4.72, 0.13, 0.07, seg=8)
+        _fgr_pigna(s * 1.10, -0.60, 4.80, 0.62, 0.11)
+        _fgr_pigna(s * 0.38, -0.60, 5.20, 0.42, 0.09)
+    _fgr_lastra([(-0.50, 3.62), (0.50, 3.62), (0.50, 5.20), (-0.50, 5.20)], -0.04, 0.05)   # edicola dello stemma al centro
+    box(B, -0.24, 0.24, 5.20, 5.42, -0.86, -0.38)          # il fastigio bianco in cima
+    lathe(B, 0.0, -0.62, 5.42, [(0.0, 0.14), (0.12, 0.24), (0.30, 0.20), (0.44, 0.10), (0.56, 0.05), (0.62, 0.02)], seg=8)
+    for s in (-1, 1):                                      # le quattro lesene con le cariatidi sporgono un poco
+        for x in (s * 2.42, s * 0.80):
+            _fgr_lastra([(x - 0.21, 0.62), (x + 0.21, 0.62), (x + 0.21, 2.78), (x - 0.21, 2.78)], 0.0, 0.04)
+    _fgr_lastra([(-2.65, 0.0), (2.65, 0.0), (2.65, 0.60), (-2.65, 0.60)], 0.0, 0.05)        # zoccolo con le bocche d'acqua
+    # 3. Vasca davanti, tra due paracarri
+    sol(True)
+    V0, V1, VH = 3.05, 1.15, 0.50
+    box(K, -V0, V0, 0.0, VH, V1 - 0.20, V1)
+    for s in (-1, 1):
+        box(K, min(s * V0, s * (V0 - 0.20)), max(s * V0, s * (V0 - 0.20)), 0.0, VH, 0.0, V1 - 0.20)
+        cyl(K, s * (V0 + 0.24), V1 - 0.18, 0.0, 0.82, 0.19, 0.17, seg=10)
+    sol(False)
+    box("fgr_acqua", -V0 + 0.20, V0 - 0.20, 0.0, 0.36, 0.05, V1 - 0.20)
+    for x in (-1.62, 0.0, 1.62):                           # cannelle
+        kit.tube("ferro", (x, 0.62, 0.05), (x, 0.56, 0.24), 0.025, 0.02)
+    # 4. Lato nord (1765): abbeveratoio lungo il muro
+    sol(True)
+    box(K, -2.30, 2.30, 0.0, 0.62, -SP - 0.85, -SP - 0.70)
+    for s in (-1, 1):
+        box(K, min(s * 2.30, s * 2.15), max(s * 2.30, s * 2.15), 0.0, 0.62, -SP - 0.70, -SP)
+    sol(False)
+    box("fgr_acqua", -2.15, 2.15, 0.0, 0.48, -SP - 0.70, -SP)
+    box(K, -2.62, 2.62, 2.70, 2.82, -SP - 0.06, -SP)       # marcapiano sul retro
+    # 5. Paletti con la catena davanti alla vasca
+    pali = [(-3.9, 0.4), (-3.9, 2.1), (-2.0, 2.4), (0.0, 2.4), (2.0, 2.4), (3.9, 2.1), (3.9, 0.4)]
+    for i, (x, d) in enumerate(pali):
+        cyl("ferro", x, d, 0.0, 0.85, 0.04, 0.035, seg=6)
+        if i:
+            xa, da = pali[i - 1]
+            xm, dm = (x + xa) / 2, (d + da) / 2
+            kit.tube("ferro", (xa, 0.80, da), (xm, 0.62, dm), 0.015, 0.015)
+            kit.tube("ferro", (xm, 0.62, dm), (x, 0.80, d), 0.015, 0.015)
+
+    ob = kit.build("gallipoli_fontana_greca")
+    _collisioni_fine("gallipoli_fontana_greca_collisioni")
+    me = ob.data
+    spec = {"fgr_pietra": ("conci", 256, 8, 3, 0.07, 0.86, 0.16), "fgr_chiara": ("rumore", 256, 0.05, 0.03),
+            "fgr_bianco": ("rumore", 256, 0.04, 0.02), "fgr_piazza": ("conci", 256, 6, 5, 0.10, 0.80, 0.10)}
+    immagini = _pietre_texture("gallipoli_fg_", 1765, spec)
+    foto = bpy.data.images.load(os.path.join(kit.HERE, "textures", "gallipoli_fg_facciata.jpg"), check_existing=True)
+    foto.name = "fgr_foto"
+    immagini["fgr_foto"] = foto
+    for nome, img in immagini.items():
+        m = me.materials[me.materials.find(nome)]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = img
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+    k = me.materials.find("fgr_foto")                      # la foto si stende sulla facciata in metri veri
+    uv = me.uv_layers[0].data
+    for p in me.polygons:
+        if p.material_index == k:
+            if p.normal.y > 0:                             # la foto guarda sempre a sud
+                p.flip()
+            for li in p.loop_indices:
+                co = me.vertices[me.loops[li].vertex_index].co
+                uv[li].uv = (co.x / FGR_LARGA + 0.5, co.z / FGR_ALTA)
+
+
 WHAT = {
     "lecce_santa_croce": lecce_santa_croce,
     "corigliano_castello": corigliano_castello,
@@ -3390,6 +3508,7 @@ WHAT = {
     "castro_porto_vecchio": castro_porto_vecchio,
     "castro_zinzulusa": castro_zinzulusa,
     "gallipoli_castello": gallipoli_castello,
+    "gallipoli_fontana_greca": gallipoli_fontana_greca,
 }
 
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
