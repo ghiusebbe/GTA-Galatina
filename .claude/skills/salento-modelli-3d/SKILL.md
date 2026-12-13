@@ -89,8 +89,9 @@ B5=<scratchpad>/tools/blender-5.3.0-windows-x64/blender.exe   # Blender 5.3 port
 - Lo stile è **PS2** (GTA San Andreas): texture da 128 a 256 px, filtrate, niente PBR. Quando l'utente dice "psx" intende la PS2.
 - **Le misure restano quelle reali.**
 - **Palazzi e monumenti storici**: devono essere **molto simili all'edificio vero**.
-  - Usa solo foto vere di quell'edificio: Wikimedia Commons, Mapillary o foto dell'utente.
-  - Raddrizza le foto, misurale sulla sagoma OSM e riducile a risoluzione PS2.
+  - **Niente foto vere incollate sul modello** (deciso dall'utente, dic 2026): rilievi, statue, stemmi, portali e cornici si **modellano** in geometria semplificata, con texture di pietra generate. Vedi `gallipoli_fontana_greca` in `Modelli/citta_salento.py`.
+  - Le foto vere di quell'edificio (Wikimedia Commons, Mapillary, foto dell'utente) servono solo come riferimento: per misure, proporzioni, posizioni e colori. Non entrano nel progetto come texture.
+  - I monumenti già fatti con la foto in facciata restano così finché l'utente non chiede di rifarli.
   - L'IA generativa non deve mai inventare la facciata.
 - **Case comuni**: bastano texture "di tipo" che sembrino Galatina, prese da foto di case qualsiasi o da immagini generate dall'utente. Il formato è in `STILE.md`.
 
@@ -118,14 +119,18 @@ B5=<scratchpad>/tools/blender-5.3.0-windows-x64/blender.exe   # Blender 5.3 port
 
 - Unity non usa le immagini messe dentro l'FBX: cerca la texture **per nome del file** in `Assets/Salento/Resources/Salento/Textures/`. Se un monumento usa una texture nuova (es. `coppi.png`), copiala anche lì, altrimenti in gioco quella parte esce grigia.
 - L'FBX porta la texture solo se l'Image Texture è collegata **direttamente** al Base Color. Nodi in mezzo (AO, Mix per tinte) → in Unity il modello esce tutto bianco anche se il render Blender è perfetto. `galatina_santa_caterina.py` ricollega le texture prima di `esporta()` e poi ripristina i nodi: copia quel blocco. Controlla sempre con le foto in gioco, non solo col render.
-- Facciate da foto prese di sbieco: raddrizzale con un'omografia (4 spigoli di un rettangolo vero + un cerchio, es. il rosone, che deve venire tondo), vedi `_genera_facciata_intera` in `galatina_santa_caterina.py`. Le parti su un altro piano (pilastri, fianchi visibili) restano storte: correggile a mano. Misura altezze vere dalla foto raddrizzata e confrontale con l'interno prima di costruire.
+- (Solo per i vecchi modelli con la foto in facciata: per i nuovi le foto non si incollano più.) Facciate da foto prese di sbieco: raddrizzale con un'omografia (4 spigoli di un rettangolo vero + un cerchio, es. il rosone, che deve venire tondo), vedi `_genera_facciata_intera` in `galatina_santa_caterina.py`. Le parti su un altro piano (pilastri, fianchi visibili) restano storte: correggile a mano. Misura altezze vere dalla foto raddrizzata e confrontale con l'interno prima di costruire.
 - Foto proiettate su pareti spesse (`uv_planare_x/y`): le facce di taglio (sottarchi, fianchi dei pilastri) vanno su un altro materiale, se no la foto si stira a righe (vedi `_lati_a_parte`).
 - Alberi dei paesi: `Tools/modelli/alberi_citta.py` (pino_1-2, leccio_1-2, palma_1). Per metterli attorno a un monumento (villette, sagrati) non modellarli dentro: campo `arredi` del luogo in `world.json`, `"nome:x,z[,scala];..."` (x = est, z = nord dal punto del luogo), li piazza `LandmarkBuilder.Arredi`. Vetrine dei negozi: `Tools/modelli/vetrine.py` (vetrina_1-2). Le parti con il nome che comincia per `vetro` diventano vetro trasparente. Per un luogo largo e non tondo (un parco) il campo `clearArea` (`"x,z;x,z;..."`, metri dal punto del luogo) tiene libera la sagoma vera invece di un cerchio enorme: vedi `galatina_villa`. Per un fossato o una cava il campo `scavo` (stessa forma) fa il buco nel terreno: terra e selciato non vengono stesi dentro la sagoma, e il modello deve portare fondo, muri e un bordo largo almeno 3,6 m a quota 0,09 che copre lo scalino del terreno: vedi `copertino_castello`. Dove si passa da varchi stretti (androni, ponti) metti nel .blend una collezione `Collider` con i soli pezzi strutturali: l'esportatore la usa così com'è al posto della copia decimata.
 - Con `box()` di `_comune.py` l'origine dell'oggetto è nell'origine del mondo: per inclinare un pezzo usa `o.data.transform(Matrix.Translation(c) @ Matrix.Rotation(...))`, non `rotation_euler`.
 
 ## Fedeltà ai luoghi veri
 
-- Monumenti reali: cerca foto su **Wikimedia Commons** (`commons.wikimedia.org/w/api.php`), scarica nello scratchpad, misura in proporzione alla sagoma OSM e cita le licenze CC BY-SA.
+- Monumenti reali: cerca foto su **Wikimedia Commons** (`commons.wikimedia.org/w/api.php`), scarica nello scratchpad, misura in proporzione alla sagoma OSM. Le foto restano nello scratchpad come riferimento: non vanno incollate sul modello né salvate nel progetto.
+
+## Elenco dei modelli fatti e da fare
+
+- `Docs/Salento/MODELLI_ELENCO.md` tiene il conto: leggilo prima di scegliere un modello nuovo (c'è anche cosa è in lavorazione in altre PR) e aggiornalo nello stesso commit ogni volta che fai, rifai o togli un modello.
 
 ## Controllo visivo obbligatorio prima di dire "fatto"
 

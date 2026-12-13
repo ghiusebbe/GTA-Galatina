@@ -236,7 +236,7 @@ namespace Salento.Core
 
     /// <summary>
     /// Ormeggia barche salentine pronte all'uso nei porti reali del Salento (Gallipoli, Otranto,
-    /// Castro / Grotta Zinzulusa, Santa Maria di Leuca, Porto Cesareo).
+    /// Castro Marina, Grotta Zinzulusa, Santa Maria di Leuca, Porto Cesareo).
     /// </summary>
     public class BoatManager : MonoBehaviour
     {
@@ -244,6 +244,7 @@ namespace Salento.Core
         {
             ("gallipoli_porto",       new[] { "gozzo", "motoscafo" }),
             ("otranto_porto",         new[] { "gozzo", "motoscafo" }),
+            ("castro_porto",          new[] { "gozzo", "motoscafo" }),
             ("castro_grotta",         new[] { "gozzo" }),
             ("leuca_porto",           new[] { "gozzo", "motoscafo" }),
             ("portocesareo_spiaggia", new[] { "gozzo" }),
