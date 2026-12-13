@@ -77,6 +77,13 @@ namespace Salento.World
 
             var settings = NavMesh.GetSettingsByID(0);
             settings.minRegionArea = 10f;
+            // misurato il 13/12/2026 viaggiando verso Lecce: ogni rifacimento (ogni 100 m) era uno scatto da 0,29 s, perché i
+            // suoi calcoli tengono occupati i core e la fisica li aspetta. Celle da 33 cm invece di 17: un quarto del lavoro,
+            // e per far camminare i pedoni nei vicoli bastano.
+            settings.overrideVoxelSize = true;
+            settings.voxelSize = 0.33f;
+            settings.overrideTileSize = true;
+            settings.tileSize = 128;
             // Fascia verticale: da 1.2 m sotto il punto più basso del suolo a 2 m sopra il più alto (le sorgenti sono solo
             // suolo, piante delle case e ingombri dei monumenti: niente tetti né fondale)
             m_op = NavMeshBuilder.UpdateNavMeshDataAsync(m_data, settings, m_sources,
