@@ -123,34 +123,75 @@ namespace Salento.World
         }
 
         /// <summary>Striscia piatta lungo una polilinea (strade, muretti a terra, marciapiedi).</summary>
-        /// <param name="uvMondo">UV dalle coordinate mondo (0.16/m, come la pavimentazione urbana): le lastre
-        /// continuano senza giunte tra un pezzo e l'altro e tra vie diverse</param>
+        /// <param name="uvMondo">UV a 0.16/m come la pavimentazione urbana (le lastre continuano da un pezzo all'altro);
+        /// altrimenti 0.1/m. In tutti e due i casi dalle coordinate mondo</param>
         /// <param name="bordo">altezza del bordo verticale lungo i lati e in testa (asfalto steso sopra il resto)</param>
         public void AddRibbon(IList<Vector3> points, float width, float y, bool uvMondo = false, float bordo = 0f)
         {
+            // UV sempre dalle coordinate mondo: ai giunti e agli incroci le strisce si sovrappongono alla stessa
+            // quota, e con UV per tratto si vedevano due texture una sull'altra (giunte oblique, sfarfallio)
+            float scala = uvMondo ? 0.16f : 0.1f, hw = width * 0.5f;
+            Vector3 d = Vector3.down * bordo;
+            bool primo = true;
+            Vector3 dirPrima = Vector3.zero;
             for (int i = 0; i < points.Count - 1; i++)
             {
                 Vector3 a = points[i], b = points[i + 1];
                 a.y = y; b.y = y;
                 Vector3 dir = (b - a);
                 if (dir.sqrMagnitude < 0.0001f) continue;
-                Vector3 side = Vector3.Cross(Vector3.up, dir.normalized) * (width * 0.5f);
-                // piccolo prolungamento per chiudere i giunti
-                Vector3 ext = dir.normalized * (width * 0.5f);
-                Vector3 a2 = a - (i == 0 ? Vector3.zero : ext), b2 = b + (i == points.Count - 2 ? Vector3.zero : ext);
+                dir.Normalize();
+                Vector3 side = Vector3.Cross(Vector3.up, dir) * hw;
                 int v = vertices.Count;
-                AddQuad(a2 - side, b2 - side, b2 + side, a2 + side, 0.1f);
-                if (uvMondo)
-                    for (int k = v; k < v + 4; k++) uvs[k] = new Vector2(vertices[k].x, vertices[k].z) * 0.16f;
+                AddQuad(a - side, b - side, b + side, a + side, 0.1f);
                 if (bordo > 0f)
                 {
-                    Vector3 d = Vector3.down * bordo;
-                    AddQuad(a2 + side, b2 + side, b2 + side + d, a2 + side + d, 1f);   // lati
-                    AddQuad(b2 - side, a2 - side, a2 - side + d, b2 - side + d, 1f);
-                    if (i == 0) AddQuad(a2 - side, a2 + side, a2 + side + d, a2 - side + d, 1f);   // testate
-                    if (i == points.Count - 2) AddQuad(b2 + side, b2 - side, b2 - side + d, b2 + side + d, 1f);
+                    AddQuad(a + side, b + side, b + side + d, a + side + d, 1f);   // lati
+                    AddQuad(b - side, a - side, a - side + d, b - side + d, 1f);
+                    if (primo) AddQuad(a - side, a + side, a + side + d, a - side + d, 1f);   // testate
+                    if (i == points.Count - 2) AddQuad(b + side, b - side, b - side + d, b + side + d, 1f);
                 }
+                // giunto con il tratto prima: sul lato esterno della curva resta uno spicchio vuoto, chiuso a punta
+                // (fino a 120 gradi di svolta; oltre, smussato). Sul lato interno i due tratti si sovrappongono.
+                if (!primo)
+                {
+                    float giro = Vector3.Cross(dirPrima, dir).y;
+                    if (Mathf.Abs(giro) > 0.01f)
+                    {
+                        float s = giro < 0f ? 1f : -1f;   // lato esterno: +side se si gira a sinistra
+                        Vector3 e0 = a + Vector3.Cross(Vector3.up, dirPrima) * (hw * s), e1 = a + side * s;
+                        Vector3 bis = (e0 - a) + (e1 - a);
+                        float c = bis.magnitude / (2f * hw);   // coseno di mezza svolta
+                        if (c >= 0.5f)
+                        {
+                            Vector3 punta = a + bis / bis.magnitude * (hw / c);
+                            Spicchio(a, e0, punta); Spicchio(a, punta, e1);
+                            if (bordo > 0f) { Fianco(e0, punta, d, s); Fianco(punta, e1, d, s); }
+                        }
+                        else
+                        {
+                            Spicchio(a, e0, e1);
+                            if (bordo > 0f) Fianco(e0, e1, d, s);
+                        }
+                    }
+                }
+                for (int k = v; k < vertices.Count; k++)
+                    if (normals[k].y > 0.9f) uvs[k] = new Vector2(vertices[k].x, vertices[k].z) * scala;
+                primo = false;
+                dirPrima = dir;
             }
+        }
+
+        /// <summary>Triangolo piano rivolto in su, qualunque sia l'ordine dei vertici.</summary>
+        void Spicchio(Vector3 a, Vector3 b, Vector3 c)
+        {
+            if (Vector3.Cross(b - a, c - a).y < 0f) AddTriangle(a, c, b); else AddTriangle(a, b, c);
+        }
+
+        /// <summary>Bordo verticale lungo e0-e1 (nel verso di marcia), rivolto verso l'esterno della striscia.</summary>
+        void Fianco(Vector3 e0, Vector3 e1, Vector3 giu, float lato)
+        {
+            if (lato > 0f) AddQuad(e0, e1, e1 + giu, e0 + giu, 1f); else AddQuad(e1, e0, e0 + giu, e1 + giu, 1f);
         }
 
         /// <summary>
