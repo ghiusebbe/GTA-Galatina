@@ -305,6 +305,8 @@ namespace Salento.World
                     {
                         // tetto di lastre grigie: tutto in pietra gialla, dall'alto la chiesa era un cubo liscio
                         Extrude(buildings.Get(mats.Lastrico), pts, 0.02f, true, h);
+                        // e sopra un tetto a falde di coppi: senza, la chiesa era una scatola
+                        TettoAFalde(buildings.Get(mats.Coppi), pts, h + 0.02f, 0.22f, 3.2f);
                         // cornicione in pietra leccese su tutte le chiese
                         ExtrudeCornice(props.Get(mats.PietraLeccese), pts, h - 0.18f, 0.28f, 0.24f);
                         // facciata vera verso la via, sagrato coi gradini e campanile (Tools/modelli/chiese_piazze.py)
@@ -313,6 +315,8 @@ namespace Salento.World
                     else
                     {
                         Extrude(props.Get(mats.Lastrico), pts, 0.45f, false, h);
+                        // capannone: tetto a due falde basse di lamiera, non una scatola piatta
+                        TettoAFalde(props.Get(mats.Get("guaina", new Color(0.47f, 0.46f, 0.44f))), pts, h + 0.45f, 0.12f, 2.2f);
                     }
                 }
                 else
@@ -776,9 +780,26 @@ namespace Salento.World
                         {
                             double rtc = rng.NextDouble();
                             var terrazzo = rtc < 0.4 ? mats.Calce : rtc < 0.75 ? mats.Lastrico : mats.Get("guaina", new Color(0.47f, 0.46f, 0.44f));
-                            Vector3 su = Vector3.up * (height + 0.02f), fondo = -kitOut * prof;
-                            QuadSu(props.Get(terrazzo), ca + su, cb + su, cb + fondo + su, ca + fondo + su);
-                            props.Get(corrente.Plain).AddBox(ca - kitOut * (prof * 0.5f) + Vector3.up * height, new Vector3(0.18f, 0.4f, prof), kitYaw);
+                            Vector3 fondo = -kitOut * prof;
+                            // una casa su tre ha un piano in più: l'isolato non è più un cubo con un'altezza sola
+                            float rialzo = height < 15f && rng.NextDouble() < 0.33 ? floorUp : 0f;
+                            if (rialzo > 0f)
+                            {
+                                Vector3 y0 = Vector3.up * height, y1 = Vector3.up * (height + rialzo);
+                                Vector3 fa = ca + fondo, fb = cb + fondo;
+                                buildings.Get(corrente.Upper).QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, uOff, uOff + g * 0.5f, 0.25f, 0.5f);
+                                cPlain.QuadUV(cb + y0, cb + y1, fb + y1, fb + y0, 0f, prof * 0.25f, 0f, rialzo * 0.25f);
+                                cPlain.QuadUV(fb + y0, fb + y1, fa + y1, fa + y0, 0f, clen * 0.25f, 0f, rialzo * 0.25f);
+                                cPlain.QuadUV(fa + y0, fa + y1, ca + y1, ca + y0, 0f, prof * 0.25f, 0f, rialzo * 0.25f);
+                                props.Get(corrente.Plain).AddBox((ca + cb) * 0.5f - kitOut * 0.1f + y1, new Vector3(clen, parH, 0.2f), kitYaw);
+                                QuadSu(buildings.Get(terrazzo), ca + y1, cb + y1, fb + y1, fa + y1);   // ci si cammina sopra
+                            }
+                            else
+                            {
+                                Vector3 su = Vector3.up * (height + 0.02f);
+                                QuadSu(props.Get(terrazzo), ca + su, cb + su, cb + fondo + su, ca + fondo + su);
+                                props.Get(corrente.Plain).AddBox(ca - kitOut * (prof * 0.5f) + Vector3.up * height, new Vector3(0.18f, 0.4f, prof), kitYaw);
+                            }
                         }
                     }
                 } while (fatte < baysTot);
@@ -2250,6 +2271,55 @@ namespace Salento.World
             for (int i = 0; i + 1 < flat.Count; i += 2)
                 list.Add(center + new Vector3(flat[i] + shift.x, 0, flat[i + 1] + shift.y));
             return list;
+        }
+
+        /// <summary>Tetto a falde su una pianta qualunque: colmo lungo il lato più lungo, in mezzo; ogni lato della pianta
+        /// sale fino al colmo (sui lati corti viene la falda di testa). pendenza = salita per metro di mezza larghezza.</summary>
+        static void TettoAFalde(MeshBuilder mb, List<Vector3> pts, float y, float pendenza, float maxSalita)
+        {
+            int n = pts.Count;
+            if (n > 3 && (pts[0] - pts[n - 1]).sqrMagnitude < 0.01f) n--;
+            if (n < 3) return;
+            Vector3 d = Vector3.right; float lungo = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 e = pts[(i + 1) % n] - pts[i]; e.y = 0f;
+                if (e.sqrMagnitude > lungo) { lungo = e.sqrMagnitude; d = e.normalized; }
+            }
+            Vector3 lato = new Vector3(-d.z, 0f, d.x);
+            float a0 = float.MaxValue, a1 = float.MinValue, b0 = float.MaxValue, b1 = float.MinValue;
+            for (int i = 0; i < n; i++)
+            {
+                float a = Vector3.Dot(pts[i], d), b = Vector3.Dot(pts[i], lato);
+                a0 = Mathf.Min(a0, a); a1 = Mathf.Max(a1, a); b0 = Mathf.Min(b0, b); b1 = Mathf.Max(b1, b);
+            }
+            float mezza = (b1 - b0) * 0.5f, salita = Mathf.Min(mezza * pendenza, maxSalita);
+            float c0 = a0 + mezza, c1 = a1 - mezza;            // capi del colmo, rientrati di mezza larghezza
+            if (c0 > c1) c0 = c1 = (a0 + a1) * 0.5f;
+            Vector3 Colmo(Vector3 p) => d * Mathf.Clamp(Vector3.Dot(p, d), c0, c1) + lato * ((b0 + b1) * 0.5f) + Vector3.up * (y + salita);
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 p = pts[i], q = pts[(i + 1) % n];
+                p.y = y; q.y = y;
+                Vector3 cp = Colmo(p), cq = Colmo(q);
+                if ((cp - cq).sqrMagnitude < 0.0001f) TriSu(mb, p, q, cp);
+                else { TriSu(mb, p, q, cq); TriSu(mb, p, cq, cp); }
+            }
+        }
+
+        static void TriSu(MeshBuilder mb, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 nrm = Vector3.Cross(b - a, c - a);
+            if (nrm.sqrMagnitude < 1e-6f) return;
+            if (nrm.y < 0f) { var t = b; b = c; c = t; nrm = -nrm; }
+            nrm.Normalize();
+            int i = mb.vertices.Count;
+            foreach (var v in new[] { a, b, c })
+            {
+                mb.vertices.Add(v); mb.normals.Add(nrm);
+                mb.uvs.Add(new Vector2(v.x, v.z) * 0.35f);
+            }
+            mb.triangles.Add(i); mb.triangles.Add(i + 1); mb.triangles.Add(i + 2);
         }
 
         /// <summary>Quadrilatero orizzontale girato verso l'alto, qualunque sia il verso dei punti (UV dal mondo).</summary>

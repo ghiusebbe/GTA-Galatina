@@ -180,6 +180,7 @@ namespace Salento.World
         public Material Ocra => Textured("ocra", "intonaco_ocra", C(222, 196, 150), 0.06f);
         public Material PietraLeccese => Textured("pietra_leccese", "pietra_leccese", C(226, 190, 128), 0.08f);
         public Material Tufo => Textured("tufo", "tufo", C(205, 175, 125), 0.06f);
+        public Material Coppi => Textured("coppi", "coppi", C(176, 98, 66), 0.05f);
         /// <summary>Muretti a secco e pajare: texture di pietre (Tools/genera_texture.py) se c'è, altrimenti colore pieno.</summary>
         public Material PietraSecca => PietraSeccaTinta("pietra_secca", Color.white);
 
