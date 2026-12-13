@@ -41,3 +41,6 @@ Testo: voce «Tricase» di Wikipedia in italiano (torrione a sud-est a base scar
   scritte), pluviale, lanterna a braccio, portale della corte con i vasi e la bandiera.
 - Dettagli plausibili: numero e posto di pluviali, lanterne e doccioni, resti dei merli, feritoie sui lati non
   fotografati del torrione, comignoli, cestini (Metal Trash Can, Poly Haven, CC0), stemma della corte solo in sagoma.
+- Statue: abito, mani e viso sono modellati a mano e restano generici (cappotto a doppio petto, barba e baffi per
+  Pisanelli; giacca e croce sul petto per don Tonino): non sono ritratti e i particolari non vengono dalle foto,
+  tranne la posa e la croce.

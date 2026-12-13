@@ -5911,9 +5911,10 @@ def tricase_palazzo_gallone():
                 box(K, x - 0.13, x + 0.13, ZP - 0.82, ZP - 0.55, 0.0, 0.26)
 
     def figura(mat, cx, cy, z0, hf, verso, braccia, cappotto, barba=False):
-        """statua in piedi (sagoma di bronzo, non un ritratto): corpo continuo da uno scheletro, giacca o cappotto,
-        testa con naso e orecchie. verso = direzione in cui guarda; braccia = {lato: (gomito, polso, mano)} in metri
-        (x a destra della figura, y in avanti, z dai piedi) per una figura di 1,75 m."""
+        """statua di bronzo in piedi (figura in posa, non un ritratto): corpo da uno scheletro, poi abito modellato sopra
+        (maniche, calzoni, giacca o cappotto con risvolti, bottoni e tasche), mani con le dita, testa con il viso.
+        verso = direzione in cui guarda; braccia = {lato: (gomito, polso, mano)} in metri (x a destra della figura,
+        y in avanti, z dai piedi) per una figura di 1,75 m."""
         k = hf / 1.75
         ln = math.hypot(*verso)
         fx, fy = verso[0] / ln, verso[1] / ln
@@ -5924,6 +5925,18 @@ def tricase_palazzo_gallone():
 
         def R(r):
             return tuple(q * k for q in r) if isinstance(r, tuple) else r * k
+
+        def T(q):                                      # punto della figura -> (x, z, d) del riferimento
+            return (q[0] * k, z0 + q[2] * k, -q[1] * k)
+
+        def tb(a, b, r0, r1=None, seg=8):
+            tube(mat, T(a), T(b), r0 * k, (r0 if r1 is None else r1) * k, seg=seg)
+
+        def pl(x, y, z, r, seg=6):
+            ball(mat, x * k, z0 + z * k, -y * k, r * k, seg=seg)
+
+        def bx(x0, x1, zz0, zz1, y0, y1):
+            box(mat, x0 * k, x1 * k, z0 + zz0 * k, z0 + zz1 * k, -y1 * k, -y0 * k)
         L = {"bacino": (0.0, 0.0, 0.95, (0.17, 0.12)), "vita": (0.0, 0.0, 1.1, (0.15, 0.11)), "petto": (0.0, 0.0, 1.34, (0.19, 0.125)),
              "collo": (0.0, 0.0, 1.5, 0.055), "testa": (0.0, 0.01, 1.56, 0.07)}
         bones = [("bacino", "vita"), ("vita", "petto"), ("petto", "collo"), ("collo", "testa")]
@@ -5936,40 +5949,120 @@ def tricase_palazzo_gallone():
             bones += [("bacino", "anca_" + lato), ("anca_" + lato, "ginocchio_" + lato), ("ginocchio_" + lato, "caviglia_" + lato),
                       ("caviglia_" + lato, "piede_" + lato), ("petto", "spalla_" + lato), ("spalla_" + lato, "gomito_" + lato),
                       ("gomito_" + lato, "polso_" + lato), ("polso_" + lato, "mano_" + lato)]
-        kit.skin_body(mat, {n: (*M(*v[:3]), R(v[3])) for n, v in L.items()}, bones, "bacino", subdiv=2, ratio=0.4)
+        kit.skin_body(mat, {n: (*M(*v[:3]), R(v[3])) for n, v in L.items()}, bones, "bacino", subdiv=2, ratio=0.5)
         vecchio = list(kit.frame)
-        kit.frame[:] = [0.0, 0.0, 1.0, 0.0, 0.0, -1.0]
-        for lato in "ds":                              # mani: palmo e pollice
-            g, po, ma = braccia[lato]
-            a, b = M(*po), M(*ma)
-            v = [b[q] - a[q] for q in range(3)]
-            ln3 = math.sqrt(sum(c * c for c in v)) or 1.0
-            e = [b[q] + v[q] / ln3 * 0.07 * k for q in range(3)]
-            tube(mat, (b[0], b[2], -b[1]), (e[0], e[2], -e[1]), 0.045 * k, 0.03 * k, seg=6)
-            tube(mat, (b[0], b[2], -b[1]), (b[0] + v[1] / ln3 * 0.05 * k, b[2] + 0.04 * k, -b[1] + v[0] / ln3 * 0.05 * k), 0.016 * k, 0.012 * k, seg=4)
         kit.frame[:] = [cx, cy, rx, ry, -fx, -fy]      # d = dietro la figura
-        zc = 0.56 if cappotto else 0.84                # orlo: cappotto al ginocchio oppure giacca
-        lathe(mat, 0.0, 0.0, z0, [(zc, 0.2 + (1.1 - zc) * 0.07), (zc + 0.02, 0.21 + (1.1 - zc) * 0.07), (1.1, 0.2), (1.34, 0.25),
-                                  (1.44, 0.2), (1.5, 0.08)], k, 12, 0.62, (6, 0.05, zc + 0.35) if cappotto else None)
-        lathe(mat, 0.0, -0.012 * k, z0 + 1.49 * k, [(0.0, 0.05), (0.04, 0.078), (0.1, 0.098), (0.16, 0.1), (0.21, 0.085),
-                                                    (0.245, 0.05), (0.255, 0.0)], k, 10, 1.18)            # testa
-        for sg in (-1, 1):                             # risvolti, orecchie
-            prism(mat, [(sg * 0.02 * k, z0 + 1.2 * k), (sg * 0.11 * k, z0 + 1.42 * k), (sg * 0.03 * k, z0 + 1.46 * k)], -0.175 * k, -0.13 * k)
-            box(mat, *sorted((sg * 0.092 * k, sg * 0.108 * k)), z0 + 1.6 * k, z0 + 1.66 * k, -0.02 * k, 0.02 * k)
-        tube(mat, (0.0, z0 + 1.66 * k, -0.118 * k), (0.0, z0 + 1.6 * k, -0.145 * k), 0.011 * k, 0.018 * k, seg=5)       # naso
-        box(mat, -0.075 * k, 0.075 * k, z0 + 1.672 * k, z0 + 1.69 * k, -0.128 * k, -0.09 * k)        # arcata sopraccigliare
-        box(mat, -0.035 * k, 0.035 * k, z0 + 1.575 * k, z0 + 1.59 * k, -0.126 * k, -0.1 * k)         # bocca
-        for sg in (-1, 1):
-            lathe(mat, sg * 0.125 * k, -0.07 * k, z0, [(0.0, 0.062), (0.05, 0.062), (0.085, 0.045), (0.1, 0.0)], k, 8, 2.1)   # scarpe
-            for q in range(3 if cappotto else 2):      # bottoni
-                ball(mat, 0.03 * k, z0 + (1.12 - 0.13 * q) * k, -0.13 * k - (0.012 * q if cappotto else 0.0) * k, 0.014 * k, seg=5)
-        box(mat, -0.006 * k, 0.006 * k, z0 + (zc + 0.03) * k, z0 + 1.2 * k, -0.2 * k, -0.118 * k)   # lembo della giacca
-        if barba:                                      # barba piena e baffi
-            lathe(mat, 0.0, -0.085 * k, z0 + 1.455 * k, [(0.0, 0.015), (0.04, 0.06), (0.09, 0.082), (0.135, 0.075), (0.15, 0.05)], k, 8, 0.85)
+
+        # abito: giacca o cappotto, con le pieghe in basso
+        zc = 0.56 if cappotto else 0.84
+        prof = [(zc, 0.2 + (1.1 - zc) * 0.07), (zc + 0.02, 0.21 + (1.1 - zc) * 0.07), (0.95, 0.215), (1.1, 0.2), (1.24, 0.235),
+                (1.34, 0.25), (1.44, 0.2), (1.5, 0.08)]
+        SQ = 0.62
+
+        def davanti(z):                                # quanto sporge l'abito davanti, a quota z
+            for (za, ra), (zb, rb) in zip(prof, prof[1:]):
+                if za <= z <= zb:
+                    return (ra + (rb - ra) * (z - za) / (zb - za)) * SQ
+            return prof[-1][1] * SQ
+        lathe(mat, 0.0, 0.0, z0, prof, k, 16, SQ, (8, 0.06, zc + 0.4) if cappotto else (6, 0.03, zc + 0.15))
+        lathe(mat, 0.0, 0.0, z0, [(zc - 0.004, 0.19 + (1.1 - zc) * 0.07), (zc + 0.02, 0.215 + (1.1 - zc) * 0.07)], k, 16, SQ)   # orlo
+        zb0 = zc + 0.04
+        bx(0.012, 0.05, zb0, 1.2, davanti(1.0) - 0.02, davanti(1.0) + 0.012)               # sormonto del davanti
+        for q in range(4 if cappotto else 2):          # bottoni in due file
+            zq = 1.14 - 0.12 * q
+            for xq in (0.075, -0.035):
+                pl(xq, davanti(zq) - 0.004, zq, 0.014, seg=6)
+        for sg in (-1, 1):                             # risvolti, bavero, tasche con la patta
+            prism(mat, [(sg * 0.015 * k, z0 + 1.2 * k), (sg * 0.135 * k, z0 + 1.4 * k), (sg * 0.1 * k, z0 + 1.45 * k), (sg * 0.03 * k, z0 + 1.47 * k)],
+                  -(davanti(1.34) + 0.025) * k, -(davanti(1.34) - 0.03) * k)
+            prism(mat, [(sg * 0.045 * k, z0 + 1.455 * k), (sg * 0.125 * k, z0 + 1.43 * k), (sg * 0.13 * k, z0 + 1.5 * k), (sg * 0.06 * k, z0 + 1.52 * k)],
+                  -0.115 * k, -0.07 * k)
+            zt = 0.9 if cappotto else 0.98
+            bx(*sorted((sg * 0.075, sg * 0.185)), zt, zt + 0.045, davanti(zt) - 0.04, davanti(zt) + 0.006)
+            bx(*sorted((sg * 0.08, sg * 0.18)), zt - 0.012, zt, davanti(zt) - 0.04, davanti(zt) + 0.002)
+        bx(-0.1, 0.1, 1.455, 1.53, -0.105, -0.07)                                          # bavero dietro il collo
+        lathe(mat, 0.0, 0.0, z0 + 1.45 * k, [(0.0, 0.07), (0.05, 0.066), (0.07, 0.06)], k, 10, 1.0)   # colletto della camicia
+        if cappotto:                                   # fiocco della cravatta, martingala e spacco dietro
             for sg in (-1, 1):
-                tube(mat, (0.0, z0 + 1.6 * k, -0.135 * k), (sg * 0.06 * k, z0 + 1.585 * k, -0.115 * k), 0.016 * k, 0.008 * k, seg=5)
-        else:                                          # capelli corti
-            lathe(mat, 0.0, 0.0, z0 + 1.665 * k, [(0.0, 0.103), (0.05, 0.095), (0.085, 0.06), (0.095, 0.0)], k, 10, 1.15)
+                prism(mat, [(0.0, z0 + 1.44 * k), (sg * 0.06 * k, z0 + 1.465 * k), (sg * 0.06 * k, z0 + 1.415 * k)], -0.105 * k, -0.085 * k)
+            pl(0.0, 0.098, 1.44, 0.014)
+            bx(-0.12, 0.12, 1.06, 1.1, -davanti(1.08) - 0.008, -davanti(1.08) + 0.03)
+            for xq in (-0.1, 0.1):
+                pl(xq, -davanti(1.08) - 0.006, 1.08, 0.013)
+            bx(-0.006, 0.006, zc + 0.02, 0.98, -davanti(0.8) - 0.012, -davanti(0.8) + 0.03)
+        else:                                          # croce sul petto (dalla foto)
+            bx(-0.012, 0.012, 1.2, 1.31, 0.1, davanti(1.25) + 0.012)
+            bx(-0.04, 0.04, 1.265, 1.285, 0.1, davanti(1.25) + 0.012)
+
+        # maniche con il polsino, mani con le dita; calzoni e scarpe col tacco
+        for lato, sg in (("d", 1), ("s", -1)):
+            g, po, ma = braccia[lato]
+            sp = (sg * 0.2, 0.0, 1.385)
+            pl(sg * 0.195, 0.0, 1.385, 0.074, seg=8)
+            tb(sp, g, 0.073, 0.066)
+            pl(*g, 0.067, seg=8)
+            tb(g, po, 0.066, 0.052)
+            v = [po[q] - g[q] for q in range(3)]
+            lv = math.sqrt(sum(c * c for c in v)) or 1.0
+            v = [c / lv for c in v]
+            tb([po[q] - v[q] * 0.045 for q in range(3)], po, 0.058, 0.058)                 # polsino
+            tb(po, [po[q] + v[q] * 0.012 for q in range(3)], 0.045, 0.04)
+            w = [ma[q] - po[q] for q in range(3)]
+            lw = math.sqrt(sum(c * c for c in w)) or 1.0
+            w = [c / lw for c in w]
+            lat = [w[1] * 1.0 - w[2] * 0.0, w[2] * 0.0 - w[0] * 1.0, 0.0]                  # di fianco al palmo
+            ll = math.hypot(lat[0], lat[1]) or 1.0
+            lat = [c / ll for c in lat]
+            if abs(w[2]) > 0.8:                        # mano che pende: le dita stanno una accanto all'altra in avanti
+                lat = [0.0, 1.0, 0.0]
+            tb(po, ma, 0.036, 0.044)
+            for q in (-1.5, -0.5, 0.5, 1.5):           # dita
+                a = [ma[c] + lat[c] * 0.017 * q for c in range(3)]
+                m2 = [a[c] + w[c] * 0.045 + lat[c] * 0.004 * q for c in range(3)]
+                b = [m2[c] + w[c] * 0.035 - (0.012 if abs(w[2]) < 0.8 else 0.0) * (c == 2) for c in range(3)]
+                tb(a, m2, 0.0105, 0.0095, seg=5)
+                tb(m2, b, 0.0095, 0.008, seg=5)
+            a = [po[c] + w[c] * 0.03 + lat[c] * 0.035 * sg for c in range(3)]              # pollice
+            tb(a, [a[c] + w[c] * 0.05 + lat[c] * 0.03 * sg for c in range(3)], 0.013, 0.01, seg=5)
+            an, gi, ca = (sg * 0.1, 0.0, 0.92), (sg * 0.115, 0.02 + 0.03 * sg, 0.5), (sg * 0.125, 0.03 * sg, 0.09)
+            tb(an, gi, 0.105, 0.088)
+            pl(*gi, 0.089, seg=8)
+            tb(gi, ca, 0.088, 0.076)
+            tb(ca, (ca[0], ca[1], ca[2] - 0.03), 0.08, 0.08)                              # risvolto dei calzoni
+            lathe(mat, sg * 0.127 * k, -(0.055 + 0.03 * sg) * k, z0, [(0.0, 0.06), (0.025, 0.064), (0.06, 0.058), (0.09, 0.04), (0.1, 0.0)], k, 10, 2.15)
+            bx(sg * 0.127 - 0.05, sg * 0.127 + 0.05, 0.0, 0.03, 0.03 * sg - 0.085, 0.03 * sg - 0.01)      # tacco
+
+        # testa: cranio, mascella, zigomi, arcate, occhi con le palpebre, naso, labbra, orecchie
+        lathe(mat, 0.0, -0.012 * k, z0 + 1.49 * k, [(0.0, 0.05), (0.03, 0.068), (0.07, 0.084), (0.12, 0.096), (0.17, 0.1), (0.21, 0.09),
+                                                    (0.24, 0.062), (0.255, 0.03), (0.26, 0.0)], k, 14, 1.18)
+        lathe(mat, 0.0, -0.05 * k, z0 + 1.5 * k, [(0.0, 0.03), (0.02, 0.05), (0.06, 0.066), (0.1, 0.07)], k, 10, 1.0)     # mascella e mento
+        tb((0.0, 0.108, 1.672), (0.0, 0.135, 1.612), 0.011, 0.016, seg=6)                  # dorso del naso
+        pl(0.0, 0.136, 1.606, 0.019)
+        for sg in (-1, 1):
+            pl(sg * 0.016, 0.127, 1.6, 0.012, seg=5)                                       # narici
+            pl(sg * 0.056, 0.088, 1.622, 0.02)                                             # zigomi
+            pl(sg * 0.036, 0.107, 1.652, 0.014)                                            # occhi
+            tb((sg * 0.014, 0.112, 1.668), (sg * 0.07, 0.097, 1.672), 0.011, 0.008, seg=5)  # sopracciglia
+            tb((sg * 0.018, 0.108, 1.659), (sg * 0.056, 0.1, 1.657), 0.006, 0.005, seg=4)   # palpebre
+            bx(*sorted((sg * 0.094, sg * 0.108)), 1.59, 1.665, -0.03, 0.012)               # orecchie
+            bx(*sorted((sg * 0.1, sg * 0.114)), 1.61, 1.655, -0.038, -0.01)
+        tb((-0.03, 0.118, 1.572), (0.03, 0.118, 1.572), 0.008, seg=5)                      # labbra
+        tb((-0.024, 0.116, 1.56), (0.024, 0.116, 1.56), 0.009, seg=5)
+        if barba:                                      # calvo in cima, capelli ai lati e dietro; barba piena, baffi, basette
+            for q in range(9):
+                a = math.radians(75 + 26.25 * q)
+                pl(0.09 * math.sin(a), 0.102 * math.cos(a) - 0.012, 1.615 + 0.015 * math.sin(q * 1.9), 0.032)
+                pl(0.086 * math.sin(a), 0.098 * math.cos(a) - 0.012, 1.66, 0.027)
+            lathe(mat, 0.0, -0.08 * k, z0 + 1.4 * k, [(0.0, 0.012), (0.03, 0.04), (0.07, 0.064), (0.11, 0.076), (0.14, 0.07), (0.155, 0.045)],
+                  k, 10, 0.8, (7, 0.08, 0.11))
+            for sg in (-1, 1):
+                tb((0.0, 0.132, 1.588), (sg * 0.062, 0.112, 1.572), 0.017, 0.008, seg=5)
+                bx(*sorted((sg * 0.082, sg * 0.099)), 1.545, 1.625, 0.02, 0.065)
+        else:                                          # capelli corti con la riga, basette
+            lathe(mat, 0.0, 0.0, z0 + 1.66 * k, [(0.0, 0.104), (0.04, 0.1), (0.075, 0.075), (0.095, 0.04), (0.1, 0.0)], k, 12, 1.15)
+            bx(-0.085, 0.085, 1.69, 1.715, 0.07, 0.112)
+            for sg in (-1, 1):
+                bx(*sorted((sg * 0.088, sg * 0.102)), 1.63, 1.67, 0.0, 0.05)
         kit.frame[:] = vecchio
 
     # 1. Corpo del palazzo sulla pianta vera, con la corte; sotto, l'androne passante dal portale alla corte
