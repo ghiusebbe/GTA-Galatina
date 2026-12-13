@@ -538,7 +538,8 @@ namespace Salento.World
             for (int i = 0; i < mine.Count; i++)
             {
                 if (mine[i].go != null) AddBakedCollider(mine[i].go, mine[i].mesh);
-                if ((i & 31) == 31) yield return null;
+                // pochi per fotogramma: 7000 muri diventati solidi tutti insieme fermavano la fisica per 0,6 s (Lecce, 13/12/2026)
+                if (i % 150 == 149) yield return SalentoWorld.NextFrame;
             }
         }
 
