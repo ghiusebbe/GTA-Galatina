@@ -184,6 +184,10 @@ namespace Salento.World
                 }
                 // l'asfalto è steso sopra: bordo verticale di 5 cm dove finisce sulle chianche o sul cemento
                 props.Get(m).AddRibbon(pts, way.width, 0.056f, false, isTrack ? 0f : 0.05f);
+                // teste tonde dove la via tocca un'altra via: due strisce che si uniscono ad angolo lasciavano uno spicchio vuoto
+                foreach (var testa in new[] { pts[0], pts[pts.Count - 1] })
+                    if (nodi.TryGetValue(NodeKey(testa), out var vieAlNodo) && vieAlNodo.Count > 1)
+                        props.Get(m).AddDisc(testa, way.width * 0.5f, 0.056f);
                 // segnaletica sulle vie larghe fuori dal centro storico: mezzeria tratteggiata (4.5 m ogni 12),
                 // linee di bordo continue sulle vie di scorrimento; niente vernice dentro gli incroci
                 if (!isTrack && way.width >= 6.5f)
@@ -234,6 +238,14 @@ namespace Salento.World
                     bmin = Vector2.Min(bmin, q);
                     bmax = Vector2.Max(bmax, q);
                 }
+                // sagoma del DBT sopra un edificio già costruito (lo stesso palazzo due volte, da OSM e dal DBT): salta
+                if (b.kind == "dbt")
+                {
+                    bool doppione = false;
+                    foreach (var e in buildingPolys)
+                        if (c2.x >= e.min.x && c2.x <= e.max.x && c2.y >= e.min.y && c2.y <= e.max.y && PolygonUtil.Contains(e.poly, c2)) { doppione = true; break; }
+                    if (doppione) continue;
+                }
                 buildingPolys.Add((bmin, bmax, poly2));
                 bool replaced = false;
                 foreach (var spot in prefabSpots)
@@ -266,6 +278,14 @@ namespace Salento.World
                     h = floors * 3.5f + R() * 0.4f;
                 }
 
+                if (b.height > 0)
+                {
+                    // l'altezza vera (DBT) parte dal punto più basso del terreno; il palazzo è posato su quello più alto:
+                    // la differenza la fa il basamento, non altri piani
+                    float piuBasso = float.MaxValue;
+                    foreach (var p in pts) piuBasso = Mathf.Min(piuBasso, Rilievo.Quota(p.x, p.z));
+                    h = Mathf.Max(h - (Rilievo.QuotaCasa(pts) - piuBasso), 3.5f);
+                }
                 MeshBatcher.Ancora(Rilievo.QuotaCasa(pts));   // il palazzo resta rigido: piani e tetto orizzontali
                 Basamento(buildings.Get(mats.Tufo), pts);
                 if (isChurch || isIndustrial)
@@ -2068,23 +2088,30 @@ namespace Salento.World
                 float len = Vector3.Distance(a, b);
                 if (len < 0.05f) continue;
                 Vector3 dir = (b - a) / len;
-                // nelle curve si allunga un po' il pezzo per chiudere lo spicchio esterno
-                float extA = i > 0 ? BendExt(pts[i - 1], a, b, half + marc) : 0f;
-                float extB = i < pts.Count - 2 ? BendExt(a, b, pts[i + 2], half + marc) : 0f;
-                float from = -extA, to = len + extB;
-                // tratti liberi = [from, to] meno i buchi degli incroci
-                var cuts = s_cuts;
-                cuts.Clear();
-                foreach (var g in gaps)
-                    if (g.y - s0 > from && g.x - s0 < to) cuts.Add(new Vector2(g.x - s0, g.y - s0));
-                cuts.Sort((p, q) => p.x.CompareTo(q.x));
-                float t = from;
-                foreach (var c in cuts)
+                // nelle curve: sul lato esterno il pezzo si allunga un po' per chiudere lo spicchio; su quello interno si
+                // accorcia, altrimenti il marciapiede di un tratto finisce sulla carreggiata del tratto dopo
+                float extA = 0f, extB = 0f, rientroA = 0f, rientroB = 0f;
+                int esternoA = 0, esternoB = 0;
+                if (i > 0) Curva(pts[i - 1], a, b, half, marc, len, out extA, out rientroA, out esternoA);
+                if (i < pts.Count - 2) Curva(a, b, pts[i + 2], half, marc, len, out extB, out rientroB, out esternoB);
+                for (int lato = -1; lato <= 1; lato += 2)
                 {
-                    if (c.x > t) SidewalkBox(top, curb, a, dir, t, c.x, half, marc);
-                    t = Mathf.Max(t, c.y);
+                    float from = esternoA == 0 ? 0f : lato == esternoA ? -extA : rientroA;
+                    float to = len + (esternoB == 0 ? 0f : lato == esternoB ? extB : -rientroB);
+                    // tratti liberi = [from, to] meno i buchi degli incroci
+                    var cuts = s_cuts;
+                    cuts.Clear();
+                    foreach (var g in gaps)
+                        if (g.y - s0 > from && g.x - s0 < to) cuts.Add(new Vector2(g.x - s0, g.y - s0));
+                    cuts.Sort((p, q) => p.x.CompareTo(q.x));
+                    float t = from;
+                    foreach (var c in cuts)
+                    {
+                        if (c.x > t) SidewalkBox(top, curb, a, dir, t, c.x, half, marc, lato);
+                        t = Mathf.Max(t, c.y);
+                    }
+                    if (to > t) SidewalkBox(top, curb, a, dir, t, to, half, marc, lato);
                 }
-                if (to > t) SidewalkBox(top, curb, a, dir, t, to, half, marc);
                 s0 += len;
             }
         }
@@ -2099,13 +2126,29 @@ namespace Salento.World
             return Mathf.Min(r * Mathf.Tan(ang * 0.5f), 1.5f);
         }
 
-        static void SidewalkBox(MeshBuilder top, MeshBuilder curb, Vector3 a, Vector3 dir, float t0, float t1, float half, float marc)
+        /// <summary>Curva in p1: di quanto allungare il marciapiede sul lato esterno, di quanto accorciarlo su quello
+        /// interno (dove il filo strada incontra quello del tratto vicino) e qual è il lato esterno (+1 / -1 rispetto a
+        /// Cross(up, direzione); 0 = via dritta).</summary>
+        static void Curva(Vector3 p0, Vector3 p1, Vector3 p2, float half, float marc, float len, out float allunga, out float rientro, out int esterno)
+        {
+            allunga = BendExt(p0, p1, p2, half + marc);
+            rientro = 0f; esterno = 0;
+            Vector3 d0 = p1 - p0, d1 = p2 - p1; d0.y = d1.y = 0f;
+            if (d0.sqrMagnitude < 1e-4f || d1.sqrMagnitude < 1e-4f) return;
+            float giro = Vector3.Cross(d0.normalized, d1.normalized).y;
+            if (Mathf.Abs(giro) < 0.02f) return;
+            esterno = giro < 0f ? 1 : -1;
+            float ang = Vector3.Angle(d0, d1) * Mathf.Deg2Rad;
+            rientro = Mathf.Min(half * Mathf.Tan(ang * 0.5f), len * 0.5f);
+        }
+
+        static void SidewalkBox(MeshBuilder top, MeshBuilder curb, Vector3 a, Vector3 dir, float t0, float t1, float half, float marc, int lato)
         {
             if (t1 - t0 < 0.4f) return;
             Vector3 side = Vector3.Cross(Vector3.up, dir);
             Vector3 up = Vector3.up * AltMarc;
-            for (int sgn = -1; sgn <= 1; sgn += 2)
             {
+                int sgn = lato;
                 Vector3 n = side * sgn;
                 Vector3 i0 = a + dir * t0 + n * half, i1 = a + dir * t1 + n * half;           // filo strada
                 Vector3 o0 = i0 + n * marc, o1 = i1 + n * marc;                                // filo case
