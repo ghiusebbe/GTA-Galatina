@@ -6374,8 +6374,11 @@ kit.COLORS.update({
     "pce_intonaco": (0.74, 0.70, 0.62), "pce_base": (0.52, 0.49, 0.44), "pce_pietra": (0.70, 0.66, 0.57),
     "pce_bianco": (0.93, 0.92, 0.88), "pce_buio": (0.07, 0.06, 0.06), "pce_scuro": (0.30, 0.13, 0.10),
     "pce_legno": (0.36, 0.22, 0.13), "pce_ferro": (0.12, 0.12, 0.13), "pce_piazza": (0.80, 0.78, 0.72),
-    "pce_terrazzo": (0.62, 0.60, 0.55), "pce_azzurro": (0.25, 0.45, 0.62), "pce_tubo": (0.80, 0.79, 0.76)})
-kit.TILE.update({"pce_intonaco": 6.0, "pce_base": 4.0, "pce_pietra": 3.0, "pce_bianco": 5.0, "pce_piazza": 5.0, "pce_terrazzo": 6.0})
+    "pce_terrazzo": (0.62, 0.60, 0.55), "pce_panca": (0.16, 0.30, 0.62), "pce_luce": (0.95, 0.93, 0.85),
+    "pce_prato": (0.33, 0.45, 0.20), "pce_marmo": (0.90, 0.89, 0.85), "pce_roccia": (0.62, 0.56, 0.48), "pce_acqua": (0.30, 0.45, 0.50),
+    "pce_bronzo": (0.25, 0.50, 0.45), "pce_azzurro": (0.25, 0.45, 0.62), "pce_tubo": (0.80, 0.79, 0.76)})
+kit.TILE.update({"pce_intonaco": 6.0, "pce_base": 4.0, "pce_pietra": 3.0, "pce_bianco": 5.0, "pce_piazza": 5.0, "pce_terrazzo": 6.0, "pce_marmo": 4.0, "pce_roccia": 2.0,
+                 "pce_prato": 3.0})
 
 
 def portocesareo_torre():
@@ -6506,13 +6509,72 @@ def portocesareo_torre():
     for sg in (-1, 1):
         box(W, *sorted((sg * h, sg * (h + 0.35))), 0.0, 2.1, -0.15, 0.2)
 
-    # 4. Lastricato chiaro intorno, panchine e lampioni (arredi CC0); le palme le mette il gioco (campo "arredi")
-    _tappo(PZ, poly_offset(q(1.0), 9.0), [], 0.0, 0.04)
+    # 4. Lastricato chiaro intorno, panchine azzurre e lampioni moderni; le palme le mette il gioco (campo "arredi")
+    _tappo(PZ, [(-22.0, -20.0), (2.0, -40.0), (50.0, -16.0), (40.0, 22.0), (-8.0, 30.0), (-24.0, 4.0)], [], 0.0, 0.04)
     h = kit.set_frame(top[0], top[1])
-    for x in (-5.5, 5.5):
-        _arredo("painted_wooden_bench", 320, x, 0.04, 6.5)
-    for x in (-h - 3.0, h + 3.0):
-        _arredo("street_lamp_01", 340, x, 0.04, 7.5, 0.9)
+    FRP = list(kit.frame)
+
+    def panchina(x, d):                                # panchina di metallo azzurra (dalla foto)
+        AZ = "pce_panca"
+        for sg in (-1, 1):
+            tube(FE, (x + sg * 0.75, 0.04, d - 0.2), (x + sg * 0.75, 0.45, d - 0.2), 0.025, seg=4)
+            tube(FE, (x + sg * 0.75, 0.04, d + 0.2), (x + sg * 0.75, 0.45, d + 0.2), 0.025, seg=4)
+            tube(FE, (x + sg * 0.75, 0.45, d + 0.22), (x + sg * 0.75, 0.9, d + 0.3), 0.025, seg=4)
+            box(FE, *sorted((x + sg * 0.73, x + sg * 0.77)), 0.6, 0.63, d - 0.2, d + 0.24)          # bracciolo
+            tube(FE, (x + sg * 0.75, 0.45, d - 0.2), (x + sg * 0.75, 0.62, d - 0.2), 0.02, seg=4)
+        for g in range(5):                             # doghe del sedile e dello schienale
+            box(AZ, x - 0.85, x + 0.85, 0.45, 0.48, d - 0.22 + 0.09 * g, d - 0.15 + 0.09 * g)
+        for g in range(3):
+            box(AZ, x - 0.85, x + 0.85, 0.6 + 0.11 * g, 0.68 + 0.11 * g, d + 0.25 + 0.016 * g, d + 0.28 + 0.016 * g)
+
+    def lampione(x, d):                                # lampione moderno a due dischi sfalsati (dalla foto)
+        tube(FE, (x, 0.04, d), (x, 0.9, d), 0.1, 0.07, seg=8)
+        tube(FE, (x, 0.9, d), (x, 8.2, d), 0.07, 0.045, seg=8)
+        for zq, lq, sg in ((8.2, 0.7, 1), (6.9, 0.55, -1)):
+            tube(FE, (x, zq - 0.5, d), (x + sg * lq * 0.5, zq + 0.25, d), 0.03, seg=5)
+            tube(FE, (x + sg * lq * 0.5, zq + 0.25, d), (x + sg * lq, zq + 0.35, d), 0.03, seg=5)
+            lathe(FE, x + sg * lq, d, zq + 0.2, [(0.0, 0.1), (0.1, 0.34), (0.14, 0.36), (0.17, 0.3), (0.2, 0.05)], seg=10)
+            lathe("pce_luce", x + sg * lq, d, zq + 0.17, [(0.0, 0.05), (0.03, 0.26)], seg=10)
+
+    for x in (-6.0, 5.0):
+        panchina(x, 7.0)
+    lampione(-h - 4.5, 8.5)
+    lampione(h + 2.5, 9.5)
+    box("pce_prato", -h - 2.0, h - 1.0, 0.04, 0.07, 5.2, 9.2)            # aiuola a prato davanti alla torre (dalla foto)
+
+    # 5. Fontana con la scultura di bronzo a est della torre (dalla foto di scorcio: posizione e misure stimate)
+    cx, cy = kit.P(h + 14.0, 0.0, 6.0)[:2]
+    kit.frame[:] = [cx, cy] + FRP[2:]
+    MB, RC, AQ, BR = "pce_marmo", "pce_roccia", "pce_acqua", "pce_bronzo"
+    sol(True)
+    box(MB, 0.6, 7.5, 0.0, 1.05, -4.0, 1.5)             # ripiano grande
+    box(MB, -5.5, -1.0, 0.0, 0.45, -1.0, 2.0)          # ripiani bassi a sinistra
+    box(MB, -3.5, -1.0, 0.0, 0.95, -2.5, 0.5)
+    box(MB, -1.6, -0.4, 0.0, 1.3, -3.6, -2.4)
+    sol(False)
+    for g in range(3):                                 # gradini
+        box(MB, 3.6, 7.5, 0.0, 1.05 - 0.35 * (g + 1) + 0.0, 1.5 + 0.45 * g, 1.95 + 0.45 * g)
+    box(BU, 1.0, 2.4, 0.12, 0.8, 1.5, 1.52)            # griglia del vano tecnico
+    for g in range(6):
+        box(MB, 1.0, 2.4, 0.2 + 0.1 * g, 0.23 + 0.1 * g, 1.52, 1.54)
+    box(PT, 1.4, 7.3, 1.05, 1.5, -1.3, -0.85)          # muretto di pietra a opera incerta, con la copertina
+    box(MB, 1.35, 7.35, 1.5, 1.58, -1.38, -0.77)
+    box(AQ, -1.0, 0.6, 0.0, 0.22, -2.4, 1.0)           # vasca
+    box(MB, -1.0, 0.6, 0.0, 0.4, 1.0, 1.25)
+    rr = random.Random(73010)
+    for g in range(16):                                # scogliera con la cascata
+        px, pd, pz = rr.uniform(-1.2, 2.6), rr.uniform(-4.0, -2.2), rr.uniform(0.3, 1.5)
+        ball(RC, px, pz, pd, rr.uniform(0.5, 0.85), seg=5)
+    for g in range(7):
+        ball(RC, -0.8 + 0.55 * g, 1.75 + 0.1 * math.sin(g * 2.1), -3.1 + 0.2 * math.cos(g * 1.7), 0.5, seg=5)
+    prism(AQ, [(-0.7, 0.2), (0.4, 0.2), (0.25, 1.75), (-0.5, 1.75)], -2.45, -2.38)
+    # scultura: figura velata distesa (solo la sagoma del panneggio e del capo; non è una copia dell'opera)
+    zs = 2.05
+    lathe(BR, 1.2, -3.1, zs, [(0.0, 1.15), (0.12, 1.1), (0.3, 0.85), (0.45, 0.5), (0.52, 0.0)], 1.0, 14, 0.5, (9, 0.1, 0.5))
+    lathe(BR, 0.4, -3.1, zs, [(0.0, 0.9), (0.2, 0.85), (0.5, 0.62), (0.72, 0.36), (0.8, 0.0)], 1.0, 12, 0.55, (7, 0.1, 0.8))
+    lathe(BR, -0.2, -3.1, zs + 0.4, [(0.0, 0.42), (0.3, 0.4), (0.55, 0.3), (0.72, 0.24), (0.9, 0.2), (1.0, 0.1), (1.03, 0.0)], 1.0, 10, 0.8)
+    ball(BR, -0.2, zs + 1.2, -2.93, 0.14, seg=6)       # volto sotto il velo
+    tube(BR, (0.3, zs + 0.75, -2.8), (1.3, zs + 0.5, -2.7), 0.1, 0.07, seg=6)        # braccio sotto il panneggio
 
     ob = kit.build("portocesareo_torre")
     _collisioni_fine("portocesareo_torre_collisioni")
@@ -6520,7 +6582,8 @@ def portocesareo_torre():
     immagini = _pietre_texture("portocesareo_torre_", 1568, {
         "pce_intonaco": ("rumore", 256, 0.07, 0.02), "pce_base": ("rumore", 256, 0.09, 0.03),
         "pce_pietra": ("conci", 128, 4, 3, 0.06, 0.85, 0.08), "pce_bianco": ("rumore", 128, 0.02, 0.003),
-        "pce_piazza": ("conci", 256, 8, 4, 0.03, 0.9, 0.04), "pce_terrazzo": ("conci", 128, 6, 3, 0.03, 0.93, 0.07)})
+        "pce_piazza": ("conci", 256, 8, 4, 0.03, 0.9, 0.04), "pce_marmo": ("rumore", 128, 0.02, 0.002),
+        "pce_roccia": ("rumore", 128, 0.1, 0.04), "pce_prato": ("rumore", 128, 0.08, 0.03), "pce_terrazzo": ("conci", 128, 6, 3, 0.03, 0.93, 0.07)})
     for nome, img in immagini.items():
         m = ob.data.materials[ob.data.materials.find(nome)]
         nodo = m.node_tree.nodes.new("ShaderNodeTexImage")

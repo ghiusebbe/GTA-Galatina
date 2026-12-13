@@ -22,6 +22,11 @@ bianchi con il comignolo, cancello di legno, antenna sul terrazzo.
 - Numero delle caditoie: due per lato (tre verso il mare), contate su foto di scorcio.
 - Scala esterna e porta sul lato verso il mare: nella foto si vede solo un blocco al piede, la forma è plausibile.
 - Lati verso terra (non fotografati), casotto sul terrazzo, resti di merli, altezze e aperture dei corpi bassi.
-- Lastricato intorno: generico. Mancano la fontana con la scultura di bronzo e le cappelle vicine.
-- Palme: `palma_2` della libreria del gioco (campo `arredi` del luogo), posizioni plausibili. Panchine e lampioni:
-  Painted Wooden Bench e Street Lamp 01 di Poly Haven (CC0); quelli veri sono moderni.
+- Lastricato intorno: generico.
+- Fontana a est della torre (dalla foto 59B, di scorcio): ripiani e gradini di pietra bianca, muretto di pietra,
+  vasca, scogliera con la cascata, scultura di bronzo. Posizione e misure sono stimate; la scultura è solo la
+  sagoma di una figura velata distesa, non una copia dell'opera (di cui non conosco titolo né autore).
+- Panchine azzurre di metallo e lampioni moderni a due dischi: forma letta dalla foto 59A, fatti a mano.
+- Cappelle della Madonna del Perpetuo Soccorso e di Santa Cesarea, 50 m a nord: non fatte, perché non ho trovato
+  foto e non invento le facciate; al loro posto restano gli edifici generici del gioco.
+- Palme: `palma_2` della libreria del gioco (campo `arredi` del luogo), posizioni plausibili.
