@@ -132,6 +132,7 @@ namespace Salento.World
 
                 case "negozio":
                 {
+                    if (world.NegozioSuMonumento(p)) break;   // niente vetrina addosso a un monumento
                     // locale al piano terra di un edificio esistente: il punto è sulla facciata, rivolto alla strada
                     Color c;
                     if (string.IsNullOrEmpty(poi.color) || !ColorUtility.TryParseHtmlString(poi.color, out c))

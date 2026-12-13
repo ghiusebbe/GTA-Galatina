@@ -101,6 +101,29 @@ namespace Salento.World
             return has;
         }
 
+        List<Vector2> m_modelli;
+
+        /// <summary>Il locale cade su un monumento con modello 3D: dentro la sua area sgombra (l'edificio che lo
+        /// ospitava non c'è più) o a meno di 8 m dal suo punto. Lì la vetrina finirebbe attaccata al monumento.</summary>
+        public bool NegozioSuMonumento(Vector3 p)
+        {
+            if (m_modelli == null)
+            {
+                m_modelli = new List<Vector2>();
+                foreach (var poi in Data.pois)
+                    if (poi.landmark != "negozio" && HasLandmarkPrefab(poi.id))
+                    {
+                        var c = m_poiPositions[poi.id];
+                        m_modelli.Add(new Vector2(c.x, c.z));
+                    }
+            }
+            var p2 = new Vector2(p.x, p.z);
+            if (IsInsidePoiClearance(p2)) return true;
+            foreach (var c in m_modelli)
+                if ((c - p2).sqrMagnitude < 64f) return true;
+            return false;
+        }
+
         /// <summary>Limiti giocabili del mondo (terra + fascia di mare navigabile).</summary>
         public Bounds PlayableBounds { get; private set; }
 
