@@ -748,7 +748,7 @@ namespace Salento.World
                                     // l'intonaco della loggia (arcata, pareti, soffitto) è quello della casa: stessa texture e tinta
                                     var intonaco = corrente.Plain;
                                     System.Func<Material, Material> tinta = m => m.name == "prop_loggia_intonaco" ? intonaco : m;
-                                    lib.AddInstanced($"loggia_{loggia}_vano", pl, kitYaw, scalaL, 900f, true, tinta);
+                                    lib.AddInstanced($"loggia_{loggia}_vano", pl, kitYaw, scalaL, MeshBatcher.DistanzaDettagli, true, tinta);   // più in là la casa è un pezzo a tinta piatta
                                     lib.AddInstanced($"loggia_{loggia}", pl, kitYaw, scalaL, KitDistance, true, tinta);
                                 }
                                 if (corrente.Su != null && fascia < corrente.Su.Length)

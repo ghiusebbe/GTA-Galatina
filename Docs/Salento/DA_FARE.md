@@ -16,7 +16,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Fluidità**: nessuno scatto entrando in città (Lecce si carica in 11 s e pesa il doppio di Galatina); misurare col Profiler
   - Fatto il 13/12/2026, misurato nell'editor fermi al centro di Lecce: da 48 a 26 ms a fotogramma (da 21 a 38 al secondo), Galatina da 15 a 11 ms. Tolto il secondo passaggio di disegno per le ombre a cascata; balconi e persiane si disegnano solo entro 320 m.
   - Poi, stesso giorno: oltre 320 m ogni riquadro di paese diventa un pezzo unico a tinte piatte (`MeshBatcher.Lontano`), e le scritte delle insegne si disegnano solo da vicino. Pezzi visibili a Lecce da 3450 a 2140, ma il tempo scende poco: da 26 a 24 ms.
-  - Manca: gli arredi disegnati a copie (finestre, portali, logge, panchine) costano 9 ms su 24 a Lecce: 1500 gruppi per fotogramma, perché ogni tinta è un materiale a parte e la distanza si misura sul riquadro da 300 m e non sul pezzo. È la prossima leva. Poi: gli scatti mentre Lecce si carica (4 fotogrammi oltre 250 ms, uno da più di un secondo); misurare in una build vera e su telefono.
+  - Poi, stesso giorno: gli arredi a copie (finestre, portali, logge) si disegnano una volta per forma e non una per zona, in zone da 100 m. Lecce da 24 a 20 ms (50 fotogrammi al secondo), Galatina da 11 a 7 ms.
+  - Manca: gli scatti mentre Lecce si carica (4 fotogrammi oltre 250 ms, uno da più di un secondo); a Lecce restano 4400 disegni per fotogramma (auto in 15 pezzi l'una, 125 forme di finestra da 500 triangoli); misurare in una build vera e su telefono.
 - [ ] **Controller**: gamepad per guida, a piedi, menu e mappa
   - Scritto il 13/12/2026 (`Scripts/Core/Comandi.cs`, schema nel README), compila e il gioco parte. **Mai provato con un pad vero**: non ce n'era uno collegato.
   - Manca: selezione nei pannelli fatti col mouse (scommesse, negozi, diario), scelta diretta dell'arma, vibrazione, scritte a schermo che dicono ancora "premi F".
