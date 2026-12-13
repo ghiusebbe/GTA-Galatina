@@ -9,7 +9,8 @@ Genera la minimappa del gioco e la geometria delle strade extraurbane.
 
 Disegna: mare (più chiaro sotto costa) e costa (anche quella vera dei paesi di mare), il rilievo vero
 (tinte altimetriche, ombreggiatura e curve di livello da rilievo.bytes), strade statali/provinciali, vie, piazze,
-parchi ed edifici dei paesi importati da OpenStreetMap, nomi dei paesi e dei mari.
+parchi ed edifici dei paesi importati da OpenStreetMap, nomi dei mari. I nomi dei paesi li scrive il gioco
+(SalentoMinimap): qui compaiono solo nell'anteprima Docs/Salento/minimappa.png.
 
 Uso:  python3 Tools/genera_minimappa.py      (rilanciarlo dopo aver cambiato world.json o i paesi, e dopo
                                               genera_rilievo.py: la mappa mostra le quote di rilievo.bytes)
@@ -514,20 +515,37 @@ def main():
                 for i, riga in enumerate(nome.split("\n")):
                     larga = "  ".join(riga)
                     d.text((x - d.textlength(larga, font=f) / 2, y + i * f.size * 1.25), larga, font=f, fill=SCRITTE_MARE)
-            # nomi dei paesi: più grandi i paesi più grandi; se il posto sopra è occupato si prova sotto e ai lati
-            messi = []
-            for tid, t in sorted(towns.items(), key=lambda kv: -kv[1]["radius"]):
-                f = carattere("DejaVuSans-Bold.ttf", 34 + min(22, t["radius"] / 45))
-                x, y = px(*tc[tid])
-                nome = t["name"].upper()
-                tw, th, rr = d.textlength(nome, font=f), f.size * 1.15, t["radius"] * k
-                posti = [(x - tw / 2, y - rr - th - 8 * e), (x - tw / 2, y + rr + 8 * e),
-                         (x + rr + 10 * e, y - th / 2), (x - rr - 10 * e - tw, y - th / 2)]
-                libero = lambda p: all(p[0] + tw < a or p[0] > c or p[1] + th < b or p[1] > dd for a, b, c, dd in messi)
-                p = next((p for p in posti if libero(p)), posti[0])
-                messi.append((p[0] - 6 * e, p[1] - 4 * e, p[0] + tw + 6 * e, p[1] + th + 4 * e))
-                d.text(p, nome, font=f, fill=SCRITTE, stroke_width=max(2, int(5 * e)), stroke_fill=SCRITTE_ALONE)
 
+        return img
+
+    def scrivi_paesi(img, min_x, min_z, size):
+        """Nomi dei paesi, solo per l'anteprima in Docs: nel gioco li scrive SalentoMinimap sopra la mappa."""
+        N = img.width
+        k, e = N / size, N / 6144.0
+        d = ImageDraw.Draw(img)
+
+        def px(x, z):
+            return ((x - min_x) * k, (min_z + size - z) * k)
+
+        def carattere(nome, punti):
+            try:
+                return ImageFont.truetype(nome, max(8, int(punti * e)))
+            except OSError:
+                return ImageFont.load_default()
+
+        # nomi dei paesi: più grandi i paesi più grandi; se il posto sopra è occupato si prova sotto e ai lati
+        messi = []
+        for tid, t in sorted(towns.items(), key=lambda kv: -kv[1]["radius"]):
+            f = carattere("DejaVuSans-Bold.ttf", 34 + min(22, t["radius"] / 45))
+            x, y = px(*tc[tid])
+            nome = t["name"].upper()
+            tw, th, rr = d.textlength(nome, font=f), f.size * 1.15, t["radius"] * k
+            posti = [(x - tw / 2, y - rr - th - 8 * e), (x - tw / 2, y + rr + 8 * e),
+                     (x + rr + 10 * e, y - th / 2), (x - rr - 10 * e - tw, y - th / 2)]
+            libero = lambda p: all(p[0] + tw < a or p[0] > c or p[1] + th < b or p[1] > dd for a, b, c, dd in messi)
+            p = next((p for p in posti if libero(p)), posti[0])
+            messi.append((p[0] - 6 * e, p[1] - 4 * e, p[0] + tw + 6 * e, p[1] + th + 4 * e))
+            d.text(p, nome, font=f, fill=SCRITTE, stroke_width=max(2, int(5 * e)), stroke_fill=SCRITTE_ALONE)
         return img
 
     if anteprima is not None:       # solo immagini di prova, senza toccare i file del gioco
@@ -536,7 +554,8 @@ def main():
         mx, mz = min(xs) - 400, min(zs) - 400
         lato = max(max(xs) - min(xs), max(zs) - min(zs)) + 800
         intera = disegna(mx, mz, lato, TILES * TILE_PX, True)
-        intera.resize((2048, 2048), Image.LANCZOS).save(os.path.join(anteprima[0], "mappa_intera.png"))
+        intera.resize((2048, 2048), Image.LANCZOS).save(os.path.join(anteprima[0], "mappa_gioco.png"))        # come nel gioco
+        scrivi_paesi(intera, mx, mz, lato).resize((2048, 2048), Image.LANCZOS).save(os.path.join(anteprima[0], "mappa_intera.png"))
         cx, cz = tc["galatina"]
         px0, py0 = (cx - mx) / lato * intera.width, (mz + lato - cz) / lato * intera.height
         intera.crop((int(px0 - 900), int(py0 - 700), int(px0 + 900), int(py0 + 700))).save(
@@ -572,7 +591,7 @@ def main():
                "paesi": paesi,
                "note": "Riquadro r<riga>c<col>: riga 0 = nord. Generato da Tools/genera_minimappa.py"},
               open(os.path.join(OUT, "minimappa.json"), "w", encoding="utf-8"), indent=1)
-    img.resize((1024, 1024), Image.LANCZOS).save(os.path.join(HERE, "..", "Docs", "Salento", "minimappa.png"))
+    scrivi_paesi(img, min_x, min_z, size).resize((1024, 1024), Image.LANCZOS).save(os.path.join(HERE, "..", "Docs", "Salento", "minimappa.png"))
     print(f"minimappa {N}x{N} px ({size / N:.1f} m/px), {len(roads_out)} strade -> {OUT}")
 
 
