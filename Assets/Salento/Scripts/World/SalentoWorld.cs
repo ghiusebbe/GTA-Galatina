@@ -606,11 +606,14 @@ namespace Salento.World
             {
                 if (!HasLandmarkPrefab(poi.id) || !m_poiPositions.TryGetValue(poi.id, out var p)) continue;
                 var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.id);
-                bool trovato = false;
+                bool trovato = false, haLod = false;
                 var b = new Bounds();
-                foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>())
+                var pezzi = prefab.GetComponentsInChildren<MeshFilter>();
+                foreach (var mf in pezzi) haLod |= mf.name.EndsWith("_LOD0");
+                foreach (var mf in pezzi)
                 {
-                    if (!mf.name.EndsWith("_LOD0") || mf.sharedMesh == null) continue;
+                    // modelli esportati: il pezzo _LOD0; prefab fatti a mano (senza LOD): tutti i pezzi
+                    if (mf.sharedMesh == null || (haLod ? !mf.name.EndsWith("_LOD0") : mf.name.EndsWith("_collider"))) continue;
                     var mb = mf.sharedMesh.bounds;
                     var tr = prefab.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
                     for (int i = 0; i < 8; i++)
