@@ -1376,7 +1376,7 @@
     { "id": "otranto_castello",         "name": "Castello Aragonese",                    "town": "otranto",   "lat": 40.14446, "lon": 18.49235, "landmark": "castello", "clearRadius": 56 },
     { "id": "otranto_porto",            "name": "Porto di Otranto",                      "town": "otranto",   "lat": 40.14749, "lon": 18.49805, "landmark": "porto",    "clearRadius": 12 },
     { "id": "castro_grotta",            "name": "Approdo della Zinzulusa",               "lat": 40.01192, "lon": 18.43121, "landmark": "porto",    "clearRadius": 20 },
-    { "id": "castro_zinzulusa",         "name": "Grotta Zinzulusa",                      "lat": 40.01192, "lon": 18.43092, "landmark": "insegna",  "clearRadius": 0, "heading": 0 },
+    { "id": "castro_zinzulusa",         "name": "Grotta Zinzulusa",                      "lat": 40.01192, "lon": 18.43092, "landmark": "insegna",  "clearRadius": 42, "heading": 0 },
     { "id": "castro_castello",          "name": "Castello Aragonese",                    "town": "castro",    "lat": 40.005467, "lon": 18.426992, "landmark": "castello", "clearRadius": 0 },
     { "id": "castro_cattedrale",        "name": "Cattedrale dell'Annunziata",             "town": "castro",    "lat": 40.004703, "lon": 18.427786, "landmark": "chiesa",   "clearRadius": 0 },
     { "id": "castro_torrione",          "name": "Torre Capanne e mura",                  "town": "castro",    "lat": 40.004077, "lon": 18.428256, "landmark": "insegna",  "clearRadius": 0 },
