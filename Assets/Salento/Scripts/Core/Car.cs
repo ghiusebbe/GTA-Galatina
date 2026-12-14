@@ -250,9 +250,38 @@ namespace Salento.Core
         }
         void OnDestroy() => All.Remove(this);
 
+        bool m_dorme;          // auto vuota e ferma: ruote spente, il corpo rigido dorme
+        float m_fermaDa = -1f;
+
+        /// <summary>
+        /// Un'auto vuota e ferma smette di calcolare ruote e aiuti di guida: nei paesi ce ne sono una settantina e
+        /// i WheelCollider non lasciano mai dormire la fisica. Si sveglia da sola appena la tocca qualcosa o ci sale qualcuno.
+        /// </summary>
+        bool Dorme()
+        {
+            if (m_dorme)
+            {
+                if (Driver == null && !IsBurning && RigidBody.IsSleeping()) return true;
+                m_dorme = false;
+                m_fermaDa = -1f;
+                foreach (var w in m_wheels) if (w != null) w.enabled = true;
+                RigidBody.WakeUp();
+                return false;
+            }
+            bool ferma = Driver == null && !IsBurning && RigidBody.linearVelocity.sqrMagnitude < 0.01f
+                && RigidBody.angularVelocity.sqrMagnitude < 0.01f && (m_damageSmoke == null || !m_damageSmoke.gameObject.activeSelf);
+            if (!ferma) { m_fermaDa = -1f; return false; }
+            if (m_fermaDa < 0f) m_fermaDa = Time.time;
+            if (Time.time - m_fermaDa < 1.5f) return false;
+            foreach (var w in m_wheels) if (w != null) w.enabled = false;
+            RigidBody.Sleep();   // dopo aver spento le ruote: senza, il corpo cadrebbe sul telaio
+            m_dorme = true;
+            return true;
+        }
+
         void FixedUpdate()
         {
-            if (m_wheels[0] == null) return;
+            if (m_wheels[0] == null || Dorme()) return;
             float dt = Time.fixedDeltaTime;
             bool dead = IsWrecked || Driver == null;
             float acc = dead ? 0f : Mathf.Clamp(accelerator, -1f, 1f);
