@@ -103,9 +103,9 @@ namespace Salento.Missions
             bool mapOpen = SalentoMinimap.Instance != null && SalentoMinimap.Instance.IsBigMapOpen;
 
             if (ped != null && ped.IsDead) m_journal = false;
-            if (!actOpen && !mapOpen && (ped == null || !ped.IsDead) && Salento.Core.Comandi.Giu(journalKey))
+            if (!actOpen && !mapOpen && (ped == null || !ped.IsDead) && Comandi.Giu(journalKey))
                 m_journal = !m_journal;
-            if (m_journal && Salento.Core.Comandi.Giu(KeyCode.Escape))
+            if (m_journal && Comandi.Giu(KeyCode.Escape))
                 m_journal = false;
 
             PlayerController.UiOpen = m_journal || actOpen || mapOpen;
@@ -377,12 +377,12 @@ namespace Salento.Missions
                 {
                     string cname = VehicleCatalog.GetName(nearCar.Model) ?? "veicolo";
                     Shadow(new Rect(W / 2f - 190, promptY, 380, 28),
-                        $"<color=#ffd24d><b>[F]</b></color> Sali su {cname}", m_objective);
+                        $"<color=#ffd24d><b>[{Comandi.Nome(KeyCode.F)}]</b></color> Sali su {cname}", m_objective);
                 }
                 else if (nearBoat != null)
                 {
                     Shadow(new Rect(W / 2f - 190, promptY, 380, 28),
-                        $"<color=#7fd4ff><b>[F]</b></color> Sali su {nearBoat.DisplayName}", m_objective);
+                        $"<color=#7fd4ff><b>[{Comandi.Nome(KeyCode.F)}]</b></color> Sali su {nearBoat.DisplayName}", m_objective);
                 }
             }
 
@@ -407,7 +407,7 @@ namespace Salento.Missions
             {
                 var m = mm.NearbyAvailableMission;
                 Shadow(new Rect(W * 0.2f, H * 0.62f, W * 0.6f, 60),
-                    $"<b>{m.giver}</b> — «{m.title}»\nPremi <b>{mm.startMissionKey}</b> per iniziare", m_objective);
+                    $"<b>{m.giver}</b> — «{m.title}»\nPremi <b>{Comandi.Nome(mm.startMissionKey)}</b> per iniziare", m_objective);
             }
 
             // Sottotitoli
@@ -428,7 +428,7 @@ namespace Salento.Missions
                 DrawCrosshair(W * 0.5f, H * 0.5f, true);
             if (me != null && !me.IsInVehicle && !me.IsInBoat && !me.IsSwimming && !me.IsDead && !PlayerController.UiOpen)
             {
-                bool aiming = Salento.Core.Comandi.Mira && Weapons.IsFirearm(me.Weapon);
+                bool aiming = Comandi.Mira && Weapons.IsFirearm(me.Weapon);
                 if (aiming || Weapons.IsFirearm(me.Weapon))
                     DrawCrosshair(W * 0.5f, H * 0.5f, aiming);
 
@@ -442,13 +442,18 @@ namespace Salento.Missions
             if (m_journal) DrawJournal(mm, W, H);
             else if (!PlayerController.UiOpen)
             {
+                string T(KeyCode k) => "[" + Comandi.Nome(k) + "]";
+                string fine = $"{T(journalKey)} Diario · {T(KeyCode.Tab)} Mappa";
+                string corri = T(KeyCode.LeftShift);
                 string bar = me != null && me.IsInBoat
-                    ? $"[WASD] Naviga · [F] Sbarca · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
+                    ? $"{T(KeyCode.W)} Naviga · {T(KeyCode.F)} Sbarca · {T(KeyCode.R)} Radio · {fine}"
                     : me != null && me.IsSwimming
-                    ? $"[WASD/Shift] Nuota · [F] Sali in barca · [{journalKey}] Diario · [Tab] Mappa"
+                    ? $"{T(KeyCode.W)} Nuota · {corri} Veloce · {T(KeyCode.F)} Sali in barca · {fine}"
                     : me != null && me.IsInVehicle
-                    ? $"[WASD] Guida · [Spazio] Derapa · [V] Camera · [C] Retro · [H] Clacson · [F] Scendi · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
-                    : $"[WASD/Shift] Muovi · [Click sx] Spara/Pugno · [Click dx] Mira · [C] Accovaccia · [Q/1-6] Arma · [F] Auto/Barca · [Y] Missione · [E] Attività · [{journalKey}] Diario · [Tab] Mappa";
+                    ? (Comandi.UsaPad ? $"{T(KeyCode.Mouse0)} Gas · {T(KeyCode.Mouse1)} Freno" : $"{T(KeyCode.W)} Guida")
+                      + $" · {T(KeyCode.Space)} Derapa · {T(KeyCode.V)} Camera · {T(KeyCode.C)} Retro · {T(KeyCode.H)} Clacson · {T(KeyCode.F)} Scendi · {T(KeyCode.R)} Radio · {fine}"
+                    : $"{T(KeyCode.W)} Muovi · {corri} Corri · {T(KeyCode.Mouse0)} Spara/Pugno · {T(KeyCode.Mouse1)} Mira · {T(KeyCode.C)} Accovaccia · {T(KeyCode.Q)} Arma · {T(KeyCode.F)} Auto/Barca · {T(KeyCode.Y)} Missione"
+                      + (Comandi.UsaPad ? "/Attività" : $" · {T(KeyCode.E)} Attività") + $" · {fine}";
                 GUI.Label(new Rect(10, H - 26, W - 20, 24), bar, m_barStyle);
             }
         }
@@ -673,7 +678,7 @@ namespace Salento.Missions
                 }
 
                 GUILayout.Space(10);
-                GUILayout.Label("<b>Attività libere</b> <color=#d8a6ff>(colonne viola · premi E)</color>", m_small);
+                GUILayout.Label($"<b>Attività libere</b> <color=#d8a6ff>(colonne viola · premi {Comandi.Nome(KeyCode.E)})</color>", m_small);
                 if (acts != null)
                 {
                     foreach (var spot in acts.Spots)

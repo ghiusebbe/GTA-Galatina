@@ -284,11 +284,11 @@ namespace Salento.Missions
             {
                 if (InApe(me) && mm.ActiveMission == null && !PlayerController.UiOpen)
                     Ombra(new Rect(W / 2f - 260, H - 156, 520, 28),
-                        $"<color=#ffd24d><b>[{jobKey}]</b></color> Consegne di pasticciotti" +
+                        $"<color=#ffd24d><b>[{Salento.Core.Comandi.Nome(jobKey)}]</b></color> Consegne di pasticciotti" +
                         (mm.Save.jobBestApe > 0 ? $"  <color=#bbbbbb>(record: {mm.Save.jobBestApe})</color>" : ""), m_style);
                 else if (InAuto(me) && mm.ActiveMission == null && !PlayerController.UiOpen && Mathf.Abs(me.CurrentVehicle.Speed) < 2f)
                     Ombra(new Rect(W / 2f - 260, H - 156, 520, 28),
-                        $"<color=#ffd24d><b>[{jobKey}]</b></color> Corsa a tempo tra i paesi" +
+                        $"<color=#ffd24d><b>[{Salento.Core.Comandi.Nome(jobKey)}]</b></color> Corsa a tempo tra i paesi" +
                         (mm.Save.jobBestGara > 0 ? $"  <color=#bbbbbb>(record: {mm.Save.jobBestGara} tappe)</color>" : ""), m_style);
             }
             else

@@ -92,6 +92,68 @@ namespace Salento.Core
         /// <summary>Si sta giocando col pad (toccato negli ultimi secondi): la mira viene aiutata di più che col mouse.</summary>
         public static bool PadRecente => Time.unscaledTime - s_ultimoPad < 4f;
 
+        static bool s_usaPad;
+        static int s_framePad = -1;
+        static readonly KeyCode[] s_tastiComuni = { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D, KeyCode.UpArrow, KeyCode.DownArrow,
+            KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.Space, KeyCode.LeftShift, KeyCode.F, KeyCode.E, KeyCode.Y, KeyCode.Tab, KeyCode.Q, KeyCode.C };
+
+        /// <summary>L'ultimo comando è arrivato dal pad (resta vero finché non si tocca tastiera o mouse): decide che tasti scrivere a schermo.</summary>
+        public static bool UsaPad
+        {
+            get
+            {
+                if (s_framePad == Time.frameCount) return s_usaPad;
+                s_framePad = Time.frameCount;
+                bool tastiera = Input.GetMouseButton(0) || Input.GetMouseButton(1);
+                for (int i = 0; i < s_tastiComuni.Length && !tastiera; i++) tastiera = Input.GetKey(s_tastiComuni[i]);
+                if (tastiera) return s_usaPad = false;
+                bool pad = PadInUso || Input.GetAxisRaw("Horizontal") != 0f || Input.GetAxisRaw("Vertical") != 0f;
+                // fino al 12: sui pad PS4 il 13 è il touchpad, che su certi modelli risulta sempre premuto
+                for (var k = KeyCode.JoystickButton0; k <= KeyCode.JoystickButton12 && !pad; k++) pad = Input.GetKey(k);
+                if (pad) s_usaPad = true;
+                return s_usaPad;
+            }
+        }
+
+        /// <summary>Come si chiama il comando sul dispositivo in uso: "F" sulla tastiera, "Y" o "Triangolo" sul pad.
+        /// Per muoversi si chiede W, per sparare e mirare Mouse0 e Mouse1.</summary>
+        public static string Nome(KeyCode tasto)
+        {
+            if (!UsaPad)
+                switch (tasto)
+                {
+                    case KeyCode.W: return "WASD";
+                    case KeyCode.Mouse0: return "Click sx";
+                    case KeyCode.Mouse1: return "Click dx";
+                    case KeyCode.Space: return "Spazio";
+                    case KeyCode.LeftShift: return "Shift";
+                    default: return tasto.ToString();
+                }
+            bool ps = PlayStation;
+            switch (tasto)
+            {
+                case KeyCode.W: return "Levetta sx";
+                case KeyCode.Mouse0: return ps ? "R2" : "RT";
+                case KeyCode.Mouse1: return ps ? "L2" : "LT";
+                case KeyCode.Y: case KeyCode.E: case KeyCode.L: return "Croce su";
+                case KeyCode.H: return "Croce giù";
+                case KeyCode.R: return "Croce destra";
+            }
+            switch (PulsanteXbox(tasto))
+            {
+                case KeyCode.JoystickButton0: return ps ? "X" : "A";
+                case KeyCode.JoystickButton1: return ps ? "Cerchio" : "B";
+                case KeyCode.JoystickButton2: return ps ? "Quadrato" : "X";
+                case KeyCode.JoystickButton3: return ps ? "Triangolo" : "Y";
+                case KeyCode.JoystickButton4: return ps ? "L1" : "LB";
+                case KeyCode.JoystickButton5: return ps ? "R1" : "RB";
+                case KeyCode.JoystickButton6: return ps ? "Share" : "Back";
+                case KeyCode.JoystickButton7: return ps ? "Options" : "Start";
+                case KeyCode.JoystickButton9: return ps ? "R3" : "Levetta dx premuta";
+                default: return tasto.ToString();
+            }
+        }
+
         static void Croce()
         {
             if (s_frame == Time.frameCount) return;

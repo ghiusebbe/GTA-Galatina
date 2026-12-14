@@ -729,7 +729,7 @@ namespace Salento.Missions
                         : "Ripara o noleggia un mezzo — al volante: vernice, pezzi, motore"
                 };
                 DrawShadow(new Rect(W * 0.2f, H * 0.62f, W * 0.6f, 68),
-                    $"<color=#d8a6ff><b>{NearbySpot.title}</b></color> — {sub}\nPremi <b>{interactKey}</b> per entrare", m_center);
+                    $"<color=#d8a6ff><b>{NearbySpot.title}</b></color> — {sub}\nPremi <b>{Salento.Core.Comandi.Nome(interactKey)}</b> per entrare", m_center);
             }
 
             if (m_activeBounty >= 0 && !IsOpen && mm.ActiveMission == null)
@@ -1336,7 +1336,7 @@ namespace Salento.Missions
             m_garageScroll = GUILayout.BeginScrollView(m_garageScroll, GUILayout.ExpandHeight(true));
             GUILayout.Label("Ripara il mezzo qui davanti o noleggiane uno salentino (esce già con le tue elaborazioni).\n"
                 + "<color=#ffd24d>Per verniciare, montare pezzi ed elaborare il motore: torna qui al volante e premi "
-                + interactKey + ".</color>", m_small);
+                + Salento.Core.Comandi.Nome(interactKey) + ".</color>", m_small);
             GUILayout.Space(6);
 
             GUILayout.BeginHorizontal();
@@ -1532,7 +1532,7 @@ namespace Salento.Missions
                     if (save.carWheelIdx >= 0 && save.carWheelIdx < s_wheelPaints.Length)
                         car.PaintWheels(s_wheelPaints[save.carWheelIdx].color);
                     if (MissionManager.Instance != null)
-                        MissionManager.Instance.ShowBigMessage(name.ToUpperInvariant(), "Pronta qui fuori! Premi F per salire");
+                        MissionManager.Instance.ShowBigMessage(name.ToUpperInvariant(), $"Pronta qui fuori! Premi {Salento.Core.Comandi.Nome(KeyCode.F)} per salire");
                     ClosePanel();
                 }
             }
