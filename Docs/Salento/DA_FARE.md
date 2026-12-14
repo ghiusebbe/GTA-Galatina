@@ -33,7 +33,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Controller**: gamepad per guida, a piedi, menu e mappa
   - Scritto il 13/12/2026 (`Scripts/Core/Comandi.cs`, schema nel README), compila e il gioco parte.
   - Provato dall'utente il 14/12/2026 con un pad tipo PS4: i comandi funzionano tutti. Prima la visuale girava da sola, perché assi e pulsanti PlayStation sono in un altro ordine: ora il tipo di pad si riconosce dal nome. Un pad Xbox vero resta da provare.
-  - Manca: selezione nei pannelli fatti col mouse (scommesse, negozi, diario), scelta diretta dell'arma, vibrazione. Le scritte delle missioni ("premi {E}") si adattano al pad dal 14/12/2026 (`Comandi.Testo`); da guardare se ne restano nei dialoghi.
+  - Scritto il 14/12/2026, da provare: i pannelli (sala slot, bar e briscola, armi, officina a piedi, bacheca, diario) si usano col pad (`Missions/PadMenu.cs`): pulsante giallo, croce o levetta per spostarsi, A/croce per premere, B/cerchio per uscire.
+  - Manca: scelta diretta dell'arma, vibrazione. Le scritte delle missioni ("premi {E}") si adattano al pad dal 14/12/2026 (`Comandi.Testo`); da guardare se ne restano nei dialoghi.
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 
 ## 2. Cose da fare

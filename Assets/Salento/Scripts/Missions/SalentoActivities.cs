@@ -749,6 +749,7 @@ namespace Salento.Missions
             GUI.Box(rect, "");
             GUI.Box(rect, "");
 
+            PadMenu.Inizio(m_missionBetMode ? (object)"scommessa_missione" : m_openSpot);
             GUILayout.BeginArea(new Rect(rect.x + 18, rect.y + 14, rect.width - 36, rect.height - 28));
             if (m_missionBetMode || (m_openSpot != null && m_openSpot.type == ActivityType.Betting))
                 DrawBettingUI(mm.Save);
@@ -773,7 +774,7 @@ namespace Salento.Missions
             GUILayout.FlexibleSpace();
             if (m_missionBetMode)
             {
-                if (m_missionBetDone && !m_simRunning && GUILayout.Button("Continua missione →", m_button, GUILayout.Width(210), GUILayout.Height(34)))
+                if (m_missionBetDone && !m_simRunning && PadMenu.Pulsante("Continua missione →", m_button, GUILayout.Width(210), GUILayout.Height(34)))
                 {
                     var cb = m_missionBetCallback;
                     bool won = m_simWon;
@@ -783,12 +784,13 @@ namespace Salento.Missions
                     cb?.Invoke(won, pay);
                 }
             }
-            else if (!m_simRunning && GUILayout.Button("Esci [Esc]", m_button, GUILayout.Width(130), GUILayout.Height(32)))
+            else if (!m_simRunning && PadMenu.Pulsante("Esci [Esc]", m_button, GUILayout.Width(130), GUILayout.Height(32)))
             {
                 ClosePanel();
             }
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
+            PadMenu.Fine();
         }
 
         // ---- UI Sala Slot & Virtualini ----
@@ -846,7 +848,7 @@ namespace Salento.Missions
             DrawStakeRow();
             GUILayout.Space(8);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Prossimi virtualini", m_button, GUILayout.Width(175), GUILayout.Height(34)))
+            if (PadMenu.Pulsante("Prossimi virtualini", m_button, GUILayout.Width(175), GUILayout.Height(34)))
             {
                 ResetBetSim();
                 RollVirtualBoard();
@@ -858,7 +860,7 @@ namespace Salento.Missions
                 0 => sel.odd1, 1 => sel.oddX, 2 => sel.odd2, 3 => sel.oddOver, _ => sel.oddGoal
             };
             int pot = Mathf.RoundToInt(m_stake * odd);
-            if (GUILayout.Button($"Gioca virtualino € {m_stake} (vinci € {pot})", m_button, GUILayout.Width(340), GUILayout.Height(34)))
+            if (PadMenu.Pulsante($"Gioca virtualino € {m_stake} (vinci € {pot})", m_button, GUILayout.Width(340), GUILayout.Height(34)))
                 StartVirtualFootball();
             GUILayout.EndHorizontal();
             GUI.enabled = true;
@@ -877,7 +879,7 @@ namespace Salento.Missions
         {
             bool active = m_selectedMatch == matchIdx && m_selectedPick == pick;
             string txt = active ? $"<color=#ffd24d>[{label}]</color>" : label;
-            if (GUILayout.Button(txt, m_button, GUILayout.Height(28)))
+            if (PadMenu.Pulsante(txt, m_button, GUILayout.Height(28)))
             {
                 m_selectedMatch = matchIdx;
                 m_selectedPick = pick;
@@ -901,7 +903,7 @@ namespace Salento.Missions
             GUI.enabled = !m_simRunning;
             DrawStakeRow();
             GUILayout.Space(10);
-            if (GUILayout.Button($"GIRA LA SLOT (€ {m_stake})", m_button, GUILayout.Height(40)))
+            if (PadMenu.Pulsante($"GIRA LA SLOT (€ {m_stake})", m_button, GUILayout.Height(40)))
                 StartSlotSpin();
             GUI.enabled = true;
         }
@@ -916,7 +918,7 @@ namespace Salento.Missions
                 GUILayout.BeginHorizontal();
                 bool sel = i == m_selectedRacer;
                 string btn = sel ? $"<color=#ffd24d>▶ {s_racers[i]} ({s_racerOdds[i]:0.0}x)</color>" : $"{s_racers[i]} ({s_racerOdds[i]:0.0}x)";
-                if (GUILayout.Button(btn, m_button, GUILayout.Width(280), GUILayout.Height(28)))
+                if (PadMenu.Pulsante(btn, m_button, GUILayout.Width(280), GUILayout.Height(28)))
                     m_selectedRacer = i;
 
                 int blocks = Mathf.RoundToInt(m_racerPos[i] * 22f);
@@ -928,7 +930,7 @@ namespace Salento.Missions
             DrawStakeRow();
             GUILayout.Space(8);
             int pot = Mathf.RoundToInt(m_stake * s_racerOdds[m_selectedRacer]);
-            if (GUILayout.Button($"Punta € {m_stake} su {s_racers[m_selectedRacer]} (vinci € {pot})", m_button, GUILayout.Height(36)))
+            if (PadMenu.Pulsante($"Punta € {m_stake} su {s_racers[m_selectedRacer]} (vinci € {pot})", m_button, GUILayout.Height(36)))
                 StartApetteBet();
             GUI.enabled = true;
         }
@@ -942,7 +944,7 @@ namespace Salento.Missions
                 int v = s_stakes[i];
                 if (m_missionBetMode && v < m_missionMinStake) continue;
                 string txt = m_stake == v ? $"<color=#ffd24d>[€{v}]</color>" : $"€{v}";
-                if (GUILayout.Button(txt, m_button, GUILayout.Height(28))) m_stake = v;
+                if (PadMenu.Pulsante(txt, m_button, GUILayout.Height(28))) m_stake = v;
             }
             GUILayout.EndHorizontal();
         }
@@ -1182,11 +1184,11 @@ namespace Salento.Missions
                 {
                     int v = s_briscolaStakes[i];
                     string lbl = m_briscolaStake == v ? $"<color=#ffd24d>[€{v}]</color>" : $"€{v}";
-                    if (GUILayout.Button(lbl, m_button, GUILayout.Height(28))) m_briscolaStake = v;
+                    if (PadMenu.Pulsante(lbl, m_button, GUILayout.Height(28))) m_briscolaStake = v;
                 }
                 GUILayout.EndHorizontal();
                 GUILayout.Space(10);
-                if (GUILayout.Button($"Siediti e dai le carte (€ {m_briscolaStake} → vinci € {m_briscolaStake * 2})", m_button, GUILayout.Height(40)))
+                if (PadMenu.Pulsante($"Siediti e dai le carte (€ {m_briscolaStake} → vinci € {m_briscolaStake * 2})", m_button, GUILayout.Height(40)))
                     StartBriscola(save);
                 return;
             }
@@ -1207,7 +1209,7 @@ namespace Salento.Missions
             GUILayout.BeginHorizontal();
             for (int i = 0; i < m_playerHand.Count; i++)
             {
-                if (GUILayout.Button($"\n{CardLabel(m_playerHand[i])}\n", m_button, GUILayout.Height(64)))
+                if (PadMenu.Pulsante($"\n{CardLabel(m_playerHand[i])}\n", m_button, GUILayout.Height(64)))
                 {
                     PlayBriscolaCard(save, i);
                     break;
@@ -1227,7 +1229,7 @@ namespace Salento.Missions
             bool fullHp = ped != null && ped.Health >= ped.MaxHealth - 0.5f;
             bool blocked = fullHp && !caffeine && !pasticciotto;
             GUI.enabled = !blocked;
-            if (GUILayout.Button(blocked ? "Vita piena" : $"€ {cost}", m_button, GUILayout.Width(96), GUILayout.Height(30)))
+            if (PadMenu.Pulsante(blocked ? "Vita piena" : $"€ {cost}", m_button, GUILayout.Width(96), GUILayout.Height(30)))
             {
                 if (!save.TrySpend(cost))
                 {
@@ -1276,7 +1278,7 @@ namespace Salento.Missions
             bool fullArmor = hasArmor && ped != null && ped.Health >= 149.5f;
             GUILayout.Label("<b>Giubbotto rinforzato</b> — <color=#cccccc>Porta la Vita massima a 150 e ti cura al massimo</color>", m_label);
             GUI.enabled = !fullArmor;
-            if (GUILayout.Button(fullArmor ? "Integro (150)" : (hasArmor ? "Ricarica € 100" : "€ 300"), m_button, GUILayout.Width(145), GUILayout.Height(30)))
+            if (PadMenu.Pulsante(fullArmor ? "Integro (150)" : (hasArmor ? "Ricarica € 100" : "€ 300"), m_button, GUILayout.Width(145), GUILayout.Height(30)))
             {
                 int price = hasArmor ? 100 : 300;
                 if (!save.TrySpend(price))
@@ -1302,7 +1304,7 @@ namespace Salento.Missions
             GUILayout.BeginHorizontal();
             GUILayout.Label($"<b>{name}</b> — <color=#cccccc>{desc}</color>", m_label);
             string btn = equipped ? "<color=#7CFC00>Equipaggiata</color>" : owned ? "Equipaggia" : $"Compra € {cost}";
-            if (GUILayout.Button(btn, m_button, GUILayout.Width(145), GUILayout.Height(28)) && !equipped)
+            if (PadMenu.Pulsante(btn, m_button, GUILayout.Width(145), GUILayout.Height(28)) && !equipped)
             {
                 bool ok = true;
                 if (!owned)
@@ -1345,7 +1347,7 @@ namespace Salento.Missions
                 : "<b>Ripara veicolo vicino</b> — <color=#aaaaaa>Porta un'auto qui davanti</color>";
             GUILayout.Label(carInfo, m_label);
             GUI.enabled = nearest != null && nearest.Health < nearest.MaxHealth - 5f;
-            if (GUILayout.Button("Ripara € 40", m_button, GUILayout.Width(135), GUILayout.Height(30)))
+            if (PadMenu.Pulsante("Ripara € 40", m_button, GUILayout.Width(135), GUILayout.Height(30)))
             {
                 if (!save.TrySpend(40)) { SetStatus("Servono € 40!"); }
                 else { nearest.Repair(); SetStatus("Come nuova! Don Mimmo ha fatto il miracolo."); }
@@ -1384,7 +1386,7 @@ namespace Salento.Missions
                 var cur = s_bounties[m_activeBounty];
                 GUILayout.Box($"<b>TAGLIA IN CORSO:</b> {cur.title}\n{cur.desc}\nBersagli rimasti: <b>{CountAliveBountyTargets()}</b> · Ricompensa: <color=#7CFC00><b>€ {cur.reward}</b></color>", m_center, GUILayout.Height(84));
                 GUILayout.Space(10);
-                if (GUILayout.Button("Abbandona taglia attiva", m_button, GUILayout.Height(34)))
+                if (PadMenu.Pulsante("Abbandona taglia attiva", m_button, GUILayout.Height(34)))
                 {
                     ClearBounty();
                     SetStatus("Taglia annullata.");
@@ -1397,7 +1399,7 @@ namespace Salento.Missions
                 var b = s_bounties[i];
                 GUILayout.BeginHorizontal();
                 GUILayout.Label($"<b>{b.title}</b> ({b.count} bersagli)\n<color=#cccccc>{b.desc}</color>", m_label);
-                if (GUILayout.Button($"Accetta\n+ € {b.reward}", m_button, GUILayout.Width(120), GUILayout.Height(46)))
+                if (PadMenu.Pulsante($"Accetta\n+ € {b.reward}", m_button, GUILayout.Width(120), GUILayout.Height(46)))
                 {
                     StartBounty(i);
                     ClosePanel();
@@ -1514,7 +1516,7 @@ namespace Salento.Missions
         {
             GUILayout.BeginHorizontal();
             GUILayout.Label($"<b>{name}</b> — <color=#cccccc>{desc}</color>", m_label);
-            if (GUILayout.Button($"€ {cost}", m_button, GUILayout.Width(110), GUILayout.Height(26)))
+            if (PadMenu.Pulsante($"€ {cost}", m_button, GUILayout.Width(110), GUILayout.Height(26)))
             {
                 if (!save.TrySpend(cost))
                 {
@@ -1556,7 +1558,7 @@ namespace Salento.Missions
         }
 
         bool TabButton(string text, bool active) =>
-            GUILayout.Button(active ? $"<color=#ffd24d>[ {text} ]</color>" : text, m_button, GUILayout.Height(30));
+            PadMenu.Pulsante(active ? $"<color=#ffd24d>[ {text} ]</color>" : text, m_button, GUILayout.Height(30));
 
         static void DrawShadow(Rect r, string text, GUIStyle style)
         {

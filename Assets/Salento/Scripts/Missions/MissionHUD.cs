@@ -593,11 +593,12 @@ namespace Salento.Missions
             var r = new Rect(W * 0.18f, H * 0.10f, W * 0.64f, H * 0.78f);
             GUI.Box(r, "");
             GUI.Box(r, "");
+            PadMenu.Inizio("diario");
             GUILayout.BeginArea(new Rect(r.x + 16, r.y + 12, r.width - 32, r.height - 24));
             GUILayout.Label("<b>Diario — Storie della Terra d'Otranto</b>", m_objective);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(m_journalTab == 0 ? "▶ Storia & Missioni" : "Storia & Missioni", GUILayout.Height(28))) m_journalTab = 0;
-            if (GUILayout.Button(m_journalTab == 1 ? "▶ Attività & Statistiche" : "Attività & Statistiche", GUILayout.Height(28))) m_journalTab = 1;
+            if (PadMenu.Pulsante(m_journalTab == 0 ? "▶ Storia & Missioni" : "Storia & Missioni", GUILayout.Height(28))) m_journalTab = 0;
+            if (PadMenu.Pulsante(m_journalTab == 1 ? "▶ Attività & Statistiche" : "Attività & Statistiche", GUILayout.Height(28))) m_journalTab = 1;
             GUILayout.EndHorizontal();
             GUILayout.Space(6);
 
@@ -647,7 +648,7 @@ namespace Salento.Missions
                 foreach (var (oid, olabel) in Looks.UccioOutfits)
                 {
                     bool active = curOutfit == oid;
-                    if (GUILayout.Button(active ? $"▶ {olabel}" : olabel, GUILayout.Height(26)))
+                    if (PadMenu.Pulsante(active ? $"▶ {olabel}" : olabel, GUILayout.Height(26)))
                     {
                         if (Looks.SetPlayerOutfit(oid))
                         {
@@ -701,15 +702,16 @@ namespace Salento.Missions
             }
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
-            if (mm.ActiveMission != null && GUILayout.Button("Abbandona missione", GUILayout.Width(200)))
+            if (mm.ActiveMission != null && PadMenu.Pulsante("Abbandona missione", GUILayout.Width(200)))
             {
                 mm.AbortMission();
                 m_journal = false;
             }
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button("Chiudi", GUILayout.Width(120))) m_journal = false;
+            if (PadMenu.Pulsante("Chiudi", GUILayout.Width(120))) m_journal = false;
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
+            PadMenu.Fine();
         }
     }
 }

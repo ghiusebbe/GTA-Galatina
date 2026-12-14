@@ -112,7 +112,7 @@ Altre voci del menu **Salento**:
 | **Start** | Mappa grande (**LB** / **RB** zoom) | Mappa grande |
 | **Back** | Diario delle missioni | Diario delle missioni |
 
-Nei menu (negozi, officina): **croce su / giù** sceglie, **A** conferma, **B** torna indietro. Col pad la mira si aggancia al nemico più facilmente che col mouse.
+Nei menu (sala slot, bar e briscola, negozi, officina, bacheca, diario): il pulsante scelto è giallo, **croce o levetta sinistra** spostano la scelta, **A** conferma, **B** torna indietro. Col pad la mira si aggancia al nemico più facilmente che col mouse.
 
 ## Struttura
 

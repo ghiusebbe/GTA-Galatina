@@ -175,6 +175,43 @@ namespace Salento.Core
             s_su = y > Soglia; s_giu = y < -Soglia; s_dx = x > Soglia;
         }
 
+        static int s_frameMenu = -1;
+        static Vector2Int s_passoMenu, s_direzioneMenu;
+        static float s_ripetiMenu;
+
+        /// <summary>
+        /// Spostamento nei menu col pad, con croce o levetta sinistra: x -1/+1 sinistra/destra, y -1/+1 su/giù (come le righe
+        /// sullo schermo). Un passo alla pressione; tenendo premuto riparte dopo 0,4 s e poi ogni 0,12 s. Uguale per tutto il fotogramma.
+        /// </summary>
+        public static Vector2Int PassoMenu()
+        {
+            if (s_frameMenu == Time.frameCount) return s_passoMenu;
+            s_frameMenu = Time.frameCount;
+            float x = AssePad("DX"), y = AssePad("DY");
+            float lx = Asse("Horizontal"), ly = Asse("Vertical");
+            if (Mathf.Abs(lx) > Mathf.Abs(x)) x = lx;
+            if (Mathf.Abs(ly) > Mathf.Abs(y)) y = ly;
+            var dir = Vector2Int.zero;
+            if (Mathf.Abs(x) > Soglia || Mathf.Abs(y) > Soglia)
+            {
+                if (Mathf.Abs(y) >= Mathf.Abs(x)) dir.y = y > 0f ? -1 : 1;   // su sul pad = riga di sopra
+                else dir.x = x > 0f ? 1 : -1;
+            }
+            s_passoMenu = Vector2Int.zero;
+            if (dir != s_direzioneMenu)
+            {
+                s_direzioneMenu = dir;
+                s_passoMenu = dir;
+                s_ripetiMenu = Time.unscaledTime + 0.4f;
+            }
+            else if (dir != Vector2Int.zero && Time.unscaledTime >= s_ripetiMenu)
+            {
+                s_passoMenu = dir;
+                s_ripetiMenu = Time.unscaledTime + 0.12f;
+            }
+            return s_passoMenu;
+        }
+
         /// <summary>Freno a mano col pulsante A (croce sui PlayStation), oltre a quello di Spazio.</summary>
         public static bool PulsanteA => Input.GetKey(Pulsante(KeyCode.Return));
 
