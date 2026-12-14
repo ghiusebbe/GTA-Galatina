@@ -140,10 +140,12 @@ ludonarrativa» di C. Hocking).
   aprono nel capitolo 1 sono risse.
   Anche i nemici salgono la scala: fino a c2_03 hanno mazze e pistole, doppiette e mitragliette solo
   da c2_04. I nomi sono quelli che mostra il gioco (350 «Doppietta», 357 «Fucile da caccia»).
-  **Chi cade non denuncia.** Gli uomini di Scrascia finiscono all'ospedale «caduti dalle scale»: è la
-  stessa regola del «ventu», e stavolta protegge Uccio. Scrascia glielo fa pesare come un favore
-  (c3_03), il Maresciallo glielo dice in faccia (c6_01), e Uccio va in Procura a dirlo lui. Così le
-  sparatorie hanno un conto, e il conto è il tema. Negli obiettivi: «caccia», «metti in fuga», «ferma».
+  **Chi viene colpito muore, e la storia lo dice.** Niente feriti di comodo («se gli spari, non
+  sopravvivono»: l'utente, dic 2026). Il conto dei morti è nella trama: Uccio lo sente la prima volta
+  (c2_01: «un mese fa vendevo contratti della luce»); Scrascia i suoi morti non li denuncia, li fa
+  sparire sotto la cava e alle madri dice «Germania», e così tiene Uccio in pugno (c3_03); al faro è
+  Uccio a dire al Maresciallo dove stanno (c6_01). Il silenzio che lo proteggeva è quello di sempre:
+  per uscirne deve parlare contro di sé. Nel finale è indagato, non assolto.
   Sparano sempre prima loro. Le armi non sono mai sue, e alla fine le porta in Procura (c6_01).
   Se aggiungi uno scontro a fuoco prima di c2_04, o un'arma che non sta in questa scala, manca un gradino.
 - I testi degli obiettivi restano «caccia», «ferma», «respingi».

@@ -241,9 +241,9 @@ namespace Salento.Missions
             if (save != null && save.IsCompleted("c3_01_barocco"))
                 m_newsPool.Add("Radio Grecìa: Terremoto a Lecce! Spariti dallo studio Carrozzo gli atti degli uliveti: tra i venditori, decine di defunti.");
             if (save != null && save.IsCompleted("c3_02_il_prestanome"))
-                m_newsPool.Add("Radio Grecìa: Pronto soccorso di Lecce, quattro ricoveri in un pomeriggio per «caduta dalle scale». Lavorano tutti per lo stesso studio legale. Lo studio è al piano terra.");
+                m_newsPool.Add("Radio Grecìa: Lecce, quattro famiglie cercano i figli da ieri. Lo studio legale per cui lavoravano fa sapere che «sono in trasferta». Non dice dove.");
             if (save != null && save.IsCompleted("c5_01b_castro_covo"))
-                m_newsPool.Add("Radio Grecìa: Ospedali del Salento, ventitré «cadute dalle scale» in due mesi. Nessuna denuncia. L'Ordine degli ingegneri chiede una verifica sulle scale.");
+                m_newsPool.Add("Radio Grecìa: Ventitré dipendenti di una ditta di eventi «trasferiti in Germania» in due mesi. Nessuna denuncia. In Germania, per ora, non risultano.");
             if (save != null && save.IsCompleted("c4_02_porto_selvaggio"))
                 m_newsPool.Add("Radio Grecìa: Sventato uno sbarco a Porto Selvaggio: sacchi di contanti e manifesti elettorali già stampati. Il Comune è sciolto, la campagna no.");
             if (save != null && save.IsCompleted("c6_01_leuca"))
