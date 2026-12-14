@@ -261,6 +261,10 @@ Le immagini preparate stanno in `Tools/grafiche_ia/` e **vincono su quelle diseg
 | `grafiche_ia/pubblicita/<id>.jpg` | cartellone 1536×768 | `genera_pubblicita.py` |
 | `grafiche_ia/da_usare/` | grafiche pronte per cui il gioco non ha ancora un posto (loghi delle auto, scritte sui furgoni, graffiti) | nessuno, per ora |
 
+I prompt delle 70 insegne di Galatina, con numero e larghezza vera di ognuna, sono in
+`Tools/grafiche_ia/prompt_insegne_galatina.json` (scritto da `prompt_insegne_galatina.py`): quando arriva
+l'immagine n. X si prepara con la `larghezza` di quella voce.
+
 Per prepararle: `python3 Tools/prepara_grafica.py <immagine> <uscita> --insegna <larghezza in metri>`
 (toglie il verde e mette l'insegna alla misura vera, es. `0.85` per un pannello di 85 cm), `--logo 256` oppure
 `--cartellone` (ritaglia a 2:1). Poi copia il file in `Resources/Salento/Insegne` o `Pubblicita`, oppure rilancia lo script.
