@@ -84,6 +84,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/correggi_chiese.py                          # poi: correzioni a mano delle chiese (tutti i paesi)
 "$B" -b --python Tools/dettagli_citta.py -- <id paese>             # poi: larghezze vie, verde, alberi, muri...
 "$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
+python3 Tools/semafori.py <id paese>                                # poi: semafori veri (Scripts/World/Semafori.cs)
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 

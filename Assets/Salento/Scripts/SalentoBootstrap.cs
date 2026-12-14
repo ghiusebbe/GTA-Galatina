@@ -41,6 +41,7 @@ namespace Salento
             go.AddComponent<WantedSystem>();
             go.AddComponent<SalentoAtmosphere>();
             go.AddComponent<Lampioni>();
+            go.AddComponent<Semafori>();
             go.AddComponent<BoatManager>();
             go.AddComponent<ParkedVehicles>();
             go.AddComponent<TrafficManager>();

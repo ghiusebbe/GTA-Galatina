@@ -55,6 +55,11 @@ def main():
         errors.append(f"id usati sia per città che per POI: {dup}")
 
     for t in world["towns"]:
+        f = os.path.join(RES_ROOT, "Salento", "towns", t["id"] + ".json")
+        for s in json.load(open(f, encoding="utf-8")).get("semafori", []) if os.path.exists(f) else []:
+            b = s["bracci"]
+            if not b or len(b) % 6 or any(abs(b[i + 2] ** 2 + b[i + 3] ** 2 - 1) > 0.05 or b[i + 5] not in (0, 1) for i in range(0, len(b) - 5, 6)):
+                errors.append(f"towns/{t['id']}.json: semaforo sbagliato a {s['x']}, {s['y']} (rilancia Tools/semafori.py)")
         # nei paesi di mare vale la costa vera della maschera: il centro può stare sul porto (Leuca)
         if not t.get("coastal") and not point_in_poly(coast, t["lon"], t["lat"]):
             errors.append(f"città '{t['id']}' fuori dalla costa")

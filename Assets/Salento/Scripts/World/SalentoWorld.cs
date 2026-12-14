@@ -600,6 +600,7 @@ namespace Salento.World
             foreach (var nav in chunk.nav) SafeDestroy(nav);
             PropInstancer.RemoveOwner(Hash(t.id));
             Lampioni.Clear(t.id);
+            Semafori.Clear(t.id);
             SalentoAtmosphere.Interni.RemoveAll(x => x.Item1 == null || x.Item1.IsChildOf(chunk.root));
             GeometryVersion++;
         }

@@ -25,6 +25,15 @@ namespace Salento.World
         public float x, y;
     }
 
+    /// <summary>Incrocio col semaforo (Tools/semafori.py).</summary>
+    [Serializable]
+    public class OsmSemaforo
+    {
+        public float x, y;
+        /// <summary>Per ogni via che arriva: x, y della linea d'arresto, verso x, y, larghezza, fase (0 o 1).</summary>
+        public List<float> bracci = new List<float>();
+    }
+
     /// <summary>Muro, siepe o recinzione (OSM barrier, muri di sostegno DBT).</summary>
     [Serializable]
     public class OsmMuro
@@ -67,6 +76,7 @@ namespace Salento.World
         public List<OsmArea> areas = new List<OsmArea>();
         public List<OsmOggetto> oggetti = new List<OsmOggetto>();
         public List<OsmMuro> muri = new List<OsmMuro>();
+        public List<OsmSemaforo> semafori = new List<OsmSemaforo>();
         /// <summary>Maschera terra/mare (solo paesi di mare): lato cella in metri, celle per lato, tratti di terra per riga.</summary>
         public float maskCell;
         public int maskSize;
@@ -1839,6 +1849,32 @@ namespace Salento.World
             var mbStone = props.Get(mats.PietraLeccese);
             var mbIron = props.Get(mats.Ferro);
             var mbWhite = props.Get(mats.Faro);
+            for (int i = 0; i < data.semafori.Count; i++)
+            {
+                var b = data.semafori[i].bracci;
+                for (int k = 0; k + 5 < b.Count; k += 6)
+                {
+                    Vector3 stop = center + new Vector3(b[k] + shift.x, 0f, b[k + 1] + shift.y), verso = new Vector3(b[k + 2], 0f, b[k + 3]);
+                    Vector3 destra = new Vector3(verso.z, 0f, -verso.x);
+                    float larga = b[k + 4], yaw = Mathf.Atan2(-verso.x, -verso.z) * Mathf.Rad2Deg;
+                    // palo sul marciapiede a destra; se lì c'è un muro o un'altra via, più stretto o un po' più indietro
+                    Vector3 palo = stop + destra * (larga * 0.5f + 0.2f);
+                    for (int t = 0; t < 12; t++)
+                    {
+                        Vector3 q = stop + destra * (larga * 0.5f + 0.75f - 0.25f * (t % 3)) - verso * (t / 3);
+                        if (!free(q, 0.12f, 0.1f)) continue;
+                        palo = q;
+                        break;
+                    }
+                    Lib(mats).AddInstanced("semaforo", palo, yaw, Vector3.one, 300f);
+                    DettagliCampagna.AddTronco(Rilievo.Su(palo), 0.08f, 3f);
+                    Semafori.Add(data.town, stop, verso, larga, (int)b[k + 5], i, palo);
+                    lamps.Add(new Vector2(palo.x, palo.z));
+                    furniture.Add(new Vector2(palo.x, palo.z));
+                    Vector3 riga = stop + destra * (larga * 0.25f);
+                    mbWhite.AddBox(new Vector3(riga.x, 0.058f, riga.z), new Vector3(larga * 0.5f - 0.3f, 0.006f, 0.4f), yaw);
+                }
+            }
             int no = 0;
             foreach (var o in data.oggetti)
             {

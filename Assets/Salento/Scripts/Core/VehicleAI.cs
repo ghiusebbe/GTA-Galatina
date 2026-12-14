@@ -10,7 +10,7 @@ namespace Salento.Core
     /// - Sterzo Pure Pursuit con lookahead adattivo proiettato anche sul segmento successivo (curve fluide);
     /// - Sensing multi-raggio (fronte + baffi laterali): car-following morbido, precedenza ai pedoni,
     ///   aggiramento/sorpasso di auto parcheggiate o ostacoli fermi;
-    /// - Precedenze leggere agli incroci secondo priorità OSM (RoadNetwork);
+    /// - Precedenze leggere agli incroci secondo priorità OSM (RoadNetwork), rosso ai semafori (Semafori);
     /// - Sblocco automatico in retromarcia quando incastrata;
     /// - Personalità di guida randomizzabile (prudente, normale, frettoloso).
     /// </summary>
@@ -73,6 +73,7 @@ namespace Salento.Core
         float m_laneShift;       // offset laterale per aggirare auto ferme/ostacoli
         float m_laneShiftTarget;
         float m_steerSmoothed;
+        bool m_rosso;            // in attesa a un semaforo (anche in coda): niente sorpassi né manovre
         float m_shiftHoldUntil;  // tiene lo scarto laterale finché ha superato l'ostacolo
 
         enum Block { None, Pedestrian, Car, Static }
@@ -274,6 +275,7 @@ namespace Salento.Core
             Vector3 targetPoint;
             float targetSpeed;
             bool shouldYield = false;
+            m_rosso = false;
 
             if (m_mode == Mode.Pursuit && m_pursuitTarget != null)
             {
@@ -410,9 +412,21 @@ namespace Salento.Core
                 }
             }
 
+            // Semaforo: si ferma un metro prima della linea, frenando dolcemente
+            if (!panic)
+            {
+                float linea = Semafori.Arresto(transform.position + transform.forward * (Vehicle.BodySize.z * 0.5f), transform.forward, speed);
+                if (linea < float.PositiveInfinity)
+                {
+                    m_rosso = shouldYield = true;
+                    targetSpeed = linea < 1.3f ? 0f : Mathf.Min(targetSpeed, Mathf.Sqrt(2f * 2.2f * (linea - 1f)));
+                    ReleaseReserved();   // l'incrocio resta a chi ha il verde
+                }
+            }
+
             // Precedenze leggere agli incroci (ignorate in PanicFlee)
             var curNode = m_net.nodes[m_cur];
-            if (!panic && curNode.IsIntersection && distToEnd < 13f && distToEnd > 2.5f)
+            if (!panic && !m_rosso && curNode.IsIntersection && distToEnd < 13f && distToEnd > 2.5f)
             {
                 if (m_net.TryReserveIntersection(m_cur, m_aiId, m_edgePriority, Time.time))
                 {
@@ -575,6 +589,7 @@ namespace Salento.Core
         {
             bool panic = m_mode == Mode.PanicFlee;
             bool pursuit = m_mode == Mode.Pursuit && m_pursuitTarget != null;
+            if (m_rosso) m_blockedSince = -1f;   // l'attesa al rosso non conta come blocco
             float lookDist = Mathf.Clamp((5.2f + Mathf.Max(0f, speed) * 1.35f) * m_profile.caution, 5.2f, 28f);
             // parte appena davanti al muso vero (bus e camion sono lunghi, non larghi)
             Vector3 origin = transform.position + Vector3.up * 0.9f + fwd * (Vehicle.BodySize.z * 0.5f + 0.55f);
