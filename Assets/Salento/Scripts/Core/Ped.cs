@@ -463,6 +463,7 @@ namespace Salento.Core
             SetAnimTrigger(P_Shoot);
             SalentoChatter.NotifyGunshot(from, this);
             Weapons.MuzzleFlash(from + transform.right * 0.14f, dir);
+            if (this == Instance) FollowCamera.Colpo(w.recoil, w.shake);   // solo chi gioca sente il colpo nella visuale
             int pellets = Mathf.Max(1, w.pellets);
             float spread = w.spread * (this == Instance ? (steady ? 0.45f : 1.6f) : 1f);
             s_damage.Clear();
