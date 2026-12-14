@@ -41,6 +41,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
 - [ ] **Economia**: i soldi comprano cose desiderabili (auto, modifiche in officina, case nei paesi, vestiti)
+  - Provata il 14/12/2026 l'officina alla GTA (`OfficinaModShop`): riparazione, 8 vernici, 4 cerchi, alettoni, minigonne, presa d'aria, 3 livelli di motore, assetto e rinforzo: tutte le voci si comprano e i conti tornano. La telecamera ora gira dal lato libero se ha un muro vicino. Manca: provarla guidando con le modifiche montate; l'insegna "Don Mimmo" si legge al contrario vista da un lato.
 - [ ] **Missioni varie**: non solo "vai lì, torna qui"; inseguimenti, pedinamenti, fughe, missioni a tempo
 - [ ] **Checkpoint a metà missione**: se si fallisce non si rifà tutto
 
@@ -53,6 +54,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Interni**: pochi ma entrabili (bar, officina, casa di Uccio)
 
 ## 4. Chiarezza
+
+- [ ] **HUD**: rifatta il 14/12/2026 in tre giri (`MissionHUD.DrawStato`). Bocciata la versione alla San Andreas (riquadro dell'arma a rettangoli, carattere Impact, soldi verdi a otto cifre: "orribile"), bocciata quella quasi vuota ("è solo vuota"). Ora: pannello scuro in alto a destra con ora, soldi (e differenza per 5 s) e arma; vita in una barretta sotto la minimappa; stelle che crescono con lo schermo; in auto velocità e barretta dello stato. **In attesa del giudizio**; mancano icone vere delle armi e un carattere scelto.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
 - [ ] **Avvisi di fallimento**: si capisce sempre perché una missione è fallita

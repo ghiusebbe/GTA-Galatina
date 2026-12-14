@@ -304,7 +304,7 @@ namespace Salento.Missions
                     Ombra(new Rect(W * 0.16f, 14, W * 0.68f, 60), obiettivo, m_style);
                 int t = Mathf.Max(0, Mathf.CeilToInt(m_scadenza - Time.time));
                 string col = t <= 15 ? "#ff6666" : "#ffd24d";
-                Ombra(new Rect(W - 380, 102, 360, 30),
+                Ombra(new Rect(W - 380, WantedSystem.HudSotto, 360, 30),
                     $"{(m_fase == Fase.Gara ? "Tappa" : "Livello")} {m_livello + (m_fase == Fase.Gara ? 1 : 0)}   <color={col}><b>{t / 60}:{t % 60:00}</b></color>", m_big);
                 if (m_fuoriDal > 0f)
                     Ombra(new Rect(W / 2f - 260, H * 0.3f, 520, 30),

@@ -239,6 +239,7 @@ namespace Salento.Missions
             if (mm == null || world == null || !world.IsBuilt) return;
             InitStyles();
             float W = Screen.width, H = Screen.height;
+            float u = Mathf.Clamp(H / 720f, 1f, 1.8f);   // l'HUD alla GTA cresce con lo schermo
 
             var me = Ped.Instance;
 
@@ -276,18 +277,15 @@ namespace Salento.Missions
                 Shadow(new Rect(0, H * 0.36f + 68, W, 38), "Ti stanno portando al pronto soccorso...", m_sub);
             }
 
-            // Soldi
-            Shadow(new Rect(W - 260, 12, 240, 30), $"<b>€ {mm.Save.money:N0}</b>", m_moneyStyle);
-            // Vita e arma
-            if (me != null)
-                Shadow(new Rect(W - 380, 44, 360, 26), $"Vita {Mathf.CeilToInt(me.Health)}/{Mathf.CeilToInt(me.MaxHealth)}   ·   {Weapons.Get(me.Weapon).name}", m_hudRightStyle);
+            // Arma, ora, vita e soldi: il blocco in alto a destra alla GTA
+            DrawStato(mm, me, W, u);
 
             // Timer
             if (mm.TimeLeft >= 0)
             {
                 int t = Mathf.CeilToInt(mm.TimeLeft);
                 string col = t <= 15 ? "#ff6666" : "#ffd24d";
-                Shadow(new Rect(W - 260, 72, 240, 30), $"<color={col}><b>{t / 60}:{t % 60:00}</b></color>", m_timerStyle);
+                Shadow(new Rect(W - 260, WantedSystem.HudSotto, 240, 30), $"<color={col}><b>{t / 60}:{t % 60:00}</b></color>", m_timerStyle);
             }
 
             // Nome del paese
@@ -323,7 +321,8 @@ namespace Salento.Missions
 
             // Tachimetro / stato veicolo / prompt [F] (allineato alla logica di salita reale e mai sovrapposto ai sottotitoli!)
             bool dialogueActive = m_line != null && Time.time < m_lineUntil;
-            if (me != null && me.CurrentVehicle != null)
+            if (FollowCamera.ShowroomTarget != null) { }   // in officina niente tachimetro
+            else if (me != null && me.CurrentVehicle != null)
             {
                 var car = me.CurrentVehicle;
                 int kmh = Mathf.RoundToInt(Mathf.Abs(car.Speed) * 3.6f);
@@ -333,8 +332,13 @@ namespace Salento.Missions
                 if (car.TurboLevel > 0) tags += $" <color=#ffd24d>[T{car.TurboLevel}]</color>";
                 if (car.HandlingLevel > 0) tags += " <color=#7fd4ff>[Assetto]</color>";
                 if (car.ArmorLevel > 0) tags += " <color=#b8ff9e>[Rinf.]</color>";
-                Shadow(new Rect(W - 360, H - 78, 340, 52),
-                    $"<b><size=28>{kmh}</size> km/h</b>  ·  Stato <color={hpCol}><b>{hpPct}%</b></color>{tags}", m_speedStyle);
+                // velocità piccola e barretta dello stato del mezzo
+                float x1 = W - 16f * u, bw = 110f * u;
+                m_speedStyle.fontSize = Mathf.RoundToInt(15f * u);
+                Shadow(new Rect(x1 - 300f, H - 78f * u, 300f, 36f * u), $"<b><size={Mathf.RoundToInt(26f * u)}>{kmh}</size></b> km/h", m_speedStyle);
+                ColorUtility.TryParseHtmlString(hpPct >= 65 ? "#e6e6e6" : hpCol, out var colStato);
+                Barretta(new Rect(x1 - bw, H - 38f * u, bw, 4f * u), hpPct / 100f, colStato);
+                if (tags != "") Shadow(new Rect(x1 - bw - 330f, H - 38f * u - 16f, 320f, 26f), tags, m_speedStyle);
             }
             else if (me != null && me.CurrentBoat != null)
             {
@@ -446,6 +450,74 @@ namespace Salento.Missions
                     : $"[WASD/Shift] Muovi · [Click sx] Spara/Pugno · [Click dx] Mira · [C] Accovaccia · [Q/1-6] Arma · [F] Auto/Barca · [Y] Missione · [E] Attività · [{journalKey}] Diario · [Tab] Mappa";
                 GUI.Label(new Rect(10, H - 26, W - 20, 24), bar, m_barStyle);
             }
+        }
+
+        // ------------------------------------------------------------------ HUD pulita: quasi niente di fisso sullo schermo
+        int m_soldiVisti = int.MinValue, m_soldiDelta, m_armaVista = -1;
+        float m_soldiFino = -10f, m_armaFino = -10f;
+
+        /// <summary>Barretta sottile: fondo scuro trasparente e riempimento.</summary>
+        public static void Barretta(Rect r, float quanto, Color colore)
+        {
+            EnsurePixel();
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
+            GUI.DrawTexture(r, s_px);
+            GUI.color = colore;
+            GUI.DrawTexture(new Rect(r.x, r.y, r.width * Mathf.Clamp01(quanto), r.height), s_px);
+            GUI.color = Color.white;
+        }
+
+        /// <summary>In alto a destra, sempre: pannello scuro con ora, soldi (e la differenza per 5 s quando cambiano) e arma.</summary>
+        void DrawStato(MissionManager mm, Ped me, float W, float u)
+        {
+            int soldi = mm.Save.money;
+            if (m_soldiVisti == int.MinValue) m_soldiVisti = soldi;
+            if (soldi != m_soldiVisti)
+            {
+                m_soldiDelta = (Time.time < m_soldiFino ? m_soldiDelta : 0) + soldi - m_soldiVisti;
+                m_soldiVisti = soldi;
+                m_soldiFino = Time.time + 5f;
+            }
+            if (me != null && me.Weapon != m_armaVista)
+            {
+                if (m_armaVista >= 0) m_armaFino = Time.time + 3f;
+                m_armaVista = me.Weapon;
+            }
+            float y = 12f * u, x = W - 24f * u - 300f;
+            bool delta = Time.time < m_soldiFino && m_soldiDelta != 0;
+            // pannello: una fascia scura con un filo giallo a destra, come le targhe dei menu
+            EnsurePixel();
+            var pan = new Rect(W - 16f * u - 170f * u, 8f * u, 170f * u, (delta ? 104f : 82f) * u);
+            GUI.color = new Color(0f, 0f, 0f, 0.42f);
+            GUI.DrawTexture(pan, s_px);
+            GUI.color = new Color(1f, 0.82f, 0.25f, 0.9f);
+            GUI.DrawTexture(new Rect(pan.xMax - 3f * u, pan.y, 3f * u, pan.height), s_px);
+            GUI.color = Color.white;
+            var cielo = SalentoAtmosphere.Instance;
+            m_hudRightStyle.fontSize = Mathf.RoundToInt(14f * u);
+            if (cielo != null) Shadow(new Rect(x, y, 300f, 20f * u), $"<color=#d8d8d8>{cielo.TimeFormatted}</color>", m_hudRightStyle);
+            y += 19f * u;
+            {
+                m_moneyStyle.fontSize = Mathf.RoundToInt(22f * u);
+                Shadow(new Rect(x, y, 300f, 30f * u), $"€ {soldi:N0}", m_moneyStyle);
+                y += 28f * u;
+                if (delta)
+                {
+                    m_hudRightStyle.fontSize = Mathf.RoundToInt(16f * u);
+                    Shadow(new Rect(x, y, 300f, 22f * u), m_soldiDelta > 0 ? $"<color=#7fe07f>+{m_soldiDelta:N0}</color>" : $"<color=#ff7a6b>−{-m_soldiDelta:N0}</color>", m_hudRightStyle);
+                    y += 22f * u;
+                }
+                GUI.color = Color.white;
+            }
+            if (me != null)
+            {
+                // l'arma appena cambiata resta gialla per 3 secondi
+                m_hudRightStyle.fontSize = Mathf.RoundToInt(16f * u);
+                Shadow(new Rect(x, y, 300f, 24f * u), Time.time < m_armaFino ? $"<color=#ffd24d>{Weapons.Get(me.Weapon).name}</color>" : Weapons.Get(me.Weapon).name, m_hudRightStyle);
+                y += 24f * u;
+                GUI.color = Color.white;
+            }
+            WantedSystem.HudTop = pan.yMax + 6f * u;
         }
 
         void DrawSubtitle(float W, float H)

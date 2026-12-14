@@ -79,6 +79,10 @@ namespace Salento.Core
         float m_nextCheckAt;
 
         GUIStyle m_starStyle, m_labelStyle;
+        /// <summary>Dove finisce il blocco vita e soldi dell'HUD (lo scrive MissionHUD): le stelle vanno lì sotto.</summary>
+        public static float HudTop = 104f;
+        /// <summary>Prima riga libera sotto le stelle, per timer e lavori.</summary>
+        public static float HudSotto => HudTop + (Instance != null && Instance.Stars > 0 ? 80f * Mathf.Clamp(Screen.height / 720f, 1f, 1.8f) : 0f);
 
         void Awake()
         {
@@ -488,7 +492,10 @@ namespace Salento.Core
                 s += i < Stars ? $"<color={activeCol}>★</color>" : "<color=#444444>☆</color>";
 
             float W = Screen.width;
-            var r = new Rect(W - 260, 104, 240, 32);
+            float u = Mathf.Clamp(Screen.height / 720f, 1f, 1.8f);   // come il resto dell'HUD
+            m_starStyle.fontSize = Mathf.RoundToInt(24f * u);
+            m_labelStyle.fontSize = Mathf.RoundToInt(11f * u);
+            var r = new Rect(W - 16f * u - 240, HudTop, 240, 32f * u);
             m_starStyle.normal.textColor = new Color(0, 0, 0, 0.8f);
             GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), s, m_starStyle);
             m_starStyle.normal.textColor = Color.white;
@@ -498,7 +505,7 @@ namespace Salento.Core
             // come seminarli, detto chiaro
             tag += Camuffato ? "\n<color=#8CC8FF>Auto cambiata: ti riconoscono solo da vicino</color>"
                              : "\n<color=#dddddd>Sparisci dalla vista, cambia auto\no rivernicia in officina</color>";
-            var rl = new Rect(W - 320, 134, 300, 60);
+            var rl = new Rect(W - 16f * u - 400, HudTop + 30f * u, 400, 60f * u);
             m_labelStyle.normal.textColor = new Color(0, 0, 0, 0.8f);
             GUI.Label(new Rect(rl.x + 1, rl.y + 1, rl.width, rl.height), tag, m_labelStyle);
             m_labelStyle.normal.textColor = Color.white;
