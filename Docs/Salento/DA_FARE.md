@@ -67,6 +67,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 - [ ] **Pedoni**: si scansano, si spaventano, litigano
 - [ ] **Traffico**: frena, suona il clacson, reagisce agli incidenti
+  - Viabilità vera, 15/12/2026 (`Tools/viabilita.py`, `Segnaletica.cs`): sensi unici, svolte vietate, ZTL, stop e precedenze rispettati dal traffico; niente più auto nei vicoli ciechi.
 - [ ] **Suono**: motori diversi per veicolo, passi, campane, mare, cicale in campagna (non ci sono file in `Resources/Salento/Audio`: da verificare cosa c'è)
 - [ ] **Motivi per esplorare**: oggetti da trovare, punti panoramici, salti, sagre e mercati in giorni diversi
 - [ ] **Interni**: pochi ma entrabili (bar, officina, casa di Uccio)

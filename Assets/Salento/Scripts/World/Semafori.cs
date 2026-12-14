@@ -50,17 +50,23 @@ namespace Salento.World
             foreach (var l in s_paesi.Values)
                 foreach (var b in l)
                 {
-                    float dx = b.stop.x - muso.x, dz = b.stop.z - muso.z;
-                    float d = dx * b.verso.x + dz * b.verso.z;
-                    if (d < -0.8f || d > entro || d >= best) continue;                                    // già passata, o lontana
-                    if (Mathf.Abs(dx * b.verso.z - dz * b.verso.x) > b.mezza + 1f) continue;              // un'altra via
-                    if (avanti.x * b.verso.x + avanti.z * b.verso.z < 0.7f) continue;
+                    float d = Davanti(b.stop, b.verso, b.mezza, muso, avanti, entro);
+                    if (d >= best) continue;
                     var luce = Stato(Time.time, b.sfasa);
                     // col giallo passa chi non fa più in tempo a fermarsi
                     if (luce == Luce.Verde || (luce == Luce.Giallo && d < velocita * velocita / 7f)) continue;
                     best = d;
                 }
             return best;
+        }
+
+        /// <summary>Metri dal muso a una linea d'arresto sulla via che l'auto sta percorrendo; infinito se già passata, lontana o di un'altra via.</summary>
+        public static float Davanti(Vector3 linea, Vector3 verso, float mezza, Vector3 muso, Vector3 avanti, float entro)
+        {
+            float dx = linea.x - muso.x, dz = linea.z - muso.z;
+            float d = dx * verso.x + dz * verso.z;
+            return d < -0.8f || d > entro || Mathf.Abs(dx * verso.z - dz * verso.x) > mezza + 1f
+                || avanti.x * verso.x + avanti.z * verso.z < 0.7f ? float.PositiveInfinity : d;
         }
 
         // centri delle lenti nel modello (Tools/modelli/semaforo.py), nell'ordine di Luce

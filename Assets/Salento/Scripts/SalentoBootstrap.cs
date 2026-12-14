@@ -392,7 +392,7 @@ namespace Salento
                 float rSq = town.radius * 0.85f * town.radius * 0.85f;
                 foreach (var sw in net.sidewalks)
                 {
-                    if (sw.halfWidth < 2.8f) continue;
+                    if (sw.halfWidth < 2.8f || sw.via.sosta != 0) continue;   // divieto di sosta
                     Vector3 d = sw.pos - c; d.y = 0;
                     if (d.sqrMagnitude > rSq) continue;
                     bool ce = d.magnitude < rCentro;
@@ -411,7 +411,7 @@ namespace Salento
                             if (net.nodes[id].IsIntersection && dn.sqrMagnitude < 14f * 14f) { incrocio = true; break; }
                         }
                         if (incrocio) continue;
-                        posti.Add(new Posto { p = Rilievo.A(p), r = Quaternion.LookRotation(lato > 0 ? sw.dir : -sw.dir), centro = ce });
+                        posti.Add(new Posto { p = Rilievo.A(p), r = Quaternion.LookRotation((sw.via.senso != 0 ? sw.via.senso > 0 : lato > 0) ? sw.dir : -sw.dir), centro = ce });
                     }
                 }
             }

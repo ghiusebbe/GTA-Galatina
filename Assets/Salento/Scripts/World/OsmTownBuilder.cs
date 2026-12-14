@@ -14,10 +14,13 @@ namespace Salento.World
         public float width = 7f;
         /// <summary>Larghezza del marciapiede per lato (Tools/dettagli_citta.py): 0 = niente, -1 = non misurato.</summary>
         public float marciapiede = -1f;
+        /// <summary>Viabilità vera (Tools/viabilita.py): senso unico (1 nel verso dei punti, -1 al contrario), limite in km/h,
+        /// zona a traffico limitato, divieto di sosta. 0 = niente.</summary>
+        public int senso, limite, ztl, sosta;
         public List<float> points = new List<float>();
     }
 
-    /// <summary>Oggetto vero da OSM: albero, lampione, panchina, fontana, fontanella, cestino, monumento, strisce.</summary>
+    /// <summary>Oggetto vero da OSM: albero, lampione, panchina, fontana, fontanella, cestino, monumento.</summary>
     [Serializable]
     public class OsmOggetto
     {
@@ -30,7 +33,7 @@ namespace Salento.World
     public class OsmSemaforo
     {
         public float x, y;
-        /// <summary>Per ogni via che arriva: x, y della linea d'arresto, verso x, y, larghezza, fase (0 o 1).</summary>
+        /// <summary>Per ogni via che arriva: x, y della linea d'arresto, verso x, y, larghezza (negativa = senso unico), fase (0 o 1).</summary>
         public List<float> bracci = new List<float>();
     }
 
@@ -77,6 +80,9 @@ namespace Salento.World
         public List<OsmOggetto> oggetti = new List<OsmOggetto>();
         public List<OsmMuro> muri = new List<OsmMuro>();
         public List<OsmSemaforo> semafori = new List<OsmSemaforo>();
+        public List<OsmSegnale> segnali = new List<OsmSegnale>();
+        /// <summary>Svolte vietate: x, y di dove si arriva, dell'incrocio e di dove non si può andare.</summary>
+        public List<float> svolte = new List<float>();
         /// <summary>Maschera terra/mare (solo paesi di mare): lato cella in metri, celle per lato, tratti di terra per riga.</summary>
         public float maskCell;
         public int maskSize;
@@ -221,7 +227,8 @@ namespace Salento.World
                         var vernice = props.Get(mats.Faro);
                         int self = w;
                         Func<Vector3, bool> incrocio = p => carreggiate.Copre(p, self);
-                        vernice.AddDashes(pts, 0f, 0.12f, 0.062f, 4.5f, 7.5f, incrocio);
+                        if (way.senso == 0 || way.width >= 9f)   // a senso unico solo se ci sono due corsie
+                            vernice.AddDashes(pts, 0f, 0.12f, 0.062f, 4.5f, 7.5f, incrocio);
                         if (way.width >= 8f && way.kind != "residential")
                             for (int sgn = -1; sgn <= 1; sgn += 2)
                                 vernice.AddDashes(pts, sgn * (way.width * 0.5f - 0.3f), 0.12f, 0.062f, 1f, 0f, incrocio);
@@ -1856,7 +1863,7 @@ namespace Salento.World
                 {
                     Vector3 stop = center + new Vector3(b[k] + shift.x, 0f, b[k + 1] + shift.y), verso = new Vector3(b[k + 2], 0f, b[k + 3]);
                     Vector3 destra = new Vector3(verso.z, 0f, -verso.x);
-                    float larga = b[k + 4], yaw = Mathf.Atan2(-verso.x, -verso.z) * Mathf.Rad2Deg;
+                    float larga = Mathf.Abs(b[k + 4]), yaw = Mathf.Atan2(-verso.x, -verso.z) * Mathf.Rad2Deg;
                     // palo sul marciapiede a destra; se lì c'è un muro o un'altra via, più stretto o un po' più indietro
                     Vector3 palo = stop + destra * (larga * 0.5f + 0.2f);
                     for (int t = 0; t < 12; t++)
@@ -1871,29 +1878,16 @@ namespace Salento.World
                     Semafori.Add(data.town, stop, verso, larga, (int)b[k + 5], i, palo);
                     lamps.Add(new Vector2(palo.x, palo.z));
                     furniture.Add(new Vector2(palo.x, palo.z));
-                    Vector3 riga = stop + destra * (larga * 0.25f);
-                    mbWhite.AddBox(new Vector3(riga.x, 0.058f, riga.z), new Vector3(larga * 0.5f - 0.3f, 0.006f, 0.4f), yaw);
+                    Segnaletica.Riga(mbWhite, stop, verso, larga, b[k + 4] < 0f, 0.4f);
                 }
             }
+            yield return Segnaletica.Costruisci(data, center + new Vector3(shift.x, 0f, shift.y), data.radius, props, mats, free, furniture);
             int no = 0;
             foreach (var o in data.oggetti)
             {
                 if ((++no & 15) == 0) yield return null;   // NearestRoad scorre tutte le vie: a Lecce sono secondi
                 Vector3 p = center + new Vector3(o.x + shift.x, 0f, o.y + shift.y);
                 var p2 = new Vector2(p.x, p.z);
-                if (o.kind == "strisce")
-                {
-                    // strisce bianche larghe 0.5 m ogni metro, lunghe 3 m nel verso della via
-                    if (!NearestRoad(p2, 4f, out var d, out var hw, out var q) || hw < 2f) continue;
-                    var side = new Vector2(d.y, -d.x);
-                    float yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
-                    for (float t = -hw + 0.5f; t <= hw - 0.4f; t += 1f)
-                    {
-                        Vector2 c = q + side * t;
-                        mbWhite.AddBox(new Vector3(c.x, 0.058f, c.y), new Vector3(0.5f, 0.006f, 3f), yaw);
-                    }
-                    continue;
-                }
                 if (!free(p, 0.3f, 0f)) continue;
                 switch (o.kind)
                 {

@@ -601,6 +601,7 @@ namespace Salento.World
             PropInstancer.RemoveOwner(Hash(t.id));
             Lampioni.Clear(t.id);
             Semafori.Clear(t.id);
+            Segnaletica.Clear(t.id);
             SalentoAtmosphere.Interni.RemoveAll(x => x.Item1 == null || x.Item1.IsChildOf(chunk.root));
             GeometryVersion++;
         }

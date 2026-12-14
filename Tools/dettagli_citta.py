@@ -5,7 +5,7 @@ Dettagli veri di un paese, aggiunti a Resources/Salento/towns/<paese>.json (da l
   - larghezza delle carreggiate misurata sulle aree stradali del DBT Puglia (strato 51) e larghezza dei
     marciapiedi (strato 50, "su marciapiede"; 0 = la via non ha marciapiede)   -> ways[].width, ways[].marciapiede
   - piazze pedonali e sagrati (strato 50, "area solo pedonale") e aree verdi (strato 19)   -> areas
-  - alberi, lampioni, panchine, fontane, fontanelle, cestini, monumenti, strisce pedonali da OSM  -> oggetti
+  - alberi, lampioni, panchine, fontane, fontanelle, cestini, monumenti da OSM  -> oggetti
   - muri, siepi e recinzioni da OSM, muri di sostegno dal DBT (strato 15)                          -> muri
 
 Uso:   blender -b --python Tools/dettagli_citta.py -- galatina [altri paesi...]
@@ -216,13 +216,11 @@ def da_osm(osm_path, local, radius, muri_dbt):
     PUNTI = {("natural", "tree"): "albero", ("highway", "street_lamp"): "lampione", ("amenity", "bench"): "panchina",
              ("amenity", "fountain"): "fontana", ("amenity", "drinking_water"): "fontanella",
              ("amenity", "waste_basket"): "cestino", ("historic", "memorial"): "monumento",
-             ("tourism", "artwork"): "monumento", ("highway", "crossing"): "strisce"}
+             ("tourism", "artwork"): "monumento"}
     for n in root.iter("node"):
         tags = {t.get("k"): t.get("v") for t in n.iter("tag")}
         for (k, v), kind in PUNTI.items():
             if tags.get(k) == v:
-                if kind == "strisce" and tags.get("crossing") not in (None, "uncontrolled", "marked", "zebra", "traffic_signals"):
-                    break
                 ogg(kind, nodi[n.get("id")])
                 break
 

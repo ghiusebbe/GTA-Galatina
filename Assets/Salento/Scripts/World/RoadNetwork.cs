@@ -17,6 +17,10 @@ namespace Salento.World
             public float speed;
             public float width;
             public int priority; // 3 = statale/primary, 2 = provinciale/secondary, 1 = residential, 0 = living_street
+            public bool unico;      // via a senso unico
+            public bool contromano; // il verso vietato: lo usa solo chi insegue o non ha altre uscite
+            public bool ztl;        // zona a traffico limitato
+            public bool cieca;      // di là non si esce più (vicolo cieco, o senso unico tagliato al bordo del paese)
         }
 
         public class Node
@@ -38,7 +42,8 @@ namespace Salento.World
 
         public readonly List<Node> nodes = new List<Node>();
         /// <summary>Punti sul bordo delle vie dei paesi, per i pedoni: posizione e direzione della via.</summary>
-        public readonly List<(Vector3 pos, Vector3 dir, float halfWidth)> sidewalks = new List<(Vector3, Vector3, float)>();
+        public readonly List<(Vector3 pos, Vector3 dir, float halfWidth, OsmWay via)> sidewalks = new List<(Vector3, Vector3, float, OsmWay)>();
+        readonly HashSet<(int, int, int)> m_svolte = new HashSet<(int, int, int)>();   // vietate: da, incrocio, a
 
         readonly Dictionary<Vector2Int, int> m_byKey = new Dictionary<Vector2Int, int>();
         readonly Dictionary<Vector2Int, List<int>> m_grid = new Dictionary<Vector2Int, List<int>>();
@@ -93,13 +98,22 @@ namespace Salento.World
                             {
                                 Vector3 sp = pts[i] + dir * t;
                                 if (world.IsOnLand(sp))
-                                    net.sidewalks.Add((Rilievo.A(sp), dir, way.width * 0.5f));
+                                    net.sidewalks.Add((Rilievo.A(sp), dir, way.width * 0.5f, way));
                             }
                         }
                     }
 
                     if (!Drivable.Contains(way.kind)) continue;
-                    net.AddPolyline(world, pts, TownSpeed(way.kind), way.width, TownPriority(way.kind), true);
+                    if (way.senso < 0) pts.Reverse();
+                    float v = TownSpeed(way.kind);
+                    if (way.limite > 0) v = way.limite <= 50 ? Mathf.Min(v, way.limite / 3.6f) : Mathf.Min(way.limite / 3.6f, 20f);
+                    net.AddPolyline(world, pts, v, way.width, TownPriority(way.kind), true, false, way.senso != 0, way.ztl != 0);
+                }
+                var sv = osm.svolte;
+                for (int i = 0; i + 5 < sv.Count; i += 6)
+                {
+                    int N(int k) => net.m_byKey.TryGetValue(Chiave(c + new Vector3(sv[k] + shift.x, 0f, sv[k + 1] + shift.y)), out int id) ? id : -1;
+                    net.m_svolte.Add((N(i), N(i + 2), N(i + 4)));
                 }
             }
 
@@ -143,6 +157,7 @@ namespace Salento.World
                     if (Mathf.Abs(s - p.s) < p.mezza + Superstrada.Salita(tot, p.s, p.mezza)) net.nodes[net.NodeAt(l[i], false)].ponte = true;
                 }
             }
+            net.SegnaCieche();
             Debug.Log($"[Salento] Rete stradale: {net.nodes.Count} nodi, {net.sidewalks.Count} punti di marciapiede");
             return net;
         }
@@ -163,7 +178,8 @@ namespace Salento.World
 
         /// <summary>
         /// Sceglie il nodo successivo con preferenza realistica per proseguire dritto e su strade di pari/maggiore
-        /// priorità (non fa mai inversione a U accidentale finché esiste un'uscita alternativa).
+        /// priorità (non fa mai inversione a U accidentale finché esiste un'uscita alternativa). Rispetta sensi unici e svolte
+        /// vietate, e in zona a traffico limitato entra di rado.
         /// </summary>
         public int PickNextNode(int prev, int cur, System.Random rng)
         {
@@ -176,22 +192,26 @@ namespace Salento.World
             inDir.y = 0;
             if (inDir.sqrMagnitude > 0.001f) inDir.Normalize();
 
+            bool giaInZtl = TryGetEdge(prev, cur, out var da) && da.ztl;
             float totalW = 0f;
-            int chosen = -1;
+            int chosen = -1, indietro = -1, altro = -1;
             for (int i = 0; i < node.edges.Count; i++)
             {
                 var e = node.edges[i];
-                if (e.to == prev) continue;
+                if (e.to == prev) { if (!e.contromano) indietro = prev; continue; }
+                if (e.contromano || m_svolte.Contains((prev, cur, e.to))) { altro = e.to; continue; }
                 if (chosen < 0) chosen = e.to; // primo ramo valido: garantisce di non tornare indietro su Random.value == 1
                 Vector3 outDir = nodes[e.to].pos - node.pos;
                 outDir.y = 0;
                 float align = outDir.sqrMagnitude > 0.001f ? Vector3.Dot(inDir, outDir.normalized) : 0f;
                 float w = Mathf.Lerp(0.35f, 3.2f, (align + 1f) * 0.5f) * (0.7f + e.priority * 0.55f);
+                if (e.ztl && !giaInZtl) w *= 0.12f;
+                if (e.cieca) w *= 0.0001f;   // solo se non c'è altro
                 totalW += w;
                 float roll = rng == null ? (Random.value * 0.9999f) : (float)rng.NextDouble();
                 if (roll * totalW < w) chosen = e.to;
             }
-            return chosen >= 0 ? chosen : node.edges[0].to;
+            return chosen >= 0 ? chosen : indietro >= 0 ? indietro : altro >= 0 ? altro : node.edges[0].to;
         }
 
         /// <summary>
@@ -235,9 +255,11 @@ namespace Salento.World
             if (n.reservedBy == ownerId) n.reservedBy = 0;
         }
 
+        static Vector2Int Chiave(Vector3 p) => new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z));
+
         int NodeAt(Vector3 p, bool inTown)
         {
-            var key = new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z));
+            var key = Chiave(p);
             if (m_byKey.TryGetValue(key, out int id)) return id;
             id = nodes.Count;
             nodes.Add(new Node { id = id, pos = new Vector3(p.x, Rilievo.Quota(p.x, p.z), p.z), inTown = inTown });   // alla quota del terreno
@@ -272,42 +294,60 @@ namespace Salento.World
             if (!trovata) Debug.LogWarning($"[Salento] Rampa senza superstrada vicino a {rampa[0]}");
         }
 
-        void Link(int a, int b, float speed, float width, int priority, bool senso = false)
+        /// <summary>senso: solo l'arco a -> b (superstrade, rampe). unico: anche il ritorno, ma segnato contromano.</summary>
+        void Link(int a, int b, float speed, float width, int priority, bool senso = false, bool unico = false, bool ztl = false)
         {
             if (a == b) return;
-            var edgesA = nodes[a].edges;
-            for (int i = 0; i < edgesA.Count; i++)
-            {
-                if (edgesA[i].to != b) continue;
-                // Se il nuovo arco è più largo o ha priorità maggiore, aggiorna i metadati invece di scartarlo
-                if (priority > edgesA[i].priority || width > edgesA[i].width)
-                {
-                    var up = new Edge
-                    {
-                        to = b,
-                        speed = Mathf.Max(edgesA[i].speed, speed),
-                        width = Mathf.Max(edgesA[i].width, width),
-                        priority = Mathf.Max(edgesA[i].priority, priority)
-                    };
-                    edgesA[i] = up;
-                    var edgesB = nodes[b].edges;
-                    for (int j = 0; j < edgesB.Count; j++)
-                        if (edgesB[j].to == a) { edgesB[j] = new Edge { to = a, speed = up.speed, width = up.width, priority = up.priority }; break; }
-                }
-                return;
-            }
-            edgesA.Add(new Edge { to = b, speed = speed, width = width, priority = priority });
-            if (!senso) nodes[b].edges.Add(new Edge { to = a, speed = speed, width = width, priority = priority });
+            Arco(nodes[a].edges, new Edge { to = b, speed = speed, width = width, priority = priority, unico = unico, ztl = ztl });
+            if (!senso) Arco(nodes[b].edges, new Edge { to = a, speed = speed, width = width, priority = priority, unico = unico, contromano = unico, ztl = ztl });
         }
 
-        void AddPolyline(SalentoWorld world, List<Vector3> pts, float speed, float width, int priority, bool inTown, bool senso = false)
+        /// <summary>Segna gli archi da cui non si esce più senza tornare indietro o andare contromano: lì il traffico si incastrava.</summary>
+        void SegnaCieche()
+        {
+            for (bool cambiato = true; cambiato;)
+            {
+                cambiato = false;
+                for (int a = 0; a < nodes.Count; a++)
+                {
+                    var edges = nodes[a].edges;
+                    for (int i = 0; i < edges.Count; i++)
+                    {
+                        var e = edges[i];
+                        if (e.cieca || e.contromano) continue;
+                        bool esce = false;
+                        foreach (var x in nodes[e.to].edges) if (x.to != a && !x.contromano && !x.cieca) { esce = true; break; }
+                        if (esce) continue;
+                        e.cieca = true; edges[i] = e; cambiato = true;
+                    }
+                }
+            }
+        }
+
+        static void Arco(List<Edge> edges, Edge e)
+        {
+            for (int i = 0; i < edges.Count; i++)
+            {
+                if (edges[i].to != e.to) continue;
+                // due vie sullo stesso tratto: vale la più larga e importante, e il verso permesso da una delle due
+                var v = edges[i];
+                v.speed = Mathf.Max(v.speed, e.speed); v.width = Mathf.Max(v.width, e.width); v.priority = Mathf.Max(v.priority, e.priority);
+                v.unico &= e.unico; v.contromano &= e.contromano; v.ztl &= e.ztl;
+                edges[i] = v;
+                return;
+            }
+            edges.Add(e);
+        }
+
+        void AddPolyline(SalentoWorld world, List<Vector3> pts, float speed, float width, int priority, bool inTown, bool senso = false,
+            bool unico = false, bool ztl = false)
         {
             int prev = -1;
             for (int i = 0; i < pts.Count; i++)
             {
                 if (world != null && !world.IsOnLand(pts[i])) { prev = -1; continue; }
                 int cur = NodeAt(pts[i], inTown);
-                if (prev >= 0) Link(prev, cur, speed, width, priority, senso);
+                if (prev >= 0) Link(prev, cur, speed, width, priority, senso, unico, ztl);
                 prev = cur;
             }
         }

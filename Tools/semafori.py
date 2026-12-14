@@ -10,8 +10,8 @@ oppure uno per braccio prima dell'incrocio (o sulle strisce). Qui i segni vicini
 semaforo per ogni braccio percorribile. Un attraversamento semaforico lontano dagli incroci resta da solo.
   semafori: [{x, y, bracci: [x, y, dx, dy, larghezza, fase, ...]}]
   x, y = metri dal centro del paese; per ogni braccio: punto d'arresto sull'asse della via, verso di chi arriva,
-  larghezza della via, fase (0 = strada principale, 1 = le altre: hanno il verde a turno).
-Da rilanciare dopo osm_to_salento.py e dettagli_citta.py.
+  larghezza della via (negativa = senso unico), fase (0 = strada principale, 1 = le altre: hanno il verde a turno).
+Di solito lo lancia Tools/viabilita.py, che prima mette i sensi unici: da una via in uscita non arriva nessuno, niente semaforo.
 """
 import json
 import math
@@ -55,6 +55,16 @@ def rete(ways):
                 g.setdefault(a, []).append((b, w))
                 g.setdefault(b, []).append((a, w))
     return g
+
+
+def contromano(ways):
+    """{(da, a)}: i tratti che non si possono percorrere in quel verso (campo "senso" messo da viabilita.py)."""
+    no = set()
+    for w in ways:
+        if w.get("senso") and prio(w["kind"]) is not None:
+            p = list(zip(w["points"][::2], w["points"][1::2]))
+            no |= {(b, a) if w["senso"] > 0 else (a, b) for a, b in zip(p, p[1:])}
+    return no
 
 
 def aggancia(p, g, entro=7.0):
@@ -101,7 +111,7 @@ def lungo(v, n, g, metri):
         v, n = n, next(x for x, _ in g[n] if x != v)
 
 
-def impianti(segnali, strisce, g):
+def impianti(segnali, strisce, g, contro=frozenset()):
     """Dai segni di OSM agli impianti veri: [{x, y, bracci}]"""
     nodi, soli = {}, []            # incrocio -> segni che gli appartengono
     for x, y, pedoni in segnali:
@@ -138,6 +148,8 @@ def impianti(segnali, strisce, g):
         for v in area:
             larghe = [w["width"] for _, w in g[v]]
             for n, w in g[v]:
+                if (n, v) in contro:
+                    continue                              # senso unico in uscita: di lì non arriva nessuno
                 # dove porta questa via? se a un altro incrocio dell'impianto non è un braccio
                 p, u, fatto = lungo(v, n, g, 45.0)
                 capo, prec = n, v
@@ -155,13 +167,13 @@ def impianti(segnali, strisce, g):
                             stop = max(stop, m + prima)
                             break
                 p, u, _ = lungo(v, n, g, min(stop, 28.0))
-                bracci.append({"p": p, "u": u, "w": w["width"], "k": prio(w["kind"])})
+                bracci.append({"p": p, "u": u, "w": -w["width"] if w.get("senso") else w["width"], "k": prio(w["kind"])})
         # doppie carreggiate e vie parallele possono dare due punti quasi uguali
         tenuti = []
-        for b in sorted(bracci, key=lambda b: (-b["k"], -b["w"])):
+        for b in sorted(bracci, key=lambda b: (-b["k"], -abs(b["w"]))):
             if all(math.dist(b["p"], t["p"]) > 4 or b["u"][0] * t["u"][0] + b["u"][1] * t["u"][1] < 0.7 for t in tenuti):
                 tenuti.append(b)
-        if len(tenuti) < 2:
+        if len(tenuti) < (1 if contro else 2):
             continue
         a0 = math.atan2(tenuti[0]["u"][1], tenuti[0]["u"][0])
         for b in tenuti:
@@ -172,8 +184,8 @@ def impianti(segnali, strisce, g):
         L = math.dist(a, b)
         u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
         if all(math.dist(q, c) > 25 and all(math.dist(q, t["p"]) > 15 for t in bb) for c, bb in fuori):
-            fuori.append((q, [{"p": (q[0] - u[0] * s * 3.5, q[1] - u[1] * s * 3.5), "u": (u[0] * s, u[1] * s), "w": w["width"],
-                               "k": prio(w["kind"]), "f": 0} for s in (1, -1)]))
+            fuori.append((q, [{"p": (q[0] - u[0] * s * 3.5, q[1] - u[1] * s * 3.5), "u": (u[0] * s, u[1] * s), "w": -w["width"] if w.get("senso") else w["width"],
+                               "k": prio(w["kind"]), "f": 0} for s in (1, -1) if ((a, b) if s > 0 else (b, a)) not in contro]))
     return [{"x": round(c[0], 1), "y": round(c[1], 1),
              "bracci": [round(v, 2) for b in bb for v in (*b["p"], *b["u"], b["w"], b["f"])]} for c, bb in fuori]
 
@@ -190,7 +202,7 @@ def elabora(paese):
         print(f"  {paese}: manca {osm} (osm_download.py --town {paese}), saltato")
         return
     d, cos0, _ = carica(paese)
-    s = impianti(*segni(osm, lambda lon, lat: ((lon - d["centerLon"]) * 111320 * cos0, (lat - d["centerLat"]) * 110574)), rete(d["ways"]))
+    s = impianti(*segni(osm, lambda lon, lat: ((lon - d["centerLon"]) * 111320 * cos0, (lat - d["centerLat"]) * 110574)), rete(d["ways"]), contromano(d["ways"]))
     if not s and not d.get("semafori"):
         return
     d["semafori"] = s
@@ -219,6 +231,7 @@ def controllo(paese, cartella):
         b = s["bracci"]
         for k in range(0, len(b), 6):
             x, y, dx, dy, w, f = b[k:k + 6]
+            w = abs(w)
             col = (60, 255, 90) if f == 0 else (255, 60, 60)
             dr.line([px(x, y), px(x + dy * w / 2, y - dx * w / 2)], fill=col, width=4)
             dr.line([px(x - dx * 8, y - dy * 8), px(x, y)], fill=col, width=2)
