@@ -102,7 +102,7 @@ chiudono con un gesto piccolo (l'insulina, una teglia in più), non con una sent
 ### 9. La svolta comoda
 Non è un difetto di battuta ma si vede nelle battute: qualcuno sa una cosa senza che si capisca come, o un
 oggetto è lì per caso. Chiediti «e questo come lo sa?» e fallo dire in mezza riga («E tu come lo sai?»).
-Se la risposta non c'è, il problema è di trama: passa alla skill **salento-missioni**.
+Se la risposta non c'è, il problema è di trama: passa alla skill **salento-storia**.
 
 ## Il controllo automatico
 

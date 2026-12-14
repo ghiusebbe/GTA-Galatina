@@ -115,7 +115,7 @@ Gli `id` dei file sono rimasti quelli di prima (salvataggi, radio e secondarie c
 | 3 | **Il morto che cammina** — *Lu muertu ca camina* | Lecce → Copertino | Don Totò, vivo ma morto per l'anagrafe, va salvato dai sicari. In macchina Uccio gli dice chi ha firmato. |
 | 3 | **La vendetta del Ragno** — *La vendetta de lu Ragnu* | Galatina, Piazza San Pietro | Difesa della pasticceria. Scrascia: «tuo padre non era un santo: chiedi a Gallipoli per chi lavorava». |
 | **4** | **Le bionde di Mesciu Ninu** — *Le bionde de Mesciu Ninu* | Gallipoli | Il mercato paga il pizzo per le case pollaio. Mesciu Ninu racconta il no del padre di Uccio, e il proprio sì. |
-| 4 | **Scommesse sul molo** — *La cursa de la notte* | Gallipoli → Nardò → Gallipoli | Gara notturna contro il corriere degli affitti in nero, macchina contro macchina: nel cruscotto della sua c'è l'ora dello sbarco. |
+| 4 | **Scommesse sul molo** — *La cursa de la notte* | Gallipoli → Nardò → Gallipoli | Per far lasciare in pace lo zio bisogna togliere i soldi a Scrascia: gara notturna contro il suo corriere, macchina contro macchina. Nel cruscotto della sua c'è l'ora dello sbarco. |
 | 4 | **Porto Selvaggio** — *Portu Sarvaggiu* | Gallipoli → Porto Selvaggio | Lo sbarco porta contanti e manifesti «Malafronte sindaco». Ogni busta ha un numero di pagina: esiste un libro. |
 | **5** | **Il castello di Otranto** — *Lu castellu* | Otranto | All'alba Lu Scarpone scappa in traghetto con la macchina e la cassa del capo. Fermato, dice dov'è il libro. In macchina c'è l'insulina di Scrascia. |
 | 5 | **Il libro dei favori** — *Lu libru de li piacìri* | Otranto → Castro → Otranto | Nella Zinzulusa il libro con tutti i debitori di Scrascia: lo zio, Gino, Mesciu Ninu («pescatore, innocuo») e Uccio. |

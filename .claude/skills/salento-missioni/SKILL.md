@@ -11,7 +11,8 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 
 ## Regole della storia
 
-- **Tono**: storia originale sul tarantismo come metafora (il "ragno" Spada, il veleno dei debiti, la cura della comunità).
+- **Tono**: storia originale sul tarantismo come metafora (i debiti e i favori di Scrascia, la cura della comunità).
+  La metafora non si dice mai in una battuta. Per trama, svolte e finale usa la skill **salento-storia**.
   Tradizioni, santi e feste sono lo sfondo e la cura, **mai da prendere in giro**.
 - **Dialetto + `it`**: ogni battuta in salentino ha la traduzione nel campo `it`. Il dialetto cambia da paese a paese
   (Galatina ≠ Lecce ≠ Gallipoli; griko nella Grecìa): per scriverlo usa la skill **salento-dialetto**.
