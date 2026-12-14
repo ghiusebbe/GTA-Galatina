@@ -48,6 +48,12 @@ namespace Salento.Missions
         SalaBet m_bet;
         GUIStyle m_stile;
 
+        /// <summary>Dove guardare i risultati (il televisore del palinsesto) e dove ritirare (la cassa), con il giocatore
+        /// nella sala; da fuori, la porta della sala da cui si è entrati. Per la freccia di SalaBet.</summary>
+        public static Vector3? TvRisultati => s_sala != null && s_sala.m_stato == Stato.Dentro ? s_sala.m_stanza.TransformPoint(new Vector3(TvX[1], TvY - TvH * 0.5f - 0.06f, TvZ)) : (Vector3?)null;   // sotto lo schermo
+        public static Vector3? Cassa => s_sala != null && s_sala.m_stato == Stato.Dentro ? s_sala.m_stanza.TransformPoint(new Vector3(2.55f, 1.4f, -3.5f)) : (Vector3?)null;
+        public static Vector3? Ingresso => s_sala != null && s_sala.m_spot != null ? s_sala.m_spot.worldPos + Vector3.up * 1.6f : (Vector3?)null;
+
         /// <summary>L'immagine del televisore della partita (per la diretta a tutto schermo di SalaBet).</summary>
         public static Texture TvCalcio => s_sala != null && s_sala.m_tvCalcio != null ? s_sala.m_tvCalcio.Immagine : null;
 
