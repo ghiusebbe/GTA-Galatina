@@ -10,7 +10,7 @@ in `Assets/Salento/Scripts/` (namespace `Salento.*`). Il nucleo di gioco è in `
 con WheelCollider), `PedAI`, `PlayerController` + `FollowCamera`, `Weapons`, `Looks` (aspetto: prefab da
 `Resources/Salento/Persone|Veicoli`, altrimenti primitive). API Unity 6: `linearVelocity`, `FindAnyObjectByType`.
 
-Compila in batch (serve la licenza attiva in Unity Hub):
+Compila in batch sul PC dell'utente (serve la licenza attiva in Unity Hub; nelle sessioni cloud Unity non c'è, vedi `CLAUDE.md`):
 `"/c/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe" -batchmode -nographics -projectPath <progetto> -quit -logFile <log>`
 poi cerca `error CS` nel log.
 
@@ -150,7 +150,8 @@ non introdurli: adatta l'idea al codice che c'è, o chiedi prima all'utente.
 ## Prima di dire "fatto"
 
 - Rileggi il diff: tipi e metodi devono esistere davvero (cercali con Grep nel progetto), poi compila in batch.
-- Se tocchi i dati, lancia il validatore con il Python di Blender:
+- Se tocchi i dati, lancia il validatore: `python3 Tools/validate_salento.py` dove c'è `python3` (sessioni cloud); sul PC
+  dell'utente, con il Python di Blender:
   `"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe" -b --python-exit-code 1 --python Tools/validate_salento.py`
 - Elenca all'utente cosa controllare in Unity (errori in Console, il comportamento da provare in Play).
 
