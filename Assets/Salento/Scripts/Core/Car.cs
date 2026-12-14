@@ -536,7 +536,11 @@ namespace Salento.Core
                 Damage((hit - 6.5f) * 11f * dmgMult, other != null ? other.Driver : null);
             }
             var ped = c.collider.GetComponentInParent<Ped>();
-            if (ped != null) ped.Damage(hit * 6f, Driver);
+            if (ped != null)
+            {
+                ped.Damage(hit * 6f, Driver);
+                SalentoChatter.SayHitByCar(ped);   // se è un passante ed è ancora in piedi, protesta
+            }
         }
 
         /// <summary>Applica le elaborazioni dell'Officina Don Mimmo (motore, carrozzeria rinforzata, assetto sportivo).</summary>
