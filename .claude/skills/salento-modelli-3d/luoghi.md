@@ -8,9 +8,18 @@ Otto monumenti sono stati rifatti da capo perché la prima versione era inventat
 Corigliano e Copertino, villetta e stazione di Galatina, guglia di Soleto, convento di Melpignano, Santa Croce).
 Per non rifarlo due volte:
 
-1. **Pianta**: prendi la sagoma vera da OpenStreetMap (`Tools/osm_download.py`, oppure Overpass) e modella su quella.
-2. **Foto**: almeno tre viste dell'edificio vero (Wikimedia Commons) per altezze, numero di piani, aperture e colori.
-3. **Se pianta o foto non si trovano, dillo** e segna nella riga di `MODELLI_ELENCO.md` che cosa è stimato.
+1. **Il luogo c'è in `world.json`?** Se manca, aggiungilo prima con la skill `salento-mondo` (id, punto dentro la
+   sagoma vicino alla facciata, `heading` verso la via).
+2. **Pianta**: prendi la sagoma vera da OpenStreetMap (`Tools/osm_download.py`, oppure Overpass) e modella su quella.
+   Il gioco toglie la sagoma OSM che contiene il punto del luogo: **se quella sagoma è un isolato intero** (più edifici
+   uniti) sparirebbero anche i vicini. Dividi il poligono in `towns/<paese>.json` e scrivilo all'utente: rilanciando
+   `Tools/osm_to_salento.py` la divisione va rifatta.
+3. **Foto**: tre viste dell'edificio vero (Wikimedia Commons) per altezze, numero di piani, aperture e colori. Con
+   meno di tre vai avanti lo stesso, ma dillo subito e chiedi all'utente una foto sua per le parti che non si vedono.
+   L'API di Commons da cloud risponde spesso 429: riprova più tardi o apri la pagina della categoria; le miniature
+   si scaricano solo a larghezze standard (es. 1280).
+4. **Segna cosa è stimato** in `Tools/sorgenti/<id>/LEGGIMI.md` (fonti, licenze, misure stimate: lo hanno tutti i
+   modelli recenti) e nella riga di `MODELLI_ELENCO.md`.
 
 ## Flusso (`Tools/blender_landmark.py`)
 
@@ -25,7 +34,8 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"
 
 ## Dove scrivere
 
-- **Luoghi**: `Modelli/piazza.py`, `Modelli/monumenti.py` (o script dedicato) usando gli attrezzi di `Modelli/kit.py` (`box`, `prism`, `wedge`, `slab`, `lathe`, `tube`, `disc`, `arch_band`, `spiral`, `entablature`, `statue`, `inscription`, `prop`/`place`, `build`, `save`). `Modelli/galatina_chiesa_madre.py` è il riferimento per facciate barocche ricche.
+- **Luoghi**: i monumenti nuovi vanno in `Modelli/citta_salento.py` (una funzione con il nome dell'id, più la voce in `WHAT`); `Modelli/piazza.py` e `Modelli/monumenti.py` sono quelli di Galatina. Gli script in `Tools/modelli/` (`_comune.py`...) sono la vecchia pipeline: non aggiungerne.
+  Si scrive usando gli attrezzi di `Modelli/kit.py` (`box`, `prism`, `wedge`, `slab`, `lathe`, `tube`, `disc`, `arch_band`, `spiral`, `entablature`, `statue`, `inscription`, `prop`/`place`, `build`, `save`). `Modelli/galatina_chiesa_madre.py` è il riferimento per facciate barocche ricche.
 
 ## Regole
 

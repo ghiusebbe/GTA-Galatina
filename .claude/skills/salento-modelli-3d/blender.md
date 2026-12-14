@@ -13,3 +13,14 @@ Leggilo quando scrivi o correggi uno script `bpy`, o quando uno script funziona 
   `action.id_root` (si passa dagli slot e dal channelbag). OBJ si importa ed esporta con `wm.obj_import` /
   `wm.obj_export` dalla 4.0; FBX e glTF restano sotto `import_scene` / `export_scene`. Uno script che deve girare su
   tutte e due le versioni va provato su tutte e due.
+
+## Attrezzi di `Modelli/kit.py` e render
+
+- Ordine degli argomenti: `box(mat, x0, x1, z0, z1, d0, d1)` con `d` positivo verso l'esterno della facciata;
+  `lathe(mat, x, d, z, ...)` ma `ball(mat, x, z, d, r)`. Controlla la firma prima di usarli.
+- `kit.build()` riscrive le texture condivise `Modelli/textures/salento_*.png` (il disegno casuale dipende dai
+  materiali usati): dopo la costruzione fai `git checkout -- Modelli/textures` se non le volevi cambiare.
+- Un render EEVEE qui dura 20-25 s: lanciane al massimo quattro per comando, o va oltre il tempo limite.
+- La collezione `Riferimento` (sagome dei vicini) esce nei render e può coprire i primi piani: nascondila per quelli.
+- Nel foglio di confronto i modelli vecchi presi da Git LFS escono rosa (texture con i percorsi del PC): il confronto
+  vale per scala e quantità di dettaglio, non per i colori. Non rilanciare il loro script solo per questo.

@@ -6,7 +6,7 @@ description: Fare o migliorare i modelli 3D di GTA-Galatina (luoghi, chiese, pia
 # Modelli 3D di GTA-Galatina (Luoghi, Veicoli e Personaggi)
 
 L'utente non modella a mano: i modelli li costruisci tu con script Python eseguiti da Blender in background,
-e glieli fai vedere con render PNG (spesso è al telefono). Guida completa: `Docs/Salento/MODELLI.md` e `Docs/Salento/WORKFLOW_VELOCE.md`.
+e glieli fai vedere con render PNG (spesso è al telefono). Altri dettagli: `Docs/Salento/MODELLI.md` e `Docs/Salento/WORKFLOW_VELOCE.md`; `MODELLI.md` ha ancora pezzi della vecchia pipeline (foto in facciata, texture 2048, 20-50.000 triangoli): dove contraddice questa skill o `STILE.md`, vincono questi.
 
 ## Ambiente
 
