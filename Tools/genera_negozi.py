@@ -10,7 +10,8 @@ Uso:
   python3 Tools/genera_negozi.py Tools/negozi_lecce.json [--osm lecce.osm]
   python3 Tools/genera_negozi.py --senza-insegne      (solo posizioni, senza pillow: dopo altezze_dbt.py)
 
-Le insegne di Galatina sono immagini PNG disegnate qui ("insegne_png": true nel file del paese);
+Le insegne di Galatina sono immagini PNG disegnate qui ("insegne_png": true nel file del paese), oppure
+fatte a mano con l'IA in Tools/grafiche_ia/insegne/<id>.png (vedi prepara_grafica.py), che vincono sul disegno;
 per gli altri paesi l'insegna è composta dal gioco (pannello colorato, testi e icona da _icone.png),
 così 1.500 locali non pesano 40 MB di immagini.
 
@@ -24,6 +25,7 @@ import json
 import math
 import os
 import random
+import shutil
 import sys
 import xml.etree.ElementTree as ET
 
@@ -272,6 +274,18 @@ def draw_icon_atlas(path):
     atlas.save(path)
 
 
+GRAFICHE_IA = os.path.join(HERE, "grafiche_ia", "insegne")
+
+
+def insegna(n, path):
+    """Insegna PNG: quella fatta a mano con l'IA (Tools/grafiche_ia/insegne/<id>.png) vince su quella disegnata qui."""
+    a_mano = os.path.join(GRAFICHE_IA, n["id"] + ".png")
+    if os.path.exists(a_mano):
+        shutil.copyfile(a_mano, path)
+    else:
+        draw_sign(n, path)
+
+
 def sign_fields(n):
     """Insegna composta dal gioco (niente PNG): testi, colori e icona."""
     return {"signNome": n["nome"], "signTitolo": n["titolo"], "signMotto": n.get("motto", ""),
@@ -405,7 +419,7 @@ def process(spec_path, osm_path, out_all):
             }
             if png:
                 if disegna:
-                    draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
+                    insegna(n, os.path.join(sign_dir, n["id"] + ".png"))
             else:
                 poi.update(sign_fields(n))
             out.append(poi)
@@ -457,7 +471,7 @@ def process(spec_path, osm_path, out_all):
         }
         if png:
             if disegna:
-                draw_sign(n, os.path.join(sign_dir, n["id"] + ".png"))
+                insegna(n, os.path.join(sign_dir, n["id"] + ".png"))
         else:
             poi.update(sign_fields(n))
         out.append(poi)

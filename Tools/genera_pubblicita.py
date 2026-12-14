@@ -8,12 +8,14 @@ notte della pizzica, studio, stadio) + prodotto illustrato a destra + testi a si
 I disegni sono originali (niente loghi veri).
 
 Uso:  python3 Tools/genera_pubblicita.py
+Se esiste Tools/grafiche_ia/pubblicita/<id>.jpg (fatto a mano con l'IA, vedi prepara_grafica.py) si usa quello.
 Richiede pillow (pip install pillow).
 """
 import json
 import math
 import os
 import random
+import shutil
 import sys
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -27,6 +29,7 @@ def font(names, size):
     """Come genera_negozi.font, ma con caratteri di riserva (il corsivo non c'è su tutti i sistemi)."""
     return _font(list(names) + ["DejaVuSerif-Bold.ttf", "DejaVuSerif.ttf", "DejaVuSans-Bold.ttf", "DejaVuSans.ttf"], size)
 
+GRAFICHE_IA = os.path.join(HERE, "grafiche_ia", "pubblicita")
 OUT = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento", "Pubblicita")
 SS = 2                     # supersampling
 W, H = 1536 * SS, 768 * SS
@@ -423,7 +426,11 @@ def main():
             os.remove(os.path.join(OUT, f))
     random.seed(1)
     for m in spec["manifesti"]:
-        poster(m, os.path.join(OUT, m["id"] + ".jpg"))
+        a_mano = os.path.join(GRAFICHE_IA, m["id"] + ".jpg")   # fatto a mano con l'IA: vince sul disegno
+        if os.path.exists(a_mano):
+            shutil.copyfile(a_mano, os.path.join(OUT, m["id"] + ".jpg"))
+        else:
+            poster(m, os.path.join(OUT, m["id"] + ".jpg"))
     print(f"{len(spec['manifesti'])} cartelloni -> {OUT}")
 
 

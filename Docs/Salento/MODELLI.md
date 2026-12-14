@@ -249,6 +249,26 @@ python3 Tools/negozi_auto.py lecce Tools/osm_cache/lecce.osm
 python3 Tools/genera_negozi.py
 ```
 
+### Grafiche fatte a mano con l'IA (Nano Banana)
+
+L'utente fa insegne, cartelloni, loghi e scritte con Nano Banana, partendo dai prompt che gli prepara Claude
+(formato in prima riga, oggetto visto di fronte, sfondo verde pieno `#00FF00` dove non è rettangolare).
+Le immagini preparate stanno in `Tools/grafiche_ia/` e **vincono su quelle disegnate dagli script**:
+
+| Cartella | Cosa | Chi la usa |
+|---|---|---|
+| `grafiche_ia/insegne/<id>.png` | insegna del locale, tela trasparente 1024×320 (= 3,2 × 1 m) | `genera_negozi.py` (paesi con `insegne_png`) |
+| `grafiche_ia/pubblicita/<id>.jpg` | cartellone 1536×768 | `genera_pubblicita.py` |
+| `grafiche_ia/da_usare/` | grafiche pronte per cui il gioco non ha ancora un posto (loghi delle auto, scritte sui furgoni, graffiti) | nessuno, per ora |
+
+I prompt delle 70 insegne di Galatina, con numero e larghezza vera di ognuna, sono in
+`Tools/grafiche_ia/prompt_insegne_galatina.json` (scritto da `prompt_insegne_galatina.py`): quando arriva
+l'immagine n. X si prepara con la `larghezza` di quella voce.
+
+Per prepararle: `python3 Tools/prepara_grafica.py <immagine> <uscita> --insegna <larghezza in metri>`
+(toglie il verde e mette l'insegna alla misura vera, es. `0.85` per un pannello di 85 cm), `--logo 256` oppure
+`--cartellone` (ritaglia a 2:1). Poi copia il file in `Resources/Salento/Insegne` o `Pubblicita`, oppure rilancia lo script.
+
 Conviene tenere questi locali **fuori dalle vicende criminali** della storia: le missioni usano solo posti inventati
 (Pasticceria De Paolis, Bar Sport...).
 
