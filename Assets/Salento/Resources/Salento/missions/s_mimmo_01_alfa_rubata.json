@@ -82,7 +82,7 @@
       ],
       "count": 4,
       "behaviour": "hostile",
-      "weapon": 346,
+      "weapon": 336,
       "offset": {
         "x": 12,
         "y": -10
@@ -99,9 +99,13 @@
       }
     },
     {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
       "type": "killAll",
       "tag": "guardie_alfa",
-      "text": "Elimina le guardie intorno all'Alfa Remo"
+      "text": "Caccia le guardie intorno all'Alfa Remo"
     },
     {
       "type": "enterVehicle",

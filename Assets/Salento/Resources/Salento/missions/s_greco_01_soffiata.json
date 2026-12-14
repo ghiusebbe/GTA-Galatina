@@ -104,6 +104,10 @@
       }
     },
     {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
       "type": "killAll",
       "tag": "scorta_corriere",
       "text": "Elimina la scorta e recupera la cartella delle tangenti"

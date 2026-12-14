@@ -5,7 +5,9 @@
 
 Stampa, per ogni missione in ordine: da cosa dipende, quanti personaggi mette in scena, quanti scontri,
 con che arma, e come finisce. Serve a fare a mano la prova del «ma / quindi» e a vedere dove il gioco
-dice una cosa diversa dalla storia. Gli AVVISI sono cose da guardare, non errori.
+dice una cosa diversa dalla storia. Controlla anche i vicoli ciechi di salento-missioni che si vedono
+dai dati (timer mai spento, nemici armati senza arma data, tag tolto e poi atteso). Gli AVVISI sono cose
+da guardare, non errori.
 """
 import glob, json, os, sys
 
@@ -16,6 +18,44 @@ MAX_NPC = 8          # l'utente vuole pochi personaggi in scena
 MAX_AZIONE = 2       # obiettivi d'azione di fila senza un dialogo (regola di salento-missioni)
 AZIONE = ("killAll", "chase", "escape", "protect")
 ARMI_DA_FUOCO = range(340, 360)   # id San Andreas: pistole, fucili, mitragliette
+
+
+ATTESA = ("goto", "deliver", "enterVehicle", "killAll", "escape", "protect", "chase", "bet")
+
+
+def vicoli_ciechi(m):
+    """I vicoli ciechi di salento-missioni che si vedono dai dati: la missione si può finire?"""
+    out, st = [], m.get("steps", [])
+    timer = dato = False
+    tolti, ped = set(), {}
+    for i, s in enumerate(st):
+        t, tag = s["type"], s.get("tag")
+        if t == "timer":
+            timer = True
+        elif t == "clearTimer":
+            timer = False
+        elif t == "giveWeapon":
+            dato = True
+        elif t in ("spawnPeds", "spawnVehicle"):
+            tolti.discard(tag)
+            if t == "spawnPeds":
+                ped[tag] = s
+        elif t == "despawn":
+            tolti.add(tag)
+        if t in ATTESA and tag in tolti:
+            out.append(f"passo {i}: {t} aspetta «{tag}», che un despawn ha già tolto")
+        if t in ("killAll", "protect") and not dato and ped.get(tag, {}).get("weapon", -1) > 0:
+            out.append(f"passo {i}: nemici armati ({ped[tag]['weapon']}) e nessun giveWeapon prima")
+    if timer:
+        out.append("un timer resta acceso fino alla fine: manca clearTimer")
+    if m.get("repeatable") and any(s["type"] == "giveWeapon" for s in st):
+        out.append("missione ripetibile che regala un'arma")
+    if m.get("chapter", 9) == 1 or (not m.get("chapter") and set(m.get("requires") or []) <= {"c1_01_lu_ritornu", "c1_02_pasticciotti"}):
+        for s in st:
+            if s["type"] == "spawnPeds" and s.get("weapon", -1) in ARMI_DA_FUOCO and s.get("behaviour") == "hostile" \
+                    and any(x["type"] == "killAll" and x.get("tag") == s["tag"] for x in st):
+                out.append(f"scontro a fuoco con «{s['tag']}» giocabile dal capitolo 1: fuori dalla scala delle armi")
+    return out
 
 
 def main():
@@ -54,6 +94,7 @@ def main():
         pesanti = [a for a in armi if a in (350, 352)]
         if any(a in ARMI_DA_FUOCO for a in armi) and (cap == 1 or (cap == 2 and pesanti and m['id'] != 'c2_04_la_ronda')):
             avvisi.append(f"{m['id']}: arma {armi} fuori dalla scala delle armi (salento-storia, prova 6)")
+        avvisi += [f"{m['id']}: {v}" for v in vicoli_ciechi(m)]
     print()
     for a in avvisi:
         print("AVVISO", a)

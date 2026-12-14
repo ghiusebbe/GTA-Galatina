@@ -104,6 +104,10 @@
       }
     },
     {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
       "type": "killAll",
       "tag": "ladri_bibite",
       "text": "Caccia gli sgherri attorno al furgone"

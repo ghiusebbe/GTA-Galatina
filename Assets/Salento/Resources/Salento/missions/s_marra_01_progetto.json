@@ -80,7 +80,7 @@
         126,
         127
       ],
-      "count": 4,
+      "count": 3,
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
@@ -131,13 +131,17 @@
         126,
         127
       ],
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
         "x": -36,
         "y": -3
       }
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
     },
     {
       "type": "killAll",

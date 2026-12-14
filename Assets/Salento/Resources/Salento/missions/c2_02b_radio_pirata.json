@@ -236,6 +236,11 @@
       ]
     },
     {
+      "type": "message",
+      "text": "Fari sulla salita del castello: la radio l'hanno sentita anche gli uomini di Scrascia.",
+      "seconds": 3
+    },
+    {
       "type": "killAll",
       "tag": "assalto_radio",
       "text": "Difendi Ninetta e la radio dagli uomini di Scrascia"

@@ -118,12 +118,17 @@
       "type": "deliver",
       "text": "Arriva al posto di blocco di Castro",
       "poi": "castro_grotta",
-      "radius": 60,
+      "radius": 80,
       "offset": {
         "x": -40,
         "y": -40
       },
       "vehicleTag": "auto_prove"
+    },
+    {
+      "type": "message",
+      "text": "Un furgone di traverso sulla litoranea. Scendono in tre. Lascia l'auto indietro: dentro c'è il libro.",
+      "seconds": 4
     },
     {
       "type": "giveWeapon",

@@ -138,6 +138,10 @@
       }
     },
     {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
       "type": "killAll",
       "tag": "esattori_ostili",
       "text": "Metti KO gli esattori e riprendi le cambiali di Gino"

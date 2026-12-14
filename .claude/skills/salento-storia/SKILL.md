@@ -122,6 +122,8 @@ ludonarrativa» di C. Hocking).
   Dal capitolo 3 c'è uno scontro a fuoco in quasi ogni missione (deciso con l'utente), e ognuno nasce
   da un «ma»: a Porta Napoli gli tagliano la strada, sul molo chi perde non paga, a Castro c'è un
   furgone di traverso. Fa eccezione il mercato di Gallipoli (c4_01): lì Uccio deve farlo «cu le mani».
+  La scala vale anche per le **secondarie**: guarda da quando sono giocabili (`requires`). Quelle che si
+  aprono nel capitolo 1 sono risse.
   Sparano sempre prima loro. Le armi non sono mai sue, e alla fine le porta in Procura (c6_01).
   Se aggiungi uno scontro a fuoco prima di c2_04, o un'arma che non sta in questa scala, manca un gradino.
 - I testi degli obiettivi restano «caccia», «ferma», «respingi».
@@ -182,7 +184,9 @@ formalità.» Se la scena è solo "figa", non è ancora una scena.
 
 ## Prima di dire "fatto"
 
-1. `python3 Tools/controlla_storia.py`: rileggi la fila e gli avvisi.
+1. `python3 Tools/controlla_storia.py` e `python3 Tools/controlla_storia.py s_`: rileggi la fila e gli
+   avvisi. Lo script controlla anche i vicoli ciechi di **salento-missioni** che si vedono dai dati; gli
+   agguati non annunciati e la curva di tensione vanno guardati a mano.
 2. Fai a mano la prova 1 sul capitolo toccato e su quello dopo.
 3. Aggiorna `Docs/Salento/STORIA.md` (trama in breve e tabella delle missioni) e, se hai seminato o
    raccolto, la tabella dei tormentoni in `VOCI.md`.

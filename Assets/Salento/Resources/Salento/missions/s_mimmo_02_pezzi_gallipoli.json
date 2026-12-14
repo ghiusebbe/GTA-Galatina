@@ -109,7 +109,7 @@
       ],
       "count": 3,
       "behaviour": "hostile",
-      "weapon": 346,
+      "weapon": 336,
       "offset": {
         "x": 6,
         "y": -10
@@ -125,6 +125,10 @@
         "y": -10
       },
       "vehicleTag": "furgone_mimmo"
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 336
     },
     {
       "type": "killAll",

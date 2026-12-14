@@ -121,6 +121,10 @@
       ]
     },
     {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
       "type": "killAll",
       "tag": "pizzo",
       "text": "Caccia gli esattori dal mercato"
