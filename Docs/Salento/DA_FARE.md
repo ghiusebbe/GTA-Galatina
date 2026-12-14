@@ -21,7 +21,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Poi, stesso giorno, viaggio simulato verso Lecce a 90 km/h: c'era uno scatto da 0,29 s ogni 115 m, ovunque, a ogni rifacimento della NavMesh dei pedoni. Con celle da 33 cm invece di 17 è sparito: in 2,5 km il fotogramma peggiore è 166 ms, 3 oltre i 100 ms, nessuno oltre 250. Lecce è pronta 1,3 km prima del centro.
   - Manca: guardare se i pedoni camminano ancora bene nei vicoli stretti con la NavMesh più grossolana; il passo da 0,16 s delle piante per la NavMesh; rifare la prova con un'auto guidata davvero; a Lecce restano 4400 disegni per fotogramma (auto in 15 pezzi l'una, 125 forme di finestra da 500 triangoli); misurare in una build vera e su telefono.
 - [ ] **Controller**: gamepad per guida, a piedi, menu e mappa
-  - Scritto il 13/12/2026 (`Scripts/Core/Comandi.cs`, schema nel README), compila e il gioco parte. **Mai provato con un pad vero**: non ce n'era uno collegato.
+  - Scritto il 13/12/2026 (`Scripts/Core/Comandi.cs`, schema nel README), compila e il gioco parte.
+  - Provato dall'utente il 14/12/2026 con un pad tipo PS4: i comandi funzionano tutti. Prima la visuale girava da sola, perché assi e pulsanti PlayStation sono in un altro ordine: ora il tipo di pad si riconosce dal nome. Un pad Xbox vero resta da provare.
   - Manca: selezione nei pannelli fatti col mouse (scommesse, negozi, diario), scelta diretta dell'arma, vibrazione, scritte a schermo che dicono ancora "premi F".
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 

@@ -75,7 +75,7 @@ namespace Salento.Core
                 // Input diretto (Car.cs applica già sterzo progressivo adattivo alla velocità senza doppio ritardo!)
                 vehicle.accelerator = Mathf.Clamp(Input.GetAxisRaw("Vertical") + Comandi.Gas - Comandi.Freno, -1f, 1f);   // W/S o grilletti
                 vehicle.steering = Input.GetAxisRaw("Horizontal");
-                vehicle.handBrake = Comandi.Tasto(KeyCode.Space) || Input.GetKey(KeyCode.JoystickButton0);   // Spazio, X o A
+                vehicle.handBrake = Comandi.Tasto(KeyCode.Space) || Comandi.PulsanteA;   // Spazio, X o A
 
                 // sparo dal finestrino: tasto destro per mirare (la telecamera resta dove la giri), sinistro per sparare
                 HandleWeaponSwitch();

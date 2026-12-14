@@ -15,7 +15,9 @@ namespace Salento.Core
     ///   croce su          azione vicina (missione, negozio, lavoro)      croce destra  radio      croce giù  clacson
     ///   Start             mappa grande                                   Back  diario
     ///   levetta destra premuta   cambia visuale in auto
-    /// Gli assi "Pad ..." stanno in ProjectSettings/InputManager.asset.
+    /// I pad PlayStation hanno assi e pulsanti in un altro ordine: stessi posti (A = croce, B = cerchio, X = quadrato,
+    /// Y = triangolo, Back = Share, Start = Options), tradotti da <see cref="PlayStation"/>.
+    /// Gli assi "Pad ..." (Xbox) e "PS ..." stanno in ProjectSettings/InputManager.asset.
     /// </summary>
     public static class Comandi
     {
@@ -29,10 +31,49 @@ namespace Salento.Core
             try { return Input.GetAxisRaw(nome); } catch (System.ArgumentException) { return 0f; }
         }
 
+        static bool s_ps;
+        static float s_prossimoNome;
+        /// <summary>Il pad collegato è di tipo PlayStation. Riletto ogni secondo: si può collegare a gioco aperto.</summary>
+        // ponytail: si guarda il nome del primo pad collegato; con due pad di tipo diverso vale solo lui
+        static bool PlayStation
+        {
+            get
+            {
+                if (Time.unscaledTime < s_prossimoNome) return s_ps;
+                s_prossimoNome = Time.unscaledTime + 1f;
+                s_ps = false;
+                foreach (var nome in Input.GetJoystickNames())
+                {
+                    if (string.IsNullOrEmpty(nome)) continue;   // posto di un pad staccato
+                    s_ps = NomePlayStation(nome);
+                    break;
+                }
+                return s_ps;
+            }
+        }
+
+        /// <summary>"Wireless Controller" e basta è il nome del DualShock 4 vero.</summary>
+        public static bool NomePlayStation(string nome)
+        {
+            string n = nome.Trim().ToLowerInvariant();
+            return n == "wireless controller" || n.Contains("ps4") || n.Contains("ps5") || n.Contains("playstation")
+                || n.Contains("dualshock") || n.Contains("dualsense");
+        }
+
+        static float AssePad(string asse) => Asse((PlayStation ? "PS " : "Pad ") + asse);
+
+        /// <summary>Grilletto da 0 a 1. Sui PlayStation l'asse va da -1 (a riposo) a 1, e Unity dà 0 finché non si
+        /// muove: si legge solo mentre il suo pulsante risulta premuto, se no sembrerebbe premuto a metà.</summary>
+        static float Grilletto(string asse, KeyCode pulsantePs)
+        {
+            if (!PlayStation) return Mathf.Clamp01(Asse("Pad " + asse));
+            return Input.GetKey(pulsantePs) ? Mathf.Clamp01((Asse("PS " + asse) + 1f) * 0.5f) : 0f;
+        }
+
         /// <summary>Levetta destra: x verso destra, y verso l'alto.</summary>
-        public static Vector2 Visuale => new Vector2(Asse("Pad RX"), -Asse("Pad RY"));
-        public static float Gas => Mathf.Clamp01(Asse("Pad RT"));
-        public static float Freno => Mathf.Clamp01(Asse("Pad LT"));
+        public static Vector2 Visuale => new Vector2(AssePad("RX"), -AssePad("RY"));
+        public static float Gas => Grilletto("RT", KeyCode.JoystickButton7);
+        public static float Freno => Grilletto("LT", KeyCode.JoystickButton6);
         /// <summary>Mira a piedi: tasto destro del mouse o LT.</summary>
         public static bool Mira => Input.GetMouseButton(1) || Freno > Soglia;
         /// <summary>Sparo a piedi: tasto sinistro del mouse o RT.</summary>
@@ -56,12 +97,31 @@ namespace Salento.Core
             if (s_frame == Time.frameCount) return;
             s_frame = Time.frameCount;
             s_suPrima = s_su; s_giuPrima = s_giu; s_dxPrima = s_dx;
-            float x = Asse("Pad DX"), y = Asse("Pad DY");
+            float x = AssePad("DX"), y = AssePad("DY");
             s_su = y > Soglia; s_giu = y < -Soglia; s_dx = x > Soglia;
         }
 
-        /// <summary>Pulsante del pad che fa lo stesso lavoro del tasto (None se non ce n'è).</summary>
+        /// <summary>Freno a mano col pulsante A (croce sui PlayStation), oltre a quello di Spazio.</summary>
+        public static bool PulsanteA => Input.GetKey(Pulsante(KeyCode.Return));
+
         static KeyCode Pulsante(KeyCode tasto)
+        {
+            var p = PulsanteXbox(tasto);
+            if (!PlayStation) return p;
+            switch (p)
+            {
+                case KeyCode.JoystickButton0: return KeyCode.JoystickButton1;    // croce
+                case KeyCode.JoystickButton1: return KeyCode.JoystickButton2;    // cerchio
+                case KeyCode.JoystickButton2: return KeyCode.JoystickButton0;    // quadrato
+                case KeyCode.JoystickButton6: return KeyCode.JoystickButton8;    // Share
+                case KeyCode.JoystickButton7: return KeyCode.JoystickButton9;    // Options
+                case KeyCode.JoystickButton9: return KeyCode.JoystickButton11;   // levetta destra
+                default: return p;                                               // triangolo, L1 e R1 coincidono
+            }
+        }
+
+        /// <summary>Pulsante del pad Xbox che fa lo stesso lavoro del tasto (None se non ce n'è).</summary>
+        static KeyCode PulsanteXbox(KeyCode tasto)
         {
             switch (tasto)
             {

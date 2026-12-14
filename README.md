@@ -92,7 +92,7 @@ Altre voci del menu **Salento**:
 | **J** | Diario delle missioni | |
 | **Tab** | Mappa grande (rotellina = zoom, frecce = sposta) | |
 
-**Gamepad** (disposizione Xbox; ancora da provare con un pad vero). Tutto in `Scripts/Core/Comandi.cs`.
+**Gamepad** (nomi Xbox; i pad PlayStation sono riconosciuti da soli: A = croce, B = cerchio, X = quadrato, Y = triangolo, Back = Share, Start = Options). Tutto in `Scripts/Core/Comandi.cs`.
 
 | Pulsante | A piedi | In auto / in barca |
 |---|---|---|
