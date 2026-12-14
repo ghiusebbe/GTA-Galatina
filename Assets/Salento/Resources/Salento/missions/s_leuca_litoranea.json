@@ -37,7 +37,7 @@
           "it": "La litoranea Leuca–Otranto è la strada più bella del mondo. Io la faccio in sette minuti. Tu?"
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Iu la fazzu guardandu lu panorama.",
           "it": "Io la faccio guardando il panorama."
         },
@@ -47,14 +47,14 @@
           "it": "Allora ci metti tre giorni, nonno."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Chiàmame n'addhra fiata nonnu, e lu panorama te lu fazzu vidire de lu fundu de la scogliera.",
           "it": "Chiamami un'altra volta nonno e il panorama te lo faccio vedere dal fondo della scogliera."
         },
         {
           "speaker": "Giovane",
-          "text": "Uh, lu turinese s'à ncazzatu! Va bonu, va bonu. Setti minuti... nonnu.",
-          "it": "Uh, il torinese si è incazzato! Va bene, va bene. Sette minuti... nonno.",
+          "text": "Uh, lu barista s'à ncazzatu! Va bonu, va bonu. Setti minuti... nonnu.",
+          "it": "Uh, il barista si è incazzato! Va bene, va bene. Sette minuti... nonno.",
           "nota": "Ride e scappa"
         }
       ]
@@ -118,5 +118,6 @@
   ],
   "reward": 350,
   "outro": "Tra lo Ionio e l'Adriatico, il vento in faccia: la strada più bella del mondo.",
-  "repeatable": true
+  "repeatable": true,
+  "playAs": 7
 }

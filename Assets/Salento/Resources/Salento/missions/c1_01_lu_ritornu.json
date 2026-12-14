@@ -22,11 +22,17 @@
       "tag": "auto_uccio",
       "poi": "galatina_stazione",
       "model": 410,
-      "heading": 90,
       "offset": {
         "x": 6,
         "y": -4
-      }
+      },
+      "heading": 90,
+      "mustSurvive": false
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "auto_uccio",
+      "text": "Sali sulla Pandora a noleggio"
     },
     {
       "type": "dialogue",
@@ -39,8 +45,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "No, zio. Suntu la Guardia di Finanza.",
-          "it": "No, zio. È la Guardia di Finanza."
+          "text": "No, ziu. Suntu la Finanza.",
+          "it": "No, zio. È la Finanza."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -50,8 +56,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Suntu a la stazione. Aggiu nuleggiatu na Pandora. Diciannove euro a lu giornu.",
-          "it": "Sono alla stazione. Ho noleggiato una Pandora. Diciannove euro al giorno."
+          "text": "Aggiu nuleggiatu na Pandora. Diciannove euro a lu giornu.",
+          "it": "Ho noleggiato una Pandora. Diciannove euro al giorno."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -60,7 +66,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Sono uno che si è fatto quattordici ore di treno, zio. Con un bambino che mi ha vomitato sulla scarpa a Foggia."
+          "text": "Quattordici ore di treno, zio. A Foggia un bambino mi ha vomitato sulla scarpa."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -97,6 +103,7 @@
         "y": 3
       },
       "heading": 90,
+      "mustSurvive": false,
       "model": 44
     },
     {
@@ -104,7 +111,8 @@
       "lines": [
         {
           "speaker": "Uccio",
-          "text": "Zio. La sorpresa ete la vetrina sfondata?",
+          "text": "Ziu. La sorpresa ete la vetrina scasciata?",
+          "it": "Zio. La sorpresa è la vetrina sfasciata?",
           "shot": "campo",
           "actions": [
             {
@@ -113,8 +121,7 @@
               "target": "Uccio"
             }
           ],
-          "mood": "boh",
-          "it": "Zio. La sorpresa è la vetrina sfondata?"
+          "mood": "boh"
         },
         {
           "speaker": "Zio Cosimo",
@@ -165,13 +172,13 @@
         {
           "speaker": "Uccio",
           "text": "Puru tie stai benissimu, ziu. Tieni la facce de unu ca nu dorme de lu 2015.",
-          "mood": "boh",
-          "it": "Pure tu stai benissimo, zio. Hai la faccia di uno che non dorme dal 2015."
+          "it": "Pure tu stai benissimo, zio. Hai la faccia di uno che non dorme dal 2015.",
+          "mood": "boh"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Dal 2014.",
-          "it": "Dal 2014.",
+          "text": "De lu 2010.",
+          "it": "Dal 2010.",
           "nota": "Secco",
           "mood": "sorpreso"
         }
@@ -189,6 +196,7 @@
         "y": -7
       },
       "heading": 45,
+      "mustSurvive": false,
       "models": [
         124,
         125
@@ -199,7 +207,7 @@
       "lines": [
         {
           "speaker": "Esattore",
-          "text": "Mesciu Cosimu! Bonasira. Uh, ce macellu. Ci è statu, lu ventu?",
+          "text": "Mesciu Cosimu! Bonasira. Uh, cce macellu. Ci è statu, lu ventu?",
           "it": "Mastro Cosimo! Buonasera. Uh, che macello. Chi è stato, il vento?",
           "nota": "Gentilissimo, finto",
           "shot": "campo",
@@ -213,22 +221,9 @@
           "mood": "felice"
         },
         {
-          "speaker": "Esattore giovane",
-          "text": "Lu ventu, sì! Ventu forte! Ventu de...",
-          "it": "Il vento, sì! Vento forte! Vento di...",
-          "nota": "Ride come uno scemo",
-          "shot": "primo"
-        },
-        {
           "speaker": "Esattore",
-          "text": "Ciccittu. Statte cittu.",
-          "it": "Ciccittu. Stai zitto.",
-          "mood": "boh"
-        },
-        {
-          "speaker": "Esattore",
-          "text": "Allora, mesciu Cosimu. Luminarie: duemila. Le lampadine nu se ddùmanu cu le preghiere.",
-          "it": "Allora, mastro Cosimo. Luminarie: duemila. Le lampadine non si accendono con le preghiere.",
+          "text": "Cuntributu voluntariu pe' le luminarie: duemila. Màncanu doi misi a Santu Paulu, e le lampadine nu se ddùmanu cu le preghiere.",
+          "it": "Contributo volontario per le luminarie: duemila. Mancano due mesi a San Paolo, e le lampadine non si accendono con le preghiere.",
           "mood": "arrabbiato"
         },
         {
@@ -240,13 +235,14 @@
         },
         {
           "speaker": "Esattore",
-          "text": "Màmmata è morta de vint'anni, Cosimu. A st'ura l'anima soa me deve puru l'interessi.",
+          "text": "Màmmata è morta te vint'anni, Cosimu. A st'ura l'anima soa me deve puru l'interessi.",
           "it": "Tua madre è morta da vent'anni, Cosimo. A quest'ora la sua anima mi deve anche gli interessi.",
           "mood": "disgusto"
         },
         {
           "speaker": "Uccio",
           "text": "Scusati. Bui ci cazzu siti?",
+          "it": "Scusate. Voi chi cazzo siete?",
           "shot": "spalle",
           "actions": [
             {
@@ -255,28 +251,32 @@
               "target": "cosimo"
             }
           ],
-          "mood": "sorpreso",
-          "it": "Scusate. Voi chi cazzo siete?"
-        },
-        {
-          "speaker": "Esattore",
-          "text": "Oh. E quistu ci ete? Lu stendinu?",
-          "it": "Oh. E questo chi è? Lo stendino?"
-        },
-        {
-          "speaker": "Esattore giovane",
-          "text": "Pare nu tossicu de lu Nord!",
-          "it": "Sembra un tossico del Nord!",
           "mood": "sorpreso"
         },
         {
+          "speaker": "Esattore",
+          "text": "E quistu ci ete? Lu stendinu?",
+          "it": "E questo chi è? Lo stendino?"
+        },
+        {
           "speaker": "Uccio",
-          "text": "Suntu lu nipote. E pe' doi lampadine de merda uliti duemila euro?",
-          "it": "Sono il nipote. E per due lampadine di merda volete duemila euro?"
+          "text": "Suntu lu nipote. Voluntariu? E ci unu nu ole?",
+          "it": "Sono il nipote. Volontario? E se uno non vuole?"
         },
         {
           "speaker": "Esattore",
-          "text": "Lampadine de merda? Uagliò, quiste suntu luminarie artistiche! Ènenu li giapponesi cu le fotocamere!",
+          "text": "Allora ete obbligatoriu.",
+          "it": "Allora è obbligatorio.",
+          "nota": "Paziente, come a un bambino"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Duemila euro pe' doi lampadine de merda?",
+          "it": "Duemila euro per due lampadine di merda?"
+        },
+        {
+          "speaker": "Esattore",
+          "text": "Lampadine te merda? Vagnò, quiste suntu luminarie artistiche! Ènenu li giapponesi cu le fotocamere!",
           "it": "Lampadine di merda? Ragazzo, queste sono luminarie artistiche! Vengono i giapponesi con le macchine fotografiche!",
           "nota": "Offeso nell'arte",
           "mood": "felice"
@@ -310,10 +310,10 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio. Trasi intra.",
+          "text": "Ziu. Trasi intra.",
+          "it": "Zio. Vai dentro.",
           "nota": "Calmo. È il punto di non ritorno",
-          "mood": "boh",
-          "it": "Zio. Vai dentro."
+          "mood": "boh"
         }
       ]
     },
@@ -335,8 +335,8 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio! Ce cazzu ài fattu?!",
-          "it": "Uccio! Che cazzo hai fatto?!",
+          "text": "Uccio! Ce ài cumbinatu?!",
+          "it": "Uccio! Che hai combinato?!",
           "nota": "Senza fiato",
           "shot": "campo",
           "actions": [
@@ -361,8 +361,8 @@
         {
           "speaker": "Uccio",
           "text": "Duemila euro, ziu. De quantu tiempu paghi?",
-          "mood": "sorpreso",
-          "it": "Duemila euro, zio. Da quanto tempo paghi?"
+          "it": "Duemila euro, zio. Da quanto tempo paghi?",
+          "mood": "sorpreso"
         },
         {
           "speaker": "Zio Cosimo",

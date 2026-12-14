@@ -36,8 +36,9 @@
           "text": "Ammiri pure: un Mozart in bronzo, autentico! Pagato duemila euro a due gentiluomini di Galatone."
         },
         {
-          "speaker": "Uccio",
-          "text": "È la statua del cantante del lungomare di Gallipoli. Mozart non portava gli occhiali da sole. Né la camicia aperta fino all'ombelico."
+          "speaker": "Gino",
+          "text": "Quiddhru ete lu cantante de lu lungomare de Caddhripuli. Mozart nu purtava l'occhiali de sule. E mancu la camisa aperta finu a lu viddhricu.",
+          "it": "Quello è il cantante del lungomare di Gallipoli. Mozart non portava gli occhiali da sole. E nemmeno la camicia aperta fino all'ombelico."
         },
         {
           "speaker": "Il collezionista",
@@ -67,8 +68,8 @@
       "lines": [
         {
           "speaker": "Ladro di Galatone",
-          "text": "Dottore! V'imu purtatu Beethoven! Ete nu picca cchiùi beddhru de lu sindacu de Nardò, ma ete iddhru. ...Mmerda, lu turinese! Compà, fusci!",
-          "it": "Dottore! Le abbiamo portato Beethoven! È un po' più bello del sindaco di Nardò, ma è lui. ...Merda, il torinese! Compare, scappa!"
+          "text": "Dottore! V'imu purtatu Beethoven! Ete nu picca cchiùi beddhru de lu sindacu de Nardò, ma ete iddhru. ...Mmerda, lu barista de Galatina! Quiddhru canusce a tutti! Compà, fusci!",
+          "it": "Dottore! Le abbiamo portato Beethoven! È un po' più bello del sindaco di Nardò, ma è lui. ...Merda, il barista di Galatina! Quello conosce tutti! Compare, scappa!"
         }
       ]
     },
@@ -102,8 +103,9 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Uccio",
-          "text": "Allora, Mozart. Si va a Gallipoli. Tu stai zitto e guarda il mare. E non cantare, ti prego."
+          "speaker": "Gino",
+          "text": "Allora, Mozart: se torna a Caddhripuli. Tie stai cittu e guarda lu mare. E nu cantare, pe' piacìre.",
+          "it": "Allora, Mozart: si torna a Gallipoli. Tu stai zitto e guarda il mare. E non cantare, per favore."
         }
       ]
     },
@@ -141,8 +143,9 @@
           "it": "I piedi li hanno lasciati sul basamento. Ora lo rimettiamo a posto."
         },
         {
-          "speaker": "Uccio",
-          "text": "Almeno stavolta non è scappato."
+          "speaker": "Gino",
+          "text": "Armenu stavota nu è fusciutu.",
+          "it": "Almeno stavolta non è scappato."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -153,5 +156,6 @@
     }
   ],
   "reward": 700,
-  "outro": "Il cantante è tornato sul lungomare. Mozart, a Salisburgo, non ha mai saputo niente."
+  "outro": "Il cantante è tornato sul lungomare. Mozart, a Salisburgo, non ha mai saputo niente.",
+  "playAs": 7
 }

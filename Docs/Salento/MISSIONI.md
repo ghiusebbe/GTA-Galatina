@@ -59,6 +59,7 @@ python3 Tools/anteprima_missione.py <id> <immagine.png>   # distanze, timer e pu
 | `message` | `text, seconds` | Scritta grande al centro. |
 | `bet` | `text, minStake` | Apre la Sala Slot & Virtualini (`SalentoActivities`) e attende che il giocatore completi una giocata. |
 | `heal` | `amount` | Ripristina `amount` punti vita al giocatore (`0` = cura completa). |
+| `playAs` | `model, poi, offset, heading, text` | Da qui si gioca con un altro personaggio (`7` = Gino, `0` = Uccio): stesso corpo, altro aspetto. Con `poi` il giocatore riparte da lì; `text` è la scritta grande. Nelle battute il giocatore si chiama col suo nome (`Gino`), e `Uccio` diventa un personaggio normale: va creato con `spawnPeds` (model 0) e messo nel `cast`. Se la missione riesce il cambio resta nel salvataggio (`playerModel`); se fallisce torna chi era. |
 | `attack` | `tag` | I personaggi col tag (anche quelli appena usati in una scena) attaccano il giocatore. |
 
 ## Scene animate (come nei GTA)
@@ -118,7 +119,7 @@ e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 | Avv. Carrozzo / Ing. Marra | 147 | | **Arma** | **Id** |
 | Gino (barista) / Don Mimmo (meccanico) | 7 / 50 | | Mazza | 336 |
 | Maresciallo Greco (carabiniere) | 280 | | Pistola | 346 |
-| Uomini di Scrascia | 124–127 | | Lupara | 350 |
+| Uomini di Scrascia | 124–127 | | Doppietta | 350 |
 | Ladri e teppisti | 21, 28, 29 | | Apetta | 600 |
 | | | | Fucile da caccia | 357 |
 | | | | Mitraglietta | 352 |

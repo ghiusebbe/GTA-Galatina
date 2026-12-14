@@ -10,9 +10,9 @@
     "y": 0
   },
   "requires": [
-    "c2_03_cava"
+    "c2_04_la_ronda"
   ],
-  "summary": "Nello studio dell'Avv. Carrozzo, a Lecce, ci sono gli atti con cui Scrascia compra gli uliveti secchi. Rubali e scappa per i vicoli del barocco. Le firme dei venditori nascondono una sorpresa.",
+  "summary": "Dopo la raffica sotto casa, Uccio vuole sapere cosa ha firmato nello studio dell'Avv. Carrozzo, a Lecce. Lì dentro ci sono gli atti con cui Scrascia compra gli uliveti secchi. Rubali e scappa per i vicoli del barocco.",
   "steps": [
     {
       "type": "setHour",
@@ -38,20 +38,25 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta",
-          "text": "Lo studio di Carrozzo è lì sopra. Avvocato, consulente, mediatore. E cugino di un sottosegretario, dice lui. Il sottosegretario dice di no."
+          "speaker": "Uccio",
+          "text": "Lo studio è lì sopra. Gli ho portato una busta, e ho firmato da testimone per un uliveto a Copertino."
         },
         {
           "speaker": "Ninetta",
-          "text": "Compra uliveti secchi a mille euro l'ettaro. Li rivende a Scrascia a duecentomila."
+          "text": "E me lo dici adesso?"
         },
         {
           "speaker": "Uccio",
-          "text": "Ottimo margine."
+          "text": "Te lo dico adesso che hanno sparato sotto casa di mia nonna. Voglio sapere cosa ho firmato.",
+          "nota": "Serio. L'ha deciso lui"
         },
         {
           "speaker": "Ninetta",
-          "text": "Non fare il torinese, che ti mollo uno schiaffo."
+          "text": "Carrozzo. Avvocato, consulente, mediatore. E cugino di un sottosegretario, dice lui. Il sottosegretario dice di no."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Compra uliveti secchi a mille euro l'ettaro e li rivende a Scrascia a duecentomila. Gli atti stanno lì dentro."
         },
         {
           "speaker": "Ninetta",
@@ -109,9 +114,8 @@
       "lines": [
         {
           "speaker": "Avv. Carrozzo",
-          "text": "Ohè! Ce faci cu quiddhre carte, mascalzone?!",
-          "it": "Ehi! Che fai con quelle carte, mascalzone?!",
-          "nota": "Entra col tovagliolo al collo"
+          "text": "Ohè! Cce faci cu quiddhre carte? Latru, mascalzone e screanzatu!",
+          "it": "Ehi! Che fai con quelle carte? Ladro, mascalzone e screanzato!"
         },
         {
           "speaker": "Uccio",
@@ -119,19 +123,18 @@
         },
         {
           "speaker": "Avv. Carrozzo",
-          "text": "Aggiu turnatu pe' lu pasticciottu ca m'aggiu scurdatu! E trovu nu latru! Latru, struzzinu, camurrista e turinese!",
-          "it": "Sono tornato per il pasticciotto che avevo dimenticato! E trovo un ladro! Ladro, strozzino, camorrista e torinese!",
-          "nota": "Insulti a catena, in crescendo"
+          "text": "Aggiu turnatu pe' lu pasticciottu ca m'aggiu scurdatu! ...Ma tie sinti lu testimone! Quiddhru te la busta!",
+          "it": "Sono tornato per il pasticciotto che avevo dimenticato! ...Ma tu sei il testimone! Quello della busta!",
+          "nota": "Lo riconosce a metà frase"
         },
         {
           "speaker": "Uccio",
-          "text": "Torinese non è un reato."
+          "text": "Ho cambiato lavoro."
         },
         {
           "speaker": "Avv. Carrozzo",
-          "text": "Quai sì! Mo' chiamu li carabinieri... No. Megghiu de no. Carusi! Cquài! Scupàtelu!",
-          "it": "Qui sì! Ora chiamo i carabinieri... No. Meglio di no. Ragazzi! Qua! Spazzatelo via!",
-          "nota": "Ci ripensa a metà frase"
+          "text": "Mo' chiamu li carabinieri... No. Megghiu te no. Carusi! Cquài! Scupàtelu!",
+          "it": "Ora chiamo i carabinieri... No. Meglio di no. Ragazzi! Qua! Spazzatelo via!"
         }
       ]
     },
@@ -139,7 +142,7 @@
       "type": "spawnPeds",
       "tag": "vigilanza",
       "poi": "lecce_studio_avvocato",
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
@@ -168,8 +171,42 @@
       "radius": 8,
       "offset": {
         "x": 0,
-        "y": -10
+        "y": -24
       }
+    },
+    {
+      "type": "message",
+      "text": "Sotto Porta Napoli una macchina di traverso. Scendono in due, e non hanno le mani vuote.",
+      "seconds": 3
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "blocco_porta",
+      "poi": "lecce_porta_napoli",
+      "count": 2,
+      "behaviour": "hostile",
+      "weapon": 350,
+      "offset": {
+        "x": 0,
+        "y": 0
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "blocco_porta",
+      "text": "Ti sparano da sotto Porta Napoli: apriti la strada"
     },
     {
       "type": "goto",
@@ -200,8 +237,16 @@
       "type": "dialogue",
       "lines": [
         {
+          "speaker": "Uccio",
+          "text": "Mi hanno sparato sotto Porta Napoli. All'una, in mezzo ai turisti."
+        },
+        {
           "speaker": "Ninetta",
-          "text": "Guarda le firme. Questo venditore è morto nel 2019. Questo nel 2021."
+          "text": "A Lecce all'una stanno tutti a tavola. Vedrai che non ha visto niente nessuno."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Ho messo gli atti accanto al registro di Padre Vito. Guarda le firme: questo venditore è morto nel 2019. Questo nel 2021."
         },
         {
           "speaker": "Ninetta",
@@ -217,16 +262,30 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Certo. Sono gli unici che non gli rompono le palle."
+          "text": "Certo. Sono gli unici che non gli dicono mai di no."
         },
         {
           "speaker": "Ninetta",
-          "text": "Uno però gliele ha rotte. Stamattina. In radio.",
-          "nota": "Sorride, ha una notizia"
+          "text": "E questo. Uliveto a Copertino. Venditore deceduto nel 2023. Atto firmato il mese scorso."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Testimone: De Paolis Antonio.",
+          "nota": "Alza gli occhi dal foglio"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Era una formalità.",
+          "nota": "Piano"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "È sempre una formalità.",
+          "nota": "Senza cattiveria. È peggio"
         }
       ]
     }
   ],
   "reward": 1500,
-  "outro": "Il barocco di Lecce ne ha viste tante. Oggi ha visto anche un ex dipendente molto motivato."
+  "outro": "Scrascia compra la terra dai morti. E su un atto, accanto alla firma di un morto, c'è quella di Uccio."
 }

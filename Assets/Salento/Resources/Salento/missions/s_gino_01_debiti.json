@@ -3,7 +3,7 @@
   "chapter": 0,
   "title": "I debiti del Bar Sport",
   "dialectTitle": "Li debiti de lu Bar Sport",
-  "giver": "Gino",
+  "giver": "Mamma Nzina",
   "startPoi": "galatina_bar",
   "startOffset": {
     "x": 6,
@@ -12,13 +12,13 @@
   "requires": [
     "c1_01_lu_ritornu"
   ],
-  "summary": "Gino, amico d'infanzia di Uccio al Bar Sport, è finito nei debiti dei virtualini truccati di Scrascia. Recupera le sue cambiali alla Sala Slot.",
+  "summary": "Gino è finito nei debiti dei virtualini truccati di Scrascia, e sua madre l'ha scoperto. Riprenditi le cambiali del bar alla Sala Slot.",
   "steps": [
     {
       "type": "spawnPeds",
-      "tag": "gino",
+      "tag": "mamma_nzina",
       "poi": "galatina_bar",
-      "model": 7,
+      "model": 903,
       "count": 1,
       "behaviour": "idle",
       "weapon": -1,
@@ -33,22 +33,22 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Gino",
-          "text": "Uccio! Me servi na manu. Na manu grossa.",
-          "it": "Uccio! Mi serve una mano. Una mano grossa."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Gino, tieni la facce de unu ca à vistu la bolletta. O la socra.",
-          "it": "Gino, hai la faccia di uno che ha visto la bolletta. O la suocera."
+          "speaker": "Mamma Nzina",
+          "text": "Gino! È binutu unu de Scrascia. Dice ca tene le cambiali de lu bar. Ce cambiali, Gino?",
+          "it": "Gino! È venuto uno di Scrascia. Dice che ha le cambiali del bar. Che cambiali, Gino?"
         },
         {
           "speaker": "Gino",
-          "text": "Peggiu. Aggiu fattu lu fessa a li virtualini, e quiddhri de Scrascia tènenu le cambiali de lu bar. Ci nu pacu stasira, me chiùdenu.",
-          "it": "Peggio. Ho fatto il fesso ai virtualini, e quelli di Scrascia hanno le cambiali del bar. Se non pago stasera, mi chiudono."
+          "text": "Nienti, mà. Na cosa piccinna. A li virtualini.",
+          "it": "Niente, ma'. Una cosa piccola. Ai virtualini."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Mamma Nzina",
+          "text": "Na cosa piccinna? Ci nu pachi stasira, ne chiùdenu. Stu bar l'à apertu sìrata cu la liquidazione!",
+          "it": "Una cosa piccola? Se non paghi stasera, ci chiudono. Questo bar l'ha aperto tuo padre con la liquidazione!"
+        },
+        {
+          "speaker": "Mamma Nzina",
           "text": "Gino. Suntu cavalli disegnati.",
           "it": "Gino. Sono cavalli disegnati."
         },
@@ -58,19 +58,20 @@
           "it": "Lo so, cazzo! Ma uno si chiamava «Galatina Bella». Come facevo a non giocarlo? Era patriottismo!"
         },
         {
-          "speaker": "Uccio",
-          "text": "Va bene. Vado a farci due chiacchiere."
+          "speaker": "Gino",
+          "text": "Mo' vau a la Sala Slot e nci le dicu quattru.",
+          "it": "Adesso vado alla Sala Slot e gliene dico quattro."
         },
         {
-          "speaker": "Gino",
-          "text": "Tie? Lu cacarone ca chiangìa pe' na puntura? ...Grazie, Uccio.",
-          "it": "Tu? Il fifone che piangeva per un'iniezione? ...Grazie, Uccio."
+          "speaker": "Mamma Nzina",
+          "text": "Tie? Lu cacarone ca chiangìa pe' na puntura? ...Pìjate lu fierru de la saracinesca.",
+          "it": "Tu? Il fifone che piangeva per un'iniezione? ...Prenditi il ferro della saracinesca."
         }
       ]
     },
     {
       "type": "goto",
-      "text": "Vai alla Sala Slot SalentoBet a recuperare le cambiali di Gino",
+      "text": "Vai alla Sala Slot SalentoBet a riprenderti le cambiali",
       "poi": "galatina_scommesse",
       "radius": 7,
       "offset": {
@@ -102,12 +103,13 @@
       "lines": [
         {
           "speaker": "Esattore",
-          "text": "Ntorna tie, stendinu? Tantu si longu, quantu si fessa. Criti ca li debiti de lu barista se cancellanu a chiacchiere?",
-          "it": "Di nuovo tu, stendino? Tanto sei alto quanto sei fesso. Credi che i debiti del barista si cancellino a chiacchiere?"
+          "text": "Lu barista! Tantu chiacchiari, quantu si fessa. Criti ca li debiti toi se cancellanu a chiacchiere?",
+          "it": "Il barista! Tanto chiacchieri, quanto sei fesso. Credi che i tuoi debiti si cancellino a chiacchiere?"
         },
         {
-          "speaker": "Uccio",
-          "text": "I vostri virtualini sono truccati. Datemi le cambiali di Gino e finiamola qui."
+          "speaker": "Gino",
+          "text": "Li virtualini vosci suntu truccati. Dàtime le cambiali mei e la spicciamu quai.",
+          "it": "I vostri virtualini sono truccati. Datemi le mie cambiali e la finiamo qui."
         },
         {
           "speaker": "Esattore",
@@ -138,13 +140,17 @@
       }
     },
     {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
       "type": "killAll",
       "tag": "esattori_ostili",
-      "text": "Metti KO gli esattori e riprendi le cambiali di Gino"
+      "text": "Metti KO gli esattori e riprenditi le cambiali"
     },
     {
       "type": "goto",
-      "text": "Riporta le cambiali a Gino al Bar Sport",
+      "text": "Riporta le cambiali al Bar Sport",
       "poi": "galatina_bar",
       "radius": 6,
       "offset": {
@@ -156,32 +162,39 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Gino",
-          "text": "Me l'ài salvatu lu bar, Uccio! Giuru ca a li virtualini nu nci tornu cchiùi.",
-          "it": "Mi hai salvato il bar, Uccio! Giuro che ai virtualini non ci torno più."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Giuri?"
+          "speaker": "Mamma Nzina",
+          "text": "Stracciate. Mo' giura ca a li virtualini nu nci torni cchiùi.",
+          "it": "Stracciate. Adesso giura che ai virtualini non ci torni più."
         },
         {
           "speaker": "Gino",
-          "text": "...A menu ca nu nc'è n'atru cavallu cu nu nome bellu.",
+          "text": "Giuru, mà. Subbra a lu bar.",
+          "it": "Giuro, ma'. Sul bar."
+        },
+        {
+          "speaker": "Gino",
+          "text": "...A menu ca nu nc'è n'addhru cavallu cu nu nome bellu.",
           "it": "...A meno che non ci sia un altro cavallo con un nome bello."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Mamma Nzina",
           "text": "Gino, sinti nu fessa.",
           "it": "Gino, sei un fesso."
         },
         {
           "speaker": "Gino",
-          "text": "Lu sacciu. Ma suntu lu coglione tou. Lu caffè pe' tie ete aggratis. Pe' sempre. Cioè, pe' nu mese. Cioè, finu a giovedì.",
-          "it": "Lo so. Ma sono il tuo coglione. Il caffè per te è gratis. Per sempre. Cioè, per un mese. Cioè, fino a giovedì."
+          "text": "Lu sacciu. Ma lu cafè pe' tie, mà, ete aggratis. Pe' sempre. Cioè, pe' nu mese. Cioè, finu a giovedì.",
+          "it": "Lo so. Ma il caffè per te, ma', è gratis. Per sempre. Cioè, per un mese. Cioè, fino a giovedì."
+        },
+        {
+          "speaker": "Mamma Nzina",
+          "text": "Lu bar ete miu, fessa.",
+          "it": "Il bar è mio, scemo."
         }
       ]
     }
   ],
   "reward": 350,
-  "outro": "Le cambiali di Gino sono stracciate. Il Bar Sport è salvo e il tavolo di Briscola è sempre aperto!"
+  "outro": "Le cambiali sono stracciate. Il Bar Sport è salvo e il tavolo di Briscola è sempre aperto!",
+  "playAs": 7
 }

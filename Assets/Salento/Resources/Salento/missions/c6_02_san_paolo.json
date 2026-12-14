@@ -12,7 +12,7 @@
   "requires": [
     "c6_01_leuca"
   ],
-  "summary": "La festa dei Santi Pietro e Paolo. Quest'anno le luminarie le hanno montate i ragazzi del paese, e non le paga nessuno.",
+  "summary": "La festa dei Santi Pietro e Paolo. Quest'anno le luminarie le hanno montate i ragazzi del paese, e non le paga nessuno. In piazza ci sono tutti, anche chi era morto.",
   "steps": [
     {
       "type": "setHour",
@@ -110,6 +110,21 @@
       "model": 7
     },
     {
+      "type": "spawnPeds",
+      "tag": "dontoto",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -7,
+        "y": 3
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 901
+    },
+    {
       "type": "dialogue",
       "lines": [
         {
@@ -123,7 +138,129 @@
         },
         {
           "speaker": "Padre Vito",
-          "text": "Non le ha pagate nessuno. A me basta questo."
+          "text": "Non le ha pagate nessuno."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Pasticciotti aggratis stasira! Lu cuntributu pe' la festa lu dau iu, e lu dau cuntentu!",
+          "it": "Pasticciotti gratis stasera! Il contributo per la festa lo do io, e lo do contento!",
+          "nota": "A tutta la piazza"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Uccio! Lu magistratu se n'à mangiati doi! Cauti! E poi v'à interrogati lu stessu!",
+          "it": "Uccio! Il magistrato se n'è mangiati due! Caldi! E poi vi ha interrogati lo stesso!",
+          "nota": "Lo racconta a tutta la piazza"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quattru ure. Una pe' la firma, e tre pe' quiddhri de la cava.",
+          "it": "Quattro ore. Una per la firma, e tre per quelli della cava."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Allora? Quantu stai? Na simana?",
+          "it": "Allora? Quanto resti? Una settimana?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Vidimu, Gino.",
+          "it": "Vediamo, Gino."
+        },
+        {
+          "speaker": "Gino",
+          "text": "«Vidimu». Mena, quistu ete già nu sì, fiju de ndrocchia!",
+          "it": "«Vediamo». Ma dai, questo è già un sì, figlio di buona donna!",
+          "nota": "Lo abbraccia"
+        },
+        {
+          "speaker": "Gino",
+          "text": "E li tre cafè me li devi sempre.",
+          "it": "E i tre caffè me li devi sempre."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Vagnone. M'ànu fattu vivu: tre moduli e na marca da bollu. M'ànu dittu: «Lei risulta in vita». Lu sapìa.",
+          "it": "Ragazzo. Mi hanno fatto vivo: tre moduli e una marca da bollo. Mi hanno detto: «Lei risulta in vita». Lo sapevo.",
+          "nota": "Serio. Gli mostra un foglio"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Don Totò... iu...",
+          "it": "Don Totò... io...",
+          "nota": "Non trova le parole"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Quannu me tòrnanu la terra, nc'ete de zappare. Ieni tie. Senza sordi.",
+          "it": "Quando mi ridanno la terra, c'è da zappare. Vieni tu. Senza soldi.",
+          "nota": "È il suo modo di chiudere il conto"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Pascali cuntava le stelle. Stasira, cu ste luci storte, nu se ne vide mancu una.",
+          "it": "Pasquale contava le stelle. Stasera, con queste luci storte, non se ne vede neanche una.",
+          "nota": "Guarda in alto"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Meju cussì.",
+          "it": "Meglio così."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi Ninetta al banco della radio",
+      "poi": "galatina_piazza",
+      "radius": 3,
+      "offset": {
+        "x": 0,
+        "y": 9
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Mi ha chiamata un giornale di Roma. Uno vero, con lo stipendio e la mensa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E vai?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Ho detto che ci penso. Qui ho quattrocento ascoltatori e una fonte che non mi ha mai chiesto un euro."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La fonte adesso è indagata."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "La fonte aveva uno zio con un forno, e io l'ho mandata avanti lo stesso. Lo rifarei. Ma mi dispiace, Uccio.",
+          "nota": "Lo guarda. È la prima volta che non ha fretta"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Io sono partito a ventidue anni, e ce ne ho messi dieci a tornare. Tu fai prima se resti.",
+          "nota": "Serio. Nessuna battuta"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "...Il casco di mio nonno tienilo tu. Vado, che sono in onda.",
+          "nota": "Quasi sorride"
+        }
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta (alla radio)",
+          "text": "Radio Grecìa in diretta dalla festa di San Paolo. Stasera siamo in quattrocento. Senza la casa di riposo: la casa di riposo è in piazza che balla."
         },
         {
           "speaker": "Nonna Tetta",
@@ -140,46 +277,6 @@
           "text": "Iu? Tegnu novant'anni, fessa. ...Dàmme la manu, sù.",
           "it": "Io? Ho novant'anni, scemo. ...Dammi la mano, su.",
           "nota": "Prima seccata, poi gli tende la mano"
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Pasticciotti aggratis stasira! Lu cuntributu pe' la festa lu dau iu, e lu dau cuntentu!",
-          "it": "Pasticciotti gratis stasera! Il contributo per la festa lo do io, e lo do contento!",
-          "nota": "A tutta la piazza"
-        },
-        {
-          "speaker": "Gino",
-          "text": "Uccio! Allora? Quantu stai? Na simana?",
-          "it": "Uccio! Allora? Quanto resti? Una settimana?"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Vediamo, Gino."
-        },
-        {
-          "speaker": "Gino",
-          "text": "«Vediamo». Mena, quistu ete già nu sì, fiju de ndrocchia!",
-          "it": "«Vediamo». Ma dai, questo è già un sì, figlio di buona donna!",
-          "nota": "Lo abbraccia"
-        },
-        {
-          "speaker": "Mesciu Ninu",
-          "text": "Sìrata se ne fusciu pe' dire no. Tie l'ài dittu restandu. Ete cchiùi difficile.",
-          "it": "Tuo padre scappò per dire no. Tu l'hai detto restando. È più difficile."
-        },
-        {
-          "speaker": "Ninetta (alla radio)",
-          "text": "Radio Grecìa in diretta dalla festa di San Paolo. Stasera siamo in quattrocento. Senza la casa di riposo: la casa di riposo è in piazza che balla."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Papà... suntu a casa.",
-          "nota": "Tra sé, piano",
-          "it": "Papà... sono a casa."
-        },
-        {
-          "speaker": "Padre Vito",
-          "text": "San Paolo guariva dal morso della taranta. Il veleno di oggi è più lento: si chiama «tanto lo fanno tutti». Buona festa, figli miei."
         }
       ]
     },
@@ -190,5 +287,15 @@
     }
   ],
   "reward": 1000,
-  "outro": "Il 29 giugno Galatina balla. Tutta insieme, come una volta."
+  "outro": "Il 29 giugno Galatina balla. Tutta insieme, come una volta.",
+  "cast": [
+    {
+      "name": "Don Totò",
+      "tag": "dontoto"
+    },
+    {
+      "name": "Padre Vito",
+      "tag": "prete"
+    }
+  ]
 }

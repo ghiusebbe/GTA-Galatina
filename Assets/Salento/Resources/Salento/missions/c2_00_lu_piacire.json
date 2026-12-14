@@ -1,0 +1,371 @@
+{
+  "id": "c2_00_lu_piacire",
+  "chapter": 2,
+  "title": "Il primo favore",
+  "dialectTitle": "Lu primu piacìre",
+  "giver": "Ottavio Scrascia",
+  "startPoi": "galatina_pasticceria",
+  "startOffset": {
+    "x": -6,
+    "y": 3
+  },
+  "requires": [
+    "c1_03_san_paolo"
+  ],
+  "summary": "La vetrina della pasticceria è nuova, e non l'ha pagata nessuno. Alla Masseria Li Ragni Ottavio Scrascia offre a Uccio un lavoro: una busta da portare a Lecce, con la sua macchina. E scrive il suo nome in un libro nero.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 9,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo",
+      "poi": "galatina_pasticceria",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 2
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Ziu. La vetrina.",
+          "it": "Zio. La vetrina."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "L'ànu misa stanotte. Iu nu aggiu chiamatu a ciuvieddhri.",
+          "it": "L'hanno messa stanotte. Io non ho chiamato nessuno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E ci la paca?",
+          "it": "E chi la paga?"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Ciuvieddhri. Ete quistu lu fattu.",
+          "it": "Nessuno. È questo il fatto.",
+          "nota": "Guarda il vetro nuovo come un guasto"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ce debitu tieni cu Scrascia, ziu?",
+          "it": "Che debito hai con Scrascia, zio?"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "...Ài mangiatu?",
+          "it": "...Hai mangiato?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ziu.",
+          "it": "Zio."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Lu furnu. Trentamila. La banca disse no. Iddhru disse: «Cosimu, e ce suntu trentamila euro tra amici?»",
+          "it": "Il forno. Trentamila. La banca disse no. Lui disse: «Cosimo, e cosa sono trentamila euro tra amici?»",
+          "nota": "Piano, senza guardarlo"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Tra amici suntu trentamila euro. Cchiùi le luminarie.",
+          "it": "Tra amici sono trentamila euro. Più le luminarie."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai alla Masseria Li Ragni: Scrascia ti aspetta",
+      "poi": "masseria_li_ragni",
+      "radius": 6,
+      "offset": {
+        "x": 0,
+        "y": -16
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scrascia",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 113
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 3,
+        "y": -11
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "auto_scrascia",
+      "poi": "masseria_li_ragni",
+      "model": 409,
+      "offset": {
+        "x": 12,
+        "y": -18
+      },
+      "heading": 90,
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Uccio! Trasi, trasi. Lu pasticciottu l'ài purtatu?",
+          "it": "Uccio! Entra, entra. Il pasticciotto l'hai portato?",
+          "nota": "Gli va incontro, mani aperte",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Normale. Con lo zucchero."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Bravu. Tieni curaggiu. Roccu, pigghialu tie, ca ièu nu pozzu.",
+          "it": "Bravo. Hai coraggio. Rocco, prendilo tu, che io non posso.",
+          "nota": "Ride davvero"
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Quistu ete quiddhru te la diretta?",
+          "it": "Questo è quello della diretta?",
+          "nota": "Mastica, non gli toglie gli occhi di dosso"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "La vetrina te zìuta l'ài vista? Nu me ringraziare. Tra cristiani se face.",
+          "it": "La vetrina di tuo zio l'hai vista? Non ringraziarmi. Tra persone si fa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Gliel'hanno rotta i suoi."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Li mei? Lu ventu, Uccio. Ièu suntu quiddhru ca cunza.",
+          "it": "I miei? Il vento, Uccio. Io sono quello che aggiusta.",
+          "nota": "Tranquillo, quasi offeso"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Zìuta me deve trentamila euro. Fatìa pe' mie finu a Santu Paulu, e la carta la strazzu.",
+          "it": "Tuo zio mi deve trentamila euro. Lavora per me fino a San Paolo, e la carta la straccio."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E che lavoro è?"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Osçe? Na busta. La porti a Lecce, a l'avvocatu Carrozzo. Pigghia la machina mia: cu la Pandora me faci fare brutta figura.",
+          "it": "Oggi? Una busta. La porti a Lecce, dall'avvocato Carrozzo. Prendi la mia macchina: con la Pandora mi fai fare brutta figura."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Ottà, ièu te quistu nu me fidu.",
+          "it": "Ottavio, io di questo non mi fido."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Roccu nu se fida te nisciunu. Pe' quistu lu pacu.",
+          "it": "Rocco non si fida di nessuno. Per questo lo pago."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Ma unu ca me face danni te fore, megghiu cu lu tegnu intra.",
+          "it": "Ma uno che mi fa danni da fuori, meglio tenerlo dentro.",
+          "nota": "A Rocco, come se Uccio non ci fosse"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Spetta, ca te scriu. «De Paolis Antonio, nipote te Cosimu. Machina prestata.»",
+          "it": "Aspetta, che ti scrivo. «De Paolis Antonio, nipote di Cosimo. Macchina prestata.»",
+          "nota": "Apre un libro grosso, nero, e scrive a penna"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Scrive anche i prestiti?"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Ièu nu mprestu, Uccio. Ièu fazzu piacìri. E li piacìri se scrìvenu, ca la memoria te la gente ete curta.",
+          "it": "Io non presto, Uccio. Io faccio favori. E i favori si scrivono, che la memoria della gente è corta."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "auto_scrascia",
+      "text": "Sali sulla macchina di Scrascia"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino (al telefono)",
+          "text": "Uccio! T'ànu vistu cu la machina de Scrascia! Lu barbiere dice ca t'à pijatu a fatiare!",
+          "it": "Uccio! Ti hanno visto con la macchina di Scrascia! Il barbiere dice che ti ha preso a lavorare!",
+          "nota": "Al telefono, tra l'invidia e la paura"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ete na busta, Gino. Una.",
+          "it": "È una busta, Gino. Una."
+        },
+        {
+          "speaker": "Gino (al telefono)",
+          "text": "Na busta, na busta... Puru iu aggiu ncignatu cu na schedina.",
+          "it": "Una busta, una busta... Anch'io ho cominciato con una schedina.",
+          "nota": "Al telefono. La frase vera, buttata lì"
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Porta la busta allo studio dell'avvocato Carrozzo, a Lecce",
+      "poi": "lecce_studio_avvocato",
+      "radius": 10,
+      "offset": {
+        "x": -4,
+        "y": -14
+      },
+      "vehicleTag": "auto_scrascia"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "carrozzo",
+      "poi": "lecce_studio_avvocato",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": -8
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 147
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "La busta te lu cavalier Scrascia? Finalmente. Favorisca, favorisca.",
+          "it": "La busta del cavalier Scrascia? Finalmente. Favorisca, favorisca.",
+          "nota": "Untuoso"
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "E non si appoggi alla scrivania: ete nuce, l'à fatta lu falegname te lu Vescuvu.",
+          "it": "E non si appoggi alla scrivania: è noce, l'ha fatta il falegname del Vescovo.",
+          "nota": "Comincia in italiano, gli scappa il dialetto"
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "E mo' na firma cquài. Testimone. Na formalità.",
+          "it": "E adesso una firma qui. Testimone. Una formalità."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Testimone di cosa?"
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "Te na compravendita. N'ulivetu a Cupirtinu. Lu venditore nu pote enire: è... impeditu.",
+          "it": "Di una compravendita. Un uliveto a Copertino. Il venditore non può venire: è... impedito.",
+          "nota": "Cerca la parola"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E io cosa ho visto, di preciso?"
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "Nienti. Pe' quistu la pacanu bonu: millecinquecentu euro pe' lu disturbu.",
+          "it": "Niente. Per questo la pagano bene: millecinquecento euro per il disturbo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "...Dov'è che firmo?",
+          "nota": "Dopo una pausa. Non scherza"
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "text": "Firmato: De Paolis Antonio, testimone.",
+      "seconds": 3
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Bravu, Uccio. Vidi? Nu minutu. La machina tienila finu a crai.",
+          "it": "Bravo, Uccio. Vedi? Un minuto. La macchina tienila fino a domani.",
+          "nota": "Al telefono. Caldo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Millecinquecento euro per una firma. A Torino erano due mesi di cuffie."
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Crai notte tegnu n'addhra cosa pe' tie. Cchiù facile ncora.",
+          "it": "Domani notte ho un'altra cosa per te. Ancora più facile.",
+          "nota": "Al telefono"
+        }
+      ]
+    }
+  ],
+  "reward": 1500,
+  "outro": "Una busta, una firma, millecinquecento euro. Il lavoro più facile che Uccio abbia mai fatto.",
+  "cast": [
+    {
+      "name": "Ottavio Scrascia",
+      "tag": "scrascia"
+    },
+    {
+      "name": "Lu Scarpone",
+      "tag": "scarpone"
+    },
+    {
+      "name": "Avv. Carrozzo",
+      "tag": "carrozzo"
+    }
+  ]
+}

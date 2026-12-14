@@ -37,7 +37,7 @@
           "it": "I ricci si mangiano col pane, sulla riva. Ma a Lecce li pagano bene, se arrivano freschi."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Li mangiava de piccinnu, quai. Cu sìrama.",
           "it": "Li mangiavo da bambino, qui. Con mio padre."
         },
@@ -92,8 +92,9 @@
           "it": "Freschissimi! Spaghetti coi ricci per tutti stasera."
         },
         {
-          "speaker": "Uccio",
-          "text": "Mi sono punto tre volte. Una per curva."
+          "speaker": "Gino",
+          "text": "M'aggiu puntu tre fiate. Una pe' curva.",
+          "it": "Mi sono punto tre volte. Una per curva."
         },
         {
           "speaker": "Cuoco",
@@ -105,5 +106,6 @@
   ],
   "reward": 260,
   "outro": "Un piatto di spaghetti ai ricci ti aspetta, quando vuoi.",
-  "repeatable": true
+  "repeatable": true,
+  "playAs": 7
 }

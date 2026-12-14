@@ -40,13 +40,14 @@
           "it": "Figlio mio, ci porti a Galatina per la festa di San Paolo? La corriera la domenica non passa più. Nemmeno il lunedì, a dire la verità."
         },
         {
-          "speaker": "Uccio",
-          "text": "Certo, signora. Taxi Uccio: accettiamo preghiere, contanti e taralli."
+          "speaker": "Gino",
+          "text": "Signora, iu tegnu nu bar, nu nu taxi. Però a Galatina nci tornu lu stessu: salìti. Se paca a cafè.",
+          "it": "Signora, io ho un bar, non un taxi. Però a Galatina ci torno lo stesso: salite. Si paga a caffè."
         },
         {
           "speaker": "Pellegrina",
-          "text": "Le preghiere te le facimu. Li taralli puru. Li cuntanti li tene iddhru, e nu li caccia mai.",
-          "it": "Le preghiere te le facciamo. I taralli pure. I contanti li ha lui, e non li tira fuori mai.",
+          "text": "Lu cafè te lu pijamu. Ma li sordi li tene iddhru, e nu li caccia mai.",
+          "it": "Il caffè te lo prendiamo. Ma i soldi li ha lui, e non li tira fuori mai.",
           "nota": "Indica il marito, asciutta"
         }
       ]
@@ -91,17 +92,19 @@
           "it": "Lui conta tutto. Anche i soldi. Specialmente i soldi."
         },
         {
-          "speaker": "Uccio",
-          "text": "Sessantadue anni di pellegrinaggi. Io a Torino in palestra ci sono andato tre volte. Due per disdire l'abbonamento."
+          "speaker": "Gino",
+          "text": "Sessantadoi anni a pede finu a Galatina. Iu de lu bancu a la machina de lu cafè fazzu tre passi, e me pare già na processione.",
+          "it": "Sessantadue anni a piedi fino a Galatina. Io dal banco alla macchina del caffè faccio tre passi, e mi sembra già una processione."
         },
         {
           "speaker": "Pellegrino",
-          "text": "E la terza?",
-          "it": "E la terza?"
+          "text": "E li fedeli, a lu bar tou, vènenu?",
+          "it": "E i fedeli, al tuo bar, vengono?"
         },
         {
-          "speaker": "Uccio",
-          "text": "Mi sono perso negli spogliatoi."
+          "speaker": "Gino",
+          "text": "Ogne matina a le sei. Nu pàcanu mai, ma vènenu.",
+          "it": "Ogni mattina alle sei. Non pagano mai, ma vengono."
         },
         {
           "speaker": "Pellegrino",
@@ -152,13 +155,15 @@
           "it": "E trovati una fidanzata. A trent'anni da solo non si sta."
         },
         {
-          "speaker": "Uccio",
-          "text": "Le benedizioni le prendo. Per la zita ci vuole un miracolo, e quello lo chiedo la prossima volta."
+          "speaker": "Gino",
+          "text": "La benedizione me la pìju. Pe' la zita nci ole nu miraculu, e Santu Paulu cu mie à già datu.",
+          "it": "La benedizione me la prendo. Per la fidanzata ci vuole un miracolo, e San Paolo con me ha già dato."
         }
       ]
     }
   ],
   "reward": 250,
   "outro": "Due benedizioni in un giorno solo: non capita a tutti.",
-  "repeatable": false
+  "repeatable": false,
+  "playAs": 7
 }
