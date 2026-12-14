@@ -242,7 +242,19 @@ namespace Salento.Core
         public static float ShowroomYaw, ShowroomPitch = 14f, ShowroomDist = 7f;
         /// <summary>Punto guardato, nello spazio del mezzo.</summary>
         public static Vector3 ShowroomLook;
-        float m_showYaw, m_showPitch, m_showDist;
+        float m_showYaw, m_showPitch, m_showDist, m_showFuga;
+
+        /// <summary>Metri liberi dietro la telecamera dell'officina, girata di tot gradi rispetto a dove dovrebbe stare.</summary>
+        float ShowLibero(Vector3 look, float gradi, out Quaternion view)
+        {
+            view = Quaternion.Euler(m_showPitch, ShowroomTarget.eulerAngles.y + m_showYaw + gradi, 0f);
+            NearestHit(look, 0.2f, view * Vector3.back, m_showDist, ShowroomTarget.root, out float libero);
+            // il punto guardato può già toccare la facciata (la coda dell'auto contro l'officina) e il lancio non la sente:
+            // se dal centro dell'auto la telecamera non si vede, quel lato è chiuso
+            Vector3 centro = ShowroomTarget.position + Vector3.up * 0.7f, versoCam = look + view * Vector3.back * libero - centro;
+            if (NearestHit(centro, 0.05f, versoCam.normalized, versoCam.magnitude, ShowroomTarget.root, out _)) return 0f;
+            return libero;
+        }
         Vector3 m_showLook;
         bool m_showing;
 
@@ -275,7 +287,7 @@ namespace Salento.Core
             {
                 if (!m_showing)
                 {
-                    m_showing = true;
+                    m_showing = true; m_showFuga = 0f;
                     m_showYaw = ShowroomYaw; m_showPitch = ShowroomPitch; m_showDist = ShowroomDist; m_showLook = ShowroomLook;
                 }
                 float k = 1f - Mathf.Exp(-4.5f * Time.unscaledDeltaTime);
@@ -284,9 +296,22 @@ namespace Salento.Core
                 m_showDist = Mathf.Lerp(m_showDist, ShowroomDist, k);
                 m_showLook = Vector3.Lerp(m_showLook, ShowroomLook, k);
                 Vector3 look = ShowroomTarget.TransformPoint(m_showLook);
-                Quaternion view = Quaternion.Euler(m_showPitch, ShowroomTarget.eulerAngles.y + m_showYaw, 0f);
-                float d = m_showDist;
-                if (NearestHit(look, 0.2f, view * Vector3.back, d, ShowroomTarget.root, out float blocked)) d = Mathf.Max(1.2f, blocked);
+                // muro vicino (l'officina è a 4 m): invece di schiacciare la telecamera dentro l'auto, la si gira dal lato libero
+                float d = ShowLibero(look, m_showFuga, out Quaternion view);
+                if (d < m_showDist * 0.7f)
+                {
+                    float scelta = m_showFuga;
+                    for (int a = 30; a <= 180; a += 30)
+                    {
+                        float piu = ShowLibero(look, a, out _), meno = ShowLibero(look, -a, out _);
+                        if (piu > d) { d = piu; scelta = a; }
+                        if (meno > d) { d = meno; scelta = -a; }
+                        if (d >= m_showDist * 0.7f) break;
+                    }
+                    m_showFuga = scelta;
+                    d = ShowLibero(look, m_showFuga, out view);
+                }
+                d = Mathf.Max(1.2f, d);
                 transform.SetPositionAndRotation(look + view * Vector3.back * d, view);
                 if (m_cam != null) m_cam.fieldOfView = Mathf.Lerp(m_cam.fieldOfView, 52f, k);
                 m_hasPivot = false;   // all'uscita la telecamera riparte da dietro l'auto, senza strappi
