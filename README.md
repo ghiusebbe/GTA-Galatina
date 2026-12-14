@@ -1,6 +1,8 @@
 # Salento Stories
 
-*Titolo di lavoro.* Un gioco open-world ambientato nel **Salento**, con una storia salentina che parte da **Galatina**,
+![Salento Stories](Docs/Salento/logo_salento_stories.png)
+
+Un gioco open-world ambientato nel **Salento**, con una storia salentina che parte da **Galatina**,
 nato sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) (licenza MIT) e ora con un nucleo di gioco tutto suo.
 
 ![La mappa del gioco](Docs/Salento/mappa_gioco.png)

@@ -242,6 +242,8 @@ namespace Salento.Missions
             float W = Screen.width, H = Screen.height;
             float u = Mathf.Clamp(H / 720f, 1f, 1.8f);   // l'HUD alla GTA cresce con lo schermo
 
+            LogoIniziale(W, H);
+
             var me = Ped.Instance;
 
             // bande nere da cinema durante le scene
@@ -551,6 +553,29 @@ namespace Salento.Missions
             Shadow(new Rect(W * 0.1f, H - 172, W * 0.8f, 88), who + m_line.text, m_subtitle);
             if (!string.IsNullOrEmpty(m_line.it))
                 Shadow(new Rect(W * 0.1f, H - 82, W * 0.8f, 48), "(" + m_line.it + ")", m_subtitleIt);
+        }
+
+        // ------------------------------------------------------------------ logo all'avvio
+        // Logo "Salento Stories" (fatto con Nano Banana, Tools/grafiche_ia): appena il mondo è pronto compare al centro,
+        // resta qualche secondo e sfuma, come all'inizio dei GTA.
+        Texture2D m_logo;
+        float m_logoDa = -1f;
+
+        void LogoIniziale(float W, float H)
+        {
+            if (m_logoDa < 0f)
+            {
+                m_logoDa = Time.unscaledTime;
+                m_logo = Resources.Load<Texture2D>("Salento/Hud/logo_salento_stories");
+            }
+            if (m_logo == null) return;
+            float t = Time.unscaledTime - m_logoDa;
+            if (t > 4.6f) return;
+            float a = t < 0.6f ? t / 0.6f : t > 3.6f ? 4.6f - t : 1f;
+            float w = Mathf.Min(W * 0.55f, 900f), h = w * m_logo.height / m_logo.width;
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(a));
+            GUI.DrawTexture(new Rect((W - w) * 0.5f, (H - h) * 0.42f, w, h), m_logo);
+            GUI.color = Color.white;
         }
 
         static Texture2D s_px;
