@@ -340,6 +340,9 @@ namespace Salento
                     float d = (po.p - io).sqrMagnitude;
                     if (po.car == null && d < raggio * raggio && create < perGiro)
                     {
+                        // mai davanti agli occhi: entro 90 m solo fuori dall'inquadratura o dietro a una casa
+                        if (d < 90f * 90f && TrafficManager.IsVisible(po.p)
+                            && !Physics.Linecast(Camera.main.transform.position, po.p + Vector3.up * 1.5f, ~0, QueryTriggerInteraction.Ignore)) continue;
                         if (!IsFreeSpot(po.p, po.r)) { po.vuoto = true; continue; }
                         var rng = new System.Random(po.p.GetHashCode() ^ m_visite);
                         int model = po.centro
@@ -372,13 +375,13 @@ namespace Salento
             float rCentro = town.radius * 0.52f;   // come le case "storiche" di OsmTownBuilder
             System.Func<Vector3, bool> centro = p => { Vector3 d = p - c; d.y = 0f; return d.magnitude < rCentro; };
 
-            // 1. parcheggi con le strisce: pieni per due terzi, di più nel centro
+            // 1. parcheggi con le strisce: un posto su tre, poco di più nel centro
             if (world.Stalli.TryGetValue(town.id, out var stalli))
                 foreach (var s in stalli)
                 {
                     bool ce = centro(s.position);
                     posti.Add(new Posto { p = Rilievo.A(s.position), r = rng.NextDouble() < 0.5 ? s.rotation : s.rotation * Quaternion.Euler(0, 180f, 0),
-                        centro = ce, vuoto = rng.NextDouble() > (ce ? 0.8 : 0.6) });
+                        centro = ce, vuoto = rng.NextDouble() > (ce ? 0.4 : 0.3) });
                 }
 
             // 2. lungo le vie, accostate al marciapiede: poche nel centro storico, di più fuori; ogni tanto in doppia fila
