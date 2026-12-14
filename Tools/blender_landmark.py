@@ -51,6 +51,8 @@ def height(b):
 
 
 def prism(name, pts, h, coll):
+    if sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1])) < 0:
+        pts = pts[::-1]                                   # in senso orario le facce guarderebbero dentro
     n = len(pts)
     verts = [(x, y, 0.0) for x, y in pts] + [(x, y, h) for x, y in pts]
     faces = [list(range(n))[::-1], list(range(n, 2 * n))]
@@ -146,6 +148,30 @@ def _islands(bm):
     return out
 
 
+def _raddrizza(bm):
+    """Gira in fuori i pezzi chiusi con le facce verso l'interno: in Unity da fuori sparirebbero (i fianchi della
+    Chiesa Madre erano una scatola aperta)."""
+    seen, girati = set(), 0
+    bm.faces.index_update()
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        seen.add(f.index)
+        pezzo, chiuso = [f], True
+        for g in pezzo:                                   # la lista cresce mentre la si scorre
+            for e in g.edges:
+                chiuso = chiuso and len(e.link_faces) == 2
+                for k in e.link_faces:
+                    if k.index not in seen:
+                        seen.add(k.index)
+                        pezzo.append(k)
+        if chiuso and sum(g.calc_center_median().dot(g.normal) * g.calc_area() for g in pezzo) < -1e-6:
+            bmesh.ops.reverse_faces(bm, faces=pezzo)
+            girati += 1
+    if girati:
+        print(f"  {girati} pezzi avevano le facce girate verso l'interno: raddrizzati")
+
+
 def _variant(bm, name, materials, min_size, ratio, coll):
     """copia della mesh senza i pezzi più piccoli di min_size (m) e alleggerita a ratio."""
     b = bm.copy()
@@ -224,6 +250,8 @@ def esporta():
     # poligoni a molti lati concavi: Unity non sa triangolarli e li scarta (buchi), Blender sì
     bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
     bpy.data.objects.remove(joined)
+    bm.normal_update()
+    _raddrizza(bm)
     lods = [_variant(bm, name + "_LOD0", materials, 0.0, 1.0, out_coll),
             _variant(bm, name + "_LOD1", materials, LOD1_MIN_SIZE, LOD1_RATIO, out_coll),
             _collider_a_mano(name + "_collider", materials, out_coll)
