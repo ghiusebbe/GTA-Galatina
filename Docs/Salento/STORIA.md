@@ -1,4 +1,4 @@
-# Lu Mussu te la Taranta — Storie della Terra d'Otranto
+# Salento Stories
 
 *Titolo di lavoro. Storia originale ambientata nel Salento, a partire da Galatina.*
 
