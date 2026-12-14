@@ -79,6 +79,6 @@
     { "model": 414, "marca": "Carabinieri", "modello": "Gazzella",         "ispirato_a": "Gazzella dei Carabinieri (utilitaria sportiva)", "peso": 0, "classe": "sportiva" },
     { "model": 415, "marca": "Polizia",     "modello": "Pantera",          "ispirato_a": "Alfa Romeo 164 della Polizia",   "peso": 0, "classe": "sportiva" },
     { "model": 420, "marca": "Taxi",        "modello": "Lecce",            "ispirato_a": "",                         "peso": 0,  "classe": "berlina" },
-    { "model": 416, "marca": "Ambulanza",   "modello": "118",              "ispirato_a": "",                         "peso": 0,  "tipo": "furgone", "classe": "furgone" }
+    { "model": 416, "marca": "Ambulanza",   "modello": "118",              "ispirato_a": "Ambulanza 118 (furgone anni '80)", "peso": 0,  "tipo": "furgone", "classe": "furgone" }
   ]
 }

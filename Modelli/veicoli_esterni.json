@@ -1,5 +1,5 @@
 {
-  "note": "Veicoli presi da Sketchfab (CC-BY 4.0) e messi nel formato del gioco da Modelli/veicoli_esterni.py. 'zip' = il file scaricato da Sketchfab (formato glTF) in Modelli/veicoli_esterni/; 'muso' = da che parte guarda il davanti dopo l'import (+X, -X, +Y, -Y); 'lunghezza' = metri veri; 'vernice' = texture della carrozzeria da usare al posto di quella del modello (dentro lo zip), così il colore dato dal gioco si vede; 'livrea' = colori e scritte fissi (il gioco non li ricolora): materiale, fondo e tetto (rgb), tinta (moltiplica la texture del modello), fianco e cofano (disegni in metri fatti da Tools/genera_livree.py, messi su una pellicola staccata dalla lamiera); 'togli' = pezzi del modello da buttare (espressione sul nome); 'barra_blu' = lampeggiante blu sottile al posto di quello del modello; 'targa' = testo della targa. Gli id sostituiscono quelli fatti da Modelli/veicoli.py, che li salta.",
+  "note": "Veicoli presi da Sketchfab (CC-BY 4.0) e messi nel formato del gioco da Modelli/veicoli_esterni.py. 'zip' = il file scaricato da Sketchfab (formato glTF) in Modelli/veicoli_esterni/; 'muso' = da che parte guarda il davanti dopo l'import (+X, -X, +Y, -Y); 'lunghezza' = metri veri; 'vernice' = texture della carrozzeria da usare al posto di quella del modello (dentro lo zip), così il colore dato dal gioco si vede; 'livrea' = colori e scritte fissi (il gioco non li ricolora): materiale, fondo e tetto (rgb), tinta (moltiplica la texture del modello), fianco e cofano (disegni in metri fatti da Tools/genera_livree.py, messi su una pellicola staccata dalla lamiera); 'togli' = pezzi del modello da buttare (espressione sul nome); 'barra_blu' = lampeggiante blu sottile al posto di quello del modello; 'targa' = testo della targa; 'pulisci' (in livrea) = toglie bande e scritte dipinte nella texture, tranne i rettangoli UV dati; 'ruote': 2 = moto/scooter (ruote trovate fra i pezzi staccati, cavalletto tolto); 'materiali' = nome fisso per un materiale del modello; 'texture_px' = lato delle texture di quel modello. Senza 'muso' lo script lo capisce dai nomi delle ruote (FL/RL). Gli id sostituiscono quelli fatti da Modelli/veicoli.py, che li salta.",
   "budget": {
     "Ruota": 520, "Interni": 900, "DettagliScocca": 1300
   },
@@ -37,6 +37,18 @@
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/french-delivery-van-low-poly-model-a350a422d200485ea57778dc42139edc",
       "muso": "-X", "lunghezza": 4.30,
       "livrea": {"materiale": "bianco_auto", "tinta": [0.97, 0.94, 0.86], "fianco": "veicoli_esterni/livrea_furgone_pasticceria_fianco.png"}
+    },
+    {
+      "id": "416", "nome": "Shvan '92 Ambulance", "zip": "shvan_92_ambulanza.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/shvan-92-ambulance-low-poly-model-2856dd3c61f940909dced9a5c0379484",
+      "lunghezza": 5.30, "togli": "lightbar", "barra_blu": true, "targa": "AM118LE",
+      "livrea": {"materiale": "bianco_auto", "tinta": [0.97, 0.97, 0.95], "pulisci": [[0.55, 0.70, 1.0, 1.0]],
+                 "fianco": "veicoli_esterni/livrea_ambulanza_fianco.png", "cofano": "veicoli_esterni/livrea_ambulanza_cofano.png"}
+    },
+    {
+      "id": "462", "nome": "Old Scooter", "zip": "old_scooter.zip",
+      "autore": "Nadia Ribitis", "url": "https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9",
+      "muso": "+Y", "lunghezza": 1.80, "ruote": 2, "togli": "socle", "texture_px": 512, "materiali": {"vespa": "lamiera_vespa"}
     }
   ]
 }

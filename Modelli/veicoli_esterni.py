@@ -444,6 +444,28 @@ def pellicola(finali, mat_vernice, liv, y0, nome_mat, base=None, fondo=(0.8, 0.8
     return ob
 
 
+def pulisci_scritte(arr, tieni):
+    """Toglie la livrea dipinta nella texture del modello (bande colorate, scritte bianche): quei pixel
+    prendono il grigio della lamiera, poi riportato a bianco. 'tieni' = rettangoli [u0, v0, u1, v1]
+    (0..1, v dal basso) da non toccare, per esempio i dettagli di porte e interni."""
+    rgb = arr[..., :3]
+    sat = rgb.max(-1) - rgb.min(-1)
+    lum = rgb.mean(-1)
+    grigio = np.median(rgb[(sat < 0.05) & (lum > 0.6)], axis=0)
+    via = (sat > 0.10) | (lum > grigio.mean() + 0.03)
+    nucleo = via.copy()
+    for dy in (-1, 0, 1):                                  # anche il bordo sfumato delle scritte
+        for dx in (-1, 0, 1):
+            via |= np.roll(np.roll(nucleo, dy, 0), dx, 1)
+    h, w = via.shape
+    for u0, v0, u1, v1 in (tieni if isinstance(tieni, list) else []):
+        via[int(v0 * h):int(v1 * h), int(u0 * w):int(u1 * w)] = False
+    out = arr.copy()
+    out[via, :3] = grigio
+    out[..., :3] = np.clip(out[..., :3] / grigio.max(), 0, 1)   # la lamiera torna bianca: il colore lo dà la tinta
+    return out
+
+
 def applica_livrea(finali, vern, liv, y0, alt, nome_id):
     base = None
     tinta = np.array(liv.get("tinta", (1, 1, 1)), dtype=np.float32)
@@ -454,7 +476,9 @@ def applica_livrea(finali, vern, liv, y0, alt, nome_id):
         img = immagine_src(vern)
         if img is not None:
             base = pixel(img).copy()
-            base[..., :3] *= tinta
+            if liv.get("pulisci"):
+                base = pulisci_scritte(base, liv["pulisci"])
+            base[..., :3] = np.clip(base[..., :3] * tinta, 0, 1)
             nuovo = materiale(liv["materiale"], (1, 1, 1), salva_png(f"livrea_{nome_id}", base))
         else:
             nuovo = materiale(liv["materiale"], tuple(tinta))
@@ -507,6 +531,81 @@ def barra_blu(finali, y_centro, z_tetto):
 
 
 # ---- un modello --------------------------------------------------------------------------------------
+def muso_dai_nomi(objs):
+    """Se il JSON non dice dov'è il muso: lo dicono le ruote chiamate FL/FR (davanti) e RL/RR (dietro)."""
+    d, r = [], []
+    for o in objs:
+        m = RUOTA.search(o.name)
+        if m and m.group(1).upper() in ("FL", "FR", "RL", "RR"):
+            c = sum((o.matrix_world @ v.co for v in o.data.vertices), Vector()) / max(1, len(o.data.vertices))
+            (d if m.group(1).upper()[0] == "F" else r).append(c)
+    if not d or not r:
+        raise RuntimeError("non so dov'è il muso: scrivi \"muso\" nel JSON")
+    v = sum(d, Vector()) / len(d) - sum(r, Vector()) / len(r)
+    if abs(v.x) > abs(v.y):
+        return "+X" if v.x > 0 else "-X"
+    return "+Y" if v.y > 0 else "-Y"
+
+
+def ruote_da_isole(objs):
+    """Moto e scooter: le ruote sono pezzi staccati dentro un'unica mesh. Divido le isole, trovo le due
+    gomme che toccano terra (le più grandi in basso, una davanti e una dietro) e segno con "ruota_moto"
+    tutte le isole che stanno dentro la loro sfera (gomma, cerchio, mozzo)."""
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.separate(type="LOOSE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    isole = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    info = []
+    for o in isole:
+        p = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices])
+        lo, hi = p.min(axis=0), p.max(axis=0)
+        info.append((o, lo, hi, (lo + hi) / 2))
+    zmin = min(i[1][2] for i in info)
+    # gomma: tocca terra ed è alta come larga in Y (un disco visto di lato)
+    gomme = [i for i in info if i[1][2] < zmin + 0.04 and (i[2][2] - i[1][2]) > 0.25
+             and abs((i[2][2] - i[1][2]) - (i[2][1] - i[1][1])) < 0.08]
+    gomme.sort(key=lambda i: -(i[2][2] - i[1][2]))
+    scelte = []
+    for g in gomme:
+        if all(abs(g[3][1] - s[3][1]) > 0.5 for s in scelte):
+            scelte.append(g)
+        if len(scelte) == 2:
+            break
+    if len(scelte) != 2:
+        raise RuntimeError(f"scooter: trovate {len(scelte)} gomme a terra invece di 2")
+    # il gioco tiene le ruote delle moto sull'asse (Car.cs): raddrizzo il modello sulla linea fra le due gomme
+    a, b = sorted((g[3] for g in scelte), key=lambda c: c[1])
+    ang = math.atan2(b[0] - a[0], b[1] - a[1])
+    m = Matrix.Translation((-(a[0] + b[0]) / 2, 0, 0)) @ Matrix.Rotation(ang, 4, "Z")
+    for o in isole:
+        o.data.transform(m)
+        o.data.update()
+    info = []
+    for o in isole:
+        p = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices])
+        lo, hi = p.min(axis=0), p.max(axis=0)
+        info.append((o, lo, hi, (lo + hi) / 2))
+    scelte = [next(i for i in info if i[0] is g[0]) for g in scelte]
+    for k, g in enumerate(sorted(scelte, key=lambda g: g[3][1])):   # muso già verso -Y: davanti = Y più basso
+        r = (g[2][2] - g[1][2]) / 2 * 1.05
+        for o, lo, hi, c in info:
+            if np.all(lo >= g[3] - r) and np.all(hi <= g[3] + r):
+                o["ruota_moto"] = "F" if k == 0 else "R"
+                o["centro_ruota"] = [float(x) for x in g[3]]      # il perno è il centro della gomma
+    # il cavalletto abbassato (pezzi bassi che toccano terra, non ruote): in moto si guida col cavalletto su
+    for o, lo, hi, c in info:
+        if "ruota_moto" not in o and lo[2] < zmin + 0.012 and hi[2] < 0.35:
+            print("[esterno] tolgo il cavalletto:", o.name)
+            isole.remove(o)
+            bpy.data.objects.remove(o, do_unlink=True)
+    return isole
+
+
 def costruisci(voce):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     zpath = os.path.join(SORGENTI, voce["zip"])
@@ -517,8 +616,14 @@ def costruisci(voce):
     applica_trasformazioni()
 
     # orientamento: muso verso -Y; poi misura vera e ruote a terra
-    rot = {"+X": -math.pi / 2, "-X": math.pi / 2, "+Y": math.pi, "-Y": 0.0}[voce["muso"]]
-    objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    objs = []
+    for o in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+        if voce.get("togli") and (re.search(voce["togli"], o.name, re.I) or
+                                  any(m and re.search(voce["togli"], m.name, re.I) for m in o.data.materials)):
+            bpy.data.objects.remove(o, do_unlink=True)        # pezzi da togliere: prima di misurare
+        else:
+            objs.append(o)
+    rot = {"+X": -math.pi / 2, "-X": math.pi / 2, "+Y": math.pi, "-Y": 0.0}[voce.get("muso") or muso_dai_nomi(objs)]
     for o in objs:
         o.data.transform(Matrix.Rotation(rot, 4, "Z"))
     pts = np.array([v.co[:] for o in objs for v in o.data.vertices])
@@ -533,6 +638,9 @@ def costruisci(voce):
     cache = {}
     def mat_gioco(src, forzato):
         nome, tiene = (forzato, False) if forzato else materiale_gioco(src.name if src else "")
+        for pat, nuovo in voce.get("materiali", {}).items():      # nomi decisi per questo modello
+            if src is not None and re.search(pat, src.name, re.I):
+                nome, tiene = nuovo, True
         img = immagine_src(src) if tiene else None
         if nome == "vernice" and voce.get("vernice"):
             img = bpy.data.images.load(os.path.join(cartella, voce["vernice"]))
@@ -542,21 +650,24 @@ def costruisci(voce):
                 img = cache["_targa_img"] = salva_png(f"targa_{voce['id']}", targa_italiana(voce.get("targa", "LE" + voce["id"][-3:] + "GT")))
         chiave = (nome, img.name if img else None)
         if chiave not in cache:
-            ridotta = img if (img is None or nome == "targa") else immagine_ridotta(img, f"{voce['id']}_{nome}_{len(cache)}")
+            ridotta = img if (img is None or nome == "targa") else \
+                salva_png(f"{voce['id']}_{nome}_{len(cache)}", riduci(pixel(img), voce.get("texture_px", TEX_PX)))
             colore = (1, 1, 1) if ridotta is not None else COLORI.get(nome, colore_src(src) if src else (0.5, 0.5, 0.5))
             nome_m = nome if not any(k[0] == nome for k in cache if isinstance(k, tuple)) else f"{nome}_{len(cache)}"
             cache[chiave] = materiale(nome_m, colore, ridotta)
         return cache[chiave]
 
+    if voce.get("ruote") == 2:
+        objs = ruote_da_isole(objs)
     gruppi, ruote = {}, {}
     for o in objs:
         m = RUOTA.search(o.name)
-        if m and "steering" not in o.name.lower() and "caliper" not in o.name.lower():
+        if o.get("ruota_moto"):
+            pezzo, forzato = "Ruota:" + o["ruota_moto"], None
+        elif m and "steering" not in o.name.lower() and "caliper" not in o.name.lower():
             pezzo, forzato = "Ruota:" + m.group(1).upper(), None
         else:
             pezzo, forzato = regola(o.name)
-        if voce.get("togli") and re.search(voce["togli"], o.name, re.I):
-            pezzo = None
         if pezzo is None:
             bpy.data.objects.remove(o, do_unlink=True)
             continue
@@ -564,24 +675,36 @@ def costruisci(voce):
             slot.material = mat_gioco(slot.material, forzato)
         gruppi.setdefault(pezzo, []).append(o)
 
-    # ruote: chi è davanti (Y più basso) e a sinistra (X più alto, il muso guarda -Y)
-    chiavi_ruote = [k for k in gruppi if k.startswith("Ruota:")]
-    centri = {}
-    for kk in chiavi_ruote:
-        p = np.array([(o.matrix_world @ v.co)[:] for o in gruppi[kk] for v in o.data.vertices])
-        centri[kk] = (p.min(axis=0) + p.max(axis=0)) / 2
-    if len(centri) != 4:
-        raise RuntimeError(f"{voce['id']}: trovate {len(centri)} ruote invece di 4: {sorted(centri)}")
-    ordinate = sorted(centri, key=lambda kk: centri[kk][1])
-    davanti, dietro = ordinate[:2], ordinate[2:]
+    # ruote: i pezzi si raggruppano per posizione (non per nome: c'è chi chiama due ruote "RL"),
+    # poi chi è davanti (Y più basso) e a sinistra (X più alto, il muso guarda -Y)
+    pezzi_ruota = [o for kk in [k for k in gruppi if k.startswith("Ruota:")] for o in gruppi.pop(kk)]
+    mucchi = []
+    for o in pezzi_ruota:
+        p = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices])
+        c = (p.min(axis=0) + p.max(axis=0)) / 2
+        for mu in mucchi:
+            if np.linalg.norm(mu[0] - c) < 0.25:
+                mu[1].append(o)
+                break
+        else:
+            mucchi.append([c, [o]])
+    attese = voce.get("ruote", 4)
+    if len(mucchi) != attese:
+        raise RuntimeError(f"{voce['id']}: trovate {len(mucchi)} ruote invece di {attese}")
     nomi = {}
-    for coppia, base in ((davanti, 0), (dietro, 2)):
-        sx, dx = sorted(coppia, key=lambda kk: -centri[kk][0])
-        nomi[sx], nomi[dx] = f"Ruota{base}", f"Ruota{base + 1}"
+    ordinate = sorted(range(len(mucchi)), key=lambda i: mucchi[i][0][1])
+    if attese == 2:              # scooter: davanti Ruota0, dietro Ruota2; Ruota1 e Ruota3 sono vuoti nello stesso posto
+        coppie = ((ordinate[:1], 0), (ordinate[1:], 2))
+    else:
+        coppie = ((ordinate[:2], 0), (ordinate[2:], 2))
+    for coppia, base in coppie:
+        for j, i in enumerate(sorted(coppia, key=lambda i: -mucchi[i][0][0])):
+            gruppi[f"Ruota{base + j}"] = mucchi[i][1]
 
     finali = []
     for pezzo, lista in gruppi.items():
         nome = nomi.get(pezzo, pezzo)
+        centro = next((list(x["centro_ruota"]) for x in lista if "centro_ruota" in x), None)
         o = unisci(lista, nome)
         finali.append(o)
         semplifica(o, BUDGET.get("Ruota" if nome.startswith("Ruota") else nome, 10 ** 6))
@@ -589,25 +712,39 @@ def costruisci(voce):
             bpy.ops.object.select_all(action="DESELECT")
             o.select_set(True)
             bpy.context.view_layer.objects.active = o
-            bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
+            if centro is not None:
+                bpy.context.scene.cursor.location = centro
+                bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+            else:
+                bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
         if nome == "Targhe":
             rimappa_targa(o)
 
+    if attese == 2:              # Car vuole 4 ruote: le altre due sono punti vuoti sugli stessi centri
+        for vera, vuota in (("Ruota0", "Ruota1"), ("Ruota2", "Ruota3")):
+            src = next(o for o in finali if o.name == vera)
+            e = bpy.data.objects.new(vuota, None)
+            e.location = src.location
+            bpy.context.scene.collection.objects.link(e)
+            finali.append(e)
+
     scocca = next(o for o in finali if o.name == "Scocca")
+    mesh = [o for o in finali if o.type == "MESH"]
     zs = [v.co.z for v in scocca.data.vertices]
     alt = max(zs)
-    y0 = min(min((o.matrix_world @ Vector(c)).y for c in o.bound_box) for o in finali)
-    dim = (voce["lunghezza"], max(o.dimensions.x for o in finali), alt)
+    y0 = min(min((o.matrix_world @ Vector(c)).y for c in o.bound_box) for o in mesh)
+    dim = (voce["lunghezza"], max(o.dimensions.x for o in mesh), alt)
     liv = voce.get("livrea")
     if liv:
-        vern = next((m for o in finali for m in o.data.materials if m and m.name.startswith("vernice")), None)
+        vern = next((m for o in mesh for m in o.data.materials if m and m.name.startswith("vernice")), None)
         if vern is not None:
-            applica_livrea(finali, vern, liv, y0, alt, voce["id"])
+            applica_livrea(mesh, vern, liv, y0, alt, voce["id"])
+            finali += [o for o in mesh if o not in finali]       # la pellicola con le scritte
     if voce.get("barra_blu"):
         tetto = [v.co for v in scocca.data.vertices if v.co.z > alt - 0.06]
         barra_blu(finali, sum(c.y for c in tetto) / len(tetto), alt)
 
-    totale = sum(tris(o) for o in finali)
+    totale = sum(tris(o) for o in finali if o.type == "MESH")
     print(f"[esterno] {voce['id']} {voce['nome']}: {len(finali)} pezzi, {totale} triangoli, "
           f"{dim[0]:.2f} x {dim[1]:.2f} x {dim[2]:.2f} m")
     return finali
@@ -638,6 +775,8 @@ def anteprima(ids, out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     passo = 5.6
+    per_riga = 8                    # 4 mezzi per riga (davanti e dietro); le righe dopo stanno più indietro
+    dy = 9.2                        # 9,2 m in profondità = 4,6 m più in alto nell'immagine
     n = 0
     for mid in ids:
         for rot in (math.radians(-35), math.radians(180 + 35)):   # davanti e dietro, di tre quarti
@@ -648,10 +787,11 @@ def anteprima(ids, out):
             for o in bpy.data.objects:
                 if o not in prima and o.parent is None and o is not perno:
                     o.parent = perno
-            perno.location = (n * passo, 0, 0)
+            perno.location = ((n % per_riga) * passo, (n // per_riga) * dy, 0)
             perno.rotation_euler = (0, 0, rot)
             n += 1
-    bpy.ops.mesh.primitive_plane_add(size=400, location=((n - 1) * passo / 2, 0, 0))
+    cols, righe = min(n, per_riga), (n + per_riga - 1) // per_riga
+    bpy.ops.mesh.primitive_plane_add(size=400, location=((cols - 1) * passo / 2, 0, 0))
     terra = bpy.context.object
     tm = bpy.data.materials.new("asfalto")
     tm.diffuse_color = (0.35, 0.35, 0.36, 1)
@@ -670,15 +810,15 @@ def anteprima(ids, out):
     sc.world = w
     cam = bpy.data.cameras.new("cam")
     cam.type = "ORTHO"
-    cam.ortho_scale = n * passo
+    cam.ortho_scale = cols * passo
     co = bpy.data.objects.new("cam", cam)
     sc.collection.objects.link(co)
-    co.location = ((n - 1) * passo / 2, -20, 12.3)
+    co.location = ((cols - 1) * passo / 2, -20 + (righe - 1) * dy / 2, 12.3)
     co.rotation_euler = (math.radians(60), 0, 0)
     sc.camera = co
     sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
-    sc.render.resolution_x = 420 * n
-    sc.render.resolution_y = int(420 * 4.6 / passo)
+    sc.render.resolution_x = 420 * cols
+    sc.render.resolution_y = int(420 * 4.6 / passo) * righe
     sc.view_settings.view_transform = "Standard"
     sc.render.filepath = out
     bpy.ops.render.render(write_still=True)

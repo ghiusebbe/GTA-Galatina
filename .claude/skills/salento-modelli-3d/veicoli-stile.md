@@ -3,7 +3,7 @@
 Deciso dall'utente (dic 2026): **tutti i mezzi devono somigliare a questi**. Il riferimento della famiglia
 "veicoli" è la `406` (Milano '95). Sei sono già nel gioco, presi da Sketchfab (CC-BY 4.0):
 `406` Milano '95, `414` Gazzella (dall'Interceptor), `466` Asti Stradale '89, `566` Sanremo '70,
-`422` Nevada Special '92, `588` furgone della pasticceria. Gli zip originali sono in `Modelli/veicoli_esterni/`.
+`422` Nevada Special '92, `588` furgone della pasticceria, `416` ambulanza 118, `462` Vespetta (scooter di un altro autore). Gli zip originali sono in `Modelli/veicoli_esterni/`.
 
 ## Com'è fatta un'auto di questa serie (studiata dai file glTF)
 
@@ -50,6 +50,16 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
 - **Gazzella uguale a quella vera**: blu notte, tetto bianco, banda rossa lungo il fianco, CARABINIERI bianco su
   portiere e cofano, 112 dietro, barra blu sottile arrotondata (calotte `LenteSx`/`LenteDx` che il gioco fa
   lampeggiare **solo blu**), niente rastrelliere o luci rosse all'americana. Mai lampeggianti a cubetti.
+- **Ambulanza 118** (416): bianca, la livrea americana dipinta nella texture si toglie con `"pulisci"` (rettangoli UV
+  da lasciare stare, es. i dettagli delle porte); banda arancio fluorescente con riga blu, EMERGENZA SANITARIA,
+  118 blu sul vano, AMBULANZA **a specchio** sul cofano; barra blu come la Gazzella.
+- **Moto e scooter** (`"ruote": 2`, es. 462 da "Old Scooter" di Nadia Ribitis, altro autore): le ruote sono pezzi staccati
+  dentro una mesh sola. Lo script trova le due gomme a terra, raddrizza il modello sulla linea fra le gomme (il
+  gioco tiene le ruote delle moto sull'asse, `Car.cs`), mette il perno al centro della gomma, toglie il cavalletto
+  abbassato e crea `Ruota1`/`Ruota3` vuoti sugli stessi centri (Car vuole 4 ruote).
+- Altri campi del JSON: senza `"muso"` lo capisce dai nomi delle ruote FL/RL; le ruote si raggruppano per posizione
+  (l'ambulanza ha due ruote chiamate "RL"); `"togli"` guarda anche i nomi dei materiali; `"materiali"` dà un nome
+  fisso (non ricolorato) a un materiale del modello; `"texture_px"` per un modello con un atlante solo (scooter: 512).
 - `Modelli/veicoli.py` salta gli id che stanno in `veicoli_esterni.json`.
 - Crediti: `Modelli/veicoli_esterni/LEGGIMI.md` e `README.md` (CC-BY: il nome dell'autore va nei crediti).
 
