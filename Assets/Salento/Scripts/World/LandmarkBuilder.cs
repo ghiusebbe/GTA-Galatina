@@ -436,7 +436,7 @@ namespace Salento.World
             Icon(root.transform, poi.icon, new Vector3(-1.18f, 3.1f, 0), 0.72f, fg);
         }
 
-        internal static void Text(Transform parent, string text, Vector3 localPos, float charSize, Color color)
+        static void Text(Transform parent, string text, Vector3 localPos, float charSize, Color color)
         {
             if (string.IsNullOrEmpty(text)) return;
             EnsureFont();

@@ -60,7 +60,7 @@ namespace Salento.World
             Debug.Log($"[Salento] {count} cartelloni pubblicitari");
         }
 
-        static Material Mat(Dictionary<Texture2D, Material> cache, Texture2D t)
+        internal static Material Mat(Dictionary<Texture2D, Material> cache, Texture2D t)
         {
             if (!cache.TryGetValue(t, out var mat))
             {
@@ -70,14 +70,14 @@ namespace Salento.World
             return mat;
         }
 
-        static void Quad(Transform parent, Material mat, Vector3 pos, Quaternion rot)
+        internal static void Quad(Transform parent, Material mat, Vector3 pos, Quaternion rot, float largo = 6.2f, float alto = 3.1f)
         {
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
             q.name = "Manifesto";
             SalentoWorld.SafeDestroy(q.GetComponent<Collider>());
             q.transform.SetParent(parent, false);
             q.transform.SetPositionAndRotation(Rilievo.Su(pos), rot);
-            q.transform.localScale = new Vector3(6.2f, 3.1f, 1f);
+            q.transform.localScale = new Vector3(largo, alto, 1f);
             q.GetComponent<MeshRenderer>().sharedMaterial = mat;
         }
     }

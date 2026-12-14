@@ -23,7 +23,7 @@ namespace Salento.EditorTools
             // RAM: le mappe dei paesi (2000 px, non potenza di due) restavano non compresse, 40 MB l'una;
             // insegne e cartelloni si guardano da lontano e in stile PS2 non servono più grandi di così
             if (assetPath.StartsWith(R + "Minimappa/paese_")) { tx.npotScale = TextureImporterNPOTScale.ToNearest; tx.textureCompression = TextureImporterCompression.Compressed; }
-            if (assetPath.StartsWith(R + "Insegne/")) tx.maxTextureSize = 512;
+            if (assetPath.StartsWith(R + "Insegne/") || assetPath.StartsWith(R + "Cartelli/")) tx.maxTextureSize = 512;
             if (assetPath.StartsWith(R + "Pubblicita/")) tx.maxTextureSize = 1024;
             var nome = System.IO.Path.GetFileName(assetPath);
             if (!assetPath.StartsWith("Assets/Salento/Resources/Salento/Textures/props/") ||

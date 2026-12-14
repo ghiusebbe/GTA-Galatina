@@ -216,20 +216,28 @@ namespace Salento.World
             cemento.AddCylinder(Punto(line, s).c, 0.45f, Altezza - Soletta + 0.1f, 8, -1f, false);
         }
 
-        /// <summary>Cartello blu su due pali, a destra della strada, rivolto verso chi arriva da 'verso'.</summary>
-        public static void Cartello(SalentoWorld world, MeshBatcher solido, SalentoMaterials m, Vector3 p, Vector3 verso, string[] righe)
+        [System.Serializable] class Cartello { public string img; public float x, z, dx, dz, w, h, basso; }
+        [System.Serializable] class Elenco { public List<Cartello> cartelli = new List<Cartello>(); }
+
+        /// <summary>I cartelli di cartelli.json (Tools/genera_cartelli.py): lastra su due pali, l'immagine verso chi arriva.</summary>
+        public static void Cartelli(SalentoWorld world, MeshBatcher solido, SalentoMaterials m)
         {
-            var rot = Quaternion.LookRotation(verso);
-            float yaw = rot.eulerAngles.y, alto = 0.5f + 0.75f * righe.Length;
-            for (int l = -1; l <= 1; l += 2) solido.Get(m.Ferro).AddCylinder(p + rot * new Vector3(1.9f * l, 0f, 0.12f), 0.07f, 2.2f + alto, 6);
-            solido.Get(m.Faro).AddBox(p + Vector3.up * 2.2f, new Vector3(5.1f, alto, 0.06f), yaw, true);
-            solido.Get(m.Get("cartello_blu", new Color32(20, 62, 148, 255), 0.2f)).AddBox(p + rot * new Vector3(0f, 2.28f, -0.03f), new Vector3(4.94f, alto - 0.16f, 0.06f), yaw, true);
-            int lunga = 1;
-            foreach (var r in righe) lunga = Mathf.Max(lunga, r.Length);
-            var go = new GameObject("Cartello " + righe[0]);
-            go.transform.SetParent(world.BuildParent, false);
-            go.transform.SetPositionAndRotation(Rilievo.Su(p), rot);
-            LandmarkBuilder.Text(go.transform, string.Join("\n", righe), new Vector3(0f, 2.2f + alto * 0.5f, -0.07f), Mathf.Min(0.13f, 1.2f / lunga), Color.white);
+            var ta = Resources.Load<TextAsset>("Salento/cartelli");
+            if (ta == null) return;
+            var materiali = new Dictionary<Texture2D, Material>();
+            foreach (var c in JsonUtility.FromJson<Elenco>(ta.text).cartelli)
+            {
+                var img = Resources.Load<Texture2D>("Salento/Cartelli/" + c.img);
+                if (img == null) { Debug.LogWarning("[Salento] Manca l'immagine del cartello " + c.img); continue; }
+                var p = new Vector3(c.x, 0f, c.z);
+                var rot = Quaternion.LookRotation(new Vector3(c.dx, 0f, c.dz));
+                for (int l = -1; l <= 1; l += 2)
+                    solido.Get(m.Ferro).AddCylinder(p + rot * new Vector3(c.w * 0.3f * l, 0f, 0.1f), 0.06f, c.basso + c.h - 0.3f, 6);
+                // fronte e retro rigidi: nel batch la lastra si piegherebbe con la pendenza del terreno
+                var centro = p + rot * new Vector3(0f, c.basso + c.h * 0.5f, 0f);
+                BillboardGenerator.Quad(world.BuildParent, BillboardGenerator.Mat(materiali, img), centro, rot, c.w, c.h);
+                BillboardGenerator.Quad(world.BuildParent, m.Ferro, centro, rot * Quaternion.Euler(0f, 180f, 0f), c.w, c.h);
+            }
         }
     }
 }

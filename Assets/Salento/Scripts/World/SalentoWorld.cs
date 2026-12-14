@@ -1075,27 +1075,16 @@ namespace Salento.World
                         for (int s = -1; s <= 1; s += 2)
                             vernice.AddDashes(piece, s * (tipo.width * 0.5f - 0.35f), 0.15f, 0.046f, salta != null ? 3f : 1f, salta != null ? 0.05f : 0f, salta);
                     }
-                    if (asse == null || tipo == road) continue;
-                    var l = tratto.linea;
-                    if (tipo == raccordo)
+                    if (asse != null && tipo == raccordo)
                     {
+                        var l = tratto.linea;
                         foreach (bool fine in new[] { false, true })
                             if (Vector3.Distance(fine ? l[l.Count - 1] : l[0], asse.linea[0]) < 1f || Vector3.Distance(fine ? l[l.Count - 1] : l[0], asse.linea[asse.linea.Count - 1]) < 1f)
                                 Superstrada.Imbuto(batch.Get(Materials.Asfalto), l, fine, raccordo.width, road.width);
-                        continue;
-                    }
-                    // cartelli: prima dell'uscita il nome del paese, all'imbocco della rampa d'entrata la direzione
-                    bool esce = DistanzaDa(asse.linea, l[0]) < road.width * 0.5f;
-                    Vector3 d = (l[1] - l[0]).normalized, destra = Vector3.Cross(Vector3.up, d);
-                    if (esce) Superstrada.Cartello(this, solido, Materials, l[0] - d * 25f + destra * 9f, d, ("USCITA|" + tratto.nome.ToUpperInvariant()).Split('|'));
-                    else
-                    {
-                        bool avanti = Vector3.Dot(l[l.Count - 1] - l[0], asse.linea[asse.linea.Count - 1] - asse.linea[0]) > 0f;
-                        var meta = Data.towns.Find(t => t.id == (avanti ? road.towns[road.towns.Count - 1] : road.towns[0]));
-                        if (meta != null) Superstrada.Cartello(this, solido, Materials, l[0] + d * 14f + destra * 6.2f, d, new[] { road.name.Split(' ')[0], meta.name.ToUpperInvariant() });
                     }
                 }
             }
+            Superstrada.Cartelli(this, solido, Materials);
             batch.Flush();
             solido.Flush();
             urto.Flush();
@@ -1160,7 +1149,6 @@ namespace Salento.World
             public string id;
             /// <summary>Vuoto: la strada stessa. "raccordo": strada normale attaccata a una superstrada. "rampa": di svincolo, a senso unico.</summary>
             public string tipo;
-            public string nome;
             public List<float> points = new List<float>();
             /// <summary>Cavalcavia: coppie (metri dall'inizio al centro, metà luce).</summary>
             public List<float> ponti = new List<float>();
