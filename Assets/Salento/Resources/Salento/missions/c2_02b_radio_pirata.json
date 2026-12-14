@@ -159,7 +159,7 @@
     {
       "type": "killAll",
       "tag": "sabotatori",
-      "text": "Liberati dei sabotatori al ripetitore"
+      "text": "Metti in fuga i sabotatori del ripetitore"
     },
     {
       "type": "goto",

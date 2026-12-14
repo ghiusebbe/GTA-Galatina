@@ -4,12 +4,12 @@
 
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
-- **Parte 1:** missioni principali (capitoli 1–6, 23 missioni — 606 battute)
+- **Parte 1:** missioni principali (capitoli 1–6, 23 missioni — 610 battute)
 - **Parte 2:** missioni secondarie (313 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **1165 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1169 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -27,14 +27,14 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | Voce | Battute nelle missioni | Zona / Registro | Come recitarla |
 |---|---:|---|---|
-| **Uccio** | 333 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
+| **Uccio** | 334 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
 | **Ninetta** | 102 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
 | **Mesciu Ninu** | 69 | Gallipoli | Poche parole, pause, umorismo asciutto e amaro |
 | **Zio Cosimo** | 67 | Galatina | Caldo, minimizza, svia sul cibo |
-| **Ottavio Scrascia** | 48 | Lecce | Cortese, caldo; più è pericoloso più parla piano |
+| **Ottavio Scrascia** | 49 | Lecce | Cortese, caldo; più è pericoloso più parla piano |
 | **Gino** | 40 | Galatina | Forte, allegro, una frase vera di passaggio |
 | **Nonna Tetta** | 31 | Galatina | Lenta, ordini brevi, ricordi come risposte |
-| **Maresciallo Greco** | 27 | Italiano (i carabinieri parlano sempre italiano) | Calmo, stanco, onesto |
+| **Maresciallo Greco** | 29 | Italiano (i carabinieri parlano sempre italiano) | Calmo, stanco, onesto |
 | **Lu Scarpone** | 19 | Lecce | Sospettoso, parla poco e guarda molto; vigliacco quando resta solo |
 | **Don Mimmo** | 13 | Galatina | Appassionato di motori, parla dei pezzi come di persone |
 | **Don Totò** | 13 | Copertino (Arneo) | Dignitoso, stanco, amaro |
@@ -553,15 +553,16 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c3_03_12_zio_cosimo` | Zio Cosimo | Galatina | Quindici anni aggiu pacatu pe' quiddhru furnu, e moi me l'ànu brusciatu. E lu debitu resta: lu debitu nu bruscia mai. | Quindici anni ho pagato per quel forno, e ora me l'hanno bruciato. E il debito resta: il debito non brucia mai. | Caldo, minimizza, svia sul cibo |
 | `c3_03_13_zio_cosimo` | Zio Cosimo | Galatina | Curnutu, vattutu e cacciatu de casa. | Cornuto, bastonato e cacciato di casa. | Caldo, minimizza, svia sul cibo |
 | `c3_03_14_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Bonasira, Uccio. Bella sirata, eh? Galatina te notte pare na cartulina. Cu nu picca te fumu. | Buonasera, Uccio. Bella serata, eh? Galatina di notte sembra una cartolina. Con un po' di fumo. | Al telefono. Dolce |
-| `c3_03_15_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | T'aggiu datu fatìa, sordi, rispettu. E tie dai nu corpu a la utte e unu a lu tampagnu. | Ti ho dato lavoro, soldi, rispetto. E tu tieni il piede in due scarpe. | Al telefono. Più piano |
-| `c3_03_16_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Lu nome tou stae scrittu a lu libru miu. E ièu li cunti li chiutu tutti. | Il tuo nome sta scritto nel mio libro. E io i conti li chiudo tutti. | Al telefono |
-| `c3_03_17_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Vafanculu, Scrascia. | Vaffanculo, Scrascia. | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c3_03_18_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Comu sìrata. Iddhru puru mandava a fanculu. Poi disse no, e se ne scìu. | Come tuo padre. Anche lui mandava a quel paese. Poi disse no, e se ne andò. | Al telefono. Quasi con affetto |
-| `c3_03_19_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Sìrama? Ce cazzu c'entra sìrama? | Mio padre? Che cazzo c'entra mio padre? | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c3_03_20_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Criti ca era nu santu? Dumanda a Caddhripuli, a Mesciu Ninu, pe' ci fatiava. Poi me dici ci sinti megghiu te mie. | Credi che fosse un santo? Chiedi a Gallipoli, a Mastro Nino, per chi lavorava. Poi mi dici se sei meglio di me. | Al telefono. È il colpo vero |
-| `c3_03_21_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Saluti a zìuta. E dìcili ca lu furnu ci lu pacu ièu. Cu l'interessi. | Saluti a tuo zio. E digli che il forno glielo pago io. Con gli interessi. | Al telefono. Riattacca |
-| `c3_03_22_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ziu. Pe' ci fatiava sìrama? | Zio. Per chi lavorava mio padre? | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c3_03_23_zio_cosimo` | Zio Cosimo | Galatina | ...S'à mpazzita la crema. | ...È impazzita la crema. | Si gira verso il forno. Non risponde |
+| `c3_03_15_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Tegnu sette carusi a lu spitale. «Catuti te le scale», tutti e sette. Ièu nu te denunciu, Uccio: nui simu gente ca nu parla. | Ho sette ragazzi all'ospedale. «Caduti dalle scale», tutti e sette. Io non ti denuncio, Uccio: noi siamo gente che non parla. | Al telefono. È un favore, e lo sa |
+| `c3_03_16_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | T'aggiu datu fatìa, sordi, rispettu. E tie dai nu corpu a la utte e unu a lu tampagnu. | Ti ho dato lavoro, soldi, rispetto. E tu tieni il piede in due scarpe. | Al telefono. Più piano |
+| `c3_03_17_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Lu nome tou stae scrittu a lu libru miu. E ièu li cunti li chiutu tutti. | Il tuo nome sta scritto nel mio libro. E io i conti li chiudo tutti. | Al telefono |
+| `c3_03_18_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Vafanculu, Scrascia. | Vaffanculo, Scrascia. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c3_03_19_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Comu sìrata. Iddhru puru mandava a fanculu. Poi disse no, e se ne scìu. | Come tuo padre. Anche lui mandava a quel paese. Poi disse no, e se ne andò. | Al telefono. Quasi con affetto |
+| `c3_03_20_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Sìrama? Ce cazzu c'entra sìrama? | Mio padre? Che cazzo c'entra mio padre? | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c3_03_21_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Criti ca era nu santu? Dumanda a Caddhripuli, a Mesciu Ninu, pe' ci fatiava. Poi me dici ci sinti megghiu te mie. | Credi che fosse un santo? Chiedi a Gallipoli, a Mastro Nino, per chi lavorava. Poi mi dici se sei meglio di me. | Al telefono. È il colpo vero |
+| `c3_03_22_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Saluti a zìuta. E dìcili ca lu furnu ci lu pacu ièu. Cu l'interessi. | Saluti a tuo zio. E digli che il forno glielo pago io. Con gli interessi. | Al telefono. Riattacca |
+| `c3_03_23_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ziu. Pe' ci fatiava sìrama? | Zio. Per chi lavorava mio padre? | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c3_03_24_zio_cosimo` | Zio Cosimo | Galatina | ...S'à mpazzita la crema. | ...È impazzita la crema. | Si gira verso il forno. Non risponde |
 
 ### Capitolo 4 — Gallipoli e Porto Selvaggio
 
@@ -772,10 +773,13 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c6_01_21_maresciallo_greco` | Maresciallo Greco | Italiano (i carabinieri parlano sempre italiano) | Ottavio Scrascia. Venga con noi. Piano, che la scala è ripida. | — | Calmo, stanco |
 | `c6_01_22_ottavio_scrascia` | Ottavio Scrascia | Lecce | Marescià. A sìrasa te stu vagnone lu canuscìi? | Maresciallo. Il padre di questo ragazzo lo conosceva? | Si alza da solo |
 | `c6_01_23_maresciallo_greco` | Maresciallo Greco | Italiano (i carabinieri parlano sempre italiano) | Lo conoscevo. Diceva di no anche a me. | — | Calmo, stanco, onesto |
-| `c6_01_24_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Uccio. Suntu a Lecce. In Procura. Aggiu purtatu li pasticciotti. | Uccio. Sono a Lecce. In Procura. Ho portato i pasticciotti. | Al telefono. Ha paura e non lo dice |
-| `c6_01_25_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Lu magistratu dice ca nu pote accettare. L'aggiu dittu: mangia e statte cittu, ca pari nu stendinu. | Il magistrato dice che non può accettare. Gli ho detto: mangia e stai zitto, che sembri uno stendino. | Al telefono. Caldo, minimizza, svia sul cibo |
-| `c6_01_26_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ziu, spèttame. Egnu puru iu. Aggiu firmatu na carta, e l'aggiu dire. E portu nu borsone ca nu è miu. | Zio, aspettami. Vengo anch'io. Ho firmato una carta, e lo devo dire. E porto un borsone che non è mio. | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_01_27_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | ...Allora ne portu n'addhra teglia. | ...Allora ne porto un'altra teglia. | Al telefono |
+| `c6_01_24_maresciallo_greco` | Maresciallo Greco | Italiano (i carabinieri parlano sempre italiano) | E tu, De Paolis. In due mesi ho ventitré ricoveri per «caduta dalle scale» e nemmeno una denuncia. Qui non parla nessuno. Neanche quelli a cui spari. | — | A Uccio, senza alzare la voce |
+| `c6_01_25_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Lo so. È il favore che mi ha fatto lui. Stasera vengo in Procura e glielo levo. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_01_26_maresciallo_greco` | Maresciallo Greco | Italiano (i carabinieri parlano sempre italiano) | Portati un avvocato. Non Carrozzo. | — | Calmo, stanco, onesto |
+| `c6_01_27_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Uccio. Suntu a Lecce. In Procura. Aggiu purtatu li pasticciotti. | Uccio. Sono a Lecce. In Procura. Ho portato i pasticciotti. | Al telefono. Ha paura e non lo dice |
+| `c6_01_28_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Lu magistratu dice ca nu pote accettare. L'aggiu dittu: mangia e statte cittu, ca pari nu stendinu. | Il magistrato dice che non può accettare. Gli ho detto: mangia e stai zitto, che sembri uno stendino. | Al telefono. Caldo, minimizza, svia sul cibo |
+| `c6_01_29_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ziu, spèttame. Egnu puru iu. Aggiu firmatu na carta, e l'aggiu dire. E portu nu borsone ca nu è miu. | Zio, aspettami. Vengo anch'io. Ho firmato una carta, e lo devo dire. E porto un borsone che non è mio. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_01_30_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | ...Allora ne portu n'addhra teglia. | ...Allora ne porto un'altra teglia. | Al telefono |
 
 #### `c6_02_san_paolo` — *Il 29 di giugno* (*Lu vintinove de giugnu*)
 
@@ -788,7 +792,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c6_02_03_padre_vito` | Padre Vito | Italiano colto, cadenza salentina | Non le ha pagate nessuno. | — | Ironia secca, prudente, mai predica |
 | `c6_02_04_zio_cosimo` | Zio Cosimo | Galatina | Pasticciotti aggratis stasira! Lu cuntributu pe' la festa lu dau iu, e lu dau cuntentu! | Pasticciotti gratis stasera! Il contributo per la festa lo do io, e lo do contento! | A tutta la piazza |
 | `c6_02_05_gino` | Gino | Galatina | Uccio! Lu magistratu se n'à mangiati doi! Cauti! E poi v'à interrogati lu stessu! | Uccio! Il magistrato se n'è mangiati due! Caldi! E poi vi ha interrogati lo stesso! | Lo racconta a tutta la piazza |
-| `c6_02_06_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Quattru ure. | Quattro ore. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_02_06_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Quattru ure. Una pe' la firma, e tre pe' tutti quiddhri catuti de le scale. | Quattro ore. Una per la firma, e tre per tutti quelli caduti dalle scale. | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c6_02_07_gino` | Gino | Galatina | Allora? Quantu stai? Na simana? | Allora? Quanto resti? Una settimana? | Forte, allegro, una frase vera di passaggio |
 | `c6_02_08_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Vidimu, Gino. | Vediamo, Gino. | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c6_02_09_gino` | Gino | Galatina | «Vidimu». Mena, quistu ete già nu sì, fiju de ndrocchia! | «Vediamo». Ma dai, questo è già un sì, figlio di buona donna! | Lo abbraccia |

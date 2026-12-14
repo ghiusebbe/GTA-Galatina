@@ -149,7 +149,7 @@
     {
       "type": "killAll",
       "tag": "guardie_grotta",
-      "text": "Liberati degli uomini di Scrascia davanti alla Grotta Zinzulusa"
+      "text": "Caccia gli uomini di Scrascia dalla Grotta Zinzulusa"
     },
     {
       "type": "goto",
