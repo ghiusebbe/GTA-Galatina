@@ -242,7 +242,7 @@ namespace Salento.Missions
             float W = Screen.width, H = Screen.height;
             float u = Mathf.Clamp(H / 720f, 1f, 1.8f);   // l'HUD alla GTA cresce con lo schermo
 
-            LogoIniziale(W, H);
+            if (LogoIniziale(W, H)) return;   // durante la schermata d'apertura niente HUD sotto
 
             var me = Ped.Instance;
 
@@ -556,26 +556,55 @@ namespace Salento.Missions
         }
 
         // ------------------------------------------------------------------ logo all'avvio
-        // Logo "Salento Stories" (fatto con Nano Banana, Tools/grafiche_ia): appena il mondo è pronto compare al centro,
-        // resta qualche secondo e sfuma, come all'inizio dei GTA.
-        Texture2D m_logo;
+        // Schermata d'apertura alla GTA: fondo scuro e caldo a tutto schermo, il logo "Salento Stories"
+        // (Nano Banana, Tools/grafiche_ia) compare, resta e sfuma; poi il fondo si apre sul gioco.
+        Texture2D m_logo, m_fondoLogo;
         float m_logoDa = -1f;
+        const float LogoEntra = 0.8f, LogoResta = 3.2f, LogoEsce = 0.8f, FondoEsce = 1.0f;
 
-        void LogoIniziale(float W, float H)
+        /// <summary>Disegna la schermata d'apertura; vero finché è sullo schermo.</summary>
+        bool LogoIniziale(float W, float H)
         {
             if (m_logoDa < 0f)
             {
                 m_logoDa = Time.unscaledTime;
                 m_logo = Resources.Load<Texture2D>("Salento/Hud/logo_salento_stories");
+                m_fondoLogo = FondoScuro();
             }
-            if (m_logo == null) return;
+            if (m_logo == null) return false;
             float t = Time.unscaledTime - m_logoDa;
-            if (t > 4.6f) return;
-            float a = t < 0.6f ? t / 0.6f : t > 3.6f ? 4.6f - t : 1f;
-            float w = Mathf.Min(W * 0.55f, 900f), h = w * m_logo.height / m_logo.width;
-            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(a));
-            GUI.DrawTexture(new Rect((W - w) * 0.5f, (H - h) * 0.42f, w, h), m_logo);
+            float fineLogo = LogoEntra + LogoResta + LogoEsce;
+            if (t > fineLogo + FondoEsce) return false;
+
+            // fondo: pieno finché c'è il logo, poi si apre sul gioco
+            float af = t < fineLogo ? 1f : 1f - (t - fineLogo) / FondoEsce;
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(af));
+            GUI.DrawTexture(new Rect(0, 0, W, H), m_fondoLogo);
+
+            float al = t < LogoEntra ? t / LogoEntra : t < LogoEntra + LogoResta ? 1f : 1f - (t - LogoEntra - LogoResta) / LogoEsce;
+            float sc = 0.96f + 0.04f * Mathf.Clamp01(t / fineLogo);               // si avvicina appena, piano
+            float w = Mathf.Min(W * 0.5f, H * 0.95f, 900f) * sc, h = w * m_logo.height / m_logo.width;
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(al));
+            GUI.DrawTexture(new Rect((W - w) * 0.5f, (H - h) * 0.5f, w, h), m_logo);
             GUI.color = Color.white;
+            return true;
+        }
+
+        /// <summary>Fondo della schermata d'apertura: marrone notte al centro che scurisce verso i bordi.</summary>
+        static Texture2D FondoScuro()
+        {
+            const int N = 64;
+            var tex = new Texture2D(N, N, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var centro = new Color(0.19f, 0.11f, 0.07f);
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float dx = (x + 0.5f) / N - 0.5f, dy = (y + 0.5f) / N - 0.5f;
+                    float d = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) * 1.6f);
+                    tex.SetPixel(x, y, Color.Lerp(centro, Color.black, d * d));
+                }
+            tex.Apply();
+            return tex;
         }
 
         static Texture2D s_px;
