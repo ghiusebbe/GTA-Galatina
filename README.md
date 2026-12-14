@@ -146,6 +146,8 @@ Tools/
   osm_download.py       scarica un'area da OpenStreetMap
   osm_to_salento.py     la converte per il gioco (+ case generate dove mancano)
   preview_town.py       disegna la pianta di un paese importato
+  anteprima_missione.py distanze, tempi dei timer e mappa dei punti di una missione
+  anteprima_modello.py  (con Blender) viste di un modello e confronto in scala con gli altri
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
   genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
   genera_pubblicita.py  disegna i cartelloni da pubblicita.json

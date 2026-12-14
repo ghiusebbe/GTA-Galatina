@@ -6,6 +6,7 @@ Dopo ogni modifica lancia il controllo:
 ```bash
 python3 Tools/validate_salento.py     # errori nei luoghi, nei tag, nei prerequisiti
 python3 Tools/preview_map.py          # rigenera Docs/Salento/mappa_anteprima.png
+python3 Tools/anteprima_missione.py <id> <immagine.png>   # distanze, timer e punti di una missione
 ```
 
 ## Struttura
