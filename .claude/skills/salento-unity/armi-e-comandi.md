@@ -2,7 +2,12 @@
 
 Leggilo quando tocchi armi, sparo, bilanciamento dei danni, tastiera, mouse o pad.
 
-**Armi** (`Core/Weapons.cs`, sparo in `Core/Ped.cs`):
+**Armi** (`Core/Weapons.cs`, sparo in `Ped.Fire`). Le armi **non** stanno in un JSON: sono un dizionario C# in
+`Weapons.cs`, e i valori si cambiano lì.
+
+I punti qui sotto sono **regole per il codice nuovo**, non la descrizione di quello che c'è. Oggi la cadenza è
+`m_nextShot = Time.time + w.interval` e il colpo parte da un punto fisso a 1,38 m dai piedi: non correggerli di passaggio
+se l'utente non l'ha chiesto, ma dillo se c'entrano con il difetto.
 
 - Le armi sono dati (`damage`, `range`, `interval`, `pellets`, `spread`). Per bilanciare, calcola la tabella dei
   **secondi per uccidere**: `(colpi necessari − 1) × interval`, per ogni arma contro la vita dei bersagli. Si corregge

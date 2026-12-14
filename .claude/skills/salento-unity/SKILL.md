@@ -21,17 +21,20 @@ poi cerca `error CS` nel log.
 | `World/SalentoWorld.cs` | Costruisce tutto da `world.json`: costa, paesi, strade, luoghi; posizioni dei POI |
 | `World/OsmTownBuilder.cs`, `TownGenerator.cs` | Paesi da OSM o procedurali |
 | `World/LandmarkBuilder.cs` | Monumenti: prefab da `Resources/Salento/Landmarks/<id>`, altrimenti forma generata |
+| `World/CountrysideGenerator.cs` | Campagna: muretti a secco (`MeshBatcher.AddWall`, 0,5-0,85 m di spessore), ulivi, campi |
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |
 | `World/SalentoNavMesh.cs` | NavMesh dinamica attorno al giocatore |
+| `Core/SalentoChatter.cs` | Frasi dei passanti, da `Resources/Salento/frasi_salento.json` (una categoria per situazione) |
 | `Missions/` | Missioni da JSON, HUD, marcatori, salvataggi |
 | `Editor/` | Menu "Salento": scena, prefab dei monumenti dai modelli |
 
 ## Regole per il codice
 
 - **Dati prima del codice**: missioni, luoghi e paesi si cambiano nei JSON. Aggiungi codice solo per un comportamento
-  che i dati non possono esprimere, e allora rendilo guidato da un campo JSON.
+  che i dati non possono esprimere, e allora rendilo guidato da un campo JSON. Le armi fanno eccezione: i loro dati
+  sono in `Core/Weapons.cs`. Un'impostazione uguale per tutti (fisica, camera) resta nel codice.
 - Riusa quello che c'è: `MeshBatcher` per la geometria generata, `SalentoMaterials.Get` per i materiali,
   `TryGetPoi` / `RealMetersBetween` per le posizioni. Niente singleton nuovi o manager "che fanno tutto".
 - **Il mondo non è piatto.** I costruttori (`OsmTownBuilder`, `LandmarkBuilder`, campagna...) lavorano "in piano":
@@ -68,7 +71,7 @@ strumenti che qui non ci sono (Unity CLI, Cinemachine, AudioMixer, Input System,
 - **LOD**: i modelli esportati hanno `_LOD0` / `_LOD1` e il menu imposta il `LODGroup` (passaggio a LOD1 al 30%
   dell'altezza dello schermo, sparizione sotto l'1%). Per oggetti generati molto numerosi (ulivi, case) valuta di
   saltare i dettagli oltre una distanza, invece di aggiungere LOD a ognuno.
-- **Collisioni**: `MeshCollider` solo su mesh semplici (`_collider` dei modelli); arredi piccoli senza collisione o con
+- **Collisioni**: nei modelli importati `MeshCollider` solo su mesh semplici (`_collider`; la geometria generata ha già un `MeshCollider` per blocco, messo da `MeshBatcher`); arredi piccoli senza collisione o con
   `BoxCollider`. Mai collider sulla mesh dettagliata di una chiesa.
 - **Texture**: ≤ 256 px per i materiali generati, mipmap attive.
 - **Allocazioni**: niente `new` di liste o stringhe ogni frame in `Update`/`LateUpdate`; niente LINQ nei percorsi caldi.
