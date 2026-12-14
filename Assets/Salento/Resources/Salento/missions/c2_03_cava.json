@@ -103,7 +103,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Mi porto la doppietta di mio nonno. Lo zio la tiene dietro il forno, per i ladri di olive."
+          "text": "Mi porto il fucile da caccia di mio nonno. Lo zio lo tiene dietro il forno, per i ladri di olive."
         },
         {
           "speaker": "Ninetta",
@@ -168,9 +168,9 @@
       "type": "spawnPeds",
       "tag": "guardiani",
       "poi": "cava_tufo",
-      "count": 5,
+      "count": 4,
       "behaviour": "hostile",
-      "weapon": 350,
+      "weapon": 346,
       "offset": {
         "x": 0,
         "y": 10

@@ -128,7 +128,7 @@
       "type": "spawnPeds",
       "tag": "sbarco",
       "poi": "portoselvaggio",
-      "count": 6,
+      "count": 5,
       "behaviour": "hostile",
       "weapon": 352,
       "offset": {
@@ -146,7 +146,7 @@
     },
     {
       "type": "giveWeapon",
-      "weapon": 350
+      "weapon": 352
     },
     {
       "type": "killAll",

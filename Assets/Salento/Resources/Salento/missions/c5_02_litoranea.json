@@ -95,26 +95,6 @@
       ]
     },
     {
-      "type": "spawnPeds",
-      "tag": "posto_blocco1",
-      "poi": "castro_grotta",
-      "count": 3,
-      "behaviour": "hostile",
-      "weapon": 346,
-      "offset": {
-        "x": -40,
-        "y": -40
-      },
-      "heading": 0,
-      "mustSurvive": false,
-      "models": [
-        124,
-        125,
-        126,
-        127
-      ]
-    },
-    {
       "type": "deliver",
       "text": "Arriva al posto di blocco di Castro",
       "poi": "castro_grotta",
@@ -133,6 +113,26 @@
     {
       "type": "giveWeapon",
       "weapon": 352
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "posto_blocco1",
+      "poi": "castro_grotta",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": -40,
+        "y": -40
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
     },
     {
       "type": "killAll",

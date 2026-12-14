@@ -130,9 +130,9 @@
       "type": "spawnPeds",
       "tag": "guardie_grotta",
       "poi": "castro_grotta",
-      "count": 5,
+      "count": 4,
       "behaviour": "hostile",
-      "weapon": 350,
+      "weapon": 352,
       "offset": {
         "x": 0,
         "y": -6

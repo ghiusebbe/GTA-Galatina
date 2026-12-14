@@ -116,14 +116,16 @@ ludonarrativa» di C. Hocking).
   |---|---|---|
   | cap. 1 | mani e mazza | sono risse: nessuno ha ancora sparato |
   | c2_01 | la pistola del cruscotto | è nella macchina di Scrascia; lui gliela lascia: «ormai tene cchiù impronte toi ca mei» |
-  | c2_03 | la doppietta del nonno | lo zio la tiene dietro il forno per i ladri di olive; Uccio andava a tordi |
-  | c2_04 in poi | lupara e mitraglietta | il borsone di Scrascia nel casolare, trovato dopo la raffica sotto casa |
+  | c2_03 | il fucile da caccia del nonno | lo zio la tiene dietro il forno per i ladri di olive; Uccio andava a tordi |
+  | c2_04 in poi | doppietta a canne mozze e mitraglietta | il borsone di Scrascia nel casolare, trovato dopo la raffica sotto casa |
 
   Dal capitolo 3 c'è uno scontro a fuoco in quasi ogni missione (deciso con l'utente), e ognuno nasce
   da un «ma»: a Porta Napoli gli tagliano la strada, sul molo chi perde non paga, a Castro c'è un
   furgone di traverso. Fa eccezione il mercato di Gallipoli (c4_01): lì Uccio deve farlo «cu le mani».
   La scala vale anche per le **secondarie**: guarda da quando sono giocabili (`requires`). Quelle che si
   aprono nel capitolo 1 sono risse.
+  Anche i nemici salgono la scala: fino a c2_03 hanno mazze e pistole, doppiette e mitragliette solo
+  da c2_04. I nomi sono quelli che mostra il gioco (350 «Doppietta», 357 «Fucile da caccia»).
   Sparano sempre prima loro. Le armi non sono mai sue, e alla fine le porta in Procura (c6_01).
   Se aggiungi uno scontro a fuoco prima di c2_04, o un'arma che non sta in questa scala, manca un gradino.
 - I testi degli obiettivi restano «caccia», «ferma», «respingi».
@@ -188,10 +190,12 @@ formalità.» Se la scena è solo "figa", non è ancora una scena.
    avvisi. Lo script controlla anche i vicoli ciechi di **salento-missioni** che si vedono dai dati; gli
    agguati non annunciati e la curva di tensione vanno guardati a mano.
 2. Fai a mano la prova 1 sul capitolo toccato e su quello dopo.
-3. Aggiorna `Docs/Salento/STORIA.md` (trama in breve e tabella delle missioni) e, se hai seminato o
+3. `python3 Tools/simula_scontri.py` (e `s_`): simula gli scontri coi numeri veri del gioco. Dice se uno
+   scontro è sbilanciato sulla carta, non se è divertente; leggi in testa al file cosa non vede.
+4. Aggiorna `Docs/Salento/STORIA.md` (trama in breve e tabella delle missioni) e, se hai seminato o
    raccolto, la tabella dei tormentoni in `VOCI.md`.
-4. Ripassa le battute nuove con **salento-dialoghi**, poi i controlli di **salento-missioni**.
-5. Di' all'utente quali prove hanno trovato qualcosa, cosa hai cambiato e cosa hai lasciato aperto.
+5. Ripassa le battute nuove con **salento-dialoghi**, poi i controlli di **salento-missioni**.
+6. Di' all'utente quali prove hanno trovato qualcosa, cosa hai cambiato e cosa hai lasciato aperto.
    In Unity non si può provare: di' cosa va verificato giocando.
 
 ## Le fonti

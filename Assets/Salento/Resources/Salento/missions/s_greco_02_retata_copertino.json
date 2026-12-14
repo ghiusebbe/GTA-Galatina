@@ -58,7 +58,7 @@
     },
     {
       "type": "giveWeapon",
-      "weapon": 350
+      "weapon": 352
     },
     {
       "type": "spawnVehicle",
@@ -83,7 +83,7 @@
         127,
         124
       ],
-      "count": 5,
+      "count": 4,
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {

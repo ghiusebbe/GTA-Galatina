@@ -114,7 +114,7 @@ e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 | Avv. Carrozzo / Ing. Marra | 147 | | **Arma** | **Id** |
 | Gino (barista) / Don Mimmo (meccanico) | 7 / 50 | | Mazza | 336 |
 | Maresciallo Greco (carabiniere) | 280 | | Pistola | 346 |
-| Uomini di Scrascia | 124–127 | | Lupara | 350 |
+| Uomini di Scrascia | 124–127 | | Doppietta | 350 |
 | | | | Fucile da caccia | 357 |
 | | | | Mitraglietta | 352 |
 

@@ -104,7 +104,7 @@
       "type": "spawnPeds",
       "tag": "pizzo",
       "poi": "gallipoli_mercato",
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
       "weapon": 336,
       "offset": {

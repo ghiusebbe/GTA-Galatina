@@ -62,6 +62,20 @@ uno per uno chiedendoti: **"come finisce questo passo, e come fallisce?"**
 - Dopo un `timer` serve sempre un `clearTimer`, altrimenti il tempo continua a scorrere nei dialoghi di chiusura.
 - Con `bet`, controlla che il giocatore abbia sicuramente i soldi di `minStake` a quel punto della storia.
 
+## Simulare gli scontri prima di chiedere una prova
+
+`python3 Tools/simula_scontri.py` (storia) e `python3 Tools/simula_scontri.py s_` (secondarie) giocano ogni `killAll`
+migliaia di volte coi numeri di `Core/Weapons.cs` e `Core/PedAI.cs`. Cose imparate così (dic 2026):
+
+- **Le doppiette nemiche da vicino sono letali** (10 punti vita al secondo l'una a 8 m): mai più di due, e mai in
+  uno spazio stretto.
+- **Quattro con la mazza insieme non si reggono**: chi prende una mazzata resta a terra 2,4 s. Massimo tre.
+- **`giveWeapon` cambia l'arma in mano**: dare la doppietta contro quattro pistole a 20 m peggiora le cose. Dai
+  l'arma giusta per la distanza dello scontro.
+- **I nemici sono vivi anche durante un `message`**: prima il messaggio, poi `spawnPeds`. Nei `dialogue` invece
+  stanno fermi.
+- Falli comparire ad almeno 15-20 m dal punto dove arriva il giocatore.
+
 ## Cosa chiedere all'utente dopo la prova
 
 Non puoi vedere giocare: chiedi risposte precise, non "com'è?". Per esempio: "Fai la missione una volta senza aiuti.

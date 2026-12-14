@@ -12,7 +12,7 @@
   "requires": [
     "c5_02_litoranea"
   ],
-  "summary": "Scrascia si è chiuso al faro di Leuca in attesa di un elicottero. I carabinieri arrivano da Lecce; Mesciu Ninu è già lì, con la doppietta. Ultimo confronto, dove finisce la terra.",
+  "summary": "Scrascia si è chiuso al faro di Leuca in attesa di un elicottero. I carabinieri arrivano da Lecce; Mesciu Ninu è già lì, col fucile. Ultimo confronto, dove finisce la terra.",
   "steps": [
     {
       "type": "setHour",

@@ -216,12 +216,17 @@
       "amount": 50
     },
     {
+      "type": "message",
+      "text": "Fari sulla salita del castello: la radio l'hanno sentita anche gli uomini di Scrascia.",
+      "seconds": 3
+    },
+    {
       "type": "spawnPeds",
       "tag": "assalto_radio",
       "poi": "corigliano_castello",
       "count": 3,
       "behaviour": "hostile",
-      "weapon": 350,
+      "weapon": 346,
       "offset": {
         "x": -8,
         "y": 45
@@ -234,11 +239,6 @@
         126,
         127
       ]
-    },
-    {
-      "type": "message",
-      "text": "Fari sulla salita del castello: la radio l'hanno sentita anche gli uomini di Scrascia.",
-      "seconds": 3
     },
     {
       "type": "killAll",

@@ -12,7 +12,7 @@
   "requires": [
     "c2_03_cava"
   ],
-  "summary": "Scrascia sa dove abita lo zio. Alle tre di notte una raffica contro il camioncino, sotto la finestra della nonna. I carabinieri scriveranno «ignoti»: stanotte la ronda la fa Uccio, con la doppietta del nonno.",
+  "summary": "Scrascia sa dove abita lo zio. Alle tre di notte una raffica contro il camioncino, sotto la finestra della nonna. I carabinieri scriveranno «ignoti»: stanotte la ronda la fa Uccio, col fucile da caccia del nonno.",
   "steps": [
     {
       "type": "setHour",
@@ -86,8 +86,8 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "De tandu li cristiani fannu la ronda de notte. Stanotte tocca a nui. Pija la doppietta de lu nonnu.",
-          "it": "Da allora la gente fa la ronda di notte. Stanotte tocca a noi. Prendi la doppietta del nonno."
+          "text": "De tandu li cristiani fannu la ronda de notte. Stanotte tocca a nui. Pija lu fucile de lu nonnu.",
+          "it": "Da allora la gente fa la ronda di notte. Stanotte tocca a noi. Prendi il fucile del nonno."
         },
         {
           "speaker": "Uccio",
@@ -185,12 +185,16 @@
     },
     {
       "type": "message",
-      "text": "Sotto i calcinacci, un borsone nero: una lupara a canne mozze, una mitraglietta, un centinaio di cartucce.",
+      "text": "Sotto i calcinacci, un borsone nero: una doppietta a canne mozze, una mitraglietta, un centinaio di cartucce.",
       "seconds": 4
     },
     {
       "type": "giveWeapon",
       "weapon": 350
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
     },
     {
       "type": "dialogue",
@@ -209,7 +213,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "E gli dico che l'ho trovato come? Sparando con una doppietta che nessuno denuncia dal Sessantotto?"
+          "text": "E gli dico che l'ho trovato come? Sparando con un fucile che nessuno denuncia dal Sessantotto?"
         },
         {
           "speaker": "Ninetta (al telefono)",

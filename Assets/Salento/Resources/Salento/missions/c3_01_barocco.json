@@ -168,11 +168,20 @@
       "type": "goto",
       "text": "Raggiungi Porta Napoli",
       "poi": "lecce_porta_napoli",
-      "radius": 18,
+      "radius": 8,
       "offset": {
         "x": 0,
-        "y": -10
+        "y": -24
       }
+    },
+    {
+      "type": "message",
+      "text": "Sotto Porta Napoli una macchina di traverso. Scendono in due, e non hanno le mani vuote.",
+      "seconds": 3
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
     },
     {
       "type": "spawnPeds",
@@ -183,7 +192,7 @@
       "weapon": 350,
       "offset": {
         "x": 0,
-        "y": 6
+        "y": 0
       },
       "heading": 180,
       "mustSurvive": false,
@@ -193,15 +202,6 @@
         126,
         127
       ]
-    },
-    {
-      "type": "message",
-      "text": "Sotto Porta Napoli una macchina di traverso. Scendono in due, e non hanno le mani vuote.",
-      "seconds": 3
-    },
-    {
-      "type": "giveWeapon",
-      "weapon": 346
     },
     {
       "type": "killAll",

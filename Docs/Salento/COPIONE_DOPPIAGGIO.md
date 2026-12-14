@@ -384,7 +384,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c2_03_11_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Un po' e un po'. Dipende dall'orario. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c2_03_12_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Due giorni dopo il quaderno ti manda da solo in una cava. Non ci andare. | — | Rapida, pratica, impaziente |
 | `c2_03_13_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Se non ci vado, lo sa di sicuro. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c2_03_14_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Mi porto la doppietta di mio nonno. Lo zio la tiene dietro il forno, per i ladri di olive. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_03_14_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Mi porto il fucile da caccia di mio nonno. Lo zio lo tiene dietro il forno, per i ladri di olive. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c2_03_15_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E la sai usare? | — | Rapida, pratica, impaziente |
 | `c2_03_16_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Andavo a tordi con lui, a dodici anni. Non ne ho mai preso uno. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c2_03_17_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | I tordi volano. Tu, se è quello che penso, porta via tutto: furgone e carico. | — | Rapida, pratica, impaziente |
@@ -405,7 +405,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 #### `c2_04_la_ronda` — *La ronda* (*La ronda de notte*)
 
-> Scrascia sa dove abita lo zio. Alle tre di notte una raffica contro il camioncino, sotto la finestra della nonna. I carabinieri scriveranno «ignoti»: stanotte la ronda la fa Uccio, con la doppietta del nonno.
+> Scrascia sa dove abita lo zio. Alle tre di notte una raffica contro il camioncino, sotto la finestra della nonna. I carabinieri scriveranno «ignoti»: stanotte la ronda la fa Uccio, col fucile da caccia del nonno.
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
@@ -414,7 +414,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c2_04_03_nonna_tetta` | Nonna Tetta | Galatina | Stìa a la finestra e l'aggiu visti. Eranu tre, cu nu furgone jancu. Su' sciuti pe' la strata vecchia de l'ulivetu. | Ero alla finestra e li ho visti. Erano tre, con un furgone bianco. Sono andati per la strada vecchia dell'uliveto. | Calma. Ne ha viste |
 | `c2_04_04_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Chiamamu li carabinieri. | Chiamiamo i carabinieri. | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c2_04_05_zio_cosimo` | Zio Cosimo | Galatina | Ènenu, scrìvenu «ignoti» e se ne vannu. A Cutrufianu n'ànu scippati centuvinti arberi de ulie, e ncora stannu scrivendu. | Vengono, scrivono «ignoti» e se ne vanno. A Cutrofiano hanno sradicato centoventi ulivi, e stanno ancora scrivendo. | Caldo, minimizza, svia sul cibo |
-| `c2_04_06_zio_cosimo` | Zio Cosimo | Galatina | De tandu li cristiani fannu la ronda de notte. Stanotte tocca a nui. Pija la doppietta de lu nonnu. | Da allora la gente fa la ronda di notte. Stanotte tocca a noi. Prendi la doppietta del nonno. | Caldo, minimizza, svia sul cibo |
+| `c2_04_06_zio_cosimo` | Zio Cosimo | Galatina | De tandu li cristiani fannu la ronda de notte. Stanotte tocca a nui. Pija lu fucile de lu nonnu. | Da allora la gente fa la ronda di notte. Stanotte tocca a noi. Prendi il fucile del nonno. | Caldo, minimizza, svia sul cibo |
 | `c2_04_07_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ziu, tie resti cu la nonna. Vau iu. | Zio, tu resti con la nonna. Vado io. | Non scherza |
 | `c2_04_08_nonna_tetta` | Nonna Tetta | Galatina | Uccio. A li turdi sparavi cu l'occhi chiusi. Stanotte tienili aperti. | Uccio. Ai tordi sparavi con gli occhi chiusi. Stanotte tienili aperti. | Lenta, ordini brevi, ricordi come risposte |
 | `c2_04_09_uomo_di_scrascia` | Uomo di Scrascia | Lecce | Oh, lu turinese! Cu la Vespa e la scupetta te lu nonnu! Ci sinti, lu guardianu te li arberi muerti? | Oh, il torinese! Con la Vespa e lo schioppo del nonno! Chi sei, il guardiano degli alberi morti? | Ride. Ha una mitraglietta |
@@ -422,7 +422,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c2_04_11_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Uccio, sono le quattro. Chi è morto? | — | Al telefono. Rapida, pratica, impaziente |
 | `c2_04_12_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Il camioncino dello zio. Venti colpi. E nel casolare dell'uliveto tengono un borsone di armi. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c2_04_13_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Portalo ai carabinieri. Adesso. | — | Al telefono. Rapida, pratica, impaziente |
-| `c2_04_14_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E gli dico che l'ho trovato come? Sparando con una doppietta che nessuno denuncia dal Sessantotto? | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_04_14_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E gli dico che l'ho trovato come? Sparando con un fucile che nessuno denuncia dal Sessantotto? | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c2_04_15_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Allora lascialo dov'è. | — | Al telefono. Rapida, pratica, impaziente |
 | `c2_04_16_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Così tornano a prenderlo, e ripassano da casa. Lo tengo io. Lo porto quando ho da portare tutto il resto. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c2_04_17_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Uccio. Una settimana fa gli dicevi «bu». | — | Al telefono. Rapida, pratica, impaziente |
@@ -697,7 +697,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 #### `c6_01_leuca` — *De finibus terrae* (*La fine de la terra*)
 
-> Scrascia si è chiuso al faro di Leuca in attesa di un elicottero. I carabinieri arrivano da Lecce; Mesciu Ninu è già lì, con la doppietta. Ultimo confronto, dove finisce la terra.
+> Scrascia si è chiuso al faro di Leuca in attesa di un elicottero. I carabinieri arrivano da Lecce; Mesciu Ninu è già lì, col fucile. Ultimo confronto, dove finisce la terra.
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|

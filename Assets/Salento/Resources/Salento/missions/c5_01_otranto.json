@@ -77,7 +77,7 @@
       "type": "spawnPeds",
       "tag": "scorta",
       "poi": "otranto_porto",
-      "count": 5,
+      "count": 4,
       "behaviour": "hostile",
       "weapon": 352,
       "offset": {

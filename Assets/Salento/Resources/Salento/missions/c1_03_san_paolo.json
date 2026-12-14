@@ -97,7 +97,7 @@
       "type": "spawnPeds",
       "tag": "guardie",
       "poi": "masseria_li_ragni",
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
       "weapon": 336,
       "offset": {
@@ -162,7 +162,7 @@
       "poi": "masseria_li_ragni",
       "count": 3,
       "behaviour": "hostile",
-      "weapon": 350,
+      "weapon": 346,
       "offset": {
         "x": 0,
         "y": -40

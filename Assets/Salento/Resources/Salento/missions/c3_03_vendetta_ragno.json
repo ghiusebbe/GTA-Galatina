@@ -77,7 +77,7 @@
     },
     {
       "type": "giveWeapon",
-      "weapon": 350
+      "weapon": 352
     },
     {
       "type": "spawnPeds",
