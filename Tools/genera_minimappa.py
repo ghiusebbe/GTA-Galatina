@@ -48,6 +48,8 @@ TOWN_GROUND = (236, 226, 204)
 STREET = (255, 253, 247)
 STREET_BORDO = (188, 174, 152)
 STATALE = (247, 198, 76)
+SUPERSTRADA = (212, 70, 52)         # rossa, con la riga chiara dello spartitraffico
+SPARTITRAFFICO = (255, 236, 206)
 PROVINCIALE = (255, 252, 244)
 STERRATA = (178, 148, 106)
 STRADA_BORDO = (88, 74, 60)
@@ -334,14 +336,14 @@ def main():
         return all(is_land(a[0] + (b[0] - a[0]) * j / n + ox * e, a[1] + (b[1] - a[1]) * j / n + oz * e)
                    for j in range(n + 1) for e in (-1, 0, 1))
 
-    def giro(a, b, C=40):
+    def giro(a, b, C=40, margine=6):
         """Percorso libero da a a b: A* su una griglia di C metri, a 30 m almeno dalla riva."""
         libero = {}
 
         def ok(c):
             if c not in libero:
                 x, z = c[0] * C, c[1] * C
-                libero[c] = not any(ingombro(x + dx, z + dz) for dx in (-6, 6) for dz in (-6, 6)) and all(is_land(x + dx, z + dz) for dx, dz in ((0, 0), (30, 0), (-30, 0), (0, 30), (0, -30)))
+                libero[c] = not any(ingombro(x + dx, z + dz) for dx in (-margine, margine) for dz in (-margine, margine)) and all(is_land(x + dx, z + dz) for dx, dz in ((0, 0), (30, 0), (-30, 0), (0, 30), (0, -30)))
             return libero[c]
 
         def cella(p):
@@ -404,7 +406,7 @@ def main():
 
     # --- strade extraurbane curve: un pezzo per ogni coppia di tappe, dall'uscita vera di un paese all'uscita vera
     #     dell'altro. Prima la linea puntava al centro e attraversava l'ultima fascia di case.
-    roads_out, fatte = [], set()
+    roads_out, fatte, superstrade = [], set(), []
     for r in w["roads"]:
         tappe = [s for s in r["towns"] if s in tc or s in pois]
         pos = {s: tc[s] if s in tc else pois[s] for s in tappe}
@@ -415,6 +417,10 @@ def main():
                 while ingombro(x + (ax - x) / L * k, z + (az - z) / L * k):
                     k += 2
                 pos[s] = (x + (ax - x) / L * (k + 4), z + (az - z) / L * (k + 4))
+        if r["kind"] == "superstrada":                           # si traccia dopo: deve sapere chi incrocia
+            superstrade.append((r, uscita(tappe[0], pos[tappe[1]], towns[tappe[1]]["name"]),
+                                uscita(tappe[-1], pos[tappe[-2]], towns[tappe[-2]]["name"])))
+            continue
         for leg, (ta, tb) in enumerate(zip(tappe, tappe[1:])):
             if frozenset((ta, tb)) in fatte:                    # Noha–Galatina sta in due provinciali: è la stessa strada
                 continue
@@ -473,7 +479,219 @@ def main():
             for p, q in zip(line, line[1:]):
                 if not tratto_ok(p, q, 1):
                     print(f"  ATTENZIONE: {r['id']} {ta}-{tb} non è libera fra {p} e {q}")
-            roads_out.append({"id": r["id"], "points": [round(c, 2) for p in line for c in p]})
+            roads_out.append({"id": r["id"], "line": line, "tratta": [t for t in (ta, tb) if t in towns]})
+
+    # --- superstrade: una linea sola che passa fuori dai paesi; le altre strade la scavalcano con un cavalcavia
+    #     ("ponti") e vicino ai paesi ci sono svincoli a rombo (rampe a senso unico, nel verso di marcia)
+    def punto(line, s):
+        """Punto a s metri dall'inizio e direzione."""
+        for a, b in zip(line, line[1:]):
+            L = math.dist(a, b)
+            if s <= L or b is line[-1]:
+                ux, uz = (b[0] - a[0]) / (L or 1), (b[1] - a[1]) / (L or 1)
+                return (a[0] + ux * s, a[1] + uz * s), (ux, uz)
+            s -= L
+
+    def lunga(line):
+        return sum(math.dist(a, b) for a, b in zip(line, line[1:]))
+
+    def con_vertice(line, s):
+        """La linea con un vertice in più a s metri (ci si attacca una rampa)."""
+        fatto = 0
+        for i, (a, b) in enumerate(zip(line, line[1:])):
+            L = math.dist(a, b)
+            if fatto + L >= s:
+                return line[:i + 1] + [punto(line, s)[0]] + line[i + 1:] if 2 < s - fatto < L - 2 else line
+            fatto += L
+        return line
+
+    def tratto_largo(a, b, m=10):
+        """Come tratto_ok, per una carreggiata doppia: libero anche m metri ai lati."""
+        L = math.dist(a, b) or 1
+        ox, oz = (b[1] - a[1]) / L * m, -(b[0] - a[0]) / L * m
+        return all(tratto_ok((a[0] + ox * e, a[1] + oz * e), (b[0] + ox * e, b[1] + oz * e)) for e in (-1, 0, 1))
+
+    def curve_larghe(line, libero):
+        """Curve da superstrada: taglia gli angoli per un quarto dei tratti, finché la piega è dolce."""
+        for _ in range(5):
+            out = [line[0]]
+            for a, b, c in zip(line, line[1:], line[2:]):
+                la, lc = math.dist(a, b), math.dist(b, c)
+                cos = ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / max(la * lc, 1e-6)
+                k = min(la, lc, 900) * 0.25
+                p = (b[0] + (a[0] - b[0]) * k / (la or 1), b[1] + (a[1] - b[1]) * k / (la or 1))
+                q = (b[0] + (c[0] - b[0]) * k / (lc or 1), b[1] + (c[1] - b[1]) * k / (lc or 1))
+                out += [p, q] if cos < 0.9992 and k > 3 and libero(p, q) else [b]
+            line = out + [line[-1]]
+        return line
+
+    def incroci(a, b):
+        """Dove la linea a incrocia la linea b: (metri lungo a, metri lungo b, seno dell'angolo)."""
+        out, sa = [], 0
+        for p, q in zip(a, a[1:]):
+            rx, rz = q[0] - p[0], q[1] - p[1]
+            sb = 0
+            for u, v in zip(b, b[1:]):
+                tx, tz = v[0] - u[0], v[1] - u[1]
+                den = rx * tz - rz * tx
+                L = math.hypot(tx, tz)
+                if abs(den) > 1e-9:
+                    t = ((u[0] - p[0]) * tz - (u[1] - p[1]) * tx) / den
+                    k = ((u[0] - p[0]) * rz - (u[1] - p[1]) * rx) / den
+                    if 0 <= t < 1 and 0 <= k < 1:
+                        lr = math.hypot(rx, rz)
+                        out.append((sa + t * lr, sb + k * L, abs(den) / (lr * L)))
+                sb += L
+            sa += math.hypot(rx, rz)
+        return out
+
+    RAMPA = 125                                                 # metri fra l'asse della superstrada e l'attacco delle rampe
+
+    def rampe(via, s, altra, s2):
+        """Le quattro rampe dello svincolo dove `altra` scavalca `via`, nel verso di marcia; None se non c'è posto."""
+        if not 240 < s < lunga(via) - 240 or not RAMPA <= s2 <= lunga(altra) - RAMPA + 1:
+            return None
+        def di_lato(m, lat):
+            (x, z), (ux, uz) = punto(via, m)
+            return x + uz * lat, z - ux * lat
+        out = []
+        ux, uz = punto(via, s)[1]
+        for capo in (s2 - RAMPA, s2 + RAMPA):
+            P, (mx, mz) = punto(altra, capo)
+            X = punto(via, s)[0]
+            lato = 1 if (P[0] - X[0]) * uz - (P[1] - X[1]) * ux > 0 else -1
+            nx, nz = (mz, -mx) if mz * ux - mx * uz > 0 else (-mz, mx)   # perpendicolare all'altra strada, nel verso della via
+            for verso in (-1, 1):                              # prima e dopo lo svincolo, lungo la via
+                A = di_lato(s + verso * 170, lato * 12.5)
+                c1 = (A[0] - ux * verso * 75, A[1] - uz * verso * 75)
+                c2 = (P[0] + nx * verso * 75, P[1] + nz * verso * 75)
+                curva = [tuple((1 - t) ** 3 * A[i] + 3 * t * (1 - t) ** 2 * c1[i] + 3 * t * t * (1 - t) * c2[i] + t ** 3 * P[i] for i in (0, 1))
+                         for t in (k / 12 for k in range(13))]
+                r_ = [di_lato(s + verso * 235, lato * 6.75)] + curva
+                if not all(tratto_ok(a, b) for a, b in zip(r_, r_[1:])):
+                    return None
+                out.append(r_ if verso == -lato else r_[::-1])  # si esce prima dello svincolo e si entra dopo
+        return out
+
+    strade_ = roads_out[:]
+    nomi_strada = {r["id"]: r for r in w["roads"]}
+    for r, (ga, ea), (gb, eb) in superstrade:
+        mezzi = [t for t in r["towns"][1:-1]]
+        tappe = [ea or ga]
+        for i, t in enumerate(mezzi):                           # accanto al paese, dove la linea è più corta e non si infila fra due paesi
+            dopo = tc[r["towns"][i + 2]]
+            giro_ = [(tc[t][0] + math.cos(math.radians(g)) * (osm[t]["radius"] + D), tc[t][1] + math.sin(math.radians(g)) * (osm[t]["radius"] + D))
+                     for g in range(0, 360, 5) for D in (330, 600, 900)]
+            giro_ = [p for p in giro_ if all(o == t or math.dist(p, tc[o]) > osm[o]["radius"] + 330 for o in osm)]
+            prima = tappe[-1]
+            def costo_(p):                                      # metri, più 900 per ogni radiante di svolta: niente curve secche
+                svolta = math.atan2(dopo[1] - p[1], dopo[0] - p[0]) - math.atan2(p[1] - prima[1], p[0] - prima[0])
+                return math.dist(p, prima) + math.dist(p, dopo) + 900 * abs((svolta + math.pi) % (2 * math.pi) - math.pi) + (math.dist(p, tc[t]) - osm[t]["radius"]) * 0.7
+            tappe.append(min(giro_, key=costo_))
+        tappe.append(eb or gb)
+        line = [tappe[0]]
+        for a, b in zip(tappe, tappe[1:]):
+            pezzo = [a, b]
+            if not tratto_largo(a, b, 40):
+                via = giro(a, b, 40, 70) or giro(a, b, 40, 40)
+                if via is None:
+                    print(f"  ATTENZIONE: superstrada {r['id']} senza percorso fra {a} e {b}")
+                else:
+                    pezzo, i, via = [a], 0, [a] + via + [b]
+                    while i < len(via) - 1:
+                        j = len(via) - 1
+                        while j > i + 1 and not tratto_largo(via[i], via[j], 40):
+                            j -= max(1, (j - i) // 12)
+                        j = max(j, i + 1)
+                        pezzo.append(via[j])
+                        i = j
+            line += pezzo[1:]
+        line = [ga] * bool(ea) + line + [gb] * bool(eb)
+        line = curve_larghe(line, lambda p, q: tratto_largo(p, q))
+        # i primi e gli ultimi metri, attaccati alle vie del paese, sono una strada normale
+        tot, capo = lunga(line), 150
+        line = con_vertice(con_vertice(line, capo), tot - capo)
+        i0 = min(range(len(line)), key=lambda i: abs(lunga(line[:i + 1]) - capo))
+        i1 = min(range(len(line)), key=lambda i: abs(lunga(line[:i + 1]) - tot + capo))
+        raccordi = [{"id": r["id"], "tipo": "raccordo", "line": line[:i0 + 1]}, {"id": r["id"], "tipo": "raccordo", "line": line[i1:]}]
+        via = line[i0:i1 + 1]
+        for p, q in zip(via, via[1:]):
+            if not tratto_largo(p, q, 6):
+                print(f"  ATTENZIONE: superstrada {r['id']} non è libera fra {p} e {q}")
+        raggio = min((math.dist(punto(via, m - 60)[0], punto(via, m + 60)[0]) / 2 / math.sin(max(1e-3, math.acos(max(-1, min(1, sum(
+            p * q for p, q in zip(punto(via, m - 60)[1], punto(via, m + 60)[1])))))) / 2), m) for m in range(60, int(lunga(via)) - 60, 20))
+        print(f"  {r['id']}: {lunga(via):.0f} m, curva più stretta raggio {raggio[0]:.0f} m a {raggio[1]} m, {[round(c) for c in punto(via, raggio[1])[0]]}")
+        # svincoli: sulla provinciale che la incrocia vicino al paese, se c'è; altrimenti con una bretella nuova
+        svincoli = []
+        for t in mezzi:
+            cand = []
+            for s_ in strade_:
+                if t in s_.get("tratta", ()):
+                    for sa, sb, sen in incroci(via, s_["line"]):
+                        if math.dist(punto(via, sa)[0], tc[t]) < osm[t]["radius"] + 1300 and sen > 0.6:
+                            cand.append((sa, sb, s_))
+            fatto = None
+            for sa, sb, s_ in cand:
+                rr = rampe(via, sa, s_["line"], sb)
+                if rr and all(abs(sa - x[0]) > 520 for x in svincoli):
+                    s_["line"] = con_vertice(con_vertice(s_["line"], sb - RAMPA), sb + RAMPA)
+                    fatto = (sa, rr, "|".join(towns[x]["name"] for x in s_["tratta"]))
+                    break
+            if not fatto:
+                u, e = uscita(t, min((punto(via, m)[0] for m in range(300, int(lunga(via)) - 300, 40)), key=lambda p: math.dist(p, tc[t])), "SS")
+                e = e or u
+                for m in sorted(range(300, int(lunga(via)) - 300, 40), key=lambda m: math.dist(punto(via, m)[0], e))[:40]:
+                    X, (ux, uz) = punto(via, m)
+                    lato = 1 if (e[0] - X[0]) * uz - (e[1] - X[1]) * ux > 0 else -1
+                    q = lambda d: (X[0] + uz * lato * d, X[1] - ux * lato * d)
+                    if not all(abs(m - x[0]) > 520 for x in svincoli):
+                        continue
+                    br = [u, e, q(RAMPA + 50), q(-RAMPA)]
+                    if not tratto_ok(e, br[2]):
+                        via2 = giro(e, br[2], 20)
+                        if not via2:
+                            continue
+                        br = [u] + raddrizza([e] + via2 + [br[2]]) + br[3:]
+                    if not tratto_ok(q(RAMPA + 50), q(-RAMPA)):
+                        continue
+                    br = smussa(br)
+                    inc = incroci(via, br)
+                    if len(inc) != 1 or any(incroci(br, o["line"]) for o in strade_):
+                        continue
+                    rr = rampe(via, m, br, inc[0][1])
+                    if rr:
+                        br = con_vertice(br, inc[0][1] - RAMPA)
+                        nuova = {"id": r["id"], "tipo": "raccordo", "line": br}
+                        strade_.append(nuova)
+                        raccordi.append(nuova)
+                        fatto = (m, rr, towns[t]["name"])
+                        break
+            if fatto:
+                svincoli.append(fatto)
+                print(f"  {r['id']}: svincolo {fatto[2]} a {fatto[0]:.0f} m")
+            else:
+                print(f"  ATTENZIONE: {r['id']} senza svincolo per {t}")
+        strade_ = [x for x in strade_ if not any(x is y for y in raccordi)]
+        strade_ += [{"id": r["id"], "line": via}] + raccordi
+        for m, rr, nome in svincoli:
+            strade_ += [{"id": r["id"], "tipo": "rampa", "nome": nome, "line": x} for x in rr]
+            for k in (-235, 235):
+                via = con_vertice(via, m + k)
+        next(x for x in strade_ if x["id"] == r["id"] and "tipo" not in x)["line"] = via
+    # cavalcavia: ogni strada che incrocia una superstrada ci passa sopra
+    for s_ in strade_:
+        for o in strade_:
+            if o is s_ or nomi_strada[o["id"]]["kind"] != "superstrada" or "tipo" in o or s_.get("tipo") == "rampa":
+                continue
+            for sa, sb, sen in incroci(s_["line"], o["line"]):
+                mezza = (11 + nomi_strada[s_["id"]]["width"] / 2 * math.sqrt(max(0, 1 - sen * sen))) / sen   # metà luce, anche di sbieco
+                posto = min(sa, lunga(s_["line"]) - sa) - mezza
+                print(f"  cavalcavia {s_['id']} su {o['id']} a {[round(c) for c in punto(s_['line'], sa)[0]]}: luce {mezza * 2:.0f} m, spazio rampa {posto:.0f} m")
+                if sen < 0.4 or posto < 60:
+                    print("    ATTENZIONE: non ci sta, incrocio a raso")
+                    continue
+                s_.setdefault("ponti", []).extend([round(sa, 1), round(mezza, 1)])
+    roads_out = [{**{k: v for k, v in s_.items() if k not in ("line", "tratta")}, "points": [round(c, 2) for p in s_["line"] for c in p]} for s_ in strade_]
     anteprima = sys.argv[sys.argv.index("--anteprima") + 1:] if "--anteprima" in sys.argv else None
     if anteprima is None:
         json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
@@ -614,16 +832,19 @@ def main():
         for geo in roads_out:
             r, flat = tipi[geo["id"]], geo["points"]
             line = [(flat[i], flat[i + 1]) for i in range(0, len(flat), 2)]
-            color = STATALE if r["kind"] == "statale" else STERRATA if r["kind"] == "sterrata" else PROVINCIALE
+            tipo = geo.get("tipo") or r["kind"]                  # "rampa" e "raccordo": i pezzi attorno a una superstrada
+            color = {"superstrada": SUPERSTRADA, "rampa": SUPERSTRADA, "statale": STATALE, "sterrata": STERRATA}.get(tipo, PROVINCIALE)
             larga = (2.6 if r["kind"] == "statale" else 2.0) if k < 0.5 else 1.3    # nella mappa intera più larghe del vero
-            width = max(2, int(r["width"] * k * larga))
-            pezzi.append((line, color, width, r["kind"]))
+            width = max(2, int({"rampa": 6, "raccordo": 9}.get(geo.get("tipo"), r["width"]) * k * larga))
+            pezzi.append((line, color, width, tipo))
         pezzi = [(p, c, wd, kind) for p, c, wd, kind in pezzi if len(p) > 1]
-        pezzi.sort(key=lambda t: {"sterrata": 0, "statale": 2}.get(t[3], 1))     # le statali sopra
+        pezzi.sort(key=lambda t: {"sterrata": 0, "statale": 2, "rampa": 3, "superstrada": 4}.get(t[3], 1))     # le statali sopra
         for piece, color, width, kind in pezzi:          # prima tutti i bordi, poi i colori: gli incroci restano puliti
             d.line([px(*q_) for q_ in piece], fill=STRADA_BORDO, width=width + max(2, int(width * 0.5)), joint="curve")
         for piece, color, width, kind in pezzi:
             d.line([px(*q_) for q_ in piece], fill=color, width=width, joint="curve")
+            if kind == "superstrada" and width >= 6:
+                d.line([px(*q_) for q_ in piece], fill=SPARTITRAFFICO, width=max(1, width // 6), joint="curve")
 
         if nomi:
             e = N / 6144.0

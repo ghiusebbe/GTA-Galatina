@@ -589,6 +589,7 @@ namespace Salento.Core
             for (int i = 0; i < n; i++)
             {
                 if (s_hits[i].collider.transform.root == transform.root || s_hits[i].distance <= 0f) continue;
+                if (s_hits[i].normal.y > 0.7f && s_hits[i].rigidbody == null) continue;   // la strada che sale (cavalcavia, dossi) non è un muro
                 if (!hitCenter || s_hits[i].distance < hit.distance) { hit = s_hits[i]; hitCenter = true; }
             }
 

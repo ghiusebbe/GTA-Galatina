@@ -1018,6 +1018,10 @@ namespace Salento.World
         void BuildRoads()
         {
             var batch = new MeshBatcher(m_root, "Strade", false);
+            var solido = new MeshBatcher(m_root, "Superstrade", true);   // cavalcavia e cartelli
+            var rail = new GameObject("Guard-rail (urto)");
+            rail.transform.SetParent(m_root, false);
+            var urto = new MeshBatcher(rail.transform, "Guard-rail", true);
             var geometry = LoadRoadGeometry();
             foreach (var road in Data.roads)
             {
@@ -1033,25 +1037,80 @@ namespace Salento.World
                 }
                 // curve precalcolate da Tools/genera_minimappa.py (così coincidono con la minimappa)
                 // sono già tratti da un paese all'altro, dall'uscita vera di uno a quella dell'altro
-                var tratti = geometry != null && geometry.TryGetValue(road.id, out var g) ? g : ClipOutsideOsmTowns(Curvify(pts, Hash(road.id)));
-
-                Material mat = road.kind == "sterrata" ? Materials.Sterrato : Materials.Asfalto;
-                foreach (var piece in tratti)
+                var tratti = geometry != null && geometry.TryGetValue(road.id, out var g) ? g
+                    : ClipOutsideOsmTowns(Curvify(pts, Hash(road.id))).ConvertAll(p => new RoadGeo { linea = p });
+                // attorno a una superstrada: strade normali che la collegano ai paesi, e rampe a senso unico
+                var raccordo = new RoadData { id = road.id, name = road.name, towns = road.towns };
+                var rampa = new RoadData { id = road.id, name = road.name, towns = road.towns, kind = "rampa", width = 6f };
+                var asse = tratti.Find(t => string.IsNullOrEmpty(t.tipo));
+                foreach (var tratto in tratti)
                 {
-                    Roads2D.Add((road, piece.ConvertAll(p => new Vector2(p.x, p.z))));
-                    // la sterrata passa sotto l'asfalto dove lo incrocia
-                    batch.Get(mat).AddRibbon(piece, road.width, road.kind == "sterrata" ? 0.033f : 0.04f);
-                    DrivablePieces.Add((road, piece));
-                    if (road.kind == "sterrata") continue;
-                    // banchina di terra battuta ai lati, mezzeria tratteggiata e linee di bordo continue
-                    batch.Get(Materials.Pietrisco).AddRibbon(piece, road.width + 2f, 0.025f, true);
-                    var vernice = batch.Get(Materials.Faro);
-                    vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 4.5f, 7.5f);
-                    for (int s = -1; s <= 1; s += 2)
-                        vernice.AddDashes(piece, s * (road.width * 0.5f - 0.35f), 0.15f, 0.046f, 1f, 0f);
+                    var tipo = tratto.tipo == "rampa" ? rampa : tratto.tipo == "raccordo" ? raccordo : road;
+                    Roads2D.Add((tipo, tratto.linea.ConvertAll(p => new Vector2(p.x, p.z))));
+                    DrivablePieces.Add((tipo, tratto.linea));
+                    for (int i = 0; i + 1 < tratto.ponti.Count; i += 2)
+                    {
+                        Superstrada.Ponte(solido, batch, Materials, tratto.linea, tratto.ponti[i], tratto.ponti[i + 1], tipo.width);
+                        Ponti.Add((tratto.linea, tratto.ponti[i], tratto.ponti[i + 1]));
+                    }
+                    foreach (var piece in tratto.ponti.Count > 0 ? Superstrada.SenzaPonti(tratto.linea, tratto.ponti) : new List<List<Vector3>> { tratto.linea })
+                    {
+                        // la sterrata passa sotto l'asfalto dove lo incrocia
+                        batch.Get(tipo.kind == "sterrata" ? Materials.Sterrato : Materials.Asfalto).AddRibbon(piece, tipo.width, tipo.kind == "sterrata" ? 0.033f : 0.04f);
+                        if (tipo.kind == "sterrata") continue;
+                        // banchina di terra battuta ai lati, mezzeria tratteggiata e linee di bordo continue
+                        batch.Get(Materials.Pietrisco).AddRibbon(piece, tipo.width + 2f, 0.025f, true);
+                        var vernice = batch.Get(Materials.Faro);
+                        if (tipo.kind == "superstrada")
+                        {
+                            var aperture = new List<(List<Vector3>, float)>();
+                            foreach (var t in tratti) if (t != tratto && t.ponti.Count == 0) aperture.Add((t.linea, t.tipo == "rampa" ? 3f : 4.5f));
+                            Superstrada.Carreggiate(batch, urto, Materials, piece, tipo.width, aperture);
+                            continue;
+                        }
+                        // le linee delle rampe cominciano dove la rampa si stacca dalla carreggiata
+                        System.Func<Vector3, bool> salta = null;
+                        if (tipo == rampa && asse != null) salta = p => DistanzaDa(asse.linea, p) < road.width * 0.5f;
+                        else vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 4.5f, 7.5f);
+                        for (int s = -1; s <= 1; s += 2)
+                            vernice.AddDashes(piece, s * (tipo.width * 0.5f - 0.35f), 0.15f, 0.046f, salta != null ? 3f : 1f, salta != null ? 0.05f : 0f, salta);
+                    }
+                    if (asse == null || tipo == road) continue;
+                    var l = tratto.linea;
+                    if (tipo == raccordo)
+                    {
+                        foreach (bool fine in new[] { false, true })
+                            if (Vector3.Distance(fine ? l[l.Count - 1] : l[0], asse.linea[0]) < 1f || Vector3.Distance(fine ? l[l.Count - 1] : l[0], asse.linea[asse.linea.Count - 1]) < 1f)
+                                Superstrada.Imbuto(batch.Get(Materials.Asfalto), l, fine, raccordo.width, road.width);
+                        continue;
+                    }
+                    // cartelli: prima dell'uscita il nome del paese, all'imbocco della rampa d'entrata la direzione
+                    bool esce = DistanzaDa(asse.linea, l[0]) < road.width * 0.5f;
+                    Vector3 d = (l[1] - l[0]).normalized, destra = Vector3.Cross(Vector3.up, d);
+                    if (esce) Superstrada.Cartello(this, solido, Materials, l[0] - d * 25f + destra * 9f, d, ("USCITA|" + tratto.nome.ToUpperInvariant()).Split('|'));
+                    else
+                    {
+                        bool avanti = Vector3.Dot(l[l.Count - 1] - l[0], asse.linea[asse.linea.Count - 1] - asse.linea[0]) > 0f;
+                        var meta = Data.towns.Find(t => t.id == (avanti ? road.towns[road.towns.Count - 1] : road.towns[0]));
+                        if (meta != null) Superstrada.Cartello(this, solido, Materials, l[0] + d * 14f + destra * 6.2f, d, new[] { road.name.Split(' ')[0], meta.name.ToUpperInvariant() });
+                    }
                 }
             }
             batch.Flush();
+            solido.Flush();
+            urto.Flush();
+            foreach (var mr in rail.GetComponentsInChildren<MeshRenderer>()) mr.enabled = false;
+        }
+
+        /// <summary>Cavalcavia: linea della strada, metri dall'inizio al centro del ponte, metà luce.</summary>
+        public readonly List<(List<Vector3> line, float s, float mezza)> Ponti = new List<(List<Vector3>, float, float)>();
+
+        static float DistanzaDa(List<Vector3> line, Vector3 p)
+        {
+            float best = float.MaxValue;
+            for (int i = 1; i < line.Count; i++)
+                best = Mathf.Min(best, (PolygonUtil.ClosestPointOnSegment(new Vector2(line[i - 1].x, line[i - 1].z), new Vector2(line[i].x, line[i].z), new Vector2(p.x, p.z)) - new Vector2(p.x, p.z)).magnitude);
+            return best;
         }
 
         /// <summary>
@@ -1095,24 +1154,36 @@ namespace Salento.World
             return result;
         }
 
-        [System.Serializable] class RoadGeo { public string id; public List<float> points = new List<float>(); }
+        [System.Serializable]
+        class RoadGeo
+        {
+            public string id;
+            /// <summary>Vuoto: la strada stessa. "raccordo": strada normale attaccata a una superstrada. "rampa": di svincolo, a senso unico.</summary>
+            public string tipo;
+            public string nome;
+            public List<float> points = new List<float>();
+            /// <summary>Cavalcavia: coppie (metri dall'inizio al centro, metà luce).</summary>
+            public List<float> ponti = new List<float>();
+            [System.NonSerialized] public List<Vector3> linea;
+        }
         [System.Serializable] class RoadGeoList { public List<RoadGeo> roads = new List<RoadGeo>(); }
 
         /// <summary>I tratti di ogni strada (strade.json ha una voce per tratto, più voci con lo stesso id).</summary>
-        static Dictionary<string, List<List<Vector3>>> LoadRoadGeometry()
+        static Dictionary<string, List<RoadGeo>> LoadRoadGeometry()
         {
             var ta = Resources.Load<TextAsset>("Salento/strade");
             if (ta == null) return null;
             var list = JsonUtility.FromJson<RoadGeoList>(ta.text);
-            var result = new Dictionary<string, List<List<Vector3>>>();
+            var result = new Dictionary<string, List<RoadGeo>>();
             foreach (var r in list.roads)
             {
                 var pts = new List<Vector3>(r.points.Count / 2);
                 for (int i = 0; i + 1 < r.points.Count; i += 2)
                     pts.Add(new Vector3(r.points[i], 0, r.points[i + 1]));
                 if (pts.Count < 2) continue;
-                if (!result.TryGetValue(r.id, out var tratti)) result[r.id] = tratti = new List<List<Vector3>>();
-                tratti.Add(pts);
+                if (!result.TryGetValue(r.id, out var tratti)) result[r.id] = tratti = new List<RoadGeo>();
+                r.linea = pts;
+                tratti.Add(r);
             }
             return result;
         }

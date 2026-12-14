@@ -436,7 +436,7 @@ namespace Salento.World
             Icon(root.transform, poi.icon, new Vector3(-1.18f, 3.1f, 0), 0.72f, fg);
         }
 
-        static void Text(Transform parent, string text, Vector3 localPos, float charSize, Color color)
+        internal static void Text(Transform parent, string text, Vector3 localPos, float charSize, Color color)
         {
             if (string.IsNullOrEmpty(text)) return;
             EnsureFont();
@@ -454,7 +454,8 @@ namespace Salento.World
             if (s_font != null)
             {
                 tm.font = s_font;
-                go.GetComponent<MeshRenderer>().sharedMaterial = s_font.material;
+                if (s_matScritte == null) s_matScritte = new Material(Resources.Load<Shader>("Salento/Scritta")) { mainTexture = s_font.material.mainTexture, name = "scritte" };
+                go.GetComponent<MeshRenderer>().sharedMaterial = s_matScritte;
             }
         }
 
@@ -484,6 +485,8 @@ namespace Salento.World
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = s_iconMaterial;
         }
+
+        static Material s_matScritte;
 
         static void EnsureFont()
         {

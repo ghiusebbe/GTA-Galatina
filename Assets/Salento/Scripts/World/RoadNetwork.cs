@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Salento.World
@@ -23,6 +24,7 @@ namespace Salento.World
             public int id;
             public Vector3 pos;
             public bool inTown;
+            public bool ponte;   // su un cavalcavia: sotto, a terra, c'è un'altra strada
             public readonly List<Edge> edges = new List<Edge>();
 
             // Prenotazione leggera dell'incrocio con scadenza massima (anti-scontro e anti-deadlock)
@@ -107,13 +109,40 @@ namespace Salento.World
                 var road = piece.road;
                 var line = piece.line;
                 if (line == null || line.Count < 2) continue;
+                if (road.kind == "superstrada")
+                {
+                    // una linea per senso di marcia, unite solo ai capi
+                    foreach (var l in new[] { line, new List<Vector3>(Enumerable.Reverse(line)) })
+                    {
+                        var corsia = Superstrada.Accanto(l, Superstrada.Asse);
+                        corsia.Insert(0, l[0]); corsia.Add(l[l.Count - 1]);
+                        net.AddPolyline(world, corsia, 25f, Superstrada.Corsie, 3, false, true);
+                    }
+                    continue;
+                }
+                if (road.kind == "rampa")
+                {
+                    net.AddPolyline(world, line, 12f, road.width, 1, false, true);
+                    net.AgganciaRampa(line);
+                    continue;
+                }
                 float speed = road.kind == "statale" ? 20f : road.kind == "sterrata" ? 9f : 16f;
                 int priority = road.kind == "statale" ? 3 : road.kind == "sterrata" ? 1 : 2;
-                net.AddPolyline(world, line, speed, road.width, priority, false);
+                net.AddPolyline(world, Superstrada.Accanto(line, 0f), speed, road.width, priority, false);   // un nodo ogni 100 m almeno: lì nasce il traffico
                 net.LinkEndToTown(world, line[0], 90f);
                 net.LinkEndToTown(world, line[line.Count - 1], 90f);
             }
 
+            foreach (var p in world.Ponti)
+            {
+                var l = Superstrada.Accanto(p.line, 0f);
+                float tot = Superstrada.Lunga(l), s = 0f;
+                for (int i = 0; i < l.Count; i++)
+                {
+                    if (i > 0) s += Vector3.Distance(l[i - 1], l[i]);
+                    if (Mathf.Abs(s - p.s) < p.mezza + Superstrada.Salita(tot, p.s, p.mezza)) net.nodes[net.NodeAt(l[i], false)].ponte = true;
+                }
+            }
             Debug.Log($"[Salento] Rete stradale: {net.nodes.Count} nodi, {net.sidewalks.Count} punti di marciapiede");
             return net;
         }
@@ -219,7 +248,31 @@ namespace Salento.World
             return id;
         }
 
-        void Link(int a, int b, float speed, float width, int priority)
+        /// <summary>Il capo di una rampa che sta sulla superstrada si lega al punto più vicino della carreggiata che va dalla
+        /// stessa parte (l'altro capo cade già sul vertice della strada che scavalca).</summary>
+        void AgganciaRampa(List<Vector3> rampa)
+        {
+            bool trovata = false;
+            for (int capo = 0; capo < 2; capo++)
+            {
+                Vector3 p = capo == 0 ? rampa[0] : rampa[rampa.Count - 1], d = capo == 0 ? rampa[1] - p : p - rampa[rampa.Count - 2];
+                int mio = NodeAt(p, false), best = -1;
+                float bestD = 12f;
+                foreach (int id in Near(p, 12f))
+                {
+                    var n = nodes[id];
+                    if (id == mio || n.edges.Count == 0 || n.edges[0].priority != 3 || n.inTown) continue;
+                    Vector3 q = n.pos - p, dir = nodes[n.edges[0].to].pos - n.pos; q.y = 0f;
+                    if (Vector3.Dot(dir, d) > 0f && q.magnitude < bestD) { bestD = q.magnitude; best = id; }
+                }
+                if (best < 0) continue;
+                trovata = true;
+                if (capo == 0) Link(best, mio, 12f, 6f, 1, true); else Link(mio, best, 16f, 6f, 1, true);
+            }
+            if (!trovata) Debug.LogWarning($"[Salento] Rampa senza superstrada vicino a {rampa[0]}");
+        }
+
+        void Link(int a, int b, float speed, float width, int priority, bool senso = false)
         {
             if (a == b) return;
             var edgesA = nodes[a].edges;
@@ -244,17 +297,17 @@ namespace Salento.World
                 return;
             }
             edgesA.Add(new Edge { to = b, speed = speed, width = width, priority = priority });
-            nodes[b].edges.Add(new Edge { to = a, speed = speed, width = width, priority = priority });
+            if (!senso) nodes[b].edges.Add(new Edge { to = a, speed = speed, width = width, priority = priority });
         }
 
-        void AddPolyline(SalentoWorld world, List<Vector3> pts, float speed, float width, int priority, bool inTown)
+        void AddPolyline(SalentoWorld world, List<Vector3> pts, float speed, float width, int priority, bool inTown, bool senso = false)
         {
             int prev = -1;
             for (int i = 0; i < pts.Count; i++)
             {
                 if (world != null && !world.IsOnLand(pts[i])) { prev = -1; continue; }
                 int cur = NodeAt(pts[i], inTown);
-                if (prev >= 0) Link(prev, cur, speed, width, priority);
+                if (prev >= 0) Link(prev, cur, speed, width, priority, senso);
                 prev = cur;
             }
         }
@@ -302,7 +355,7 @@ namespace Salento.World
             foreach (int id in Near(p, max))
             {
                 var n = nodes[id];
-                if (n.edges.Count == 0) continue;
+                if (n.edges.Count == 0 || n.ponte) continue;   // chi nasce qui si appoggia a terra: sotto il cavalcavia no
                 float dSq = (n.pos - p).sqrMagnitude;
                 if (dSq >= minSq && dSq <= maxSq) m_randBuf.Add(id);
             }

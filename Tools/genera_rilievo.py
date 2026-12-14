@@ -331,7 +331,7 @@ def main():
                 q[i] = min(q[i], q[i - 1] + PENDENZA_STRADA * PASSO)
             for i in range(len(q) - 2, -1, -1):
                 q[i] = min(q[i], q[i + 1] + PENDENZA_STRADA * PASSO)
-            mezza = larghezze.get(s["id"], 9) * 0.5
+            mezza = {"rampa": 6, "raccordo": 9}.get(s.get("tipo"), larghezze.get(s["id"], 9)) * 0.5
             r_piano, r_fine = mezza + 32.0, mezza + 110.0
             rc = int(math.ceil(r_fine / CELLA))
             for x, z, qq in zip(px, pz, q):

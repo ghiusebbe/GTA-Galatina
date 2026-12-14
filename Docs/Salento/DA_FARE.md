@@ -14,6 +14,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Strade**: si va da un paese all'altro senza sbattere contro niente
   - Fatto il 14/12/2026: le strade fra i paesi puntavano al centro e attraversavano l'ultima fascia di case (Galatina–Soleto era murata). Ora `genera_minimappa.py` le aggancia alle uscite vere (Via Soleto a Galatina, Via Galatina a Soleto) e gira attorno a paesi, muri e monumenti. Misurato in gioco ogni 4 m: ingombrati 9 punti su 27.086, tutti a filo di carreggiata.
   - La Masseria Li Ragni (inventata) copriva una via di Soleto: spostata in campagna aperta fra Galatina e Corigliano.
+  - Superstrade, 14/12/2026 (`Superstrada.cs`, tracciato in `genera_minimappa.py`): SS101, SS16 e SS274 a due carreggiate, fuori dai paesi, curve da 800 m di raggio in su, 5 svincoli a rombo, 7 cavalcavia. Provati in gioco: corsie e rampe libere, il guard-rail ferma un'auto a 120 km/h fino a 60 gradi, il traffico fa ponte e rampa da solo.
   - Manca: nei vicoli dei paesi l'1-2% dei punti ha una casa a meno di 1,2 m dal centro della via (Lecce, Galatina, Soleto, Casarano).
 - [x] **Campagna solida**: tronchi, massi, muri e siepi fermano auto e persone
   - Fatto il 14/12/2026 (`DettagliCampagna`): collider creati solo attorno al giocatore (circa 280 per volta). Erba, sassi piccoli e cespugli si attraversano apposta.

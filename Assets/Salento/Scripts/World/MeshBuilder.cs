@@ -230,6 +230,7 @@ namespace Salento.World
                 {
                     float inCiclo = off > 0f ? fase % passo : 0f;
                     float fine = off > 0f ? (inCiclo < on ? Mathf.Min(len, t + on - inCiclo) : Mathf.Min(len, t + passo - inCiclo)) : len;
+                    fine = Mathf.Max(fine, Mathf.Min(len, t + 0.01f));   // si avanza sempre: con vuoti di pochi millimetri l'arrotondamento bloccava il ciclo
                     if (off <= 0f || inCiclo < on)
                     {
                         Vector3 p0 = a + d * t, p1 = a + d * fine;

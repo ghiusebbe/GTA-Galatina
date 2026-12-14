@@ -27,7 +27,7 @@ namespace Salento.World
             {
                 var road = entry.road;
                 var line = entry.line;
-                if (road.kind == "statale") continue; // le statali hanno guard-rail, non muretti
+                if (road.kind == "statale" || road.kind == "superstrada" || road.kind == "rampa") continue; // niente muretti
                 for (int i = 0; i < line.Count - 1; i++)
                 {
                     Vector2 a = line[i], b = line[i + 1];
@@ -49,7 +49,7 @@ namespace Salento.World
                             // all'incrocio con un'altra strada il muretto si interrompe (dalla sua dista 2,5 m)
                             bool strada = false;
                             for (float u = -0.5f; u <= 0.5f && !strada; u += 3f / Mathf.Max(segLen, 3f))
-                                strada = world.DistanceToNearestRoad(mid + dir * (segLen * u), out _) < 1.2f;
+                                strada = world.DistanceToNearestRoad(mid + dir * (segLen * u), out _) < 2.2f;
                             if (!strada && segLen > 2f && world.IsOnLand(mid3) && !world.IsInsideAnyTown(mid, 10f) && !world.IsInsidePoiClearance(mid))
                             {
                                 float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;

@@ -339,7 +339,50 @@ namespace Salento.Missions
                 GUI.Label(posto, n.testo, s_nome);
             }
             GUI.color = Color.white;
+            DrawTarghe(center, pxPerM, rect);
         }
+
+        /// <summary>Targhette blu col numero delle statali ("SS101"), una ogni tanto lungo la strada, dove non coprono un nome.</summary>
+        void DrawTarghe(Vector3 center, float pxPerM, Rect rect)
+        {
+            if (m_targhe == null)
+            {
+                m_targhe = new List<(GUIContent, Vector3)>();
+                foreach (var (road, line) in SalentoWorld.Instance.DrivablePieces)
+                {
+                    if (road.kind != "superstrada" && road.kind != "statale") continue;
+                    var sigla = new GUIContent(road.name.Split(' ')[0]);
+                    float manca = 700f;
+                    for (int i = 1; i < line.Count; i++)
+                    {
+                        float len = Vector3.Distance(line[i - 1], line[i]), t = manca;
+                        for (; t <= len; t += 1800f) m_targhe.Add((sigla, Vector3.Lerp(line[i - 1], line[i], t / len)));
+                        manca = t - len;
+                    }
+                }
+            }
+            var st = Center(11);
+            int nomi = m_occupati.Count;
+            foreach (var (sigla, dove) in m_targhe)
+            {
+                Vector2 p = ToMap(dove, center, pxPerM, rect);
+                var r = new Rect(p.x - 23f, p.y - 8f, 46f, 16f);
+                if (r.x < 4f || r.y < 4f || r.xMax > rect.width - 4f || r.yMax > rect.height - 4f) continue;
+                var largo = new Rect(r.x - 40f, r.y - 40f, r.width + 80f, r.height + 80f);   // non troppo fitte
+                bool libero = true;
+                for (int j = 0; j < m_occupati.Count && libero; j++) libero = !m_occupati[j].Overlaps(j < nomi ? r : largo);
+                if (!libero) continue;
+                m_occupati.Add(r);
+                GUI.color = Color.white;
+                GUI.DrawTexture(new Rect(r.x - 1f, r.y - 1f, r.width + 2f, r.height + 2f), m_white);
+                GUI.color = new Color(0.08f, 0.25f, 0.58f);
+                GUI.DrawTexture(r, m_white);
+                GUI.color = Color.white;
+                GUI.Label(r, sigla, st);
+            }
+        }
+
+        List<(GUIContent sigla, Vector3 dove)> m_targhe;
 
         class NomePaese { public GUIContent testo; public Vector3 centro; public float raggio; }
         List<NomePaese> m_nomi;

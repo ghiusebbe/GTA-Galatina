@@ -1307,10 +1307,10 @@
   ],
 
   "roads": [
-    { "id": "ss101", "name": "SS101 Lecce–Gallipoli",            "kind": "statale",     "width": 13, "towns": ["lecce", "galatina", "galatone", "gallipoli"] },
-    { "id": "ss16",  "name": "SS16 Adriatica",                   "kind": "statale",     "width": 13, "towns": ["lecce", "maglie", "otranto"] },
+    { "id": "ss101", "name": "SS101 Lecce–Gallipoli",            "kind": "superstrada", "width": 18, "towns": ["lecce", "galatina", "galatone", "gallipoli"] },
+    { "id": "ss16",  "name": "SS16 Adriatica",                   "kind": "superstrada", "width": 18, "towns": ["lecce", "corigliano", "maglie", "otranto"] },
     { "id": "ss275", "name": "SS275 di Santa Maria di Leuca",    "kind": "statale",     "width": 12, "towns": ["maglie", "tricase", "corsano", "leuca"] },
-    { "id": "ss274", "name": "SS274 Salentina Meridionale",      "kind": "statale",     "width": 12, "towns": ["gallipoli", "ugento", "leuca"] },
+    { "id": "ss274", "name": "SS274 Salentina Meridionale",      "kind": "superstrada", "width": 18, "towns": ["gallipoli", "ugento", "leuca"] },
     { "id": "sp_grecia", "name": "Provinciale della Grecìa",     "kind": "provinciale", "width": 9,  "towns": ["galatina", "soleto", "corigliano", "melpignano", "maglie"] },
     { "id": "sp_galatina_sud", "name": "Provinciale Noha–Cutrofiano", "kind": "provinciale", "width": 9, "towns": ["noha", "galatina", "sogliano", "cutrofiano", "maglie"] },
     { "id": "sp_nardo_galatina", "name": "Provinciale Nardò–Galatina", "kind": "provinciale", "width": 9, "towns": ["nardo", "noha", "galatina"] },

@@ -35,7 +35,7 @@ namespace Salento.Geo
     {
         public string id;
         public string name;
-        /// <summary>"statale", "provinciale", "litoranea"</summary>
+        /// <summary>"superstrada" (due carreggiate), "statale", "provinciale", "litoranea", "sterrata"</summary>
         public string kind = "provinciale";
         public float width = 9f;
         /// <summary>Sequenza di città (id) attraversate dalla strada.</summary>
