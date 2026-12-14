@@ -39,7 +39,7 @@ VOCE = {
     "Radio Grecìa": ("Italiano (speaker)", "Tono da notiziario"),
 }
 ZONA_SIDE = {"Pellegrina": "Copertino (Arneo)", "Za' Nunziata": "Tricase (Capo)", "Il figlio": "Corigliano (Grecìa)",
-             "Mesciu Rocco": "Maglie", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
+             "Mesciu Rocco": "Maglie", "Mesciu Ronzu": "Otranto (meridionale)", "Ladro dell'Apetta": "Otranto (meridionale)", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
              "Turista": "Italiano (Milano)", "Turista inglese": "Inglese (turista straniera)"}
 
 CAPITOLI = {1: "Galatina", 2: "Soleto, Melpignano, Corigliano, Cutrofiano (Grecìa)", 3: "Lecce e Copertino",
