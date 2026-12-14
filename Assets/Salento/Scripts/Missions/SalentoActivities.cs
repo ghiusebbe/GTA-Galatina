@@ -385,6 +385,12 @@ namespace Salento.Missions
                     // al volante si entra nell'officina vera: telecamera attorno all'auto e menu dei pezzi
                     m_shop.Open(NearbySpot.title, ped.CurrentVehicle, mm.Save);
                 }
+                else if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey) && NearbySpot.type == ActivityType.Betting
+                         && SalaSlotInterno.Entra(NearbySpot))
+                {
+                    // nelle sale slot si entra a piedi: dentro si gioca alle slot, ai totem, alla cassa (SalaSlotInterno)
+                    ped.TriggerInteract();
+                }
                 else if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey))
                 {
                     ped.TriggerInteract();
@@ -420,9 +426,66 @@ namespace Salento.Missions
             {
                 var s = m_spots[i];
                 float dx = pp.x - s.worldPos.x, dz = pp.z - s.worldPos.z;
-                if (dx * dx + dz * dz <= r2) return s;
+                // anche in altezza: dentro la sala slot (sotto terra) il marcatore della porta di sopra non conta
+                if (dx * dx + dz * dz <= r2 && Mathf.Abs(pp.y - s.worldPos.y) < 4f) return s;
             }
             return null;
+        }
+
+        /// <summary>Dentro la sala slot (SalaSlotInterno): apre il pannello della sala su una scheda
+        /// (0 = virtualini di calcio, 1 = slot, 2 = Apette).</summary>
+        public void ApriSala(ActivitySpot sala, int scheda)
+        {
+            if (sala == null || IsOpen) return;
+            SalentoAudio.PlayUi("hit");
+            m_openSpot = sala;
+            m_statusMsg = null;
+            m_betTab = Mathf.Clamp(scheda, 0, 2);
+            ResetBetSim();
+        }
+
+        // ---- per gli schermi della sala slot (SalaSlotInterno)
+        public static IReadOnlyList<string> SquadreVirtuali => s_teams;
+        public static IReadOnlyList<string> PilotiApette => s_racers;
+
+        /// <summary>La partita che il giocatore sta guardando nel pannello, se c'è.</summary>
+        public bool CalcioInTv(out string casa, out string ospite, out int golCasa, out int golOspite, out float progresso)
+        {
+            bool c = m_simRunning && m_betTab == 0;
+            casa = c ? m_simMatchHome : ""; ospite = c ? m_simMatchAway : "";
+            golCasa = m_simHomeGoals; golOspite = m_simAwayGoals; progresso = m_simProgress;
+            return c;
+        }
+
+        /// <summary>La corsa delle Apette su cui il giocatore ha puntato, se c'è: copia le posizioni (0..1).</summary>
+        public bool ApetteInTv(float[] posizioni)
+        {
+            if (!(m_simRunning && m_betTab == 2)) return false;
+            for (int i = 0; i < posizioni.Length && i < m_racerPos.Length; i++) posizioni[i] = m_racerPos[i];
+            return true;
+        }
+
+        string m_palinsesto;
+        int m_palinsestoGiornata = -1;
+        VirtualMatch m_palinsestoPrima;
+
+        /// <summary>Il palinsesto dei virtualini con le quote (le stesse del pannello), per lo schermo della sala.</summary>
+        public string PalinsestoVirtualini()
+        {
+            if (m_palinsesto != null && m_palinsestoGiornata == m_virtualRound && m_palinsestoPrima.home == m_matches[0].home
+                && m_palinsestoPrima.odd1 == m_matches[0].odd1) return m_palinsesto;
+            var sb = new System.Text.StringBuilder();
+            sb.Append("PROSSIMI VIRTUALINI  ·  GIORNATA ").Append(m_virtualRound).Append('\n');
+            foreach (var m in m_matches)
+            {
+                if (string.IsNullOrEmpty(m.home)) continue;
+                sb.Append('\n').Append(m.home).Append(" - ").Append(m.away).Append('\n');
+                sb.Append($"1: {m.odd1:0.00}    X: {m.oddX:0.00}    2: {m.odd2:0.00}");
+            }
+            m_palinsesto = sb.ToString();
+            m_palinsestoGiornata = m_virtualRound;
+            m_palinsestoPrima = m_matches[0];
+            return m_palinsesto;
         }
 
         void ClosePanel()

@@ -236,6 +236,12 @@ namespace Salento.Core
         /// <summary>Il clic che ha bloccato il mouse non deve anche sparare: resta vero finché il tasto non si rilascia.</summary>
         public static bool SwallowClick;
 
+        static float? s_gira;
+
+        /// <summary>Dopo un passaggio da una porta (gli interni, come la sala slot): la visuale riparte da dietro al
+        /// giocatore, girata di tot gradi.</summary>
+        public static void Gira(float gradi) => s_gira = gradi;
+
         /// <summary>Vetrina dell'officina: se non è null la telecamera gira attorno a questo mezzo invece di seguirlo.</summary>
         public static Transform ShowroomTarget;
         /// <summary>Angolo attorno al mezzo (0 = da dietro, 180 = da davanti), inclinazione e distanza della vetrina.</summary>
@@ -363,6 +369,7 @@ namespace Salento.Core
                 return;
             }
             m_showing = false;
+            if (s_gira.HasValue) { m_yaw = s_gira.Value; m_pitch = 13f; m_hasPivot = false; s_gira = null; }
             var car = ped.CurrentVehicle;
             var boat = ped.CurrentBoat;
             bool inCraft = car != null || boat != null;
