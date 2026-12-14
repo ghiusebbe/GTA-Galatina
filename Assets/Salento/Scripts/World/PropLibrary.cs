@@ -114,6 +114,26 @@ namespace Salento.World
 
         public bool Has(string name) => m_props.ContainsKey(name);
 
+        /// <summary>Un oggetto vero e a sé (non fuso nelle mesh del paese, non posato sul terreno): per i pezzi che si
+        /// muovono, come la serranda di un'officina, o che stanno altrove, come un interno. Senza collider.</summary>
+        public (Transform oggetto, Bounds bounds)? CreaOggetto(string name, Transform parent)
+        {
+            if (!m_props.TryGetValue(name, out var parts)) return null;
+            if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
+            var root = new GameObject(name).transform;
+            root.SetParent(parent, false);
+            var b = PartBounds(parts[0]);
+            foreach (var p in parts) b.Encapsulate(PartBounds(p));
+            foreach (var (mesh, mat) in merged)
+            {
+                var go = new GameObject(mat.name);
+                go.transform.SetParent(root, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            }
+            return (root, b);
+        }
+
         /// <summary>Copia disegnata in instancing (una mesh per materiale), senza collider, con scala anche non uniforme.</summary>
         /// <param name="tinta">se c'è, cambia i materiali di questa copia (es. la pietra delle logge sul colore della casa)</param>
         public void AddInstanced(string name, Vector3 pos, float yawDeg, Vector3 scale, float drawDistance, bool ombre = true,

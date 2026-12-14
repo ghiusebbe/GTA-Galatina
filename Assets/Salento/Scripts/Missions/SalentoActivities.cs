@@ -31,6 +31,16 @@ namespace Salento.Missions
             public ActivityType type;
             public Vector3 worldPos;
             public MissionMarker marker;
+            public bool garage;   // officina con la serranda: al volante ci si entra da lì, non con E
+        }
+
+        /// <summary>Il menu delle modifiche è aperto (lo guarda OfficinaGarage per sapere quando riportare l'auto in strada).</summary>
+        public bool OfficinaAperta => m_shop.Active;
+
+        public void ApriOfficina(string titolo, Car car)
+        {
+            var mm = MissionManager.Instance;
+            if (mm != null) m_shop.Open(titolo, car, mm.Save);
         }
 
         public class CollectibleSpot
@@ -263,7 +273,7 @@ namespace Salento.Missions
             var spot = new ActivitySpot
             {
                 id = id, poi = poi, title = title, town = town, offset = offset,
-                type = type, mapLetter = letter, worldPos = wp,
+                type = type, mapLetter = letter, worldPos = wp, garage = world.Data.pois.Exists(x => x.id == poi && x.garage),
                 marker = MissionMarker.Create(wp, 2.2f, MissionMarker.Kind.Activity, title)
             };
             m_spots.Add(spot);
@@ -363,7 +373,7 @@ namespace Salento.Missions
             {
                 var cand = FindNearbySpot(pp);
                 // Negozi/Bar/Slot/Bacheca si aprono a piedi; solo l'Officina è accessibile anche da dentro l'auto
-                if (cand != null && cand.type != ActivityType.Garage && (ped.IsInVehicle || ped.IsInBoat))
+                if (cand != null && (cand.type != ActivityType.Garage || cand.garage) && (ped.IsInVehicle || ped.IsInBoat))
                     cand = null;
                 else if (cand != null && ped.IsInBoat)
                     cand = null;
@@ -715,6 +725,7 @@ namespace Salento.Missions
                     ActivityType.Bounty => "Incarichi rapidi e taglie del Maresciallo Greco",
                     _ => Ped.Instance != null && Ped.Instance.IsInVehicle
                         ? "Vernice, pezzi ed elaborazioni per questo mezzo"
+                        : NearbySpot.garage ? "Ripara o noleggia un mezzo — per le modifiche entra con l'auto dalla serranda"
                         : "Ripara o noleggia un mezzo — al volante: vernice, pezzi, motore"
                 };
                 DrawShadow(new Rect(W * 0.2f, H * 0.62f, W * 0.6f, 68),

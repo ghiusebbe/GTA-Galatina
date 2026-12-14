@@ -52,10 +52,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Suono**: motori diversi per veicolo, passi, campane, mare, cicale in campagna (non ci sono file in `Resources/Salento/Audio`: da verificare cosa c'è)
 - [ ] **Motivi per esplorare**: oggetti da trovare, punti panoramici, salti, sagre e mercati in giorni diversi
 - [ ] **Interni**: pochi ma entrabili (bar, officina, casa di Uccio)
+  - Officina fatta il 14/12/2026 (`OfficinaGarage`, luoghi con `"garage": true`): arrivando al volante la serranda si alza, entri, dissolvenza e sei nello stanzone (`Tools/modelli/officina.py`, arredi Poly Haven CC0) dove si apre il menu delle modifiche; uscendo l'auto torna in strada col muso in fuori. Provato a Galatina con l'auto spinta dal test (entrata, menu, uscita, serranda che si richiude); a Gallipoli controllato solo che la porta dia sulla strada. L'officina di Galatina è stata spostata di 9 m: prima dava su un vicolo di 1,6 m. Dentro non si cammina (si esce dal menu). Mancano bar e casa di Uccio.
 
 ## 4. Chiarezza
 
-- [ ] **HUD**: rifatta il 14/12/2026 in tre giri (`MissionHUD.DrawStato`). Bocciata la versione alla San Andreas (riquadro dell'arma a rettangoli, carattere Impact, soldi verdi a otto cifre: "orribile"), bocciata quella quasi vuota ("è solo vuota"). Ora: pannello scuro in alto a destra con ora, soldi (e differenza per 5 s) e arma; vita in una barretta sotto la minimappa; stelle che crescono con lo schermo; in auto velocità e barretta dello stato. **In attesa del giudizio**; mancano icone vere delle armi e un carattere scelto.
+- [ ] **HUD**: rifatta il 14/12/2026 in tre giri (`MissionHUD.DrawStato`). Bocciata la versione alla San Andreas (riquadro dell'arma a rettangoli, carattere Impact, soldi verdi a otto cifre: "orribile"), bocciata quella quasi vuota ("è solo vuota"). Bocciato anche il pannello scuro: la richiesta è "simile a GTA ma fatta bene, non creare tu le icone". Quarta versione: icona dell'arma a sinistra (disegni CC0, crediti in `Resources/Salento/Hud/LEGGIMI.md`, preparati da `Tools/icone_hud.py`), ora, barra rossa della vita, soldi verdi a otto cifre, stelle sotto; carattere Passion One (OFL) col contorno nero; in auto velocità e barretta dello stato. **In attesa del giudizio**. Non fatto: radar tondo (la minimappa resta quadrata).
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
 - [ ] **Avvisi di fallimento**: si capisce sempre perché una missione è fallita

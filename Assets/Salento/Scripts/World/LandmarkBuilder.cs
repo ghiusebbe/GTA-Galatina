@@ -149,6 +149,17 @@ namespace Salento.World
                         c = new Color(0.65f, 0.15f, 0.15f);
                     var tenda = m.Get("tenda_" + poi.color, c);
                     // vetrina con cornice, porta a vetri e scaffali (Tools/modelli/vetrine.py); se manca, le scatole di prima
+                    if (poi.garage)
+                    {
+                        // officina: al posto della vetrina una serranda da cui si entra con l'auto, con stipiti e architrave
+                        float lp = Salento.Missions.OfficinaGarage.LargaPorta, ap = Salento.Missions.OfficinaGarage.AltaPorta;
+                        foreach (float sx in new[] { -1f, 1f })
+                            P.Box(deco, m.PietraLeccese, sx * (lp / 2f + 0.17f), -0.1f, 0.34f, ap + 0.3f, 0.3f);
+                        P.Box(deco, m.PietraLeccese, 0, -0.1f, lp + 0.68f, 0.3f, 0.3f, ap);
+                        if (Application.isPlaying) Salento.Missions.OfficinaGarage.Crea(world, poi, p, r * Vector3.back, m);
+                    }
+                    else
+                    {
                     var libV = OsmTownBuilder.Lib(m);
                     string vName = (poi.id.GetHashCode() & 1) == 0 ? "vetrina_1" : "vetrina_2";
                     if (libV.Has(vName)) libV.Add(vName, deco, deco, P.L(0, 0, 0), yaw + 180f, 1f);
@@ -169,6 +180,7 @@ namespace Salento.World
                     }
                     P.Box(deco, tenda, 0, -1.32f, 5.4f, 0.28f, 0.03f, 1.88f);            // mantovana della tenda
                     Dehors(world, poi, P, yaw, deco, m);
+                    }
                     if (!Logo(world, poi.id, P.L(0, 3.1f, -0.1f), r, 3.2f))
                     {
                         if (!string.IsNullOrEmpty(poi.signTitolo))

@@ -61,6 +61,8 @@ namespace Salento.Geo
         /// <summary>Colore principale (es. tenda del negozio), formato "#rrggbb".</summary>
         public string color;
         // Insegna composta dal gioco (locali generati da Tools/genera_negozi.py senza immagine PNG)
+        /// <summary>Negozio in cui si entra con l'auto dalla serranda (officine): vedi OfficinaGarage.</summary>
+        public bool garage;
         public string signNome;
         public string signTitolo;
         public string signMotto;
