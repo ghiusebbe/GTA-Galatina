@@ -1,7 +1,7 @@
 # Skill di terze parti
 
 Cartelle copiate senza modifiche. Le regole proprie del progetto stanno nelle skill `salento-*`, che hanno la
-precedenza (vedi "Skill generiche" in `salento-unity/SKILL.md`). Per aggiornarle: ricopia la cartella dal
+precedenza (vedi `salento-unity/skill-generiche.md`). Per aggiornarle: ricopia la cartella dal
 repository d'origine e cambia qui commit e data.
 
 ## Da gamedev-skills/awesome-gamedev-agent-skills

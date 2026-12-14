@@ -3,6 +3,8 @@
 Controlla i dati del Salento senza aprire Unity:
   - world.json: città, strade e luoghi (POI) coerenti, città dentro la costa
   - missioni: luoghi esistenti, prerequisiti esistenti, tipi di passo validi, tag usati prima di essere creati
+              o dopo il loro 'despawn', modelli di veicoli e personaggi che esistono, timer lasciati accesi
+  - Docs/Salento/MODELLI_ELENCO.md: ogni modello di un luogo presente su disco deve esserci
 
 Uso:  python3 Tools/validate_salento.py
 """
@@ -87,6 +89,7 @@ def main():
     # --- missioni
     mdir = os.path.join(ROOT, "missions")
     missions = {}
+    used_models = []   # (dove, "veicolo" | "personaggio", numero) usati dalle missioni
     for fn in sorted(os.listdir(mdir)):
         if not fn.endswith(".json"):
             continue
@@ -104,7 +107,7 @@ def main():
         for req in m.get("requires", []):
             if req not in missions:
                 errors.append(f"{where}: prerequisito '{req}' inesistente")
-        tags = set()
+        tags, gone, timer_at = set(), set(), None
         for i, s in enumerate(m.get("steps", [])):
             at = f"{where} passo {i + 1} ({s.get('type')})"
             t = s.get("type")
@@ -116,10 +119,28 @@ def main():
                 warnings.append(f"{at}: nessun 'poi' (verrà usata la posizione del giocatore)")
             if t in ("spawnVehicle", "spawnPeds", "chase") and s.get("tag"):
                 tags.add(s["tag"])
-            if t in ("enterVehicle", "killAll", "escape", "despawn", "attack") and s.get("tag") not in tags:
+                gone.discard(s["tag"])
+            # modelli: i veicoli devono stare in veicoli.json, i personaggi in personaggi.json (controllo più sotto)
+            if t in ("spawnVehicle", "chase") and "model" in s:
+                used_models.append((at, "veicolo", s["model"]))
+            if t == "spawnPeds" and "model" in s:
+                used_models.append((at, "personaggio", s["model"]))
+            if t in ("spawnPeds", "chase"):
+                used_models.extend((at, "personaggio", pm) for pm in s.get("models", []))
+            if t in ("enterVehicle", "killAll", "escape", "despawn", "attack") and s.get("tag") in gone:
+                errors.append(f"{at}: tag '{s.get('tag')}' usato dopo il suo 'despawn' (non esiste più)")
+            elif t in ("enterVehicle", "killAll", "escape", "despawn", "attack") and s.get("tag") not in tags:
                 errors.append(f"{at}: tag '{s.get('tag')}' usato prima di essere creato")
-            if s.get("vehicleTag") and s["vehicleTag"] not in tags:
+            if s.get("vehicleTag") and s["vehicleTag"] in gone:
+                errors.append(f"{at}: vehicleTag '{s['vehicleTag']}' usato dopo il suo 'despawn' (non esiste più)")
+            elif s.get("vehicleTag") and s["vehicleTag"] not in tags:
                 errors.append(f"{at}: vehicleTag '{s['vehicleTag']}' usato prima di essere creato")
+            if t == "despawn" and s.get("tag") in tags:
+                gone.add(s["tag"])
+            if t == "timer":
+                timer_at = at
+            elif t == "clearTimer":
+                timer_at = None
             if t == "dialogue" and not s.get("lines"):
                 errors.append(f"{at}: dialogo vuoto")
             cast = {c.get("name"): c.get("tag") for c in m.get("cast", [])}
@@ -130,10 +151,14 @@ def main():
                 for a in ln.get("actions", []):
                     for k in ("who", "target"):
                         v = a.get(k)
-                        if v and v not in ("Uccio", "player") and v not in tags:
+                        if v and v in gone:
+                            errors.append(f"{at}: azione '{a.get('act')}' con {k} '{v}' dopo il suo 'despawn'")
+                        elif v and v not in ("Uccio", "player") and v not in tags:
                             errors.append(f"{at}: azione '{a.get('act')}' con {k} '{v}' prima che il tag esista")
                     if a.get("poi") and a["poi"] not in pois and a["poi"] not in towns:
                         errors.append(f"{at}: azione con poi '{a['poi']}' inesistente")
+        if timer_at:
+            warnings.append(f"{timer_at}: il timer resta acceso fino alla fine della missione (manca 'clearTimer')")
 
     # ogni missione deve essere raggiungibile
     done, changed = set(), True
@@ -147,6 +172,7 @@ def main():
         errors.append(f"missione '{mid}' irraggiungibile (prerequisiti circolari?)")
 
     # --- veicoli.json
+    seen_v, seen_c = set(), set()
     veh_path = os.path.join(ROOT, "veicoli.json")
     veh_count = 0
     if os.path.exists(veh_path):
@@ -167,7 +193,6 @@ def main():
             for field in ("mass", "torque", "maxSpeed", "steer", "wheelRadius"):
                 if c.get(field, 0) <= 0:
                     errors.append(f"veicoli.json: classe '{cid}' ha '{field}' non positivo")
-        seen_v = set()
         for v in vdata.get("veicoli", []):
             vm = v.get("model")
             if vm in seen_v:
@@ -218,7 +243,6 @@ def main():
             if not resource_exists(res):
                 errors.append(f"personaggi.json: outfit giocatore '{o.get('id')}' punta a risorsa mancante '{res}'")
 
-        seen_c = set()
         for c in cdata.get("personaggi", []):
             cm = c.get("model")
             if cm in seen_c:
@@ -256,6 +280,26 @@ def main():
         for cat in ("chiacchiere", "panico", "autoVicina"):
             if not fdata.get(cat):
                 errors.append(f"frasi_salento.json: categoria '{cat}' vuota o mancante")
+
+    # --- modelli usati dalle missioni: devono esistere in veicoli.json / personaggi.json
+    known = {"veicolo": (seen_v, "veicoli.json"), "personaggio": (seen_c, "personaggi.json")}
+    for at, kind, num in used_models:
+        ids, fname = known[kind]
+        if ids and num not in ids:
+            errors.append(f"{at}: {kind} con model {num} che non c'è in {fname}")
+
+    # --- modelli dei luoghi presenti su disco ma assenti dall'elenco
+    repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    elenco_path = os.path.join(repo, "Docs", "Salento", "MODELLI_ELENCO.md")
+    if os.path.exists(elenco_path):
+        elenco = set(re.findall(r"`([a-z0-9_]+)`", open(elenco_path, encoding="utf-8").read()))
+        on_disk = set()
+        for d, exts in ((os.path.join(ROOT, "Landmarks"), (".prefab", ".fbx")),
+                        (os.path.join(repo, "Assets", "Salento", "Modelli"), (".fbx",))):
+            if os.path.isdir(d):
+                on_disk |= {os.path.splitext(f)[0] for f in os.listdir(d) if f.endswith(exts)}
+        for mid in sorted(on_disk & set(pois) - elenco):
+            errors.append(f"modello '{mid}' presente su disco ma non in Docs/Salento/MODELLI_ELENCO.md")
 
     for w in warnings:
         print("ATTENZIONE:", w)

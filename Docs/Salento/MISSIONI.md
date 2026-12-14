@@ -99,7 +99,8 @@ Tutto ciò che la missione ha creato viene rimosso alla fine.
 
 ## Id dei modelli (dai file di San Andreas)
 
-Personaggi, veicoli e armi vengono ancora dai file del gioco originale (`model` = id del modello).
+Personaggi, veicoli e armi sono tutti del progetto; il campo `model` usa ancora la vecchia numerazione di San Andreas,
+tenuta per non riscrivere le missioni. I numeri validi sono quelli di `veicoli.json`, `personaggi.json` e `Core/Weapons.cs`.
 Gli id usati nella storia sono qui sotto: **verificali in gioco** (menu di pausa → Peds / Vehicles)
 e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 

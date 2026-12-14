@@ -17,7 +17,7 @@ Rispondi in italiano, con parole semplici, e mostra anteprime quando c'è qualco
 
 Carica la skill del tema **prima** di toccare i file: contiene regole che dal codice non si vedono.
 Le altre skill in `.claude/skills/` sono generiche e in inglese: quando usarle e cosa cambia qui è scritto in
-"Skill generiche" dentro `salento-unity`. Le regole `salento-*` vincono sempre.
+`salento-unity/skill-generiche.md`. Le regole `salento-*` vincono sempre.
 
 ## Dove stai lavorando
 

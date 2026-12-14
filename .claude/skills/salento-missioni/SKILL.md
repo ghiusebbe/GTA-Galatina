@@ -26,7 +26,9 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 3. Ogni `tag` va creato (`spawnPeds`/`spawnVehicle`) prima di essere usato da un altro passo.
 4. **Offset**: in metri dal luogo, `x` = est, `y` = nord. Metti personaggi e veicoli **fuori** dagli edifici:
    se il luogo ha un modello 3D (`Assets/Salento/Modelli/`), guarda dove sta la facciata (`heading` del luogo).
-5. Modelli di personaggi, veicoli e armi: per ora id di San Andreas, tabella in `MISSIONI.md`. Non inventarne di nuovi.
+5. Il campo `model` è un numero (la vecchia numerazione di San Andreas, tenuta per non riscrivere le missioni):
+   i veicoli validi sono quelli di `veicoli.json`, i personaggi quelli di `personaggi.json`, le armi quelle di `Core/Weapons.cs`.
+   Quale numero per quale ruolo: tabella in `MISSIONI.md`. Non inventarne di nuovi: il validatore lo segnala come errore.
 
 ## Ritmo e difficoltà
 
