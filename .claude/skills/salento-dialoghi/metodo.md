@@ -21,8 +21,10 @@ che sta in basso gli risponde con una cosa di pancia (cibo, soldi, corpo), ed è
 1. **Chi sta sopra e chi sta sotto?** (potere, età, soldi, divisa). La scortesia fa più ridere dal
    basso verso l'alto, o tra pari.
 2. **Scegli una mossa** dalla tabella: una per scena, al massimo due se sono botta e risposta.
-3. **Falla salire in tre o quattro turni corti**, con la stessa forma che si ripete
-   («Si' preputente.» / «Sinti puntusa.» / «Pati fetente.» / «Tora scamùsa.»).
+3. **Falla salire in tre o quattro turni**, ognuno una frase intera: l'insulto o la minaccia porta con sé
+   **un'immagine o un motivo** («t'ài mangiatu puru lu bancone», «siccu comu nu chiou»), e ogni turno
+   risponde a quello prima. **Mai scambi di una parola sola** («Grassu.» / «Siccu.»): a teatro li regge
+   l'attore, nei sottotitoli di un gioco sembrano un elenco. Bocciati dall'utente (dic 2026).
 4. **Chiudi da culacchiu oppure non chiudere**: l'ultima riga è la risposta bassa, corta, e dopo non
    si commenta.
 5. Ripassa con `SKILL.md` ("Cosa non suona") e con `controlla_dialoghi.py`.
@@ -33,7 +35,7 @@ che sta in basso gli risponde con una cosa di pancia (cibo, soldi, corpo), ed è
 |---|---|---|---|
 | **Generosità** | rifiuto secco ripetuto («None, none… Nienti.»); **minaccia** concreta, meglio se con un «se» o un «la prima volta che»; maledizione | «la prima fiata ca te egnu a nsennu, te zziccu pe' capiδδi e te strasçinu an terra» (10) · «o studi… o te bba' mpari a tterare spacu» (11) | lo zio sul camioncino (c1_02b); «te ùnchiu li mussi finu a quannu nu pari carne a la pignata» (c1_01) |
 | **Tatto** | ordini in fila, senza «per favore» | «Nu' tte azzardàre… Làssalu stare… Sçiàmu, sçiàmu. Camìna.» (12) | la nonna («Assèttate. Mangia.»); Ninetta («Prendi l'Alfa e vola.») |
-| **Approvazione** | **insulto**: in catena di tre, o a ping-pong con la stessa forma | «Scarparàcciu, sacrestanu e stutacandìle!» · es. (13) | Gino e Uccio che si salutano (c1_02); Carrozzo: «Latru, mascalzone e screanzatu!» (c3_01) |
+| **Approvazione** | **insulto**: in catena di tre nella stessa battuta, o botta e risposta dove ognuno rilancia con un'immagine | «Scarparàcciu, sacrestanu e stutacandìle!» · «Ièu me cretìa ca l'unicu cretinu eri ttie» · es. (13), che però è a una parola e nel gioco non si usa | Gino e Uccio: «t'ài mangiatu puru lu bancone» / «Megghiu grassu ca siccu comu nu chiou» (c1_02); Carrozzo: «Latru, mascalzone e screanzatu!» (c3_01) |
 | **Modestia** | il **vanto fuori misura** per una cosa piccola | la figlia dell'impiegato postelegrafonico che deve «fare la seria pe' lla dignità te la posta e de lu telègrafu» (14) | l'esattore: «quiste suntu luminarie artistiche! Ènenu li giapponesi» (c1_01) |
 | **Obbligo** | pretendere le scuse, o un dovere che non c'è; l'altro rifiuta e rilancia | Lord Demogh: «Chiedere subito scusa.» / Pati: «te scòtulu la mògghia a furia te cazzotti» (15) | «Cuntributu voluntariu» / «E ci unu nu ole?» / «Allora ete obbligatoriu.» (c1_01) |
 | **Accordo** | **domande retoriche a catena**: non si risponde, si ribatte con un'altra domanda | «Spusare? E cce bète pìttula?» … «Ca ttie ni l'à' dare?» … «E ci ete marìtuma?» (16) | la nonna sul cornetto vuoto (c1_02); Gino che si risponde da solo |

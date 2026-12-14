@@ -157,24 +157,24 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Sinti grassu.",
-          "it": "Sei grasso."
+          "text": "E tie t'ài mangiatu puru lu bancone, Gino.",
+          "it": "E tu ti sei mangiato pure il bancone, Gino."
         },
         {
           "speaker": "Gino",
-          "text": "Sinti siccu.",
-          "it": "Sei secco."
+          "text": "Megghiu grassu ca siccu comu nu chiou. A Turinu nu te fannu mangiare?",
+          "it": "Meglio grasso che secco come un chiodo. A Torino non ti fanno mangiare?"
         },
         {
           "speaker": "Uccio",
-          "text": "Curnutu.",
-          "it": "Cornuto."
+          "text": "A Turinu la gente saluta e nu te tocca.",
+          "it": "A Torino la gente saluta e non ti tocca."
         },
         {
           "speaker": "Gino",
-          "text": "Turinese.",
-          "it": "Torinese.",
-          "nota": "È l'insulto peggiore. Poi lo abbraccia"
+          "text": "Pe' quistu sinti turnatu.",
+          "it": "Per questo sei tornato.",
+          "nota": "Lo dice di passaggio, senza smettere di stringerlo"
         },
         {
           "speaker": "Gino",
