@@ -18,6 +18,7 @@ Nuovi monumenti e luoghi delle citta' del Salento (pipeline kit.py + arredi CC0 
 - gallipoli_fontana_greca: Fontana Greca di Gallipoli — facciata antica coi rilievi modellati, attico, vasca
 - gallipoli_castello  : Castello Angioino di Gallipoli — cortine a scarpa, torri tonde, torrione poligonale, Rivellino
 - castro_castello     : Castello Aragonese di Castro — pianta OSM, torre tonda, torrione, bastione sulla piazza, portale e cortile
+- galatina_torre_orologio: Torre dell'Orologio di Galatina (1861) — fronte a bugnato, attico, orologio tra le volute, campane
 
 Uso:
     blender -b --python Tools/blender_landmark.py -- crea <id>       (una volta sola)
@@ -8763,7 +8764,210 @@ def leuca_basilica():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
+# Torre dell'Orologio (Galatina, 1861): lato della sagoma OpenStreetMap verso Via Vittorio Emanuele (a sud-ovest), nel
+# riferimento del luogo. Vedi Tools/sorgenti/galatina_torre_orologio/LEGGIMI.md per cosa è misurato e cosa è stimato.
+GTO_Q = [(5.10, -1.46), (-4.95, -1.51), (-7.31, 10.28), (3.94, 12.05), (5.09, 5.50)]      # corpo dietro (pianta OSM)
+GTO_F = (0.07, -1.49)                                                                     # mezzeria della facciata
+
+
+def galatina_torre_orologio():
+    """Torre dell'Orologio di Galatina: fronte a bugnato col portale ad arco e lo stemma, attico con la lapide,
+    ordine dell'orologio tra due grandi volute, cella campanaria col timpano. Pianta da OpenStreetMap, forme e
+    quote dalla foto di Wikimedia Commons (una sola, di scorcio): larghezze, profondità e retro sono stimati."""
+    PI, ZO, IN, LG, ST, OM, FE, BR, BI, LE = ("pietra", "zoccolo", "intonaco_panna", "legno", "statua", "ombra", "ferro",
+                                              "bronzo", "intonaco_bianco", "lettere")
+    kit.frame[:] = [GTO_F[0], GTO_F[1], 1, 0, 0, -1]       # x lungo la facciata, d verso la strada
+    sol = _collisioni_inizio()
+    Z1, Z2, Z3, Z4, ZP = 7.0, 8.8, 12.6, 15.9, 16.9        # cime dei quattro ordini e del timpano
+    W1, W2, W3, W4 = 3.5, 2.8, 1.85, 1.55                  # mezze larghezze
+    F1 = 0.30                                              # aggetto del fronte di pietra sul corpo intonacato
+    DB = 3.2                                               # profondità della torre sopra il primo ordine (stimata)
+
+    def giro(mat, w, z0, z1, a, d0=None, d1=0.0):
+        """fascia che gira sui quattro lati di un blocco largo 2w: sporge di a."""
+        box(mat, -w - a, w + a, z0, z1, (-DB if d0 is None else d0) - a, d1 + a)
+
+    # 1. Corpo dietro la facciata (plausibile): intonaco, zoccolo, cornice e parapetto
+    sol(True)
+    slab(IN, GTO_Q, 0.0, Z1 - 0.5)
+    sol(False)
+    slab(ZO, poly_offset(GTO_Q, 0.05), 0.0, 0.7)
+    slab(PI, poly_offset(GTO_Q, 0.18), Z1 - 0.5, Z1 - 0.3)
+    _tappo(IN, GTO_Q, [poly_offset(GTO_Q, -0.3)], Z1 - 0.3, Z1 + 0.4)
+    slab(PI, poly_offset(GTO_Q, -0.3), Z1 - 0.5, Z1 - 0.28)                                 # lastrico del terrazzo
+
+    # 2. Primo ordine: bugnato a fasce, quattro paraste, portale ad arco, stemma, trabeazione
+    RD, ZI = 1.0, 3.1                                      # mezza luce del portale e quota dell'imposta
+    sol(True)
+    box(PI, -W1, -RD, 0.0, Z1 - 0.7, 0.0, F1)
+    box(PI, RD, W1, 0.0, Z1 - 0.7, 0.0, F1)
+    box(PI, -RD, RD, ZI + RD, Z1 - 0.7, 0.0, F1)
+    sol(False)
+    arco = arc_pts(0.0, ZI, RD, RD, 0.0, math.pi, 12)
+    for (xa, za), (xb, zb) in zip(arco, arco[1:]):         # pennacchi sopra l'arco
+        prism(PI, [(xa, za), (xb, zb), (xb, ZI + RD), (xa, ZI + RD)], 0.0, F1)
+    box(ZO, -W1 - 0.06, -RD, 0.0, 0.7, F1, F1 + 0.08)
+    box(ZO, RD, W1 + 0.06, 0.0, 0.7, F1, F1 + 0.08)
+    box(LG, -RD, RD, 0.0, ZI, 0.02, 0.09)                  # portone a due battenti e lunetta
+    half_disc(LG, 0.0, ZI, RD, 0.02, 0.07, seg=12)
+    box(OM, -0.02, 0.02, 0.0, ZI, 0.09, 0.10)
+    box(LG, -RD, RD, ZI - 0.08, ZI + 0.08, 0.09, 0.13)
+    for sg in (-1, 1):
+        for zq in (0.25, 1.15, 2.05):                      # specchiature dei battenti
+            box(LG, sg * 0.14, sg * 0.86, zq, zq + 0.7, 0.09, 0.12)
+        ball(FE, sg * 0.12, 1.25, 0.13, 0.05, seg=6)
+    box(ZO, -RD - 0.3, RD + 0.3, 0.0, 0.12, F1, F1 + 0.45)                                  # soglia
+    arch_band(PI, 0.0, ZI, RD + 0.24, RD + 0.24, 0.24, F1, F1 + 0.07, n=12)                 # archivolto
+    for sg in (-1, 1):
+        box(PI, sg * RD, sg * (RD + 0.24), 0.7, ZI, F1, F1 + 0.07)
+        box(PI, sg * (RD - 0.02), sg * (RD + 0.30), ZI - 0.12, ZI + 0.06, F1, F1 + 0.10)    # imposte
+    prism(PI, [(-0.14, ZI + RD - 0.05), (0.14, ZI + RD - 0.05), (0.2, ZI + RD + 0.42), (-0.2, ZI + RD + 0.42)], F1, F1 + 0.13)
+    NB = 12
+    for j in range(NB):                                    # bugnato a fasce: corsi in leggero risalto
+        z0 = 0.7 + j * (Z1 - 0.7 - 0.7) / NB
+        z1 = z0 + (Z1 - 1.4) / NB - 0.07
+        for sg in (-1, 1):
+            for xa, xb, dd in ((0.72, 1.20, 0.07), (1.82, 2.48, 0.07), (2.78, 3.50, 0.11)):  # parasta interna, tra le paraste, cantonale
+                if z0 < ZI + 0.1 and xa < RD + 0.3:
+                    continue
+                box(PI, sg * xa, sg * xb, z0, z1, F1, F1 + dd - 0.03)
+            box(PI, sg * 1.24, sg * 1.78, z0, z1, F1, F1 + 0.11)                             # parasta accanto al portale
+    for sg in (-1, 1):                                     # basi e capitelli delle paraste
+        for xa, xb in ((1.20, 1.82), (2.74, 3.54)):
+            box(PI, sg * xa, sg * xb, 0.7, 0.92, F1, F1 + 0.15)
+            box(PI, sg * xa, sg * xb, Z1 - 0.88, Z1 - 0.7, F1, F1 + 0.16)
+    # stemma coronato in un riquadro (forma generica: lo scudo vero nella foto non si legge)
+    box(PI, -0.62, 0.62, 4.62, 5.98, F1, F1 + 0.05)
+    box(OM, -0.5, 0.5, 4.74, 5.86, F1 + 0.05, F1 + 0.06)
+    prism(ST, [(-0.3, 5.5), (0.3, 5.5), (0.3, 5.12), (0.0, 4.82), (-0.3, 5.12)], F1 + 0.06, F1 + 0.14)
+    box(ST, -0.24, 0.24, 5.56, 5.66, F1 + 0.06, F1 + 0.13)
+    for k in (-0.19, 0.0, 0.19):
+        prism(ST, [(k - 0.07, 5.66), (k + 0.07, 5.66), (k, 5.8)], F1 + 0.06, F1 + 0.12)
+    for sg in (-1, 1):
+        kit.spiral(ST, sg * 0.4, 5.2, 0.13, F1 + 0.06, F1 + 0.1, s=sg, turns=1.0, t=0.06)
+    kit.frame[1] = GTO_F[1] - F1
+    kit.entablature(-W1, W1, Z1, 0.7, mat=PI, dentil=True)
+    kit.frame[1] = GTO_F[1]
+    for sg in (-1, 1):                                     # risvolti della trabeazione sui fianchi
+        box(PI, sg * W1, sg * (W1 + 0.1), Z1 - 0.21, Z1, 0.0, F1 + 0.35)
+
+    # 3. Attico: lapide con l'iscrizione (righe illeggibili: il testo vero non lo conosco) e due formelle
+    sol(True)
+    box(PI, -W2, W2, Z1, Z2 - 0.3, -DB - 0.2, 0.12)
+    sol(False)
+    box(PI, -W2 - 0.05, W2 + 0.05, Z1, Z1 + 0.22, -DB - 0.25, 0.18)
+    giro(PI, W2, Z2 - 0.3, Z2 - 0.18, 0.10, -DB - 0.2, 0.12)
+    giro(PI, W2, Z2 - 0.18, Z2, 0.22, -DB - 0.2, 0.12)
+    box(ST, -1.05, 1.05, Z1 + 0.42, Z2 - 0.48, 0.12, 0.16)
+    box(PI, -1.15, 1.15, Z1 + 0.34, Z1 + 0.42, 0.12, 0.19)
+    box(PI, -1.15, 1.15, Z2 - 0.48, Z2 - 0.40, 0.12, 0.19)
+    for r, (xa, xb) in enumerate(((-0.8, 0.8), (-0.9, 0.9), (-0.7, 0.7), (-0.45, 0.45))):
+        zr = Z2 - 0.66 - r * 0.2
+        for q in range(4):
+            xs = xa + (xb - xa) * q / 4
+            box(LE, xs + 0.02, xs + (xb - xa) / 4 - 0.04, zr, zr + 0.08, 0.16, 0.165)
+    for sg in (-1, 1):                                     # formelle a rilievo (trofei nella foto: qui un tondo in un riquadro)
+        box(PI, sg * 1.45, sg * 2.55, Z1 + 0.36, Z2 - 0.42, 0.12, 0.17)
+        box(OM, sg * 1.53, sg * 2.47, Z1 + 0.44, Z2 - 0.50, 0.17, 0.18)
+        disc(ST, sg * 2.0, (Z1 + Z2) / 2 - 0.03, 0.26, 0.18, 0.24, seg=10)
+        kit.spiral(ST, sg * 2.0, (Z1 + Z2) / 2 + 0.05, 0.4, 0.18, 0.21, s=sg, turns=0.6, t=0.08)
+        # leone seduto sullo spigolo della cornice (sagoma: nella foto se ne vede uno solo, a sinistra)
+        xl = sg * (W1 - 0.35)
+        box(PI, xl - 0.3, xl + 0.3, Z1, Z1 + 0.12, -0.25, 0.3)
+        lathe(ST, xl, -0.05, Z1 + 0.12, [(0.0, 0.26), (0.3, 0.24), (0.6, 0.17), (0.75, 0.13)], seg=7, squash=1.3)
+        ball(ST, xl, Z1 + 0.98, 0.1, 0.17, seg=6)
+        box(ST, xl - 0.08, xl + 0.08, Z1 + 0.86, Z1 + 0.98, 0.2, 0.36)
+        for k in (-0.11, 0.11):
+            box(ST, xl + k - 0.05, xl + k + 0.05, Z1 + 0.12, Z1 + 0.62, 0.14, 0.26)
+
+    # 4. Ordine dell'orologio: specchiatura, quadrante, due grandi volute con i medaglioni
+    sol(True)
+    box(PI, -W3, W3, Z2, Z3 - 0.3, -DB, 0.0)
+    sol(False)
+    giro(PI, W3, Z2, Z2 + 0.25, 0.08)
+    giro(PI, W3, Z3 - 0.42, Z3 - 0.3, 0.06)
+    giro(PI, W3, Z3 - 0.3, Z3 - 0.16, 0.16)
+    giro(PI, W3, Z3 - 0.16, Z3, 0.30)
+    ZC, RC = 10.75, 0.96                                   # centro e raggio dell'orologio con la ghiera
+    for xa, xb, za, zb in ((-1.5, 1.5, 9.25, 9.37), (-1.5, 1.5, 12.02, 12.14), (-1.5, -1.38, 9.37, 12.02), (1.38, 1.5, 9.37, 12.02)):
+        box(PI, xa, xb, za, zb, 0.0, 0.06)
+    for k in range(4):                                     # squadre negli angoli della specchiatura
+        sx, sz = (-1, 1)[k % 2], (-1, 1)[k // 2]
+        prism(PI, [(sx * 1.38, ZC + sz * 1.27), (sx * 0.95, ZC + sz * 1.27), (sx * 1.38, ZC + sz * 0.84)], 0.0, 0.04)
+    disc(PI, 0.0, ZC, RC, 0.0, 0.16, seg=20)
+    disc(PI, 0.0, ZC, RC - 0.1, 0.16, 0.2, seg=20)
+    disc(BI, 0.0, ZC, RC - 0.2, 0.2, 0.215, seg=20)
+    for h in range(12):                                    # ore
+        a = math.radians(30 * h)
+        ca, sa = math.cos(a), math.sin(a)
+        r0, r1, t = RC - 0.42, RC - 0.25, 0.035
+        prism(LE, [(r0 * sa - t * ca, ZC + r0 * ca + t * sa), (r0 * sa + t * ca, ZC + r0 * ca - t * sa),
+                   (r1 * sa + t * ca, ZC + r1 * ca - t * sa), (r1 * sa - t * ca, ZC + r1 * ca + t * sa)], 0.215, 0.222)
+    for a, ln, t in ((math.radians(305), 0.36, 0.035), (math.radians(60), 0.58, 0.025)):     # lancette: le dieci e dieci
+        ca, sa = math.cos(a), math.sin(a)
+        prism(FE, [(-t * ca, ZC + t * sa), (t * ca, ZC - t * sa), (ln * sa + t * ca * 0.4, ZC + ln * ca - t * sa * 0.4),
+                   (ln * sa - t * ca * 0.4, ZC + ln * ca + t * sa * 0.4)], 0.222, 0.235)
+    disc(FE, 0.0, ZC, 0.06, 0.222, 0.245, seg=8)
+    HV, NV = 3.0, 10                                       # volute: profilo concavo che si allarga verso il basso
+    for sg in (-1, 1):
+        prof = [(W3 + 0.12 + (W2 - W3 - 0.1) * (1 - i / NV) ** 2.2, Z2 + HV * i / NV) for i in range(NV + 1)]
+        for (xa, za), (xb, zb) in zip(prof, prof[1:]):
+            prism(PI, [(sg * W3, za), (sg * xa, za), (sg * xb, zb), (sg * W3, zb)], -0.55, -0.05)
+            prism(PI, [(sg * (xa - 0.16), za), (sg * (xa + 0.04), za), (sg * (xb + 0.04), zb), (sg * max(W3, xb - 0.16), zb)],
+                  -0.62, 0.02)                             # costola sul bordo
+        _ngu_voluta(sg * (W2 - 0.48), Z2 + 0.52, 0.5, -0.62, 0.04, sg, v=-1, giri=1.1, n=10, mat=PI)
+        _ngu_voluta(sg * (W3 + 0.2), Z2 + HV - 0.1, 0.24, -0.6, 0.02, -sg, v=1, giri=1.0, n=8, mat=PI)
+        prism(ST, arc_pts(sg * (W2 - 0.52), Z2 + 1.25, 0.2, 0.3, 0, 2 * math.pi, 10)[:-1], -0.05, 0.03)   # medaglione ovale
+        box(PI, sg * W3, sg * (W2 + 0.02), Z2, Z2 + 0.1, -0.62, 0.02)
+
+    # 5. Cella campanaria: fornice ad arco passante, paraste d'angolo, trabeazione e timpano
+    D0, D1 = -DB + 0.15, -0.15
+    RA, ZS, ZA = 0.45, Z3 + 0.55, Z3 + 1.9                  # mezza luce, davanzale e imposta del fornice
+    sol(True)
+    box(PI, -W4 - 0.12, W4 + 0.12, Z3, Z3 + 0.35, D0 - 0.12, D1 + 0.12)
+    box(PI, -W4, -RA, Z3 + 0.35, Z4 - 0.6, D0, D1)
+    box(PI, RA, W4, Z3 + 0.35, Z4 - 0.6, D0, D1)
+    sol(False)
+    box(PI, -RA, RA, Z3 + 0.35, ZS, D0, D1)
+    box(PI, -RA, RA, ZA + RA, Z4 - 0.6, D0, D1)
+    arco = arc_pts(0.0, ZA, RA, RA, 0.0, math.pi, 8)
+    for (xa, za), (xb, zb) in zip(arco, arco[1:]):
+        prism(PI, [(xa, za), (xb, zb), (xb, ZA + RA), (xa, ZA + RA)], D0, D1)
+    for dd in (D1, D0 - 0.05):                             # cornice del fornice sui due fronti
+        arch_band(PI, 0.0, ZA, RA + 0.14, RA + 0.14, 0.14, dd, dd + 0.05, n=8)
+        for sg in (-1, 1):
+            box(PI, sg * RA, sg * (RA + 0.14), ZS, ZA, dd, dd + 0.05)
+            box(PI, sg * (W4 - 0.42), sg * W4, Z3 + 0.35, Z4 - 0.6, dd - 0.02, dd + 0.07)    # paraste d'angolo
+            box(PI, sg * (W4 - 0.46), sg * (W4 + 0.04), Z4 - 0.82, Z4 - 0.6, dd - 0.04, dd + 0.11)
+        box(PI, -RA - 0.2, RA + 0.2, ZS - 0.08, ZS, dd - 0.02, dd + 0.1)
+    for sg in (-1, 1):                                     # fianchi: arco cieco (plausibile)
+        kit.frame[:] = [GTO_F[0] + sg * W4, GTO_F[1] - (D0 + D1) / 2, 0, -sg, sg, 0]
+        box(OM, -0.4, 0.4, ZS, ZA, 0.0, 0.02)
+        half_disc(OM, 0.0, ZA, 0.4, 0.0, 0.02, seg=8)
+        arch_band(PI, 0.0, ZA, 0.52, 0.52, 0.12, 0.0, 0.05, n=8)
+    kit.frame[:] = [GTO_F[0], GTO_F[1], 1, 0, 0, -1]
+    box(PI, -W4, W4, Z4 - 0.6, Z4 - 0.3, D0, D1)
+    box(PI, -W4 - 0.08, W4 + 0.08, Z4 - 0.3, Z4 - 0.16, D0 - 0.08, D1 + 0.08)
+    box(PI, -W4 - 0.28, W4 + 0.28, Z4 - 0.16, Z4, D0 - 0.28, D1 + 0.28)
+    WT = W4 + 0.28
+    prism(PI, [(-WT + 0.2, Z4), (WT - 0.2, Z4), (0.0, ZP - 0.12)], D0 - 0.05, D1 + 0.05)     # timpano e tetto a due falde
+    for sg in (-1, 1):
+        prism(PI, [(sg * WT, Z4), (sg * WT, Z4 + 0.14), (0.0, ZP), (0.0, ZP - 0.16)], D0 - 0.3, D1 + 0.3)
+    # campane (due, una sull'altra, come nella foto), ceppo di ferro, sfera e banderuola
+    DM = (D0 + D1) / 2
+    for zb, k in ((ZS + 0.25, 1.0), (ZS + 1.15, 0.62)):
+        lathe(BR, 0.0, DM, zb, [(0.0, 0.36), (0.06, 0.33), (0.3, 0.22), (0.5, 0.19), (0.58, 0.1), (0.6, 0.0)], k, 10)
+        tube(FE, (-RA, zb + 0.66 * k, DM), (RA, zb + 0.66 * k, DM), 0.035, seg=5)
+    ball(PI, 0.0, ZP + 0.12, DM, 0.16, seg=8)
+    tube(FE, (0.0, ZP + 0.2, DM), (0.0, ZP + 1.45, DM), 0.025, seg=5)
+    box(FE, 0.0, 0.42, ZP + 1.1, ZP + 1.36, DM - 0.01, DM + 0.01)
+
+    kit.build("galatina_torre_orologio")
+    _collisioni_fine("galatina_torre_orologio_collisioni")
+
+
 WHAT = {
+    "galatina_torre_orologio": galatina_torre_orologio,
     "torresangiovanni_faro": torresangiovanni_faro,
     "portocesareo_torre": portocesareo_torre,
     "tricase_palazzo_gallone": tricase_palazzo_gallone,

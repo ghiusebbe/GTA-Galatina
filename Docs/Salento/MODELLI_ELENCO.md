@@ -51,6 +51,7 @@ Stato dei modelli fatti:
 | Porto Cesareo | Torre Cesarea | `portocesareo_torre` | in gioco | dicembre 2026 |
 | Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026 |
 | Tricase | Palazzo Gallone e Piazza Pisanelli | `tricase_palazzo_gallone` | in gioco | dicembre 2026 |
+| Galatina | Torre dell'Orologio | `galatina_torre_orologio` | da importare | dicembre 2026; prima versione da una sola foto: altezza (16,9 m), larghezza del fronte, lapide e stemma stimati (vedi `Tools/sorgenti/galatina_torre_orologio/LEGGIMI.md`) |
 
 ## Da fare
 
