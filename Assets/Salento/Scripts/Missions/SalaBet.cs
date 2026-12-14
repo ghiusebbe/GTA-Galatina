@@ -11,7 +11,11 @@ namespace Salento.Missions
     ///   (singola o multipla, una scelta per partita), si sceglie l'importo e si gioca: la stampante fa uscire lo scontrino;
     /// - diretta (TempoDiretta = 90 minuti): sui televisori della sala e a tutto schermo con la grafica da TV
     ///   (punteggio, minuto, GOOOL, gli altri campi che scorrono, la propria schedina che si colora);
-    /// - risultati (TempoRisultati): poi riparte. Le schedine vincenti si riscuotono alla cassa o al totem.
+    /// - risultati (TempoRisultati): come in sala, escono poco dopo il fischio finale (Pubblica secondi) sul
+    ///   televisore del palinsesto; nella giornata dopo quel televisore alterna il palinsesto e gli ultimi risultati.
+    ///   Chi ha giocato non sa subito com'è andata: il gioco gli indica dove guardare (una freccia verso il televisore,
+    ///   o verso la sala se è fuori); quando li vede scopre se la schedina è vincente, e la freccia passa alla cassa.
+    ///   Le schedine vincenti si riscuotono alla cassa o al totem.
     /// Si apre dai banconi, dai totem, dalla cassa e dai televisori (SalaSlotInterno). Le quote vengono dalla forza
     /// delle squadre (gol attesi, Poisson) con il margine del banco; il risultato si estrae con le stesse probabilità.
     /// Schedine, classifica e risultati restano finché si gioca: non vanno nel salvataggio.
@@ -19,7 +23,7 @@ namespace Salento.Missions
     /// </summary>
     public class SalaBet : MonoBehaviour
     {
-        const float TempoGioco = 75f, TempoDiretta = 60f, TempoRisultati = 12f;
+        const float TempoGioco = 75f, TempoDiretta = 60f, TempoRisultati = 30f, Pubblica = 6f;
         const float Totale = TempoGioco + TempoDiretta + TempoRisultati;
         const int NumPartite = 5, MaxVincita = 50000;
         const float Margine = 1.12f;
@@ -51,11 +55,13 @@ namespace Salento.Missions
             public float quota;
             public readonly List<Giocata> giocate = new List<Giocata>();
             public int stato;   // 0 in gioco, 1 vincente da riscuotere, 2 perdente, 3 riscossa
+            public bool vista;  // il giocatore ha visto i risultati (in TV o al terminale) e sa com'è andata
         }
 
         // ---- lo stato della sala: uno solo, resta anche uscendo
         static int s_giornata = 1, s_numero = 1, s_evidenza;
-        static Partita[] s_partite;
+        static Partita[] s_partite, s_ultime;   // la giornata di ora e quella finita prima
+        static int s_giornataUltime;
         static float s_inizio;
         static bool s_risolta;
         static readonly List<Schedina> s_schedine = new List<Schedina>();
@@ -113,16 +119,41 @@ namespace Salento.Missions
         static string s_testoTv;
         static int s_testoTvChiave = -1;
 
-        /// <summary>Per il televisore del palinsesto: le cinque partite con le quote, o i risultati in diretta.</summary>
+        /// <summary>I risultati ufficiali che il televisore del palinsesto sta mostrando adesso, se li mostra:
+        /// dopo il fischio finale (passati Pubblica secondi) e, nella giornata dopo, a pagine alterne col palinsesto.</summary>
+        static bool RisultatiInTv(out Partita[] partite, out int giornata)
+        {
+            var fase = FaseOra(out float t);
+            partite = null; giornata = 0;
+            if (fase == Fase.Risultati && t >= TempoGioco + TempoDiretta + Pubblica) { partite = s_partite; giornata = s_giornata; }
+            else if (fase == Fase.Scommesse && s_ultime != null && Mathf.FloorToInt(t / 8f) % 2 == 1) { partite = s_ultime; giornata = s_giornataUltime; }
+            return partite != null;
+        }
+
+        /// <summary>Per il televisore del palinsesto: le partite con le quote, la diretta, i risultati in arrivo o quelli ufficiali.</summary>
         public static string TestoPalinsesto()
         {
             Prepara();
             var fase = FaseOra(out float t);
-            int chiave = s_giornata * 1000 + (fase == Fase.Scommesse ? Mathf.CeilToInt(TempoGioco - t) : 500 + Mathf.FloorToInt(Progresso(t) * 90f));
+            bool risultati = RisultatiInTv(out var fatte, out int giornata);
+            bool attesa = fase == Fase.Risultati && !risultati;
+            int chiave = s_giornata * 10000 + (risultati ? 9000 + giornata : attesa ? 8000 + Mathf.FloorToInt(t * 2f) % 4
+                : fase == Fase.Scommesse ? Mathf.CeilToInt(TempoGioco - t) : 500 + Mathf.FloorToInt(Progresso(t) * 90f));
             if (chiave == s_testoTvChiave) return s_testoTv;
             s_testoTvChiave = chiave;
             var sb = new System.Text.StringBuilder();
-            if (fase == Fase.Scommesse)
+            if (risultati)
+            {
+                sb.Append("RISULTATI UFFICIALI  ·  GIORNATA ").Append(giornata).Append('\n');
+                foreach (var p in fatte)
+                    sb.Append('\n').Append(Nome(p.casa)).Append("  ").Append(p.golC).Append(" - ").Append(p.golO).Append("  ").Append(Nome(p.ospite));
+                sb.Append("\n\nCONTROLLA LA TUA SCHEDINA");
+            }
+            else if (attesa)
+            {
+                sb.Append("\n\n\nGIORNATA ").Append(s_giornata).Append(" FINITA\n\nRISULTATI IN ARRIVO").Append('.', Mathf.FloorToInt(t * 2f) % 4);
+            }
+            else if (fase == Fase.Scommesse)
             {
                 sb.Append("GIORNATA ").Append(s_giornata).Append("  ·  SI GIOCA TRA ").Append(Orologio(TempoGioco - t)).Append('\n');
                 foreach (var p in s_partite)
@@ -135,8 +166,7 @@ namespace Salento.Missions
             else
             {
                 float prog = Progresso(t);
-                sb.Append(fase == Fase.Diretta ? "IN DIRETTA  ·  " + Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90) + "'" : "RISULTATI FINALI")
-                  .Append("  ·  GIORNATA ").Append(s_giornata).Append('\n');
+                sb.Append("IN DIRETTA  ·  ").Append(Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90)).Append("'  ·  GIORNATA ").Append(s_giornata).Append('\n');
                 foreach (var p in s_partite)
                     sb.Append('\n').Append(Nome(p.casa)).Append("  ").Append(Gol(p.tempiC, prog)).Append(" - ")
                       .Append(Gol(p.tempiO, prog)).Append("  ").Append(Nome(p.ospite));
@@ -159,7 +189,7 @@ namespace Salento.Missions
 
         static void NuovoEvento(float ora)
         {
-            if (s_partite != null) s_giornata++;
+            if (s_partite != null) { s_ultime = s_partite; s_giornataUltime = s_giornata; s_giornata++; }
             int n = SalentoActivities.SquadreVirtuali.Count;
             var ordine = new List<int>(n);
             for (int i = 0; i < n; i++) ordine.Insert(Random.Range(0, ordine.Count + 1), i);
@@ -263,7 +293,7 @@ namespace Salento.Missions
         static int DaRiscuotere()
         {
             int n = 0;
-            foreach (var s in s_schedine) if (s.stato == 1) n++;
+            foreach (var s in s_schedine) if (s.stato == 1 && s.vista) n++;
             return n;
         }
 
@@ -273,7 +303,7 @@ namespace Salento.Missions
         {
             Prepara();
             var fase = FaseOra(out float t);
-            if (!s_risolta && t >= TempoGioco + TempoDiretta) Risolvi();
+            if (!s_risolta && t >= TempoGioco + TempoDiretta + Pubblica) Risolvi();
             if (t >= Totale) { NuovoEvento(Time.time); fase = FaseOra(out t); }
 
             if (fase != m_faseVista)
@@ -297,6 +327,7 @@ namespace Salento.Missions
             }
 
             if (fase == Fase.Diretta) ControllaGol(Progresso(t));
+            ControllaVisti();
 
             if (m_schermo != Schermo.Chiuso)
             {
@@ -367,24 +398,64 @@ namespace Salento.Missions
             while (s_risultati.Count > 30) s_risultati.RemoveAt(s_risultati.Count - 1);
 
             var save = MissionManager.Instance != null ? MissionManager.Instance.Save : null;
+            bool giocato = false;
             foreach (var s in s_schedine)
             {
                 if (s.giornata != s_giornata || s.stato != 0) continue;
                 bool vinta = true;
                 foreach (var g in s.giocate) if (StatoGiocata(g, 1f) != 1) { vinta = false; break; }
-                if (vinta)
+                s.stato = vinta ? 1 : 2;
+                if (!vinta) save?.RecordBet(s.importo, 0);
+                giocato = true;
+            }
+            // come in sala: l'esito non arriva da solo, si va a vedere il tabellone
+            if (giocato)
+                Avviso(SalaSlotInterno.Dentro ? $"Risultati della giornata {s_giornata} sul televisore in fondo alla sala!"
+                    : $"Sono usciti i risultati della giornata {s_giornata}: vai in sala SalentoBet a vederli", Giallo);
+        }
+
+        /// <summary>Schedine giocate e già risolte, di cui il giocatore non ha ancora visto il risultato.</summary>
+        static bool DaVedere()
+        {
+            foreach (var s in s_schedine) if (!s.vista && (s.stato == 1 || s.stato == 2)) return true;
+            return false;
+        }
+
+        /// <summary>Il giocatore guarda il televisore dei risultati da vicino (o ha il terminale o la diretta aperti
+        /// mentre i risultati sono usciti): scopre com'è andata.</summary>
+        void ControllaVisti()
+        {
+            if (!DaVedere() || !SalaSlotInterno.Dentro) return;
+            bool visti = m_schermo == Schermo.Terminale && (m_scheda == Scheda.Schedine || m_scheda == Scheda.Risultati);
+            if (!visti && RisultatiInTv(out _, out _))
+            {
+                if (m_schermo == Schermo.Diretta) visti = true;
+                else if (m_schermo == Schermo.Chiuso)
                 {
-                    s.stato = 1;
-                    Avviso($"Schedina {s.codice} VINCENTE! Ritira € {s.vincita:N0} alla cassa", Verde);
-                    SalentoAudio.PlayUi("ui_ok");
-                }
-                else
-                {
-                    s.stato = 2;
-                    save?.RecordBet(s.importo, 0);
-                    Avviso($"Schedina {s.codice} perdente. Sarà per la prossima!", Rosso);
+                    var cam = Camera.main;
+                    Vector3? tv = SalaSlotInterno.TvRisultati;
+                    if (cam != null && tv.HasValue)
+                    {
+                        Vector3 d = tv.Value - cam.transform.position;
+                        visti = d.magnitude < 9f && Vector3.Dot(cam.transform.forward, d.normalized) > 0.85f;
+                    }
                 }
             }
+            if (!visti) return;
+            int vinte = 0, perse = 0, soldi = 0;
+            foreach (var s in s_schedine)
+            {
+                if (s.vista || s.stato == 0) continue;
+                s.vista = true;
+                if (s.stato == 1) { vinte++; soldi += s.vincita; }
+                else if (s.stato == 2) perse++;
+            }
+            if (vinte > 0)
+            {
+                Avviso(vinte == 1 ? $"Schedina VINCENTE! Vai alla cassa a ritirare € {soldi:N0}" : $"{vinte} schedine VINCENTI! Vai alla cassa a ritirare € {soldi:N0}", Verde);
+                SalentoAudio.PlayUi("ui_ok");
+            }
+            if (perse > 0) Avviso(perse == 1 ? "La schedina è perdente. Sarà per la prossima!" : $"{perse} schedine perdenti. Sarà per la prossima!", Rosso);
         }
 
         void Avviso(string testo, Color colore)
@@ -1030,6 +1101,7 @@ namespace Salento.Missions
         void Riquadretto(float VW)
         {
             if (PlayerController.UiOpen) return;
+            Guida(VW);
             var fase = FaseOra(out float t);
             int mie = MieSchedine();
             bool dentro = SalaSlotInterno.Dentro;
@@ -1058,6 +1130,66 @@ namespace Salento.Missions
                 GUI.Label(new Rect(riga.xMax - 80, riga.y, 70, riga.height), $"{Gol(p.tempiC, prog)} - {Gol(p.tempiO, prog)}", Etichetta(16, Color.white, true, TextAnchor.MiddleRight));
                 y += 26f;
             }
+        }
+
+        /// <summary>La freccia che dice dove andare: al televisore dei risultati, poi alla cassa se si è vinto;
+        /// fuori, verso la sala. Sopra il punto se si vede, sul bordo dello schermo se è dietro o di lato.</summary>
+        void Guida(float VW)
+        {
+            bool vedere = DaVedere(), ritira = DaRiscuotere() > 0;
+            if (!vedere && !ritira) return;
+            Vector3? meta;
+            string cosa;
+            if (SalaSlotInterno.Dentro)
+            {
+                meta = vedere ? SalaSlotInterno.TvRisultati : SalaSlotInterno.Cassa;
+                cosa = vedere ? (RisultatiInTv(out _, out _) ? "GUARDA I RISULTATI" : "RISULTATI TRA POCO") : "RITIRA LA VINCITA";
+            }
+            else
+            {
+                meta = SalaSlotInterno.Ingresso;
+                cosa = vedere ? "RISULTATI IN SALA" : "RITIRA LA VINCITA";
+            }
+            var cam = Camera.main;
+            var ped = Ped.Instance;
+            if (!meta.HasValue || cam == null || ped == null) return;
+            float k = Screen.height / 720f;
+            int metri = Mathf.RoundToInt(Vector3.Distance(ped.transform.position, meta.Value));
+            string testo = metri > 8 ? $"{cosa}  ·  {metri} m" : cosa;
+            Vector3 sp = cam.WorldToScreenPoint(meta.Value);
+            var px = new Vector2(sp.x / k, 720f - sp.y / k);
+            float salta = 6f * Mathf.Sin(Time.unscaledTime * 6f);
+            var etichetta = Etichetta(15, Inchiostro, true, TextAnchor.MiddleCenter);
+            float larga = 22f + testo.Length * 8.6f;
+            const float bordo = 70f;
+            bool davanti = sp.z > 0f && px.x > bordo && px.x < VW - bordo && px.y > bordo && px.y < 720f - bordo;
+            if (davanti)
+            {
+                bool sotto = SalaSlotInterno.Dentro && vedere;   // il televisore: etichetta sotto lo schermo, freccia in su
+                var freccia = new Rect(px.x - 20f, sotto ? px.y + 2f + salta : px.y - 40f + salta, 40f, 34f);
+                var box = new Rect(px.x - larga * 0.5f, sotto ? freccia.yMax - 4f : freccia.y - 26f, larga, 30f);
+                Pieno(box, Giallo);
+                GUI.Label(box, testo, etichetta);
+                GUI.Label(freccia, sotto ? "▲" : "▼", Etichetta(28, Giallo, true, TextAnchor.MiddleCenter));
+                return;
+            }
+            // dietro o di lato: freccia sul bordo dello schermo, girata verso il punto
+            var centro = new Vector2(VW * 0.5f, 360f);
+            Vector2 dir = px - centro;
+            if (sp.z < 0f) dir = -dir;
+            if (dir.sqrMagnitude < 1f) dir = Vector2.down;
+            dir.Normalize();
+            float sx = dir.x != 0f ? (VW * 0.5f - bordo) / Mathf.Abs(dir.x) : float.MaxValue;
+            float sy = dir.y != 0f ? (360f - bordo) / Mathf.Abs(dir.y) : float.MaxValue;
+            Vector2 punto = centro + dir * Mathf.Min(sx, sy);
+            var matrice = GUI.matrix;
+            float angolo = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + 90f;   // "▲" guarda in su
+            GUIUtility.RotateAroundPivot(angolo, punto);
+            GUI.Label(new Rect(punto.x - 24f, punto.y - 24f - salta, 48f, 48f), "▲", Etichetta(40, Giallo, true, TextAnchor.MiddleCenter));
+            GUI.matrix = matrice;
+            var b = new Rect(Mathf.Clamp(punto.x - larga * 0.5f - dir.x * 60f, 10f, VW - larga - 10f), Mathf.Clamp(punto.y - 15f - dir.y * 50f, 10f, 680f), larga, 30f);
+            Pieno(b, Giallo);
+            GUI.Label(b, testo, etichetta);
         }
 
         void Avvisi(float VW)
