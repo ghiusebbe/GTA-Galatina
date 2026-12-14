@@ -41,6 +41,8 @@ namespace Salento.World
         public float height;
         public string kind;
         public string name;
+        /// <summary>Solo chiese: verso della facciata, gradi come heading (360 = sud); 0 = lo sceglie il gioco.</summary>
+        public float facciata;
         public List<float> points = new List<float>();
     }
 
@@ -267,14 +269,8 @@ namespace Salento.World
                 bool isIndustrial = b.kind == "industrial" || b.kind == "warehouse";
                 float distNorm = (c2 - center2).magnitude / radius;
                 float h;
-                if (b.height > 0) h = b.height;
-                else if (isChurch)
-                {
-                    // altezze realistiche: la basilica principale (~24 m navata), cattedrale/duomo 18 m,
-                    // chiesa normale 15 m, cappella 9 m
-                    h = b.kind == "basilica" || b.kind == "cathedral" ? 24f
-                        : b.kind == "chapel" ? 9f : 15f;
-                }
+                if (isChurch) h = AltezzaChiesa(poly2, b.height);
+                else if (b.height > 0) h = b.height;
                 else if (b.levels > 0) h = b.levels * 3.5f;
                 else
                 {
@@ -321,7 +317,7 @@ namespace Salento.World
                         // cornicione in pietra leccese su tutte le chiese
                         ExtrudeCornice(props.Get(mats.PietraLeccese), pts, h - 0.18f, 0.28f, 0.24f);
                         // facciata vera verso la via, sagrato coi gradini e campanile (Tools/modelli/chiese_piazze.py)
-                        if (h >= 5f) ChiesaDelPaese(buildings, mats, pts, poly2, h, b.kind, carreggiate, plazaAreas, Vicini(data, center, shift, poly2), rng);
+                        if (h >= 5f) ChiesaDelPaese(buildings, mats, pts, poly2, h, b.kind, b.facciata, carreggiate, plazaAreas, Vicini(data, center, shift, poly2), rng);
                     }
                     else
                     {
@@ -1059,22 +1055,42 @@ namespace Salento.World
         }
 
         /// <summary>
+        /// Altezza di una chiesa: il DBT a volte dà la quota del campanile (Maglie: 48 m) o quella della strada (2-3 m,
+        /// e la chiesa restava una scatola bassa). Se il numero non torna con la pianta, si usa quello tipico.
+        /// </summary>
+        static float AltezzaChiesa(List<Vector2> poly, float h)
+        {
+            float tipica = Mathf.Min(18f, 4f + 0.5f * Mathf.Sqrt(Mathf.Abs(PolygonUtil.SignedArea(poly))));
+            return (h >= 5f && h >= 0.4f * tipica && h <= 1.4f * tipica) || (h > 0f && h < 5f && tipica < 6f) ? h : tipica;
+        }
+
+        /// <summary>Lati della sagoma in senso antiorario; quelli quasi in fila (meno di 10 gradi) diventano uno solo.</summary>
+        static List<(Vector2 a, Vector2 b)> LatiChiesa(List<Vector2> poly)
+        {
+            var p = new List<Vector2>(poly);
+            if (p.Count > 3 && (p[0] - p[p.Count - 1]).sqrMagnitude < 0.01f) p.RemoveAt(p.Count - 1);
+            if (PolygonUtil.SignedArea(p) < 0) p.Reverse();
+            var buoni = new List<Vector2>(p.Count);
+            for (int i = 0; i < p.Count; i++)
+                if (Vector2.Angle(p[i] - p[(i + p.Count - 1) % p.Count], p[(i + 1) % p.Count] - p[i]) >= 10f) buoni.Add(p[i]);
+            if (buoni.Count < 3) buoni = p;
+            var lati = new List<(Vector2 a, Vector2 b)>(buoni.Count);
+            for (int i = 0; i < buoni.Count; i++) lati.Add((buoni[i], buoni[(i + 1) % buoni.Count]));
+            return lati;
+        }
+
+        /// <summary>
         /// Chiesa senza modello proprio: facciata (barocca a due ordini, a capanna col rosone, intonacata con la vela,
-        /// cappella) sul lato che guarda la via o la piazza più vicina, scalata sulla larghezza e l'altezza vere;
+        /// cappella) sul lato corto che guarda la via o la piazza (o dove dice `verso`), scalata sulla larghezza e l'altezza vere;
         /// davanti il sagrato a chianche con i gradini e i paracarri, se c'è spazio prima della carreggiata;
         /// nelle chiese alte un campanile sull'angolo.
         /// </summary>
         static void ChiesaDelPaese(MeshBatcher buildings, SalentoMaterials mats, List<Vector3> pts, List<Vector2> poly,
-            float h, string kind, Carreggiate carreggiate, List<(string name, List<Vector3> pts)> piazze,
+            float h, string kind, float verso, Carreggiate carreggiate, List<(string name, List<Vector3> pts)> piazze,
             List<(Vector2 min, Vector2 max, List<Vector2> poly)> altri, System.Random rng)
         {
             var lib = Lib(mats);
             if (!lib.Has("chiesa_semplice")) return;
-            int n = poly.Count;
-            if (n > 3 && (poly[0] - poly[n - 1]).sqrMagnitude < 0.01f) n--;
-            if (n < 3) return;
-            bool ccw = PolygonUtil.SignedArea(poly) > 0;
-
             bool Libero(Vector2 q)
             {
                 foreach (var o in altri)
@@ -1092,29 +1108,52 @@ namespace Salento.World
                 return false;
             }
 
-            // lato della facciata: il più vicino a una carreggiata o a una piazza (a parità, il più corto)
-            int best = -1; float bestScore = float.MaxValue, bestD = 0f;
-            for (int i = 0; i < n; i++)
+            // Lato della facciata (stesso criterio di Tools/controlla_aerea.py): un lato corto, in prima fila, vicino a una
+            // via o a una piazza. Con `verso` nei dati decide quello: il lato più avanti che guarda da quella parte.
+            var lati = LatiChiesa(poly);
+            if (lati.Count < 3) return;
+            var misure = new List<(float len, Vector2 fuori, float largo, float fondo, float arretra)>(lati.Count);
+            float stretto = float.MaxValue;
+            foreach (var (a, b) in lati)
             {
-                Vector2 a = poly[i], b = poly[(i + 1) % n];
-                if (!ccw) { var t = a; a = b; b = t; }
                 float len = Vector2.Distance(a, b);
-                if (len < 3.5f) continue;
-                Vector2 d = (b - a) / len, fuori = new Vector2(d.y, -d.x), m = (a + b) * 0.5f;
+                Vector2 d = (b - a) / len, fuori = new Vector2(d.y, -d.x);
+                float d0 = float.MaxValue, d1 = float.MinValue, f0 = float.MaxValue, f1 = float.MinValue;
+                foreach (var q in poly)
+                {
+                    float qd = Vector2.Dot(q, d), qf = Vector2.Dot(q, fuori);
+                    d0 = Mathf.Min(d0, qd); d1 = Mathf.Max(d1, qd); f0 = Mathf.Min(f0, qf); f1 = Mathf.Max(f1, qf);
+                }
+                misure.Add((len, fuori, d1 - d0, f1 - f0, f1 - Vector2.Dot(a, fuori)));
+                stretto = Mathf.Min(stretto, Mathf.Min(d1 - d0, f1 - f0));
+            }
+            int best = -1; float bestScore = float.MaxValue, bestD = 0f;
+            for (int i = 0; i < lati.Count; i++)
+            {
+                var mi = misure[i];
+                if (mi.len < (verso > 0f ? 3.5f : Mathf.Max(3.5f, Mathf.Min(8f, 0.45f * stretto)))) continue;
+                Vector2 m = (lati[i].a + lati[i].b) * 0.5f;
                 float D = 16f;
                 for (float t = 0.5f; t < 16f; t += 0.5f)
                 {
-                    Vector2 q = m + fuori * t;
-                    if (!Libero(q)) { D = 99f; break; }
+                    Vector2 q = m + mi.fuori * t;
+                    if (!Libero(q)) { D = 60f; break; }
                     if (carreggiate.Copre(new Vector3(q.x, 0f, q.y), -1)) { D = t; break; }
                     if (InPiazza(q)) { D = t + 5f; break; }
                 }
-                float score = D + len * 0.25f;
+                float score;
+                if (verso > 0f)
+                {
+                    float g = (verso + 180f) * Mathf.Deg2Rad, accordo = mi.fuori.x * Mathf.Sin(g) + mi.fuori.y * Mathf.Cos(g);
+                    if (accordo < 0.8f) continue;
+                    score = mi.arretra - mi.len * 0.3f - accordo * 10f;
+                    if (D > 50f) D = 0f;   // si sa che è lì: niente sagrato, ma la facciata sì
+                }
+                else score = D + mi.arretra * 0.7f + (mi.largo > mi.fondo * 1.25f ? 10f : 0f);
                 if (score < bestScore) { bestScore = score; best = i; bestD = D; }
             }
             if (best < 0 || bestD > 50f) return;
-            Vector2 A = poly[best], B = poly[(best + 1) % n];
-            if (!ccw) { var t = A; A = B; B = t; }
+            var (A, B) = lati[best];
             float L = Vector2.Distance(A, B);
             Vector2 dir2 = (B - A) / L, out2 = new Vector2(dir2.y, -dir2.x);
             Vector3 dir = new Vector3(dir2.x, 0f, dir2.y), outV = new Vector3(out2.x, 0f, out2.y);
@@ -1141,20 +1180,18 @@ namespace Salento.World
             string nome; float W0, H0;
             double r = rng.NextDouble();
             if (kind == "chapel" || L < 6.5f || h < 8f) { nome = "chiesa_cappella"; W0 = 6f; H0 = 7f; }
-            else if (L >= 9.5f && h >= 12f && r < 0.55) { nome = "chiesa_barocca"; W0 = 12f; H0 = 14f; }
+            else if (L >= 9.5f && h >= 12f && (r < 0.55 || L > 12.5f)) { nome = "chiesa_barocca"; W0 = 12f; H0 = 14f; }
             else if (L >= 8f && r < 0.75) { nome = "chiesa_capanna"; W0 = 10f; H0 = 10f; }
             else { nome = "chiesa_semplice"; W0 = 8f; H0 = 9f; }
-            // su un fronte molto largo la facciata resta in proporzione al centro (ai lati il muro delle navate)
+            // su un fronte molto largo la facciata resta in proporzione al centro; ai lati il muro delle navate, finito come i fianchi
             float sx = Mathf.Min(L / W0, 1.35f), sy = Mathf.Clamp((h - quota) / H0, sx * 0.8f, sx * 1.3f);
             lib.AddInstanced(nome, mid + Vector3.up * quota + outV * 0.02f, yaw, new Vector3(sx, sy, Mathf.Min(sx, 1.3f)), 600f, true);
 
-            for (int i = 0; i < n; i++)
-            {
-                if (i == best) continue;
-                Vector2 a = poly[i], b = poly[(i + 1) % n];
-                if (!ccw) { var t = a; a = b; b = t; }
-                FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, a, b, h, Libero);
-            }
+            for (int i = 0; i < lati.Count; i++)
+                if (i != best) FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, lati[i].a, lati[i].b, h, Libero);
+            Vector2 meta = dir2 * (W0 * sx * 0.5f), centro = (A + B) * 0.5f;
+            FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, A, centro - meta, h, Libero);
+            FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, centro + meta, B, h, Libero);
 
             // campanile sull'angolo, un po' dietro la facciata (quella a vela ce l'ha già)
             if (h >= 11f && nome != "chiesa_cappella" && nome != "chiesa_semplice")

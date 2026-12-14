@@ -91,6 +91,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 ## 6. Mondo: cose lasciate a metà
 
+- [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
 - [ ] **Muretti dei campi**: ora sono dipinti sul terreno, da vicino sono piatti
 - [ ] **Campi a scacchiera**: griglia regolare da 160 m, dall'alto si nota
 - [ ] **Castro**: blocco di tufo dietro al castello
