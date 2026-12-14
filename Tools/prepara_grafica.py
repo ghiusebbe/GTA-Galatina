@@ -15,13 +15,14 @@ Uso:
       logo su sfondo verde: toglie il verde, ritaglia sul bordo e riduce a <pixel> sul lato lungo (es. 256).
   python3 Tools/prepara_grafica.py <immagine> <uscita.jpg> --cartellone
       manifesto 16:9: ritaglia al centro a 2:1 e riduce a 1536x768, la misura dei cartelloni.
+  Aggiungi --forte quando nel disegno non ci sono scritte verdi: toglie anche il verde chiaro rimasto chiuso nelle forme.
 """
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 
-def togli_verde(im):
+def togli_verde(im, chiuso=190):
     """Toglie lo sfondo verde: quello collegato al bordo e quello pieno chiuso nelle forme; le scritte verdi restano."""
     a = np.asarray(im.convert("RGB")).astype(np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -35,7 +36,7 @@ def togli_verde(im):
             ImageDraw.floodfill(piena, (x, y), 128)
     # verde collegato al bordo, più il verde "da chroma" (quasi #00FF00) chiuso dentro lettere e ricci:
     # le scritte verdi vere arrivano al massimo a ~150 di differenza, il verde pieno a ~250
-    sfondo = (np.asarray(piena) == 128) | (verde > 190)
+    sfondo = (np.asarray(piena) == 128) | (verde > chiuso)
     bordo = np.asarray(Image.fromarray((sfondo * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
     alpha = np.where(bordo, np.clip(1.0 - (verde - 40.0) / 90.0, 0, 1), 1.0)
     alpha[sfondo] = 0
@@ -69,10 +70,13 @@ def pannello(img):
 
 
 def main():
-    src, dst, modo = sys.argv[1], sys.argv[2], sys.argv[3]
-    val = float(sys.argv[4]) if len(sys.argv) > 4 else 0
+    forte = "--forte" in sys.argv          # niente scritte verdi nel disegno: via anche il verde chiaro chiuso nelle forme
+    args = [a for a in sys.argv if a != "--forte"]
+    src, dst, modo = args[1], args[2], args[3]
+    val = float(args[4]) if len(args) > 4 else 0
+    togli = (lambda im: togli_verde(im, 70)) if forte else togli_verde
     if modo == "--insegna":
-        img = togli_verde(Image.open(src))
+        img = togli(Image.open(src))
         W, H = 1024, 320                               # 3,2 m x 1 m: il riquadro dell'insegna nel gioco
         w = round(W * val / 3.2)
         h = round(img.height * w / img.width)
@@ -83,11 +87,11 @@ def main():
         tela.paste(img, ((W - w) // 2, (H - h) // 2), img)
         img = tela
     elif modo == "--bandiera":
-        img = pannello(togli_verde(Image.open(src)))
+        img = pannello(togli(Image.open(src)))
         w = round(val * 400)                           # 400 px = 1 m, come BandieraPxPerMetro nel gioco
         img = img.resize((w, round(img.height * w / img.width)), Image.LANCZOS)
     elif modo == "--logo":
-        img = togli_verde(Image.open(src))
+        img = togli(Image.open(src))
         img.thumbnail((int(val), int(val)), Image.LANCZOS)
     elif modo == "--cartellone":
         img = Image.open(src).convert("RGB")
