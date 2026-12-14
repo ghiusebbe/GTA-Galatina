@@ -127,7 +127,7 @@ def immagine_src(mat):
 def colore_src(mat):
     for n in (mat.node_tree.nodes if mat and mat.use_nodes else []):
         if n.type == "BSDF_PRINCIPLED":
-            return tuple(n.inputs["Base Color"].default_value[:3])
+            return tuple(c ** (1 / 2.2) for c in n.inputs["Base Color"].default_value[:3])   # sRGB, come COLORI
     return (0.8, 0.8, 0.8)
 
 
@@ -613,7 +613,18 @@ def costruisci(voce):
     return finali
 
 
+def esponente_colori(e):
+    """Colori piatti dei materiali elevati a 'e'. Unity (spazio Gamma) legge i numeri dell'FBX così come sono: nel file
+    vanno in sRGB, se no in gioco escono scuri (il blu dei carabinieri diventava nero)."""
+    for m in bpy.data.materials:
+        for n in (m.node_tree.nodes if m.use_nodes else []):
+            if n.type == "BSDF_PRINCIPLED" and not n.inputs["Base Color"].is_linked:
+                c = n.inputs["Base Color"].default_value
+                n.inputs["Base Color"].default_value = (*(x ** e for x in c[:3]), 1.0)
+
+
 def esporta(nome, objs):
+    esponente_colori(1 / 2.2)
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)
@@ -651,6 +662,7 @@ def anteprima(ids, out):
             perno.location = (n * passo, 0, 0)
             perno.rotation_euler = (0, 0, rot)
             n += 1
+    esponente_colori(2.2)
     bpy.ops.mesh.primitive_plane_add(size=400, location=((n - 1) * passo / 2, 0, 0))
     terra = bpy.context.object
     tm = bpy.data.materials.new("asfalto")
