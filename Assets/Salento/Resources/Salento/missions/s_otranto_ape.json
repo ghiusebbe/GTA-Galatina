@@ -1,0 +1,233 @@
+{
+  "id": "s_otranto_ape",
+  "chapter": 0,
+  "title": "L'Apetta di Mesciu Ronzu",
+  "dialectTitle": "L'Apetta de Mesciu Ronzu",
+  "giver": "Mesciu Ronzu",
+  "startPoi": "otranto_porto",
+  "startOffset": {
+    "x": -2,
+    "y": -18
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "summary": "A un pescatore di Otranto hanno rubato l'Apetta con il pescato della notte. Ritrovala a Punta Palascia e riportala al porto prima che il ghiaccio si sciolga.",
+  "cast": [
+    {
+      "name": "Mesciu Ronzu",
+      "tag": "ronzu"
+    },
+    {
+      "name": "Ladro dell'Apetta",
+      "tag": "ladri"
+    }
+  ],
+  "steps": [
+    {
+      "type": "spawnPeds",
+      "tag": "ronzu",
+      "poi": "otranto_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -15
+      },
+      "heading": 200,
+      "model": 32
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ronzu",
+          "text": "Vagnone! M'ànu rrubbatu l'Apetta. Cu tuttu lu pisce de stanotte susu.",
+          "it": "Ragazzo! Mi hanno rubato l'Apetta. Con tutto il pesce di stanotte sopra.",
+          "mood": "disperato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "A li piscaturi li rrùbbanu la barca, no l'Ape.",
+          "it": "Ai pescatori rubano la barca, non l'Ape."
+        },
+        {
+          "speaker": "Mesciu Ronzu",
+          "text": "La barca nu la òlenu: cu quiddhra ànu fatiare. L'Apetta camina sula.",
+          "it": "La barca non la vogliono: con quella devono lavorare. L'Apetta cammina da sola.",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Mesciu Ronzu",
+          "text": "Doi carusi. L'ànu vista ca scìa versu la Palascia.",
+          "it": "Due ragazzi. L'hanno vista che andava verso la Palascia."
+        },
+        {
+          "speaker": "Mesciu Ronzu",
+          "text": "Lu pisce sta intra lu chietru. Ci squaja, aggiu persu la sciurnata. Pija la Vespa de fìjuma e mena!",
+          "it": "Il pesce sta nel ghiaccio. Se si scioglie, ho perso la giornata. Prendi la Vespa di mio figlio e sbrigati!"
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "vespa_ronzu",
+      "poi": "otranto_porto",
+      "model": 462,
+      "offset": {
+        "x": -6,
+        "y": -21
+      },
+      "heading": 180
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi Punta Palascia (se vuoi, con la Vespetta di Mesciu Ronzu)",
+      "poi": "punta_palascia",
+      "radius": 30,
+      "offset": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "ape_ronzu",
+      "poi": "punta_palascia",
+      "model": 600,
+      "offset": {
+        "x": -8,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ladri",
+      "poi": "punta_palascia",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -5,
+        "y": 2
+      },
+      "heading": 180,
+      "models": [
+        21,
+        28
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Quell'Ape ha un padrone. E il padrone ha un remo.",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "ladri",
+              "act": "guarda",
+              "target": "Uccio"
+            }
+          ]
+        },
+        {
+          "speaker": "Ladro dell'Apetta",
+          "text": "Stìa cu le chiavi susu. Ci la trova, se la tene.",
+          "it": "Stava con le chiavi attaccate. Chi la trova, se la tiene."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Allora mo' truvati puru le mazzate.",
+          "it": "Allora adesso trovate pure le botte.",
+          "mood": "arrabbiato"
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "ladri"
+    },
+    {
+      "type": "killAll",
+      "tag": "ladri",
+      "text": "Dai una lezione ai due ladri dell'Apetta"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "ape_ronzu",
+      "text": "Sali sull'Apetta di Mesciu Ronzu"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ronzu (al telefono)",
+          "text": "L'ài truvata? Mena, ca lu chietru sta spiccia!",
+          "it": "L'hai trovata? Sbrigati, che il ghiaccio sta finendo!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Dieci anni a Torino per finire a fare l'ambulanza delle orate."
+        }
+      ]
+    },
+    {
+      "type": "timer",
+      "seconds": 190
+    },
+    {
+      "type": "deliver",
+      "text": "Riporta l'Apetta al porto di Otranto prima che il ghiaccio si sciolga",
+      "poi": "otranto_porto",
+      "radius": 8,
+      "offset": {
+        "x": -4,
+        "y": -19
+      },
+      "vehicleTag": "ape_ronzu"
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ronzu",
+          "text": "Lu chietru c'è ncora. Bravu, vagnone.",
+          "it": "Il ghiaccio c'è ancora. Bravo, ragazzo.",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "N'addhra fiata le chiavi nu le lassare susu.",
+          "it": "Un'altra volta le chiavi non lasciarle attaccate."
+        },
+        {
+          "speaker": "Mesciu Ronzu",
+          "text": "Trent'anni ca le lassu susu. Ci la ole n'Apetta ca sape de pisce?",
+          "it": "Trent'anni che le lascio attaccate. Chi la vuole un'Apetta che sa di pesce?",
+          "mood": "boh"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Doi carusi de la Palascia. E mo' sàpenu de pisce puru iddhri.",
+          "it": "Due ragazzi della Palascia. E adesso sanno di pesce pure loro."
+        },
+        {
+          "speaker": "Mesciu Ronzu",
+          "text": "Pija sti sordi. E crai passa, ca te fazzu lu pisce frittu.",
+          "it": "Prendi questi soldi. E domani passa, che ti faccio il pesce fritto."
+        }
+      ]
+    }
+  ],
+  "reward": 250,
+  "outro": "L'Apetta è tornata al porto e il pesce al mercato. Da oggi, a Otranto, le chiavi si tolgono.",
+  "repeatable": false
+}

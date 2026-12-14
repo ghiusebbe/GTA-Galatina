@@ -5,11 +5,11 @@
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
 - **Parte 1:** missioni principali (capitoli 1–6, 20 missioni — 446 battute)
-- **Parte 2:** missioni secondarie (312 battute)
+- **Parte 2:** missioni secondarie (327 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **1004 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1019 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -27,7 +27,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | Voce | Battute nelle missioni | Zona / Registro | Come recitarla |
 |---|---:|---|---|
-| **Uccio** | 279 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
+| **Uccio** | 285 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
 | **Ninetta** | 83 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
 | **Mesciu Ninu** | 63 | Gallipoli | Poche parole, pause, umorismo asciutto e amaro |
 | **Zio Cosimo** | 52 | Galatina | Caldo, minimizza, svia sul cibo |
@@ -49,7 +49,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | **Il corriere** | 2 | Gallipoli / Nardò | Spaccone, sgasa e sfotte |
 | **Radio Grecìa** | 2 | Italiano (speaker) | Tono da notiziario |
 | **Lo sposo** | 1 | Italiano | Disperato, ignorato |
-| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | 99 | Ognuno col dialetto del suo paese | Vedi colonna zona |
+| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | 108 | Ognuno col dialetto del suo paese | Vedi colonna zona |
 
 ---
 
@@ -658,7 +658,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 ---
 
-## PARTE 2 — Missioni secondarie (36 missioni)
+## PARTE 2 — Missioni secondarie (37 missioni)
 
 #### `s_copertino_pellegrini` — *Il santo che volava* (*Lu santu ca vulava*)
 
@@ -1057,6 +1057,26 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `s_otranto_alba_07_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Il silenzio. A Torino era una rarità. Lì pure i piccioni suonano il clacson. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `s_otranto_alba_08_fotografa` | Fotografa | — | Eccolo... il primo sole d'Italia. E noi siamo i primi a vederlo. | — | Sussurrato, incantata |
 | `s_otranto_alba_09_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Bello. ...Se lo racconto alla nonna, mi chiede perché non ero a letto. E con chi. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+
+#### `s_otranto_ape` — *L'Apetta di Mesciu Ronzu* (*L'Apetta de Mesciu Ronzu*)
+
+| ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
+|---|---|---|---|---|---|
+| `s_otranto_ape_01_mesciu_ronzu` | Mesciu Ronzu | Otranto (meridionale) | Vagnone! M'ànu rrubbatu l'Apetta. Cu tuttu lu pisce de stanotte susu. | Ragazzo! Mi hanno rubato l'Apetta. Con tutto il pesce di stanotte sopra. | — |
+| `s_otranto_ape_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | A li piscaturi li rrùbbanu la barca, no l'Ape. | Ai pescatori rubano la barca, non l'Ape. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_otranto_ape_03_mesciu_ronzu` | Mesciu Ronzu | Otranto (meridionale) | La barca nu la òlenu: cu quiddhra ànu fatiare. L'Apetta camina sula. | La barca non la vogliono: con quella devono lavorare. L'Apetta cammina da sola. | — |
+| `s_otranto_ape_04_mesciu_ronzu` | Mesciu Ronzu | Otranto (meridionale) | Doi carusi. L'ànu vista ca scìa versu la Palascia. | Due ragazzi. L'hanno vista che andava verso la Palascia. | — |
+| `s_otranto_ape_05_mesciu_ronzu` | Mesciu Ronzu | Otranto (meridionale) | Lu pisce sta intra lu chietru. Ci squaja, aggiu persu la sciurnata. Pija la Vespa de fìjuma e mena! | Il pesce sta nel ghiaccio. Se si scioglie, ho perso la giornata. Prendi la Vespa di mio figlio e sbrigati! | — |
+| `s_otranto_ape_06_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Quell'Ape ha un padrone. E il padrone ha un remo. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_otranto_ape_07_ladro_dellapetta` | Ladro dell'Apetta | Otranto (meridionale) | Stìa cu le chiavi susu. Ci la trova, se la tene. | Stava con le chiavi attaccate. Chi la trova, se la tiene. | — |
+| `s_otranto_ape_08_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Allora mo' truvati puru le mazzate. | Allora adesso trovate pure le botte. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_otranto_ape_09_mesciu_ronzu` | Mesciu Ronzu (al telefono) | Otranto (meridionale) | L'ài truvata? Mena, ca lu chietru sta spiccia! | L'hai trovata? Sbrigati, che il ghiaccio sta finendo! | Al telefono. — |
+| `s_otranto_ape_10_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Dieci anni a Torino per finire a fare l'ambulanza delle orate. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_otranto_ape_11_mesciu_ronzu` | Mesciu Ronzu | Otranto (meridionale) | Lu chietru c'è ncora. Bravu, vagnone. | Il ghiaccio c'è ancora. Bravo, ragazzo. | — |
+| `s_otranto_ape_12_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | N'addhra fiata le chiavi nu le lassare susu. | Un'altra volta le chiavi non lasciarle attaccate. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_otranto_ape_13_mesciu_ronzu` | Mesciu Ronzu | Otranto (meridionale) | Trent'anni ca le lassu susu. Ci la ole n'Apetta ca sape de pisce? | Trent'anni che le lascio attaccate. Chi la vuole un'Apetta che sa di pesce? | — |
+| `s_otranto_ape_14_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Doi carusi de la Palascia. E mo' sàpenu de pisce puru iddhri. | Due ragazzi della Palascia. E adesso sanno di pesce pure loro. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `s_otranto_ape_15_mesciu_ronzu` | Mesciu Ronzu | Otranto (meridionale) | Pija sti sordi. E crai passa, ca te fazzu lu pisce frittu. | Prendi questi soldi. E domani passa, che ti faccio il pesce fritto. | — |
 
 #### `s_portocesareo_ricci` — *Ricci di mare per Lecce* (*Li rizzi*)
 
