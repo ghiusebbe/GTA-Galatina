@@ -9,8 +9,12 @@ Modelli seguiti (disegni dei segnali italiani su Wikimedia Commons): preavviso d
 import json
 import math
 import os
+import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proiezione import Proiezione  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento")
@@ -174,7 +178,8 @@ def main():
     strade = json.load(open(os.path.join(RES, "strade.json"), encoding="utf-8"))["roads"]
     paesi = {t["id"]: t["name"] for t in mondo["towns"]}
     per_nome = {n: i for i, n in paesi.items()}
-    scala = mondo["mapScale"]
+    pro = Proiezione(mondo)
+    centri = {t["id"]: (t["lat"], t["lon"]) for t in mondo["towns"]}
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         if f.endswith(".png"):
@@ -201,6 +206,7 @@ def main():
         if r["kind"] != "superstrada":
             continue
         via = next(s for s in strade if s["id"] == r["id"] and not s.get("tipo"))
+        ponti = list(zip(via.get("ponti", [])[::2], via.get("ponti", [])[1::2]))
         via = list(zip(via["points"][::2], via["points"][1::2]))
         tot = sum(math.dist(a, b) for a, b in zip(via, via[1:]))
         sigla = r["name"].split()[0].lower().replace("ss", "ss ")
@@ -227,6 +233,11 @@ def main():
                     return a[0] + (b[0] - a[0]) * k + uz * quanto, a[1] + (b[1] - a[1]) * k - ux * quanto, ux, uz
                 s -= L
 
+        def posto(s, verso, passo, quanto=12.6):
+            """Come lato(), ma se lì passa un'altra strada o la superstrada è su un ponte ci si sposta di 'passo' metri alla volta."""
+            return next(q for q in ((lato(s + passo * k, verso, quanto), s + passo * k) for k in range(40))
+                        if not in_strada(*q[0]) and all(abs(q[1] - c) > mezza + 110 for c, mezza in ponti))[0]
+
         rampe = []
         for s in strade:
             if s["id"] == r["id"] and s.get("tipo") == "rampa":
@@ -236,6 +247,8 @@ def main():
                 ux, uz = lato(s0 if esce else s1, 1, 0)[2:]
                 verso = 1 if s1 > s0 else -1                            # le rampe sono disegnate nel verso di marcia
                 rampe.append((esce, verso, s0, s1, q, [per_nome[n] for n in s["nome"].split("|")]))
+        a_, b_ = centri[r["towns"][0]], centri[r["towns"][-1]]    # metri di gioco per ogni metro vero, su questa strada
+        scala = math.dist(pro.gioco(*a_), pro.gioco(*b_)) / math.dist(pro.metri(*a_), pro.metri(*b_))
         nodi = {}                                                # paese dello svincolo -> metri lungo la strada
         for esce, verso, s0, s1, q, ids in rampe:
             nodi.setdefault(ids[0], []).append((s0 + s1) / 2)
@@ -254,9 +267,9 @@ def main():
             if esce:
                 for d in (500, 300):
                     if 60 < s0 - verso * d < tot - 60:
-                        metti(f"preavviso_{t}_{d}", uscita(t, paesi[t], d), *lato(s0 - verso * d, verso, 12.6))
+                        metti(f"preavviso_{t}_{d}", uscita(t, paesi[t], d), *posto(s0 - verso * d, verso, -verso * 10))
                         break
-                metti(f"uscita_{t}", uscita(t, paesi[t], None), *lato(s0 - verso * 12, verso, 12.6))
+                metti(f"uscita_{t}", uscita(t, paesi[t], None), *posto(s0 - verso * 12, verso, -verso * 10))
             else:
                 m = mete(s1, verso)
                 (ax, az), (bx, bz) = q[0], q[1]
@@ -265,14 +278,12 @@ def main():
                 metti(f"ingresso_{r['id']}_{t}_{'a' if verso > 0 else 'b'}", ingresso(sigla, m[-1][0], m[0][0] if len(m) > 1 else ""),
                       ax + ux * 16 + uz * 6.2, az + uz * 16 - ux * 6.2, ux, uz, 1.5)
                 if 60 < s1 + verso * 140 < tot - 60:
-                    metti(f"conferma_{r['id']}_{t}_{'a' if verso > 0 else 'b'}", conferma(sigla, m), *lato(s1 + verso * 140, verso, 12.6))
+                    metti(f"conferma_{r['id']}_{t}_{'a' if verso > 0 else 'b'}", conferma(sigla, m), *posto(s1 + verso * 140, verso, verso * 10))
         for verso, s in ((1, 25), (-1, tot - 25)):               # ai due capi: si entra e, dall'altra parte, finisce
             for nome, v in (("inizio", verso), ("fine", -verso)):
-                # se lì passa un'altra strada, un po' più dentro
-                posto = next(q for q in (lato(s + verso * k, v, 10.9) for k in range(0, 200, 10)) if not in_strada(*q))
-                metti(nome, capo(nome == "fine"), *posto)
+                metti(nome, capo(nome == "fine"), *posto(s, v, verso * 10, 10.9))
             m = mete(s, verso)
-            metti(f"conferma_{r['id']}_{'a' if verso > 0 else 'b'}", conferma(sigla, m), *lato(s + verso * 120, verso, 12.6))
+            metti(f"conferma_{r['id']}_{'a' if verso > 0 else 'b'}", conferma(sigla, m), *posto(s + verso * 120, verso, verso * 10))
 
     for c in messi:                                              # nessun cartello in mezzo a una strada
         assert not any(distanza((c["x"] + c["dz"] * c["w"] * k, c["z"] - c["dx"] * c["w"] * k), a, b) < mezza

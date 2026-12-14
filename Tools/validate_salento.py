@@ -14,6 +14,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proiezione import Proiezione  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento")
 RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources")
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
@@ -51,22 +54,29 @@ def main():
     if dup:
         errors.append(f"id usati sia per città che per POI: {dup}")
 
+    segni = {s["k"] for s in json.load(open(os.path.join(RES_ROOT, "Salento", "segnali.json"), encoding="utf-8"))["segni"]} | {"paese", "strisce"}
     for t in world["towns"]:
+        f = os.path.join(RES_ROOT, "Salento", "towns", t["id"] + ".json")
+        dati = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+        for s in dati.get("segnali", []):
+            if s["k"] not in segni or len(s["p"]) % 5:
+                errors.append(f"towns/{t['id']}.json: segnale sbagliato '{s['k']}' (rilancia genera_segnali.py e viabilita.py)")
+        if len(dati.get("svolte", [])) % 6 or any(w.get("senso", 0) not in (-1, 0, 1) for w in dati.get("ways", [])):
+            errors.append(f"towns/{t['id']}.json: svolte o sensi unici sbagliati (rilancia Tools/viabilita.py)")
+        for s in dati.get("semafori", []):
+            b = s["bracci"]
+            if not b or len(b) % 6 or any(abs(b[i + 2] ** 2 + b[i + 3] ** 2 - 1) > 0.05 or b[i + 5] not in (0, 1) for i in range(0, len(b) - 5, 6)):
+                errors.append(f"towns/{t['id']}.json: semaforo sbagliato a {s['x']}, {s['y']} (rilancia Tools/viabilita.py)")
         # nei paesi di mare vale la costa vera della maschera: il centro può stare sul porto (Leuca)
         if not t.get("coastal") and not point_in_poly(coast, t["lon"], t["lat"]):
             errors.append(f"città '{t['id']}' fuori dalla costa")
 
     # città troppo vicine (alla scala della mappa gli abitati si sovrapporrebbero)
-    scale = world.get("mapScale", 0.25)
-    lat0 = world["origin"]["lat"]
-    def meters(a, b):
-        dx = (b["lon"] - a["lon"]) * 111320 * math.cos(math.radians(lat0))
-        dy = (b["lat"] - a["lat"]) * 110574
-        return math.hypot(dx, dy)
+    pro = Proiezione(world)
     tl = world["towns"]
     for i in range(len(tl)):
         for j in range(i + 1, len(tl)):
-            d = meters(tl[i], tl[j]) * scale
+            d = math.dist(pro.gioco(tl[i]["lat"], tl[i]["lon"]), pro.gioco(tl[j]["lat"], tl[j]["lon"]))
             if d < tl[i]["radius"] + tl[j]["radius"]:
                 warnings.append(f"'{tl[i]['id']}' e '{tl[j]['id']}' si sovrappongono ({d:.0f} m < {tl[i]['radius'] + tl[j]['radius']} m)")
 

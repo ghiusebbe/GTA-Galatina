@@ -21,6 +21,7 @@ namespace Salento.World
 
             foreach (var entry in world.Roads2D)
             {
+                if (entry.road.kind == "ferrovia") continue;
                 var line = entry.line;
                 float next = spacing * 0.5f; // distanza dal prossimo cartellone, misurata lungo la strada
                 for (int i = 0; i < line.Count - 1; i++)

@@ -35,6 +35,9 @@ import urllib.request
 import numpy as np
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proiezione import Proiezione  # noqa: E402
+
 Image.MAX_IMAGE_PIXELS = None
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -160,11 +163,11 @@ def distanza(dentro, passo, massimo):
 
 def main():
     mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
-    lat0, lon0, scala = mondo["origin"]["lat"], mondo["origin"]["lon"], mondo["mapScale"]
+    lat0 = mondo["origin"]["lat"]
     cos0 = math.cos(math.radians(lat0))
 
-    def gioco(lat, lon):
-        return (lon - lon0) * M_LON * cos0 * scala, (lat - lat0) * M_LAT * scala
+    pro = Proiezione(mondo)
+    gioco = pro.gioco
 
     costa = [gioco(p["lat"], p["lon"]) for p in mondo["coastline"]]
     xs, zs = [p[0] for p in costa], [p[1] for p in costa]
@@ -199,7 +202,7 @@ def main():
     def quota(d, lat, lon):
         return campiona(d, (lat_alto - lat) * 3600.0, (lon - lon_sx) * 3600.0)
 
-    h = quota(dem_mappa, lat0 + Z / scala / M_LAT, lon0 + X / scala / (M_LON * cos0))
+    h = quota(dem_mappa, *pro.vero(X, Z))
     somma, pesi = np.zeros_like(h), np.zeros_like(h)
     resto = np.ones_like(h)
     for p in paesi:
@@ -280,10 +283,10 @@ def main():
     for poi in mondo["pois"]:
         if poi.get("landmark") == "porto":
             continue
-        if poi["id"] in modelli or poi.get("landmark") in LUOGHI_IN_PIANO:
+        if poi.get("modello", poi["id"]) in modelli or poi.get("landmark") in LUOGHI_IN_PIANO:
             x, z = luogo(poi)
             # i modelli 3D sono rigidi e larghi (una chiesa è lunga 60 m): spiazzo più grande
-            if poi["id"] in modelli:
+            if poi.get("modello", poi["id"]) in modelli:
                 r = max(float(poi.get("clearRadius") or 0), 35.0) + 15.0
             else:
                 r = max(float(poi.get("clearRadius") or 0), 20.0) + 12.0

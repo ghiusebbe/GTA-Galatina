@@ -690,6 +690,7 @@ namespace Salento.Missions
                             SalentoActivities.ActivityType.Food => "Cibo, Caffè in ghiaccio & Tavolo di Briscola",
                             SalentoActivities.ActivityType.Weapons => "Ferramenta / Armi & Giubbotto",
                             SalentoActivities.ActivityType.Bounty => "Bacheca Taglie del Maresciallo Greco",
+                            SalentoActivities.ActivityType.Train => "In treno da un paese all'altro, pagando il biglietto",
                             _ => "Officina, Noleggio & Tuning Veicoli"
                         };
                         GUILayout.Label($"  • <b>[{spot.mapLetter}] {spot.title}</b> ({spot.town}) — <color=#cccccc>{kind}</color>", m_small);

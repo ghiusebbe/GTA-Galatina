@@ -207,6 +207,9 @@ namespace Salento.World
         public Material UlivoSecco => Get("ulivo_secco", C(150, 140, 120)); // ulivi colpiti dalla Xylella
         public Material Pino => Get("pino", C(55, 90, 50));
         public Material Ferro => Get("ferro", C(70, 70, 75), 0.5f);
+        public Material Zincato => Get("zincato", C(150, 154, 156), 0.3f);   // pali e retro dei cartelli stradali
+        public Material Segnali => Get("segnali", Color.white, 0.1f, LoadTex("segnali"));
+        public Material SegnaliTerra => Get("segnali_terra", Color.white, 0.1f, LoadTex("segnali_terra"), 1f, true);
         public Material Legno => Get("legno", C(130, 95, 60));
         public Material Faro => Get("faro_bianco", C(245, 245, 245), 0.4f);
         public Material Vetro => Get("vetro", C(200, 230, 255), 0.95f, null, 0.6f);

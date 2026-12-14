@@ -54,6 +54,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
+- [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
+  - Fatto il 14/12/2026 (`Ferrovia.cs`, tracciato in `genera_minimappa.py`, dati in `Tools/sorgenti/ferrovia.json`): 16 stazioni, 76 km di binario, curve da 110 m di raggio in su. Dieci paesi allargati per farci stare la ferrovia vera. Dove una strada incrocia i binari si fa come nella realtà (OpenStreetMap): 30 passaggi a livello, 9 sottopassi, 8 cavalcavia. Provato in gioco il viaggio Galatina–Casarano, le stazioni di Galatina, Soleto, Melpignano e Casarano, e un campione di incroci.
+  - Lo stesso giorno i paesi attorno a Galatina sono stati distanziati (`mapPush` in `world.json`): Galatina–Soleto da 130 a 830 m di campagna. I cronometri di 20 missioni sono stati allungati in proporzione.
+  - Manca: comprare il biglietto col pad, guardare le altre 12 stazioni, guidare sui passaggi a livello, treni che si muovono, rigiocare le missioni a tempo.
 - [ ] **Economia**: i soldi comprano cose desiderabili (auto, modifiche in officina, case nei paesi, vestiti)
   - Provata il 14/12/2026 l'officina alla GTA (`OfficinaModShop`): riparazione, 8 vernici, 4 cerchi, alettoni, minigonne, presa d'aria, 3 livelli di motore, assetto e rinforzo: tutte le voci si comprano e i conti tornano. La telecamera ora gira dal lato libero se ha un muro vicino. Manca: provarla guidando con le modifiche montate; l'insegna "Don Mimmo" si legge al contrario vista da un lato.
 - [ ] **Missioni varie**: non solo "vai lì, torna qui"; inseguimenti, pedinamenti, fughe, missioni a tempo
@@ -63,6 +67,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 - [ ] **Pedoni**: si scansano, si spaventano, litigano
 - [ ] **Traffico**: frena, suona il clacson, reagisce agli incidenti
+  - Viabilità vera, 15/12/2026 (`Tools/viabilita.py`, `Segnaletica.cs`): sensi unici, svolte vietate, ZTL, stop e precedenze rispettati dal traffico; niente più auto nei vicoli ciechi.
 - [ ] **Suono**: motori diversi per veicolo, passi, campane, mare, cicale in campagna (non ci sono file in `Resources/Salento/Audio`: da verificare cosa c'è)
 - [ ] **Motivi per esplorare**: oggetti da trovare, punti panoramici, salti, sagre e mercati in giorni diversi
 - [ ] **Interni**: pochi ma entrabili (bar, officina, casa di Uccio)
@@ -87,6 +92,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 ## 6. Mondo: cose lasciate a metà
 
+- [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
 - [ ] **Muretti dei campi**: ora sono dipinti sul terreno, da vicino sono piatti
 - [ ] **Campi a scacchiera**: griglia regolare da 160 m, dall'alto si nota
 - [ ] **Castro**: blocco di tufo dietro al castello

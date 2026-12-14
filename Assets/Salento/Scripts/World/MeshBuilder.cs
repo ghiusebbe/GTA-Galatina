@@ -224,14 +224,30 @@ namespace Salento.World
                 Vector3 lato = Vector3.Cross(Vector3.up, d);
                 a += lato * offset; b += lato * offset;
                 Vector3 side = lato * (width * 0.5f);
-                float passo = off > 0f ? on + off : len;
                 float t = 0f;
+                if (off <= 0f)
+                {
+                    // riga continua: si controlla metro per metro, e si interrompe davanti agli incroci
+                    float da = -1f;
+                    for (; t < len; t += 1f)
+                    {
+                        if (salta != null && salta(a + d * Mathf.Min(t + 0.5f, len)))
+                        {
+                            if (da >= 0f) AddQuad(a + d * da - side, a + d * t - side, a + d * t + side, a + d * da + side, 0.1f);
+                            da = -1f;
+                        }
+                        else if (da < 0f) da = t;
+                    }
+                    if (da >= 0f) AddQuad(a + d * da - side, b - side, b + side, a + d * da + side, 0.1f);
+                    continue;
+                }
+                float passo = on + off;
                 while (t < len)
                 {
-                    float inCiclo = off > 0f ? fase % passo : 0f;
-                    float fine = off > 0f ? (inCiclo < on ? Mathf.Min(len, t + on - inCiclo) : Mathf.Min(len, t + passo - inCiclo)) : len;
+                    float inCiclo = fase % passo;
+                    float fine = inCiclo < on ? Mathf.Min(len, t + on - inCiclo) : Mathf.Min(len, t + passo - inCiclo);
                     fine = Mathf.Max(fine, Mathf.Min(len, t + 0.01f));   // si avanza sempre: con vuoti di pochi millimetri l'arrotondamento bloccava il ciclo
-                    if (off <= 0f || inCiclo < on)
+                    if (inCiclo < on)
                     {
                         Vector3 p0 = a + d * t, p1 = a + d * fine;
                         if (fine - t > 0.05f && (salta == null || !salta((p0 + p1) * 0.5f)))

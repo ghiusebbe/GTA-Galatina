@@ -27,7 +27,7 @@ namespace Salento.World
             {
                 var road = entry.road;
                 var line = entry.line;
-                if (road.kind == "statale" || road.kind == "superstrada" || road.kind == "rampa") continue; // niente muretti
+                if (road.kind == "statale" || road.kind == "superstrada" || road.kind == "rampa" || road.kind == "ferrovia") continue; // niente muretti
                 for (int i = 0; i < line.Count - 1; i++)
                 {
                     Vector2 a = line[i], b = line[i + 1];

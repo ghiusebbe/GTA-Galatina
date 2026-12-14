@@ -1,7 +1,7 @@
 {
- "minX": -14376.87,
- "minZ": -15424.19,
- "size": 26497.13,
+ "minX": -15788.01,
+ "minZ": -16823.1,
+ "size": 29366.66,
  "tiles": 3,
  "tilePx": 2048,
  "paesi": [
@@ -13,134 +13,134 @@
   },
   {
    "id": "noha",
-   "minX": -251.39,
-   "minZ": -964.2,
+   "minX": -305.57,
+   "minZ": -1440.89,
    "size": 320
   },
   {
    "id": "soleto",
-   "minX": 692.36,
-   "minZ": 90.84,
-   "size": 960
+   "minX": 1256.17,
+   "minZ": 334.58,
+   "size": 1080
   },
   {
    "id": "sogliano",
-   "minX": 346.29,
-   "minZ": -1403.0,
+   "minX": 759.09,
+   "minZ": -1932.55,
    "size": 840
   },
   {
    "id": "cutrofiano",
-   "minX": 444.73,
-   "minZ": -2369.19,
+   "minX": 876.67,
+   "minZ": -3210.32,
    "size": 1020
   },
   {
    "id": "corigliano",
-   "minX": 2197.54,
-   "minZ": -1045.03,
+   "minX": 3266.47,
+   "minZ": -1270.61,
    "size": 960
   },
   {
    "id": "melpignano",
-   "minX": 3239.32,
-   "minZ": -1103.33,
-   "size": 880
+   "minX": 4406.65,
+   "minZ": -1384.61,
+   "size": 1000
   },
   {
    "id": "maglie",
-   "minX": 3141.09,
-   "minZ": -2867.96,
-   "size": 1420
+   "minX": 4059.75,
+   "minZ": -3741.62,
+   "size": 1880
   },
   {
    "id": "lecce",
-   "minX": -915.63,
-   "minZ": 5896.18,
-   "size": 2020
+   "minX": -1065.9,
+   "minZ": 7170.1,
+   "size": 2360
   },
   {
    "id": "copertino",
-   "minX": -4209.81,
-   "minZ": 3111.79,
+   "minX": -5150.58,
+   "minZ": 4111.38,
    "size": 1320
   },
   {
    "id": "nardo",
-   "minX": -4843.61,
-   "minZ": -631.05,
-   "size": 1420
+   "minX": -6453.93,
+   "minZ": -926.41,
+   "size": 2060
   },
   {
    "id": "galatone",
-   "minX": -3559.35,
-   "minZ": -1821.34,
+   "minX": -4642.89,
+   "minZ": -2266.36,
    "size": 1220
   },
   {
    "id": "gallipoli",
-   "minX": -6321.41,
-   "minZ": -5285.22,
+   "minX": -7446.97,
+   "minZ": -6202.94,
    "size": 1420
   },
   {
    "id": "ugento",
-   "minX": -774.64,
-   "minZ": -10070.75,
-   "size": 1120
-  },
-  {
-   "id": "casarano",
-   "minX": -939.83,
-   "minZ": -7033.73,
+   "minX": -958.12,
+   "minZ": -11704.2,
    "size": 1420
   },
   {
+   "id": "casarano",
+   "minX": -1341.63,
+   "minZ": -8809.09,
+   "size": 2120
+  },
+  {
    "id": "torresangiovanni",
-   "minX": -2167.68,
-   "minZ": -11587.93,
+   "minX": -2391.93,
+   "minZ": -13063.87,
    "size": 960
   },
   {
    "id": "corsano",
-   "minX": 5395.53,
-   "minZ": -11485.89,
-   "size": 920
+   "minX": 5947.23,
+   "minZ": -12957.19,
+   "size": 1220
   },
   {
    "id": "tricase",
-   "minX": 4922.52,
-   "minZ": -10045.28,
+   "minX": 5677.1,
+   "minZ": -11332.16,
    "size": 1220
   },
   {
    "id": "castro",
-   "minX": 7096.85,
-   "minZ": -7087.02,
+   "minX": 8217.97,
+   "minZ": -8064.63,
    "size": 960
   },
   {
    "id": "otranto",
-   "minX": 8954.31,
-   "minZ": -1714.91,
-   "size": 1220
+   "minX": 9929.2,
+   "minZ": -2385.3,
+   "size": 2220
   },
   {
    "id": "leuca",
-   "minX": 5140.86,
-   "minZ": -15218.75,
-   "size": 1240
+   "minX": 5551.14,
+   "minZ": -16753.25,
+   "size": 1520
   },
   {
    "id": "portocesareo",
-   "minX": -8629.84,
-   "minZ": 2868.9,
+   "minX": -9989.17,
+   "minZ": 3446.48,
    "size": 1120
   },
   {
    "id": "sancataldo",
-   "minX": 3629.31,
-   "minZ": 7918.23,
+   "minX": 4278.07,
+   "minZ": 9250.77,
    "size": 880
   }
  ],

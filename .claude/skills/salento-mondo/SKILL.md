@@ -13,6 +13,10 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 
 - `world.json` → `origin` è il centro di Galatina. Tra un paese e l'altro la mappa è in scala ridotta (`mapScale` 0.35);
   **dentro un paese la scala è 1:1** (metri veri), relativa al centro del paese.
+  Attorno a Galatina la mappa è anche stirata (`mapPush`, `mapPushRadius`): per passare da lat/lon a coordinate di gioco
+  usa sempre `Tools/proiezione.py` (o `GeoProjection.ToWorld`), mai una moltiplicazione per `mapScale`. Se cambi uno dei
+  tre numeri rilancia, in ordine: `costa_osm.py`, `genera_suolo.py`, `genera_minimappa.py --solo-strade`,
+  `genera_rilievo.py`, `genera_minimappa.py`, `genera_cartelli.py`.
 - Posizione di un luogo con `town`: centro del paese + metri reali da (lat, lon) + `offset` (`x` = est, `y` = nord).
   Formula identica a `GeoProjection.RealMetersBetween`: x = Δlon · 111320 · cos(lat origine), y = Δlat · 110574.
 - `heading` ruota il luogo: la facciata guarda a **0 = sud, 90 = ovest, 180 = nord, 270 = est**.
@@ -31,6 +35,14 @@ Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono ver
 salite sono più ripide del vero. Controlla l'anteprima `Docs/Salento/rilievo_anteprima.png` e le quote stampate per paese.
 In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette il gioco (`Scripts/World/Rilievo.cs`).
 
+## Ferrovia
+
+Binari dentro i paesi e tratte fra un paese e l'altro: `Tools/sorgenti/ferrovia.json` (`"paese:0"` o `"paese:1"` sceglie da
+quale capo del binario si parte); incroci veri con le strade: `incroci_ferrovia.json`. `genera_minimappa.py` traccia la
+linea e scrive in `strade.json` passaggi a livello (`incroci`) e tratti rialzati (`rialzi`); le strade che passano sopra
+hanno `ponti`. Deve stampare zero righe "ATTENZIONE" (curve sotto i 120 m, binari che si tagliano). Le stazioni sono luoghi
+con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
+
 ## Aggiungere o spostare un luogo
 
 1. Prendi lat/lon veri (OSM o Wikipedia) per i luoghi reali; per quelli inventati scegli un punto plausibile.
@@ -41,7 +53,26 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 4. Se il luogo è usato da missioni (`grep` dell'id in `missions/`), uno spostamento sposta anche i loro punti:
    ricontrolla gli `offset` dei passi e dillo all'utente.
 5. Se il luogo ha un modello 3D o un monumento, o è un porto, rilancia `Tools/genera_rilievo.py`.
-6. Lancia il validatore (sotto).
+6. **Controlla il posto sulla foto aerea vera** (vedi sotto): obbligatorio per ogni luogo con un modello.
+7. Lancia il validatore (sotto).
+
+## Controllo con la foto aerea (obbligatorio per i luoghi con modello)
+
+I punti di OpenStreetMap a volte sono sbagliati: la Torre dell'Orologio di Galatina era dall'altra parte dell'incrocio, e
+dai soli dati non si vedeva. Ogni volta che un modello è nuovo, rifatto o spostato:
+
+```bash
+python3 Tools/controlla_aerea.py <scratchpad>/aerea --modelli <id> [id...]   # senza id: tutti i modelli
+python3 Tools/controlla_aerea.py <scratchpad>/aerea <paese> [paese...]       # chiese generiche e luoghi di un paese
+```
+
+Guarda l'immagine: il **contorno blu** (pianta vera del modello) deve stare sul palazzo della foto, la facciata sulla via o
+piazza giusta (nomi in azzurro). Se non torna, prima di spostare qualcosa cerca la controprova: un altro anno
+(`--anno 2016`, `--anno 2019`: i tetti alti sono inclinati in modo diverso), l'ombra del monumento, una foto da terra.
+Servono pillow, Blender e gli FBX veri (in cloud: `git lfs pull`). Le foto restano nello scratchpad, mai nel progetto.
+
+Chiese senza modello: lato verde = dove il gioco mette la facciata. Se è sbagliato (o l'edificio non è una chiesa), aggiungi
+una voce a `Tools/sorgenti/chiese.json` e lancia `Tools/correggi_chiese.py`; non toccare `towns/*.json` a mano.
 
 ## Importare un paese da OpenStreetMap
 
@@ -50,9 +81,16 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/osm_download.py -- ...                       # vedi il docstring per gli argomenti
 "$B" -b --python Tools/osm_to_salento.py -- <file.osm> <id paese>
 "$B" -b --python Tools/altezze_dbt.py -- <id paese>                # SEMPRE dopo osm_to_salento
+"$B" -b --python Tools/correggi_chiese.py                          # poi: correzioni a mano delle chiese (tutti i paesi)
 "$B" -b --python Tools/dettagli_citta.py -- <id paese>             # poi: larghezze vie, verde, alberi, muri...
+"$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
+python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
+
+`viabilita.py` mette nei dati del paese `ways[].senso/limite/ztl/sosta`, `segnali`, `svolte` e `semafori`; controlla il
+risultato con `--mappa <cartella>` e i semafori con `semafori.py --controllo <cartella>`. In gioco: `Segnaletica.cs` (cartelli
+e vernice), `Semafori.cs`, `RoadNetwork.cs` (archi `contromano`, `cieca`). Un cartello nuovo si disegna in `genera_segnali.py`.
 
 `dettagli_citta.py` legge `Tools/osm_cache/<paese>.osm` (scaricalo una volta con `osm_download.py --town <paese> --km 0.8`)
 e gli strati DBT 51/50/19/15. Nel DBT le aree stradali vanno da facciata a facciata: la larghezza misurata è
