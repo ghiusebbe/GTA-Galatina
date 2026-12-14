@@ -11,6 +11,10 @@ nato sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAn
 
 *Il rilievo: quote vere del terreno dal modello Copernicus, con le serre a sud (fino a ~190 m) e le scogliere tra Otranto e Leuca. Lo genera `Tools/genera_rilievo.py`.*
 
+![Le piante dei paesi](Docs/Salento/paesi_anteprima.png)
+
+*Le piante di 20 dei 23 paesi, con vie ed edifici veri presi da OpenStreetMap: da Galatina e Lecce fino a Gallipoli, Otranto e Leuca.*
+
 | | | |
 |---|---|---|
 | ![L'officina vista dalla strada](Docs/Salento/foto_officina_fuori.jpg) | ![La serranda si alza quando arrivi in auto](Docs/Salento/foto_officina_serranda.jpg) | ![L'interno dell'officina col menu delle modifiche](Docs/Salento/foto_officina_interno.jpg) |
