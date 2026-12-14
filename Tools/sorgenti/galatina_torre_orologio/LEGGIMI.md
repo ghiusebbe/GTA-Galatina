@@ -30,11 +30,13 @@ Un leone seduto sullo spigolo sinistro della prima cornice.
 - **Altezza: 16,9 m al colmo del timpano.** Ricavata dalla foto (cartello e auto come metro), non da un rilievo.
   Quote degli ordini in proporzione: 7,0 - 8,8 - 12,6 - 15,9 m.
 - **Larghezza del fronte di pietra: 7 m** (stima dalla foto di scorcio; il lato della sagoma OSM è lungo 10 m, i
-  due tratti ai lati sono intonaco liscio). Profondità della torre sopra il primo ordine: 3,2 m, a occhio.
+  due tratti ai lati sono pietra liscia). Profondità della torre sopra il primo ordine: 3,2 m, a occhio.
 - Testo della lapide: non lo conosco, ci sono solo righe illeggibili. Niente scritta inventata.
 - Stemma sopra il portale, formelle dell'attico e medaglioni delle volute: nella foto non si leggono, sono forme
   generiche (scudo coronato, tondo con un ricciolo, ovale liscio).
 - Leone di destra: messo per simmetria (nella foto quel punto è coperto da un palazzo).
-- Fianchi della cella campanaria (arco cieco), retro della torre, corpo intonacato dietro la facciata col suo
-  terrazzo: non fotografati, plausibili.
+- Fianchi della cella campanaria (arco cieco), retro della torre, corpo in pietra dietro la facciata col suo
+  terrazzo, paraste e finestre del fianco su Via Lillo: non fotografati, plausibili.
+- **Chiesa accanto**: nei dati OSM e nel DBT della Regione (uso 05, culto) è un edificio di culto, ma senza nome. Non ho
+  trovato quale sia: in gioco è una chiesa generica, con la facciata messa a sud per regola, non perché si sappia.
 - Ora segnata: le dieci e dieci, di fantasia.

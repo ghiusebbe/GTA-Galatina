@@ -321,7 +321,7 @@ namespace Salento.World
                         // cornicione in pietra leccese su tutte le chiese
                         ExtrudeCornice(props.Get(mats.PietraLeccese), pts, h - 0.18f, 0.28f, 0.24f);
                         // facciata vera verso la via, sagrato coi gradini e campanile (Tools/modelli/chiese_piazze.py)
-                        if (h >= 5f) ChiesaDelPaese(buildings, mats, pts, poly2, h, b.kind, carreggiate, plazaAreas, buildingPolys, rng);
+                        if (h >= 5f) ChiesaDelPaese(buildings, mats, pts, poly2, h, b.kind, carreggiate, plazaAreas, Vicini(data, center, shift, poly2), rng);
                     }
                     else
                     {
@@ -614,6 +614,7 @@ namespace Salento.World
             var lib = Lib(mats);
 
             float quotaCasa = Rilievo.QuotaCasa(footprint);
+            var terrazzi = new List<List<Vector2>>();   // già posati: agli angoli due lati si contendono lo stesso tetto
             for (int i = 0; i < footprint.Count; i++)
             {
                 Vector3 a = footprint[i], b = footprint[(i + 1) % footprint.Count];
@@ -800,6 +801,9 @@ namespace Salento.World
                             Vector3 fondo = -kitOut * prof;
                             // una casa su tre ha un piano in più: l'isolato non è più un cubo con un'altezza sola
                             float rialzo = height < 15f && rng.NextDouble() < 0.33 ? floorUp : 0f;
+                            var pianta = new List<Vector2> { A2, B2, B2 + in2 * prof, A2 + in2 * prof };
+                            if (terrazzi.Exists(t => SiCoprono(t, pianta))) continue;
+                            terrazzi.Add(pianta);
                             if (rialzo > 0f)
                             {
                                 Vector3 y0 = Vector3.up * height, y1 = Vector3.up * (height + rialzo);
@@ -950,6 +954,21 @@ namespace Salento.World
             }
         }
 
+        /// <summary>Due rettangoli si coprono per più di 10 cm: nessuno dei loro lati li separa.</summary>
+        static bool SiCoprono(List<Vector2> p, List<Vector2> q)
+        {
+            foreach (var r in new[] { p, q })
+                for (int i = 0; i < 2; i++)
+                {
+                    Vector2 asse = (r[i + 1] - r[i]).normalized;
+                    float p0 = float.MaxValue, p1 = float.MinValue, q0 = float.MaxValue, q1 = float.MinValue;
+                    foreach (var v in p) { float x = Vector2.Dot(v, asse); p0 = Mathf.Min(p0, x); p1 = Mathf.Max(p1, x); }
+                    foreach (var v in q) { float x = Vector2.Dot(v, asse); q0 = Mathf.Min(q0, x); q1 = Mathf.Max(q1, x); }
+                    if (p1 < q0 + 0.1f || q1 < p0 + 0.1f) return false;
+                }
+            return true;
+        }
+
         /// <summary>Distanza fino a cui si disegnano i pezzi 3D delle facciate: oltre basta la texture dipinta.</summary>
         const float KitDistance = 170f;
 
@@ -1012,6 +1031,31 @@ namespace Salento.World
             var meta = new Vector2((ca.x + cb.x) * 0.5f, (ca.z + cb.z) * 0.5f);
             if (world.PoiVicino(meta, (cb - ca).magnitude * 0.5f + 4f)) return 0;
             return 1 + h / 6 % 3;
+        }
+
+        /// <summary>Le piante degli altri edifici a meno di 20 m da questo, anche di quelli non ancora costruiti.</summary>
+        static List<(Vector2 min, Vector2 max, List<Vector2> poly)> Vicini(OsmTownData data, Vector3 center, Vector2 shift, List<Vector2> poly)
+        {
+            Riquadro(poly, out var min, out var max, out var c);
+            var vicini = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
+            foreach (var b in data.buildings)
+            {
+                var q = ToPoints(b.points, center, shift).ConvertAll(p => new Vector2(p.x, p.z));
+                if (q.Count < 3) continue;
+                Riquadro(q, out var qmin, out var qmax, out var qc);
+                if (qmin.x > max.x + 20f || qmax.x < min.x - 20f || qmin.y > max.y + 20f || qmax.y < min.y - 20f) continue;
+                // la chiesa stessa, o la sua copia nei dati DBT
+                if (PolygonUtil.Contains(poly, qc) || PolygonUtil.Contains(q, c)) continue;
+                vicini.Add((qmin, qmax, q));
+            }
+            return vicini;
+        }
+
+        static void Riquadro(List<Vector2> poly, out Vector2 min, out Vector2 max, out Vector2 centro)
+        {
+            min = max = poly[0];
+            centro = Vector2.zero;
+            foreach (var p in poly) { min = Vector2.Min(min, p); max = Vector2.Max(max, p); centro += p / poly.Count; }
         }
 
         /// <summary>
@@ -1104,6 +1148,14 @@ namespace Salento.World
             float sx = Mathf.Min(L / W0, 1.35f), sy = Mathf.Clamp((h - quota) / H0, sx * 0.8f, sx * 1.3f);
             lib.AddInstanced(nome, mid + Vector3.up * quota + outV * 0.02f, yaw, new Vector3(sx, sy, Mathf.Min(sx, 1.3f)), 600f, true);
 
+            for (int i = 0; i < n; i++)
+            {
+                if (i == best) continue;
+                Vector2 a = poly[i], b = poly[(i + 1) % n];
+                if (!ccw) { var t = a; a = b; b = t; }
+                FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, a, b, h, Libero);
+            }
+
             // campanile sull'angolo, un po' dietro la facciata (quella a vela ce l'ha già)
             if (h >= 11f && nome != "chiesa_cappella" && nome != "chiesa_semplice")
             {
@@ -1112,6 +1164,45 @@ namespace Salento.World
                 float sT = Mathf.Clamp(L / 10f, 0.85f, 1.25f);
                 float hT = Mathf.Max(h + 8f, 18f);
                 lib.AddInstanced(rng.Next(2) == 0 ? "campanile_1" : "campanile_2", angolo, yaw, new Vector3(sT, hT / 22f, sT), 900f, true);
+            }
+        }
+
+        /// <summary>
+        /// Muro di chiesa fuori dalla facciata, a campate di circa 4.5 m: zoccolo, lesene, finestroni in alto e, sui lati
+        /// lunghi, una porta al centro. Si saltano le campate contro un'altra casa.
+        /// </summary>
+        static void FiancoChiesa(MeshBuilder pietra, PropLibrary lib, Vector2 a, Vector2 b, float h, System.Func<Vector2, bool> libero)
+        {
+            float len = Vector2.Distance(a, b);
+            if (len < 3f) return;
+            Vector2 d = (b - a) / len, fuori = new Vector2(d.y, -d.x);
+            float yaw = Mathf.Atan2(fuori.x, fuori.y) * Mathf.Rad2Deg;
+            int campate = Mathf.Max(1, Mathf.RoundToInt(len / 4.5f));
+            float larga = len / campate;
+            float s = Mathf.Clamp(h / 12f, 0.6f, 1.6f);   // finestre e porta crescono con la chiesa, senza deformarsi
+            Vector3 In(float t, float y) => new Vector3(a.x + d.x * t, y, a.y + d.y * t);
+            void Zoccolo(float t0, float t1) =>
+                pietra.AddBox(In((t0 + t1) * 0.5f, 0f) + new Vector3(fuori.x, 0f, fuori.y) * 0.05f, new Vector3(t1 - t0, 0.7f, 0.16f), yaw);
+            bool prima = false;
+            for (int k = 0; k <= campate; k++)
+            {
+                float t = k * larga;
+                bool aperta = k < campate && libero(a + d * (t + larga * 0.5f) + fuori * 1.2f);
+                // lesena fra due campate (agli spigoli rientra di mezza larghezza)
+                if (aperta || prima)
+                    lib.AddInstanced("chiesa_lesena", In(Mathf.Clamp(t, 0.45f, len - 0.45f), 0f), yaw, new Vector3(1f, (h - 0.2f) / 10f, 1f), KitDistance, false);
+                prima = aperta;
+                if (!aperta) continue;
+                float m = t + larga * 0.5f, mezzaPorta = 1.15f * s;
+                bool porta = len >= 12f && k == campate / 2;
+                if (porta)
+                {
+                    lib.AddInstanced("chiesa_porta_lato", In(m, 0f), yaw, Vector3.one * s, KitDistance, false);
+                    Zoccolo(t, m - mezzaPorta);
+                    Zoccolo(m + mezzaPorta, t + larga);
+                }
+                else Zoccolo(t, t + larga);
+                lib.AddInstanced("chiesa_finestrone", In(m, h * 0.55f), yaw, Vector3.one * s, KitDistance, false);
             }
         }
 

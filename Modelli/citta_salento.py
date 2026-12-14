@@ -8774,27 +8774,42 @@ def galatina_torre_orologio():
     """Torre dell'Orologio di Galatina: fronte a bugnato col portale ad arco e lo stemma, attico con la lapide,
     ordine dell'orologio tra due grandi volute, cella campanaria col timpano. Pianta da OpenStreetMap, forme e
     quote dalla foto di Wikimedia Commons (una sola, di scorcio): larghezze, profondità e retro sono stimati."""
-    PI, ZO, IN, LG, ST, OM, FE, BR, BI, LE = ("pietra", "zoccolo", "intonaco_panna", "legno", "statua", "ombra", "ferro",
-                                              "bronzo", "intonaco_bianco", "lettere")
+    PI, ZO, LG, ST, OM, FE, BR, BI, LE = ("pietra", "zoccolo", "legno", "statua", "ombra", "ferro", "bronzo",
+                                          "intonaco_bianco", "lettere")
     kit.frame[:] = [GTO_F[0], GTO_F[1], 1, 0, 0, -1]       # x lungo la facciata, d verso la strada
     sol = _collisioni_inizio()
     Z1, Z2, Z3, Z4, ZP = 7.0, 8.8, 12.6, 15.9, 16.9        # cime dei quattro ordini e del timpano
     W1, W2, W3, W4 = 3.5, 2.8, 1.85, 1.55                  # mezze larghezze
-    F1 = 0.30                                              # aggetto del fronte di pietra sul corpo intonacato
+    F1 = 0.30                                              # aggetto del fronte sul corpo dietro
     DB = 3.2                                               # profondità della torre sopra il primo ordine (stimata)
 
     def giro(mat, w, z0, z1, a, d0=None, d1=0.0):
         """fascia che gira sui quattro lati di un blocco largo 2w: sporge di a."""
         box(mat, -w - a, w + a, z0, z1, (-DB if d0 is None else d0) - a, d1 + a)
 
-    # 1. Corpo dietro la facciata (plausibile): intonaco, zoccolo, cornice e parapetto
+    # 1. Corpo dietro la facciata (plausibile): pietra liscia, zoccolo, cornice e parapetto
     sol(True)
-    slab(IN, GTO_Q, 0.0, Z1 - 0.5)
+    slab(PI, GTO_Q, 0.0, Z1 - 0.5)
     sol(False)
     slab(ZO, poly_offset(GTO_Q, 0.05), 0.0, 0.7)
     slab(PI, poly_offset(GTO_Q, 0.18), Z1 - 0.5, Z1 - 0.3)
-    _tappo(IN, GTO_Q, [poly_offset(GTO_Q, -0.3)], Z1 - 0.3, Z1 + 0.4)
+    _tappo(PI, GTO_Q, [poly_offset(GTO_Q, -0.3)], Z1 - 0.3, Z1 + 0.4)
     slab(PI, poly_offset(GTO_Q, -0.3), Z1 - 0.5, Z1 - 0.28)                                 # lastrico del terrazzo
+    hl = kit.set_frame(GTO_Q[2], GTO_Q[1])                 # fianco libero, su Via Lillo: paraste e due finestre (plausibili)
+    for x in (-hl + 0.35, 0.0, hl - 0.35):
+        box(PI, x - 0.35, x + 0.35, 0.7, Z1 - 0.75, 0.0, 0.12)
+        box(PI, x - 0.42, x + 0.42, Z1 - 0.75, Z1 - 0.5, 0.0, 0.18)
+    for x in (-hl / 2, hl / 2):
+        box(OM, x - 0.5, x + 0.5, 2.6, 4.5, 0.0, 0.02)
+        for a, b in ((-0.72, -0.5), (0.5, 0.72)):
+            box(PI, x + a, x + b, 2.6, 4.5, 0.0, 0.12)
+        box(PI, x - 0.8, x + 0.8, 4.5, 4.75, 0.0, 0.2)
+        box(PI, x - 0.8, x + 0.8, 2.42, 2.6, 0.0, 0.2)
+        for k in (-0.25, 0.0, 0.25):
+            box(FE, x + k - 0.015, x + k + 0.015, 2.6, 4.5, 0.03, 0.06)
+        for z in (3.1, 3.55, 4.0):
+            box(FE, x - 0.5, x + 0.5, z - 0.015, z + 0.015, 0.03, 0.06)
+    kit.frame[:] = [GTO_F[0], GTO_F[1], 1, 0, 0, -1]
 
     # 2. Primo ordine: bugnato a fasce, quattro paraste, portale ad arco, stemma, trabeazione
     RD, ZI = 1.0, 3.1                                      # mezza luce del portale e quota dell'imposta

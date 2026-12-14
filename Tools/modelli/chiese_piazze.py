@@ -10,6 +10,8 @@ e sull'altezza vere della chiesa, OsmTownBuilder.ChiesaDelPaese):
   chiesa_capanna   10 x 10 m (+ timpano) - romanico pugliese: portale strombato, rosone, archetti pensili
   chiesa_semplice   8 x 9 m - intonaco giallo con lesene in pietra, portale col timpanino, oculo, campanile a vela
   chiesa_cappella   6 x 7 m - cappella o confraternita: portale, finestra, timpano e vela con la campana
+Fianchi (stesso muro, li ripete OsmTownBuilder.FianchiChiesa): chiesa_lesena (10 m), chiesa_finestrone (origine sul
+davanzale), chiesa_porta_lato.
 Campanili: campanile_1 (cella con bifore e cuspide di maiolica), campanile_2 (cupoletta), 3 x 3 x 22 m.
 Piazze: fontana_piazza, monumento_caduti, colonna_votiva. Portoni: gradini_1, gradini_2.
 """
@@ -342,6 +344,15 @@ def chiesa_cappella(P):
     campanile_a_vela("vela", 0.0, H + 1.55, P)
 
 
+def finestrone(P):
+    """Finestra alta dei fianchi: 1.4 x 3 m ad arco, vetro scuro e ferri."""
+    finestra("finestrone", 0.7, 0.0, 3.0, P)
+    for x in (-0.35, 0.0, 0.35):
+        lastra(f"ferro_v{x}", x - 0.02, x + 0.02, 0.02, 0.05, 0.0, 2.9 if x == 0 else 2.75, P["ferro"], 0.0)
+    for z in (0.75, 1.5, 2.25):
+        lastra(f"ferro_o{z}", -0.7, 0.7, 0.02, 0.05, z - 0.02, z + 0.02, P["ferro"], 0.0)
+
+
 def campanile(P, tipo):
     """Torre di 3 x 3 m alta 22: fusto a ripiani, cella campanaria con bifore sui quattro lati, cuspide."""
     p = P["pietra"]
@@ -519,6 +530,9 @@ def gradini(P, n):
 PEZZI = {
     "chiesa_barocca": chiesa_barocca, "chiesa_capanna": chiesa_capanna, "chiesa_semplice": chiesa_semplice,
     "chiesa_cappella": chiesa_cappella,
+    "chiesa_lesena": lambda P: lesena("lesena", 0, 0.0, 10.0, P["pietra"], 0.8, sporto=0.2),
+    "chiesa_finestrone": finestrone,
+    "chiesa_porta_lato": lambda P: portale_timpano("porta", 0.8, 3.0, P, spezzato=False),
     "campanile_1": lambda P: campanile(P, 1), "campanile_2": lambda P: campanile(P, 2),
     "fontana_piazza": fontana_piazza, "monumento_caduti": monumento_caduti, "colonna_votiva": colonna_votiva,
     "gradini_1": lambda P: gradini(P, 1), "gradini_2": lambda P: gradini(P, 2),
@@ -547,11 +561,12 @@ def anteprima(nome, elenco, passo, distanza, altezza):
 
 
 if __name__ == "__main__":
-    for nome in PEZZI:
+    for nome in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else PEZZI:
         nuova_scena()
         costruisci(nome)
         tri = sum(len(p.vertices) - 2 for o in bpy.context.scene.objects if o.type == "MESH" for p in o.data.polygons)
         esporta_prop(nome)
         print(f"{nome}: {tri} triangoli")
     anteprima("chiese_paese", ["chiesa_barocca", "chiesa_capanna", "chiesa_semplice", "chiesa_cappella"], 14.0, 72.0, 9.0)
+    anteprima("chiese_fianchi", ["chiesa_lesena", "chiesa_finestrone", "chiesa_porta_lato"], 4.0, 22.0, 5.0)
     anteprima("piazze_arredi", ["fontana_piazza", "monumento_caduti", "colonna_votiva", "campanile_1", "campanile_2"], 9.0, 62.0, 11.0)
