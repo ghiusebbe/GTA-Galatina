@@ -1,11 +1,13 @@
 ---
 name: salento-dialoghi
-description: Rivedere e rendere naturali i dialoghi di GTA-Galatina (missioni, radio, passanti) — togliere battute troppo scritte, spiegoni, chiuse a effetto e aforismi, tenendo la comicità salentina (scortesia, insulti affettuosi, minacce esagerate) e il ritmo da GTA (spalla seria, battute corte, chiacchiere in macchina). Usala quando l'utente chiede di "sistemare", "umanizzare", "rendere più naturali" o "più divertenti" i dialoghi, o dopo aver scritto battute nuove, prima di dire "fatto".
+description: Rivedere i dialoghi di GTA-Galatina (missioni, radio, passanti) per renderli più naturali, più divertenti e più immersivi — togliere battute troppo scritte, spiegoni, chiuse a effetto e aforismi; aggiungere comicità salentina (la cosa sbagliata al momento sbagliato, scortesia, tormentoni) e dettagli veri di paese; tenere il ritmo da GTA. Usala quando l'utente chiede di "sistemare", "umanizzare", "rendere più naturali", "più divertenti" o "più immersivi" i dialoghi o il copione, o dopo aver scritto battute nuove, prima di dire "fatto".
 ---
 
 # Dialoghi naturali
 
-Questa skill è la passata di revisione sulle battute. Non decide la trama (skill **salento-missioni**) e non
+Questa skill è la passata di revisione sulle battute. Ha due metà: **togliere** quello che non suona
+(questo file) e **aggiungere** quello che fa ridere e fa sembrare vero il posto (`divertente.md`: motori
+comici, chi fa ridere come, dettagli di paese, il mondo che reagisce). Prima si toglie, poi si aggiunge. Non decide la trama (skill **salento-missioni**) e non
 decide le forme del dialetto (skill **salento-dialetto**): decide se una battuta la direbbe una persona.
 
 Prima di toccare una riga leggi `Docs/Salento/VOCI.md`: lì ci sono il carattere di ogni voce, i tormentoni
@@ -20,8 +22,9 @@ e dove tornano. Quello che segue dà per letto quel documento.
    Una battuta che funziona non si tocca.
 3. **Taglia, non sostituire.** Se togli una morale, non scriverne un'altra al suo posto. Se togli una gag,
    la scena può finire sulla battuta prima.
-4. **Rileggi ad alta voce**, in dialetto dove c'è dialetto. Se non la diresti al bar, si riscrive.
-5. **Confronta con l'originale**: la scena dà ancora al giocatore le stesse informazioni? Il tormentone è
+4. **Se la scena è corretta ma piatta**, apri `divertente.md` e scegli un solo motore comico e un dettaglio vero.
+5. **Rileggi ad alta voce**, in dialetto dove c'è dialetto. Se non la diresti al bar, si riscrive.
+6. **Confronta con l'originale**: la scena dà ancora al giocatore le stesse informazioni? Il tormentone è
    ancora al suo posto? Il campo `it` dice ancora la stessa cosa del campo `text`?
 
 ## Cosa non si tocca
