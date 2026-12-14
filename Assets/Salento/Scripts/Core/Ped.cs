@@ -185,6 +185,9 @@ namespace Salento.Core
         void Update()
         {
             SyncWeaponVisual();
+            // il giocatore si riprende piano se per un po' nessuno lo tocca (il cibo resta il modo veloce)
+            if (this == Instance && !IsDead && Health < MaxHealth && Time.time - m_ultimoDanno > AttesaRipresa)
+                Health = Mathf.Min(MaxHealth, Health + RipresaAlSecondo * Time.deltaTime);
             if (IsDead || IsInVehicle || IsInBoat) return;
             if (m_cc != null && !m_cc.enabled) return;   // sta scavalcando un muretto
 
@@ -338,11 +341,16 @@ namespace Salento.Core
         /// <summary>Chi l'ha colpito per ultimo (i passanti scappano da lui, non dal giocatore a caso).</summary>
         public Ped LastAttacker { get; private set; }
 
+        const float AttesaRipresa = 10f;      // secondi senza danni prima che la vita risalga
+        const float RipresaAlSecondo = 2f;    // da zero a cento in 50 s
+        float m_ultimoDanno = -100f;
+
         public void Damage(float amount, Ped attacker)
         {
             if (IsDead) return;
             if (attacker != null && attacker != this) LastAttacker = attacker;
             Health -= amount;
+            m_ultimoDanno = Time.time;
             bool killed = Health <= 0f;
             WantedSystem.NotifyPedHarmed(this, attacker, killed);
             if (!killed)

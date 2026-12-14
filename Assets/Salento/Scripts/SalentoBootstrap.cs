@@ -81,6 +81,7 @@ namespace Salento
                 sun.shadows = LightShadows.Soft;
                 RenderSettings.sun = sun;
             }
+            s_arrestoDa = -1f;
             SetHour(10, 0);
             var args = System.Environment.GetCommandLineArgs();
             int i = System.Array.IndexOf(args, "-salentoFoto");
@@ -132,11 +133,28 @@ namespace Salento
 
             var player = Ped.Instance;
             if (player == null) { SpawnPlayer(world); return; }
+            if (InArresto)
+            {
+                if (player.IsDead) s_arrestoDa = -1f;   // investito mentre lo ammanettavano: vale il ricovero
+                else
+                {
+                    if (Time.time - s_arrestoDa < 3f) return;
+                    s_arrestoDa = -1f;
+                    m_hospitalTown = NearestTown(world, player.transform.position);
+                    m_rilasciato = true;
+                    WantedSystem.ClearWanted();
+                    Destroy(player.gameObject);
+                    Ped.Instance = null;
+                    m_respawnInTown = true;
+                    return;
+                }
+            }
             if (!player.IsDead) { m_deadSince = -1f; return; }
             if (m_deadSince < 0)
             {
                 m_deadSince = Time.time;
                 m_deathPos = player.transform.position;
+                m_rilasciato = false;
                 m_hospitalTown = NearestTown(world, m_deathPos);
             }
             if (Time.time - m_deadSince > respawnDelay)
@@ -149,6 +167,22 @@ namespace Salento
 
         // ---- ricovero: si rinasce nel paese più vicino a dove si è morti, pagando le cure
         const int HospitalCost = 60;
+
+        // ---- arresto (una stella, agente addosso): stesso giro del ricovero, ma si esce dalla caserma con una multa
+        const int Multa = 40;
+        static float s_arrestoDa = -1f;
+        bool m_rilasciato;   // l'ultima rinascita viene da un arresto e non dall'ospedale
+        public static bool InArresto => s_arrestoDa >= 0f;
+
+        public static void Arresta()
+        {
+            var p = Ped.Instance;
+            if (InArresto || p == null || p.IsDead) return;
+            if (p.IsInVehicle) p.ExitVehicle();
+            p.Movement = Vector3.zero;
+            s_arrestoDa = Time.time;
+        }
+
         Vector3 m_deathPos;
         string m_hospitalTown;
         bool m_respawnInTown;
@@ -178,7 +212,8 @@ namespace Salento
         {
             var p = Ped.Instance;
             bool dead = p != null && p.IsDead;
-            if (!dead && Time.time > m_bannerUntil) return;
+            bool arresto = InArresto || (m_rilasciato && !dead);
+            if (!dead && !InArresto && Time.time > m_bannerUntil) return;
             if (m_bannerBig == null)
             {
                 m_bannerBig = new GUIStyle(GUI.skin.label) { fontSize = 46, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
@@ -190,8 +225,10 @@ namespace Salento
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
             GUI.DrawTexture(new Rect(0, h * 0.36f, Screen.width, h * 0.2f), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUI.Label(new Rect(0, h * 0.37f, Screen.width, h * 0.1f), "<color=#ff5a4a>RICOVERATO</color>", m_bannerBig);
-            string sub = dead ? "Ti portano all'ospedale" + (town != null ? " di " + town : "") + "..."
+            GUI.Label(new Rect(0, h * 0.37f, Screen.width, h * 0.1f), arresto ? "<color=#6fb0ff>ARRESTATO</color>" : "<color=#ff5a4a>RICOVERATO</color>", m_bannerBig);
+            string sub = InArresto ? "Ti portano in caserma..."
+                : arresto ? (town != null ? "Rilasciato a " + town : "Rilasciato") + (m_paid > 0 ? $" · multa: -{m_paid} €" : "")
+                : dead ? "Ti portano all'ospedale" + (town != null ? " di " + town : "") + "..."
                 : (town != null ? "Dimesso a " + town : "Dimesso") + (m_paid > 0 ? $" · cure: -{m_paid} €" : "");
             GUI.Label(new Rect(0, h * 0.47f, Screen.width, h * 0.06f), sub, m_bannerSmall);
         }
@@ -217,7 +254,7 @@ namespace Salento
             if (m_respawnInTown && m_hospitalTown != null)
             {
                 pos = world.GetTownCenter(m_hospitalTown);
-                m_paid = save != null ? Mathf.Min(HospitalCost, save.money) : 0;
+                m_paid = save != null ? Mathf.Min(m_rilasciato ? Multa : HospitalCost, save.money) : 0;
                 if (m_paid > 0) save.AddMoney(-m_paid);
                 m_bannerUntil = Time.time + 4f;
                 PlayerController.UiOpen = false;

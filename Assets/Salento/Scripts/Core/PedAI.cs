@@ -90,6 +90,12 @@ namespace Salento.Core
             var me = MyPed;
             var w = Weapons.Get(me.Weapon);
             float d = Distance(victim);
+            // una stella: l'agente ti corre addosso e ti blocca, niente pugni (l'arresto lo decide WantedSystem)
+            if (m_officer == 1 && victim == Ped.Instance && WantedSystem.SoloArresto)
+            {
+                if (d > 1.3f) { me.Movement = me.PathDirection(victim.transform.position); me.IsRunOn = true; }
+                return;
+            }
             Vector3 aimAt = victim.IsInVehicle ? victim.CurrentVehicle.transform.position + Vector3.up
                           : victim.IsInBoat ? victim.CurrentBoat.transform.position + Vector3.up
                           : victim.transform.position + Vector3.up * 1.2f;

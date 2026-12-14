@@ -19,6 +19,10 @@ namespace Salento.Core
 
         public int Stars { get; private set; }
         public bool IsEscaping { get; private set; }
+        /// <summary>Con una stella sola i Carabinieri sono a mani nude: ti corrono dietro per arrestarti, non sparano.</summary>
+        public static bool SoloArresto => Instance != null && Instance.Stars == 1;
+        const float TempoArresto = 1.2f;   // secondi con l'agente addosso prima delle manette
+        float m_presoDa = -1f;
 
         /// <summary>Popola la lista con le posizioni delle pattuglie Carabinieri attive (per la minimappa, zero allocazioni).</summary>
         public static void FillPatrolPositions(List<Vector3> results)
@@ -144,7 +148,11 @@ namespace Salento.Core
             var pedAi = previousDriver.GetComponent<PedAI>();
             if (pedAi != null && pedAi.mode == PedAI.Mode.Hostile) return;
             // rubare la Gazzella ai Carabinieri vale subito 2 stelle
+            // il derubato dà la targa: su quell'auto non sei camuffato. Vale solo se non ti cercavano già o se ti
+            // stanno guardando; chi è in fuga fuori vista può ancora seminarli cambiando auto.
+            bool nota = Instance.Stars == 0 || Time.time - Instance.m_lastSeenTime < 4f;
             ReportCrime(previousDriver.GetComponent<PatrolOfficerTag>() != null ? 2 : 1, forceIncrement: false);
+            if (nota) Instance.m_vistoIn = previousDriver.CurrentVehicle;
         }
 
         public static void ClearWanted()
@@ -152,6 +160,7 @@ namespace Salento.Core
             if (Instance == null) return;
             Instance.Stars = 0;
             Instance.IsEscaping = false;
+            Instance.m_presoDa = -1f;
             Instance.CleanupAllPatrols();
         }
 
@@ -196,7 +205,7 @@ namespace Salento.Core
             m_nextCheckAt = Time.time + 0.5f;
 
             Vector3 pPos = player.transform.position;
-            bool playerSpotted = false;
+            bool playerSpotted = false, preso = false;
             bool camuffato = Camuffato;
             float vista = camuffato ? 22f : 68f;
 
@@ -232,6 +241,14 @@ namespace Salento.Core
                     playerSpotted = true;
                 }
 
+                u.officer.MyPed.Weapon = WeaponForStars(Stars);   // le stelle cambiano anche mentre ti insegue
+                // un agente a piedi ti è addosso (o accanto all'auto ferma)
+                if (Stars == 1 && !u.officer.MyPed.IsInVehicle && u.officer.mode == PedAI.Mode.Hostile
+                    && dist < (player.IsInVehicle ? 3.5f : 2.2f)
+                    && (!player.IsInVehicle || Mathf.Abs(player.CurrentVehicle.Speed) < 2f)
+                    && HasLineOfSight(unitPos + Vector3.up * 1.5f, pPos + Vector3.up * 1.2f, player.transform, u.car))
+                    preso = true;
+
                 // posto di blocco: l'agente aspetta accanto alla Gazzella e si muove solo quando gli arrivi addosso
                 if (u.blocco)
                 {
@@ -242,7 +259,6 @@ namespace Salento.Core
                 {
                     u.dismounted = true;
                     if (u.ai != null) Destroy(u.ai);
-                    u.officer.MyPed.Weapon = WeaponForStars(Stars);
                     u.officer.StartChasing(player);
                 }
                 // Se la pattuglia è vicina al giocatore, l'agente scende e insegue (solo ad auto quasi ferma)
@@ -266,7 +282,6 @@ namespace Salento.Core
                     {
                         u.dismounted = true;
                         u.officer.MyPed.ExitVehicle();
-                        u.officer.MyPed.Weapon = WeaponForStars(Stars);
                         u.officer.StartChasing(player);
                         if (u.ai != null) Destroy(u.ai);
                     }
@@ -286,6 +301,10 @@ namespace Salento.Core
                     }
                 }
             }
+
+            if (!preso) m_presoDa = -1f;
+            else if (m_presoDa < 0f) m_presoDa = Time.time;
+            else if (Time.time - m_presoDa >= TempoArresto) { SalentoGame.Arresta(); return; }
 
             if (playerSpotted)
             {
@@ -421,7 +440,7 @@ namespace Salento.Core
             return false;
         }
 
-        static int WeaponForStars(int stars) => stars >= 4 ? 352 : stars >= 3 ? 350 : 346;
+        static int WeaponForStars(int stars) => stars >= 4 ? 352 : stars >= 3 ? 350 : stars >= 2 ? 346 : 0;
 
         static readonly RaycastHit[] s_los = new RaycastHit[12];
 
@@ -502,6 +521,7 @@ namespace Salento.Core
             GUI.Label(r, s, m_starStyle);
 
             string tag = IsEscaping ? "<color=#8CC8FF>IN FUGA DAI CARABINIERI...</color>" : "<color=#FF7777>CARABINIERI ALL'INSEGUIMENTO</color>";
+            if (Stars == 1 && m_presoDa >= 0f) tag = "<color=#FF7777>TI STANNO ARRESTANDO: SCAPPA!</color>";
             // come seminarli, detto chiaro
             tag += Camuffato ? "\n<color=#8CC8FF>Auto cambiata: ti riconoscono solo da vicino</color>"
                              : "\n<color=#dddddd>Sparisci dalla vista, cambia auto\no rivernicia in officina</color>";

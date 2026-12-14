@@ -626,6 +626,7 @@ namespace Salento.Missions
         bool CheckFail()
         {
             if (m_failReason != null) return true;
+            if (SalentoGame.InArresto) { Fail("Ti hanno arrestato"); return true; }
             if (m_playerPed == null || m_playerPed.Health <= 0) { Fail("Sei stato messo fuori gioco"); return true; }
             if (m_timerEnd > 0 && Time.time > m_timerEnd) { Fail("Tempo scaduto"); return true; }
             foreach (var tag in m_mustSurvive)

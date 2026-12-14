@@ -24,7 +24,7 @@ namespace Salento.Core
         void Update()
         {
             if (m_ped.IsDead || CutsceneActive) return;
-            if (UiOpen)
+            if (UiOpen || SalentoGame.InArresto)
             {
                 m_ped.Movement = Vector3.zero;
                 m_ped.Heading = Vector3.zero;

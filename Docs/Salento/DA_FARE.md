@@ -20,10 +20,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Poi, stesso giorno, gli scatti mentre Lecce si carica: il fotogramma peggiore scende da 1,2 s a 0,26 s. Le case nei vuoti di OSM si calcolano a passi (era un passo solo da 1,1 s); le piante per la NavMesh sono a riquadri da 120 m (con una mesh sola i suoi calcoli fermavano la fisica per 0,6 s); muri solidi e smontaggio dei paesi distribuiti su più fotogrammi. Ogni passo sopra i 100 ms ora finisce nel log ("Passo lento").
   - Poi, stesso giorno, viaggio simulato verso Lecce a 90 km/h: c'era uno scatto da 0,29 s ogni 115 m, ovunque, a ogni rifacimento della NavMesh dei pedoni. Con celle da 33 cm invece di 17 è sparito: in 2,5 km il fotogramma peggiore è 166 ms, 3 oltre i 100 ms, nessuno oltre 250. Lecce è pronta 1,3 km prima del centro.
   - Manca: guardare se i pedoni camminano ancora bene nei vicoli stretti con la NavMesh più grossolana; il passo da 0,16 s delle piante per la NavMesh; rifare la prova con un'auto guidata davvero; a Lecce restano 4400 disegni per fotogramma (auto in 15 pezzi l'una, 125 forme di finestra da 500 triangoli); misurare in una build vera e su telefono.
+  - Fatto il 14/12/2026, dopo aver guardato l'utente giocare: a Soleto, fuori dall'auto, il gioco crollava a 13-30 fotogrammi. Non era il caricamento ma la fisica: le ruote di circa 70 auto parcheggiate calcolate a ogni passo. Ora le auto vuote e ferme dormono (`Car.Dorme`): stesso punto da 57 a 72 fotogrammi di giorno, da 43 a 51 di notte, e il crollo salendo in auto (18-26) non si è ripresentato. Urto contro un'auto che dorme: si comporta come prima.
 - [ ] **Controller**: gamepad per guida, a piedi, menu e mappa
   - Scritto il 13/12/2026 (`Scripts/Core/Comandi.cs`, schema nel README), compila e il gioco parte.
   - Provato dall'utente il 14/12/2026 con un pad tipo PS4: i comandi funzionano tutti. Prima la visuale girava da sola, perché assi e pulsanti PlayStation sono in un altro ordine: ora il tipo di pad si riconosce dal nome. Un pad Xbox vero resta da provare.
-  - Manca: selezione nei pannelli fatti col mouse (scommesse, negozi, diario), scelta diretta dell'arma, vibrazione, scritte a schermo che dicono ancora "premi F".
+  - Manca: selezione nei pannelli fatti col mouse (scommesse, negozi, diario), scelta diretta dell'arma, vibrazione, scritte a schermo che dicono ancora "premi F" in qualche testo delle missioni (l'HUD dal 14/12/2026 mostra i pulsanti del pad in uso).
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 
 ## 2. Cose da fare
@@ -37,6 +38,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Letto il codice il 14/12/2026: le stelle salgono già coi reati e le Gazzelle inseguono; si seminava solo allontanandosi.
   - Fatto lo stesso giorno (`WantedSystem`): salire su un'altra auto fuori vista (ti riconoscono a 22 m invece di 68, le stelle scendono in metà tempo); riverniciare in officina fuori vista azzera le stelle; da 3 stelle un posto di blocco di traverso 190 m avanti; sotto le stelle c'è scritto come seminarli. Provato chiamando le funzioni in gioco, non con un inseguimento giocato.
   - Manca: un inseguimento vero (il posto di blocco compare in vista? si riesce ad aggirare?); più Gazzelle per blocco; elicottero o chiodi no.
+  - Fatto il 14/12/2026, dopo una partita vera: con una stella sola l'agente sparava e uccideva in 5 s; ora ti blocca e ti arresta (`SalentoGame.Arresta`, multa 40 €, rilascio nel paese più vicino). L'auto appena rubata non vale più come "cambiata": una stella durava 10 s. Provato l'arresto in gioco (24 s dal reato, stando fermi); da provare: scappare a piedi dall'agente.
+  - La vita risale da sola: dopo 10 s senza danni, 2 punti al secondo.
 - [ ] **Attività brevi e frequenti**: consegne con l'Ape, gare tra paesi, pesca, raccolta delle olive
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
