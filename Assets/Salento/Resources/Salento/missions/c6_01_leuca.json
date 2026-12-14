@@ -270,8 +270,12 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "E tu, De Paolis. In due mesi ho ventitré ricoveri per «caduta dalle scale» e nemmeno una denuncia. Qui non parla nessuno. Neanche quelli a cui spari.",
+          "text": "E tu, De Paolis. In due mesi ho ventitré ricoveri per «caduta dalle scale» e nemmeno una denuncia.",
           "nota": "A Uccio, senza alzare la voce"
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Qui non parla nessuno. Neanche quelli a cui spari."
         },
         {
           "speaker": "Uccio",

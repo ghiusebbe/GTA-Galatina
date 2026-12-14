@@ -37,7 +37,9 @@ Uccio vuole il libro, e il libro sta dove vanno i soldi. Lu Scarpone, quando Scr
 Fedeltà: da verificare»), e a pagina trentuno suo padre: «Richiesto: un viaggio. Risposta: no», la pagina più corta del libro.
 Uccio vuole strappare tre pagine; lo zio gli dice che strappare le pagine degli amici è quello che fa Scrascia.
 Il libro arriva intero alla commissaria. Al faro di Leuca Scrascia aspetta un elicottero che era un favore, e i favori non valgono più:
-Uccio gli riporta l'insulina, e non vuole niente in cambio. Zio e nipote vanno insieme in Procura, con una teglia di pasticciotti.
+Uccio gli riporta l'insulina, e non vuole niente in cambio. Degli uomini di Scrascia finiti all'ospedale
+nessuno ha denunciato niente («caduti dalle scale»): è il silenzio di sempre, e stavolta protegge Uccio. Va lui a dirlo.
+Zio e nipote vanno insieme in Procura, con una teglia di pasticciotti.
 
 Il 29 giugno le luminarie le montano i ragazzi del paese e non le paga nessuno. Ma la mattina dopo il figlio di Scrascia
 presenta la lista per le elezioni. Uccio ha l'obbligo di firma ogni lunedì in caserma, e pianta dieci ulivi che daranno frutto

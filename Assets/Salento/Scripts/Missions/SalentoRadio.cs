@@ -240,8 +240,10 @@ namespace Salento.Missions
                 m_newsPool.Add("Radio Grecìa: Siamo tornati in onda! Dopo la lettura del quaderno dei voti, il Prefetto ha sciolto il consiglio comunale di Galatina.");
             if (save != null && save.IsCompleted("c3_01_barocco"))
                 m_newsPool.Add("Radio Grecìa: Terremoto a Lecce! Spariti dallo studio Carrozzo gli atti degli uliveti: tra i venditori, decine di defunti.");
-            if (save != null && save.IsCompleted("c3_03_vendetta_ragno"))
-                m_newsPool.Add("Radio Grecìa: Galatina non si piega! Respinto l'assalto alla pasticceria De Paolis in Piazza San Pietro.");
+            if (save != null && save.IsCompleted("c3_02_il_prestanome"))
+                m_newsPool.Add("Radio Grecìa: Pronto soccorso di Lecce, quattro ricoveri in un pomeriggio per «caduta dalle scale». Lavorano tutti per lo stesso studio legale. Lo studio è al piano terra.");
+            if (save != null && save.IsCompleted("c5_01b_castro_covo"))
+                m_newsPool.Add("Radio Grecìa: Ospedali del Salento, ventitré «cadute dalle scale» in due mesi. Nessuna denuncia. L'Ordine degli ingegneri chiede una verifica sulle scale.");
             if (save != null && save.IsCompleted("c4_02_porto_selvaggio"))
                 m_newsPool.Add("Radio Grecìa: Sventato uno sbarco a Porto Selvaggio: sacchi di contanti e manifesti elettorali già stampati. Il Comune è sciolto, la campagna no.");
             if (save != null && save.IsCompleted("c6_01_leuca"))

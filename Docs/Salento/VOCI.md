@@ -125,6 +125,7 @@ Battute corte (3–12 parole), monologhi lunghi solo per il cattivo nel finale.
 | I tre caffè e «lu ventu tene nu nome» | Gino, Uccio | c1_01 (il vento) → c2_00b → c6_02 («li tre cafè me li devi sempre») |
 | Il forno da trentamila euro | Zio Cosimo, Scrascia | c2_00 (il debito) → c3_03 (brucia: «lu debitu nu bruscia mai») → c6_03 (forno nuovo, a rate, in banca) |
 | Il no del padre | Don Mimmo, Mesciu Ninu, Maresciallo | c2_00b («nu trasìa cu la manu stesa») → c4_01 → c5_01b (pagina trentuno) → c6_01 |
+| «Caduti dalle scale» | Scrascia, Maresciallo, Radio Grecìa | c3_03 (il favore di Scrascia) → radio → c6_01 (il Maresciallo) → c6_02 («tre ure») |
 | La firma | Carrozzo, Don Totò, Nonna Tetta | c2_00 («na formalità») → c3_01 → c3_02 → c6_01 → c6_03 (l'obbligo di firma) |
 | «Logistica» invece di contrabbando (l'unica battuta di Ninu) | Mesciu Ninu, Uccio | c4_01 |
 
