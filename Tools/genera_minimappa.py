@@ -28,6 +28,10 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proiezione import Proiezione  # noqa: E402
+from costa_osm import semplifica  # noqa: E402
+
 Image.MAX_IMAGE_PIXELS = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -66,7 +70,7 @@ SCRITTE_MARE = (190, 222, 232)
 # vie dei paesi dove passano le auto (come RoadNetwork.Drivable nel gioco)
 CARRABILI = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street",
              "trunk_link", "primary_link", "secondary_link", "tertiary_link"}
-MARI = [("MAR IONIO", -9900, -7000), ("MARE\nADRIATICO", 8500, 7400)]   # nome, x, z di gioco
+MARI = [("MAR IONIO", -9900, -7000), ("MARE\nADRIATICO", 10200, 7900)]   # nome, x, z di gioco
 
 
 def carica_rilievo():
@@ -127,11 +131,9 @@ def point_in_poly(poly, x, y):
 
 def main():
     w = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
-    lat0, lon0, scale = w["origin"]["lat"], w["origin"]["lon"], w["mapScale"]
-    cos0 = math.cos(math.radians(lat0))
-
-    def to_world(lat, lon):
-        return ((lon - lon0) * 111320 * cos0 * scale, (lat - lat0) * 110574 * scale)
+    cos0 = math.cos(math.radians(w["origin"]["lat"]))
+    pro = Proiezione(w)
+    to_world = lambda lat, lon: tuple(float(v) for v in pro.gioco(lat, lon))
 
     def real_m(lat_a, lon_a, lat_b, lon_b):
         return ((lon_b - lon_a) * 111320 * cos0, (lat_b - lat_a) * 110574)
@@ -336,7 +338,7 @@ def main():
         return all(is_land(a[0] + (b[0] - a[0]) * j / n + ox * e, a[1] + (b[1] - a[1]) * j / n + oz * e)
                    for j in range(n + 1) for e in (-1, 0, 1))
 
-    def giro(a, b, C=40, margine=6):
+    def giro(a, b, C=40, margine=6, peso=None):
         """Percorso libero da a a b: A* su una griglia di C metri, a 30 m almeno dalla riva."""
         libero = {}
 
@@ -367,7 +369,7 @@ def main():
                 return None
             for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
                 n = (c[0] + dx, c[1] + dz)
-                nc = costo[c] + math.hypot(dx, dz)
+                nc = costo[c] + math.hypot(dx, dz) * (1 + peso((n[0] * C, n[1] * C)) if peso else 1)
                 if (n not in costo or nc < costo[n]) and ok(n):
                     costo[n], da[n] = nc, c
                     heapq.heappush(coda, (nc + math.hypot(g[0] - n[0], g[1] - n[1]), n))
@@ -408,6 +410,8 @@ def main():
     #     dell'altro. Prima la linea puntava al centro e attraversava l'ultima fascia di case.
     roads_out, fatte, superstrade = [], set(), []
     for r in w["roads"]:
+        if r["kind"] == "ferrovia":                              # si traccia per ultima: vedi ferrovia()
+            continue
         tappe = [s for s in r["towns"] if s in tc or s in pois]
         pos = {s: tc[s] if s in tc else pois[s] for s in tappe}
         for s, prima in zip(tappe[1:], tappe):                   # luogo con un modello: la strada ci passa accanto
@@ -574,6 +578,16 @@ def main():
         return out
 
     strade_ = roads_out[:]
+    # binario dentro i paesi (Tools/sorgenti/ferrovia.json), in coordinate di gioco
+    ferro = json.load(open(os.path.join(HERE, "sorgenti", "ferrovia.json"), encoding="utf-8")) if any(r["kind"] == "ferrovia" for r in w["roads"]) else {"binari": {}}
+    binari = {t: [(tc[t][0] + x, tc[t][1] + z) for x, z in zip(b["punti"][::2], b["punti"][1::2])] for t, b in ferro["binari"].items()}
+    fuori_binari = []
+    for t, l in binari.items():
+        for l_ in (l, l[::-1]):
+            if math.dist(l_[-1], tc[t]) > towns[t]["radius"] - 30:
+                i = max(0, len(l_) - 4)
+                L = math.dist(l_[i], l_[-1]) or 1
+                fuori_binari += [(l_[-1][0] + (l_[-1][0] - l_[i][0]) / L * k, l_[-1][1] + (l_[-1][1] - l_[i][1]) / L * k) for k in range(40, 401, 40)]
     nomi_strada = {r["id"]: r for r in w["roads"]}
     for r, (ga, ea), (gb, eb) in superstrade:
         mezzi = [t for t in r["towns"][1:-1]]
@@ -623,6 +637,8 @@ def main():
         print(f"  {r['id']}: {lunga(via):.0f} m, curva più stretta raggio {raggio[0]:.0f} m a {raggio[1]} m, {[round(c) for c in punto(via, raggio[1])[0]]}")
         # svincoli: sulla provinciale che la incrocia vicino al paese, se c'è; altrimenti con una bretella nuova
         svincoli = []
+        tondi_strade = len(tondi)
+        tondi.extend((x, z, 45) for x, z in fuori_binari)       # dove escono i binari niente rampe: di lì passa la ferrovia
         for t in mezzi:
             cand = []
             for s_ in strade_:
@@ -637,14 +653,16 @@ def main():
                     s_["line"] = con_vertice(con_vertice(s_["line"], sb - RAMPA), sb + RAMPA)
                     fatto = (sa, rr, "|".join(towns[x]["name"] for x in s_["tratta"]))
                     break
-            if not fatto:
+            for _ in range(4):                                  # bretella nuova: se da un'uscita non si passa, la successiva
+                if fatto:
+                    break
                 u, e = uscita(t, min((punto(via, m)[0] for m in range(300, int(lunga(via)) - 300, 40)), key=lambda p: math.dist(p, tc[t])), "SS")
                 e = e or u
-                for m in sorted(range(300, int(lunga(via)) - 300, 40), key=lambda m: math.dist(punto(via, m)[0], e))[:40]:
+                for m in sorted(range(300, int(lunga(via)) - 300, 40), key=lambda m: math.dist(punto(via, m)[0], e))[:120]:
                     X, (ux, uz) = punto(via, m)
                     lato = 1 if (e[0] - X[0]) * uz - (e[1] - X[1]) * ux > 0 else -1
                     q = lambda d: (X[0] + uz * lato * d, X[1] - ux * lato * d)
-                    if not all(abs(m - x[0]) > 520 for x in svincoli):
+                    if not all(abs(m - x[0]) > 520 for x in svincoli) or any(math.dist(X, p) < 330 for p in fuori_binari):
                         continue
                     br = [u, e, q(RAMPA + 50), q(-RAMPA)]
                     if not tratto_ok(e, br[2]):
@@ -671,6 +689,7 @@ def main():
                 print(f"  {r['id']}: svincolo {fatto[2]} a {fatto[0]:.0f} m")
             else:
                 print(f"  ATTENZIONE: {r['id']} senza svincolo per {t}")
+        del tondi[tondi_strade:]
         strade_ = [x for x in strade_ if not any(x is y for y in raccordi)]
         strade_ += [{"id": r["id"], "line": via}] + raccordi
         for m, rr, nome in svincoli:
@@ -679,6 +698,7 @@ def main():
                 via = con_vertice(via, m + k)
         next(x for x in strade_ if x["id"] == r["id"] and "tipo" not in x)["line"] = via
     # cavalcavia: ogni strada che incrocia una superstrada ci passa sopra
+    scavalchi = []
     for s_ in strade_:
         for o in strade_:
             if o is s_ or nomi_strada[o["id"]]["kind"] != "superstrada" or "tipo" in o or s_.get("tipo") == "rampa":
@@ -691,6 +711,208 @@ def main():
                     print("    ATTENZIONE: non ci sta, incrocio a raso")
                     continue
                 s_.setdefault("ponti", []).extend([round(sa, 1), round(mezza, 1)])
+                scavalchi.append(punto(s_["line"], sa)[0])
+
+    # --- ferrovia: dentro i paesi il binario vero (Tools/sorgenti/ferrovia.json), fuori un percorso nuovo che taglia le
+    #     strade di traverso. Dove una strada la incrocia si fa come nella realtà (incroci_ferrovia.json, da OSM):
+    #     passaggio a livello, strada sopra i binari o binari sopra la strada.
+    def ferrovia():
+        sorgenti = os.path.join(HERE, "sorgenti")
+        dati = ferro
+        veri = []
+        for lat, lon, tipo, classe in json.load(open(os.path.join(sorgenti, "incroci_ferrovia.json"), encoding="utf-8"))["incroci"]:
+            veri.append((lat, lon, tipo, classe))
+        dentro_ = binari
+
+        # fasce attorno alle strade: attraversarle costa, corrervi dentro no; svincoli e cavalcavia sono vietati
+        PX = 5
+        allx = [x for x, _ in coast]; allz = [z for _, z in coast]
+        mx, mz = min(allx) - 500, min(allz) - 500
+        misura = (int((max(allx) - mx + 500) / PX), int((max(allz) - mz + 500) / PX))
+        fascia, vietato = Image.new("L", misura), Image.new("L", misura)
+        dF, dV = ImageDraw.Draw(fascia), ImageDraw.Draw(vietato)
+        P = lambda p: ((p[0] - mx) / PX, (p[1] - mz) / PX)
+        tondo = lambda d, p, r: d.ellipse((P(p)[0] - r / PX, P(p)[1] - r / PX, P(p)[0] + r / PX, P(p)[1] + r / PX), fill=255)
+        for s_ in strade_:
+            super_ = nomi_strada[s_["id"]]["kind"] == "superstrada"
+            dF.line([P(p) for p in s_["line"]], fill=2 if super_ else 1, width=int((60 if super_ else 34) / PX))
+            if s_.get("tipo") == "rampa":
+                for p in s_["line"]:
+                    tondo(dV, p, 130)
+        for p in scavalchi:
+            tondo(dV, p, 260)
+        def legge(im, p):                                        # aV cambia a ogni tratta
+            c, r = int((p[0] - mx) / PX), int((p[1] - mz) / PX)
+            return int(im[r, c]) if 0 <= c < misura[0] and 0 <= r < misura[1] else 0
+        aF, aV = np.asarray(fascia), np.asarray(vietato)
+
+        def libero(a, b, curva=False):
+            """Il tratto attraversa le strade di traverso (oltre 45 gradi circa) e non tocca svincoli né altri binari."""
+            if not tratto_ok(a, b) or curva and (legge(aF, a) or legge(aF, b)):
+                return False
+            n, di_fila = max(1, int(math.dist(a, b) / 5)), 0
+            for j in range(n + 1):
+                p = (a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n)
+                if legge(aV, p):
+                    return False
+                f = legge(aF, p)
+                di_fila = di_fila + 5 if f else 0
+                if di_fila > (85 if f == 2 else 50):
+                    return False
+            return True
+
+        def da_treno(line, ta, tb):
+            """Curve da treno (raggio di 150-200 m almeno): la linea si piega come un righello elastico, restando vicina al
+            percorso trovato; dove toccherebbe case, mare o svincoli la si tiene più stretta al percorso."""
+            passo, tot = 15, lunga(line)
+            n = int(tot / passo) + 1
+            P0 = np.array([punto(line, tot * i / (n - 1))[0] for i in range(n)])
+            for g, t, e, i in ((line[0], ta, 1, 0), (line[-1], tb, -1, n - 1)):      # agli estremi continua il binario del paese
+                l = dentro_[t] if g == dentro_[t][-1] else dentro_[t][::-1]
+                q = punto(l, lunga(l) - 15)[0]
+                P0[i + e] = np.array(g) + (np.array(g) - np.array(q)) * passo / (math.dist(g, q) or 1)
+            D = np.diff(np.eye(n), 2, axis=0)
+            peso = np.ones(n)
+            peso[[0, 1, -2, -1]] = 1e6
+            for giri in range(12):
+                p = np.linalg.solve(np.diag(peso) + 1500 * D.T @ D, peso[:, None] * P0)
+                male = [i for i in range(2, n - 2) if ingombro(*p[i]) or not is_land(*p[i]) or legge(aV, p[i])
+                        if not (ingombro(*P0[i]) or not is_land(*P0[i]) or legge(aV, P0[i]))]
+                if not male:
+                    break
+                for i in male:
+                    peso[max(2, i - 3):min(n - 2, i + 4)] *= 1.6
+            a, b, c = p[:-2], p[1:-1], p[2:]
+            giro_ = np.abs((b - a)[:, 0] * (c - b)[:, 1] - (b - a)[:, 1] * (c - b)[:, 0])
+            r = passo ** 3 / np.maximum(giro_, 1e-6)
+            if r.min() < 120:
+                print(f"  ATTENZIONE: ferrovia {ta}-{tb}, curva da {r.min():.0f} m a {[round(float(v)) for v in b[r.argmin()]]}")
+            linea = [line[0]] + [tuple(map(float, q)) for q in p[1:-1]] + [line[-1]]
+            return semplifica(linea, linea, lambda i: 0.15)
+
+        linee, posati = [list(l) for l in dentro_.values()], []
+        for ta, tb in dati["tratte"]:
+            # "paese:0" o "paese:1": da quale capo del binario si parte; senza, quello più vicino
+            (ta, ka), (tb, kb) = ((x.split(":") + [""])[:2] for x in (ta, tb))
+            scelta = lambda t, k: [dentro_[t][-int(k)]] if k else [dentro_[t][0], dentro_[t][-1]]
+            capi = [(a, b) for a in scelta(ta, ka) for b in scelta(tb, kb)
+                    if all(math.dist(c, tc[t]) > towns[t]["radius"] - 30 for c, t in ((a, ta), (b, tb)))]
+            ga, gb = min(capi, key=lambda c: math.dist(*c))
+            def fuori_(g, t):                                    # si esce dritti dal paese, nella direzione del binario
+                l = dentro_[t] if g == dentro_[t][-1] else dentro_[t][::-1]
+                i = max(0, len(l) - 4)
+                L = math.dist(l[i], g) or 1
+                for k in (420, 330, 250, 180, 90, 60, 35):
+                    e = (g[0] + (g[0] - l[i][0]) / L * k, g[1] + (g[1] - l[i][1]) / L * k)
+                    if not ingombro(*e) and (k <= 90 or k < distanza * 0.3 and libero(fuori_al(g, l[i], 10), e)):
+                        return e
+                return g
+            distanza = math.dist(ga, gb)
+            fuori_al = lambda g, p, k: (g[0] + (g[0] - p[0]) / (math.dist(g, p) or 1) * k, g[1] + (g[1] - p[1]) / (math.dist(g, p) or 1) * k)
+            ea, eb = fuori_(ga, ta), fuori_(gb, tb)
+            # gli altri binari già posati non si tagliano, tranne accanto al capo in comune (è una diramazione)
+            vietato_ = vietato.copy()
+            d_ = ImageDraw.Draw(vietato_)
+            for l in posati:
+                d_.line([P(p) for p in l], fill=255, width=4)
+            for c in (ga, gb, ea, eb):
+                tondo_ = (P(c)[0] - 14, P(c)[1] - 14, P(c)[0] + 14, P(c)[1] + 14)
+                vietato_.paste(vietato.crop(tuple(int(v) for v in tondo_)), tuple(int(v) for v in tondo_[:2]))
+            aV = np.asarray(vietato_)
+            via = giro(ea, eb, 25, 10, lambda p: (40 if legge(aV, p) else 0) + (6 if legge(aF, p) else 0)) or giro(ea, eb, 25, 6)
+            if via is None:
+                print(f"  ATTENZIONE: ferrovia {ta}-{tb} senza percorso")
+                continue
+            via, pezzo, i = [ea] + via + [eb], [ea], 0
+            while i < len(via) - 1:
+                j = len(via) - 1
+                while j > i + 1 and not libero(via[i], via[j]):
+                    j -= max(1, (j - i) // 12)
+                j = max(j, i + 1)
+                pezzo.append(via[j])
+                i = j
+            pezzo = da_treno(curve_larghe([ga] + pezzo + [gb], lambda p, q: libero(p, q, True)), ta, tb)
+            posati.append(pezzo)
+            print(f"  ferrovia {ta}-{tb}: {lunga(pezzo):.0f} m")
+            # si attacca al binario del paese se quel capo è ancora libero, se no è una diramazione
+            for g in (ga, gb):
+                for l in linee:
+                    if l is not pezzo and (l[0] == g or l[-1] == g) and (pezzo[0] == g or pezzo[-1] == g):
+                        l = l if l[-1] == g else l[::-1]
+                        linee = [x for x in linee if x is not l and x != l and x != l[::-1]]
+                        pezzo = l + (pezzo if pezzo[0] == g else pezzo[::-1])[1:]
+                        break
+            linee.append(pezzo)
+
+        # tutto quello che la incrocia: strade fra i paesi e vie dei paesi (lì le posizioni sono quelle vere, al metro)
+        altre = [(s_["line"], s_, None, None) for s_ in strade_]
+        for t in osm:
+            for wy in osm[t]["ways"]:
+                if wy["kind"] != "rail":
+                    altre.append(([(tc[t][0] + x, tc[t][1] + z) for x, z in zip(wy["points"][::2], wy["points"][1::2])], None, t, wy))
+        PICCOLE = ("footway", "steps", "path", "track", "cycleway", "pedestrian", "service")
+        GRANDI = ("trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "ferrovia", "full", "yes")
+        conta = {}
+        for l in linee:
+            x0, x1, z0, z1 = min(p[0] for p in l), max(p[0] for p in l), min(p[1] for p in l), max(p[1] for p in l)
+            o = {"id": "ferrovia", "line": l, "incroci": [], "rialzi": []}
+            for line, s_, t, wy in altre:
+                if max(p[0] for p in line) < x0 or min(p[0] for p in line) > x1 or max(p[1] for p in line) < z0 or min(p[1] for p in line) > z1:
+                    continue
+                for sa, sb, sen in incroci(l, line):
+                    (x, z), (ux, uz) = punto(line, sb)
+                    if t:
+                        kind, larga = wy["kind"], wy["width"]
+                        tt = towns[t]
+                        d = lambda v: math.hypot(*(a - b for a, b in zip(real_m(tt["lat"], tt["lon"], v[0], v[1]), (x - tc[t][0], z - tc[t][1]))))
+                        vicini = [v for v in veri if d(v) < 30]
+                        piccola = kind in PICCOLE
+                        if vicini:
+                            v = min(vicini, key=lambda v: d(v) + (0 if v[2] == "livello" else 4))
+                            tipo, sbarre = v[2], v[3] in ("full", "yes")
+                        else:                                    # binario spostato rispetto al vero: il caso di 188 incroci su 202
+                            tipo, sbarre = "livello", not piccola
+                        if piccola and (tipo != "livello" or sen < 0.4):
+                            continue                             # sottopassi pedonali: il vialetto non sale sui binari
+                        if tipo == "strada_sopra":               # in mezzo alle case la via non ha posto per salire: si alza il binario
+                            tipo = "strada_sotto"
+                        nome = f"{t}, {wy['name'] or kind}"
+                    else:
+                        r_ = nomi_strada[s_["id"]]
+                        larga = 6 if s_.get("tipo") == "rampa" else 9 if s_.get("tipo") == "raccordo" else r_["width"]
+                        nome = s_["id"]
+                        if r_["kind"] == "superstrada" and "tipo" not in s_:
+                            tipo = "strada_sopra"                # SS101, SS16, SS274: quelle vere scavalcano sempre la ferrovia
+                        else:                                    # il più vicino fra quelli veri delle strade di quel genere
+                            lat, lon = pro.vero(x, z)
+                            v = min((v for v in veri if v[3] in GRANDI and v[3] != "trunk"), key=lambda v: math.hypot(*real_m(lat, lon, v[0], v[1])))
+                            tipo = v[2] if r_["kind"] != "sterrata" else "livello"
+                        sbarre = r_["kind"] != "sterrata"
+                    if tipo == "strada_sopra":
+                        mezza = round((5 + larga / 2 * math.sqrt(max(0, 1 - sen * sen))) / max(sen, 0.3), 1)
+                        if any(abs(sb - q) < 30 for q in s_.get("ponti", [])[::2]):     # due binari affiancati: un ponte solo
+                            k = next(k for k, q in enumerate(s_["ponti"]) if k % 2 == 0 and abs(sb - q) < 30)
+                            s_["ponti"][k + 1] = round(max(s_["ponti"][k + 1], mezza + abs(sb - s_["ponti"][k])), 1)
+                        elif min(sb, lunga(line) - sb) - mezza > 60 and sen > 0.35 and not any(abs(sb - q) < 230 for q in s_.get("ponti", [])[::2]):
+                            s_.setdefault("ponti", []).extend([round(sb, 1), mezza])
+                        else:
+                            tipo = "strada_sotto" if nomi_strada[s_["id"]]["kind"] == "superstrada" else "livello"
+                    if tipo == "strada_sotto":
+                        o["rialzi"] += [round(sa, 1), round((larga / 2 + 1.2) / max(sen, 0.35), 1)]
+                    if tipo == "livello":
+                        o["incroci"] += [round(x, 2), round(z, 2), round(ux, 3), round(uz, 3), larga, round(max(sen, 0.35), 2), 2 if sbarre else 1 if larga >= 4.5 else 0]
+                    conta[tipo] = conta.get(tipo, 0) + 1
+                    print(f"  ferrovia x {nome}: {tipo}, angolo {math.degrees(math.asin(min(1, sen))):.0f} gradi a {[round(x), round(z)]}")
+            strade_.append(o)
+        print("  incroci della ferrovia:", conta, f"- {sum(lunga(l) for l in linee) / 1000:.1f} km in {len(linee)} linee")
+        for i, a in enumerate(linee):
+            for b in linee[i + 1:]:
+                for sa, _, _ in incroci(a, b):
+                    X = punto(a, sa)[0]                          # vicino all'uscita di un paese è una diramazione, va bene
+                    if min(math.dist(X, c) for l in binari.values() for c in (l[0], l[-1])) > 480:
+                        print("  ATTENZIONE: due binari si incrociano a", [round(c) for c in X])
+    if "ferrovia" in nomi_strada:
+        ferrovia()
     roads_out = [{**{k: v for k, v in s_.items() if k not in ("line", "tratta")}, "points": [round(c, 2) for p in s_["line"] for c in p]} for s_ in strade_]
     anteprima = sys.argv[sys.argv.index("--anteprima") + 1:] if "--anteprima" in sys.argv else None
     if anteprima is None:
@@ -833,16 +1055,20 @@ def main():
             r, flat = tipi[geo["id"]], geo["points"]
             line = [(flat[i], flat[i + 1]) for i in range(0, len(flat), 2)]
             tipo = geo.get("tipo") or r["kind"]                  # "rampa" e "raccordo": i pezzi attorno a una superstrada
-            color = {"superstrada": SUPERSTRADA, "rampa": SUPERSTRADA, "statale": STATALE, "sterrata": STERRATA}.get(tipo, PROVINCIALE)
+            color = {"superstrada": SUPERSTRADA, "rampa": SUPERSTRADA, "statale": STATALE, "sterrata": STERRATA, "ferrovia": RAIL}.get(tipo, PROVINCIALE)
             larga = (2.6 if r["kind"] == "statale" else 2.0) if k < 0.5 else 1.3    # nella mappa intera più larghe del vero
             width = max(2, int({"rampa": 6, "raccordo": 9}.get(geo.get("tipo"), r["width"]) * k * larga))
             pezzi.append((line, color, width, tipo))
         pezzi = [(p, c, wd, kind) for p, c, wd, kind in pezzi if len(p) > 1]
-        pezzi.sort(key=lambda t: {"sterrata": 0, "statale": 2, "rampa": 3, "superstrada": 4}.get(t[3], 1))     # le statali sopra
+        pezzi.sort(key=lambda t: {"ferrovia": -1, "sterrata": 0, "statale": 2, "rampa": 3, "superstrada": 4}.get(t[3], 1))     # le statali sopra
         for piece, color, width, kind in pezzi:          # prima tutti i bordi, poi i colori: gli incroci restano puliti
             d.line([px(*q_) for q_ in piece], fill=STRADA_BORDO, width=width + max(2, int(width * 0.5)), joint="curve")
         for piece, color, width, kind in pezzi:
             d.line([px(*q_) for q_ in piece], fill=color, width=width, joint="curve")
+            if kind == "ferrovia":                               # a tratti chiari e scuri, come sulle carte
+                tot = sum(math.dist(a, b) for a, b in zip(piece, piece[1:]))
+                for s in range(0, int(tot) - 45, 90):
+                    d.line([px(*punto(piece, s + j)[0]) for j in (0, 15, 30, 45)], fill=(240, 238, 230), width=max(1, width // 2))
             if kind == "superstrada" and width >= 6:
                 d.line([px(*q_) for q_ in piece], fill=SPARTITRAFFICO, width=max(1, width // 6), joint="curve")
 

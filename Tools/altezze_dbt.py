@@ -172,7 +172,7 @@ def elabora(town_id, world, cos0):
     modelli = {f.split(".")[0] for f in os.listdir(os.path.join(RES, "Landmarks")) if not f.endswith(".meta")}
     punti_modelli = []
     for p in world["pois"]:
-        if p.get("town") == town_id and p["id"] in modelli:
+        if p.get("town") == town_id and p.get("modello", p["id"]) in modelli:
             x, y = local(p["lon"], p["lat"]) if "lon" in p else (0.0, 0.0)   # senza coordinate: centro paese + offset
             off = p.get("offset") or {}
             r = 2 * (p.get("clearRadius") or 6)

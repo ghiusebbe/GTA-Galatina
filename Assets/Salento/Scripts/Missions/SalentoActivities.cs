@@ -13,6 +13,7 @@ namespace Salento.Missions
     /// - Pasticceria e Bar (pasticciotti caldi, caffè leccese con boost corsa, rustici, Birra Ruffo)
     /// - Ferramenta / Armeria (armi salvate e giubbotto rinforzato)
     /// - Officina e Garage (riparazioni e noleggio mezzi salentini)
+    /// - Stazioni delle Ferrovie del Sud Estremo (biglietto e viaggio in treno fino alla stazione di un altro paese)
     /// - I 10 Tamburelli della Taranta (collezionabili sparsi nei monumenti del Salento)
     /// </summary>
     public class SalentoActivities : MonoBehaviour
@@ -22,7 +23,7 @@ namespace Salento.Missions
         public KeyCode interactKey = KeyCode.E;
         public float interactRadius = 3.2f;
 
-        public enum ActivityType { Betting, Food, Weapons, Garage, Bounty }
+        public enum ActivityType { Betting, Food, Weapons, Garage, Bounty, Train }
 
         public class ActivitySpot
         {
@@ -54,7 +55,7 @@ namespace Salento.Missions
         public IReadOnlyList<ActivitySpot> Spots => m_spots;
         public IReadOnlyList<CollectibleSpot> Collectibles => m_collectibles;
         public ActivitySpot NearbySpot { get; private set; }
-        public bool IsOpen => m_openSpot != null || m_missionBetMode || m_shop.Active;
+        public bool IsOpen => m_openSpot != null || m_missionBetMode || m_shop.Active || m_viaggio != null;
         public Vector3? ActiveBountyTarget
         {
             get
@@ -240,6 +241,13 @@ namespace Salento.Missions
             AddSpot("act_bounty_galatina", "galatina_villa", "Bacheca Taglie — Maresciallo Greco", "Galatina", new Vector2(11f, -8f), ActivityType.Bounty, "T");
             AddSpot("act_bounty_lecce", "lecce_santoronzo", "Bacheca Taglie — Lecce", "Lecce", new Vector2(14f, 10f), ActivityType.Bounty, "T");
 
+            foreach (var s in world.Data.pois.FindAll(Ferrovia.EStazione))
+                if (world.TryGetPoi(s.id, out _, out var rs))
+                {
+                    Vector3 b = rs * Ferrovia.Banchina(s);
+                    AddSpot("act_treno_" + s.town, s.id, s.name, world.Data.towns.Find(t => t.id == s.town)?.name ?? s.town, new Vector2(b.x, b.z), ActivityType.Train, "S");
+                }
+
             // I 10 Tamburelli della Taranta (collezionabili)
             AddCollectible("tamb_galatina_piazza", "galatina_piazza", "Tamburello di San Pietro",
                 "Piazza San Pietro: il 29 giugno qui suonano i tamburelli della festa.", new Vector2(12f, 8f));
@@ -269,7 +277,9 @@ namespace Salento.Missions
         {
             var world = SalentoWorld.Instance;
             if (!world.TryGetPoi(poi, out var p, out _)) return;
-            Vector3 wp = world.FindFreeSpot(p + new Vector3(offset.x, 0f, offset.y), 1f);
+            Vector3 wp = p + new Vector3(offset.x, 0f, offset.y);
+            // in banchina il punto è già quello giusto, e la pensilina sopra lo farebbe spostare sui binari
+            wp = type == ActivityType.Train ? Rilievo.A(wp) : world.FindFreeSpot(wp, 1f);
             var spot = new ActivitySpot
             {
                 id = id, poi = poi, title = title, town = town, offset = offset,
@@ -430,6 +440,90 @@ namespace Salento.Missions
             m_openSpot = null;
             m_simRunning = false;
             m_statusMsg = null;
+        }
+
+        // ------------------------------------------------------------------ treno
+
+        string m_viaggio;      // scritta sullo schermo nero durante il viaggio; null = non si viaggia
+        float m_nero;
+
+        static float Km(ActivitySpot a, ActivitySpot b)
+        {
+            var w = SalentoWorld.Instance;
+            var ta = w.Data.GetTown(a.id.Substring("act_treno_".Length));
+            var tb = w.Data.GetTown(b.id.Substring("act_treno_".Length));
+            return w.Projection.RealMetersBetween(ta.lat, ta.lon, tb.lat, tb.lon).magnitude / 1000f;
+        }
+
+        /// <summary>Biglietto: 4 euro più 70 centesimi al chilometro (chilometri veri, non quelli accorciati della mappa).</summary>
+        static int Prezzo(float km) => 4 + Mathf.RoundToInt(km * 0.7f);
+
+        /// <summary>Con le fermate, la littorina fa una quarantina di chilometri all'ora.</summary>
+        static int Minuti(float km) => 5 + Mathf.RoundToInt(km * 1.5f);
+
+        void DrawTrainUI(SalentoSave save)
+        {
+            GUILayout.Label("FERROVIE DEL SUD ESTREMO", m_boxTitle);
+            GUILayout.Label($"Biglietteria di {m_openSpot.town} · dove vai?", m_small);
+            GUILayout.Space(8);
+            if (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0)
+            {
+                GUILayout.Label("Ti stanno cercando: il capostazione non ti fa salire. Prima semina la polizia.", m_center);
+                return;
+            }
+            var qui = m_openSpot;
+            var mete = m_spots.FindAll(s => s.type == ActivityType.Train && s != qui);
+            mete.Sort((a, b) => string.Compare(a.town, b.town, StringComparison.CurrentCulture));
+            for (int i = 0; i < mete.Count; i++)
+            {
+                if (i % 2 == 0) GUILayout.BeginHorizontal();
+                float km = Km(qui, mete[i]);
+                if (GUILayout.Button($"<b>{mete[i].town}</b>\n€ {Prezzo(km)} · {Minuti(km)} min", m_button, GUILayout.Height(46), GUILayout.MinWidth(200)))
+                {
+                    if (save.TrySpend(Prezzo(km))) { StartCoroutine(Viaggia(qui, mete[i])); ClosePanel(); GUIUtility.ExitGUI(); }
+                    SetStatus("Non hai abbastanza soldi per il biglietto!");
+                }
+                if (i % 2 == 1 || i == mete.Count - 1) GUILayout.EndHorizontal();
+            }
+        }
+
+        System.Collections.IEnumerator Viaggia(ActivitySpot da, ActivitySpot a)
+        {
+            float km = Km(da, a);
+            m_viaggio = $"{da.town}  →  {a.town}";
+            SalentoAudio.PlayUi("ui_ok");
+            for (m_nero = 0f; m_nero < 1f; m_nero += Time.unscaledDeltaTime * 2f) yield return null;
+            m_nero = 1f;
+            yield return null;      // lo schermo nero si vede prima che il gioco si fermi a costruire il paese
+            var world = SalentoWorld.Instance;
+            var ped = Ped.Instance;
+            world.LoadTownsAround(a.worldPos, 50f);
+            yield return new WaitForSecondsRealtime(1.2f);
+            if (ped != null && !ped.IsDead)
+            {
+                var cc = ped.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                world.TryGetPoi(a.poi, out _, out var rot);
+                ped.transform.SetPositionAndRotation(Rilievo.A(a.worldPos) + Vector3.up * 0.4f, rot);
+                if (cc != null) cc.enabled = true;
+                Physics.SyncTransforms();
+                if (SalentoAtmosphere.Instance != null)
+                {
+                    int ora = Mathf.RoundToInt(SalentoAtmosphere.Instance.Hours * 60f) + Minuti(km);
+                    SalentoGame.SetHour(ora / 60 % 24, ora % 60);
+                }
+            }
+            for (; m_nero > 0f; m_nero -= Time.unscaledDeltaTime * 2f) yield return null;
+            m_viaggio = null;
+        }
+
+        void DrawViaggio(float W, float H)
+        {
+            GUI.color = new Color(0f, 0f, 0f, m_nero);
+            GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture);
+            GUI.color = new Color(1f, 1f, 1f, m_nero);
+            GUI.Label(new Rect(0, H * 0.44f, W, 60), m_viaggio, m_boxTitle);
+            GUI.color = Color.white;
         }
 
         // ------------------------------------------------------------------ logica Sala Slot & Virtualini
@@ -723,6 +817,7 @@ namespace Salento.Missions
                     ActivityType.Food => "Cibo salentino, caffè in ghiaccio e Tavolo di Briscola",
                     ActivityType.Weapons => "Attrezzi e difesa personale",
                     ActivityType.Bounty => "Incarichi rapidi e taglie del Maresciallo Greco",
+                    ActivityType.Train => "Prendi il treno per un altro paese",
                     _ => Ped.Instance != null && Ped.Instance.IsInVehicle
                         ? "Vernice, pezzi ed elaborazioni per questo mezzo"
                         : NearbySpot.garage ? "Ripara o noleggia un mezzo — per le modifiche entra con l'auto dalla serranda"
@@ -740,6 +835,7 @@ namespace Salento.Missions
                     $"<color=#ff9e66><b>TAGLIA:</b></color> {bc.title} — bersagli rimasti: <b>{alive}</b> (+ € {bc.reward})", m_center);
             }
 
+            if (m_viaggio != null) { DrawViaggio(W, H); return; }
             if (m_shop.Active) { m_shop.Draw(); return; }
             if (!IsOpen) return;
 
@@ -759,6 +855,8 @@ namespace Salento.Missions
                 DrawWeaponsUI(mm.Save);
             else if (m_openSpot.type == ActivityType.Bounty)
                 DrawBountyUI(mm.Save);
+            else if (m_openSpot.type == ActivityType.Train)
+                DrawTrainUI(mm.Save);
             else
                 DrawGarageUI(mm.Save);
 

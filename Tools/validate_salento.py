@@ -14,6 +14,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proiezione import Proiezione  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento")
 RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources")
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
@@ -57,16 +60,11 @@ def main():
             errors.append(f"città '{t['id']}' fuori dalla costa")
 
     # città troppo vicine (alla scala della mappa gli abitati si sovrapporrebbero)
-    scale = world.get("mapScale", 0.25)
-    lat0 = world["origin"]["lat"]
-    def meters(a, b):
-        dx = (b["lon"] - a["lon"]) * 111320 * math.cos(math.radians(lat0))
-        dy = (b["lat"] - a["lat"]) * 110574
-        return math.hypot(dx, dy)
+    pro = Proiezione(world)
     tl = world["towns"]
     for i in range(len(tl)):
         for j in range(i + 1, len(tl)):
-            d = meters(tl[i], tl[j]) * scale
+            d = math.dist(pro.gioco(tl[i]["lat"], tl[i]["lon"]), pro.gioco(tl[j]["lat"], tl[j]["lon"]))
             if d < tl[i]["radius"] + tl[j]["radius"]:
                 warnings.append(f"'{tl[i]['id']}' e '{tl[j]['id']}' si sovrappongono ({d:.0f} m < {tl[i]['radius'] + tl[j]['radius']} m)")
 

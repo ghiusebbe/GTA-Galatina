@@ -13,6 +13,10 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 
 - `world.json` → `origin` è il centro di Galatina. Tra un paese e l'altro la mappa è in scala ridotta (`mapScale` 0.35);
   **dentro un paese la scala è 1:1** (metri veri), relativa al centro del paese.
+  Attorno a Galatina la mappa è anche stirata (`mapPush`, `mapPushRadius`): per passare da lat/lon a coordinate di gioco
+  usa sempre `Tools/proiezione.py` (o `GeoProjection.ToWorld`), mai una moltiplicazione per `mapScale`. Se cambi uno dei
+  tre numeri rilancia, in ordine: `costa_osm.py`, `genera_suolo.py`, `genera_minimappa.py --solo-strade`,
+  `genera_rilievo.py`, `genera_minimappa.py`, `genera_cartelli.py`.
 - Posizione di un luogo con `town`: centro del paese + metri reali da (lat, lon) + `offset` (`x` = est, `y` = nord).
   Formula identica a `GeoProjection.RealMetersBetween`: x = Δlon · 111320 · cos(lat origine), y = Δlat · 110574.
 - `heading` ruota il luogo: la facciata guarda a **0 = sud, 90 = ovest, 180 = nord, 270 = est**.
@@ -30,6 +34,14 @@ il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e atto
 Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono vere ma le distanze accorciate, quindi le
 salite sono più ripide del vero. Controlla l'anteprima `Docs/Salento/rilievo_anteprima.png` e le quote stampate per paese.
 In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette il gioco (`Scripts/World/Rilievo.cs`).
+
+## Ferrovia
+
+Binari dentro i paesi e tratte fra un paese e l'altro: `Tools/sorgenti/ferrovia.json` (`"paese:0"` o `"paese:1"` sceglie da
+quale capo del binario si parte); incroci veri con le strade: `incroci_ferrovia.json`. `genera_minimappa.py` traccia la
+linea e scrive in `strade.json` passaggi a livello (`incroci`) e tratti rialzati (`rialzi`); le strade che passano sopra
+hanno `ponti`. Deve stampare zero righe "ATTENZIONE" (curve sotto i 120 m, binari che si tagliano). Le stazioni sono luoghi
+con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
 
 ## Aggiungere o spostare un luogo
 
@@ -51,6 +63,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/osm_to_salento.py -- <file.osm> <id paese>
 "$B" -b --python Tools/altezze_dbt.py -- <id paese>                # SEMPRE dopo osm_to_salento
 "$B" -b --python Tools/dettagli_citta.py -- <id paese>             # poi: larghezze vie, verde, alberi, muri...
+"$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 

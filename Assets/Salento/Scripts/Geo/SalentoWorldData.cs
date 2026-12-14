@@ -56,6 +56,9 @@ namespace Salento.Geo
         public Vector2 offset;
         /// <summary>Tipo di edificio speciale: chiesa, basilica, guglia, castello, faro, stazione, pasticceria, masseria, porto, piazza, frantoio, cava, ""</summary>
         public string landmark;
+        /// <summary>Modello 3D condiviso fra più luoghi (Resources/Salento/Landmarks/&lt;modello&gt;); vuoto = quello con l'id del luogo.</summary>
+        public string modello;
+        public string NomeModello => string.IsNullOrEmpty(modello) ? id : modello;
         /// <summary>Raggio lasciato libero da edifici procedurali.</summary>
         public float clearRadius = 14f;
         /// <summary>Colore principale (es. tenda del negozio), formato "#rrggbb".</summary>
@@ -94,6 +97,9 @@ namespace Salento.Geo
         public LatLon origin;
         /// <summary>Scala geografica: 1 = dimensioni reali. Le città sono comunque generate a scala reale.</summary>
         public float mapScale = 0.25f;
+        /// <summary>Mappa stirata attorno all'origine (Galatina): vedi GeoProjection.Accorcia.</summary>
+        public float mapPush;
+        public float mapPushRadius = 1f;
         public string startPoi;
         public List<LatLon> coastline = new List<LatLon>();
         public List<TownData> towns = new List<TownData>();

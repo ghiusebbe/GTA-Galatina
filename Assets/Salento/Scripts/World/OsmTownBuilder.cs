@@ -161,9 +161,7 @@ namespace Salento.World
                 if (pts.Count < 2) continue;
                 if (way.kind == "rail")
                 {
-                    props.Get(mats.Pietrisco).AddRibbon(pts, 3.2f, 0.088f);
-                    props.Get(mats.Ferro).AddRibbon(Offset(pts, 0.72f), 0.12f, 0.165f);
-                    props.Get(mats.Ferro).AddRibbon(Offset(pts, -0.72f), 0.12f, 0.165f);
+                    Ferrovia.Binario(props, mats, pts);     // di servizio: quello di corsa lo posa SalentoWorld.BuildRoads
                     continue;
                 }
                 bool isPedestrian = way.kind == "pedestrian" || way.kind == "footway" || way.kind == "living_street";
@@ -222,7 +220,7 @@ namespace Salento.World
             // --- 4. edifici: le sagome che contengono un monumento con un modello 3D vengono saltate
             var prefabSpots = new List<Vector2>();
             foreach (var poi in world.Data.pois)
-                if (world.HasLandmarkPrefab(poi.id) && world.TryGetPoi(poi.id, out var pp, out _))
+                if (world.HasLandmarkPrefab(poi) && world.TryGetPoi(poi.id, out var pp, out _))
                     prefabSpots.Add(new Vector2(pp.x, pp.z));
 
             var buildingPolys = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
