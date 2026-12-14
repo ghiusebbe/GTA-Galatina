@@ -57,7 +57,7 @@
         },
         {
           "speaker": "Padre Vito",
-          "text": "La settimana scorsa Scrascia voleva la cappella per una sfilata di abiti da sposa. Gli ho detto no. Due giorni dopo, il registro è sparito. Sarò malizioso io."
+          "text": "Scrascia voleva la cappella per una sfilata di abiti da sposa. Gli ho detto no. Due giorni dopo, il registro è sparito. Sarò malizioso io."
         },
         {
           "speaker": "Uccio",
@@ -65,12 +65,16 @@
         },
         {
           "speaker": "Padre Vito",
-          "text": "Alla Masseria Li Ragni. Stasera si sposa una con un milione di follower. Io non ti ho detto niente.",
+          "text": "Nell'ufficio di Scrascia, alla Masseria Li Ragni. Stasera lì si sposa una con un milione di follower: guardano tutti lei. Io non ti ho detto niente.",
           "nota": "Sottovoce"
         },
         {
           "speaker": "Uccio",
-          "text": "Quindi la Chiesa mi manda a rubare a un matrimonio. A Torino al catechismo non me l'avevano detto."
+          "text": "Quindi la Chiesa mi manda a rubare a un matrimonio."
+        },
+        {
+          "speaker": "Padre Vito",
+          "text": "Come diceva Papa Galeazzo: fate come dico, non come faccio."
         }
       ]
     },
@@ -93,9 +97,9 @@
       "type": "spawnPeds",
       "tag": "guardie",
       "poi": "masseria_li_ragni",
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
-      "weapon": 346,
+      "weapon": 336,
       "offset": {
         "x": 0,
         "y": -5
@@ -111,16 +115,16 @@
     },
     {
       "type": "giveWeapon",
-      "weapon": 346
+      "weapon": 336
     },
     {
       "type": "killAll",
       "tag": "guardie",
-      "text": "Elimina la sicurezza del matrimonio"
+      "text": "Stendi la sicurezza del matrimonio"
     },
     {
       "type": "goto",
-      "text": "Prendi il registro dalla suite degli sposi",
+      "text": "Prendi il registro dall'ufficio di Scrascia",
       "poi": "masseria_li_ragni",
       "radius": 3,
       "offset": {
@@ -130,8 +134,8 @@
     },
     {
       "type": "message",
-      "text": "Hai il registro. La sposa ti sta riprendendo in diretta.",
-      "seconds": 2
+      "text": "Hai il registro. Porta sbagliata: sei uscito nella suite degli sposi, in diretta.",
+      "seconds": 3
     },
     {
       "type": "dialogue",
@@ -158,7 +162,7 @@
       "poi": "masseria_li_ragni",
       "count": 3,
       "behaviour": "hostile",
-      "weapon": 350,
+      "weapon": 346,
       "offset": {
         "x": 0,
         "y": -40
@@ -210,7 +214,7 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Uccio De Paolis? Ottavio Scrascia. No, nu chiudire, ca nu te vindu nienti.",
+          "text": "Uccio De Paolis? Ottavio Scrascia. No, nu chiùtere, ca nu te indu nienti.",
           "it": "Uccio De Paolis? Ottavio Scrascia. No, non chiudere, che non ti vendo niente.",
           "nota": "Al telefono. Cordiale, come un vecchio amico"
         },
@@ -220,42 +224,41 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Ài rovinatu nu matrimoniu de centumila euro. Lu zitu è rimastu comu na zita mparata. Ma la diretta à fattu doi milioni, e lu sponsor è cuntentu. Moi sinti canusciutu comu lu sette de denari.",
-          "it": "Hai rovinato un matrimonio da centomila euro. Lo sposo è rimasto come una sposa abbandonata all'altare. Ma la diretta ha fatto due milioni, e lo sponsor è contento. Ora ti conoscono tutti, come il sette di denari.",
+          "text": "M'ài rovinatu nu matrimoniu te centumila euro. Ma la diretta à fattu doi milioni, e lu sponsor è cuntentu. Mo' sinti canusciutu comu lu sette te denari.",
+          "it": "Mi hai rovinato un matrimonio da centomila euro. Ma la diretta ha fatto due milioni, e lo sponsor è contento. Ora ti conoscono tutti, come il sette di denari.",
           "nota": "Al telefono. Ride piano"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Crai passa te l'ufficiu. Cuntamu de fatìa. E de lu debitu de zìuta.",
-          "it": "Domani passa in ufficio. Parliamo di lavoro. E del debito di tuo zio.",
+          "text": "Crai passa te la masseria. Cuntamu te fatìa. E te lu debitu te zìuta.",
+          "it": "Domani passa dalla masseria. Parliamo di lavoro. E del debito di tuo zio.",
           "nota": "Al telefono. Pausa prima del debito"
         },
         {
           "speaker": "Uccio",
           "text": "...Ce debitu?",
-          "nota": "Gelato",
-          "it": "...Che debito?"
+          "it": "...Che debito?",
+          "nota": "Gelato"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Ah. Nu te l'à dittu?",
-          "it": "Ah. Non te l'ha detto?",
+          "text": "Ah. Nu te l'à dittu.",
+          "it": "Ah. Non te l'ha detto.",
           "nota": "Al telefono. Quasi dispiaciuto"
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "E porta nu pasticciottu. Senza zuccheru, ca ieu tegnu lu diabete.",
+          "text": "E porta nu pasticciottu. Senza zùccaru, ca ièu tegnu lu diabete.",
           "it": "E porta un pasticciotto. Senza zucchero, che io ho il diabete.",
           "nota": "Al telefono. Leggero, riattacca"
         },
         {
           "speaker": "Uccio",
-          "text": "Un boss col diabete. Bene. Se va male, lo ammazzo con un pasticciotto normale.",
-          "nota": "Da solo, col telefono in mano"
+          "text": "Se va male, lo ammazzo con un pasticciotto normale."
         }
       ]
     }
   ],
   "reward": 400,
-  "outro": "Domani Uccio ha un appuntamento di lavoro. E una domanda per lo zio."
+  "outro": "Domani Uccio ha un appuntamento alla Masseria Li Ragni. E una domanda per lo zio."
 }

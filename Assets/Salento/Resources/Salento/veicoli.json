@@ -35,6 +35,7 @@
     { "model": 440, "marca": "Iveko",       "modello": "Weekly",           "ispirato_a": "Iveco Daily",              "peso": 2,  "tipo": "furgone", "classe": "furgone" },
     { "model": 498, "marca": "Iveko",       "modello": "Mensile",          "ispirato_a": "Iveco Daily (furgone)",    "peso": 1,  "tipo": "furgone", "classe": "furgone" },
     { "model": 499, "marca": "OM",          "modello": "Gattino",          "ispirato_a": "OM Leoncino",              "peso": 1,  "tipo": "furgone", "classe": "furgone" },
+    { "model": 588, "marca": "Citrona",     "modello": "Acca Pasticceria", "ispirato_a": "Citroën Type H (furgone del pane)", "peso": 1, "tipo": "furgone", "classe": "furgone" },
     { "model": 455, "marca": "Fiet",        "modello": "682 Ribaltabile",  "ispirato_a": "Fiat 682",                 "peso": 0,  "tipo": "camion", "classe": "camion" },
     { "model": 422, "marca": "Mitsubushi",  "modello": "L201",             "ispirato_a": "Mitsubishi L200",          "peso": 3,  "classe": "berlina", "maxSpeed": 37.5 },
     { "model": 466, "marca": "Lancetta",    "modello": "Epsilon",          "ispirato_a": "Lancia Delta",             "peso": 3,  "classe": "sportiva", "maxSpeed": 52.8 },
@@ -75,7 +76,7 @@
     { "model": 423, "marca": "Lata",        "modello": "Neve 4x4",         "ispirato_a": "Lada Niva",                "peso": 3,  "classe": "berlina", "maxSpeed": 33.3 },
     { "model": 411, "marca": "Alfa Remo",   "modello": "Duettino",         "ispirato_a": "Alfa Romeo Spider Duetto", "peso": 2,  "classe": "sportiva", "maxSpeed": 44.4 },
     { "model": 413, "marca": "Ferruri",     "modello": "Testadura",        "ispirato_a": "Ferrari Testarossa",       "peso": 1,  "classe": "supercar" },
-    { "model": 414, "marca": "Carabinieri", "modello": "Gazzella",         "ispirato_a": "Alfa Romeo 156 dei Carabinieri", "peso": 0, "classe": "sportiva" },
+    { "model": 414, "marca": "Carabinieri", "modello": "Gazzella",         "ispirato_a": "Gazzella dei Carabinieri (utilitaria sportiva)", "peso": 0, "classe": "sportiva" },
     { "model": 415, "marca": "Polizia",     "modello": "Pantera",          "ispirato_a": "Alfa Romeo 164 della Polizia",   "peso": 0, "classe": "sportiva" },
     { "model": 420, "marca": "Taxi",        "modello": "Lecce",            "ispirato_a": "",                         "peso": 0,  "classe": "berlina" },
     { "model": 416, "marca": "Ambulanza",   "modello": "118",              "ispirato_a": "",                         "peso": 0,  "tipo": "furgone", "classe": "furgone" }

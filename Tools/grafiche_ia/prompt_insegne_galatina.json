@@ -1,0 +1,562 @@
+[
+ {
+  "n": 1,
+  "id": "real_bicchiere_salentino",
+  "nome": "Bar Bicchiere Salentino",
+  "formato": "21:9",
+  "larghezza": 2.6,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 260 cm: Tavola di legno d'ulivo verniciata scura con lettere in ottone in rilievo, corsivo elegante \"Bicchiere Salentino\", un piccolo calice inciso, sotto in stampatello piccolo \"vini · aperitivi\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 2,
+  "id": "real_paradiso_3_0",
+  "nome": "Caffè Paradiso 3.0",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Cassonetto luminoso in plexiglass bianco latte con bordo in alluminio, scritta moderna verde foglia \"PARADISO 3.0\" con una piccola ala stilizzata, sotto \"caffè · cornetti · pasticciotti\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 3,
+  "id": "real_vanitoso",
+  "nome": "Caffè Vanitoso",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Lettere singole in metallo verniciato verde bottiglia con bordino dorato, corsivo elegante \"Caffè Vanitoso\", con uno specchietto ovale stilizzato al posto della o.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 4,
+  "id": "real_cupido",
+  "nome": "Pasticceria Cupido",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Fascia in vetro dipinto color crema dentro una cornice di legno laccato bordeaux, corsivo bordeaux \"Pasticceria Cupido\" con un piccolo arco e freccia dorati, sotto \"pasticciotti · dolci salentini\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 5,
+  "id": "real_anima___pancia",
+  "nome": "Ristorante Anima & Pancia",
+  "formato": "1:1",
+  "larghezza": 0.9,
+  "prompt": "Formato 1:1, quadrato.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 90 cm: Insegna a bandiera: pannello di legno viola scuro appeso a una staffa di ferro battuto nero, scritta serif crema \"Anima & Pancia\" con un cuore e una forchetta incrociati.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 6,
+  "id": "real_madò",
+  "nome": "Caffè Madò",
+  "formato": "21:9",
+  "larghezza": 2.4,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 240 cm: Grandi lettere in ferro corten arrugginito \"MADÒ\" con l'accento ben visibile, illuminate da due faretti a collo di cigno, piccolo \"caffè\" in corsivo bianco sopra.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 7,
+  "id": "real_cose_costose",
+  "nome": "Gioielleria Cose Costose",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Pannello di marmo bianco venato con lettere sottili in ottone lucido \"Cose Costose\", un piccolo diamante stilizzato, sotto \"oro · argento\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 8,
+  "id": "real_uvs",
+  "nome": "Abbigliamento Uvs",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Grande cassonetto luminoso di catena d'abbigliamento: fondo grigio antracite, lettere bianche spesse bastoni \"UVS\", sottile striscia arancione in basso. Non deve somigliare al logo o ai colori di nessuna catena di negozi vera.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 9,
+  "id": "real_il_nido_della_taranta",
+  "nome": "Ristorante Il Nido della Taranta",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Tavola di legno grezzo con scritta dipinta a mano in stile tradizionale \"Il Nido della Taranta\", un ragno stilizzato e un tamburello dipinti, colori rosso pompeiano e senape, sotto \"cucina salentina\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 10,
+  "id": "real_cielo",
+  "nome": "Abbigliamento Cielo",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Lettere singole in plexiglass azzurro retroilluminato, bastoni sottile e minimale \"CIELO\", su fascia bianca liscia.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 11,
+  "id": "real_dekko",
+  "nome": "Regali Dekko",
+  "formato": "1:1",
+  "larghezza": 0.7,
+  "prompt": "Formato 1:1, quadrato.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 70 cm: Insegna rotonda a bandiera in legno dipinto senape appesa a una staffa di ferro, lettere tonde marroni \"Dekko\" e un pacchetto regalo con fiocco.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 12,
+  "id": "real_virgola",
+  "nome": "Cartoleria Virgola",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Pannello in alluminio composito viola con una grande virgola gialla e la scritta bianca minuscola \"virgola\", sotto \"cartoleria · scuola\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 13,
+  "id": "real_scalone",
+  "nome": "Pasticceria Scalone",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Insegna storica anni '60: lettere in vetro opalino bordeaux su fondo crema dentro una cornice di legno scuro, \"Pasticceria Scalone\", colori un po' sbiaditi.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 14,
+  "id": "real_frisella_corner",
+  "nome": "Forno Frisella Corner",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Cassonetto luminoso verde ulivo, scritta bianca grassa e arrotondata \"FRISELLA CORNER\", una frisella con pomodorini disegnata, sotto \"friselle · pizzi · pane\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 15,
+  "id": "real_chalet_dei_gerani",
+  "nome": "Bar Chalet dei Gerani",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Insegna in legno chiaro da chalet con bordi intagliati, corsivo verde scuro \"Chalet dei Gerani\", gerani rossi dipinti ai lati.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 16,
+  "id": "real_stretto",
+  "nome": "Abbigliamento Stretto",
+  "formato": "21:9",
+  "larghezza": 2.6,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 260 cm: Lettere scatolate nere lucide, carattere altissimo e molto stretto \"STRETTO\", su fascia rosa cipria.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 17,
+  "id": "real_l_albero_di_osiride",
+  "nome": "Regali L'Albero di Osiride",
+  "formato": "1:1",
+  "larghezza": 0.8,
+  "prompt": "Formato 1:1, quadrato.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 80 cm: Pannello quadrato blu notte con un albero stilizzato in foglia d'oro e la scritta serif dorata \"L'Albero di Osiride\", sotto \"idee regalo\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 18,
+  "id": "real_fiordipagina",
+  "nome": "Libreria Fiordipagina",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Fascia di legno verniciato verde petrolio, lettere dipinte crema \"Fiordipagina\" con un fiore che nasce da un libro aperto, sotto \"libri · eventi\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 19,
+  "id": "real_terre___sapori_alimentari",
+  "nome": "Alimentari Terre - Sapori Alimentari",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Tavola di legno di recupero con scritta impressa a fuoco \"TERRE – Sapori Alimentari\", spighe di grano e rametti d'ulivo, sotto \"prodotti tipici salentini\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 20,
+  "id": "real_la_tana_della_volpe",
+  "nome": "Ristorante La Tana della Volpe",
+  "formato": "1:1",
+  "larghezza": 0.8,
+  "prompt": "Formato 1:1, quadrato.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 80 cm: Insegna a bandiera in ferro battuto con una volpe sagomata in lamiera e una targa rossa \"La Tana della Volpe\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 21,
+  "id": "real_carapace",
+  "nome": "Borse Carapace",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Cassonetto luminoso color crema con scritta bastoni marrone cuoio \"CARAPACE\" e una piccola valigia stilizzata, sotto \"borse · valigie · accessori\". Niente tartarughe. Non deve somigliare al logo o ai colori di nessuna catena di negozi vera.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 22,
+  "id": "real_favola",
+  "nome": "Libreria Favola",
+  "formato": "21:9",
+  "larghezza": 2.6,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 260 cm: Fascia blu notte con scritta serif crema \"Favola\" e stelline dorate, sotto \"libri · eventi\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 23,
+  "id": "real_orobella",
+  "nome": "Abbigliamento Orobella",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Lettere in acciaio lucido, serif elegante molto spaziato \"OROBELLA\", su pannello bianco opaco.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 24,
+  "id": "real_pizza_follia",
+  "nome": "Pizzeria Pizza Follia",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Insegna al neon rosso e verde su pannello nero, corsivo \"Pizza Follia\" e uno spicchio di pizza al neon, tubi e supporti visibili.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 25,
+  "id": "real_vento",
+  "nome": "Telefonia Vento",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Cassonetto luminoso turchese, scritta bianca moderna grassa \"VENTO\" con tre linee curve d'aria, sotto \"smartphone · ricariche\". Niente arancione. Non deve somigliare al logo o ai colori di nessuna catena di negozi vera.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 26,
+  "id": "real_soraurora",
+  "nome": "Rosticceria Soraurora",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Cassonetto luminoso bianco con plexiglass un po' ingiallito, scritta rossa arrotondata \"Rosticceria Soraurora\" e un sole arancione che sorge, sotto \"pizze · rustici · panzerotti\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 27,
+  "id": "real_teatro_averno",
+  "nome": "Gallerie Teatro Averno",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Insegna monumentale: lettere in ottone su fascia di pietra leccese, serif classico \"GALLERIE TEATRO AVERNO\", due maschere teatrali in rilievo ai lati.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 28,
+  "id": "real_partenopea",
+  "nome": "Pizzeria Partenopea",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Fascia dipinta rosa antico, corsivo bordeaux in stile napoletano \"Pizzeria Partenopea\", un Vesuvio stilizzato.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 29,
+  "id": "real_pilastri",
+  "nome": "Bar Pilastri",
+  "formato": "21:9",
+  "larghezza": 2.6,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 260 cm: Lettere scatolate in legno scuro \"Bar Pilastri\" con due colonnine disegnate ai lati, su fascia color terra.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 30,
+  "id": "real_il_cantafavole",
+  "nome": "Libreria Il Cantafavole",
+  "formato": "1:1",
+  "larghezza": 0.8,
+  "prompt": "Formato 1:1, quadrato.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 80 cm: Insegna a bandiera in legno dipinto ocra con un cantastorie che regge un libro, scritta \"Il Cantafavole\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 31,
+  "id": "real_della_via",
+  "nome": "Bar Della Via",
+  "formato": "21:9",
+  "larghezza": 2.6,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 260 cm: Fascia di intonaco crema con scritta dipinta a mano in bordeaux \"Bar della Via\", stile anni '70, vernice scrostata.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 32,
+  "id": "real_lo_sperone",
+  "nome": "Pub Lo Sperone",
+  "formato": "1:1",
+  "larghezza": 0.8,
+  "prompt": "Formato 1:1, quadrato.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 80 cm: Insegna da pub a bandiera in legno scuro con uno sperone da cavaliere dorato e la scritta in stile vittoriano \"Lo Sperone\", sotto \"birre · panini\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 33,
+  "id": "real_il_pagliaio",
+  "nome": "Ristorante Il Pagliaio",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Tavola di legno blu scuro con un covone di paglia dorato dipinto e lettere crema \"Il Pagliaio\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 34,
+  "id": "real_tuttocento",
+  "nome": "Bazar Tuttocento",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Cassonetto luminoso giallo vivo un po' scolorito, lettere rosse grasse \"TUTTOCENTO\", sotto \"casalinghi · regali\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 35,
+  "id": "real_corte_della_brace",
+  "nome": "Ristorante Corte della Brace",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Lettere in ferro nero \"Corte della Brace\" con una fiamma ritagliata in rame, montate su un pannello di intonaco chiaro.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 36,
+  "id": "real_del_campanile",
+  "nome": "Caffè Del Campanile",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Fascia bordeaux con un campanile stilizzato dorato e la scritta crema \"Caffè del Campanile\", sotto \"caffè · souvenir\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 37,
+  "id": "real_santa_cristina",
+  "nome": "Trattoria Santa Cristina",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Targa in maiolica dipinta a mano, bianca e blu, \"Trattoria Santa Cristina\" con decori di limoni e foglie.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 38,
+  "id": "real_civico_11",
+  "nome": "Ristorante Civico 11",
+  "formato": "1:1",
+  "larghezza": 0.6,
+  "prompt": "Formato 1:1, quadrato.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 60 cm: Targa quadrata in ottone spazzolato su pannello verde scuro, grande numero \"11\" e scritta \"Civico\", sotto \"cucina salentina\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 39,
+  "id": "real_degli_orsetti",
+  "nome": "Focacceria Degli Orsetti",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Fascia azzurra con un orsetto simpatico che tiene una focaccia, lettere tonde \"Focacceria degli Orsetti\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 40,
+  "id": "real_salento_sogno_case",
+  "nome": "Immobiliare Salento Sogno Case",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Cassonetto luminoso bianco con scritta verde \"Salento Sogno Case\", una casetta col tetto e un sole, sotto \"case nel Salento\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 41,
+  "id": "real_domo",
+  "nome": "Foto · Ottica Domo",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Pannello blu notte con un paio di occhiali stilizzati e grandi lettere bianche \"DOMO\", sotto \"foto · ottica\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 42,
+  "id": "real_bacca",
+  "nome": "Pizzeria con cucina Bacca",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Lettere scatolate rosso bacca \"BACCA\" su fascia verde petrolio, con un rametto di bacche, sotto \"pizzeria con cucina\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 43,
+  "id": "real_arrostipizza",
+  "nome": "Rosticceria Arrostipizza",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Cassonetto luminoso rosso con plexiglass ingiallito, lettere gialle grasse \"ARROSTIPIZZA\" e uno spiedo stilizzato, sotto \"pizze · rustici · panzerotti\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 44,
+  "id": "real_galenica_leccese",
+  "nome": "Erboristeria Galenica Leccese",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Pannello verde salvia con un mortaio e foglie d'erbe, serif \"Galenica Leccese\", sotto \"erboristeria · cosmesi\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 45,
+  "id": "real_vento_quattro",
+  "nome": "Telefonia Vento Quattro",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Cassonetto luminoso turchese con un grande \"4\" bianco e la scritta \"VENTO QUATTRO\", sotto \"telefonia · internet\". Niente arancione. Non deve somigliare al logo o ai colori di nessuna catena di negozi vera.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 46,
+  "id": "real_coniglio_s",
+  "nome": "Telefonia Coniglio'S",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Cassonetto luminoso verde mela con un coniglietto stilizzato e la scritta bianca \"CONIGLIO'S\", sotto \"smartphone · ricariche\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 47,
+  "id": "real_ponento",
+  "nome": "Frutta e verdura Ponento",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Tavola dipinta a mano verde con frutta colorata, \"Frutta e Verdura Ponento\" in lettere da bottega.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 48,
+  "id": "real_zona_libera",
+  "nome": "Ristorante Zona Libera",
+  "formato": "21:9",
+  "larghezza": 2.6,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 260 cm: Lettere in ferro bianco \"Zona Libera\" su pannello marrone scuro, sotto \"cucina salentina\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 49,
+  "id": "real_bestie_house",
+  "nome": "Animali Bestie House",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Fascia ocra con impronte di zampe, silhouette di cane e gatto e la scritta marrone grassa \"BESTIE HOUSE\", sotto \"tutto per gli animali\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 50,
+  "id": "real_viva_minerva",
+  "nome": "Libreria Viva Minerva",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Fascia rosso pompeiano con una civetta dorata e la scritta serif crema \"Viva Minerva\", sotto \"libri · eventi\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 51,
+  "id": "real_muscarda",
+  "nome": "Rosticceria Muscarda",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Cassonetto luminoso crema con lettere rosse \"Rosticceria Muscarda\" e un panzerotto disegnato.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 52,
+  "id": "real_muscara",
+  "nome": "Cremeria Muscara",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Insegna anni '50 in lamiera smaltata color pastello, un cono gelato e il corsivo rosa e menta \"Cremeria Muscara\", sotto \"gelati · spumoni · creme\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 53,
+  "id": "real_stazione",
+  "nome": "Bar Stazione",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Pannello viola scuro con un orologio tondo da stazione a sinistra e lettere bianche \"Bar Stazione\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 54,
+  "id": "real_ginnastica",
+  "nome": "Caffè · Tabacchi Ginnastica",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Fascia blu con scritta bianca \"Caffè Ginnastica\" e, a sinistra, il cartello rettangolare blu con la grande T bianca dei tabacchi, sotto \"sali e tabacchi · caffè\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 55,
+  "id": "real_dak",
+  "nome": "Supermercato Dak",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Grande cassonetto luminoso bianco di supermercato, lettere squadrate verde bosco \"DAK\" con un carrellino stilizzato, sotto \"spesa di tutti i giorni\". Non deve somigliare al logo o ai colori di nessuna catena di negozi vera.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 56,
+  "id": "real_il_loggiato",
+  "nome": "Ristorante Il Loggiato",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Lettere in ottone \"Il Loggiato\" su lastra di pietra leccese con tre archetti incisi.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 57,
+  "id": "real_non_solo_selfie",
+  "nome": "Copisteria Non Solo Selfie",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Pannello blu con una macchina fotografica stilizzata e la scritta bianca \"Non Solo Selfie\", sotto \"stampe · fototessere\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 58,
+  "id": "real_la_guglia",
+  "nome": "Pizzeria La Guglia",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Fascia verde scuro con una guglia stilizzata dorata e la scritta crema \"Pizzeria La Guglia\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 59,
+  "id": "real_desper",
+  "nome": "Supermercato Desper",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Grande cassonetto luminoso blu notte di supermercato, lettere bianche \"DESPER\" con una stella gialla, sotto \"spesa di tutti i giorni\". Niente rosso, niente verde, niente alberi. Non deve somigliare al logo o ai colori di nessuna catena di negozi vera.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 60,
+  "id": "real_riva",
+  "nome": "Pasticceria Riva",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Fascia verde acqua con un'onda stilizzata e il corsivo bianco \"Pasticceria Riva\", sotto \"pasticciotti · dolci salentini\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 61,
+  "id": "real_conat",
+  "nome": "Supermercato Conat",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Grande cassonetto luminoso di supermercato verde e bianco, lettere tonde \"CONAT\", sotto \"spesa di tutti i giorni\". Niente rosso e niente giallo. Non deve somigliare al logo o ai colori di nessuna catena di negozi vera.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 62,
+  "id": "real_valle_del_re",
+  "nome": "Cantine Valle del Re",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Tavola di legno di botte con una corona e un grappolo d'uva dorati, scritta \"Cantine Valle del Re\", sotto \"prodotti tipici\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 63,
+  "id": "real_fiorentina",
+  "nome": "Cantina Fiorentina",
+  "formato": "1:1",
+  "larghezza": 0.8,
+  "prompt": "Formato 1:1, quadrato.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 80 cm: Insegna a bandiera in ferro battuto con un grappolo d'uva e una botticella, targa \"Cantina Fiorentina\", sotto \"vini del Salento\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 64,
+  "id": "real_katy",
+  "nome": "Bar Katy",
+  "formato": "21:9",
+  "larghezza": 2.4,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 240 cm: Insegna al neon anni '80, corsivo rosa \"Katy Bar\" su pannello nero, tubi e supporti visibili.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 65,
+  "id": "real_eurospan",
+  "nome": "Discount Eurospan",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Grande cassonetto luminoso rosso di discount, scritta bianca corsiva veloce \"EUROSPAN\" con una stellina bianca, sotto \"spesa di tutti i giorni\". Niente blu e niente giallo. Non deve somigliare al logo o ai colori di nessuna catena di negozi vera.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 66,
+  "id": "real_cristallo",
+  "nome": "Café Cristallo",
+  "formato": "21:9",
+  "larghezza": 2.8,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 280 cm: Lettere in plexiglass trasparente con bordo luminoso \"Café Cristallo\" su pannello viola.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 67,
+  "id": "real_acqua___shampoo",
+  "nome": "Profumeria Acqua & Shampoo",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Cassonetto luminoso bianco con bolle di sapone e scritta bordeaux \"Acqua & Shampoo\", sotto \"profumeria · casa\". Non deve somigliare al logo o ai colori di nessuna catena di negozi vera.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 68,
+  "id": "real_da_giampaolo",
+  "nome": "Chiosco Da Giampaolo",
+  "formato": "21:9",
+  "larghezza": 2.4,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 240 cm: Insegna di un chiosco in lamiera dipinta crema, scritta marrone a mano \"Da Giampaolo\" con una tazzina fumante.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 69,
+  "id": "real_familia",
+  "nome": "Supermercato Familia",
+  "formato": "21:9",
+  "larghezza": 3.2,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 320 cm: Grande cassonetto luminoso verde bottiglia di supermercato, lettere bianche \"FAMILIA\", sotto \"spesa di tutti i giorni\". Non deve somigliare al logo o ai colori di nessuna catena di negozi vera.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ },
+ {
+  "n": 70,
+  "id": "real_dolci_e_paraggi",
+  "nome": "Bar · Pasticceria Dolci e Paraggi",
+  "formato": "21:9",
+  "larghezza": 3.0,
+  "prompt": "Formato 21:9, orizzontale.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa 300 cm: Fascia blu con un pasticciotto dorato e il corsivo crema \"Dolci e Paraggi\", sotto \"bar · pasticceria\".\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente muro intorno, niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 dove l'oggetto non è rettangolare."
+ }
+]

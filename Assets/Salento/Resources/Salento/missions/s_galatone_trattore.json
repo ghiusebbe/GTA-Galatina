@@ -42,8 +42,15 @@
           "it": "Vai piano. È più vecchio di te, e funziona meglio. Come me."
         },
         {
-          "speaker": "Uccio",
-          "text": "Un Lamborghini! A Torino non ci crederanno. Non gli dico che è un trattore."
+          "speaker": "Compare Saro",
+          "text": "E ci me lu graffi, l'ulivetu te lu fazzu zappare cu le mani.",
+          "it": "E se me lo graffi, l'uliveto te lo faccio zappare con le mani.",
+          "nota": "Calmo. Non scherza"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Na Lamborghini! Crai a lu bar lu cuntu a tutti. Ca è nu trattore nu lu dicu.",
+          "it": "Una Lamborghini! Domani al bar lo racconto a tutti. Che è un trattore non lo dico."
         }
       ]
     },
@@ -68,8 +75,9 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Uccio",
-          "text": "Venti all'ora. Mi ha appena sorpassato una signora in bicicletta. Mi ha pure mandato a fanculo. Con affetto."
+          "speaker": "Gino",
+          "text": "Vinti a l'ura. M'à passatu na signura cu la bicicletta. M'à puru mandatu a fanculu. Cu affettu.",
+          "it": "Venti all'ora. Mi ha sorpassato una signora in bicicletta. Mi ha pure mandato a fanculo. Con affetto."
         }
       ]
     },
@@ -102,5 +110,6 @@
     }
   ],
   "reward": 320,
-  "outro": "Lento ma inarrestabile: l'olio nuovo ringrazia e Compare Saro ti lascia una bella mancia."
+  "outro": "Lento ma inarrestabile: l'olio nuovo ringrazia e Compare Saro ti lascia una bella mancia.",
+  "playAs": 7
 }

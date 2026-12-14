@@ -33,18 +33,18 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio, porta sta cassetta de fiche e friselle a zia Filomena a Nòha.",
-          "it": "Uccio, porta questa cassetta di fichi e friselle a zia Filomena a Noha."
+          "text": "Gino, porta sta cassetta de fiche e friselle a sorma Filomena, a Nòha.",
+          "it": "Gino, porta questa cassetta di fichi e friselle a mia sorella Filomena, a Noha."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "E nu fuscire cu l'Apetta: ci me rumpi le bottije de salsa, nu mangi pe' na simana.",
-          "it": "E non correre con l'Apetta: se mi rompi le bottiglie di salsa, non mangi per una settimana."
+          "text": "E nu fuscire cu l'Apetta: ci me rumpi le bottije de salsa, a lu bar tou nu trase cchiùi ciuvieddhri. Basta ca lu dicu a la missa.",
+          "it": "E non correre con l'Apetta: se mi rompi le bottiglie di salsa, al tuo bar non entra più nessuno. Basta che lo dico a messa."
         },
         {
-          "speaker": "Uccio",
-          "text": "Nonna, ete na minaccia?",
-          "it": "Nonna, è una minaccia?"
+          "speaker": "Gino",
+          "text": "Nonna Tetta, ete na minaccia?",
+          "it": "Nonna Tetta, è una minaccia?"
         },
         {
           "speaker": "Nonna Tetta",
@@ -100,13 +100,13 @@
       "lines": [
         {
           "speaker": "Zia Filomena",
-          "text": "Uè Uccio! Sinti sempre cchiùi beddhru. Pija ste sei bottije de salsa e dinni a Tetta ca la salutu.",
-          "it": "Ehi Uccio! Sei sempre più bello. Prendi queste sei bottiglie di salsa e di' a Tetta che la saluto."
+          "text": "Uè Gino, lu fiju de Nzina! Pija ste sei bottije de salsa e dinni a Tetta ca la salutu.",
+          "it": "Ehi Gino, il figlio di Nzina! Prendi queste sei bottiglie di salsa e di' a Tetta che la saluto."
         },
         {
-          "speaker": "Uccio",
-          "text": "Zia... ma è veru ca ài vindutu lu votu pe' na bombola?",
-          "it": "Zia... ma è vero che hai venduto il voto per una bombola?"
+          "speaker": "Gino",
+          "text": "Zia Filomè... ma è veru ca ài vindutu lu votu pe' na bombola?",
+          "it": "Zia Filomena... ma è vero che hai venduto il voto per una bombola?"
         },
         {
           "speaker": "Zia Filomena",
@@ -114,14 +114,14 @@
           "it": "Fa freddo a Noha, figlio mio. La bombola scalda. Il sindaco no."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "E Malafronte? Quiddhru beddhru?",
           "it": "E Malafronte? Quello bello?"
         },
         {
           "speaker": "Zia Filomena",
-          "text": "Mena, Uccio. Beddhru era beddhru. Ma la bombola dura de cchiùi.",
-          "it": "Ma dai, Uccio. Bello era bello. Ma la bombola dura di più."
+          "text": "Mena, Gino. Beddhru era beddhru. Ma la bombola dura de cchiùi.",
+          "it": "Ma dai, Gino. Bello era bello. Ma la bombola dura di più."
         }
       ]
     },
@@ -146,22 +146,23 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Pija sti sordi. E nu li spendere a li virtualini cu Gino.",
-          "it": "Prendi questi soldi. E non spenderli ai virtualini con Gino."
+          "text": "Pija sti sordi. E nu li spendere a li virtualini.",
+          "it": "Prendi questi soldi. E non spenderli ai virtualini."
         },
         {
-          "speaker": "Uccio",
-          "text": "Nonna, comu faci cu sai de li virtualini?",
-          "it": "Nonna, come fai a sapere dei virtualini?"
+          "speaker": "Gino",
+          "text": "Nonna Tetta, comu faciti cu sapiti de li virtualini?",
+          "it": "Nonna Tetta, come fate a sapere dei virtualini?"
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Iu sacciu tuttu. La mamma de Gino cunta. E Gino tene la capu de tròzzula.",
-          "it": "Io so tutto. La mamma di Gino parla. E Gino ha la testa che gira a vuoto."
+          "text": "Iu sacciu tuttu. Mammata cunta. E tie tieni la capu de tròzzula.",
+          "it": "Io so tutto. Tua madre parla. E tu hai la testa che gira a vuoto."
         }
       ]
     }
   ],
   "reward": 180,
-  "outro": "Sei bottiglie di salsa salve. Nonna Tetta ti ha già preparato le orecchiette per domenica."
+  "outro": "Sei bottiglie di salsa salve. Nonna Tetta ti ha messo da parte un piatto di orecchiette.",
+  "playAs": 7
 }

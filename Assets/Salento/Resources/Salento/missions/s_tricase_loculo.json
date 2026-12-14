@@ -47,8 +47,9 @@
           "it": "A Maglie c'è un falegname che fa casse strette. Portala e torna prima di mezzogiorno: il prete non aspetta."
         },
         {
-          "speaker": "Uccio",
-          "text": "Una bara a dieta. Va bene. Non faccio domande."
+          "speaker": "Gino",
+          "text": "Na cascia a dieta. Va bonu. Nu fazzu dumande.",
+          "it": "Una cassa a dieta. Va bene. Non faccio domande."
         },
         {
           "speaker": "Za' Nunziata",
@@ -79,8 +80,9 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Uccio",
-          "text": "Signore, mi scusi per le buche. Il Comune fa i loculi stretti e le buche larghe. Almeno è coerente."
+          "speaker": "Gino",
+          "text": "Bonanima, scusati pe' le fosse. Lu Comune face li loculi stritti e le fosse larghe. Armenu ete coerente.",
+          "it": "Buonanima, scusate per le buche. Il Comune fa i loculi stretti e le buche larghe. Almeno è coerente."
         }
       ]
     },
@@ -123,8 +125,9 @@
           "it": "Fatta. Sessantanove. Quarant'anni che faccio casse, e una cosa così mai."
         },
         {
-          "speaker": "Uccio",
-          "text": "Speriamo che nessuno gli dica che è stretta."
+          "speaker": "Gino",
+          "text": "Speramu ca ciuvieddhri li dice ca ete stritta.",
+          "it": "Speriamo che nessuno gli dica che è stretta."
         },
         {
           "speaker": "Mesciu Rocco",
@@ -160,8 +163,9 @@
           "it": "È entrato! Come un guanto! Dio te lo paghi, figlio."
         },
         {
-          "speaker": "Uccio",
-          "text": "Prego, signora. Le mie condoglianze. E i miei complimenti al falegname."
+          "speaker": "Gino",
+          "text": "De nienti, signura. Cundoglianze. E cumplimenti a lu falegname.",
+          "it": "Di niente, signora. Condoglianze. E complimenti al falegname."
         },
         {
           "speaker": "Za' Nunziata",
@@ -172,5 +176,6 @@
     }
   ],
   "reward": 450,
-  "outro": "Il funerale comincia in orario. Il loculo è a norma, il defunto pure."
+  "outro": "Il funerale comincia in orario. Il loculo è a norma, il defunto pure.",
+  "playAs": 7
 }

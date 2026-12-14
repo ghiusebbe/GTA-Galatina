@@ -12,7 +12,7 @@
   "requires": [
     "c3_01_barocco"
   ],
-  "summary": "L'Ing. Corrado Marra, l'architetto corrotto del resort abusivo a Porto Selvaggio, si incontra con la scorta di Scrascia davanti a Santa Croce. Interrompi lo scambio!",
+  "summary": "L'Ing. Corrado Marra, l'architetto corrotto del resort abusivo a Porto Selvaggio, si incontra con gli uomini di Scrascia davanti a Santa Croce. Ninetta chiama Gino: interrompi lo scambio!",
   "steps": [
     {
       "type": "setHour",
@@ -20,38 +20,24 @@
       "minute": 30
     },
     {
-      "type": "spawnPeds",
-      "tag": "ninetta",
-      "poi": "lecce_santoronzo",
-      "model": 40,
-      "count": 1,
-      "behaviour": "idle",
-      "weapon": -1,
-      "offset": {
-        "x": 12,
-        "y": -8
-      },
-      "heading": 180,
-      "mustSurvive": false
-    },
-    {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta",
-          "text": "Uccio, guarda che nome salta fuori dalle carte di Carrozzo: ingegner Corrado Marra. È lui la mente del resort di cemento a Porto Selvaggio."
+          "speaker": "Ninetta (al telefono)",
+          "text": "Gino, sei a Lecce? Bene. Dalle carte di Carrozzo salta fuori un nome: ingegner Corrado Marra. È lui la mente del resort di cemento a Porto Selvaggio."
         },
         {
-          "speaker": "Ninetta",
-          "text": "Alle sei incontra la scorta di Scrascia davanti a Santa Croce per consegnare le varianti truccate. Fermali e prendi i rilievi!"
+          "speaker": "Ninetta (al telefono)",
+          "text": "Alle sei incontra gli uomini di Scrascia davanti a Santa Croce, con le varianti truccate. Uccio non può. Prendi tu i rilievi."
         },
         {
-          "speaker": "Uccio",
-          "text": "Un ingegnere che vuole cementificare una pineta. Che originalità."
+          "speaker": "Gino",
+          "text": "N'ingegnere ca ole cu mmura na pineta. Ce fantasia.",
+          "it": "Un ingegnere che vuole murare una pineta. Che fantasia."
         },
         {
-          "speaker": "Ninetta",
-          "text": "È un ingegnere di qui. L'originalità non è richiesta. Il cemento sì."
+          "speaker": "Ninetta (al telefono)",
+          "text": "È un ingegnere di qui. La fantasia non è richiesta. Il cemento sì."
         }
       ]
     },
@@ -80,7 +66,7 @@
         126,
         127
       ],
-      "count": 4,
+      "count": 3,
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
@@ -108,8 +94,9 @@
           "text": "Chi è questo? Avevo detto massima discrezione! Io sono un professionista, non un bandito di paese!"
         },
         {
-          "speaker": "Uccio",
-          "text": "Un professionista che vuole murare Porto Selvaggio. Mi dia i disegni, ingegnere, o glieli faccio ingoiare arrotolati."
+          "speaker": "Gino",
+          "text": "Iu su' barista de paese, ca è peggiu: nui sapimu tuttu. Dàtime li disegni, ingegnè, o ve li fazzu gnuttire rutulati.",
+          "it": "Io sono barista di paese, che è peggio: noi sappiamo tutto. Mi dia i disegni, ingegnere, o glieli faccio ingoiare arrotolati."
         },
         {
           "speaker": "Ing. Marra",
@@ -128,21 +115,24 @@
       "models": [
         124,
         125,
-        126,
-        127
+        126
       ],
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
-      "weapon": 346,
+      "weapon": 336,
       "offset": {
         "x": -36,
         "y": -3
       }
     },
     {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
       "type": "killAll",
       "tag": "scorta_marra_ostile",
-      "text": "Metti fuori gioco la scorta senza uccidere l'Ing. Marra"
+      "text": "Stendi la scorta senza toccare l'Ing. Marra"
     },
     {
       "type": "dialogue",
@@ -152,12 +142,14 @@
           "text": "Fermo, fermo! Prendi la chiavetta, prendi tutto! Se Scrascia scopre che ho perso i progetti, mi fa sparire prima di domani..."
         },
         {
-          "speaker": "Uccio",
-          "text": "Ci pensi prima di firmare, la prossima volta. E sparisca da Lecce. Con quella giacca bianca la vedono da Brindisi. Pure i gabbiani."
+          "speaker": "Gino",
+          "text": "Pensàtinci prima de firmare, la prossima fiata. E sparìti de Lecce: cu sta giacca janca ve vìdenu de Brindisi. Puru li cucali.",
+          "it": "Ci pensi prima di firmare, la prossima volta. E sparisca da Lecce: con questa giacca bianca la vedono da Brindisi. Pure i gabbiani."
         }
       ]
     }
   ],
   "reward": 900,
-  "outro": "I rilievi abusivi sono nelle mani di Ninetta. Ma l'Ing. Marra ora è nel mirino di Scrascia..."
+  "outro": "I rilievi abusivi sono nelle mani di Ninetta. Ma l'Ing. Marra ora è nel mirino di Scrascia...",
+  "playAs": 7
 }

@@ -33,18 +33,18 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Uccio! Unu vestutu de carabinieri à dittu a Za' Rosina ca la fija à fattu n'incidente. S'à pijatu tuttu l'oru de la dote.",
-          "it": "Uccio! Uno vestito da carabiniere ha detto a zia Rosina che la figlia ha fatto un incidente. Si è preso tutto l'oro della dote."
+          "text": "Gino! Unu vestutu de carabinieri à dittu a Za' Rosina ca la fija à fattu n'incidente. S'à pijatu tuttu l'oru de la dote.",
+          "it": "Gino! Uno vestito da carabiniere ha detto a zia Rosina che la figlia ha fatto un incidente. Si è preso tutto l'oro della dote."
         },
         {
-          "speaker": "Uccio",
-          "text": "Nonna, e tie comu lu sai?",
-          "it": "Nonna, e tu come lo sai?"
+          "speaker": "Gino",
+          "text": "Nonna Tetta, e pecché chiamati a mie?",
+          "it": "Nonna Tetta, e perché chiamate me?"
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Za' Rosina à chiamatu a mie. Iu aggiu chiamatu a tie. Li carabinieri veri li chiamamu dopu. Prima le cose serie.",
-          "it": "Zia Rosina ha chiamato me. Io ho chiamato te. I carabinieri veri li chiamiamo dopo. Prima le cose serie."
+          "text": "Za' Rosina à chiamatu a mie. Nepùtema tene li guai soi, e tie sai sempre addù stae la gente. Li carabinieri veri li chiamamu dopu. Prima le cose serie.",
+          "it": "Zia Rosina ha chiamato me. Mio nipote ha i suoi guai, e tu sai sempre dove sta la gente. I carabinieri veri li chiamiamo dopo. Prima le cose serie."
         },
         {
           "speaker": "Nonna Tetta",
@@ -53,8 +53,9 @@
           "nota": "Secca, già col cappotto"
         },
         {
-          "speaker": "Uccio",
-          "text": "Quindi lo meno piano?"
+          "speaker": "Gino",
+          "text": "Allora lu vattu chianu?",
+          "it": "Allora lo picchio piano?"
         },
         {
           "speaker": "Nonna Tetta",
@@ -119,19 +120,20 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Bravo Uccio. Questo girava per tutto il Salento: Salice, Maglie, Galatina. I vecchi aprono la porta a una divisa."
+          "text": "Bravo Gino. Questo girava per tutto il Salento: Salice, Maglie, Galatina. I vecchi aprono la porta a una divisa."
         },
         {
           "speaker": "Maresciallo Greco",
           "text": "Dillo a tutti: i carabinieri veri non chiedono mai l'oro. E non chiamano mai per una figlia in ospedale."
         },
         {
-          "speaker": "Uccio",
-          "text": "Lo dico a tutti. Comincio dalla nonna: apre pure a quelli degli aspirapolvere. L'ultima volta ne ha comprati due."
+          "speaker": "Gino",
+          "text": "Lu dicu a tutti: de lu bar miu passa menzu paese. L'addhru menzu lu avvisa mamma.",
+          "it": "Lo dico a tutti: dal mio bar passa mezzo paese. L'altro mezzo lo avvisa mamma."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Quelli sono peggio dei ladri. I ladri almeno non ti fanno la dimostrazione."
+          "text": "Tua madre è più veloce della centrale operativa. L'ho detto anche al comandante."
         }
       ]
     },
@@ -150,22 +152,23 @@
       "lines": [
         {
           "speaker": "Nonna Tetta",
-          "text": "Za' Rosina dice ca t'ole cu te sposi la niputa. Iu l'aggiu dittu ca no.",
-          "it": "Zia Rosina dice che ti vuole far sposare la nipote. Io le ho detto di no."
+          "text": "Za' Rosina dice ca te ole pe' la niputa. Iu l'aggiu dittu ca no.",
+          "it": "Zia Rosina dice che ti vuole per la nipote. Io le ho detto di no."
         },
         {
-          "speaker": "Uccio",
-          "text": "Grazie, nonna. ...Pecché no?",
-          "it": "Grazie, nonna. ...Perché no?"
+          "speaker": "Gino",
+          "text": "Grazie, nonna Tetta. ...Pecché no?",
+          "it": "Grazie, nonna Tetta. ...Perché no?"
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Pecché la niputa tene giudiziu. E tie tieni trent'anni e dormi ncora a casa mia. Scornu.",
-          "it": "Perché la nipote ha giudizio. E tu hai trent'anni e dormi ancora a casa mia. Che vergogna."
+          "text": "Pecché la niputa tene giudiziu. E tie tieni trentadoi anni e li cunti te li face ncora mammata. Scornu.",
+          "it": "Perché la nipote ha giudizio. E tu hai trentadue anni e i conti te li fa ancora tua madre. Che vergogna."
         }
       ]
     }
   ],
   "reward": 500,
-  "outro": "L'oro di Za' Rosina è tornato nel cassetto. La divisa vera è tornata in caserma."
+  "outro": "L'oro di Za' Rosina è tornato nel cassetto. La divisa vera è tornata in caserma.",
+  "playAs": 7
 }

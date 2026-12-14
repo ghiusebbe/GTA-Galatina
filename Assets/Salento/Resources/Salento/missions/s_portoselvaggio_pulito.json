@@ -37,8 +37,9 @@
           "it": "Ogni estate la pineta si riempie di bottiglie e plastica. Servono due mani in più."
         },
         {
-          "speaker": "Uccio",
-          "text": "Ma chi viene in pineta con le bottiglie e se ne va senza?"
+          "speaker": "Gino",
+          "text": "Ma ci ene a la pineta cu le buttije e se ne vae senza?",
+          "it": "Ma chi viene in pineta con le bottiglie e se ne va senza?"
         },
         {
           "speaker": "Volontaria",
@@ -46,8 +47,9 @@
           "it": "Tutti. Poi su Instagram scrivono «paradiso». Paradiso di merda, coi pannolini sotto i pini."
         },
         {
-          "speaker": "Uccio",
-          "text": "Arrivo. A Torino la raccolta differenziata me l'hanno insegnata a multe."
+          "speaker": "Gino",
+          "text": "Sta begnu. A lu bar li bicchieri de l'addhri li ccoju iu de quindici anni: tegnu l'allenamentu.",
+          "it": "Arrivo. Al bar i bicchieri degli altri li raccolgo io da quindici anni: sono allenato."
         }
       ]
     },
@@ -114,8 +116,9 @@
           "text": "Diciotto sacchi! Il record era dodici."
         },
         {
-          "speaker": "Uccio",
-          "text": "Ho trovato una ciabatta, un materassino e un frigorifero. Un frigorifero. In pineta. Chi cazzo porta un frigorifero al mare?"
+          "speaker": "Gino",
+          "text": "Aggiu truvatu na ciabatta, nu materassinu e nu frigoriferu. Nu frigoriferu. A la pineta. Ci cazzu se porta nu frigoriferu a mare?",
+          "it": "Ho trovato una ciabatta, un materassino e un frigorifero. Un frigorifero. In pineta. Chi cazzo si porta un frigorifero al mare?"
         },
         {
           "speaker": "Volontaria",
@@ -126,5 +129,6 @@
   ],
   "reward": 150,
   "outro": "La pineta è pulita. Scrascia voleva costruirci un resort; ora è di tutti, e pulita.",
-  "repeatable": false
+  "repeatable": false,
+  "playAs": 7
 }

@@ -21,7 +21,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", 
 RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources")
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
-              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase"}
+              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase", "playAs"}
 LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
              "cava", "pineta", "quercia", "giardino", "porta"}
@@ -118,9 +118,16 @@ def main():
             if req not in missions:
                 errors.append(f"{where}: prerequisito '{req}' inesistente")
         tags, gone, timer_at = set(), set(), None
+        # chi è il giocatore: Uccio, finché un passo "playAs" (o il campo playAs della missione) non lo cambia
+        nomi_giocabili = {0: "Uccio", 7: "Gino"}
+        giocatore = nomi_giocabili.get(m.get("playAs", 0), "Uccio")
         for i, s in enumerate(m.get("steps", [])):
             at = f"{where} passo {i + 1} ({s.get('type')})"
             t = s.get("type")
+            if t == "playAs":
+                if s.get("model", 0) not in nomi_giocabili:
+                    errors.append(f"{at}: model {s.get('model')} non è un personaggio giocabile (0 = Uccio, 7 = Gino)")
+                giocatore = nomi_giocabili.get(s.get("model", 0), "Uccio")
             if t not in STEP_TYPES:
                 errors.append(f"{at}: tipo sconosciuto")
             if s.get("poi") and s["poi"] not in pois and s["poi"] not in towns:
@@ -156,14 +163,14 @@ def main():
             cast = {c.get("name"): c.get("tag") for c in m.get("cast", [])}
             for ln in s.get("lines", []):
                 sp = ln.get("speaker")
-                if sp in cast and cast[sp] not in tags:
+                if sp != giocatore and sp in cast and cast[sp] not in tags:
                     warnings.append(f"{at}: '{sp}' parla prima che il tag '{cast[sp]}' esista (niente scena su di lui)")
                 for a in ln.get("actions", []):
                     for k in ("who", "target"):
                         v = a.get(k)
                         if v and v in gone:
                             errors.append(f"{at}: azione '{a.get('act')}' con {k} '{v}' dopo il suo 'despawn'")
-                        elif v and v not in ("Uccio", "player") and v not in tags:
+                        elif v and v not in (giocatore, "player") and v not in tags:
                             errors.append(f"{at}: azione '{a.get('act')}' con {k} '{v}' prima che il tag esista")
                     if a.get("poi") and a["poi"] not in pois and a["poi"] not in towns:
                         errors.append(f"{at}: azione con poi '{a['poi']}' inesistente")

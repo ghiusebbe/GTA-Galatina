@@ -12,7 +12,7 @@
   "requires": [
     "c6_02_san_paolo"
   ],
-  "summary": "La mattina dopo la festa: un giro in Vespetta per Galatina libera. Libera, più o meno: a dicembre si vota.",
+  "summary": "La mattina dopo la festa arriva il Maresciallo: Uccio è agli arresti a casa della nonna, in attesa del processo. Il giro per Galatina lo fa Gino.",
   "steps": [
     {
       "type": "setHour",
@@ -35,34 +35,115 @@
       "model": 39
     },
     {
+      "type": "spawnPeds",
+      "tag": "greco",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -6,
+        "y": 2
+      },
+      "heading": 90,
+      "mustSurvive": false,
+      "model": 280
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "gino",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -9,
+        "y": -2
+      },
+      "heading": 90,
+      "mustSurvive": false,
+      "model": 7
+    },
+    {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Nonna Tetta",
-          "text": "Uccio, la commissaria se ne vae a dicembre. Poi se vota n'addhra fiata.",
-          "it": "Uccio, la commissaria se ne va a dicembre. Poi si vota un'altra volta."
-        },
-        {
-          "speaker": "Nonna Tetta",
-          "text": "E tie? Resti o fusci?",
-          "it": "E tu? Resti o scappi?"
+          "speaker": "Maresciallo Greco",
+          "text": "De Paolis Antonio. Il giudice ha firmato stanotte: arresti domiciliari, in attesa del processo."
         },
         {
           "speaker": "Uccio",
-          "text": "Nu lu sacciu ncora, nonna.",
-          "it": "Non lo so ancora, nonna."
+          "text": "Domiciliari? Marescià, iu già stau a casa de nonnama.",
+          "it": "Domiciliari? Maresciallo, io sto già a casa di mia nonna."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "Appunto: qui. Da questa porta non esci. Niente telefono e niente Vespa. E ringrazia: per quelli della cava, il pubblico ministero voleva Borgo San Nicola."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Nu lu sape mai ciuvieddhri.",
-          "it": "Non lo sa mai nessuno."
+          "text": "Marescià, lu tegnu iu. De casa mia nu è mai fusciutu ciuvieddhri: mancu maritama, ca nci pruvàu.",
+          "it": "Maresciallo, lo tengo io. Da casa mia non è mai scappato nessuno: nemmeno mio marito, che ci provò."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Mena, pija la Vespetta e fatte nu giru. Quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' lu vindere.",
-          "it": "Su, prendi la Vespetta e fatti un giro. Questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo."
+          "text": "Na firma t'à nguaiatu, e na firma te tene quai. Trasi, ca lu cafè se fridda.",
+          "it": "Una firma ti ha messo nei guai, e una firma ti tiene qui. Entra, che il caffè si raffredda."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nonna, lu furnu de lu ziu, li arberi de chiantare... Ci nci vae, mo'?",
+          "it": "Nonna, il forno dello zio, gli alberi da piantare... Chi ci va, adesso?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Nci vau iu. Me devi tre cafè, De Paolis: finu a quandu nu me li pachi, li cunti toi su' li mei.",
+          "it": "Ci vado io. Mi devi tre caffè, De Paolis: finché non me li paghi, i conti tuoi sono i miei."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Pija la Vespetta. E nu la tirare, ca tene cchiùi anni de tie.",
+          "it": "Prendi la Vespetta. E non tirarla, che ha più anni di te."
+        },
+        {
+          "speaker": "Maresciallo Greco",
+          "text": "La Vespa a lui sì: è incensurato. Non so come, ma è incensurato."
         }
       ]
+    },
+    {
+      "type": "despawn",
+      "tag": "gino"
+    },
+    {
+      "type": "despawn",
+      "tag": "greco"
+    },
+    {
+      "type": "playAs",
+      "model": 7,
+      "poi": "galatina_casa_nonna",
+      "offset": {
+        "x": -9,
+        "y": -2
+      },
+      "heading": 180,
+      "text": "ORA GIOCHI CON GINO"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "uccio_casa",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -3,
+        "y": 1
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 0
     },
     {
       "type": "spawnVehicle",
@@ -79,7 +160,7 @@
     {
       "type": "enterVehicle",
       "tag": "vespa_festa",
-      "text": "Sali sulla Vespetta"
+      "text": "Sali sulla Vespetta di Uccio"
     },
     {
       "type": "goto",
@@ -103,9 +184,9 @@
           "text": "Programma: «Luci per tutti». Il candidato promette luminarie gratis. Pagano gli altri."
         },
         {
-          "speaker": "Uccio",
-          "text": "Ma vaffanculu. Lu ragnu cade e la ragnatela se candida.",
-          "it": "Ma vaffanculo. Il ragno cade e la ragnatela si candida."
+          "speaker": "Gino",
+          "text": "Vintitré anni, e già prumette cose cu li sordi de l'addhri. Tale e quale a lu sire.",
+          "it": "Ventitré anni, e già promette cose con i soldi degli altri. Tale e quale al padre."
         }
       ]
     },
@@ -123,32 +204,28 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Gino (al telefono)",
-          "text": "Uccio! Lu sai? Scrascia junior m'à offertu nu postu de assessore a lu turismu!",
-          "it": "Uccio! Lo sai? Scrascia junior mi ha offerto un posto da assessore al turismo!",
-          "nota": "Al telefono, agitatissimo"
+          "speaker": "Scrascia junior (al telefono)",
+          "text": "Signor Gino? Ottavio Scrascia. Per l'assessorato al turismo ho pensato a lei: dal suo bar passa tutta Galatina."
         },
         {
-          "speaker": "Uccio",
-          "text": "E tie?",
-          "it": "E tu?"
+          "speaker": "Gino",
+          "text": "Appuntu. Passa tutta Galatina, e crai l'aggiu guardare an facce. No, grazie.",
+          "it": "Appunto. Passa tutta Galatina, e domani la devo guardare in faccia. No, grazie."
         },
         {
-          "speaker": "Gino (al telefono)",
-          "text": "Aggiu dittu no.",
-          "it": "Ho detto no."
+          "speaker": "Scrascia junior (al telefono)",
+          "text": "Ci pensi con calma. Mio padre diceva che un favore non si rifiuta: si rimanda."
         },
         {
-          "speaker": "Gino (al telefono)",
-          "text": "Mena, Uccio! Aggiu dittu no! Ce cazzu m'ài cumbinatu? Me sta faci diventare onestu, fiju de ndrocchia!",
-          "it": "Ma dai, Uccio! Ho detto no! Che cazzo mi hai combinato? Mi stai facendo diventare onesto, figlio di buona donna!",
-          "nota": "Disperato e fiero"
+          "speaker": "Gino",
+          "text": "Aggiu dittu no. Madonna mia, aggiu dittu no! Ce cazzu m'à cumbinatu Uccio? Me sta face diventare onestu.",
+          "it": "Ho detto no. Madonna mia, ho detto no! Che cazzo mi ha combinato Uccio? Mi sta facendo diventare onesto."
         }
       ]
     },
     {
       "type": "goto",
-      "text": "Torna alla Pasticceria De Paolis in Piazza San Pietro",
+      "text": "Vai alla Pasticceria De Paolis in Piazza San Pietro",
       "poi": "galatina_pasticceria",
       "radius": 8,
       "offset": {
@@ -176,14 +253,18 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Vidi la vetrina nova? L'aggiu pacata cu li sordi de lu cuntributu ca nu aggiu pacatu.",
-          "it": "Vedi la vetrina nuova? L'ho pagata coi soldi del contributo che non ho pagato.",
-          "nota": "Orgoglioso"
+          "text": "Gino. L'ànu chiusu a casa de la nonna, è veru? Meju: armenu sacciu addù stae.",
+          "it": "Gino. L'hanno chiuso a casa della nonna, vero? Meglio: almeno so dove sta."
         },
         {
-          "speaker": "Uccio",
-          "text": "Nienti ventu, quist'annu?",
-          "it": "Niente vento, quest'anno?"
+          "speaker": "Zio Cosimo",
+          "text": "Vidi lu furnu novu? A rate. Stavota la banca à dittu sì: tenìa paura cu dice no a unu ca è statu in Procura.",
+          "it": "Vedi il forno nuovo? A rate. Stavolta la banca ha detto sì: aveva paura di dire no a uno che è stato in Procura."
+        },
+        {
+          "speaker": "Gino",
+          "text": "E lu ventu, quist'annu, nu passa?",
+          "it": "E il vento, quest'anno, non passa?"
         },
         {
           "speaker": "Zio Cosimo",
@@ -191,45 +272,115 @@
           "it": "Il vento è in Procura. Quando si scioglie la neve, vengono fuori gli stronzi."
         },
         {
-          "speaker": "Uccio",
-          "text": "Zio, crai chiantu dieci arberi de ulie novi addu c'era lu focu. Leccino. Resìstenu a la Xylella.",
-          "it": "Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino. Resistono alla Xylella."
+          "speaker": "Zio Cosimo",
+          "text": "Dinni a Uccio ca li dieci arberi li chiantu iu, crai, addù c'era lu focu. Leccino: resìstenu a la Xylella.",
+          "it": "Di' a Uccio che i dieci alberi li pianto io, domani, dove c'era il fuoco. Leccino: resistono alla Xylella."
         },
         {
-          "speaker": "Zio Cosimo",
+          "speaker": "Gino",
           "text": "E quantu ci òlenu pe' l'ulive?",
           "it": "E quanto ci vuole per le olive?"
         },
         {
-          "speaker": "Uccio",
-          "text": "Vint'anni.",
-          "it": "Vent'anni."
+          "speaker": "Zio Cosimo",
+          "text": "Vint'anni. L'avvocatu dice ca a iddhru ne dannu ottu: face a tiempu.",
+          "it": "Vent'anni. L'avvocato dice che a lui ne danno otto: fa in tempo."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Vint'anni? ...Allora te tocca cu resti, fessa.",
-          "it": "Vent'anni? ...Allora ti tocca restare, scemo.",
-          "nota": "Pausa, poi lo dice come niente"
+          "text": "Te', pòrtali sti pasticciotti. E dinni ca lu camioncinu lu cangiu: cu la quarta.",
+          "it": "Tieni, portagli questi pasticciotti. E digli che il camioncino lo cambio: con la quarta."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Torna da Uccio, a casa di nonna Tetta",
+      "poi": "galatina_casa_nonna",
+      "radius": 8,
+      "offset": {
+        "x": -6,
+        "y": 0
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Lu furnu è novu, li arberi li chianta lu ziu crai, e Scrascia junior se candida. A mie m'à offertu lu turismu.",
+          "it": "Il forno è nuovo, gli alberi li pianta lo zio domani, e Scrascia junior si candida. A me ha offerto il turismo."
         },
         {
           "speaker": "Uccio",
-          "text": "Me sa de sì. Però lu camioncinu lu cangiamu: cu la quarta.",
-          "it": "Mi sa di sì. Però il camioncino lo cambiamo: con la quarta."
+          "text": "E tie ce l'ài dittu?",
+          "it": "E tu che gli hai detto?"
         },
         {
-          "speaker": "Zio Cosimo",
+          "speaker": "Gino",
+          "text": "No. E nu me dumandare percé, ca nu lu sacciu mancu iu.",
+          "it": "No. E non chiedermi perché, che non lo so nemmeno io."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Vint'anni pe' l'ulive, ottu pe' mie. Quandu iessu, me tocca puru cu spettu.",
+          "it": "Vent'anni per le olive, otto per me. Quando esco, mi tocca pure aspettare."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Crai tornu, cu li giurnali. Tie nu te mòvere de quai.",
+          "it": "Domani torno, coi giornali. Tu non muoverti da qui."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quista la tenìi pronta de stamatina.",
+          "it": "Questa ce l'avevi pronta da stamattina."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Trasi, Gino. Li arresti su' de Uccio, ma la taula è pe' tutti.",
+          "it": "Entra, Gino. Gli arresti sono di Uccio, ma la tavola è per tutti."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Nonna Tetta, iu tegnu lu bar apertu, e ciuvieddhri a retu a lu bancu.",
+          "it": "Nonna Tetta, io ho il bar aperto, e nessuno dietro al banco."
+        },
+        {
+          "speaker": "Nonna Tetta",
           "text": "Ài mangiatu? Ca pari nu stendinu.",
-          "it": "Hai mangiato? Che sembri uno stendino.",
-          "nota": "Ultima battuta del gioco"
+          "it": "Hai mangiato? Che sembri uno stendino."
         }
       ]
     },
     {
       "type": "message",
-      "text": "STORIA COMPLETATA — Il Salento è tuo. Le sue elezioni, un po' meno.",
+      "text": "STORIA COMPLETATA — Uccio resta a casa. Per il Salento, da oggi, gira Gino.",
       "seconds": 5
     }
   ],
   "reward": 2500,
-  "outro": "Fine della storia. Il ragno è caduto, la ragnatela si candida, e a Galatina crescono dieci ulivi nuovi."
+  "outro": "Fine della storia. Uccio aspetta il processo a casa della nonna, Scrascia junior si candida, e a Galatina crescono dieci ulivi nuovi. Da oggi giochi con Gino.",
+  "cast": [
+    {
+      "name": "Uccio",
+      "tag": "uccio_casa"
+    },
+    {
+      "name": "Gino",
+      "tag": "gino"
+    },
+    {
+      "name": "Nonna Tetta",
+      "tag": "nonna"
+    },
+    {
+      "name": "Maresciallo Greco",
+      "tag": "greco"
+    },
+    {
+      "name": "Zio Cosimo",
+      "tag": "cosimo_epilogo"
+    }
+  ]
 }

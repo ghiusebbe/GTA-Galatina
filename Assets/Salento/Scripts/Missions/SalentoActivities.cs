@@ -154,6 +154,8 @@ namespace Salento.Missions
         string m_briscolaSpotId;
         string m_briscolaLog = "";
         string m_ginoQuip = "";
+        /// <summary>Contro chi si gioca a briscola: Gino, o Zi' Ntoni quando il giocatore è Gino.</summary>
+        static string Rivale => Looks.PlayerModel == 7 ? "Zi' Ntoni" : "Gino";
         bool m_cpuLedCardReady;
         BriscolaCard m_cpuLedCard;
 
@@ -1151,7 +1153,9 @@ namespace Salento.Missions
             m_briscolaOver = false;
             m_briscolaSpotId = m_openSpot != null ? m_openSpot.id : null;
             m_briscolaLog = $"Nuova partita! Briscola: {CardLabel(m_trumpCard)} — Tocca a te!";
-            m_ginoQuip = "Gino: «Mena Uccio, famme vidire se a Turinu t'ài scordatu la briscula!»";
+            m_ginoQuip = Looks.PlayerModel == 7
+                ? "Zi' Ntoni: «Ssèttate, Gino. Osce te mparu comu se perde.»"
+                : Rivale + ": «Mena Uccio, famme vidire se a Turinu t'ài scordatu la briscula!»";
         }
 
         BriscolaCard DrawCard()
@@ -1244,19 +1248,19 @@ namespace Salento.Missions
             {
                 m_playerPts += trickPts;
                 m_playerLeads = true;
-                m_briscolaLog = $"Tu: {CardLabel(pCard)} vs Gino: {CardLabel(cCard)} → <color=#7CFC00><b>Prendi tu (+{trickPts} pt)!</b></color>";
+                m_briscolaLog = $"Tu: {CardLabel(pCard)} vs {Rivale}: {CardLabel(cCard)} → <color=#7CFC00><b>Prendi tu (+{trickPts} pt)!</b></color>";
                 m_ginoQuip = trickPts >= 10
-                    ? "Gino: «Mannaggia! M'ài pijatu lu caricu!»"
-                    : "Gino: «Bona presa, Uccio... ma la partita è longa!»";
+                    ? Rivale + ": «Mannaggia! M'ài pijatu lu caricu!»"
+                    : Rivale + ": «Bona presa, " + Looks.PlayerName + "... ma la partita è longa!»";
             }
             else
             {
                 m_cpuPts += trickPts;
                 m_playerLeads = false;
-                m_briscolaLog = $"Tu: {CardLabel(pCard)} vs Gino: {CardLabel(cCard)} → <color=#ff8888><b>Prende Gino (+{trickPts} pt)</b></color>";
+                m_briscolaLog = $"Tu: {CardLabel(pCard)} vs {Rivale}: {CardLabel(cCard)} → <color=#ff8888><b>Prende {Rivale} (+{trickPts} pt)</b></color>";
                 m_ginoQuip = trickPts >= 10
-                    ? "Gino: «A casa mia! Stu caricu è miu!»"
-                    : "Gino: «Liscio... e me la piju iu!»";
+                    ? Rivale + ": «A casa mia! Stu caricu è miu!»"
+                    : Rivale + ": «Liscio... e me la piju iu!»";
             }
 
             // pesca dal mazzo (chi ha preso pesca per primo)
@@ -1274,15 +1278,15 @@ namespace Salento.Missions
                 bool draw = m_playerPts == 60;
                 int payout = won ? m_briscolaStake * 2 : draw ? m_briscolaStake : 0;
                 save.RecordBriscola(m_briscolaStake, payout, won);
-                string lastTrick = $"Ultima mano — Tu: {CardLabel(pCard)} vs Gino: {CardLabel(cCard)}\n";
+                string lastTrick = $"Ultima mano — Tu: {CardLabel(pCard)} vs {Rivale}: {CardLabel(cCard)}\n";
                 m_briscolaLog = lastTrick + (won
                     ? $"<color=#7CFC00><b>HAI VINTO {m_playerPts} a {m_cpuPts}! (+ € {payout})</b></color>"
                     : draw
                         ? $"<color=#ffd24d><b>PAREGGIO 60 a 60! Puntata restituita (€ {payout})</b></color>"
-                        : $"<color=#ff7b7b><b>Vince Gino {m_cpuPts} a {m_playerPts} (- € {m_briscolaStake})</b></color>");
+                        : $"<color=#ff7b7b><b>Vince {Rivale} {m_cpuPts} a {m_playerPts} (- € {m_briscolaStake})</b></color>");
                 m_ginoQuip = won
-                    ? "Gino: «Te si' imparatu bbuenu! Caffè pagatu!»"
-                    : "Gino: «Ah! A Sampietru la briscula la cumandamu nui!»";
+                    ? Rivale + ": «Te si' imparatu bbuenu! Caffè pagatu!»"
+                    : Rivale + ": «Ah! A Sampietru la briscula la cumandamu nui!»";
             }
             else if (!m_playerLeads)
             {
@@ -1330,7 +1334,7 @@ namespace Salento.Missions
             GUILayout.Space(6);
 
             if (m_cpuLedCardReady)
-                GUILayout.Box($"Sul tavolo — Gino ha calato: {CardLabel(m_cpuLedCard)}  (rispondi con una carta!)", m_center, GUILayout.Height(36));
+                GUILayout.Box($"Sul tavolo — {Rivale} ha calato: {CardLabel(m_cpuLedCard)}  (rispondi con una carta!)", m_center, GUILayout.Height(36));
             else
                 GUILayout.Box("Tocca a te calare la prima carta della mano!", m_center, GUILayout.Height(36));
 

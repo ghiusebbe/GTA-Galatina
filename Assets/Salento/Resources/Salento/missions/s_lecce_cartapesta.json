@@ -37,8 +37,9 @@
           "it": "Carta, colla e gesso. Tre mesi di lavoro per questa statua di San Paolo."
         },
         {
-          "speaker": "Uccio",
-          "text": "Tre mesi di lavoro. E io devo portarla fino a Galatina in venti minuti. Nessuna pressione."
+          "speaker": "Gino",
+          "text": "Tre misi de fatìa. E iu l'aggiu purtare a Galatina intra vinti minuti. Tranquillu.",
+          "it": "Tre mesi di lavoro. E io devo portarla a Galatina in venti minuti. Tranquillo."
         },
         {
           "speaker": "Mastro cartapestaio",
@@ -69,8 +70,9 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Uccio",
-          "text": "Faccio piano sulle buche. Cioè, ci provo: Lecce è una buca con qualche strada intorno."
+          "speaker": "Gino",
+          "text": "Vau chianu su le fosse. Cioè, nci provu: Lecce è na fossa cu quarche strata ntornu.",
+          "it": "Vado piano sulle buche. Cioè, ci provo: Lecce è una buca con qualche strada intorno."
         }
       ]
     },
@@ -114,17 +116,19 @@
           "text": "È perfetta. La porteremo in processione il 29 giugno."
         },
         {
-          "speaker": "Uccio",
-          "text": "Ho guidato come se dietro ci fosse la nonna. Con la ciabatta in mano."
+          "speaker": "Gino",
+          "text": "Aggiu guidatu comu ci a retu tenìa mamma. Cu la cucchiara a manu.",
+          "it": "Ho guidato come se dietro avessi mamma. Col mestolo in mano."
         },
         {
           "speaker": "Padre Vito",
-          "text": "Hai fatto bene. Il mastro mi avrebbe chiamato per primo. E poi tua nonna."
+          "text": "Hai fatto bene. Il mastro avrebbe chiamato prima me. E poi tua madre."
         }
       ]
     }
   ],
   "reward": 400,
   "outro": "La statua di San Paolo è al suo posto. A Lecce la cartapesta è un'arte da quattro secoli.",
-  "repeatable": false
+  "repeatable": false,
+  "playAs": 7
 }

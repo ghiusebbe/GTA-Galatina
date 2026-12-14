@@ -36,8 +36,9 @@
           "text": "Si racconta che sotto la Quercia Vallonea abbiano trovato riparo cento cavalieri. Andiamo a vederla?"
         },
         {
-          "speaker": "Uccio",
-          "text": "Andiamo. La macchina è qui. Cento cavalieri no, ma cinque turisti ci stanno."
+          "speaker": "Gino",
+          "text": "Sciamu. La machina stae quai. Centu cavalieri no, ma cinque turisti nci stannu.",
+          "it": "Andiamo. La macchina è qui. Cento cavalieri no, ma cinque turisti ci stanno."
         }
       ]
     },
@@ -70,16 +71,18 @@
           "text": "Cento cavalieri sotto una quercia sola."
         },
         {
-          "speaker": "Uccio",
-          "text": "E i cavalli dove li mettevano? E dove pisciavano, cento cavalieri?"
+          "speaker": "Gino",
+          "text": "E li cavalli addù li mintìanu? E addù pisciàvanu, centu cavalieri?",
+          "it": "E i cavalli dove li mettevano? E dove pisciavano, cento cavalieri?"
         },
         {
           "speaker": "Guida",
           "text": "...Non me l'ha mai chiesto nessuno."
         },
         {
-          "speaker": "Uccio",
-          "text": "Dieci anni di call center. Le domande del cazzo sono il mio talento."
+          "speaker": "Gino",
+          "text": "Na vita a retu a nu bancu. Le dumande de cazzu le sentu tutte: quarcheduna m'è rimasta.",
+          "it": "Una vita dietro a un banco. Le domande del cazzo le sento tutte: qualcuna mi è rimasta."
         }
       ]
     },
@@ -116,13 +119,15 @@
           "text": "Eccola: secoli di storia sotto queste fronde. In Salento anche gli alberi hanno qualcosa da raccontare."
         },
         {
-          "speaker": "Uccio",
-          "text": "Cento cavalieri, una quercia, e neanche un parcheggio. Bei tempi."
+          "speaker": "Gino",
+          "text": "Centu cavalieri, na quercia, e mancu nu parcheggiu. Tiempi belli.",
+          "it": "Cento cavalieri, una quercia, e nemmeno un parcheggio. Bei tempi."
         }
       ]
     }
   ],
   "reward": 150,
   "outro": "I turisti scattano cento foto. Una per cavaliere.",
-  "repeatable": false
+  "repeatable": false,
+  "playAs": 7
 }

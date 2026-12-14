@@ -20,7 +20,14 @@ Leggilo quando scrivi o correggi uno script `bpy`, o quando uno script funziona 
   `lathe(mat, x, d, z, ...)` ma `ball(mat, x, z, d, r)`. Controlla la firma prima di usarli.
 - `kit.build()` riscrive le texture condivise `Modelli/textures/salento_*.png` (il disegno casuale dipende dai
   materiali usati): dopo la costruzione fai `git checkout -- Modelli/textures` se non le volevi cambiare.
-- Un render EEVEE qui dura 20-25 s: lanciane al massimo quattro per comando, o va oltre il tempo limite.
-- La collezione `Riferimento` (sagome dei vicini) esce nei render e può coprire i primi piani: nascondila per quelli.
-- Nel foglio di confronto i modelli vecchi presi da Git LFS escono rosa (texture con i percorsi del PC): il confronto
-  vale per scala e quantità di dettaglio, non per i colori. Non rilanciare il loro script solo per questo.
+- **Anteprime e foglio di confronto: non scriverli a mano**, c'è `Tools/anteprima_modello.py`:
+  ```bash
+  "$B" -b Modelli/<id>.blend --python Tools/anteprima_modello.py -- <cartella> [insieme fronte dettaglio retro]
+  "$B" -b --python Tools/anteprima_modello.py -- --confronto <immagine.png> <id> <id già fatto> [...]
+  ```
+  La camera si regola sulle misure del modello e nei primi piani nasconde la collezione `Riferimento`. Stampa anche
+  misure, triangoli e lato delle texture. Una vista dura 20-40 s: con un tempo limite di due minuti chiedine due o tre
+  per comando.
+- Nel confronto i modelli vecchi presi da Git LFS hanno le texture con i percorsi del PC: lo script li mostra senza
+  texture e lo dice. Per loro il confronto vale per scala e dettaglio, non per i colori. Non rilanciare il loro
+  script solo per questo.

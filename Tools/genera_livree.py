@@ -1,0 +1,91 @@
+"""Livree dei veicoli di Modelli/veicoli_esterni.py: disegni in metri (100 px = 1 m) che lo script stampa sulla carrozzeria.
+  *_fianco.png: il fianco sinistro visto da fuori, muso a sinistra (in basso a sinistra = davanti, a terra);
+  *_fianco_dx.png: il fianco destro visto da fuori, muso a destra (le scritte si leggono dritte su tutti e due).
+  *_cofano.png: visto dall'alto, muso in basso; la colonna centrale = asse dell'auto.
+Uso (sessione cloud, serve Pillow): python3 Tools/genera_livree.py  ->  Modelli/veicoli_esterni/livrea_*.png"""
+import os
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "Modelli", "veicoli_esterni")
+FONT = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "Hud", "PassionOne-Bold.ttf")
+PX = 100
+BIANCO, ROSSO, BLU = (236, 236, 230, 255), (184, 16, 14, 255), (28, 44, 96, 255)
+
+
+def tela(lung, alt):
+    img = Image.new("RGBA", (int(lung * PX), int(alt * PX)), (0, 0, 0, 0))
+    return img, ImageDraw.Draw(img)
+
+
+def y(img, z):            # da metri da terra a riga dell'immagine
+    return img.height - z * PX
+
+
+def scritta(d, img, testo, x0, x1, z0, z1, col):
+    """Testo che sta nel riquadro x0..x1 (metri dal muso) e z0..z1 (metri da terra), centrato."""
+    h = int((z1 - z0) * PX)
+    f = ImageFont.truetype(FONT, h)
+    while d.textlength(testo, font=f) > (x1 - x0) * PX and h > 6:
+        h -= 1
+        f = ImageFont.truetype(FONT, h)
+    w = d.textlength(testo, font=f)
+    a, b = f.getbbox(testo)[1], f.getbbox(testo)[3]
+    cx = (x0 + x1) / 2 * PX
+    cy = (y(img, z1) + y(img, z0)) / 2
+    d.text((cx - w / 2, cy - (a + b) / 2), testo, font=f, fill=col)
+
+
+class Fianco:
+    """Disegna lo stesso fianco a sinistra e a destra: x in metri dal muso, z in metri da terra."""
+    def __init__(self, lung, alt):
+        self.lung = lung
+        self.sx, self.dsx = tela(lung, alt)
+        self.dx, self.ddx = tela(lung, alt)
+
+    def _x(self, x, destra):
+        return self.lung - x if destra else x
+
+    def banda(self, x0, x1, z0, z1, col):
+        for img, d, destra in ((self.sx, self.dsx, False), (self.dx, self.ddx, True)):
+            a, b = sorted((self._x(x0, destra), self._x(x1, destra)))
+            d.rectangle((a * PX, y(img, z1), b * PX, y(img, z0)), fill=col)
+
+    def scritta(self, testo, x0, x1, z0, z1, col):
+        for img, d, destra in ((self.sx, self.dsx, False), (self.dx, self.ddx, True)):
+            a, b = sorted((self._x(x0, destra), self._x(x1, destra)))
+            scritta(d, img, testo, a, b, z0, z1, col)
+
+    def salva(self, nome):
+        self.sx.save(os.path.join(OUT, nome + "_fianco.png"))
+        self.dx.save(os.path.join(OUT, nome + "_fianco_dx.png"))
+
+
+def carabinieri():
+    """Gazzella: blu notte (lo mette lo script), tetto bianco, banda rossa lungo il fianco,
+    CARABINIERI bianco sulla portiera e sul cofano, 112 sul parafango dietro."""
+    f = Fianco(4.0, 1.7)
+    f.banda(0, 4.0, 0.54, 0.59, ROSSO)                       # banda rossa, da muso a coda
+    f.scritta("CARABINIERI", 1.10, 2.90, 0.63, 0.79, BIANCO)  # sulla portiera
+    f.scritta("112", 3.20, 3.70, 0.63, 0.77, BIANCO)          # parafango dietro
+    f.salva("livrea_carabinieri")
+    img, d = tela(2.0, 2.0)                                   # cofano: larghezza 2 m (asse al centro), 2 m dal muso
+    scritta(d, img, "CARABINIERI", 0.38, 1.62, 0.35, 0.52, BIANCO)
+    img.save(os.path.join(OUT, "livrea_carabinieri_cofano.png"))
+
+
+def furgone_pasticceria():
+    """Furgone 588: l'adesivo della Pasticceria De Paolis (fittizia) sul cassone."""
+    f = Fianco(4.4, 2.3)
+    f.scritta("Pasticceria De Paolis", 1.85, 4.05, 1.36, 1.62, BLU)
+    f.banda(2.05, 3.85, 1.29, 1.31, ROSSO)
+    f.scritta("pasticciotti a domicilio", 2.05, 3.85, 1.13, 1.26, ROSSO)
+    f.scritta("GALATINA", 2.45, 3.45, 0.96, 1.08, BLU)
+    f.salva("livrea_furgone_pasticceria")
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    carabinieri()
+    furgone_pasticceria()
+    print("livree in", OUT)

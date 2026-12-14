@@ -274,6 +274,9 @@ namespace Salento
             }
             ped.gameObject.AddComponent<PlayerController>();
             Ped.Instance = ped;
+            // dopo il finale si gira per il Salento con Gino
+            Looks.PlayerModel = 0;
+            if (save != null && save.playerModel != 0) Looks.SetPlayerCharacter(save.playerModel);
         }
     }
 

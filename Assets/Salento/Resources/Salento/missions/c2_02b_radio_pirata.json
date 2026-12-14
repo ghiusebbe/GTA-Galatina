@@ -12,7 +12,7 @@
   "requires": [
     "c2_02_pizzica"
   ],
-  "summary": "Il ripetitore di Radio Grecìa è stato sabotato. Riaccendilo sotto la Guglia e difendi Ninetta mentre legge in diretta i nomi del quaderno.",
+  "summary": "Il ripetitore di Radio Grecìa è stato sabotato. Riaccendilo sotto la Guglia e difendi Ninetta mentre legge in diretta i nomi del quaderno. Col casco in testa: nessuno deve riconoscerti.",
   "steps": [
     {
       "type": "setHour",
@@ -39,7 +39,7 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Quei bastardi hanno tagliato il cavo del ripetitore sotto la Guglia. Stasera leggo il quaderno in diretta, o domani lo bruciano."
+          "text": "Hanno tagliato il cavo del ripetitore sotto la Guglia. Stasera leggo i nomi in diretta, o domani quel quaderno cambia pagine."
         },
         {
           "speaker": "Uccio",
@@ -47,20 +47,27 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Trecento. Quattrocento con la casa di riposo. E la casa di riposo vota compatta. Come un esercito.",
-          "nota": "Seria, è un dato elettorale"
+          "text": "Trecento. Quattrocento con la casa di riposo. E la casa di riposo vota compatta."
         },
         {
           "speaker": "Ninetta",
-          "text": "Prendi l'Alfa e vola. Io scaldo la voce."
+          "text": "Prendi l'Alfa e vola. E mettiti questo."
         },
         {
           "speaker": "Uccio",
-          "text": "Una radio libera che va in onda solo se uno di Torino guida come un coglione."
+          "text": "Un casco."
         },
         {
           "speaker": "Ninetta",
-          "text": "Benvenuto nel servizio pubblico."
+          "text": "Di mio nonno. Se ti riconoscono, sei morto tu ed è morta la mia fonte."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "È un casco da Ape."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Mio nonno era prudente."
         }
       ]
     },
@@ -105,10 +112,6 @@
           "speaker": "Ninetta (al telefono)",
           "text": "...Guida, Uccio.",
           "nota": "Chiude subito"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Perfetto. Guido una macchina rubata per la libertà di stampa. Se mi fermano, dico che sono un giornalista d'inchiesta."
         }
       ]
     },
@@ -133,7 +136,7 @@
       "type": "spawnPeds",
       "tag": "sabotatori",
       "poi": "soleto_guglia",
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
@@ -156,7 +159,7 @@
     {
       "type": "killAll",
       "tag": "sabotatori",
-      "text": "Elimina i sabotatori al ripetitore"
+      "text": "Metti in fuga i sabotatori del ripetitore"
     },
     {
       "type": "goto",
@@ -213,12 +216,17 @@
       "amount": 50
     },
     {
+      "type": "message",
+      "text": "Fari sulla salita del castello: la radio l'hanno sentita anche gli uomini di Scrascia.",
+      "seconds": 3
+    },
+    {
       "type": "spawnPeds",
       "tag": "assalto_radio",
       "poi": "corigliano_castello",
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
-      "weapon": 350,
+      "weapon": 346,
       "offset": {
         "x": -8,
         "y": 45
@@ -242,16 +250,15 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Uccio... è uscita l'agenzia. Il Prefetto ha sciolto il consiglio comunale di Galatina. Infiltrazioni!",
-          "nota": "Le tremano le mani"
+          "text": "Uccio... è uscita l'agenzia. Il Prefetto ha sospeso il consiglio comunale di Galatina. Infiltrazioni!"
         },
         {
           "speaker": "Uccio",
-          "text": "Sciolto tipo... finito?"
+          "text": "Sospeso tipo... finito?"
         },
         {
           "speaker": "Ninetta",
-          "text": "Tipo diciotto mesi di commissaria da Roma. Poi si rivota."
+          "text": "Tipo che lo sciolgono. Diciotto mesi di commissaria da Roma, poi si rivota."
         },
         {
           "speaker": "Uccio",
@@ -270,8 +277,55 @@
           "text": "Senza zucchero. Ha il diabete, lo stronzo."
         }
       ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "E il parco solare?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Va avanti. Senza consiglio firma il dirigente. Che è il cognato di Carrozzo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quindi abbiamo sciolto un Comune e non è cambiato niente."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "È cambiato che i nomi adesso li sanno tutti. Ma erano i nomi di chi vende. Chi compra è uno solo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lui ha un libro. Grosso, nero. Ci scrive i favori, a penna. Ci ha scritto anche me, due volte."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "...E dove lo tiene?",
+          "nota": "Smette di fare altro"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Non alla masseria. Quando ha finito di scrivere lo ha dato a Scarpone, e Scarpone è uscito."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Adesso Scarpone cerca chi ha letto il suo quaderno."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Cerca uno con un casco da Ape."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Cerca uno a cui piaceva la calligrafia.",
+          "nota": "Non ride"
+        }
+      ]
     }
   ],
   "reward": 750,
-  "outro": "Il Comune è sciolto. Scrascia esprime piena fiducia nella magistratura, e offre il rinfresco."
+  "outro": "Il Comune è sciolto, e il parco solare va avanti lo stesso. Scrascia offre il rinfresco. Da qualche parte c'è un libro nero, e Lu Scarpone cerca chi ha letto il suo quaderno."
 }
