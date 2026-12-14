@@ -210,7 +210,7 @@ namespace Salento.Missions
         MissionData FindNearbyMission()
         {
             var ped = Ped.Instance;
-            if (ped == null || ped.IsDead) return null;
+            if (ped == null || ped.IsDead || SalaSlotInterno.Dentro) return null;   // dalla sala slot sotto terra no
             foreach (var kv in m_startMarkers)
             {
                 if (kv.Value == null) continue;

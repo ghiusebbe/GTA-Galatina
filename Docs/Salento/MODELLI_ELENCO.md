@@ -26,6 +26,7 @@ Stato dei modelli fatti:
 | Galatina | Pasticceria De Paolis (fittizia) | `galatina_pasticceria` | in gioco | |
 | Galatina | Casa di nonna Tetta | `galatina_casa_nonna` | in gioco | |
 | Campagna | Masseria Li Ragni (fittizia) | `masseria_li_ragni` | in gioco | |
+| Tutti (sale slot) | Sala Slot SalentoBet, interno (fittizia) | `sala_slot_interno` | in gioco | dic 2026; oggetto JSON in `Props/`, ci si entra a piedi; slot, totem, banconi e cassa da Sketchfab (CC-BY), il resto Poly Haven (CC0); non ancora visto in gioco |
 | Soleto | Guglia di Raimondello | `soleto_guglia` | in gioco | |
 | Corigliano d'Otranto | Castello de' Monti | `corigliano_castello` | in gioco | |
 | Melpignano | Convento degli Agostiniani | `melpignano_convento` | in gioco | |
