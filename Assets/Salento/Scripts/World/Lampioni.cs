@@ -16,7 +16,7 @@ namespace Salento.World
         const float RaggioLuce = 13f;     // fin dove arriva la luce di un lampione (muri di fronte e piani alti compresi)
         const int Mappa = 1024;           // pixel per lato della mappa di luce
         const float Metro = 0.5f;         // metri per pixel: la mappa copre 512 x 512 m intorno alla telecamera
-        const float Altezza = 2.7f;       // le lanterne del lampione CC0 stanno a 2.6-3.3 m
+        const float Altezza = 3.3f;       // centro del vetro in Props/lampione.json (3,12-3,51 m)
         const float Portata = 60f;        // oltre, la luce si spegne piano piano (niente lampioni che "scattano")
 
         static readonly Dictionary<string, List<Vector3>> s_lampioni = new Dictionary<string, List<Vector3>>();

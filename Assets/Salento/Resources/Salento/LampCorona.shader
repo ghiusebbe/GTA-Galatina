@@ -30,8 +30,10 @@ Shader "Salento/LampCorona"
                 float4 c = mul(UNITY_MATRIX_V, float4(mul(unity_ObjectToWorld, v.vertex).xyz, 1));
                 float dist = -c.z;
                 float s = _Size * (1 + dist * 0.012);
+                // un filo verso la telecamera: non si taglia dentro il vetro. Lungo la linea di vista (tutte e tre le
+                // coordinate): spostando solo z l'alone scivolava via dalla lanterna verso il bordo dello schermo
+                c.xyz *= 1 - min(0.6, dist * 0.5) / max(dist, 0.01);
                 c.xy += (v.uv - 0.5) * 2 * s;
-                c.z += min(0.6, dist * 0.5);            // un filo verso la telecamera: non si taglia dentro il vetro
                 o.pos = mul(UNITY_MATRIX_P, c);
                 o.uv = v.uv;
                 o.fade = saturate((dist - 1.5) / 2) * (1 - saturate((dist - 260) / 80)) * _SalentoLampade;
