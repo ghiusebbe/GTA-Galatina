@@ -20,7 +20,7 @@ namespace Salento.Missions
         const int Cassette = 3;
         const int LivelloPremio = 10, Premio = 500;
 
-        enum Fase { Spento, Carico, Consegna }
+        enum Fase { Spento, Carico, Consegna, Gara }
         Fase m_fase;
         int m_livello, m_cassette, m_guadagno;
         float m_scadenza = -1f, m_fuoriDal = -1f, m_salute;
@@ -62,9 +62,12 @@ namespace Salento.Missions
 
             if (m_fase == Fase.Spento)
             {
-                if (me != null && !me.IsDead && InApe(me) && mm.ActiveMission == null && !PlayerController.UiOpen
+                if (me != null && !me.IsDead && mm.ActiveMission == null && !PlayerController.UiOpen
                     && Salento.Core.Comandi.Giu(jobKey))
-                    Inizia(w, me);
+                {
+                    if (InApe(me)) Inizia(w, me);
+                    else if (InAuto(me)) IniziaGara(w, me);
+                }
                 return;
             }
 
@@ -72,18 +75,78 @@ namespace Salento.Missions
             if (me == null || me.IsDead) { Finisci("Lavoro finito"); return; }
             if (mm.ActiveMission != null) { Finisci(null); return; }
             if (Salento.Core.Comandi.Giu(jobKey) && !PlayerController.UiOpen) { Finisci("Hai smesso di lavorare"); return; }
-            if (!InApe(me))
+            bool gara = m_fase == Fase.Gara;
+            if (gara ? !InAuto(me) : !InApe(me))
             {
                 if (m_fuoriDal < 0f) m_fuoriDal = Time.time;
-                if (Time.time - m_fuoriDal > 10f) { Finisci("Hai lasciato l'Apetta"); return; }
+                if (Time.time - m_fuoriDal > 10f) { Finisci(gara ? "Sei sceso dal mezzo" : "Hai lasciato l'Apetta"); return; }
             }
             else m_fuoriDal = -1f;
-            if (Time.time > m_scadenza) { Finisci("Tempo scaduto: i pasticciotti si sono freddati"); return; }
+            if (Time.time > m_scadenza) { Finisci(gara ? "Tempo scaduto" : "Tempo scaduto: i pasticciotti si sono freddati"); return; }
+            if (gara)
+            {
+                Vector3 g = me.transform.position - m_destPos; g.y = 0f;
+                if (g.magnitude < 25f) ArrivatoGara(w, me);   // al traguardo si passa di corsa
+                return;
+            }
 
             // arrivo: vicino alla porta e quasi fermi
             Vector3 d = me.transform.position - m_destPos; d.y = 0f;
             var car = me.CurrentVehicle;
             if (car != null && d.magnitude < 7f && Mathf.Abs(car.Speed) < 3f) Arrivato(w, car);
+        }
+
+        // ------------------------------------------------------------------ corse a tempo tra paesi
+        static bool InAuto(Ped me) => me.CurrentVehicle != null && !me.CurrentVehicle.IsWrecked && me.CurrentVehicle.Model != ApeModel;
+
+        void IniziaGara(SalentoWorld w, Ped me)
+        {
+            m_livello = 0; m_guadagno = 0; m_dest = null;
+            if (!ProssimaTappa(w, me.transform.position)) { Avvisa("Nessun paese abbastanza vicino per una corsa"); return; }
+            Avvisa($"Corsa a tempo: arriva a {m_destNome}");
+            SalentoAudio.PlayUi("ui_ok");
+        }
+
+        /// <summary>Traguardo: una strada vicino al centro di un paese a 1,2-6 km, diverso dall'ultimo. Tempo sulla distanza.</summary>
+        bool ProssimaTappa(SalentoWorld w, Vector3 da)
+        {
+            var scelti = new List<Salento.Geo.TownData>();
+            foreach (var t in w.Data.towns)
+            {
+                float d = Vector3.Distance(w.GetTownCenter(t.id), da);
+                if (t.id != m_dest && d > 1200f && d < 6000f) scelti.Add(t);
+            }
+            if (scelti.Count == 0) return false;
+            var paese = scelti[m_rng.Next(scelti.Count)];
+            Vector3 c = w.GetTownCenter(paese.id);
+            var net = TrafficManager.Network;
+            int nodo = net != null ? net.RandomNodeAround(c, 0f, 150f, m_rng) : -1;
+            m_fase = Fase.Gara;
+            m_dest = paese.id;
+            m_destNome = paese.name;
+            m_destPos = nodo >= 0 ? Rilievo.A(net.nodes[nodo].pos) : c;
+            if (m_marker != null) Destroy(m_marker.gameObject);
+            m_marker = MissionMarker.Create(m_destPos, 12f, MissionMarker.Kind.Destination, m_destNome);
+            // ponytail: tempo sulla linea d'aria (x1,3 per le curve, 72 km/h di media, meno 2% a tappa); stima non provata
+            // guidando: se le tappe risultano impossibili o regalate si cambia qui
+            float secondi = 15f + Vector3.Distance(da, m_destPos) * 1.3f / 20f * Mathf.Max(0.8f, 1f - 0.02f * m_livello);
+            m_scadenza = Time.time + secondi;
+            return true;
+        }
+
+        void ArrivatoGara(SalentoWorld w, Ped me)
+        {
+            var save = MissionManager.Instance.Save;
+            m_livello++;
+            int avanzo = Mathf.Max(0, Mathf.FloorToInt(m_scadenza - Time.time));
+            int paga = 40 + 15 * m_livello + Mathf.Min(avanzo, 60);
+            m_guadagno += paga;
+            save.AddMoney(paga);
+            if (m_livello > save.jobBestGara) { save.jobBestGara = m_livello; save.Store(); }
+            SalentoAudio.PlayUi("ui_ok");
+            string nome = m_destNome;
+            if (!ProssimaTappa(w, me.transform.position)) { Finisci("Nessun altro paese vicino"); return; }
+            Avvisa($"{nome}: +{paga} € ({avanzo} s di vantaggio). Ora {m_destNome}!");
         }
 
         static bool InApe(Ped me) => me.CurrentVehicle != null && !me.CurrentVehicle.IsWrecked && me.CurrentVehicle.Model == ApeModel;
@@ -193,11 +256,11 @@ namespace Salento.Missions
         {
             if (m_marker != null) Destroy(m_marker.gameObject);
             m_marker = null;
-            m_fase = Fase.Spento;
             m_scadenza = -1f;
             m_fuoriDal = -1f;
             if (perche != null)
-                Avvisa($"{perche}. Consegne: {m_livello}, guadagno: {m_guadagno} €");
+                Avvisa($"{perche}. {(m_fase == Fase.Gara ? "Tappe" : "Consegne")}: {m_livello}, guadagno: {m_guadagno} €");
+            m_fase = Fase.Spento;
         }
 
         void Avvisa(string s) { m_avviso = s; m_avvisoFino = Time.time + 4f; }
@@ -223,10 +286,15 @@ namespace Salento.Missions
                     Ombra(new Rect(W / 2f - 260, H - 156, 520, 28),
                         $"<color=#ffd24d><b>[{jobKey}]</b></color> Consegne di pasticciotti" +
                         (mm.Save.jobBestApe > 0 ? $"  <color=#bbbbbb>(record: {mm.Save.jobBestApe})</color>" : ""), m_style);
+                else if (InAuto(me) && mm.ActiveMission == null && !PlayerController.UiOpen && Mathf.Abs(me.CurrentVehicle.Speed) < 2f)
+                    Ombra(new Rect(W / 2f - 260, H - 156, 520, 28),
+                        $"<color=#ffd24d><b>[{jobKey}]</b></color> Corsa a tempo tra i paesi" +
+                        (mm.Save.jobBestGara > 0 ? $"  <color=#bbbbbb>(record: {mm.Save.jobBestGara} tappe)</color>" : ""), m_style);
             }
             else
             {
-                string obiettivo = m_fase == Fase.Carico
+                string obiettivo = m_fase == Fase.Gara ? $"Corri fino a <b>{m_destNome}</b>"
+                    : m_fase == Fase.Carico
                     ? $"Carica i pasticciotti da <b>{m_destNome}</b>"
                     : $"Porta i pasticciotti a <b>{m_destNome}</b>  ({m_cassette} cassette)";
                 Vector3 to = m_destPos - me.transform.position;
@@ -237,10 +305,10 @@ namespace Salento.Missions
                 int t = Mathf.Max(0, Mathf.CeilToInt(m_scadenza - Time.time));
                 string col = t <= 15 ? "#ff6666" : "#ffd24d";
                 Ombra(new Rect(W - 380, 102, 360, 30),
-                    $"Livello {m_livello}   <color={col}><b>{t / 60}:{t % 60:00}</b></color>", m_big);
+                    $"{(m_fase == Fase.Gara ? "Tappa" : "Livello")} {m_livello + (m_fase == Fase.Gara ? 1 : 0)}   <color={col}><b>{t / 60}:{t % 60:00}</b></color>", m_big);
                 if (m_fuoriDal > 0f)
                     Ombra(new Rect(W / 2f - 260, H * 0.3f, 520, 30),
-                        $"<color=#ff6666>Torna sull'Apetta! {Mathf.CeilToInt(10f - (Time.time - m_fuoriDal))}</color>", m_style);
+                        $"<color=#ff6666>Torna {(m_fase == Fase.Gara ? "al volante" : "sull'Apetta")}! {Mathf.CeilToInt(10f - (Time.time - m_fuoriDal))}</color>", m_style);
             }
             if (Time.time < m_avvisoFino && m_avviso != null)
                 Ombra(new Rect(W * 0.2f, H * 0.22f, W * 0.6f, 30), m_avviso, m_style);

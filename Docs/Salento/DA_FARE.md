@@ -33,7 +33,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fatto lo stesso giorno, il corpo a corpo (`Ped.Fire`, `Ped.Spingi`): scatto sul bersaglio fino a 1,2 m oltre la portata, chi è colpito arretra (0,45 m col pugno, 1,4 m con calcio e mazza) e per 0,45 s non può rispondere; la serie jab-diretto-calcio riparte dopo 1,2 s di pausa. Provato con un bersaglio finto fermo.
   - Manca: provarla giocando una sparatoria vera (i 7° col pad sono una stima); mirino che cambia colore sul bersaglio; nemici che usano le coperture; aggancio del bersaglio col pad; una rissa vera contro nemici che rispondono; parata o schivata; il danno che arriva all'istante e non quando il pugno tocca.
 - [ ] **Polizia**: livelli di ricercato che crescono, posti di blocco, modi chiari per seminarla (cambiare auto, officina, nascondersi)
+  - Letto il codice il 14/12/2026: le stelle salgono già coi reati e le Gazzelle inseguono; si seminava solo allontanandosi.
+  - Fatto lo stesso giorno (`WantedSystem`): salire su un'altra auto fuori vista (ti riconoscono a 22 m invece di 68, le stelle scendono in metà tempo); riverniciare in officina fuori vista azzera le stelle; da 3 stelle un posto di blocco di traverso 190 m avanti; sotto le stelle c'è scritto come seminarli. Provato chiamando le funzioni in gioco, non con un inseguimento giocato.
+  - Manca: un inseguimento vero (il posto di blocco compare in vista? si riesce ad aggirare?); più Gazzelle per blocco; elicottero o chiodi no.
 - [ ] **Attività brevi e frequenti**: consegne con l'Ape, gare tra paesi, pesca, raccolta delle olive
+  - Le consegne con l'Ape c'erano già (`SalentoJobs`).
+  - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
+  - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
 - [ ] **Economia**: i soldi comprano cose desiderabili (auto, modifiche in officina, case nei paesi, vestiti)
 - [ ] **Missioni varie**: non solo "vai lì, torna qui"; inseguimenti, pedinamenti, fughe, missioni a tempo
 - [ ] **Checkpoint a metà missione**: se si fallisce non si rifà tutto
