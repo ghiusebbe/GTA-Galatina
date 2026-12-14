@@ -539,11 +539,16 @@ namespace Salento.Core
     /// <summary>Marker leggero per i ricercati delle taglie del Maresciallo Greco (non generano stelle Carabinieri).</summary>
     public class BountyTargetTag : MonoBehaviour { }
 
-    /// <summary>Barra lampeggiante blu/rossa sul tetto della Gazzella + sirena bitonale italiana 3D.</summary>
+    /// <summary>
+    /// Lampeggiante sul tetto della Gazzella + sirena bitonale italiana 3D. Se il modello ha la barra vera
+    /// (Mod_Lampeggiante con le calotte LenteSx e LenteDx, Modelli/veicoli_esterni.py) lampeggiano quelle, solo blu
+    /// come sulle auto dei carabinieri; altrimenti si mette una barra semplice blu/rossa.
+    /// </summary>
     public class CarabinieriLightbar : MonoBehaviour
     {
         Light m_light;
         Renderer m_blueLens, m_redLens;
+        bool m_soloBlu;
         AudioSource m_siren;
         Car m_car;
         MaterialPropertyBlock m_mpb;   // creato al primo uso: Unity non vuole oggetti nativi negli inizializzatori
@@ -555,20 +560,42 @@ namespace Salento.Core
         public void Attach()
         {
             m_car = GetComponent<Car>();
-            if (m_car != null) m_car.SetVisualModule("Mod_Lampeggiante", false);   // la barra ferma del modello lascia il posto a quella che lampeggia
-            var bar = new GameObject("Lampeggiante").transform;
-            bar.SetParent(transform, false);
-            bar.localPosition = new Vector3(0f, m_car != null ? m_car.BodySize.y + 0.03f : 1.48f, -0.05f);   // sul tetto vero del modello
+            Transform bar = null;
+            Renderer sx = null, dx = null;
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "Mod_Lampeggiante") bar = t;
+                else if (t.name == "LenteSx") sx = t.GetComponent<Renderer>();
+                else if (t.name == "LenteDx") dx = t.GetComponent<Renderer>();
+            }
+            Vector3 sopraBarra;
+            if (bar != null && sx != null && dx != null)
+            {
+                bar.gameObject.SetActive(true);
+                m_blueLens = sx;
+                m_redLens = dx;
+                m_soloBlu = true;
+                sopraBarra = transform.InverseTransformPoint(sx.bounds.center) * 0.5f + transform.InverseTransformPoint(dx.bounds.center) * 0.5f
+                    + Vector3.up * 0.25f;
+            }
+            else
+            {
+                if (m_car != null) m_car.SetVisualModule("Mod_Lampeggiante", false);   // la barra ferma del modello lascia il posto a quella che lampeggia
+                bar = new GameObject("Lampeggiante").transform;
+                bar.SetParent(transform, false);
+                bar.localPosition = new Vector3(0f, m_car != null ? m_car.BodySize.y + 0.03f : 1.48f, -0.05f);   // sul tetto vero del modello
 
-            var baseMat = Looks.Material("barra_base", new Color(0.1f, 0.1f, 0.12f));
-            var lensMat = Looks.Material("barra_lente", Color.white);
-            MakeCube(bar, Vector3.zero, new Vector3(0.92f, 0.06f, 0.20f), baseMat);
-            m_blueLens = MakeCube(bar, new Vector3(-0.30f, 0.055f, 0f), new Vector3(0.28f, 0.08f, 0.16f), lensMat);
-            m_redLens = MakeCube(bar, new Vector3(0.30f, 0.055f, 0f), new Vector3(0.28f, 0.08f, 0.16f), lensMat);
+                var baseMat = Looks.Material("barra_base", new Color(0.1f, 0.1f, 0.12f));
+                var lensMat = Looks.Material("barra_lente", Color.white);
+                MakeCube(bar, Vector3.zero, new Vector3(0.92f, 0.06f, 0.20f), baseMat);
+                m_blueLens = MakeCube(bar, new Vector3(-0.30f, 0.055f, 0f), new Vector3(0.28f, 0.08f, 0.16f), lensMat);
+                m_redLens = MakeCube(bar, new Vector3(0.30f, 0.055f, 0f), new Vector3(0.28f, 0.08f, 0.16f), lensMat);
+                sopraBarra = bar.localPosition + Vector3.up * 0.25f;
+            }
 
             var lgo = new GameObject("LuceSirena");
-            lgo.transform.SetParent(bar, false);
-            lgo.transform.localPosition = new Vector3(0f, 0.25f, 0f);
+            lgo.transform.SetParent(transform, false);
+            lgo.transform.localPosition = sopraBarra;
             m_light = lgo.AddComponent<Light>();
             m_light.type = LightType.Point;
             m_light.range = 14f;
@@ -578,7 +605,7 @@ namespace Salento.Core
             var sirenClip = SalentoAudio.GetClip("siren");
             if (sirenClip != null)
             {
-                m_siren = bar.gameObject.AddComponent<AudioSource>();
+                m_siren = lgo.AddComponent<AudioSource>();
                 m_siren.clip = sirenClip;
                 m_siren.loop = true;
                 m_siren.spatialBlend = 0.9f;
@@ -605,9 +632,9 @@ namespace Salento.Core
             if (!active) return;
 
             bool phase = (Mathf.FloorToInt(Time.time * 7f) % 2) == 0;
-            if (m_light != null) m_light.color = phase ? BlueOn : RedOn;
+            if (m_light != null) m_light.color = phase || m_soloBlu ? BlueOn : RedOn;
             TintLens(m_blueLens, phase ? BlueOn : Off);
-            TintLens(m_redLens, phase ? Off : RedOn);
+            TintLens(m_redLens, phase ? Off : (m_soloBlu ? BlueOn : RedOn));
         }
 
         void TintLens(Renderer r, Color c)
