@@ -201,6 +201,7 @@ namespace Salento.Core
         bool m_hasPivot;
         float m_reverseTimer;
         float m_dist = -1f;
+        bool m_nascosto;
         Camera m_cam;
         static readonly RaycastHit[] s_hits = new RaycastHit[16];
 
@@ -239,7 +240,9 @@ namespace Salento.Core
             }
 
             var ped = Ped.Instance;
-            if (ped == null || PlayerController.CutsceneActive) return;
+            if (ped == null) return;
+            if (PlayerController.CutsceneActive || ShowroomTarget != null) Nascondi(ped, false);
+            if (PlayerController.CutsceneActive) return;
             if (ShowroomTarget != null)
             {
                 if (!m_showing)
@@ -357,11 +360,20 @@ namespace Salento.Core
             if (m_dist < 0f) m_dist = dist;
             else m_dist = Mathf.Lerp(m_dist, dist, 1f - Mathf.Exp(-5f * Time.deltaTime));
             if (NearestHit(m_smoothPivot, 0.25f, back, m_dist, target.root, out float wall))
-                m_dist = Mathf.Max(0.8f, wall);
+                m_dist = Mathf.Max(0.1f, wall);   // prima il minimo era 0,8 m: con le spalle al muro la telecamera ci finiva dentro
+            // troppo vicina per inquadrarlo: il personaggio sparisce invece di riempire lo schermo visto da dentro
+            Nascondi(ped, !inCraft && m_dist < 0.45f);
             Vector3 pos = m_smoothPivot + back * m_dist;
             // nuotando o in barca la telecamera non va sott'acqua
             if ((ped.IsSwimming || boat != null) && pos.y < Boat.WaterY + 0.4f) pos.y = Boat.WaterY + 0.4f;
             transform.SetPositionAndRotation(pos, rot);
+        }
+
+        void Nascondi(Ped ped, bool si)
+        {
+            if (si == m_nascosto) return;
+            m_nascosto = si;
+            foreach (var r in ped.GetComponentsInChildren<Renderer>()) r.forceRenderingOff = si;
         }
 
         /// <summary>Primo ostacolo lungo dir che non sia il giocatore o il suo mezzo (SphereCast si fermerebbe su di loro).</summary>

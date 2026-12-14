@@ -202,8 +202,11 @@ namespace Salento.World
         class Tile { public Bounds bounds; public bool hasBounds; public readonly List<Batch> batches = new List<Batch>(); }
 
         static PropInstancer s_inst;
-        readonly Dictionary<Vector2Int, Tile> m_tiles = new Dictionary<Vector2Int, Tile>();
-        readonly Dictionary<(Mesh, Material, Vector2Int, int, int), Batch> m_batches = new Dictionary<(Mesh, Material, Vector2Int, int, int), Batch>();
+        // chiave: x, z della zona e il suo lato. I pezzi che si vedono solo da vicino stanno in zone piccole:
+        // misurato a Lecce il 13/12/2026, con zone da 300 m si disegnavano 11.700 finestre "entro 170 m".
+        const float TileVicino = 100f;
+        readonly Dictionary<Vector3Int, Tile> m_tiles = new Dictionary<Vector3Int, Tile>();
+        readonly Dictionary<(Mesh, Material, Vector3Int, int, int), Batch> m_batches = new Dictionary<(Mesh, Material, Vector3Int, int, int), Batch>();
         /// <summary>Proprietario delle copie aggiunte d'ora in poi (0 = mappa fissa, altrimenti l'hash del paese).</summary>
         public static int Owner;
 
@@ -211,12 +214,18 @@ namespace Salento.World
         public static void RemoveOwner(int owner)
         {
             if (s_inst == null || owner == 0) return;
-            var via = new List<(Mesh, Material, Vector2Int, int, int)>();
+            var via = new List<(Mesh, Material, Vector3Int, int, int)>();
             foreach (var kv in s_inst.m_batches)
                 if (kv.Key.Item4 == owner) { via.Add(kv.Key); s_inst.m_tiles[kv.Key.Item3].batches.Remove(kv.Value); }
             foreach (var k in via) s_inst.m_batches.Remove(k);
+            s_inst.m_disegni.Clear();   // non tenere in vita mesh e materiali del paese scaricato
         }
         readonly Plane[] m_planes = new Plane[6];
+
+        // misurato a Lecce il 13/12/2026: 125 forme di finestra per ogni zona = 1770 disegni e 9 ms a fotogramma
+        class Disegno { public Mesh mesh; public Material mat; public bool ombre; public Bounds bounds; public int frame = -1; public readonly List<Matrix4x4> m = new List<Matrix4x4>(); }
+        readonly Dictionary<(Mesh, Material, bool), Disegno> m_disegni = new Dictionary<(Mesh, Material, bool), Disegno>();
+        readonly List<Disegno> m_attivi = new List<Disegno>();
 
         /// <param name="drawDistance">oltre questa distanza la copia non si disegna (pezzi piccoli: da lontano basta la texture)</param>
         public static void Add(Mesh mesh, Material mat, Matrix4x4 m, float drawDistance = DrawDistance, bool ombre = true)
@@ -226,7 +235,10 @@ namespace Salento.World
             // le copie arrivano "in piano" come il resto della geometria: qui salgono alla quota del terreno
             m.m13 += MeshBatcher.QuotaPosa(m.m03, m.m23);   // sul palazzo in costruzione: alla sua quota, come i muri
             Vector3 p = m.GetColumn(3);
-            var key = new Vector2Int(Mathf.FloorToInt(p.x / TileSize), Mathf.FloorToInt(p.z / TileSize));
+            // arredi piccoli senza una distanza loro (panchine, vasi, tavolini): a 900 m sono un pixel
+            if (drawDistance >= DrawDistance && mesh.bounds.size.magnitude * m.lossyScale.x < 3.5f) drawDistance = 250f;
+            float lato = drawDistance <= MeshBatcher.DistanzaDettagli ? TileVicino : TileSize;
+            var key = new Vector3Int(Mathf.FloorToInt(p.x / lato), Mathf.FloorToInt(p.z / lato), (int)lato);
             if (!s_inst.m_tiles.TryGetValue(key, out var tile)) s_inst.m_tiles[key] = tile = new Tile();
             var chiave = (mesh, mat, key, Owner, (int)drawDistance);   // copie con distanze diverse: gruppi diversi
             if (!s_inst.m_batches.TryGetValue(chiave, out var b))
@@ -255,16 +267,26 @@ namespace Salento.World
                 foreach (var b in tile.batches)
                 {
                     if (dSq > b.maxSq) continue;
-                    var rp = new RenderParams(b.mat)
-                    {
-                        worldBounds = tile.bounds,
-                        shadowCastingMode = b.ombre ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off,
-                        receiveShadows = true,
-                    };
-                    for (int s = 0; s < b.m.Count; s += MaxPerCall)
-                        Graphics.RenderMeshInstanced(rp, b.mesh, 0, b.m, Mathf.Min(MaxPerCall, b.m.Count - s), s);
+                    // le copie della stessa forma si raccolgono da tutte le zone in vista: un disegno per forma, non uno per zona
+                    var k = (b.mesh, b.mat, b.ombre);
+                    if (!m_disegni.TryGetValue(k, out var d)) m_disegni[k] = d = new Disegno { mesh = b.mesh, mat = b.mat, ombre = b.ombre };
+                    if (d.frame != Time.frameCount) { d.frame = Time.frameCount; d.m.Clear(); d.bounds = tile.bounds; m_attivi.Add(d); }
+                    else d.bounds.Encapsulate(tile.bounds);
+                    d.m.AddRange(b.m);
                 }
             }
+            foreach (var d in m_attivi)
+            {
+                var rp = new RenderParams(d.mat)
+                {
+                    worldBounds = d.bounds,
+                    shadowCastingMode = d.ombre ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off,
+                    receiveShadows = true,
+                };
+                for (int s = 0; s < d.m.Count; s += MaxPerCall)
+                    Graphics.RenderMeshInstanced(rp, d.mesh, 0, d.m, Mathf.Min(MaxPerCall, d.m.Count - s), s);
+            }
+            m_attivi.Clear();
         }
     }
 

@@ -429,6 +429,7 @@ namespace Salento.World
             if (string.IsNullOrEmpty(text)) return;
             EnsureFont();
             var go = new GameObject("Testo");
+            go.layer = MeshBatcher.LayerDettagli;   // le scritte delle insegne si disegnano solo da vicino
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
             var tm = go.AddComponent<TextMesh>();
@@ -465,6 +466,7 @@ namespace Salento.World
             mesh.triangles = new[] { 0, 2, 1, 0, 3, 2 };
             mesh.RecalculateBounds();
             var go = new GameObject("Icona");
+            go.layer = MeshBatcher.LayerDettagli;
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

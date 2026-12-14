@@ -11,11 +11,19 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fatto il 13/12/2026, misurato con una prova automatica su rettilineo: spunto e freni. Sportiva 0-100 in 4,3 s (prima 1,7), Cinquino 6,3 s (prima 2,8), Ape 0-50 in 5,2 s, Vespa 0-100 in 8,2 s. Da 50 km/h ci si ferma in 7 m.
   - Manca: provarla con le mani (la sensazione non si misura), tenuta in curva (ancora "sui binari": a 43 km/h gira in 9 m senza scivolare), derapata col freno a mano, missioni a tempo e inseguimenti con le auto più lente a partire.
 - [ ] **Telecamera**: segue bene in curva, non entra nei muri dei vicoli stretti, si allarga in velocità
+  - Fatto il 13/12/2026, a piedi: con le spalle al muro la telecamera finiva dentro il muro (15 prove su 112 nei vicoli di Galatina), ora 0 su 120. Se è a meno di 45 cm il personaggio sparisce.
+  - Manca: la stessa prova in auto nei vicoli, alzare la visuale quando è schiacciata (la testa copre il centro dello schermo), giudicare a mano come segue in curva.
 - [ ] **Fluidità**: nessuno scatto entrando in città (Lecce si carica in 11 s e pesa il doppio di Galatina); misurare col Profiler
+  - Fatto il 13/12/2026, misurato nell'editor fermi al centro di Lecce: da 48 a 26 ms a fotogramma (da 21 a 38 al secondo), Galatina da 15 a 11 ms. Tolto il secondo passaggio di disegno per le ombre a cascata; balconi e persiane si disegnano solo entro 320 m.
+  - Poi, stesso giorno: oltre 320 m ogni riquadro di paese diventa un pezzo unico a tinte piatte (`MeshBatcher.Lontano`), e le scritte delle insegne si disegnano solo da vicino. Pezzi visibili a Lecce da 3450 a 2140, ma il tempo scende poco: da 26 a 24 ms.
+  - Poi, stesso giorno: gli arredi a copie (finestre, portali, logge) si disegnano una volta per forma e non una per zona, in zone da 100 m. Lecce da 24 a 20 ms (50 fotogrammi al secondo), Galatina da 11 a 7 ms.
+  - Poi, stesso giorno, gli scatti mentre Lecce si carica: il fotogramma peggiore scende da 1,2 s a 0,26 s. Le case nei vuoti di OSM si calcolano a passi (era un passo solo da 1,1 s); le piante per la NavMesh sono a riquadri da 120 m (con una mesh sola i suoi calcoli fermavano la fisica per 0,6 s); muri solidi e smontaggio dei paesi distribuiti su più fotogrammi. Ogni passo sopra i 100 ms ora finisce nel log ("Passo lento").
+  - Poi, stesso giorno, viaggio simulato verso Lecce a 90 km/h: c'era uno scatto da 0,29 s ogni 115 m, ovunque, a ogni rifacimento della NavMesh dei pedoni. Con celle da 33 cm invece di 17 è sparito: in 2,5 km il fotogramma peggiore è 166 ms, 3 oltre i 100 ms, nessuno oltre 250. Lecce è pronta 1,3 km prima del centro.
+  - Manca: guardare se i pedoni camminano ancora bene nei vicoli stretti con la NavMesh più grossolana; il passo da 0,16 s delle piante per la NavMesh; rifare la prova con un'auto guidata davvero; a Lecce restano 4400 disegni per fotogramma (auto in 15 pezzi l'una, 125 forme di finestra da 500 triangoli); misurare in una build vera e su telefono.
 - [ ] **Controller**: gamepad per guida, a piedi, menu e mappa
   - Scritto il 13/12/2026 (`Scripts/Core/Comandi.cs`, schema nel README), compila e il gioco parte. **Mai provato con un pad vero**: non ce n'era uno collegato.
   - Manca: selezione nei pannelli fatti col mouse (scommesse, negozi, diario), scelta diretta dell'arma, vibrazione, scritte a schermo che dicono ancora "premi F".
-- [ ] **Touch**: comandi a schermo per il cellulare
+- [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 
 ## 2. Cose da fare
 

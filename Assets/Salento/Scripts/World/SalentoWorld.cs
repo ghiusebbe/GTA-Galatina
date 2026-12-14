@@ -351,7 +351,7 @@ namespace Salento.World
         /// <summary>Un paese si carica entro questa distanza dal suo bordo e si scarica oltre UnloadDistance.</summary>
         public const float LoadDistance = 700f, UnloadDistance = 1200f;
 
-        class TownChunk { public Transform root; public MeshBatcher solid, deco; public Mesh nav; public readonly List<Bounds> navBoxes = new List<Bounds>(); }
+        class TownChunk { public Transform root; public MeshBatcher solid, deco; public readonly List<Mesh> nav = new List<Mesh>(); public readonly List<Bounds> navBoxes = new List<Bounds>(); }
         readonly Dictionary<string, TownChunk> m_loadedTowns = new Dictionary<string, TownChunk>();
         readonly Dictionary<string, float> m_townExtent = new Dictionary<string, float>();
         float m_nextStreamCheck;
@@ -395,7 +395,7 @@ namespace Salento.World
         {
             var root = new GameObject("Paese " + t.name).transform;
             root.SetParent(m_root, false);
-            m_jobChunk = new TownChunk { root = root, solid = new MeshBatcher(root, "Edifici", true, 200f), deco = new MeshBatcher(root, "Dettagli", false, 200f) };
+            m_jobChunk = new TownChunk { root = root, solid = new MeshBatcher(root, "Edifici", true, 200f) { Lontano = true }, deco = new MeshBatcher(root, "Dettagli", false, 200f) };
             m_jobTown = t;
             m_jobTime = System.Diagnostics.Stopwatch.StartNew();
             m_job.Clear();
@@ -440,7 +440,11 @@ namespace Salento.World
                 while (m_job.Count > 0)
                 {
                     var top = m_job.Peek();
+                    long prima = sw.ElapsedMilliseconds;
                     bool more = top.MoveNext();
+                    // un passo solo che dura tanto è uno scatto in gioco: nel log, per sapere quale spezzare
+                    if (budgetMs < float.MaxValue && sw.ElapsedMilliseconds - prima > 100)
+                        Debug.Log($"[Salento] Passo lento ({sw.ElapsedMilliseconds - prima} ms) in {top.GetType().Name} di {m_jobTown.name}, fase: {OsmTownBuilder.Fase}");
                     if (!more) { m_job.Pop(); continue; }
                     if (top.Current is System.Collections.IEnumerator inner) { m_job.Push(inner); continue; }
                     if (sw.ElapsedMilliseconds >= budgetMs || (top.Current == NextFrame && budgetMs < float.MaxValue)) return;
@@ -459,12 +463,16 @@ namespace Salento.World
         {
             if (m_jobChunk == null) return;
             const float H = 1.0f;   // sotto l'altezza dei pedoni (agentHeight 1.75): il suolo coperto non è calpestabile
-            var mb = new MeshBuilder();
+            // a riquadri da 120 m: con una mesh sola per tutto il paese ogni pezzo di NavMesh la scorreva tutta, e i suoi
+            // calcoli tenevano occupati i core tanto da fermare la fisica per 0,6 s (Lecce, 13/12/2026)
+            var riquadri = new Dictionary<Vector2Int, MeshBuilder>();
             foreach (var poly in polys)
             {
                 var pp = new List<Vector2>(poly);
                 if (pp.Count > 3 && (pp[0] - pp[pp.Count - 1]).sqrMagnitude < 0.01f) pp.RemoveAt(pp.Count - 1);
                 if (pp.Count < 3) continue;
+                var kr = new Vector2Int(Mathf.FloorToInt(pp[0].x / 120f), Mathf.FloorToInt(pp[0].y / 120f));
+                if (!riquadri.TryGetValue(kr, out var mb)) riquadri[kr] = mb = new MeshBuilder();
                 int start = mb.vertices.Count;
                 foreach (var q in pp) { mb.vertices.Add(new Vector3(q.x, H, q.y)); mb.normals.Add(Vector3.up); mb.uvs.Add(Vector2.zero); }
                 foreach (int idx in PolygonUtil.Triangulate(pp)) mb.triangles.Add(start + idx);
@@ -474,9 +482,12 @@ namespace Salento.World
                     mb.AddQuad(new Vector3(a.x, 0f, a.y), new Vector3(b.x, 0f, b.y), new Vector3(b.x, H, b.y), new Vector3(a.x, H, a.y));
                 }
             }
-            if (mb.VertexCount == 0) return;
-            Rilievo.Posa(mb);
-            m_jobChunk.nav = mb.ToMesh("NavMesh piante " + m_jobTown.id);
+            foreach (var mb in riquadri.Values)
+            {
+                if (mb.VertexCount == 0) continue;
+                Rilievo.Posa(mb);
+                m_jobChunk.nav.Add(mb.ToMesh("NavMesh piante " + m_jobTown.id));
+            }
         }
 
         Mesh m_navSuolo;
@@ -534,12 +545,17 @@ namespace Salento.World
                 });
             foreach (var chunk in m_loadedTowns.Values)
             {
-                if (chunk.nav != null)
+                foreach (var nav in chunk.nav)
+                {
+                    // solo i riquadri che toccano l'area da costruire
+                    var nb = nav.bounds;
+                    if (Mathf.Abs(nb.center.x - center.x) > nb.extents.x + size * 0.5f + 10f || Mathf.Abs(nb.center.z - center.z) > nb.extents.z + size * 0.5f + 10f) continue;
                     list.Add(new UnityEngine.AI.NavMeshBuildSource
                     {
-                        shape = UnityEngine.AI.NavMeshBuildSourceShape.Mesh, sourceObject = chunk.nav,
+                        shape = UnityEngine.AI.NavMeshBuildSourceShape.Mesh, sourceObject = nav,
                         transform = Matrix4x4.identity, area = 1,
                     });
+                }
                 foreach (var b in chunk.navBoxes)
                     list.Add(new UnityEngine.AI.NavMeshBuildSource
                     {
@@ -551,17 +567,36 @@ namespace Salento.World
             }
         }
 
+        /// <summary>Toglie i pezzi del paese un po' per fotogramma: migliaia di muri tolti alla fisica tutti insieme
+        /// erano uno scatto da 0,3 s (misurato lasciando Galatina il 13/12/2026). Il paese è già lontano, non si vede.</summary>
+        System.Collections.IEnumerator SmontaPaese(TownChunk chunk)
+        {
+            var root = chunk.root;
+            for (int i = root.childCount - 1, n = 0; i >= 0; i--)
+            {
+                Destroy(root.GetChild(i).gameObject);
+                if (++n % 200 == 0) yield return null;
+            }
+            yield return null;
+            foreach (var m in chunk.solid.Meshes) SafeDestroy(m);
+            foreach (var m in chunk.deco.Meshes) SafeDestroy(m);
+            SafeDestroy(root.gameObject);
+            Resources.UnloadUnusedAssets();   // RAM: via i modelli e le texture dei monumenti del paese lasciato
+        }
+
         void UnloadTown(TownData t)
         {
             if (!m_loadedTowns.TryGetValue(t.id, out var chunk)) return;
             m_loadedTowns.Remove(t.id);
             Debug.Log($"[Salento] Paese {t.name} scaricato");
-            Resources.UnloadUnusedAssets();   // RAM: via i modelli e le texture dei monumenti del paese lasciato
-            foreach (var m in chunk.solid.Meshes) SafeDestroy(m);
-            foreach (var m in chunk.deco.Meshes) SafeDestroy(m);
-            foreach (var c in chunk.root.GetComponentsInChildren<Collider>()) c.enabled = false;
-            SafeDestroy(chunk.root.gameObject);
-            SafeDestroy(chunk.nav);
+            if (Application.isPlaying) StartCoroutine(SmontaPaese(chunk));
+            else
+            {
+                foreach (var m in chunk.solid.Meshes) SafeDestroy(m);
+                foreach (var m in chunk.deco.Meshes) SafeDestroy(m);
+                SafeDestroy(chunk.root.gameObject);
+            }
+            foreach (var nav in chunk.nav) SafeDestroy(nav);
             PropInstancer.RemoveOwner(Hash(t.id));
             Lampioni.Clear(t.id);
             SalentoAtmosphere.Interni.RemoveAll(x => x.Item1 == null || x.Item1.IsChildOf(chunk.root));

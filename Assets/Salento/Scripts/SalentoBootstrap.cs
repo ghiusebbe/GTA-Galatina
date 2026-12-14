@@ -66,6 +66,11 @@ namespace Salento
                 cam.gameObject.AddComponent<AudioListener>();
             }
             cam.farClipPlane = 2500f;
+            // misurato a Lecce il 13/12/2026: 1700 pezzi di dettagli disegnati fino a 960 m, 21 fotogrammi al secondo
+            var distanze = new float[32];
+            distanze[Salento.World.MeshBatcher.LayerDettagli] = Salento.World.MeshBatcher.DistanzaDettagli;
+            cam.layerCullDistances = distanze;
+            cam.layerCullSpherical = true;
             cam.gameObject.AddComponent<FollowCamera>();
             cam.gameObject.AddComponent<PsxLook>();
 

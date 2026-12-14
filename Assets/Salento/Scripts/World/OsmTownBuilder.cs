@@ -89,6 +89,9 @@ namespace Salento.World
 
         /// <summary>Costruisce il paese a pezzi: ogni <c>yield return null</c> è un punto in cui la costruzione
         /// può fermarsi e riprendere al fotogramma dopo (vedi SalentoWorld, caricamento a zone).</summary>
+        /// <summary>A che punto è la costruzione del paese: finisce nel log quando un passo dura troppo.</summary>
+        public static string Fase = "";
+
         public static System.Collections.IEnumerator Build(SalentoWorld world, TownData town, Vector3 center, OsmTownData data,
             MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats, int seed)
         {
@@ -98,10 +101,12 @@ namespace Salento.World
             Vector2 shift = world.Projection.RealMetersBetween(town.lat, town.lon, data.centerLat, data.centerLon);
             float radius = data.radius > 0 ? data.radius : town.radius;
             var center2 = new Vector2(center.x, center.z);
+            Fase = "suolo";
 
             // --- 1. pavimentazione urbana continua (copre cortili, marciapiedi, slarghi e vicoli: addio terra rossa in città)
             var suolo = BuildUrbanGround(world, center, shift, radius, data, props, mats);
             yield return null;
+            Fase = "strade e case";
 
             // --- 2. piazze, parchi, parcheggi (superfici a terra sopra la pavimentazione urbana)
             var plazaAreas = new List<(string name, List<Vector3> pts)>();
@@ -327,7 +332,9 @@ namespace Salento.World
             }
 
             // quartieri che OSM non ha mai disegnato: case basse lungo i parcheggi e le vie rimaste vuote
-            var nelVuoto = CaseNelVuoto(world, data, center, shift, radius, wayPts, buildingPolys, carreggiate, new System.Random(seed ^ 0x5ca1e));
+            Fase = "case nel vuoto";
+            var nelVuoto = new List<List<Vector3>>();
+            yield return CaseNelVuoto(world, data, center, shift, radius, wayPts, buildingPolys, carreggiate, new System.Random(seed ^ 0x5ca1e), nelVuoto);
             if (nelVuoto.Count > 0) Debug.Log($"[Salento] {town.id}: {nelVuoto.Count} case dove OSM non ne ha");
             foreach (var casa in nelVuoto)
             {
@@ -345,12 +352,16 @@ namespace Salento.World
             }
 
             // la NavMesh dei pedoni usa le piante delle case (prismi bassi), non le facciate dettagliate
+            Fase = "piante per la NavMesh";
             world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
+            yield return null;
+            Fase = "posti auto";
 
             // posti auto con le strisce nei parcheggi: le auto le mette ParkedVehicles, vicino al giocatore
             world.Stalli[town.id] = PostiAuto(world, data, center, shift, buildingPolys, props.Get(mats.Faro));
             yield return null;
 
+            Fase = "arredo urbano";
             // --- 5. arredo urbano lungo strade e piazze (lampioni, fioriere, panchine, cestini, dissuasori, alberi)
             yield return PlaceUrbanDetails(town.id, world, data, center, shift, radius, buildingPolys, plazaAreas, props, buildings, mats, rng, nodi, carreggiate, porte, suolo);
         }
@@ -748,7 +759,7 @@ namespace Salento.World
                                     // l'intonaco della loggia (arcata, pareti, soffitto) è quello della casa: stessa texture e tinta
                                     var intonaco = corrente.Plain;
                                     System.Func<Material, Material> tinta = m => m.name == "prop_loggia_intonaco" ? intonaco : m;
-                                    lib.AddInstanced($"loggia_{loggia}_vano", pl, kitYaw, scalaL, 900f, true, tinta);
+                                    lib.AddInstanced($"loggia_{loggia}_vano", pl, kitYaw, scalaL, MeshBatcher.DistanzaDettagli, true, tinta);   // più in là la casa è un pezzo a tinta piatta
                                     lib.AddInstanced($"loggia_{loggia}", pl, kitYaw, scalaL, KitDistance, true, tinta);
                                 }
                                 if (corrente.Su != null && fascia < corrente.Su.Length)
@@ -1807,10 +1818,11 @@ namespace Salento.World
         /// una piazza, un parco o un parcheggio, il mare o un luogo con il suo modello, o se dietro c'è già una casa vera
         /// (il lotto è suo: niente case nel giardino); se non ci sta si prova 2 m più avanti.
         /// </summary>
-        static List<List<Vector3>> CaseNelVuoto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
-            List<List<Vector3>> wayPts, List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, Carreggiate vie, System.Random rng)
+        /// A passi (misurato a Lecce il 13/12/2026: tutto in una volta fermava il gioco per 1,1 secondi); riempie case_.
+        static System.Collections.IEnumerator CaseNelVuoto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
+            List<List<Vector3>> wayPts, List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, Carreggiate vie, System.Random rng,
+            List<List<Vector3>> case_)
         {
-            var case_ = new List<List<Vector3>>();
             var aree = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
             foreach (var a in data.areas)
             {
@@ -1916,6 +1928,7 @@ namespace Salento.World
                     if (PolygonUtil.Contains(poly, (a + b) * 0.5f + o)) o = -o;   // o = verso fuori dal parcheggio
                     Fila(a, b, o, 2.5f, 0f);
                 }
+                yield return null;
             }
 
             // 2. vie fuori dal centro storico: dietro il marciapiede, su tutti e due i lati
@@ -1936,8 +1949,8 @@ namespace Salento.World
                     Fila(a, b, o, arretra, 0.5f);
                     Fila(b, a, -o, arretra, 0.5f);
                 }
+                if ((w & 3) == 3) yield return null;
             }
-            return case_;
         }
 
         /// <summary>

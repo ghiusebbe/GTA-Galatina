@@ -38,6 +38,36 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 - Prima missione di ogni capitolo: facile, insegna o ricorda una meccanica. Ultima: la più dura del capitolo.
 - `mustSurvive: true` solo su chi è davvero indispensabile alla storia: ogni vincolo in più è un modo in più di fallire.
 
+- **Curva di tensione**: prima di scrivere i passi, dai a ognuno un'intensità da 0 a 1 (dialogo 0,1 · guida 0,3 ·
+  consegna a tempo 0,6 · sparatoria o inseguimento 0,9). Deve salire a denti di sega: mai più di due passi di fila
+  sopra 0,7, e una pausa (dialogo, guida tranquilla, `heal`) prima del picco finale.
+- **Misure prese dal gioco, non a memoria**: velocità dei veicoli da `maxSpeed` in `Core/Car.cs` (e dal catalogo dei
+  veicoli), corsa a piedi 5,5 m/s (`runSpeed` in `Core/Ped.cs`). Se cambiano, i `timer` vanno ricontrollati.
+- **Ciò che non si può disfare va annunciato**: un `timer` che parte, un punto di non ritorno o un agguato vanno fatti
+  capire con una battuta o un `message` prima, non scoperti morendo.
+- **Missioni `repeatable`**: la ricompensa si prende a ogni giro. Tienila bassa rispetto alla storia e non darci
+  armi o oggetti unici.
+
+## Vicoli ciechi (la missione non deve mai restare appesa)
+
+Il validatore controlla la forma dei dati, non se la missione si può finire. Prima di consegnare, ripercorri i passi
+uno per uno chiedendoti: **"come finisce questo passo, e come fallisce?"**
+
+- Ogni passo d'attesa (`goto`, `deliver`, `enterVehicle`, `killAll`, `escape`, `protect`, `chase`, `bet`) deve potersi
+  concludere con quello che il giocatore ha in quel momento: il luogo è raggiungibile con quel veicolo (niente auto in un
+  vicolo pedonale o su una scalinata), i nemici di `killAll` sono in un punto dove si arriva, l'arma serve se ci sono
+  nemici armati (`giveWeapon` prima).
+- Un `despawn` non deve togliere un `tag` che un passo successivo aspetta.
+- `escape` con `radius` più grande dello spazio libero attorno (mare, bordo della mappa) non si chiude mai.
+- Dopo un `timer` serve sempre un `clearTimer`, altrimenti il tempo continua a scorrere nei dialoghi di chiusura.
+- Con `bet`, controlla che il giocatore abbia sicuramente i soldi di `minStake` a quel punto della storia.
+
+## Cosa chiedere all'utente dopo la prova
+
+Non puoi vedere giocare: chiedi risposte precise, non "com'è?". Per esempio: "Fai la missione una volta senza aiuti.
+Dimmi: dove non sapevi dove andare; quante volte hai fallito e in quale passo; quanti secondi restavano sul timer;
+se un dialogo copriva l'azione; quanto è durata in tutto." Poi correggi i dati del passo indicato, non tutta la missione.
+
 ## Controllo prima di dire "fatto"
 
 Sul PC non c'è Python di sistema: il validatore del repo si lancia con il Python di Blender.
