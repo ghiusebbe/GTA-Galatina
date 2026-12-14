@@ -53,7 +53,26 @@ con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
 4. Se il luogo è usato da missioni (`grep` dell'id in `missions/`), uno spostamento sposta anche i loro punti:
    ricontrolla gli `offset` dei passi e dillo all'utente.
 5. Se il luogo ha un modello 3D o un monumento, o è un porto, rilancia `Tools/genera_rilievo.py`.
-6. Lancia il validatore (sotto).
+6. **Controlla il posto sulla foto aerea vera** (vedi sotto): obbligatorio per ogni luogo con un modello.
+7. Lancia il validatore (sotto).
+
+## Controllo con la foto aerea (obbligatorio per i luoghi con modello)
+
+I punti di OpenStreetMap a volte sono sbagliati: la Torre dell'Orologio di Galatina era dall'altra parte dell'incrocio, e
+dai soli dati non si vedeva. Ogni volta che un modello è nuovo, rifatto o spostato:
+
+```bash
+python3 Tools/controlla_aerea.py <scratchpad>/aerea --modelli <id> [id...]   # senza id: tutti i modelli
+python3 Tools/controlla_aerea.py <scratchpad>/aerea <paese> [paese...]       # chiese generiche e luoghi di un paese
+```
+
+Guarda l'immagine: il **contorno blu** (pianta vera del modello) deve stare sul palazzo della foto, la facciata sulla via o
+piazza giusta (nomi in azzurro). Se non torna, prima di spostare qualcosa cerca la controprova: un altro anno
+(`--anno 2016`, `--anno 2019`: i tetti alti sono inclinati in modo diverso), l'ombra del monumento, una foto da terra.
+Servono pillow, Blender e gli FBX veri (in cloud: `git lfs pull`). Le foto restano nello scratchpad, mai nel progetto.
+
+Chiese senza modello: lato verde = dove il gioco mette la facciata. Se è sbagliato (o l'edificio non è una chiesa), aggiungi
+una voce a `Tools/sorgenti/chiese.json` e lancia `Tools/correggi_chiese.py`; non toccare `towns/*.json` a mano.
 
 ## Importare un paese da OpenStreetMap
 
@@ -62,6 +81,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/osm_download.py -- ...                       # vedi il docstring per gli argomenti
 "$B" -b --python Tools/osm_to_salento.py -- <file.osm> <id paese>
 "$B" -b --python Tools/altezze_dbt.py -- <id paese>                # SEMPRE dopo osm_to_salento
+"$B" -b --python Tools/correggi_chiese.py                          # poi: correzioni a mano delle chiese (tutti i paesi)
 "$B" -b --python Tools/dettagli_citta.py -- <id paese>             # poi: larghezze vie, verde, alberi, muri...
 "$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
