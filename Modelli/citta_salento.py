@@ -8764,10 +8764,10 @@ def leuca_basilica():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
-# Torre dell'Orologio (Galatina, 1861): lato della sagoma OpenStreetMap verso Via Vittorio Emanuele (a sud-ovest), nel
+# Torre dell'Orologio (Galatina, 1861): lotto all'angolo fra Via Vittorio Emanuele (fronte, a nord) e Via Umberto I, nel
 # riferimento del luogo. Vedi Tools/sorgenti/galatina_torre_orologio/LEGGIMI.md per cosa è misurato e cosa è stimato.
-GTO_Q = [(5.10, -1.46), (-4.95, -1.51), (-7.31, 10.28), (3.94, 12.05), (5.09, 5.50)]      # corpo dietro (pianta OSM)
-GTO_F = (0.07, -1.49)                                                                     # mezzeria della facciata
+GTO_Q = [(4.9, -1.5), (-4.9, -1.5), (-5.56, 7.7), (4.25, 7.7)]      # corpo dietro (dalla sagoma DBT)
+GTO_F = (0.0, -1.5)                                                                       # mezzeria della facciata
 
 
 def galatina_torre_orologio():
@@ -8779,7 +8779,7 @@ def galatina_torre_orologio():
     kit.frame[:] = [GTO_F[0], GTO_F[1], 1, 0, 0, -1]       # x lungo la facciata, d verso la strada
     sol = _collisioni_inizio()
     Z1, Z2, Z3, Z4, ZP = 7.0, 8.8, 12.6, 15.9, 16.9        # cime dei quattro ordini e del timpano
-    W1, W2, W3, W4 = 3.5, 2.8, 1.85, 1.55                  # mezze larghezze
+    W1, W2, W3, W4 = 4.2, 3.1, 1.85, 1.55                  # mezze larghezze
     F1 = 0.30                                              # aggetto del fronte sul corpo dietro
     DB = 3.2                                               # profondità della torre sopra il primo ordine (stimata)
 
@@ -8795,7 +8795,7 @@ def galatina_torre_orologio():
     slab(PI, poly_offset(GTO_Q, 0.18), Z1 - 0.5, Z1 - 0.3)
     _tappo(PI, GTO_Q, [poly_offset(GTO_Q, -0.3)], Z1 - 0.3, Z1 + 0.4)
     slab(PI, poly_offset(GTO_Q, -0.3), Z1 - 0.5, Z1 - 0.28)                                 # lastrico del terrazzo
-    hl = kit.set_frame(GTO_Q[2], GTO_Q[1])                 # fianco libero, su Via Lillo: paraste e due finestre (plausibili)
+    hl = kit.set_frame(GTO_Q[2], GTO_Q[1])                 # fianco libero, su Via Umberto I: paraste e due finestre (plausibili)
     for x in (-hl + 0.35, 0.0, hl - 0.35):
         box(PI, x - 0.35, x + 0.35, 0.7, Z1 - 0.75, 0.0, 0.12)
         box(PI, x - 0.42, x + 0.42, Z1 - 0.75, Z1 - 0.5, 0.0, 0.18)
@@ -8842,13 +8842,13 @@ def galatina_torre_orologio():
         z0 = 0.7 + j * (Z1 - 0.7 - 0.7) / NB
         z1 = z0 + (Z1 - 1.4) / NB - 0.07
         for sg in (-1, 1):
-            for xa, xb, dd in ((0.72, 1.20, 0.07), (1.82, 2.48, 0.07), (2.78, 3.50, 0.11)):  # parasta interna, tra le paraste, cantonale
+            for xa, xb, dd in ((0.72, 1.20, 0.07), (2.0, 3.14, 0.07), (3.44, 4.20, 0.11)):  # parasta interna, tra le paraste, cantonale
                 if z0 < ZI + 0.1 and xa < RD + 0.3:
                     continue
                 box(PI, sg * xa, sg * xb, z0, z1, F1, F1 + dd - 0.03)
-            box(PI, sg * 1.24, sg * 1.78, z0, z1, F1, F1 + 0.11)                             # parasta accanto al portale
+            box(PI, sg * 1.24, sg * 1.94, z0, z1, F1, F1 + 0.11)                             # parasta accanto al portale
     for sg in (-1, 1):                                     # basi e capitelli delle paraste
-        for xa, xb in ((1.20, 1.82), (2.74, 3.54)):
+        for xa, xb in ((1.20, 1.98), (3.40, 4.24)):
             box(PI, sg * xa, sg * xb, 0.7, 0.92, F1, F1 + 0.15)
             box(PI, sg * xa, sg * xb, Z1 - 0.88, Z1 - 0.7, F1, F1 + 0.16)
     # stemma coronato in un riquadro (forma generica: lo scudo vero nella foto non si legge)
