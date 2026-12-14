@@ -1032,15 +1032,15 @@ namespace Salento.World
                     pts.Add(p);
                 }
                 // curve precalcolate da Tools/genera_minimappa.py (così coincidono con la minimappa)
-                List<Vector3> line = geometry != null && geometry.TryGetValue(road.id, out var g) ? g : Curvify(pts, Hash(road.id));
-                var line2 = new List<Vector2>(line.Count);
-                foreach (var p in line) line2.Add(new Vector2(p.x, p.z));
-                Roads2D.Add((road, line2));
+                // sono già tratti da un paese all'altro, dall'uscita vera di uno a quella dell'altro
+                var tratti = geometry != null && geometry.TryGetValue(road.id, out var g) ? g : ClipOutsideOsmTowns(Curvify(pts, Hash(road.id)));
 
                 Material mat = road.kind == "sterrata" ? Materials.Sterrato : Materials.Asfalto;
-                foreach (var piece in ClipOutsideOsmTowns(line))
+                foreach (var piece in tratti)
                 {
-                    batch.Get(mat).AddRibbon(piece, road.width, 0.04f);
+                    Roads2D.Add((road, piece.ConvertAll(p => new Vector2(p.x, p.z))));
+                    // la sterrata passa sotto l'asfalto dove lo incrocia
+                    batch.Get(mat).AddRibbon(piece, road.width, road.kind == "sterrata" ? 0.033f : 0.04f);
                     DrivablePieces.Add((road, piece));
                     if (road.kind == "sterrata") continue;
                     // banchina di terra battuta ai lati, mezzeria tratteggiata e linee di bordo continue
@@ -1098,18 +1098,21 @@ namespace Salento.World
         [System.Serializable] class RoadGeo { public string id; public List<float> points = new List<float>(); }
         [System.Serializable] class RoadGeoList { public List<RoadGeo> roads = new List<RoadGeo>(); }
 
-        static Dictionary<string, List<Vector3>> LoadRoadGeometry()
+        /// <summary>I tratti di ogni strada (strade.json ha una voce per tratto, più voci con lo stesso id).</summary>
+        static Dictionary<string, List<List<Vector3>>> LoadRoadGeometry()
         {
             var ta = Resources.Load<TextAsset>("Salento/strade");
             if (ta == null) return null;
             var list = JsonUtility.FromJson<RoadGeoList>(ta.text);
-            var result = new Dictionary<string, List<Vector3>>();
+            var result = new Dictionary<string, List<List<Vector3>>>();
             foreach (var r in list.roads)
             {
                 var pts = new List<Vector3>(r.points.Count / 2);
                 for (int i = 0; i + 1 < r.points.Count; i += 2)
                     pts.Add(new Vector3(r.points[i], 0, r.points[i + 1]));
-                if (pts.Count > 1) result[r.id] = pts;
+                if (pts.Count < 2) continue;
+                if (!result.TryGetValue(r.id, out var tratti)) result[r.id] = tratti = new List<List<Vector3>>();
+                tratti.Add(pts);
             }
             return result;
         }

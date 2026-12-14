@@ -61,6 +61,9 @@ RAIL = (90, 90, 95)
 SCRITTE = (58, 44, 34)
 SCRITTE_ALONE = (255, 250, 236)
 SCRITTE_MARE = (190, 222, 232)
+# vie dei paesi dove passano le auto (come RoadNetwork.Drivable nel gioco)
+CARRABILI = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street",
+             "trunk_link", "primary_link", "secondary_link", "tertiary_link"}
 MARI = [("MAR IONIO", -9900, -7000), ("MARE\nADRIATICO", 8500, 7400)]   # nome, x, z di gioco
 
 
@@ -163,6 +166,12 @@ def main():
             d["_rows"] = rows
         return any(a <= col < b for a, b in d["_rows"][row])
 
+    # celle da 20 m ad almeno 40 m dalla costa in scala: lì la risposta è già pronta (il poligono ha 1300 lati)
+    ex0, ez0 = min(p[0] for p in coast), min(p[1] for p in coast)
+    im = Image.new("L", (int((max(p[0] for p in coast) - ex0) / 20) + 1, int((max(p[1] for p in coast) - ez0) / 20) + 1))
+    ImageDraw.Draw(im).polygon([((x - ex0) / 20, (z - ez0) / 20) for x, z in coast], fill=255)
+    entroterra = np.asarray(im.filter(ImageFilter.MinFilter(5))) > 0
+
     def is_land(x, z):
         for tid, d in osm.items():
             cx, cz = tc[tid]
@@ -170,6 +179,9 @@ def main():
                 v = town_land(tid, x - cx, z - cz)
                 if v is not None:
                     return v
+        c, r = int((x - ex0) / 20), int((z - ez0) / 20)
+        if 0 <= c < entroterra.shape[1] and 0 <= r < entroterra.shape[0] and entroterra[r, c]:
+            return True
         return point_in_poly(coast, x, z)
 
     def dentro_terra(x, z, k):
@@ -222,22 +234,114 @@ def main():
                     return cx + R * 0.85 * math.cos(a), cz + R * 0.85 * math.sin(a)
         return cx, cz
 
-    def tratto_ok(a, b):
-        """Il tratto a-b sta tutto a terra, anche 12 m ai lati (carreggiata e banchina)."""
+    def uscite(tid):
+        """Le uscite vere del paese: capi delle vie carrabili tagliati dal bordo dell'importazione OSM e collegati
+        al resto del paese. Lista di (x, z, direzione verso fuori, tipo di via, nome)."""
+        d, (cx, cz) = osm[tid], tc[tid]
+        grado, padre, capi = {}, {}, []
+
+        def radice(n):
+            while padre.setdefault(n, n) != n:
+                n = padre[n]
+            return n
+
+        for wy in d["ways"]:
+            if wy["kind"] not in CARRABILI:
+                continue
+            q = list(zip(wy["points"][::2], wy["points"][1::2]))
+            for i, n in enumerate(q):
+                grado[n] = grado.get(n, 0) + (1 if i in (0, len(q) - 1) else 2)
+                padre[radice(n)] = radice(q[0])
+            capi += [(q[0], q[1], wy), (q[-1], q[-2], wy)]
+        gruppi = {}
+        for n in grado:
+            gruppi[radice(n)] = gruppi.get(radice(n), 0) + 1
+        centro = max(gruppi, key=gruppi.get)
+        out = []
+        for n, dentro, wy in capi:
+            r = math.hypot(*n)
+            L = math.hypot(n[0] - dentro[0], n[1] - dentro[1])
+            if grado[n] != 1 or r < 0.97 * d["radius"] or radice(n) != centro or L < 0.1 or town_land(tid, *n) is False:
+                continue
+            ux, uz = (n[0] - dentro[0]) / L, (n[1] - dentro[1]) / L
+            if ux * n[0] + uz * n[1] < 0.5 * r:                  # via che corre lungo il bordo: si esce dritti verso fuori
+                ux, uz = n[0] / r, n[1] / r
+            out.append((cx + n[0], cz + n[1], (ux, uz), wy["kind"], wy["name"]))
+        return out
+
+    usate = {}      # uscita -> quante strade ci arrivano già
+
+    def uscita(tid, verso, nome_verso):
+        """L'uscita del paese per andare verso un punto: dalla sua parte, meglio se via principale, ancora meglio se
+        porta il nome della meta ("Via Soleto" a Galatina). Ritorna (punto sul bordo, punto libero più fuori)."""
+        cx, cz = tc[tid]
+        a0 = math.atan2(verso[1] - cz, verso[0] - cx)
+
+        def costo(u):
+            gradi = abs(math.degrees((math.atan2(u[1] - cz, u[0] - cx) - a0 + math.pi) % (2 * math.pi) - math.pi))
+            peso = {"residential": 40, "living_street": 60, "unclassified": 25}.get(u[3], 0)
+            return gradi + peso + 50 * usate.get(u[:2], 0) - (60 if nome_verso.lower() in u[4].lower() else 0)
+
+        for u in sorted(uscite(tid), key=costo):
+            for k in (45, 70, 100):
+                fuori_ = (u[0] + u[2][0] * k, u[1] + u[2][1] * k)
+                if not ingombro(*fuori_) and tratto_ok(u[:2], fuori_, 1):
+                    usate[u[:2]] = usate.get(u[:2], 0) + 1
+                    print(f"  {towns[tid]['name']} -> {nome_verso}: {u[4] or u[3]}")
+                    return u[:2], fuori_
+        print(f"  ATTENZIONE: nessuna uscita da {tid} verso {nome_verso}")
+        return porta(tid, verso), None
+
+    # cosa una strada nuova non può attraversare: case e muri che sporgono dal cerchio del paese, luoghi con un modello
+    ostacoli = []                                                # (x0, z0, a 2 m per pixel: tutto gonfiato di ~8 m, solo le case di ~3 m)
+    for tid, data in osm.items():
+        R = data["radius"] + 100
+        im = Image.new("L", (int(R), int(R)))
+        d = ImageDraw.Draw(im)
+        for b in data["buildings"]:
+            d.polygon([((x + R) / 2, (z + R) / 2) for x, z in zip(b["points"][::2], b["points"][1::2])], fill=255)
+        case_ = np.asarray(im.filter(ImageFilter.MaxFilter(3))) > 0
+        for m in data.get("muri", []):
+            d.line([((x + R) / 2, (z + R) / 2) for x, z in zip(m["points"][::2], m["points"][1::2])], fill=255)
+        ostacoli.append((tc[tid][0] - R, tc[tid][1] - R, np.asarray(im.filter(ImageFilter.MaxFilter(9))) > 0, case_))
+    tondi = [(*tc[t], osm[t]["radius"] - 5) for t in osm]        # dentro i paesi ci sono già le vie vere
+    # luoghi con un modello o con uno spiazzo loro (cava, masseria, Porto Selvaggio): la strada ci arriva accanto
+    for p in w["pois"]:
+        largo = max([p.get("clearRadius", 0)] + [math.hypot(*map(float, v.split(","))) for v in p.get("clearArea", "").split(";") if v])
+        if largo >= 40 and (not p.get("town") or math.dist(pois[p["id"]], tc[p["town"]]) > towns[p["town"]]["radius"]):
+            tondi.append((*pois[p["id"]], largo + 8))
+
+    def ingombro(x, z, stretto=0):
+        """stretto=1: basta non entrare nelle case (le uscite dei paesi le hanno a filo, e i muri in carreggiata
+        il gioco non li mette)."""
+        if any((x - a) ** 2 + (z - b) ** 2 < r * r for a, b, r in tondi):
+            return True
+        for x0, z0, *ims in ostacoli:
+            im = ims[stretto]
+            c, r = int((x - x0) / 2), int((z - z0) / 2)
+            if 0 <= c < im.shape[1] and 0 <= r < im.shape[0] and im[r, c]:
+                return True
+        return False
+
+    def tratto_ok(a, b, stretto=0):
+        """Il tratto a-b sta tutto a terra, anche 12 m ai lati (carreggiata e banchina), e non attraversa niente."""
         L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+        k = max(1, int(L / 3))
+        if any(ingombro(a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k, stretto) for j in range(k + 1)):
+            return False
         n = max(1, int(L / 15))
         ox, oz = (b[1] - a[1]) / L * 12, -(b[0] - a[0]) / L * 12
         return all(is_land(a[0] + (b[0] - a[0]) * j / n + ox * e, a[1] + (b[1] - a[1]) * j / n + oz * e)
                    for j in range(n + 1) for e in (-1, 0, 1))
 
     def giro(a, b, C=40):
-        """Percorso a terra da a a b: A* su una griglia di C metri, a 30 m almeno dalla riva."""
+        """Percorso libero da a a b: A* su una griglia di C metri, a 30 m almeno dalla riva."""
         libero = {}
 
         def ok(c):
             if c not in libero:
                 x, z = c[0] * C, c[1] * C
-                libero[c] = all(is_land(x + dx, z + dz) for dx, dz in ((0, 0), (30, 0), (-30, 0), (0, 30), (0, -30)))
+                libero[c] = not any(ingombro(x + dx, z + dz) for dx in (-6, 6) for dz in (-6, 6)) and all(is_land(x + dx, z + dz) for dx, dz in ((0, 0), (30, 0), (-30, 0), (0, 30), (0, -30)))
             return libero[c]
 
         def cella(p):
@@ -257,7 +361,7 @@ def main():
             c = heapq.heappop(coda)[1]
             if c == g:
                 break
-            if len(costo) > 60000:
+            if len(costo) > 120000:
                 return None
             for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
                 n = (c[0] + dx, c[1] + dz)
@@ -284,60 +388,92 @@ def main():
             i = j
         return out
 
-    # --- strade extraurbane curve (stessa forma che usava il gioco, ma calcolata qui una volta sola)
-    roads_out = []
+    def smussa(line):
+        """Addolcisce le curve secche tagliando gli angoli oltre 12°, dove il taglio resta libero."""
+        for _ in range(3):
+            out = [line[0]]
+            for a, b, c in zip(line, line[1:], line[2:]):
+                la, lc = math.dist(a, b), math.dist(b, c)
+                cos = ((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / max(la * lc, 1e-6)
+                k = min(la, lc, 160) * 0.25
+                p = (b[0] + (a[0] - b[0]) * k / max(la, 1e-6), b[1] + (a[1] - b[1]) * k / max(la, 1e-6))
+                q = (b[0] + (c[0] - b[0]) * k / max(lc, 1e-6), b[1] + (c[1] - b[1]) * k / max(lc, 1e-6))
+                out += [p, q] if cos < 0.978 and k > 2 and tratto_ok(p, q) else [b]
+            line = out + [line[-1]]
+        return line
+
+    # --- strade extraurbane curve: un pezzo per ogni coppia di tappe, dall'uscita vera di un paese all'uscita vera
+    #     dell'altro. Prima la linea puntava al centro e attraversava l'ultima fascia di case.
+    roads_out, fatte = [], set()
     for r in w["roads"]:
         tappe = [s for s in r["towns"] if s in tc or s in pois]
-        pts = [tc[s] if s in tc else pois[s] for s in tappe]
-        # nei paesi di mare la strada non punta al centro (la retta può passare sulle baie, es. Gallipoli):
-        # finisce su una "porta" di terraferma al bordo del paese, verso la tappa vicina
-        for k in (0, len(pts) - 1):
-            if len(pts) > 1 and tappe[k] in tc and osm.get(tappe[k], {}).get("maskRuns"):
-                pts[k] = porta(tappe[k], pts[1] if k == 0 else pts[-2])
-        seed = h(r["id"])
-        line = []
-        for i in range(len(pts) - 1):
-            (ax, az), (bx, bz) = pts[i], pts[i + 1]
+        pos = {s: tc[s] if s in tc else pois[s] for s in tappe}
+        for s, prima in zip(tappe[1:], tappe):                   # luogo con un modello: la strada ci passa accanto
+            if s not in tc and ingombro(*pos[s]):
+                (x, z), (ax, az) = pos[s], pos[prima]
+                L, k = math.hypot(ax - x, az - z) or 1, 0
+                while ingombro(x + (ax - x) / L * k, z + (az - z) / L * k):
+                    k += 2
+                pos[s] = (x + (ax - x) / L * (k + 4), z + (az - z) / L * (k + 4))
+        for leg, (ta, tb) in enumerate(zip(tappe, tappe[1:])):
+            if frozenset((ta, tb)) in fatte:                    # Noha–Galatina sta in due provinciali: è la stessa strada
+                continue
+            fatte.add(frozenset((ta, tb)))
+            nome = lambda t: towns[t]["name"] if t in towns else t
+            ga, ea = uscita(ta, pos[tb], nome(tb)) if ta in osm else (pos[ta], None)
+            gb, eb = uscita(tb, pos[ta], nome(ta)) if tb in osm else (pos[tb], None)
+            pts = [ga, gb]
+            (ax, az), (bx, bz) = ea or ga, eb or gb
+            seed = h(r["id"])
+            line = [ga] if ea else []
             L = math.hypot(bx - ax, bz - az)
             steps = max(2, math.ceil(L / 120))
             dx, dz = (bx - ax) / max(L, 1e-6), (bz - az) / max(L, 1e-6)
             sx, sz = dz, -dx                                    # lato destro (come Vector3.Cross(up, dir))
-            for s in range(steps):
+            for s in range(steps + 1):
                 t = s / steps
-                wob = (smooth_noise(seed + i * 101, t * 3) - 0.5) * min(L * 0.12, 250) * math.sin(t * math.pi)
+                wob = (smooth_noise(seed + leg * 101, t * 3) - 0.5) * min(L * 0.12, 250) * math.sin(t * math.pi)
                 line.append((ax + (bx - ax) * t + sx * wob, az + (bz - az) * t + sz * wob))
-        if pts:
-            line.append(pts[-1])
-        # con la costa vera alcune curve (litoranee) uscivano in mare: fuori dai paesi si riportano a 150 m dalla riva
-        fuori = lambda x, z: all(math.hypot(x - tc[t][0], z - tc[t][1]) >= osm[t]["radius"] for t in osm)
-        line = [dentro_terra(x, z, 150) if fuori(x, z) and not point_in_poly(coast, x, z) else (x, z) for x, z in line]
-        # dentro un paese di mare i punti in mare (prima della porta) si tolgono: la strada va dritta alla porta
-        line = [p for i, p in enumerate(line) if i in (0, len(line) - 1) or fuori(*p) or is_land(*p)]
-        # i punti stanno a terra ma i tratti fra l'uno e l'altro possono tagliare le baie (es. Porto Selvaggio–Gallipoli):
-        # quei pezzi si rifanno cercando un percorso a terra
-        guasti = [i for i in range(len(line) - 1) if not tratto_ok(line[i], line[i + 1])]
-        while guasti:
-            i1 = guasti.pop()
-            i0 = i1
-            while guasti and guasti[-1] >= i0 - 3:          # tratti guasti vicini: un pezzo solo
-                i0 = guasti.pop()
-            da, a_ = max(0, i0 - 1), min(len(line) - 1, i1 + 2)
-            via = giro(line[da], line[a_])
-            if via is None:
-                print(f"  ATTENZIONE: la strada {r['id']} passa ancora sul mare vicino a {line[i0]}")
-                continue
-            line[da:a_ + 1] = raddrizza([line[da]] + via + [line[a_]])
-        # via i gomiti rimasti (oltre 80°) fuori dai paesi, se il punto si può saltare restando a terra; le tappe restano
-        i = 1
-        while i < len(line) - 1:
-            (ax, az), (bx, bz), (cx, cz) = line[i - 1], line[i], line[i + 1]
-            cos = ((bx - ax) * (cx - bx) + (bz - az) * (cz - bz)) / ((math.hypot(bx - ax, bz - az) or 1) * (math.hypot(cx - bx, cz - bz) or 1))
-            if cos < 0.17 and line[i] not in pts and fuori(bx, bz) and tratto_ok(line[i - 1], line[i + 1]):
-                del line[i]
-                i = max(1, i - 1)
-            else:
-                i += 1
-        roads_out.append({"id": r["id"], "points": [round(c, 2) for p in line for c in p]})
+            if eb:
+                line.append(gb)
+            # con la costa vera alcune curve (litoranee) uscivano in mare: fuori dai paesi si riportano a 150 m dalla riva
+            fuori = lambda x, z: all(math.hypot(x - tc[t][0], z - tc[t][1]) >= osm[t]["radius"] for t in osm)
+            line = [dentro_terra(x, z, 150) if fuori(x, z) and not point_in_poly(coast, x, z) else (x, z) for x, z in line]
+            # via i punti finiti dentro un paese, una casa o in mare (i capi restano)
+            line = [p for i, p in enumerate(line) if i in (0, len(line) - 1) or (is_land(*p) and not ingombro(*p))]
+            # i punti sono liberi ma i tratti fra l'uno e l'altro possono tagliare baie o paesi: quei pezzi si rifanno
+            # cercando un percorso libero
+            guasti = [i for i in range(len(line) - 1) if not tratto_ok(line[i], line[i + 1])]
+            while guasti:
+                i1 = guasti.pop()
+                i0 = i1
+                while guasti and guasti[-1] >= i0 - 3:          # tratti guasti vicini: un pezzo solo
+                    i0 = guasti.pop()
+                da, a_ = max(0, i0 - 1), min(len(line) - 1, i1 + 2)
+                if eb:
+                    a_ = min(a_, len(line) - 2)                 # i primi metri fuori dal paese restano dritti
+                if ea:
+                    da = max(da, 1)
+                via = giro(line[da], line[a_], 12 if math.dist(line[da], line[a_]) < 1500 else 40) or giro(line[da], line[a_])
+                if via is None:
+                    print(f"  ATTENZIONE: la strada {r['id']} non ha un percorso libero vicino a {line[i0]}")
+                    continue
+                line[da:a_ + 1] = raddrizza([line[da]] + via + [line[a_]])
+            # via i gomiti rimasti (oltre 80°), se il punto si può saltare restando a terra; i capi restano
+            i = 1
+            while i < len(line) - 1:
+                (ax, az), (bx, bz), (cx, cz) = line[i - 1], line[i], line[i + 1]
+                cos = ((bx - ax) * (cx - bx) + (bz - az) * (cz - bz)) / ((math.hypot(bx - ax, bz - az) or 1) * (math.hypot(cx - bx, cz - bz) or 1))
+                if cos < 0.17 and line[i] not in pts and tratto_ok(line[i - 1], line[i + 1]):
+                    del line[i]
+                    i = max(1, i - 1)
+                else:
+                    i += 1
+            line = smussa(line)
+            for p, q in zip(line, line[1:]):
+                if not tratto_ok(p, q, 1):
+                    print(f"  ATTENZIONE: {r['id']} {ta}-{tb} non è libera fra {p} e {q}")
+            roads_out.append({"id": r["id"], "points": [round(c, 2) for p in line for c in p]})
     anteprima = sys.argv[sys.argv.index("--anteprima") + 1:] if "--anteprima" in sys.argv else None
     if anteprima is None:
         json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
@@ -473,25 +609,15 @@ def main():
                           outline=(CHURCH_BORDO if church else BUILDING_BORDO) if bordi else None)
 
         # --- 5. strade extraurbane (fuori dai paesi importati, come nel gioco)
-        circles = [(tc[t], towns[t]["radius"] * 0.8) for t in osm]
         pezzi = []
-        for r, geo in zip(w["roads"], roads_out):
-            flat = geo["points"]
+        tipi = {r["id"]: r for r in w["roads"]}
+        for geo in roads_out:
+            r, flat = tipi[geo["id"]], geo["points"]
             line = [(flat[i], flat[i + 1]) for i in range(0, len(flat), 2)]
             color = STATALE if r["kind"] == "statale" else STERRATA if r["kind"] == "sterrata" else PROVINCIALE
             larga = (2.6 if r["kind"] == "statale" else 2.0) if k < 0.5 else 1.3    # nella mappa intera più larghe del vero
             width = max(2, int(r["width"] * k * larga))
-            piece = []
-            for p in line:
-                inside = any(math.hypot(p[0] - c[0], p[1] - c[1]) < rad for c, rad in circles)
-                if inside:
-                    if piece:
-                        piece.append(p)
-                        pezzi.append((piece, color, width, r["kind"]))
-                    piece = []
-                else:
-                    piece.append(p)
-            pezzi.append((piece, color, width, r["kind"]))
+            pezzi.append((line, color, width, r["kind"]))
         pezzi = [(p, c, wd, kind) for p, c, wd, kind in pezzi if len(p) > 1]
         pezzi.sort(key=lambda t: {"sterrata": 0, "statale": 2}.get(t[3], 1))     # le statali sopra
         for piece, color, width, kind in pezzi:          # prima tutti i bordi, poi i colori: gli incroci restano puliti
@@ -592,7 +718,7 @@ def main():
                "note": "Riquadro r<riga>c<col>: riga 0 = nord. Generato da Tools/genera_minimappa.py"},
               open(os.path.join(OUT, "minimappa.json"), "w", encoding="utf-8"), indent=1)
     scrivi_paesi(img, min_x, min_z, size).resize((1024, 1024), Image.LANCZOS).save(os.path.join(HERE, "..", "Docs", "Salento", "minimappa.png"))
-    print(f"minimappa {N}x{N} px ({size / N:.1f} m/px), {len(roads_out)} strade -> {OUT}")
+    print(f"minimappa {N}x{N} px ({size / N:.1f} m/px), {len(roads_out)} tratti di strada -> {OUT}")
 
 
 if __name__ == "__main__":

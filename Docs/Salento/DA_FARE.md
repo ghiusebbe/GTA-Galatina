@@ -9,7 +9,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 - [ ] **Guida**: auto con peso, derapata controllabile, freno a mano; differenze nette tra Ape, utilitaria e moto
   - Fatto il 13/12/2026, misurato con una prova automatica su rettilineo: spunto e freni. Sportiva 0-100 in 4,3 s (prima 1,7), Cinquino 6,3 s (prima 2,8), Ape 0-50 in 5,2 s, Vespa 0-100 in 8,2 s. Da 50 km/h ci si ferma in 7 m.
-  - Manca: provarla con le mani (la sensazione non si misura), tenuta in curva (ancora "sui binari": a 43 km/h gira in 9 m senza scivolare), derapata col freno a mano, missioni a tempo e inseguimenti con le auto più lente a partire.
+  - Il 14/12/2026 l'utente l'ha provata col pad: la guida gli va bene così. Non toccarla senza richiesta.
+  - Da guardare solo se torna il discorso: tenuta in curva (ancora "sui binari": a 43 km/h gira in 9 m senza scivolare), derapata col freno a mano, missioni a tempo e inseguimenti con le auto più lente a partire.
+- [ ] **Strade**: si va da un paese all'altro senza sbattere contro niente
+  - Fatto il 14/12/2026: le strade fra i paesi puntavano al centro e attraversavano l'ultima fascia di case (Galatina–Soleto era murata). Ora `genera_minimappa.py` le aggancia alle uscite vere (Via Soleto a Galatina, Via Galatina a Soleto) e gira attorno a paesi, muri e monumenti. Misurato in gioco ogni 4 m: ingombrati 9 punti su 27.086, tutti a filo di carreggiata.
+  - La Masseria Li Ragni (inventata) copriva una via di Soleto: spostata in campagna aperta fra Galatina e Corigliano.
+  - Manca: nei vicoli dei paesi l'1-2% dei punti ha una casa a meno di 1,2 m dal centro della via (Lecce, Galatina, Soleto, Casarano).
+- [x] **Campagna solida**: tronchi, massi, muri e siepi fermano auto e persone
+  - Fatto il 14/12/2026 (`DettagliCampagna`): collider creati solo attorno al giocatore (circa 280 per volta). Erba, sassi piccoli e cespugli si attraversano apposta.
 - [ ] **Telecamera**: segue bene in curva, non entra nei muri dei vicoli stretti, si allarga in velocità
   - Fatto il 13/12/2026, a piedi: con le spalle al muro la telecamera finiva dentro il muro (15 prove su 112 nei vicoli di Galatina), ora 0 su 120. Se è a meno di 45 cm il personaggio sparisce.
   - Manca: la stessa prova in auto nei vicoli, alzare la visuale quando è schiacciata (la testa copre il centro dello schermo), giudicare a mano come segue in curva.

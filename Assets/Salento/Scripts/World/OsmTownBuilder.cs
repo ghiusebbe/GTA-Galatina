@@ -144,7 +144,15 @@ namespace Salento.World
                 }
             }
             var mbCordolo = buildings.Get(mats.Cordolo);
-            var carreggiate = new Carreggiate(wayPts, data.ways);
+            // anche le strade fra i paesi: niente case, alberi o muri dove entrano in paese
+            var tutteVie = new List<OsmWay>(data.ways);
+            var tuttiPts = new List<List<Vector3>>(wayPts);
+            foreach (var (a, b, hw) in StradeVicine(world, center2, radius * 1.2f))
+            {
+                tutteVie.Add(new OsmWay { kind = "secondary", width = hw * 2f });
+                tuttiPts.Add(new List<Vector3> { new Vector3(a.x, 0f, a.y), new Vector3(b.x, 0f, b.y) });
+            }
+            var carreggiate = new Carreggiate(tuttiPts, tutteVie);
             for (int w = 0; w < data.ways.Count; w++)
             {
                 if ((w & 31) == 31) yield return null;
@@ -1221,6 +1229,7 @@ namespace Salento.World
                 for (int i = 0; i < wpts.Count - 1; i++)
                     roadSegs.Add((new Vector2(wpts[i].x, wpts[i].z), new Vector2(wpts[i + 1].x, wpts[i + 1].z), hw));
             }
+            roadSegs.AddRange(StradeVicine(world, new Vector2(center.x, center.z), radius * 1.2f));
             world.TownRoadSegs.AddRange(roadSegs);
 
             // griglie per i controlli di FreePoint; oltre questi margini si torna a controllare tutto
@@ -1360,7 +1369,7 @@ namespace Salento.World
 
             // --- 0. oggetti e muri veri (OSM / DBT): prima di quelli generati, che poi stanno alla larga
             yield return PlaceRealObjects(world, data, center, shift, roadSegs, FreePoint, lamps, furniture, trees,
-                AddLamp, AddBench, AddTrashBin, AddStreetTree, props, mats);
+                AddLamp, AddBench, AddTrashBin, AddStreetTree, props, solid, carreggiate, mats);
 
             // --- 1. lungo le strade urbane
             const float LampSpacing = 12f;          // nei centri storici una luce ogni 12 m circa (pali o lanterne a muro)
@@ -1683,7 +1692,7 @@ namespace Salento.World
             List<(Vector2 a, Vector2 b, float halfW)> roadSegs, Func<Vector3, float, float, bool> free,
             List<Vector2> lamps, List<Vector2> furniture, List<Vector2> trees,
             Action<Vector3> addLamp, Action<Vector3, float> addBench, Action<Vector3> addBin, Action<Vector3, float> addTree,
-            MeshBatcher props, SalentoMaterials mats)
+            MeshBatcher props, MeshBatcher solid, Carreggiate vie, SalentoMaterials mats)
         {
             // segmento di carreggiata più vicino: direzione della via e mezza larghezza
             bool NearestRoad(Vector2 p, float maxDist, out Vector2 dir, out float halfW, out Vector2 proj)
@@ -1762,8 +1771,10 @@ namespace Salento.World
                 }
             }
 
-            var mbWall = props.Get(mats.PietraSecca);
-            var mbHedge = props.Get(mats.Pino);
+            // solidi: ci si sbatte contro
+            var mbWall = solid.Get(mats.PietraSecca);
+            var mbHedge = solid.Get(mats.Pino);
+            var mbFence = solid.Get(mats.Ferro);
             foreach (var m in data.muri)
             {
                 yield return null;
@@ -1776,13 +1787,21 @@ namespace Salento.World
                     Vector3 mid = (a + b) * 0.5f;
                     var mid2 = new Vector2(mid.x, mid.z);
                     if (!world.IsOnLand(mid) || world.IsInsidePoiClearance(mid2, 1f)) continue;
-                    // niente muri in mezzo alla carreggiata (OSM e DBT non sempre combaciano)
-                    if (NearestRoad(mid2, 20f, out _, out var hw, out var q) && (mid2 - q).magnitude < hw - 0.5f) continue;
                     float yaw = Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
                     float h = Mathf.Clamp(m.height, 0.6f, 5f);
-                    if (m.kind == "siepe") mbHedge.AddBox(mid, new Vector3(0.8f, h, len), yaw);
-                    else if (m.kind == "recinzione") mbIron.AddBox(mid, new Vector3(0.05f, h, len), yaw);
-                    else mbWall.AddWall(mid, len + 0.1f, yaw, 0.5f, 0.4f, h);
+                    // niente muri in mezzo alla carreggiata (OSM e DBT non sempre combaciano): si tengono solo i pezzi fuori
+                    int passi = Mathf.Max(1, Mathf.CeilToInt(len / 1.5f));
+                    for (int k = 0, da = 0; k <= passi; k++)
+                    {
+                        if (k < passi && !vie.Copre(Vector3.Lerp(a, b, (k + 0.5f) / passi), -1)) continue;
+                        float l = len * (k - da) / passi;
+                        Vector3 c = Vector3.Lerp(a, b, (da + k) * 0.5f / passi);
+                        da = k + 1;
+                        if (l < 0.1f) continue;
+                        if (m.kind == "siepe") mbHedge.AddBox(c, new Vector3(0.8f, h, l), yaw);
+                        else if (m.kind == "recinzione") mbFence.AddBox(c, new Vector3(0.05f, h, l), yaw);
+                        else mbWall.AddWall(c, l + 0.1f, yaw, 0.5f, 0.4f, h);
+                    }
                 }
             }
         }
@@ -2054,6 +2073,7 @@ namespace Salento.World
             {
                 var q = new Vector2(Mathf.Lerp(min.x, max.x, (float)rng.NextDouble()), Mathf.Lerp(min.y, max.y, (float)rng.NextDouble()));
                 if (!PolygonUtil.Contains(poly, q)) continue;
+                if (world.DistanceToNearestRoad(q, out _) < 2f) continue;
                 if (world.IsInsidePoiClearance(q, 1f)) continue;      // lì gli alberi li mette il modello del luogo (arredi)
                 CountrysideGenerator.Pine(deco, solid, mats, new Vector3(q.x, 0, q.y), 7f + (float)rng.NextDouble() * 4f);
                 count--;
@@ -2067,6 +2087,15 @@ namespace Salento.World
             if (way.kind != "residential" && way.kind != "unclassified" && way.kind != "service") return false;
             Vector3 mid = pts[pts.Count / 2];
             return new Vector2(mid.x - center.x, mid.z - center.z).magnitude < radius * 0.45f;
+        }
+
+        /// <summary>Tratti delle strade fra i paesi che passano entro <paramref name="raggio"/> dal centro.</summary>
+        static IEnumerable<(Vector2 a, Vector2 b, float halfW)> StradeVicine(SalentoWorld world, Vector2 centro, float raggio)
+        {
+            foreach (var (road, line) in world.Roads2D)
+                for (int i = 0; i < line.Count - 1; i++)
+                    if ((PolygonUtil.ClosestPointOnSegment(line[i], line[i + 1], centro) - centro).magnitude < raggio)
+                        yield return (line[i], line[i + 1], road.width * 0.5f);
         }
 
         /// <summary>Carreggiate delle vie in una griglia da 16 m, per sapere se un punto cade sulla strada di un'altra via.</summary>
