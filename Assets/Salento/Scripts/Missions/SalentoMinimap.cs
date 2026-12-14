@@ -166,7 +166,7 @@ namespace Salento.Missions
                     float zTop = m_info.minZ + m_info.size - r * tileSize;
                     var tr = new Rect((x0 - center.x) * pxPerM + rect.width / 2f,
                                       (center.z - zTop) * pxPerM + rect.height / 2f,
-                                      tileSize * pxPerM, tileSize * pxPerM);
+                                      tileSize * pxPerM + 1f, tileSize * pxPerM + 1f);   // 1 px in più: fra un riquadro e l'altro restava una riga nera
                     if (tr.xMax < 0 || tr.yMax < 0 || tr.x > rect.width || tr.y > rect.height) continue;
                     GUI.DrawTexture(tr, tex);
                 }
