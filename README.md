@@ -7,18 +7,24 @@ nato sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAn
 
 *La mappa come si vede in gioco (Tab): vie, piazze, parchi ed edifici veri di 23 paesi, statali e provinciali. Ingrandimento della zona di Galatina, Soleto e Cutrofiano: [mappa_centro.png](Docs/Salento/mappa_centro.png). Schema con i luoghi delle missioni: [mappa_anteprima.png](Docs/Salento/mappa_anteprima.png).*
 
+| | | |
+|---|---|---|
+| ![L'officina vista dalla strada](Docs/Salento/foto_officina_fuori.jpg) | ![La serranda si alza quando arrivi in auto](Docs/Salento/foto_officina_serranda.jpg) | ![L'interno dell'officina col menu delle modifiche](Docs/Salento/foto_officina_interno.jpg) |
+
+*Galatina, dicembre 2026: l'officina di Don Mimmo a piedi, la serranda che si alza quando arrivi al volante, e l'interno dove si modifica l'auto. In alto a destra arma, ora, vita e soldi.*
+
 ## Cosa c'è
 
 | | |
 |---|---|
 | **Mappa del Salento** | Generata a runtime da `world.json`: costa vera da OpenStreetMap (1.273 punti, allineata ai paesi di mare), 23 paesi (Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto...), statali e provinciali, uliveti (anche quelli seccati dalla Xylella), pini, lecci e palme, muretti a secco, pajare, monumenti (Guglia di Soleto, Faro di Leuca, castelli, chiese in pietra leccese). Distanze fra paesi in scala ~1:3, paesi in scala 1:1. Rilievo vero: quote del terreno dal modello Copernicus (Galatina ~80 m, le serre fino a ~190 m, scogliere a Castro e sul Capo di Leuca), strade e paesi seguono salite e discese; campagne dall'uso del suolo vero della Regione Puglia (uliveti e seminativi a campi, pinete, macchia, incolti, spiagge di sabbia e scogliere), con i suoli sfumati fra loro da uno shader, e attorno al giocatore ciuffi d'erba, cespugli e sassi; i palazzi restano dritti (piani e tetti orizzontali, la base scende fino a terra). Vedi [anteprima](Docs/Salento/rilievo_anteprima.png). |
-| **Storia** | 20 missioni principali in 6 capitoli, da Galatina a Santa Maria di Leuca, più 30 missioni secondarie nei paesi. Dialoghi in dialetto salentino con traduzione. Vedi [STORIA.md](Docs/Salento/STORIA.md). |
+| **Storia** | 20 missioni principali in 6 capitoli, da Galatina a Santa Maria di Leuca, più 36 missioni secondarie nei paesi. Dialoghi in dialetto salentino con traduzione. Vedi [STORIA.md](Docs/Salento/STORIA.md). |
 | **Sistema missioni** | Missioni in JSON, senza scrivere codice: dialoghi, spostamenti, veicoli, nemici, alleati, timer, ora del giorno. Vedi [MISSIONI.md](Docs/Salento/MISSIONI.md). |
-| **HUD** | Ognuno dei 20 paesi (e Porto Selvaggio) ha un logo suo: la prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto. I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo). Poi obiettivi con distanza e direzione, sottotitoli, soldi, tachimetro, tasti a schermo secondo la situazione (a piedi, in auto, in barca, a nuoto), diario (**J**). |
-| **Combattimento** | Pugni e armi da fuoco con mira, salto e accovacciamento, telecamera libera. Ricovero all'ospedale quando si viene messi KO. |
+| **HUD** | Ognuno dei 20 paesi (e Porto Selvaggio) ha un logo suo: la prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto. I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo). In alto a destra, come nei GTA: icona dell'arma, ora, barra rossa della vita, soldi e stelle di ricercato. Poi obiettivi con distanza e direzione, sottotitoli, tachimetro con lo stato del mezzo, tasti a schermo secondo la situazione (a piedi, in auto, in barca, a nuoto), diario (**J**). |
+| **Combattimento** | Pugni e armi da fuoco con mira, salto e accovacciamento, telecamera libera. La mira si aggancia da sola al nemico vicino al mirino (poco col mouse, di più col pad). A mani nude Uccio scatta sul bersaglio, i colpi spingono indietro e interrompono chi li prende. Ricovero all'ospedale quando si viene messi KO. |
 | **Polizia** | Livello di ricercato da 1 a 5 stelle: per seminarli sparisci dalla vista, cambia auto o rivernicia in officina; da 3 stelle trovi posti di blocco. le "Gazzelle" dei Carabinieri inseguono sulle strade vere, con lampeggianti e sirena. Non scatta negli scontri delle missioni. I carabinieri hanno la divisa vera (berretto con la fiamma, bandoliera bianca, alamari, banda rossa) con i segni del grado (carabiniere, appuntato, maresciallo) e ognuno ha una faccia diversa, scelta a caso. |
-| **Veicoli e barche** | Si possono rubare le auto, anche con qualcuno dentro. Fisica di guida rifatta, esplosioni. Gli sportelli (auto, furgoni, camion, Ape) si aprono quando sali e scendi, i vetri si rompono con colpi e botte, paraurti e fari si rovinano. Officina come in GTA: ci entri al volante (**E**), la telecamera gira attorno all'auto e scegli vernice, cerchi, alettoni e motore vedendoli prima di pagare. In mare si nuota e si guidano gozzi e motoscafi. |
-| **Attività** | Nei marcatori viola (**E**): sala slot e "virtualini", pasticceria e bar (il caffè leccese fa correre di più), ferramenta/armeria, officina e garage, taglie. Nell'officina si entra con l'auto: la serranda si alza, dentro scegli vernice, pezzi e motore. Corse a tempo tra paesi (**L** su auto e moto). Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello. Da collezionare: i 10 Tamburelli della Taranta. |
+| **Veicoli e barche** | Si possono rubare le auto, anche con qualcuno dentro. Fisica di guida rifatta, esplosioni. Gli sportelli (auto, furgoni, camion, Ape) si aprono quando sali e scendi, i vetri si rompono con colpi e botte, paraurti e fari si rovinano. Officina come in GTA: arrivi al volante, la serranda si alza ed entri; dentro la telecamera gira attorno all'auto e scegli vernice, cerchi, alettoni e motore vedendoli prima di pagare. In mare si nuota e si guidano gozzi e motoscafi. |
+| **Attività** | Nei marcatori viola (**E**): sala slot e "virtualini", pasticceria e bar (il caffè leccese fa correre di più), ferramenta/armeria, officina e garage, taglie. A piedi l'officina ripara e noleggia; le modifiche si fanno entrando con l'auto. Corse a tempo tra paesi (**L** su auto e moto). Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello. Da collezionare: i 10 Tamburelli della Taranta. |
 | **Radio** | In auto e in barca (**R**): Radio Norma, Radio Grecìa (con le notizie di Ninetta sui capitoli fatti), TeleRamo FM e Radio Eden (reggae e raggamuffin salentino). Ogni stazione suona i brani che trova nella sua cartella in `Resources/Salento/Radio/`; la musica si abbassa quando qualcuno parla e si spegne quando scendi. |
 | **Stile PS2** | Immagine a 480 righe, morbida, con dithering leggero e una correzione colore che cambia con l'ora: giorno caldo e saturo senza bianchi bruciati, tramonto arancio, notte blu scura con la luna che fa ombre e le pozze dei lampioni che si staccano. Luce ambiente a tre toni (cielo, orizzonte, riflesso della pietra da terra); texture piccole ma filtrate, misure degli edifici vere (DBT Puglia). Le regole sono in [STILE.md](Docs/Salento/STILE.md). |
 | **Paesi reali** | Tutti i 23 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap; altezze e sagome degli edifici dal DBT Puglia; marciapiedi rialzati con cordolo. Ogni paese si costruisce quando ti avvicini e si smonta quando ti allontani. Nei paesi di mare c'è la costa vera (l'isola di Gallipoli, il porto di Otranto, la baia di Leuca). Monumenti alle coordinate reali. Vedi [anteprima](Docs/Salento/paesi_anteprima.png). |
@@ -50,7 +56,7 @@ Altre voci del menu **Salento**:
 |---|---|
 | **2. Anteprima mappa nell'editor** / **3. Rimuovi anteprima** | Guarda la mappa senza giocare |
 | **4. Crea eseguibile Windows** | Build del gioco |
-| **Controllo missioni (circa 4 min)** | Avvia una per una tutte le 50 missioni e segnala quelle che non partono, falliscono da sole o danno errori |
+| **Controllo missioni (circa 4 min)** | Avvia una per una tutte le missioni e segnala quelle che non partono, falliscono da sole o danno errori |
 | **Foto dei luoghi delle missioni (in Play)** | Fogli 4×4 con le foto di tutti i posti usati dalle missioni |
 | **Controllo partita (30 s)** | Avvia il Play, chiama i Carabinieri e dopo 30 s scrive OK o FALLITO (errori in console, RAM oltre 5,5 GB, nessuna volante arrivata) |
 | **Verifica sistemi (Self-Test)** | Controlla che i sistemi di gioco siano a posto |
@@ -70,10 +76,10 @@ Altre voci del menu **Salento**:
 | **V** | | Cambia telecamera |
 | **H** | | Clacson |
 | **F** | Sali in auto o in barca (anche se c'è qualcuno dentro) | Scendi |
-| **E** | Attività (marcatori viola) | Officina |
+| **E** | Attività (marcatori viola) | |
 | **R** | | Cambia stazione radio |
 | **Y** | Inizia la missione (dentro la colonna gialla) | |
-| **L** | | Sull'Apetta: inizia o finisce le consegne di pasticciotti |
+| **L** | | Sull'Apetta: inizia o finisce le consegne di pasticciotti. Da fermo su auto e moto: corsa a tempo verso un altro paese |
 | **Invio** / **Backspace** | Salta la battuta di dialogo | Salta la battuta di dialogo |
 | **J** | Diario delle missioni | |
 | **Tab** | Mappa grande (rotellina = zoom, frecce = sposta) | |
@@ -98,6 +104,8 @@ Assets/Salento/
   Resources/Salento/facciate.json     ← texture delle facciate delle case comuni
   Resources/Salento/audio.json, frasi_salento.json ← suoni, radio e frasi dei passanti
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
+  Resources/Salento/Hud/              ← icone delle armi e carattere della HUD (crediti in LEGGIMI.md)
+  Resources/Salento/Props/            ← arredi e oggetti ripetuti in JSON leggero (alberi, vetrine, serrande, interno dell'officina)
   Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
   Resources/Salento/Veicoli/, Personaggi/, Persone/ ← veicoli (Modelli/veicoli.py) e personaggi CC0/MIT
@@ -121,7 +129,8 @@ Tools/
   genera_rilievo.py     quote vere del terreno (rilievo.bytes): rilanciarlo se cambiano costa, paesi, luoghi o strade
   genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia
   altezze_dbt.py        altezze degli edifici dal DBT Puglia (cache in Tools/dbt_cache)
-  modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks)
+  modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks) e degli arredi (Resources/Salento/Props)
+  icone_hud.py          prepara le icone delle armi della HUD dai disegni CC0
 Modelli/               file .blend, script dei veicoli (veicoli.py) e arredi CC0
 Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap
 ```
@@ -146,8 +155,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
 - Nato da [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) © James King e contributori, licenza MIT (vedi `LICENSE`).
 - Personaggi: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT); fiamma dei carabinieri da "Fiamma dei carabinieri.svg" di Wikimedia Commons (pubblico dominio), animazioni [Quaternius Universal Animation Library 1 e 2](https://quaternius.com/) (CC0), folla di [Scitizia People](https://github.com/kayquer/scitizia-pessoas-64) (CC0).
 - Texture dei suoli (sabbia, incolto, sottobosco, roccia, seminativo): [Poly Haven](https://polyhaven.com/textures), CC0 (coast_sand_01, grass_path_2, brown_mud_dry, rocks_ground_05, dry_ground_rocks).
-- Arredi urbani: [Poly Haven](https://polyhaven.com/models), CC0 (elenco in `Modelli/props_cc0/LEGGIMI.md`). I veicoli e i monumenti sono nostri (script Blender in `Modelli/`).
+- Arredi urbani: [Poly Haven](https://polyhaven.com/models), CC0 (elenco in `Modelli/props_cc0/LEGGIMI.md`); da lì anche gli arredi dell'officina (`Tools/modelli/officina.py`). I veicoli e i monumenti sono nostri (script Blender in `Modelli/`).
   README originale: [Docs/README_SanAndreasUnity.md](Docs/README_SanAndreasUnity.md).
+- HUD: icone delle armi da "10 pixel weapons" di pixelmannen (OpenGameArt, CC0) e "Gray Fist" (Openclipart, CC0); carattere [Passion One](https://fonts.google.com/specimen/Passion+One) (SIL OFL 1.1). Dettagli in `Assets/Salento/Resources/Salento/Hud/LEGGIMI.md`.
 - Dati dei paesi e delle attività: © OpenStreetMap contributors, licenza ODbL (va citato nei crediti del gioco).
 - Quote del terreno: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornito nell'ambito di COPERNICUS dall'Unione Europea e dall'ESA (va citato nei crediti del gioco).
 - Storia, personaggi e attività commerciali sono inventati. I luoghi pubblici sono reali.

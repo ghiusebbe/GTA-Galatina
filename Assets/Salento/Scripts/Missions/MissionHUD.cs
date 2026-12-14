@@ -447,7 +447,7 @@ namespace Salento.Missions
                     : me != null && me.IsSwimming
                     ? $"[WASD/Shift] Nuota · [F] Sali in barca · [{journalKey}] Diario · [Tab] Mappa"
                     : me != null && me.IsInVehicle
-                    ? $"[WASD] Guida · [Spazio] Derapa · [V] Camera · [C] Retro · [H] Clacson · [F] Scendi · [E] Officina · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
+                    ? $"[WASD] Guida · [Spazio] Derapa · [V] Camera · [C] Retro · [H] Clacson · [F] Scendi · [R] Radio · [{journalKey}] Diario · [Tab] Mappa"
                     : $"[WASD/Shift] Muovi · [Click sx] Spara/Pugno · [Click dx] Mira · [C] Accovaccia · [Q/1-6] Arma · [F] Auto/Barca · [Y] Missione · [E] Attività · [{journalKey}] Diario · [Tab] Mappa";
                 GUI.Label(new Rect(10, H - 26, W - 20, 24), bar, m_barStyle);
             }
