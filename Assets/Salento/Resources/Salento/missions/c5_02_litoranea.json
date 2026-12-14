@@ -116,7 +116,7 @@
     },
     {
       "type": "deliver",
-      "text": "Passa da Castro",
+      "text": "Arriva al posto di blocco di Castro",
       "poi": "castro_grotta",
       "radius": 60,
       "offset": {
@@ -124,6 +124,20 @@
         "y": -40
       },
       "vehicleTag": "auto_prove"
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "killAll",
+      "tag": "posto_blocco1",
+      "text": "Hanno messo un furgone di traverso: apri il posto di blocco"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "auto_prove",
+      "text": "Risali sull'auto di Scrascia"
     },
     {
       "type": "dialogue",

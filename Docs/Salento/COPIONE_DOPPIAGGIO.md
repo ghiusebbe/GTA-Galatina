@@ -4,12 +4,12 @@
 
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
-- **Parte 1:** missioni principali (capitoli 1–6, 22 missioni — 559 battute)
+- **Parte 1:** missioni principali (capitoli 1–6, 22 missioni — 564 battute)
 - **Parte 2:** missioni secondarie (313 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **1118 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1123 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -27,10 +27,10 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | Voce | Battute nelle missioni | Zona / Registro | Come recitarla |
 |---|---:|---|---|
-| **Uccio** | 315 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
-| **Ninetta** | 98 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
+| **Uccio** | 317 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
+| **Ninetta** | 99 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
+| **Mesciu Ninu** | 67 | Gallipoli | Poche parole, pause, umorismo asciutto e amaro |
 | **Zio Cosimo** | 66 | Galatina | Caldo, minimizza, svia sul cibo |
-| **Mesciu Ninu** | 65 | Gallipoli | Poche parole, pause, umorismo asciutto e amaro |
 | **Ottavio Scrascia** | 40 | Lecce | Cortese, caldo; più è pericoloso più parla piano |
 | **Gino** | 34 | Galatina | Forte, allegro, una frase vera di passaggio |
 | **Nonna Tetta** | 31 | Galatina | Lenta, ordini brevi, ricordi come risposte |
@@ -449,15 +449,17 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c3_01_11_avv_carrozzo` | Avv. Carrozzo | Lecce, registro alto | Aggiu turnatu pe' lu pasticciottu ca m'aggiu scurdatu! ...Ma tie sinti lu testimone! Quiddhru te la busta! | Sono tornato per il pasticciotto che avevo dimenticato! ...Ma tu sei il testimone! Quello della busta! | Lo riconosce a metà frase |
 | `c3_01_12_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ho cambiato lavoro. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c3_01_13_avv_carrozzo` | Avv. Carrozzo | Lecce, registro alto | Mo' chiamu li carabinieri... No. Megghiu te no. Carusi! Cquài! Scupàtelu! | Ora chiamo i carabinieri... No. Meglio di no. Ragazzi! Qua! Spazzatelo via! | Altezzoso, poi panico |
-| `c3_01_14_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Ho messo gli atti accanto al registro di Padre Vito. Guarda le firme: questo venditore è morto nel 2019. Questo nel 2021. | — | Rapida, pratica, impaziente |
-| `c3_01_15_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E questo non risulta nemmeno nato. | — | Rapida, pratica, impaziente |
-| `c3_01_16_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Un uliveto venduto da uno mai nato. Che talento, cazzo. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c3_01_17_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Scrascia compra la terra dai morti, Uccio. | — | Rapida, pratica, impaziente |
-| `c3_01_18_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Certo. Sono gli unici che non gli dicono mai di no. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c3_01_19_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E questo. Uliveto a Copertino. Venditore deceduto nel 2023. Atto firmato il mese scorso. | — | Rapida, pratica, impaziente |
-| `c3_01_20_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Testimone: De Paolis Antonio. | — | Alza gli occhi dal foglio |
-| `c3_01_21_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | ...Era una formalità. | — | Piano |
-| `c3_01_22_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | È sempre una formalità. | — | Senza cattiveria. È peggio |
+| `c3_01_14_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Mi hanno sparato sotto Porta Napoli. All'una, in mezzo ai turisti. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c3_01_15_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | A Lecce all'una stanno tutti a tavola. Vedrai che non ha visto niente nessuno. | — | Rapida, pratica, impaziente |
+| `c3_01_16_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Ho messo gli atti accanto al registro di Padre Vito. Guarda le firme: questo venditore è morto nel 2019. Questo nel 2021. | — | Rapida, pratica, impaziente |
+| `c3_01_17_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E questo non risulta nemmeno nato. | — | Rapida, pratica, impaziente |
+| `c3_01_18_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Un uliveto venduto da uno mai nato. Che talento, cazzo. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c3_01_19_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Scrascia compra la terra dai morti, Uccio. | — | Rapida, pratica, impaziente |
+| `c3_01_20_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Certo. Sono gli unici che non gli dicono mai di no. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c3_01_21_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E questo. Uliveto a Copertino. Venditore deceduto nel 2023. Atto firmato il mese scorso. | — | Rapida, pratica, impaziente |
+| `c3_01_22_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Testimone: De Paolis Antonio. | — | Alza gli occhi dal foglio |
+| `c3_01_23_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | ...Era una formalità. | — | Piano |
+| `c3_01_24_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | È sempre una formalità. | — | Senza cattiveria. È peggio |
 
 #### `c3_02_il_prestanome` — *Il morto che cammina* (*Lu muertu ca camina*)
 
@@ -565,11 +567,14 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c4_01b_12_mesciu_ninu` | Mesciu Ninu (al telefono) | Gallipoli | Vagnone, nu guardare lu corriere. Guarda la strata. Sìrata facìa cussì. | Ragazzo, non guardare il corriere. Guarda la strada. Tuo padre faceva così. | Al telefono, calmo |
 | `c4_01b_13_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Sìrama facìa le gare? | Mio padre faceva le gare? | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c4_01b_14_mesciu_ninu` | Mesciu Ninu (al telefono) | Gallipoli | In motoscafu. Senza luci. Cu la Finanza retu. Mena, fusci. | In motoscafo. Senza luci. Con la Finanza dietro. Sbrigati, corri. | Al telefono. Poche parole, pause, umorismo asciutto e amaro |
-| `c4_01b_15_mesciu_ninu` | Mesciu Ninu | Gallipoli | Lu corriere à bbasciatu l'ali e à lassatu le chiavi. Intra lu cruscottu, nu bigliettu: «Sabato, mezzanotte, P.S.» | Il corriere ha abbassato le ali e ha lasciato le chiavi. Nel cruscotto, un biglietto: «Sabato, mezzanotte, P.S.» | Poche parole, pause, umorismo asciutto e amaro |
-| `c4_01b_16_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Post scriptum? | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c4_01b_17_mesciu_ninu` | Mesciu Ninu | Gallipoli | Portu Sarvaggiu, capu vacante. | Porto Selvaggio, testa vuota. | Poche parole, pause, umorismo asciutto e amaro |
-| `c4_01b_18_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Mezzanotte, in pineta, coi soldi di Scrascia. Cosa può andare storto? | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c4_01b_19_mesciu_ninu` | Mesciu Ninu | Gallipoli | Tuttu. | Tutto. | Poche parole, pause, umorismo asciutto e amaro |
+| `c4_01b_15_mesciu_ninu` | Mesciu Ninu | Gallipoli | Lu corriere à bbasciatu l'ali e à lassatu le chiavi. Ma l'incassi nu su' li soi: mo' rrìanu quiddhri ca li òlenu arretu. | Il corriere ha abbassato le ali e ha lasciato le chiavi. Ma gli incassi non sono suoi: adesso arrivano quelli che li rivogliono. | Poche parole, pause, umorismo asciutto e amaro |
+| `c4_01b_16_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Na scummessa persa nu se paca, a Caddhripuli? | Una scommessa persa non si paga, a Gallipoli? | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c4_01b_17_mesciu_ninu` | Mesciu Ninu | Gallipoli | Se paca. Cu lu chiummu. | Si paga. Col piombo. | Poche parole, pause, umorismo asciutto e amaro |
+| `c4_01b_18_mesciu_ninu` | Mesciu Ninu | Gallipoli | Intra lu cruscottu, sutta a li sordi, nu bigliettu: «Sabato, mezzanotte, P.S.» | Nel cruscotto, sotto i soldi, un biglietto: «Sabato, mezzanotte, P.S.» | Poche parole, pause, umorismo asciutto e amaro |
+| `c4_01b_19_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Post scriptum? | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c4_01b_20_mesciu_ninu` | Mesciu Ninu | Gallipoli | Portu Sarvaggiu, capu vacante. | Porto Selvaggio, testa vuota. | Poche parole, pause, umorismo asciutto e amaro |
+| `c4_01b_21_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Mezzanotte, in pineta, coi soldi di Scrascia. Cosa può andare storto? | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c4_01b_22_mesciu_ninu` | Mesciu Ninu | Gallipoli | Tuttu. | Tutto. | Poche parole, pause, umorismo asciutto e amaro |
 
 #### `c4_02_porto_selvaggio` — *Porto Selvaggio* (*Portu Sarvaggiu*)
 
@@ -1778,7 +1783,7 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
   *aggiu ncignatu cu na schedina* · *Iu dissi sì. E suntu rimastu* · *Tandu nu tieni nienti de perdire* ·
   *l'ìa brusciatu* · *ammucciàvamu* · *Sciamu a vidire* · *nci sinti puru tie* · *Totò lu furnaru* · *Comu face iddhru* ·
   *Sta me spàranu* · *nu nchiani sulu* · *l'ànu sbajata* · *Te duvìanu* · *spèttame* · *l'aggiu dire* · *se n'à mangiati doi* ·
-  *Quattru ure* · *Quannu me tòrnanu la terra, nc'ete de zappare* · *machina contru machina* · *facìanu finta de nienti* · *L'aggiu cuntati de sutta a lu liettu* · *pare nu sculapasta* · *nu furgone jancu* · *Su' sciuti pe' la strata vecchia* · *n'ànu scippati centuvinti arberi de ulie* · *De tandu li cristiani fannu la ronda* · *A li turdi sparavi cu l'occhi chiusi* · *portu nu borsone ca nu è miu* · *l'aggiu lassatu partire sulu* (Ninu) · *Cuntributu voluntariu* / *E ci unu nu ole?* / *obbligatoriu* · *la prima fiata ca te egnu a nsennu te zziccu pe' capiddhri* (da Protopapa, leccese: a Galatina?) · *Latru, mascalzone e screanzatu* · *Ce c'entra lu culu cu le quattru tempure?* · *t'ài mangiatu puru lu bancone* · *Megghiu grassu ca siccu comu nu chiou* · *nu te fannu mangiare?* · *ete nuce, l'à fatta lu falegname te lu Vescuvu* (Carrozzo) · *Tale e quale a lu sire* · *Ci uèi cu lassa stare a zìuta, tocca cu li pigghi li sordi* (Ninu) · *E ci me lu graffi, l'ulivetu te lu fazzu zappare cu le mani* (Galatone) · *à lassatu le chiavi* · *nu egnu* · *Meju cussì* · *Quannu tornu vivu, ne cuntamu* · *Camina* («guida»)
+  *Quattru ure* · *Quannu me tòrnanu la terra, nc'ete de zappare* · *machina contru machina* · *facìanu finta de nienti* · *L'aggiu cuntati de sutta a lu liettu* · *pare nu sculapasta* · *nu furgone jancu* · *Su' sciuti pe' la strata vecchia* · *n'ànu scippati centuvinti arberi de ulie* · *De tandu li cristiani fannu la ronda* · *A li turdi sparavi cu l'occhi chiusi* · *portu nu borsone ca nu è miu* · *l'aggiu lassatu partire sulu* (Ninu) · *l'incassi nu su' li soi: mo' rrìanu quiddhri ca li òlenu arretu* (Ninu) · *Se paca. Cu lu chiummu.* (Ninu) · *Cuntributu voluntariu* / *E ci unu nu ole?* / *obbligatoriu* · *la prima fiata ca te egnu a nsennu te zziccu pe' capiddhri* (da Protopapa, leccese: a Galatina?) · *Latru, mascalzone e screanzatu* · *Ce c'entra lu culu cu le quattru tempure?* · *t'ài mangiatu puru lu bancone* · *Megghiu grassu ca siccu comu nu chiou* · *nu te fannu mangiare?* · *ete nuce, l'à fatta lu falegname te lu Vescuvu* (Carrozzo) · *Tale e quale a lu sire* · *Ci uèi cu lassa stare a zìuta, tocca cu li pigghi li sordi* (Ninu) · *E ci me lu graffi, l'ulivetu te lu fazzu zappare cu le mani* (Galatone) · *à lassatu le chiavi* · *nu egnu* · *Meju cussì* · *Quannu tornu vivu, ne cuntamu* · *Camina* («guida»)
 - **Riscrittura, leccese (Scrascia, Lu Scarpone, Carrozzo):** *nu chiùtere* · *tene cchiù impronte toi ca mei* · *la scupetta te lu nonnu* · *lu guardianu te li arberi muerti* · *nu te indu* · *zùccaru* · *pigghialu tie* · *Osçe* · *muvimentu* ·
   *impeditu* · *la pacanu bonu* · *abbàllanu fore tiempu* · *megghiu cu lu tegnu intra* · *nu ene / ene* · *te la mìntenu te subra* · *megghiu te mie* ·
   *me lassi nchianare* · *Ci noni* · *na cascia te fierru* · *nu vàlenu cchiù nienti* · *Me ulìanu bene* · *me basàvanu le mani* ·

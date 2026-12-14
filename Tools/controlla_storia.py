@@ -48,8 +48,12 @@ def main():
             avvisi.append(f"{m['id']}: {npc} personaggi in scena (più di {MAX_NPC})")
         if mx > MAX_AZIONE:
             avvisi.append(f"{m['id']}: {mx} obiettivi d'azione di fila senza un dialogo")
-        if ostili and any(a in ARMI_DA_FUOCO for a in armi):
-            avvisi.append(f"{m['id']}: arma da fuoco contro {ostili} ostili: sta nella scala delle armi (salento-storia, prova 6)?")
+        # la scala delle armi (salento-storia, prova 6): nel capitolo 1 solo risse;
+        # lupara e mitraglietta solo dal borsone di c2_04 in poi
+        cap = m.get('chapter', 0)
+        pesanti = [a for a in armi if a in (350, 352)]
+        if any(a in ARMI_DA_FUOCO for a in armi) and (cap == 1 or (cap == 2 and pesanti and m['id'] != 'c2_04_la_ronda')):
+            avvisi.append(f"{m['id']}: arma {armi} fuori dalla scala delle armi (salento-storia, prova 6)")
     print()
     for a in avvisi:
         print("AVVISO", a)

@@ -142,7 +142,7 @@
       "type": "spawnPeds",
       "tag": "vigilanza",
       "poi": "lecce_studio_avvocato",
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
@@ -168,11 +168,40 @@
       "type": "goto",
       "text": "Raggiungi Porta Napoli",
       "poi": "lecce_porta_napoli",
-      "radius": 8,
+      "radius": 18,
       "offset": {
         "x": 0,
         "y": -10
       }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "blocco_porta",
+      "poi": "lecce_porta_napoli",
+      "count": 2,
+      "behaviour": "hostile",
+      "weapon": 350,
+      "offset": {
+        "x": 0,
+        "y": 6
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "killAll",
+      "tag": "blocco_porta",
+      "text": "Ti sparano da sotto Porta Napoli: apriti la strada"
     },
     {
       "type": "goto",
@@ -202,6 +231,14 @@
     {
       "type": "dialogue",
       "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Mi hanno sparato sotto Porta Napoli. All'una, in mezzo ai turisti."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "A Lecce all'una stanno tutti a tavola. Vedrai che non ha visto niente nessuno."
+        },
         {
           "speaker": "Ninetta",
           "text": "Ho messo gli atti accanto al registro di Padre Vito. Guarda le firme: questo venditore è morto nel 2019. Questo nel 2021."

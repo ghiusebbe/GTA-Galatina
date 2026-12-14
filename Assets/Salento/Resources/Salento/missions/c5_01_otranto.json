@@ -105,6 +105,10 @@
       "mustSurvive": true
     },
     {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
       "type": "killAll",
       "tag": "scorta",
       "text": "Ferma la scorta prima che l'auto salga sul traghetto"

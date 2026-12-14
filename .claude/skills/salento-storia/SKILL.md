@@ -119,6 +119,9 @@ ludonarrativa» di C. Hocking).
   | c2_03 | la doppietta del nonno | lo zio la tiene dietro il forno per i ladri di olive; Uccio andava a tordi |
   | c2_04 in poi | lupara e mitraglietta | il borsone di Scrascia nel casolare, trovato dopo la raffica sotto casa |
 
+  Dal capitolo 3 c'è uno scontro a fuoco in quasi ogni missione (deciso con l'utente), e ognuno nasce
+  da un «ma»: a Porta Napoli gli tagliano la strada, sul molo chi perde non paga, a Castro c'è un
+  furgone di traverso. Fa eccezione il mercato di Gallipoli (c4_01): lì Uccio deve farlo «cu le mani».
   Sparano sempre prima loro. Le armi non sono mai sue, e alla fine le porta in Procura (c6_01).
   Se aggiungi uno scontro a fuoco prima di c2_04, o un'arma che non sta in questa scala, manca un gradino.
 - I testi degli obiettivi restano «caccia», «ferma», «respingi».
