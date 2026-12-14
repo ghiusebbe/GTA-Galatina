@@ -1,5 +1,5 @@
 {
-  "note": "Battute ambientali dei pedoni del Salento (data-driven, open source). Aggiungi o correggi frasi in dialetto senza toccare codice C#. Ogni categoria scatta in base al contesto: chiacchiere, sera, scirocco, pioggia, panico, autoVicina, ricercato, autoLusso.",
+  "note": "Battute ambientali dei pedoni del Salento (data-driven, open source). Aggiungi o correggi frasi in dialetto senza toccare codice C#. Ogni categoria scatta in base al contesto: chiacchiere, sera, scirocco, pioggia, panico, autoVicina, urtato (quando un'auto li prende), ricercato, autoLusso.",
   "chiacchiere": [
     "Nu caffè in ghiacciu cu latte de mandorla!",
     "Ce cautu stamane! Se squaja puru la petra leccese.",
@@ -15,7 +15,14 @@
     "Stau a dieta: sulu friseddhre e pittule.",
     "Màtrima ole lu mare, iu oju sulu la controra.",
     "Mena, ca passa la banda!",
-    "Ntorna tramuntana? Mìntite la maglia, ca te pìja nu corpu de friddu."
+    "Ntorna tramuntana? Mìntite la maglia, ca te pìja nu corpu de friddu.",
+    "Fràtuma è sciutu a pijare lu pane e ncora nu torna.",
+    "Osci nu tegnu pressa: me ssettu a la chiazza e viu ci passa.",
+    "Lu mare osci è na taula: crai vau a Caddhripuli.",
+    "Ce se dice? Iu stau sempre quai e ciuvieddhri me chiama.",
+    "Mena, ca a menzadia màtrima ole cu mangiamu tutti a casa.",
+    "Sienti comu sape de rustici cauti! Mo' me ne ccattu doi.",
+    "Zìuma tene l'ulie a Sujanu: st'annu oju picca, ma bonu."
   ],
   "sera": [
     "Mo ca cala lu sole se respira nu picca!",
@@ -44,6 +51,13 @@
     "Ma la patente addù l'ài pijata?!",
     "Attentu ca me metti sutta!",
     "Vai pianu ca quai è centru storicu!"
+  ],
+  "urtato": [
+    "Oimmena, sta me metti sutta! Ci t'à criatu!",
+    "Facce de culu! M'ài scasciatu n'anca!",
+    "Sangu! Sta me dole tuttu... mo' te rumpu le corne!",
+    "Ma va' cùrcate, tie e la machina toa!",
+    "Fermate, pampasciune! Nu vidi ca stau quai?"
   ],
   "ricercato": [
     "Sienti le sirene? Sta fusce de li Carabinieri!",
