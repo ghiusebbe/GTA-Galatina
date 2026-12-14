@@ -34,11 +34,11 @@
       "lines": [
         {
           "speaker": "Don Mimmo",
-          "text": "Uccio. Sinti lu nipote de Cosimu. Stanotte m'ànu rrubbatu l'Alfa. Tre misi de fatìa.",
-          "it": "Uccio. Sei il nipote di Cosimo. Stanotte mi hanno rubato l'Alfa. Tre mesi di lavoro."
+          "text": "Gino. Tie sai sempre tuttu prima de l'addhri. Stanotte m'ànu rrubbatu l'Alfa. Tre misi de fatìa.",
+          "it": "Gino. Tu sai sempre tutto prima degli altri. Stanotte mi hanno rubato l'Alfa. Tre mesi di lavoro."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Ci è statu?",
           "it": "Chi è stato?"
         },
@@ -48,8 +48,9 @@
           "it": "I Fiacchi. L'hanno portata alla Masseria Li Ragni."
         },
         {
-          "speaker": "Uccio",
-          "text": "Quella del matrimonio? Ormai lì mi conoscono. Magari mi fanno lo sconto."
+          "speaker": "Gino",
+          "text": "A Li Ragni? Ddhrai me canùscenu: li portu li cafè a li matrimoni. Macari me fannu lu scuntu.",
+          "it": "Ai Ragni? Lì mi conoscono: gli porto i caffè ai matrimoni. Magari mi fanno lo sconto."
         },
         {
           "speaker": "Don Mimmo",
@@ -139,7 +140,7 @@
           "it": "Senti come canta. Neanche un graffio."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Canta? A mie me pare ca tossisce.",
           "it": "Canta? A me sembra che tossisca."
         },
@@ -157,5 +158,6 @@
     }
   ],
   "reward": 550,
-  "outro": "L'Alfa Remo è tornata da Don Mimmo. Ora puoi potenziare e verniciare i veicoli in Officina (premi E)!"
+  "outro": "L'Alfa Remo è tornata da Don Mimmo. Ora puoi potenziare e verniciare i veicoli in Officina (premi E)!",
+  "playAs": 7
 }

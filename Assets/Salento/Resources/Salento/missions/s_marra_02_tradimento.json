@@ -13,7 +13,7 @@
     "s_marra_01_progetto",
     "c4_02_porto_selvaggio"
   ],
-  "summary": "Scrascia ha ordinato di eliminare l'Ing. Corrado Marra al porto di Otranto prima che parli. Salvalo dai sicari e consegnalo vivo al Maresciallo Greco!",
+  "summary": "Scrascia ha ordinato di far sparire l'Ing. Corrado Marra al porto di Otranto prima che parli. Toglilo dalle mani dei suoi uomini e consegnalo vivo al Maresciallo Greco!",
   "steps": [
     {
       "type": "setHour",
@@ -40,11 +40,12 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio! L'ingegner Marra mi ha chiamato disperato: vuole testimoniare contro Scrascia, ma i sicari l'hanno bloccato al porto di Otranto."
+          "text": "Gino! L'ingegner Marra mi ha chiamato disperato: vuole testimoniare contro Scrascia, ma i suoi uomini l'hanno bloccato al porto di Otranto."
         },
         {
-          "speaker": "Uccio",
-          "text": "Marra? Quello che mi ha chiamato «bandito di paese»? Lasciamolo lì un'oretta, gli fa bene."
+          "speaker": "Gino",
+          "text": "Marra? Quiddhru ca m'à chiamatu «bandito di paese»? Lassàmulu ddhrai n'uretta, ca li face bene.",
+          "it": "Marra? Quello che mi ha chiamato «bandito di paese»? Lasciamolo lì un'oretta, che gli fa bene."
         },
         {
           "speaker": "Maresciallo Greco",
@@ -54,7 +55,7 @@
     },
     {
       "type": "giveWeapon",
-      "weapon": 352
+      "weapon": 336
     },
     {
       "type": "spawnPeds",
@@ -78,13 +79,11 @@
       "models": [
         124,
         125,
-        126,
-        127,
-        125
+        126
       ],
-      "count": 5,
+      "count": 3,
       "behaviour": "hostile",
-      "weapon": 346,
+      "weapon": 336,
       "offset": {
         "x": -8,
         "y": -10
@@ -96,7 +95,7 @@
     },
     {
       "type": "goto",
-      "text": "Corri al Porto di Otranto prima che i sicari raggiungano Marra",
+      "text": "Corri al Porto di Otranto prima che gli uomini di Scrascia buttino Marra a mare",
       "poi": "otranto_porto",
       "radius": 22,
       "offset": {
@@ -110,18 +109,19 @@
     {
       "type": "killAll",
       "tag": "sicari_marra",
-      "text": "Abbatti i sicari di Scrascia e proteggi l'Ing. Marra"
+      "text": "Stendi gli uomini di Scrascia e proteggi l'Ing. Marra"
     },
     {
       "type": "dialogue",
       "lines": [
         {
           "speaker": "Ing. Marra",
-          "text": "Grazie al cielo! Scrascia è impazzito, voleva buttarmi a mare! Portami subito dal Maresciallo, firmo tutto!"
+          "text": "Grazie al cielo! Scrascia è impazzito, volevano buttarmi a mare! Portami subito dal Maresciallo, firmo tutto!"
         },
         {
-          "speaker": "Uccio",
-          "text": "Ingegnere, il bandito di paese la saluta. Cammini. E si allacci la giacca, che le trema."
+          "speaker": "Gino",
+          "text": "Ingegnè, lu barista de paese ve saluta. Camenàti. E chiudìtive la giacca, ca ve trema.",
+          "it": "Ingegnere, il barista di paese la saluta. Cammini. E si chiuda la giacca, che le trema."
         }
       ]
     },
@@ -162,11 +162,12 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, con la testimonianza di Marra Scrascia ha i giorni contati."
+          "text": "Gino, con la testimonianza di Marra Scrascia ha i giorni contati."
         },
         {
-          "speaker": "Uccio",
-          "text": "E Marra?"
+          "speaker": "Gino",
+          "text": "E Marra, ce fine face?",
+          "it": "E Marra, che fine fa?"
         },
         {
           "speaker": "Maresciallo Greco",
@@ -176,5 +177,6 @@
     }
   ],
   "reward": 1400,
-  "outro": "L'Ing. Marra è sotto protezione e ha firmato la confessione completa contro Ottavio Scrascia!"
+  "outro": "L'Ing. Marra è sotto protezione e ha firmato la confessione completa contro Ottavio Scrascia!",
+  "playAs": 7
 }

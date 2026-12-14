@@ -136,8 +136,8 @@ ludonarrativa» di C. Hocking).
   Dal capitolo 3 c'è uno scontro a fuoco in quasi ogni missione (deciso con l'utente), e ognuno nasce
   da un «ma»: a Porta Napoli gli tagliano la strada, sul molo chi perde non paga, a Castro c'è un
   furgone di traverso. Fa eccezione il mercato di Gallipoli (c4_01): lì Uccio deve farlo «cu le mani».
-  La scala vale anche per le **secondarie**: guarda da quando sono giocabili (`requires`). Quelle che si
-  aprono nel capitolo 1 sono risse.
+  Le **secondarie** sono di Gino, e Gino non spara: sono tutte risse, mazza contro mazze (vedi
+  `salento-missioni`, «Dopo il finale si gioca con Gino»).
   Anche i nemici salgono la scala: fino a c2_03 hanno mazze e pistole, doppiette e mitragliette solo
   da c2_04. I nomi sono quelli che mostra il gioco (350 «Doppietta», 357 «Fucile da caccia»).
   **Chi viene colpito muore, e la storia lo dice.** Niente feriti di comodo («se gli spari, non

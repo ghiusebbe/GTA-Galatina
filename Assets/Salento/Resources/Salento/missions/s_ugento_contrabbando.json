@@ -38,12 +38,13 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Stanotte fazzu ntorna la strata ca facìa cu sìrata. Ma cu gamberi rossi, stavolta.",
-          "it": "Stanotte rifaccio la strada che facevo con tuo padre. Ma con gamberi rossi, stavolta."
+          "text": "Stanotte fazzu ntorna la strata ca facìa cu lu sire de Uccio. Ma cu gamberi rossi, stavolta.",
+          "it": "Stanotte rifaccio la strada che facevo col padre di Uccio. Ma con gamberi rossi, stavolta."
         },
         {
-          "speaker": "Uccio",
-          "text": "Gamberi. Gamberi veri, giusto?"
+          "speaker": "Gino",
+          "text": "Gamberi. Gamberi veri, sine?",
+          "it": "Gamberi. Gamberi veri, sì?"
         },
         {
           "speaker": "Mesciu Ninu",
@@ -56,7 +57,7 @@
           "it": "Porta le casse al porto di Gallipoli prima di mezzanotte. Sulla statale non fermarti per nessuno."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Gamberi. Gamberi veri, eh? E ci me ferma la Finanza?",
           "it": "Gamberi. Gamberi veri, eh? E se mi ferma la Finanza?"
         },
@@ -111,5 +112,6 @@
   ],
   "reward": 450,
   "outro": "I gamberi rossi sono arrivati freschi in tempo per il mercato dell'alba.",
-  "repeatable": true
+  "repeatable": true,
+  "playAs": 7
 }

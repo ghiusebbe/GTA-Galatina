@@ -42,8 +42,9 @@
           "it": "Stanotte hanno aperto tre tombe. Cercano l'oro dei morti: fedi, catenine, denti."
         },
         {
-          "speaker": "Uccio",
-          "text": "Anche i denti? ...Va bene. Niente battute."
+          "speaker": "Gino",
+          "text": "Puru li denti? ...Va bonu. Nu dicu nienti.",
+          "it": "Anche i denti? ...Va bene. Non dico niente."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -59,7 +60,7 @@
     },
     {
       "type": "giveWeapon",
-      "weapon": 346
+      "weapon": 336
     },
     {
       "type": "spawnPeds",
@@ -98,8 +99,9 @@
           "it": "Domattina li restituiamo alle famiglie."
         },
         {
-          "speaker": "Uccio",
-          "text": "Detto da un contrabbandiere."
+          "speaker": "Gino",
+          "text": "Dittu de nu cuntrabbandiere.",
+          "it": "Detto da un contrabbandiere."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -110,5 +112,6 @@
     }
   ],
   "reward": 550,
-  "outro": "Le tombe di Ugento sono di nuovo chiuse. L'oro torna alle famiglie, i denti ai legittimi proprietari."
+  "outro": "Le tombe di Ugento sono di nuovo chiuse. L'oro torna alle famiglie, i denti ai legittimi proprietari.",
+  "playAs": 7
 }

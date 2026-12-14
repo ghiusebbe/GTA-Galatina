@@ -56,10 +56,22 @@ passa il gioco a Gino: il cambio resta nel salvataggio (`playerModel`) e nel gir
 - Una missione **nuova ambientata dopo il finale** è di Gino: metti `"playAs": 7` in testa alla missione,
   scrivi le battute del giocatore con speaker `Gino`, e Uccio, se serve, sta a casa della nonna
   (`spawnPeds` model 0 + voce nel `cast`). Non esce, non telefona.
-- Le missioni **scritte per Uccio** (tutte le altre) non hanno `playAs`: il gioco rimette Uccio per la
-  durata della missione e alla fine torna Gino. Funziona, ma dopo il finale non torna con la storia:
-  le secondarie andrebbero riscritte per Gino o chiuse (`requires`) una per una, chiedendo all'utente.
-- Gino non ha il guardaroba, e le armi sono quelle del salvataggio (le stesse di Uccio).
+- Le **secondarie sono tutte di Gino** (`"playAs": 7`), anche quelle che si aprono durante la storia: per la
+  durata della missione si gioca con lui, poi torna chi dice il salvataggio. Vanno scritte **senza tempo**:
+  devono reggere sia prima sia dopo il finale. Quindi Uccio non compare e non telefona; se serve nominarlo,
+  una frase che vale sempre («nepùtema tene li guai soi», «Uccio non può»).
+- Le missioni della **storia** (`c*`) non hanno `playAs` e restano di Uccio.
+- **Perché chiamano Gino**: dal bar passa tutto il paese e lui sa sempre dove sta la gente; a un barista la
+  porta la aprono; e ha conti aperti con tutti (pasticciotti a credito, caffè segnati). Un motivo per missione.
+- **Mamma Nzina** (model 903) tiene il bar e i conti quando Gino è in giro: le missioni del Bar Sport le dà lei.
+  Gino non può dare missioni a se stesso né comparire come personaggio (`model 7`) in una missione sua.
+- **Gino non spara.** È incensurato, e il finale regge su questo (chi ha sparato è agli arresti). Nelle sue
+  missioni i nemici hanno al massimo mazze, sono al massimo tre, e `giveWeapon` è solo `336`.
+  Il gioco gli lascia comunque in mano le armi del salvataggio (sono le stesse di Uccio): è un limite del codice.
+- La voce: dialetto di Galatina con tutti, anche coi forestieri (non passa all'italiano come Uccio). Niente
+  Torino e niente call center: le sue battute vengono dal banco, dalla macchina del caffè, dai conti e da mamma.
+  Dà del voi a nonna Tetta e al Maresciallo.
+- Gino non ha il guardaroba. A briscola, quando si gioca con lui, l'avversario è Zi' Ntoni.
 
 ## Vicoli ciechi (la missione non deve mai restare appesa)
 

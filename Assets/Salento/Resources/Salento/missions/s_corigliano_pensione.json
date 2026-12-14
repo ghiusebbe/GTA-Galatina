@@ -12,7 +12,7 @@
   "requires": [
     "s_greco_01_soffiata"
   ],
-  "summary": "A Corigliano i vicini sentono un odore strano da mesi. Il figlio dice che il padre, novantenne, è in Svizzera. Le pensioni però arrivano ancora. Il Maresciallo Greco ti chiede di accompagnarlo.",
+  "summary": "A Corigliano i vicini sentono un odore strano da mesi. Il figlio dice che il padre, novantenne, è in Svizzera. Le pensioni però arrivano ancora. Il Maresciallo Greco chiede a Gino di accompagnarlo: a un barista la porta la aprono.",
   "steps": [
     {
       "type": "spawnPeds",
@@ -33,15 +33,16 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, mi serve una mano a Corigliano. Uno dice che suo padre è in Svizzera. I vicini dicono che la Svizzera puzza."
+          "text": "Gino, mi serve una mano a Corigliano. Uno dice che suo padre è in Svizzera. I vicini dicono che la Svizzera puzza."
         },
         {
-          "speaker": "Uccio",
-          "text": "La Svizzera puzza. Cioccolato, banche e... va bene. Porto una mascherina."
+          "speaker": "Gino",
+          "text": "La Svizzera ca puzza. E vui, Marescià, chiamati lu barista?",
+          "it": "La Svizzera che puzza. E voi, Maresciallo, chiamate il barista?"
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Portane due. E non mangiare prima."
+          "text": "A te aprono la porta. A me no. Porta due mascherine, e non mangiare prima."
         }
       ]
     },
@@ -82,18 +83,19 @@
           "nota": "Urla dalla finestra, sudato"
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "E ci ete, tandu?",
           "it": "E chi è, allora?"
         },
         {
           "speaker": "Il figlio",
-          "text": "Nu lu sàcciu, nu l'aggiu mai vistu! ...Cuggì! Cuggì, mena, ca stu turinese de merda sape tuttu!",
-          "it": "Non lo so, non l'ho mai visto! ...Cugino! Cugino, vieni, che questo torinese di merda sa tutto!"
+          "text": "Nu lu sàcciu, nu l'aggiu mai vistu! ...Cuggì! Cuggì, mena, ca lu barista de Galatina sape tuttu!",
+          "it": "Non lo so, non l'ho mai visto! ...Cugino! Cugino, vieni, che il barista di Galatina sa tutto!"
         },
         {
-          "speaker": "Uccio",
-          "text": "C'è sempre un cugino. In Salento il cugino te lo danno insieme al codice fiscale."
+          "speaker": "Gino",
+          "text": "Nc'ete sempre nu cuggì. A lu Salentu lu cuggì te lu dànnu nsieme a lu codice fiscale.",
+          "it": "C'è sempre un cugino. In Salento il cugino te lo danno insieme al codice fiscale."
         }
       ]
     },
@@ -124,26 +126,29 @@
           "text": "Undici mesi di pensione. Il vecchio stava dentro il congelatore, sotto i piselli."
         },
         {
-          "speaker": "Uccio",
-          "text": "Sotto i piselli. Io per un anno non mangio piselli. Forse due."
+          "speaker": "Gino",
+          "text": "Sutta li piseddhri. Iu pe' n'annu piseddhri nu ne mangiu. Forse doi.",
+          "it": "Sotto i piselli. Io per un anno piselli non ne mangio. Forse due."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Stai zitto, Uccio. Hai la faccia bianca come l'intonaco.",
+          "text": "Stai zitto, Gino. Hai la faccia bianca come l'intonaco.",
           "nota": "Asciutto"
         },
         {
-          "speaker": "Uccio",
-          "text": "Maresciallo, come cazzo si arriva a una cosa così?"
+          "speaker": "Gino",
+          "text": "Marescià, comu cazzu se rria a na cosa de quiste?",
+          "it": "Maresciallo, come cazzo si arriva a una cosa così?"
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Qui i vecchi sono l'unico stipendio fisso, Uccio.",
+          "text": "Qui i vecchi sono l'unico stipendio fisso, Gino.",
           "nota": "Stanco, senza ironia"
         }
       ]
     }
   ],
   "reward": 500,
-  "outro": "Il vecchio ha avuto il suo funerale, finalmente. Il figlio, un avvocato d'ufficio. La Svizzera non è stata avvisata."
+  "outro": "Il vecchio ha avuto il suo funerale, finalmente. Il figlio, un avvocato d'ufficio. La Svizzera non è stata avvisata.",
+  "playAs": 7
 }

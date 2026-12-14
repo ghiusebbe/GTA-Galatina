@@ -38,13 +38,13 @@
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Pija l'Apetta de lu nonnu e portale a lu trappitu de Sujanu.",
-          "it": "Prendi l'Apetta del nonno e portale al frantoio di Sogliano."
+          "text": "Nepùtema tene addhru a la capu. Pija tie l'Apetta de lu nonnu e portale a lu trappitu de Sujanu.",
+          "it": "Mio nipote ha altro per la testa. Prendi tu l'Apetta del nonno e portale al frantoio di Sogliano."
         },
         {
-          "speaker": "Uccio",
-          "text": "L'Apetta de lu nonnu? Parte ncora? Tene cchiùi anni de mie.",
-          "it": "L'Apetta del nonno? Parte ancora? Ha più anni di me."
+          "speaker": "Gino",
+          "text": "L'Apetta? Parte ncora? Tene cchiùi anni de mie e de Uccio misi nsieme.",
+          "it": "L'Apetta? Parte ancora? Ha più anni di me e di Uccio messi insieme."
         },
         {
           "speaker": "Nonna Tetta",
@@ -94,7 +94,7 @@
       },
       "heading": 0,
       "models": [
-        7,
+        21,
         14,
         15
       ]
@@ -140,7 +140,7 @@
           "it": "Olive sane! Quest'anno l'olio di nonna Tetta è il migliore del paese."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Ci lu dicu. Lu sape già, ma li piace cu se lu sente dire.",
           "it": "Glielo dico. Lo sa già, ma le piace sentirselo dire."
         },
@@ -154,5 +154,6 @@
   ],
   "reward": 150,
   "outro": "L'olio nuovo, verde e piccante. Nonna Tetta te ne regala una bottiglia.",
-  "repeatable": false
+  "repeatable": false,
+  "playAs": 7
 }

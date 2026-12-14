@@ -149,6 +149,12 @@ Gli `id` dei file sono rimasti quelli di prima (salvataggi, radio e secondarie c
 Colonne **verdi** sulla mappa (lettera **S** sulla minimappa). Si sbloccano dopo la prima missione; quelle *ripetibili*
 si possono rifare per guadagnare.
 
+**Le secondarie sono di Gino** (`"playAs": 7`): per la durata della missione si gioca con lui, prima e dopo il finale, e poi
+torna chi dice il salvataggio. Gino è il barista da cui passa tutto il paese: lo chiamano la nonna («nepùtema tene li guai
+soi»), il Maresciallo («a te aprono la porta»), zio Cosimo (per scontare i pasticciotti presi a credito). Al bar comanda
+**Mamma Nzina**, sua madre, che tiene i conti e gli dà le tre missioni del Bar Sport. Gino non spara mai: i suoi scontri
+sono risse con la mazza (il ferro della saracinesca), al massimo contro tre.
+
 | Missione | Dove | Cosa si fa | |
 |---|---|---|---|
 | **Pasticciotti a domicilio** | Galatina | Tre vassoi in Vespetta a tre bar del centro, in tre minuti | ripetibile |

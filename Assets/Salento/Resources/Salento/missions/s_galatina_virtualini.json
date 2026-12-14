@@ -34,13 +34,13 @@
       "lines": [
         {
           "speaker": "Compare Peppe",
-          "text": "Uè Uccio! Stasira virtualini: Galatina contru Lecce. Cavalli finti, sordi veri!",
-          "it": "Ehi Uccio! Stasera virtualini: Galatina contro Lecce. Cavalli finti, soldi veri!"
+          "text": "Uè Gino! Stasira virtualini: Galatina contru Lecce. Cavalli finti, sordi veri!",
+          "it": "Ehi Gino! Stasera virtualini: Galatina contro Lecce. Cavalli finti, soldi veri!"
         },
         {
-          "speaker": "Uccio",
-          "text": "Peppe, suntu cavalli disegnati a lu computer.",
-          "it": "Peppe, sono cavalli disegnati al computer."
+          "speaker": "Gino",
+          "text": "Peppe, aggiu giuratu a mamma ca nu nci tornu. Suntu cavalli disegnati a lu computer.",
+          "it": "Peppe, ho giurato a mamma che non ci torno. Sono cavalli disegnati al computer."
         },
         {
           "speaker": "Compare Peppe",
@@ -68,9 +68,9 @@
           "it": "Visto come gira? Ora vai verso Maglie!"
         },
         {
-          "speaker": "Uccio",
-          "text": "Aggiu persu dieci euro, Peppe.",
-          "it": "Ho perso dieci euro, Peppe."
+          "speaker": "Gino",
+          "text": "Aggiu persu dieci euro, Peppe. E nu giuramentu.",
+          "it": "Ho perso dieci euro, Peppe. E un giuramento."
         },
         {
           "speaker": "Compare Peppe",
@@ -101,11 +101,11 @@
       "lines": [
         {
           "speaker": "Compare Peppe (al telefono)",
-          "text": "Uccio, la Pandora tira a destra. Nu ete nienti: tieni lu vulante a manca.",
-          "it": "Uccio, la Pandora tira a destra. Non è niente: tieni il volante a sinistra."
+          "text": "Gino, la Pandora tira a destra. Nu ete nienti: tieni lu vulante a manca.",
+          "it": "Gino, la Pandora tira a destra. Non è niente: tieni il volante a sinistra."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Quantu a manca?",
           "it": "Quanto a sinistra?"
         },
@@ -115,8 +115,9 @@
           "it": "Tanto. Tanto tanto. E se freni, prega."
         },
         {
-          "speaker": "Uccio",
-          "text": "Vado a Maglie in diagonale e senza freni. Come gli ultimi dieci anni."
+          "speaker": "Gino",
+          "text": "Vau a Maje tuttu stortu e senza freni. Comu li cunti de lu bar.",
+          "it": "Vado a Maglie tutto storto e senza freni. Come i conti del bar."
         }
       ]
     },
@@ -151,5 +152,6 @@
   ],
   "reward": 220,
   "outro": "Compare Peppe offre il giro! Puoi tornare nelle Sale Slot quando vuoi (tasto E) per giocare ai virtualini e alle slot.",
-  "repeatable": true
+  "repeatable": true,
+  "playAs": 7
 }

@@ -3,7 +3,7 @@
   "chapter": 0,
   "title": "Giro del caffè in ghiaccio",
   "dialectTitle": "Lu caffè cu lu ghiacciu",
-  "giver": "Barista Gino",
+  "giver": "Mamma Nzina",
   "startPoi": "galatina_bar",
   "startOffset": {
     "x": 6,
@@ -16,7 +16,7 @@
   "steps": [
     {
       "type": "spawnPeds",
-      "tag": "gino",
+      "tag": "mamma_nzina",
       "poi": "galatina_bar",
       "count": 1,
       "behaviour": "idle",
@@ -26,30 +26,30 @@
         "y": 2
       },
       "heading": 90,
-      "model": 7
+      "model": 903
     },
     {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Barista Gino",
-          "text": "Uccio! Sta face nu cautu ca se squaja puru la petra leccese! E iu sutta le ascelle.",
-          "it": "Uccio! Fa un caldo che si scioglie pure la pietra leccese! E io sotto le ascelle."
+          "speaker": "Mamma Nzina",
+          "text": "Gino! Sta face nu cautu ca se squaja puru la petra leccese. E tie stai ssettatu sutta a lu ventilatore.",
+          "it": "Gino! Fa un caldo che si scioglie pure la pietra leccese. E tu stai seduto sotto il ventilatore."
         },
         {
-          "speaker": "Barista Gino",
-          "text": "Tre bar: ghiacciu e latte de mandorla. Ci rrivi tardi, invece de caffè in ghiacciu porti brodu. E lu brodu a agostu lu bìvenu sulu li milanesi.",
-          "it": "Tre bar: ghiaccio e latte di mandorla. Se arrivi tardi, invece del caffè in ghiaccio porti brodo. E il brodo ad agosto lo bevono solo i milanesi."
+          "speaker": "Mamma Nzina",
+          "text": "Tre bar ànu chiamatu: ghiacciu e latte de mandorla. Ci rrivi tardi, invece de cafè in ghiacciu porti brodu. E lu brodu a agostu lu bìvenu sulu li milanesi.",
+          "it": "Tre bar hanno chiamato: ghiaccio e latte di mandorla. Se arrivi tardi, invece del caffè in ghiaccio porti brodo. E il brodo ad agosto lo bevono solo i milanesi."
         },
         {
-          "speaker": "Uccio",
-          "text": "Gino, tie tieni nu bar. Pecché porti la roba a l'addhri bar?",
-          "it": "Gino, tu hai un bar. Perché porti la roba agli altri bar?"
+          "speaker": "Gino",
+          "text": "Mà, nui tanimu nu bar. Pecché purtamu la rrobba a l'addhri bar?",
+          "it": "Ma', noi abbiamo un bar. Perché portiamo la roba agli altri bar?"
         },
         {
-          "speaker": "Barista Gino",
-          "text": "Pecché suntu amici. E pecché me pàcanu. Soprattuttu pecché me pàcanu. Mena, fusci!",
-          "it": "Perché sono amici. E perché mi pagano. Soprattutto perché mi pagano. Dai, corri!"
+          "speaker": "Mamma Nzina",
+          "text": "Pecché iddhri pàcanu. Li clienti toi sègnanu. Mena, fusci!",
+          "it": "Perché loro pagano. I tuoi clienti segnano. Dai, corri!"
         }
       ]
     },
@@ -124,23 +124,25 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Barista Gino (al telefono)",
+          "speaker": "Mamma Nzina (al telefono)",
           "text": "Rrivatu tuttu? Lu ghiacciu è sanu?",
           "it": "Arrivato tutto? Il ghiaccio è intero?"
         },
         {
-          "speaker": "Uccio",
-          "text": "Mezzo ghiaccio. L'altro mezzo è nelle mie mutande. Ho preso una curva brusca."
+          "speaker": "Gino",
+          "text": "Menzu. L'addhru menzu lu tegnu intra a le mutande: aggiu pijatu na curva stretta.",
+          "it": "Mezzo. L'altro mezzo ce l'ho nelle mutande: ho preso una curva stretta."
         },
         {
-          "speaker": "Barista Gino (al telefono)",
-          "text": "Va bonu. Armenu tie te sinti frescu.",
-          "it": "Va bene. Almeno tu ti senti fresco."
+          "speaker": "Mamma Nzina (al telefono)",
+          "text": "Va bonu. Armenu pe' na fiata tieni lu sangu friddu.",
+          "it": "Va bene. Almeno per una volta hai il sangue freddo."
         }
       ]
     }
   ],
   "reward": 140,
   "outro": "Il ghiaccio è arrivato intatto! Galatina ha il suo caffè leccese con latte di mandorla.",
-  "repeatable": true
+  "repeatable": true,
+  "playAs": 7
 }
