@@ -103,8 +103,8 @@ Sostituisci la parola generica con una di queste, scelta per **quel paese e quel
   la cummare Rosaria. Un nome detto di passaggio riempie il paese senza mettere un personaggio in scena
   (e in gioco gli NPC costano).
 - **Parentele e soprannomi**: nessuno è «un signore», è «lu fiju de Pascali», «quiddhru de la campagna».
-- **Campanile**: ogni paese sfotte quello vicino. Galatina e Lecce, Gallipoli e Nardò, la Grecìa «dove
-  pure le strade parlano due lingue». Sempre da pari a pari, mai con disprezzo.
+- **Campanile**: ogni paese sfotte quello vicino. Galatina e Lecce, Gallipoli e Nardò, la Grecìa
+  che parla due lingue. Sempre da pari a pari, mai con disprezzo.
 - **Turisti e forestieri**: i milanesi nelle case-vacanza, l'influencer, il tedesco che compra la
   macchina. Fanno ridere perché non capiscono, non perché sono stupidi.
 
