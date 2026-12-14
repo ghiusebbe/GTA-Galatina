@@ -86,9 +86,9 @@ def sezione_h():
     h = []
     add = lambda nome, fmt, misura, testo, coda=CODA_HUD: h.append(dict(nome=nome, formato=fmt, misura=misura, testo=testo, coda=coda))
     add("Logo del gioco", "16:9", "--logo 1024",
-        "Logo del titolo del videogioco \"Lu Mussu te la Taranta\": lettere grandi e spesse color tufo con contorno nero, "
-        "un tamburello della pizzica dietro la parola \"Taranta\" e un ragno stilizzato che pende da un filo, "
-        "stile logo dei giochi open world anni 2000.")
+        "Logo del titolo del videogioco \"Salento Stories\": la parola \"SALENTO\" grande e spessa color tufo con "
+        "contorno nero, sotto \"Stories\" in corsivo rosso pompeiano, dietro un tamburello della pizzica e un ramo "
+        "d'ulivo, stile logo dei giochi open world anni 2000.")
     radio = [
         ("Radio Norma", "pizzica e tradizione", "un tamburello rosso con i nastri colorati e la scritta \"RADIO NORMA\""),
         ("Radio Grecìa", "notizie", "un microfono d'epoca davanti a un sole greco azzurro e bianco e la scritta \"RADIO GRECÌA\""),
