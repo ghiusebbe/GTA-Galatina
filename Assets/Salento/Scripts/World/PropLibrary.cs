@@ -134,7 +134,19 @@ namespace Salento.World
             return (root, b);
         }
 
-        /// <summary>Copia disegnata in instancing (una mesh per materiale), senza collider, con scala anche non uniforme.</summary>
+        static bool Albero(string name) => name.StartsWith("ulivo_") || name.StartsWith("leccio_") || name.StartsWith("pino_") || name.StartsWith("palma_");
+
+        /// <summary>Il tronco dell'albero (la prima parte del modello) diventa solido quando il giocatore è vicino.</summary>
+        static void Tronco(List<Part> parts, Vector3 pos, float scale)
+        {
+            Bounds b = PartBounds(parts[0]);
+            float r = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * scale * 0.6f, 0.15f, 0.6f);
+            // l'ulivo ha il ceppo alto 70 cm e poi i fusti: la capsula sale comunque oltre la testa, non si scavalca
+            DettagliCampagna.AddTronco(Rilievo.Su(pos), r, Mathf.Max(b.size.y, 2.8f) * scale);
+        }
+
+        /// <summary>Copia disegnata in instancing (una mesh per materiale), con scala anche non uniforme. Gli alberi hanno
+        /// il tronco solido, il resto è senza collider.</summary>
         /// <param name="tinta">se c'è, cambia i materiali di questa copia (es. la pietra delle logge sul colore della casa)</param>
         public void AddInstanced(string name, Vector3 pos, float yawDeg, Vector3 scale, float drawDistance, bool ombre = true,
             Func<Material, Material> tinta = null)
@@ -143,6 +155,7 @@ namespace Salento.World
             if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
             var trs = Matrix4x4.TRS(pos, Quaternion.Euler(0, yawDeg, 0), scale);
             foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, tinta != null ? tinta(mat) : mat, trs, drawDistance, ombre);
+            if (Albero(name)) Tronco(parts, pos, scale.x);
         }
 
         /// <summary>Tutte le varianti con questo prefisso (es. "ulivo_" → ulivo_1..4).</summary>
@@ -156,26 +169,11 @@ namespace Salento.World
         }
 
         /// <summary>Aggiunge una copia dell'oggetto: le parti solide in 'solid' (con collider), le altre in 'deco'.</summary>
-        /// <param name="trunkColliders">se c'è, anche le parti solide vanno in instancing e la collisione è una capsula
-        /// verticale su questo oggetto (alberi: prima ogni tronco copiato in mesh e collider pesava ~120 MB in campagna)</param>
-        public void Add(string name, MeshBatcher solid, MeshBatcher deco, Vector3 pos, float yawDeg, float scale,
-                        GameObject trunkColliders = null)
+        public void Add(string name, MeshBatcher solid, MeshBatcher deco, Vector3 pos, float yawDeg, float scale)
         {
             if (!m_props.TryGetValue(name, out var parts)) return;
             Quaternion r = Quaternion.Euler(0, yawDeg, 0);
-            if (trunkColliders != null)
-            {
-                // tutto l'oggetto in instancing, una mesh per materiale; collisione: capsula sul tronco (la prima parte)
-                if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
-                var trs = Matrix4x4.TRS(pos, r, Vector3.one * scale);
-                foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, mat, trs);
-                Bounds b = PartBounds(parts[0]);
-                var cc = trunkColliders.AddComponent<CapsuleCollider>();
-                cc.center = Rilievo.Su(pos) - trunkColliders.transform.position + Vector3.up * (b.center.y * scale);
-                cc.height = b.size.y * scale;
-                cc.radius = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * scale * 0.5f, 0.15f, 0.4f);
-                return;
-            }
+            if (Albero(name) && !solid.HasCollider) Tronco(parts, pos, scale);
             foreach (var part in parts)
             {
                 var target = part.solid ? solid : deco;
@@ -233,6 +231,7 @@ namespace Salento.World
         /// <summary>Toglie tutte le copie di un proprietario (paese scaricato).</summary>
         public static void RemoveOwner(int owner)
         {
+            if (owner != 0) DettagliCampagna.TogliTronchi(owner);
             if (s_inst == null || owner == 0) return;
             var via = new List<(Mesh, Material, Vector3Int, int, int)>();
             foreach (var kv in s_inst.m_batches)

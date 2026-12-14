@@ -7,9 +7,11 @@ namespace Salento.World
     /// Il "piccolo" della campagna: ciuffi d'erba secca, cespugli e sassi, scelti secondo l'uso del suolo
     /// (tanti sassi sulla roccia, cespugli nella macchia, ciuffi negli incolti e fra gli ulivi).
     /// Esistono solo attorno alla camera: celle da 32 m create e buttate mentre ci si sposta, sempre uguali
-    /// (il caso dipende dalla cella), disegnate in instancing. Niente collisioni: sono cose basse.
+    /// (il caso dipende dalla cella), disegnate in instancing. Le stesse celle tengono i collider dei massi e dei
+    /// tronchi di tutti gli alberi (<see cref="AddTronco"/>): fuori da lì non li può toccare nessuno. Erba, sassi
+    /// piccoli e cespugli si attraversano.
     /// </summary>
-    // ponytail: forme low-poly generate qui; modelli veri (e massi grandi con collisione) quando servono
+    // ponytail: forme low-poly generate qui; modelli veri quando servono
     public class DettagliCampagna : MonoBehaviour
     {
         const float Cella = 32f;
@@ -27,9 +29,70 @@ namespace Salento.World
         readonly List<Vector2Int> m_via = new List<Vector2Int>();
         bool m_cambiato;
 
+        // tronchi di tutta la mappa per cella (piede, raggio, altezza, paese che li ha messi); collider solo nelle celle vive
+        static readonly Dictionary<Vector2Int, List<(Vector3 piede, float r, float h, int owner)>> s_tronchi = new Dictionary<Vector2Int, List<(Vector3, float, float, int)>>();
+        static DettagliCampagna s_inst;
+        readonly Dictionary<Vector2Int, GameObject> m_solidi = new Dictionary<Vector2Int, GameObject>();
+
+        static Vector2Int CellaDi(Vector3 p) => new Vector2Int(Mathf.FloorToInt(p.x / Cella), Mathf.FloorToInt(p.z / Cella));
+
+        /// <summary>Un tronco solido: capsula verticale dal piede (alla quota vera).</summary>
+        public static void AddTronco(Vector3 piede, float raggio, float altezza)
+        {
+            if (!Application.isPlaying) return;
+            var k = CellaDi(piede);
+            if (!s_tronchi.TryGetValue(k, out var l)) s_tronchi[k] = l = new List<(Vector3, float, float, int)>();
+            l.Add((piede, raggio, altezza, PropInstancer.Owner));
+            if (s_inst != null) s_inst.Butta(k);   // cella già viva (paese caricato dopo): si rifà
+        }
+
+        /// <summary>Via i tronchi di un paese scaricato.</summary>
+        public static void TogliTronchi(int owner)
+        {
+            foreach (var kv in s_tronchi)
+                if (kv.Value.RemoveAll(t => t.owner == owner) > 0 && s_inst != null) s_inst.Butta(kv.Key);
+        }
+
+        void Butta(Vector2Int k)
+        {
+            if (!m_celle.Remove(k)) return;
+            m_cambiato = true;
+            if (m_solidi.TryGetValue(k, out var go)) { Destroy(go); m_solidi.Remove(k); }
+        }
+
+        void OnDestroy() { if (s_inst == this) { s_inst = null; s_tronchi.Clear(); } }
+
+        void Solidi(Vector2Int k, List<(Tipo tipo, Matrix4x4 m)> cose)
+        {
+            GameObject go = null;
+            GameObject Oggetto()
+            {
+                if (go != null) return go;
+                go = new GameObject("Campagna solidi");
+                go.transform.SetParent(transform, false);
+                go.transform.position = Vector3.zero;
+                return m_solidi[k] = go;
+            }
+            if (s_tronchi.TryGetValue(k, out var tronchi))
+                foreach (var t in tronchi)
+                {
+                    var c = Oggetto().AddComponent<CapsuleCollider>();
+                    c.radius = t.r; c.height = t.h;
+                    c.center = t.piede + Vector3.up * (t.h * 0.5f - t.r);   // la punta tonda di sotto è interrata
+                }
+            foreach (var (tipo, m) in cose)
+                if (tipo == Tipo.Masso)
+                {
+                    var c = Oggetto().AddComponent<SphereCollider>();
+                    c.radius = 0.48f * m.lossyScale.x;
+                    c.center = m.GetColumn(3);
+                }
+        }
+
         public void Init(SalentoWorld world, SalentoMaterials m)
         {
             m_world = world;
+            s_inst = this;
             var rng = new System.Random(11);
             m_mesh[(int)Tipo.Ciuffo] = Ciuffo(rng);
             m_mesh[(int)Tipo.CespuglioVerde] = Blob("cespuglio", rng, 3, 0.75f);
@@ -48,12 +111,12 @@ namespace Salento.World
             var cam = Camera.main;
             if (cam == null || m_world == null || !m_world.IsBuilt) return;
             Vector3 cp = cam.transform.position;
-            var qui = new Vector2Int(Mathf.FloorToInt(cp.x / Cella), Mathf.FloorToInt(cp.z / Cella));
+            var qui = CellaDi(cp);
 
             m_via.Clear();
             foreach (var k in m_celle.Keys)
                 if (Mathf.Abs(k.x - qui.x) > Raggio + 1 || Mathf.Abs(k.y - qui.y) > Raggio + 1) m_via.Add(k);
-            foreach (var k in m_via) { m_celle.Remove(k); m_cambiato = true; }
+            foreach (var k in m_via) Butta(k);
 
             // le celle più vicine per prime, poche per frame
             int nuove = 0;
@@ -64,7 +127,7 @@ namespace Salento.World
                         if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dz)) != r) continue;
                         var k = new Vector2Int(qui.x + dx, qui.y + dz);
                         if (m_celle.ContainsKey(k)) continue;
-                        m_celle[k] = Riempi(k);
+                        Solidi(k, m_celle[k] = Riempi(k));
                         nuove++;
                         m_cambiato = true;
                     }

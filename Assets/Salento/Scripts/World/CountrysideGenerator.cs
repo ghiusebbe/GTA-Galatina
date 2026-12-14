@@ -21,9 +21,6 @@ namespace Salento.World
             var healthy = props.Variants("ulivo_").FindAll(n => !n.Contains("secco"));
             var deadOnes = props.Variants("ulivo_secco_");
             var pajare = props.Variants("pajara_");
-            var tronchi = new GameObject("Campagna tronchi (collider)");
-            tronchi.transform.SetParent(world.transform, false);
-            tronchi.isStatic = true;
 
             // --- muretti a secco ai lati delle strade extraurbane, con varchi per i poderi
             foreach (var entry in world.Roads2D)
@@ -49,7 +46,11 @@ namespace Salento.World
                             float segLen = Mathf.Min(seg, len - t);
                             Vector2 mid = a + dir * (t + segLen * 0.5f) + side * s;
                             Vector3 mid3 = new Vector3(mid.x, 0, mid.y);
-                            if (segLen > 2f && world.IsOnLand(mid3) && !world.IsInsideAnyTown(mid, 10f) && !world.IsInsidePoiClearance(mid))
+                            // all'incrocio con un'altra strada il muretto si interrompe (dalla sua dista 2,5 m)
+                            bool strada = false;
+                            for (float u = -0.5f; u <= 0.5f && !strada; u += 3f / Mathf.Max(segLen, 3f))
+                                strada = world.DistanceToNearestRoad(mid + dir * (segLen * u), out _) < 1.2f;
+                            if (!strada && segLen > 2f && world.IsOnLand(mid3) && !world.IsInsideAnyTown(mid, 10f) && !world.IsInsidePoiClearance(mid))
                             {
                                 float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
                                 // muretto a secco: sezione a trapezio con la texture delle pietre
@@ -67,7 +68,7 @@ namespace Salento.World
             // --- con l'uso del suolo vero: uliveti e campi dove ci sono le colture, pini nelle pinete, lecci nella macchia
             if (Suolo.Caricato)
             {
-                int alberi = Pianta(world, props, healthy, deadOnes, pajare, cs, cd, tronchi, rng, deadRatio, bounds);
+                int alberi = Pianta(world, props, healthy, deadOnes, pajare, cs, cd, rng, deadRatio, bounds);
                 Debug.Log($"[Salento] Campagna: {alberi} alberi dall'uso del suolo");
                 // erba, cespugli e sassi: solo attorno alla camera, in gioco
                 if (Application.isPlaying && world.GetComponent<DettagliCampagna>() == null)
@@ -104,7 +105,7 @@ namespace Salento.World
                     bool dead = sickZone && R() < 0.75f;
                     var list = dead ? deadOnes : healthy;
                     if (list.Count > 0)
-                        props.Add(list[rng.Next(list.Count)], cs.At(tp), cd.At(tp), tp, R() * 360f, 0.8f + R() * 0.4f, tronchi);
+                        props.AddInstanced(list[rng.Next(list.Count)], tp, R() * 360f, Vector3.one * (0.8f + R() * 0.4f), 900f);
                     else
                         Olive(cd.At(tp), cs.At(tp), m, tp, R(), dead);
                 }
@@ -144,13 +145,13 @@ namespace Salento.World
         /// Alberi secondo l'uso del suolo, a campi da 160 m. Nelle colture: uliveti a file (sani o seccati dalla
         /// Xylella), più radi dove la campagna si apre, e seminativi con gli alberi solo lungo i bordi. Pini fitti
         /// nelle pinete, lecci bassi nella macchia, alberi sparsi negli incolti e nella terra senza dati: da nessuna
-        /// parte resta il vuoto. Tutto in instancing; la collisione (capsula sul tronco) solo vicino alle strade.
+        /// parte resta il vuoto. Tutto in instancing; la collisione dei tronchi la crea DettagliCampagna attorno alla camera.
         /// Passa allo shader del terreno la mappa dei campi (seminativo o no, tinta).
         /// </summary>
         // ponytail: alberi fissi per tutta la mappa (64 byte l'uno); a zone attorno al giocatore se la RAM non basta
         static int Pianta(SalentoWorld world, PropLibrary props, System.Collections.Generic.List<string> sani,
             System.Collections.Generic.List<string> secchi, System.Collections.Generic.List<string> pajare,
-            ChunkedBatcher cs, ChunkedBatcher cd, GameObject tronchi, System.Random rng, float deadRatio, Bounds bounds)
+            ChunkedBatcher cs, ChunkedBatcher cd, System.Random rng, float deadRatio, Bounds bounds)
         {
             const float Passo = 20f, Mezzo = Campo * 0.5f, Giro = Campo * 0.75f;
             System.Func<float> R = () => (float)rng.NextDouble();
@@ -219,9 +220,8 @@ namespace Salento.World
                         float strada = vicinoStrada ? world.DistanceToNearestRoad(tp2, out _) : 999f;
                         if (strada < 6f) continue;
                         string nome = scelta[(n + copia) % scelta.Count];
-                        if (strada < 35f) props.Add(nome, cs.At(tp), cd.At(tp), tp, r * 360f, scala, tronchi);
-                        // da lontano uno su tre: il campo resta leggibile senza disegnare tutti gli alberi
-                        else props.AddInstanced(nome, tp, r * 360f, Vector3.one * scala, n % 3 == 0 ? 900f : 450f);
+                        // da lontano (e via dalla strada) uno su tre: il campo resta leggibile senza disegnare tutti gli alberi
+                        props.AddInstanced(nome, tp, r * 360f, Vector3.one * scala, strada < 35f || n % 3 == 0 ? 900f : 450f);
                         n++;
                     }
                 }
