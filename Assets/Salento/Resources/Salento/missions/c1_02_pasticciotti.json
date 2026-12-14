@@ -156,6 +156,27 @@
           "nota": "Braccia al cielo, a tutto il bar"
         },
         {
+          "speaker": "Uccio",
+          "text": "Sinti grassu.",
+          "it": "Sei grasso."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Sinti siccu.",
+          "it": "Sei secco."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Curnutu.",
+          "it": "Cornuto."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Turinese.",
+          "it": "Torinese.",
+          "nota": "È l'insulto peggiore. Poi lo abbraccia"
+        },
+        {
           "speaker": "Gino",
           "text": "Quantu stai? Na simana? Tutti dìcenu na simana.",
           "it": "Quanto resti? Una settimana? Tutti dicono una settimana."

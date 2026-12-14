@@ -6,8 +6,8 @@ description: Rivedere i dialoghi di GTA-Galatina (missioni, radio, passanti) per
 # Dialoghi naturali
 
 Questa skill è la passata di revisione sulle battute. Ha due metà: **togliere** quello che non suona
-(questo file) e **aggiungere** quello che fa ridere e fa sembrare vero il posto (`divertente.md`: motori
-comici, chi fa ridere come, dettagli di paese, il mondo che reagisce). Prima si toglie, poi si aggiunge. Non decide la trama (skill **salento-missioni**) e non
+(questo file) e **aggiungere** quello che fa ridere e fa sembrare vero il posto (`metodo.md`: le mosse comiche ricavate dal teatro di Protopapa e dai culacchi di Papa Galeazzo, con le
+fonti; `divertente.md`: chi fa ridere come, dettagli di paese, il mondo che reagisce). Prima si toglie, poi si aggiunge. Non decide la trama (skill **salento-missioni**) e non
 decide le forme del dialetto (skill **salento-dialetto**): decide se una battuta la direbbe una persona.
 
 Prima di toccare una riga leggi `Docs/Salento/VOCI.md`: lì ci sono il carattere di ogni voce, i tormentoni
@@ -22,7 +22,7 @@ e dove tornano. Quello che segue dà per letto quel documento.
    Una battuta che funziona non si tocca.
 3. **Taglia, non sostituire.** Se togli una morale, non scriverne un'altra al suo posto. Se togli una gag,
    la scena può finire sulla battuta prima.
-4. **Se la scena è corretta ma piatta**, apri `divertente.md` e scegli un solo motore comico e un dettaglio vero.
+4. **Se la scena è corretta ma piatta**, apri `metodo.md` e scegli una mossa, poi un dettaglio vero da `divertente.md`.
 5. **Rileggi ad alta voce**, in dialetto dove c'è dialetto. Se non la diresti al bar, si riscrive.
 6. **Confronta con l'originale**: la scena dà ancora al giocatore le stesse informazioni? Il tormentone è
    ancora al suo posto? Il campo `it` dice ancora la stessa cosa del campo `text`?

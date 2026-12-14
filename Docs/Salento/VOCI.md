@@ -118,6 +118,7 @@ Battute corte (3–12 parole), monologhi lunghi solo per il cattivo nel finale.
 | «Pescatore. Innocuo.» | Mesciu Ninu | c5_01b → c6_01 («pagina dodici l'hanno sbagliata») |
 | Il camioncino senza la quarta (era del padre) | Zio Cosimo, Mesciu Ninu, Uccio | c1_02b → c4_02 → c6_03 |
 | La diretta del matrimonio | Ninetta, Lu Scarpone, Padre Vito | c1_03, c2_01, c2_02 |
+| «Pari nu stendinu» — passa da Uccio al magistrato | Zio Cosimo, esattori | c1_01 → c3_03 → c6_01 (lo zio in Procura) → ultima battuta del gioco |
 | «Logistica» invece di contrabbando (l'unica battuta di Ninu) | Mesciu Ninu, Uccio | c4_01 |
 
 Le chiacchiere si mettono soprattutto **in macchina** (dialogo subito dopo `enterVehicle`) e nelle **telefonate**
@@ -127,6 +128,7 @@ Le chiacchiere si mettono soprattutto **in macchina** (dialogo subito dopo `ente
 
 Riferimento: il teatro dialettale leccese di Raffaele Protopapa (A. Bitonti, «Il teatro dialettale di Raffaele Protopapa:
 lingue, comicità, scortesia», L'Idomeneo 25, 2018). Fa ridere la **scortesia**, non la battuta brillante:
+(il metodo completo, mossa per mossa, con i culacchi di Papa Galeazzo, è in `.claude/skills/salento-dialoghi/metodo.md`)
 
 - **Insulti a catena e botta e risposta veloci**: «Si' preputente.» / «Sinti puntusa.» / «Pati fetente.» / «Tora scamùsa.»
 - **Minacce esagerate e concrete**: «Mo' te apru la capu e tte nde lleu le ragnatele», «Iu te ùnchiu li mussi».

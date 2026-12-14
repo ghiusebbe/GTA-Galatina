@@ -222,8 +222,8 @@
         },
         {
           "speaker": "Esattore",
-          "text": "Luminarie: duemila. Màncanu doi misi a Santu Paulu, e le lampadine nu se ddùmanu cu le preghiere.",
-          "it": "Luminarie: duemila. Mancano due mesi a San Paolo, e le lampadine non si accendono con le preghiere.",
+          "text": "Cuntributu voluntariu pe' le luminarie: duemila. Màncanu doi misi a Santu Paulu, e le lampadine nu se ddùmanu cu le preghiere.",
+          "it": "Contributo volontario per le luminarie: duemila. Mancano due mesi a San Paolo, e le lampadine non si accendono con le preghiere.",
           "mood": "arrabbiato"
         },
         {
@@ -260,8 +260,19 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Suntu lu nipote. E pe' doi lampadine de merda uliti duemila euro?",
-          "it": "Sono il nipote. E per due lampadine di merda volete duemila euro?"
+          "text": "Suntu lu nipote. Voluntariu? E ci unu nu ole?",
+          "it": "Sono il nipote. Volontario? E se uno non vuole?"
+        },
+        {
+          "speaker": "Esattore",
+          "text": "Allora ete obbligatoriu.",
+          "it": "Allora è obbligatorio.",
+          "nota": "Paziente, come a un bambino"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Duemila euro pe' doi lampadine de merda?",
+          "it": "Duemila euro per due lampadine di merda?"
         },
         {
           "speaker": "Esattore",

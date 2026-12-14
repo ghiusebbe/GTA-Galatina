@@ -12,7 +12,8 @@ seria non va "ravvivata": va lasciata corta.
 1. Scrivi in una riga cosa deve sapere il giocatore alla fine. Quella resta.
 2. Scegli **chi dei due non sta pensando a quello**. È lui che fa ridere (lo zio pensa alla crema mentre
    arrivano gli esattori; Gino pensa a chi gliel'ha detto, non alla notizia).
-3. Scegli **un motore** dall'elenco qui sotto, uno solo.
+3. Scegli **una mossa** da `metodo.md` (è il metodo, con le fonti) o un motore dall'elenco qui sotto, che
+   raccoglie quello che nel copione funziona già. Uno solo.
 4. Metti **un dettaglio che si può toccare** (elenco "Cose vere" più giù) al posto di una parola generica.
 5. Togli la prima e l'ultima battuta e guarda se la scena regge. Di solito sì.
 6. Ripassa con la parte "Cosa non suona" di `SKILL.md`: aggiungendo si rimettono le chiuse a effetto.
