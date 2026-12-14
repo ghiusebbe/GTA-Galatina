@@ -7,8 +7,8 @@ OpenStreetMap, way 424291232 (un solo contorno per la torre e la chiesa accanto,
 (`amenity=clock`, a muro), © OpenStreetMap contributors, ODbL. Coordinate in metri rispetto al luogo
 `galatina_torre_orologio` (lat 40.173985, lon 18.171098, facciata a sud-ovest: `heading` 55).
 In `towns/galatina.json` il contorno è stato diviso a mano in due: la parte a nord (cinque punti, circa 10 × 12 m)
-è la torre, il resto rimane la chiesa generica. Se si rilancia `Tools/osm_to_salento.py` su Galatina la divisione
-va rifatta, altrimenti il modello della torre fa sparire anche la chiesa.
+è la torre, il resto è il palazzo accanto. Se si rilancia `Tools/osm_to_salento.py` su Galatina la divisione
+va rifatta, altrimenti il modello della torre fa sparire anche il palazzo.
 
 ## Foto (Wikimedia Commons)
 - «Galatina Clocktower.JPG», di Kuebkamen, 4 giugno 2007, CC BY 3.0 / GFDL: la torre in fondo a Via Vittorio
@@ -37,6 +37,9 @@ Un leone seduto sullo spigolo sinistro della prima cornice.
 - Leone di destra: messo per simmetria (nella foto quel punto è coperto da un palazzo).
 - Fianchi della cella campanaria (arco cieco), retro della torre, corpo in pietra dietro la facciata col suo
   terrazzo, paraste e finestre del fianco su Via Lillo: non fotografati, plausibili.
-- **Chiesa accanto**: nei dati OSM e nel DBT della Regione (uso 05, culto) è un edificio di culto, ma senza nome. Non ho
-  trovato quale sia: in gioco è una chiesa generica, con la facciata messa a sud per regola, non perché si sappia.
+- **Palazzo accanto**: OSM e il DBT (uso 05) lo danno come chiesa, ma è sbagliato. Nelle foto aeree della Regione Puglia
+  (SIT, 2006-2023) ha tetti piani a più livelli, terrazze e un cortiletto; in quella del 2016 si vede la facciata su Via
+  Umberto I con una fila di finestre al primo piano. In `towns/galatina.json` è corretto a mano: `kind` "yes", altezza
+  9,9 m (stima: come l'isolato accanto; i 13,6 m del DBT sono una quota sola per palazzo e torre). Da rifare se si
+  rilancia `osm_to_salento.py`.
 - Ora segnata: le dieci e dieci, di fantasia.
