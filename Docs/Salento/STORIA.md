@@ -149,6 +149,7 @@ si possono rifare per guadagnare.
 | **Porto Selvaggio pulita** | Nardò → Porto Selvaggio | Raccogli la plastica nella pineta | |
 | **Ricci di mare per Lecce** | Porto Cesareo → Lecce | Ricci freschi a un ristorante | ripetibile |
 | **L'alba più a est d'Italia** | Otranto → Punta Palascia | Una fotografa e la prima alba d'Italia | |
+| **L'Apetta di Mesciu Ronzu** | Otranto → Punta Palascia → Otranto | A un pescatore hanno rubato l'Apetta col pescato: riprendila ai due ladri e riportala al porto prima che il ghiaccio si sciolga | |
 | **La litoranea in Vespa** | Leuca → Castro → Otranto | Corsa sulla strada più bella del mondo | ripetibile |
 | **La quercia dei cento cavalieri** | Tricase | Turisti alla Quercia Vallonea | |
 | **Il santo che volava** | Copertino → Galatina | Due anziani pellegrini alla festa di San Paolo | |

@@ -20,18 +20,27 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 
 ## Come si costruisce una missione
 
-1. `id` = `c<capitolo>_<nn>_<nome>`; `requires` collega la missione alla precedente. `startPoi` è un luogo di `world.json`.
+1. Storia: `id` = `c<capitolo>_<nn>_<nome>`, `requires` collega la missione alla precedente.
+   Secondarie: `id` = `s_<paese>_<nome>`, `chapter: 0`, `requires: ["c1_01_lu_ritornu"]` (si sbloccano dopo la prima).
+   `startPoi` è un luogo di `world.json`. Un JSON nuovo non ha bisogno del `.meta`: lo crea Unity.
 2. Struttura tipica: `setHour` (se conta l'ora) → `spawnPeds`/`spawnVehicle` → `dialogue` → obiettivo
    (`goto`, `deliver`, `killAll`, `escape`, `protect`, `chase` = inseguimento armato in auto) → `dialogue` di chiusura → `reward` e `outro`.
 3. Ogni `tag` va creato (`spawnPeds`/`spawnVehicle`) prima di essere usato da un altro passo.
 4. **Offset**: in metri dal luogo, `x` = est, `y` = nord. Metti personaggi e veicoli **fuori** dagli edifici:
    se il luogo ha un modello 3D (`Assets/Salento/Modelli/`), guarda dove sta la facciata (`heading` del luogo).
-5. Modelli di personaggi, veicoli e armi: per ora id di San Andreas, tabella in `MISSIONI.md`. Non inventarne di nuovi.
+5. Il campo `model` è un numero (la vecchia numerazione di San Andreas, tenuta per non riscrivere le missioni):
+   i veicoli validi sono quelli di `veicoli.json`, i personaggi quelli di `personaggi.json`, le armi quelle di `Core/Weapons.cs`.
+   Quale numero per quale ruolo: tabella in `MISSIONI.md`. Non inventarne di nuovi: il validatore lo segnala come errore.
+6. Dopo una missione nuova: riga in `STORIA.md`, conteggio delle missioni nel `README.md`, zona di chi parla in
+   `Tools/genera_copione.py` (`VOCE` per i personaggi della storia, `ZONA_SIDE` per quelli delle secondarie), poi
+   `python3 Tools/genera_copione.py`.
 
 ## Ritmo e difficoltà
 
-- Tempi: misura la distanza tra i luoghi (coordinate in `world.json`, scala urbana 1:1) e dai un `timer` che si fa
-  a ~70% della velocità massima del veicolo: deve essere teso, non frustrante.
+- Tempi: misura la distanza tra i luoghi e dai un `timer` che si fa a ~70% della velocità massima del veicolo: deve
+  essere teso, non frustrante. **Attenzione alla scala**: dentro un paese è 1:1, ma tra un paese e l'altro (e per i
+  luoghi fuori paese) la distanza vera va moltiplicata per `mapScale` (0,35 in `world.json`), altrimenti il timer viene
+  quasi triplo. La strada è più lunga della linea d'aria: moltiplica per circa 1,4 e scrivi all'utente che è una stima.
 - Una missione = un'idea. Niente più di 2 obiettivi d'azione di fila senza un dialogo o un cambio di luogo.
 - Prima missione di ogni capitolo: facile, insegna o ricorda una meccanica. Ultima: la più dura del capitolo.
 - `mustSurvive: true` solo su chi è davvero indispensabile alla storia: ogni vincolo in più è un modo in più di fallire.

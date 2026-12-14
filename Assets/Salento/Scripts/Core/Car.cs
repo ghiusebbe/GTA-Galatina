@@ -91,6 +91,9 @@ namespace Salento.Core
             RigidBody.linearDamping = 0.035f;
             RigidBody.angularDamping = m_kind == "moto" ? 1.4f : 0.85f;
             RigidBody.interpolation = RigidbodyInterpolation.Interpolate;
+            // A 43 m/s (63 col turbo) l'auto fa 0,9-1,3 m per passo di fisica: più dello spessore di un muretto a secco
+            // (0,5-0,85 m), che con gli urti "a scatti" veniva attraversato. Continuous spazza il percorso contro il mondo fermo.
+            RigidBody.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
             // Baricentro basso e leggermente avanzato: auto piantata in curva, niente ribaltamenti facili
             m_baseComY = m_kind == "moto" ? -0.08f
@@ -533,7 +536,11 @@ namespace Salento.Core
                 Damage((hit - 6.5f) * 11f * dmgMult, other != null ? other.Driver : null);
             }
             var ped = c.collider.GetComponentInParent<Ped>();
-            if (ped != null) ped.Damage(hit * 6f, Driver);
+            if (ped != null)
+            {
+                ped.Damage(hit * 6f, Driver);
+                SalentoChatter.SayHitByCar(ped);   // se è un passante ed è ancora in piedi, protesta
+            }
         }
 
         /// <summary>Applica le elaborazioni dell'Officina Don Mimmo (motore, carrozzeria rinforzata, assetto sportivo).</summary>

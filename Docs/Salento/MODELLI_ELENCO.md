@@ -45,12 +45,13 @@ Stato dei modelli fatti:
 | Nardò | Piazza Salandra, Guglia dell'Immacolata | `nardo_piazza` | da importare | dicembre 2026; 12.052 triangoli |
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | da importare | dicembre 2026; colori stimati da foto in bianco e nero |
 | Santa Maria di Leuca | Basilica De Finibus Terrae e colonna | `leuca_basilica` | da importare | dicembre 2026; corpo dietro e portici del convento semplificati |
-
-## In lavorazione altrove (non farli qui)
-
-| Paese | Luogo | Dove |
-|---|---|---|
-| Torre San Giovanni | Faro a scacchi | in un'altra PR dell'utente (dicembre 2026): qui è stato tolto |
+| Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
+| Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
+| Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026 |
+| Porto Cesareo | Torre Cesarea | `portocesareo_torre` | in gioco | dicembre 2026 |
+| Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026 |
+| Tricase | Palazzo Gallone e Piazza Pisanelli | `tricase_palazzo_gallone` | in gioco | dicembre 2026 |
+| Galatina | Torre dell'Orologio | `galatina_torre_orologio` | da importare | dicembre 2026; prima versione da una sola foto: altezza (16,9 m), larghezza del fronte, lapide e stemma stimati (vedi `Tools/sorgenti/galatina_torre_orologio/LEGGIMI.md`) |
 
 ## Da fare
 
@@ -64,18 +65,15 @@ edifici generici.
 | Gallipoli | Cattedrale di Sant'Agata | facciata barocca molto intagliata |
 | Gallipoli | Ponte seicentesco e mercato del pesce | accanto al castello e alla Fontana Greca |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
-| Otranto | Cattedrale | |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
 | Santa Maria di Leuca | Cascata monumentale e scalinata | sotto il faro e la basilica |
 | Maglie | Piazza Aldo Moro con il monumento | nessun modello |
 | Galatone | Santuario del Crocifisso | nessun modello |
-| Tricase | Castello dei Principi Gallone | nessun modello |
 | Casarano | Chiesa di Santa Maria della Croce (Casaranello) | nessun modello |
 | Ugento | Castello | nessun modello |
 | Noha | Torre dell'orologio e Casiceddhre | nessun modello |
 | Cutrofiano | da scegliere | nessun modello |
 | Sogliano Cavour | da scegliere | nessun modello |
 | Corsano | da scegliere | nessun modello |
-| Porto Cesareo | Torre Cesarea | nessun modello; controllare prima che non sia nell'altra PR |
 | San Cataldo | Faro e molo di Adriano | nessun modello; controllare prima che non sia nell'altra PR |

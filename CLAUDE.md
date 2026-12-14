@@ -11,13 +11,13 @@ Rispondi in italiano, con parole semplici, e mostra anteprime quando c'è qualco
 | Codice di gioco (C#, namespace `Salento.*`) | `Assets/Salento/Scripts/` | `salento-unity` |
 | Mondo: paesi, strade, luoghi | `Assets/Salento/Resources/Salento/world.json`, `towns/` | `salento-mondo` |
 | Missioni e dialoghi (JSON) | `Assets/Salento/Resources/Salento/missions/` | `salento-missioni` |
-| Dialetto salentino | battute nelle missioni, radio, passanti | `salento-dialetto` |
+| Dialetto salentino | battute nelle missioni, radio, passanti (`frasi_salento.json`) | `salento-dialetto` |
 | Modelli 3D (script Blender) | `Modelli/`, `Tools/`, esportati in `Assets/Salento/Modelli/` | `salento-modelli-3d` |
 | Documenti | `Docs/Salento/` (`STILE.md`, `STORIA.md`, `MISSIONI.md`, `MODELLI_ELENCO.md`...) | |
 
 Carica la skill del tema **prima** di toccare i file: contiene regole che dal codice non si vedono.
 Le altre skill in `.claude/skills/` sono generiche e in inglese: quando usarle e cosa cambia qui è scritto in
-"Skill generiche" dentro `salento-unity`. Le regole `salento-*` vincono sempre.
+`salento-unity/skill-generiche.md`. Le regole `salento-*` vincono sempre.
 
 ## Dove stai lavorando
 
@@ -27,7 +27,7 @@ Controlla una volta, all'inizio: `command -v blender python3`.
 |---|---|---|
 | Python | Non c'è: gli script si lanciano con Blender (`"$B" -b --python <script> -- <argomenti>`) | `python3`, con numpy e pillow |
 | Blender 4.4 | `B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"` | `B=blender`, se l'ambiente del progetto lo installa; se manca, dillo invece di scaricarlo ogni volta |
-| Unity 6000.6.3f1 | Installato; compilazione in batch (vedi `salento-unity`) | Non c'è. Con gli strumenti UnityMCP collegati (`read_console`, `run_tests`...) usa quelli; altrimenti di' cosa non hai potuto provare |
+| Unity 6000.6.3f1 | Installato; compilazione in batch (vedi `salento-unity`) | Non c'è. Con gli strumenti UnityMCP usa quelli (`read_console`, `run_tests`...); se rispondono "No Unity Editor instances found" l'editor non è collegato: di' che non hai compilato né provato |
 | File pesanti (`.blend`, `.fbx`, `.glb`, `.bin`) | Presenti | Segnaposto Git LFS da 130 byte: `git lfs pull --include="<percorso>"` solo per quelli che servono |
 
 ## Controlli prima di dire "fatto"

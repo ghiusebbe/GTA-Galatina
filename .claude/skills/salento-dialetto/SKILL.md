@@ -19,6 +19,12 @@ L'utente è di zona e conosce il dialetto: **quando non sei sicuro di una parola
 | `parolacce.md` | per insulti, minacce, imprecazioni (stile volgare e diretto, mai bestemmie) |
 | `lessico.md` | forme confermate dall'utente, modi di dire approvati/bocciati, toponimi, parole da evitare |
 
+**Frasi dei passanti**: stanno in `Assets/Salento/Resources/Salento/frasi_salento.json`, una lista per situazione
+(`chiacchiere`, `sera`, `scirocco`, `pioggia`, `panico`, `autoVicina`, `urtato`, `ricercato`, `autoLusso`); le sceglie
+`Core/SalentoChatter.cs`. Sono solo testo, senza campo `it`, e il fumetto ne tiene circa 70 caratteri. I passanti non hanno
+un paese: scrivile in galatinese. Il controllo automatico le tratta come zona "altro", quindi il suo "0 errori" su di loro
+non copre le regole di Galatina: rileggile a mano. Una situazione nuova chiede codice (skill `salento-unity`).
+
 Segni nei file: **✔** confermato dall'utente · **R** Rohlfs/Garrisi · **?** bozza: non darla per buona, chiedila.
 
 ## Regole d'oro (errori già corretti dall'utente: non rifarli)

@@ -16,6 +16,10 @@ namespace Salento.Core
             public float damage, range, interval;
             public int pellets;
             public float spread;
+            /// <summary>Rinculo: di quanti gradi il colpo alza la visuale del giocatore (poi torna giù da sola).</summary>
+            public float recoil;
+            /// <summary>Scossa della visuale a ogni colpo, da 0 (niente) a 1 (fortissima).</summary>
+            public float shake;
             public bool IsFirearm => range > 3f;
         }
 
@@ -25,10 +29,10 @@ namespace Salento.Core
         {
             { 0,   new Weapon { name = "Pugni",            damage = 12, range = 1.8f, interval = 0.45f, pellets = 1, spread = 0f } },
             { 336, new Weapon { name = "Mazza",            damage = 28, range = 2.4f, interval = 0.62f, pellets = 1, spread = 0f } },
-            { 346, new Weapon { name = "Pistola",          damage = 22, range = 65f,  interval = 0.32f, pellets = 1, spread = 0.012f } },
-            { 350, new Weapon { name = "Doppietta",        damage = 16, range = 24f,  interval = 0.95f, pellets = 5, spread = 0.065f } },
-            { 352, new Weapon { name = "Mitraglietta",     damage = 10, range = 48f,  interval = 0.09f, pellets = 1, spread = 0.032f } },
-            { 357, new Weapon { name = "Fucile da caccia", damage = 75, range = 150f, interval = 1.15f, pellets = 1, spread = 0.004f } },
+            { 346, new Weapon { name = "Pistola",          damage = 22, range = 65f,  interval = 0.32f, pellets = 1, spread = 0.012f, recoil = 1.6f, shake = 0.40f } },
+            { 350, new Weapon { name = "Doppietta",        damage = 16, range = 24f,  interval = 0.95f, pellets = 5, spread = 0.065f, recoil = 3.4f, shake = 0.70f } },
+            { 352, new Weapon { name = "Mitraglietta",     damage = 10, range = 48f,  interval = 0.09f, pellets = 1, spread = 0.032f, recoil = 0.45f, shake = 0.30f } },
+            { 357, new Weapon { name = "Fucile da caccia", damage = 75, range = 150f, interval = 1.15f, pellets = 1, spread = 0.004f, recoil = 2.8f, shake = 0.60f } },
         };
 
         public static Weapon Get(int id) => s_list.TryGetValue(id, out var w) ? w : s_list[346];

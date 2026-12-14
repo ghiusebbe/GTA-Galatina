@@ -258,9 +258,54 @@ namespace Salento.Core
         Vector3 m_showLook;
         bool m_showing;
 
+        /// <summary>Quanto si sentono rinculo e scossa: 1 = normale, 0 = spenti (per chi soffre i movimenti della visuale).</summary>
+        public static float ForzaScossa = 1f;
+        // Rinculo e scossa sono scostamenti sommati alla fine, mai scritti in m_yaw/m_pitch: così non lottano col mouse
+        // e tornano a zero da soli. s_rinculo è la spinta ancora da smaltire, m_rinc quella che si vede (la insegue).
+        static Vector2 s_rinculo;
+        static float s_trauma;
+        Vector2 m_rinc;
+        float m_scossaT;
+        const float RinculoMax = 5f, ScossaGradi = 2f;
+
+        /// <summary>Un colpo sparato dal giocatore: alza la visuale di tot gradi e la scuote (0..1). Nelle scene animate no.</summary>
+        public static void Colpo(float gradi, float scossa)
+        {
+            if (PlayerController.CutsceneActive || ShowroomTarget != null) return;
+            // x = verso l'alto, y = di lato (a caso, poco); i colpi si sommano fino a un tetto
+            s_rinculo.x = Mathf.Min(s_rinculo.x + gradi, RinculoMax);
+            s_rinculo.y = Mathf.Clamp(s_rinculo.y + gradi * Random.Range(-0.35f, 0.35f), -RinculoMax * 0.4f, RinculoMax * 0.4f);
+            // la raffica non deve arrivare a scuotere più di un colpo e mezzo
+            s_trauma = Mathf.Max(s_trauma, Mathf.Min(Mathf.Min(1f, scossa * 1.5f), s_trauma + scossa));
+        }
+
+        /// <summary>Rotazione in più dovuta a rinculo e scossa in questo fotogramma (identità quando tutto è fermo).</summary>
+        Quaternion Scostamento()
+        {
+            // tempo vero: la scossa si spegne anche se un giorno il gioco rallenterà il tempo
+            float dt = Time.unscaledDeltaTime;
+            s_rinculo *= Mathf.Exp(-8f * dt);                                    // la spinta si esaurisce...
+            m_rinc = Vector2.Lerp(m_rinc, s_rinculo, 1f - Mathf.Exp(-45f * dt));   // ...e la visuale la segue senza scatto
+            s_trauma = Mathf.Max(0f, s_trauma - 3f * dt);
+            if (s_trauma <= 0f && m_rinc.sqrMagnitude < 0.0001f)
+            {
+                m_rinc = Vector2.zero; s_rinculo = Vector2.zero;
+                return Quaternion.identity;
+            }
+            // scossa = trauma al quadrato; seni a ritmi diversi invece di numeri a caso, che farebbero "neve"
+            float s = s_trauma * s_trauma * ScossaGradi;
+            m_scossaT += dt * 34f;
+            float su = -m_rinc.x + s * Mathf.Sin(m_scossaT * 1.7f);
+            float lato = m_rinc.y + s * Mathf.Sin(m_scossaT * 2.3f + 1.3f);
+            float rollio = s * 0.6f * Mathf.Sin(m_scossaT * 1.1f + 2.1f);
+            return Quaternion.Euler(su * ForzaScossa, lato * ForzaScossa, rollio * ForzaScossa);
+        }
+
         void LateUpdate()
         {
             if (m_cam == null) m_cam = GetComponent<Camera>();
+            // calcolato sempre, anche in officina o in una scena: così lì si spegne e non riparte all'uscita
+            Quaternion scostamento = Scostamento();
             if (PlayerController.UiOpen)
             {
                 Cursor.lockState = CursorLockMode.None;
@@ -419,7 +464,8 @@ namespace Salento.Core
             Vector3 pos = m_smoothPivot + back * m_dist;
             // nuotando o in barca la telecamera non va sott'acqua
             if ((ped.IsSwimming || boat != null) && pos.y < Boat.WaterY + 0.4f) pos.y = Boat.WaterY + 0.4f;
-            transform.SetPositionAndRotation(pos, rot);
+            // rinculo e scossa per ultimi: girano solo lo sguardo, la posizione (e il controllo dei muri) resta quella
+            transform.SetPositionAndRotation(pos, rot * scostamento);
         }
 
         void Nascondi(Ped ped, bool si)

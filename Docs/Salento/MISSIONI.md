@@ -43,7 +43,7 @@ python3 Tools/preview_map.py          # rigenera Docs/Salento/mappa_anteprima.pn
 | `deliver` | come `goto` + `vehicleTag` | Raggiungi il punto **a bordo** del veicolo indicato. |
 | `spawnVehicle` | `tag, poi, offset, heading, model, mustSurvive` | Crea un veicolo. |
 | `enterVehicle` | `tag, text` | Sali sul veicolo. |
-| `spawnPeds` | `tag, poi, offset, model` o `models[], count, behaviour, weapon, mustSurvive` | Crea personaggi: `behaviour` = `idle` (fermi), `hostile` (ti attaccano), `ally` (ti seguono). Se vengono subito dopo un `goto`, compaiono già quando sei a 90 m (fermi; i nemici ti attaccano quando arrivi), così non spuntano dal nulla davanti a te. Chi deve entrare in scena va creato subito prima del suo dialogo e fatto arrivare con `cammina`. |
+| `spawnPeds` | `tag, poi, offset, heading, model` o `models[], count, behaviour, weapon` (`-1` = disarmato)`, mustSurvive` | Crea personaggi: `behaviour` = `idle` (fermi), `hostile` (ti attaccano), `ally` (ti seguono). Se vengono subito dopo un `goto`, compaiono già quando sei a 90 m (fermi; i nemici ti attaccano quando arrivi), così non spuntano dal nulla davanti a te. Chi deve entrare in scena va creato subito prima del suo dialogo e fatto arrivare con `cammina`. |
 | `killAll` | `tag, text` | Elimina tutti i personaggi col tag. |
 | `escape` | `tag, radius, text` | Allontanati di `radius` metri dai personaggi col tag. |
 | `chase` | `tag, count, model, models, weapon, radius, text` | Inseguimento armato: `count` auto (modello `model`, 580 se manca) con scagnozzi (`models`) che ti inseguono e sparano dal finestrino con `weapon`. Finisce quando ogni auto è distrutta, il tiratore è morto o l'hai seminata a più di `radius` metri (170 se manca). Se scendi e ti sono addosso, scendono e ti attaccano a piedi. |
@@ -99,7 +99,8 @@ Tutto ciò che la missione ha creato viene rimosso alla fine.
 
 ## Id dei modelli (dai file di San Andreas)
 
-Personaggi, veicoli e armi vengono ancora dai file del gioco originale (`model` = id del modello).
+Personaggi, veicoli e armi sono tutti del progetto; il campo `model` usa ancora la vecchia numerazione di San Andreas,
+tenuta per non riscrivere le missioni. I numeri validi sono quelli di `veicoli.json`, `personaggi.json` e `Core/Weapons.cs`.
 Gli id usati nella storia sono qui sotto: **verificali in gioco** (menu di pausa → Peds / Vehicles)
 e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 
@@ -109,12 +110,13 @@ e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 | Nonna Tetta (anziana) | 39 | | Pick-up da campagna | 478 |
 | Padre Vito (prete) | 68 | | Berlina | 445 |
 | Ninetta | 40 | | Furgone | 418 |
-| Mesciu Ninu (pescatore) | 32 | | Auto di Scrascia | 409 |
+| Mesciu Ninu / un pescatore qualsiasi | 900 / 32 | | Auto di Scrascia | 409 |
 | Ottavio Scrascia | 113 | | | |
 | Avv. Carrozzo / Ing. Marra | 147 | | **Arma** | **Id** |
 | Gino (barista) / Don Mimmo (meccanico) | 7 / 50 | | Mazza | 336 |
 | Maresciallo Greco (carabiniere) | 280 | | Pistola | 346 |
 | Uomini di Scrascia | 124–127 | | Lupara | 350 |
+| Ladri e teppisti | 21, 28, 29 | | Apetta | 600 |
 | | | | Fucile da caccia | 357 |
 | | | | Mitraglietta | 352 |
 

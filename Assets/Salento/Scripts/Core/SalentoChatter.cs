@@ -15,6 +15,7 @@ namespace Salento.Core
         public List<string> pioggia = new List<string>();
         public List<string> panico = new List<string>();
         public List<string> autoVicina = new List<string>();
+        public List<string> urtato = new List<string>();
         public List<string> ricercato = new List<string>();
         public List<string> autoLusso = new List<string>();
     }
@@ -73,7 +74,7 @@ namespace Salento.Core
         public int PhraseCount =>
             (m_data?.chiacchiere?.Count ?? 0) + (m_data?.sera?.Count ?? 0)
             + (m_data?.scirocco?.Count ?? 0) + (m_data?.pioggia?.Count ?? 0)
-            + (m_data?.panico?.Count ?? 0) + (m_data?.autoVicina?.Count ?? 0)
+            + (m_data?.panico?.Count ?? 0) + (m_data?.autoVicina?.Count ?? 0) + (m_data?.urtato?.Count ?? 0)
             + (m_data?.ricercato?.Count ?? 0) + (m_data?.autoLusso?.Count ?? 0);
 
         /// <summary>Propaga il panico di uno sparo ai pedoni (SalentoWalker) e al traffico (VehicleAI) vicini (con cooldown anti-spam).</summary>
@@ -119,6 +120,14 @@ namespace Salento.Core
             var ped = pedTransform.GetComponent<Ped>();
             if (ped != null && ped.IsDead) return;
             Instance.Say(pedTransform, ped, Instance.Pick(Instance.m_data.autoVicina), 2.8f, true);
+        }
+
+        /// <summary>Un'auto ha preso un passante che è rimasto in piedi: protesta (categoria "urtato" di frasi_salento.json).</summary>
+        public static void SayHitByCar(Ped ped)
+        {
+            if (Instance == null || ped == null || ped.IsDead || ped.IsInVehicle || ped == Ped.Instance) return;
+            if (ped.GetComponent<SalentoWalker>() == null) return;   // solo i passanti, non i personaggi delle missioni
+            Instance.Say(ped.transform, ped, Instance.Pick(Instance.m_data.urtato), 3.2f, true);
         }
 
         void Update()
