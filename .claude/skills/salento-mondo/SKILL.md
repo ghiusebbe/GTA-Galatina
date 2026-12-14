@@ -78,6 +78,32 @@ in un piccolo script. Rispetta le regole dell'API OSM: un download per paese, ni
 - **Coerenza col vero**: luoghi pubblici reali al loro posto; attività commerciali inventate, ma in zone credibili.
 - **Stile e fedeltà** (vedi `Docs/Salento/STILE.md`): misure sempre reali, look PS2. I palazzi e i monumenti storici devono essere molto simili a quelli veri, guardando foto vere di quell'edificio solo come riferimento (non si incollano sul modello: i dettagli si modellano); le case comuni usano texture "di tipo".
 
+- **Guida con la vista, non con i muri**: se il giocatore si perde, di solito manca una linea di vista, una luce
+  (lampioni, insegna) o un punto di riferimento, non una barriera in più.
+- **Prima la forma, poi il dettaglio**: una zona nuova si prova con i volumi semplici (case generate, piazza vuota).
+  Arredi e modelli si aggiungono quando ci si gira bene a piedi e in auto: rifarli dopo costa molto di più.
+
+### Misure del giocatore (prese dal codice: ricontrollale se cambiano)
+
+| Cosa | Valore | Dove |
+|---|---|---|
+| Personaggio | alto 1,75 m, raggio 0,3 m | `Core/Ped.cs` (`CharacterController`) |
+| Passo / corsa | 1,6 / 5,5 m/s | `walkSpeed`, `runSpeed` in `Core/Ped.cs` |
+| Muretto scavalcabile | da 0,4 a 1,4 m | `TryVault` in `Core/Ped.cs` |
+| Ingombro dei veicoli | `size` per tipo (ape 1,3 m di larghezza, trattore 1,8 m) | `VehicleSpec` in `Core/Car.cs` |
+
+Usale per dimensionare: un passaggio pedonale ≥ 1 m, una via dove deve passare un'auto di missione larga almeno
+l'auto più 1 m, un muro che deve fermare il giocatore alto più di 1,4 m, un muretto da scavalcare sotto 1,4 m.
+
+### Controlli di una zona
+
+1. **Si arriva e si riparte**: dal centro della zona a ogni luogo usato dalle missioni c'è un percorso in auto, e da
+   ogni punto in cui si può cadere o entrare (cortile, molo, fossato) si riesce a uscire a piedi.
+2. **Le misure tornano**: confronta i passaggi stretti con la tabella sopra.
+3. **Prova per interposta persona**: all'utente chiedi cose precise. "Dalla piazza raggiungi la pasticceria senza
+   guardare la mappa: dove hai esitato? Ti sei incastrato da qualche parte con l'auto? C'è un punto da cui non
+   riuscivi a uscire?" Poi correggi i dati di quel punto.
+
 ## Controllo prima di dire "fatto"
 
 ```bash
