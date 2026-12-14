@@ -138,14 +138,6 @@ namespace Salento.Missions
             {
                 var rect = new Rect(16, Screen.height - size - 40, size, size);
                 DrawMap(rect, center, m_view, false);
-                // la vita: una barretta sotto la minimappa, rossa sotto un quarto
-                var io = Ped.Instance;
-                if (io != null)
-                {
-                    float vita = io.Health / Mathf.Max(1f, io.MaxHealth);
-                    MissionHUD.Barretta(new Rect(rect.x - 3, rect.yMax + 4, rect.width + 6, 9), vita,
-                        vita < 0.25f ? new Color(0.85f, 0.2f, 0.15f) : new Color(0.42f, 0.72f, 0.42f));
-                }
                 var atmo = SalentoAtmosphere.Instance;
                 if (atmo != null)
                 {

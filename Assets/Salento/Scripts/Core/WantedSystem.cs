@@ -495,7 +495,7 @@ namespace Salento.Core
             float u = Mathf.Clamp(Screen.height / 720f, 1f, 1.8f);   // come il resto dell'HUD
             m_starStyle.fontSize = Mathf.RoundToInt(24f * u);
             m_labelStyle.fontSize = Mathf.RoundToInt(11f * u);
-            var r = new Rect(W - 16f * u - 240, HudTop, 240, 32f * u);
+            var r = new Rect(W - 22f * u - 240, HudTop, 240, 32f * u);
             m_starStyle.normal.textColor = new Color(0, 0, 0, 0.8f);
             GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), s, m_starStyle);
             m_starStyle.normal.textColor = Color.white;

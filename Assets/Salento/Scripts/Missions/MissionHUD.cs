@@ -1,4 +1,5 @@
-﻿using Salento.World;
+using System.Collections.Generic;
+using Salento.World;
 using Salento.Core;
 using UnityEngine;
 
@@ -452,9 +453,12 @@ namespace Salento.Missions
             }
         }
 
-        // ------------------------------------------------------------------ HUD pulita: quasi niente di fisso sullo schermo
-        int m_soldiVisti = int.MinValue, m_soldiDelta, m_armaVista = -1;
-        float m_soldiFino = -10f, m_armaFino = -10f;
+        // ------------------------------------------------------------------ HUD alla GTA: icona dell'arma, ora, vita, soldi
+        // Icone: disegni CC0 preparati da Tools/icone_hud.py. Carattere: Passion One (OFL). Crediti in Resources/Salento/Hud/LEGGIMI.md
+        GUIStyle m_gta;
+        readonly Dictionary<int, Texture2D> m_icone = new Dictionary<int, Texture2D>();
+        int m_armaVista = -1;
+        float m_armaFino = -10f;
 
         /// <summary>Barretta sottile: fondo scuro trasparente e riempimento.</summary>
         public static void Barretta(Rect r, float quanto, Color colore)
@@ -467,57 +471,70 @@ namespace Salento.Missions
             GUI.color = Color.white;
         }
 
-        /// <summary>In alto a destra, sempre: pannello scuro con ora, soldi (e la differenza per 5 s quando cambiano) e arma.</summary>
+        /// <summary>Testo col contorno nero sottile tutto attorno.</summary>
+        void Contorno(Rect r, string testo, float corpo, Color colore, TextAnchor dove = TextAnchor.MiddleRight)
+        {
+            if (m_gta == null)
+                m_gta = new GUIStyle(GUI.skin.label) { richText = false, wordWrap = false, clipping = TextClipping.Overflow,
+                    font = Resources.Load<Font>("Salento/Hud/PassionOne-Bold") };
+            m_gta.fontSize = Mathf.RoundToInt(corpo);
+            m_gta.alignment = dove;
+            float o = Mathf.Max(1f, corpo / 18f);
+            m_gta.normal.textColor = Color.black;
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                    if (dx != 0 || dy != 0) GUI.Label(new Rect(r.x + dx * o, r.y + dy * o, r.width, r.height), testo, m_gta);
+            m_gta.normal.textColor = colore;
+            GUI.Label(r, testo, m_gta);
+        }
+
         void DrawStato(MissionManager mm, Ped me, float W, float u)
         {
-            int soldi = mm.Save.money;
-            if (m_soldiVisti == int.MinValue) m_soldiVisti = soldi;
-            if (soldi != m_soldiVisti)
-            {
-                m_soldiDelta = (Time.time < m_soldiFino ? m_soldiDelta : 0) + soldi - m_soldiVisti;
-                m_soldiVisti = soldi;
-                m_soldiFino = Time.time + 5f;
-            }
-            if (me != null && me.Weapon != m_armaVista)
-            {
-                if (m_armaVista >= 0) m_armaFino = Time.time + 3f;
-                m_armaVista = me.Weapon;
-            }
-            float y = 12f * u, x = W - 24f * u - 300f;
-            bool delta = Time.time < m_soldiFino && m_soldiDelta != 0;
-            // pannello: una fascia scura con un filo giallo a destra, come le targhe dei menu
             EnsurePixel();
-            var pan = new Rect(W - 16f * u - 170f * u, 8f * u, 170f * u, (delta ? 104f : 82f) * u);
-            GUI.color = new Color(0f, 0f, 0f, 0.42f);
-            GUI.DrawTexture(pan, s_px);
-            GUI.color = new Color(1f, 0.82f, 0.25f, 0.9f);
-            GUI.DrawTexture(new Rect(pan.xMax - 3f * u, pan.y, 3f * u, pan.height), s_px);
-            GUI.color = Color.white;
-            var cielo = SalentoAtmosphere.Instance;
-            m_hudRightStyle.fontSize = Mathf.RoundToInt(14f * u);
-            if (cielo != null) Shadow(new Rect(x, y, 300f, 20f * u), $"<color=#d8d8d8>{cielo.TimeFormatted}</color>", m_hudRightStyle);
-            y += 19f * u;
-            {
-                m_moneyStyle.fontSize = Mathf.RoundToInt(22f * u);
-                Shadow(new Rect(x, y, 300f, 30f * u), $"€ {soldi:N0}", m_moneyStyle);
-                y += 28f * u;
-                if (delta)
-                {
-                    m_hudRightStyle.fontSize = Mathf.RoundToInt(16f * u);
-                    Shadow(new Rect(x, y, 300f, 22f * u), m_soldiDelta > 0 ? $"<color=#7fe07f>+{m_soldiDelta:N0}</color>" : $"<color=#ff7a6b>−{-m_soldiDelta:N0}</color>", m_hudRightStyle);
-                    y += 22f * u;
-                }
-                GUI.color = Color.white;
-            }
+            float x1 = W - 22f * u, colW = 150f * u, x0 = x1 - colW, lato = 84f * u;
             if (me != null)
             {
-                // l'arma appena cambiata resta gialla per 3 secondi
-                m_hudRightStyle.fontSize = Mathf.RoundToInt(16f * u);
-                Shadow(new Rect(x, y, 300f, 24f * u), Time.time < m_armaFino ? $"<color=#ffd24d>{Weapons.Get(me.Weapon).name}</color>" : Weapons.Get(me.Weapon).name, m_hudRightStyle);
-                y += 24f * u;
+                if (me.Weapon != m_armaVista) { if (m_armaVista >= 0) m_armaFino = Time.time + 2.5f; m_armaVista = me.Weapon; }
+                if (!m_icone.TryGetValue(me.Weapon, out var icona))
+                    m_icone[me.Weapon] = icona = Resources.Load<Texture2D>("Salento/Hud/arma_" + me.Weapon);
+                var ri = new Rect(x0 - lato - 10f * u, 10f * u, lato, lato);
+                if (icona != null)
+                {
+                    // le armi lunghe stanno di sbieco, come sulle icone di GTA
+                    var m = GUI.matrix;
+                    if (me.Weapon != 0 && me.Weapon != 346) GUIUtility.RotateAroundPivot(-28f, ri.center);
+                    GUI.DrawTexture(ri, icona, ScaleMode.ScaleToFit, true);
+                    GUI.matrix = m;
+                }
+                if (Time.time < m_armaFino)
+                    Contorno(new Rect(ri.x - 60f * u, ri.yMax - 4f * u, lato + 120f * u, 20f * u), Weapons.Get(me.Weapon).name, 17f * u,
+                        Color.white, TextAnchor.MiddleCenter);
+            }
+
+            float y = 8f * u;
+            var cielo = SalentoAtmosphere.Instance;
+            if (cielo != null) Contorno(new Rect(x0, y, colW, 30f * u), cielo.TimeFormatted, 30f * u, new Color(0.88f, 0.88f, 0.88f));
+            y += 34f * u;
+            if (me != null)
+            {
+                float vita = me.Health / Mathf.Max(1f, me.MaxHealth);
+                // sotto un quarto la barra lampeggia
+                bool spenta = vita < 0.25f && !me.IsDead && Mathf.FloorToInt(Time.unscaledTime * 4f) % 2 == 0;
+                var rb = new Rect(x0, y, colW, 13f * u);
+                GUI.color = Color.black;
+                GUI.DrawTexture(rb, s_px);
+                var dentro = new Rect(rb.x + 2f * u, rb.y + 2f * u, rb.width - 4f * u, rb.height - 4f * u);
+                GUI.color = new Color(0.33f, 0.05f, 0.05f);
+                GUI.DrawTexture(dentro, s_px);
+                GUI.color = new Color(0.78f, 0.1f, 0.1f);
+                if (!spenta) GUI.DrawTexture(new Rect(dentro.x, dentro.y, dentro.width * Mathf.Clamp01(vita), dentro.height), s_px);
                 GUI.color = Color.white;
             }
-            WantedSystem.HudTop = pan.yMax + 6f * u;
+            y += 16f * u;
+            int soldi = mm.Save.money;
+            Contorno(new Rect(x0 - 100f * u, y, colW + 100f * u, 36f * u), (soldi < 0 ? "-€" : "€") + Mathf.Abs(soldi).ToString("00000000"), 34f * u,
+                soldi < 0 ? new Color(0.72f, 0.16f, 0.13f) : new Color(0.23f, 0.5f, 0.22f));
+            WantedSystem.HudTop = y + 40f * u;
         }
 
         void DrawSubtitle(float W, float H)
