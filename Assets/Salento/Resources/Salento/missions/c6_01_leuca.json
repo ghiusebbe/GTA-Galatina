@@ -12,12 +12,27 @@
   "requires": [
     "c5_02_litoranea"
   ],
-  "summary": "Scrascia si è chiuso al faro di Leuca in attesa di un elicottero. I carabinieri arrivano da Lecce; i pescatori di Gallipoli sono già lì. Ultimo confronto, dove finisce la terra.",
+  "summary": "Scrascia si è chiuso al faro di Leuca in attesa di un elicottero. I carabinieri arrivano da Lecce; Mesciu Ninu è già lì, con la doppietta. Ultimo confronto, dove finisce la terra.",
   "steps": [
     {
       "type": "setHour",
       "hour": 19,
       "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "leuca_porto",
+      "count": 1,
+      "behaviour": "ally",
+      "weapon": 357,
+      "offset": {
+        "x": 3,
+        "y": -4
+      },
+      "heading": 0,
+      "mustSurvive": true,
+      "model": 900
     },
     {
       "type": "dialogue",
@@ -43,9 +58,9 @@
           "text": "Da Lecce, con quella strada. Intanto gli porto la merenda."
         },
         {
-          "speaker": "Mesciu Ninu (al telefono)",
-          "text": "Vagnone. A lu faru nu nchiani sulu. Li piscaturi stannu già ddhrai.",
-          "it": "Ragazzo. Al faro non sali da solo. I pescatori sono già lì."
+          "speaker": "Mesciu Ninu",
+          "text": "Vagnone. A lu faru nu nchiani sulu. Trent'anni fa a sìrata l'aggiu lassatu partire sulu.",
+          "it": "Ragazzo. Al faro non sali da solo. Trent'anni fa tuo padre l'ho lasciato partire da solo."
         },
         {
           "speaker": "Uccio",
@@ -53,7 +68,7 @@
           "it": "Mesciu Ninu. E «pescatore, innocuo»?"
         },
         {
-          "speaker": "Mesciu Ninu (al telefono)",
+          "speaker": "Mesciu Ninu",
           "text": "Pagina dodici l'ànu sbajata.",
           "it": "Pagina dodici l'hanno sbagliata."
         }
@@ -77,7 +92,7 @@
       "type": "spawnPeds",
       "tag": "guardia_faro",
       "poi": "leuca_faro",
-      "count": 6,
+      "count": 4,
       "behaviour": "hostile",
       "weapon": 352,
       "offset": {
@@ -94,28 +109,9 @@
       ]
     },
     {
-      "type": "spawnPeds",
-      "tag": "piscaturi",
-      "poi": "leuca_faro",
-      "count": 3,
-      "behaviour": "ally",
-      "weapon": 336,
-      "offset": {
-        "x": -8,
-        "y": -52
-      },
-      "heading": 0,
-      "mustSurvive": false,
-      "models": [
-        32,
-        14,
-        15
-      ]
-    },
-    {
       "type": "killAll",
       "tag": "guardia_faro",
-      "text": "Fatti strada fino al faro, con i pescatori"
+      "text": "Fatti strada fino al faro, con Mesciu Ninu"
     },
     {
       "type": "spawnPeds",
@@ -231,7 +227,7 @@
       "type": "spawnPeds",
       "tag": "carabinieri",
       "poi": "leuca_faro",
-      "count": 2,
+      "count": 1,
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
@@ -285,8 +281,8 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ziu, spèttame. Egnu puru iu. Aggiu firmatu na carta, e l'aggiu dire.",
-          "it": "Zio, aspettami. Vengo anch'io. Ho firmato una carta, e lo devo dire."
+          "text": "Ziu, spèttame. Egnu puru iu. Aggiu firmatu na carta, e l'aggiu dire. E portu nu borsone ca nu è miu.",
+          "it": "Zio, aspettami. Vengo anch'io. Ho firmato una carta, e lo devo dire. E porto un borsone che non è mio."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
@@ -298,7 +294,7 @@
     }
   ],
   "reward": 10000,
-  "outro": "De finibus terrae: qui finisce la terra, e finisce il Ragno. Il veleno, quello, ci mette di più.",
+  "outro": "De finibus terrae: qui finisce la terra. Scrascia scende dal faro a piedi, con due carabinieri e una borsa frigo.",
   "cast": [
     {
       "name": "Ottavio Scrascia",

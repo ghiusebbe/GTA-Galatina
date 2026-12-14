@@ -102,8 +102,20 @@
           "text": "Se non ci vado, lo sa di sicuro."
         },
         {
+          "speaker": "Uccio",
+          "text": "Mi porto la doppietta di mio nonno. Lo zio la tiene dietro il forno, per i ladri di olive."
+        },
+        {
           "speaker": "Ninetta",
-          "text": "Allora, se è quello che penso, porta via tutto. Furgone e carico."
+          "text": "E la sai usare?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Andavo a tordi con lui, a dodici anni. Non ne ho mai preso uno."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "I tordi volano. Tu, se è quello che penso, porta via tutto: furgone e carico."
         }
       ]
     },

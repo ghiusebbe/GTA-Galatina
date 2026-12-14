@@ -99,7 +99,7 @@
       "poi": "masseria_li_ragni",
       "count": 4,
       "behaviour": "hostile",
-      "weapon": 346,
+      "weapon": 336,
       "offset": {
         "x": 0,
         "y": -5
@@ -115,7 +115,7 @@
     },
     {
       "type": "giveWeapon",
-      "weapon": 346
+      "weapon": 336
     },
     {
       "type": "killAll",

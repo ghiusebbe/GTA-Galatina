@@ -117,8 +117,16 @@
           "speaker": "Ninetta",
           "text": "Tu sì. Quelli dietro di te, invece, non sono venuti a dire «bu».",
           "nota": "Calma, guarda oltre la spalla di Uccio"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nel cruscotto della macchina di Scrascia c'è una pistola. Stamattina l'ho presa per un accendino."
         }
       ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
     },
     {
       "type": "spawnPeds",
@@ -260,9 +268,9 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Bravu. Bonanotte.",
-          "it": "Bravo. Buonanotte.",
-          "nota": "Al telefono. Riattacca"
+          "text": "Bravu. E la pistola te lu cruscottu tienila. Ormai tene cchiù impronte toi ca mei. Bonanotte.",
+          "it": "Bravo. E la pistola del cruscotto tienila. Ormai ha più impronte tue che mie. Buonanotte.",
+          "nota": "Al telefono. Come un regalo. Riattacca"
         },
         {
           "speaker": "Ninetta",

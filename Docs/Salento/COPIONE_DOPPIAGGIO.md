@@ -4,12 +4,12 @@
 
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
-- **Parte 1:** missioni principali (capitoli 1–6, 21 missioni — 530 battute)
+- **Parte 1:** missioni principali (capitoli 1–6, 22 missioni — 559 battute)
 - **Parte 2:** missioni secondarie (313 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **1089 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1118 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -27,13 +27,13 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | Voce | Battute nelle missioni | Zona / Registro | Come recitarla |
 |---|---:|---|---|
-| **Uccio** | 302 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
-| **Ninetta** | 89 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
+| **Uccio** | 315 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
+| **Ninetta** | 98 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
+| **Zio Cosimo** | 66 | Galatina | Caldo, minimizza, svia sul cibo |
 | **Mesciu Ninu** | 65 | Gallipoli | Poche parole, pause, umorismo asciutto e amaro |
-| **Zio Cosimo** | 62 | Galatina | Caldo, minimizza, svia sul cibo |
 | **Ottavio Scrascia** | 40 | Lecce | Cortese, caldo; più è pericoloso più parla piano |
 | **Gino** | 34 | Galatina | Forte, allegro, una frase vera di passaggio |
-| **Nonna Tetta** | 29 | Galatina | Lenta, ordini brevi, ricordi come risposte |
+| **Nonna Tetta** | 31 | Galatina | Lenta, ordini brevi, ricordi come risposte |
 | **Maresciallo Greco** | 27 | Italiano (i carabinieri parlano sempre italiano) | Calmo, stanco, onesto |
 | **Lu Scarpone** | 15 | Lecce | Sospettoso, parla poco e guarda molto; vigliacco quando resta solo |
 | **Don Totò** | 13 | Copertino (Arneo) | Dignitoso, stanco, amaro |
@@ -43,8 +43,8 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | **Avv. Carrozzo** | 8 | Lecce, registro alto | Altezzoso, poi panico |
 | **La commissaria** | 5 | Italiano (Roma, registro da prefettura) | Asciutta, stanca, non si stupisce più di niente |
 | **Barista Gino** | 5 | Galatina | Forte, allegro |
+| **Uomo di Scrascia** | 4 | Lecce | Strafottente |
 | **Esattore giovane** | 3 | Lecce | Annoiato, legge tutto dal telefono, parla troppo |
-| **Uomo di Scrascia** | 3 | Lecce | Strafottente |
 | **La sposa** | 2 | Italiano da influencer | Sempre in diretta, eccitata anche dalle disgrazie |
 | **Radio Norma** | 2 | Italiano (speaker notturno) | Voce impastata, battute da radio di notte |
 | **Il corriere** | 2 | Gallipoli / Nardò | Spaccone, sgasa e sfotte |
@@ -275,26 +275,27 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c2_01_14_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | La Guglia l'hanno alzata i diavoli in una notte, dicono. Il parco solare di Scrascia uguale: permessi firmati di domenica, alle quattro di mattina. | — | Rapida, pratica, impaziente |
 | `c2_01_15_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Va bene, ho fatto il mio lavoro. Torno a dormire. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c2_01_16_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Tu sì. Quelli dietro di te, invece, non sono venuti a dire «bu». | — | Calma, guarda oltre la spalla di Uccio |
-| `c2_01_17_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Destra! L'altra destra! | — | Rapida, pratica, impaziente |
-| `c2_01_18_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | C'è una destra sola! | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c2_01_19_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E tu hai preso l'altra! | — | Rapida, pratica, impaziente |
-| `c2_01_20_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ci cazzu eranu quiddhri? | Chi cazzo erano quelli? | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c2_01_21_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Gente di Lu Scarpone. Raccoglie voti per Scrascia. Un pieno di benzina, una preferenza. | — | Rapida, pratica, impaziente |
-| `c2_01_22_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Scrascia manda me a dire «bu» e loro a sparare. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c2_01_23_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Tu sei quello presentabile. Benvenuto in azienda. | — | Rapida, pratica, impaziente |
-| `c2_01_24_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | A Torino almeno avevo un contratto. | — | Asciutto; ironico solo quando è a disagio |
-| `c2_01_25_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Qui ti licenziano con la pala. | — | Rapida, pratica, impaziente |
-| `c2_01_26_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Uccio. M'ànu dittu ca nc'è statu muvimentu sutta la Guglia. | Uccio. Mi hanno detto che c'è stato movimento sotto la Guglia. | Al telefono. Calmo, troppo |
-| `c2_01_27_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | I suoi mi hanno sparato addosso. Mi sono difeso. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c2_01_28_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Li mei? Roccu, sarà. È troppu zelante. Li cuntu ièu. E la carusa? | I miei? Rocco, sarà. È troppo zelante. Gli parlo io. E la ragazza? | Al telefono |
-| `c2_01_29_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | ...Spaventata. | — | Guarda Ninetta |
-| `c2_01_30_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Bravu. Bonanotte. | Bravo. Buonanotte. | Al telefono. Riattacca |
-| `c2_01_31_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Spaventata. Io. | — | Rapida, pratica, impaziente |
-| `c2_01_32_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Lui paga millecinquecento a busta. Tu cosa offri? | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c2_01_33_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Niente. Però non ti sparo. | — | Rapida, pratica, impaziente |
-| `c2_01_34_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Resta dentro, Uccio. Mi servono occhi da Scrascia. | — | Rapida, pratica, impaziente |
-| `c2_01_35_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Due stipendi? | — | Asciutto; ironico solo quando è a disagio |
-| `c2_01_36_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Uno. E non è il mio. | — | Già se ne va |
+| `c2_01_17_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Nel cruscotto della macchina di Scrascia c'è una pistola. Stamattina l'ho presa per un accendino. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_01_18_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Destra! L'altra destra! | — | Rapida, pratica, impaziente |
+| `c2_01_19_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | C'è una destra sola! | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_01_20_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E tu hai preso l'altra! | — | Rapida, pratica, impaziente |
+| `c2_01_21_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ci cazzu eranu quiddhri? | Chi cazzo erano quelli? | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_01_22_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Gente di Lu Scarpone. Raccoglie voti per Scrascia. Un pieno di benzina, una preferenza. | — | Rapida, pratica, impaziente |
+| `c2_01_23_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Scrascia manda me a dire «bu» e loro a sparare. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_01_24_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Tu sei quello presentabile. Benvenuto in azienda. | — | Rapida, pratica, impaziente |
+| `c2_01_25_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | A Torino almeno avevo un contratto. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_26_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Qui ti licenziano con la pala. | — | Rapida, pratica, impaziente |
+| `c2_01_27_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Uccio. M'ànu dittu ca nc'è statu muvimentu sutta la Guglia. | Uccio. Mi hanno detto che c'è stato movimento sotto la Guglia. | Al telefono. Calmo, troppo |
+| `c2_01_28_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | I suoi mi hanno sparato addosso. Mi sono difeso. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_01_29_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Li mei? Roccu, sarà. È troppu zelante. Li cuntu ièu. E la carusa? | I miei? Rocco, sarà. È troppo zelante. Gli parlo io. E la ragazza? | Al telefono |
+| `c2_01_30_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | ...Spaventata. | — | Guarda Ninetta |
+| `c2_01_31_ottavio_scrascia` | Ottavio Scrascia (al telefono) | Lecce | Bravu. E la pistola te lu cruscottu tienila. Ormai tene cchiù impronte toi ca mei. Bonanotte. | Bravo. E la pistola del cruscotto tienila. Ormai ha più impronte tue che mie. Buonanotte. | Al telefono. Come un regalo. Riattacca |
+| `c2_01_32_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Spaventata. Io. | — | Rapida, pratica, impaziente |
+| `c2_01_33_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Lui paga millecinquecento a busta. Tu cosa offri? | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_01_34_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Niente. Però non ti sparo. | — | Rapida, pratica, impaziente |
+| `c2_01_35_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Resta dentro, Uccio. Mi servono occhi da Scrascia. | — | Rapida, pratica, impaziente |
+| `c2_01_36_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Due stipendi? | — | Asciutto; ironico solo quando è a disagio |
+| `c2_01_37_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Uno. E non è il mio. | — | Già se ne va |
 
 #### `c2_02_pizzica` — *Tarantate a gettone* (*Pizzica e tamburrieddhri*)
 
@@ -383,21 +384,49 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c2_03_11_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Un po' e un po'. Dipende dall'orario. | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c2_03_12_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Due giorni dopo il quaderno ti manda da solo in una cava. Non ci andare. | — | Rapida, pratica, impaziente |
 | `c2_03_13_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Se non ci vado, lo sa di sicuro. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c2_03_14_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Allora, se è quello che penso, porta via tutto. Furgone e carico. | — | Rapida, pratica, impaziente |
-| `c2_03_15_radio_norma` | Radio Norma | Italiano (speaker notturno) | Radio Norma, la radio che ti tiene sveglio. Sono le quattro e trentuno. | — | Speaker notturno, voce impastata |
-| `c2_03_16_radio_norma` | Radio Norma | Italiano (speaker notturno) | Se sei sveglio a quest'ora, o sei fornaio, o stai facendo qualcosa che non devi. Ciao, fornaio. | — | Voce impastata, battute da radio di notte |
-| `c2_03_17_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | ...Fornaio. Diciamo fornaio. | — | Asciutto; ironico solo quando è a disagio |
-| `c2_03_18_lu_scarpone` | Lu Scarpone (al telefono) | Lecce | Turinese. Sinti rrivatu. Scrascia dicìa: nu ene. Ièu dicìa: ene. | Torinese. Sei arrivato. Scrascia diceva: non viene. Io dicevo: viene. | Al telefono. Soddisfatto, piano |
-| `c2_03_19_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ho portato la terra. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c2_03_20_lu_scarpone` | Lu Scarpone (al telefono) | Lecce | Bravu. Mo' li carusi te la mìntenu te subra. | Bravo. Adesso i ragazzi te la mettono sopra. | Al telefono |
-| `c2_03_21_lu_scarpone` | Lu Scarpone (al telefono) | Lecce | La calligrafia, eh? | La calligrafia, eh? | Al telefono. Riattacca |
-| `c2_03_22_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Fusti. Amianto, oli esausti, roba d'ospedale. Li interrano sotto il parco solare. Figli di puttana. | — | Con la torcia, furiosa |
-| `c2_03_23_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Energia pulita sopra. | — | Asciutto; ironico solo quando è a disagio |
-| `c2_03_24_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Veleno sotto. | — | Rapida, pratica, impaziente |
-| `c2_03_25_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Scarpone mi aspettava. Lo sanno. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c2_03_26_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Benvenuto dalla parte sbagliata. Si sta stretti. | — | Rapida, pratica, impaziente |
-| `c2_03_27_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Io ho uno zio con una vetrina nuova, Ninetta. | — | Serio. Nessuna battuta |
-| `c2_03_28_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | ...Lo so. | — | Pausa. Non ha una risposta |
+| `c2_03_14_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Mi porto la doppietta di mio nonno. Lo zio la tiene dietro il forno, per i ladri di olive. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_03_15_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | E la sai usare? | — | Rapida, pratica, impaziente |
+| `c2_03_16_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Andavo a tordi con lui, a dodici anni. Non ne ho mai preso uno. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_03_17_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | I tordi volano. Tu, se è quello che penso, porta via tutto: furgone e carico. | — | Rapida, pratica, impaziente |
+| `c2_03_18_radio_norma` | Radio Norma | Italiano (speaker notturno) | Radio Norma, la radio che ti tiene sveglio. Sono le quattro e trentuno. | — | Speaker notturno, voce impastata |
+| `c2_03_19_radio_norma` | Radio Norma | Italiano (speaker notturno) | Se sei sveglio a quest'ora, o sei fornaio, o stai facendo qualcosa che non devi. Ciao, fornaio. | — | Voce impastata, battute da radio di notte |
+| `c2_03_20_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | ...Fornaio. Diciamo fornaio. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_21_lu_scarpone` | Lu Scarpone (al telefono) | Lecce | Turinese. Sinti rrivatu. Scrascia dicìa: nu ene. Ièu dicìa: ene. | Torinese. Sei arrivato. Scrascia diceva: non viene. Io dicevo: viene. | Al telefono. Soddisfatto, piano |
+| `c2_03_22_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ho portato la terra. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_03_23_lu_scarpone` | Lu Scarpone (al telefono) | Lecce | Bravu. Mo' li carusi te la mìntenu te subra. | Bravo. Adesso i ragazzi te la mettono sopra. | Al telefono |
+| `c2_03_24_lu_scarpone` | Lu Scarpone (al telefono) | Lecce | La calligrafia, eh? | La calligrafia, eh? | Al telefono. Riattacca |
+| `c2_03_25_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Fusti. Amianto, oli esausti, roba d'ospedale. Li interrano sotto il parco solare. Figli di puttana. | — | Con la torcia, furiosa |
+| `c2_03_26_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Energia pulita sopra. | — | Asciutto; ironico solo quando è a disagio |
+| `c2_03_27_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Veleno sotto. | — | Rapida, pratica, impaziente |
+| `c2_03_28_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Scarpone mi aspettava. Lo sanno. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_03_29_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Benvenuto dalla parte sbagliata. Si sta stretti. | — | Rapida, pratica, impaziente |
+| `c2_03_30_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Io ho uno zio con una vetrina nuova, Ninetta. | — | Serio. Nessuna battuta |
+| `c2_03_31_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | ...Lo so. | — | Pausa. Non ha una risposta |
+
+#### `c2_04_la_ronda` — *La ronda* (*La ronda de notte*)
+
+> Scrascia sa dove abita lo zio. Alle tre di notte una raffica contro il camioncino, sotto la finestra della nonna. I carabinieri scriveranno «ignoti»: stanotte la ronda la fa Uccio, con la doppietta del nonno.
+
+| ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
+|---|---|---|---|---|---|
+| `c2_04_01_zio_cosimo` | Zio Cosimo | Galatina | Vinti corpi, Uccio. L'aggiu cuntati de sutta a lu liettu. | Venti colpi, Uccio. Li ho contati da sotto il letto. | In pigiama, in mezzo alla strada |
+| `c2_04_02_zio_cosimo` | Zio Cosimo | Galatina | Lu camioncinu pare nu sculapasta. E la nonna stìa a la finestra. | Il camioncino sembra uno scolapasta. E la nonna era alla finestra. | Caldo, minimizza, svia sul cibo |
+| `c2_04_03_nonna_tetta` | Nonna Tetta | Galatina | Stìa a la finestra e l'aggiu visti. Eranu tre, cu nu furgone jancu. Su' sciuti pe' la strata vecchia de l'ulivetu. | Ero alla finestra e li ho visti. Erano tre, con un furgone bianco. Sono andati per la strada vecchia dell'uliveto. | Calma. Ne ha viste |
+| `c2_04_04_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Chiamamu li carabinieri. | Chiamiamo i carabinieri. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_04_05_zio_cosimo` | Zio Cosimo | Galatina | Ènenu, scrìvenu «ignoti» e se ne vannu. A Cutrufianu n'ànu scippati centuvinti arberi de ulie, e ncora stannu scrivendu. | Vengono, scrivono «ignoti» e se ne vanno. A Cutrofiano hanno sradicato centoventi ulivi, e stanno ancora scrivendo. | Caldo, minimizza, svia sul cibo |
+| `c2_04_06_zio_cosimo` | Zio Cosimo | Galatina | De tandu li cristiani fannu la ronda de notte. Stanotte tocca a nui. Pija la doppietta de lu nonnu. | Da allora la gente fa la ronda di notte. Stanotte tocca a noi. Prendi la doppietta del nonno. | Caldo, minimizza, svia sul cibo |
+| `c2_04_07_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ziu, tie resti cu la nonna. Vau iu. | Zio, tu resti con la nonna. Vado io. | Non scherza |
+| `c2_04_08_nonna_tetta` | Nonna Tetta | Galatina | Uccio. A li turdi sparavi cu l'occhi chiusi. Stanotte tienili aperti. | Uccio. Ai tordi sparavi con gli occhi chiusi. Stanotte tienili aperti. | Lenta, ordini brevi, ricordi come risposte |
+| `c2_04_09_uomo_di_scrascia` | Uomo di Scrascia | Lecce | Oh, lu turinese! Cu la Vespa e la scupetta te lu nonnu! Ci sinti, lu guardianu te li arberi muerti? | Oh, il torinese! Con la Vespa e lo schioppo del nonno! Chi sei, il guardiano degli alberi morti? | Ride. Ha una mitraglietta |
+| `c2_04_10_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Avete sparato sotto la finestra di mia nonna. Ha novant'anni e vi ha contati. | — | Italiano. Piano |
+| `c2_04_11_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Uccio, sono le quattro. Chi è morto? | — | Al telefono. Rapida, pratica, impaziente |
+| `c2_04_12_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Il camioncino dello zio. Venti colpi. E nel casolare dell'uliveto tengono un borsone di armi. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_04_13_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Portalo ai carabinieri. Adesso. | — | Al telefono. Rapida, pratica, impaziente |
+| `c2_04_14_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E gli dico che l'ho trovato come? Sparando con una doppietta che nessuno denuncia dal Sessantotto? | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_04_15_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Allora lascialo dov'è. | — | Al telefono. Rapida, pratica, impaziente |
+| `c2_04_16_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Così tornano a prenderlo, e ripassano da casa. Lo tengo io. Lo porto quando ho da portare tutto il resto. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c2_04_17_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Uccio. Una settimana fa gli dicevi «bu». | — | Al telefono. Rapida, pratica, impaziente |
+| `c2_04_18_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Una settimana fa non sparavano dove dorme mia nonna. | — | Serio. Chiude lui |
 
 ### Capitolo 3 — Lecce e Copertino
 
@@ -663,7 +692,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 #### `c6_01_leuca` — *De finibus terrae* (*La fine de la terra*)
 
-> Scrascia si è chiuso al faro di Leuca in attesa di un elicottero. I carabinieri arrivano da Lecce; i pescatori di Gallipoli sono già lì. Ultimo confronto, dove finisce la terra.
+> Scrascia si è chiuso al faro di Leuca in attesa di un elicottero. I carabinieri arrivano da Lecce; Mesciu Ninu è già lì, con la doppietta. Ultimo confronto, dove finisce la terra.
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
@@ -672,9 +701,9 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c6_01_03_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | L'ha mandato alle redazioni. «Il Salento che ho amato». Due pagine, quattro errori di grammatica e nessun nome. | — | Al telefono. Rapida, pratica, impaziente |
 | `c6_01_04_ninetta` | Ninetta (al telefono) | Italiano veloce (radio), qualche parola griko | Ci pensano i carabinieri. Stanno arrivando. | — | Al telefono. Rapida, pratica, impaziente |
 | `c6_01_05_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Da Lecce, con quella strada. Intanto gli porto la merenda. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_01_06_mesciu_ninu` | Mesciu Ninu (al telefono) | Gallipoli | Vagnone. A lu faru nu nchiani sulu. Li piscaturi stannu già ddhrai. | Ragazzo. Al faro non sali da solo. I pescatori sono già lì. | Al telefono. Poche parole, pause, umorismo asciutto e amaro |
+| `c6_01_06_mesciu_ninu` | Mesciu Ninu | Gallipoli | Vagnone. A lu faru nu nchiani sulu. Trent'anni fa a sìrata l'aggiu lassatu partire sulu. | Ragazzo. Al faro non sali da solo. Trent'anni fa tuo padre l'ho lasciato partire da solo. | Poche parole, pause, umorismo asciutto e amaro |
 | `c6_01_07_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Mesciu Ninu. E «pescatore, innocuo»? | Mesciu Ninu. E «pescatore, innocuo»? | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_01_08_mesciu_ninu` | Mesciu Ninu (al telefono) | Gallipoli | Pagina dodici l'ànu sbajata. | Pagina dodici l'hanno sbagliata. | Al telefono. Poche parole, pause, umorismo asciutto e amaro |
+| `c6_01_08_mesciu_ninu` | Mesciu Ninu | Gallipoli | Pagina dodici l'ànu sbajata. | Pagina dodici l'hanno sbagliata. | Al telefono. Poche parole, pause, umorismo asciutto e amaro |
 | `c6_01_09_ottavio_scrascia` | Ottavio Scrascia | Lecce | Uccio De Paolis. Assèttate. L'elicotteru ritarda. | Uccio De Paolis. Siediti. L'elicottero ritarda. | Seduto, pallido. Voce bassa |
 | `c6_01_10_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Doveva prendere le Sud Est. Almeno sapeva già che non arrivava. | — | Asciutto; ironico solo quando è a disagio |
 | `c6_01_11_ottavio_scrascia` | Ottavio Scrascia | Lecce | Nu rria. Era nu piacìre. E te stamane li piacìri mei nu vàlenu cchiù nienti. | Non arriva. Era un favore. E da stamattina i miei favori non valgono più niente. | Cortese, caldo; più è pericoloso più parla piano |
@@ -692,7 +721,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c6_01_23_maresciallo_greco` | Maresciallo Greco | Italiano (i carabinieri parlano sempre italiano) | Lo conoscevo. Diceva di no anche a me. | — | Calmo, stanco, onesto |
 | `c6_01_24_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Uccio. Suntu a Lecce. In Procura. Aggiu purtatu li pasticciotti. | Uccio. Sono a Lecce. In Procura. Ho portato i pasticciotti. | Al telefono. Ha paura e non lo dice |
 | `c6_01_25_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | Lu magistratu dice ca nu pote accettare. L'aggiu dittu: mangia e statte cittu, ca pari nu stendinu. | Il magistrato dice che non può accettare. Gli ho detto: mangia e stai zitto, che sembri uno stendino. | Al telefono. Caldo, minimizza, svia sul cibo |
-| `c6_01_26_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ziu, spèttame. Egnu puru iu. Aggiu firmatu na carta, e l'aggiu dire. | Zio, aspettami. Vengo anch'io. Ho firmato una carta, e lo devo dire. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_01_26_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ziu, spèttame. Egnu puru iu. Aggiu firmatu na carta, e l'aggiu dire. E portu nu borsone ca nu è miu. | Zio, aspettami. Vengo anch'io. Ho firmato una carta, e lo devo dire. E porto un borsone che non è mio. | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c6_01_27_zio_cosimo` | Zio Cosimo (al telefono) | Galatina | ...Allora ne portu n'addhra teglia. | ...Allora ne porto un'altra teglia. | Al telefono |
 
 #### `c6_02_san_paolo` — *Il 29 di giugno* (*Lu vintinove de giugnu*)
@@ -715,10 +744,17 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c6_02_12_don_tot` | Don Totò | Copertino (Arneo) | Quannu me tòrnanu la terra, nc'ete de zappare. Ieni tie. Senza sordi. | Quando mi ridanno la terra, c'è da zappare. Vieni tu. Senza soldi. | È il suo modo di chiudere il conto |
 | `c6_02_13_mesciu_ninu` | Mesciu Ninu | Gallipoli | Pascali cuntava le stelle. Stasira, cu ste luci storte, nu se ne vide mancu una. | Pasquale contava le stelle. Stasera, con queste luci storte, non se ne vede neanche una. | Guarda in alto |
 | `c6_02_14_mesciu_ninu` | Mesciu Ninu | Gallipoli | Meju cussì. | Meglio così. | Poche parole, pause, umorismo asciutto e amaro |
-| `c6_02_15_ninetta` | Ninetta (alla radio) | Italiano veloce (radio), qualche parola griko | Radio Grecìa in diretta dalla festa di San Paolo. Stasera siamo in quattrocento. Senza la casa di riposo: la casa di riposo è in piazza che balla. | — | Rapida, pratica, impaziente |
-| `c6_02_16_nonna_tetta` | Nonna Tetta | Galatina | Vidi, Uccio? Lu paese ntieru abballa. Comu quannu era piccinna. | Vedi, Uccio? Il paese intero balla. Come quando ero piccola. | Lenta, ordini brevi, ricordi come risposte |
-| `c6_02_17_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E tie nu abballi, nonna? | E tu non balli, nonna? | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_02_18_nonna_tetta` | Nonna Tetta | Galatina | Iu? Tegnu novant'anni, fessa. ...Dàmme la manu, sù. | Io? Ho novant'anni, scemo. ...Dammi la mano, su. | Prima seccata, poi gli tende la mano |
+| `c6_02_15_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Mi ha chiamata un giornale di Roma. Uno vero, con lo stipendio e la mensa. | — | Rapida, pratica, impaziente |
+| `c6_02_16_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E vai? | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_02_17_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Ho detto che ci penso. Qui ho quattrocento ascoltatori e una fonte che non mi ha mai chiesto un euro. | — | Rapida, pratica, impaziente |
+| `c6_02_18_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | La fonte adesso è indagata. | — | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_02_19_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | La fonte aveva uno zio con una vetrina, e io l'ho mandata avanti lo stesso. Lo rifarei. Ma mi dispiace, Uccio. | — | Lo guarda. È la prima volta che non ha fretta |
+| `c6_02_20_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Io sono partito a ventidue anni, e ce ne ho messi dieci a tornare. Tu fai prima se resti. | — | Serio. Nessuna battuta |
+| `c6_02_21_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | ...Il casco di mio nonno tienilo tu. Vado, che sono in onda. | — | Quasi sorride |
+| `c6_02_22_ninetta` | Ninetta (alla radio) | Italiano veloce (radio), qualche parola griko | Radio Grecìa in diretta dalla festa di San Paolo. Stasera siamo in quattrocento. Senza la casa di riposo: la casa di riposo è in piazza che balla. | — | Rapida, pratica, impaziente |
+| `c6_02_23_nonna_tetta` | Nonna Tetta | Galatina | Vidi, Uccio? Lu paese ntieru abballa. Comu quannu era piccinna. | Vedi, Uccio? Il paese intero balla. Come quando ero piccola. | Lenta, ordini brevi, ricordi come risposte |
+| `c6_02_24_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E tie nu abballi, nonna? | E tu non balli, nonna? | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_02_25_nonna_tetta` | Nonna Tetta | Galatina | Iu? Tegnu novant'anni, fessa. ...Dàmme la manu, sù. | Io? Ho novant'anni, scemo. ...Dammi la mano, su. | Prima seccata, poi gli tende la mano |
 
 #### `c6_03_nuovo_inizio` — *Il giorno dopo* (*Lu giurnu doppu*)
 
@@ -1742,8 +1778,8 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
   *aggiu ncignatu cu na schedina* · *Iu dissi sì. E suntu rimastu* · *Tandu nu tieni nienti de perdire* ·
   *l'ìa brusciatu* · *ammucciàvamu* · *Sciamu a vidire* · *nci sinti puru tie* · *Totò lu furnaru* · *Comu face iddhru* ·
   *Sta me spàranu* · *nu nchiani sulu* · *l'ànu sbajata* · *Te duvìanu* · *spèttame* · *l'aggiu dire* · *se n'à mangiati doi* ·
-  *Quattru ure* · *Quannu me tòrnanu la terra, nc'ete de zappare* · *machina contru machina* · *facìanu finta de nienti* · *Cuntributu voluntariu* / *E ci unu nu ole?* / *obbligatoriu* · *la prima fiata ca te egnu a nsennu te zziccu pe' capiddhri* (da Protopapa, leccese: a Galatina?) · *Latru, mascalzone e screanzatu* · *Ce c'entra lu culu cu le quattru tempure?* · *t'ài mangiatu puru lu bancone* · *Megghiu grassu ca siccu comu nu chiou* · *nu te fannu mangiare?* · *ete nuce, l'à fatta lu falegname te lu Vescuvu* (Carrozzo) · *Tale e quale a lu sire* · *Ci uèi cu lassa stare a zìuta, tocca cu li pigghi li sordi* (Ninu) · *E ci me lu graffi, l'ulivetu te lu fazzu zappare cu le mani* (Galatone) · *à lassatu le chiavi* · *nu egnu* · *Meju cussì* · *Quannu tornu vivu, ne cuntamu* · *Camina* («guida»)
-- **Riscrittura, leccese (Scrascia, Lu Scarpone, Carrozzo):** *nu chiùtere* · *nu te indu* · *zùccaru* · *pigghialu tie* · *Osçe* · *muvimentu* ·
+  *Quattru ure* · *Quannu me tòrnanu la terra, nc'ete de zappare* · *machina contru machina* · *facìanu finta de nienti* · *L'aggiu cuntati de sutta a lu liettu* · *pare nu sculapasta* · *nu furgone jancu* · *Su' sciuti pe' la strata vecchia* · *n'ànu scippati centuvinti arberi de ulie* · *De tandu li cristiani fannu la ronda* · *A li turdi sparavi cu l'occhi chiusi* · *portu nu borsone ca nu è miu* · *l'aggiu lassatu partire sulu* (Ninu) · *Cuntributu voluntariu* / *E ci unu nu ole?* / *obbligatoriu* · *la prima fiata ca te egnu a nsennu te zziccu pe' capiddhri* (da Protopapa, leccese: a Galatina?) · *Latru, mascalzone e screanzatu* · *Ce c'entra lu culu cu le quattru tempure?* · *t'ài mangiatu puru lu bancone* · *Megghiu grassu ca siccu comu nu chiou* · *nu te fannu mangiare?* · *ete nuce, l'à fatta lu falegname te lu Vescuvu* (Carrozzo) · *Tale e quale a lu sire* · *Ci uèi cu lassa stare a zìuta, tocca cu li pigghi li sordi* (Ninu) · *E ci me lu graffi, l'ulivetu te lu fazzu zappare cu le mani* (Galatone) · *à lassatu le chiavi* · *nu egnu* · *Meju cussì* · *Quannu tornu vivu, ne cuntamu* · *Camina* («guida»)
+- **Riscrittura, leccese (Scrascia, Lu Scarpone, Carrozzo):** *nu chiùtere* · *tene cchiù impronte toi ca mei* · *la scupetta te lu nonnu* · *lu guardianu te li arberi muerti* · *nu te indu* · *zùccaru* · *pigghialu tie* · *Osçe* · *muvimentu* ·
   *impeditu* · *la pacanu bonu* · *abbàllanu fore tiempu* · *megghiu cu lu tegnu intra* · *nu ene / ene* · *te la mìntenu te subra* · *megghiu te mie* ·
   *me lassi nchianare* · *Ci noni* · *na cascia te fierru* · *nu vàlenu cchiù nienti* · *Me ulìanu bene* · *me basàvanu le mani* ·
   *cce uèi a cangiu?* · *Nu lu scrìvere* · *lu canuscìi?* (al Maresciallo, dandogli del voi)

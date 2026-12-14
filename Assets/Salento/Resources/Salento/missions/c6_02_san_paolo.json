@@ -201,7 +201,58 @@
           "speaker": "Mesciu Ninu",
           "text": "Meju cussì.",
           "it": "Meglio così."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi Ninetta al banco della radio",
+      "poi": "galatina_piazza",
+      "radius": 3,
+      "offset": {
+        "x": 0,
+        "y": 9
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Mi ha chiamata un giornale di Roma. Uno vero, con lo stipendio e la mensa."
         },
+        {
+          "speaker": "Uccio",
+          "text": "E vai?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Ho detto che ci penso. Qui ho quattrocento ascoltatori e una fonte che non mi ha mai chiesto un euro."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La fonte adesso è indagata."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "La fonte aveva uno zio con una vetrina, e io l'ho mandata avanti lo stesso. Lo rifarei. Ma mi dispiace, Uccio.",
+          "nota": "Lo guarda. È la prima volta che non ha fretta"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Io sono partito a ventidue anni, e ce ne ho messi dieci a tornare. Tu fai prima se resti.",
+          "nota": "Serio. Nessuna battuta"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "...Il casco di mio nonno tienilo tu. Vado, che sono in onda.",
+          "nota": "Quasi sorride"
+        }
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
         {
           "speaker": "Ninetta (alla radio)",
           "text": "Radio Grecìa in diretta dalla festa di San Paolo. Stasera siamo in quattrocento. Senza la casa di riposo: la casa di riposo è in piazza che balla."

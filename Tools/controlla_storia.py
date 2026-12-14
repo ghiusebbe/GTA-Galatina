@@ -49,7 +49,7 @@ def main():
         if mx > MAX_AZIONE:
             avvisi.append(f"{m['id']}: {mx} obiettivi d'azione di fila senza un dialogo")
         if ostili and any(a in ARMI_DA_FUOCO for a in armi):
-            avvisi.append(f"{m['id']}: arma da fuoco contro {ostili} ostili: la storia regge quei morti?")
+            avvisi.append(f"{m['id']}: arma da fuoco contro {ostili} ostili: sta nella scala delle armi (salento-storia, prova 6)?")
     print()
     for a in avvisi:
         print("AVVISO", a)

@@ -1,6 +1,6 @@
 ---
 name: salento-storia
-description: Rendere più bella la storia di GTA-Galatina — trama, svolte, archi dei personaggi, tema, finale — con nove prove ricavate da fonti vere (De Martino sul tarantismo, le regole di Pixar, il «ma/quindi» di Parker e Stone, la commedia all'italiana, la dissonanza tra gioco e racconto). Usala quando l'utente chiede di migliorare o sistemare la storia, una svolta di trama, un capitolo, un personaggio o il finale, quando si aggiunge o si toglie una missione principale, o quando una scena "non torna" e il problema non è nelle battute.
+description: Rendere più bella la storia di GTA-Galatina — trama, svolte, archi dei personaggi, tema, finale — con nove prove e un metodo per trovare i pretesti nella cronaca locale, ricavati da fonti vere (De Martino sul tarantismo, le regole di Pixar, il «ma/quindi» di Parker e Stone, la commedia all'italiana, la dissonanza tra gioco e racconto). Usala quando l'utente chiede di migliorare o sistemare la storia, una svolta di trama, un capitolo, un personaggio o il finale, quando si aggiunge o si toglie una missione principale, o quando una scena "non torna" e il problema non è nelle battute.
 ---
 
 # La storia
@@ -109,9 +109,39 @@ ludonarrativa» di C. Hocking).
   tenere a qualcuno, `deliver` se deve portare una cosa intera, `chase` se sta scappando.
 - Nei testi degli obiettivi: «caccia», «ferma», «metti in fuga», non «uccidi».
 - Il finale non è uno scontro col cattivo: Uccio gli riporta l'insulina.
-- **Punto aperto**: nella storia principale Uccio affronta 76 ostili, in nove missioni con armi da
-  fuoco, e poi va in Procura per una firma. `controlla_storia.py` li elenca. Ogni volta che tocchi una
-  di quelle missioni, chiediti se lo scontro può diventare una fuga, una rissa o un inseguimento.
+- **Se Uccio spara, la storia deve dire perché, con che cosa, e chi ha cominciato** (deciso con
+  l'utente, dic 2026: si spara, ma con un pretesto). La scala è questa, e ogni gradino ha la sua scena:
+
+  | Quando | Con cosa | Perché ce l'ha |
+  |---|---|---|
+  | cap. 1 | mani e mazza | sono risse: nessuno ha ancora sparato |
+  | c2_01 | la pistola del cruscotto | è nella macchina di Scrascia; lui gliela lascia: «ormai tene cchiù impronte toi ca mei» |
+  | c2_03 | la doppietta del nonno | lo zio la tiene dietro il forno per i ladri di olive; Uccio andava a tordi |
+  | c2_04 in poi | lupara e mitraglietta | il borsone di Scrascia nel casolare, trovato dopo la raffica sotto casa |
+
+  Sparano sempre prima loro. Le armi non sono mai sue, e alla fine le porta in Procura (c6_01).
+  Se aggiungi uno scontro a fuoco prima di c2_04, o un'arma che non sta in questa scala, manca un gradino.
+- I testi degli obiettivi restano «caccia», «ferma», «respingi».
+
+### Il pretesto dalla cronaca
+Quando la storia ha bisogno di una cosa che il tono non regge (Uccio che spara, un'arma, un nemico
+nuovo, un posto), **non inventarla: cercala nella cronaca locale**. Il Salento vero ha già il pretesto,
+e di solito è più strano di quello inventato.
+
+1. Scrivi cosa serve in una riga: «perché uno del call center ha un mitra?».
+2. Cerca **fatti** di cronaca salentina, non analisi: paese + oggetto («Galatina», «casolare», «fucile»,
+   «ulivi rubati», «ronde»). Leggi l'articolo, non il titolo: servono i dettagli (venti colpi, canne
+   mozze, cento cartucce, il poliziotto che fa footing).
+3. Di ogni fatto tieni **il meccanismo e un dettaglio**, mai nomi, date e persone: nel gioco è tutto
+   finto.
+4. Mettili in fila come **scala**: ogni gradino alza la posta e lo sale prima il cattivo. Poi prova 1
+   (ma/quindi) e prova 2 (come fa a saperlo?).
+5. Decidi subito **dove si paga**: un'arma presa è un debito, come una firma.
+6. Segna la fonte qui sotto, con quello che hai letto davvero.
+
+> c2_04 «La ronda» viene da quattro notizie: la raffica contro l'auto e la casa a Muro Leccese (2023),
+> le armi nel casolare a Noha di Galatina (2019), il borsone sotto i detriti a San Cataldo (2019), i
+> centoventi ulivi sradicati a Cutrofiano e le ronde notturne degli agricoltori (2022).
 
 ### 7. Il finale non aggiusta tutto
 Modello: la commedia all'italiana, che fa ridere su un fondo di tristezza e quasi mai ha il lieto fine
@@ -120,6 +150,8 @@ pieno. Alla fine qualcosa si è **perso** e qualcosa **resta in sospeso**.
 > Si perde: gli ulivi del nonno, quindici anni di soldi dello zio. Resta in sospeso: l'interrogatorio in
 > Procura, la terra di Don Totò («quannu me tòrnanu la terra»), Scrascia junior candidato.
 > Non aggiungere scene che chiudono questi conti.
+> Ninetta e Uccio (c6_02): lei chiede scusa senza pentirsi, lui le dice di restare, lei non risponde.
+> Una chiusura è una cosa detta, non una cosa risolta.
 
 ### 8. Prima la fine, poi il mezzo; e meno roba
 Decidi **come finisce** una missione o un capitolo prima di scrivere il mezzo. Poi togli: unisci due
@@ -127,6 +159,8 @@ personaggi in uno, salta le deviazioni, fai dire un nome invece di mettere una p
 
 - **Pochi personaggi in scena** (richiesta dell'utente, dic 2026: «troppi npc in game»): massimo 8 per
   missione, e niente folle. Una festa si racconta la sera prima a piazza vuota, o con la radio.
+  Per scendere: un alleato con un nome al posto di una squadra (al faro sale Mesciu Ninu, non «i
+  pescatori»), ondate da tre o quattro, e chi parla e basta lo si sente al telefono.
 - Un'informazione, una scena. Se una scena fa due cose, la seconda va altrove.
 
 ### 9. Perché questa scena, e cosa sente lui
@@ -170,5 +204,18 @@ formalità.» Se la scena è solo "figa", non è ancora una scena.
   <https://en.wikipedia.org/wiki/Ludonarrative_dissonance>
 - **Commedia all'italiana**: letta solo la voce di Wikipedia (fondo di tristezza e critica sociale,
   quasi mai il lieto fine). Prova 7. <https://en.wikipedia.org/wiki/Commedia_all%27italiana>
+- **Cronaca salentina** (per «Il pretesto dalla cronaca»), articoli letti per intero:
+  Noha di Galatina, lite per un cavallo, pistola e canne mozze nel casolare (Il Giornale, 15 nov 2019)
+  <https://www.ilgiornale.it/news/cronache/lecce-finisce-sparatoria-compravendita-cavallo-1784785.html>;
+  San Cataldo, il borsone con tre pistole e un kalashnikov (Il Giornale, 5 nov 2019)
+  <https://www.ilgiornale.it/news/cronache/lecce-poliziotto-mentre-fa-footing-scopre-giro-criminale-1779568.html>;
+  Muro Leccese, venti colpi contro auto e casa (Open, 16 apr 2023)
+  <https://www.open.online/2023/04/16/salento-agguato-kalashnikov-casa-militare/>;
+  Cutrofiano, 120 ulivi sradicati e ronde notturne (Oltre il Fatto, 15 feb 2022)
+  <https://www.oltreilfatto.it/2022/02/campagne-pugliesi-saccheggiate-registrati-furti-di-prodotti-trattori-rame-e-gasolio/>;
+  Vernole, 200 ulivi resistenti rubati (Dissapore, 10 mag 2021)
+  <https://www.dissapore.com/notizie/xylella-in-salento-rubati-200-ulivi-resistenti-al-batterio/>.
+  Sono testate nazionali che riprendono fatti locali: LeccePrima e Quotidiano di Puglia la ricerca non
+  li ha restituiti. L'assalto al portavalori sulla Lecce-Brindisi (feb 2026) è noto solo dai titoli.
 - La prova 5 è la regola nota come «fucile di Čechov»: non ne ho letto una fonte, la tengo come
   pratica comune.

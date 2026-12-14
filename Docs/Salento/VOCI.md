@@ -119,6 +119,8 @@ Battute corte (3–12 parole), monologhi lunghi solo per il cattivo nel finale.
 | Il camioncino senza la quarta (era del padre) | Zio Cosimo, Mesciu Ninu, Uccio | c1_02b → c4_02 → c6_03 |
 | La diretta del matrimonio | Ninetta, Lu Scarpone, Padre Vito | c1_03, c2_01, c2_02 |
 | «Pari nu stendinu» — passa da Uccio al magistrato | Zio Cosimo, esattori | c1_01 → c3_03 → c6_01 (lo zio in Procura) → ultima battuta del gioco |
+| Le armi: la pistola del cruscotto, la doppietta del nonno, il borsone del casolare | Scrascia, zio Cosimo, Uccio | c2_01 («tene cchiù impronte toi ca mei») → c2_03 (i tordi) → c2_04 (il borsone) → c6_01 («portu nu borsone ca nu è miu») |
+| Il casco da Ape del nonno di Ninetta | Ninetta, Uccio | c2_02b → c6_02 («tienilo tu») |
 | «Logistica» invece di contrabbando (l'unica battuta di Ninu) | Mesciu Ninu, Uccio | c4_01 |
 
 Le chiacchiere si mettono soprattutto **in macchina** (dialogo subito dopo `enterVehicle`) e nelle **telefonate**

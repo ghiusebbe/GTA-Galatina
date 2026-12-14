@@ -254,6 +254,8 @@ namespace Salento.Missions
                 m_newsPool.Add("Radio Grecìa: Blitz notturno a Copertino! Il Maresciallo Greco sequestra un furgone pieno di atti falsi.");
             if (save != null && save.IsCompleted("s_corigliano_pensione"))
                 m_newsPool.Add("Radio Grecìa: Corigliano, novantenne trovato nel congelatore: per il figlio era «in Svizzera». Incassate undici pensioni.");
+            if (save != null && save.IsCompleted("c2_04_la_ronda"))
+                m_newsPool.Add("Radio Grecìa: Galatina, venti colpi nella notte contro il furgone di un pasticciere. Nessuno ha visto niente, tranne una signora di novant'anni.");
             if (save != null && save.IsCompleted("c2_03_cava"))
                 m_newsPool.Add("Radio Grecìa: Fusti di amianto sotto il futuro parco agrivoltaico di Cutrofiano. Energia pulita, sottosuolo meno.");
             if (save != null && save.IsCompleted("s_galatone_mozart"))

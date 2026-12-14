@@ -1,0 +1,236 @@
+{
+  "id": "c2_04_la_ronda",
+  "chapter": 2,
+  "title": "La ronda",
+  "dialectTitle": "La ronda de notte",
+  "giver": "Zio Cosimo",
+  "startPoi": "galatina_casa_nonna",
+  "startOffset": {
+    "x": -6,
+    "y": 0
+  },
+  "requires": [
+    "c2_03_cava"
+  ],
+  "summary": "Scrascia sa dove abita lo zio. Alle tre di notte una raffica contro il camioncino, sotto la finestra della nonna. I carabinieri scriveranno «ignoti»: stanotte la ronda la fa Uccio, con la doppietta del nonno.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 2,
+      "minute": 50
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 2
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 44
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "nonna",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -3,
+        "y": -1
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 39
+    },
+    {
+      "type": "message",
+      "text": "Una raffica nella notte, sotto casa. Poi un motore che si allontana.",
+      "seconds": 3
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Vinti corpi, Uccio. L'aggiu cuntati de sutta a lu liettu.",
+          "it": "Venti colpi, Uccio. Li ho contati da sotto il letto.",
+          "nota": "In pigiama, in mezzo alla strada"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Lu camioncinu pare nu sculapasta. E la nonna stìa a la finestra.",
+          "it": "Il camioncino sembra uno scolapasta. E la nonna era alla finestra."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Stìa a la finestra e l'aggiu visti. Eranu tre, cu nu furgone jancu. Su' sciuti pe' la strata vecchia de l'ulivetu.",
+          "it": "Ero alla finestra e li ho visti. Erano tre, con un furgone bianco. Sono andati per la strada vecchia dell'uliveto.",
+          "nota": "Calma. Ne ha viste"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Chiamamu li carabinieri.",
+          "it": "Chiamiamo i carabinieri."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Ènenu, scrìvenu «ignoti» e se ne vannu. A Cutrufianu n'ànu scippati centuvinti arberi de ulie, e ncora stannu scrivendu.",
+          "it": "Vengono, scrivono «ignoti» e se ne vanno. A Cutrofiano hanno sradicato centoventi ulivi, e stanno ancora scrivendo."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "De tandu li cristiani fannu la ronda de notte. Stanotte tocca a nui. Pija la doppietta de lu nonnu.",
+          "it": "Da allora la gente fa la ronda di notte. Stanotte tocca a noi. Prendi la doppietta del nonno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ziu, tie resti cu la nonna. Vau iu.",
+          "it": "Zio, tu resti con la nonna. Vado io.",
+          "nota": "Non scherza"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Uccio. A li turdi sparavi cu l'occhi chiusi. Stanotte tienili aperti.",
+          "it": "Uccio. Ai tordi sparavi con gli occhi chiusi. Stanotte tienili aperti."
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "vespa_ronda",
+      "poi": "galatina_casa_nonna",
+      "model": 462,
+      "offset": {
+        "x": -7,
+        "y": -4
+      },
+      "heading": 180,
+      "mustSurvive": false
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "vespa_ronda",
+      "text": "Sali sulla Vespetta"
+    },
+    {
+      "type": "goto",
+      "text": "Segui la strada vecchia fino all'uliveto del nonno",
+      "poi": "uliveto_nonna",
+      "radius": 26,
+      "offset": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ignoti",
+      "poi": "uliveto_nonna",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 352,
+      "offset": {
+        "x": 14,
+        "y": 10
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 357
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uomo di Scrascia",
+          "text": "Oh, lu turinese! Cu la Vespa e la scupetta te lu nonnu! Ci sinti, lu guardianu te li arberi muerti?",
+          "it": "Oh, il torinese! Con la Vespa e lo schioppo del nonno! Chi sei, il guardiano degli alberi morti?",
+          "nota": "Ride. Ha una mitraglietta"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Avete sparato sotto la finestra di mia nonna. Ha novant'anni e vi ha contati.",
+          "nota": "Italiano. Piano"
+        }
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "ignoti",
+      "text": "Caccia dall'uliveto chi ha sparato alla casa"
+    },
+    {
+      "type": "goto",
+      "text": "Guarda nel casolare in fondo all'uliveto",
+      "poi": "uliveto_nonna",
+      "radius": 4,
+      "offset": {
+        "x": 22,
+        "y": 16
+      }
+    },
+    {
+      "type": "message",
+      "text": "Sotto i calcinacci, un borsone nero: una lupara a canne mozze, una mitraglietta, un centinaio di cartucce.",
+      "seconds": 4
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 350
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Uccio, sono le quattro. Chi è morto?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il camioncino dello zio. Venti colpi. E nel casolare dell'uliveto tengono un borsone di armi."
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Portalo ai carabinieri. Adesso."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E gli dico che l'ho trovato come? Sparando con una doppietta che nessuno denuncia dal Sessantotto?"
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Allora lascialo dov'è."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Così tornano a prenderlo, e ripassano da casa. Lo tengo io. Lo porto quando ho da portare tutto il resto."
+        },
+        {
+          "speaker": "Ninetta (al telefono)",
+          "text": "Uccio. Una settimana fa gli dicevi «bu»."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Una settimana fa non sparavano dove dorme mia nonna.",
+          "nota": "Serio. Chiude lui"
+        }
+      ]
+    }
+  ],
+  "reward": 1000,
+  "outro": "Venti colpi contro un camioncino. Sul verbale ci sarà scritto «ignoti». Nel cofano di Uccio, adesso, c'è un borsone che ignoto non è."
+}

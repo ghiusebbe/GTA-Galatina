@@ -136,7 +136,7 @@
       "type": "spawnPeds",
       "tag": "sabotatori",
       "poi": "soleto_guglia",
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
@@ -219,7 +219,7 @@
       "type": "spawnPeds",
       "tag": "assalto_radio",
       "poi": "corigliano_castello",
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
       "weapon": 350,
       "offset": {

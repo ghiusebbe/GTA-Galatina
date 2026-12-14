@@ -83,7 +83,7 @@
       "type": "spawnPeds",
       "tag": "ondata1",
       "poi": "galatina_piazza",
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
@@ -139,7 +139,7 @@
       "type": "spawnPeds",
       "tag": "ondata2",
       "poi": "galatina_pupa",
-      "count": 5,
+      "count": 4,
       "behaviour": "hostile",
       "weapon": 352,
       "offset": {
