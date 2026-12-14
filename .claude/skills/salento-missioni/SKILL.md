@@ -68,13 +68,14 @@ se un dialogo copriva l'azione; quanto è durata in tutto." Poi correggi i dati 
 
 ## Controllo prima di dire "fatto"
 
-Sul PC non c'è Python di sistema: il validatore del repo si lancia con il Python di Blender.
+Dove stai lavorando (PC dell'utente o sessione cloud) cambia il comando: vedi "Dove stai lavorando" in `CLAUDE.md`.
 
 ```bash
-"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe" -b --python-exit-code 1 --python Tools/validate_salento.py
+python3 Tools/validate_salento.py                                          # sessione cloud, o dovunque ci sia python3
+"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe" -b --python-exit-code 1 --python Tools/validate_salento.py   # PC dell'utente
 ```
 
 Poi controlla il dialetto con `Tools/controlla_dialetto.py -a` (stesso comando, regole nella skill salento-dialetto): 0 errori.
 Deve finire con `0 errori`. Controlla luoghi, prerequisiti, tipi di passo e tag usati prima di essere creati.
-In Unity non puoi provare la missione (non è installato): dillo all'utente e indica cosa verificare giocando.
+Se non hai Unity a disposizione (sessione cloud senza UnityMCP collegato) non puoi provare la missione: dillo all'utente e indica cosa verificare giocando.
 Se aggiungi un capitolo o un personaggio, aggiorna la tabella in `Docs/Salento/STORIA.md`.
