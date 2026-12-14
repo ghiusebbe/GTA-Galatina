@@ -84,10 +84,27 @@ Altre voci del menu **Salento**:
 | **J** | Diario delle missioni | |
 | **Tab** | Mappa grande (rotellina = zoom, frecce = sposta) | |
 
-**Gamepad** (disposizione Xbox, ancora da provare con un pad vero): levetta sinistra muove o sterza, levetta destra gira la telecamera.
-**RT** gas (a piedi: spara), **LT** freno e retromarcia (a piedi: mira). **A** corre / freno a mano / conferma, **B** si accovaccia / guarda indietro / chiude,
-**X** salta / freno a mano, **Y** sale e scende, **LB** cambia arma. Croce: **su** azione vicina (missione, negozio, lavoro), **destra** radio, **giù** clacson.
-**Start** mappa grande (LB/RB zoom), **Back** diario, levetta destra premuta cambia visuale. Tutto in `Scripts/Core/Comandi.cs`.
+**Gamepad** (disposizione Xbox; ancora da provare con un pad vero). Tutto in `Scripts/Core/Comandi.cs`.
+
+| Pulsante | A piedi | In auto / in barca |
+|---|---|---|
+| **Levetta sinistra** | Cammina | Sterzo |
+| **Levetta destra** | Gira la telecamera | Gira la telecamera |
+| **Levetta destra premuta** | | Cambia telecamera |
+| **RT** | Spara (senza arma: pugno) | Gas |
+| **LT** | Mira | Freno e retromarcia |
+| **A** | Corri (tenuto) | Freno a mano |
+| **B** | Accovacciati | Guarda indietro |
+| **X** | Salta; salta la battuta di dialogo | Freno a mano |
+| **Y** | Sali in auto o in barca | Scendi |
+| **LB** | Cambia arma | |
+| **Croce su** | Azione vicina: missione, attività | Lavoro: consegne con l'Apetta, corsa a tempo da fermo |
+| **Croce destra** | | Cambia stazione radio |
+| **Croce giù** | | Clacson |
+| **Start** | Mappa grande (**LB** / **RB** zoom) | Mappa grande |
+| **Back** | Diario delle missioni | Diario delle missioni |
+
+Nei menu (negozi, officina): **croce su / giù** sceglie, **A** conferma, **B** torna indietro. Col pad la mira si aggancia al nemico più facilmente che col mouse.
 
 ## Struttura
 
