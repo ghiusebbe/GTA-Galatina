@@ -1,0 +1,23 @@
+name: Controlli dei dati
+
+# Validatore dei dati di gioco e controllo del dialetto: solo libreria standard di Python, pochi secondi.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dati:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4   # senza LFS: i controlli leggono solo JSON e testo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dati di gioco (mondo, missioni, veicoli, personaggi)
+        run: python3 Tools/validate_salento.py
+      - name: Dialetto (missioni e passanti)
+        run: python3 Tools/controlla_dialetto.py -a

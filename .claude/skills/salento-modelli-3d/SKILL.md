@@ -10,9 +10,17 @@ e glieli fai vedere con render PNG (spesso è al telefono). Guida completa: `Doc
 
 ## Ambiente
 
-- Blender: `"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"` (sempre con `-b`). Sul PC **non c'è Python di
-  sistema**: qualunque script Python del repo si lancia con `blender -b --python <script>`.
-- Unity 6 (`6000.6.3f1`) è installato (vedi la skill `salento-unity` per compilare in batch); se non puoi provarlo in gioco, dillo.
+Prima guarda dove stai lavorando (`command -v blender python3`; dettagli in `CLAUDE.md`):
+
+- **PC dell'utente (Windows)**: Blender è `"/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"` (sempre con `-b`).
+  Lì **non c'è Python di sistema**: qualunque script Python del repo si lancia con `blender -b --python <script>`.
+  Unity 6 (`6000.6.3f1`) è installato (vedi la skill `salento-unity` per compilare in batch).
+- **Sessione cloud (Linux)**: se l'ambiente del progetto è quello giusto, `blender` (4.4) è già nel PATH e `B=blender`;
+  c'è anche `python3` con numpy e pillow. I `.blend`, `.fbx` e `.glb` sono in Git LFS e arrivano come segnaposto
+  da 130 byte: scarica quelli che ti servono con `git lfs pull --include="Modelli/<id>.blend"`. I render EEVEE
+  funzionano senza scheda grafica (circa 20 s l'uno; i messaggi `EGL Error` si possono ignorare se il PNG viene salvato).
+  Un `.blend` aperto qui può avere le texture rosa (percorsi del PC): rilancia lo script del modello, che le rigenera.
+  Blender 5 con MPFB (`$B5`, personaggi) qui non c'è. Unity non c'è: se non puoi provare in gioco, dillo.
 
 ## I flussi principali
 

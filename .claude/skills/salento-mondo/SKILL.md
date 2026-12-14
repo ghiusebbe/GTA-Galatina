@@ -46,7 +46,7 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 ## Importare un paese da OpenStreetMap
 
 ```bash
-B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non c'è Python di sistema
+B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non c'è Python di sistema; in cloud B=blender
 "$B" -b --python Tools/osm_download.py -- ...                       # vedi il docstring per gli argomenti
 "$B" -b --python Tools/osm_to_salento.py -- <file.osm> <id paese>
 "$B" -b --python Tools/altezze_dbt.py -- <id paese>                # SEMPRE dopo osm_to_salento
@@ -111,4 +111,5 @@ l'auto più 1 m, un muro che deve fermare il giocatore alto più di 1,4 m, un mu
 ```
 
 Deve finire con `0 errori`. Poi una mappa dall'alto renderizzata in Blender, letta da te e mandata all'utente
-con `SendUserFile`. In Unity non puoi verificare (non è installato): dillo.
+con `SendUserFile`. Se non hai Unity a disposizione (sessione cloud senza UnityMCP collegato) non puoi verificare in gioco: dillo.
+Nelle sessioni cloud il validatore si lancia con `python3 Tools/validate_salento.py` (vedi `CLAUDE.md`).
