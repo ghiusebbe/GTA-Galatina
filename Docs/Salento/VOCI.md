@@ -121,6 +121,11 @@ Battute corte (3–12 parole), monologhi lunghi solo per il cattivo nel finale.
 | «Pari nu stendinu» — passa da Uccio al magistrato | Zio Cosimo, esattori | c1_01 → c3_03 → c6_01 (lo zio in Procura) → ultima battuta del gioco |
 | Le armi: la pistola del cruscotto, il fucile del nonno, il borsone del casolare | Scrascia, zio Cosimo, Uccio | c2_01 («tene cchiù impronte toi ca mei») → c2_03 (i tordi) → c2_04 (il borsone) → c6_01 («portu nu borsone ca nu è miu») |
 | Il casco da Ape del nonno di Ninetta | Ninetta, Uccio | c2_02b → c6_02 («tienilo tu») |
+| Il libro nero | Scrascia, Uccio | c2_00 (lo vede scrivere) → c2_00b («Educato») → c2_02b (lo dice a Ninetta) → c3_03 («stae scrittu») → c5_01b → c5_02 |
+| I tre caffè e «lu ventu tene nu nome» | Gino, Uccio | c1_01 (il vento) → c2_00b → c6_02 («li tre cafè me li devi sempre») |
+| Il forno da trentamila euro | Zio Cosimo, Scrascia | c2_00 (il debito) → c3_03 (brucia: «lu debitu nu bruscia mai») → c6_03 (forno nuovo, a rate, in banca) |
+| Il no del padre | Don Mimmo, Mesciu Ninu, Maresciallo | c2_00b («nu trasìa cu la manu stesa») → c4_01 → c5_01b (pagina trentuno) → c6_01 |
+| La firma | Carrozzo, Don Totò, Nonna Tetta | c2_00 («na formalità») → c3_01 → c3_02 → c6_01 → c6_03 (l'obbligo di firma) |
 | «Logistica» invece di contrabbando (l'unica battuta di Ninu) | Mesciu Ninu, Uccio | c4_01 |
 
 Le chiacchiere si mettono soprattutto **in macchina** (dialogo subito dopo `enterVehicle`) e nelle **telefonate**

@@ -275,6 +275,40 @@
         {
           "speaker": "Ninetta",
           "text": "Senza zucchero. Ha il diabete, lo stronzo."
+        }
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "E il parco solare?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Va avanti. Senza consiglio firma il dirigente. Che è il cognato di Carrozzo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quindi abbiamo sciolto un Comune e non è cambiato niente."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "È cambiato che i nomi adesso li sanno tutti. Ma erano i nomi di chi vende. Chi compra è uno solo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lui ha un libro. Grosso, nero. Ci scrive i favori, a penna. Ci ha scritto anche me, due volte."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "...E dove lo tiene?",
+          "nota": "Smette di fare altro"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Non alla masseria. Quando ha finito di scrivere lo ha dato a Scarpone, e Scarpone è uscito."
         },
         {
           "speaker": "Uccio",
@@ -293,5 +327,5 @@
     }
   ],
   "reward": 750,
-  "outro": "Il Comune è sciolto. Scrascia esprime piena fiducia nella magistratura, e offre il rinfresco. Lu Scarpone cerca chi ha letto il suo quaderno."
+  "outro": "Il Comune è sciolto, e il parco solare va avanti lo stesso. Scrascia offre il rinfresco. Da qualche parte c'è un libro nero, e Lu Scarpone cerca chi ha letto il suo quaderno."
 }

@@ -12,7 +12,7 @@
   "requires": [
     "c1_03_san_paolo"
   ],
-  "summary": "La vetrina della pasticceria è nuova, e non l'ha pagata nessuno. Alla Masseria Li Ragni Ottavio Scrascia offre a Uccio un lavoro: una busta da portare a Lecce, con la sua macchina.",
+  "summary": "La vetrina della pasticceria è nuova, e non l'ha pagata nessuno. Alla Masseria Li Ragni Ottavio Scrascia offre a Uccio un lavoro: una busta da portare a Lecce, con la sua macchina. E scrive il suo nome in un libro nero.",
   "steps": [
     {
       "type": "setHour",
@@ -208,6 +208,21 @@
           "text": "Ma unu ca me face danni te fore, megghiu cu lu tegnu intra.",
           "it": "Ma uno che mi fa danni da fuori, meglio tenerlo dentro.",
           "nota": "A Rocco, come se Uccio non ci fosse"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Spetta, ca te scriu. «De Paolis Antonio, nipote te Cosimu. Machina prestata.»",
+          "it": "Aspetta, che ti scrivo. «De Paolis Antonio, nipote di Cosimo. Macchina prestata.»",
+          "nota": "Apre un libro grosso, nero, e scrive a penna"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Scrive anche i prestiti?"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Ièu nu mprestu, Uccio. Ièu fazzu piacìri. E li piacìri se scrìvenu, ca la memoria te la gente ete curta.",
+          "it": "Io non presto, Uccio. Io faccio favori. E i favori si scrivono, che la memoria della gente è corta."
         }
       ]
     },

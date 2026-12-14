@@ -17,26 +17,31 @@ l'uomo che ha portato i turisti e il lavoro. A Galatina il lavoro lo dà solo lu
 Uccio gli rovina un matrimonio da centomila euro, e Scrascia, invece di farlo sparire, gli fa riparare la vetrina e lo **assume**:
 lavora per lui fino a San Paolo e il debito dello zio (il forno, trentamila euro) viene stracciato. Il primo lavoro è una busta da
 portare a Lecce con la macchina del capo, e **una firma da testimone**: millecinquecento euro per un minuto. È il morso: il lavoro
-più facile che Uccio abbia mai fatto. Poi arrivano gli altri: spaventare una giornalista, gestire le tarantate a cinquanta euro per
-la diretta TV, portare alla cava del «materiale inerte».
+più facile che Uccio abbia mai fatto. Scrascia scrive il suo nome in un **libro nero**, a penna, davanti a lui. Il secondo lavoro
+è riscuotere il «contributo»: una busta è di **Gino**, e Uccio la prende lo stesso. Il barbiere non lo fa più pagare, e a lui
+quasi piace. Poi arrivano gli altri: spaventare una giornalista, gestire le tarantate a cinquanta euro per la diretta TV,
+portare alla cava del «materiale inerte».
 
 Uccio comincia a fare il doppio gioco con **Ninetta** di Radio Grecìa: fotografa di nascosto il quaderno dei voti comprati di
-**Lu Scarpone** (il Comune viene sciolto), ma Lu Scarpone, che non si è mai fidato, gli tende una trappola alla cava. Scoperto,
-Uccio ruba gli atti dell'Avv. Carrozzo: terre vendute dai morti. Su uno c'è **la sua firma**: è la terra di **Don Totò**,
+**Lu Scarpone**. Il Comune viene sciolto, e non cambia niente: il parco solare va avanti. Quello che conta è il libro nero.
+Lu Scarpone, che non si è mai fidato, gli tende una trappola alla cava, e una notte sparano sotto la finestra della nonna.
+Allora è Uccio a voler sapere cosa ha firmato, e ruba gli atti dell'Avv. Carrozzo: terre vendute dai morti. Su uno c'è **la sua firma**: è la terra di **Don Totò**,
 contadino di Copertino, vivo ma morto per l'anagrafe. Uccio lo salva, e glielo dice.
 
-Scrascia risponde sparando sulla pasticceria e con una telefonata: «Tuo padre non era un santo. Chiedi a Gallipoli per chi lavorava».
+Scrascia risponde **bruciando il forno** dello zio, quello dei trentamila euro (il debito resta), e con una telefonata: «Tuo padre non era un santo. Chiedi a Gallipoli per chi lavorava».
 Mesciu Ninu racconta: trent'anni fa il padre di Uccio contrabbandava sigarette per il padre di Scrascia, e quando gli chiesero di
 portare armi disse no. La settimana dopo partì per Torino. **Qui, per dire no, bisognava partire.** Ninu disse sì, ed è rimasto.
 
-Lu Scarpone, quando capisce che la barca affonda, scappa con la macchina e la cassa del capo: fermato a Otranto, dice dov'è il
+Uccio vuole il libro, e il libro sta dove vanno i soldi. Lu Scarpone, quando Scrascia gli dà la colpa dello sbarco saltato, scappa con la macchina e la cassa del capo: fermato a Otranto, dice dov'è il
 **libro dei favori**. Nella grotta di Castro c'è tutto il Salento, lo zio Cosimo, Gino, e anche Uccio («testimone, atto di Copertino.
-Fedeltà: da verificare»). Uccio vuole strappare tre pagine; lo zio gli dice che strappare le pagine degli amici è quello che fa Scrascia.
+Fedeltà: da verificare»), e a pagina trentuno suo padre: «Richiesto: un viaggio. Risposta: no», la pagina più corta del libro.
+Uccio vuole strappare tre pagine; lo zio gli dice che strappare le pagine degli amici è quello che fa Scrascia.
 Il libro arriva intero alla commissaria. Al faro di Leuca Scrascia aspetta un elicottero che era un favore, e i favori non valgono più:
 Uccio gli riporta l'insulina, e non vuole niente in cambio. Zio e nipote vanno insieme in Procura, con una teglia di pasticciotti.
 
 Il 29 giugno le luminarie le montano i ragazzi del paese e non le paga nessuno. Ma la mattina dopo il figlio di Scrascia
-presenta la lista per le elezioni, e Uccio pianta dieci ulivi che daranno frutto fra vent'anni. Suo padre disse no e partì;
+presenta la lista per le elezioni. Uccio ha l'obbligo di firma ogni lunedì in caserma, e pianta dieci ulivi che daranno frutto
+fra vent'anni. Suo padre disse no e partì;
 lui lo dice e resta.
 
 ## Il tema
@@ -106,24 +111,25 @@ Gli `id` dei file sono rimasti quelli di prima (salvataggi, radio e secondarie c
 | 1 | **Pasticciotti caldi** — *Pasticciotti cauti* | Galatina | Consegne a tempo. Gino: «il lavoro qui lo dà solo Scrascia: quello che ti saluta per primo, e poi il saluto glielo devi». Nonna Tetta e le tarantate: «non le lasciavano sole». |
 | 1 | **L'ulivo che brucia** — *Fòcu a l'ulivetu* | Galatina → uliveto di famiglia | Incendiari negli ulivi secchi del nonno, ad aprile, per il «Parco Agrivoltaico San Paolo». |
 | 1 | **La cappella di San Paolo** — *Lu santu de le tarante* | Galatina → Masseria Li Ragni | Il registro della parrocchia è nell'ufficio di Scrascia, alla masseria, la sera del matrimonio vip di un'influencer. Uccio lo recupera e finisce in diretta, e Scrascia lo invita alla masseria. |
-| **2** | **Il primo favore** — *Lu primu piacìre* | Galatina → Masseria Li Ragni → Lecce | La vetrina è già riparata, gratis. Scrascia, di persona, offre un lavoro: una busta per l'Avv. Carrozzo, con la sua macchina. E una firma da testimone: millecinquecento euro. |
+| **2** | **Il primo favore** — *Lu primu piacìre* | Galatina → Masseria Li Ragni → Lecce | La vetrina è già riparata, gratis. Scrascia, di persona, offre un lavoro: una busta per l'Avv. Carrozzo, con la sua macchina. E una firma da testimone: millecinquecento euro. Scrascia scrive il nome di Uccio nel libro nero, davanti a lui. |
+| 2 | **Il vento ha un nome** — *Lu cuntributu* | Galatina → Masseria Li Ragni | Secondo lavoro: riscuotere il «contributo» con la faccia buona. Don Mimmo paga e nomina il padre. Gino non ce li ha, e Uccio prende lo stesso la cassa della briscola: «Mo' lu ventu tene nu nome». Scrascia scrive: «De Paolis. Educato». |
 | 2 | **La notte dei diavoli** — *La notte de li diauli* | Soleto → Corigliano d'Otranto | Secondo incarico: spaventare Ninetta. Lu Scarpone, che non si fida, manda i suoi; Uccio la salva, mente a Scrascia e diventa il suo informatore. |
 | 2 | **Tarantate a gettone** — *Pizzica e tamburrieddhri* | Melpignano | La sera prima della festa in TV, a piazza vuota. Lu Scarpone si alza per rispondere a Scrascia e Uccio ha il tempo di una telefonata per fotografare il quaderno dei voti. |
-| 2 | **Radio libera** — *La voce de la Grecìa* | Corigliano → Soleto → Corigliano | Il quaderno in diretta (col casco, per non farsi riconoscere): il Comune viene sciolto. Scrascia offre il rinfresco alla commissaria. |
+| 2 | **Radio libera** — *La voce de la Grecìa* | Corigliano → Soleto → Corigliano | Il quaderno in diretta (col casco, per non farsi riconoscere): il Comune viene sciolto. Scrascia offre il rinfresco alla commissaria. Il parco solare va avanti lo stesso: Uccio racconta a Ninetta del libro nero. |
 | 2 | **Materiale inerte** — *Petra e veleni* | Cutrofiano → cava → Corigliano | Il carico per la cava è una trappola di Lu Scarpone. Sotto il parco solare ci sono fusti di amianto. Ora Scrascia sa da che parte sta Uccio. |
 | 2 | **La ronda** — *La ronda de notte* | Galatina → uliveto | Venti colpi contro il camioncino dello zio, sotto la finestra della nonna. Uccio fa la ronda col fucile da caccia del nonno e nel casolare dell'uliveto trova il borsone delle armi di Scrascia. Lo tiene: lo porterà in Procura col resto. Da qui in poi spara perché hanno sparato loro. |
-| **3** | **Barocco e carte bollate** — *Carte e barocco* | Lecce | Furto nello studio di Carrozzo: terre comprate dai morti. Su un atto, la firma di Uccio. «Era una formalità.» «È sempre una formalità.» Sotto Porta Napoli gli uomini di Carrozzo gli sparano in pieno giorno: «non ha visto niente nessuno». |
+| **3** | **Barocco e carte bollate** — *Carte e barocco* | Lecce | Furto nello studio di Carrozzo: terre comprate dai morti. Su un atto, la firma di Uccio. «Era una formalità.» «È sempre una formalità.» Sotto Porta Napoli gli uomini di Carrozzo gli sparano in pieno giorno: «non ha visto niente nessuno». L'idea è di Uccio: vuole sapere cosa ha firmato. |
 | 3 | **Il morto che cammina** — *Lu muertu ca camina* | Lecce → Copertino | Don Totò, vivo ma morto per l'anagrafe, va salvato dai sicari. In macchina Uccio gli dice chi ha firmato. |
-| 3 | **La vendetta del Ragno** — *La vendetta de lu Ragnu* | Galatina, Piazza San Pietro | Difesa della pasticceria. Scrascia: «tuo padre non era un santo: chiedi a Gallipoli per chi lavorava». |
+| 3 | **La vendetta del Ragno** — *La vendetta de lu Ragnu* | Galatina, Piazza San Pietro | Mentre Uccio tiene la piazza, passano dal retro e bruciano il forno dello zio: «lu debitu nu bruscia mai». Scrascia: «il tuo nome sta nel mio libro», e «tuo padre non era un santo: chiedi a Gallipoli per chi lavorava». |
 | **4** | **Le bionde di Mesciu Ninu** — *Le bionde de Mesciu Ninu* | Gallipoli | Il mercato paga il pizzo per le case pollaio. Mesciu Ninu racconta il no del padre di Uccio, e il proprio sì. |
-| 4 | **Scommesse sul molo** — *La cursa de la notte* | Gallipoli → Nardò → Gallipoli | Per far lasciare in pace lo zio bisogna togliere i soldi a Scrascia: gara notturna contro il suo corriere, macchina contro macchina. Nel cruscotto della sua c'è l'ora dello sbarco. Ma gli incassi non erano del corriere: sul molo arrivano a riprenderseli, sparando. |
+| 4 | **Scommesse sul molo** — *La cursa de la notte* | Gallipoli → Nardò → Gallipoli | Il libro sta dove vanno i soldi, e i soldi sbarcano sabato: gara notturna contro il corriere, che sa l'ora. Ma gli incassi non erano suoi: sul molo arrivano a riprenderseli, sparando. |
 | 4 | **Porto Selvaggio** — *Portu Sarvaggiu* | Gallipoli → Porto Selvaggio | Lo sbarco porta contanti e manifesti «Malafronte sindaco». Ogni busta ha un numero di pagina: esiste un libro. |
 | **5** | **Il castello di Otranto** — *Lu castellu* | Otranto | All'alba Lu Scarpone scappa in traghetto con la macchina e la cassa del capo. Fermato, dice dov'è il libro. In macchina c'è l'insulina di Scrascia. |
-| 5 | **Il libro dei favori** — *Lu libru de li piacìri* | Otranto → Castro → Otranto | Nella Zinzulusa il libro con tutti i debitori di Scrascia: lo zio, Gino, Mesciu Ninu («pescatore, innocuo») e Uccio. |
+| 5 | **Il libro dei favori** — *Lu libru de li piacìri* | Otranto → Castro → Otranto | Nella Zinzulusa il libro con tutti i debitori di Scrascia: lo zio, Gino, Mesciu Ninu («pescatore, innocuo») e Uccio. A pagina trentuno il padre di Uccio: «Richiesto: un viaggio. Risposta: no». |
 | 5 | **La litoranea** — *La strata de lu mare* | Otranto → Castro → Tricase → Leuca | Uccio vuole strappare tre pagine; lo zio: «strappi le pagine degli amici tuoi, come fa lui. Dillo, e resta». Il libro arriva intero alla commissaria, al buffet della legalità. A Castro un furgone di traverso: il primo posto di blocco si apre a colpi. |
-| **6** | **De finibus terrae** — *La fine de la terra* | Santa Maria di Leuca | Al faro, con i pescatori di Gallipoli. Scrascia: «mi volevano bene». «Ti dovevano.» Uccio gli riporta l'insulina: «Niente. Non scriverlo». Poi va in Procura con lo zio. |
+| **6** | **De finibus terrae** — *La fine de la terra* | Santa Maria di Leuca | Al faro, con Mesciu Ninu. Scrascia: «mi volevano bene». «Ti dovevano.» Uccio gli riporta l'insulina: «Niente. Non scriverlo». Poi va in Procura con lo zio. |
 | 6 | **Il 29 di giugno** — *Lu vintinove de giugnu* | Galatina | La festa con le luminarie montate dai ragazzi del paese. Don Totò, tornato vivo, chiude il conto: quando gli ridanno la terra, Uccio va a zappare, gratis. |
-| 6 | **Il giorno dopo** — *Lu giurnu doppu* | Galatina | Il figlio di Scrascia si candida; Uccio pianta dieci ulivi e resta. |
+| 6 | **Il giorno dopo** — *Lu giurnu doppu* | Galatina | Il figlio di Scrascia si candida. Uccio ha l'obbligo di firma («na firma t'à nguaiatu, e na firma te tene quai»), lo zio un forno nuovo a rate; Uccio pianta dieci ulivi e resta. |
 
 ## Tono e regole di scrittura
 

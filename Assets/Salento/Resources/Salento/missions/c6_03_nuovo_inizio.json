@@ -49,13 +49,13 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Nu lu sacciu ncora, nonna.",
-          "it": "Non lo so ancora, nonna."
+          "text": "Finu a lu processu nu pozzu partire, nonna. Tegnu l'obbligu de firma: ogni luni, a la caserma.",
+          "it": "Fino al processo non posso partire, nonna. Ho l'obbligo di firma: ogni lunedì, in caserma."
         },
         {
           "speaker": "Nonna Tetta",
-          "text": "Nu lu sape mai ciuvieddhri.",
-          "it": "Non lo sa mai nessuno."
+          "text": "Na firma t'à nguaiatu, e na firma te tene quai.",
+          "it": "Una firma ti ha messo nei guai, e una firma ti tiene qui."
         },
         {
           "speaker": "Nonna Tetta",
@@ -176,8 +176,8 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Vidi la vetrina nova? L'aggiu pacata cu li sordi de lu cuntributu ca nu aggiu pacatu.",
-          "it": "Vedi la vetrina nuova? L'ho pagata coi soldi del contributo che non ho pagato.",
+          "text": "Vidi lu furnu novu? A rate. Stavota la banca à dittu sì: tenìa paura cu dice no a unu ca è statu in Procura.",
+          "it": "Vedi il forno nuovo? A rate. Stavolta la banca ha detto sì: aveva paura di dire no a uno che è stato in Procura.",
           "nota": "Orgoglioso"
         },
         {

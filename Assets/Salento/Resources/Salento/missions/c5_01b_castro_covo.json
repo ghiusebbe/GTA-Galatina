@@ -190,6 +190,26 @@
         },
         {
           "speaker": "Mesciu Ninu",
+          "text": "Gira a lu principiu. Lu libru l'à ncignatu lu sire. Pagina trentunu.",
+          "it": "Vai all'inizio. Il libro l'ha cominciato il padre. Pagina trentuno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "«De Paolis Pasquale. Richiesto: un viaggio. Risposta: no.» E basta. Non c'è scritto altro."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Ete la pagina cchiùi curta de lu libru.",
+          "it": "È la pagina più corta del libro.",
+          "nota": "Quasi con invidia"
+        }
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
           "text": "Stamu tutti intra a lu libru, vagnone. Puru iu. Pagina dodici.",
           "it": "Siamo tutti dentro il libro, ragazzo. Anche io. Pagina dodici."
         },

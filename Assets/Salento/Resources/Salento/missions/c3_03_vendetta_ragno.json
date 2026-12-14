@@ -12,7 +12,7 @@
   "requires": [
     "c3_02_il_prestanome"
   ],
-  "summary": "Scrascia sa chi gli ha rubato gli atti e manda i suoi in Piazza San Pietro. Difendi zio Cosimo e la pasticceria. Poi Scrascia telefona, e parla di tuo padre.",
+  "summary": "Scrascia sa chi gli ha rubato gli atti e manda i suoi in Piazza San Pietro. Mentre Uccio tiene la piazza, qualcuno passa dal retro della pasticceria. Poi Scrascia telefona, e parla di tuo padre.",
   "steps": [
     {
       "type": "setHour",
@@ -136,15 +136,20 @@
       ]
     },
     {
+      "type": "message",
+      "text": "Mentre guardavi la piazza, sono passati dal retro. Dalla pasticceria esce fumo.",
+      "seconds": 3
+    },
+    {
       "type": "spawnPeds",
       "tag": "ondata2",
-      "poi": "galatina_pupa",
+      "poi": "galatina_pasticceria",
       "count": 4,
       "behaviour": "hostile",
       "weapon": 352,
       "offset": {
-        "x": 6,
-        "y": 0
+        "x": -14,
+        "y": 8
       },
       "heading": 90,
       "mustSurvive": false,
@@ -158,7 +163,7 @@
     {
       "type": "killAll",
       "tag": "ondata2",
-      "text": "Respingi i compari di Scrascia davanti alla piazza"
+      "text": "Caccia chi ha dato fuoco al forno"
     },
     {
       "type": "goto",
@@ -175,19 +180,29 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Suntu sanu, Uccio. Suntu sanu.",
-          "it": "Sto bene, Uccio. Sto bene.",
-          "nota": "Seduto per terra, sotto shock"
+          "text": "Suntu sanu, Uccio. Lu furnu no.",
+          "it": "Sto bene, Uccio. Il forno no.",
+          "nota": "Seduto sul gradino, con la teglia in mano"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Quindici anni aggiu pacatu, e moi me spàranu puru. Curnutu, vattutu e cacciatu de casa.",
-          "it": "Quindici anni ho pagato, e ora mi sparano pure. Cornuto, bastonato e cacciato di casa."
+          "text": "Quindici anni aggiu pacatu pe' quiddhru furnu, e moi me l'ànu brusciatu. E lu debitu resta: lu debitu nu bruscia mai.",
+          "it": "Quindici anni ho pagato per quel forno, e ora me l'hanno bruciato. E il debito resta: il debito non brucia mai."
         },
         {
+          "speaker": "Zio Cosimo",
+          "text": "Curnutu, vattutu e cacciatu de casa.",
+          "it": "Cornuto, bastonato e cacciato di casa."
+        }
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Bonasira, Uccio. Bella sirata, eh? Galatina te notte pare na cartulina. Cu quarche bucu.",
-          "it": "Buonasera, Uccio. Bella serata, eh? Galatina di notte sembra una cartolina. Con qualche buco.",
+          "text": "Bonasira, Uccio. Bella sirata, eh? Galatina te notte pare na cartulina. Cu nu picca te fumu.",
+          "it": "Buonasera, Uccio. Bella serata, eh? Galatina di notte sembra una cartolina. Con un po' di fumo.",
           "nota": "Al telefono. Dolce"
         },
         {
@@ -195,6 +210,12 @@
           "text": "T'aggiu datu fatìa, sordi, rispettu. E tie dai nu corpu a la utte e unu a lu tampagnu.",
           "it": "Ti ho dato lavoro, soldi, rispetto. E tu tieni il piede in due scarpe.",
           "nota": "Al telefono. Più piano"
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Lu nome tou stae scrittu a lu libru miu. E ièu li cunti li chiutu tutti.",
+          "it": "Il tuo nome sta scritto nel mio libro. E io i conti li chiudo tutti.",
+          "nota": "Al telefono"
         },
         {
           "speaker": "Uccio",
@@ -239,5 +260,5 @@
     }
   ],
   "reward": 1800,
-  "outro": "Tuo padre non era un santo, dice Scrascia. A Gallipoli c'è qualcuno che sa per chi lavorava."
+  "outro": "Il forno è bruciato. Il debito no. Tuo padre non era un santo, dice Scrascia: a Gallipoli c'è qualcuno che sa per chi lavorava."
 }

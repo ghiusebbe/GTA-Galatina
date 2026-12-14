@@ -22,9 +22,10 @@ Con lo schema di Pixar (regola 4):
 
 > C'era una volta **Uccio**, tornato a Galatina dopo dieci anni di call center a Torino. Ogni giorno
 > **il paese pagava Scrascia e diceva «ventu»**. Un giorno **gli bruciano gli ulivi del nonno e scopre che
-> lo zio deve trentamila euro**. Per questo **va a lavorare per Scrascia, e firma una carta**. Per questo
-> **diventa uno di quelli scritti nel libro**. Finché **non porta il libro a chi di dovere, con dentro
-> anche la sua pagina**.
+> lo zio deve trentamila euro**. Per questo **va a lavorare per Scrascia, firma una carta e riscuote da
+> un amico, e quasi gli piace**. Per questo **finisce scritto nel libro nero, e quando cambia parte gli
+> bruciano il forno dello zio**. Finché **non porta il libro a chi di dovere, con dentro anche la sua
+> pagina, e quella di suo padre con scritto «no»**.
 
 Il padre disse no e partì. Mesciu Ninu disse sì e restò. Lo zio pagò e stette zitto. La domanda della
 storia è se si può **dire no e restare**. Ogni missione principale deve spostare Uccio rispetto a
@@ -78,12 +79,25 @@ in mezza riga.
 > La fuga di Lu Scarpone arrivava per caso proprio quando serviva: ora scappa **perché** Scrascia gli dà
 > la colpa dello sbarco.
 
+### 0. Prima le fondamenta, poi le giunture
+Le prove da 1 a 9 trovano difetti piccoli, e ritoccare dà l'idea di aver finito. Prima chiediti se la
+storia mantiene quello che promette nella riga qui sopra (errore fatto a dic 2026: tre passate di
+ritocchi su una trama in cui Uccio non diventava mai «uno di loro»). Cinque domande:
+
+- Il protagonista **fa davvero** la cosa brutta che la storia dice che fa, sapendolo? E gli piace, almeno un po'?
+- Chi **decide** in ogni capitolo? Se è sempre un altro, il protagonista è un fattorino.
+- Il cattivo gli **toglie** qualcosa che non torna, a metà?
+- L'oggetto che tutti cercano alla fine **si vede** nel primo terzo?
+- Una vittoria a un terzo della storia **cambia qualcosa**, o deve rivelarsi vuota?
+
 ### 3. La scelta che costa
 In ogni capitolo Uccio deve **scegliere** una cosa e **pagarla**. Un protagonista che esegue ordini non
 piace a nessuno. Se in una missione decide tutto un altro (Ninetta, Ninu, lo zio), cerca il punto in cui
 Uccio può dire sì o no.
 
-> Capitolo 2: firma da testimone per millecinquecento euro (paga nel capitolo 3, davanti a Don Totò).
+> Capitolo 2: firma da testimone per millecinquecento euro (paga nel capitolo 3, davanti a Don Totò);
+> riscuote da Gino sapendo cosa fa (paga subito: Gino non lo guarda).
+> Capitolo 3: è lui a voler rubare gli atti. Paga con il forno dello zio.
 > Capitolo 5: vuole strappare tre pagine; lo zio gli dice di portare il libro intero.
 
 ### 4. Il contrario di quello che sa fare

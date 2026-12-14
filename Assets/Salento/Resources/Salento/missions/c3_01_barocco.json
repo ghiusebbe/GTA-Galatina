@@ -12,7 +12,7 @@
   "requires": [
     "c2_04_la_ronda"
   ],
-  "summary": "Nello studio dell'Avv. Carrozzo, a Lecce, ci sono gli atti con cui Scrascia compra gli uliveti secchi. Uccio ci è già stato, con una busta. Rubali e scappa per i vicoli del barocco: tra le firme ce n'è una che conosce.",
+  "summary": "Dopo la raffica sotto casa, Uccio vuole sapere cosa ha firmato nello studio dell'Avv. Carrozzo, a Lecce. Lì dentro ci sono gli atti con cui Scrascia compra gli uliveti secchi. Rubali e scappa per i vicoli del barocco.",
   "steps": [
     {
       "type": "setHour",
@@ -38,25 +38,25 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Ninetta",
-          "text": "Lo studio di Carrozzo è lì sopra. Avvocato, consulente, mediatore. E cugino di un sottosegretario, dice lui. Il sottosegretario dice di no."
+          "speaker": "Uccio",
+          "text": "Lo studio è lì sopra. Gli ho portato una busta, e ho firmato da testimone per un uliveto a Copertino."
         },
         {
           "speaker": "Ninetta",
-          "text": "Compra uliveti secchi a mille euro l'ettaro. Li rivende a Scrascia a duecentomila."
+          "text": "E me lo dici adesso?"
         },
         {
           "speaker": "Uccio",
-          "text": "Lo conosco. Gli ho portato una busta."
+          "text": "Te lo dico adesso che hanno sparato sotto casa di mia nonna. Voglio sapere cosa ho firmato.",
+          "nota": "Serio. L'ha deciso lui"
         },
         {
           "speaker": "Ninetta",
-          "text": "Che busta?"
+          "text": "Carrozzo. Avvocato, consulente, mediatore. E cugino di un sottosegretario, dice lui. Il sottosegretario dice di no."
         },
         {
-          "speaker": "Uccio",
-          "text": "Una busta.",
-          "nota": "Taglia corto"
+          "speaker": "Ninetta",
+          "text": "Compra uliveti secchi a mille euro l'ettaro e li rivende a Scrascia a duecentomila. Gli atti stanno lì dentro."
         },
         {
           "speaker": "Ninetta",
