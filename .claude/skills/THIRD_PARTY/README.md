@@ -23,5 +23,6 @@ Licenza e nota di attribuzione: `LICENSE-awesome-gamedev-agent-skills`, `NOTICE-
 ## Solo consultate
 
 Alcune regole delle skill `salento-*` vengono dalla lettura di queste, riscritte per il progetto e senza copiarne il testo:
-`unity-csharp-scripting`, `dialogue-systems`, `level-design`, `fps-shooter`, `input-systems` (stesso catalogo Apache-2.0),
+`unity-csharp-scripting`, `dialogue-systems`, `level-design`, `fps-shooter`, `input-systems`, `create-game-assets`
+(stesso catalogo Apache-2.0),
 `blender-scripting` e `blender-animation` di <https://github.com/terminalskills/skills> (Apache-2.0).
