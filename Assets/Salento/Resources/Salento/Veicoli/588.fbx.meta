@@ -3,7 +3,37 @@ guid: b5474b6487ee4c3ebfa0e4c42bda821d
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 588_cerchione_6
+    second: {fileID: 2800000, guid: fc8e8e3d5f5613443a77a882b6673dba, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 588_fanale_1
+    second: {fileID: 2800000, guid: b43dd99e51ac4e74686139acfb065906, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 588_gomma_7
+    second: {fileID: 2800000, guid: 2118e410288effe4e97fd9abee9d5984, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 588_plastica_sotto_5
+    second: {fileID: 2800000, guid: b455e120961d25641b40eb35552c89bf, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: livrea_588
+    second: {fileID: 2800000, guid: 27acb1cb9d37e0f4491ce4b933a985b4, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: scritte_bianco_auto
+    second: {fileID: 2800000, guid: 1a25bb629514f4f4fb062dc28d0a5c3d, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0
