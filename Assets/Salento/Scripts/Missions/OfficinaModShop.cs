@@ -398,7 +398,9 @@ namespace Salento.Missions
                     m_car.Paint(color);
                     m_save.carPaintIdx = m_sel;
                     m_save.Store();
-                    Bought(mine ? $"Tinta {name} ridata." : $"Riverniciata in {name}! Sembra uscita dalla fabbrica.");
+                    bool persi = !mine && Salento.Core.WantedSystem.Riverniciata();
+                    Bought(mine ? $"Tinta {name} ridata." : persi ? $"Riverniciata in {name}: i Carabinieri non ti riconoscono più."
+                                : $"Riverniciata in {name}! Sembra uscita dalla fabbrica.");
                     break;
                 }
                 case Kind.Wheels:

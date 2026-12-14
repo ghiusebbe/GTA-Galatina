@@ -43,6 +43,7 @@ namespace Salento.Core
             public PedAI officer;
             public CarabinieriLightbar lightbar;
             public bool dismounted;
+            public bool blocco;   // posto di blocco: resta di traverso sulla strada finché il giocatore non arriva
             public float stuckSince = -1f;
         }
 
@@ -52,6 +53,26 @@ namespace Salento.Core
         float m_lastCrimeTime;
         float m_lastSeenTime;
         Vector3 m_lastKnownPos;   // dove i Carabinieri sanno che sei (reato o ultimo avvistamento)
+        Car m_vistoIn;            // il mezzo su cui ti hanno visto l'ultima volta (null = a piedi)
+        float m_nextBloccoAt;
+
+        /// <summary>Sei su un mezzo diverso da quello che cercano (cambiato fuori vista): ti riconoscono solo da vicino.</summary>
+        public bool Camuffato
+        {
+            get
+            {
+                var c = Ped.Instance != null ? Ped.Instance.CurrentVehicle : null;
+                return c != null && c != m_vistoIn && c.Model != PatrolCarModel;
+            }
+        }
+
+        /// <summary>Auto riverniciata in officina: se nessuno ti sta guardando, i Carabinieri ti perdono.</summary>
+        public static bool Riverniciata()
+        {
+            if (Instance == null || Instance.Stars == 0 || Time.time - Instance.m_lastSeenTime < 1.5f) return false;
+            ClearWanted();
+            return true;
+        }
         const float FleeDistance = 60f;    // per seminarli bisogna allontanarsi da lì, non basta restare fermi
         const float GiveUpTime = 90f;      // ma se in 90 s nessuno riesce a vederti, si arrendono comunque
         float m_nextSpawnAt;
@@ -87,6 +108,7 @@ namespace Salento.Core
             Instance.m_lastCrimeTime = Time.time;
             Instance.m_lastSeenTime = Time.time;
             Instance.m_lastKnownPos = player.transform.position;
+            Instance.m_vistoIn = player.CurrentVehicle;
             Instance.IsEscaping = false;
         }
 
@@ -171,6 +193,8 @@ namespace Salento.Core
 
             Vector3 pPos = player.transform.position;
             bool playerSpotted = false;
+            bool camuffato = Camuffato;
+            float vista = camuffato ? 22f : 68f;
 
             // Aggiorna pattuglie esistenti
             for (int i = m_patrols.Count - 1; i >= 0; i--)
@@ -199,13 +223,18 @@ namespace Salento.Core
                 }
 
                 // Linea di vista sul giocatore
-                if (dist < 68f && HasLineOfSight(unitPos + Vector3.up * 1.5f, pPos + Vector3.up * 1.2f, player.transform, u.car))
+                if (dist < vista && HasLineOfSight(unitPos + Vector3.up * 1.5f, pPos + Vector3.up * 1.2f, player.transform, u.car))
                 {
                     playerSpotted = true;
                 }
 
+                // posto di blocco: l'agente aspetta accanto alla Gazzella e si muove solo quando gli arrivi addosso
+                if (u.blocco)
+                {
+                    if (dist < 45f) { u.blocco = false; u.officer.StartChasing(player); }
+                }
                 // Agente a piedi senza ordini (gli hanno rubato la Gazzella, o è sceso da solo): insegue il giocatore
-                if (!u.dismounted && !u.officer.MyPed.IsInVehicle)
+                else if (!u.dismounted && !u.officer.MyPed.IsInVehicle)
                 {
                     u.dismounted = true;
                     if (u.ai != null) Destroy(u.ai);
@@ -239,7 +268,7 @@ namespace Salento.Core
                     }
                 }
                 // Se il giocatore scappa lontano in auto, l'agente a piedi rimonta se ha ancora la Gazzella vicina
-                else if (u.dismounted && !carGone && u.car.Driver == null && dist > 38f)
+                else if (u.dismounted && !u.blocco && !carGone && u.car.Driver == null && dist > 38f)
                 {
                     if (Vector3.Distance(u.officer.transform.position, u.car.transform.position) < 16f)
                     {
@@ -258,16 +287,17 @@ namespace Salento.Core
             {
                 m_lastSeenTime = Time.time;
                 m_lastKnownPos = pPos;
+                m_vistoIn = player.CurrentVehicle;
                 IsEscaping = false;
             }
             else
             {
-                float hideDuration = 16f + Stars * 4f;
+                float hideDuration = (16f + Stars * 4f) * (camuffato ? 0.5f : 1f);
                 float unseen = Time.time - m_lastSeenTime;
                 // in fuga solo se nessuno ti vede E ti sei allontanato da dove ti cercano: chi resta sul posto
                 // continua a ricevere pattuglie (prima bastavano 4 s senza volanti arrivate per fermarle tutte)
                 Vector3 fled = pPos - m_lastKnownPos; fled.y = 0f;
-                IsEscaping = unseen > 4f && (fled.sqrMagnitude > FleeDistance * FleeDistance || unseen > GiveUpTime);
+                IsEscaping = unseen > 4f && (camuffato || fled.sqrMagnitude > FleeDistance * FleeDistance || unseen > GiveUpTime);
                 if (IsEscaping && unseen >= hideDuration)
                 {
                     // Fuga riuscita! Scende di una stella alla volta (o azzera se lontano)
@@ -292,6 +322,41 @@ namespace Salento.Core
                 else
                     m_nextSpawnAt = Time.time + 2f;
             }
+
+            // da 3 stelle: un posto di blocco sulla strada davanti a chi scappa in auto (uno alla volta)
+            if (Stars >= 3 && !IsEscaping && player.IsInVehicle && Time.time >= m_nextBloccoAt
+                && player.CurrentVehicle.RigidBody != null && player.CurrentVehicle.RigidBody.linearVelocity.magnitude > 10f
+                && !m_patrols.Exists(u => u.blocco))
+                m_nextBloccoAt = Time.time + (TrySpawnBlocco(player) ? 30f : 3f);
+        }
+
+        bool TrySpawnBlocco(Ped player)
+        {
+            var net = TrafficManager.Network;
+            var world = SalentoWorld.Instance;
+            if (net == null || world == null) return false;
+            Vector3 v = player.CurrentVehicle.RigidBody.linearVelocity; v.y = 0f; v.Normalize();
+            int id = net.RandomNodeAround(player.transform.position + v * 190f, 0f, 45f, m_rng);
+            if (id < 0) return false;
+            var node = net.nodes[id];
+            Vector3 dir = net.nodes[node.edges[0].to].pos - node.pos; dir.y = 0f;
+            if (dir.sqrMagnitude < 4f) return false;
+            dir.Normalize();
+            Vector3 pos = Rilievo.A(node.pos);
+            var rot = Quaternion.LookRotation(Vector3.Cross(Vector3.up, dir));   // di traverso
+            if (!world.IsOnLand(pos) || !TrafficManager.FitsAt(PatrolCarModel, pos, rot)) return false;
+
+            var car = Car.Create(PatrolCarModel, pos, rot);
+            Vector3 lato = Vector3.Dot(dir, v) > 0f ? -dir : dir;   // l'agente sta dal lato da cui arrivi
+            var officer = PedAI.Spawn(OfficerModel, Rilievo.A(node.pos + lato * 3f), Quaternion.LookRotation(lato));
+            officer.gameObject.AddComponent<PatrolOfficerTag>();
+            officer.MyPed.Weapon = WeaponForStars(Stars);
+            officer.MyPed.MaxHealth = 90f + Stars * 15f;
+            officer.MyPed.Health = officer.MyPed.MaxHealth;
+            var lightbar = car.gameObject.AddComponent<CarabinieriLightbar>();
+            lightbar.Attach();
+            m_patrols.Add(new PatrolUnit { car = car, officer = officer, lightbar = lightbar, dismounted = true, blocco = true });
+            return true;
         }
 
         bool TrySpawnPatrol(Ped player)
@@ -430,7 +495,10 @@ namespace Salento.Core
             GUI.Label(r, s, m_starStyle);
 
             string tag = IsEscaping ? "<color=#8CC8FF>IN FUGA DAI CARABINIERI...</color>" : "<color=#FF7777>CARABINIERI ALL'INSEGUIMENTO</color>";
-            var rl = new Rect(W - 280, 134, 260, 20);
+            // come seminarli, detto chiaro
+            tag += Camuffato ? "\n<color=#8CC8FF>Auto cambiata: ti riconoscono solo da vicino</color>"
+                             : "\n<color=#dddddd>Sparisci dalla vista, cambia auto\no rivernicia in officina</color>";
+            var rl = new Rect(W - 320, 134, 300, 60);
             m_labelStyle.normal.textColor = new Color(0, 0, 0, 0.8f);
             GUI.Label(new Rect(rl.x + 1, rl.y + 1, rl.width, rl.height), tag, m_labelStyle);
             m_labelStyle.normal.textColor = Color.white;
