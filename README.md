@@ -7,6 +7,10 @@ nato sul motore open source [SanAndreasUnity](https://github.com/in0finite/SanAn
 
 *La mappa come si vede in gioco (Tab): vie, piazze, parchi ed edifici veri di 23 paesi, statali e provinciali. Ingrandimento della zona di Galatina, Soleto e Cutrofiano: [mappa_centro.png](Docs/Salento/mappa_centro.png). Schema con i luoghi delle missioni: [mappa_anteprima.png](Docs/Salento/mappa_anteprima.png).*
 
+![Il rilievo del Salento usato nel gioco](Docs/Salento/rilievo_anteprima.png)
+
+*Il rilievo: quote vere del terreno dal modello Copernicus, con le serre a sud (fino a ~190 m) e le scogliere tra Otranto e Leuca. Lo genera `Tools/genera_rilievo.py`.*
+
 | | | |
 |---|---|---|
 | ![L'officina vista dalla strada](Docs/Salento/foto_officina_fuori.jpg) | ![La serranda si alza quando arrivi in auto](Docs/Salento/foto_officina_serranda.jpg) | ![L'interno dell'officina col menu delle modifiche](Docs/Salento/foto_officina_interno.jpg) |
