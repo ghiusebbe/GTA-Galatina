@@ -524,24 +524,24 @@
   "sezione": "Interfaccia",
   "nome": "Schermata di caricamento 1",
   "formato": "16:9",
-  "misura": "--cartellone",
-  "prompt": "Formato 16:9, orizzontale.\nUn'Apetta carica di cassette di olive che corre su una strada di campagna tra ulivi secolari e muretti a secco al tramonto.\nIllustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Nessun marchio reale, nessuna persona famosa. Niente scritte."
+  "misura": "jpg 1280x720 in Resources/Salento/Hud/caricamento_1.jpg",
+  "prompt": "Formato 16:9, orizzontale.\nUn'Apetta carica di cassette di olive che corre su una strada di campagna tra ulivi secolari e muretti a secco al tramonto.\nIllustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Il centro dell'immagine resta più calmo e meno dettagliato, perché sopra ci va il logo del gioco; i soggetti stanno ai lati e in basso. Nessun marchio reale, nessuna persona famosa. Niente scritte."
  },
  {
   "codice": "H23",
   "sezione": "Interfaccia",
   "nome": "Schermata di caricamento 2",
   "formato": "16:9",
-  "misura": "--cartellone",
-  "prompt": "Formato 16:9, orizzontale.\nUna piazza barocca di Galatina di notte durante la festa, con le luminarie accese e la banda sulla cassa armonica.\nIllustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Nessun marchio reale, nessuna persona famosa. Niente scritte."
+  "misura": "jpg 1280x720 in Resources/Salento/Hud/caricamento_2.jpg",
+  "prompt": "Formato 16:9, orizzontale.\nUna piazza barocca di Galatina di notte durante la festa, con le luminarie accese e la banda sulla cassa armonica.\nIllustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Il centro dell'immagine resta più calmo e meno dettagliato, perché sopra ci va il logo del gioco; i soggetti stanno ai lati e in basso. Nessun marchio reale, nessuna persona famosa. Niente scritte."
  },
  {
   "codice": "H24",
   "sezione": "Interfaccia",
   "nome": "Schermata di caricamento 3",
   "formato": "16:9",
-  "misura": "--cartellone",
-  "prompt": "Formato 16:9, orizzontale.\nUna Fiet Pandora rossa parcheggiata davanti a una pajara di pietra, con il mare di Porto Selvaggio sullo sfondo.\nIllustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Nessun marchio reale, nessuna persona famosa. Niente scritte."
+  "misura": "jpg 1280x720 in Resources/Salento/Hud/caricamento_3.jpg",
+  "prompt": "Formato 16:9, orizzontale.\nUna Fiet Pandora rossa parcheggiata davanti a una pajara di pietra, con il mare di Porto Selvaggio sullo sfondo.\nIllustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Il centro dell'immagine resta più calmo e meno dettagliato, perché sopra ci va il logo del gioco; i soggetti stanno ai lati e in basso. Nessun marchio reale, nessuna persona famosa. Niente scritte."
  },
  {
   "codice": "I1",

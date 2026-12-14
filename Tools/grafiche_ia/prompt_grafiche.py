@@ -27,7 +27,8 @@ CODA_HUD = ("Grafica per l'interfaccia di un videogioco open world anni 2000: fo
             "spesso, colori caldi del Salento, leggibile anche molto piccola. Vista di fronte, piatta, niente persone. "
             "Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno.")
 CODA_SCENA = ("Illustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. "
-              "Nessun marchio reale, nessuna persona famosa. Niente scritte.")
+              "Il centro dell'immagine resta più calmo e meno dettagliato, perché sopra ci va il logo del gioco; "
+              "i soggetti stanno ai lati e in basso. Nessun marchio reale, nessuna persona famosa. Niente scritte.")
 
 NO_VERO = " Non deve somigliare al logo vero della marca a cui si ispira."
 
@@ -120,7 +121,7 @@ def sezione_h():
         "Una Fiet Pandora rossa parcheggiata davanti a una pajara di pietra, con il mare di Porto Selvaggio sullo sfondo.",
     ]
     for i, s in enumerate(scene, 1):
-        add(f"Schermata di caricamento {i}", "16:9", "--cartellone", s, CODA_SCENA)
+        add(f"Schermata di caricamento {i}", "16:9", f"jpg 1280x720 in Resources/Salento/Hud/caricamento_{i}.jpg", s, CODA_SCENA)
     return h
 
 

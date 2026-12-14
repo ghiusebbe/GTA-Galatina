@@ -665,32 +665,32 @@ Grafica per l'interfaccia di un videogioco open world anni 2000: forme semplici 
 
 ### H22 · Schermata di caricamento 1
 
-Misura: `--cartellone`
+Misura: `jpg 1280x720 in Resources/Salento/Hud/caricamento_1.jpg`
 
 ```
 Formato 16:9, orizzontale.
 Un'Apetta carica di cassette di olive che corre su una strada di campagna tra ulivi secolari e muretti a secco al tramonto.
-Illustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Nessun marchio reale, nessuna persona famosa. Niente scritte.
+Illustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Il centro dell'immagine resta più calmo e meno dettagliato, perché sopra ci va il logo del gioco; i soggetti stanno ai lati e in basso. Nessun marchio reale, nessuna persona famosa. Niente scritte.
 ```
 
 ### H23 · Schermata di caricamento 2
 
-Misura: `--cartellone`
+Misura: `jpg 1280x720 in Resources/Salento/Hud/caricamento_2.jpg`
 
 ```
 Formato 16:9, orizzontale.
 Una piazza barocca di Galatina di notte durante la festa, con le luminarie accese e la banda sulla cassa armonica.
-Illustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Nessun marchio reale, nessuna persona famosa. Niente scritte.
+Illustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Il centro dell'immagine resta più calmo e meno dettagliato, perché sopra ci va il logo del gioco; i soggetti stanno ai lati e in basso. Nessun marchio reale, nessuna persona famosa. Niente scritte.
 ```
 
 ### H24 · Schermata di caricamento 3
 
-Misura: `--cartellone`
+Misura: `jpg 1280x720 in Resources/Salento/Hud/caricamento_3.jpg`
 
 ```
 Formato 16:9, orizzontale.
 Una Fiet Pandora rossa parcheggiata davanti a una pajara di pietra, con il mare di Porto Selvaggio sullo sfondo.
-Illustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Nessun marchio reale, nessuna persona famosa. Niente scritte.
+Illustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Il centro dell'immagine resta più calmo e meno dettagliato, perché sopra ci va il logo del gioco; i soggetti stanno ai lati e in basso. Nessun marchio reale, nessuna persona famosa. Niente scritte.
 ```
 
 ## I · Insegne di Galatina
