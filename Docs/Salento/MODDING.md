@@ -9,6 +9,7 @@ Ogni contributo deve usare **solo asset liberi**:
 - **Personaggi**: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (**MIT**) oppure [MPFB / MakeHuman](https://www.makehumancommunity.org/) (**CC0**).
 - **Animazioni**: [Quaternius Universal Animation Library](https://quaternius.com/) (**CC0**).
 - **Veicoli, monumenti, texture, arredi**: modelli nostri (Blender Python) o pack **CC0** (Poly Haven, ambientCG, Kenney, Quaternius).
+- **Veicoli da Sketchfab**: ammessi anche con licenza **CC-BY 4.0**, solo se l'autore va nei crediti (`README.md` e `Modelli/veicoli_esterni/LEGGIMI.md`). Si aggiungono in `Modelli/veicoli_esterni.json`.
 - **Dati geografici**: OpenStreetMap (**ODbL**, citare i contributori).
 
 Non è ammesso alcun file estratto da giochi commerciali o con licenza non compatibile.
