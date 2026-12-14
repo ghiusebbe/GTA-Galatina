@@ -150,6 +150,6 @@
     }
   ],
   "reward": 220,
-  "outro": "Compare Peppe offre il giro! Puoi tornare nelle Sale Slot quando vuoi (tasto E) per giocare ai virtualini e alle slot.",
+  "outro": "Compare Peppe offre il giro! Puoi tornare nelle Sale Slot quando vuoi (premi {E}) per giocare ai virtualini e alle slot.",
   "repeatable": true
 }

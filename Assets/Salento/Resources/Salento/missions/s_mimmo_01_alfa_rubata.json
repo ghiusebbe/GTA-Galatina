@@ -153,5 +153,5 @@
     }
   ],
   "reward": 550,
-  "outro": "L'Alfa Remo è tornata da Don Mimmo. Ora puoi potenziare e verniciare i veicoli in Officina (premi E)!"
+  "outro": "L'Alfa Remo è tornata da Don Mimmo. Ora puoi potenziare e verniciare i veicoli in Officina (premi {E})!"
 }

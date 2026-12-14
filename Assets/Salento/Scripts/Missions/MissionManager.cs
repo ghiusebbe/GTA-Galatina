@@ -278,7 +278,7 @@ namespace Salento.Missions
             Save.Complete(mission.id, mission.reward);
             SalentoAudio.PlayUi("ui_ok");
             WantedSystem.ClearWanted();
-            string outro = mission.outro;
+            string outro = Comandi.Testo(mission.outro);
             int reward = mission.reward;
             Cleanup(clearDialogue: false);
             onBigMessage("MISSIONE COMPIUTA", reward > 0 ? $"+ € {reward:N0}" : "");

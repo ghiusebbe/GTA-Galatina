@@ -33,6 +33,8 @@ python3 Tools/preview_map.py          # rigenera Docs/Salento/mappa_anteprima.pn
 - `repeatable`: `true` per le missioni che si possono rifare (consegne, gare): tornano disponibili dopo ogni completamento.
 - `requires`: missioni da completare prima. Una missione è disponibile quando tutte quelle richieste sono completate:
   sulla mappa compare una colonna gialla, e premendo **Y** dentro il cerchio si inizia.
+- Tasti nei testi: scrivili fra graffe, `"premi {E}"`. Nell'`outro` e nel testo dell'obiettivo il gioco mette il nome giusto
+  per tastiera o pad in uso ("E" oppure "Croce su"). Mai "premi E" scritto a mano: col pad sarebbe sbagliato.
 
 ## Tipi di passo
 

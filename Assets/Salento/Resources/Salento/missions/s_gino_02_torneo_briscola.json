@@ -168,5 +168,5 @@
     }
   ],
   "reward": 500,
-  "outro": "Torneo di Briscola salvo! Puoi sfidare Gino a carte al Bar Sport quando vuoi (premi E)."
+  "outro": "Torneo di Briscola salvo! Puoi sfidare Gino a carte al Bar Sport quando vuoi (premi {E})."
 }

@@ -117,6 +117,18 @@ namespace Salento.Core
 
         /// <summary>Come si chiama il comando sul dispositivo in uso: "F" sulla tastiera, "Y" o "Triangolo" sul pad.
         /// Per muoversi si chiede W, per sparare e mirare Mouse0 e Mouse1.</summary>
+        /// <summary>
+        /// Testo per il giocatore con i tasti scritti fra graffe ("premi {E}"): ogni {Tasto} diventa il nome giusto per
+        /// tastiera o pad in uso (E, oppure "Croce su"). Le graffe con un nome che non è un tasto restano come sono.
+        /// Così le missioni JSON non dicono "premi E" a chi gioca col pad.
+        /// </summary>
+        public static string Testo(string testo)
+        {
+            if (string.IsNullOrEmpty(testo) || testo.IndexOf('{') < 0) return testo;
+            return System.Text.RegularExpressions.Regex.Replace(testo, @"\{([A-Za-z0-9]+)\}", m =>
+                System.Enum.TryParse(m.Groups[1].Value, out KeyCode k) ? Nome(k) : m.Value);
+        }
+
         public static string Nome(KeyCode tasto)
         {
             if (!UsaPad)

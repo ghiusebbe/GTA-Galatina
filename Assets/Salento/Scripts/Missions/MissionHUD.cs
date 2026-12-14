@@ -389,7 +389,7 @@ namespace Salento.Missions
             // Obiettivo missione (in alto al centro)
             if (!string.IsNullOrEmpty(mm.CurrentObjective))
             {
-                string txt = mm.CurrentObjective;
+                string txt = Comandi.Testo(mm.CurrentObjective);   // "premi {E}" col nome del tasto o del pulsante
                 if (mm.CurrentTarget.HasValue && me != null && Camera.main != null)
                 {
                     Vector3 to = mm.CurrentTarget.Value - me.transform.position;
