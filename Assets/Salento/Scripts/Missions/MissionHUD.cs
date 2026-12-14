@@ -99,7 +99,7 @@ namespace Salento.Missions
         {
             TryHook();
             var ped = Ped.Instance;
-            bool actOpen = SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen;
+            bool actOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto;
             bool mapOpen = SalentoMinimap.Instance != null && SalentoMinimap.Instance.IsBigMapOpen;
 
             if (ped != null && ped.IsDead) m_journal = false;
