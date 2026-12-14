@@ -15,7 +15,8 @@ e dove tornano. Quello che segue dà per letto quel documento.
 
 1. **Leggi la scena intera, non la battuta.** Chi vuole cosa da chi? Se un personaggio non vuole niente, la
    sua battuta è la prima candidata al taglio.
-2. **Trova cosa non suona** prima di riscrivere (elenco qui sotto). Spesso basta togliere mezza battuta.
+2. **Lancia `python3 Tools/controlla_dialoghi.py`** (o con un prefisso: `… c2_`) per avere i candidati, poi
+   **trova cosa non suona** prima di riscrivere (elenco qui sotto). Spesso basta togliere mezza battuta.
    Una battuta che funziona non si tocca.
 3. **Taglia, non sostituire.** Se togli una morale, non scriverne un'altra al suo posto. Se togli una gag,
    la scena può finire sulla battuta prima.
@@ -100,6 +101,36 @@ Non è un difetto di battuta ma si vede nelle battute: qualcuno sa una cosa senz
 oggetto è lì per caso. Chiediti «e questo come lo sa?» e fallo dire in mezza riga («E tu come lo sai?»).
 Se la risposta non c'è, il problema è di trama: passa alla skill **salento-missioni**.
 
+## Il controllo automatico
+
+`Tools/controlla_dialoghi.py` non trova errori, trova **battute da rileggere**: frammenti in fila [3], code a
+effetto ripetute nella stessa scena [4], eco [6], lo stesso attacco in più missioni [7], battute oltre le
+26 parole, scene oltre le 12 battute, dialetto senza campo `it`. I numeri sono quelli dei difetti qui sopra.
+
+- Una parte degli avvisi va bene così: un elenco voluto (i nomi del quaderno), la retorica da radio di
+  Ninetta, un'eco che è la battuta («Tenìa ragione.»). Non si lavora per arrivare a zero.
+- Non vede i difetti di senso: chiuse che spiegano [1], aforismi [2], spiegoni [5], slogan [8], svolte
+  comode [9]. Quelli si trovano solo leggendo.
+- Se un avviso torna sempre ed è giusto così, aggiungi la voce a `VOCI_SECCHE` o il nome a `VOCATIVI`
+  nello script, invece di cambiare la battuta.
+
+## La prova per voce
+
+Una domanda sola per personaggio. Se la risposta è no, la battuta è di un altro o di chi scrive.
+
+| Voce | La battuta passa se… |
+|---|---|
+| Uccio | è una battuta sola, su sé stesso o sulla situazione, e non arriva dopo una frase che conta |
+| Zio Cosimo | minimizza, cambia discorso o parla di cibo; non dice mai «ho paura» né una cifra se non costretto |
+| Nonna Tetta | è un ordine di due parole o un ricordo che risponde di traverso |
+| Gino | fa rumore, si risponde da solo, e la frase vera la dice di passaggio |
+| Ninetta | ha fretta e dice un fatto (un nome, un'ora, un numero), non un'idea |
+| Padre Vito | è prudente e asciutto, e non predica |
+| Mesciu Ninu | sta in tre parole, o parla del mare invece che del padre |
+| Scrascia | è gentile; la minaccia è un favore, un saluto o una cosa che sa e tu no |
+| Lu Scarpone, esattori | sono educati finché non perdono la pazienza; poi volgari |
+| Don Totò | parla di terra, carte e anni; non fa gag |
+
 ## Cosa invece è giusto così
 
 La comicità di questo gioco è **volgare e diretta**, sul modello del teatro dialettale leccese (riferimenti
@@ -129,6 +160,7 @@ Parolacce sì, bestemmie e santi mai. Le tradizioni non si prendono in giro.
 ## Prima di dire "fatto"
 
 ```bash
+python3 Tools/controlla_dialoghi.py        # riletti gli avvisi (non devono essere zero)
 python3 Tools/validate_salento.py          # 0 errori
 python3 Tools/controlla_dialetto.py -a     # 0 errori
 python3 Tools/genera_copione.py            # rigenera Docs/Salento/COPIONE_DOPPIAGGIO.md
