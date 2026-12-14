@@ -56,6 +56,7 @@ python3 Tools/preview_map.py          # rigenera Docs/Salento/mappa_anteprima.pn
 | `message` | `text, seconds` | Scritta grande al centro. |
 | `bet` | `text, minStake` | Apre la Sala Slot & Virtualini (`SalentoActivities`) e attende che il giocatore completi una giocata. |
 | `heal` | `amount` | Ripristina `amount` punti vita al giocatore (`0` = cura completa). |
+| `playAs` | `model, poi, offset, heading, text` | Da qui si gioca con un altro personaggio (`7` = Gino, `0` = Uccio): stesso corpo, altro aspetto. Con `poi` il giocatore riparte da lì; `text` è la scritta grande. Nelle battute il giocatore si chiama col suo nome (`Gino`), e `Uccio` diventa un personaggio normale: va creato con `spawnPeds` (model 0) e messo nel `cast`. Se la missione riesce il cambio resta nel salvataggio (`playerModel`); se fallisce torna chi era. |
 | `attack` | `tag` | I personaggi col tag (anche quelli appena usati in una scena) attaccano il giocatore. |
 
 ## Scene animate (come nei GTA)

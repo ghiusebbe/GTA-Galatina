@@ -126,7 +126,7 @@ Battute corte (3–12 parole), monologhi lunghi solo per il cattivo nel finale.
 | Il forno da trentamila euro | Zio Cosimo, Scrascia | c2_00 (il debito) → c3_03 (brucia: «lu debitu nu bruscia mai») → c6_03 (forno nuovo, a rate, in banca) |
 | Il no del padre | Don Mimmo, Mesciu Ninu, Maresciallo | c2_00b («nu trasìa cu la manu stesa») → c4_01 → c5_01b (pagina trentuno) → c6_01 |
 | I morti sotto la cava («su' partuti pe' la Germania») | Uccio, Scrascia, Maresciallo, Radio Grecìa | c2_01 (i primi tre) → c2_03 (la cava) → c3_03 (Scrascia li fa sparire) → radio → c6_01 (Uccio dice dove stanno) → c6_02 («tre ure pe' quiddhri de la cava») |
-| La firma | Carrozzo, Don Totò, Nonna Tetta | c2_00 («na formalità») → c3_01 → c3_02 → c6_01 → c6_03 (l'obbligo di firma) |
+| La firma | Carrozzo, Don Totò, Nonna Tetta | c2_00 («na formalità») → c3_01 → c3_02 → c6_01 → c6_03 (la firma del giudice: arresti a casa della nonna) |
 | «Logistica» invece di contrabbando (l'unica battuta di Ninu) | Mesciu Ninu, Uccio | c4_01 |
 
 Le chiacchiere si mettono soprattutto **in macchina** (dialogo subito dopo `enterVehicle`) e nelle **telefonate**

@@ -43,9 +43,10 @@ silenzio di sempre, e stavolta protegge Uccio. Al faro è lui a dire al Marescia
 Zio e nipote vanno insieme in Procura, con una teglia di pasticciotti.
 
 Il 29 giugno le luminarie le montano i ragazzi del paese e non le paga nessuno. Ma la mattina dopo il figlio di Scrascia
-presenta la lista per le elezioni. Uccio ha l'obbligo di firma ogni lunedì in caserma, e pianta dieci ulivi che daranno frutto
-fra vent'anni. Suo padre disse no e partì;
-lui lo dice e resta.
+presenta la lista per le elezioni, e il Maresciallo porta a Uccio l'ordinanza: arresti domiciliari a casa della nonna, in attesa
+del processo per i morti della cava. Da lì in poi **si gioca con Gino**: è lui che fa il giro del paese, dice no a Scrascia junior
+e porta a Uccio le notizie. I dieci ulivi li pianta lo zio: daranno frutto fra vent'anni, e a Uccio ne danno otto. Suo padre
+disse no e partì; lui lo dice e resta, anche perché non può uscire.
 
 ## Il tema
 
@@ -132,7 +133,7 @@ Gli `id` dei file sono rimasti quelli di prima (salvataggi, radio e secondarie c
 | 5 | **La litoranea** — *La strata de lu mare* | Otranto → Castro → Tricase → Leuca | Uccio vuole strappare tre pagine; lo zio: «strappi le pagine degli amici tuoi, come fa lui. Dillo, e resta». Il libro arriva intero alla commissaria, al buffet della legalità. A Castro un furgone di traverso: il primo posto di blocco si apre a colpi. |
 | **6** | **De finibus terrae** — *La fine de la terra* | Santa Maria di Leuca | Al faro, con Mesciu Ninu. Scrascia: «mi volevano bene». «Ti dovevano.» Uccio gli riporta l'insulina: «Niente. Non scriverlo». Poi va in Procura con lo zio. |
 | 6 | **Il 29 di giugno** — *Lu vintinove de giugnu* | Galatina | La festa con le luminarie montate dai ragazzi del paese. Don Totò, tornato vivo, chiude il conto: quando gli ridanno la terra, Uccio va a zappare, gratis. |
-| 6 | **Il giorno dopo** — *Lu giurnu doppu* | Galatina | Il figlio di Scrascia si candida. Uccio ha l'obbligo di firma («na firma t'à nguaiatu, e na firma te tene quai»), lo zio un forno nuovo a rate; Uccio pianta dieci ulivi e resta. |
+| 6 | **Il giorno dopo** — *Lu giurnu doppu* | Galatina | Il Maresciallo notifica a Uccio gli arresti a casa della nonna («na firma t'à nguaiatu, e na firma te tene quai»). Da qui si gioca con Gino: giro in Vespetta, il no a Scrascia junior, il forno nuovo dello zio, i dieci ulivi. Ultima battuta della nonna, stavolta a Gino. |
 
 ## Tono e regole di scrittura
 

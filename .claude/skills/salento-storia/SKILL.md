@@ -145,7 +145,9 @@ ludonarrativa» di C. Hocking).
   (c2_01: «un mese fa vendevo contratti della luce»); Scrascia i suoi morti non li denuncia, li fa
   sparire sotto la cava e alle madri dice «Germania», e così tiene Uccio in pugno (c3_03); al faro è
   Uccio a dire al Maresciallo dove stanno (c6_01). Il silenzio che lo proteggeva è quello di sempre:
-  per uscirne deve parlare contro di sé. Nel finale è indagato, non assolto.
+  per uscirne deve parlare contro di sé. Nel finale non è assolto: il Maresciallo gli notifica gli arresti
+  a casa della nonna in attesa del processo (c6_03), e da lì si gioca con Gino, che gli fa da gambe.
+  Chi ha sparato non torna a girare libero: una missione nuova dopo il finale è di Gino, non di Uccio.
   Sparano sempre prima loro. Le armi non sono mai sue, e alla fine le porta in Procura (c6_01).
   Se aggiungi uno scontro a fuoco prima di c2_04, o un'arma che non sta in questa scala, manca un gradino.
 - I testi degli obiettivi restano «caccia», «ferma», «respingi».

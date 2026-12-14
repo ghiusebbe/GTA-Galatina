@@ -31,6 +31,8 @@ namespace Salento.Missions
         public int bountiesCompleted;
         public int jobBestApe;           // lavori ripetibili (SalentoJobs): livello massimo raggiunto
         public string uccioOutfit = "uccio";
+        /// <summary>Con chi si gioca fuori dalle missioni: 0 = Uccio, 7 = Gino (dopo il finale).</summary>
+        public int playerModel;
         public int equippedWeapon;
         public float savedHour = -1f;
         public List<int> ownedWeapons = new List<int>();

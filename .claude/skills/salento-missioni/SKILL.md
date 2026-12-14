@@ -48,6 +48,19 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 - **Missioni `repeatable`**: la ricompensa si prende a ogni giro. Tienila bassa rispetto alla storia e non darci
   armi o oggetti unici.
 
+## Dopo il finale si gioca con Gino
+
+Nell'ultima missione (c6_03) Uccio finisce agli arresti a casa della nonna, e il passo `playAs` (model 7)
+passa il gioco a Gino: il cambio resta nel salvataggio (`playerModel`) e nel giro libero si è lui.
+
+- Una missione **nuova ambientata dopo il finale** è di Gino: metti `"playAs": 7` in testa alla missione,
+  scrivi le battute del giocatore con speaker `Gino`, e Uccio, se serve, sta a casa della nonna
+  (`spawnPeds` model 0 + voce nel `cast`). Non esce, non telefona.
+- Le missioni **scritte per Uccio** (tutte le altre) non hanno `playAs`: il gioco rimette Uccio per la
+  durata della missione e alla fine torna Gino. Funziona, ma dopo il finale non torna con la storia:
+  le secondarie andrebbero riscritte per Gino o chiuse (`requires`) una per una, chiedendo all'utente.
+- Gino non ha il guardaroba, e le armi sono quelle del salvataggio (le stesse di Uccio).
+
 ## Vicoli ciechi (la missione non deve mai restare appesa)
 
 Il validatore controlla la forma dei dati, non se la missione si può finire. Prima di consegnare, ripercorri i passi

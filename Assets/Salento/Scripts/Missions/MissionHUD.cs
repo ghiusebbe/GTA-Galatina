@@ -546,7 +546,7 @@ namespace Salento.Missions
                 GUILayout.Label($"  • Tamburelli della Taranta: <b><color=#ffd24d>{gotTamb} / {totTamb}</color></b>  (+€ 200 ciascuno, +€ 3.000 tutti)", m_small);
 
                 GUILayout.Space(10);
-                GUILayout.Label("<b>Guardaroba di Uccio</b> <color=#9fd8ff>(cambia vestito subito)</color>", m_small);
+                GUILayout.Label(Looks.PlayerModel == 0 ? "<b>Guardaroba di Uccio</b> <color=#9fd8ff>(cambia vestito subito)</color>" : "<b>Guardaroba di Uccio</b> <color=#9fd8ff>(lo mette quando torni a giocare con lui)</color>", m_small);
                 string curOutfit = string.IsNullOrEmpty(s.uccioOutfit) ? "uccio" : s.uccioOutfit;
                 GUILayout.BeginHorizontal();
                 int col = 0;

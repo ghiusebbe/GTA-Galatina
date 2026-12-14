@@ -96,17 +96,50 @@ namespace Salento.Core
             string res = CharacterCatalog.OutfitResource(outfit);
             if (CharacterCatalog.LoadPrefab(res) == null) return false;
             CurrentUccioOutfit = outfit;
+            if (PlayerModel == 0) RebuildPlayerLook();   // se si gioca con Gino il vestito resta da parte per quando torna Uccio
+            return true;
+        }
+
+        /// <summary>Con chi si gioca: 0 = Uccio, 7 = Gino (dal finale della storia). Vale il "model" di personaggi.json.</summary>
+        public static int PlayerModel { get; set; }
+
+        /// <summary>Il nome con cui le missioni chiamano il giocatore nelle battute ("Uccio", "Gino").</summary>
+        public static string PlayerName
+        {
+            get
+            {
+                if (PlayerModel == 0) return "Uccio";
+                var e = CharacterCatalog.GetCharacter(PlayerModel);
+                return e != null && !string.IsNullOrEmpty(e.nome) ? e.nome.Split(' ')[0] : "Uccio";
+            }
+        }
+
+        /// <summary>Cambia il personaggio con cui si gioca (passo "playAs" delle missioni): stesso corpo, altro aspetto.</summary>
+        public static bool SetPlayerCharacter(int model)
+        {
+            if (model < 0) model = 0;
+            if (model != 0 && CharacterCatalog.GetCharacter(model) == null) return false;
+            if (model == PlayerModel) return true;
+            PlayerModel = model;
+            RebuildPlayerLook();
+            return true;
+        }
+
+        static void RebuildPlayerLook()
+        {
             var ped = Ped.Instance;
-            if (ped == null) return true;
+            if (ped == null) return;
             var old = ped.transform.Find("Aspetto");
             if (old != null)
             {
                 old.name = "Aspetto_Old";
                 SalentoWorld.SafeDestroy(old.gameObject);
             }
-            Person(0, ped.transform);
+            Person(PlayerModel, ped.transform);
             ped.RefreshAnimator();
-            return true;
+            // dentro un'auto chiusa il corpo resta nascosto nell'abitacolo
+            if (ped.IsInVehicle && !ped.CurrentVehicle.ShowsDriver)
+                foreach (var ren in ped.GetComponentsInChildren<Renderer>()) ren.enabled = false;
         }
 
         public static Transform Person(int model, Transform parent, int variantSeed = 0)

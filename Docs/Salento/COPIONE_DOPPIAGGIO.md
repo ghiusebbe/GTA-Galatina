@@ -4,12 +4,12 @@
 
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
-- **Parte 1:** missioni principali (capitoli 1–6, 23 missioni — 615 battute)
+- **Parte 1:** missioni principali (capitoli 1–6, 23 missioni — 627 battute)
 - **Parte 2:** missioni secondarie (313 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **1174 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1186 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -27,14 +27,14 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | Voce | Battute nelle missioni | Zona / Registro | Come recitarla |
 |---|---:|---|---|
-| **Uccio** | 335 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
+| **Uccio** | 334 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
 | **Ninetta** | 103 | Italiano veloce (radio), qualche parola griko | Rapida, pratica, impaziente |
 | **Mesciu Ninu** | 69 | Gallipoli | Poche parole, pause, umorismo asciutto e amaro |
-| **Zio Cosimo** | 67 | Galatina | Caldo, minimizza, svia sul cibo |
+| **Zio Cosimo** | 68 | Galatina | Caldo, minimizza, svia sul cibo |
 | **Ottavio Scrascia** | 51 | Lecce | Cortese, caldo; più è pericoloso più parla piano |
-| **Gino** | 40 | Galatina | Forte, allegro, una frase vera di passaggio |
+| **Gino** | 47 | Galatina | Forte, allegro, una frase vera di passaggio |
+| **Maresciallo Greco** | 33 | Italiano (i carabinieri parlano sempre italiano) | Calmo, stanco, onesto |
 | **Nonna Tetta** | 31 | Galatina | Lenta, ordini brevi, ricordi come risposte |
-| **Maresciallo Greco** | 30 | Italiano (i carabinieri parlano sempre italiano) | Calmo, stanco, onesto |
 | **Lu Scarpone** | 19 | Lecce | Sospettoso, parla poco e guarda molto; vigliacco quando resta solo |
 | **Don Mimmo** | 13 | Galatina | Appassionato di motori, parla dei pezzi come di persone |
 | **Don Totò** | 13 | Copertino (Arneo) | Dignitoso, stanco, amaro |
@@ -50,7 +50,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | **Il corriere** | 2 | Gallipoli / Nardò | Spaccone, sgasa e sfotte |
 | **Radio Grecìa** | 2 | Italiano (speaker) | Tono da notiziario |
 | **Lo sposo** | 1 | Italiano | Disperato, ignorato |
-| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | 100 | Ognuno col dialetto del suo paese | Vedi colonna zona |
+| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | 102 | Ognuno col dialetto del suo paese | Vedi colonna zona |
 
 ---
 
@@ -821,31 +821,43 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 #### `c6_03_nuovo_inizio` — *Il giorno dopo* (*Lu giurnu doppu*)
 
-> La mattina dopo la festa: un giro in Vespetta per Galatina libera. Libera, più o meno: a dicembre si vota.
+> La mattina dopo la festa arriva il Maresciallo: Uccio è agli arresti a casa della nonna, in attesa del processo. Il giro per Galatina lo fa Gino.
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `c6_03_01_nonna_tetta` | Nonna Tetta | Galatina | Uccio, la commissaria se ne vae a dicembre. Poi se vota n'addhra fiata. | Uccio, la commissaria se ne va a dicembre. Poi si vota un'altra volta. | Lenta, ordini brevi, ricordi come risposte |
-| `c6_03_02_nonna_tetta` | Nonna Tetta | Galatina | E tie? Resti o fusci? | E tu? Resti o scappi? | Lenta, ordini brevi, ricordi come risposte |
-| `c6_03_03_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Finu a lu processu nu pozzu partire, nonna. Tegnu l'obbligu de firma: ogni luni, a la caserma. | Fino al processo non posso partire, nonna. Ho l'obbligo di firma: ogni lunedì, in caserma. | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_03_04_nonna_tetta` | Nonna Tetta | Galatina | Na firma t'à nguaiatu, e na firma te tene quai. | Una firma ti ha messo nei guai, e una firma ti tiene qui. | Lenta, ordini brevi, ricordi come risposte |
-| `c6_03_05_nonna_tetta` | Nonna Tetta | Galatina | Mena, pija la Vespetta e fatte nu giru. Quistu è lu paese tou. Nu lu lassare a ci lu ole sulu pe' lu vindere. | Su, prendi la Vespetta e fatti un giro. Questo è il tuo paese. Non lasciarlo a chi lo vuole solo per venderlo. | Lenta, ordini brevi, ricordi come risposte |
-| `c6_03_06_radio_grecia` | Radio Grecìa | Italiano (speaker) | Ultim'ora: depositata la prima lista per le elezioni di Galatina. Capolista: Ottavio Scrascia junior, ventitré anni. | — | Tono da notiziario |
-| `c6_03_07_radio_grecia` | Radio Grecìa | Italiano (speaker) | Programma: «Luci per tutti». Il candidato promette luminarie gratis. Pagano gli altri. | — | Tono da notiziario |
-| `c6_03_08_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ma vaffanculu. Tale e quale a lu sire. | Ma vaffanculo. Tale e quale al padre. | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_03_09_gino` | Gino (al telefono) | Galatina | Uccio! Lu sai? Scrascia junior m'à offertu nu postu de assessore a lu turismu! | Uccio! Lo sai? Scrascia junior mi ha offerto un posto da assessore al turismo! | Al telefono, agitatissimo |
-| `c6_03_10_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E tie? | E tu? | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_03_11_gino` | Gino (al telefono) | Galatina | Aggiu dittu no. | Ho detto no. | Al telefono. Forte, allegro, una frase vera di passaggio |
-| `c6_03_12_gino` | Gino (al telefono) | Galatina | Mena, Uccio! Aggiu dittu no! Ce cazzu m'ài cumbinatu? Me sta faci diventare onestu, fiju de ndrocchia! | Ma dai, Uccio! Ho detto no! Che cazzo mi hai combinato? Mi stai facendo diventare onesto, figlio di buona donna! | Al telefono. Disperato e fiero |
-| `c6_03_13_zio_cosimo` | Zio Cosimo | Galatina | Vidi lu furnu novu? A rate. Stavota la banca à dittu sì: tenìa paura cu dice no a unu ca è statu in Procura. | Vedi il forno nuovo? A rate. Stavolta la banca ha detto sì: aveva paura di dire no a uno che è stato in Procura. | Orgoglioso |
-| `c6_03_14_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Nienti ventu, quist'annu? | Niente vento, quest'anno? | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_03_15_zio_cosimo` | Zio Cosimo | Galatina | Lu ventu sta in Procura. A lu squajare de la nive, pàrenu li strunzi. | Il vento è in Procura. Quando si scioglie la neve, vengono fuori gli stronzi. | Caldo, minimizza, svia sul cibo |
-| `c6_03_16_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Zio, crai chiantu dieci arberi de ulie novi addu c'era lu focu. Leccino. Resìstenu a la Xylella. | Zio, domani pianto dieci ulivi nuovi dove c'era il fuoco. Leccino. Resistono alla Xylella. | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_03_17_zio_cosimo` | Zio Cosimo | Galatina | E quantu ci òlenu pe' l'ulive? | E quanto ci vuole per le olive? | Caldo, minimizza, svia sul cibo |
-| `c6_03_18_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Vint'anni. | Vent'anni. | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_03_19_zio_cosimo` | Zio Cosimo | Galatina | Vint'anni? ...Allora te tocca cu resti, fessa. | Vent'anni? ...Allora ti tocca restare, scemo. | Pausa, poi lo dice come niente |
-| `c6_03_20_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Me sa de sì. Però lu camioncinu lu cangiamu: cu la quarta. | Mi sa di sì. Però il camioncino lo cambiamo: con la quarta. | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c6_03_21_zio_cosimo` | Zio Cosimo | Galatina | Ài mangiatu? Ca pari nu stendinu. | Hai mangiato? Che sembri uno stendino. | Ultima battuta del gioco |
+| `c6_03_01_maresciallo_greco` | Maresciallo Greco | Italiano (i carabinieri parlano sempre italiano) | De Paolis Antonio. Il giudice ha firmato stanotte: arresti domiciliari, in attesa del processo. | — | Calmo, stanco, onesto |
+| `c6_03_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Domiciliari? Marescià, iu già stau a casa de nonnama. | Domiciliari? Maresciallo, io sto già a casa di mia nonna. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_03_03_maresciallo_greco` | Maresciallo Greco | Italiano (i carabinieri parlano sempre italiano) | Appunto: qui. Da questa porta non esci. Niente telefono e niente Vespa. E ringrazia: per quelli della cava, il pubblico ministero voleva Borgo San Nicola. | — | Calmo, stanco, onesto |
+| `c6_03_04_nonna_tetta` | Nonna Tetta | Galatina | Marescià, lu tegnu iu. De casa mia nu è mai fusciutu ciuvieddhri: mancu maritama, ca nci pruvàu. | Maresciallo, lo tengo io. Da casa mia non è mai scappato nessuno: nemmeno mio marito, che ci provò. | Lenta, ordini brevi, ricordi come risposte |
+| `c6_03_05_nonna_tetta` | Nonna Tetta | Galatina | Na firma t'à nguaiatu, e na firma te tene quai. Trasi, ca lu cafè se fridda. | Una firma ti ha messo nei guai, e una firma ti tiene qui. Entra, che il caffè si raffredda. | Lenta, ordini brevi, ricordi come risposte |
+| `c6_03_06_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Nonna, lu furnu de lu ziu, li arberi de chiantare... Ci nci vae, mo'? | Nonna, il forno dello zio, gli alberi da piantare... Chi ci va, adesso? | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_03_07_gino` | Gino | Galatina | Nci vau iu. Me devi tre cafè, De Paolis: finu a quandu nu me li pachi, li cunti toi su' li mei. | Ci vado io. Mi devi tre caffè, De Paolis: finché non me li paghi, i conti tuoi sono i miei. | Forte, allegro, una frase vera di passaggio |
+| `c6_03_08_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Pija la Vespetta. E nu la tirare, ca tene cchiùi anni de tie. | Prendi la Vespetta. E non tirarla, che ha più anni di te. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_03_09_maresciallo_greco` | Maresciallo Greco | Italiano (i carabinieri parlano sempre italiano) | La Vespa a lui sì: è incensurato. Non so come, ma è incensurato. | — | Calmo, stanco, onesto |
+| `c6_03_10_radio_grecia` | Radio Grecìa | Italiano (speaker) | Ultim'ora: depositata la prima lista per le elezioni di Galatina. Capolista: Ottavio Scrascia junior, ventitré anni. | — | Tono da notiziario |
+| `c6_03_11_radio_grecia` | Radio Grecìa | Italiano (speaker) | Programma: «Luci per tutti». Il candidato promette luminarie gratis. Pagano gli altri. | — | Tono da notiziario |
+| `c6_03_12_gino` | Gino | Galatina | Vintitré anni, e già prumette cose cu li sordi de l'addhri. Tale e quale a lu sire. | Ventitré anni, e già promette cose con i soldi degli altri. Tale e quale al padre. | Forte, allegro, una frase vera di passaggio |
+| `c6_03_13_scrascia_junior` | Scrascia junior (al telefono) | — | Signor Gino? Ottavio Scrascia. Per l'assessorato al turismo ho pensato a lei: dal suo bar passa tutta Galatina. | — | Al telefono. — |
+| `c6_03_14_gino` | Gino | Galatina | Appuntu. Passa tutta Galatina, e crai l'aggiu guardare an facce. No, grazie. | Appunto. Passa tutta Galatina, e domani la devo guardare in faccia. No, grazie. | Forte, allegro, una frase vera di passaggio |
+| `c6_03_15_scrascia_junior` | Scrascia junior (al telefono) | — | Ci pensi con calma. Mio padre diceva che un favore non si rifiuta: si rimanda. | — | Al telefono. — |
+| `c6_03_16_gino` | Gino | Galatina | Aggiu dittu no. Madonna mia, aggiu dittu no! Ce cazzu m'à cumbinatu Uccio? Me sta face diventare onestu. | Ho detto no. Madonna mia, ho detto no! Che cazzo mi ha combinato Uccio? Mi sta facendo diventare onesto. | Forte, allegro, una frase vera di passaggio |
+| `c6_03_17_zio_cosimo` | Zio Cosimo | Galatina | Gino. L'ànu chiusu a casa de la nonna, è veru? Meju: armenu sacciu addù stae. | Gino. L'hanno chiuso a casa della nonna, vero? Meglio: almeno so dove sta. | Caldo, minimizza, svia sul cibo |
+| `c6_03_18_zio_cosimo` | Zio Cosimo | Galatina | Vidi lu furnu novu? A rate. Stavota la banca à dittu sì: tenìa paura cu dice no a unu ca è statu in Procura. | Vedi il forno nuovo? A rate. Stavolta la banca ha detto sì: aveva paura di dire no a uno che è stato in Procura. | Orgoglioso |
+| `c6_03_19_gino` | Gino | Galatina | E lu ventu, quist'annu, nu passa? | E il vento, quest'anno, non passa? | Forte, allegro, una frase vera di passaggio |
+| `c6_03_20_zio_cosimo` | Zio Cosimo | Galatina | Lu ventu sta in Procura. A lu squajare de la nive, pàrenu li strunzi. | Il vento è in Procura. Quando si scioglie la neve, vengono fuori gli stronzi. | Caldo, minimizza, svia sul cibo |
+| `c6_03_21_zio_cosimo` | Zio Cosimo | Galatina | Dinni a Uccio ca li dieci arberi li chiantu iu, crai, addù c'era lu focu. Leccino: resìstenu a la Xylella. | Di' a Uccio che i dieci alberi li pianto io, domani, dove c'era il fuoco. Leccino: resistono alla Xylella. | Caldo, minimizza, svia sul cibo |
+| `c6_03_22_gino` | Gino | Galatina | E quantu ci òlenu pe' l'ulive? | E quanto ci vuole per le olive? | Forte, allegro, una frase vera di passaggio |
+| `c6_03_23_zio_cosimo` | Zio Cosimo | Galatina | Vint'anni. L'avvocatu dice ca a iddhru ne dannu ottu: face a tiempu. | Vent'anni. L'avvocato dice che a lui ne danno otto: fa in tempo. | Caldo, minimizza, svia sul cibo |
+| `c6_03_24_zio_cosimo` | Zio Cosimo | Galatina | Te', pòrtali sti pasticciotti. E dinni ca lu camioncinu lu cangiu: cu la quarta. | Tieni, portagli questi pasticciotti. E digli che il camioncino lo cambio: con la quarta. | Caldo, minimizza, svia sul cibo |
+| `c6_03_25_gino` | Gino | Galatina | Lu furnu è novu, li arberi li chianta lu ziu crai, e Scrascia junior se candida. A mie m'à offertu lu turismu. | Il forno è nuovo, gli alberi li pianta lo zio domani, e Scrascia junior si candida. A me ha offerto il turismo. | Forte, allegro, una frase vera di passaggio |
+| `c6_03_26_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | E tie ce l'ài dittu? | E tu che gli hai detto? | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_03_27_gino` | Gino | Galatina | No. E nu me dumandare percé, ca nu lu sacciu mancu iu. | No. E non chiedermi perché, che non lo so nemmeno io. | Forte, allegro, una frase vera di passaggio |
+| `c6_03_28_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Vint'anni pe' l'ulive, ottu pe' mie. Quandu iessu, me tocca puru cu spettu. | Vent'anni per le olive, otto per me. Quando esco, mi tocca pure aspettare. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_03_29_gino` | Gino | Galatina | Crai tornu, cu li giurnali. Tie nu te mòvere de quai. | Domani torno, coi giornali. Tu non muoverti da qui. | Forte, allegro, una frase vera di passaggio |
+| `c6_03_30_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Quista la tenìi pronta de stamatina. | Questa ce l'avevi pronta da stamattina. | Spiritoso, autoironico; si ferma nei momenti veri |
+| `c6_03_31_nonna_tetta` | Nonna Tetta | Galatina | Trasi, Gino. Li arresti su' de Uccio, ma la taula è pe' tutti. | Entra, Gino. Gli arresti sono di Uccio, ma la tavola è per tutti. | Lenta, ordini brevi, ricordi come risposte |
+| `c6_03_32_gino` | Gino | Galatina | Nonna Tetta, iu tegnu lu bar apertu, e ciuvieddhri a retu a lu bancu. | Nonna Tetta, io ho il bar aperto, e nessuno dietro al banco. | Forte, allegro, una frase vera di passaggio |
+| `c6_03_33_nonna_tetta` | Nonna Tetta | Galatina | Ài mangiatu? Ca pari nu stendinu. | Hai mangiato? Che sembri uno stendino. | Lenta, ordini brevi, ricordi come risposte |
 
 ---
 
@@ -1841,7 +1853,7 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
   *aggiu ncignatu cu na schedina* · *Iu dissi sì. E suntu rimastu* · *Tandu nu tieni nienti de perdire* ·
   *l'ìa brusciatu* · *ammucciàvamu* · *Sciamu a vidire* · *nci sinti puru tie* · *Totò lu furnaru* · *Comu face iddhru* ·
   *Sta me spàranu* · *nu nchiani sulu* · *l'ànu sbajata* · *Te duvìanu* · *spèttame* · *l'aggiu dire* · *se n'à mangiati doi* ·
-  *Quattru ure* · *Quannu me tòrnanu la terra, nc'ete de zappare* · *machina contru machina* · *facìanu finta de nienti* · *L'aggiu cuntati de sutta a lu liettu* · *pare nu sculapasta* · *nu furgone jancu* · *Su' sciuti pe' la strata vecchia* · *n'ànu scippati centuvinti arberi de ulie* · *De tandu li cristiani fannu la ronda* · *A li turdi sparavi cu l'occhi chiusi* · *portu nu borsone ca nu è miu* · *l'aggiu lassatu partire sulu* (Ninu) · *nu trasìa cu la manu stesa* · *Bona sciurnata* · *Nu su' cu mie. Ma su' vinuti cu mie* · *Mo' lu ventu tene nu nome* · *lu debitu nu bruscia mai* · *Lu libru stae addù stannu li sordi* (Ninu) · *Lu libru l'à ncignatu lu sire* (Ninu) · *la pagina cchiùi curta* (Ninu) · *Tegnu l'obbligu de firma: ogni luni, a la caserma* · *Na firma t'à nguaiatu, e na firma te tene quai* · *tenìa paura cu dice no* · *li tre cafè me li devi sempre* · *tre pe' quiddhri de la cava* · *l'incassi nu su' li soi: mo' rrìanu quiddhri ca li òlenu arretu* (Ninu) · *Se paca. Cu lu chiummu.* (Ninu) · *Cuntributu voluntariu* / *E ci unu nu ole?* / *obbligatoriu* · *la prima fiata ca te egnu a nsennu te zziccu pe' capiddhri* (da Protopapa, leccese: a Galatina?) · *Latru, mascalzone e screanzatu* · *Ce c'entra lu culu cu le quattru tempure?* · *t'ài mangiatu puru lu bancone* · *Megghiu grassu ca siccu comu nu chiou* · *nu te fannu mangiare?* · *ete nuce, l'à fatta lu falegname te lu Vescuvu* (Carrozzo) · *Tale e quale a lu sire* · *Ci uèi cu lassa stare a zìuta, tocca cu li pigghi li sordi* (Ninu) · *E ci me lu graffi, l'ulivetu te lu fazzu zappare cu le mani* (Galatone) · *à lassatu le chiavi* · *nu egnu* · *Meju cussì* · *Quannu tornu vivu, ne cuntamu* · *Camina* («guida»)
+  *Quattru ure* · *nu è mai fusciutu ciuvieddhri: mancu maritama, ca nci pruvàu* · *Ci nci vae, mo'?* · *finu a quandu nu me li pachi* · *nu la tirare* · *l'aggiu guardare an facce* · *Me sta face diventare onestu* · *armenu sacciu addù stae* · *face a tiempu* · *Te', pòrtali* · *me tocca puru cu spettu* · *Quista la tenìi pronta de stamatina* · *la taula è pe' tutti* · *a retu a lu bancu* · *Quannu me tòrnanu la terra, nc'ete de zappare* · *machina contru machina* · *facìanu finta de nienti* · *L'aggiu cuntati de sutta a lu liettu* · *pare nu sculapasta* · *nu furgone jancu* · *Su' sciuti pe' la strata vecchia* · *n'ànu scippati centuvinti arberi de ulie* · *De tandu li cristiani fannu la ronda* · *A li turdi sparavi cu l'occhi chiusi* · *portu nu borsone ca nu è miu* · *l'aggiu lassatu partire sulu* (Ninu) · *nu trasìa cu la manu stesa* · *Bona sciurnata* · *Nu su' cu mie. Ma su' vinuti cu mie* · *Mo' lu ventu tene nu nome* · *lu debitu nu bruscia mai* · *Lu libru stae addù stannu li sordi* (Ninu) · *Lu libru l'à ncignatu lu sire* (Ninu) · *la pagina cchiùi curta* (Ninu) · *Tegnu l'obbligu de firma: ogni luni, a la caserma* · *Na firma t'à nguaiatu, e na firma te tene quai* · *tenìa paura cu dice no* · *li tre cafè me li devi sempre* · *tre pe' quiddhri de la cava* · *l'incassi nu su' li soi: mo' rrìanu quiddhri ca li òlenu arretu* (Ninu) · *Se paca. Cu lu chiummu.* (Ninu) · *Cuntributu voluntariu* / *E ci unu nu ole?* / *obbligatoriu* · *la prima fiata ca te egnu a nsennu te zziccu pe' capiddhri* (da Protopapa, leccese: a Galatina?) · *Latru, mascalzone e screanzatu* · *Ce c'entra lu culu cu le quattru tempure?* · *t'ài mangiatu puru lu bancone* · *Megghiu grassu ca siccu comu nu chiou* · *nu te fannu mangiare?* · *ete nuce, l'à fatta lu falegname te lu Vescuvu* (Carrozzo) · *Tale e quale a lu sire* · *Ci uèi cu lassa stare a zìuta, tocca cu li pigghi li sordi* (Ninu) · *E ci me lu graffi, l'ulivetu te lu fazzu zappare cu le mani* (Galatone) · *à lassatu le chiavi* · *nu egnu* · *Meju cussì* · *Quannu tornu vivu, ne cuntamu* · *Camina* («guida»)
 - **Riscrittura, leccese (Scrascia, Lu Scarpone, Carrozzo):** *nu chiùtere* · *tieni la facce bona* · *Tie tuzzi, saluti e pigghi la busta* · *le porta rutte* · *L'amici pàcanu prima* · *Ièu nu mprestu. Ièu fazzu piacìri* · *la memoria te la gente ete curta* · *li cunti li chiutu tutti* · *Sette carusi mei nu tòrnanu cchiù a casa* · *su' partuti pe' la Germania* · *ièu sacciu te li muerti toi* · *tene cchiù impronte toi ca mei* · *la scupetta te lu nonnu* · *lu guardianu te li arberi muerti* · *nu te indu* · *zùccaru* · *pigghialu tie* · *Osçe* · *muvimentu* ·
   *impeditu* · *la pacanu bonu* · *abbàllanu fore tiempu* · *megghiu cu lu tegnu intra* · *nu ene / ene* · *te la mìntenu te subra* · *megghiu te mie* ·
   *me lassi nchianare* · *Ci noni* · *na cascia te fierru* · *nu vàlenu cchiù nienti* · *Me ulìanu bene* · *me basàvanu le mani* ·
