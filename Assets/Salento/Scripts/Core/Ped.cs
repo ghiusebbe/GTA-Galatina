@@ -533,6 +533,7 @@ namespace Salento.Core
                 {
                     var car = bestHit.Value.collider.GetComponentInParent<Car>();
                     if (car != null) car.HitAt(bestHit.Value.point, w.damage, this);
+                    Effetti.Impatto(bestHit.Value.point, bestHit.Value.normal, car != null);
                     if (bestHit.Value.rigidbody != null)
                         bestHit.Value.rigidbody.AddForceAtPosition(shotDir * w.damage * 0.4f, bestHit.Value.point, ForceMode.Impulse);
                 }

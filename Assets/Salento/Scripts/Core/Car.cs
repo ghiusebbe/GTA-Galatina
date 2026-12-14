@@ -36,7 +36,6 @@ namespace Salento.Core
         float m_explodeAt = -1f, m_nextCrashDamage;
         Ped m_lastAttacker;
         CarParts m_parts;   // sportelli, vetri, paraurti: solo sui modelli che li hanno
-        Material m_fireMat;
 
         [Range(-1, 1)] public float accelerator, steering;
         public bool handBrake = true;
@@ -52,9 +51,9 @@ namespace Salento.Core
         Transform m_visual;
         bool m_lastBrakeLights;
         Light m_headlight;
-        Transform m_damageSmoke;
-        readonly Transform[] m_smokePuffs = new Transform[4];
-        readonly float[] m_smokePhase = { 0f, 0.25f, 0.5f, 0.75f };
+        float m_accFumo, m_accFuoco;          // contatori degli sbuffi (Effetti)
+        float m_relittoDa = -1f;              // quando è esploso: il relitto brucia e fuma ancora per un po'
+        const float RelittoFiamme = 12f, RelittoFumo = 40f;
         readonly WheelCollider[] m_wheels = new WheelCollider[4];
         readonly Transform[] m_wheelVisuals = new Transform[4];
         readonly Quaternion[] m_wheelOffsets = new Quaternion[4]; // rotazione propria del modello della ruota
@@ -225,6 +224,7 @@ namespace Salento.Core
         void Update()
         {
             if (m_parts != null && m_parts.Busy) m_parts.Tick(Time.deltaTime);
+            UpdateEffetti();
         }
 
         /// <summary>Il modello ha gli sportelli che si aprono (le auto; non furgoni, camion e moto).</summary>
@@ -269,7 +269,7 @@ namespace Salento.Core
                 return false;
             }
             bool ferma = Driver == null && !IsBurning && RigidBody.linearVelocity.sqrMagnitude < 0.01f
-                && RigidBody.angularVelocity.sqrMagnitude < 0.01f && (m_damageSmoke == null || !m_damageSmoke.gameObject.activeSelf);
+                && RigidBody.angularVelocity.sqrMagnitude < 0.01f;
             if (!ferma) { m_fermaDa = -1f; return false; }
             if (m_fermaDa < 0f) m_fermaDa = Time.time;
             if (Time.time - m_fermaDa < 1.5f) return false;
@@ -433,7 +433,6 @@ namespace Salento.Core
             }
 
             UpdateHeadlights();
-            AnimateDamageSmoke();
             if (IsBurning && Time.time >= m_explodeAt) Explode();
 
             // Anti-ribaltamento (moto/Ape sempre dritte + recupero morbido se un'auto si capovolge)
@@ -497,54 +496,34 @@ namespace Salento.Core
             }
         }
 
-        void UpdateDamageSmoke()
+        /// <summary>
+        /// Fumo e fuoco (Core/Effetti): sbuffi grigi dal cofano sotto il 40% di salute, sempre più fitti e scuri; fiamme e
+        /// fumo nero mentre brucia; dopo l'esplosione il relitto arde per qualche secondo e fuma a lungo, sempre meno.
+        /// </summary>
+        void UpdateEffetti()
         {
-            bool smoking = (!IsWrecked && Health < MaxHealth * 0.40f) || IsBurning;
-            if (smoking)
-            {
-                if (m_damageSmoke == null)
-                {
-                    var go = new GameObject("FumoMotore");
-                    go.transform.SetParent(transform, false);
-                    go.transform.localPosition = new Vector3(0f, Mathf.Min(0.95f, m_bodySize.y * 0.6f), m_bodySize.z * 0.36f);
-                    m_damageSmoke = go.transform;
-                    var mat = Looks.Material("fumo_motore", new Color(0.28f, 0.28f, 0.30f));
-                    for (int i = 0; i < m_smokePuffs.Length; i++)
-                    {
-                        var puff = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                        Destroy(puff.GetComponent<Collider>());
-                        puff.name = "Puff" + i;
-                        puff.transform.SetParent(m_damageSmoke, false);
-                        puff.GetComponent<MeshRenderer>().sharedMaterial = mat;
-                        m_smokePuffs[i] = puff.transform;
-                    }
-                }
-                if (!m_damageSmoke.gameObject.activeSelf) m_damageSmoke.gameObject.SetActive(true);
-                if (IsBurning)
-                {
-                    // il fumo diventa fiamma
-                    if (m_fireMat == null) m_fireMat = Looks.Material("fuoco_motore", new Color(1f, 0.45f, 0.08f));
-                    foreach (var p in m_smokePuffs) if (p != null) p.GetComponent<MeshRenderer>().sharedMaterial = m_fireMat;
-                }
-            }
-            else if (m_damageSmoke != null && m_damageSmoke.gameObject.activeSelf)
-            {
-                m_damageSmoke.gameObject.SetActive(false);
-            }
-        }
+            bool relitto = IsWrecked && m_relittoDa > 0f && Time.time - m_relittoDa < RelittoFumo;
+            bool danneggiata = !IsWrecked && Health < MaxHealth * 0.40f;
+            if (!relitto && !danneggiata && !IsBurning) return;
 
-        void AnimateDamageSmoke()
-        {
-            if (m_damageSmoke == null || !m_damageSmoke.gameObject.activeSelf) return;
-            for (int i = 0; i < m_smokePuffs.Length; i++)
+            var vel = RigidBody != null ? RigidBody.linearVelocity : Vector3.zero;
+            Vector3 cofano = transform.TransformPoint(new Vector3(0f, Mathf.Min(0.95f, m_bodySize.y * 0.6f), m_bodySize.z * 0.36f));
+            if (IsBurning)
             {
-                var p = m_smokePuffs[i];
-                if (p == null) continue;
-                m_smokePhase[i] = (m_smokePhase[i] + Time.fixedDeltaTime * 0.85f) % 1f;
-                float t = m_smokePhase[i];
-                p.localPosition = new Vector3(Mathf.Sin(t * 6f + i) * 0.14f, t * 1.4f, -t * 0.3f);
-                float sc = Mathf.Lerp(0.18f, 0.55f, t) * (1f - t * 0.45f) * (IsBurning ? 1.8f : 1f);
-                p.localScale = Vector3.one * sc;
+                Effetti.Fiamme(cofano, vel, 0.75f, m_bodySize.x * 0.22f, ref m_accFuoco);
+                Effetti.FumoNero(cofano + Vector3.up * 0.7f, vel, 0.7f, ref m_accFumo);
+            }
+            else if (relitto)
+            {
+                float t = Time.time - m_relittoDa;
+                Vector3 centro = transform.TransformPoint(new Vector3(0f, m_bodySize.y * 0.45f, 0f));
+                if (t < RelittoFiamme)
+                    Effetti.Fiamme(centro, vel, 1f - t / RelittoFiamme, m_bodySize.x * 0.35f, ref m_accFuoco);
+                Effetti.FumoNero(centro + Vector3.up * 0.8f, vel, 1f - t / RelittoFumo, ref m_accFumo);
+            }
+            else
+            {
+                Effetti.FumoMotore(cofano, vel, 1f - Health / (MaxHealth * 0.40f), ref m_accFumo);
             }
         }
 
@@ -604,7 +583,6 @@ namespace Salento.Core
                 w.sidewaysFriction = side;
             }
             VehicleCustomizer.ApplyTuningVisuals(m_visual, TurboLevel, HandlingLevel, ArmorLevel);
-            UpdateDamageSmoke();
         }
 
         /// <summary>Attiva o disattiva un singolo modulo della carrozzeria (es. Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria).</summary>
@@ -623,7 +601,6 @@ namespace Salento.Core
             if (IsWrecked) return;   // un relitto bruciato non si resuscita
             m_explodeAt = -1f;
             Health = MaxHealth;
-            UpdateDamageSmoke();
             if (m_parts != null) m_parts.Restore();   // vetri nuovi, fari e paraurti a posto
         }
 
@@ -654,7 +631,6 @@ namespace Salento.Core
                 Health = 1f;
                 m_explodeAt = Time.time + 4.5f;
             }
-            UpdateDamageSmoke();
         }
 
         /// <summary>Relitto annerito, senza esplosione (auto finita in mare).</summary>
@@ -663,7 +639,6 @@ namespace Salento.Core
             if (IsWrecked) return;
             Health = 0;
             m_explodeAt = -1f;
-            UpdateDamageSmoke();
             if (m_parts != null) m_parts.WreckAll();
             var black = Looks.Material("bruciato", new Color(0.08f, 0.08f, 0.08f));
             // tutti i materiali neri, e via la vernice (MaterialPropertyBlock) che altrimenti lo ricolora
@@ -689,6 +664,8 @@ namespace Salento.Core
             const float radius = 7.5f;
             Vector3 c = transform.position + Vector3.up * 0.8f;
             SalentoAudio.PlayExplosion(c);
+            Effetti.Esplosione(c);
+            m_relittoDa = Time.time;
             SalentoChatter.NotifyGunshot(c, m_lastAttacker);   // i passanti scappano
 
             // lampo

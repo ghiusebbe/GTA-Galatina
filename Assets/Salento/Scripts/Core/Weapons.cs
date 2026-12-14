@@ -53,7 +53,6 @@ namespace Salento.Core
         }
 
         static Material s_tracerMat;
-        static Material s_flashMat;
 
         /// <summary>Scia del proiettile, visibile per un attimo.</summary>
         public static void Tracer(Vector3 from, Vector3 to)
@@ -75,22 +74,11 @@ namespace Salento.Core
             else Object.DestroyImmediate(go);
         }
 
-        /// <summary>Lampo di bocca rapido davanti all'arma.</summary>
+        /// <summary>Lampo di bocca rapido davanti all'arma, con un filo di fumo (Core/Effetti).</summary>
         public static void MuzzleFlash(Vector3 pos, Vector3 dir)
         {
             if (!Application.isPlaying) return;
-            if (s_flashMat == null)
-            {
-                var sh = Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
-                s_flashMat = new Material(sh) { color = new Color(1f, 0.85f, 0.35f) };
-            }
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Salento.World.SalentoWorld.SafeDestroy(go.GetComponent<Collider>());
-            go.name = "LampoSparo";
-            go.transform.position = pos + dir.normalized * 0.25f;
-            go.transform.localScale = Vector3.one * 0.16f;
-            go.GetComponent<MeshRenderer>().sharedMaterial = s_flashMat;
-            Object.Destroy(go, 0.045f);
+            Effetti.Lampo(pos, dir);
         }
 
         /// <summary>Monta il modello 3D dell'arma sulla mano destra del personaggio (o la rimuove se pugni).</summary>
