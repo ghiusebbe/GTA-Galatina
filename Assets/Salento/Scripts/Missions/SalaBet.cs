@@ -360,10 +360,7 @@ namespace Salento.Missions
             {
                 if (fase == Fase.Diretta)
                 {
-                    // in evidenza la prima partita della propria schedina, se c'è
-                    s_evidenza = 0;
-                    foreach (var s in s_schedine)
-                        if (s.giornata == s_giornata && s.giocate.Count > 0) { s_evidenza = s.giocate[0].partita; break; }
+                    InEvidenza();
                     for (int i = 0; i < NumPartite; i++) m_golVisti[i] = 0;
                     if (MieSchedine() > 0) Avviso("Fischio d'inizio! Segui la diretta sui televisori.", Giallo);
                     if (m_schermo == Schermo.Terminale && m_banco == Banco.Tv) m_schermo = Schermo.Diretta;
@@ -390,6 +387,14 @@ namespace Salento.Missions
                 }
             }
             for (int i = m_avvisi.Count - 1; i >= 0; i--) if (Time.unscaledTime > m_avvisi[i].fino) m_avvisi.RemoveAt(i);
+        }
+
+        /// <summary>In evidenza (televisori, diretta, scheda prima del fischio) la prima partita della propria schedina, se c'è.</summary>
+        static void InEvidenza()
+        {
+            s_evidenza = 0;
+            foreach (var s in s_schedine)
+                if (s.giornata == s_giornata && s.giocate.Count > 0) { s_evidenza = s.giocate[0].partita; break; }
         }
 
         int MieSchedine()
@@ -570,6 +575,7 @@ namespace Salento.Missions
             }
             m_bozza.Clear();
             m_stampata = s;
+            InEvidenza();   // la scheda prima del fischio mostra subito la partita giocata
             m_stampa = Time.unscaledTime;
             SalentoAudio.PlayUi("ui_ok");
         }
