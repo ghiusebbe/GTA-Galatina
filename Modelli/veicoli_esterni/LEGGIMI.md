@@ -58,4 +58,4 @@ ritagliate e rimesse a misura da `Tools/livree_ritaglia.py`.
 `low_poly_car_material_system.zip`: ["Low Poly Car material System - Public Domain"](https://sketchfab.com/3d-models/low-poly-car-material-system-public-domain-e6f91667186448a2af1cdd24340cbd45)
 di Daniel Zhabotinsky, licenza **Sketchfab Standard** (uso libero, anche commerciale e in opere derivate; non si
 rivende il file da solo). Sono le texture comuni di tutta la serie (carrozzeria, fari e vetri, gomme, targhe,
-interni, sottoscocca) e una raccolta di cerchi: servono per fare veicoli nostri nello stesso stile.
+interni, sottoscocca) e una raccolta di cerchi: servono per fare veicoli nostri nello stesso stile: `Modelli/veicoli_serie.py` li usa sull'Apetta 600 (cerchio Stamped_Classic, faro tondo, frecce e fanalini).

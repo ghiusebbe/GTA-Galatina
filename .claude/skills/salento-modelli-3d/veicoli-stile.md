@@ -105,4 +105,7 @@ lunghezza) e controllato in anteprima: le regole sui nomi dei pezzi funzionano g
 
 `Modelli/veicoli_esterni/low_poly_car_material_system.zip` (licenza Sketchfab Standard, non CC-BY): le texture comuni
 (UCB_*, gomme, targhe, stemmi, interni) e circa 60 cerchi. Si usa per fare veicoli nostri nello stesso stile o
-cambiare i cerchi; per ora non è usato da nessun modello.
+cambiare i cerchi. `Modelli/veicoli_serie.py` prende la forma da `Modelli/veicoli.py` (che poi salta quell'id) e ci
+mette sopra un cerchio della raccolta (stessa misura della ruota nostra, disegno verso fuori) e fari/fanalini ritagliati
+da UCB_Lights_and_Glass (tabella RITAGLI, pixel su 2048). Primo veicolo: l'Apetta 600. Niente Pillow: gira anche sul PC
+dell'utente col Python di Blender. Sportelli spenti anche su 403 (Smart) e 423 (Bokaroo): vengono male.
