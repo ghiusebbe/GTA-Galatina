@@ -94,7 +94,7 @@ namespace Salento.Missions
             if (string.IsNullOrEmpty(poi.signTitolo)) return;
             Color bg = !string.IsNullOrEmpty(poi.color) && ColorUtility.TryParseHtmlString(poi.color, out var c1) ? c1 : new Color(0.15f, 0.25f, 0.4f);
             Color fg = !string.IsNullOrEmpty(poi.signTesto) && ColorUtility.TryParseHtmlString(poi.signTesto, out var c2) ? c2 : Color.white;
-            var centro = new Vector3(0f, 3.6f, 6.46f);   // sopra lo scaffale di fondo
+            var centro = new Vector3(-2.2f, 3.2f, 6.46f);   // sopra il banco vecchio, accanto allo scaffale
             Pannello(interno, "Insegna bordo", centro, new Vector3(3.34f, 1.14f, 0.06f), mats.Get("insegna_bordo_" + poi.signTesto, fg));
             Pannello(interno, "Insegna fondo", centro + new Vector3(0f, 0f, -0.05f), new Vector3(3.2f, 1.0f, 0.08f), mats.Get("insegna_fondo_" + poi.color, bg));
 
