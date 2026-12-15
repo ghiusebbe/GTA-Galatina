@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit                                   # noqa: E402
 
 # Tutto dal disegno in proiezione ortogonale (fianco, fronte, sopra, retro) che ha mandato l'utente.
-# La cabina è la parte comune alle tre viste (ape50_sagome.json, fatto con Tools/sagome_da_proiezioni.py);
+# La cabina è la parte comune alle tre sagome (ape50_sagome.json, fatto con Tools/sagome_da_proiezioni.py);
 # il resto (vetri, fari, ruote, cassone) è misurato sullo stesso disegno, scala 436 px/m (lunghezza 2,53 m).
 PROF = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ape50_sagome.json")))
 SG = kit.Sagome(PROF)
@@ -40,7 +40,7 @@ CASS_Z = (0.49, 0.52, 0.76)                  # sotto del pianale, sopra del pian
 
 
 def cabina(off):
-    bm = kit.scafo_da_viste(PROF)
+    bm = kit.scafo_da_sagome(PROF)
     z0, z1 = Z_VETRI
     zp0, zp1 = Z_PARABREZZA
     zl0, zl1 = LUNOTTO[1], LUNOTTO[2]
@@ -78,6 +78,8 @@ def cabina(off):
                 if k not in mappa:
                     mappa[k] = bm.verts.new(v.co)
                 vs.append(mappa[k])
+            if len(set(vs)) < len(vs):                    # bordo cortissimo: la striscia è schiacciata
+                continue
             nf = bm.faces.new(vs)
             nf.material_index = 1
         g.free()
@@ -221,7 +223,7 @@ def interni(off):
     # specchietti e tergicristallo
     bt = bmesh.new()
     for s in (1, -1):
-        a = (0.43 * s, SG.muso(0.91) + 0.03, 0.91)
+        a = (SG.mezza(0.91, -0.70) * s, -0.70, 0.91)
         b = (0.60 * s, -0.65, 0.96)
         kit.tubo(bt, a, b, 0.008, seg=6)
         kit.scatola(bt, *sorted((0.595 * s, 0.655 * s)), -0.665, -0.64, 0.92, 1.04, smusso=0.012)
