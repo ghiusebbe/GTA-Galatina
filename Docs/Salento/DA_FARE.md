@@ -97,8 +97,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Shader del terreno su cellulare**: è diventato pesante, va misurato su un telefono
 - [ ] **Lecce**: 862 MB di mesh contro i 527 di Galatina; alleggerire o caricare a pezzi
 - [ ] **Da fare alla prossima sessione dal PC** (servono Unity e le misure; deciso con l'utente il 15/12/2026)
-  1. **Filtro PS2 che spreca lavoro**: `Core/PsxLook.cs` disegna il mondo a piena risoluzione e poi lo rimpicciolisce a 480 righe; su Full HD la scheda video fa circa 5 volte il lavoro che si vede. Far disegnare la camera direttamente a 480 righe (a vista non cambia niente, l'HUD resta nitido).
-  2. **Contatore fotogrammi** attivabile con un tasto e **giro di misura automatico** su punti fissi (centro di Lecce, campagna, mare, traffico) che salva i numeri in un file: misurare prima e dopo il punto 1.
+  1. [x] **Filtro PS2**: fatto il 15/12/2026, la camera disegna direttamente a 480 righe. Scheda video da 10,0 a 9,2 ms a Lecce (circa -10%); sul PC i fotogrammi al secondo non cambiano perché il limite è il processore.
+  2. [x] **Contatore fotogrammi (F3) e giro di misura** (menu Salento): fatti il 15/12/2026. Misure a paese caricato, Full HD, editor: Lecce 65 fps (processore 14 ms, disegno 7 ms, scheda video 9 ms, 1800 SetPass, 10 milioni di triangoli, 410 ombre), Galatina 75, mare 117, campagna 173. Il peso vero è il **caricamento di un paese**: arrivando a Lecce 19 s a 16 fps (SalentoWorld.Update 47 ms a fotogramma, Lampioni.Update 10 ms perché rifà la mesh dei lampioni mentre il paese cresce).
   3. **Passaggio a URP**, solo se i numeri dicono che serve ancora, su un ramo a parte. Controllo fatto leggendo il codice il 15/12/2026:
      - da riscrivere: gli shader `Mondo`, `Terreno`, `Lontano` e `Mare` (in `Resources/Salento/`), e il filtro PS2 (in URP non esiste più `OnRenderImage`; si usa la scala di risoluzione di URP);
      - 8 script chiedono lo shader `Standard` (diventerebbe rosa): `LandmarkBuilder`, `BillboardGenerator`, `SalentoAtmosphere`, `Stemmi`, `Telefonino`, `Weapons`, `SalaSlotInterno`, `MissionMarker`; meglio passarli a `Salento/Mondo`;

@@ -366,6 +366,8 @@ namespace Salento.World
         bool IsLandmark(PoiData poi) => !string.IsNullOrEmpty(poi.landmark) || HasLandmarkPrefab(poi);   // anche i luoghi senza segnaposto, se hanno un modello
 
         public bool IsTownLoaded(string id) => m_loadedTowns.ContainsKey(id);
+        /// <summary>Vero mentre un paese si sta costruendo a pezzi (dopo un teletrasporto può durare decine di secondi).</summary>
+        public bool StaCaricando => m_jobTown != null;
 
         float DistanceToTownEdge(TownData t, Vector3 p)
         {

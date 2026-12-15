@@ -14,9 +14,20 @@ namespace Salento.Core
         public static Misure Instance { get; private set; }
         public static bool InGiro { get; private set; }
 
-        static readonly string[] Punti = { "lecce", "galatina", "sp_galatina_masseria", "gallipoli_porto" };
+        static readonly string[] Punti = { "lecce", "galatina", "masseria_li_ragni", "gallipoli_porto" };
         static readonly string[] NomiPunti = { "centro di Lecce", "Galatina (traffico)", "campagna", "mare (Gallipoli)" };
         const float Assesta = 5f, Misura = 8f;
+        // da dove viene il tempo: processore (gioco e disegno), scheda video, e quanta roba si disegna
+        static readonly (Unity.Profiling.ProfilerCategory cat, string nome, string corto, bool ms)[] Contatori =
+        {
+            (Unity.Profiling.ProfilerCategory.Internal, "CPU Main Thread Frame Time", "cpu", true),
+            (Unity.Profiling.ProfilerCategory.Internal, "CPU Render Thread Frame Time", "disegno", true),
+            (Unity.Profiling.ProfilerCategory.Internal, "GPU Frame Time", "gpu", true),
+            (Unity.Profiling.ProfilerCategory.Render, "Batches Count", "batch", false),
+            (Unity.Profiling.ProfilerCategory.Render, "SetPass Calls Count", "setpass", false),
+            (Unity.Profiling.ProfilerCategory.Render, "Triangles Count", "triangoli", false),
+            (Unity.Profiling.ProfilerCategory.Render, "Shadow Casters Count", "ombre", false),
+        };
 
         bool m_visibile;
         readonly float[] m_ultimi = new float[240];
@@ -76,16 +87,35 @@ namespace Salento.Core
                 Physics.SyncTransforms();
                 FollowCamera.Gira(rot.eulerAngles.y);
 
-                float fino = Time.realtimeSinceStartup + Assesta;
+                // prima si aspetta che il paese sia costruito: costruirlo pesa, ma è un'altra cosa da misurare
+                float partito = Time.realtimeSinceStartup;
+                float fino = partito + Assesta;
+                while (Time.realtimeSinceStartup < fino || (mondo.StaCaricando && Time.realtimeSinceStartup < partito + 180f)) yield return null;
+                float carico = Time.realtimeSinceStartup - partito;
+                fino = Time.realtimeSinceStartup + 2f;
                 while (Time.realtimeSinceStartup < fino) yield return null;
                 tempi.Clear();
+                var somme = new double[Contatori.Length];
+                var reg = new Unity.Profiling.ProfilerRecorder[Contatori.Length];
+                for (int i = 0; i < reg.Length; i++) reg[i] = Unity.Profiling.ProfilerRecorder.StartNew(Contatori[i].cat, Contatori[i].nome);
                 fino = Time.realtimeSinceStartup + Misura;
-                while (Time.realtimeSinceStartup < fino) { yield return null; tempi.Add(Time.unscaledDeltaTime); }
+                while (Time.realtimeSinceStartup < fino)
+                {
+                    yield return null;
+                    tempi.Add(Time.unscaledDeltaTime);
+                    for (int i = 0; i < reg.Length; i++) if (reg[i].Valid) somme[i] += reg[i].LastValue;
+                }
+                var dettagli = new System.Text.StringBuilder();
+                for (int i = 0; i < reg.Length; i++)
+                {
+                    if (reg[i].Valid && somme[i] > 0) { double v = somme[i] / tempi.Count; dettagli.Append(Contatori[i].ms ? $"  {Contatori[i].corto} {v / 1e6:0.0} ms" : $"  {Contatori[i].corto} {v:0}"); }
+                    reg[i].Dispose();
+                }
                 tempi.Sort();
                 float somma = 0f;
                 foreach (var t in tempi) somma += t;
                 float media = somma / tempi.Count, peggio1 = tempi[Mathf.Min(tempi.Count - 1, (int)(tempi.Count * 0.99f))];
-                righe.Add($"{NomiPunti[k],-22} {1f / media,5:0} fps  media {media * 1000f,6:0.0} ms  1% peggiore {peggio1 * 1000f,6:0.0} ms");
+                righe.Add($"{NomiPunti[k],-22} {1f / media,5:0} fps  media {media * 1000f,6:0.0} ms  1% peggiore {peggio1 * 1000f,6:0.0} ms" + dettagli + $"  (pronto dopo {carico:0} s)");
             }
             var file = System.IO.Path.Combine(Application.dataPath, "../Logs/misure_fps.txt");
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(file));
