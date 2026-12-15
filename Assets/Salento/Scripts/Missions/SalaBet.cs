@@ -710,6 +710,7 @@ namespace Salento.Missions
             var fase = FaseOra(out float t);
             float w = Mathf.Min(1220f, VW - 30f);
             var area = new Rect((VW - w) * 0.5f, 16f, w, 688f);
+            Pieno(new Rect(0f, 0f, VW, 720f), new Color(0.05f, 0.05f, 0.06f, 0.88f));   // sotto, la sala e l'HUD del gioco non si vedono
             Pieno(area, Notte);
             Cornice(area, Giallo, 3f);
 
