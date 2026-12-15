@@ -464,10 +464,10 @@ namespace Salento.Missions
             /// <summary>Le fasce blu in alto e in basso, sotto le scritte, come la grafica di una diretta.</summary>
             void Fasce()
             {
-                Rett(0, H - 12, W, 12, new Color32(14, 34, 92, 255));
-                Rett(0, H - 13, W, 1, new Color32(240, 196, 30, 255));
-                Rett(0, 0, W, 11, new Color32(14, 34, 92, 255));
-                Rett(0, 11, W, 1, new Color32(240, 196, 30, 255));
+                Rett(0, H - 12, W, 12, new Color32(26, 27, 32, 255));
+                Rett(0, H - 13, W, 1, new Color32(215, 38, 46, 255));
+                Rett(0, 0, W, 11, new Color32(26, 27, 32, 255));
+                Rett(0, 11, W, 1, new Color32(215, 38, 46, 255));
             }
 
             // ---- la partita: campo, dieci omini che inseguono la palla, punteggio sopra e minuto sotto.

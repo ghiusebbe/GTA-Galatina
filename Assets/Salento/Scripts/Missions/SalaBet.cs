@@ -23,7 +23,7 @@ namespace Salento.Missions
     /// </summary>
     public class SalaBet : MonoBehaviour
     {
-        const float TempoGioco = 75f, TempoDiretta = 60f, TempoRisultati = 30f, Pubblica = 6f;
+        const float TempoGioco = 75f, TempoDiretta = 90f, TempoRisultati = 30f, Pubblica = 6f;
         const float Totale = TempoGioco + TempoDiretta + TempoRisultati;
         const int NumPartite = 5, MaxVincita = 50000;
         const float Margine = 1.12f;
@@ -86,6 +86,8 @@ namespace Salento.Missions
         public static SalaBet Instance;
         /// <summary>Il terminale o la diretta sono aperti: il giocatore non si muove e il mouse è libero.</summary>
         public static bool Aperto => Instance != null && Instance.m_schermo != Schermo.Chiuso;
+        /// <summary>Vero se è aperta la diretta a tutto schermo (la regia alza il volume della folla).</summary>
+        public static bool InDiretta => Instance != null && Instance.m_schermo == Schermo.Diretta;
 
         Schermo m_schermo;
         Scheda m_scheda;
@@ -421,7 +423,6 @@ namespace Salento.Missions
                     m_golChi = chi;
                     m_golSquadra = casa ? p.casa : p.ospite;
                     m_golMinuto = Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90);
-                    if (m_schermo == Schermo.Diretta) SalentoAudio.PlayUi("hit_kill");
                 }
                 if (InSchedina(i) && (m_schermo != Schermo.Diretta || i != s_evidenza))
                     Avviso($"GOL {chi}!  {Nome(p.casa)} {c} - {o} {Nome(p.ospite)}", Giallo);
@@ -1043,7 +1044,8 @@ namespace Salento.Missions
             var tv = SalaSlotInterno.TvCalcio;
             float w = Mathf.Min(VW, 720f * 16f / 9f);
             var schermo = new Rect((VW - w) * 0.5f, (720f - w * 9f / 16f) * 0.5f, w, w * 9f / 16f);
-            if (tv != null)
+            if (fase == Fase.Scommesse) Neutro(schermo);   // mentre si gioca la schedina: fondo neutro, niente filmati
+            else if (tv != null)
             {
                 if (SalaSlotInterno.TvSpecchio) GUI.DrawTextureWithTexCoords(schermo, tv, new Rect(1f, 0f, -1f, 1f));
                 else GUI.DrawTexture(schermo, tv, ScaleMode.StretchToFill);
@@ -1135,6 +1137,18 @@ namespace Salento.Missions
         {
             Pieno(r, MagliaDi(squadra));
             Pieno(new Rect(r.x, r.y + r.height * 0.4f, r.width, r.height * 0.2f), BordoDi(squadra));
+        }
+
+        /// <summary>Il fondo neutro prima del fischio: grigio scuro con una luce morbida al centro e il filo rosso in basso.</summary>
+        static void Neutro(Rect r)
+        {
+            Pieno(r, new Color32(34, 35, 41, 255));
+            for (int i = 1; i <= 6; i++)
+            {
+                float k = i / 6f;
+                Pieno(new Rect(r.x + r.width * k * 0.35f, r.y + r.height * k * 0.3f, r.width * (1f - k * 0.7f), r.height * (1f - k * 0.6f)), new Color(1f, 1f, 1f, 0.018f));
+            }
+            Pieno(new Rect(r.x, r.yMax - 6, r.width, 6), BetRosso);
         }
 
         static void Ombra(Rect r) => Pieno(new Rect(r.x + 5, r.y + 5, r.width, r.height), new Color(0f, 0f, 0f, 0.35f));

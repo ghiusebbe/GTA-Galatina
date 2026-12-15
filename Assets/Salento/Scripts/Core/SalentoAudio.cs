@@ -69,6 +69,7 @@ namespace Salento.Core
 
         public static float RadioVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.radio : 0.5f;
         public static float SirenVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sirene : 0.4f;
+        public static float SfxVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sfx : 0.7f;
 
         void Awake() => EnsureInitialized();
 
