@@ -33,7 +33,7 @@ namespace Salento.Core
     }
 
     /// <summary>
-    /// Sistema audio modulare di GTA-Galatina (data-driven da Resources/Salento/audio.json):
+    /// Sistema audio modulare di Salento Stories (data-driven da Resources/Salento/audio.json):
     /// pool 3D anti-corruzione (20 sorgenti), loop procedurali privi di click/pop con integrazione di fase,
     /// urto metallico con cooldown, passi legati al movimento reale a terra, motore con fade/marce,
     /// pioggia/tuoni e ambiente cicale/mare sincronizzato con SalentoAtmosphere.

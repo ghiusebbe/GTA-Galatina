@@ -238,9 +238,12 @@ Le immagini preparate stanno in `Tools/grafiche_ia/` e **vincono su quelle diseg
 | `grafiche_ia/pubblicita/<id>.jpg` | cartellone 1536×768 | `genera_pubblicita.py` |
 | `grafiche_ia/da_usare/` | grafiche pronte per cui il gioco non ha ancora un posto (loghi delle auto, scritte sui furgoni, graffiti) | nessuno, per ora |
 
-I prompt delle 70 insegne di Galatina, con numero e larghezza vera di ognuna, sono in
-`Tools/grafiche_ia/prompt_insegne_galatina.json` (scritto da `prompt_insegne_galatina.py`): quando arriva
-l'immagine n. X si prepara con la `larghezza` di quella voce.
+Tutti i prompt (A loghi delle auto, H interfaccia, I insegne) sono in `Docs/Salento/PROMPT_GRAFICHE.md`, con il
+codice di ogni grafica e la *misura* con cui prepararla; li scrive `Tools/grafiche_ia/prompt_grafiche.py`.
+
+**Insegne a bandiera**: se in `grafiche_ia/insegne/` c'è `<id>_bandiera.png` (solo il pannello, preparato con
+`--bandiera <metri>`, 400 px = 1 m), il gioco lo appende perpendicolare al muro a sinistra della vetrina, leggibile dai due
+lati, con staffa e catenelle in 3D (`LandmarkBuilder.Bandiera`), al posto dell'insegna sulla facciata.
 
 Per prepararle: `python3 Tools/prepara_grafica.py <immagine> <uscita> --insegna <larghezza in metri>`
 (toglie il verde e mette l'insegna alla misura vera, es. `0.85` per un pannello di 85 cm), `--logo 256` oppure

@@ -1,6 +1,6 @@
 ---
 name: salento-missioni
-description: Scrivere, modificare o controllare missioni, dialoghi e storia di GTA-Galatina (file JSON in Resources/Salento/missions, dialetto salentino con traduzione). Usala quando l'utente chiede una missione nuova o secondaria, di cambiare dialoghi, personaggi o capitoli, o di bilanciare tempi e difficoltà.
+description: Scrivere, modificare o controllare missioni, dialoghi e storia di Salento Stories (file JSON in Resources/Salento/missions, dialetto salentino con traduzione). Usala quando l'utente chiede una missione nuova o secondaria, di cambiare dialoghi, personaggi o capitoli, o di bilanciare tempi e difficoltà.
 ---
 
 # Missioni e storia

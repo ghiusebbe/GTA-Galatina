@@ -1,6 +1,6 @@
 ---
 name: salento-storia
-description: Rendere più bella la storia di GTA-Galatina — trama, svolte, archi dei personaggi, tema, finale — con nove prove e un metodo per trovare i pretesti nella cronaca locale, ricavati da fonti vere (De Martino sul tarantismo, le regole di Pixar, il «ma/quindi» di Parker e Stone, la commedia all'italiana, la dissonanza tra gioco e racconto). Usala quando l'utente chiede di migliorare o sistemare la storia, una svolta di trama, un capitolo, un personaggio o il finale, quando si aggiunge o si toglie una missione principale, o quando una scena "non torna" e il problema non è nelle battute.
+description: Rendere più bella la storia di Salento Stories — trama, svolte, archi dei personaggi, tema, finale — con nove prove e un metodo per trovare i pretesti nella cronaca locale, ricavati da fonti vere (De Martino sul tarantismo, le regole di Pixar, il «ma/quindi» di Parker e Stone, la commedia all'italiana, la dissonanza tra gioco e racconto). Usala quando l'utente chiede di migliorare o sistemare la storia, una svolta di trama, un capitolo, un personaggio o il finale, quando si aggiunge o si toglie una missione principale, o quando una scena "non torna" e il problema non è nelle battute.
 ---
 
 # La storia

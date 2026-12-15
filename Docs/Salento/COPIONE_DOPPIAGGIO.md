@@ -1,4 +1,4 @@
-# Copione di doppiaggio — *Lu Mussu te la Taranta* (BOZZA TEMPORANEA)
+# Copione di doppiaggio — *Salento Stories* (BOZZA TEMPORANEA)
 
 > ⚠️ Versione provvisoria: battute e dialetto ancora da rivedere, non registrare.
 

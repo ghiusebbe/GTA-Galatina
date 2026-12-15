@@ -30,7 +30,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.abspath(os.path.join(QUI, "..", ".."))
 CACHE = os.path.join(RADICE, "Tools", "ref_models", "santa_caterina")
 OUT = [os.path.join(QUI, "texture"), os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento", "Textures")]
-UA = {"User-Agent": "GTA-Galatina-model-tool/1.0 (educational game project)"}
+UA = {"User-Agent": "SalentoStories-model-tool/1.0 (educational game project)"}
 fonti = {}   # titolo -> (autore, licenza)
 META = os.path.join(CACHE, "_meta.json")
 meta = json.load(open(META, encoding="utf-8")) if os.path.exists(META) else {}

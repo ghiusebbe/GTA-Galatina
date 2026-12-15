@@ -234,7 +234,7 @@ namespace Salento
             GUI.Label(new Rect(0, h * 0.47f, Screen.width, h * 0.06f), sub, m_bannerSmall);
         }
 
-        // Prova automatica: "GTA-Galatina.exe -salentoFoto foto.png" fa una foto 10 s dopo la nascita del giocatore ed esce.
+        // Prova automatica: "SalentoStories.exe -salentoFoto foto.png" fa una foto 10 s dopo la nascita del giocatore ed esce.
         System.Collections.IEnumerator FotoEdEsci(string path)
         {
             while (Ped.Instance == null) yield return null;

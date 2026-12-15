@@ -1,6 +1,6 @@
 ---
 name: salento-unity
-description: Scrivere o correggere codice C# e configurazione Unity di GTA-Galatina (mondo del Salento e nucleo di gioco in Core/), e tenere il gioco fluido. Usala quando l'utente chiede una funzione di gioco, una correzione nel codice, strumenti per l'editor, o quando parla di prestazioni, lag, FPS, draw call, LOD, collisioni.
+description: Scrivere o correggere codice C# e configurazione Unity di Salento Stories (mondo del Salento e nucleo di gioco in Core/), e tenere il gioco fluido. Usala quando l'utente chiede una funzione di gioco, una correzione nel codice, strumenti per l'editor, o quando parla di prestazioni, lag, FPS, draw call, LOD, collisioni.
 ---
 
 # Codice Unity e prestazioni

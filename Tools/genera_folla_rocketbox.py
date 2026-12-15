@@ -88,7 +88,7 @@ def import_single_to_blend(blender_exe, fbx_path, out_blend):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    ap = argparse.ArgumentParser(description="Genera cast e folla Rocketbox riggati UAL per GTA-Galatina")
+    ap = argparse.ArgumentParser(description="Genera cast e folla Rocketbox riggati UAL per Salento Stories")
     ap.add_argument("--rocketbox", required=True, help="Cartella clone di Microsoft-Rocketbox")
     ap.add_argument("--ual", required=True, help="File AnimationLibrary_Godot_Standard.glb di Quaternius")
     ap.add_argument("--ricetta", default=DEFAULT_RECIPE, help="JSON con l'elenco personaggi")

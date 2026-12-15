@@ -284,6 +284,10 @@ def insegna(n, path):
         shutil.copyfile(a_mano, path)
     else:
         draw_sign(n, path)
+    # insegna a bandiera (solo il pannello: la staffa la fa il gioco): se c'è, il gioco usa questa al posto dell'altra
+    bandiera = os.path.join(GRAFICHE_IA, n["id"] + "_bandiera.png")
+    if os.path.exists(bandiera):
+        shutil.copyfile(bandiera, path[:-4] + "_bandiera.png")
 
 
 def sign_fields(n):

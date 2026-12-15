@@ -1,4 +1,4 @@
-"""Mette in fila la storia di GTA-Galatina per le prove della skill salento-storia.
+"""Mette in fila la storia di Salento Stories per le prove della skill salento-storia.
 
     python3 Tools/controlla_storia.py            # storia principale (missioni c*)
     python3 Tools/controlla_storia.py s_         # le secondarie

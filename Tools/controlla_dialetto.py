@@ -1,4 +1,4 @@
-"""Controlla il dialetto delle battute di GTA-Galatina con le regole della skill salento-dialetto.
+"""Controlla il dialetto delle battute di Salento Stories con le regole della skill salento-dialetto.
 
     python3 Tools/controlla_dialetto.py            # missioni + frasi dei passanti
     python3 Tools/controlla_dialetto.py -a         # mostra anche gli avvisi (parole in -o, forme dubbie)

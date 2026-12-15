@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
-Prompt per Nano Banana delle insegne di Galatina (Tools/negozi_galatina.json) e larghezza vera di ognuna.
-Scrive Tools/grafiche_ia/prompt_insegne_galatina.json; quando l'utente manda l'immagine n. X:
-  python3 Tools/prepara_grafica.py <immagine> Tools/grafiche_ia/insegne/<id>.png --insegna <larghezza>
+Dati delle insegne di Galatina per Nano Banana: tipo di insegna, formato e larghezza vera di ogni negozio
+(Tools/negozi_galatina.json). Li usa prompt_grafiche.py, che scrive i prompt nella sezione I.
 """
 import json, os
 
@@ -87,25 +86,3 @@ INSEGNE = {
 }
 
 ORIENT = {"21:9": "orizzontale", "1:1": "quadrato"}
-
-
-def main():
-    negozi = json.load(open(os.path.join(HERE, "..", "negozi_galatina.json"), encoding="utf-8"))["negozi"]
-    out = []
-    for n in negozi:
-        if n["id"] not in INSEGNE:
-            continue
-        fmt, larg, desc = INSEGNE[n["id"]]
-        cm = round(larg * 100)
-        testo = (f"Formato {fmt}, {ORIENT[fmt]}.\nInsegna di un negozio nel centro di Galatina (Salento), larga circa {cm} cm: "
-                 f"{desc}\n{CODA}")
-        out.append({"n": len(out) + 1, "id": n["id"], "nome": f"{n['nome']} {n['titolo'].title().replace(' E ', ' e ').replace(' Di ', ' di ').replace(' Della ', ' della ').replace(' Dei ', ' dei ').replace(' Del ', ' del ').replace(' Degli ', ' degli ')}",
-                    "formato": fmt, "larghezza": larg, "prompt": testo})
-    mancano = set(INSEGNE) - {o["id"] for o in out}
-    assert not mancano, mancano
-    json.dump(out, open(os.path.join(HERE, "prompt_insegne_galatina.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(len(out), "prompt")
-
-
-if __name__ == "__main__":
-    main()

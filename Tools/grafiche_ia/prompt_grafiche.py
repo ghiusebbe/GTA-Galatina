@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""
+Tutti i prompt per Nano Banana delle grafiche del gioco, divisi per sezione:
+  A = loghi delle marche dei veicoli e scritte dei modelli
+  H = interfaccia (HUD): logo del gioco, radio, icone, schermate di caricamento
+  I = insegne dei negozi di Galatina (da prompt_insegne_galatina.py)
+
+Scrive:
+  Tools/grafiche_ia/prompt_grafiche.json   (codice, nome, formato, prompt, misura: per preparare le immagini)
+  Docs/Salento/PROMPT_GRAFICHE.md          (lo stesso elenco da leggere)
+Uso: python3 Tools/grafiche_ia/prompt_grafiche.py
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import prompt_insegne_galatina as ins  # noqa: E402
+
+ORIENT = {"21:9": "orizzontale", "16:9": "orizzontale", "1:1": "quadrato", "2:3": "verticale"}
+
+CODA_FOTO = ("Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, "
+             "niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. "
+             "Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.")
+CODA_HUD = ("Grafica per l'interfaccia di un videogioco open world anni 2000: forme semplici e piene, contorno scuro "
+            "spesso, colori caldi del Salento, leggibile anche molto piccola. Vista di fronte, piatta, niente persone. "
+            "Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno.")
+CODA_SCENA = ("Illustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. "
+              "Il centro dell'immagine resta più calmo e meno dettagliato, perché sopra ci va il logo del gioco; "
+              "i soggetti stanno ai lati e in basso. Nessun marchio reale, nessuna persona famosa. Niente scritte.")
+
+NO_VERO = " Non deve somigliare al logo vero della marca a cui si ispira."
+
+# ------------------------------------------------------------------ A: veicoli
+# marca: (descrizione dello stemma). Fiet è già fatto (Tools/grafiche_ia/da_usare/logo_fiet.png).
+MARCHE = [
+    ("Lancetta", "Scudo blu smaltato bordato di cromo, con una lancetta d'orologio dorata in diagonale e la scritta \"LANCETTA\" in stampatello cromato."),
+    ("Alfa Remo", "Stemma rotondo cromato diviso in due: a sinistra una torre merlata bianca su rosso, a destra un ramo d'ulivo verde su bianco, intorno la scritta \"ALFA REMO\"."),
+    ("Autonera", "Stemma rotondo nero lucido con un fiore di primula bianco al centro e la scritta \"AUTONERA\" in cromo sul bordo."),
+    ("Ferruri", "Scudo giallo smaltato con un galletto nero rampante, sopra la scritta \"FERRURI\" in corsivo nero, cornice cromata."),
+    ("Maserotti", "Stemma ovale blu con un'ancora d'argento al centro e la scritta \"MASEROTTI\" cromata sotto."),
+    ("Mercedez", "Stemma rotondo cromato con dentro un fiore di cappero stilizzato a quattro petali, scritta \"MERCEDEZ\" sottile sul bordo."),
+    ("Lata", "Stemma rettangolare cromato con un orso stilizzato in rilievo e la scritta \"LATA\" in stampatello."),
+    ("Mitsubushi", "Tre cerchi rossi in fila dentro un ovale cromato e la scritta \"MITSUBUSHI\" sotto."),
+    ("Iveko", "Scritta \"IVEKO\" in lettere cromate grosse e squadrate su una targhetta verde scuro, stile camion anni '90."),
+    ("OM", "Targhetta tonda in alluminio con le lettere \"OM\" in rilievo e un piccolo gattino stilizzato, stile camion anni '60."),
+    ("Piaggo", "Rombo azzurro smaltato con un'ape stilizzata in cromo e la scritta \"PIAGGO\"."),
+    ("Lamborghina", "Triangolo rovesciato nero e oro con una capra rampante e la scritta \"LAMBORGHINA\", stemma da trattore."),
+    ("Aprilla", "Adesivo da serbatoio di moto: una grande \"A\" rossa con due ali di rondine e la scritta \"APRILLA\"."),
+    ("Ducatti", "Stemma ovale nero con un fulmine giallo e la scritta \"DUCATTI\" bianca, da serbatoio di moto."),
+    ("Cagivo", "Adesivo da serbatoio di moto: un ippopotamo stilizzato rosso e la scritta \"CAGIVO\"."),
+    ("Moto Guzzo", "Stemma da serbatoio in metallo dorato: un gufo con le ali aperte sopra la scritta \"MOTO GUZZO\"."),
+    ("Quaddo", "Adesivo con quattro ruote stilizzate in quadrato e la scritta arancione \"QUADDO\", stile fuoristrada."),
+]
+
+# scritte cromate dei modelli più comuni (peso >= 3 in veicoli.json, più le auto speciali)
+def modelli():
+    v = json.load(open(os.path.join(HERE, "..", "..", "Assets", "Salento", "Resources", "Salento", "veicoli.json"),
+                       encoding="utf-8"))["veicoli"]
+    out, visti = [], set()
+    for x in sorted(v, key=lambda x: -x.get("peso", 0)):
+        if x.get("tipo", "auto") not in ("auto", "furgone", "ape") or x["marca"] in ("Ambulanza", "Carabinieri", "Polizia", "Taxi"):
+            continue
+        if x.get("peso", 0) < 3 or x["modello"] in visti:
+            continue
+        visti.add(x["modello"])
+        out.append((x["marca"], x["modello"]))
+    return out
+
+
+def sezione_a():
+    out = []
+    for marca, desc in MARCHE:
+        out.append(dict(nome=f"Stemma {marca}", formato="1:1", misura="--logo 256",
+                        testo=f"Stemma da cofano di un veicolo italiano inventato, marca \"{marca}\": {desc}" + NO_VERO, coda=CODA_FOTO))
+    for marca, modello in modelli():
+        out.append(dict(nome=f"Scritta {marca} {modello}", formato="21:9", misura="--logo 512",
+                        testo=f"Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: "
+                              f"la parola \"{modello}\" in lettere singole di plastica cromata, carattere tipico di quegli "
+                              f"anni, un po' opaca e graffiata.", coda=CODA_FOTO))
+    return out
+
+
+# ------------------------------------------------------------------ H: interfaccia
+def sezione_h():
+    h = []
+    add = lambda nome, fmt, misura, testo, coda=CODA_HUD: h.append(dict(nome=nome, formato=fmt, misura=misura, testo=testo, coda=coda))
+    add("Logo del gioco", "16:9", "--logo 1024",
+        "Logo del titolo del videogioco \"Salento Stories\": la parola \"SALENTO\" grande e spessa color tufo con "
+        "contorno nero, sotto \"Stories\" in corsivo rosso pompeiano, dietro un tamburello della pizzica e un ramo "
+        "d'ulivo, stile logo dei giochi open world anni 2000.")
+    radio = [
+        ("Radio Norma", "pizzica e tradizione", "un tamburello rosso con i nastri colorati e la scritta \"RADIO NORMA\""),
+        ("Radio Grecìa", "notizie", "un microfono d'epoca davanti a un sole greco azzurro e bianco e la scritta \"RADIO GRECÌA\""),
+        ("TeleRamo FM", "sport e pubblicità", "un pallone giallorosso e un ramo d'ulivo con la scritta \"TELERAMO FM\""),
+        ("Radio Eden", "reggae salentino", "una foglia di fico d'india verde, gialla e rossa e la scritta \"RADIO EDEN\""),
+    ]
+    for nome, genere, desc in radio:
+        add(f"Logo {nome}", "1:1", "--logo 256",
+            f"Logo rotondo della stazione radio inventata \"{nome}\" ({genere}) per la ruota delle radio del gioco: {desc}.")
+    add("Stella ricercato (piena)", "1:1", "--logo 128",
+        "Icona di una stella a cinque punte dorata e lucida con contorno nero, per il livello di ricercato.")
+    add("Stella ricercato (vuota)", "1:1", "--logo 128",
+        "Icona di una stella a cinque punte vuota, solo il contorno nero con l'interno grigio scuro trasparente.")
+    armi = [("arma_0", "un pugno chiuso"), ("arma_336", "una mazza da baseball di legno"), ("arma_346", "una pistola semiautomatica nera"),
+            ("arma_350", "un fucile a canne mozze"), ("arma_352", "una mitraglietta compatta"), ("arma_357", "un fucile da caccia con calcio di legno")]
+    for f, desc in armi:
+        add(f"Icona arma: {desc}", "1:1", f"--logo 128 ({f}.png)",
+            f"Icona dell'arma in mano per l'angolo in alto dell'interfaccia: {desc}, vista di lato, disegnata con contorno "
+            f"nero spesso e ombreggiatura semplice.")
+    blip = [("missione", "un cerchio giallo con una lettera \"M\" nera"), ("officina", "una chiave inglese bianca su cerchio blu"),
+            ("casa (salvataggio)", "una casetta bianca su cerchio verde"), ("armeria", "una pistola bianca su cerchio rosso"),
+            ("ospedale", "una croce bianca su cerchio rosso scuro"), ("bar", "una tazzina di caffè bianca su cerchio marrone"),
+            ("festa della pizzica", "un tamburello bianco su cerchio viola"), ("spiaggia", "un ombrellone bianco su cerchio azzurro")]
+    for nome, desc in blip:
+        add(f"Icona mappa: {nome}", "1:1", "--logo 64", f"Icona tonda per la mappa e il radar del gioco: {desc}, contorno nero.")
+    scene = [
+        "Un'Apetta carica di cassette di olive che corre su una strada di campagna tra ulivi secolari e muretti a secco al tramonto.",
+        "Una piazza barocca di Galatina di notte durante la festa, con le luminarie accese e la banda sulla cassa armonica.",
+        "Una Fiet Pandora rossa parcheggiata davanti a una pajara di pietra, con il mare di Porto Selvaggio sullo sfondo.",
+    ]
+    for i, s in enumerate(scene, 1):
+        add(f"Schermata di caricamento {i}", "16:9", f"jpg 1280x720 in Resources/Salento/Hud/caricamento_{i}.jpg", s, CODA_SCENA)
+    return h
+
+
+# ------------------------------------------------------------------ I: insegne
+def sezione_i():
+    negozi = json.load(open(os.path.join(HERE, "..", "negozi_galatina.json"), encoding="utf-8"))["negozi"]
+    out = []
+    for n in negozi:
+        if n["id"] not in ins.INSEGNE:
+            continue
+        fmt, larg, desc = ins.INSEGNE[n["id"]]
+        nome = n["nome"] + " " + n["titolo"].title()
+        out.append(dict(nome=nome, formato=fmt, misura=f"--insegna {larg} ({n['id']})",
+                        testo=f"Insegna di un negozio nel centro di Galatina (Salento), larga circa {round(larg * 100)} cm: {desc}",
+                        coda=ins.CODA))
+    return out
+
+
+SEZIONI = [
+    ("A", "Loghi delle auto", "Stemmi delle marche (sul muso e sul serbatoio) e scritte cromate dei modelli.", sezione_a),
+    ("H", "Interfaccia", "Logo del gioco, radio, stelle del ricercato, icone delle armi e della mappa, schermate di caricamento.", sezione_h),
+    ("I", "Insegne di Galatina", "Un'insegna diversa per ogni negozio.", sezione_i),
+]
+
+
+def main():
+    tutto = []
+    md = ["# Prompt delle grafiche (Nano Banana)", "",
+          "Generato da `Tools/grafiche_ia/prompt_grafiche.py`: non modificare a mano. Ogni prompt ha il formato in prima",
+          "riga e la frase finale già dentro. L'immagine fatta si manda a Claude col suo codice (es. \"A3\"); la colonna",
+          "*misura* dice come prepararla con `Tools/prepara_grafica.py`. La stessa lista, con il pulsante Copia, è",
+          "nella pagina \"Prompt grafiche del Salento\".", ""]
+    for sig, titolo, sotto, fn in SEZIONI:
+        voci = fn()
+        md += [f"## {sig} · {titolo}", "", sotto, ""]
+        for i, v in enumerate(voci, 1):
+            codice = f"{sig}{i}"
+            prompt = f"Formato {v['formato']}, {ORIENT[v['formato']]}.\n{v['testo']}\n{v['coda']}"
+            tutto.append(dict(codice=codice, sezione=titolo, nome=v["nome"], formato=v["formato"], misura=v["misura"], prompt=prompt))
+            md += [f"### {codice} · {v['nome']}", "", f"Misura: `{v['misura']}`", "", "```", prompt, "```", ""]
+    json.dump(tutto, open(os.path.join(HERE, "prompt_grafiche.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open(os.path.join(HERE, "..", "..", "Docs", "Salento", "PROMPT_GRAFICHE.md"), "w", encoding="utf-8").write("\n".join(md))
+    print(len(tutto), "prompt:", ", ".join(f"{s} {sum(1 for t in tutto if t['codice'][0] == s)}" for s, *_ in SEZIONI))
+
+
+if __name__ == "__main__":
+    main()

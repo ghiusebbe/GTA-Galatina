@@ -1,6 +1,6 @@
 ---
 name: salento-mondo
-description: Lavorare sulla mappa e sui luoghi di GTA-Galatina — world.json (paesi, strade, luoghi/POI), import da OpenStreetMap, posizione e orientamento dei luoghi, level design di piazze e quartieri. Usala quando l'utente chiede di aggiungere o spostare un luogo, un paese o una strada, di importare un paese da OSM, o di sistemare come è fatta una zona.
+description: Lavorare sulla mappa e sui luoghi di Salento Stories — world.json (paesi, strade, luoghi/POI), import da OpenStreetMap, posizione e orientamento dei luoghi, level design di piazze e quartieri. Usala quando l'utente chiede di aggiungere o spostare un luogo, un paese o una strada, di importare un paese da OSM, o di sistemare come è fatta una zona.
 ---
 
 # Mappa, paesi e luoghi

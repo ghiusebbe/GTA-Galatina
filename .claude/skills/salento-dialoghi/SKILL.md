@@ -1,6 +1,6 @@
 ---
 name: salento-dialoghi
-description: Rivedere i dialoghi di GTA-Galatina (missioni, radio, passanti) per renderli più naturali, più divertenti e più immersivi — togliere battute troppo scritte, spiegoni, chiuse a effetto e aforismi; aggiungere comicità salentina (la cosa sbagliata al momento sbagliato, scortesia, tormentoni) e dettagli veri di paese; tenere il ritmo da GTA. Usala quando l'utente chiede di "sistemare", "umanizzare", "rendere più naturali", "più divertenti" o "più immersivi" i dialoghi o il copione, o dopo aver scritto battute nuove, prima di dire "fatto".
+description: Rivedere i dialoghi di Salento Stories (missioni, radio, passanti) per renderli più naturali, più divertenti e più immersivi — togliere battute troppo scritte, spiegoni, chiuse a effetto e aforismi; aggiungere comicità salentina (la cosa sbagliata al momento sbagliato, scortesia, tormentoni) e dettagli veri di paese; tenere il ritmo da GTA. Usala quando l'utente chiede di "sistemare", "umanizzare", "rendere più naturali", "più divertenti" o "più immersivi" i dialoghi o il copione, o dopo aver scritto battute nuove, prima di dire "fatto".
 ---
 
 # Dialoghi naturali

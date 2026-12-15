@@ -136,7 +136,7 @@ def main():
     altri = sum(n for sp, n in count.items() if sp not in VOCE)
     cast.append(f"| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | {altri} | Ognuno col dialetto del suo paese | Vedi colonna zona |")
 
-    head = f"""# Copione di doppiaggio — *Lu Mussu te la Taranta* (BOZZA TEMPORANEA)
+    head = f"""# Copione di doppiaggio — *Salento Stories* (BOZZA TEMPORANEA)
 
 > ⚠️ Versione provvisoria: battute e dialetto ancora da rivedere, non registrare.
 
