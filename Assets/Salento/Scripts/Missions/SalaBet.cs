@@ -1066,7 +1066,8 @@ namespace Salento.Missions
             var tv = SalaSlotInterno.TvCalcio;
             float w = Mathf.Min(VW, 720f * 16f / 9f);
             var schermo = new Rect((VW - w) * 0.5f, (720f - w * 9f / 16f) * 0.5f, w, w * 9f / 16f);
-            if (fase == Fase.Scommesse) Neutro(schermo);   // mentre si gioca la schedina: fondo neutro, niente filmati
+            // mentre si gioca la schedina, o finché il filmato non parte: fondo neutro (non il campetto a quadretti della TV)
+            if (fase == Fase.Scommesse || !(tv is RenderTexture)) Neutro(schermo);
             else if (tv != null)
             {
                 if (SalaSlotInterno.TvSpecchio) GUI.DrawTextureWithTexCoords(schermo, tv, new Rect(1f, 0f, -1f, 1f));

@@ -39,7 +39,8 @@ namespace Salento.Missions
         readonly int m_quanti;
 
         int m_attivo = -1, m_prossimo = -1;
-        long m_frameAlVia;
+        long m_frameCercato;
+        VideoPlayer m_cercato;   // il lettore che ha appena finito di saltare al punto giusto
         float m_fine;            // quando finisce l'inquadratura in onda (Time.time)
         float m_durataProssima, m_daProssimo, m_avviatoAlle;
         bool m_avviato;
@@ -80,13 +81,14 @@ namespace Salento.Missions
                 m_rt[i] = new RenderTexture(W, H, 0, RenderTextureFormat.ARGB32) { name = "tv_video_" + i, filterMode = FilterMode.Bilinear };
                 var v = go.AddComponent<VideoPlayer>();
                 v.playOnAwake = false;
-                v.isLooping = true;
+                v.isLooping = false;   // gli spezzoni non superano mai il filmato: in fondo resta fermo, non riparte dall'inizio
                 v.skipOnDrop = true;
                 v.waitForFirstFrame = true;
                 v.audioOutputMode = VideoAudioOutputMode.None;
                 v.renderMode = VideoRenderMode.RenderTexture;
                 v.targetTexture = m_rt[i];
                 v.aspectRatio = VideoAspectRatio.FitOutside;
+                v.seekCompleted += x => { m_cercato = x; m_frameCercato = x.frame; };
                 m_lettori[i] = v;
             }
             m_folla = go.AddComponent<AudioSource>();
@@ -183,19 +185,22 @@ namespace Salento.Missions
                 m_specchioProssimo = specchio;
                 Usato(s);
             }
-            // si manda in onda quando tocca e quando il lettore ha davvero il fotogramma giusto
+            // si manda in onda quando tocca e quando il lettore ha davvero il fotogramma giusto: due fotogrammi dopo il salto,
+            // perché la sua immagine tiene ancora per un attimo l'ultima inquadratura che aveva mostrato
             if (m_prossimo >= 0 && ora >= m_fine)
             {
                 var v = m_lettori[m_prossimo];
                 if (!m_avviato && v.isPrepared)
                 {
-                    v.time = m_daProssimo;
+                    // dall'inizio non serve saltare; altrimenti si aspetta che il salto sia finito, se no per un
+                    // attimo si vede l'inizio dello spezzone
+                    if (m_daProssimo < 0.05f) { m_cercato = v; m_frameCercato = v.frame; }
+                    else { m_cercato = null; v.time = m_daProssimo; }
                     v.Play();
                     m_avviato = true;
-                    m_frameAlVia = v.frame;
                     m_avviatoAlle = ora;
                 }
-                if (m_avviato && (v.frame != m_frameAlVia || ora >= m_avviatoAlle + 0.4f))
+                if (m_avviato && ((m_cercato == v && v.frame >= m_frameCercato + 2) || ora >= m_avviatoAlle + 1.2f))
                 {
                     if (m_attivo >= 0 && m_attivo != m_prossimo) m_lettori[m_attivo].Pause();
                     m_attivo = m_prossimo;
