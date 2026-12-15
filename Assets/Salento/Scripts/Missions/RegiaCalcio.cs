@@ -64,7 +64,8 @@ namespace Salento.Missions
                     else if (parti[i] == "sx") s.verso = -1;
                     else if (parti[i].Length > 1 && parti[i][0] == 'm' && int.TryParse(parti[i].Substring(1), out int d)) s.momento = d * 0.1f;
                 }
-                if (s.momento <= 0f) s.momento = Mathf.Min(s.durata * 0.6f, 5f);
+                // senza mNN: i gol a metà, le occasioni (tagliate fino a poco dopo il tiro) verso la fine
+                if (s.momento <= 0f) s.momento = s.tipo == "gol" ? Mathf.Min(s.durata * 0.6f, 5f) : Mathf.Max(1f, s.durata - 2.5f);
                 if (s.durata < 1f) continue;
                 if (!m_tipi.TryGetValue(s.tipo, out var lista)) m_tipi[s.tipo] = lista = new List<Spezzone>();
                 lista.Add(s);

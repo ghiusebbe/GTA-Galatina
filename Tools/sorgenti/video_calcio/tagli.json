@@ -30,19 +30,19 @@
     { "sorgente": "b", "da": "84:55", "a": "85:10", "tipo": "azione" },
 
     { "sorgente": "s", "da": "1:50", "a": "1:57", "tipo": "azione" },
-    { "sorgente": "s", "da": "2:05.5", "a": "2:11", "tipo": "parata" },
-    { "sorgente": "s", "da": "2:15", "a": "2:21.5", "tipo": "parata" },
-    { "sorgente": "s", "da": "3:06", "a": "3:12.5", "tipo": "tiro" },
-    { "sorgente": "s", "da": "3:16", "a": "3:24", "tipo": "parata" },
+    { "sorgente": "s", "da": "1:59.5", "a": "2:11", "tipo": "parata" },
+    { "sorgente": "s", "da": "2:12", "a": "2:21.5", "tipo": "parata" },
+    { "sorgente": "s", "da": "3:02", "a": "3:12.5", "tipo": "tiro" },
+    { "sorgente": "s", "da": "3:13.5", "a": "3:24", "tipo": "parata" },
     { "sorgente": "s", "da": "3:39", "a": "3:43.5", "tipo": "pubblico" },
 
     { "sorgente": "q", "da": "11:16", "a": "11:30", "tipo": "fallo" },
     { "sorgente": "q", "da": "41:06", "a": "41:20", "tipo": "angolo" },
-    { "sorgente": "q", "da": "85:57", "a": "86:05", "tipo": "tiro" },
+    { "sorgente": "q", "da": "85:47", "a": "86:06", "tipo": "tiro" },
 
-    { "sorgente": "p", "da": "24:57", "a": "25:09.5", "tipo": "tiro" },
+    { "sorgente": "p", "da": "24:51", "a": "25:09.5", "tipo": "tiro" },
     { "sorgente": "p", "da": "25:11", "a": "25:24", "tipo": "azione" },
-    { "sorgente": "p", "da": "34:10", "a": "34:17.5", "tipo": "tiro" },
+    { "sorgente": "p", "da": "34:01", "a": "34:17.5", "tipo": "tiro" },
     { "sorgente": "p", "da": "34:20", "a": "34:39", "tipo": "azione" },
     { "sorgente": "p", "da": "84:10", "a": "84:26", "tipo": "angolo" }
   ]
