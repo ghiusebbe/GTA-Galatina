@@ -62,6 +62,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Provata il 14/12/2026 l'officina alla GTA (`OfficinaModShop`): riparazione, 8 vernici, 4 cerchi, alettoni, minigonne, presa d'aria, 3 livelli di motore, assetto e rinforzo: tutte le voci si comprano e i conti tornano. La telecamera ora gira dal lato libero se ha un muro vicino. Manca: provarla guidando con le modifiche montate; l'insegna "Don Mimmo" si legge al contrario vista da un lato.
 - [ ] **Missioni varie**: non solo "vai lì, torna qui"; inseguimenti, pedinamenti, fughe, missioni a tempo
 - [ ] **Checkpoint a metà missione**: se si fallisce non si rifà tutto
+- [ ] **Filmati di calcio veri sul televisore della sala SalentoBet** (i virtualini, come in una sala vera)
+  - Scritto il 15/12/2026, il lettore (`Missions/RegiaCalcio.cs`): monta spezzoni brevi a caso seguendo la partita virtuale in evidenza. Chi ha più gol attesi attacca di più, le partite da gol hanno più tiri, parate e angoli, chi perde spinge nel finale, lo spezzone del gol parte perché la palla entri quando cambia il punteggio, poi l'esultanza; prima del fischio il pubblico. Se lo spezzone attacca dalla parte sbagliata si gira a specchio. Senza filmati resta il campo disegnato. Compila (controllo fuori da Unity); acceso il modulo video di Unity nel `manifest.json`.
+  - Scritto lo stesso giorno lo strumento che taglia: `Tools/video_calcio.py` legge `Tools/sorgenti/video_calcio/tagli.json` e fa spezzoni da 320x180, 15 fotogrammi al secondo, senza audio (provato con un video finto: circa 30 KB l'uno). Regole e formato in `Tools/sorgenti/video_calcio/LEGGIMI.md`.
+  - Manca, l'utente: scaricare dal PC 2-3 partite intere con licenza **CC0 o CC BY** (niente NC né ND), solo adulti, inquadratura larga da tribuna, niente primi piani né sponsor grandi; metterle in `Tools/sorgenti/video_calcio/` e mandare link, autore e licenza di ognuna. Dal cloud YouTube e Wikimedia bloccano lo scaricamento.
+  - Manca, poi: scegliere i tagli (azioni, tiri, parate, angoli, falli, gol con il momento in cui entra la palla, esultanze, pubblico) e scriverli in `tagli.json`; lanciare `video_calcio.py`; crediti nel README; provare in gioco che i filmati partano, che il gol arrivi col punteggio, che lo specchio sia giusto e che a tutto schermo (diretta) si veda bene.
 
 ## 3. Il mondo che risponde
 
