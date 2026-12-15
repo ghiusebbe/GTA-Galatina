@@ -38,3 +38,5 @@ Spezzoni veri, a bassa risoluzione, che `RegiaCalcio.cs` monta a caso seguendo l
 
 Se chi ha girato il video ci ha messo il suo logo, scrivi nella sorgente `"logo": [x, y, larghezza, altezza]` in pixel
 del video originale: lo strumento lo cancella (filtro `delogo` di ffmpeg).
+Se il video ha un tabellone fisso o una striscia di sponsor lungo un bordo, scrivi `"ritaglio": [x, y, larghezza, altezza]`:
+lo strumento tiene solo quel rettangolo (poi lo riempie a 320x180 tagliando i lati).

@@ -55,13 +55,16 @@ def main():
         elif s.get("file") and os.path.getsize(percorso) < 1000:
             errori.append(f"sorgente '{sid}': {s['file']} è un segnaposto Git LFS, scaricalo con git lfs pull")
         sorgenti[sid] = percorso
-        logo = s.get("logo")
+        # "logo": lo cancella (delogo); "ritaglio": tiene solo quel rettangolo (via tabelloni e strisce di sponsor)
         loghi[sid] = ""
-        if logo is not None:
-            if isinstance(logo, list) and len(logo) == 4 and all(isinstance(v, int) for v in logo):
-                loghi[sid] = "delogo=x={}:y={}:w={}:h={},".format(*logo)
+        for chiave, filtro in (("logo", "delogo=x={}:y={}:w={}:h={},"), ("ritaglio", "crop=x={}:y={}:w={}:h={},")):
+            v = s.get(chiave)
+            if v is None:
+                continue
+            if isinstance(v, list) and len(v) == 4 and all(isinstance(n, int) for n in v):
+                loghi[sid] += filtro.format(*v)
             else:
-                errori.append(f"sorgente '{sid}': 'logo' va scritto [x, y, larghezza, altezza] in pixel del video")
+                errori.append(f"sorgente '{sid}': '{chiave}' va scritto [x, y, larghezza, altezza] in pixel del video")
 
     fatti = {}
     numeri = {}

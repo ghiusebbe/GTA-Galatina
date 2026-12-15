@@ -3,7 +3,13 @@
     { "id": "a", "file": "monte_procida_summa.mp4", "link": "https://www.youtube.com/watch?v=G2ChNCzeGLQ",
       "autore": "VBS - Italia", "licenza": "CC BY 3.0", "logo": [10, 6, 48, 44] },
     { "id": "b", "file": "monte_procida_afronapoli.mp4", "link": "https://www.youtube.com/watch?v=2TYdfhulPtw",
-      "autore": "VBS - Italia", "licenza": "CC BY 3.0", "logo": [580, 304, 50, 48] }
+      "autore": "VBS - Italia", "licenza": "CC BY 3.0", "logo": [580, 304, 50, 48] },
+    { "id": "s", "file": "sintesi_procida_afronapoli.mp4", "link": "https://www.youtube.com/watch?v=23VjClg2L7Y",
+      "autore": "VBS - Italia", "licenza": "CC BY 3.0", "logo": [580, 304, 50, 48] },
+    { "id": "q", "file": "monte_procida_quartograd.mp4", "link": "https://www.youtube.com/watch?v=zfNurdAW_JY",
+      "autore": "VBS - Italia", "licenza": "CC BY 3.0", "logo": [586, 8, 48, 42] },
+    { "id": "p", "file": "palombara_nova7.mp4", "link": "https://www.youtube.com/watch?v=JIzvyjBdyK0",
+      "autore": "FLASH SPORT", "licenza": "CC BY 3.0", "ritaglio": [0, 48, 640, 264] }
   ],
   "tagli": [
     { "sorgente": "a", "da": "25:41", "a": "25:53.8", "tipo": "gol", "momento": 11.6 },
@@ -21,6 +27,23 @@
     { "sorgente": "a", "da": "51:08", "a": "51:40", "tipo": "azione" },
     { "sorgente": "b", "da": "30:00", "a": "30:10", "tipo": "azione" },
     { "sorgente": "b", "da": "79:55", "a": "80:10", "tipo": "azione" },
-    { "sorgente": "b", "da": "84:55", "a": "85:10", "tipo": "azione" }
+    { "sorgente": "b", "da": "84:55", "a": "85:10", "tipo": "azione" },
+
+    { "sorgente": "s", "da": "1:50", "a": "1:57", "tipo": "azione" },
+    { "sorgente": "s", "da": "2:05.5", "a": "2:11", "tipo": "parata" },
+    { "sorgente": "s", "da": "2:15", "a": "2:21.5", "tipo": "parata" },
+    { "sorgente": "s", "da": "3:06", "a": "3:12.5", "tipo": "tiro" },
+    { "sorgente": "s", "da": "3:16", "a": "3:24", "tipo": "parata" },
+    { "sorgente": "s", "da": "3:39", "a": "3:43.5", "tipo": "pubblico" },
+
+    { "sorgente": "q", "da": "11:16", "a": "11:30", "tipo": "fallo" },
+    { "sorgente": "q", "da": "41:06", "a": "41:20", "tipo": "angolo" },
+    { "sorgente": "q", "da": "85:57", "a": "86:05", "tipo": "tiro" },
+
+    { "sorgente": "p", "da": "24:57", "a": "25:09.5", "tipo": "tiro" },
+    { "sorgente": "p", "da": "25:11", "a": "25:24", "tipo": "azione" },
+    { "sorgente": "p", "da": "34:10", "a": "34:17.5", "tipo": "tiro" },
+    { "sorgente": "p", "da": "34:20", "a": "34:39", "tipo": "azione" },
+    { "sorgente": "p", "da": "84:10", "a": "84:26", "tipo": "angolo" }
   ]
 }
