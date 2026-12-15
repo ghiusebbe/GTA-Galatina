@@ -71,6 +71,7 @@ Altre voci del menu **Salento**:
 | **Controllo missioni (circa 4 min)** | Avvia una per una tutte le missioni e segnala quelle che non partono, falliscono da sole o danno errori |
 | **Foto dei luoghi delle missioni (in Play)** | Fogli 4×4 con le foto di tutti i posti usati dalle missioni |
 | **Controllo partita (30 s)** | Avvia il Play, chiama i Carabinieri e dopo 30 s scrive OK o FALLITO (errori in console, RAM oltre 5,5 GB, nessuna volante arrivata) |
+| **Giro di misura (circa 1 min)** | Porta Uccio nel centro di Lecce, a Galatina, in campagna e al porto di Gallipoli, misura i fotogrammi al secondo in ognuno e li scrive in `Logs/misure_fps.txt`: per confrontare prima e dopo un cambiamento |
 | **Verifica sistemi (Self-Test)** | Controlla che i sistemi di gioco siano a posto |
 | **Test → Prova prima missione e armi** | Prova veloce della missione 1 |
 | **Crea prefab dei monumenti dai modelli** / **Crea animazioni personaggi** | Rigenera prefab e animazioni dopo aver cambiato i modelli |
@@ -95,6 +96,7 @@ Altre voci del menu **Salento**:
 | **Invio** / **Backspace** | Salta la battuta di dialogo | Salta la battuta di dialogo |
 | **J** | Diario delle missioni | |
 | **Tab** | Mappa grande (rotellina = zoom, frecce = sposta) | |
+| **F3** | Fotogrammi al secondo in alto a sinistra | Fotogrammi al secondo |
 
 **Gamepad** (nomi Xbox; i pad PlayStation sono riconosciuti da soli: A = croce, B = cerchio, X = quadrato, Y = triangolo, Back = Share, Start = Options). Tutto in `Scripts/Core/Comandi.cs`.
 

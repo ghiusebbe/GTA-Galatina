@@ -1,0 +1,97 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Salento.Core
+{
+    /// <summary>
+    /// F3 mostra in alto a sinistra i fotogrammi al secondo (media e momento peggiore degli ultimi 2 secondi).
+    /// Giro() porta Uccio su punti fissi della mappa, misura ognuno per 8 secondi e scrive i numeri in Logs/misure_fps.txt
+    /// (lo lancia il menu Salento > Giro di misura): serve a confrontare prima e dopo un cambiamento.
+    /// </summary>
+    public class Misure : MonoBehaviour
+    {
+        public static Misure Instance { get; private set; }
+        public static bool InGiro { get; private set; }
+
+        static readonly string[] Punti = { "lecce", "galatina", "sp_galatina_masseria", "gallipoli_porto" };
+        static readonly string[] NomiPunti = { "centro di Lecce", "Galatina (traffico)", "campagna", "mare (Gallipoli)" };
+        const float Assesta = 5f, Misura = 8f;
+
+        bool m_visibile;
+        readonly float[] m_ultimi = new float[240];
+        int m_n;
+        float m_prossimo;
+        string m_testo = "";
+        GUIStyle m_stile;
+
+        void Awake() => Instance = this;
+
+        void Update()
+        {
+            if (Comandi.Giu(KeyCode.F3)) m_visibile = !m_visibile;
+            m_ultimi[m_n++ % m_ultimi.Length] = Time.unscaledDeltaTime;
+            if (!m_visibile || Time.unscaledTime < m_prossimo) return;
+            m_prossimo = Time.unscaledTime + 0.5f;
+            float somma = 0f, peggio = 0f;
+            int quanti = 0;
+            for (int i = 0; i < m_ultimi.Length && somma < 2f; i++)
+            {
+                float d = m_ultimi[(m_n - 1 - i + m_ultimi.Length * 4) % m_ultimi.Length];
+                if (d <= 0f) break;
+                somma += d; peggio = Mathf.Max(peggio, d); quanti++;
+            }
+            if (quanti > 0) m_testo = $"{quanti / somma:0} fps   ({somma / quanti * 1000f:0.0} ms, peggiore {peggio * 1000f:0} ms)";
+        }
+
+        void OnGUI()
+        {
+            if (!m_visibile && !InGiro) return;
+            if (m_stile == null) m_stile = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold };
+            var r = new Rect(12, 8, 520, 26);
+            GUI.color = Color.black; GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), m_testo, m_stile);
+            GUI.color = Color.white; GUI.Label(r, m_testo, m_stile);
+        }
+
+        public void Giro() { if (!InGiro) StartCoroutine(FaiGiro()); }
+
+        IEnumerator FaiGiro()
+        {
+            InGiro = true;
+            m_visibile = true;
+            var mondo = Salento.World.SalentoWorld.Instance;
+            var righe = new List<string>();
+            var psx = Camera.main != null ? Camera.main.GetComponent<PsxLook>() : null;
+            righe.Add($"--- {System.DateTime.Now:yyyy-MM-dd HH:mm}  schermo {Screen.width}x{Screen.height}  PS2 {(psx != null && psx.enabled ? psx.height + " righe" : "spento")}");
+            var tempi = new List<float>();
+            for (int k = 0; k < Punti.Length; k++)
+            {
+                var ped = Ped.Instance;
+                if (ped == null || mondo == null || !mondo.TryGetPoi(Punti[k], out var dove, out var rot)) { righe.Add(NomiPunti[k] + ": punto non trovato"); continue; }
+                dove = mondo.FindFreeSpot(dove);
+                var cc = ped.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                ped.transform.SetPositionAndRotation(dove + Vector3.up * 0.1f, Quaternion.Euler(0f, rot.eulerAngles.y, 0f));
+                if (cc != null) cc.enabled = true;
+                Physics.SyncTransforms();
+                FollowCamera.Gira(rot.eulerAngles.y);
+
+                float fino = Time.realtimeSinceStartup + Assesta;
+                while (Time.realtimeSinceStartup < fino) yield return null;
+                tempi.Clear();
+                fino = Time.realtimeSinceStartup + Misura;
+                while (Time.realtimeSinceStartup < fino) { yield return null; tempi.Add(Time.unscaledDeltaTime); }
+                tempi.Sort();
+                float somma = 0f;
+                foreach (var t in tempi) somma += t;
+                float media = somma / tempi.Count, peggio1 = tempi[Mathf.Min(tempi.Count - 1, (int)(tempi.Count * 0.99f))];
+                righe.Add($"{NomiPunti[k],-22} {1f / media,5:0} fps  media {media * 1000f,6:0.0} ms  1% peggiore {peggio1 * 1000f,6:0.0} ms");
+            }
+            var file = System.IO.Path.Combine(Application.dataPath, "../Logs/misure_fps.txt");
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(file));
+            System.IO.File.AppendAllLines(file, righe);
+            Debug.Log("[Misure] giro finito:\n" + string.Join("\n", righe));
+            InGiro = false;
+        }
+    }
+}

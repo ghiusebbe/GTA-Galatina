@@ -74,6 +74,7 @@ namespace Salento
             cam.layerCullSpherical = true;
             cam.gameObject.AddComponent<FollowCamera>();
             cam.gameObject.AddComponent<PsxLook>();
+            cam.gameObject.AddComponent<Misure>();
 
             if (RenderSettings.sun == null)
             {
