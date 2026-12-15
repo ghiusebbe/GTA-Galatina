@@ -13,8 +13,10 @@ import os
 import sys
 import zipfile
 
+import bmesh
 import bpy
 import numpy as np
+from mathutils.bvhtree import BVHTree
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +27,8 @@ import veicoli_esterni as ve        # noqa: E402  (texture ridotte ed esportazio
 ZIP = os.path.join(HERE, "veicoli_esterni", "low_poly_car_material_system.zip")
 LUCI = "textures/UCB_Lights_and_Glass_baseColor.jpeg"
 GOMME = "textures/RB1c_Tire_1k_baseColor.jpeg"
+SOTTO = "textures/UCB_BOTTOM_GT_baseColor.png"
+GRIGLIA = (10, 520, 470, 755)                     # lamelle orizzontali in UCB_BOTTOM_GT (pixel su 2048, dall'alto)
 
 # Pezzi di UCB_Lights_and_Glass (2048 px, in pixel dall'alto a sinistra: x0, y0, x1, y1)
 RITAGLI = {
@@ -37,7 +41,9 @@ RITAGLI = {
 # id -> (cerchio della raccolta, dove vanno i ritagli: materiale nostro -> ritaglio)
 SERIE = {
     "600": {"cerchio": "Wheel_Stamped_Classic", "luci": {"fanale": "faro_tondo", "freccia": "freccia_tonda",
-                                                          "fanale_rosso": "fanale_rosso"}},
+                                                          "fanale_rosso": "fanale_rosso"},
+            "griglia": (-0.21, 0.21, 0.53, 0.66),     # x e z (m) della griglia sul muso, sotto il faro
+            "fessure": True},                         # linee scure attorno agli sportelli
 }
 
 
@@ -177,12 +183,101 @@ def luci_serie(objs, luci):
                 me.materials.pop(index=i)                       # Blender rinumera da solo le facce
 
 
+
+def fessure(objs, larga=0.007):
+    """Linea scura (fessura) lungo il bordo esterno di ogni sportello: segue lo sportello quando si apre."""
+    mat = ve.materiale("plastica_fessura", (0.035, 0.035, 0.04))
+    for o in [o for o in objs if o.name.startswith("Porta")]:
+        me = o.data
+        lato = 1.0 if o.location.x > 0 else -1.0
+        nomi = [m.name.split(".")[0] if m else "" for m in me.materials]
+        pelle = [p for p in me.polygons if nomi[p.material_index] == "vernice" and p.normal.x * lato > 0.6]
+        if not pelle:
+            continue
+        conta = {}
+        for p in pelle:
+            for e in p.edge_keys:
+                conta.setdefault(e, []).append(p)
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.verts.ensure_lookup_table()
+        if mat.name not in [m.name for m in me.materials]:
+            me.materials.append(mat)
+        mi = [m.name for m in me.materials].index(mat.name)
+        for (a, b), ps in conta.items():
+            if len(ps) != 1:
+                continue
+            p = ps[0]
+            va, vb = me.vertices[a].co, me.vertices[b].co
+            n = p.normal
+            dentro = p.center - (va + vb) / 2
+            dentro -= n * dentro.dot(n)
+            if dentro.length < 1e-5:
+                continue
+            dentro = dentro.normalized() * larga
+            su = n * 0.0025
+            q = [bm.verts.new(v) for v in (va + su, vb + su, vb + su + dentro, va + su + dentro)]
+            f = bm.faces.new(q)
+            f.material_index = mi
+            if f.normal.dot(n) < 0:
+                f.normal_flip()
+        bm.to_mesh(me)
+        bm.free()
+
+
+def griglia(objs, x0, x1, z0, z1):
+    """Griglia a lamelle (texture della serie) appoggiata sul muso: punti trovati sparando raggi sulla carrozzeria."""
+    sc = next(o for o in objs if o.name == "Scocca")
+    dg = bpy.context.evaluated_depsgraph_get()
+    albero = BVHTree.FromObject(sc, dg)
+    src = ve.pixel(bpy.data.images.load(estrai(SOTTO)))[::-1]
+    a0, b0, a1, b1 = GRIGLIA
+    tex = ricampiona(src[b0:b1, a0:a1], 128, 64)
+    img = ve.salva_png("griglia_serie", tex[::-1].copy())
+    mat = ve.materiale("plastica_griglia", (1, 1, 1), img)
+    nx, nz = 9, 5
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    righe = []
+    for j in range(nz + 1):
+        riga = []
+        for i in range(nx + 1):
+            x = x0 + (x1 - x0) * i / nx
+            z = z0 + (z1 - z0) * j / nz
+            hit = albero.ray_cast(Vector((x, -5.0, z)), Vector((0, 1, 0)))
+            if hit[0] is None:
+                bm.free()
+                raise RuntimeError(f"griglia: il muso non c'è in x={x:.2f} z={z:.2f}")
+            riga.append((bm.verts.new(hit[0] + hit[1] * 0.004), i / nx, j / nz))
+        righe.append(riga)
+    for j in range(nz):
+        for i in range(nx):
+            qs = [righe[j][i], righe[j][i + 1], righe[j + 1][i + 1], righe[j + 1][i]]
+            f = bm.faces.new([q[0] for q in qs])
+            for l, q in zip(f.loops, qs):
+                l[uv].uv = (q[1], q[2])
+            if f.normal.y > 0:                                  # deve guardare avanti (-Y)
+                f.normal_flip()
+    me = bpy.data.meshes.new("Griglia")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    # dentro la Scocca: niente pezzi nuovi per il gioco
+    g = bpy.data.objects.new("Griglia", me)
+    bpy.context.scene.collection.objects.link(g)
+    with bpy.context.temp_override(active_object=sc, selected_editable_objects=[sc, g]):
+        bpy.ops.object.join()
+
 def fai(id_):
     voce = SERIE[id_]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     objs = veicoli.costruisci(id_)
     ruote_serie(objs, voce["cerchio"])
     luci_serie(objs, voce["luci"])
+    if voce.get("fessure"):
+        fessure(objs)
+    if voce.get("griglia"):
+        griglia(objs, *voce["griglia"])
     bpy.context.view_layer.update()
     ve.esporta(id_, objs)
     tris = sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons)

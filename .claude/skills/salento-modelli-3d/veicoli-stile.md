@@ -107,5 +107,5 @@ lunghezza) e controllato in anteprima: le regole sui nomi dei pezzi funzionano g
 (UCB_*, gomme, targhe, stemmi, interni) e circa 60 cerchi. Si usa per fare veicoli nostri nello stesso stile o
 cambiare i cerchi. `Modelli/veicoli_serie.py` prende la forma da `Modelli/veicoli.py` (che poi salta quell'id) e ci
 mette sopra un cerchio della raccolta (stessa misura della ruota nostra, disegno verso fuori) e fari/fanalini ritagliati
-da UCB_Lights_and_Glass (tabella RITAGLI, pixel su 2048). Primo veicolo: l'Apetta 600. Niente Pillow: gira anche sul PC
+da UCB_Lights_and_Glass (tabella RITAGLI, pixel su 2048). Primo veicolo: l'Apetta 600, con `fessure` (linea scura di 7 mm lungo il bordo della pelle degli sportelli, dentro il pezzo Porta) e `griglia` (lamelle di UCB_BOTTOM_GT appoggiate sul muso con raggi sulla Scocca). Niente Pillow: gira anche sul PC
 dell'utente col Python di Blender. Sportelli spenti anche su 403 (Smart) e 423 (Bokaroo): vengono male.
