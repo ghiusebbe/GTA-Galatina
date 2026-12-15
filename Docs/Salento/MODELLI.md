@@ -244,8 +244,8 @@ codice di ogni grafica e la *misura* con cui prepararla; li scrive `Tools/grafic
 
 **Stemmi sui veicoli**: `blender -b --python Tools/posa_stemmi.py` spara un raggio sul muso e sul portellone di ogni
 `Veicoli/<n>.fbx` (servono i file veri: `git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/*"`) e
-scrive `Resources/Salento/stemmi_veicoli.json`. Va rilanciato quando si rifà un veicolo. Lo stemma è largo 10 cm sulle
-auto (12 su furgoni e Ape, 18 su bus e camion) e sta attaccato al pezzo che colpisce, così cade con il paraurti.
+scrive `Resources/Salento/stemmi_veicoli.json`. Va rilanciato quando si rifà un veicolo. Lo stemma occupa quanto un quadrato
+di 14 cm sulle auto (17 su furgoni e Ape, 22 sui trattori, 26 su bus e camion) e sta attaccato al pezzo che colpisce, così cade con il paraurti.
 
 **Insegne a bandiera**: se in `grafiche_ia/insegne/` c'è `<id>_bandiera.png` (solo il pannello, preparato con
 `--bandiera <metri>`, 400 px = 1 m), il gioco lo appende perpendicolare al muro a sinistra della vetrina, leggibile dai due

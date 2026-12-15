@@ -43,9 +43,14 @@ namespace Salento.Core
             if (kind != "moto" && Valido(v.ant))
             {
                 var tex = Resources.Load<Texture2D>("Salento/Marche/" + Nome(e.marca));
-                float larg = kind == "bus" || kind == "camion" ? 0.18f : kind == "trattore" ? 0.16f
-                           : kind == "furgone" || kind == "ape" ? 0.12f : 0.10f;
-                if (tex != null) Metti(car, visual, v.ant, c, fwd, lat, fwd, larg, tex, "Stemma");
+                // misura "a superficie": uno stemma largo (Iveko) o alto (Maserotti) occupa quanto uno quadrato di lato m
+                float m = kind == "bus" || kind == "camion" ? 0.26f : kind == "trattore" ? 0.22f
+                        : kind == "furgone" || kind == "ape" ? 0.17f : 0.14f;
+                if (tex != null)
+                {
+                    float asp = tex.width / Mathf.Max(1f, tex.height);
+                    Metti(car, visual, v.ant, c, fwd, lat, fwd, m * Mathf.Sqrt(asp), tex, "Stemma");
+                }
             }
             // scritta del modello dietro, sulle auto e sui furgoni
             if ((kind == "auto" || kind == "furgone") && Valido(v.post) && !string.IsNullOrEmpty(e.modello))

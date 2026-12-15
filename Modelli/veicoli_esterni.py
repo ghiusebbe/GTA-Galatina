@@ -10,7 +10,8 @@ Legge Modelli/veicoli_esterni.json e, per ogni modello, apre lo zip scaricato da
   - i materiali coi nomi del gioco: vernice (il gioco la ricolora), vetro_auto, interni, plastica_sotto, gomma,
     cerchione, cromo, fanale, fanale_rosso, targa... (Looks.PolishVehicle, CarParts: "fanal*" si spegne se rotto);
   - meno triangoli (budget nel JSON) e texture da 256 px, stile PS2;
-  - niente marchi: via stemmi e scritte del modello, targhe italiane disegnate qui.
+  - niente marchi: via stemmi e scritte del modello, targhe italiane disegnate qui (se il modello non ha la targa
+    a parte, come il furgone, si ricava dal rettangolo piatto della carrozzeria: estrai_targhe).
 Il muso guarda verso -Y (in Unity +Z), le ruote poggiano a Z=0, come i veicoli di Modelli/veicoli.py.
 
 Uso:
@@ -342,6 +343,54 @@ def rimappa_targa(o):
     bm.free()
 
 
+def estrai_targhe(scocca, mat):
+    """Per i modelli senza targa a parte (il furgone): il rettangolo piatto più avanti e più indietro della
+    carrozzeria, in basso al centro, diventa l'oggetto Targhe con la targa disegnata."""
+    me = scocca.data
+    scelte = []
+    for verso in (-1, 1):                               # -1 davanti (muso verso -Y), +1 dietro
+        cand = [p for p in me.polygons
+                if p.normal.y * verso > 0.97 and abs(p.center.x) < 0.45 and p.center.z < 1.0]
+        if not cand:
+            continue
+        # un piano alla volta, dal più sporgente: il primo con le misure di una targa (il paraurti è troppo largo)
+        for y0 in sorted({round(p.center.y, 2) for p in cand}, key=lambda y: -y * verso)[:6]:
+            pezzi = [p for p in cand if abs(p.center.y - y0) < 0.012]
+            xs = [me.vertices[i].co.x for p in pezzi for i in p.vertices]
+            zs = [me.vertices[i].co.z for p in pezzi for i in p.vertices]
+            larg, alt = max(xs) - min(xs), max(zs) - min(zs)
+            if 0.3 < larg < 0.62 and 0.08 < alt < 0.22:
+                scelte += [p.index for p in pezzi]
+                break
+    if not scelte:
+        return None
+    bpy.ops.object.select_all(action="DESELECT")
+    scocca.select_set(True)
+    bpy.context.view_layer.objects.active = scocca
+    for v in me.vertices:
+        v.select = False
+    for e in me.edges:
+        e.select = False
+    for p in me.polygons:
+        p.select = p.index in scelte
+        if p.select:
+            for i in p.vertices:
+                me.vertices[i].select = True
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_mode(type="FACE")
+    bpy.ops.mesh.separate(type="SELECTED")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    t = next(o for o in bpy.context.selected_objects if o is not scocca)
+    t.name = t.data.name = "Targhe"
+    t.data.materials.clear()
+    t.data.materials.append(mat)
+    for p in t.data.polygons:
+        p.material_index = 0
+    rimappa_targa(t)
+    print(f"[esterno]   targa ricavata dalla carrozzeria ({len(scelte)} facce)")
+    return t
+
+
 # ---- livrea: fondo, tetto e pellicola con righe e scritte --------------------------------------------------
 # Molti modelli usano lo stesso pezzo di texture per più parti (i due fianchi, kit e carrozzeria): disegnare le
 # scritte nella texture della carrozzeria le farebbe comparire doppie, storte o a specchio. Per questo:
@@ -620,6 +669,10 @@ def costruisci(voce):
             rimappa_targa(o)
 
     scocca = next(o for o in finali if o.name == "Scocca")
+    if not any(o.name == "Targhe" for o in finali):
+        t = estrai_targhe(scocca, mat_gioco(None, "targa"))
+        if t is not None:
+            finali.append(t)
     zs = [v.co.z for v in scocca.data.vertices]
     alt = max(zs)
     y0 = min(min((o.matrix_world @ Vector(c)).y for c in o.bound_box) for o in finali)

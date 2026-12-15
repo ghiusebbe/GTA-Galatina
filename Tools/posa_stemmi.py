@@ -83,10 +83,14 @@ def misura(path):
     # davanti: centro della mascherina, se c'è; se no un palmo sopra il paraurti
     if "Mascherina" in ob:
         hz = centro(ob["Mascherina"]).z
-    elif "ParaurtiAnt" in ob:
-        hz = bbox(ob["ParaurtiAnt"])[1].z + 0.08
     else:
-        hz = c.z + 0.25
+        hz = bbox(ob["ParaurtiAnt"])[1].z + 0.08 if "ParaurtiAnt" in ob else c.z + 0.25
+        # la targa davanti non deve coprire lo stemma: va sopra il suo bordo alto
+        if "Targhe" in ob:
+            t = ob["Targhe"]
+            zs = [(t.matrix_world @ v.co).z for v in t.data.vertices if ((t.matrix_world @ v.co) - c).dot(fwd) > 0]
+            if zs:
+                hz = max(hz, max(zs) + 0.10)
     p = Vector((c.x, c.y, hz)) + fwd * (meta + 1)
     hit = spara(dg, p, -fwd)
     if hit:
