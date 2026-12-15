@@ -32,5 +32,8 @@ nei crediti del gioco. I modelli sono stati **modificati** (vedi sopra).
 | `tiara_gt_83.zip` | ["Tiara GT '83 - Low poly model"](https://sketchfab.com/3d-models/tiara-gt-83-low-poly-model-8918b07a427443cd8d1b334d9ad213a5) | Daniel Zhabotinsky | 546 Fiet Rimo |
 | `sialia_sw_68.zip` | ["Sialia SW '68 - Low poly model"](https://sketchfab.com/3d-models/sialia-sw-68-low-poly-model-eea2291a90f04a4b860c9e74be14f2d6) | Daniel Zhabotinsky | 479 Fiet Regatta Weekend |
 | `libeccio_v6_91.zip` | ["Libeccio V6 '91 - Low poly model"](https://sketchfab.com/3d-models/libeccio-v6-91-low-poly-model-2e14302c06b546b0821af441da718b68) | Daniel Zhabotinsky | 551 Alfa Remo 76 |
+| `trinity_03.zip` | ["Trinity '03 - Low Poly model"](https://sketchfab.com/3d-models/trinity-03-low-poly-model-32ac065960334899afc8ff6fbb2d79ee) | Daniel Zhabotinsky | 415 Polizia Pantera (livrea nostra) |
+| `kiri_10.zip` | ["Kiri '10 - Low poly model"](https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6) | Daniel Zhabotinsky | 420 Taxi Lecce (livrea e insegna nostre) |
+| `lampeggiante_lowpoly.zip` | ["Whelen Cenator Lightbar Low Poly 3D Model"](https://sketchfab.com/3d-models/whelen-cenator-lightbar-low-poly-3d-model-23e495f9926f4ea0ae13002de5cc5f4c) | [Soldier73s](https://sketchfab.com/audypalma) | lampeggiante di 414, 415 e 416 (calotte rifatte blu) |
 
 `livrea_*.png`: disegni nostri (carattere Passion One, SIL OFL 1.1), rifatti da `python3 Tools/genera_livree.py`.

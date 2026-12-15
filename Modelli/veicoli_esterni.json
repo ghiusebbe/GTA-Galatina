@@ -124,6 +124,19 @@
       "id": "551", "nome": "Libeccio V6 '91", "zip": "libeccio_v6_91.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/libeccio-v6-91-low-poly-model-2e14302c06b546b0821af441da718b68",
       "lunghezza": 4.33
+    },
+    {
+      "id": "415", "nome": "Trinity '03", "zip": "trinity_03.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/trinity-03-low-poly-model-32ac065960334899afc8ff6fbb2d79ee",
+      "lunghezza": 4.66, "barra_blu": true, "targa": "PS123AB",
+      "livrea": {"materiale": "azzurro_ps", "fondo": [0.10, 0.24, 0.52],
+                 "fianco": "veicoli_esterni/livrea_polizia_fianco.png", "cofano": "veicoli_esterni/livrea_polizia_cofano.png"}
+    },
+    {
+      "id": "420", "nome": "Kiri '10", "zip": "kiri_10.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6",
+      "lunghezza": 4.60, "targa": "LE420TX", "insegna_taxi": "veicoli_esterni/livrea_taxi_insegna.png",
+      "livrea": {"materiale": "bianco_auto", "fondo": [0.95, 0.95, 0.93], "fianco": "veicoli_esterni/livrea_taxi_fianco.png"}
     }
   ]
 }

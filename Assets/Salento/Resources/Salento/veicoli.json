@@ -77,8 +77,8 @@
     { "model": 411, "marca": "Alfa Remo",   "modello": "Duettino",         "ispirato_a": "Alfa Romeo Spider Duetto", "peso": 2,  "classe": "sportiva", "maxSpeed": 44.4 },
     { "model": 413, "marca": "Ferruri",     "modello": "Testadura",        "ispirato_a": "Ferrari Testarossa",       "peso": 1,  "classe": "supercar" },
     { "model": 414, "marca": "Carabinieri", "modello": "Gazzella",         "ispirato_a": "Gazzella dei Carabinieri (utilitaria sportiva)", "peso": 0, "classe": "sportiva" },
-    { "model": 415, "marca": "Polizia",     "modello": "Pantera",          "ispirato_a": "Alfa Romeo 164 della Polizia",   "peso": 0, "classe": "sportiva" },
-    { "model": 420, "marca": "Taxi",        "modello": "Lecce",            "ispirato_a": "",                         "peso": 0,  "classe": "berlina" },
+    { "model": 415, "marca": "Polizia",     "modello": "Pantera",          "ispirato_a": "Pantera della Polizia (berlina anni 2000)","peso": 0, "classe": "sportiva" },
+    { "model": 420, "marca": "Taxi",        "modello": "Lecce",            "ispirato_a": "Taxi bianco di Lecce (berlina ibrida)", "peso": 0,  "classe": "berlina" },
     { "model": 416, "marca": "Ambulanza",   "modello": "118",              "ispirato_a": "Ambulanza 118 (furgone anni '80)", "peso": 0,  "tipo": "furgone", "classe": "furgone" }
   ]
 }

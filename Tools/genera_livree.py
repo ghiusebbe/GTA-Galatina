@@ -99,9 +99,44 @@ def ambulanza():
     ImageOps.mirror(img).save(os.path.join(OUT, "livrea_ambulanza_cofano.png"))
 
 
+def polizia():
+    """Pantera 415: azzurro Polizia (lo mette lo script), banda bianca lungo il fianco con POLIZIA blu,
+    113 bianco sul parafango dietro, POLIZIA bianco sul cofano."""
+    blu = (20, 44, 104, 255)
+    f = Fianco(4.7, 1.6)
+    f.banda(0.05, 4.55, 0.50, 0.78, BIANCO)
+    f.banda(0.05, 4.55, 0.48, 0.50, ROSSO)                    # filo rosso sotto la banda
+    f.scritta("POLIZIA", 1.55, 3.35, 0.53, 0.76, blu)
+    f.scritta("113", 3.55, 4.00, 0.81, 0.95, BIANCO)
+    f.salva("livrea_polizia")
+    img, d = tela(2.0, 2.0)
+    scritta(d, img, "POLIZIA", 0.50, 1.50, 0.34, 0.54, BIANCO)
+    img.save(os.path.join(OUT, "livrea_polizia_cofano.png"))
+
+
+def taxi():
+    """Taxi 420: bianco; sulle portiere davanti TAXI e COMUNE DI LECCE, il numero della licenza dietro;
+    l'insegna TAXI sul tetto (nero su giallo chiaro, la monta lo script)."""
+    nero = (24, 24, 28, 255)
+    f = Fianco(4.6, 1.6)
+    f.scritta("TAXI", 1.45, 2.30, 0.71, 0.92, nero)
+    f.scritta("COMUNE DI LECCE", 1.35, 2.40, 0.57, 0.68, nero)
+    f.scritta("37", 2.80, 3.25, 0.64, 0.86, nero)
+    f.salva("livrea_taxi")
+    img = Image.new("RGBA", (256, 64), (250, 226, 90, 255))
+    d = ImageDraw.Draw(img)
+    fnt = ImageFont.truetype(FONT, 54)
+    w = d.textlength("TAXI", font=fnt)
+    a, b = fnt.getbbox("TAXI")[1], fnt.getbbox("TAXI")[3]
+    d.text(((256 - w) / 2, (64 - a - b) / 2), "TAXI", font=fnt, fill=nero)
+    img.save(os.path.join(OUT, "livrea_taxi_insegna.png"))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     carabinieri()
     furgone_pasticceria()
     ambulanza()
+    polizia()
+    taxi()
     print("livree in", OUT)

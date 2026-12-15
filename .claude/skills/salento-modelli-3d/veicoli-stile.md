@@ -48,11 +48,15 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   facce del tetto, righe e scritte su una **pellicola** (copia dei triangoli staccata di 3 mm, UV sue) dai disegni
   in metri di `Tools/genera_livree.py` (fianco sinistro, fianco destro col muso a destra, cofano).
 - **Gazzella uguale a quella vera**: blu notte, tetto bianco, banda rossa lungo il fianco, CARABINIERI bianco su
-  portiere e cofano, 112 dietro, barra blu sottile arrotondata (calotte `LenteSx`/`LenteDx` che il gioco fa
-  lampeggiare **solo blu**), niente rastrelliere o luci rosse all'americana. Mai lampeggianti a cubetti.
+  portiere e cofano, 112 dietro, lampeggiante moderno basso preso da Sketchfab (`lampeggiante_lowpoly.zip`, estremità rifatte
+  in calotte blu `LenteSx`/`LenteDx` che il gioco fa lampeggiare **solo blu**), niente rastrelliere o luci rosse all'americana. Mai lampeggianti a cubetti.
 - **Ambulanza 118** (416): bianca, la livrea americana dipinta nella texture si toglie con `"pulisci"` (rettangoli UV
   da lasciare stare, es. i dettagli delle porte); banda arancio fluorescente con riga blu, EMERGENZA SANITARIA,
   118 blu sul vano, AMBULANZA **a specchio** sul cofano; barra blu come la Gazzella.
+- **Polizia** (415): materiale `azzurro_ps`, banda bianca con filo rosso sotto e POLIZIA blu, 113 dietro, POLIZIA
+  bianco sul cofano, barra blu. **Taxi Lecce** (420): `bianco_auto`, TAXI / COMUNE DI LECCE / numero sulle portiere,
+  insegna TAXI sul tetto (`"insegna_taxi"`: scatoletta `Mod_Insegna`, materiale `fanale_taxi`, scritta davanti e dietro).
+  `Core/Looks.cs` conosce già i materiali fissi `blu_cc`, `azzurro_ps`, `giallo_taxi`, `bianco_auto`.
 - **Moto e scooter** (`"ruote": 2`, es. 462 da "Old Scooter" di Nadia Ribitis, altro autore): le ruote sono pezzi staccati
   dentro una mesh sola. Lo script trova le due gomme a terra, raddrizza il modello sulla linea fra le gomme (il
   gioco tiene le ruote delle moto sull'asse, `Car.cs`), mette il perno al centro della gomma, toglie il cavalletto

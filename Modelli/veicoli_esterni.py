@@ -492,6 +492,72 @@ def applica_livrea(finali, vern, liv, y0, alt, nome_id):
                 slot.material = nuovo
 
 
+def barra_scaricata(finali, y_centro, z_tetto, larghezza):
+    """Lampeggiante moderno basso (modello CC-BY di Soldier73s, zip in veicoli_esterni/lampeggiante_lowpoly.zip):
+    base scura, vetro chiaro al centro, le due estremità diventano calotte blu (LenteSx, LenteDx) che il gioco
+    fa lampeggiare. Lungo il 62% della larghezza dell'auto."""
+    cartella = tempfile.mkdtemp(prefix="lampeggiante_")
+    with zipfile.ZipFile(os.path.join(SORGENTI, "lampeggiante_lowpoly.zip")) as z:
+        z.extractall(cartella)
+    prima = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(cartella, "scene.gltf"))
+    nuovi = [o for o in bpy.data.objects if o not in prima]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in nuovi:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = next(o for o in nuovi if o.type == "MESH")
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    mesh = [o for o in nuovi if o.type == "MESH"]
+    for o in nuovi:
+        if o.type != "MESH":
+            bpy.data.objects.remove(o, do_unlink=True)
+    pts = np.array([(o.matrix_world @ v.co)[:] for o in mesh for v in o.data.vertices])
+    lo, hi = pts.min(axis=0), pts.max(axis=0)
+    k = larghezza * 0.62 / (hi[0] - lo[0])
+    m = Matrix.Translation((0, y_centro, z_tetto - 0.005)) @ Matrix.Scale(k, 4) @ \
+        Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))
+    for o in mesh:
+        o.data.transform(m)
+        o.matrix_world = Matrix()
+    mat_base = materiale("plastica", (0.07, 0.07, 0.08))
+    mat_vetro = materiale("cromo_lampeggiante", (0.82, 0.84, 0.86))
+    blu = materiale("luce_blu", COLORI["luce_blu"])
+    mezzo = (hi[0] - lo[0]) / 2 * k * 0.52          # oltre questa distanza dal centro: calotta blu
+    lenti = {"LenteSx": [], "LenteDx": []}
+    base_pezzi = []
+    for o in mesh:
+        nome_src = o.data.materials[0].name if o.data.materials else ""
+        if re.search(r"mdst", nome_src):                      # luci interne: non servono
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        if re.search(r"preto", nome_src):                     # base nera e piedini
+            o.data.materials.clear(); o.data.materials.append(mat_base)
+            base_pezzi.append(o)
+            continue
+        # vetri: le facce alle estremità vanno nelle due calotte, il resto è il vetro chiaro del centro
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        for lato, segno in (("LenteSx", 1), ("LenteDx", -1)):
+            bm2 = bm.copy()
+            via = [f for f in bm2.faces if not (f.calc_center_median().x * segno > mezzo)]
+            bmesh.ops.delete(bm2, geom=via, context="FACES")
+            if bm2.faces:
+                me = bpy.data.meshes.new(lato); bm2.to_mesh(me)
+                me.materials.append(blu)
+                ob = bpy.data.objects.new(lato, me); bpy.context.scene.collection.objects.link(ob)
+                lenti[lato].append(ob)
+            bm2.free()
+        via = [f for f in bm.faces if abs(f.calc_center_median().x) > mezzo]
+        bmesh.ops.delete(bm, geom=via, context="FACES")
+        bm.to_mesh(o.data); bm.free()
+        o.data.materials.clear(); o.data.materials.append(mat_vetro)
+        base_pezzi.append(o)
+    base = unisci(base_pezzi, "Mod_Lampeggiante")
+    for lato, pezzi in lenti.items():
+        lente = unisci(pezzi, lato)
+        lente.parent = base
+    finali.append(base)
+
+
 def barra_blu(finali, y_centro, z_tetto):
     """Lampeggiante dei carabinieri come quelli veri: base sottile con gli spigoli arrotondati e due calotte blu.
     Le calotte sono pezzi a sé (LenteSx, LenteDx, figli di Mod_Lampeggiante): in inseguimento il gioco
@@ -528,6 +594,35 @@ def barra_blu(finali, y_centro, z_tetto):
         lente.location = Vector((x, 0, 0.045))
         lente.parent = base
     finali.append(base)
+
+
+def insegna_taxi(finali, y_centro, z_tetto, disegno):
+    """Insegna TAXI sul tetto: scatoletta 0,50 x 0,13 m alta 0,13, con la scritta davanti e dietro
+    (dritta da tutte e due le parti) e il resto giallo chiaro. Pezzo Mod_Insegna (materiale fanale_taxi)."""
+    img = bpy.data.images.load(os.path.join(HERE, disegno))
+    mat = materiale("fanale_taxi", (1, 1, 1), img)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * 0.50, v.co.y * (0.13 if v.co.z < 0 else 0.09), (v.co.z + 0.5) * 0.13))
+    uv = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        n = f.normal
+        for l in f.loops:
+            x, z = l.vert.co.x, l.vert.co.z
+            if abs(n.y) > 0.5:                     # davanti (-Y) e dietro (+Y): la scritta, dritta per chi guarda
+                u = (x / 0.50 + 0.5) if n.y < 0 else (0.5 - x / 0.50)
+                l[uv].uv = (u, z / 0.13)
+            else:                                   # fianchi e sopra: un angolo giallo senza scritta
+                l[uv].uv = (0.02, 0.05)
+    me = bpy.data.meshes.new("Mod_Insegna")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    ob = bpy.data.objects.new("Mod_Insegna", me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = Vector((0, y_centro, z_tetto - 0.01))
+    finali.append(ob)
 
 
 # ---- un modello --------------------------------------------------------------------------------------
@@ -740,9 +835,11 @@ def costruisci(voce):
         if vern is not None:
             applica_livrea(mesh, vern, liv, y0, alt, voce["id"])
             finali += [o for o in mesh if o not in finali]       # la pellicola con le scritte
+    tetto = [v.co for v in scocca.data.vertices if v.co.z > alt - 0.06]
     if voce.get("barra_blu"):
-        tetto = [v.co for v in scocca.data.vertices if v.co.z > alt - 0.06]
-        barra_blu(finali, sum(c.y for c in tetto) / len(tetto), alt)
+        barra_scaricata(finali, sum(c.y for c in tetto) / len(tetto), alt, dim[1])
+    if voce.get("insegna_taxi"):
+        insegna_taxi(finali, sum(c.y for c in tetto) / len(tetto), alt, voce["insegna_taxi"])
 
     totale = sum(tris(o) for o in finali if o.type == "MESH")
     print(f"[esterno] {voce['id']} {voce['nome']}: {len(finali)} pezzi, {totale} triangoli, "
