@@ -24,7 +24,11 @@ def viste(fbx, out):
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_WORKBENCH"
     sh = sc.display.shading
-    sh.light, sh.color_type, sh.show_shadows, sh.show_cavity = "FLAT", "TEXTURE", False, False
+    sh.light, sh.color_type, sh.show_shadows = "FLAT", "TEXTURE", False   # niente ombre: si dipingono i colori veri
+    # ...ma la forma deve leggersi anche su un mezzo bianco: contorno e spigoli scuri, sfondo del foglio più scuro
+    sh.show_object_outline, sh.object_outline_color = True, (0.05, 0.05, 0.06)
+    sh.show_cavity, sh.cavity_type = True, "SCREEN"
+    sh.curvature_ridge_factor, sh.curvature_valley_factor = 0.0, 2.0
     sc.view_settings.view_transform = "Standard"
     sc.world = bpy.data.worlds.new("w")
     sc.render.film_transparent = True
@@ -68,7 +72,8 @@ def foglio(cartella, ids):
     W = sum(colw) + pad * 4
     H = sum(righe) + (pad + et) * len(ids) + pad
     f = np.ones((H, W, 4), dtype=np.float32)
-    f[..., :3] = 208 / 255
+    FONDO = (92, 102, 117)                   # blu-grigio scuro: il bianco si stacca (lo legge livree_ritaglia.py)
+    f[..., :3] = np.array(FONDO) / 255
     pos = {}
     y = pad
     for r, i in enumerate(ids):
@@ -86,7 +91,7 @@ def foglio(cartella, ids):
     im.filepath_raw = os.path.join(cartella, "livree_da_dipingere.png")
     im.file_format = "PNG"
     im.save()
-    json.dump({"size": [W, H], "pos": pos}, open(os.path.join(cartella, "foglio.json"), "w"), indent=1)
+    json.dump({"size": [W, H], "pos": pos, "fondo": FONDO}, open(os.path.join(cartella, "foglio.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":

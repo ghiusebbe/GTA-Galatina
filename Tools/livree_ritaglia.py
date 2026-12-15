@@ -27,7 +27,7 @@ def main(cartella, dipinto, out):
         X0, Y0 = int((x - mg) * sx), int((y - 5) * sy)
         X1, Y1 = int((x + w + mg) * sx), int((y + h + mg) * sy)
         c = F[Y0:Y1, X0:X1]
-        sag = np.abs(c - 208).max(-1) > 22
+        sag = np.abs(c - np.array(info.get("fondo", (208, 208, 208)))).max(-1) > 22   # fogli vecchi: grigio 208
         sag &= (sag.sum(0)[None, :] > 2) & (sag.sum(1)[:, None] > 2)
         a, b = bbox(A), bbox(sag)
         kx, ky = (b[2] - b[0]) / (a[2] - a[0]), (b[3] - b[1]) / (a[3] - a[1])
