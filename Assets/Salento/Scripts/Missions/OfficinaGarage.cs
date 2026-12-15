@@ -71,6 +71,7 @@ namespace Salento.Missions
             Muro(g.m_interno, new Vector3(5.65f, 2.2f, 0f), new Vector3(0.3f, 4.4f, 13.6f));
             Muro(g.m_interno, new Vector3(0f, 2.2f, -6.65f), new Vector3(11.6f, 4.4f, 0.3f));
             Muro(g.m_interno, new Vector3(0f, 2.2f, 6.65f), new Vector3(11.6f, 4.4f, 0.3f));
+            Insegna(g.m_interno, poi, mats);
             foreach (float z in new[] { -3.2f, 3.2f })
             {
                 var l = new GameObject("Luce").AddComponent<Light>();
@@ -83,6 +84,43 @@ namespace Salento.Missions
                 l.shadows = LightShadows.None;
             }
             SalentoAtmosphere.Interni.Add((g.m_interno, new Bounds(new Vector3(0f, 2.2f, 0f), new Vector3(11.4f, 4.6f, 13.4f))));
+        }
+
+        /// <summary>L'insegna dell'officina anche dentro, in alto sulla parete di fondo (si vede entrando con l'auto):
+        /// la stessa di fuori, con testi, colori e icona del luogo (signNome, signTitolo, signMotto in world.json).
+        /// L'interno è uno per tutte le officine, l'insegna no.</summary>
+        static void Insegna(Transform interno, PoiData poi, SalentoMaterials mats)
+        {
+            if (string.IsNullOrEmpty(poi.signTitolo)) return;
+            Color bg = !string.IsNullOrEmpty(poi.color) && ColorUtility.TryParseHtmlString(poi.color, out var c1) ? c1 : new Color(0.15f, 0.25f, 0.4f);
+            Color fg = !string.IsNullOrEmpty(poi.signTesto) && ColorUtility.TryParseHtmlString(poi.signTesto, out var c2) ? c2 : Color.white;
+            var centro = new Vector3(0f, 3.25f, 6.46f);
+            Pannello(interno, "Insegna bordo", centro, new Vector3(3.34f, 1.14f, 0.06f), mats.Get("insegna_bordo_" + poi.signTesto, fg));
+            Pannello(interno, "Insegna fondo", centro + new Vector3(0f, 0f, -0.05f), new Vector3(3.2f, 1.0f, 0.08f), mats.Get("insegna_fondo_" + poi.color, bg));
+
+            var root = new GameObject("Insegna " + poi.name).transform;
+            root.SetParent(interno, false);
+            root.localPosition = centro + new Vector3(0f, 0f, -0.1f);
+            string titolo = poi.signTitolo;
+            float fit = Mathf.Min(1f, 12f / Mathf.Max(1, titolo.Length));
+            LandmarkBuilder.Text(root, poi.signNome, new Vector3(0.38f, 0.31f, 0f), 0.024f, fg);
+            LandmarkBuilder.Text(root, titolo, new Vector3(0.38f, 0f, 0f), 0.05f * fit, fg);
+            float fitMotto = Mathf.Min(1f, 30f / Mathf.Max(1, (poi.signMotto ?? "").Length));
+            LandmarkBuilder.Text(root, poi.signMotto, new Vector3(0.38f, -0.32f, 0f), 0.018f * fitMotto, fg);
+            LandmarkBuilder.Icon(root, poi.icon, new Vector3(-1.18f, -0.03f, 0f), 0.72f, fg);
+        }
+
+        static void Pannello(Transform dove, string nome, Vector3 centro, Vector3 misure, Material mat)
+        {
+            var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            SalentoWorld.SafeDestroy(b.GetComponent<Collider>());
+            b.name = nome;
+            b.transform.SetParent(dove, false);
+            b.transform.localPosition = centro;
+            b.transform.localScale = misure;
+            var r = b.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         static void Muro(Transform dove, Vector3 centro, Vector3 misure)

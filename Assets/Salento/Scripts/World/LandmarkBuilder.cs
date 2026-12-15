@@ -461,7 +461,7 @@ namespace Salento.World
             return go.transform;
         }
 
-        static void Icon(Transform parent, int index, Vector3 localPos, float size, Color color)
+        internal static void Icon(Transform parent, int index, Vector3 localPos, float size, Color color)
         {
             if (s_iconAtlas == null)
             {

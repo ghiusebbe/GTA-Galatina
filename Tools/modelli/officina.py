@@ -140,6 +140,23 @@ def tex_macchia():
     return _salva_png("off_macchia", rgb)
 
 
+def quadro_a_muro(nome, x, y, z, larga, alta, mat):
+    """Un foglio appeso alla parete sinistra (x = -X), che guarda verso +X: texture intera, u verso +Y."""
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.verify()
+    vs = [bm.verts.new((x, y + du * larga - larga / 2, z + dv * alta)) for (du, dv) in ((0, 0), (1, 0), (1, 1), (0, 1))]
+    f = bm.faces.new(vs)
+    for loop, c in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        loop[uv].uv = c
+    me = bpy.data.meshes.new(nome)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(nome, me)
+    _collega(ob)
+    return ob
+
+
 def materiale_tex(nome, tex, cutout=False):
     m = materiale(nome, (1, 1, 1))
     m["tex"] = "props/" + tex
@@ -348,6 +365,9 @@ def costruisci():
     arredo("cric", 400, 128, (-2.8, 2.4, 0), rot=0.8, misure=(0.7, 0.3, 0.2))
     arredo("tool_cart", 650, 256, (3.0, -4.6, 0), rot=0.5)
 
+    # il calendario del ricambista (Tools/genera_calendario_officina.py), appeso fra il pannello e il banco
+    quadro_a_muro("calendario", -X + 0.012, -0.75, 1.45, 0.42, 0.63, materiale_tex("off_calendario", "off_calendario"))
+
     # plafoniere al neon (il tubo è "lanterna": in gioco è acceso)
     luce = materiale("lanterna_neon", srgb(255, 250, 235), emissione=(1.0, 0.97, 0.9))
     for x in (-2.6, 2.6):
@@ -427,5 +447,16 @@ print("TRIANGOLI", tri)
 esporta_prop("officina_interno")
 if "--senza-anteprima" not in sys.argv:
     collega_texture()
+    if "--insegna" in sys.argv:
+        # solo per l'anteprima: l'insegna in gioco la monta OfficinaGarage.cs (cambia da officina a officina)
+        img = bpy.data.images.load(sys.argv[sys.argv.index("--insegna") + 1])
+        m = materiale("anteprima_insegna", (1, 1, 1))
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = img
+        m.node_tree.links.new(t.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(0, Y - 0.04, 3.25), rotation=(math.pi / 2, 0, 0))
+        pl = bpy.context.active_object
+        pl.scale = (3.34, 1.14, 1)
+        pl.data.materials.append(m)
     anteprima("officina_interno_1", (X - 0.7, -Y + 0.7, 2.7), (-1.5, 1.5, 0.9))
     anteprima("officina_interno_2", (-X + 2.2, Y - 2.4, 2.4), (2.5, -1.5, 0.6))
