@@ -454,7 +454,7 @@ if "--senza-anteprima" not in sys.argv:
         t = m.node_tree.nodes.new("ShaderNodeTexImage")
         t.image = img
         m.node_tree.links.new(t.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
-        bpy.ops.mesh.primitive_plane_add(size=1, location=(0, Y - 0.04, 3.25), rotation=(math.pi / 2, 0, 0))
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(0, Y - 0.04, 3.6), rotation=(math.pi / 2, 0, 0))
         pl = bpy.context.active_object
         pl.scale = (3.34, 1.14, 1)
         pl.data.materials.append(m)
