@@ -1,4 +1,4 @@
-"""Trova nelle battute di GTA-Galatina i candidati alla revisione (skill salento-dialoghi).
+"""Trova nelle battute di Salento Stories i candidati alla revisione (skill salento-dialoghi).
 
     python3 Tools/controlla_dialoghi.py              # tutte le missioni
     python3 Tools/controlla_dialoghi.py c2_          # solo le missioni il cui id comincia per c2_

@@ -1,4 +1,4 @@
-"""Simula a tavolino gli scontri delle missioni di GTA-Galatina, senza aprire Unity.
+"""Simula a tavolino gli scontri delle missioni di Salento Stories, senza aprire Unity.
 
     python3 Tools/simula_scontri.py          # storia principale, in ordine
     python3 Tools/simula_scontri.py s_       # le secondarie

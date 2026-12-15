@@ -55,7 +55,7 @@ namespace Salento.EditorTools
                     Object.DestroyImmediate(w.gameObject);
         }
 
-        /// <summary>Crea la scena se manca, rifà il controller delle animazioni e costruisce Build/GTA-Galatina.exe.</summary>
+        /// <summary>Crea la scena se manca, rifà il controller delle animazioni e costruisce Build/SalentoStories.exe.</summary>
         [MenuItem("Salento/4. Crea eseguibile Windows")]
         public static void BuildWindows()
         {
@@ -74,7 +74,7 @@ namespace Salento.EditorTools
                 list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = sh;
             }
             gs.ApplyModifiedPropertiesWithoutUndo();
-            var report = BuildPipeline.BuildPlayer(new[] { SalentoScene }, "Build/GTA-Galatina.exe",
+            var report = BuildPipeline.BuildPlayer(new[] { SalentoScene }, "Build/SalentoStories.exe",
                 BuildTarget.StandaloneWindows64, BuildOptions.None);
             Debug.Log("[Salento] Build: " + report.summary.result + ", errori: " + report.summary.totalErrors);
         }

@@ -1,4 +1,4 @@
-# Workflow Veloce — GTA-Galatina
+# Workflow Veloce — Salento Stories
 
 Guida pratica ai 3 strumenti configurati nel repository per velocizzare costruzione, importazione 3D e iterazione in Unity 6000.6.
 
@@ -31,7 +31,7 @@ Gia' inizializzato localmente e configurato in `.gitattributes` per tutti i nuov
 
 ## 2. Pipeline Universale 3D -> Unity (`Tools/importa_modello_esterno.py`)
 
-Qualsiasi modello `.glb`, `.gltf`, `.fbx` o `.obj` proveniente da **Hunyuan3D**, **Tripo AI**, **Meshy**, **RealityScan**, **Mixamo**, **Quaternius** o **Kenney** si converte in un asset pronto per GTA-Galatina con **un solo comando**:
+Qualsiasi modello `.glb`, `.gltf`, `.fbx` o `.obj` proveniente da **Hunyuan3D**, **Tripo AI**, **Meshy**, **RealityScan**, **Mixamo**, **Quaternius** o **Kenney** si converte in un asset pronto per Salento Stories con **un solo comando**:
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 4.4\blender.exe" -b --python Tools\importa_modello_esterno.py -- <input> <id> [opzioni]

@@ -1,9 +1,9 @@
 ---
 name: salento-modelli-3d
-description: Fare o migliorare i modelli 3D di GTA-Galatina (luoghi, chiese, piazze, edifici, veicoli e personaggi in stile GTA) con script Blender, mantenendoli coerenti tra loro, dettagliati e leggeri. Usala quando l'utente chiede un modello, un monumento, una piazza, un arredo, un veicolo, un personaggio, o di "migliorare" / "affinare" i dettagli di un modello esistente.
+description: Fare o migliorare i modelli 3D di Salento Stories (luoghi, chiese, piazze, edifici, veicoli e personaggi in stile GTA) con script Blender, mantenendoli coerenti tra loro, dettagliati e leggeri. Usala quando l'utente chiede un modello, un monumento, una piazza, un arredo, un veicolo, un personaggio, o di "migliorare" / "affinare" i dettagli di un modello esistente.
 ---
 
-# Modelli 3D di GTA-Galatina (Luoghi, Veicoli e Personaggi)
+# Modelli 3D di Salento Stories (Luoghi, Veicoli e Personaggi)
 
 L'utente non modella a mano: i modelli li costruisci tu con script Python eseguiti da Blender in background,
 e glieli fai vedere con render PNG (spesso è al telefono). Altri dettagli: `Docs/Salento/MODELLI.md` e `Docs/Salento/WORKFLOW_VELOCE.md`; dove contraddicono questa skill o `STILE.md`, vincono questi.
@@ -71,6 +71,6 @@ Le sezioni qui sotto valgono per tutti.
   - zero chiazze/righe UV o texture sfalsate;
   - zero bordi seghettati su maniche, giacche, colletti e pantaloni;
   - zero compenetrazioni (pelle sotto i vestiti, dita dalle scarpe, arredi sulle strade OSM);
-  - colori caldi, leggibili e fedeli allo stile GTA-Galatina;
+  - colori caldi, leggibili e fedeli allo stile Salento Stories;
   - triangoli/ossa entro budget.
 - Mostra all'utente un'anteprima visiva chiara (artifact con figura intera + primo piano, o immagine composita).

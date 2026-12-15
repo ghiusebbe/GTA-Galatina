@@ -1,6 +1,6 @@
-# Guida Open Source & Modding — GTA-Galatina
+# Guida Open Source & Modding — Salento Stories
 
-GTA-Galatina (*Salento Stories*) è progettato con il principio **dati prima del codice**: personaggi, vestiti, veicoli, missioni, negozi e mappa sono descritti in file JSON dentro `Assets/Salento/Resources/Salento/`, così chiunque può estendere il gioco senza scrivere C#.
+*Salento Stories* è progettato con il principio **dati prima del codice**: personaggi, vestiti, veicoli, missioni, negozi e mappa sono descritti in file JSON dentro `Assets/Salento/Resources/Salento/`, così chiunque può estendere il gioco senza scrivere C#.
 
 ## Licenze ammesse (regola ferrea)
 

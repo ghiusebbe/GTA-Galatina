@@ -11,7 +11,7 @@ using UnityEngine;
 namespace Salento.EditorTools
 {
     /// <summary>
-    /// Self-test automatico end-to-end dei sistemi modulari di GTA-Galatina (eseguibile dal menu
+    /// Self-test automatico end-to-end dei sistemi modulari di Salento Stories (eseguibile dal menu
     /// "Salento -> Verifica sistemi (Self-Test)" oppure in batchmode con -executeMethod).
     /// Verifica: PersonaAnimator (2 layer + clip condivise proportion-safe), CharacterCatalog &amp; 24 FBX,
     /// VehicleCatalog &amp; VehicleCustomizer, SalentoSave moduli, RoadNetwork, SalentoAudio (tutte le 20 clip),

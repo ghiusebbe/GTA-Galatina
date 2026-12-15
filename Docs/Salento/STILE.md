@@ -1,4 +1,4 @@
-# Stile grafico di GTA-Galatina
+# Stile grafico di Salento Stories
 
 Deciso dall'utente a dicembre 2026. Vale per modelli, texture, mondo ed effetti.
 
