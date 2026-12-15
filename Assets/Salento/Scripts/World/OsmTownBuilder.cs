@@ -1427,7 +1427,9 @@ namespace Salento.World
             void AddLamp(Vector3 p)
             {
                 Lampioni.Add(paese, p);
-                if (lib.Has("lampione")) { lib.Add("lampione", props, props, p, (float)rng.NextDouble() * 360f, 1f); return; }
+                // fino a 450 m (prima 900): oltre è alto 4-5 pixel su 480 righe; di notte da lontano restano le corone di luce.
+                // Lecce, 15/12/2026: 1.700 lampioni da 1.178 triangoli, 2 milioni di triangoli
+                if (lib.Has("lampione")) { lib.Add("lampione", props, props, p, (float)rng.NextDouble() * 360f, 1f, 450f); return; }
                 mbIron.AddCylinder(p, 0.13f, 0.65f, 5, 0.08f);
                 mbIron.AddCylinder(p + Vector3.up * 0.65f, 0.065f, 3.55f, 5, 0.048f);
                 mbIron.AddBox(p + Vector3.up * 4.58f, new Vector3(0.46f, 0.12f, 0.46f), 0f);
