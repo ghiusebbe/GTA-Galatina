@@ -11,441 +11,461 @@ Stemmi delle marche (sul muso e sul serbatoio) e scritte cromate dei modelli.
 
 ### A1 · Stemma Lancetta
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/lancetta.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Lancetta": Scudo blu smaltato bordato di cromo, con una lancetta d'orologio dorata in diagonale e la scritta "LANCETTA" in stampatello cromato. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Lancetta": Scudo blu smaltato bordato di cromo, con una lancetta d'orologio dorata in diagonale e la scritta "LANCETTA" in stampatello cromato. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
 ### A2 · Stemma Alfa Remo
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/alfa_remo.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Alfa Remo": Stemma rotondo cromato diviso in due: a sinistra una torre merlata bianca su rosso, a destra un ramo d'ulivo verde su bianco, intorno la scritta "ALFA REMO". Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Alfa Remo": Stemma rotondo cromato diviso in due: a sinistra una torre merlata bianca su rosso, a destra un ramo d'ulivo verde su bianco, intorno la scritta "ALFA REMO". Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
 ### A3 · Stemma Autonera
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/autonera.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Autonera": Stemma rotondo nero lucido con un fiore di primula bianco al centro e la scritta "AUTONERA" in cromo sul bordo. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Autonera": Stemma rotondo nero lucido con un fiore di primula bianco al centro e la scritta "AUTONERA" in cromo sul bordo. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
 ### A4 · Stemma Ferruri
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/ferruri.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Ferruri": Scudo giallo smaltato con un galletto nero rampante, sopra la scritta "FERRURI" in corsivo nero, cornice cromata. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Ferruri": Scudo giallo smaltato con un galletto nero rampante, sopra la scritta "FERRURI" in corsivo nero, cornice cromata. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
 ### A5 · Stemma Maserotti
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/maserotti.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Maserotti": Stemma ovale blu con un'ancora d'argento al centro e la scritta "MASEROTTI" cromata sotto. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Maserotti": Stemma ovale blu con un'ancora d'argento al centro e la scritta "MASEROTTI" cromata sotto. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
 ### A6 · Stemma Mercedez
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/mercedez.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Mercedez": Stemma rotondo cromato con dentro un fiore di cappero stilizzato a quattro petali, scritta "MERCEDEZ" sottile sul bordo. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Mercedez": Marca tedesca di lusso, stile sobrio ed elegante. Stemma ovale orizzontale smaltato rosso bordeaux, con una grande "M" cromata in corsivo elegante al centro e un piccolo rametto di cappero dorato sopra la M, bordo cromato sottile. Niente fiori al centro, niente fondo nero, non rotondo: non deve sembrare lo stemma Autonera (tondo nero con un fiore bianco). Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
 ### A7 · Stemma Lata
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/lata.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Lata": Stemma rettangolare cromato con un orso stilizzato in rilievo e la scritta "LATA" in stampatello. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Lata": Marca russa di fuoristrada, stile sovietico anni '80. Stemma rettangolare cromato con un orso stilizzato in rilievo e la scritta "LATA" in stampatello. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
 ### A8 · Stemma Mitsubushi
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/mitsubushi.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Mitsubushi": Tre cerchi rossi in fila dentro un ovale cromato e la scritta "MITSUBUSHI" sotto. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Mitsubushi": Marca giapponese di pick-up, stile anni '90. Tre cerchi rossi in fila dentro un ovale cromato e la scritta "MITSUBUSHI" sotto. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
 ### A9 · Stemma Iveko
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/iveko.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Iveko": Scritta "IVEKO" in lettere cromate grosse e squadrate su una targhetta verde scuro, stile camion anni '90. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Iveko": Scritta "IVEKO" in lettere cromate grosse e squadrate su una targhetta verde scuro, stile camion anni '90. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A10 · Stemma OM
+### A10 · Stemma OMM
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/omm.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "OM": Targhetta tonda in alluminio con le lettere "OM" in rilievo e un piccolo gattino stilizzato, stile camion anni '60. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "OMM": Targhetta tonda in alluminio con le lettere "OMM" in rilievo e un piccolo gattino stilizzato, stile camion anni '60. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A11 · Stemma Piaggo
+### A11 · Stemma Citrona
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/citrona.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Piaggo": Rombo azzurro smaltato con un'ape stilizzata in cromo e la scritta "PIAGGO". Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Citrona": Stemma ovale color crema con una fetta di limone gialla stilizzata al centro e la scritta "CITRONA" blu scuro, da furgone anni '60. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A12 · Stemma Lamborghina
+### A12 · Stemma Ferrovie del Sud Estremo
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/ferrovie_del_sud_estremo.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Lamborghina": Triangolo rovesciato nero e oro con una capra rampante e la scritta "LAMBORGHINA", stemma da trattore. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Ferrovie del Sud Estremo": Logo tondo da fiancata di corriera: una rondine azzurra che vola sopra due binari e intorno la scritta "FERROVIE DEL SUD ESTREMO" (scritta intera, senza sigle). Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A13 · Stemma Aprilla
+### A13 · Stemma Piaggo
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/piaggo.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Aprilla": Adesivo da serbatoio di moto: una grande "A" rossa con due ali di rondine e la scritta "APRILLA". Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Piaggo": Rombo azzurro smaltato con un'ape stilizzata in cromo e la scritta "PIAGGO". Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A14 · Stemma Ducatti
+### A14 · Stemma Lamborghina
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/lamborghina.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Ducatti": Stemma ovale nero con un fulmine giallo e la scritta "DUCATTI" bianca, da serbatoio di moto. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Lamborghina": Triangolo rovesciato nero e oro con una capra rampante e la scritta "LAMBORGHINA", stemma da trattore. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A15 · Stemma Cagivo
+### A15 · Stemma Aprilla
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/aprilla.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Cagivo": Adesivo da serbatoio di moto: un ippopotamo stilizzato rosso e la scritta "CAGIVO". Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Aprilla": Adesivo da serbatoio di moto: una grande "A" rossa con due ali di rondine e la scritta "APRILLA". Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A16 · Stemma Moto Guzzo
+### A16 · Stemma Ducatti
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/ducatti.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Moto Guzzo": Stemma da serbatoio in metallo dorato: un gufo con le ali aperte sopra la scritta "MOTO GUZZO". Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Ducatti": Stemma ovale nero con un fulmine giallo e la scritta "DUCATTI" bianca, da serbatoio di moto. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A17 · Stemma Quaddo
+### A17 · Stemma Cagivo
 
-Misura: `--logo 256`
+Misura: `--logo 256 → Resources/Salento/Marche/cagivo.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma da cofano di un veicolo italiano inventato, marca "Quaddo": Adesivo con quattro ruote stilizzate in quadrato e la scritta arancione "QUADDO", stile fuoristrada. Non deve somigliare al logo vero della marca a cui si ispira.
+Stemma di una marca di veicoli inventata, marca "Cagivo": Adesivo da serbatoio di moto: un ippopotamo stilizzato rosso e la scritta "CAGIVO". Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A18 · Scritta Fiet Pandora
+### A18 · Stemma Moto Guzzo
 
-Misura: `--logo 512`
+Misura: `--logo 256 → Resources/Salento/Marche/moto_guzzo.png`
 
 ```
-Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Pandora" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Moto Guzzo": Stemma da serbatoio in metallo dorato: un gufo con le ali aperte sopra la scritta "MOTO GUZZO". Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A19 · Scritta Fiet Duo
+### A19 · Stemma Quaddo
 
-Misura: `--logo 512`
+Misura: `--logo 256 → Resources/Salento/Marche/quaddo.png`
 
 ```
-Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Duo" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Quaddo": Adesivo con quattro ruote stilizzate in quadrato e la scritta arancione "QUADDO", stile fuoristrada. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A20 · Scritta Fiet Punta
+### A20 · Scritta Fiet Pandora
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/pandora.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Punta" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Pandora" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A21 · Scritta Piaggo Apetta Car
+### A21 · Scritta Fiet Duo
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/duo.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Apetta Car" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Duo" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A22 · Scritta Fiet Bassa Marea SW
+### A22 · Scritta Fiet Punta
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/punta.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Bassa Marea SW" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Punta" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A23 · Scritta Fiet Sentiero
+### A23 · Scritta Piaggo Apetta Car
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/apetta_car.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Sentiero" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Apetta Car" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A24 · Scritta Fiet Cinquino
+### A24 · Scritta Fiet Bassa Marea SW
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/bassa_marea_sw.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Cinquino" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Bassa Marea SW" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A25 · Scritta Fiet Tizio
+### A25 · Scritta Fiet Sentiero
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/sentiero.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Tizio" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Sentiero" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A26 · Scritta Autonera Primula
+### A26 · Scritta Fiet Cinquino
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/cinquino.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Primula" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Cinquino" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A27 · Scritta Fiet Rimo
+### A27 · Scritta Fiet Tizio
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/tizio.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Rimo" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Tizio" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A28 · Scritta Fiet 128
+### A28 · Scritta Autonera Primula
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/primula.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "128" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Primula" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A29 · Scritta Lancetta Ipsilon
+### A29 · Scritta Fiet Rimo
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/rimo.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Ipsilon" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Rimo" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A30 · Scritta Fiet Tempera
+### A30 · Scritta Fiet 128
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/128.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Tempera" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "128" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A31 · Scritta Fiet Regatta Weekend
+### A31 · Scritta Lancetta Ipsilon
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/ipsilon.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Regatta Weekend" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Ipsilon" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A32 · Scritta Alfa Remo 157
+### A32 · Scritta Fiet Tempera
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/tempera.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "157" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Tempera" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A33 · Scritta Fiet Bis
+### A33 · Scritta Fiet Regatta Weekend
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/regatta_weekend.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Bis" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Regatta Weekend" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A34 · Scritta Fiet Pandora 4x4
+### A34 · Scritta Alfa Remo 157
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/157.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Pandora 4x4" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "157" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A35 · Scritta Fiet Cromo
+### A35 · Scritta Fiet Bis
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/bis.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Cromo" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Bis" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A36 · Scritta Fiet Ducatone
+### A36 · Scritta Fiet Pandora 4x4
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/pandora_4x4.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Ducatone" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Pandora 4x4" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A37 · Scritta Fiet Scudetto
+### A37 · Scritta Fiet Cromo
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/cromo.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Scudetto" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Cromo" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A38 · Scritta Mitsubushi L201
+### A38 · Scritta Fiet Ducatone
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/ducatone.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "L201" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Ducatone" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A39 · Scritta Lancetta Epsilon
+### A39 · Scritta Fiet Scudetto
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/scudetto.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Epsilon" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Scudetto" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A40 · Scritta Lancetta Prismo
+### A40 · Scritta Mitsubushi L201
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/l201.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Prismo" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "L201" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A41 · Scritta Lancetta Dedalo
+### A41 · Scritta Lancetta Epsilon
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/epsilon.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Dedalo" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Epsilon" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A42 · Scritta Alfa Remo Giulietto
+### A42 · Scritta Lancetta Prismo
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/prismo.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Giulietto" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Prismo" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A43 · Scritta Fiet Ulisso
+### A43 · Scritta Lancetta Dedalo
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/dedalo.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Ulisso" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Dedalo" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A44 · Scritta Lata Neve 4x4
+### A44 · Scritta Alfa Remo Giulietto
 
-Misura: `--logo 512`
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/giulietto.png`
 
 ```
 Formato 21:9, orizzontale.
-Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: la parola "Neve 4x4" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Giulietto" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A45 · Scritta Fiet Ulisso
+
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/ulisso.png`
+
+```
+Formato 21:9, orizzontale.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Ulisso" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A46 · Scritta Lata Neve 4x4
+
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/neve_4x4.png`
+
+```
+Formato 21:9, orizzontale.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Neve 4x4" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
