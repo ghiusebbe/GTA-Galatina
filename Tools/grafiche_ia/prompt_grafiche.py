@@ -49,7 +49,7 @@ MARCHE = [
     ("Iveko", "Scritta \"IVEKO\" in lettere cromate grosse e squadrate su una targhetta verde scuro, stile camion anni '90."),
     ("OMM", "Targhetta tonda in alluminio con le lettere \"OMM\" in rilievo e un piccolo gattino stilizzato, stile camion anni '60."),
     ("Citrona", "Stemma ovale color crema con una fetta di limone gialla stilizzata al centro e la scritta \"CITRONA\" blu scuro, da furgone anni '60."),
-    ("Ferrovie del Sud Estremo", "Logo tondo da fiancata di corriera: una rondine azzurra che vola sopra due binari e intorno la scritta \"FERROVIE DEL SUD ESTREMO\" (scritta intera, senza sigle)."),
+    ("Ferrovie del Sud Estremo", ""),
     ("Piaggo", "Rombo azzurro smaltato con un'ape stilizzata in cromo e la scritta \"PIAGGO\"."),
     ("Lamborghina", "Triangolo rovesciato nero e oro con una capra rampante e la scritta \"LAMBORGHINA\", stemma da trattore."),
     ("Aprilla", "Adesivo da serbatoio di moto: una grande \"A\" rossa con due ali di rondine e la scritta \"APRILLA\"."),
@@ -99,6 +99,18 @@ def slug(t):
 def sezione_a():
     out = []
     for marca, desc in MARCHE:
+        if marca == "Ferrovie del Sud Estremo":
+            out.append(dict(nome="Emblema Ferrovie del Sud Estremo", formato="1:1",
+                            misura="--logo 256 → Resources/Salento/Marche/ferrovie_del_sud_estremo.png",
+                            testo="Emblema di una compagnia ferroviaria regionale inventata del Sud Italia, \"Ferrovie del Sud Estremo\", "
+                                  "come quelli dipinti sulle fiancate di treni e corriere degli anni '70-'80: un cerchio blu "
+                                  "con al centro una ruota di treno con due ali aperte, color crema, posata su due binari che "
+                                  "si allontanano verso un piccolo sole giallo; intorno un anello crema con la scritta "
+                                  "\"FERROVIE DEL SUD ESTREMO\" in stampatello blu (scritta intera, senza sigle). Grafica "
+                                  "piatta da vernice o adesivo, niente cromo e niente rilievo, colori un po' sbiaditi dal sole. "
+                                  "Non deve somigliare al logo di nessuna ferrovia vera.",
+                        coda=CODA_FOTO))
+            continue
         out.append(dict(nome=f"Stemma {marca}", formato="1:1", misura=f"--logo 256 → Resources/Salento/Marche/{slug(marca)}.png",
                         testo=f"Stemma di una marca di veicoli inventata, marca \"{marca}\": {desc}" + NO_VERO + CROMO,
                         coda=CODA_FOTO))

@@ -119,13 +119,13 @@ Stemma di una marca di veicoli inventata, marca "Citrona": Stemma ovale color cr
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A12 · Stemma Ferrovie del Sud Estremo
+### A12 · Emblema Ferrovie del Sud Estremo
 
 Misura: `--logo 256 → Resources/Salento/Marche/ferrovie_del_sud_estremo.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma di una marca di veicoli inventata, marca "Ferrovie del Sud Estremo": Logo tondo da fiancata di corriera: una rondine azzurra che vola sopra due binari e intorno la scritta "FERROVIE DEL SUD ESTREMO" (scritta intera, senza sigle). Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Emblema di una compagnia ferroviaria regionale inventata del Sud Italia, "Ferrovie del Sud Estremo", come quelli dipinti sulle fiancate di treni e corriere degli anni '70-'80: un cerchio blu con al centro una ruota di treno con due ali aperte, color crema, posata su due binari che si allontanano verso un piccolo sole giallo; intorno un anello crema con la scritta "FERROVIE DEL SUD ESTREMO" in stampatello blu (scritta intera, senza sigle). Grafica piatta da vernice o adesivo, niente cromo e niente rilievo, colori un po' sbiaditi dal sole. Non deve somigliare al logo di nessuna ferrovia vera.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
