@@ -12,7 +12,7 @@ Spezzoni veri, a bassa risoluzione, che `RegiaCalcio.cs` monta a caso seguendo l
 
 ## Come si aggiunge un video
 
-1. Metti l'originale in questa cartella (va in Git LFS da solo: `*.mp4`, `*.webm`, `*.mkv`, `*.mov`).
+1. Metti l'originale in questa cartella. Resta fuori da git (`.gitignore`: le partite intere pesano centinaia di MB): chi non ce l'ha lo riscarica dal `link`, per esempio con OmniGet o yt-dlp.
 2. Aggiungilo a `sorgenti` in `tagli.json`, poi i suoi spezzoni in `tagli`:
 
 ```json
@@ -35,3 +35,6 @@ Spezzoni veri, a bassa risoluzione, che `RegiaCalcio.cs` monta a caso seguendo l
 
 3. Lancia `python3 Tools/video_calcio.py` (serve ffmpeg): scrive gli spezzoni in
    `Assets/Salento/Resources/Salento/Video/Calcio/` (320x180, 15 fps, senza audio). `--prova` controlla e basta.
+
+Se chi ha girato il video ci ha messo il suo logo, scrivi nella sorgente `"logo": [x, y, larghezza, altezza]` in pixel
+del video originale: lo strumento lo cancella (filtro `delogo` di ffmpeg).

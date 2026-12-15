@@ -31,3 +31,6 @@ __pycache__/
 # tessere del modello delle quote (Tools/genera_rilievo.py le riscarica)
 /Tools/dem_cache/
 /Tools/suolo_cache/
+
+# Partite intere da cui si tagliano i filmati di calcio (centinaia di MB): si riscaricano dal link in tagli.json
+Tools/sorgenti/video_calcio/*.mp4

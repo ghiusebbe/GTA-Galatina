@@ -38,6 +38,7 @@ def main():
         dati = json.load(f)
     errori = []
     sorgenti = {}
+    loghi = {}   # per sorgente: il filtro che cancella il logo di chi ha girato il video
     for s in dati.get("sorgenti", []):
         sid = s.get("id", "")
         if not sid.isalnum() or not sid.islower():
@@ -54,6 +55,13 @@ def main():
         elif s.get("file") and os.path.getsize(percorso) < 1000:
             errori.append(f"sorgente '{sid}': {s['file']} è un segnaposto Git LFS, scaricalo con git lfs pull")
         sorgenti[sid] = percorso
+        logo = s.get("logo")
+        loghi[sid] = ""
+        if logo is not None:
+            if isinstance(logo, list) and len(logo) == 4 and all(isinstance(v, int) for v in logo):
+                loghi[sid] = "delogo=x={}:y={}:w={}:h={},".format(*logo)
+            else:
+                errori.append(f"sorgente '{sid}': 'logo' va scritto [x, y, larghezza, altezza] in pixel del video")
 
     fatti = {}
     numeri = {}
@@ -86,7 +94,7 @@ def main():
                 errori.append(f"{dove}: 'momento' {m} fuori dal taglio")
                 continue
             nome += f"_m{int(round(m * 10))}"
-        fatti[nome + ".mp4"] = (sorgenti[sid], da, a)
+        fatti[nome + ".mp4"] = (sorgenti[sid], da, a, loghi[sid])
 
     if errori:
         print("\n".join("ERRORE: " + e for e in errori))
@@ -97,10 +105,10 @@ def main():
         return 0
 
     os.makedirs(USCITA, exist_ok=True)
-    for nome, (src, da, a) in sorted(fatti.items()):
+    for nome, (src, da, a, logo) in sorted(fatti.items()):
         dest = os.path.join(USCITA, nome)
         cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{da:.2f}", "-i", src, "-t", f"{a - da:.2f}", "-an",
-               "-vf", "scale=320:180:force_original_aspect_ratio=increase,crop=320:180,fps=15",
+               "-vf", logo + "scale=320:180:force_original_aspect_ratio=increase,crop=320:180,fps=15",
                "-c:v", "libx264", "-profile:v", "baseline", "-pix_fmt", "yuv420p", "-crf", "30",
                "-movflags", "+faststart", dest]
         subprocess.run(cmd, check=True)

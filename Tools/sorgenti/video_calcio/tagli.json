@@ -1,4 +1,26 @@
 {
-  "sorgenti": [],
-  "tagli": []
+  "sorgenti": [
+    { "id": "a", "file": "monte_procida_summa.mp4", "link": "https://www.youtube.com/watch?v=G2ChNCzeGLQ",
+      "autore": "VBS - Italia", "licenza": "CC BY 3.0", "logo": [10, 6, 48, 44] },
+    { "id": "b", "file": "monte_procida_afronapoli.mp4", "link": "https://www.youtube.com/watch?v=2TYdfhulPtw",
+      "autore": "VBS - Italia", "licenza": "CC BY 3.0", "logo": [580, 304, 50, 48] }
+  ],
+  "tagli": [
+    { "sorgente": "a", "da": "25:41", "a": "25:53.8", "tipo": "gol", "momento": 11.6 },
+    { "sorgente": "a", "da": "34:53", "a": "35:06.5", "tipo": "gol", "verso": "dx", "momento": 12.3 },
+    { "sorgente": "a", "da": "49:43", "a": "49:59.2", "tipo": "gol", "verso": "sx", "momento": 16.0 },
+    { "sorgente": "b", "da": "64:56", "a": "65:07.8", "tipo": "gol", "verso": "dx", "momento": 9.6 },
+    { "sorgente": "b", "da": "65:06.2", "a": "65:07.9", "tipo": "esultanza" },
+
+    { "sorgente": "a", "da": "24:18", "a": "24:33", "tipo": "azione" },
+    { "sorgente": "a", "da": "33:18", "a": "33:30", "tipo": "azione" },
+    { "sorgente": "a", "da": "34:03", "a": "34:15", "tipo": "azione" },
+    { "sorgente": "a", "da": "37:18", "a": "37:30", "tipo": "azione" },
+    { "sorgente": "a", "da": "44:14", "a": "44:31", "tipo": "azione" },
+    { "sorgente": "a", "da": "45:08", "a": "45:25", "tipo": "azione" },
+    { "sorgente": "a", "da": "51:08", "a": "51:40", "tipo": "azione" },
+    { "sorgente": "b", "da": "30:00", "a": "30:10", "tipo": "azione" },
+    { "sorgente": "b", "da": "79:55", "a": "80:10", "tipo": "azione" },
+    { "sorgente": "b", "da": "84:55", "a": "85:10", "tipo": "azione" }
+  ]
 }
