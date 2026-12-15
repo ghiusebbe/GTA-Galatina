@@ -36,6 +36,10 @@
     { "sorgente": "s", "da": "3:13.5", "a": "3:24", "tipo": "parata" },
     { "sorgente": "s", "da": "3:39", "a": "3:43.5", "tipo": "pubblico" },
 
+    { "sorgente": "q", "da": "3:08", "a": "3:26", "tipo": "tiro", "verso": "dx" },
+    { "sorgente": "q", "da": "4:08", "a": "4:23.5", "tipo": "gol", "verso": "dx", "momento": 11.8 },
+    { "sorgente": "q", "da": "5:13", "a": "5:30", "tipo": "gol", "verso": "sx", "momento": 13.4 },
+    { "sorgente": "q", "da": "14:03", "a": "14:19.5", "tipo": "gol", "verso": "sx", "momento": 12.9 },
     { "sorgente": "q", "da": "11:16", "a": "11:30", "tipo": "fallo" },
     { "sorgente": "q", "da": "41:06", "a": "41:20", "tipo": "angolo" },
     { "sorgente": "q", "da": "85:47", "a": "86:06", "tipo": "tiro" },
