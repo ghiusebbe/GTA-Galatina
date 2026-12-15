@@ -49,6 +49,81 @@
       "id": "462", "nome": "Old Scooter", "zip": "old_scooter.zip",
       "autore": "Nadia Ribitis", "url": "https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9",
       "muso": "+Y", "lunghezza": 1.80, "ruote": 2, "togli": "socle", "texture_px": 512, "materiali": {"vespa": "lamiera_vespa"}
+    },
+    {
+      "id": "492", "nome": "Kiri '86", "zip": "kiri_86.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/kiri-86-low-poly-model-5c17c582ef9549798f694b660feea42a",
+      "lunghezza": 4.18
+    },
+    {
+      "id": "516", "nome": "Tozzo '98", "zip": "tozzo_98.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/tozzo-98-low-poly-model-d43bb748da364af2b3f0a9348365f0fb",
+      "lunghezza": 4.43
+    },
+    {
+      "id": "549", "nome": "Ukrainer '79", "zip": "ukrainer_79.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/ukrainer-79-low-poly-model-7129af29b710479ca62cd5376fbc4aa4",
+      "lunghezza": 4.26
+    },
+    {
+      "id": "550", "nome": "Kiri '94", "zip": "kiri_94.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/kiri-94-low-poly-model-b92072c8cd9d4ee6b3c0be45de48223c",
+      "lunghezza": 4.34
+    },
+    {
+      "id": "547", "nome": "Lasley '67", "zip": "lasley_67.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lasley-67-low-poly-model-1269720ec7b84c899eac77c1d325141e",
+      "lunghezza": 3.40
+    },
+    {
+      "id": "400", "nome": "Eugene MK6 '65", "zip": "eugene_mk6_65.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/eugene-mk6-65-low-poly-model-22732575b0644cc9b65cf21857288189",
+      "lunghezza": 3.78
+    },
+    {
+      "id": "440", "nome": "LCT 3000 '95", "zip": "lct_3000_95.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lct-3000-95-low-poly-model-663a0953c038434a918cb85725c88ffa",
+      "lunghezza": 5.60
+    },
+    {
+      "id": "418", "nome": "Shvan '92", "zip": "shvan_92.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/shvan-92-low-poly-model-09d718c9cf72401b8534d265a06a803f",
+      "lunghezza": 4.70
+    },
+    {
+      "id": "543", "nome": "Conquer '89 Pickup", "zip": "conquer_89_pickup.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/conquer-89-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f",
+      "lunghezza": 4.40
+    },
+    {
+      "id": "421", "nome": "Carter '98", "zip": "carter_98.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/carter-98-low-poly-model-3af773617c7f481da2ba5d307412ce35",
+      "lunghezza": 4.89
+    },
+    {
+      "id": "445", "nome": "Murphy '92", "zip": "murphy_92.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/murphy-92-low-poly-model-bae7fbb58bc04de1ab2d62cd056a4652",
+      "lunghezza": 4.69
+    },
+    {
+      "id": "427", "nome": "Ace '11", "zip": "ace_11.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd",
+      "lunghezza": 3.84
+    },
+    {
+      "id": "546", "nome": "Tiara GT '83", "zip": "tiara_gt_83.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/tiara-gt-83-low-poly-model-8918b07a427443cd8d1b334d9ad213a5",
+      "lunghezza": 3.94
+    },
+    {
+      "id": "479", "nome": "Sialia SW '68", "zip": "sialia_sw_68.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/sialia-sw-68-low-poly-model-eea2291a90f04a4b860c9e74be14f2d6",
+      "lunghezza": 4.30
+    },
+    {
+      "id": "551", "nome": "Libeccio V6 '91", "zip": "libeccio_v6_91.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/libeccio-v6-91-low-poly-model-2e14302c06b546b0821af441da718b68",
+      "lunghezza": 4.33
     }
   ]
 }

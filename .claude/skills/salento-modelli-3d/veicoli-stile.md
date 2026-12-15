@@ -72,5 +72,10 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
    (stessi materiali `fanale`, `interni`, `plastica_sotto`, `gomma`): così il mezzo nuovo è della stessa famiglia.
 4. Foglio di confronto con la `406` e i vicini (`coerenza.md`) prima di dire "fatto".
 
+La serie intera (60 auto, quasi tutte americane) si elenca con l'API di Sketchfab (`/v3/search?type=models&user=DanielZhabotinsky`,
+token salvato dall'utente per api.sketchfab.com). Per ogni mezzo del gioco si sceglie quella con forma ed epoca più vicine
+all'auto italiana vera (es. Kiri '86 per la Prisma, Tozzo '98 per la 156, LCT 3000 per il Daily), con la sua lunghezza vera;
+le auto da poliziotti, taxi e camion americani si lasciano stare. Elenco di cosa sostituisce cosa: `Modelli/veicoli_esterni/LEGGIMI.md`.
+
 Se l'utente trova un altro modello della stessa serie, va solo aggiunto a `veicoli_esterni.json` (id, zip, muso,
 lunghezza) e controllato in anteprima: le regole sui nomi dei pezzi funzionano già per tutta la serie.

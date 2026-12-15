@@ -69,7 +69,7 @@ RUOTA = re.compile(r"(?:wheel|whell)(?:stock|sport)?_?(fl|fr|rl|rr|\d+)", re.I)
 # ---- 2. che materiale del gioco diventa ogni materiale del modello ---------------------------------------
 # (espressione sul nome del materiale, materiale del gioco, tiene la texture?)
 MATERIALI = [
-    (r"bodymat|^body$|^body_", "vernice", True),
+    (r"bodymat|(^|_)body($|_)", "vernice", True),
     (r"interior", "interni", True),
     (r"bottom|material_361|void|genmasktrim", "plastica_sotto", True),
     (r"tire|tyre", "gomma", True),
