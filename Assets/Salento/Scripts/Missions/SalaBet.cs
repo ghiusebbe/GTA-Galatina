@@ -44,6 +44,7 @@ namespace Salento.Missions
             public readonly float[] q = new float[5];
             public int golC, golO;
             public float[] tempiC, tempiO;   // quando segna, da 0 (fischio d'inizio) a 1 (90')
+            public float attesiC, attesiO;   // gol attesi (Poisson): dicono anche chi attacca di più
         }
 
         struct Giocata { public int partita, esito; public float quota; }
@@ -114,6 +115,35 @@ namespace Salento.Missions
             gc = Gol(p.tempiC, prog); go = Gol(p.tempiO, prog);
             mancano = TempoGioco - t;
             return true;
+        }
+
+        /// <summary>Quello che serve alla regia dei filmati (RegiaCalcio) per montare la partita in evidenza.</summary>
+        public struct Momento
+        {
+            public Fase fase;
+            public float ora, durata;            // secondi veri dal fischio d'inizio, e quanto dura la diretta
+            public float attesiCasa, attesiOspite;
+            public int golCasa, golOspite;       // il punteggio adesso
+            public float prossimoGol;            // fra quanti secondi segna qualcuno (negativo: nessuno)
+            public bool golDiCasa;
+            public int chiave;                   // cambia quando cambia partita in evidenza o fase
+        }
+
+        public static Momento InRegia()
+        {
+            Prepara();
+            var m = new Momento { fase = FaseOra(out float t), durata = TempoDiretta, prossimoGol = -1f };
+            var p = s_partite[s_evidenza];
+            float prog = Progresso(t);
+            m.ora = t - TempoGioco;
+            m.attesiCasa = p.attesiC; m.attesiOspite = p.attesiO;
+            m.golCasa = Gol(p.tempiC, prog); m.golOspite = Gol(p.tempiO, prog);
+            float prossimo = 2f;
+            foreach (float g in p.tempiC) if (g > prog && g < prossimo) { prossimo = g; m.golDiCasa = true; }
+            foreach (float g in p.tempiO) if (g > prog && g < prossimo) { prossimo = g; m.golDiCasa = false; }
+            if (prossimo <= 1f && m.fase == Fase.Diretta) m.prossimoGol = (prossimo - prog) * TempoDiretta;
+            m.chiave = (s_giornata * NumPartite + s_evidenza) * 3 + (int)m.fase;
+            return m;
         }
 
         static string s_testoTv;
@@ -209,6 +239,7 @@ namespace Salento.Missions
                         if (h > 0 && a > 0) pGol += pr;
                     }
                 p.q[0] = Quota(p1); p.q[1] = Quota(px); p.q[2] = Quota(p2); p.q[3] = Quota(pOv); p.q[4] = Quota(pGol);
+                p.attesiC = lc; p.attesiO = lo;
                 p.golC = Estrai(lc); p.golO = Estrai(lo);
                 p.tempiC = Tempi(p.golC); p.tempiO = Tempi(p.golO);
                 s_partite[k] = p;
@@ -992,7 +1023,11 @@ namespace Salento.Missions
             var tv = SalaSlotInterno.TvCalcio;
             float w = Mathf.Min(VW, 720f * 16f / 9f);
             var schermo = new Rect((VW - w) * 0.5f, (720f - w * 9f / 16f) * 0.5f, w, w * 9f / 16f);
-            if (tv != null) GUI.DrawTexture(schermo, tv, ScaleMode.StretchToFill);
+            if (tv != null)
+            {
+                if (SalaSlotInterno.TvSpecchio) GUI.DrawTextureWithTexCoords(schermo, tv, new Rect(1f, 0f, -1f, 1f));
+                else GUI.DrawTexture(schermo, tv, ScaleMode.StretchToFill);
+            }
 
             var p = s_partite[s_evidenza];
             int c = Gol(p.tempiC, prog), o = Gol(p.tempiO, prog);

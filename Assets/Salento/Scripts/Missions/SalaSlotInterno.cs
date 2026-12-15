@@ -56,6 +56,8 @@ namespace Salento.Missions
 
         /// <summary>L'immagine del televisore della partita (per la diretta a tutto schermo di SalaBet).</summary>
         public static Texture TvCalcio => s_sala != null && s_sala.m_tvCalcio != null ? s_sala.m_tvCalcio.Immagine : null;
+        /// <summary>Vero se il filmato in onda sul televisore della partita va visto specchiato (vedi RegiaCalcio).</summary>
+        public static bool TvSpecchio => s_sala != null && s_sala.m_tvCalcio != null && s_sala.m_tvCalcio.Specchio;
 
         /// <summary>Il giocatore è nella sala (o ci sta entrando/uscendo): niente missioni né marcatori di fuori.</summary>
         public static bool Dentro => s_sala != null && s_sala.m_stato != Stato.Fuori;
@@ -287,6 +289,7 @@ namespace Salento.Missions
             m_gente.Clear();
             m_vicino = Punto.Niente;
             if (m_bet != null) m_bet.Chiudi();
+            m_tvCalcio?.Ferma();
         }
 
         // ------------------------------------------------------------------ televisori
@@ -323,7 +326,17 @@ namespace Salento.Missions
             int m_vince = -1;
             string m_testoSu, m_testoGiu;
 
-            public Texture Immagine => m_tex;
+            // i filmati veri (solo il televisore della partita, se ce ne sono): un quadro sopra l'immagine a pixel
+            // e due fasce scure sotto le scritte, come la grafica di una diretta
+            readonly RegiaCalcio m_regia;
+            readonly MeshRenderer m_video;
+            readonly GameObject[] m_fasce;
+            bool m_inVideo;
+
+            public Texture Immagine => m_inVideo ? m_regia.Immagine : m_tex;
+            public bool Specchio => m_inVideo && m_regia.Specchio;
+
+            public void Ferma() { m_regia?.Ferma(); InVideo(false); }
 
             public Tv(Transform stanza, Vector3 centro, Tipo tipo)
             {
@@ -346,6 +359,51 @@ namespace Salento.Missions
                     m_su.anchor = TextAnchor.UpperCenter;
                     m_su.transform.localPosition = centro + new Vector3(0f, TvH * 0.5f - 0.04f, -0.008f);
                 }
+                if (tipo == Tipo.Calcio)
+                {
+                    var regia = new RegiaCalcio(stanza);
+                    if (regia.HaVideo)
+                    {
+                        m_regia = regia;
+                        m_video = Quadro(stanza, "Filmato", centro + new Vector3(0f, 0f, -0.003f), new Vector2(TvL, TvH), new Material(r.sharedMaterial) { name = "tv_filmato" });
+                        var scuro = Shader.Find("Unlit/Color");
+                        var fascia = new Material(scuro != null ? scuro : Shader.Find("Standard")) { color = new Color32(14, 34, 92, 255), name = "tv_fascia" };
+                        float hf = TvH * 12f / 72f;
+                        m_fasce = new[]
+                        {
+                            Quadro(stanza, "Fascia su", centro + new Vector3(0f, (TvH - hf) * 0.5f, -0.005f), new Vector2(TvL, hf), fascia).gameObject,
+                            Quadro(stanza, "Fascia giu", centro + new Vector3(0f, -(TvH - hf) * 0.5f, -0.005f), new Vector2(TvL, hf), fascia).gameObject,
+                        };
+                        InVideo(false);
+                    }
+                }
+            }
+
+            static MeshRenderer Quadro(Transform padre, string nome, Vector3 dove, Vector2 misure, Material mat)
+            {
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                SalentoWorld.SafeDestroy(q.GetComponent<Collider>());
+                q.name = nome;
+                q.transform.SetParent(padre, false);
+                q.transform.localPosition = dove;
+                q.transform.localScale = new Vector3(misure.x, misure.y, 1f);
+                var r = q.GetComponent<MeshRenderer>();
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                return r;
+            }
+
+            void InVideo(bool si)
+            {
+                m_inVideo = si && m_regia != null;
+                if (m_video == null) return;
+                m_video.gameObject.SetActive(m_inVideo);
+                foreach (var f in m_fasce) f.SetActive(m_inVideo);
+                if (!m_inVideo) return;
+                var mat = m_video.sharedMaterial;
+                mat.mainTexture = m_regia.Immagine;
+                mat.mainTextureScale = new Vector2(m_regia.Specchio ? -1f : 1f, 1f);
+                mat.mainTextureOffset = new Vector2(m_regia.Specchio ? 1f : 0f, 0f);
             }
 
             static TextMesh Testo(Transform padre, Vector3 dove, float misura)
@@ -381,6 +439,7 @@ namespace Salento.Missions
                 if (m_tipo == Tipo.Calcio) Calcio();
                 else if (m_tipo == Tipo.Apette) Apette(acts);
                 else Quote();
+                if (m_inVideo) return;   // in onda c'è il filmato: l'immagine a pixel non si vede
                 m_tex.SetPixels32(m_px);
                 m_tex.Apply(false);
             }
@@ -418,6 +477,27 @@ namespace Salento.Missions
                 float t = Time.time;
                 SalaBet.InTv(out string casa, out string ospite, out int gc, out int go, out float prog, out var fase, out float mancano);
                 bool gioca = fase == SalaBet.Fase.Diretta;
+                InVideo(m_regia != null && m_regia.Aggiorna());
+                if (!m_inVideo) Campo(t, gioca);
+                if (gc + go != m_golVisti)
+                {
+                    if (gc + go > m_golVisti && gioca) m_golFino = t + 2.5f;
+                    m_golVisti = gc + go;
+                }
+                string giu;
+                if (fase == SalaBet.Fase.Scommesse)
+                {
+                    int s = Mathf.Max(0, Mathf.CeilToInt(mancano));
+                    giu = $"SI GIOCA TRA {s / 60}:{s % 60:00}";
+                }
+                else if (fase == SalaBet.Fase.Risultati) giu = "FINALE";
+                else giu = t < m_golFino ? "GOOOL!" : $"{Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90)}'";
+                Scrivi(fase == SalaBet.Fase.Scommesse ? $"{casa}  -  {ospite}" : $"{casa}  {gc} - {go}  {ospite}", giu);
+            }
+
+            /// <summary>Il campo disegnato a pixel: dieci omini che inseguono la palla (quando non ci sono filmati).</summary>
+            void Campo(float t, bool gioca)
+            {
                 Riempi(new Color32(40, 120, 52, 255));
                 for (int x = 0; x < W; x += 32) Rett(x, 0, 16, H, new Color32(48, 136, 60, 255));
                 Color32 riga = new Color32(230, 236, 226, 255);
@@ -447,20 +527,6 @@ namespace Salento.Missions
                 }
                 Rett(Mathf.RoundToInt(bx) - 1, Mathf.RoundToInt(by) - 1, 2, 2, new Color32(255, 255, 255, 255));
                 Fasce();
-                if (gc + go != m_golVisti)
-                {
-                    if (gc + go > m_golVisti && gioca) m_golFino = t + 2.5f;
-                    m_golVisti = gc + go;
-                }
-                string giu;
-                if (fase == SalaBet.Fase.Scommesse)
-                {
-                    int s = Mathf.Max(0, Mathf.CeilToInt(mancano));
-                    giu = $"SI GIOCA TRA {s / 60}:{s % 60:00}";
-                }
-                else if (fase == SalaBet.Fase.Risultati) giu = "FINALE";
-                else giu = t < m_golFino ? "GOOOL!" : $"{Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90)}'";
-                Scrivi(fase == SalaBet.Fase.Scommesse ? $"{casa}  -  {ospite}" : $"{casa}  {gc} - {go}  {ospite}", giu);
             }
 
             // ---- la corsa delle Apette: strada a quattro corsie, traguardo a scacchi
