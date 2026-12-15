@@ -170,6 +170,16 @@ def sezione_h():
     ]
     for i, s in enumerate(scene, 1):
         add(f"Schermata di caricamento {i}", "16:9", f"jpg 1280x720 in Resources/Salento/Hud/caricamento_{i}.jpg", s, CODA_SCENA)
+    add("Logo SalentoBet (virtualini)", "16:9", "--logo 512 --forte (logo_salentobet.png)",
+        "Logo piatto e semplicissimo della sala scommesse inventata \"SalentoBet\", parodia dei loghi dei bookmaker "
+        "italiani: una targa rettangolare rosso vivo (#D7262E) con gli angoli appena arrotondati; sopra, la scritta "
+        "\"salentobet\" tutta minuscola e bianca, in un carattere bastone grassetto inclinato in avanti, con \"salento\" "
+        "più spesso e \"bet\" un po' più leggero. A sinistra della scritta un gettone tondo bianco con dentro una \"S\" "
+        "rossa spessa, la cui coda in basso finisce con una piccola freccia che punta in avanti. Solo due colori, rosso e "
+        "bianco: niente sfumature, niente ombre, niente riflessi, niente contorno nero. Forme pulite e leggibili anche "
+        "piccolissime, come l'insegna di una sala scommesse di paese.",
+        "Vista di fronte, piatta, niente persone. È una parodia: deve ricordare i loghi dei bookmaker, ma non essere "
+        "uguale al logo vero di nessun bookmaker esistente. Sfondo verde pieno #00FF00 tutto intorno.")
     return h
 
 

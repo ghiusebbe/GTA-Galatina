@@ -32,6 +32,19 @@ namespace Salento.Missions
         static readonly string[] EsitiLunghi = { "1 (vince la casa)", "X (pareggio)", "2 (vince l'ospite)", "Over 2.5 (3 gol o più)", "Gol (segnano tutte e due)" };
         // sigle da TV, nello stesso ordine di SalentoActivities.SquadreVirtuali
         static readonly string[] Sigle = { "GAL", "LEC", "GLP", "NAR", "MAG", "OTR", "TRI", "COP", "SOL", "CUT" };
+        // colori sociali inventati (maglia, bordo), stesso ordine: per il tabellone della diretta
+        static readonly Color32[] Maglia =
+        {
+            new Color32(196, 30, 42, 255), new Color32(238, 196, 28, 255), new Color32(214, 52, 40, 255), new Color32(128, 22, 44, 255),
+            new Color32(32, 140, 212, 255), new Color32(22, 66, 156, 255), new Color32(232, 112, 22, 255), new Color32(22, 128, 62, 255),
+            new Color32(112, 42, 142, 255), new Color32(36, 36, 40, 255),
+        };
+        static readonly Color32[] Bordo =
+        {
+            new Color32(255, 255, 255, 255), new Color32(200, 30, 40, 255), new Color32(240, 200, 30, 255), new Color32(255, 255, 255, 255),
+            new Color32(255, 255, 255, 255), new Color32(255, 220, 60, 255), new Color32(24, 24, 24, 255), new Color32(255, 255, 255, 255),
+            new Color32(255, 255, 255, 255), new Color32(240, 200, 30, 255),
+        };
 
         public enum Fase { Scommesse, Diretta, Risultati }
         public enum Banco { Bancone, Totem, Cassa, Tv }
@@ -85,6 +98,8 @@ namespace Salento.Missions
         readonly int[] m_golVisti = new int[NumPartite];
         float m_golQuando = -99f;
         string m_golChi = "";
+        int m_golSquadra = -1, m_golMinuto;
+        Texture2D m_logoBet;   // Resources/Salento/Hud/logo_salentobet.png (Nano Banana, prompt H25); senza, una targa disegnata
         readonly List<(string testo, Color colore, float fino)> m_avvisi = new List<(string, Color, float)>();
         Vector2 m_scorri;
 
@@ -97,7 +112,9 @@ namespace Salento.Missions
         public void Apri(Banco banco)
         {
             m_banco = banco;
-            m_schermo = banco == Banco.Tv && FaseOra(out _) == Fase.Diretta ? Schermo.Diretta : Schermo.Terminale;
+            // dal televisore: la diretta, e negli ultimi 20 secondi prima del fischio la scheda della partita con le quote
+            var fase = FaseOra(out float t);
+            m_schermo = banco == Banco.Tv && (fase == Fase.Diretta || fase == Fase.Scommesse && TempoGioco - t < 20f) ? Schermo.Diretta : Schermo.Terminale;
             m_scheda = banco == Banco.Cassa && DaRiscuotere() > 0 ? Scheda.Schedine : Scheda.Palinsesto;
             SalentoAudio.PlayUi("hit");
         }
@@ -402,6 +419,8 @@ namespace Salento.Missions
                 {
                     m_golQuando = Time.unscaledTime;
                     m_golChi = chi;
+                    m_golSquadra = casa ? p.casa : p.ospite;
+                    m_golMinuto = Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90);
                     if (m_schermo == Schermo.Diretta) SalentoAudio.PlayUi("hit_kill");
                 }
                 if (InSchedina(i) && (m_schermo != Schermo.Diretta || i != s_evidenza))
@@ -638,6 +657,7 @@ namespace Salento.Missions
         {
             if (m_logo != null) return;
             m_font = Resources.Load<Font>("Salento/Hud/PassionOne-Bold");
+            m_logoBet = Resources.Load<Texture2D>("Salento/Hud/logo_salentobet");
             m_logo = Etichetta(40, Giallo, false, TextAnchor.MiddleLeft, m_font);
             m_logoSub = Etichetta(18, Color.white, true);
             m_titolo = Etichetta(24, Color.white, false, TextAnchor.MiddleLeft, m_font);
@@ -1031,35 +1051,18 @@ namespace Salento.Missions
 
             var p = s_partite[s_evidenza];
             int c = Gol(p.tempiC, prog), o = Gol(p.tempiO, prog);
-            // tabellone in alto a sinistra
-            var tab = new Rect(schermo.x + 30, schermo.y + 26, 360, 46);
-            Pieno(new Rect(tab.x + 4, tab.y + 4, tab.width, tab.height), new Color(0, 0, 0, 0.4f));
-            Pieno(tab, Notte);
-            Pieno(new Rect(tab.x, tab.yMax - 3, tab.width, 3), Giallo);
-            var sig = Etichetta(26, Color.white, false, TextAnchor.MiddleCenter, m_font);
-            GUI.Label(new Rect(tab.x + 6, tab.y, 80, 44), Sigla(p.casa), sig);
-            Pieno(new Rect(tab.x + 92, tab.y + 6, 110, 34), Color.white);
-            GUI.Label(new Rect(tab.x + 92, tab.y + 4, 110, 38), $"{c} - {o}", Etichetta(28, Inchiostro, false, TextAnchor.MiddleCenter, m_font));
-            GUI.Label(new Rect(tab.x + 206, tab.y, 80, 44), Sigla(p.ospite), sig);
-            Pieno(new Rect(tab.xMax - 70, tab.y, 70, tab.height - 3), Giallo);
-            string minuto = fase == Fase.Scommesse ? Orologio(TempoGioco - t) : fase == Fase.Diretta ? Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90) + "'" : "FIN";
-            GUI.Label(new Rect(tab.xMax - 70, tab.y, 70, tab.height - 3), minuto, Etichetta(24, Inchiostro, false, TextAnchor.MiddleCenter, m_font));
-            GUI.Label(new Rect(tab.x, tab.yMax + 2, 420, 22), $"{Nome(p.casa)} - {Nome(p.ospite)}  ·  giornata {s_giornata}", Etichetta(14, Color.white, true));
-
-            // marchio e "LIVE" in alto a destra
-            var live = new Rect(schermo.xMax - 250, schermo.y + 26, 220, 40);
-            Pieno(live, Notte);
-            GUI.Label(new Rect(live.x + 12, live.y, 160, 40), "SalentoBet", Etichetta(24, Giallo, false, TextAnchor.MiddleLeft, m_font));
-            if (fase == Fase.Diretta && Mathf.Repeat(Time.unscaledTime, 1f) < 0.6f) Pieno(new Rect(live.xMax - 62, live.y + 15, 10, 10), Rosso);
-            GUI.Label(new Rect(live.xMax - 48, live.y, 44, 40), fase == Fase.Diretta ? "LIVE" : fase == Fase.Scommesse ? "TRA" : "FINE", Etichetta(14, Color.white, true));
-            if (fase == Fase.Scommesse)
-                GUI.Label(new Rect(schermo.x, schermo.center.y - 40, schermo.width, 80), $"Si gioca tra {Orologio(TempoGioco - t)}", Etichetta(44, Color.white, false, TextAnchor.MiddleCenter, m_font));
+            int minuto = Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90);
+            Tabellone(schermo, p, c, o, fase == Fase.Scommesse ? Orologio(TempoGioco - t) : fase == Fase.Diretta ? minuto + "'" : "FIN");
+            Marchio(schermo, fase, t);
+            if (fase == Fase.Scommesse) Presentazione(schermo, p, t);
+            else if (fase == Fase.Diretta && prog >= 0.5f && prog < 0.57f) Sottopancia(schermo, "FINE PRIMO TEMPO", p, c, o);
+            else if (fase == Fase.Risultati) Finale(schermo, p);
 
             // gli altri campi che scorrono in basso
             var striscia = new Rect(schermo.x, schermo.yMax - 92, schermo.width, 34);
-            Pieno(striscia, new Color32(10, 20, 54, 230));
-            Pieno(new Rect(striscia.x, striscia.y, 150, striscia.height), Giallo);
-            GUI.Label(new Rect(striscia.x, striscia.y, 150, striscia.height), "ALTRI CAMPI", Etichetta(16, Inchiostro, true, TextAnchor.MiddleCenter));
+            Pieno(striscia, BetScuro);
+            Pieno(new Rect(striscia.x, striscia.y, 150, striscia.height), BetRosso);
+            GUI.Label(new Rect(striscia.x, striscia.y, 150, striscia.height), "<i>altri campi</i>", Etichetta(16, Color.white, true, TextAnchor.MiddleCenter));
             GUI.BeginClip(new Rect(striscia.x + 150, striscia.y, striscia.width - 150, striscia.height));
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < NumPartite; i++)
@@ -1083,10 +1086,10 @@ namespace Salento.Missions
                 if (s.giornata != s_giornata || sy > schermo.yMax - 200) continue;
                 float h = 34f + s.giocate.Count * 24f;
                 var box = new Rect(schermo.xMax - 290, sy, 260, h);
-                Pieno(box, new Color32(247, 245, 236, 235));
-                Pieno(new Rect(box.x, box.y, box.width, 26), Giallo);
-                GUI.Label(new Rect(box.x + 8, box.y, 160, 26), "LA TUA SCHEDINA", Etichetta(13, Inchiostro, true));
-                GUI.Label(new Rect(box.xMax - 100, box.y, 92, 26), $"€ {s.vincita:N0}", Etichetta(14, Inchiostro, true, TextAnchor.MiddleRight));
+                Pieno(box, Color.white);
+                Pieno(new Rect(box.x, box.y, box.width, 26), BetRosso);
+                GUI.Label(new Rect(box.x + 8, box.y, 160, 26), "<i>la tua schedina</i>", Etichetta(13, Color.white, true));
+                GUI.Label(new Rect(box.xMax - 100, box.y, 92, 26), $"€ {s.vincita:N0}", Etichetta(14, Color.white, true, TextAnchor.MiddleRight));
                 float gy = box.y + 30;
                 foreach (var g in s.giocate)
                 {
@@ -1103,14 +1106,7 @@ namespace Salento.Missions
 
             // GOOOL!
             float dg = Time.unscaledTime - m_golQuando;
-            if (dg < 2.6f)
-            {
-                float k = 1f + 0.25f * Mathf.Max(0f, 1f - dg * 3f);
-                var banda = new Rect(schermo.x, schermo.center.y - 60f * k, schermo.width, 120f * k);
-                Pieno(banda, new Color(0.96f, 0.78f, 0.12f, 0.92f));
-                GUI.Label(new Rect(banda.x, banda.y, banda.width, banda.height * 0.7f), "GOOOL!", Etichetta(Mathf.RoundToInt(74 * k), Inchiostro, false, TextAnchor.MiddleCenter, m_font));
-                GUI.Label(new Rect(banda.x, banda.y + banda.height * 0.62f, banda.width, banda.height * 0.32f), m_golChi, Etichetta(24, Inchiostro, true, TextAnchor.MiddleCenter));
-            }
+            if (dg < 3.4f) FasciaGol(schermo, p, c, o, dg);
 
             // comandi in basso
             PadMenu.Inizio("salabet_diretta");
@@ -1124,6 +1120,156 @@ namespace Salento.Missions
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
             PadMenu.Fine();
+        }
+
+        // ---- la grafica della diretta, nello stile del logo SalentoBet: rosso pieno, bianco e grigio antracite, piatta
+
+        static readonly Color BetRosso = new Color32(215, 38, 46, 255), BetScuro = new Color32(26, 27, 32, 236),
+            BetRiga = new Color32(44, 46, 54, 240), BetGrigio = new Color32(150, 152, 160, 255);
+
+        static Color MagliaDi(int i) => i >= 0 && i < Maglia.Length ? (Color)Maglia[i] : Grigio;
+        static Color BordoDi(int i) => i >= 0 && i < Bordo.Length ? (Color)Bordo[i] : Color.white;
+
+        /// <summary>Lo stemmino della squadra: la maglia con la riga del bordo.</summary>
+        static void Colori(Rect r, int squadra)
+        {
+            Pieno(r, MagliaDi(squadra));
+            Pieno(new Rect(r.x, r.y + r.height * 0.4f, r.width, r.height * 0.2f), BordoDi(squadra));
+        }
+
+        static void Ombra(Rect r) => Pieno(new Rect(r.x + 5, r.y + 5, r.width, r.height), new Color(0f, 0f, 0f, 0.35f));
+
+        /// <summary>In alto a sinistra: campionato e giornata, poi sigle coi colori, punteggio e minuto.</summary>
+        void Tabellone(Rect schermo, Partita p, int c, int o, string orologio)
+        {
+            var bar = new Rect(schermo.x + 28, schermo.y + 26, 432, 46);
+            Ombra(new Rect(bar.x, bar.y, bar.width, bar.height + 22));
+            Pieno(bar, Color.white);
+            Colori(new Rect(bar.x, bar.y, 10, bar.height), p.casa);
+            var sig = Etichetta(28, Inchiostro, false, TextAnchor.MiddleCenter, m_font);
+            GUI.Label(new Rect(bar.x + 12, bar.y, 100, bar.height), Sigla(p.casa), sig);
+            Pieno(new Rect(bar.x + 114, bar.y, 104, bar.height), BetRosso);
+            GUI.Label(new Rect(bar.x + 114, bar.y, 104, bar.height), $"{c}  -  {o}", Etichetta(32, Color.white, false, TextAnchor.MiddleCenter, m_font));
+            GUI.Label(new Rect(bar.x + 220, bar.y, 100, bar.height), Sigla(p.ospite), sig);
+            Colori(new Rect(bar.x + 322, bar.y, 10, bar.height), p.ospite);
+            Pieno(new Rect(bar.xMax - 100, bar.y, 100, bar.height), BetScuro);
+            GUI.Label(new Rect(bar.xMax - 100, bar.y, 100, bar.height), orologio, Etichetta(28, Color.white, false, TextAnchor.MiddleCenter, m_font));
+            var sotto = new Rect(bar.x, bar.yMax, bar.width, 22);
+            Pieno(sotto, BetScuro);
+            GUI.Label(new Rect(sotto.x + 10, sotto.y, sotto.width - 20, sotto.height),
+                $"<i>salento league</i>  ·  giornata {s_giornata}  ·  evento {s_giornata:000}{s_evidenza + 1}", Etichetta(12, Color.white, true));
+        }
+
+        /// <summary>In alto a destra: il logo SalentoBet (quello di Nano Banana se c'è, se no la targa rossa) e LIVE.</summary>
+        void Marchio(Rect schermo, Fase fase, float t)
+        {
+            Rect targa;
+            if (m_logoBet != null)
+            {
+                float h = 56f, w = h * m_logoBet.width / Mathf.Max(1f, m_logoBet.height);
+                targa = new Rect(schermo.xMax - 28 - w, schermo.y + 22, w, h);
+                GUI.DrawTexture(targa, m_logoBet, ScaleMode.ScaleToFit);
+            }
+            else
+            {
+                targa = new Rect(schermo.xMax - 28 - 230, schermo.y + 22, 230, 52);
+                Pieno(targa, BetRosso);
+                GUI.Label(targa, "<i>salento<b>bet</b></i>", Etichetta(30, Color.white, true, TextAnchor.MiddleCenter));
+            }
+            var live = new Rect(targa.xMax - 92, targa.yMax + 6, 92, 24);
+            Pieno(live, fase == Fase.Diretta ? Color.white : BetScuro);
+            if (fase == Fase.Diretta && Mathf.Repeat(Time.unscaledTime, 1f) < 0.6f) Pieno(new Rect(live.x + 10, live.y + 7, 10, 10), BetRosso);
+            GUI.Label(new Rect(live.x + 22, live.y, live.width - 26, live.height),
+                fase == Fase.Diretta ? "LIVE" : fase == Fase.Scommesse ? Orologio(TempoGioco - t) : "FINE",
+                Etichetta(14, fase == Fase.Diretta ? BetRosso : Color.white, true, TextAnchor.MiddleCenter));
+        }
+
+        /// <summary>Prima del fischio: la scheda della partita con le squadre e le quote, e il conto alla rovescia.</summary>
+        void Presentazione(Rect schermo, Partita p, float t)
+        {
+            var card = new Rect(schermo.center.x - 400, schermo.center.y - 150, 800, 280);
+            Ombra(card);
+            Pieno(card, BetScuro);
+            var testa = new Rect(card.x, card.y, card.width, 42);
+            Pieno(testa, BetRosso);
+            GUI.Label(new Rect(testa.x + 18, testa.y, 420, testa.height), $"<i>prossimo evento</i>  ·  giornata {s_giornata}", Etichetta(19, Color.white, true));
+            Pieno(new Rect(testa.xMax - 190, testa.y + 7, 176, testa.height - 14), Color.white);
+            GUI.Label(new Rect(testa.xMax - 190, testa.y + 7, 176, testa.height - 14), $"si gioca tra {Orologio(TempoGioco - t)}", Etichetta(15, BetRosso, true, TextAnchor.MiddleCenter));
+            // le due squadre
+            float y = card.y + 60;
+            Colori(new Rect(card.x + 24, y, 14, 62), p.casa);
+            GUI.Label(new Rect(card.x + 50, y, 300, 40), Nome(p.casa).ToUpper(), Etichetta(34, Color.white, false, TextAnchor.MiddleLeft, m_font));
+            GUI.Label(new Rect(card.x + 50, y + 38, 300, 24), "in casa", Etichetta(13, BetGrigio));
+            GUI.Label(new Rect(card.center.x - 50, y, 100, 62), "<i>vs</i>", Etichetta(34, BetRosso, true, TextAnchor.MiddleCenter));
+            Colori(new Rect(card.xMax - 38, y, 14, 62), p.ospite);
+            GUI.Label(new Rect(card.xMax - 350, y, 300, 40), Nome(p.ospite).ToUpper(), Etichetta(34, Color.white, false, TextAnchor.MiddleRight, m_font));
+            GUI.Label(new Rect(card.xMax - 350, y + 38, 300, 24), "fuori casa", Etichetta(13, BetGrigio, false, TextAnchor.MiddleRight));
+            // le quote: bianche, col numero rosso
+            float qw = (card.width - 48 - 4 * 10) / 5f, qy = card.y + 150;
+            for (int i = 0; i < 5; i++)
+            {
+                var box = new Rect(card.x + 24 + i * (qw + 10), qy, qw, 74);
+                Pieno(box, Color.white);
+                Pieno(new Rect(box.x, box.y, box.width, 22), BetRiga);
+                GUI.Label(new Rect(box.x, box.y, box.width, 22), Esiti[i], Etichetta(13, Color.white, true, TextAnchor.MiddleCenter));
+                GUI.Label(new Rect(box.x, box.y + 22, box.width, 52), p.q[i].ToString("0.00"), Etichetta(32, BetRosso, false, TextAnchor.MiddleCenter, m_font));
+            }
+            GUI.Label(new Rect(card.x, card.yMax - 34, card.width, 30), "Gioca responsabile  ·  vietato ai minori di 18 anni", Etichetta(12, BetGrigio, false, TextAnchor.MiddleCenter));
+        }
+
+        /// <summary>Il sottopancia: una scritta con il punteggio, in basso a sinistra sopra gli altri campi.</summary>
+        void Sottopancia(Rect schermo, string titolo, Partita p, int c, int o)
+        {
+            var r = new Rect(schermo.x + 28, schermo.yMax - 150, 470, 44);
+            Ombra(r);
+            Pieno(r, Color.white);
+            Pieno(new Rect(r.x, r.y, 210, r.height), BetRosso);
+            GUI.Label(new Rect(r.x, r.y, 210, r.height), titolo, Etichetta(17, Color.white, true, TextAnchor.MiddleCenter));
+            GUI.Label(new Rect(r.x + 222, r.y, 240, r.height), $"{Sigla(p.casa)}  {c} - {o}  {Sigla(p.ospite)}", Etichetta(26, Inchiostro, false, TextAnchor.MiddleLeft, m_font));
+        }
+
+        /// <summary>Dopo il fischio finale: il risultato e gli altri campi della giornata.</summary>
+        void Finale(Rect schermo, Partita p)
+        {
+            var card = new Rect(schermo.center.x - 310, schermo.center.y - 150, 620, 104 + (NumPartite - 1) * 28);
+            Ombra(card);
+            Pieno(card, BetScuro);
+            Pieno(new Rect(card.x, card.y, card.width, 38), BetRosso);
+            GUI.Label(new Rect(card.x, card.y, card.width, 38), "<i>risultato finale</i>", Etichetta(20, Color.white, true, TextAnchor.MiddleCenter));
+            float y = card.y + 46;
+            Pieno(new Rect(card.x + 16, y, card.width - 32, 48), Color.white);
+            Colori(new Rect(card.x + 16, y, 10, 48), p.casa);
+            GUI.Label(new Rect(card.x + 36, y, 210, 48), Nome(p.casa).ToUpper(), Etichetta(24, Inchiostro, false, TextAnchor.MiddleLeft, m_font));
+            Pieno(new Rect(card.center.x - 60, y, 120, 48), BetRosso);
+            GUI.Label(new Rect(card.center.x - 60, y, 120, 48), $"{Gol(p.tempiC, 1f)} - {Gol(p.tempiO, 1f)}", Etichetta(34, Color.white, false, TextAnchor.MiddleCenter, m_font));
+            GUI.Label(new Rect(card.xMax - 246, y, 210, 48), Nome(p.ospite).ToUpper(), Etichetta(24, Inchiostro, false, TextAnchor.MiddleRight, m_font));
+            Colori(new Rect(card.xMax - 26, y, 10, 48), p.ospite);
+            y += 56;
+            for (int i = 0; i < NumPartite; i++)
+            {
+                if (i == s_evidenza) continue;
+                var q = s_partite[i];
+                Pieno(new Rect(card.x + 16, y + 2, card.width - 32, 24), BetRiga);
+                GUI.Label(new Rect(card.x + 28, y, 240, 28), $"{Nome(q.casa)} - {Nome(q.ospite)}", Etichetta(15, Color.white, true));
+                GUI.Label(new Rect(card.xMax - 128, y, 100, 28), $"{Gol(q.tempiC, 1f)} - {Gol(q.tempiO, 1f)}", Etichetta(17, Color.white, true, TextAnchor.MiddleRight));
+                y += 28;
+            }
+        }
+
+        /// <summary>Il gol: una fascia rossa che entra da sinistra coi colori di chi ha segnato, il minuto e il punteggio nuovo.</summary>
+        void FasciaGol(Rect schermo, Partita p, int c, int o, float dg)
+        {
+            const float W = 640f, H = 100f;
+            float dentro = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(dg / 0.25f)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((dg - 3.05f) / 0.3f)));
+            var r = new Rect(schermo.x - W + dentro * (W + 28), schermo.yMax - 214, W, H);
+            Ombra(r);
+            Pieno(r, BetRosso);
+            Colori(new Rect(r.x, r.y, 14, r.height), m_golSquadra);
+            float k = 1f + 0.18f * Mathf.Max(0f, 1f - (dg - 0.25f) * 4f);
+            GUI.Label(new Rect(r.x + 32, r.y - 6, 240, 72), "<i>GOL!</i>", Etichetta(Mathf.RoundToInt(64 * k), Color.white, true, TextAnchor.MiddleLeft));
+            GUI.Label(new Rect(r.x + 34, r.y + 60, 330, 34), $"{m_golChi.ToUpper()}  ·  {m_golMinuto}'", Etichetta(17, Color.white, true));
+            Pieno(new Rect(r.xMax - 214, r.y + 18, 196, 64), Color.white);
+            GUI.Label(new Rect(r.xMax - 214, r.y + 18, 196, 64), $"{Sigla(p.casa)} {c}-{o} {Sigla(p.ospite)}", Etichetta(28, Inchiostro, false, TextAnchor.MiddleCenter, m_font));
         }
 
         void CambiaPartita(int verso)

@@ -853,6 +853,16 @@ Una Fiet Pandora rossa parcheggiata davanti a una pajara di pietra, con il mare 
 Illustrazione dipinta in stile copertina di videogioco open world anni 2000, colori caldi, contorni netti. Il centro dell'immagine resta più calmo e meno dettagliato, perché sopra ci va il logo del gioco; i soggetti stanno ai lati e in basso. Nessun marchio reale, nessuna persona famosa. Niente scritte.
 ```
 
+### H25 · Logo SalentoBet (virtualini)
+
+Misura: `--logo 512 --forte (logo_salentobet.png)`
+
+```
+Formato 16:9, orizzontale.
+Logo piatto e semplicissimo della sala scommesse inventata "SalentoBet", parodia dei loghi dei bookmaker italiani: una targa rettangolare rosso vivo (#D7262E) con gli angoli appena arrotondati; sopra, la scritta "salentobet" tutta minuscola e bianca, in un carattere bastone grassetto inclinato in avanti, con "salento" più spesso e "bet" un po' più leggero. A sinistra della scritta un gettone tondo bianco con dentro una "S" rossa spessa, la cui coda in basso finisce con una piccola freccia che punta in avanti. Solo due colori, rosso e bianco: niente sfumature, niente ombre, niente riflessi, niente contorno nero. Forme pulite e leggibili anche piccolissime, come l'insegna di una sala scommesse di paese.
+Vista di fronte, piatta, niente persone. È una parodia: deve ricordare i loghi dei bookmaker, ma non essere uguale al logo vero di nessun bookmaker esistente. Sfondo verde pieno #00FF00 tutto intorno.
+```
+
 ## I · Insegne di Galatina
 
 Un'insegna diversa per ogni negozio.
