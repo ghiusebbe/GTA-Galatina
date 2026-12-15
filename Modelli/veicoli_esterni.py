@@ -49,7 +49,7 @@ REGOLE = [
     (r"windshield", "Vetro_Parabrezza", "vetro_auto"),
     (r"glass_rear|trunkdoor_glass", "Vetro_Lunotto", "vetro_auto"),
     (r"glass_driver", "Vetro_Lato0", "vetro_auto"),
-    (r"glass_passa?enger", "Vetro_Lato1", "vetro_auto"),
+    (r"glass_pass", "Vetro_Lato1", "vetro_auto"),
     (r"headlights?_glass", "FariAnt", "fanale_vetro"),
     (r"taillights?_glass|glass_stoplights", "FariPost", "fanale_rosso_vetro"),
     (r"glass_reverse|reverse", "FariPost", "retromarcia"),
@@ -64,7 +64,7 @@ REGOLE = [
     (r"numberplate", "Targhe", "targa"),
     (r"bottom|suspension|trim|engine|trunk_tray|void|hood_inner", "DettagliScocca", None),
 ]
-RUOTA = re.compile(r"(?:wheel|whell)(?:stock|sport)?_?(fl|fr|rl|rr|\d+)", re.I)
+RUOTA = re.compile(r"(?:wheel|whell)(?:stock|sport|custom|hubcaps)?_?(fl|fr|rl|rr|\d+)", re.I)
 
 # ---- 2. che materiale del gioco diventa ogni materiale del modello ---------------------------------------
 # (espressione sul nome del materiale, materiale del gioco, tiene la texture?)
@@ -531,6 +531,124 @@ def dipinto(finali, vern, liv, nome_id):
             me.materials[i] = mat
 
 
+def taglia_dritto(bm, y_av, y_di, z_giu):
+    """Taglia la mesh lungo i bordi dello sportello (due piani verticali e uno orizzontale), così le facce prese
+    per centro hanno i bordi dritti e non a dente di sega."""
+    for co, no in (((0, y_av, 0), (0, 1, 0)), ((0, y_di, 0), (0, 1, 0)), ((0, 0, z_giu), (0, 0, 1))):
+        geom = list(bm.verts) + list(bm.edges) + list(bm.faces)
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, dist=0.0005)
+
+
+def sportelli(finali, voce):
+    """Ritaglia gli sportelli davanti (Porta0 sinistra = guidatore, Porta1 destra) dalla carrozzeria.
+    Nei modelli della serie gli sportelli sono attaccati alla scocca, ma il vetro dello sportello è un pezzo a sé
+    (Vetro_Lato0/1): da lì si ricava la sagoma. Davanti: lo spigolo basso del vetro; dietro: la fine del vetro;
+    sotto: poco sotto il centro delle ruote; sopra: la cornice del finestrino. Le facce di fianco in quel
+    riquadro diventano lo sportello, con una pannellatura interna scura spessa 4 cm e il perno sulla cerniera
+    davanti; il vetro diventa figlio dello sportello e si apre con lui. 'sportelli': {"avanti": m, "dietro": m}
+    sposta i tagli se servono ritocchi."""
+    scocca = next(o for o in finali if o.name == "Scocca")
+    ruota = next(o for o in finali if o.name == "Ruota0")
+    r = ruota.dimensions.z / 2
+    ritocchi = voce.get("sportelli") if isinstance(voce.get("sportelli"), dict) else {}
+    interno = materiale("interni_porta", (0.10, 0.10, 0.11))
+    for vetro in [o for o in finali if o.name in ("Vetro_Lato0", "Vetro_Lato1")]:
+        P = np.array([(vetro.matrix_world @ v.co)[:] for v in vetro.data.vertices])
+        lato = 1 if P[:, 0].mean() > 0 else -1               # +X = sinistra (il muso guarda -Y)
+        zb = P[:, 2].min()
+        y_av = P[P[:, 2] < zb + 0.06][:, 1].min() + ritocchi.get("avanti", 0.0)
+        y_di = P[:, 1].max() + 0.02 + ritocchi.get("dietro", 0.0)
+        z_su = P[:, 2].max() + 0.035
+        z_giu = r * 0.85
+        a_v, b_v = np.polyfit(P[:, 2], np.abs(P[:, 0]), 1)   # il vetro pende verso l'interno: |x| = a*z + b
+        x_vetro = lambda z: a_v * z + b_v
+        me = scocca.data
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        taglia_dritto(bm, y_av, y_di, z_giu)
+        prese = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            n = f.normal
+            if not (y_av < c.y < y_di and z_giu < c.z < z_su) or c.x * lato <= 0:
+                continue
+            if c.z < zb:                                       # pannello: facce che guardano di fianco
+                if n.x * lato > 0.25:
+                    prese.append(f)
+            elif abs(c.x) > x_vetro(c.z) - 0.03 and n.z < 0.9:  # cornice del finestrino, fuori dal vetro
+                prese.append(f)
+        if not prese:
+            bm.free()
+            continue
+        nb = bmesh.new()
+        mappa = {}
+        uvs, uvd = bm.loops.layers.uv.active, None
+        if uvs is not None:
+            uvd = nb.loops.layers.uv.new("UVMap")
+        for f in prese:
+            vs = []
+            for v in f.verts:
+                if v not in mappa:
+                    mappa[v] = nb.verts.new(v.co)
+                vs.append(mappa[v])
+            try:
+                g = nb.faces.new(vs)
+            except ValueError:
+                continue
+            g.material_index = f.material_index
+            g.smooth = f.smooth
+            if uvd is not None:
+                for la, lb in zip(f.loops, g.loops):
+                    lb[uvd].uv = la[uvs].uv
+        bmesh.ops.delete(bm, geom=prese, context="FACES")
+        bm.to_mesh(me)
+        bm.free()
+        # pannellatura interna: le stesse facce, girate e spostate verso l'interno
+        n_mat = len(me.materials)
+        dentro = [nb.faces.new([nb.verts.new(v.co - Vector((lato * 0.04, 0, 0))) for v in reversed(f.verts)])
+                  for f in list(nb.faces)]
+        for f in dentro:
+            f.material_index = n_mat
+        # il pannello della portiera dentro l'abitacolo (sta nel pezzo Interni) resterebbe lì a porta aperta
+        interni = next((o for o in finali if o.name == "Interni"), None)
+        if interni is not None:
+            bi = bmesh.new()
+            bi.from_mesh(interni.data)
+            taglia_dritto(bi, y_av, y_di, z_giu)
+            via = []
+            for f in bi.faces:
+                c = f.calc_center_median()
+                if y_av < c.y < y_di and z_giu < c.z < zb + 0.05 and c.x * lato > x_vetro(zb) - 0.12 \
+                        and f.calc_area() < 0.05:
+                    via.append(f)
+            if via:                     # via dall'abitacolo: lo copre la pannellatura scura dello sportello
+                bmesh.ops.delete(bi, geom=via, context="FACES")
+                bi.to_mesh(interni.data)
+            bi.free()
+        nome = "Porta0" if lato > 0 else "Porta1"
+        pm = bpy.data.meshes.new(nome)
+        nb.to_mesh(pm)
+        nb.free()
+        for m in me.materials:
+            pm.materials.append(m)
+        pm.materials.append(interno)
+        porta = bpy.data.objects.new(nome, pm)
+        bpy.context.scene.collection.objects.link(porta)
+        xs = [v.co.x for v in pm.vertices]
+        cerniera = Vector((max(xs) if lato > 0 else min(xs), y_av + 0.01, (z_giu + zb) / 2))
+        pm.transform(Matrix.Translation(-cerniera))
+        porta.location = cerniera
+        bpy.context.view_layer.update()                       # la livrea dipinta legge matrix_world
+        vetro.data.transform(vetro.matrix_world)              # il vetro nello spazio dello sportello, perno compreso
+        vetro.data.transform(Matrix.Translation(-cerniera))
+        vetro.matrix_world = Matrix()
+        vetro.parent = porta
+        vetro.matrix_parent_inverse = Matrix()
+        vetro.location = (0, 0, 0)
+        finali.append(porta)
+        print(f"[esterno] {nome}: {len(prese)} facce, da {y_av:.2f} a {y_di:.2f} m, alto {z_giu:.2f}-{z_su:.2f}")
+
+
 def applica_livrea(finali, vern, liv, y0, alt, nome_id):
     if liv.get("dipinto"):
         return dipinto(finali, vern, liv, nome_id)
@@ -896,6 +1014,9 @@ def costruisci(voce):
     alt = max(zs)
     y0 = min(min((o.matrix_world @ Vector(c)).y for c in o.bound_box) for o in mesh)
     dim = (voce["lunghezza"], max(o.dimensions.x for o in mesh), alt)
+    if voce.get("sportelli"):
+        sportelli(finali, voce)
+        mesh = [o for o in finali if o.type == "MESH"]
     liv = voce.get("livrea")
     if liv:
         vern = next((m for o in mesh for m in o.data.materials if m and m.name.startswith("vernice")), None)

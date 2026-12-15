@@ -35,20 +35,20 @@ nei crediti del gioco. I modelli sono stati **modificati** (vedi sopra).
 | `trinity_03.zip` | ["Trinity '03 - Low Poly model"](https://sketchfab.com/3d-models/trinity-03-low-poly-model-32ac065960334899afc8ff6fbb2d79ee) | Daniel Zhabotinsky | 415 Polizia Pantera (livrea nostra) |
 | `kiri_10.zip` | ["Kiri '10 - Low poly model"](https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6) | Daniel Zhabotinsky | 420 Taxi Lecce (livrea e insegna nostre) |
 | `lampeggiante_lowpoly.zip` | ["Whelen Cenator Lightbar Low Poly 3D Model"](https://sketchfab.com/3d-models/whelen-cenator-lightbar-low-poly-3d-model-23e495f9926f4ea0ae13002de5cc5f4c) | [Soldier73s](https://sketchfab.com/audypalma) | lampeggiante di 414, 415 e 416 (calotte rifatte blu) |
-| `compact_07.zip` | ["Compact '07 - Low poly model"](https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686) | Daniel Zhabotinsky | da convertire |
-| `urban_10.zip` | ["Urban '10 - Low poly model"](https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d) | Daniel Zhabotinsky | da convertire |
-| `sigil_07.zip` | ["Sigil '07 - Low poly model"](https://sketchfab.com/3d-models/sigil-07-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1) | Daniel Zhabotinsky | da convertire |
-| `placeholder_mv6_83.zip` | ["Placeholder MV6 '83 - Low poly model"](https://sketchfab.com/3d-models/placeholder-mv6-83-low-poly-model-d78bdfc34e024ac7926853f9ae863190) | Daniel Zhabotinsky | da convertire |
-| `olympic_95.zip` | ["Olympic '95 - Low poly model"](https://sketchfab.com/3d-models/olympic-95-low-poly-model-4809a093a0f341409757298a9e7e0003) | Daniel Zhabotinsky | da convertire |
-| `lolita_91.zip` | ["Lolita '91 - Low poly model"](https://sketchfab.com/3d-models/lolita-91-low-poly-model-128691a403ec4dd5af28c2e7c9037a3a) | Daniel Zhabotinsky | da convertire |
-| `bokaroo_67.zip` | ["Bokaroo '67 - Low poly model"](https://sketchfab.com/3d-models/bokaroo-67-low-poly-model-22015d1863d6455aa31cfd738b972c50) | Daniel Zhabotinsky | da convertire |
-| `lightbody_90_md_tow_truck.zip` | ["Lightbody '90 MD Tow Truck - Low poly model"](https://sketchfab.com/3d-models/lightbody-90-md-tow-truck-low-poly-model-5cba208001c64e8ea164f89e4dde91e7) | Daniel Zhabotinsky | da convertire |
-| `lightbody_90_md_flatbed.zip` | ["Lightbody '90 MD Flatbed - Low poly model"](https://sketchfab.com/3d-models/lightbody-90-md-flatbed-low-poly-model-39195e554c7a41a2884186c10d5079c0) | Daniel Zhabotinsky | da convertire |
-| `lightbody_90_md_utility.zip` | ["Lightbody '90 MD Utility - Low poly model"](https://sketchfab.com/3d-models/lightbody-90-md-utility-low-poly-model-d3aca50a8f2b4917bb9f4ce2bf1ccfe5) | Daniel Zhabotinsky | da convertire |
-| `lct_3000_07.zip` | ["LCT 3000 '07 - Low poly model"](https://sketchfab.com/3d-models/lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052) | Daniel Zhabotinsky | da convertire |
-| `fairheaven_sw_80_fire_dept.zip` | ["Fairheaven SW '80 Fire Dept. - Low poly model"](https://sketchfab.com/3d-models/fairheaven-sw-80-fire-dept-low-poly-model-0cd661aaab6949ba9d77dbb13ab146c5) | Daniel Zhabotinsky | da convertire |
-| `shvan_92_traveller.zip` | ["Shvan 92 Traveller - Low poly model"](https://sketchfab.com/3d-models/shvan-92-traveller-low-poly-model-c5134fcf8d2944b4b8800ec46fa02e17) | Daniel Zhabotinsky | da convertire |
-| `fairheaven_sw_84.zip` | ["Fairheaven SW '84 - Low poly model"](https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787) | Daniel Zhabotinsky | da convertire |
+| `compact_07.zip` | ["Compact '07 - Low poly model"](https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686) | Daniel Zhabotinsky | 403 Fiet Bis |
+| `urban_10.zip` | ["Urban '10 - Low poly model"](https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d) | Daniel Zhabotinsky | 407 Fiet Pandora 4x4 |
+| `sigil_07.zip` | ["Sigil '07 - Low poly model"](https://sketchfab.com/3d-models/sigil-07-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1) | Daniel Zhabotinsky | 419 Fiet Tizio |
+| `placeholder_mv6_83.zip` | ["Placeholder MV6 '83 - Low poly model"](https://sketchfab.com/3d-models/placeholder-mv6-83-low-poly-model-d78bdfc34e024ac7926853f9ae863190) | Daniel Zhabotinsky | 410 Fiet Pandora |
+| `olympic_95.zip` | ["Olympic '95 - Low poly model"](https://sketchfab.com/3d-models/olympic-95-low-poly-model-4809a093a0f341409757298a9e7e0003) | Daniel Zhabotinsky | 529 Fiet Tempera |
+| `lolita_91.zip` | ["Lolita '91 - Low poly model"](https://sketchfab.com/3d-models/lolita-91-low-poly-model-128691a403ec4dd5af28c2e7c9037a3a) | Daniel Zhabotinsky | 411 Alfa Remo Duettino |
+| `bokaroo_67.zip` | ["Bokaroo '67 - Low poly model"](https://sketchfab.com/3d-models/bokaroo-67-low-poly-model-22015d1863d6455aa31cfd738b972c50) | Daniel Zhabotinsky | 423 Lata Neve 4x4 |
+| `lightbody_90_md_tow_truck.zip` | ["Lightbody '90 MD Tow Truck - Low poly model"](https://sketchfab.com/3d-models/lightbody-90-md-tow-truck-low-poly-model-5cba208001c64e8ea164f89e4dde91e7) | Daniel Zhabotinsky | 525 Soccorso Stradale (carro attrezzi) |
+| `lightbody_90_md_flatbed.zip` | ["Lightbody '90 MD Flatbed - Low poly model"](https://sketchfab.com/3d-models/lightbody-90-md-flatbed-low-poly-model-39195e554c7a41a2884186c10d5079c0) | Daniel Zhabotinsky | 455 Fiet 682 |
+| `lightbody_90_md_utility.zip` | ["Lightbody '90 MD Utility - Low poly model"](https://sketchfab.com/3d-models/lightbody-90-md-utility-low-poly-model-d3aca50a8f2b4917bb9f4ce2bf1ccfe5) | Daniel Zhabotinsky | 478 Fiet 615 da campagna |
+| `lct_3000_07.zip` | ["LCT 3000 '07 - Low poly model"](https://sketchfab.com/3d-models/lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052) | Daniel Zhabotinsky | 498 Iveko Mensile |
+| `fairheaven_sw_80_fire_dept.zip` | ["Fairheaven SW '80 Fire Dept. - Low poly model"](https://sketchfab.com/3d-models/fairheaven-sw-80-fire-dept-low-poly-model-0cd661aaab6949ba9d77dbb13ab146c5) | Daniel Zhabotinsky | 544 Vigili del Fuoco |
+| `shvan_92_traveller.zip` | ["Shvan 92 Traveller - Low poly model"](https://sketchfab.com/3d-models/shvan-92-traveller-low-poly-model-c5134fcf8d2944b4b8800ec46fa02e17) | Daniel Zhabotinsky | 425 Fiet Ulisso |
+| `fairheaven_sw_84.zip` | ["Fairheaven SW '84 - Low poly model"](https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787) | Daniel Zhabotinsky | 424 Fiet Regatta delle Vacanze |
 
 `livrea_*.png`: disegni nostri (carattere Passion One, SIL OFL 1.1), rifatti da `python3 Tools/genera_livree.py`.
 

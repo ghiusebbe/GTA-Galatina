@@ -91,3 +91,18 @@ le auto da poliziotti, taxi e camion americani si lasciano stare. Elenco di cosa
 
 Se l'utente trova un altro modello della stessa serie, va solo aggiunto a `veicoli_esterni.json` (id, zip, muso,
 lunghezza) e controllato in anteprima: le regole sui nomi dei pezzi funzionano già per tutta la serie.
+
+## Sportelli apribili (`"sportelli": true`)
+
+- `sportelli()` in `Modelli/veicoli_esterni.py` ritaglia gli sportelli davanti seguendo i vetri laterali del modello
+  (Glass_Driver / Glass_Passanger): tagli dritti, pannello interno scuro, cerniera davanti, vetro figlio dello sportello.
+  Provato su tutta la serie (dic 2026): va bene quasi ovunque; sui modelli senza vetri separati (422, 588) non fa
+  niente; sulla Campagnola 400 viene male ed è spento.
+- Dopo aver spostato l'oggetto porta serve `view_layer.update()`, altrimenti la livrea dipinta finisce storta sullo sportello.
+- Il gioco apre solo i due davanti (`CarParts`: Porta0 guida, Porta1 passeggero).
+
+## Material System della serie
+
+`Modelli/veicoli_esterni/low_poly_car_material_system.zip` (licenza Sketchfab Standard, non CC-BY): le texture comuni
+(UCB_*, gomme, targhe, stemmi, interni) e circa 60 cerchi. Si usa per fare veicoli nostri nello stesso stile o
+cambiare i cerchi; per ora non è usato da nessun modello.
