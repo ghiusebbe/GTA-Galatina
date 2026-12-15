@@ -117,6 +117,7 @@ namespace Salento.Core
             }
             m_bodySize = size;
             m_parts = CarParts.For(this, m_visual);
+            Stemmi.Attacca(transform, m_visual, model, m_kind);   // stemma della marca davanti, scritta del modello dietro
 
             // Su moto e Ape allarghiamo leggermente la carreggiata fisica invisibile così non si ribaltano mai di lato
             if (m_kind == "moto")

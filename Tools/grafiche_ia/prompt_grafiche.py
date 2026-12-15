@@ -43,9 +43,9 @@ MARCHE = [
     ("Autonera", "Stemma rotondo nero lucido con un fiore di primula bianco al centro e la scritta \"AUTONERA\" in cromo sul bordo."),
     ("Ferruri", "Scudo giallo smaltato con un galletto nero rampante, sopra la scritta \"FERRURI\" in corsivo nero, cornice cromata."),
     ("Maserotti", "Stemma ovale blu con un'ancora d'argento al centro e la scritta \"MASEROTTI\" cromata sotto."),
-    ("Mercedez", "Stemma rotondo cromato con dentro un fiore di cappero stilizzato a quattro petali, scritta \"MERCEDEZ\" sottile sul bordo."),
-    ("Lata", "Stemma rettangolare cromato con un orso stilizzato in rilievo e la scritta \"LATA\" in stampatello."),
-    ("Mitsubushi", "Tre cerchi rossi in fila dentro un ovale cromato e la scritta \"MITSUBUSHI\" sotto."),
+    ("Mercedez", "Marca tedesca di lusso, stile sobrio ed elegante. Stemma ovale orizzontale smaltato rosso bordeaux, con una grande \"M\" cromata in corsivo elegante al centro e un piccolo rametto di cappero dorato sopra la M, bordo cromato sottile. Niente fiori al centro, niente fondo nero, non rotondo: non deve sembrare lo stemma Autonera (tondo nero con un fiore bianco)."),
+    ("Lata", "Marca russa di fuoristrada, stile sovietico anni '80. Stemma rettangolare cromato con un orso stilizzato in rilievo e la scritta \"LATA\" in stampatello."),
+    ("Mitsubushi", "Marca giapponese di pick-up, stile anni '90. Tre cerchi rossi in fila dentro un ovale cromato e la scritta \"MITSUBUSHI\" sotto."),
     ("Iveko", "Scritta \"IVEKO\" in lettere cromate grosse e squadrate su una targhetta verde scuro, stile camion anni '90."),
     ("OMM", "Targhetta tonda in alluminio con le lettere \"OMM\" in rilievo e un piccolo gattino stilizzato, stile camion anni '60."),
     ("Citrona", "Stemma ovale color crema con una fetta di limone gialla stilizzata al centro e la scritta \"CITRONA\" blu scuro, da furgone anni '60."),
@@ -81,13 +81,13 @@ def slug(t):
 def sezione_a():
     out = []
     for marca, desc in MARCHE:
-        out.append(dict(nome=f"Stemma {marca}", formato="1:1", misura=f"--logo 256 → Resources/Salento/Loghi/{slug(marca)}.png",
-                        testo=f"Stemma di un veicolo italiano inventato, marca \"{marca}\": {desc}" + NO_VERO + CROMO,
+        out.append(dict(nome=f"Stemma {marca}", formato="1:1", misura=f"--logo 256 → Resources/Salento/Marche/{slug(marca)}.png",
+                        testo=f"Stemma di una marca di veicoli inventata, marca \"{marca}\": {desc}" + NO_VERO + CROMO,
                         coda=CODA_FOTO))
     for marca, modello in modelli():
         out.append(dict(nome=f"Scritta {marca} {modello}", formato="21:9",
-                        misura=f"--logo 512 → Resources/Salento/Loghi/scritte/{slug(modello)}.png",
-                        testo=f"Scritta cromata del modello che si attacca sul portellone posteriore di un'auto italiana anni "
+                        misura=f"--logo 512 → Resources/Salento/Marche/scritte/{slug(modello)}.png",
+                        testo=f"Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni "
                               f"'80-'90: la parola \"{modello}\" in lettere singole di plastica cromata, carattere tipico di "
                               f"quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza "
                               f"portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile." + CROMO,

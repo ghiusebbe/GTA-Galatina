@@ -236,10 +236,16 @@ Le immagini preparate stanno in `Tools/grafiche_ia/` e **vincono su quelle diseg
 |---|---|---|
 | `grafiche_ia/insegne/<id>.png` | insegna del locale, tela trasparente 1024×320 (= 3,2 × 1 m) | `genera_negozi.py` (paesi con `insegne_png`) |
 | `grafiche_ia/pubblicita/<id>.jpg` | cartellone 1536×768 | `genera_pubblicita.py` |
-| `grafiche_ia/da_usare/` | grafiche pronte per cui il gioco non ha ancora un posto (loghi delle auto, scritte sui furgoni, graffiti) | nessuno, per ora |
+| `grafiche_ia/marche/<marca>.png` | stemma della marca (`prepara_grafica.py --logo 256`), copiato in `Resources/Salento/Marche/`; le scritte dei modelli vanno in `Marche/scritte/<modello>.png` | `Core/Stemmi.cs`, posizioni da `Tools/posa_stemmi.py` |
+| `grafiche_ia/da_usare/` | grafiche pronte per cui il gioco non ha ancora un posto (scritte sui furgoni, graffiti, manifesti) | nessuno, per ora |
 
 Tutti i prompt (A loghi delle auto, H interfaccia, I insegne) sono in `Docs/Salento/PROMPT_GRAFICHE.md`, con il
 codice di ogni grafica e la *misura* con cui prepararla; li scrive `Tools/grafiche_ia/prompt_grafiche.py`.
+
+**Stemmi sui veicoli**: `blender -b --python Tools/posa_stemmi.py` spara un raggio sul muso e sul portellone di ogni
+`Veicoli/<n>.fbx` (servono i file veri: `git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/*"`) e
+scrive `Resources/Salento/stemmi_veicoli.json`. Va rilanciato quando si rifà un veicolo. Lo stemma è largo 10 cm sulle
+auto (12 su furgoni e Ape, 18 su bus e camion) e sta attaccato al pezzo che colpisce, così cade con il paraurti.
 
 **Insegne a bandiera**: se in `grafiche_ia/insegne/` c'è `<id>_bandiera.png` (solo il pannello, preparato con
 `--bandiera <metri>`, 400 px = 1 m), il gioco lo appende perpendicolare al muro a sinistra della vetrina, leggibile dai due
