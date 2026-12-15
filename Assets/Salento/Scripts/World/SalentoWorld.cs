@@ -447,7 +447,7 @@ namespace Salento.World
                     bool more = top.MoveNext();
                     // un passo solo che dura tanto è uno scatto in gioco: nel log, per sapere quale spezzare
                     if (budgetMs < float.MaxValue && sw.ElapsedMilliseconds - prima > 100)
-                        Debug.Log($"[Salento] Passo lento ({sw.ElapsedMilliseconds - prima} ms) in {top.GetType().Name} di {m_jobTown.name}, fase: {OsmTownBuilder.Fase}");
+                        Debug.Log($"[Salento] Passo lento ({sw.ElapsedMilliseconds - prima} ms) in {top.GetType().Name} di {m_jobTown.name}, fase: {OsmTownBuilder.Fase}, fermo al yield n. {top.GetType().GetField("<>1__state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(top)}");
                     if (!more) { m_job.Pop(); continue; }
                     if (top.Current is System.Collections.IEnumerator inner) { m_job.Push(inner); continue; }
                     if (sw.ElapsedMilliseconds >= budgetMs || (top.Current == NextFrame && budgetMs < float.MaxValue)) return;
@@ -461,16 +461,21 @@ namespace Salento.World
             m_jobChunk = null;
         }
 
-        /// <summary>Piante delle case del paese in costruzione: diventano prismi bassi "non calpestabili" per la NavMesh.</summary>
-        public void AddNavFootprints(List<List<Vector2>> polys)
+        /// <summary>Piante delle case del paese in costruzione: diventano prismi bassi "non calpestabili" per la NavMesh.
+        /// A pezzi (un passo della costruzione del paese): tutto insieme a Lecce erano 250 ms fermi.</summary>
+        public System.Collections.IEnumerator AddNavFootprints(List<List<Vector2>> polys)
         {
-            if (m_jobChunk == null) return;
+            var chunk = m_jobChunk;
+            if (chunk == null) yield break;
+            string id = m_jobTown.id;
             const float H = 1.0f;   // sotto l'altezza dei pedoni (agentHeight 1.75): il suolo coperto non è calpestabile
             // a riquadri da 120 m: con una mesh sola per tutto il paese ogni pezzo di NavMesh la scorreva tutta, e i suoi
             // calcoli tenevano occupati i core tanto da fermare la fisica per 0,6 s (Lecce, 13/12/2026)
             var riquadri = new Dictionary<Vector2Int, MeshBuilder>();
+            int fatti = 0;
             foreach (var poly in polys)
             {
+                if ((++fatti & 255) == 0) yield return null;
                 var pp = new List<Vector2>(poly);
                 if (pp.Count > 3 && (pp[0] - pp[pp.Count - 1]).sqrMagnitude < 0.01f) pp.RemoveAt(pp.Count - 1);
                 if (pp.Count < 3) continue;
@@ -489,7 +494,8 @@ namespace Salento.World
             {
                 if (mb.VertexCount == 0) continue;
                 Rilievo.Posa(mb);
-                m_jobChunk.nav.Add(mb.ToMesh("NavMesh piante " + m_jobTown.id));
+                chunk.nav.Add(mb.ToMesh("NavMesh piante " + id));
+                yield return null;
             }
         }
 

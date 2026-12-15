@@ -444,12 +444,20 @@ namespace Salento.World
 
         void FlushOne(Material mat, MeshBuilder b)
         {
-            if (b.VertexCount == 0) return;
+            var passi = FlushOnePassi(mat, b);
+            while (passi.MoveNext()) { }
+        }
+
+        /// <summary>Come FlushOne, ma a pezzi (dopo la posa sul terreno e ogni qualche riquadro): un materiale grande
+        /// di Lecce svuotato tutto insieme erano 100 ms fermi.</summary>
+        System.Collections.IEnumerator FlushOnePassi(Material mat, MeshBuilder b)
+        {
+            if (b.VertexCount == 0) yield break;
             // i costruttori lavorano in piano: qui la geometria viene tagliata sulle facce del terreno e alzata alla sua quota
             bool aperta = b.ancoraDa >= 0;   // svuotato a metà di un palazzo: la sua parte già scritta resta ancorata
             if (aperta && b.vertices.Count > b.ancoraDa) b.ancore.Add((b.ancoraDa, b.vertices.Count, s_ancora));
             if (aperta) b.ancoraDa = 0;
-            if (!b.posata) Rilievo.Posa(b);
+            if (!b.posata) { Rilievo.Posa(b); yield return null; }
             var v = b.vertices; var t = b.triangles;
             foreach (var l in m_tiles.Values) l.Clear();
             for (int i = 0; i < t.Count; i += 3)
@@ -460,10 +468,12 @@ namespace Salento.World
                 list.Add(i);
             }
             if (m_remap.Length < v.Count) { m_remap = new int[v.Count]; m_stamp = new int[v.Count]; }
+            int emessi = 0;
             foreach (var zona in m_tiles)
             {
                 var list = zona.Value;
                 if (list.Count == 0) continue;
+                if ((++emessi & 3) == 0) yield return null;
                 m_part.Clear();
                 m_stampId++;
                 foreach (int i in list)
@@ -507,7 +517,7 @@ namespace Salento.World
         {
             foreach (var kv in new List<KeyValuePair<Material, MeshBuilder>>(m_builders))
             {
-                FlushOne(kv.Key, kv.Value);
+                yield return FlushOnePassi(kv.Key, kv.Value);
                 yield return null;
             }
             EmettiLontani();

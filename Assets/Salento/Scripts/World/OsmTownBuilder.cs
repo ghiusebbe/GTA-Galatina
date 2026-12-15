@@ -138,10 +138,14 @@ namespace Salento.World
                 float y = area.kind == "piazza" ? ChiancheY + 0.004f : 0.068f;
                 Flat(props.Get(m), pts, y);
                 if (area.kind == "parco")
+                {
                     PlantTrees(world, pts, props, buildings, mats, rng);
+                    yield return null;   // ogni albero cerca la strada più vicina fra tutte le vie: a Lecce i parchi tutti insieme erano uno scatto
+                }
                 else if (area.kind == "piazza")
                     plazaAreas.Add((area.name ?? "", pts));
             }
+            yield return null;
 
             // --- 3. vie, marciapiedi e binari
             var mbBasolato = props.Get(mats.Basolato);
@@ -170,10 +174,12 @@ namespace Salento.World
                 tutteVie.Add(new OsmWay { kind = "secondary", width = hw * 2f });
                 tuttiPts.Add(new List<Vector3> { new Vector3(a.x, 0f, a.y), new Vector3(b.x, 0f, b.y) });
             }
+            yield return null;
             var carreggiate = new Carreggiate(tuttiPts, tutteVie);
+            yield return null;
             for (int w = 0; w < data.ways.Count; w++)
             {
-                if ((w & 31) == 31) yield return null;
+                if ((w & 7) == 7) yield return null;
                 var way = data.ways[w];
                 var pts = wayPts[w];
                 if (pts.Count < 2) continue;
@@ -249,7 +255,7 @@ namespace Salento.World
             int nb = 0;
             foreach (var b in data.buildings)
             {
-                if ((++nb & 15) == 0) yield return null;
+                if ((++nb & 3) == 0) yield return null;
                 var pts = ToPoints(b.points, center, shift);
                 if (pts.Count < 3) continue;
 
@@ -372,13 +378,13 @@ namespace Salento.World
 
             // la NavMesh dei pedoni usa le piante delle case (prismi bassi), non le facciate dettagliate
             Fase = "piante per la NavMesh";
-            world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
-            yield return null;
+            yield return world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
             Fase = "posti auto";
 
             // posti auto con le strisce nei parcheggi: le auto le mette ParkedVehicles, vicino al giocatore
-            world.Stalli[town.id] = PostiAuto(world, data, center, shift, buildingPolys, props.Get(mats.Faro));
-            yield return null;
+            var stalli = new List<Pose>();
+            yield return PostiAuto(world, data, center, shift, buildingPolys, props.Get(mats.Faro), stalli);
+            world.Stalli[town.id] = stalli;
 
             Fase = "arredo urbano";
             // --- 5. arredo urbano lungo strade e piazze (lampioni, fioriere, panchine, cestini, dissuasori, alberi)
@@ -2132,10 +2138,12 @@ namespace Salento.World
         /// Posti auto 2.5 x 5 m nei parcheggi di OSM: file doppie parallele al lato più lungo, corsia di 6 m fra una coppia
         /// e l'altra, solo dove il posto sta tutto dentro il parcheggio e lontano dalle case. Disegna le strisce bianche.
         /// </summary>
-        static List<Pose> PostiAuto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
-            List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, MeshBuilder strisce)
+        /// <summary>Riempie <paramref name="posti"/>, a pezzi: ogni posto controlla tutte le case del paese, e a Lecce
+        /// tutto insieme erano 130 ms fermi.</summary>
+        static System.Collections.IEnumerator PostiAuto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
+            List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, MeshBuilder strisce, List<Pose> posti)
         {
-            var posti = new List<Pose>();
+            int prove = 0;
             foreach (var area in data.areas)
             {
                 if (area.kind != "parcheggio") continue;
@@ -2162,6 +2170,7 @@ namespace Salento.World
                     for (int fila = 0; fila < 2 && v + 5f <= v1; fila++, v += 5f)
                         for (float u = u0 + 0.4f; u + 2.5f <= u1 && quanti < 300; u += 2.5f)
                         {
+                            if ((++prove & 31) == 0) yield return null;
                             Vector2 c = d * (u + 1.25f) + n * (v + 2.5f);
                             if (!PolygonUtil.Contains(poly, c + d * 1.2f + n * 2.4f) || !PolygonUtil.Contains(poly, c - d * 1.2f + n * 2.4f)
                                 || !PolygonUtil.Contains(poly, c + d * 1.2f - n * 2.4f) || !PolygonUtil.Contains(poly, c - d * 1.2f - n * 2.4f))
@@ -2177,7 +2186,6 @@ namespace Salento.World
                             quanti++;
                         }
             }
-            return posti;
         }
 
         static bool InsideAnyBuilding(Vector2 p, List<(Vector2 min, Vector2 max, List<Vector2> poly)> polys, float margin = 0.3f, List<int> only = null)
@@ -2259,6 +2267,7 @@ namespace Salento.World
         {
             const float Cell = 16f;
             readonly Dictionary<long, List<(Vector2 a, Vector2 b, float hw, int w)>> m_celle = new Dictionary<long, List<(Vector2, Vector2, float, int)>>();
+            readonly HashSet<long> m_segnate = new HashSet<long>();
 
             public Carreggiate(List<List<Vector3>> wayPts, List<OsmWay> ways)
             {
@@ -2271,15 +2280,26 @@ namespace Salento.World
                     {
                         var a = new Vector2(p[i].x, p[i].z); var b = new Vector2(p[i + 1].x, p[i + 1].z);
                         float hw = ways[w].width * 0.5f;
-                        int x0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - hw) / Cell), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x) + hw) / Cell);
-                        int z0 = Mathf.FloorToInt((Mathf.Min(a.y, b.y) - hw) / Cell), z1 = Mathf.FloorToInt((Mathf.Max(a.y, b.y) + hw) / Cell);
-                        for (int x = x0; x <= x1; x++)
-                            for (int z = z0; z <= z1; z++)
-                            {
-                                long key = ((long)x << 32) ^ (uint)z;
-                                if (!m_celle.TryGetValue(key, out var l)) m_celle[key] = l = new List<(Vector2, Vector2, float, int)>();
-                                l.Add((a, b, hw, w));
-                            }
+                        // si cammina lungo il tratto a passi di mezza casella e si segnano le caselle attorno: prima si
+                        // riempiva tutto il rettangolo che lo contiene, e un tratto lungo in diagonale ne toccava centinaia
+                        // inutili (a Lecce 146 ms fermi)
+                        int passi = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / (Cell * 0.5f)));
+                        float m = hw + Cell * 0.5f;
+                        m_segnate.Clear();
+                        for (int s = 0; s <= passi; s++)
+                        {
+                            var q = Vector2.Lerp(a, b, (float)s / passi);
+                            int x0 = Mathf.FloorToInt((q.x - m) / Cell), x1 = Mathf.FloorToInt((q.x + m) / Cell);
+                            int z0 = Mathf.FloorToInt((q.y - m) / Cell), z1 = Mathf.FloorToInt((q.y + m) / Cell);
+                            for (int x = x0; x <= x1; x++)
+                                for (int z = z0; z <= z1; z++)
+                                {
+                                    long key = ((long)x << 32) ^ (uint)z;
+                                    if (!m_segnate.Add(key)) continue;
+                                    if (!m_celle.TryGetValue(key, out var l)) m_celle[key] = l = new List<(Vector2, Vector2, float, int)>();
+                                    l.Add((a, b, hw, w));
+                                }
+                        }
                     }
                 }
             }

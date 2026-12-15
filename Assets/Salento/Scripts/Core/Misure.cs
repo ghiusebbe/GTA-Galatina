@@ -66,6 +66,45 @@ namespace Salento.Core
 
         public void Giro() { if (!InGiro) StartCoroutine(FaiGiro()); }
 
+        /// <summary>Come giocando: Uccio arriva a Lecce da sud a 90 km/h, da fuori della distanza di caricamento fino in
+        /// città, mentre il paese si costruisce. Conta i fotogrammi lenti (gli scatti che si sentono).</summary>
+        IEnumerator Arrivo(Salento.World.SalentoWorld mondo, List<string> righe, List<float> tempi)
+        {
+            var ped = Ped.Instance;
+            if (ped == null || mondo == null || !mondo.TryGetPoi("lecce", out var centro, out _)) { righe.Add("arrivo a Lecce: punto non trovato"); yield break; }
+            if (mondo.IsTownLoaded("lecce")) { righe.Add("arrivo a Lecce: Lecce già caricata, prova saltata"); yield break; }
+            var verso = Vector3.back;   // da sud, come arrivando da Galatina
+            Vector3 da = centro - verso * 2600f, a = centro - verso * 500f;
+            ped.MaxHealth = ped.Health = 100000f;
+            var cc = ped.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            ped.transform.SetPositionAndRotation(Salento.World.Rilievo.A(da) + Vector3.up, Quaternion.LookRotation(verso));
+            if (cc != null) cc.enabled = true;
+            FollowCamera.Gira(Quaternion.LookRotation(verso).eulerAngles.y);
+            float fino = Time.realtimeSinceStartup + Assesta;
+            while (Time.realtimeSinceStartup < fino || mondo.StaCaricando) yield return null;   // prima finiscono i paesi di passaggio
+            tempi.Clear();
+            float percorso = 0f, lunghezza = (a - da).magnitude;
+            while (percorso < lunghezza)
+            {
+                yield return null;
+                float dt = Time.unscaledDeltaTime;
+                tempi.Add(dt);
+                percorso += 25f * Mathf.Min(dt, 0.1f);   // 90 km/h; dopo uno scatto non si salta avanti di colpo
+                ped = Ped.Instance;
+                if (ped == null) { righe.Add("arrivo a Lecce: Uccio sparito durante la prova"); yield break; }
+                ped.MaxHealth = ped.Health = 100000f;     // il tragitto finto non deve finire con una caduta mortale
+                cc = ped.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                ped.transform.position = Salento.World.Rilievo.A(Vector3.Lerp(da, a, percorso / lunghezza)) + Vector3.up;
+                if (cc != null) cc.enabled = true;
+            }
+            Physics.SyncTransforms();
+            int lenti = 0, scatti = 0; float peggio = 0f, somma = 0f;
+            foreach (var t in tempi) { somma += t; peggio = Mathf.Max(peggio, t); if (t > 0.034f) lenti++; if (t > 0.1f) scatti++; }
+            righe.Add($"{"arrivo a Lecce (90 km/h)",-22} {tempi.Count / somma,5:0} fps  fotogramma peggiore {peggio * 1000f:0} ms  sopra 34 ms: {lenti} su {tempi.Count}  sopra 100 ms: {scatti}");
+        }
+
         IEnumerator FaiGiro()
         {
             InGiro = true;
@@ -75,11 +114,13 @@ namespace Salento.Core
             var psx = Camera.main != null ? Camera.main.GetComponent<PsxLook>() : null;
             righe.Add($"--- {System.DateTime.Now:yyyy-MM-dd HH:mm}  schermo {Screen.width}x{Screen.height}  PS2 {(psx != null && psx.enabled ? psx.height + " righe" : "spento")}");
             var tempi = new List<float>();
+            yield return Arrivo(mondo, righe, tempi);
             for (int k = 0; k < Punti.Length; k++)
             {
                 var ped = Ped.Instance;
                 if (ped == null || mondo == null || !mondo.TryGetPoi(Punti[k], out var dove, out var rot)) { righe.Add(NomiPunti[k] + ": punto non trovato"); continue; }
                 dove = mondo.FindFreeSpot(dove);
+                ped.MaxHealth = ped.Health = 100000f;   // durante il giro nessuno deve morire
                 var cc = ped.GetComponent<CharacterController>();
                 if (cc != null) cc.enabled = false;
                 ped.transform.SetPositionAndRotation(dove + Vector3.up * 0.1f, Quaternion.Euler(0f, rot.eulerAngles.y, 0f));
