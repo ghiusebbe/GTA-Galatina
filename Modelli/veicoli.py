@@ -2573,10 +2573,9 @@ if __name__ == "__main__":
     else:
         with open(os.path.join(HERE, "veicoli_esterni.json"), encoding="utf-8") as _f:
             esterni = {v["id"] for v in json.load(_f)["modelli"]}   # fatti da Modelli/veicoli_esterni.py
-        esterni |= {"600"}                                         # vestiti col material system: Modelli/veicoli_serie.py
         for name in args or [m for m in MAPPA if m not in esterni]:
             if name in esterni:
-                print(f"[veicolo] {name}: lo fa Modelli/veicoli_esterni.py o veicoli_serie.py, salto")
+                print(f"[veicolo] {name}: lo fa Modelli/veicoli_esterni.py, salto")
                 continue
             bpy.ops.wm.read_factory_settings(use_empty=True)
             objs = costruisci(name)

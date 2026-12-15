@@ -54,6 +54,7 @@ REGOLE = [
     (r"taillights?_glass|glass_stoplights", "FariPost", "fanale_rosso_vetro"),
     (r"glass_reverse|reverse", "FariPost", "retromarcia"),
     (r"brakelights?", "FariPost", "fanale_rosso"),
+    (r"taillights?|rearlights?", "FariPost", None),           # fanalini dietro con la texture della serie
     (r"headlights?|blinkers?|lih?gh?ts", "FariAnt", None),
     (r"glass", "Vetro_Lato2", "vetro_auto"),
     (r"bumper_?front", "ParaurtiAnt", None),
@@ -531,10 +532,13 @@ def dipinto(finali, vern, liv, nome_id):
             me.materials[i] = mat
 
 
-def taglia_dritto(bm, y_av, y_di, z_giu):
+def taglia_dritto(bm, y_av, y_di, z_giu, z_su=None):
     """Taglia la mesh lungo i bordi dello sportello (due piani verticali e uno orizzontale), così le facce prese
     per centro hanno i bordi dritti e non a dente di sega."""
-    for co, no in (((0, y_av, 0), (0, 1, 0)), ((0, y_di, 0), (0, 1, 0)), ((0, 0, z_giu), (0, 0, 1))):
+    piani = [((0, y_av, 0), (0, 1, 0)), ((0, y_di, 0), (0, 1, 0)), ((0, 0, z_giu), (0, 0, 1))]
+    if z_su is not None:
+        piani.append(((0, 0, z_su), (0, 0, 1)))
+    for co, no in piani:
         geom = list(bm.verts) + list(bm.edges) + list(bm.faces)
         bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, dist=0.0005)
 
@@ -565,7 +569,7 @@ def sportelli(finali, voce):
         me = scocca.data
         bm = bmesh.new()
         bm.from_mesh(me)
-        taglia_dritto(bm, y_av, y_di, z_giu)
+        taglia_dritto(bm, y_av, y_di, z_giu, z_su)
         prese = []
         for f in bm.faces:
             c = f.calc_center_median()
@@ -647,6 +651,48 @@ def sportelli(finali, voce):
         vetro.location = (0, 0, 0)
         finali.append(porta)
         print(f"[esterno] {nome}: {len(prese)} facce, da {y_av:.2f} a {y_di:.2f} m, alto {z_giu:.2f}-{z_su:.2f}")
+
+
+def fessure(objs, larga=0.007):
+    """Linea scura (fessura) lungo il bordo esterno di ogni sportello: segue lo sportello quando si apre."""
+    mat = materiale("plastica_fessura", (0.035, 0.035, 0.04))
+    for o in [o for o in objs if o.name.startswith("Porta")]:
+        me = o.data
+        lato = 1.0 if o.location.x > 0 else -1.0
+        nomi = [m.name.split(".")[0] if m else "" for m in me.materials]
+        pelle = [p for p in me.polygons if nomi[p.material_index] == "vernice" and p.normal.x * lato > 0.6]
+        if not pelle:
+            continue
+        conta = {}
+        for p in pelle:
+            for e in p.edge_keys:
+                conta.setdefault(e, []).append(p)
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.verts.ensure_lookup_table()
+        if mat.name not in [m.name for m in me.materials]:
+            me.materials.append(mat)
+        mi = [m.name for m in me.materials].index(mat.name)
+        for (a, b), ps in conta.items():
+            if len(ps) != 1:
+                continue
+            p = ps[0]
+            va, vb = me.vertices[a].co, me.vertices[b].co
+            n = p.normal
+            dentro = n.cross(vb - va)        # perpendicolare al bordo, sul piano della faccia
+            if dentro.length < 1e-6:
+                continue
+            if dentro.dot(p.center - (va + vb) / 2) < 0:
+                dentro = -dentro
+            dentro = dentro.normalized() * larga
+            su = n * 0.0025
+            q = [bm.verts.new(v) for v in (va + su, vb + su, vb + su + dentro, va + su + dentro)]
+            f = bm.faces.new(q)
+            f.material_index = mi
+            if f.normal.dot(n) < 0:
+                f.normal_flip()
+        bm.to_mesh(me)
+        bm.free()
 
 
 def applica_livrea(finali, vern, liv, y0, alt, nome_id):
@@ -975,6 +1021,8 @@ def costruisci(voce):
     ordinate = sorted(range(len(mucchi)), key=lambda i: mucchi[i][0][1])
     if attese == 2:              # scooter: davanti Ruota0, dietro Ruota2; Ruota1 e Ruota3 sono vuoti nello stesso posto
         coppie = ((ordinate[:1], 0), (ordinate[1:], 2))
+    elif attese == 3:            # Ape: davanti Ruota0 (Ruota1 è un vuoto nello stesso posto), dietro Ruota2 e Ruota3
+        coppie = ((ordinate[:1], 0), (ordinate[1:], 2))
     else:
         coppie = ((ordinate[:2], 0), (ordinate[2:], 2))
     for coppia, base in coppie:
@@ -1000,8 +1048,8 @@ def costruisci(voce):
         if nome == "Targhe":
             rimappa_targa(o)
 
-    if attese == 2:              # Car vuole 4 ruote: le altre due sono punti vuoti sugli stessi centri
-        for vera, vuota in (("Ruota0", "Ruota1"), ("Ruota2", "Ruota3")):
+    if attese in (2, 3):         # Car vuole 4 ruote: quelle che mancano sono punti vuoti sugli stessi centri
+        for vera, vuota in (("Ruota0", "Ruota1"), ("Ruota2", "Ruota3"))[:4 - attese]:
             src = next(o for o in finali if o.name == vera)
             e = bpy.data.objects.new(vuota, None)
             e.location = src.location
@@ -1017,6 +1065,8 @@ def costruisci(voce):
     if voce.get("sportelli"):
         sportelli(finali, voce)
         mesh = [o for o in finali if o.type == "MESH"]
+        if voce.get("fessure"):
+            fessure(finali)
     liv = voce.get("livrea")
     if liv:
         vern = next((m for o in mesh for m in o.data.materials if m and m.name.startswith("vernice")), None)

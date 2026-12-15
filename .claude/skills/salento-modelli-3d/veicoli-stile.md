@@ -105,7 +105,24 @@ lunghezza) e controllato in anteprima: le regole sui nomi dei pezzi funzionano g
 
 `Modelli/veicoli_esterni/low_poly_car_material_system.zip` (licenza Sketchfab Standard, non CC-BY): le texture comuni
 (UCB_*, gomme, targhe, stemmi, interni) e circa 60 cerchi. Si usa per fare veicoli nostri nello stesso stile o
-cambiare i cerchi. `Modelli/veicoli_serie.py` prende la forma da `Modelli/veicoli.py` (che poi salta quell'id) e ci
-mette sopra un cerchio della raccolta (stessa misura della ruota nostra, disegno verso fuori) e fari/fanalini ritagliati
-da UCB_Lights_and_Glass (tabella RITAGLI, pixel su 2048). Primo veicolo: l'Apetta 600, con `fessure` (linea scura di 7 mm lungo il bordo della pelle degli sportelli, dentro il pezzo Porta) e `griglia` (lamelle di UCB_BOTTOM_GT appoggiate sul muso con raggi sulla Scocca). Niente Pillow: gira anche sul PC
-dell'utente col Python di Blender. Sportelli spenti anche su 403 (Smart) e 423 (Bokaroo): vengono male.
+cambiare i cerchi.
+
+## Officina: veicoli nostri nel formato della serie (`Modelli/officina/`)
+
+Metodo per fare un veicolo da zero che stia accanto alla serie (primo: l'Ape 50, voce 600):
+1. Una **ricetta** (`Modelli/officina/<nome>.py`) usa `kit.py`: `Officina(nome)` carica il material system, poi
+   la carrozzeria si fa a **fette orizzontali** (`rettangolo_tondo` + `guscio_a_fette`, misure in tabelle
+   `[(z, valore)]` lette con `interpola`), i finestrini con tagli dritti (`taglia`) e `apri_finestra` (vetro +
+   guarnizione), la parete interna con `parete_interna`; fari e fanali sono dischi/scatole con le UV su un
+   ritaglio di UCB_Lights_and_Glass (`LUCI`, `rett_luce`); le ruote sono cerchi della raccolta (`ruota`).
+2. I pezzi hanno i **nomi della serie** (Body, Glass_Driver/Glass_Passanger, Windshield, Glass_Rear,
+   Headlights, Taillights, Numberplate_*, Interior*, Bottom*/Suspension*, *Trim*, Wheel_FL/RL/RR): il
+   convertitore li riconosce da solo. La vernice è `<nome>_Bodymat` (bianca), le luci `<nome>_Lights`
+   (diventano "fanale" con la texture); fessure e maniglie vanno sul punto nero `UV_SCURO` di UCB_GenMaskTrim.
+3. `esporta_zip` scrive `Modelli/veicoli_esterni/<nome>_officina.zip`; la voce in `veicoli_esterni.json` ha
+   `"autore": "GTA-Galatina"` e passa da `veicoli_esterni.py` come un modello scaricato (sportelli, targa,
+   budget, texture a 256 px). Opzioni nate qui: `"ruote": 3` (Ape: davanti Ruota0, Ruota1 vuoto) e
+   `"fessure": true` (linea scura di 7 mm lungo il bordo degli sportelli).
+4. `scatola` ritorna le **facce** (lo smusso rifà i vertici); gli sportelli si tagliano anche in alto (`z_su`),
+   altrimenti il bordo sopra il finestrino viene a dente di sega.
+Niente Pillow: gira anche sul PC dell'utente col Python di Blender. Sportelli spenti anche su 403 (Smart) e 423 (Bokaroo): vengono male.
