@@ -1,0 +1,42 @@
+{
+  "note": "Veicoli presi da Sketchfab (CC-BY 4.0) e messi nel formato del gioco da Modelli/veicoli_esterni.py. 'zip' = il file scaricato da Sketchfab (formato glTF) in Modelli/veicoli_esterni/; 'muso' = da che parte guarda il davanti dopo l'import (+X, -X, +Y, -Y); 'lunghezza' = metri veri; 'vernice' = texture della carrozzeria da usare al posto di quella del modello (dentro lo zip), così il colore dato dal gioco si vede; 'livrea' = colori e scritte fissi (il gioco non li ricolora): materiale, fondo e tetto (rgb), tinta (moltiplica la texture del modello), fianco e cofano (disegni in metri fatti da Tools/genera_livree.py, messi su una pellicola staccata dalla lamiera); 'togli' = pezzi del modello da buttare (espressione sul nome); 'barra_blu' = lampeggiante blu sottile al posto di quello del modello; 'targa' = testo della targa. Gli id sostituiscono quelli fatti da Modelli/veicoli.py, che li salta.",
+  "budget": {
+    "Ruota": 520, "Interni": 900, "DettagliScocca": 1300
+  },
+  "texture_px": 256,
+  "modelli": [
+    {
+      "id": "406", "nome": "Milano '95", "zip": "milano_95.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/milano-95-low-poly-model-122a22d210234596ad23623588d0d166",
+      "muso": "+X", "lunghezza": 3.85
+    },
+    {
+      "id": "414", "nome": "Milano '95 Interceptor", "zip": "milano_95_interceptor.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/milano-95-interceptor-low-poly-model-0c89233ec030458dbeceda99dbb8533f",
+      "muso": "+X", "lunghezza": 3.95, "togli": "lightbar|copstuff", "barra_blu": true, "targa": "CC123AB",
+      "livrea": {"materiale": "blu_cc", "fondo": [0.03, 0.05, 0.14], "tetto": [0.92, 0.92, 0.90],
+                 "fianco": "veicoli_esterni/livrea_carabinieri_fianco.png", "cofano": "veicoli_esterni/livrea_carabinieri_cofano.png"}
+    },
+    {
+      "id": "466", "nome": "Asti Stradale '89", "zip": "asti_stradale_89.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/asti-stradale-89-low-poly-model-97b15b067111443ebe05840137b49c65",
+      "muso": "+X", "lunghezza": 3.90
+    },
+    {
+      "id": "566", "nome": "Sanremo '70", "zip": "sanremo_70.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/sanremo-70-low-poly-model-b2261c471645417a8b7e5882d541c248",
+      "muso": "+X", "lunghezza": 4.30
+    },
+    {
+      "id": "422", "nome": "Nevada Special '92", "zip": "nevada_special_92.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/nevada-special-92-retro-styled-model-f4ef1099f7de41d2a9867c6eae5d5275",
+      "muso": "-X", "lunghezza": 4.75, "vernice": "textures/NevadaSpecial92_White_baseColor.png"
+    },
+    {
+      "id": "588", "nome": "French delivery van", "zip": "french_delivery_van.zip",
+      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/french-delivery-van-low-poly-model-a350a422d200485ea57778dc42139edc",
+      "muso": "-X", "lunghezza": 4.30,
+      "livrea": {"materiale": "bianco_auto", "tinta": [0.97, 0.94, 0.86], "fianco": "veicoli_esterni/livrea_furgone_pasticceria_fianco.png"}
+    }
+  ]
+}

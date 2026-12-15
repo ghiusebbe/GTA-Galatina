@@ -14,7 +14,7 @@ namespace Salento.World
         public const float Asse = 5f, Corsie = 7.2f;
         const float Altezza = 6f, Soletta = 0.7f, Rampa = 100f, Passo = 12f;
 
-        struct Sezione { public Vector3 c, r, avanti; public float s; }
+        internal struct Sezione { public Vector3 c, r, avanti; public float s; }
 
         public static float Lunga(List<Vector3> line)
         {
@@ -61,7 +61,7 @@ namespace Salento.World
         public static List<Vector3> Accanto(List<Vector3> line, float lato) => Sezioni(line, 100f).ConvertAll(z => z.c + z.r * lato);
 
         /// <summary>Quad rivolto dalla parte di 'fuori', qualunque sia l'ordine dei vertici.</summary>
-        static void Faccia(MeshBuilder b, Vector3 p, Vector3 q, Vector3 r, Vector3 s, Vector3 fuori)
+        internal static void Faccia(MeshBuilder b, Vector3 p, Vector3 q, Vector3 r, Vector3 s, Vector3 fuori)
         {
             if (Vector3.Dot(Vector3.Cross(q - p, s - p), fuori) < 0f) b.AddQuad(s, r, q, p); else b.AddQuad(p, q, r, s);
         }
@@ -161,7 +161,7 @@ namespace Salento.World
             return o;
         }
 
-        static List<Sezione> Tratto(List<Vector3> line, float da, float a, float passo)
+        internal static List<Sezione> Tratto(List<Vector3> line, float da, float a, float passo)
         {
             var o = new List<Sezione> { Punto(line, da) };
             foreach (var z in Sezioni(line, passo)) if (z.s > da + 0.3f && z.s < a - 0.3f) o.Add(z);
@@ -169,8 +169,9 @@ namespace Salento.World
             return o;
         }
 
-        /// <summary>Cavalcavia: la strada sale su un terrapieno fra due muri, passa sopra la superstrada e riscende.</summary>
-        public static void Ponte(MeshBatcher solido, MeshBatcher piano, SalentoMaterials m, List<Vector3> line, float s, float mezza, float larga)
+        /// <summary>Cavalcavia: la strada sale su un terrapieno fra due muri, passa sopra la superstrada (o la ferrovia) e riscende.
+        /// 'doppia': è la superstrada a salire, con le sue corsie e il muretto in mezzo; 'pilastro': fra le due carreggiate di sotto.</summary>
+        public static void Ponte(MeshBatcher solido, MeshBatcher piano, SalentoMaterials m, List<Vector3> line, float s, float mezza, float larga, bool doppia = false, bool pilastro = true)
         {
             float sal = Salita(Lunga(line), s, mezza);
             var sez = Tratto(line, s - mezza - sal, s - mezza, 4f);
@@ -203,8 +204,13 @@ namespace Salento.World
                     Faccia(cemento, A(e, luce ? ya - Soletta : -0.3f), A(e, pa), B(e, pb), B(e, luce ? yb - Soletta : -0.3f), a.r * l);
                     float v = (hw - 0.35f) * l;
                     Faccia(vernice, A(v - 0.08f, ya + 0.012f), B(v - 0.08f, yb + 0.012f), B(v + 0.08f, yb + 0.012f), A(v + 0.08f, ya + 0.012f), Vector3.up);
+                    if (!doppia) continue;
+                    Faccia(vernice, A(1.17f * l, ya + 0.012f), B(1.17f * l, yb + 0.012f), B(1.33f * l, yb + 0.012f), A(1.33f * l, ya + 0.012f), Vector3.up);
+                    if (i % 3 == 0) Faccia(vernice, A(Asse * l - 0.08f, ya + 0.012f), B(Asse * l - 0.08f, yb + 0.012f), B(Asse * l + 0.08f, yb + 0.012f), A(Asse * l + 0.08f, ya + 0.012f), Vector3.up);
+                    Faccia(cemento, A(0.3f * l, ya), A(0.12f * l, ya + 0.8f), B(0.12f * l, yb + 0.8f), B(0.3f * l, yb), a.r * l);
                 }
-                if (i % 3 == 0) Faccia(vernice, A(-0.08f, ya + 0.012f), B(-0.08f, yb + 0.012f), B(0.08f, yb + 0.012f), A(0.08f, ya + 0.012f), Vector3.up);
+                if (doppia) Faccia(cemento, A(-0.12f, ya + 0.8f), B(-0.12f, yb + 0.8f), B(0.12f, yb + 0.8f), A(0.12f, ya + 0.8f), Vector3.up);
+                else if (i % 3 == 0) Faccia(vernice, A(-0.08f, ya + 0.012f), B(-0.08f, yb + 0.012f), B(0.08f, yb + 0.012f), A(0.08f, ya + 0.012f), Vector3.up);
                 if (luce) Faccia(cemento, A(-hw - 0.3f, ya - Soletta), B(-hw - 0.3f, yb - Soletta), B(hw + 0.3f, yb - Soletta), A(hw + 0.3f, ya - Soletta), Vector3.down);
             }
             // spalle (i muri sotto i due capi della luce) e un pilastro nello spartitraffico
@@ -213,7 +219,7 @@ namespace Salento.World
                 var z = sez[i]; float l = hw + 0.3f, y = Quota(i) - Soletta;
                 Faccia(cemento, z.c - z.r * l + Vector3.up * -0.3f, z.c - z.r * l + Vector3.up * y, z.c + z.r * l + Vector3.up * y, z.c + z.r * l + Vector3.up * -0.3f, z.avanti * verso);
             }
-            cemento.AddCylinder(Punto(line, s).c, 0.45f, Altezza - Soletta + 0.1f, 8, -1f, false);
+            if (pilastro) cemento.AddCylinder(Punto(line, s).c, 0.45f, Altezza - Soletta + 0.1f, 8, -1f, false);
         }
 
         [System.Serializable] class Cartello { public string img; public float x, z, dx, dz, w, h, basso; }

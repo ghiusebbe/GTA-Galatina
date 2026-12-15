@@ -729,7 +729,7 @@ namespace Salento.Missions
                 GUILayout.Label($"  • Tamburelli della Taranta: <b><color=#ffd24d>{gotTamb} / {totTamb}</color></b>  (+€ 200 ciascuno, +€ 3.000 tutti)", m_small);
 
                 GUILayout.Space(10);
-                GUILayout.Label("<b>Guardaroba di Uccio</b> <color=#9fd8ff>(cambia vestito subito)</color>", m_small);
+                GUILayout.Label(Looks.PlayerModel == 0 ? "<b>Guardaroba di Uccio</b> <color=#9fd8ff>(cambia vestito subito)</color>" : "<b>Guardaroba di Uccio</b> <color=#9fd8ff>(lo mette quando torni a giocare con lui)</color>", m_small);
                 string curOutfit = string.IsNullOrEmpty(s.uccioOutfit) ? "uccio" : s.uccioOutfit;
                 GUILayout.BeginHorizontal();
                 int col = 0;
@@ -778,6 +778,7 @@ namespace Salento.Missions
                             SalentoActivities.ActivityType.Food => "Cibo, Caffè in ghiaccio & Tavolo di Briscola",
                             SalentoActivities.ActivityType.Weapons => "Ferramenta / Armi & Giubbotto",
                             SalentoActivities.ActivityType.Bounty => "Bacheca Taglie del Maresciallo Greco",
+                            SalentoActivities.ActivityType.Train => "In treno da un paese all'altro, pagando il biglietto",
                             _ => "Officina, Noleggio & Tuning Veicoli"
                         };
                         GUILayout.Label($"  • <b>[{spot.mapLetter}] {spot.title}</b> ({spot.town}) — <color=#cccccc>{kind}</color>", m_small);

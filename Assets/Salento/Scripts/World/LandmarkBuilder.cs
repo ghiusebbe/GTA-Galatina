@@ -66,7 +66,7 @@ namespace Salento.World
             MeshBatcher solid, MeshBatcher deco, SalentoMaterials m)
         {
             // modello 3D (prefab o FBX in Resources/Salento/Landmarks/<id>)
-            var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.id);
+            var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.NomeModello);
             if (prefab != null)
             {
                 var go = Object.Instantiate(prefab, Rilievo.A(p), r * Quaternion.Euler(0, poi.modelYaw, 0), world.BuildParent);   // p è in piano
@@ -96,6 +96,7 @@ namespace Salento.World
                         if (mf.sharedMesh != null && mf.sharedMesh.isReadable && !fisica.Contains(mf.sharedMesh))
                             mf.sharedMesh.UploadMeshData(true);
                 }
+                if (Ferrovia.EStazione(poi)) Ferrovia.Stazione(world, poi, p, r);
                 Arredi(poi, p, go.transform.rotation, solid, deco, m);
                 var rends = go.GetComponentsInChildren<Renderer>();
                 foreach (var rr in rends) rr.sharedMaterials = Opachi(rr.sharedMaterials);
@@ -436,9 +437,9 @@ namespace Salento.World
             Icon(root.transform, poi.icon, new Vector3(-1.18f, 3.1f, 0), 0.72f, fg);
         }
 
-        static void Text(Transform parent, string text, Vector3 localPos, float charSize, Color color)
+        internal static Transform Text(Transform parent, string text, Vector3 localPos, float charSize, Color color)
         {
-            if (string.IsNullOrEmpty(text)) return;
+            if (string.IsNullOrEmpty(text)) return null;
             EnsureFont();
             var go = new GameObject("Testo");
             go.layer = MeshBatcher.LayerDettagli;   // le scritte delle insegne si disegnano solo da vicino
@@ -457,6 +458,7 @@ namespace Salento.World
                 if (s_matScritte == null) s_matScritte = new Material(Resources.Load<Shader>("Salento/Scritta")) { mainTexture = s_font.material.mainTexture, name = "scritte" };
                 go.GetComponent<MeshRenderer>().sharedMaterial = s_matScritte;
             }
+            return go.transform;
         }
 
         static void Icon(Transform parent, int index, Vector3 localPos, float size, Color color)

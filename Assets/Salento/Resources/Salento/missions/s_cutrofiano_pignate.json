@@ -37,14 +37,14 @@
           "it": "Pignatte, capase, orci. A Cutrofiano li facciamo da cinquecento anni. Con la stessa argilla."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "E ci ne rumpu una?",
           "it": "E se ne rompo una?"
         },
         {
           "speaker": "Mesciu Pasquale",
-          "text": "Tandu sinti lu primu fessa in cinquecent'anni. E nu ete nu record ca se festeggia.",
-          "it": "Allora sei il primo fesso in cinquecento anni. E non è un record che si festeggia.",
+          "text": "Tandu sinti lu primu fessa in cinquecent'anni.",
+          "it": "Allora sei il primo fesso in cinquecento anni.",
           "nota": "Serio"
         },
         {
@@ -53,7 +53,7 @@
           "it": "Vai piano. Ma il mercato di Maglie chiude a mezzogiorno."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Chianu ma de pressa. L'ìanu scrivere su la bandiera de lu Salentu.",
           "it": "Piano ma in fretta. Dovrebbero scriverlo sulla bandiera del Salento."
         }
@@ -78,7 +78,7 @@
     },
     {
       "type": "timer",
-      "seconds": 260
+      "seconds": 330
     },
     {
       "type": "deliver",
@@ -103,8 +103,9 @@
           "it": "Tutte sane! Mastro Pasquale sa scegliere i corrieri."
         },
         {
-          "speaker": "Uccio",
-          "text": "Ho guidato come se dietro ci fossero uova di dinosauro. Ho frenato pure per le formiche."
+          "speaker": "Gino",
+          "text": "Aggiu guidatu comu ci purtava le tazzine de lu serviziu bonu. Aggiu frenatu puru pe' le furmìche.",
+          "it": "Ho guidato come se portassi le tazzine del servizio buono. Ho frenato pure per le formiche."
         },
         {
           "speaker": "Venditrice",
@@ -112,7 +113,7 @@
           "it": "Comunque una era già rotta. Mastro Pasquale la mette sempre, per vedere se sei onesto."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "E iu nu l'aggiu dittu.",
           "it": "E io non l'ho detto."
         },
@@ -126,5 +127,6 @@
   ],
   "reward": 200,
   "outro": "Una pignata te la regalano: per i legumi, cotti piano piano accanto al fuoco.",
-  "repeatable": false
+  "repeatable": false,
+  "playAs": 7
 }

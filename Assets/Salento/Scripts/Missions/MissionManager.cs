@@ -44,6 +44,8 @@ namespace Salento.Missions
         float m_timerEnd = -1f;
         float m_nextMarkerRefresh;
         string m_failReason;
+        /// <summary>Personaggio preso con un passo "playAs": se la missione riesce, resta lui anche dopo.</summary>
+        int m_playAsOnComplete = -1;
 
         public MissionData NearbyAvailableMission { get; private set; }
 
@@ -210,7 +212,7 @@ namespace Salento.Missions
         MissionData FindNearbyMission()
         {
             var ped = Ped.Instance;
-            if (ped == null || ped.IsDead) return null;
+            if (ped == null || ped.IsDead || SalaSlotInterno.Dentro) return null;   // dalla sala slot sotto terra no
             foreach (var kv in m_startMarkers)
             {
                 if (kv.Value == null) continue;
@@ -240,6 +242,8 @@ namespace Salento.Missions
         {
             m_playerPed = Ped.Instance;
             m_failReason = null;
+            m_playAsOnComplete = -1;
+            Looks.SetPlayerCharacter(mission.playAs);   // le missioni di Uccio si giocano con Uccio anche dopo il finale
             onBigMessage(mission.title.ToUpperInvariant(), mission.dialectTitle);
 
             // Controlla fallimento anche durante la schermata titolo iniziale di 2.5 s
@@ -275,6 +279,7 @@ namespace Salento.Missions
                 yield break; // Fail() ha già fatto pulizia
 
             // Completata! Prima puliamo la missione (senza troncare i sottotitoli) e poi mostriamo l'outro per tutti i 6 secondi!
+            if (m_playAsOnComplete >= 0) Save.playerModel = m_playAsOnComplete;
             Save.Complete(mission.id, mission.reward);
             SalentoAudio.PlayUi("ui_ok");
             WantedSystem.ClearWanted();
@@ -384,6 +389,10 @@ namespace Salento.Missions
 
                 case "bet":
                     return BetStep(s);
+
+                case "playAs":
+                    PlayAs(s);
+                    return null;
 
                 case "heal":
                     if (m_playerPed != null)
@@ -668,6 +677,7 @@ namespace Salento.Missions
             m_nextMarkerRefresh = 0f;
             ActiveMission = null;
             m_running = null;
+            if (Save != null) Looks.SetPlayerCharacter(Save.playerModel);   // fuori missione torna chi dice il salvataggio
             if (SalentoActivities.Instance != null) SalentoActivities.Instance.CancelMissionBet();
             if (clearDialogue) onDialogueEnd();
             if (PlayerController.CutsceneActive)
@@ -703,6 +713,31 @@ namespace Salento.Missions
             CurrentObjective = null;
             CurrentTarget = null;
             m_activeHostileTag = null;
+        }
+
+        /// <summary>
+        /// Passo "playAs": da qui si gioca con un altro personaggio (model di personaggi.json; 0 = Uccio).
+        /// Con "poi" il giocatore riparte da lì (dove stava il personaggio, tolto prima con "despawn").
+        /// Se la missione riesce il cambio resta nel salvataggio; se fallisce torna chi era.
+        /// </summary>
+        void PlayAs(MissionStep s)
+        {
+            int model = Mathf.Max(0, s.model);
+            if (!Looks.SetPlayerCharacter(model))
+            {
+                Debug.LogWarning($"[Salento] playAs: personaggio {model} non trovato in personaggi.json.");
+                return;
+            }
+            m_playAsOnComplete = model;
+            if (!string.IsNullOrEmpty(s.poi) && m_playerPed != null && !m_playerPed.IsInVehicle)
+            {
+                Vector3 p = SalentoWorld.Instance.FindFreeSpot(StepPosition(s), 0.8f) + Vector3.up * 0.2f;
+                var cc = m_playerPed.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                m_playerPed.transform.SetPositionAndRotation(p, Quaternion.Euler(0, s.heading, 0));
+                if (cc != null) cc.enabled = true;
+            }
+            if (!string.IsNullOrEmpty(s.text)) onBigMessage(s.text, "");
         }
 
         // ------------------------------------------------------------------ utilità

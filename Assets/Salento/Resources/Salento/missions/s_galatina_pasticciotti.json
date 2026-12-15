@@ -12,7 +12,7 @@
   "requires": [
     "c1_01_lu_ritornu"
   ],
-  "summary": "Consegne in Vespetta per la pasticceria dello zio: tre bar, tre minuti, crema ancora calda.",
+  "summary": "Gino prende i pasticciotti a credito da Natale: per scontarli fa le consegne in Vespetta per zio Cosimo. Tre bar, tre minuti, crema ancora calda.",
   "steps": [
     {
       "type": "spawnPeds",
@@ -33,21 +33,21 @@
       "lines": [
         {
           "speaker": "Zio Cosimo",
-          "text": "Uccio. Tre vassoi pe' li bar de lu centru. Tre minuti.",
-          "it": "Uccio. Tre vassoi per i bar del centro. Tre minuti."
+          "text": "Gino. Tre vassoi pe' li bar de lu centru. Tre minuti.",
+          "it": "Gino. Tre vassoi per i bar del centro. Tre minuti."
         },
         {
-          "speaker": "Uccio",
-          "text": "Zio, nu pasticciottu nu se fridda in tre minuti.",
-          "it": "Zio, un pasticciotto non si fredda in tre minuti."
+          "speaker": "Gino",
+          "text": "Mesciu Cosimu, iu tegnu nu bar. Mo' fazzu puru le cunsegne a la cuncurrenza?",
+          "it": "Mastro Cosimo, io ho un bar. Adesso faccio pure le consegne alla concorrenza?"
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Lu pasticciottu no. Li clienti sì.",
-          "it": "Il pasticciotto no. I clienti sì."
+          "text": "La cuncurrenza paca. Tie li pasticciotti li pìji a creditu de Natale.",
+          "it": "La concorrenza paga. Tu i pasticciotti li prendi a credito da Natale."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "E ci cadu de la Vespetta?",
           "it": "E se cado dalla Vespetta?"
         },
@@ -135,18 +135,20 @@
           "it": "Tutto caldo?"
         },
         {
-          "speaker": "Uccio",
-          "text": "Caldissimo. Uno l'ho assaggiato, per controllare. Anche due."
+          "speaker": "Gino",
+          "text": "Cautu cautu. Unu l'aggiu pruvatu, pe' cuntrollu. Doi.",
+          "it": "Caldissimo. Uno l'ho assaggiato, per controllo. Due."
         },
         {
           "speaker": "Zio Cosimo (al telefono)",
-          "text": "Lu sapìa. Ne aggiu misu unu de cchiùi. Pe' l'atru, mìntite la facce intra lu furnu. E te lu leu de la paga.",
-          "it": "Lo sapevo. Ne ho messo uno in più. Per l'altro, vergognati (mettiti la faccia nel forno). E te lo tolgo dalla paga."
+          "text": "Lu sapìa. Ne aggiu misu unu de cchiùi. L'addhru lu segnu a lu cuntu tou, ca è già longu.",
+          "it": "Lo sapevo. Ne ho messo uno in più. L'altro lo segno sul tuo conto, che è già lungo."
         }
       ]
     }
   ],
   "reward": 120,
-  "outro": "Tre vassoi, tre bar, zero pasticciotti freddi. Lo zio è fiero di te.",
-  "repeatable": true
+  "outro": "Tre vassoi, tre bar, zero pasticciotti freddi. Zio Cosimo ti scala tre pasticciotti dal conto.",
+  "repeatable": true,
+  "playAs": 7
 }

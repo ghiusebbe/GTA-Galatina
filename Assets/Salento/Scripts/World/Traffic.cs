@@ -41,7 +41,9 @@ namespace Salento.World
                 if (car == null || car.Vehicle == null) { m_cars.RemoveAt(i); continue; }
                 bool takenByPlayer = ped.CurrentVehicle == car.Vehicle;
                 if (takenByPlayer) { car.Release(); m_cars.RemoveAt(i); continue; }
-                if (Vector3.Distance(car.transform.position, focus) > despawnDistance && !IsVisible(car.transform.position))
+                // oltre 420 m anche se è nell'inquadratura: se no le auto lontane dietro alle case restavano, e vicino non ne nascevano
+                float dist = Vector3.Distance(car.transform.position, focus);
+                if (dist > despawnDistance && (dist > 420f || !IsVisible(car.transform.position)))
                 {
                     car.DestroyCar();
                     m_cars.RemoveAt(i);
@@ -56,19 +58,20 @@ namespace Salento.World
         void TrySpawn(Vector3 focus)
         {
             var net = Network;
-            for (int attempt = 0; attempt < 6; attempt++)
+            for (int attempt = 0; attempt < 12; attempt++)
             {
                 int from = net.RandomNodeAround(focus, spawnMin, spawnMax, m_rng);
                 if (from < 0) return;
                 var node = net.nodes[from];
                 if (IsVisible(node.pos) && Vector3.Distance(node.pos, focus) < 160f) continue;
                 var edge = node.edges[m_rng.Next(node.edges.Count)];
+                if (edge.contromano || edge.cieca || (edge.ztl && m_rng.NextDouble() < 0.7)) continue;
                 Vector3 dir = net.nodes[edge.to].pos - node.pos;
                 dir.y = 0;
                 if (dir.sqrMagnitude < 4f) continue;
                 Vector3 right = Vector3.Cross(Vector3.up, dir.normalized);
                 // Car.Create alza già di 0.3 m: niente salto di un metro all'arrivo
-                Vector3 pos = Rilievo.A(node.pos + right * VehicleAI.LaneOffset(edge.width));
+                Vector3 pos = Rilievo.A(node.pos + right * VehicleAI.Corsia(edge));
                 if (!SalentoWorld.Instance.IsOnLand(pos)) continue;
                 int model = VehicleCatalog.RandomParkedModel(m_rng, 410);
                 if (!FitsAt(model, pos, Quaternion.LookRotation(dir))) continue;

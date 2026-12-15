@@ -115,6 +115,8 @@ namespace Salento.Missions
         public int reward;
         /// <summary>Si può rifare (consegne, gare...): torna disponibile dopo ogni completamento.</summary>
         public bool repeatable;
+        /// <summary>Con chi si gioca questa missione: 0 = Uccio (tutte quelle scritte finora), 7 = Gino. A fine missione torna chi era.</summary>
+        public int playAs;
         /// <summary>Capitolo 0 = missione secondaria (non fa parte della storia).</summary>
         public bool IsSide => chapter <= 0;
         /// <summary>Testo finale mostrato al completamento.</summary>

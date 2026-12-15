@@ -12,7 +12,7 @@
   "requires": [
     "c2_02b_radio_pirata"
   ],
-  "summary": "Scrascia mette alla prova Uccio: un carico di «materiale inerte» da portare di notte alla cava di pietra. Sotto il futuro parco solare si interra qualcosa che di inerte non ha niente.",
+  "summary": "Due giorni dopo il quaderno, Scrascia manda Uccio da solo, di notte, alla cava di pietra con un carico di «materiale inerte». È una prova, o una trappola. Sotto il futuro parco solare si interra qualcosa che di inerte non ha niente.",
   "steps": [
     {
       "type": "setHour",
@@ -39,9 +39,9 @@
       "lines": [
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Uccio, fiju miu. Na fatìa facile facile. Nu caricu de materiale inerte a la cava. Stanotte.",
+          "text": "Uccio, fìgghiu miu. Na fatìa facile facile. Nu caricu te materiale inerte a la cava. Stanotte.",
           "it": "Uccio, figlio mio. Un lavoro facile facile. Un carico di materiale inerte alla cava. Stanotte.",
-          "nota": "Al telefono. Paterno"
+          "nota": "Al telefono. Affettuoso"
         },
         {
           "speaker": "Uccio",
@@ -49,8 +49,9 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Terra, Uccio. Petre. Cose ca nu se mòvenu. Comu lu Comune de Galatina, prima ca lu scioglìanu.",
-          "it": "Terra, Uccio. Pietre. Cose che non si muovono. Come il Comune di Galatina, prima che lo sciogliessero."
+          "text": "Terra, Uccio. Petre. Cose ca nu se mòvenu. Comu lu Comune te Galatina, prima ca lu scioglìanu.",
+          "it": "Terra, Uccio. Pietre. Cose che non si muovono. Come il Comune di Galatina, prima che lo sciogliessero.",
+          "nota": "Al telefono"
         },
         {
           "speaker": "Uccio",
@@ -59,9 +60,9 @@
         },
         {
           "speaker": "Ottavio Scrascia (al telefono)",
-          "text": "Pe' rispettu de la gente ca dorme. Ieu tegnu nu core, Uccio. Malatu, ma lu tegnu.",
+          "text": "Pe' rispettu te la gente ca dorme. Ièu tegnu nu core, Uccio. Malatu, ma lu tegnu.",
           "it": "Per rispetto della gente che dorme. Io ho un cuore, Uccio. Malato, ma ce l'ho.",
-          "nota": "Al telefono. Commosso da sé stesso"
+          "nota": "Al telefono"
         }
       ]
     },
@@ -70,7 +71,7 @@
       "lines": [
         {
           "speaker": "Ninetta",
-          "text": "Materiale inerte. Alle quattro e mezza di notte. E tu ci credi."
+          "text": "Materiale inerte. Alle quattro e mezza di notte."
         },
         {
           "speaker": "Uccio",
@@ -94,15 +95,27 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Se è quello che penso, prendi il furgone e portalo via. Con tutto il carico."
+          "text": "Due giorni dopo il quaderno ti manda da solo in una cava. Non ci andare."
         },
         {
           "speaker": "Uccio",
-          "text": "E se è terra davvero?"
+          "text": "Se non ci vado, lo sa di sicuro."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mi porto il fucile da caccia di mio nonno. Lo zio lo tiene dietro il forno, per i ladri di olive."
         },
         {
           "speaker": "Ninetta",
-          "text": "Allora ti offro un caffè e chiedo scusa a Scrascia in diretta. Ma non è terra."
+          "text": "E la sai usare?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Andavo a tordi con lui, a dodici anni. Non ne ho mai preso uno."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "I tordi volano. Tu, se è quello che penso, porta via tutto: furgone e carico."
         }
       ]
     },
@@ -155,9 +168,9 @@
       "type": "spawnPeds",
       "tag": "guardiani",
       "poi": "cava_tufo",
-      "count": 5,
+      "count": 4,
       "behaviour": "hostile",
-      "weapon": 350,
+      "weapon": 346,
       "offset": {
         "x": 0,
         "y": 10
@@ -176,9 +189,36 @@
       "weapon": 357
     },
     {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone (al telefono)",
+          "text": "Turinese. Sinti rrivatu. Scrascia dicìa: nu ene. Ièu dicìa: ene.",
+          "it": "Torinese. Sei arrivato. Scrascia diceva: non viene. Io dicevo: viene.",
+          "nota": "Al telefono. Soddisfatto, piano"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ho portato la terra."
+        },
+        {
+          "speaker": "Lu Scarpone (al telefono)",
+          "text": "Bravu. Mo' li carusi te la mìntenu te subra.",
+          "it": "Bravo. Adesso i ragazzi te la mettono sopra.",
+          "nota": "Al telefono"
+        },
+        {
+          "speaker": "Lu Scarpone (al telefono)",
+          "text": "La calligrafia, eh?",
+          "it": "La calligrafia, eh?",
+          "nota": "Al telefono. Riattacca"
+        }
+      ]
+    },
+    {
       "type": "killAll",
       "tag": "guardiani",
-      "text": "I guardiani della cava ti hanno riconosciuto: eliminali"
+      "text": "Era una trappola: apriti la strada tra i guardiani della cava"
     },
     {
       "type": "spawnVehicle",
@@ -199,7 +239,7 @@
     },
     {
       "type": "timer",
-      "seconds": 240
+      "seconds": 360
     },
     {
       "type": "deliver",
@@ -229,31 +269,29 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Veleno sotto. È il modello di business."
+          "text": "Veleno sotto."
         },
         {
           "speaker": "Uccio",
-          "text": "Adesso Scrascia sa che sono con te."
+          "text": "Scarpone mi aspettava. Lo sanno."
         },
         {
           "speaker": "Ninetta",
-          "text": "Benvenuto dalla parte sbagliata. Si sta stretti, ma si respira. Più o meno: qui c'è l'amianto."
+          "text": "Benvenuto dalla parte sbagliata. Si sta stretti."
         },
         {
           "speaker": "Uccio",
-          "text": "Mi devi un caffè, comunque."
+          "text": "Io ho uno zio con una vetrina nuova, Ninetta.",
+          "nota": "Serio. Nessuna battuta"
         },
         {
           "speaker": "Ninetta",
-          "text": "Perché?"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Avevi ragione. E a me non piace."
+          "text": "...Lo so.",
+          "nota": "Pausa. Non ha una risposta"
         }
       ]
     }
   ],
   "reward": 900,
-  "outro": "Energia pulita sopra, veleno sotto. Adesso Scrascia sa da che parte sta Uccio."
+  "outro": "Energia pulita sopra, veleno sotto. Adesso Scrascia sa da che parte sta Uccio. E sa dove abita suo zio."
 }

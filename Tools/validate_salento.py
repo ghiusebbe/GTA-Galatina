@@ -14,11 +14,14 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proiezione import Proiezione  # noqa: E402
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento")
 RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources")
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
-              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase"}
+              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase", "playAs"}
 LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
              "cava", "pineta", "quercia", "giardino", "porta"}
@@ -51,22 +54,29 @@ def main():
     if dup:
         errors.append(f"id usati sia per città che per POI: {dup}")
 
+    segni = {s["k"] for s in json.load(open(os.path.join(RES_ROOT, "Salento", "segnali.json"), encoding="utf-8"))["segni"]} | {"paese", "strisce"}
     for t in world["towns"]:
+        f = os.path.join(RES_ROOT, "Salento", "towns", t["id"] + ".json")
+        dati = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+        for s in dati.get("segnali", []):
+            if s["k"] not in segni or len(s["p"]) % 5:
+                errors.append(f"towns/{t['id']}.json: segnale sbagliato '{s['k']}' (rilancia genera_segnali.py e viabilita.py)")
+        if len(dati.get("svolte", [])) % 6 or any(w.get("senso", 0) not in (-1, 0, 1) for w in dati.get("ways", [])):
+            errors.append(f"towns/{t['id']}.json: svolte o sensi unici sbagliati (rilancia Tools/viabilita.py)")
+        for s in dati.get("semafori", []):
+            b = s["bracci"]
+            if not b or len(b) % 6 or any(abs(b[i + 2] ** 2 + b[i + 3] ** 2 - 1) > 0.05 or b[i + 5] not in (0, 1) for i in range(0, len(b) - 5, 6)):
+                errors.append(f"towns/{t['id']}.json: semaforo sbagliato a {s['x']}, {s['y']} (rilancia Tools/viabilita.py)")
         # nei paesi di mare vale la costa vera della maschera: il centro può stare sul porto (Leuca)
         if not t.get("coastal") and not point_in_poly(coast, t["lon"], t["lat"]):
             errors.append(f"città '{t['id']}' fuori dalla costa")
 
     # città troppo vicine (alla scala della mappa gli abitati si sovrapporrebbero)
-    scale = world.get("mapScale", 0.25)
-    lat0 = world["origin"]["lat"]
-    def meters(a, b):
-        dx = (b["lon"] - a["lon"]) * 111320 * math.cos(math.radians(lat0))
-        dy = (b["lat"] - a["lat"]) * 110574
-        return math.hypot(dx, dy)
+    pro = Proiezione(world)
     tl = world["towns"]
     for i in range(len(tl)):
         for j in range(i + 1, len(tl)):
-            d = meters(tl[i], tl[j]) * scale
+            d = math.dist(pro.gioco(tl[i]["lat"], tl[i]["lon"]), pro.gioco(tl[j]["lat"], tl[j]["lon"]))
             if d < tl[i]["radius"] + tl[j]["radius"]:
                 warnings.append(f"'{tl[i]['id']}' e '{tl[j]['id']}' si sovrappongono ({d:.0f} m < {tl[i]['radius'] + tl[j]['radius']} m)")
 
@@ -108,9 +118,16 @@ def main():
             if req not in missions:
                 errors.append(f"{where}: prerequisito '{req}' inesistente")
         tags, gone, timer_at = set(), set(), None
+        # chi è il giocatore: Uccio, finché un passo "playAs" (o il campo playAs della missione) non lo cambia
+        nomi_giocabili = {0: "Uccio", 7: "Gino"}
+        giocatore = nomi_giocabili.get(m.get("playAs", 0), "Uccio")
         for i, s in enumerate(m.get("steps", [])):
             at = f"{where} passo {i + 1} ({s.get('type')})"
             t = s.get("type")
+            if t == "playAs":
+                if s.get("model", 0) not in nomi_giocabili:
+                    errors.append(f"{at}: model {s.get('model')} non è un personaggio giocabile (0 = Uccio, 7 = Gino)")
+                giocatore = nomi_giocabili.get(s.get("model", 0), "Uccio")
             if t not in STEP_TYPES:
                 errors.append(f"{at}: tipo sconosciuto")
             if s.get("poi") and s["poi"] not in pois and s["poi"] not in towns:
@@ -146,14 +163,14 @@ def main():
             cast = {c.get("name"): c.get("tag") for c in m.get("cast", [])}
             for ln in s.get("lines", []):
                 sp = ln.get("speaker")
-                if sp in cast and cast[sp] not in tags:
+                if sp != giocatore and sp in cast and cast[sp] not in tags:
                     warnings.append(f"{at}: '{sp}' parla prima che il tag '{cast[sp]}' esista (niente scena su di lui)")
                 for a in ln.get("actions", []):
                     for k in ("who", "target"):
                         v = a.get(k)
                         if v and v in gone:
                             errors.append(f"{at}: azione '{a.get('act')}' con {k} '{v}' dopo il suo 'despawn'")
-                        elif v and v not in ("Uccio", "player") and v not in tags:
+                        elif v and v not in (giocatore, "player") and v not in tags:
                             errors.append(f"{at}: azione '{a.get('act')}' con {k} '{v}' prima che il tag esista")
                     if a.get("poi") and a["poi"] not in pois and a["poi"] not in towns:
                         errors.append(f"{at}: azione con poi '{a['poi']}' inesistente")

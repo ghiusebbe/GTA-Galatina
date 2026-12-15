@@ -12,7 +12,7 @@
   "requires": [
     "c4_01_mesciu_ninu"
   ],
-  "summary": "Gara clandestina notturna in Alfa Remo 157 contro il corriere di Scrascia, che ogni notte porta a Nardò gli incassi degli affitti in nero. Se vinci, ti dice l'ora dello sbarco.",
+  "summary": "Sabato Scrascia fa sbarcare qualcosa a Porto Selvaggio, e l'ora la sa solo il suo corriere, che ogni notte porta a Nardò gli incassi degli affitti in nero. Gara clandestina in Alfa Remo 157, macchina contro macchina: se vinci, la sua è tua, con quello che c'è dentro.",
   "steps": [
     {
       "type": "setHour",
@@ -39,13 +39,18 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu corriere ete quiddhru cu la catenina d'oru e la capu vacante. Ogni sira porta l'incassi a Nardò.",
-          "it": "Il corriere è quello con la catenina d'oro e la testa vuota. Ogni sera porta gli incassi a Nardò."
+          "text": "Tie uèi lu libru. Lu libru stae addù stannu li sordi, e sabatu li sordi sbàrcanu a Portu Sarvaggiu. L'ura la sape sulu lu corriere sou.",
+          "it": "Tu vuoi il libro. Il libro sta dove stanno i soldi, e sabato i soldi sbarcano a Porto Selvaggio. L'ora la sa solo il suo corriere."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Scummessa: ci vinci tie, te dice l'ura de lu sbarcu.",
-          "it": "Scommessa: se vinci tu, ti dice l'ora dello sbarco."
+          "text": "Quiddhru cu la catenina d'oru e la capu vacante. Ogni sira porta l'incassi a Nardò.",
+          "it": "Quello con la catenina d'oro e la testa vuota. Ogni sera porta gli incassi a Nardò."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Scummessa: machina contru machina. L'ura stae intra la soa, cu l'incassi.",
+          "it": "Scommessa: macchina contro macchina. L'ora sta dentro la sua, con gli incassi."
         },
         {
           "speaker": "Uccio",
@@ -59,13 +64,13 @@
         },
         {
           "speaker": "Uccio",
-          "text": "La dignità l'ho persa al matrimonio in diretta."
+          "text": "La dignità l'aggiu persa a Lecce. Cu na firma.",
+          "it": "La dignità l'ho persa a Lecce. Con una firma."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "La dignità nu se perde a nu matrimoniu. Se perde quannu dici sì a la gente sbagliata.",
-          "it": "La dignità non si perde a un matrimonio. Si perde quando dici sì alla gente sbagliata.",
-          "nota": "Serio, guarda il mare"
+          "text": "Tandu nu tieni nienti de perdire. Fusci.",
+          "it": "Allora non hai niente da perdere. Corri."
         }
       ]
     },
@@ -118,7 +123,7 @@
     },
     {
       "type": "timer",
-      "seconds": 420
+      "seconds": 490
     },
     {
       "type": "deliver",
@@ -176,21 +181,79 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Lu corriere à bbasciatu l'ali e à cuntatu. Sabatu, a menzanotte, Portu Sarvaggiu.",
-          "it": "Il corriere ha abbassato le ali e ha parlato. Sabato, a mezzanotte, Porto Selvaggio."
+          "text": "Lu corriere à bbasciatu l'ali e à lassatu le chiavi. Ma l'incassi nu su' li soi: mo' rrìanu quiddhri ca li òlenu arretu.",
+          "it": "Il corriere ha abbassato le ali e ha lasciato le chiavi. Ma gli incassi non sono suoi: adesso arrivano quelli che li rivogliono."
         },
         {
           "speaker": "Uccio",
-          "text": "Mezzanotte, in pineta, coi soldi di Scrascia. Sembra l'inizio di una barzelletta. Di quelle che finiscono con uno morto."
+          "text": "Na scummessa persa nu se paca, a Caddhripuli?",
+          "it": "Una scommessa persa non si paga, a Gallipoli?"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Tandu nu rrivare tardu.",
-          "it": "Allora non arrivare tardi."
+          "text": "Se paca. Cu lu chiummu.",
+          "it": "Si paga. Col piombo."
+        }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "compari_corriere",
+      "poi": "gallipoli_porto",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": -20,
+        "y": -24
+      },
+      "heading": 90,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        126,
+        127
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "killAll",
+      "tag": "compari_corriere",
+      "text": "Respingi sul molo gli uomini venuti per gli incassi"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Intra lu cruscottu, sutta a li sordi, nu bigliettu: «Sabato, mezzanotte, P.S.»",
+          "it": "Nel cruscotto, sotto i soldi, un biglietto: «Sabato, mezzanotte, P.S.»"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Post scriptum?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Portu Sarvaggiu, capu vacante.",
+          "it": "Porto Selvaggio, testa vuota."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mezzanotte, in pineta, coi soldi di Scrascia. Cosa può andare storto?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Tuttu.",
+          "it": "Tutto."
         }
       ]
     }
   ],
   "reward": 1200,
-  "outro": "Il corriere ha parlato. Sabato, mezzanotte, Porto Selvaggio."
+  "outro": "Il corriere ha lasciato le chiavi. Nel cruscotto: sabato, mezzanotte, Porto Selvaggio."
 }

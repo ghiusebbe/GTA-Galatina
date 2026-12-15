@@ -37,8 +37,9 @@
           "it": "Mi fa male la schiena... Fammi il favore, porta tu i turisti oggi. Il taxi lo sai guidare?"
         },
         {
-          "speaker": "Uccio",
-          "text": "Ho guidato in tangenziale a Torino alle otto di mattina. Lecce mi fa il solletico."
+          "speaker": "Gino",
+          "text": "Fazzu cinquanta cafè prima de le ottu, cu la gente ca me grida de tutte le parti. Lecce nu me face paura.",
+          "it": "Faccio cinquanta caffè prima delle otto, con la gente che mi grida da tutte le parti. Lecce non mi fa paura."
         },
         {
           "speaker": "Tassista",
@@ -97,7 +98,7 @@
           "text": "Hello! Santa Croce, please? The baroque church!"
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Yes! Sali, sali. Welcome to the Florence of the South."
         },
         {
@@ -105,7 +106,7 @@
           "text": "Florence? Is it far?"
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "No, no. It's a... compliment. Sort of. Never say it to a Florentine."
         }
       ]
@@ -133,8 +134,8 @@
           "text": "Wow... it looks like lace made of stone!"
         },
         {
-          "speaker": "Uccio",
-          "text": "Pietra leccese. Very soft. Very old. Like my uncle."
+          "speaker": "Gino",
+          "text": "Pietra leccese. Very soft. Very old. Like my customers."
         }
       ]
     },
@@ -171,13 +172,14 @@
           "text": "Grazie! This is for you."
         },
         {
-          "speaker": "Uccio",
-          "text": "...Two euros. Thank you. Eat a pasticciotto before you go. Is mandatory. Is the law."
+          "speaker": "Gino",
+          "text": "...Two euros. Thank you. Come to my bar in Galatina. Coffee with ice. Is mandatory. Is the law."
         }
       ]
     }
   ],
   "reward": 180,
   "outro": "Mancia generosa. Il tassista dice che puoi tornare quando vuoi.",
-  "repeatable": true
+  "repeatable": true,
+  "playAs": 7
 }

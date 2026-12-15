@@ -10,7 +10,7 @@ namespace Salento.Missions
     /// <summary>
     /// I passi "dialogue" diventano scene: la telecamera stacca su chi parla (campo, di spalle, primo piano) e si muove piano,
     /// chi parla gesticola, chi ascolta si gira, e le "actions" di ogni battuta fanno camminare, fumare, picchiare, salire in auto.
-    /// Chi parla si trova col "cast" della missione (nome -> tag); "Uccio" è sempre il giocatore.
+    /// Chi parla si trova col "cast" della missione (nome -> tag); il giocatore è "Uccio", o "Gino" da quando si gioca con lui (Looks.PlayerName).
     /// </summary>
     public partial class MissionManager
     {
@@ -20,14 +20,14 @@ namespace Salento.Missions
         Ped Actor(string who)
         {
             if (string.IsNullOrEmpty(who)) return null;
-            if (who == "player" || who == "Uccio") return m_playerPed;
+            if (who == "player" || who == Looks.PlayerName) return m_playerPed;
             var go = FirstTagged(who);
             return go != null ? go.GetComponent<Ped>() : null;
         }
 
         Ped SpeakerPed(string name)
         {
-            if (name == "Uccio") return m_playerPed;
+            if (name == Looks.PlayerName) return m_playerPed;
             var cast = ActiveMission != null ? ActiveMission.cast : null;
             if (cast != null)
                 foreach (var c in cast)   // lo stesso nome può stare su più tag (ninetta, ninetta_scorta): vale il primo che c'è
@@ -57,7 +57,7 @@ namespace Salento.Missions
             var nomi = m.steps.Where(s => s.type == "dialogue" && s.lines != null).SelectMany(s => s.lines).Select(l => l.speaker).Distinct().ToList();
             foreach (var name in nomi)
             {
-                if (string.IsNullOrEmpty(name) || name == "Uccio" || name.Contains("(") || m.cast.Any(c => c.name == name)) continue;
+                if (string.IsNullOrEmpty(name) || name == Looks.PlayerName || name.Contains("(") || m.cast.Any(c => c.name == name)) continue;
                 var parole = Norm(name).Split(' ', '\'', '-').Where(w => w.Length >= 4).Select(w => w.Substring(0, Mathf.Min(5, w.Length))).ToList();
                 if (parole.Count == 0) continue;
                 foreach (var s in spawn)
@@ -327,7 +327,7 @@ namespace Salento.Missions
         /// <summary>Le azioni valgono per tutti i personaggi del tag (i due esattori camminano insieme, un po' sfalsati).</summary>
         void DoAction(SceneAction a)
         {
-            if (a.who == "Uccio" || a.who == "player" || !m_tagged.TryGetValue(a.who ?? "", out var list)) { DoAction(a, Actor(a.who), 0); return; }
+            if (a.who == Looks.PlayerName || a.who == "player" || !m_tagged.TryGetValue(a.who ?? "", out var list)) { DoAction(a, Actor(a.who), 0); return; }
             int i = 0;
             foreach (var go in list)
             {

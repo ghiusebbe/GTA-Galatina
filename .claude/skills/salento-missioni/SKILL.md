@@ -11,12 +11,14 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 
 ## Regole della storia
 
-- **Tono**: storia originale sul tarantismo come metafora (il "ragno" Spada, il veleno dei debiti, la cura della comunità).
+- **Tono**: storia originale sul tarantismo come metafora (i debiti e i favori di Scrascia, la cura della comunità).
+  La metafora non si dice mai in una battuta. Per trama, svolte e finale usa la skill **salento-storia**.
   Tradizioni, santi e feste sono lo sfondo e la cura, **mai da prendere in giro**.
 - **Dialetto + `it`**: ogni battuta in salentino ha la traduzione nel campo `it`. Il dialetto cambia da paese a paese
   (Galatina ≠ Lecce ≠ Gallipoli; griko nella Grecìa): per scriverlo usa la skill **salento-dialetto**.
 - **Niente persone o clan reali**; luoghi pubblici veri sì, attività commerciali sempre inventate.
 - Battute brevi (una o due frasi), da sottotitolo: chi parla si capisce dal campo `speaker`.
+- Dopo aver scritto o cambiato dei dialoghi, ripassali con la skill **salento-dialoghi** (battute troppo scritte, spiegoni, chiuse a effetto).
 
 ## Come si costruisce una missione
 
@@ -40,7 +42,11 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 - Tempi: misura la distanza tra i luoghi e dai un `timer` che si fa a ~70% della velocità massima del veicolo: deve
   essere teso, non frustrante. **Attenzione alla scala**: dentro un paese è 1:1, ma tra un paese e l'altro (e per i
   luoghi fuori paese) la distanza vera va moltiplicata per `mapScale` (0,35 in `world.json`), altrimenti il timer viene
-  quasi triplo. La strada è più lunga della linea d'aria: moltiplica per circa 1,4 e scrivi all'utente che è una stima.
+  quasi triplo. Non fare il conto a mano: `python3 Tools/anteprima_missione.py <id missione> <immagine.png>` stampa per
+  ogni tappa distanza e tempo al 70% con il veicolo usato, dice se ogni `timer` è stretto, giusto o largo, e disegna
+  dove compaiono personaggi, veicoli e obiettivi sulla pianta del paese (mostrala all'utente). Per due luoghi soli:
+  `python3 Tools/anteprima_missione.py --distanza <luogo A> <luogo B> [model del veicolo]`. La distanza su strada è una
+  stima (linea d'aria × 1,4): dillo all'utente. Fuori dai paesi e ai porti la pianta non c'è: lì i punti vanno provati in gioco.
 - Una missione = un'idea. Niente più di 2 obiettivi d'azione di fila senza un dialogo o un cambio di luogo.
 - Prima missione di ogni capitolo: facile, insegna o ricorda una meccanica. Ultima: la più dura del capitolo.
 - `mustSurvive: true` solo su chi è davvero indispensabile alla storia: ogni vincolo in più è un modo in più di fallire.
@@ -55,6 +61,31 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 - **Missioni `repeatable`**: la ricompensa si prende a ogni giro. Tienila bassa rispetto alla storia e non darci
   armi o oggetti unici.
 
+## Dopo il finale si gioca con Gino
+
+Nell'ultima missione (c6_03) Uccio finisce agli arresti a casa della nonna, e il passo `playAs` (model 7)
+passa il gioco a Gino: il cambio resta nel salvataggio (`playerModel`) e nel giro libero si è lui.
+
+- Una missione **nuova ambientata dopo il finale** è di Gino: metti `"playAs": 7` in testa alla missione,
+  scrivi le battute del giocatore con speaker `Gino`, e Uccio, se serve, sta a casa della nonna
+  (`spawnPeds` model 0 + voce nel `cast`). Non esce, non telefona.
+- Le **secondarie sono tutte di Gino** (`"playAs": 7`), anche quelle che si aprono durante la storia: per la
+  durata della missione si gioca con lui, poi torna chi dice il salvataggio. Vanno scritte **senza tempo**:
+  devono reggere sia prima sia dopo il finale. Quindi Uccio non compare e non telefona; se serve nominarlo,
+  una frase che vale sempre («nepùtema tene li guai soi», «Uccio non può»).
+- Le missioni della **storia** (`c*`) non hanno `playAs` e restano di Uccio.
+- **Perché chiamano Gino**: dal bar passa tutto il paese e lui sa sempre dove sta la gente; a un barista la
+  porta la aprono; e ha conti aperti con tutti (pasticciotti a credito, caffè segnati). Un motivo per missione.
+- **Mamma Nzina** (model 903) tiene il bar e i conti quando Gino è in giro: le missioni del Bar Sport le dà lei.
+  Gino non può dare missioni a se stesso né comparire come personaggio (`model 7`) in una missione sua.
+- **Gino non spara.** È incensurato, e il finale regge su questo (chi ha sparato è agli arresti). Nelle sue
+  missioni i nemici hanno al massimo mazze, sono al massimo tre, e `giveWeapon` è solo `336`.
+  Il gioco gli lascia comunque in mano le armi del salvataggio (sono le stesse di Uccio): è un limite del codice.
+- La voce: dialetto di Galatina con tutti, anche coi forestieri (non passa all'italiano come Uccio). Niente
+  Torino e niente call center: le sue battute vengono dal banco, dalla macchina del caffè, dai conti e da mamma.
+  Dà del voi a nonna Tetta e al Maresciallo.
+- Gino non ha il guardaroba. A briscola, quando si gioca con lui, l'avversario è Zi' Ntoni.
+
 ## Vicoli ciechi (la missione non deve mai restare appesa)
 
 Il validatore controlla la forma dei dati, non se la missione si può finire. Prima di consegnare, ripercorri i passi
@@ -68,6 +99,20 @@ uno per uno chiedendoti: **"come finisce questo passo, e come fallisce?"**
 - `escape` con `radius` più grande dello spazio libero attorno (mare, bordo della mappa) non si chiude mai.
 - Dopo un `timer` serve sempre un `clearTimer`, altrimenti il tempo continua a scorrere nei dialoghi di chiusura.
 - Con `bet`, controlla che il giocatore abbia sicuramente i soldi di `minStake` a quel punto della storia.
+
+## Simulare gli scontri prima di chiedere una prova
+
+`python3 Tools/simula_scontri.py` (storia) e `python3 Tools/simula_scontri.py s_` (secondarie) giocano ogni `killAll`
+migliaia di volte coi numeri di `Core/Weapons.cs` e `Core/PedAI.cs`. Cose imparate così (dic 2026):
+
+- **Le doppiette nemiche da vicino sono letali** (10 punti vita al secondo l'una a 8 m): mai più di due, e mai in
+  uno spazio stretto.
+- **Quattro con la mazza insieme non si reggono**: chi prende una mazzata resta a terra 2,4 s. Massimo tre.
+- **`giveWeapon` cambia l'arma in mano**: dare la doppietta contro quattro pistole a 20 m peggiora le cose. Dai
+  l'arma giusta per la distanza dello scontro.
+- **I nemici sono vivi anche durante un `message`**: prima il messaggio, poi `spawnPeds`. Nei `dialogue` invece
+  stanno fermi.
+- Falli comparire ad almeno 15-20 m dal punto dove arriva il giocatore.
 
 ## Cosa chiedere all'utente dopo la prova
 

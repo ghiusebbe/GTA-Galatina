@@ -13,6 +13,9 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proiezione import Proiezione  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORLD = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento", "world.json")
 MISSIONS = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento", "missions")
@@ -20,11 +23,7 @@ MISSIONS = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento",
 
 def main(out):
     w = json.load(open(WORLD, encoding="utf-8"))
-    lat0, lon0, scale = w["origin"]["lat"], w["origin"]["lon"], w["mapScale"]
-    cos0 = math.cos(math.radians(lat0))
-
-    def to_world(lat, lon):
-        return ((lon - lon0) * 111320 * cos0 * scale, (lat - lat0) * 110574 * scale)
+    to_world = Proiezione(w).gioco
 
     towns = {t["id"]: t for t in w["towns"]}
     tw = {t["id"]: to_world(t["lat"], t["lon"]) for t in w["towns"]}
@@ -91,7 +90,7 @@ def main(out):
     d.text((20, 18), "Terra d'Otranto — anteprima della mappa", fill=(255, 255, 255), font=title, stroke_width=2, stroke_fill=(0, 0, 0))
     km = 1000 * k
     d.line([(20, H - 30), (20 + km, H - 30)], fill=(255, 255, 255), width=4)
-    d.text((20, H - 52), f"1 km di gioco (= {1 / scale:.0f} km reali)", fill=(255, 255, 255), font=small)
+    d.text((20, H - 52), f"1 km di gioco (circa {1 / w['mapScale']:.0f} km reali)", fill=(255, 255, 255), font=small)
     d.text((W - 420, H - 52), "● giallo = luoghi delle missioni   ◯ = partenza (stazione di Galatina)",
            fill=(255, 255, 255), font=small)
 

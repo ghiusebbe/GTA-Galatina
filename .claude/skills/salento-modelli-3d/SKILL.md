@@ -6,7 +6,7 @@ description: Fare o migliorare i modelli 3D di GTA-Galatina (luoghi, chiese, pia
 # Modelli 3D di GTA-Galatina (Luoghi, Veicoli e Personaggi)
 
 L'utente non modella a mano: i modelli li costruisci tu con script Python eseguiti da Blender in background,
-e glieli fai vedere con render PNG (spesso è al telefono). Altri dettagli: `Docs/Salento/MODELLI.md` e `Docs/Salento/WORKFLOW_VELOCE.md`; `MODELLI.md` ha ancora pezzi della vecchia pipeline (foto in facciata, texture 2048, 20-50.000 triangoli): dove contraddice questa skill o `STILE.md`, vincono questi.
+e glieli fai vedere con render PNG (spesso è al telefono). Altri dettagli: `Docs/Salento/MODELLI.md` e `Docs/Salento/WORKFLOW_VELOCE.md`; dove contraddicono questa skill o `STILE.md`, vincono questi.
 
 ## Ambiente
 
@@ -28,7 +28,8 @@ Prima guarda dove stai lavorando (`command -v blender python3`; dettagli in `CLA
 |---|---|
 | Monumento, piazza, edificio, arredo | `luoghi.md` |
 | Personaggio | `personaggi.md` |
-| Veicolo, o modello fatto altrove da importare | `esterni-e-veicoli.md` |
+| Veicolo (stile deciso: serie Sketchfab di riferimento) | `veicoli-stile.md`, poi `esterni-e-veicoli.md` |
+| Modello fatto altrove da importare | `esterni-e-veicoli.md` |
 | Una serie di modelli, un modello generato, "stona" | `coerenza.md` |
 | Scrivere o correggere uno script `bpy` | `blender.md` |
 
@@ -60,6 +61,10 @@ Le sezioni qui sotto valgono per tutti.
 
 ## Controllo visivo obbligatorio prima di dire "fatto"
 
+- **Foto aerea** (palazzi e monumenti veri): `python3 Tools/controlla_aerea.py <scratchpad>/aerea --modelli <id>` dopo
+  l'esportazione. Il contorno blu del modello deve combaciare col palazzo della foto, con la facciata sul filo della via
+  vera. Fallo **prima** di modellare i dettagli: se il punto è sbagliato si rifà la pianta. Spiegazione e controprove in
+  `salento-mondo`, "Controllo con la foto aerea".
 - **Foglio di confronto** con il riferimento e i vicini della famiglia (vedi "Coerenza fra i modelli"): se stona lì, non è finito.
 - **Render EEVEE con sole e ombre**: sempre **vista d'insieme + primo piano ravvicinato** (sui volti e dettagli sartoriali per i personaggi; su facciata, ingressi e arredi per gli edifici).
 - **Ispeziona SEMPRE ogni PNG con `read_file`** controllando esplicitamente:

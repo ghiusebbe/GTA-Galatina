@@ -37,6 +37,9 @@ ERRORI = [
     (r"\b(prescia|premura)\b", "fretta = pressa (tegnu pressa)"),
     (r"\bna botta\b", "na botta → nu corpu"),
     (r"\bmarsalura\b", "marsalura bocciata dall'utente"),
+    (r"\baddhru (vai|va|sta|stai|scià|sciamu|ete|è)\b", "dove = addù (addhru è \"altro\")"),
+    (r"\bbriscola\b|\bse scoca\b", "se scioca a briscula"),
+    (r"\bmezzogiorn[ou]\b", "mezzogiorno → menzadia"),
     (r"(?<!Via )(?<!Piazza )(?<!Chiesa de )(?<!Cappella de )\bSan [A-ZÀ-Ú]", "santi in dialetto: Santu + nome (nei nomi ufficiali di vie e piazze resta San)"),
     (r"\b(lu|la) (patre|ziu|maritu|fratu|frate|mamma|mujere|mugghiere) (tou|toa|meu|mia|sou|soa)\b",
      "parenti: possessivo attaccato (sìrama, zìuta, marìtusa, màmmata...)"),
@@ -51,6 +54,8 @@ ERR_GALATINA = [
     (r"\bvattinne\b", "vattene a Galatina = vabbande"),
     (r"\baieri\b", "ieri a Galatina = ieri"),
     (r"\bten(imu|iti)\b", "a Galatina tanimu / taniti"),
+    (r"\bGallipoli\b", "nelle battute Caddhripuli"),
+    (r"\bde qua\b", "qui a Galatina = quai"),
 ]
 ERR_LECCE = [(r"\bciuvieddhri\b", "a Lecce nessuno = nisciunu")]
 ERR_GALLIPOLI = [(r"\bciuvieddhri\b", "a Gallipoli nessuno = ciujeddhri")]
@@ -138,7 +143,8 @@ def main():
         for cat, lst in d.items():
             if isinstance(lst, list):
                 for i, testo in enumerate(lst, 1):
-                    stampa(f"frasi_salento:{cat}#{i}", "passante", testo, controlla(testo, "altro", avvisi))
+                    # i passanti non hanno un paese: valgono le regole di Galatina, la base del gioco
+                    stampa(f"frasi_salento:{cat}#{i}", "passante", testo, controlla(testo, "galatina", avvisi))
 
     print(f"\ndialetto: {n_err} errori, {n_avv} avvisi" + ("" if avvisi else " (con -a anche gli avvisi)"))
     sys.exit(1 if n_err else 0)

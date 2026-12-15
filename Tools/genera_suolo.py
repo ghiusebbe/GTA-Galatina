@@ -19,12 +19,16 @@ Richiede numpy e pillow.
 import json
 import math
 import os
+import sys
 import struct
 import urllib.parse
 import urllib.request
 
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proiezione import Proiezione  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
@@ -81,11 +85,11 @@ def riquadro(strato, filtro, nome, lat, lon, w, h):
 
 def main():
     mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
-    lat0, lon0, scala = mondo["origin"]["lat"], mondo["origin"]["lon"], mondo["mapScale"]
+    lat0 = mondo["origin"]["lat"]
     cos0 = math.cos(math.radians(lat0))
 
-    def gioco(lat, lon):
-        return (lon - lon0) * M_LON * cos0 * scala, (lat - lat0) * M_LAT * scala
+    pro = Proiezione(mondo)
+    gioco = pro.gioco
 
     costa = [gioco(p["lat"], p["lon"]) for p in mondo["coastline"]]
     xs, zs = [p[0] for p in costa], [p[1] for p in costa]
@@ -97,7 +101,7 @@ def main():
     X, Z = np.meshgrid(x0 + np.arange(nx) * CELLA, z0 + np.arange(nz) * CELLA)
 
     # punto vero di ogni nodo: scala della mappa, e 1:1 dentro i paesi
-    LAT, LON = lat0 + Z / scala / M_LAT, lon0 + X / scala / (M_LON * cos0)
+    LAT, LON = pro.vero(X, Z)
     for t in mondo["towns"]:
         cx, cz = gioco(t["lat"], t["lon"])
         f = os.path.join(RES, "towns", t["id"] + ".json")

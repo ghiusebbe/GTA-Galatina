@@ -12,7 +12,7 @@
   "requires": [
     "c2_01_guglia"
   ],
-  "summary": "Il Maresciallo Greco, vecchio amico del padre di Uccio, ti passa una soffiata segreta: un corriere di Scrascia porta bustarelle al Castello de' Monti di Corigliano.",
+  "summary": "Il Maresciallo Greco sa che dal Bar Sport passa tutto il paese, e a Gino passa una soffiata: un corriere di Scrascia porta bustarelle al Castello de' Monti di Corigliano.",
   "steps": [
     {
       "type": "setHour",
@@ -39,11 +39,12 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, fermati un minuto. Conoscevo tuo padre. Era un uomo onesto. Fesso, ma onesto."
+          "text": "Gino, fermati un minuto. Dal tuo bar passa tutta Galatina, e tu ascolti anche quando fai finta di asciugare le tazzine."
         },
         {
-          "speaker": "Uccio",
-          "text": "Maresciallo, se la vedono parlare con me, le tolgono la pensione."
+          "speaker": "Gino",
+          "text": "Marescià, ci ve vìdenu cu mie, a vui ve llèvanu la pensione. E a mie li clienti.",
+          "it": "Maresciallo, se vi vedono con me, a voi tolgono la pensione. E a me i clienti."
         },
         {
           "speaker": "Maresciallo Greco",
@@ -58,8 +59,9 @@
           "text": "Portami la cartella qui alla Villetta. Io non so niente."
         },
         {
-          "speaker": "Uccio",
-          "text": "Lei non sa niente. Perfetto. Neanch'io. In questo paese siamo tutti ignoranti a comando."
+          "speaker": "Gino",
+          "text": "Vui nu sapiti nienti, e iu su' barista: nu sacciu nienti pe' mestiere.",
+          "it": "Voi non sapete niente, e io sono barista: non so niente di mestiere."
         }
       ]
     },
@@ -82,12 +84,11 @@
       "models": [
         124,
         125,
-        126,
-        127
+        126
       ],
-      "count": 4,
+      "count": 3,
       "behaviour": "hostile",
-      "weapon": 346,
+      "weapon": 336,
       "offset": {
         "x": -22,
         "y": 36
@@ -104,9 +105,13 @@
       }
     },
     {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
       "type": "killAll",
       "tag": "scorta_corriere",
-      "text": "Elimina la scorta e recupera la cartella delle tangenti"
+      "text": "Stendi la scorta e prendi la cartella delle tangenti"
     },
     {
       "type": "goto",
@@ -126,16 +131,18 @@
           "text": "Qui dentro c'è anche la firma dell'ingegner Marra. Quello che disegna il resort."
         },
         {
-          "speaker": "Uccio",
-          "text": "Quello che vuole il cemento a Porto Selvaggio? Quello farebbe un parcheggio pure sulla luna. A pagamento."
+          "speaker": "Gino",
+          "text": "Quiddhru ca ole lu cimentu a Portu Selvaggiu? Quiddhru face nu parcheggiu puru su la luna. A pacamentu.",
+          "it": "Quello che vuole il cemento a Porto Selvaggio? Quello fa un parcheggio pure sulla luna. A pagamento."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Stai pronto, Uccio. Quando arriviamo a Lecce, questo fascicolo fa saltare tutto."
+          "text": "Stai pronto, Gino. Quando arriviamo a Lecce, questo fascicolo fa saltare tutto."
         }
       ]
     }
   ],
   "reward": 700,
-  "outro": "Il Maresciallo Greco ora ha la prima prova concreta sulle tangenti. Controlla anche la sua bacheca taglie alla Villetta!"
+  "outro": "Il Maresciallo Greco ora ha la prima prova concreta sulle tangenti. Controlla anche la sua bacheca taglie alla Villetta!",
+  "playAs": 7
 }

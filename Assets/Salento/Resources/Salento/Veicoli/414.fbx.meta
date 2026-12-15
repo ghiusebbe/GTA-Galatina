@@ -3,7 +3,32 @@ guid: 2fd0decc02844f9a89a84a0ed2efc61d
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 414_gomma_8
+    second: {fileID: 2800000, guid: 427c6dfa5550c844293eb5c90106ee26, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 414_interni_1
+    second: {fileID: 2800000, guid: c1713f824b0b6684fb1040d827e044bd, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 414_plastica_sotto_0
+    second: {fileID: 2800000, guid: b841fc8705a18144f8b180f6179d372a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: scritte_blu_cc
+    second: {fileID: 2800000, guid: 2021a8752f73aea49af7a5c537f6e7a7, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: targa_414
+    second: {fileID: 2800000, guid: c42927e6dfeda0a46a3c9896131fdcda, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

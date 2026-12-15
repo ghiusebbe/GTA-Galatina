@@ -41,11 +41,12 @@
           "text": "A Punta Palascia il sole sorge prima che in tutta Italia. Se arriviamo tardi, niente foto."
         },
         {
-          "speaker": "Uccio",
-          "text": "Il primo sole d'Italia. A Torino in dieci anni l'ho visto due volte. Una era un lampione."
+          "speaker": "Gino",
+          "text": "Lu primu sule d'Italia. Iu apru lu bar a le cinque: lu sule lu vìsciu sempre de retu a la machina de lu cafè.",
+          "it": "Il primo sole d'Italia. Io apro il bar alle cinque: il sole lo vedo sempre da dietro la macchina del caffè."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Sali. Lu sule nu spetta a ciuvieddhri.",
           "it": "Sali. Il sole non aspetta nessuno."
         }
@@ -80,22 +81,24 @@
           "text": "Posso mettere la musica?"
         },
         {
-          "speaker": "Uccio",
-          "text": "Basta che non sia pizzica. Quest'anno ne ho sentita per tre vite."
+          "speaker": "Gino",
+          "text": "Basta ca nu ete pizzica. Quist'annu n'aggiu sentuta pe' tre vite.",
+          "it": "Basta che non sia pizzica. Quest'anno ne ho sentita per tre vite."
         },
         {
           "speaker": "Fotografa",
           "text": "E cosa ascolti, allora?"
         },
         {
-          "speaker": "Uccio",
-          "text": "Il silenzio. A Torino era una rarità. Lì pure i piccioni suonano il clacson."
+          "speaker": "Gino",
+          "text": "Lu silenziu. A lu bar nu l'aggiu mai sentutu: puru quannu è vacante, cunta la televisione.",
+          "it": "Il silenzio. Al bar non l'ho mai sentito: pure quando è vuoto, parla la televisione."
         }
       ]
     },
     {
       "type": "timer",
-      "seconds": 200
+      "seconds": 230
     },
     {
       "type": "deliver",
@@ -138,13 +141,15 @@
           "text": "Eccolo... il primo sole d'Italia. E noi siamo i primi a vederlo."
         },
         {
-          "speaker": "Uccio",
-          "text": "Bello. ...Se lo racconto alla nonna, mi chiede perché non ero a letto. E con chi."
+          "speaker": "Gino",
+          "text": "Beddhru. ...Ci lu cuntu a mamma, me dumanda pecché nu stava a lu bar. E cu ci.",
+          "it": "Bello. ...Se lo racconto a mamma, mi chiede perché non ero al bar. E con chi."
         }
       ]
     }
   ],
   "reward": 220,
   "outro": "La foto finirà su una rivista. In un angolo, piccolo piccolo, ci sei anche tu.",
-  "repeatable": false
+  "repeatable": false,
+  "playAs": 7
 }

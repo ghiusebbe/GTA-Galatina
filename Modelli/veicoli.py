@@ -2571,7 +2571,12 @@ if __name__ == "__main__":
         out = os.environ.get("ANTEPRIMA") or os.path.join(ROOT, "Docs", "Salento", "veicoli_primi_piani.png")
         anteprima(names, out, primo_piano=True)
     else:
-        for name in args or MAPPA:
+        with open(os.path.join(HERE, "veicoli_esterni.json"), encoding="utf-8") as _f:
+            esterni = {v["id"] for v in json.load(_f)["modelli"]}   # fatti da Modelli/veicoli_esterni.py
+        for name in args or [m for m in MAPPA if m not in esterni]:
+            if name in esterni:
+                print(f"[veicolo] {name}: lo fa Modelli/veicoli_esterni.py, salto")
+                continue
             bpy.ops.wm.read_factory_settings(use_empty=True)
             objs = costruisci(name)
             esporta(name, objs)

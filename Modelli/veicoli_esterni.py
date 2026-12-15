@@ -1,0 +1,708 @@
+"""
+Veicoli scaricati da Sketchfab (glTF, CC-BY 4.0) messi nel formato dei veicoli del gioco.
+
+Legge Modelli/veicoli_esterni.json e, per ogni modello, apre lo zip scaricato da Sketchfab
+(Modelli/veicoli_esterni/<zip>) e scrive Assets/Salento/Resources/Salento/Veicoli/<id>.fbx con:
+  - i pezzi coi nomi che il gioco cerca (Core/Car.cs, Core/CarParts.cs, Core/Looks.cs):
+      Scocca, DettagliScocca, Interni, ParaurtiAnt, ParaurtiPost, FariAnt, FariPost, Targhe,
+      Vetro_Parabrezza, Vetro_Lunotto, Vetro_Lato0..n, Ruota0..3 (0 davanti sinistra, 1 davanti destra,
+      2 dietro sinistra, 3 dietro destra; origine al centro della ruota), Mod_Spoiler, Mod_Lampeggiante;
+  - i materiali coi nomi del gioco: vernice (il gioco la ricolora), vetro_auto, interni, plastica_sotto, gomma,
+    cerchione, cromo, fanale, fanale_rosso, targa... (Looks.PolishVehicle, CarParts: "fanal*" si spegne se rotto);
+  - meno triangoli (budget nel JSON) e texture da 256 px, stile PS2;
+  - niente marchi: via stemmi e scritte del modello, targhe italiane disegnate qui.
+Il muso guarda verso -Y (in Unity +Z), le ruote poggiano a Z=0, come i veicoli di Modelli/veicoli.py.
+
+Uso:
+  blender -b --python Modelli/veicoli_esterni.py                  # tutti
+  blender -b --python Modelli/veicoli_esterni.py -- 406 466       # solo alcuni id
+  blender -b --python Modelli/veicoli_esterni.py -- anteprima     # Docs/Salento/veicoli_esterni.png (dagli FBX)
+"""
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+import zipfile
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "Veicoli")
+SORGENTI = os.path.join(HERE, "veicoli_esterni")
+with open(os.path.join(HERE, "veicoli_esterni.json"), encoding="utf-8") as _f:
+    CFG = json.load(_f)
+TEX_PX = CFG.get("texture_px", 256)
+BUDGET = CFG["budget"]
+
+# ---- 1. che pezzo è ogni oggetto del modello (prima regola che combacia col nome) ----------------------
+# (espressione sul nome, pezzo, materiale forzato o None). Pezzo None = si butta.
+REGOLE = [
+    (r"badge|material_container|decal|bullbar", None, None),   # stemmi, scritte, paraurti a spinta americano
+    (r"caliper", "DettagliScocca", None),
+    (r"steering", "Interni", None),
+    (r"windshield", "Vetro_Parabrezza", "vetro_auto"),
+    (r"glass_rear|trunkdoor_glass", "Vetro_Lunotto", "vetro_auto"),
+    (r"glass_driver", "Vetro_Lato0", "vetro_auto"),
+    (r"glass_passa?enger", "Vetro_Lato1", "vetro_auto"),
+    (r"headlights?_glass", "FariAnt", "fanale_vetro"),
+    (r"taillights?_glass|glass_stoplights", "FariPost", "fanale_rosso_vetro"),
+    (r"glass_reverse|reverse", "FariPost", "retromarcia"),
+    (r"brakelights?", "FariPost", "fanale_rosso"),
+    (r"headlights?|blinkers?|lih?gh?ts", "FariAnt", None),
+    (r"glass", "Vetro_Lato2", "vetro_auto"),
+    (r"bumper_?front", "ParaurtiAnt", None),
+    (r"bumper_?rear", "ParaurtiPost", None),
+    (r"spoiler", "Mod_Spoiler", None),
+    (r"lightbar|copstuff", "Mod_Lampeggiante", None),
+    (r"interior", "Interni", None),
+    (r"numberplate", "Targhe", "targa"),
+    (r"bottom|suspension|trim|engine|trunk_tray|void|hood_inner", "DettagliScocca", None),
+]
+RUOTA = re.compile(r"(?:wheel|whell)(?:stock|sport)?_?(fl|fr|rl|rr|\d+)", re.I)
+
+# ---- 2. che materiale del gioco diventa ogni materiale del modello ---------------------------------------
+# (espressione sul nome del materiale, materiale del gioco, tiene la texture?)
+MATERIALI = [
+    (r"bodymat|^body$|^body_", "vernice", True),
+    (r"interior", "interni", True),
+    (r"bottom|material_361|void|genmasktrim", "plastica_sotto", True),
+    (r"tire|tyre", "gomma", True),
+    (r"rim", "cerchione", True),
+    (r"chrome", "cromo", True),
+    (r"numberplate", "targa", False),
+    (r"glass|transperent|transparent", "vetro_auto", False),
+    (r"light", "fanale", True),
+]
+COLORI = {   # colore di base dei materiali senza texture (sRGB come in Modelli/kit.py)
+    "vernice": (0.80, 0.80, 0.80), "vetro_auto": (0.04, 0.07, 0.10), "gomma": (0.08, 0.08, 0.08),
+    "cromo": (0.75, 0.76, 0.78), "plastica_sotto": (0.10, 0.10, 0.11), "interni": (0.06, 0.06, 0.07),
+    "fanale": (0.95, 0.93, 0.85), "fanale_vetro": (0.80, 0.84, 0.88), "fanale_rosso": (0.72, 0.05, 0.04),
+    "fanale_rosso_vetro": (0.70, 0.08, 0.06), "retromarcia": (0.95, 0.97, 1.00), "luce_blu": (0.10, 0.36, 0.96),
+    "blu_cc": (1.0, 1.0, 1.0), "cerchione": (0.70, 0.71, 0.73),
+}
+
+
+def regola(nome):
+    n = nome.lower()
+    for pat, pezzo, mat in REGOLE:
+        if re.search(pat, n):
+            return pezzo, mat
+    return "Scocca", None
+
+
+def materiale_gioco(nome_src):
+    n = nome_src.lower()
+    for pat, nome, tex in MATERIALI:
+        if re.search(pat, n):
+            return nome, tex
+    return "plastica_sotto", True
+
+
+# ---- texture -----------------------------------------------------------------------------------------
+_TEX_DIR = tempfile.mkdtemp(prefix="veicoli_esterni_")
+
+
+def immagine_src(mat):
+    """L'immagine della Base Color del materiale glTF (o None)."""
+    if not mat or not mat.use_nodes:
+        return None
+    for n in mat.node_tree.nodes:
+        if n.type == "BSDF_PRINCIPLED":
+            for l in n.inputs["Base Color"].links:
+                nodo = l.from_node
+                while nodo is not None and nodo.type != "TEX_IMAGE":
+                    ins = [i for i in nodo.inputs if i.is_linked]
+                    nodo = ins[0].links[0].from_node if ins else None
+                if nodo is not None:
+                    return nodo.image
+    return None
+
+
+def colore_src(mat):
+    for n in (mat.node_tree.nodes if mat and mat.use_nodes else []):
+        if n.type == "BSDF_PRINCIPLED":
+            return tuple(c ** (1 / 2.2) for c in n.inputs["Base Color"].default_value[:3])   # sRGB, come COLORI
+    return (0.8, 0.8, 0.8)
+
+
+def pixel(img):
+    """Pixel RGBA (float, alto->basso come in Blender: riga 0 = fondo) di un'immagine Blender."""
+    w, h = img.size
+    a = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(a)
+    return a.reshape(h, w, 4)
+
+
+def salva_png(nome, arr):
+    """Salva un array RGBA (riga 0 = fondo) come PNG e lo carica in Blender."""
+    h, w = arr.shape[:2]
+    img = bpy.data.images.new(nome, w, h, alpha=True)
+    img.pixels.foreach_set(np.ascontiguousarray(arr, dtype=np.float32).ravel())
+    img.filepath_raw = os.path.join(_TEX_DIR, nome + ".png")
+    img.file_format = "PNG"
+    img.save()
+    return img
+
+
+def riduci(arr, px=TEX_PX):
+    """Riduce a px x px facendo la media a blocchi (texture filtrata, come la PS2: niente pixel netti)."""
+    h, w = arr.shape[:2]
+    if h <= px and w <= px:
+        return arr
+    fy, fx = max(1, h // px), max(1, w // px)
+    arr = arr[: (h // fy) * fy, : (w // fx) * fx]
+    return arr.reshape(h // fy, fy, w // fx, fx, 4).mean(axis=(1, 3))
+
+
+def immagine_ridotta(img, nome):
+    return salva_png(nome, riduci(pixel(img)))
+
+
+def materiale(nome, colore, img=None):
+    m = bpy.data.materials.new(nome)
+    m.use_nodes = True
+    bsdf = m.node_tree.nodes["Principled BSDF"]
+    lin = [c ** 2.2 for c in colore]
+    bsdf.inputs["Base Color"].default_value = (*lin, 1.0)
+    m.diffuse_color = (*lin, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.35 if nome.startswith(("vernice", "blu_cc", "vetro", "cromo", "fanal")) else 0.8
+    if nome.startswith(("cromo", "cerchione")):
+        bsdf.inputs["Metallic"].default_value = 0.8
+    if img is not None:
+        t = m.node_tree.nodes.new("ShaderNodeTexImage")
+        t.image = img
+        m.node_tree.links.new(t.outputs["Color"], bsdf.inputs["Base Color"])
+    return m
+
+
+# ---- targa italiana disegnata a pixel (niente font esterni) ---------------------------------------------
+_FONT = {  # 5x7, righe dall'alto
+    "A": "01110100011000111111100011000110001", "B": "11110100011000111110100011000111110",
+    "C": "01110100011000010000100001000101110", "D": "11110100011000110001100011000111110",
+    "E": "11111100001000011110100001000011111", "F": "11111100001000011110100001000010000",
+    "G": "01110100011000010111100011000101111", "H": "10001100011000111111100011000110001",
+    "K": "10001100101010011000101001001010001", "L": "10000100001000010000100001000011111",
+    "M": "10001110111010110101100011000110001", "N": "10001110011010110011100011000110001",
+    "P": "11110100011000111110100001000010000", "R": "11110100011000111110101001001010001",
+    "S": "01111100001000001110000010000111110", "T": "11111001000010000100001000010000100",
+    "X": "10001100010101000100010101000110001", "Z": "11111000010001000100010001000011111",
+    "0": "01110100011001110101110011000101110", "1": "00100011000010000100001000010001110",
+    "2": "01110100010000100010001000100011111", "3": "11110000010000101110000010000111110",
+    "4": "00010001100101010010111110001000010", "5": "11111100001111000001000011000101110",
+    "6": "00110010001000011110100011000101110", "7": "11111000010001000100010000100001000",
+    "8": "01110100011000101110100011000101110", "9": "01110100011000101111000010001001100",
+}
+
+
+def targa_italiana(testo, w=128, h=32):
+    """Targa bianca con le bande blu ai lati e il testo nero (riga 0 = fondo, come vuole Blender)."""
+    a = np.ones((h, w, 4), dtype=np.float32)
+    a[..., :3] = (0.93, 0.93, 0.90)
+    banda = w // 11
+    a[:, :banda, :3] = (0.05, 0.18, 0.62)
+    a[:, w - banda:, :3] = (0.05, 0.18, 0.62)
+    a[:2, :, :3] = a[-2:, :, :3] = a[:, :2, :3] = a[:, -2:, :3] = 0.15
+    sc = max(1, (h - 8) // 7)
+    larg = len(testo) * 6 * sc
+    x0 = banda + (w - 2 * banda - larg) // 2
+    y0 = (h - 7 * sc) // 2
+    for i, ch in enumerate(testo):
+        g = _FONT.get(ch)
+        if g is None:
+            continue
+        for r in range(7):
+            for c in range(5):
+                if g[r * 5 + c] == "1":
+                    yy = h - 1 - (y0 + r * sc)
+                    xx = x0 + i * 6 * sc + c * sc
+                    a[yy - sc + 1: yy + 1, xx: xx + sc, :3] = 0.05
+    return a
+
+
+# ---- geometria -----------------------------------------------------------------------------------------
+def tris(o):
+    return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+
+def unisci(objs, nome):
+    objs = [o for o in objs if o is not None]
+    if not objs:
+        return None
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    if len(objs) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    o.name = nome
+    o.data.name = nome
+    return o
+
+
+def applica_trasformazioni():
+    """Toglie gerarchie e vuoti del glTF: restano mesh con le coordinate già applicate."""
+    for o in list(bpy.context.scene.objects):
+        if o.type == "MESH":
+            mw = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = mw
+    for o in list(bpy.context.scene.objects):
+        if o.type != "MESH":
+            bpy.data.objects.remove(o, do_unlink=True)
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.context.view_layer.objects.active = bpy.context.scene.objects[0]
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+
+
+def semplifica(o, budget):
+    """Decimate fino al budget di triangoli; poi spigoli vivi dove l'angolo supera 40°."""
+    t = tris(o)
+    if t <= budget:
+        return
+    mod = o.modifiers.new("dec", "DECIMATE")
+    mod.ratio = max(0.05, budget / t)
+    mod.use_collapse_triangulate = True
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    if o.data.has_custom_normals:
+        bpy.ops.mesh.customdata_custom_splitnormals_clear()
+    o.data.shade_smooth()
+    o.data.set_sharp_from_angle(angle=math.radians(40))
+
+
+def rimappa_targa(o):
+    """Ogni targa (isola staccata) prende tutta la texture: proiezione sul suo piano più largo."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    uv = bm.loops.layers.uv.verify()
+    bm.faces.ensure_lookup_table()
+    visti = set()
+    for f0 in bm.faces:
+        if f0.index in visti:
+            continue
+        isola, coda = [], [f0]
+        visti.add(f0.index)
+        while coda:
+            f = coda.pop()
+            isola.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g.index not in visti:
+                        visti.add(g.index)
+                        coda.append(g)
+        vs = {v for f in isola for v in f.verts}
+        xs = [v.co.x for v in vs]
+        ys = [v.co.y for v in vs]
+        zs = [v.co.z for v in vs]
+        lato = (max(xs) - min(xs)) >= (max(ys) - min(ys))      # targa larga in X (davanti/dietro) o in Y
+        a0, a1 = (min(xs), max(xs)) if lato else (min(ys), max(ys))
+        z0, z1 = min(zs), max(zs)
+        for f in isola:
+            fuori = f.normal.y if lato else f.normal.x
+            for l in f.loops:
+                c = l.vert.co
+                u = ((c.x if lato else c.y) - a0) / max(1e-6, a1 - a0)
+                if fuori > 0:          # guardata dall'altra parte: si legge dritta lo stesso
+                    u = 1 - u
+                l[uv].uv = (u, (c.z - z0) / max(1e-6, z1 - z0))
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+# ---- livrea: fondo, tetto e pellicola con righe e scritte --------------------------------------------------
+# Molti modelli usano lo stesso pezzo di texture per più parti (i due fianchi, kit e carrozzeria): disegnare le
+# scritte nella texture della carrozzeria le farebbe comparire doppie, storte o a specchio. Per questo:
+#   - fondo: tinta unita (materiale senza texture) o la texture del modello moltiplicata per "tinta";
+#   - tetto: le facce in alto, rivolte in su, passano al materiale bianco_auto (pezzo di lamiera vero, bordi netti);
+#   - righe e scritte: una "pellicola", copia dei triangoli della lamiera staccata di 3 mm, con UV sue e una texture
+#     che ripete la lamiera e ci stampa sopra i disegni di Tools/genera_livree.py (100 px = 1 m).
+def _carica(percorso):
+    """PNG -> array RGBA (riga 0 = fondo)."""
+    return pixel(bpy.data.images.load(percorso))
+
+
+def _campiona(arr, u, v):
+    h, w = arr.shape[:2]
+    return arr[min(h - 1, max(0, int(v * h))), min(w - 1, max(0, int(u * w)))]
+
+
+def tetto_bianco(finali, mat_vernice, alt, mat_tetto):
+    for o in finali:
+        me = o.data
+        idx = [i for i, m in enumerate(me.materials) if m is mat_vernice]
+        if not idx:
+            continue
+        me.materials.append(mat_tetto)
+        k = len(me.materials) - 1
+        for p in me.polygons:
+            if p.material_index in idx and p.normal.z > 0.80 and p.center.z > alt * 0.84:
+                p.material_index = k
+
+
+def pellicola(finali, mat_vernice, liv, y0, nome_mat, base=None, fondo=(0.8, 0.8, 0.8), W=1024, H=512):
+    """Pezzo 'Scritte' con fianco sinistro, fianco destro e cofano: ogni zona ha il suo riquadro nella texture,
+    larga perché le scritte sono lunghe (fianchi: tutta la larghezza, un quarto dell'altezza ciascuno)."""
+    zone = []                                   # (nome, disegno, riquadro UV u0,v0,u1,v1, prende(normale), a_metri(p))
+    if liv.get("fianco"):
+        sx = _carica(os.path.join(HERE, liv["fianco"]))
+        dx = _carica(os.path.join(HERE, liv["fianco"].replace("_fianco.png", "_fianco_dx.png")))
+        zone.append(("sx", sx, (0.0, 0.0, 1.0, 0.25), lambda n: n.x > 0.45,
+                     lambda p, a=sx: ((p.y - y0) * 100, p.z * 100)))
+        zone.append(("dx", dx, (0.0, 0.25, 1.0, 0.5), lambda n: n.x < -0.45,
+                     lambda p, a=dx: (a.shape[1] - (p.y - y0) * 100, p.z * 100)))
+    if liv.get("cofano"):
+        cf = _carica(os.path.join(HERE, liv["cofano"]))
+        zone.append(("cofano", cf, (0.0, 0.5, 1.0, 1.0), lambda n: n.z > 0.45,
+                     lambda p: ((p.x + 1.0) * 100, (p.y - y0) * 100)))
+    if not zone:
+        return None
+    # riquadro in pixel del disegno che ha qualcosa (con 6 cm di margine), per prendere solo i triangoli utili
+    for i, (nome, arr, uvr, prende, a_metri) in enumerate(zone):
+        ys_, xs_ = np.nonzero(arr[..., 3] > 0.02)
+        zone[i] = (nome, arr, uvr, prende, a_metri, (xs_.min() - 6, ys_.min() - 6, xs_.max() + 6, ys_.max() + 6))
+
+    bm = bmesh.new()
+    uv_new = bm.loops.layers.uv.new("UVMap")
+    lavoro = []
+    for o in finali:
+        me = o.data
+        idx = {i for i, m in enumerate(me.materials) if m is mat_vernice}
+        if not idx:
+            continue
+        me.calc_loop_triangles()
+        uvl = me.uv_layers.active.data if me.uv_layers else None
+        for lt in me.loop_triangles:
+            if lt.material_index not in idx:
+                continue
+            n = lt.normal
+            P = [o.matrix_world @ me.vertices[v].co for v in lt.vertices]
+            for nome, arr, uvr, prende, a_metri, box in zone:
+                if not prende(n):
+                    continue
+                D = [a_metri(p) for p in P]
+                if max(d[0] for d in D) < box[0] or min(d[0] for d in D) > box[2] or \
+                   max(d[1] for d in D) < box[1] or min(d[1] for d in D) > box[3]:
+                    continue
+                vs = [bm.verts.new(p + n * 0.003) for p in P]
+                f = bm.faces.new(vs)
+                nuove = []
+                for l, d in zip(f.loops, D):
+                    u = (min(box[2], max(box[0], d[0])) - box[0]) / (box[2] - box[0])
+                    v = (min(box[3], max(box[1], d[1])) - box[1]) / (box[3] - box[1])
+                    uv = (uvr[0] + u * (uvr[2] - uvr[0]), uvr[1] + v * (uvr[3] - uvr[1]))
+                    l[uv_new].uv = uv
+                    nuove.append(uv)
+                vecchie = [uvl[l].uv.copy() for l in lt.loops] if uvl is not None else None
+                lavoro.append((nuove, vecchie, D, arr))
+                break
+    if not lavoro:
+        bm.free()
+        return None
+    tex = np.ones((H, W, 4), dtype=np.float32)
+    tex[..., :3] = fondo
+    for nuove, vecchie, D, arr in lavoro:
+        xs = [u * W for u, v in nuove]
+        ys = [v * H for u, v in nuove]
+        d = (ys[1] - ys[2]) * (xs[0] - xs[2]) + (xs[2] - xs[1]) * (ys[0] - ys[2])
+        if abs(d) < 1e-9:
+            continue
+        for yy in range(int(max(0, min(ys) - 1)), int(min(H - 1, max(ys) + 1)) + 1):
+            for xx in range(int(max(0, min(xs) - 1)), int(min(W - 1, max(xs) + 1)) + 1):
+                cx, cy = xx + 0.5, yy + 0.5
+                b0 = ((ys[1] - ys[2]) * (cx - xs[2]) + (xs[2] - xs[1]) * (cy - ys[2])) / d
+                b1 = ((ys[2] - ys[0]) * (cx - xs[2]) + (xs[0] - xs[2]) * (cy - ys[2])) / d
+                b2 = 1 - b0 - b1
+                if min(b0, b1, b2) < -0.05:
+                    continue
+                if base is not None and vecchie is not None:
+                    uo = vecchie[0] * b0 + vecchie[1] * b1 + vecchie[2] * b2
+                    col = _campiona(base, uo.x, uo.y)[:3].copy()
+                else:
+                    col = np.array(fondo, dtype=np.float32)
+                x_ = int(D[0][0] * b0 + D[1][0] * b1 + D[2][0] * b2)
+                y_ = int(D[0][1] * b0 + D[1][1] * b1 + D[2][1] * b2)
+                if 0 <= x_ < arr.shape[1] and 0 <= y_ < arr.shape[0] and arr[y_, x_, 3] > 0.02:
+                    a_ = arr[y_, x_, 3]
+                    col = col * (1 - a_) + arr[y_, x_, :3] * a_
+                tex[yy, xx, :3] = col
+    me = bpy.data.meshes.new("Scritte")
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    me.materials.append(materiale(nome_mat + "_scritte", (1, 1, 1), salva_png("scritte_" + nome_mat, tex)))
+    ob = bpy.data.objects.new("Scritte", me)
+    bpy.context.scene.collection.objects.link(ob)
+    finali.append(ob)
+    return ob
+
+
+def applica_livrea(finali, vern, liv, y0, alt, nome_id):
+    base = None
+    tinta = np.array(liv.get("tinta", (1, 1, 1)), dtype=np.float32)
+    if liv.get("fondo") is not None:
+        nuovo = materiale(liv["materiale"], tuple(liv["fondo"]))
+        fondo = tuple(liv["fondo"])
+    else:
+        img = immagine_src(vern)
+        if img is not None:
+            base = pixel(img).copy()
+            base[..., :3] *= tinta
+            nuovo = materiale(liv["materiale"], (1, 1, 1), salva_png(f"livrea_{nome_id}", base))
+        else:
+            nuovo = materiale(liv["materiale"], tuple(tinta))
+        fondo = tuple(float(c) for c in tinta)
+    if liv.get("tetto") is not None:
+        tetto_bianco(finali, vern, alt, materiale("bianco_auto", tuple(liv["tetto"])))
+    pellicola(finali, vern, liv, y0, liv["materiale"], base=base, fondo=fondo)
+    for o in finali:
+        for slot in o.material_slots:
+            if slot.material is vern:
+                slot.material = nuovo
+
+
+def barra_blu(finali, y_centro, z_tetto):
+    """Lampeggiante dei carabinieri come quelli veri: base sottile con gli spigoli arrotondati e due calotte blu.
+    Le calotte sono pezzi a sé (LenteSx, LenteDx, figli di Mod_Lampeggiante): in inseguimento il gioco
+    (Core/WantedSystem.cs, CarabinieriLightbar) le fa lampeggiare una per volta."""
+    z = z_tetto - 0.005
+    centro = Vector((0, y_centro, z))
+
+    def oggetto(nome, bm, mat):
+        me = bpy.data.meshes.new(nome)
+        bm.to_mesh(me)
+        bm.free()
+        for p in me.polygons:
+            p.use_smooth = True
+        me.materials.append(mat)
+        ob = bpy.data.objects.new(nome, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * 1.02, v.co.y * 0.22, v.co.z * 0.05 + 0.025))
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.018, segments=2, affect="EDGES")
+    base = oggetto("Mod_Lampeggiante", bm, materiale("plastica", (0.07, 0.07, 0.08)))
+    base.location = centro
+    blu = materiale("luce_blu", COLORI["luce_blu"])
+    for nome, x in (("LenteSx", 0.25), ("LenteDx", -0.25)):      # sinistra = +X (il muso guarda -Y)
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=1.0)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.01], context="VERTS")
+        for v in bm.verts:
+            v.co = Vector((v.co.x * 0.23, v.co.y * 0.095, v.co.z * 0.075))
+        lente = oggetto(nome, bm, blu)
+        lente.location = Vector((x, 0, 0.045))
+        lente.parent = base
+    finali.append(base)
+
+
+# ---- un modello --------------------------------------------------------------------------------------
+def costruisci(voce):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    zpath = os.path.join(SORGENTI, voce["zip"])
+    cartella = tempfile.mkdtemp(prefix="sketchfab_")
+    with zipfile.ZipFile(zpath) as z:
+        z.extractall(cartella)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(cartella, "scene.gltf"))
+    applica_trasformazioni()
+
+    # orientamento: muso verso -Y; poi misura vera e ruote a terra
+    rot = {"+X": -math.pi / 2, "-X": math.pi / 2, "+Y": math.pi, "-Y": 0.0}[voce["muso"]]
+    objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    for o in objs:
+        o.data.transform(Matrix.Rotation(rot, 4, "Z"))
+    pts = np.array([v.co[:] for o in objs for v in o.data.vertices])
+    lo, hi = pts.min(axis=0), pts.max(axis=0)
+    k = voce["lunghezza"] / (hi[1] - lo[1])
+    centro = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]))
+    for o in objs:
+        o.data.transform(Matrix.Scale(k, 4) @ Matrix.Translation(-centro))
+        o.data.update()
+
+    # materiali del gioco al posto di quelli del modello
+    cache = {}
+    def mat_gioco(src, forzato):
+        nome, tiene = (forzato, False) if forzato else materiale_gioco(src.name if src else "")
+        img = immagine_src(src) if tiene else None
+        if nome == "vernice" and voce.get("vernice"):
+            img = bpy.data.images.load(os.path.join(cartella, voce["vernice"]))
+        if nome == "targa":
+            img = cache.get("_targa_img")
+            if img is None:
+                img = cache["_targa_img"] = salva_png(f"targa_{voce['id']}", targa_italiana(voce.get("targa", "LE" + voce["id"][-3:] + "GT")))
+        chiave = (nome, img.name if img else None)
+        if chiave not in cache:
+            ridotta = img if (img is None or nome == "targa") else immagine_ridotta(img, f"{voce['id']}_{nome}_{len(cache)}")
+            colore = (1, 1, 1) if ridotta is not None else COLORI.get(nome, colore_src(src) if src else (0.5, 0.5, 0.5))
+            nome_m = nome if not any(k[0] == nome for k in cache if isinstance(k, tuple)) else f"{nome}_{len(cache)}"
+            cache[chiave] = materiale(nome_m, colore, ridotta)
+        return cache[chiave]
+
+    gruppi, ruote = {}, {}
+    for o in objs:
+        m = RUOTA.search(o.name)
+        if m and "steering" not in o.name.lower() and "caliper" not in o.name.lower():
+            pezzo, forzato = "Ruota:" + m.group(1).upper(), None
+        else:
+            pezzo, forzato = regola(o.name)
+        if voce.get("togli") and re.search(voce["togli"], o.name, re.I):
+            pezzo = None
+        if pezzo is None:
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        for i, slot in enumerate(o.material_slots):
+            slot.material = mat_gioco(slot.material, forzato)
+        gruppi.setdefault(pezzo, []).append(o)
+
+    # ruote: chi è davanti (Y più basso) e a sinistra (X più alto, il muso guarda -Y)
+    chiavi_ruote = [k for k in gruppi if k.startswith("Ruota:")]
+    centri = {}
+    for kk in chiavi_ruote:
+        p = np.array([(o.matrix_world @ v.co)[:] for o in gruppi[kk] for v in o.data.vertices])
+        centri[kk] = (p.min(axis=0) + p.max(axis=0)) / 2
+    if len(centri) != 4:
+        raise RuntimeError(f"{voce['id']}: trovate {len(centri)} ruote invece di 4: {sorted(centri)}")
+    ordinate = sorted(centri, key=lambda kk: centri[kk][1])
+    davanti, dietro = ordinate[:2], ordinate[2:]
+    nomi = {}
+    for coppia, base in ((davanti, 0), (dietro, 2)):
+        sx, dx = sorted(coppia, key=lambda kk: -centri[kk][0])
+        nomi[sx], nomi[dx] = f"Ruota{base}", f"Ruota{base + 1}"
+
+    finali = []
+    for pezzo, lista in gruppi.items():
+        nome = nomi.get(pezzo, pezzo)
+        o = unisci(lista, nome)
+        finali.append(o)
+        semplifica(o, BUDGET.get("Ruota" if nome.startswith("Ruota") else nome, 10 ** 6))
+        if nome.startswith("Ruota"):
+            bpy.ops.object.select_all(action="DESELECT")
+            o.select_set(True)
+            bpy.context.view_layer.objects.active = o
+            bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
+        if nome == "Targhe":
+            rimappa_targa(o)
+
+    scocca = next(o for o in finali if o.name == "Scocca")
+    zs = [v.co.z for v in scocca.data.vertices]
+    alt = max(zs)
+    y0 = min(min((o.matrix_world @ Vector(c)).y for c in o.bound_box) for o in finali)
+    dim = (voce["lunghezza"], max(o.dimensions.x for o in finali), alt)
+    liv = voce.get("livrea")
+    if liv:
+        vern = next((m for o in finali for m in o.data.materials if m and m.name.startswith("vernice")), None)
+        if vern is not None:
+            applica_livrea(finali, vern, liv, y0, alt, voce["id"])
+    if voce.get("barra_blu"):
+        tetto = [v.co for v in scocca.data.vertices if v.co.z > alt - 0.06]
+        barra_blu(finali, sum(c.y for c in tetto) / len(tetto), alt)
+
+    totale = sum(tris(o) for o in finali)
+    print(f"[esterno] {voce['id']} {voce['nome']}: {len(finali)} pezzi, {totale} triangoli, "
+          f"{dim[0]:.2f} x {dim[1]:.2f} x {dim[2]:.2f} m")
+    return finali
+
+
+def esponente_colori(e):
+    """Colori piatti dei materiali elevati a 'e'. Unity (spazio Gamma) legge i numeri dell'FBX così come sono: nel file
+    vanno in sRGB, se no in gioco escono scuri (il blu dei carabinieri diventava nero)."""
+    for m in bpy.data.materials:
+        for n in (m.node_tree.nodes if m.use_nodes else []):
+            if n.type == "BSDF_PRINCIPLED" and not n.inputs["Base Color"].is_linked:
+                c = n.inputs["Base Color"].default_value
+                n.inputs["Base Color"].default_value = (*(x ** e for x in c[:3]), 1.0)
+
+
+def esporta(nome, objs):
+    esponente_colori(1 / 2.2)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+        for c in o.children_recursive:      # le lenti del lampeggiante
+            c.select_set(True)
+    os.makedirs(OUT, exist_ok=True)
+    bpy.ops.export_scene.fbx(
+        filepath=os.path.join(OUT, nome + ".fbx"),
+        use_selection=True,
+        apply_scale_options="FBX_SCALE_ALL",
+        add_leaf_bones=False,
+        bake_anim=False,
+        mesh_smooth_type="EDGE",
+        path_mode="COPY",
+        embed_textures=True,
+    )
+
+
+# ---- anteprima --------------------------------------------------------------------------------------
+def anteprima(ids, out):
+    """Tutti gli FBX in fila, sole e ombre (EEVEE), vista 3/4 dal davanti e dal dietro."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    passo = 5.6
+    n = 0
+    for mid in ids:
+        for rot in (math.radians(-35), math.radians(180 + 35)):   # davanti e dietro, di tre quarti
+            prima = set(bpy.data.objects)
+            bpy.ops.import_scene.fbx(filepath=os.path.join(OUT, mid + ".fbx"))
+            perno = bpy.data.objects.new(f"p{n}", None)
+            sc.collection.objects.link(perno)
+            for o in bpy.data.objects:
+                if o not in prima and o.parent is None and o is not perno:
+                    o.parent = perno
+            perno.location = (n * passo, 0, 0)
+            perno.rotation_euler = (0, 0, rot)
+            n += 1
+    esponente_colori(2.2)
+    bpy.ops.mesh.primitive_plane_add(size=400, location=((n - 1) * passo / 2, 0, 0))
+    terra = bpy.context.object
+    tm = bpy.data.materials.new("asfalto")
+    tm.diffuse_color = (0.35, 0.35, 0.36, 1)
+    tm.use_nodes = True
+    tm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.30, 0.30, 0.31, 1)
+    terra.data.materials.append(tm)
+    sole = bpy.data.lights.new("sole", "SUN")
+    sole.energy = 3.2
+    so = bpy.data.objects.new("sole", sole)
+    so.rotation_euler = (math.radians(50), 0, math.radians(30))
+    sc.collection.objects.link(so)
+    w = bpy.data.worlds.new("cielo")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs[0].default_value = (0.55, 0.62, 0.72, 1)
+    w.node_tree.nodes["Background"].inputs[1].default_value = 0.9
+    sc.world = w
+    cam = bpy.data.cameras.new("cam")
+    cam.type = "ORTHO"
+    cam.ortho_scale = n * passo
+    co = bpy.data.objects.new("cam", cam)
+    sc.collection.objects.link(co)
+    co.location = ((n - 1) * passo / 2, -20, 12.3)
+    co.rotation_euler = (math.radians(60), 0, 0)
+    sc.camera = co
+    sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
+    sc.render.resolution_x = 420 * n
+    sc.render.resolution_y = int(420 * 4.6 / passo)
+    sc.view_settings.view_transform = "Standard"
+    sc.render.filepath = out
+    bpy.ops.render.render(write_still=True)
+    print("[esterno] anteprima:", out)
+
+
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    voci = {v["id"]: v for v in CFG["modelli"]}
+    if args[:1] == ["anteprima"]:
+        anteprima(args[1:] or list(voci), os.environ.get("ANTEPRIMA") or os.path.join(ROOT, "Docs", "Salento", "veicoli_esterni.png"))
+    else:
+        for mid in args or voci:
+            objs = costruisci(voci[mid])
+            esporta(mid, objs)
