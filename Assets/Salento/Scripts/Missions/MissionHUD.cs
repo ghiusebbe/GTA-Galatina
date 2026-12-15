@@ -558,7 +558,7 @@ namespace Salento.Missions
         // ------------------------------------------------------------------ logo all'avvio
         // Schermata d'apertura alla GTA: una schermata di caricamento dipinta (o un fondo scuro) a tutto schermo, il logo "Salento Stories"
         // (Nano Banana, Tools/grafiche_ia) compare, resta e sfuma; poi il fondo si apre sul gioco.
-        Texture2D m_logo, m_fondoLogo, m_dipinto;
+        Texture2D m_logoAvvio, m_fondoLogo, m_dipinto;
         float m_logoDa = -1f;
         const float LogoEntra = 0.8f, LogoResta = 3.2f, LogoEsce = 0.8f, FondoEsce = 1.0f;
 
@@ -568,7 +568,7 @@ namespace Salento.Missions
             if (m_logoDa < 0f)
             {
                 m_logoDa = Time.unscaledTime;
-                m_logo = Resources.Load<Texture2D>("Salento/Hud/logo_salento_stories");
+                m_logoAvvio = Resources.Load<Texture2D>("Salento/Hud/logo_salento_stories");
                 // fondo: una delle schermate di caricamento dipinte (Hud/caricamento_1..3, prompt H22-H24), a caso;
                 // se non ce n'è nessuna, il marrone scuro
                 var dipinti = new System.Collections.Generic.List<Texture2D>();
@@ -580,7 +580,7 @@ namespace Salento.Missions
                 m_dipinto = dipinti.Count > 0 ? dipinti[UnityEngine.Random.Range(0, dipinti.Count)] : null;
                 m_fondoLogo = m_dipinto != null ? Velatura() : FondoScuro();
             }
-            if (m_logo == null) return false;
+            if (m_logoAvvio == null) return false;
             float t = Time.unscaledTime - m_logoDa;
             float fineLogo = LogoEntra + LogoResta + LogoEsce;
             if (t > fineLogo + FondoEsce) return false;
@@ -601,9 +601,9 @@ namespace Salento.Missions
 
             float al = t < LogoEntra ? t / LogoEntra : t < LogoEntra + LogoResta ? 1f : 1f - (t - LogoEntra - LogoResta) / LogoEsce;
             float sc = 0.96f + 0.04f * Mathf.Clamp01(t / fineLogo);               // si avvicina appena, piano
-            float w = Mathf.Min(W * 0.5f, H * 0.95f, 900f) * sc, h = w * m_logo.height / m_logo.width;
+            float w = Mathf.Min(W * 0.5f, H * 0.95f, 900f) * sc, h = w * m_logoAvvio.height / m_logoAvvio.width;
             GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(al));
-            GUI.DrawTexture(new Rect((W - w) * 0.5f, (H - h) * 0.5f, w, h), m_logo);
+            GUI.DrawTexture(new Rect((W - w) * 0.5f, (H - h) * 0.5f, w, h), m_logoAvvio);
             GUI.color = Color.white;
             return true;
         }
