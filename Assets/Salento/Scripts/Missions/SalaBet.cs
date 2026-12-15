@@ -104,6 +104,8 @@ namespace Salento.Missions
         Texture2D m_logoBet;   // Resources/Salento/Hud/logo_salentobet.png (Nano Banana, prompt H25); senza, una targa disegnata
         readonly List<(string testo, Color colore, float fino)> m_avvisi = new List<(string, Color, float)>();
         Vector2 m_scorri;
+        readonly Rect[] m_righe = new Rect[NumPartite];
+        readonly Rect[] m_righeSchedine = new Rect[32];
 
         void Awake() { Instance = this; }
         void OnDestroy() { if (Instance == this) Instance = null; }
@@ -592,8 +594,8 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ disegno
 
-        static readonly Color Notte = new Color32(10, 20, 54, 250), Blu = new Color32(20, 40, 104, 255), BluRiga = new Color32(16, 32, 84, 255),
-            Giallo = new Color32(244, 198, 32, 255), Verde = new Color32(70, 210, 100, 255), Rosso = new Color32(236, 70, 64, 255),
+        static readonly Color Notte = new Color32(24, 25, 30, 250), Blu = new Color32(36, 37, 44, 255), BluRiga = new Color32(30, 31, 37, 255),
+            Giallo = new Color32(215, 38, 46, 255), Verde = new Color32(70, 210, 100, 255), Rosso = new Color32(236, 70, 64, 255),
             Carta = new Color32(247, 245, 236, 255), Inchiostro = new Color32(28, 30, 42, 255), Grigio = new Color32(170, 180, 200, 255);
 
         static readonly Dictionary<int, Texture2D> s_tinte = new Dictionary<int, Texture2D>();
@@ -654,7 +656,7 @@ namespace Salento.Missions
             s.normal.background = Tinta(fondo); s.hover.background = Tinta(sopra); s.active.background = Tinta(Giallo);
             s.focused.background = Tinta(fondo);
             s.normal.textColor = s.hover.textColor = s.focused.textColor = testo;
-            s.active.textColor = Inchiostro;
+            s.active.textColor = Color.white;
             s.border = new RectOffset(0, 0, 0, 0);
             s.margin = new RectOffset(3, 3, 3, 3);
             return s;
@@ -665,19 +667,19 @@ namespace Salento.Missions
             if (m_logo != null) return;
             m_font = Resources.Load<Font>("Salento/Hud/PassionOne-Bold");
             m_logoBet = Resources.Load<Texture2D>("Salento/Hud/logo_salentobet");
-            m_logo = Etichetta(40, Giallo, false, TextAnchor.MiddleLeft, m_font);
+            m_logo = Etichetta(40, Color.white, false, TextAnchor.MiddleLeft, m_font);
             m_logoSub = Etichetta(18, Color.white, true);
             m_titolo = Etichetta(24, Color.white, false, TextAnchor.MiddleLeft, m_font);
             m_testo = Etichetta(16, Color.white);
             m_piccolo = Etichetta(13, Grigio);
             m_cifra = NuovaEtichetta(40, Color.white, false, TextAnchor.MiddleCenter, m_font);   // il suo colore cambia: stile suo
             m_centro = Etichetta(16, Color.white, true, TextAnchor.MiddleCenter);
-            m_quota = Pulsante(17, new Color32(34, 62, 140, 255), Color.white, new Color32(52, 88, 180, 255));
-            m_quotaSel = Pulsante(17, Giallo, Inchiostro, new Color32(255, 214, 70, 255));
-            m_tab = Pulsante(16, new Color32(26, 46, 112, 255), Grigio, new Color32(40, 66, 150, 255));
-            m_tabSel = Pulsante(16, Giallo, Inchiostro, Giallo);
-            m_bottone = Pulsante(15, new Color32(40, 60, 130, 255), Color.white, new Color32(56, 84, 170, 255));
-            m_gioca = Pulsante(30, Giallo, Inchiostro, new Color32(255, 216, 80, 255), m_font);
+            m_quota = Pulsante(17, new Color32(52, 54, 63, 255), Color.white, new Color32(74, 76, 88, 255));
+            m_quotaSel = Pulsante(17, Giallo, Color.white, new Color32(232, 62, 70, 255));
+            m_tab = Pulsante(16, new Color32(40, 41, 48, 255), Grigio, new Color32(62, 64, 74, 255));
+            m_tabSel = Pulsante(16, Giallo, Color.white, Giallo);
+            m_bottone = Pulsante(15, new Color32(52, 54, 63, 255), Color.white, new Color32(74, 76, 88, 255));
+            m_gioca = Pulsante(30, Giallo, Color.white, new Color32(232, 62, 70, 255), m_font);
             m_carta = Etichetta(15, Inchiostro);
             m_cartaForte = Etichetta(15, Inchiostro, true);
             m_cartaGrande = Etichetta(26, Inchiostro, false, TextAnchor.MiddleLeft, m_font);
@@ -715,16 +717,25 @@ namespace Salento.Missions
             var testa = new Rect(area.x + 3, area.y + 3, area.width - 6, 74);
             Pieno(testa, Blu);
             Pieno(new Rect(testa.x, testa.yMax, testa.width, 3), Giallo);
-            GUI.Label(new Rect(testa.x + 18, testa.y + 4, 230, 66), "SalentoBet", m_logo);
-            GUI.Label(new Rect(testa.x + 222, testa.y + 30, 140, 30), "VIRTUAL", m_logoSub);
+            if (m_logoBet != null)
+            {
+                float lw = 52f * m_logoBet.width / Mathf.Max(1f, m_logoBet.height);
+                GUI.DrawTexture(new Rect(testa.x + 16, testa.y + 11, lw, 52), m_logoBet, ScaleMode.ScaleToFit);
+                GUI.Label(new Rect(testa.x + 26 + lw, testa.y + 22, 120, 30), "<i>virtual</i>", m_logoSub);
+            }
+            else
+            {
+                GUI.Label(new Rect(testa.x + 18, testa.y + 4, 230, 66), "<i>salento<b>bet</b></i>", m_logo);
+                GUI.Label(new Rect(testa.x + 222, testa.y + 30, 140, 30), "<i>virtual</i>", m_logoSub);
+            }
             var mezzo = new Rect(testa.center.x - 190, testa.y + 6, 380, 62);
             Pieno(mezzo, Notte);
             if (fase == Fase.Scommesse)
             {
                 float m = TempoGioco - t;
                 GUI.Label(new Rect(mezzo.x + 14, mezzo.y + 6, 180, 24), $"GIORNATA {s_giornata}", m_logoSub);
-                GUI.Label(new Rect(mezzo.x + 14, mezzo.y + 32, 190, 24), "<color=#aab4c8>scommesse aperte</color>", m_testo);
-                m_cifra.normal.textColor = m < 10f && Mathf.Repeat(Time.unscaledTime, 1f) < 0.5f ? Rosso : Giallo;
+                GUI.Label(new Rect(mezzo.x + 14, mezzo.y + 32, 190, 24), "<color=#a9abb3>scommesse aperte</color>", m_testo);
+                m_cifra.normal.textColor = m < 10f && Mathf.Repeat(Time.unscaledTime, 1f) < 0.5f ? Rosso : Color.white;
                 GUI.Label(new Rect(mezzo.xMax - 160, mezzo.y, 150, 62), Orologio(m), m_cifra);
             }
             else
@@ -733,12 +744,12 @@ namespace Salento.Missions
                 bool viva = fase == Fase.Diretta;
                 if (viva && Mathf.Repeat(Time.unscaledTime, 1f) < 0.6f) Pieno(new Rect(mezzo.x + 16, mezzo.y + 25, 12, 12), Rosso);
                 GUI.Label(new Rect(mezzo.x + 36, mezzo.y + 6, 220, 24), viva ? "IN DIRETTA" : "RISULTATI", m_logoSub);
-                GUI.Label(new Rect(mezzo.x + 36, mezzo.y + 32, 230, 24), $"<color=#aab4c8>giornata {s_giornata} · scommesse chiuse</color>", m_testo);
+                GUI.Label(new Rect(mezzo.x + 36, mezzo.y + 32, 230, 24), $"<color=#a9abb3>giornata {s_giornata} · scommesse chiuse</color>", m_testo);
                 m_cifra.normal.textColor = Color.white;
                 GUI.Label(new Rect(mezzo.xMax - 160, mezzo.y, 150, 62), viva ? Mathf.Clamp(Mathf.FloorToInt(prog * 90f), 1, 90) + "'" : Orologio(Totale - t), m_cifra);
             }
             var save = MissionManager.Instance != null ? MissionManager.Instance.Save : null;
-            GUI.Label(new Rect(testa.xMax - 230, testa.y + 8, 212, 24), "<color=#aab4c8>CREDITO</color>", Etichetta(14, Color.white, true, TextAnchor.MiddleRight));
+            GUI.Label(new Rect(testa.xMax - 230, testa.y + 8, 212, 24), "<color=#a9abb3>CREDITO</color>", Etichetta(14, Color.white, true, TextAnchor.MiddleRight));
             GUI.Label(new Rect(testa.xMax - 230, testa.y + 30, 212, 40), $"<color=#46d264>€ {(save != null ? save.money : 0):N0}</color>", Etichetta(30, Color.white, false, TextAnchor.MiddleRight, m_font));
 
             PadMenu.Inizio("salabet_" + (int)m_scheda + "_" + (int)fase);
@@ -754,7 +765,7 @@ namespace Salento.Missions
             GUILayout.FlexibleSpace();
             if (fase == Fase.Diretta && PadMenu.Pulsante("<color=#ff6a5a>●</color> GUARDA LA DIRETTA", m_bottone, GUILayout.Width(220), GUILayout.Height(36)))
                 m_schermo = Schermo.Diretta;
-            if (PadMenu.Pulsante($"ESCI [{Comandi.Nome(KeyCode.Escape)}]", m_bottone, GUILayout.Width(110), GUILayout.Height(36)))
+            if (PadMenu.Pulsante($"ESCI [{Comandi.Nome(KeyCode.Escape)}]", m_bottone, GUILayout.Width(140), GUILayout.Height(36)))
                 m_schermo = Schermo.Chiuso;
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
@@ -794,7 +805,7 @@ namespace Salento.Missions
             GUILayout.BeginHorizontal();
             GUILayout.Label("CALCIO VIRTUALE  ·  CAMPIONATO DEL SALENTO", m_titolo, GUILayout.Height(30));
             GUILayout.FlexibleSpace();
-            GUILayout.Label(aperte ? "tocca una quota per metterla in schedina" : "<color=#ffcf40>scommesse chiuse: si riapre alla prossima giornata</color>", m_piccolo, GUILayout.Height(30));
+            GUILayout.Label(aperte ? "tocca una quota per metterla in schedina" : "<color=#ff8a80>scommesse chiuse: si riapre alla prossima giornata</color>", m_piccolo, GUILayout.Height(30));
             GUILayout.EndHorizontal();
 
             float qw = 74f, nome = larga - qw * 5f - 40f;
@@ -807,6 +818,9 @@ namespace Salento.Missions
             {
                 var p = s_partite[i];
                 var riga = GUILayoutUtility.GetRect(larga, 74f);
+                // nel passaggio di Layout GetRect non sa ancora dove sta la riga, e BeginArea si ricorderebbe quel posto
+                // sbagliato (le quote finivano tutte in cima): si usa quello del disegno prima
+                if (Event.current.type == EventType.Layout) riga = m_righe[i]; else m_righe[i] = riga;
                 Pieno(riga, i % 2 == 0 ? BluRiga : Blu);
                 if (Scelta(i) >= 0) Pieno(new Rect(riga.x, riga.y, 5, riga.height), Giallo);
                 GUI.Label(new Rect(riga.x + 14, riga.y + 8, 40, 20), $"#{i + 1}", m_piccolo);
@@ -836,7 +850,7 @@ namespace Salento.Missions
                 GUILayout.Space(4);
             }
             GUILayout.Space(6);
-            GUILayout.Label("<color=#aab4c8>1 vince la casa · X pareggio · 2 vince l'ospite · OVER 3 gol o più · GOL segnano tutte e due. Più partite = multipla: le quote si moltiplicano.</color>", m_piccolo);
+            GUILayout.Label("<color=#a9abb3>1 vince la casa · X pareggio · 2 vince l'ospite · OVER 3 gol o più · GOL segnano tutte e due. Più partite = multipla: le quote si moltiplicano.</color>", m_piccolo);
         }
 
         void Risultati()
@@ -886,7 +900,7 @@ namespace Salento.Missions
             GUILayout.BeginHorizontal();
             GUILayout.Label("LE MIE SCHEDINE", m_titolo, GUILayout.Height(32));
             GUILayout.FlexibleSpace();
-            GUILayout.Label(sportello ? "le vincenti si riscuotono qui" : "<color=#ffcf40>le vincenti si riscuotono alla cassa o al totem</color>", m_piccolo, GUILayout.Height(32));
+            GUILayout.Label(sportello ? "le vincenti si riscuotono qui" : "<color=#ff8a80>le vincenti si riscuotono alla cassa o al totem</color>", m_piccolo, GUILayout.Height(32));
             GUILayout.EndHorizontal();
             if (s_schedine.Count == 0) { GUILayout.Label("Non hai ancora giocato. Scegli le quote nel palinsesto!", m_testo); return; }
             float prog = Progresso(FaseOra(out float t) == Fase.Scommesse ? 0f : t);
@@ -895,6 +909,7 @@ namespace Salento.Missions
             {
                 var s = s_schedine[i];
                 var r = GUILayoutUtility.GetRect(10f, 58f, GUILayout.ExpandWidth(true));
+                if (i < m_righeSchedine.Length) { if (Event.current.type == EventType.Layout) r = m_righeSchedine[i]; else m_righeSchedine[i] = r; }   // vedi Palinsesto
                 Pieno(r, i % 2 == 0 ? BluRiga : Blu);
                 string stato; Color col;
                 switch (s.stato)
@@ -905,9 +920,9 @@ namespace Salento.Missions
                     default: stato = s.giornata == s_giornata && FaseOra(out _) == Fase.Scommesse ? "IN ATTESA" : "IN GIOCO"; col = Giallo; break;
                 }
                 Pieno(new Rect(r.x, r.y, 5, r.height), col);
-                GUI.Label(new Rect(r.x + 14, r.y + 4, 260, 24), $"<b>{s.codice}</b>  <color=#aab4c8>giornata {s.giornata}</color>", m_testo);
+                GUI.Label(new Rect(r.x + 14, r.y + 4, 260, 24), $"<b>{s.codice}</b>  <color=#a9abb3>giornata {s.giornata}</color>", m_testo);
                 string tipo = s.giocate.Count == 1 ? "singola" : $"multipla da {s.giocate.Count}";
-                GUI.Label(new Rect(r.x + 14, r.y + 28, 420, 24), $"<color=#aab4c8>{tipo} · € {s.importo} × {s.quota:0.00} = </color><b>€ {s.vincita:N0}</b>", m_testo);
+                GUI.Label(new Rect(r.x + 14, r.y + 28, 420, 24), $"<color=#a9abb3>{tipo} · € {s.importo} × {s.quota:0.00} = </color><b>€ {s.vincita:N0}</b>", m_testo);
                 GUI.Label(new Rect(r.xMax - 330, r.y, 130, r.height), $"<b>{stato}</b>", Etichetta(17, col, true, TextAnchor.MiddleCenter));
                 if (s.stato == 1 && sportello)
                 {
@@ -919,7 +934,7 @@ namespace Salento.Missions
                 {
                     int ok = 0;
                     foreach (var g in s.giocate) if (StatoGiocata(g, prog) > 0) ok++;
-                    GUI.Label(new Rect(r.xMax - 190, r.y, 180, r.height), $"<color=#aab4c8>{ok} su {s.giocate.Count} ok</color>", Etichetta(15, Color.white, false, TextAnchor.MiddleCenter));
+                    GUI.Label(new Rect(r.xMax - 190, r.y, 180, r.height), $"<color=#a9abb3>{ok} su {s.giocate.Count} ok</color>", Etichetta(15, Color.white, false, TextAnchor.MiddleCenter));
                 }
                 GUILayout.Space(3);
             }
@@ -934,8 +949,8 @@ namespace Salento.Missions
             var testa = new Rect(r.x, r.y, r.width, 44);
             Pieno(testa, Giallo);
             string tipo = m_bozza.Count <= 1 ? "SINGOLA" : $"MULTIPLA ×{m_bozza.Count}";
-            GUI.Label(new Rect(testa.x + 14, testa.y, 200, 44), "SCHEDINA", m_cartaGrande);
-            GUI.Label(new Rect(testa.xMax - 160, testa.y, 146, 44), tipo, Etichetta(15, Inchiostro, true, TextAnchor.MiddleRight));
+            GUI.Label(new Rect(testa.x + 14, testa.y, 200, 44), "<i>schedina</i>", Etichetta(26, Color.white, true));
+            GUI.Label(new Rect(testa.xMax - 160, testa.y, 146, 44), tipo, Etichetta(15, Color.white, true, TextAnchor.MiddleRight));
 
             GUILayout.BeginArea(new Rect(r.x + 12, testa.yMax + 8, r.width - 24, r.height - testa.height - 16));
             int togli = -1;
@@ -1326,7 +1341,7 @@ namespace Salento.Missions
                 if (mie > 0 ? !InSchedina(i) : i != s_evidenza) continue;
                 var p = s_partite[i];
                 var riga = new Rect(r.x, y, r.width, 26f);
-                Pieno(riga, new Color32(16, 32, 84, 235));
+                Pieno(riga, new Color32(30, 31, 37, 235));
                 GUI.Label(new Rect(riga.x + 12, riga.y, 200, riga.height), $"{Sigla(p.casa)} - {Sigla(p.ospite)}", Etichetta(15, Color.white, true));
                 GUI.Label(new Rect(riga.xMax - 80, riga.y, 70, riga.height), $"{Gol(p.tempiC, prog)} - {Gol(p.tempiO, prog)}", Etichetta(16, Color.white, true, TextAnchor.MiddleRight));
                 y += 26f;
@@ -1360,7 +1375,7 @@ namespace Salento.Missions
             Vector3 sp = cam.WorldToScreenPoint(meta.Value);
             var px = new Vector2(sp.x / k, 720f - sp.y / k);
             float salta = 6f * Mathf.Sin(Time.unscaledTime * 6f);
-            var etichetta = Etichetta(15, Inchiostro, true, TextAnchor.MiddleCenter);
+            var etichetta = Etichetta(15, Color.white, true, TextAnchor.MiddleCenter);
             float larga = 22f + testo.Length * 8.6f;
             const float bordo = 70f;
             bool davanti = sp.z > 0f && px.x > bordo && px.x < VW - bordo && px.y > bordo && px.y < 720f - bordo;
@@ -1400,7 +1415,7 @@ namespace Salento.Missions
             {
                 var a = m_avvisi[i];
                 var r = new Rect(VW * 0.5f - 300f, y, 600f, 38f);
-                Pieno(r, new Color(0.04f, 0.08f, 0.2f, 0.9f));
+                Pieno(r, new Color(0.09f, 0.1f, 0.12f, 0.92f));
                 Pieno(new Rect(r.x, r.y, 6, r.height), a.colore);
                 GUI.Label(new Rect(r.x + 16, r.y, r.width - 24, r.height), a.testo, Etichetta(17, Color.white, true, TextAnchor.MiddleCenter));
                 y -= 44f;
