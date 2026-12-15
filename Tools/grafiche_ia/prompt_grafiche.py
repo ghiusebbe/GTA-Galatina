@@ -11,6 +11,7 @@ Scrive:
 Uso: python3 Tools/grafiche_ia/prompt_grafiche.py
 """
 import json
+import re
 import os
 import sys
 
@@ -31,6 +32,8 @@ CODA_SCENA = ("Illustrazione dipinta in stile copertina di videogioco open world
               "i soggetti stanno ai lati e in basso. Nessun marchio reale, nessuna persona famosa. Niente scritte.")
 
 NO_VERO = " Non deve somigliare al logo vero della marca a cui si ispira."
+CROMO = (" Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi"
+         " e sul cromo.")
 
 # ------------------------------------------------------------------ A: veicoli
 # marca: (descrizione dello stemma). Fiet è già fatto (Tools/grafiche_ia/da_usare/logo_fiet.png).
@@ -44,7 +47,9 @@ MARCHE = [
     ("Lata", "Stemma rettangolare cromato con un orso stilizzato in rilievo e la scritta \"LATA\" in stampatello."),
     ("Mitsubushi", "Tre cerchi rossi in fila dentro un ovale cromato e la scritta \"MITSUBUSHI\" sotto."),
     ("Iveko", "Scritta \"IVEKO\" in lettere cromate grosse e squadrate su una targhetta verde scuro, stile camion anni '90."),
-    ("OM", "Targhetta tonda in alluminio con le lettere \"OM\" in rilievo e un piccolo gattino stilizzato, stile camion anni '60."),
+    ("OMM", "Targhetta tonda in alluminio con le lettere \"OMM\" in rilievo e un piccolo gattino stilizzato, stile camion anni '60."),
+    ("Citrona", "Stemma ovale color crema con una fetta di limone gialla stilizzata al centro e la scritta \"CITRONA\" blu scuro, da furgone anni '60."),
+    ("Ferrovie del Sud Estremo", "Logo tondo da fiancata di corriera: una rondine azzurra che vola sopra due binari e intorno la scritta \"FERROVIE DEL SUD ESTREMO\" (scritta intera, senza sigle)."),
     ("Piaggo", "Rombo azzurro smaltato con un'ape stilizzata in cromo e la scritta \"PIAGGO\"."),
     ("Lamborghina", "Triangolo rovesciato nero e oro con una capra rampante e la scritta \"LAMBORGHINA\", stemma da trattore."),
     ("Aprilla", "Adesivo da serbatoio di moto: una grande \"A\" rossa con due ali di rondine e la scritta \"APRILLA\"."),
@@ -69,16 +74,24 @@ def modelli():
     return out
 
 
+def slug(t):
+    return re.sub(r"[^a-z0-9]+", "_", t.lower().replace("ì", "i")).strip("_")
+
+
 def sezione_a():
     out = []
     for marca, desc in MARCHE:
-        out.append(dict(nome=f"Stemma {marca}", formato="1:1", misura="--logo 256",
-                        testo=f"Stemma da cofano di un veicolo italiano inventato, marca \"{marca}\": {desc}" + NO_VERO, coda=CODA_FOTO))
+        out.append(dict(nome=f"Stemma {marca}", formato="1:1", misura=f"--logo 256 → Resources/Salento/Loghi/{slug(marca)}.png",
+                        testo=f"Stemma di un veicolo italiano inventato, marca \"{marca}\": {desc}" + NO_VERO + CROMO,
+                        coda=CODA_FOTO))
     for marca, modello in modelli():
-        out.append(dict(nome=f"Scritta {marca} {modello}", formato="21:9", misura="--logo 512",
-                        testo=f"Scritta cromata del modello sul portellone posteriore di un'auto italiana anni '80-'90: "
-                              f"la parola \"{modello}\" in lettere singole di plastica cromata, carattere tipico di quegli "
-                              f"anni, un po' opaca e graffiata.", coda=CODA_FOTO))
+        out.append(dict(nome=f"Scritta {marca} {modello}", formato="21:9",
+                        misura=f"--logo 512 → Resources/Salento/Loghi/scritte/{slug(modello)}.png",
+                        testo=f"Scritta cromata del modello che si attacca sul portellone posteriore di un'auto italiana anni "
+                              f"'80-'90: la parola \"{modello}\" in lettere singole di plastica cromata, carattere tipico di "
+                              f"quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza "
+                              f"portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile." + CROMO,
+                        coda=CODA_FOTO))
     return out
 
 
