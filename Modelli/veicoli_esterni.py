@@ -50,11 +50,12 @@ REGOLE = [
     (r"windshield", "Vetro_Parabrezza", "vetro_auto"),
     (r"glass_rear|trunkdoor_glass", "Vetro_Lunotto", "vetro_auto"),
     (r"glass_driver", "Vetro_Lato0", "vetro_auto"),
-    (r"glass_passa?enger", "Vetro_Lato1", "vetro_auto"),
+    (r"glass_pass", "Vetro_Lato1", "vetro_auto"),
     (r"headlights?_glass", "FariAnt", "fanale_vetro"),
     (r"taillights?_glass|glass_stoplights", "FariPost", "fanale_rosso_vetro"),
     (r"glass_reverse|reverse", "FariPost", "retromarcia"),
     (r"brakelights?", "FariPost", "fanale_rosso"),
+    (r"taillights?|rearlights?", "FariPost", None),           # fanalini dietro con la texture della serie
     (r"headlights?|blinkers?|lih?gh?ts", "FariAnt", None),
     (r"glass", "Vetro_Lato2", "vetro_auto"),
     (r"bumper_?front", "ParaurtiAnt", None),
@@ -65,12 +66,12 @@ REGOLE = [
     (r"numberplate", "Targhe", "targa"),
     (r"bottom|suspension|trim|engine|trunk_tray|void|hood_inner", "DettagliScocca", None),
 ]
-RUOTA = re.compile(r"(?:wheel|whell)(?:stock|sport)?_?(fl|fr|rl|rr|\d+)", re.I)
+RUOTA = re.compile(r"(?:wheel|whell)(?:stock|sport|custom|hubcaps)?_?(fl|fr|rl|rr|\d+)", re.I)
 
 # ---- 2. che materiale del gioco diventa ogni materiale del modello ---------------------------------------
 # (espressione sul nome del materiale, materiale del gioco, tiene la texture?)
 MATERIALI = [
-    (r"bodymat|^body$|^body_", "vernice", True),
+    (r"bodymat|(^|_)body($|_)", "vernice", True),
     (r"interior", "interni", True),
     (r"bottom|material_361|void|genmasktrim", "plastica_sotto", True),
     (r"tire|tyre", "gomma", True),
@@ -519,7 +520,259 @@ def pellicola(finali, mat_vernice, liv, y0, nome_mat, base=None, fondo=(0.8, 0.8
     return ob
 
 
+def pulisci_scritte(arr, tieni):
+    """Toglie la livrea dipinta nella texture del modello (bande colorate, scritte bianche): quei pixel
+    prendono il grigio della lamiera, poi riportato a bianco. 'tieni' = rettangoli [u0, v0, u1, v1]
+    (0..1, v dal basso) da non toccare, per esempio i dettagli di porte e interni."""
+    rgb = arr[..., :3]
+    sat = rgb.max(-1) - rgb.min(-1)
+    lum = rgb.mean(-1)
+    grigio = np.median(rgb[(sat < 0.05) & (lum > 0.6)], axis=0)
+    via = (sat > 0.10) | (lum > grigio.mean() + 0.03)
+    nucleo = via.copy()
+    for dy in (-1, 0, 1):                                  # anche il bordo sfumato delle scritte
+        for dx in (-1, 0, 1):
+            via |= np.roll(np.roll(nucleo, dy, 0), dx, 1)
+    h, w = via.shape
+    for u0, v0, u1, v1 in (tieni if isinstance(tieni, list) else []):
+        via[int(v0 * h):int(v1 * h), int(u0 * w):int(u1 * w)] = False
+    out = arr.copy()
+    out[via, :3] = grigio
+    out[..., :3] = np.clip(out[..., :3] / grigio.max(), 0, 1)   # la lamiera torna bianca: il colore lo dà la tinta
+    return out
+
+
+def dipinto(finali, vern, liv, nome_id):
+    """Livrea dipinta sopra le viste piatte del modello (fianco sinistro, destro, dall'alto: Nano Banana, poi
+    ritagliate e rimesse a misura): ogni faccia di carrozzeria prende i colori dalla vista verso cui guarda,
+    proiettata dritta; le facce che guardano avanti o indietro prendono il colore pieno 'retro'.
+    Le viste stanno affiancate in una texture sola."""
+    base = os.path.join(HERE, liv["dipinto"])
+    viste = json.load(open(base + "_viste.json"))
+    img = {v: _carica(f"{base}_{v}.png") for v in ("sinistra", "destra", "sopra")}
+    hs, ws = img["sinistra"].shape[:2]
+    ht, wt = img["sopra"].shape[:2]
+    W, H = ws + wt + 16, max(2 * hs, ht)       # + una striscia del colore pieno, per muso e coda
+    atlante = np.zeros((H, W, 4), dtype=np.float32)
+    atlante[..., 3] = 1
+    atlante[:, ws + wt:, :3] = liv.get("retro", (0.8, 0.8, 0.8))
+    # _carica dà le righe dal fondo (come Blender): sinistra in basso, destra sopra, vista dall'alto a destra
+    posto = {"sinistra": (0, 0), "destra": (0, hs), "sopra": (ws, 0)}
+    for v, (x0, y0) in posto.items():
+        a = img[v]
+        atlante[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = a
+    passo = max(1, int(math.ceil(max(W, H) / 1024)))
+    tex = salva_png(f"dipinto_{nome_id}", atlante[::passo, ::passo].copy())
+    mat = materiale(liv["materiale"], (1, 1, 1), tex)
+
+    def uv(v, p):
+        vi = viste[v]
+        k = vi["px_m"]
+        if v == "sinistra":        # muso a sinistra: x cresce con Y
+            x = (p.y - (vi["centro"][0] - vi["larg"] / 2)) * k
+            y = (p.z - (vi["centro"][1] - vi["alt"] / 2)) * k
+        elif v == "destra":        # muso a destra: x cresce con -Y
+            x = ((vi["centro"][0] + vi["larg"] / 2) - p.y) * k
+            y = (p.z - (vi["centro"][1] - vi["alt"] / 2)) * k
+        else:                      # dall'alto, muso in basso: x cresce con X, y (dal fondo) cresce con Y
+            x = (p.x - (vi["centro"][0] - vi["larg"] / 2)) * k
+            y = (p.y - (vi["centro"][1] - vi["alt"] / 2)) * k
+        x0, y0 = posto[v]
+        hh, ww = img[v].shape[:2]
+        x = min(max(x, 0.5), ww - 0.5)
+        y = min(max(y, 0.5), hh - 0.5)
+        return ((x0 + x) / W, (y0 + y) / H)
+
+    for o in finali:
+        if o.type != "MESH" or vern.name not in [m.name for m in o.data.materials if m]:
+            continue
+        me = o.data
+        if not me.uv_layers:
+            me.uv_layers.new(name="UVMap")
+        uvl = me.uv_layers.active.data
+        idx = [i for i, m in enumerate(me.materials) if m is vern]
+        for poly in me.polygons:
+            if poly.material_index not in idx:
+                continue
+            n = o.matrix_world.to_3x3() @ poly.normal
+            if abs(n.y) > 0.7:                 # facce davanti e dietro: dalle viste uscirebbero a strisce
+                for li in poly.loop_indices:
+                    uvl[li].uv = ((W - 8) / W, 0.5)
+                continue
+            v = "sopra" if n.z > max(abs(n.x), 0.35) else ("sinistra" if n.x >= 0 else "destra")
+            for li in poly.loop_indices:
+                p = o.matrix_world @ me.vertices[me.loops[li].vertex_index].co
+                uvl[li].uv = uv(v, p)
+        for i in idx:
+            me.materials[i] = mat
+
+
+def taglia_dritto(bm, y_av, y_di, z_giu, z_su=None):
+    """Taglia la mesh lungo i bordi dello sportello (due piani verticali e uno orizzontale), così le facce prese
+    per centro hanno i bordi dritti e non a dente di sega."""
+    piani = [((0, y_av, 0), (0, 1, 0)), ((0, y_di, 0), (0, 1, 0)), ((0, 0, z_giu), (0, 0, 1))]
+    if z_su is not None:
+        piani.append(((0, 0, z_su), (0, 0, 1)))
+    for co, no in piani:
+        geom = list(bm.verts) + list(bm.edges) + list(bm.faces)
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, dist=0.0005)
+
+
+def sportelli(finali, voce):
+    """Ritaglia gli sportelli davanti (Porta0 sinistra = guidatore, Porta1 destra) dalla carrozzeria.
+    Nei modelli della serie gli sportelli sono attaccati alla scocca, ma il vetro dello sportello è un pezzo a sé
+    (Vetro_Lato0/1): da lì si ricava la sagoma. Davanti: lo spigolo basso del vetro; dietro: la fine del vetro;
+    sotto: poco sotto il centro delle ruote; sopra: la cornice del finestrino. Le facce di fianco in quel
+    riquadro diventano lo sportello, con una pannellatura interna scura spessa 4 cm e il perno sulla cerniera
+    davanti; il vetro diventa figlio dello sportello e si apre con lui. 'sportelli': {"avanti": m, "dietro": m}
+    sposta i tagli se servono ritocchi."""
+    scocca = next(o for o in finali if o.name == "Scocca")
+    ruota = next(o for o in finali if o.name == "Ruota0")
+    r = ruota.dimensions.z / 2
+    ritocchi = voce.get("sportelli") if isinstance(voce.get("sportelli"), dict) else {}
+    interno = materiale("interni_porta", (0.10, 0.10, 0.11))
+    for vetro in [o for o in finali if o.name in ("Vetro_Lato0", "Vetro_Lato1")]:
+        P = np.array([(vetro.matrix_world @ v.co)[:] for v in vetro.data.vertices])
+        lato = 1 if P[:, 0].mean() > 0 else -1               # +X = sinistra (il muso guarda -Y)
+        zb = P[:, 2].min()
+        y_av = P[P[:, 2] < zb + 0.06][:, 1].min() + ritocchi.get("avanti", 0.0)
+        y_di = P[:, 1].max() + 0.02 + ritocchi.get("dietro", 0.0)
+        z_su = P[:, 2].max() + 0.035
+        z_giu = r * 0.85
+        a_v, b_v = np.polyfit(P[:, 2], np.abs(P[:, 0]), 1)   # il vetro pende verso l'interno: |x| = a*z + b
+        x_vetro = lambda z: a_v * z + b_v
+        me = scocca.data
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        taglia_dritto(bm, y_av, y_di, z_giu, z_su)
+        prese = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            n = f.normal
+            if not (y_av < c.y < y_di and z_giu < c.z < z_su) or c.x * lato <= 0:
+                continue
+            if c.z < zb:                                       # pannello: facce che guardano di fianco
+                if n.x * lato > 0.25:
+                    prese.append(f)
+            elif abs(c.x) > x_vetro(c.z) - 0.03 and n.z < 0.9:  # cornice del finestrino, fuori dal vetro
+                prese.append(f)
+        if not prese:
+            bm.free()
+            continue
+        nb = bmesh.new()
+        mappa = {}
+        uvs, uvd = bm.loops.layers.uv.active, None
+        if uvs is not None:
+            uvd = nb.loops.layers.uv.new("UVMap")
+        for f in prese:
+            vs = []
+            for v in f.verts:
+                if v not in mappa:
+                    mappa[v] = nb.verts.new(v.co)
+                vs.append(mappa[v])
+            try:
+                g = nb.faces.new(vs)
+            except ValueError:
+                continue
+            g.material_index = f.material_index
+            g.smooth = f.smooth
+            if uvd is not None:
+                for la, lb in zip(f.loops, g.loops):
+                    lb[uvd].uv = la[uvs].uv
+        bmesh.ops.delete(bm, geom=prese, context="FACES")
+        bm.to_mesh(me)
+        bm.free()
+        # pannellatura interna: le stesse facce, girate e spostate verso l'interno
+        n_mat = len(me.materials)
+        dentro = [nb.faces.new([nb.verts.new(v.co - Vector((lato * 0.04, 0, 0))) for v in reversed(f.verts)])
+                  for f in list(nb.faces)]
+        for f in dentro:
+            f.material_index = n_mat
+        # il pannello della portiera dentro l'abitacolo (sta nel pezzo Interni) resterebbe lì a porta aperta
+        interni = next((o for o in finali if o.name == "Interni"), None)
+        if interni is not None:
+            bi = bmesh.new()
+            bi.from_mesh(interni.data)
+            taglia_dritto(bi, y_av, y_di, z_giu)
+            via = []
+            for f in bi.faces:
+                c = f.calc_center_median()
+                if y_av < c.y < y_di and z_giu < c.z < zb + 0.05 and c.x * lato > x_vetro(zb) - 0.12 \
+                        and f.calc_area() < 0.05:
+                    via.append(f)
+            if via:                     # via dall'abitacolo: lo copre la pannellatura scura dello sportello
+                bmesh.ops.delete(bi, geom=via, context="FACES")
+                bi.to_mesh(interni.data)
+            bi.free()
+        nome = "Porta0" if lato > 0 else "Porta1"
+        pm = bpy.data.meshes.new(nome)
+        nb.to_mesh(pm)
+        nb.free()
+        for m in me.materials:
+            pm.materials.append(m)
+        pm.materials.append(interno)
+        porta = bpy.data.objects.new(nome, pm)
+        bpy.context.scene.collection.objects.link(porta)
+        xs = [v.co.x for v in pm.vertices]
+        cerniera = Vector((max(xs) if lato > 0 else min(xs), y_av + 0.01, (z_giu + zb) / 2))
+        pm.transform(Matrix.Translation(-cerniera))
+        porta.location = cerniera
+        bpy.context.view_layer.update()                       # la livrea dipinta legge matrix_world
+        vetro.data.transform(vetro.matrix_world)              # il vetro nello spazio dello sportello, perno compreso
+        vetro.data.transform(Matrix.Translation(-cerniera))
+        vetro.matrix_world = Matrix()
+        vetro.parent = porta
+        vetro.matrix_parent_inverse = Matrix()
+        vetro.location = (0, 0, 0)
+        finali.append(porta)
+        print(f"[esterno] {nome}: {len(prese)} facce, da {y_av:.2f} a {y_di:.2f} m, alto {z_giu:.2f}-{z_su:.2f}")
+
+
+def fessure(objs, larga=0.007):
+    """Linea scura (fessura) lungo il bordo esterno di ogni sportello: segue lo sportello quando si apre."""
+    mat = materiale("plastica_fessura", (0.035, 0.035, 0.04))
+    for o in [o for o in objs if o.name.startswith("Porta")]:
+        me = o.data
+        lato = 1.0 if o.location.x > 0 else -1.0
+        nomi = [m.name.split(".")[0] if m else "" for m in me.materials]
+        pelle = [p for p in me.polygons if nomi[p.material_index] == "vernice" and p.normal.x * lato > 0.6]
+        if not pelle:
+            continue
+        conta = {}
+        for p in pelle:
+            for e in p.edge_keys:
+                conta.setdefault(e, []).append(p)
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.verts.ensure_lookup_table()
+        if mat.name not in [m.name for m in me.materials]:
+            me.materials.append(mat)
+        mi = [m.name for m in me.materials].index(mat.name)
+        for (a, b), ps in conta.items():
+            if len(ps) != 1:
+                continue
+            p = ps[0]
+            va, vb = me.vertices[a].co, me.vertices[b].co
+            n = p.normal
+            dentro = n.cross(vb - va)        # perpendicolare al bordo, sul piano della faccia
+            if dentro.length < 1e-6:
+                continue
+            if dentro.dot(p.center - (va + vb) / 2) < 0:
+                dentro = -dentro
+            dentro = dentro.normalized() * larga
+            su = n * 0.0025
+            q = [bm.verts.new(v) for v in (va + su, vb + su, vb + su + dentro, va + su + dentro)]
+            f = bm.faces.new(q)
+            f.material_index = mi
+            if f.normal.dot(n) < 0:
+                f.normal_flip()
+        bm.to_mesh(me)
+        bm.free()
+
+
 def applica_livrea(finali, vern, liv, y0, alt, nome_id):
+    if liv.get("dipinto"):
+        return dipinto(finali, vern, liv, nome_id)
     base = None
     tinta = np.array(liv.get("tinta", (1, 1, 1)), dtype=np.float32)
     if liv.get("fondo") is not None:
@@ -529,7 +782,9 @@ def applica_livrea(finali, vern, liv, y0, alt, nome_id):
         img = immagine_src(vern)
         if img is not None:
             base = pixel(img).copy()
-            base[..., :3] *= tinta
+            if liv.get("pulisci"):
+                base = pulisci_scritte(base, liv["pulisci"])
+            base[..., :3] = np.clip(base[..., :3] * tinta, 0, 1)
             nuovo = materiale(liv["materiale"], (1, 1, 1), salva_png(f"livrea_{nome_id}", base))
         else:
             nuovo = materiale(liv["materiale"], tuple(tinta))
@@ -541,6 +796,72 @@ def applica_livrea(finali, vern, liv, y0, alt, nome_id):
         for slot in o.material_slots:
             if slot.material is vern:
                 slot.material = nuovo
+
+
+def barra_scaricata(finali, y_centro, z_tetto, larghezza):
+    """Lampeggiante moderno basso (modello CC-BY di Soldier73s, zip in veicoli_esterni/lampeggiante_lowpoly.zip):
+    base scura, vetro chiaro al centro, le due estremità diventano calotte blu (LenteSx, LenteDx) che il gioco
+    fa lampeggiare. Lungo il 62% della larghezza dell'auto."""
+    cartella = tempfile.mkdtemp(prefix="lampeggiante_")
+    with zipfile.ZipFile(os.path.join(SORGENTI, "lampeggiante_lowpoly.zip")) as z:
+        z.extractall(cartella)
+    prima = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(cartella, "scene.gltf"))
+    nuovi = [o for o in bpy.data.objects if o not in prima]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in nuovi:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = next(o for o in nuovi if o.type == "MESH")
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    mesh = [o for o in nuovi if o.type == "MESH"]
+    for o in nuovi:
+        if o.type != "MESH":
+            bpy.data.objects.remove(o, do_unlink=True)
+    pts = np.array([(o.matrix_world @ v.co)[:] for o in mesh for v in o.data.vertices])
+    lo, hi = pts.min(axis=0), pts.max(axis=0)
+    k = larghezza * 0.62 / (hi[0] - lo[0])
+    m = Matrix.Translation((0, y_centro, z_tetto - 0.005)) @ Matrix.Scale(k, 4) @ \
+        Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))
+    for o in mesh:
+        o.data.transform(m)
+        o.matrix_world = Matrix()
+    mat_base = materiale("plastica", (0.07, 0.07, 0.08))
+    mat_vetro = materiale("cromo_lampeggiante", (0.82, 0.84, 0.86))
+    blu = materiale("luce_blu", COLORI["luce_blu"])
+    mezzo = (hi[0] - lo[0]) / 2 * k * 0.52          # oltre questa distanza dal centro: calotta blu
+    lenti = {"LenteSx": [], "LenteDx": []}
+    base_pezzi = []
+    for o in mesh:
+        nome_src = o.data.materials[0].name if o.data.materials else ""
+        if re.search(r"mdst", nome_src):                      # luci interne: non servono
+            bpy.data.objects.remove(o, do_unlink=True)
+            continue
+        if re.search(r"preto", nome_src):                     # base nera e piedini
+            o.data.materials.clear(); o.data.materials.append(mat_base)
+            base_pezzi.append(o)
+            continue
+        # vetri: le facce alle estremità vanno nelle due calotte, il resto è il vetro chiaro del centro
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        for lato, segno in (("LenteSx", 1), ("LenteDx", -1)):
+            bm2 = bm.copy()
+            via = [f for f in bm2.faces if not (f.calc_center_median().x * segno > mezzo)]
+            bmesh.ops.delete(bm2, geom=via, context="FACES")
+            if bm2.faces:
+                me = bpy.data.meshes.new(lato); bm2.to_mesh(me)
+                me.materials.append(blu)
+                ob = bpy.data.objects.new(lato, me); bpy.context.scene.collection.objects.link(ob)
+                lenti[lato].append(ob)
+            bm2.free()
+        via = [f for f in bm.faces if abs(f.calc_center_median().x) > mezzo]
+        bmesh.ops.delete(bm, geom=via, context="FACES")
+        bm.to_mesh(o.data); bm.free()
+        o.data.materials.clear(); o.data.materials.append(mat_vetro)
+        base_pezzi.append(o)
+    base = unisci(base_pezzi, "Mod_Lampeggiante")
+    for lato, pezzi in lenti.items():
+        lente = unisci(pezzi, lato)
+        lente.parent = base
+    finali.append(base)
 
 
 def barra_blu(finali, y_centro, z_tetto):
@@ -581,7 +902,111 @@ def barra_blu(finali, y_centro, z_tetto):
     finali.append(base)
 
 
+def insegna_taxi(finali, y_centro, z_tetto, disegno):
+    """Insegna TAXI sul tetto: scatoletta 0,50 x 0,13 m alta 0,13, con la scritta davanti e dietro
+    (dritta da tutte e due le parti) e il resto giallo chiaro. Pezzo Mod_Insegna (materiale fanale_taxi)."""
+    img = bpy.data.images.load(os.path.join(HERE, disegno))
+    mat = materiale("fanale_taxi", (1, 1, 1), img)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * 0.50, v.co.y * (0.13 if v.co.z < 0 else 0.09), (v.co.z + 0.5) * 0.13))
+    uv = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        n = f.normal
+        for l in f.loops:
+            x, z = l.vert.co.x, l.vert.co.z
+            if abs(n.y) > 0.5:                     # davanti (-Y) e dietro (+Y): la scritta, dritta per chi guarda
+                u = (x / 0.50 + 0.5) if n.y < 0 else (0.5 - x / 0.50)
+                l[uv].uv = (u, z / 0.13)
+            else:                                   # fianchi e sopra: un angolo giallo senza scritta
+                l[uv].uv = (0.02, 0.05)
+    me = bpy.data.meshes.new("Mod_Insegna")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    ob = bpy.data.objects.new("Mod_Insegna", me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.location = Vector((0, y_centro, z_tetto - 0.01))
+    finali.append(ob)
+
+
 # ---- un modello --------------------------------------------------------------------------------------
+def muso_dai_nomi(objs):
+    """Se il JSON non dice dov'è il muso: lo dicono le ruote chiamate FL/FR (davanti) e RL/RR (dietro)."""
+    d, r = [], []
+    for o in objs:
+        m = RUOTA.search(o.name)
+        if m and m.group(1).upper() in ("FL", "FR", "RL", "RR"):
+            c = sum((o.matrix_world @ v.co for v in o.data.vertices), Vector()) / max(1, len(o.data.vertices))
+            (d if m.group(1).upper()[0] == "F" else r).append(c)
+    if not d or not r:
+        raise RuntimeError("non so dov'è il muso: scrivi \"muso\" nel JSON")
+    v = sum(d, Vector()) / len(d) - sum(r, Vector()) / len(r)
+    if abs(v.x) > abs(v.y):
+        return "+X" if v.x > 0 else "-X"
+    return "+Y" if v.y > 0 else "-Y"
+
+
+def ruote_da_isole(objs):
+    """Moto e scooter: le ruote sono pezzi staccati dentro un'unica mesh. Divido le isole, trovo le due
+    gomme che toccano terra (le più grandi in basso, una davanti e una dietro) e segno con "ruota_moto"
+    tutte le isole che stanno dentro la loro sfera (gomma, cerchio, mozzo)."""
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.separate(type="LOOSE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    isole = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    info = []
+    for o in isole:
+        p = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices])
+        lo, hi = p.min(axis=0), p.max(axis=0)
+        info.append((o, lo, hi, (lo + hi) / 2))
+    zmin = min(i[1][2] for i in info)
+    # gomma: tocca terra ed è alta come larga in Y (un disco visto di lato)
+    gomme = [i for i in info if i[1][2] < zmin + 0.04 and (i[2][2] - i[1][2]) > 0.25
+             and abs((i[2][2] - i[1][2]) - (i[2][1] - i[1][1])) < 0.08]
+    gomme.sort(key=lambda i: -(i[2][2] - i[1][2]))
+    scelte = []
+    for g in gomme:
+        if all(abs(g[3][1] - s[3][1]) > 0.5 for s in scelte):
+            scelte.append(g)
+        if len(scelte) == 2:
+            break
+    if len(scelte) != 2:
+        raise RuntimeError(f"scooter: trovate {len(scelte)} gomme a terra invece di 2")
+    # il gioco tiene le ruote delle moto sull'asse (Car.cs): raddrizzo il modello sulla linea fra le due gomme
+    a, b = sorted((g[3] for g in scelte), key=lambda c: c[1])
+    ang = math.atan2(b[0] - a[0], b[1] - a[1])
+    m = Matrix.Translation((-(a[0] + b[0]) / 2, 0, 0)) @ Matrix.Rotation(ang, 4, "Z")
+    for o in isole:
+        o.data.transform(m)
+        o.data.update()
+    info = []
+    for o in isole:
+        p = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices])
+        lo, hi = p.min(axis=0), p.max(axis=0)
+        info.append((o, lo, hi, (lo + hi) / 2))
+    scelte = [next(i for i in info if i[0] is g[0]) for g in scelte]
+    for k, g in enumerate(sorted(scelte, key=lambda g: g[3][1])):   # muso già verso -Y: davanti = Y più basso
+        r = (g[2][2] - g[1][2]) / 2 * 1.05
+        for o, lo, hi, c in info:
+            if np.all(lo >= g[3] - r) and np.all(hi <= g[3] + r):
+                o["ruota_moto"] = "F" if k == 0 else "R"
+                o["centro_ruota"] = [float(x) for x in g[3]]      # il perno è il centro della gomma
+    # il cavalletto abbassato (pezzi bassi che toccano terra, non ruote): in moto si guida col cavalletto su
+    for o, lo, hi, c in info:
+        if "ruota_moto" not in o and lo[2] < zmin + 0.012 and hi[2] < 0.35:
+            print("[esterno] tolgo il cavalletto:", o.name)
+            isole.remove(o)
+            bpy.data.objects.remove(o, do_unlink=True)
+    return isole
+
+
 def costruisci(voce):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     zpath = os.path.join(SORGENTI, voce["zip"])
@@ -592,8 +1017,14 @@ def costruisci(voce):
     applica_trasformazioni()
 
     # orientamento: muso verso -Y; poi misura vera e ruote a terra
-    rot = {"+X": -math.pi / 2, "-X": math.pi / 2, "+Y": math.pi, "-Y": 0.0}[voce["muso"]]
-    objs = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    objs = []
+    for o in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+        if voce.get("togli") and (re.search(voce["togli"], o.name, re.I) or
+                                  any(m and re.search(voce["togli"], m.name, re.I) for m in o.data.materials)):
+            bpy.data.objects.remove(o, do_unlink=True)        # pezzi da togliere: prima di misurare
+        else:
+            objs.append(o)
+    rot = {"+X": -math.pi / 2, "-X": math.pi / 2, "+Y": math.pi, "-Y": 0.0}[voce.get("muso") or muso_dai_nomi(objs)]
     for o in objs:
         o.data.transform(Matrix.Rotation(rot, 4, "Z"))
     pts = np.array([v.co[:] for o in objs for v in o.data.vertices])
@@ -608,6 +1039,9 @@ def costruisci(voce):
     cache = {}
     def mat_gioco(src, forzato):
         nome, tiene = (forzato, False) if forzato else materiale_gioco(src.name if src else "")
+        for pat, nuovo in voce.get("materiali", {}).items():      # nomi decisi per questo modello
+            if src is not None and re.search(pat, src.name, re.I):
+                nome, tiene = nuovo, True
         img = immagine_src(src) if tiene else None
         if nome == "vernice" and voce.get("vernice"):
             img = bpy.data.images.load(os.path.join(cartella, voce["vernice"]))
@@ -617,21 +1051,24 @@ def costruisci(voce):
                 img = cache["_targa_img"] = salva_png(f"targa_{voce['id']}", targa_italiana(voce.get("targa", "LE" + voce["id"][-3:] + "GT")))
         chiave = (nome, img.name if img else None)
         if chiave not in cache:
-            ridotta = img if (img is None or nome == "targa") else immagine_ridotta(img, f"{voce['id']}_{nome}_{len(cache)}")
+            ridotta = img if (img is None or nome == "targa") else \
+                salva_png(f"{voce['id']}_{nome}_{len(cache)}", riduci(pixel(img), voce.get("texture_px", TEX_PX)))
             colore = (1, 1, 1) if ridotta is not None else COLORI.get(nome, colore_src(src) if src else (0.5, 0.5, 0.5))
             nome_m = nome if not any(k[0] == nome for k in cache if isinstance(k, tuple)) else f"{nome}_{len(cache)}"
             cache[chiave] = materiale(nome_m, colore, ridotta)
         return cache[chiave]
 
+    if voce.get("ruote") == 2:
+        objs = ruote_da_isole(objs)
     gruppi, ruote = {}, {}
     for o in objs:
         m = RUOTA.search(o.name)
-        if m and "steering" not in o.name.lower() and "caliper" not in o.name.lower():
+        if o.get("ruota_moto"):
+            pezzo, forzato = "Ruota:" + o["ruota_moto"], None
+        elif m and "steering" not in o.name.lower() and "caliper" not in o.name.lower():
             pezzo, forzato = "Ruota:" + m.group(1).upper(), None
         else:
             pezzo, forzato = regola(o.name)
-        if voce.get("togli") and re.search(voce["togli"], o.name, re.I):
-            pezzo = None
         if pezzo is None:
             bpy.data.objects.remove(o, do_unlink=True)
             continue
@@ -639,24 +1076,38 @@ def costruisci(voce):
             slot.material = mat_gioco(slot.material, forzato)
         gruppi.setdefault(pezzo, []).append(o)
 
-    # ruote: chi è davanti (Y più basso) e a sinistra (X più alto, il muso guarda -Y)
-    chiavi_ruote = [k for k in gruppi if k.startswith("Ruota:")]
-    centri = {}
-    for kk in chiavi_ruote:
-        p = np.array([(o.matrix_world @ v.co)[:] for o in gruppi[kk] for v in o.data.vertices])
-        centri[kk] = (p.min(axis=0) + p.max(axis=0)) / 2
-    if len(centri) != 4:
-        raise RuntimeError(f"{voce['id']}: trovate {len(centri)} ruote invece di 4: {sorted(centri)}")
-    ordinate = sorted(centri, key=lambda kk: centri[kk][1])
-    davanti, dietro = ordinate[:2], ordinate[2:]
+    # ruote: i pezzi si raggruppano per posizione (non per nome: c'è chi chiama due ruote "RL"),
+    # poi chi è davanti (Y più basso) e a sinistra (X più alto, il muso guarda -Y)
+    pezzi_ruota = [o for kk in [k for k in gruppi if k.startswith("Ruota:")] for o in gruppi.pop(kk)]
+    mucchi = []
+    for o in pezzi_ruota:
+        p = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices])
+        c = (p.min(axis=0) + p.max(axis=0)) / 2
+        for mu in mucchi:
+            if np.linalg.norm(mu[0] - c) < 0.25:
+                mu[1].append(o)
+                break
+        else:
+            mucchi.append([c, [o]])
+    attese = voce.get("ruote", 4)
+    if len(mucchi) != attese:
+        raise RuntimeError(f"{voce['id']}: trovate {len(mucchi)} ruote invece di {attese}")
     nomi = {}
-    for coppia, base in ((davanti, 0), (dietro, 2)):
-        sx, dx = sorted(coppia, key=lambda kk: -centri[kk][0])
-        nomi[sx], nomi[dx] = f"Ruota{base}", f"Ruota{base + 1}"
+    ordinate = sorted(range(len(mucchi)), key=lambda i: mucchi[i][0][1])
+    if attese == 2:              # scooter: davanti Ruota0, dietro Ruota2; Ruota1 e Ruota3 sono vuoti nello stesso posto
+        coppie = ((ordinate[:1], 0), (ordinate[1:], 2))
+    elif attese == 3:            # Ape: davanti Ruota0 (Ruota1 è un vuoto nello stesso posto), dietro Ruota2 e Ruota3
+        coppie = ((ordinate[:1], 0), (ordinate[1:], 2))
+    else:
+        coppie = ((ordinate[:2], 0), (ordinate[2:], 2))
+    for coppia, base in coppie:
+        for j, i in enumerate(sorted(coppia, key=lambda i: -mucchi[i][0][0])):
+            gruppi[f"Ruota{base + j}"] = mucchi[i][1]
 
     finali = []
     for pezzo, lista in gruppi.items():
         nome = nomi.get(pezzo, pezzo)
+        centro = next((list(x["centro_ruota"]) for x in lista if "centro_ruota" in x), None)
         o = unisci(lista, nome)
         finali.append(o)
         semplifica(o, BUDGET.get("Ruota" if nome.startswith("Ruota") else nome, 10 ** 6))
@@ -664,29 +1115,50 @@ def costruisci(voce):
             bpy.ops.object.select_all(action="DESELECT")
             o.select_set(True)
             bpy.context.view_layer.objects.active = o
-            bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
+            if centro is not None:
+                bpy.context.scene.cursor.location = centro
+                bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
+            else:
+                bpy.ops.object.origin_set(type="ORIGIN_GEOMETRY", center="BOUNDS")
         if nome == "Targhe":
             rimappa_targa(o)
+
+    if attese in (2, 3):         # Car vuole 4 ruote: quelle che mancano sono punti vuoti sugli stessi centri
+        for vera, vuota in (("Ruota0", "Ruota1"), ("Ruota2", "Ruota3"))[:4 - attese]:
+            src = next(o for o in finali if o.name == vera)
+            e = bpy.data.objects.new(vuota, None)
+            e.location = src.location
+            bpy.context.scene.collection.objects.link(e)
+            finali.append(e)
 
     scocca = next(o for o in finali if o.name == "Scocca")
     if not any(o.name == "Targhe" for o in finali):
         t = estrai_targhe(scocca, mat_gioco(None, "targa"))
         if t is not None:
             finali.append(t)
+    mesh = [o for o in finali if o.type == "MESH"]
     zs = [v.co.z for v in scocca.data.vertices]
     alt = max(zs)
-    y0 = min(min((o.matrix_world @ Vector(c)).y for c in o.bound_box) for o in finali)
-    dim = (voce["lunghezza"], max(o.dimensions.x for o in finali), alt)
+    y0 = min(min((o.matrix_world @ Vector(c)).y for c in o.bound_box) for o in mesh)
+    dim = (voce["lunghezza"], max(o.dimensions.x for o in mesh), alt)
+    if voce.get("sportelli"):
+        sportelli(finali, voce)
+        mesh = [o for o in finali if o.type == "MESH"]
+        if voce.get("fessure"):
+            fessure(finali)
     liv = voce.get("livrea")
     if liv:
-        vern = next((m for o in finali for m in o.data.materials if m and m.name.startswith("vernice")), None)
+        vern = next((m for o in mesh for m in o.data.materials if m and m.name.startswith("vernice")), None)
         if vern is not None:
-            applica_livrea(finali, vern, liv, y0, alt, voce["id"])
+            applica_livrea(mesh, vern, liv, y0, alt, voce["id"])
+            finali += [o for o in mesh if o not in finali]       # la pellicola con le scritte
+    tetto = [v.co for v in scocca.data.vertices if v.co.z > alt - 0.06]
     if voce.get("barra_blu"):
-        tetto = [v.co for v in scocca.data.vertices if v.co.z > alt - 0.06]
-        barra_blu(finali, sum(c.y for c in tetto) / len(tetto), alt)
+        barra_scaricata(finali, sum(c.y for c in tetto) / len(tetto), alt, dim[1])
+    if voce.get("insegna_taxi"):
+        insegna_taxi(finali, sum(c.y for c in tetto) / len(tetto), alt, voce["insegna_taxi"])
 
-    totale = sum(tris(o) for o in finali)
+    totale = sum(tris(o) for o in finali if o.type == "MESH")
     print(f"[esterno] {voce['id']} {voce['nome']}: {len(finali)} pezzi, {totale} triangoli, "
           f"{dim[0]:.2f} x {dim[1]:.2f} x {dim[2]:.2f} m")
     return finali
@@ -728,6 +1200,8 @@ def anteprima(ids, out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     passo = 5.6
+    per_riga = 8                    # 4 mezzi per riga (davanti e dietro); le righe dopo stanno più indietro
+    dy = 9.2                        # 9,2 m in profondità = 4,6 m più in alto nell'immagine
     n = 0
     for mid in ids:
         for rot in (math.radians(-35), math.radians(180 + 35)):   # davanti e dietro, di tre quarti
@@ -738,11 +1212,12 @@ def anteprima(ids, out):
             for o in bpy.data.objects:
                 if o not in prima and o.parent is None and o is not perno:
                     o.parent = perno
-            perno.location = (n * passo, 0, 0)
+            perno.location = ((n % per_riga) * passo, (n // per_riga) * dy, 0)
             perno.rotation_euler = (0, 0, rot)
             n += 1
     esponente_colori(2.2)
-    bpy.ops.mesh.primitive_plane_add(size=400, location=((n - 1) * passo / 2, 0, 0))
+    cols, righe = min(n, per_riga), (n + per_riga - 1) // per_riga
+    bpy.ops.mesh.primitive_plane_add(size=400, location=((cols - 1) * passo / 2, 0, 0))
     terra = bpy.context.object
     tm = bpy.data.materials.new("asfalto")
     tm.diffuse_color = (0.35, 0.35, 0.36, 1)
@@ -761,15 +1236,15 @@ def anteprima(ids, out):
     sc.world = w
     cam = bpy.data.cameras.new("cam")
     cam.type = "ORTHO"
-    cam.ortho_scale = n * passo
+    cam.ortho_scale = cols * passo
     co = bpy.data.objects.new("cam", cam)
     sc.collection.objects.link(co)
-    co.location = ((n - 1) * passo / 2, -20, 12.3)
+    co.location = ((cols - 1) * passo / 2, -20 + (righe - 1) * dy / 2, 12.3)
     co.rotation_euler = (math.radians(60), 0, 0)
     sc.camera = co
     sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
-    sc.render.resolution_x = 420 * n
-    sc.render.resolution_y = int(420 * 4.6 / passo)
+    sc.render.resolution_x = 420 * cols
+    sc.render.resolution_y = int(420 * 4.6 / passo) * righe
     sc.view_settings.view_transform = "Standard"
     sc.render.filepath = out
     bpy.ops.render.render(write_still=True)

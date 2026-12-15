@@ -3,7 +3,7 @@
 Deciso dall'utente (dic 2026): **tutti i mezzi devono somigliare a questi**. Il riferimento della famiglia
 "veicoli" è la `406` (Milano '95). Sei sono già nel gioco, presi da Sketchfab (CC-BY 4.0):
 `406` Milano '95, `414` Gazzella (dall'Interceptor), `466` Asti Stradale '89, `566` Sanremo '70,
-`422` Nevada Special '92, `588` furgone della pasticceria. Gli zip originali sono in `Modelli/veicoli_esterni/`.
+`422` Nevada Special '92, `588` furgone della pasticceria, `416` ambulanza 118, `462` Vespetta (scooter di un altro autore). Gli zip originali sono in `Modelli/veicoli_esterni/`.
 
 ## Com'è fatta un'auto di questa serie (studiata dai file glTF)
 
@@ -51,8 +51,30 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   facce del tetto, righe e scritte su una **pellicola** (copia dei triangoli staccata di 3 mm, UV sue) dai disegni
   in metri di `Tools/genera_livree.py` (fianco sinistro, fianco destro col muso a destra, cofano).
 - **Gazzella uguale a quella vera**: blu notte, tetto bianco, banda rossa lungo il fianco, CARABINIERI bianco su
-  portiere e cofano, 112 dietro, barra blu sottile arrotondata (calotte `LenteSx`/`LenteDx` che il gioco fa
-  lampeggiare **solo blu**), niente rastrelliere o luci rosse all'americana. Mai lampeggianti a cubetti.
+  portiere e cofano, 112 dietro, lampeggiante moderno basso preso da Sketchfab (`lampeggiante_lowpoly.zip`, estremità rifatte
+  in calotte blu `LenteSx`/`LenteDx` che il gioco fa lampeggiare **solo blu**), niente rastrelliere o luci rosse all'americana. Mai lampeggianti a cubetti.
+- **Ambulanza 118** (416): bianca, la livrea americana dipinta nella texture si toglie con `"pulisci"` (rettangoli UV
+  da lasciare stare, es. i dettagli delle porte); banda arancio fluorescente con riga blu, EMERGENZA SANITARIA,
+  118 blu sul vano, AMBULANZA **a specchio** sul cofano; barra blu come la Gazzella.
+- **Polizia** (415): materiale `azzurro_ps`, banda bianca con filo rosso sotto e POLIZIA blu, 113 dietro, POLIZIA
+  bianco sul cofano, barra blu. **Taxi Lecce** (420): `bianco_auto`, TAXI / COMUNE DI LECCE / numero sulle portiere,
+  insegna TAXI sul tetto (`"insegna_taxi"`: scatoletta `Mod_Insegna`, materiale `fanale_taxi`, scritta davanti e dietro).
+  `Core/Looks.cs` conosce già i materiali fissi `blu_cc`, `azzurro_ps`, `giallo_taxi`, `bianco_auto`.
+- **Moto e scooter** (`"ruote": 2`, es. 462 da "Old Scooter" di Nadia Ribitis, altro autore): le ruote sono pezzi staccati
+  dentro una mesh sola. Lo script trova le due gomme a terra, raddrizza il modello sulla linea fra le gomme (il
+  gioco tiene le ruote delle moto sull'asse, `Car.cs`), mette il perno al centro della gomma, toglie il cavalletto
+  abbassato e crea `Ruota1`/`Ruota3` vuoti sugli stessi centri (Car vuole 4 ruote).
+- Altri campi del JSON: senza `"muso"` lo capisce dai nomi delle ruote FL/RL; le ruote si raggruppano per posizione
+  (l'ambulanza ha due ruote chiamate "RL"); `"togli"` guarda anche i nomi dei materiali; `"materiali"` dà un nome
+  fisso (non ricolorato) a un materiale del modello; `"texture_px"` per un modello con un atlante solo (scooter: 512).
+- **Livree belle: le dipinge Nano Banana** (deciso con l'utente, dic 2026; le scritte fatte col nostro font gli
+  sembravano "orribili"). `blender -b --python Tools/livree_viste.py -- <cartella> <id>...` fa le viste piatte
+  (fianco sinistro, destro, dall'alto, 200 px/m) e un foglio unico: l'utente lo dà a Nano Banana chiedendo di
+  dipingere la livrea **senza spostare niente**, poi `python3 Tools/livree_ritaglia.py <cartella> <foglio_dipinto>`
+  ritaglia e rimette a misura ogni vista (`Modelli/veicoli_esterni/dipinto_<id>_*.png`). Nel JSON:
+  `"livrea": {"materiale": ..., "dipinto": "veicoli_esterni/dipinto_<id>", "retro": [rgb]}`: ogni faccia di
+  carrozzeria prende i colori dalla vista verso cui guarda; muso e coda il colore pieno `retro`.
+  Fatti così: Gazzella 414, Pantera 415, ambulanza 416, taxi 420. Manda all'utente **un file solo**, non dodici.
 - `Modelli/veicoli.py` salta gli id che stanno in `veicoli_esterni.json`.
 - Crediti: `Modelli/veicoli_esterni/LEGGIMI.md` e `README.md` (CC-BY: il nome dell'autore va nei crediti).
 
@@ -65,5 +87,45 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
    (stessi materiali `fanale`, `interni`, `plastica_sotto`, `gomma`): così il mezzo nuovo è della stessa famiglia.
 4. Foglio di confronto con la `406` e i vicini (`coerenza.md`) prima di dire "fatto".
 
+La serie intera (60 auto, quasi tutte americane) si elenca con l'API di Sketchfab (`/v3/search?type=models&user=DanielZhabotinsky`,
+token salvato dall'utente per api.sketchfab.com). Per ogni mezzo del gioco si sceglie quella con forma ed epoca più vicine
+all'auto italiana vera (es. Kiri '86 per la Prisma, Tozzo '98 per la 156, LCT 3000 per il Daily), con la sua lunghezza vera;
+le auto da poliziotti, taxi e camion americani si lasciano stare. Elenco di cosa sostituisce cosa: `Modelli/veicoli_esterni/LEGGIMI.md`.
+
 Se l'utente trova un altro modello della stessa serie, va solo aggiunto a `veicoli_esterni.json` (id, zip, muso,
 lunghezza) e controllato in anteprima: le regole sui nomi dei pezzi funzionano già per tutta la serie.
+
+## Sportelli apribili (`"sportelli": true`)
+
+- `sportelli()` in `Modelli/veicoli_esterni.py` ritaglia gli sportelli davanti seguendo i vetri laterali del modello
+  (Glass_Driver / Glass_Passanger): tagli dritti, pannello interno scuro, cerniera davanti, vetro figlio dello sportello.
+  Provato su tutta la serie (dic 2026): va bene quasi ovunque; sui modelli senza vetri separati (422, 588) non fa
+  niente; sulla Campagnola 400 viene male ed è spento.
+- Dopo aver spostato l'oggetto porta serve `view_layer.update()`, altrimenti la livrea dipinta finisce storta sullo sportello.
+- Il gioco apre solo i due davanti (`CarParts`: Porta0 guida, Porta1 passeggero).
+
+## Material System della serie
+
+`Modelli/veicoli_esterni/low_poly_car_material_system.zip` (licenza Sketchfab Standard, non CC-BY): le texture comuni
+(UCB_*, gomme, targhe, stemmi, interni) e circa 60 cerchi. Si usa per fare veicoli nostri nello stesso stile o
+cambiare i cerchi.
+
+## Officina: veicoli nostri nel formato della serie (`Modelli/officina/`)
+
+Metodo per fare un veicolo da zero che stia accanto alla serie (primo: l'Ape 50, voce 600):
+1. Una **ricetta** (`Modelli/officina/<nome>.py`) usa `kit.py`: `Officina(nome)` carica il material system, poi
+   la carrozzeria si fa a **fette orizzontali** (`rettangolo_tondo` + `guscio_a_fette`, misure in tabelle
+   `[(z, valore)]` lette con `interpola`), i finestrini con tagli dritti (`taglia`) e `apri_finestra` (vetro +
+   guarnizione), la parete interna con `parete_interna`; fari e fanali sono dischi/scatole con le UV su un
+   ritaglio di UCB_Lights_and_Glass (`LUCI`, `rett_luce`); le ruote sono cerchi della raccolta (`ruota`).
+2. I pezzi hanno i **nomi della serie** (Body, Glass_Driver/Glass_Passanger, Windshield, Glass_Rear,
+   Headlights, Taillights, Numberplate_*, Interior*, Bottom*/Suspension*, *Trim*, Wheel_FL/RL/RR): il
+   convertitore li riconosce da solo. La vernice è `<nome>_Bodymat` (bianca), le luci `<nome>_Lights`
+   (diventano "fanale" con la texture); fessure e maniglie vanno sul punto nero `UV_SCURO` di UCB_GenMaskTrim.
+3. `esporta_zip` scrive `Modelli/veicoli_esterni/<nome>_officina.zip`; la voce in `veicoli_esterni.json` ha
+   `"autore": "GTA-Galatina"` e passa da `veicoli_esterni.py` come un modello scaricato (sportelli, targa,
+   budget, texture a 256 px). Opzioni nate qui: `"ruote": 3` (Ape: davanti Ruota0, Ruota1 vuoto) e
+   `"fessure": true` (linea scura di 7 mm lungo il bordo degli sportelli).
+4. `scatola` ritorna le **facce** (lo smusso rifà i vertici); gli sportelli si tagliano anche in alto (`z_su`),
+   altrimenti il bordo sopra il finestrino viene a dente di sega.
+Niente Pillow: gira anche sul PC dell'utente col Python di Blender. Sportelli spenti anche su 403 (Smart) e 423 (Bokaroo): vengono male.
