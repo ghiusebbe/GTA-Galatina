@@ -5,7 +5,10 @@ ingiallito, neon al soffitto. Nessun marchio vero.
 
 - Script: `Tools/modelli/officina.py` (Blender 4.4). Esporta `Assets/Salento/Resources/Salento/Props/officina_interno.json`
   e le texture `Assets/Salento/Resources/Salento/Textures/props/off_*.png`; anteprime in `Docs/Salento/modelli/officina_interno_*.png`.
-- Texture di pavimento, pareti e macchie d'olio: generate dallo script.
+- Texture di pavimento, pareti e macchie d'olio: generate dallo script. Il calendario (ricambista inventato,
+  "Ricambi Lu Pistone") lo disegna `Tools/genera_calendario_officina.py`.
+- L'insegna in fondo non è nel modello: la monta il gioco (`OfficinaGarage.cs`) con nome, colori e icona dell'officina
+  (`signNome`, `signTitolo`, `signMotto` in `world.json`), perché l'interno è lo stesso per tutte le officine.
 - Misure: stanza 11 x 13 m alta 4,4; ponte a due colonne alto circa 3,2 m con le colonne a 3,44 m l'una dall'altra;
   banco 3,7 m; portagomme alto 2,4 m; fusti da 200 litri (0,6 x 0,88 m). I modelli scaricati vengono riscalati.
 
