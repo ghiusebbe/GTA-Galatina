@@ -123,6 +123,13 @@ Metodo per fare un veicolo da zero che stia accanto alla serie (primo: l'Ape 50,
    `"autore": "GTA-Galatina"` e passa da `veicoli_esterni.py` come un modello scaricato (sportelli, targa,
    budget, texture a 256 px). Opzioni nate qui: `"ruote": 3` (Ape: davanti Ruota0, Ruota1 vuoto) e
    `"fessure": true` (linea scura di 7 mm lungo il bordo degli sportelli).
-4. `scatola` ritorna le **facce** (lo smusso rifà i vertici); gli sportelli si tagliano anche in alto (`z_su`),
+4. **Da un disegno in proiezione ortogonale** (fianco col muso a destra, fronte, sopra): l'utente vuole il modello
+   *uguale* alle viste, non "ispirato". `Tools/sagome_da_proiezioni.py` legge le sagome riempite e scrive i profili
+   (per ogni altezza: muso, retro, mezza larghezza vista di fronte; per ogni y: mezza larghezza vista da sopra);
+   `kit.scafo_da_viste` fa la carrozzeria come parte comune alle tre viste, a fette (ruote, cassone, specchietti si
+   tolgono prima dalle sagome e restano pezzi a sé), `kit.Sagome` dà le misure per appoggiarci fari e dettagli.
+   Le costanti del disegno (bordi, terra, ruota) sono in cima allo script. Il disegno non entra nel progetto, solo
+   il JSON. Controllo: le viste del modello (`livree_viste.py` fa anche "fronte") con le linee del disegno sopra.
+5. `scatola` ritorna le **facce** (lo smusso rifà i vertici); gli sportelli si tagliano anche in alto (`z_su`),
    altrimenti il bordo sopra il finestrino viene a dente di sega.
 Niente Pillow: gira anche sul PC dell'utente col Python di Blender. Sportelli spenti anche su 403 (Smart) e 423 (Bokaroo): vengono male.

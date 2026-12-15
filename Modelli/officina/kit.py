@@ -190,6 +190,72 @@ def guscio_a_fette(fette, tappo_sotto=True, tappo_sopra=True):
     return bm
 
 
+def _media(v, n):
+    """Media mobile (toglie il rumore dei pixel del disegno)."""
+    v = np.asarray(v, dtype=float)
+    if n <= 1 or len(v) < n:
+        return v
+    k = np.ones(n) / n
+    p = np.pad(v, (n // 2, n - 1 - n // 2), mode="edge")
+    return np.convolve(p, k, mode="valid")
+
+
+def scafo_da_viste(prof, passo_z=0.03, griglia_y=None, media=7):
+    """Carrozzeria uguale a un disegno in proiezione ortogonale: è la parte comune alle tre viste (fianco, fronte,
+    sopra), costruita a fette orizzontali. `prof` viene da Tools/sagome_da_proiezioni.py:
+      fette  [(z, y muso, y retro, mezza larghezza vista di fronte), ...] una per riga del disegno
+      pianta [(y, mezza larghezza vista da sopra), ...]
+    Ogni fetta: da y muso a y retro, larga quanto il minimo fra fronte (a quella z) e sopra (a quella y).
+    Tutte le fette hanno gli stessi punti in y (griglia comune, schiacciata dentro la fetta): poi i doppioni
+    si fondono e le facce piane si uniscono."""
+    f = sorted(prof["fette"])
+    z = np.array([r[0] for r in f])
+    yd, yr, w = (_media([r[i] for r in f], media) for i in (1, 2, 3))
+    pi = sorted(prof["pianta"])
+    py = np.array([r[0] for r in pi])
+    pt = _media([r[1] for r in pi], media)
+    if griglia_y is None:
+        a, b = yd.min(), yr.max()
+        griglia_y = sorted(set(np.round(np.concatenate([np.arange(a, a + 0.68, 0.025),
+                                                         np.arange(a + 0.68, b, 0.06), [b]]), 4)))
+    livelli = list(np.arange(z.min(), z.max(), passo_z)) + [z.max()]
+    fette = []
+    for zz in livelli:
+        y0, y1, ww = (float(np.interp(zz, z, v)) for v in (yd, yr, w))
+        ys = [min(max(g, y0), y1) for g in griglia_y]
+        ys[0], ys[-1] = y0, y1
+        hw = [max(0.004, min(ww, float(np.interp(y, py, pt)))) for y in ys]
+        pts = [(h, y) for h, y in zip(hw, ys)] + [(-h, y) for h, y in reversed(list(zip(hw, ys)))]
+        fette.append((float(zz), pts))
+    bm = guscio_a_fette(fette)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=0.0005)
+    bmesh.ops.dissolve_limit(bm, verts=bm.verts, edges=bm.edges, angle_limit=math.radians(1.5))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+class Sagome:
+    """Misure lette dai profili di `scafo_da_viste`, per appoggiare i dettagli sulla carrozzeria."""
+    def __init__(self, prof, media=7):
+        f = sorted(prof["fette"])
+        self.z = np.array([r[0] for r in f])
+        self.yd, self.yr, self.w = (_media([r[i] for r in f], media) for i in (1, 2, 3))
+        pi = sorted(prof["pianta"])
+        self.py = np.array([r[0] for r in pi])
+        self.pt = _media([r[1] for r in pi], media)
+
+    def muso(self, z):
+        return float(np.interp(z, self.z, self.yd))
+
+    def retro(self, z):
+        return float(np.interp(z, self.z, self.yr))
+
+    def mezza(self, z, y=None):
+        w = float(np.interp(z, self.z, self.w))
+        return w if y is None else min(w, float(np.interp(y, self.py, self.pt)))
+
+
 def taglia(bm, piani):
     """Tagli dritti: [(punto, normale), ...] (per finestrini e sportelli dai bordi netti)."""
     for co, no in piani:

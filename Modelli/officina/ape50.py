@@ -5,6 +5,7 @@ Muso verso -Y, sinistra = +X, terra a z = 0.
 Uso: blender -b --python Modelli/officina/ape50.py      (scrive Modelli/veicoli_esterni/ape50_officina.zip)
 poi: blender -b --python Modelli/veicoli_esterni.py -- 600
 """
+import json
 import math
 import os
 import sys
@@ -13,56 +14,33 @@ import bmesh
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit                                   # noqa: E402
-from kit import interpola                    # noqa: E402
 
-# Misure prese dal disegno in proiezione ortogonale (fianco, fronte, sopra, retro) che ha mandato l'utente:
-# lette in pixel e divise per 380 px/m; il convertitore poi porta tutto alla lunghezza della voce (2,53 m).
-L = 2.68
-R = 0.21                                     # raggio ruote
-Y_RUOTA_AV, Y_RUOTA_DI, X_RUOTA_DI = -1.105, 0.70, 0.54
+# Tutto dal disegno in proiezione ortogonale (fianco, fronte, sopra, retro) che ha mandato l'utente.
+# La cabina è la parte comune alle tre viste (ape50_sagome.json, fatto con Tools/sagome_da_proiezioni.py);
+# il resto (vetri, fari, ruote, cassone) è misurato sullo stesso disegno, scala 436 px/m (lunghezza 2,53 m).
+PROF = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ape50_sagome.json")))
+SG = kit.Sagome(PROF)
+L = 2.53
+R = 0.20                                     # raggio ruote
+Y_RUOTA_AV, Y_RUOTA_DI, X_RUOTA_DI = -1.04, 0.66, 0.52
 
-# ---- cabina: fette orizzontali (z) con pianta a rettangolo tondo -----------------------------------------
-Z_VETRI = (0.92, 1.29)                       # finestrini laterali: sotto e sopra
-Z_PARABREZZA = (0.88, 1.33)
-Z_FETTE = [0.25, 0.30, 0.36, 0.42, 0.50, 0.58, 0.66, 0.75, 0.84, 0.88, 0.92, 1.01, 1.10, 1.19, 1.29, 1.33, 1.37,
-           1.385, 1.41, 1.425, 1.435]
-# il muso: sotto rientra (c'è la ruota davanti), poi lo scudo quasi dritto e il parabrezza inclinato
-Y_DAVANTI = [(0.25, -0.84), (0.30, -0.87), (0.36, -0.91), (0.42, -0.96), (0.50, -1.01), (0.58, -1.04),
-             (0.66, -1.05), (0.75, -1.05), (0.84, -1.03), (0.88, -1.01), (1.33, -0.71), (1.37, -0.68),
-             (1.385, -0.685), (1.41, -0.67), (1.425, -0.63), (1.435, -0.56)]
-Y_DIETRO = [(0.25, -0.17), (1.385, -0.17), (1.386, -0.185), (1.41, -0.185), (1.435, -0.20)]
-# fianchi quasi dritti; in cima il bordo del tetto sporge un poco (gocciolatoio)
-MEZZA_LARGHEZZA = [(0.25, 0.44), (0.36, 0.51), (0.50, 0.52), (0.97, 0.52), (1.33, 0.47), (1.37, 0.465),
-                   (1.385, 0.485), (1.41, 0.485), (1.425, 0.47), (1.435, 0.44)]
-R_DAVANTI = [(0.25, 0.22), (0.66, 0.26), (1.33, 0.22), (1.435, 0.20)]
-R_DIETRO = [(0.25, 0.05), (1.435, 0.06)]
+Z_VETRI = (0.92, 1.27)                       # finestrini dello sportello: sotto e sopra
+Z_PARABREZZA = (0.92, 1.26)
+Y_FIANCO = (-0.565, -0.225)
+Y_MONTANTE = -0.428                          # montante fra i due vetri dello sportello
+X_PARABREZZA = 0.37
+LUNOTTO = (0.20, 1.08, 1.20)                 # mezza larghezza, z sotto, z sopra
 
-# finestrini: fianco (y), parabrezza e lunotto (x, z)
-Y_FIANCO = (-0.585, -0.235)
-Y_MONTANTE = -0.43                           # montante che divide i due vetri dello sportello
-X_PARABREZZA = 0.40
-LUNOTTO = (0.21, 1.14, 1.27)                 # mezza larghezza, z sotto, z sopra
-
-# "becco": il parafango davanti che sporge sopra la ruota
-BECCO = [(0.45, -1.30, 0.22), (0.50, -1.335, 0.26), (0.56, -1.30, 0.26), (0.62, -1.18, 0.22),
-         (0.67, -1.07, 0.13)]                # (z, y davanti, mezza larghezza)
-
-# fari tondi agli angoli del muso, dentro due "occhiaie"
-FARI = (0.33, 0.73, 0.055)                   # x, z, raggio del faro
+FARI = (0.316, 0.70, 0.052)                  # x, z, raggio del faro (dentro le "occhiaie")
 
 # cassone
-CASS_Y = (-0.13, L / 2)
-CASS_X = 0.63
-CASS_Z = (0.52, 0.55, 0.80)                  # sotto del pianale, sopra del pianale, bordo delle sponde
+CASS_Y = (-0.12, L / 2)
+CASS_X = 0.59
+CASS_Z = (0.49, 0.52, 0.76)                  # sotto del pianale, sopra del pianale, bordo delle sponde
 
 
 def cabina(off):
-    fette = []
-    for z in Z_FETTE:
-        pts = kit.rettangolo_tondo(interpola(Y_DAVANTI, z), interpola(Y_DIETRO, z), interpola(MEZZA_LARGHEZZA, z),
-                                   interpola(R_DAVANTI, z), interpola(R_DIETRO, z))
-        fette.append((z, pts))
-    bm = kit.guscio_a_fette(fette)
+    bm = kit.scafo_da_viste(PROF)
     z0, z1 = Z_VETRI
     zp0, zp1 = Z_PARABREZZA
     zl0, zl1 = LUNOTTO[1], LUNOTTO[2]
@@ -105,28 +83,23 @@ def cabina(off):
         g.free()
     # montante fra i due vetri e maniglie degli sportelli
     for s in (1, -1):
-        x = interpola(MEZZA_LARGHEZZA, 1.1) * s
+        x = SG.mezza(1.1, Y_MONTANTE) * s
         for f in kit.scatola(bm, *sorted((x - 0.012 * s, x + 0.004 * s)), Y_MONTANTE - 0.012, Y_MONTANTE + 0.012,
                              Z_VETRI[0], Z_VETRI[1]):
             f.material_index = 1
     for s in (1, -1):
-        x = interpola(MEZZA_LARGHEZZA, 0.85) * s
+        x = SG.mezza(0.85, -0.31) * s
         for f in kit.scatola(bm, *sorted((x, x + 0.018 * s)), -0.35, -0.27, 0.835, 0.855, smusso=0.004):
             f.material_index = 1
     kit.uv_scatola(bm, [f for f in bm.faces if f.material_index == 0])
     kit.uv_punto(bm, [f for f in bm.faces if f.material_index == 1])
     o = off.oggetto("Body", bm, off.m("corpo"), off.m("fessura"))
-    kit.liscia(o)
+    kit.liscia(o, 55)
     return o
 
 
 def parafango(off):
-    """Il "becco" davanti (parafango che sporge sopra la ruota, tondo visto da sopra), forcella, parafanghi dietro."""
-    fette = [(z, kit.rettangolo_tondo(y, -0.97, w, w, 0.02)) for z, y, w in BECCO]
-    bm = kit.guscio_a_fette(fette)
-    kit.uv_scatola(bm, bm.faces)
-    o = off.oggetto("Body_Fender", bm, off.m("corpo"))
-    kit.liscia(o)
+    """Parafanghi dietro e forcella davanti (il "becco" sopra la ruota è già nella carrozzeria)."""
     # parafanghi dietro: arco sopra ogni ruota, sotto il cassone
     bp = bmesh.new()
     rr = R + 0.045
@@ -189,6 +162,7 @@ def sotto(off):
                     R + 0.10)                                                               # balestre
     kit.scatola(bm, -0.22, 0.22, -0.05, 0.42, 0.22, 0.50, smusso=0.02)                       # motore
     kit.scatola(bm, -0.40, 0.40, -0.90, -0.17, 0.24, 0.27)                                  # pianale cabina
+    kit.scatola(bm, -0.19, 0.19, -0.16, -0.15, 0.05, 0.25)                                  # paraspruzzi
     kit.tubo(bm, (0.15, 0.40, 0.28), (0.30, 1.10, 0.26), 0.022)                              # scarico
     kit.uv_scatola(bm, bm.faces, 0.5)
     off.oggetto("Bottom_Chassis", bm, off.m("sotto"))
@@ -204,8 +178,8 @@ def luci(off):
     bm = bmesh.new()
     bo = bmesh.new()
     for s in (1, -1):
-        y = interpola(Y_DAVANTI, zf) - 0.012
-        xl = interpola(MEZZA_LARGHEZZA, zf) - 0.005
+        y = SG.muso(zf) - 0.012
+        xl = SG.mezza(zf, y + 0.1) - 0.005
         kit.scatola(bo, *sorted((s * (xf - 0.11), s * xl)), y - 0.035, y + 0.17, zf - 0.10, zf + 0.10,
                     smusso=0.03)                                                   # occhiaia, gira sul fianco
         vs = kit.disco(bm, (s * xf, y - 0.04, zf), (0.15 * s, -1, 0), rf, seg=16, spessore=0.02)
@@ -237,7 +211,7 @@ def interni(off):
     bm = bmesh.new()
     kit.scatola(bm, -0.42, 0.42, -0.46, -0.20, 0.30, 0.58, smusso=0.03)        # panca
     kit.scatola(bm, -0.42, 0.42, -0.26, -0.19, 0.58, 0.98, smusso=0.03)        # schienale
-    kit.scatola(bm, -0.45, 0.45, -0.98, -0.88, 0.78, 0.88, smusso=0.02)        # cruscotto
+    kit.scatola(bm, -0.40, 0.40, -0.90, -0.80, 0.76, 0.86, smusso=0.02)        # cruscotto
     kit.tubo(bm, (0, -0.98, 0.45), (0, -0.74, 0.92), 0.022)                    # piantone
     kit.tubo(bm, (-0.30, -0.72, 0.94), (0.30, -0.72, 0.94), 0.016)             # manubrio
     for s in (1, -1):
@@ -247,13 +221,14 @@ def interni(off):
     # specchietti e tergicristallo
     bt = bmesh.new()
     for s in (1, -1):
-        a = (0.50 * s, -0.66, 0.93)
-        b = (0.68 * s, -0.68, 1.00)
+        a = (0.43 * s, SG.muso(0.91) + 0.03, 0.91)
+        b = (0.60 * s, -0.65, 0.96)
         kit.tubo(bt, a, b, 0.008, seg=6)
-        kit.scatola(bt, *sorted((0.65 * s, 0.73 * s)), -0.695, -0.67, 0.97, 1.10, smusso=0.012)
-    kit.tubo(bt, (-0.02, -1.01, 0.90), (0.17, -0.825, 1.18), 0.007, seg=5)            # tergicristallo
+        kit.scatola(bt, *sorted((0.595 * s, 0.655 * s)), -0.665, -0.64, 0.92, 1.04, smusso=0.012)
+    za, zb = 0.94, 1.17                                                                 # tergicristallo
+    kit.tubo(bt, (-0.02, SG.muso(za) - 0.012, za), (0.16, SG.muso(zb) - 0.012, zb), 0.007, seg=5)
     # la "cravatta" in mezzo al muso: listello verticale scuro con le feritoie (presa d'aria del clacson)
-    yc = interpola(Y_DAVANTI, 0.73)
+    yc = SG.muso(0.73)
     kit.scatola(bt, -0.05, 0.05, yc - 0.015, yc + 0.02, 0.62, 0.84, smusso=0.008)
     for zf in (0.67, 0.71, 0.75, 0.79):
         kit.scatola(bt, -0.035, 0.035, yc - 0.019, yc - 0.013, zf - 0.008, zf + 0.008)
