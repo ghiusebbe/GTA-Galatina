@@ -466,7 +466,74 @@ def pulisci_scritte(arr, tieni):
     return out
 
 
+def dipinto(finali, vern, liv, nome_id):
+    """Livrea dipinta sopra le viste piatte del modello (fianco sinistro, destro, dall'alto: Nano Banana, poi
+    ritagliate e rimesse a misura): ogni faccia di carrozzeria prende i colori dalla vista verso cui guarda,
+    proiettata dritta; le facce che guardano avanti o indietro prendono il colore pieno 'retro'.
+    Le viste stanno affiancate in una texture sola."""
+    base = os.path.join(HERE, liv["dipinto"])
+    viste = json.load(open(base + "_viste.json"))
+    img = {v: _carica(f"{base}_{v}.png") for v in ("sinistra", "destra", "sopra")}
+    hs, ws = img["sinistra"].shape[:2]
+    ht, wt = img["sopra"].shape[:2]
+    W, H = ws + wt + 16, max(2 * hs, ht)       # + una striscia del colore pieno, per muso e coda
+    atlante = np.zeros((H, W, 4), dtype=np.float32)
+    atlante[..., 3] = 1
+    atlante[:, ws + wt:, :3] = liv.get("retro", (0.8, 0.8, 0.8))
+    # _carica dà le righe dal fondo (come Blender): sinistra in basso, destra sopra, vista dall'alto a destra
+    posto = {"sinistra": (0, 0), "destra": (0, hs), "sopra": (ws, 0)}
+    for v, (x0, y0) in posto.items():
+        a = img[v]
+        atlante[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = a
+    passo = max(1, int(math.ceil(max(W, H) / 1024)))
+    tex = salva_png(f"dipinto_{nome_id}", atlante[::passo, ::passo].copy())
+    mat = materiale(liv["materiale"], (1, 1, 1), tex)
+
+    def uv(v, p):
+        vi = viste[v]
+        k = vi["px_m"]
+        if v == "sinistra":        # muso a sinistra: x cresce con Y
+            x = (p.y - (vi["centro"][0] - vi["larg"] / 2)) * k
+            y = (p.z - (vi["centro"][1] - vi["alt"] / 2)) * k
+        elif v == "destra":        # muso a destra: x cresce con -Y
+            x = ((vi["centro"][0] + vi["larg"] / 2) - p.y) * k
+            y = (p.z - (vi["centro"][1] - vi["alt"] / 2)) * k
+        else:                      # dall'alto, muso in basso: x cresce con X, y (dal fondo) cresce con Y
+            x = (p.x - (vi["centro"][0] - vi["larg"] / 2)) * k
+            y = (p.y - (vi["centro"][1] - vi["alt"] / 2)) * k
+        x0, y0 = posto[v]
+        hh, ww = img[v].shape[:2]
+        x = min(max(x, 0.5), ww - 0.5)
+        y = min(max(y, 0.5), hh - 0.5)
+        return ((x0 + x) / W, (y0 + y) / H)
+
+    for o in finali:
+        if o.type != "MESH" or vern.name not in [m.name for m in o.data.materials if m]:
+            continue
+        me = o.data
+        if not me.uv_layers:
+            me.uv_layers.new(name="UVMap")
+        uvl = me.uv_layers.active.data
+        idx = [i for i, m in enumerate(me.materials) if m is vern]
+        for poly in me.polygons:
+            if poly.material_index not in idx:
+                continue
+            n = o.matrix_world.to_3x3() @ poly.normal
+            if abs(n.y) > 0.7:                 # facce davanti e dietro: dalle viste uscirebbero a strisce
+                for li in poly.loop_indices:
+                    uvl[li].uv = ((W - 8) / W, 0.5)
+                continue
+            v = "sopra" if n.z > max(abs(n.x), 0.35) else ("sinistra" if n.x >= 0 else "destra")
+            for li in poly.loop_indices:
+                p = o.matrix_world @ me.vertices[me.loops[li].vertex_index].co
+                uvl[li].uv = uv(v, p)
+        for i in idx:
+            me.materials[i] = mat
+
+
 def applica_livrea(finali, vern, liv, y0, alt, nome_id):
+    if liv.get("dipinto"):
+        return dipinto(finali, vern, liv, nome_id)
     base = None
     tinta = np.array(liv.get("tinta", (1, 1, 1)), dtype=np.float32)
     if liv.get("fondo") is not None:

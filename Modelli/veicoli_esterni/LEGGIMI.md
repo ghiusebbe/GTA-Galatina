@@ -37,3 +37,6 @@ nei crediti del gioco. I modelli sono stati **modificati** (vedi sopra).
 | `lampeggiante_lowpoly.zip` | ["Whelen Cenator Lightbar Low Poly 3D Model"](https://sketchfab.com/3d-models/whelen-cenator-lightbar-low-poly-3d-model-23e495f9926f4ea0ae13002de5cc5f4c) | [Soldier73s](https://sketchfab.com/audypalma) | lampeggiante di 414, 415 e 416 (calotte rifatte blu) |
 
 `livrea_*.png`: disegni nostri (carattere Passion One, SIL OFL 1.1), rifatti da `python3 Tools/genera_livree.py`.
+
+`dipinto_<id>_*.png`: livree dipinte con Nano Banana sopra le nostre viste piatte del modello (`Tools/livree_viste.py`),
+ritagliate e rimesse a misura da `Tools/livree_ritaglia.py`.

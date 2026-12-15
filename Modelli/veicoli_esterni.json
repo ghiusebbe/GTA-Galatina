@@ -1,5 +1,5 @@
 {
-  "note": "Veicoli presi da Sketchfab (CC-BY 4.0) e messi nel formato del gioco da Modelli/veicoli_esterni.py. 'zip' = il file scaricato da Sketchfab (formato glTF) in Modelli/veicoli_esterni/; 'muso' = da che parte guarda il davanti dopo l'import (+X, -X, +Y, -Y); 'lunghezza' = metri veri; 'vernice' = texture della carrozzeria da usare al posto di quella del modello (dentro lo zip), così il colore dato dal gioco si vede; 'livrea' = colori e scritte fissi (il gioco non li ricolora): materiale, fondo e tetto (rgb), tinta (moltiplica la texture del modello), fianco e cofano (disegni in metri fatti da Tools/genera_livree.py, messi su una pellicola staccata dalla lamiera); 'togli' = pezzi del modello da buttare (espressione sul nome); 'barra_blu' = lampeggiante blu sottile al posto di quello del modello; 'targa' = testo della targa; 'pulisci' (in livrea) = toglie bande e scritte dipinte nella texture, tranne i rettangoli UV dati; 'ruote': 2 = moto/scooter (ruote trovate fra i pezzi staccati, cavalletto tolto); 'materiali' = nome fisso per un materiale del modello; 'texture_px' = lato delle texture di quel modello. Senza 'muso' lo script lo capisce dai nomi delle ruote (FL/RL). Gli id sostituiscono quelli fatti da Modelli/veicoli.py, che li salta.",
+  "note": "Veicoli presi da Sketchfab (CC-BY 4.0) e messi nel formato del gioco da Modelli/veicoli_esterni.py. 'zip' = il file scaricato da Sketchfab (formato glTF) in Modelli/veicoli_esterni/; 'muso' = da che parte guarda il davanti dopo l'import (+X, -X, +Y, -Y); 'lunghezza' = metri veri; 'vernice' = texture della carrozzeria da usare al posto di quella del modello (dentro lo zip), così il colore dato dal gioco si vede; 'livrea' = colori e scritte fissi (il gioco non li ricolora): materiale, fondo e tetto (rgb), tinta (moltiplica la texture del modello), fianco e cofano (disegni in metri fatti da Tools/genera_livree.py, messi su una pellicola staccata dalla lamiera); 'togli' = pezzi del modello da buttare (espressione sul nome); 'barra_blu' = lampeggiante blu sottile al posto di quello del modello; 'targa' = testo della targa; livrea 'dipinto' = viste piatte (sinistra, destra, sopra) dipinte con Nano Banana e proiettate sulla carrozzeria (vince su fianco, cofano e tetto); 'pulisci' (in livrea) = toglie bande e scritte dipinte nella texture, tranne i rettangoli UV dati; 'ruote': 2 = moto/scooter (ruote trovate fra i pezzi staccati, cavalletto tolto); 'materiali' = nome fisso per un materiale del modello; 'texture_px' = lato delle texture di quel modello. Senza 'muso' lo script lo capisce dai nomi delle ruote (FL/RL). Gli id sostituiscono quelli fatti da Modelli/veicoli.py, che li salta.",
   "budget": {
     "Ruota": 520, "Interni": 900, "DettagliScocca": 1300
   },
@@ -14,8 +14,7 @@
       "id": "414", "nome": "Milano '95 Interceptor", "zip": "milano_95_interceptor.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/milano-95-interceptor-low-poly-model-0c89233ec030458dbeceda99dbb8533f",
       "muso": "+X", "lunghezza": 3.95, "togli": "lightbar|copstuff", "barra_blu": true, "targa": "CC123AB",
-      "livrea": {"materiale": "blu_cc", "fondo": [0.03, 0.05, 0.14], "tetto": [0.92, 0.92, 0.90],
-                 "fianco": "veicoli_esterni/livrea_carabinieri_fianco.png", "cofano": "veicoli_esterni/livrea_carabinieri_cofano.png"}
+      "livrea": {"materiale": "blu_cc", "dipinto": "veicoli_esterni/dipinto_414", "retro": [0.02, 0.03, 0.10]}
     },
     {
       "id": "466", "nome": "Asti Stradale '89", "zip": "asti_stradale_89.zip",
@@ -42,8 +41,7 @@
       "id": "416", "nome": "Shvan '92 Ambulance", "zip": "shvan_92_ambulanza.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/shvan-92-ambulance-low-poly-model-2856dd3c61f940909dced9a5c0379484",
       "lunghezza": 5.30, "togli": "lightbar", "barra_blu": true, "targa": "AM118LE",
-      "livrea": {"materiale": "bianco_auto", "tinta": [0.97, 0.97, 0.95], "pulisci": [[0.55, 0.70, 1.0, 1.0]],
-                 "fianco": "veicoli_esterni/livrea_ambulanza_fianco.png", "cofano": "veicoli_esterni/livrea_ambulanza_cofano.png"}
+      "livrea": {"materiale": "bianco_auto", "dipinto": "veicoli_esterni/dipinto_416", "retro": [0.97, 0.97, 0.95]}
     },
     {
       "id": "462", "nome": "Old Scooter", "zip": "old_scooter.zip",
@@ -129,14 +127,13 @@
       "id": "415", "nome": "Trinity '03", "zip": "trinity_03.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/trinity-03-low-poly-model-32ac065960334899afc8ff6fbb2d79ee",
       "lunghezza": 4.66, "barra_blu": true, "targa": "PS123AB",
-      "livrea": {"materiale": "azzurro_ps", "fondo": [0.10, 0.24, 0.52],
-                 "fianco": "veicoli_esterni/livrea_polizia_fianco.png", "cofano": "veicoli_esterni/livrea_polizia_cofano.png"}
+      "livrea": {"materiale": "azzurro_ps", "dipinto": "veicoli_esterni/dipinto_415", "retro": [0.27, 0.43, 0.64]}
     },
     {
       "id": "420", "nome": "Kiri '10", "zip": "kiri_10.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6",
       "lunghezza": 4.60, "targa": "LE420TX", "insegna_taxi": "veicoli_esterni/livrea_taxi_insegna.png",
-      "livrea": {"materiale": "bianco_auto", "fondo": [0.95, 0.95, 0.93], "fianco": "veicoli_esterni/livrea_taxi_fianco.png"}
+      "livrea": {"materiale": "bianco_auto", "dipinto": "veicoli_esterni/dipinto_420", "retro": [0.95, 0.95, 0.93]}
     }
   ]
 }

@@ -64,6 +64,14 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
 - Altri campi del JSON: senza `"muso"` lo capisce dai nomi delle ruote FL/RL; le ruote si raggruppano per posizione
   (l'ambulanza ha due ruote chiamate "RL"); `"togli"` guarda anche i nomi dei materiali; `"materiali"` dà un nome
   fisso (non ricolorato) a un materiale del modello; `"texture_px"` per un modello con un atlante solo (scooter: 512).
+- **Livree belle: le dipinge Nano Banana** (deciso con l'utente, dic 2026; le scritte fatte col nostro font gli
+  sembravano "orribili"). `blender -b --python Tools/livree_viste.py -- <cartella> <id>...` fa le viste piatte
+  (fianco sinistro, destro, dall'alto, 200 px/m) e un foglio unico: l'utente lo dà a Nano Banana chiedendo di
+  dipingere la livrea **senza spostare niente**, poi `python3 Tools/livree_ritaglia.py <cartella> <foglio_dipinto>`
+  ritaglia e rimette a misura ogni vista (`Modelli/veicoli_esterni/dipinto_<id>_*.png`). Nel JSON:
+  `"livrea": {"materiale": ..., "dipinto": "veicoli_esterni/dipinto_<id>", "retro": [rgb]}`: ogni faccia di
+  carrozzeria prende i colori dalla vista verso cui guarda; muso e coda il colore pieno `retro`.
+  Fatti così: Gazzella 414, Pantera 415, ambulanza 416, taxi 420. Manda all'utente **un file solo**, non dodici.
 - `Modelli/veicoli.py` salta gli id che stanno in `veicoli_esterni.json`.
 - Crediti: `Modelli/veicoli_esterni/LEGGIMI.md` e `README.md` (CC-BY: il nome dell'autore va nei crediti).
 
