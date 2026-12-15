@@ -89,6 +89,15 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [x] **Controllo partita a Unity appena aperto**: rifatto il 13 dicembre 2026, OK con 3483 MB (soglia 5500). I 5700 MB di prima erano l'editor aperto da molte partite
 - [ ] **Shader del terreno su cellulare**: è diventato pesante, va misurato su un telefono
 - [ ] **Lecce**: 862 MB di mesh contro i 527 di Galatina; alleggerire o caricare a pezzi
+- [ ] **Da fare alla prossima sessione dal PC** (servono Unity e le misure; deciso con l'utente il 15/12/2026)
+  1. **Filtro PS2 che spreca lavoro**: `Core/PsxLook.cs` disegna il mondo a piena risoluzione e poi lo rimpicciolisce a 480 righe; su Full HD la scheda video fa circa 5 volte il lavoro che si vede. Far disegnare la camera direttamente a 480 righe (a vista non cambia niente, l'HUD resta nitido).
+  2. **Contatore fotogrammi** attivabile con un tasto e **giro di misura automatico** su punti fissi (centro di Lecce, campagna, mare, traffico) che salva i numeri in un file: misurare prima e dopo il punto 1.
+  3. **Passaggio a URP**, solo se i numeri dicono che serve ancora, su un ramo a parte. Controllo fatto leggendo il codice il 15/12/2026:
+     - da riscrivere: gli shader `Mondo`, `Terreno`, `Lontano` e `Mare` (in `Resources/Salento/`), e il filtro PS2 (in URP non esiste più `OnRenderImage`; si usa la scala di risoluzione di URP);
+     - 8 script chiedono lo shader `Standard` (diventerebbe rosa): `LandmarkBuilder`, `BillboardGenerator`, `SalentoAtmosphere`, `Stemmi`, `Telefonino`, `Weapons`, `SalaSlotInterno`, `MissionMarker`; meglio passarli a `Salento/Mondo`;
+     - quasi sicuramente vanno così: `Particella`, `Scritta`, `LampCorona`, `LuceSemaforo` (guardare solo la nebbia), gli shader Unlit/Sprites, nebbia, luce ambiente e sole impostati dal codice;
+     - 189 modelli FBX/GLB: materiali da convertire col Render Pipeline Converter di Unity;
+     - alla fine l'utente apre il gioco e controlla che non ci sia niente di rosa e che luci e lampioni siano uguali a prima.
 
 ## 6. Mondo: cose lasciate a metà
 
