@@ -199,7 +199,147 @@ Stemma di una marca di veicoli inventata, marca "Quaddo": Adesivo con quattro ru
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A20 · Scritta Fiet Pandora
+### A20 · Stemma Folksvaga (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/folksvaga.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Folksvaga": Marca tedesca di utilitarie popolari. Stemma tondo cromato con tre omini stilizzati in fila, in rilievo su fondo blu scuro, e la scritta "FOLKSVAGA" sottile sul bordo. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A21 · Stemma Opal (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/opal.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Opal": Marca tedesca di berline. Anello cromato con al centro una pietra ovale sfaccettata color opale lattiginoso, sotto la scritta "OPAL" in stampatello. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A22 · Stemma Baviera (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/baviera.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Baviera": Marca tedesca di berline sportive. Stemma tondo cromato con un'aquila argentata ad ali aperte su fondo rosso scuro e la scritta "BAVIERA" in alto. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A23 · Stemma Renò (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/reno.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Renò": Marca francese di utilitarie. Stemma esagonale giallo smaltato con un giglio di Francia nero stilizzato al centro e la scritta "RENÒ" sotto, con l'accento. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A24 · Stemma Pegiò (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/pegio.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Pegiò": Marca francese di berline. Stemma ovale blu notte con una spiga di grano argentata in diagonale e la scritta "PEGIÒ" cromata, con l'accento. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A25 · Stemma Fordo (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/fordo.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Fordo": Marca americana. Targhetta rettangolare rossa con gli angoli tagliati, bordo cromato e la scritta "FORDO" in stampatello bianco squadrato, stile americano anni '70. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A26 · Stemma Gip (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/gip.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Gip": Marca americana di fuoristrada. Targhetta nera opaca con la scritta "GIP" in grosse lettere militari color sabbia, bulloni agli angoli. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A27 · Stemma Land Roger (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/land_roger.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Land Roger": Marca inglese di fuoristrada. Rettangolo nero con bordo cromato, una piccola bussola cromata a sinistra e la scritta "LAND ROGER" in rilievo. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A28 · Stemma Volva (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/volva.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Volva": Marca svedese di station wagon. Scudo blu con un'alce argentata stilizzata e una sottile fascia gialla in basso con la scritta "VOLVA". Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A29 · Stemma Sit (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/sit.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Sit": Marca spagnola di utilitarie. Stemma quadrato con gli angoli arrotondati, fondo giallo, una grande "S" rossa a forma di onda e la scritta "SIT" piccola sotto. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A30 · Stemma Dacio (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/dacio.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Dacio": Marca rumena di auto economiche. Scudo blu con un drago-lupo argentato stilizzato e la scritta "DACIO" in stampatello sopra. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A31 · Stemma Toyotta (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/toyotta.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Toyotta": Marca giapponese di pick-up e fuoristrada. Ovale argento con tre petali di ciliegio rossi al centro e la scritta "TOYOTTA" sotto. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A32 · Stemma Susuki (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/susuki.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Susuki": Marca giapponese di fuoristrada piccoli e moto. Ovale bianco smaltato con un'onda giapponese stilizzata blu e la scritta "SUSUKI" blu. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A33 · Stemma Yamaka (marca nuova)
+
+Misura: `--logo 256 → Resources/Salento/Marche/yamaka.png`
+
+```
+Formato 1:1, quadrato.
+Stemma di una marca di veicoli inventata, marca "Yamaka": Marca giapponese di moto, adesivo da serbatoio: un ventaglio giapponese aperto rosso e la scritta "YAMAKA" nera in corsivo sportivo. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A34 · Scritta Fiet Pandora
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/pandora.png`
 
@@ -209,7 +349,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A21 · Scritta Fiet Duo
+### A35 · Scritta Fiet Duo
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/duo.png`
 
@@ -219,7 +359,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A22 · Scritta Fiet Punta
+### A36 · Scritta Fiet Punta
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/punta.png`
 
@@ -229,7 +369,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A23 · Scritta Piaggo Apetta Car
+### A37 · Scritta Piaggo Apetta Car
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/apetta_car.png`
 
@@ -239,7 +379,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A24 · Scritta Fiet Bassa Marea SW
+### A38 · Scritta Fiet Bassa Marea SW
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/bassa_marea_sw.png`
 
@@ -249,7 +389,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A25 · Scritta Fiet Sentiero
+### A39 · Scritta Fiet Sentiero
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/sentiero.png`
 
@@ -259,7 +399,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A26 · Scritta Fiet Cinquino
+### A40 · Scritta Fiet Cinquino
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/cinquino.png`
 
@@ -269,7 +409,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A27 · Scritta Fiet Tizio
+### A41 · Scritta Fiet Tizio
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/tizio.png`
 
@@ -279,7 +419,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A28 · Scritta Autonera Primula
+### A42 · Scritta Autonera Primula
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/primula.png`
 
@@ -289,7 +429,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A29 · Scritta Fiet Rimo
+### A43 · Scritta Fiet Rimo
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/rimo.png`
 
@@ -299,7 +439,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A30 · Scritta Fiet 128
+### A44 · Scritta Fiet 128
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/128.png`
 
@@ -309,7 +449,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A31 · Scritta Lancetta Ipsilon
+### A45 · Scritta Lancetta Ipsilon
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/ipsilon.png`
 
@@ -319,7 +459,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A32 · Scritta Fiet Tempera
+### A46 · Scritta Fiet Tempera
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/tempera.png`
 
@@ -329,7 +469,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A33 · Scritta Fiet Regatta Weekend
+### A47 · Scritta Fiet Regatta Weekend
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/regatta_weekend.png`
 
@@ -339,7 +479,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A34 · Scritta Alfa Remo 157
+### A48 · Scritta Alfa Remo 157
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/157.png`
 
@@ -349,7 +489,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A35 · Scritta Fiet Bis
+### A49 · Scritta Fiet Bis
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/bis.png`
 
@@ -359,7 +499,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A36 · Scritta Fiet Pandora 4x4
+### A50 · Scritta Fiet Pandora 4x4
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/pandora_4x4.png`
 
@@ -369,7 +509,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A37 · Scritta Fiet Cromo
+### A51 · Scritta Fiet Cromo
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/cromo.png`
 
@@ -379,7 +519,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A38 · Scritta Fiet Ducatone
+### A52 · Scritta Fiet Ducatone
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/ducatone.png`
 
@@ -389,7 +529,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A39 · Scritta Fiet Scudetto
+### A53 · Scritta Fiet Scudetto
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/scudetto.png`
 
@@ -399,7 +539,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A40 · Scritta Mitsubushi L201
+### A54 · Scritta Mitsubushi L201
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/l201.png`
 
@@ -409,7 +549,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A41 · Scritta Lancetta Epsilon
+### A55 · Scritta Lancetta Epsilon
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/epsilon.png`
 
@@ -419,7 +559,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A42 · Scritta Lancetta Prismo
+### A56 · Scritta Lancetta Prismo
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/prismo.png`
 
@@ -429,7 +569,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A43 · Scritta Lancetta Dedalo
+### A57 · Scritta Lancetta Dedalo
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/dedalo.png`
 
@@ -439,7 +579,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A44 · Scritta Alfa Remo Giulietto
+### A58 · Scritta Alfa Remo Giulietto
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/giulietto.png`
 
@@ -449,7 +589,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A45 · Scritta Fiet Ulisso
+### A59 · Scritta Fiet Ulisso
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/ulisso.png`
 
@@ -459,7 +599,7 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A46 · Scritta Lata Neve 4x4
+### A60 · Scritta Lata Neve 4x4
 
 Misura: `--logo 512 → Resources/Salento/Marche/scritte/neve_4x4.png`
 

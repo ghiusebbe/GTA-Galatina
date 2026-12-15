@@ -59,6 +59,24 @@ MARCHE = [
     ("Quaddo", "Adesivo con quattro ruote stilizzate in quadrato e la scritta arancione \"QUADDO\", stile fuoristrada."),
 ]
 
+# marche straniere nuove: nel gioco non ci sono ancora mezzi loro (si assegnano dopo, in veicoli.json)
+MARCHE_STRANIERE = [
+    ("Folksvaga", "Marca tedesca di utilitarie popolari. Stemma tondo cromato con tre omini stilizzati in fila, in rilievo su fondo blu scuro, e la scritta \"FOLKSVAGA\" sottile sul bordo."),
+    ("Opal", "Marca tedesca di berline. Anello cromato con al centro una pietra ovale sfaccettata color opale lattiginoso, sotto la scritta \"OPAL\" in stampatello."),
+    ("Baviera", "Marca tedesca di berline sportive. Stemma tondo cromato con un'aquila argentata ad ali aperte su fondo rosso scuro e la scritta \"BAVIERA\" in alto."),
+    ("Renò", "Marca francese di utilitarie. Stemma esagonale giallo smaltato con un giglio di Francia nero stilizzato al centro e la scritta \"RENÒ\" sotto, con l'accento."),
+    ("Pegiò", "Marca francese di berline. Stemma ovale blu notte con una spiga di grano argentata in diagonale e la scritta \"PEGIÒ\" cromata, con l'accento."),
+    ("Fordo", "Marca americana. Targhetta rettangolare rossa con gli angoli tagliati, bordo cromato e la scritta \"FORDO\" in stampatello bianco squadrato, stile americano anni '70."),
+    ("Gip", "Marca americana di fuoristrada. Targhetta nera opaca con la scritta \"GIP\" in grosse lettere militari color sabbia, bulloni agli angoli."),
+    ("Land Roger", "Marca inglese di fuoristrada. Rettangolo nero con bordo cromato, una piccola bussola cromata a sinistra e la scritta \"LAND ROGER\" in rilievo."),
+    ("Volva", "Marca svedese di station wagon. Scudo blu con un'alce argentata stilizzata e una sottile fascia gialla in basso con la scritta \"VOLVA\"."),
+    ("Sit", "Marca spagnola di utilitarie. Stemma quadrato con gli angoli arrotondati, fondo giallo, una grande \"S\" rossa a forma di onda e la scritta \"SIT\" piccola sotto."),
+    ("Dacio", "Marca rumena di auto economiche. Scudo blu con un drago-lupo argentato stilizzato e la scritta \"DACIO\" in stampatello sopra."),
+    ("Toyotta", "Marca giapponese di pick-up e fuoristrada. Ovale argento con tre petali di ciliegio rossi al centro e la scritta \"TOYOTTA\" sotto."),
+    ("Susuki", "Marca giapponese di fuoristrada piccoli e moto. Ovale bianco smaltato con un'onda giapponese stilizzata blu e la scritta \"SUSUKI\" blu."),
+    ("Yamaka", "Marca giapponese di moto, adesivo da serbatoio: un ventaglio giapponese aperto rosso e la scritta \"YAMAKA\" nera in corsivo sportivo."),
+]
+
 # scritte cromate dei modelli più comuni (peso >= 3 in veicoli.json, più le auto speciali)
 def modelli():
     v = json.load(open(os.path.join(HERE, "..", "..", "Assets", "Salento", "Resources", "Salento", "veicoli.json"),
@@ -75,13 +93,18 @@ def modelli():
 
 
 def slug(t):
-    return re.sub(r"[^a-z0-9]+", "_", t.lower().replace("ì", "i")).strip("_")
+    return re.sub(r"[^a-z0-9]+", "_", t.lower().replace("ì", "i").replace("ò", "o").replace("à", "a").replace("è", "e").replace("ù", "u")).strip("_")
 
 
 def sezione_a():
     out = []
     for marca, desc in MARCHE:
         out.append(dict(nome=f"Stemma {marca}", formato="1:1", misura=f"--logo 256 → Resources/Salento/Marche/{slug(marca)}.png",
+                        testo=f"Stemma di una marca di veicoli inventata, marca \"{marca}\": {desc}" + NO_VERO + CROMO,
+                        coda=CODA_FOTO))
+    for marca, desc in MARCHE_STRANIERE:
+        out.append(dict(nome=f"Stemma {marca} (marca nuova)", formato="1:1",
+                        misura=f"--logo 256 → Resources/Salento/Marche/{slug(marca)}.png",
                         testo=f"Stemma di una marca di veicoli inventata, marca \"{marca}\": {desc}" + NO_VERO + CROMO,
                         coda=CODA_FOTO))
     for marca, modello in modelli():
