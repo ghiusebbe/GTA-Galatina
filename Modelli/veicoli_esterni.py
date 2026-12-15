@@ -200,7 +200,7 @@ _FONT = {  # 5x7, righe dall'alto
 }
 
 
-def targa_italiana(testo, w=128, h=32):
+def targa_italiana(testo, w=256, h=56):
     """Targa bianca con le bande blu ai lati e il testo nero (riga 0 = fondo, come vuole Blender)."""
     a = np.ones((h, w, 4), dtype=np.float32)
     a[..., :3] = (0.93, 0.93, 0.90)
@@ -208,7 +208,7 @@ def targa_italiana(testo, w=128, h=32):
     a[:, :banda, :3] = (0.05, 0.18, 0.62)
     a[:, w - banda:, :3] = (0.05, 0.18, 0.62)
     a[:2, :, :3] = a[-2:, :, :3] = a[:, :2, :3] = a[:, -2:, :3] = 0.15
-    sc = max(1, (h - 8) // 7)
+    sc = max(1, min((h - 10) // 7, (w - 2 * banda - 10) // (len(testo) * 6)))   # il testo sta tra le bande blu
     larg = len(testo) * 6 * sc
     x0 = banda + (w - 2 * banda - larg) // 2
     y0 = (h - 7 * sc) // 2
@@ -283,7 +283,7 @@ def rimappa_targa(o):
     bm.from_mesh(o.data)
     uv = bm.loops.layers.uv.verify()
     bm.faces.ensure_lookup_table()
-    visti = set()
+    visti, isole = set(), []
     for f0 in bm.faces:
         if f0.index in visti:
             continue
@@ -297,6 +297,32 @@ def rimappa_targa(o):
                     if g.index not in visti:
                         visti.add(g.index)
                         coda.append(g)
+        isole.append(isola)
+
+    # Nei modelli scaricati una targa è fatta di tanti pezzetti staccati: se ognuno prendesse tutta la texture
+    # il numero si ripeterebbe. Pezzi a meno di 3 cm l'uno dall'altro sono la stessa targa.
+    def scatola(isola):
+        cs = [v.co for f in isola for v in f.verts]
+        return [min(c[i] for c in cs) for i in range(3)], [max(c[i] for c in cs) for i in range(3)]
+
+    gruppi = [[isola, *scatola(isola)] for isola in isole]
+    unito = True
+    while unito:
+        unito = False
+        for i in range(len(gruppi)):
+            for j in range(i + 1, len(gruppi)):
+                a, b = gruppi[i], gruppi[j]
+                if all(a[1][k] - 0.03 <= b[2][k] and b[1][k] - 0.03 <= a[2][k] for k in range(3)):
+                    a[0] = a[0] + b[0]
+                    a[1] = [min(a[1][k], b[1][k]) for k in range(3)]
+                    a[2] = [max(a[2][k], b[2][k]) for k in range(3)]
+                    del gruppi[j]
+                    unito = True
+                    break
+            if unito:
+                break
+
+    for isola, _lo, _hi in gruppi:
         vs = {v for f in isola for v in f.verts}
         xs = [v.co.x for v in vs]
         ys = [v.co.y for v in vs]
