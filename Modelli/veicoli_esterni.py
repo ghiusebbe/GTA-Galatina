@@ -667,6 +667,17 @@ def fessure(objs, larga=0.007):
         for p in pelle:
             for e in p.edge_keys:
                 conta.setdefault(e, []).append(p)
+        # solo i bordi veri dello sportello (dove è stato tagliato), non quelli fra la pelle e un solco o un
+        # listello di un altro materiale
+        # (per posizione: il glTF divide i vertici dove cambia il materiale)
+        def chiave(e):
+            return frozenset(tuple(round(c, 4) for c in me.vertices[i].co) for i in e)
+        tutte = {}
+        for p in me.polygons:
+            for e in p.edge_keys:
+                k = chiave(e)
+                tutte[k] = tutte.get(k, 0) + 1
+        conta = {e: ps for e, ps in conta.items() if tutte[chiave(e)] == 1}
         bm = bmesh.new()
         bm.from_mesh(me)
         bm.verts.ensure_lookup_table()

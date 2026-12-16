@@ -258,16 +258,45 @@ def loft(anelli, tappo_primo=True, tappo_ultimo=True):
     return bm
 
 
+def solco(z, largo=0.012, fondo=0.006):
+    """Solco orizzontale tutto attorno alla carrozzeria (per `scafo_ad_anelli(rilievi=...)`): [(z, spostamento)]."""
+    return [(z - largo / 2, 0.0), (z - largo / 4, -fondo), (z + largo / 4, -fondo), (z + largo / 2, 0.0)]
+
+
+def modanatura(z, alta=0.03, sporge=0.008):
+    """Modanatura (listello in rilievo) orizzontale attorno alla carrozzeria, con i fianchi smussati."""
+    return [(z - alta / 2, 0.0), (z - alta / 2 + sporge * 0.6, sporge), (z + alta / 2 - sporge * 0.6, sporge),
+            (z + alta / 2, 0.0)]
+
+
+def _sposta_anello(pts, d):
+    """Sposta i punti di un anello orizzontale di `d` metri verso fuori (d < 0: verso dentro)."""
+    n = len(pts)
+    out = []
+    for i in range(n):
+        a, b = pts[i - 1], pts[(i + 1) % n]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        lung = math.hypot(tx, ty) or 1.0
+        out.append((pts[i][0] + d * ty / lung, pts[i][1] - d * tx / lung, pts[i][2]))
+    return out
+
+
 def scafo_ad_anelli(sag, zs, muso=None, mezza_max=None, y_pianta=None, r_av=0.10, r_di=0.04,
-                    n_ang=6, n_av=6, n_lato=10, n_di=4):
+                    n_ang=6, n_av=6, n_lato=10, n_di=4, rilievi=()):
     """Carrozzeria liscia dalle tre sagome: un anello orizzontale (rettangolo con angoli tondi) per ogni quota di
     `zs`. A ogni quota muso e coda vengono dal fianco, la mezza larghezza dal fronte, e lungo il fianco la
     larghezza segue la sagoma "sopra". Tutti gli anelli hanno gli stessi punti nello stesso ordine: con quote fitte
     dove il profilo cambia, oblique e spigoli vengono lisci (niente facce piatte da intersezione, niente gradini).
     `muso(z)` e `mezza_max(z)` sostituiscono, se dati, i valori letti dal fianco e dal fronte (per lasciare fuori
     pezzi che nel disegno stanno davanti o di lato, come il parafango o il cassone); `y_pianta` = (y0, y1) limita
-    dove leggere la larghezza sulla sagoma "sopra"."""
+    dove leggere la larghezza sulla sagoma "sopra".
+    `rilievi`: liste da `solco()` e `modanatura()`; le quote di `zs` troppo vicine a un rilievo vengono saltate."""
     sg = Sagome(sag)
+    sposta = {}
+    for r in rilievi:
+        sposta.update(dict(r))
+    zs = sorted([z for z in zs if all(abs(z - q) > 0.006 for r in rilievi for q in (r[0][0], r[-1][0]))
+                 and not any(r[0][0] < z < r[-1][0] for r in rilievi)] + list(sposta))
     anelli = []
     for z in zs:
         y0 = muso(z) if muso else sg.muso(z)
@@ -283,6 +312,8 @@ def scafo_ad_anelli(sag, zs, muso=None, mezza_max=None, y_pianta=None, r_av=0.10
             if abs(x) > lim:
                 x = math.copysign(lim, x)
             pts.append((x, y, z))
+        if sposta.get(z):
+            pts = _sposta_anello(pts, sposta[z])
         anelli.append(pts)
     return loft(anelli)
 

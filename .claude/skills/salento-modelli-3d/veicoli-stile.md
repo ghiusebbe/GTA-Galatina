@@ -134,6 +134,9 @@ Metodo per fare un veicolo da zero che stia accanto alla serie (primo: l'Ape 50,
    come pezzo a parte con le sue tabelle (`kit.loft` di sezioni). Da non rifare: l'intersezione delle tre sagome
    (`kit.scafo_da_sagome`) viene "scolpita" a facce piatte; anelli coi punti presi a distanza uguale lungo il
    contorno o a raggiera fanno pieghe; fette lungo Y su griglia fissa fanno scalini sulle oblique.
+   Solchi e modanature come nella serie: `rilievi=[kit.solco(z), kit.modanatura(z)]` aggiunge anelli rientrati o
+   sporgenti; il fondo dei solchi e la faccia del listello vanno nel materiale 1 (scuro, `UV_SCURO`), altrimenti
+   bianco su bianco non si leggono. Le fessure degli sportelli seguono solo i bordi veri del taglio.
    `kit.Sagome` dà le misure per appoggiarci fari e dettagli.
    Le costanti del disegno (bordi, terra, ruota) sono in cima allo script. Il disegno non entra nel progetto, solo
    il JSON. Controllo: le viste del modello (`livree_viste.py` fa anche "fronte") con le linee del disegno sopra,

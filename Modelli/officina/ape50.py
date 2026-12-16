@@ -44,9 +44,14 @@ MUSO = [(0.236, -0.80), (0.26, -0.83), (0.31, -0.86), (0.36, -0.90), (0.42, -0.9
         (0.99, -0.862), (1.05, -0.824), (1.08, -0.8135), (1.2753, -0.6765), (1.3183, -0.6685), (1.3285, -0.6544),
         (1.3444, -0.6165), (1.3588, -0.5425), (1.3625, -0.49)]
 # quote degli anelli della carrozzeria: fitte dove il fianco cambia (base del parabrezza, tetto)
-Z_ANELLI = [0.237, 0.26, 0.31, 0.36, 0.42, 0.50, 0.58, 0.66, 0.74, 0.80, 0.86, 0.90, 0.94, 0.99, 1.05, 1.08,
-            1.20, 1.25, 1.2753, 1.30, 1.318, 1.33, 1.345, 1.355, 1.361]
-MEZZA_CABINA = 0.505                          # sotto la cintura il fronte del disegno mostra il cassone, più largo
+Z_ANELLI = [0.237, 0.26, 0.31, 0.36, 0.42, 0.50, 0.58, 0.66, 0.74, 0.80, 0.86, 0.90, 0.94, 0.99, 1.08,
+            1.20, 1.2753, 1.30, 1.318, 1.33, 1.345, 1.355, 1.361]
+MEZZA_CABINA = 0.505
+# solchi e modanature attorno alla cabina, come nelle auto della serie: listello sotto i vetri (cintura),
+# solco sotto i fari che separa la fascia bassa
+SOLCHI = [(0.555, 0.016, 0.009)]                               # quota, larghezza, profondità
+LISTELLO = (0.865, 0.04, 0.014)                                 # quota, altezza, sporgenza (scuro, come la serie)
+RILIEVI = [kit.solco(*s_) for s_ in SOLCHI] + [kit.modanatura(*LISTELLO)]                          # sotto la cintura il fronte del disegno mostra il cassone, più largo
 
 # parafango davanti, sopra e sotto (z alle y), dal fianco del disegno
 PARAF_SU = [(-1.268, 0.375), (-1.258, 0.43), (-1.235, 0.462), (-1.209, 0.484), (-1.149, 0.517), (-1.046, 0.549),
@@ -68,7 +73,11 @@ CASS_Z = (0.49, 0.52, 0.76)                  # sotto del pianale, sopra del pian
 def cabina(off):
     bm = kit.scafo_ad_anelli(PROF, Z_ANELLI, muso=lambda z: kit.interpola(MUSO, z),
                              mezza_max=lambda z: MEZZA_CABINA, y_pianta=(-0.93, 0.0),
-                             n_ang=4, n_av=4, n_lato=6, n_di=3)
+                             n_ang=4, n_av=4, n_lato=6, n_di=3, rilievi=RILIEVI)
+    for f in bm.faces:                                   # fondo dei solchi scuro, come le fessure degli sportelli
+        zc = f.calc_center_median().z
+        if any(abs(zc - zs_) < la / 4 for zs_, la, _ in SOLCHI) or abs(zc - LISTELLO[0]) < LISTELLO[1] / 2 - 0.002:
+            f.material_index = 1
     z0, z1 = Z_VETRI
     zp0, zp1 = Z_PARABREZZA
     zl0, zl1 = LUNOTTO[1], LUNOTTO[2]
