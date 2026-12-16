@@ -241,6 +241,52 @@ def scafo_da_sagome(sag):
     return bm
 
 
+def loft(anelli, tappo_primo=True, tappo_ultimo=True):
+    """Superficie che passa per anelli chiusi di punti 3D [(x, y, z), ...], tutti con lo stesso numero di punti."""
+    bm = bmesh.new()
+    vv = [[bm.verts.new(p) for p in a] for a in anelli]
+    n = len(vv[0])
+    for a, b in zip(vv, vv[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    if tappo_primo:
+        bm.faces.new(list(reversed(vv[0])))
+    if tappo_ultimo:
+        bm.faces.new(vv[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
+def scafo_ad_anelli(sag, zs, muso=None, mezza_max=None, y_pianta=None, r_av=0.10, r_di=0.04,
+                    n_ang=6, n_av=6, n_lato=10, n_di=4):
+    """Carrozzeria liscia dalle tre sagome: un anello orizzontale (rettangolo con angoli tondi) per ogni quota di
+    `zs`. A ogni quota muso e coda vengono dal fianco, la mezza larghezza dal fronte, e lungo il fianco la
+    larghezza segue la sagoma "sopra". Tutti gli anelli hanno gli stessi punti nello stesso ordine: con quote fitte
+    dove il profilo cambia, oblique e spigoli vengono lisci (niente facce piatte da intersezione, niente gradini).
+    `muso(z)` e `mezza_max(z)` sostituiscono, se dati, i valori letti dal fianco e dal fronte (per lasciare fuori
+    pezzi che nel disegno stanno davanti o di lato, come il parafango o il cassone); `y_pianta` = (y0, y1) limita
+    dove leggere la larghezza sulla sagoma "sopra"."""
+    sg = Sagome(sag)
+    anelli = []
+    for z in zs:
+        y0 = muso(z) if muso else sg.muso(z)
+        y1 = sg.retro(z)
+        w = sg.mezza(z)
+        if mezza_max:
+            w = min(w, mezza_max(z))
+        giro = rettangolo_tondo(y0, y1, w, r_av, r_di, n_ang, n_av, n_lato, n_di)
+        pts = []
+        for x, y in giro:
+            yp = min(max(y, y_pianta[0]), y_pianta[1]) if y_pianta else y
+            lim = max(abs(v) for v in _tagli(sag["sopra"], 1, yp, 0))
+            if abs(x) > lim:
+                x = math.copysign(lim, x)
+            pts.append((x, y, z))
+        anelli.append(pts)
+    return loft(anelli)
+
+
 def _tagli(poli, asse_taglio, valore, asse_val):
     """Valori di `asse_val` dove il poligono incrocia la retta asse_taglio = valore."""
     out = []

@@ -126,11 +126,20 @@ Metodo per fare un veicolo da zero che stia accanto alla serie (primo: l'Ape 50,
 4. **Da un disegno in proiezione ortogonale** (fianco col muso a destra, fronte, sopra): l'utente vuole il modello
    *uguale* alle viste, non "ispirato". `Tools/sagome_da_proiezioni.py` riempie le viste, toglie ruote, cassone e specchietti
    (restano pezzi a sé) e scrive il contorno di ogni vista, lisciato lungo la linea e poi semplificato;
-   `kit.scafo_da_sagome` tira ogni contorno lungo la sua direzione e tiene la parte comune (booleano EXACT):
-   le parti dritte (parabrezza inclinato) vengono piani lisci. Non farla a fette con punti su una griglia fissa:
-   sulle parti oblique vengono gli scalini. `kit.Sagome` dà le misure per appoggiarci fari e dettagli.
+   `kit.scafo_ad_anelli` fa la carrozzeria con un anello orizzontale (`rettangolo_tondo`) per ogni quota: muso
+   dal fianco (meglio una tabella `MUSO = [(z, y)]` ripulita dai tremolii del tratto), mezza larghezza dal fronte,
+   e lungo il fianco la larghezza della sagoma "sopra". Quote fitte dove il profilo cambia (base del parabrezza,
+   tetto), rade dove è dritto: oblique lisce, spigoli morbidi, 3.000-3.500 triangoli. Lascia fuori dagli anelli
+   quello che nel disegno sta davanti o di lato (parafango, cassone: `muso=`, `mezza_max=`, `y_pianta=`) e fallo
+   come pezzo a parte con le sue tabelle (`kit.loft` di sezioni). Da non rifare: l'intersezione delle tre sagome
+   (`kit.scafo_da_sagome`) viene "scolpita" a facce piatte; anelli coi punti presi a distanza uguale lungo il
+   contorno o a raggiera fanno pieghe; fette lungo Y su griglia fissa fanno scalini sulle oblique.
+   `kit.Sagome` dà le misure per appoggiarci fari e dettagli.
    Le costanti del disegno (bordi, terra, ruota) sono in cima allo script. Il disegno non entra nel progetto, solo
-   il JSON. Controllo: le viste del modello (`livree_viste.py` fa anche "fronte") con le linee del disegno sopra.
+   il JSON. Controllo: le viste del modello (`livree_viste.py` fa anche "fronte") con le linee del disegno sopra,
+   e la coincidenza delle sagome piene (intersezione / unione, senza la linea di terra): Ape 50 fianco 95%,
+   fronte 97%, sopra 97%. Quasi sempre lo scarto sono pezzi sotto (silenziatore, fiancate, paraspruzzi): guarda
+   il disegno ingrandito in quella zona prima di toccare la carrozzeria.
 5. `scatola` ritorna le **facce** (lo smusso rifà i vertici); gli sportelli si tagliano anche in alto (`z_su`),
    altrimenti il bordo sopra il finestrino viene a dente di sega.
 Niente Pillow: gira anche sul PC dell'utente col Python di Blender. Sportelli spenti anche su 403 (Smart) e 423 (Bokaroo): vengono male.
