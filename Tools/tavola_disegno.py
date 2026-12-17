@@ -25,10 +25,17 @@ tavola.json (pixel del disegno intero; una voce per vista):
     fianco: u = y (muso verso -Y: assi[0] = 1 se il muso è a sinistra), v = z (terra a origine_y, assi[1] = -1)
     sopra:  u = y come nel fianco, v = x (mezzeria a origine_y)
     fronte: u = x (sinistra dell'auto a destra nel disegno: assi[0] = 1), v = z;  dietro: assi[0] = -1
+  - "giro" (facoltativo, gradi): se la vista è storta, la pendenza in pixel di una linea che dovrebbe essere
+    orizzontale (terra nel fianco, mezzeria da sopra), atan(dy/dx) con y verso il basso; viene raddrizzata
   - "scala" in pixel per metro: si calibra sulle misure vere (passo, diametro delle gomme, altezza) e deve
-    venire uguale in tutte le viste (oltre l'1-2% di scarto il disegno non è affidabile)
+    venire uguale in tutte le viste (oltre l'1-2% di scarto il disegno non è affidabile). Se una vista è
+    disegnata più grande o schiacciata, "scala": [orizzontale, verticale] la riporta alle altre: scrivi nel
+    "fonte" quale vista comanda e di quanto hai corretto le altre
   - "togli": rettangoli da cancellare prima di riempire (frecce e rimandi delle quote, scritte, stemmi)
   - "semi": punti di sfondo chiusi da linee (sotto l'auto fra le ruote, fra le quote) da riempire anch'essi
+  - "lato" (sopra, fronte, dietro): "alto", "basso", "sinistro" o "destro" per leggere la mezza larghezza da un
+    bordo solo, quando l'altro è tratteggiato o disegnato peggio (allora la mezzeria in "origine" deve essere
+    giusta: misurala su coppie di linee simmetriche); senza, la media dei due bordi
   - "ruote" (fianco): cerchi delle gomme, tolti dal profilo di sotto; "ponti": tratti da scavalcare
     (specchietti: colonne nella vista da sopra, righe in fronte e dietro)
 
@@ -54,14 +61,24 @@ def font(n=13):
         return ImageFont.load_default()
 
 
+def scale(V):
+    s = V["scala"]
+    return (s, s) if isinstance(s, (int, float)) else tuple(s)
+
+
 def a_metri(V, px, py):
-    (ox, oy), (su, sv), s = V["origine"], V["assi"], V["scala"]
-    return su * (px - ox) / s, sv * (py - oy) / s
+    (ox, oy), (su, sv), (sh, sw) = V["origine"], V["assi"], scale(V)
+    g = math.radians(V.get("giro", 0.0))
+    dx, dy = px - ox, py - oy
+    dx, dy = dx * math.cos(g) + dy * math.sin(g), -dx * math.sin(g) + dy * math.cos(g)
+    return su * dx / sh, sv * dy / sw
 
 
 def a_pixel(V, u, v):
-    (ox, oy), (su, sv), s = V["origine"], V["assi"], V["scala"]
-    return ox + u * s / su, oy + v * s / sv
+    (ox, oy), (su, sv), (sh, sw) = V["origine"], V["assi"], scale(V)
+    g = math.radians(V.get("giro", 0.0))
+    dx, dy = u * sh / su, v * sw / sv
+    return ox + dx * math.cos(g) - dy * math.sin(g), oy + dx * math.sin(g) + dy * math.cos(g)
 
 
 # ---- griglia ------------------------------------------------------------------------------------------------
@@ -121,6 +138,16 @@ def scavalca(pts, tratti):
     return pts
 
 
+def mezza(V, a, b):
+    """Mezza larghezza da un bordo (a: in alto o a sinistra nel disegno) e dall'altro (b)."""
+    lato = V.get("lato")
+    if lato in ("alto", "sinistro"):
+        return abs(a)
+    if lato in ("basso", "destro"):
+        return abs(b)
+    return (abs(a) + abs(b)) / 2
+
+
 def contorni(src, tj, out, controllo=None):
     T = json.load(open(tj))
     im = Image.open(src).convert("L")
@@ -150,7 +177,7 @@ def contorni(src, tj, out, controllo=None):
                         giu.append(a_metri(V, px, sotto))
                 else:
                     a, b = a_metri(V, px, rs.min() + y0), a_metri(V, px, rs.max() + y0)
-                    su.append((a[0], (abs(a[1]) + abs(b[1])) / 2))
+                    su.append((a[0], mezza(V, a[1], b[1])))
             if vista == "fianco":
                 # sotto le ruote il fondo prosegue dritto
                 tratti = []
@@ -162,7 +189,8 @@ def contorni(src, tj, out, controllo=None):
                 res["fianco_sotto"] = scavalca(giu, tratti)
                 chk[vista] = {"sopra": res["fianco_sopra"], "sotto": res["fianco_sotto"]}
             else:
-                tratti = [(a_metri(V, a, 0)[0], a_metri(V, b, 0)[0]) for a, b in V.get("ponti", [])]
+                oy = V["origine"][1]
+                tratti = [(a_metri(V, a, oy)[0], a_metri(V, b, oy)[0]) for a, b in V.get("ponti", [])]
                 res["mezza"] = scavalca(su, tratti)
                 chk[vista] = {"mezza": res["mezza"], "mezza_2": [(u, -w) for u, w in res["mezza"]]}
         else:
@@ -172,8 +200,9 @@ def contorni(src, tj, out, controllo=None):
                 if not len(cs):
                     continue
                 a, b = a_metri(V, cs.min() + x0, r + y0), a_metri(V, cs.max() + x0, r + y0)
-                righe.append((a[1], (abs(a[0]) + abs(b[0])) / 2))
-            tratti = [(a_metri(V, 0, a)[1], a_metri(V, 0, b)[1]) for a, b in V.get("ponti", [])]
+                righe.append((a[1], mezza(V, a[0], b[0])))
+            ox = V["origine"][0]
+            tratti = [(a_metri(V, ox, a)[1], a_metri(V, ox, b)[1]) for a, b in V.get("ponti", [])]
             res[vista] = scavalca(righe, tratti)          # (z, mezza larghezza)
             chk[vista] = {"destra": [(w, z) for z, w in res[vista]], "sinistra": [(-w, z) for z, w in res[vista]]}
     res = {k: [[round(float(a), 4), round(float(b), 4)] for a, b in v] for k, v in res.items()}
