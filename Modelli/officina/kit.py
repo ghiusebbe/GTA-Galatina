@@ -290,6 +290,7 @@ def scafo_ad_anelli(sag, zs, muso=None, mezza_max=None, y_pianta=None, r_av=0.10
     `muso(z)` e `mezza_max(z)` sostituiscono, se dati, i valori letti dal fianco e dal fronte (per lasciare fuori
     pezzi che nel disegno stanno davanti o di lato, come il parafango o il cassone); `y_pianta` = (y0, y1) limita
     dove leggere la larghezza sulla sagoma "sopra".
+    `r_av`, `r_di` (raggi degli angoli in pianta) possono essere funzioni della quota.
     `rilievi`: liste da `solco()` e `modanatura()`; le quote di `zs` troppo vicine a un rilievo vengono saltate."""
     sg = Sagome(sag)
     sposta = {}
@@ -304,7 +305,8 @@ def scafo_ad_anelli(sag, zs, muso=None, mezza_max=None, y_pianta=None, r_av=0.10
         w = sg.mezza(z)
         if mezza_max:
             w = min(w, mezza_max(z))
-        giro = rettangolo_tondo(y0, y1, w, r_av, r_di, n_ang, n_av, n_lato, n_di)
+        giro = rettangolo_tondo(y0, y1, w, r_av(z) if callable(r_av) else r_av,
+                                r_di(z) if callable(r_di) else r_di, n_ang, n_av, n_lato, n_di)
         pts = []
         for x, y in giro:
             yp = min(max(y, y_pianta[0]), y_pianta[1]) if y_pianta else y
@@ -316,6 +318,176 @@ def scafo_ad_anelli(sag, zs, muso=None, mezza_max=None, y_pianta=None, r_av=0.10
             pts = _sposta_anello(pts, sposta[z])
         anelli.append(pts)
     return loft(anelli)
+
+
+# ---- attrezzi per le auto: passaruota, viste del disegno, decalchi ---------------------------------------
+_VISTE = {   # vista: (assi delle coordinate 2D, asse di proiezione)
+    "fianco": ((1, 2), 0), "fronte": ((0, 2), 1), "dietro": ((0, 2), 1), "sopra": ((0, 1), 2)}
+
+
+def _da_vista(vista, u, v, t):
+    (a, b), c = _VISTE[vista]
+    p = [0.0, 0.0, 0.0]
+    p[a], p[b], p[c] = u, v, t
+    return Vector(p)
+
+
+def _direzione(vista, segno):
+    """Da dove si guarda: fianco +1 = da sinistra (+X), fronte = da -Y, dietro = da +Y, sopra = dall'alto."""
+    c = _VISTE[vista][1]
+    d = [0.0, 0.0, 0.0]
+    d[c] = {"fianco": segno, "fronte": -1, "dietro": 1, "sopra": 1}[vista]
+    return Vector(d)
+
+
+def _dentro(p, poli):
+    x, y = p
+    ok = False
+    for i in range(len(poli)):
+        (x0, y0), (x1, y1) = poli[i - 1], poli[i]
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            ok = not ok
+    return ok
+
+
+def _booleano(bm, altri, operazione="DIFFERENCE"):
+    """Booleano EXACT fra il bmesh e una lista di bmesh: ritorna un bmesh nuovo."""
+    def ogg(b, nome):
+        me = bpy.data.meshes.new(nome)
+        b.to_mesh(me)
+        o = bpy.data.objects.new(nome, me)
+        bpy.context.scene.collection.objects.link(o)
+        return o
+    base = ogg(bm, "_base")
+    tagli = [ogg(b, f"_taglio{i}") for i, b in enumerate(altri)]
+    for o in tagli:
+        md = base.modifiers.new("b", "BOOLEAN")
+        md.operation, md.solver, md.object = operazione, "EXACT", o
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(base.evaluated_get(dg))
+    out = bmesh.new()
+    out.from_mesh(me)
+    for o in [base] + tagli:
+        m_ = o.data
+        bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.meshes.remove(m_)
+    bpy.data.meshes.remove(me)
+    bmesh.ops.recalc_face_normals(out, faces=out.faces)
+    return out
+
+
+def passaruota(bm, ruote, seg=24, x_fuori=0.93):
+    """Taglia i passaruota nella carrozzeria: per ogni ruota (y, z, raggio, x_dentro) un cilindro lungo X da
+    ±x_dentro verso fuori, a destra e a sinistra. Ritorna (carrozzeria nuova, vasche dei passaruota), le vasche
+    sono il mezzo cilindro dentro l'arco (materiale del sotto), da x_dentro a `x_fuori` (appena dentro la fiancata)."""
+    cilindri = []
+    vasche = bmesh.new()
+    for y, z, r, xd in ruote:
+        for s in (1, -1):
+            c = bmesh.new()
+            giro = [(y + r * math.cos(2 * math.pi * i / seg), z + r * math.sin(2 * math.pi * i / seg))
+                    for i in range(seg)]
+            _prisma(c, giro, 0, *sorted((s * xd, s * 3.0)))
+            cilindri.append(c)
+            # vasca: mezzo cilindro sopra il mozzo, da x_dentro a x_fuori
+            anelli = []
+            for i in range(seg // 2 + 3):
+                a = math.pi * (i - 1) / (seg // 2)
+                anelli.append([(s * xd, y + r * 0.995 * math.cos(a), z + r * 0.995 * math.sin(a)),
+                               (s * x_fuori, y + r * 0.995 * math.cos(a), z + r * 0.995 * math.sin(a))])
+            vv = [[vasche.verts.new(p) for p in a] for a in anelli]
+            for a, b in zip(vv, vv[1:]):
+                f = vasche.faces.new((a[0], a[1], b[1], b[0]))
+                if (f.calc_center_median() - Vector((s * xd, y, z))).dot(f.normal) > 0:
+                    f.normal_flip()
+            fondo = [vasche.verts.new((s * xd, y + r * math.cos(math.pi * i / (seg // 2)),
+                                       z + r * math.sin(math.pi * i / (seg // 2)))) for i in range(seg // 2 + 1)]
+            f = vasche.faces.new(fondo)
+            if f.normal.x * s < 0:
+                f.normal_flip()
+    out = _booleano(bm, cilindri)
+    for c in cilindri:
+        c.free()
+    bm.free()
+    return out, vasche
+
+
+def taglia_vista(bm, poli, vista, segno=1, scelta=None):
+    """Taglia la carrozzeria lungo i lati del poligono `poli` (coordinate della vista: fianco (y, z), fronte e
+    dietro (x, z), sopra (x, y)), solo sulle facce che guardano verso chi osserva (o scelte da `scelta`), e ritorna
+    le facce che stanno dentro il poligono: per finestrini, sportelli, pannelli disegnati sulla vista."""
+    d = _direzione(vista, segno)
+    (a, b), _ = _VISTE[vista]
+    def guarda(f):
+        return f.normal.dot(d) > 0.25 and (scelta is None or scelta(f))
+    for i in range(len(poli)):
+        (u0, v0), (u1, v1) = poli[i - 1], poli[i]
+        p0, p1 = _da_vista(vista, u0, v0, 0), _da_vista(vista, u1, v1, 0)
+        no = (p1 - p0).cross(d)
+        if no.length < 1e-9:
+            continue
+        bm.normal_update()
+        facce = [f for f in bm.faces if guarda(f)]
+        geom = list({v for f in facce for v in f.verts}) + list({e for f in facce for e in f.edges}) + facce
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=p0, plane_no=no.normalized())
+    bm.normal_update()
+    return [f for f in bm.faces if guarda(f) and _dentro((f.calc_center_median()[a], f.calc_center_median()[b]), poli)]
+
+
+def decalco(bm_src, poli, vista, segno=1, scostamento=0.004, anelli=3):
+    """Pezzo sottile appoggiato sulla carrozzeria (fari, fanali, griglie, prese d'aria): il poligono `poli`,
+    disegnato nella vista, viene proiettato sulla superficie di `bm_src` lungo la direzione della vista e
+    staccato di `scostamento`. Ritorna (bmesh, facce davanti) oppure None se non tocca la carrozzeria."""
+    from mathutils.bvhtree import BVHTree
+    albero = BVHTree.FromBMesh(bm_src)
+    d = _direzione(vista, segno)
+    cu = sum(p[0] for p in poli) / len(poli)
+    cv = sum(p[1] for p in poli) / len(poli)
+    out = bmesh.new()
+    giri = []
+    for k in range(anelli, 0, -1):
+        f = k / anelli
+        giro = []
+        for u, v in poli:
+            uu, vv = cu + (u - cu) * f, cv + (v - cv) * f
+            origine = _da_vista(vista, uu, vv, 0) + d * 5.0
+            hit, no, _, _ = albero.ray_cast(origine, -d, 10.0)
+            if hit is None:
+                out.free()
+                return None
+            giro.append(out.verts.new(hit + no * scostamento))
+        giri.append(giro)
+    origine = _da_vista(vista, cu, cv, 0) + d * 5.0
+    hit, no, _, _ = albero.ray_cast(origine, -d, 10.0)
+    if hit is None:
+        out.free()
+        return None
+    centro = out.verts.new(hit + no * scostamento)
+    n = len(poli)
+    for a, b in zip(giri, giri[1:]):
+        for i in range(n):
+            out.faces.new((a[i - 1], a[i], b[i], b[i - 1]))
+    for i in range(n):
+        out.faces.new((giri[-1][i - 1], giri[-1][i], centro))
+    out.normal_update()
+    for f in out.faces:
+        if f.normal.dot(d) < 0:
+            f.normal_flip()
+    # bordo: una striscia verso la carrozzeria, così di lato non si vede il pezzo staccato
+    bordo = []
+    for i in range(n):
+        v0, v1 = giri[0][i - 1], giri[0][i]
+        g0 = out.verts.new(v0.co - d * scostamento * 1.5)
+        g1 = out.verts.new(v1.co - d * scostamento * 1.5)
+        bordo.append(out.faces.new((v0, g0, g1, v1)))
+    davanti = [f for f in out.faces if f not in bordo]
+    out.normal_update()
+    return out, davanti
+
+
+def cerchio(cu, cv, r, n=16):
+    """Poligono tondo per decalco / taglia_vista."""
+    return [(cu + r * math.cos(2 * math.pi * i / n), cv + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
 
 
 def _tagli(poli, asse_taglio, valore, asse_val):

@@ -2,7 +2,15 @@
 per `kit.scafo_ad_anelli` (Modelli/officina): per ogni vista il contorno della sola carrozzeria (senza ruote,
 cassone, specchietti), in metri. Il disegno resta un riferimento: nel progetto va solo il JSON.
 Le costanti in cima (bordi della vista di fianco, terra, ruota, pavimento, zone) sono quelle del disegno dell'Ape 50.
-Uso: python3 Tools/sagome_da_proiezioni.py <disegno> <uscita.json>"""
+Uso: python3 Tools/sagome_da_proiezioni.py <disegno> <uscita.json>              (disegno dell'Ape)
+     python3 Tools/sagome_da_proiezioni.py <disegno> <uscita.json> <tavola.json> (qualunque disegno)
+<tavola.json> descrive dove stanno le viste nel disegno (pixel), per esempio:
+  {"lunghezza": 4.665, "terra": 285, "soglia": 170,
+   "fianco": {"box": [182, 176, 554, 286], "muso": "sinistra", "ruote": [[257, 251, 30], [473, 253, 31]]},
+   "fronte": {"box": [0, 176, 176, 286]}, "sopra": {"box": [182, 0, 555, 172]}, "apri": 5, "apri_lati": 7}
+"lunghezza" è quella vera (m): la scala viene dalla larghezza del fianco. Le ruote (centro e raggio in pixel)
+vengono tolte dal fianco; "apri" toglie i pezzi sottili (antenne, tergicristalli) dal fianco, "apri_lati" gli
+specchietti da fronte e sopra."""
 import json
 import sys
 
@@ -125,5 +133,58 @@ def main(src, out):
     print({k: len(v) for k, v in sag.items()})
 
 
+def main_tavola(src, out, tavola):
+    t = json.load(open(tavola))
+    im = Image.open(src).convert("L")
+    lin = im.point(lambda v: 0 if v < t.get("soglia", 170) else 255)
+    chiudi = t.get("chiudi", 3)                  # ingrossa le linee per chiudere i buchi del tratto
+    if chiudi > 1:
+        lin = lin.filter(ImageFilter.MinFilter(chiudi))
+    f = lin.convert("RGB")
+    ImageDraw.floodfill(f, (0, 0), (255, 0, 0), thresh=10)
+    a = np.asarray(f)
+    M = ~((a[..., 0] == 255) & (a[..., 1] == 0))
+    if chiudi > 1:                               # e poi la sagoma torna della misura giusta
+        M = np.asarray(Image.fromarray((M * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(chiudi))) > 127
+    fx0, fy0, fx1, fy1 = t["fianco"]["box"]
+    K = (fx1 - fx0) / t["lunghezza"]
+    terra = t["terra"]
+    XM = (fx0 + fx1) / 2
+    segno = -1 if t["fianco"].get("muso", "destra") == "destra" else 1
+
+    def ritaglia(box, apertura):
+        x0, y0, x1, y1 = box
+        m = np.zeros_like(M)
+        m[y0:y1, x0:x1] = M[y0:y1, x0:x1]
+        return apri(m, apertura) if apertura > 1 else m
+
+    side = ritaglia(t["fianco"]["box"], t.get("apri", 1))
+    rr, cc = np.mgrid[0:side.shape[0], 0:side.shape[1]]
+    for cx, cy, r in t["fianco"].get("ruote", []):
+        side[(cc - cx) ** 2 + (rr - cy) ** 2 < r * r] = False
+    fr = ritaglia(t["fronte"]["box"], t.get("apri_lati", 1))
+    top = ritaglia(t["sopra"]["box"], t.get("apri_lati", 1))
+    cs = np.nonzero(fr.any(axis=0))[0]
+    FC = (cs.min() + cs.max()) / 2
+    rs = np.nonzero(top.any(axis=1))[0]
+    TC = (rs.min() + rs.max()) / 2
+
+    def seme(m):
+        rs_, cs_ = np.nonzero(m)
+        i = np.argmin((rs_ - rs_.mean()) ** 2 + (cs_ - cs_.mean()) ** 2)
+        return rs_[i], cs_[i]
+    sag = {
+        "fianco": [[segno * (c - XM) / K, (terra - r_) / K] for r_, c in chiuso(contorno(side, seme(side)), t.get("eps", 0.7), t.get("liscia", 5))],
+        "fronte": [[(c - FC) / K, (terra - r_) / K] for r_, c in chiuso(contorno(fr, seme(fr)), t.get("eps", 0.7), t.get("liscia", 5))],
+        "sopra": [[(TC - r_) / K, segno * (c - XM) / K] for r_, c in chiuso(contorno(top, seme(top)), t.get("eps", 0.7), t.get("liscia", 5))],
+    }
+    sag = {k: [[round(float(a_), 4), round(float(b_), 4)] for a_, b_ in v] for k, v in sag.items()}
+    json.dump(sag, open(out, "w"))
+    print({k: len(v) for k, v in sag.items()}, f"scala {K:.1f} px/m")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if len(sys.argv) > 3:
+        main_tavola(sys.argv[1], sys.argv[2], sys.argv[3])
+    else:
+        main(sys.argv[1], sys.argv[2])
