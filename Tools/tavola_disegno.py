@@ -1,0 +1,313 @@
+"""Leggere un disegno in proiezione ortogonale (tavola con fianco, fronte, dietro, sopra) per l'officina dei veicoli.
+Vedi la skill salento-veicolo-da-disegni. Il disegno resta fuori dal repo; nel repo vanno la tavola (calibrazione) e
+i risultati in metri. Serve python3 con numpy e pillow (sessione cloud).
+
+Comandi:
+  griglia   <disegno> <tavola.json> <vista> <uscita.png> [x0 y0 x1 y1] [passo_px] [largo_px]
+            ritaglio ingrandito con la griglia in pixel del disegno: per leggere le coordinate dei punti di guida
+  contorni  <disegno> <tavola.json> <uscita.json> [controllo_prefisso]
+            contorni in metri di ogni vista, e un'immagine di controllo per vista col contorno sopra il disegno
+  linee     <disegno> <tavola.json> <guide.json> <uscita.json> [controllo_prefisso]
+            segue il tratto del disegno fra pochi punti di guida (come il lazo magnetico): una polilinea in metri
+            per linea, e le immagini di controllo
+  sovrapponi <disegno> <tavola.json> <linee.json> <prefisso>
+            disegna sul disegno linee in metri (tracciate, o i bordi del modello) per confrontarle
+
+tavola.json (pixel del disegno intero; una voce per vista):
+  {"fonte": "URL, autore, licenza", "soglia": 200,
+   "viste": {
+     "fianco": {"box": [x0, y0, x1, y1], "origine": [px, py], "scala": 770.4, "assi": [1, -1],
+                "togli": [[x0, y0, x1, y1]], "semi": [[px, py]], "ruote": [[cx, cy, r]]},
+     "sopra":  {..., "ponti": [[px0, px1]]},
+     "fronte": {..., "ponti": [[py0, py1]]},
+     "dietro": {...}}}
+  - coordinate in metri: u = assi[0] * (px - origine_x) / scala, v = assi[1] * (py - origine_y) / scala
+    fianco: u = y (muso verso -Y: assi[0] = 1 se il muso è a sinistra), v = z (terra a origine_y, assi[1] = -1)
+    sopra:  u = y come nel fianco, v = x (mezzeria a origine_y)
+    fronte: u = x (sinistra dell'auto a destra nel disegno: assi[0] = 1), v = z;  dietro: assi[0] = -1
+  - "scala" in pixel per metro: si calibra sulle misure vere (passo, diametro delle gomme, altezza) e deve
+    venire uguale in tutte le viste (oltre l'1-2% di scarto il disegno non è affidabile)
+  - "togli": rettangoli da cancellare prima di riempire (frecce e rimandi delle quote, scritte, stemmi)
+  - "semi": punti di sfondo chiusi da linee (sotto l'auto fra le ruote, fra le quote) da riempire anch'essi
+  - "ruote" (fianco): cerchi delle gomme, tolti dal profilo di sotto; "ponti": tratti da scavalcare
+    (specchietti: colonne nella vista da sopra, righe in fronte e dietro)
+
+guide.json: {"nome": {"vista": "fianco", "punti": [[px, py], ...]}, ...}  punti ogni 100-150 px lungo la linea,
+più fitti dove ci sono incroci o linee doppie vicine; ogni punto viene agganciato al tratto più vicino.
+"""
+import heapq
+import json
+import math
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+COLORI = [(230, 0, 0), (0, 150, 0), (0, 0, 230), (200, 0, 200), (0, 160, 160), (230, 120, 0), (120, 60, 0),
+          (90, 90, 90)]
+
+
+def font(n=13):
+    try:
+        return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", n)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def a_metri(V, px, py):
+    (ox, oy), (su, sv), s = V["origine"], V["assi"], V["scala"]
+    return su * (px - ox) / s, sv * (py - oy) / s
+
+
+def a_pixel(V, u, v):
+    (ox, oy), (su, sv), s = V["origine"], V["assi"], V["scala"]
+    return ox + u * s / su, oy + v * s / sv
+
+
+# ---- griglia ------------------------------------------------------------------------------------------------
+def griglia(src, tj, vista, out, x0=None, y0=None, x1=None, y1=None, passo=10, largo=1600):
+    V = json.load(open(tj))["viste"][vista]
+    if x0 is None:
+        x0, y0, x1, y1 = V["box"]
+    x0, y0, x1, y1, passo, largo = map(int, (x0, y0, x1, y1, passo, largo))
+    im = Image.open(src).convert("RGB").crop((x0, y0, x1, y1))
+    k = largo / (x1 - x0)
+    im = im.resize((largo, int((y1 - y0) * k)), Image.LANCZOS)
+    d = ImageDraw.Draw(im)
+    f = font(12)
+    for x in range((x0 // passo + 1) * passo, x1, passo):
+        X, forte = (x - x0) * k, x % (passo * 5) == 0
+        d.line([(X, 0), (X, im.height)], fill=(255, 0, 0) if forte else (255, 175, 175))
+        if forte:
+            d.text((X + 2, 2), str(x), fill=(200, 0, 0), font=f)
+    for y in range((y0 // passo + 1) * passo, y1, passo):
+        Y, forte = (y - y0) * k, y % (passo * 5) == 0
+        d.line([(0, Y), (im.width, Y)], fill=(0, 0, 255) if forte else (175, 175, 255))
+        if forte:
+            d.text((2, Y + 2), str(y), fill=(0, 0, 200), font=f)
+    im.save(out)
+
+
+# ---- contorni -----------------------------------------------------------------------------------------------
+def pieno(im, V, soglia):
+    """Maschera della vista: tutto quello che lo sfondo non raggiunge."""
+    x0, y0, x1, y1 = V["box"]
+    c = im.crop((x0, y0, x1, y1)).point(lambda p: 0 if p < soglia else 255).filter(ImageFilter.MinFilter(3))
+    d = ImageDraw.Draw(c)
+    for t in V.get("togli", []):
+        d.rectangle([t[0] - x0, t[1] - y0, t[2] - x0, t[3] - y0], fill=255)
+    f = c.convert("RGB")
+    for sx, sy in [(x0 + 1, y0 + 1)] + V.get("semi", []):
+        ImageDraw.floodfill(f, (int(sx - x0), int(sy - y0)), (255, 0, 0), thresh=10)
+    a = np.asarray(f)
+    return ~((a[..., 0] == 255) & (a[..., 1] == 0))
+
+
+def scavalca(pts, tratti):
+    """Rimpiazza i punti dentro ogni tratto (a, b) con la retta fra i vicini."""
+    pts = sorted(tuple(p) for p in pts)
+    for a, b in tratti:
+        a, b = sorted((a, b))
+        pa = max((p for p in pts if p[0] <= a), default=None)
+        pb = min((p for p in pts if p[0] >= b), default=None)
+        if pa is None or pb is None:
+            continue
+        resto = [p for p in pts if p[0] <= a or p[0] >= b]
+        dentro = [p for p in pts if a < p[0] < b]
+        for p in dentro:
+            t = (p[0] - pa[0]) / (pb[0] - pa[0])
+            resto.append((p[0], pa[1] + t * (pb[1] - pa[1])))
+        pts = sorted(resto)
+    return pts
+
+
+def contorni(src, tj, out, controllo=None):
+    T = json.load(open(tj))
+    im = Image.open(src).convert("L")
+    soglia = T.get("soglia", 200)
+    res, chk = {}, {}
+    for vista, V in T["viste"].items():
+        m = pieno(im, V, soglia)
+        x0, y0 = V["box"][:2]
+        H, W = m.shape
+        passo = 3
+        if vista in ("fianco", "sopra"):
+            su, giu = [], []
+            for c in range(0, W, passo):
+                rs = np.nonzero(m[:, c])[0]
+                if not len(rs):
+                    continue
+                px = c + x0
+                if vista == "fianco":
+                    sotto = None
+                    for r in rs[::-1]:                     # il più basso fuori dalle gomme
+                        py = r + y0
+                        if all((px - cx) ** 2 + (py - cy) ** 2 > (rr + 6) ** 2 for cx, cy, rr in V.get("ruote", [])):
+                            sotto = py
+                            break
+                    su.append(a_metri(V, px, rs.min() + y0))
+                    if sotto is not None:
+                        giu.append(a_metri(V, px, sotto))
+                else:
+                    a, b = a_metri(V, px, rs.min() + y0), a_metri(V, px, rs.max() + y0)
+                    su.append((a[0], (abs(a[1]) + abs(b[1])) / 2))
+            if vista == "fianco":
+                # sotto le ruote il fondo prosegue dritto
+                tratti = []
+                for cx, cy, rr in V.get("ruote", []):
+                    ua, _ = a_metri(V, cx - rr * 1.25, cy)
+                    ub, _ = a_metri(V, cx + rr * 1.25, cy)
+                    tratti.append((ua, ub))
+                res["fianco_sopra"] = sorted(su)
+                res["fianco_sotto"] = scavalca(giu, tratti)
+                chk[vista] = {"sopra": res["fianco_sopra"], "sotto": res["fianco_sotto"]}
+            else:
+                tratti = [(a_metri(V, a, 0)[0], a_metri(V, b, 0)[0]) for a, b in V.get("ponti", [])]
+                res["mezza"] = scavalca(su, tratti)
+                chk[vista] = {"mezza": res["mezza"], "mezza_2": [(u, -w) for u, w in res["mezza"]]}
+        else:
+            righe = []
+            for r in range(0, H, passo):
+                cs = np.nonzero(m[r])[0]
+                if not len(cs):
+                    continue
+                a, b = a_metri(V, cs.min() + x0, r + y0), a_metri(V, cs.max() + x0, r + y0)
+                righe.append((a[1], (abs(a[0]) + abs(b[0])) / 2))
+            tratti = [(a_metri(V, 0, a)[1], a_metri(V, 0, b)[1]) for a, b in V.get("ponti", [])]
+            res[vista] = scavalca(righe, tratti)          # (z, mezza larghezza)
+            chk[vista] = {"destra": [(w, z) for z, w in res[vista]], "sinistra": [(-w, z) for z, w in res[vista]]}
+    res = {k: [[round(float(a), 4), round(float(b), 4)] for a, b in v] for k, v in res.items()}
+    res["fonte"] = T.get("fonte", "")
+    json.dump(res, open(out, "w"))
+    if controllo:
+        for vista, linee in chk.items():
+            disegna(im, T["viste"][vista], linee, f"{controllo}_{vista}.png")
+    print({k: len(v) for k, v in res.items() if k != "fonte"})
+
+
+# ---- linee col lazo ---------------------------------------------------------------------------------------
+def cammino(costo, a, b):
+    H, W = costo.shape
+    dist = np.full((H, W), np.inf)
+    prec = np.full((H, W, 2), -1, dtype=np.int32)
+    dist[a] = 0
+    coda = [(0.0, a)]
+    passi = [(-1, -1, 1.414), (-1, 0, 1), (-1, 1, 1.414), (0, -1, 1), (0, 1, 1), (1, -1, 1.414), (1, 0, 1),
+             (1, 1, 1.414)]
+    while coda:
+        d, (r, c) = heapq.heappop(coda)
+        if (r, c) == b:
+            break
+        if d > dist[r, c]:
+            continue
+        for dr, dc, w in passi:
+            rr, cc = r + dr, c + dc
+            if 0 <= rr < H and 0 <= cc < W:
+                nd = d + w * costo[rr, cc]
+                if nd < dist[rr, cc]:
+                    dist[rr, cc] = nd
+                    prec[rr, cc] = (r, c)
+                    heapq.heappush(coda, (nd, (rr, cc)))
+    p = [b]
+    while p[-1] != a:
+        r, c = prec[p[-1]]
+        if r < 0:
+            raise RuntimeError("percorso non trovato")
+        p.append((int(r), int(c)))
+    return p[::-1]
+
+
+def rdp(p, eps):
+    if len(p) < 3:
+        return p
+    a, b = np.array(p[0], float), np.array(p[-1], float)
+    d = b - a
+    L = math.hypot(*d) or 1.0
+    q = np.array(p, float)
+    dist = np.abs(d[0] * (q[:, 1] - a[1]) - d[1] * (q[:, 0] - a[0])) / L
+    i = int(np.argmax(dist))
+    if dist[i] > eps:
+        return rdp(p[:i + 1], eps)[:-1] + rdp(p[i:], eps)
+    return [p[0], p[-1]]
+
+
+def aggancia(g, p, r=7):
+    x, y = int(round(p[0])), int(round(p[1]))
+    sub = g[y - r:y + r + 1, x - r:x + r + 1].astype(float)
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    i = np.unravel_index(np.argmin(sub + 4.0 * np.hypot(xx, yy)), sub.shape)
+    return x + int(xx[i]), y + int(yy[i])
+
+
+def lazo(g, punti, margine=30):
+    punti = [aggancia(g, p) for p in punti]
+    out = []
+    for (x0, y0), (x1, y1) in zip(punti, punti[1:]):
+        bx0, by0 = min(x0, x1) - margine, min(y0, y1) - margine
+        bx1, by1 = max(x0, x1) + margine + 1, max(y0, y1) + margine + 1
+        sub = g[by0:by1, bx0:bx1].astype(float)
+        p = cammino(1.0 + 40.0 * (sub / 255.0) ** 2, (y0 - by0, x0 - bx0), (y1 - by0, x1 - bx0))
+        p = [(c + bx0, r + by0) for r, c in p]
+        out += p if not out else p[1:]
+    return rdp(out, 0.7)
+
+
+def linee(src, tj, gj, out, controllo=None):
+    T = json.load(open(tj))
+    G = json.load(open(gj))
+    g = np.asarray(Image.open(src).convert("L"))
+    res = {}
+    for nome, L in G.items():
+        V = T["viste"][L["vista"]]
+        p = lazo(g, L["punti"])
+        res[nome] = {"vista": L["vista"], "punti": [[round(c, 4) for c in a_metri(V, x, y)] for x, y in p]}
+    json.dump(res, open(out, "w"))
+    if controllo:
+        sovrapponi(src, tj, out, controllo, guide=G)
+    print(len(res), "linee")
+
+
+# ---- sovrapporre linee in metri -----------------------------------------------------------------------------
+def disegna(im, V, linee, out, guide=None, largo=1800):
+    x0, y0, x1, y1 = V["box"]
+    c = im.convert("RGB").crop((x0, y0, x1, y1))
+    d = ImageDraw.Draw(c)
+    f = font(16)
+    for i, (nome, pts) in enumerate(linee.items()):
+        col = COLORI[i % len(COLORI)]
+        q = [(a_pixel(V, u, v)[0] - x0, a_pixel(V, u, v)[1] - y0) for u, v in pts]
+        if len(q) > 1:
+            d.line(q, fill=col, width=3)
+            m = q[len(q) // 2]
+            d.text((m[0] + 6, m[1] - 20), nome, fill=col, font=f)
+        for gx, gy in (guide or {}).get(nome, []):
+            d.ellipse([gx - x0 - 6, gy - y0 - 6, gx - x0 + 6, gy - y0 + 6], outline=col, width=2)
+    k = min(1.0, largo / c.width)
+    c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS).save(out)
+
+
+def sovrapponi(src, tj, lj, pref, guide=None):
+    T = json.load(open(tj))
+    L = json.load(open(lj))
+    im = Image.open(src)
+    per_vista = {}
+    for nome, l in L.items():
+        if isinstance(l, dict) and "vista" in l:
+            per_vista.setdefault(l["vista"], {})[nome] = l["punti"]
+    for vista, lin in per_vista.items():
+        g = {n: guide[n]["punti"] for n in lin if guide and n in guide}
+        disegna(im, T["viste"][vista], lin, f"{pref}_{vista}.png", g)
+
+
+if __name__ == "__main__":
+    cmd, arg = sys.argv[1], sys.argv[2:]
+    if cmd == "griglia":
+        griglia(*arg[:4], *[float(a) for a in arg[4:]])
+    elif cmd == "contorni":
+        contorni(*arg)
+    elif cmd == "linee":
+        linee(*arg)
+    elif cmd == "sovrapponi":
+        sovrapponi(*arg)
+    else:
+        print(__doc__)

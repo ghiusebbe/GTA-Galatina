@@ -123,8 +123,12 @@ Metodo per fare un veicolo da zero che stia accanto alla serie (primo: l'Ape 50,
    `"autore": "GTA-Galatina"` e passa da `veicoli_esterni.py` come un modello scaricato (sportelli, targa,
    budget, texture a 256 px). Opzioni nate qui: `"ruote": 3` (Ape: davanti Ruota0, Ruota1 vuoto) e
    `"fessure": true` (linea scura di 7 mm lungo il bordo degli sportelli).
-4. **Da un disegno in proiezione ortogonale** (fianco col muso a destra, fronte, sopra): l'utente vuole il modello
-   *uguale* alle viste, non "ispirato". `Tools/sagome_da_proiezioni.py` riempie le viste, toglie ruote, cassone e specchietti
+4. **Da un disegno in proiezione ortogonale**: l'utente vuole il modello *uguale* alle viste e a ogni linea del
+   disegno, non "ispirato". Il procedimento completo (riferimenti da internet, calibrazione con
+   `Tools/tavola_disegno.py`, linee tracciate, metodo per le auto a sezioni, banco di prova) è nella skill
+   `salento-veicolo-da-disegni`. Qui sotto il metodo ad anelli, valido per i **mezzi squadrati** (Ape, furgoni):
+   per le auto tondeggianti non funziona (599 bocciata).
+   Per l'Ape: `Tools/sagome_da_proiezioni.py` riempie le viste, toglie ruote, cassone e specchietti
    (restano pezzi a sé) e scrive il contorno di ogni vista, lisciato lungo la linea e poi semplificato;
    `kit.scafo_ad_anelli` fa la carrozzeria con un anello orizzontale (`rettangolo_tondo`) per ogni quota: muso
    dal fianco (meglio una tabella `MUSO = [(z, y)]` ripulita dai tremolii del tratto), mezza larghezza dal fronte,
