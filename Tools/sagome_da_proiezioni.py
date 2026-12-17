@@ -1,5 +1,5 @@
 """Sagome di una carrozzeria da un disegno in proiezione ortogonale (fianco col muso a destra, fronte, sopra),
-per `kit.scafo_da_sagome` (Modelli/officina): per ogni vista il contorno della sola carrozzeria (senza ruote,
+per `kit.scafo_ad_anelli` (Modelli/officina): per ogni vista il contorno della sola carrozzeria (senza ruote,
 cassone, specchietti), in metri. Il disegno resta un riferimento: nel progetto va solo il JSON.
 Le costanti in cima (bordi della vista di fianco, terra, ruota, pavimento, zone) sono quelle del disegno dell'Ape 50.
 Uso: python3 Tools/sagome_da_proiezioni.py <disegno> <uscita.json>"""

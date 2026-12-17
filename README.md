@@ -159,6 +159,7 @@ Tools/
   icone_hud.py          prepara le icone delle armi della HUD dai disegni CC0
   genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo e scintille (Resources/Salento/Effetti)
   sagome_da_proiezioni.py  profili di una carrozzeria da un disegno in proiezione ortogonale (per Modelli/officina)
+  sagome_coincidenza.py    quanto un modello combacia col disegno (percentuale per vista e immagini rosso/blu)
 Modelli/               file .blend, script dei veicoli (veicoli.py) e arredi CC0
 Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap
 ```
