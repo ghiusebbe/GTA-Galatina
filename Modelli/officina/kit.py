@@ -541,16 +541,17 @@ def facce_passaruota(bm, ruote, tolleranza=0.003):
     return out
 
 
-def taglia_vista(bm, poli, vista, segno=1, scelta=None, locale=False):
+def taglia_vista(bm, poli, vista, segno=1, scelta=None, locale=False, soglia=0.25):
     """Taglia la carrozzeria lungo i lati del poligono `poli` (coordinate della vista: fianco (y, z), fronte e
     dietro (x, z), sopra (x, y)), solo sulle facce che guardano verso chi osserva (o scelte da `scelta`), e ritorna
     le facce che stanno dentro il poligono: per finestrini, sportelli, pannelli disegnati sulla vista.
     `locale`: ogni lato taglia solo il suo tratto, come un coltello (i pezzi di taglio che escono dal lato
-    vengono richiusi): molti meno triangoli per solchi e linee curve."""
+    vengono richiusi): molti meno triangoli per solchi e linee curve. `soglia`: quanto una faccia deve guardare
+    verso chi osserva (coseno); più bassa per i vetri molto inclinati, dove il vetro raccorda col cofano."""
     d = _direzione(vista, segno)
     (a, b), _ = _VISTE[vista]
     def guarda(f):
-        return f.normal.dot(d) > 0.25 and (scelta is None or scelta(f))
+        return f.normal.dot(d) > soglia and (scelta is None or scelta(f))
     def vicina(f, u0, v0, u1, v1, m=0.002):
         us = [v.co[a] for v in f.verts]
         vs = [v.co[b] for v in f.verts]
@@ -770,6 +771,72 @@ def decalco(bm_src, poli, vista, segno=1, scostamento=0.004, anelli=3):
     return out, davanti
 
 
+def fascia(bm_src, linea, largo, vista, segno=1, scostamento=0.01, tondo=0.4):
+    """Modanatura in rilievo lungo una linea aperta [(u, v)] di una vista (bordi dei passaruota, listelli,
+    minigonne): la striscia larga `largo` attorno alla linea viene proiettata sulla carrozzeria lungo la vista e
+    staccata di `scostamento`, con i fianchi che scendono fino alla superficie; `tondo` (0-1) smussa i fianchi.
+    I tratti dove la vista non trova la carrozzeria restano fuori. Ritorna il bmesh (vuoto se non tocca)."""
+    from mathutils.bvhtree import BVHTree
+    albero = BVHTree.FromBMesh(bm_src)
+    d = _direzione(vista, segno)
+    P = np.array(linea, float)
+    n = len(P)
+    sezioni = []                      # per punto: [base fuori, cima fuori, cima dentro, base dentro] o None
+    for i in range(n):
+        t = P[min(i + 1, n - 1)] - P[max(i - 1, 0)]
+        t = t / (np.linalg.norm(t) or 1.0)
+        no = np.array((-t[1], t[0])) * largo / 2
+        colpi = []
+        for q in (P[i] + no, P[i] - no):
+            hit, nor, _, _ = albero.ray_cast(_da_vista(vista, q[0], q[1], 0) + d * 5.0, -d, 10.0)
+            colpi.append(None if hit is None else (hit, nor))
+        if None in colpi:
+            sezioni.append(None)
+            continue
+        (h0, n0), (h1, n1) = colpi
+        m = (h1 - h0) * (tondo * 0.5 * scostamento / max((h1 - h0).length, 1e-6))
+        sezioni.append([h0 - d * 0.002, h0 + n0 * scostamento + m, h1 + n1 * scostamento - m, h1 - d * 0.002])
+    out = bmesh.new()
+    corsa, cima = [], []
+    for sz in sezioni + [None]:
+        if sz is not None:
+            corsa.append([out.verts.new(p) for p in sz])
+            continue
+        for a, b in zip(corsa, corsa[1:]):
+            for k in range(3):
+                f = out.faces.new((a[k], b[k], b[k + 1], a[k + 1]))
+                if k == 1:
+                    cima.append(f)
+        if len(corsa) > 1:
+            out.faces.new(corsa[0])
+            out.faces.new(list(reversed(corsa[-1])))
+        corsa = []
+    out.normal_update()
+    if sum(f.normal.dot(d) for f in cima) < 0:      # facce costruite tutte nello stesso verso: si girano insieme
+        for f in out.faces:
+            f.normal_flip()
+        out.normal_update()
+    return out
+
+
+def prisma(bm, poli, asse, da, a):
+    """Prisma: il poligono (coordinate nelle due direzioni diverse da `asse`, in ordine) tirato lungo `asse`."""
+    giu = [bm.verts.new(_p3(u, v, da, asse)) for u, v in poli]
+    su = [bm.verts.new(_p3(u, v, a, asse)) for u, v in poli]
+    n = len(poli)
+    nuove = [bm.faces.new((giu[i], giu[(i + 1) % n], su[(i + 1) % n], su[i])) for i in range(n)]
+    nuove += [bm.faces.new(list(reversed(giu))), bm.faces.new(su)]
+    bmesh.ops.recalc_face_normals(bm, faces=nuove)
+    return nuove
+
+
+def _p3(u, v, t, asse):
+    c = [0.0, 0.0, 0.0]
+    altri = [k for k in range(3) if k != asse]
+    c[altri[0]], c[altri[1]], c[asse] = u, v, t
+    return c
+
+
 def cerchio(cu, cv, r, n=16):
     """Poligono tondo per decalco / taglia_vista."""
     return [(cu + r * math.cos(2 * math.pi * i / n), cv + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
@@ -944,6 +1011,13 @@ def parete_interna(bm, spessore=0.025, scelta=None):
             except ValueError:
                 pass
     return dentro
+
+
+def alleggerisci(bm, gradi=2.0):
+    """Unisce le facce vicine quasi piane (sotto `gradi` di piega, stesso materiale): stessa forma, meno
+    triangoli. Da fare dopo tagli e solchi, prima delle UV."""
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(gradi), verts=bm.verts[:], edges=bm.edges[:],
+                             delimit={"MATERIAL"})
 
 
 def liscia(o, angolo=40):

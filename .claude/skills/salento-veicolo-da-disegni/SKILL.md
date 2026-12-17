@@ -109,8 +109,25 @@ serie, vernice `<nome>_Bodymat` bianca, luci e interni dagli atlanti comuni, ruo
     vivo dove il disegno ha una piega;
   - tutte le sezioni hanno gli stessi punti nello stesso ordine: le facce seguono le linee come in un modello
     fatto a mano (vetri, cofano e portiere si ritagliano poi lungo i binari).
-  È il metodo in prova (dicembre 2026): va verificato col banco di prova del punto 6 prima di usarlo per un'auto
-  nuova. Se a `kit.py` manca l'attrezzo, aggiungilo lì come funzione riusabile, non dentro la ricetta.
+  Esempio completo: `Modelli/officina/lancetta_epsilon.py` (Delta HF Integrale, banco di prova del punto 6), con
+  le linee in `lancetta_epsilon_disegno.json`. Se a `kit.py` manca l'attrezzo, aggiungilo lì come funzione
+  riusabile, non dentro la ricetta.
+
+**Attrezzi di `kit.py` per le auto** (ogni linea del disegno passa per uno di questi):
+
+| Attrezzo | A cosa serve |
+|---|---|
+| `scafo_a_binari(binari, stazioni, tra, spigoli)` | la carrozzeria a sezioni; `tra` = punti fra un binario e l'altro, `spigoli` = binari con piega viva |
+| `passaruota` + `facce_passaruota` | archi veri col booleano; le facce del tunnel si fanno scure (niente vasche: fanno righe) |
+| `taglia_vista(..., locale=True, soglia)` | ritaglia un poligono di una vista sulla lamiera; `locale` taglia solo vicino al bordo, come un coltello, e non riempie di triangoli tutta la fiancata; `soglia` bassa (0,08) per parabrezza e lunotto inclinati |
+| `apri_finestra` | vetro, guarnizione scura e rientro dalle facce ritagliate |
+| `incavo_vista(poli, fondo, bordo)` | prese d'aria, griglie, alloggi dei fari, vano targa, maniglie: incavo scuro con cornice |
+| `solco_vista(linea, largo, fondo)` | fessure di portiere, cofano, sportellino, modanature: solco col fondo scuro |
+| `luce(dest, src, poli, vista, rett)` | fari, frecce, fanali, fendinebbia: il pezzo di luce copiato dalla lamiera e mappato sull'atlante delle luci (`LUCI` ha i rettangoli) |
+| `fascia(src, linea, largo, vista)` | bordi in rilievo che seguono la lamiera (bordi dei passaruota, listelli) |
+| `riquadro`, `specchia_u`, `striscia`, `cerchio` | poligoni per gli attrezzi qui sopra (rettangoli con gli angoli tondi, copia dall'altro lato) |
+| `parete_interna`, `prisma`, `unisci` | guscio interno scuro, pezzi estrusi da un poligono, unione di più pezzi con le UV |
+| `alleggerisci(bm, gradi=2)` | alla fine: toglie gli spigoli piatti (mai fra materiali diversi); sulla Delta da 8.100 a 4.000 triangoli |
 
 Poi, per tutti:
 1. **Blocco della carrozzeria e controllo subito** (punto 5) prima dei dettagli. Mostra il blocco all'utente.
@@ -143,6 +160,11 @@ uguale o a raggiera (pieghe); fette lungo Y su griglia fissa (scalini); bordi le
    (`tavola_disegno.py sovrapponi`): ogni linea dell'inventario deve cadere sulla sua entro 1 cm. Guarda le
    immagini zona per zona, ingrandite.
 4. Misure entro l'1% della scheda, assi entro 1 cm. Correggi linee e sezioni, non il modello a mano, e ripeti.
+   **Larghezze**: la vista da sopra dà la larghezza **massima** a ogni y (minigonne, parafanghi allargati), non
+   quella della portiera. Leggi la fiancata sulle sezioni della vista davanti/dietro o sulle linee interne del
+   sopra, e controlla con la scheda sia la larghezza della scocca sia quella ai parafanghi (sulla Delta: 1,62 m
+   la scocca base, 1,70 m ai parafanghi dell'Integrale). **Altezze**: cofano e muso si controllano anche sulla
+   vista davanti, non solo sul profilo del fianco.
 5. Poi i controlli della skill del repo: foglio di confronto con la `406` e due vicini della serie (stessa
    inquadratura e luce, pavimento scuro), render EEVEE d'insieme e primi piani (muso, fianco, coda), ogni PNG
    aperto e guardato. Se accanto alla `406` sembra più povero o più spigoloso, non è finito. Il metro di
@@ -156,8 +178,25 @@ Un metodo nuovo (o cambiato) si prova prima su un'auto che **c'è già** nella s
 riferimenti trovati su internet** (punti 1-5), come se fosse nuova. Il modello scaricato **non si guarda mentre
 si lavora**: serve solo alla fine, per misurare quanto il risultato gli somiglia (sagome nelle quattro viste,
 distanza fra le superfici in millimetri, linee sovrapposte, triangoli pezzo per pezzo). Quando lo scarto è
-piccolo, il metodo si può usare per le auto che non abbiamo. Prova in corso: Fiat Punto 3 porte (1993) contro la
-`406` Milano '95.
+piccolo, il metodo si può usare per le auto che non abbiamo.
+
+Lo strumento per misurare:
+`blender -b --python Tools/confronta_modelli.py -- <nostra.zip> -Y <serie.zip> <muso> <cartella>`
+(il muso della serie è quello scritto in `veicoli_esterni.json`; la nostra zip esce lanciando la ricetta senza
+argomenti e **non** si committa). Dà sagome sovrapposte nelle viste, la distanza fra le superfici che si vedono
+da fuori (immagini verde/giallo/rosso), render delle due auto con la stessa luce e triangoli pezzo per pezzo.
+Obiettivo: sagome ≥ 95%, mediana delle distanze ≤ 1 cm, almeno l'80% della superficie entro 3 cm.
+
+**Primo giro (dicembre 2026): Lancetta Epsilon (Delta HF Integrale) contro la `466` Asti Stradale '89.**
+Stesso ingombro (3,905 × 1,84 × 1,38 m); sagome 93-96%; distanza mediana 2,2 cm, 65-68% della superficie entro
+3 cm; triangoli 14.400 contro 20.900. Le differenze grosse, tutte nelle misure e non nel metodo:
+- fiancate alle porte 4-5 cm più larghe per lato: dal sopra era stata presa la larghezza delle minigonne
+  (vedi le larghezze al punto 5);
+- muso e cofano più alti di qualche centimetro;
+- mancano lo spoiler sul tetto (il disegno trovato ha solo un labbro: guarda anche le foto) e tutto il sotto (`Bottom*`, 6.900
+  triangoli nella serie).
+Linee, vetri, fessure, fari e passaruota sono venuti al loro posto: il metodo a binari si può usare, il prossimo
+giro deve correggere le larghezze e aggiungere spoiler e sotto prima di usarlo per un'auto che non abbiamo.
 
 ## 7. Livrea
 

@@ -26,6 +26,7 @@ import sys
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Vector
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
@@ -164,8 +165,10 @@ def finestre(off, bm):
     convertitore ci ricava lo sportello che si apre. Ritorna le guarnizioni (bmesh) da unire alla carrozzeria."""
     V = D["vetri"]
     alto = lambda f: f.calc_center_median().z > 0.80 and abs(f.normal.z) < 0.85
-    prove = [("Windshield", V["parabrezza"]["punti"], "fronte", 1,
-              lambda f: -1.0 < f.calc_center_median().y < -0.2 and f.calc_center_median().z > 0.85),
+    def parabrezza(f):          # agli angoli bassi il raccordo col cofano è quasi piano: resta carrozzeria
+        c = f.calc_center_median()
+        return -1.0 < c.y < -0.2 and c.z > 0.85 and not (abs(c.x) > 0.4 and f.normal.z > 0.9)
+    prove = [("Windshield", V["parabrezza"]["punti"], "fronte", 1, parabrezza),
              ("Glass_Rear", V["lunotto"]["punti"], "dietro", 1,
               lambda f: f.calc_center_median().y > 1.0 and f.calc_center_median().z > 0.85)]
     for s, lato in ((1, "L"), (-1, "R")):
@@ -174,7 +177,8 @@ def finestre(off, bm):
                   (f"Glass_Quarter_{lato}", V["quarto"]["punti"], "fianco", s, alto)]
     guarnizioni = []
     for nome, poli, vista, s, scelta in prove:
-        facce = set(kit.taglia_vista(bm, poli, vista, s, scelta, locale=True))
+        soglia = 0.08 if vista != "fianco" else 0.25           # parabrezza e lunotto raccordano col cofano
+        facce = set(kit.taglia_vista(bm, poli, vista, s, scelta, locale=True, soglia=soglia))
         vetro, guarn = kit.apri_finestra(bm, lambda f: f in facce)
         off.oggetto(nome, vetro, off.m("vetro"))
         guarnizioni.append(guarn)
@@ -192,12 +196,14 @@ def scocca(off, luci):
     for g in finestre(off, bm):
         kit.unisci(bm, g, 1)
     F = D["fianco_dettagli"]
-    lato = lambda s: (lambda f: f.calc_center_median().x * s > 0)
+    lato = lambda s: (lambda f: f.calc_center_median().x * s > 0.55 and f.normal.x * s > 0.5)   # solo il fianco
     for s in (1, -1):
         for f in kit.taglia_vista(bm, F["vela"], "fianco", s, lato(s), locale=True):   # vela nera dello specchio
             f.material_index = 1
     bm.normal_update()
-    off.oggetto("Interior_Shell", kit.parete_interna(bm, scelta=lambda f: f.material_index == 0),
+    vicino_arco = lambda c: any(math.hypot(c.y - y, c.z - z) < r + 0.08 for y, z, r, _ in archi)
+    off.oggetto("Interior_Shell", kit.parete_interna(bm, scelta=lambda f: f.material_index == 0 and
+                                                     not vicino_arco(f.calc_center_median())),
                 off.m("interni"))
     # fessure delle porte e dello sportellino, maniglie incassate
     for s in (1, -1):
@@ -206,7 +212,12 @@ def scocca(off, luci):
         kit.solco_vista(bm, F["benzina"] + F["benzina"][:1], "fianco", s, largo=0.006, scelta=lato(s))
         for k in ("maniglia_ant", "maniglia_post"):
             kit.incavo_vista(bm, F[k], "fianco", s, fondo=0.012, scelta=lato(s), bordo=0.004)
+    for s in (1, -1):                          # listello lungo il fianco: doppia riga del disegno
+        kit.solco_vista(bm, [(-0.70, 0.551), (1.00, 0.551)], "fianco", s, largo=0.010, fondo=0.003,
+                        scelta=lato(s))
     muso_e_coda(bm, luci)
+    bordi_passaruota(off, bm)
+    kit.alleggerisci(bm)
     kit.uv_scatola(bm, [f for f in bm.faces if f.material_index == 0])
     kit.uv_punto(bm, [f for f in bm.faces if f.material_index == 1])
     o = off.oggetto("Body", bm, off.m("corpo"), off.m("fessura"))
@@ -256,6 +267,52 @@ def muso_e_coda(bm, luci):
     r = kit.decalco(bm, rq(R["targa"]), "dietro", scostamento=0.003, anelli=1)
     if r:
         kit.unisci(luci["Numberplate_Rear"], r[0])
+
+
+def bordi_passaruota(off, bm, largo=0.045, sporge=0.012):
+    """Bordo in rilievo attorno agli archi (i parafanghi allargati dell'Integrale): dal paraurti alla
+    minigonna, sopra la ruota."""
+    a = D["archi"]
+    out = bmesh.new()
+    for k, z_av, z_di in (("ant", 0.553, 0.29), ("post", 0.29, 0.555)):
+        yc, zc, r = a[k]["y"], a[k]["z"], a[k]["r"] + largo / 2 + 0.004
+        f0 = math.asin(max(-1.0, min(1.0, (z_di - zc) / r)))              # lato verso la coda
+        f1 = math.pi - math.asin(max(-1.0, min(1.0, (z_av - zc) / r)))    # lato verso il muso
+        arco = [(yc + r * math.cos(f), zc + r * math.sin(f)) for f in np.linspace(f0, f1, 16)]
+        for s in (1, -1):
+            kit.unisci(out, kit.fascia(bm, arco, largo, "fianco", s, scostamento=sporge))
+    kit.uv_scatola(out, out.faces)
+    o = off.oggetto("Body_Arches", out, off.m("corpo"))
+    kit.liscia(o, 50)
+
+
+def interni(off):
+    """Sedili, cruscotto, volante (guida a sinistra, +X) e tunnel: quello che si vede dai vetri."""
+    bm = bmesh.new()
+    for s in (1, -1):
+        xs = sorted((s * 0.14, s * 0.60))
+        kit.prisma(bm, [(-0.30, 0.28), (0.20, 0.28), (0.22, 0.44), (-0.30, 0.46)], 0, *xs)       # seduta
+        kit.prisma(bm, [(0.16, 0.42), (0.30, 0.42), (0.46, 0.92), (0.34, 0.94)], 0, *xs)         # schienale
+        kit.prisma(bm, [(0.38, 0.94), (0.50, 0.93), (0.53, 1.06), (0.42, 1.07)], 0,
+                   *sorted((s * 0.27, s * 0.47)))                                                # poggiatesta
+    kit.prisma(bm, [(0.72, 0.28), (1.15, 0.28), (1.15, 0.44), (0.70, 0.46)], 0, -0.62, 0.62)    # divano
+    kit.prisma(bm, [(1.08, 0.42), (1.22, 0.42), (1.32, 0.86), (1.20, 0.88)], 0, -0.62, 0.62)
+    kit.prisma(bm, [(-0.90, 0.60), (-0.66, 0.60), (-0.60, 0.78), (-0.68, 0.86), (-0.86, 0.86)], 0,
+               -0.56, 0.56)                                                # cruscotto, fuori dai passaruota
+    kit.scatola(bm, 0.22, 0.52, -0.80, -0.66, 0.84, 0.91, smusso=0.01)                          # strumenti
+    kit.scatola(bm, -0.10, 0.10, -0.70, 0.05, 0.26, 0.52, smusso=0.02)                          # tunnel
+    kit.tubo(bm, (0.0, -0.20, 0.50), (0.0, -0.24, 0.66), 0.012, seg=6)                          # leva
+    c = Vector((0.37, -0.52, 0.84))                                                              # volante
+    n = Vector((0.0, 0.85, 0.53)).normalized()
+    u, w = Vector((1.0, 0.0, 0.0)), n.cross(Vector((1.0, 0.0, 0.0))).normalized()
+    giro = [c + (u * math.cos(t) + w * math.sin(t)) * 0.18 for t in np.linspace(0, 2 * math.pi, 11)]
+    for p, q in zip(giro, giro[1:]):
+        kit.tubo(bm, p, q, 0.014, seg=5)
+    for t in (0.0, math.pi, 1.5 * math.pi):
+        kit.tubo(bm, c, c + (u * math.cos(t) + w * math.sin(t)) * 0.18, 0.01, seg=4)
+    kit.tubo(bm, c, c - n * 0.25, 0.025, seg=6)                                                  # piantone
+    kit.uv_scatola(bm, bm.faces)
+    off.oggetto("Interior", bm, off.m("interni"))
 
 
 def specchietti(off):
@@ -311,6 +368,7 @@ def paraurti(off, luci):
         kit.luce(luci["Headlights"], bm, p, "fronte", kit.rett_luce("freccia_arancio"))
     for p in coppia(rq(M["fendinebbia"], 0.01)):
         kit.luce(luci["Headlights"], bm, p, "fronte", kit.rett_luce("fendinebbia"))
+    kit.alleggerisci(bm)
     kit.uv_scatola(bm, [f for f in bm.faces if f.material_index == 0])
     kit.uv_punto(bm, [f for f in bm.faces if f.material_index == 1])
     o = off.oggetto("Bumper_Front", bm, off.m("corpo"), off.m("fessura"))
@@ -323,6 +381,7 @@ def paraurti(off, luci):
     bm = kit.scafo_ad_anelli(sag, zs, r_av=0.01, r_di=0.09)
     bm, v1 = kit.passaruota(bm, [(a["post"]["y"], a["post"]["z"], a["post"]["r"], 0.58)])
     v1.free()
+    kit.alleggerisci(bm)
     kit.uv_scatola(bm, bm.faces)
     o = off.oggetto("Bumper_Rear", bm, off.m("corpo"))
     kit.liscia(o, 45)
@@ -332,7 +391,7 @@ def ruote(off):
     r = D["ruote"]
     for nome, k, x in (("Wheel_FL", "ant", 0.69), ("Wheel_FR", "ant", -0.69),
                        ("Wheel_RL", "post", 0.70), ("Wheel_RR", "post", -0.70)):
-        off.ruota(nome, (x, r[k]["y"], r[k]["z"]), r[k]["r"], 0.205, cerchio="Wheel_Stamped_Euro",
+        off.ruota(nome, (x, r[k]["y"], r[k]["z"]), r[k]["r"], 0.205, cerchio="Wheel_Turin",
                   fuori=1 if x > 0 else -1)
 
 
@@ -342,6 +401,7 @@ def main():
     scocca(off, luci)
     paraurti(off, luci)
     specchietti(off)
+    interni(off)
     ruote(off)
     off.oggetto("Headlights", luci["Headlights"], off.m("luci"))
     off.oggetto("Taillights", luci["Taillights"], off.m("luci"))
