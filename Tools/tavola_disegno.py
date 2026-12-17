@@ -22,6 +22,8 @@ Comandi:
             {"parabrezza": ["fronte", px, py], "porta": ["fianco", px, py], ...} con un punto dentro la zona.
             Dà l'inviluppo convesso della zona: volante, poggiatesta e specchietto disegnati dentro il vetro non
             lasciano tacche. Per una zona non convessa (deflettore a punta) aggiungi true: ["fianco", px, py, true]
+            Se il tratto spezza il vetro in più zone (tergicristalli che lo attraversano, montantino), più semi:
+            ["fronte", [[px, py], [px, py]]] li unisce prima dell'inviluppo
   raccogli  <tavola.json> <contorni.json> <linee.json> <vetri.json> <uscita_disegno.json> [misure.json]
             mette insieme le letture nel file che la ricetta apre (kit.Disegno): fonte, contorni, linee, vetri,
             più le misure scritte a mano in misure.json (ruote, archi, fari, fanali, targhe, maniglie...)
@@ -426,21 +428,31 @@ def vetri(src, tj, sj, out, controllo=None):
     bianco = a.min(2) > T.get("soglia", 200)
     res = {}
     for nome, seme in S.items():
-        vista, sx, sy = seme[0], int(seme[1]), int(seme[2])
-        concava = len(seme) > 3 and bool(seme[3])
+        vista = seme[0]
+        if isinstance(seme[1], (list, tuple)):         # più semi: vetro spezzato in più zone dal tratto
+            semi, concava = [(int(x), int(y)) for x, y in seme[1]], len(seme) > 2 and bool(seme[2])
+        else:
+            semi, concava = [(int(seme[1]), int(seme[2]))], len(seme) > 3 and bool(seme[3])
         V = T["viste"][vista]
         x0, y0, x1, y1 = V["box"]
-        if not bianco[sy, sx]:
-            raise SystemExit(f"{nome}: il seme ({sx}, {sy}) non è su una zona bianca")
         vis = np.zeros(bianco.shape, bool)
-        coda = deque([(sy, sx)])
-        vis[sy, sx] = True
-        while coda:
-            r, c = coda.popleft()
-            for rr, cc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
-                if y0 <= rr < y1 and x0 <= cc < x1 and not vis[rr, cc] and bianco[rr, cc]:
-                    vis[rr, cc] = True
-                    coda.append((rr, cc))
+        for sx, sy in semi:
+            if not bianco[sy, sx]:
+                raise SystemExit(f"{nome}: il seme ({sx}, {sy}) non è su una zona bianca")
+            if vis[sy, sx]:
+                continue
+            prima = vis.copy()
+            coda = deque([(sy, sx)])
+            vis[sy, sx] = True
+            while coda:
+                r, c = coda.popleft()
+                for rr, cc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                    if y0 <= rr < y1 and x0 <= cc < x1 and not vis[rr, cc] and bianco[rr, cc]:
+                        vis[rr, cc] = True
+                        coda.append((rr, cc))
+            if len(semi) > 1:                          # una riga per seme: si vede subito quello finito fuori
+                rr, cc = np.nonzero(vis & ~prima)
+                print(f"  seme ({sx}, {sy}): {len(rr)} px, x {cc.min()}..{cc.max()}, y {rr.min()}..{rr.max()}")
         if vis[y0, x0:x1].any() or vis[y1 - 1, x0:x1].any() or vis[y0:y1, x0].any() or vis[y0:y1, x1 - 1].any():
             raise SystemExit(f"{nome}: la zona esce dal riquadro della vista (il seme è sullo sfondo, o il vetro "
                              "non è chiuso dal tratto: abbassa \"soglia\" nella tavola)")

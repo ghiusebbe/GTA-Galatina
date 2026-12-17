@@ -2,14 +2,16 @@
 
 Ogni giro: un'auto della serie rifatta da zero dai riferimenti di internet, confrontata **solo alla fine** con
 `Tools/confronta_modelli.py` (SKILL.md, punto 6). Obiettivo: sagome ≥ 95%, mediana delle distanze ≤ 1 cm, 80%
-della superficie entro 3 cm. Finora l'obiettivo sulle distanze non è mai stato raggiunto, e ogni volta più di
-metà dello scarto veniva da misure sbagliate **della serie**: per questo conta di più il controllo sul disegno
-(punto 5) e sulla scheda.
+della superficie entro 3 cm. In tre giri l'obiettivo sulle distanze non è mai stato raggiunto, e ogni volta più di
+metà dello scarto veniva da misure sbagliate **della serie** (cofani e tetti bassi fino a 11 cm, gomme piccole):
+per questo conta di più il controllo sul disegno (punto 5) e sulla scheda. Il confronto con la serie serve a
+trovare i pezzi dimenticati e gli errori grossi, non a dare il voto.
 
 | Giro | Nostra | Serie | Disegno (px/m) | Sul disegno: fianco / davanti / dietro / sopra | Contro la serie: sagome | Distanza mediana | Triangoli nostri / serie |
 |---|---|---|---|---|---|---|---|
 | 1 | Lancetta Epsilon (`lancetta_epsilon.py`) | `466` Asti Stradale '89 | getoutlines, 770 | n.d. | 93-96% | 2,2 cm (65-68% entro 3 cm) | 14.400 / 20.900 |
 | 2 | Austena Mignon (`austena_mignon.py`) | `547` Lasley '67 | getoutlines 22816, 253 | 97,4 / 94,6 / 96,0 / 98,3 | 92,4 / 90,8 / 97,7 | 3,3 cm (44% entro 3 cm) | 12.600 / 21.000 |
+| 3 | Cosacca '79 (`cosacca_79.py`) | `549` Ukrainer '79 | getoutlines 11116, 343 (fatto a mano) | 96,7 / 96,9 / 95,9 / 98,0 | 85,2 / 82,2 / 92,7 | 5,6-6,6 cm (16-24% entro 3 cm) | 14.100 / 13.800 |
 
 ## 1. Lancetta Epsilon contro la 466 (dicembre 2026)
 
@@ -40,3 +42,29 @@ Cosa ha insegnato: il metodo regge anche su un'auto tonda e piccola e con un dis
 uno stesso disegno possono avere scale diverse (corrette nella tavola); i vetri vanno letti come inviluppo
 convesso; il fondo scuro si sceglie per posizione; il guscio dopo `alleggerisci`. Da qui sono nati
 `tavola_disegno.py vetri / raccogli / foglio`, `Tools/officina_viste.py` e i pezzi comuni in fondo a `kit.py`.
+
+## 3. Cosacca '79 contro la 549 (dicembre 2026)
+
+Tre volumi, motore dietro, forma squadrata; disegno al tratto fatto a mano. Sul disegno è il giro venuto meglio
+(tutte le viste sopra il 95% al secondo giro di controllo), contro la serie il peggiore. Passo uguale (2,157 /
+2,145), ma **la 549 è schiacciata**:
+- **altezze, quasi tutto lo scarto**: tetto a 1,293 m contro 1,40 del disegno e della scheda (1,37-1,40),
+  cofano 12 cm più basso, gomme da 0,512 m contro 0,60 della misura vera (6.15-13);
+- **larghezze**: 4 cm più stretta alle porte, 7-9 ai parafanghi. La nostra fa 1,506 m di scocca e 1,58 al
+  paraurti davanti (scheda: 1,57);
+- **allestimento diverso**: la 549 ha quattro feritoie sul fianco, listello cromato alla cintura, paraurti neri
+  e due specchietti; il disegno ha la griglia grande, nessun listello e uno specchietto solo. Non è un errore
+  di nessuno dei due: si segue il disegno e si scrive nel docstring.
+
+Cosa ha insegnato:
+- **la scheda si legge dalla pagina, non a memoria**: la larghezza "ricordata" (1,49) era sbagliata, e per
+  farla tornare la vista da sopra era stata schiacciata del 3,6%. La pagina scaricata diceva 1,57: è la
+  larghezza al paraurti, che la vista davanti dava già giusta;
+- **disegno fatto a mano**: le gomme erano disegnate più grandi del vero (non usarle per calibrare), il
+  paraspruzzi di sbieco, le viste non d'accordo sulla larghezza del muso. Comandano fianco, davanti e dietro;
+- **un `togli` troppo largo apre il contorno** (qui cancellava mezza gomma dietro: 2 punti persi di fianco);
+- **leggere bene i colori di `confronta`** (rosso = solo modello): due "orecchie" rosse erano punte del modello,
+  non un pezzo mancante;
+- attrezzi nati qui: passaruota non tondi (`passaruota` con un contorno), `kit.luce_tonda` (fari e gemme che
+  sporgono), `kit.uv_interni`, `vetri` con più semi, materiale scuro pieno nei render di prova. Sono in
+  `attrezzi.md`.

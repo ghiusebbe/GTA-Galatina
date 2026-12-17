@@ -73,6 +73,11 @@ class Officina:
         bsdf.inputs["Metallic"].default_value = 1.0
         bsdf.inputs["Roughness"].default_value = 0.25
         self.mat["cromo"] = cromo
+        scuro = self.mat["UCB_GenMaskTrim"]                     # nella serie è una maschera quasi trasparente; il
+        for l in list(scuro.node_tree.links):                   # convertitore la fa plastica scura piena: piena
+            if l.to_socket.name == "Alpha":                     # anche qui, se no nei render di prova i pezzi
+                scuro.node_tree.links.remove(l)                 # scuri a parte (listelli, paraspruzzi) spariscono
+        scuro.blend_method = "OPAQUE"
         self.pezzi = []
 
     def m(self, chiave):
@@ -521,33 +526,38 @@ def _booleano(bm, altri, operazione="DIFFERENCE"):
     return out
 
 
+def _giro_arco(a, seg=24):
+    """Il contorno (y, z) di un arco: il cerchio (y, z, raggio), oppure la sagoma data come quinto valore."""
+    if len(a) > 4 and a[4]:
+        return [tuple(p) for p in a[4]]
+    y, z, r = a[:3]
+    return [(y + r * math.cos(2 * math.pi * i / seg), z + r * math.sin(2 * math.pi * i / seg)) for i in range(seg)]
+
+
 def passaruota(bm, ruote, seg=24, x_fuori=0.93):
     """Taglia i passaruota nella carrozzeria: per ogni ruota (y, z, raggio, x_dentro) un cilindro lungo X da
-    ±x_dentro verso fuori, a destra e a sinistra. Ritorna (carrozzeria nuova, vasche dei passaruota), le vasche
-    sono il mezzo cilindro dentro l'arco (materiale del sotto), da x_dentro a `x_fuori` (appena dentro la fiancata)."""
+    ±x_dentro verso fuori, a destra e a sinistra. Un arco non tondo (schiacciato, a trapezio, che copre mezza
+    gomma) ha un quinto valore: la sua sagoma [(y, z)] chiusa, che scende sotto la carrozzeria; il raggio resta
+    quello del cerchio che la contiene. Ritorna (carrozzeria nuova, vasche dei passaruota): le vasche sono la
+    striscia dentro l'arco (materiale del sotto), da x_dentro a `x_fuori` (appena dentro la fiancata)."""
     cilindri = []
     vasche = bmesh.new()
-    for y, z, r, xd in ruote:
+    for a in ruote:
+        y, z, r, xd = a[:4]
+        giro = _giro_arco(a, seg)
+        sopra = [p for p in giro if p[1] >= z - 1e-6] if len(a) > 4 and a[4] else \
+            [(y + r * 0.995 * math.cos(math.pi * (i - 1) / (seg // 2)), z + r * 0.995 * math.sin(math.pi * (i - 1) / (seg // 2)))
+             for i in range(seg // 2 + 3)]
         for s in (1, -1):
             c = bmesh.new()
-            giro = [(y + r * math.cos(2 * math.pi * i / seg), z + r * math.sin(2 * math.pi * i / seg))
-                    for i in range(seg)]
             _prisma(c, giro, 0, *sorted((s * xd, s * 3.0)))
             cilindri.append(c)
-            # vasca: mezzo cilindro sopra il mozzo, da x_dentro a x_fuori
-            anelli = []
-            for i in range(seg // 2 + 3):
-                a = math.pi * (i - 1) / (seg // 2)
-                anelli.append([(s * xd, y + r * 0.995 * math.cos(a), z + r * 0.995 * math.sin(a)),
-                               (s * x_fuori, y + r * 0.995 * math.cos(a), z + r * 0.995 * math.sin(a))])
-            vv = [[vasche.verts.new(p) for p in a] for a in anelli]
-            for a, b in zip(vv, vv[1:]):
-                f = vasche.faces.new((a[0], a[1], b[1], b[0]))
+            vv = [[vasche.verts.new((s * xd, py, pz)), vasche.verts.new((s * x_fuori, py, pz))] for py, pz in sopra]
+            for p, q in zip(vv, vv[1:]):
+                f = vasche.faces.new((p[0], p[1], q[1], q[0]))
                 if (f.calc_center_median() - Vector((s * xd, y, z))).dot(f.normal) > 0:
                     f.normal_flip()
-            fondo = [vasche.verts.new((s * xd, y + r * math.cos(math.pi * i / (seg // 2)),
-                                       z + r * math.sin(math.pi * i / (seg // 2)))) for i in range(seg // 2 + 1)]
-            f = vasche.faces.new(fondo)
+            f = vasche.faces.new([vasche.verts.new((s * xd, py, pz)) for py, pz in sopra])
             if f.normal.x * s < 0:
                 f.normal_flip()
     out = _booleano(bm, cilindri)
@@ -557,15 +567,32 @@ def passaruota(bm, ruote, seg=24, x_fuori=0.93):
     return out, vasche
 
 
+def _vicino_al_giro(p, giro, tol):
+    """Il punto (y, z) sta sul contorno chiuso `giro` (entro `tol`)?"""
+    for (y0, z0), (y1, z1) in zip(giro, giro[1:] + giro[:1]):
+        dy, dz = y1 - y0, z1 - z0
+        t = max(0.0, min(1.0, ((p[0] - y0) * dy + (p[1] - z0) * dz) / ((dy * dy + dz * dz) or 1.0)))
+        if math.hypot(p[0] - y0 - t * dy, p[1] - z0 - t * dz) < tol:
+            return True
+    return False
+
+
 def facce_passaruota(bm, ruote, tolleranza=0.003):
-    """Le facce che `passaruota` ha lasciato sul cilindro di ogni ruota (y, z, raggio, x_dentro): la vasca
-    dentro l'arco e la sua parete in fondo. Si colorano scure come il sotto."""
+    """Le facce che `passaruota` ha lasciato dentro ogni arco (cerchio o sagoma): la vasca e la sua parete in
+    fondo. Si colorano scure come il sotto."""
     out = []
     for f in bm.faces:
-        for y, z, r, xd in ruote:
-            if all(abs(math.hypot(v.co.y - y, v.co.z - z) - r) < tolleranza for v in f.verts) or \
-                    (all(abs(abs(v.co.x) - xd) < tolleranza for v in f.verts) and
-                     all(math.hypot(v.co.y - y, v.co.z - z) < r + tolleranza for v in f.verts)):
+        for a in ruote:
+            y, z, r, xd = a[:4]
+            if len(a) > 4 and a[4]:
+                giro = _giro_arco(a)
+                sul_bordo = all(_vicino_al_giro((v.co.y, v.co.z), giro, tolleranza) for v in f.verts)
+                dentro = all(_dentro((v.co.y, v.co.z), giro) or _vicino_al_giro((v.co.y, v.co.z), giro, tolleranza)
+                             for v in f.verts)
+            else:
+                sul_bordo = all(abs(math.hypot(v.co.y - y, v.co.z - z) - r) < tolleranza for v in f.verts)
+                dentro = all(math.hypot(v.co.y - y, v.co.z - z) < r + tolleranza for v in f.verts)
+            if sul_bordo or (dentro and all(abs(abs(v.co.x) - xd) < tolleranza for v in f.verts)):
                 out.append(f)
                 break
     return out
@@ -944,11 +971,14 @@ def scatola(bm, x0, x1, y0, y1, z0, z1, smusso=0.0):
 
 
 def tubo(bm, a, b, r, seg=8):
+    """Cilindro chiuso da `a` a `b`. Ritorna le sue facce."""
     a, b = Vector(a), Vector(b)
     d = b - a
     rot = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
     m = Matrix.Translation((a + b) / 2) @ rot
+    prima = set(bm.faces)
     bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=d.length, matrix=m)
+    return [f for f in bm.faces if f not in prima]
 
 
 def disco(bm, centro, normale, r, seg=16, spessore=0.02):
@@ -959,6 +989,21 @@ def disco(bm, centro, normale, r, seg=16, spessore=0.02):
     r_ = bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=spessore, matrix=m)
     bm.normal_update()
     return r_["verts"]
+
+
+def luce_tonda(dest, centro, normale, r, rett, seg=16, spessore=0.02, fianchi=UV_NERO_LUCI):
+    """Faro o freccia a disco, che non si appoggia sulla carrozzeria: per i fari che sporgono dentro un guscio o
+    stanno su un angolo tondo (lì `luce` segue le normali della lamiera e il vetro viene a punte). `centro` è il
+    centro della faccia davanti, che guarda verso `normale` e prende il ritaglio `rett` della texture delle luci;
+    i fianchi sono neri, o del colore al punto `fianchi` della texture (una gemma che sporge: il centro del suo
+    ritaglio). Finisce dentro `dest`."""
+    n = Vector(normale).normalized()
+    out = bmesh.new()
+    disco(out, centro, n, r, seg, spessore)
+    davanti = [f for f in out.faces if f.normal.dot(n) > 0.9]
+    uv_piano(out, davanti, Vector((0, 0, 1)).cross(n), (0, 0, 1), rett)
+    uv_punto(out, [f for f in out.faces if f not in davanti], fianchi)
+    unisci(dest, out)
 
 
 def uv_piano(bm, facce, asse_u, asse_v, rett, cornice=None):
@@ -1155,6 +1200,24 @@ class Disegno:
         return [tuple(p) for p in self.d["vetri"][nome]["punti"]]
 
 
+UV_INTERNI = (0.625, 0.8125)   # centro del pannello scuro liscio nella texture degli interni (UCB_BOTTOM_GT)
+
+
+def uv_interni(bm, facce, metro=0.03):
+    """UV di sedili, cruscotto e lamiera vista da dentro: proiezione a scatola rimpicciolita dentro il pannello scuro
+    liscio della texture degli interni. Con `uv_scatola` le facce cadono a caso sull'atlante (fanalini, pannello
+    bianco) e dai vetri si vedono rettangoli chiari."""
+    uv = bm.loops.layers.uv.verify()
+    for f in facce:
+        n = f.normal
+        ax = max(range(3), key=lambda k: abs(n[k]))
+        a, b = [k for k in range(3) if k != ax]
+        for l in f.loops:
+            c = l.vert.co
+            l[uv].uv = (UV_INTERNI[0] + max(-0.11, min(0.11, c[a] * metro)),
+                        UV_INTERNI[1] + max(-0.05, min(0.05, (c[b] - (0.6 if b == 2 else 0.0)) * metro)))
+
+
 def tappi_in_triangoli(bm):
     """Subito dopo `scafo_a_binari`: le facce davanti e dietro escono come un poligono solo, e i tagli di griglia,
     fari e targa sborderebbero fino agli angoli. In triangoli."""
@@ -1201,6 +1264,8 @@ def guscio_interno(off, bm, archi, z_min=0.30, gradi=4.0):
     g = parete_interna(bm, scelta=lambda f: f.material_index == 0 and max(v.co.z for v in f.verts) > z_min and
                        not all(vicino(v.co) for v in f.verts))
     alleggerisci(g, gradi)
+    g.normal_update()
+    uv_interni(g, g.faces)
     return off.oggetto("Interior_Shell", g, off.m("interni"))
 
 

@@ -1,0 +1,157 @@
+{
+ "fonte": "getoutlines.com 'ZAZ 968 M Sedan 1979', CC BY 4.0 (https://getoutlines.com/blueprints/11116/1979-zaz-968m-sedan-blueprints), 2120x1354 px, disegno al tratto fatto a mano. Comanda il fianco: 343,5 px/m dal passo (2,157 contro 2,160 della scheda), altezza 1,400 (scheda 1,400), lunghezza 3,808 (scheda 3,765: +1,1%). Le gomme sono disegnate grandi (0,635 contro 0,60 della misura 6.15-13): non usate per calibrare. Davanti disegnato l'1% piu' piccolo (340, dalla carreggiata 1,22 e dall'altezza), dietro l'1% piu' grande (344,5 in larghezza dalla carreggiata 1,20, 347 in altezza). Sopra piu' lungo dell'1% (346,9) e portato alla larghezza della scocca letta da davanti (356: 1,506; a 346,9 darebbe 1,545, e il paraurti piu' stretto della scocca: in larghezza comandano davanti e dietro), storto di 0,43 gradi.",
+ "soglia": 128,
+ "viste": {
+  "fianco": {
+   "box": [
+    30,
+    20,
+    1375,
+    545
+   ],
+   "origine": [
+    654.1,
+    523
+   ],
+   "scala": 343.5,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     283.7,
+     421.4,
+     110
+    ],
+    [
+     1024.5,
+     422.4,
+     111
+    ]
+   ],
+   "togli": [
+    [
+     1142,
+     424,
+     1340,
+     480
+    ],
+    [
+     280,
+     110,
+     300,
+     150
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    1520,
+    30,
+    2100,
+    545
+   ],
+   "origine": [
+    1807,
+    518
+   ],
+   "scala": 340,
+   "assi": [
+    1,
+    -1
+   ],
+   "ponti": [
+    [
+     180,
+     222
+    ],
+    [
+     278,
+     306
+    ],
+    [
+     336,
+     364
+    ]
+   ],
+   "togli": [
+    [
+     2020,
+     78,
+     2040,
+     96
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    1500,
+    740,
+    2100,
+    1265
+   ],
+   "origine": [
+    1808,
+    1244
+   ],
+   "scala": [
+    344.5,
+    347
+   ],
+   "assi": [
+    -1,
+    -1
+   ],
+   "ponti": [
+    [
+     890,
+     952
+    ],
+    [
+     1050,
+     1092
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    30,
+    700,
+    1385,
+    1320
+   ],
+   "origine": [
+    659.1,
+    1000.5
+   ],
+   "scala": [
+    346.9,
+    356
+   ],
+   "assi": [
+    1,
+    1
+   ],
+   "giro": 0.43,
+   "ponti": [
+    [
+     140,
+     200
+    ],
+    [
+     440,
+     500
+    ],
+    [
+     655,
+     752
+    ],
+    [
+     1240,
+     1312
+    ]
+   ]
+  }
+ }
+}

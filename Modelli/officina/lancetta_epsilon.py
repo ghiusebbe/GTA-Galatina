@@ -311,7 +311,8 @@ def interni(off):
     for t in (0.0, math.pi, 1.5 * math.pi):
         kit.tubo(bm, c, c + (u * math.cos(t) + w * math.sin(t)) * 0.18, 0.01, seg=4)
     kit.tubo(bm, c, c - n * 0.25, 0.025, seg=6)                                                  # piantone
-    kit.uv_scatola(bm, bm.faces)
+    bm.normal_update()
+    kit.uv_interni(bm, bm.faces)
     off.oggetto("Interior", bm, off.m("interni"))
 
 

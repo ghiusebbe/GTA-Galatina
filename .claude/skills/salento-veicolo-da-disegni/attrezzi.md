@@ -15,13 +15,13 @@ L'ordine conta: ogni passo lavora sul risultato del precedente. È quello di `au
 | 4 | passaruota | `passaruota` + `facce_passaruota` | booleano sulla scocca ancora chiusa; le facce del tunnel si fanno scure |
 | 5 | vetri | `apri_vetri(off, bm, prove)` | prima delle fessure: le porte passano accanto ai vetri |
 | 6 | fessure e pieghe | `solco_vista`, `incavo_vista` | porte, cofano, baule, sportellino, prese d'aria, vano targa |
-| 7 | muso e coda | `luce`, `incavo_vista`, `fascia` | fari, frecce, fanali, griglia, targhe, cornici |
+| 7 | muso e coda | `luce`, `luce_tonda`, `incavo_vista`, `fascia` | fari, frecce, fanali, griglia, targhe, cornici |
 | 8 | fondo scuro | `scurisci_fondo` | dopo i tagli, prima di alleggerire (che non unisce materiali diversi) |
 | 9 | pulizia | `alleggerisci(bm)` | toglie gli spigoli piatti: dimezza i triangoli |
 | 10 | guscio | `guscio_interno(off, bm, archi)` | **dopo** `alleggerisci`, se no pesa il triplo |
 | 11 | UV e pezzo | `uv_punto`, `off.oggetto("Body", ...)`, `liscia` | |
 | 12 | rilievi | `fascia`, `prisma`, `unisci` → `Body_Seams`, `Body_Chrome` | seguono la lamiera finita |
-| 13 | pezzi a parte | paraurti, specchietti, `Interior`, ruote (`off.ruota`) | |
+| 13 | pezzi a parte | paraurti, specchietti, `Interior` (`uv_interni`), ruote (`off.ruota`) | |
 | 14 | sotto | `sottoscocca(off, y0, y1, mezza, z, assi, motore, trazione, scarico, luce)` | `Bottom` |
 | 15 | fine | `off.consegna()` | con `-- <cartella>` prova lì; senza, zip per il gioco |
 
@@ -30,17 +30,20 @@ L'ordine conta: ogni passo lavora sul risultato del precedente. È quello di `au
 | Attrezzo | A cosa serve |
 |---|---|
 | `scafo_a_binari(binari, stazioni, tra, spigoli)` | la carrozzeria a sezioni; `tra` = punti fra un binario e l'altro, `spigoli` = binari con piega viva |
-| `passaruota` + `facce_passaruota` | archi veri col booleano (niente vasche: fanno righe) |
+| `passaruota` + `facce_passaruota` | archi veri col booleano (niente vasche: fanno righe). Arco `(y, z, r, profondità)`; con un quinto valore, un contorno chiuso `[(y, z)]`, l'arco non è tondo (schiacciato, a trapezio, che copre mezza gomma: `ARCO_POST` in `cosacca_79.py`) |
 | `taglia_vista(bm, poli, vista, segno, scelta, locale, soglia)` | ritaglia un poligono di una vista sulla lamiera. `locale=True` taglia solo vicino al bordo, come un coltello; `locale=False` taglia tutto e poi `alleggerisci` toglie i tagli in più. `soglia` bassa (0,08) per le facce inclinate |
 | `apri_vetri(off, bm, prove)` | tutti i vetri in un colpo: taglio, vetro, guarnizione scura, rientro. `prove = [(nome, poligono, vista, segno, scelta)]`. I vetri davanti si chiamano `Glass_Driver` e `Glass_Passanger`: il convertitore ci ritaglia gli sportelli |
 | `incavo_vista(poli, vista, fondo, bordo)` | prese d'aria, griglie, alloggi dei fari, vano targa, maniglie: incavo scuro con cornice |
 | `solco_vista(linea, vista, largo, fondo)` | fessure di portiere, cofano, sportellino: solco col fondo scuro (bianco su bianco non si legge) |
 | `luce(dest, src, poli, vista, rett, anelli)` | fari, frecce, fanali: il pezzo di luce copiato dalla lamiera e mappato sull'atlante (`LUCI` ha i rettangoli). Sulla lamiera curva `anelli=3`, se no la lamiera spunta dal vetro piatto |
+| `luce_tonda(dest, centro, normale, r, rett, spessore, fianchi)` | faro o gemma a disco che **non** si appoggia alla lamiera: fari dentro un guscio che sporge, frecce che escono dal parafango. `luce` su un angolo tondo segue le normali e il vetro viene a punte |
+| `decalco(src, poli, vista)` | pezzo sottile appoggiato alla lamiera senza tagliarla: file di feritoie, targhe. Dieci incavi vicini fra loro o al bordo vengono a blocchi (locale) o costano 4.000 triangoli (intero) |
 | `fascia(src, linea, largo, vista)` | rilievi che seguono la lamiera (labbri dei passaruota, listelli, cuciture). Una linea che finisce dove comincia fa un anello chiuso (cornici di fari); stessi punti del pezzo che circonda |
 | `riquadro`, `specchia_u`, `striscia`, `cerchio` | poligoni per gli attrezzi qui sopra (rettangoli con gli angoli tondi, copia dall'altro lato) |
 | `prisma`, `scatola`, `tubo`, `disco`, `unisci` | pezzi a parte: paraurti, cerniere, maniglie, scarichi |
 | `scurisci_fondo(bm, dentro, y0, y1)` | il fondo scuro come nella serie, scelto per **posizione** (quanto sta dentro il fianco), non per pendenza |
 | `guscio_interno(off, bm, archi)` | `Interior_Shell`: la lamiera vista da dentro, scura |
+| `uv_interni(bm, facce)` | UV di sedili e cruscotto dentro il pannello scuro della texture degli interni. Con `uv_scatola` cadono a caso sull'atlante e dai vetri si vedono rettangoli bianchi e fanalini |
 | `sottoscocca(...)` | `Bottom`: pianale con la texture della serie, assali, coppa, cambio, albero se serve, scarico, serbatoio. Niente sotto l'altezza da terra |
 | `off.ruota(nome, centro, raggio, larga, cerchio)` | ruote dalla raccolta di cerchi della serie |
 | `off.consegna()` | fine della ricetta (vedi SKILL.md, punto 5 e 8) |
@@ -49,7 +52,8 @@ L'ordine conta: ogni passo lavora sul risultato del precedente. È quello di `au
 Materiali di `off.m(...)`: `corpo` (vernice bianca, indice 0 della scocca), `fessura` (indice 1: lo scuro di
 solchi, incavi, guarnizioni e fondo, col punto `UV_SCURO`), `vetro`, `luci`, `interni`, `targa`, `sotto`, `gomma`,
 `cromo` (il nome contiene "Chrome": il convertitore lo fa cromato). La scocca è
-`off.oggetto("Body", bm, off.m("corpo"), off.m("fessura"))`.
+`off.oggetto("Body", bm, off.m("corpo"), off.m("fessura"))`. Un pezzo a parte scuro (listelli di plastica,
+paraspruzzi, tergicristalli) prende `fessura` come secondo materiale e `uv_punto`.
 
 ## Quando usare il taglio locale e quando quello intero
 
@@ -75,12 +79,26 @@ solchi, incavi, guarnizioni e fondo, col punto `UV_SCURO`), `vetro`, `luci`, `in
 - **Un riquadro tracciato a gradini di pixel** (coperchio del baule, vano targa) si ridisegna dritto con
   `kit.riquadro` e le misure lette sul tratto. I pezzi che si toccano (coperchio, vano targa, cerniere) si
   controllano insieme: un riquadro che scende sotto la fessura del coperchio viene tagliato.
+- **Disegno fatto a mano** (tratto irregolare, linee doppie): le gomme possono essere disegnate più grandi
+  del vero (si calibra su passo e altezza, la gomma si prende dalla misura), un pezzo sottile può essere
+  disegnato di sbieco (paraspruzzi), le viste possono non andare d'accordo sulla larghezza di muso e paraurti:
+  comandano davanti e dietro, la vista da sopra dà solo la forma in pianta (il poligono del paraurti si allarga
+  alla misura letta da davanti).
+- **Una linea che `linee` non riesce a seguire** (salta fra due tratti vicini anche con più punti di guida) si
+  scrive a mano come poligono nella ricetta, coi punti letti sulla griglia.
 - **Il disegno può essere di un'altra versione** (anno, allestimento): le differenze piccole (fanali, maniglie)
   si prendono dalle foto dell'anno giusto, la scocca dal disegno.
 
 ## Errori già fatti, da non rifare
 
 Lettura:
+- scrivere la scheda tecnica **a memoria**: una larghezza ricordata male ha fatto schiacciare una vista del
+  3,6% per farla tornare. Ogni numero della scheda viene da una pagina aperta in questa sessione, con accanto
+  cosa misura (con o senza paraurti e specchietti);
+- un `togli` che tocca il contorno della scocca o di una gomma: lo apre e la sagoma si svuota. Riguarda
+  l'immagine dei contorni dopo ogni `togli`;
+- un seme dei vetri caduto fuori dal vetro: il poligono copre mezza auto. `vetri` con più semi stampa una riga
+  per seme: una zona enorme si vede subito;
 - leggere le linee in automatico dallo scheletro del disegno (le spezza in centinaia di pezzi);
 - leggere le coordinate "a occhio" dall'immagine intera, senza la griglia ingrandita;
 - prendere dal sopra la larghezza delle porte (erano le minigonne: Delta 6 cm troppo larga).
@@ -97,10 +115,15 @@ Dettagli:
 - scurire il fondo per **pendenza**: la soglia cambia colore a metà porta e gli spigoli tondi di muso e coda
   fanno una scaletta. Si sceglie per posizione (lo fa `scurisci_fondo`);
 - faro piatto su lamiera curva: la lamiera spunta dal vetro (`anelli=3`);
+- faro appoggiato (`luce`) su un angolo o con uno scostamento grande: punte di 7 cm di lato (`luce_tonda`);
+- binari campionati con passi diversi vicino a muso e coda (mezzeria ogni 1,5 cm, bordo del cofano ogni 5):
+  lo spigolo alto della faccia viene ondulato. Stessi punti per tutti i binari di un cofano;
+- fessura di un cofano che arriva al bordo chiusa con un lato sul bordo: triangolo nero. La linea esce dal bordo;
 - cornice del faro con una linea aperta: resta una tacca (linea chiusa: primo punto = ultimo);
 - vano targa che scende sotto il bordo del baule aperto: fessure scure sotto la targa.
 
 Controllo:
 - fidarsi della percentuale senza `semi` sotto l'auto in fronte e dietro (86% finto);
+- leggere i colori al contrario: in `confronta` **rosso = solo modello**, blu = solo disegno;
 - scambiare un riflesso di EEVEE sul nero lucido per un difetto (o il contrario): guarda la vista `orto`;
 - inseguire lo scarto con la serie quando è la serie a sbagliare (vedi `banchi-di-prova.md`).

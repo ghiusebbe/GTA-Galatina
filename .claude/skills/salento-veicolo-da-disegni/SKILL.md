@@ -52,9 +52,10 @@ dell'utente); con quella da 3631 pixel le viste combaciano al millimetro con la 
   `/blueprints/<id>/<nome-della-pagina>` (senza il nome danno 404). La pagina dice i pixel ("Dimensions") e la
   licenza (CC BY 4.0). Guarda **tutte** le versioni dello stesso modello (anni e allestimenti diversi): la più
   grande spesso è nascosta fra le altre. Altri archivi: the-blueprints.com, drawingdatabase.com.
-- **Scheda tecnica** da almeno due fonti: lunghezza, larghezza senza specchi, altezza, passo, carreggiate, misura
-  delle gomme, altezza da terra, dove sta il motore e quali ruote spingono. Serve a calibrare, a scoprire i
-  disegni sbagliati e a fare il sotto.
+- **Scheda tecnica** da almeno due fonti **aperte in questa sessione, mai a memoria**: lunghezza, larghezza
+  (scrivi se è con o senza paraurti e specchietti), altezza, passo, carreggiate, misura delle gomme, altezza da
+  terra, dove sta il motore e quali ruote spingono. Serve a calibrare, a scoprire i disegni sbagliati e a fare
+  il sotto. Un numero ricordato male fa "correggere" una vista che era giusta.
 - **Foto vere** a tre quarti davanti e dietro, interni, fari, cerchi: per ciò che il disegno non dice.
 - Se non c'è un disegno abbastanza grande, **fermati e chiedi all'utente** con le alternative: comprare il
   disegno vettoriale (getoutlines lo vende, sui 15-25 dollari), oppure foto di fianco, davanti e dietro prese da
@@ -80,6 +81,8 @@ in cima al file. Per ogni vista: riquadro, origine, scala in pixel per metro e a
    scala in tutte le viste entro l'1%. Se una vista è disegnata più grande o schiacciata (succede: sulla Mini
    il dietro era +2,1% e il sopra -4,5% in larghezza) dalle la sua `"scala"` e scrivi nel `"fonte"` quale vista
    comanda. Se il passo non torna con la scheda oltre il 2%, il disegno è di un'altra versione: cercane un altro.
+   Prima di schiacciare una vista, **rileggi la scheda**: se lo scarto è su un asse solo, forse stai
+   confrontando due misure diverse (scocca e paraurti).
 4. Scrivi la tavola in `Modelli/officina/<nome>_tavola.json`.
 
 ## 3. Leggere il disegno (e mostrarlo all'utente)
@@ -104,7 +107,8 @@ Quattro letture, poi un file solo per la ricetta. `T=Tools/tavola_disegno.py`,
    vicina, aggiungi un punto di guida lì.
 4. **Vetri**: `python3 $T vetri <disegno> $TAV $L/semi.json $L/vetri.json $L/v`, con un punto dentro ogni vetro
    (`{"parabrezza": ["fronte", px, py], "porta": ["fianco", px, py], ...}`). Esce l'inviluppo convesso della
-   zona bianca: volante e poggiatesta disegnati dentro il vetro non fanno tacche.
+   zona bianca: volante e poggiatesta disegnati dentro il vetro non fanno tacche. Se un tergicristallo o un
+   montantino spezza il vetro in più zone, più semi: `["fronte", [[px, py], [px, py]]]`.
 5. **Misure a mano** in `$L/misure.json`, lette sulla griglia: `ruote` e `archi` (centro e raggio), `muso` e
    `coda` (fari, frecce, fanali, griglia, targhe, paraurti), `fianco_dettagli` (maniglie, specchietti). Lo
    schema è quello di `Modelli/officina/austena_mignon_disegno.json`.
@@ -129,8 +133,9 @@ serie, vernice `<nome>_Bodymat` bianca, luci e interni dagli atlanti comuni, ruo
   montanti e tetto, cintura, larghezza massima, fondo delle porte, soglia, bordo del fondo) sono i "binari"; a
   ogni stazione lungo l'auto la sezione passa per i punti dei binari, morbida fra un binario e l'altro e a
   spigolo dove il disegno ha una piega. **Parti dalla ricetta più vicina e cambia le misure**:
-  `austena_mignon.py` (due volumi, tonda; è l'esempio pulito che usa i pezzi comuni del kit) o
-  `lancetta_epsilon.py` (due volumi, squadrata, parafanghi allargati).
+  `austena_mignon.py` (due volumi, tonda; è l'esempio pulito che usa i pezzi comuni del kit),
+  `cosacca_79.py` (tre volumi, squadrata, motore dietro, passaruota non tondi) o `lancetta_epsilon.py` (due
+  volumi, squadrata, parafanghi allargati).
 
 L'ordine, per tutti:
 1. **Blocco della carrozzeria e controllo subito** (punto 5) prima dei dettagli. Mostra il blocco all'utente.
@@ -188,13 +193,14 @@ blender -b --python Tools/confronta_modelli.py -- $L/m/<nome>_officina.zip -Y \
         Modelli/veicoli_esterni/<serie>.zip <muso> $L/cfr
 ```
 
-(`<muso>`: +X o -X, quello che dà la sagoma di fianco più alta e le misure sensate). Dà sagome sovrapposte,
+(`<muso>`: il campo `"muso"` della voce in `veicoli_esterni.json`; se manca prova +X e -Y e tieni quello che
+dà il passo uguale e la sagoma di fianco più alta). Dà sagome sovrapposte,
 distanza fra le superfici, render delle due auto con la stessa luce, triangoli pezzo per pezzo e, in
 `confronto.json`, lo scarto diviso per zona (`zone`) e le stesse misure prese nello stesso punto (`misure_m`).
 Obiettivo: sagome ≥ 95%, mediana delle distanze ≤ 1 cm, almeno l'80% della superficie entro 3 cm.
 
-**La serie non è la verità.** Anche i modelli scaricati hanno misure sbagliate (cofani bassi di 8 cm, tetti
-sotto la scheda, gomme piccole). Dove le due auto non vanno d'accordo, decidi con la scheda tecnica e le foto
+**La serie non è la verità.** Anche i modelli scaricati hanno misure sbagliate (cofani e tetti bassi di 8-11 cm,
+gomme piccole, allestimenti diversi dal disegno). Dove le due auto non vanno d'accordo, decidi con la scheda tecnica e le foto
 chi ha ragione prima di cambiare la ricetta: lo scarto che viene dalla serie non si insegue.
 
 Risultati dei giri fatti e cosa hanno insegnato: `banchi-di-prova.md`. Aggiungi lì ogni giro nuovo.
