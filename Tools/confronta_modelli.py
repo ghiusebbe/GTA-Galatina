@@ -7,8 +7,14 @@ dello stesso veicolo. Scrive nella cartella di uscita:
 - `scarti_<vista>.png` (fianco, sopra): i punti della carrozzeria di A colorati per distanza dalla carrozzeria
   di B (verde fino a 1 cm, giallo 3 cm, rosso da 6 cm in su);
 - `render_<A|B>_<inquadratura>.png`: le due auto nelle stesse inquadrature, con la stessa luce;
-- `confronto.json`: misure d'ingombro, sovrapposizioni, distanze (media, mediana, 90%) nei due versi e
-  triangoli pezzo per pezzo (i pezzi del gioco, come li chiama Modelli/veicoli_esterni.py).
+- `confronto.json`: misure d'ingombro, sovrapposizioni, distanze (media, mediana, 90%) nei due versi,
+  triangoli pezzo per pezzo (i pezzi del gioco, come li chiama Modelli/veicoli_esterni.py), e per capire
+  **da cosa è fatto lo scarto**:
+  - `zone`: per ogni zona (porte, minigonne, cofano, muso, tetto, parafanghi, vetri...) quanta superficie, la
+    distanza mediana, di quanto A sporge fuori (+) o sta dentro (-) B, e che parte dei punti lontani più di
+    3 cm sta lì;
+  - `misure_m`: le stesse misure prese nello stesso punto sulle due auto (passo, ruote, larghezza alle porte e
+    ai parafanghi, tetto, cofano), da confrontare con la scheda tecnica: anche la serie può sbagliare.
 
 Le due auto vengono girate col muso verso -Y, centrate e appoggiate a terra (z = 0 sotto le ruote).
 Le distanze si misurano fra i punti della carrozzeria (tutto tranne ruote, interni e sotto) che si vedono da
@@ -135,7 +141,7 @@ def punti_su(tri, n=20000, seme=1):
     r1, r2 = rng.random(n), rng.random(n)
     s = np.sqrt(r1)
     p = (1 - s)[:, None] * tri[k, 0] + (s * (1 - r2))[:, None] * tri[k, 1] + (s * r2)[:, None] * tri[k, 2]
-    return p, cr[k] / np.maximum(np.linalg.norm(cr[k], axis=1, keepdims=True), 1e-12)
+    return p, cr[k] / np.maximum(np.linalg.norm(cr[k], axis=1, keepdims=True), 1e-12), k
 
 
 DIREZIONI = [Vector(d) for d in ((0, 0, 1), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0.7, 0, 0.7),
@@ -170,8 +176,91 @@ def albero(tri):
     return BVHTree.FromPolygons([tuple(v) for v in vs], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(tri))])
 
 
-def distanze(punti, alb):
-    return np.array([(Vector(p) - alb.find_nearest(Vector(p))[0]).length for p in punti])
+def distanze(punti, normali, alb):
+    """Distanza di ogni punto dalla superficie dell'altra auto, col segno: + se il punto sta fuori (sporge)."""
+    d = np.zeros(len(punti))
+    for i, (p, n) in enumerate(zip(punti, normali)):
+        w = Vector(p) - alb.find_nearest(Vector(p))[0]
+        d[i] = w.length if w.dot(Vector(n)) >= 0 else -w.length
+    return d
+
+
+def assi(tri, pezzi):
+    """y dei due assi, z dei centri e diametro, dalle ruote."""
+    ru = tri[[p == "Ruota" for p in pezzi]].reshape(-1, 3)
+    out = {}
+    for nome, sel in (("ant", ru[:, 1] < 0), ("post", ru[:, 1] > 0)):
+        q = ru[sel]
+        out[nome] = {"y": float((q[:, 1].min() + q[:, 1].max()) / 2), "diam": float(q[:, 2].max() - q[:, 2].min()),
+                     "fuori": float(np.abs(q[:, 0]).max())}
+    return out
+
+
+def zona(p, n, pz, a):
+    """Nome della zona di un punto della carrozzeria (muso verso -Y, terra a z = 0)."""
+    x, y, z = p
+    lun = {"ParaurtiAnt": "paraurti davanti", "ParaurtiPost": "paraurti dietro", "Vetro_Parabrezza": "parabrezza",
+           "Vetro_Lunotto": "lunotto", "FariAnt": "fari e fanali", "FariPost": "fari e fanali", "Targhe": "fari e fanali"}
+    if pz in lun:
+        return lun[pz]
+    if pz.startswith("Vetro_"):
+        return "vetri laterali"
+    if "Spoiler" in pz:
+        return "spoiler"
+    ya, yp, diam = a["ant"]["y"], a["post"]["y"], a["ant"]["diam"]
+    if y < ya - 0.42:
+        return "muso"
+    if y > yp + 0.34:
+        return "coda e portellone"
+    if n[2] > 0.55 and y < ya + 0.48:
+        return "cofano"
+    if n[2] > 0.55 and z > 1.15:
+        return "tetto"
+    if abs(n[0]) > 0.45:
+        if abs(y - ya) < 0.42:
+            return "parafango davanti"
+        if abs(y - yp) < 0.42:
+            return "parafango dietro"
+        if z < 0.6 * diam:
+            return "minigonne"
+        return "porte" if z < 0.92 else "fiancata alta e montanti"
+    return "raccordi (spalle, montanti)"
+
+
+def tabella_zone(punti, normali, pezzi_punti, d, a):
+    zz = np.array([zona(p, n, str(q), a) for p, n, q in zip(punti, normali, pezzi_punti)])
+    lontani = max(int((np.abs(d) >= 0.03).sum()), 1)
+    righe = {}
+    for nome in sorted(set(zz)):
+        m = zz == nome
+        righe[nome] = {"superficie_%": round(100.0 * m.mean(), 1),
+                       "mediana_mm": round(1000 * float(np.median(np.abs(d[m]))), 1),
+                       "sporge_mm": round(1000 * float(np.median(d[m])), 1),
+                       "entro_3cm_%": round(100.0 * float((np.abs(d[m]) < 0.03).mean()), 1),
+                       "parte_dei_lontani_%": round(100.0 * float((np.abs(d[m]) >= 0.03).sum()) / lontani, 1)}
+    return dict(sorted(righe.items(), key=lambda kv: -kv[1]["parte_dei_lontani_%"]))
+
+
+def misure(tri, pezzi, a):
+    """Misure prese con raggi da fuori, nello stesso punto su tutte le auto (carrozzeria senza ruote e interni)."""
+    alb = albero(tri[[p not in ("Interni", "Ruota") for p in pezzi]])
+
+    def colpo(o, d, k):
+        h = alb.ray_cast(Vector(o), Vector(d), 20.0)[0]
+        return None if h is None else abs(h[k])
+
+    ya, yp = a["ant"]["y"], a["post"]["y"]
+    ym, zf = (ya + yp) / 2, a["ant"]["diam"] + 0.12
+    larghe = [colpo((3, ym, z), (-1, 0, 0), 0) for z in np.arange(0.25, 1.0, 0.025)]
+    tetto = [colpo((0, y, 3), (0, 0, -1), 2) for y in np.arange(ym - 0.6, ym + 0.6, 0.05)]
+    m = {"passo": yp - ya, "ruote: diametro": a["ant"]["diam"],
+         "ruote: sporgenza per lato": max(a["ant"]["fuori"], a["post"]["fuori"]),
+         "larghezza alle porte": 2 * max(v for v in larghe if v is not None),
+         "larghezza al parafango davanti": 2 * (colpo((3, ya, zf), (-1, 0, 0), 0) or 0),
+         "larghezza al parafango dietro": 2 * (colpo((3, yp, zf), (-1, 0, 0), 0) or 0),
+         "altezza del tetto": max(v for v in tetto if v is not None),
+         "cofano sopra l'asse davanti": colpo((0, ya, 3), (0, 0, -1), 2) or 0}
+    return {k: round(float(v), 3) for k, v in m.items()}
 
 
 def colore_scarto(d):
@@ -264,12 +353,20 @@ def main():
         salva_png(img, os.path.join(cartella, f"sagome_{vista}.png"))
     # distanze fra le carrozzerie: solo i punti che si vedono da fuori (niente fondo, vasche, interni)
     ca, cb = ta[[p not in FUORI for p in pa]], tb[[p not in FUORI for p in pb]]
-    pa_, na = punti_su(ca)
-    pb_, nb = punti_su(cb, seme=2)
-    pa_ = pa_[visibili(pa_, na, albero(ta))]
-    pb_ = pb_[visibili(pb_, nb, albero(tb))]
+    qa, qb = pa[[p not in FUORI for p in pa]], pb[[p not in FUORI for p in pb]]
+    pa_, na, ka = punti_su(ca)
+    pb_, nb, kb = punti_su(cb, seme=2)
+    va, vb = visibili(pa_, na, albero(ta)), visibili(pb_, nb, albero(tb))
+    pa_, na, qa = pa_[va], na[va], qa[ka[va]]
+    pb_, nb, qb = pb_[vb], nb[vb], qb[kb[vb]]
     sup_a, sup_b = ta[[p != "Interni" for p in pa]], tb[[p != "Interni" for p in pb]]
-    da, db = distanze(pa_, albero(sup_b)), distanze(pb_, albero(sup_a))
+    sa, sb = distanze(pa_, na, albero(sup_b)), distanze(pb_, nb, albero(sup_a))
+    asse_a, asse_b = assi(ta, pa), assi(tb, pb)
+    esito["zone"] = {"A_verso_B": tabella_zone(pa_, na, qa, sa, asse_a),
+                     "B_verso_A": tabella_zone(pb_, nb, qb, sb, asse_b)}
+    ma_, mb_ = misure(ta, pa, asse_a), misure(tb, pb, asse_b)
+    esito["misure_m"] = {k: {"A": ma_[k], "B": mb_[k], "A-B_mm": round(1000 * (ma_[k] - mb_[k]))} for k in ma_}
+    da, db = np.abs(sa), np.abs(sb)
     for tag, d in (("A_verso_B", da), ("B_verso_A", db)):
         esito["distanza_mm"][tag] = {"media": round(1000 * d.mean(), 1), "mediana": round(1000 * np.median(d), 1),
                                      "90%": round(1000 * np.percentile(d, 90), 1),

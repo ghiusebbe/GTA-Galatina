@@ -161,7 +161,7 @@ Tools/
   sagome_da_proiezioni.py  profili di una carrozzeria da un disegno in proiezione ortogonale (per Modelli/officina)
   tavola_disegno.py     legge un disegno di veicolo: calibrazione delle viste, griglia, contorni, linee seguite sul tratto e confronto delle sagome col modello
   sagome_coincidenza.py    quanto un modello combacia col disegno (percentuale per vista e immagini rosso/blu)
-  confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici, triangoli pezzo per pezzo; con Blender)
+  confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici zona per zona, misure nello stesso punto, triangoli; con Blender)
 Modelli/               file .blend, script dei veicoli (veicoli.py) e arredi CC0
 Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap
 ```

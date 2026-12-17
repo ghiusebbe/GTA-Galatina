@@ -184,19 +184,32 @@ Lo strumento per misurare:
 `blender -b --python Tools/confronta_modelli.py -- <nostra.zip> -Y <serie.zip> <muso> <cartella>`
 (il muso della serie è quello scritto in `veicoli_esterni.json`; la nostra zip esce lanciando la ricetta senza
 argomenti e **non** si committa). Dà sagome sovrapposte nelle viste, la distanza fra le superfici che si vedono
-da fuori (immagini verde/giallo/rosso), render delle due auto con la stessa luce e triangoli pezzo per pezzo.
+da fuori (immagini verde/giallo/rosso), render delle due auto con la stessa luce, triangoli pezzo per pezzo, e
+lo scarto diviso per zona con le misure nello stesso punto (vedi sotto).
 Obiettivo: sagome ≥ 95%, mediana delle distanze ≤ 1 cm, almeno l'80% della superficie entro 3 cm.
 
 **Primo giro (dicembre 2026): Lancetta Epsilon (Delta HF Integrale) contro la `466` Asti Stradale '89.**
 Stesso ingombro (3,905 × 1,84 × 1,38 m); sagome 93-96%; distanza mediana 2,2 cm, 65-68% della superficie entro
-3 cm; triangoli 14.400 contro 20.900. Le differenze grosse, tutte nelle misure e non nel metodo:
-- fiancate alle porte 4-5 cm più larghe per lato: dal sopra era stata presa la larghezza delle minigonne
-  (vedi le larghezze al punto 5);
-- muso e cofano più alti di qualche centimetro;
-- mancano lo spoiler sul tetto (il disegno trovato ha solo un labbro: guarda anche le foto) e tutto il sotto (`Bottom*`, 6.900
-  triangoli nella serie).
+3 cm; triangoli 14.400 contro 20.900. Diviso per zona (misure prese nello stesso punto sulle due auto e
+confrontate con la scheda):
+- **larghezza, più di metà dello scarto** (porte, minigonne, spalle, parafanghi): la nostra è 5-8 cm più larga per lato
+  lungo tutta l'auto. Ai parafanghi la nostra fa 1,70 m come la scheda e la 466 1,58: lì sbaglia la serie. Alle
+  porte la nostra fa 1,68 m contro 1,62 della Delta normale (l'Integrale ha le stesse porte): dal sopra era stata
+  presa la larghezza delle minigonne (vedi le larghezze al punto 5);
+- **altezze, un terzo** (tetto, cofano, muso): la nostra è 2-3 cm più alta. Il tetto nostro (1,38) sta nella
+  scheda, quello della 466 (1,35) è basso; il cofano e la base del parabrezza (da noi 6-9 cm più avanti) sono da
+  controllare sulle foto;
+- **ruote**: passo 2,46 il nostro, 2,52 la 466, 2,48 il vero; la 466 ha le ruote 5 cm più fuori per lato;
+- **pezzi mancanti**: spoiler sul tetto (il disegno trovato ha solo un labbro: guarda anche le foto) e tutto il
+  sotto (`Bottom*`, 6.900 triangoli nella serie).
 Linee, vetri, fessure, fari e passaruota sono venuti al loro posto: il metodo a binari si può usare, il prossimo
-giro deve correggere le larghezze e aggiungere spoiler e sotto prima di usarlo per un'auto che non abbiamo.
+giro deve correggere le porte e aggiungere spoiler e sotto prima di usarlo per un'auto che non abbiamo.
+
+**La serie non è la verità.** Anche i modelli scaricati hanno misure sbagliate. Dove le due auto non vanno
+d'accordo, decidi con la scheda tecnica e le foto chi ha ragione, prima di cambiare la ricetta: lo scarto che
+viene dalla serie non si insegue. Per trovarlo, in `confronto.json`: `zone` dice dove sta lo scarto e se la
+nostra sporge (+) o rientra (-); `misure_m` dà le stesse misure prese nello stesso punto sulle due auto (passo,
+ruote, larghezza alle porte e ai parafanghi, tetto, cofano), da mettere accanto alla scheda.
 
 ## 7. Livrea
 
