@@ -7,9 +7,13 @@ Comandi:
             ritaglio ingrandito con la griglia in pixel del disegno: per leggere le coordinate dei punti di guida
   contorni  <disegno> <tavola.json> <uscita.json> [controllo_prefisso]
             contorni in metri di ogni vista, e un'immagine di controllo per vista col contorno sopra il disegno
+            (fianco: sopra e sotto colonna per colonna, muso e coda riga per riga)
   linee     <disegno> <tavola.json> <guide.json> <uscita.json> [controllo_prefisso]
             segue il tratto del disegno fra pochi punti di guida (come il lazo magnetico): una polilinea in metri
             per linea, e le immagini di controllo
+  confronta <disegno> <tavola.json> <triangoli.npz> <prefisso> [pezzi da escludere, separati da virgole]
+            sagoma del modello (triangoli in metri, da kit.salva_triangoli) contro la sagoma del disegno in ogni
+            vista: percentuale di coincidenza e immagine (rosso = solo modello, blu = solo disegno)
   sovrapponi <disegno> <tavola.json> <linee.json> <prefisso>
             disegna sul disegno linee in metri (tracciate, o i bordi del modello) per confrontarle
 
@@ -187,6 +191,14 @@ def contorni(src, tj, out, controllo=None):
                     tratti.append((ua, ub))
                 res["fianco_sopra"] = sorted(su)
                 res["fianco_sotto"] = scavalca(giu, tratti)
+                muso, coda = [], []                       # profilo davanti e dietro riga per riga: (z, y)
+                for r in range(0, H, 2):
+                    cs = np.nonzero(m[r])[0]
+                    if len(cs):
+                        a, b = a_metri(V, cs.min() + x0, r + y0), a_metri(V, cs.max() + x0, r + y0)
+                        muso.append((a[1], a[0]))
+                        coda.append((b[1], b[0]))
+                res["fianco_muso"], res["fianco_coda"] = sorted(muso), sorted(coda)
                 chk[vista] = {"sopra": res["fianco_sopra"], "sotto": res["fianco_sotto"]}
             else:
                 oy = V["origine"][1]
@@ -212,6 +224,46 @@ def contorni(src, tj, out, controllo=None):
         for vista, linee in chk.items():
             disegna(im, T["viste"][vista], linee, f"{controllo}_{vista}.png")
     print({k: len(v) for k, v in res.items() if k != "fonte"})
+
+
+# ---- confronto col modello ---------------------------------------------------------------------------------
+PROIEZIONI = {"fianco": (1, 2), "sopra": (1, 0), "fronte": (0, 2), "dietro": (0, 2)}   # (u, v) dagli assi x y z
+
+
+def confronta(src, tj, npz, pref, escludi=""):
+    T = json.load(open(tj))
+    im = Image.open(src).convert("L")
+    dati = np.load(npz)
+    tri, nomi = dati["tri"], dati["nome"]
+    fuori = {n for n in escludi.split(",") if n}
+    tri = tri[[not any(str(n).startswith(f) for f in fuori) for n in nomi]]
+    esito = {}
+    for vista, V in T["viste"].items():
+        x0, y0, x1, y1 = V["box"]
+        disegno = pieno(im, V, T.get("soglia", 200))
+        sag = Image.new("L", (x1 - x0, y1 - y0), 0)
+        d = ImageDraw.Draw(sag)
+        a, b = PROIEZIONI[vista]
+        for t in tri:
+            pts = [a_pixel(V, p[a], p[b]) for p in t]
+            d.polygon([(px - x0, py - y0) for px, py in pts], fill=255)
+        mod = np.asarray(sag) > 0
+        inter, unione = (mod & disegno).sum(), (mod | disegno).sum()
+        esito[vista] = round(100.0 * inter / max(unione, 1), 1)
+        base = np.asarray(im.crop((x0, y0, x1, y1)).convert("RGB")).astype(float)
+        out = 0.35 * base + 0.65 * 255
+        out[mod & ~disegno] = (235, 60, 60)
+        out[disegno & ~mod] = (60, 90, 235)
+        scuro = np.asarray(im.crop((x0, y0, x1, y1))) < 128
+        out[scuro] = out[scuro] * 0.35
+        img = Image.fromarray(out.astype(np.uint8))
+        if img.width < 1000:
+            k = 1000 / img.width
+            img = img.resize((1000, int(img.height * k)), Image.LANCZOS)
+        ImageDraw.Draw(img).text((8, 8), f"{vista}: {esito[vista]}%", fill=(0, 0, 0), font=font(22))
+        img.save(f"{pref}_{vista}.png")
+    print(esito)
+    return esito
 
 
 # ---- linee col lazo ---------------------------------------------------------------------------------------
@@ -338,5 +390,7 @@ if __name__ == "__main__":
         linee(*arg)
     elif cmd == "sovrapponi":
         sovrapponi(*arg)
+    elif cmd == "confronta":
+        confronta(*arg)
     else:
         print(__doc__)

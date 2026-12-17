@@ -37,7 +37,11 @@ LUCI = {
     "fanale_rosso_tondo": (1036, 236, 1180, 380),
     "fanale_rettangolare": (1752, 18, 2018, 133),     # rosso + arancio, da camion
     "retromarcia": (1752, 140, 2018, 200),
+    "fanale_quadro": (1040, 620, 1196, 800),          # arancio sopra, rosso sotto (berline anni '80)
+    "freccia_arancio": (1530, 850, 1750, 1010),
+    "fendinebbia": (1240, 1500, 1440, 1590),          # vetro chiaro rigato
 }
+UV_NERO_LUCI = (0.635, 0.121)  # punto nero della stessa texture: bordi e fianchi dei fari
 
 
 # ---- scena e materiali della serie ------------------------------------------------------------------------
@@ -113,12 +117,18 @@ class Officina:
         return o
 
     # ---- esportazione nel formato della serie --------------------------------------------------------
-    def esporta_zip(self, nome_zip):
+    def pulisci(self):
+        """Toglie dalla scena la raccolta del material system: restano solo i pezzi del mezzo."""
         for o in self._raccolta:
-            bpy.data.objects.remove(o, do_unlink=True)
+            if o.name in bpy.data.objects:
+                bpy.data.objects.remove(o, do_unlink=True)
+        self._raccolta = []
         for o in list(bpy.context.scene.objects):
             if o not in self.pezzi:
                 bpy.data.objects.remove(o, do_unlink=True)
+
+    def esporta_zip(self, nome_zip):
+        self.pulisci()
         out = tempfile.mkdtemp(prefix="officina_out_")
         bpy.ops.object.select_all(action="SELECT")
         bpy.ops.export_scene.gltf(filepath=os.path.join(out, "scene.gltf"), export_format="GLTF_SEPARATE",
@@ -132,6 +142,24 @@ class Officina:
         shutil.rmtree(out, ignore_errors=True)
         tris = sum(len(p.vertices) - 2 for o in self.pezzi for p in o.data.polygons)
         print(f"[officina] {nome_zip}: {len(self.pezzi)} pezzi, {tris} triangoli")
+
+
+def salva_triangoli(off, percorso):
+    """Triangoli di tutti i pezzi (coordinate vere) in un .npz, per il confronto col disegno
+    (Tools/tavola_disegno.py confronta) e con un altro modello."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    tri, nomi = [], []
+    for o in off.pezzi:
+        oe = o.evaluated_get(dg)
+        me = oe.to_mesh()
+        me.calc_loop_triangles()
+        vs = [tuple(o.matrix_world @ v.co) for v in me.vertices]
+        for t in me.loop_triangles:
+            tri.append([vs[i] for i in t.vertices])
+            nomi.append(o.name)
+        oe.to_mesh_clear()
+    np.savez_compressed(percorso, tri=np.array(tri, np.float32), nome=np.array(nomi))
+    print(f"[officina] {len(tri)} triangoli in {percorso}")
 
 
 # ---- geometria ------------------------------------------------------------------------------------------
@@ -320,6 +348,93 @@ def scafo_ad_anelli(sag, zs, muso=None, mezza_max=None, y_pianta=None, r_av=0.10
     return loft(anelli)
 
 
+# ---- carrozzeria a binari: linee di stile in 3D unite da sezioni ------------------------------------------
+def binario(yz, x):
+    """Linea di stile in 3D. `yz` = [(y, z)] letta sul fianco, `x` = numero o funzione x(y, z) (la larghezza letta
+    sulla vista da sopra, da davanti o da dietro). Ritorna [(x, y, z)] in ordine di y."""
+    return [((x(y, z) if callable(x) else x), y, z) for y, z in sorted(yz)]
+
+
+def su_binario(b, y):
+    """Punto del binario `b` alla stazione y (fuori dal binario: il suo estremo)."""
+    ys = [p[1] for p in b]
+    return (float(np.interp(y, ys, [p[0] for p in b])), float(y), float(np.interp(y, ys, [p[2] for p in b])))
+
+
+def _cr(p0, p1, p2, p3, t, a=0.5):
+    """Catmull-Rom centripeta fra p1 e p2 (niente anse né cuspidi)."""
+    P = [np.array(p, float) for p in (p0, p1, p2, p3)]
+    t0 = 0.0
+    t1 = t0 + max(np.linalg.norm(P[1] - P[0]), 1e-6) ** a
+    t2 = t1 + max(np.linalg.norm(P[2] - P[1]), 1e-6) ** a
+    t3 = t2 + max(np.linalg.norm(P[3] - P[2]), 1e-6) ** a
+    u = t1 + (t2 - t1) * t
+    A1 = (t1 - u) / (t1 - t0) * P[0] + (u - t0) / (t1 - t0) * P[1]
+    A2 = (t2 - u) / (t2 - t1) * P[1] + (u - t1) / (t2 - t1) * P[2]
+    A3 = (t3 - u) / (t3 - t2) * P[2] + (u - t2) / (t3 - t2) * P[3]
+    B1 = (t2 - u) / (t2 - t0) * A1 + (u - t0) / (t2 - t0) * A2
+    B2 = (t3 - u) / (t3 - t1) * A2 + (u - t1) / (t3 - t1) * A3
+    return tuple((t2 - u) / (t2 - t1) * B1 + (u - t1) / (t2 - t1) * B2)
+
+
+def sezione(punti, tra, spigoli=()):
+    """Mezza sezione (x >= 0) per i punti dei binari, in ordine dal centro in alto al centro in basso: fra il punto j
+    e il j+1 mette `tra[j]` punti su una curva morbida; sugli `spigoli` (indici dei binari) la curva si spezza.
+    Ritorna (punti, indici dei binari nella sezione)."""
+    n = len(punti)
+    specchio = lambda p: (-p[0], p[1], p[2])
+    out, idx = [tuple(punti[0])], [0]
+    for j in range(n - 1):
+        p1, p2 = np.array(punti[j], float), np.array(punti[j + 1], float)
+        if j in spigoli:
+            p0 = 2 * p1 - p2
+        else:
+            p0 = punti[j - 1] if j > 0 else specchio(punti[1])
+        if j + 1 in spigoli:
+            p3 = 2 * p2 - p1
+        else:
+            p3 = punti[j + 2] if j + 2 < n else specchio(punti[n - 2])
+        for k in range(1, tra[j] + 1):
+            out.append(_cr(p0, p1, p2, p3, k / (tra[j] + 1)))
+        out.append(tuple(punti[j + 1]))
+        idx.append(len(out) - 1)
+    return out, idx
+
+
+def scafo_a_binari(binari, stazioni, tra, spigoli=(), tappi=True):
+    """Carrozzeria dalle linee di stile. `binari`: linee 3D (da `binario`) in ordine attorno alla mezza sezione,
+    dal centro in alto (x = 0) al centro in basso (x = 0), tutte dalla stessa y davanti alla stessa y dietro.
+    A ogni y di `stazioni` la sezione passa per i binari (vedi `sezione`), poi viene specchiata e chiusa.
+    Gli spigoli lungo i binari in `spigoli` sono marcati vivi. Ritorna (bmesh, anelli)."""
+    anelli, idx = [], None
+    for y in stazioni:
+        mezza, idx = sezione([su_binario(b, y) for b in binari], tra, spigoli)
+        anelli.append(mezza + [(-x, yy, z) for x, yy, z in reversed(mezza[1:-1])])
+    bm = bmesh.new()
+    vv = [[bm.verts.new(p) for p in a] for a in anelli]
+    n = len(vv[0])
+    for a, b in zip(vv, vv[1:]):
+        for i in range(n):
+            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    if tappi:
+        bm.faces.new(list(reversed(vv[0])))
+        bm.faces.new(vv[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    vivi = set()
+    for j in spigoli:
+        i = idx[j]
+        vivi |= {i, (n - i) % n}
+    for a, b in zip(vv, vv[1:]):
+        for i in vivi:
+            e = bm.edges.get((a[i], b[i]))
+            if e:
+                e.smooth = False
+    for e in bm.edges:                       # bordi dei tappi
+        if len(e.link_faces) == 2 and any(len(f.verts) > 4 for f in e.link_faces):
+            e.smooth = False
+    return bm, anelli
+
+
 # ---- attrezzi per le auto: passaruota, viste del disegno, decalchi ---------------------------------------
 _VISTE = {   # vista: (assi delle coordinate 2D, asse di proiezione)
     "fianco": ((1, 2), 0), "fronte": ((0, 2), 1), "dietro": ((0, 2), 1), "sopra": ((0, 1), 2)}
@@ -412,14 +527,36 @@ def passaruota(bm, ruote, seg=24, x_fuori=0.93):
     return out, vasche
 
 
-def taglia_vista(bm, poli, vista, segno=1, scelta=None):
+def facce_passaruota(bm, ruote, tolleranza=0.003):
+    """Le facce che `passaruota` ha lasciato sul cilindro di ogni ruota (y, z, raggio, x_dentro): la vasca
+    dentro l'arco e la sua parete in fondo. Si colorano scure come il sotto."""
+    out = []
+    for f in bm.faces:
+        for y, z, r, xd in ruote:
+            if all(abs(math.hypot(v.co.y - y, v.co.z - z) - r) < tolleranza for v in f.verts) or \
+                    (all(abs(abs(v.co.x) - xd) < tolleranza for v in f.verts) and
+                     all(math.hypot(v.co.y - y, v.co.z - z) < r + tolleranza for v in f.verts)):
+                out.append(f)
+                break
+    return out
+
+
+def taglia_vista(bm, poli, vista, segno=1, scelta=None, locale=False):
     """Taglia la carrozzeria lungo i lati del poligono `poli` (coordinate della vista: fianco (y, z), fronte e
     dietro (x, z), sopra (x, y)), solo sulle facce che guardano verso chi osserva (o scelte da `scelta`), e ritorna
-    le facce che stanno dentro il poligono: per finestrini, sportelli, pannelli disegnati sulla vista."""
+    le facce che stanno dentro il poligono: per finestrini, sportelli, pannelli disegnati sulla vista.
+    `locale`: ogni lato taglia solo il suo tratto, come un coltello (i pezzi di taglio che escono dal lato
+    vengono richiusi): molti meno triangoli per solchi e linee curve."""
     d = _direzione(vista, segno)
     (a, b), _ = _VISTE[vista]
     def guarda(f):
         return f.normal.dot(d) > 0.25 and (scelta is None or scelta(f))
+    def vicina(f, u0, v0, u1, v1, m=0.002):
+        us = [v.co[a] for v in f.verts]
+        vs = [v.co[b] for v in f.verts]
+        return (min(us) <= max(u0, u1) + m and max(us) >= min(u0, u1) - m and
+                min(vs) <= max(v0, v1) + m and max(vs) >= min(v0, v1) - m)
+    vecchi = set(bm.verts)
     for i in range(len(poli)):
         (u0, v0), (u1, v1) = poli[i - 1], poli[i]
         p0, p1 = _da_vista(vista, u0, v0, 0), _da_vista(vista, u1, v1, 0)
@@ -427,11 +564,159 @@ def taglia_vista(bm, poli, vista, segno=1, scelta=None):
         if no.length < 1e-9:
             continue
         bm.normal_update()
-        facce = [f for f in bm.faces if guarda(f)]
+        facce = [f for f in bm.faces if guarda(f) and (not locale or vicina(f, u0, v0, u1, v1))]
+        if not facce:
+            continue
         geom = list({v for f in facce for v in f.verts}) + list({e for f in facce for e in f.edges}) + facce
         bmesh.ops.bisect_plane(bm, geom=geom, plane_co=p0, plane_no=no.normalized())
+    if locale:
+        _richiudi_tagli(bm, poli, a, b, vecchi)
     bm.normal_update()
     return [f for f in bm.faces if guarda(f) and _dentro((f.calc_center_median()[a], f.calc_center_median()[b]), poli)]
+
+
+def _richiudi_tagli(bm, poli, a, b, vecchi, eps=1e-5):
+    """Dopo i tagli lungo le rette dei lati: toglie i pezzi di taglio che stanno fuori da ogni lato (oltre i suoi
+    estremi) e i vertici rimasti in mezzo a uno spigolo dritto."""
+    lati = []
+    for i in range(len(poli)):
+        p0, p1 = np.array(poli[i - 1], float), np.array(poli[i], float)
+        dd = p1 - p0
+        n2 = float(dd @ dd)
+        if n2 > 1e-12:
+            lati.append((p0, dd, n2))
+    def sul_lato(q, p0, dd, n2):            # (sulla retta?, parametro lungo il lato)
+        w = q - p0
+        t = float(w @ dd) / n2
+        return abs(float(w[0] * dd[1] - w[1] * dd[0])) / math.sqrt(n2) < eps, t
+    via = []
+    for e in bm.edges:
+        if e.verts[0] in vecchi and e.verts[1] in vecchi:
+            continue
+        q0 = np.array((e.verts[0].co[a], e.verts[0].co[b]))
+        q1 = np.array((e.verts[1].co[a], e.verts[1].co[b]))
+        su_retta, dentro_lato = False, False
+        for p0, dd, n2 in lati:
+            r0, t0 = sul_lato(q0, p0, dd, n2)
+            r1, t1 = sul_lato(q1, p0, dd, n2)
+            if r0 and r1:
+                su_retta = True
+                if -1e-4 <= (t0 + t1) / 2 <= 1 + 1e-4:
+                    dentro_lato = True
+                    break
+        if su_retta and not dentro_lato and len(e.link_faces) == 2:
+            via.append(e)
+    capi = {v for e in via for v in e.verts if v not in vecchi}
+    if via:
+        bmesh.ops.dissolve_edges(bm, edges=via, use_verts=False, use_face_split=False)
+    dritti = []
+    for v in capi:
+        if v.is_valid and len(v.link_edges) == 2:
+            e0, e1 = v.link_edges
+            d0 = e0.other_vert(v).co - v.co
+            d1 = e1.other_vert(v).co - v.co
+            if d0.length > 1e-9 and d1.length > 1e-9 and d0.normalized().dot(d1.normalized()) < -0.9999:
+                dritti.append(v)
+    if dritti:
+        bmesh.ops.dissolve_verts(bm, verts=dritti)
+
+
+def striscia(linea, mezza):
+    """Poligono stretto (larghezza 2 * `mezza`) attorno a una linea aperta [(u, v)] di una vista."""
+    P = np.array(linea, float)
+    n = len(P)
+    sx, dx = [], []
+    for i in range(n):
+        t = P[min(i + 1, n - 1)] - P[max(i - 1, 0)]
+        t = t / (np.linalg.norm(t) or 1.0)
+        no = np.array((-t[1], t[0])) * mezza
+        sx.append(tuple(P[i] + no))
+        dx.append(tuple(P[i] - no))
+    return sx + dx[::-1]
+
+
+def incavo_vista(bm, poli, vista, segno=1, fondo=0.01, materiale=1, scelta=None, bordo=0.0):
+    """Incavo disegnato in una vista (alloggio dei fari, griglia, prese d'aria, vano della targa, maniglia): il
+    poligono viene tagliato sulla carrozzeria e spinto dentro di `fondo`, con un bordo inclinato largo `bordo`.
+    Fondo e pareti prendono il materiale `materiale` (None: restano com'erano). Ritorna le facce dell'incavo."""
+    facce = taglia_vista(bm, poli, vista, segno, scelta, locale=True)
+    if not facce:
+        return []
+    r = bmesh.ops.inset_region(bm, faces=facce, thickness=bordo, depth=-fondo, use_even_offset=True)
+    tutte = list(set(facce) | set(r["faces"]))
+    if materiale is not None:
+        for f in tutte:
+            f.material_index = materiale
+    return tutte
+
+
+def solco_vista(bm, linea, vista, segno=1, largo=0.008, fondo=0.006, scelta=None, materiale=1):
+    """Solco scuro lungo una linea disegnata in una vista (fessure di porte, cofano, portellone, sportellino):
+    la striscia larga `largo` attorno alla linea viene tagliata sulla carrozzeria, spinta dentro di `fondo` e
+    data al materiale `materiale` (la fessura scura). Ritorna le facce del solco."""
+    tutte = incavo_vista(bm, striscia(linea, largo / 2), vista, segno, fondo, materiale, scelta)
+    uv_punto(bm, tutte)
+    return tutte
+
+
+def riquadro(u0, v0, u1, v1, r=0.0, n=3):
+    """Rettangolo (con gli angoli tondi di raggio `r`) come poligono di una vista."""
+    if r <= 0:
+        return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+    out = []
+    for cu, cv, a0 in ((u1 - r, v0 + r, -90), (u1 - r, v1 - r, 0), (u0 + r, v1 - r, 90), (u0 + r, v0 + r, 180)):
+        for k in range(n + 1):
+            a = math.radians(a0 + 90 * k / n)
+            out.append((cu + r * math.cos(a), cv + r * math.sin(a)))
+    return out
+
+
+def specchia_u(poli):
+    """Lo stesso poligono dall'altra parte dell'asse (u -> -u), girato nello stesso verso."""
+    return [(-u, v) for u, v in reversed(poli)]
+
+
+def unisci(bm, altro, materiale=None, libera=True):
+    """Copia le facce di `altro` dentro `bm` (vertici uguali messi insieme, UV comprese); `materiale` le forza
+    tutte su quel materiale."""
+    uv_a = altro.loops.layers.uv.active
+    uv_b = bm.loops.layers.uv.verify() if uv_a is not None else None
+    mappa = {}
+    for f in altro.faces:
+        vs = []
+        for v in f.verts:
+            k = tuple(round(c, 5) for c in v.co)
+            if k not in mappa:
+                mappa[k] = bm.verts.new(v.co)
+            vs.append(mappa[k])
+        if len(set(vs)) < len(vs):
+            continue
+        try:
+            g = bm.faces.new(vs)
+        except ValueError:
+            continue
+        g.material_index = f.material_index if materiale is None else materiale
+        if uv_a is not None:
+            for la, lb in zip(f.loops, g.loops):
+                lb[uv_b].uv = la[uv_a].uv
+    if libera:
+        altro.free()
+
+
+def luce(dest, bm_src, poli, vista, rett, segno=1, scostamento=0.004, anelli=1):
+    """Faro o fanale appoggiato sulla carrozzeria (`decalco`), con la faccia davanti sul ritaglio `rett` della
+    texture delle luci e i fianchi neri; finisce dentro `dest`. Ritorna False se non tocca la carrozzeria."""
+    r = decalco(bm_src, poli, vista, segno, scostamento, anelli)
+    if r is None:
+        return False
+    out, davanti = r
+    # assi della texture come li vede chi guarda: la destra dell'immagine e l'alto
+    destra = {"fronte": (1, 0, 0), "dietro": (-1, 0, 0), "fianco": (0, segno, 0), "sopra": (1, 0, 0)}[vista]
+    alto = (0, -1, 0) if vista == "sopra" else (0, 0, 1)
+    uv_piano(out, davanti, destra, alto, rett)
+    uv_punto(out, [f for f in out.faces if f not in davanti], UV_NERO_LUCI)
+    unisci(dest, out)
+    return True
 
 
 def decalco(bm_src, poli, vista, segno=1, scostamento=0.004, anelli=3):
@@ -642,14 +927,17 @@ def apri_finestra(bm, scelta, rientro=0.006, cornice=0.016):
     return vetro, guarn
 
 
-def parete_interna(bm, spessore=0.025):
-    """Copia girata verso dentro della carrozzeria (si vede dai finestrini) + bordi che chiudono lo spessore."""
+def parete_interna(bm, spessore=0.025, scelta=None):
+    """Copia girata verso dentro della carrozzeria (si vede dai finestrini) + bordi che chiudono lo spessore.
+    `scelta`: solo le facce per cui è vera (per esempio non le vasche dei passaruota)."""
     dentro = bmesh.new()
-    mappa = {v: dentro.verts.new(v.co - v.normal * spessore) for v in bm.verts}
-    for f in bm.faces:
+    facce = [f for f in bm.faces if scelta is None or scelta(f)]
+    vs = {v for f in facce for v in f.verts}
+    mappa = {v: dentro.verts.new(v.co - v.normal * spessore) for v in vs}
+    for f in facce:
         dentro.faces.new([mappa[v] for v in reversed(f.verts)])
     for e in bm.edges:
-        if len(e.link_faces) == 1:
+        if len(e.link_faces) == 1 and e.verts[0] in mappa and e.verts[1] in mappa:
             a, b = e.verts
             try:
                 dentro.faces.new((mappa[b], mappa[a], dentro.verts.new(a.co), dentro.verts.new(b.co)))
