@@ -64,6 +64,13 @@ class Officina:
         luci = self.mat["UCB_Lights_and_Glass"].copy()          # copia col nome giusto: il convertitore la fa
         luci.name = f"{nome}_Lights"                            # diventare "fanale" con la texture
         self.mat["luci"] = luci
+        cromo = bpy.data.materials.new(f"{nome}_Chrome")        # "chrome" nel nome: il convertitore lo fa cromo
+        cromo.use_nodes = True
+        bsdf = cromo.node_tree.nodes["Principled BSDF"]
+        bsdf.inputs["Base Color"].default_value = (0.75, 0.76, 0.78, 1)
+        bsdf.inputs["Metallic"].default_value = 1.0
+        bsdf.inputs["Roughness"].default_value = 0.25
+        self.mat["cromo"] = cromo
         self.pezzi = []
 
     def m(self, chiave):
@@ -636,11 +643,14 @@ def striscia(linea, mezza):
     return sx + dx[::-1]
 
 
-def incavo_vista(bm, poli, vista, segno=1, fondo=0.01, materiale=1, scelta=None, bordo=0.0):
+def incavo_vista(bm, poli, vista, segno=1, fondo=0.01, materiale=1, scelta=None, bordo=0.0, locale=True):
     """Incavo disegnato in una vista (alloggio dei fari, griglia, prese d'aria, vano della targa, maniglia): il
     poligono viene tagliato sulla carrozzeria e spinto dentro di `fondo`, con un bordo inclinato largo `bordo`.
-    Fondo e pareti prendono il materiale `materiale` (None: restano com'erano). Ritorna le facce dell'incavo."""
-    facce = taglia_vista(bm, poli, vista, segno, scelta, locale=True)
+    Fondo e pareti prendono il materiale `materiale` (None: restano com'erano). Ritorna le facce dell'incavo.
+    `locale=False` (taglio intero) sulle facce grandi, come la faccia piatta del muso: lì il coltello "locale",
+    richiudendo i tagli, rimette insieme pezzi dentro e fuori dal poligono; poi `alleggerisci` toglie i tagli
+    in più."""
+    facce = taglia_vista(bm, poli, vista, segno, scelta, locale=locale)
     if not facce:
         return []
     r = bmesh.ops.inset_region(bm, faces=facce, thickness=bordo, depth=-fondo, use_even_offset=True)
@@ -651,11 +661,11 @@ def incavo_vista(bm, poli, vista, segno=1, fondo=0.01, materiale=1, scelta=None,
     return tutte
 
 
-def solco_vista(bm, linea, vista, segno=1, largo=0.008, fondo=0.006, scelta=None, materiale=1):
+def solco_vista(bm, linea, vista, segno=1, largo=0.008, fondo=0.006, scelta=None, materiale=1, locale=True):
     """Solco scuro lungo una linea disegnata in una vista (fessure di porte, cofano, portellone, sportellino):
     la striscia larga `largo` attorno alla linea viene tagliata sulla carrozzeria, spinta dentro di `fondo` e
     data al materiale `materiale` (la fessura scura). Ritorna le facce del solco."""
-    tutte = incavo_vista(bm, striscia(linea, largo / 2), vista, segno, fondo, materiale, scelta)
+    tutte = incavo_vista(bm, striscia(linea, largo / 2), vista, segno, fondo, materiale, scelta, locale=locale)
     uv_punto(bm, tutte)
     return tutte
 
@@ -738,7 +748,7 @@ def decalco(bm_src, poli, vista, segno=1, scostamento=0.004, anelli=3):
             uu, vv = cu + (u - cu) * f, cv + (v - cv) * f
             origine = _da_vista(vista, uu, vv, 0) + d * 5.0
             hit, no, _, _ = albero.ray_cast(origine, -d, 10.0)
-            if hit is None:
+            if hit is None or no.dot(d) <= 0 or hit.dot(d) <= 0:
                 out.free()
                 return None
             giro.append(out.verts.new(hit + no * scostamento))
@@ -775,20 +785,29 @@ def fascia(bm_src, linea, largo, vista, segno=1, scostamento=0.01, tondo=0.4):
     """Modanatura in rilievo lungo una linea aperta [(u, v)] di una vista (bordi dei passaruota, listelli,
     minigonne): la striscia larga `largo` attorno alla linea viene proiettata sulla carrozzeria lungo la vista e
     staccata di `scostamento`, con i fianchi che scendono fino alla superficie; `tondo` (0-1) smussa i fianchi.
-    I tratti dove la vista non trova la carrozzeria restano fuori. Ritorna il bmesh (vuoto se non tocca)."""
+    I tratti dove la vista non trova la carrozzeria restano fuori. Una linea che finisce dov'è cominciata
+    (cornici di fari e griglie) fa un anello chiuso, senza tacca. Ritorna il bmesh (vuoto se non tocca)."""
     from mathutils.bvhtree import BVHTree
     albero = BVHTree.FromBMesh(bm_src)
     d = _direzione(vista, segno)
     P = np.array(linea, float)
+    chiusa = len(P) > 3 and np.allclose(P[0], P[-1], atol=1e-6)
+    if chiusa:
+        P = P[:-1]
     n = len(P)
     sezioni = []                      # per punto: [base fuori, cima fuori, cima dentro, base dentro] o None
     for i in range(n):
-        t = P[min(i + 1, n - 1)] - P[max(i - 1, 0)]
+        if chiusa:
+            t = P[(i + 1) % n] - P[(i - 1) % n]
+        else:
+            t = P[min(i + 1, n - 1)] - P[max(i - 1, 0)]
         t = t / (np.linalg.norm(t) or 1.0)
         no = np.array((-t[1], t[0])) * largo / 2
         colpi = []
         for q in (P[i] + no, P[i] - no):
             hit, nor, _, _ = albero.ray_cast(_da_vista(vista, q[0], q[1], 0) + d * 5.0, -d, 10.0)
+            if hit is not None and (nor.dot(d) <= 0 or hit.dot(d) <= 0):
+                hit = None                    # passato da un vetro aperto: colpirebbe l'altro fianco da dentro
             colpi.append(None if hit is None else (hit, nor))
         if None in colpi:
             sezioni.append(None)
@@ -798,6 +817,14 @@ def fascia(bm_src, linea, largo, vista, segno=1, scostamento=0.01, tondo=0.4):
         sezioni.append([h0 - d * 0.002, h0 + n0 * scostamento + m, h1 + n1 * scostamento - m, h1 - d * 0.002])
     out = bmesh.new()
     corsa, cima = [], []
+    if chiusa and None not in sezioni:
+        giro = [[out.verts.new(p) for p in sz] for sz in sezioni]
+        for a, b in zip(giro, giro[1:] + giro[:1]):
+            for k in range(3):
+                f = out.faces.new((a[k], b[k], b[k + 1], a[k + 1]))
+                if k == 1:
+                    cima.append(f)
+        sezioni = []
     for sz in sezioni + [None]:
         if sz is not None:
             corsa.append([out.verts.new(p) for p in sz])
@@ -979,9 +1006,13 @@ def apri_finestra(bm, scelta, rientro=0.006, cornice=0.016):
         for e in f.edges:
             if sum(1 for g in e.link_faces if g in insieme) == 1:
                 a, b = e.verts
-                dentro = f.calc_center_median() - (a.co + b.co) / 2
                 n = f.normal
-                dentro = (dentro - n * dentro.dot(n))
+                lungo = b.co - a.co
+                if lungo.length < 1e-6:
+                    continue
+                dentro = n.cross(lungo.normalized())            # perpendicolare al bordo, sul piano del vetro
+                if dentro.dot(f.calc_center_median() - (a.co + b.co) / 2) < 0:
+                    dentro = -dentro
                 if dentro.length < 1e-6:
                     continue
                 dentro = dentro.normalized() * cornice
@@ -999,8 +1030,15 @@ def parete_interna(bm, spessore=0.025, scelta=None):
     `scelta`: solo le facce per cui è vera (per esempio non le vasche dei passaruota)."""
     dentro = bmesh.new()
     facce = [f for f in bm.faces if scelta is None or scelta(f)]
+    scelte = set(facce)
     vs = {v for f in facce for v in f.verts}
-    mappa = {v: dentro.verts.new(v.co - v.normal * spessore) for v in vs}
+
+    def verso(v):
+        # solo le facce scelte: le guarnizioni dei vetri (girate di 90°) storcerebbero il bordo del guscio
+        n = sum((f.normal for f in v.link_faces if f in scelte), Vector())
+        return n.normalized() if n.length > 1e-6 else v.normal
+
+    mappa = {v: dentro.verts.new(v.co - verso(v) * spessore) for v in vs}
     for f in facce:
         dentro.faces.new([mappa[v] for v in reversed(f.verts)])
     for e in bm.edges:

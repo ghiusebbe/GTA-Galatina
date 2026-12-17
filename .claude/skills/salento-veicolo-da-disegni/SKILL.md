@@ -73,7 +73,9 @@ in cima al file. Per ogni vista: riquadro, origine, scala in pixel per metro e a
    di sopra e di sotto del fianco (gomme tolte), la mezza larghezza da sopra, da davanti e da dietro, più
    un'immagine per vista col contorno colorato sopra il disegno. **Guarda le immagini**: le frecce e le scritte
    delle quote, gli stemmi e gli specchietti finiscono nel contorno se non li togli (`togli`, `semi`, `ponti`).
-   Si sistema la tavola, non il risultato a mano.
+   Si sistema la tavola, non il risultato a mano. Lo sfondo chiuso sotto l'auto fra le gomme va dato con
+   `semi` in **ogni** vista (fianco, davanti, dietro): senza, conta come carrozzeria e la coincidenza scende di
+   8-9 punti (sulla Mini davanti e dietro da 95 a 86%).
 2. **Inventario delle linee**: guarda ogni vista ingrandita e scrivi l'elenco di **tutte** le linee del disegno,
    con il tipo:
    - pieghe e spigoli della lamiera (cresta del parafango, spalla, cintura, linea bassa della fiancata);
@@ -86,6 +88,18 @@ in cima al file. Per ogni vista: riquadro, origine, scala in pixel per metro e a
    il tratto vero fra un punto e l'altro, come il lazo magnetico. Guarda le immagini di controllo: se la linea
    salta su una vicina, aggiungi un punto di guida lì.
 4. Manda all'utente **un'immagine** con contorni e linee tracciate sopra il disegno prima di modellare.
+
+Cose che il disegno sbaglia o nasconde (viste sulla Mini):
+- **vetri**: il volante, i poggiatesta e lo specchietto interno disegnati dentro il vetro fanno tacche nel
+  contorno: prendi l'**inviluppo convesso** delle zone bianche del vetro, non il loro contorno;
+- **viste che non vanno d'accordo** (sulla Mini la vista da dietro ha l'abitacolo 4% più stretto di quella da
+  davanti: impossibile, è la stessa scocca): usa la **media** e controllala con la terza vista (il sopra);
+- **la vista da sopra alle estremità è il paraurti**, non la scocca: muso e coda della scocca si leggono da
+  davanti e da dietro, con gli angoli arrotondati (`pianta()` in `austena_mignon.py`); se no i fari escono
+  più larghi del frontale;
+- **un riquadro tracciato a gradini di pixel** (coperchio del baule, vano targa) si ridisegna dritto con
+  `kit.riquadro` e gli angoli tondi, con le misure lette sul tratto; i pezzi che si toccano (coperchio, vano
+  targa, cerniere) si controllano insieme: un riquadro che scende sotto la fessura del coperchio viene tagliato.
 
 Da non rifare: leggere le linee in automatico dallo scheletro del disegno (le spezza in centinaia di pezzi), e
 leggere le coordinate "a occhio" dall'immagine intera senza griglia ingrandita.
@@ -119,15 +133,16 @@ serie, vernice `<nome>_Bodymat` bianca, luci e interni dagli atlanti comuni, ruo
 |---|---|
 | `scafo_a_binari(binari, stazioni, tra, spigoli)` | la carrozzeria a sezioni; `tra` = punti fra un binario e l'altro, `spigoli` = binari con piega viva |
 | `passaruota` + `facce_passaruota` | archi veri col booleano; le facce del tunnel si fanno scure (niente vasche: fanno righe) |
-| `taglia_vista(..., locale=True, soglia)` | ritaglia un poligono di una vista sulla lamiera; `locale` taglia solo vicino al bordo, come un coltello, e non riempie di triangoli tutta la fiancata; `soglia` bassa (0,08) per parabrezza e lunotto inclinati |
+| `taglia_vista(..., locale=True, soglia)` | ritaglia un poligono di una vista sulla lamiera; `locale` taglia solo vicino al bordo, come un coltello, e non riempie di triangoli tutta la fiancata; `soglia` bassa (0,08) per parabrezza e lunotto inclinati. **`locale=False`** (taglio intero, poi `alleggerisci` toglie i tagli in più) per i finestrini e per tutto quello che sta sulle facce grandi: sul tetto largo e sulla faccia piatta del muso il coltello locale rimette insieme pezzi dentro e fuori dal poligono (finestrini a gradini, griglia che sborda). Vale anche per `incavo_vista` e `solco_vista` |
 | `apri_finestra` | vetro, guarnizione scura e rientro dalle facce ritagliate |
 | `incavo_vista(poli, fondo, bordo)` | prese d'aria, griglie, alloggi dei fari, vano targa, maniglie: incavo scuro con cornice |
 | `solco_vista(linea, largo, fondo)` | fessure di portiere, cofano, sportellino, modanature: solco col fondo scuro |
-| `luce(dest, src, poli, vista, rett)` | fari, frecce, fanali, fendinebbia: il pezzo di luce copiato dalla lamiera e mappato sull'atlante delle luci (`LUCI` ha i rettangoli) |
-| `fascia(src, linea, largo, vista)` | bordi in rilievo che seguono la lamiera (bordi dei passaruota, listelli) |
+| `luce(dest, src, poli, vista, rett, anelli)` | fari, frecce, fanali, fendinebbia: il pezzo di luce copiato dalla lamiera e mappato sull'atlante delle luci (`LUCI` ha i rettangoli); sulla lamiera curva `anelli=3`, se no la lamiera spunta dal vetro piatto |
+| `fascia(src, linea, largo, vista)` | bordi in rilievo che seguono la lamiera (bordi dei passaruota, listelli); una linea che finisce dove comincia (cornici di fari e griglie) fa un anello chiuso. Con lo stesso numero di punti del pezzo che circonda |
 | `riquadro`, `specchia_u`, `striscia`, `cerchio` | poligoni per gli attrezzi qui sopra (rettangoli con gli angoli tondi, copia dall'altro lato) |
-| `parete_interna`, `prisma`, `unisci` | guscio interno scuro, pezzi estrusi da un poligono, unione di più pezzi con le UV |
+| `parete_interna`, `prisma`, `unisci` | guscio interno scuro, pezzi estrusi da un poligono, unione di più pezzi con le UV. Il guscio si fa **dopo** `alleggerisci` (da 6.500 a 2.400 triangoli) e le facce si scelgono guardando i **vertici**, non il centro: dopo `alleggerisci` la fiancata è una faccia sola e il suo centro può cadere vicino al passaruota |
 | `alleggerisci(bm, gradi=2)` | alla fine: toglie gli spigoli piatti (mai fra materiali diversi); sulla Delta da 8.100 a 4.000 triangoli |
+| `scafo_a_binari` → tappi | le facce davanti e dietro escono come un poligono solo: triangolale subito (`bmesh.ops.triangulate` sulle facce con più di 4 vertici), se no griglia e targa sbordano fino agli angoli |
 
 Poi, per tutti:
 1. **Blocco della carrozzeria e controllo subito** (punto 5) prima dei dettagli. Mostra il blocco all'utente.
@@ -169,6 +184,13 @@ uguale o a raggiera (pieghe); fette lungo Y su griglia fissa (scalini); bordi le
    inquadratura e luce, pavimento scuro), render EEVEE d'insieme e primi piani (muso, fianco, coda), ogni PNG
    aperto e guardato. Se accanto alla `406` sembra più povero o più spigoloso, non è finito. Il metro di
    paragone è solo la serie scaricata: i mezzi di `Modelli/veicoli.py` e quelli vecchi dell'officina no.
+6. **Un colore per pezzo**: quando nell'immagine c'è una macchia che non si capisce (una striscia rosa dietro il
+   vetro), rifai la stessa inquadratura in Workbench con un colore per oggetto (`color_type = 'OBJECT'`, vetri
+   nascosti) e scrivi i colori: dice subito di chi è. Le viste ortografiche in Workbench (colore del materiale)
+   non hanno riflessi: separano un difetto della geometria da un riflesso di EEVEE sul nero lucido.
+   Da guardare sempre: l'abitacolo dal parabrezza (lamiera vista da dentro senza guscio), il bordo basso di
+   muso e coda (la regola che scurisce il fondo fa una scaletta sugli spigoli tondi: lasciale in tinta), i fari
+   da vicino.
 
 Dopo tre giri, se una zona non torna, dillo all'utente con l'immagine invece di nasconderla.
 
@@ -204,6 +226,19 @@ confrontate con la scheda):
   sotto (`Bottom*`, 6.900 triangoli nella serie).
 Linee, vetri, fessure, fari e passaruota sono venuti al loro posto: il metodo a binari si può usare, il prossimo
 giro deve correggere le porte e aggiungere spoiler e sotto prima di usarlo per un'auto che non abbiamo.
+
+**Secondo giro (dicembre 2026): Austena Mignon (Mini anni '60) contro la `547` Lasley '67**, dal disegno di
+getoutlines 22816 (253 px/m, una Mini più tarda con la stessa scocca). Sul disegno: sagome 97,9% fianco, 95,3%
+davanti, 95,4% dietro, 98,3% sopra. Contro la 547: passo uguale (2,019 / 2,020), sagome 92,4% fianco, 90,8%
+davanti, 97,7% sopra; distanza mediana 3,3 cm. Quasi tutto lo scarto viene dalla serie, controllato con la
+scheda:
+- **altezze**: la 547 ha il cofano 8 cm più basso sopra l'asse davanti (0,80 contro 0,88: la nostra segue il
+  disegno al millimetro) e il tetto a 1,324 m, contro 1,35 della scheda (nostra 1,358);
+- **ruote**: la 547 ha gomme da 0,472 m e carreggiata più larga di 4 cm per lato (è una Cooper coi
+  parafanghi allargati); le nostre da 0,498 m tornano con la misura vera 5.20-10;
+- **triangoli**: 12.200 contro 21.000. La 547 ne spende 7.000 in dettagli della scocca (fari supplementari,
+  gocciolatoi, listelli) e 4.200 nelle ruote (le nostre 765 l'una, sotto la serie); manca ancora il sotto.
+Il metodo a binari ha retto anche su un'auto tonda e piccola. Il prossimo passo è un'auto che non abbiamo.
 
 **La serie non è la verità.** Anche i modelli scaricati hanno misure sbagliate. Dove le due auto non vanno
 d'accordo, decidi con la scheda tecnica e le foto chi ha ragione, prima di cambiare la ricetta: lo scarto che

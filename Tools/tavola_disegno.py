@@ -303,9 +303,12 @@ def rdp(p, eps):
         return p
     a, b = np.array(p[0], float), np.array(p[-1], float)
     d = b - a
-    L = math.hypot(*d) or 1.0
+    L = math.hypot(*d)
     q = np.array(p, float)
-    dist = np.abs(d[0] * (q[:, 1] - a[1]) - d[1] * (q[:, 0] - a[0])) / L
+    if L < eps:  # linea chiusa (fari, vetri): si spezza nel punto più lontano dall'inizio
+        dist = np.hypot(q[:, 0] - a[0], q[:, 1] - a[1])
+    else:
+        dist = np.abs(d[0] * (q[:, 1] - a[1]) - d[1] * (q[:, 0] - a[0])) / L
     i = int(np.argmax(dist))
     if dist[i] > eps:
         return rdp(p[:i + 1], eps)[:-1] + rdp(p[i:], eps)
@@ -324,7 +327,7 @@ def lazo(g, punti, margine=30):
     punti = [aggancia(g, p) for p in punti]
     out = []
     for (x0, y0), (x1, y1) in zip(punti, punti[1:]):
-        bx0, by0 = min(x0, x1) - margine, min(y0, y1) - margine
+        bx0, by0 = max(0, min(x0, x1) - margine), max(0, min(y0, y1) - margine)
         bx1, by1 = max(x0, x1) + margine + 1, max(y0, y1) + margine + 1
         sub = g[by0:by1, bx0:bx1].astype(float)
         p = cammino(1.0 + 40.0 * (sub / 255.0) ** 2, (y0 - by0, x0 - bx0), (y1 - by0, x1 - bx0))
