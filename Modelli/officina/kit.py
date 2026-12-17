@@ -14,9 +14,11 @@ terra a z = 0. Nomi dei pezzi che il convertitore riconosce (vedi REGOLE in veic
 
 Uso: blender -b --python Modelli/officina/<ricetta>.py
 """
+import json
 import math
 import os
 import shutil
+import sys
 import tempfile
 import zipfile
 
@@ -134,13 +136,29 @@ class Officina:
             if o not in self.pezzi:
                 bpy.data.objects.remove(o, do_unlink=True)
 
-    def esporta_zip(self, nome_zip):
+    def consegna(self, cartella=None):
+        """Fine della ricetta. Con una cartella (`blender -b --python <ricetta>.py -- <cartella>`): prova, salva
+        lì `<nome>.blend` (per Tools/officina_viste.py), `<nome>_triangoli.npz` (per Tools/tavola_disegno.py
+        confronta) e `<nome>_officina.zip` (per Tools/confronta_modelli.py). Senza: la zip va in
+        Modelli/veicoli_esterni/, pronta per il convertitore (solo quando il mezzo entra nel gioco)."""
+        if cartella is None:
+            a = argomenti()
+            cartella = a[0] if a else None
+        if not cartella:
+            return self.esporta_zip(f"{self.nome}_officina.zip")
+        os.makedirs(cartella, exist_ok=True)
+        salva_triangoli(self, os.path.join(cartella, f"{self.nome}_triangoli.npz"))
+        self.pulisci()
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(cartella, f"{self.nome}.blend"))
+        self.esporta_zip(f"{self.nome}_officina.zip", cartella)
+
+    def esporta_zip(self, nome_zip, cartella=None):
         self.pulisci()
         out = tempfile.mkdtemp(prefix="officina_out_")
         bpy.ops.object.select_all(action="SELECT")
         bpy.ops.export_scene.gltf(filepath=os.path.join(out, "scene.gltf"), export_format="GLTF_SEPARATE",
                                   export_texture_dir="textures", use_selection=True, export_yup=True)
-        dest = os.path.join(SORGENTI, nome_zip)
+        dest = os.path.join(cartella or SORGENTI, nome_zip)
         with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
             for radice, _, files in os.walk(out):
                 for f in files:
@@ -149,6 +167,11 @@ class Officina:
         shutil.rmtree(out, ignore_errors=True)
         tris = sum(len(p.vertices) - 2 for o in self.pezzi for p in o.data.polygons)
         print(f"[officina] {nome_zip}: {len(self.pezzi)} pezzi, {tris} triangoli")
+
+
+def argomenti():
+    """Gli argomenti della ricetta, dopo `--` sulla riga di comando di Blender."""
+    return sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
 def salva_triangoli(off, percorso):
@@ -1062,3 +1085,182 @@ def liscia(o, angolo=40):
     """Ombreggiatura morbida con spigoli vivi oltre `angolo` gradi (come i modelli della serie)."""
     o.data.shade_smooth()
     o.data.set_sharp_from_angle(angle=math.radians(angolo))
+
+
+# ---- pezzi comuni delle ricette delle auto (scocca a binari) -------------------------------------------------
+def tab(pts):
+    """[(a, b)] -> due array in ordine di a, con le a ripetute mediate (i gradini di pixel del tratto)."""
+    d = {}
+    for a, b in pts:
+        d.setdefault(round(a, 4), []).append(b)
+    a = np.array(sorted(d))
+    return a, np.array([np.mean(d[k]) for k in sorted(d)])
+
+
+def liscia_linea(pts, passo=0.02, finestra=5, da=None, a=None):
+    """Ricampiona una linea [(y, z)] ogni `passo` e la liscia con una media mobile: via i gradini dei pixel."""
+    y, z = tab(pts)
+    da = y[0] if da is None else da
+    a = y[-1] if a is None else a
+    ys = np.arange(da, a + 1e-9, passo)
+    zs = np.interp(ys, y, z)
+    if finestra > 1:
+        k = np.ones(finestra) / finestra
+        zs = np.convolve(np.pad(zs, finestra // 2, mode="edge"), k, mode="valid")[:len(ys)]
+    return [(float(p), float(q)) for p, q in zip(ys, zs)]
+
+
+class Disegno:
+    """Le misure lette dal disegno: `<nome>_disegno.json`, scritto da `Tools/tavola_disegno.py raccogli`.
+    `D["ruote"]` dà le voci scritte a mano; i contorni si interrogano in metri:
+    `mezza(y)` mezza larghezza da sopra, `fronte(z)` e `dietro(z)` mezza larghezza da davanti e da dietro,
+    `sopra(y)` e `sotto(y)` profilo alto e basso del fianco. `linea(nome)` è una linea tracciata, lisciata;
+    `vetro(nome)` il poligono di un vetro nella sua vista."""
+
+    def __init__(self, percorso):
+        self.d = json.load(open(percorso))
+        self._t = {k: tab(v) for k, v in self.d["contorni"].items()}
+
+    def __getitem__(self, k):
+        return self.d[k]
+
+    def get(self, k, altrimenti=None):
+        return self.d.get(k, altrimenti)
+
+    def _leggi(self, nome, a):
+        return float(np.interp(a, *self._t[nome]))
+
+    def mezza(self, y):
+        return self._leggi("mezza", y)
+
+    def fronte(self, z):
+        return self._leggi("fronte", z)
+
+    def dietro(self, z):
+        return self._leggi("dietro", z)
+
+    def sopra(self, y):
+        return self._leggi("fianco_sopra", y)
+
+    def sotto(self, y):
+        return self._leggi("fianco_sotto", y)
+
+    def punti(self, nome):
+        return [tuple(p) for p in self.d["linee"][nome]["punti"]]
+
+    def linea(self, nome, **k):
+        return liscia_linea(self.punti(nome), **k)
+
+    def vetro(self, nome):
+        return [tuple(p) for p in self.d["vetri"][nome]["punti"]]
+
+
+def tappi_in_triangoli(bm):
+    """Subito dopo `scafo_a_binari`: le facce davanti e dietro escono come un poligono solo, e i tagli di griglia,
+    fari e targa sborderebbero fino agli angoli. In triangoli."""
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], quad_method="BEAUTY",
+                          ngon_method="BEAUTY")
+
+
+def apri_vetri(off, bm, prove):
+    """Apre i vetri: `prove` = [(nome del pezzo, poligono, vista, segno, scelta delle facce)]. Taglio intero
+    (non locale: sulle facce larghe del tetto il coltello locale fa vetri a gradini), soglia bassa per parabrezza
+    e lunotto inclinati. Crea i pezzi di vetro e unisce le guarnizioni scure alla carrozzeria.
+    I vetri degli sportelli davanti si chiamano Glass_Driver (sinistra) e Glass_Passanger (destra): il convertitore
+    ci ritaglia gli sportelli che si aprono."""
+    guarnizioni = []
+    for nome, poli, vista, s, scelta in prove:
+        facce = set(taglia_vista(bm, poli, vista, s, scelta, locale=False, soglia=0.25 if vista == "fianco" else 0.08))
+        if not facce:
+            raise RuntimeError(f"{nome}: il poligono non trova la carrozzeria (controlla la scelta delle facce)")
+        vetro, guarn = apri_finestra(bm, lambda f: f in facce)
+        off.oggetto(nome, vetro, off.m("vetro"))
+        guarnizioni.append(guarn)
+    for g in guarnizioni:
+        unisci(bm, g, 1)
+    bm.normal_update()
+
+
+def scurisci_fondo(bm, dentro, y0, y1, z_max=0.33, soglia=0.09, materiale=1):
+    """Il fondo scuro come nella serie: le facce girate in giù, sotto `z_max`, fra `y0` e `y1`, che arrivano
+    almeno `soglia` metri dentro il fianco (`dentro(v)` = larghezza della scocca meno |x| del vertice).
+    La soglia sotto le porte e il giro sotto muso e coda restano in tinta: scegliendo solo con la pendenza
+    la soglia cambia colore a metà porta e gli spigoli tondi fanno una scaletta."""
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if f.normal.z < -0.6 and c.z < z_max and y0 < c.y < y1 and max(dentro(v) for v in f.verts) > soglia:
+            f.material_index = materiale
+
+
+def guscio_interno(off, bm, archi, z_min=0.30, gradi=4.0):
+    """`Interior_Shell`: la lamiera vista da dentro, scura. Da chiamare DOPO `alleggerisci(bm)` (se no pesa il
+    triplo). Le facce si scelgono dai vertici e non dal centro: dopo `alleggerisci` la fiancata è una faccia sola
+    e il suo centro può cadere vicino al passaruota. `archi` = [(y, z, r, ...)] dei passaruota (le vasche restano
+    fuori)."""
+    vicino = lambda c: any(math.hypot(c.y - a[0], c.z - a[1]) < a[2] + 0.08 for a in archi)
+    g = parete_interna(bm, scelta=lambda f: f.material_index == 0 and max(v.co.z for v in f.verts) > z_min and
+                       not all(vicino(v.co) for v in f.verts))
+    alleggerisci(g, gradi)
+    return off.oggetto("Interior_Shell", g, off.m("interni"))
+
+
+RETT_PIANALE = (4 / 2048, 1 - 1533 / 2048, 1703 / 2048, 1 - 1027 / 2048)   # il pianale nella texture UCB_BOTTOM_GT
+UV_SOTTO = (0.62, 0.81)                                                     # grigio scuro della stessa texture
+
+
+def sottoscocca(off, y0, y1, mezza, z, assi, motore="davanti", trazione="davanti", scarico=1, luce=0.14,
+                nome="Bottom"):
+    """Il sotto del mezzo (`Bottom`): si vede quando l'auto si ribalta, e nella serie c'è sempre.
+    Pianale con la texture del pianale della serie, fra `y0` e `y1`, mezza larghezza `mezza(y)` e quota `z(y)`
+    (numeri o funzioni: di solito il bordo del fondo della scocca, 1 cm più su); assali (`assi` =
+    [(y, z del centro ruota, carreggiata)]), coppa del motore e cambio dalla parte del `motore` ("davanti" o
+    "dietro"), albero e differenziale se la `trazione` è dall'altra parte, scarico col silenziatore sul lato
+    `scarico` (+1 sinistra), serbatoio. Niente scende sotto `luce` (altezza da terra della scheda).
+    Circa 450 triangoli."""
+    fz = z if callable(z) else (lambda y: z)
+    fw = mezza if callable(mezza) else (lambda y: mezza)
+    bm = bmesh.new()
+    ys = np.linspace(y0, y1, 9)
+    righe = [[bm.verts.new((x * fw(float(y)), float(y), fz(float(y)))) for x in (-1.0, -0.35, 0.35, 1.0)] for y in ys]
+    piano = []
+    for a, b in zip(righe, righe[1:]):
+        for k in range(3):
+            piano.append(bm.faces.new((a[k], b[k], b[k + 1], a[k + 1])))     # normale in giù
+    uv_piano(bm, piano, (0, 1, 0), (1, 0, 0), RETT_PIANALE)
+    prima = set(bm.faces)
+    ym = (y0 + y1) / 2
+    for y, zr, car in assi:
+        zz = max(zr, 0.16)
+        tubo(bm, (-car / 2 + 0.06, y, zz), (car / 2 - 0.06, y, zz), 0.028, seg=6)
+        for sx in (1, -1):                                                     # bracci verso il pianale
+            tubo(bm, (sx * (car / 2 - 0.10), y, zz), (sx * 0.22, y + (0.22 if y < ym else -0.22), fz(y) - 0.02), 0.018, seg=5)
+    davanti = motore == "davanti"
+    ya = min(a[0] for a in assi) if davanti else max(a[0] for a in assi)        # asse dalla parte del motore
+    yt = max(a[0] for a in assi) if davanti else min(a[0] for a in assi)
+    s = 1 if davanti else -1
+    zp = fz(ya)
+    scatola(bm, -0.22, 0.16, ya - 0.20, ya + 0.20, zp - 0.10, zp + 0.02, smusso=0.03)             # coppa
+    scatola(bm, -0.11, 0.11, ya + s * 0.20, ya + s * 0.52, zp - 0.07, zp + 0.02, smusso=0.03)     # cambio
+    if (trazione == "davanti") != davanti:                                       # albero e differenziale
+        tubo(bm, (0, ya + s * 0.52, zp - 0.03), (0, yt, max(assi[0][1], 0.16)), 0.022, seg=6)
+        scatola(bm, -0.09, 0.09, yt - 0.10, yt + 0.10, max(assi[0][1], 0.16) - 0.09, max(assi[0][1], 0.16) + 0.09,
+                smusso=0.04)
+    xs = scarico * 0.26
+    coda = y1 - 0.02
+    if davanti:
+        tubo(bm, (xs * 0.4, ya + 0.22, zp - 0.05), (xs, ym - 0.2, fz(ym) - 0.05), 0.020, seg=6)
+        tubo(bm, (xs, ym - 0.2, fz(ym) - 0.05), (xs, yt - 0.30, fz(yt) - 0.05), 0.020, seg=6)
+        ysil = yt + 0.18
+    else:
+        ysil = ya + 0.30
+    tubo(bm, (xs, ysil - 0.26, fz(ysil) - 0.07), (xs, ysil + 0.16, fz(ysil) - 0.07), 0.065, seg=8)   # silenziatore
+    tubo(bm, (xs, ysil + 0.16, fz(ysil) - 0.07), (xs, coda, fz(coda) - 0.05), 0.022, seg=6)          # terminale
+    yser = yt - 0.42 if davanti else min(a[0] for a in assi) + 0.30                                  # serbatoio
+    scatola(bm, -scarico * 0.38, -scarico * 0.02, yser - 0.18, yser + 0.18, fz(yser) - 0.07, fz(yser) + 0.02,
+            smusso=0.03)
+    nuove = [f for f in bm.faces if f not in prima]
+    for v in {v for f in nuove for v in f.verts}:
+        v.co.z = max(v.co.z, luce)
+    uv_punto(bm, nuove, UV_SOTTO)
+    bm.normal_update()
+    return off.oggetto(nome, bm, off.m("sotto"))

@@ -119,7 +119,10 @@ Metodo per fare un veicolo da zero che stia accanto alla serie (primo: l'Ape 50,
    Headlights, Taillights, Numberplate_*, Interior*, Bottom*/Suspension*, *Trim*, Wheel_FL/RL/RR): il
    convertitore li riconosce da solo. La vernice è `<nome>_Bodymat` (bianca), le luci `<nome>_Lights`
    (diventano "fanale" con la texture); fessure e maniglie vanno sul punto nero `UV_SCURO` di UCB_GenMaskTrim.
-3. `esporta_zip` scrive `Modelli/veicoli_esterni/<nome>_officina.zip`; la voce in `veicoli_esterni.json` ha
+3. La ricetta finisce con `off.consegna()`: lanciata con `-- <cartella>` è una prova (salva lì `.blend`,
+   triangoli e zip, da guardare con `Tools/officina_viste.py`); senza, scrive
+   `Modelli/veicoli_esterni/<nome>_officina.zip` (le ricette vecchie chiamano `esporta_zip`). La voce in
+   `veicoli_esterni.json` ha
    `"autore": "GTA-Galatina"` e passa da `veicoli_esterni.py` come un modello scaricato (sportelli, targa,
    budget, texture a 256 px). Opzioni nate qui: `"ruote": 3` (Ape: davanti Ruota0, Ruota1 vuoto) e
    `"fessure": true` (linea scura di 7 mm lungo il bordo degli sportelli).

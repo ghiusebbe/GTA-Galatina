@@ -21,21 +21,22 @@ da davanti o da dietro), sono i binari; le sezioni passano per i binari. Le cuci
 Mini: montanti A e C, gronda, soglia), le cerniere delle porte, i paraurti cromati e gli specchietti sono pezzi a
 parte o modanature in rilievo, come nell'auto vera.
 
-Risultato (dicembre 2026): sul disegno 97,9% fianco, 95,3% davanti, 95,4% dietro, 98,3% sopra; contro la 547
-passo uguale, distanza mediana 3,3 cm, scarto quasi tutto della serie (cofano 8 cm più basso, gomme più piccole):
-i dettagli nella skill, punto 6.
+Risultato (dicembre 2026): sul disegno 97,4% fianco, 94,6% davanti, 96,0% dietro, 98,3% sopra (col sotto);
+contro la 547 passo uguale, distanza mediana 3,3 cm, scarto quasi tutto della serie (cofano 8 cm più basso, gomme
+più piccole): i dettagli in banchi-di-prova.md della skill.
 
-Uso: blender -b --python Modelli/officina/austena_mignon.py [-- <cartella di uscita>]
-     con la cartella salva .blend e triangoli (.npz) per il controllo:
-     python3 Tools/tavola_disegno.py confronta <disegno> Modelli/officina/austena_mignon_tavola.json <npz> <prefisso>
+È la ricetta d'esempio per le auto: usa i pezzi comuni in fondo a kit.py (Disegno, apri_vetri, scurisci_fondo,
+guscio_interno, sottoscocca, consegna). Per un'auto nuova si parte da qui e si cambiano le misure.
+
+Uso: blender -b --python Modelli/officina/austena_mignon.py -- <cartella>   prova: .blend, triangoli e zip lì
+     (poi i controlli del punto 5 della skill: tavola_disegno.py confronta, officina_viste.py)
+     blender -b --python Modelli/officina/austena_mignon.py                 zip in Modelli/veicoli_esterni/
 """
-import json
 import math
 import os
 import sys
 
 import bmesh
-import bpy
 import numpy as np
 from mathutils import Vector
 
@@ -43,59 +44,13 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import kit                                   # noqa: E402
 
-D = json.load(open(os.path.join(QUI, "austena_mignon_disegno.json")))
-C, L = D["contorni"], D["linee"]
+D = kit.Disegno(os.path.join(QUI, "austena_mignon_disegno.json"))
+mezza, fronte, dietro, sotto, linea = D.mezza, D.fronte, D.dietro, D.sotto, D.linea
 
 Y0, Y1 = -1.488, 1.46                        # faccia davanti (fari, griglia) e dietro (fanali) della scocca
 Z_CINTURA = 0.848                            # base dei finestrini (porta 0,846, quarto 0,854)
 Z_GRONDA = 1.212
 BAULE_Z0, CERNIERE_BAULE_X = 0.412, 0.345    # fondo del coperchio del baule e cerniere esterne (triangoli nel disegno)
-
-
-def tab(pts):
-    """[(a, b)] -> due array in ordine di a, con le a ripetute mediate (i gradini del tratto)."""
-    d = {}
-    for a, b in pts:
-        d.setdefault(round(a, 4), []).append(b)
-    a = np.array(sorted(d))
-    return a, np.array([np.mean(d[k]) for k in sorted(d)])
-
-
-def liscia_linea(pts, passo=0.02, finestra=5, da=None, a=None):
-    """Ricampiona una linea [(y, z)] ogni `passo` e la liscia con una media mobile: via i gradini dei pixel."""
-    y, z = tab(pts)
-    da = y[0] if da is None else da
-    a = y[-1] if a is None else a
-    ys = np.arange(da, a + 1e-9, passo)
-    zs = np.interp(ys, y, z)
-    if finestra > 1:
-        k = np.ones(finestra) / finestra
-        zz = np.convolve(np.pad(zs, finestra // 2, mode="edge"), k, mode="valid")
-        zs = zz[:len(ys)]
-    return [(float(p), float(q)) for p, q in zip(ys, zs)]
-
-
-MY, MW = tab(C["mezza"])
-FZ, FW = tab(C["fronte"])
-DZ, DW = tab(C["dietro"])
-SY, SZ = tab(C["fianco_sopra"])
-GY, GZ = tab(C["fianco_sotto"])
-
-
-def mezza(y):
-    return float(np.interp(y, MY, MW))
-
-
-def fronte(z):
-    return float(np.interp(z, FZ, FW))
-
-
-def dietro(z):
-    return float(np.interp(z, DZ, DW))
-
-
-def sotto(y):
-    return float(np.interp(y, GY, GZ))
 
 
 def largo(y, z):
@@ -118,13 +73,9 @@ def pianta(y):
     return min(angolo, mezza(y)) if d > 0.12 else angolo
 
 
-def linea(nome, **k):
-    return liscia_linea(L[nome]["punti"], **k)
-
-
 # profilo in mezzeria (muso, cofano, parabrezza, tetto, lunotto, baule) = sagoma alta del fianco senza paraurti
-_alto = liscia_linea([(y, z) for y, z in zip(SY, SZ) if Y0 - 0.01 <= y <= Y1 + 0.01], passo=0.015, finestra=3,
-                     da=Y0, a=Y1)
+_alto = kit.liscia_linea([(y, z) for y, z in D["contorni"]["fianco_sopra"] if Y0 - 0.01 <= y <= Y1 + 0.01],
+                         passo=0.015, finestra=3, da=Y0, a=Y1)
 _AY, _AZ = np.array([p[0] for p in _alto]), np.array([p[1] for p in _alto])
 _AZ[0], _AZ[-1] = 0.705, 0.700              # spigolo alto della faccia davanti e dietro (fra le righe del disegno)
 
@@ -200,7 +151,7 @@ ARCHI = [(D["archi"][k]["y"], D["archi"][k]["z"], D["archi"][k]["r"], 0.50) for 
 def finestre(off, bm):
     """Apre i vetri disegnati (zone bianche del disegno): porta e quarto sui due fianchi, parabrezza da davanti,
     lunotto da dietro. Il vetro della porta si chiama come nella serie (Glass_Driver a sinistra, Glass_Passanger a
-    destra): il convertitore ci ricava lo sportello che si apre. Ritorna le guarnizioni da unire alla carrozzeria."""
+    destra): il convertitore ci ricava lo sportello che si apre."""
     V = D["vetri"]
     alto = lambda f: f.calc_center_median().z > 0.84 and abs(f.normal.z) < 0.85
     c = lambda f: f.calc_center_median()
@@ -209,16 +160,7 @@ def finestre(off, bm):
     for s, lt in ((1, "L"), (-1, "R")):
         prove += [("Glass_Driver" if s > 0 else "Glass_Passanger", V["porta"]["punti"], "fianco", s, alto),
                   (f"Glass_Quarter_{lt}", V["quarto"]["punti"], "fianco", s, alto)]
-    guarnizioni = []
-    for nome, poli, vista, s, scelta in prove:
-        soglia = 0.08 if vista != "fianco" else 0.25
-        # taglio intero, non "locale": le facce del tetto sono larghe 13 cm e gli angoli dei vetri hanno lati
-        # corti, e richiudendo i tagli il coltello rimetteva insieme pezzi dentro e fuori dal vetro (vetri a gradini)
-        facce = set(kit.taglia_vista(bm, poli, vista, s, scelta, locale=False, soglia=soglia))
-        vetro, guarn = kit.apri_finestra(bm, lambda f: f in facce)
-        off.oggetto(nome, vetro, off.m("vetro"))
-        guarnizioni.append(guarn)
-    return guarnizioni
+    kit.apri_vetri(off, bm, prove)
 
 
 def porte(bm):
@@ -241,36 +183,21 @@ def porte(bm):
 
 def scocca(off, luci):
     bm, anelli = kit.scafo_a_binari(binari(), stazioni(), TRA, SPIGOLI)
-    # le facce davanti e dietro sono un poligono solo: in triangoli, se no i tagli di griglia e targa sbordano
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], quad_method="BEAUTY",
-                          ngon_method="BEAUTY")
+    kit.tappi_in_triangoli(bm)                # se no i tagli di griglia e targa sbordano fino agli angoli
     bm, vasche = kit.passaruota(bm, ARCHI, x_fuori=0.66)
     vasche.free()                            # la scocca è chiusa: il taglio lascia già la vasca dentro l'arco
     for f in kit.facce_passaruota(bm, ARCHI):
         f.material_index = 1
-    for g in finestre(off, bm):
-        kit.unisci(bm, g, 1)
-    bm.normal_update()
-    vicino_arco = lambda c: any(math.hypot(c.y - y, c.z - z) < r + 0.08 for y, z, r, _ in ARCHI)
+    finestre(off, bm)
     porte(bm)
     muso_e_coda(bm, luci)
     bm.normal_update()
-    # il fondo è scuro come nella serie: le facce girate in giù che arrivano al bordo del fondo (binario 7, 13 cm
-    # dentro il fianco). La soglia sotto le porte (binari 5-6, 6 cm dentro) e il giro sotto muso e coda restano in
-    # tinta: con la sola pendenza cambierebbero colore a metà porta e farebbero una scaletta sugli spigoli tondi
-    dentro = lambda v: largo(v.co.y, v.co.z) - abs(v.co.x)
-    for f in bm.faces:
-        c = f.calc_center_median()
-        if f.normal.z < -0.6 and c.z < 0.33 and Y0 + 0.14 < c.y < Y1 - 0.10 and max(map(dentro, f.verts)) > 0.09:
-            f.material_index = 1
+    # fondo scuro dal bordo del fondo in dentro (binario 7, a 13 cm dal fianco); la soglia sotto le porte (binari
+    # 5-6, a 6 cm) e il giro sotto muso e coda restano in tinta
+    kit.scurisci_fondo(bm, lambda v: largo(v.co.y, v.co.z) - abs(v.co.x), Y0 + 0.14, Y1 - 0.10)
     kit.alleggerisci(bm)
     bm.normal_update()
-    # dopo `alleggerisci` il fianco è una faccia sola (il centro cade vicino al passaruota): si guardano i vertici
-    guscio = kit.parete_interna(bm, scelta=lambda f: f.material_index == 0 and
-                                max(v.co.z for v in f.verts) > 0.30 and
-                                not all(vicino_arco(v.co) for v in f.verts))
-    kit.alleggerisci(guscio, 4.0)                            # si vede solo dai vetri, al buio
-    off.oggetto("Interior_Shell", guscio, off.m("interni"))
+    kit.guscio_interno(off, bm, ARCHI)
     kit.uv_scatola(bm, [f for f in bm.faces if f.material_index == 0])
     kit.uv_punto(bm, [f for f in bm.faces if f.material_index == 1])
     return bm
@@ -468,17 +395,16 @@ def main():
     specchietti(off)
     interni(off)
     ruote(off)
+    r = D["ruote"]
+    zf = lambda y: min(max(sotto(y), 0.186), 0.30)
+    kit.sottoscocca(off, Y0 + 0.22, Y1 - 0.14, lambda y: largo(y, zf(y)) - 0.15, lambda y: zf(y) - 0.006,
+                    [(r["ant"]["y"], r["ant"]["z"], 1.204), (r["post"]["y"], r["post"]["z"], 1.164)],
+                    motore="davanti", trazione="davanti", scarico=1, luce=0.15)
     off.oggetto("Headlights", luci["Headlights"], off.m("luci"))
     off.oggetto("Taillights", luci["Taillights"], off.m("luci"))
     off.oggetto("Numberplate_Rear", luci["Numberplate_Rear"], off.m("targa"))
     off.oggetto("Numberplate_Front", luci["Numberplate_Front"], off.m("targa"))
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if argv:                                 # prova: triangoli per il confronto e .blend per i render
-        kit.salva_triangoli(off, os.path.join(argv[0], "austena_mignon_triangoli.npz"))
-        off.pulisci()
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(argv[0], "austena_mignon.blend"))
-    else:
-        off.esporta_zip("austena_mignon_officina.zip")
+    off.consegna()                           # con `-- <cartella>`: .blend, triangoli e zip di prova lì dentro
 
 
 if __name__ == "__main__":

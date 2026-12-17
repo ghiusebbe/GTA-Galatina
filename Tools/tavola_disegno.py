@@ -14,8 +14,19 @@ Comandi:
   confronta <disegno> <tavola.json> <triangoli.npz> <prefisso> [pezzi da escludere, separati da virgole]
             sagoma del modello (triangoli in metri, da kit.salva_triangoli) contro la sagoma del disegno in ogni
             vista: percentuale di coincidenza e immagine (rosso = solo modello, blu = solo disegno)
+            più <prefisso>_tutte.png con le viste insieme (da guardare e da mandare all'utente)
   sovrapponi <disegno> <tavola.json> <linee.json> <prefisso>
             disegna sul disegno linee in metri (tracciate, o i bordi del modello) per confrontarle
+  vetri     <disegno> <tavola.json> <semi.json> <uscita.json> [controllo_prefisso]
+            poligoni dei vetri (e di ogni zona bianca chiusa: fari, targhe) in metri. semi.json:
+            {"parabrezza": ["fronte", px, py], "porta": ["fianco", px, py], ...} con un punto dentro la zona.
+            Dà l'inviluppo convesso della zona: volante, poggiatesta e specchietto disegnati dentro il vetro non
+            lasciano tacche. Per una zona non convessa (deflettore a punta) aggiungi true: ["fianco", px, py, true]
+  raccogli  <tavola.json> <contorni.json> <linee.json> <vetri.json> <uscita_disegno.json> [misure.json]
+            mette insieme le letture nel file che la ricetta apre (kit.Disegno): fonte, contorni, linee, vetri,
+            più le misure scritte a mano in misure.json (ruote, archi, fari, fanali, targhe, maniglie...)
+  foglio    <uscita> <colonne> <immagine> [<immagine> ...]
+            più immagini in un foglio solo (l'utente vuole un'immagine, non dodici)
 
 tavola.json (pixel del disegno intero; una voce per vista):
   {"fonte": "URL, autore, licenza", "soglia": 200,
@@ -262,6 +273,7 @@ def confronta(src, tj, npz, pref, escludi=""):
             img = img.resize((1000, int(img.height * k)), Image.LANCZOS)
         ImageDraw.Draw(img).text((8, 8), f"{vista}: {esito[vista]}%", fill=(0, 0, 0), font=font(22))
         img.save(f"{pref}_{vista}.png")
+    foglio(f"{pref}_tutte.png", 2, *[f"{pref}_{v}.png" for v in T["viste"]])
     print(esito)
     return esito
 
@@ -383,6 +395,110 @@ def sovrapponi(src, tj, lj, pref, guide=None):
         disegna(im, T["viste"][vista], lin, f"{pref}_{vista}.png", g)
 
 
+# ---- vetri e zone bianche chiuse ------------------------------------------------------------------------------
+def _convesso(pts):
+    def mezzo(P):
+        h = []
+        for q in P:
+            while len(h) >= 2 and (h[-1][0] - h[-2][0]) * (q[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (q[0] - h[-2][0]) <= 0:
+                h.pop()
+            h.append(q)
+        return h
+    pts = sorted(set(pts))
+    return mezzo(pts)[:-1] + mezzo(pts[::-1])[:-1]
+
+
+def _bordo(m):
+    """Bordo di una zona (maschera) riga per riga: su a sinistra, giù a destra."""
+    sx, dx = [], []
+    for r in np.nonzero(m.any(1))[0]:
+        c = np.nonzero(m[r])[0]
+        sx.append((c[0] - 0.5, float(r)))
+        dx.append((c[-1] + 0.5, float(r)))
+    return sx + dx[::-1]
+
+
+def vetri(src, tj, sj, out, controllo=None):
+    from collections import deque
+    T = json.load(open(tj))
+    S = json.load(open(sj))
+    a = np.asarray(Image.open(src).convert("RGB")).astype(int)
+    bianco = a.min(2) > T.get("soglia", 200)
+    res = {}
+    for nome, seme in S.items():
+        vista, sx, sy = seme[0], int(seme[1]), int(seme[2])
+        concava = len(seme) > 3 and bool(seme[3])
+        V = T["viste"][vista]
+        x0, y0, x1, y1 = V["box"]
+        if not bianco[sy, sx]:
+            raise SystemExit(f"{nome}: il seme ({sx}, {sy}) non è su una zona bianca")
+        vis = np.zeros(bianco.shape, bool)
+        coda = deque([(sy, sx)])
+        vis[sy, sx] = True
+        while coda:
+            r, c = coda.popleft()
+            for rr, cc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if y0 <= rr < y1 and x0 <= cc < x1 and not vis[rr, cc] and bianco[rr, cc]:
+                    vis[rr, cc] = True
+                    coda.append((rr, cc))
+        if vis[y0, x0:x1].any() or vis[y1 - 1, x0:x1].any() or vis[y0:y1, x0].any() or vis[y0:y1, x1 - 1].any():
+            raise SystemExit(f"{nome}: la zona esce dal riquadro della vista (il seme è sullo sfondo, o il vetro "
+                             "non è chiuso dal tratto: abbassa \"soglia\" nella tavola)")
+        if concava:
+            poli = _bordo(vis)
+        else:
+            rr, cc = np.nonzero(vis)
+            poli = _convesso([(c + dc, r + dr) for r, c in zip(rr.tolist(), cc.tolist())
+                              for dc in (-0.5, 0.5) for dr in (-0.5, 0.5)])
+        poli = rdp(poli + [poli[0]], 0.8)[:-1]
+        punti = [[round(c, 4) for c in a_metri(V, x, y)] for x, y in poli]
+        res[nome] = {"vista": vista, "pixel": int(vis.sum()), "punti": punti}
+        q = np.array(punti)
+        print(f"{nome}: {vista}, {len(q)} punti, u {q[:, 0].min():.3f}..{q[:, 0].max():.3f}, "
+              f"v {q[:, 1].min():.3f}..{q[:, 1].max():.3f}")
+    json.dump(res, open(out, "w"))
+    if controllo:
+        chiuse = {n: {"vista": v["vista"], "punti": v["punti"] + v["punti"][:1]} for n, v in res.items()}
+        json.dump(chiuse, open(out + ".tmp", "w"))
+        sovrapponi(src, tj, out + ".tmp", controllo)
+        import os
+        os.remove(out + ".tmp")
+
+
+def raccogli(tj, cj, lj, vj, out, mj=None):
+    T = json.load(open(tj))
+    r4 = lambda pts: [[round(a, 4), round(b, 4)] for a, b in pts]
+    D = {"fonte": T.get("fonte", ""),
+         "nota": "Misure lette con Tools/tavola_disegno.py dal disegno (che resta fuori dal repo). Metri: y verso la "
+                 "coda, z in alto, x a sinistra; 'mezza' = mezza larghezza da sopra; fronte e dietro = [(z, mezza "
+                 "larghezza)]; linee e vetri nelle coordinate della loro vista (fianco y z, sopra y x, fronte e "
+                 "dietro x z).",
+         "contorni": {k: r4(v) for k, v in json.load(open(cj)).items() if isinstance(v, list)},
+         "linee": {k: {"vista": v["vista"], "punti": r4(v["punti"])} for k, v in json.load(open(lj)).items()},
+         "vetri": {k: {"vista": v["vista"], "punti": r4(v["punti"])} for k, v in json.load(open(vj)).items()}}
+    if mj:
+        D.update(json.load(open(mj)))
+    json.dump(D, open(out, "w"), ensure_ascii=False)
+    print(f"{out}: {sum(len(v) for v in D['contorni'].values())} punti di contorno, {len(D['linee'])} linee, "
+          f"{len(D['vetri'])} vetri" + (f", misure: {', '.join(json.load(open(mj)))}" if mj else ""))
+
+
+def foglio(out, colonne, *immagini, largo=1000):
+    colonne = int(colonne)
+    ims = [Image.open(f).convert("RGB") for f in immagini]
+    ims = [im.resize((largo, int(im.height * largo / im.width)), Image.LANCZOS) for im in ims]
+    righe = [ims[i:i + colonne] for i in range(0, len(ims), colonne)]
+    alt = [max(im.height for im in r) for r in righe]
+    f = Image.new("RGB", (largo * colonne, sum(alt)), "white")
+    y = 0
+    for r, h in zip(righe, alt):
+        for i, im in enumerate(r):
+            f.paste(im, (i * largo, y))
+        y += h
+    f.save(out)
+    print(out, f.size)
+
+
 if __name__ == "__main__":
     cmd, arg = sys.argv[1], sys.argv[2:]
     if cmd == "griglia":
@@ -395,5 +511,11 @@ if __name__ == "__main__":
         sovrapponi(*arg)
     elif cmd == "confronta":
         confronta(*arg)
+    elif cmd == "vetri":
+        vetri(*arg)
+    elif cmd == "raccogli":
+        raccogli(*arg)
+    elif cmd == "foglio":
+        foglio(*arg)
     else:
         print(__doc__)

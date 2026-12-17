@@ -406,13 +406,7 @@ def main():
     off.oggetto("Headlights", luci["Headlights"], off.m("luci"))
     off.oggetto("Taillights", luci["Taillights"], off.m("luci"))
     off.oggetto("Numberplate_Rear", luci["Numberplate_Rear"], off.m("targa"))
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if argv:                                 # prova: triangoli per il confronto e .blend per i render
-        kit.salva_triangoli(off, os.path.join(argv[0], "lancetta_epsilon_triangoli.npz"))
-        off.pulisci()
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(argv[0], "lancetta_epsilon.blend"))
-    else:
-        off.esporta_zip("lancetta_epsilon_officina.zip")
+    off.consegna()                           # con `-- <cartella>`: .blend, triangoli e zip di prova lì dentro
 
 
 if __name__ == "__main__":
