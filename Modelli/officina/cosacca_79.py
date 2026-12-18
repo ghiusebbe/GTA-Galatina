@@ -14,8 +14,14 @@ Riferimenti (restano fuori dal repo; qui solo le misure lette):
   paraurti davanti (è la larghezza della scheda).
 - stimati: la larghezza al muso (la vista da sopra la stringe a 1,41, quella davanti coi fari chiede 1,49: vince
   quella davanti), interni, colore dei paraurti (cromati) e del listello fra i fari (nero), raggio degli angoli.
-- non fatti: la feritoia sulla coda sotto il labbro del cofano motore, lo specchietto interno.
-Coincidenza delle sagome col disegno: fianco 96,7%, davanti 96,9%, dietro 95,9%, sopra 98,0%. 14.100 triangoli.
+- muso (letto sul fianco e sul davanti ingranditi a griglia metrica): la lamiera sta a y -1,60; davanti sporgono
+  il labbro del cofano (fino a -1,655, più corto ai lati), l'anello cromato e il vetro a cupola dei fari (fino a
+  -1,705); sotto il labbro c'è la fessura scura del cofano, fra i fari l'incavo a farfalla col listello nero;
+  sotto il paraurti la lamiera gira indietro e i rostri hanno la staffa. La placca sul labbro è senza marchio,
+  la scritta sul listello non c'è.
+- non fatti: la feritoia sulla coda sotto il labbro del cofano motore, lo specchietto interno, il tappo tondo
+  sotto il paraurti davanti (al suo posto c'è la targa).
+Coincidenza delle sagome col disegno: fianco 96,6%, davanti 97,0%, dietro 95,9%, sopra 97,9%. 14.600 triangoli.
 Contro la 549 (Tools/confronta_modelli.py, muso +X): sagome 85 / 82 / 93%; la 549 ha il tetto 11 cm più basso della
 scheda e le gomme da 0,51 m (vedi banchi-di-prova.md nella skill).
 Muso verso -Y, sinistra = +X, terra a z = 0.
@@ -52,16 +58,16 @@ C_CIMA, C_PIEDE = 0.80, 1.115                # montante C
 def pianta(y):
     """Mezza larghezza della scocca vista da sopra: fianchi quasi dritti, appena più stretti al muso e alla coda,
     angoli tondi. (Agli estremi la vista da sopra è il paraurti.)"""
-    w = X_FIANCO - 0.008 * min(1.0, max(0.0, (-0.9 - y) / 0.6)) - 0.008 * min(1.0, max(0.0, (y - 1.3) / 0.6))
-    d = min(y - Y0, Y1 - y)
-    return w - 0.014 * math.exp(-max(d, 0.0) / 0.02)          # i fari stanno proprio negli angoli: poco tondi
+    w = X_FIANCO - 0.004 * min(1.0, max(0.0, (-0.9 - y) / 0.6)) - 0.008 * min(1.0, max(0.0, (y - 1.3) / 0.6))
+    # davanti gli anelli dei fari riempiono gli angoli fino al bordo: quasi vivi; dietro un po' tondi
+    return w - 0.004 * math.exp(-max(y - Y0, 0.0) / 0.02) - 0.014 * math.exp(-max(Y1 - y, 0.0) / 0.02)
 
 
 # profilo in mezzeria (cofano, parabrezza, tetto, lunotto, cofano motore) = sagoma alta del fianco senza paraurti
 _alto = kit.liscia_linea([(y, z) for y, z in D["contorni"]["fianco_sopra"] if Y0 + 0.03 <= y <= Y1 - 0.03],
                          passo=0.015, finestra=3, da=Y0, a=Y1)
 _AY, _AZ = np.array([p[0] for p in _alto]), np.array([p[1] for p in _alto])
-_AZ[0], _AZ[1], _AZ[-2], _AZ[-1] = 0.868, 0.882, 0.848, 0.832      # spigoli alti delle facce davanti e dietro
+_AZ[0], _AZ[1], _AZ[-2], _AZ[-1] = 0.886, 0.895, 0.848, 0.832      # spigoli alti delle facce davanti e dietro
 
 
 def z_alto(y):
@@ -82,8 +88,9 @@ def z_cintura(y):
 
 def z_fondo(y):
     """Bordo basso della scocca: gonna sotto il muso, soglia fra le ruote, coda più alta (lì sotto c'è il motore)."""
-    return float(np.interp(y, [Y0, Y0 + 0.10, -1.42, -0.70, 0.70, 1.42, Y1 - 0.08, Y1],
-                           [0.33, 0.285, 0.275, Z_FONDO, Z_FONDO, Z_CODA, Z_CODA, 0.40]))
+    gy, gz = zip(*M["gonna"]["profilo"])        # sotto il paraurti la lamiera del muso gira indietro
+    return float(np.interp(y, list(gy) + [-1.42, -0.70, 0.70, 1.42, Y1 - 0.08, Y1],
+                           list(gz) + [0.275, Z_FONDO, Z_FONDO, Z_CODA, Z_CODA, 0.40]))
 
 
 # ---- binari (linee di stile in 3D), dal centro in alto al centro in basso ---------------------------------
@@ -115,7 +122,8 @@ def binari():
     b4 = kit.binario([(y, z_cintura(y)) for y in ys], lambda y, z: pianta(y))
     b5 = kit.binario([(y, F["linea_bassa_z"]) for y in ys], lambda y, z: pianta(y) - 0.016)
     b6 = kit.binario([(y, max(Z_SOGLIA, z_fondo(y) + 0.04)) for y in ys], lambda y, z: pianta(y) - 0.02)
-    b7 = kit.binario([(y, z_fondo(y)) for y in ys], lambda y, z: pianta(y) - 0.07)
+    stringe = lambda y: (X_FIANCO - 0.07 - M["gonna"]["x_basso"]) * max(0.0, 1 - (y - Y0) / 0.25)   # gonna del muso
+    b7 = kit.binario([(y, z_fondo(y)) for y in ys], lambda y, z: pianta(y) - 0.07 - stringe(y))
     b8 = kit.binario([(y, z_fondo(y) + 0.004) for y in ys], 0.0)
     return [b0, b1, b2, b3, b4, b5, b6, b7, b8]
 
@@ -197,9 +205,12 @@ def fessure(bm):
         kit.incavo_vista(bm, kit.riquadro(pa["y"][0], pa["z"][0], pa["y"][1], pa["z"][1], 0.02), "fianco", s,
                          fondo=0.022, scelta=lato(s), bordo=0.006, locale=False)
     c, b = S["cofano"], S["baule"]
-    kit.solco_vista(bm, quasi_chiuso(c["x"] - 0.02, Y0 + 0.03, c["y"][1]), "sopra", largo=0.007, locale=False,
+    xc, r = c["x"] - 0.02, 0.03                 # i cofani arrivano al bordo (davanti c'è il labbro): la fessura esce
+    u = [(xc, Y0 + 0.004)] + _giro_da_dietro(xc, Y0 - 0.2, c["y"][1], r)[12:] + \
+        _giro_da_dietro(xc, Y0 - 0.2, c["y"][1], r)[:4] + [(-xc, Y0 + 0.004)]
+    kit.solco_vista(bm, u, "sopra", largo=0.007, locale=False,
                     scelta=lambda f: su(f) and f.calc_center_median().y < -0.64)
-    xb, r = b["x"] - 0.02, 0.03                 # il cofano motore arriva al bordo: la fessura esce dietro
+    xb = b["x"] - 0.02
     u = [(-xb, Y1 - 0.004)] + _giro_da_dietro(xb, b["y"][0], Y1 + 0.2, r)[4:12] + [(xb, Y1 - 0.004)]
     kit.solco_vista(bm, u, "sopra", largo=0.007, locale=False,
                     scelta=lambda f: su(f) and f.calc_center_median().y > 1.16)
@@ -215,8 +226,8 @@ def coppia(poli):
 
 
 def muso_e_coda(bm, luci):
-    """Muso: pannello a farfalla incavato fra i fari, frecce, fari tondi che sporgono negli angoli. Coda: fanali
-    larghi, vano della targa. Frecce tonde sui parafanghi davanti."""
+    """Muso: incavo a farfalla fra i fari e attorno ai fari, fessura sotto il labbro del cofano, frecce, fari a
+    cupola. Coda: fanali larghi, vano della targa. Frecce tonde sui parafanghi davanti."""
     davanti = lambda f: f.calc_center_median().y < Y0 + 0.02 and f.normal.y < -0.5
     dietro_ = lambda f: f.calc_center_median().y > Y1 - 0.02 and f.normal.y > 0.5
     fa = [tuple(p) for p in M["farfalla"]["punti"]]
@@ -225,11 +236,14 @@ def muso_e_coda(bm, luci):
     vt = R["vano_targa"]
     kit.incavo_vista(bm, kit.riquadro(vt["x"][0], vt["z"][0], vt["x"][1], vt["z"][1], vt["r"]), "dietro",
                      fondo=0.012, materiale=None, scelta=dietro_, bordo=0.005, locale=False)
+    fc = M["fessura_cofano"]                    # la fessura scura sotto il labbro del cofano
+    kit.solco_vista(bm, [(-fc["x"], fc["z"]), (fc["x"], fc["z"])], "fronte", largo=fc["largo"], fondo=0.008,
+                    scelta=davanti)
     bm.normal_update()
-    f = M["fari"]                               # nel guscio cromato che sporge: a disco, non appoggiati
+    f = M["fari"]                               # vetro a cupola dentro l'anello cromato (cromature)
     for x in (f["x"], -f["x"]):
-        kit.luce_tonda(luci["Headlights"], (x, Y0 - f["sporge"] + 0.01, f["z"]), (0, -1, 0), f["r_vetro"],
-                       kit.rett_luce("faro_tondo"), spessore=0.03)
+        kit.luce_tonda(luci["Headlights"], (x, Y0 - f["anello"] + 0.002, f["z"]), (0, -1, 0), f["r_vetro"],
+                       kit.rett_luce("faro_tondo"), spessore=0.02, bombatura=f["cupola"], anelli=3)
     fr = M["frecce"]
     for p in coppia(kit.riquadro(fr["x"][0], fr["z"][0], fr["x"][1], fr["z"][1], 0.004)):
         kit.luce(luci["Headlights"], bm, p, "fronte", kit.rett_luce("freccia_arancio"), scostamento=0.005)
@@ -250,7 +264,8 @@ def muso_e_coda(bm, luci):
         kit.unisci(luci["Numberplate_Rear"], r[0])
     t = M["targa"]
     bm_targa = bmesh.new()
-    kit.scatola(bm_targa, t["x"][0], t["x"][1], Y0 - 0.014, Y0 - 0.004, t["z"][0], t["z"][1])
+    yt = M["paraurti"]["y"][0] + 0.06           # appesa sotto il paraurti, fra i rostri
+    kit.scatola(bm_targa, t["x"][0], t["x"][1], yt - 0.01, yt, t["z"][0], t["z"][1])
     kit.unisci(luci["Numberplate_Front"], bm_targa)
 
 
@@ -283,9 +298,40 @@ def x_fianco(y, z):
     return pianta(y) - 0.016 * min(1.0, (zc - z) / max(zc - F["linea_bassa_z"], 1e-6))
 
 
+# labbro del cofano di fianco: (quanto sporge, quanto scende), in frazioni di `sporge` e `alto`
+_LABBRO = [(0.0, 0.0), (-0.5, -0.09), (-0.87, -0.32), (-1.0, -0.66), (-0.82, -0.95), (0.0, -1.0)]
+
+
+def labbro(bm, out):
+    """Labbro del cofano: sporge dalla faccia del muso, tondo di fianco, più corto verso i lati; il sopra continua
+    il cofano (la quota si legge sulla lamiera, che è bombata)."""
+    from mathutils.bvhtree import BVHTree
+    albero = BVHTree.FromBMesh(bm)
+    L = M["labbro"]
+    profilo = [(0.006, 0.001)] + _LABBRO[1:] + [(0.006, -1.0)]
+    sezioni = []
+    for x in np.linspace(-L["x"], L["x"], 15):
+        hit = albero.ray_cast(Vector((float(x), Y0 + 0.004, 3.0)), Vector((0, 0, -1)))[0]
+        if hit is None:
+            continue
+        k = L["sporge"] * (1 - 0.55 * (x / L["x"]) ** 2)
+        h = L["alto"] * (1 - 0.5 * max(0.0, (abs(x) - 0.5) / (L["x"] - 0.5)))
+        sezioni.append([out.verts.new((float(x), Y0 + (k * a if a < 0 else a), hit.z + h * b)) for a, b in profilo])
+    for a, b in zip(sezioni, sezioni[1:]):
+        for i in range(len(profilo) - 1):
+            out.faces.new((a[i], b[i], b[i + 1], a[i + 1]))
+    out.faces.new(sezioni[0])
+    out.faces.new(list(reversed(sezioni[-1])))
+    out.normal_update()
+    if sum(f.normal.y for f in out.faces if abs(f.normal.x) < 0.5) > 0:      # devono guardare in avanti
+        for f in out.faces:
+            f.normal_flip()
+        out.normal_update()
+
+
 def rilievi(off, bm):
-    """Rilievi in tinta: gronda del tetto, labbri dei passaruota, nervature dei due cofani, listelli della presa
-    d'aria. E le feritoie scure del cofano motore."""
+    """Rilievi in tinta: labbro del cofano, gronda del tetto, labbri dei passaruota, nervature dei due cofani,
+    listelli della presa d'aria. E le feritoie scure del cofano motore."""
     out = bmesh.new()
     gronda = [(float(y), Z_GRONDA + 0.004) for y in np.arange(A_CIMA + 0.02, C_CIMA - 0.01, 0.14)]
     y, z, r = ARCHI[0][:3]
@@ -311,6 +357,7 @@ def rilievi(off, bm):
             w = x_fianco(float(y), 0.65)
             kit.scatola(out, *sorted((s * (w - 0.024), s * (w - 0.004))), float(y) - 0.007, float(y) + 0.007,
                         pa["z"][0] + 0.012, pa["z"][1] - 0.012)
+    labbro(bm, out)
     kit.uv_scatola(out, out.faces)
     m = S["feritoie_motore"]                    # due file di feritoie sul cofano motore, a sinistra: strisce scure
     xm = (m["x"][0] + m["x"][1]) / 2            # appoggiate (dieci incavi così vicini al bordo vengono a blocchi)
@@ -326,11 +373,29 @@ def rilievi(off, bm):
 
 
 def cromature(off):
-    """Cromo: gusci dei fari che sporgono, maniglie, rostri del paraurti davanti."""
+    """Cromo: anelli dei fari (tronchi di cono che escono dalla lamiera), inserto del listello, placca sul cofano,
+    maniglie, rostri del paraurti davanti."""
     out = bmesh.new()
     f = M["fari"]
     for x in (f["x"], -f["x"]):
-        kit.tubo(out, (x, Y0 + 0.01, f["z"]), (x, Y0 - f["sporge"] + 0.012, f["z"]), f["r_cornice"], seg=16)
+        kit.tubo(out, (x, Y0 + 0.004, f["z"]), (x, Y0 - f["anello"], f["z"]), f["r_base"], seg=16, r2=f["r_cornice"])
+    ins = M["striscia"]["inserto"]
+    kit.scatola(out, ins["x"][0], ins["x"][1], Y0 - 0.001, Y0 + 0.006, ins["z"][0], ins["z"][1])
+    st, L, zt = M["stemma"], M["labbro"], z_alto(Y0 + 0.004)        # placca piegata sul labbro del cofano, in mezzo
+    pelle = [(Y0 + L["sporge"] * a, zt + L["alto"] * b) for a, b in ((-0.2, -0.036), *_LABBRO[1:3], (-0.96, -0.55))]
+    fuori = [(y + dy, z + dz) for (y, z), (dy, dz) in
+             zip(pelle, ((0, 0.009), (-0.003, 0.009), (-0.006, 0.007), (-0.010, 0.001)))]
+    dentro = [(y + 0.008, z - 0.008) for y, z in pelle]
+    v = lambda x, p: out.verts.new((x, p[0], p[1]))
+    for i in range(len(fuori) - 1):             # tutte facce a quattro lati: un tappo unico sarebbe concavo
+        a0, a1, b0, b1 = fuori[i], fuori[i + 1], dentro[i], dentro[i + 1]
+        out.faces.new((v(st["x"][0], a0), v(st["x"][0], a1), v(st["x"][1], a1), v(st["x"][1], a0)))
+        out.faces.new((v(st["x"][0], a1), v(st["x"][0], a0), v(st["x"][0], b0), v(st["x"][0], b1)))
+        out.faces.new((v(st["x"][1], a0), v(st["x"][1], a1), v(st["x"][1], b1), v(st["x"][1], b0)))
+    for a0, b0, verso in ((fuori[0], dentro[0], 1), (fuori[-1], dentro[-1], -1)):
+        q = [v(st["x"][0], a0), v(st["x"][1], a0), v(st["x"][1], b0), v(st["x"][0], b0)]
+        out.faces.new(q[::verso])
+    bmesh.ops.remove_doubles(out, verts=out.verts, dist=1e-5)
     m = F["maniglia"]
     for s in (1, -1):
         w = x_fianco(sum(m["y"]) / 2, sum(m["z"]) / 2)
@@ -339,6 +404,8 @@ def cromature(off):
     for x in (ro["x"], -ro["x"]):
         kit.scatola(out, x - ro["largo"] / 2, x + ro["largo"] / 2, pu["y"][0] - 0.012, pu["y"][0] + 0.10,
                     ro["z"][0], ro["z"][1] + 0.02, smusso=0.008)
+        kit.scatola(out, x - ro["largo"] / 2 + 0.006, x + ro["largo"] / 2 - 0.006, pu["y"][0] + 0.09, Y0 + 0.03,
+                    ro["z"][0] + 0.03, ro["z"][1] - 0.005)                  # la staffa che torna alla lamiera
     kit.uv_scatola(out, out.faces)
     o = off.oggetto("Body_Chrome", out, off.m("cromo"))
     kit.liscia(o, 40)
@@ -380,7 +447,7 @@ def accessori(off):
     for x, x2 in ((0.42, 0.02), (-0.12, -0.50)):                    # tergicristalli a riposo, verso destra
         scure += kit.tubo(bm, (x, -0.655, 0.945), (x2, -0.615, 0.975), 0.007, seg=4) or []
     st = M["striscia"]                                              # listello di plastica nera fra i fari
-    scure += kit.scatola(bm, st["x"][0], st["x"][1], Y0 - 0.002, Y0 + 0.016, st["z"][0], st["z"][1], smusso=0.004)
+    scure += kit.scatola(bm, st["x"][0], st["x"][1], Y0 + 0.004, Y0 + 0.018, st["z"][0], st["z"][1])
     pz = F["paraspruzzi"]
     for s in (1, -1):
         scure += kit.scatola(bm, *sorted((s * 0.47, s * 0.745)), *pz["y"], *pz["z"])

@@ -15,7 +15,7 @@ L'ordine conta: ogni passo lavora sul risultato del precedente. È quello di `au
 | 4 | passaruota | `passaruota` + `facce_passaruota` | booleano sulla scocca ancora chiusa; le facce del tunnel si fanno scure |
 | 5 | vetri | `apri_vetri(off, bm, prove)` | prima delle fessure: le porte passano accanto ai vetri |
 | 6 | fessure e pieghe | `solco_vista`, `incavo_vista` | porte, cofano, baule, sportellino, prese d'aria, vano targa |
-| 7 | muso e coda | `luce`, `luce_tonda`, `incavo_vista`, `fascia` | fari, frecce, fanali, griglia, targhe, cornici |
+| 7 | muso e coda | `luce`, `luce_tonda`, `incavo_vista`, `fascia`, `tubo` | fari, frecce, fanali, griglia, targhe, cornici; e ciò che **sporge** dalla lamiera, pezzo per pezzo: labbro del cofano, anelli e cupole dei fari, staffe dei rostri |
 | 8 | fondo scuro | `scurisci_fondo` | dopo i tagli, prima di alleggerire (che non unisce materiali diversi) |
 | 9 | pulizia | `alleggerisci(bm)` | toglie gli spigoli piatti: dimezza i triangoli |
 | 10 | guscio | `guscio_interno(off, bm, archi)` | **dopo** `alleggerisci`, se no pesa il triplo |
@@ -36,11 +36,11 @@ L'ordine conta: ogni passo lavora sul risultato del precedente. È quello di `au
 | `incavo_vista(poli, vista, fondo, bordo)` | prese d'aria, griglie, alloggi dei fari, vano targa, maniglie: incavo scuro con cornice |
 | `solco_vista(linea, vista, largo, fondo)` | fessure di portiere, cofano, sportellino: solco col fondo scuro (bianco su bianco non si legge) |
 | `luce(dest, src, poli, vista, rett, anelli)` | fari, frecce, fanali: il pezzo di luce copiato dalla lamiera e mappato sull'atlante (`LUCI` ha i rettangoli). Sulla lamiera curva `anelli=3`, se no la lamiera spunta dal vetro piatto |
-| `luce_tonda(dest, centro, normale, r, rett, spessore, fianchi)` | faro o gemma a disco che **non** si appoggia alla lamiera: fari dentro un guscio che sporge, frecce che escono dal parafango. `luce` su un angolo tondo segue le normali e il vetro viene a punte |
+| `luce_tonda(dest, centro, normale, r, rett, spessore, fianchi, bombatura, anelli)` | faro o gemma tondi che **non** si appoggiano alla lamiera: fari dentro un anello che sporge, frecce che escono dal parafango. `luce` su un angolo tondo segue le normali e il vetro viene a punte. Con `bombatura` (quanto sporge la cima) il vetro è una cupola: i fari tondi veri lo sono, e di lato un disco piatto sembra un tappo |
 | `decalco(src, poli, vista)` | pezzo sottile appoggiato alla lamiera senza tagliarla: file di feritoie, targhe. Dieci incavi vicini fra loro o al bordo vengono a blocchi (locale) o costano 4.000 triangoli (intero) |
 | `fascia(src, linea, largo, vista)` | rilievi che seguono la lamiera (labbri dei passaruota, listelli, cuciture). Una linea che finisce dove comincia fa un anello chiuso (cornici di fari); stessi punti del pezzo che circonda |
 | `riquadro`, `specchia_u`, `striscia`, `cerchio` | poligoni per gli attrezzi qui sopra (rettangoli con gli angoli tondi, copia dall'altro lato) |
-| `prisma`, `scatola`, `tubo`, `disco`, `unisci` | pezzi a parte: paraurti, cerniere, maniglie, scarichi |
+| `prisma`, `scatola`, `tubo`, `disco`, `unisci` | pezzi a parte: paraurti, cerniere, maniglie, scarichi. `tubo(..., r2=)` è un tronco di cono: l'anello cromato di un faro che esce dalla lamiera |
 | `scurisci_fondo(bm, dentro, y0, y1)` | il fondo scuro come nella serie, scelto per **posizione** (quanto sta dentro il fianco), non per pendenza |
 | `guscio_interno(off, bm, archi)` | `Interior_Shell`: la lamiera vista da dentro, scura |
 | `uv_interni(bm, facce)` | UV di sedili e cruscotto dentro il pannello scuro della texture degli interni. Con `uv_scatola` cadono a caso sull'atlante e dai vetri si vedono rettangoli bianchi e fanalini |
@@ -116,6 +116,13 @@ Dettagli:
   fanno una scaletta. Si sceglie per posizione (lo fa `scurisci_fondo`);
 - faro piatto su lamiera curva: la lamiera spunta dal vetro (`anelli=3`);
 - faro appoggiato (`luce`) su un angolo o con uno scostamento grande: punte di 7 cm di lato (`luce_tonda`);
+- **muso o coda fatti come una faccia piatta con le cose incollate sopra**: sembra un giocattolo. Di fianco si
+  legge, a griglia metrica, dove sta la lamiera e che cosa sporge (labbro del cofano, anello e cupola dei fari,
+  gonna sotto il paraurti che gira indietro): `faccia_y` è la lamiera, il resto sono pezzi con la loro misura;
+- anello o guscio di un faro che parte da dentro la scocca: se il faro tocca il fianco, spunta dal parafango
+  (una tacca grigia di fianco). Parte dalla faccia, col raggio che ci sta;
+- placca o stemma a meno di 8 mm da una superficie curva: la lamiera ci passa attraverso (triangolo seghettato);
+- tappo di un prisma concavo (una placca piegata): triangoli sbagliati. Si fa a facce di quattro lati;
 - binari campionati con passi diversi vicino a muso e coda (mezzeria ogni 1,5 cm, bordo del cofano ogni 5):
   lo spigolo alto della faccia viene ondulato. Stessi punti per tutti i binari di un cofano;
 - fessura di un cofano che arriva al bordo chiusa con un lato sul bordo: triangolo nero. La linea esce dal bordo;

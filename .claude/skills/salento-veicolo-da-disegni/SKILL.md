@@ -112,6 +112,12 @@ Quattro letture, poi un file solo per la ricetta. `T=Tools/tavola_disegno.py`,
 5. **Misure a mano** in `$L/misure.json`, lette sulla griglia: `ruote` e `archi` (centro e raggio), `muso` e
    `coda` (fari, frecce, fanali, griglia, targhe, paraurti), `fianco_dettagli` (maniglie, specchietti). Lo
    schema è quello di `Modelli/officina/austena_mignon_disegno.json`.
+   **Muso e coda si leggono in metri e in tre viste**: `python3 $T metri <disegno> $TAV fianco $L/muso_f.png
+   <y0> <z0> <y1> <z1>` (lo stesso con `fronte` e `sopra`) dà il ritaglio ingrandito con una riga ogni 5 cm.
+   Di fianco scrivi **dove sta la lamiera** (`faccia_y`) e, una per una, le cose che ne sporgono con la loro
+   quota: labbro del cofano, anello e vetro dei fari (sono a cupola), paraurti e rostri, la gonna sotto il
+   paraurti che gira indietro. Un muso fatto come una faccia piatta con i fari incollati sembra un giocattolo
+   anche se le sagome tornano (ricetta di esempio: il muso di `cosacca_79.py`).
 6. `python3 $T raccogli $TAV $L/contorni.json $L/linee.json $L/vetri.json Modelli/officina/<nome>_disegno.json
    $L/misure.json`: il file che la ricetta apre con `kit.Disegno`.
 7. Manda all'utente **un'immagine** con contorni e linee tracciate sopra il disegno prima di modellare
@@ -171,6 +177,8 @@ $V conta                                                        # triangoli pezz
    dell'inventario deve cadere sulla sua entro 1 cm. Guarda zona per zona, ingrandito.
 3. **Apri e guarda ogni PNG.** Sempre: l'abitacolo dal parabrezza (`vetro`: lamiera in tinta vista da dentro
    vuol dire guscio mancante), il bordo basso di muso e coda, i fari da vicino (`orto ... fronte <x> <z> 0.6`),
+   **muso e coda dritti accanto al ritaglio del disegno** (`orto` di fronte e di fianco con lo stesso
+   riquadro del ritaglio `metri`, uniti con `foglio`: le percentuali delle sagome lì non vedono niente),
    la fascia sotto le porte, il sotto. Una macchia che non capisci: `$V pezzi $L/m/pezzi.png <vista>` dà un
    colore per pezzo e l'elenco; la vista `orto` dice se è geometria o un riflesso di EEVEE.
 4. Correggi misure e ricetta, non il modello a mano, e ripeti. **Larghezze**: la vista da sopra dà la larghezza

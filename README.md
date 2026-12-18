@@ -159,7 +159,7 @@ Tools/
   icone_hud.py          prepara le icone delle armi della HUD dai disegni CC0
   genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo e scintille (Resources/Salento/Effetti)
   sagome_da_proiezioni.py  profili di una carrozzeria da un disegno in proiezione ortogonale (per Modelli/officina)
-  tavola_disegno.py     legge un disegno di veicolo: calibrazione delle viste, griglia, contorni, linee seguite sul tratto, vetri, e confronto delle sagome col modello
+  tavola_disegno.py     legge un disegno di veicolo: calibrazione delle viste, griglia (in pixel e in metri), contorni, linee seguite sul tratto, vetri, e confronto delle sagome col modello
   officina_viste.py     render di controllo di un veicolo dell'officina: viste con sole e ombre, viste dritte, un colore per pezzo, triangoli (con Blender)
   sagome_coincidenza.py    quanto un modello combacia col disegno (percentuale per vista e immagini rosso/blu)
   confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici zona per zona, misure nello stesso punto, triangoli; con Blender)

@@ -11,7 +11,7 @@ trovare i pezzi dimenticati e gli errori grossi, non a dare il voto.
 |---|---|---|---|---|---|---|---|
 | 1 | Lancetta Epsilon (`lancetta_epsilon.py`) | `466` Asti Stradale '89 | getoutlines, 770 | n.d. | 93-96% | 2,2 cm (65-68% entro 3 cm) | 14.400 / 20.900 |
 | 2 | Austena Mignon (`austena_mignon.py`) | `547` Lasley '67 | getoutlines 22816, 253 | 97,4 / 94,6 / 96,0 / 98,3 | 92,4 / 90,8 / 97,7 | 3,3 cm (44% entro 3 cm) | 12.600 / 21.000 |
-| 3 | Cosacca '79 (`cosacca_79.py`) | `549` Ukrainer '79 | getoutlines 11116, 343 (fatto a mano) | 96,7 / 96,9 / 95,9 / 98,0 | 85,2 / 82,2 / 92,7 | 5,6-6,6 cm (16-24% entro 3 cm) | 14.100 / 13.800 |
+| 3 | Cosacca '79 (`cosacca_79.py`) | `549` Ukrainer '79 | getoutlines 11116, 343 (fatto a mano) | 96,6 / 97,0 / 95,9 / 97,9 | 85,0 / 82,2 / 92,6 | 5,6-6,6 cm (16-23% entro 3 cm) | 14.600 / 13.800 |
 
 ## 1. Lancetta Epsilon contro la 466 (dicembre 2026)
 
@@ -65,6 +65,12 @@ Cosa ha insegnato:
 - **un `togli` troppo largo apre il contorno** (qui cancellava mezza gomma dietro: 2 punti persi di fianco);
 - **leggere bene i colori di `confronta`** (rosso = solo modello): due "orecchie" rosse erano punte del modello,
   non un pezzo mancante;
+- **le percentuali non vedono il muso**: con tutte le viste sopra il 95% il muso era una faccia piatta con i
+  fari a disco su un tubo, e l'utente l'ha visto subito. Rifatto leggendo il fianco ingrandito a griglia
+  metrica: la lamiera sta 2 cm più indietro di dove l'avevo messa e davanti sporgono il labbro del cofano
+  (5,5 cm), l'anello e la cupola dei fari (10 cm); sotto il paraurti la lamiera gira indietro. Le sagome non
+  sono cambiate (96,6 / 97,0): per muso e coda si guarda il primo piano accanto al ritaglio del disegno;
 - attrezzi nati qui: passaruota non tondi (`passaruota` con un contorno), `kit.luce_tonda` (fari e gemme che
-  sporgono), `kit.uv_interni`, `vetri` con più semi, materiale scuro pieno nei render di prova. Sono in
+  sporgono, anche a cupola), `kit.tubo` a tronco di cono, `kit.uv_interni`, `vetri` con più semi, materiale
+  scuro pieno nei render di prova. Sono in
   `attrezzi.md`.

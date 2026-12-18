@@ -970,14 +970,16 @@ def scatola(bm, x0, x1, y0, y1, z0, z1, smusso=0.0):
     return [f for f in bm.faces if f not in prima]
 
 
-def tubo(bm, a, b, r, seg=8):
-    """Cilindro chiuso da `a` a `b`. Ritorna le sue facce."""
+def tubo(bm, a, b, r, seg=8, r2=None):
+    """Cilindro chiuso da `a` a `b` (tronco di cono se `r2`, il raggio in `b`, è diverso da `r`). Ritorna le sue
+    facce."""
     a, b = Vector(a), Vector(b)
     d = b - a
     rot = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
     m = Matrix.Translation((a + b) / 2) @ rot
     prima = set(bm.faces)
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=d.length, matrix=m)
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r if r2 is None else r2,
+                          depth=d.length, matrix=m)
     return [f for f in bm.faces if f not in prima]
 
 
@@ -991,16 +993,46 @@ def disco(bm, centro, normale, r, seg=16, spessore=0.02):
     return r_["verts"]
 
 
-def luce_tonda(dest, centro, normale, r, rett, seg=16, spessore=0.02, fianchi=UV_NERO_LUCI):
-    """Faro o freccia a disco, che non si appoggia sulla carrozzeria: per i fari che sporgono dentro un guscio o
-    stanno su un angolo tondo (lì `luce` segue le normali della lamiera e il vetro viene a punte). `centro` è il
-    centro della faccia davanti, che guarda verso `normale` e prende il ritaglio `rett` della texture delle luci;
-    i fianchi sono neri, o del colore al punto `fianchi` della texture (una gemma che sporge: il centro del suo
-    ritaglio). Finisce dentro `dest`."""
+def luce_tonda(dest, centro, normale, r, rett, seg=16, spessore=0.02, fianchi=UV_NERO_LUCI, bombatura=0.0,
+               anelli=3):
+    """Faro o freccia tondi che non si appoggiano sulla carrozzeria: per i fari dentro un anello che sporge o su un
+    angolo tondo (lì `luce` segue le normali della lamiera e il vetro viene a punte). Il vetro guarda verso
+    `normale` e prende il ritaglio `rett` della texture delle luci; i fianchi sono neri, o del colore al punto
+    `fianchi` della texture (una gemma che sporge: il centro del suo ritaglio). Finisce dentro `dest`.
+    - piatto (`bombatura` = 0): un disco; `centro` è il centro della faccia davanti;
+    - a cupola (`bombatura` = quanto sporge la cima): calotta di sfera con `anelli` giri; `centro` è il centro
+      della base. I fari veri sono bombati: di lato un disco piatto sembra un tappo."""
     n = Vector(normale).normalized()
     out = bmesh.new()
-    disco(out, centro, n, r, seg, spessore)
-    davanti = [f for f in out.faces if f.normal.dot(n) > 0.9]
+    if bombatura <= 0:
+        disco(out, centro, n, r, seg, spessore)
+        davanti = [f for f in out.faces if f.normal.dot(n) > 0.9]
+    else:
+        c = Vector(centro)
+        u = Vector((0, 0, 1)).cross(n).normalized()
+        w = n.cross(u)
+        R = (r * r + bombatura * bombatura) / (2 * bombatura)
+        t_max = math.asin(min(1.0, r / R))
+        giri = []
+        for k in range(anelli):                                   # dalla base verso la cima
+            t = t_max * (1 - k / anelli)
+            rk, d = R * math.sin(t), R * math.cos(t) - (R - bombatura)
+            giri.append([out.verts.new(c + n * d + (u * math.cos(2 * math.pi * i / seg) +
+                                                    w * math.sin(2 * math.pi * i / seg)) * rk) for i in range(seg)])
+        cima = out.verts.new(c + n * bombatura)
+        base = [out.verts.new(v.co - n * spessore) for v in giri[0]]
+        davanti = []
+        for a, b in zip(giri, giri[1:]):
+            davanti += [out.faces.new((a[i - 1], a[i], b[i], b[i - 1])) for i in range(seg)]
+        davanti += [out.faces.new((giri[-1][i - 1], giri[-1][i], cima)) for i in range(seg)]
+        for i in range(seg):
+            out.faces.new((base[i - 1], base[i], giri[0][i], giri[0][i - 1]))
+        out.normal_update()
+        asse = c - n * spessore
+        for f in out.faces:
+            if f.normal.dot(f.calc_center_median() - asse) < 0:
+                f.normal_flip()
+        out.normal_update()
     uv_piano(out, davanti, Vector((0, 0, 1)).cross(n), (0, 0, 1), rett)
     uv_punto(out, [f for f in out.faces if f not in davanti], fianchi)
     unisci(dest, out)

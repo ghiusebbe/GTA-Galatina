@@ -5,6 +5,9 @@ i risultati in metri. Serve python3 con numpy e pillow (sessione cloud).
 Comandi:
   griglia   <disegno> <tavola.json> <vista> <uscita.png> [x0 y0 x1 y1] [passo_px] [largo_px]
             ritaglio ingrandito con la griglia in pixel del disegno: per leggere le coordinate dei punti di guida
+  metri     <disegno> <tavola.json> <vista> <uscita.png> u0 v0 u1 v1 [passo_m] [px_per_metro]
+            ritaglio ingrandito di una zona (in metri) con la griglia in METRI: per leggere le misure di muso, coda,
+            fari, paraurti (quanto sporge ogni cosa dalla lamiera) e da mettere accanto al render della stessa zona
   contorni  <disegno> <tavola.json> <uscita.json> [controllo_prefisso]
             contorni in metri di ogni vista, e un'immagine di controllo per vista col contorno sopra il disegno
             (fianco: sopra e sotto colonna per colonna, muso e coda riga per riga)
@@ -120,6 +123,33 @@ def griglia(src, tj, vista, out, x0=None, y0=None, x1=None, y1=None, passo=10, l
         if forte:
             d.text((2, Y + 2), str(y), fill=(0, 0, 200), font=f)
     im.save(out)
+
+
+def metri(src, tj, vista, out, u0, v0, u1, v1, passo=0.05, ppm=2400):
+    """Ritaglio della zona (u0, v0)-(u1, v1) in metri, ingrandito a `ppm` pixel per metro, con una riga ogni `passo`
+    metri (una sì e una no più scura e col numero)."""
+    V = json.load(open(tj))["viste"][vista]
+    (u0, u1), (v0, v1) = sorted((u0, u1)), sorted((v0, v1))
+    angoli = [a_pixel(V, u, v) for u in (u0, u1) for v in (v0, v1)]
+    x0, y0 = int(min(a[0] for a in angoli)), int(min(a[1] for a in angoli))
+    x1, y1 = int(max(a[0] for a in angoli)) + 1, int(max(a[1] for a in angoli)) + 1
+    kx, ky = (ppm / abs(k) for k in scale(V))
+    im = Image.open(src).convert("RGB").crop((x0, y0, x1, y1))
+    im = im.resize((max(1, round(im.width * kx)), max(1, round(im.height * ky))), Image.LANCZOS)
+    d, f = ImageDraw.Draw(im), font(15)
+    qui = lambda u, v: ((a_pixel(V, u, v)[0] - x0) * kx, (a_pixel(V, u, v)[1] - y0) * ky)
+    for asse, (a, b), (c, e), colori in ((0, (u0, u1), (v0, v1), ((230, 60, 60), (255, 190, 190), (200, 0, 0))),
+                                         (1, (v0, v1), (u0, u1), ((60, 60, 230), (190, 190, 255), (0, 0, 200)))):
+        n = math.ceil(a / passo - 1e-9)
+        while n * passo <= b + 1e-9:
+            t, forte = n * passo, n % 2 == 0
+            p, q = (qui(t, c), qui(t, e)) if asse == 0 else (qui(c, t), qui(e, t))
+            d.line([p, q], fill=colori[0] if forte else colori[1])
+            if forte:
+                d.text((min(p[0], q[0]) + 3, min(p[1], q[1]) + 3), f"{t:.2f}", fill=colori[2], font=f)
+            n += 1
+    im.save(out)
+    print(out, im.size)
 
 
 # ---- contorni -----------------------------------------------------------------------------------------------
@@ -515,6 +545,8 @@ if __name__ == "__main__":
     cmd, arg = sys.argv[1], sys.argv[2:]
     if cmd == "griglia":
         griglia(*arg[:4], *[float(a) for a in arg[4:]])
+    elif cmd == "metri":
+        metri(*arg[:4], *[float(a) for a in arg[4:]])
     elif cmd == "contorni":
         contorni(*arg)
     elif cmd == "linee":
