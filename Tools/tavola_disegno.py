@@ -37,7 +37,8 @@ tavola.json (pixel del disegno intero; una voce per vista):
   {"fonte": "URL, autore, licenza", "soglia": 200,
    "viste": {
      "fianco": {"box": [x0, y0, x1, y1], "origine": [px, py], "scala": 770.4, "assi": [1, -1],
-                "togli": [[x0, y0, x1, y1]], "semi": [[px, py]], "ruote": [[cx, cy, r]]},
+                "togli": [[x0, y0, x1, y1]], "chiudi": [[[x, y], [x, y]]], "semi": [[px, py]],
+                "ruote": [[cx, cy, r]]},
      "sopra":  {..., "ponti": [[px0, px1]]},
      "fronte": {..., "ponti": [[py0, py1]]},
      "dietro": {...}}}
@@ -52,6 +53,8 @@ tavola.json (pixel del disegno intero; una voce per vista):
     disegnata più grande o schiacciata, "scala": [orizzontale, verticale] la riporta alle altre: scrivi nel
     "fonte" quale vista comanda e di quanto hai corretto le altre
   - "togli": rettangoli da cancellare prima di riempire (frecce e rimandi delle quote, scritte, stemmi)
+  - "chiudi": spezzate [[x, y], [x, y], ...] da ripassare in nero prima di riempire, dove una linea del
+    contorno è disegnata sottile o grigia e la soglia la perde (il filo del parabrezza nel fianco)
   - "semi": punti di sfondo chiusi da linee (sotto l'auto fra le ruote, fra le quote) da riempire anch'essi
   - "lato" (sopra, fronte, dietro): "alto", "basso", "sinistro" o "destro" per leggere la mezza larghezza da un
     bordo solo, quando l'altro è tratteggiato o disegnato peggio (allora la mezzeria in "origine" deve essere
@@ -134,7 +137,9 @@ def metri(src, tj, vista, out, u0, v0, u1, v1, passo=0.05, ppm=2400):
     x0, y0 = int(min(a[0] for a in angoli)), int(min(a[1] for a in angoli))
     x1, y1 = int(max(a[0] for a in angoli)) + 1, int(max(a[1] for a in angoli)) + 1
     kx, ky = (ppm / abs(k) for k in scale(V))
-    im = Image.open(src).convert("RGB").crop((x0, y0, x1, y1))
+    foglio_ = Image.open(src).convert("RGB")
+    im = Image.new("RGB", (x1 - x0, y1 - y0), "white")          # fuori dal disegno resta bianco, non nero
+    im.paste(foglio_, (-x0, -y0))
     im = im.resize((max(1, round(im.width * kx)), max(1, round(im.height * ky))), Image.LANCZOS)
     d, f = ImageDraw.Draw(im), font(15)
     qui = lambda u, v: ((a_pixel(V, u, v)[0] - x0) * kx, (a_pixel(V, u, v)[1] - y0) * ky)
@@ -160,6 +165,8 @@ def pieno(im, V, soglia):
     d = ImageDraw.Draw(c)
     for t in V.get("togli", []):
         d.rectangle([t[0] - x0, t[1] - y0, t[2] - x0, t[3] - y0], fill=255)
+    for sp in V.get("chiudi", []):
+        d.line([(px - x0, py - y0) for px, py in sp], fill=0, width=2)
     f = c.convert("RGB")
     for sx, sy in [(x0 + 1, y0 + 1)] + V.get("semi", []):
         ImageDraw.floodfill(f, (int(sx - x0), int(sy - y0)), (255, 0, 0), thresh=10)

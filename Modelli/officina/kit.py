@@ -470,6 +470,20 @@ def scafo_a_binari(binari, stazioni, tra, spigoli=(), tappi=True):
     return bm, anelli
 
 
+def inclina_faccia(bm, y_faccia, profilo, sfuma=0.15):
+    """Muso o coda che non sono verticali (pendono in avanti, o la lamiera rientra verso il basso): `scafo_a_binari`
+    chiude la scocca con una faccia piana a `y_faccia`. `profilo` = [(z, y)] della lamiera letta di fianco a
+    griglia metrica (la y più sporgente è `y_faccia`). I vertici entro `sfuma` metri dalla faccia scorrono lungo Y
+    quanto chiede il profilo alla loro quota, sempre meno allontanandosi. Da chiamare subito dopo lo scafo, prima
+    dei tagli."""
+    zs, ys = tab(profilo)
+    for v in bm.verts:
+        d = abs(v.co.y - y_faccia)
+        if d < sfuma:
+            v.co.y += (float(np.interp(v.co.z, zs, ys)) - y_faccia) * (1.0 - d / sfuma) ** 2
+    bm.normal_update()
+
+
 # ---- attrezzi per le auto: passaruota, viste del disegno, decalchi ---------------------------------------
 _VISTE = {   # vista: (assi delle coordinate 2D, asse di proiezione)
     "fianco": ((1, 2), 0), "fronte": ((0, 2), 1), "dietro": ((0, 2), 1), "sopra": ((0, 1), 2)}
@@ -1038,6 +1052,56 @@ def luce_tonda(dest, centro, normale, r, rett, seg=16, spessore=0.02, fianchi=UV
     unisci(dest, out)
 
 
+def luce_avvolta(dest, bm_src, raggi, z0, z1, rett, sporge=0.012, righe=3, fianchi=UV_NERO_LUCI):
+    """Fanale a nastro che gira attorno a un angolo tondo della scocca (di fianco se ne vede un pezzo): `luce` lì
+    segue le normali e viene a punte. `raggi` = [((x, y), (dx, dy))] in ordine lungo il fanale, da sinistra a
+    destra per chi lo guarda: da ogni origine, fuori dalla scocca, un raggio orizzontale cerca la lamiera a
+    `righe` quote fra `z0` e `z1`. Il vetro sta `sporge` fuori dalla lamiera; la texture `rett` corre lungo il
+    nastro (u = strada fatta, v = quota). I bordi tornano alla lamiera, neri. Ritorna False se un raggio manca
+    la scocca."""
+    from mathutils.bvhtree import BVHTree
+    albero = BVHTree.FromBMesh(bm_src)
+    zs = [float(z) for z in np.linspace(z0, z1, righe)]
+    out = bmesh.new()
+    fuori, dentro = [], []
+    for (ox, oy), (dx, dy) in raggi:
+        d = Vector((dx, dy, 0.0)).normalized()
+        colpi = [albero.ray_cast(Vector((ox, oy, z)), d)[0] for z in zs]
+        if None in colpi:
+            out.free()
+            return False
+        fuori.append([out.verts.new(h - d * sporge) for h in colpi])
+        dentro.append([out.verts.new(h + d * 0.004) for h in colpi])
+    m = righe // 2
+    strada = [0.0]
+    for a, b in zip(fuori, fuori[1:]):
+        strada.append(strada[-1] + (b[m].co - a[m].co).length)
+    uv = out.loops.layers.uv.verify()
+    u0, v0, u1, v1 = rett
+    n = len(fuori)
+    for i in range(n - 1):
+        for k in range(righe - 1):
+            f = out.faces.new((fuori[i][k], fuori[i + 1][k], fuori[i + 1][k + 1], fuori[i][k + 1]))
+            for l, (ii, kk) in zip(f.loops, ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))):
+                l[uv].uv = (u0 + (u1 - u0) * strada[ii] / strada[-1], v0 + (v1 - v0) * kk / (righe - 1))
+    bordo = []
+    for i in range(n - 1):                                   # sotto e sopra
+        bordo.append(out.faces.new((fuori[i + 1][0], fuori[i][0], dentro[i][0], dentro[i + 1][0])))
+        bordo.append(out.faces.new((fuori[i][-1], fuori[i + 1][-1], dentro[i + 1][-1], dentro[i][-1])))
+    for k in range(righe - 1):                               # i due capi
+        bordo.append(out.faces.new((fuori[0][k], fuori[0][k + 1], dentro[0][k + 1], dentro[0][k])))
+        bordo.append(out.faces.new((fuori[-1][k + 1], fuori[-1][k], dentro[-1][k], dentro[-1][k + 1])))
+    uv_punto(out, bordo, fianchi)
+    out.normal_update()
+    d0 = Vector((raggi[n // 2][1][0], raggi[n // 2][1][1], 0.0))
+    if sum(f.normal.dot(d0) for f in out.faces if f not in bordo) > 0:      # il vetro guarda fuori
+        for f in out.faces:
+            f.normal_flip()
+        out.normal_update()
+    unisci(dest, out)
+    return True
+
+
 def uv_piano(bm, facce, asse_u, asse_v, rett, cornice=None):
     """UV planari: le facce prendono il rettangolo `rett` (u0, v0, u1, v1) proiettate sui due assi dati.
     `cornice` = (a0, a1, b0, b1) estremi della proiezione (se None: quelli delle facce)."""
@@ -1287,14 +1351,16 @@ def scurisci_fondo(bm, dentro, y0, y1, z_max=0.33, soglia=0.09, materiale=1):
             f.material_index = materiale
 
 
-def guscio_interno(off, bm, archi, z_min=0.30, gradi=4.0):
+def guscio_interno(off, bm, archi, z_min=0.30, gradi=4.0, serve=None):
     """`Interior_Shell`: la lamiera vista da dentro, scura. Da chiamare DOPO `alleggerisci(bm)` (se no pesa il
     triplo). Le facce si scelgono dai vertici e non dal centro: dopo `alleggerisci` la fiancata è una faccia sola
     e il suo centro può cadere vicino al passaruota. `archi` = [(y, z, r, ...)] dei passaruota (le vasche restano
-    fuori)."""
+    fuori). `serve(faccia)`: falso per la lamiera che dai vetri non si vede mai (vano motore, baule sotto la
+    cappelliera): lì il guscio non si fa. Il convertitore non lo semplifica (a 2,5 cm dalla lamiera la bucherebbe),
+    quindi i suoi triangoli arrivano tutti in gioco."""
     vicino = lambda c: any(math.hypot(c.y - a[0], c.z - a[1]) < a[2] + 0.08 for a in archi)
     g = parete_interna(bm, scelta=lambda f: f.material_index == 0 and max(v.co.z for v in f.verts) > z_min and
-                       not all(vicino(v.co) for v in f.verts))
+                       not all(vicino(v.co) for v in f.verts) and (serve is None or serve(f)))
     alleggerisci(g, gradi)
     g.normal_update()
     uv_interni(g, g.faces)

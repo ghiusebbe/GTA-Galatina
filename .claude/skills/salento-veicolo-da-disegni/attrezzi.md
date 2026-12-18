@@ -30,6 +30,7 @@ L'ordine conta: ogni passo lavora sul risultato del precedente. È quello di `au
 | Attrezzo | A cosa serve |
 |---|---|
 | `scafo_a_binari(binari, stazioni, tra, spigoli)` | la carrozzeria a sezioni; `tra` = punti fra un binario e l'altro, `spigoli` = binari con piega viva |
+| `inclina_faccia(bm, y_faccia, profilo)` | muso che pende in avanti, coda che rientra: lo scafo a binari chiude muso e coda con una faccia dritta, questo la fa scorrere lungo Y secondo `profilo = [(z, y)]` (due punti, letti di fianco), sfumando in 15 cm. Da fare subito dopo lo scafo |
 | `passaruota` + `facce_passaruota` | archi veri col booleano (niente vasche: fanno righe). Arco `(y, z, r, profondità)`; con un quinto valore, un contorno chiuso `[(y, z)]`, l'arco non è tondo (schiacciato, a trapezio, che copre mezza gomma: `ARCO_POST` in `cosacca_79.py`) |
 | `taglia_vista(bm, poli, vista, segno, scelta, locale, soglia)` | ritaglia un poligono di una vista sulla lamiera. `locale=True` taglia solo vicino al bordo, come un coltello; `locale=False` taglia tutto e poi `alleggerisci` toglie i tagli in più. `soglia` bassa (0,08) per le facce inclinate |
 | `apri_vetri(off, bm, prove)` | tutti i vetri in un colpo: taglio, vetro, guarnizione scura, rientro. `prove = [(nome, poligono, vista, segno, scelta)]`. I vetri davanti si chiamano `Glass_Driver` e `Glass_Passanger`: il convertitore ci ritaglia gli sportelli |
@@ -37,12 +38,13 @@ L'ordine conta: ogni passo lavora sul risultato del precedente. È quello di `au
 | `solco_vista(linea, vista, largo, fondo)` | fessure di portiere, cofano, sportellino: solco col fondo scuro (bianco su bianco non si legge) |
 | `luce(dest, src, poli, vista, rett, anelli)` | fari, frecce, fanali: il pezzo di luce copiato dalla lamiera e mappato sull'atlante (`LUCI` ha i rettangoli). Sulla lamiera curva `anelli=3`, se no la lamiera spunta dal vetro piatto |
 | `luce_tonda(dest, centro, normale, r, rett, spessore, fianchi, bombatura, anelli)` | faro o gemma tondi che **non** si appoggiano alla lamiera: fari dentro un anello che sporge, frecce che escono dal parafango. `luce` su un angolo tondo segue le normali e il vetro viene a punte. Con `bombatura` (quanto sporge la cima) il vetro è una cupola: i fari tondi veri lo sono, e di lato un disco piatto sembra un tappo |
+| `luce_avvolta(dest, src, raggi, z0, z1, rett)` | fanale a nastro che gira attorno a un angolo tondo (dietro e di fianco): `raggi = [((x, y), (dx, dy))]` lanciati in piano contro la lamiera, dritti sulla coda e a ventaglio attorno al centro dell'angolo |
 | `decalco(src, poli, vista)` | pezzo sottile appoggiato alla lamiera senza tagliarla: file di feritoie, targhe. Dieci incavi vicini fra loro o al bordo vengono a blocchi (locale) o costano 4.000 triangoli (intero) |
 | `fascia(src, linea, largo, vista)` | rilievi che seguono la lamiera (labbri dei passaruota, listelli, cuciture). Una linea che finisce dove comincia fa un anello chiuso (cornici di fari); stessi punti del pezzo che circonda |
 | `riquadro`, `specchia_u`, `striscia`, `cerchio` | poligoni per gli attrezzi qui sopra (rettangoli con gli angoli tondi, copia dall'altro lato) |
 | `prisma`, `scatola`, `tubo`, `disco`, `unisci` | pezzi a parte: paraurti, cerniere, maniglie, scarichi. `tubo(..., r2=)` è un tronco di cono: l'anello cromato di un faro che esce dalla lamiera |
 | `scurisci_fondo(bm, dentro, y0, y1)` | il fondo scuro come nella serie, scelto per **posizione** (quanto sta dentro il fianco), non per pendenza |
-| `guscio_interno(off, bm, archi)` | `Interior_Shell`: la lamiera vista da dentro, scura |
+| `guscio_interno(off, bm, archi, z_min, serve)` | `Interior_Shell`: la lamiera vista da dentro, scura. `z_min` fino alla soglia (se resta più su, dai vetri si vede una striscia in tinta). Il convertitore **non** lo semplifica (a 2,5 cm dalla lamiera la bucherebbe: punte nere agli angoli del parabrezza), quindi con `serve` si salta dove non si vede mai: vano motore, baule sotto la cappelliera (da 2.950 a 1.650 triangoli sulla Fiet 128) |
 | `uv_interni(bm, facce)` | UV di sedili e cruscotto dentro il pannello scuro della texture degli interni. Con `uv_scatola` cadono a caso sull'atlante e dai vetri si vedono rettangoli bianchi e fanalini |
 | `sottoscocca(...)` | `Bottom`: pianale con la texture della serie, assali, coppa, cambio, albero se serve, scarico, serbatoio. Niente sotto l'altezza da terra |
 | `off.ruota(nome, centro, raggio, larga, cerchio)` | ruote dalla raccolta di cerchi della serie |
@@ -84,6 +86,12 @@ paraspruzzi, tergicristalli) prende `fessura` come secondo materiale e `uv_punto
   disegnato di sbieco (paraspruzzi), le viste possono non andare d'accordo sulla larghezza di muso e paraurti:
   comandano davanti e dietro, la vista da sopra dà solo la forma in pianta (il poligono del paraurti si allarga
   alla misura letta da davanti).
+- **Tratto sottile o grigio** (la mezzeria del parabrezza di fianco, il fondo di una gomma col trattino del
+  centro): la soglia lo perde e il contorno si apre. Nella tavola, `"chiudi": [[[x, y], ...]]` ridisegna quei
+  pezzi in nero prima di riempire; le coordinate si leggono su un ritaglio ingrandito con la griglia in pixel.
+- **Il contorno della vista davanti e dietro è la larghezza massima dell'auto** (le porte), non il muso né il
+  paraurti: quelli si leggono dalle linee dentro la vista o dal sopra (sulla Fiet 128 il paraurti letto dal
+  contorno era 0,76, quello vero 0,715).
 - **Una linea che `linee` non riesce a seguire** (salta fra due tratti vicini anche con più punti di guida) si
   scrive a mano come poligono nella ricetta, coi punti letti sulla griglia.
 - **Il disegno può essere di un'altra versione** (anno, allestimento): le differenze piccole (fanali, maniglie)
@@ -127,10 +135,24 @@ Dettagli:
   lo spigolo alto della faccia viene ondulato. Stessi punti per tutti i binari di un cofano;
 - fessura di un cofano che arriva al bordo chiusa con un lato sul bordo: triangolo nero. La linea esce dal bordo;
 - cornice del faro con una linea aperta: resta una tacca (linea chiusa: primo punto = ultimo);
-- vano targa che scende sotto il bordo del baule aperto: fessure scure sotto la targa.
+- vano targa che scende sotto il bordo del baule aperto: fessure scure sotto la targa;
+- correggere a mano la tabella del profilo alto (spigolo del muso, labbro della coda) ma costruire il binario
+  di mezzeria dalla lista non corretta: gli altri binari scendono e il centro no, e sul baule resta una piega
+  a V. Tutti i binari leggono la stessa tabella;
+- profilo di `inclina_faccia` con tre o più punti non in fila: ammaccatura a V sul cofano. Due punti;
+- gomma del paraurti come secondo guscio sopra la lama: agli angoli i due gusci si incrociano e la gomma viene
+  a pezzi. Una lama sola, con la fascia della gomma spinta in fuori di 6 mm e il materiale scuro;
+- `solco_vista` con un cerchio chiuso (tappo della benzina): non taglia. Un anello di `fascia` scura;
+- `incavo_vista` col coltello locale per un incavo piccolo (maniglia): viene tre volte più grande. Un
+  `decalco` scuro e la leva cromata sopra;
+- fessura della porta portata fin sopra la base dei vetri: una T nera sul bordo della spalla. Si ferma sotto;
+- abitacolo senza pavimento: dai vetri si vede la strada (in Blender il fondo in tinta, da dentro).
 
 Controllo:
 - fidarsi della percentuale senza `semi` sotto l'auto in fronte e dietro (86% finto);
 - leggere i colori al contrario: in `confronta` **rosso = solo modello**, blu = solo disegno;
 - scambiare un riflesso di EEVEE sul nero lucido per un difetto (o il contrario): guarda la vista `orto`;
-- inseguire lo scarto con la serie quando è la serie a sbagliare (vedi `banchi-di-prova.md`).
+- inseguire lo scarto con la serie quando è la serie a sbagliare (vedi `banchi-di-prova.md`);
+- guardare solo il `.blend` dell'officina e non l'FBX convertito: la conversione può cambiare il mezzo (pezzi
+  neri trasparenti, guscio semplificato che buca la lamiera, sportello tagliato nel posto sbagliato). Prima di
+  consegnare si guarda l'FBX accanto alla `406`, anche con uno sportello aperto.

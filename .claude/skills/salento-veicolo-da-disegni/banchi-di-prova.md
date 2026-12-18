@@ -74,3 +74,20 @@ Cosa ha insegnato:
   sporgono, anche a cupola), `kit.tubo` a tronco di cono, `kit.uv_interni`, `vetri` con più semi, materiale
   scuro pieno nei render di prova. Sono in
   `attrezzi.md`.
+
+## 4. Fiet 128: la prima consegnata nel gioco (dicembre 2026)
+
+Non è un banco di prova (nella serie non c'è): è il modello `402`, fatto dal disegno getoutlines 4441
+(246 px/m, quattro viste) e dalla scheda. Sul disegno: 96,7 / 97,3 / 95,4 / 98,9. Misure: 3,63 × 1,53 × 1,345 m,
+passo 2,225. Triangoli: 14.200 nella zip, 16.700 nell'FBX del gioco (ruote ridotte, ma tagli degli sportelli e pannello
+interno in più): la `406` ne ha 11.300, la `547` 13.700. Pesa la scocca a sezioni (7.000 contro 3.100-5.500):
+è il primo posto dove alleggerire.
+
+Cosa ha insegnato (tutto in `attrezzi.md`):
+- **il convertitore va guardato**: la prima conversione di un'auto d'officina con listelli e guarnizioni scure
+  aveva i pezzi neri trasparenti (alfa della texture delle fessure), punte nere agli angoli del parabrezza
+  (guscio interno semplificato) e lo sportello tagliato 24 cm dietro la fessura. Corretti nel convertitore
+  (`veicoli_esterni.py`) e nel kit; da qui il passo "guarda l'FBX" nella consegna;
+- muso che pende e coda che rientra con `inclina_faccia`; fanale che gira l'angolo con `luce_avvolta`;
+- tratti sottili del disegno chiusi con `chiudi` nella tavola (parabrezza, fondo delle gomme);
+- stimati, perché il disegno non li dà: interni, sotto, spessore dello specchietto, forma del cerchio.
