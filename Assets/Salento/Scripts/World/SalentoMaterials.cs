@@ -309,7 +309,41 @@ namespace Salento.World
             public string Zona;              // "" ovunque, "lecce", "costa" (vedi OsmTownBuilder.ZonaDi)
         }
 
-        [System.Serializable] class StileJson { public string id; public string zona; public bool storico; public string intonaco; public bool vecchio; public List<Elemento> pt, pt_v; public List<FasciaJson> su; public List<float> tinta; }
+        static Shader s_facciata;
+        static bool s_facciataCercato;
+
+        /// <summary>Crepe, intonaco caduto, vernice sfogliata e macchie sparsi a caso dallo shader Salento/Facciata, diversi
+        /// da casa a casa (vedi OsmTownBuilder.Casa). Quanti, lo dice "rovina" dello stile in facciate.json, da 0 a 1; 'piu'
+        /// ne aggiunge. campate x piani = celle in una texture. Senza lo shader o il foglio il muro resta pulito.</summary>
+        Material Rovinata(Material m, StileJson j, float campate, float piani, float piu, float seme, bool liscio = false)
+        {
+            if (!s_facciataCercato) { s_facciataCercato = true; s_facciata = Resources.Load<Shader>("Salento/Facciata"); }
+            var foglio = LoadTex("muro_difetti");
+            if (s_facciata == null || !s_facciata.isSupported || foglio == null || m.mainTexture == null || m.shader == s_facciata) return m;
+            m.shader = s_facciata;
+            m.SetTexture("_Difetti", foglio);
+            var sotto = LoadTex("intonaco_muratura");
+            if (sotto != null) m.SetTexture("_Sotto", sotto);
+            m.SetVector("_Celle", new Vector4(campate, piani, 0f, 0f));
+            m.SetFloat("_Seme", seme);
+            float q = Mathf.Clamp01(j.rovina + piu);
+            bool sfoglia = j.vecchie != null && j.vecchie.Count == 6 && j.muro != null && j.muro.Count == 3;
+            m.SetVector("_Quanti", j.sasso
+                ? new Vector4(0f, 0f, 0.05f + 0.25f * q, 0.25f + 0.45f * q)
+                : new Vector4(0.02f + 0.60f * q, sfoglia ? 0.65f : 0f, 0.08f + 0.50f * q, 0.20f + 0.45f * q));
+            if (sfoglia)
+            {
+                // sul muro liscio il colore di prima della tinta: lo shader la mette dopo
+                var t = liscio && j.tinta != null && j.tinta.Count == 3 ? j.tinta : null;
+                m.SetColor("_Muro", t == null ? new Color(j.muro[0], j.muro[1], j.muro[2])
+                    : new Color(j.muro[0] / t[0], j.muro[1] / t[1], j.muro[2] / t[2]));
+                m.SetColor("_Vecchia1", new Color(j.vecchie[0], j.vecchie[1], j.vecchie[2]));
+                m.SetColor("_Vecchia2", new Color(j.vecchie[3], j.vecchie[4], j.vecchie[5]));
+            }
+            return m;
+        }
+
+        [System.Serializable] class StileJson { public string id; public string zona; public bool storico; public string intonaco; public bool vecchio; public List<Elemento> pt, pt_v; public List<FasciaJson> su; public List<float> tinta, muro, vecchie; public float rovina; public bool sasso; }
         [System.Serializable] class FasciaJson { public List<Elemento> e; }
         /// <summary>Finestra/porta/balcone disegnati: pezzo del kit (Props/kit_*.json) e posizione nella texture (u, v del fondo del vano).</summary>
         [System.Serializable] public class Elemento { public string k; public float u, v; }
@@ -328,14 +362,15 @@ namespace Salento.World
                     foreach (var j in JsonUtility.FromJson<StiliJson>(ta.text).stili)
                         lista.Add(new BuildingStyle
                         {
-                            Ground = Textured("facciata_pt_" + j.id, "facciata_pt_" + j.id, C(232, 220, 196), 0.10f),
-                            GroundVecchio = j.vecchio ? Textured("facciata_pt_" + j.id + "_v", "facciata_pt_" + j.id + "_v", C(232, 220, 196), 0.10f) : null,
-                            Upper = Textured("facciata_" + j.id, "facciata_" + j.id, C(232, 220, 196), 0.10f),
+                            Ground = Rovinata(Textured("facciata_pt_" + j.id, "facciata_pt_" + j.id, C(232, 220, 196), 0.10f), j, 2f, 1f, 0f, 0.5f),
+                            GroundVecchio = j.vecchio ? Rovinata(Textured("facciata_pt_" + j.id + "_v", "facciata_pt_" + j.id + "_v", C(232, 220, 196), 0.10f), j, 2f, 1f, 0.3f, 0.5f) : null,
+                            Upper = Rovinata(Textured("facciata_" + j.id, "facciata_" + j.id, C(232, 220, 196), 0.10f), j, 2f, 4f, 0f, 0f),
                             // intonaco liscio (lati corti, sopra il piano terra, parapetto) tinto come il muro della facciata
-                            Plain = j.intonaco == "pietra" ? PietraLeccese
+                            // (la pietra ha un materiale a parte: i difetti non devono finire su chiese e monumenti)
+                            Plain = Rovinata(j.intonaco == "pietra" ? Get("pietra_leccese_case", Color.white, 0.08f, LoadTex("pietra_leccese"))
                                 : j.tinta != null && j.tinta.Count == 3 && LoadTex(j.intonaco) != null
                                     ? Get(j.intonaco + "_" + j.id, new Color(j.tinta[0], j.tinta[1], j.tinta[2]), 0.06f, LoadTex(j.intonaco))
-                                    : Textured(j.intonaco, j.intonaco, C(232, 220, 196), 0.06f),
+                                    : Textured(j.intonaco, j.intonaco, C(232, 220, 196), 0.06f), j, 1f, 1f, 0f, 0.25f, true),
                             Storico = j.storico,
                             Zona = j.zona ?? "",
                             Pt = j.pt != null ? j.pt.ToArray() : new Elemento[0],

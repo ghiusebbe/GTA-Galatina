@@ -25,10 +25,13 @@ os.makedirs(OUT, exist_ok=True)
 
 
 def save_png(arr, filename):
-    """arr: float32 (H, W, 3) con y=0 in basso (convenzione UV di OpenGL/Unity/Blender)."""
-    h, w, _ = arr.shape
-    rgba = np.concatenate([np.clip(arr, 0.0, 1.0), np.ones((h, w, 1), dtype=np.float32)], axis=2)
-    im = bpy.data.images.new(filename, w, h, alpha=False)
+    """arr: float32 (H, W, 3 o 4 col canale alfa) con y=0 in basso (convenzione UV di OpenGL/Unity/Blender)."""
+    h, w, canali = arr.shape
+    rgba = np.clip(arr, 0.0, 1.0)
+    if canali == 3:
+        rgba = np.concatenate([rgba, np.ones((h, w, 1), dtype=np.float32)], axis=2)
+    im = bpy.data.images.new(filename, w, h, alpha=canali == 4)
+    im.alpha_mode = "CHANNEL_PACKED"                  # l'alfa è una maschera: non deve toccare i colori
     im.pixels[:] = rgba.ravel()
     im.file_format = "PNG"
     im.filepath_raw = os.path.join(OUT, filename)
@@ -733,36 +736,6 @@ def venature(H, W, rng, base=6):
     return np.clip(1.0 - np.abs(n) * 6.0, 0, 1) ** 3
 
 
-def bolle(img, rng, H, W, xx, yy, piatto, zone, quante, grandi):
-    """Intonaco che si gonfia per l'umidità e si sfoglia: in ogni zona un gruppo di bolle storte che si fondono.
-    Dove è già caduto resta una scaglia frastagliata sul tufo; attorno l'intonaco ancora gonfio (luce sopra,
-    ombra sotto) e qualche bolla intatta."""
-    buchi = np.zeros((H, W), dtype=bool)
-    gonfio = np.zeros((H, W), dtype=np.float32)
-    frast = frattale(H, W, rng, 10, 5, 0.65)
-    for _ in range(quante):
-        zx, zy = zone[int(rng.integers(len(zone)))]
-        gx = rng.uniform(0, W) if zx is None else zx + rng.normal(0, 25)
-        gy = rng.uniform(H * 0.1, H * 0.9) if zy is None else zy - abs(rng.normal(0, 18))
-        for _ in range(int(rng.integers(2, 6))):
-            cx, cy = gx + rng.normal(0, 10), gy + rng.normal(0, 6)
-            rx = rng.uniform(4, 12) * (1.7 if rng.random() < grandi else 1.0)
-            ry = rx * rng.uniform(0.35, 0.8)                  # le scaglie si allungano in orizzontale
-            sl = (slice(max(0, int(cy - 2.5 * ry)), min(H, int(cy + 2.5 * ry) + 1)), slice(max(0, int(cx - 2.5 * rx)), min(W, int(cx + 2.5 * rx) + 1)))
-            if sl[0].start >= sl[0].stop or sl[1].start >= sl[1].stop:
-                continue
-            d = np.sqrt(((xx[sl] - cx) / rx) ** 2 + ((yy[sl] - cy) / ry) ** 2) + 0.7 * frast[sl]
-            gonfio[sl] = np.maximum(gonfio[sl], np.clip(1.6 - d, 0, 1))
-            if rng.random() < 0.35 + 0.35 * grandi:
-                buchi[sl] |= (d < 0.75) & piatto[sl]
-    # rilievo dell'intonaco gonfio: gradiente verticale del gonfiore (y cresce verso l'alto)
-    gy_, _ = np.gradient(gonfio)
-    k = (piatto & ~buchi)
-    img[k] *= (1.0 + np.clip(gy_[k] * 0.9, -0.12, 0.12))[:, None]
-    img[k] *= (1.0 - 0.04 * gonfio[k])[:, None]
-    return buchi
-
-
 def muratura(H, W, rng, alto=17, lungo=34):
     """Muro in conci di tufo (50x25 cm) a corsi sfalsati con la malta: quello che c'è sotto l'intonaco.
     Ripetibile in orizzontale (W multiplo di 'lungo')."""
@@ -842,27 +815,6 @@ def pietrame(H, W, rng, n=None):
     return np.clip(img, 0, 1)
 
 
-_MURO = {}
-
-
-def scrosta(img, buco, rng):
-    """Intonaco caduto dentro la maschera 'buco': conci di tufo veri, l'orlo dell'intonaco che fa ombra in alto
-    (luce dall'alto: lo spessore dell'intonaco scurisce la parte alta del buco) e un bordo sbriciolato più chiaro."""
-    H, W, _ = img.shape
-    if (H, W) not in _MURO:
-        _MURO[(H, W)] = muratura(H, W, np.random.default_rng(H * 7 + W))
-    muro = _MURO[(H, W)]
-    img[buco] = muro[buco] * 0.92
-    su = np.zeros_like(buco)
-    su[:-3] = buco[:-3] & ~buco[3:]                 # buco qui ma intonaco 3 px sopra: ombra dell'orlo
-    img[su] *= 0.62
-    giu = np.zeros_like(buco)
-    giu[2:] = ~buco[2:] & buco[:-2]                 # intonaco subito sotto il buco: orlo rotto in luce
-    img[giu] = np.minimum(img[giu] * 1.12, 1)
-    lati = buco ^ (np.roll(buco, 2, 1) & np.roll(buco, -2, 1))
-    img[lati & buco] *= 0.8
-
-
 def muffa(img, rng, dove, forza):
     """Muffa e alghe: verde scuro / nero a chiazze dove la maschera 'dove' (0..1) lo permette."""
     H, W, _ = img.shape
@@ -875,40 +827,17 @@ def muffa(img, rng, dove, forza):
     img[:] = img * (1 - k[..., None]) + img * misto * k[..., None]
 
 
-def crepe(img, rng, punti, piatto):
-    """Crepe sottili che partono dagli angoli di finestre e porte e scendono storte (solo sull'intonaco)."""
-    H, W, _ = img.shape
-    for x, y in punti:
-        for _ in range(int(rng.integers(1, 3))):
-            px, py = float(x), float(y)
-            dx = rng.choice((-1.0, 1.0)) * rng.uniform(0.2, 0.8)
-            for _ in range(int(rng.integers(20, 70))):
-                xi, yi = int(px) % W, int(py)
-                if not (0 < yi < H - 1):
-                    break
-                if piatto[yi, xi]:
-                    img[yi, xi] *= 0.55
-                    img[yi + 1, xi] = np.minimum(img[yi + 1, xi] * 1.08, 1)
-                px += dx + rng.uniform(-0.7, 0.7)
-                py -= rng.uniform(0.6, 1.2)
-                if rng.random() < 0.06:
-                    dx = -dx
-
-
 def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None, vecchio=False, grado=None, cima=False):
     """Sporco vero: macchie d'umido, colature sotto davanzali/balconi/marcapiano, umidità di risalita al piano terra
-    (con il bordo di salnitro), intonaco scrostato sul tufo nelle case vecchie. y=0 in basso; ripetibile in orizzontale."""
+    (con il bordo di salnitro). Qui sta solo lo sporco legato al disegno: crepe, intonaco caduto, vernice sfogliata e macchie
+    sparse le mette il gioco a caso, diverse da casa a casa (shader Salento/Facciata). y=0 in basso; ripetibile in orizzontale."""
     H, W, _ = img.shape
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    # grado di degrado: 0 casa tenuta, 1 vecchia (umidità alta, tufo alla base), 2 rudere, "strati" = tinte vecchie
+    # grado di degrado: 0 casa tenuta, 1 vecchia (umidità alta, tufo alla base), 2 rudere
     if grado is None:
         grado = 1 if vecchio else 0
-    strati = grado == "strati"
-    if strati:
-        grado = 1
     vecchio = vecchio or grado >= 1
     piatto0 = np.abs(img - np.median(img.reshape(-1, 3), axis=0)).sum(axis=-1) < 0.25   # intonaco, non infissi
-    punti_crepe = [(x0, y) for x0, x1, y in COLATURE] + [(x1, y) for x0, x1, y in COLATURE]
     # macchie larghe e grana di sporco
     m = frattale(H, W, rng, 3, 7, 0.6)
     img *= (1.0 - 0.07 * np.clip(m + 0.3, 0, 1.4))[..., None]
@@ -952,38 +881,6 @@ def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None, vecchio=Fa
                 sbr = (seamless_noise(H, W, max(2, H // 12), 40, rng) + (40 - yy) / 40.0) > 0.55
                 sbr &= muro & (yy < 48)
                 img[sbr] = tufo[sbr] * 0.85
-    piatto = piatto0 & (np.abs(img - np.median(img.reshape(-1, 3), axis=0)).sum(axis=-1) < 0.3)
-    if strati and storico:
-        # tinte vecchie: dove la pittura nuova si è sfogliata si vede quella di prima (ocra, rosa, calce)
-        # due sole tinte per casa, le più diverse dal muro di adesso
-        muro_ora = np.median(img.reshape(-1, 3), axis=0)
-        vecchie = sorted(("calce", "ocra", "pesca", "grigio"), key=lambda c: -np.abs(COLORI[c] - muro_ora).sum())[:2]
-        sfoglia = frattale(H, W, copy.deepcopy(rng), 10, 5, 0.65)
-        gia = np.zeros((H, W), dtype=bool)
-        for _ in range(int(rng.integers(4, 8))):
-            k = int(rng.integers(len(COLORI)))
-            vecchia = np.array(COLORI[vecchie[k % 2]], dtype=np.float32)
-            cx, cy = rng.uniform(0, W), rng.uniform(H * 0.05, H * 0.95)
-            rx, ry = rng.uniform(20, 70), rng.uniform(10, 35)
-            r = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 + 0.5 * seamless_noise(H, W, max(2, H // 12), 40, rng) + 0.9 * sfoglia
-            m = (r < 1.0) & piatto & ~gia
-            if not m.any():
-                continue
-            img[m] = img[m] / np.maximum(img[m].mean(axis=0), 1e-3) * vecchia * 0.97
-            orlo = (r >= 1.0) & (r < 1.12) & piatto & ~gia
-            gia |= m | orlo
-            img[orlo] = np.minimum(img[orlo] * 1.1, 1)          # bordo della pellicola sollevata
-    if storico:
-        # intonaco caduto a bolle: dove c'è umidità (base, sotto davanzali e marcapiano) e qualche punto a caso
-        zone = [(None, None)] + [((x0 + x1) / 2, y) for x0, x1, y in sporgenze]
-        if terra:
-            zone += [(None, 70.0)] * 3
-        quante = int(rng.integers(*{0: (2, 4), 1: (5, 9), 2: (10, 16)}[grado]))
-        buchi = bolle(img, rng, H, W, xx, yy, piatto, zone, quante, (0.05, 0.15, 0.35)[grado])
-        scrosta(img, buchi & piatto, rng)
-    if storico or grado >= 1:
-        # crepe dagli spigoli di davanzali e balconi
-        crepe(img, rng, [p for p in punti_crepe if rng.random() < (0.25, 0.5, 0.8)[grado]], piatto)
     # muffa: alla base sopra l'umidità, sotto le sporgenze dove cola l'acqua, e sotto il cornicione all'ultimo piano
     dove = np.zeros((H, W), dtype=np.float32)
     if terra:
@@ -1079,7 +976,15 @@ def draw_modern_window(img, cx, y0, y1, hw, frame, tap, frac):
 FASCE = []
 
 
-GRADO = {"tufo": 1, "rudere": 2, "strati": "strati", "muratura": 1}
+GRADO = {"tufo": 1, "rudere": 2, "strati": 1, "muratura": 1}
+# quanti difetti a caso, da 0 (casa appena rifatta) a 1 (rudere): vedi SalentoMaterials.Rovinata
+ROVINA = {"": 0.15, "tufo": 0.5, "rudere": 1.0, "strati": 0.45, "muratura": 0.35}
+
+
+def parete(img, fondo, sasso=False):
+    """Canale alfa della facciata: dice allo shader dove può mettere i difetti: 1 intonaco, 0,5 pietra a vista (crepe e
+    macchie sì, intonaco caduto no), 0 finestre, porte e cornici. Va chiamata prima di sporcare il muro."""
+    return (np.abs(img - fondo).max(axis=-1) < 0.004).astype(np.float32) * (0.5 if sasso else 1.0)
 
 
 def facciata_storica(st, seed):
@@ -1087,6 +992,7 @@ def facciata_storica(st, seed):
     tipo, colore = st["tipo"], st["colore"]
     rng = np.random.default_rng(seed)
     img = tinta(colore, rng)(1024, 512, rng)
+    fondo, muro = img.copy(), np.zeros((1024, 512), dtype=np.float32)
     sh = PERSIANE[st["pers"]]
     palazzo = tipo == "palazzo"
     corn = st.get("corn") or ("intonaco" if tipo == "schiera" else "pietra")
@@ -1136,16 +1042,19 @@ def facciata_storica(st, seed):
                     fill_rect(sub, bx - w_, 244 - 8 * (k + 1), bx + w_, 244 - 8 * k, STONE_HI if k == 0 else STONE)
                 mult_rect(sub, bx - 6, 212, bx + 6, 220, 0.72)
             mult_rect(sub, 0, 242, 512, 244, 0.7)
+        fetta = slice(fascia * 256, (fascia + 1) * 256)
+        muro[fetta] = parete(sub, fondo[fetta], sasso)
         invecchia(sub, rng, storico=not sasso, marcapiano_y=256 - 16 if palazzo else None,
                   grado=GRADO.get(st["degrado"], 0), cima=fascia == 3)
         FASCE.append(prendi_elementi())
-    return img
+    return np.dstack([img, muro])
 
 
 def facciata_recente(stile, seed):
     colore, tap, telaio = stile
     rng = np.random.default_rng(seed)
     img = tinta(colore, rng)(1024, 512, rng)
+    fondo, muro = img.copy(), np.zeros((1024, 512), dtype=np.float32)
     for meta in range(4):
         sub = img[meta * 256:(meta + 1) * 256]
         fill_rect(sub, 0, 256 - 10, 512, 256, (0.74, 0.73, 0.70))       # cordolo del solaio
@@ -1157,9 +1066,10 @@ def facciata_recente(stile, seed):
                 draw_railing(sub, cx, 10, 40)
             else:
                 draw_modern_window(sub, cx, 80, 200, 44, telaio, tap, frac)
+        muro[meta * 256:(meta + 1) * 256] = parete(sub, fondo[meta * 256:(meta + 1) * 256])
         invecchia(sub, rng, storico=False, marcapiano_y=256 - 14)
         FASCE.append(prendi_elementi())
-    return img
+    return np.dstack([img, muro])
 
 
 def bugnato(img, y1, colore="pietra"):
@@ -1184,6 +1094,9 @@ def piano_terra_storico(st, seed, vecchio=False):
     palazzo = tipo == "palazzo"
     if palazzo:
         bugnato(img, 256 - 18, colore)
+    fondo = img.copy()
+    if palazzo:
+        pass                                        # il bugnato non ha zoccolo
     elif st["degrado"] in ("tufo", "rudere") or vecchio:
         zoc = load_base("tufo", 64, 512, scale=2)
         img[0:64, :] = zoc if zoc is not None else tufo_wall(64, 512, rng)
@@ -1216,15 +1129,17 @@ def piano_terra_storico(st, seed, vecchio=False):
         draw_door(img, 128, 0, 206, 50, wood)
         draw_door(img, 384, 0, 206, 50, wood * 0.9)
     g = GRADO.get(st["degrado"], 0)
+    muro = parete(img, fondo, palazzo or colore in PIETRE or colore in ("muratura", "pietrame"))
     invecchia(img, rng, terra=not palazzo or vecchio, storico=colore not in PIETRE and colore not in ("muratura", "pietrame") and not palazzo,
               marcapiano_y=256 - 18, grado=2 if (vecchio and g == 1) else (1 if vecchio and g == 0 else g))
-    return img
+    return np.dstack([img, muro])
 
 
 def piano_terra_recente(stile, seed, vecchio=False):
     colore, tap, telaio = stile
     rng = np.random.default_rng(seed)
     img = tinta(colore, rng)(256, 512, rng)
+    fondo = img.copy()
     fill_rect(img, 0, 0, 512, 46, (0.66, 0.65, 0.62))                # zoccolo in pietra di Trani / cemento
     for gx in range(0, 512, 64):
         fill_rect(img, gx, 0, gx + 2, 46, (0.55, 0.54, 0.52))
@@ -1240,15 +1155,16 @@ def piano_terra_recente(stile, seed, vecchio=False):
     for gx in range(384 - 40, 384 + 44, 11):
         fill_rect(img, gx, 90, gx + 2, 200, IRON)
     registra(t="grata", cx=384, y0=90, h=110, hw=44)
+    muro = parete(img, fondo)
     invecchia(img, rng, terra=True, storico=False, marcapiano_y=256 - 10, vecchio=vecchio)
-    return img
+    return np.dstack([img, muro])
 
 
 def varianti():
     import json
     stili = []
 
-    def stile(sid, storico, intonaco, su_fn, pt_fn, pt_v_fn, zona=""):
+    def stile(sid, storico, intonaco, su_fn, pt_fn, pt_v_fn, zona="", degrado=None):
         FASCE.clear()
         ELEMENTI.clear()
         save_png(su_fn(), f"facciata_{sid}.png")
@@ -1258,12 +1174,20 @@ def varianti():
         save_png(pt_v_fn(), f"facciata_pt_{sid}_v.png")
         pt_v = prendi_elementi()
         stili.append({"id": sid, "storico": storico, "intonaco": intonaco, "vecchio": True, "zona": zona,
-                      "su": [{"e": f} for f in su], "pt": pt, "pt_v": pt_v})
+                      "su": [{"e": f} for f in su], "pt": pt, "pt_v": pt_v,
+                      # difetti a caso dello shader Salento/Facciata
+                      "rovina": 0.05 if degrado is None else ROVINA[degrado],
+                      "sasso": intonaco in PIETRE or intonaco in ("intonaco_muratura", "intonaco_pietrame")})
+        if degrado == "strati":
+            # vernice che si sfoglia: sotto si vedono due sole tinte, le più diverse dal muro di adesso
+            ora = np.array(COLORI[intonaco[9:]])
+            sotto = sorted(("calce", "ocra", "pesca", "grigio"), key=lambda c: -np.abs(COLORI[c] - ora).sum())[:2]
+            stili[-1]["vecchie"] = [round(x * 0.97, 3) for c in sotto for x in COLORI[c]]
 
     for k, (sid, st) in enumerate(STILI_STORICI.items()):
         stile(sid, True, st["colore"] if st["colore"] in PIETRE else "intonaco_" + st["colore"],
               lambda: facciata_storica(st, 300 + k), lambda: piano_terra_storico(st, 400 + k),
-              lambda: piano_terra_storico(st, 700 + k, vecchio=True), st["zona"])
+              lambda: piano_terra_storico(st, 700 + k, vecchio=True), st["zona"], st["degrado"])
     for k, (sid, st) in enumerate(STILI_RECENTI.items()):
         stile(sid, False, "intonaco_" + st[0],
               lambda: facciata_recente(st, 500 + k), lambda: piano_terra_recente(st, 600 + k),

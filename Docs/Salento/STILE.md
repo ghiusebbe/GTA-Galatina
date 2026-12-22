@@ -24,7 +24,8 @@ Deciso dall'utente a dicembre 2026. Vale per modelli, texture, mondo ed effetti.
 
 ### Formato delle texture di tipo (case comuni)
 - **Piano terra** `facciata_pt_<id>`: 2 campate (circa 7,6 m) per un piano, proporzione 2:1. Al centro di ogni campata, cioè a u = 0,25 e 0,75, c'è il portone, la serranda o la finestra, perché lì il gioco mette i portoni 3D.
-- **Piani sopra** `facciata_<id>`: 2 campate per 2 piani (il piano nobile sotto, un piano normale sopra), proporzione 1:1.
+- **Piani sopra** `facciata_<id>`: 2 campate per 4 piani (dal basso: piano nobile, due piani normali, ultimo piano), proporzione 1:2.
+- **Difetti**: crepe, intonaco caduto, vernice sfogliata e macchie non si disegnano nella facciata, perché si ripeterebbero su tutte le case. Li sparge a caso lo shader `Salento/Facciata` dal foglio `muro_difetti`. Il canale alfa della facciata dice dove può: 1 intonaco, 0,5 pietra a vista, 0 finestre, porte e cornici. Quanti, lo dice `rovina` (0-1) di ogni stile in `facciate.json`.
 - Le immagini devono essere **frontali**, senza cielo, strada o auto. Il bordo sinistro deve continuare nel destro, quindi niente spigoli o pluviali sui lati. La luce va diffusa, senza ombre forti.
 
 ## Asset esterni

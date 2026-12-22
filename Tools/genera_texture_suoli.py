@@ -226,6 +226,112 @@ def difetti(seme):
     return np.repeat((foglio * .8)[..., None], 3, axis=2)
 
 
+def difetti_muro(seme):
+    """Foglio di 8 x 8 difetti delle facciate, contando dall'alto a sinistra: 0-15 intonaco caduto, 16-31 vernice
+    sfogliata, 32-47 crepe, 48-63 macchie d'umido. Rosso = quanto si vede il muro sotto, blu = quanto si vede la vernice
+    vecchia, verde = quanto scurire o schiarire (0,8 = lascia com'è). Li sparge lo shader Salento/Facciata, che conta
+    sulle stesse righe."""
+    rng = np.random.default_rng(seme)
+    L = N // 2                            # una casella: 256 punti, ridotta a 128
+    yy, xx = np.mgrid[0:L, 0:L] / L - .5
+    foglio = np.zeros((8 * L, 8 * L, 3))
+    bordo = np.clip((.49 - np.maximum(np.abs(xx), np.abs(yy))) / .10, 0, 1)      # niente tocca il bordo
+
+    def giu(a, n):
+        """Spostata di n punti verso il basso, senza rientrare dall'alto."""
+        b = np.roll(a, n, 0)
+        b[:n] = a[0]
+        return b
+
+    def macchia(pezzi, raggio, lungo, frastaglio):
+        """Più chiazze che si fondono, col bordo rotto: positiva dentro."""
+        d = np.full((L, L), -1.0)
+        for _ in range(pezzi):
+            r0 = raggio * rng.uniform(.55, 1)
+            x, y = rng.uniform(-.40 + r0, .40 - r0), rng.uniform(-.34 + r0 / lungo, .34 - r0 / lungo)
+            d = np.maximum(d, r0 - np.hypot(xx - x, (yy - y) * lungo))
+        a, b = rumore(1.35, int(rng.integers(1e6)))[:L, :L], rumore(.85, int(rng.integers(1e6)))[:L, :L]
+        return d + frastaglio * (.75 * a + .30 * b) - .25 * (1 - bordo)
+
+    def crepa(d, q, an, passi, spesso, curva, figli):
+        verso = an
+        for i in range(passi):
+            an = verso + (an - verso) * .75 + rng.normal(0, curva)
+            q2 = q + L * .019 * np.array((np.cos(an), np.sin(an)))
+            d.line([tuple(q), tuple(q2)], fill=255, width=spesso if i < passi * .55 else max(1, spesso - 1))
+            q = q2
+            if spesso > 1 and rng.random() < figli:
+                crepa(d, q, an + rng.choice((-1, 1)) * rng.uniform(.5, 1.1), int(rng.integers(5, 14)), spesso - 1, curva, 0)
+
+    for t in range(64):
+        rosso, blu, k = np.zeros((L, L)), np.zeros((L, L)), np.ones((L, L))
+        if t < 16:                        # intonaco caduto: a chiazze, con briciole attorno e l'orlo gonfio
+            grande = t % 4
+            d = macchia((1, 2, 4, 6)[grande], (.13, .20, .17, .13)[grande], rng.uniform(1.1, 1.9), .045)
+            rosso = np.clip(d / .010 + .5, 0, 1)
+            gonfio = np.exp(-(np.minimum(d, 0) / .07) ** 2)
+            for passo in (1, 2, 3, 4):
+                gonfio = (gonfio + np.roll(gonfio, passo, 0) + np.roll(gonfio, -passo, 0) + np.roll(gonfio, passo, 1) + np.roll(gonfio, -passo, 1)) / 5
+            k += np.clip((gonfio - giu(gonfio, 6)) * .8, -.10, .08) * (1 - rosso)
+            k *= 1 - .45 * rosso * (1 - giu(rosso, 6))                                 # ombra dell'orlo in alto
+            k *= 1 - .20 * rosso * (1 - np.roll(rosso, 4, 1) * np.roll(rosso, -4, 1))
+            k *= 1 + .14 * (1 - rosso) * giu(rosso, 4)                                # orlo rotto in luce sotto
+            k *= 1 - .08 * rosso
+        elif t < 32:                      # vernice sfogliata: scaglie larghe, col bordo sollevato
+            grande = t % 4
+            d = macchia((2, 3, 5, 7)[grande], (.24, .20, .16, .12)[grande], rng.uniform(1.0, 1.7), .060)
+            blu = np.clip(d / .012 + .5, 0, 1)
+            k *= 1 + .09 * np.exp(-((d + .010) / .008) ** 2) - .10 * np.exp(-((d - .008) / .006) ** 2)
+            k *= 1 + .035 * blu * rumore(1.0, seme + 700 + t)[:L, :L].clip(-2, 2)
+        elif t < 48:                      # crepe
+            im = Image.new("L", (L, L), 0)
+            d = ImageDraw.Draw(im)
+            c = t - 32
+            giuso = 1.57
+            if c < 7:                     # scende storta, a volte col ramo
+                crepa(d, np.array((rng.uniform(.3, .7), .06)) * L, giuso + rng.uniform(-.45, .45), int(rng.integers(26, 44)), 3, .42, .07)
+            elif c < 10:                  # a gradini, seguendo i conci sotto
+                x, y = rng.uniform(.12, .25), rng.uniform(.10, .2)
+                while y < rng.uniform(.6, .9) and x < .88:
+                    a = (x + rng.uniform(.02, .13), y + rng.uniform(-.022, .022))
+                    b = (a[0] + rng.uniform(-.03, .03), a[1] + rng.uniform(.05, .12))
+                    d.line([(x * L, y * L), (a[0] * L, a[1] * L), (b[0] * L, b[1] * L)], fill=255, width=2)
+                    x, y = b
+                if c % 2:
+                    im = im.transpose(Image.FLIP_LEFT_RIGHT)
+            elif c < 12:                  # orizzontale, lungo il solaio
+                crepa(d, np.array((.06, rng.uniform(.4, .6))) * L, rng.uniform(-.12, .12), 44, 2, .30, .05)
+            elif c < 14:                  # due vicine
+                for x in (.35, .58):
+                    crepa(d, np.array((x + rng.uniform(-.05, .05), rng.uniform(.08, .25))) * L, giuso + rng.uniform(-.3, .3), int(rng.integers(18, 32)), 2, .40, .10)
+            else:                         # ragnatela da un punto
+                for i in range(6):
+                    crepa(d, np.array((.5, .5)) * L, 6.28 * i / 6 + rng.uniform(-.4, .4), int(rng.integers(8, 19)), 2, .32, .15)
+            fessura = np.asarray(im) / 255.0
+            k = (1 - .50 * fessura) * (1 + .10 * giu(fessura, 2) * (1 - fessura))
+        else:                             # macchie d'umido
+            c = t - 48
+            nuvola = rumore(1.5, seme + 900 + t)[:L, :L]
+            fine = rumore(.9, seme + 980 + t)[:L, :L]
+            if c < 7:                     # colate: partono insieme in alto e scendono ognuna quanto vuole
+                largo = rng.uniform(.18, .36)
+                x = np.arange(L) / L - .5
+                lung = np.convolve(rng.normal(0, 1, L + 16), np.ones(17) / 4.1, "valid")
+                lung = .45 + .16 * lung + .10 * np.convolve(rng.normal(0, 1, L + 4), np.ones(5) / 2.2, "valid")
+                forza = np.clip(1 - (np.abs(x) / largo) ** 2, 0, 1) * np.clip(.6 + .3 * lung, .2, 1)
+                y = yy + .45
+                k = 1 - .26 * forza * np.clip(1 - y / np.clip(lung, .1, .9), 0, 1) ** .8 * np.clip(y / .16, 0, 1) * (1 + .12 * fine)
+            else:                         # chiazza di umidità, più scura sul bordo dove si è asciugata
+                d = macchia(int(rng.integers(2, 5)), rng.uniform(.20, .28), rng.uniform(.8, 1.4), .07)
+                dentro = np.clip(d / .05 + .3, 0, 1)
+                k = 1 - dentro * (.10 + .03 * nuvola) - .10 * np.exp(-((d - .012) / .018) ** 2) * np.clip(.7 + .5 * nuvola, 0, 1)
+                if c % 3 == 0:            # con le alghe
+                    k -= .12 * dentro * np.clip(fine * .6 + .1, 0, 1)
+        r, c = divmod(t, 8)
+        foglio[r * L:(r + 1) * L, c * L:(c + 1) * L] = np.stack([rosso * (bordo > 0), .8 * (1 + (k - 1) * bordo), blu * (bordo > 0)], -1)
+    return foglio
+
+
 def prato(verde, secco, quota, seme):
     a = np.asarray(Image.open(os.path.join(PH, "coast_sand_rocks_02.jpg")).convert("RGB").resize((N, N), Image.BOX)) / 255.0
     g = a @ np.array((.3, .59, .11))
@@ -410,6 +516,7 @@ TUTTE = {
     "asfalto_nuovo": (lambda: asfalto(C(74, 74, 75), .11, 31), 1.5),
     "asfalto_rattoppato": (lambda: asfalto(C(106, 104, 100), .14, 51), 1.5),
     "asfalto_difetti": (lambda: difetti(71), 0),
+    "muro_difetti": (lambda: difetti_muro(201), 0),
     "muretto": (lambda: muretto(CALCARE, .25, 0, 3), 3.0),
     "muretto_dorato": (lambda: muretto(DORATO, .15, 0, 23), 3.0),
     "muretto_vecchio": (lambda: muretto(VECCHIO, .65, 1.0, 43), 3.0),

@@ -595,6 +595,19 @@ namespace Salento.World
             }
         }
 
+        /// <summary>Numero di una casa (o di un muro) dal suo punto di partenza, da sommare alla u della texture: multipli di
+        /// 8, così il disegno non si sposta. Lo shader Salento/Facciata ci sceglie crepe e macchie, sempre le stesse per la
+        /// stessa casa.</summary>
+        static float Casa(Vector3 p)
+        {
+            unchecked
+            {
+                uint h = (uint)(Mathf.RoundToInt(p.x * 4f) * 73856093 ^ Mathf.RoundToInt(p.z * 4f) * 19349663);
+                h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
+                return 8f * (1 + (int)(h % 61u));
+            }
+        }
+
         static void BuildSalentoBuilding(SalentoWorld world, MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats,
             Material[] tendeMats, List<Vector3> footprint, Vector3 centroid, float height, bool historic,
             SalentoMaterials.BuildingStyle[] stili, System.Random rng, string zona, List<Vector2> porte)
@@ -663,12 +676,13 @@ namespace Salento.World
                     // piano terra con portone e finestra (u: 512 px = 1 u = 2 campate); case vecchie: umidità alta.
                     // Lo stesso uOff per tutti i piani: finestre e balconi restano in asse con portoni e vetrine
                     float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
+                    float casa = Casa(ca), uCasa = casa + uOff;
                     // lato a valle: il palazzo è posato sul punto più alto e qui sotto c'è il basamento. Un portone o una
                     // serranda resterebbero per aria: al piano terra vanno le finestre di un piano normale
                     bool aValle = g > 0 && MeshBatcher.Ancorato && quotaCasa - Rilievo.Quota((ca + cb) * 0.5f) > 1.2f;
                     if (aValle)
                         buildings.Get(corrente.Upper).QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb,
-                            uOff, uOff + g * 0.5f, 0.25f, 0.5f);
+                            uCasa, uCasa + g * 0.5f, 0.25f, 0.5f);
                     else if (g > 0)
                     {
                         var pt = corrente.GroundVecchio != null && rng.NextDouble() < (historic ? 0.45 : 0.15)
@@ -677,10 +691,10 @@ namespace Salento.World
                         // nei piani unici più alti sopra resta intonaco liscio
                         float yTex = Mathf.Min(groundH, 4.5f);
                         buildings.Get(pt).QuadUV(ca, ca + Vector3.up * yTex, cb + Vector3.up * yTex, cb,
-                            uOff, uOff + g * 0.5f, 0f, 1f);
+                            uCasa, uCasa + g * 0.5f, 0f, 1f);
                         if (yTex < groundH - 0.05f)
                             cPlain.QuadUV(ca + Vector3.up * yTex, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb + Vector3.up * yTex,
-                                0f, clen * 0.25f, yTex * 0.25f, groundH * 0.25f);
+                                casa, casa + clen * 0.25f, yTex * 0.25f, groundH * 0.25f);
                         // pezzi 3D del kit sopra portoni, finestre e serrande disegnati
                         var elsPt = pt == corrente.GroundVecchio ? corrente.PtVecchio : corrente.Pt;
                         PosaKit(lib, elsPt, ca, cb, kitOut, kitYaw, uOff, g * 0.5f, 0f, yTex);
@@ -755,7 +769,7 @@ namespace Salento.World
                         }
                     }
                     else
-                        cPlain.QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb, 0f, clen * 0.25f, 0f, groundH * 0.25f);
+                        cPlain.QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb, casa, casa + clen * 0.25f, 0f, groundH * 0.25f);
 
                     // piani superiori: fascia 0 piano nobile, 1-2 piani normali alternati, 3 ultimo piano (finestre basse)
                     if (upperH > 0.2f)
@@ -768,19 +782,19 @@ namespace Salento.World
                             {
                                 Vector3 y0 = Vector3.up * (groundH + f * floorUp), y1 = Vector3.up * (groundH + (f + 1) * floorUp);
                                 int fascia = f == 0 ? 0 : (f == upperFloors - 1 && upperFloors >= 3) ? 3 : 1 + (f + alterna) % 2;
-                                float v0 = fascia * 0.25f;
+                                float v0 = fascia * 0.25f + f + 1;   // il numero del piano: due piani con lo stesso disegno, crepe diverse
                                 float uFine = uOff + g * 0.5f;
                                 int loggia = f == 0 && historic ? Loggia(world, lib, ca, cb, g) : 0;
                                 if (loggia == 0)
-                                    mbUp.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, uOff, uFine, v0, v0 + 0.25f);
+                                    mbUp.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, uCasa, casa + uFine, v0, v0 + 0.25f);
                                 // loggia: le due campate centrali (1 u di texture) restano senza muro, c'è il modello
                                 float lu0 = uOff + (g - 2) / 2 * 0.5f, lu1 = lu0 + 1f;
                                 if (loggia > 0)
                                 {
                                     Vector3 P(float u) => ca + (cb - ca) * ((u - uOff) / (g * 0.5f));
                                     Vector3 la = P(lu0), lb = P(lu1);
-                                    if (lu0 > uOff) mbUp.QuadUV(ca + y0, ca + y1, la + y1, la + y0, uOff, lu0, v0, v0 + 0.25f);
-                                    if (lu1 < uFine) mbUp.QuadUV(lb + y0, lb + y1, cb + y1, cb + y0, lu1, uFine, v0, v0 + 0.25f);
+                                    if (lu0 > uOff) mbUp.QuadUV(ca + y0, ca + y1, la + y1, la + y0, uCasa, casa + lu0, v0, v0 + 0.25f);
+                                    if (lu1 < uFine) mbUp.QuadUV(lb + y0, lb + y1, cb + y1, cb + y0, casa + lu1, casa + uFine, v0, v0 + 0.25f);
                                     var scalaL = new Vector3((lb - la).magnitude / 7.6f, floorUp / 4.3f, 1f);
                                     Vector3 pl = (la + lb) * 0.5f + y0;
                                     // l'intonaco della loggia (arcata, pareti, soffitto) è quello della casa: stessa texture e tinta
@@ -797,7 +811,7 @@ namespace Salento.World
                         else
                         {
                             Vector3 y0 = Vector3.up * groundH, y1 = Vector3.up * height;
-                            cPlain.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, 0f, clen * 0.25f, 0f, upperH * 0.25f);
+                            cPlain.QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, casa, casa + clen * 0.25f, 4f, 4f + upperH * 0.25f);
                         }
                     }
                     // parapetto del terrazzo ("pàramu") sopra questa casa, col suo intonaco: un muretto vero (si vede anche
@@ -828,10 +842,11 @@ namespace Salento.World
                             {
                                 Vector3 y0 = Vector3.up * height, y1 = Vector3.up * (height + rialzo);
                                 Vector3 fa = ca + fondo, fb = cb + fondo;
-                                buildings.Get(corrente.Upper).QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, uOff, uOff + g * 0.5f, 0.25f, 0.5f);
-                                cPlain.QuadUV(cb + y0, cb + y1, fb + y1, fb + y0, 0f, prof * 0.25f, 0f, rialzo * 0.25f);
-                                cPlain.QuadUV(fb + y0, fb + y1, fa + y1, fa + y0, 0f, clen * 0.25f, 0f, rialzo * 0.25f);
-                                cPlain.QuadUV(fa + y0, fa + y1, ca + y1, ca + y0, 0f, prof * 0.25f, 0f, rialzo * 0.25f);
+                                buildings.Get(corrente.Upper).QuadUV(ca + y0, ca + y1, cb + y1, cb + y0, uCasa, uCasa + g * 0.5f, 12.25f, 12.5f);
+                                float lato1 = Casa(cb), dietro = Casa(fb), lato2 = Casa(fa);
+                                cPlain.QuadUV(cb + y0, cb + y1, fb + y1, fb + y0, lato1, lato1 + prof * 0.25f, 0f, rialzo * 0.25f);
+                                cPlain.QuadUV(fb + y0, fb + y1, fa + y1, fa + y0, dietro, dietro + clen * 0.25f, 0f, rialzo * 0.25f);
+                                cPlain.QuadUV(fa + y0, fa + y1, ca + y1, ca + y0, lato2, lato2 + prof * 0.25f, 0f, rialzo * 0.25f);
                                 props.Get(corrente.Plain).AddBox((ca + cb) * 0.5f - kitOut * 0.1f + y1, new Vector3(clen, parH, 0.2f), kitYaw);
                                 QuadSu(buildings.Get(terrazzo), ca + y1, cb + y1, fb + y1, fa + y1);   // ci si cammina sopra
                             }

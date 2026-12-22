@@ -81,7 +81,7 @@ def _verifica():
 def main():
     _verifica()
     for f in sorted(os.listdir(TEX)):
-        if not f.endswith(".png") or f.endswith("_n.png") or f == "asfalto_difetti.png":
+        if not f.endswith(".png") or f.endswith("_n.png") or f in ("asfalto_difetti.png", "muro_difetti.png"):
             continue
         nome = f[:-4]
         forza = next((v for k, v in FORZA.items() if nome.startswith(k)), None)
