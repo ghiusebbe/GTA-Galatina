@@ -1569,11 +1569,11 @@ Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura
 
 ## L · Loghi dei paesi
 
-Il nome che compare in alto la prima volta che si entra in un paese. Qui solo quelli che mancano.
+Il nome che compare in alto la prima volta che si entra in un paese. Quelli già fatti sono in Resources/Salento/Loghi.
 
 ### L1 · Logo San Foca
 
-Misura: `--logo 1024 → Resources/Salento/Loghi/sanfoca.png`
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/sanfoca.png`
 
 ```
 Formato 21:9, orizzontale.
@@ -1583,7 +1583,7 @@ Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse
 
 ### L2 · Logo Santa Maria al Bagno
 
-Misura: `--logo 1024 → Resources/Salento/Loghi/santamaria.png`
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/santamaria.png`
 
 ```
 Formato 21:9, orizzontale.
@@ -1593,7 +1593,7 @@ Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse
 
 ### L3 · Logo Santa Caterina
 
-Misura: `--logo 1024 → Resources/Salento/Loghi/santacaterina.png`
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/santacaterina.png`
 
 ```
 Formato 21:9, orizzontale.
@@ -1603,7 +1603,7 @@ Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse
 
 ### L4 · Logo Aradeo
 
-Misura: `--logo 1024 → Resources/Salento/Loghi/aradeo.png`
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/aradeo.png`
 
 ```
 Formato 21:9, orizzontale.
@@ -1613,7 +1613,7 @@ Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse
 
 ### L5 · Logo Tuglie
 
-Misura: `--logo 1024 → Resources/Salento/Loghi/tuglie.png`
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/tuglie.png`
 
 ```
 Formato 21:9, orizzontale.
@@ -1623,7 +1623,7 @@ Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse
 
 ### L6 · Logo Salice Salentino
 
-Misura: `--logo 1024 → Resources/Salento/Loghi/salice.png`
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/salice.png`
 
 ```
 Formato 21:9, orizzontale.
@@ -1633,7 +1633,7 @@ Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse
 
 ### L7 · Logo Torre Colimena
 
-Misura: `--logo 1024 → Resources/Salento/Loghi/torrecolimena.png`
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/torrecolimena.png`
 
 ```
 Formato 21:9, orizzontale.
@@ -1643,7 +1643,7 @@ Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse
 
 ### L8 · Logo Casarano
 
-Misura: `--logo 1024 → Resources/Salento/Loghi/casarano.png`
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/casarano.png`
 
 ```
 Formato 21:9, orizzontale.
@@ -1653,7 +1653,7 @@ Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse
 
 ### L9 · Logo Torre San Giovanni
 
-Misura: `--logo 1024 → Resources/Salento/Loghi/torresangiovanni.png`
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/torresangiovanni.png`
 
 ```
 Formato 21:9, orizzontale.
@@ -1663,7 +1663,7 @@ Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse
 
 ### L10 · Logo Corsano
 
-Misura: `--logo 1024 → Resources/Salento/Loghi/corsano.png`
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/corsano.png`
 
 ```
 Formato 21:9, orizzontale.

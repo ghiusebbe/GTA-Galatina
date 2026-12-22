@@ -258,7 +258,7 @@ PAESI = [
 
 
 def sezione_l():
-    return [dict(nome=f"Logo {nome}", formato="21:9", misura=f"--logo 1024 → Resources/Salento/Loghi/{f}.png",
+    return [dict(nome=f"Logo {nome}", formato="21:9", misura=f"--logo 1024 --forte → Resources/Salento/Loghi/{f}.png",
                  testo=f"Logo del paese \"{nome}\": {desc}", coda=CODA_PAESE) for f, nome, desc in PAESI]
 
 
@@ -266,7 +266,7 @@ SEZIONI = [
     ("A", "Loghi delle auto", "Stemmi delle marche (sul muso e sul serbatoio) e scritte cromate dei modelli.", sezione_a),
     ("H", "Interfaccia", "Logo del gioco, radio, stelle del ricercato, icone delle armi e della mappa, schermate di caricamento.", sezione_h),
     ("I", "Insegne di Galatina", "Un'insegna diversa per ogni negozio.", sezione_i),
-    ("L", "Loghi dei paesi", "Il nome che compare in alto la prima volta che si entra in un paese. Qui solo quelli che mancano.", sezione_l),
+    ("L", "Loghi dei paesi", "Il nome che compare in alto la prima volta che si entra in un paese. Quelli già fatti sono in Resources/Salento/Loghi.", sezione_l),
 ]
 
 
