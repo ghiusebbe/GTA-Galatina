@@ -21,7 +21,7 @@ import scultura  # noqa: E402
 from galatone_crocifisso import X, dentelli, lato, prisma, quattro  # noqa: E402
 from galatone_crocifisso import ricciolo as rotolo  # noqa: E402
 from kit import ball, box, disc, half_disc, lathe, tube  # noqa: E402
-from scultura import arco, arco_muro, chiocciola, curva, lastra, nastro, posa  # noqa: E402
+from scultura import anello, arco, arco_muro, chiocciola, corsa, curva, incrocio, lastra, muro_forato, nastro, posa, scosta, specchia, su_faccia  # noqa: E402
 
 ID = "maglie_duomo"
 SOGLIA = 0.45
@@ -48,32 +48,12 @@ FIANCO, FONDO = 10.32, -15.9                               # muro delle navate l
 
 
 # ---- la pianta ondulata --------------------------------------------------------------------------------------------------
-def scosta(pl, o):
-    """linea spezzata (x, d) spostata di o verso chi guarda, con gli angoli a quartabuono."""
-    n = []
-    for (xa, da), (xb, db) in zip(pl, pl[1:]):
-        q = math.hypot(xb - xa, db - da)
-        n.append((-(db - da) / q, (xb - xa) / q))
-    out = []
-    for i, (x, d) in enumerate(pl):
-        a, b = n[max(0, i - 1)], n[min(len(n) - 1, i)]
-        k = max(0.35, 1 + a[0] * b[0] + a[1] * b[1])
-        out.append((x + o * (a[0] + b[0]) / k, d + o * (a[1] + b[1]) / k))
-    return out
-
-
 def lesena(a, b, s0, s1, ril=RIL):
     """punti da mettere sulla linea a -> b per farci sporgere una lesena fra s0 e s1 (metri da a)."""
     q = math.dist(a, b)
     t = ((b[0] - a[0]) / q, (b[1] - a[1]) / q)
     p = lambda s, r: (a[0] + t[0] * s - t[1] * r, a[1] + t[1] * s + t[0] * r)
     return [p(s0, 0), p(s0, ril), p(s1, ril), p(s1, 0)]
-
-
-def incrocio(a, b, c, e):
-    x1, y1, x2, y2, x3, y3, x4, y4 = *a, *b, *c, *e
-    k = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / ((x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4))
-    return (x1 + k * (x2 - x1), y1 + k * (y2 - y1))
 
 
 # metà destra, primo ordine: cuneo ai lati del portale (P4 + P3), campata diritta, pilastro P2, campata concava, pilastro d'angolo P1
@@ -103,68 +83,6 @@ def lati(pl, s):
 
 def intera(mezza):
     return [(-x, d) for x, d in mezza[::-1]] + list(mezza)
-
-
-def corsa(mat, pl, prof, dietro=-0.25):
-    """modanatura che segue la pianta pl: prof = [(sporgenza, z)] dal basso in alto. Un solido chiuso, senza sovrapposizioni agli angoli."""
-    giro = list(prof) + [(dietro, prof[-1][1]), (dietro, prof[0][1])]
-    n, v, f = len(giro), [], []
-    linee = [scosta(pl, o) for o, z in giro]
-    for i in range(len(pl)):
-        v += [kit.P(linee[j][i][0], giro[j][1], linee[j][i][1]) for j in range(n)]
-    for i in range(len(pl) - 1):
-        f += [[i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n] for j in range(n)]
-    kit.add(mat, v, f + [list(range(n)), list(range((len(pl) - 1) * n, len(pl) * n))[::-1]])
-
-
-def su_faccia(p, q, s=1):
-    """porta il piano di lavoro sulla faccia p -> q della pianta (specchiata se s = -1): x = 0 in mezzo. Rende mezza larghezza e piano di prima."""
-    if s < 0:
-        p, q = (-q[0], q[1]), (-p[0], p[1])
-    prima = kit.frame[:]
-    cx, cy, ux, uy, nx, ny = prima
-    ln = math.dist(p, q)
-    tx, td, mx, md = (q[0] - p[0]) / ln, (q[1] - p[1]) / ln, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
-    kit.frame[:] = [cx + mx * ux + md * nx, cy + mx * uy + md * ny, tx * ux + td * nx, tx * uy + td * ny, -td * ux + tx * nx, -td * uy + tx * ny]
-    return ln / 2, prima
-
-
-def anello(mat, dentro, fuori, prof):
-    """mostra attorno a un vano: dentro e fuori sono due contorni con gli stessi punti, prof = [(t, d)] con t da 0 (vano) a 1 (bordo)."""
-    n, m, v = len(dentro), len(prof), []
-    for (xa, za), (xb, zb) in zip(dentro, fuori):
-        v += [kit.P(xa + (xb - xa) * t, za + (zb - za) * t, d) for t, d in prof]
-    kit.add(mat, v, [[i * m + k, ((i + 1) % n) * m + k, ((i + 1) % n) * m + (k + 1) % m, i * m + (k + 1) % m] for i in range(n) for k in range(m)])
-
-
-def muro_forato(mat, x0, x1, z0, z1, foro, d0, d1):
-    """muro rettangolare con un vano di qualunque forma (a stella rispetto al suo centro), in un solido solo."""
-    cx, cz = sum(p[0] for p in foro) / len(foro), sum(p[1] for p in foro) / len(foro)
-    ang = lambda p: math.atan2(p[1] - cz, p[0] - cx)
-    bordo = sorted(foro, key=ang)
-    fuori = []
-    for x, z in bordo:
-        k = min((q - c) / e for e, c, lim in ((x - cx, cx, (x0, x1)), (z - cz, cz, (z0, z1))) for q in lim if abs(e) > 1e-9 and (q - c) / e > 0)
-        fuori.append((cx + (x - cx) * k, cz + (z - cz) * k))
-    giro = [(ang(p), p, q) for p, q in zip(bordo, fuori)]
-    for c in ((x0, z0), (x1, z0), (x1, z1), (x0, z1)):
-        a = ang(c)
-        if min(abs(a - g[0]) for g in giro) < 1e-6:
-            continue
-        i = next((i for i, g in enumerate(giro) if g[0] > a), 0)
-        (a0, p0, _), (a1, p1, _) = giro[i - 1], giro[i]
-        ca, sa = math.cos(a), math.sin(a)
-        p = incrocio(p0, p1, (cx, cz), (cx + ca, cz + sa))
-        giro = sorted(giro + [(a, p, c)])
-    n, v = len(giro), []
-    for _, p, q in giro:
-        v += [kit.P(*p, d0), kit.P(*q, d0), kit.P(*q, d1), kit.P(*p, d1)]
-    kit.add(mat, v, [[4 * i + k, 4 * ((i + 1) % n) + k, 4 * ((i + 1) % n) + (k + 1) % 4, 4 * i + (k + 1) % 4] for i in range(n) for k in range(4)])
-
-
-def specchia(mezzo, c=0.0):
-    """contorno intero da mezzo contorno [(x, z)] dall'alto in basso, x >= 0."""
-    return [(c + x, z) for x, z in mezzo] + [(c - x, z) for x, z in mezzo[::-1] if x > 1e-6]
 
 
 def ricciolo(mat, x, z, r, d0, d1, s, d=0.05):
