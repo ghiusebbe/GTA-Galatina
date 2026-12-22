@@ -42,7 +42,13 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 14. Se le quote risultano sbagliate a ricetta già scritta, non riscrivere i numeri: una tabella "letta → vera" davanti a `kit.P` (classe `Quota` in `gallipoli_cattedrale.py`), che sposta senza schiacciare ciò che è tondo o scolpito.
 15. **Foto ritoccate o fatte con l'IA** girano anche sui siti turistici: se le aperture non coincidono fra due foto, scartala.
 16. **Ortofoto anche alla fine**, e guarda i tetti: le foto dal basso non li mostrano. A Sant'Agata ha scoperto le falde di coppi sulla navata e un pezzo di tetto mancante (nel contorno blu un buco vuol dire "qui non c'è niente").
-17. Paracarri, fioriere e gradini: prima di farli controlla dove passa la strada del gioco (`towns/<paese>.json`), spesso è a filo della facciata.
+17. **Il monumento è dentro il paese del gioco?** Prima di tutto controlla che il punto cada nel `radius` del paese e che attorno ci siano le case: a Galatone il santuario e quasi tutto il centro storico erano fuori. Si allarga con `lobi` in `world.json` e poi si reimporta il paese (skill `salento-mondo`).
+18. **Il contorno di OSM può comprendere il sagrato.** A Galatone la facciata vera sta 4,7 m più indietro e l'asse è girato di 6°. Confronta le ortofoto di due anni (cambiano ombre e inclinazione) e metti in `misure.json` anche spigoli lontani dalla facciata (transetto, gronda, cupola) con la profondità presa dalla pianta: senza, focale e distanza si confondono e il fianco viene corto.
+19. **Cupola ottagonale**: prima decidi quale faccia porta la finestra, poi dai il nome agli spigoli. Uno spigolo scambiato sposta tutto di 3 m.
+20. **Dopo la prima sovrapposizione affianca ritagli stretti** (capitello, transenna, voluta, piedistallo), foto a sinistra e modello a destra: da lontano tutto sembrava giusto, da vicino i capitelli avevano una forma sbagliata e i fregi un colore diverso dal muro.
+21. **Guarda anche l'FBX esportato con le facce posteriori nascoste** (`use_backface_culling`), dall'alto e da dietro: in Blender un tetto con le facce girate sembra a posto, in Unity è un buco. `kit.build()` ricalcola il verso delle facce, quindi correggere l'ordine dei punti non serve: fai le falde come un solido chiuso.
+22. **Transenne e grate**: lastra scura intera dietro, pietra traforata davanti a riquadri sotto 0,85 m. Da lontano (`_LOD1`) i riquadri spariscono e resta la finestra scura, non un pannello di pietra.
+23. Paracarri, fioriere e gradini: prima di farli controlla dove passa la strada del gioco (`towns/<paese>.json`), spesso è a filo della facciata.
 
 **In riva al mare** l'orizzonte è un regalo: dice inclinazione e rollio della camera senza segnare altri punti. **Fari e torri tonde**: i bordi
 sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgenti/punta_palascia/`.
@@ -105,7 +111,7 @@ Errori già fatti, da cercare apposta:
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
 - `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`. Se si mescolano i colori (maioliche, muri di due pietre) metti `ob["lod1_fermi"] = "mat1,mat2"`: quei materiali non vengono alleggeriti. Le lastre da 1-2 cm sul muro da lontano spariscono: fai due muri veri;

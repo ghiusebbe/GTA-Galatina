@@ -43,6 +43,7 @@ Stato dei modelli fatti:
 | Castro | Torre Capanne e mura | `castro_torrione` | da importare | dicembre 2026; vasi con gazanie CC0 |
 | Castro | Porto vecchio e depositi dei pescatori | `castro_porto_vecchio` | da importare | dicembre 2026 |
 | Castro | Grotta Zinzulusa | `castro_zinzulusa` | da importare | dicembre 2026 |
+| Galatone | Santuario del Crocifisso della Pietà | `galatone_crocifisso` | in gioco | nuovo, dic 2026, misurato su quattro foto e sulle ortofoto: facciata di 19 m a tre ordini in carparo, con i quattro Evangelisti, il Cristo sul portale, i santi e gli angeli in cima; cupola ottagonale a coppi, campanile del 1702; 135.286 triangoli (25.000 da lontano); stimati retro, fianco sinistro e volti delle statue (vedi `Tools/sorgenti/galatone_crocifisso/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Castello Angioino e Rivellino | `gallipoli_castello` | da importare | dicembre 2026; 14.713 triangoli, quasi al tetto |
 | Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | da importare | dicembre 2026; rilievi modellati, lato nord liscio |
@@ -97,7 +98,6 @@ edifici generici.
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
 | Santa Maria di Leuca | Cascata monumentale e scalinata | sotto il faro e la basilica |
 | Maglie | Piazza Aldo Moro con il monumento | nessun modello |
-| Galatone | Santuario del Crocifisso | nessun modello |
 | Casarano | Chiesa di Santa Maria della Croce (Casaranello) | nessun modello |
 | Ugento | Castello | nessun modello |
 | Noha | Torre dell'orologio e Casiceddhre | nessun modello |
