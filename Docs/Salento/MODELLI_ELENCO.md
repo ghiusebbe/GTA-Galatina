@@ -32,7 +32,7 @@ Stato dei modelli fatti:
 | Corigliano d'Otranto | Castello de' Monti | `corigliano_castello` | in gioco | |
 | Melpignano | Convento degli Agostiniani | `melpignano_convento` | in gioco | |
 | Copertino | Castello | `copertino_castello` | in gioco | |
-| Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | |
+| Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | facciata rifatta a dicembre 2026 sul modello che c'era (corpo e cupola tenuti); 178.266 triangoli, il più pesante; versione nuova non ancora vista in gioco; stimati retro e cupola (vedi `Tools/sorgenti/lecce_santa_croce/LEGGIMI.md`) |
 | Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
 | Lecce | Piazza Sant'Oronzo | `lecce_santoronzo` | in gioco | |
 | Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
