@@ -49,6 +49,11 @@ class Proiezione:
         return self.lat0 + z / M_LAT, self.lon0 + x / (M_LON * self.cos0)
 
 
+# Paesi di più cerchi lungo la riva, con altri luoghi vicini che non si devono spostare: in scala vera solo dentro, e fuori la costa resta
+# dov'era. In mezzo si salta il pezzo che non ci sta (qualche km vero in cento metri di gioco) con una linea dritta.
+LUNGHI = ("santamaria",)
+
+
 class Piega:
     """
     La costa (e il terreno dietro) allineata ai paesi di mare.

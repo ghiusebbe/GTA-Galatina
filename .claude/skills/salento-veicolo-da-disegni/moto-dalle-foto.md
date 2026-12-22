@@ -100,7 +100,7 @@ python3 Tools/foto_veicolo.py combacia   <misure.json> <foto> $L/m/f.png --carte
 
 1. Voce in `veicoli_esterni.json` con `"moto": {"nostra": true, "aggiunte": [["targa", {...}]]}`: è già dritta, in metri e coi materiali
    giusti. La targa si mette sul portatarga (`y`, `z`, `inclina`), se no `posa_targhe.py` ne sceglie il posto da solo e può finire sotto la sella.
-2. Voce in `veicoli.json` con `"seat"` e `"manubrio"` (come si misurano: `salento-modelli-3d/veicoli-stile.md`, "Moto nuove"); i
+2. Voce in `veicoli.json` con `"seat"`, `"manubrio"` e `"pedane"` (come si misurano: `salento-modelli-3d/veicoli-stile.md`, "Moto nuove"); i
    cinquantini hanno `"targa": "ciclomotore"`. Poi `posa_targhe.py`, `veicoli_lontani.py`, `pilota_moto.py` con due personaggi.
 3. **Guarda l'FBX da vicino** (ruota, parafango, forcella) col retro delle facce nascosto, come in gioco, e accanto a `462` e `448`.
 

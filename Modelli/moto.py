@@ -30,7 +30,7 @@ Campi di "moto" nel JSON (misure in metri sulla moto finita: muso verso -Y, sini
   angolo           oltre quanti gradi uno spigolo resta vivo (38)
   fermi            espressione su "oggetto|materiale" di ciò che non gira con la ruota
   quad             true per il quad: quattro ruote, niente da raddrizzare
-  sterzo           [y, z, gradi, x0, x1, y0, y1, z0, z1]: raddrizza il davanti di chi lo ha girato, attorno al cannotto
+  sterzo           [y, z, x0, x1, y0, y1, z0, z1]: raddrizza il davanti di chi lo ha girato, attorno al punto (y, z) del cannotto
   minimo           via i pezzetti (bulloni) più piccoli di così
   sposta           metri lungo Y: avvicina la sella al punto dove il gioco mette chi guida
   budget           triangoli massimi: {"Meccanica": n, "Ruota0": n, "Ruota2": n, "Scocca": n}
@@ -283,15 +283,17 @@ def trova_ruote(m, spec):
     if quad:
         return
     if spec.get("sterzo"):                  # manubrio, forcella, parafango e ruota tornano dritti attorno al cannotto
-        y0, z0, incl, *zona = spec["sterzo"]
+        y0, z0, *zona = spec["sterzo"]
         q = in_zona(m, zona)
-        asse = Vector((0, math.sin(math.radians(incl)), math.cos(math.radians(incl))))
-        ang = -math.atan2(davanti[1], davanti[0])
-        G = np.array(Matrix.Rotation(ang, 3, asse))
+        t = m.V[m.isola == min(gomme(), key=lambda t: t[0][1])[2]]      # asse della ruota pesato sulla superficie: contando i
+        area = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1)      # vertici restava storto di un grado
+        davanti = np.linalg.eigh(np.cov(t.mean(1).T, aweights=area))[1][:, 0]
+        giro = Vector(davanti * np.sign(davanti[0])).rotation_difference(Vector((1, 0, 0)))  # solo attorno al cannotto restava piegata
         perno_ = np.array([0, y0, z0])
-        m.V[q] = (m.V[q] - perno_) @ G.T + perno_
-        m.V[q, :, 0] += -m.V[q][..., 0].reshape(-1).min() / 2 - m.V[q][..., 0].max() / 2      # al centro
-        print(f"[moto] sterzo raddrizzato di {math.degrees(ang):.1f}°")
+        m.V[q] = (m.V[q] - perno_) @ np.array(giro.to_matrix()).T + perno_
+        fuori = min(gomme(), key=lambda t: t[0][1])[0][0]
+        m.V[q, :, 0] -= fuori                                           # la ruota al centro, col resto del davanti
+        print(f"[moto] sterzo raddrizzato di {math.degrees(giro.angle):.1f}°, ruota riportata al centro di {-100 * fuori:.1f} cm")
     for k, (c, d, _) in zip((0, 2), sorted(gomme(), key=lambda t: t[0][1])):
         m.assi[k] = (np.array([0.0, c[1], c[2]]), max(d[1], d[2]) / 2, d[0] / 2)
     for _, _, i in gomme():

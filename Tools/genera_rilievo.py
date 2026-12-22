@@ -38,7 +38,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terrapieni  # noqa: E402
 import zona  # noqa: E402
-from proiezione import Piega, Proiezione  # noqa: E402
+from proiezione import LUNGHI, Piega, Proiezione  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -59,6 +59,8 @@ PENDENZA_COSTA = 0.5      # poi la terra può salire al massimo così (scarpata 
 PENDENZA_MAX = 0.30       # pendenza massima del terreno lontano dalla costa
 ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della salita è il pendio dietro)
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
+FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
+STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le loro colline si fermano a 150 m dal bordo
 LUOGHI_IN_PIANO = {"castello", "palazzo", "piazza", "masseria", "cava", "pineta", "guglia", "frantoio", "fornace",
                    "porta", "quercia", "faro", "pasticceria", "bar", "casa"}
 
@@ -310,7 +312,7 @@ def main():
         return campiona(d, (lat_alto - lat) * 3600.0, (lon - lon_sx) * 3600.0)
 
     # fuori dai paesi la mappa è piegata come la costa (costa_osm.py): attorno a Otranto il mare vero starebbe sulla terra
-    piega = Piega(pro, [(pro.metri(p["lat"], p["lon"]), p["r"]) for p in paesi if (p["osm"] or {}).get("maskRuns")])
+    piega = Piega(pro, [(pro.metri(p["lat"], p["lon"]), p["r"]) for p in paesi if (p["osm"] or {}).get("maskRuns") and p["id"] not in LUNGHI])
     rx, rz = piega.vero(X[::4, ::4], Z[::4, ::4])     # liscia: basta un punto ogni 100 m
 
     def vero(x, z):
@@ -320,14 +322,21 @@ def main():
     h = quota(dem_mappa, *vero(X, Z))
     somma, pesi = np.zeros_like(h), np.zeros_like(h)
     resto = np.ones_like(h)
+    lontano = np.ones_like(h)            # 0 attorno ai FERMI: lì non arrivano le colline del paese accanto
+    for poi in mondo["pois"]:
+        if poi["id"] in FERMI:
+            x, z = gioco(poi["lat"], poi["lon"])
+            lontano = np.minimum(lontano, smoothstep(150.0, 300.0, np.hypot(X - x, Z - z)))
     for p in paesi:
         d = zona.fuori(p, X - p["cx"], Z - p["cz"]) + p["r"]
         r_in, r_out = p["r"] * 1.15, p["r"] * 1.15 + max(250.0, p["r"] * 0.5)
+        if p["id"] in STRETTI:
+            r_in, r_out = p["r"], p["r"] + 150.0
         qui = d < r_out
         if not qui.any():
             continue
         w = np.zeros_like(h)
-        w[qui] = 1.0 - smoothstep(r_in, r_out, d[qui])
+        w[qui] = (1.0 - smoothstep(r_in, r_out, d[qui])) * np.maximum(lontano[qui], 1.0 - smoothstep(0.0, 60.0, d[qui] - p["r"]))
         hp = quota(dem_paese, p["lat"] + (Z[qui] - p["cz"]) / M_LAT, p["lon"] + (X[qui] - p["cx"]) / (M_LON * cos0))
         somma[qui] += w[qui] * hp
         pesi += w
@@ -447,12 +456,14 @@ def main():
     strade = os.path.join(RES, "strade.json")
     if os.path.exists(strade):
         larghezze = {r["id"]: r["width"] for r in mondo["roads"]}
+        pendenze = {r["id"]: r.get("pendenza", PENDENZA_STRADA) for r in mondo["roads"]}   # qualcuna scende più ripida
         acc_q, acc_w = np.zeros(h.shape, np.float64), np.zeros(h.shape, np.float64)
         d_min = np.full(h.shape, 1e9)
         PASSO = 10.0
         stradine = {r["id"] for r in mondo["roads"] if "da" in r}
         fatte = []                                 # (vertici, metri lungo la strada, profilo): servono ai bivi
         for s in json.load(open(strade, encoding="utf-8"))["roads"]:
+            sale = pendenze.get(s["id"], PENDENZA_STRADA)
             pts = np.array(s["points"], np.float64).reshape(-1, 2)
             seg = np.hypot(*np.diff(pts, axis=0).T)
             lung = np.concatenate([[0], np.cumsum(seg)])
@@ -463,9 +474,15 @@ def main():
             n = 21
             q = np.convolve(np.pad(q, n // 2, mode="edge"), np.ones(n) / n, mode="valid")[:len(t)]
             for i in range(1, len(q)):
-                q[i] = min(q[i], q[i - 1] + PENDENZA_STRADA * PASSO)
+                q[i] = min(q[i], q[i - 1] + sale * PASSO)
             for i in range(len(q) - 2, -1, -1):
-                q[i] = min(q[i], q[i + 1] + PENDENZA_STRADA * PASSO)
+                q[i] = min(q[i], q[i + 1] + sale * PASSO)
+            # chi finisce davanti a un luogo dei FERMI ci arriva alla quota sua: la media lo alzerebbe, e il luogo con lui
+            for poi in mondo["pois"] if not s.get("tipo") else ():
+                if poi["id"] in FERMI:
+                    for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
+                        if math.dist(capo, gioco(poi["lat"], poi["lon"])) < 100:
+                            q = np.minimum(q, campiona(h, np.array([(capo[1] - z0) / CELLA]), np.array([(capo[0] - x0) / CELLA]))[0] + sale * metri)
             # bivi: chi si stacca da un'altra strada parte dalla sua quota, e da lì sale o scende con la pendenza giusta
             if not s.get("tipo"):
                 for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
@@ -473,7 +490,7 @@ def main():
                         nodo = int(np.hypot(*(altri[1:-1] - capo).T).argmin()) + 1 if len(altri) > 2 else 0
                         if nodo and np.hypot(*(altri[nodo] - capo)) < 0.05:
                             quota = np.interp(al[nodo], at, aq)
-                            q = np.clip(q, quota - PENDENZA_STRADA * metri, quota + PENDENZA_STRADA * metri)
+                            q = np.clip(q, quota - sale * metri, quota + sale * metri)
                 # stradine: al passaggio a livello stanno alla quota dei binari, senza salti subito dopo
                 for altri, _, at, aq, livelli in fatte if s["id"] in stradine else ():
                     for X_ in livelli:
@@ -481,7 +498,7 @@ def main():
                         if d.min() < PASSO:
                             quota = campiona_linea(altri, at, aq, X_)
                             metri = np.maximum(0, np.abs(t - t[d.argmin()]) - PASSO)
-                            q = np.clip(q, quota - PENDENZA_STRADA * metri, quota + PENDENZA_STRADA * metri)
+                            q = np.clip(q, quota - sale * metri, quota + sale * metri)
                 inc = s.get("incroci", [])
                 fatte.append((pts, lung, t, q, [(inc[i], inc[i + 1]) for i in range(0, len(inc), 7) if inc[i + 6] == 2]))
             mezza = {"rampa": 6, "raccordo": 9}.get(s.get("tipo"), larghezze.get(s["id"], 9)) * 0.5

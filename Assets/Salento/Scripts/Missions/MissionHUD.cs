@@ -136,13 +136,21 @@ namespace Salento.Missions
 
             var town = world.GetNearestTown(ped.transform.position, out _);
             string id = town != null && world.FuoriPaese(town, ped.transform.position) < 40f ? town.id : null;
+            Salento.Geo.FrazioneData frazione = null;
+            if (id != null && town.frazioni != null && town.frazioni.Count > 0)
+            {
+                Vector3 dalCentro = ped.transform.position - world.GetTownCenter(id);
+                frazione = town.Frazione(new Vector2(dalCentro.x, dalCentro.z));
+                id = frazione.id;
+            }
             if (id != m_lastTownId)
             {
                 m_lastTownId = id;
                 if (town != null && id != null)
                 {
-                    m_areaName = town.name;
-                    m_areaDialect = town.dialectName != town.name ? town.dialectName : null;
+                    m_areaName = frazione != null ? frazione.name : town.name;
+                    m_areaDialect = frazione != null ? frazione.dialectName : town.dialectName;
+                    if (m_areaDialect == m_areaName) m_areaDialect = null;
                     m_areaUntil = Time.time + 4f;
                     TryShowFirstVisitLogo(id);
                 }

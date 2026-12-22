@@ -20,6 +20,8 @@ Stradine (o strade nuove qualsiasi): al posto delle tappe, "towns": [] e
   "luogo":   id di un luogo a cui ci si accosta, a meno di 20 m: lì ci sono le missioni (che contano arrivati entro 20-30 m).
 Queste scelgono anche le salite più dolci (rilievo.bytes). L'ordine conta: una stradina si stacca solo da strade scritte prima.
 
+"esce": {"<paese>": "<pezzo del nome della via>|..."} fa uscire da quella via, quando da sola la strada ne sceglierebbe un'altra.
+
 Se l'uscita del paese è già occupata, o la tappa è un luogo, ci si stacca con un bivio dalla strada che c'è.
 """
 import heapq
@@ -282,7 +284,7 @@ def stradina(mappa, m, r, tutte, capi):
     def capo(t, poi, verso):
         if t not in m.osm:
             return innesto(mappa, m, t, tutte, verso, poi, occupati)
-        p, e = m.uscita(t, poi, "?")
+        p, e = m.uscita(t, poi, r.get("esce", {}).get(t, "?"))
         if e and min(math.dist(p, q) for q in capi) > 2:
             return p, e, None
         b = bivio(mappa, m, tutte, p, poi)                       # uscite finite: ci si stacca dalla strada che esce di lì
@@ -359,7 +361,7 @@ def aggiungi(m, vecchie, nuove):
                     print(f"    bivio da {nome} a {[round(v) for v in b[0]]}")
                     return b
                 if t in m.osm:
-                    p, e = m.uscita(t, verso, m.nome(altro))
+                    p, e = m.uscita(t, verso, r.get("esce", {}).get(t) or m.nome(altro))
                     if min(math.dist(p, q) for q in capi) > 2:
                         return p, e, None
                 else:                                            # un luogo: ci arriva già una strada, ci si stacca da quella

@@ -160,6 +160,7 @@ namespace Salento.World
         {
             // più segnali nello stesso punto stanno su un palo solo, alto quanto basta per tutti
             var pali = new Dictionary<(int, int, int), Palo>();
+            var dati = SalentoWorld.Instance != null && SalentoWorld.Instance.Data != null ? SalentoWorld.Instance.Data.towns.Find(t => t.id == paese) : null;
             int fatti = 0, senzaPosto = 0;
             foreach (var tipo in segnali)
             {
@@ -208,7 +209,8 @@ namespace Salento.World
                     if (gate)
                     {
                         // inizio e fine del centro abitato: 2 x 0,5 m su due pali
-                        string nome = (tipo.k == "paese" ? "paese_" : "fine_") + paese;
+                        var frazione = dati != null ? dati.Frazione(new Vector2(tipo.p[i], tipo.p[i + 1])) : null;
+                        string nome = (tipo.k == "paese" ? "paese_" : "fine_") + (frazione != null ? frazione.id : paese);
                         var img = Resources.Load<Texture2D>("Salento/Cartelli/" + nome);
                         if (img == null) continue;
                         MeshBatcher.Ancora(Rilievo.Quota(palo.q.x, palo.q.z));
