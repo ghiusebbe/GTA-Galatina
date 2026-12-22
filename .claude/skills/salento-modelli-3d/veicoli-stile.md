@@ -115,7 +115,7 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   carrozzeria prende i colori dalla vista verso cui guarda; muso e coda il colore pieno `retro`.
   Fatti così: Gazzella 414, Pantera 415, ambulanza 416, taxi 420. Manda all'utente **un file solo**, non dodici.
 - `Modelli/veicoli.py` salta gli id che stanno in `veicoli_esterni.json`.
-- Crediti: `Modelli/veicoli_esterni/LEGGIMI.md` e `README.md` (CC-BY: il nome dell'autore va nei crediti).
+- Crediti: `Modelli/veicoli_esterni/LEGGIMI.md` e `Docs/Salento/CREDITI.md` (CC-BY: il nome dell'autore va nei crediti).
 
 ## Fare un mezzo nuovo nello stesso stile (senza Sketchfab)
 

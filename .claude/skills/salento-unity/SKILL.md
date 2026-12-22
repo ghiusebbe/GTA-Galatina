@@ -109,7 +109,18 @@ strumenti che qui non ci sono (Unity CLI, Cinemachine, AudioMixer, Input System,
 ## Tenere aggiornato il README
 
 Quando una modifica cambia qualcosa che si vede o si usa (una funzione di gioco nuova, un sistema rifatto, nuovi
-paesi o stili di edifici, comandi, requisiti, strumenti in `Tools/`), aggiorna anche `README.md` nello stesso
-commit. Di solito basta la riga giusta della tabella "Cosa c'è", oppure "Come provarlo" o "Struttura".
-Le correzioni piccole e i ritocchi senza effetti visibili non vanno nel README.
+paesi o stili di edifici, comandi, requisiti, strumenti in `Tools/`), aggiorna i documenti nello stesso commit.
+**Il README resta corto**: è la vetrina, e l'utente lo vuole leggibile. I dettagli vanno nelle pagine in `Docs/Salento/`:
+
+| Cosa cambia | Dove si scrive |
+|---|---|
+| Una funzione di gioco, il mondo, un modello | `COSA_CE.md`, alla voce giusta: punti corti, uno per cosa |
+| Tasti, pad, jet | `COMANDI.md` (nel README solo i tasti principali) |
+| File in `Resources/`, script in `Tools/`, menu Salento | `STRUTTURA.md` |
+| Autori e licenze di materiale esterno | `CREDITI.md` |
+| Numeri (paesi, missioni, veicoli, locali, stazioni), requisiti, una novità grossa | `README.md`: una riga, o il numero giusto |
+| Un modello che si vede nelle immagini del README | si rifà l'immagine: `Docs/Salento/anteprime/LEGGIMI.md` |
+
+Nel README niente immagini superate: se il gioco è cambiato, l'immagine si rifà o si toglie.
+Le correzioni piccole e i ritocchi senza effetti visibili non vanno scritti da nessuna parte.
 Prima di pushare fai `git fetch`: il README a volte viene aggiornato anche da altre sessioni, e va unito con un rebase.
