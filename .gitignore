@@ -31,6 +31,7 @@ __pycache__/
 # tessere del modello delle quote (Tools/genera_rilievo.py le riscarica)
 /Tools/dem_cache/
 /Tools/suolo_cache/
+/Tools/orto_cache/
 # fogli della carta tecnica (Tools/altezze_ctr.py li riscarica; in git resta l'estratto per paese)
 /Tools/ctr_cache/fogli/
 

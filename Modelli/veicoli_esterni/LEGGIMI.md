@@ -51,7 +51,7 @@ nei crediti del gioco. I modelli sono stati **modificati** (vedi sopra).
 | `fairheaven_sw_84.zip` | ["Fairheaven SW '84 - Low poly model"](https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787) | Daniel Zhabotinsky | 424 Fiet Regatta delle Vacanze |
 | `cheetah_84.zip` | ["Cheetah '84 - Low poly model"](https://sketchfab.com/3d-models/cheetah-84-low-poly-model-c967ab4abbc54ae4b7933fd81a86c99c) | Daniel Zhabotinsky | 413 Ferruri Testadura (cassette dei fari a scomparsa nostre) |
 | `saba_v12_95.zip` | ["Saba V12 '95 - Low poly model"](https://sketchfab.com/3d-models/saba-v12-95-low-poly-model-3ab977050c334c13b6abb5de078b4957) | Daniel Zhabotinsky | 451 Lamborghina Diavulu |
-| `red_motorcycle.zip` | ["Red Motorcycle"](https://sketchfab.com/3d-models/red-motorcycle-622a6275e0154c92969795ea4d7ae7f0) | [dgeraci](https://sketchfab.com/dgeraci) | 461 Ducatti 601 (raddrizzata, sterzo dritto, tolti cavalletto e scritte) |
+| `red_motorcycle.zip` | ["Red Motorcycle"](https://sketchfab.com/3d-models/red-motorcycle-622a6275e0154c92969795ea4d7ae7f0) | [dgeraci](https://sketchfab.com/dgeraci) | 461 Ducatti 601 (raddrizzata, sterzo dritto, tolti cavalletto e scritte; pedane aggiunte da noi) |
 | `motorcycle_eriklys.zip` | ["Motorcycle"](https://sketchfab.com/3d-models/motorcycle-135b505f55bb4da0b82b8987a34443b2) | [eriklys](https://sketchfab.com/eriklys) | 521 Ducatti Monstro |
 | `magna_750.zip` | ["Honda Magna 750cc"](https://sketchfab.com/3d-models/honda-magna-750cc-62d2d4f113064c45a7fcbcc77502e396) | [Beep (62thman)](https://sketchfab.com/k_413775) | 463 Moto Guzzo California (parabrezza e borse rigide nostri, tolti gli stemmi) |
 | `moto_v_twin.zip` | ["moto guzzi v-twin"](https://sketchfab.com/3d-models/moto-guzzi-v-twin-923c2932481141c8a1966d427a5d3b30) | [Alexios Apokaukos](https://sketchfab.com/Alexios_Apokaukos) | 586 Moto Guzzo Nevada (tolti scritte e cavalletto) |
@@ -75,4 +75,5 @@ rivende il file da solo). Sono le texture comuni di tutta la serie (carrozzeria,
 interni, sottoscocca) e una raccolta di cerchi: servono per fare veicoli nostri nello stesso stile: li usa l'officina (`Modelli/officina/`), per esempio l'Ape 50 (`ape50.py` → `ape50_officina.zip`, voce 600), la Fiet 128 (`fiet_128.py` → `fiet_128_officina.zip`, voce 402), la Fiet Duo (`fiet_duo.py` → `fiet_duo_officina.zip`, voce 436) e la Lancetta Stratosfera (`lancetta_stratosfera.py` → `lancetta_stratosfera_officina.zip`, voce 541): modelli nostri, nessun credito esterno oltre al material system. I disegni usati per le misure restano fuori dal repo: le fonti sono scritte in cima alla ricetta.
 
 È nostro anche il Ciaone 50 (`ciaone_50.py` → `ciaone_50_officina.zip`, voce 481), senza texture e senza material system: misurato con
-`Tools/foto_veicolo.py` su foto del Museo Nicolis, che restano fuori dal repo.
+`Tools/foto_veicolo.py` su foto del Museo Nicolis, che restano fuori dal repo. Allo stesso modo è fatta la Gilerra Saturnu 500
+(`gilerra_saturnu.py` → `gilerra_saturnu_officina.zip`, voce 523).

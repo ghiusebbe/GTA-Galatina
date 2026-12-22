@@ -53,6 +53,12 @@ namespace Salento.World
                 if (kv.Value.RemoveAll(t => t.owner == owner) > 0 && s_inst != null) s_inst.Butta(kv.Key);
         }
 
+        /// <summary>Rifà le celle vive: è cambiato quello che cresce in un paese (Natura.cs).</summary>
+        public static void Rifai()
+        {
+            if (s_inst != null) foreach (var k in new List<Vector2Int>(s_inst.m_celle.Keys)) s_inst.Butta(k);
+        }
+
         void Butta(Vector2Int k)
         {
             if (!m_celle.Remove(k)) return;
@@ -158,7 +164,7 @@ namespace Salento.World
         {
             var l = new List<(Tipo, Matrix4x4)>();
             var c2 = new Vector2((k.x + 0.5f) * Cella, (k.y + 0.5f) * Cella);
-            if (m_world.IsInsideAnyTown(c2, Cella)) return l;   // nei paesi no (e nemmeno a ridosso)
+            bool paese = m_world.IsInsideAnyTown(c2, Cella);   // nei paesi (e a ridosso) solo dove c'è il verde vero di Natura.cs
             bool vicinoStrada = m_world.DistanceToNearestRoad(c2, out _) < Cella + 8f;
             bool vicinoLuogo = m_world.IsInsidePoiClearance(c2, Cella);
             var rng = new System.Random(k.x * 73856093 ^ k.y * 19349663);
@@ -168,7 +174,9 @@ namespace Salento.World
                 float r = (float)rng.NextDouble(), r2 = (float)rng.NextDouble(), giro = (float)rng.NextDouble() * 360f;
                 // quanto di ciuffi, cespugli, sassi e massi per questo suolo (il resto: niente)
                 float ciuffi, cespugli, sassi, massi = 0.02f;
-                switch (Suolo.Classe(x, z))
+                int classe = paese ? Natura.NelPaese(x, z) : Suolo.Classe(x, z);
+                if (paese && classe == 0) continue;
+                switch (classe)
                 {
                     case Suolo.Coltura: ciuffi = 0.3f; cespugli = 0.03f; sassi = 0.1f; break;
                     case Suolo.Incolto: ciuffi = 0.45f; cespugli = 0.22f; sassi = 0.14f; massi = 0.05f; break;
@@ -186,7 +194,7 @@ namespace Salento.World
                 else continue;
                 var p = new Vector3(x, 0, z);
                 var p2 = new Vector2(x, z);
-                if (!m_world.IsOnLand(p) || (vicinoStrada && m_world.DistanceToNearestRoad(p2, out _) < 7f) || (vicinoLuogo && m_world.IsInsidePoiClearance(p2, 2f))) continue;
+                if (!m_world.IsOnLand(p) || (vicinoStrada && m_world.DistanceToNearestRoad(p2, out _) < (paese ? 4.5f : 7f)) || (vicinoLuogo && m_world.IsInsidePoiClearance(p2, 2f))) continue;
                 p.y = Rilievo.Quota(x, z);
                 l.Add((tipo, Matrix4x4.TRS(p, Quaternion.Euler(0, giro, 0), new Vector3(scala, scala * (0.8f + r2 * 0.4f), scala))));
             }

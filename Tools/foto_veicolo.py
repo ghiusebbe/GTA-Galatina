@@ -12,11 +12,15 @@ Da pochi punti segnati su 3-6 foto dello STESSO mezzo ricava da dove è stata sc
   python3 Tools/foto_veicolo.py misura   misure.json <foto> px py y0 z0 y1 z1     dove sta quel pixel, se il pezzo passa per la retta (y0 z0)-(y1 z1)
                                                                        del fianco: dà la x, cioè le larghezze, dalle foto di tre quarti
   python3 Tools/foto_veicolo.py punto    misure.json <foto> px py <foto> px py ...     punto visto in due o più foto: x y z e scarto
-  python3 Tools/foto_veicolo.py combacia misure.json <foto> <render.png>     quanto coincidono le due sagome (foto su fondo bianco)
+  python3 Tools/foto_veicolo.py profili  misure.json <letture.json> <uscita.json>     profili letti in pixel sulle viste di `piano`, portati in metri
+                                                                       alla larghezza vera del pezzo (il formato è scritto in `profili`)
+  python3 Tools/foto_veicolo.py combacia misure.json <foto> <render.png> [maschera.png]     quanto coincidono le due sagome (fondo bianco, o "fondo": "sfumato")
 Le foto stanno in "cartella", o in quella data con --cartella <dove>.
 
 misure.json (esempio vero: Modelli/officina/ciaone_50_foto.json):
   {"passo": 1.025, "raggio": 0.265,                  metri, dalla scheda: distanza fra gli assi (dà la scala) e raggio della gomma
+                                                      (due gomme diverse: {"ant": 0.320, "post": 0.327})
+   "cannotto": 31, "fondo": "sfumato",                facoltativi: gradi dello sterzo; fondo liscio ma non bianco (vedi `combacia`)
    "cartella": "...",                                 dove stanno le foto (fuori dal progetto)
    "foto": {"b1": {"file": "b1.jpg", "lato": -1,      lato da cui si vede: +1 sinistra (+X), -1 destra
                    "ruote": {"post": [cx, cy, rx, ry], "ant": [...]},     ovale a occhio del bordo cerchio-gomma: lo affina da solo
@@ -63,6 +67,8 @@ class Misure:
         with open(percorso, encoding="utf-8") as f:
             self.d = json.load(f)
         self.d["cartella"] = cartella or self.d["cartella"]
+        r = self.d["raggio"]                                               # un numero, o {"ant": .., "post": ..} se le gomme sono diverse
+        self.raggio = r if isinstance(r, dict) else {"ant": r, "post": r}
         self.foto = list(self.d["foto"])
         self.usc = os.path.join(self.d["cartella"], os.path.splitext(os.path.basename(percorso))[0] + "_camere.json")
 
@@ -153,7 +159,7 @@ def risolvi(M):
         dist = d["foto"][n].get("distanza", 4.0)
         c = -basi[i][2] * dist + np.array([0, 0, 0.5])
         v0 += [np.log(d["foto"][n].get("focale", 1.8)), 0, 0, 0, *c, 0.0]
-    v0 += [d.get("raggio_cerchio", d["raggio"] * 0.84), d.get("mezzo_cerchio", 0.018)]
+    v0 += [d.get("raggio_cerchio", M.raggio["ant"] * 0.84), d.get("mezzo_cerchio", 0.018)]
     v0 = np.concatenate([np.array(v0, float), P0.ravel()])
     inc = np.radians(d["cannotto"]) if "cannotto" in d else INCLINAZIONE
     asse = np.array([0, np.sin(inc), np.cos(inc)])
@@ -179,7 +185,7 @@ def risolvi(M):
             r += [(cx + f * q[0] / z - px) * w, (cy + f * q[1] / z - py) * w]
         for i, qual, lato, pts in cerchi:
             f, R, c, cx, cy, ster = cam[i]
-            C = np.array([0, passo / 2 if qual == "post" else -passo / 2, d["raggio"]])
+            C = np.array([0, passo / 2 if qual == "post" else -passo / 2, M.raggio[qual]])
             N = np.array([1.0, 0, 0])
             if qual == "ant":
                 S = giro(asse * ster)
@@ -346,23 +352,47 @@ def punto(M, viste):
     return p
 
 
-def combacia(M, nome, render, largo=1000):
-    """Sagoma della foto (tutto quello che non è fondo bianco) contro sagoma del render. I vuoti stretti si chiudono in tutte e due, le
-    ruote contano piene. Stampa la parte in comune e di quanto il contorno del modello sta lontano da quello della foto."""
+def davanti_al_fondo(f):
+    """Sagoma di un mezzo su un fondo liscio ma non bianco (sfumato, grigio, azzurro): il fondo è una superficie di colore di terzo grado,
+    ricavata dai pixel stessi scartando a giri quelli che non ci stanno; è mezzo tutto quello che dal bordo della foto non si raggiunge."""
+    h, w = f.shape[:2]
+    y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]
+    A = np.stack([x ** i * y ** j for i in range(4) for j in range(4 - i)], -1)
+    ok = (f.mean(2) > 150) & (f.max(2) - f.min(2) < 60)
+    for soglia in (45, 30, 22, 22):
+        k = np.linalg.lstsq(A[ok][::7], f[ok][::7], rcond=None)[0]
+        scarto = np.abs(f - A @ k).max(2)
+        ok = scarto < soglia
+    m = Image.new("L", (w + 2, h + 2), 255)                            # un giro di fondo attorno, da cui parte il secchiello
+    m.paste(Image.fromarray(np.uint8((scarto < 26) * 255)), (1, 1))
+    ImageDraw.floodfill(m, (0, 0), 128)
+    return np.asarray(m)[1:-1, 1:-1] != 128
+
+
+def combacia(M, nome, render, largo=1000, maschera=None):
+    """Sagoma della foto (tutto quello che non è fondo) contro sagoma del render. Con "fondo": "sfumato" nel JSON il fondo non è bianco: si
+    ricava dalla foto e si confrontano le sagome piene, senza i buchi. I vuoti stretti si chiudono in tutte e due, le ruote contano
+    piene. `maschera`: immagine di controllo, rosso = solo modello, blu = solo foto. Stampa la parte in comune e di quanto il contorno del modello sta lontano da quello della foto."""
     foto = M.immagine(nome)
     k = largo / foto.width
     m = (largo, round(foto.height * k))
     f = np.asarray(foto.resize(m, Image.LANCZOS), float)
-    a = Image.fromarray(np.uint8(((f.max(2) - f.min(2) > 30) | (f.mean(2) < 165)) * 255))
+    sfumato = M.d.get("fondo") == "sfumato"
+    a = Image.fromarray(np.uint8((davanti_al_fondo(f) if sfumato else (f.max(2) - f.min(2) > 30) | (f.mean(2) < 165)) * 255))
     b = Image.fromarray(np.uint8((np.asarray(Image.open(render).convert("RGBA").resize(m, Image.LANCZOS))[..., 3] > 127) * 255))
 
     def chiudi(i, n=9):
         q = ImageOps.expand(i, n, 0).filter(ImageFilter.MaxFilter(n)).filter(ImageFilter.MinFilter(n))
         return np.asarray(q.crop((n, n, n + i.width, n + i.height))) > 0
     a, b = chiudi(a), chiudi(b)
+    if sfumato:                                                        # i buchi pieni in tutte e due
+        q = Image.new("L", (m[0] + 2, m[1] + 2), 0)
+        q.paste(Image.fromarray(np.uint8(b * 255)), (1, 1))
+        ImageDraw.floodfill(q, (0, 0), 128)
+        b = np.asarray(q)[1:-1, 1:-1] != 128
     c = M.camere()["foto"][nome]
-    for y in (-M.d["passo"] / 2, M.d["passo"] / 2):                    # dentro i cerchi conterebbe solo dove cade ogni raggio
-        g = [(0.0, y + 0.85 * M.d["raggio"] * np.cos(u), M.d["raggio"] * (1 + 0.85 * np.sin(u))) for u in np.linspace(0, 2 * np.pi, 48, endpoint=False)]
+    for y, rr in ((-M.d["passo"] / 2, M.raggio["ant"]), (M.d["passo"] / 2, M.raggio["post"])):     # dentro i cerchi conterebbe solo dove cade ogni raggio
+        g = [(0.0, y + 0.85 * rr * np.cos(u), rr * (1 + 0.85 * np.sin(u))) for u in np.linspace(0, 2 * np.pi, 48, endpoint=False)]
         q = (np.array(g) - c["c"]) @ np.array(c["R"]).T
         q = [(float(p[0] / p[2] * c["f"] + c["dim"][0] / 2) * k, float(p[1] / p[2] * c["f"] + c["dim"][1] / 2) * k) for p in q]
         i = Image.new("L", m)
@@ -371,6 +401,8 @@ def combacia(M, nome, render, largo=1000):
     for x0, y0, x1, y1 in M.d["foto"][nome].get("togli", []):
         z = (slice(int(y0 * k), int(y1 * k)), slice(int(x0 * k), int(x1 * k)))
         a[z] = b[z] = False
+    if maschera:
+        Image.fromarray(np.uint8(np.stack([255 - 200 * a, 255 - 200 * (a | b) + 0 * a, 255 - 200 * b], -1))).save(maschera)
 
     def bordo(g):
         q = np.zeros_like(g)
@@ -381,6 +413,32 @@ def combacia(M, nome, render, largo=1000):
     mm = 1000 * abs(np.linalg.norm(c["c"])) / (c["f"] * k)              # quanto vale un pixel alla distanza del mezzo
     print(f"[foto] {nome}: sagome in comune {100 * (a & b).sum() / (a | b).sum():.1f}%, contorno lontano {np.median(d) * mm:.0f} mm (metà), {np.percentile(d, 90) * mm:.0f} mm (nove decimi)")
     return a, b
+
+
+def profili(M, letture, out):
+    """I profili letti sulle viste raddrizzate (`piano`), portati alla larghezza vera del pezzo e in metri. File delle letture:
+    {"viste": {"motore_dx": {"foto": "g1", "x": -0.11, "y0": -0.33, "z0": 0.13, "y1": 0.30, "z1": 0.75, "ppm": 3072}, ...},
+     "profili": {"coperchio_cambio": ["motore_dx", -0.082, [[235, 870], [335, 868], ...]], ...}}
+    y0 z0 y1 z1 sono quelli dati a `piano`; ppm = pixel per metro dell'immagine su cui si è letto (se la si è guardata rimpicciolita, meno
+    di quelli chiesti). La x del profilo è quella vera del pezzo: un numero, o una per punto (tubi che girano)."""
+    with open(letture, encoding="utf-8") as f:
+        d = json.load(f)
+    r = {}
+    for nome, (vista, x, px) in d["profili"].items():
+        v = d["viste"][vista]
+        c, lato = M.camere()["foto"][v["foto"]], M.d["foto"][v["foto"]]["lato"]
+        a, b, su = min(v["y0"], v["y1"]), max(v["y0"], v["y1"]), max(v["z0"], v["z1"])
+        xs = x if isinstance(x, list) else [x] * len(px)
+        q = []
+        for (u, w), xv in zip(px, xs, strict=True):
+            p = np.array([v["x"], a + u / v["ppm"] if lato > 0 else b - u / v["ppm"], su - w / v["ppm"]])
+            o = np.array(c["c"])
+            p = o + (p - o) * (xv - o[0]) / (p[0] - o[0])                  # lungo lo sguardo, fino alla x vera
+            q.append([round(float(xv), 4), round(float(p[1]), 4), round(float(p[2]), 4)] if isinstance(x, list) else [round(float(p[1]), 4), round(float(p[2]), 4)])
+        r[nome] = q
+    with open(out, "w", encoding="utf-8") as f:
+        f.write("{\n" + ",\n".join(f'"{k}": {json.dumps(q)}' for k, q in r.items()) + "\n}\n")
+    print("[foto]", out, len(r), "profili")
 
 
 def main():
@@ -405,8 +463,10 @@ def main():
         misura(M, a[2], *map(float, a[3:9]))
     elif a[0] == "punto":
         punto(M, [(a[i], float(a[i + 1]), float(a[i + 2])) for i in range(2, len(a), 3)])
+    elif a[0] == "profili":
+        profili(M, a[2], a[3])
     elif a[0] == "combacia":
-        combacia(M, a[2], a[3])
+        combacia(M, a[2], a[3], maschera=a[4] if len(a) > 4 else None)
     else:
         raise SystemExit(__doc__)
 

@@ -23,6 +23,7 @@ import sys
 import struct
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image
@@ -40,18 +41,18 @@ SERVIZIO = "http://webapps.sit.puglia.it/arcgis/rest/services/Operationals/DBTIC
 CELLA, MARGINE = 25.0, 400.0     # come genera_rilievo.py: stessa griglia
 M_LAT, M_LON = 110574.0, 111320.0
 RIQUADRO = 0.25                  # gradi per richiesta
-PX = 1800                        # pixel per riquadro in latitudine (circa 15 m veri)
+PX = 1800                        # pixel per lato del riquadro (circa 15 m veri in latitudine, 12 in longitudine)
 
 # classe -> (nome, strato del DBT, filtro, colore dell'anteprima, allargamento in pixel). Le ultime vincono sulle prime.
 # Spiagge e scogliere sono strisce di 20-40 m veri: fra i paesi (scala 0,35) sparirebbero sotto il passo della
-# griglia, quindi si allargano di qualche pixel prima di campionarle.
+# griglia, quindi si allargano di qualche pixel prima di campionarle (la spiaggia di 7: con 4 un quarto della sabbia vera diventava scoglio).
 CLASSI = [
     (1, "coltura", 20, None, (214, 196, 92), 0),
     (2, "incolto", 21, None, (176, 168, 120), 0),
     (4, "macchia", 24, "BOSCO_TY<>'02'", (96, 128, 70), 0),
     (3, "pineta", 24, "BOSCO_TY='02'", (30, 92, 48), 1),
     (6, "roccia", 27, "F_NTER_TY='01'", (150, 140, 130), 2),
-    (5, "spiaggia", 27, "F_NTER_TY='16'", (240, 222, 170), 4),
+    (5, "spiaggia", 27, "F_NTER_TY='16'", (240, 222, 170), 7),
 ]
 
 
@@ -64,13 +65,15 @@ def allarga(m, n):
     return m
 
 
-def riquadro(strato, filtro, nome, lat, lon, w, h):
-    """Maschera (h x w, True = classe presente) del riquadro che parte da (lat, lon) in basso a sinistra."""
-    os.makedirs(CACHE, exist_ok=True)
+def riquadro(strato, filtro, nome, lat, lon):
+    """Maschera (PX x PX, True = classe presente) del riquadro che parte da (lat, lon) in basso a sinistra.
+
+    L'immagine deve avere le stesse proporzioni del riquadro in gradi (qui quadrata), anche se in metri non lo è: se no il
+    servizio allarga da solo la latitudine o la longitudine, e tutto finisce fuori posto di qualche chilometro."""
     f = os.path.join(CACHE, f"{nome}_{lat:.2f}_{lon:.2f}.png")
-    if not os.path.exists(f):
+    if not os.path.exists(f) or Image.open(f).size != (PX, PX):      # le immagini vecchie (1384 x 1800) erano sbagliate
         q = {"bbox": f"{lon},{lat},{lon + RIQUADRO},{lat + RIQUADRO}", "bboxSR": 4326, "imageSR": 4326,
-             "size": f"{w},{h}", "dpi": 8,     # dpi basso: gli strati si vedono solo sotto la scala 1:10.000
+             "size": f"{PX},{PX}", "dpi": 8,     # dpi basso: gli strati si vedono solo sotto la scala 1:10.000
              "format": "png32", "transparent": "true", "layers": f"show:{strato}", "f": "image"}
         if filtro:
             q["layerDefs"] = json.dumps({str(strato): filtro})
@@ -106,10 +109,10 @@ def main():
     for t in mondo["towns"]:
         cx, cz = gioco(t["lat"], t["lon"])
         f = os.path.join(RES, "towns", t["id"] + ".json")
-        paese = t
+        r = t["radius"]
         if os.path.exists(f):
-            paese = json.load(open(f, encoding="utf-8"))
-        qui = zona.fuori(paese, X - cx, Z - cz) < 0.15 * paese["radius"]
+            r = json.load(open(f, encoding="utf-8")).get("radius") or r
+        qui = zona.fuori({"radius": r, "lobi": t.get("lobi")}, X - cx, Z - cz) < r * 0.15
         LAT[qui] = t["lat"] + (Z[qui] - cz) / M_LAT
         LON[qui] = t["lon"] + (X[qui] - cx) / (M_LON * cos0)
 
@@ -117,19 +120,19 @@ def main():
     lo0 = math.floor(LON.min() / RIQUADRO) * RIQUADRO
     nla = int(math.ceil((LAT.max() - la0) / RIQUADRO))
     nlo = int(math.ceil((LON.max() - lo0) / RIQUADRO))
-    w = int(PX * cos0 * M_LON / M_LAT)
-    print(f"{nla} x {nlo} riquadri da {RIQUADRO}°, {w} x {PX} px")
+    print(f"{nla} x {nlo} riquadri da {RIQUADRO}°, {PX} x {PX} px")
+    os.makedirs(CACHE, exist_ok=True)
 
     suolo = np.zeros((nz, nx), np.uint8)
     for classe, nome, strato, filtro, _, largo in CLASSI:
-        mosaico = np.zeros((nla * PX, nlo * w), bool)     # riga 0 = nord
-        for i in range(nla):
-            for j in range(nlo):
-                m = riquadro(strato, filtro, nome, la0 + i * RIQUADRO, lo0 + j * RIQUADRO, w, PX)
-                mosaico[(nla - 1 - i) * PX:(nla - i) * PX, j * w:(j + 1) * w] = m
+        mosaico = np.zeros((nla * PX, nlo * PX), bool)     # riga 0 = nord
+        posti = [(i, j) for i in range(nla) for j in range(nlo)]
+        with ThreadPoolExecutor(4) as gruppo:
+            for (i, j), m in zip(posti, gruppo.map(lambda p: riquadro(strato, filtro, nome, la0 + p[0] * RIQUADRO, lo0 + p[1] * RIQUADRO), posti)):
+                mosaico[(nla - 1 - i) * PX:(nla - i) * PX, j * PX:(j + 1) * PX] = m
         mosaico = allarga(mosaico, largo)
         riga = np.clip(((la0 + nla * RIQUADRO - LAT) / RIQUADRO * PX).astype(int), 0, nla * PX - 1)
-        col = np.clip(((LON - lo0) / RIQUADRO * w).astype(int), 0, nlo * w - 1)
+        col = np.clip(((LON - lo0) / RIQUADRO * PX).astype(int), 0, nlo * PX - 1)
         qui = mosaico[riga, col]
         suolo[qui] = classe
         print(f"{nome}: {100.0 * qui.mean():.1f}% dei nodi")

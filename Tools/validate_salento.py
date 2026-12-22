@@ -140,6 +140,13 @@ def main():
             b = s["bracci"]
             if not b or len(b) % 6 or any(abs(b[i + 2] ** 2 + b[i + 3] ** 2 - 1) > 0.05 or b[i + 5] not in (0, 1) for i in range(0, len(b) - 5, 6)):
                 errors.append(f"towns/{t['id']}.json: semaforo sbagliato a {s['x']}, {s['y']} (rilancia Tools/viabilita.py)")
+        # verde vero dentro il paese (Natura.cs)
+        n = dati.get("natura")
+        if n and (sum(n["tratti"][1::2]) != n["lato"] ** 2 or any(not 0 <= c <= 7 for c in n["tratti"][::2]) or n["lato"] * n["cella"] / 2 % 14):
+            errors.append(f"towns/{t['id']}.json: mappa del verde sbagliata (rilancia Tools/natura_paesi.py)")
+        if len(dati.get("piante", [])) % 4 or any(s["kind"] not in ("sentiero", "gradini", "scalinata", "cascata") or len(s["points"]) < 4 or s["width"] <= 0
+                                                  for s in dati.get("sentieri", [])):
+            errors.append(f"towns/{t['id']}.json: piante o sentieri sbagliati (rilancia Tools/natura_paesi.py)")
         # nei paesi di mare vale la costa vera della maschera: il centro può stare sul porto (Leuca)
         if not t.get("coastal") and not point_in_poly(coast, t["lon"], t["lat"]):
             errors.append(f"città '{t['id']}' fuori dalla costa")
@@ -319,6 +326,13 @@ def main():
                               "capo interno e capo esterno [x, y, z, x, y, z]")
             if v.get("tipo") == "moto" and man is None:
                 warnings.append(f"veicoli.json: la moto {vm} non ha 'manubrio': chi guida terrà le mani sulle ginocchia")
+            ped = v.get("pedane")
+            if ped is not None and (len(ped) not in (3, 6) or not all(isinstance(x, (int, float)) and abs(x) < 3 for x in ped)
+                                    or ped[0] <= 0 or (len(ped) == 6 and ped[3] >= 0)):
+                errors.append(f"veicoli.json: model {vm} ha 'pedane' sbagliato: servono tre misure in metri, dove poggia la suola "
+                              "destra [x, y, z], o sei se la sinistra (x negativa) è diversa")
+            if v.get("tipo") == "moto" and ped is None:
+                warnings.append(f"veicoli.json: la moto {vm} non ha 'pedane': chi guida terrà i piedi fuori posto")
             if not isinstance(v.get("gambe", 0), (int, float)) or not 0 <= v.get("gambe", 0) <= 40:
                 errors.append(f"veicoli.json: model {vm} ha 'gambe' sbagliato: gradi da 0 a 40")
         veh_count = len(seen_v)

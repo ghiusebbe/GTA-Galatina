@@ -39,7 +39,7 @@ Tutti i file di lavoro (disegni scaricati, ritagli, render, zip di prova) stanno
    all'utente e fermati.
 2. Se il modello vero è ambiguo (più serie, 3 o 5 porte, prima o dopo il restyling), chiedi quale: una domanda.
 3. **Due ruote**: il disegno a quattro viste quasi non esiste e gli attrezzi delle carrozzerie non servono. Segui
-   `moto-dalle-foto.md`, che dice anche quando conviene un modello scaricato (motore a vista).
+   `moto-dalle-foto.md`, che dice anche come si fa un motore a vista e quando conviene invece un modello scaricato.
 4. Niente marchi veri: nome storpiato come gli altri del gioco, nessuno stemma o scritta del costruttore.
 
 ## 1. Riferimenti da internet: senza un buon disegno non si comincia

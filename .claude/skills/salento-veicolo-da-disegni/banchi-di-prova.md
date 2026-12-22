@@ -120,4 +120,21 @@ Modello `481`, prova del metodo di `moto-dalle-foto.md`: nessun disegno, quattro
 
 Cosa ha insegnato: gli attrezzi delle auto (`scafo_a_binari`, vetri, fessure) qui non servono, ne sono nati altri (`kit_moto.py`,
 `Tools/foto_veicolo.py`); la foto di tre quarti dà le larghezze che il fianco non ha; il convertitore delle moto scaricate rovinava un
-modello già pulito (`"nostra"`). Non dice ancora niente sui motori a vista.
+modello già pulito (`"nostra"`).
+
+## 7. Gilerra Saturnu 500: il motore a vista (dicembre 2026)
+
+Modello `523`, prova del punto 4b di `moto-dalle-foto.md`: sei foto dello stesso esemplare (Museo Nicolis) e la scheda, monocilindrico
+del 1952 con motore, scarico, catena e ammortizzatori tutti fuori.
+- Foto: errore medio 1,6-2,2 pixel (circa 2 mm); le viti del motore, viste in tre foto, tornano entro 2 mm.
+- Sagome dal punto di ogni foto: 96,1 / 94,0 di fianco, 95,3 / 95,6 / 94,6 / 96,2 di tre quarti; contorno a 2-5 mm di mediana. Al primo
+  giro era già 93,5-96,0: i giri dopo sono serviti ai pezzi dentro il contorno.
+- Scheda: larga 0,67 m (0,68), alta 1,03 (1,03), lunga 2,18 (2,10). La lunghezza della scheda non può valere per questa versione: passo e
+  gomme da soli fanno 2,12 m.
+- 65 pezzi, 38.500 triangoli nella zip e 35.000 nell'FBX, 2.500 da lontano. È **il doppio del Ciaone e più delle scaricate** (che col
+  loro budget vanno da 8.000 a 27.000): il prezzo del motore a vista. Pesano soprattutto motore, telaio e dadi.
+- Stimati: il lato interno dei carter, quello che sta sotto il serbatoio, il cavalletto alzato, la larghezza dello scudo del freno dietro.
+
+Cosa ha insegnato: **un motore a vista da zero si fa**, il limite era leggere e trasformare cento contorni a mano, e l'ha tolto `profili`;
+le viti danno le profondità; senza scuro fra le alette e senza cavi il motore non sembra vero anche se le misure sono giuste. Non dice
+niente su motori a più cilindri o moderni.
