@@ -114,8 +114,8 @@ namespace Salento.World
             for (int i = 0; i < px.Length; i++) px[i] = new Color32((byte)rng.Next(256), (byte)rng.Next(256), (byte)rng.Next(256), 255);
             r.SetPixels32(px); r.Apply(true);
             m_terreno.SetTexture("_Rumore", r);
-            Shader.SetGlobalTexture("_SalentoCampi", Texture2D.blackTexture);   // li mette CountrysideGenerator
-            Shader.SetGlobalVector("_SalentoCampiRect", new Vector4(0, 0, 1, 1));
+            Shader.SetGlobalTexture("_SalentoCampi", Texture2D.blackTexture);   // la mette CountrysideGenerator (Campi.cs)
+            Shader.SetGlobalVector("_SalentoCampiRect", new Vector4(0, 0, Campi.Lato, 0));
             Suolo.ImpostaMappa();
             return m_terreno;
         }

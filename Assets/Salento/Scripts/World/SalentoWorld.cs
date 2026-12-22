@@ -1275,8 +1275,12 @@ namespace Salento.World
             }
         }
 
-        public float DistanceToNearestRoad(Vector2 p, out RoadData road)
+        public float DistanceToNearestRoad(Vector2 p, out RoadData road) => DistanceToNearestRoad(p, out road, out _);
+
+        /// <param name="lungo">il tratto di strada più vicino, da un capo all'altro (la sua direzione)</param>
+        public float DistanceToNearestRoad(Vector2 p, out RoadData road, out Vector2 lungo)
         {
+            lungo = Vector2.zero;
             if (m_roadGrid == null || m_roadGridCount != Roads2D.Count) BuildRoadGrid();
             float best = float.MaxValue;
             road = null;
@@ -1296,7 +1300,7 @@ namespace Salento.World
                         foreach (var s in segs)
                         {
                             float d = (PolygonUtil.ClosestPointOnSegment(s.a, s.b, p) - p).magnitude - s.road.width * 0.5f;
-                            if (d < best) { best = d; road = s.road; }
+                            if (d < best) { best = d; road = s.road; lungo = s.b - s.a; }
                         }
                     }
             }
