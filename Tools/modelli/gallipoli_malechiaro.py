@@ -458,9 +458,10 @@ def passerella():
     d = unita(b - a)
     n = destra(d) * 1.15
     P = lambda t, s: a + (b - a) * t + n * s
-    z = lambda t: .03 + (D - .03) * min(1, t * 1.02)
+    z = lambda t: .11 + (D - .11) * min(1, t * 1.02)                        # sopra il cordolo della banchina
     poli("mch_tavolato", [(*P(0, 1), z(0)), (*P(0, -1), z(0)), (*P(1, -1), z(1)), (*P(1, 1), z(1))], (0, 0, 1))
     poli("mch_scuro", [(*P(0, 1), z(0) - .2), (*P(0, -1), z(0) - .2), (*P(1, -1), z(1) - .2), (*P(1, 1), z(1) - .2)], (0, 0, -1))
+    quadro("mch_palo", P(0, 1), P(0, -1), 0, z(0), -d)
     for s in (1, -1):
         quadro("mch_palo", P(0, s), P(1, s), z(0) - .2, z(0), n * s, h0b=z(1) - .2, h1b=z(1))
         A, B = P(.03, s * .96), P(.985, s * .96)
