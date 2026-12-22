@@ -72,6 +72,18 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 35. **Costruire sulla curva**: in `scultura` c'è `Filo(pl)` (una linea in pianta: `volto(t)` mette il piano di lavoro in un suo punto, `ogni(passo, fai)` ripete
     dentelli e ovoli), `muro_curvo`, `corsa`, `onda` (cornice che sale e scende), `sagoma` (cornice lungo un arco del prospetto), `squame`, `punte_curve`,
     `fusto_strigilato`, `mazzo`. Le mezze facciate si fanno una volta e si specchiano con `s = ±1`; le cornici dei tratti curvi vanno allungate sotto quelle dei risalti.
+36. **La scala non si appende mai a una misura sola.** Le foto danno le proporzioni, non la grandezza: San Matteo era tutta un quinto più piccola del vero
+    perché l'unico metro era la larghezza di OSM, coperta dalle case ai lati. Servono almeno due metri indipendenti che vadano d'accordo:
+    - `Tools/ctr_cache/<paese>.json` (Carta Tecnica Regionale): `gronde` e `piedi` sono quote; gronda meno piede = altezza vera di ogni corpo;
+      `corpi` e `divisori` danno pianta e muri interni. Guardala **prima** di stimare navata, presbiterio e retro;
+    - l'ombra dei pinnacoli su un tetto piano nell'ortofoto: due punti alla stessa altezza tengono la loro distanza vera;
+    - l'altezza degli occhi di chi ha scattato (circa 1,6 m sopra la strada), come controllo grossolano.
+    Se la facciata è già scritta, si ingrandisce alla fine (`VERO` e `ingrandisci()` in `lecce_san_matteo.py`); il corpo si scrive in metri veri.
+37. **Prima di scrivere "stimato", cerca il sito della parrocchia e il tour virtuale.** Le parrocchie pubblicano il testo delle epigrafi, il numero delle
+    finestre, le campane. Un panorama a 360° è una foto a lente nota (una faccia del cubo = 90°): bastano 6-7 punti del modello per ritrovare da dove è
+    stato scattato, e poi si rende il modello dallo stesso punto. È la vista del giocatore: fa vedere errori che le foto da lontano nascondono.
+    Il `robots.txt` si controlla prima; le immagini restano fuori dal repo.
+38. **Tutte le annate delle ortofoto**, non due: campanile, archi rampanti e finestre si vedono solo in quelle in cui il tetto pende dalla parte giusta.
 
 **In riva al mare** l'orizzonte è un regalo: dice inclinazione e rollio della camera senza segnare altri punti. **Fari e torri tonde**: i bordi
 sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgenti/punta_palascia/`.
@@ -134,7 +146,7 @@ Errori già fatti, da cercare apposta:
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000, San Matteo a Lecce 104.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000, San Matteo a Lecce 119.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
 - `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`. Se si mescolano i colori (maioliche, muri di due pietre) metti `ob["lod1_fermi"] = "mat1,mat2"`: quei materiali non vengono alleggeriti. Le lastre da 1-2 cm sul muro da lontano spariscono: fai due muri veri;

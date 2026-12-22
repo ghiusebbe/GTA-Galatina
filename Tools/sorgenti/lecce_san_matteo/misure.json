@@ -1,6 +1,6 @@
 {
  "modello": {
-  "scala": 1.0,
+  "scala": 1.2,
   "origine": [
    0,
    -18
@@ -9,7 +9,7 @@
    1,
    0
   ],
-  "terra": 0.45
+  "terra": 0.54
  },
  "foto": {
   "cic": {
