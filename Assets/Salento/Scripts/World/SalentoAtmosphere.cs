@@ -209,6 +209,7 @@ namespace Salento.World
             Color orizz = Color.Lerp(new Color(0.10f, 0.11f, 0.18f), new Color(0.42f, 0.39f, 0.35f), day);
             Color terra = Color.Lerp(new Color(0.05f, 0.05f, 0.08f), new Color(0.34f, 0.27f, 0.19f), day);
             orizz = Color.Lerp(orizz, new Color(0.55f, 0.36f, 0.30f), dusk * 0.5f);
+            cielo = Color.Lerp(cielo, new Color(0.54f, 0.40f, 0.38f), dusk * 0.5f);   // al tramonto si scalda anche il cielo, meno dell'orizzonte
             Color grigio = new Color(0.42f, 0.44f, 0.48f), tempesta = new Color(0.22f, 0.25f, 0.32f);
             cielo = Color.Lerp(Color.Lerp(cielo, grigio, cloudy * 0.45f), tempesta, storm * 0.65f);
             orizz = Color.Lerp(Color.Lerp(orizz, grigio, cloudy * 0.45f), tempesta, storm * 0.65f);
@@ -216,10 +217,10 @@ namespace Salento.World
             float dentroK = Mathf.Lerp(1f, 0.7f, m_interno);
             Color lampo = Color.white * (outdoorFlash * 0.30f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            // niente ambientLight qui: per Unity è lo stesso valore di ambientSkyColor e cancellerebbe il colore del cielo
             RenderSettings.ambientSkyColor = (cielo + lampo) * dentroK;
             RenderSettings.ambientEquatorColor = (orizz + lampo) * dentroK;
             RenderSettings.ambientGroundColor = (terra + lampo) * dentroK;
-            RenderSettings.ambientLight = (orizz + lampo) * dentroK;   // chi legge ancora il colore piatto
 
             // correzione colore del filtro PS2 (PsxPost): contrasto, saturazione, tinta e ombre per l'ora del giorno
             float notte = 1f - day;

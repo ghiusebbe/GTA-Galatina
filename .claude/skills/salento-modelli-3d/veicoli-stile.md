@@ -38,7 +38,7 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
 - **Poi rifai la versione da lontano**: `blender -b --python Tools/veicoli_lontani.py -- <id>` (anche nel cloud, senza id fa solo
   quelli cambiati). Oltre i 40 m il gioco mostra quella (`Resources/Salento/VeicoliLontani/<id>.bytes`): se resta vecchia, da
   lontano si vede un'altra auto. `Tools/validate_salento.py` avvisa. Per guardarla accanto all'auto intera, a 40 m e con le
-  480 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`.
+  720 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`.
 - **Poi la targa e lo stemma**: `blender -b --python Tools/posa_targhe.py -- <id>` e poi `blender -b --python Tools/posa_stemmi.py`;
   guarda la foto con `... posa_targhe.py -- anteprima <png> <id>`. Le targhe le monta il gioco (`Core/Targhe.cs`, tipo nel campo `targa`
   di `veicoli.json`): quella del modello viene nascosta se è l'oggetto `Targhe` o un materiale `targa*`. Se invece è dipinta nella

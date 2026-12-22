@@ -11,6 +11,7 @@ Legge Tools/osm_cache/<paese>.osm (osm_download.py --town). Da rilanciare dopo o
   svolte          [da x, y, incrocio x, y, a x, y, ...]: svolte vietate
   segnali         [{k: tipo, p: [x, y, gradi, larghezza, alto, ...]}]: punto sull'asse della via, verso di chi legge il
                   cartello (bussola), larghezza della via (negativa = senso unico), altezza del centro sul palo. Ci sono anche le "strisce" pedonali
+Poi Tools/segnali_minori.py aggiunge tutto il resto: frecce e scritte sull'asfalto, direzioni, nomi delle vie, parcheggi...
 Veri da OSM: sensi unici (e quindi divieto d'accesso e senso unico), rotatorie, limiti, ZTL, svolte, sosta, strisce, fermate,
 stop e precedenze dove OSM li segna. Dedotti: gli stop e le precedenze che OSM non segna, dove una via minore entra in una
 strada principale senza semaforo.
@@ -22,13 +23,13 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import segnali_minori  # noqa: E402
 import semafori as sem  # noqa: E402
 import zona  # noqa: E402
+from segnali_minori import alto_segno  # noqa: E402
 from semafori import QUI, RES, aggancia, carica, contromano, incroci_vicini, lungo, prio, rete  # noqa: E402
 
 LIMITI, ALTEZZE = (20, 30, 40, 60, 70, 80, 90), (23, 28, 30, 35, 40)
-METRI = {s["k"]: s["m"] for s in json.load(open(os.path.join(RES, "segnali.json"), encoding="utf-8"))["segni"]}   # lato dei cartelli
-METRI["paese"] = 0.5
 NON_PER_TUTTI = {"private", "permit", "destination", "delivery", "permissive"}
 
 
@@ -110,24 +111,38 @@ class Cartelli:
         self.p = {}             # tipo -> lista piatta
         self.pali = []
 
-    def metti(self, tipo, punto, verso, larga, unico=False):
-        """Cartello a destra di chi va verso 'verso'; se lì c'è già un palo ci si attacca sopra (al massimo in tre)."""
+    def metti(self, tipo, punto, verso, larga, unico=False, quanti=3, solo=False):
+        """Cartello a destra di chi va verso 'verso'; se lì c'è già un palo ci si attacca sopra (al massimo in 'quanti').
+        solo = pannelli di direzione: vogliono un palo loro."""
         a = round(math.degrees(math.atan2(verso[0], verso[1]))) % 360
         sotto = 2.2
         palo = (punto[0] + verso[1] * larga / 2, punto[1] - verso[0] * larga / 2)
         for q in self.pali:
-            if math.dist(q["palo"], palo) < 2.5 and abs((q["a"] - a + 180) % 360 - 180) < 35:
-                if tipo in q["tipi"] or len(q["tipi"]) >= 3:
+            if math.dist(q["palo"], palo) < 2.5 and abs((q["a"] - a + 180) % 360 - 180) < 35 and q["solo"] == solo:
+                if tipo in ("paese", "fine_paese") and tipo not in q["tipi"]:       # vuole due pali suoi: 4 m più avanti
+                    return self.metti(tipo, (punto[0] + verso[0] * 4, punto[1] + verso[1] * 4), verso, larga, unico, quanti, solo)
+                if tipo in q["tipi"] or len(q["tipi"]) >= quanti or "paese" in q["tipi"] or "fine_paese" in q["tipi"]:
                     return
-                sotto, punto, a, larga = 2.22 + sum(METRI[t] for t in q["tipi"]), q["punto"], q["a"], q["larga"]
+                sotto, punto, a, larga, unico = 2.22 + sum(alto_segno(t) + 0.02 for t in q["tipi"]), q["punto"], q["a"], q["larga"], q["unico"]
                 q["tipi"].append(tipo)
                 break
         else:
-            self.pali.append({"palo": palo, "a": a, "tipi": [tipo], "punto": punto, "larga": larga})
-        self.p.setdefault(tipo, []).extend([round(punto[0], 1), round(punto[1], 1), a, round(larga, 1) * (-1 if unico else 1), round(sotto + METRI[tipo] / 2, 2)])
+            self.pali.append({"palo": palo, "a": a, "tipi": [tipo], "punto": punto, "larga": larga, "unico": unico, "solo": solo})
+        self.p.setdefault(tipo, []).extend([round(punto[0], 1), round(punto[1], 1), a, round(larga, 1) * (-1 if unico else 1), round(sotto + alto_segno(tipo) / 2, 2)])
+
+    def esatto(self, tipo, punto, verso, alto):
+        """Cartello con un palo proprio in quel punto (isole, rotatorie): larghezza 0. alto = centro del cartello."""
+        self.p.setdefault(tipo, []).extend([round(punto[0], 2), round(punto[1], 2), round(math.degrees(math.atan2(verso[0], verso[1]))) % 360, 0, alto])
+
+    def sotto(self, punto, a, tipo):
+        """Pannello in più sul palo che ha un cartello in quel punto."""
+        for q in self.pali:
+            if math.dist(q["punto"], punto) < 0.2 and abs((math.degrees(a) - q["a"] + 180) % 360 - 180) < 2:
+                self.metti(tipo, q["punto"], (math.sin(a), math.cos(a)), q["larga"], q["unico"])
+                return
 
 
-def segnaletica(d, att, nodi, svolte_osm):
+def segnaletica(d, att, nodi, svolte_osm, osm=None):
     """Cartelli e svolte vietate. att = attributi per via; nodi = [(tipo, (x, y), tag)]; svolte = [(tipo, da, incrocio, a)]"""
     ways = d["ways"]
     di = {id(w): a for w, a in zip(ways, att)}
@@ -164,6 +179,8 @@ def segnaletica(d, att, nodi, svolte_osm):
             strisce.append((q, a, b, w))
             C.p.setdefault("strisce", []).extend([round(q[0], 1), round(q[1], 1), round(math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))) % 360, round(w["width"], 1), 0])
 
+    linee = []                                    # (incrocio, vicino, via, tipo, metri): anche i semafori
+
     def linea(v, n, w, tipo, metri=None):         # stop e precedenza: se ci sono le strisce la linea sta prima
         m = max(mezza(v, n) + 1.5, metri or 0)
         for k in range(2, 14):
@@ -171,6 +188,7 @@ def segnaletica(d, att, nodi, svolte_osm):
             if resto > 0 and any(math.dist(p, q[0]) < 0.8 for q in strisce):
                 m = max(m, k + 3.0)
         arriva(v, n, w, tipo, metri=m)
+        linee.append((v, n, w, tipo, lungo(v, n, g, m)[2]))
 
     # --- svolte vietate
     svolte = []
@@ -292,6 +310,25 @@ def segnaletica(d, att, nodi, svolte_osm):
             if (v, n) not in contro:
                 C.metti("paese", p, (-u[0], -u[1]), w["width"])
                 porte.append(v)
+    if osm is not None:
+        # carreggiate separate: la via che esce soltanto non ha il cartello d'inizio, ma quello di fine sì
+        for v, arrivi in g.items():
+            if len(arrivi) == 1 and prio(arrivi[0][1]["kind"]) >= 2 and zona.fuori(d, *v) > -6 and (v, arrivi[0][0]) in contro and all(math.dist(v, q) > 4 for q in porte):
+                porte.append(v)
+        porte = [(v, *g[v][0]) for v in porte]
+        for s in d.get("semafori", []):
+            for i in range(0, len(s["bracci"]), 6):
+                p, u = tuple(s["bracci"][i:i + 2]), s["bracci"][i + 2:i + 4]
+                h = aggancia(p, g, 1.5)
+                if h:                                     # l'incrocio che il braccio ha davanti
+                    a, b = (h[1], h[2]) if (h[2][0] - h[1][0]) * u[0] + (h[2][1] - h[1][1]) * u[1] > 0 else (h[2], h[1])
+                    m, w = math.dist(h[3], b), next(w for n, w in g[a] if n == b)
+                    while len(g[b]) == 2 and m < 40:
+                        a, b = b, next(n for n, _ in g[b] if n != a)
+                        m += math.dist(a, b)
+                    if len(g[b]) >= 3 and m < 45:
+                        linee.append((b, a, w, "semaforo", m))
+        segnali_minori.minori(d, C, g, contro, A, osm, linee, strisce, porte, semaf, svolte)
     return [{"k": k, "p": p} for k, p in sorted(C.p.items())], svolte
 
 
@@ -311,14 +348,23 @@ def elabora(paese):
             nodi.append((t["highway"], p, t))
         if t.get("traffic_calming") in ("bump", "table", "hump"):
             nodi.append(("bump", p, t))
-    vie = {}
+    fili = {w.get("id"): [w] for w in root.iter("way")}
+    vie, luoghi = {}, [(tag(n), [pos[n.get("id")]], False) for n in root.iter("node") if n.find("tag") is not None]
     for w in root.iter("way"):
         t = tag(w)
+        if t:
+            p = [pos[q.get("ref")] for q in w.iter("nd") if q.get("ref") in pos]
+            if p:
+                luoghi.append((t, p, p[0] == p[-1]))
         if "highway" in t:
             vie[w.get("id")] = (t, [pos[q.get("ref")] for q in w.iter("nd") if q.get("ref") in pos])
     svolte = []
     for r in root.iter("relation"):
         t = tag(r)
+        if t.get("type") == "multipolygon":
+            p = [pos[q.get("ref")] for x in r.iter("member") if x.get("role") == "outer" for w in fili.get(x.get("ref"), ()) for q in w.iter("nd") if q.get("ref") in pos]
+            if p:
+                luoghi.append((t, p, True))
         m = {x.get("role"): x for x in r.iter("member")}
         if t.get("type") == "restriction" and t.get("restriction") and {"from", "via", "to"} <= set(m) and m["via"].get("type") == "node":
             f, v, a = m["from"].get("ref"), m["via"].get("ref"), m["to"].get("ref")
@@ -333,13 +379,16 @@ def elabora(paese):
                 w[k] = a[k]
     d["semafori"] = sem.impianti(*sem.segni(osm, lambda lon, lat: ((lon - d["centerLon"]) * 111320 * cos0, (lat - d["centerLat"]) * 110574)),
                                  rete(d["ways"]), contromano(d["ways"]))
-    d["segnali"], sv = segnaletica(d, att, nodi, svolte)
+    segnali_minori.carica_paesi()
+    d["segnali"], sv = segnaletica(d, att, nodi, svolte, luoghi)
     d["svolte"] = [round(v, 1) for v in sv]
     d["oggetti"] = [o for o in d.get("oggetti", []) if o["kind"] != "strisce"]
     json.dump(d, open(os.path.join(RES, "towns", paese + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     conta = {s["k"]: len(s["p"]) // 5 for s in d["segnali"]}
-    print(f"  {paese}: {sum(1 for w in d['ways'] if w.get('senso'))} vie a senso unico, {len(d['semafori'])} semafori, "
-          f"{len(sv) // 6} svolte vietate, {sum(conta.values())} cartelli {conta}")
+    scritti = sum(n for k, n in conta.items() if k[0] == "=")
+    print(f"  {paese}: {sum(1 for w in d['ways'] if w.get('senso'))} vie a senso unico, {len(d['semafori'])} semafori, {len(sv) // 6} svolte vietate, "
+          f"{sum(conta.values()) - scritti} cartelli {dict((k, n) for k, n in conta.items() if k[0] != '=')}, {scritti} pannelli scritti, "
+          f"{sum(len(t['p']) // 5 for t in d['terra'])} disegni a terra, {sum(len(t['p']) // 4 for t in d['targhe'])} targhe sui muri, {len(d['stalli']) // 3} posti auto")
 
 
 def mappa(paese, cartella):

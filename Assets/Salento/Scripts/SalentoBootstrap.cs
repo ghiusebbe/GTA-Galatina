@@ -395,7 +395,7 @@ namespace Salento
             {
                 foreach (var sw in net.sidewalks)
                 {
-                    if (sw.halfWidth < 2.8f || sw.via.sosta != 0) continue;   // divieto di sosta
+                    if (sw.halfWidth < 2.8f || sw.via.sosta != 0 || sw.via.stalli > 0f) continue;   // divieto di sosta, o posti già dipinti (punto 1)
                     if (world.FuoriPaese(town, sw.pos) > town.radius * -0.15f) continue;
                     bool ce = centro(sw.pos);
                     for (int lato = -1; lato <= 1; lato += 2)

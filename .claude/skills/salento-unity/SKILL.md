@@ -60,7 +60,7 @@ poi cerca `error CS` nel log.
 
 ## Stile PS2 (vedi `Docs/Salento/STILE.md`)
 
-- `Core/PsxLook.cs` sulla camera principale, aggiunto da `SalentoBootstrap`, con `Resources/Salento/PsxPost.shader`: immagine a 480 righe, morbida, dithering leggero. L'HUD in OnGUI resta nitido. Non tornare ai 240p della PS1.
+- `Core/PsxLook.cs` sulla camera principale, aggiunto da `SalentoBootstrap`, con `Resources/Salento/PsxPost.shader`: immagine a 720 righe, morbida, bordi lisciati (l'utente ha voluto il filtro più leggero dei 480 iniziali). L'HUD in OnGUI resta nitido. Non tornare ai 240p della PS1.
 - Priorità dell'utente: **prima le meccaniche**, tante cose da fare. Lista di idee (MIT, senza codice): github.com/raduacg/game-mechanics-optimizations.
 
 ## Approfondimenti (in questa cartella: leggi quello che serve prima di cominciare)
