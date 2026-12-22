@@ -581,13 +581,14 @@ class Sportello:
         def leggi(albero, facce, segno):
             xs, uvs = [], []
             for p, d in zip(G, D):
-                x = j = None
+                letti = []
                 for m in (0.001, 0.003, 0.006, 0.010, 0.015, 0.022):
-                    q = (p[0] + d[0] * m * segno, p[1] + d[1] * m * segno)
-                    x, j = self.pelle_x(albero, *q)
-                    if x is not None and x > self.riga(p[1]) - 0.16:
-                        break
-                    x = None
+                    x, j = self.pelle_x(albero, p[0] + d[0] * m * segno, p[1] + d[1] * m * segno)
+                    if x is not None and x > self.riga(p[1]) - 0.16 and (m < 0.02 or not letti):
+                        letti.append((x, j))
+                # la più vicina alla linea; con "bordo": "lamiera" non il fondo del solco, se accanto c'è la lamiera più in fuori
+                fuori = 0.006 if self.dati.get("bordo") == "lamiera" else 1.0
+                x, j = next((t for t in letti if t[0] > max(letti)[0] - fuori), (None, None))
                 xs.append(x)
                 m = self.mats[facce[j][3]] if x is not None else None
                 uvs.append(facce[j][1][0] if m is not None and m.name.startswith("vernice") else None)
