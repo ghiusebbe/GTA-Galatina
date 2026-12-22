@@ -43,6 +43,7 @@ Stato dei modelli fatti:
 | Castro | Torre Capanne e mura | `castro_torrione` | da importare | dicembre 2026; vasi con gazanie CC0 |
 | Castro | Porto vecchio e depositi dei pescatori | `castro_porto_vecchio` | da importare | dicembre 2026 |
 | Castro | Grotta Zinzulusa | `castro_zinzulusa` | da importare | dicembre 2026 |
+| Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Castello Angioino e Rivellino | `gallipoli_castello` | da importare | dicembre 2026; 14.713 triangoli, quasi al tetto |
 | Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | da importare | dicembre 2026; rilievi modellati, lato nord liscio |
 | Nardò | Piazza Salandra, Guglia dell'Immacolata | `nardo_piazza` | da importare | dicembre 2026; 12.052 triangoli |
@@ -89,7 +90,6 @@ edifici generici.
 | Paese | Luogo proposto | Note |
 |---|---|---|
 | Nardò | Sedile e Chiesa di San Trifone (Piazza Salandra) | completano la piazza attorno alla guglia |
-| Gallipoli | Cattedrale di Sant'Agata | facciata barocca molto intagliata |
 | Gallipoli | Ponte seicentesco e mercato del pesce | accanto al castello e alla Fontana Greca |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |

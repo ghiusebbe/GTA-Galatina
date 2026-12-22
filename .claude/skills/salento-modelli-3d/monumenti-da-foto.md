@@ -38,6 +38,11 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 10. **Uno spigolo sul bordo della foto è quasi sempre tagliato**: non segnarlo. A Sant'Oronzo un angolo finto spostava il fusto di 20 pixel mentre lo scarto sembrava ottimo: guarda la sovrapposizione anche dove non hai segnato punti.
 11. Prima di fidarti di una vecchia descrizione ingrandisci: il "leone" della torre era un trofeo d'armi, su un pilastro che nel modello mancava.
 12. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
+13. **La sovrapposizione che combacia non basta a dire che le quote sono giuste.** A Sant'Agata la facciata veniva alta il 12% di troppo e le foto sembravano a posto lo stesso. Controlla con ciò che sai già: la gronda di un fianco lungo deve venire orizzontale, la sua lunghezza deve essere quella di OSM, il colmo quello del DBT, la focale una misura normale (24-35 mm). Vincola la gronda e prova più altezze: vale quella con lo scarto più basso.
+14. Se le quote risultano sbagliate a ricetta già scritta, non riscrivere i numeri: una tabella "letta → vera" davanti a `kit.P` (classe `Quota` in `gallipoli_cattedrale.py`), che sposta senza schiacciare ciò che è tondo o scolpito.
+15. **Foto ritoccate o fatte con l'IA** girano anche sui siti turistici: se le aperture non coincidono fra due foto, scartala.
+16. **Ortofoto anche alla fine**, e guarda i tetti: le foto dal basso non li mostrano. A Sant'Agata ha scoperto le falde di coppi sulla navata e un pezzo di tetto mancante (nel contorno blu un buco vuol dire "qui non c'è niente").
+17. Paracarri, fioriere e gradini: prima di farli controlla dove passa la strada del gioco (`towns/<paese>.json`), spesso è a filo della facciata.
 
 **In riva al mare** l'orizzonte è un regalo: dice inclinazione e rollio della camera senza segnare altri punti. **Fari e torri tonde**: i bordi
 sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgenti/punta_palascia/`.
@@ -88,6 +93,9 @@ Errori già fatti, da cercare apposta:
 | Mantello, vela o mitria con un pezzo mancante | lamiera non chiusa: le normali si girano e `togli_nascoste()` leva la faccia sbagliata | guscio chiuso su tutti i bordi (anche quello coperto), un materiale solo, spessore che non si rovescia in punta. Controlla l'FBX con `use_backface_culling` acceso: è quello che fa Unity |
 | Vesti a salsicciotti | pieghe fatte tutte con `scolpisci()` | corpo, testa e mani scolpiti; mantello, cotta e mantellina come lamiere sottili ondulate (`_so_telo()`, `_so_piviale()` in `monumenti.py`) |
 | Fondi scuri che vengono chiari | materiale a tinta unita accanto a materiali con texture | dai una texture anche ai fondi |
+| Pareti curve delle nicchie sparite | facce fatte a mano col verso sbagliato: `togli_nascoste()` le crede coperte | rovescia l'ordine dei vertici; controlla con `use_backface_culling` |
+| Da lontano cornici, spigoli e quadranti si sfaldano | troppi pezzi piccoli tenuti, il taglio a 25.000 rovina i muri | `lod1_min` più alto (0,85) e in `lod1_fermi` tutti i materiali di muri e cornici: si alleggeriscono solo figure e statue |
+| Ghirlande e festoni a palline | sfere in fila | tralcio di foglie (`tralcio()` in `gallipoli_cattedrale.py`) |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
 | Buchi nel terreno o nelle rocce | `togli_nascoste()` su quadrati non piani: il centro della faccia sta sotto la sua stessa piega | terreni e nastri sempre in triangoli (`chiusa()` in `punta_palascia.py`) |
 | Intonaco caduto "a leopardo" | chiazze tonde sparse | manca dal basso: fascia col bordo alto frastagliato (`risalita()` in `punta_palascia.py`), chiazze libere solo una o due |
@@ -97,11 +105,11 @@ Errori già fatti, da cercare apposta:
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
 - `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`. Se si mescolano i colori (maioliche, muri di due pietre) metti `ob["lod1_fermi"] = "mat1,mat2"`: quei materiali non vengono alleggeriti. Le lastre da 1-2 cm sul muro da lontano spariscono: fai due muri veri;
-- `_collider` sotto 2.000-3.000: se il conteggio è più alto metti una collezione `Collider`;
+- `_collider` sotto 2.000-3.000: se il conteggio è più alto metti una collezione `Collider`, e per le parti alte bastano scatole invisibili (`masse_alte()` in `gallipoli_cattedrale.py`: da 7.240 a 1.024);
 - arredi e pezzi ripetuti molte volte (lampioni, panchine, case) restano leggeri: lì il numero si moltiplica;
 - texture da 128 a 256 px: sul telefono pesano più dei triangoli;
 - oltre 150.000 triangoli in un luogo solo fermati: di solito c'è qualcosa di sprecato. Se servono davvero, dillo all'utente.
