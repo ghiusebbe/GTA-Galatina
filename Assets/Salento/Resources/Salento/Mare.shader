@@ -1,7 +1,8 @@
-// Acqua del mare e delle fontane, leggera (va anche sui telefoni): niente riflessi veri né mappa di profondità.
+// Acqua del mare e delle fontane, leggera (va anche sui telefoni): niente telecamera dei riflessi né mappa di profondità.
 // Increspature = una texture di onde (SalentoMaterials.Onde) letta a tre scale che scorrono in versi diversi;
-// guardando in giù l'acqua è turchese e trasparente (si vede il fondale), verso l'orizzonte blu e piena col
-// colore del cielo; il sole ci luccica sopra. Di notte segue la luce dell'ambiente.
+// guardando in giù l'acqua è turchese e trasparente (si vede il fondale), verso l'orizzonte riflette il cielo di
+// quel momento (Cielo.cginc: sfumatura, alone del sole, nuvole). Il sole e la luna ci lasciano la scia, spezzata
+// dalle onde: più sono bassi, più è lunga.
 Shader "Salento/Mare"
 {
     Properties
@@ -26,11 +27,14 @@ Shader "Salento/Mare"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
+            #pragma target 3.0
             #include "UnityCG.cginc"
             #include "Lighting.cginc"
+            #include "Cielo.cginc"
 
             fixed4 _Color, _Fondo;
             sampler2D _Onde;
+            sampler2D _CieloNuvole;      // giro d'orizzonte delle nuvole, messo da World/Cielo.cs
             float _Forza;
 
             struct v2f
@@ -54,27 +58,54 @@ Shader "Salento/Mare"
                 float2 p = i.wpos.xz;
                 float t = _Time.y;
                 float3 versoCamera = _WorldSpaceCameraPos - i.wpos;
-                float vicino = saturate(1 - length(versoCamera) / 220);
+                float quanto = length(versoCamera);
+                float vicino = saturate(1 - quanto / 220);
+                float lontano = saturate(quanto / 420);
 
-                // onde lunghe, medie e (solo da vicino) increspature fitte
+                // onde lunghe, medie e (solo da vicino) due increspature fitte
                 float2 a = tex2D(_Onde, p * 0.0087 - t * float2(0.006, 0.009)).rg;
                 float2 b = tex2D(_Onde, p * 0.031 + t * float2(0.011, 0.007)).rg;
                 float2 c = tex2D(_Onde, p * 0.11 + t * float2(-0.020, 0.016)).rg;
-                float2 pend = (a + b - 1) + (c - 0.5) * vicino;
-                float3 N = normalize(float3(pend.x * _Forza, 1, pend.y * _Forza));
+                float2 d = tex2D(_Onde, p * 0.37 + t * float2(0.041, -0.033)).rg;           // il pizzicorio sotto barca
+                float2 lunghe = a + b - 1;
+                float2 pend = (lunghe + (c - 0.5) * vicino + (d - 0.5) * saturate(1 - quanto / 60) * 0.55) * _Forza;
+                float3 N = normalize(float3(pend.x, 1, pend.y));
 
-                float3 V = normalize(versoCamera);
+                float3 V = versoCamera / quanto;
                 float3 L = normalize(_WorldSpaceLightPos0.xyz);
                 float fres = pow(1 - saturate(dot(V, N)), 4);
 
                 // luce piena = 1 (ambiente e sole insieme arrivano a 1,5 e sbiancavano l'acqua)
                 float3 luce = saturate(UNITY_LIGHTMODEL_AMBIENT.rgb * 0.8 + _LightColor0.rgb * saturate(dot(N, L)) * 0.6);
                 float3 col = lerp(_Color.rgb, _Fondo.rgb, saturate(fres * 1.4)) * luce;
-                col += unity_FogColor.rgb * fres * 0.25;                                    // il cielo verso l'orizzonte
-                col += _LightColor0.rgb * pow(saturate(dot(normalize(L + V), N)), 140) * 1.6;   // luccichio del sole
                 col += luce * smoothstep(0.66, 0.78, a.r * 0.5 + b.g * 0.5) * 0.10;         // creste più chiare
 
-                fixed4 o = fixed4(col, lerp(_Color.a, 1, saturate(fres * 1.6)));
+                // il cielo riflesso; da lontano si vede il fianco delle onde, che guarda un po' più in alto
+                float3 R = reflect(-V, N);
+                R.y = abs(R.y) + 0.03 + 0.10 * lontano;
+                R = normalize(R);
+                float3 cielo = cieloAlone(cieloSfumatura(R.y), saturate(dot(R, _CieloSole.xyz)));
+                // le nuvole su onde più calme: con quelle vere si accartocciano in tanti anellini
+                float3 Q = reflect(-V, normalize(float3(lunghe.x * 0.10, 1, lunghe.y * 0.10)));
+                float gradi = asin(saturate(abs(Q.y))) * 57.29578;
+                float2 nube = tex2Dlod(_CieloNuvole, float4(atan2(Q.x, Q.z) * 0.1591549 + _CieloVento.x, min(gradi / 45, 0.99), 0, 0)).rg;
+                cielo = lerp(cielo, lerp(_CieloOmbra.rgb, _CieloLuce.rgb, nube.r), nube.g * _CieloLuce.w * 0.55 * (1 - lontano) * (1 - smoothstep(30, 44, gradi)));
+                cielo = lerp(cielo, (_CieloOmbra.rgb + _CieloLuce.rgb) * 0.5, _CieloOmbra.w * 0.6);
+                cielo = lerp(unity_FogColor.rgb, cielo, _CieloBasso.w);                     // senza cielo (anteprime) la nebbia
+                col = lerp(col, cielo, saturate(fres * 0.80 + 0.03));
+
+                // scia del sole, o della luna quando il sole è sotto: le onde inclinate giuste fanno da specchio
+                float disole = step(0.001, _CieloSole.w);
+                float3 astro = lerp(_CieloLuna.xyz, _CieloSole.xyz, disole);
+                float3 H = normalize(astro + V);
+                float2 manca = H.xz / max(H.y, 0.05) - pend;                                // quanto manca all'inclinazione giusta
+                float largo = lerp(0.0035, 0.045, saturate(quanto / 300));                   // lontano le onde si mescolano: scia più larga e liscia
+                float specchio = exp(-dot(manca, manca) / largo) * (0.40 + 1.3 * pow(1 - saturate(dot(V, H)), 3)) * lerp(1.5, 0.8, saturate(quanto / 300));
+                specchio *= lerp(_CieloLuna.w, _CieloSole.w, disole);                       // niente scia se l'astro è coperto
+                float3 tinta = lerp(float3(0.62, 0.70, 0.85) * 0.80, lerp(_CieloBagliore.rgb, cieloOro(), 0.55), disole);
+                col += tinta * specchio;
+
+                fixed4 o = fixed4(saturate(col), lerp(_Color.a, 1, saturate(fres * 1.6 + specchio)));
                 UNITY_APPLY_FOG(i.fogCoord, o);
                 return o;
             }

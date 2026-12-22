@@ -32,7 +32,9 @@ namespace Salento.World
             var sh = Resources.Load<Shader>("Salento/Cielo");
             if (sh == null) return null;
             s_mat = new Material(sh) { name = "Cielo", hideFlags = HideFlags.HideAndDontSave };
-            s_mat.SetTexture("_Nuvole", Resources.Load<Texture2D>("Salento/Textures/nuvole"));
+            var nuvole = Resources.Load<Texture2D>("Salento/Textures/nuvole");
+            s_mat.SetTexture("_Nuvole", nuvole);
+            Shader.SetGlobalTexture("_CieloNuvole", nuvole);         // le riflette il mare
             s_mat.SetTexture("_Velo", Resources.Load<Texture2D>("Salento/Textures/velo"));
             return s_mat;
         }
