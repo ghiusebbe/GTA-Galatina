@@ -161,6 +161,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Rimesse il 22/12/2026 in una sessione cloud, **non provate in gioco** (il C# compila; i 29 paesi sono stati ricontrollati sui dati e i 23 di prima costruiti fuori da Unity col codice vero; le zone più grandi confrontate con la foto aerea). `Tools/riempi_isolati.py`: circa 2.570 case, 66 ettari; tolte 534 case inventate; spostate 131 vetrine, aggiunte 27.
   - Da guardare: Copertino attorno alla piazza (fotogrammi al secondo), Noha, Lecce attorno al castello; che nessuna missione parta o finisca contro un muro nuovo; il Caffè Paradiso 3.0 di Galatina (spostato di 17 m, serve alla missione "Giro del caffè in ghiaccio").
   - Da sapere: 11 vetrine su 1.700 restano contro un'altra casa (erano 86). La *Taverna del Salumiele* di Lecce non ha più un muro libero ed è sparita.
+- [ ] **Uliveto di nonna Tetta**: quattro missioni ci passano e c'era solo un campo vuoto
+  - Fatto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; il posto è stato costruito fuori da Unity col codice vero e guardato). `Tools/modelli/uliveto_nonna.py`: filari sani di qua dal muretto, secchi, ceppi e bruciati di là; cancello, aia, casolare mezzo crollato sul punto di "La ronda". Campo nuovo `muretti` nei luoghi.
+  - Da guardare: entrare dal cancello col camion e col trattore; entrare nel casolare di notte e raggiungere il segnale; i nemici di "L'ulivo che brucia" e "La ronda" non devono incastrarsi tra muretti e alberi; fotogrammi al secondo (F3).
+  - Manca: in "L'ulivo che brucia" il fumo, il fuoco e il cartello del parco agrivoltaico sono solo raccontati, e gli alberi sono già bruciati prima della missione: servirebbero oggetti legati a una missione.
 - [ ] **Castello Carlo V di Lecce**: c'è la pianta vera con le altezze giuste, ma sembra un palazzo con le finestre: serve un modello suo
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.

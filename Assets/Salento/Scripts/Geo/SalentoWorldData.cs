@@ -144,6 +144,9 @@ namespace Salento.Geo
         /// <summary>Alberi e arredi della libreria (Resources/Salento/Props) messi attorno al modello 3D:
         /// "nome:x,z[,scala]" separati da ';' (x = est, z = nord, in metri dal punto del luogo). Es. "pino_1:7.4,7.4;leccio_2:-6,3,0.9".</summary>
         public string arredi;
+        /// <summary>Muretti a secco attorno al luogo: spezzate "x,z;x,z;..." separate da '|', nelle stesse coordinate di 'arredi'.
+        /// Sono quelli delle strade (Muretto): pietre vere da vicino, collisione, si scavalcano.</summary>
+        public string muretti;
         /// <summary>Sagoma da tenere libera oltre al cerchio di clearRadius, per i luoghi larghi e non tondi (un parco):
         /// "x,z;x,z;..." in metri dal punto del luogo (x = est, z = nord). Dentro niente alberi, arredi o edifici automatici.</summary>
         public string clearArea;

@@ -63,6 +63,7 @@ Stato dei modelli fatti:
 | Porti | Barche: gozzi (4), gommoni (2), motoscafi (2), cabinati (2), pescherecci (2), vele (2) | `barca_*` (14) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/barche.py`, 180-540 triangoli l'una, disegnate a copie; nomi e numeri inventati |
 | Porti | Massi delle scogliere, bitta, colonnina di acqua e luce, fanali rosso e verde | `masso_1`..`masso_5`, `porto_*` (4) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/barche.py`, 20-160 triangoli l'uno |
 | Campagna | Arredi dei campi: fichi d'India, vigne, orti, balle, serra, pannelli solari, casolari (3), pozzo, vasca, menhir, dolmen, specchia, traìno, palo della luce... | `Props/` (28 pezzi) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/campagna_arredi.py`, 12-1.550 triangoli l'uno |
+| Campagna | Uliveto di nonna Tetta (inventato) | `uliveto_nonna`, `uliveto_bruciato_1`..`3`, `uliveto_ceppo_1`..`2` | scritto, da provare in gioco | 22/12/2026; casolare in tufo mezzo crollato in cui si entra, cancello, aia, reti, ulivi bruciati e tagliati: 2.400 triangoli il modello, 130-490 gli alberi. Gli ulivi sani e secchi sono quelli della campagna. `Tools/modelli/uliveto_nonna.py` scrive anche la riga del luogo in `world.json` |
 | Stazioni | Automotrice | `treno` | in gioco | dicembre 2026; modello di pasticcia (Sketchfab, CC-BY 4.0) ridipinto celeste e bianco, script `Modelli/treno.py` |
 
 ## Veicoli
