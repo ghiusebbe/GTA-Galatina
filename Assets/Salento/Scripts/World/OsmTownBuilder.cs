@@ -330,7 +330,7 @@ namespace Salento.World
                 }
                 if (isChurch || isIndustrial)
                 {
-                    Material mat = isChurch ? mats.PietraLeccese : mats.Lastrico;
+                    Material mat = isChurch ? mats.PietraDi(pts[0]) : mats.Lastrico;
                     Extrude(buildings.Get(mat), pts, h, !isChurch);
                     if (isChurch)
                     {
@@ -339,7 +339,7 @@ namespace Salento.World
                         // e sopra un tetto a falde di coppi: senza, la chiesa era una scatola
                         TettoAFalde(buildings.Get(mats.CoppiDi(pts[0])), pts, h + 0.02f, 0.22f, 3.2f);
                         // cornicione in pietra leccese su tutte le chiese
-                        ExtrudeCornice(props.Get(mats.PietraLeccese), pts, h - 0.18f, 0.28f, 0.24f);
+                        ExtrudeCornice(props.Get(mat), pts, h - 0.18f, 0.28f, 0.24f);
                         // facciata vera verso la via, sagrato coi gradini e campanile (Tools/modelli/chiese_piazze.py)
                         if (h >= 5f) ChiesaDelPaese(buildings, mats, pts, poly2, h, b.kind, b.facciata, carreggiate, plazaAreas, Vicini(data, center, shift, poly2), rng);
                     }
@@ -1115,6 +1115,9 @@ namespace Salento.World
         {
             var lib = Lib(mats);
             if (!lib.Has("chiesa_semplice")) return;
+            // facciata, lesene, finestroni e campanile sono modelli: prendono la stessa pietra dei muri di questa chiesa
+            Material suaPietra = mats.PietraDi(pts[0]);
+            System.Func<Material, Material> tinta = m => m.name == "prop_chiesa_pietra" ? suaPietra : m;
             bool Libero(Vector2 q)
             {
                 foreach (var o in altri)
@@ -1192,7 +1195,7 @@ namespace Salento.World
             {
                 float wS = L + 1.2f, piano = prof - gradini * 0.4f;
                 var chianche = buildings.Get(mats.Basolato);
-                var pietra = buildings.Get(mats.PietraLeccese);
+                var pietra = buildings.Get(suaPietra);
                 chianche.AddBox(mid + outV * (piano * 0.5f), new Vector3(wS, quota, piano), yaw);
                 for (int k = 0; k < gradini; k++)
                     pietra.AddBox(mid + outV * (piano + 0.4f * k + 0.2f), new Vector3(wS - 0.001f * k, quota - 0.15f * k, 0.4f), yaw);
@@ -1209,13 +1212,13 @@ namespace Salento.World
             else { nome = "chiesa_semplice"; W0 = 8f; H0 = 9f; }
             // su un fronte molto largo la facciata resta in proporzione al centro; ai lati il muro delle navate, finito come i fianchi
             float sx = Mathf.Min(L / W0, 1.35f), sy = Mathf.Clamp((h - quota) / H0, sx * 0.8f, sx * 1.3f);
-            lib.AddInstanced(nome, mid + Vector3.up * quota + outV * 0.02f, yaw, new Vector3(sx, sy, Mathf.Min(sx, 1.3f)), 600f, true);
+            lib.AddInstanced(nome, mid + Vector3.up * quota + outV * 0.02f, yaw, new Vector3(sx, sy, Mathf.Min(sx, 1.3f)), 600f, true, tinta);
 
             for (int i = 0; i < lati.Count; i++)
-                if (i != best) FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, lati[i].a, lati[i].b, h, Libero);
+                if (i != best) FiancoChiesa(buildings.Get(suaPietra), lib, tinta, lati[i].a, lati[i].b, h, Libero);
             Vector2 meta = dir2 * (W0 * sx * 0.5f), centro = (A + B) * 0.5f;
-            FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, A, centro - meta, h, Libero);
-            FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, centro + meta, B, h, Libero);
+            FiancoChiesa(buildings.Get(suaPietra), lib, tinta, A, centro - meta, h, Libero);
+            FiancoChiesa(buildings.Get(suaPietra), lib, tinta, centro + meta, B, h, Libero);
 
             // campanile sull'angolo, un po' dietro la facciata (quella a vela ce l'ha già)
             if (h >= 11f && nome != "chiesa_cappella" && nome != "chiesa_semplice")
@@ -1224,7 +1227,7 @@ namespace Salento.World
                 Vector3 angolo = mid + dir * (lato * (Mathf.Min(L * 0.5f, W0 * sx * 0.5f + 3f) - 1.7f)) - outV * 1.9f;
                 float sT = Mathf.Clamp(L / 10f, 0.85f, 1.25f);
                 float hT = Mathf.Max(h + 8f, 18f);
-                lib.AddInstanced(rng.Next(2) == 0 ? "campanile_1" : "campanile_2", angolo, yaw, new Vector3(sT, hT / 22f, sT), 900f, true);
+                lib.AddInstanced(rng.Next(2) == 0 ? "campanile_1" : "campanile_2", angolo, yaw, new Vector3(sT, hT / 22f, sT), 900f, true, tinta);
             }
         }
 
@@ -1232,7 +1235,7 @@ namespace Salento.World
         /// Muro di chiesa fuori dalla facciata, a campate di circa 4.5 m: zoccolo, lesene, finestroni in alto e, sui lati
         /// lunghi, una porta al centro. Si saltano le campate contro un'altra casa.
         /// </summary>
-        static void FiancoChiesa(MeshBuilder pietra, PropLibrary lib, Vector2 a, Vector2 b, float h, System.Func<Vector2, bool> libero)
+        static void FiancoChiesa(MeshBuilder pietra, PropLibrary lib, System.Func<Material, Material> tinta, Vector2 a, Vector2 b, float h, System.Func<Vector2, bool> libero)
         {
             float len = Vector2.Distance(a, b);
             if (len < 3f) return;
@@ -1251,19 +1254,19 @@ namespace Salento.World
                 bool aperta = k < campate && libero(a + d * (t + larga * 0.5f) + fuori * 1.2f);
                 // lesena fra due campate (agli spigoli rientra di mezza larghezza)
                 if (aperta || prima)
-                    lib.AddInstanced("chiesa_lesena", In(Mathf.Clamp(t, 0.45f, len - 0.45f), 0f), yaw, new Vector3(1f, (h - 0.2f) / 10f, 1f), KitDistance, false);
+                    lib.AddInstanced("chiesa_lesena", In(Mathf.Clamp(t, 0.45f, len - 0.45f), 0f), yaw, new Vector3(1f, (h - 0.2f) / 10f, 1f), KitDistance, false, tinta);
                 prima = aperta;
                 if (!aperta) continue;
                 float m = t + larga * 0.5f, mezzaPorta = 1.15f * s;
                 bool porta = len >= 12f && k == campate / 2;
                 if (porta)
                 {
-                    lib.AddInstanced("chiesa_porta_lato", In(m, 0f), yaw, Vector3.one * s, KitDistance, false);
+                    lib.AddInstanced("chiesa_porta_lato", In(m, 0f), yaw, Vector3.one * s, KitDistance, false, tinta);
                     Zoccolo(t, m - mezzaPorta);
                     Zoccolo(m + mezzaPorta, t + larga);
                 }
                 else Zoccolo(t, t + larga);
-                lib.AddInstanced("chiesa_finestrone", In(m, h * 0.55f), yaw, Vector3.one * s, KitDistance, false);
+                lib.AddInstanced("chiesa_finestrone", In(m, h * 0.55f), yaw, Vector3.one * s, KitDistance, false, tinta);
             }
         }
 

@@ -2206,7 +2206,7 @@
 {
 "id": "l1",
 "storico": true,
-"intonaco": "pietra",
+"intonaco": "pietra_chiara",
 "vecchio": true,
 "zona": "lecce",
 "su": [
@@ -2300,12 +2300,17 @@
 "u": 0.75,
 "v": 0.3516
 }
+],
+"tinta": [
+0.94,
+0.919,
+0.884
 ]
 },
 {
 "id": "l2",
 "storico": true,
-"intonaco": "pietra",
+"intonaco": "pietra_vecchia",
 "vecchio": true,
 "zona": "lecce",
 "su": [
@@ -2394,6 +2399,11 @@
 "u": 0.75,
 "v": 0.3359
 }
+],
+"tinta": [
+0.955,
+0.953,
+0.95
 ]
 },
 {

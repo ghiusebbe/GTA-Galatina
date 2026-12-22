@@ -3,7 +3,7 @@ Genera le texture procedurali coerenti con la palette del Salento per gli edific
 i vicoli e le terrazze di tutta la città (usate a runtime da SalentoMaterials.cs e OsmTownBuilder.cs):
 
   Assets/Salento/Resources/Salento/Textures/
-    - pietra_leccese.png, tufo.png
+    - tufo.png
     - lastrico.png, basolato.png
     - con --varianti: facciata_<id>.png (piani sopra, 2 campate x 2 piani: nobile sotto, normale sopra)
       e facciata_pt_<id>.png (piano terra), id s1..s9 centri storici, r1..r6 case recenti; elenco in facciate.json;
@@ -543,7 +543,6 @@ def main(force_procedural=False):
 
     # 1. Materiali base senza finestre: se ci sono gia' le foto CC0 di prepara_texture_reali.py le conserva
     base_specs = [
-        ("pietra_leccese.png", lambda: stone_blocks(256, 256, (0.886, 0.745, 0.502), 12, 5, rng, 0.06, 0.84)),
         ("tufo.png",           lambda: tufo_wall(256, 256, rng)),
         ("lastrico.png",       lambda: stone_blocks(256, 256, (0.76, 0.74, 0.70), 6, 6, rng, 0.05, 0.82)),
         ("basolato.png",       lambda: stone_blocks(256, 256, (0.78, 0.72, 0.60), 8, 4, rng, 0.08, 0.73)),
@@ -629,8 +628,8 @@ STILI_STORICI = {
     #  l3 casa rosa-pesca con l'intonaco che cade a strati (via Paladini)
     #  l4 corte vecchia a pietrame irregolare (dietro San Matteo)
     #  l5 palazzo a intonaco panna, balaustra e timpani curvi
-    "l1": _s("palazzo", "pietra", "verde", "", "curvo", "barocco", "lecce", balaustra=True),
-    "l2": _s("schiera", "pietra", "marrone", "", zona="lecce", corn="pietra"),
+    "l1": _s("palazzo", "pietra_chiara", "verde", "", "curvo", "barocco", "lecce", balaustra=True),
+    "l2": _s("schiera", "pietra_vecchia", "marrone", "", zona="lecce", corn="pietra"),
     "l3": _s("schiera", "pesca", "verde", "strati", zona="lecce"),
     "l4": _s("corte", "pietrame", "marrone", "muratura", zona="lecce"),
     "l5": _s("palazzo", "panna", "verde", "tufo", "curvo", "barocco", "lecce", balaustra=True),
@@ -665,6 +664,8 @@ STILI_RECENTI = {
 ZONA_RECENTI = {"r7": "costa", "r8": "costa", "r9": "lecce"}
 
 
+# pietra a vista: nome del colore -> texture (Tools/genera_texture_suoli.py)
+PIETRE = {"pietra": "pietra_leccese", "pietra_chiara": "pietra_chiara", "pietra_vecchia": "pietra_vecchia"}
 # come è steso l'intonaco: calce a pennello, malta lisciata col frattazzo, spruzzato fine
 FINITURA = {"calce": "pennello", "bianco": "pennello", "celeste": "pennello",
             "grigio": "spruzzato", "verdino": "spruzzato", "lilla": "spruzzato"}         # gli altri: frattazzo
@@ -704,8 +705,8 @@ def tinta(colore, rng):
             return muratura(h, w, r)
         if colore == "pietrame":
             return pietrame(h, w, r)
-        if colore == "pietra":
-            real = load_base("pietra_leccese", h, w)
+        if colore in PIETRE:
+            real = load_base(PIETRE[colore], h, w)
             return real if real is not None else stone_blocks(h, w, (0.886, 0.745, 0.502), 10, 8, r, 0.06, 0.84)
         return intonaco(h, w, colore, copy.deepcopy(r))     # la copia: finestre e crepe restano dove sono
     return _bg
@@ -1089,7 +1090,7 @@ def facciata_storica(st, seed):
     sh = PERSIANE[st["pers"]]
     palazzo = tipo == "palazzo"
     corn = st.get("corn") or ("intonaco" if tipo == "schiera" else "pietra")
-    sasso = colore in ("pietra", "muratura", "pietrame")
+    sasso = colore in PIETRE or colore in ("muratura", "pietrame")
     if palazzo:                                                     # lesene in pietra leccese ai lati
         for x0 in (0, 498):
             fill_rect(img, x0, 0, x0 + 14, 1024, STONE)
@@ -1161,11 +1162,14 @@ def facciata_recente(stile, seed):
     return img
 
 
-def bugnato(img, y1):
+def bugnato(img, y1, colore="pietra"):
     """Piano terra a bugnato in pietra leccese (palazzi signorili): filari da 40 cm con fughe incise e conci sfalsati."""
-    pietra = load_base("pietra_leccese", img.shape[0], img.shape[1])
+    pietra = load_base(PIETRE.get(colore, "pietra_leccese"), 256, 256)
     if pietra is not None:
-        img[:y1] = pietra[:y1] * 1.02
+        # solo il colore e la grana: i conci piccoli della texture si confonderebbero con le bugne
+        H, W, _ = img.shape
+        grana = 1.02 + 0.05 * frattale(H, W, np.random.default_rng(17), 8, 6, 0.65)
+        img[:y1] = (pietra.reshape(-1, 3).mean(axis=0) * grana[..., None])[:y1]
     for k, y in enumerate(range(0, y1, 27)):
         mult_rect(img, 0, y, 512, y + 3, 0.62)              # fuga orizzontale
         fill_rect(img, 0, y + 3, 512, y + 5, STONE_HI)       # spigolo del concio in luce
@@ -1179,12 +1183,12 @@ def piano_terra_storico(st, seed, vecchio=False):
     img = tinta(colore, rng)(256, 512, rng)
     palazzo = tipo == "palazzo"
     if palazzo:
-        bugnato(img, 256 - 18)
+        bugnato(img, 256 - 18, colore)
     elif st["degrado"] in ("tufo", "rudere") or vecchio:
         zoc = load_base("tufo", 64, 512, scale=2)
         img[0:64, :] = zoc if zoc is not None else tufo_wall(64, 512, rng)
         fill_rect(img, 0, 62, 512, 67, STONE_HI)
-    elif colore not in ("muratura", "pietrame", "pietra"):
+    elif colore not in PIETRE and colore not in ("muratura", "pietrame"):
         # zoccolatura grigia (pietra di Trani o cemento dipinto) delle case a calce
         fill_rect(img, 0, 0, 512, 40, (0.60, 0.60, 0.58))
         fill_rect(img, 0, 40, 512, 43, (0.70, 0.70, 0.68))
@@ -1212,7 +1216,7 @@ def piano_terra_storico(st, seed, vecchio=False):
         draw_door(img, 128, 0, 206, 50, wood)
         draw_door(img, 384, 0, 206, 50, wood * 0.9)
     g = GRADO.get(st["degrado"], 0)
-    invecchia(img, rng, terra=not palazzo or vecchio, storico=colore not in ("pietra", "muratura", "pietrame") and not palazzo,
+    invecchia(img, rng, terra=not palazzo or vecchio, storico=colore not in PIETRE and colore not in ("muratura", "pietrame") and not palazzo,
               marcapiano_y=256 - 18, grado=2 if (vecchio and g == 1) else (1 if vecchio and g == 0 else g))
     return img
 
@@ -1257,7 +1261,7 @@ def varianti():
                       "su": [{"e": f} for f in su], "pt": pt, "pt_v": pt_v})
 
     for k, (sid, st) in enumerate(STILI_STORICI.items()):
-        stile(sid, True, "pietra" if st["colore"] == "pietra" else "intonaco_" + st["colore"],
+        stile(sid, True, st["colore"] if st["colore"] in PIETRE else "intonaco_" + st["colore"],
               lambda: facciata_storica(st, 300 + k), lambda: piano_terra_storico(st, 400 + k),
               lambda: piano_terra_storico(st, 700 + k, vecchio=True), st["zona"])
     for k, (sid, st) in enumerate(STILI_RECENTI.items()):

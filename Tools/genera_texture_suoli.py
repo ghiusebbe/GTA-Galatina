@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Strade, pavimenti, muretti a secco, tufo, tetti e prato, con il loro rilievo (_n) e i .meta.
+Strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il loro rilievo (_n) e i .meta.
 Tutto disegnato qui; solo prato e tufo partono da foto CC0 di Poly Haven (ref_textures/ph).
 Chi usa quale versione lo decide SalentoMaterials.cs (AsfaltoDi, PietraSeccaDi, CoppiDi, PratoDi).
 
@@ -10,7 +10,7 @@ Chi usa quale versione lo decide SalentoMaterials.cs (AsfaltoDi, PietraSeccaDi, 
   coppi_tetto, coppi_nuovi, coppi_vecchi                    256 px = 2,86 m; in alto nell'immagine c'è il colmo
   prato (misto), prato_verde, prato_secco                   256 px = 4 m
   basolato (chianche), lastrico (marciapiedi)               512 px = 6,25 m
-  sterrato 256 px = 5 m, pietrisco 256 px = 3,3 m (scala in SalentoMaterials), guaina 256 px = 2,86 m, tufo 256 px = 4 m
+  sterrato 256 px = 5 m, pietrisco 256 px = 3,3 m (scala in SalentoMaterials), guaina 256 px = 2,86 m, tufo e pietra leccese 256 px = 4 m
 "coppi.png" è un'altra cosa: è il tetto della Basilica di Santa Caterina, con i coppi per traverso. Non si tocca.
 
 Uso:  python3 Tools/genera_texture_suoli.py [cartella di uscita]     (serve numpy e pillow)
@@ -238,9 +238,10 @@ def prato(verde, secco, quota, seme):
     return mescola(terra, ciuffi, erba * .9)
 
 
-def lastre(altezze, lunghe, tinta, varia, seme, N=1024, metri=6.25):
-    """Pavimento a file di lastre, ognuna col suo tono; altezze e lunghezze in metri. Le file si chiudono sul bordo."""
-    rng = np.random.default_rng(seme)
+def lastre(altezze, lunghe, tinta, varia, seme, N=1024, metri=6.25, storto=1.6):
+    """File di lastre o conci, ognuno col suo tono; altezze e lunghezze in metri. Le file si chiudono sul bordo.
+    Dà colore, centimetri dal bordo e un numero a caso 0..1 per ogni pezzo."""
+    rng, rng2 = np.random.default_rng(seme), np.random.default_rng(seme + 1000)
     ppm = N / metri
 
     def divide(estremi):
@@ -252,12 +253,12 @@ def lastre(altezze, lunghe, tinta, varia, seme, N=1024, metri=6.25):
         return np.concatenate([[0], np.cumsum(pezzi) / sum(pezzi) * N])
 
     yy, xx = np.mgrid[0:N, 0:N].astype(float)
-    y = (yy + 1.6 * rumore(1.5, seme + 1, N)) % N         # bordi non tirati col righello
-    x = xx + 1.6 * rumore(1.5, seme + 2, N)
+    y = (yy + storto * rumore(1.5, seme + 1, N)) % N         # bordi non tirati col righello
+    x = xx + storto * rumore(1.5, seme + 2, N)
     ty = divide(altezze)
     riga = np.clip(np.searchsorted(ty, y, side="right") - 1, 0, len(ty) - 2)
     bordo = np.minimum(y - ty[riga], ty[riga + 1] - y)
-    tono = np.zeros((N, N, 3))
+    tono, sorte = np.zeros((N, N, 3)), np.zeros((N, N))
     for r in range(len(ty) - 1):
         m = riga == r
         tx = divide(lunghe)
@@ -267,19 +268,47 @@ def lastre(altezze, lunghe, tinta, varia, seme, N=1024, metri=6.25):
         k = rng.uniform(1 - 1.7 * varia, 1 + 1.7 * varia, (len(tx) - 1, 1)) \
             * (1 + rng.uniform(-varia, varia, (len(tx) - 1, 1)) * np.array((.35, 0, -.6)))        # più calda o più grigia
         tono[m] = (tinta * k)[c]
+        sorte[m] = rng2.random(len(tx) - 1)[c]
     d = bordo / ppm * 100 + .25 * rumore(.8, seme + 3, N)          # centimetri dal bordo della lastra
-    return tono, d
+    return tono, d, sorte
 
 
 def chianche():
     """Chianche del centro storico: calcare chiaro e caldo consumato dal passaggio, file larghe e strette."""
     N = 1024
-    a, d = lastre((.34, .62), (.45, 1.25), C(196, 186, 164), .045, 81)
+    a, d, _ = lastre((.34, .62), (.45, 1.25), C(196, 186, 164), .045, 81)
     a = scala(a, 1 + .045 * rumore(1.1, 85, N) + .025 * rumore(.3, 86, N))
     a = scala(a, .90 + .12 * np.clip(d / 9, 0, 1))                 # il centro della lastra è lucido, il bordo sporco
     a = mescola(a, C(150, 138, 114), np.clip(rumore(1.0, 87, N) * .5 - .75, 0, 1) * .6)
     a = scala(a, 1 - .22 * np.clip(rumore(.6, 88, N) - 2.2, 0, 1))  # buchini del calcare
     return mescola(np.broadcast_to(C(112, 100, 80), a.shape), a, (d - .5) / 1.1)
+
+
+def pietra(tinta, varia, sporco, erosa, seme):
+    """Muro in conci di pietra leccese: file da 25-30 cm e giunti sottili di calce. 4 m, ripetibile.
+    sporco: patina nera che cola dalla pioggia; erosa: quota di conci mangiati dal vento ad alveoli."""
+    a, d, sorte = lastre((.25, .31), (.38, .78), tinta, varia, seme, N, 4.0, .35)
+    a = scala(a, 1 + .030 * rumore(1.2, seme + 5) + .030 * rumore(.4, seme + 6))
+    segni = np.roll(rumore(0, seme + 7), 1, 0) + rumore(0, seme + 7) + np.roll(rumore(0, seme + 7), 1, 1)
+    a = scala(a, 1 + .010 * segni)                                              # tagliata con l'ascia
+    a = scala(a, 1 - .16 * np.clip(rumore(.7, seme + 8) - 1.9, 0, 1))           # buchini
+    # alveoli: buchi fitti col fondo in ombra, che lasciano sano il bordo del concio
+    mangiato = np.clip((erosa - sorte) * 12, 0, 1) * np.clip((d - 2.5) / 4, 0, 1) * np.clip(.8 + .6 * rumore(1.0, seme + 9), 0, 1)
+    buchi = rumore(.9, seme + 10) - rumore(1.6, seme + 11) * .4
+    a = scala(a, 1 - mangiato * (.04 + .17 * np.clip(buchi - .2, 0, 1)))
+    # patina: larga e a colature strette, più forte sotto i giunti
+    cola = np.zeros((N, N))
+    righe = rumore(.8, seme + 12)
+    for k in range(-24, 25, 3):
+        cola += np.roll(righe, k, 0) / 17
+    nero = .12 * rumore(1.3, seme + 13) + .9 * cola + .16 * (sorte - .5) + .12 * rumore(.6, seme + 14)
+    a = mescola(a, a * np.array((.54, .55, .58)), np.clip(sporco * (1 + nero), 0, .8))
+    giunto = np.clip(1.2 - d / .9, 0, 1)
+    a = scala(a, 1 - .26 * giunto)
+    luce = np.clip(1 - np.abs(d - 1.8) / 1.2, 0, 1) * (1 - giunto)
+    a = scala(a, 1 + .05 * luce)                                                 # spigolo smussato
+    a = a / a.reshape(-1, 3).mean(axis=0)
+    return tinta * a ** np.array((.88, 1.0, 1.15))                               # dov'è scura è più calda, non verde
 
 
 def marciapiede():
@@ -390,6 +419,9 @@ TUTTE = {
     "basolato": (chianche, 3.0),
     "lastrico": (marciapiede, 2.0),
     "tufo": (tufo, 2.5),
+    "pietra_leccese": (lambda: pietra(C(226, 190, 128), .035, .04, 0, 131), 2.5),
+    "pietra_chiara": (lambda: pietra(C(230, 207, 162), .025, .03, 0, 151), 2.5),
+    "pietra_vecchia": (lambda: pietra(C(200, 170, 120), .040, .20, .22, 171), 2.5),
     "pietrisco": (pietrisco, 2.5),
     "sterrato": (sterrato, 1.5),
     "guaina": (guaina, 1.5),
