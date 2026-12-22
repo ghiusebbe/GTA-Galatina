@@ -74,7 +74,8 @@ def _modelli(paese, dati, cos0, luoghi):
     for p in luoghi:
         if p.get("town") == paese and "lat" in p and os.path.exists(os.path.join(RES, "Landmarks", p["id"] + ".prefab")):
             s = p.get("offset") or {}
-            out.append(((p["lon"] - dati["centerLon"]) * 111320 * cos0 + s.get("x", 0), (p["lat"] - dati["centerLat"]) * 110574 + s.get("y", 0),
+            lon, lat = (p["lon"], p["lat"]) if p["lat"] or p["lon"] else (dati["centerLon"], dati["centerLat"])    # 0, 0 = dal centro del paese
+            out.append(((lon - dati["centerLon"]) * 111320 * cos0 + s.get("x", 0), (lat - dati["centerLat"]) * 110574 + s.get("y", 0),
                         max(4.0, p.get("clearRadius", 0))))
     return out
 

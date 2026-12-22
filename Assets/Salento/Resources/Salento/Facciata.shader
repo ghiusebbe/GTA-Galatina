@@ -21,6 +21,7 @@ Shader "Salento/Facciata"
         _Vecchia1 ("Vernice vecchia", Color) = (1, 1, 1, 1)
         _Vecchia2 ("Vernice ancora più vecchia", Color) = (1, 1, 1, 1)
         _Seme ("Seme", Float) = 0
+        _Vernice ("Vernice di una casa precisa, sul solo intonaco", Color) = (1, 1, 1, 1)
     }
     SubShader
     {
@@ -44,6 +45,7 @@ Shader "Salento/Facciata"
         fixed4 _Muro;
         fixed4 _Vecchia1;
         fixed4 _Vecchia2;
+        fixed4 _Vernice;
 
         sampler2D _SalentoLuce;       // mappa di luce dei lampioni (vista dall'alto)
         float4 _SalentoLuceRect;      // xy = angolo in basso (x, z), zw = 1 / lato in metri
@@ -103,6 +105,7 @@ Shader "Salento/Facciata"
         void surf (Input IN, inout SurfaceOutput o)
         {
             fixed4 c = tex2D(_MainTex, IN.uv_MainTex);
+            c.rgb *= lerp(fixed3(1, 1, 1), _Vernice.rgb, saturate(c.a * 4 - 3));
             // da lontano i difetti non si vedono più: si spengono piano e non si calcolano
             float lontano = saturate((170 - distance(IN.worldPos, _WorldSpaceCameraPos)) / 50) * step(7.98, IN.uv_MainTex.x);
             float2 cella = IN.uv_MainTex * _Celle.xy, dx = ddx(cella), dy = ddy(cella);

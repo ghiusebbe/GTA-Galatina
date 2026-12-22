@@ -422,6 +422,12 @@ namespace Salento.World
                 {
                     int prima = chunk.root.childCount;
                     LandmarkBuilder.Build(this, poi, m_poiPositions[poi.id], m_poiRotations[poi.id], chunk.solid, chunk.deco, Materials);
+                    // una pianta non quadrata (una L, un lato di piazza): il suo ingombro vero, non il riquadro che la contiene
+                    if (!string.IsNullOrEmpty(poi.ingombro))
+                    {
+                        yield return AddNavFootprints(new List<List<Vector2>> { LeggiSagoma(poi.ingombro, m_poiPositions[poi.id]) });
+                        continue;
+                    }
                     // ingombro del modello 3D per la NavMesh (le insegne no)
                     for (int i = prima; i < chunk.root.childCount; i++)
                     {
@@ -1073,10 +1079,19 @@ namespace Salento.World
                     }
                     return nodo[k] - 1;
                 }
+                // piazze a più livelli dei paesi interni (Tuglie): le loro celle si tagliano al filo dei muri. In quelli sul mare lo fa BuildTownLandPatches
+                var tagliate = Mura.Celle(Rilievo.Terrapieni, (ix, iz) => !CellaPiena(ix, iz) || !Tagliata(ix, iz));
+                Rilievo.Posa(tagliate, true);
+                suolo.Unisci(tagliate, 0.05f);
+                bool Tagliata(int ix, int iz)
+                {
+                    foreach (var p in Rilievo.Terrapieni) if (Mura.Tocca(p, ix, iz)) return true;
+                    return false;
+                }
                 for (int iz = 0; iz < nz - 1; iz++)
                     for (int ix = 0; ix < nx - 1; ix++)
                     {
-                        if (!CellaPiena(ix, iz)) continue;
+                        if (!CellaPiena(ix, iz) || Tagliata(ix, iz)) continue;
                         int so = Vertice(ix, iz), se = Vertice(ix + 1, iz), no = Vertice(ix, iz + 1), ne = Vertice(ix + 1, iz + 1);
                         suolo.triangles.Add(so); suolo.triangles.Add(no); suolo.triangles.Add(ne);
                         suolo.triangles.Add(so); suolo.triangles.Add(ne); suolo.triangles.Add(se);

@@ -21,6 +21,8 @@ Per non rifarlo due volte:
    si scaricano solo a larghezze standard (es. 1280).
 4. **Segna cosa è stimato** in `Tools/sorgenti/<id>/LEGGIMI.md` (fonti, licenze, misure stimate: lo hanno tutti i
    modelli recenti) e nella riga di `MODELLI_ELENCO.md`.
+- **Muri fra due livelli e scalinate**: il modello fa da muro al terreno tagliato (vedi "Piazza su più livelli" in `salento-mondo`). Gradini con
+  collisione entro 17-18 cm, porte finte chiuse anche nel `_collider`, e `ob["lod1_fermi"]` per i materiali dei piani grandi, che dimezzati si storcono.
 
 ## Senza Blender (sessione cloud): modello della libreria
 
