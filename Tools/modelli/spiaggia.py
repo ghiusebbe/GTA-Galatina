@@ -210,11 +210,14 @@ def sdraio(tela):
 
 
 def asciugamano(tela, seme):
-    """Steso sulla sabbia, non proprio dritto."""
+    """Steso sulla sabbia, non proprio dritto. L'orlo è alto un dito: di più sembra un materasso."""
     p, r = Pezzo(), random.Random(seme)
-    nastro(p, [[(x + r.uniform(-.03, .03), .035 + r.uniform(0, .035), z + r.uniform(-.03, .03)) for x in (-.42, 0, .42)] for z in (-.85, -.3, .3, .85)], tela, (0, 1, 0))
-    for (x0, x1, z0, z1, v) in ((-.42, .42, .85, .85, (0, 0, 1)), (-.42, .42, -.85, -.85, (0, 0, -1)), (-.42, -.42, -.85, .85, (-1, 0, 0)), (.42, .42, -.85, .85, (1, 0, 0))):
-        p.faccia([(x0, -.03, z0), (x0, .05, z0), (x1, .05, z1), (x1, -.03, z1)], casella(tela), v)
+    X, Z = (-.42, 0, .42), (-.85, -.3, .3, .85)
+    g = [[(x + r.uniform(-.03, .03), r.uniform(.022, .042) if x == 0 and abs(z) < .8 else r.uniform(.010, .018), z + r.uniform(-.03, .03)) for x in X] for z in Z]
+    nastro(p, g, tela, (0, 1, 0))
+    for orlo, v in ((g[-1], (0, 0, 1)), (g[0], (0, 0, -1)), ([q[0] for q in g], (-1, 0, 0)), ([q[-1] for q in g], (1, 0, 0))):
+        for a, b in zip(orlo, orlo[1:]):
+            p.faccia([(a[0], -.03, a[2]), a, b, (b[0], -.03, b[2])], casella(tela), v)
     return p
 
 
