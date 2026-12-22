@@ -27,7 +27,7 @@ RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Asset
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
               "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase", "playAs"}
-LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
+LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione", "aeroporto",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
              "cava", "pineta", "quercia", "giardino", "porta"}
 

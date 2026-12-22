@@ -102,7 +102,7 @@ namespace Salento.Missions
             if (PlayerController.UiOpen) return;
 
             var ped = Ped.Instance;
-            bool inCar = ped != null && !ped.IsDead && (ped.IsInVehicle || ped.IsInBoat);
+            bool inCar = ped != null && !ped.IsDead && ped.IsInCraft;
 
             // Se scendi dal mezzo o inizia un dialogo, silenzia subito la radio
             if (!inCar)

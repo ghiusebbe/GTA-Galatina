@@ -91,7 +91,7 @@ namespace Salento.Missions
             m_percorso.Aggiorna(TrafficManager.Network, Obiettivo(ped), ped != null ? ped.transform.position : Vector3.zero, ped == null || !ped.IsInVehicle);
             if (!m_bigMap) m_percorso.ChiudiGrande();
 
-            float wanted = ped != null && (ped.IsInVehicle || ped.IsInBoat) ? viewInVehicle : viewOnFoot;
+            float wanted = ped == null || !ped.IsInCraft ? viewOnFoot : ped.IsInPlane && !ped.CurrentPlane.ATerra ? viewInVehicle * 2.5f : viewInVehicle;
             m_view = Mathf.Lerp(m_view, wanted, Time.deltaTime * 1.5f);
 
             if (m_bigMap)
@@ -166,7 +166,7 @@ namespace Salento.Missions
         /// <summary>Dove porta la strada disegnata: il segnaposto, se c'è, o l'obiettivo della missione o del lavoro. I nemici vicini si vedono già, niente linea.</summary>
         Vector3? Obiettivo(Ped ped)
         {
-            if (ped == null || ped.IsDead || ped.IsInBoat) return null;
+            if (ped == null || ped.IsDead || ped.IsInBoat || ped.IsInPlane) return null;
             if (Segnaposto.HasValue) return Segnaposto;
             var mm = MissionManager.Instance;
             if (mm == null || mm.ActiveMission == null) return SalentoJobs.Instance != null ? SalentoJobs.Instance.Target : null;
@@ -333,6 +333,14 @@ namespace Salento.Missions
                 var b = Boat.All[i];
                 if (b != null)
                     Blip(ToMap(b.transform.position, center, pxPerM, rect), new Color(0.25f, 0.82f, 0.96f), big ? 11 : 9, rect, false, "N");
+            }
+
+            // I jet della base: solo quelli a portata della mappa piccola, uno per gruppo sulla grande
+            for (int i = 0; i < Aereo.All.Count; i++)
+            {
+                var a = Aereo.All[i];
+                if (a != null && !a.IsWrecked && a.Driver == null && (!big || i == 0))
+                    Blip(ToMap(a.transform.position, center, pxPerM, rect), new Color(0.72f, 0.80f, 0.52f), big ? 12 : 9, rect, false, "J");
             }
 
             // Pattuglie Carabinieri durante un inseguimento (blu/rosso lampeggiante "C")

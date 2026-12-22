@@ -26,6 +26,8 @@ namespace Salento.Core
         public float altezza = 1f;
         public float larghezza = 1f;
         public bool randomizza;
+        /// <summary>Cartella con texture da mettere al posto di quelle del modello che hanno lo stesso nome (un'altra divisa sullo stesso corpo).</summary>
+        public string texture;
     }
 
     [Serializable]
