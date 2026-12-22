@@ -580,6 +580,7 @@ def main():
     strade_ = roads_out[:]
     # binario dentro i paesi (Tools/sorgenti/ferrovia.json), in coordinate di gioco
     ferro = json.load(open(os.path.join(HERE, "sorgenti", "ferrovia.json"), encoding="utf-8")) if any(r["kind"] == "ferrovia" for r in w["roads"]) else {"binari": {}}
+    scali = {t: s for t, s in ferro.get("scali", {}).items() if isinstance(s, dict) and s.get("fabbricato")}
     binari = {t: [(tc[t][0] + x, tc[t][1] + z) for x, z in zip(b["punti"][::2], b["punti"][1::2])] for t, b in ferro["binari"].items()}
     fuori_binari = []
     for t, l in binari.items():
@@ -1045,6 +1046,8 @@ def main():
                     d.line(pts, fill=RAIL, width=max(1, int(2.5 * k)))
                 else:
                     d.line(pts, fill=STREET, width=max(1, int(wy["width"] * k * 1.3)), joint="curve")
+            if tid in scali:                                     # il fabbricato della stazione: è un modello, non è fra le case
+                d.polygon(tp(scali[tid]["fabbricato"]), fill=BUILDING, outline=BUILDING_BORDO if bordi else None)
             for b in data["buildings"]:
                 church = b["kind"] in ("church", "basilica", "chapel", "cathedral")
                 d.polygon(tp(b["points"]), fill=CHURCH if church else BUILDING,

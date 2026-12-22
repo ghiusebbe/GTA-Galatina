@@ -93,12 +93,14 @@ def scalo(d, s):
             pezzo = []
     d["muri"] = muri
     banchine = [coppie(b) for b in s["banchine"]]
+    sopra = banchine + [coppie(a["points"]) for a in d["areas"] if a["kind"] == "banchina"]       # nuove e di prima
+    d["oggetti"] = [o for o in d["oggetti"] if not any(dentro((o["x"], o["y"]), b) for b in sopra)]
     d["areas"] = [a for a in d["areas"] if a["kind"] != "banchina" and not (a["kind"] == "piazza" and any(
         dentro(p, coppie(a["points"])) for b in banchine for p in [tuple(sum(c) / len(b) for c in zip(*b))]))]
     d["areas"] += [{"kind": "banchina", "name": "", "points": b} for b in s["banchine"]]
     libero = vicini(rotaie, 2.4)
     nuovi = [{"kind": k, "x": x, "y": y} for k, x, y in s["arredi"]]
-    d["oggetti"] = [o for o in d["oggetti"] if o not in nuovi and not libero(o["x"], o["y"])] + nuovi
+    d["oggetti"] = [o for o in d["oggetti"] if not libero(o["x"], o["y"])] + nuovi
 
 
 def paraurti(d, corsa):
@@ -137,7 +139,7 @@ def main():
         percorso = os.path.join(RES, "towns", t + ".json")
         d = json.load(open(percorso, encoding="utf-8"))
         linea = fitti(coppie(b["punti"]))
-        st = next((p for p in mondo["pois"] if p.get("town") == t and p.get("modello") == "stazione"), None)
+        st = next((p for p in mondo["pois"] if p.get("town") == t and p.get("landmark") == "stazione" and p.get("modello")), None)
 
         cx, cz, raggio = centri[t]
         fuori = {(round(x - cx), round(z - cz)) for l in tratte for x, z in l if math.hypot(x - cx, z - cz) < raggio + 400}
@@ -145,9 +147,14 @@ def main():
         def sulla_tratta(x, z):
             return any((round(x) + i, round(z) + j) in fuori for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2))
 
+        sua = scali.get(t, {}).get("fabbricato")          # la stazione di Lecce non è quella uguale per tutti: ha la sua pianta
+        sua = sua and [coppie(sua), coppie(scali[t]["banchine"][0])]
+
         def nella_stazione(x, z):
             if not st:
                 return False
+            if sua:
+                return any(dentro((x, z), q) for q in sua)
             h = math.radians(st["heading"])
             dx, dz = x - st["offset"]["x"], z - st["offset"]["y"]
             lx, lz = dx * math.cos(h) - dz * math.sin(h), dx * math.sin(h) + dz * math.cos(h)

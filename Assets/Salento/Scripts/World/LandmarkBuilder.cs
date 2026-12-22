@@ -7,7 +7,8 @@ namespace Salento.World
     /// Monumenti e luoghi speciali, in versione "low poly" riconoscibile:
     /// chiese in pietra leccese, la Guglia di Soleto, castelli, il faro di Leuca, porti, masserie...
     /// Sono segnaposto: si possono sostituire con modelli veri mettendo un prefab in
-    /// Resources/Salento/Landmarks/&lt;id del POI&gt;.prefab (viene usato al posto della forma generata).
+    /// Resources/Salento/Landmarks/&lt;id del POI&gt;.prefab (viene usato al posto della forma generata), oppure un modello
+    /// della libreria (Resources/Salento/Props/&lt;modello&gt;.json, fatto da uno script Python senza Blender).
     /// </summary>
     public static class LandmarkBuilder
     {
@@ -127,6 +128,17 @@ namespace Salento.World
                     l.color = new Color(1f, 0.86f, 0.62f);
                     l.shadows = LightShadows.None;
                 }
+                return;
+            }
+
+            // modello della libreria: fuso nelle mesh del paese come le case, quindi segue il terreno e si spegne da lontano
+            var libreria = string.IsNullOrEmpty(poi.modello) ? null : OsmTownBuilder.Lib(m);
+            if (libreria != null && libreria.Has(poi.modello))
+            {
+                libreria.Add(poi.modello, solid, deco, p, r.eulerAngles.y + poi.modelYaw, 1f, fondi: true);
+                foreach (var l in libreria.Luci(poi.modello)) Lampioni.AddTesta(poi.town, p + r * l);
+                if (Ferrovia.EStazione(poi)) Ferrovia.Stazione(world, poi, p, r);
+                Arredi(poi, p, r, solid, deco, m);
                 return;
             }
 
