@@ -12,10 +12,20 @@ Con "svincolo": "<id superstrada>" la strada parte dalla bretella del primo paes
 Con "bivio": "<id strada>", "bivioDopo": metri si stacca da una strada che esce dal primo paese, almeno a quei metri dal paese (serve dove
 l'uscita più vicina sta in fondo a una scarpata, come a Castro).
 Un paesino vero che nel gioco non c'è si può indicare in world.json con "passa": [lat, lon, ...] (solo strade a un tratto).
+
+Stradine (o strade nuove qualsiasi): al posto delle tappe, "towns": [] e
+  "da", "a": un paese (dalla sua uscita) o l'id di una strada (ci si stacca con un bivio, nel punto più comodo per proseguire;
+             "verso": [lat, lon] dice dove, per "a"). Senza "a" la stradina finisce sull'ultimo punto di "passa" (una spiaggia).
+  "passa":   [lat, lon, ...] dei paesini veri attraversati.
+  "luogo":   id di un luogo a cui ci si accosta, a meno di 20 m: lì ci sono le missioni (che contano arrivati entro 20-30 m).
+Queste scelgono anche le salite più dolci (rilievo.bytes). L'ordine conta: una stradina si stacca solo da strade scritte prima.
+
 Se l'uscita del paese è già occupata, o la tappa è un luogo, ci si stacca con un bivio dalla strada che c'è.
 """
 import heapq
 import math
+import os
+import struct
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -27,6 +37,7 @@ PX = 10.0          # m per pixel delle maschere
 CELLA = 2          # pixel per cella della ricerca del percorso
 PASSO = 15.0       # m fra i punti della curva
 RIVA = 170.0       # m dal mare a cui corre una litoranea
+ACCOSTO = 19.0     # m dal luogo a cui si accosta una stradina
 RAGGIO = 45.0      # m: curve più strette si segnalano
 TRENO = 135.0      # m: i binari si attraversano solo così lontano da una superstrada, se no la salita del cavalcavia ci finisce sopra
 
@@ -34,7 +45,7 @@ TRENO = 135.0      # m: i binari si attraversano solo così lontano da una super
 class Mappa:
     """Maschere del territorio: dove si può passare e quanto costa."""
 
-    def __init__(self, m):
+    def __init__(self, m, raggiunti=()):
         self.m = m
         xs, zs = [p[0] for p in m.coast], [p[1] for p in m.coast]
         self.x0, self.z0 = min(xs) - 200, min(zs) - 200
@@ -48,13 +59,20 @@ class Mappa:
         for x, z, r in m.tondi:                                  # paesi e luoghi con un modello
             self.tondo(d, (x, z), r + 15)
         for x, z in m.luoghi:                                    # luoghi fuori dai paesi: lì ci sono le missioni
-            self.tondo(d, (x, z), 60)
+            self.tondo(d, (x, z), 10 if (x, z) in raggiunti else 60)
         for x0, z0, im, _ in m.ostacoli:                         # case e muri appena fuori dal cerchio del paese (2 m per pixel)
             k = int(PX / 2)
             h, l = im.shape[0] // k * k, im.shape[1] // k * k
             piccola = im[:h, :l].reshape(h // k, k, l // k, k).any(axis=(1, 3))
             chiuso.paste(255, tuple(round(v) for v in self.px((x0, z0))), Image.fromarray(np.where(piccola, 255, 0).astype(np.uint8)))
         self.chiuso, self.fascia = chiuso, Image.new("L", self.misura)
+        b = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento", "rilievo.bytes"), "rb").read()
+        nx, nz, x0, z0, passo = struct.unpack("<iifff", b[4:24])
+        h = np.frombuffer(b, "<i2", offset=24, count=nx * nz).reshape(nz, nx) / 100
+        lato = PX * CELLA
+        c = np.clip(((np.arange(self.misura[0] // CELLA) + 0.5) * lato + self.x0 - x0) / passo, 0, nx - 1).round().astype(int)
+        i = np.clip(((np.arange(self.misura[1] // CELLA) + 0.5) * lato + self.z0 - z0) / passo, 0, nz - 1).round().astype(int)
+        self.quote = h[np.ix_(i, c)]                             # una quota per cella della ricerca
 
     def px(self, p):
         return (p[0] - self.x0) / PX, (p[1] - self.z0) / PX
@@ -98,11 +116,12 @@ class Mappa:
         return not (0 <= z < self.no.shape[0] and 0 <= x < self.no.shape[1]) or bool(self.no[z, x])
 
 
-def cerca(mappa, a, b, litoranea):
-    """A* da a a b; None se non si passa."""
+def cerca(mappa, a, b, litoranea, salite=False):
+    """A* da a a b; None se non si passa. Con salite=True costa di più salire e scendere oltre il 4%."""
     no, costo = mappa.pronta(litoranea)
     no, costo = no.tolist(), costo.tolist()
     lato = PX * CELLA
+    q = mappa.quote.tolist() if salite else None
     cella = lambda p: (int((p[0] - mappa.x0) / lato), int((p[1] - mappa.z0) / lato))
 
     def libera(c0):                                              # l'uscita del paese può cadere accanto a un muro
@@ -131,6 +150,8 @@ def cerca(mappa, a, b, litoranea):
             if no[n[1]][n[0]] or L > 2 and no[c[1] + round(j / 2)][c[0] + round(i / 2)]:
                 continue
             nc = fatto[c] + L * costo[n[1]][n[0]]
+            if q:
+                nc += 12 * L * max(0.0, abs(q[n[1]][n[0]] - q[c[1]][c[0]]) / (L * lato) - 0.04)
             if nc < fatto.get(n, 1e18):
                 fatto[n], da[n] = nc, c
                 heapq.heappush(coda, (nc + math.dist(n, g), n))
@@ -211,6 +232,84 @@ def bivio(mappa, m, tutte, capo, verso, da=80):
     return min(prove, key=lambda q: q[0])[1:] if prove else None
 
 
+def innesto(mappa, m, nome, tutte, verso, poi, occupati):
+    """Il punto migliore per staccarsi dalla strada "nome": vicino a "verso" e senza piegare troppo per andare a "poi",
+    lontano da altri incroci, ponti e passaggi a livello. Ritorna come bivio()."""
+    prove = []
+    for s in tutte:
+        if s["id"] != nome or s.get("tipo"):
+            continue
+        for k in range(90, int(m.lunga(s["line"])) - 90, 15):
+            X, (ux, uz) = m.punto(s["line"], k)
+            if mappa.bloccato(X) or any(math.dist(X, o) < 90 for o in occupati):
+                continue
+            for lato in (-1, 1):
+                for taglio in (-0.5, 0.0, 0.5):
+                    dx, dz = -uz * lato + ux * taglio, ux * lato + uz * taglio
+                    L = math.hypot(dx, dz)
+                    e = (X[0] + dx / L * 60, X[1] + dz / L * 60)
+                    if all(not mappa.bloccato((X[0] + dx / L * q, X[1] + dz / L * q)) for q in (30, 45, 60)):
+                        D = math.dist(e, poi) or 1
+                        piega = (dx * (poi[0] - e[0]) + dz * (poi[1] - e[1])) / L / D
+                        prove.append((math.dist(X, verso) + 250 * (1 - piega) + 20 * abs(taglio), X, e, s))
+    if not prove:
+        raise SystemExit(f"sulla {nome} non c'è posto per un bivio")
+    b = min(prove, key=lambda q: q[0])[1:]
+    print(f"    bivio da {nome} a {[round(v) for v in b[0]]}")
+    return b
+
+
+def stradina(mappa, m, r, tutte, capi):
+    """Capi e punti di passaggio di una strada descritta con "da" e "a": (capo, punti in mezzo, capo), i capi come bivio()."""
+    coppie = lambda q: [tuple(map(float, m.gioco(*p))) for p in zip(q[::2], q[1::2])]
+    passa, visti = coppie(r.get("passa", [])), {}
+    for s in tutte:
+        for p in set(s["line"]):
+            visti[p] = visti.get(p, 0) + 1
+    occupati = capi + [p for p, n in visti.items() if n > 1]
+    meta = coppie(r["verso"])[0] if r.get("verso") else None
+
+    def dove(t, altro):                                          # un paese, o il punto di una strada più vicino a "altro"
+        if t in m.tc:
+            return m.tc[t]
+        return min((m.punto(s["line"], k)[0] for s in tutte if s["id"] == t and not s.get("tipo") for k in range(0, int(m.lunga(s["line"])), 40)),
+                   key=lambda p: math.dist(p, altro))
+    luogo = m.pois[r["luogo"]] if r.get("luogo") else None
+    mezzo = passa + [luogo] * bool(luogo)
+    primo = mezzo[0] if mezzo else meta or dove(r["a"], m.tc.get(r["da"]))
+    ultimo = mezzo[-1] if mezzo else dove(r["da"], primo)
+
+    def capo(t, poi, verso):
+        if t not in m.osm:
+            return innesto(mappa, m, t, tutte, verso, poi, occupati)
+        p, e = m.uscita(t, poi, "?")
+        if e and min(math.dist(p, q) for q in capi) > 2:
+            return p, e, None
+        b = bivio(mappa, m, tutte, p, poi)                       # uscite finite: ci si stacca dalla strada che esce di lì
+        if not b:
+            raise SystemExit(f"{r['id']}: da {t} non c'è posto per un bivio")
+        print(f"    bivio da {b[2]['id']} a {[round(v) for v in b[0]]}")
+        return b
+
+    inizio = capo(r["da"], primo, primo)
+    if not r.get("a"):                                           # finisce lì: il punto libero più vicino
+        x, z = ultimo
+        g = min(((x + i * PX, z + j * PX) for i in range(-30, 31) for j in range(-30, 31) if not mappa.bloccato((x + i * PX, z + j * PX))),
+                key=lambda p: math.dist(p, ultimo))
+        return inizio, passa[:-1], (g, None, None)
+    fine = capo(r["a"], ultimo, meta or ultimo)
+    if luogo:                                                    # si passa accanto al luogo, dal lato da cui si arriva e si riparte
+        prima, dopo = passa[-1] if passa else inizio[1], fine[1]
+        versi = [((p[0] - luogo[0]) / math.dist(p, luogo), (p[1] - luogo[1]) / math.dist(p, luogo)) for p in (prima, dopo)]
+        ux, uz = versi[0][0] + versi[1][0], versi[0][1] + versi[1][1]
+        L = math.hypot(ux, uz)
+        ux, uz = ux / L, uz / L
+        g = (luogo[0] + ux * ACCOSTO, luogo[1] + uz * ACCOSTO)
+        lato = 1 if -uz * versi[0][0] + ux * versi[0][1] > 0 else -1
+        mezzo = passa + [[(g[0] - uz * lato * k, g[1] + ux * lato * k) for k in (60, 30, 0, -30, -60)]]
+    return inizio, mezzo, fine
+
+
 def aggiungi(m, vecchie, nuove):
     """Ritorna tutte le strade: le vecchie com'erano (più i vertici degli incroci nuovi) e in fondo le nuove."""
     kind = lambda s: m.strade[s["id"]]["kind"]
@@ -222,7 +321,7 @@ def aggiungi(m, vecchie, nuove):
                     if min(math.dist(p, m.punto(a["line"], sa)[0]) for p in set(a["line"]) & set(b["line"]) | {(1e9, 1e9)}) > 5:
                         incrocio(m, a, b, sa, sb)
                         print(f"  incrocio {a['id']} x {b['id']}: aggiunto il vertice in comune")
-    mappa = Mappa(m)
+    mappa = Mappa(m, [m.pois[r["luogo"]] for r in nuove if r.get("luogo")])
     for s in vecchie:
         mappa.segna(s, kind(s))
     binari, doppie = Image.new("L", mappa.misura), Image.new("L", mappa.misura, 255)
@@ -237,7 +336,7 @@ def aggiungi(m, vecchie, nuove):
     tutte = list(vecchie)
     for r in nuove:
         tappe = r["towns"]
-        for ta, tb in zip(tappe, tappe[1:]):
+        for ta, tb in [(r["da"], r.get("a", "fine"))] if "da" in r else zip(tappe, tappe[1:]):
             mappa.no = np.asarray(mappa.chiuso) > 0
 
             def capo(t, altro):
@@ -272,12 +371,18 @@ def aggiungi(m, vecchie, nuove):
                     raise SystemExit(f"{r['id']}: da {t} non c'è posto per un bivio")
                 print(f"    bivio da {b[2]['id']} a {[round(v) for v in b[0]]}")
                 return b
-            (ga, ea, da_a), (gb, eb, da_b) = capo(ta, tb), capo(tb, ta)
+            if "da" in r:
+                (ga, ea, da_a), mezzo, (gb, eb, da_b) = stradina(mappa, m, r, tutte, capi)
+            else:
+                (ga, ea, da_a), (gb, eb, da_b) = capo(ta, tb), capo(tb, ta)
+                mezzo = [m.gioco(*p) for p in zip(r.get("passa", [])[::2], r.get("passa", [])[1::2])]
             ga, gb = (tuple(round(v, 2) for v in g) for g in (ga, gb))
             lito = r["kind"] == "litoranea"
-            punti = [ea or ga] + [m.gioco(*p) for p in zip(r.get("passa", [])[::2], r.get("passa", [])[1::2])] + [eb or gb]
-            pezzi = [cerca(mappa, a, b, lito) for a, b in zip(punti, punti[1:])]
-            via = None if None in pezzi else [p for q in pezzi for p in q]
+            punti = [[ea or ga]] + [p if isinstance(p, list) else [p] for p in mezzo] + [[eb or gb]]     # un elenco è un tratto già deciso
+            pezzi = [cerca(mappa, a[-1], b[0], lito, "da" in r) for a, b in zip(punti, punti[1:])]
+            via = None
+            if None not in pezzi:
+                via = [p for q, fissi in zip(pezzi, punti[1:]) for p in (q[:-1] + fissi if len(fissi) > 1 else q)]
             if via is None:
                 print(f"  ATTENZIONE: {r['id']} {ta}-{tb} senza percorso")
                 continue
@@ -289,7 +394,10 @@ def aggiungi(m, vecchie, nuove):
                     break
             s = {"id": r["id"], "line": [tuple(round(v, 2) for v in q) for q in semplifica(p, p, lambda i: 0.25)]}
             print(f"  {r['id']} {ta}-{tb}: {m.lunga(s['line']):.0f} m, curva più stretta raggio {raggio:.0f} m a {[round(float(v)) for v in dove]}")
-            if male or raggio < RAGGIO:
+            if r.get("luogo"):
+                d = min(math.dist(m.punto(s["line"], k)[0], m.pois[r["luogo"]]) for k in range(int(m.lunga(s["line"]))))
+                print(f"    passa a {d:.0f} m da {r['luogo']}")
+            if male or raggio < (28 if "da" in r else RAGGIO):
                 print(f"    ATTENZIONE: {len(male)} punti ingombri {[tuple(round(v) for v in q) for q in male[:3]]}, raggio {raggio:.0f} m")
             for g, o in ((ga, da_a), (gb, da_b)):
                 if o:

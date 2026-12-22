@@ -59,6 +59,8 @@ namespace Salento.Core
         readonly WheelCollider[] m_wheels = new WheelCollider[4];
         readonly Transform[] m_wheelVisuals = new Transform[4];
         readonly Quaternion[] m_wheelOffsets = new Quaternion[4]; // rotazione propria del modello della ruota
+        readonly float[] m_ruoteX = { -0.038f, 0.038f, -0.038f, 0.038f }; // moto: dove si vedono le ruote (senza modello, quasi sull'asse)
+        bool m_quad;   // "moto" con le ruote ai lati: tiene la sua carreggiata e in curva non piega
 
         public float Speed => RigidBody != null ? Vector3.Dot(RigidBody.linearVelocity, transform.forward) : 0f;
 
@@ -127,8 +129,12 @@ namespace Salento.Core
             // Su moto e Ape allarghiamo leggermente la carreggiata fisica invisibile così non si ribaltano mai di lato
             if (m_kind == "moto")
             {
+                m_quad = conRuote && Mathf.Abs(pos[0].x - pos[1].x) > 0.3f;
                 for (int i = 0; i < 4; i++)
-                    pos[i].x = (i % 2 == 0 ? -0.34f : 0.34f);
+                {
+                    if (conRuote) m_ruoteX[i] = pos[i].x;
+                    if (!m_quad) pos[i].x = (i % 2 == 0 ? -0.34f : 0.34f);
+                }
             }
             else if (m_kind == "ape")
             {
@@ -353,12 +359,14 @@ namespace Salento.Core
                 if (m_wheelVisuals[i] != null)
                 {
                     w.GetWorldPose(out var p, out var r);
-                    // Sulle moto le ruote visive restano sull'asse centrale del telaio anche con carreggiata fisica allargata
+                    // Sulle moto le ruote visive restano dove le ha il modello, anche con carreggiata fisica allargata, e piegano col telaio
                     if (m_kind == "moto")
                     {
                         Vector3 lp = transform.InverseTransformPoint(p);
-                        lp.x = i % 2 == 0 ? -0.038f : 0.038f;
-                        p = transform.TransformPoint(lp);
+                        lp.x = m_ruoteX[i];
+                        var piega = Piega();
+                        p = transform.TransformPoint(piega * lp);
+                        r = transform.rotation * piega * Quaternion.Inverse(transform.rotation) * r;
                     }
                     else if (m_kind == "ape" && i < 2)
                     {
@@ -422,12 +430,18 @@ namespace Salento.Core
             }
 
             // 5) Piega dinamica visiva su moto e Vespa in curva!
-            if (m_kind == "moto" && m_visual != null)
+            if (m_kind == "moto" && !m_quad && m_visual != null)
             {
                 float targetLean = dead ? 0f : -m_steerCurrent * Mathf.Clamp01(absSpeed / 14f) * 24f;
                 m_leanAngle = Mathf.Lerp(m_leanAngle, targetLean, dt * 8f);
                 var e = m_visual.localEulerAngles;
                 m_visual.localRotation = Quaternion.Euler(0f, e.y, m_leanAngle);
+                if (Driver != null && ShowsDriver && Driver.transform.parent == transform)   // chi guida piega con la moto
+                {
+                    var piega = Piega();
+                    Driver.transform.localPosition = piega * Seat;
+                    Driver.transform.localRotation = piega;
+                }
             }
 
             // Luci di stop quando freni o tieni il freno a mano
@@ -458,6 +472,10 @@ namespace Salento.Core
                 Wreck();   // in acqua il motore si allaga: niente incendio
             }
         }
+
+        /// <summary>Di quanto è piegata la moto rispetto al telaio fisico, che resta dritto.</summary>
+        Quaternion Piega() => m_visual == null ? Quaternion.identity
+            : m_visual.localRotation * Quaternion.Inverse(Quaternion.Euler(0f, m_visual.localEulerAngles.y, 0f));
 
         void ApplyAntiRoll(int leftIdx, int rightIdx, float antiRollForce)
         {
@@ -752,6 +770,7 @@ namespace Salento.Core
                 if (entry.wheelRadius > 0f) spec.wheelRadius = entry.wheelRadius;
                 if (entry.fwdGrip > 0f) spec.fwdGrip = entry.fwdGrip;
                 if (entry.sideGrip > 0f) spec.sideGrip = entry.sideGrip;
+                if (entry.seat != null && entry.seat.Length >= 3) spec.seat = new Vector3(entry.seat[0], entry.seat[1], entry.seat[2]);
             }
             return spec;
         }

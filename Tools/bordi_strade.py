@@ -150,7 +150,10 @@ class Mondo:
                     oz += (p["lat"] - citta[p["town"]]["lat"]) * 110574
             else:
                 cx, cz = self.g(p["lat"], p["lon"])
-            self.luoghi.append((cx + ox, cz + oz, p.get("clearRadius", 0)))
+            raggio = p.get("clearRadius", 0)
+            if p["id"] in {r.get("luogo") for r in self.w["roads"]}:    # una stradina ci passa accanto: 32 m aperti, per accostare
+                raggio = max(raggio, 18)
+            self.luoghi.append((cx + ox, cz + oz, raggio))
         # griglia dei punti delle strade, per trovare gli incroci
         self.punti = {}
         for i, r in enumerate(self.strade["roads"]):
@@ -217,7 +220,7 @@ def muri_a_caso(rng, lunga, quota):
 def veri(m, i, lunga):
     """Muretti e guard rail veri di questo tratto, in metri del gioco: {(lato, tipo): [[da, a], ...]}."""
     r, out = m.strade["roads"][i], {(l, t): [] for l in (-1, 1) for t in (MURETTO, RAIL)}
-    if r.get("tipo") or m.dati[r["id"]]["kind"] in ("sterrata", "superstrada", "ferrovia"):
+    if r.get("tipo") or m.dati[r["id"]]["kind"] in ("sterrata", "superstrada", "ferrovia") or "da" in m.dati[r["id"]]:   # le stradine: solo regole
         return out
     fratelli = [k for k, x in enumerate(m.strade["roads"]) if x["id"] == r["id"] and not x.get("tipo")]
     tappe = m.tappe[r["id"]]
