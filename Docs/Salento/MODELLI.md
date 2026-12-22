@@ -80,6 +80,10 @@ non la riga. I punti delle missioni sono in metri dal luogo: l'aia attorno a (0-
 **Mercato del pesce di Gallipoli**: `python3 Tools/modelli/gallipoli_mercato.py` (senza Blender) rifà tettoie, botteghe, banchi e
 insegne, il lampione a tre lanterne e la pietra del ponte del Seicento; il ponte lo costruisce `World/Mura.cs`.
 
+**Ristorante Malechiaro di Gallipoli**: `python3 Tools/modelli/gallipoli_malechiaro.py` (senza Blender) rifà pontile, sala, terrazze e moletti; i
+pezzi di base vengono da `gallipoli_mercato.py`. Lo script si ferma se un tavolo del pontile finisce sull'acqua. Il posto dove si mangia è
+`act_food_mare` in `SalentoActivities.BuildSpots`: ha la sua altezza, perché sotto c'è il mare.
+
 **Quercia Vallonea di Tricase**: `python3 Tools/modelli/tricase_quercia.py` (senza Blender) rifà albero, prato, slargo e tabella, le texture
 `Textures/props/quercia_*.png` e la riga di `tricase_quercia` in `world.json`. Muretti e slargo seguono la strada `st_marina_serra`: se cambia, va
 rilanciato. L'albero segue la pendenza, quindi il terreno sotto non è spianato. Le missioni usano lo slargo, attorno a (28, -20): deve restare libero.

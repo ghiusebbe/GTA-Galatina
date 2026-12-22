@@ -306,6 +306,7 @@ MATERIALI = {                                          # disegno, tinta, metri p
     "merc_buio": (None, (0.10, 0.10, 0.11), 1.0), "lampione_tre": (None, (0.09, 0.10, 0.10), 1.0), "lanterna_tre": (None, (1, 0.97, 0.88), 1.0), "lanterna_merc": (None, (1, 0.97, 0.88), 1.0),
 }
 PEZZI = {}
+RITAGLIATI = set()                                     # materiali col disegno bucato
 V = lambda *a: np.array(a, float)
 
 
@@ -826,10 +827,10 @@ def lampione_tre():
             poli(m, [(*(a0 - w), 3.16), (*(a1 - w), 3.50), (*(a1 + w), 3.50), (*(a0 + w), 3.16)], (*z, 0))
 
 
-def luogo():
-    """Dove sta il punto del mercato, in metri dal centro di Gallipoli (come GeoProjection.RealMetersBetween)."""
+def luogo(quale="gallipoli_mercato"):
+    """Dove sta il punto del luogo, in metri dal centro di Gallipoli (come GeoProjection.RealMetersBetween)."""
     w = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
-    p = next(p for p in w["pois"] if p["id"] == "gallipoli_mercato")
+    p = next(p for p in w["pois"] if p["id"] == quale)
     c = next(t for t in w["towns"] if t["id"] == "gallipoli")
     return (p["lon"] - c["lon"]) * 111320 * math.cos(math.radians(w["origin"]["lat"])), (p["lat"] - c["lat"]) * 110574
 
@@ -840,7 +841,9 @@ def scrivi(file, ox=0.0, oy=0.0):
         disegno, tinta, _ = dis(nome)
         m = {"name": nome, "color": list(tinta)}
         if disegno:
-            m["tex"] = "props/" + disegno
+            m["tex"] = disegno[1:] if disegno[0] == "/" else "props/" + disegno
+        if nome in RITAGLIATI:
+            m["cutout"] = True
         v = np.array(p.v) - np.array((ox, 0, oy))
         parti.append({"m": len(mats), "v": [round(float(c), 3) for c in v.ravel()], "n": [round(float(c), 3) for c in np.array(p.n).ravel()],
                       "uv": [round(float(c), 4) for c in np.array(p.uv).ravel()], "t": p.t})
