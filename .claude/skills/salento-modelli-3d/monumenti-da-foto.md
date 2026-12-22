@@ -34,8 +34,10 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 6. Se le porte stanno sopra una gradinata tieni z = 0 sulla soglia, metti `"terra": <altezza>` in `modello` e alza tutto nella ricetta: il `.blend` deve comunque poggiare a 0.
 7. **Torre o guglia uguale su tutti i lati**: ogni foto vale per tutte le facce, da qualunque parte sia presa. Segna i due spigoli di ogni cornice e ricava fotocamere, mezza larghezza e quota di ogni livello tutte insieme (a Soleto cinque foto, scarto 2 pixel). Le quote del modello vecchio non sono un punto di partenza: a Soleto il carparo era alto 4 m di troppo. Controprova: l'altezza totale di OSM.
 8. **Foto tutte di scorcio**: larghezza e altezza si confondono (alla Torre dell'Orologio il colmo ballava di 2 m con lo stesso scarto in pixel). Aggiungi in `"cerchi"` 8-12 punti sul bordo di un cerchio vero: quadrante, rosone, arco a tutto sesto. Prova anche a cambiare le stime di partenza: quanto si muovono le quote è il margine da scrivere.
-9. Prima di fidarti di una vecchia descrizione ingrandisci: il "leone" della torre era un trofeo d'armi, su un pilastro che nel modello mancava.
-10. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
+9. **Colonna, obelisco, statua su piedistallo**: per ogni livello una sola incognita di larghezza (raggio o mezzo lato) e una di quota, uguali in tutte le foto; di un tondo si segnano i due bordi e il punto più alto della curva. Scala dal diametro del fusto, controprova con l'altezza pubblicata del solo fusto: le altezze "totali" delle guide spesso sono sbagliate (Sant'Oronzo: 29 m scritti, 25,5 misurati).
+10. **Uno spigolo sul bordo della foto è quasi sempre tagliato**: non segnarlo. A Sant'Oronzo un angolo finto spostava il fusto di 20 pixel mentre lo scarto sembrava ottimo: guarda la sovrapposizione anche dove non hai segnato punti.
+11. Prima di fidarti di una vecchia descrizione ingrandisci: il "leone" della torre era un trofeo d'armi, su un pilastro che nel modello mancava.
+12. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
 
 ## 3. Costruire, nell'ordine
 
@@ -80,12 +82,15 @@ Errori già fatti, da cercare apposta:
 | Grana strisciata o a raggiera | materiale con texture ma senza misura | ogni materiale vestito vuole la sua voce in `kit.TILE` |
 | Porta sparita dietro un muro | il corpo dietro la facciata arriva più avanti del portone | arretralo oltre il fondo dei vani |
 | Da lontano spariscono ore, bugne e rosette | `lod1_min` troppo alto | abbassalo (0,12) e metti i muri a corsi in `lod1_fermi`, finché LOD1 resta sotto 25.000 |
+| Mantello, vela o mitria con un pezzo mancante | lamiera non chiusa: le normali si girano e `togli_nascoste()` leva la faccia sbagliata | guscio chiuso su tutti i bordi (anche quello coperto), un materiale solo, spessore che non si rovescia in punta. Controlla l'FBX con `use_backface_culling` acceso: è quello che fa Unity |
+| Vesti a salsicciotti | pieghe fatte tutte con `scolpisci()` | corpo, testa e mani scolpiti; mantello, cotta e mantellina come lamiere sottili ondulate (`_so_telo()`, `_so_piviale()` in `monumenti.py`) |
+| Fondi scuri che vengono chiari | materiale a tinta unita accanto a materiali con texture | dai una texture anche ai fondi |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
 
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
 - `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`. Se si mescolano i colori (maioliche, muri di due pietre) metti `ob["lod1_fermi"] = "mat1,mat2"`: quei materiali non vengono alleggeriti. Le lastre da 1-2 cm sul muro da lontano spariscono: fai due muri veri;
