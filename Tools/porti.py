@@ -198,7 +198,7 @@ class Paese:
                     largo |= np.roll(interno, (dr, dc), (0, 1))
         # città chiusa da mura (Gallipoli vecchia): niente terra rossa. Sabbia fino al piede del muro, il resto pietra
         mura = terrapieni.sorgenti().get(self.nome)
-        if mura:
+        if mura and "giro" in mura:                                        # a Otranto (più strati) fuori dalle mura c'è la terra di sempre
             Y, X = np.mgrid[0:self.n, 0:self.n]
             X, Y = (X + 0.5) * self.c - self.R, (Y + 0.5) * self.c - self.R
             giro = [tuple(p) for p in mura["giro"]]

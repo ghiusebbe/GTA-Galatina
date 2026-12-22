@@ -308,6 +308,8 @@ namespace Salento.World
         /// <summary>Mura di città in carparo consumato (World/Mura.cs), il loro cordone e il piano delle rampe: materiali solo loro,
         /// perché la geometria nasce già alla quota giusta.</summary>
         public Material Mura => Textured("mura", "mura", C(186, 164, 122), 0.05f);
+        /// <summary>Il basamento del castello di Otranto: la stessa pietra della scarpa del modello.</summary>
+        public Material MuraCastello => Textured("mura_castello", "otr_scarpa", C(128, 122, 100), 0.05f);
         public Material MuraCordone => LoadTex("pietra_leccese") != null ? Get("mura_cordone", C(224, 214, 200), 0.06f, LoadTex("pietra_leccese")) : Get("mura_cordone", C(196, 176, 138), 0.06f);
         public Material MuraPiano => Textured("mura_piano", "basolato", C(190, 174, 146), 0.08f);
         public Material Pontile => Textured("pontile", "pontile", C(150, 124, 94), 0.06f);

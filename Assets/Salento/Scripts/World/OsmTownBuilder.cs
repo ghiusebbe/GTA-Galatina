@@ -47,6 +47,16 @@ namespace Salento.World
         public List<float> punti = new List<float>();
     }
 
+    /// <summary>Porta di città: le due bocche (due punti l'una, x e y; il primo della sinistra è davanti al primo della destra),
+    /// la quota della cima, la larghezza e l'altezza del passaggio a volta.</summary>
+    [Serializable]
+    public class OsmArco
+    {
+        public List<float> sinistra = new List<float>();
+        public List<float> destra = new List<float>();
+        public float alto, luce = 3f, passaggio = 4f;
+    }
+
     /// <summary>Muro, siepe o recinzione (OSM barrier, muri di sostegno DBT).</summary>
     [Serializable]
     public class OsmMuro
@@ -94,6 +104,8 @@ namespace Salento.World
         public List<OsmMuro> muri = new List<OsmMuro>();
         /// <summary>Rampe che scendono da un pianoro chiuso da mura (Tools/terrapieni.py).</summary>
         public List<OsmRampa> rampe = new List<OsmRampa>();
+        /// <summary>Porte della città murata (Mura.cs).</summary>
+        public List<OsmArco> archi = new List<OsmArco>();
         public List<OsmSemaforo> semafori = new List<OsmSemaforo>();
         public List<OsmSegnale> segnali = new List<OsmSegnale>();
         /// <summary>Svolte vietate: x, y di dove si arriva, dell'incrocio e di dove non si può andare.</summary>

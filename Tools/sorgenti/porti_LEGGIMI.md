@@ -6,6 +6,7 @@ Dati in `porti.json` e `terrapieni.json`, letti da `Tools/porti.py`, `Tools/terr
 - Linea di costa, moli, pontili, mura, fanali: © OpenStreetMap contributors (ODbL), dai file di `Tools/osm_cache/`.
 - Tipo di riva, posto delle barche, pontili mancanti: ortofoto 2023 del SIT Puglia (Regione Puglia), solo guardata: nel progetto non c'è.
 - Case, altezze e quote a terra: DBT della Regione Puglia (cache in `Tools/dbt_cache/`).
+- Otranto, quote del fossato, delle piazze e delle strade attorno: punti quotati della Carta Tecnica Regionale 2008 (SIT Puglia).
 
 **Stime e scelte**
 - Modello, verso, misura e riempimento delle barche sono sorteggiati (sempre uguali) attorno ai valori letti sulla foto.
@@ -14,5 +15,8 @@ Dati in `porti.json` e `terrapieni.json`, letti da `Tools/porti.py`, `Tools/terr
 - Gallipoli, castello: sta al livello delle banchine (1,6 m), come nel suo modello; per questo la strada davanti al mercato
   scende fino a lì, più che nella realtà.
 - Gallipoli, rampa della spiaggia della Purità: posizione dalla foto, larghezza (4,8 m) e pendenza stimate.
+- Otranto: numero e forma degli archi dei due ponti, altezza di Porta Terra e delle due metà di Torre Alfonsina, scala del
+  lungomare (2,4 m) stimati. Torre Matta è alta come nel DBT (17,8 m), ma senza cannoniere.
+- Otranto, bastione sul porto: nel DBT le case partono dalla banchina; qui l'altezza è contata dalla strada in cima al muro.
 - Mura: altezza dalle quote del DBT; scarpa, cordone e parapetto (1 m) uguali lungo tutto il giro.
 - Approdo della Zinzulusa: moletto e gozzi inventati.

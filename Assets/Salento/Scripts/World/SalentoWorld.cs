@@ -433,8 +433,8 @@ namespace Salento.World
                         yield return Porti.Costruisci(t.id, chunk.root, osm, mask, m_townCenters[t.id], chunk.solid, Materials, OsmTownBuilder.Lib(Materials));
             if (osm != null)
             {
-                var pianoro = Mura.Di(m_townCenters[t.id]);
-                if (pianoro != null) yield return Mura.Costruisci(pianoro, osm, m_townCenters[t.id], chunk.solid, Materials, chunk.nav);
+                var strati = Mura.Di(m_townCenters[t.id]);
+                if (strati.Count > 0) yield return Mura.Costruisci(strati, osm, m_townCenters[t.id], chunk.solid, Materials, chunk.nav);
             }
             yield return chunk.solid.FlushSteps();
             yield return chunk.deco.FlushSteps();
@@ -512,18 +512,16 @@ namespace Salento.World
         Mesh m_navSuolo;
         readonly Dictionary<Rilievo.Terrapieno, Mesh> m_navPianori = new Dictionary<Rilievo.Terrapieno, Mesh>();
 
-        /// <summary>La cella (colonna, riga) del rilievo tocca questo pianoro chiuso da mura?</summary>
-        static bool ToccaPianoro(Rilievo.Terrapieno t, int ix, int iz)
-        {
-            float c = Rilievo.Cella, x = Rilievo.X0 + ix * c, z = Rilievo.Z0 + iz * c;
-            return x < t.riquadro.xMax && x + c > t.riquadro.xMin && z < t.riquadro.yMax && z + c > t.riquadro.yMin;
-        }
-
-        /// <summary>Suolo per la NavMesh attorno a un pianoro: le celle tagliate lungo il giro, col dislivello delle mura.</summary>
+        /// <summary>Suolo per la NavMesh attorno a uno strato chiuso da mura: le celle tagliate lungo il giro, col dislivello
+        /// dei muri. Una cella toccata da più strati (Otranto) la fa solo il primo.</summary>
         Mesh NavPianoro(Rilievo.Terrapieno t)
         {
             if (m_navPianori.TryGetValue(t, out var m) && m != null) return m;
-            var mb = Mura.Celle(t);
+            var mb = Mura.Celle(new[] { t }, (ix, iz) =>
+            {
+                foreach (var p in Rilievo.Terrapieni) if (Mura.Tocca(p, ix, iz)) return p != t;
+                return false;
+            });
             Rilievo.Posa(mb);
             return m_navPianori[t] = mb.ToMesh("NavMesh pianoro");
         }
@@ -561,7 +559,7 @@ namespace Salento.World
                     for (int x = 0; x < w - 1; x++)
                     {
                         bool altrove = false;
-                        foreach (var p in pianori) altrove |= ToccaPianoro(p, ix0 + x, iz0 + z);
+                        foreach (var p in pianori) altrove |= Mura.Tocca(p, ix0 + x, iz0 + z);
                         if (altrove) continue;
                         int a = z * w + x, b = a + 1, d = a + w, e = d + 1;   // a = sud-ovest, e = nord-est
                         tris[t++] = a; tris[t++] = d; tris[t++] = e;
@@ -575,6 +573,7 @@ namespace Salento.World
                 foreach (var p in pianori)
                 {
                     var m = NavPianoro(p);
+                    if (m.vertexCount == 0) continue;
                     lo = Mathf.Min(lo, m.bounds.min.y); hi = Mathf.Max(hi, m.bounds.max.y);
                     list.Add(new UnityEngine.AI.NavMeshBuildSource
                     {
@@ -813,19 +812,19 @@ namespace Salento.World
             {
                 var suoli = new[] { new MeshBuilder(), new MeshBuilder(), new MeshBuilder() };
                 TerraPaese.Stendi(mask, (r, c) => NeedsPatch(mask, r, c), suoli);
-                // città chiusa da mura: il suolo del pianoro è un pezzo a parte, che finisce giusto al parapetto
-                var pianoro = Mura.Di(mask.Center);
-                var suoloPianoro = pianoro != null ? Mura.Suolo(pianoro) : null;
+                // città chiusa da mura: il suolo dei suoi strati è un pezzo a parte, che finisce giusto al filo dei muri
+                var strati = Mura.Di(mask.Center);
+                var suoloStrati = strati.Count > 0 ? Mura.Suolo(strati) : null;
                 for (int k = 0; k < suoli.Length; k++)
                 {
                     var mb = suoli[k];
                     if (mb.VertexCount == 0) continue;
                     for (int i = 0; i < mb.uvs.Count; i++) mb.uvs[i] = new Vector2(mb.vertices[i].x, mb.vertices[i].z) * scale[k];
                     Rilievo.Posa(mb, true);
-                    if (pianoro != null)
+                    if (suoloStrati != null)
                     {
-                        Mura.Tieni(mb, pianoro, false);
-                        if (k == 1) mb.Unisci(suoloPianoro, scale[k]);
+                        Mura.Tieni(mb, strati, false);
+                        if (k == 1) mb.Unisci(suoloStrati, scale[k]);
                     }
                     var go = new GameObject("Terra vera (costa)");
                     go.transform.SetParent(m_root, false);

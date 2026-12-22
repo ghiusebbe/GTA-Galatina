@@ -147,7 +147,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Isolati in salita**: un isolato intero stava a una quota sola e a valle un muraglione copriva portoni e vetrine (via De Pace a Gallipoli, Castro)
   - Scritto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; i paesi sono stati costruiti fuori da Unity col codice vero e guardati). `OsmTownBuilder.Gradoni`: 462 isolati in 12 paesi diventano file di case, ognuna alla sua quota, con il muro in comune liscio. Castro ha quasi il doppio dei triangoli di prima.
   - Da guardare: fotogrammi al secondo e tempo di caricamento a Castro; si entra nei negozi di via De Pace; nessuna fessura fra una casa e l'altra.
-- [ ] **Otranto vecchia**: sul porto le case sono alte 5-6 piani perché l'altezza vera comprende i bastioni, che nel gioco mancano. Servono le mura, come a Gallipoli (`Tools/terrapieni.py`)
+- [ ] **Otranto vecchia**: sul porto le case erano alte 5-6 piani perché l'altezza vera comprende i bastioni, che nel gioco mancavano
+  - Scritta il 22/12/2026 in una sessione cloud, **non provata in gioco** (il C# compila; la zona è stata costruita fuori da Unity col codice vero e guardata). Mura, fossato, castello sul suo basamento, Torre Matta, Porta Terra, Porta Alfonsina, ponte della strada e ponte del castello ad archi (`Mura.cs`, `Rilievo.cs`, `Tools/terrapieni.py`). Le altezze di 31 isolati ora si contano dalla strada in cima alle mura.
+  - Da guardare: a piedi da Porta Terra e da Porta Alfonsina fino alla cattedrale; dalla strada al castello sui due ponti; la passeggiata del fossato **sotto** gli archi, da soli e coi passanti; la scala dal lungomare agli scogli; che non si cada attraverso il suolo lungo i muri; il tempo di caricamento arrivando a Otranto.
+  - Da sapere: un personaggio fatto comparire proprio sotto un ponte finirebbe sopra (`Rilievo.Quota` dà il piano del ponte).
+  - Manca: modello vero di Torre Matta (cannoniere, sale interne) e di Porta Terra (stemma, epigrafe): oggi sono corpi di muro con le misure giuste.
 - [ ] **Nardò**: innestare la Guglia dell'Immacolata dettagliata (`nardo_guglia_immacolata` nello script) nella piazza
 - [ ] **Castello di Gallipoli**: scegliere la versione
 - [ ] **Paesi non ricontrollati** dopo le ultime modifiche: Copertino e Corigliano (fossati), Torre San Giovanni e Porto Cesareo (scoglio a quota bassa)

@@ -47,6 +47,10 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 - **Mura a picco** (due quote sullo stesso bordo): `Tools/sorgenti/terrapieni.json` e `python3 Tools/terrapieni.py [paese]`, dopo
   `porti.py` e **prima** di `genera_rilievo.py`, che scrive le quote del pianoro in coda a `rilievo.bytes`. Alle `porte` del giro le due
   quote coincidono e le strade passano; altrove le vie vengono tagliate.
+  Un paese può avere un solo `giro` (Gallipoli) o più `strati` (Otranto): `pianoro`, `fossato`, `basamento` (castello), `torre`,
+  `ponte` e `passerella` (senza parapetto), in ordine di precedenza: dove si sovrappongono vale il primo, quindi ponti e castello
+  prima di città e fossato. I muri nascono da soli dove due strati si toccano; `porte` = nessun muro, `varchi` = muro senza parapetto,
+  `archi` = porte a volta. Si può rilanciare quante volte si vuole: non deve cambiare niente. Nessuna riga "ATTENZIONE".
 - Ordine dopo una reimportazione di un paese di mare: tutti i passi di "Importare un paese", poi `porti.py`, `terrapieni.py`,
   `genera_rilievo.py`, `genera_minimappa.py --paesi <paese>` (solo il riquadro del paese, non tocca `strade.json`).
 
