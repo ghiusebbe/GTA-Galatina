@@ -99,6 +99,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Provato fuori da Unity sulla rete vera (22.618 nodi): 300 percorsi a caso, tutti i migliori possibili; 89 tappe delle missioni, tutte con la strada. Dal 22/12/2026 arriva anche all'uliveto di nonna e a Punta Palascia (stradine nuove).
   - Manca: guardarla giocando (spessore, colore, ritardo in velocità); la strada anche fino all'inizio delle missioni.
 - [ ] **Avvisi di fallimento**: si capisce sempre perché una missione è fallita
+- [ ] **Nero al posto del trasparente** su insegne dei negozi, stemmi delle auto e insegna JACKPOT delle slot
+  - Corretto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila, lo shader si traduce senza errori). Nell'eseguibile lo shader `Unlit/Transparent` non c'era e il codice ripiegava su uno senza trasparenza: ora c'è `Salento/Insegna`, in `Resources`. Da guardare in un eseguibile **nuovo**: Bar Chiavi e Caffè Vanitoso a Galatina, gli stemmi tondi sul muso delle auto, le slot nella sala. Regola: uno shader di Unity cercato per nome (`Shader.Find`) va aggiunto anche all'elenco in `SalentoEditorTools.BuildWindows`.
 - [ ] **Primi dieci minuti**: una missione iniziale che insegna guida, mappa e telefonino senza muri di testo
 - [ ] **Salvataggio automatico** dopo ogni missione
 - [ ] **Ripresa veloce** dopo la morte o l'arresto
