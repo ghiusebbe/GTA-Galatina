@@ -139,9 +139,10 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/osm_to_salento.py -- <file.osm> <id paese>
 "$B" -b --python Tools/altezze_dbt.py -- <id paese>                # SEMPRE dopo osm_to_salento
 "$B" -b --python Tools/correggi_chiese.py                          # poi: correzioni a mano delle chiese (tutti i paesi)
-"$B" -b --python Tools/altezze_ctr.py -- <id paese>                # poi: altezza vera casa per casa (prima di terrapieni.py)
 "$B" -b --python Tools/dettagli_citta.py -- <id paese>             # poi: larghezze vie, verde, alberi, muri...
 "$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
+"$B" -b --python Tools/riempi_isolati.py -- <id paese>             # poi: le case vere che mancano ancora
+"$B" -b --python Tools/altezze_ctr.py -- <id paese>                # poi: altezza vera casa per casa (dopo, a Gallipoli e Otranto: terrapieni.py)
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
@@ -168,6 +169,12 @@ Aggiunge `oggetti` (alberi, lampioni, panchine, fontane, strisce...) e `muri` ve
 Gli isolati DBT che contengono un luogo con modello 3D vengono saltati, a meno che il luogo abbia `clearArea` (la pianta la toglie
 il gioco). Quelli che contengono una chiesa o un palazzo di OSM vengono ritagliati attorno (`sottrai`).
 Cache in `Tools/dbt_cache/`. Ricordarsi di citare "Regione Puglia – SIT Puglia" nei crediti.
+
+`riempi_isolati.py` rimette gli isolati veri che `altezze_dbt.py` scarta interi: a cavallo del bordo del paese (li taglia), con un
+altro edificio in mezzo, o dove ci sono case `procedurale` (le toglie). Dall'isolato toglie cortili, vie, binari, stazioni, luoghi e
+torri delle mura. Su un paese già fatto si rilancia da solo, poi: `altezze_ctr.py <paese>`, `terrapieni.py` se è Otranto,
+`genera_negozi.py --senza-insegne --fermi` (sposta solo le vetrine rimaste senza muro o murate) e `genera_minimappa.py --paesi <paese>`.
+Dove la carta e il DBT non bastano si guarda la foto aerea: per il DBT anche un bastione è un "edificio".
 
 `altezze_ctr.py` corregge le altezze con la Carta Tecnica 1:5.000. La quota del DBT è **una per isolato** (di solito la gronda più
 alta) e parte dal punto più basso: con un condominio in mezzo diventavano alte cinque piani tutte le case attorno. La carta ha

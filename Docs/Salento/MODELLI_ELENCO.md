@@ -90,6 +90,7 @@ edifici generici.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
+| Lecce | Castello Carlo V | oggi è un palazzo generico sulla pianta vera (4 bastioni, corpo centrale, torre) |
 | Nardò | Sedile e Chiesa di San Trifone (Piazza Salandra) | completano la piazza attorno alla guglia |
 | Gallipoli | Cattedrale di Sant'Agata | facciata barocca molto intagliata |
 | Gallipoli | Ponte seicentesco e mercato del pesce | accanto al castello e alla Fontana Greca |
