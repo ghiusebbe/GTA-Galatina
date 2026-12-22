@@ -123,6 +123,53 @@ namespace Salento.World
         public Material Asfalto => LoadTex("asfalto") != null
             ? Get("asfalto", Color.white, 0.18f, LoadTex("asfalto"))
             : Get("asfalto", Color.white, 0.2f, NoiseTexture("asfalto", C(58, 58, 60), C(44, 44, 46), 30f));
+        // ---- varietà (Tools/genera_texture_suoli.py): se una versione manca si usa quella di base ----
+        Material Versione(string resName, Material diBase, float smoothness)
+            => LoadTex(resName) != null ? Textured(resName, resName, Color.white, smoothness) : diBase;
+
+        public Material AsfaltoNuovo => Versione("asfalto_nuovo", Asfalto, 0.18f);
+        public Material AsfaltoRattoppato => Versione("asfalto_rattoppato", Asfalto, 0.18f);
+
+        /// <summary>Asfalto di una via: nuovo su superstrade e vie principali, consumato o rattoppato sulle altre (sempre lo
+        /// stesso per lo stesso nome). 'sotto' = metri (pochi millimetri) di cui abbassarla: agli incroci due asfalti diversi alla
+        /// stessa quota sfarfallano.</summary>
+        public Material AsfaltoDi(string tipo, string nome, out float sotto)
+        {
+            switch (tipo)
+            {
+                case "superstrada": case "rampa": case "statale": case "primary": case "primary_link": case "secondary": case "secondary_link":
+                    sotto = 0f;
+                    return AsfaltoNuovo;
+            }
+            bool rotto = !string.IsNullOrEmpty(nome) && SalentoWorld.Hash(nome) % 3 == 0;
+            sotto = rotto ? 0.004f : 0.002f;
+            return rotto ? AsfaltoRattoppato : Asfalto;
+        }
+
+        /// <summary>Muretto a secco della zona (macchie di qualche centinaio di metri): calcare chiaro, dorato o vecchio con i licheni.</summary>
+        public Material PietraSeccaDi(Vector3 p)
+        {
+            float n = Mathf.PerlinNoise(p.x * 0.0031f + 211.3f, p.z * 0.0031f + 97.7f);
+            return n < 0.4f ? Versione("muretto_dorato", PietraSecca, 0.05f)
+                : n > 0.6f ? Versione("muretto_vecchio", PietraSecca, 0.05f) : PietraSecca;
+        }
+
+        /// <summary>Coppi di un tetto: misti, nuovi o vecchi, sempre gli stessi per lo stesso posto.</summary>
+        public Material CoppiDi(Vector3 p)
+        {
+            int k = Posto(p);
+            return k == 0 ? Versione("coppi_nuovi", Coppi, 0.05f) : k == 1 ? Versione("coppi_vecchi", Coppi, 0.05f) : Coppi;
+        }
+
+        /// <summary>Prato di un parco: misto, verde o secco, sempre lo stesso per lo stesso posto.</summary>
+        public Material PratoDi(Vector3 p)
+        {
+            int k = Posto(p);
+            return k == 0 ? Versione("prato_verde", Prato, 0.05f) : k == 1 ? Versione("prato_secco", Prato, 0.05f) : Prato;
+        }
+
+        static int Posto(Vector3 p) => SalentoWorld.Hash(Mathf.RoundToInt(p.x) + "," + Mathf.RoundToInt(p.z)) % 3;
+
         public Material Sterrato => Get("sterrato", C(176, 140, 100));
         public Material Basolato => LoadTex("basolato") != null
             ? Get("basolato", Color.white, 0.12f, LoadTex("basolato"))
@@ -180,7 +227,7 @@ namespace Salento.World
         public Material Ocra => Textured("ocra", "intonaco_ocra", C(222, 196, 150), 0.06f);
         public Material PietraLeccese => Textured("pietra_leccese", "pietra_leccese", C(226, 190, 128), 0.08f);
         public Material Tufo => Textured("tufo", "tufo", C(205, 175, 125), 0.06f);
-        public Material Coppi => Textured("coppi", "coppi", C(176, 98, 66), 0.05f);
+        public Material Coppi => Textured("coppi_tetto", "coppi_tetto", C(176, 98, 66), 0.05f);
         /// <summary>Muretti a secco e pajare: texture di pietre (Tools/genera_texture.py) se c'è, altrimenti colore pieno.</summary>
         public Material PietraSecca => PietraSeccaTinta("pietra_secca", Color.white);
 

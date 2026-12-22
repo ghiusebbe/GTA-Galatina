@@ -133,7 +133,7 @@ namespace Salento.World
                 var pts = ToPoints(area.points, center, shift);
                 if (pts.Count < 3) continue;
                 Material m = area.kind == "piazza" ? mats.Basolato
-                    : area.kind == "parcheggio" ? mats.Asfalto : mats.Prato;
+                    : area.kind == "parcheggio" ? mats.Asfalto : mats.PratoDi(pts[0]);
                 // le piazze a chianche stanno sotto l'asfalto, come le vie del centro (lastricate prima)
                 float y = area.kind == "piazza" ? ChiancheY + 0.004f : 0.068f;
                 Flat(props.Get(m), pts, y);
@@ -210,19 +210,20 @@ namespace Salento.World
                             pts, way.width * 0.5f, marc, SidewalkGaps(pts, w, nodi, data.ways, marc, carreggiate));
                     }
                 }
+                float sotto = 0f;
                 Material m = isPedestrian || vicolo ? mats.Basolato
-                    : isTrack ? mats.Sterrato : mats.Asfalto;
+                    : isTrack ? mats.Sterrato : mats.AsfaltoDi(way.kind, way.name, out sotto);
                 if (isPedestrian)
                 {
                     props.Get(m).AddRibbon(pts, way.width, way.kind == "footway" ? ChiancheY + 0.002f : ChiancheY + 0.001f, true);
                     continue;
                 }
                 // l'asfalto è steso sopra: bordo verticale di 5 cm dove finisce sulle chianche o sul cemento
-                props.Get(m).AddRibbon(pts, way.width, 0.056f, false, isTrack ? 0f : 0.05f);
+                props.Get(m).AddRibbon(pts, way.width, 0.056f - sotto, false, isTrack ? 0f : 0.05f);
                 // teste tonde dove la via tocca un'altra via: due strisce che si uniscono ad angolo lasciavano uno spicchio vuoto
                 foreach (var testa in new[] { pts[0], pts[pts.Count - 1] })
                     if (nodi.TryGetValue(NodeKey(testa), out var vieAlNodo) && vieAlNodo.Count > 1)
-                        props.Get(m).AddDisc(testa, way.width * 0.5f, 0.056f);
+                        props.Get(m).AddDisc(testa, way.width * 0.5f, 0.056f - sotto);
                 // segnaletica sulle vie larghe fuori dal centro storico: mezzeria tratteggiata (4.5 m ogni 12),
                 // linee di bordo continue sulle vie di scorrimento; niente vernice dentro gli incroci
                 if (!isTrack && way.width >= 6.5f)
@@ -336,7 +337,7 @@ namespace Salento.World
                         // tetto di lastre grigie: tutto in pietra gialla, dall'alto la chiesa era un cubo liscio
                         Extrude(buildings.Get(mats.Lastrico), pts, 0.02f, true, h);
                         // e sopra un tetto a falde di coppi: senza, la chiesa era una scatola
-                        TettoAFalde(buildings.Get(mats.Coppi), pts, h + 0.02f, 0.22f, 3.2f);
+                        TettoAFalde(buildings.Get(mats.CoppiDi(pts[0])), pts, h + 0.02f, 0.22f, 3.2f);
                         // cornicione in pietra leccese su tutte le chiese
                         ExtrudeCornice(props.Get(mats.PietraLeccese), pts, h - 0.18f, 0.28f, 0.24f);
                         // facciata vera verso la via, sagrato coi gradini e campanile (Tools/modelli/chiese_piazze.py)
@@ -1766,7 +1767,6 @@ namespace Salento.World
             const float DistAlberi = 300f;
             int n = suolo.size, alberi = 0;
             float cs = suolo.cell;
-            var muro = solid.Get(mats.PietraSecca);
             // distanza (in celle) dall'abitato, per le celle di campagna: 1..3 = fascia degli uliveti
             var dist = new byte[n * n];
             for (int i = 0; i < n * n; i++) dist[i] = suolo.celle[i] != 0 ? (byte)0 : (byte)255;
@@ -1832,7 +1832,7 @@ namespace Salento.World
                         Vector3 c = lungoX ? new Vector3(x0 + cs * 0.5f, 0f, k == 2 ? z0 + cs : z0) : new Vector3(k == 0 ? x0 + cs : x0, 0f, z0 + cs * 0.5f);
                         Vector3 asse = lungoX ? Vector3.right : Vector3.forward;
                         if (!Libero(c, 1f) || !Libero(c + asse * (cs * 0.45f), 1f) || !Libero(c - asse * (cs * 0.45f), 1f)) continue;
-                        muro.AddWall(c, cs, lungoX ? 90f : 0f, 0.85f, 0.5f, 0.9f + (float)rng.NextDouble() * 0.3f);
+                        solid.Get(mats.PietraSeccaDi(c)).AddWall(c, cs, lungoX ? 90f : 0f, 0.85f, 0.5f, 0.9f + (float)rng.NextDouble() * 0.3f);
                     }
                 }
             }
@@ -1936,7 +1936,6 @@ namespace Salento.World
             }
 
             // solidi: ci si sbatte contro
-            var mbWall = solid.Get(mats.PietraSecca);
             var mbHedge = solid.Get(mats.Pino);
             var mbFence = solid.Get(mats.Ferro);
             foreach (var m in data.muri)
@@ -1964,7 +1963,7 @@ namespace Salento.World
                         if (l < 0.1f) continue;
                         if (m.kind == "siepe") mbHedge.AddBox(c, new Vector3(0.8f, h, l), yaw);
                         else if (m.kind == "recinzione") mbFence.AddBox(c, new Vector3(0.05f, h, l), yaw);
-                        else mbWall.AddWall(c, l + 0.1f, yaw, 0.5f, 0.4f, h);
+                        else solid.Get(mats.PietraSeccaDi(c)).AddWall(c, l + 0.1f, yaw, 0.5f, 0.4f, h);
                     }
                 }
             }
@@ -2533,11 +2532,16 @@ namespace Salento.World
             if (nrm.sqrMagnitude < 1e-6f) return;
             if (nrm.y < 0f) { var t = b; b = c; c = t; nrm = -nrm; }
             nrm.Normalize();
+            // le file di coppi scendono lungo la falda: V dalla gronda al colmo, U di traverso
+            var traverso = new Vector3(-nrm.z, 0f, nrm.x);
+            traverso = traverso.sqrMagnitude > 1e-6f ? traverso.normalized : Vector3.right;
+            Vector3 salita = Vector3.Cross(traverso, nrm);
+            if (salita.y < 0f) salita = -salita;
             int i = mb.vertices.Count;
             foreach (var v in new[] { a, b, c })
             {
                 mb.vertices.Add(v); mb.normals.Add(nrm);
-                mb.uvs.Add(new Vector2(v.x, v.z) * 0.35f);
+                mb.uvs.Add(new Vector2(Vector3.Dot(v, traverso), Vector3.Dot(v, salita)) * 0.35f);
             }
             mb.triangles.Add(i); mb.triangles.Add(i + 1); mb.triangles.Add(i + 2);
         }

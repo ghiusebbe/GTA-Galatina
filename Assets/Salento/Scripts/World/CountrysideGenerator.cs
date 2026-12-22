@@ -54,7 +54,7 @@ namespace Salento.World
                             {
                                 float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
                                 // muretto a secco: sezione a trapezio con la texture delle pietre
-                                cs.At(mid3).Get(m.PietraSecca).AddWall(mid3, segLen, yaw, 0.85f, 0.5f, 0.9f + R() * 0.35f);
+                                cs.At(mid3).Get(m.PietraSeccaDi(mid3)).AddWall(mid3, segLen, yaw, 0.85f, 0.5f, 0.9f + R() * 0.35f);
                             }
                             t += seg + gap;
                         }
@@ -275,9 +275,10 @@ namespace Salento.World
         public static void Pajara(MeshBatcher solid, SalentoMaterials m, Vector3 p)
         {
             // tronco di cono a gradoni in pietra a secco
-            solid.Get(m.PietraSecca).AddCylinder(p, 4f, 2.5f, 12, 3.4f);
-            solid.Get(m.PietraSecca).AddCylinder(p + Vector3.up * 2.5f, 3.1f, 1.6f, 12, 2.2f);
-            solid.Get(m.PietraSecca).AddCylinder(p + Vector3.up * 4.1f, 2f, 1f, 12, 1.2f);
+            var pietra = m.PietraSeccaDi(p);
+            solid.Get(pietra).AddCylinder(p, 4f, 2.5f, 12, 3.4f);
+            solid.Get(pietra).AddCylinder(p + Vector3.up * 2.5f, 3.1f, 1.6f, 12, 2.2f);
+            solid.Get(pietra).AddCylinder(p + Vector3.up * 4.1f, 2f, 1f, 12, 1.2f);
         }
     }
 }

@@ -1069,17 +1069,19 @@ namespace Salento.World
                     var tipo = tratto.tipo == "rampa" ? rampa : tratto.tipo == "raccordo" ? raccordo : road;
                     Roads2D.Add((tipo, tratto.linea.ConvertAll(p => new Vector2(p.x, p.z))));
                     DrivablePieces.Add((tipo, tratto.linea));
+                    // rampe e raccordi hanno lo stesso asfalto della superstrada su cui si innestano
+                    var asfalto = Materials.AsfaltoDi(tipo == raccordo ? "rampa" : tipo.kind, road.id, out float sotto);
                     for (int i = 0; i + 1 < tratto.ponti.Count; i += 2)
                     {
-                        Vector3 sotto = Superstrada.Tratto(tratto.linea, tratto.ponti[i], tratto.ponti[i], 100f)[0].c;
+                        Vector3 sottoIlPonte = Superstrada.Tratto(tratto.linea, tratto.ponti[i], tratto.ponti[i], 100f)[0].c;
                         Superstrada.Ponte(solido, batch, Materials, tratto.linea, tratto.ponti[i], tratto.ponti[i + 1], tipo.width,
-                            tipo.kind == "superstrada", !ferrovia.Exists(l => DistanzaDa(l.linea, sotto) < 8f));
+                            tipo.kind == "superstrada", !ferrovia.Exists(l => DistanzaDa(l.linea, sottoIlPonte) < 8f), asfalto);
                         Ponti.Add((tratto.linea, tratto.ponti[i], tratto.ponti[i + 1]));
                     }
                     foreach (var piece in tratto.ponti.Count > 0 ? Superstrada.SenzaPonti(tratto.linea, tratto.ponti) : new List<List<Vector3>> { tratto.linea })
                     {
                         // la sterrata passa sotto l'asfalto dove lo incrocia
-                        batch.Get(tipo.kind == "sterrata" ? Materials.Sterrato : Materials.Asfalto).AddRibbon(piece, tipo.width, tipo.kind == "sterrata" ? 0.033f : 0.04f);
+                        batch.Get(tipo.kind == "sterrata" ? Materials.Sterrato : asfalto).AddRibbon(piece, tipo.width, tipo.kind == "sterrata" ? 0.033f : 0.04f - sotto);
                         if (tipo.kind == "sterrata") continue;
                         // banchina di terra battuta ai lati, mezzeria tratteggiata e linee di bordo continue
                         batch.Get(Materials.Pietrisco).AddRibbon(piece, tipo.width + 2f, 0.025f, true);
@@ -1103,7 +1105,7 @@ namespace Salento.World
                         var l = tratto.linea;
                         foreach (bool fine in new[] { false, true })
                             if (Vector3.Distance(fine ? l[l.Count - 1] : l[0], asse.linea[0]) < 1f || Vector3.Distance(fine ? l[l.Count - 1] : l[0], asse.linea[asse.linea.Count - 1]) < 1f)
-                                Superstrada.Imbuto(batch.Get(Materials.Asfalto), l, fine, raccordo.width, road.width);
+                                Superstrada.Imbuto(batch.Get(asfalto), l, fine, raccordo.width, road.width);
                     }
                 }
             }

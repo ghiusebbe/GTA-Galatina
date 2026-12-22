@@ -171,7 +171,7 @@ namespace Salento.World
 
         /// <summary>Cavalcavia: la strada sale su un terrapieno fra due muri, passa sopra la superstrada (o la ferrovia) e riscende.
         /// 'doppia': è la superstrada a salire, con le sue corsie e il muretto in mezzo; 'pilastro': fra le due carreggiate di sotto.</summary>
-        public static void Ponte(MeshBatcher solido, MeshBatcher piano, SalentoMaterials m, List<Vector3> line, float s, float mezza, float larga, bool doppia = false, bool pilastro = true)
+        public static void Ponte(MeshBatcher solido, MeshBatcher piano, SalentoMaterials m, List<Vector3> line, float s, float mezza, float larga, bool doppia = false, bool pilastro = true, Material manto = null)
         {
             float sal = Salita(Lunga(line), s, mezza);
             var sez = Tratto(line, s - mezza - sal, s - mezza, 4f);
@@ -186,7 +186,7 @@ namespace Salento.World
                 return 0.04f + Altezza * k * k * (3f - 2f * k);
             }
             var cemento = solido.Get(m.Cordolo);
-            var asfalto = solido.Get(m.Asfalto);
+            var asfalto = solido.Get(manto != null ? manto : m.Asfalto);
             var vernice = piano.Get(m.Faro);
             float hw = larga * 0.5f;
             for (int i = 0; i + 1 < sez.Count; i++)

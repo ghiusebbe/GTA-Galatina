@@ -27,11 +27,8 @@ RICETTE = {
     # pavimentazioni
     "basolato":        ("rectangular_paving.jpg",    256, (0.780, 0.720, 0.600), False),
     "lastrico":        ("precast_stone_paving.jpg",  256, (0.760, 0.740, 0.700), False),
-    # terreno, strade, verde, muretti a secco (SalentoMaterials.cs)
-    "asfalto":         ("asphalt_02.jpg",            256, (0.235, 0.235, 0.240), False),
+    # terreno (asfalto, prato e muretti a secco: Tools/genera_texture_suoli.py)
     "terra_rossa":     ("brown_mud_dry.jpg",         256, (0.560, 0.330, 0.210), False),
-    "prato":           ("coast_sand_rocks_02.jpg",   256, (0.430, 0.480, 0.280), False),
-    "muretto":         ("stacked_stone_wall.jpg",    256, (0.640, 0.600, 0.540), False),
 }
 
 
