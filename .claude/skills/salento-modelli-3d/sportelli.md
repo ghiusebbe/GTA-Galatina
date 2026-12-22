@@ -82,7 +82,8 @@ $L controlla 402                          # raggi da fuori: a sportelli chiusi d
 - Il convertitore salva le normali prima di spostare e scalare i pezzi e le rimette dopo (`normali_salve`,
   `rimetti_normali`): Blender da solo le storce, e sulla vernice restano macchie scure.
 - Linguetta grigia che spunta sopra la porta aperta: era la paretina del foro del vetro costruita su schegge di pelle fuori
-  dalla linea. Corretto in `_cornice` (dicembre 2026); le auto convertite prima ne hanno ancora qualcuna, da 1 a 9 cm.
+  dalla linea. Corretto in `_cornice` (dicembre 2026) e rigenerate le auto
+  che l'avevano.
 - Infittire i punti del bordo (45 mm) non chiude i forellini sulle pieghe della fiancata: seghetta il bordo (provato
   sulla 541).
 - Due materiali con lo stesso nome (`interni_porta.001`) sfasano gli indici nell'FBX: uno solo per i due sportelli.
