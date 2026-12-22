@@ -33,3 +33,4 @@ Pianta: ortofoto 2016, 2019, 2023 della Regione Puglia (SIT Puglia).
 - Rocce, cespugli, piazzale e staccionata: del tipo che c'è sul posto, posizione indicativa. Il rialzo sotto il deposito segue le quote lette
   dalle foto vicino agli edifici, poi scende al piano del gioco.
 - L'intonaco caduto è quello delle foto più vecchie; nelle foto recenti la casa è ridipinta di bianco.
+- Luce: un lampo bianco ogni 5 secondi ("Fl W 5s", elenco dei fari di Wikipedia e ibiblio.org/lighthouse/itasse.htm); la lente è a 31,5 m dal piazzale nel modello

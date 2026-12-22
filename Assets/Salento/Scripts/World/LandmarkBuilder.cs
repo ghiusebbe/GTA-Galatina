@@ -128,6 +128,8 @@ namespace Salento.World
                     l.color = new Color(1f, 0.86f, 0.62f);
                     l.shadows = LightShadows.None;
                 }
+                if (Application.isPlaying && poi.faro != null && poi.faro.periodo > 0f)
+                    LuceFaro.Crea(go.transform, poi.faro);
                 return;
             }
 

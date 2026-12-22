@@ -33,7 +33,7 @@ va **rilanciato** quando cambiano costa, paesi (posizione o raggio), luoghi con 
 il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e attorno ai porti, e a riva scende a quota 0.
 Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono vere ma le distanze accorciate, quindi le
 salite sono più ripide del vero. Un modello su un pendio ripido vuole `"spianata": { "quota": m, "piano": raggio, "raccordo": raggio }` nel luogo
-(vedi `punta_palascia`): decide lui la quota e la rampa, altrimenti a monte del modello nasce una parete. In riva al mare controlla che tutta
+(vedi `punta_palascia`): decide lui la quota e la rampa, altrimenti a monte del modello nasce una parete; anche la strada che ci passa entro `piano` si mette a quella quota. In riva al mare controlla che tutta
 la pianta stia su celle con i quattro nodi sopra zero: `Rilievo.Spiana` non alza i nodi di mare e il modello resterebbe per aria. Controlla l'anteprima `Docs/Salento/rilievo_anteprima.png` e le quote stampate per paese.
 In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette il gioco (`Scripts/World/Rilievo.cs`).
 
@@ -104,7 +104,11 @@ Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto
    ricontrolla gli `offset` dei passi e dillo all'utente.
 5. Se il luogo ha un modello 3D o un monumento, o è un porto, rilancia `Tools/genera_rilievo.py`.
 6. **Controlla il posto sulla foto aerea vera** (vedi sotto): obbligatorio per ogni luogo con un modello.
-7. Lancia il validatore (sotto).
+7. Se una strada lo indica come `luogo`, guarda quanto ci passa vicino (`strade.json`) e rilancia anche `bordi_strade.py`.
+8. **Faro**: `"faro": { "luce": {x, y, z}, "periodo": s, "lampi": n, "acceso": s }` accende la luce di notte (`World/LuceFaro.cs`).
+   `luce` è il centro della lanterna nelle coordinate del modello (x e y di Blender sono x e z, l'altezza è y; si legge dal `.fbx`).
+   Il ritmo è quello vero, dagli elenchi dei fari: "Fl(3) 15s" = periodo 15, lampi 3; "Iso 4s" = periodo 4, acceso 2 (luce fissa, senza fasci).
+9. Lancia il validatore (sotto).
 
 ## Controllo con la foto aerea (obbligatorio per i luoghi con modello)
 

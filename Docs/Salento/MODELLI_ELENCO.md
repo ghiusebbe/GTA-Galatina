@@ -36,8 +36,8 @@ Stato dei modelli fatti:
 | Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
 | Lecce | Piazza Sant'Oronzo | `lecce_santoronzo` | in gioco | rifatta dic 2026 con le misure da sei foto: 25,5 m alla mitria, piedistallo liscio (tolti gradini, riquadri e l'iscrizione inventata), fusto venato con otto cerchiature, due capitelli con volute e angioletti, statua com'è oggi (copia in bronzo del 2024), panchine di pietra; 62.882 triangoli (25.000 da lontano); retro della statua stimato; nuova versione non ancora vista in gioco |
 | Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
-| Otranto | Faro di Punta Palascia | `punta_palascia` | in gioco | nuovo, dic 2026, misurato su sette foto: torre di 32,6 m, casa dei fanalisti, deposito con la scala esterna, casotto, cortile e punta rocciosa; 23.035 triangoli (13.393 da lontano); lato verso il mare stimato; non ancora visto in gioco |
-| Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | |
+| Otranto | Faro di Punta Palascia | `punta_palascia` | in gioco | nuovo, dic 2026, misurato su sette foto: torre di 32,6 m, casa dei fanalisti, deposito con la scala esterna, casotto, cortile e punta rocciosa; 23.035 triangoli (13.393 da lontano); lato verso il mare stimato; di notte la luce gira (un lampo ogni 5 s); non ancora visto in gioco |
+| Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | di notte la luce gira (tre lampi ogni 15 s) |
 | Castro | Castello Aragonese | `castro_castello` | da importare | dicembre 2026 |
 | Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | da importare | dicembre 2026 |
 | Castro | Torre Capanne e mura | `castro_torrione` | da importare | dicembre 2026; vasi con gazanie CC0 |
@@ -53,7 +53,7 @@ Stato dei modelli fatti:
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026 |
 | Porto Cesareo | Torre Cesarea | `portocesareo_torre` | in gioco | dicembre 2026 |
-| Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026 |
+| Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026; di notte la luce è fissa: 2 s accesa, 2 spenta |
 | Tricase | Palazzo Gallone e Piazza Pisanelli | `tricase_palazzo_gallone` | in gioco | dicembre 2026 |
 | Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | rifatta dic 2026 con le misure da sei foto: 19,6 m al colmo, lesene a coppie, stemma con chiavi e civetta, scudi sabaudi, volute con ghirlanda, ore romane, due campane, pilastro d'angolo col trofeo d'armi (non un leone); 29.970 triangoli (14.840 da lontano); retro e fianco stimati; nuova versione non ancora vista in gioco |
 | Tutti (tranne Galatina e Lecce) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 14 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
