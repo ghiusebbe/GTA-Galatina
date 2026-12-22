@@ -158,6 +158,14 @@ namespace Salento.World
             if (Albero(name)) Tronco(parts, pos, scale.x);
         }
 
+        /// <summary>Una copia con la sua matrice (es. inclinata come il terreno): la quota la aggiunge il rilievo.</summary>
+        public void AddInstanced(string name, Matrix4x4 trs, float drawDistance, bool ombre, Func<Material, Material> tinta = null)
+        {
+            if (!m_props.TryGetValue(name, out var parts)) return;
+            if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
+            foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, tinta != null ? tinta(mat) : mat, trs, drawDistance, ombre);
+        }
+
         /// <summary>Tutte le varianti con questo prefisso (es. "ulivo_" → ulivo_1..4).</summary>
         public List<string> Variants(string prefix)
         {

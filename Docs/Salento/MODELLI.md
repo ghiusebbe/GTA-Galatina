@@ -46,8 +46,15 @@ Misure e orientamento dall'ingombro reale su OpenStreetMap. Script: `Tools/model
 ![Campagna](modelli/campagna.png)
 
 `Tools/modelli/props_campagna.py` crea 4 ulivi secolari, 2 ulivi seccati dalla Xylella e 2 pajare, esportati come
-JSON leggero in `Resources/Salento/Props/`: il gioco li copia migliaia di volte nella campagna. I muretti a secco
-hanno la sezione a trapezio e la texture delle pietre (`Resources/Salento/Textures/muretto.jpg`).
+JSON leggero in `Resources/Salento/Props/`: il gioco li copia migliaia di volte nella campagna.
+
+![Muretti a secco e guard-rail](modelli/muretti.jpg)
+
+**Muretti a secco**: `python3 Tools/modelli/muretto_secco.py` (numpy e pillow, niente Blender) crea 16 pezzi da 2 m tutti
+diversi (12 interi, 4 mezzo crollati, circa 1.300 triangoli) e 2 testate. Le pietre sono sparse a caso: poche grandi, molte medie,
+zeppe nei buchi. Tre tipi di giunto fanno combaciare i pezzi in qualsiasi ordine, così il disegno non si ripete.
+In gioco (`Scripts/World/Muretto.cs`) ogni muretto ha la sua altezza, la sua tinta e il suo stato; le pietre si disegnano entro
+80 m, più lontano resta il nucleo con la stessa faccia dipinta. Se cambi l'elenco dei pezzi, cambialo in tutti e due i file.
 
 Sono **modelli stilizzati** (poche centinaia/migliaia di facce, colori pieni): riconoscibili, ma non copie esatte.
 Ogni modello è uno script Python: si apre, si cambia una misura, si rilancia.

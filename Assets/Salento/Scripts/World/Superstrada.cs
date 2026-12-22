@@ -103,13 +103,38 @@ namespace Salento.World
                     Vector3 a = sez[i - 1].c + sez[i - 1].r * lato, b = sez[i].c + sez[i].r * lato;
                     if (aperto(a) || aperto(b) || aperto((a + b) * 0.5f)) continue;
                     Nastro(piano.Get(zinco), a, b, sez[i].r);
-                    Vector3 alto = Vector3.up * 1.2f, sotto = Vector3.up * -0.2f;
-                    for (int l = -1; l <= 1; l += 2)
-                    {
-                        Vector3 f = sez[i].r * (0.09f * l);
-                        Faccia(urto.Get(zinco), a + f + sotto, a + f + alto, b + f + alto, b + f + sotto, f);
-                    }
+                    Urto(urto.Get(zinco), a, b, sez[i].r);
                 }
+        }
+
+        static void Urto(MeshBuilder urto, Vector3 a, Vector3 b, Vector3 r)
+        {
+            Vector3 alto = Vector3.up * 1.2f, sotto = Vector3.up * -0.2f;
+            for (int l = -1; l <= 1; l += 2)
+            {
+                Vector3 f = r * (0.09f * l);
+                Faccia(urto, a + f + sotto, a + f + alto, b + f + alto, b + f + sotto, f);
+            }
+        }
+
+        /// <summary>Guard-rail su un lato di una strada normale, da 'da' ad 'a' metri (strade.json, "bordi"): ai capi la lama
+        /// scende e si pianta a terra. 'lato' = metri dall'asse, positivi a destra.</summary>
+        public static void GuardRail(MeshBatcher piano, MeshBatcher urto, SalentoMaterials m, List<Vector3> line, float lato, float da, float a)
+        {
+            const float Capo = 4f;
+            if (a - da < Capo * 2f + 1f) return;
+            var zinco = m.Get("guardrail", new Color32(168, 174, 178, 255), 0.35f);
+            Vector3 L(Sezione z) => z.c + z.r * lato;
+            var sez = Tratto(line, da + Capo, a - Capo, 4f);
+            for (int i = 1; i < sez.Count; i++)
+            {
+                Nastro(piano.Get(zinco), L(sez[i - 1]), L(sez[i]), sez[i].r);
+                Urto(urto.Get(zinco), L(sez[i - 1]), L(sez[i]), sez[i].r);
+            }
+            Vector3 giu = Vector3.down * 0.8f;
+            Sezione p = Punto(line, da), q = Punto(line, a);
+            Nastro(piano.Get(zinco), L(p) + giu, L(sez[0]), sez[0].r);
+            Nastro(piano.Get(zinco), L(sez[sez.Count - 1]), L(q) + giu, q.r);
         }
 
         /// <summary>Un tratto di guard-rail: la lama a onda (due falde per lato), il bordo in cima e un paletto.</summary>

@@ -1766,7 +1766,6 @@ namespace Salento.World
             const float DistAlberi = 300f;
             int n = suolo.size, alberi = 0;
             float cs = suolo.cell;
-            var muro = solid.Get(mats.PietraSecca);
             // distanza (in celle) dall'abitato, per le celle di campagna: 1..3 = fascia degli uliveti
             var dist = new byte[n * n];
             for (int i = 0; i < n * n; i++) dist[i] = suolo.celle[i] != 0 ? (byte)0 : (byte)255;
@@ -1832,7 +1831,7 @@ namespace Salento.World
                         Vector3 c = lungoX ? new Vector3(x0 + cs * 0.5f, 0f, k == 2 ? z0 + cs : z0) : new Vector3(k == 0 ? x0 + cs : x0, 0f, z0 + cs * 0.5f);
                         Vector3 asse = lungoX ? Vector3.right : Vector3.forward;
                         if (!Libero(c, 1f) || !Libero(c + asse * (cs * 0.45f), 1f) || !Libero(c - asse * (cs * 0.45f), 1f)) continue;
-                        muro.AddWall(c, cs, lungoX ? 90f : 0f, 0.85f, 0.5f, 0.9f + (float)rng.NextDouble() * 0.3f);
+                        Muretto.Tratto(solid, lib, mats, c - asse * (cs * 0.5f), c + asse * (cs * 0.5f), rng, new Muretto.Stile(rng));
                     }
                 }
             }
@@ -1936,7 +1935,8 @@ namespace Salento.World
             }
 
             // solidi: ci si sbatte contro
-            var mbWall = solid.Get(mats.PietraSecca);
+            var mbWall = solid.Get(mats.Tufo);           // muri di cinta: conci di tufo con la copertina, non pietra a secco
+            var mbCopertina = solid.Get(mats.PietraLeccese);
             var mbHedge = solid.Get(mats.Pino);
             var mbFence = solid.Get(mats.Ferro);
             foreach (var m in data.muri)
@@ -1964,7 +1964,11 @@ namespace Salento.World
                         if (l < 0.1f) continue;
                         if (m.kind == "siepe") mbHedge.AddBox(c, new Vector3(0.8f, h, l), yaw);
                         else if (m.kind == "recinzione") mbFence.AddBox(c, new Vector3(0.05f, h, l), yaw);
-                        else mbWall.AddWall(c, l + 0.1f, yaw, 0.5f, 0.4f, h);
+                        else
+                        {
+                            mbWall.AddWall(c, l + 0.1f, yaw, 0.4f, 0.36f, h, 2f);
+                            mbCopertina.AddBox(c + Vector3.up * h, new Vector3(0.46f, 0.08f, l + 0.12f), yaw);
+                        }
                     }
                 }
             }

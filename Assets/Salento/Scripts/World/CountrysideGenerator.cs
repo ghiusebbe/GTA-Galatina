@@ -22,43 +22,16 @@ namespace Salento.World
             var deadOnes = props.Variants("ulivo_secco_");
             var pajare = props.Variants("pajara_");
 
-            // --- muretti a secco ai lati delle strade extraurbane, con varchi per i poderi
-            foreach (var entry in world.Roads2D)
+            // --- muretti a secco ai lati delle strade: solo nei tratti scelti da Tools/bordi_strade.py, il resto è aperto sui campi
+            foreach (var (line, lato, da, a) in world.Muretti)
             {
-                var road = entry.road;
-                var line = entry.line;
-                if (road.kind == "statale" || road.kind == "superstrada" || road.kind == "rampa" || road.kind == "ferrovia") continue; // niente muretti
-                for (int i = 0; i < line.Count - 1; i++)
+                var stile = new Muretto.Stile(rng);
+                var sez = Superstrada.Tratto(line, da, a, 40f);
+                for (int i = 1; i < sez.Count; i++)
                 {
-                    Vector2 a = line[i], b = line[i + 1];
-                    Vector2 dir = (b - a);
-                    float len = dir.magnitude;
-                    if (len < 1f) continue;
-                    dir /= len;
-                    Vector2 side = new Vector2(dir.y, -dir.x) * (road.width * 0.5f + 2.5f);
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        float t = 0f;
-                        while (t < len)
-                        {
-                            float seg = 8f + R() * 22f;
-                            float gap = R() < 0.25f ? 6f : 0f;
-                            float segLen = Mathf.Min(seg, len - t);
-                            Vector2 mid = a + dir * (t + segLen * 0.5f) + side * s;
-                            Vector3 mid3 = new Vector3(mid.x, 0, mid.y);
-                            // all'incrocio con un'altra strada il muretto si interrompe (dalla sua dista 2,5 m)
-                            bool strada = false;
-                            for (float u = -0.5f; u <= 0.5f && !strada; u += 3f / Mathf.Max(segLen, 3f))
-                                strada = world.DistanceToNearestRoad(mid + dir * (segLen * u), out _) < 2.2f;
-                            if (!strada && segLen > 2f && world.IsOnLand(mid3) && !world.IsInsideAnyTown(mid, 10f) && !world.IsInsidePoiClearance(mid))
-                            {
-                                float yaw = Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg;
-                                // muretto a secco: sezione a trapezio con la texture delle pietre
-                                cs.At(mid3).Get(m.PietraSecca).AddWall(mid3, segLen, yaw, 0.85f, 0.5f, 0.9f + R() * 0.35f);
-                            }
-                            t += seg + gap;
-                        }
-                    }
+                    Vector3 p = sez[i - 1].c + sez[i - 1].r * lato, q = sez[i].c + sez[i].r * lato, mid = (p + q) * 0.5f;
+                    if (!world.IsOnLand(p) || !world.IsOnLand(q) || world.IsInsidePoiClearance(new Vector2(mid.x, mid.z))) continue;
+                    Muretto.Tratto(cs.At(mid), props, m, p, q, rng, stile, i == 1, i == sez.Count - 1);
                 }
             }
 

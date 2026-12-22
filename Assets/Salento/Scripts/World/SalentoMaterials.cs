@@ -184,6 +184,9 @@ namespace Salento.World
         /// <summary>Muretti a secco e pajare: texture di pietre (Tools/genera_texture.py) se c'è, altrimenti colore pieno.</summary>
         public Material PietraSecca => PietraSeccaTinta("pietra_secca", Color.white);
 
+        /// <summary>Pietra dei muretti a moduli (Muretto.cs), con la tinta di quel muretto.</summary>
+        public Material MurettoSecco(string name, string tex, Color tinta) => Get(name, tinta, 0.05f, LoadTex(tex));
+
         public Material PietraSeccaTinta(string name, Color tint)
         {
             var tex = LoadTex("muretto");

@@ -64,9 +64,10 @@ namespace Salento.World
 
         /// <summary>
         /// Muretto a secco: sezione a trapezio (più largo alla base), lungo 'length' nella direzione yaw.
-        /// Coordinate texture in metri: la texture delle pietre (2 m x 1 m) si ripete lungo il muro.
+        /// Coordinate texture in metri: la texture delle pietre (2 m x 1 m) si ripete lungo il muro. 'grana' la ingrandisce
+        /// (2 = 4 m x 2 m: i conci di tufo vengono 50 x 25 cm, come quelli veri).
         /// </summary>
-        public void AddWall(Vector3 baseCenter, float length, float yawDeg, float baseWidth, float topWidth, float height)
+        public void AddWall(Vector3 baseCenter, float length, float yawDeg, float baseWidth, float topWidth, float height, float grana = 1f)
         {
             Quaternion r = Quaternion.Euler(0, yawDeg, 0);
             float hl = length * 0.5f, b = baseWidth * 0.5f, t = topWidth * 0.5f;
@@ -74,7 +75,7 @@ namespace Salento.World
             // lati (x = trasversale, z = lungo il muro)
             Vector3 lb0 = P(-b, 0, -hl), lb1 = P(-b, 0, hl), lt0 = P(-t, height, -hl), lt1 = P(-t, height, hl);
             Vector3 rb0 = P(b, 0, -hl), rb1 = P(b, 0, hl), rt0 = P(t, height, -hl), rt1 = P(t, height, hl);
-            float u = length * 0.5f, v = height;
+            float u = length * 0.5f / grana, v = height / grana;
             QuadUV(lb1, lt1, lt0, lb0, 0, u, 0, v);       // lato sinistro
             QuadUV(rb0, rt0, rt1, rb1, 0, u, 0, v);       // lato destro
             QuadUV(lt0, lt1, rt1, rt0, 0, u, 0.8f, 1f);   // copertina in cima

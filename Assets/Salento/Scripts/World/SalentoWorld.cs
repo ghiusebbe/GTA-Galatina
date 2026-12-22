@@ -1069,6 +1069,13 @@ namespace Salento.World
                     var tipo = tratto.tipo == "rampa" ? rampa : tratto.tipo == "raccordo" ? raccordo : road;
                     Roads2D.Add((tipo, tratto.linea.ConvertAll(p => new Vector2(p.x, p.z))));
                     DrivablePieces.Add((tipo, tratto.linea));
+                    for (int i = 0; i + 3 < tratto.bordi.Count; i += 4)
+                    {
+                        float lato = tratto.bordi[i], da = tratto.bordi[i + 2], a = tratto.bordi[i + 3];
+                        if (tratto.bordi[i + 1] > 1.5f)
+                            Superstrada.GuardRail(batch, urto, Materials, tratto.linea, lato * (tipo.width * 0.5f + 1.3f), da, a);
+                        else Muretti.Add((tratto.linea, lato * (tipo.width * 0.5f + 2.5f), da, a));
+                    }
                     for (int i = 0; i + 1 < tratto.ponti.Count; i += 2)
                     {
                         Vector3 sotto = Superstrada.Tratto(tratto.linea, tratto.ponti[i], tratto.ponti[i], 100f)[0].c;
@@ -1113,6 +1120,9 @@ namespace Salento.World
             urto.Flush();
             foreach (var mr in rail.GetComponentsInChildren<MeshRenderer>()) mr.enabled = false;
         }
+
+        /// <summary>Muretti a secco lungo le strade: linea, metri dall'asse (positivi a destra), da, a. Li posa CountrysideGenerator.</summary>
+        public readonly List<(List<Vector3> line, float lato, float da, float a)> Muretti = new List<(List<Vector3>, float, float, float)>();
 
         /// <summary>Cavalcavia: linea della strada, metri dall'inizio al centro del ponte, metà luce.</summary>
         public readonly List<(List<Vector3> line, float s, float mezza)> Ponti = new List<(List<Vector3>, float, float)>();
@@ -1175,6 +1185,9 @@ namespace Salento.World
             public List<float> points = new List<float>();
             /// <summary>Cavalcavia: coppie (metri dall'inizio al centro, metà luce).</summary>
             public List<float> ponti = new List<float>();
+            /// <summary>Muretti e guard-rail (Tools/bordi_strade.py): lato (-1 sinistra, 1 destra), tipo (1 muretto, 2 guard-rail),
+            /// da, a (metri dall'inizio). Dove non c'è niente si può uscire di strada.</summary>
+            public List<float> bordi = new List<float>();
             /// <summary>Solo la ferrovia. Passaggi a livello, sette numeri l'uno: x, z, direzione della strada (x, z), larghezza, seno
             /// dell'angolo, tipo (2 = con le sbarre, 1 = croce, 0 = niente). Rialzi: coppie come i ponti, il binario passa sopra.</summary>
             public List<float> incroci = new List<float>(), rialzi = new List<float>();

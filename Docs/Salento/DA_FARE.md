@@ -110,6 +110,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 - [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
 - [ ] **Muretti dei campi**: ora sono dipinti sul terreno, da vicino sono piatti
+- [ ] **Bordi delle strade**: muretti, guard-rail e tratti aperti
+  - Scritto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il codice compila con le librerie di Unity 6000.6.3). Prima c'era il muretto su tutti e due i lati di quasi ogni strada, con un varco di 6 m ogni tanto. Ora 57 km di muretto, 7 km di guard-rail (più le superstrade) e il 60% dei bordi libero. Aperte quasi del tutto: Copertino–Porto Cesareo, Lecce–San Cataldo, in buona parte Casarano–Maglie.
+  - Posizioni vere da OpenStreetMap e DBT Puglia (`Tools/bordi_veri.py`), dove ci sono: le mappe ne segnano solo una parte, il resto lo completa `Tools/bordi_strade.py`. Per cambiare quanto è murata una strada: campo `muretti` (0-1) in `world.json`, poi `python3 Tools/bordi_strade.py`.
+  - Da guardare: le pietre combaciano col nucleo e non spariscono di colpo a 80 m; in salita i pezzi seguono il terreno; il guard-rail ferma l'auto e i capi scendono a terra; i fotogrammi sulla litoranea e sulla Galatina–Soleto; si esce davvero nei campi.
+- [ ] **Paesi coi dati veri**: larghezza delle vie, marciapiedi, verde, alberi e muri
+  - Scritto il 22/12/2026, **non provato in gioco**: `dettagli_citta.py` è passato sui 18 paesi che non l'avevano (prima tutte le vie erano larghe 7 m inventati). Muri di cinta in tufo invece che in pietra a secco. Tolto il prato che copriva l'asfalto delle vie nuove.
+  - Da guardare: Lecce e Gallipoli, se nelle vie strette si passa ancora in auto e se i muri nuovi chiudono qualche passaggio; il tempo di caricamento di Lecce (1.500 muri in più).
+- [ ] **`genera_minimappa.py` non dà più gli stessi tracciati**: con i muri nuovi dei paesi, rilanciarlo sposta ferrovia, SS101, Galatina–Maglie e Nardò–Gallipoli fino a 580 m. Il 22/12/2026 non è stato rilanciato: `strade.json` ha i tracciati già provati. Se lo si rilancia, poi vanno rilanciati `genera_rilievo.py`, `genera_cartelli.py` e `bordi_strade.py`, e le strade vanno riprovate. La minimappa mostra ancora le vie larghe come prima.
 - [ ] **Campi a scacchiera**: griglia regolare da 160 m, dall'alto si nota
 - [ ] **Castro**: blocco di tufo dietro al castello
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro

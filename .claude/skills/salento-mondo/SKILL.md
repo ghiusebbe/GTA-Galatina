@@ -43,6 +43,15 @@ linea e scrive in `strade.json` passaggi a livello (`incroci`) e tratti rialzati
 hanno `ponti`. Deve stampare zero righe "ATTENZIONE" (curve sotto i 120 m, binari che si tagliano). Le stazioni sono luoghi
 con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
 
+## Bordi delle strade fra i paesi
+
+`strade.json` ha per ogni tratto il campo `bordi` (muretto, guard-rail, o niente = si esce nei campi), scritto da
+`python3 Tools/bordi_strade.py` (`--mappa <file.png>` per controllarlo). Va rilanciato dopo `genera_minimappa.py`, che riscrive
+`strade.json`, e dopo `genera_rilievo.py`. Usa le posizioni vere di `Tools/sorgenti/bordi_veri.json` (`Tools/bordi_veri.py`: va
+rilanciato solo se cambiano i paesi collegati da una strada). Quanto è murata una strada: `muretti` (0-1) in `world.json`; l'utente
+vuole che la maggior parte abbia i bordi e che alcune restino aperte.
+**Attenzione**: dal 22/12/2026 `genera_minimappa.py` sposterebbe alcuni tracciati già provati (vedi `DA_FARE.md`): non rilanciarlo senza motivo.
+
 ## Aggiungere o spostare un luogo
 
 1. Prendi lat/lon veri (OSM o Wikipedia) per i luoghi reali; per quelli inventati scegli un punto plausibile.
