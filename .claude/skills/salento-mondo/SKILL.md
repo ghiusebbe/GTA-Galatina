@@ -42,6 +42,7 @@ quale capo del binario si parte); incroci veri con le strade: `incroci_ferrovia.
 linea e scrive in `strade.json` passaggi a livello (`incroci`) e tratti rialzati (`rialzi`); le strade che passano sopra
 hanno `ponti`. Deve stampare zero righe "ATTENZIONE" (curve sotto i 120 m, binari che si tagliano). Le stazioni sono luoghi
 con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
+L'aspetto del binario (disegni e pezzi 3D) lo fa `Tools/modelli/binario.py`, con le stesse misure di `Scripts/World/Ferrovia.cs`.
 
 ## Bordi delle strade fra i paesi
 

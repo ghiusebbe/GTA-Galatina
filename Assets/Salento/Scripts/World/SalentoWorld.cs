@@ -1042,7 +1042,7 @@ namespace Salento.World
                     foreach (var l in ferrovia)
                     {
                         Roads2D.Add((road, l.linea.ConvertAll(p => new Vector2(p.x, p.z))));
-                        Ferrovia.Linea(batch, solido, Materials, l.linea, l.incroci, l.rialzi);
+                        Ferrovia.Linea(batch, solido, OsmTownBuilder.Lib(Materials), Materials, l.linea, l.incroci, l.rialzi);
                     }
                     continue;
                 }

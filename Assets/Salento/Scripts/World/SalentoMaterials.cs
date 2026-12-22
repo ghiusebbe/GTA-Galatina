@@ -130,6 +130,10 @@ namespace Salento.World
         public Material Prato => LoadTex("prato") != null
             ? Get("prato", Color.white, 0.05f, LoadTex("prato"))
             : Get("prato", Color.white, 0.05f, NoiseTexture("prato", C(112, 128, 70), C(90, 105, 55), 20f));
+        // la ferrovia: disegni di Tools/modelli/binario.py
+        public Material Binario => Textured("binario", "binario", C(130, 122, 112), 0.05f);
+        public Material Rotaia => Textured("rotaia", "rotaia", C(110, 96, 88), 0.05f);
+        public Material BinarioBordo => Get("binario_bordo", Color.white, 0.05f, LoadTex("binario_bordo"), 1f, LoadTex("binario_bordo") != null);
         public Material Pietrisco => Get("pietrisco", C(130, 122, 112));
         public Material Cordolo => Textured("cordolo", "cordolo", C(196, 192, 182), 0.06f);     // cordoli dei marciapiedi in pietra chiara
         /// <summary>Mare e fontane: shader Salento/Mare con le onde che scorrono (se manca, il vecchio piano trasparente).</summary>

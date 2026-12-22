@@ -177,6 +177,7 @@ namespace Salento.World
             yield return null;
             var carreggiate = new Carreggiate(tuttiPts, tutteVie);
             yield return null;
+            List<(Vector2 a, Vector2 b)> binari = null;
             for (int w = 0; w < data.ways.Count; w++)
             {
                 if ((w & 7) == 7) yield return null;
@@ -185,7 +186,17 @@ namespace Salento.World
                 if (pts.Count < 2) continue;
                 if (way.kind == "rail")
                 {
-                    Ferrovia.Binario(props, mats, pts);     // di servizio: quello di corsa lo posa SalentoWorld.BuildRoads
+                    // di servizio: quello di corsa lo posa SalentoWorld.BuildRoads, e dove si uniscono comanda lui
+                    binari ??= BinariDiCorsa(world, center2, radius * 1.2f);
+                    int gia = binari.Count;
+                    Ferrovia.Binario(props, Lib(mats), mats, pts, w + 1, p =>
+                    {
+                        var q = new Vector2(p.x, p.z);
+                        for (int i = 0; i < gia; i++)
+                            if ((PolygonUtil.ClosestPointOnSegment(binari[i].a, binari[i].b, q) - q).sqrMagnitude < 2.8f * 2.8f) return true;
+                        return false;
+                    });
+                    for (int i = 1; i < pts.Count; i++) binari.Add((new Vector2(pts[i - 1].x, pts[i - 1].z), new Vector2(pts[i].x, pts[i].z)));
                     continue;
                 }
                 bool isPedestrian = way.kind == "pedestrian" || way.kind == "footway" || way.kind == "living_street";
@@ -2257,6 +2268,16 @@ namespace Salento.World
             if (way.kind != "residential" && way.kind != "unclassified" && way.kind != "service") return false;
             Vector3 mid = pts[pts.Count / 2];
             return new Vector2(mid.x - center.x, mid.z - center.z).magnitude < radius * 0.45f;
+        }
+
+        /// <summary>I tratti della linea ferroviaria di corsa dentro un paese.</summary>
+        static List<(Vector2 a, Vector2 b)> BinariDiCorsa(SalentoWorld world, Vector2 centro, float raggio)
+        {
+            var o = new List<(Vector2, Vector2)>();
+            foreach (var (road, line) in world.Roads2D)
+                for (int i = 0; road.kind == "ferrovia" && i < line.Count - 1; i++)
+                    if ((PolygonUtil.ClosestPointOnSegment(line[i], line[i + 1], centro) - centro).magnitude < raggio) o.Add((line[i], line[i + 1]));
+            return o;
         }
 
         /// <summary>Tratti delle strade fra i paesi che passano entro <paramref name="raggio"/> dal centro.</summary>
