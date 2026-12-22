@@ -217,11 +217,11 @@ namespace Salento.Core
                 m_cc.Move(move * (swimSpeed * Time.deltaTime) + Vector3.up * dy);
 
                 // davanti c'è una banchina, un pontile o uno scoglio: ci si tira su, se lassù c'è posto
-                bool aTerra = world.IsOnLand(transform.position);
-                if (aTerra || move.sqrMagnitude > 0.01f)
+                bool sullaRiva = world.IsOnLand(transform.position);
+                if (sullaRiva || move.sqrMagnitude > 0.01f)
                 {
-                    bool free = Approdo(transform.position + (aTerra ? Vector3.zero : move.normalized * 0.95f), 1.7f, true, out Vector3 q);
-                    if (free || aTerra)
+                    bool free = Approdo(transform.position + (sullaRiva ? Vector3.zero : move.normalized * 0.95f), 1.7f, true, out Vector3 q);
+                    if (free || sullaRiva)
                     {
                         m_cc.enabled = false;
                         transform.position = free ? q : before;

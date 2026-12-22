@@ -1,0 +1,11 @@
+{
+  "_note": "Eccezioni a Tools/monumenti.py, che di solito capisce la forma di un monumento dai dati di OpenStreetMap. 'osm' = n (punto) o w (sagoma) + numero. 'forma' = statua, busto, stele, croce, colonna, obelisco, scultura, caduti; vuota = non si disegna. Niente nomi di persone.",
+  "eccezioni": [
+    { "osm": "n1352485618", "forma": "croce", "perche": "Casarano, 'In hoc signo vinces': croce lungo la strada (dedotto dal nome)" },
+    { "osm": "n1352485624", "forma": "croce", "perche": "Casarano, come sopra" },
+    { "osm": "n1352485625", "forma": "croce", "perche": "Casarano, come sopra" },
+    { "osm": "n10271332030", "forma": "", "perche": "Galatina, la fontana della Pupa: ha già il suo modello" },
+    { "osm": "w417662337", "forma": "", "perche": "Nardò, guglia dell'Immacolata: è già nel modello della piazza" },
+    { "osm": "w417662567", "forma": "", "perche": "Nardò, tempietto dell'Osanna: è un tempietto a colonne, serve un modello suo" }
+  ]
+}

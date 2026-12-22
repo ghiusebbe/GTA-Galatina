@@ -74,7 +74,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Le chiese dei paesi senza un modello proprio hanno i fianchi con lesene, finestroni e porta laterale, e la facciata sul lato giusto (controllato paese per paese sulle foto aeree della Regione): barocca a due ordini con volute, nicchie dei santi e campanile a cupoletta di maiolica, romanica a capanna col rosone e il protiro, intonacata col campanile a vela, cappella.
 - Davanti, il sagrato a chianche con i gradini e i paracarri.
-- Al centro delle piazze grandi una fontana in pietra leccese, un monumento ai caduti o una colonna votiva col santo; gradini di pietra davanti ai portoni delle case vecchie.
+- Al centro di molte piazze grandi una fontana in pietra leccese o una colonna votiva col santo; statue, busti, croci, stele e monumenti ai caduti stanno dove sono davvero; gradini di pietra davanti ai portoni delle case vecchie.
 - Modellati sul vero, con colonne, telamoni, santi scolpiti, stemmi e iscrizioni:
   - **Galatina**: la Chiesa Madre e la Torre dell'Orologio.
   - **Lecce**: Santa Croce, la Colonna di Sant'Oronzo, la Basilica del Rosario, San Matteo (con la facciata curva, la "colonna del diavolo" e il campanile a vela) e il Sedile con la chiesetta di San Marco (si entra nella sala a vetri, dove c'è la statua antica di Sant'Oronzo).
@@ -87,6 +87,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - La Cappella di San Paolo a Galatina è dov'è davvero, dentro Palazzo Tondi-Vignola: si entra nella cappella con l'altare e, dal portone, nella corte col pozzo delle tarantate.
 - La Pupa di Piazza Alighieri (la "Lampada senza luce" di Gaetano Martinez) è una fontana vera: quattro zampilli a calice che salgono e ricadono, l'acqua increspata, il rumore quando ti avvicini e, di notte, i fari sott'acqua.
+- Nel giardino di Piazza Alighieri, in mezzo all'aiuola tonda, c'è il Monumento ai Caduti di Galatina, alto quasi 11 metri: il fante di bronzo sulla roccia, la lampada votiva, in cima la Patria con l'insegna romana e, sul retro, la quadriga.
 
 ### Viabilità e segnaletica
 
