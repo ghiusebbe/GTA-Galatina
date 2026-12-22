@@ -67,6 +67,11 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
     Una cornice sporge quasi sempre uguale in avanti e di lato: usalo come vincolo quando le foto dal basso non bastano.
 33. **Le case della mappa attorno al modello**: controlla che nessuna sagoma vicina finisca dentro i volumi nuovi, e chiudi con corpi bassi i vuoti
     che restano dove il gioco toglie la chiesa di OSM. Si fa con `clearArea` (vedi `salento-mondo`).
+34. **Facciate curve** (San Matteo a Lecce): la pianta si legge dalle cornici. Una cornice sta tutta alla stessa quota: segna una decina di punti sul suo
+    bordo, taglia i raggi della camera col piano orizzontale a quella quota ed esce la curva vera. Fallo da due foto: se le curve non coincidono, la quota è sbagliata.
+35. **Costruire sulla curva**: in `scultura` c'è `Filo(pl)` (una linea in pianta: `volto(t)` mette il piano di lavoro in un suo punto, `ogni(passo, fai)` ripete
+    dentelli e ovoli), `muro_curvo`, `corsa`, `onda` (cornice che sale e scende), `sagoma` (cornice lungo un arco del prospetto), `squame`, `punte_curve`,
+    `fusto_strigilato`, `mazzo`. Le mezze facciate si fanno una volta e si specchiano con `s = ±1`; le cornici dei tratti curvi vanno allungate sotto quelle dei risalti.
 
 **In riva al mare** l'orizzonte è un regalo: dice inclinazione e rollio della camera senza segnare altri punti. **Fari e torri tonde**: i bordi
 sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgenti/punta_palascia/`.
@@ -117,7 +122,7 @@ Errori già fatti, da cercare apposta:
 | Mantello, vela o mitria con un pezzo mancante | lamiera non chiusa: le normali si girano e `togli_nascoste()` leva la faccia sbagliata | guscio chiuso su tutti i bordi (anche quello coperto), un materiale solo, spessore che non si rovescia in punta. Controlla l'FBX con `use_backface_culling` acceso: è quello che fa Unity |
 | Vesti a salsicciotti | pieghe fatte tutte con `scolpisci()` | corpo, testa e mani scolpiti; mantello, cotta e mantellina come lamiere sottili ondulate (`_so_telo()`, `_so_piviale()` in `monumenti.py`) |
 | Fondi scuri che vengono chiari | materiale a tinta unita accanto a materiali con texture | dai una texture anche ai fondi |
-| Pareti curve delle nicchie sparite | facce fatte a mano col verso sbagliato: `togli_nascoste()` le crede coperte | rovescia l'ordine dei vertici; controlla con `use_backface_culling` |
+| Pareti curve delle nicchie sparite | facce fatte a mano col verso sbagliato: `togli_nascoste()` le crede coperte | usa `conca()` di `galatone_crocifisso.py` (guscio chiuso). Mai quadretti sciolti: `kit.build()` ne sceglie il verso a caso. Dal dicembre 2026 `togli_nascoste()` gira da solo le facce rovesce, scrive quante sono e tiene tutto ciò che si vede da fuori; controlla lo stesso con `use_backface_culling` |
 | Da lontano cornici, spigoli e quadranti si sfaldano | troppi pezzi piccoli tenuti, il taglio a 25.000 rovina i muri | `lod1_min` più alto (0,85) e in `lod1_fermi` tutti i materiali di muri e cornici: si alleggeriscono solo figure e statue |
 | Ghirlande e festoni a palline | sfere in fila | tralcio di foglie (`tralcio()` in `gallipoli_cattedrale.py`) |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
@@ -129,7 +134,7 @@ Errori già fatti, da cercare apposta:
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000, San Matteo a Lecce 104.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
 - `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`. Se si mescolano i colori (maioliche, muri di due pietre) metti `ob["lod1_fermi"] = "mat1,mat2"`: quei materiali non vengono alleggeriti. Le lastre da 1-2 cm sul muro da lontano spariscono: fai due muri veri;
