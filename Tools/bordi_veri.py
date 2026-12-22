@@ -25,12 +25,14 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
+import zona
+
 QUI = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
 CACHE, USCITA = os.path.join(QUI, "osm_cache"), os.path.join(QUI, "sorgenti", "bordi_veri.json")
 SERVER = ("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
 DBT = "http://webapps.sit.puglia.it/arcgis/rest/services/Operationals/DBTICoperturaTopologica/MapServer/15/query"
-RIQUADRO = "(39.78,17.85,40.42,18.53)"
+RIQUADRO = "(39.78,17.70,40.47,18.53)"
 DOMANDE = {
     "barriere.json": f'(way["barrier"="guard_rail"]{RIQUADRO};way["wall"="dry_stone"]{RIQUADRO};);',
     "strade_vere.json": f'way["highway"~"^(trunk|primary|secondary|tertiary|unclassified|trunk_link|primary_link|secondary_link)$"]{RIQUADRO};',
@@ -40,7 +42,7 @@ COSTO = {"trunk": 1.5, "trunk_link": 1.6, "primary": 1.0, "primary_link": 1.1, "
 SIGLE = {"ss275": ("SS275",), "litoranea": ("SP358", "SS173"), "litoranea_adriatica": ("SP366",), "litoranea_ionica": ("SP215", "SP91", "SP214"),
          "litoranea_cesareo": ("SP286",)}      # queste seguono la strada vera con quella sigla
 ACCANTO = {1: 15.0, 2: 14.0}  # m dall'asse: più in là è il muro di un campo, non della strada
-LUOGHI = {"sp_selvaggio": "portoselvaggio", "litoranea_cesareo": "portoselvaggio"}                          # tappa che non è un paese
+LUOGHI = {"sp_selvaggio": "portoselvaggio", "litoranea_cesareo": "portoselvaggio", "litoranea_santamaria": "portoselvaggio"}                          # tappa che non è un paese
 MX, MZ = 111320 * math.cos(math.radians(40.17)), 110574
 
 
@@ -144,14 +146,14 @@ def muri_regione(nome, p):
     return linee
 
 
-def fuori_dai_paesi(p, A, B, ra, rb):
+def fuori_dai_paesi(p, A, B, da, db):
     """Il pezzo di percorso fra l'uscita dal primo paese e l'ingresso nel secondo (i paesi nel gioco sono a grandezza vera)."""
     fitto = []
     for u, v in zip(p, p[1:]):
         n = max(1, round(math.dist(u, v) / 4))
         fitto += [(u[0] + (v[0] - u[0]) * k / n, u[1] + (v[1] - u[1]) * k / n) for k in range(n)]
-    i = max((k for k, q in enumerate(fitto) if math.dist(q, A) < ra), default=0)
-    j = min((k for k, q in enumerate(fitto) if k > i and math.dist(q, B) < rb), default=len(fitto) - 1)
+    i = max((k for k, q in enumerate(fitto) if zona.fuori(da, q[0] - A[0], q[1] - A[1]) < 0), default=0)
+    j = min((k for k, q in enumerate(fitto) if k > i and zona.fuori(db, q[0] - B[0], q[1] - B[1]) < 0), default=len(fitto) - 1)
     return fitto[i:j + 1]
 
 
@@ -205,8 +207,8 @@ def strada(lavoro):
     osm = [(2 if e["tags"].get("barrier") == "guard_rail" else 1, [(q["lon"] * MX, q["lat"] * MZ) for q in e["geometry"]]) for e in leggi("barriere.json")]
     out = {}
     for a, b in zip(r["towns"], r["towns"][1:]):
-        (A, ra), (B, rb), nome = paesi[a], paesi[b], f"{r['id']}|{a}|{b}"
-        p = fuori_dai_paesi(percorso(g, A, B), A, B, ra, rb)
+        (A, da), (B, db), nome = paesi[a], paesi[b], f"{r['id']}|{a}|{b}"
+        p = fuori_dai_paesi(percorso(g, A, B), A, B, da, db)
         lista, lunga = accanto(p, osm + [(1, l) for l in muri_regione(nome, p)])
         out[nome] = {"lunga": round(lunga), "bordi": lista}
     return out
@@ -215,8 +217,8 @@ def strada(lavoro):
 def main():
     w = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     m = lambda lat, lon: (lon * MX, lat * MZ)
-    paesi = {t["id"]: (m(t["lat"], t["lon"]), t["radius"]) for t in w["towns"]}
-    paesi.update({p["id"]: (m(p["lat"], p["lon"]), 60) for p in w["pois"] if p["id"] in LUOGHI.values()})
+    paesi = {t["id"]: (m(t["lat"], t["lon"]), t) for t in w["towns"]}
+    paesi.update({p["id"]: (m(p["lat"], p["lon"]), {"radius": 60}) for p in w["pois"] if p["id"] in LUOGHI.values()})
     lavori = [(r, paesi) for r in w["roads"] if r["kind"] not in ("ferrovia", "superstrada", "sterrata")]    # le sterrate vanno a luoghi inventati
     servono = {f"{r['id']}|{a}|{b}" for r, _ in lavori for a, b in zip(r["towns"], r["towns"][1:])}
     out = {}

@@ -279,13 +279,15 @@ def main():
         centro = max(gruppi, key=gruppi.get)
         out = []
         for n, dentro, wy in capi:
-            r = math.hypot(*n)
+            a, b, _ = min(zona.cerchi(d), key=lambda c: math.dist(n, c[:2]) - c[2])      # il cerchio sul cui bordo sta l'uscita
+            fx, fz = n[0] - a, n[1] - b
+            r = math.hypot(fx, fz)
             L = math.hypot(n[0] - dentro[0], n[1] - dentro[1])
-            if grado[n] != 1 or r < 0.97 * d["radius"] or radice(n) != centro or L < 0.1 or town_land(tid, *n) is False:
+            if grado[n] != 1 or zona.fuori(d, *n) < -0.03 * d["radius"] or radice(n) != centro or L < 0.1 or town_land(tid, *n) is False:
                 continue
             ux, uz = (n[0] - dentro[0]) / L, (n[1] - dentro[1]) / L
-            if ux * n[0] + uz * n[1] < 0.5 * r:                  # via che corre lungo il bordo: si esce dritti verso fuori
-                ux, uz = n[0] / r, n[1] / r
+            if ux * fx + uz * fz < 0.5 * r:                      # via che corre lungo il bordo: si esce dritti verso fuori
+                ux, uz = fx / r, fz / r
             out.append((cx + n[0], cz + n[1], (ux, uz), wy["kind"], wy["name"]))
         return out
 
@@ -300,7 +302,7 @@ def main():
         def costo(u):
             gradi = abs(math.degrees((math.atan2(u[1] - cz, u[0] - cx) - a0 + math.pi) % (2 * math.pi) - math.pi))
             peso = {"residential": 40, "living_street": 60, "unclassified": 25}.get(u[3], 0)
-            return gradi + peso + 50 * usate.get(u[:2], 0) - (60 if nome_verso.lower() in u[4].lower() else 0)
+            return gradi + peso + 50 * usate.get(u[:2], 0) - (60 if any(n in u[4].lower() for n in nome_verso.lower().split("|")) else 0)
 
         for u in sorted(uscite(tid), key=costo):
             for k in (45, 70, 100):
@@ -315,7 +317,7 @@ def main():
     # cosa una strada nuova non può attraversare: case e muri che sporgono dal cerchio del paese, luoghi con un modello
     ostacoli = []                                                # (x0, z0, a 2 m per pixel: tutto gonfiato di ~8 m, solo le case di ~3 m)
     for tid, data in osm.items():
-        R = data["radius"] + 100
+        R = zona.mezzo(data) + 100
         im = Image.new("L", (int(R), int(R)))
         d = ImageDraw.Draw(im)
         for b in data["buildings"]:
@@ -324,7 +326,7 @@ def main():
         for m in data.get("muri", []):
             d.line([((x + R) / 2, (z + R) / 2) for x, z in zip(m["points"][::2], m["points"][1::2])], fill=255)
         ostacoli.append((tc[tid][0] - R, tc[tid][1] - R, np.asarray(im.filter(ImageFilter.MaxFilter(9))) > 0, case_))
-    tondi = [(*tc[t], osm[t]["radius"] - 5) for t in osm]        # dentro i paesi ci sono già le vie vere
+    tondi = [(tc[t][0] + a, tc[t][1] + b, r - 5) for t in osm for a, b, r in zona.cerchi(osm[t])]      # dentro i paesi ci sono già le vie vere
     # luoghi con un modello o con uno spiazzo loro (cava, masseria, Porto Selvaggio): la strada ci arriva accanto
     for p in w["pois"]:
         largo = max([p.get("clearRadius", 0)] + [math.hypot(*map(float, v.split(","))) for v in p.get("clearArea", "").split(";") if v])
@@ -1169,9 +1171,11 @@ def main():
 
         # nomi dei paesi: più grandi i paesi più grandi; se il posto sopra è occupato si prova sotto e ai lati
         messi = []
-        for tid, t in sorted(towns.items(), key=lambda kv: -kv[1]["radius"]):
+        voci = [(t, tc[tid]) if not t.get("frazioni") else (f, (tc[tid][0] + f["x"], tc[tid][1] + f["y"]))
+                for tid, t in towns.items() for f in t.get("frazioni") or [None]]
+        for t, posto in sorted(voci, key=lambda v: -v[0]["radius"]):
             f = carattere("DejaVuSans-Bold.ttf", 34 + min(22, t["radius"] / 45))
-            x, y = px(*tc[tid])
+            x, y = px(*posto)
             nome = t["name"].upper()
             tw, th, rr = d.textlength(nome, font=f), f.size * 1.15, t["radius"] * k
             posti = [(x - tw / 2, y - rr - th - 8 * e), (x - tw / 2, y + rr + 8 * e),

@@ -19,6 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import veicoli_lontani  # noqa: E402
+import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento")
@@ -155,9 +156,15 @@ def main():
     tl = world["towns"]
     for i in range(len(tl)):
         for j in range(i + 1, len(tl)):
-            d = math.dist(pro.gioco(tl[i]["lat"], tl[i]["lon"]), pro.gioco(tl[j]["lat"], tl[j]["lon"]))
-            if d < tl[i]["radius"] + tl[j]["radius"]:
-                warnings.append(f"'{tl[i]['id']}' e '{tl[j]['id']}' si sovrappongono ({d:.0f} m < {tl[i]['radius'] + tl[j]['radius']} m)")
+            (ax, az), (bx, bz) = pro.gioco(tl[i]["lat"], tl[i]["lon"]), pro.gioco(tl[j]["lat"], tl[j]["lon"])
+            d = min(math.dist((ax + a, az + b), (bx + e, bz + f)) - r - s for a, b, r in zona.cerchi(tl[i]) for e, f, s in zona.cerchi(tl[j]))
+            if d < 0:
+                warnings.append(f"'{tl[i]['id']}' e '{tl[j]['id']}' si sovrappongono (di {-d:.0f} m)")
+    nomi = [f["id"] for t in tl for f in t.get("frazioni") or [t]]
+    for t in tl:
+        for f in t.get("frazioni", []):                    # più località nella stessa zona: nomi e cartelli separati
+            if nomi.count(f["id"]) > 1 or not f.get("name") or zona.fuori(t, f["x"], f["y"]) > 0:
+                errors.append(f"città '{t['id']}': frazione '{f['id']}' doppia, senza nome o fuori dalla zona")
 
     for p in world["pois"]:
         if p.get("town") and p["town"] not in towns:

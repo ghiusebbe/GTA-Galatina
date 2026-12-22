@@ -129,7 +129,8 @@ namespace Salento.World
         public float radius;
         public List<float> lobi = new List<float>();   // vedi Zona
         public float Fuori(Vector2 dalCentro) => Zona.Fuori(radius, lobi, dalCentro);
-        public float Norma(Vector2 dalCentro) => Zona.Norma(radius, lobi, dalCentro);
+        public float Norma(Vector2 dalCentro) => Zona.Norma(radius, lobi, dalCentro, moderno);
+        public bool moderno;            // vedi TownData
         public List<OsmWay> ways = new List<OsmWay>();
         public List<OsmBuilding> buildings = new List<OsmBuilding>();
         public List<OsmArea> areas = new List<OsmArea>();
@@ -745,7 +746,8 @@ namespace Salento.World
             switch (townId)
             {
                 case "lecce": case "nardo": case "galatone": case "copertino": case "maglie": return "lecce";
-                case "gallipoli": case "otranto": case "leuca": case "castro": case "portocesareo": case "sancataldo": return "costa";
+                case "gallipoli": case "otranto": case "leuca": case "castro": case "portocesareo": case "sancataldo":
+                case "torrecolimena": case "santamaria": case "sanfoca": return "costa";
                 default: return "";
             }
         }
