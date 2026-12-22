@@ -16,14 +16,22 @@ Uso:  python3 Tools/genera_minimappa.py      (rilanciarlo dopo aver cambiato wor
                                               genera_rilievo.py: la mappa mostra le quote di rilievo.bytes)
       python3 Tools/genera_minimappa.py --anteprima <cartella> [paese ...]
                                              (solo immagini di prova in <cartella>: non tocca i file del gioco)
+      python3 Tools/genera_minimappa.py --solo-strade        (solo strade.json, mezzo minuto)
+
+Le strade già in strade.json restano come sono, muretti compresi: si tracciano solo quelle che mancano (strade_nuove.py).
+Per rifarne una, toglila da strade.json. Con --da-capo si ritracciano tutte, anche la ferrovia e le superstrade: sposta
+strade già provate, quindi solo se serve davvero. Dopo una strada nuova: genera_rilievo.py, bordi_veri.py,
+bordi_strade.py, genera_cartelli.py e di nuovo questo per i riquadri.
 Richiede numpy e pillow (pip install numpy pillow).
 """
 import heapq
 import json
 import math
+import multiprocessing
 import os
 import struct
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -31,6 +39,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from proiezione import Proiezione  # noqa: E402
 from costa_osm import semplifica  # noqa: E402
+import strade_nuove  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -127,6 +136,11 @@ def point_in_poly(poly, x, y):
             inside = not inside
         j = i
     return inside
+
+
+def lavora(tid):
+    """Un paese per volta, nei processi in parallelo (il lavoro vero lo prepara main)."""
+    return lavora.paese(tid)
 
 
 def main():
@@ -406,10 +420,18 @@ def main():
             line = out + [line[-1]]
         return line
 
+    # le strade già in strade.json restano dove sono: si tracciano solo quelle che mancano (strade_nuove.py)
+    vecchie = []
+    percorso = os.path.join(RES, "strade.json")
+    if "--da-capo" not in sys.argv and os.path.exists(percorso):
+        vecchie = [{**{k: v for k, v in s.items() if k != "points"}, "line": list(zip(s["points"][::2], s["points"][1::2]))}
+                   for s in json.load(open(percorso, encoding="utf-8"))["roads"] if s["id"] in {r["id"] for r in w["roads"]}]
+    da_tracciare = [] if vecchie else w["roads"]
+
     # --- strade extraurbane curve: un pezzo per ogni coppia di tappe, dall'uscita vera di un paese all'uscita vera
     #     dell'altro. Prima la linea puntava al centro e attraversava l'ultima fascia di case.
     roads_out, fatte, superstrade = [], set(), []
-    for r in w["roads"]:
+    for r in da_tracciare:
         if r["kind"] == "ferrovia":                              # si traccia per ultima: vedi ferrovia()
             continue
         tappe = [s for s in r["towns"] if s in tc or s in pois]
@@ -914,15 +936,37 @@ def main():
                     X = punto(a, sa)[0]                          # vicino all'uscita di un paese è una diramazione, va bene
                     if min(math.dist(X, c) for l in binari.values() for c in (l[0], l[-1])) > 480:
                         print("  ATTENZIONE: due binari si incrociano a", [round(c) for c in X])
-    if "ferrovia" in nomi_strada:
+    if "ferrovia" in nomi_strada and not vecchie:
         ferrovia()
+    if vecchie:
+        nuove = [r for r in w["roads"] if r["id"] not in {s["id"] for s in vecchie}]
+        if any(r["kind"] in ("superstrada", "ferrovia") for r in nuove):
+            raise SystemExit("Superstrade e ferrovia nuove si tracciano solo con --da-capo")
+        for s in vecchie:                                        # le uscite dei paesi già occupate
+            for t in osm:
+                for u in uscite(t):
+                    if min(math.dist(u[:2], s["line"][0]), math.dist(u[:2], s["line"][-1])) < 2:
+                        usate[u[:2]] = usate.get(u[:2], 0) + 2
+        incroci_veri = [v for v in json.load(open(os.path.join(HERE, "sorgenti", "incroci_ferrovia.json"), encoding="utf-8"))["incroci"]
+                        if v[3] in ("primary", "secondary", "tertiary", "unclassified", "full", "yes")]
+
+        def vero(x, z):
+            """Come si incrociano strada e binari nel punto vero più vicino: "sopra" (cavalcavia) o "livello"."""
+            lat, lon = pro.vero(x, z)
+            v = min(incroci_veri, key=lambda v: math.hypot(*real_m(lat, lon, v[0], v[1])))
+            return "sopra" if v[2] == "strada_sopra" else "livello"
+
+        strade_ = strade_nuove.aggiungi(SimpleNamespace(
+            coast=coast, tondi=tondi, ostacoli=ostacoli, osm=osm, tc=tc, pois=pois, strade=nomi_strada, uscita=uscita, punto=punto, lunga=lunga,
+            incroci=incroci, tratto_ok=tratto_ok, vero=vero, gioco=to_world, nome=lambda t: towns[t]["name"] if t in towns else t,
+            luoghi=[pois[p["id"]] for p in w["pois"] if not p.get("town")]), vecchie, nuove)
     roads_out = [{**{k: v for k, v in s_.items() if k not in ("line", "tratta")}, "points": [round(c, 2) for p in s_["line"] for c in p]} for s_ in strade_]
     anteprima = sys.argv[sys.argv.index("--anteprima") + 1:] if "--anteprima" in sys.argv else None
     if anteprima is None:
         json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
                    "roads": roads_out}, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
 
-    if "--solo-strade" in sys.argv:      # per provare le curve senza ridisegnare i riquadri (10 minuti)
+    if "--solo-strade" in sys.argv:      # per provare le curve senza ridisegnare i riquadri (un minuto o due)
         return
 
     # --- estensione della mappa
@@ -1146,20 +1190,27 @@ def main():
         return
 
     N = TILES * TILE_PX
-    img = disegna(min_x, min_z, size, N, True)
-
     os.makedirs(OUT, exist_ok=True)
     # i file vecchi non si cancellano prima: vengono sovrascritti. Cancellarli faceva buttare a Unity (se aperto)
     # i loro .meta, cioè le impostazioni d'importazione delle immagini
 
     # dettaglio dei paesi: 0.75 m per pixel (la mappa intera è a ~4 m/px e nei vicoli si vede sgranata)
-    paesi = []
-    for tid, data in osm.items():
+    def paese(tid):
         cx, cz = tc[tid]
-        R = data["radius"] + 60
+        R = osm[tid]["radius"] + 60
         n = min(2048, int(2 * R / 0.75))
         disegna(cx - R, cz - R, 2 * R, n, False).save(os.path.join(OUT, f"paese_{tid}.png"), optimize=True)
-        paesi.append({"id": tid, "minX": round(cx - R, 2), "minZ": round(cz - R, 2), "size": round(2 * R, 2)})
+        return {"id": tid, "minX": round(cx - R, 2), "minZ": round(cz - R, 2), "size": round(2 * R, 2)}
+
+    lavora.paese = paese
+    if hasattr(os, "fork"):         # Linux e Mac: i paesi in parallelo, mentre qui si disegna la mappa intera
+        with multiprocessing.get_context("fork").Pool(max(1, min(3, (os.cpu_count() or 1) - 1))) as squadra:
+            attesa = squadra.map_async(lavora, list(osm), chunksize=1)
+            img = disegna(min_x, min_z, size, N, True)
+            paesi = attesa.get()
+    else:
+        paesi = [paese(tid) for tid in osm]
+        img = disegna(min_x, min_z, size, N, True)
 
     for r in range(TILES):          # r = 0 è la riga più a NORD (in alto)
         for c in range(TILES):

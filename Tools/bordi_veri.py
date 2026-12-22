@@ -4,6 +4,7 @@ Muretti e guard rail veri lungo le strade fra i paesi: OpenStreetMap (barrier=gu
 della Regione Puglia (DBT, strato 15: 51.000 muri nel solo Salento, dove OpenStreetMap ne ha pochi).
 
     python3 Tools/bordi_veri.py               # scarica una volta sola (Tools/osm_cache/) e scrive Tools/sorgenti/bordi_veri.json
+                                              # (solo le strade che mancano; --tutte per rifarle da capo)
     python3 Tools/bordi_strade.py             # poi: li riporta sulle strade del gioco
 
 Le strade del gioco sono più corte di quelle vere e non passano negli stessi punti, quindi non si possono copiare le
@@ -36,9 +37,10 @@ DOMANDE = {
 }
 # quanto "costa" un metro di ogni strada: le provinciali vere sono secondarie e terziarie, non le superstrade
 COSTO = {"trunk": 1.5, "trunk_link": 1.6, "primary": 1.0, "primary_link": 1.1, "secondary": 1.0, "secondary_link": 1.1, "tertiary": 1.05, "unclassified": 1.8}
-SIGLE = {"ss275": ("SS275",), "litoranea": ("SP358", "SS173")}      # queste seguono la strada vera con quella sigla
+SIGLE = {"ss275": ("SS275",), "litoranea": ("SP358", "SS173"), "litoranea_adriatica": ("SP366",), "litoranea_ionica": ("SP215", "SP91", "SP214"),
+         "litoranea_cesareo": ("SP286",)}      # queste seguono la strada vera con quella sigla
 ACCANTO = {1: 15.0, 2: 14.0}  # m dall'asse: più in là è il muro di un campo, non della strada
-LUOGHI = {"sp_selvaggio": "portoselvaggio"}                          # tappa che non è un paese
+LUOGHI = {"sp_selvaggio": "portoselvaggio", "litoranea_cesareo": "portoselvaggio"}                          # tappa che non è un paese
 MX, MZ = 111320 * math.cos(math.radians(40.17)), 110574
 
 
@@ -215,10 +217,14 @@ def main():
     m = lambda lat, lon: (lon * MX, lat * MZ)
     paesi = {t["id"]: (m(t["lat"], t["lon"]), t["radius"]) for t in w["towns"]}
     paesi.update({p["id"]: (m(p["lat"], p["lon"]), 60) for p in w["pois"] if p["id"] in LUOGHI.values()})
+    lavori = [(r, paesi) for r in w["roads"] if r["kind"] not in ("ferrovia", "superstrada", "sterrata")]    # le sterrate vanno a luoghi inventati
+    servono = {f"{r['id']}|{a}|{b}" for r, _ in lavori for a, b in zip(r["towns"], r["towns"][1:])}
+    out = {}
+    if "--tutte" not in sys.argv and os.path.exists(USCITA):
+        out = {k: v for k, v in json.load(open(USCITA, encoding="utf-8")).items() if k in servono}
+        lavori = [(r, p) for r, p in lavori if any(f"{r['id']}|{a}|{b}" not in out for a, b in zip(r["towns"], r["towns"][1:]))]
     for nome in DOMANDE:
         leggi(nome)
-    lavori = [(r, paesi) for r in w["roads"] if r["kind"] not in ("ferrovia", "superstrada", "sterrata")]    # le sterrate vanno a luoghi inventati
-    out = {}
     with ProcessPoolExecutor() as pool:
         for o in pool.map(strada, lavori):
             out.update(o)
