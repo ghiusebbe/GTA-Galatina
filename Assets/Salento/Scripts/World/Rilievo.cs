@@ -289,7 +289,7 @@ namespace Salento.World
 
         /// <summary>Quota a cui posare un palazzo intero: la più alta del terreno lungo la sua pianta (non resta mai interrato;
         /// a valle il muro scende fino a terra).</summary>
-        // ponytail: una quota sola per pianta; un isolato lungo in forte pendenza andrebbe spezzato a gradoni
+        // una quota sola per pianta: un isolato lungo in salita viene prima diviso in case (OsmTownBuilder.Gradoni)
         public static float QuotaCasa(List<Vector3> pianta)
         {
             float q = float.MinValue;

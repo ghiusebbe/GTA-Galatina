@@ -367,6 +367,24 @@ namespace Salento.World
                 // Isolato lungo su una pendenza dolce (meno dell'8%): segue il terreno, come la via che ha davanti.
                 // Tenuto in piano sul punto più alto, a un capo restava un muraglione con sopra un piano solo.
                 bool segueIlTerreno = salto >= 1.5f && salto < 0.08f * (bmax - bmin).magnitude;
+                // Isolato su una salita vera: tante case attaccate, ognuna alla sua quota. Con una quota sola per tutto
+                // l'isolato, a valle il basamento saliva fino a 6 m e copriva portoni e vetrine (via De Pace a Gallipoli)
+                if (salto >= 1.5f && !segueIlTerreno && !isChurch && !isIndustrial)
+                {
+                    // l'altezza vera è dal punto più basso dell'isolato al tetto: sulla salita, in media, metà dislivello in meno
+                    float media = b.height > 0 ? Mathf.Max(h - salto * 0.5f, Mathf.Min(h, 7f)) : h;
+                    foreach (var (casa, comuni) in Gradoni(pts))
+                    {
+                        Vector3 cc = Vector3.zero;
+                        foreach (var p in casa) cc += p;
+                        float hc = media + (R() - 0.5f) * 0.9f;   // i tetti di una fila non sono mai pari
+                        MeshBatcher.Ancora(Rilievo.QuotaCasa(casa));
+                        Basamento(buildings.Get(mats.Tufo), casa);
+                        BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc / casa.Count, hc, distNorm < 0.60f, stili, rng, ZonaDi(town.id), porte, comuni);
+                        MeshBatcher.FineAncora();
+                    }
+                    continue;
+                }
                 if (!segueIlTerreno)
                 {
                     // l'altezza vera (DBT) parte dal punto più basso del terreno; il palazzo è posato su quello più alto:
@@ -663,7 +681,7 @@ namespace Salento.World
 
         static void BuildSalentoBuilding(SalentoWorld world, MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats,
             Material[] tendeMats, List<Vector3> footprint, Vector3 centroid, float height, bool historic,
-            SalentoMaterials.BuildingStyle[] stili, System.Random rng, string zona, List<Vector2> porte)
+            SalentoMaterials.BuildingStyle[] stili, System.Random rng, string zona, List<Vector2> porte, bool[] comuni = null)
         {
             var poly = new List<Vector2>(footprint.Count);
             foreach (var p in footprint) poly.Add(new Vector2(p.x, p.z));
@@ -712,8 +730,9 @@ namespace Salento.World
                 float kitYaw = Mathf.Atan2(kitOut.x, kitOut.z) * Mathf.Rad2Deg;
 
                 // un isolato DBT è una fila di case: il lato si divide in tratti di 2-4 campate (3.8 m l'una),
-                // ognuno con la sua facciata; i lati corti restano a intonaco liscio
-                int baysTot = len >= 2.8f ? Mathf.Max(1, Mathf.RoundToInt(len / 3.8f)) : 0;
+                // ognuno con la sua facciata; i lati corti e i muri in comune fra due case restano a intonaco liscio
+                bool comune = comuni != null && comuni[i];
+                int baysTot = len >= 2.8f && !comune ? Mathf.Max(1, Mathf.RoundToInt(len / 3.8f)) : 0;
                 int fatte = 0;
                 do
                 {
@@ -914,7 +933,7 @@ namespace Salento.World
                 Vector3 mid = (a + b) * 0.5f;
 
                 // vasi in terracotta ai lati del portone su fronti lunghi del centro storico
-                if (historic && len >= 7.5f && rng.NextDouble() < 0.22)
+                if (historic && !comune && len >= 7.5f && rng.NextDouble() < 0.22)
                 {
                     for (int s = -1; s <= 1; s += 2)
                     {
@@ -928,7 +947,7 @@ namespace Salento.World
 
                 // lanterna in ferro a braccio sulle facciate del centro storico, vicino a un angolo
                 // (le tende stanno sopra le serrande, a metà campata); di notte si accende col vetro caldo
-                if (historic && height >= 4.4f && len >= 6f && rng.NextDouble() < 0.2 && lib.Has("lanterna_muro"))
+                if (historic && !comune && height >= 4.4f && len >= 6f && rng.NextDouble() < 0.2 && lib.Has("lanterna_muro"))
                 {
                     Vector3 lp = a + dir * 0.9f + Vector3.up * 2.5f;
                     if (!world.IsInsidePoiClearance(new Vector2(lp.x, lp.z), 1f))
@@ -1346,6 +1365,69 @@ namespace Salento.World
             floorUp = height / (pesoTerra + n - 1);
             groundH = floorUp * pesoTerra;
             upperFloors = n - 1;
+        }
+
+        /// <summary>Divide la pianta di un isolato in pendenza in case larghe 5-10 m, ognuna con meno di un metro di dislivello:
+        /// si taglia a metà (più o meno) nel verso in cui sale di più, finché basta, e dove è più lunga di 20 m. 'comuni' = lati che sono muri fra due case.</summary>
+        static List<(List<Vector3> casa, bool[] comuni)> Gradoni(List<Vector3> pianta)
+        {
+            const float Salto = 0.9f, LatoMinimo = 9f, LatoMassimo = 20f, AreaMinima = 14f;
+            var fatte = new List<(List<Vector3>, bool[])>();
+            var primo = pianta.ConvertAll(p => (p: new Vector2(p.x, p.z), taglio: false));
+            if (primo.Count > 3 && (primo[0].p - primo[primo.Count - 1].p).sqrMagnitude < 0.01f) primo.RemoveAt(primo.Count - 1);
+            var daFare = new Stack<List<(Vector2 p, bool taglio)>>();
+            daFare.Push(primo);
+            // gli assi della casa: il lato più lungo e il suo traverso
+            Vector2 asse = Vector2.right;
+            float lungo = 0f;
+            for (int i = 0; i < primo.Count; i++)
+            {
+                Vector2 e = primo[(i + 1) % primo.Count].p - primo[i].p;
+                if (e.magnitude > lungo) { lungo = e.magnitude; asse = e / lungo; }
+            }
+            while (daFare.Count > 0)
+            {
+                var c = daFare.Pop();
+                float alto = float.MinValue, basso = float.MaxValue;
+                foreach (var v in c) { float q = Rilievo.Quota(v.p.x, v.p.y); alto = Mathf.Max(alto, q); basso = Mathf.Min(basso, q); }
+                List<List<(Vector2 p, bool taglio)>> pezzi = null;
+                if (fatte.Count + daFare.Count < 200)
+                {
+                    var versi = new List<(float quanto, Vector2 d, float da, float a)>();
+                    foreach (var d in new[] { asse, new Vector2(-asse.y, asse.x) })
+                    {
+                        float da = float.MaxValue, a = float.MinValue;
+                        foreach (var v in c) { float t = Vector2.Dot(v.p, d); da = Mathf.Min(da, t); a = Mathf.Max(a, t); }
+                        if (a - da < LatoMinimo) continue;
+                        // quanto sale in questo verso: media dei vertici della metà alta meno quella bassa
+                        float s1 = 0f, s2 = 0f; int n1 = 0, n2 = 0;
+                        foreach (var v in c)
+                            if (Vector2.Dot(v.p, d) < (da + a) * 0.5f) { s1 += Rilievo.Quota(v.p.x, v.p.y); n1++; }
+                            else { s2 += Rilievo.Quota(v.p.x, v.p.y); n2++; }
+                        float sale = alto - basso > Salto ? Mathf.Abs(s1 / Mathf.Max(1, n1) - s2 / Mathf.Max(1, n2)) : 0f;
+                        if (sale < 0.25f) sale = a - da > LatoMassimo ? 0.001f * (a - da) : 0f;   // in piano ma troppo lunga: due case
+                        if (sale > 0f) versi.Add((sale, d, da, a));
+                    }
+                    versi.Sort((x, y) => y.quanto.CompareTo(x.quanto));
+                    foreach (var (_, d, da, a) in versi)
+                    {
+                        // non proprio a metà: le case vere non sono tutte larghe uguali. Se ne esce uno spicchio troppo
+                        // piccolo per essere una casa (piante a L, a pettine...) si prova un po' più in qua o in là
+                        float dove = Mathf.Lerp(0.43f, 0.57f, SiepiTende.Seme(new Vector3(da, 0f, a)) % 100 / 99f);
+                        for (int prova = 0; prova < 7 && pezzi == null; prova++)
+                        {
+                            float qui = dove + (prova + 1) / 2 * 0.09f * (prova % 2 == 0 ? 1f : -1f);
+                            pezzi = new List<List<(Vector2 p, bool taglio)>>();
+                            PolygonUtil.Taglia(c, d * Mathf.Lerp(da, a, qui), new Vector2(-d.y, d.x), pezzi);
+                            if (pezzi.Count < 2 || pezzi.Exists(z => Mathf.Abs(PolygonUtil.SignedArea(z.ConvertAll(v => v.p))) < AreaMinima)) pezzi = null;
+                        }
+                        if (pezzi != null) break;
+                    }
+                }
+                if (pezzi != null) foreach (var z in pezzi) daFare.Push(z);
+                else fatte.Add((c.ConvertAll(v => new Vector3(v.p.x, 0f, v.p.y)), c.ConvertAll(v => v.taglio).ToArray()));
+            }
+            return fatte;
         }
 
         /// <summary>Muro di sostegno sotto un palazzo in pendenza. Il palazzo è posato alla quota più alta della pianta

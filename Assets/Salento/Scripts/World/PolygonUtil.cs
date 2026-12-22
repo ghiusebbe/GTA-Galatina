@@ -62,6 +62,58 @@ namespace Salento.World
             return best;
         }
 
+        /// <summary>
+        /// Taglia un poligono semplice (anche concavo) con la retta per 'o' lungo 'dir' e aggiunge i pezzi a 'esito'. Il segno
+        /// di ogni vertice (il lato che parte da lì è un taglio) passa ai pezzi, e i lati nuovi nascono segnati.
+        /// </summary>
+        public static void Taglia(List<(Vector2 p, bool taglio)> poly, Vector2 o, Vector2 dir, List<List<(Vector2 p, bool taglio)>> esito)
+        {
+            float D(Vector2 q) => dir.x * (q.y - o.y) - dir.y * (q.x - o.x);
+            // la retta non passa mai proprio su un vertice: la si sposta di qualche millimetro
+            for (int giri = 0; giri < 20 && poly.Exists(v => Mathf.Abs(D(v.p)) < 0.004f); giri++) o += new Vector2(-dir.y, dir.x) * 0.009f;
+
+            // l'anello con in più i punti dove la retta lo attraversa
+            var anello = new List<(Vector2 p, bool taglio, int lato)>();   // lato: 1 o -1; 0 = sulla retta
+            var varchi = new List<(float t, int i)>();
+            for (int i = 0; i < poly.Count; i++)
+            {
+                var a = poly[i]; var b = poly[(i + 1) % poly.Count];
+                float da = D(a.p), db = D(b.p);
+                anello.Add((a.p, a.taglio, da > 0f ? 1 : -1));
+                if (da > 0f == db > 0f) continue;
+                Vector2 q = Vector2.Lerp(a.p, b.p, da / (da - db));
+                varchi.Add((Vector2.Dot(q - o, dir), anello.Count));
+                anello.Add((q, a.taglio, 0));
+            }
+            if (varchi.Count < 2) { esito.Add(poly); return; }
+            // lungo la retta si entra e si esce a turno: i varchi vanno a coppie
+            varchi.Sort((x, y) => x.t.CompareTo(y.t));
+            var compagno = new Dictionary<int, int>();
+            for (int k = 0; k + 1 < varchi.Count; k += 2) { compagno[varchi[k].i] = varchi[k + 1].i; compagno[varchi[k + 1].i] = varchi[k].i; }
+
+            var visti = new bool[anello.Count];
+            for (int s = 0; s < anello.Count; s++)
+            {
+                if (visti[s] || anello[s].lato == 0) continue;
+                var pezzo = new List<(Vector2 p, bool taglio)>();
+                int i = s;
+                do
+                {
+                    var v = anello[i];
+                    if (v.lato != 0) { visti[i] = true; pezzo.Add((v.p, v.taglio)); }
+                    else
+                    {
+                        pezzo.Add((v.p, true));
+                        var c = anello[compagno[i]];
+                        pezzo.Add((c.p, c.taglio));
+                        i = compagno[i];
+                    }
+                    i = (i + 1) % anello.Count;
+                } while (i != s && pezzo.Count <= anello.Count * 2);
+                esito.Add(pezzo);
+            }
+        }
+
         /// <summary>Triangolazione "ear clipping" di un poligono semplice. Restituisce indici con facce rivolte verso l'alto (+Y) se il poligono è sul piano XZ.</summary>
         public static List<int> Triangulate(IList<Vector2> poly)
         {
