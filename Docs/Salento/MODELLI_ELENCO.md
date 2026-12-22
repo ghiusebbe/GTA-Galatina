@@ -71,7 +71,7 @@ L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.m
 | Voce | Veicolo | Stato | Note |
 |---|---|---|---|
 | 461, 521, 463, 586, 468, 522, 581, 448, 471 | Moto, Vespetta Pizza e quad | da provare in Unity | rifatti a dicembre 2026 con modelli Sketchfab CC-BY 4.0 (`Modelli/moto.py`): prima erano tutti copie della stessa moto semplice. Via scritte, stemmi e cavalletti; targhe, luci, bauletto della pizza, borse e parabrezza della California sono nostri |
-| 462 | Vespetta 125 | da provare in Unity | dicembre 2026: era girata al contrario (manubrio dietro), ora va nel verso giusto |
+| 462 | Vespetta 125 | da provare in Unity | dicembre 2026: era girata al contrario (manubrio dietro), ora va nel verso giusto; sterzo raddrizzato e marchi veri tolti dalla vernice |
 | 413 | Ferruri Testadura | da provare in Unity | rifatta a dicembre 2026 con "Cheetah '84" di Daniel Zhabotinsky (CC-BY 4.0); sportelli e fari a scomparsa che si aprono |
 | 451 | Lamborghina Diavulu | da provare in Unity | dicembre 2026, "Saba V12 '95" di Daniel Zhabotinsky (CC-BY 4.0); sportelli che si alzano |
 | 541 | Lancetta Stratosfera | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_stratosfera.py`), dai disegni quotati; sportelli e fari a scomparsa che si aprono; rigenerata con guarnizioni intere; stimati interni, scarico e disegno dei cerchi |

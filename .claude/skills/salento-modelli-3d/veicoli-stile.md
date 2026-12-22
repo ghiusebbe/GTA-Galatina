@@ -76,8 +76,16 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   - scritte e stemmi: `macchie` le assorbe nel colore attorno, `togli`/`togli_zona` levano i pezzi, `facce_zona` ricopre un punto;
     si controlla anche la targa vecchia e il retro dello scudo;
   - muso verso -Y **guardando dov'è il manubrio**: la Vespetta 462 è stata per giorni al contrario perché da ferma non si nota;
-  - la sella: ogni moto ha il suo `"seat"` in `veicoli.json` (altezza = sella - 0,49 m). Si controlla mettendo il manichino di
-    `animazioni.fbx` nella posa `Sitting_Idle_Loop` sopra l'FBX, di fianco;
+  - chi guida: ogni moto ha in `veicoli.json` il posto `"seat"` (y = sella - 0,49; z = 0,33 - distanza della seduta dietro al
+    centro: la clip tiene le anche 33 cm dietro all'origine del personaggio e Unity **non** le ricentra) e la manopola destra
+    `"manubrio"` (capo interno e capo esterno, letti sui vertici della gomma nell'FBX; Unity x = -Blender x, z = -Blender y).
+    `Core/ManiManubrio.cs` china il busto, piega le braccia e chiude le dita. Prima di dire "fatto":
+    `blender -b --python Tools/pilota_moto.py -- <uscita.png> --viste fianco,tre,sinistra,mano <id>`, con almeno due personaggi
+    (`--chi folla_donna_01`); braccia distese oltre 0,99 = sella troppo indietro; gamba dentro la carena = `"gambe"`.
+    Se si cambia la posa in C# si cambia anche lo script: devono dare la stessa cosa;
+  - sterzo storto nel modello (462, girato di 12 gradi sul cavalletto): campo `"sterzo"` in `veicoli_esterni.json`, con una zona
+    per la ruota (asse verticale) e una per il manubrio (asse inclinato), se no la ruota resta piegata di lato;
+  - marchi veri dentro una texture dipinta: campo `"cancella"` (rettangoli in pixel, riempiti col colore attorno);
   - in gioco (`Car.cs`) ruote e pilota piegano con la moto; il quad (ruote distanti più di 30 cm) tiene la sua carreggiata e non piega.
 - Altri campi del JSON: senza `"muso"` lo capisce dai nomi delle ruote FL/RL; le ruote si raggruppano per posizione
   (l'ambulanza ha due ruote chiamate "RL"); `"togli"` guarda anche i nomi dei materiali; `"materiali"` dà un nome

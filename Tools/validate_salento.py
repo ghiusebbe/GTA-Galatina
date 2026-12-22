@@ -267,6 +267,15 @@ def main():
             posto = v.get("seat")
             if posto is not None and (len(posto) != 3 or not all(isinstance(x, (int, float)) and abs(x) < 6 for x in posto)):
                 errors.append(f"veicoli.json: model {vm} ha 'seat' sbagliato: servono tre misure in metri [x, y, z]")
+            man = v.get("manubrio")
+            if man is not None and (len(man) != 6 or not all(isinstance(x, (int, float)) and abs(x) < 3 for x in man)
+                                    or not 0 < man[0] < man[3]):
+                errors.append(f"veicoli.json: model {vm} ha 'manubrio' sbagliato: servono sei misure in metri, manopola destra, "
+                              "capo interno e capo esterno [x, y, z, x, y, z]")
+            if v.get("tipo") == "moto" and man is None:
+                warnings.append(f"veicoli.json: la moto {vm} non ha 'manubrio': chi guida terrà le mani sulle ginocchia")
+            if not isinstance(v.get("gambe", 0), (int, float)) or not 0 <= v.get("gambe", 0) <= 40:
+                errors.append(f"veicoli.json: model {vm} ha 'gambe' sbagliato: gradi da 0 a 40")
         veh_count = len(seen_v)
 
     # --- personaggi.json
