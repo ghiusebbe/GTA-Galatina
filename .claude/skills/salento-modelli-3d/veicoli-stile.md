@@ -103,6 +103,12 @@ lunghezza) e controllato in anteprima: le regole sui nomi dei pezzi funzionano g
   niente; sulla Campagnola 400 viene male ed è spento.
 - Dopo aver spostato l'oggetto porta serve `view_layer.update()`, altrimenti la livrea dipinta finisce storta sullo sportello.
 - Il gioco apre solo i due davanti (`CarParts`: Porta0 guida, Porta1 passeggero).
+- `"sportelli"` può essere un dizionario: `"specchietto": {"x", "y", "z"}` (scatola con lo specchietto, che segue tutto lo
+  sportello), `"verso": "su"` (si alza ruotando in avanti: 451). Le ricette d'officina possono dare gli sportelli già
+  tagliati sulla linea vera: pezzi `Door_L` / `Door_R` (e `Door_L_Mirror`...), vedi `porte()` in `lancetta_stratosfera.py`.
+- **Fari a scomparsa**: pezzi `Popup_*` (o i coperchi mandati a `"Faro"` con `"pezzi"`) diventano `Faro0` / `Faro1` col perno sul
+  bordo dietro; `CarParts` li alza di 38° con le luci. Se il modello ha solo i coperchi, `"fari_scomparsa"` aggiunge la
+  cassetta coi fari (413). I 38° stanno in `LampAngle` (C#) e `FARO_ALZATO` (convertitore e ricetta): vanno cambiati insieme.
 
 ## Material System della serie
 

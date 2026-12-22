@@ -10,7 +10,7 @@ namespace Salento.Core
     ///     Mascherina, FariAnt, FariPost, Specchietti, Scarico, Ruota0..3
     ///   - Moduli di serie: Mod_Spoiler, Mod_BarreTetto, Mod_Bagagli, Mod_Fascia, Mod_Modanatura, Mod_Bullbar, Mod_RuotaScorta,
     ///     Mod_Taxi, Mod_Rollbar, Mod_Lampeggiante, Mod_Cassone, Mod_Telone, Mod_Cassetta, Mod_Clima, Mod_Carena, Mod_Enduro, Mod_Viaggio
-    ///   - Parti mobili e rompibili (le gestisce CarParts): Porta0..3 con il perno sulla cerniera, Vetro_Parabrezza,
+    ///   - Parti mobili e rompibili (le gestisce CarParts): Porta0..3 con il perno sulla cerniera, Faro0/1 (a scomparsa), Vetro_Parabrezza,
     ///     Vetro_Lunotto, Vetro_Lato0/1, Vetro_Porta0..3; i tratti dei moduli sugli sportelli si chiamano &lt;modulo&gt;_P0..3
     ///   - Moduli tuning opzionali (nascosti di default): Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria
     /// Permette di attivare, disattivare o elencare i moduli a runtime (Officina Don Mimmo, potenziamenti, modding).

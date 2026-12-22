@@ -300,10 +300,12 @@ Ogni FBX è diviso in parti con un nome, così il gioco le accende, le spegne e 
   Sotto c'è un abitacolo vero (pavimento, sedili, plancia), perché la scocca viene scavata;
 - vetri (tutti i veicoli con un vetro: anche furgoni `Vetro_Dietro0/1`, bus `Vetro_Lato0..N`, cupolino e parabrezza delle moto): `Vetro_Parabrezza`, `Vetro_Lunotto`, `Vetro_Lato0/1` e `Vetro_Porta0..3`. In gioco conta solo il prefisso `Vetro_`. Quelli delle porte sono
   figli dello sportello e si aprono con lui;
+- fari a scomparsa: `Faro0` (sinistra) e `Faro1` (destra), con l'origine sul bordo dietro del coperchio;
+- uno sportello con dentro un punto vuoto `Verso_Su*` si apre ruotando in alto (Lamborghina Diavulu);
 - i tratti di modanature, fasce e strisce che stanno su uno sportello sono figli dello sportello e si chiamano
   `<pezzo>_P0..3` (es. `Mod_Fascia_P0`).
 
-In gioco se ne occupa `Core/CarParts.cs`: apre gli sportelli quando sali e scendi, crepa e rompe i vetri con colpi e
+In gioco se ne occupa `Core/CarParts.cs`: apre gli sportelli quando sali e scendi, alza i fari a scomparsa quando si accendono le luci, crepa e rompe i vetri con colpi e
 urti, storce i paraurti e spegne i fari. L'officina rimette tutto a posto.
 
 ![Sportelli aperti e danni](veicoli_sportelli.png)

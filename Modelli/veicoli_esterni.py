@@ -51,11 +51,14 @@ REGOLE = [
     (r"glass_rear|trunkdoor_glass", "Vetro_Lunotto", "vetro_auto"),
     (r"glass_driver", "Vetro_Lato0", "vetro_auto"),
     (r"glass_pass", "Vetro_Lato1", "vetro_auto"),
+    (r"(^|_)door_l($|_)", "Porta0", None),          # sportelli già tagliati nella ricetta d'officina: qui prendono
+    (r"(^|_)door_r($|_)", "Porta1", None),          # il perno e il vetro (sportelli_pronti)
+    (r"popup", "Faro", None),                       # fari a scomparsa: diventano Faro0/Faro1 col perno (CarParts li alza)
     (r"headlights?_glass", "FariAnt", "fanale_vetro"),
     (r"taillights?_glass|glass_stoplights", "FariPost", "fanale_rosso_vetro"),
     (r"glass_reverse|reverse", "FariPost", "retromarcia"),
     (r"brakelights?", "FariPost", "fanale_rosso"),
-    (r"taillights?|rearlights?", "FariPost", None),           # fanalini dietro con la texture della serie
+    (r"taillights?|rearlights?|backlights?", "FariPost", None),           # fanalini dietro con la texture della serie
     (r"headlights?|blinkers?|lih?gh?ts", "FariAnt", None),
     (r"glass", "Vetro_Lato2", "vetro_auto"),
     (r"bumper_?front", "ParaurtiAnt", None),
@@ -618,6 +621,32 @@ def taglia_dritto(bm, y_av, y_di, z_giu, z_su=None):
         bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, dist=0.0005)
 
 
+def stacca_scatola(o, lato, box):
+    """Toglie da `o` le facce dentro la scatola {"x": da |x|, "y": [a, b], "z": [a, b]} dal lato dato e le ritorna come
+    oggetto a sé (None se non ce ne sono): lo specchietto, che deve seguire lo sportello."""
+    dentro = lambda c: c.x * lato > box["x"] and box["y"][0] < c.y < box["y"][1] and box["z"][0] < c.z < box["z"][1]
+    pezzi = []
+    for togli in (True, False):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.transform(o.matrix_world)
+        via = [f for f in bm.faces if dentro(f.calc_center_median()) != togli]
+        if togli and len(via) == len(bm.faces):
+            bm.free()
+            return None
+        bmesh.ops.delete(bm, geom=via, context="FACES")
+        pezzi.append(bm)
+    me = o.data.copy()
+    pezzi[0].to_mesh(me)
+    pezzi[1].to_mesh(o.data)
+    o.matrix_world = Matrix()
+    for bm in pezzi:
+        bm.free()
+    nuovo = bpy.data.objects.new("specchietto", me)
+    bpy.context.scene.collection.objects.link(nuovo)
+    return nuovo
+
+
 def sportelli(finali, voce):
     """Ritaglia gli sportelli davanti (Porta0 sinistra = guidatore, Porta1 destra) dalla carrozzeria.
     Nei modelli della serie gli sportelli sono attaccati alla scocca, ma il vetro dello sportello è un pezzo a sé
@@ -625,7 +654,12 @@ def sportelli(finali, voce):
     sotto: poco sotto il centro delle ruote; sopra: la cornice del finestrino. Le facce di fianco in quel
     riquadro diventano lo sportello, con una pannellatura interna scura spessa 4 cm e il perno sulla cerniera
     davanti; il vetro diventa figlio dello sportello e si apre con lui. 'sportelli': {"avanti": m, "dietro": m}
-    sposta i tagli se servono ritocchi."""
+    sposta i tagli se servono ritocchi. Per le auto col montante davanti molto inclinato: "avanti_basso": m sposta
+    il taglio davanti solo sotto il vetro (sportello a L, come quello vero); "sotto": quota del bordo basso;
+    "specchietto": {"x": da |x|, "y": [a, b], "z": [a, b]} la scatola con lo specchietto, che va tutto con lo sportello;
+    "verso": "su" per gli sportelli che si alzano ruotando in avanti (Lamborghina Diavulu);
+    "isole": true porta con lo sportello anche i pezzi staccati che ci stanno sopra per intero (maniglia,
+    listello, specchietto), invece delle sole facce girate di fianco."""
     scocca = next(o for o in finali if o.name == "Scocca")
     ruota = next(o for o in finali if o.name == "Ruota0")
     r = ruota.dimensions.z / 2
@@ -636,26 +670,52 @@ def sportelli(finali, voce):
         lato = 1 if P[:, 0].mean() > 0 else -1               # +X = sinistra (il muso guarda -Y)
         zb = P[:, 2].min()
         y_av = P[P[:, 2] < zb + 0.06][:, 1].min() + ritocchi.get("avanti", 0.0)
+        y_basso = y_av + ritocchi.get("avanti_basso", 0.0)   # sotto il vetro (montante inclinato: sportello a L)
         y_di = P[:, 1].max() + 0.02 + ritocchi.get("dietro", 0.0)
         z_su = P[:, 2].max() + 0.035
-        z_giu = r * 0.85
+        z_giu = ritocchi.get("sotto", r * 0.85)
         a_v, b_v = np.polyfit(P[:, 2], np.abs(P[:, 0]), 1)   # il vetro pende verso l'interno: |x| = a*z + b
         x_vetro = lambda z: a_v * z + b_v
+        specchio = []
+        if ritocchi.get("specchietto"):                        # tutto con lo sportello, mai tagliato a metà
+            specchio = [stacca_scatola(o, lato, ritocchi["specchietto"]) for o in finali if o.name in ("Scocca", "DettagliScocca")]
         me = scocca.data
         bm = bmesh.new()
         bm.from_mesh(me)
         taglia_dritto(bm, y_av, y_di, z_giu, z_su)
+        if y_basso != y_av:                                    # i due tagli in più della L (interi: un taglio fatto
+            for co, no in (((0, y_basso, 0), (0, 1, 0)), ((0, 0, zb), (0, 0, 1))):   # solo in zona lascia punte)
+                geom = list(bm.verts) + list(bm.edges) + list(bm.faces)
+                bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, dist=0.0005)
         prese = []
         for f in bm.faces:
             c = f.calc_center_median()
             n = f.normal
-            if not (y_av < c.y < y_di and z_giu < c.z < z_su) or c.x * lato <= 0:
+            if not ((y_basso if c.z < zb else y_av) < c.y < y_di and z_giu < c.z < z_su) or c.x * lato <= 0:
                 continue
             if c.z < zb:                                       # pannello: facce che guardano di fianco
                 if n.x * lato > 0.25:
                     prese.append(f)
             elif abs(c.x) > x_vetro(c.z) - 0.03 and n.z < 0.9:  # cornice del finestrino, fuori dal vetro
                 prese.append(f)
+        if prese and ritocchi.get("isole"):                    # pezzi staccati tutti dentro lo sportello: interi
+            gia, visti = set(prese), set()
+            for f0 in bm.faces:
+                if f0 in visti:
+                    continue
+                isola, pila = [], [f0]
+                visti.add(f0)
+                while pila:
+                    f = pila.pop()
+                    isola.append(f)
+                    for v in f.verts:
+                        for g in v.link_faces:
+                            if g not in visti:
+                                visti.add(g)
+                                pila.append(g)
+                if len(isola) < 600 and all(y_basso - 0.005 <= v.co.y <= y_di + 0.005 and z_giu <= v.co.z <= z_su
+                                            and v.co.x * lato > x_vetro(zb) - 0.12 for f in isola for v in f.verts):
+                    prese += [f for f in isola if f not in gia]
         if not prese:
             bm.free()
             continue
@@ -693,11 +753,11 @@ def sportelli(finali, voce):
         if interni is not None:
             bi = bmesh.new()
             bi.from_mesh(interni.data)
-            taglia_dritto(bi, y_av, y_di, z_giu)
+            taglia_dritto(bi, y_basso, y_di, z_giu)
             via = []
             for f in bi.faces:
                 c = f.calc_center_median()
-                if y_av < c.y < y_di and z_giu < c.z < zb + 0.05 and c.x * lato > x_vetro(zb) - 0.12 \
+                if y_basso < c.y < y_di and z_giu < c.z < zb + 0.05 and c.x * lato > x_vetro(zb) - 0.12 \
                         and f.calc_area() < 0.05:
                     via.append(f)
             if via:                     # via dall'abitacolo: lo copre la pannellatura scura dello sportello
@@ -714,7 +774,10 @@ def sportelli(finali, voce):
         porta = bpy.data.objects.new(nome, pm)
         bpy.context.scene.collection.objects.link(porta)
         xs = [v.co.x for v in pm.vertices]
-        cerniera = Vector((max(xs) if lato > 0 else min(xs), y_av + 0.01, (z_giu + zb) / 2))
+        cerniera = Vector((max(xs) if lato > 0 else min(xs), y_basso + 0.01, (z_giu + zb) / 2))
+        if any(specchio):
+            porta = unisci([porta] + [o for o in specchio if o], nome)
+            pm = porta.data
         pm.transform(Matrix.Translation(-cerniera))
         porta.location = cerniera
         bpy.context.view_layer.update()                       # la livrea dipinta legge matrix_world
@@ -724,8 +787,110 @@ def sportelli(finali, voce):
         vetro.parent = porta
         vetro.matrix_parent_inverse = Matrix()
         vetro.location = (0, 0, 0)
+        if ritocchi.get("verso") == "su":                     # segno per CarParts: lo sportello si alza invece di girare
+            segno = bpy.data.objects.new(f"Verso_Su{0 if lato > 0 else 1}", None)
+            bpy.context.scene.collection.objects.link(segno)
+            segno.parent = porta
         finali.append(porta)
-        print(f"[esterno] {nome}: {len(prese)} facce, da {y_av:.2f} a {y_di:.2f} m, alto {z_giu:.2f}-{z_su:.2f}")
+        print(f"[esterno] {nome}: {len(prese)} facce, da {y_basso:.2f} a {y_di:.2f} m, alto {z_giu:.2f}-{z_su:.2f}")
+
+
+def sportelli_pronti(finali):
+    """Sportelli che arrivano già staccati (Door_L / Door_R delle ricette d'officina): perno sulla cerniera davanti,
+    vetro figlio dello sportello."""
+    for i, nome in enumerate(("Porta0", "Porta1")):
+        porta = next(o for o in finali if o.name == nome)
+        vetro = next(o for o in finali if o.name == f"Vetro_Lato{i}")
+        porta.data.transform(porta.matrix_world)
+        porta.matrix_world = Matrix()
+        P = np.array([v.co[:] for v in porta.data.vertices])
+        lato = 1 if P[:, 0].mean() > 0 else -1
+        y0 = P[:, 1].min()
+        bordo = P[P[:, 1] < y0 + 0.02]
+        cerniera = Vector((lato * np.abs(bordo[:, 0]).max(), y0 + 0.01, (bordo[:, 2].min() + bordo[:, 2].max()) / 2))
+        porta.data.transform(Matrix.Translation(-cerniera))
+        porta.location = cerniera
+        vetro.data.transform(vetro.matrix_world)
+        vetro.data.transform(Matrix.Translation(-cerniera))
+        vetro.matrix_world = Matrix()
+        vetro.parent = porta
+        vetro.matrix_parent_inverse = Matrix()
+        vetro.location = (0, 0, 0)
+        bpy.context.view_layer.update()
+        print(f"[esterno] {nome}: {tris(porta)} triangoli, cerniera a y {cerniera.y:.2f}, x {cerniera.x:.2f}")
+
+
+FARO_ALZATO = 38       # gradi di apertura dei fari a scomparsa: come LampAngle in CarParts.cs
+
+
+def fari_a_scomparsa(finali, voce):
+    """Il pezzo "Faro" (coperchi dei fari a scomparsa) diviso in Faro0 (sinistra) e Faro1 (destra), col perno sul bordo
+    dietro del coperchio: in gioco CarParts li alza quando si accendono le luci. Se il modello ha solo i coperchi, il
+    campo "fari_scomparsa": {"luci": quante per lato, "ritaglio": [x0, y0, x1, y1] sulla texture delle luci da 2048,
+    "alto": altezza della cassetta} aggiunge sotto la cassetta nera coi fari, girata in modo che guardi dritto avanti
+    a coperchio alzato."""
+    tutto = next((o for o in finali if o.name == "Faro"), None)
+    if tutto is None:
+        return
+    opz = voce.get("fari_scomparsa")
+    sn, cs = math.sin(math.radians(FARO_ALZATO)), math.cos(math.radians(FARO_ALZATO))
+    tutto.data.transform(tutto.matrix_world)
+    tutto.matrix_world = Matrix()
+    finali.remove(tutto)
+    for lato, nome in ((1, "Faro0"), (-1, "Faro1")):            # +X = sinistra (il muso guarda -Y)
+        me = tutto.data.copy()
+        me.name = nome
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().x * lato < 0], context="FACES")
+        P = np.array([v.co[:] for v in bm.verts])
+        x0, x1, y0, y1 = P[:, 0].min(), P[:, 0].max(), P[:, 1].min(), P[:, 1].max()
+        z_di = P[P[:, 1] > y1 - 0.015][:, 2].max()
+        if opz:
+            uvl = bm.loops.layers.uv.active or bm.loops.layers.uv.new("UVMap")
+            nero, luce = len(me.materials), len(me.materials) + 1
+            me.materials.append(materiale("plastica_fessura", (0.035, 0.035, 0.04)))
+            me.materials.append(next(m for o in finali if o.type == "MESH" for m in o.data.materials
+                                     if m and re.fullmatch(r"fanale(_\d+)?(\.\d+)?", m.name)
+                                     and any(n.type == "TEX_IMAGE" for n in m.node_tree.nodes)))
+            alto = opz.get("alto", 0.15)
+            z_av = P[P[:, 1] < y0 + 0.03][:, 2].min()
+            a, b = x0 + 0.02, x1 - 0.02
+            p0 = Vector((0, y0 + 0.03, z_av - 0.004))
+            giu = Vector((0, sn, -cs))                           # lungo la faccia davanti, verso il basso
+            fuori = Vector((0, -cs, -sn))                        # dove guarda la faccia
+            sez = [p0, p0 + giu * alto, Vector((0, y1 - 0.012, z_di - 0.07)), Vector((0, y1 - 0.012, z_di - 0.014))]
+            va, vb = ([bm.verts.new((x, q.y, q.z)) for q in sez] for x in (a, b))
+            nuove = [bm.faces.new((va[i], vb[i], vb[(i + 1) % 4], va[(i + 1) % 4])) for i in range(4)]
+            nuove += [bm.faces.new(va), bm.faces.new(vb)]
+            bmesh.ops.recalc_face_normals(bm, faces=nuove)
+            for f in nuove:
+                f.material_index = nero
+            u0, v0, u1, v1 = (q / 2048 for q in opz["ritaglio"])
+            n = opz.get("luci", 1)
+            passo = (b - a - 0.012) / n
+            for i in range(n):
+                xa, xb = a + 0.012 + i * passo, a + (i + 1) * passo
+                q = [Vector((x, 0, 0)) + p0 + giu * t + fuori * 0.004 for x, t in
+                     ((xa, 0.014), (xb, 0.014), (xb, min(alto, 0.115)), (xa, min(alto, 0.115)))]
+                f = bm.faces.new([bm.verts.new(c) for c in q])
+                f.normal_update()
+                for l, uv in zip(f.loops, ((u0, 1 - v0), (u1, 1 - v0), (u1, 1 - v1), (u0, 1 - v1))):
+                    l[uvl].uv = uv
+                if f.normal.dot(fuori) < 0:
+                    f.normal_flip()
+                f.material_index = luce
+        bm.to_mesh(me)
+        bm.free()
+        perno = Vector(((x0 + x1) / 2, y1, z_di - 0.006))
+        me.transform(Matrix.Translation(-perno))
+        o = bpy.data.objects.new(nome, me)
+        o.location = perno
+        bpy.context.scene.collection.objects.link(o)
+        finali.append(o)
+        print(f"[esterno] {nome}: {tris(o)} triangoli, perno a y {perno.y:.2f}, z {perno.z:.2f}")
+    bpy.data.objects.remove(tutto, do_unlink=True)
+    bpy.context.view_layer.update()
 
 
 def fessure(objs, larga=0.007):
@@ -742,6 +907,17 @@ def fessure(objs, larga=0.007):
         for p in pelle:
             for e in p.edge_keys:
                 conta.setdefault(e, []).append(p)
+        # solo i bordi veri dello sportello (dove è stato tagliato), non quelli fra la pelle e un solco o un
+        # listello di un altro materiale
+        # (per posizione: il glTF divide i vertici dove cambia il materiale)
+        def chiave(e):
+            return frozenset(tuple(round(c, 4) for c in me.vertices[i].co) for i in e)
+        tutte = {}
+        for p in me.polygons:
+            for e in p.edge_keys:
+                k = chiave(e)
+                tutte[k] = tutte.get(k, 0) + 1
+        conta = {e: ps for e, ps in conta.items() if tutte[chiave(e)] == 1}
         bm = bmesh.new()
         bm.from_mesh(me)
         bm.verts.ensure_lookup_table()
@@ -1037,8 +1213,8 @@ def costruisci(voce):
 
     # materiali del gioco al posto di quelli del modello
     cache = {}
-    def mat_gioco(src, forzato):
-        nome, tiene = (forzato, False) if forzato else materiale_gioco(src.name if src else "")
+    def mat_gioco(src, forzato, con_texture=False):
+        nome, tiene = (forzato, con_texture) if forzato else materiale_gioco(src.name if src else "")
         for pat, nuovo in voce.get("materiali", {}).items():      # nomi decisi per questo modello
             if src is not None and re.search(pat, src.name, re.I):
                 nome, tiene = nuovo, True
@@ -1051,8 +1227,12 @@ def costruisci(voce):
                 img = cache["_targa_img"] = salva_png(f"targa_{voce['id']}", targa_italiana(voce.get("targa", "LE" + voce["id"][-3:] + "GT")))
         chiave = (nome, img.name if img else None)
         if chiave not in cache:
-            ridotta = img if (img is None or nome == "targa") else \
-                salva_png(f"{voce['id']}_{nome}_{len(cache)}", riduci(pixel(img), voce.get("texture_px", TEX_PX)))
+            ridotta = img
+            if img is not None and nome != "targa":
+                px = riduci(pixel(img), voce.get("texture_px", TEX_PX))
+                if nome == "plastica_sotto":      # la texture delle fessure (GenMaskTrim) ha l'alfa quasi a zero:
+                    px[..., 3] = 1.0              # con quello i pezzi neri uscirebbero trasparenti
+                ridotta = salva_png(f"{voce['id']}_{nome}_{len(cache)}", px)
             colore = (1, 1, 1) if ridotta is not None else COLORI.get(nome, colore_src(src) if src else (0.5, 0.5, 0.5))
             nome_m = nome if not any(k[0] == nome for k in cache if isinstance(k, tuple)) else f"{nome}_{len(cache)}"
             cache[chiave] = materiale(nome_m, colore, ridotta)
@@ -1069,11 +1249,14 @@ def costruisci(voce):
             pezzo, forzato = "Ruota:" + m.group(1).upper(), None
         else:
             pezzo, forzato = regola(o.name)
+        proprio = next((v for pat, v in voce.get("pezzi", {}).items() if re.search(pat, o.name, re.I)), None)
+        if proprio:                                 # vetrini di fari e fanali col disegno nella loro texture
+            pezzo, forzato = proprio
         if pezzo is None:
             bpy.data.objects.remove(o, do_unlink=True)
             continue
         for i, slot in enumerate(o.material_slots):
-            slot.material = mat_gioco(slot.material, forzato)
+            slot.material = mat_gioco(slot.material, forzato, bool(proprio))
         gruppi.setdefault(pezzo, []).append(o)
 
     # ruote: i pezzi si raggruppano per posizione (non per nome: c'è chi chiama due ruote "RL"),
@@ -1108,9 +1291,15 @@ def costruisci(voce):
     for pezzo, lista in gruppi.items():
         nome = nomi.get(pezzo, pezzo)
         centro = next((list(x["centro_ruota"]) for x in lista if "centro_ruota" in x), None)
-        o = unisci(lista, nome)
+        # il guscio interno dei mezzi d'officina (Interior_Shell) sta a 2,5 cm dalla lamiera: semplificato la buca
+        gusci = [x for x in lista if re.search(r"interior_shell", x.name, re.I)] if pezzo == "Interni" else []
+        resto = [x for x in lista if x not in gusci]
+        o = unisci(resto or gusci, nome)
+        if resto:
+            semplifica(o, {**BUDGET, **voce.get("budget", {})}.get("Ruota" if nome.startswith("Ruota") else nome, 10 ** 6))
+            if gusci:
+                o = unisci([o] + gusci, nome)
         finali.append(o)
-        semplifica(o, BUDGET.get("Ruota" if nome.startswith("Ruota") else nome, 10 ** 6))
         if nome.startswith("Ruota"):
             bpy.ops.object.select_all(action="DESELECT")
             o.select_set(True)
@@ -1141,7 +1330,11 @@ def costruisci(voce):
     alt = max(zs)
     y0 = min(min((o.matrix_world @ Vector(c)).y for c in o.bound_box) for o in mesh)
     dim = (voce["lunghezza"], max(o.dimensions.x for o in mesh), alt)
-    if voce.get("sportelli"):
+    fari_a_scomparsa(finali, voce)
+    mesh = [o for o in finali if o.type == "MESH"]
+    if any(o.name == "Porta0" for o in finali):
+        sportelli_pronti(finali)
+    elif voce.get("sportelli"):
         sportelli(finali, voce)
         mesh = [o for o in finali if o.type == "MESH"]
         if voce.get("fessure"):
