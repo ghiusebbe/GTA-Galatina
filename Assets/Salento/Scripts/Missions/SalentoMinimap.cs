@@ -10,6 +10,7 @@ namespace Salento.Missions
     /// Minimappa del Salento (in basso a sinistra, nord in alto) e mappa grande (tasto Tab).
     /// Blocca correttamente i comandi tramite PlayerController.UiOpen, gestisce pan/zoom in metri reali
     /// con clamp ai bordi, nomi dei paesi, tutti i nemici/taglie e le posizioni esatte dei marker.
+    /// Sulla mappa grande il giocatore mette il suo segnaposto: la strada viola (LineaPercorso) porta lì.
     /// </summary>
     public class SalentoMinimap : MonoBehaviour
     {
@@ -20,21 +21,25 @@ namespace Salento.Missions
         public float viewOnFoot = 260f;     // metri mostrati a piedi
         public float viewInVehicle = 650f;  // ... e in macchina
         public bool IsBigMapOpen => m_bigMap;
+        /// <summary>Il segnaposto messo dal giocatore sulla mappa grande (in piano). Non si salva con la partita.</summary>
+        public Vector3? Segnaposto { get; private set; }
 
         [Serializable] class Paese { public string id; public float minX, minZ, size; [NonSerialized] public Texture2D tex; [NonSerialized] public bool caricato; }
         [Serializable] class Info { public float minX, minZ, size; public int tiles = 3; public Paese[] paesi; }
 
         Info m_info;
         Texture2D[,] m_tiles;
-        Texture2D m_white, m_arrow;
+        Texture2D m_white, m_arrow, m_spillo;
+        bool m_incarico;
         bool m_bigMap;
         float m_view;
         float m_bigZoom = 1f;
         Vector3 m_bigCenter; // centro mappa grande in metri reali del mondo!
         readonly List<Vector3> m_patrolPos = new List<Vector3>(8);
+        readonly LineaPercorso m_percorso = new LineaPercorso();
 
         void Awake() => Instance = this;
-        void OnDestroy() { if (Instance == this) Instance = null; }
+        void OnDestroy() { if (Instance == this) Instance = null; m_percorso.Butta(); }
 
         void Start()
         {
@@ -47,6 +52,7 @@ namespace Salento.Missions
                     m_tiles[r, c] = Resources.Load<Texture2D>($"Salento/Minimappa/r{r}c{c}");
             m_white = Texture2D.whiteTexture;
             m_arrow = MakeArrow();
+            m_spillo = MakeSpillo();
             m_view = viewOnFoot;
             m_bigCenter = new Vector3(m_info.minX + m_info.size * 0.5f, 0f, m_info.minZ + m_info.size * 0.5f);
         }
@@ -75,6 +81,15 @@ namespace Salento.Missions
             {
                 m_bigMap = false;
             }
+
+            if (m_bigMap && Salento.Core.Comandi.UsaPad && Salento.Core.Comandi.Giu(KeyCode.Return))
+            {
+                var r = RettangoloGrande();
+                Segna(new Vector2(r.width / 2f, r.height / 2f), r);   // col pad si punta col mirino al centro
+            }
+            AggiornaSegnaposto(ped);
+            m_percorso.Aggiorna(TrafficManager.Network, Obiettivo(ped), ped != null ? ped.transform.position : Vector3.zero, ped == null || !ped.IsInVehicle);
+            if (!m_bigMap) m_percorso.ChiudiGrande();
 
             float wanted = ped != null && (ped.IsInVehicle || ped.IsInBoat) ? viewInVehicle : viewOnFoot;
             m_view = Mathf.Lerp(m_view, wanted, Time.deltaTime * 1.5f);
@@ -112,7 +127,61 @@ namespace Salento.Missions
             }
         }
 
+        /// <summary>Il segnaposto sparisce quando ci si arriva, o quando comincia un incarico: da lì in poi serve la strada per quello.</summary>
+        void AggiornaSegnaposto(Ped ped)
+        {
+            bool incarico = (MissionManager.Instance != null && MissionManager.Instance.ActiveMission != null)
+                || (SalentoJobs.Instance != null && SalentoJobs.Instance.Target.HasValue);
+            if (incarico && !m_incarico) Segnaposto = null;
+            m_incarico = incarico;
+            if (!Segnaposto.HasValue || ped == null || m_bigMap) return;
+
+            var io = new Vector2(ped.transform.position.x, ped.transform.position.z);
+            float d = Vector2.Distance(io, new Vector2(Segnaposto.Value.x, Segnaposto.Value.z));
+            // in mezzo a un isolato non ci si arriva: basta essere in fondo alla linea. In aperta campagna invece si prosegue a piedi
+            bool inFondo = d < 90f && m_percorso.Capolinea.HasValue && Vector2.Distance(io, m_percorso.Capolinea.Value) < 12f;
+            if (d >= 30f && !inFondo) return;
+            Segnaposto = null;
+            SalentoAudio.PlayUi("ui_ok");
+        }
+
+        /// <summary>Mette il segnaposto nel punto p della mappa grande (pixel dal suo angolo in alto a sinistra), o lo toglie se p ci sta sopra.</summary>
+        void Segna(Vector2 p, Rect rect)
+        {
+            float pxPerM = rect.width * m_bigZoom / m_info.size;
+            if (Segnaposto.HasValue)
+            {
+                var s = Spillo(ToMap(Segnaposto.Value, m_bigCenter, pxPerM, rect), true);
+                if (new Rect(s.x - 4f, s.y - 4f, s.width + 8f, s.height + 8f).Contains(p))
+                {
+                    Segnaposto = null;
+                    SalentoAudio.PlayUi("hit");
+                    return;
+                }
+            }
+            Segnaposto = new Vector3(m_bigCenter.x + (p.x - rect.width / 2f) / pxPerM, 0f, m_bigCenter.z - (p.y - rect.height / 2f) / pxPerM);
+            SalentoAudio.PlayUi("ui_ok");
+        }
+
+        /// <summary>Dove porta la strada disegnata: il segnaposto, se c'è, o l'obiettivo della missione o del lavoro. I nemici vicini si vedono già, niente linea.</summary>
+        Vector3? Obiettivo(Ped ped)
+        {
+            if (ped == null || ped.IsDead || ped.IsInBoat) return null;
+            if (Segnaposto.HasValue) return Segnaposto;
+            var mm = MissionManager.Instance;
+            if (mm == null || mm.ActiveMission == null) return SalentoJobs.Instance != null ? SalentoJobs.Instance.Target : null;
+            var meta = mm.CurrentTarget;
+            if (meta.HasValue && mm.GetActiveEnemyPositions().Count > 0 && Vector3.Distance(meta.Value, ped.transform.position) < 150f) return null;
+            return meta;
+        }
+
         // ------------------------------------------------------------------ disegno
+
+        static Rect RettangoloGrande()
+        {
+            float s = Mathf.Min(Screen.width, Screen.height) * 0.84f;
+            return new Rect((Screen.width - s) / 2f, (Screen.height - s) / 2f - 10f, s, s);
+        }
 
         void OnGUI()
         {
@@ -127,12 +196,20 @@ namespace Salento.Missions
                 GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), m_white);
                 GUI.color = Color.white;
 
-                float s = Mathf.Min(Screen.width, Screen.height) * 0.84f;
-                var rect = new Rect((Screen.width - s) / 2f, (Screen.height - s) / 2f - 10f, s, s);
+                var rect = RettangoloGrande();
                 float view = m_info.size / m_bigZoom;
+                var clic = Event.current;
+                if (clic.type == EventType.MouseDown && clic.button == 0 && rect.Contains(clic.mousePosition))
+                {
+                    Segna(clic.mousePosition - rect.position, rect);
+                    clic.Use();
+                }
                 DrawMap(rect, m_bigCenter, view, true);
-                GUI.Label(new Rect(rect.x, rect.yMax + 6, rect.width, 24),
-                    $"[{bigMapKey} / Esc] Chiudi  ·  Rotellina o Q/E: Zoom ({m_info.size / m_bigZoom / 1000f:0.0} km)  ·  WASD/Frecce: Sposta  ·  [C] Centra su Uccio", Small());
+                bool pad = Comandi.UsaPad;
+                if (pad) Mirino(rect.center);
+                GUI.Label(new Rect(rect.x, rect.yMax + 6, rect.width, 44), pad
+                    ? $"[{Comandi.Nome(bigMapKey)} / {Comandi.Nome(KeyCode.Escape)}] Chiudi  ·  {Comandi.Nome(KeyCode.Q)} / {Comandi.Nome(KeyCode.Plus)}: Zoom ({view / 1000f:0.0} km)  ·  {Comandi.Nome(KeyCode.W)}: Sposta\n[{Comandi.Nome(KeyCode.Return)}] {(Segnaposto.HasValue ? "Sposta il segnaposto, o toglilo se è al centro" : "Metti il segnaposto al centro")}"
+                    : $"[{bigMapKey} / Esc] Chiudi  ·  Rotellina o Q/E: Zoom ({view / 1000f:0.0} km)  ·  WASD/Frecce: Sposta  ·  [C] Centra su Uccio\nClick: {(Segnaposto.HasValue ? "sposta il segnaposto  ·  Click sul segnaposto: toglilo" : "metti il segnaposto, la strada viola ti porta lì")}", Small());
             }
             else if (!PlayerController.UiOpen)
             {
@@ -191,6 +268,8 @@ namespace Salento.Missions
                     if (!pa.caricato) { pa.tex = Resources.Load<Texture2D>("Salento/Minimappa/paese_" + pa.id); pa.caricato = true; }
                     if (pa.tex != null) GUI.DrawTexture(tr, pa.tex);
                 }
+
+            m_percorso.Disegna(rect, center, pxPerM, big);
 
             // Nomi dei paesi sulla mappa grande per orientarsi nel Salento
             if (big) DrawTownNames(center, pxPerM, rect);
@@ -265,6 +344,16 @@ namespace Salento.Missions
                     : new Color(1f, 0.22f, 0.22f);
                 for (int i = 0; i < m_patrolPos.Count; i++)
                     Blip(ToMap(m_patrolPos[i], center, pxPerM, rect), pCol, big ? 13 : 10, rect, true, "C");
+            }
+
+            if (Segnaposto.HasValue)
+            {
+                Rect s = Spillo(ToMap(Segnaposto.Value, center, pxPerM, rect), big);
+                // sulla minimappa, se è lontano, resta sul bordo dalla sua parte
+                s.x = big ? s.x : Mathf.Clamp(s.x, 0f, rect.width - s.width);
+                s.y = big ? s.y : Mathf.Clamp(s.y, 0f, rect.height - s.height);
+                GUI.color = Color.white;
+                GUI.DrawTexture(s, m_spillo);
             }
 
             // Giocatore
@@ -411,6 +500,52 @@ namespace Salento.Missions
             GUI.color = Color.white;
             if (letter != null)
                 GUI.Label(new Rect(p.x - s / 2f, p.y - s / 2f - 1, s, s), $"<color=black><b>{letter}</b></color>", Center((int)(s * 0.9f)));
+        }
+
+        /// <summary>Lo spillo del segnaposto: la punta sta sul punto.</summary>
+        static Rect Spillo(Vector2 p, bool grande)
+        {
+            float w = grande ? 24f : 18f, h = w * 44f / 32f;
+            return new Rect(p.x - w / 2f, p.y - h, w, h);
+        }
+
+        /// <summary>Croce al centro della mappa grande: col pad il segnaposto va lì.</summary>
+        void Mirino(Vector2 c)
+        {
+            for (int giro = 0; giro < 2; giro++)   // prima il bordo scuro, poi il bianco
+            {
+                float b = giro == 0 ? 1.5f : 0f;
+                GUI.color = giro == 0 ? new Color(0f, 0f, 0f, 0.8f) : Color.white;
+                for (int k = 0; k < 4; k++)
+                {
+                    float dx = k == 0 ? 1f : k == 1 ? -1f : 0f, dy = k == 2 ? 1f : k == 3 ? -1f : 0f;
+                    float w = dx != 0f ? 10f : 2f, h = dy != 0f ? 10f : 2f;
+                    GUI.DrawTexture(new Rect(c.x + dx * 10f - w / 2f - b, c.y + dy * 10f - h / 2f - b, w + 2f * b, h + 2f * b), m_white);
+                }
+            }
+            GUI.color = Color.white;
+        }
+
+        /// <summary>Goccia viola col bordo nero e il punto bianco, punta in basso.</summary>
+        static Texture2D MakeSpillo()
+        {
+            const int w = 32, h = 44;
+            const float raggio = 14.5f, punta = 1f, alto = h - 1f - raggio - punta - 0.5f;   // dalla punta al centro della testa
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Segnaposto" };
+            float b = (punta - raggio) / alto, a = Mathf.Sqrt(1f - b * b);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    var p = new Vector2(Mathf.Abs(x + 0.5f - w / 2f), y + 0.5f - punta - 0.5f);
+                    float testa = Vector2.Distance(p, new Vector2(0f, alto)), k = p.y * a - p.x * b;
+                    float d = k < 0f ? p.magnitude - punta : k > a * alto ? testa - raggio : p.x * a + p.y * b - punta;   // distanza dal bordo, negativa dentro
+                    Color c = Color.Lerp(Color.black, LineaPercorso.Viola, Mathf.Clamp01(-d - 2f));
+                    c = Color.Lerp(c, Color.white, Mathf.Clamp01(5.5f - testa));
+                    c.a = Mathf.Clamp01(0.5f - d);
+                    t.SetPixel(x, y, c);
+                }
+            t.Apply();
+            return t;
         }
 
         static Texture2D MakeArrow()

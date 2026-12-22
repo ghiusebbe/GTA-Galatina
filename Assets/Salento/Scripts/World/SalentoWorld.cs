@@ -1171,11 +1171,12 @@ namespace Salento.World
                             continue;
                         }
                         // le linee delle rampe cominciano dove la rampa si stacca dalla carreggiata
-                        System.Func<Vector3, bool> salta = null;
-                        if (tipo == rampa && asse != null) salta = p => DistanzaDa(asse.linea, p) < road.width * 0.5f;
-                        else vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 4.5f, 7.5f);
+                        System.Func<Vector3, bool> salta = tipo == rampa ? null : SullIncrocio(tratto, vie);
+                        bool stacca = tipo == rampa && asse != null;
+                        if (stacca) salta = p => DistanzaDa(asse.linea, p) < road.width * 0.5f;
+                        else vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 4.5f, 7.5f, salta);
                         for (int s = -1; s <= 1; s += 2)
-                            vernice.AddDashes(piece, s * (tipo.width * 0.5f - 0.35f), 0.15f, 0.046f, salta != null ? 3f : 1f, salta != null ? 0.05f : 0f, salta);
+                            vernice.AddDashes(piece, s * (tipo.width * 0.5f - 0.35f), 0.15f, 0.046f, stacca ? 3f : 1f, stacca ? 0.05f : 0f, salta);
                     }
                     if (asse != null && tipo == raccordo)
                     {
@@ -1192,6 +1193,37 @@ namespace Salento.World
             urto.Flush();
             foreach (var mr in rail.GetComponentsInChildren<MeshRenderer>()) mr.enabled = false;
         }
+
+        /// <summary>Dove due strade si incrociano a raso hanno un vertice in comune (Tools/strade_nuove.py): lì niente strisce
+        /// sull'asfalto dell'altra. Null se il tratto non ha incroci.</summary>
+        static System.Func<Vector3, bool> SullIncrocio(RoadGeo sua, List<(RoadGeo geo, float mezza, string kind, Rect zona)> vie)
+        {
+            var incroci = new List<(Vector3 dove, List<Vector3> altra, float mezza, Vector3 verso)>();
+            foreach (var v in vie)
+            {
+                if (v.geo == sua || v.kind == "superstrada" || v.kind == "ferrovia" || v.kind == "rampa") continue;
+                foreach (var p in sua.linea)
+                    if (v.zona.Contains(new Vector2(p.x, p.z)))
+                        foreach (var q in v.geo.linea)
+                            // dove una comincia e l'altra finisce è la stessa strada che continua
+                            if ((p - q).sqrMagnitude < 0.01f && !(Capo(sua.linea, p) && Capo(v.geo.linea, q)))
+                            {
+                                // se l'altra finisce qui (bivio), la riga sul lato opposto continua
+                                var l = v.geo.linea;
+                                Vector3 verso = !Capo(l, q) ? Vector3.zero : (l[0] - q).sqrMagnitude < 0.01f ? l[1] - l[0] : l[l.Count - 2] - l[l.Count - 1];
+                                incroci.Add((p, l, v.mezza, verso.normalized));
+                            }
+            }
+            if (incroci.Count == 0) return null;
+            return p =>
+            {
+                foreach (var i in incroci)
+                    if ((i.dove - p).sqrMagnitude < 900f && Vector3.Dot(p - i.dove, i.verso) > -1f && DistanzaDa(i.altra, p) < i.mezza) return true;
+                return false;
+            };
+        }
+
+        static bool Capo(List<Vector3> linea, Vector3 p) => (linea[0] - p).sqrMagnitude < 0.01f || (linea[linea.Count - 1] - p).sqrMagnitude < 0.01f;
 
         /// <summary>Muretti a secco lungo le strade: linea, metri dall'asse (positivi a destra), da, a. Li posa CountrysideGenerator.</summary>
         public readonly List<(List<Vector3> line, float lato, float da, float a)> Muretti = new List<(List<Vector3>, float, float, float)>();
