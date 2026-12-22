@@ -517,6 +517,24 @@ namespace Salento.World
             }
         }
 
+        /// <summary>Ingombri dei luoghi fuori dai paesi (l'aeroporto), già alla quota vera: i personaggi ci girano attorno.</summary>
+        public readonly List<Mesh> NavLuoghi = new List<Mesh>();
+
+        /// <summary>Aggiunge alla NavMesh i riquadri che toccano l'area da costruire (area 1 = non ci si cammina).</summary>
+        static void AggiungiIngombri(List<UnityEngine.AI.NavMeshBuildSource> list, List<Mesh> ingombri, Vector3 center, float size)
+        {
+            foreach (var nav in ingombri)
+            {
+                var nb = nav.bounds;
+                if (Mathf.Abs(nb.center.x - center.x) > nb.extents.x + size * 0.5f + 10f || Mathf.Abs(nb.center.z - center.z) > nb.extents.z + size * 0.5f + 10f) continue;
+                list.Add(new UnityEngine.AI.NavMeshBuildSource
+                {
+                    shape = UnityEngine.AI.NavMeshBuildSourceShape.Mesh, sourceObject = nav,
+                    transform = Matrix4x4.identity, area = 1,
+                });
+            }
+        }
+
         Mesh m_navSuolo;
         readonly Dictionary<Rilievo.Terrapieno, Mesh> m_navPianori = new Dictionary<Rilievo.Terrapieno, Mesh>();
 
@@ -604,19 +622,10 @@ namespace Salento.World
                     transform = Matrix4x4.Translate(new Vector3(center.x, -0.1f, center.z)),
                     area = 0,
                 });
+            AggiungiIngombri(list, NavLuoghi, center, size);
             foreach (var chunk in m_loadedTowns.Values)
             {
-                foreach (var nav in chunk.nav)
-                {
-                    // solo i riquadri che toccano l'area da costruire
-                    var nb = nav.bounds;
-                    if (Mathf.Abs(nb.center.x - center.x) > nb.extents.x + size * 0.5f + 10f || Mathf.Abs(nb.center.z - center.z) > nb.extents.z + size * 0.5f + 10f) continue;
-                    list.Add(new UnityEngine.AI.NavMeshBuildSource
-                    {
-                        shape = UnityEngine.AI.NavMeshBuildSourceShape.Mesh, sourceObject = nav,
-                        transform = Matrix4x4.identity, area = 1,
-                    });
-                }
+                AggiungiIngombri(list, chunk.nav, center, size);
                 foreach (var b in chunk.navBoxes)
                     list.Add(new UnityEngine.AI.NavMeshBuildSource
                     {

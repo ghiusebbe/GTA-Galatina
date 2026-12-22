@@ -435,6 +435,32 @@ def main():
                 r = max(float(poi.get("clearRadius") or 0), 20.0) + 12.0
             spiana(h, x, z, r, r + 60.0)
 
+    # --- aeroporto: tutta la base in piano a una quota sola, come quella vera (46-47 m da un capo all'altro della pista).
+    #     Prima delle strade, così ci arrivano già alla quota giusta, e di nuovo dopo: dentro non resta un centimetro di dislivello
+    campi_volo = []
+    for poi in mondo["pois"]:
+        if poi.get("landmark") == "aeroporto":
+            x, z = luogo(poi)
+            giro = [(x + float(a), z + float(b)) for a, b in (v.split(",") for v in poi["clearArea"].split(";"))]
+            d = np.full(h.shape, 1e9)
+            for (ax, az), (bx, bz) in zip(giro, giro[1:] + giro[:1]):
+                t = np.clip(((X - ax) * (bx - ax) + (Z - az) * (bz - az)) / max((bx - ax) ** 2 + (bz - az) ** 2, 1e-9), 0, 1)
+                d = np.minimum(d, np.hypot(X - ax - t * (bx - ax), Z - az - t * (bz - az)))
+            im = Image.new("1", (nx, nz), 0)
+            ImageDraw.Draw(im).polygon([((a - x0) / CELLA, (b - z0) / CELLA) for a, b in giro], fill=1)
+            d = np.where(np.array(im, dtype=bool), 0.0, d)
+            q = round(float(np.median(h[d == 0])), 1)
+            print(f"{poi['id']}: in piano a {q:.1f} m (prima da {h[d == 0].min():.1f} a {h[d == 0].max():.1f})")
+            campi_volo.append((d, q))
+
+    def spiana_basi(h, sfuma):
+        for d, q in campi_volo:
+            w = 1.0 - smoothstep(38.0, sfuma, d)        # 38 m: tutte le celle da 25 m che toccano la base
+            h = h * (1 - w) + q * w
+        return h
+
+    h = spiana_basi(h, 190.0)
+
     # --- pendenza massima: dove il terreno è troppo ripido si addolcisce (qualche passata)
     for _ in range(60):
         gz, gx = np.gradient(h, CELLA)
@@ -533,6 +559,7 @@ def main():
         h = h * (1 - forza) + q_strada * forza
     else:
         q_strada = np.zeros_like(h)
+    h = spiana_basi(h, 60.0)
 
     # --- riva: i nodi di ogni cella che tocca il mare stanno a 0 (la terra arriva al mare a quota 0, come le
     #     banchine e le spiagge), tranne sulle scogliere e sotto le strade a picco sul mare. Così sulla terra nessuna faccia va sotto zero.

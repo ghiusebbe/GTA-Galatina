@@ -70,6 +70,7 @@ Stato dei modelli fatti:
 | Campagna | Arredi dei campi: fichi d'India, vigne, orti, balle, serra, pannelli solari, casolari (3), pozzo, vasca, menhir, dolmen, specchia, traìno, palo della luce... | `Props/` (28 pezzi) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/campagna_arredi.py`, 12-1.550 triangoli l'uno |
 | Campagna | Uliveto di nonna Tetta (inventato) | `uliveto_nonna`, `uliveto_bruciato_1`..`3`, `uliveto_ceppo_1`..`2`, `uliveto_cartello` | scritto, da provare in gioco | 22/12/2026; casolare in tufo mezzo crollato in cui si entra, cancello, aia, reti, ulivi bruciati e tagliati, cartello del parco agrivoltaico: 2.400 triangoli il modello, 130-550 gli alberi. Gli ulivi sani e secchi sono quelli della campagna. `Tools/modelli/uliveto_nonna.py` scrive anche la riga del luogo in `world.json` |
 | Stazioni | Automotrice | `treno` | in gioco | dicembre 2026; modello di pasticcia (Sketchfab, CC-BY 4.0) ridipinto celeste e bianco, script `Modelli/treno.py` |
+| Galatina | Aeroporto militare: cinque hangar veri più quello lungo a tettoia, torre di controllo, ricoveri dei jet, altana, corpo di guardia, portale d'ingresso, sbarra, radar, serbatoio a scacchi, torre faro, manica a vento, camion, jersey, cartelli, monumento | `aer_*` (21, in `Props/`) | scritto, da provare in gioco | 22/12/2026; `Tools/modelli/aeroporto.py`, senza Blender. Piante vere (OpenStreetMap), alzati e colori stimati, monumento e stemma inventati (vedi `Tools/sorgenti/aeroporto/LEGGIMI.md`); il resto della base lo costruisce `World/Aeroporto.cs` da `aeroporto.json` |
 
 ## Veicoli
 
@@ -88,6 +89,7 @@ L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.m
 | 436 | Fiet Duo | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_duo.py`), seconda serie a tre porte, dal disegno a quattro viste; prima era il modello semplice a cinque porte. Stimati interni, sotto, coppe ruota e tappo del serbatoio |
 | 402 | Fiet 128 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_128.py`), dal disegno a quattro viste; rigenerata con guarnizioni intere, cerchi pieni e vernice senza macchie |
 | 600 | Ape 50 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/ape50.py`), dal disegno; tolte le sbarrette nere sui vetri; ruote senza buchi e guarnizioni dei vetri intere |
+| `aer_jet` | Maccarruni M-33 (jet da addestramento) | da provare in Unity | 22/12/2026, nostro (`Tools/modelli/aeroporto.py`): inventato, nello stile degli addestratori italiani, misure tipiche della categoria; carrello a parte (`aer_jet_carrello`) e paracadute (`aer_paracadute`). Lo guida `Core/Aereo.cs` |
 | tutte le auto (43) | Sportelli davanti | da provare in Unity | rifatti a dicembre 2026 sulla fessura vera, con spessore, battuta e cerniera (`Modelli/sportelli.py`); prima mancavano su 400, 403, 422, 423 e 588. Lo scooter 462 non ne ha |
 
 ## Da fare

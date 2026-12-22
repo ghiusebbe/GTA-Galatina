@@ -54,6 +54,18 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: un inseguimento vero (il posto di blocco compare in vista? si riesce ad aggirare?); più Gazzelle per blocco; elicottero o chiodi no.
   - Fatto il 14/12/2026, dopo una partita vera: con una stella sola l'agente sparava e uccideva in 5 s; ora ti blocca e ti arresta (`SalentoGame.Arresta`, multa 40 €, rilascio nel paese più vicino). L'auto appena rubata non vale più come "cambiata": una stella durava 10 s. Provato l'arresto in gioco (24 s dal reato, stando fermi); da provare: scappare a piedi dall'agente.
   - La vita risale da sola: dopo 10 s senza danni, 2 punti al secondo.
+- [ ] **Aeroporto militare** (la "Fort Zancudo" di Galatina): entrare, rubare un jet, scappare
+  - Scritto il 22/12/2026, sessione cloud, **non provato in gioco**. Compila con le librerie di Unity 6000.6; il volo (decollo, virate, giro della morte, stallo, atterraggio, schianto, bordo della mappa) e la costruzione della base sono provati in un banco fuori da Unity, senza fisica vera né grafica.
+  - Da controllare in gioco, una alla volta (l'utente ha chiesto di tenerle qui, 22/12/2026):
+    - [ ] Gli avieri si muovono bene fra gli edifici (NavMesh) e non sparano attraverso i muri.
+    - [ ] Le quattro stelle si riescono a seminare: a piedi, in auto e in volo.
+    - [ ] Il jet è facile da guidare (decollo, virate, atterraggio) e la telecamera lo segue bene.
+    - [ ] Il gioco resta fluido con tutta la base in vista.
+    - [ ] La sbarra dei cancelli si spezza passandoci in auto.
+    - [ ] I jet parcheggiati non toccano ricoveri, muri e altri jet.
+    - [ ] La base si legge bene sulla minimappa e sulla mappa grande (`Carta.Base`), con l'icona dell'aereo sui jet liberi.
+  - Numeri stimati da tarare: 2,5 s prima degli spari, 12 guardie e 9 all'assalto al massimo, 70 m di quota vietata, decollo a 216 km/h dopo circa 190 m.
+  - Idee per dopo, l'utente non ha ancora scelto: cannone o razzi sul jet, un mezzo militare da rubare, una missione che ci porti dentro.
 - [ ] **Attività brevi e frequenti**: consegne con l'Ape, gare tra paesi, pesca, raccolta delle olive
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).

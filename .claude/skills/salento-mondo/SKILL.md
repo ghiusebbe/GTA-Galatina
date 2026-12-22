@@ -207,6 +207,14 @@ Prima di lanciarli verifica che leggano gli argomenti da `sys.argv` dopo `--`: s
 in un piccolo script. Rispetta le regole dell'API OSM: un download per paese, niente ripetizioni inutili.
 `Tools/preview_map.py` e `preview_town.py` usano PIL, che Blender non ha: per le anteprime renderizza con Blender.
 
+## La base aerea di Galatina
+
+Un luogo solo (`galatina_aeroporto`, `landmark: "aeroporto"`), a scala 1:1 come i paesi. La pianta non si tocca in `aeroporto.json` né nella
+`clearArea` di `world.json`: si cambia `Tools/aeroporto.py` (o i dati veri in `Tools/sorgenti/aeroporto/`) e si rilancia. Dopo, nell'ordine:
+`Tools/modelli/aeroporto.py` se cambiano gli hangar, poi `genera_rilievo.py` (spiana la base a una quota sola), `bordi_strade.py`,
+`genera_minimappa.py`, di nuovo `bordi_strade.py`, `segnali_strade.py`. Se cambia solo qualcosa dentro la rete basta
+`genera_minimappa.py --paesi aeroporto`.
+
 ## Level design di piazze e quartieri
 
 - **Punti di riferimento**: ogni zona deve avere un edificio riconoscibile da lontano (chiesa, torre, insegna grande)

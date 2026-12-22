@@ -215,6 +215,7 @@ def main():
         return x, z
 
     pois = {p["id"]: poi_world(p) for p in w["pois"]}
+    base = json.load(open(os.path.join(RES, "aeroporto.json"), encoding="utf-8"))
 
     def porta(tid, verso):
         """Punto di terraferma a 0.85 R dal centro del paese di mare, nella direzione più vicina a `verso`
@@ -302,7 +303,15 @@ def main():
         ostacoli.append((tc[tid][0] - R, tc[tid][1] - R, np.asarray(im.filter(ImageFilter.MaxFilter(9))) > 0, case_))
     tondi = [(tc[t][0] + a, tc[t][1] + b, r - 5) for t in osm for a, b, r in zona.cerchi(osm[t])]      # dentro i paesi ci sono già le vie vere
     # luoghi con un modello o con uno spiazzo loro (cava, masseria, Porto Selvaggio): la strada ci arriva accanto
+    # (l'aeroporto è troppo lungo per un cerchio: le strade gli girano attorno seguendo la sua sagoma e finiscono ai cancelli)
     for p in w["pois"]:
+        if p.get("landmark") == "aeroporto":
+            sagoma = [(pois[p["id"]][0] + x, pois[p["id"]][1] + z) for x, z in (map(float, v.split(",")) for v in p["clearArea"].split(";"))]
+            ax, az = min(q[0] for q in sagoma), min(q[1] for q in sagoma)
+            im = Image.new("L", (int((max(q[0] for q in sagoma) - ax) / 2) + 6, int((max(q[1] for q in sagoma) - az) / 2) + 6))
+            ImageDraw.Draw(im).polygon([((x - ax) / 2, (z - az) / 2) for x, z in sagoma], fill=255)
+            ostacoli.append((ax, az, np.asarray(im) > 0, np.asarray(im) > 0))
+            continue
         largo = max([p.get("clearRadius", 0)] + [math.hypot(*map(float, v.split(","))) for v in p.get("clearArea", "").split(";") if v])
         if largo >= 40 and (not p.get("town") or math.dist(pois[p["id"]], tc[p["town"]]) > towns[p["town"]]["radius"]):
             tondi.append((*pois[p["id"]], largo + 8))
@@ -1069,6 +1078,41 @@ def main():
                 for i in b.get("comuni", ()):
                     d.line([p[i], p[(i + 1) % len(p)]], fill=C["Casa"], width=1)
 
+        # --- la base aerea (Tools/aeroporto.py): prato, piazzali, raccordi, pista, vie, edifici, recinto
+        for p in w["pois"]:
+            if p.get("landmark") != "aeroporto":
+                continue
+            ax, az = pois[p["id"]]
+            tp = lambda flat: [px(ax + flat[i], az + flat[i + 1]) for i in range(0, len(flat) - 1, 2)]
+            ry = [q_[1] for q_ in tp(base["recinto"])]
+            if max(ry) < 0 or min(ry) > N:
+                continue
+            largo = lambda m_: max(1, int(m_ * k))
+            d.polygon(tp(base["recinto"]), fill=C["BasePrato"])
+            for v in base["strade"]:
+                d.line(tp(v["p"]), fill=C["Via"], width=largo(v["w"] * 1.2), joint="curve")
+            for v in base["raccordi"]:
+                d.line(tp(v["p"]), fill=C["Cemento"], width=largo(v["w"] * 1.2), joint="curve")
+            for v in base["piazzali"]:
+                d.polygon(tp(v["p"]), fill=C["Cemento"])
+            (pxa, pza), (pxb, pzb) = base["pista"]["a"], base["pista"]["b"]
+            d.line(tp([pxa, pza, pxb, pzb]), fill=C["Pista"], width=max(3, largo(base["pista"]["largo"])))
+            L = math.dist((pxa, pza), (pxb, pzb))
+            for s_ in range(40, int(L) - 40, 90) if k > 0.25 else ():
+                q_ = [(pxa + (pxb - pxa) * t / L, pza + (pzb - pza) * t / L) for t in (s_, s_ + 45)]
+                d.line(tp([v for c in q_ for v in c]), fill=C["Via"], width=max(1, largo(2.5)))
+            for e_ in base["edifici"]:
+                d.polygon(tp(e_["p"]), fill=C["Casa"], outline=C["CasaOrlo"] if bordi else None)
+            for m_ in base["modelli"]:
+                if m_["a"] * m_["b"] < 60:
+                    continue
+                t = math.radians(m_["r"])
+                angoli = [(m_["x"] + i * m_["a"] / 2 * math.cos(t) + j * m_["b"] / 2 * math.sin(t),
+                           m_["y"] - i * m_["a"] / 2 * math.sin(t) + j * m_["b"] / 2 * math.cos(t)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                d.polygon(tp([v for c in angoli for v in c]), fill=C["Hangar"], outline=C["HangarOrlo"] if bordi else None)
+            for v in base["reti"]:
+                d.line(tp(v["p"]), fill=C["Rete"], width=max(1, largo(3)), joint="curve")
+
         # --- 5. strade extraurbane (fuori dai paesi importati, come nel gioco)
         pezzi = []
         tipi = {r["id"]: r for r in w["roads"]}
@@ -1154,9 +1198,21 @@ def main():
         print("anteprime in", anteprima[0])
         return
 
+    def riquadro_base():
+        """La base aerea ha il suo riquadro di dettaglio, come un paese."""
+        ax, az = pois[next(p["id"] for p in w["pois"] if p.get("landmark") == "aeroporto")]
+        r = base["recinto"]
+        lato = max(max(r[::2]) - min(r[::2]), max(r[1::2]) - min(r[1::2])) + 160
+        x0, z0 = ax + (max(r[::2]) + min(r[::2]) - lato) / 2, az + (max(r[1::2]) + min(r[1::2]) - lato) / 2
+        disegna(x0, z0, lato, 2048).save(os.path.join(OUT, "paese_aeroporto.png"), optimize=True)
+        return {"id": "aeroporto", "minX": round(x0, 2), "minZ": round(z0, 2), "size": round(lato, 2)}
+
     if solo is not None:
         disegna(min_x, min_z, size, 1536)         # serve solo per l'acqua bassa
         indice = json.load(open(os.path.join(OUT, "minimappa.json"), encoding="utf-8"))
+        if "aeroporto" in solo:
+            solo.remove("aeroporto")
+            indice["paesi"] = [v for v in indice["paesi"] if v["id"] != "aeroporto"] + [riquadro_base()]
         for tid in solo:
             R = zona.mezzo(osm[tid]) + 60
             disegna(tc[tid][0] - R, tc[tid][1] - R, 2 * R, min(2048, int(2 * R / 0.75))).save(os.path.join(OUT, f"paese_{tid}.png"), optimize=True)
@@ -1180,6 +1236,7 @@ def main():
         return {"id": tid, "minX": round(cx - R, 2), "minZ": round(cz - R, 2), "size": round(2 * R, 2)}
 
     lavora.paese = paese
+    disegna(min_x, min_z, size, 1536)             # l'acqua bassa, prima dei riquadri: se no il mare dei paesi viene piatto
     if hasattr(os, "fork"):         # Linux e Mac: i paesi in parallelo, mentre qui si disegna la mappa intera
         with multiprocessing.get_context("fork").Pool(max(1, min(3, (os.cpu_count() or 1) - 1))) as squadra:
             attesa = squadra.map_async(lavora, list(osm), chunksize=1)
@@ -1188,6 +1245,7 @@ def main():
     else:
         paesi = [paese(tid) for tid in osm]
         img = disegna(min_x, min_z, size, N)
+    paesi.append(riquadro_base())
 
     for r in range(TILES):          # r = 0 è la riga più a NORD (in alto)
         for c in range(TILES):

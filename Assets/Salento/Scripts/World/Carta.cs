@@ -7,8 +7,8 @@ namespace Salento.World
 {
     /// <summary>
     /// La geometria della mappa grande (la disegna Missions/CartaDisegno.cs): poligoni e strisce fatti dai dati veri del
-    /// gioco. Così la mappa è nitida a ogni ingrandimento, e più ci si avvicina più cose compaiono. Tre pezzi: la
-    /// <see cref="Regione"/> (costa, boschi, strade fra i paesi), un <see cref="Paese"/>, un quadrato di <see cref="Campagna"/>.
+    /// gioco. Così la mappa è nitida a ogni ingrandimento, e più ci si avvicina più cose compaiono. I pezzi: la
+    /// <see cref="Regione"/> (costa, boschi, strade fra i paesi), un <see cref="Paese"/>, la <see cref="Base"/> aerea, un quadrato di <see cref="Campagna"/>.
     /// Niente oggetti di Unity: tutto gira in un altro thread mentre il gioco va avanti.
     /// Lo sfondo è piatto e chiaro apposta (col rilievo disegnato la mappa si leggeva male). Le tinte le legge da qui anche
     /// Tools/genera_minimappa.py: se ne cambi una, rilancialo, così la minimappa resta uguale.
@@ -29,7 +29,8 @@ namespace Salento.World
             Superstrada = T(231, 108, 76), SuperstradaOrlo = T(134, 46, 30), Spartitraffico = T(255, 226, 206),
             Binario = T(84, 84, 94), BinarioChiaro = T(240, 238, 232), Muro = T(168, 152, 132), Siepe = T(150, 184, 118), Albero = T(134, 176, 104),
             Barca = T(252, 252, 250), BarcaOrlo = T(74, 106, 128), Pontile = T(188, 160, 126), PontileOrlo = T(120, 96, 70),
-            Confine = T(214, 206, 180), Filare = T(176, 196, 138), Ulivo = T(178, 194, 148);
+            Confine = T(214, 206, 180), Filare = T(176, 196, 138), Ulivo = T(178, 194, 148),
+            BasePrato = T(203, 211, 166), Pista = T(112, 116, 124), Hangar = T(146, 164, 150), HangarOrlo = T(92, 110, 96), Rete = T(172, 74, 58);
 
         // chi sta sopra: prima tutti i bordi delle strade, poi le vie, le case, e sopra le strade principali
         const int OAcqua = 0, ORiva = 2, OTerra = 4, OBosco = 5, OSabbia = 7, OCampi = 10, OAbitato = 14, OAree = 16, OMoli = 20, OBarche = 24,
@@ -312,6 +313,51 @@ namespace Salento.World
             for (int i = 0; i + 3 < dati.piante.Count; i += 4) Tondo(alberi, centro + new Vector2(dati.piante[i + 1], dati.piante[i + 2]), dati.piante[i + 3] * 0.5f);
             foreach (var m in dati.muri) Linea(m.kind == "siepe" ? siepi : muri, Punti(m.points, centro), m.kind == "siepe" ? 0.45f : 0.15f, false);
             Metti(esito, OAlberi, muri, Muro, 800f, 0.5f); Metti(esito, OAlberi, siepi, Siepe, 800f, 0.8f); Metti(esito, OAlberi + 1, alberi, Albero, 1000f);
+            return esito;
+        }
+
+        // ------------------------------------------------------------------ base aerea
+
+        /// <summary>L'aeroporto militare: prato e pista si vedono anche da lontano, il resto avvicinandosi.</summary>
+        public static List<Strato> Base(Vector2 centro, AeroportoDati d)
+        {
+            var esito = new List<Strato>();
+            Foglio prato = new Foglio(), cemento = new Foglio(), vie = new Foglio(), pista = new Foglio(), strisce = new Foglio(), rete = new Foglio(), alberi = new Foglio();
+            Poligono(prato, Punti(d.recinto, centro));
+            foreach (var p in d.piazzali) Poligono(cemento, Punti(p.p, centro));
+            foreach (var r in d.raccordi) Linea(cemento, Punti(r.p, centro), r.w * 0.5f);
+            foreach (var v in d.strade) Linea(vie, Punti(v.p, centro), v.w * 0.5f);
+            foreach (var r in d.reti) Linea(rete, Punti(r.p, centro), 0.2f, false);
+            if (d.pista.a.Count > 1 && d.pista.b.Count > 1)
+            {
+                var asse = new List<Vector2> { centro + new Vector2(d.pista.a[0], d.pista.a[1]), centro + new Vector2(d.pista.b[0], d.pista.b[1]) };
+                Linea(pista, asse, d.pista.largo * 0.5f, false);
+                Trattini(strisce, asse, 45f, 45f, 0.8f);
+            }
+            Metti(esito, OAree, prato, BasePrato); Metti(esito, OMoli, cemento, Cemento, 12000f, 0.6f);
+            Strada(esito, 0, OVie, vie, Via, ViaOrlo, 4600f, 0.6f, 0.8f);
+            Metti(esito, OBinari, pista, Pista, 0f, 1.5f); Metti(esito, OBinari + 1, strisce, Via, 3500f, 0.5f);
+
+            Foglio case_ = new Foglio(), orloCase = new Foglio(), capanni = new Foglio(), orloCapanni = new Foglio(), hangar = new Foglio(), orloHangar = new Foglio();
+            foreach (var e in d.edifici)
+            {
+                bool casa = e.t == "casa";
+                var p = Punti(e.p, centro);
+                Poligono(casa ? case_ : capanni, p); Contorno(casa ? orloCase : orloCapanni, p, null);
+            }
+            foreach (var m in d.modelli)
+            {
+                if (m.a * m.b < 60f) continue;      // cartelli, jersey, camion
+                float t = m.r * Mathf.Deg2Rad;
+                Vector2 o = centro + new Vector2(m.x, m.y), u = new Vector2(Mathf.Cos(t), -Mathf.Sin(t)) * (m.a * 0.5f), v = new Vector2(Mathf.Sin(t), Mathf.Cos(t)) * (m.b * 0.5f);
+                var p = new List<Vector2> { o - u - v, o + u - v, o + u + v, o - u + v };
+                Poligono(hangar, p); Contorno(orloHangar, p, null);
+            }
+            Metti(esito, OCase, capanni, Capanno, 4600f); Metti(esito, OCase + 1, orloCapanni, CapannoOrlo, 1500f, 0.4f);
+            Metti(esito, OCase + 2, case_, Casa, 7000f); Metti(esito, OCase + 3, orloCase, CasaOrlo, 1500f, 0.5f);
+            Metti(esito, OCase + 4, hangar, Hangar, 7000f); Metti(esito, OCase + 5, orloHangar, HangarOrlo, 2200f, 0.55f);
+            for (int i = 0; i + 1 < d.alberi.Count; i += 2) Tondo(alberi, centro + new Vector2(d.alberi[i], d.alberi[i + 1]), 2.6f);
+            Metti(esito, OAlberi, rete, Rete, 9000f, 0.7f); Metti(esito, OAlberi + 1, alberi, Albero, 1300f);
             return esito;
         }
 

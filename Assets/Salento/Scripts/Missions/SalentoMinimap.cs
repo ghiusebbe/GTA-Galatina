@@ -78,7 +78,7 @@ namespace Salento.Missions
             AggiornaSegnaposto(ped);
             m_percorso.Aggiorna(TrafficManager.Network, Obiettivo(ped), ped != null ? ped.transform.position : Vector3.zero, ped == null || !ped.IsInVehicle);
 
-            float wanted = ped != null && (ped.IsInVehicle || ped.IsInBoat) ? viewInVehicle : viewOnFoot;
+            float wanted = ped == null || !ped.IsInCraft ? viewOnFoot : ped.IsInPlane && !ped.CurrentPlane.ATerra ? viewInVehicle * 2.5f : viewInVehicle;
             m_view = Mathf.Lerp(m_view, wanted, Time.deltaTime * 1.5f);
 
             if (m_bigMap) AggiornaGrande(ped);
@@ -106,7 +106,7 @@ namespace Salento.Missions
         /// <summary>Dove porta la strada disegnata: il segnaposto, se c'è, o l'obiettivo della missione o del lavoro. I nemici vicini si vedono già, niente linea.</summary>
         Vector3? Obiettivo(Ped ped)
         {
-            if (ped == null || ped.IsDead || ped.IsInBoat) return null;
+            if (ped == null || ped.IsDead || ped.IsInBoat || ped.IsInPlane) return null;
             if (Segnaposto.HasValue) return Segnaposto;
             var mm = MissionManager.Instance;
             if (mm == null || mm.ActiveMission == null) return SalentoJobs.Instance != null ? SalentoJobs.Instance.Target : null;
@@ -154,7 +154,7 @@ namespace Salento.Missions
             for (int i = 0; i < m_segni.Count; i++)
             {
                 var s = m_segni[i];
-                float lato = s.icona < 0 ? 11f : s.gruppo <= Gruppo.Pattuglie ? 21f : s.gruppo == Gruppo.Tamburelli || s.gruppo == Gruppo.Barche ? 16f : 19f;
+                float lato = s.icona < 0 ? 11f : s.gruppo <= Gruppo.Pattuglie ? 21f : s.gruppo == Gruppo.Tamburelli || s.gruppo == Gruppo.Barche || s.gruppo == Gruppo.Jet ? 16f : 19f;
                 Vector2 p = ToMap(new Vector3(s.p.x, 0f, s.p.y), center, pxPerM, rect);
                 if (s.bordo)
                 {
