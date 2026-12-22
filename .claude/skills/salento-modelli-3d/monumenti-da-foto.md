@@ -127,6 +127,15 @@ un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.0
 3. Il `.meta` dell'FBX non si tocca: il prefab resta collegato. `scrivi_prefab.py` lancialo se ci sono texture nuove: crea i `.meta` che mancano e non tocca il prefab. Togli dalla cartella `.fbm` le texture vecchie.
 4. Se Blender 4.4 dice "incomplete header" il `.blend` (scaricato davvero, non un segnaposto) è probabilmente salvato da Blender 5: a dicembre 2026 succede con `castro_cattedrale`, `leuca_basilica`, `gallipoli_fontana_greca`, `nardo_fontana_toro`. Il modello sta tutto nello script: rifai il file con `crea` e rilancia lo script.
 5. Mostra **prima e dopo** in una sola immagine, accanto alla foto vera.
+24. **Facciate ondulate**: una sola linea di pianta (x, d) letta sulle foto, e zoccolo, muro, architrave e cornici fatti scorrere su quella (`corsa` in
+    `Modelli/maglie_duomo.py`). Le cornici che sporgono molto seguono una pianta semplificata, senza i rientri fra le lesene.
+25. **Ogni camera calcolata va controllata prima di leggerci sopra**: lente plausibile (focale/larghezza da 0,6 in su, più lunga per i dettagli) e altezza
+    dell'occhio credibile. Una camera impossibile può avere uno scarto piccolo e dare quote sbagliate di mezzo metro.
+26. **Torri uguali sui quattro lati**: la foto della sola torre va bene da quattro posizioni. Scegli quella in cui i corpi vicini non la coprono, e
+    controllala con una riga del muro accanto: deve uscire alla stessa quota in più punti.
+27. **L'ortofoto pende**: prima di fidarti di asse e larghezza, correggi con un punto alto di cui conosci la posizione.
+28. **Guarda anche `_LOD1` esportato**: i pezzi piccoli spariscono. Una cupola di tessere separate svanisce: guscio intero sotto, tessere sopra, e il
+    guscio escluso da `togli_nascoste` con `tieni`.
 
 ## 7. Consegna
 
