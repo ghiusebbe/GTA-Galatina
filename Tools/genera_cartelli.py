@@ -182,7 +182,7 @@ def main():
     centri = {t["id"]: (t["lat"], t["lon"]) for t in mondo["towns"]}
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
-        if f.endswith(".png"):
+        if f.endswith(".png") and not f.startswith("paese_") and not (f.startswith("fine_") and f[5:-4] in paesi):   # quelli sono di genera_segnali.py
             os.remove(os.path.join(OUT, f))
     messi, fatti = [], {}
 
