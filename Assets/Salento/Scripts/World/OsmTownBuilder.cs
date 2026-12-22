@@ -129,7 +129,8 @@ namespace Salento.World
         public float radius;
         public List<float> lobi = new List<float>();   // vedi Zona
         public float Fuori(Vector2 dalCentro) => Zona.Fuori(radius, lobi, dalCentro);
-        public float Norma(Vector2 dalCentro) => Zona.Norma(radius, lobi, dalCentro, moderno);
+        public bool lobiModerni;
+        public float Norma(Vector2 dalCentro) => Zona.Norma(radius, lobi, dalCentro, moderno, lobiModerni);
         public bool moderno;            // vedi TownData
         public List<OsmWay> ways = new List<OsmWay>();
         public List<OsmBuilding> buildings = new List<OsmBuilding>();
