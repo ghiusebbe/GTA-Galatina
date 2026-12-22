@@ -200,7 +200,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Terreno di Tuglie corretto con le quote misurate davanti alle case (`MISURATI` in `Tools/genera_rilievo.py`): prima 3 m troppo alto; ora 9 punti su 10 entro 1,4 m. La piazza ha i suoi livelli veri, coi salti netti: piazza a 78,4 m, strada alta a 84,1, salita dietro la chiesa (`"tuglie"` in `Tools/sorgenti/terrapieni.json`). Ai bordi del paese, dove arrivano le strade fra i paesi, resta qualche punto fuori di 7-8 m, com'era prima.
   - Da guardare: salire a piedi le tre scale del sagrato e la scalinata nuova, anche dal vicolo; che i passanti la usino senza incastrarsi; saltare giù dal parapetto della strada alta; i lampioni di notte; guidare sulla salita dietro la chiesa fino alla strada alta; la strada che entra in paese da est (est 475, nord -190 dal centro) è molto ripida, e lo era già.
   - Da decidere: la stessa correzione del terreno per gli altri paesi. Dove è stata misurata (Galatina, Nardò, Casarano, Maglie, Ugento, Tricase, Aradeo, Otranto, Corsano, Galatone) il terreno è da 1 a 4 m troppo alto ma con la forma quasi giusta; Tuglie era fra i peggiori.
-- [ ] **Castello Carlo V di Lecce**: c'è la pianta vera con le altezze giuste, ma sembra un palazzo con le finestre: serve un modello suo
+- [x] **Castello Carlo V di Lecce**: modello suo (`lecce_castello`), si attraversa e si sale sugli spalti; da provare in gioco
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro

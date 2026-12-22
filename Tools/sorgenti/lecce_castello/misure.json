@@ -1,0 +1,88 @@
+{
+ "nota": "Metri; x = est, y = nord, z = 0 a terra; origine nel cortile (il punto del luogo in world.json). Foto risolte insieme con un calcolo fatto apposta, non con Tools/camera_da_foto.py. c13 è la meno precisa (qualche metro).",
+ "camere": {
+  "g002": {
+   "posizione": [-103.8369, -79.8396, 20.4759],
+   "focale_su_larghezza": 1.1229,
+   "centro_spostato": [0.0, 0.0],
+   "rotazione_righe_destra_giu_avanti": [
+    [0.4433, -0.8964, 0.0012],
+    [-0.1068, -0.0541, -0.9928],
+    [0.89, 0.44, -0.1197]
+   ]
+  },
+  "g038": {
+   "posizione": [-167.4945, -415.1231, 37.4679],
+   "focale_su_larghezza": 6.4246,
+   "centro_spostato": [0.0, 0.0],
+   "rotazione_righe_destra_giu_avanti": [
+    [0.9136, -0.4065, -0.0113],
+    [-0.0321, -0.0444, -0.9985],
+    [0.4054, 0.9126, -0.0536]
+   ]
+  },
+  "v08": {
+   "posizione": [-21.3703, 1.5643, 1.5249],
+   "focale_su_larghezza": 0.387,
+   "centro_spostato": [0.0, 0.0],
+   "rotazione_righe_destra_giu_avanti": [
+    [0.6648, -0.747, 0.0055],
+    [0.0166, 0.0074, -0.9998],
+    [0.7469, 0.6647, 0.0173]
+   ]
+  },
+  "c13": {
+   "posizione": [8.9064, -0.7873, 1.801],
+   "focale_su_larghezza": 0.9116,
+   "centro_spostato": [0.0, 0.0],
+   "rotazione_righe_destra_giu_avanti": [
+    [-0.4217, 0.9067, -0.0005],
+    [-0.1428, -0.067, -0.9875],
+    [-0.8954, -0.4164, 0.1577]
+   ]
+  },
+  "i00": {
+   "posizione": [5.5145, -13.4275, 4.1247],
+   "focale_su_larghezza": 0.7399,
+   "centro_spostato": [0.0, 0.0],
+   "rotazione_righe_destra_giu_avanti": [
+    [0.6641, 0.7469, -0.0333],
+    [-0.0619, 0.0106, -0.998],
+    [-0.745, 0.6649, 0.0532]
+   ]
+  },
+  "v00": {
+   "posizione": [62.6659, -45.7915, 1.7647],
+   "focale_su_larghezza": 0.7515,
+   "centro_spostato": [0.0, 0.0],
+   "rotazione_righe_destra_giu_avanti": [
+    [0.9008, 0.4341, 0.0044],
+    [-0.0494, 0.1125, -0.9924],
+    [-0.4313, 0.8938, 0.1228]
+   ]
+  }
+ },
+ "quote": {
+  "cordone": 8.75,
+  "camminamento": 8.9,
+  "scarpa_del_muro_a_terra": 0.32,
+  "beccatelli_torre_magistra": [18.05, 19.45],
+  "cima_torre_magistra": 25.6,
+  "finestra_rinascimento": [10.15, 12.9]
+ },
+ "facciate": {
+  "sud_passo_finestre": 7.37,
+  "sud_prima_finestra_da_ovest": 5.6,
+  "loggia_assi_da_nord": [2.8, 6.92, 11.04, 15.12],
+  "portico_luce_archi": 2.62
+ },
+ "porte": {
+  "porta_reale_y": -5.35,
+  "porta_falsa_y": -11.45
+ },
+ "torre_magistra_x0_x1_y0_y1": [4.4, 18.1, 20.65, 34.7],
+ "scavo": [
+  [-19.8, -0.4],
+  [-4.2, 13.8]
+ ]
+}
