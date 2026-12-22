@@ -14,7 +14,6 @@ import os
 import random
 import sys
 
-import bmesh
 import bpy
 import numpy as np
 
@@ -23,9 +22,9 @@ import kit  # noqa: E402
 import scultura  # noqa: E402
 from kit import box, disc, lathe, prism, tube, wedge  # noqa: E402
 from scultura import nastro, posa  # noqa: E402
+from statue import catena, dipingi, elmetto, gira, ingombro, patina, testa, tronco  # noqa: E402
 
 ID = "galatina_caduti"
-RES = os.path.join(kit.HERE, "..", "Assets", "Salento", "Resources", "Salento")
 TR, FU, RO, GR, LA, NO = "cad_travertino", "cad_fusto", "cad_roccia", "cad_gradini", "cad_lastre", "cad_nomi"
 BR, BF, OM, FE, CO, GL, LE, TE, FR, FG, FO = "cad_bronzo", "cad_bronzo_fondo", "cad_solchi", "cad_ferro", "cad_cotto", "cad_globo", "cad_lettere", "cad_terriccio", "cad_fiori_rossi", "cad_fiori_gialli", "cad_palmetta"
 kit.FLAT_SHEETS += (LE, FO, "cad_lettere_chiare")
@@ -36,20 +35,6 @@ kit.COLORS.update({
 kit.TILE.update({TR: 2.4, FU: 3.2, RO: 3.2, GR: 2.4, LA: 2.4, NO: 1.6, BR: 1.2, BF: 1.2})
 S = scultura.scolpisci
 lerp = lambda a, b, t: tuple(i + (j - i) * t for i, j in zip(a, b))
-
-
-def catena(punti, r0, r1=None):
-    """rotolo che passa per una fila di punti, da r0 a r1."""
-    r1, k = r0 if r1 is None else r1, len(punti) - 1
-    return [("c", a, b, r0 + (r1 - r0) * i / k, r0 + (r1 - r0) * (i + 1) / k) for i, (a, b) in enumerate(zip(punti, punti[1:]))]
-
-
-def tronco(mat, livelli):
-    """blocco a pianta quadrata fatto di livelli (z, mezza larghezza, mezza profondità): fusto rastremato, gole, cornici."""
-    v = [kit.P(sx * a, z, sd * b) for z, a, b in livelli for sx, sd in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    n = len(livelli)
-    f = [[4 * i + k, 4 * i + (k + 1) % 4, 4 * i + 4 + (k + 1) % 4, 4 * i + 4 + k] for i in range(n - 1) for k in range(4)]
-    kit.add(mat, v, f + [[0, 1, 2, 3][::-1], [4 * n - 4, 4 * n - 3, 4 * n - 2, 4 * n - 1]])
 
 
 def fronte(z):
@@ -94,13 +79,6 @@ def masso(x0, x1, z0, z1, d0, d1, seme, forza=0.030, cima=None):
                         q.append(punto(*t))
                     f.append(q)
     kit.add(RO, v, f)
-
-
-def ingombro(x0, x1, z0, z1, d0, d1):
-    """scatola che va solo nella mesh delle collisioni, al posto di pezzi con troppi triangoli (roccia, ciotole, statue)."""
-    k, C = len(scultura._COLL["v"]), scultura._COLL
-    C["v"].extend(kit.P(x, z, d) for z in (z0, z1) for x, d in ((x0, d0), (x1, d0), (x1, d1), (x0, d1)))
-    C["f"].extend([[k + i for i in f] for f in ([0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7])])
 
 
 def base(sol):
@@ -245,93 +223,6 @@ def cippo(sol):
 
 
 # ---- bronzi --------------------------------------------------------------------------------------------------------------
-def testa(file, alto, giro, giu, piega=0.0, tris=1500):
-    """viso generico dei passanti (Microsoft Rocketbox, licenza MIT) senza capelli, alto `alto` metri dal mento alla cima, col centro nell'origine.
-    giro > 0 = guarda verso la destra di chi osserva, giu > 0 = china."""
-    prima = {k: set(getattr(bpy.data, k)) for k in ("objects", "meshes", "materials", "images", "armatures", "actions")}
-    bpy.ops.import_scene.fbx(filepath=os.path.join(RES, "Personaggi", file + ".fbx"))
-    nuovi = [o for o in bpy.data.objects if o not in prima["objects"]]
-    for o in nuovi:
-        if o.type == "ARMATURE":
-            o.data.pose_position = "REST"
-    bpy.context.view_layer.update()
-    ob = next(o for o in nuovi if o.type == "MESH" and any(m and "_head" in m.name for m in o.data.materials))
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    bm.transform(ob.matrix_world)
-    k = next(i for i, m in enumerate(ob.data.materials) if m.name.split(".")[0].endswith("_head"))
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index != k], context="FACES")
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0002)
-    isole, visti = [], set()
-    for v in bm.verts:
-        if v in visti:
-            continue
-        isola, coda = {v}, [v]
-        while coda:
-            for e in coda.pop().link_edges:
-                for w in e.verts:
-                    if w not in isola:
-                        isola.add(w)
-                        coda.append(w)
-        visti |= isola
-        isole.append(isola)
-    grande = max(isole, key=len)
-    cima, avanti = max(v.co.z for v in grande), max(v.co.y for v in grande)
-    tieni = set(grande)
-    for p in isole:                                                    # gli occhi sono isole piccole nella metà davanti
-        if len(p) < 200 and min(v.co.y for v in p) > avanti - 0.09 and min(v.co.z for v in p) > cima - 0.18:
-            tieni |= p
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v not in tieni or v.co.z < cima - 0.275], context="VERTS")
-    me = bpy.data.meshes.new("testa")
-    bm.to_mesh(me)
-    bm.free()
-    o = bpy.data.objects.new("testa", me)
-    bpy.context.scene.collection.objects.link(o)
-    r = o.modifiers.new("alleggerisci", "DECIMATE")
-    r.ratio = min(1.0, tris / max(1, sum(len(p.vertices) - 2 for p in me.polygons)))
-    bpy.context.view_layer.update()
-    m2 = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    cx, sc = sum(v.co.x for v in m2.vertices) / len(m2.vertices), alto / 0.225
-    pezzo = [(-(v.co.x - cx) * sc, (v.co.z - cima + 0.112) * sc, (v.co.y - avanti + 0.105) * sc) for v in m2.vertices], [list(p.vertices) for p in m2.polygons]
-    for k in ("objects", "meshes", "materials", "images", "armatures", "actions"):
-        for x in [x for x in getattr(bpy.data, k) if x not in prima[k]]:
-            getattr(bpy.data, k).remove(x)
-    return gira(pezzo, giro, giu, piega)
-
-
-def gira(pezzo, giro=0.0, giu=0.0, piega=0.0):
-    """ruota un pezzo (vertici x, z, d attorno all'origine): prima inclina di lato, poi china, poi volta a destra. Gradi."""
-    v, f = pezzo
-    out = []
-    g, c, p = (math.radians(a) for a in (giro, giu, piega))
-    for x, z, d in v:
-        x, z = x * math.cos(p) + z * math.sin(p), -x * math.sin(p) + z * math.cos(p)
-        z, d = z * math.cos(c) - d * math.sin(c), z * math.sin(c) + d * math.cos(c)
-        x, d = x * math.cos(g) + d * math.sin(g), -x * math.sin(g) + d * math.cos(g)
-        out.append((x, z, d))
-    return out, f
-
-
-def elmetto():
-    """elmetto Adrian: calotta ovale, falda, cresta e bordo. Origine al centro della falda, lungo in d."""
-    prof = [(0.150, 0.0), (0.147, 0.030), (0.134, 0.066), (0.108, 0.094), (0.070, 0.112), (0.022, 0.122), (0.000, 0.126), (-0.012, 0.142), (-0.024, 0.158), (-0.031, 0.160), (-0.022, 0.140), (-0.004, 0.118)]
-    v, f, n = [], [], 28
-    for z, r in prof:
-        for i in range(n):
-            a = 2 * math.pi * i / n
-            v.append((r * 0.86 * math.cos(a), z - (0.010 * abs(math.cos(a)) if r > 0.13 else 0), r * 1.10 * math.sin(a)))
-    f = [[j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i] for j in range(len(prof) - 1) for i in range(n)] + [list(range(n))]
-    c = [(math.cos(t), math.sin(t)) for t in (math.pi * (0.10 + 0.86 * k / 10) for k in range(11))]            # cresta da davanti a dietro
-    o = len(v)
-    for a, b in c:
-        for x, k in ((-0.020, 0.99), (-0.013, 1.09), (0.013, 1.09), (0.020, 0.99)):
-            v.append((x, 0.150 * k * b, 0.133 * k * a))
-    f += [[o + 4 * i + k, o + 4 * i + k + 1, o + 4 * i + k + 5, o + 4 * i + k + 4] for i in range(10) for k in range(3)] + [[o, o + 1, o + 2, o + 3], [o + 40, o + 41, o + 42, o + 43]]
-    for s in (-1, 1):                                                  # fregio davanti
-        pass
-    return v, f
-
-
 def fante():
     """il fante in piedi sul masso: gamba destra avanti piegata, mano sinistra alla cinghia, moschetto lungo la gamba."""
     q = [("u", (0.088, 3.265, 1.020), (0.205, 0.185, 0.132)), ("u", (0.090, 3.375, 1.005), (0.215, 0.075, 0.100)), ("c", (0.075, 3.445, 1.005), (-0.090, 3.395, 1.000), 0.060, 0.055), ("c", (0.105, 3.450, 1.005), (0.275, 3.412, 1.000), 0.060, 0.055), ("c", (-0.030, 3.145, 1.025), (0.180, 3.145, 1.025), 0.128, 0.128),
@@ -427,7 +318,6 @@ def fante():
 
 def patria(sol):
     """la Patria con l'elmo crestato: insegna romana nella destra alzata, scudo al braccio sinistro, veste aderente."""
-    lathe(BR, 0, 0, 0, [(0, 0)] * 2, seg=3) if False else None
     box(BR, -0.318, 0.312, 7.040, 7.120, -0.30, 0.30)
     # corpo
     q = [("u", (0.000, 8.270, 0.030), (0.243, 0.200, 0.172)), ("c", (-0.060, 8.440, 0.030), (0.065, 8.450, 0.030), 0.138, 0.138), ("c", (-0.050, 8.540, 0.030), (0.060, 8.545, 0.030), 0.136, 0.136),
@@ -599,20 +489,6 @@ def palmette():
 
 
 # ---- texture ---------------------------------------------------------------------------------------------------------------
-def dipingi(nome, n, f):
-    """texture propria: f(u, v) rende i colori; u, v = metri / kit.TILE, quindi macchie e colature cadono al posto giusto."""
-    v, u = (np.mgrid[0:n, 0:n] + 0.5) / n
-    t = np.clip(f(u, v), 0, 1)
-    if nome in bpy.data.images:
-        bpy.data.images.remove(bpy.data.images[nome])
-    im = bpy.data.images.new(nome, n, n)
-    im.pixels[:] = np.concatenate([t, np.ones((n, n, 1))], axis=2).astype(np.float32).ravel()
-    im.filepath_raw = os.path.join(kit.HERE, "textures", "galatina_cad_" + nome.split("_", 1)[1] + ".png")
-    im.file_format = "PNG"
-    im.save()
-    return im
-
-
 def texture():
     rng = np.random.default_rng(1928)
 
@@ -675,26 +551,10 @@ def texture():
             return (t * (1 - c) + t * np.array((1.50, 1.72, 1.62)) * c) * (1 + rng.uniform(-0.04, 0.04, (256, 256)))[..., None]
         return f
 
-    return {FU: dipingi(FU, 256, fusto), RO: dipingi(RO, 256, roccia), NO: dipingi(NO, 256, nomi), BR: dipingi(BR, 256, bronzo(BR)), BF: dipingi(BF, 128, lambda u, v: bronzo(BF)(u, v)[::2, ::2]),
-            TR: dipingi(TR, 256, lambda u, v: travertino(TR, 256, 1.0, 0.026)), GR: dipingi(GR, 256, lambda u, v: travertino(GR, 256, 1.8, 0.030, 0.065)),
-            LA: dipingi(LA, 128, lambda u, v: travertino(LA, 128, 1.2, 0.030, 0.07))}
-
-
-def patina(ob):
-    """bronzo senza giunte: una proiezione sola per tutta la figura, niente spigoli finti fra i triangoli piccoli."""
-    me, k = ob.data, ob.data.materials.find(BR)
-    uv, minuti = me.uv_layers[0].data, set()
-    for p in me.polygons:
-        if p.material_index != k:
-            continue
-        for li in p.loop_indices:
-            c = me.vertices[me.loops[li].vertex_index].co
-            uv[li].uv = ((c.x + 0.7 * c.y) / kit.TILE[BR], c.z / kit.TILE[BR])
-        if p.area < 0.003:
-            minuti.update(p.edge_keys)
-    for e in me.edges:
-        if e.key in minuti:
-            e.use_edge_sharp = False
+    fai = lambda nome, n, f: dipingi(nome, n, f, "galatina_cad_" + nome.split("_", 1)[1])
+    return {FU: fai(FU, 256, fusto), RO: fai(RO, 256, roccia), NO: fai(NO, 256, nomi), BR: fai(BR, 256, bronzo(BR)), BF: fai(BF, 128, lambda u, v: bronzo(BF)(u, v)[::2, ::2]),
+            TR: fai(TR, 256, lambda u, v: travertino(TR, 256, 1.0, 0.026)), GR: fai(GR, 256, lambda u, v: travertino(GR, 256, 1.8, 0.030, 0.065)),
+            LA: fai(LA, 128, lambda u, v: travertino(LA, 128, 1.2, 0.030, 0.07))}
 
 
 def volta(ob):
@@ -737,7 +597,7 @@ def main():
     if not bozza:
         print("facce mai visibili tolte:", scultura.togli_nascoste(ob))
     scultura.collisioni_fine(ID + "_collisioni")
-    patina(ob)
+    patina(ob, BR)
     volta(ob)
     scultura.vesti(ob, texture())
     ob["lod1_min"] = 0.14                                  # anche da lontano le statue tengono testa, mani e gambe

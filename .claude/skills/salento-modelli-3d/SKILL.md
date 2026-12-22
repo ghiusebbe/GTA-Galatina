@@ -28,6 +28,7 @@ Prima guarda dove stai lavorando (`command -v blender python3`; dettagli in `CLA
 |---|---|
 | Monumento, piazza, edificio, arredo | `luoghi.md` |
 | Monumento **vero**, nuovo o da rifare | `luoghi.md` e poi `monumenti-da-foto.md` |
+| Monumento ai caduti, statua su piedistallo, busto, cippo con figure | i due qui sopra, poi la skill `salento-monumenti-statue` |
 | Personaggio | `personaggi.md` |
 | Veicolo (stile deciso: serie Sketchfab di riferimento) | `veicoli-stile.md`, poi `esterni-e-veicoli.md` |
 | Sportelli e cerniere di un veicolo | `sportelli.md` |
