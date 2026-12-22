@@ -63,9 +63,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Il gioco resta fluido con tutta la base in vista.
     - [ ] La sbarra dei cancelli si spezza passandoci in auto.
     - [ ] I jet parcheggiati non toccano ricoveri, muri e altri jet.
+    - [ ] Il cannone dei jet (aggiunto il 22/12/2026): si riesce a colpire qualcosa in picchiata, il mirino sta dove arrivano i colpi e la coda del jet non lo copre, scie e scoppi si vedono da lontano, il rumore non stanca, la visuale non trema troppo.
     - [ ] La base si legge bene sulla minimappa e sulla mappa grande (`Carta.Base`), con l'icona dell'aereo sui jet liberi.
   - Numeri stimati da tarare: 2,5 s prima degli spari, 12 guardie e 9 all'assalto al massimo, 70 m di quota vietata, decollo a 216 km/h dopo circa 190 m.
-  - Idee per dopo, l'utente non ha ancora scelto: cannone o razzi sul jet, un mezzo militare da rubare, una missione che ci porti dentro.
+  - Cannone: provato nel banco fuori da Unity (cadenza uguale da 20 a 144 fotogrammi, mira, muri, mare, il jet non si colpisce da solo). Da tarare in `Weapons`: due colpi per una persona, quattro per incendiare un'auto, tre per un jet fermo; scoppio di 3,5 m, gittata 900 m, mira aiutata entro 2,5 gradi (4 col pad).
+  - Idee per dopo, l'utente non ha ancora scelto: razzi sul jet, un mezzo militare da rubare, una missione che ci porti dentro.
 - [ ] **Attività brevi e frequenti**: consegne con l'Ape, gare tra paesi, pesca, raccolta delle olive
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).

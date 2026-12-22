@@ -20,8 +20,15 @@ namespace Salento.Core
             public float recoil;
             /// <summary>Scossa della visuale a ogni colpo, da 0 (niente) a 1 (fortissima).</summary>
             public float shake;
+            /// <summary>Il colpo scoppia: raggio in metri (0 = proiettile normale).</summary>
+            public float blast;
+            /// <summary>Solo per i colpi che scoppiano: quante volte vale il danno contro auto e moto.</summary>
+            public float vehicles;
             public bool IsFirearm => range > 3f;
         }
+
+        /// <summary>Il cannone del jet (Core/Cannone): non si porta in mano, quindi non è in Order.</summary>
+        public const int Cannone = 900;
 
         public static readonly int[] Order = { 0, 336, 346, 350, 352, 357 };
 
@@ -33,6 +40,8 @@ namespace Salento.Core
             { 350, new Weapon { name = "Doppietta",        damage = 16, range = 24f,  interval = 0.95f, pellets = 5, spread = 0.065f, recoil = 3.4f, shake = 0.70f } },
             { 352, new Weapon { name = "Mitraglietta",     damage = 10, range = 48f,  interval = 0.09f, pellets = 1, spread = 0.032f, recoil = 0.45f, shake = 0.30f } },
             { 357, new Weapon { name = "Fucile da caccia", damage = 75, range = 150f, interval = 1.15f, pellets = 1, spread = 0.004f, recoil = 2.8f, shake = 0.60f } },
+            // due colpi per una persona, quattro per incendiare un'auto (1000 di vita), tre per un jet fermo
+            { Cannone, new Weapon { name = "Cannone", damage = 90, range = 900f, interval = 0.08f, pellets = 1, spread = 0.003f, shake = 0.22f, blast = 3.5f, vehicles = 3f } },
         };
 
         public static Weapon Get(int id) => s_list.TryGetValue(id, out var w) ? w : s_list[346];

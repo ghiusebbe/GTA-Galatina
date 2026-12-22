@@ -463,7 +463,7 @@ namespace Salento.Missions
                 string bar = me != null && me.IsInPlane
                     ? (Comandi.UsaPad ? $"{T(KeyCode.Mouse0)} Gas · {T(KeyCode.Mouse1)} Freno · {T(KeyCode.W)} Vira, tira a te per salire"
                                       : "[W] Gas · [S] Freno · [A][D] Vira · [↓] Sali · [↑] Scendi · [←][→] Rollio")
-                      + $" · {T(KeyCode.V)} Camera · {T(KeyCode.F)} {(me.CurrentPlane.ATerra ? "Scendi" : "Paracadute")} · {T(KeyCode.R)} Radio · {fine}"
+                      + $" · {T(KeyCode.Space)} Cannone · {T(KeyCode.V)} Camera · {T(KeyCode.F)} {(me.CurrentPlane.ATerra ? "Scendi" : "Paracadute")} · {T(KeyCode.R)} Radio · {fine}"
                     : me != null && me.IsInBoat
                     ? $"{T(KeyCode.W)} Naviga · {T(KeyCode.F)} Sbarca · {T(KeyCode.R)} Radio · {fine}"
                     : me != null && me.IsSwimming
@@ -685,15 +685,21 @@ namespace Salento.Missions
                 avviso = $"<color=#c8d890><b>[{(Comandi.UsaPad ? "Levetta sx a te" : "↓")}]</b></color> Tira su!";
             else if (!jet.ATerra && jet.Speed < 50f && jet.Altezza > 4f) avviso = "<color=#ff5a4a><b>STALLO</b></color>: dai gas e abbassa il muso";
             if (avviso != null) Shadow(new Rect(W / 2f - 260f, H * 0.66f, 520f, 30f), avviso, m_objective);
+
+            // il mirino sta dove arrivano i colpi, non al centro: la telecamera guarda il jet da sopra
+            var cam = Camera.main;
+            if (cam == null || PlayerController.UiOpen) return;
+            Vector3 m = cam.WorldToScreenPoint(jet.Cannone.Mira);
+            if (m.z > 1f) DrawCrosshair(m.x, H - m.y, jet.Cannone.Agganciato, jet.Cannone.Agganciato);
         }
 
-        static void DrawCrosshair(float cx, float cy, bool tight)
+        static void DrawCrosshair(float cx, float cy, bool tight, bool nemico = false)
         {
             EnsurePixel();
             float gap = tight ? 4f : 8f;
             float len = tight ? 9f : 11f;
             bool hit = Time.time - Weapons.LastHitTime < 0.18f;
-            Color col = hit ? (Weapons.LastHitKill ? new Color(1f, 0.22f, 0.22f) : new Color(1f, 0.85f, 0.2f)) : Color.white;
+            Color col = hit ? (Weapons.LastHitKill ? new Color(1f, 0.22f, 0.22f) : new Color(1f, 0.85f, 0.2f)) : nemico ? new Color(1f, 0.5f, 0.3f) : Color.white;
 
             void Bar(float x, float y, float w, float h)
             {

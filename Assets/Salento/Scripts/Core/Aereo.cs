@@ -15,6 +15,7 @@ namespace Salento.Core
 
         public string DisplayName => "Maccarruni M-33";
         public Ped Driver;
+        public Cannone Cannone { get; private set; }
         /// <summary>Il pilota sta seduto come sulle moto: la seduta è 49 cm sopra i piedi e 33 cm dietro (vedi veicoli.json).</summary>
         public static readonly Vector3 Seat = new Vector3(0f, 1.46f, 2.0f);
         /// <summary>Metri al secondo lungo il muso (negativa quando arretra a terra).</summary>
@@ -79,6 +80,7 @@ namespace Salento.Core
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             a.m_pos = pos;
             a.m_rot = rot;
+            a.Cannone = go.AddComponent<Cannone>();
             return a;
         }
 
@@ -338,9 +340,10 @@ namespace Salento.Core
         }
 
         /// <summary>Preso da uno scoppio vicino: se non regge salta in aria anche lui, un attimo dopo.</summary>
-        public void Innesca(float quanto)
+        public void Innesca(float quanto, Ped da)
         {
             if (IsWrecked || m_scoppiaA > 0f) return;
+            if (da != null) m_colpevole = da;
             Health -= quanto;
             if (Health > 0f) return;
             Health = 1f;

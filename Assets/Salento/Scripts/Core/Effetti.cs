@@ -21,7 +21,7 @@ namespace Salento.Core
         /// <summary>La colonna di fumo di un incendio grande si vede da lontano, finché la nebbia non la copre.</summary>
         public const float DistanzaColonna = 900f;
 
-        static ParticleSystem s_fumo, s_colonna, s_fuoco, s_esplosione, s_scintille, s_lampo, s_gocce, s_cerchi;
+        static ParticleSystem s_fumo, s_colonna, s_fuoco, s_esplosione, s_scintille, s_lampo, s_gocce, s_cerchi, s_traccianti;
         static Transform s_cam;
 
         // ------------------------------------------------------------------ effetti continui (chiamati a ogni Update)
@@ -117,7 +117,7 @@ namespace Salento.Core
         /// <summary>Esplosione di un veicolo: palla di fuoco, scintille e una vampata di fumo nero.</summary>
         public static void Esplosione(Vector3 centro)
         {
-            if (!Vicino(centro, DistanzaMax * 2f)) return;
+            if (!Vicino(centro, DistanzaColonna)) return;   // dal jet si spara da lontano
             Prepara();
             for (int i = 0; i < 10; i++)
             {
@@ -150,8 +150,8 @@ namespace Salento.Core
             }
         }
 
-        /// <summary>Lampo di bocca dell'arma: stella di fuoco di un istante e un filo di fumo.</summary>
-        public static void Lampo(Vector3 pos, Vector3 dir, float grandezza = 1f)
+        /// <summary>Lampo di bocca dell'arma: stella di fuoco di un istante e un filo di fumo. velocita = quella del mezzo che spara.</summary>
+        public static void Lampo(Vector3 pos, Vector3 dir, float grandezza = 1f, Vector3 velocita = default)
         {
             if (!Vicino(pos, 120f)) return;
             Prepara();
@@ -159,13 +159,59 @@ namespace Salento.Core
             s_lampo.Emit(new ParticleSystem.EmitParams
             {
                 position = pos + dir * 0.12f,
-                velocity = Vector3.zero,
+                velocity = velocita,
                 startSize = Random.Range(0.32f, 0.45f) * grandezza,
                 startLifetime = 0.05f,
                 startColor = Color.white,
                 rotation = Random.Range(0f, 360f),
             }, 1);
-            Fumo(pos + dir * 0.2f, dir * 0.8f + Vector3.up * 0.3f, 0.35f * grandezza, 0.7f, new Color(0.8f, 0.8f, 0.78f, 0.35f));
+            Fumo(pos + dir * 0.2f, dir * 0.8f + Vector3.up * 0.3f + velocita * 0.6f, 0.35f * grandezza, 0.7f, new Color(0.8f, 0.8f, 0.78f, 0.35f));
+        }
+
+        /// <summary>Colpo di cannone in volo: una striscia di luce che va alla velocità del colpo e si spegne dopo "durata" secondi.</summary>
+        public static void Tracciante(Vector3 pos, Vector3 velocita, float durata)
+        {
+            Prepara();
+            s_traccianti.Emit(new ParticleSystem.EmitParams
+            {
+                position = pos,
+                velocity = velocita,
+                startSize = 0.3f,
+                startLifetime = Mathf.Max(0.03f, durata),
+                startColor = new Color(1f, 0.85f, 0.6f, 1f),
+            }, 1);
+        }
+
+        /// <summary>Colpo di cannone che scoppia: una fiammata piccola e uno sbuffo di polvere, da vedere anche a mezzo chilometro.</summary>
+        public static void Scoppietto(Vector3 punto, Vector3 normale)
+        {
+            if (!Vicino(punto, DistanzaColonna)) return;
+            Prepara();
+            s_esplosione.Emit(new ParticleSystem.EmitParams
+            {
+                position = punto + normale * 0.5f,
+                velocity = normale * 2f,
+                startSize = Random.Range(3.4f, 4.6f),
+                startLifetime = Random.Range(0.35f, 0.5f),
+                startColor = Color.white,
+                rotation = Random.Range(0f, 360f),
+            }, 1);
+            float g = Random.Range(0.34f, 0.46f);
+            Fumo(punto + normale * 0.6f, normale * Random.Range(3f, 5f) + Vector3.up, Random.Range(5f, 7f), Random.Range(1.6f, 2.4f), new Color(g, g * 0.93f, g * 0.84f, 0.8f));
+            for (int i = 0; i < 4; i++)
+                Scintilla(punto, (normale + Random.insideUnitSphere * 0.9f).normalized * Random.Range(6f, 14f), Random.Range(0.25f, 0.5f), 0.14f);
+        }
+
+        /// <summary>Colpo di cannone in acqua: una colonnina bianca e il cerchio che si allarga.</summary>
+        public static void Spruzzo(Vector3 punto)
+        {
+            if (!Vicino(punto, DistanzaColonna)) return;
+            for (int i = 0; i < 3; i++)
+            {
+                Prepara();
+                Fumo(punto + Vector3.up * (0.4f + i), Vector3.up * (4f + 3f * i), 2.4f - 0.5f * i, 0.9f, new Color(0.92f, 0.96f, 1f, 0.75f));
+            }
+            CerchioAcqua(punto + Vector3.up * 0.05f, 6f, new Color(0.9f, 0.95f, 1f, 0.8f));
         }
 
         /// <summary>Colpo che finisce su qualcosa: scintille sul metallo, una sbuffata di polvere sul resto.</summary>
@@ -306,6 +352,13 @@ namespace Salento.Core
             r.lengthScale = 1.5f;
 
             s_lampo = Crea("Lampo", "lampo", true, 40, false);
+
+            s_traccianti = Crea("Traccianti", "scintilla", true, 40, false);
+            r = s_traccianti.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Stretch;
+            r.velocityScale = 0.012f;            // circa 11 m di striscia
+            r.lengthScale = 1f;
+            r.minParticleSize = 0.003f;          // due pixel anche in fondo: da dietro si vede solo la punta
 
             s_gocce = Crea("Gocce", "goccia", false, 300, false);
             main = s_gocce.main;

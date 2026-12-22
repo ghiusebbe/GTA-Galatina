@@ -75,6 +75,8 @@ namespace Salento.Core
                 jet.cabra = pad ? -Input.GetAxisRaw("Vertical") : Asse(KeyCode.DownArrow, KeyCode.UpArrow);
                 jet.vira = pad ? Input.GetAxisRaw("Horizontal") : Asse(KeyCode.D, KeyCode.A);
                 jet.rolla = pad ? 0f : Asse(KeyCode.RightArrow, KeyCode.LeftArrow);
+                if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
+                jet.Cannone.fuoco = Comandi.FuocoInVolo;
                 IsAiming = false;
                 return;
             }
@@ -450,8 +452,13 @@ namespace Salento.Core
                 m_yaw = Mathf.LerpAngle(m_yaw, behind, Time.deltaTime * followRate);
                 float targetPitch = car != null && m_carCamMode == 1 ? 10f : 13.5f;
                 // in volo la telecamera segue il muso, restando un po' sopra la coda
-                if (jet != null && !jet.ATerra) targetPitch = Mathf.Clamp(9f + Mathf.DeltaAngle(0f, target.eulerAngles.x) * 0.75f, -22f, 60f);
-                m_pitch = Mathf.Lerp(m_pitch, targetPitch, Time.deltaTime * 3.5f);
+                if (jet != null && !jet.ATerra)
+                {
+                    // in picchiata tutto quanto: così il mirino del cannone resta 9 gradi sopra il centro, mai coperto dalla coda
+                    float giu = Mathf.DeltaAngle(0f, target.eulerAngles.x);
+                    targetPitch = Mathf.Clamp(9f + (giu > 0f ? giu : giu * 0.75f), -22f, 68f);
+                }
+                m_pitch = Mathf.Lerp(m_pitch, targetPitch, Time.deltaTime * (jet != null ? 6f : 3.5f));
             }
 
             // zoom di mira solo con armi da fuoco, mai da morto

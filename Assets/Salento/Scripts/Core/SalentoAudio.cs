@@ -63,6 +63,7 @@ namespace Salento.Core
         GameObject m_lastCraft;
         float m_hornCooldown;
         float m_lastCrashAt = -10f;
+        float m_lastScoppiettoAt = -10f;
         float m_nextAmbientCheck;
         bool m_nearSea;
         AudioClip m_desiredAmbient;
@@ -152,6 +153,7 @@ namespace Salento.Core
             Register("shotgun",  () => SynthShot(0.32f, 150f, 38f, 1.00f, 9f));
             Register("smg",      () => SynthShot(0.09f, 280f, 80f, 0.65f, 26f));
             Register("rifle",    () => SynthShot(0.28f, 180f, 45f, 0.95f, 11f));
+            Register("cannone",  () => SynthShot(0.24f, 125f, 34f, 1.00f, 15f));
             Register("punch",    () => SynthThud(0.11f, 130f, 42f, 0.75f));
             Register("bat",      () => SynthThud(0.15f, 190f, 65f, 0.85f));
             Register("hit",      () => SynthTone(0.055f, 1350f, 980f, 0.35f));
@@ -407,6 +409,7 @@ namespace Salento.Core
                 350 => "shotgun",
                 352 => "smg",
                 357 => "rifle",
+                Weapons.Cannone => "cannone",
                 _ => "pistol"
             };
             float vol = weaponId == 0 || weaponId == 336 ? 0.65f : 0.90f;
@@ -460,6 +463,15 @@ namespace Salento.Core
             if (Instance == null) return;
             Instance.Play3D("shotgun", pos, 1f, 0.42f);
             Instance.Play3D("crash", pos, 0.95f, 0.7f);
+        }
+
+        /// <summary>Colpo di cannone che scoppia: da lontano non si sente, e allora non occupa una voce.</summary>
+        public static void PlayScoppietto(Vector3 pos)
+        {
+            if (Instance == null || Ped.Instance == null || Time.time - Instance.m_lastScoppiettoAt < 0.07f) return;
+            if ((pos - Ped.Instance.transform.position).sqrMagnitude > 95f * 95f) return;
+            Instance.m_lastScoppiettoAt = Time.time;
+            Instance.Play3D("shotgun", pos, 0.8f, UnityEngine.Random.Range(0.55f, 0.66f));
         }
 
         public static void PlayUi(string id = "ui_ok")

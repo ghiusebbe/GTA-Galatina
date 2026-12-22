@@ -598,6 +598,22 @@ def jet(m=None, carrello=False):
     return m
 
 
+def gondole(m):
+    """I due cannoni sotto le ali, ognuno nella sua gondola appesa a un pilone. La punta della canna è anche in Core/Cannone.cs (Bocca)."""
+    j = m["jet"]
+    corpo = [(-1.45, .02), (-1.1, .115), (-.5, .165), (.95, .165), (1.35, .125), (1.6, .06)]
+    for s in (-1, 1):
+        x, y = s * 2.35, 1.02
+        cerchi = [[(x + r * math.sin(k / 10 * math.tau), y - r * math.cos(k / 10 * math.tau), z) for k in range(11)] for z, r in corpo]
+        (u0, v0), _, (u1, v1), _ = jcas("chiaro")
+        pelle(j, cerchi, [[(u0 + (u1 - u0) * k / 10, v0 + (v1 - v0) * i / 5) for k in range(11)] for i in range(len(corpo))], lambda q, x_=x: np.array((q[0] - x_, q[1] - y, 0)))
+        tubo(j, (x, y, .72), (x, y, .86), .172, .172, "rosso", 10, False, cas=jcas)               # fascia di pericolo
+        tubo(j, (x, y, 1.45), (x, y, 2.12), .034, .030, "nero", 6, False, cas=jcas)
+        tubo(j, (x, y, 2.07), (x, y, 2.25), .050, .050, "scuro", 6, cas=jcas)                     # freno di bocca
+        scatola(j, x - .045, x + .045, y + .13, 1.335, -.62, .42, "grigio", cas=jcas)             # pilone
+        scatola(j, x - .05, x + .05, y - .19, y - .12, -.35, .10, "vuoto", cas=jcas, sotto=True)  # da qui escono i bossoli
+
+
 # ------------------------------------------------------------------ edifici
 
 def tetto(m, w, d, gronda, colmo, sporto=.5, mat="tetto"):
@@ -1057,7 +1073,9 @@ def main():
     for q in base["modelli"]:
         if q["n"].startswith("aer_hangar_"):
             (hangar_lungo(q["a"], q["b"]) if q["n"].endswith("lungo") else hangar(int(q["n"][-1]), q["a"], q["b"], q["h"])).scrivi(q["n"])
-    jet().scrivi("aer_jet")
+    armato = jet()
+    gondole(armato)
+    armato.scrivi("aer_jet")
     jet(carrello=True).scrivi("aer_jet_carrello")
     for f, n in ((ricovero, "ricovero"), (torre, "torre"), (altana, "altana"), (corpo_guardia, "corpo_guardia"), (portale, "portale"), (sbarra, "sbarra"), (braccio, "sbarra_braccio"), (faro, "faro"),
                  (radar, "radar"), (serbatoio, "serbatoio"), (manica, "manica"), (camion, "camion"), (palo_cartello, "cartello"), (jersey, "jersey"), (monumento, "monumento")):
