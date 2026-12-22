@@ -48,11 +48,13 @@ Shader "Salento/Terreno"
         struct Input { float2 uv_MainTex; float3 worldPos; float3 worldNormal; };
 
         // La stessa texture due volte, la seconda girata e spostata (stessa grandezza: da vicino resta nitida),
-        // mescolate a chiazze: dall'alto non si vede più la griglia delle piastrelle che si ripetono.
+        // mescolate a chiazze: dall'alto non si vede più la griglia delle piastrelle che si ripetono. Da lontano la grana si
+        // spegne (mip più piccole) e restano solo le chiazze.
+        static float s_lontano = 0;
         fixed3 sparsa(sampler2D t, float2 uv, float k)
         {
             float2 uv2 = float2(uv.x * 0.80 - uv.y * 0.60, uv.x * 0.60 + uv.y * 0.80) + float2(0.37, 0.61);
-            return lerp(tex2D(t, uv).rgb, tex2D(t, uv2).rgb, k);
+            return lerp(tex2Dbias(t, float4(uv, 0, s_lontano)).rgb, tex2Dbias(t, float4(uv2, 0, s_lontano)).rgb, k);
         }
 
         // ---- campi: gli stessi conti di Campi.cs (Ognuno). Se cambi una formula, cambiala in tutti e due.
@@ -141,6 +143,8 @@ Shader "Salento/Terreno"
         void surf (Input IN, inout SurfaceOutput o)
         {
             float2 w = IN.worldPos.xz;
+            float occhio = distance(IN.worldPos, _WorldSpaceCameraPos);
+            s_lontano = 2.5 * saturate((occhio - 60) / 300);
             float largo = tex2D(_Rumore, w * 0.000078).r;                 // macchie da ~100 m
             float chiazze = tex2D(_Rumore, w * 0.00031).b;               // chiazze da ~25 m
             float2 ampio = tex2D(_Rumore, w * 0.00013).rg - 0.5;         // ~60 m: sposta i bordi di molto
@@ -172,27 +176,32 @@ Shader "Salento/Terreno"
             float misto = smoothstep(0.3, 0.7, chiazze + fine * 0.3);
             fixed3 c = sparsa(_MainTex, lerp(IN.uv_MainTex, w * 0.05, _Scarpata), misto);
             fixed3 campo = sparsa(_Campo, uv, misto);
-            c = lerp(c, campo, f.r * 0.8);
-            c *= lerp(0.8, 1.14, f.g);
+            // I campi sono rettangoli: perché da lontano non sembri una scacchiera, fra un campo e l'altro cambia poco il tono e
+            // sopra passano chiazze che dei confini non sanno niente (terra più bruna, erba secca fra gli ulivi).
+            float nuvola = chiazze * 0.55 + (medio.y + 0.5) * 0.3 + (ampio.x + 0.5) * 0.15 + fine * 0.25;    // 0-1, da 3 a 60 m, sfrangiata
+            c = lerp(c, campo, saturate(f.r * 0.45 + smoothstep(0.35, 0.65, largo + ampio.y * 0.5) * 0.45));
+            c *= lerp(0.92, 1.06, f.g);
             // Campagna: non solo terra nuda. Dove la mappa dice coltura (nessun altro suolo): un seminativo su tre è
             // verde (grano in erba, foraggio), lungo i confini dei campi corre una striscia d'erba e, su quelli lunghi,
             // in mezzo il muretto a secco a pezzi. Da vicino il muretto è vero (MurettiCampi) e qui restano due pietre a terra. Fra certe contrade c'è una stradella di terra battuta fra due muretti.
             float coltura = 1 - saturate(max(max(m.r, m.g), max(m.b, m.a)) * 2);
             // non c'è una texture d'erba: il verde prende la grana da quella del campo
-            fixed3 erbaTex = fixed3(0.36, 0.43, 0.19) * (0.45 + dot(campo, fixed3(0.4, 0.4, 0.4)) * 1.5) * (0.85 + chiazze * 0.3);
+            fixed3 erbaTex = lerp(fixed3(0.42, 0.40, 0.21), fixed3(0.31, 0.37, 0.18), nuvola) * (0.45 + dot(campo, fixed3(0.4, 0.4, 0.4)) * 1.3) * (0.85 + chiazze * 0.3);
             float verde = smoothstep(0.6, 0.68, f.g) * f.r * coltura;
-            c = lerp(c, erbaTex, verde * 0.9);
+            fixed3 incolto = sparsa(_Incolto, uv, misto);
+            c = lerp(c, incolto, smoothstep(0.5, 0.72, nuvola) * coltura * (0.75 - 0.5 * f.r));
+            c = lerp(c, erbaTex, verde * lerp(0.35, 0.9, smoothstep(0.22, 0.5, nuvola)));
             float lato = lerp(f.w, abs(f.w - 3.4), stradella);                      // confine della contrada, o orlo della stradella
             float oltre = lerp(1, step(3.4, f.w), stradella);
             float confine = min(lato, lerp(1000, f.z, oltre));
-            float erba = (1 - smoothstep(1.2, 4.5 + chiazze * 4, confine + fine * 2 + medio.x * 2)) * coltura;
+            float erba = (1 - smoothstep(1.2, 2.5 + nuvola * 8, confine + fine * 2 + medio.x * 2)) * coltura;
             // proprio sul confine l'erba copre del tutto: sotto cambia il campo e si vedrebbe una riga netta
             c = lerp(c, erbaTex * fixed3(0.98, 0.86, 0.74), erba * lerp(0.7, 1, saturate(1.8 - min(confine, f.w))));
-            float muretto = (1 - smoothstep(0.45, 0.7, muro + fine * 0.3)) * coltura * (1 - _Scarpata) * lerp(0.3, 1, smoothstep(40, 130, distance(IN.worldPos, _WorldSpaceCameraPos)));
+            float muretto = (1 - smoothstep(0.45, 0.7, muro + fine * 0.3)) * coltura * (1 - _Scarpata) * lerp(0.3, 1, smoothstep(40, 130, occhio));
             c = lerp(c, sparsa(_Roccia, uv * 3, misto) * (1.05 + grana * 0.5), muretto);
             float battuta = (1 - smoothstep(1.5, 2.1, f.w + fine)) * smoothstep(0.15, 0.55, f.w + grana * 0.3) * stradella * coltura;
             c = lerp(c, fixed3(0.70, 0.63, 0.52) * (0.45 + dot(campo, fixed3(0.4, 0.4, 0.4))), battuta);   // due carreggiate di polvere chiara, erba in mezzo
-            c = lerp(c, sparsa(_Incolto, uv, misto), m.r);
+            c = lerp(c, incolto, m.r);
             c = lerp(c, sparsa(_Bosco, uv, misto), m.g);
             // a pelo d'acqua e sui pendii ripidi la terra rossa non c'è: scoglio (la sabbia della mappa resta sabbia)
             float riva = saturate((1.3 - IN.worldPos.y + fine * 0.8) / 0.9);
@@ -210,12 +219,13 @@ Shader "Salento/Terreno"
             c = lerp(c, lerp(sparsa(_Incolto, uv * 1.7, misto), erbaTex * fixed3(0.88, 0.78, 0.8), smoothstep(0.45, 0.8, chiazze + fine * 0.5) * 0.7), su);
             c *= lerp(0.74, 1.16, largo) * lerp(0.86, 1.1, chiazze) * (1 + grana * 0.12);
             // finto rilievo: le facce del terreno sono piane (25 m), qui il rumore fa da gobbe e solchi di qualche
-            // metro, chiari verso il sole e scuri dall'altra parte. Solo colore: collisioni e strade non cambiano.
+            // metro, chiari verso il sole e scuri dall'altra parte, qua forti e là quasi niente (uguali dappertutto erano una pelle
+            // di leopardo). Solo colore: collisioni e strade non cambiano.
             float2 ruv = w * 0.0026;
             float gx = tex2D(_Rumore, ruv + float2(0.0078, 0)).r - 0.5 - fine;
             float gz = tex2D(_Rumore, ruv + float2(0, 0.0078)).r - 0.5 - fine;
             float3 sole = normalize(_WorldSpaceLightPos0.xyz);
-            c *= 1 - clamp((gx * sole.x + gz * sole.z) * 1.8, -0.28, 0.28) * (1 - riva) * (1 - 0.6 * paese);
+            c *= 1 - ((gx * sole.x + gz * sole.z) * 0.34 * smoothstep(0.2, 0.8, medio.x + 0.5) + medio.y * 0.12) * (1 - riva);
             o.Albedo = c * _Color.rgb;
             o.Alpha = 1;
 

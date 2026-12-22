@@ -285,28 +285,38 @@ def elabora(nome, anteprima=None):
         disegna(p, f, classe, lato, verdi).save(anteprima)
 
 
-def togli_isole(classe, costruito, minimo=60):
-    """Fazzoletti di paese in mezzo al verde (senza case, strade o piazze, sotto i 700 m²) diventano incolto: se no il gioco ci stende chianche."""
-    n = len(classe)
-    visto = classe % SPIAZZO != 0
-    for r0, c0 in zip(*np.nonzero(~visto)):
-        if visto[r0, c0]:
+def pezzi(m):
+    """I pezzi staccati di una maschera: per ognuno le righe, le colonne e se tocca il bordo della griglia."""
+    n, da_fare = len(m), m.copy()
+    for r0, c0 in zip(*np.nonzero(m)):
+        if not da_fare[r0, c0]:
             continue
-        visto[r0, c0] = True
-        pezzo, coda, tieni = [], [(r0, c0)], False
+        da_fare[r0, c0] = False
+        pezzo, coda, bordo = [], [(r0, c0)], False
         while coda:
             r, c = coda.pop()
             pezzo.append((r, c))
-            tieni |= bool(costruito[r, c])
             for u, v in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
                 if not (0 <= u < n and 0 <= v < n):
-                    tieni = True
-                elif not visto[u, v]:
-                    visto[u, v] = True
+                    bordo = True
+                elif da_fare[u, v]:
+                    da_fare[u, v] = False
                     coda.append((u, v))
-        if not tieni and len(pezzo) < minimo:
-            for r, c in pezzo:
-                classe[r, c] = INCOLTO
+        yield *np.array(pezzo).T, bordo
+
+
+def togli_isole(classe, costruito):
+    """Fazzoletti di paese in mezzo al verde (senza case, strade o piazze, sotto i 700 m²) diventano incolto: se no il gioco ci
+    stende chianche. E le briciole di verde o di spiazzo sotto i 200 m² (di solito ombre di palazzi) prendono quello che c'è attorno."""
+    for r, c, bordo in pezzi(classe % SPIAZZO == 0):
+        if not bordo and len(r) < 60 and not costruito[r, c].any():
+            classe[r, c] = INCOLTO
+    for spiazzo in (False, True):
+        for r, c, bordo in pezzi(classe == SPIAZZO if spiazzo else classe % SPIAZZO != 0):
+            if not bordo and len(r) < 16:
+                attorno = np.concatenate([classe[r + a, c + b] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))])
+                attorno = attorno[(attorno != SPIAZZO) if spiazzo else (attorno % SPIAZZO == 0)]
+                classe[r, c] = np.bincount(attorno).argmax()
 
 
 def lungo(q, passo=3.0):
