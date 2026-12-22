@@ -123,9 +123,12 @@ def cabina(off):
     # montante fra i due vetri e maniglie degli sportelli
     for s in (1, -1):
         x = SG.mezza(1.1, Y_MONTANTE) * s
-        for f in kit.scatola(bm, *sorted((x - 0.012 * s, x + 0.004 * s)), Y_MONTANTE - 0.012, Y_MONTANTE + 0.012,
-                             Z_VETRI[0], Z_VETRI[1]):
+        facce = kit.scatola(bm, *sorted((x - 0.012 * s, x + 0.004 * s)), Y_MONTANTE - 0.012, Y_MONTANTE + 0.012,
+                            Z_VETRI[0], Z_VETRI[1])
+        for f in facce:
             f.material_index = 1
+        for v in {v for f in facce for v in f.verts}:     # segue l'inclinazione del vetro, se no sparisce a metà
+            v.co.x += (SG.mezza(v.co.z, Y_MONTANTE) - SG.mezza(1.1, Y_MONTANTE)) * s
     for s in (1, -1):
         x = SG.mezza(0.85, -0.31) * s
         for f in kit.scatola(bm, *sorted((x, x + 0.018 * s)), -0.35, -0.27, 0.835, 0.855, smusso=0.004):
