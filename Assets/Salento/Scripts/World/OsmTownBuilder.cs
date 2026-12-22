@@ -2023,7 +2023,7 @@ namespace Salento.World
         /// marciapiede, ogni tanto staccate come le villette di periferia). Una casa si salta se tocca una via, un'altra casa,
         /// una piazza, un parco o un parcheggio, il mare o un luogo con il suo modello, o se dietro c'è già una casa vera
         /// (il lotto è suo: niente case nel giardino); se non ci sta si prova 2 m più avanti.
-        /// Lungo le vie più di metà sono villette: arretrate, col giardino davanti (la siepe la mette Siepi).
+        /// Lungo le vie quasi metà sono villette (dove il giardino ci sta): arretrate, col giardino davanti (la siepe la mette Siepi).
         /// </summary>
         /// A passi (misurato a Lecce il 13/12/2026: tutto in una volta fermava il gioco per 1,1 secondi); riempie case_.
         static System.Collections.IEnumerator CaseNelVuoto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
