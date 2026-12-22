@@ -400,14 +400,18 @@ namespace Salento.World
                 if (salto >= 1.5f && !segueIlTerreno && !isChurch && !isIndustrial)
                 {
                     // l'altezza vera è dal punto più basso dell'isolato al tetto: sulla salita, in media, metà dislivello in meno
-                    float media = b.gronda > 0 ? h : b.height > 0 ? Mathf.Max(h - salto * 0.5f, Mathf.Min(h, 7f)) : h;
+                    float media = b.gronda <= 0 && b.height > 0 ? Mathf.Max(h - salto * 0.5f, Mathf.Min(h, 7f)) : h;
+                    // misurata: il tetto vero sta a una quota sola, e a valle non supera l'altezza dalla strada
+                    float minima = Mathf.Min(h, 3f), cima = piuBasso + salto + (b.sopra > 0 ? b.sopra : Mathf.Max(h - salto * 0.5f, minima));
                     foreach (var (casa, comuni) in Gradoni(pts, b.comuni))
                     {
                         Vector3 cc = Vector3.zero;
                         foreach (var p in casa) cc += p;
-                        float hc = media + (R() - 0.5f) * 0.9f;   // i tetti di una fila non sono mai pari
-                        MeshBatcher.Ancora(Rilievo.QuotaCasa(casa));
-                        Basamento(buildings.Get(mats.Tufo), casa);
+                        float qc = Rilievo.QuotaCasa(casa), giu = qc;
+                        foreach (var p in casa) giu = Mathf.Min(giu, Rilievo.Quota(p.x, p.z));
+                        float hc = b.gronda > 0 ? Mathf.Clamp(cima - qc, minima, Mathf.Max(minima, h - (qc - giu) * 0.5f)) : media;
+                        hc = Mathf.Max(hc + (R() - 0.5f) * 0.9f, minima);   // i tetti di una fila non sono mai pari
+                        MeshBatcher.Ancora(qc);
                         BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc / casa.Count, hc, distNorm < 0.60f, stili, rng, ZonaDi(town.id), porte, comuni);
                         MeshBatcher.FineAncora();
                     }
@@ -416,13 +420,13 @@ namespace Salento.World
                 if (!segueIlTerreno)
                 {
                     // l'altezza vera (DBT) parte dal punto più basso del terreno; il palazzo è posato su quello più alto:
-                    // la differenza la fa il basamento, non altri piani. Mai sotto i due piani (o l'altezza vera, se è
+                    // la differenza la fa la facciata a valle (BuildSalentoBuilding). Mai sotto i due piani (o l'altezza vera, se è
                     // più bassa): il rilievo del gioco è più ripido di quello vero e schiacciava a un piano solo
                     // i centri storici sulle mura (Gallipoli, Castro)
                     if (b.gronda > 0) { if (b.sopra > 0) h = b.sopra; }   // misurata: niente da indovinare
                     else if (b.height > 0) h = Mathf.Max(h - salto, Mathf.Min(h, 7f));
                     MeshBatcher.Ancora(Rilievo.QuotaCasa(pts));   // il palazzo resta rigido: piani e tetto orizzontali
-                    Basamento(buildings.Get(mats.Tufo), pts);
+                    if (isChurch || isIndustrial) Basamento(buildings.Get(isChurch ? mats.PietraDi(pts[0]) : mats.Lastrico), pts);
                 }
                 if (isChurch || isIndustrial)
                 {
@@ -468,7 +472,6 @@ namespace Salento.World
                 Vector3 cc = (casa[0] + casa[1] + casa[2] + casa[3]) * 0.25f;
                 float hc = (rng.NextDouble() < 0.35 ? 2 : 1) * 3.5f + R() * 0.4f;
                 MeshBatcher.Ancora(Rilievo.QuotaCasa(casa));
-                Basamento(buildings.Get(mats.Tufo), casa);
                 BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc, hc, false, stili, rng, ZonaDi(town.id), porte);
                 MeshBatcher.FineAncora();
                 yield return null;
@@ -746,7 +749,11 @@ namespace Salento.World
             var mbFlower = props.Get(mats.Tenda);
             var lib = Lib(mats);
 
+            // Quanto sta sotto il piano della casa la strada in quel punto. La casa è posata alla quota più alta della sua
+            // pianta (MeshBatcher.Ancora): a valle ogni tratto di facciata scende fino alla sua strada, con la porta lì.
             float quotaCasa = Rilievo.QuotaCasa(footprint);
+            bool ancorata = MeshBatcher.Ancorato;
+            float Vuoto(Vector3 p) => ancorata ? Mathf.Max(0f, quotaCasa - Rilievo.Quota(p.x, p.z)) : 0f;
             var terrazzi = new List<List<Vector2>>();   // già posati: agli angoli due lati si contendono lo stesso tetto
             for (int i = 0; i < footprint.Count; i++)
             {
@@ -763,10 +770,13 @@ namespace Salento.World
                 bool comune = comuni != null && comuni[i];
                 int baysTot = len >= 2.8f && !comune ? Mathf.Max(1, Mathf.RoundToInt(len / 3.8f)) : 0;
                 int fatte = 0;
+                // via in salita: case più strette, così ogni porta sta alla quota della sua strada (al massimo 70 cm di zoccolo)
+                float ripido = baysTot > 0 ? Mathf.Abs(Vuoto(a) - Vuoto(b)) / baysTot : 0f;
+                int gMax = ripido > 0.14f ? Mathf.Max(1, Mathf.FloorToInt(0.7f / ripido)) : 9;
                 do
                 {
-                    int g = baysTot == 0 ? 0 : Mathf.Min(baysTot - fatte, 2 + rng.Next(3));
-                    if (baysTot - fatte - g == 1) g++;   // niente campata singola avanzata in fondo
+                    int g = baysTot == 0 ? 0 : Mathf.Min(Mathf.Min(baysTot - fatte, gMax), 2 + rng.Next(3));
+                    if (baysTot - fatte - g == 1 && g < gMax) g++;   // niente campata singola avanzata in fondo
                     Vector3 ca = baysTot == 0 ? a : a + edge * ((float)fatte / baysTot);
                     Vector3 cb = baysTot == 0 ? b : a + edge * ((float)(fatte + g) / baysTot);
                     fatte += g;
@@ -778,27 +788,54 @@ namespace Salento.World
                     // Lo stesso uOff per tutti i piani: finestre e balconi restano in asse con portoni e vetrine
                     float uOff = (rng.Next(2) == 0) ? 0f : 0.5f;
                     float casa = Casa(ca), uCasa = casa + uOff;
-                    // lato a valle: il palazzo è posato sul punto più alto e qui sotto c'è il basamento. Un portone o una
-                    // serranda resterebbero per aria: al piano terra vanno le finestre di un piano normale
-                    bool aValle = g > 0 && MeshBatcher.Ancorato && quotaCasa - Rilievo.Quota((ca + cb) * 0.5f) > 1.2f;
-                    if (aValle)
-                        buildings.Get(corrente.Upper).QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb,
-                            uCasa, uCasa + g * 0.5f, 0.25f, 0.5f);
-                    else if (g > 0)
+                    var pt = g > 0 && corrente.GroundVecchio != null && rng.NextDouble() < (historic ? 0.45 : 0.15)
+                        ? corrente.GroundVecchio : corrente.Ground;
+                    var elsPt = pt == corrente.GroundVecchio ? corrente.PtVecchio : corrente.Pt;
+                    // Il piede di questo tratto (y0T) sta alla quota della strada davanti alla sua porta più alta (se porte
+                    // non ne ha, circa a metà); dove la strada scende ancora, lo zoccolo continua fino a terra.
+                    // Il piano terra va da lì al primo piano: se è troppo alto per una porta sola si divide in più piani.
+                    float va = Vuoto(ca), vb = Vuoto(cb), vm = Vuoto((ca + cb) * 0.5f);
+                    float alto = Mathf.Min(va, Mathf.Min(vb, vm)), basso = Mathf.Max(va, Mathf.Max(vb, vm));
+                    bool inPiano = basso < 0.12f;
+                    float soglia = float.MaxValue;
+                    if (!inPiano && g > 0 && elsPt != null)
+                        foreach (var e in elsPt)
+                            for (float U = Mathf.Floor(uOff) + e.u; e.v < 0.05f && U < uOff + g * 0.5f; U += 1f)
+                                if (U > uOff)
+                                {
+                                    Vector3 pd = ca + (cb - ca) * ((U - uOff) / (g * 0.5f));
+                                    soglia = Mathf.Min(soglia, Mathf.Min(Vuoto(pd), Vuoto(pd + kitOut * 0.3f)));
+                                }
+                    float y0T = inPiano ? 0f : 0.03f - (soglia < float.MaxValue ? Mathf.Clamp(soglia, alto, alto + 1.2f) : alto + Mathf.Min(0.6f, (basso - alto) * 0.5f));
+                    float altoT = groundH - y0T;
+                    int sotto = y0T < -0.5f && altoT >= 6f ? Mathf.Max(1, Mathf.RoundToInt(altoT / 3.5f) - 1) : 0;   // piani in più
+                    float sottoH = sotto > 0 ? altoT / (sotto + 1.1f) : 0f, primoH = altoT - sotto * sottoH;
+                    Vector3 piede = Vector3.up * y0T;
+                    if (g > 0)
                     {
-                        var pt = corrente.GroundVecchio != null && rng.NextDouble() < (historic ? 0.45 : 0.15)
-                            ? corrente.GroundVecchio : corrente.Ground;
                         // la texture copre il piano terra fino a 4.5 m (si stira poco: è disegnata per 3.8 m);
                         // nei piani unici più alti sopra resta intonaco liscio
-                        float yTex = Mathf.Min(groundH, 4.5f);
-                        buildings.Get(pt).QuadUV(ca, ca + Vector3.up * yTex, cb + Vector3.up * yTex, cb,
-                            uCasa, uCasa + g * 0.5f, 0f, 1f);
-                        if (yTex < groundH - 0.05f)
-                            cPlain.QuadUV(ca + Vector3.up * yTex, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb + Vector3.up * yTex,
-                                casa, casa + clen * 0.25f, yTex * 0.25f, groundH * 0.25f);
+                        float yTex = Mathf.Min(primoH, 4.5f);
+                        Vector3 cimaT = piede + Vector3.up * yTex, cimaP = piede + Vector3.up * primoH;
+                        buildings.Get(pt).QuadUV(ca + piede, ca + cimaT, cb + cimaT, cb + piede, uCasa, uCasa + g * 0.5f, 0f, 1f);
+                        if (!inPiano)   // lo zoccolo (l'ultima riga del disegno) giù fino alla strada
+                            buildings.Get(pt).QuadUV(ca, ca + piede, cb + piede, cb, uCasa, uCasa + g * 0.5f, 0f, 0.03f);
+                        if (yTex < primoH - 0.05f)
+                            cPlain.QuadUV(ca + cimaT, ca + cimaP, cb + cimaP, cb + cimaT,
+                                casa, casa + clen * 0.25f, yTex * 0.25f, primoH * 0.25f);
+                        // a valle: i piani fra quello della strada e quello della casa, con finestre normali
+                        for (int f = 0; f < sotto; f++)
+                        {
+                            Vector3 s0 = cimaP + Vector3.up * (f * sottoH), s1 = s0 + Vector3.up * sottoH;
+                            int fascia = 1 + (f + (int)casa / 8) % 2;
+                            float v0 = fascia * 0.25f + 20 + f;
+                            buildings.Get(corrente.Upper).QuadUV(ca + s0, ca + s1, cb + s1, cb + s0, uCasa, uCasa + g * 0.5f, v0, v0 + 0.25f);
+                            if (corrente.Su != null && fascia < corrente.Su.Length)
+                                PosaKit(lib, corrente.Su[fascia], ca, cb, kitOut, kitYaw, uOff, g * 0.5f, s0.y, sottoH);
+                            if (historic) mbStone.AddBox((ca + cb) * 0.5f + s0 + Vector3.down * 0.18f + kitOut * 0.035f, new Vector3(clen, 0.18f, 0.07f), kitYaw);
+                        }
                         // pezzi 3D del kit sopra portoni, finestre e serrande disegnati
-                        var elsPt = pt == corrente.GroundVecchio ? corrente.PtVecchio : corrente.Pt;
-                        PosaKit(lib, elsPt, ca, cb, kitOut, kitYaw, uOff, g * 0.5f, 0f, yTex);
+                        PosaKit(lib, elsPt, ca, cb, kitOut, kitYaw, uOff, g * 0.5f, y0T, yTex);
                         if (elsPt != null)
                             foreach (var e in elsPt)
                             {
@@ -808,6 +845,13 @@ namespace Salento.World
                                     {
                                         Vector3 pd = ca + (cb - ca) * ((U - uOff) / (g * 0.5f));
                                         porte.Add(new Vector2(pd.x, pd.z));
+                                        // la strada qui è più bassa della soglia: gradini di pietra da 17 cm al massimo (se
+                                        // è molto più bassa lì c'è un salto, non una strada)
+                                        float sale = y0T + Vuoto(pd + kitOut * 0.3f);
+                                        int gradini = inPiano || sale < 0.08f || sale > 0.9f ? 0 : Mathf.CeilToInt(sale / 0.17f);
+                                        for (int q = 0; q < gradini; q++)
+                                            mbStone.AddBox(pd + kitOut * (0.14f * (q + 1)) + Vector3.up * (y0T - sale - 0.1f),
+                                                new Vector3(1.5f + 0.12f * q, sale * (gradini - q) / gradini + 0.1f, 0.28f * (q + 1)), kitYaw);
                                     }
                             }
                         // tenda di bottega sopra qualche serranda disegnata: telo inclinato dal muro, guance e mantovana
@@ -824,7 +868,7 @@ namespace Salento.World
                                 for (float U = Mathf.Floor(uOff) + e.u; U < uOff + g * 0.5f; U += 1f)
                                 {
                                     if (U <= uOff) continue;
-                                    Vector3 c = ca + (cb - ca) * ((U - uOff) / (g * 0.5f));
+                                    Vector3 c = ca + piede + (cb - ca) * ((U - uOff) / (g * 0.5f));
                                     if (world.IsInsidePoiClearance(new Vector2(c.x + kitOut.x, c.z + kitOut.z), 1.5f)) continue;
                                     Vector3 w0 = c + Vector3.up * (altoS + 0.3f), w1 = c + Vector3.up * (altoS - 0.05f) + kitOut * 1.1f;
                                     Vector3 sx = dirF * mezza;
@@ -840,7 +884,7 @@ namespace Salento.World
                             }
                         }
                         // gradino di pietra consumato davanti ai portoni di qualche casa vecchia, oltre la soglia
-                        if (historic && elsPt != null && rng.NextDouble() < 0.3 && lib.Has("gradini_1"))
+                        if (historic && elsPt != null && rng.NextDouble() < 0.3 && lib.Has("gradini_1") && inPiano)
                             foreach (var e in elsPt)
                             {
                                 if (!e.k.StartsWith("kit_portale") && !e.k.StartsWith("kit_portone")) continue;
@@ -859,13 +903,18 @@ namespace Salento.World
                             if (U <= uOff) U += 1f;
                             if (s_edicole.Count > 0 && U < uOff + g * 0.5f)
                             {
-                                Vector3 pe = ca + (cb - ca) * ((U - uOff) / (g * 0.5f)) + Vector3.up * (120f / 256f * yTex) + kitOut * 0.005f;
+                                Vector3 pe = ca + piede + (cb - ca) * ((U - uOff) / (g * 0.5f)) + Vector3.up * (120f / 256f * yTex) + kitOut * 0.005f;
                                 lib.AddInstanced(s_edicole[rng.Next(s_edicole.Count)], pe, kitYaw, Vector3.one, KitDistance, false);
                             }
                         }
                     }
                     else
+                    {
                         cPlain.QuadUV(ca, ca + Vector3.up * groundH, cb + Vector3.up * groundH, cb, casa, casa + clen * 0.25f, 0f, groundH * 0.25f);
+                        // il piede segue il terreno: l'intonaco scende con lui, senza stirarsi
+                        int k = cPlain.uvs.Count;
+                        cPlain.uvs[k - 4] = new Vector2(casa, -va * 0.25f); cPlain.uvs[k - 1] = new Vector2(casa + clen * 0.25f, -vb * 0.25f);
+                    }
 
                     // piani superiori: fascia 0 piano nobile, 1-2 piani normali alternati, 3 ultimo piano (finestre basse)
                     if (upperH > 0.2f)
@@ -967,6 +1016,7 @@ namespace Salento.World
                     for (int s = -1; s <= 1; s += 2)
                     {
                         Vector3 potPos = mid + dir * (s * 1.65f) + outward * 0.38f;
+                        potPos.y = -Vuoto(potPos);
                         if (world.IsInsidePoiClearance(new Vector2(potPos.x, potPos.z), 1f)) continue;
                         if (lib.Has("vaso_pianta")) { lib.Add("vaso_pianta", props, props, potPos, (float)rng.NextDouble() * 360f, 0.9f); continue; }
                         mbPot.AddCylinder(potPos, 0.20f, 0.42f, 7, 0.26f);
@@ -979,6 +1029,7 @@ namespace Salento.World
                 if (historic && !comune && height >= 4.4f && len >= 6f && rng.NextDouble() < 0.2 && lib.Has("lanterna_muro"))
                 {
                     Vector3 lp = a + dir * 0.9f + Vector3.up * 2.5f;
+                    lp.y -= Vuoto(lp);
                     if (!world.IsInsidePoiClearance(new Vector2(lp.x, lp.z), 1f))
                         lib.Add("lanterna_muro", props, props, lp, yaw, 1f);
                 }
@@ -1470,9 +1521,10 @@ namespace Salento.World
             return fatte;
         }
 
-        /// <summary>Muro di sostegno sotto un palazzo in pendenza. Il palazzo è posato alla quota più alta della pianta
+        /// <summary>Muro di sostegno sotto una chiesa o un capannone in pendenza (le case scendono con la facciata, vedi
+        /// BuildSalentoBuilding). Il palazzo è posato alla quota più alta della pianta
         /// (MeshBatcher.Ancora): a valle il piede del muro scende fino a terra e la facciata si stira. Qui un basamento
-        /// in tufo, sporgente di 35 cm, copre quel tratto dal piano del palazzo fino al terreno.
+        /// della stessa pietra, sporgente di 35 cm, copre quel tratto dal piano del palazzo fino al terreno.
         /// Va chiamato dentro l'ancora: il bordo alto resta rigido, quello basso segue il terreno.</summary>
         static void Basamento(MeshBuilder mb, List<Vector3> pianta)
         {
