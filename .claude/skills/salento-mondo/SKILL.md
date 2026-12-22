@@ -49,7 +49,8 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 - **Dimensione di un paese**: `radius` più, se serve, `"lobi": [x, y, raggio, ...]` in `world.json` (altri cerchi, in metri dal
   centro). Usali quando il cerchio taglia un'isola o un molo e attorno c'è solo mare (Gallipoli vecchia, molo di Castro). Nei
   programmi la distanza dal bordo si chiede a `Tools/zona.py` (`fuori`, `norma`, `mezzo`), in C# a `Zona` e a
-  `OsmTownData.Fuori`: mai un confronto diretto con `radius`. Un lobo conta come centro storico.
+  `OsmTownData.Fuori`: mai un confronto diretto con `radius`. Un lobo conta come centro storico, tranne con
+  `"lobiModerni": true` (il quartiere della stazione di Tuglie e Salice).
 - **Paesi vicini in una zona sola** (Santa Maria al Bagno e Santa Caterina): `"frazioni"` in `world.json`, ognuna con id, nome, punto e
   raggio; nome a schermo, cartelli d'ingresso e nomi sulla mappa vengono dalla frazione. `"moderno": true` = niente centro storico
   (marine del Novecento). `"esce"` in una strada dice da quali vie uscire da un paese (`"pezzo di nome|altro pezzo"`), se da sola sbaglia.
@@ -78,6 +79,11 @@ quale capo del binario si parte); incroci veri con le strade: `incroci_ferrovia.
 linea e scrive in `strade.json` passaggi a livello (`incroci`) e tratti rialzati (`rialzi`); le strade che passano sopra
 hanno `ponti`. Deve stampare zero righe "ATTENZIONE" (curve sotto i 120 m, binari che si tagliano). Le stazioni sono luoghi
 con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
+**Un paese nuovo sulla ferrovia**: binario in `binari` (quello vero di OSM; `"inventato": true` se passa troppo lontano), tratte, luogo
+`<paese>_stazione`, il paese in fondo a `towns` della ferrovia in `world.json`, poi `ferrovia.py <paese>` e `genera_minimappa.py --solo-strade`:
+traccia solo le tratte che mancano, le altre non si muovono, e una tratta tolta da `ferrovia.json` sparisce coi suoi cavalcavia. I capi del
+binario devono uscire dal cerchio verso fuori, non correre lungo il bordo. Una stradina che finisce sul binario nuovo va tolta da
+`strade.json` prima di lanciarlo (si ritraccia da sola, e con `"esce"` si sceglie un'altra via).
 Binari di servizio: quelli importati da OSM, tranne dove `ferrovia.json` ha uno scalo in `scali` (Lecce: binari, banchine rialzate,
 arredi, sottopassaggi da togliere). `python3 Tools/ferrovia.py [paese ...]` li mette nei paesi e aggiunge un `paraurti` in fondo a
 ogni binario morto. I binari di servizio stanno a terra: devono finire prima delle salite verso i ponti (lo controlla il validatore).

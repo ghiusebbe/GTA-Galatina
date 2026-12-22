@@ -510,14 +510,14 @@ namespace Salento.Missions
             mete.Sort((a, b) => string.Compare(a.town, b.town, StringComparison.CurrentCulture));
             for (int i = 0; i < mete.Count; i++)
             {
-                if (i % 2 == 0) GUILayout.BeginHorizontal();
+                if (i % 3 == 0) GUILayout.BeginHorizontal();      // tre per riga: con 19 stazioni, a due non ci stanno
                 float km = Km(qui, mete[i]);
                 if (GUILayout.Button($"<b>{mete[i].town}</b>\n€ {Prezzo(km)} · {Minuti(km)} min", m_button, GUILayout.Height(46), GUILayout.MinWidth(200)))
                 {
                     if (save.TrySpend(Prezzo(km))) { StartCoroutine(Viaggia(qui, mete[i])); ClosePanel(); GUIUtility.ExitGUI(); }
                     SetStatus("Non hai abbastanza soldi per il biglietto!");
                 }
-                if (i % 2 == 1 || i == mete.Count - 1) GUILayout.EndHorizontal();
+                if (i % 3 == 2 || i == mete.Count - 1) GUILayout.EndHorizontal();
             }
         }
 

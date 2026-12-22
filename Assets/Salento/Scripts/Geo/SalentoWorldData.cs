@@ -28,14 +28,15 @@ namespace Salento.Geo
             return f;
         }
 
-        /// <summary>0 al centro, 1 al bordo del cerchio; sotto 0,45-0,52 è centro storico, e un lobo lo è tutto. "moderno": niente centro storico.</summary>
-        public static float Norma(float raggio, List<float> lobi, Vector2 p, bool moderno = false)
+        /// <summary>0 al centro, 1 al bordo del cerchio; sotto 0,45-0,52 è centro storico, e un lobo lo è tutto, tranne con "lobiModerni" (il quartiere
+        /// della stazione: lì il bordo del cerchio non conta). "moderno": niente centro storico.</summary>
+        public static float Norma(float raggio, List<float> lobi, Vector2 p, bool moderno = false, bool lobiModerni = false)
         {
             float n = p.magnitude / raggio;
             for (int i = 0; lobi != null && i + 2 < lobi.Count; i += 3)
             {
                 float d = (p - new Vector2(lobi[i], lobi[i + 1])).magnitude;
-                if (d < lobi[i + 2]) n = Mathf.Min(n, 0.5f * d / lobi[i + 2]);
+                if (d < lobi[i + 2]) n = Mathf.Min(n, lobiModerni ? 0.75f + 0.25f * d / lobi[i + 2] : 0.5f * d / lobi[i + 2]);
             }
             return moderno ? Mathf.Max(0.6f, n) : n;
         }
@@ -60,6 +61,8 @@ namespace Salento.Geo
         public float radius = 200f;
         /// <summary>Altri cerchi (x, y, raggio in metri dal centro) dove il paese vero esce dal primo: Gallipoli vecchia.</summary>
         public List<float> lobi = new List<float>();
+        /// <summary>true = i lobi sono quartieri moderni, non centro storico (stazioni di Tuglie e Salice).</summary>
+        public bool lobiModerni;
         /// <summary>0..1: quanto è fitto il centro storico.</summary>
         public float density = 0.7f;
         /// <summary>true se la città si affaccia sul mare (genera un porticciolo).</summary>
