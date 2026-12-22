@@ -12,7 +12,7 @@ namespace Salento.Core
     /// </summary>
     public sealed class AutoLontana
     {
-        /// <summary>Oltre questi metri si vede la versione leggera (a 480 righe un'auto lì è lunga una quarantina di punti).</summary>
+        /// <summary>Oltre questi metri si vede la versione leggera (a 720 righe un'auto lì è lunga una sessantina di punti).</summary>
         public const float Distanza = 40f;
 
         sealed class Forma

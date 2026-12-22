@@ -3,17 +3,20 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// Stile PS2 sulla camera: il mondo si disegna direttamente a 480 righe (su Full HD sono circa 5 volte meno pixel
-    /// da colorare), poi colori leggermente ridotti, un dithering appena visibile e l'ingrandimento morbido sullo schermo.
+    /// Stile PS2 leggero sulla camera: il mondo si disegna a 720 righe con i bordi lisciati (su Full HD sono meno della metà
+    /// dei pixel da colorare), poi colori appena ridotti e l'ingrandimento morbido sullo schermo.
+    /// Era a 480 righe senza lisciatura: l'utente l'ha voluto più leggero (22/12/2026).
     /// L'HUD (OnGUI) resta nitido perché arriva dopo.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class PsxLook : MonoBehaviour
     {
-        [Tooltip("Righe dell'immagine: la PS2 usava 448-480")]
-        public int height = 480;
-        [Tooltip("Livelli per canale: 63 = framebuffer a 16 bit con dithering leggero")]
-        public float levels = 63f;
+        [Tooltip("Righe dell'immagine: più basso = effetto PS2 più forte (la PS2 vera usava 448-480)")]
+        public int height = 720;
+        [Tooltip("Lisciatura dei bordi (1, 2, 4 o 8 campioni): senza, fili della luce e ringhiere si spezzano")]
+        public int bordi = 4;
+        [Tooltip("Livelli per canale: 63 = framebuffer a 16 bit della PS2, 127 = si nota appena")]
+        public float levels = 127f;
 
         Material m_mat;
         Camera m_cam;
@@ -26,7 +29,8 @@ namespace Salento.Core
         {
             int h = Mathf.Min(height, Screen.height);
             int w = Mathf.RoundToInt(h * (float)Screen.width / Screen.height);
-            m_low = RenderTexture.GetTemporary(w, h, 24, m_cam.allowHDR ? RenderTextureFormat.DefaultHDR : RenderTextureFormat.Default);
+            m_low = RenderTexture.GetTemporary(w, h, 24, m_cam.allowHDR ? RenderTextureFormat.DefaultHDR : RenderTextureFormat.Default,
+                RenderTextureReadWrite.Default, bordi);
             m_low.filterMode = FilterMode.Bilinear;
             m_cam.targetTexture = m_low;
         }

@@ -16,7 +16,7 @@ Tools/posa_stemmi.py: così non conta come Unity gira gli FBX.
 Uso (da rilanciare quando si rifà un veicolo; senza numeri li fa tutti, saltando quelli già aggiornati):
   blender -b --python Tools/veicoli_lontani.py -- [numeri...]
   blender -b --python Tools/veicoli_lontani.py -- anteprima <immagine.png> <metri> <numeri...>
-L'anteprima mette l'auto intera (dietro) e quella lontana (davanti) viste a <metri> con le 480 righe del gioco, ingrandite.
+L'anteprima mette l'auto intera (dietro) e quella lontana (davanti) viste a <metri> con le 720 righe del gioco, ingrandite.
 """
 import collections
 import glob
@@ -509,8 +509,8 @@ def anteprima(png, metri, numeri):
     sc.render.engine = "BLENDER_EEVEE_NEXT"
     sc.eevee.taa_render_samples = 8
     sc.view_settings.view_transform = "Standard"
-    sc.render.resolution_x, sc.render.resolution_y = 854, 480
-    larg = min(1.0, (n * passo * 1.15 + 5) / (2 * metri * math.tan(math.radians(30)) * 854 / 480))
+    sc.render.resolution_x, sc.render.resolution_y = 1280, 720
+    larg = min(1.0, (n * passo * 1.15 + 5) / (2 * metri * math.tan(math.radians(30)) * 1280 / 720))
     alt = min(1.0, 7.5 / (2 * metri * math.tan(math.radians(30))))
     sc.render.use_border = sc.render.use_crop_to_border = True
     sc.render.border_min_x, sc.render.border_max_x = 0.5 - larg / 2, 0.5 + larg / 2
