@@ -75,8 +75,8 @@ namespace Salento.World
             }
 
             // solo in paese (in campagna non c'è nessuno a passeggio)
-            var town = world.GetNearestTown(focus, out float dist);
-            if (town == null || dist > town.radius + 30f) return;
+            var town = world.GetNearestTown(focus, out _);
+            if (town == null || world.FuoriPaese(town, focus) > 30f) return;
             RefreshLocal(net, focus);
             if (m_peds.Count >= maxPeds || LocalSidewalks.Count == 0) return;
 

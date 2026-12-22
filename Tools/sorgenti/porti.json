@@ -1,0 +1,190 @@
+{
+  "_note": "Fonti e stime: porti_LEGGIMI.md. Quello che OpenStreetMap non dice dei porti, letto sulla foto aerea 2023 (SIT Puglia). Metri dal centro del paese (x est, y nord). porto = zone dove la riva riparata è banchina e quella verso il mare aperto è di massi; riva = tipo deciso a mano; pontili = da aggiungere; pontiliVia = primo punto di quelli di OSM che non ci sono più; pescherecci = tratti dove stanno affiancati alla banchina; file = barche alla boa in fila; allaFonda = x, y, raggio, quante; guidabili = tipo, x, y, verso della prua; fanali = x, y, colore; taglia = lunghezza media delle barche ai pontili; banchinePiene = quanti posti occupati lungo le banchine. Legge Tools/porti.py.",
+  "gallipoli": {
+    "porto": [
+      [[-590, 130], [-590, 300], [-380, 400], [60, 640], [200, 680], [245, 300], [245, 45], [-160, 40], [-420, 60], [-470, 120]],
+      [[-250, 30], [0, 30], [0, -130], [60, -135], [66, -165], [10, -236], [-116, -236], [-116, -215], [-150, -215], [-195, -262], [-250, -252]]
+    ],
+    "riva": [
+      {
+        "tipo": "scoglio",
+        "zona": [[-82, 70], [-43, 84], [-43, 125], [-82, 125]]
+      },
+      {
+        "tipo": "banchina",
+        "zona": [[20, 104], [170, 104], [170, 126], [20, 126]]
+      },
+      {
+        "tipo": "banchina",
+        "zona": [[-160, 42], [-40, 42], [-40, 62], [-160, 62]]
+      }
+    ],
+    "pontili": [
+      {
+        "linea": [[-206, -146], [-181, -151], [-161, -126]],
+        "largo": 3.4
+      },
+      {
+        "linea": [[-201, -263], [-187, -206]],
+        "largo": 3.4
+      }
+    ],
+    "pescherecci": [
+      [[-28.6, -60], [-28.2, -120]],
+      [[-391, 266], [-330, 128]]
+    ],
+    "taglia": [6.5, 9.5],
+    "banchinePiene": 0.35,
+    "guidabili": [["gozzo", -26.4, -134, 270], ["motoscafo", -26.8, -126.5, 270]],
+    "fanali": [[-187.5, -208, "red"], [-111, -232, "green"], [232, 627, "green"]]
+  },
+  "otranto": {
+    "porto": [
+      [[255, -65], [255, -20], [330, -25], [230, 440], [230, 510], [300, 510], [560, 190], [560, 120], [430, -20], [395, -62]]
+    ],
+    "pontiliVia": [[267, -48], [214, 74], [230, 36], [261, -34], [248, -4]],
+    "pontili": [
+      {
+        "linea": [[267, -42], [252.7, 24]]
+      },
+      {
+        "linea": [[296, -42], [282.7, 26]]
+      },
+      {
+        "linea": [[322, -42], [307.8, 24]]
+      },
+      {
+        "linea": [[342, -41], [341, -14]],
+        "largo": 3.0
+      },
+      {
+        "linea": [[615.5, 201], [617.5, 232]]
+      }
+    ],
+    "file": [
+      {
+        "da": [277, 163],
+        "a": [333, 104],
+        "media": 6.5
+      },
+      {
+        "da": [300, 104],
+        "a": [322, 90],
+        "media": 6
+      },
+      {
+        "da": [295, 180],
+        "a": [352, 148],
+        "media": 7
+      }
+    ],
+    "taglia": [6.5, 9.5],
+    "banchinePiene": 0.3,
+    "riva": [
+      {
+        "tipo": "banchina",
+        "zona": [[255, -62], [396, -62], [396, -30], [255, -30]]
+      },
+      {
+        "tipo": "massi",
+        "zona": [[322, 372], [322, 330], [490, 285], [490, 330], [400, 372]]
+      }
+    ],
+    "guidabili": [["gozzo", 613.4, 221, 4], ["motoscafo", 620.1, 222, 4]]
+  },
+  "leuca": {
+    "porto": [
+      [[-420, 100], [180, 100], [260, -20], [235, -85], [60, -245], [-245, -362], [-300, -330], [-300, -180], [-400, -110]]
+    ],
+    "pescherecci": [
+      [[-41, -203.6], [-130, -245.6]]
+    ],
+    "taglia": [6.5, 9],
+    "banchinePiene": 0.25,
+    "guidabili": [["gozzo", -89.4, 56.4, 233], ["motoscafo", -84.2, 46.9, 233]],
+    "fanali": [[-297, -194, "red"], [-283, -285, "green"]]
+  },
+  "castro": {
+    "porto": [
+      [[92, -225], [325, -225], [325, -240], [345, -300], [350, -370], [95, -370]]
+    ],
+    "pontili": [
+      {
+        "linea": [[247, -262], [247, -283]],
+        "largo": 4
+      },
+      {
+        "linea": [[247, -292], [247, -312]],
+        "largo": 4
+      }
+    ],
+    "file": [
+      {
+        "da": [304, -258],
+        "a": [330, -258],
+        "media": 5.6
+      },
+      {
+        "da": [304, -271],
+        "a": [330, -271],
+        "media": 5.6
+      }
+    ],
+    "banchinePiene": 0.85,
+    "guidabili": [["gozzo", 182, -268.2, 180], ["motoscafo", 189.5, -268.6, 180]],
+    "fanali": [[297.5, -277, "green"]]
+  },
+  "portocesareo": {
+    "riva": [
+      {
+        "tipo": "banchina",
+        "zona": [[-395, -520], [-395, -395], [-330, -395], [-330, -455], [-380, -520]]
+      }
+    ],
+    "pontili": [
+      {
+        "linea": [[27, -398], [28, -426]]
+      },
+      {
+        "linea": [[139, -440], [145, -482]]
+      },
+      {
+        "linea": [[-306, -342], [-307, -373]]
+      }
+    ],
+    "allaFonda": [[-250, -425, 50, 11], [-90, -435, 55, 9], [70, -460, 40, 6]],
+    "guidabili": [["gozzo", -303.2, -365, 182]]
+  },
+  "torresangiovanni": {
+    "porto": [
+      [[100, 35], [240, 25], [250, -60], [330, -250], [330, -300], [270, -300], [160, -190], [95, -150], [95, -60]]
+    ],
+    "pontili": [
+      {
+        "linea": [[125, -50], [185, -98]],
+        "largo": 4
+      },
+      {
+        "linea": [[225, 5], [240, -50]],
+        "largo": 4
+      }
+    ],
+    "taglia": [5.5, 7],
+    "banchinePiene": 0.5,
+    "riva": [
+      {
+        "tipo": "banchina",
+        "zona": [[212, 8], [236, 8], [250, -58], [230, -58]]
+      }
+    ],
+    "fanali": [[298, -288, "red"]]
+  },
+  "sancataldo": {
+    "riva": [
+      {
+        "tipo": "banchina",
+        "zona": [[40, -270], [110, -270], [110, -185], [40, -185]]
+      }
+    ]
+  }
+}

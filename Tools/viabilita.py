@@ -23,6 +23,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import semafori as sem  # noqa: E402
+import zona  # noqa: E402
 from semafori import QUI, RES, aggancia, carica, contromano, incroci_vicini, lungo, prio, rete  # noqa: E402
 
 LIMITI, ALTEZZE = (20, 30, 40, 60, 70, 80, 90), (23, 28, 30, 35, 40)
@@ -132,7 +133,6 @@ def segnaletica(d, att, nodi, svolte_osm):
     di = {id(w): a for w, a in zip(ways, att)}
     g, contro = rete(ways), contromano(ways)
     C = Cartelli()
-    R = d["radius"]
     semaf = [(s["x"], s["y"]) for s in d.get("semafori", [])] + [tuple(s["bracci"][i:i + 2]) for s in d.get("semafori", []) for i in range(0, len(s["bracci"]), 6)]
     al_semaforo = lambda p, r=18: any(math.dist(p, s) < r for s in semaf)
     A = lambda w: di[id(w)]
@@ -155,7 +155,7 @@ def segnaletica(d, att, nodi, svolte_osm):
     # --- strisce pedonali
     strisce = []
     for tipo, p, tag in nodi:
-        if tipo != "crossing" or math.hypot(*p) > R or tag.get("crossing") in ("unmarked", "no", "informal") or tag.get("crossing:markings") == "no":
+        if tipo != "crossing" or zona.fuori(d, *p) > 0 or tag.get("crossing") in ("unmarked", "no", "informal") or tag.get("crossing:markings") == "no":
             continue
         h = aggancia(p, g, 3.0)
         if h and all(math.dist(h[3], q[0]) > 2.5 for q in strisce):
@@ -266,7 +266,7 @@ def segnaletica(d, att, nodi, svolte_osm):
 
     # --- fermate, dossi
     for tipo, p, tag in nodi:
-        if math.hypot(*p) > R or tipo not in ("bus_stop", "bump"):
+        if zona.fuori(d, *p) > 0 or tipo not in ("bus_stop", "bump"):
             continue
         h = aggancia(p, g, 15.0 if tipo == "bus_stop" else 3.0)
         if not h:
@@ -286,7 +286,7 @@ def segnaletica(d, att, nodi, svolte_osm):
     # --- inizio centro abitato, dove le strade principali entrano nel paese
     porte = []
     for v, arrivi in g.items():
-        if len(arrivi) == 1 and prio(arrivi[0][1]["kind"]) >= 2 and math.hypot(*v) > R - 6 and all(math.dist(v, q) > 25 for q in porte):
+        if len(arrivi) == 1 and prio(arrivi[0][1]["kind"]) >= 2 and zona.fuori(d, *v) > -6 and all(math.dist(v, q) > 25 for q in porte):
             n, w = arrivi[0]
             p, u, _ = lungo(v, n, g, 8.0)
             if (v, n) not in contro:
@@ -347,7 +347,7 @@ def mappa(paese, cartella):
     from PIL import Image, ImageDraw, ImageFont
     d, _, _ = carica(paese)
     N = 2400
-    z = N / 2 / d["radius"]
+    z = N / 2 / zona.mezzo(d)
     im = Image.new("RGB", (N, N), (238, 234, 226))
     dr = ImageDraw.Draw(im)
     px = lambda x, y: (N / 2 + x * z, N / 2 - y * z)

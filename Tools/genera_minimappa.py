@@ -15,6 +15,7 @@ parchi ed edifici dei paesi importati da OpenStreetMap, nomi dei mari. I nomi de
 Uso:  python3 Tools/genera_minimappa.py      (rilanciarlo dopo aver cambiato world.json o i paesi, e dopo
                                               genera_rilievo.py: la mappa mostra le quote di rilievo.bytes)
       python3 Tools/genera_minimappa.py --anteprima <cartella> [paese ...]
+      python3 Tools/genera_minimappa.py --paesi <paese> [paese ...]     (solo quei riquadri, senza toccare strade.json)
                                              (solo immagini di prova in <cartella>: non tocca i file del gioco)
 Richiede numpy e pillow (pip install numpy pillow).
 """
@@ -29,6 +30,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 from costa_osm import semplifica  # noqa: E402
 
@@ -80,7 +82,7 @@ def carica_rilievo():
     if raw[:4] != b"RLV1":
         raise SystemExit("rilievo.bytes non valido: rilanciare Tools/genera_rilievo.py")
     nx, nz, x0, z0, cella = struct.unpack("<iifff", raw[4:24])
-    q = np.maximum(np.frombuffer(raw, "<i2", offset=24).reshape(nz, nx).astype(np.float32) / 100.0, 0)[::-1]
+    q = np.maximum(np.frombuffer(raw, "<i2", count=nx * nz, offset=24).reshape(nz, nx).astype(np.float32) / 100.0, 0)[::-1]
     gr, gc = np.gradient(q, cella)                       # gr: verso sud (righe), gc: verso est
     nxv, nyv = -gc * ESAGERA, gr * ESAGERA               # normale del terreno (est, nord, su = 1)
     lx, ly, lz = -0.5, 0.5, 0.7071                       # luce da nord-ovest, alta 45°
@@ -154,7 +156,7 @@ def main():
         d = osm.get(tid)
         if not d or not d.get("maskRuns"):
             return None
-        R, cell, n = d["radius"], d["maskCell"], d["maskSize"]
+        R, cell, n = zona.mezzo(d), d["maskCell"], d["maskSize"]
         col, row = int((x + R) / cell), int((y + R) / cell)
         if not (0 <= col < n and 0 <= row < n):
             return None
@@ -179,7 +181,7 @@ def main():
     def is_land(x, z):
         for tid, d in osm.items():
             cx, cz = tc[tid]
-            if math.hypot(x - cx, z - cz) < d["radius"]:
+            if zona.fuori(d, x - cx, z - cz) < 0:
                 v = town_land(tid, x - cx, z - cz)
                 if v is not None:
                     return v
@@ -918,7 +920,10 @@ def main():
         ferrovia()
     roads_out = [{**{k: v for k, v in s_.items() if k not in ("line", "tratta")}, "points": [round(c, 2) for p in s_["line"] for c in p]} for s_ in strade_]
     anteprima = sys.argv[sys.argv.index("--anteprima") + 1:] if "--anteprima" in sys.argv else None
-    if anteprima is None:
+    solo = sys.argv[sys.argv.index("--paesi") + 1:] if "--paesi" in sys.argv else None
+    if solo is not None:                 # si ridisegnano solo quei riquadri, con le strade che il gioco ha già
+        roads_out = json.load(open(os.path.join(RES, "strade.json"), encoding="utf-8"))["roads"]
+    elif anteprima is None:
         json.dump({"note": "Generato da Tools/genera_minimappa.py: curve delle strade extraurbane in coordinate di gioco.",
                    "roads": roads_out}, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
 
@@ -949,22 +954,23 @@ def main():
         abitato = np.zeros((N, N), np.float32)
         for tid, data in osm.items():
             cx, cz = tc[tid]
-            R = data["radius"]
+            R = zona.mezzo(data)
             (xa, ya), (xb, yb) = px(cx - R, cz + R), px(cx + R, cz - R)
             if xb < 0 or yb < 0 or xa > N or ya > N:
                 continue
             c0, c1, r0, r1 = max(0, int(xa)), min(N, int(xb) + 1), max(0, int(ya)), min(N, int(yb) + 1)
             xx = (np.arange(c0, c1) + 0.5) / k + min_x - cx
             zz = min_z + size - (np.arange(r0, r1) + 0.5) / k - cz
-            dist = np.hypot(xx[None, :], zz[:, None])
+            R = data["radius"]
+            dist = zona.fuori(data, xx[None, :], zz[:, None]) + R
             abitato[r0:r1, c0:c1] = np.maximum(abitato[r0:r1, c0:c1], 1 - gradino(0.72 * R, R, dist))
             if data.get("maskRuns"):
-                cell, n = data["maskCell"], data["maskSize"]
+                cell, n, R = data["maskCell"], data["maskSize"], zona.mezzo(data)
                 town_land(tid, 0, 0)  # prepara le righe
                 for row, runs in enumerate(data["_rows"]):
                     for col in range(n):
                         x, z = cx - R + (col + 0.5) * cell, cz - R + (row + 0.5) * cell
-                        if math.hypot(x - cx, z - cz) >= R:
+                        if zona.fuori(data, x - cx, z - cz) >= 0:
                             continue
                         land = any(a <= col < b for a, b in runs)
                         if not land and point_in_poly(coast, x, z):
@@ -1024,7 +1030,7 @@ def main():
         # --- 4. paesi: piazze, parchi, vie, binari, edifici
         for tid, data in osm.items():
             cx, cz = tc[tid]
-            R = data["radius"]
+            R = zona.mezzo(data)
             (xa, ya), (xb, yb) = px(cx - R, cz + R), px(cx + R, cz - R)
             if xb < 0 or yb < 0 or xa > N or ya > N:
                 continue
@@ -1139,10 +1145,22 @@ def main():
         intera.crop((int(px0 - 900), int(py0 - 700), int(px0 + 900), int(py0 + 700))).save(
             os.path.join(anteprima[0], "mappa_zoom_galatina.png"))
         for tid in anteprima[1:]:
-            R = osm[tid]["radius"] + 60
+            R = zona.mezzo(osm[tid]) + 60
             disegna(tc[tid][0] - R, tc[tid][1] - R, 2 * R, min(2048, int(2 * R / 0.75)), False).save(
                 os.path.join(anteprima[0], f"paese_{tid}.png"))
         print("anteprime in", anteprima[0])
+        return
+
+    if solo is not None:
+        disegna(min_x, min_z, size, 1536, True)         # serve solo per l'acqua bassa
+        indice = json.load(open(os.path.join(OUT, "minimappa.json"), encoding="utf-8"))
+        for tid in solo:
+            R = zona.mezzo(osm[tid]) + 60
+            disegna(tc[tid][0] - R, tc[tid][1] - R, 2 * R, min(2048, int(2 * R / 0.75)), False).save(os.path.join(OUT, f"paese_{tid}.png"), optimize=True)
+            voce = next(v for v in indice["paesi"] if v["id"] == tid)
+            voce.update(minX=round(tc[tid][0] - R, 2), minZ=round(tc[tid][1] - R, 2), size=round(2 * R, 2))
+        json.dump(indice, open(os.path.join(OUT, "minimappa.json"), "w", encoding="utf-8"), indent=1)
+        print("riquadri rifatti:", ", ".join(solo))
         return
 
     N = TILES * TILE_PX
@@ -1156,7 +1174,7 @@ def main():
     paesi = []
     for tid, data in osm.items():
         cx, cz = tc[tid]
-        R = data["radius"] + 60
+        R = zona.mezzo(data) + 60
         n = min(2048, int(2 * R / 0.75))
         disegna(cx - R, cz - R, 2 * R, n, False).save(os.path.join(OUT, f"paese_{tid}.png"), optimize=True)
         paesi.append({"id": tid, "minX": round(cx - R, 2), "minZ": round(cz - R, 2), "size": round(2 * R, 2)})

@@ -14,6 +14,40 @@ namespace Salento.Geo
         public double lon;
     }
 
+    /// <summary>
+    /// Quanto è grande un paese: un cerchio attorno al centro, più eventuali "lobi" (x, y, raggio) dove il paese vero ne
+    /// esce e attorno c'è solo mare. Un lobo è tutto centro storico. Stessi conti di Tools/zona.py.
+    /// </summary>
+    public static class Zona
+    {
+        /// <summary>Metri fuori dal paese (negativo = dentro) di un punto misurato dal centro.</summary>
+        public static float Fuori(float raggio, List<float> lobi, Vector2 p)
+        {
+            float f = p.magnitude - raggio;
+            for (int i = 0; lobi != null && i + 2 < lobi.Count; i += 3) f = Mathf.Min(f, (p - new Vector2(lobi[i], lobi[i + 1])).magnitude - lobi[i + 2]);
+            return f;
+        }
+
+        /// <summary>0 al centro, 1 al bordo del cerchio; sotto 0,45-0,52 è centro storico, e un lobo lo è tutto.</summary>
+        public static float Norma(float raggio, List<float> lobi, Vector2 p)
+        {
+            float n = p.magnitude / raggio;
+            for (int i = 0; lobi != null && i + 2 < lobi.Count; i += 3)
+            {
+                float d = (p - new Vector2(lobi[i], lobi[i + 1])).magnitude;
+                if (d < lobi[i + 2]) n = Mathf.Min(n, 0.5f * d / lobi[i + 2]);
+            }
+            return n;
+        }
+
+        /// <summary>Quanto è lontano dal centro il punto più lontano del paese.</summary>
+        public static float Massimo(float raggio, List<float> lobi)
+        {
+            for (int i = 0; lobi != null && i + 2 < lobi.Count; i += 3) raggio = Mathf.Max(raggio, new Vector2(lobi[i], lobi[i + 1]).magnitude + lobi[i + 2]);
+            return raggio;
+        }
+    }
+
     [Serializable]
     public class TownData
     {
@@ -24,6 +58,8 @@ namespace Salento.Geo
         public double lon;
         /// <summary>Raggio dell'abitato in metri (scala reale, non scalata).</summary>
         public float radius = 200f;
+        /// <summary>Altri cerchi (x, y, raggio in metri dal centro) dove il paese vero esce dal primo: Gallipoli vecchia.</summary>
+        public List<float> lobi = new List<float>();
         /// <summary>0..1: quanto è fitto il centro storico.</summary>
         public float density = 0.7f;
         /// <summary>true se la città si affaccia sul mare (genera un porticciolo).</summary>

@@ -22,6 +22,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zona  # noqa: E402
 from altezze_dbt import CACHE, RES, QUI, area, centro, dentro, interroga  # noqa: E402
 
 CARRABILI = {"primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "service",
@@ -175,7 +176,7 @@ def larghezze(data, local, strada, pedonale):
     return misurate
 
 
-def aree_dbt(data, local, pedonale, verde, radius):
+def aree_dbt(data, local, pedonale, verde):
     """Piazze pedonali (strato 50, zona 09) e verde (strato 19) che OSM non ha già."""
     esistenti = [[(a["points"][i], a["points"][i + 1]) for i in range(0, len(a["points"]), 2)] for a in data["areas"]
                  if a.get("fonte") != "dbt"]
@@ -191,7 +192,7 @@ def aree_dbt(data, local, pedonale, verde, radius):
                 pts = [local(*p[:2]) for p in r]
                 if len(pts) < 4 or area(pts) >= 0 or abs(area(pts)) < 15:   # solo anelli esterni (orari), non minuscoli
                     continue
-                if any(math.hypot(x, y) > radius for x, y in pts):
+                if any(zona.fuori(data, x, y) > 0 for x, y in pts):
                     continue
                 c = centro(pts)
                 if any(dentro(c, e) for e in esistenti):
@@ -224,7 +225,7 @@ def togli_verde_su_strade(data):
     return prima - len(data["areas"])
 
 
-def da_osm(osm_path, local, radius, muri_dbt):
+def da_osm(osm_path, local, data, muri_dbt):
     root = ET.parse(osm_path).getroot()
     nodi = {}
     for n in root.iter("node"):
@@ -232,7 +233,7 @@ def da_osm(osm_path, local, radius, muri_dbt):
     oggetti, muri = [], []
 
     def ogg(kind, p):
-        if math.hypot(*p) <= radius:
+        if zona.fuori(data, *p) <= 0:
             oggetti.append({"kind": kind, "x": round(p[0], 1), "y": round(p[1], 1)})
 
     PUNTI = {("natural", "tree"): "albero", ("highway", "street_lamp"): "lampione", ("amenity", "bench"): "panchina",
@@ -290,7 +291,7 @@ def da_osm(osm_path, local, radius, muri_dbt):
     # solo dentro il raggio del paese
     tenuti = []
     for m in muri:
-        if any(math.hypot(x, y) <= radius for x, y in m["points"]):
+        if any(zona.fuori(data, x, y) <= 0 for x, y in m["points"]):
             m["points"] = [round(v, 1) for q in m["points"] for v in q]
             tenuti.append(m)
     return oggetti, tenuti
@@ -303,7 +304,7 @@ def elabora(town_id, cos0):
         print(f"  {town_id}: manca {osm_path}, saltato")
         return
     data = json.load(open(path, encoding="utf-8"))
-    lat0, lon0, radius = data["centerLat"], data["centerLon"], data["radius"]
+    lat0, lon0, radius = data["centerLat"], data["centerLon"], zona.mezzo(data)
 
     def local(lon, lat):
         return (lon - lon0) * 111320 * cos0, (lat - lat0) * 110574
@@ -314,8 +315,8 @@ def elabora(town_id, cos0):
     sostegno = strato(town_id, 15, "OBJECTID", lat0, lon0, radius)
 
     misurate = larghezze(data, local, strada, pedonale)
-    nuove = aree_dbt(data, local, pedonale, verde, radius) - togli_verde_su_strade(data)
-    data["oggetti"], data["muri"] = da_osm(osm_path, local, radius, sostegno)
+    nuove = aree_dbt(data, local, pedonale, verde) - togli_verde_su_strade(data)
+    data["oggetti"], data["muri"] = da_osm(osm_path, local, data, sostegno)
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     conta = {}
     for o in data["oggetti"]:

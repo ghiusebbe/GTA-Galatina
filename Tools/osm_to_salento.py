@@ -33,6 +33,9 @@ import sys
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import zona  # noqa: E402
+
 RES = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento")
 
 ROAD_WIDTH = {
@@ -85,31 +88,29 @@ def land_mask(coast, radius):
         side[row] = cross > 0
         dist2[row] = dist[np.arange(n), k]
 
-    # Il test del "lato" è affidabile solo vicino alla costa: lì si fissa terra/mare,
-    # poi si allarga a macchia d'olio senza attraversare la linea di costa.
-    near = dist2 < (2.5 * MASK_CELL) ** 2
-    barrier = dist2 < (0.6 * MASK_CELL) ** 2
-    label = np.full((n, n), -1, dtype=np.int8)
-    label[near] = side[near].astype(np.int8)
-    free = ~barrier
-    for _ in range(4 * n):
-        unl = (label < 0)
-        if not unl.any():
+    # Il test del "lato" sbaglia sugli spigoli della costa e lontano da essa. Quindi: la linea di costa fa da muro, ogni
+    # zona chiusa dal muro è tutta terra o tutta mare, e lo decide la maggioranza delle sue celle vicine alla riva.
+    # (Prima ogni cella copiava la vicina, e una sola sbagliata lasciava una striscia di mare lunga tutto il paese.)
+    barrier = dist2 < (0.71 * MASK_CELL) ** 2
+    near = (dist2 < (2.5 * MASK_CELL) ** 2) & ~barrier
+    zona = np.where(barrier, 0, np.arange(1, n * n + 1).reshape(n, n))
+    while True:
+        prima = zona.copy()
+        for z in (zona, zona[:, ::-1], zona.T, zona.T[:, ::-1]):      # il numero più alto corre lungo righe e colonne
+            for c in range(1, n):
+                z[:, c] = np.where(z[:, c] > 0, np.where(z[:, c - 1] > 0, np.maximum(z[:, c], z[:, c - 1]), z[:, c]), 0)
+        if (zona == prima).all():
             break
-        grown = label.copy()
-        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            src = np.roll(np.where(free, label, -1), (dr, dc), axis=(0, 1))
-            if dr == 1: src[0, :] = -1
-            if dr == -1: src[-1, :] = -1
-            if dc == 1: src[:, 0] = -1
-            if dc == -1: src[:, -1] = -1
-            take = unl & (grown < 0) & (src >= 0)
-            grown[take] = src[take]
-        if (grown == label).all():
-            break
-        label = grown
-    label[label < 0] = side[label < 0]
-    mask = label.astype(bool)
+    mask = side.copy()
+    for z in np.unique(zona[zona > 0]):
+        qui = zona == z
+        voti = side[qui & near]
+        if len(voti):
+            mask[qui] = voti.mean() > 0.5
+    # sul muro resta il lato calcolato, tranne dove tutto attorno dice il contrario
+    m = np.pad(mask, 1, mode="edge").astype(int)
+    attorno = sum(np.roll(m, (r, c), (0, 1)) for r in (-1, 0, 1) for c in (-1, 0, 1) if r or c)[1:-1, 1:-1]
+    mask = np.where(barrier & (attorno >= 7), True, np.where(barrier & (attorno <= 1), False, mask))
     return n, mask
 
 
@@ -133,11 +134,12 @@ def mask_runs(n, mask):
 FILL_STREETS = {"primary", "secondary", "tertiary", "unclassified", "residential", "living_street", "pedestrian"}
 
 
-def fill_frontage(ways, buildings, areas, keep_out, radius, seed, mask_info=None):
+def fill_frontage(ways, buildings, areas, keep_out, paese, seed, mask_info=None):
     """Case a schiera generate lungo le vie, solo dove non c'è già niente (raster a 1 m)."""
     import numpy as np
     from PIL import Image, ImageDraw
 
+    radius = zona.mezzo(paese)
     size = int(2 * radius + 60)
     off = size / 2
 
@@ -174,7 +176,7 @@ def fill_frontage(ways, buildings, areas, keep_out, radius, seed, mask_info=None
         pts = [(w["points"][i], w["points"][i + 1]) for i in range(0, len(w["points"]) - 1, 2)]
         if len(pts) < 2:
             continue
-        mid_dist = min(math.hypot(x, y) for x, y in pts) / radius
+        mid_dist = min(zona.norma(paese, x, y) for x, y in pts)
         # nel centro storico molti vicoli sono mappati come pedonali / footway / service
         if kind not in FILL_STREETS and not (kind in ("footway", "service") and mid_dist < 0.45):
             continue
@@ -198,7 +200,7 @@ def fill_frontage(ways, buildings, areas, keep_out, radius, seed, mask_info=None
             t = rng.uniform(0, 3)
             while t < total - 4:
                 x0_, y0_, _, _ = at(t)
-                dist = math.hypot(x0_, y0_) / radius
+                dist = zona.norma(paese, x0_, y0_)
                 centro = dist < 0.45
                 wlot = rng.uniform(6, 10.5) if centro else rng.uniform(8, 13)
                 wlot = min(wlot, total - t)
@@ -237,22 +239,23 @@ def fill_frontage(ways, buildings, areas, keep_out, radius, seed, mask_info=None
     return added
 
 
-def clip_to_circle(pts, radius):
-    """Taglia una polilinea al cerchio del paese: restituisce i pezzi che stanno dentro."""
+def clip_to_zone(pts, paese):
+    """Taglia una polilinea al bordo del paese (Tools/zona.py): restituisce i pezzi che stanno dentro."""
     def inside(p):
-        return math.hypot(p[0], p[1]) <= radius
+        return zona.fuori(paese, *p) <= 0
 
     def cross(a, b):
-        # punto in cui il segmento a-b attraversa la circonferenza
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        A = dx * dx + dy * dy
-        B = 2 * (a[0] * dx + a[1] * dy)
-        C = a[0] ** 2 + a[1] ** 2 - radius ** 2
-        disc = max(0.0, B * B - 4 * A * C)
-        for t in sorted(((-B - math.sqrt(disc)) / (2 * A), (-B + math.sqrt(disc)) / (2 * A))):
-            if 0 <= t <= 1:
-                return (round(a[0] + dx * t, 1), round(a[1] + dy * t, 1))
-        return b
+        # punto in cui il segmento a-b attraversa il bordo: uno dei due capi è dentro, si dimezza
+        if inside(b):
+            a, b = b, a
+        u, v = 0.0, 1.0
+        for _ in range(30):
+            t = (u + v) / 2
+            if inside((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)):
+                u = t
+            else:
+                v = t
+        return (round(a[0] + (b[0] - a[0]) * u, 1), round(a[1] + (b[1] - a[1]) * u, 1))
 
     pieces, cur = [], []
     for i, p in enumerate(pts):
@@ -276,7 +279,8 @@ def convert(osm_path, town_id, radius=None, fill=True):
     if town is None:
         sys.exit(f"Città '{town_id}' non trovata in world.json")
     lat0, lon0 = town["lat"], town["lon"]
-    radius = radius or town["radius"]
+    paese = dict(town, radius=radius or town["radius"])
+    radius = paese["radius"]
     cos0 = math.cos(math.radians(world["origin"]["lat"]))
 
     def local(lat, lon):
@@ -287,7 +291,7 @@ def convert(osm_path, town_id, radius=None, fill=True):
 
     def inside(pts):
         # tieni l'elemento se almeno un punto è dentro il raggio
-        return any(math.hypot(x, y) <= radius for x, y in pts)
+        return any(zona.fuori(paese, x, y) <= 0 for x, y in pts)
 
     ways, buildings, areas, coast = [], [], [], []
     for w in root.iter("way"):
@@ -324,7 +328,7 @@ def convert(osm_path, town_id, radius=None, fill=True):
             continue
 
         if tags.get("railway") in ("rail", "light_rail"):
-            for piece in clip_to_circle(pts, radius):
+            for piece in clip_to_zone(pts, paese):
                 ways.append({"kind": "rail", "width": 3.0, "name": "", "points": [c for p in piece for c in p]})
             continue
 
@@ -340,22 +344,23 @@ def convert(osm_path, town_id, radius=None, fill=True):
                 except ValueError:
                     pass
             elif hw in ("residential", "unclassified", "living_street", "service") and \
-                    min(math.hypot(x, y) for x, y in pts) < radius * 0.4:
+                    min(zona.norma(paese, x, y) for x, y in pts) < 0.4:
                 width = 4.5  # vicoli del centro storico
-            for piece in clip_to_circle(pts, radius):
+            for piece in clip_to_zone(pts, paese):
                 ways.append({"kind": hw, "width": width, "name": tags.get("name", ""),
                              "points": [c for p in piece for c in p]})
 
     # --- paesi di mare: maschera terra/mare dalla costa vera, e via ciò che sta in acqua
     mask_info = None
-    near_coast = [pts for pts in coast if any(math.hypot(x, y) < radius * 1.5 for x, y in pts)]
+    near_coast = [pts for pts in coast if any(zona.fuori(paese, x, y) < radius * 0.5 for x, y in pts)]
     if near_coast:
-        res = land_mask(near_coast, radius)
+        meta = zona.mezzo(paese)
+        res = land_mask(near_coast, meta)
         if res:
             n, mask = res
 
             def on_land(x, y):
-                c, r = int((x + radius) / MASK_CELL), int((y + radius) / MASK_CELL)
+                c, r = int((x + meta) / MASK_CELL), int((y + meta) / MASK_CELL)
                 return 0 <= c < n and 0 <= r < n and bool(mask[r, c])
 
             def centroid(flat):
@@ -379,11 +384,14 @@ def convert(osm_path, town_id, radius=None, fill=True):
                 lx, ly = local(p["lat"], p["lon"])
                 x, y = x + lx, y + ly
             keep_out.append((x, y, max(p.get("clearRadius", 0), 6)))
-        filled = fill_frontage(ways, buildings, areas, keep_out, radius, zlib.crc32(town_id.encode()) & 0xffff, mask_info)
+        filled = fill_frontage(ways, buildings, areas, keep_out, paese, zlib.crc32(town_id.encode()) & 0xffff, mask_info)
         buildings += filled
 
     out = {"town": town_id, "centerLat": lat0, "centerLon": lon0, "radius": radius,
            "ways": ways, "buildings": buildings, "areas": areas}
+    if town.get("lobi"):
+        out["lobi"] = town["lobi"]
+        out["maskHalf"] = zona.mezzo(paese)
     if mask_info:
         out["maskCell"] = MASK_CELL
         out["maskSize"] = mask_info[0]

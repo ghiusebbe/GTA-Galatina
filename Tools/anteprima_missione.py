@@ -187,7 +187,7 @@ def disegna(punti, pos, paese, locale, nomi, titolo, out):
             pairs = lambda f: [px(f[i], f[i + 1]) for i in range(0, len(f) - 1, 2)]
             vicino = lambda f: any(abs(f[i] - lx) < R * 1.6 and abs(f[i + 1] - ly) < R * 1.6 for i in range(0, len(f) - 1, 2))
             if town.get("maskRuns"):   # paese di mare: azzurro dove non c'è terra
-                cell, nn, runs, TR = town["maskCell"], town["maskSize"], town["maskRuns"], town["radius"]
+                cell, nn, runs, TR = town["maskCell"], town["maskSize"], town["maskRuns"], town.get("maskHalf") or town["radius"]
                 d.rectangle([px(-TR, TR), px(TR, -TR)], fill=(22, 110, 140))   # solo dove la pianta del paese arriva
                 if abs(lx) > TR or abs(ly) > TR:
                     fuori = True

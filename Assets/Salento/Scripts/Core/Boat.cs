@@ -9,7 +9,7 @@ namespace Salento.Core
     /// - Galleggiamento elastico con rollio/beccheggio e scia di spuma bianca a poppa;
     /// - Comandi identici all'auto (W/S gas/retro, A/D timone, F sali/scendi);
     /// - Supporta modelli custom CC0 in Resources/Salento/Barche/&lt;tipo&gt; (es. gozzo, motoscafo),
-    ///   con fallback procedurale leggero in stile Salento.
+    ///   altrimenti le barche dei porti (Resources/Salento/Props/barca_*), e in mancanza una forma semplice.
     /// </summary>
     public class Boat : MonoBehaviour
     {
@@ -65,11 +65,19 @@ namespace Salento.Core
             col.center = new Vector3(0f, 0.35f, 0f);
 
             var custom = Resources.Load<GameObject>("Salento/Barche/" + kind);
+            var world = SalentoWorld.Instance;
+            var modello = custom == null && world != null && world.Materials != null
+                ? OsmTownBuilder.Lib(world.Materials).CreaOggetto(fast ? "barca_motoscafo_1" : "barca_gozzo_1", transform) : null;
             if (custom != null)
             {
                 m_visual = Instantiate(custom, transform, false).transform;
                 m_visual.name = "Scafo";
                 foreach (var c in m_visual.GetComponentsInChildren<Collider>()) SalentoWorld.SafeDestroy(c);
+            }
+            else if (modello != null)
+            {
+                m_visual = modello.Value.oggetto;   // le stesse barche ormeggiate nei porti (Tools/modelli/barche.py)
+                m_visual.name = "Scafo";
             }
             else
             {
@@ -260,9 +268,24 @@ namespace Salento.Core
             m_spawned = true;
 
             int count = 0;
+            // nei paesi coi porti veri il posto barca è scritto nei dati (Tools/porti.py): libero e con l'uscita in mare aperto
+            var fatti = new HashSet<string>();
+            foreach (var t in world.Data.towns)
+            {
+                if (!world.TryGetOsmTown(t.id, out var osm) || osm.guidabili == null || osm.guidabili.Count == 0) continue;
+                fatti.Add(t.id);
+                Vector3 c = world.GetTownCenter(t.id);
+                foreach (var g in osm.guidabili)
+                {
+                    Boat.Create(g.kind, new Vector3(c.x + g.x, Boat.WaterY, c.z + g.y), Quaternion.Euler(0f, g.heading, 0f));
+                    count++;
+                }
+            }
             for (int i = 0; i < Ports.Length; i++)
             {
                 if (!world.TryGetPoi(Ports[i].poi, out Vector3 poiPos, out Quaternion poiRot)) continue;
+                var poi = world.Data.pois.Find(x => x.id == Ports[i].poi);
+                if (poi != null && !string.IsNullOrEmpty(poi.town) && fatti.Contains(poi.town)) continue;
                 Vector3 seaDir = FindSeaDirection(world, poiPos, poiRot * Vector3.forward);
                 Vector3 right = Vector3.Cross(Vector3.up, seaDir);
 

@@ -323,13 +323,9 @@ namespace Salento.World
                     break;
 
                 case "porto":
-                    // molo che entra in mare + qualche barca da pesca ("gozzo")
-                    P.Box(solid, m.PietraSecca, 0, 18, 6, 1.2f, 40, -0.6f);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        float bx = (i % 2 == 0 ? -7f : 7f), bz = 8f + i * 8f;
-                        deco.Get(i % 2 == 0 ? m.Calce : m.Infisso).AddBox(P.L(bx, -0.7f, bz), new Vector3(2.2f, 1f, 6f), yaw + (i * 7f));
-                    }
+                    // nei paesi coi porti veri (Tools/porti.py) banchine e barche ci sono già: qui solo l'insegna
+                    if (string.IsNullOrEmpty(poi.town) || !world.TryGetOsmTown(poi.town, out var porto) || porto.costa == null || porto.costa.Count == 0)
+                        Porti.Approdo(world.BuildParent, p, r * Vector3.forward, solid, m, OsmTownBuilder.Lib(m));
                     Sign(world, poi.name, P.L(0, 2.5f, 0), r);
                     break;
 

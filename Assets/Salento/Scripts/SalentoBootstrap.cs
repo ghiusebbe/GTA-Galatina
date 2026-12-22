@@ -322,8 +322,8 @@ namespace Salento
             foreach (var town in world.Data.towns)
             {
                 Vector3 c = world.GetTownCenter(town.id);
-                float dist = Vector3.Distance(c, io);
-                if (dist > town.radius + via + 100f)
+                float fuori = world.FuoriPaese(town, io);
+                if (fuori > via + 100f)
                 {
                     // andato via dal paese: alla prossima visita posti e auto nuovi
                     if (m_posti.TryGetValue(town.id, out var vecchi))
@@ -335,7 +335,7 @@ namespace Salento
                 }
                 if (!m_posti.TryGetValue(town.id, out var posti))
                 {
-                    if (dist > town.radius + raggio) continue;
+                    if (fuori > raggio) continue;
                     m_posti[town.id] = posti = Prepara(world, town, c, ++m_visite);
                 }
                 foreach (var po in posti)
@@ -377,8 +377,8 @@ namespace Salento
         {
             var rng = new System.Random(SalentoWorld.Hash(town.id) + 7919 * visita);
             var posti = new List<Posto>();
-            float rCentro = town.radius * 0.52f;   // come le case "storiche" di OsmTownBuilder
-            System.Func<Vector3, bool> centro = p => { Vector3 d = p - c; d.y = 0f; return d.magnitude < rCentro; };
+            // come le case "storiche" di OsmTownBuilder
+            System.Func<Vector3, bool> centro = p => Salento.Geo.Zona.Norma(town.radius, town.lobi, new Vector2(p.x - c.x, p.z - c.z)) < 0.52f;
 
             // 1. parcheggi con le strisce: un posto su tre, poco di più nel centro
             if (world.Stalli.TryGetValue(town.id, out var stalli))
@@ -393,13 +393,11 @@ namespace Salento
             var net = TrafficManager.Network;
             if (net != null)
             {
-                float rSq = town.radius * 0.85f * town.radius * 0.85f;
                 foreach (var sw in net.sidewalks)
                 {
                     if (sw.halfWidth < 2.8f || sw.via.sosta != 0) continue;   // divieto di sosta
-                    Vector3 d = sw.pos - c; d.y = 0;
-                    if (d.sqrMagnitude > rSq) continue;
-                    bool ce = d.magnitude < rCentro;
+                    if (world.FuoriPaese(town, sw.pos) > town.radius * -0.15f) continue;
+                    bool ce = centro(sw.pos);
                     for (int lato = -1; lato <= 1; lato += 2)
                     {
                         if (rng.NextDouble() > (ce ? 0.22 : 0.5)) continue;
