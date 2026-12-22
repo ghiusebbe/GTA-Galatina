@@ -95,7 +95,10 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
     serbatoio o la carena = `"gambe"` (di solito 4-14 gradi).
     Se si cambia la posa in C# si cambia anche lo script: devono dare la stessa cosa;
   - sterzo storto nel modello (462, girato di 12 gradi sul cavalletto): campo `"sterzo"` in `veicoli_esterni.json`, con una zona
-    per la ruota (asse verticale) e una per il manubrio (asse inclinato), se no la ruota resta piegata di lato;
+    per la ruota (asse verticale) e una per il manubrio (asse inclinato), se no la ruota resta piegata di lato. In `moto.py`
+    (461) basta una zona sola: il davanti gira finché l'asse della ruota è orizzontale e si centra **sulla gomma**, non
+    sull'ingombro (il manubrio non è simmetrico: la ruota era rimasta 5 cm di lato). Si controlla guardando la moto **di fronte**:
+    centro della gomma uguale in alto e in basso, manopole alla stessa altezza; poi si rimisura `"manubrio"`;
   - marchi veri dentro una texture dipinta: campo `"cancella"` (rettangoli in pixel, riempiti col colore attorno);
   - moto fatte da noi (481 e 523, `Modelli/officina/` con `kit_moto.py`, metodo in `salento-veicolo-da-disegni/moto-dalle-foto.md`): campo
     `"nostra": true`, che salta colori, scala e raddrizzamento e toglie solo le facce che non si vedono da nessun punto;
