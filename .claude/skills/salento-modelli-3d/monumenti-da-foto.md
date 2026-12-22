@@ -87,6 +87,16 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 
 **In riva al mare** l'orizzonte è un regalo: dice inclinazione e rollio della camera senza segnare altri punti. **Fari e torri tonde**: i bordi
 sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgenti/punta_palascia/`.
+39. **Edificio a base quadrata, visto sempre di spigolo** (Sedile a Lecce): gli elementi uguali fanno da righello. I quattro pilastri identici, presi in foto da
+    parti diverse, bastano a risolvere insieme camere, lati e quote. Se una camera viene sottoterra o a 8 m d'altezza, la soluzione è sbagliata anche con scarto
+    piccolo: lega l'altezza degli occhi a 1,2-2 m e lascia libero il centro dell'immagine (le foto dei siti sono quasi sempre ritagliate).
+40. **La sagoma di OSM può comprendere la cornice**: quella del Sedile è più larga dei muri dell'11-13%. Il metro migliore è un vicino semplice e attaccato (la chiesetta: altezza dalla
+    CTR, larghezza da OSM) che compare nella stessa foto.
+41. **Archi acuti: leggi 6-7 punti, non due archi di cerchio.** Quelli del Sedile sono quasi dritti verso la punta; col compasso venivano panciuti (`acuto()` in `lecce_sedile.py`).
+42. **Sala in cui si entra**: la volta va fatta come solido chiuso (sopra un piano nascosto), altrimenti le facce guardano in su e in Unity il soffitto sparisce; `togli_nascoste(ob, tieni=...)`
+    per l'interno; poi una passeggiata sulla mesh `Collider` (raggi in giù ogni 15 cm: gradini sotto 0,2 m, nessun ostacolo a 0,9 m) prova che si passa. I vetri non si disegnano: costole, giunti e attacchi, più le scatole di collisione.
+43. **Da lontano, prima i muri ma non troppo**: se i materiali in `lod1_fermi` mangiano quasi tutti i 25.000 triangoli, le sculture diventano schegge. Conta i triangoli di `_LOD1` materiale per materiale:
+    fermi solo muri, archi, colonne lisce e cornici grandi; modanature piccole e filetti si alleggeriscono con le sculture.
 
 ## 3. Costruire, nell'ordine
 
@@ -146,7 +156,7 @@ Errori già fatti, da cercare apposta:
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000, San Matteo a Lecce 119.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000, San Matteo a Lecce 119.000, il Sedile 124.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
 - `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`. Se si mescolano i colori (maioliche, muri di due pietre) metti `ob["lod1_fermi"] = "mat1,mat2"`: quei materiali non vengono alleggeriti. Le lastre da 1-2 cm sul muro da lontano spariscono: fai due muri veri;
