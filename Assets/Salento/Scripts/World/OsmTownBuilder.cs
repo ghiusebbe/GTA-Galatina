@@ -1624,7 +1624,7 @@ namespace Salento.World
             void AddBench(Vector3 p, float yaw)
             {
                 // panchina in ghisa e legno: il modello ha lo schienale verso +Z, la vecchia verso -Z
-                if (lib.Has("panchina")) { lib.Add("panchina", props, props, p, yaw + 180f, 0.8f); return; }
+                if (lib.Has("panchina")) { lib.Add("panchina", props, props, p, yaw + 180f, 1f); return; }
                 Quaternion q = Quaternion.Euler(0, yaw, 0);
                 mbStone.AddBox(p + q * new Vector3(-0.68f, 0f, 0f), new Vector3(0.18f, 0.42f, 0.48f), yaw);
                 mbStone.AddBox(p + q * new Vector3(0.68f, 0f, 0f), new Vector3(0.18f, 0.42f, 0.48f), yaw);
