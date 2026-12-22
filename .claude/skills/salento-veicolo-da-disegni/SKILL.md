@@ -225,11 +225,9 @@ nella texture della carrozzeria e mai l'immagine scaricata usata come texture.
 - Solo quando il mezzo entra nel gioco: `blender -b --python Modelli/officina/<nome>.py` (senza cartella) scrive
   la zip in `Modelli/veicoli_esterni/`; voce in `Modelli/veicoli_esterni.json` con `"autore": "GTA-Galatina"`,
   poi `veicoli_esterni.py -- <id>` e l'anteprima. Un banco di prova non si consegna: la zip resta in `$L`.
-- **Sportelli**: `"sportelli": true` taglia un rettangolo dal vetro della porta. Se il montante davanti è molto
-  inclinato la porta vera sotto il vetro comincia più avanti: `"sportelli": {"avanti_basso": m, "dietro": m,
-  "sotto": z, "isole": true}` (sportello a L sulla fessura disegnata; `isole` porta con lui maniglia, listello e
-  specchietto). Il deflettore prende lo stesso nome del vetro della porta. Riga `[esterno] Porta0: ... da ... a`
-  nel log: i numeri sono nel riferimento del gioco (centro dell'ingombro), non in quello della ricetta.
+- **Sportelli**: la ricetta disegna solo il solco della portiera e la lascia attaccata alla scocca; il deflettore prende
+  lo stesso nome del vetro della porta. La linea del taglio si legge sul mezzo convertito con
+  `Tools/linea_sportelli.py` e va in `Modelli/sportelli.json`: metodo in `salento-modelli-3d/sportelli.md`.
 - **Guarda l'FBX, non solo il `.blend`**: importa `Veicoli/<id>.fbx` accanto a `406.fbx`, tre quarti davanti e
   dietro e uno sportello aperto. Quello è il mezzo che vede il giocatore.
 - In Unity non serve un menu: l'FBX in `Assets/Salento/Resources/Salento/Veicoli/<id>.fbx` viene importato da

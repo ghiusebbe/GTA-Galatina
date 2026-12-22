@@ -446,104 +446,20 @@ def fessure_abitacolo(cab):
     cab.normal_update()
 
 
-def stacca(bm, facce, dest):
-    """Sposta `facce` da `bm` a `dest`. Ritorna gli orli rimasti aperti in `bm` lungo il taglio."""
-    facce = set(facce)
-    orlo = [e for e in {e for f in facce for e in f.edges} if any(f not in facce for f in e.link_faces)]
-    mappa = {}
-    for f in facce:
-        for v in f.verts:
-            if v not in mappa:
-                mappa[v] = dest.verts.new(v.co)
-        dest.faces.new([mappa[v] for v in f.verts]).material_index = f.material_index
-    bmesh.ops.delete(bm, geom=list(facce), context="FACES")
-    return [e for e in orlo if e.is_valid]
-
-
-def risvolto(bm, orlo, dx, materiale=1):
-    """Tira verso l'interno (di `dx`) un orlo aperto: lo spessore della lamiera, scuro."""
-    g = bmesh.ops.extrude_edge_only(bm, edges=orlo)["geom"]
-    for v in g:
-        if isinstance(v, bmesh.types.BMVert):
-            v.co.x += dx
-    for f in g:
-        if isinstance(f, bmesh.types.BMFace):
-            f.material_index = materiale
-
-
-def porte(bm, cab):
-    """Gli sportelli veri, tagliati sulle linee del disegno: fianco, spalla fino alla base del vetro e telaio del
-    finestrino. Ritorna {lato: bmesh della pelle}. Sul corpo e sullo sportello resta il risvolto scuro."""
-    out = {}
-    for s in (1, -1):
-        d = bmesh.new()
-        lato = lambda f: c_(f).x * s > 0.35
-        giu = [tuple(p) for p in F["porta"]]
-        giu = giu + [(giu[-1][0], 0.95), (giu[0][0], 0.95)]
-        orlo = stacca(bm, kit.taglia_vista(bm, giu, "fianco", s, lambda f: lato(f) and f.normal.z <= 0.5, soglia=0.05), d)
-        av = [(x, y) for y, x in F["porta_spalla_av"]]           # da dentro verso fuori
-        y_di = F["porta_spalla_di"][0][0]
-        sopra = [(0.95, giu[0][0]), (0.73, giu[0][0])] + av[::-1] + [(0.50, -0.39), (0.42, -0.39), (0.42, y_di), (0.95, y_di)]
-        orlo += stacca(bm, kit.taglia_vista(bm, [(s * x, y) for x, y in sopra], "sopra", 1,
-                                            lambda f: lato(f) and f.normal.z > 0.5 and -0.8 < c_(f).y < 0.6), d)
-        telaio = [(y_di, 0.74)] + [tuple(p) for p in F["porta_montante"]] + [
-            (0.372, 1.0055), (0.3592, 1.0063), (-0.1248, 1.0335), (-0.137, 1.030), (-0.4475, 0.797), (-0.452, 0.74)]
-        orlo_c = stacca(cab, kit.taglia_vista(cab, telaio, "fianco", s, lato, soglia=-2.0), d)
-        risvolto(bm, [e for e in orlo if e.is_valid and len(e.link_faces) == 1], -0.045 * s)
-        risvolto(cab, [e for e in orlo_c if e.is_valid and len(e.link_faces) == 1], -0.035 * s)
-        bmesh.ops.remove_doubles(d, verts=d.verts[:], dist=0.0012)
-        d.normal_update()
-        out[s] = d
-    bm.normal_update()
-    cab.normal_update()
-    return out
-
-
-def sportello(off, d, s):
-    """Dalla pelle allo sportello intero: maniglia, spessore, pannello interno con bracciolo e tasca, specchietto."""
+def maniglie_e_specchietto(off, bm):
+    """Maniglie a filo sulle fiancate e specchietto a sinistra. Gli sportelli restano attaccati alla scocca, col solo
+    solco: li ritaglia Modelli/sportelli.py come sulle altre auto (linea in Modelli/sportelli.json)."""
     m = F["maniglia"]
     fuori = bmesh.new()
-    asola(fuori, d, kit.riquadro(m["y"][0], m["z"][0], m["y"][1], m["z"][1], 0.010, 2), "fianco", s)
-    leva = kit.decalco(d, kit.riquadro(m["y"][0] + 0.010, m["z"][0] + 0.010, m["y"][0] + 0.090, m["z"][1] - 0.010), "fianco", s,
-                       scostamento=0.012, anelli=1)
-    kit.alleggerisci(d, 1.0)
-    pelle = list(d.faces)
-    kit.uv_scatola(d, [f for f in pelle if f.material_index == 0])
-    kit.uv_punto(d, [f for f in pelle if f.material_index == 1])
-    interno = bmesh.new()                                          # il pannello: la pelle girata, 4,5 cm più dentro
-    mappa = {}
-    for f in pelle:
-        if f.material_index == 1 and f.calc_area() < 0.002:
-            continue
-        for v in f.verts:
-            if v not in mappa:
-                mappa[v] = interno.verts.new((v.co.x - 0.045 * s, v.co.y, v.co.z))
-        interno.faces.new([mappa[v] for v in reversed(f.verts)])
-    interno.normal_update()
-    kit.alleggerisci(interno, 4.0)
-    xi = lambda y, z: x_pelle(albero, s, y, z) - 0.045 * s         # il pannello a quella quota
-    albero = BVHTree.FromBMesh(d)
-    risvolto(d, [e for e in d.edges if len(e.link_faces) == 1], -0.046 * s)
-    d.normal_update()
-    kit.uv_punto(d, [f for f in d.faces if f.material_index == 1])
-    a = xi(0.0, 0.62)
-    kit.scatola(interno, *sorted((a + 0.01 * s, a - 0.055 * s)), -0.30, 0.10, 0.595, 0.640, smusso=0.012)      # bracciolo
-    a = xi(-0.15, 0.42)
-    kit.scatola(interno, *sorted((a + 0.01 * s, a - 0.060 * s)), -0.52, 0.06, 0.345, 0.470, smusso=0.015)      # tasca
-    kit.uv_interni(interno, interno.faces)
-    kit.unisci(d, interno, 2)
-    kit.unisci(d, fuori, 1)
-    if leva:
-        kit.uv_scatola(leva[0], leva[0].faces)
-        kit.unisci(d, leva[0], 3)
-    nome = "Door_L" if s > 0 else "Door_R"
-    o = off.oggetto(nome, d, off.m("corpo"), off.m("fessura"), off.m("interni"), off.m("cromo"))
-    kit.liscia(o, 20)
-    for p in o.data.polygons:                                      # la spalla è quasi piana e tagliata a pezzi: con
-        if p.material_index == 0 and p.normal.z > 0.85:            # l'ombra morbida i vertici a T facevano ammaccature
-            p.use_smooth = False
-    if s < 0:
-        return
+    for s in (1, -1):
+        asola(fuori, bm, kit.riquadro(m["y"][0], m["z"][0], m["y"][1], m["z"][1], 0.010, 2), "fianco", s)
+        leva = kit.decalco(bm, kit.riquadro(m["y"][0] + 0.010, m["z"][0] + 0.010, m["y"][0] + 0.090, m["z"][1] - 0.010),
+                           "fianco", s, scostamento=0.012, anelli=1)
+        if leva:
+            kit.unisci(fuori, leva[0], 1)
+    kit.uv_punto(fuori, [f for f in fuori.faces if f.material_index == 0])
+    kit.uv_scatola(fuori, [f for f in fuori.faces if f.material_index == 1])
+    kit.liscia(off.oggetto("Body_Handles", fuori, off.m("fessura"), off.m("cromo")), 20)
     sp = AC["specchietto"]                                         # solo a sinistra, sull'angolo del finestrino
     (x0, x1), (y0, y1), (z0, z1) = sp["x"], sp["y"], sp["z"]
     b = bmesh.new()
@@ -553,7 +469,7 @@ def sportello(off, d, s):
     lente = bmesh.new()
     kit.uv_scatola(lente, kit.scatola(lente, x0 + 0.014, x1 - 0.014, y1 - 0.002, y1 + 0.003, z0 + 0.014, z1 - 0.014))
     kit.unisci(b, lente, 1)
-    kit.liscia(off.oggetto("Door_L_Mirror", b, off.m("fessura"), off.m("cromo")), 40)
+    kit.liscia(off.oggetto("Body_Mirror_L", b, off.m("fessura"), off.m("cromo")), 40)
 
 
 def x_pelle(albero, s, y, z):
@@ -730,8 +646,7 @@ def scocca(off, luci, scuri):
         posteriore(bm, luci, scuri)
         finestre(off, cab, vetro_av, cornice)
         fessure_abitacolo(cab)
-        for s, d in porte(bm, cab).items():
-            sportello(off, d, s)
+        maniglie_e_specchietto(off, bm)
         kit.scurisci_fondo(bm, lambda v: _fx(v.co.y) - abs(v.co.x), -1.60, 1.45, z_max=0.30, soglia=0.22)
         kit.alleggerisci(bm, 1.5)
         kit.alleggerisci(cab, 1.0)
