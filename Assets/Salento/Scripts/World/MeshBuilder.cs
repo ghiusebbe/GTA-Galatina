@@ -499,7 +499,8 @@ namespace Salento.World
                         m_part.triangles.Add(m_remap[idx]);
                     }
                 var mr = Emit(mat, m_part);
-                if (Lontano) Accoda(zona.Key, mat, m_part, mr);
+                // i condomini restano veri anche da lontano: una torre a tinta piatta, senza finestre, si nota da tutto il paese
+                if (Lontano && !mat.name.Contains("palazzo_")) Accoda(zona.Key, mat, m_part, mr);
             }
             b.Clear();
         }
