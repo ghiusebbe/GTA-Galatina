@@ -142,7 +142,7 @@ def dalle_foto(misure_json, cartella, out, scelte):
     terra.data.clear_geometry()
     terra.data.from_pydata([(0, 0, 0)] * 6, [], [[0, 1, 2, 3], [3, 2, 4, 5]])
     avanti = max((v[0] - cx) * uy - (v[1] - cy) * ux for o in dentro if o.type == "MESH" for v in (o.matrix_world @ Vector(c) for c in o.bound_box))
-    bpy.data.objects["anteprima_sole"].rotation_euler = Vector((0.55 * ux - 1.0 * -uy, 0.55 * uy + 1.0 * ux, -1.15)).to_track_quat("-Z", "Y").to_euler()
+    bpy.data.objects["anteprima_sole"].rotation_euler = Vector((0.55 * ux - 1.0 * uy, 0.55 * uy + 1.0 * ux, -1.15)).to_track_quat("-Z", "Y").to_euler()
     file_out, strisce = os.path.abspath(out), []
     for nome, foto in dati["foto"].items():
         if scelte and nome not in scelte:

@@ -17,10 +17,14 @@ misure.json (esempio vero: Tools/sorgenti/nardo_san_domenico/misure.json):
     "punti": {"cornicione": {"xzd": [4.5, 16.6, 1.0], "tol": [2, 2, 2],            stima iniziale e quanto può sbagliare
                              "fronte": [[204, 190], [736, 94]], "destra": [[292, 369], null]},     coppia simmetrica [sinistra, destra]
               "chiave": {"xzd": [0, 6.95, 0.3], "tol": [0.001, 0.4, 0.3], "fronte": [466, 713]}}   punto singolo, x col suo segno
+    "cerchi": {"quadrante": {"xzdr": [0, 12.2, -0.2, 1.2], "tol": [0.05, 2, 0.3, 0.4],     facoltativo: cerchi veri paralleli al muro
+                             "fronte": [[466, 713], [480, 720], ...]}}                      punti qualsiasi lungo il bordo (8-12)
   }
   x = distanza dall'asse della facciata, z = quota da terra, d = sporgenza dal muro. Pixel dall'angolo in alto a sinistra.
 
 Regole perché funzioni:
+  - se le foto sono poche o tutte di scorcio, larghezza e altezza si confondono (camera più lontana = edificio più alto): un cerchio
+    vero (quadrante, rosone, arco a tutto sesto) lo impedisce. Segna 8-12 punti del bordo in "cerchi";
   - almeno 8 punti per foto, sparsi in alto, in basso e ai lati, su sporgenze diverse; almeno 3 foto per misurare una sporgenza;
   - una misura certa deve avere tolleranza stretta (0,01): dà la scala. I punti del muro tengono tol d stretta (0,02): il muro è a piombo;
   - una foto tagliata più da un lato sposta la camera e falsa le sporgenze: il segno è che la camera calcolata non potrebbe vedere
@@ -74,6 +78,20 @@ def minimizza(fun, v, giri):
     return v, c
 
 
+def dal_cerchio(uv, t, c, lato):
+    """distanza in pixel dei punti segnati dal cerchio c = (x, z, d, raggio) visto dalla camera t (col segno: dentro o fuori)."""
+    a = np.linspace(0, 2 * np.pi, 121)
+    L = proietta(t, np.c_[c[0] + c[3] * np.cos(a), c[1] + c[3] * np.sin(a), np.full(len(a), c[2])], lato)
+    p, ab = L[:-1], np.diff(L, axis=0)
+    out = []
+    for q in uv:
+        k = np.clip(((q - p) * ab).sum(1) / np.maximum((ab ** 2).sum(1), 1e-9), 0, 1)
+        e = p + ab * k[:, None] - q
+        j = np.hypot(*e.T).argmin()
+        out.append((ab[j, 0] * e[j, 1] - ab[j, 1] * e[j, 0]) / max(np.hypot(*ab[j]), 1e-9))
+    return np.array(out)
+
+
 def risolvi(dati):
     foto, punti = list(dati["foto"]), list(dati["punti"])
     lati = [dati["foto"][f]["lato"] for f in foto]
@@ -103,13 +121,18 @@ def risolvi(dati):
         vincoli = [(t[0] - (foc[c] or 0.95)) / (0.02 if foc[c] else 0.4), t[7] / 0.25, t[8] / (0.25 if rit[c] else 0.002)]
         return np.r_[((proietta(t, W, lati[c]) - uv) / px).ravel(), vincoli]
 
+    cerchi = dati.get("cerchi", {})
+    C0 = np.array([c["xzdr"] for c in cerchi.values()], float).reshape(-1, 4)
+    tolC = np.maximum(np.array([c["tol"] for c in cerchi.values()], float).reshape(-1, 4), 1e-3)
+    orli = [(c, i, np.array(q[f], float)) for i, q in enumerate(cerchi.values()) for c, f in enumerate(foto) if q.get(f)]
+
     # 1. ogni foto da sola, coi punti fermi alla stima, da più posizioni di partenza
     partenze = []
     for c in range(len(foto)):
         alto = max(P0[:, 1])
         largo = max(abs(P0[:, 0])) * 2
         prove = []
-        for lungo in (0.9, 1.5):
+        for lungo in (0.9, 1.6, 3.2):
             for lato in (-0.7, 0.0, 0.7):
                 dist = lungo * max(alto, largo)
                 t = np.array([foc[c] or 0.95, -0.2, lato * 0.8, 0, -lato * dist, alto * 0.1, dist, 0.0, 0.0])
@@ -122,14 +145,16 @@ def risolvi(dati):
     nf = len(foto)
 
     def residui(v):
-        T, Q = v[:9 * nf].reshape(nf, 9), P0 + v[9 * nf:].reshape(-1, 3) * tol
-        return np.concatenate([residui_foto(c, T[c], Q) for c in range(nf)] + [v[9 * nf:]])
+        T, Q, C = v[:9 * nf].reshape(nf, 9), P0 + v[9 * nf:fp].reshape(-1, 3) * tol, C0 + v[fp:].reshape(-1, 4) * tolC
+        return np.concatenate([residui_foto(c, T[c], Q) for c in range(nf)]
+                              + [dal_cerchio(uv, T[c], C[i], lati[c]) / per[c][3] for c, i, uv in orli] + [v[9 * nf:]])
 
-    v, c = minimizza(residui, np.r_[np.concatenate(partenze), np.zeros(3 * len(punti))], 80)
+    fp = 9 * nf + 3 * len(punti)
+    v, c = minimizza(residui, np.r_[np.concatenate(partenze), np.zeros(3 * len(punti) + C0.size)], 80)
     J = np.array([(residui(v + e) - residui(v)) / 1e-6 for e in np.eye(len(v)) * 1e-6]).T
     eccesso = max(1.0, np.sqrt(c / max(1, 2 * len(oss) - 9 * nf)))
-    marg = np.sqrt(np.diag(np.linalg.pinv(J.T @ J)))[9 * nf:].reshape(-1, 3) * tol * eccesso
-    T, Q = v[:9 * nf].reshape(nf, 9), P0 + v[9 * nf:].reshape(-1, 3) * tol
+    marg = np.sqrt(np.diag(np.linalg.pinv(J.T @ J)))[9 * nf:fp].reshape(-1, 3) * tol * eccesso
+    T, Q, C = v[:9 * nf].reshape(nf, 9), P0 + v[9 * nf:fp].reshape(-1, 3) * tol, C0 + v[fp:].reshape(-1, 4) * tolC
     err, conta = {}, [set() for _ in punti]
     for k, (i, s, uv, px) in enumerate(per):
         e = np.hypot(*(proietta(T[k], Q[i] * np.c_[s, np.ones(len(s)), np.ones(len(s))], lati[k]) - uv).T)
@@ -141,6 +166,8 @@ def risolvi(dati):
     for n, a, b, m, k in zip(punti, P0, Q, marg, conta):
         nota = "" if len(k) > 2 or m[2] < 0.1 else "  (sporgenza poco sicura)"
         print(f"{n:22s}" + "".join(f"{x:7.2f}" for x in a) + "   " + "".join(f"{x:7.2f}" for x in b) + "   " + "".join(f"{x:6.2f}" for x in m) + f"  {len(k)}{nota}")
+    for n, q in zip(cerchi, C):
+        print(f"cerchio {n}: centro x {q[0]:.2f}, z {q[1]:.2f}, d {q[2]:.2f}, raggio {q[3]:.2f}")
     peggio = sorted(err.items(), key=lambda q: -q[1])[:5]
     print("\npunti che tornano peggio (ricontrollali sulla foto): " + "; ".join(f"{n} {l} in {f} {x:.0f} px" for (f, n, l), x in peggio))
     for k, f in enumerate(foto):
@@ -158,7 +185,8 @@ def main():
     foto = ",\n".join(f"    {json.dumps(n, ensure_ascii=False)}: {json.dumps(p, ensure_ascii=False)}" for n, p in dati["foto"].items())
     with open(arg[0], "w", encoding="utf-8") as f:
         f.write('{\n  "modello": ' + json.dumps(dati.get("modello", {"scala": 1.0, "origine": [0, 0], "asse": [1, 0]})) + ',\n  "foto": {\n' + foto
-                + '\n  },\n  "punti": {\n' + righe + "\n  }\n}\n")
+                + '\n  },\n  "punti": {\n' + righe + "\n  }"
+                + (',\n  "cerchi": ' + json.dumps(dati["cerchi"], ensure_ascii=False) if dati.get("cerchi") else "") + "\n}\n")
     print("camere salvate in", arg[0])
 
 

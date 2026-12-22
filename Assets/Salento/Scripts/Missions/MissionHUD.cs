@@ -789,7 +789,7 @@ namespace Salento.Missions
                             SalentoActivities.ActivityType.Train => "In treno da un paese all'altro, pagando il biglietto",
                             _ => "Officina, Noleggio & Tuning Veicoli"
                         };
-                        GUILayout.Label($"  • <b>[{spot.mapLetter}] {spot.title}</b> ({spot.town}) — <color=#cccccc>{kind}</color>", m_small);
+                        GUILayout.Label($"  • <b>{spot.title}</b> ({spot.town}) — <color=#cccccc>{kind}</color>", m_small);
                     }
                 }
 

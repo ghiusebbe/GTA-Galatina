@@ -27,7 +27,7 @@ namespace Salento.Missions
 
         public class ActivitySpot
         {
-            public string id, poi, title, town, mapLetter;
+            public string id, poi, title, town;
             public Vector2 offset;
             public ActivityType type;
             public Vector3 worldPos;
@@ -226,28 +226,28 @@ namespace Salento.Missions
             m_built = true;
 
             // Sale Slot & Virtualini, bar/pasticceria, ferramenta, officine
-            AddSpot("act_bet_galatina", "galatina_scommesse", "Sala Slot SalentoBet — Virtualini", "Galatina", new Vector2(-4f, -0.7f), ActivityType.Betting, "€");
-            AddSpot("act_bet_lecce", "lecce_scommesse", "Sala Slot SalentoBet Lecce", "Lecce", new Vector2(-4f, 0.7f), ActivityType.Betting, "€");
-            AddSpot("act_bet_maglie", "maglie_scommesse", "Sala Slot SalentoBet Maglie", "Maglie", new Vector2(-4f, -0.2f), ActivityType.Betting, "€");
+            AddSpot("act_bet_galatina", "galatina_scommesse", "Sala Slot SalentoBet — Virtualini", "Galatina", new Vector2(-4f, -0.7f), ActivityType.Betting);
+            AddSpot("act_bet_lecce", "lecce_scommesse", "Sala Slot SalentoBet Lecce", "Lecce", new Vector2(-4f, 0.7f), ActivityType.Betting);
+            AddSpot("act_bet_maglie", "maglie_scommesse", "Sala Slot SalentoBet Maglie", "Maglie", new Vector2(-4f, -0.2f), ActivityType.Betting);
 
-            AddSpot("act_food_pasticceria", "galatina_pasticceria", "Pasticceria De Paolis", "Galatina", new Vector2(-5.5f, -1.5f), ActivityType.Food, "P");
-            AddSpot("act_food_bar", "galatina_bar", "Bar Sport", "Galatina", new Vector2(6f, 1.5f), ActivityType.Food, "B");
-            AddSpot("act_food_lecce", "lecce_santoronzo", "Chiosco di Sant'Oronzo", "Lecce", new Vector2(-12f, -14f), ActivityType.Food, "B");
+            AddSpot("act_food_pasticceria", "galatina_pasticceria", "Pasticceria De Paolis", "Galatina", new Vector2(-5.5f, -1.5f), ActivityType.Food);
+            AddSpot("act_food_bar", "galatina_bar", "Bar Sport", "Galatina", new Vector2(6f, 1.5f), ActivityType.Food);
+            AddSpot("act_food_lecce", "lecce_santoronzo", "Chiosco di Sant'Oronzo", "Lecce", new Vector2(-12f, -14f), ActivityType.Food);
 
-            AddSpot("act_wpn_galatina", "galatina_ferramenta", "Ferramenta Mesciu Cosimo", "Galatina", new Vector2(3.6f, 1.8f), ActivityType.Weapons, "F");
-            AddSpot("act_wpn_gallipoli", "gallipoli_mercato", "Bottega del Porto", "Gallipoli", new Vector2(6f, -4f), ActivityType.Weapons, "F");
+            AddSpot("act_wpn_galatina", "galatina_ferramenta", "Ferramenta Mesciu Cosimo", "Galatina", new Vector2(3.6f, 1.8f), ActivityType.Weapons);
+            AddSpot("act_wpn_gallipoli", "gallipoli_mercato", "Bottega del Porto", "Gallipoli", new Vector2(6f, -4f), ActivityType.Weapons);
 
-            AddSpot("act_gar_galatina", "galatina_officina", "Officina Don Mimmo", "Galatina", new Vector2(-2.2f, 3.8f), ActivityType.Garage, "O");
-            AddSpot("act_gar_gallipoli", "gallipoli_officina", "Officina del Porto", "Gallipoli", new Vector2(-4.2f, -0.2f), ActivityType.Garage, "O");
+            AddSpot("act_gar_galatina", "galatina_officina", "Officina Don Mimmo", "Galatina", new Vector2(-2.2f, 3.8f), ActivityType.Garage);
+            AddSpot("act_gar_gallipoli", "gallipoli_officina", "Officina del Porto", "Gallipoli", new Vector2(-4.2f, -0.2f), ActivityType.Garage);
 
-            AddSpot("act_bounty_galatina", "galatina_villa", "Bacheca Taglie — Maresciallo Greco", "Galatina", new Vector2(11f, -8f), ActivityType.Bounty, "T");
-            AddSpot("act_bounty_lecce", "lecce_santoronzo", "Bacheca Taglie — Lecce", "Lecce", new Vector2(14f, 10f), ActivityType.Bounty, "T");
+            AddSpot("act_bounty_galatina", "galatina_villa", "Bacheca Taglie — Maresciallo Greco", "Galatina", new Vector2(11f, -8f), ActivityType.Bounty);
+            AddSpot("act_bounty_lecce", "lecce_santoronzo", "Bacheca Taglie — Lecce", "Lecce", new Vector2(14f, 10f), ActivityType.Bounty);
 
             foreach (var s in world.Data.pois.FindAll(Ferrovia.EStazione))
                 if (world.TryGetPoi(s.id, out _, out var rs))
                 {
                     Vector3 b = rs * Ferrovia.Banchina(s);
-                    AddSpot("act_treno_" + s.town, s.id, s.name, world.Data.towns.Find(t => t.id == s.town)?.name ?? s.town, new Vector2(b.x, b.z), ActivityType.Train, "S");
+                    AddSpot("act_treno_" + s.town, s.id, s.name, world.Data.towns.Find(t => t.id == s.town)?.name ?? s.town, new Vector2(b.x, b.z), ActivityType.Train);
                 }
 
             // I 10 Tamburelli della Taranta (collezionabili)
@@ -275,7 +275,7 @@ namespace Salento.Missions
             RollVirtualBoard();
         }
 
-        void AddSpot(string id, string poi, string title, string town, Vector2 offset, ActivityType type, string letter)
+        void AddSpot(string id, string poi, string title, string town, Vector2 offset, ActivityType type)
         {
             var world = SalentoWorld.Instance;
             if (!world.TryGetPoi(poi, out var p, out _)) return;
@@ -285,7 +285,7 @@ namespace Salento.Missions
             var spot = new ActivitySpot
             {
                 id = id, poi = poi, title = title, town = town, offset = offset,
-                type = type, mapLetter = letter, worldPos = wp, garage = world.Data.pois.Exists(x => x.id == poi && x.garage),
+                type = type, worldPos = wp, garage = world.Data.pois.Exists(x => x.id == poi && x.garage),
                 marker = MissionMarker.Create(wp, 2.2f, MissionMarker.Kind.Activity, title)
             };
             m_spots.Add(spot);

@@ -18,6 +18,8 @@ Poi:
     picco resta alta fino all'orlo (fino a ALTA_MAX, vedi scogliere()) e la parete la costruisce Scripts/World/Riva.cs;
   - porti: piano a pelo d'acqua attorno ai luoghi "porto";
   - luoghi con un modello 3D o un monumento: spiazzo in piano sotto il modello;
+    (su un pendio ripido il luogo può avere in world.json "spianata": {"quota": m sul mare, "piano": raggio in piano,
+    "raccordo": raggio a cui torna la quota vera}, come punta_palascia: niente scarpate a monte del modello);
   - strade fra i paesi: il terreno è spianato di traverso lungo la strada e il profilo è addolcito;
   - pendenza massima limitata (auto e pedoni devono poter salire ovunque).
 
@@ -422,6 +424,10 @@ def main():
             continue
         if poi.get("modello", poi["id"]) in modelli or poi.get("landmark") in LUOGHI_IN_PIANO:
             x, z = luogo(poi)
+            s = poi.get("spianata")
+            if s:                                        # luogo su un pendio: quota e rampa decise a mano in world.json
+                spiana(h, x, z, s["piano"], s["raccordo"], s["quota"])
+                continue
             # i modelli 3D sono rigidi e larghi (una chiesa è lunga 60 m): spiazzo più grande
             if poi.get("modello", poi["id"]) in modelli:
                 r = max(float(poi.get("clearRadius") or 0), 35.0) + 15.0
@@ -461,6 +467,7 @@ def main():
         d_min = np.full(h.shape, 1e9)
         PASSO = 10.0
         stradine = {r["id"] for r in mondo["roads"] if "da" in r}
+        spiazzi = [(*luogo(p), p["spianata"]) for p in mondo["pois"] if p.get("spianata")]
         fatte = []                                 # (vertici, metri lungo la strada, profilo): servono ai bivi
         for s in json.load(open(strade, encoding="utf-8"))["roads"]:
             sale = pendenze.get(s["id"], PENDENZA_STRADA)
@@ -499,6 +506,12 @@ def main():
                             quota = campiona_linea(altri, at, aq, X_)
                             metri = np.maximum(0, np.abs(t - t[d.argmin()]) - PASSO)
                             q = np.clip(q, quota - sale * metri, quota + sale * metri)
+                # luogo su uno spiazzo deciso a mano ("spianata"): la strada che ci passa sta alla sua quota
+                for x, z, sp in spiazzi:
+                    d = np.hypot(px - x, pz - z)
+                    if d.min() < sp["piano"]:
+                        metri = np.abs(t[:, None] - t[d < sp["piano"]]).min(axis=1)
+                        q = np.clip(q, sp["quota"] - sale * metri, sp["quota"] + sale * metri)
                 inc = s.get("incroci", [])
                 fatte.append((pts, lung, t, q, [(inc[i], inc[i + 1]) for i in range(0, len(inc), 7) if inc[i + 6] == 2]))
             mezza = {"rampa": 6, "raccordo": 9}.get(s.get("tipo"), larghezze.get(s["id"], 9)) * 0.5

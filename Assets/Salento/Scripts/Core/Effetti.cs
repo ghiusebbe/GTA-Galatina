@@ -18,7 +18,10 @@ namespace Salento.Core
         static readonly Vector3 Vento = new Vector3(0.35f, 0f, -0.25f);
 
         static GameObject s_root;
-        static ParticleSystem s_fumo, s_fuoco, s_esplosione, s_scintille, s_lampo, s_gocce, s_cerchi;
+        /// <summary>La colonna di fumo di un incendio grande si vede da lontano, finché la nebbia non la copre.</summary>
+        public const float DistanzaColonna = 900f;
+
+        static ParticleSystem s_fumo, s_colonna, s_fuoco, s_esplosione, s_scintille, s_lampo, s_gocce, s_cerchi;
         static Transform s_cam;
 
         // ------------------------------------------------------------------ effetti continui (chiamati a ogni Update)
@@ -80,6 +83,32 @@ namespace Salento.Core
                 Fumo(pos + Random.insideUnitSphere * 0.3f, velocita * 0.3f + Vector3.up * Random.Range(1.4f, 2.1f),
                      Random.Range(3.0f, 4.5f) * Mathf.Lerp(0.6f, 1f, forza), Random.Range(3.5f, 4.8f),
                      new Color(g, g * 0.97f, g * 0.95f, Mathf.Lerp(0.5f, 0.9f, forza)));
+            }
+        }
+
+        /// <summary>Fumo di un campo che brucia, da vedere arrivando: ogni focolaio manda sbuffi grandi che salendo si stringono
+        /// verso "centro" e fanno una colonna sola, alta una cinquantina di metri. Un contatore per ogni focolaio.</summary>
+        public static void Colonna(Vector3 pos, Vector3 centro, float forza, ref float acc)
+        {
+            forza = Mathf.Clamp01(forza);
+            int n = Quanti(ref acc, 2.8f * forza);
+            if (n == 0 || !Vicino(pos, DistanzaColonna)) return;
+            Prepara();
+            for (int i = 0; i < n; i++)
+            {
+                float g = Random.Range(0.2f, 0.28f), vita = Random.Range(9f, 13f);
+                Vector3 v = (centro - pos) * (0.75f / vita);
+                v.y = Random.Range(1.9f, 2.8f);
+                s_colonna.Emit(new ParticleSystem.EmitParams
+                {
+                    position = pos + Random.insideUnitSphere * 1.1f,
+                    velocity = v + new Vector3(Random.Range(-0.25f, 0.25f), 0f, Random.Range(-0.25f, 0.25f)),
+                    startSize = Random.Range(15f, 23f) * Mathf.Lerp(0.5f, 1f, forza),
+                    startLifetime = vita,
+                    startColor = new Color(g, g * 0.96f, g * 0.9f, Mathf.Lerp(0.15f, 0.42f, forza)),
+                    rotation = Random.Range(0f, 360f),
+                    angularVelocity = Random.Range(-12f, 12f),
+                }, 1);
             }
         }
 
@@ -248,6 +277,11 @@ namespace Salento.Core
             Dissolvenza(s_fumo, 0.12f, 0.6f);
             Frena(s_fumo, 0.9f);
             Spinta(s_fumo, Vento + Vector3.up * 0.35f);
+
+            s_colonna = Crea("Colonna", "fumo", false, 400, true);
+            Crescita(s_colonna, 0.36f, 1f);
+            Dissolvenza(s_colonna, 0.14f, 0.4f);
+            Spinta(s_colonna, Vento * 0.6f + Vector3.up * 0.35f);
 
             s_fuoco = Crea("Fuoco", "fuoco", true, 500, true);
             Crescita(s_fuoco, 1f, 0.45f);

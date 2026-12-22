@@ -93,12 +93,15 @@ namespace Salento.Missions
         {
             Instance = this;
             Save = SalentoSave.Load();
+            CambiLuogo.Compiuta = id => Save != null && Save.IsCompleted(id);
             LoadMissions();
         }
 
         void OnDestroy()
         {
-            if (Instance == this) Instance = null;
+            if (Instance != this) return;
+            Instance = null;
+            CambiLuogo.Compiuta = null;
         }
 
         void LoadMissions()
@@ -387,6 +390,14 @@ namespace Salento.Missions
                     DestroyTag(s.tag);
                     return null;
 
+                case "incendio":   // il luogo diventa com'è dopo la missione e i suoi fuochi si accendono; "despawn" col tag li spegne
+                {
+                    var fuoco = CambiLuogo.Incendia(s.poi, ActiveMission.id);
+                    if (fuoco != null) Tag(s.tag, fuoco.gameObject, false);
+                    else Debug.LogWarning($"[Salento] incendio: '{s.poi}' non ha 'cambi' con 'fuochi' per la missione '{ActiveMission.id}'");
+                    return null;
+                }
+
                 case "bet":
                     return BetStep(s);
 
@@ -668,8 +679,9 @@ namespace Salento.Missions
             Sbarca();
             foreach (var kv in m_tagged)
                 foreach (var go in kv.Value)
-                    if (go != null)
+                    if (go != null && !Incendio.Spegni(go))
                         StartCoroutine(DespawnWhenUnoccupied(go, 8f));
+            CambiLuogo.FineMissione();
             m_tagged.Clear();
             m_mustSurvive.Clear();
             m_timerEnd = -1f;
@@ -773,7 +785,7 @@ namespace Salento.Missions
             if (tag == null || !m_tagged.TryGetValue(tag, out var list)) return;
             foreach (var go in list)
             {
-                if (go == null) continue;
+                if (go == null || Incendio.Spegni(go)) continue;   // un incendio si spegne da sé, piano
                 var p = Ped.Instance;
                 if (p != null && p.CurrentVehicle != null && p.CurrentVehicle.gameObject == go)
                     p.ExitVehicle();

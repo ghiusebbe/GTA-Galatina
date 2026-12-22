@@ -1,33 +1,25 @@
 """
-Santa Croce (Lecce): foto vera della facciata raddrizzata, usata come riferimento per le misure e per il colore.
+Santa Croce (Lecce): foto della facciata raddrizzata con la griglia in metri, per un'occhiata veloce.
 
-    python3 Tools/modelli/lecce_santa_croce_texture.py --prova griglia.png    foto raddrizzata con la griglia in metri
-    python3 Tools/modelli/lecce_santa_croce_texture.py                         rigenera Modelli/textures/lecce_sc_pietra.png
-    (serve Pillow + numpy)
+    python3 Tools/modelli/lecce_santa_croce_texture.py --prova griglia.png        (serve Pillow + numpy)
 
-La foto (Tools/sorgenti/lecce_santa_croce/facciata.jpg, vedi LEGGIMI.md) è presa di sbieco e dal basso:
-la si riporta sul piano della facciata con un'omografia fra gli assi delle due colonne esterne
-(alla base e in cima al capitello). L'altezza H delle colonne è regolata finché il rosone torna tondo.
-Le misure sono in metri sul piano della facciata: x dal centro, z dal piano in cima alla gradinata;
-la facciata di Modelli/citta_salento.py è modellata su quelle quote (la foto non finisce nel gioco).
-lecce_sc_pietra.png: conci lisci di pietra leccese col colore medio del muro nella foto.
-lecce_sc_liscia.png: pietra chiara a grana fine, senza giunti, per colonne, cornici e statue.
+Usa una foto sola (Tools/sorgenti/lecce_santa_croce/facciata.jpg) e un'omografia, quindi vale solo per ciò che sta sul piano
+delle colonne: le cose sporgenti o arretrate vengono sfalsate. Le misure del modello vengono invece da quattro foto con la
+fotocamera ricostruita (Tools/sorgenti/lecce_santa_croce/misure.json, Tools/fotocamera_foto.py).
 """
 import json
 import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.abspath(os.path.join(QUI, "..", ".."))
 FOTO = os.path.join(RADICE, "Tools", "sorgenti", "lecce_santa_croce", "facciata.jpg")
-OUT = os.path.join(RADICE, "Modelli", "textures")
 
 FOTO_PX = [(182.5, 872.5), (826, 886.5), (828.5, 611), (184, 666)]   # assi colonne esterne: basso sx, basso dx, alto dx, alto sx
 A, C, H = 10.85, -0.3, 8.1                                            # semidistanza fra gli assi, centro, altezza colonne
-X0, X1 = -12.1, 11.3                                                  # bordi della facciata nella foto raddrizzata
 Z_ORDINI = (0.0, 13.3, 27.9)                                          # gradinata, cima della balaustra, cima del fastigio
 ROSONE = (0.05, 16.0, 1.62)                                           # centro e raggio del vetro (resta blu)
 ASSE = -0.32                                                          # asse di simmetria della facciata (fra le colonne)
@@ -60,36 +52,6 @@ def cielo_di(out, xs, zs, fuori, soglia=15):
     """Azzurro pieno del cielo (la pietra in ombra è grigia, non azzurra); il vetro del rosone non conta."""
     c = (out[..., 2] > out[..., 0] + soglia) | fuori
     return c & (np.hypot(xs - ROSONE[0], zs - ROSONE[1]) > ROSONE[2])
-
-
-def riempi(out, buchi, giri=400):
-    """Riempie i pixel 'buchi' allargando la pietra vicina: niente bordi azzurri né toppe a tinta unita."""
-    out, buchi = out.copy(), buchi.copy()
-    for _ in range(giri):
-        if not buchi.any():
-            break
-        somma, quanti = np.zeros_like(out), np.zeros(buchi.shape, np.float32)
-        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-            buoni = np.roll(~buchi, (dy, dx), (0, 1))
-            somma += np.roll(out, (dy, dx), (0, 1)) * buoni[..., None]
-            quanti += buoni
-        ora = buchi & (quanti > 0)
-        out[ora] = somma[ora] / quanti[ora][..., None]
-        buchi &= ~ora
-    return out
-
-
-def appiana(out, metri_x, metri_z, forza=0.55):
-    """Attenua le ombre portate (sotto la balconata, accanto alle colonne) senza toccare il dettaglio."""
-    lum = out.mean(axis=2)
-    h, w = lum.shape
-    px = 24.0                                                  # passa da un'immagine con pixel quadrati
-    im = Image.fromarray(np.clip(lum, 0, 255).astype(np.uint8)).resize((int(metri_x * px), int(metri_z * px)), Image.BILINEAR)
-    sfoc = np.asarray(im.filter(ImageFilter.GaussianBlur(0.9 * px)).resize((w, h), Image.BILINEAR)).astype(np.float32)
-    pietra = np.median(lum[lum > 110])
-    guadagno = np.clip((pietra / np.maximum(sfoc, 30.0)) ** forza, 0.85, 1.5)
-    guadagno = np.where(lum < 70, 1.0 + (guadagno - 1.0) * lum / 70.0, guadagno)     # portoni e vetri restano scuri
-    return out * guadagno[..., None]
 
 
 def semplifica(pts, tol):
@@ -142,22 +104,6 @@ def profili():
     return {"fastigio": fastigio, "voluta": voluta, "piede": piede, "statua": statua}
 
 
-def conci(colore, n=256, corsi=8, rng=None):
-    """Paramento liscio di pietra leccese: corsi regolari, giunti sottili, qualche concio più chiaro o più scuro."""
-    rng = rng or np.random.default_rng(11)
-    y, x = np.mgrid[0:n, 0:n]
-    corso = y * corsi // n
-    per_riga = 4
-    xo = (x + corso * 83 + (corso % 2) * (n // (2 * per_riga))) % n
-    blocco = xo * per_riga // n
-    tono = 1 + rng.uniform(-0.045, 0.04, (corsi, per_riga))[corso, blocco]
-    macchie = np.asarray(Image.fromarray(rng.uniform(0, 255, (8, 8)).astype(np.uint8)).resize((n, n), Image.BICUBIC)) / 255.0
-    t = np.array(colore, np.float32) * (tono + (macchie - 0.5) * 0.10 + rng.uniform(-0.02, 0.02, (n, n)))[..., None]
-    giunto = ((y * corsi % n) < corsi) | ((xo * per_riga % n) < per_riga)
-    t[giunto] *= 0.90
-    return np.clip(t, 0, 255).astype(np.uint8)
-
-
 def main():
     if "--prova" in sys.argv:                       # tutta la facciata con la griglia in metri, per misurare
         px = 40
@@ -174,23 +120,7 @@ def main():
             d.line([((x + 14) * px, (31 - z) * px) for x, z in pts], fill=(255, 0, 255), width=2)
         im.save(sys.argv[sys.argv.index("--prova") + 1])
         return
-    os.makedirs(OUT, exist_ok=True)
-    out, xs, zs, fuori = raddrizza(X0, X1, Z_ORDINI[0], Z_ORDINI[1], 512, 512)
-    px = lambda x: int(round((x - X0) / (X1 - X0) * 512))                               # noqa: E731
-    pz = lambda z: int(round((Z_ORDINI[1] - z) / (Z_ORDINI[1] - Z_ORDINI[0]) * 512))    # noqa: E731
-    out = appiana(out, X1 - X0, Z_ORDINI[1] - Z_ORDINI[0])
-    # colore della pietra: il muro nudo fra le due colonne di sinistra, portato alla luminosità della facciata al sole
-    colore = out[pz(4.0):pz(1.2), px(-10.3):px(-9.7)].reshape(-1, 3).mean(axis=0)
-    colore = colore * (0.6 * 0.76 * 255.0 / colore.mean()) + 0.4 * 0.76 * 255.0
-    Image.fromarray(conci([float(c) for c in colore])).save(os.path.join(OUT, "lecce_sc_pietra.png"))
-    # pietra liscia dei membri scolpiti: più chiara, senza giunti, con grana fine e macchie larghe
-    rng = np.random.default_rng(5)
-    n = 128
-    macchie = np.asarray(Image.fromarray(rng.uniform(0, 255, (6, 6)).astype(np.uint8)).resize((n, n), Image.BICUBIC)) / 255.0
-    grana = np.asarray(Image.fromarray(rng.uniform(0, 255, (n, n)).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))) / 255.0
-    t = np.array((228, 213, 190), np.float32) * (1 + (macchie - 0.5) * 0.03 + (grana - 0.5) * 0.07)[..., None]
-    Image.fromarray(np.clip(t, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "lecce_sc_liscia.png"))
-    print("lecce_sc_pietra.png scritta in", OUT, "- colore", [round(float(c) / 255.0, 3) for c in colore])
+    sys.exit("Serve --prova <file.png>: le texture di pietra adesso le genera Modelli/citta_salento.py")
 
 
 if __name__ == "__main__":

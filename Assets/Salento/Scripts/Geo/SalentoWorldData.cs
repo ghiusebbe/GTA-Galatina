@@ -142,8 +142,14 @@ namespace Salento.Geo
         /// <summary>Verso della facciata: 0 = sud, 90 = ovest, 180 = nord, 270 = est.</summary>
         public float heading;
         /// <summary>Alberi e arredi della libreria (Resources/Salento/Props) messi attorno al modello 3D:
-        /// "nome:x,z[,scala]" separati da ';' (x = est, z = nord, in metri dal punto del luogo). Es. "pino_1:7.4,7.4;leccio_2:-6,3,0.9".</summary>
+        /// "nome:x,z[,scala[,giro]]" separati da ';' (x = est, z = nord, in metri dal punto del luogo; giro in gradi, a caso se
+        /// manca). Es. "pino_1:7.4,7.4;leccio_2:-6,3,0.9".</summary>
         public string arredi;
+        /// <summary>Muretti a secco attorno al luogo: spezzate "x,z;x,z;..." separate da '|', nelle stesse coordinate di 'arredi'.
+        /// Sono quelli delle strade (Muretto): pietre vere da vicino, collisione, si scavalcano.</summary>
+        public string muretti;
+        /// <summary>Come cambia il luogo con la storia (World/CambiLuogo.cs): cose che ci sono solo prima o solo dopo una missione.</summary>
+        public List<CambioLuogo> cambi = new List<CambioLuogo>();
         /// <summary>Sagoma da tenere libera oltre al cerchio di clearRadius, per i luoghi larghi e non tondi (un parco):
         /// "x,z;x,z;..." in metri dal punto del luogo (x = est, z = nord). Dentro niente alberi, arredi o edifici automatici.</summary>
         public string clearArea;
@@ -151,8 +157,34 @@ namespace Salento.Geo
         /// Dentro la sagoma la terra e la pavimentazione del paese non vengono stese: fondo e pareti li porta il modello 3D,
         /// che deve anche coprire con un bordo di 3,5 m lo scalino irregolare (fino a 3 m) che resta attorno al buco.</summary>
         public string scavo;
+        /// <summary>Faro acceso di notte: la luce che gira in cima al modello 3D (LuceFaro).</summary>
+        public FaroData faro;
         /// <summary>Acqua che si muove dentro la vasca di un modello (zampilli, spruzzi, suono, fari di notte): vedi World/Fontana.cs.</summary>
         public FontanaData fontana;
+    }
+
+    /// <summary>Un cambiamento del luogo legato a una missione. "prima" e "dopo" si scrivono come "arredi"; "fuochi" sono i punti
+    /// "x,z[,forza]" separati da ';' che il passo "incendio" della missione accende (forza 0-1).</summary>
+    [Serializable]
+    public class CambioLuogo
+    {
+        public string missione;
+        public string prima;
+        public string dopo;
+        public string fuochi;
+    }
+
+    [Serializable]
+    public class FaroData
+    {
+        /// <summary>Centro della lanterna nelle coordinate del modello, in metri (x = destra guardando la facciata, y = altezza, z = dietro).</summary>
+        public Vector3 luce;
+        /// <summary>Secondi dopo cui il ritmo ricomincia, come nel faro vero; 0 = nessuna luce.</summary>
+        public float periodo;
+        /// <summary>Quanti lampi in ogni periodo (Leuca: 3 ogni 15 secondi).</summary>
+        public int lampi = 1;
+        /// <summary>Luce fissa, che non gira: secondi in cui resta accesa in ogni periodo. 0 = gira.</summary>
+        public float acceso;
     }
 
     /// <summary>Misure in metri nel modello del luogo: x = a destra guardando la facciata, d = verso chi guarda, altezze da terra.</summary>

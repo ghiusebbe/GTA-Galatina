@@ -184,6 +184,35 @@ namespace Salento.World
             }
         }
 
+        /// <summary>I campi di una contrada con la loro sagoma vera, tagliata sul confine della contrada (per la mappa, Carta.cs).</summary>
+        public void Sagome(int cx, int cz, System.Action<Campo, List<Vector2>> usa)
+        {
+            if (cx <= m_cx0 || cz <= m_cz0 || cx >= m_cx0 + m_ncx - 1 || cz >= m_cz0 + m_ncz - 1) return;
+            Vector2 c = Centro(cx, cz);
+            var lati = Confini(cx, cz, c);
+            List<Vector2> giro = new List<Vector2>(10), nuovo = new List<Vector2>(10);
+            Ognuno(cx, cz, (campo, _) =>
+            {
+                giro.Clear();
+                giro.Add(campo.Punto(-campo.mezzoU, -campo.mezzoV)); giro.Add(campo.Punto(campo.mezzoU, -campo.mezzoV));
+                giro.Add(campo.Punto(campo.mezzoU, campo.mezzoV)); giro.Add(campo.Punto(-campo.mezzoU, campo.mezzoV));
+                foreach (var s in lati)
+                {
+                    nuovo.Clear();
+                    for (int i = 0; i < giro.Count; i++)
+                    {
+                        Vector2 a = giro[i], b = giro[(i + 1) % giro.Count];
+                        float da = s.z - s.w - (a.x - c.x) * s.x - (a.y - c.y) * s.y, db = s.z - s.w - (b.x - c.x) * s.x - (b.y - c.y) * s.y;
+                        if (da >= 0f) nuovo.Add(a);
+                        if (da >= 0f != db >= 0f) nuovo.Add(Vector2.Lerp(a, b, da / (da - db)));
+                    }
+                    (giro, nuovo) = (nuovo, giro);
+                    if (giro.Count < 3) return;
+                }
+                usa(campo, giro);
+            });
+        }
+
         const float Raggio = Lato * 1.1f;   // oltre, nessun punto è della contrada
         Color32 Riga(Color32 k, int r) => Caso(r + k.a * 5, k.a + 1);
 
