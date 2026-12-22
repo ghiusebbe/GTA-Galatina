@@ -9,6 +9,8 @@ Uso:
   python3 Tools/genera_negozi.py                       (tutti i paesi: Tools/negozi_*.json)
   python3 Tools/genera_negozi.py Tools/negozi_lecce.json [--osm lecce.osm]
   python3 Tools/genera_negozi.py --senza-insegne      (solo posizioni, senza pillow: dopo altezze_dbt.py)
+  python3 Tools/genera_negozi.py --senza-insegne --fermi   (dopo riempi_isolati.py e altezze_ctr.py: i locali che stanno ancora
+                                                       su una facciata col davanti libero restano dove sono, si spostano gli altri)
 
 Le insegne di Galatina sono immagini PNG disegnate qui ("insegne_png": true nel file del paese), oppure
 fatte a mano con l'IA in Tools/grafiche_ia/insegne/<id>.png (vedi prepara_grafica.py), che vincono sul disegno;
@@ -296,6 +298,33 @@ def sign_fields(n):
             "signTesto": n["testo"], "icon": ICONS.index(n["icona"]) if n["icona"] in ICONS else 0}
 
 
+def ancora_buono(x, y, heading, case):
+    """La vetrina già messa sta ancora sul muro esterno di una casa, rivolta in fuori, e davanti non c'è un'altra casa?"""
+    nx, ny = -math.sin(math.radians(heading)), -math.cos(math.radians(heading))
+    vicine = [c for c in case if c[0] - 4 < x < c[1] + 4 and c[2] - 4 < y < c[3] + 4]
+
+    def dentro(px, py, g):
+        si = False
+        for (ax, ay), (bx, by) in zip(g, g[1:]):
+            if (ay > py) != (by > py) and px < (bx - ax) * (py - ay) / (by - ay) + ax:
+                si = not si
+        return si
+
+    for avanti in (0.6, 1.5, 2.5):
+        for lato in (-1.2, 0, 1.2):
+            if any(dentro(x + nx * avanti - ny * lato, y + ny * avanti + nx * lato, c[4]) for c in vicine):
+                return False
+    for c in vicine:
+        for i, ((ax, ay), (bx, by)) in enumerate(zip(c[4], c[4][1:])):
+            L = math.hypot(bx - ax, by - ay)
+            if L < 3 or i in c[5]:
+                continue
+            ux, uy = (bx - ax) / L, (by - ay) / L
+            if 1.2 < (x - ax) * ux + (y - ay) * uy < L - 1.2 and abs((x - ax) * uy - (y - ay) * ux) < 0.35 and abs(uy * nx - ux * ny) > 0.97:
+                return True
+    return False
+
+
 def process(spec_path, osm_path, out_all):
     spec = json.load(open(spec_path, encoding="utf-8"))
     png = spec.get("insegne_png", False)
@@ -396,17 +425,34 @@ def process(spec_path, osm_path, out_all):
         """Facciata più vicina al punto reale che guarda una strada (entro 25 m)."""
         cands = sorted((math.hypot(mx - lx, my - ly), mx, my, nx, ny) for (mx, my, nx, ny, L) in edges
                        if math.hypot(mx - lx, my - ly) < 25)
-        for strict in (True, False):
+        # prima una facciata su strada col davanti libero, poi una col davanti libero, poi una su strada, poi quel che c'è
+        for strada, libera in ((True, True), (False, True), (True, False), (False, False)):
             for dist, mx, my, nx, ny in cands:
                 if any(math.hypot(mx - x, my - y) < 4.5 for x, y in taken):
                     continue
-                if strict and not near_street(mx + nx * 3.5, my + ny * 3.5, 3.0):
+                if strada and not near_street(mx + nx * 3.5, my + ny * 3.5, 3.0):
+                    continue
+                if libera and case and not ancora_buono(mx, my, math.degrees(math.atan2(-nx, -ny)), case):
                     continue
                 return (mx + nx * 0.05, my + ny * 0.05, nx, ny)
         return None
 
+    # --fermi: chi sta ancora bene al suo posto non si muove (e occupa il posto prima degli altri)
+    fermi, case = {}, []
+    if "--fermi" in sys.argv:
+        for b in tdata["buildings"]:
+            g = [(b["points"][i], b["points"][i + 1]) for i in range(0, len(b["points"]) - 1, 2)]
+            case.append((min(q[0] for q in g), max(q[0] for q in g), min(q[1] for q in g), max(q[1] for q in g), g, b.get("comuni", ())))
+        for poi in json.load(open(os.path.join(RES, "negozi.json"), encoding="utf-8"))["pois"]:
+            if poi["town"] == spec["town"] and ancora_buono(*to_local(poi["lat"], poi["lon"]), poi["heading"], case):
+                fermi[poi["id"]] = poi
+                taken.append(to_local(poi["lat"], poi["lon"]))
+
     for n in spec["negozi"]:
         full_name = f"{n['nome']} {n['titolo'].title()}"
+        if n["id"] in fermi:
+            out.append(fermi[n["id"]])
+            continue
         if "lat" in n:
             # locale "ispirato a" un'attività vera: stessa posizione, nome storpiato
             best = place_at(*to_local(n["lat"], n["lon"]))
@@ -480,7 +526,7 @@ def process(spec_path, osm_path, out_all):
             poi.update(sign_fields(n))
         out.append(poi)
 
-    print(f"{spec['town']:13s} {len(out):4d} locali su {len(spec['negozi'])}")
+    print(f"{spec['town']:13s} {len(out):4d} locali su {len(spec['negozi'])}" + (f", {len(out) - len(fermi)} spostati" if "--fermi" in sys.argv else ""))
     out_all += out
 
 
