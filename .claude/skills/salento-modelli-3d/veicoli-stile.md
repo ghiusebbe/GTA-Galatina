@@ -91,7 +91,7 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   - sterzo storto nel modello (462, girato di 12 gradi sul cavalletto): campo `"sterzo"` in `veicoli_esterni.json`, con una zona
     per la ruota (asse verticale) e una per il manubrio (asse inclinato), se no la ruota resta piegata di lato;
   - marchi veri dentro una texture dipinta: campo `"cancella"` (rettangoli in pixel, riempiti col colore attorno);
-  - moto fatte da noi (481, `Modelli/officina/` con `kit_moto.py`, metodo in `salento-veicolo-da-disegni/moto-dalle-foto.md`): campo
+  - moto fatte da noi (481 e 523, `Modelli/officina/` con `kit_moto.py`, metodo in `salento-veicolo-da-disegni/moto-dalle-foto.md`): campo
     `"nostra": true`, che salta colori, scala e raddrizzamento e toglie solo le facce che non si vedono da nessun punto;
   - in gioco (`Car.cs`) ruote e pilota piegano con la moto; il quad (ruote distanti più di 30 cm) tiene la sua carreggiata e non piega.
 - Altri campi del JSON: senza `"muso"` lo capisce dai nomi delle ruote FL/RL; le ruote si raggruppano per posizione
