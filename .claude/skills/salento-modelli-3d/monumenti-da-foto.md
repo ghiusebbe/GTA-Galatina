@@ -49,6 +49,24 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 21. **Guarda anche l'FBX esportato con le facce posteriori nascoste** (`use_backface_culling`), dall'alto e da dietro: in Blender un tetto con le facce girate sembra a posto, in Unity è un buco. `kit.build()` ricalcola il verso delle facce, quindi correggere l'ordine dei punti non serve: fai le falde come un solido chiuso.
 22. **Transenne e grate**: lastra scura intera dietro, pietra traforata davanti a riquadri sotto 0,85 m. Da lontano (`_LOD1`) i riquadri spariscono e resta la finestra scura, non un pannello di pietra.
 23. Paracarri, fioriere e gradini: prima di farli controlla dove passa la strada del gioco (`towns/<paese>.json`), spesso è a filo della facciata.
+24. **Facciate ondulate**: una sola linea di pianta (x, d) letta sulle foto, e zoccolo, muro, architrave e cornici fatti scorrere su quella (`corsa` in
+    `Modelli/maglie_duomo.py`). Le cornici che sporgono molto seguono una pianta semplificata, senza i rientri fra le lesene.
+25. **Ogni camera calcolata va controllata prima di leggerci sopra**: lente plausibile (focale/larghezza da 0,6 in su, più lunga per i dettagli) e altezza
+    dell'occhio credibile. Una camera impossibile può avere uno scarto piccolo e dare quote sbagliate di mezzo metro.
+26. **Torri uguali sui quattro lati**: la foto della sola torre va bene da quattro posizioni. Scegli quella in cui i corpi vicini non la coprono, e
+    controllala con una riga del muro accanto: deve uscire alla stessa quota in più punti.
+27. **L'ortofoto pende**: prima di fidarti di asse e larghezza, correggi con un punto alto di cui conosci la posizione.
+28. **Guarda anche `_LOD1` esportato**: i pezzi piccoli spariscono. Una cupola di tessere separate svanisce: guscio intero sotto, tessere sopra, e il
+    guscio escluso da `togli_nascoste` con `tieni`.
+29. **`robots.txt` si guarda prima di scaricare**, sito per sito: se esclude tutti o i programmi di Anthropic (ClaudeBot, anthropic-ai), quel sito
+    non si usa. La Fototeca Hertziana (`biblhertz.it`) ci esclude: le sue foto non si usano più, neanche solo per misurare.
+30. **Larghezza vera di una facciata quando OSM sbaglia**: si legge dalle ombre a terra nell'ortofoto, non dai tetti, che pendono.
+31. **Due ortofoto di anni diversi pendono in modo diverso**: un punto alto che si sposta fra le due dà insieme la posizione vera e l'altezza.
+    Al Rosario di Lecce il campanile mozzo è venuto 32,5 m da entrambe.
+32. **Statue e vasi staccati dal muro**: la posizione si trova incrociando due foto (`scultura`: `incrocio`, `scosta`, `corsa` per le piante mosse).
+    Una cornice sporge quasi sempre uguale in avanti e di lato: usalo come vincolo quando le foto dal basso non bastano.
+33. **Le case della mappa attorno al modello**: controlla che nessuna sagoma vicina finisca dentro i volumi nuovi, e chiudi con corpi bassi i vuoti
+    che restano dove il gioco toglie la chiesa di OSM. Si fa con `clearArea` (vedi `salento-mondo`).
 
 **In riva al mare** l'orizzonte è un regalo: dice inclinazione e rollio della camera senza segnare altri punti. **Fari e torri tonde**: i bordi
 sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgenti/punta_palascia/`.
@@ -127,15 +145,6 @@ un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.0
 3. Il `.meta` dell'FBX non si tocca: il prefab resta collegato. `scrivi_prefab.py` lancialo se ci sono texture nuove: crea i `.meta` che mancano e non tocca il prefab. Togli dalla cartella `.fbm` le texture vecchie.
 4. Se Blender 4.4 dice "incomplete header" il `.blend` (scaricato davvero, non un segnaposto) è probabilmente salvato da Blender 5: a dicembre 2026 succede con `castro_cattedrale`, `leuca_basilica`, `gallipoli_fontana_greca`, `nardo_fontana_toro`. Il modello sta tutto nello script: rifai il file con `crea` e rilancia lo script.
 5. Mostra **prima e dopo** in una sola immagine, accanto alla foto vera.
-24. **Facciate ondulate**: una sola linea di pianta (x, d) letta sulle foto, e zoccolo, muro, architrave e cornici fatti scorrere su quella (`corsa` in
-    `Modelli/maglie_duomo.py`). Le cornici che sporgono molto seguono una pianta semplificata, senza i rientri fra le lesene.
-25. **Ogni camera calcolata va controllata prima di leggerci sopra**: lente plausibile (focale/larghezza da 0,6 in su, più lunga per i dettagli) e altezza
-    dell'occhio credibile. Una camera impossibile può avere uno scarto piccolo e dare quote sbagliate di mezzo metro.
-26. **Torri uguali sui quattro lati**: la foto della sola torre va bene da quattro posizioni. Scegli quella in cui i corpi vicini non la coprono, e
-    controllala con una riga del muro accanto: deve uscire alla stessa quota in più punti.
-27. **L'ortofoto pende**: prima di fidarti di asse e larghezza, correggi con un punto alto di cui conosci la posizione.
-28. **Guarda anche `_LOD1` esportato**: i pezzi piccoli spariscono. Una cupola di tessere separate svanisce: guscio intero sotto, tessere sopra, e il
-    guscio escluso da `togli_nascoste` con `tieni`.
 
 ## 7. Consegna
 
