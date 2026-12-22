@@ -7,8 +7,8 @@ namespace Salento.World
     /// La riva: il fianco della terra verso il mare, lungo la linea di costa. Quattro tipi (li decide Tools/porti.py nei
     /// paesi, la mappa dei suoli fuori): banchina = muro di pietra col cordolo, scoglio = roccia vera (<see cref="Scogliera"/>):
     /// bassa e frastagliata, o a picco dove il rilievo dice che la costa è alta,
-    /// massi = come lo scoglio ma sotto una scogliera di blocchi (i blocchi li mette Porti), spiaggia = sabbia che scende
-    /// piano fino al fondale. Davanti a tutte, una striscia di schiuma a pelo d'acqua.
+    /// massi = come lo scoglio ma sotto una scogliera di blocchi (i blocchi li mette Porti), spiaggia = la sabbia, che
+    /// stende <see cref="Spiagge"/>. Davanti a tutte, una striscia di schiuma a pelo d'acqua.
     /// La linea va percorsa con la terra a sinistra, come la costa di OpenStreetMap.
     /// </summary>
     public static class Riva
@@ -22,20 +22,13 @@ namespace Salento.World
         /// <summary>Dove finisce la terra dietro la linea di costa: il resto lo copre la striscia della riva.</summary>
         public static float Rientro(string tipo) => tipo == Banchina ? 1f : tipo == Spiaggia ? 2.5f : 1.6f;
 
-        // Sezioni di massi e spiagge, da terra verso il mare: metri dalla linea (positivo = in mare), quota, quanto segue il terreno,
+        // Sezione dei massi, da terra verso il mare: metri dalla linea (positivo = in mare), quota, quanto segue il terreno,
         // quanto è irregolare, coordinata della texture.
         static readonly float[][] s_massi =
         {
             new[] { -3.0f, 0.012f, 1f, 0f, 0f }, new[] { -1.6f, 0.02f, 1f, 0.05f, 0.14f }, new[] { 0f, -0.05f, 1f, 0.12f, 0.30f },
             new[] { 1.8f, -0.62f, 0.4f, 0.18f, 0.52f }, new[] { 4.4f, -1.70f, 0f, 0.25f, 0.75f }, new[] { 6.8f, -3.20f, 0f, 0f, 1f },
         };
-        static readonly float[][] s_spiaggia =
-        {
-            new[] { -5f, 0.012f, 1f, 0f, 0f }, new[] { -2f, 0.012f, 1f, 0.02f, 0.08f }, new[] { 0f, -0.13f, 1f, 0.03f, 0.18f },
-            new[] { 2f, -0.36f, 0.8f, 0.03f, 0.30f }, new[] { 4f, -0.58f, 0.4f, 0.03f, 0.43f }, new[] { 6.5f, -0.80f, 0f, 0.04f, 0.55f },
-            new[] { 12f, -1.25f, 0f, 0.05f, 0.70f }, new[] { 20f, -2.0f, 0f, 0.05f, 0.85f }, new[] { 30f, -3.10f, 0f, 0f, 1f },
-        };
-        static float[][] Sezione(string tipo) => tipo == Spiaggia ? s_spiaggia : s_massi;
 
         /// <summary>capo = metri dal punto più vicino in cui la roccia finisce e comincia altro (spiaggia, banchina).</summary>
         internal struct Stazione { public Vector2 p, n; public float s, capo; }
@@ -88,6 +81,18 @@ namespace Salento.World
             if (mezzo <= 1.5f || Mathf.Min(Mathf.Abs(fuori(m)), Mathf.Abs(Approdo(m, approdi))) > mezzo + 1f) { yield return (da, a); yield break; }
             foreach (var x in Dividi(da, m, fuori, approdi)) yield return x;
             foreach (var x in Dividi(m, a, fuori, approdi)) yield return x;
+        }
+
+        /// <summary>Un raccordo sul bordo del paese che parte da una spiaggia, o ci arriva: è spiaggia anche lui, non uno scoglio.</summary>
+        public static bool VicinoASpiaggia(Tratto raccordo, List<Tratto> costa)
+        {
+            foreach (var t in costa)
+            {
+                if (t.tipo != Spiaggia) continue;
+                foreach (var p in t.punti)
+                    if ((p - raccordo.punti[0]).sqrMagnitude < 400f || (p - raccordo.punti[raccordo.punti.Count - 1]).sqrMagnitude < 400f) return true;
+            }
+            return false;
         }
 
         /// <summary>Costruisce la riva di una catena di tratti (ognuno comincia dove finisce il precedente).</summary>
@@ -146,9 +151,10 @@ namespace Salento.World
                 string k = tipo[i];
                 int j = i;
                 while (j + 1 < p.Count - 1 && tipo[j + 1] == k) j++;
+                if (k == Spiaggia) { i = j + 1; continue; }
                 // da i a j lo stesso tipo: le stazioni, coi vertici veri della linea sempre dentro
                 var st = new List<Stazione>();
-                float lato = k == Scoglio ? (passo > 1f ? PassoScala : PassoPaese) : (k == Banchina ? 7f : k == Spiaggia ? 4f : 2.4f) * passo;
+                float lato = k == Scoglio ? (passo > 1f ? PassoScala : PassoPaese) : (k == Banchina ? 7f : 2.4f) * passo;
                 for (int q = i; q <= j; q++)
                 {
                     float fitto = lato;
@@ -161,7 +167,7 @@ namespace Salento.World
                     int n = Mathf.Max(1, Mathf.CeilToInt((lung[q + 1] - lung[q]) / fitto));
                     for (int e = 0; e < n || (q == j && e == n); e++) st.Add(new Stazione { s = Mathf.Lerp(lung[q], lung[q + 1], (float)e / n) });
                 }
-                float finestra = (k == Spiaggia ? 9f : 3f) * passo;
+                float finestra = 3f * passo;
                 bool gira = chiusa && i == 0 && j == p.Count - 2;     // un giro tutto uguale: non ha capi
                 for (int e = 0; e < st.Count; e++)
                 {
@@ -189,7 +195,7 @@ namespace Salento.World
                     Vector2 qui = pezzo[pezzo.Count / 2].p;
                     if (k == Banchina) Muro(pezzo, terra(k, qui), lastroni);
                     else if (k == Scoglio) Scogliera(pezzo, terra(k, qui), passo > 1f, dietro, oltre, ferma, e == 0 && !gira, f == st.Count - 1 && !gira);
-                    else Pendio(pezzo, k, terra(k, qui), k == Spiaggia ? 6f : 5f, dietro, k == Spiaggia ? oltre * 2.2f : oltre, e == 0, f == st.Count - 1);
+                    else Pendio(pezzo, terra(k, qui), dietro, oltre, e == 0, f == st.Count - 1);
                     if (schiuma != null && k != Scoglio) Schiuma(pezzo, k, schiuma(qui));
                     if (schiuma != null && k == Scoglio) Risacca(pezzo, passo > 1f, dietro, oltre, ferma, schiuma(qui));
                 }
@@ -199,10 +205,10 @@ namespace Salento.World
 
         static Vector3 In3(Vector2 p, float y) => new Vector3(p.x, y, p.y);
 
-        /// <summary>Massi e spiagge: una superficie sola, con le normali morbide.</summary>
-        static void Pendio(List<Stazione> st, string tipo, MeshBuilder mb, float metriTex, float dietro, float oltre, bool tappoDa, bool tappoA)
+        /// <summary>Il fondo sotto i massi: una superficie sola, con le normali morbide.</summary>
+        static void Pendio(List<Stazione> st, MeshBuilder mb, float dietro, float oltre, bool tappoDa, bool tappoA)
         {
-            var sez = Sezione(tipo);
+            var sez = s_massi;
             int w = sez.Length, off = mb.vertices.Count;
             foreach (var x in st)
                 for (int k = 0; k < w; k++)
@@ -218,7 +224,7 @@ namespace Salento.World
                     y += Rilievo.QuotaBassa(q.x, q.y) * sez[k][2];
                     mb.vertices.Add(In3(q, y));
                     mb.normals.Add(Vector3.zero);
-                    mb.uvs.Add(tipo == Massi ? new Vector2(Mathf.Min(1f, k * 0.6f), 0f) : new Vector2(x.s / metriTex, sez[k][4]));
+                    mb.uvs.Add(new Vector2(Mathf.Min(1f, k * 0.6f), 0f));
                 }
             for (int s = 0; s + 1 < st.Count; s++)
                 for (int k = 0; k + 1 < w; k++)
@@ -532,7 +538,7 @@ namespace Salento.World
         /// <summary>Striscia a pelo d'acqua: v = 0 a riva, 1 dove la schiuma è finita. Lungo le banchine parte da 0,45: poca.</summary>
         static void Schiuma(List<Stazione> st, string tipo, MeshBuilder mb)
         {
-            float da = tipo == Spiaggia ? 2.4f : tipo == Banchina ? 0f : 0.6f, a = tipo == Spiaggia ? 11f : tipo == Banchina ? 1.3f : tipo == Massi ? 5.8f : 5f;
+            float da = tipo == Banchina ? 0f : 0.6f, a = tipo == Banchina ? 1.3f : tipo == Massi ? 5.8f : 5f;
             float v0 = tipo == Banchina ? 0.45f : 0f;
             int off = mb.vertices.Count;
             foreach (var x in st)
@@ -569,7 +575,7 @@ namespace Salento.World
         }
 
         /// <summary>Rumore morbido 0..1, sempre uguale nello stesso punto.</summary>
-        static float Rumore(Vector2 p)
+        internal static float Rumore(Vector2 p)
         {
             int x = Mathf.FloorToInt(p.x), y = Mathf.FloorToInt(p.y);
             float fx = p.x - x, fy = p.y - y;

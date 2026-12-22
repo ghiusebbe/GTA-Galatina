@@ -134,13 +134,13 @@ namespace Salento.World
         static Vector2 Destra(Vector2 d) => new Vector2(d.y, -d.x);
 
         /// <summary>Una copia a quota assoluta: l'instancing ci sommerebbe il terreno, che sotto l'acqua non c'entra.</summary>
-        static void SuAcqua(PropLibrary lib, string nome, Matrix4x4 m, float distanza, bool ombre = true)
+        internal static void SuAcqua(PropLibrary lib, string nome, Matrix4x4 m, float distanza, bool ombre = true)
         {
             m.m13 -= Rilievo.Quota(m.m03, m.m23);
             lib.AddInstanced(nome, m, distanza, ombre);
         }
 
-        static void Scatole(MeshBuilder mb, List<float> s, Matrix4x4 m)
+        internal static void Scatole(MeshBuilder mb, List<float> s, Matrix4x4 m)
         {
             if (s == null) return;
             for (int i = 0; i + 5 < s.Count; i += 6)
