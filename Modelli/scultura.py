@@ -25,6 +25,7 @@ centro: testina_piccola, fiore, alloro (leggeri, da ripetere in cerchio con posa
 testa_fastigio, conchiglia, croce_fiorita; con l'origine in basso: leone_passante, vaso_fregio, sirena, angelo_cartiglio; acanto_angolo e
 drago_angolo (pennacchi, angolo in 0,0). Statue da 1,72: fede, fortezza.
 Una figura nuova si fa con scolpisci() e, per la testa, viso().
+Gotico (nato con la Guglia di Soleto): cordone() (colonnine e archi tortili), punte() (file di punte di diamante).
 Linee: nastro() (striscia rilevata lungo una linea), chiocciola() (voluta), curva() (linea morbida per i punti dati).
 """
 import math
@@ -641,6 +642,46 @@ def nastro(mat, punti, largo, d0, d1):
     kit.add(mat, v, f + [[0, 1, 2, 3], [4 * n - 1, 4 * n - 2, 4 * n - 3, 4 * n - 4]])
 
 
+def cordone(mat, punti, r, passo, seg=6, cavo=0.42, capi=2):
+    """colonnina o cornice tortile che segue i punti (x, z, d): `capi` fili attorcigliati, un giro di filo ogni `passo` metri.
+    passo = 0: tondino liscio. Colonnine a cordone, archi e ghimberghe gotiche."""
+    P = [np.array(p, float) for p in punti]
+    lung = [0.0]
+    for a, b in zip(P, P[1:]):
+        lung.append(lung[-1] + float(np.linalg.norm(b - a)))
+    if passo:
+        n = max(2, round(lung[-1] / passo * 3))
+        ss = [lung[-1] * i / n for i in range(n + 1)]
+        P = [np.array([np.interp(s, lung, [p[j] for p in P]) for j in range(3)]) for s in ss]
+        lung = ss
+    v, n, ref = [], len(P), np.array((0.0, 0.0, 1.0))
+    for i, p in enumerate(P):
+        t = P[min(n - 1, i + 1)] - P[max(0, i - 1)]
+        t /= np.linalg.norm(t)
+        u = np.cross(t, ref if abs(t[2]) < 0.95 else np.array((1.0, 0.0, 0.0)))
+        u /= np.linalg.norm(u)
+        w = np.cross(u, t)
+        for k in range(seg):
+            a = 2 * math.pi * k / seg
+            rr = r * (1 - cavo * (0.5 - 0.5 * math.cos(capi * a - 2 * math.pi * lung[i] / passo))) if passo else r
+            v.append(kit.P(*(p + rr * (math.cos(a) * u + math.sin(a) * w))))
+    f = [list(range(seg))[::-1], list(range((n - 1) * seg, n * seg))]
+    f += [[j * seg + k, j * seg + (k + 1) % seg, (j + 1) * seg + (k + 1) % seg, (j + 1) * seg + k] for j in range(n - 1) for k in range(seg)]
+    kit.add(mat, v, f)
+
+
+def punte(mat, x0, x1, z, d, n, lato, alto, dritto=False):
+    """fila di n punte di diamante sul muro (4 triangoli l'una); dritto = in verticale: x0, x1 sono quote e z è la posizione lungo il muro."""
+    v, f = [], []
+    for i in range(n):
+        c = x0 + (x1 - x0) * i / max(1, n - 1)
+        x, h = (z, c) if dritto else (c, z)
+        o = len(v)
+        v += [kit.P(x + a, h + b, d - 0.004) for a, b in ((-lato, -lato), (lato, -lato), (lato, lato), (-lato, lato))] + [kit.P(x, h, d + alto)]
+        f += [[o + k, o + (k + 1) % 4, o + 4] for k in range(4)] + [[o + 3, o + 2, o + 1, o]]
+    kit.add(mat, v, f)
+
+
 def chiocciola(mat, x, z, r, d0, d1, s=1, giri=1.6, spesso=0.24):
     """ricciolo a spirale in un pezzo solo, che si assottiglia verso il centro; s = verso."""
     n = int(giri * 16)
@@ -777,7 +818,7 @@ def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
         for i in range(len(v)):
             a, b = v[i], v[(i + 1) % len(v)]
             k = min(14, max(1, int((a - b).length / passo)))
-            m = min(8, max(1, int((c - a).length / passo)))
+            m = min(8, max(3 if len(v) > 4 else 1, int((c - a).length / passo)))     # dischi: anche punti a metà raggio (centro e orlo possono essere coperti)
             for q in range(k + 1):
                 e = a.lerp(b, q / k)
                 punti += [c.lerp(e, 0.97 * (w + 1) / m) for w in range(m)]

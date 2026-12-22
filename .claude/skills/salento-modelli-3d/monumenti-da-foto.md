@@ -13,7 +13,7 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 |---|---|
 | `Tools/fotocamera_foto.py` | dai punti segnati su più foto ricava le fotocamere e le misure vere, col margine |
 | `Tools/anteprima_modello.py -- --foto` | foto, modello dallo stesso punto e sovrapposizione, in un'immagine sola |
-| `Modelli/scultura.py` | figure scolpite pronte: `figure()` (telamoni, erme, angeli, cherubini, stemmi, capitelli) e `santi()` (Immacolata, Pietro, Giuseppe, orante, soldato, martiri, putto seduto, testina alata, stemma con corona, grappolo, pigna, capitello di lesena) e `bestiario()` (telamoni e bestie da balconata, capitelli con figure e aquile, sirene, leoni, vasi, draghi, rilievi da rosone); `scolpisci()` per farne altre, `leggera()` per le copie da ripetere tante volte, `tornito()` e `muro_tondo()` (rosoni e oculi incassati), `colonna()`, `cornicione()`, `girali()` (fregio), `righe()` (scanalature), `pietre_texture()`, `vesti()`, `arco_muro()`, `collisioni_inizio()/_fine()`, `togli_nascoste()` |
+| `Modelli/scultura.py` | figure scolpite pronte: `figure()` (telamoni, erme, angeli, cherubini, stemmi, capitelli) e `santi()` (Immacolata, Pietro, Giuseppe, orante, soldato, martiri, putto seduto, testina alata, stemma con corona, grappolo, pigna, capitello di lesena) e `bestiario()` (telamoni e bestie da balconata, capitelli con figure e aquile, sirene, leoni, vasi, draghi, rilievi da rosone); `scolpisci()` per farne altre, `leggera()` per le copie da ripetere tante volte, `tornito()` e `muro_tondo()` (rosoni e oculi incassati), `colonna()`, `cornicione()`, `girali()` (fregio), `righe()` (scanalature), `pietre_texture()`, `vesti()`, `arco_muro()`, `cordone()` (colonnine e archi tortili), `punte()` (file di punte di diamante), `collisioni_inizio()/_fine()`, `togli_nascoste()` |
 | `Tools/controlla_aerea.py --modelli <id>` | pianta e posizione sull'ortofoto |
 | `Tools/scrivi_prefab.py` | prefab e `.meta` quando Unity non c'è |
 
@@ -32,7 +32,8 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 4. **Foto ritagliata da un lato** (la chiesa sta tutta a sinistra o a destra, o il fianco si vede quando la fotocamera trovata dice che non si potrebbe): metti `"ritagliata": true` alla foto.
 5. **Foto già "raddrizzata"** (linee verticali perfette, presa dal basso): spesso è anche schiacciata in altezza, e la fotocamera viene lontanissima (170 m). Allungala finché un rosone o un oculo misura tondo (a Santa Croce: altezza divisa per 0,90) e usa le colonne a piombo come vincolo (`tol` di pochi centimetri su x).
 6. Se le porte stanno sopra una gradinata tieni z = 0 sulla soglia, metti `"terra": <altezza>` in `modello` e alza tutto nella ricetta: il `.blend` deve comunque poggiare a 0.
-7. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
+7. **Torre o guglia uguale su tutti i lati**: ogni foto vale per tutte le facce, da qualunque parte sia presa. Segna i due spigoli di ogni cornice e ricava fotocamere, mezza larghezza e quota di ogni livello tutte insieme (a Soleto cinque foto, scarto 2 pixel). Le quote del modello vecchio non sono un punto di partenza: a Soleto il carparo era alto 4 m di troppo. Controprova: l'altezza totale di OSM.
+8. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
 
 ## 3. Costruire, nell'ordine
 
@@ -70,15 +71,18 @@ Errori già fatti, da cercare apposta:
 | Coronamento troppo alto o basso visto da sotto | sporgenza sbagliata di mezzo metro | sulle parti alte un errore di sporgenza diventa altezza: confronta foto e modello affiancati, poi correggi la quota |
 | Statua fuori posto in una foto sola | profondità sbagliata | incrocia due foto: la posizione giusta è dove le due linee di vista si toccano |
 | Vetri degli oculi spariti | `togli_nascoste()` non vede i fondi stretti | `tieni=` attorno ai vetri incassati |
+| Buchi in una superficie colorata a pezzetti (maioliche) | ogni quadretto è un foglio singolo e il verso viene scelto a caso | materiali in `kit.FLAT_SHEETS`, verso deciso a mano, `remove_doubles` dopo `kit.build()` |
+| Fondo scuro di un oculo sparito | bordo e centro erano coperti dalla cornice e dal fiore | `togli_nascoste()` ora prova anche i punti a metà raggio |
+| Anteprima con le texture vecchie | l'FBX di prova pesca la `.fbm` del modello di prima | una cartella separata per ogni FBX |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
 
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
-- `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`;
+- `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`. Se si mescolano i colori (maioliche, muri di due pietre) metti `ob["lod1_fermi"] = "mat1,mat2"`: quei materiali non vengono alleggeriti. Le lastre da 1-2 cm sul muro da lontano spariscono: fai due muri veri;
 - `_collider` sotto 2.000-3.000: se il conteggio è più alto metti una collezione `Collider`;
 - arredi e pezzi ripetuti molte volte (lampioni, panchine, case) restano leggeri: lì il numero si moltiplica;
 - texture da 128 a 256 px: sul telefono pesano più dei triangoli;

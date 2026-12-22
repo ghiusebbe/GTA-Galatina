@@ -23,7 +23,7 @@ Questi sei sono nati con gli script di `Tools/modelli/` e l'FBX direttamente in 
 
 | Luogo | File | Script |
 |---|---|---|
-| Guglia di Raimondello, Soleto | `Landmarks/soleto_guglia.fbx` | `Tools/modelli/soleto_guglia.py` |
+| Guglia di Raimondello, Soleto | `Landmarks/soleto_guglia.fbx` | `Modelli/citta_salento.py` (rifatta) |
 | Porta Napoli, Lecce (con il fornice percorribile) | `Landmarks/lecce_porta_napoli.fbx` | `Tools/modelli/lecce_porta_napoli.py` |
 | Colonna di Sant'Oronzo, Lecce | `Landmarks/lecce_santoronzo.fbx` | `Tools/modelli/lecce_santoronzo.py` |
 | Faro di Santa Maria di Leuca | `Landmarks/leuca_faro.fbx` | `Tools/modelli/leuca_faro.py` |
@@ -152,7 +152,7 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 | `lecce_porta_napoli` | `Modelli/monumenti.py` | Porta Napoli dalle foto Wikimedia, allineata alla sagoma OSM, stemma di Carlo V e iscrizione |
 | `lecce_santoronzo` | `Modelli/monumenti.py` | Colonna di Sant'Oronzo dalle foto Wikimedia: piedistallo, doppio capitello barocco, statua in bronzo |
 | `galatina_casa_nonna` | `Modelli/monumenti.py` | Casa di nonna Tetta: casa a corte salentina con cancello in ferro e arredi CC0 Poly Haven |
-| `soleto_guglia` | `Modelli/citta_salento.py` | Guglia di Raimondello rifatta tutta di geometria da OSM e foto Wikimedia: basamento e primo ordine in conci di carparo, file di archetti trilobati su mensole, due ordini in pietra leccese con bifore aperte (colonnina tortile, strombo a colonnine, riquadro), grifi sugli spigoli, balaustra traforata, lanterna ottagonale con otto bifore e cupola a maioliche a spina di pesce (40k triangoli) |
+| `soleto_guglia` | `Modelli/citta_salento.py` | Guglia di Raimondello, rifatta a dicembre 2026 con le misure ricavate da cinque foto: due piani in conci di carparo coi cantonali chiari e la parte bassa rifatta, file di archetti trilobati su mensole e mascherine, due ordini in pietra leccese con bifore aperte (strombo a tre colonnine per parte, a cordone in alto, archi concentrici, bestie sulle imposte), grifi sugli spigoli, balaustra traforata, lanterna ottagonale aperta con otto bifore a ghimberga e cupola a maioliche a zig-zag (160k triangoli) |
 | `leuca_faro` | `Modelli/monumenti.py` | Faro di Santa Maria di Leuca (48 m) dalle foto Wikimedia, allineato alla sagoma OSM |
 | `masseria_li_ragni` | `Modelli/monumenti.py` | Masseria fortificata salentina con torre colombaia, portale carraio apribile e corte con arredi CC0 |
 | `galatina_stazione` | `Modelli/citta_salento.py` | Stazione di Galatina, tutta modellata: pianta, pensilina e marciapiedi da OpenStreetMap; fronte (lesene a bugne, tre arcate vetrate, nicchie, attico a gradino, insegna verde) e pensilina a piramidi dalle foto; lato binari, giardini e casotto plausibili. Le palme sono la `palma_2` della libreria (campo `arredi`). 36k triangoli, collisioni a mano. Fonti in `Tools/sorgenti/galatina_stazione/LEGGIMI.md` |
