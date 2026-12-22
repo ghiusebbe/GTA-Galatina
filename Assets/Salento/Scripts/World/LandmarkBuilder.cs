@@ -128,6 +128,7 @@ namespace Salento.World
                     l.color = new Color(1f, 0.86f, 0.62f);
                     l.shadows = LightShadows.None;
                 }
+                Fontana.Crea(go.transform, poi.fontana, m);
                 return;
             }
 

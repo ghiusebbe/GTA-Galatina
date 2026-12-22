@@ -69,6 +69,7 @@ namespace Salento.Core
 
         public static float RadioVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.radio : 0.5f;
         public static float SirenVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sirene : 0.4f;
+        public static float AmbienteVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.ambiente : 0.5f;
         public static float SfxVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sfx : 0.7f;
 
         void Awake() => EnsureInitialized();
@@ -167,6 +168,7 @@ namespace Salento.Core
             Register("cicadas",  () => SynthCicadasLoop(2.5f));
             Register("sea",      () => SynthSeaLoop(3.5f));
             Register("rain",     () => SynthRainLoop(2.8f));
+            Register("fontana",  () => SynthFontanaLoop(3.2f));
             Register("thunder",  () => SynthThunder(1.8f));
             Register("siren",    () => SynthItalianSirenLoop(1.2f));
 
@@ -763,6 +765,38 @@ namespace Salento.Core
             }
             CrossfadeLoop(data, SampleRate / 5);
             return MakeClip("rain", data);
+        }
+
+        /// <summary>Zampilli che ricadono in una vasca: fruscio chiaro e tante gocce, ognuna un "plin" breve che sale di tono.</summary>
+        static AudioClip SynthFontanaLoop(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(808);
+            float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.62f + noise * 0.38f;
+                lp2 = lp2 * 0.90f + noise * 0.10f;
+                float giro = 0.85f + 0.15f * Mathf.Sin(2f * Mathf.PI * 5f * i / n);   // il getto non cade mai uguale
+                data[i] = (lp - lp2) * 0.34f * giro;
+            }
+            CrossfadeLoop(data, SampleRate / 5);
+            int gocce = Mathf.RoundToInt(dur * 85f);
+            for (int g = 0; g < gocce; g++)
+            {
+                int da = rng.Next(n), lunga = SampleRate / 100 * rng.Next(2, 6);
+                float f = 420f * Mathf.Pow(2f, (float)rng.NextDouble() * 2.3f), forza = 0.05f + 0.13f * (float)rng.NextDouble(), fase = 0f;
+                for (int i = 0; i < lunga; i++)
+                {
+                    float u = (float)i / lunga;
+                    fase += 2f * Mathf.PI * f * (1f + 0.35f * u) / SampleRate;
+                    data[(da + i) % n] += Mathf.Sin(fase) * forza * (1f - u) * (1f - u) * Mathf.Min(1f, u * 12f);   // a cavallo del giro: nessuno scatto
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            return MakeClip("fontana", data);
         }
 
         static AudioClip SynthThunder(float dur)

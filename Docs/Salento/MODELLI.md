@@ -148,7 +148,7 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 | `galatina_bar` | `Modelli/piazza.py` | Bar Sport (di fantasia), ingombro 12 x 9 m come il segnaposto |
 | `galatina_pasticceria` | `Modelli/piazza.py` | Pasticceria De Paolis (di fantasia) |
 | `galatina_cappella` | `Modelli/galatina_cappella.py` | Cappella di San Paolo dentro Palazzo Tondi-Vignola, misurata su cinque foto: facciata col balcone, cappella con l'altare, androne e corte col pozzo di San Paolo, tutti visitabili |
-| `galatina_pupa` | `Modelli/piazza.py` | Fontana della Pupa (Piazza Alighieri) con palme Washingtonia |
+| `galatina_pupa` | `Modelli/piazza.py` | "Lampada senza luce", la Pupa di Gaetano Martinez, misurata su quattro foto: bronzo, vasca, isola con le palme (43k triangoli); zampilli, suono e fari li mette il gioco (campo `fontana`) |
 | `lecce_porta_napoli` | `Modelli/monumenti.py` | Porta Napoli dalle foto Wikimedia, allineata alla sagoma OSM, stemma di Carlo V e iscrizione |
 | `lecce_santoronzo` | `Modelli/monumenti.py` | Colonna di Sant'Oronzo dalle foto Wikimedia: piedistallo, doppio capitello barocco, statua in bronzo |
 | `galatina_casa_nonna` | `Modelli/monumenti.py` | Casa di nonna Tetta: casa a corte salentina con cancello in ferro e arredi CC0 Poly Haven |

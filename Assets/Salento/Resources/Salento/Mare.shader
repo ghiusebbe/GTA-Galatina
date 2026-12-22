@@ -10,6 +10,7 @@ Shader "Salento/Mare"
         _Fondo ("Acqua profonda", Color) = (0.02, 0.15, 0.30, 1)
         _Onde ("Onde (RG = pendenza)", 2D) = "gray" {}
         _Forza ("Forza delle increspature", Float) = 0.55
+        _Passo ("Fittezza e velocità delle onde (1, 1 = mare; di più nelle vasche)", Vector) = (1, 1, 0, 0)
     }
     SubShader
     {
@@ -32,6 +33,7 @@ Shader "Salento/Mare"
             fixed4 _Color, _Fondo;
             sampler2D _Onde;
             float _Forza;
+            float4 _Passo;
 
             struct v2f
             {
@@ -51,8 +53,8 @@ Shader "Salento/Mare"
 
             fixed4 frag (v2f i) : SV_Target
             {
-                float2 p = i.wpos.xz;
-                float t = _Time.y;
+                float2 p = i.wpos.xz * _Passo.x;
+                float t = _Time.y * _Passo.y;
                 float3 versoCamera = _WorldSpaceCameraPos - i.wpos;
                 float vicino = saturate(1 - length(versoCamera) / 220);
 
