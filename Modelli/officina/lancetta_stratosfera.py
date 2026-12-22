@@ -392,7 +392,7 @@ def finestre(off, cab, vetro_av, cornice):
     """Parabrezza avvolgente (facce già pronte), vetri delle porte dal disegno, vetro sotto le lamelle."""
     for f in cornice:
         f.material_index = 1
-    vetro, guarn = kit.apri_finestra(cab, lambda f, v=set(vetro_av): f in v, cornice=0.012)
+    vetro, guarn = kit.apri_finestra(cab, lambda f, v=set(vetro_av): f in v, cornice=0.012, fianchi=True)
     off.oggetto("Windshield", vetro, off.m("vetro"))
     lun = f_tab([(y, x) for y, x in D.linea("lunotto_pianta", passo=0.1, finestra=1)])
     y0, y1 = 0.622, 1.108
@@ -402,7 +402,7 @@ def finestre(off, cab, vetro_av, cornice):
     prove = [("Glass_Rear", poli, "sopra", 1, lambda f: c_(f).y > 0.56 and f.normal.z > 0.3)]
     for s in (1, -1):
         prove.append(("Glass_Driver" if s > 0 else "Glass_Passanger", D.vetro("porta"), "fianco", s, alto))
-    kit.apri_vetri(off, cab, prove)
+    kit.apri_vetri(off, cab, prove, convesso=True)
     kit.unisci(cab, guarn, 1)
 
 
@@ -867,7 +867,7 @@ def main():
         interni(off)
         scarico(off)
     o = off.oggetto("Body", bm, off.m("corpo"), off.m("fessura"))
-    kit.liscia(o, 20)
+    kit.liscia(o, 20, pesata=True)
     for p in o.data.polygons:                # il bordo tondo del muso, tagliato attorno ai fari: come la spalla degli sportelli
         if p.material_index == 0 and p.normal.z > 0.6 and -1.92 < p.center.y < -1.80 and 0.50 < p.center.z < 0.54:
             p.use_smooth = False
