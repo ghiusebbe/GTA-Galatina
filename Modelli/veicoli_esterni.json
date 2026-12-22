@@ -1,5 +1,5 @@
 {
-  "note": "Veicoli presi da Sketchfab (CC-BY 4.0) e messi nel formato del gioco da Modelli/veicoli_esterni.py. 'zip' = il file scaricato da Sketchfab (formato glTF) in Modelli/veicoli_esterni/; 'muso' = da che parte guarda il davanti dopo l'import (+X, -X, +Y, -Y); 'lunghezza' = metri veri; 'vernice' = texture della carrozzeria da usare al posto di quella del modello (dentro lo zip), così il colore dato dal gioco si vede; 'livrea' = colori e scritte fissi (il gioco non li ricolora): materiale, fondo e tetto (rgb), tinta (moltiplica la texture del modello), fianco e cofano (disegni in metri fatti da Tools/genera_livree.py, messi su una pellicola staccata dalla lamiera); 'togli' = pezzi del modello da buttare (espressione sul nome); 'barra_blu' = lampeggiante blu sottile al posto di quello del modello; 'targa' = testo della targa; 'pezzi' = per nome del pezzo (espressione): [pezzo del gioco, materiale] tenendo la sua texture, per i vetrini di fari e fanali che nel modello hanno il disegno sul vetro; 'budget' = triangoli diversi da quelli comuni per questo modello (sotto e scarichi che si vedono); livrea 'dipinto' = viste piatte (sinistra, destra, sopra) dipinte con Nano Banana e proiettate sulla carrozzeria (vince su fianco, cofano e tetto); 'pulisci' (in livrea) = toglie bande e scritte dipinte nella texture, tranne i rettangoli UV dati; 'ruote': 2 = moto/scooter (ruote trovate fra i pezzi staccati, cavalletto tolto); 'materiali' = nome fisso per un materiale del modello; 'texture_px' = lato delle texture di quel modello. 'sportelli' = ritaglia gli sportelli davanti dalla carrozzeria (Porta0/Porta1, cerniera davanti, col loro vetro): serve che il modello abbia i vetri laterali separati (Glass_Driver/Glass_Passanger). 'sportelli' può anche essere un dizionario di ritocchi (vedi sportelli() nello script: avanti, dietro, avanti_basso, sotto, isole, 'specchietto', 'verso': 'su'). 'fari_scomparsa' = cassetta coi fari sotto i coperchi che il modello manda al pezzo 'Faro'. Senza 'muso' lo script lo capisce dai nomi delle ruote (FL/RL). Gli id sostituiscono quelli fatti da Modelli/veicoli.py, che li salta.",
+  "note": "Veicoli presi da Sketchfab (CC-BY 4.0) e messi nel formato del gioco da Modelli/veicoli_esterni.py. 'zip' = il file scaricato da Sketchfab (formato glTF) in Modelli/veicoli_esterni/; 'muso' = da che parte guarda il davanti dopo l'import (+X, -X, +Y, -Y); 'lunghezza' = metri veri; 'vernice' = texture della carrozzeria da usare al posto di quella del modello (dentro lo zip), così il colore dato dal gioco si vede; 'livrea' = colori e scritte fissi (il gioco non li ricolora): materiale, fondo e tetto (rgb), tinta (moltiplica la texture del modello), fianco e cofano (disegni in metri fatti da Tools/genera_livree.py, messi su una pellicola staccata dalla lamiera); 'togli' = pezzi del modello da buttare (espressione sul nome); 'barra_blu' = lampeggiante blu sottile al posto di quello del modello; 'targa' = testo della targa; 'pezzi' = per nome del pezzo (espressione): [pezzo del gioco, materiale] tenendo la sua texture, per i vetrini di fari e fanali che nel modello hanno il disegno sul vetro; 'budget' = triangoli diversi da quelli comuni per questo modello (sotto e scarichi che si vedono); livrea 'dipinto' = viste piatte (sinistra, destra, sopra) dipinte con Nano Banana e proiettate sulla carrozzeria (vince su fianco, cofano e tetto); 'pulisci' (in livrea) = toglie bande e scritte dipinte nella texture, tranne i rettangoli UV dati; 'ruote': 2 = moto/scooter (ruote trovate fra i pezzi staccati, cavalletto tolto); 'materiali' = nome fisso per un materiale del modello; 'texture_px' = lato delle texture di quel modello. Gli sportelli che si aprono non si scrivono qui: li ha ogni voce che ha la sua linea in Modelli/sportelli.json. 'fari_scomparsa' = cassetta coi fari sotto i coperchi che il modello manda al pezzo 'Faro'. Senza 'muso' lo script lo capisce dai nomi delle ruote (FL/RL). Gli id sostituiscono quelli fatti da Modelli/veicoli.py, che li salta.",
   "budget": {
     "Ruota": 520, "Interni": 900, "DettagliScocca": 1300
   },
@@ -8,39 +8,39 @@
     {
       "id": "406", "nome": "Milano '95", "zip": "milano_95.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/milano-95-low-poly-model-122a22d210234596ad23623588d0d166",
-      "muso": "+X", "sportelli": true, "lunghezza": 3.85
+      "muso": "+X", "lunghezza": 3.85
     },
     {
       "id": "414", "nome": "Milano '95 Interceptor", "zip": "milano_95_interceptor.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/milano-95-interceptor-low-poly-model-0c89233ec030458dbeceda99dbb8533f",
-      "muso": "+X", "lunghezza": 3.95, "sportelli": true, "togli": "lightbar|copstuff", "barra_blu": true, "targa": "CC123AB",
+      "muso": "+X", "lunghezza": 3.95, "togli": "lightbar|copstuff", "barra_blu": true, "targa": "CC123AB",
       "livrea": {"materiale": "blu_cc", "dipinto": "veicoli_esterni/dipinto_414", "retro": [0.02, 0.03, 0.10]}
     },
     {
       "id": "466", "nome": "Asti Stradale '89", "zip": "asti_stradale_89.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/asti-stradale-89-low-poly-model-97b15b067111443ebe05840137b49c65",
-      "muso": "+X", "sportelli": true, "lunghezza": 3.90
+      "muso": "+X", "lunghezza": 3.90
     },
     {
       "id": "566", "nome": "Sanremo '70", "zip": "sanremo_70.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/sanremo-70-low-poly-model-b2261c471645417a8b7e5882d541c248",
-      "muso": "+X", "sportelli": true, "lunghezza": 4.30
+      "muso": "+X", "lunghezza": 4.30
     },
     {
       "id": "422", "nome": "Nevada Special '92", "zip": "nevada_special_92.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/nevada-special-92-retro-styled-model-f4ef1099f7de41d2a9867c6eae5d5275",
-      "muso": "-X", "sportelli": true, "lunghezza": 4.75, "vernice": "textures/NevadaSpecial92_White_baseColor.png"
+      "muso": "-X", "lunghezza": 4.75, "vernice": "textures/NevadaSpecial92_White_baseColor.png"
     },
     {
       "id": "588", "nome": "French delivery van", "zip": "french_delivery_van.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/french-delivery-van-low-poly-model-a350a422d200485ea57778dc42139edc",
-      "muso": "-X", "sportelli": true, "lunghezza": 4.30,
+      "muso": "-X", "lunghezza": 4.30,
       "livrea": {"materiale": "bianco_auto", "tinta": [0.97, 0.94, 0.86], "fianco": "veicoli_esterni/livrea_furgone_pasticceria_fianco.png"}
     },
     {
       "id": "416", "nome": "Shvan '92 Ambulance", "zip": "shvan_92_ambulanza.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/shvan-92-ambulance-low-poly-model-2856dd3c61f940909dced9a5c0379484",
-      "sportelli": true, "lunghezza": 5.30, "togli": "lightbar", "barra_blu": true, "targa": "AM118LE",
+      "lunghezza": 5.30, "togli": "lightbar", "barra_blu": true, "targa": "AM118LE",
       "livrea": {"materiale": "bianco_auto", "dipinto": "veicoli_esterni/dipinto_416", "retro": [0.97, 0.97, 0.95]}
     },
     {
@@ -51,27 +51,27 @@
     {
       "id": "492", "nome": "Kiri '86", "zip": "kiri_86.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/kiri-86-low-poly-model-5c17c582ef9549798f694b660feea42a",
-      "sportelli": true, "lunghezza": 4.18
+      "lunghezza": 4.18
     },
     {
       "id": "516", "nome": "Tozzo '98", "zip": "tozzo_98.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/tozzo-98-low-poly-model-d43bb748da364af2b3f0a9348365f0fb",
-      "sportelli": true, "lunghezza": 4.43
+      "lunghezza": 4.43
     },
     {
       "id": "549", "nome": "Ukrainer '79", "zip": "ukrainer_79.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/ukrainer-79-low-poly-model-7129af29b710479ca62cd5376fbc4aa4",
-      "sportelli": true, "lunghezza": 4.26
+      "lunghezza": 4.26
     },
     {
       "id": "550", "nome": "Kiri '94", "zip": "kiri_94.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/kiri-94-low-poly-model-b92072c8cd9d4ee6b3c0be45de48223c",
-      "sportelli": true, "lunghezza": 4.34
+      "lunghezza": 4.34
     },
     {
       "id": "547", "nome": "Lasley '67", "zip": "lasley_67.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lasley-67-low-poly-model-1269720ec7b84c899eac77c1d325141e",
-      "sportelli": true, "lunghezza": 3.40
+      "lunghezza": 3.40
     },
     {
       "id": "400", "nome": "Eugene MK6 '65", "zip": "eugene_mk6_65.zip",
@@ -81,78 +81,78 @@
     {
       "id": "440", "nome": "LCT 3000 '95", "zip": "lct_3000_95.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lct-3000-95-low-poly-model-663a0953c038434a918cb85725c88ffa",
-      "sportelli": true, "lunghezza": 5.60
+      "lunghezza": 5.60
     },
     {
       "id": "418", "nome": "Shvan '92", "zip": "shvan_92.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/shvan-92-low-poly-model-09d718c9cf72401b8534d265a06a803f",
-      "sportelli": true, "lunghezza": 4.70
+      "lunghezza": 4.70
     },
     {
       "id": "543", "nome": "Conquer '89 Pickup", "zip": "conquer_89_pickup.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/conquer-89-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f",
-      "sportelli": true, "lunghezza": 4.40
+      "lunghezza": 4.40
     },
     {
       "id": "421", "nome": "Carter '98", "zip": "carter_98.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/carter-98-low-poly-model-3af773617c7f481da2ba5d307412ce35",
-      "sportelli": true, "lunghezza": 4.89
+      "lunghezza": 4.89
     },
     {
       "id": "445", "nome": "Murphy '92", "zip": "murphy_92.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/murphy-92-low-poly-model-bae7fbb58bc04de1ab2d62cd056a4652",
-      "sportelli": true, "lunghezza": 4.69
+      "lunghezza": 4.69
     },
     {
       "id": "427", "nome": "Ace '11", "zip": "ace_11.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd",
-      "sportelli": true, "lunghezza": 3.84
+      "lunghezza": 3.84
     },
     {
       "id": "546", "nome": "Tiara GT '83", "zip": "tiara_gt_83.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/tiara-gt-83-low-poly-model-8918b07a427443cd8d1b334d9ad213a5",
-      "sportelli": true, "lunghezza": 3.94
+      "lunghezza": 3.94
     },
     {
       "id": "479", "nome": "Sialia SW '68", "zip": "sialia_sw_68.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/sialia-sw-68-low-poly-model-eea2291a90f04a4b860c9e74be14f2d6",
-      "sportelli": true, "lunghezza": 4.30
+      "lunghezza": 4.30
     },
     {
       "id": "551", "nome": "Libeccio V6 '91", "zip": "libeccio_v6_91.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/libeccio-v6-91-low-poly-model-2e14302c06b546b0821af441da718b68",
-      "sportelli": true, "lunghezza": 4.33
+      "lunghezza": 4.33
     },
     {
       "id": "415", "nome": "Trinity '03", "zip": "trinity_03.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/trinity-03-low-poly-model-32ac065960334899afc8ff6fbb2d79ee",
-      "sportelli": true, "lunghezza": 4.66, "barra_blu": true, "targa": "PS123AB",
+      "lunghezza": 4.66, "barra_blu": true, "targa": "PS123AB",
       "livrea": {"materiale": "azzurro_ps", "dipinto": "veicoli_esterni/dipinto_415", "retro": [0.27, 0.43, 0.64]}
     },
     {
       "id": "420", "nome": "Kiri '10", "zip": "kiri_10.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/kiri-10-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6",
-      "sportelli": true, "lunghezza": 4.60, "targa": "LE420TX", "insegna_taxi": "veicoli_esterni/livrea_taxi_insegna.png",
+      "lunghezza": 4.60, "targa": "LE420TX", "insegna_taxi": "veicoli_esterni/livrea_taxi_insegna.png",
       "livrea": {"materiale": "bianco_auto", "dipinto": "veicoli_esterni/dipinto_420", "retro": [0.95, 0.95, 0.93]}
     },
     {"id": "403", "nome": "Compact '07", "zip": "compact_07.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/compact-07-low-poly-model-25c6874d173a4f6ca63e150bbd505686", "lunghezza": 2.75},
-    {"id": "407", "nome": "Urban '10", "zip": "urban_10.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d", "sportelli": true, "lunghezza": 3.68},
-    {"id": "419", "nome": "Sigil '07", "zip": "sigil_07.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/sigil-07-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1", "sportelli": true, "lunghezza": 3.96},
-    {"id": "410", "nome": "Placeholder MV6 '83", "zip": "placeholder_mv6_83.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/placeholder-mv6-83-low-poly-model-d78bdfc34e024ac7926853f9ae863190", "sportelli": true, "lunghezza": 3.38},
-    {"id": "529", "nome": "Olympic '95", "zip": "olympic_95.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/olympic-95-low-poly-model-4809a093a0f341409757298a9e7e0003", "sportelli": true, "lunghezza": 4.35},
-    {"id": "411", "nome": "Lolita '91", "zip": "lolita_91.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lolita-91-low-poly-model-128691a403ec4dd5af28c2e7c9037a3a", "togli": "popup|lolita91_headlights", "sportelli": true, "lunghezza": 4.25},
+    {"id": "407", "nome": "Urban '10", "zip": "urban_10.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/urban-10-low-poly-model-2866efdfa943484391ef8313768e074d", "lunghezza": 3.68},
+    {"id": "419", "nome": "Sigil '07", "zip": "sigil_07.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/sigil-07-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1", "lunghezza": 3.96},
+    {"id": "410", "nome": "Placeholder MV6 '83", "zip": "placeholder_mv6_83.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/placeholder-mv6-83-low-poly-model-d78bdfc34e024ac7926853f9ae863190", "lunghezza": 3.38},
+    {"id": "529", "nome": "Olympic '95", "zip": "olympic_95.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/olympic-95-low-poly-model-4809a093a0f341409757298a9e7e0003", "lunghezza": 4.35},
+    {"id": "411", "nome": "Lolita '91", "zip": "lolita_91.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lolita-91-low-poly-model-128691a403ec4dd5af28c2e7c9037a3a", "togli": "popup|lolita91_headlights", "lunghezza": 4.25},
     {"id": "423", "nome": "Bokaroo '67", "zip": "bokaroo_67.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/bokaroo-67-low-poly-model-22015d1863d6455aa31cfd738b972c50", "lunghezza": 3.72},
-    {"id": "478", "nome": "Lightbody '90 MD Utility", "zip": "lightbody_90_md_utility.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lightbody-90-md-utility-low-poly-model-d3aca50a8f2b4917bb9f4ce2bf1ccfe5", "sportelli": true, "lunghezza": 5.0},
-    {"id": "455", "nome": "Lightbody '90 MD Flatbed", "zip": "lightbody_90_md_flatbed.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lightbody-90-md-flatbed-low-poly-model-39195e554c7a41a2884186c10d5079c0", "sportelli": true, "lunghezza": 6.5},
-    {"id": "498", "nome": "LCT 3000 '07", "zip": "lct_3000_07.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052", "sportelli": true, "lunghezza": 6.0},
-    {"id": "425", "nome": "Shvan 92 Traveller", "zip": "shvan_92_traveller.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/shvan-92-traveller-low-poly-model-c5134fcf8d2944b4b8800ec46fa02e17", "muso": "+X", "sportelli": true, "lunghezza": 4.6},
-    {"id": "424", "nome": "Fairheaven SW '84", "zip": "fairheaven_sw_84.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787", "sportelli": true, "lunghezza": 4.6},
-    {"id": "525", "nome": "Lightbody '90 MD Tow Truck", "zip": "lightbody_90_md_tow_truck.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lightbody-90-md-tow-truck-low-poly-model-5cba208001c64e8ea164f89e4dde91e7", "sportelli": true, "lunghezza": 6.0},
-    {"id": "544", "nome": "Fairheaven SW '80 Fire Dept.", "zip": "fairheaven_sw_80_fire_dept.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/fairheaven-sw-80-fire-dept-low-poly-model-0cd661aaab6949ba9d77dbb13ab146c5", "muso": "+X", "sportelli": true, "lunghezza": 4.9, "togli": "lightbar", "barra_blu": true, "targa": "VF115LE", "livrea": {"materiale": "rosso_cc", "dipinto": "veicoli_esterni/dipinto_544", "retro": [0.78, 0.05, 0.12]}},
-    {"id": "600", "nome": "Ape 50 (officina)", "zip": "ape50_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/ape50.py", "muso": "-Y", "lunghezza": 2.53, "ruote": 3, "sportelli": true, "fessure": true},
-    {"id": "413", "nome": "Cheetah '84", "zip": "cheetah_84.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/cheetah-84-low-poly-model-c967ab4abbc54ae4b7933fd81a86c99c", "sportelli": {"specchietto": {"x": 0.70, "y": [-0.56, -0.40], "z": [0.74, 0.91]}}, "lunghezza": 4.49, "budget": {"DettagliScocca": 3400}, "pezzi": {"headlights_secondary_glass": ["FariAnt", "fanale"], "headlights_panels": ["Faro", null]}, "fari_scomparsa": {"luci": 2, "ritaglio": [1240, 1500, 1440, 1590], "alto": 0.17}},
-    {"id": "451", "nome": "Saba V12 '95", "zip": "saba_v12_95.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/saba-v12-95-low-poly-model-3ab977050c334c13b6abb5de078b4957", "sportelli": {"verso": "su", "specchietto": {"x": 0.86, "y": [-0.95, -0.45], "z": [0.80, 1.02]}}, "lunghezza": 4.46, "budget": {"DettagliScocca": 3400}, "togli": "headlight_glass", "pezzi": {"taillights": ["FariPost", "fanale"]}},
+    {"id": "478", "nome": "Lightbody '90 MD Utility", "zip": "lightbody_90_md_utility.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lightbody-90-md-utility-low-poly-model-d3aca50a8f2b4917bb9f4ce2bf1ccfe5", "lunghezza": 5.0},
+    {"id": "455", "nome": "Lightbody '90 MD Flatbed", "zip": "lightbody_90_md_flatbed.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lightbody-90-md-flatbed-low-poly-model-39195e554c7a41a2884186c10d5079c0", "lunghezza": 6.5},
+    {"id": "498", "nome": "LCT 3000 '07", "zip": "lct_3000_07.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052", "lunghezza": 6.0},
+    {"id": "425", "nome": "Shvan 92 Traveller", "zip": "shvan_92_traveller.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/shvan-92-traveller-low-poly-model-c5134fcf8d2944b4b8800ec46fa02e17", "muso": "+X", "lunghezza": 4.6},
+    {"id": "424", "nome": "Fairheaven SW '84", "zip": "fairheaven_sw_84.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787", "lunghezza": 4.6},
+    {"id": "525", "nome": "Lightbody '90 MD Tow Truck", "zip": "lightbody_90_md_tow_truck.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/lightbody-90-md-tow-truck-low-poly-model-5cba208001c64e8ea164f89e4dde91e7", "lunghezza": 6.0},
+    {"id": "544", "nome": "Fairheaven SW '80 Fire Dept.", "zip": "fairheaven_sw_80_fire_dept.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/fairheaven-sw-80-fire-dept-low-poly-model-0cd661aaab6949ba9d77dbb13ab146c5", "muso": "+X", "lunghezza": 4.9, "togli": "lightbar", "barra_blu": true, "targa": "VF115LE", "livrea": {"materiale": "rosso_cc", "dipinto": "veicoli_esterni/dipinto_544", "retro": [0.78, 0.05, 0.12]}},
+    {"id": "600", "nome": "Ape 50 (officina)", "zip": "ape50_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/ape50.py", "muso": "-Y", "lunghezza": 2.53, "ruote": 3},
+    {"id": "413", "nome": "Cheetah '84", "zip": "cheetah_84.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/cheetah-84-low-poly-model-c967ab4abbc54ae4b7933fd81a86c99c", "lunghezza": 4.49, "budget": {"DettagliScocca": 3400}, "pezzi": {"headlights_secondary_glass": ["FariAnt", "fanale"], "headlights_panels": ["Faro", null]}, "fari_scomparsa": {"luci": 2, "ritaglio": [1240, 1500, 1440, 1590], "alto": 0.17}},
+    {"id": "451", "nome": "Saba V12 '95", "zip": "saba_v12_95.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/saba-v12-95-low-poly-model-3ab977050c334c13b6abb5de078b4957", "lunghezza": 4.46, "budget": {"DettagliScocca": 3400}, "togli": "headlight_glass", "pezzi": {"taillights": ["FariPost", "fanale"]}},
     {"id": "541", "nome": "Lancetta Stratosfera (officina)", "zip": "lancetta_stratosfera_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/lancetta_stratosfera.py", "muso": "-Y", "lunghezza": 3.809, "budget": {"Ruota": 1200, "Interni": 1500, "DettagliScocca": 1800}},
-    {"id": "402", "nome": "Fiet 128 (officina)", "zip": "fiet_128_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_128.py", "muso": "-Y", "sportelli": {"avanti_basso": -0.241, "dietro": 0.034, "sotto": 0.272, "isole": true}, "lunghezza": 3.63}
+    {"id": "402", "nome": "Fiet 128 (officina)", "zip": "fiet_128_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_128.py", "muso": "-Y", "lunghezza": 3.63}
   ]
 }

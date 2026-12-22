@@ -323,6 +323,9 @@ Ogni FBX è diviso in parti con un nome, così il gioco le accende, le spegne e 
 - moduli dell'Officina Don Mimmo (`Mod_Opt_*`, spenti finché non li compri): alettone, minigonne, presa d'aria.
 - sportelli (auto, furgoni, camion e Ape; bus e moto no): `Porta0..3`, con l'origine sulla cerniera davanti. 0 guidatore, 1 passeggero, 2 e 3 dietro.
   Sotto c'è un abitacolo vero (pavimento, sedili, plancia), perché la scocca viene scavata;
+  Sulle auto di `Modelli/veicoli_esterni.json` si aprono i due davanti: la linea del taglio, letta sulla fessura vera di ogni
+  modello, sta in `Modelli/sportelli.json` e `Modelli/sportelli.py` ci fa bordo spesso, pannello interno, battuta e
+  cerniera. Si legge e si controlla con `Tools/linea_sportelli.py` (metodo: skill `salento-modelli-3d`, `sportelli.md`);
 - vetri (tutti i veicoli con un vetro: anche furgoni `Vetro_Dietro0/1`, bus `Vetro_Lato0..N`, cupolino e parabrezza delle moto): `Vetro_Parabrezza`, `Vetro_Lunotto`, `Vetro_Lato0/1` e `Vetro_Porta0..3`. In gioco conta solo il prefisso `Vetro_`. Quelli delle porte sono
   figli dello sportello e si aprono con lui;
 - fari a scomparsa: `Faro0` (sinistra) e `Faro1` (destra), con l'origine sul bordo dietro del coperchio;

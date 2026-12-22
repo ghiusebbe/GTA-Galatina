@@ -45,6 +45,9 @@ con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
 Binari di servizio: quelli importati da OSM, tranne dove `ferrovia.json` ha uno scalo in `scali` (Lecce: binari, banchine rialzate,
 arredi, sottopassaggi da togliere). `python3 Tools/ferrovia.py [paese ...]` li mette nei paesi e aggiunge un `paraurti` in fondo a
 ogni binario morto. I binari di servizio stanno a terra: devono finire prima delle salite verso i ponti (lo controlla il validatore).
+La stazione di Lecce ha il suo modello (`Tools/modelli/stazione_lecce.py`): legge le banchine da `scali.lecce` per metterci sopra le
+pensiline e il punto e il verso del luogo da `world.json`. Se cambiano, rilancia nell'ordine `ferrovia.py lecce` e `stazione_lecce.py`.
+`scali.lecce.fabbricato` è la pianta che toglie case e arredi e che si vede sulla minimappa.
 L'aspetto del binario (disegni e pezzi 3D) lo fa `Tools/modelli/binario.py`, con le stesse misure di `Scripts/World/Ferrovia.cs`.
 
 ## Bordi delle strade fra i paesi

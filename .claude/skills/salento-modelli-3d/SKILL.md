@@ -30,6 +30,7 @@ Prima guarda dove stai lavorando (`command -v blender python3`; dettagli in `CLA
 | Monumento **vero**, nuovo o da rifare | `luoghi.md` e poi `monumenti-da-foto.md` |
 | Personaggio | `personaggi.md` |
 | Veicolo (stile deciso: serie Sketchfab di riferimento) | `veicoli-stile.md`, poi `esterni-e-veicoli.md` |
+| Sportelli e cerniere di un veicolo | `sportelli.md` |
 | Modello fatto altrove da importare | `esterni-e-veicoli.md` |
 | Una serie di modelli, un modello generato, "stona" | `coerenza.md` |
 | Scrivere o correggere uno script `bpy` | `blender.md` |

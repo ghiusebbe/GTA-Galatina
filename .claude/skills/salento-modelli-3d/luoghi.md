@@ -22,6 +22,14 @@ Per non rifarlo due volte:
 4. **Segna cosa è stimato** in `Tools/sorgenti/<id>/LEGGIMI.md` (fonti, licenze, misure stimate: lo hanno tutti i
    modelli recenti) e nella riga di `MODELLI_ELENCO.md`.
 
+## Senza Blender (sessione cloud): modello della libreria
+
+Se Blender manca, un edificio si può scrivere con uno script `python3` (numpy e pillow) che produce `Resources/Salento/Props/<nome>.json`
+e i suoi disegni in `Textures/props/`: vedi `Tools/modelli/stazione_lecce.py`. Nel luogo si mette `"modello": "<nome>"` e una `clearArea`
+grande quanto la pianta (la sagoma OSM qui non si toglie da sola). Il gioco lo fonde nelle mesh del paese (`LandmarkBuilder`, `PropLibrary`):
+le parti il cui materiale comincia con `deco_` non hanno collisione e da lontano spariscono, `luci` sono i punti luce di notte.
+Non ha LOD e resta in memoria per tutta la partita: va bene per pochi edifici, sotto i 15-20.000 triangoli.
+
 ## Flusso (`Tools/blender_landmark.py`)
 
 ```bash

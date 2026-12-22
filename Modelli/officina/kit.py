@@ -8,8 +8,8 @@ Modelli/veicoli_esterni/ e la sua voce in Modelli/veicoli_esterni.json, come un 
 
 Convenzioni (come i modelli della serie dopo il convertitore): metri veri, muso verso -Y, sinistra = +X,
 terra a z = 0. Nomi dei pezzi che il convertitore riconosce (vedi REGOLE in veicoli_esterni.py):
-  Body (carrozzeria, materiale *_Bodymat), Glass_Driver / Glass_Passanger (vetri degli sportelli: servono per
-  ritagliare gli sportelli), Windshield, Glass_Rear, Headlights, Blinkers, Taillights, Numberplate_*,
+  Body (carrozzeria, materiale *_Bodymat), Glass_Driver / Glass_Passanger (vetri degli sportelli: si
+  aprono con loro; la portiera resta attaccata al Body col suo solco, la taglia Modelli/sportelli.py), Windshield, Glass_Rear, Headlights, Blinkers, Taillights, Numberplate_*,
   Interior*, Bottom*/Suspension*, *Trim* (guarnizioni), Wheel_FL/FR/RL/RR.
 
 Uso: blender -b --python Modelli/officina/<ricetta>.py
@@ -973,6 +973,9 @@ def taglia(bm, piani):
     for co, no in piani:
         geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
         bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no)
+    # se il piano cade su uno spigolo che c'è già restano facce di area zero, senza normale: i vetri le saltano e la
+    # guarnizione ci gira attorno (sbarrette nere sui finestrini dell'Ape)
+    bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges[:])
 
 
 def scatola(bm, x0, x1, y0, y1, z0, z1, smusso=0.0):
@@ -1331,7 +1334,7 @@ def apri_vetri(off, bm, prove):
     (non locale: sulle facce larghe del tetto il coltello locale fa vetri a gradini), soglia bassa per parabrezza
     e lunotto inclinati. Crea i pezzi di vetro e unisce le guarnizioni scure alla carrozzeria.
     I vetri degli sportelli davanti si chiamano Glass_Driver (sinistra) e Glass_Passanger (destra): il convertitore
-    ci ritaglia gli sportelli che si aprono."""
+    li affida agli sportelli che si aprono (linea del taglio in Modelli/sportelli.json)."""
     guarnizioni = []
     for nome, poli, vista, s, scelta in prove:
         facce = set(taglia_vista(bm, poli, vista, s, scelta, locale=False, soglia=0.25 if vista == "fianco" else 0.08))
