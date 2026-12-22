@@ -511,8 +511,8 @@ def pupa():
     box("pup_sassi", -0.96, 0.98, Z, Z + 0.525, -0.36, 0.36)
     dur(False)
     q = []
-    giro = 2 * (1.96 + 0.74)                                                                  # pietrine irregolari affogate nella malta, tre corsi
-    for z, r0, passo, fuori in ((0.325, 0.066, 0.105, 0.020), (0.415, 0.056, 0.088, 0.016), (0.490, 0.046, 0.076, 0.004)):
+    giro = 2 * (1.96 + 0.74)                                                                  # pietrine irregolari affogate nella malta, cinque corsi dal fondo
+    for z, r0, passo, fuori in ((0.150, 0.076, 0.125, 0.034), (0.240, 0.072, 0.115, 0.028), (0.325, 0.066, 0.105, 0.020), (0.415, 0.056, 0.088, 0.016), (0.490, 0.046, 0.076, 0.004)):
         n = int(giro / passo)
         for i in range(n):
             t = (i + rng.uniform(-0.25, 0.25)) * giro / n % giro
@@ -528,7 +528,7 @@ def pupa():
             if x > 0.55:                                                                      # sotto la lucerna sporge di più
                 x, d = x + 0.05, d * 1.12
             q.append(("u", (x, z + rng.uniform(-0.016, 0.016), d), tuple(r0 * rng.uniform(0.75, 1.25) for _ in range(3))))
-    scultura.posa("pup_sassi", scultura.scolpisci("pupa_sassi", q, 0.013, 4200, 1), 0, Z, 0)
+    scultura.posa("pup_sassi", scultura.scolpisci("pupa_sassi", q, 0.013, 5200, 1), 0, Z, 0)
     # lastra di bronzo e gradino della lucerna
     dur(True)
     box("pup_bronzo", -0.950, 0.600, Z + 0.530, Z + 0.665, -0.330, 0.330)
