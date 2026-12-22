@@ -148,7 +148,7 @@ namespace Salento.World
                     Color c;
                     if (string.IsNullOrEmpty(poi.color) || !ColorUtility.TryParseHtmlString(poi.color, out c))
                         c = new Color(0.65f, 0.15f, 0.15f);
-                    var tenda = m.Get("tenda_" + poi.color, c);
+                    var tenda = m.Tela(poi.color ?? "", c);
                     // vetrina con cornice, porta a vetri e scaffali (Tools/modelli/vetrine.py); se manca, le scatole di prima
                     if (poi.garage)
                     {
@@ -170,16 +170,10 @@ namespace Salento.World
                         P.Box(deco, m.Vetro, 1.3f, -0.07f, 2.4f, 1.7f, 0.12f, 0.5f);
                     }
                     // tenda inclinata sotto l'insegna (dal muro a 2.5 m giù fino a 2.15 m, sporge 1.1 m) vista da sopra e da sotto, con le guance
-                    var mbT = deco.Get(tenda);
-                    Vector3 t0 = P.L(-2.7f, 2.5f, -0.2f), t1 = P.L(2.7f, 2.5f, -0.2f), t2 = P.L(2.7f, 2.15f, -1.3f), t3 = P.L(-2.7f, 2.15f, -1.3f);
-                    mbT.AddQuad(t0, t1, t2, t3);
-                    mbT.AddQuad(t3, t2, t1, t0);
-                    foreach (float sx in new[] { -2.7f, 2.7f })
-                    {
-                        mbT.AddTriangle(P.L(sx, 2.5f, -0.2f), P.L(sx, 2.15f, -1.3f), P.L(sx, 2.25f, -0.2f));
-                        mbT.AddTriangle(P.L(sx, 2.25f, -0.2f), P.L(sx, 2.15f, -1.3f), P.L(sx, 2.5f, -0.2f));
-                    }
-                    P.Box(deco, tenda, 0, -1.32f, 5.4f, 0.28f, 0.03f, 1.88f);            // mantovana della tenda
+                    // righe color crema, o del colore delle scritte se la tenda è già chiara
+                    var righe = c.grayscale < 0.7f ? m.TelaChiara : m.Tela(poi.signTesto ?? "scura", ParseColor(poi.signTesto, new Color(0.35f, 0.2f, 0.15f)));
+                    SiepiTende.AddTenda(deco.Get(tenda), deco.Get(righe), P.L(0, 2.5f, -0.2f), r * Vector3.right, r * Vector3.back,
+                        2.7f, 1.1f, 0.35f, 0.28f, SiepiTende.Seme(p));
                     Dehors(world, poi, P, yaw, deco, m);
                     }
                     if (!Bandiera(world, poi.id, P, deco, m) && !Logo(world, poi.id, P.L(0, 3.1f, -0.1f), r, 3.2f))
@@ -296,7 +290,8 @@ namespace Salento.World
                     var mat = poi.landmark == "palazzo" ? m.PietraLeccese : poi.landmark == "fornace" ? m.Tufo : m.Calce;
                     P.Box(solid, mat, 0, 4, 12, h, 9);
                     if (poi.landmark == "pasticceria" || poi.landmark == "bar" || poi.landmark == "mercato")
-                        P.Box(deco, m.Tenda, 0, -1.2f, 10, 0.15f, 2.2f, 2.9f);   // tenda sul marciapiede
+                        SiepiTende.AddTenda(deco.Get(m.Tende[0]), deco.Get(m.TelaChiara), P.L(0, 3.2f, -0.1f), r * Vector3.right, r * Vector3.back,
+                            5f, 2.2f, 0.45f, 0.28f, SiepiTende.Seme(p));   // tenda sul marciapiede
                     if (poi.landmark == "fornace")
                         solid.Get(m.Tufo).AddCylinder(P.L(4, h, 6), 1f, 10f, 8, 0.7f);
                     if (poi.landmark == "frantoio")

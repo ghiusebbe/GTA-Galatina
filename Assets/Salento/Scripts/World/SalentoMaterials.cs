@@ -193,6 +193,19 @@ namespace Salento.World
             return k == 0 ? Versione("prato_verde", Prato, 0.05f) : k == 1 ? Versione("prato_secco", Prato, 0.05f) : Prato;
         }
 
+        /// <summary>Siepe: pitosforo fitto, mezza secca coi rami in vista o oleandro in fiore, sempre la stessa per lo stesso posto.</summary>
+        public Material SiepeDi(Vector3 p)
+        {
+            int k = Posto(p);
+            return k == 0 ? Versione("siepe_rada", Siepe, 0.05f) : k == 1 ? Versione("siepe_oleandro", Siepe, 0.05f) : Siepe;
+        }
+        public Material Siepe => LoadTex("siepe") != null ? Textured("siepe", "siepe", Color.white, 0.05f) : Pino;
+
+        /// <summary>Tela di una tenda di negozio: pieghe, cuciture e sporco dalla texture "tenda", il colore da qui.</summary>
+        public Material Tela(string nome, Color colore) => Get("tela_" + nome, colore, 0.05f, LoadTex("tenda"));
+        /// <summary>Il secondo colore delle tende a righe.</summary>
+        public Material TelaChiara => Tela("chiara", C(240, 232, 212));
+
         static int Posto(Vector3 p) => SalentoWorld.Hash(Mathf.RoundToInt(p.x) + "," + Mathf.RoundToInt(p.z)) % 3;
 
         public Material Sterrato => Ripetuta(Textured("sterrato", "sterrato", C(176, 140, 100), 0.05f), 2f);
@@ -277,10 +290,9 @@ namespace Salento.World
             ? Get("lastrico", Color.white, 0.06f, LoadTex("lastrico"))
             : Get("lastrico", C(168, 164, 156), 0.06f);
         public Material Infisso => Get("infisso", C(60, 100, 90));       // porte e persiane verdi
-        public Material Tenda => Get("tenda", C(168, 48, 42));           // tende dei negozi (bordeaux)
-        public Material TendaVerde => Get("tenda_verde", C(44, 108, 72)); // tende verdi salentine
-        public Material TendaBlu => Get("tenda_blu", C(46, 86, 134));    // tende blu mare
-        public Material TendaOcra => Get("tenda_ocra", C(196, 148, 68)); // tende ocra/crema
+        public Material Tenda => Get("tenda", C(168, 48, 42));           // rosso bordeaux liscio (gerani, segnali)
+        /// <summary>Tende di bottega: bordeaux, verde, blu mare, ocra.</summary>
+        public Material[] Tende => new[] { Tela("rossa", C(176, 52, 46)), Tela("verde", C(48, 116, 78)), Tela("blu", C(50, 92, 142)), Tela("ocra", C(204, 154, 72)) };
         public Material Terracotta => Get("terracotta", C(168, 86, 54), 0.12f); // vasi e fioriere
         public Material Lanterna => Get("lanterna", C(252, 232, 168), 0.3f);    // vetro caldo lampioni
         public Material Tronco => Get("tronco", C(95, 80, 62));

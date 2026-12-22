@@ -9,6 +9,8 @@ Chi usa quale versione lo decide SalentoMaterials.cs (AsfaltoDi, PietraSeccaDi, 
   muretto (calcare chiaro), muretto_dorato, muretto_vecchio  256 px = 2 m di lunghezza x 1 m di altezza
   coppi_tetto, coppi_nuovi, coppi_vecchi                    256 px = 2,86 m; in alto nell'immagine c'è il colmo
   prato (misto), prato_verde, prato_secco                   256 px = 4 m
+  siepe (pitosforo), siepe_rada (con buchi e rami), siepe_oleandro (coi fiori)   256 px = 2 m
+  tenda (tele dei negozi, in grigio: il colore lo mette il gioco) 256 px = 2 m; sopra il telo nuovo, sotto il vecchio
   basolato (chianche), lastrico (marciapiedi)               512 px = 6,25 m
   sterrato 256 px = 5 m, pietrisco 256 px = 3,3 m (scala in SalentoMaterials), guaina 256 px = 2,86 m, tufo e pietra leccese 256 px = 4 m
 "coppi.png" è un'altra cosa: è il tetto della Basilica di Santa Caterina, con i coppi per traverso. Non si tocca.
@@ -344,6 +346,102 @@ def prato(verde, secco, quota, seme):
     return mescola(terra, ciuffi, erba * .9)
 
 
+def siepe(verdi, foglia, quante, secca, fiori, seme):
+    """Siepe fitta vista di fronte, 2 m x 2 m: strati di foglie, scure in fondo e chiare davanti.
+    foglia = (lunghezza, larghezza) in punti; secca = quota di foglie gialle e di buchi coi rami; fiori = tinte o None."""
+    rng = np.random.default_rng(seme)
+    im = Image.new("RGB", (N, N), tuple(int(v * 255) for v in C(30, 34, 22)))
+    d = ImageDraw.Draw(im)
+
+    def ovunque(x, y, r, disegna):
+        """Ripete il disegno oltre i bordi, così la texture non ha giunte."""
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N):
+                if -r < x + ox < N + r and -r < y + oy < N + r:
+                    disegna(x + ox, y + oy)
+
+    def tinta(c, k):
+        return tuple(int(v) for v in np.clip(c * k * 255, 0, 255))
+
+    for _ in range(int(60 + 240 * secca)):                # rametti
+        x, y, a, l = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(-2.4, -.7), rng.uniform(20, 70)
+        c = tinta(C(104, 86, 62), rng.uniform(.5, .9))
+        ovunque(x, y, 80, lambda X, Y: d.line([(X, Y), (X + l * np.cos(a), Y + l * np.sin(a))], fill=c, width=2))
+    buchi = rumore(.95, seme + 1)                          # dove la siepe è rada
+    chiazze = rumore(1.2, seme + 2)
+    for s in range(4):
+        for _ in range(quante):
+            x, y = rng.uniform(0, N), rng.uniform(0, N)
+            b, z = buchi[int(y), int(x)], chiazze[int(y), int(x)]
+            if b > 3.3 - s * .45 - 2.7 * secca:
+                continue
+            # un mazzetto di 3-5 foglie dalla punta dello stesso rametto
+            giro = rng.uniform(0, 6.28)
+            base = np.array(verdi[int(rng.integers(len(verdi)))]) * (.46 + .19 * s) * (1 + .07 * z)
+            if rng.random() < secca * .5:
+                base = C(150, 132, 70) * (.6 + .15 * s)
+            mazzo = int(rng.integers(3, 6))
+            for i in range(mazzo):
+                a = giro + 6.28 * i / mazzo + rng.uniform(-.3, .3)
+                l, w = foglia[0] * rng.uniform(.75, 1.2), foglia[1] * rng.uniform(.8, 1.2)
+                luce = 1 - .20 * np.sin(a) + rng.uniform(-.10, .10)      # chi guarda in su prende più luce
+                dx, dy = np.cos(a), np.sin(a)
+                su, giu = tinta(base, luce * 1.12), tinta(base, luce * .86)
+
+                def una(X, Y):
+                    m = [(X + dx * l * t - dy * w * k, Y + dy * l * t + dx * w * k) for t, k in ((.05, 0), (.35, .42), (.72, .40), (1, 0))]
+                    g = [(X + dx * l * t + dy * w * k, Y + dy * l * t - dx * w * k) for t, k in ((1, 0), (.72, .40), (.35, .42), (.05, 0))]
+                    d.polygon(m, fill=su)
+                    d.polygon(g, fill=giu)
+                ovunque(x, y, l + 4, una)
+    if fiori:
+        for _ in range(150):
+            x, y = rng.uniform(0, N), rng.uniform(0, N)
+            if chiazze[int(y), int(x)] < -.1:              # i fiori stanno a gruppi
+                continue
+            c, giro, r = np.array(fiori[int(rng.integers(len(fiori)))]) * rng.uniform(.85, 1.05), rng.uniform(0, 6.28), rng.uniform(6, 9)
+
+            def fiore(X, Y):
+                for i in range(5):
+                    a = giro + 1.257 * i
+                    px, py = X + r * .75 * np.cos(a), Y + r * .75 * np.sin(a)
+                    d.ellipse([px - r * .55, py - r * .55, px + r * .55, py + r * .55], fill=tinta(c, 1 - .12 * np.sin(a)))
+                d.ellipse([X - 2, Y - 2, X + 2, Y + 2], fill=tinta(c, .62))
+            ovunque(x, y, 20, fiore)
+    a = np.asarray(im) / 255.0
+    return scala(a, 1 + .05 * rumore(1.3, seme + 5))
+
+
+def tenda():
+    """Telo delle tende dei negozi, in grigio (il colore lo mette il gioco): 2 m di larghezza, dal muro (in alto) all'orlo.
+    Nella metà alta il telo nuovo, nella metà bassa quello vecchio: scolorito dal sole a chiazze, colato e ammuffito."""
+    mezzi = []
+    for vecchia, seme in ((0, 211), (1, 231)):
+        rng = np.random.default_rng(seme)
+        t = YY / N                                         # 0 al muro, 1 all'orlo
+        trama = 1 + .020 * np.sin(XX * 1.57) * np.sin(YY * 1.57) + .012 * rumore(.2, seme)
+        # pieghe larghe del telo teso: luce e ombra che scendono, più forti verso il basso
+        onda = sum(rng.uniform(.4, 1) * np.sin(6.283 * k * XX / N + rng.uniform(0, 6.28) + .6 * t) for k in (2, 3, 5))
+        k = (.95 + .018 * onda * (.4 + t)) * trama
+        for x in (0, N // 2):                              # cuciture ogni metro
+            dist = np.abs((XX - x + N / 2) % N - N / 2)
+            k *= 1 - .13 * np.exp(-(dist / 1.6) ** 2)
+        k *= 1 - .16 * np.exp(-t / .03) - .08 * np.exp(-((t - .82) / .008) ** 2)      # ombra al muro e piega del tubo
+        a = np.repeat(k[..., None], 3, axis=2)
+        # l'acqua porta lo sporco in basso: colate sottili e l'orlo scuro
+        filo = np.roll(rumore(1.0, seme + 3), 0)[:1].repeat(N, 0)
+        colate = np.clip(filo * .8 - .3, 0, 1) * np.clip(t * 1.3 - .1, 0, 1)
+        a = scala(a, 1 - (.05 + .20 * vecchia) * colate)
+        a = scala(a, 1 - (.05 + .14 * vecchia) * np.clip((t - .86) / .14, 0, 1) * np.clip(.7 + .4 * rumore(1.1, seme + 4), 0, 1.3))
+        if vecchia:
+            a = mescola(a, a * .84 + .13, .55 + .35 * rumore(1.4, seme + 5))             # scolorita
+            muffa = np.clip(rumore(.9, seme + 6) * .8 - .9, 0, 1) * np.clip(.2 + t, 0, 1)
+            a = a * (1 - .40 * muffa[..., None] * C(150, 140, 190))
+            a = a * C(255, 250, 238)
+        mezzi.append(a)
+    return np.concatenate(mezzi)
+
+
 def lastre(altezze, lunghe, tinta, varia, seme, N=1024, metri=6.25, storto=1.6):
     """File di lastre o conci, ognuno col suo tono; altezze e lunghezze in metri. Le file si chiudono sul bordo.
     Dà colore, centimetri dal bordo e un numero a caso 0..1 per ogni pezzo."""
@@ -532,6 +630,11 @@ TUTTE = {
     "pietrisco": (pietrisco, 2.5),
     "sterrato": (sterrato, 1.5),
     "guaina": (guaina, 1.5),
+    "siepe": (lambda: siepe([C(92, 116, 60), C(80, 104, 54), C(106, 128, 70)], (17, 9), 850, .05, None, 241), 2.5),
+    "siepe_rada": (lambda: siepe([C(116, 128, 66), C(100, 116, 60), C(134, 138, 78)], (15, 7), 700, .42, None, 251), 2.5),
+    "siepe_oleandro": (lambda: siepe([C(90, 122, 72), C(104, 134, 84), C(78, 108, 62)], (28, 6.5), 720, .06,
+                                     [C(226, 120, 150), C(238, 160, 180), C(208, 84, 122)], 261), 2.5),
+    "tenda": (tenda, 0),
     "prato": (lambda: prato(C(118, 128, 68), C(178, 162, 102), .45, 21), 0),
     "prato_verde": (lambda: prato(C(98, 122, 58), C(150, 152, 84), .25, 22), 0),
     "prato_secco": (lambda: prato(C(150, 142, 82), C(196, 176, 116), .70, 23), 0),

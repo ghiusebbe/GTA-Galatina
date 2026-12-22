@@ -252,7 +252,7 @@ namespace Salento.World
             var buildingPolys = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
             var porte = new List<Vector2>();   // portoni delle case: davanti non ci vanno i pali dei lampioni
             var stili = mats.CaseStili;
-            var tendeMats = new[] { mats.Tenda, mats.TendaVerde, mats.TendaBlu, mats.TendaOcra };
+            var tendeMats = mats.Tende;
             int nb = 0;
             foreach (var b in data.buildings)
             {
@@ -712,7 +712,8 @@ namespace Salento.World
                         // tenda di bottega sopra qualche serranda disegnata: telo inclinato dal muro, guance e mantovana
                         if (elsPt != null && rng.NextDouble() < (historic ? 0.5 : 0.3))
                         {
-                            var mbT = props.Get(tendeMats[rng.Next(tendeMats.Length)]);
+                            MeshBuilder mbT = props.Get(tendeMats[rng.Next(tendeMats.Length)]), mbRighe = props.Get(mats.TelaChiara);
+                            int forma = SiepiTende.Seme(ca);
                             Vector3 dirF = (cb - ca) / clen;
                             float altoS = 196f / 256f * yTex;                     // cima della serranda (genera_texture_citta.py)
                             float mezza = 0.95f * clen / (g * 3.8f);              // serranda larga 1.5 m, la tenda un po' di più
@@ -726,18 +727,12 @@ namespace Salento.World
                                     if (world.IsInsidePoiClearance(new Vector2(c.x + kitOut.x, c.z + kitOut.z), 1.5f)) continue;
                                     Vector3 w0 = c + Vector3.up * (altoS + 0.3f), w1 = c + Vector3.up * (altoS - 0.05f) + kitOut * 1.1f;
                                     Vector3 sx = dirF * mezza;
-                                    mbT.AddQuad(w0 - sx, w0 + sx, w1 + sx, w1 - sx);
-                                    mbT.AddQuad(w1 - sx, w1 + sx, w0 + sx, w0 - sx);
-                                    foreach (var s in new[] { -sx, sx })
-                                    {
-                                        Vector3 g0 = w0 + s, g1 = w1 + s, g2 = c + s + Vector3.up * (altoS + 0.05f);
-                                        mbT.AddTriangle(g0, g1, g2);
-                                        mbT.AddTriangle(g2, g1, g0);
-                                    }
-                                    mbT.AddBox(w1 - Vector3.up * 0.25f, new Vector3(mezza * 2f, 0.25f, 0.03f), kitYaw);   // mantovana
+                                    // tutte le tende di una casa uguali: a righe o unite, a telo o a cappottina
+                                    bool cappottina = SiepiTende.AddTenda(mbT, mbRighe, w0, dirF, kitOut, mezza, 1.1f, 0.35f, 0.25f, forma);
                                     // cassonetto contro il muro e due bracci in ferro dal muro al bordo davanti
                                     mbIron.AddBox(c + Vector3.up * (altoS + 0.22f) + kitOut * 0.08f, new Vector3(mezza * 2f + 0.06f, 0.16f, 0.16f), kitYaw);
                                     mbIron.AddBox(w1 - Vector3.up * 0.04f, new Vector3(mezza * 2f, 0.04f, 0.04f), kitYaw);
+                                    if (cappottina) continue;                          // ha il telaio dentro
                                     foreach (var s in new[] { -sx, sx })
                                         Barra(mbIron, c + s * 0.97f + Vector3.up * (altoS - 0.45f), w1 + s * 0.97f - Vector3.up * 0.03f, 0.025f);
                                 }
@@ -1476,7 +1471,8 @@ namespace Salento.World
                 else
                 {
                     mbStone.AddBox(p, new Vector3(0.95f, 0.46f, 0.62f), yaw);
-                    mbPine.AddBox(p + Vector3.up * 0.44f, new Vector3(0.86f, 0.46f, 0.54f), yaw);
+                    Vector3 lungo = Quaternion.Euler(0, yaw, 0) * new Vector3(0.44f, 0f, 0f), terra = p + Vector3.up * 0.42f;
+                    props.Get(mats.SiepeDi(p)).AddSiepe(terra - lungo, terra + lungo, 0.56f, 0.50f);
                 }
             }
 
@@ -1954,12 +1950,12 @@ namespace Salento.World
             }
 
             // solidi: ci si sbatte contro
-            var mbHedge = solid.Get(mats.Pino);
             var mbFence = solid.Get(mats.Ferro);
             foreach (var m in data.muri)
             {
                 yield return null;
                 var pts = ToPoints(m.points, center, shift);
+                var mbHedge = m.kind == "siepe" && pts.Count > 0 ? solid.Get(mats.SiepeDi(pts[0])) : null;
                 for (int i = 0; i + 1 < pts.Count; i++)
                 {
                     Vector3 a = pts[i], b = pts[i + 1];
@@ -1979,7 +1975,11 @@ namespace Salento.World
                         Vector3 c = Vector3.Lerp(a, b, (da + k) * 0.5f / passi);
                         da = k + 1;
                         if (l < 0.1f) continue;
-                        if (m.kind == "siepe") mbHedge.AddBox(c, new Vector3(0.8f, h, l), yaw);
+                        if (m.kind == "siepe") 
+                        {
+                            Vector3 mezzo = (b - a) / len * (l * 0.5f);
+                            mbHedge.AddSiepe(c - mezzo, c + mezzo, 0.8f, h);
+                        }
                         else if (m.kind == "recinzione") mbFence.AddBox(c, new Vector3(0.05f, h, l), yaw);
                         else solid.Get(mats.PietraSeccaDi(c)).AddWall(c, l + 0.1f, yaw, 0.5f, 0.4f, h);
                     }
