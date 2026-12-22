@@ -123,7 +123,7 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 | `galatina_piazza` | `Modelli/piazza.py` | Basolato sulla sagoma OSM, lampioni, panchine, cestini |
 | `galatina_bar` | `Modelli/piazza.py` | Bar Sport (di fantasia), ingombro 12 x 9 m come il segnaposto |
 | `galatina_pasticceria` | `Modelli/piazza.py` | Pasticceria De Paolis (di fantasia) |
-| `galatina_cappella` | `Modelli/piazza.py` | Cappella di San Paolo: ricostruzione verosimile, non da foto |
+| `galatina_cappella` | `Modelli/galatina_cappella.py` | Cappella di San Paolo dentro Palazzo Tondi-Vignola, misurata su cinque foto: facciata col balcone, cappella con l'altare, androne e corte col pozzo di San Paolo, tutti visitabili |
 | `galatina_pupa` | `Modelli/piazza.py` | Fontana della Pupa (Piazza Alighieri) con palme Washingtonia |
 | `lecce_porta_napoli` | `Modelli/monumenti.py` | Porta Napoli dalle foto Wikimedia, allineata alla sagoma OSM, stemma di Carlo V e iscrizione |
 | `lecce_santoronzo` | `Modelli/monumenti.py` | Colonna di Sant'Oronzo dalle foto Wikimedia: piedistallo, doppio capitello barocco, statua in bronzo |
@@ -174,7 +174,7 @@ I veicoli sono più sotto, in "Veicoli".
 ## Da quali monumenti partire
 
 1. **Chiesa Madre dei SS. Pietro e Paolo** (Piazza San Pietro): è dove inizia la storia.
-2. **Cappella di San Paolo**: è piccola, quindi facile da scansionare, ed è il cuore del tema della taranta.
+2. **Cappella di San Paolo**: è una stanza sola, quindi facile da scansionare, ed è il cuore del tema della taranta.
 3. **Basilica di Santa Caterina d'Alessandria**.
 4. Fuori Galatina: **Guglia di Soleto**, **Faro di Leuca**, **Castello di Otranto**.
 

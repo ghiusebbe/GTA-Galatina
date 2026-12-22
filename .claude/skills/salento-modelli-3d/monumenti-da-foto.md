@@ -3,7 +3,8 @@
 Leggilo quando fai o **rifai** un monumento vero. È il metodo con cui è uscita San Domenico a Nardò, approvata dall'utente
 ("molto bella questa", dicembre 2026): è lei il livello da raggiungere. Le regole generali restano in `luoghi.md`.
 
-Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (il più recente, un file solo, il più comodo da cui partire) e
+Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un file solo, il più comodo da cui partire),
+`Modelli/galatina_cappella.py` (un palazzo con interni in cui si entra) e
 `nardo_san_domenico()` in `Modelli/citta_salento.py`; misure e fonti in `Tools/sorgenti/<id>/`.
 
 ## Attrezzi
@@ -20,11 +21,12 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (il più recente
 
 1. Pianta da OSM e ortofoto. **Controlla la larghezza OSM della facciata sull'ortofoto**: a San Domenico era 13,7 m contro 17,2 m, con l'asse spostato di 2,3 m.
 2. Dalla categoria di Commons servono: una foto di fronte, una da lontano, una di lato, più fianco, retro, campanile e primi piani delle sculture. Se non bastano dillo subito.
-3. Le foto stanno nello scratchpad. Nel repo vanno solo le misure e l'elenco con autori e licenze (`LEGGIMI.md`).
+3. **Controlla che cos'è davvero**: la Cappella di San Paolo era stata fatta come chiesetta isolata, invece è una stanza dentro un palazzo. Leggi una guida e cerca l'ingresso sulla foto aerea prima di disegnare. Se sta dentro un isolato, il suo rettangolo va tolto da `towns/<paese>.json`, ruotato con la strada (come in `Tools/sorgenti/galatina_cappella/LEGGIMI.md`).
+4. Le foto stanno nello scratchpad. Nel repo vanno solo le misure e l'elenco con autori e licenze (`LEGGIMI.md`).
 
 ## 2. Misure (mai a occhio, mai direttamente su una foto dal basso)
 
-1. Segna su ogni foto 15-20 punti riconoscibili: spigoli del basamento, tondi, capitelli, davanzali, cornici, punta del cornicione. A coppie simmetriche quando si può. Ingrandisci i ritagli per leggere i pixel.
+1. Segna su ogni foto 15-20 punti riconoscibili: spigoli del basamento, tondi, capitelli, davanzali, cornici, punta del cornicione. A coppie simmetriche quando si può; se lo scarto resta sui 4-5 pixel il palazzo non è simmetrico: dai due nomi ai punti di destra e di sinistra. Ingrandisci i ritagli per leggere i pixel.
 2. Scrivi `Tools/sorgenti/<id>/misure.json` (formato in cima a `fotocamera_foto.py`) e lancia `python3 Tools/fotocamera_foto.py`. Dura un secondo: rifallo finché lo scarto è sotto i 5-6 pixel e nessun punto è fuori da solo.
 3. **Sporgenze** (cornicioni, portali, balconi): valgono solo con tre foto. Con una sola "più alto" e "più sporgente" si confondono.
 4. **Foto ritagliata da un lato** (la chiesa sta tutta a sinistra o a destra, o il fianco si vede quando la fotocamera trovata dice che non si potrebbe): metti `"ritagliata": true` alla foto.
@@ -39,7 +41,7 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (il più recente
 4. **Sculture**: `scultura.figure()` e `posa()`. Conta quante sono e in che posa stanno sulla foto. Se ne serve una nuova usa `scolpisci()`: pezzi fusi e lisciati, non coni e palline accostati. Voxel intorno a un centesimo dell'altezza della figura: più grosso, il viso si scioglie.
 5. **Materiali**: 4-6 tinte di pietra vicine, non una sola (muro, membrature, sculture, zoccolo, cima annerita, ombra sotto le cornici). Guarda le foto con luce normale, non al tramonto. Fregi con `girali()`, fusti con `righe()`.
 6. **Lati che non si vedono nelle foto**: semplici e coerenti, segnati come stimati.
-7. `kit.build()`, poi sempre `scultura.togli_nascoste(ob)`.
+7. `kit.build()`, poi sempre `scultura.togli_nascoste(ob)`. Se ci sono interni in cui si entra passa `tieni=<funzione(centro)>`: il cielo non lo vedono, e sparirebbero. Le porte percorribili si provano sull'FBX: almeno 0,40 m liberi attorno al percorso.
 
 ## 4. Controllo della prospettiva (obbligatorio, a ogni giro)
 
@@ -60,6 +62,7 @@ Errori già fatti, da cercare apposta:
 | Pietra arancione | colore preso da una foto al tramonto | confronto con la foto più neutra |
 | Sfarfallio di superfici | due facce sullo stesso piano | sfalsale di almeno 1 cm |
 | Le O delle iscrizioni sono rotte | lettere troppo grossolane | `kit.inscription(..., res=3)`; una scritta per ogni piano, se passa sopra le lesene |
+| Scritte sparite o visibili solo da dietro | materiale delle lettere non dichiarato piatto | `kit.FLAT_SHEETS += ("<materiale delle scritte>",)` |
 | Fregio a macchie di leopardo | `girali()` troppo contrastato su superfici grandi | `forza=0.6` |
 | Zone alte sfalsate di mezzo metro | quota letta senza contare la sporgenza | ritaglia foto e modello affiancati alla stessa scala e correggi |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
@@ -70,7 +73,7 @@ Errori già fatti, da cercare apposta:
 un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
-- `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**;
+- `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`;
 - `_collider` sotto 2.000-3.000: se il conteggio è più alto metti una collezione `Collider`;
 - arredi e pezzi ripetuti molte volte (lampioni, panchine, case) restano leggeri: lì il numero si moltiplica;
 - texture da 128 a 256 px: sul telefono pesano più dei triangoli;

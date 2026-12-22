@@ -37,7 +37,7 @@ ALTEZZA_MIN, ALTEZZA_MAX = 2.5, 50.0
 INGOMBRI = {
     "galatina_pasticceria": (11.6, 12.8),
     "galatina_casa_nonna": (10.3, 11.9),
-    "galatina_cappella": (8.5, 8.0),
+    "galatina_cappella": (8.5, 8.0),       # tiene solo libera la porta: il taglio vero, ruotato, è in Tools/sorgenti/galatina_cappella/LEGGIMI.md
 }
 
 

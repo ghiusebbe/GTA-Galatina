@@ -19,6 +19,7 @@ testina (testa con due ali, larga 0,85, origine al centro del viso), stemma_coro
 grappolo (mazzo di frutta e foglie, 1,5 x 1,4, origine al centro), pigna (vaso baccellato con la pigna, 3,15),
 capitello_lesena (composito per lesena larga 1,6: alto 1,5, largo 2,4, sporge 0,45; origine in basso sul filo della lesena).
 Una figura nuova si fa con scolpisci() e, per la testa, viso().
+Linee: nastro() (striscia rilevata lungo una linea), chiocciola() (voluta), curva() (linea morbida per i punti dati).
 """
 import math
 import os
@@ -338,6 +339,38 @@ def arco(mat, x, z, a, b, t, d0, d1, n=16, t1=math.pi):
     kit.add(mat, v, f)
 
 
+def nastro(mat, punti, largo, d0, d1):
+    """striscia che segue una linea spezzata (x, z), larga `largo` (numero o elenco): volute, riccioli, bordi curvi."""
+    n = len(punti)
+    w = largo if isinstance(largo, (list, tuple)) else [largo] * n
+    v = []
+    for i, (x, z) in enumerate(punti):
+        (xa, za), (xb, zb) = punti[max(0, i - 1)], punti[min(n - 1, i + 1)]
+        ln = math.hypot(xb - xa, zb - za)
+        nx, nz = -(zb - za) / ln * w[i] / 2, (xb - xa) / ln * w[i] / 2
+        v += [kit.P(x + nx, z + nz, d0), kit.P(x + nx, z + nz, d1), kit.P(x - nx, z - nz, d1), kit.P(x - nx, z - nz, d0)]
+    f = [[4 * i + k, 4 * i + 4 + k, 4 * i + 4 + (k + 1) % 4, 4 * i + (k + 1) % 4] for i in range(n - 1) for k in range(4)]
+    kit.add(mat, v, f + [[0, 1, 2, 3], [4 * n - 1, 4 * n - 2, 4 * n - 3, 4 * n - 4]])
+
+
+def chiocciola(mat, x, z, r, d0, d1, s=1, giri=1.6, spesso=0.24):
+    """ricciolo a spirale in un pezzo solo, che si assottiglia verso il centro; s = verso."""
+    n = int(giri * 16)
+    raggi = [r * (1 - 0.86 * i / n) for i in range(n + 1)]
+    nastro(mat, [(x + s * q * math.cos(2 * math.pi * giri * i / n), z - q * math.sin(2 * math.pi * giri * i / n)) for i, q in enumerate(raggi)],
+           [spesso * r * (1.1 - 0.7 * i / n) for i in range(n + 1)], d0, d1)
+
+
+def curva(punti, n=5):
+    """linea morbida (Catmull-Rom) per i punti dati."""
+    out, q = [], [punti[0]] + list(punti) + [punti[-1]]
+    for a, b, c, e in zip(q, q[1:], q[2:], q[3:]):
+        for i in range(n):
+            t = i / n
+            out.append(tuple(0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * t ** 3) for k in (0, 1)))
+    return out + [punti[-1]]
+
+
 def allarga(poly, r):
     """poligono in pianta (antiorario) allargato di r verso fuori."""
     out, n = [], len(poly)
@@ -436,9 +469,10 @@ def girali(nome, file, n=256, forza=1.0):
     return img
 
 
-def togli_nascoste(ob, passo=0.35, raggi=22):
+def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
     """toglie le facce che nessuno può vedere (retro dei pezzi appoggiati al muro, solidi uno dentro l'altro, sotto terra):
-    da punti sparsi su ogni faccia si lanciano raggi; se nessuno esce all'aperto la faccia non serve."""
+    da punti sparsi su ogni faccia si lanciano raggi; se nessuno esce all'aperto la faccia non serve.
+    tieni(centro) = True dove non si tocca niente: gli interni in cui si entra, che il cielo non lo vedono."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     bm = bmesh.new()
@@ -469,7 +503,7 @@ def togli_nascoste(ob, passo=0.35, raggi=22):
                         return True
         return False
 
-    via = [f for f in bm.faces if not aperta(f)]
+    via = [f for f in bm.faces if not (tieni and tieni(f.calc_center_median())) and not aperta(f)]
     quante = len(via)
     bmesh.ops.delete(bm, geom=via, context="FACES")
     bm.to_mesh(ob.data)

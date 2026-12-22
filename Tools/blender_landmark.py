@@ -24,6 +24,7 @@ RES = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento")
 LAT_M, LON_M = 110574.0, 111320.0  # come GeoProjection.cs
 REF_RADIUS = 80.0
 LOD1_MIN_SIZE, LOD1_RATIO = 1.0, 0.5   # da lontano: via i pezzi sotto 1 m, metà dei triangoli sul resto
+#                                        (bugnati e ringhiere: ob["lod1_min"] = 0.45 nello script del modello li tiene)
 LOD1_MASSIMO = 25000                    # e mai più di così: alle qualità basse (telefono) si vede quasi sempre questa versione
 COLLIDER_MIN_SIZE, COLLIDER_RATIO = 2.0, 0.4   # collisioni: solo i pezzi grandi (muri, gradini, lampioni, panchine)
 
@@ -235,6 +236,7 @@ def esporta():
     out_coll = bpy.data.collections.new("Export")
     bpy.context.scene.collection.children.link(out_coll)
     copies = []
+    lod1_min = min([o["lod1_min"] for o in coll.all_objects if o is not None and "lod1_min" in o] or [LOD1_MIN_SIZE])
     for ob in coll.all_objects:                           # copie indipendenti, poi unite con l'operatore di Blender
         if ob is not None and ob.type == "MESH":
             c = ob.copy()
@@ -256,7 +258,7 @@ def esporta():
     bm.normal_update()
     _raddrizza(bm)
     lods = [_variant(bm, name + "_LOD0", materials, 0.0, 1.0, out_coll),
-            _variant(bm, name + "_LOD1", materials, LOD1_MIN_SIZE, LOD1_RATIO, out_coll, LOD1_MASSIMO),
+            _variant(bm, name + "_LOD1", materials, lod1_min, LOD1_RATIO, out_coll, LOD1_MASSIMO),
             _collider_a_mano(name + "_collider", materials, out_coll)
             or _variant(bm, name + "_collider", materials, COLLIDER_MIN_SIZE, COLLIDER_RATIO, out_coll)]
     bm.free()
