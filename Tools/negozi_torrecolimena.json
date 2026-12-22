@@ -1,0 +1,110 @@
+{
+  "town": "torrecolimena",
+  "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
+  "negozi": [
+    {
+      "id": "torrecolimena_fanuri",
+      "kind": "restaurant",
+      "nome": "Ristorante",
+      "titolo": "FANURI",
+      "motto": "cucina salentina",
+      "icona": "piatto",
+      "sfondo": "#f4f4f4",
+      "testo": "#222222",
+      "lat": 40.297468,
+      "lon": 17.745277,
+      "ispirato_a": "Fanuli"
+    },
+    {
+      "id": "torrecolimena_molo63",
+      "kind": "restaurant",
+      "nome": "Ristorante",
+      "titolo": "MOLO63",
+      "motto": "cucina salentina",
+      "icona": "piatto",
+      "sfondo": "#1b2f5b",
+      "testo": "#ffffff",
+      "lat": 40.297665,
+      "lon": 17.745296,
+      "ispirato_a": "Molo62"
+    },
+    {
+      "id": "torrecolimena_da_luciu",
+      "kind": "restaurant",
+      "nome": "Ristorante",
+      "titolo": "DA LUCIU",
+      "motto": "cucina salentina",
+      "icona": "piatto",
+      "sfondo": "#2e6b2e",
+      "testo": "#fff6d5",
+      "lat": 40.296819,
+      "lon": 17.745763,
+      "ispirato_a": "Da Lucio"
+    },
+    {
+      "id": "torrecolimena_h_bis",
+      "kind": "bar",
+      "nome": "Bar",
+      "titolo": "ACCA MUTA",
+      "motto": "caffè · aperitivi",
+      "icona": "tazza",
+      "sfondo": "#7a1f2b",
+      "testo": "#f6e7c8",
+      "lat": 40.297378,
+      "lon": 17.746139,
+      "ispirato_a": "Bar H"
+    },
+    {
+      "id": "torrecolimena_sa_bis",
+      "kind": "restaurant",
+      "nome": "Ristorante",
+      "titolo": "SÀI",
+      "motto": "cucina salentina",
+      "icona": "piatto",
+      "sfondo": "#5b2a1d",
+      "testo": "#f3e2c0",
+      "lat": 40.297217,
+      "lon": 17.746125,
+      "ispirato_a": "Sà"
+    },
+    {
+      "id": "torrecolimena_la_scogriera",
+      "kind": "restaurant",
+      "nome": "Ristorante",
+      "titolo": "LA SCOGRIERA",
+      "motto": "cucina salentina",
+      "icona": "piatto",
+      "sfondo": "#5b2a1d",
+      "testo": "#f3e2c0",
+      "lat": 40.296479,
+      "lon": 17.745793,
+      "ispirato_a": "La Scogliera"
+    },
+    {
+      "id": "torrecolimena_principe_sole",
+      "kind": "bar",
+      "nome": "Bar",
+      "titolo": "PRINCIPE SOLE",
+      "motto": "caffè · aperitivi",
+      "icona": "tazza",
+      "sfondo": "#7a1f2b",
+      "testo": "#f6e7c8",
+      "lat": 40.296771,
+      "lon": 17.746068,
+      "ispirato_a": "Re Sole"
+    },
+    {
+      "id": "torrecolimena_sumner_light",
+      "kind": "bar",
+      "nome": "Bar",
+      "titolo": "SUMNER LIGHT",
+      "motto": "caffè · aperitivi",
+      "icona": "tazza",
+      "sfondo": "#2e6b2e",
+      "testo": "#fff6d5",
+      "lat": 40.297086,
+      "lon": 17.739113,
+      "ispirato_a": "Summer Light"
+    }
+  ]
+}

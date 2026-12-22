@@ -820,8 +820,9 @@ def main():
     alfabeto, passi = scritte()
     alfabeto.save(os.path.join(RES, "Textures", "segnali_scritte.png"), optimize=True)
     for t in json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))["towns"]:
-        for fine in (False, True):
-            paese(t["name"], fine).save(os.path.join(RES, "Cartelli", f"{'fine' if fine else 'paese'}_{t['id']}.png"))
+        for f in t.get("frazioni") or [t]:               # più località nella stessa zona: ognuna ha il suo cartello
+            for fine in (False, True):
+                paese(f["name"], fine).save(os.path.join(RES, "Cartelli", f"{'fine' if fine else 'paese'}_{f['id']}.png"))
     json.dump({"colonne": COLONNE, "righe": RIGHE, "segni": elenco, "terra": terra, "lettere": LETTERE, "passi": passi, "stili": list(STILI)},
               open(os.path.join(RES, "segnali.json"), "w", encoding="utf-8"), ensure_ascii=False)
     print(len(elenco), "segnali,", len(terra), "disegni a terra,", len(LETTERE), "lettere")

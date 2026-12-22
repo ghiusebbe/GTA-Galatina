@@ -15,7 +15,8 @@ from proiezione import Proiezione  # noqa: E402
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento")
 # quanto un paese "chiama" sui cartelli: a parità di strada si scrivono prima i più importanti
 PESO = {"lecce": 5, "gallipoli": 4, "otranto": 4, "maglie": 3, "leuca": 3, "galatina": 3, "nardo": 3, "casarano": 3, "tricase": 2}
-CORTI = {"torresangiovanni": "TORRE S. GIOVANNI", "leuca": "S. M. DI LEUCA", "corigliano": "CORIGLIANO", "sogliano": "SOGLIANO", "sancataldo": "S. CATALDO"}
+CORTI = {"torresangiovanni": "TORRE S. GIOVANNI", "leuca": "S. M. DI LEUCA", "corigliano": "CORIGLIANO", "sogliano": "SOGLIANO", "sancataldo": "S. CATALDO",
+         "santamaria": "S. MARIA AL BAGNO"}
 
 
 class Paesi:
