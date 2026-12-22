@@ -239,6 +239,6 @@ nella texture della carrozzeria e mai l'immagine scaricata usata come texture.
   dietro e uno sportello aperto. Quello è il mezzo che vede il giocatore.
 - In Unity non serve un menu: l'FBX in `Assets/Salento/Resources/Salento/Veicoli/<id>.fbx` viene importato da
   solo e il gioco lo carica per id. Di' chiaramente se non hai potuto provare in gioco.
-- Aggiorna il `README.md` nello stesso commit se il mezzo si vede in gioco; lancia `Tools/validate_salento.py`.
+- Aggiorna `Docs/Salento/COSA_CE.md` ("Modelli 3D") e il numero dei veicoli nel `README.md` nello stesso commit se il mezzo si vede in gioco; lancia `Tools/validate_salento.py`.
 - All'utente: **un'immagine sola** con il mezzo accanto alla `406` (o all'auto della serie, nel banco di prova),
   la sovrapposizione col disegno (`cf_tutte.png`) e due righe su cosa hai dovuto stimare.

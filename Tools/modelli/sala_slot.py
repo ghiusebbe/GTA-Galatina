@@ -13,7 +13,7 @@ Arredi veri presi da internet, alleggeriti e con le texture ridotte a 128 px:
 - Poly Haven (CC0, in Tools/ref_models/polyhaven/<id>/, glTF 1k): bar_chair_round_01, modern_arm_chair_01,
   security_camera_01, WetFloorSign_01, office_notepads, potted_plant_02;
 - Sketchfab (CC-BY, in Tools/ref_models/sketchfab/<nome>/model.glb; autori e link in
-  Tools/sorgenti/sala_slot_interno/LEGGIMI.md e nel README): slot_jackpot, totem_biglietti, bancone_curvo,
+  Tools/sorgenti/sala_slot_interno/LEGGIMI.md e in Docs/Salento/CREDITI.md): slot_jackpot, totem_biglietti, bancone_curvo,
   bancone_l (la cassa), cassa_pos (i registratori).
 
 Convenzioni (come Tools/modelli/officina.py): origine al centro del pavimento, la porta d'ingresso sulla parete a -Y,

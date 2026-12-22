@@ -20,6 +20,7 @@ Stato dei modelli fatti:
 | Galatina | Cappella di San Paolo | `galatina_cappella` | in gioco | rifatta a dicembre 2026: è una stanza di Palazzo Tondi-Vignola, quindi c'è il palazzo intero, con cappella, androne e corte del pozzo visitabili; 68.557 triangoli; versione nuova non ancora vista in gioco; stimati interno, corte e retro (vedi `Tools/sorgenti/galatina_cappella/LEGGIMI.md`) |
 | Galatina | Piazza San Pietro | `galatina_piazza` | in gioco | |
 | Galatina | Lampada senza luce (la Pupa) | `galatina_pupa` | in gioco | rifatta il 22/12/2026 sulle misure di quattro foto: statua scolpita, vasca, isola e palme dalla foto aerea, girata dalla parte giusta; 43.304 triangoli; acqua viva dal campo `fontana` (`Scripts/World/Fontana.cs`); versione nuova non ancora vista in gioco; stimati retro della statua, getti e tre fari su quattro (vedi `Tools/sorgenti/galatina_pupa/LEGGIMI.md`) |
+| Galatina | Monumento ai Caduti | `galatina_caduti` | in gioco | nuovo, 22/12/2026, sulle misure di quattro foto: fante, Patria con l'insegna e quadriga sul retro scolpiti; 65.264 triangoli; non ancora visto in gioco; stimati la base, i fianchi e il retro delle statue, i nomi sulle lastre non si leggono (vedi `Tools/sorgenti/galatina_caduti/LEGGIMI.md`) |
 | Galatina | Piazza Fortunato Cesari (villetta) | `galatina_villa` | in gioco | |
 | Galatina | Stazione | `galatina_stazione` | in gioco | |
 | Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | |
