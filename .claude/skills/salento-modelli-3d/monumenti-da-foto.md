@@ -27,13 +27,15 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 ## 2. Misure (mai a occhio, mai direttamente su una foto dal basso)
 
 1. Segna su ogni foto 15-20 punti riconoscibili: spigoli del basamento, tondi, capitelli, davanzali, cornici, punta del cornicione. A coppie simmetriche quando si può; se lo scarto resta sui 4-5 pixel il palazzo non è simmetrico: dai due nomi ai punti di destra e di sinistra. Ingrandisci i ritagli per leggere i pixel.
-2. Scrivi `Tools/sorgenti/<id>/misure.json` (formato in cima a `fotocamera_foto.py`) e lancia `python3 Tools/fotocamera_foto.py`. Dura un secondo: rifallo finché lo scarto è sotto i 5-6 pixel e nessun punto è fuori da solo.
+2. Scrivi `Tools/sorgenti/<id>/misure.json` (formato in cima a `fotocamera_foto.py`) e lancia `python3 Tools/fotocamera_foto.py`. Dura da pochi secondi a un minuto: rifallo finché lo scarto è sotto i 5-6 pixel e nessun punto è fuori da solo.
 3. **Sporgenze** (cornicioni, portali, balconi): valgono solo con tre foto. Con una sola "più alto" e "più sporgente" si confondono.
 4. **Foto ritagliata da un lato** (la chiesa sta tutta a sinistra o a destra, o il fianco si vede quando la fotocamera trovata dice che non si potrebbe): metti `"ritagliata": true` alla foto.
 5. **Foto già "raddrizzata"** (linee verticali perfette, presa dal basso): spesso è anche schiacciata in altezza, e la fotocamera viene lontanissima (170 m). Allungala finché un rosone o un oculo misura tondo (a Santa Croce: altezza divisa per 0,90) e usa le colonne a piombo come vincolo (`tol` di pochi centimetri su x).
 6. Se le porte stanno sopra una gradinata tieni z = 0 sulla soglia, metti `"terra": <altezza>` in `modello` e alza tutto nella ricetta: il `.blend` deve comunque poggiare a 0.
 7. **Torre o guglia uguale su tutti i lati**: ogni foto vale per tutte le facce, da qualunque parte sia presa. Segna i due spigoli di ogni cornice e ricava fotocamere, mezza larghezza e quota di ogni livello tutte insieme (a Soleto cinque foto, scarto 2 pixel). Le quote del modello vecchio non sono un punto di partenza: a Soleto il carparo era alto 4 m di troppo. Controprova: l'altezza totale di OSM.
-8. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
+8. **Foto tutte di scorcio**: larghezza e altezza si confondono (alla Torre dell'Orologio il colmo ballava di 2 m con lo stesso scarto in pixel). Aggiungi in `"cerchi"` 8-12 punti sul bordo di un cerchio vero: quadrante, rosone, arco a tutto sesto. Prova anche a cambiare le stime di partenza: quanto si muovono le quote è il margine da scrivere.
+9. Prima di fidarti di una vecchia descrizione ingrandisci: il "leone" della torre era un trofeo d'armi, su un pilastro che nel modello mancava.
+10. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
 
 ## 3. Costruire, nell'ordine
 
@@ -74,6 +76,10 @@ Errori già fatti, da cercare apposta:
 | Buchi in una superficie colorata a pezzetti (maioliche) | ogni quadretto è un foglio singolo e il verso viene scelto a caso | materiali in `kit.FLAT_SHEETS`, verso deciso a mano, `remove_doubles` dopo `kit.build()` |
 | Fondo scuro di un oculo sparito | bordo e centro erano coperti dalla cornice e dal fiore | `togli_nascoste()` ora prova anche i punti a metà raggio |
 | Anteprima con le texture vecchie | l'FBX di prova pesca la `.fbm` del modello di prima | una cartella separata per ogni FBX |
+| Stemma impastato, trofeo che sembra una faccia | tutto fuso in un voxel solo | pezzi netti (`nastro`, `chiocciola`, `tornito`, `tube`) per scudi, cannoni, corone; `scolpisci()` solo per corpi, foglie e panneggi |
+| Grana strisciata o a raggiera | materiale con texture ma senza misura | ogni materiale vestito vuole la sua voce in `kit.TILE` |
+| Porta sparita dietro un muro | il corpo dietro la facciata arriva più avanti del portone | arretralo oltre il fondo dei vani |
+| Da lontano spariscono ore, bugne e rosette | `lod1_min` troppo alto | abbassalo (0,12) e metti i muri a corsi in `lod1_fermi`, finché LOD1 resta sotto 25.000 |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
 
 ## 5. Triangoli e telefono

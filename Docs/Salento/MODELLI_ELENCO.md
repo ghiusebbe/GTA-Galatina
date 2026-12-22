@@ -54,7 +54,7 @@ Stato dei modelli fatti:
 | Porto Cesareo | Torre Cesarea | `portocesareo_torre` | in gioco | dicembre 2026 |
 | Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026 |
 | Tricase | Palazzo Gallone e Piazza Pisanelli | `tricase_palazzo_gallone` | in gioco | dicembre 2026 |
-| Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | dicembre 2026; spostata al posto giusto (angolo Via Vittorio Emanuele - Via Umberto I) con le foto aeree; da una sola foto: altezza (16,9 m), lapide e stemma stimati (vedi `Tools/sorgenti/galatina_torre_orologio/LEGGIMI.md`) |
+| Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | rifatta dic 2026 con le misure da sei foto: 19,6 m al colmo, lesene a coppie, stemma con chiavi e civetta, scudi sabaudi, volute con ghirlanda, ore romane, due campane, pilastro d'angolo col trofeo d'armi (non un leone); 29.970 triangoli (14.840 da lontano); retro e fianco stimati; nuova versione non ancora vista in gioco |
 | Tutti (tranne Galatina e Lecce) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 14 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
 | Lecce | Stazione di Lecce | `stazione_lecce` | scritto, da provare in gioco | dicembre 2026; fabbricato, atrio attraversabile e pensiline, 16.700 triangoli. Senza Blender: lo script `Tools/modelli/stazione_lecce.py` scrive un modello della libreria (`Props/stazione_lecce.json`); stimati atrio, testate delle ali e pensilina di ferro (vedi `Tools/sorgenti/lecce_stazione/LEGGIMI.md`) |
 | Tutti | Semaforo | `semaforo` | in gioco | dicembre 2026; arredo (`Tools/modelli/semaforo.py`), 432 triangoli; la luce accesa la disegna `Semafori.cs` |

@@ -32,6 +32,7 @@ import sys
 
 import bmesh
 import bpy
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
@@ -9022,220 +9023,527 @@ def leuca_basilica():
 
 
 # Torre dell'Orologio (Galatina, 1861): lotto all'angolo fra Via Vittorio Emanuele (fronte, a nord) e Via Umberto I, nel
-# riferimento del luogo. Vedi Tools/sorgenti/galatina_torre_orologio/LEGGIMI.md per cosa è misurato e cosa è stimato.
-GTO_Q = [(4.9, -1.5), (-4.9, -1.5), (-5.56, 7.7), (4.25, 7.7)]      # corpo dietro (dalla sagoma DBT)
-GTO_F = (0.0, -1.5)                                                                       # mezzeria della facciata
+# riferimento del luogo. Misure da sei foto con le camere risolte: Tools/sorgenti/galatina_torre_orologio/{LEGGIMI.md,misure.json}.
+GTO_Q = [(4.8, -0.95), (-4.1, -0.95), (-5.12, 0.0), (-5.7, 7.44), (4.1, 7.48)]            # corpo dietro (dalla sagoma DBT)
+GTO_F = (0.92, -1.6)                                   # mezzeria della facciata, filo del muro
+GTO_S = 0.97                                           # metri per unità delle misure prese sulle foto
+
+kit.COLORS.update({
+    "gto_muro": (0.82, 0.71, 0.53), "gto_lesena": (0.84, 0.765, 0.61), "gto_membri": (0.76, 0.67, 0.51), "gto_alto": (0.79, 0.72, 0.59),
+    "gto_cornice": (0.55, 0.49, 0.38), "gto_nero": (0.36, 0.33, 0.28), "gto_muschio": (0.50, 0.48, 0.38), "gto_zoccolo": (0.70, 0.58, 0.40),
+    "gto_conci": (0.55, 0.50, 0.41), "gto_grezzo": (0.68, 0.60, 0.47), "gto_calce": (0.90, 0.87, 0.79), "gto_lapide": (0.84, 0.79, 0.68),
+    "gto_riquadro": (0.80, 0.75, 0.67), "gto_stemma": (0.63, 0.55, 0.45), "gto_savoia": (0.74, 0.65, 0.50), "gto_trofeo": (0.62, 0.53, 0.43), "gto_fronde": (0.40, 0.36, 0.30),
+    "gto_marmo": (0.71, 0.61, 0.53), "gto_legno": (0.018, 0.018, 0.022), "gto_legno2": (0.034, 0.034, 0.041), "gto_quadrante": (0.19, 0.235, 0.28),
+    "gto_ferro": (0.10, 0.09, 0.09), "gto_bronzo": (0.15, 0.145, 0.12), "gto_buio": (0.10, 0.09, 0.08), "gto_targa": (0.86, 0.88, 0.90),
+    "gto_segni": (0.35, 0.31, 0.26), "gto_ore": (0.015, 0.015, 0.022), "gto_blu": (0.10, 0.14, 0.30), "gto_blu2": (0.12, 0.17, 0.36), "gto_terrazzo": (0.66, 0.60, 0.50),
+})
+kit.TILE.update({"gto_muro": 2.4, "gto_lesena": 2.4, "gto_alto": 2.4, "gto_zoccolo": 2.0, "gto_conci": 2.0, "gto_grezzo": 2.2, "gto_terrazzo": 4.0})
+kit.TILE.update({f"gto_{n}": 1.6 for n in ("membri", "cornice", "nero", "muschio", "calce", "lapide", "riquadro", "stemma", "savoia", "trofeo", "fronde", "marmo")})
+kit.FLAT_SHEETS = tuple(kit.FLAT_SHEETS) + ("gto_segni", "gto_ore", "gto_blu")
+
+
+def _gto_sculture():
+    """sculture della torre: civetta con le chiavi, scudo sabaudo con le bandiere, trofeo d'armi, ghirlanda, capitello ionico."""
+    cs, sn, pi, f = math.cos, math.sin, math.pi, scultura.scolpisci
+    # civetta dello stemma (alta 0,24; origine ai piedi)
+    q = [("u", (0, 0.095, 0.02), (0.070, 0.095, 0.05)), ("u", (0, 0.19, 0.035), (0.066, 0.052, 0.048)), ("b", (0, 0.0, 0.03), (0.05, 0.012, 0.03)), ("t", (0, 0.182, 0.07), (0, 0.165, 0.10), 0.014, 0.004)]
+    for l in (-1, 1):
+        q += [("t", (l * 0.028, 0.196, 0.06), (l * 0.028, 0.196, 0.092), 0.026, 0.024), ("c", (l * 0.045, 0.225, 0.03), (l * 0.062, 0.255, 0.025), 0.016, 0.006), ("u", (l * 0.062, 0.095, 0.035), (0.028, 0.078, 0.035), l * 0.15)]
+    civetta = f("gto_civetta", q, 0.0055, 700, 1)
+    # scudo sabaudo coronato fra due bandiere raccolte, con le aste incrociate e il nodo (largo 1,1, alto 0,95; origine alla base)
+    q = [("b", (0, 0.50, 0.03), (0.155, 0.13, 0.045)), ("u", (0, 0.38, 0.03), (0.15, 0.17, 0.05)), ("b", (0, 0.44, 0.075), (0.03, 0.185, 0.02)), ("b", (0, 0.49, 0.075), (0.145, 0.03, 0.02))]
+    q += [("u", (0, 0.71, 0.05), (0.15, 0.05, 0.07))] + [("u", (0.15 * sn(a), 0.78 + 0.01 * cs(a), 0.03 + 0.08 * cs(a)), (0.036, 0.055, 0.03)) for a in (-1.3, -0.65, 0.0, 0.65, 1.3)]
+    q += [("u", (0, 0.86, 0.04), (0.035, 0.035, 0.03))]
+    for l in (-1, 1):
+        q += [("c", (l * 0.50, 0.97, 0.015), (l * -0.40, 0.03, 0.03), 0.014, 0.014), ("u", (l * 0.515, 0.985, 0.015), (0.03, 0.045, 0.02), l * 0.75)]
+        for k in range(5):                                 # pieghe del panno: dall'asta scendono e girano verso il nodo
+            a = k / 4
+            p = [(0.45 - 0.22 * a, 0.88 - 0.20 * a, 0.03), (0.47 - 0.24 * a, 0.52 - 0.02 * a, 0.055 + 0.012 * (k % 2)), (0.37 - 0.18 * a, 0.27 + 0.04 * a, 0.07 + 0.012 * (k % 2)), (0.10, 0.14 + 0.03 * a, 0.06)]
+            q += [("c", (l * u[0], *u[1:]), (l * v[0], *v[1:]), 0.040, 0.036) for u, v in zip(p, p[1:])]
+        q += [("c", (0, 0.12, 0.09), (l * 0.09, 0.165, 0.10), 0.02, 0.034), ("c", (0, 0.11, 0.09), (l * 0.12, 0.02, 0.07), 0.018, 0.026)]
+    q += [("u", (0, 0.12, 0.10), (0.032, 0.032, 0.028))]
+    savoia = f("gto_savoia", q, 0.011, 3000, 1)
+    # trofeo d'armi sul pilastro (largo 1,75, alto 2): dietro la raggiera di fronde coi panneggi, davanti corazza, elmo e scudo
+    q = [("u", (0, 0.72, -0.12), (0.72, 0.80, 0.16)), ("u", (0, 0.40, -0.10), (0.80, 0.46, 0.15)), ("b", (0, 0.05, 0.0), (0.74, 0.06, 0.24))]
+    for k in range(15):
+        a, r = pi * (0.02 + 0.96 * k / 14), 1.16 if k % 2 == 0 else 1.05
+        q += [("c", (0.55 * cs(a), 0.72 + 0.55 * sn(a), -0.10), (0.80 * cs(a), 0.72 + (r - 0.12) * sn(a), -0.10), 0.095, 0.075), ("c", (0.80 * cs(a), 0.72 + (r - 0.12) * sn(a), -0.10), (0.86 * cs(a), 0.72 + (r + 0.06) * sn(a), -0.06), 0.065, 0.018)]
+    for l in (-1, 1):
+        for k in range(5):
+            x = 0.82 - 0.085 * k
+            q += [("c", (l * (x - 0.02), 1.02 + 0.07 * k, 0.01 + 0.02 * k), (l * (x + 0.02), 0.50, 0.03 + 0.03 * k), 0.050, 0.050), ("c", (l * (x + 0.02), 0.50, 0.03 + 0.03 * k), (l * (x - 0.10), 0.14, 0.05), 0.050, 0.045)]
+    fronde = f("gto_fronde", q, 0.0165, 4200, 1)
+    q = [("u", (0, 0.72, 0.12), (0.25, 0.20, 0.16)), ("u", (0, 0.54, 0.12), (0.19, 0.17, 0.14)), ("u", (-0.11, 0.76, 0.20), (0.12, 0.10, 0.08)), ("u", (0.11, 0.76, 0.20), (0.12, 0.10, 0.08)), ("t", (0, 0.86, 0.10), (0, 0.98, 0.09), 0.12, 0.10)]
+    q += [("c", (0.20 * sn(a), 0.45, 0.10 + 0.15 * cs(a)), (0.20 * sn(a + 0.4), 0.45, 0.10 + 0.15 * cs(a + 0.4)), 0.03, 0.03) for a in (-1.6 + 0.4 * i for i in range(8))]        # cinta
+    q += [("c", (0.20 * sn(a), 0.42, 0.10 + 0.15 * cs(a)), (0.26 * sn(a), 0.24, 0.10 + 0.19 * cs(a)), 0.034, 0.040) for a in (-1.35, -0.9, -0.45, 0.0, 0.45, 0.9, 1.35)]                  # falde
+    q += [("c", (l * 0.20, 0.88, 0.05), (l * 0.17, 0.70, 0.26), 0.04, 0.035) for l in (-1, 1)] + [("u", (l * 0.27, 0.80, 0.08), (0.09, 0.11, 0.10)) for l in (-1, 1)]
+    q += [("u", (0.36, 1.12, 0.12), (0.15, 0.15, 0.17)), ("t", (0.36, 1.045, 0.12), (0.36, 1.02, 0.12), 0.185, 0.215)] + [("c", (0.36, 1.26 - 0.02 * i, 0.24 - 0.10 * i), (0.36, 1.37 - 0.045 * i, 0.27 - 0.12 * i), 0.034, 0.045) for i in range(5)]   # elmo
+    q += [("t", (-0.47, 0.98, 0.02), (-0.42, 0.93, 0.16), 0.25, 0.25), ("t", (-0.42, 0.93, 0.15), (-0.405, 0.915, 0.19), 0.20, 0.17), ("u", (-0.40, 0.905, 0.19), (0.07, 0.07, 0.05))]   # scudo tondo
+    trofeo = f("gto_trofeo", q, 0.0125, 4200, 1)
+    # ghirlanda appesa nel cavo della voluta: foglie e frutti che ingrossano verso il basso (alta 1,5)
+    q = [("c", (0.0, 1.50, 0.02), (0.05, 0.75, 0.03), 0.028, 0.05), ("c", (0.05, 0.75, 0.03), (0.16, 0.0, 0.03), 0.05, 0.06)]
+    for k in range(17):
+        z = 1.44 - 0.088 * k
+        w, x = 0.06 + 0.10 * k / 16, 0.05 * (1.5 - z) / 0.75 if z > 0.75 else 0.05 + 0.11 * (0.75 - z) / 0.75
+        q += [("u", (x + (w * 0.9 if k % 2 else -w * 0.9), z, 0.045), (w * 0.75, 0.05, 0.035), 0.6 if k % 2 else -0.6), ("u", (x, z - 0.03, 0.075), (0.042, 0.042, 0.035))]
+    ghirlanda = f("gto_ghirlanda", q, 0.0125, 1500, 1)
+    # capitello della cella: abaco, due volute e il festone fra l'una e l'altra (largo 0,56, alto 0,42; origine alla base)
+    q = [("b", (0, 0.385, 0.03), (0.27, 0.035, 0.09)), ("b", (0, 0.30, 0.02), (0.21, 0.06, 0.07)), ("b", (0, 0.02, 0.02), (0.21, 0.02, 0.07))]
+    for l in (-1, 1):
+        q += [("t", (l * 0.205, 0.26, -0.02), (l * 0.205, 0.26, 0.115), 0.085, 0.085), ("t", (l * 0.205, 0.26, 0.11), (l * 0.205, 0.26, 0.15), 0.04, 0.03)]
+        q += [("u", (l * 0.13, 0.17, 0.09), (0.045, 0.045, 0.035)), ("u", (l * 0.07, 0.125, 0.10), (0.045, 0.045, 0.04))]
+    q += [("u", (0, 0.11, 0.105), (0.05, 0.05, 0.045)), ("u", (0, 0.29, 0.11), (0.05, 0.055, 0.04))]
+    ionico = f("gto_ionico", q, 0.0135, 620, 1)
+    return civetta, savoia, (fronde, trofeo), ghirlanda, ionico
+
+
+def _gto_stemma(z0, civetta):
+    """stemma di Galatina: cartoccio coi riccioli, scudo bombato con le chiavi in croce e la civetta, corona a palle con la croce."""
+    T, D = "gto_stemma", 0.015
+    mezzo = [(0.0, 0.015), (0.10, 0.075), (0.18, 0.035), (0.275, 0.10), (0.27, 0.215), (0.37, 0.27), (0.385, 0.38), (0.30, 0.48), (0.325, 0.62), (0.40, 0.72), (0.38, 0.85), (0.27, 0.87), (0.16, 0.80)]
+    mezzo = scultura.curva(mezzo, 3)
+    fondo = [(x, z0 + z) for x, z in mezzo] + [(-x, z0 + z) for x, z in reversed(mezzo[1:])]
+    c = (0.0, z0 + 0.50)
+    fascia = lambda p, da, db: kit.add(T, [kit.P(x, z, d) for d in (da, db) for x, z in p] + [kit.P(*c, db)],
+                                       [[i, (i + 1) % len(p), len(p) + (i + 1) % len(p), len(p) + i] for i in range(len(p))] + [[len(p) + i, len(p) + (i + 1) % len(p), 2 * len(p)] for i in range(len(p))])
+    fascia(fondo, D - 0.02, D + 0.045)
+    for s in (-1, 1):
+        scultura.nastro(T, [(s * x * 0.97, z0 + 0.01 + z * 0.98) for x, z in mezzo], 0.040, D, D + 0.095)
+        for x, z, r, v in ((0.335, 0.785, 0.105, -1), (0.325, 0.335, 0.085, 1), (0.205, 0.105, 0.075, 1)):
+            disc(T, s * x, z0 + z, r * 0.95, D, D + 0.07, seg=14)
+            scultura.chiocciola(T, s * x, z0 + z, r, D + 0.02, D + 0.125, s * v, 1.3, 0.34)
+            ball(T, s * x, z0 + z, D + 0.08, r * 0.30, seg=6)
+    scudo = [(0.0, 0.15), (0.13, 0.235), (0.235, 0.37), (0.265, 0.56), (0.245, 0.745), (0.13, 0.80), (0.0, 0.775)]
+    scudo = scultura.curva(scudo, 3)
+    giro = [(x, z) for x, z in scudo] + [(-x, z) for x, z in reversed(scudo[1:-1])]
+    n, anelli = len(giro), ((1.0, 0.04), (0.97, 0.105), (0.80, 0.135), (0.5, 0.155))        # scudo bombato, ad anelli
+    v = [kit.P(x * k, z0 + 0.50 + (z - 0.50) * k, D + h) for k, h in anelli for x, z in giro] + [kit.P(0.0, z0 + 0.50, D + 0.162)]
+    kit.add(T, v, [[a * n + i, a * n + (i + 1) % n, (a + 1) * n + (i + 1) % n, (a + 1) * n + i] for a in range(3) for i in range(n)] + [[3 * n + i, 3 * n + (i + 1) % n, 4 * n] for i in range(n)])
+    scultura.nastro(T, [(x, z0 + z) for x, z in giro + giro[:1]], 0.036, D + 0.04, D + 0.150)
+    for s in (-1, 1):                                      # chiavi: anello in alto, asta, ingegno in basso
+        kit.tube(T, (s * 0.115, z0 + 0.655, D + 0.165), (-s * 0.105, z0 + 0.455, D + 0.165), 0.018, 0.018, seg=6)
+        scultura.tornito(T, s * 0.140, z0 + 0.680, [(0.042, D + 0.13), (0.042, D + 0.165), (0.020, D + 0.165), (0.020, D + 0.13)], seg=10)
+        kit.tube(T, (-s * 0.105, z0 + 0.462, D + 0.148), (-s * 0.140, z0 + 0.500, D + 0.148), 0.018, 0.018, seg=4)
+    scultura.posa(T, civetta, 0.0, z0 + 0.265, D + 0.115, 1.0)
+    # corona: cerchio, giro di palle, foglie, globo e croce
+    lathe(T, 0.0, D + 0.03, z0 + 0.835, [(0.0, 0.17), (0.02, 0.205), (0.045, 0.21), (0.06, 0.19), (0.10, 0.205), (0.13, 0.235), (0.15, 0.20), (0.19, 0.12), (0.21, 0.0)], 1.0, 20, squash=0.72)
+    for k in range(9):
+        a = -math.pi / 2 + math.pi * k / 8
+        ball(T, 0.235 * math.sin(a), z0 + 0.985 + 0.018 * (k % 2), D + 0.03 + 0.165 * math.cos(a), 0.042, seg=8)
+        if k < 8:
+            b = a + math.pi / 16
+            ball(T, 0.185 * math.sin(b), z0 + 1.045, D + 0.03 + 0.125 * math.cos(b), 0.034, seg=6)
+    ball(T, 0.0, z0 + 1.09, D + 0.07, 0.045, seg=8)
+    kit.tube(T, (0.0, z0 + 1.10, D + 0.07), (0.0, z0 + 1.245, D + 0.07), 0.016, 0.020, seg=6)
+    kit.tube(T, (-0.048, z0 + 1.19, D + 0.07), (0.048, z0 + 1.19, D + 0.07), 0.018, 0.018, seg=6)
+
+
+def _gto_ordine(sol):
+    """primo ordine: bugnato a corsi alterni, due coppie di lesene, portone ad arco con i cunei, stemma, trabeazione."""
+    M, L, K, ZO, LG, L2 = "gto_muro", "gto_lesena", "gto_membri", "gto_zoccolo", "gto_legno", "gto_legno2"
+    ZI, R, H, TOP = 3.0, 1.35, 0.683, 6.20                 # imposta e raggio dell'arco, passo dei corsi, sotto l'architrave
+    lati = lambda s, a, b: tuple(sorted((s * a, s * b)))
+    sol(True)
+    for s in (-1, 1):
+        box(M, *lati(s, R, 4.14), 0.0, 7.25, -1.0, 0.0)
+    scultura.arco_muro(M, 0.0, ZI, R, -R, R, 7.25, -0.62, 0.0, 14)
+    box(LG, -R, R, 0.0, ZI + R, -0.40, -0.30)
+    sol(False)
+    # cunei dell'arco: giunti letti sulla foto (punto sull'arco, gomito, quota del corso); un corso sì e uno no sporge
+    G = [((1.32, 3.29), (1.40, 3.49)), ((1.20, 3.62), (1.33, 3.83)), ((1.00, 3.905), (1.22, 4.173)), ((0.76, 4.116), (0.95, 4.515)), ((0.47, 4.266), (0.65, 4.857)), ((0.16, 4.34), (0.20, 4.857))]
+    corsi = [(5.54 - H * k, 5.54 - H * k + H / 2) for k in range(0, 7)]                       # corsi sporgenti
+    for s in (-1, 1):
+        for z0, z1 in corsi:
+            for xa, xb, dd in ((3.60, 4.14, 0.075), (2.48, 2.87, 0.05)):                      # cantonale e fra le due lesene
+                box(M, *lati(s, xa, xb), z0, z1, -0.02, dd)
+            if z0 > 4.80:                                  # accanto allo stemma
+                box(M, *lati(s, 0.65, 1.75), z0, z1, -0.02, 0.05)
+            elif z0 < 3.0:
+                box(M, *lati(s, R - 0.012, 1.75), z0, min(z1, 3.15), -0.05, 0.05)
+        for i in (0, 2):                                   # corsi che si piegano nei cunei
+            (a, ga), (b, gb) = G[i], G[i + 1]
+            for p in ([a, ga, gb, b], [ga, (1.75, ga[1]), (1.75, gb[1]), gb]):
+                prism(M, [(s * x, z) for x, z in p], -0.25, 0.05)
+        for i in (3, 4):                                   # cunei vicino alla chiave: giunti sottili
+            (a, ga), (b, gb) = G[i], G[i + 1]
+            u = 0.008
+            prism(M, [(s * (a[0] - u), a[1]), (s * (ga[0] - u), min(ga[1], 4.85)), (s * (gb[0] + u), 4.85), (s * (b[0] + u), b[1])], -0.02, 0.016 + 0.016 * (i == 4))
+        # lesene: zoccolo, fusto, collarino e capitello a gole; sopra il dado dell'architrave
+        for xa, xb in ((1.75, 2.48), (2.87, 3.60)):
+            box(L, *lati(s, xa, xb), 1.0, TOP, -0.02, 0.115)
+            for z0, z1, a in ((5.83, 5.86, 0.035), (5.89, 5.92, 0.025), (6.00, 6.05, 0.035), (6.05, 6.09, 0.065), (6.09, 6.13, 0.095), (6.13, 6.20, 0.125)):
+                box(K, *lati(s, xa - a, xb + a), z0, z1, -0.02, 0.115 + a)
+            box(K, *lati(s, xa - 0.05, xb + 0.05), 6.20, 6.42, -0.02, 0.165)
+        box(ZO, *lati(s, 1.70, 3.65), 0.0, 0.96, -0.02, 0.15)
+        box(K, *lati(s, 1.70, 3.65), 0.96, 1.02, -0.02, 0.165)
+        box(ZO, *lati(s, 3.62, 4.18), 0.0, 1.0, -0.02, 0.10)
+        box(ZO, *lati(s, R - 0.005, 1.72), 0.0, 1.0, -0.25, 0.07)
+    box(K, -0.65, 0.65, 4.857, 4.865, -0.02, 0.02)
+    prism(M, [(-0.152, 4.34), (-0.192, 4.85), (0.192, 4.85), (0.152, 4.34)], -0.02, 0.032)    # chiave
+    # portone nero: due battenti a riquadri, traversa, lunetta a raggi con la mezza ruota
+    prism(LG, [(-R, 2.93), (R, 2.93), (R, 3.16), (-R, 3.16)], -0.31, -0.25)
+    box(L2, -R, R, 3.13, 3.17, -0.30, -0.235)
+    box("gto_buio", -0.012, 0.012, 0.0, 2.93, -0.31, -0.262)
+    for s in (-1, 1):
+        for c in (0.09, 0.71):
+            for z0, z1 in ((0.10, 0.58), (0.66, 1.16), (1.24, 1.74), (1.82, 2.26), (2.34, 2.82)):
+                x0, x1 = lati(s, c, c + 0.54)
+                for r in ((x0, x1, z0, z0 + 0.05), (x0, x1, z1 - 0.05, z1), (x0, x0 + 0.05, z0, z1), (x1 - 0.05, x1, z0, z1)):
+                    box(L2, *r, -0.31, -0.265)
+                box(L2, x0 + 0.11, x1 - 0.11, z0 + 0.11, z1 - 0.11, -0.31, -0.28)
+        scultura.nastro("gto_bronzo", [(s * 0.055, 1.40), (s * 0.075, 1.32), (s * 0.055, 1.24)], 0.025, -0.31, -0.22)
+    half_disc(LG, 0.0, 3.16, 0.36, -0.31, -0.24, seg=12)
+    for k in range(1, 10):
+        a = math.pi * k / 10
+        kit.tube(L2, (0.36 * math.cos(a), 3.16 + 0.36 * math.sin(a), -0.285), (1.36 * math.cos(a), 3.10 + 1.25 * math.sin(a), -0.285), 0.022, 0.022, seg=4)
+    box("gto_terrazzo", -R, R, 0.0, 0.07, -0.30, 0.16)     # soglia
+    # riquadro chiaro dello stemma
+    box("gto_riquadro", -0.65, 0.65, 4.865, 6.20, -0.02, 0.015)
+    # architrave, fregio con gli avancorpi, cornicione dal soffitto a lacunari
+    for x0, x1, a in ((-4.14, -1.68, 0.05), (-1.68, 1.68, 0.0), (1.68, 4.14, 0.05)):
+        box(M, x0, x1, 6.20, 6.42, -0.02, 0.045 + a)
+        box(K, x0 - a, x1 + a, 6.42, 6.47, -0.02, 0.085 + a)
+        box(K, x0 - a, x1 + a, 6.47, 6.52, -0.02, 0.12 + a)
+        box(M, x0, x1, 6.52, 7.18, -0.02, 0.03 + a)
+    for z0, z1, a in ((7.12, 7.18, 0.10), (7.18, 7.24, 0.17)):
+        box(K, -4.14 - a, 4.14 + a, z0, z1, -0.95, a)
+    for z0, z1, a, mt in ((7.24, 7.40, 0.46, "gto_cornice"), (7.40, 7.47, 0.50, "gto_cornice"), (7.47, 7.54, 0.55, "gto_nero"), (7.54, 7.59, 0.58, "gto_nero")):
+        box(mt, -4.14 - a, 4.14 + a, z0, z1, -0.95, a)
+        for x0, x1 in ((-4.14 - a - 0.05, -1.62), (1.62, 4.14 + a + 0.05)):
+            box(mt, x0, x1, z0, z1, -0.2, a + 0.05)
+    for x in (-3.4, -1.15, 1.15, 3.4):                                     # lacunari: cornicetta in rilievo sotto la soletta
+        for r in ((x - 0.40, x + 0.40, 0.18, 0.21), (x - 0.40, x + 0.40, 0.40, 0.43), (x - 0.40, x - 0.36, 0.21, 0.40), (x + 0.36, x + 0.40, 0.21, 0.40)):
+            box(K, r[0], r[1], 7.225, 7.25, r[2], r[3])
+    # targa della via e numero civico
+    box("gto_blu2", -3.515, -2.965, 2.825, 3.135, 0.11, 0.124)
+    box("gto_targa", -3.50, -2.98, 2.84, 3.12, 0.11, 0.128)
+    kit.inscription("VIA", -3.4, -3.08, 3.045, 0.06, 0.13, mat="gto_blu")
+    kit.inscription("VITTORIO EMANUELE II", -3.46, -3.02, 2.93, 0.07, 0.13, mat="gto_blu")
+    box("gto_targa", -1.66, -1.52, 2.72, 2.84, 0.0, 0.062)
+    kit.inscription("35", -1.64, -1.54, 2.78, 0.07, 0.064, mat="gto_blu")
+
+
+def _gto_pilastro(sol, trofeo):
+    """a sinistra della facciata: la fascia intonacata e il pilastro smussato d'angolo, con la lapide e il trofeo d'armi."""
+    M, K, CO, NE = "gto_muro", "gto_membri", "gto_cornice", "gto_nero"
+    P = [(-4.68, -2.6), (-4.68, 0.0), (-4.95, 0.0), (-6.12, -1.31), (-6.16, -2.6)]             # pianta (x, d)
+    cx, cd = -4.8, -2.2
+
+    def giro(mat, z0, z1, a):
+        """la pianta del pilastro allargata di a sui lati verso la strada."""
+        scultura.lastra(mat, [(-4.68 + a, -2.6), (-4.68 + a, a), (-4.95 - 0.42 * a, a), (-6.12 - a, -1.31 + 0.42 * a), (-6.16 - a, -2.6)], z0, z1)
+
+    sol(True)
+    scultura.lastra(M, P, 0.0, 5.80)
+    box("gto_calce", -4.70, -4.12, 0.0, 5.75, -1.2, -0.28)
+    box(M, -4.70, -4.12, 5.75, 7.20, -1.2, -0.24)
+    sol(False)
+    for k in range(15):                                    # corsi con la fuga incisa
+        z = 0.76 + 0.3415 * k
+        if z < 5.7:
+            giro(M, z + 0.02, min(z + 0.3215, 5.80), 0.03)
+    giro("gto_zoccolo", 0.0, 0.76, 0.06)
+    for z0, z1, a, mt in ((5.80, 5.86, 0.06, K), (5.86, 5.92, 0.12, K), (5.92, 6.02, 0.22, K), (6.02, 6.09, 0.27, CO), (6.09, 6.16, 0.31, NE)):
+        giro(mt, z0, z1, a)
+    sol(True)
+    giro(M, 6.16, 6.76, 0.02)
+    sol(False)
+    giro(K, 6.76, 6.82, 0.07)
+    giro(NE, 6.82, 6.95, 0.12)
+    # sullo smusso: lapide con le righe consumate, fiamma e fronda, lampada di bronzo; sopra, il trofeo
+    ang = math.hypot(6.12 - 4.95, 1.31)
+    ux, ud = (4.95 - 6.12) / ang, -1.31 / ang              # lungo lo smusso, verso l'angolo
+    mx, md = (-4.95 - 6.12) / 2, -1.31 / 2
+    vecchio = list(kit.frame)
+    o = kit.P(mx, 0.0, md)
+    kit.frame[:] = [o[0], o[1], -ux, ud, ud, ux]           # x cresce verso la facciata (a destra per chi guarda), d verso la strada
+    T = "gto_marmo"
+    box(T, -0.70, 0.50, 2.20, 3.86, 0.0, 0.10)
+    box(T, -0.76, 0.56, 2.12, 2.20, 0.0, 0.14)
+    for k in range(9):
+        w = (0.40, 0.48, 0.36, 0.46, 0.34, 0.47, 0.42, 0.45, 0.25)[k]
+        _gto_riga(-0.10 - w, w - 0.10, 3.32 - 0.125 * k, 0.06, 0.103, k)
+    for x, z, h in ((-0.17, 3.60, 0.10), (-0.12, 3.62, 0.17), (-0.05, 3.62, 0.12), (-0.22, 3.62, 0.13)):
+        kit.tube("gto_stemma", (x - 0.1, z, 0.12), (x - 0.05, z + h, 0.13), 0.045, 0.008, seg=5)
+    ball("gto_stemma", -0.23, 3.53, 0.11, 0.075, seg=8)
+    B = "gto_bronzo"                                       # lampada votiva: mensola, vaso, uccello ad ali chiuse
+    kit.tube(B, (0.32, 4.02, 0.0), (0.24, 4.12, 0.20), 0.03, 0.045, seg=6)
+    lathe(B, 0.22, 0.24, 4.10, [(0.0, 0.03), (0.08, 0.11), (0.22, 0.13), (0.30, 0.09), (0.32, 0.0)], seg=8)
+    ball(B, 0.22, 4.50, 0.25, 0.08, seg=8)
+    kit.tube(B, (0.22, 4.48, 0.27), (0.20, 4.62, 0.24), 0.05, 0.03, seg=6)
+    ball(B, 0.20, 4.65, 0.26, 0.045, seg=6)
+    box(CO, -0.80, 0.80, 6.95, 7.02, -0.52, 0.04)
+    scultura.posa("gto_fronde", trofeo[0], 0.0, 7.00, -0.30, 1.0, kz=1.05)
+    scultura.posa("gto_trofeo", trofeo[1], 0.0, 7.00, -0.24, 1.0, kz=1.05)
+    TR = "gto_trofeo"
+    for (xa, za, da), (xb, zb, db) in (((-0.80, 7.12, 0.02), (0.42, 7.66, -0.10)), ((0.78, 7.18, 0.06), (-0.50, 7.36, -0.14))):    # cannoni in croce: bocca, fasce, culatta
+        q = lambda t: (xa + (xb - xa) * t, za + (zb - za) * t, da + (db - da) * t)
+        for t0, t1, r0, r1 in ((0.0, 0.05, 0.115, 0.105), (0.05, 0.12, 0.085, 0.082), (0.12, 0.15, 0.105, 0.105), (0.15, 0.52, 0.086, 0.105), (0.52, 0.56, 0.125, 0.125),
+                               (0.56, 0.90, 0.112, 0.125), (0.90, 0.95, 0.145, 0.145), (0.95, 1.0, 0.10, 0.05)):
+            kit.tube(TR, q(t0), q(t1), r0, r1, seg=12)
+        kit.tube("gto_buio", q(-0.004), q(0.02), 0.060, 0.060, seg=10)
+    for x, z, dd, rr in ((-0.50, 7.10, 0.02, 0.095), (-0.32, 7.09, 0.05, 0.09), (-0.41, 7.24, 0.0, 0.09), (0.14, 7.09, 0.08, 0.09), (0.32, 7.09, 0.06, 0.085), (0.23, 7.23, 0.03, 0.085)):
+        ball(TR, x, z, dd, rr, seg=9)
+    kit.frame[:] = vecchio
+
+
+def _gto_riga(x0, x1, z, h, d, seme):
+    """riga di iscrizione che non si legge: trattini alti come le lettere (il testo vero non si inventa)."""
+    r, x = np.random.default_rng(seme * 7 + 3), x0
+    while x < x1 - 0.02:
+        w = float(r.uniform(0.35, 0.75)) * h
+        if r.random() > 0.16:
+            zb, zt = z - h / 2, z + h / 2
+            kit.add("gto_segni", [kit.P(a, b, d) for a, b in ((x, zb), (x + w * 0.45, zb), (x + w * 0.45, zt), (x, zt))], [[0, 1, 2, 3]])
+        x += w + 0.25 * h
+
+
+def _gto_attico(sol, savoia):
+    """attico: la lapide a Vittorio Emanuele II fra due formelle con lo scudo sabaudo, cornice e dado delle volute."""
+    A, K, CO, NE, MU = "gto_alto", "gto_membri", "gto_cornice", "gto_nero", "gto_muschio"
+    D = -0.17
+    sol(True)
+    box(A, -3.85, 3.85, 7.59, 9.40, -1.5, D)
+    sol(False)
+    box(MU, -3.98, 3.98, 7.59, 7.98, -1.55, -0.02)
+    for s in (-1, 1):
+        lati = lambda a, b: tuple(sorted((s * a, s * b)))
+        box(A, *lati(1.86, 3.42), 7.98, 9.40, D - 0.02, D + 0.07)
+        x0, x1 = lati(2.06, 3.22)
+        for r in ((x0, x1, 8.36, 8.40), (x0, x1, 9.30, 9.34), (x0, x0 + 0.04, 8.40, 9.30), (x1 - 0.04, x1, 8.40, 9.30)):
+            box(K, *r, D, D + 0.10)
+        scultura.posa("gto_savoia", savoia, s * 2.64, 8.37, D + 0.065, 0.97)
+        x0, x1 = lati(3.50, 3.78)
+        for r in ((x0, x1, 8.38, 8.41), (x0, x1, 9.29, 9.32), (x0, x0 + 0.03, 8.41, 9.29), (x1 - 0.03, x1, 8.41, 9.29)):
+            box(K, *r, D, D + 0.03)
+    box("gto_lapide", -1.65, 1.65, 8.34, 9.26, D - 0.02, D + 0.03)
+    for r in ((-1.70, 1.70, 8.29, 8.34), (-1.70, 1.70, 9.26, 9.31), (-1.70, -1.65, 8.34, 9.26), (1.65, 1.70, 8.34, 9.26)):
+        box(K, *r, D - 0.02, D + 0.05)
+    d = D + 0.034
+    kit.inscription("VITTORIO EMANUELE II RE D'ITALIA", -1.52, 1.52, 9.02, 0.12, d, mat="gto_segni", res=3)
+    _gto_riga(-0.42, 0.42, 9.17, 0.075, d, 11)             # le altre righe nelle foto si leggono solo a pezzi
+    for k, w in enumerate((1.15, 1.30, 0.62, 1.25, 0.80, 0.30)):
+        _gto_riga(-w, w, 8.885 - 0.092 * k, 0.062, d, 20 + k)
+    for z0, z1, a, mt in ((9.36, 9.42, 0.06, K), (9.42, 9.48, 0.13, K), (9.48, 9.60, 0.24, CO), (9.60, 9.66, 0.28, NE), (9.66, 9.72, 0.33, NE)):
+        box(mt, -3.85 - a, 3.85 + a, z0, z1, -1.5 - a, D + a)
+        for s in (-1, 1):
+            box(mt, *sorted((s * (1.80 - 0.4 * a), s * (3.48 + 0.4 * a))), z0, z1, D - 0.1, D + a + 0.07)
+    box(MU, -3.70, 3.70, 9.72, 10.16, -1.45, -0.14)
+
+
+def _gto_orologio(sol, ghirlanda):
+    """ordine dell'orologio: riquadro inciso, quadrante con le ore romane, le due volute col rullo, la ghirlanda e la chiocciola."""
+    A, K, CO, NE, MU = "gto_alto", "gto_membri", "gto_cornice", "gto_nero", "gto_muschio"
+    D, ZC = -0.25, 12.14
+    sol(True)
+    box(A, -1.93, 1.93, 10.16, 13.92, -1.40, D)
+    sol(False)
+    box(MU, -1.99, 1.99, 10.16, 10.42, -1.44, D + 0.05)
+    # riquadro: quattro angoli con l'ipotenusa curva, concentrica al quadrante
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            e, z0 = 1.53, 12.18
+            arco = [(1.60 * math.cos(t), 1.60 * math.sin(t)) for t in (0.37 + (math.pi / 2 - 0.74) * i / 8 for i in range(9))]
+            giro = [(e, e)] + [(min(e, x), min(e, z)) for x, z in arco] + [(e, e)]
+            scultura.nastro(K, [(sx * x, z0 + sz * z) for x, z in giro], 0.05, D - 0.02, D + 0.045)
+            dentro = [(e - 0.12, e - 0.12)] + [(min(e - 0.12, x * 1.09), min(e - 0.12, z * 1.09)) for x, z in arco[1:-1]]
+            prism(A, [(sx * x, z0 + sz * z) for x, z in dentro], D - 0.02, D + 0.022)
+    # ghiera tornita, quadrante, ore romane, lancette all'una e cinque
+    scultura.tornito(K, 0.0, ZC, [(1.18, D - 0.02), (1.18, D + 0.06), (1.12, D + 0.13), (1.04, D + 0.15), (0.98, D + 0.11), (0.95, D + 0.05), (0.89, D + 0.05), (0.86, D + 0.08), (0.82, D + 0.05), (0.82, D - 0.02)], seg=48)
+    disc("gto_quadrante", 0.0, ZC, 0.83, D - 0.02, D + 0.02, seg=40)
+    d = D + 0.024
+    for h, t in enumerate(("XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI")):
+        a = math.radians(30 * h)
+        _gto_ora(t, a, ZC, 0.48, 0.74, d)
+    for a, ln, t in ((math.radians(32.5), 0.36, 0.045), (math.radians(30 + 1.5), 0.62, 0.030)):
+        ca, sa = math.cos(a), math.sin(a)
+        prism("gto_ore", [(x * ca + y * sa, ZC - x * sa + y * ca) for x, y in ((-t * 0.6, -0.13), (t * 0.6, -0.13), (t, ln * 0.72), (0.0, ln), (-t, ln * 0.72))], d, d + 0.02)
+    disc("gto_ore", 0.0, ZC, 0.055, d, d + 0.03, seg=10)
+    # volute: fuori il bordo segue la foto, dentro il muro; dietro fanno da contrafforte
+    bordo = [(2.03, 13.42), (2.07, 13.05), (2.12, 12.60), (2.21, 12.20), (2.36, 11.86), (2.58, 11.58), (2.82, 11.36), (3.00, 11.14), (3.10, 10.88), (3.08, 10.60), (2.95, 10.38), (2.74, 10.22), (2.45, 10.16)]
+    morbido = scultura.curva(bordo, 3)
+    for s in (-1, 1):
+        sol(True)
+        for (xa, za), (xb, zb) in zip(morbido, morbido[1:28]):
+            prism(A, [(s * 1.90, za), (s * xa, za), (s * xb, zb), (s * 1.90, zb)], -1.32, D - 0.06)
+        x9, z9 = morbido[27]
+        prism(A, [(s * 1.90, 10.16)] + [(s * x, z) for x, z in reversed(morbido[27:])] + [(s * 1.90, z9)], -1.32, D - 0.06)
+        sol(False)
+        scultura.nastro(K, [(s * (x - 0.07), z) for x, z in morbido], [0.10 + 0.05 * min(1.0, i / 20) for i in range(len(morbido))], D - 0.10, D + 0.06)
+        kit.spiral(K, s * 2.44, 10.80, 0.62, D - 0.08, D + 0.05, s=s, turns=1.55, t=0.15)
+        disc(K, s * 2.44, 10.80, 0.50, D - 0.08, D + 0.0, seg=20)
+        _gto_rosetta(s * 2.44, 10.80, D)
+        scultura.posa("gto_savoia", ghirlanda, s * 2.00, 11.52, D - 0.02, 1.0, s)
+        # rullo in cima, passante, con la chiocciola davanti
+        n, r = 14, 0.21
+        v = [kit.P(s * (2.17 + rr * math.cos(2 * math.pi * i / n)), 13.52 + rr * math.sin(2 * math.pi * i / n), dd) for rr, dd in ((r, D + 0.06), (r * 0.86, -0.75), (r, -1.38)) for i in range(n)]
+        kit.add(CO, v, [list(range(n)), list(range(2 * n, 3 * n))[::-1]] + [[j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i] for j in range(2) for i in range(n)])
+        kit.spiral(K, s * 2.17, 13.52, 0.20, D + 0.05, D + 0.085, s=-s, turns=1.2, t=0.06)
+    # cornice
+    for z0, z1, a, mt in ((13.90, 13.96, 0.05, K), (13.96, 14.03, 0.11, "gto_stemma"), (14.03, 14.12, 0.18, K), (14.12, 14.22, 0.25, CO), (14.22, 14.33, 0.30, NE)):
+        box(mt, -1.93 - a, 1.93 + a, z0, z1, -1.40 - a, D + a)
+
+
+def _gto_rosetta(x, z, d):
+    """fiore a due giri di petali nell'occhio della voluta."""
+    for n, r, k, h in ((8, 0.27, 0.11, 0.035), (6, 0.13, 0.075, 0.065)):
+        for i in range(n):
+            a = 2 * math.pi * i / n + 0.2 * (n == 6)
+            pt = [(x + r * math.cos(a) + k * (math.cos(t) * math.cos(a) * 1.15 - math.sin(t) * math.sin(a) * 0.8),
+                   z + r * math.sin(a) + k * (math.cos(t) * math.sin(a) * 1.15 + math.sin(t) * math.cos(a) * 0.8)) for t in (math.pi * j / 4 for j in range(8))]
+            v = [kit.P(px, pz, d - 0.01) for px, pz in pt] + [kit.P(x + r * math.cos(a), z + r * math.sin(a), d + h + 0.03)]
+            kit.add("gto_savoia", v, [[j, (j + 1) % 8, 8] for j in range(8)] + [list(range(8))[::-1]])
+    ball("gto_savoia", x, z, d + 0.07, 0.055, seg=8)
+
+
+def _gto_ora(testo, a, zc, r0, r1, d):
+    """numero romano disposto a raggio, col piede verso il centro: aste piatte."""
+    segni = {"I": 0.05, "V": 0.11, "X": 0.11}
+    largo = sum(segni[c] for c in testo) + 0.012 * (len(testo) - 1)
+    x, pezzi = -largo / 2, []
+    for c in testo:
+        w = segni[c]
+        if c == "I":
+            pezzi.append(((x + 0.007, 0), (x + 0.043, 0), (x + 0.043, 1), (x + 0.007, 1)))
+        elif c == "V":
+            pezzi += [((x + 0.040, 0), (x + 0.070, 0), (x + 0.036, 1), (x, 1)), ((x + 0.045, 0), (x + 0.062, 0), (x + w, 1), (x + w - 0.018, 1))]
+        else:
+            pezzi += [((x + w - 0.036, 0), (x + w, 0), (x + 0.036, 1), (x, 1)), ((x, 0), (x + 0.018, 0), (x + w, 1), (x + w - 0.018, 1))]
+        x += w + 0.012
+    ca, sa = math.cos(a), math.sin(a)
+    for p in pezzi:
+        kit.add("gto_ore", [kit.P(px * ca + (r0 + t * (r1 - r0)) * sa, zc - px * sa + (r0 + t * (r1 - r0)) * ca, d) for px, t in p], [[0, 1, 2, 3]])
+
+
+def _gto_cella(sol, ionico):
+    """cella campanaria: fornice passante, lesene binate in conci scuri, capitelli col festone, timpano, due campane, banderuola."""
+    A, C, K, CO, NE, MU = "gto_alto", "gto_conci", "gto_membri", "gto_cornice", "gto_nero", "gto_muschio"
+    D1, D0, W, R, ZS = -0.42, -1.42, 1.87, 0.74, 17.54
+    sol(True)
+    box(MU, -2.00, 2.00, 14.33, 14.95, D0 - 0.12, D1 + 0.13)
+    for s in (-1, 1):
+        box(A, *sorted((s * R, s * W)), 14.95, 18.42, D0, D1)
+    sol(False)
+    scultura.arco_muro(A, 0.0, ZS, R, -R, R, 18.42, D0, D1, 14)
+    for dd, v in ((D1, 1), (D0, -1)):                      # davanti e dietro
+        for s in (-1, 1):
+            lati = lambda a, b: tuple(sorted((s * a, s * b)))
+            f = lambda a: tuple(sorted((dd - 0.03 * v, dd + a * v)))
+            for xa, xb in ((0.86, 1.26), (1.45, 1.87)):
+                box(A, *lati(xa, xb), 14.95, 15.16, *f(0.075))
+                box(C, *lati(xa + 0.02, xb - 0.02), 15.16, 17.42, *f(0.055))
+                box(A, *lati(xa + 0.02, xb - 0.02), 17.42, 18.02, *f(0.055))
+            box(C, *lati(1.26, 1.45), 15.0, 17.42, *f(0.012))
+            box(K, *lati(R, 0.86), 17.44, 17.56, *f(0.035))
+            box(K, *lati(1.24, 1.47), 17.44, 17.56, *f(0.045))
+            for c in (1.06, 1.66):
+                if v > 0:
+                    scultura.posa(K, ionico, s * c, 18.00, D1 + 0.03, 0.98)
+                else:
+                    box(K, *lati(c - 0.24, c + 0.24), 18.20, 18.42, *f(0.12))
+    scultura.arco(K, 0.0, ZS, R + 0.09, R + 0.09, 0.09, D1 - 0.02, D1 + 0.035, n=14)
+    for s in (-1, 1):                                      # fianchi: conci scuri e cornicetta all'imposta
+        x0, x1 = sorted((s * (W - 0.02), s * (W + 0.02)))
+        box(C, x0, x1, 15.0, 17.44, D0 + 0.05, D1 - 0.05)
+        box(K, *sorted((s * (W - 0.02), s * (W + 0.05))), 17.44, 17.50, D0 - 0.05, D1 + 0.05)
+        box(K, *sorted((s * (W - 0.02), s * (W + 0.09))), 17.50, 17.57, D0 - 0.09, D1 + 0.09)
+    # trabeazione, timpano, tetto a due falde
+    for z0, z1, a, mt in ((18.42, 18.56, 0.07, K), (18.56, 18.60, 0.10, K), (18.60, 18.92, 0.06, A), (18.92, 18.98, 0.13, K), (18.98, 19.06, 0.24, K), (19.06, 19.13, 0.33, CO), (19.13, 19.19, 0.38, CO)):
+        box(mt, -W - a, W + a, z0, z1, D0 - a, D1 + a)
+    we, zc = W + 0.40, 20.22
+    prism(A, [(-W, 19.15), (W, 19.15), (0.0, 19.15 + 0.90 * W / we)], D0 - 0.06, D1 + 0.06)
+    for s in (-1, 1):
+        for h0, h1, a, mt in ((0.13, 0.24, 0.16, K), (0.07, 0.13, 0.28, K), (0.0, 0.07, 0.40, CO)):   # cornice inclinata: tre gole
+            p = [(s * we, 19.19 + 0.10 - h1), (s * we, 19.19 + 0.10 - h0), (0.0, zc - h0), (0.0, zc - h1)]
+            if h1 > 0.10:
+                p[0] = (s * we * (1 - (h1 - 0.10) / 0.93), 19.19)
+                if h0 > 0.10:
+                    p[1] = (s * we * (1 - (h0 - 0.10) / 0.93), 19.19)
+            prism(mt, p, D0 - a, D1 + a)
+        prism(NE, [(s * (we + 0.01), 19.28), (s * (we + 0.01), 19.30), (0.0, zc + 0.02), (0.0, zc)], D0 - 0.41, D1 + 0.41)
+    # campane una sull'altra, travi di legno con le staffe, martelli
+    DM = (D0 + D1) / 2
+    for zb, k, zt in ((15.18, 1.12, 16.10), (16.42, 0.74, 17.12)):
+        lathe("gto_bronzo", 0.0, DM, zb, [(0.02, 0.36), (0.0, 0.46), (0.05, 0.455), (0.10, 0.40), (0.22, 0.33), (0.40, 0.285), (0.56, 0.265), (0.64, 0.20), (0.68, 0.0)], k, 18)
+        kit.tube("gto_legno", (-R - 0.1, zt, DM), (R + 0.1, zt, DM), 0.115, 0.115, seg=8)
+        for x in (-0.16, 0.0, 0.16):
+            box("gto_ferro", x - 0.02, x + 0.02, zb + 0.62 * k, zt + 0.13, DM - 0.13, DM + 0.13)
+        kit.tube("gto_ferro", (-0.50, zt - 0.05, DM + 0.20), (-0.40 * k - 0.08, zb + 0.14, DM + 0.28), 0.018, 0.018, seg=5)
+        ball("gto_ferro", -0.40 * k - 0.06, zb + 0.12, DM + 0.28, 0.055, seg=6)
+    # sfera, asta, croce dei venti e banderuola
+    ball(A, 0.0, zc + 0.14, DM, 0.17, seg=10)
+    F = "gto_ferro"
+    kit.tube(F, (0.0, zc + 0.25, DM), (0.0, 22.35, DM), 0.028, 0.018, seg=6)
+    kit.tube(F, (-0.32, 21.72, DM), (0.32, 21.72, DM), 0.014, 0.014, seg=5)
+    prism(F, [(0.02, 21.88), (0.50, 21.94), (0.36, 21.76), (0.50, 21.58), (0.02, 21.62)], DM - 0.01, DM + 0.01)
 
 
 def galatina_torre_orologio():
-    """Torre dell'Orologio di Galatina: fronte a bugnato col portale ad arco e lo stemma, attico con la lapide,
-    ordine dell'orologio tra due grandi volute, cella campanaria col timpano. Pianta da OpenStreetMap, forme e
-    quote dalla foto di Wikimedia Commons (una sola, di scorcio): larghezze, profondità e retro sono stimati."""
-    PI, ZO, LG, ST, OM, FE, BR, BI, LE = ("pietra", "zoccolo", "legno", "statua", "ombra", "ferro", "bronzo",
-                                          "intonaco_bianco", "lettere")
+    """Torre dell'Orologio di Galatina: primo ordine bugnato col portone ad arco e lo stemma della città, attico con la lapide a
+    Vittorio Emanuele II, quadrante fra due volute, cella con le due campane; a sinistra il pilastro d'angolo col trofeo d'armi.
+    Pianta dal DBT, alzato da sei foto (camere risolte); retro e fianco su Via Umberto I sono plausibili."""
+    M, K, CO, NE = "gto_muro", "gto_membri", "gto_cornice", "gto_nero"
+    civetta, savoia, trofeo, ghirlanda, ionico = _gto_sculture()
     kit.frame[:] = [GTO_F[0], GTO_F[1], 1, 0, 0, -1]       # x lungo la facciata, d verso la strada
     sol = _collisioni_inizio()
-    Z1, Z2, Z3, Z4, ZP = 7.0, 8.8, 12.6, 15.9, 16.9        # cime dei quattro ordini e del timpano
-    W1, W2, W3, W4 = 4.2, 3.1, 1.85, 1.55                  # mezze larghezze
-    F1 = 0.30                                              # aggetto del fronte sul corpo dietro
-    DB = 3.2                                               # profondità della torre sopra il primo ordine (stimata)
 
-    def giro(mat, w, z0, z1, a, d0=None, d1=0.0):
-        """fascia che gira sui quattro lati di un blocco largo 2w: sporge di a."""
-        box(mat, -w - a, w + a, z0, z1, (-DB if d0 is None else d0) - a, d1 + a)
-
-    # 1. Corpo dietro la facciata (plausibile): pietra liscia, zoccolo, cornice e parapetto
+    # 1. Corpo dietro la facciata (plausibile): pietra liscia, cornice, terrazzo; fianco su Via Umberto I
     sol(True)
-    slab(PI, GTO_Q, 0.0, Z1 - 0.5)
+    slab(M, GTO_Q, 0.0, 6.6)
     sol(False)
-    slab(ZO, poly_offset(GTO_Q, 0.05), 0.0, 0.7)
-    slab(PI, poly_offset(GTO_Q, 0.18), Z1 - 0.5, Z1 - 0.3)
-    _tappo(PI, GTO_Q, [poly_offset(GTO_Q, -0.3)], Z1 - 0.3, Z1 + 0.4)
-    slab(PI, poly_offset(GTO_Q, -0.3), Z1 - 0.5, Z1 - 0.28)                                 # lastrico del terrazzo
-    hl = kit.set_frame(GTO_Q[2], GTO_Q[1])                 # fianco libero, su Via Umberto I: paraste e due finestre (plausibili)
-    for x in (-hl + 0.35, 0.0, hl - 0.35):
-        box(PI, x - 0.35, x + 0.35, 0.7, Z1 - 0.75, 0.0, 0.12)
-        box(PI, x - 0.42, x + 0.42, Z1 - 0.75, Z1 - 0.5, 0.0, 0.18)
-    for x in (-hl / 2, hl / 2):
-        box(OM, x - 0.5, x + 0.5, 2.6, 4.5, 0.0, 0.02)
-        for a, b in ((-0.72, -0.5), (0.5, 0.72)):
-            box(PI, x + a, x + b, 2.6, 4.5, 0.0, 0.12)
-        box(PI, x - 0.8, x + 0.8, 4.5, 4.75, 0.0, 0.2)
-        box(PI, x - 0.8, x + 0.8, 2.42, 2.6, 0.0, 0.2)
+    slab("gto_zoccolo", poly_offset(GTO_Q, 0.05), 0.0, 0.76)
+    slab(K, poly_offset(GTO_Q, 0.10), 6.6, 6.72)
+    slab(CO, poly_offset(GTO_Q, 0.20), 6.72, 6.84)
+    _tappo(M, GTO_Q, [poly_offset(GTO_Q, -0.3)], 6.84, 7.45)
+    _tappo(NE, poly_offset(GTO_Q, 0.04), [poly_offset(GTO_Q, -0.34)], 7.45, 7.53)
+    slab("gto_terrazzo", poly_offset(GTO_Q, -0.25), 6.8, 6.9)
+    hl = kit.set_frame(GTO_Q[3], GTO_Q[2])                 # fianco libero, su Via Umberto I
+    for z in np.arange(0.76, 6.3, 0.683):
+        for x in (-hl + 0.3, hl - 0.9):
+            box(M, x - 0.3, x + 0.3, z + 0.02, min(z + 0.663, 6.58), -0.02, 0.05)
+    for x in (-2.0, 1.0):
+        box("gto_buio", x - 0.5, x + 0.5, 2.6, 4.5, 0.0, 0.02)
+        for a, b in ((-0.70, -0.5), (0.5, 0.70)):
+            box(K, x + a, x + b, 2.6, 4.5, 0.0, 0.10)
+        box(K, x - 0.70, x + 0.70, 4.5, 4.70, 0.0, 0.10)
+        box(K, x - 0.80, x + 0.80, 4.70, 4.80, 0.0, 0.20)
+        box(K, x - 0.78, x + 0.78, 2.44, 2.6, 0.0, 0.16)
         for k in (-0.25, 0.0, 0.25):
-            box(FE, x + k - 0.015, x + k + 0.015, 2.6, 4.5, 0.03, 0.06)
+            box("gto_ferro", x + k - 0.015, x + k + 0.015, 2.6, 4.5, 0.03, 0.06)
         for z in (3.1, 3.55, 4.0):
-            box(FE, x - 0.5, x + 0.5, z - 0.015, z + 0.015, 0.03, 0.06)
+            box("gto_ferro", x - 0.5, x + 0.5, z - 0.015, z + 0.015, 0.03, 0.06)
+
+    # 2. Facciata e torre, nelle unità delle foto (GTO_S metri l'una, attorno al centro della facciata)
     kit.frame[:] = [GTO_F[0], GTO_F[1], 1, 0, 0, -1]
-
-    # 2. Primo ordine: bugnato a fasce, quattro paraste, portale ad arco, stemma, trabeazione
-    RD, ZI = 1.0, 3.1                                      # mezza luce del portale e quota dell'imposta
+    diretto = kit.add
+    kit.add = lambda mat, v, f: diretto(mat, [(GTO_F[0] + (x - GTO_F[0]) * GTO_S, GTO_F[1] + (y - GTO_F[1]) * GTO_S, z * GTO_S) for x, y, z in v], f)
+    _gto_ordine(sol)
+    _gto_stemma(4.89, civetta)
+    _gto_pilastro(sol, trofeo)
+    _gto_attico(sol, savoia)
+    _gto_orologio(sol, ghirlanda)
+    _gto_cella(sol, ionico)
+    # dietro l'orologio: vano della scala in pietra grezza (se ne vede uno spigolo a destra)
     sol(True)
-    box(PI, -W1, -RD, 0.0, Z1 - 0.7, 0.0, F1)
-    box(PI, RD, W1, 0.0, Z1 - 0.7, 0.0, F1)
-    box(PI, -RD, RD, ZI + RD, Z1 - 0.7, 0.0, F1)
+    box("gto_grezzo", 0.7, 2.50, 6.9, 12.45, -2.8, -1.30)
     sol(False)
-    arco = arc_pts(0.0, ZI, RD, RD, 0.0, math.pi, 12)
-    for (xa, za), (xb, zb) in zip(arco, arco[1:]):         # pennacchi sopra l'arco
-        prism(PI, [(xa, za), (xb, zb), (xb, ZI + RD), (xa, ZI + RD)], 0.0, F1)
-    box(ZO, -W1 - 0.06, -RD, 0.0, 0.7, F1, F1 + 0.08)
-    box(ZO, RD, W1 + 0.06, 0.0, 0.7, F1, F1 + 0.08)
-    box(LG, -RD, RD, 0.0, ZI, 0.02, 0.09)                  # portone a due battenti e lunetta
-    half_disc(LG, 0.0, ZI, RD, 0.02, 0.07, seg=12)
-    box(OM, -0.02, 0.02, 0.0, ZI, 0.09, 0.10)
-    box(LG, -RD, RD, ZI - 0.08, ZI + 0.08, 0.09, 0.13)
-    for sg in (-1, 1):
-        for zq in (0.25, 1.15, 2.05):                      # specchiature dei battenti
-            box(LG, sg * 0.14, sg * 0.86, zq, zq + 0.7, 0.09, 0.12)
-        ball(FE, sg * 0.12, 1.25, 0.13, 0.05, seg=6)
-    box(ZO, -RD - 0.3, RD + 0.3, 0.0, 0.12, F1, F1 + 0.45)                                  # soglia
-    arch_band(PI, 0.0, ZI, RD + 0.24, RD + 0.24, 0.24, F1, F1 + 0.07, n=12)                 # archivolto
-    for sg in (-1, 1):
-        box(PI, sg * RD, sg * (RD + 0.24), 0.7, ZI, F1, F1 + 0.07)
-        box(PI, sg * (RD - 0.02), sg * (RD + 0.30), ZI - 0.12, ZI + 0.06, F1, F1 + 0.10)    # imposte
-    prism(PI, [(-0.14, ZI + RD - 0.05), (0.14, ZI + RD - 0.05), (0.2, ZI + RD + 0.42), (-0.2, ZI + RD + 0.42)], F1, F1 + 0.13)
-    NB = 12
-    for j in range(NB):                                    # bugnato a fasce: corsi in leggero risalto
-        z0 = 0.7 + j * (Z1 - 0.7 - 0.7) / NB
-        z1 = z0 + (Z1 - 1.4) / NB - 0.07
-        for sg in (-1, 1):
-            for xa, xb, dd in ((0.72, 1.20, 0.07), (2.0, 3.14, 0.07), (3.44, 4.20, 0.11)):  # parasta interna, tra le paraste, cantonale
-                if z0 < ZI + 0.1 and xa < RD + 0.3:
-                    continue
-                box(PI, sg * xa, sg * xb, z0, z1, F1, F1 + dd - 0.03)
-            box(PI, sg * 1.24, sg * 1.94, z0, z1, F1, F1 + 0.11)                             # parasta accanto al portale
-    for sg in (-1, 1):                                     # basi e capitelli delle paraste
-        for xa, xb in ((1.20, 1.98), (3.40, 4.24)):
-            box(PI, sg * xa, sg * xb, 0.7, 0.92, F1, F1 + 0.15)
-            box(PI, sg * xa, sg * xb, Z1 - 0.88, Z1 - 0.7, F1, F1 + 0.16)
-    # stemma coronato in un riquadro (forma generica: lo scudo vero nella foto non si legge)
-    box(PI, -0.62, 0.62, 4.62, 5.98, F1, F1 + 0.05)
-    box(OM, -0.5, 0.5, 4.74, 5.86, F1 + 0.05, F1 + 0.06)
-    prism(ST, [(-0.3, 5.5), (0.3, 5.5), (0.3, 5.12), (0.0, 4.82), (-0.3, 5.12)], F1 + 0.06, F1 + 0.14)
-    box(ST, -0.24, 0.24, 5.56, 5.66, F1 + 0.06, F1 + 0.13)
-    for k in (-0.19, 0.0, 0.19):
-        prism(ST, [(k - 0.07, 5.66), (k + 0.07, 5.66), (k, 5.8)], F1 + 0.06, F1 + 0.12)
-    for sg in (-1, 1):
-        kit.spiral(ST, sg * 0.4, 5.2, 0.13, F1 + 0.06, F1 + 0.1, s=sg, turns=1.0, t=0.06)
-    kit.frame[1] = GTO_F[1] - F1
-    kit.entablature(-W1, W1, Z1, 0.7, mat=PI, dentil=True)
-    kit.frame[1] = GTO_F[1]
-    for sg in (-1, 1):                                     # risvolti della trabeazione sui fianchi
-        box(PI, sg * W1, sg * (W1 + 0.1), Z1 - 0.21, Z1, 0.0, F1 + 0.35)
+    prism("gto_grezzo", [(0.7, 12.45), (2.50, 12.45), (1.70, 13.0), (0.7, 13.0)], -2.8, -1.30)
+    box("gto_buio", 1.2, 1.95, 6.9, 8.9, -2.83, -2.78)    # porticina sul terrazzo
+    kit.add = diretto
 
-    # 3. Attico: lapide con l'iscrizione (righe illeggibili: il testo vero non lo conosco) e due formelle
-    sol(True)
-    box(PI, -W2, W2, Z1, Z2 - 0.3, -DB - 0.2, 0.12)
-    sol(False)
-    box(PI, -W2 - 0.05, W2 + 0.05, Z1, Z1 + 0.22, -DB - 0.25, 0.18)
-    giro(PI, W2, Z2 - 0.3, Z2 - 0.18, 0.10, -DB - 0.2, 0.12)
-    giro(PI, W2, Z2 - 0.18, Z2, 0.22, -DB - 0.2, 0.12)
-    box(ST, -1.05, 1.05, Z1 + 0.42, Z2 - 0.48, 0.12, 0.16)
-    box(PI, -1.15, 1.15, Z1 + 0.34, Z1 + 0.42, 0.12, 0.19)
-    box(PI, -1.15, 1.15, Z2 - 0.48, Z2 - 0.40, 0.12, 0.19)
-    for r, (xa, xb) in enumerate(((-0.8, 0.8), (-0.9, 0.9), (-0.7, 0.7), (-0.45, 0.45))):
-        zr = Z2 - 0.66 - r * 0.2
-        for q in range(4):
-            xs = xa + (xb - xa) * q / 4
-            box(LE, xs + 0.02, xs + (xb - xa) / 4 - 0.04, zr, zr + 0.08, 0.16, 0.165)
-    for sg in (-1, 1):                                     # formelle a rilievo (trofei nella foto: qui un tondo in un riquadro)
-        box(PI, sg * 1.45, sg * 2.55, Z1 + 0.36, Z2 - 0.42, 0.12, 0.17)
-        box(OM, sg * 1.53, sg * 2.47, Z1 + 0.44, Z2 - 0.50, 0.17, 0.18)
-        disc(ST, sg * 2.0, (Z1 + Z2) / 2 - 0.03, 0.26, 0.18, 0.24, seg=10)
-        kit.spiral(ST, sg * 2.0, (Z1 + Z2) / 2 + 0.05, 0.4, 0.18, 0.21, s=sg, turns=0.6, t=0.08)
-        # leone seduto sullo spigolo della cornice (sagoma: nella foto se ne vede uno solo, a sinistra)
-        xl = sg * (W1 - 0.35)
-        box(PI, xl - 0.3, xl + 0.3, Z1, Z1 + 0.12, -0.25, 0.3)
-        lathe(ST, xl, -0.05, Z1 + 0.12, [(0.0, 0.26), (0.3, 0.24), (0.6, 0.17), (0.75, 0.13)], seg=7, squash=1.3)
-        ball(ST, xl, Z1 + 0.98, 0.1, 0.17, seg=6)
-        box(ST, xl - 0.08, xl + 0.08, Z1 + 0.86, Z1 + 0.98, 0.2, 0.36)
-        for k in (-0.11, 0.11):
-            box(ST, xl + k - 0.05, xl + k + 0.05, Z1 + 0.12, Z1 + 0.62, 0.14, 0.26)
-
-    # 4. Ordine dell'orologio: specchiatura, quadrante, due grandi volute con i medaglioni
-    sol(True)
-    box(PI, -W3, W3, Z2, Z3 - 0.3, -DB, 0.0)
-    sol(False)
-    giro(PI, W3, Z2, Z2 + 0.25, 0.08)
-    giro(PI, W3, Z3 - 0.42, Z3 - 0.3, 0.06)
-    giro(PI, W3, Z3 - 0.3, Z3 - 0.16, 0.16)
-    giro(PI, W3, Z3 - 0.16, Z3, 0.30)
-    ZC, RC = 10.75, 0.96                                   # centro e raggio dell'orologio con la ghiera
-    for xa, xb, za, zb in ((-1.5, 1.5, 9.25, 9.37), (-1.5, 1.5, 12.02, 12.14), (-1.5, -1.38, 9.37, 12.02), (1.38, 1.5, 9.37, 12.02)):
-        box(PI, xa, xb, za, zb, 0.0, 0.06)
-    for k in range(4):                                     # squadre negli angoli della specchiatura
-        sx, sz = (-1, 1)[k % 2], (-1, 1)[k // 2]
-        prism(PI, [(sx * 1.38, ZC + sz * 1.27), (sx * 0.95, ZC + sz * 1.27), (sx * 1.38, ZC + sz * 0.84)], 0.0, 0.04)
-    disc(PI, 0.0, ZC, RC, 0.0, 0.16, seg=20)
-    disc(PI, 0.0, ZC, RC - 0.1, 0.16, 0.2, seg=20)
-    disc(BI, 0.0, ZC, RC - 0.2, 0.2, 0.215, seg=20)
-    for h in range(12):                                    # ore
-        a = math.radians(30 * h)
-        ca, sa = math.cos(a), math.sin(a)
-        r0, r1, t = RC - 0.42, RC - 0.25, 0.035
-        prism(LE, [(r0 * sa - t * ca, ZC + r0 * ca + t * sa), (r0 * sa + t * ca, ZC + r0 * ca - t * sa),
-                   (r1 * sa + t * ca, ZC + r1 * ca - t * sa), (r1 * sa - t * ca, ZC + r1 * ca + t * sa)], 0.215, 0.222)
-    for a, ln, t in ((math.radians(305), 0.36, 0.035), (math.radians(60), 0.58, 0.025)):     # lancette: le dieci e dieci
-        ca, sa = math.cos(a), math.sin(a)
-        prism(FE, [(-t * ca, ZC + t * sa), (t * ca, ZC - t * sa), (ln * sa + t * ca * 0.4, ZC + ln * ca - t * sa * 0.4),
-                   (ln * sa - t * ca * 0.4, ZC + ln * ca + t * sa * 0.4)], 0.222, 0.235)
-    disc(FE, 0.0, ZC, 0.06, 0.222, 0.245, seg=8)
-    HV, NV = 3.0, 10                                       # volute: profilo concavo che si allarga verso il basso
-    for sg in (-1, 1):
-        prof = [(W3 + 0.12 + (W2 - W3 - 0.1) * (1 - i / NV) ** 2.2, Z2 + HV * i / NV) for i in range(NV + 1)]
-        for (xa, za), (xb, zb) in zip(prof, prof[1:]):
-            prism(PI, [(sg * W3, za), (sg * xa, za), (sg * xb, zb), (sg * W3, zb)], -0.55, -0.05)
-            prism(PI, [(sg * (xa - 0.16), za), (sg * (xa + 0.04), za), (sg * (xb + 0.04), zb), (sg * max(W3, xb - 0.16), zb)],
-                  -0.62, 0.02)                             # costola sul bordo
-        _ngu_voluta(sg * (W2 - 0.48), Z2 + 0.52, 0.5, -0.62, 0.04, sg, v=-1, giri=1.1, n=10, mat=PI)
-        _ngu_voluta(sg * (W3 + 0.2), Z2 + HV - 0.1, 0.24, -0.6, 0.02, -sg, v=1, giri=1.0, n=8, mat=PI)
-        prism(ST, arc_pts(sg * (W2 - 0.52), Z2 + 1.25, 0.2, 0.3, 0, 2 * math.pi, 10)[:-1], -0.05, 0.03)   # medaglione ovale
-        box(PI, sg * W3, sg * (W2 + 0.02), Z2, Z2 + 0.1, -0.62, 0.02)
-
-    # 5. Cella campanaria: fornice ad arco passante, paraste d'angolo, trabeazione e timpano
-    D0, D1 = -DB + 0.15, -0.15
-    RA, ZS, ZA = 0.45, Z3 + 0.55, Z3 + 1.9                  # mezza luce, davanzale e imposta del fornice
-    sol(True)
-    box(PI, -W4 - 0.12, W4 + 0.12, Z3, Z3 + 0.35, D0 - 0.12, D1 + 0.12)
-    box(PI, -W4, -RA, Z3 + 0.35, Z4 - 0.6, D0, D1)
-    box(PI, RA, W4, Z3 + 0.35, Z4 - 0.6, D0, D1)
-    sol(False)
-    box(PI, -RA, RA, Z3 + 0.35, ZS, D0, D1)
-    box(PI, -RA, RA, ZA + RA, Z4 - 0.6, D0, D1)
-    arco = arc_pts(0.0, ZA, RA, RA, 0.0, math.pi, 8)
-    for (xa, za), (xb, zb) in zip(arco, arco[1:]):
-        prism(PI, [(xa, za), (xb, zb), (xb, ZA + RA), (xa, ZA + RA)], D0, D1)
-    for dd in (D1, D0 - 0.05):                             # cornice del fornice sui due fronti
-        arch_band(PI, 0.0, ZA, RA + 0.14, RA + 0.14, 0.14, dd, dd + 0.05, n=8)
-        for sg in (-1, 1):
-            box(PI, sg * RA, sg * (RA + 0.14), ZS, ZA, dd, dd + 0.05)
-            box(PI, sg * (W4 - 0.42), sg * W4, Z3 + 0.35, Z4 - 0.6, dd - 0.02, dd + 0.07)    # paraste d'angolo
-            box(PI, sg * (W4 - 0.46), sg * (W4 + 0.04), Z4 - 0.82, Z4 - 0.6, dd - 0.04, dd + 0.11)
-        box(PI, -RA - 0.2, RA + 0.2, ZS - 0.08, ZS, dd - 0.02, dd + 0.1)
-    for sg in (-1, 1):                                     # fianchi: arco cieco (plausibile)
-        kit.frame[:] = [GTO_F[0] + sg * W4, GTO_F[1] - (D0 + D1) / 2, 0, -sg, sg, 0]
-        box(OM, -0.4, 0.4, ZS, ZA, 0.0, 0.02)
-        half_disc(OM, 0.0, ZA, 0.4, 0.0, 0.02, seg=8)
-        arch_band(PI, 0.0, ZA, 0.52, 0.52, 0.12, 0.0, 0.05, n=8)
-    kit.frame[:] = [GTO_F[0], GTO_F[1], 1, 0, 0, -1]
-    box(PI, -W4, W4, Z4 - 0.6, Z4 - 0.3, D0, D1)
-    box(PI, -W4 - 0.08, W4 + 0.08, Z4 - 0.3, Z4 - 0.16, D0 - 0.08, D1 + 0.08)
-    box(PI, -W4 - 0.28, W4 + 0.28, Z4 - 0.16, Z4, D0 - 0.28, D1 + 0.28)
-    WT = W4 + 0.28
-    prism(PI, [(-WT + 0.2, Z4), (WT - 0.2, Z4), (0.0, ZP - 0.12)], D0 - 0.05, D1 + 0.05)     # timpano e tetto a due falde
-    for sg in (-1, 1):
-        prism(PI, [(sg * WT, Z4), (sg * WT, Z4 + 0.14), (0.0, ZP), (0.0, ZP - 0.16)], D0 - 0.3, D1 + 0.3)
-    # campane (due, una sull'altra, come nella foto), ceppo di ferro, sfera e banderuola
-    DM = (D0 + D1) / 2
-    for zb, k in ((ZS + 0.25, 1.0), (ZS + 1.15, 0.62)):
-        lathe(BR, 0.0, DM, zb, [(0.0, 0.36), (0.06, 0.33), (0.3, 0.22), (0.5, 0.19), (0.58, 0.1), (0.6, 0.0)], k, 10)
-        tube(FE, (-RA, zb + 0.66 * k, DM), (RA, zb + 0.66 * k, DM), 0.035, seg=5)
-    ball(PI, 0.0, ZP + 0.12, DM, 0.16, seg=8)
-    tube(FE, (0.0, ZP + 0.2, DM), (0.0, ZP + 1.45, DM), 0.025, seg=5)
-    box(FE, 0.0, 0.42, ZP + 1.1, ZP + 1.36, DM - 0.01, DM + 0.01)
-
-    kit.build("galatina_torre_orologio")
+    ob = kit.build("galatina_torre_orologio")
+    ob["lod1_min"] = 0.12
+    ob["lod1_fermi"] = "gto_ore,gto_quadrante,gto_conci,gto_alto,gto_lesena,gto_muro,gto_targa,gto_blu2"
+    if "bozza" not in sys.argv:                            # "-- bozza": salta la pulizia nei giri di prova
+        print("facce mai visibili tolte:", scultura.togli_nascoste(ob))
     _collisioni_fine("galatina_torre_orologio_collisioni")
+    spec = {"gto_muro": ("conci", 256, 7, 3, 0.045, 0.97, 0.07), "gto_lesena": ("conci", 256, 5, 3, 0.025, 0.97, 0.045), "gto_alto": ("conci", 256, 6, 3, 0.03, 0.96, 0.09),
+            "gto_zoccolo": ("rumore", 256, 0.16, 0.05), "gto_conci": ("conci", 256, 7, 4, 0.10, 1.42, 0.12), "gto_grezzo": ("conci", 256, 13, 8, 0.07, 0.82, 0.12),
+            "gto_membri": ("rumore", 128, 0.09, 0.004), "gto_cornice": ("rumore", 128, 0.22, 0.01), "gto_nero": ("rumore", 128, 0.24, 0.01),
+            "gto_muschio": ("rumore", 128, 0.26, 0.02), "gto_calce": ("rumore", 128, 0.07, 0.004), "gto_lapide": ("rumore", 128, 0.06, 0.004),
+            "gto_riquadro": ("rumore", 128, 0.08, 0.004), "gto_stemma": ("rumore", 128, 0.12, 0.004), "gto_savoia": ("rumore", 128, 0.12, 0.004),
+            "gto_trofeo": ("rumore", 128, 0.22, 0.01), "gto_fronde": ("rumore", 128, 0.22, 0.01), "gto_marmo": ("rumore", 128, 0.12, 0.01), "gto_terrazzo": ("conci", 128, 5, 5, 0.05, 0.85, 0.08)}
+    scultura.vesti(ob, _pietre_texture("galatina_torre_", 1861, spec))
 
 
 # ---- Nardò, chiesa di San Domenico ------------------------------------------------------
