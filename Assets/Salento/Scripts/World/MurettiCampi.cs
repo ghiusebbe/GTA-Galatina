@@ -148,7 +148,7 @@ namespace Salento.World
             // controlli costosi una volta per pezzo: punto per punto solo dove servono
             float mezzo = len * 0.5f;
             bool strada = m_world.DistanceToNearestRoad(mid, out _) < Strada + mezzo, paese = m_world.IsInsideAnyTown(mid, 30f + mezzo);
-            bool luogo = m_world.IsInsidePoiClearance(mid, 4f + mezzo);
+            bool luogo = m_world.LuogoVicino(mid, 4f + mezzo);
 
             var stile = new Muretto.Stile(new System.Random(muro.linea), muro.tinta);
             var rng = new System.Random(muro.linea * 31 + Mathf.RoundToInt(muro.a.x * 7f) + Mathf.RoundToInt(muro.a.y * 13f));

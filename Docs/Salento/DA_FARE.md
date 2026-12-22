@@ -188,6 +188,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fatto il 22/12/2026, **non provato in gioco**: in "L'ulivo che brucia" gli alberi bruciano davvero (passo `incendio`), col fumo che si vede dalla strada, e resta il cartello del parco agrivoltaico. Prima della missione gli stessi alberi sono solo secchi (`cambi` in `world.json`, `World/CambiLuogo.cs` e `World/Incendio.cs`).
   - Da guardare: gli alberi devono cambiare prima di arrivare, mai davanti agli occhi; il fuoco deve spegnersi dopo l'ultimo nemico; il cartello deve restare ricaricando la partita; se la missione fallisce, tornando più tardi gli alberi sono di nuovo secchi; fotogrammi al secondo (F3) in mezzo al fumo.
   - Manca: il rumore del fuoco.
+- [ ] **Quercia Vallonea di Tricase**: era un cilindro verde in mezzo alle case, nel punto sbagliato
+  - Fatto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; il posto è stato costruito fuori da Unity col codice vero, guardato e confrontato con una foto e con le foto aeree). Spostata al posto vero, sulla strada per Marina Serra: `Tools/modelli/tricase_quercia.py`. In paese, al posto di prima, sono tornate le case e la quota vera del terreno.
+  - Spostati i punti di "La quercia dei cento cavalieri" (ora ci si ferma nello slargo, a circa 1 km dal centro); "La litoranea" passa di qui invece che dal paese.
+  - Corretto insieme: gli alberi della campagna potevano nascere dentro la zona libera di un luogo (`clearArea`) se il loro campo la toccava solo di lato (`SalentoWorld.LuogoVicino`).
+  - Da guardare: entrare e uscire dallo slargo in auto; la guida accanto alla tabella; i quattro uomini di "La litoranea" nello slargo e l'inseguimento che parte da lì; fotogrammi al secondo sotto la chioma (F3).
 - [ ] **Castello Carlo V di Lecce**: c'è la pianta vera con le altezze giuste, ma sembra un palazzo con le finestre: serve un modello suo
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.

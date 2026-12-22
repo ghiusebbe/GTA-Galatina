@@ -27,6 +27,8 @@ drago_angolo (pennacchi, angolo in 0,0). Statue da 1,72: fede, fortezza.
 Una figura nuova si fa con scolpisci() e, per la testa, viso().
 Gotico (nato con la Guglia di Soleto): cordone() (colonnine e archi tortili), punte() (file di punte di diamante).
 Linee: nastro() (striscia rilevata lungo una linea), chiocciola() (voluta), curva() (linea morbida per i punti dati).
+Piante mosse (nate col Duomo di Maglie): corsa() (modanatura che segue una pianta con risalti), scosta(), su_faccia() (lavora su una faccia storta);
+vani di ogni forma: muro_forato(), anello() (mostra a gola attorno al vano), specchia() (contorno intero da mezzo).
 """
 import math
 import os
@@ -798,6 +800,32 @@ def girali(nome, file, n=256, forza=1.0):
     return img
 
 
+def _in_parallelo(prova, quanti):
+    """numeri i < quanti per cui prova(i) è vera, in ordine. Su Linux il lavoro si divide fra più processi (stesso risultato, un terzo del tempo)."""
+    n = min(4, os.cpu_count() or 1) if hasattr(os, "fork") and quanti > 5000 else 1
+    figli = []
+    for k in range(1, n):
+        leggi, scrivi = os.pipe()
+        pid = os.fork()
+        if pid == 0:                                       # nel figlio: niente uscita normale, chiuderebbe Blender due volte
+            esito = 1
+            try:
+                with os.fdopen(scrivi, "wb") as f:
+                    f.write(np.array([i for i in range(k, quanti, n) if prova(i)], np.int32).tobytes())
+                esito = 0
+            finally:
+                os._exit(esito)
+        os.close(scrivi)
+        figli.append((pid, leggi))
+    veri = [i for i in range(0, quanti, n) if prova(i)]
+    for pid, leggi in figli:
+        with os.fdopen(leggi, "rb") as f:
+            veri += np.frombuffer(f.read(), np.int32).tolist()
+        if os.waitpid(pid, 0)[1] != 0:
+            raise RuntimeError("togli_nascoste: un processo si è fermato a metà")
+    return sorted(veri)
+
+
 def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
     """toglie le facce che nessuno può vedere (retro dei pezzi appoggiati al muro, solidi uno dentro l'altro, sotto terra):
     da punti sparsi su ogni faccia si lanciano raggi; se nessuno esce all'aperto la faccia non serve.
@@ -832,7 +860,8 @@ def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
                         return True
         return False
 
-    via = [f for f in bm.faces if not (tieni and tieni(f.calc_center_median())) and not aperta(f)]
+    facce = list(bm.faces)
+    via = [facce[i] for i in _in_parallelo(lambda i: not (tieni and tieni(facce[i].calc_center_median())) and not aperta(facce[i]), len(facce))]
     quante = len(via)
     bmesh.ops.delete(bm, geom=via, context="FACES")
     bm.to_mesh(ob.data)
@@ -850,6 +879,88 @@ def arco_muro(mat, xc, zs, r, x0, x1, zt, d0, d1, n=10):
     for i in range(n):
         (xa, za), (xb, zb) = pts[i], pts[i + 1]
         kit.prism(mat, [(xa, za), (xb, zb), (xb, zt), (xa, zt)], d0, d1)
+
+
+def scosta(pl, o):
+    """linea spezzata (x, d) spostata di o verso chi guarda, con gli angoli a quartabuono."""
+    n = []
+    for (xa, da), (xb, db) in zip(pl, pl[1:]):
+        q = math.hypot(xb - xa, db - da)
+        n.append((-(db - da) / q, (xb - xa) / q))
+    out = []
+    for i, (x, d) in enumerate(pl):
+        a, b = n[max(0, i - 1)], n[min(len(n) - 1, i)]
+        k = max(0.35, 1 + a[0] * b[0] + a[1] * b[1])
+        out.append((x + o * (a[0] + b[0]) / k, d + o * (a[1] + b[1]) / k))
+    return out
+
+
+def incrocio(a, b, c, e):
+    x1, y1, x2, y2, x3, y3, x4, y4 = *a, *b, *c, *e
+    k = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / ((x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4))
+    return (x1 + k * (x2 - x1), y1 + k * (y2 - y1))
+
+
+def corsa(mat, pl, prof, dietro=-0.25):
+    """modanatura che segue la pianta pl: prof = [(sporgenza, z)] dal basso in alto. Un solido chiuso, senza sovrapposizioni agli angoli."""
+    giro = list(prof) + [(dietro, prof[-1][1]), (dietro, prof[0][1])]
+    n, v, f = len(giro), [], []
+    linee = [scosta(pl, o) for o, z in giro]
+    for i in range(len(pl)):
+        v += [kit.P(linee[j][i][0], giro[j][1], linee[j][i][1]) for j in range(n)]
+    for i in range(len(pl) - 1):
+        f += [[i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n] for j in range(n)]
+    kit.add(mat, v, f + [list(range(n)), list(range((len(pl) - 1) * n, len(pl) * n))[::-1]])
+
+
+def su_faccia(p, q, s=1):
+    """porta il piano di lavoro sulla faccia p -> q della pianta (specchiata se s = -1): x = 0 in mezzo. Rende mezza larghezza e piano di prima."""
+    if s < 0:
+        p, q = (-q[0], q[1]), (-p[0], p[1])
+    prima = kit.frame[:]
+    cx, cy, ux, uy, nx, ny = prima
+    ln = math.dist(p, q)
+    tx, td, mx, md = (q[0] - p[0]) / ln, (q[1] - p[1]) / ln, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+    kit.frame[:] = [cx + mx * ux + md * nx, cy + mx * uy + md * ny, tx * ux + td * nx, tx * uy + td * ny, -td * ux + tx * nx, -td * uy + tx * ny]
+    return ln / 2, prima
+
+
+def anello(mat, dentro, fuori, prof):
+    """mostra attorno a un vano: dentro e fuori sono due contorni con gli stessi punti, prof = [(t, d)] con t da 0 (vano) a 1 (bordo)."""
+    n, m, v = len(dentro), len(prof), []
+    for (xa, za), (xb, zb) in zip(dentro, fuori):
+        v += [kit.P(xa + (xb - xa) * t, za + (zb - za) * t, d) for t, d in prof]
+    kit.add(mat, v, [[i * m + k, ((i + 1) % n) * m + k, ((i + 1) % n) * m + (k + 1) % m, i * m + (k + 1) % m] for i in range(n) for k in range(m)])
+
+
+def muro_forato(mat, x0, x1, z0, z1, foro, d0, d1):
+    """muro rettangolare con un vano di qualunque forma (a stella rispetto al suo centro), in un solido solo."""
+    cx, cz = sum(p[0] for p in foro) / len(foro), sum(p[1] for p in foro) / len(foro)
+    ang = lambda p: math.atan2(p[1] - cz, p[0] - cx)
+    bordo = sorted(foro, key=ang)
+    fuori = []
+    for x, z in bordo:
+        k = min((q - c) / e for e, c, lim in ((x - cx, cx, (x0, x1)), (z - cz, cz, (z0, z1))) for q in lim if abs(e) > 1e-9 and (q - c) / e > 0)
+        fuori.append((cx + (x - cx) * k, cz + (z - cz) * k))
+    giro = [(ang(p), p, q) for p, q in zip(bordo, fuori)]
+    for c in ((x0, z0), (x1, z0), (x1, z1), (x0, z1)):
+        a = ang(c)
+        if min(abs(a - g[0]) for g in giro) < 1e-6:
+            continue
+        i = next((i for i, g in enumerate(giro) if g[0] > a), 0)
+        (a0, p0, _), (a1, p1, _) = giro[i - 1], giro[i]
+        ca, sa = math.cos(a), math.sin(a)
+        p = incrocio(p0, p1, (cx, cz), (cx + ca, cz + sa))
+        giro = sorted(giro + [(a, p, c)])
+    n, v = len(giro), []
+    for _, p, q in giro:
+        v += [kit.P(*p, d0), kit.P(*q, d0), kit.P(*q, d1), kit.P(*p, d1)]
+    kit.add(mat, v, [[4 * i + k, 4 * ((i + 1) % n) + k, 4 * ((i + 1) % n) + (k + 1) % 4, 4 * i + (k + 1) % 4] for i in range(n) for k in range(4)])
+
+
+def specchia(mezzo, c=0.0):
+    """contorno intero da mezzo contorno [(x, z)] dall'alto in basso, x >= 0."""
+    return [(c + x, z) for x, z in mezzo] + [(c - x, z) for x, z in mezzo[::-1] if x > 1e-6]
 
 
 def pietre_texture(prefisso, seme, spec):

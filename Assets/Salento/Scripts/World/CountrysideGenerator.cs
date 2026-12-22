@@ -132,7 +132,7 @@ namespace Salento.World
                 bool punto = Colture.Punto(world, campo, bordoContrada, out Vector3 casa, out float largo, out _, out _);
                 bool pieno = campo.seminativo && Colture.UsoDi(campo) <= Colture.Uso.Fieno;
                 // controlli costosi una volta per campo: albero per albero solo dove servono davvero
-                bool vicinoPaese = world.IsInsideAnyTown(c2, 30f + giro), vicinoLuogo = world.IsInsidePoiClearance(c2, 4f + giro);
+                bool vicinoPaese = world.IsInsideAnyTown(c2, 30f + giro), vicinoLuogo = world.LuogoVicino(c2, 4f + giro);
                 bool vicinoStrada = world.DistanceToNearestRoad(c2, out _) < 35f + giro;
 
                 // una pajara ogni tanto, nell'angolo di un uliveto

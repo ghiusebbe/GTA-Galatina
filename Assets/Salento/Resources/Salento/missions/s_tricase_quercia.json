@@ -90,10 +90,10 @@
       "type": "deliver",
       "text": "Porta i turisti alla Quercia Vallonea",
       "poi": "tricase_quercia",
-      "radius": 18,
+      "radius": 12,
       "offset": {
-        "x": 0,
-        "y": 0
+        "x": 28,
+        "y": -20
       },
       "vehicleTag": "auto"
     },
@@ -105,10 +105,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 4,
-        "y": -6
+        "x": 24,
+        "y": -15.2
       },
-      "heading": 0,
+      "heading": 130,
       "model": 131
     },
     {
