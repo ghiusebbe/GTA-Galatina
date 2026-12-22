@@ -109,6 +109,7 @@ edifici generici.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
+| Lecce, Casarano, Soleto, Galatone e altri sei paesi | Monumenti ai caduti | posto giusto ma modello generico: elenco, foto e ordine in `.claude/skills/salento-monumenti-statue/da-fare.md` |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |

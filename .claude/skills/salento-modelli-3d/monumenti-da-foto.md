@@ -12,7 +12,10 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 | Attrezzo | A cosa serve |
 |---|---|
 | `Tools/fotocamera_foto.py` | dai punti segnati su più foto ricava le fotocamere e le misure vere, col margine |
+| `Tools/fotocamera_foto.py misure.json --leggi <foto> px,py,d` | a camere trovate, x e z veri di un pixel (giunture di una statua, pieghe, oggetti) |
 | `Tools/anteprima_modello.py -- --foto` | foto, modello dallo stesso punto e sovrapposizione, in un'immagine sola |
+| `Tools/anteprima_modello.py -- --scatto` | uno scatto solo dal punto che vuoi, per i primi piani |
+| `Modelli/statue.py` | teste, elmetto, patina del bronzo, scatole di collisione: vedi la skill `salento-monumenti-statue` |
 | `Modelli/scultura.py` | figure scolpite pronte: `figure()` (telamoni, erme, angeli, cherubini, stemmi, capitelli) e `santi()` (Immacolata, Pietro, Giuseppe, orante, soldato, martiri, putto seduto, testina alata, stemma con corona, grappolo, pigna, capitello di lesena) e `bestiario()` (telamoni e bestie da balconata, capitelli con figure e aquile, sirene, leoni, vasi, draghi, rilievi da rosone); `scolpisci()` per farne altre, `leggera()` per le copie da ripetere tante volte, `tornito()` e `muro_tondo()` (rosoni e oculi incassati), `colonna()`, `cornicione()`, `girali()` (fregio), `righe()` (scanalature), `pietre_texture()`, `vesti()`, `arco_muro()`, `cordone()` (colonnine e archi tortili), `punte()` (file di punte di diamante), `collisioni_inizio()/_fine()`, `togli_nascoste()`, `lontano()` (pezzi solo per il `_LOD1`) |
 | `Tools/controlla_aerea.py --modelli <id>` | pianta e posizione sull'ortofoto |
 | `Tools/scrivi_prefab.py` | prefab e `.meta` quando Unity non c'è |

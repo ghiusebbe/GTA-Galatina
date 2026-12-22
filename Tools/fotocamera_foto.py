@@ -6,6 +6,9 @@ altezza e sporgenza dei punti segnati. Poi Tools/anteprima_modello.py --foto ren
 
   python3 Tools/fotocamera_foto.py misure.json            (PC dell'utente: "$B" -b --python Tools/fotocamera_foto.py -- misure.json)
       stampa le misure corrette con il loro margine, i punti segnati male e l'errore in pixel; salva le camere in misure.json
+  python3 Tools/fotocamera_foto.py misure.json --leggi <foto> [nome=]px,py,d ...
+      a camere già trovate: dal pixel (px, py) e dalla profondità d in metri dà x e z veri. Serve a leggere le giunture di una statua,
+      le pieghe, un oggetto in mano; d si legge da un'altra foto, di lato, o si stima
 
 misure.json (esempio vero: Tools/sorgenti/nardo_san_domenico/misure.json):
   {
@@ -175,8 +178,31 @@ def risolvi(dati):
     return dati
 
 
+def leggi(dati, foto, pixel, d):
+    """x e z del punto che nella foto sta nel pixel dato, sapendo quanto sporge (d)."""
+    f = dati["foto"][foto]
+    if "camera" not in f:
+        sys.exit(f"La foto '{foto}' non ha ancora la camera: lancia prima il calcolo senza --leggi.")
+    t, h = np.array(f["camera"]), 1e-4
+    q = np.array([0.0, t[5]])
+    vedi = lambda q: proietta(t, np.array([[q[0], q[1], d]]), f["lato"])[0]
+    for _ in range(30):
+        J = np.c_[(vedi(q + [h, 0]) - vedi(q)) / h, (vedi(q + [0, h]) - vedi(q)) / h]
+        q = q - np.linalg.solve(J, vedi(q) - pixel)
+    return q
+
+
 def main():
     arg = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    if len(arg) > 3 and arg[1] == "--leggi":
+        with open(arg[0], encoding="utf-8") as f:
+            dati = json.load(f)
+        for voce in arg[3:]:
+            nome, _, numeri = voce.rpartition("=")
+            px, py, d = (float(n) for n in numeri.split(","))
+            x, z = leggi(dati, arg[2], (px, py), d)
+            print(f"{nome or 'punto'}: x {x:.3f}  z {z:.3f}  d {d:.3f}")
+        return
     if len(arg) != 1:
         sys.exit(__doc__)
     with open(arg[0], encoding="utf-8") as f:
