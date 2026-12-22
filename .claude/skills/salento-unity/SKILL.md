@@ -29,6 +29,7 @@ poi cerca `error CS` nel log.
 | `World/Viadotti.cs` | Ponti e terrapieni di strade e ferrovia (i punti da `strade.json`: `ponti`, `rialzi`) |
 | `World/Percorso.cs` | Strada dal giocatore all'obiettivo sulla rete del traffico (`RoadNetwork`); la disegna `Missions/LineaPercorso.cs` sulle due mappe |
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
+| `World/SalentoAtmosphere.cs`, `World/Cielo.cs` | Ora, meteo, luce e nebbia; il cielo (`Cielo.shader`) prende da lì i colori. Le nuvole le disegna `Tools/genera_cielo.py`. Sole: est al mattino, sud a mezzogiorno, ovest la sera |
 | `World/Riva.cs`, `Porti.cs`, `TerraPaese.cs` | Costa dei paesi di mare che scende in acqua, porti, suoli (dati da `Tools/porti.py`) |
 | `World/Mura.cs` | Mura fra due strati di terreno (`Rilievo.Terrapieno`: due quote sullo stesso bordo), ponti ad archi, porte a volta, rampe, suolo di ogni strato |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |

@@ -168,7 +168,9 @@ namespace Salento.World
             float lightPitch = elevation >= 4f
                 ? elevation
                 : Mathf.Lerp(26f, 4f, Mathf.Clamp01((elevation + 18f) / 22f));
-            sun.transform.rotation = Quaternion.Euler(lightPitch, t * 360f - 90f, 0f);
+            // sorge a est, a mezzogiorno sta a sud, tramonta a ovest (a Gallipoli nel mare)
+            float giro = t * 360f + 180f;
+            sun.transform.rotation = Quaternion.Euler(lightPitch, giro, 0f);
 
             float scirocco = WeatherWeight(Weather.Scirocco);
             float cloudy = WeatherWeight(Weather.Nuvoloso);
@@ -234,7 +236,7 @@ namespace Salento.World
             Shader.SetGlobalColor("_SalentoTint", tinta);
             Shader.SetGlobalColor("_SalentoLift", new Color(0.004f, 0.010f, 0.030f) * notte);
 
-            Color haze = Color.Lerp(new Color(0.05f, 0.06f, 0.11f), new Color(0.78f, 0.82f, 0.86f), day);
+            Color haze = Color.Lerp(new Color(0.05f, 0.06f, 0.11f), new Color(0.70f, 0.82f, 0.93f), day);   // foschia azzurrina, come il cielo in basso
             haze = Color.Lerp(haze, new Color(0.92f, 0.55f, 0.32f), dusk * 0.72f);
             haze = Color.Lerp(haze, new Color(0.86f, 0.75f, 0.56f), scirocco * 0.65f * day);
             haze = Color.Lerp(haze, new Color(0.64f, 0.67f, 0.71f), cloudy * 0.60f * day);
@@ -251,8 +253,13 @@ namespace Salento.World
 
             if (cam != null)
             {
-                cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = haze;
+                Cielo.Imposta(cam, new Cielo.Tempo
+                {
+                    giorno = day, tramonto = dusk, altezzaSole = elevation, scirocco = scirocco, nuvoloso = cloudy, temporale = storm,
+                    lampo = outdoorFlash, nebbia = haze,
+                    versoSole = Quaternion.Euler(elevation, giro, 0f) * Vector3.back,
+                    versoLuna = -sun.transform.forward,              // di notte la luce del gioco è quella della luna
+                });
                 cam.farClipPlane = RenderSettings.fogEndDistance + 60f;
             }
         }
