@@ -157,6 +157,8 @@ namespace Salento.Geo
         /// Dentro la sagoma la terra e la pavimentazione del paese non vengono stese: fondo e pareti li porta il modello 3D,
         /// che deve anche coprire con un bordo di 3,5 m lo scalino irregolare (fino a 3 m) che resta attorno al buco.</summary>
         public string scavo;
+        /// <summary>Faro acceso di notte: la luce che gira in cima al modello 3D (LuceFaro).</summary>
+        public FaroData faro;
         /// <summary>Acqua che si muove dentro la vasca di un modello (zampilli, spruzzi, suono, fari di notte): vedi World/Fontana.cs.</summary>
         public FontanaData fontana;
     }
@@ -170,6 +172,19 @@ namespace Salento.Geo
         public string prima;
         public string dopo;
         public string fuochi;
+    }
+
+    [Serializable]
+    public class FaroData
+    {
+        /// <summary>Centro della lanterna nelle coordinate del modello, in metri (x = destra guardando la facciata, y = altezza, z = dietro).</summary>
+        public Vector3 luce;
+        /// <summary>Secondi dopo cui il ritmo ricomincia, come nel faro vero; 0 = nessuna luce.</summary>
+        public float periodo;
+        /// <summary>Quanti lampi in ogni periodo (Leuca: 3 ogni 15 secondi).</summary>
+        public int lampi = 1;
+        /// <summary>Luce fissa, che non gira: secondi in cui resta accesa in ogni periodo. 0 = gira.</summary>
+        public float acceso;
     }
 
     /// <summary>Misure in metri nel modello del luogo: x = a destra guardando la facciata, d = verso chi guarda, altezze da terra.</summary>

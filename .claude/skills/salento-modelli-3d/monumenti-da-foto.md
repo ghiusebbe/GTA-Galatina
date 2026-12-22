@@ -13,7 +13,7 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 |---|---|
 | `Tools/fotocamera_foto.py` | dai punti segnati su più foto ricava le fotocamere e le misure vere, col margine |
 | `Tools/anteprima_modello.py -- --foto` | foto, modello dallo stesso punto e sovrapposizione, in un'immagine sola |
-| `Modelli/scultura.py` | figure scolpite pronte: `figure()` (telamoni, erme, angeli, cherubini, stemmi, capitelli) e `santi()` (Immacolata, Pietro, Giuseppe, orante, soldato, martiri, putto seduto, testina alata, stemma con corona, grappolo, pigna, capitello di lesena); `scolpisci()` per farne altre, `colonna()`, `cornicione()`, `girali()` (fregio), `righe()` (scanalature), `pietre_texture()`, `vesti()`, `arco_muro()`, `collisioni_inizio()/_fine()`, `togli_nascoste()` |
+| `Modelli/scultura.py` | figure scolpite pronte: `figure()` (telamoni, erme, angeli, cherubini, stemmi, capitelli) e `santi()` (Immacolata, Pietro, Giuseppe, orante, soldato, martiri, putto seduto, testina alata, stemma con corona, grappolo, pigna, capitello di lesena) e `bestiario()` (telamoni e bestie da balconata, capitelli con figure e aquile, sirene, leoni, vasi, draghi, rilievi da rosone); `scolpisci()` per farne altre, `leggera()` per le copie da ripetere tante volte, `tornito()` e `muro_tondo()` (rosoni e oculi incassati), `colonna()`, `cornicione()`, `girali()` (fregio), `righe()` (scanalature), `pietre_texture()`, `vesti()`, `arco_muro()`, `cordone()` (colonnine e archi tortili), `punte()` (file di punte di diamante), `collisioni_inizio()/_fine()`, `togli_nascoste()` |
 | `Tools/controlla_aerea.py --modelli <id>` | pianta e posizione sull'ortofoto |
 | `Tools/scrivi_prefab.py` | prefab e `.meta` quando Unity non c'è |
 
@@ -27,11 +27,31 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 ## 2. Misure (mai a occhio, mai direttamente su una foto dal basso)
 
 1. Segna su ogni foto 15-20 punti riconoscibili: spigoli del basamento, tondi, capitelli, davanzali, cornici, punta del cornicione. A coppie simmetriche quando si può; se lo scarto resta sui 4-5 pixel il palazzo non è simmetrico: dai due nomi ai punti di destra e di sinistra. Ingrandisci i ritagli per leggere i pixel.
-2. Scrivi `Tools/sorgenti/<id>/misure.json` (formato in cima a `fotocamera_foto.py`) e lancia `python3 Tools/fotocamera_foto.py`. Dura un secondo: rifallo finché lo scarto è sotto i 5-6 pixel e nessun punto è fuori da solo.
+2. Scrivi `Tools/sorgenti/<id>/misure.json` (formato in cima a `fotocamera_foto.py`) e lancia `python3 Tools/fotocamera_foto.py`. Dura da pochi secondi a un minuto: rifallo finché lo scarto è sotto i 5-6 pixel e nessun punto è fuori da solo.
 3. **Sporgenze** (cornicioni, portali, balconi): valgono solo con tre foto. Con una sola "più alto" e "più sporgente" si confondono.
 4. **Foto ritagliata da un lato** (la chiesa sta tutta a sinistra o a destra, o il fianco si vede quando la fotocamera trovata dice che non si potrebbe): metti `"ritagliata": true` alla foto.
-5. Se le porte stanno sopra una gradinata tieni z = 0 sulla soglia, metti `"terra": <altezza>` in `modello` e alza tutto nella ricetta: il `.blend` deve comunque poggiare a 0.
-6. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
+5. **Foto già "raddrizzata"** (linee verticali perfette, presa dal basso): spesso è anche schiacciata in altezza, e la fotocamera viene lontanissima (170 m). Allungala finché un rosone o un oculo misura tondo (a Santa Croce: altezza divisa per 0,90) e usa le colonne a piombo come vincolo (`tol` di pochi centimetri su x).
+6. Se le porte stanno sopra una gradinata tieni z = 0 sulla soglia, metti `"terra": <altezza>` in `modello` e alza tutto nella ricetta: il `.blend` deve comunque poggiare a 0.
+7. **Torre o guglia uguale su tutti i lati**: ogni foto vale per tutte le facce, da qualunque parte sia presa. Segna i due spigoli di ogni cornice e ricava fotocamere, mezza larghezza e quota di ogni livello tutte insieme (a Soleto cinque foto, scarto 2 pixel). Le quote del modello vecchio non sono un punto di partenza: a Soleto il carparo era alto 4 m di troppo. Controprova: l'altezza totale di OSM.
+8. **Foto tutte di scorcio**: larghezza e altezza si confondono (alla Torre dell'Orologio il colmo ballava di 2 m con lo stesso scarto in pixel). Aggiungi in `"cerchi"` 8-12 punti sul bordo di un cerchio vero: quadrante, rosone, arco a tutto sesto. Prova anche a cambiare le stime di partenza: quanto si muovono le quote è il margine da scrivere.
+9. **Colonna, obelisco, statua su piedistallo**: per ogni livello una sola incognita di larghezza (raggio o mezzo lato) e una di quota, uguali in tutte le foto; di un tondo si segnano i due bordi e il punto più alto della curva. Scala dal diametro del fusto, controprova con l'altezza pubblicata del solo fusto: le altezze "totali" delle guide spesso sono sbagliate (Sant'Oronzo: 29 m scritti, 25,5 misurati).
+10. **Uno spigolo sul bordo della foto è quasi sempre tagliato**: non segnarlo. A Sant'Oronzo un angolo finto spostava il fusto di 20 pixel mentre lo scarto sembrava ottimo: guarda la sovrapposizione anche dove non hai segnato punti.
+11. Prima di fidarti di una vecchia descrizione ingrandisci: il "leone" della torre era un trofeo d'armi, su un pilastro che nel modello mancava.
+12. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
+13. **La sovrapposizione che combacia non basta a dire che le quote sono giuste.** A Sant'Agata la facciata veniva alta il 12% di troppo e le foto sembravano a posto lo stesso. Controlla con ciò che sai già: la gronda di un fianco lungo deve venire orizzontale, la sua lunghezza deve essere quella di OSM, il colmo quello del DBT, la focale una misura normale (24-35 mm). Vincola la gronda e prova più altezze: vale quella con lo scarto più basso.
+14. Se le quote risultano sbagliate a ricetta già scritta, non riscrivere i numeri: una tabella "letta → vera" davanti a `kit.P` (classe `Quota` in `gallipoli_cattedrale.py`), che sposta senza schiacciare ciò che è tondo o scolpito.
+15. **Foto ritoccate o fatte con l'IA** girano anche sui siti turistici: se le aperture non coincidono fra due foto, scartala.
+16. **Ortofoto anche alla fine**, e guarda i tetti: le foto dal basso non li mostrano. A Sant'Agata ha scoperto le falde di coppi sulla navata e un pezzo di tetto mancante (nel contorno blu un buco vuol dire "qui non c'è niente").
+17. **Il monumento è dentro il paese del gioco?** Prima di tutto controlla che il punto cada nel `radius` del paese e che attorno ci siano le case: a Galatone il santuario e quasi tutto il centro storico erano fuori. Si allarga con `lobi` in `world.json` e poi si reimporta il paese (skill `salento-mondo`).
+18. **Il contorno di OSM può comprendere il sagrato.** A Galatone la facciata vera sta 4,7 m più indietro e l'asse è girato di 6°. Confronta le ortofoto di due anni (cambiano ombre e inclinazione) e metti in `misure.json` anche spigoli lontani dalla facciata (transetto, gronda, cupola) con la profondità presa dalla pianta: senza, focale e distanza si confondono e il fianco viene corto.
+19. **Cupola ottagonale**: prima decidi quale faccia porta la finestra, poi dai il nome agli spigoli. Uno spigolo scambiato sposta tutto di 3 m.
+20. **Dopo la prima sovrapposizione affianca ritagli stretti** (capitello, transenna, voluta, piedistallo), foto a sinistra e modello a destra: da lontano tutto sembrava giusto, da vicino i capitelli avevano una forma sbagliata e i fregi un colore diverso dal muro.
+21. **Guarda anche l'FBX esportato con le facce posteriori nascoste** (`use_backface_culling`), dall'alto e da dietro: in Blender un tetto con le facce girate sembra a posto, in Unity è un buco. `kit.build()` ricalcola il verso delle facce, quindi correggere l'ordine dei punti non serve: fai le falde come un solido chiuso.
+22. **Transenne e grate**: lastra scura intera dietro, pietra traforata davanti a riquadri sotto 0,85 m. Da lontano (`_LOD1`) i riquadri spariscono e resta la finestra scura, non un pannello di pietra.
+23. Paracarri, fioriere e gradini: prima di farli controlla dove passa la strada del gioco (`towns/<paese>.json`), spesso è a filo della facciata.
+
+**In riva al mare** l'orizzonte è un regalo: dice inclinazione e rollio della camera senza segnare altri punti. **Fari e torri tonde**: i bordi
+sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgenti/punta_palascia/`.
 
 ## 3. Costruire, nell'ordine
 
@@ -65,16 +85,37 @@ Errori già fatti, da cercare apposta:
 | Scritte sparite o visibili solo da dietro | materiale delle lettere non dichiarato piatto | `kit.FLAT_SHEETS += ("<materiale delle scritte>",)` |
 | Fregio a macchie di leopardo | `girali()` troppo contrastato su superfici grandi | `forza=0.6` |
 | Zone alte sfalsate di mezzo metro | quota letta senza contare la sporgenza | ritaglia foto e modello affiancati alla stessa scala e correggi |
+| Sculture che sembrano appiccicate | tinta delle figure troppo diversa dal muro | la pietra è una: figure e membri entro il 3-5% di tinta, scuri solo i fondi |
+| Coronamento troppo alto o basso visto da sotto | sporgenza sbagliata di mezzo metro | sulle parti alte un errore di sporgenza diventa altezza: confronta foto e modello affiancati, poi correggi la quota |
+| Statua fuori posto in una foto sola | profondità sbagliata | incrocia due foto: la posizione giusta è dove le due linee di vista si toccano |
+| Vetri degli oculi spariti | `togli_nascoste()` non vede i fondi stretti | `tieni=` attorno ai vetri incassati |
+| Buchi in una superficie colorata a pezzetti (maioliche) | ogni quadretto è un foglio singolo e il verso viene scelto a caso | materiali in `kit.FLAT_SHEETS`, verso deciso a mano, `remove_doubles` dopo `kit.build()` |
+| Fondo scuro di un oculo sparito | bordo e centro erano coperti dalla cornice e dal fiore | `togli_nascoste()` ora prova anche i punti a metà raggio |
+| Anteprima con le texture vecchie | l'FBX di prova pesca la `.fbm` del modello di prima | una cartella separata per ogni FBX |
+| Stemma impastato, trofeo che sembra una faccia | tutto fuso in un voxel solo | pezzi netti (`nastro`, `chiocciola`, `tornito`, `tube`) per scudi, cannoni, corone; `scolpisci()` solo per corpi, foglie e panneggi |
+| Grana strisciata o a raggiera | materiale con texture ma senza misura | ogni materiale vestito vuole la sua voce in `kit.TILE` |
+| Porta sparita dietro un muro | il corpo dietro la facciata arriva più avanti del portone | arretralo oltre il fondo dei vani |
+| Da lontano spariscono ore, bugne e rosette | `lod1_min` troppo alto | abbassalo (0,12) e metti i muri a corsi in `lod1_fermi`, finché LOD1 resta sotto 25.000 |
+| Mantello, vela o mitria con un pezzo mancante | lamiera non chiusa: le normali si girano e `togli_nascoste()` leva la faccia sbagliata | guscio chiuso su tutti i bordi (anche quello coperto), un materiale solo, spessore che non si rovescia in punta. Controlla l'FBX con `use_backface_culling` acceso: è quello che fa Unity |
+| Vesti a salsicciotti | pieghe fatte tutte con `scolpisci()` | corpo, testa e mani scolpiti; mantello, cotta e mantellina come lamiere sottili ondulate (`_so_telo()`, `_so_piviale()` in `monumenti.py`) |
+| Fondi scuri che vengono chiari | materiale a tinta unita accanto a materiali con texture | dai una texture anche ai fondi |
+| Pareti curve delle nicchie sparite | facce fatte a mano col verso sbagliato: `togli_nascoste()` le crede coperte | rovescia l'ordine dei vertici; controlla con `use_backface_culling` |
+| Da lontano cornici, spigoli e quadranti si sfaldano | troppi pezzi piccoli tenuti, il taglio a 25.000 rovina i muri | `lod1_min` più alto (0,85) e in `lod1_fermi` tutti i materiali di muri e cornici: si alleggeriscono solo figure e statue |
+| Ghirlande e festoni a palline | sfere in fila | tralcio di foglie (`tralcio()` in `gallipoli_cattedrale.py`) |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
+| Buchi nel terreno o nelle rocce | `togli_nascoste()` su quadrati non piani: il centro della faccia sta sotto la sua stessa piega | terreni e nastri sempre in triangoli (`chiusa()` in `punta_palascia.py`) |
+| Intonaco caduto "a leopardo" | chiazze tonde sparse | manca dal basso: fascia col bordo alto frastagliato (`risalita()` in `punta_palascia.py`), chiazze libere solo una o due |
+| Nastro (sentiero, strada) bucato dalla roccia sotto | quota presa dalla formula e non dai triangoli veri | interpola sugli stessi triangoli della rete, più 10-15 cm |
+| Pianta dell'ortofoto più larga di quella delle foto | ripresa inclinata su terreno in pendenza (torre che pende, cerchi ovali), oppure immagine chiesta in gradi e letta come quadrata | misura un cerchio vero o la lunghezza lungo il pendio: se è ovale, valgono le foto. In gradi l'altezza in pixel va moltiplicata per il rapporto fra i gradi |
 
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
-- `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`;
-- `_collider` sotto 2.000-3.000: se il conteggio è più alto metti una collezione `Collider`;
+- `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`. Se si mescolano i colori (maioliche, muri di due pietre) metti `ob["lod1_fermi"] = "mat1,mat2"`: quei materiali non vengono alleggeriti. Le lastre da 1-2 cm sul muro da lontano spariscono: fai due muri veri;
+- `_collider` sotto 2.000-3.000: se il conteggio è più alto metti una collezione `Collider`, e per le parti alte bastano scatole invisibili (`masse_alte()` in `gallipoli_cattedrale.py`: da 7.240 a 1.024);
 - arredi e pezzi ripetuti molte volte (lampioni, panchine, case) restano leggeri: lì il numero si moltiplica;
 - texture da 128 a 256 px: sul telefono pesano più dei triangoli;
 - oltre 150.000 triangoli in un luogo solo fermati: di solito c'è qualcosa di sprecato. Se servono davvero, dillo all'utente.
@@ -86,6 +127,15 @@ un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.0
 3. Il `.meta` dell'FBX non si tocca: il prefab resta collegato. `scrivi_prefab.py` lancialo se ci sono texture nuove: crea i `.meta` che mancano e non tocca il prefab. Togli dalla cartella `.fbm` le texture vecchie.
 4. Se Blender 4.4 dice "incomplete header" il `.blend` (scaricato davvero, non un segnaposto) è probabilmente salvato da Blender 5: a dicembre 2026 succede con `castro_cattedrale`, `leuca_basilica`, `gallipoli_fontana_greca`, `nardo_fontana_toro`. Il modello sta tutto nello script: rifai il file con `crea` e rilancia lo script.
 5. Mostra **prima e dopo** in una sola immagine, accanto alla foto vera.
+24. **Facciate ondulate**: una sola linea di pianta (x, d) letta sulle foto, e zoccolo, muro, architrave e cornici fatti scorrere su quella (`corsa` in
+    `Modelli/maglie_duomo.py`). Le cornici che sporgono molto seguono una pianta semplificata, senza i rientri fra le lesene.
+25. **Ogni camera calcolata va controllata prima di leggerci sopra**: lente plausibile (focale/larghezza da 0,6 in su, più lunga per i dettagli) e altezza
+    dell'occhio credibile. Una camera impossibile può avere uno scarto piccolo e dare quote sbagliate di mezzo metro.
+26. **Torri uguali sui quattro lati**: la foto della sola torre va bene da quattro posizioni. Scegli quella in cui i corpi vicini non la coprono, e
+    controllala con una riga del muro accanto: deve uscire alla stessa quota in più punti.
+27. **L'ortofoto pende**: prima di fidarti di asse e larghezza, correggi con un punto alto di cui conosci la posizione.
+28. **Guarda anche `_LOD1` esportato**: i pezzi piccoli spariscono. Una cupola di tessere separate svanisce: guscio intero sotto, tessere sopra, e il
+    guscio escluso da `togli_nascoste` con `tieni`.
 
 ## 7. Consegna
 

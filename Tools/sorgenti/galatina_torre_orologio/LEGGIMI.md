@@ -13,36 +13,38 @@ diviso a mano: lotto della torre (9,8 x 9,2 m) e resto, alzato da 4,6 a 9,9 m (n
 si rilancia `Tools/osm_to_salento.py` o `altezze_dbt.py` su Galatina la divisione va rifatta, altrimenti il modello della
 torre fa sparire tutto l'isolato.
 
-## Foto (Wikimedia Commons)
-- «Galatina Clocktower.JPG», di Kuebkamen, 4 giugno 2007, CC BY 3.0 / GFDL: la torre in fondo a Via Vittorio
-  Emanuele II, di scorcio e da lontano (la torre occupa circa 130 × 440 pixel).
-- «Untitled - panoramio - Luca Margheriti (1).jpg»: è nella stessa categoria ma non sono riuscito a scaricarla
-  (il sito rifiutava le richieste), quindi non l'ho guardata.
+## Foto (solo riferimento per le misure: nessuna è nel progetto o sul modello)
+| Nome in `misure.json` | File | Da dove | Licenza |
+|---|---|---|---|
+| via, stemma, portale | col003, col002, col001 | Columbia University, Media Center for Art History, `mcid.mcah.columbia.edu/record/1920_puglia2020_torredellorologio_img_003` (e `_002`, `_001`), Gabriel Rodriguez, gennaio 2020 | uso su richiesta: **non** ripubblicarle, nemmeno nelle anteprime |
+| strada | wm | Wikimedia Commons, «Galatina Clocktower.JPG», Kuebkamen, 4 giugno 2007 | CC BY 3.0 / GFDL |
+| telefono | souv | `souvenirdiviaggio.it/galatina-cosa-vedere-pizzica-arte-pasticciotto/` | non indicata: solo da guardare |
+| angolo | paesi | `paesionline.it/italia/monumenti-ed-edifici-storici-galatina/torre-dell-orologio` (180 x 267 pixel) | non indicata: solo da guardare |
 
-**Ho una sola foto, non le tre che servirebbero.** La foto serve solo da riferimento: nel modello non c'è nessuna
-foto proiettata.
+## Misurato
+Sei foto, camere risolte con `Tools/fotocamera_foto.py`: scarto medio 0,4-2,5 pixel. Le foto sono tutte di scorcio e larghezza e
+altezza si confondevano (il colmo ballava fra 18,9 e 21 m): le hanno fissate i due cerchi veri, la ghiera del quadrante e l'arco del portone.
+- **Scala**: 0,97 metri per unità, dal lotto DBT largo 9,8 m (pilastro d'angolo compreso). **Altezze: margine 3%.**
+- In metri: cornicione 7,4, attico 9,4, cornice dell'orologio 13,9, colmo del timpano 19,6 (prima era 16,9), banderuola 21,7.
+  Fronte 8,0; attico 7,5; ordine dell'orologio 3,7; cella 3,6; quadrante con la ghiera 2,3 di diametro; portone 2,6 x 4,2.
+- Dalle foto anche: due coppie di lesene, corsi alterni ogni 0,33 m, giunti dei cunei dell'arco, riquadro e stemma, formelle, volute col rullo,
+  pilastro smussato a sinistra (smusso 1,7 m a 48 gradi) con cornice propria, lapide e trofeo, spessore della cella (1 m), vano in pietra grezza dietro.
 
-## Dalla foto
-Quattro ordini che si restringono salendo: fronte a bugnato a fasce con quattro paraste, portale ad arco col
-portone di legno e uno stemma coronato sopra; attico con la lapide al centro e una formella per lato; ordine
-dell'orologio in una specchiatura quadrata, tra due grandi volute con un medaglione ovale; cella campanaria con
-un fornice ad arco, due campane una sull'altra, paraste d'angolo, timpano triangolare, sfera e banderuola.
-Un leone seduto sullo spigolo sinistro della prima cornice.
+## Corretto rispetto alla prima versione
+- Sullo spigolo sinistro **non c'è un leone**: è un trofeo d'armi (corazza, elmo, due cannoni, raggiera di fronde) sopra un pilastro smussato che
+  mancava. A destra non c'è niente: la torre tocca il palazzo vicino.
+- Le lesene sono lisce e in coppia, il bugnato sta fra una e l'altra. Il portone è nero, senza archivolto.
 
 ## Stimato o plausibile
-- **Altezza: 16,9 m al colmo del timpano.** Ricavata dalla foto (cartello e auto come metro), non da un rilievo.
-  Quote degli ordini in proporzione: 7,0 - 8,8 - 12,6 - 15,9 m.
-- **Larghezza del fronte: 8,4 m** (dalla foto, corretta per lo scorcio di circa 50 gradi; il lotto è largo 9,8 m, i
-  due tratti ai lati sono pietra liscia). Profondità della torre sopra il primo ordine: 3,2 m, a occhio.
-- Testo della lapide: non lo conosco, ci sono solo righe illeggibili. Niente scritta inventata.
-- Stemma sopra il portale, formelle dell'attico e medaglioni delle volute: nella foto non si leggono, sono forme
-  generiche (scudo coronato, tondo con un ricciolo, ovale liscio).
-- Leone di destra: messo per simmetria (nella foto quel punto è coperto da un palazzo).
-- Fianchi della cella campanaria (arco cieco), retro della torre, corpo in pietra dietro la facciata col suo
-  terrazzo, paraste e finestre del fianco su Via Umberto I: non fotografati, plausibili.
+- Lapide dell'attico: nelle foto si legge con certezza solo «VITTORIO EMANUELE II RE D'ITALIA». Le altre righe sono tratti illeggibili, non
+  inventate. La lapide sul pilastro è di un carabiniere: il nome non è riportato.
+- Trofeo: i pezzi principali vengono dalle foto, i panneggi e lo scudo tondo sono semplificati. Lampada di bronzo sopra la lapide: forma approssimata.
+- Retro della torre, terrazzo, fianco su Via Umberto I con le due finestre: non fotografati.
+- Profondità dell'attico (1,3 m) e del corpo dietro.
+- Ora: l'una e cinque, come nelle foto del 2020.
+- Non rifatti: bacheca, cavi, luminarie e lampione, che non sono della torre.
 - **Palazzo di fronte** (dove prima stava la torre): OSM e il DBT (uso 05) lo danno come chiesa, ma è sbagliato. Nelle foto aeree della Regione Puglia
   (SIT, 2006-2023) ha tetti piani a più livelli, terrazze e un cortiletto; in quella del 2016 si vede la facciata su Via
   Umberto I con una fila di finestre al primo piano. In `towns/galatina.json` è corretto a mano: `kind` "yes", altezza
   9,9 m (stima: come gli isolati attorno; i 13,6 m del DBT sono una quota sola per palazzo e torre). Da rifare se si
   rilancia `osm_to_salento.py`.
-- Ora segnata: le dieci e dieci, di fantasia.

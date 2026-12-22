@@ -461,6 +461,12 @@ def main():
                         (os.path.join(repo, "Assets", "Salento", "Modelli"), (".fbx",))):
             if os.path.isdir(d):
                 on_disk |= {os.path.splitext(f)[0] for f in os.listdir(d) if f.endswith(exts)}
+        for p in world["pois"]:                                  # luce di un faro: sta in cima a un modello 3D
+            f = p.get("faro")
+            if f and (set(f.get("luce", {})) != {"x", "y", "z"} or f.get("periodo", 0) <= 0 or not 0 <= f.get("acceso", 0) < f["periodo"]):
+                errors.append(f"world.json: {p['id']}: 'faro' vuole luce {{x, y, z}}, periodo > 0 e acceso minore del periodo")
+            elif f and p.get("modello", p["id"]) not in on_disk:
+                errors.append(f"world.json: {p['id']}: 'faro' senza un modello 3D su cui stare")
         libreria = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(ROOT, "Props")) if f.endswith(".json")}
         usati = {p["modello"] for p in world["pois"] if p.get("modello")}
         for mid in sorted(usati - on_disk - libreria):

@@ -323,6 +323,8 @@ def convert(osm_path, town_id, radius=None, fill=True):
             continue
 
         area_kind = next((k for (tk, tv), k in AREA_KINDS.items() if tags.get(tk) == tv), None)
+        if not area_kind and closed and "highway" in tags and tags.get("area") == "yes":
+            area_kind = "piazza"    # slargo disegnato come contorno (Piazza Duomo a Maglie): non è una strada ad anello
         if area_kind and closed and (tags.get("area") == "yes" or "highway" not in tags):
             areas.append({"kind": area_kind, "name": tags.get("name", ""), "points": flat})
             continue

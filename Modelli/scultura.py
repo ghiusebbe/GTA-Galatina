@@ -18,7 +18,14 @@ orante, soldato (tunica corta e asta), palma, mano_alzata (tutti 1,72); putto_al
 testina (testa con due ali, larga 0,85, origine al centro del viso), stemma_corona (scudo coronato, alto 1, origine al centro),
 grappolo (mazzo di frutta e foglie, 1,5 x 1,4, origine al centro), pigna (vaso baccellato con la pigna, 3,15),
 capitello_lesena (composito per lesena larga 1,6: alto 1,5, largo 2,4, sporge 0,45; origine in basso sul filo della lesena).
+Catalogo di bestiario() (nato con Santa Croce a Lecce; una decina di secondi). Balconata, alti 1: telamone_su, telamone_lato, telamone_ginocchio,
+turco, leone, pantera, orso, grifone, drago, ippogrifo; drago_fianco (sporge verso destra da uno spigolo). Capitelli per un fusto di raggio 0,32, larghi
+1,45: capitello_figure (alto 1,05), capitello_aquila, capitello_foglie (alti 1,15); anello_foglie (a un terzo del fusto). Rilievi con l'origine al
+centro: testina_piccola, fiore, alloro (leggeri, da ripetere in cerchio con posa(..., giro=)), girale, foglia_soffitto (con inc=pi/2 guarda in giù),
+testa_fastigio, conchiglia, croce_fiorita; con l'origine in basso: leone_passante, vaso_fregio, sirena, angelo_cartiglio; acanto_angolo e
+drago_angolo (pennacchi, angolo in 0,0). Statue da 1,72: fede, fortezza.
 Una figura nuova si fa con scolpisci() e, per la testa, viso().
+Gotico (nato con la Guglia di Soleto): cordone() (colonnine e archi tortili), punte() (file di punte di diamante).
 Linee: nastro() (striscia rilevata lungo una linea), chiocciola() (voluta), curva() (linea morbida per i punti dati).
 """
 import math
@@ -33,6 +40,7 @@ import kit
 _SCULTURE = {}      # nome: (vertici, facce), riempito da scolpisci()
 _CATALOGO = {}
 _SANTI = {}
+_BESTIARIO = {}
 
 
 def scolpisci(nome, pezzi, voxel=0.016, tris=800, liscia=3):
@@ -81,11 +89,38 @@ def scolpisci(nome, pezzi, voxel=0.016, tris=800, liscia=3):
     return _SCULTURE[nome]
 
 
-def posa(mat, scultura, x, z, d, k=1.0, s=1, kz=None):
-    """mette una scultura nel piano di facciata: k = scala, s = -1 la specchia."""
+def leggera(nome, tris):
+    """copia di una scultura già fatta, ridotta a circa `tris` triangoli: per le figure piccole o ripetute tante volte."""
+    k = f"{nome}@{tris}"
+    if k not in _SCULTURE:
+        v, f = _SCULTURE[nome]
+        me = bpy.data.meshes.new(k)
+        me.from_pydata([(a, e, h) for a, h, e in v], [], f)
+        ob = bpy.data.objects.new(k, me)
+        bpy.context.scene.collection.objects.link(ob)
+        m = ob.modifiers.new("alleggerisci", "DECIMATE")
+        m.ratio = min(1.0, tris / sum(len(q) - 2 for q in f))
+        bpy.context.view_layer.update()
+        m2 = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        _SCULTURE[k] = ([(q.co.x, q.co.z, q.co.y) for q in m2.vertices], [list(q.vertices) for q in m2.polygons])
+        bpy.data.objects.remove(ob)
+        bpy.data.meshes.remove(me)
+        bpy.data.meshes.remove(m2)
+    return _SCULTURE[k]
+
+
+def posa(mat, scultura, x, z, d, k=1.0, s=1, kz=None, giro=0.0, inc=0.0):
+    """mette una scultura nel piano di facciata: k = scala, s = -1 la specchia; giro = rotazione nel piano (radianti, antioraria
+    per chi guarda); inc = quanto si piega in avanti verso terra (pi/2 = guarda in giù, per i soffitti)."""
     v, f = scultura
     kz = kz or k
-    kit.add(mat, [kit.P(x + s * k * a, z + kz * h, d + k * e) for a, h, e in v], f)
+    cg, sg, ci, si = math.cos(giro), math.sin(giro), math.cos(inc), math.sin(inc)
+    out = []
+    for a, h, e in v:
+        a, h, e = s * k * a, kz * h, k * e
+        h, e = h * ci - e * si, h * si + e * ci
+        out.append(kit.P(x + a * cg - h * sg, z + a * sg + h * cg, d + e))
+    kit.add(mat, out, f)
 
 
 def viso(x, z, d, r, barba=0.0, capelli=1):
@@ -323,6 +358,224 @@ def santi():
     return D
 
 
+def _penne(l, x, z, d, n, lung, a0, a1, r=0.05):
+    """ala a ventaglio: n penne lunghe `lung` fra gli angoli a0 e a1 (radianti dall'orizzontale), dal lato l (-1, 1)."""
+    q = []
+    for i in range(n):
+        a = a0 + (a1 - a0) * i / max(1, n - 1)
+        ln = lung * (0.72 + 0.28 * math.sin(math.pi * (i + 0.8) / (n + 0.6)))
+        q.append(("c", (l * x, z, d), (l * (x + ln * math.cos(a)), z + ln * math.sin(a), d - 0.03), r * 1.15, r * 0.75))
+    return q
+
+
+def _squame(x, z, d, rx, rz, rd, giri, per_giro, r):
+    """bozze a squama o ciuffo sulla metà davanti di un uovo: penne, pelo, criniere."""
+    q = []
+    for j in range(giri):
+        b = -0.95 + 1.9 * (j + 0.5) / giri
+        for i in range(per_giro):
+            a = math.pi * (i + 0.5 * (j % 2) + 0.25) / per_giro
+            cx, cz, cd = x + rx * math.cos(b) * math.cos(a), z + rz * math.sin(b), d + rd * math.cos(b) * math.sin(a)
+            q.append(("c", (cx, cz + r, cd), (cx * 1.02 - 0.02 * x, cz - r * 1.1, cd + r * 0.25), r * 0.55, r * 0.8))
+    return q
+
+
+def _seduta(grosso=1.0):
+    """corpo di bestia seduta di fronte: cosce, tronco, zampe davanti, piedi."""
+    g = grosso
+    q = [("u", (0, 0.20, -0.16), (0.20 * g, 0.20, 0.24)), ("c", (0, 0.26, -0.12), (0, 0.55, 0.08), 0.19 * g, 0.155 * g)]
+    for l in (-1, 1):
+        q += [("c", (l * 0.085 * g, 0.52, 0.13), (l * 0.085 * g, 0.24, 0.19), 0.070 * g, 0.052), ("c", (l * 0.085 * g, 0.24, 0.19), (l * 0.09 * g, 0.05, 0.19), 0.052, 0.048),
+              ("u", (l * 0.09 * g, 0.035, 0.25), (0.058, 0.036, 0.080)), ("u", (l * 0.175 * g, 0.19, 0.0), (0.085, 0.16, 0.16)), ("u", (l * 0.195 * g, 0.04, 0.13), (0.055, 0.038, 0.10))]
+        q += [("c", (l * 0.09 * g + 0.03 * n, 0.03, 0.27), (l * 0.09 * g + 0.032 * n, 0.018, 0.335), 0.018, 0.014) for n in (-1, 0, 1)]
+    return q
+
+
+def _zampe(z=0.26):
+    """zampe d'uccello con gli artigli."""
+    q = []
+    for l in (-1, 1):
+        q += [("c", (l * 0.09, z, 0.08), (l * 0.095, 0.05, 0.12), 0.062, 0.034)]
+        q += [("c", (l * 0.095, 0.045, 0.12), (l * 0.095 + 0.06 * n, 0.016, 0.22 - 0.02 * abs(n)), 0.026, 0.014) for n in (-1, 0, 1)]
+    return q
+
+
+def _uomo(testa, petto, bacino, gomiti, mani, ginocchia, piedi, barba=0.0, capelli=1, extra=()):
+    """telamone alto circa 1 in qualunque posa: punti (x, z, d); gomiti, mani, ginocchia, piedi = (sinistra, destra di chi guarda)."""
+    q = [("c", bacino, petto, 0.135, 0.145), ("u", bacino, (0.150, 0.115, 0.135)), ("u", (petto[0], petto[1] + 0.03, petto[2]), (0.175, 0.105, 0.115)),
+         ("c", petto, testa, 0.075, 0.062)]
+    q += viso(testa[0], testa[1], testa[2], 0.098, barba, capelli)
+    for l, g, m, gi, pi in zip((-1, 1), gomiti, mani, ginocchia, piedi):
+        spalla = (petto[0] + l * 0.150, petto[1] + 0.055, petto[2])
+        q += [("c", spalla, g, 0.062, 0.050), ("c", g, m, 0.048, 0.034), ("u", m, (0.044, 0.040, 0.044)),
+              ("c", (bacino[0] + l * 0.075, bacino[1], bacino[2] + 0.02), gi, 0.092, 0.066), ("c", gi, pi, 0.062, 0.040), ("u", (pi[0], pi[1], pi[2] + 0.045), (0.042, 0.030, 0.080))]
+    return q + list(extra)
+
+
+def bestiario():
+    """catalogo nato con Santa Croce a Lecce: telamoni e bestie della balconata, capitelli figurati, rilievi (nomi in cima al file)."""
+    D = _BESTIARIO
+    if D:
+        return D
+    V, FI = 0.0125, 1900
+    manto = [("c", (0.15, 0.62, -0.08), (0.24, 0.06, -0.10), 0.045, 0.055), ("c", (0.06, 0.62, -0.12), (0.13, 0.05, -0.14), 0.06, 0.07), ("c", (-0.10, 0.60, -0.12), (-0.13, 0.05, -0.14), 0.06, 0.07)]
+    panno = [("c", (-0.12, 0.27, 0.10), (0.14, 0.25, 0.12), 0.055, 0.055), ("c", (0.0, 0.26, 0.14), (0.02, 0.05, 0.17), 0.070, 0.085), ("c", (0.06, 0.24, 0.12), (0.10, 0.05, 0.15), 0.045, 0.060), ("c", (-0.06, 0.24, 0.12), (-0.05, 0.05, 0.15), 0.045, 0.060)]
+    D["telamone_su"] = scolpisci("telamone_su", _uomo((-0.01, 0.80, 0.13), (0, 0.56, 0.02), (0, 0.24, 0.0), ((-0.27, 0.70, 0.10), (0.27, 0.70, 0.10)), ((-0.23, 0.95, 0.08), (0.23, 0.95, 0.08)),
+                                                        ((-0.11, 0.38, 0.25), (0.14, 0.09, 0.22)), ((-0.12, 0.035, 0.20), (0.15, 0.05, -0.08)), 0.07, 1, panno + manto), V, FI, 1)
+    D["telamone_lato"] = scolpisci("telamone_lato", _uomo((-0.13, 0.79, 0.16), (-0.03, 0.56, 0.05), (0.08, 0.24, -0.02), ((-0.32, 0.72, 0.12), (0.22, 0.42, 0.10)), ((-0.23, 0.93, 0.08), (0.06, 0.28, 0.26)),
+                                                            ((-0.10, 0.34, 0.27), (0.24, 0.11, 0.20)), ((-0.13, 0.035, 0.18), (0.26, 0.05, -0.06)), 0.04, 1, panno + manto), V, FI, 1)
+    cappuccio = [("u", (0, 0.83, 0.07), (0.125, 0.125, 0.115)), ("c", (-0.10, 0.74, 0.08), (-0.13, 0.60, 0.05), 0.05, 0.06), ("c", (0.10, 0.74, 0.08), (0.13, 0.60, 0.05), 0.05, 0.06)]
+    D["telamone_ginocchio"] = scolpisci("telamone_ginocchio", _uomo((0, 0.78, 0.15), (0, 0.55, 0.04), (0, 0.22, 0.0), ((-0.27, 0.45, 0.07), (0.27, 0.47, 0.07)), ((-0.10, 0.25, 0.28), (0.13, 0.33, 0.30)),
+                                                                      ((-0.13, 0.13, 0.25), (0.14, 0.31, 0.27)), ((-0.15, 0.05, -0.05), (0.14, 0.035, 0.22)), 0.06, 0, cappuccio + manto + panno[1:]), V, FI, 1)
+    turbante = [("c", (0.10 * math.cos(a) , 0.90, 0.08 + 0.09 * math.sin(a)), (0.10 * math.cos(a + 0.9), 0.915, 0.08 + 0.09 * math.sin(a + 0.9)), 0.042, 0.042) for a in (0.9 * k for k in range(7))] + [("u", (0, 0.94, 0.08), (0.08, 0.05, 0.08))]
+    gonna = [("t", (0, 0.02, 0.02), (0, 0.36, 0.02), 0.215, 0.135)] + [("c", (0.215 * math.cos(a), 0.03, 0.02 + 0.20 * math.sin(a)), (0.13 * math.cos(a), 0.35, 0.02 + 0.13 * math.sin(a)), 0.036, 0.018) for a in (math.pi * (k + 0.5) / 7 for k in range(7))]
+    D["turco"] = scolpisci("turco", [p for p in _uomo((0, 0.80, 0.11), (0, 0.58, 0.02), (0, 0.32, 0.0), ((-0.28, 0.69, 0.10), (0.28, 0.69, 0.10)), ((-0.23, 0.95, 0.06), (0.23, 0.95, 0.06)),
+                                                          ((-0.07, 0.2, 0.05), (0.07, 0.2, 0.05)), ((-0.07, 0.1, 0.05), (0.07, 0.1, 0.05)), 0.05, 0)] + turbante + gonna + manto, V, FI, 1)
+    # bestie
+    muso = lambda x, z, d, r, lm: [("u", (x, z, d), (r, r * 0.95, r)), ("u", (x, z - r * 0.35, d + r * 0.8), (r * 0.55, r * 0.42, r * lm)), ("u", (x, z - r * 0.18, d + r * (0.8 + lm * 0.85)), (r * 0.22, r * 0.14, r * 0.14))] + \
+        [("u", (x + l * r * 0.45, z + r * 0.25, d + r * 0.80), (r * 0.26, r * 0.12, r * 0.18)) for l in (-1, 1)]
+    q = _seduta(1.0) + [("u", (0, 0.66, 0.08), (0.20, 0.23, 0.17))] + muso(0, 0.83, 0.17, 0.115, 0.75) + _squame(0, 0.62, 0.08, 0.20, 0.30, 0.18, 6, 7, 0.042)
+    q += [("u", (l * 0.105, 0.93, 0.12), (0.035, 0.045, 0.03)) for l in (-1, 1)]
+    D["leone"] = scolpisci("leone", q, V, FI, 1)
+    q = _seduta(0.85) + [("c", (0, 0.55, 0.08), (-0.03, 0.80, 0.14), 0.12, 0.088)] + muso(-0.03, 0.87, 0.20, 0.098, 0.8) + [("c", (-0.03 + l * 0.065, 0.93, 0.16), (-0.03 + l * 0.095, 1.00, 0.14), 0.034, 0.014) for l in (-1, 1)]
+    q += [("c", (0.17, 0.05, -0.05), (0.27, 0.06, 0.08), 0.03, 0.03), ("c", (0.27, 0.06, 0.08), (0.24, 0.20, 0.10), 0.03, 0.024)]
+    D["pantera"] = scolpisci("pantera", q, V, 1700, 1)
+    q = _seduta(1.12) + [("c", (0, 0.52, 0.08), (0.02, 0.80, 0.14), 0.165, 0.105)] + muso(0.02, 0.87, 0.19, 0.105, 0.95) + [("u", (0.02 + l * 0.085, 0.955, 0.14), (0.034, 0.036, 0.024)) for l in (-1, 1)]
+    q += _squame(0, 0.50, 0.03, 0.20, 0.34, 0.20, 6, 6, 0.050)
+    D["orso"] = scolpisci("orso", q, V, FI, 1)
+
+    def alato(testa):
+        ali = [p for l in (-1, 1) for p in [("c", (l * 0.13, 0.55, 0.0), (l * 0.24, 0.78, -0.08), 0.075, 0.060)] + _penne(l, 0.22, 0.76, -0.10, 6, 0.66, -1.75, -1.18, 0.040)]
+        return [("u", (0, 0.40, 0.03), (0.165, 0.235, 0.165)), ("c", (0, 0.30, -0.10), (0, 0.10, -0.22), 0.11, 0.07)] + _zampe() + ali + _squame(0, 0.42, 0.04, 0.165, 0.24, 0.165, 5, 6, 0.042) + testa
+    q = [("c", (0, 0.55, 0.06), (0, 0.84, 0.09), 0.115, 0.075), ("u", (0, 0.88, 0.12), (0.080, 0.078, 0.095)), ("c", (0, 0.88, 0.19), (0, 0.85, 0.28), 0.046, 0.030), ("c", (0, 0.85, 0.28), (0, 0.79, 0.29), 0.028, 0.012)]
+    q += [("u", (l * 0.05, 0.915, 0.18), (0.026, 0.016, 0.03)) for l in (-1, 1)] + [("c", (0, 0.95, 0.09 - 0.05 * n), (0, 0.99 - 0.05 * n, 0.05 - 0.06 * n), 0.028, 0.014) for n in range(3)]
+    D["grifone"] = scolpisci("grifone", alato(q), V, 1700, 1)
+    q = [("c", (0, 0.55, 0.06), (0.0, 0.80, 0.07), 0.125, 0.095), ("u", (0.02, 0.88, 0.11), (0.105, 0.095, 0.115)), ("c", (0.03, 0.89, 0.20), (0.07, 0.88, 0.36), 0.062, 0.040), ("c", (0.03, 0.80, 0.17), (0.07, 0.755, 0.31), 0.044, 0.028),
+         ("u", (0.075, 0.915, 0.36), (0.035, 0.024, 0.024)), ("c", (0.05, 0.82, 0.22), (0.075, 0.81, 0.33), 0.020, 0.012)]
+    q += [("u", (0.02 + l * 0.06, 0.935, 0.19), (0.032, 0.020, 0.034)) for l in (-1, 1)] + [("c", (0.02 + l * 0.085, 0.93, 0.08), (0.02 + l * 0.14, 1.00, 0.02), 0.030, 0.012) for l in (-1, 1)]
+    q += [("u", (0, 0.60 + 0.06 * n, 0.175 - 0.015 * n), (0.085 - 0.008 * n, 0.020, 0.035)) for n in range(4)]
+    D["drago"] = scolpisci("drago", alato(q), V, 1700, 1)
+    q = [("c", (0, 0.52, 0.05), (0.02, 0.84, 0.05), 0.135, 0.095), ("c", (0.02, 0.89, 0.10), (-0.05, 0.71, 0.31), 0.085, 0.050), ("u", (-0.055, 0.695, 0.325), (0.050, 0.042, 0.042)), ("c", (0.0, 0.80, 0.09), (-0.03, 0.72, 0.22), 0.060, 0.042)]
+    q += [("c", (0.02 + l * 0.05, 0.95, 0.08), (0.02 + l * 0.065, 1.04, 0.07), 0.026, 0.011) for l in (-1, 1)] + [("c", (0.06 + 0.012 * n, 0.94 - 0.09 * n, 0.03), (0.13 + 0.01 * n, 0.86 - 0.09 * n, 0.04), 0.034, 0.018) for n in range(5)]
+    D["ippogrifo"] = scolpisci("ippogrifo", alato(q), V, 1700, 1)
+    # drago che sporge dal fianco dell'ordine alto: origine sullo spigolo, guarda verso destra (alto 1.5, sporge 0.85)
+    q = [("c", (0.0, 0.0, 0.0), (0.16, 0.45, 0.02), 0.13, 0.19), ("c", (0.16, 0.45, 0.02), (0.30, 0.85, 0.04), 0.19, 0.15), ("u", (0.38, 0.98, 0.05), (0.18, 0.15, 0.15)), ("c", (0.48, 1.02, 0.05), (0.74, 0.98, 0.05), 0.105, 0.075),
+         ("c", (0.44, 0.88, 0.05), (0.68, 0.78, 0.05), 0.075, 0.050), ("c", (0.28, 1.10, 0.05), (0.16, 1.24, 0.03), 0.07, 0.035), ("u", (0.48, 1.09, 0.13), (0.05, 0.035, 0.04))]
+    q += [("c", (0.20, 0.70, 0.08), (0.20 - 0.10 * n - 0.02, 0.02 + 0.10 * n, 0.12), 0.07, 0.045) for n in range(5)]
+    D["drago_fianco"] = scolpisci("drago_fianco", q, 0.022, 1300, 1)
+    # capitelli figurati (misure vere: fusto di raggio 0.32, alti 1.05, larghi 1.45): campana, foglie, figure; l'abaco è a parte
+    corona = lambda zz: [p for z, rr, n, f, a in zz for e in range(n) for t in [2 * math.pi * e / n + f] for p in
+                         (("c", (rr * math.cos(t), z - 0.14 * a, rr * math.sin(t)), ((rr + 0.04) * math.cos(t), z + 0.10 * a, (rr + 0.04) * math.sin(t)), 0.085 * a, 0.075 * a),
+                          ("u", ((rr + 0.12 * a) * math.cos(t), z + 0.13 * a, (rr + 0.12 * a) * math.sin(t)), (0.075 * a, 0.055 * a, 0.075 * a)))]
+    volute = lambda x, z, d, r: [("t", (l * x, z, d - 0.12), (l * x, z, d + 0.02), r, r * 0.95) for l in (-1, 1)] + [("t", (l * x, z, d), (l * x, z, d + 0.07), r * 0.5, r * 0.4) for l in (-1, 1)]
+    campana = [("t", (0, 0.0, 0), (0, 0.55, 0), 0.32, 0.36), ("t", (0, 0.50, 0), (0, 0.98, 0), 0.36, 0.46)]
+    busto = [("u", (0, 0.50, 0.40), (0.13, 0.17, 0.12)), ("u", (0, 0.64, 0.42), (0.165, 0.10, 0.10))] + viso(0, 0.83, 0.47, 0.105)
+    for l in (-1, 1):
+        busto += [("c", (l * 0.14, 0.66, 0.42), (l * 0.32, 0.58, 0.46), 0.055, 0.045), ("c", (l * 0.32, 0.58, 0.46), (l * 0.44, 0.74, 0.44), 0.045, 0.040),
+                  ("u", (l * 0.50, 0.55, 0.34), (0.13, 0.16, 0.13)), ("u", (l * 0.50, 0.76, 0.36), (0.085, 0.095, 0.085)), ("u", (l * 0.42, 0.40, 0.20), (0.12, 0.14, 0.14))]
+    D["capitello_figure"] = scolpisci("capitello_figure", campana + corona(((0.18, 0.345, 9, 0.17, 1.0),)) + busto + volute(0.53, 0.72, 0.43, 0.13), 0.020, 2000, 1)
+    aquila = [("u", (0, 0.66, 0.44), (0.13, 0.20, 0.12)), ("c", (0, 0.80, 0.46), (0.02, 1.02, 0.50), 0.075, 0.055), ("u", (0.0, 1.06, 0.53), (0.065, 0.055, 0.075)), ("c", (-0.03, 1.05, 0.57), (-0.09, 0.99, 0.60), 0.030, 0.012)]
+    aquila += [p for l in (-1, 1) for p in _penne(l, 0.10, 0.66, 0.42, 6, 0.62, 0.12, 0.78, 0.042)]
+    rng = np.random.default_rng(1646)
+    uva = [("u", (l * (0.50 + 0.10 * rng.uniform(-1, 1)), 0.66 - 0.05 * k + 0.02 * rng.uniform(-1, 1), 0.38 + 0.07 * rng.uniform(-1, 1)), (0.062, 0.062, 0.062)) for l in (-1, 1) for k in range(8)]
+    uva += [("u", (0.11 * rng.uniform(-1, 1), 0.52 - 0.032 * k, 0.44 + 0.03 * rng.uniform(-1, 1)), (0.055, 0.055, 0.055)) for k in range(9)]
+    D["capitello_aquila"] = scolpisci("capitello_aquila", campana + corona(((0.18, 0.345, 9, 0.17, 1.0),)) + aquila + uva, 0.020, 2200, 1)
+    D["capitello_foglie"] = scolpisci("capitello_foglie", campana + [("t", (0, 0.95, 0), (0, 1.12, 0), 0.44, 0.44)] + corona(((0.16, 0.345, 10, 0.0, 0.9), (0.42, 0.40, 8, 0.39, 1.25), (0.80, 0.50, 6, 0.52, 1.5))), 0.022, 1900, 1)
+    # anello a foglie a un terzo della colonna (raggio del fusto 0.29, alto 0.72, origine in basso)
+    q = [("t", (0, 0.22, 0), (0, 0.40, 0), 0.34, 0.38)]
+    for e in range(12):
+        t = 2 * math.pi * e / 12
+        a = 0.62 + 0.13 * (e % 2)
+        q += [("c", (0.35 * math.cos(t), 0.34, 0.35 * math.sin(t)), (0.42 * math.cos(t + 0.08), a, 0.42 * math.sin(t + 0.08)), 0.080, 0.032), ("u", (0.41 * math.cos(t + 0.26), 0.20 + 0.07 * (e % 2), 0.41 * math.sin(t + 0.26)), (0.095, 0.095, 0.095))]
+    D["anello_foglie"] = scolpisci("anello_foglie", q, 0.021, 900, 1)
+    # rilievi del rosone e dei fregi: origine al centro, dorso a d = 0
+    q = viso(0, 0.0, 0.08, 0.10, 0.0, 1) + [("c", (l * 0.06, -0.02, 0.03), (l * (0.06 + 0.21 * math.cos(a)), 0.21 * math.sin(a), 0.03), 0.035, 0.032) for l in (-1, 1) for a in (0.75, 0.3, -0.2)]
+    D["testina_piccola"] = scolpisci("testina_piccola", q, 0.015, 170, 1)
+    q = [("u", (0.115 * math.cos(t), 0.115 * math.sin(t), 0.05), (0.095, 0.070, 0.040), -t) for t in (2 * math.pi * k / 6 for k in range(6))] + [("u", (0, 0, 0.09), (0.048, 0.048, 0.05))]
+    D["fiore"] = scolpisci("fiore", q, 0.014, 84, 1)
+    q = [("u", (0.0, l * 0.085, 0.05), (0.145, 0.052, 0.045), l * 0.42) for l in (-1, 1)] + [("u", (0.02, 0.0, 0.085), (0.13, 0.050, 0.055)), ("u", (-0.13, 0.05, 0.09), (0.05, 0.05, 0.05))]
+    D["alloro"] = scolpisci("alloro", q, 0.018, 52, 1)
+    spirale = lambda cx, cz, r, s, n, r0, f=0.0: [("c", (cx + r * (1 - 0.8 * i / n) * math.cos(f + s * 4.6 * i / n), cz + r * (1 - 0.8 * i / n) * math.sin(f + s * 4.6 * i / n), 0.05),
+                                                   (cx + r * (1 - 0.8 * (i + 1) / n) * math.cos(f + s * 4.6 * (i + 1) / n), cz + r * (1 - 0.8 * (i + 1) / n) * math.sin(f + s * 4.6 * (i + 1) / n), 0.05), r0, r0 * 0.9) for i in range(n)]
+    foglia = lambda x, z, a, ln, r: [("c", (x, z, 0.045), (x + ln * math.cos(a), z + ln * math.sin(a), 0.06), r * 0.7, r), ("u", (x + ln * math.cos(a), z + ln * math.sin(a), 0.08), (r * 1.1, r * 1.1, r * 0.9))]
+    q = spirale(0, 0, 0.27, 1, 9, 0.034, -2.6) + [("u", (0.02, 0.0, 0.08), (0.075, 0.075, 0.06))]
+    for k in range(7):
+        t, rr = -2.6 + 0.62 * k, 0.27 * (1 - 0.8 * 0.62 * k / 4.6)
+        q += foglia(rr * math.cos(t), rr * math.sin(t), t + 0.6, 0.11, 0.046)
+    D["girale"] = scolpisci("girale", q, 0.016, 240, 1)
+    q = [("c", (-0.20, 0.30, 0.09), (0.15, 0.34, 0.10), 0.095, 0.115), ("u", (0.24, 0.45, 0.13), (0.125, 0.14, 0.09)), ("u", (0.30, 0.46, 0.20), (0.075, 0.08, 0.07)), ("u", (0.37, 0.43, 0.21), (0.05, 0.04, 0.05)),
+         ("c", (-0.26, 0.34, 0.07), (-0.38, 0.46, 0.05), 0.028, 0.022), ("c", (-0.38, 0.46, 0.05), (-0.33, 0.58, 0.05), 0.022, 0.034)]
+    q += [("c", (x, 0.27, 0.09 + e), (x + 0.03, 0.03, 0.08 + e), 0.058, 0.036) for x, e in ((-0.23, 0.0), (-0.12, 0.03), (0.10, 0.03), (0.20, 0.0))]
+    D["leone_passante"] = scolpisci("leone_passante", q, 0.015, 620, 1)
+    q = [("t", (0, 0.0, 0.08), (0, 0.05, 0.08), 0.16, 0.13), ("t", (0, 0.05, 0.08), (0, 0.14, 0.08), 0.055, 0.055), ("t", (0, 0.13, 0.08), (0, 0.30, 0.08), 0.09, 0.22), ("t", (0, 0.30, 0.08), (0, 0.36, 0.08), 0.24, 0.24), ("t", (0, 0.36, 0.08), (0, 0.46, 0.08), 0.10, 0.08), ("t", (0, 0.46, 0.08), (0, 0.55, 0.08), 0.15, 0.17)]
+    q += [("c", (l * 0.10, 0.44, 0.08), (l * 0.25, 0.50, 0.08), 0.022, 0.022) for l in (-1, 1)] + [("c", (l * 0.25, 0.50, 0.08), (l * 0.22, 0.34, 0.08), 0.022, 0.022) for l in (-1, 1)]
+    D["vaso_fregio"] = scolpisci("vaso_fregio", q, 0.015, 420, 1)
+    # sirena distesa: guarda a destra, braccio teso al vaso, coda arricciata a sinistra (larga 1.1, alta 0.6)
+    q = [("c", (0.0, 0.14, 0.10), (0.05, 0.36, 0.10), 0.10, 0.095), ("c", (0.05, 0.36, 0.10), (0.07, 0.44, 0.11), 0.05, 0.05), ("c", (0.10, 0.38, 0.12), (0.26, 0.44, 0.12), 0.040, 0.034), ("c", (0.26, 0.44, 0.12), (0.40, 0.52, 0.10), 0.034, 0.028),
+         ("c", (0.0, 0.36, 0.11), (-0.12, 0.24, 0.13), 0.040, 0.032), ("c", (-0.02, 0.12, 0.10), (-0.22, 0.09, 0.10), 0.11, 0.085), ("c", (-0.22, 0.09, 0.10), (-0.42, 0.12, 0.08), 0.085, 0.060),
+         ("c", (-0.42, 0.12, 0.08), (-0.54, 0.28, 0.07), 0.060, 0.044), ("c", (-0.54, 0.28, 0.07), (-0.44, 0.42, 0.07), 0.044, 0.035), ("c", (-0.44, 0.42, 0.07), (-0.34, 0.34, 0.08), 0.035, 0.05)] + viso(0.085, 0.52, 0.12, 0.075)
+    D["sirena"] = scolpisci("sirena", q, 0.0135, 820, 1)
+    # angelo che regge il cartiglio: si vedono testa, ali e gambe (alto 0.72; il cartiglio passa a 0.18-0.42)
+    q = viso(0, 0.60, 0.10, 0.075) + [("u", (0, 0.44, 0.06), (0.10, 0.09, 0.07)), ("c", (0, 0.42, 0.05), (0, 0.22, 0.05), 0.09, 0.09)]
+    for l in (-1, 1):
+        q += _penne(l, 0.05, 0.47, 0.03, 4, 0.34, -0.12, 0.55, 0.030) + [("c", (l * 0.05, 0.20, 0.08), (l * 0.07 - 0.03, 0.02, 0.08), 0.052, 0.034), ("u", (l * 0.07 - 0.03 + l * 0.03, 0.012, 0.10), (0.052, 0.022, 0.035))]
+    D["angelo_cartiglio"] = scolpisci("angelo_cartiglio", q, 0.0135, 440, 1)
+    # rosone di foglie dei soffitti (largo 1.2, origine al centro)
+    q = [("u", (0, 0, 0.05), (0.13, 0.13, 0.07))] + [("u", (0.25 * math.cos(t), 0.25 * math.sin(t), 0.03), (0.24, 0.125, 0.035), -t) for t in (2 * math.pi * k / 8 for k in range(8))] + [("t", (0, 0, 0.0), (0, 0, 0.03), 0.40, 0.40)]
+    q += [("c", (0.42 * math.cos(t), 0.42 * math.sin(t), 0.03), (0.55 * math.cos(t), 0.55 * math.sin(t), 0.055), 0.115, 0.070) for t in (2 * math.pi * k / 12 for k in range(12))]
+    D["foglia_soffitto"] = scolpisci("foglia_soffitto", q, 0.024, 320, 2)
+    # pennacchi del rosone: acanto con fiore (in basso) e testa di drago tra le foglie (in alto). Largo 1.7, alto 2.1; angolo esterno in (0, 0)
+    def ramo(punti, r0, r1, ln, rf):
+        """ramo d'acanto: uno stelo lungo la linea morbida e foglie larghe alternate ai lati, più piccole verso la punta."""
+        c, out = curva(punti, 4), []
+        for i in range(len(c) - 1):
+            t0 = i / (len(c) - 1)
+            r = r0 + (r1 - r0) * t0
+            out.append(("c", (*c[i], 0.05), (*c[i + 1], 0.05), r, r))
+            if i % 2 == 0:
+                a = math.atan2(c[i + 1][1] - c[i][1], c[i + 1][0] - c[i][0])
+                for l in (-1, 1):
+                    out += foglia(c[i][0], c[i][1], a + l * 0.95, ln * (1 - 0.45 * t0), rf * (1 - 0.35 * t0))
+        return out + foglia(*c[-1], a, ln * 0.6, rf * 0.8)
+    q = ramo([(0.50, 0.55), (0.22, 0.95), (0.30, 1.40), (0.14, 1.85), (0.34, 2.05)], 0.075, 0.04, 0.23, 0.095)
+    q += ramo([(0.50, 0.50), (0.85, 0.20), (1.20, 0.26), (1.60, 0.10)], 0.075, 0.04, 0.20, 0.090) + ramo([(0.45, 0.50), (0.20, 0.25), (0.10, 0.10)], 0.07, 0.05, 0.16, 0.08)
+    q += [("u", (0.50 + 0.18 * math.cos(t), 0.52 + 0.18 * math.sin(t), 0.12), (0.16, 0.11, 0.05), -t) for t in (2 * math.pi * k / 6 for k in range(6))] + [("u", (0.50, 0.52, 0.18), (0.085, 0.085, 0.07))]
+    D["acanto_angolo"] = scolpisci("acanto_angolo", q, 0.024, 1700, 1)
+    q = [("c", (0.42, 0.58, 0.08), (0.72, 0.50, 0.14), 0.22, 0.16), ("c", (0.72, 0.53, 0.16), (1.02, 0.55, 0.20), 0.125, 0.075), ("c", (0.68, 0.36, 0.14), (0.95, 0.30, 0.18), 0.085, 0.05), ("u", (0.74, 0.62, 0.27), (0.06, 0.04, 0.04)),
+         ("u", (1.03, 0.60, 0.22), (0.05, 0.045, 0.045)), ("c", (0.60, 0.68, 0.12), (0.48, 0.90, 0.10), 0.075, 0.03)]
+    q += ramo([(0.40, 0.60), (0.20, 0.90), (0.32, 1.25), (0.16, 1.60), (0.26, 1.80)], 0.08, 0.04, 0.22, 0.095) + ramo([(0.45, 0.45), (0.70, 0.12), (1.10, 0.14), (1.50, 0.12)], 0.075, 0.04, 0.17, 0.08)
+    q += [("c", (0.35, 0.60, 0.07), (0.16 + 0.10 * n, 0.42 - 0.12 * n, 0.10), 0.09, 0.06) for n in range(3)]
+    D["drago_angolo"] = scolpisci("drago_angolo", q, 0.024, 1700, 1)
+    # testa coronata con le grandi ali del fastigio (larga 2.6, origine al centro del viso) e conchiglia sotto
+    q = viso(0, 0, 0.16, 0.30) + [("c", (0, -0.25, 0.10), (0, -0.55, 0.08), 0.17, 0.20)] + [("u", (0.20 * math.cos(t), 0.27 + 0.05 * math.sin(3 * t), 0.18 + 0.12 * math.sin(t)), (0.075, 0.085, 0.07)) for t in (math.pi * k / 5 for k in range(6))]
+    for l in (-1, 1):
+        q += [("c", (l * 0.26, 0.10, 0.12), (l * 0.29, -0.40, 0.12), 0.08, 0.06), ("c", (l * 0.30, -0.45, 0.08), (l * 0.55, 0.12, 0.10), 0.16, 0.15), ("c", (l * 0.55, 0.12, 0.10), (l * 0.95, 0.10, 0.08), 0.14, 0.10)]
+        q += [("c", (l * (0.45 + 0.13 * n), 0.06 - 0.01 * n, 0.14), (l * (0.52 + 0.17 * n), -0.62 + 0.05 * n, 0.12), 0.085, 0.065) for n in range(6)] + [("c", (l * (0.42 + 0.14 * n), 0.08, 0.20), (l * (0.46 + 0.17 * n), -0.28 + 0.03 * n, 0.18), 0.07, 0.055) for n in range(5)]
+    D["testa_fastigio"] = scolpisci("testa_fastigio", q, 0.026, 3200, 1)
+    q = [("c", (0.02 * n, 0.32, 0.06), (0.125 * n, -0.24 + 0.022 * n * n, 0.17), 0.030, 0.056) for n in range(-3, 4)] + [("t", (l * 0.17, -0.25, 0.02), (l * 0.17, -0.25, 0.22), 0.11, 0.10) for l in (-1, 1)] + [("u", (0, 0.10, 0.0), (0.24, 0.26, 0.07))]
+    D["conchiglia"] = scolpisci("conchiglia", q, 0.018, 300, 1)
+    # croce fiorita del fastigio: quattro bracci dritti e otto steli con le rose (larga e alta 2.3, origine al centro)
+    q = [("b", (0, 0, 0.05), (0.13, 0.95, 0.05)), ("b", (0, 0, 0.05), (0.95, 0.13, 0.05)), ("u", (0, 0, 0.12), (0.17, 0.17, 0.10))]
+    q += [("b", (l * 0.95, 0, 0.05), (0.06, 0.17, 0.07)) for l in (-1, 1)] + [("b", (0, l * 0.95, 0.05), (0.17, 0.06, 0.07)) for l in (-1, 1)]
+    q += [("u", (0.17 * math.cos(t), 0.17 * math.sin(t), 0.16), (0.045, 0.045, 0.045)) for t in (math.pi * k / 4 for k in range(8))]
+    for k in range(4):
+        t = math.pi / 4 + math.pi * k / 2
+        q += [("c", (0.10 * math.cos(t), 0.10 * math.sin(t), 0.06), (0.80 * math.cos(t), 0.80 * math.sin(t), 0.08), 0.050, 0.045)]
+        for rr, dt in ((0.98, 0.0), (0.72, 0.30), (0.72, -0.30)):
+            cx, cz = rr * math.cos(t + dt), rr * math.sin(t + dt)
+            q += [("u", (cx, cz, 0.12), (0.075, 0.075, 0.08))] + [("u", (cx + 0.075 * math.cos(b), cz + 0.075 * math.sin(b), 0.09), (0.060, 0.045, 0.045), -b) for b in (2 * math.pi * j / 5 for j in range(5))]
+            q += [("c", (0.5 * math.cos(t), 0.5 * math.sin(t), 0.07), (cx, cz, 0.08), 0.035, 0.03)]
+    D["croce_fiorita"] = scolpisci("croce_fiorita", q, 0.019, 2300, 1)
+    # le due statue ai lati: la Fede e la Fortezza coronata
+    B = viso(0.02, 1.535, 0.045, 0.122)
+    chioma = [("u", (0.02 + l * 0.10, 1.52, -0.02), (0.05, 0.12, 0.07)) for l in (-1, 1)]
+    corona_ = [("c", (0.02 + 0.115 * math.cos(t), 1.63, 0.02 + 0.10 * math.sin(t)), (0.02 + 0.135 * math.cos(t), 1.76 + 0.03 * (k % 2), 0.02 + 0.12 * math.sin(t)), 0.034, 0.022) for k, t in enumerate(2 * math.pi * j / 9 for j in range(9))]
+    svolazzo = [("c", (0.18, 0.75, 0.05), (0.36, 0.38, 0.04), 0.10, 0.075), ("c", (0.36, 0.38, 0.04), (0.44, 0.22, 0.02), 0.075, 0.04)]
+    D["fede"] = scolpisci("fede", _ritto(((-0.30, 1.02, 0.08), (0.32, 1.00, 0.05)), ((-0.12, 0.98, 0.22), (0.36, 0.78, 0.12)), B, chioma + svolazzo + [("u", (-0.17, 0.98, 0.20), (0.09, 0.12, 0.07))]), 0.0125, 2600, 2)
+    D["fortezza"] = scolpisci("fortezza", _ritto(((-0.31, 0.98, 0.05), (0.31, 0.97, 0.06)), ((-0.36, 0.74, 0.10), (0.16, 0.84, 0.21)), B, chioma + corona_ + [("t", (0.30, 0.05, 0.02), (0.30, 0.42, 0.02), 0.10, 0.09), ("c", (0.30, 0.42, 0.02), (0.36, 0.55, 0.06), 0.08, 0.05)], manto=-1), 0.0125, 2600, 2)
+    return D
+
+
 def arco(mat, x, z, a, b, t, d0, d1, n=16, t1=math.pi):
     """come kit.arch_band ma in un pezzo solo, senza le facce tra un concio e l'altro."""
     v, giro = [], abs(t1 - 2 * math.pi) < 1e-6
@@ -339,6 +592,42 @@ def arco(mat, x, z, a, b, t, d0, d1, n=16, t1=math.pi):
     kit.add(mat, v, f)
 
 
+def tornito(mat, x, z, profilo, seg=40):
+    """anello tornito attorno a un asse che guarda chi osserva: profilo chiuso [(raggio, d)]. Rosoni e oculi strombati."""
+    n, v = len(profilo), []
+    for i in range(seg):
+        c, s = math.cos(2 * math.pi * i / seg), math.sin(2 * math.pi * i / seg)
+        v += [kit.P(x + r * c, z + r * s, d) for r, d in profilo]
+    kit.add(mat, v, [[i * n + k, ((i + 1) % seg) * n + k, ((i + 1) % seg) * n + (k + 1) % n, i * n + (k + 1) % n] for i in range(seg) for k in range(n)])
+
+
+def lastra(mat, pianta, z0, z1):
+    """poligono in pianta (x, d) del piano di facciata, alto da z0 a z1: abachi, nicchie curve, basi sagomate."""
+    n = len(pianta)
+    v = [kit.P(x, z, d) for z in (z0, z1) for x, d in pianta]
+    kit.add(mat, v, [list(range(n))[::-1], list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)])
+
+
+def abaco(mat, x, d, z0, z1, lato, scavo=0.2):
+    """abaco corinzio: quadrato di mezzo lato `lato` coi fianchi incavati e gli angoli smussati."""
+    p, m = [], lato * (1 - scavo)
+    for k in range(4):
+        c, s = math.cos(k * math.pi / 2), math.sin(k * math.pi / 2)
+        for a, b in ((-0.86 * lato, lato), (-0.45 * lato, lato - 0.8 * (lato - m)), (0.0, m), (0.45 * lato, lato - 0.8 * (lato - m)), (0.86 * lato, lato)):
+            p.append((x + a * c + b * s, d - a * s + b * c))
+    lastra(mat, p, z0, z1)
+
+
+def muro_tondo(mat, xc, zc, r, x0, x1, z0, z1, d0, d1, n=16):
+    """muro rettangolare con un foro tondo (rosoni, oculi)."""
+    arco_muro(mat, xc, zc, r, x0, x1, z1, d0, d1, n)
+    kit.box(mat, x0, xc - r, z0, zc, d0, d1)
+    kit.box(mat, xc + r, x1, z0, zc, d0, d1)
+    pts = kit.arc_pts(xc, zc, r, r, math.pi, 2 * math.pi, n)
+    for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+        kit.prism(mat, [(xa, z0), (xb, z0), (xb, zb), (xa, za)], d0, d1)
+
+
 def nastro(mat, punti, largo, d0, d1):
     """striscia che segue una linea spezzata (x, z), larga `largo` (numero o elenco): volute, riccioli, bordi curvi."""
     n = len(punti)
@@ -351,6 +640,46 @@ def nastro(mat, punti, largo, d0, d1):
         v += [kit.P(x + nx, z + nz, d0), kit.P(x + nx, z + nz, d1), kit.P(x - nx, z - nz, d1), kit.P(x - nx, z - nz, d0)]
     f = [[4 * i + k, 4 * i + 4 + k, 4 * i + 4 + (k + 1) % 4, 4 * i + (k + 1) % 4] for i in range(n - 1) for k in range(4)]
     kit.add(mat, v, f + [[0, 1, 2, 3], [4 * n - 1, 4 * n - 2, 4 * n - 3, 4 * n - 4]])
+
+
+def cordone(mat, punti, r, passo, seg=6, cavo=0.42, capi=2):
+    """colonnina o cornice tortile che segue i punti (x, z, d): `capi` fili attorcigliati, un giro di filo ogni `passo` metri.
+    passo = 0: tondino liscio. Colonnine a cordone, archi e ghimberghe gotiche."""
+    P = [np.array(p, float) for p in punti]
+    lung = [0.0]
+    for a, b in zip(P, P[1:]):
+        lung.append(lung[-1] + float(np.linalg.norm(b - a)))
+    if passo:
+        n = max(2, round(lung[-1] / passo * 3))
+        ss = [lung[-1] * i / n for i in range(n + 1)]
+        P = [np.array([np.interp(s, lung, [p[j] for p in P]) for j in range(3)]) for s in ss]
+        lung = ss
+    v, n, ref = [], len(P), np.array((0.0, 0.0, 1.0))
+    for i, p in enumerate(P):
+        t = P[min(n - 1, i + 1)] - P[max(0, i - 1)]
+        t /= np.linalg.norm(t)
+        u = np.cross(t, ref if abs(t[2]) < 0.95 else np.array((1.0, 0.0, 0.0)))
+        u /= np.linalg.norm(u)
+        w = np.cross(u, t)
+        for k in range(seg):
+            a = 2 * math.pi * k / seg
+            rr = r * (1 - cavo * (0.5 - 0.5 * math.cos(capi * a - 2 * math.pi * lung[i] / passo))) if passo else r
+            v.append(kit.P(*(p + rr * (math.cos(a) * u + math.sin(a) * w))))
+    f = [list(range(seg))[::-1], list(range((n - 1) * seg, n * seg))]
+    f += [[j * seg + k, j * seg + (k + 1) % seg, (j + 1) * seg + (k + 1) % seg, (j + 1) * seg + k] for j in range(n - 1) for k in range(seg)]
+    kit.add(mat, v, f)
+
+
+def punte(mat, x0, x1, z, d, n, lato, alto, dritto=False):
+    """fila di n punte di diamante sul muro (4 triangoli l'una); dritto = in verticale: x0, x1 sono quote e z è la posizione lungo il muro."""
+    v, f = [], []
+    for i in range(n):
+        c = x0 + (x1 - x0) * i / max(1, n - 1)
+        x, h = (z, c) if dritto else (c, z)
+        o = len(v)
+        v += [kit.P(x + a, h + b, d - 0.004) for a, b in ((-lato, -lato), (lato, -lato), (lato, lato), (-lato, lato))] + [kit.P(x, h, d + alto)]
+        f += [[o + k, o + (k + 1) % 4, o + 4] for k in range(4)] + [[o + 3, o + 2, o + 1, o]]
+    kit.add(mat, v, f)
 
 
 def chiocciola(mat, x, z, r, d0, d1, s=1, giri=1.6, spesso=0.24):
@@ -489,7 +818,7 @@ def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
         for i in range(len(v)):
             a, b = v[i], v[(i + 1) % len(v)]
             k = min(14, max(1, int((a - b).length / passo)))
-            m = min(8, max(1, int((c - a).length / passo)))
+            m = min(8, max(3 if len(v) > 4 else 1, int((c - a).length / passo)))     # dischi: anche punti a metà raggio (centro e orlo possono essere coperti)
             for q in range(k + 1):
                 e = a.lerp(b, q / k)
                 punti += [c.lerp(e, 0.97 * (w + 1) / m) for w in range(m)]
@@ -578,7 +907,7 @@ def pietre_texture(prefisso, seme, spec):
             bpy.data.images.remove(bpy.data.images[nome])
         img = bpy.data.images.new(nome, w, h)
         img.pixels[:] = np.concatenate([np.clip(t, 0, 1), np.ones((h, w, 1))], axis=2).astype(np.float32).ravel()
-        img.filepath_raw = os.path.join(kit.HERE, "textures", prefisso + nome[4:] + ".png")
+        img.filepath_raw = os.path.join(kit.HERE, "textures", prefisso + nome.split("_", 1)[1] + ".png")
         img.file_format = "PNG"
         img.save()
         immagini[nome] = img
