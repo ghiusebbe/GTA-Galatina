@@ -14,6 +14,8 @@ namespace Salento.World
     public static class Riva
     {
         public const string Scoglio = "scoglio", Spiaggia = "spiaggia", Banchina = "banchina", Massi = "massi";
+        /// <summary>Qui la terra finisce sul fianco di un ponte, che costruisce <see cref="Mura"/>: niente riva.</summary>
+        public const string Ponte = "ponte";
         const float Acqua = -0.6f;
 
         /// <summary>Un tratto di costa dello stesso tipo (x, z della mappa).</summary>
@@ -151,7 +153,7 @@ namespace Salento.World
                 string k = tipo[i];
                 int j = i;
                 while (j + 1 < p.Count - 1 && tipo[j + 1] == k) j++;
-                if (k == Spiaggia) { i = j + 1; continue; }
+                if (k == Spiaggia || k == Ponte) { i = j + 1; continue; }
                 // da i a j lo stesso tipo: le stazioni, coi vertici veri della linea sempre dentro
                 var st = new List<Stazione>();
                 float lato = k == Scoglio ? (passo > 1f ? PassoScala : PassoPaese) : (k == Banchina ? 7f : 2.4f) * passo;

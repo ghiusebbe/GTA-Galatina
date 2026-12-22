@@ -77,6 +77,9 @@ campo attorno alla camera. La pietra a secco di pajare, casolari in rovina e spe
 texture `Textures/props/uli_*.png` e la riga di `uliveto_nonna` in `world.json` (alberi, erba, muretti, zona libera, `cambi`): si cambia lo script,
 non la riga. I punti delle missioni sono in metri dal luogo: l'aia attorno a (0-14, 0-10) deve restare libera, e (22, 16) è dentro il casolare.
 
+**Mercato del pesce di Gallipoli**: `python3 Tools/modelli/gallipoli_mercato.py` (senza Blender) rifà tettoie, botteghe, banchi e
+insegne, il lampione a tre lanterne e la pietra del ponte del Seicento; il ponte lo costruisce `World/Mura.cs`.
+
 **Quercia Vallonea di Tricase**: `python3 Tools/modelli/tricase_quercia.py` (senza Blender) rifà albero, prato, slargo e tabella, le texture
 `Textures/props/quercia_*.png` e la riga di `tricase_quercia` in `world.json`. Muretti e slargo seguono la strada `st_marina_serra`: se cambia, va
 rilanciato. L'albero segue la pendenza, quindi il terreno sotto non è spianato. Le missioni usano lo slargo, attorno a (28, -20): deve restare libero.

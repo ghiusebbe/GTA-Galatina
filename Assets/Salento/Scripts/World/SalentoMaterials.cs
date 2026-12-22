@@ -366,6 +366,11 @@ namespace Salento.World
         /// <summary>Il basamento del castello di Otranto: la stessa pietra della scarpa del modello.</summary>
         public Material MuraCastello => Textured("mura_castello", "otr_scarpa", C(128, 122, 100), 0.05f);
         public Material MuraCordone => LoadTex("pietra_leccese") != null ? Get("mura_cordone", C(224, 214, 200), 0.06f, LoadTex("pietra_leccese")) : Get("mura_cordone", C(196, 176, 138), 0.06f);
+        public Material MuraPonte => Textured("mura_ponte", "ponte_pietra", C(196, 166, 108), 0.05f);     // ponte del Seicento a Gallipoli
+        public Material MuraPilastrini => Get("mura_pilastrini", C(244, 240, 230), 0.06f, LoadTex("intonaco_calce"));
+        public Material MuraCimasa => Get("mura_cimasa", C(222, 206, 172), 0.05f, LoadTex("intonaco_calce"));
+        public Material MuraRinghiera => Get("mura_ringhiera", C(50, 52, 56), 0.35f);
+        public Material MuraBuio => Get("mura_buio", C(17, 16, 14), 0f);          // in fondo alle arcate
         public Material MuraPiano => Textured("mura_piano", "basolato", C(190, 174, 146), 0.08f);
         public Material Pontile => Textured("pontile", "pontile", C(150, 124, 94), 0.06f);
         public Material Galleggiante => Get("galleggiante", C(92, 96, 98), 0.05f);
