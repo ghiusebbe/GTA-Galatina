@@ -50,7 +50,6 @@ RES = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento")
 OUT = os.path.join(RES, "Minimappa")
 TILES = 3
 TILE_PX = 2048
-PRIMA_NUOVA = "litoranea_adriatica"      # in world.json, da questa strada in poi traccia strade_nuove.py (vedi main)
 
 
 
@@ -67,7 +66,7 @@ SCRITTE_MARE = (230, 245, 255)
 # vie dei paesi dove passano le auto (come RoadNetwork.Drivable nel gioco)
 CARRABILI = {"trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street",
              "trunk_link", "primary_link", "secondary_link", "tertiary_link"}
-MARI = [("MAR IONIO", -8700, -6150), ("MARE\nADRIATICO", 9000, 8000)]   # nome, x, z di gioco (solo per l'anteprima)
+MARI = [("MAR IONIO", -9900, -7000), ("MARE\nADRIATICO", 10200, 7900)]   # nome, x, z di gioco (solo per l'anteprima)
 
 
 def principale(via):
@@ -305,7 +304,6 @@ def main():
     tondi = [(tc[t][0] + a, tc[t][1] + b, r - 5) for t in osm for a, b, r in zona.cerchi(osm[t])]      # dentro i paesi ci sono già le vie vere
     # luoghi con un modello o con uno spiazzo loro (cava, masseria, Porto Selvaggio): la strada ci arriva accanto
     # (l'aeroporto è troppo lungo per un cerchio: le strade gli girano attorno seguendo la sua sagoma e finiscono ai cancelli)
-    accosto = {r.get("luogo") for r in w["roads"]}               # qui la strada passa apposta accanto, e il posto è fatto sulla sua misura
     for p in w["pois"]:
         if p.get("landmark") == "aeroporto":
             sagoma = [(pois[p["id"]][0] + x, pois[p["id"]][1] + z) for x, z in (map(float, v.split(",")) for v in p["clearArea"].split(";"))]
@@ -415,9 +413,7 @@ def main():
     if "--da-capo" not in sys.argv and os.path.exists(percorso):
         vecchie = [{**{k: v for k, v in s.items() if k != "points"}, "line": list(zip(s["points"][::2], s["points"][1::2]))}
                    for s in json.load(open(percorso, encoding="utf-8"))["roads"] if s["id"] in {r["id"] for r in w["roads"]}]
-    # --da-capo: qui si rifanno solo le strade di base; quelle da PRIMA_NUOVA in poi le traccia strade_nuove.py, come la prima volta
-    n_base = [r["id"] for r in w["roads"]].index(PRIMA_NUOVA) if any(r["id"] == PRIMA_NUOVA for r in w["roads"]) else len(w["roads"])
-    da_tracciare = [] if vecchie else w["roads"][:n_base]
+    da_tracciare = [] if vecchie else w["roads"]
 
     # --- strade extraurbane curve: un pezzo per ogni coppia di tappe, dall'uscita vera di un paese all'uscita vera
     #     dell'altro. Prima la linea puntava al centro e attraversava l'ultima fascia di case.
@@ -816,11 +812,9 @@ def main():
                 l = dentro_[t] if g == dentro_[t][-1] else dentro_[t][::-1]
                 i = max(0, len(l) - 4)
                 L = math.dist(l[i], g) or 1
-                # si controlla da dove finiscono le ultime case: il binario ci passa in mezzo, come dentro il paese
-                via_ = next((fuori_al(g, l[i], k) for k in range(10, 121, 10) if not ingombro(*fuori_al(g, l[i], k))), g)
                 for k in (420, 330, 250, 180, 90, 60, 35):
                     e = (g[0] + (g[0] - l[i][0]) / L * k, g[1] + (g[1] - l[i][1]) / L * k)
-                    if not ingombro(*e) and (k <= 90 or k < distanza * 0.3 and libero(via_, e)):
+                    if not ingombro(*e) and (k <= 90 or k < distanza * 0.3 and libero(fuori_al(g, l[i], 10), e)):
                         return e
                 return g
             distanza = math.dist(ga, gb)
@@ -931,7 +925,7 @@ def main():
                         print("  ATTENZIONE: due binari si incrociano a", [round(c) for c in X])
     if "ferrovia" in nomi_strada and not vecchie:
         ferrovia()
-    if not vecchie and n_base < len(w["roads"]):        # --da-capo: queste si tracciano comunque per ultime
+    if not vecchie and any("da" in r for r in w["roads"]):       # --da-capo: le stradine si tracciano comunque per ultime
         vecchie = strade_
     if vecchie:
         nuove = [r for r in w["roads"] if r["id"] not in {s["id"] for s in vecchie}]

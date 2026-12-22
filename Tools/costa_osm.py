@@ -21,7 +21,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 WORLD = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "world.json")
 CACHE = os.path.join(QUI, "osm_cache", "costa_salento.json")
 OVEST, NORD = 17.70, 40.45
-TOLLERANZA = 80.0   # m veri (in gioco la mappa è in scala 0.30: ~24 m)
+TOLLERANZA = 80.0   # m veri (in gioco la mappa è in scala 0.35: ~28 m)
 
 
 def scarica():

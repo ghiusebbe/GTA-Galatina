@@ -44,7 +44,7 @@ RIQUADRO = 0.25                  # gradi per richiesta
 PX = 1800                        # pixel per lato del riquadro (circa 15 m veri in latitudine, 12 in longitudine)
 
 # classe -> (nome, strato del DBT, filtro, colore dell'anteprima, allargamento in pixel). Le ultime vincono sulle prime.
-# Spiagge e scogliere sono strisce di 20-40 m veri: fra i paesi (scala 0,30) sparirebbero sotto il passo della
+# Spiagge e scogliere sono strisce di 20-40 m veri: fra i paesi (scala 0,35) sparirebbero sotto il passo della
 # griglia, quindi si allargano di qualche pixel prima di campionarle (la spiaggia di 7: con 4 un quarto della sabbia vera diventava scoglio).
 CLASSI = [
     (1, "coltura", 20, None, (214, 196, 92), 0),

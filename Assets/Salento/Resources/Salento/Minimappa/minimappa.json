@@ -1,7 +1,7 @@
 {
- "minX": -13803.97,
- "minZ": -14737.56,
- "size": 25756.42,
+ "minX": -15799.77,
+ "minZ": -16823.1,
+ "size": 29366.66,
  "tiles": 3,
  "tilePx": 2048,
  "paesi": [
@@ -13,176 +13,176 @@
   },
   {
    "id": "noha",
-   "minX": -292.51,
-   "minZ": -1326.0,
+   "minX": -305.57,
+   "minZ": -1440.89,
    "size": 320
   },
   {
    "id": "soleto",
-   "minX": 1088.69,
-   "minZ": 253.03,
+   "minX": 1256.17,
+   "minZ": 334.58,
    "size": 1080
   },
   {
    "id": "sogliano",
-   "minX": 649.62,
-   "minZ": -1792.12,
+   "minX": 759.09,
+   "minZ": -1932.55,
    "size": 840
   },
   {
    "id": "cutrofiano",
-   "minX": 740.28,
-   "minZ": -2944.72,
+   "minX": 876.67,
+   "minZ": -3210.32,
    "size": 1020
   },
   {
    "id": "corigliano",
-   "minX": 2883.96,
-   "minZ": -1189.89,
+   "minX": 3266.47,
+   "minZ": -1270.61,
    "size": 960
   },
   {
    "id": "melpignano",
-   "minX": 3881.03,
-   "minZ": -1289.84,
+   "minX": 4406.65,
+   "minZ": -1384.61,
    "size": 1000
   },
   {
    "id": "maglie",
-   "minX": 3509.6,
-   "minZ": -3433.34,
+   "minX": 4059.75,
+   "minZ": -3741.62,
    "size": 1880
   },
   {
    "id": "lecce",
-   "minX": -1079.38,
-   "minZ": 6183.51,
+   "minX": -1065.9,
+   "minZ": 7170.1,
    "size": 2360
   },
   {
    "id": "copertino",
-   "minX": -4643.46,
-   "minZ": 3572.56,
+   "minX": -5150.58,
+   "minZ": 4111.38,
    "size": 1320
   },
   {
    "id": "nardo",
-   "minX": -5863.41,
-   "minZ": -937.68,
+   "minX": -6453.93,
+   "minZ": -926.41,
    "size": 2060
   },
   {
    "id": "galatone",
-   "minX": -4489.55,
-   "minZ": -2361.32,
+   "minX": -4910.89,
+   "minZ": -2534.36,
    "size": 1756
   },
   {
    "id": "gallipoli",
-   "minX": -6869.34,
-   "minZ": -5773.34,
+   "minX": -7670.97,
+   "minZ": -6426.94,
    "size": 1868
   },
   {
    "id": "ugento",
-   "minX": -927.46,
-   "minZ": -10345.52,
+   "minX": -958.12,
+   "minZ": -11704.2,
    "size": 1420
   },
   {
    "id": "casarano",
-   "minX": -1308.8,
-   "minZ": -7905.7,
+   "minX": -1341.63,
+   "minZ": -8809.09,
    "size": 2120
   },
   {
    "id": "torresangiovanni",
-   "minX": -2150.83,
-   "minZ": -11477.03,
+   "minX": -2391.93,
+   "minZ": -13063.87,
    "size": 960
   },
   {
    "id": "corsano",
-   "minX": 5110.73,
-   "minZ": -11382.06,
+   "minX": 5947.23,
+   "minZ": -12957.19,
    "size": 1220
   },
   {
    "id": "tricase",
-   "minX": 4886.74,
-   "minZ": -9984.26,
+   "minX": 5677.1,
+   "minZ": -11332.16,
    "size": 1220
   },
   {
    "id": "castro",
-   "minX": 7135.56,
-   "minZ": -7120.77,
+   "minX": 8217.97,
+   "minZ": -8064.63,
    "size": 960
   },
   {
    "id": "otranto",
-   "minX": 8562.87,
-   "minZ": -2227.45,
+   "minX": 9929.2,
+   "minZ": -2385.3,
    "size": 2220
   },
   {
    "id": "leuca",
-   "minX": 4728.17,
-   "minZ": -14667.72,
+   "minX": 5551.14,
+   "minZ": -16753.25,
    "size": 1520
   },
   {
    "id": "portocesareo",
-   "minX": -8836.33,
-   "minZ": 2956.64,
+   "minX": -9989.17,
+   "minZ": 3446.48,
    "size": 1120
   },
   {
    "id": "sancataldo",
-   "minX": 3696.74,
-   "minZ": 8056.73,
+   "minX": 4278.07,
+   "minZ": 9250.77,
    "size": 880
   },
   {
    "id": "torrecolimena",
-   "minX": -12767.73,
-   "minZ": 4142.79,
+   "minX": -14582.06,
+   "minZ": 4825.36,
    "size": 960
   },
   {
    "id": "salice",
-   "minX": -6745.08,
-   "minZ": 7581.42,
+   "minX": -7620.28,
+   "minZ": 8746.65,
    "size": 1200
   },
   {
    "id": "aradeo",
-   "minX": -2084.07,
-   "minZ": -2781.62,
+   "minX": -2249.89,
+   "minZ": -3023.34,
    "size": 1120
   },
   {
    "id": "tuglie",
-   "minX": -2969.97,
-   "minZ": -5035.31,
+   "minX": -3273.37,
+   "minZ": -5594.48,
    "size": 1040
   },
   {
    "id": "santamaria",
-   "minX": -7402.82,
-   "minZ": -3086.51,
+   "minX": -8167.92,
+   "minZ": -3295.16,
    "size": 2936
   },
   {
    "id": "sanfoca",
-   "minX": 6605.53,
-   "minZ": 4474.97,
+   "minX": 7603.01,
+   "minZ": 5176.9,
    "size": 1170
   },
   {
    "id": "aeroporto",
-   "minX": -2959.44,
-   "minZ": 1987.8,
+   "minX": -3080.76,
+   "minZ": 2347.06,
    "size": 2806.9
   }
  ],

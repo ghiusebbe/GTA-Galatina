@@ -5,7 +5,7 @@
 ## Posizione
 - Vera: 39.92793, 18.37875 (OpenStreetMap, nodo 2139945966), circa 2 km a est del centro, nella striscia fra le due carreggiate della strada provinciale.
   Fino a dicembre 2026 nel gioco stava dalla parte opposta, in mezzo alle case: punto inventato.
-- `offset` di 88 m verso sud e 84 verso est: fuori dai paesi la mappa è accorciata (0,30) e la strada del gioco (`st_marina_serra`) passa un po' più a sud di quella
+- `offset` di 100 m verso sud: fuori dai paesi la mappa è accorciata (0,35) e la strada del gioco (`st_marina_serra`) passa un po' più a sud di quella
   vera. Così il tronco sta a 22 m dall'asse della strada, come nella realtà, e la strada ha la stessa inclinazione (11 gradi).
 - Nel gioco la strada è una sola: la carreggiata a nord dell'albero non c'è, al suo posto passa il muretto del recinto.
 

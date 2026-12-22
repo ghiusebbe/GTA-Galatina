@@ -664,8 +664,8 @@ namespace Salento.Missions
         void Mari(float u)
         {
             if (m_vista < 6000f) return;
-            Mare_("MAR IONIO", new Vector2(-8700f, -6150f), u);
-            Mare_("MARE ADRIATICO", new Vector2(10050f, 4550f), u);
+            Mare_("MAR IONIO", new Vector2(-9900f, -7000f), u);
+            Mare_("MARE ADRIATICO", new Vector2(11500f, 5200f), u);
         }
 
         void Mare_(string nome, Vector2 dove, float u)

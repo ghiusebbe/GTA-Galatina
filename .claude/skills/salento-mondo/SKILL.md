@@ -11,15 +11,12 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 
 ## Coordinate (la cosa che si sbaglia più spesso)
 
-- `world.json` → `origin` è il centro di Galatina. Tra un paese e l'altro la mappa è in scala ridotta (`mapScale` 0.30);
+- `world.json` → `origin` è il centro di Galatina. Tra un paese e l'altro la mappa è in scala ridotta (`mapScale` 0.35);
   **dentro un paese la scala è 1:1** (metri veri), relativa al centro del paese.
   Attorno a Galatina la mappa è anche stirata (`mapPush`, `mapPushRadius`): per passare da lat/lon a coordinate di gioco
   usa sempre `Tools/proiezione.py` (o `GeoProjection.ToWorld`), mai una moltiplicazione per `mapScale`. Se cambi uno dei
-  tre numeri rilancia, in ordine: `costa_osm.py`, `genera_suolo.py`, `genera_minimappa.py --solo-strade --da-capo`,
-  `genera_rilievo.py`, `bordi_strade.py`, `genera_cartelli.py`, `genera_minimappa.py`, `bordi_strade.py`, `segnali_strade.py`. I luoghi fatti su
-  misura della loro strada o della riva (`uliveto_nonna`, `tricase_quercia`, `punta_palascia`, `portoselvaggio`, le grotte di Castro,
-  l'aeroporto coi `passa` di `st_aeroporto` e `st_pista`) vanno rimessi alla stessa distanza da strada e mare, poi si rilanciano i loro script
-  in `Tools/modelli/`. Alla fine i `timer` delle missioni fra due paesi (`anteprima_missione.py`) e i nomi dei mari in `SalentoMinimap.Grande.cs`.
+  tre numeri rilancia, in ordine: `costa_osm.py`, `genera_suolo.py`, `genera_minimappa.py --solo-strade`,
+  `genera_rilievo.py`, `genera_minimappa.py`, `genera_cartelli.py`.
 - Posizione di un luogo con `town`: centro del paese + metri reali da (lat, lon) + `offset` (`x` = est, `y` = nord).
   Formula identica a `GeoProjection.RealMetersBetween`: x = Δlon · 111320 · cos(lat origine), y = Δlat · 110574.
 - `heading` ruota il luogo: la facciata guarda a **0 = sud, 90 = ovest, 180 = nord, 270 = est**.

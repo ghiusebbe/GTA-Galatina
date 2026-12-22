@@ -117,7 +117,7 @@
     },
     {
       "type": "timer",
-      "seconds": 200
+      "seconds": 210
     },
     {
       "type": "goto",
@@ -196,7 +196,7 @@
     },
     {
       "type": "timer",
-      "seconds": 200
+      "seconds": 210
     },
     {
       "type": "goto",

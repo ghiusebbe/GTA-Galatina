@@ -4,7 +4,7 @@ Faro del 1867 sul punto più a est d'Italia, con la casa dei fanalisti, il depos
 
 ## Posizione
 - Punto del luogo: il piazzale a sud-ovest degli edifici (40.107236, 18.519806). Facciata del cortile verso ovest-sud-ovest: `heading` 77,5.
-- `offset` di 61 m verso ovest e 18 verso sud: fuori dai paesi la mappa è accorciata (0,30) e la costa del gioco passa più a monte di quella vera. Più a est il
+- `offset` di 64 m verso ovest: fuori dai paesi la mappa è accorciata (0,35) e la costa del gioco passa più a monte di quella vera. Più a est il
   faro starebbe in parte su celle di mare, cioè per aria.
 - `spianata` (quota 27 m, piano 70 m, raccordo 330 m): il promontorio vero scende verso il mare; nel gioco c'è un ripiano e una salita regolare
   verso monte (al massimo 26%), così ci si arriva e si riparte in macchina. A est resta la scogliera.
