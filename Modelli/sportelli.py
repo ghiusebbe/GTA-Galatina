@@ -834,6 +834,9 @@ class Sportello:
                 continue
             a, b, c = l[0]
             md = (a + b) / 2
+            # schegge di pelle che il taglio lascia fuori dalla linea: non si vedono, ma la loro paretina sì
+            if any(not _dentro((v.y, v.z), self.L) and _distanza((v.y, v.z), self.L) > 0.003 for v in (a, b)):
+                continue
             if (a - b).length < 0.004 or _distanza((md.y, md.z), self.L) < 0.004 or md.z - self.cintura(md.y) < 0.004:
                 continue
             f = Vector((0, md.y - c.y, md.z - c.z))

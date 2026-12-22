@@ -104,6 +104,6 @@ Cosa ha insegnato (il come è in `attrezzi.md` e in `salento-modelli-3d/sportell
   (`riga_nera`), `liscia(..., pesata=True)`;
 - **i difetti veri si vedono solo nell'FBX col retro delle facce nascosto** (`linea_sportelli.py prova`): guarnizioni a tratti,
   ruote bucate, fili di luce, normali storte. Nel `.blend` era tutto a posto;
-- le auto d'officina fatte prima (402, 541) hanno ancora guarnizioni a tratti e piccole macchie: il kit ora è corretto,
-  ma vanno rigenerate;
+- 402 e 541 avevano gli stessi difetti: rigenerate con il kit corretto (`convesso`, `pesata`, `fianchi`, ruote a 1300) senza
+  cambiare forma. Quando si corregge un attrezzo, si rigenerano anche le auto fatte prima;
 - lo stemma si controlla dopo ogni carrozzeria nuova: `Tools/posa_stemmi.py`, poi si guarda dove cade.
