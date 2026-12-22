@@ -5,7 +5,7 @@ Scrive in Assets/Salento/Resources/Salento/:
   targhe.json   formati (misure in metri), tipi (quali formati davanti e dietro) e dove sta ogni targa nel foglio (UV,
                 v dal basso come in Unity)
 Li leggono Core/Targhe.cs e Tools/posa_targhe.py. Il tipo di ogni veicolo è il campo "targa" di veicoli.json; se manca è
-"moderna" ("moto" per moto e Ape).
+"moderna" ("moto" per moto e Ape); "ciclomotore" per i cinquantini.
 
 Le misure e i colori sono quelli delle targhe italiane vere. I numeri no: sono serie mai uscite (le auto vere nel 2025
 erano a HA, qui si parte da L; le vecchie LE cominciano da 700000).
@@ -34,6 +34,7 @@ FORMATI = [
     ("bianca_ant", 325, 107, 5, 9), ("bianca_lunga", 486, 109, 5, 9), ("bianca_quadra", 336, 202, 5, 12),
     ("nera_ant", 262, 57, 0, 5), ("nera_quadra", 275, 200, 0, 12),
     ("moto", 177, 177, 0, 10), ("moto_vecchia", 165, 165, 0, 10),
+    ("ciclomotore", 141, 121, 0, 9),        # figura III 3 del regolamento (D.P.R. 153/2006)
 ]
 # tipo -> formati davanti, formati dietro (il primo che ci sta bene vince), targhe
 TIPI = {
@@ -52,6 +53,8 @@ TIPI = {
         ("MR 96173", "14", "LE"), ("LN 30498", "", "BR"), ("NV 64725", "02", "LE"), ("SL 81509", "", "LE")]),
     "moto_vecchia": ([], ["moto_vecchia"], [
         ("LE 71284",), ("SA 40937",), ("TR 95360",), ("LN 28416",), ("PZ 63075",), ("MR 17852",)]),
+    "ciclomotore": ([], ["ciclomotore"], [                  # sei segni su due righe, senza vocali, 0, 1 e Q
+        ("ZL2 4GT",), ("ZS7 3KB",), ("ZP5 8NC",), ("ZR9 6DV",), ("ZN4 2HX",), ("ZT8 5MF",)]),
     "carabinieri": (["ant"], ["lunga", "quadra"], [("CC LE414",), ("CC SA112",)]),
     "polizia": (["ant"], ["lunga", "quadra"], [("POLIZIA L4150",), ("POLIZIA S1130",)]),
     "vigili": (["ant"], ["lunga", "quadra"], [("VF 95115",)]),
@@ -215,6 +218,13 @@ def disegna(tipo, formato, dati, scala):
         else:
             t.scrivi(sigla, 20, w - 20, 20, 70, 50, 11.5, [ARANCIO], aria=0.30)
             t.scrivi(resto, 14, w - 14, 108, 72, 36, 9, [BIANCO])
+        return t.finita()
+    if tipo == "ciclomotore":                               # bordo nero di 4 mm, lettere 25 x 43 spesse 5, a 10 l'una dall'altra
+        t.rett(0, 0, w, h, 9, NERO)
+        t.rett(4, 4, w - 4, h - 4, 6, BIANCO)
+        for riga, y in ((sigla, 12.5), (resto, 65.5)):
+            t.scrivi(riga, 23, w - 23, y, 43, 25, 5, [NERO], aria=0.40)
+        t.d.ellipse(t.q(7, 28, 17, 38), outline=(120, 122, 124), width=round(1.4 * t.k))      # lo stemmino della Repubblica
         return t.finita()
     t.fondo(BIANCO, BORDO)
     rosso = tipo in ("carabinieri", "polizia", "vigili")

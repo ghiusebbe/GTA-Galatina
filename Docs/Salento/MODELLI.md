@@ -281,6 +281,7 @@ vere (`Core/Targhe.cs`). Il tipo è il campo `targa` di `veicoli.json`; il numer
 | `bianca` | 1985-1994, sigla della provincia e numeri neri | 32,5 × 10,7 / 48,6 × 10,9 oppure 33,6 × 20,2 cm |
 | `nera` | fino al 1985, provincia arancione e numeri bianchi | 26,2 × 5,7 / 27,5 × 20 cm |
 | `moto_vecchia` | moto degli anni Novanta, senza bande | 16,5 × 16,5 cm |
+| `ciclomotore` | cinquantini: sei lettere e numeri su due righe, bordo nero (D.P.R. 153/2006) | 14,1 × 12,1 cm |
 | `carabinieri`, `polizia`, `vigili` | sigla rossa del corpo | come le moderne |
 
 I numeri sono inventati e fuori dalle serie vere (lettere mai arrivate, province oltre i numeri rilasciati). Tre passaggi, in quest'ordine:
