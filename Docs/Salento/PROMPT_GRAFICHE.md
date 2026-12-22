@@ -1577,7 +1577,7 @@ Misura: `--logo 1024 → Resources/Salento/Loghi/sanfoca.png`
 
 ```
 Formato 21:9, orizzontale.
-Logo del paese "San Foca": la scritta "SAN FOCA" su una sola riga, in lettere di assi di legno dipinte di celeste come un gozzo da pesca, vernice un po' scrostata dal sale, un filetto bianco e uno rosso lungo il bordo. A sinistra una torre di guardia costiera quadrata e tozza, di pietra chiara; a destra la prua di un gozzo celeste e rosso con una rete da pesca.
+Logo del paese "San Foca": la scritta "SAN FOCA" su una sola riga, in lettere di assi di legno dipinte di celeste come un gozzo da pesca, vernice un po' scrostata dal sale, un filetto bianco e uno rosso lungo il bordo. A sinistra una torre di guardia costiera quadrata e tozza, di pietra chiara; a destra una foca grigia simpatica e paffuta, con i baffi, seduta su uno scoglio con il muso all'insù e un pesciolino d'argento in bocca.
 Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse e in rilievo, contorno scuro spesso, disegno curato ma leggibile anche piccolo. I due disegnini stanno attaccati alle lettere, più piccoli del nome, e non le coprono. Il logo occupa quasi tutta la larghezza dell'immagine, con un po' di verde su ogni lato. Vista di fronte, niente persone, nessun marchio reale. Nessun'altra scritta oltre al nome, copiato lettera per lettera. Sfondo verde pieno #00FF00 tutto intorno e dentro i buchi delle lettere: bordo netto, niente ombre, bagliori o sfumature sul verde.
 ```
 

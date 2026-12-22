@@ -212,7 +212,8 @@ PAESI = [
     ("sanfoca", "San Foca",
      "la scritta \"SAN FOCA\" su una sola riga, in lettere di assi di legno dipinte di celeste come un gozzo da pesca, vernice un "
      "po' scrostata dal sale, un filetto bianco e uno rosso lungo il bordo. A sinistra una torre di guardia costiera quadrata e "
-     "tozza, di pietra chiara; a destra la prua di un gozzo celeste e rosso con una rete da pesca."),
+     "tozza, di pietra chiara; a destra una foca grigia simpatica e paffuta, con i baffi, seduta su uno scoglio con il muso all'insù "
+     "e un pesciolino d'argento in bocca."),
     ("santamaria", "Santa Maria al Bagno",
      "la scritta su due righe: \"SANTA MARIA\" grande e sotto, più piccolo e centrato, \"AL BAGNO\". Lettere lucide da cartolina "
      "degli anni '80 con il tramonto dentro: giallo in alto, arancione al centro, fucsia in basso, bordo color crema. Sopra il nome, "
