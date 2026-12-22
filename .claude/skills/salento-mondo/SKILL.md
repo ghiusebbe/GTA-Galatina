@@ -32,7 +32,9 @@ a celle di 25 m. Lo genera `python3 Tools/genera_rilievo.py` (numpy + pillow; te
 va **rilanciato** quando cambiano costa, paesi (posizione o raggio), luoghi con modello o monumento, porti o `strade.json`:
 il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e attorno ai porti, e a riva scende a quota 0.
 Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono vere ma le distanze accorciate, quindi le
-salite sono più ripide del vero. Controlla l'anteprima `Docs/Salento/rilievo_anteprima.png` e le quote stampate per paese.
+salite sono più ripide del vero. Un modello su un pendio ripido vuole `"spianata": { "quota": m, "piano": raggio, "raccordo": raggio }` nel luogo
+(vedi `punta_palascia`): decide lui la quota e la rampa, altrimenti a monte del modello nasce una parete. In riva al mare controlla che tutta
+la pianta stia su celle con i quattro nodi sopra zero: `Rilievo.Spiana` non alza i nodi di mare e il modello resterebbe per aria. Controlla l'anteprima `Docs/Salento/rilievo_anteprima.png` e le quote stampate per paese.
 In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette il gioco (`Scripts/World/Rilievo.cs`).
 
 ## Mare, porti e città murate

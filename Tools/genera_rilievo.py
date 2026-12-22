@@ -18,6 +18,8 @@ Poi:
     è alta, subito dietro la riva sale una scarpata ripida;
   - porti: piano a pelo d'acqua attorno ai luoghi "porto";
   - luoghi con un modello 3D o un monumento: spiazzo in piano sotto il modello;
+    (su un pendio ripido il luogo può avere in world.json "spianata": {"quota": m sul mare, "piano": raggio in piano,
+    "raccordo": raggio a cui torna la quota vera}, come punta_palascia: niente scarpate a monte del modello);
   - strade fra i paesi: il terreno è spianato di traverso lungo la strada e il profilo è addolcito;
   - pendenza massima limitata (auto e pedoni devono poter salire ovunque).
 
@@ -289,6 +291,10 @@ def main():
             continue
         if poi.get("modello", poi["id"]) in modelli or poi.get("landmark") in LUOGHI_IN_PIANO:
             x, z = luogo(poi)
+            s = poi.get("spianata")
+            if s:                                        # luogo su un pendio: quota e rampa decise a mano in world.json
+                spiana(h, x, z, s["piano"], s["raccordo"], s["quota"])
+                continue
             # i modelli 3D sono rigidi e larghi (una chiesa è lunga 60 m): spiazzo più grande
             if poi.get("modello", poi["id"]) in modelli:
                 r = max(float(poi.get("clearRadius") or 0), 35.0) + 15.0

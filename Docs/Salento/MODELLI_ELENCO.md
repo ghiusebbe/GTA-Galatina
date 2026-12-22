@@ -36,6 +36,7 @@ Stato dei modelli fatti:
 | Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
 | Lecce | Piazza Sant'Oronzo | `lecce_santoronzo` | in gioco | rifatta dic 2026 con le misure da sei foto: 25,5 m alla mitria, piedistallo liscio (tolti gradini, riquadri e l'iscrizione inventata), fusto venato con otto cerchiature, due capitelli con volute e angioletti, statua com'è oggi (copia in bronzo del 2024), panchine di pietra; 62.882 triangoli (25.000 da lontano); retro della statua stimato; nuova versione non ancora vista in gioco |
 | Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
+| Otranto | Faro di Punta Palascia | `punta_palascia` | in gioco | nuovo, dic 2026, misurato su sette foto: torre di 32,6 m, casa dei fanalisti, deposito con la scala esterna, casotto, cortile e punta rocciosa; 23.035 triangoli (13.393 da lontano); lato verso il mare stimato; non ancora visto in gioco |
 | Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | |
 | Castro | Castello Aragonese | `castro_castello` | da importare | dicembre 2026 |
 | Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | da importare | dicembre 2026 |
