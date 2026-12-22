@@ -8,6 +8,7 @@ namespace Salento.World
     /// Quello che c'è sulle spiagge (Props/spiaggia_*, Tools/modelli/spiaggia.py): ogni tanto un lido con le file di ombrelloni e
     /// lettini, il chiosco, le cabine e la torretta del bagnino; in mezzo la spiaggia libera, con gli ombrelloni e gli asciugamani di
     /// chi se li porta da casa, più fitti vicino alle strade; dietro, la staccionata e i ciuffi d'erba della duna.
+    /// Intanto segna anche i posti della gente (GenteMare): chi sta sul lettino, chi fa il bagno, chi al chiosco.
     /// Le posizioni vengono dalla spiaggia stessa (<see cref="Spiagge.Leggi"/>: quanto si è lontani dall'acqua), quindi le file
     /// seguono la riva. Sempre uguali a ogni partita.
     /// </summary>
@@ -37,6 +38,7 @@ namespace Salento.World
         public static void Posa(List<Riva.Tratto> costa, Transform parent, PropLibrary lib, Func<Vector2, float> strada, Func<Vector2, bool> occupato,
             Func<Vector2, TownLandMask> paese)
         {
+            GenteMare.Svuota();
             if (!lib.Has(P + "lido_blu")) return;
             s_lib = lib; s_strada = strada; s_occupato = occupato; s_paese = paese;
             s_lidi = s_ombrelloni = s_cose = 0;
@@ -44,8 +46,11 @@ namespace Salento.World
             foreach (var linea in Catene(costa))
             {
                 s_rng = new System.Random(Mathf.RoundToInt(linea[0].x * 7f + linea[0].y * 13f));
+                GenteMare.Semina(Mathf.RoundToInt(linea[0].x * 11f + linea[0].y * 5f));
                 s_urti = new MeshBuilder();
                 s_ingombri.Clear();
+                s_tratti.Clear();
+                s_primo = GenteMare.Posti.Count;
                 Spiaggia(new Linea(linea));
                 if (s_urti.triangles.Count == 0) continue;
                 var go = new GameObject("Lido (urti)");
@@ -53,7 +58,7 @@ namespace Salento.World
                 go.isStatic = true;
                 go.AddComponent<MeshCollider>().sharedMesh = s_urti.ToMesh("Lido");
             }
-            Debug.Log($"[Salento] spiagge: {s_lidi} lidi, {s_ombrelloni} ombrelloni, {s_cose} cose posate");
+            Debug.Log($"[Salento] spiagge: {s_lidi} lidi, {s_ombrelloni} ombrelloni, {s_cose} cose posate, {GenteMare.Posti.Count} posti per la gente");
             s_lib = null; s_strada = null; s_occupato = null; s_paese = null; s_urti = null;
         }
 
@@ -146,6 +151,7 @@ namespace Salento.World
             while (s < l.lunga)
             {
                 float fatto = lido ? Lido(l, s) : 0f;
+                if (fatto > 0f) s_tratti.Add(new Vector2(s, s + fatto));
                 float dopo = fatto > 0f ? s + fatto : s;
                 float libera = lido && fatto <= 0f ? 45f : R(140f, 420f);      // non c'era posto: si riprova poco più in là
                 Libera(l, dopo, Mathf.Min(l.lunga, dopo + libera));
@@ -153,6 +159,7 @@ namespace Salento.World
                 lido = true;
             }
             Duna(l);
+            Bagno(l);
         }
 
         // ------------------------------------------------------------------ il lido
@@ -206,12 +213,20 @@ namespace Salento.World
                     if (!Sabbia(p, 2f, out var q)) continue;
                     bool chiuso = stile != "paglia" && Caso(j == 0 ? 0.05f : 0.05f + 0.10f * j);     // le file dietro restano vuote più spesso
                     Vector2 palo = p - mare * 0.35f;
+                    Insieme();
+                    bool gente = GenteMare.Caso() < (chiuso ? 0.1f : 0.72f - 0.08f * j);
                     if (Sabbia(palo, 1.5f, out var qp)) { Metti((chiuso ? "lido_chiuso_" : "lido_") + stile, palo, qp.y, R(0f, 45f), DistOmbrelloni); s_ombrelloni++; }
                     foreach (int lato in s_lati)
                     {
                         if (Caso(0.05f)) continue;
                         Vector2 c = p + lungo * (lato * R(0.68f, 0.86f)) + mare * R(-0.1f, 0.25f);
-                        if (Sabbia(c, 1.5f, out var qc)) Metti("lettino_" + stile + (chiuso || Caso(0.3f) ? "_2" : "_1"), c, qc.y, verso + R(-7f, 7f), DistLettini);
+                        if (!Sabbia(c, 1.5f, out var qc)) continue;
+                        bool piatto = chiuso || Caso(0.3f);
+                        float yaw = verso + R(-7f, 7f);
+                        Metti("lettino_" + stile + (piatto ? "_2" : "_1"), c, qc.y, yaw, DistLettini);
+                        if (!gente || GenteMare.Caso() > 0.82f) continue;
+                        if (piatto) Qualcuno(GenteMare.Caso() < 0.5f ? GenteMare.Posa.Prono : GenteMare.Posa.Supino, c, qc.y + 0.32f, Quaternion.Euler(0f, yaw, 0f));
+                        else Qualcuno(GenteMare.Posa.Lettino, c, qc.y, Quaternion.Euler(0f, yaw, 0f));
                     }
                     if (!chiuso && Caso(0.45f)) Metti("tavolino", p + lungo * 0.12f + mare * 0.25f, q.y, R(0f, 360f), DistPiccoli, false, false);
                 }
@@ -242,7 +257,11 @@ namespace Salento.World
 
             // il bagnino, il pattino pronto, i pedalò in fila
             Vector2 t = testa + lungo * (da * passo * 0.5f) + mare * (davanti - 2.6f);
-            if (Sabbia(t, 0f, out var qt)) Metti("torretta", t, qt.y, verso, DistGrandi, true);
+            if (Sabbia(t, 0f, out var qt))
+            {
+                Metti("torretta", t, qt.y, verso, DistGrandi, true);
+                GenteMare.Metti(GenteMare.Posa.Torretta, new Vector3(t.x, qt.y + 1.84f, t.y), verso, 0, 0).soglia = 0.3f;     // il bagnino: dalle nove alle sette
+            }
             Vector2 r = t + lungo * (da * 3f);
             if (Sabbia(r, 0f, out var qr)) Metti("pattino", r, qr.y, verso + R(-12f, 12f), DistOmbrelloni, true);
             if (Caso(0.6f))
@@ -297,6 +316,7 @@ namespace Salento.World
                 luce.y -= Rilievo.Quota(luce.x, luce.z);        // AddTesta ci somma il terreno
                 Lampioni.AddTesta(Luci, luce);
             }
+            AlBar(new Vector3(p.x, alto - 0.05f + 0.16f, p.y), verso);
             return true;
         }
         static readonly float[] s_angoli = { -1f, 1f };
@@ -312,14 +332,15 @@ namespace Salento.World
 
         // ------------------------------------------------------------------ la spiaggia libera
 
+        /// <summary>Quanta gente ci viene, 0-1: si addensano in certi punti, e dove si arriva in macchina.</summary>
+        static float Folla(Vector2 c) => (Mathf.PerlinNoise(c.x / 70f + 31f, c.y / 70f + 17f) * 1.8f - 0.25f) * Mathf.Lerp(1f, 0.35f, Mathf.InverseLerp(100f, 600f, s_strada(c)));
+
         static void Libera(Linea l, float da, float a)
         {
             for (float s = da + R(2f, 7f); s < a; s += R(2.5f, 8f))
             {
                 Vector2 c = l.A(s), lungo = l.Lungo(s, 24f), mare = Mare(lungo);
-                // si addensano in certi punti, e dove si arriva in macchina
-                float folla = Mathf.PerlinNoise(c.x / 70f + 31f, c.y / 70f + 17f) * 1.8f - 0.25f;
-                if (!Caso(folla * Mathf.Lerp(1f, 0.35f, Mathf.InverseLerp(100f, 600f, s_strada(c))))) continue;
+                if (!Caso(Folla(c))) continue;
                 float metri = 2.8f + 12f * Mathf.Pow((float)s_rng.NextDouble(), 1.7f);
                 if (!DallAcqua(c, mare, metri, out var p) || !Sabbia(p, 2f, out var q)) continue;
                 float verso = Gira(mare) + R(-35f, 35f);
@@ -327,12 +348,19 @@ namespace Salento.World
                 bool ombra = Caso(0.82f);
                 if (ombra) { Metti("ombrellone_" + (1 + s_rng.Next(6)), p, q.y, R(0f, 360f), DistOmbrelloni); s_ombrelloni++; }
                 int gente = 1 + s_rng.Next(ombra ? 4 : 2);
+                Insieme();
                 for (int k = 0; k < gente; k++)
                 {
                     Vector2 t = p + lato * ((k - (gente - 1) * 0.5f) * R(1.05f, 1.3f)) + avanti * R(0.3f, 0.9f);
                     if (!Sabbia(t, 1.5f, out var qt)) continue;
                     if (Caso(0.72f)) Steso("telo_" + (1 + s_rng.Next(6)), t, qt.y, verso + R(-14f, 14f));
-                    else Metti("sdraio_" + (1 + s_rng.Next(3)), t, qt.y, verso + R(-20f, 20f), DistLettini);
+                    else
+                    {
+                        string sdraio = "sdraio_" + (1 + s_rng.Next(3));
+                        float yaw = verso + R(-20f, 20f);
+                        Metti(sdraio, t, qt.y, yaw, DistLettini);
+                        if (GenteMare.Caso() < 0.75f) Qualcuno(GenteMare.Posa.Sdraio, t, qt.y, Quaternion.Euler(0f, yaw, 0f));
+                    }
                 }
                 Vicino("borsa_frigo", 0.5f, p, -avanti * 0.5f);
                 Vicino("secchiello", 0.22f, p, avanti * 2.4f);
@@ -348,15 +376,158 @@ namespace Salento.World
             if (Sabbia(c, 1.5f, out var q)) Metti(nome, c, q.y, R(0f, 360f), DistPiccoli);
         }
 
-        /// <summary>Un asciugamano: inclinato come la sabbia che ha sotto.</summary>
+        /// <summary>Un asciugamano, quasi sempre con qualcuno sopra: inclinato come la sabbia che ha sotto.</summary>
         static void Steso(string nome, Vector2 p, float y, float yaw)
         {
             Vector3 su = Vector3.up;
             if (Spiagge.Leggi(p.x + 0.8f, p.y, out var e) && Spiagge.Leggi(p.x - 0.8f, p.y, out var o) && Spiagge.Leggi(p.x, p.y + 0.8f, out var n) && Spiagge.Leggi(p.x, p.y - 0.8f, out var s))
                 su = new Vector3(o.y - e.y, 1.6f, s.y - n.y).normalized;
-            Porti.SuAcqua(s_lib, P + nome, Matrix4x4.TRS(new Vector3(p.x, y, p.y), Quaternion.FromToRotation(Vector3.up, su) * Quaternion.Euler(0f, yaw, 0f), Vector3.one), DistPiccoli, false);
+            var giro = Quaternion.FromToRotation(Vector3.up, su) * Quaternion.Euler(0f, yaw, 0f);
+            Porti.SuAcqua(s_lib, P + nome, Matrix4x4.TRS(new Vector3(p.x, y, p.y), giro, Vector3.one), DistPiccoli, false);
             s_cose++;
+            float che = GenteMare.Caso();
+            if (che < 0.8f) Qualcuno(che < 0.3f ? GenteMare.Posa.Supino : che < 0.54f ? GenteMare.Posa.Prono : GenteMare.Posa.Seduto, p, y + 0.04f, giro);
         }
+
+        // ------------------------------------------------------------------ la gente
+
+        static readonly List<Vector2> s_tratti = new List<Vector2>();       // dove ci sono i lidi, in metri lungo la costa
+        static float s_ora;
+        static int s_primo;         // il primo posto di questa spiaggia
+
+        /// <summary>Chi sta insieme arriva e se ne va più o meno alla stessa ora.</summary>
+        static void Insieme() => s_ora = GenteMare.Fra(0.03f, 0.97f);
+
+        static GenteMare.Posto Qualcuno(GenteMare.Posa posa, Vector2 p, float y, Quaternion giro)
+        {
+            var o = GenteMare.Metti(posa, new Vector3(p.x, y, p.y), giro);
+            o.soglia = Mathf.Clamp(s_ora + GenteMare.Fra(-0.05f, 0.05f), 0.02f, 0.99f);
+            return o;
+        }
+
+        /// <summary>Ci si può stare in piedi, all'asciutto o con l'acqua non più su del petto?</summary>
+        static bool InPiedi(Vector2 p, out float y)
+        {
+            bool sabbia = Sabbia(p, 0f, out var q);
+            y = q.y;
+            if (sabbia) return true;
+            if (!Spiagge.Leggi(p.x, p.y, out q) || q.acqua >= 1f || q.y < Acqua - 0.85f || s_occupato(p)) return false;
+            foreach (var i in s_ingombri) if ((new Vector2(i.x, i.y) - p).sqrMagnitude < i.z * i.z) return false;
+            y = q.y;
+            return true;
+        }
+
+        /// <summary>Uno da solo che guarda verso 'gradi', o due o tre in cerchio che chiacchierano.</summary>
+        static void InCerchio(Vector2 p, int quanti, float gradi)
+        {
+            for (int k = s_primo; k < GenteMare.Posti.Count; k++)        // qui c'è già qualcuno
+            {
+                var o = GenteMare.Posti[k];
+                if (!o.SiMuove && (new Vector2(o.p.x, o.p.z) - p).sqrMagnitude < 1.7f * 1.7f) return;
+            }
+            float giro = GenteMare.Fra(0f, 360f), raggio = quanti < 2 ? 0f : GenteMare.Fra(0.5f, 0.68f);
+            for (int k = 0; k < quanti; k++)
+            {
+                float a = quanti < 2 ? gradi : giro + k * 360f / quanti + GenteMare.Fra(-14f, 14f);
+                Vector2 q = p - new Vector2(Mathf.Sin(a * Mathf.Deg2Rad), Mathf.Cos(a * Mathf.Deg2Rad)) * raggio;
+                if (!InPiedi(q, out float y)) continue;
+                float che = GenteMare.Caso();
+                Qualcuno(quanti > 1 && (k == 0 || che < 0.35f) ? GenteMare.Posa.Parla : che < 0.6f ? GenteMare.Posa.Braccia : GenteMare.Posa.InPiedi, q, y, Quaternion.Euler(0f, a, 0f));
+            }
+        }
+
+        /// <summary>In acqua e lungo la riva: chi si bagna, chi nuota, chi chiacchiera, chi passeggia. Di più davanti ai lidi.</summary>
+        static void Bagno(Linea l)
+        {
+            float letta = -99f, folla = 0f;
+            float Gente(float s)
+            {
+                foreach (var t in s_tratti) if (s > t.x && s < t.y) return 0.85f;
+                if (Mathf.Abs(s - letta) > 20f) { folla = Folla(l.A(s)); letta = s; }
+                return folla;
+            }
+            for (float s = GenteMare.Fra(2f, 12f); s < l.lunga; s += GenteMare.Fra(4f, 12f))
+            {
+                if (GenteMare.Caso() > Gente(s)) continue;
+                Vector2 c = l.A(s), lungo = l.Lungo(s, 24f), mare = Mare(lungo);
+                Insieme();
+                float che = GenteMare.Caso();
+                if (che < 0.72f)
+                {
+                    // con l'acqua alle caviglie o alla vita, o sul bagnasciuga
+                    float metri = che < 0.5f ? -GenteMare.Fra(4f, 25f) : GenteMare.Fra(0.6f, 2.6f);
+                    int quanti = GenteMare.Caso() < 0.35f ? 1 : GenteMare.Caso() < 0.65f ? 2 : 3;
+                    if (DallAcqua(c, mare, metri, out var p)) InCerchio(p, quanti, Gira(mare) + GenteMare.Fra(-70f, 70f));
+                    continue;
+                }
+                // al largo, ma prima delle boe
+                float largo = GenteMare.Fra(38f, 56f), avanti = GenteMare.Fra(18f, 45f);
+                Vector2 da = c + mare * largo, fine = l.A(s + avanti);
+                fine += Mare(l.Lungo(s + avanti, 24f)) * largo;
+                if (!Fondo(da)) continue;
+                const float Sotto = Acqua - 1.12f;       // la stessa quota di chi nuota in Ped
+                if (che > 0.88f || (fine - da).magnitude < 10f || !Fondo(fine) || !Fondo((da + fine) * 0.5f)) { Qualcuno(GenteMare.Posa.Galleggia, da, Sotto, Quaternion.Euler(0f, GenteMare.Fra(0f, 360f), 0f)); continue; }
+                Qualcuno(GenteMare.Posa.Nuota, da, Sotto, Quaternion.identity).via = new List<Vector3> { new Vector3(da.x, Sotto, da.y), new Vector3(fine.x, Sotto, fine.y) };
+            }
+            for (float s = GenteMare.Fra(5f, 60f); s < l.lunga; s += GenteMare.Fra(60f, 150f))
+            {
+                if (GenteMare.Caso() > Gente(s) + 0.2f) continue;
+                float metri = GenteMare.Fra(0.6f, 1.8f), quanto = GenteMare.Fra(50f, 130f);
+                Insieme();
+                var uno = Passeggia(l, s, metri, quanto);
+                if (uno == null || GenteMare.Caso() > 0.45f) continue;
+                var due = Passeggia(l, s, metri + 0.85f, uno.Lunga);
+                if (due != null) due.soglia = uno.soglia;       // in due: alla stessa altezza della riva
+            }
+        }
+
+        /// <summary>L'acqua è alta: chi nuota non striscia sul fondo.</summary>
+        static bool Fondo(Vector2 p) => (!Spiagge.Leggi(p.x, p.y, out var q) || q.y < Acqua - 1.3f) && Rilievo.Quota(p.x, p.y) < 0.5f && !s_occupato(p);
+
+        static GenteMare.Posto Passeggia(Linea l, float s, float metri, float quanto)
+        {
+            var via = new List<Vector3>();
+            for (float d = 0f; d <= quanto && s + d < l.lunga; d += 4f)
+            {
+                if (!DallAcqua(l.A(s + d), Mare(l.Lungo(s + d, 24f)), metri, out var p) || !InPiedi(p, out float y)) break;
+                var q = new Vector3(p.x, y, p.y);
+                if (via.Count > 0 && (q - via[via.Count - 1]).magnitude > 7f) break;
+                via.Add(q);
+            }
+            if (via.Count < 6) return null;
+            var o = Qualcuno(GenteMare.Posa.Cammina, new Vector2(via[0].x, via[0].z), via[0].y, Quaternion.identity);
+            o.via = via;
+            return o;
+        }
+
+        /// <summary>Chi serve dietro al banco, chi è seduto sugli sgabelli, chi beve in piedi. p è in mezzo alla pedana.</summary>
+        static void AlBar(Vector3 p, float verso)
+        {
+            var giro = Quaternion.Euler(0f, verso, 0f);
+            var barista = GenteMare.Metti(GenteMare.Posa.InPiedi, p + giro * new Vector3(GenteMare.Fra(-1.2f, 0.6f), 0f, 0.25f), verso, 0, GenteMare.Caso() < 0.5f ? 1 : 2);
+            barista.bar = barista.fisso = true;
+            foreach (float x in s_sgabelli)
+            {
+                Insieme();
+                if (GenteMare.Caso() > 0.65f) continue;
+                Vector3 q = p + giro * new Vector3(x, 0f, 1.85f);
+                Qualcuno(GenteMare.Posa.Sgabello, new Vector2(q.x, q.z), q.y, Quaternion.Euler(0f, verso + 180f + GenteMare.Fra(-15f, 15f), 0f)).bar = true;
+            }
+            foreach (float x in s_angoli)
+            {
+                Insieme();
+                if (GenteMare.Caso() > 0.7f) continue;
+                Vector3 c = p + giro * new Vector3(x * GenteMare.Fra(1.3f, 2.1f), 0f, 3.05f);
+                float a = GenteMare.Fra(0f, 180f);
+                for (int k = 0; k < 2; k++)
+                {
+                    var g = Quaternion.Euler(0f, a + k * 180f, 0f);
+                    Vector3 q = c - g * Vector3.forward * 0.42f;
+                    Qualcuno(k == 0 ? GenteMare.Posa.Parla : GenteMare.Posa.Braccia, new Vector2(q.x, q.z), q.y, g).bar = true;
+                }
+            }
+        }
+        static readonly float[] s_sgabelli = { -1.7f, -0.5f, 1.1f, 2.1f };
 
         // ------------------------------------------------------------------ la duna
 

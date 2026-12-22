@@ -35,6 +35,7 @@ File: `Assets/Salento/Resources/Salento/personaggi.json`.
    - Rig sullo scheletro Quaternius UAL con `Tools/rig_ual.py` (con `--solo-mesh` per esportare solo mesh + scheletro leggero ~500 KB, condividendo la libreria di animazioni di Unity!).
 2. **Con MPFB / MakeHuman (CC0)**:
    - Definisci il fenotipo in JSON e genera il `.blend` con `Tools/persona_mpfb.py`, poi rigga con `Tools/rig_ual.py`.
+   - Gente in costume da bagno: `Tools/bagnanti.py`, senza Blender. I corpi e i costumi sono nell'elenco `CORPI`.
 3. In Unity lancia **Salento → Crea animazioni personaggi** (ricostruisce il controller unificato).
 
 ---

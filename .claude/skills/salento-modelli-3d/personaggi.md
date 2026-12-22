@@ -51,6 +51,20 @@ B5=<scratchpad>/tools/blender-5.3.0-windows-x64/blender.exe   # Blender 5.3 port
 - **Unity**: `PersonaAnimator` importa la cartella `Personaggi` come Generic, toglie il ".001" che Blender aggiunge ai nomi delle clip, mette il loop alle `*_Loop` e crea `Personaggio.controller` con gli stessi parametri di Ped. `Looks.Named` collega l'id modello al file: 0 = uccio (il giocatore), 900 = mesciu_ninu (nelle missioni con `"tag": "ninu"`).
 - Circa 16k triangoli e 11 MB per personaggio, quasi tutti di animazioni campionate.
 
+### Senza Blender: corpi MakeHuman sotto le teste che abbiamo già (`Tools/bagnanti.py`)
+
+Per chi mostra la pelle (la gente delle spiagge). I corpi fatti a mano con cilindri e sezioni sono stati bocciati due volte
+("sono ancora strani i corpi", "si vedono i colletti"): si parte da un corpo vero.
+- `corpo_makehuman.py` legge i due zip CC0 (indirizzi nel suo docstring; tenerli fuori dal progetto) e modella il corpo a pochi
+  poligoni: età, muscoli, peso. `fbx_corpo.py` legge, mette in posa e riscrive gli FBX di `Personaggi/`.
+- `bagnanti.py` prende un `folla_*.fbx`, ne tiene testa, scheletro e nomi dei materiali, e sotto il collo mette il corpo nuovo.
+  I vertici della testa restano ai loro numeri: le forme del viso li chiamano per numero.
+- La stoffa che non aderisce (calzoncini, canottiera, pareo) è geometria a sé; il resto del costume è dipinto. Un corpo senza
+  costume non si scrive e non si guarda mai, nemmeno per prova. Solo adulti.
+- Un costume nuovo: una voce in `CORPI`, si rilancia con `--solo <numero>`, poi la riga in `personaggi.json`
+  (1000 + corpo x 3 + costume, `texture` = cartella `_tex_2` o `_tex_3`). Dopo ogni cambio `--lontani` rifà le figure leggere.
+- Le pose (steso, seduto, sullo sgabello) sono in `bagnanti.py` e finiscono in `pose_mare.json`: `--pose`.
+
 ## 3. Modelli generati (Meshy / Hugging Face): solo oggetti fermi, non personaggi animati
 
 - **Da immagine (TRELLIS, Meshy, UniRig, Mesh2Motion): provato e scartato** (dic 2026). Il corpo e le animazioni venivano finti, e gli script sono stati cancellati. Per un modello statico da foto resta lo Space HF `trellis-community/TRELLIS`, che col token gratuito in `HF_TOKEN` fa circa un modello al giorno; i personaggi animati si fanno con i flussi 1 e 2 qui sopra.

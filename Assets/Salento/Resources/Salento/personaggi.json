@@ -38,7 +38,30 @@
     { "model": 15,  "id": "giovane_1",    "nome": "Giovane salentino",         "archetipo": "giovane",    "risorsa": "Salento/Personaggi/folla_uomo_02","fallbackRisorsa": "Salento/Personaggi/uccio_estate",  "altezza": 1.00, "randomizza": true },
     { "model": 57,  "id": "tassista",     "nome": "Tassista",                  "archetipo": "paese",      "risorsa": "Salento/Personaggi/folla_uomo_03","fallbackRisorsa": "Salento/Personaggi/uccio_camicia", "altezza": 1.00, "randomizza": true },
     { "model": 131, "id": "guida",        "nome": "Guida locale",              "archetipo": "paese",      "risorsa": "Salento/Personaggi/folla_uomo_04","fallbackRisorsa": "Salento/Personaggi/uccio_estate",  "altezza": 0.99, "randomizza": true },
-    { "model": 196, "id": "turista",      "nome": "Turista",                   "archetipo": "turista",    "risorsa": "Salento/Personaggi/folla_donna_02","fallbackRisorsa": "Salento/Personaggi/uccio_estate", "altezza": 0.98, "randomizza": true }
+    { "model": 196, "id": "turista",      "nome": "Turista",                   "archetipo": "turista",    "risorsa": "Salento/Personaggi/folla_donna_02","fallbackRisorsa": "Salento/Personaggi/uccio_estate", "altezza": 0.98, "randomizza": true },
+    { "model": 1000, "id": "bagnante_uomo_01_1", "nome": "Bagnino", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_01", "altezza": 1.00, "randomizza": false },
+    { "model": 1001, "id": "bagnante_uomo_01_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_01", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_uomo_01_tex_2" },
+    { "model": 1002, "id": "bagnante_uomo_01_3", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_01", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_uomo_01_tex_3" },
+    { "model": 1003, "id": "bagnante_uomo_02_1", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_02", "altezza": 1.00, "randomizza": false },
+    { "model": 1004, "id": "bagnante_uomo_02_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_02", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_uomo_02_tex_2" },
+    { "model": 1005, "id": "bagnante_uomo_02_3", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_02", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_uomo_02_tex_3" },
+    { "model": 1006, "id": "bagnante_uomo_03_1", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_03", "altezza": 1.00, "randomizza": false },
+    { "model": 1007, "id": "bagnante_uomo_03_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_03", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_uomo_03_tex_2" },
+    { "model": 1008, "id": "bagnante_uomo_03_3", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_03", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_uomo_03_tex_3" },
+    { "model": 1009, "id": "bagnante_uomo_04_1", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_04", "altezza": 1.00, "randomizza": false },
+    { "model": 1010, "id": "bagnante_uomo_04_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_04", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_uomo_04_tex_2" },
+    { "model": 1011, "id": "bagnante_uomo_04_3", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_uomo_04", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_uomo_04_tex_3" },
+    { "model": 1012, "id": "bagnante_donna_01_1", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_01", "altezza": 1.00, "randomizza": false },
+    { "model": 1013, "id": "bagnante_donna_01_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_01", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_01_tex_2" },
+    { "model": 1014, "id": "bagnante_donna_01_3", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_01", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_01_tex_3" },
+    { "model": 1015, "id": "bagnante_donna_02_1", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_02", "altezza": 1.00, "randomizza": false },
+    { "model": 1016, "id": "bagnante_donna_02_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_02", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_02_tex_2" },
+    { "model": 1017, "id": "bagnante_donna_02_3", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_02", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_02_tex_3" },
+    { "model": 1018, "id": "bagnante_donna_03_1", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_03", "altezza": 1.00, "randomizza": false },
+    { "model": 1019, "id": "bagnante_donna_03_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_03", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_03_tex_2" },
+    { "model": 1020, "id": "bagnante_donna_03_3", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_03", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_03_tex_3" },
+    { "model": 1021, "id": "bagnante_donna_04_1", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_04", "altezza": 1.00, "randomizza": false },
+    { "model": 1022, "id": "bagnante_donna_04_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_04", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_04_tex_2" }
   ],
   "archetipi": [
     {
@@ -267,6 +290,13 @@
       "velocitaMax": 1.08,
       "tinteVestiti": ["#FFFFFF"],
       "tintePelle": ["#FFFFFF"]
+    },
+    {
+      "id": "bagnante",
+      "peso": 0,
+      "risorse": ["Salento/Personaggi/bagnante_uomo_02", "Salento/Personaggi/bagnante_uomo_03", "Salento/Personaggi/bagnante_uomo_04", "Salento/Personaggi/bagnante_donna_01", "Salento/Personaggi/bagnante_donna_02", "Salento/Personaggi/bagnante_donna_03", "Salento/Personaggi/bagnante_donna_04"],
+      "scalaMin": 0.96, "scalaMax": 1.04, "larghezzaMin": 0.97, "larghezzaMax": 1.05, "velocitaMin": 0.9, "velocitaMax": 1.05,
+      "tinteVestiti": ["#FFFFFF"], "tintePelle": ["#FFFFFF"]
     }
   ],
   "folla": {
