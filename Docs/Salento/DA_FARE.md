@@ -99,6 +99,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Memoria degli script**: 1,3 GB riservati dalla generazione del mondo e mai restituiti; su cellulare è il problema numero uno
 - [x] **Controllo partita a Unity appena aperto**: rifatto il 13 dicembre 2026, OK con 3483 MB (soglia 5500). I 5700 MB di prima erano l'editor aperto da molte partite
 - [ ] **Shader del terreno su cellulare**: è diventato pesante, va misurato su un telefono
+- [ ] **Auto lontane e immagini dei personaggi** (22/12/2026, fatto dal cloud: **da provare in Unity**)
+  - Oltre i 40 m ogni veicolo diventa un pezzo solo con un materiale (le livree due o tre), al posto di una ventina di pezzi e quasi trenta materiali: in media da 12.100 a 2.600 triangoli (`Core/AutoLontana.cs`, `Tools/veicoli_lontani.py`). Lampeggianti e luci di stop si vedono anche da lontano.
+  - Immagini dei personaggi: 512 per volti e vestiti di chi parla, 256 per la folla e per rilievi e riflessi. Tutte caricate, da circa 250 a 53 MB (conto a tavolino).
+  - Da fare sul PC: aprire Unity (reimporta 379 immagini), menu "Veicoli: estrai le texture dai modelli", giro di misura a Lecce e confronto con i numeri qui sotto; guardare se si nota il cambio delle auto a 40 m, di giorno, di notte e con una Gazzella che insegue.
 - [ ] **Lecce**: 862 MB di mesh contro i 527 di Galatina; alleggerire o caricare a pezzi
 - [ ] **Da fare alla prossima sessione dal PC** (servono Unity e le misure; deciso con l'utente il 15/12/2026)
   1. [x] **Filtro PS2**: fatto il 15/12/2026, la camera disegna direttamente a 480 righe. Scheda video da 10,0 a 9,2 ms a Lecce (circa -10%); sul PC i fotogrammi al secondo non cambiano perché il limite è il processore.
@@ -144,6 +148,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Scritta il 22/12/2026 in una sessione cloud, **non provata in gioco**. L'isola c'è tutta (`lobi` in `world.json`: un secondo cerchio), con gli isolati veri del DBT, su un pianoro a 7-14 m chiuso dalle mura (`Mura.cs`, `Tools/terrapieni.py`): porto, castello e spiaggia della Purità stanno in basso.
   - Da guardare: salire in auto dal castello alla città; la rampa a piedi dalla Purità; che non si cada attraverso il suolo o le mura lungo il bordo; che i passanti camminino sul pianoro e non dentro il muro; che le auto del traffico non finiscano giù; il tempo di caricamento arrivando a Gallipoli.
   - Manca: modelli veri di cattedrale di Sant'Agata, ponte del Seicento e mercato del pesce (oggi edifici generici).
+- [ ] **Isolati in salita**: un isolato intero stava a una quota sola e a valle un muraglione copriva portoni e vetrine (via De Pace a Gallipoli, Castro)
+  - Scritto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; i paesi sono stati costruiti fuori da Unity col codice vero e guardati). `OsmTownBuilder.Gradoni`: 462 isolati in 12 paesi diventano file di case, ognuna alla sua quota, con il muro in comune liscio. Castro ha quasi il doppio dei triangoli di prima.
+  - Da guardare: fotogrammi al secondo e tempo di caricamento a Castro; si entra nei negozi di via De Pace; nessuna fessura fra una casa e l'altra.
+- [ ] **Otranto vecchia**: sul porto le case sono alte 5-6 piani perché l'altezza vera comprende i bastioni, che nel gioco mancano. Servono le mura, come a Gallipoli (`Tools/terrapieni.py`)
 - [ ] **Nardò**: innestare la Guglia dell'Immacolata dettagliata (`nardo_guglia_immacolata` nello script) nella piazza
 - [ ] **Castello di Gallipoli**: scegliere la versione
 - [ ] **Paesi non ricontrollati** dopo le ultime modifiche: Copertino e Corigliano (fossati), Torre San Giovanni e Porto Cesareo (scoglio a quota bassa)

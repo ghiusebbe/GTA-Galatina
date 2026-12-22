@@ -36,6 +36,7 @@ namespace Salento.Core
         float m_explodeAt = -1f, m_nextCrashDamage;
         Ped m_lastAttacker;
         CarParts m_parts;   // sportelli, vetri, paraurti: solo sui modelli che li hanno
+        AutoLontana m_lontana;   // versione leggera oltre i 40 m: solo sui modelli che ce l'hanno
 
         [Range(-1, 1)] public float accelerator, steering;
         public bool handBrake = true;
@@ -110,7 +111,9 @@ namespace Salento.Core
                 new Vector3(-wx, s.wheelRadius + 0.11f, -wz), new Vector3(wx, s.wheelRadius + 0.11f, -wz)
             };
             Vector3 size = s.size;
-            if (FitToModel(m_visual, pos, ref s.wheelRadius, ref size))
+            bool conRuote = FitToModel(m_visual, pos, ref s.wheelRadius, ref size);
+            Vector3 centroRuote = (pos[0] + pos[1] + pos[2] + pos[3]) / 4f - Vector3.up * 0.11f;   // quello vero del modello
+            if (conRuote)
             {
                 HalfWidth = size.x / 2;
                 if (!ShowsDriver)
@@ -119,6 +122,7 @@ namespace Salento.Core
             m_bodySize = size;
             m_parts = CarParts.For(this, m_visual);
             Stemmi.Attacca(transform, m_visual, model, m_kind);   // stemma della marca davanti, scritta del modello dietro
+            if (conRuote) m_lontana = AutoLontana.Attacca(transform, m_visual, model, centroRuote, size);   // per ultima: conta tutti i pezzi
 
             // Su moto e Ape allarghiamo leggermente la carreggiata fisica invisibile così non si ribaltano mai di lato
             if (m_kind == "moto")
@@ -432,6 +436,7 @@ namespace Salento.Core
             {
                 m_lastBrakeLights = brakeOn;
                 Looks.SetBrakeLights(transform, brakeOn);
+                if (m_lontana != null) m_lontana.Stop(brakeOn);
             }
 
             UpdateHeadlights();
@@ -613,7 +618,11 @@ namespace Salento.Core
         }
 
         /// <summary>Vernicia la carrozzeria con una tinta salentina.</summary>
-        public void Paint(Color color) => Looks.Paint(transform, color);
+        public void Paint(Color color)
+        {
+            Looks.Paint(transform, color);
+            if (m_lontana != null) m_lontana.Vernicia(color);
+        }
 
         /// <summary>Colore attuale della carrozzeria e dei cerchioni (l'officina li rimette se non compri).</summary>
         public Color CurrentPaint => Looks.PaintOf(transform);
