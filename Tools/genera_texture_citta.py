@@ -3,15 +3,17 @@ Genera le texture procedurali coerenti con la palette del Salento per gli edific
 i vicoli e le terrazze di tutta la città (usate a runtime da SalentoMaterials.cs e OsmTownBuilder.cs):
 
   Assets/Salento/Resources/Salento/Textures/
-    - pietra_leccese.png, tufo.png, intonaco_calce.png, intonaco_panna.png, intonaco_ocra.png
+    - pietra_leccese.png, tufo.png
     - lastrico.png, basolato.png
     - con --varianti: facciata_<id>.png (piani sopra, 2 campate x 2 piani: nobile sotto, normale sopra)
-      e facciata_pt_<id>.png (piano terra), id s1..s9 centri storici, r1..r6 case recenti; elenco in facciate.json
+      e facciata_pt_<id>.png (piano terra), id s1..s9 centri storici, r1..r6 case recenti; elenco in facciate.json;
+      intonaco_<colore>.png (muri lisci delle stesse case)
 
 Uso (da Blender, non richiede PIL):
     blender -b --python Tools/genera_texture_citta.py
     blender -b --python Tools/genera_texture_citta.py -- --varianti   (facciate facciata_s*/r* + Resources/Salento/facciate.json)
 """
+import copy
 import math
 import os
 import bpy
@@ -52,14 +54,6 @@ def seamless_noise(h, w, gh, gw, rng):
     c01 = grid[y1[:, None], x0[None, :]]
     c11 = grid[y1[:, None], x1[None, :]]
     return (c00 * (1 - fx) + c10 * fx) * (1 - fy) + (c01 * (1 - fx) + c11 * fx) * fy
-
-
-def plaster(h, w, base_rgb, rng, stain_amp=0.055):
-    t = np.ones((h, w, 3), dtype=np.float32) * np.array(base_rgb, dtype=np.float32)
-    n1 = seamless_noise(h, w, 6, 6, rng) * stain_amp
-    n2 = seamless_noise(h, w, 24, 24, rng) * (stain_amp * 0.45)
-    grain = rng.uniform(-0.015, 0.015, (h, w)).astype(np.float32)
-    return np.clip(t * (1.0 + n1 + n2 + grain)[..., None], 0.0, 1.0)
 
 
 def stone_blocks(h, w, base_rgb, courses, per_row, rng, jitter=0.065, joint=0.80):
@@ -104,10 +98,26 @@ COLATURE = []
 # (Tools/modelli/kit_facciate.py), così da vicino hanno rilievo e da lontano resta il disegno
 ELEMENTI = []
 KIT = {}
+ESISTENTI = {}      # pezzi già modellati (Tools/modelli/kit_facciate.json)
 
 
 def _rgb(c):
     return [round(float(x), 2) for x in c]
+
+
+def pezzo_simile(spec):
+    """Nome del pezzo già modellato uguale a 'spec', a parte un soffio di differenza nel colore della cornice
+    (viene dal muro: ritoccando l'intonaco cambierebbe il nome, e nel gioco il modello non si troverebbe più)."""
+    if not ESISTENTI:
+        import json
+        p = os.path.join(HERE, "modelli", "kit_facciate.json")
+        ESISTENTI.update(json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"": {}})
+    col = spec.get("cornice")
+    if not isinstance(col, list):
+        return None
+    vicini = [(max(abs(a - b) for a, b in zip(col, v["cornice"])), k) for k, v in ESISTENTI.items()
+              if isinstance(v.get("cornice"), list) and {**v, "cornice": 0} == {**spec, "cornice": 0}]
+    return min(vicini)[1] if vicini and min(vicini)[0] <= 0.04 else None
 
 
 def registra(**spec):
@@ -122,6 +132,9 @@ def registra(**spec):
             spec[k] = int(v)
     import hashlib, json as _j
     nome = "kit_" + spec["t"] + "_" + hashlib.md5(_j.dumps(spec, sort_keys=True).encode()).hexdigest()[:8]
+    simile = pezzo_simile(spec)
+    if simile:
+        nome, spec = simile, ESISTENTI[simile]
     KIT[nome] = spec
     ELEMENTI.append({"k": nome, "u": round(cx / 512.0, 4), "v": round(y0 / 256.0, 4)})
 
@@ -532,9 +545,6 @@ def main(force_procedural=False):
     base_specs = [
         ("pietra_leccese.png", lambda: stone_blocks(256, 256, (0.886, 0.745, 0.502), 12, 5, rng, 0.06, 0.84)),
         ("tufo.png",           lambda: tufo_wall(256, 256, rng)),
-        ("intonaco_calce.png", lambda: plaster(256, 256, (0.94, 0.925, 0.886), rng, 0.045)),
-        ("intonaco_panna.png", lambda: plaster(256, 256, (0.91, 0.86, 0.77), rng, 0.055)),
-        ("intonaco_ocra.png",  lambda: plaster(256, 256, (0.87, 0.77, 0.59), rng, 0.06)),
         ("lastrico.png",       lambda: stone_blocks(256, 256, (0.76, 0.74, 0.70), 6, 6, rng, 0.05, 0.82)),
         ("basolato.png",       lambda: stone_blocks(256, 256, (0.78, 0.72, 0.60), 8, 4, rng, 0.08, 0.73)),
     ]
@@ -655,8 +665,40 @@ STILI_RECENTI = {
 ZONA_RECENTI = {"r7": "costa", "r8": "costa", "r9": "lecce"}
 
 
+# come è steso l'intonaco: calce a pennello, malta lisciata col frattazzo, spruzzato fine
+FINITURA = {"calce": "pennello", "bianco": "pennello", "celeste": "pennello",
+            "grigio": "spruzzato", "verdino": "spruzzato", "lilla": "spruzzato"}         # gli altri: frattazzo
+
+
+def intonaco(h, w, colore, rng):
+    """Intonaco dipinto, disegnato grande quanto la texture: niente macchioline che tornano sempre uguali.
+    256 px = 3,8 m. Sulle facciate le sfumature sono più larghe; sui muri lisci restano leggere, perché si ripetono."""
+    nuvole = frattale(h, w, rng, max(2, w // 128), 6, 0.5)
+    k = 1 + (0.035 if h * w > 256 * 256 else 0.018) * nuvole
+    chiazze = frattale(h, w, rng, w // 24, 4, 0.6)                    # asciugato a chiazze da un palmo
+    finitura = FINITURA.get(colore, "frattazzo")
+    yy, xx = np.mgrid[0:h, 0:w]
+    py = (16 * seamless_noise(h, w, h // 40, w // 40, rng)).astype(int)       # storce le passate
+    px = (16 * seamless_noise(h, w, h // 40, w // 40, rng)).astype(int)
+    if finitura == "pennello":
+        # pennellate corte, qualcuna di traverso
+        piedi = seamless_noise(h, w, h // 18, w // 2, rng)[(yy + py) % h, (xx + px // 2) % w]
+        coricata = seamless_noise(h, w, h // 2, w // 18, rng)[(yy + py // 2) % h, (xx + px) % w]
+        dove = np.clip(0.5 + 2 * frattale(h, w, rng, w // 40, 3, 0.5), 0, 1)
+        k += 0.014 * chiazze + 0.013 * (piedi * dove + coricata * (1 - dove))
+    elif finitura == "frattazzo":
+        # segni leggeri del frattazzo, visibili solo qua e là
+        righe = seamless_noise(h, w, h // 3, w // 12, rng)[(yy + 2 * py) % h, (xx + 2 * px) % w]
+        k += 0.022 * chiazze + 0.014 * righe * np.clip(0.3 + 1.5 * frattale(h, w, rng, w // 50, 3, 0.5), 0, 1)
+    else:
+        k += 0.012 * chiazze + 0.026 * seamless_noise(h, w, h // 3, w // 3, rng)
+    k += rng.uniform(-0.012, 0.012, (h, w))
+    polvere = np.clip(nuvole * 0.5, -0.5, 0.5)[..., None] * np.array((0.0, 0.006, 0.022))    # dov'è scuro è più caldo
+    return np.clip(np.array(COLORI[colore]) * (k[..., None] + polvere), 0, 1).astype(np.float32)
+
+
 def tinta(colore, rng):
-    """Sfondo d'intonaco: la foto della calce ricolorata (resta la grana vera), o il procedurale."""
+    """Sfondo del muro: intonaco colorato, o pietra e tufo a vista."""
     def _bg(h, w, r):
         if colore == "muratura":
             return muratura(h, w, r)
@@ -665,10 +707,7 @@ def tinta(colore, rng):
         if colore == "pietra":
             real = load_base("pietra_leccese", h, w)
             return real if real is not None else stone_blocks(h, w, (0.886, 0.745, 0.502), 10, 8, r, 0.06, 0.84)
-        base = load_base("intonaco_calce", h, w)
-        if base is None:
-            return plaster(h, w, COLORI[colore], r, 0.05)
-        return np.clip(base / base.reshape(-1, 3).mean(axis=0) * np.array(COLORI[colore], dtype=np.float32), 0, 1)
+        return intonaco(h, w, colore, copy.deepcopy(r))     # la copia: finestre e crepe restano dove sono
     return _bg
 
 
@@ -726,20 +765,19 @@ def bolle(img, rng, H, W, xx, yy, piatto, zone, quante, grandi):
 def muratura(H, W, rng, alto=17, lungo=34):
     """Muro in conci di tufo (50x25 cm) a corsi sfalsati con la malta: quello che c'è sotto l'intonaco.
     Ripetibile in orizzontale (W multiplo di 'lungo')."""
-    tufo = load_base("tufo", H, W, scale=2)
-    if tufo is None:
-        tufo = np.full((H, W, 3), (0.80, 0.70, 0.52), dtype=np.float32)
-    # il tufo salentino è giallo-crema, non bruno: la foto si scalda e si schiarisce
-    img = np.clip(tufo / tufo.reshape(-1, 3).mean(axis=0) * np.array((0.82, 0.73, 0.55), dtype=np.float32), 0, 1)
+    # il tufo salentino è giallo-crema, non bruno, e ha la grana porosa
+    r2 = copy.deepcopy(rng)
+    grana = 1 + 0.05 * frattale(H, W, r2, 6, 6, 0.75) + r2.uniform(-0.03, 0.03, (H, W)).astype(np.float32)
+    img = np.array((0.82, 0.73, 0.55), dtype=np.float32) * grana[..., None]
     malta = np.array((0.80, 0.75, 0.64), dtype=np.float32)
     for k, y in enumerate(range(0, H, alto)):
         sfasa = (k % 2) * lungo // 2 + int(rng.integers(-4, 5))
-        img[y:y + alto] *= np.float32(rng.uniform(0.9, 1.06))
+        img[y:y + alto] *= np.float32(rng.uniform(0.98, 1.02))
         for x in range(-lungo, W + lungo, lungo):
             x0 = (x + sfasa) % W
             l = lungo + int(rng.integers(-5, 6))
             xs = (np.arange(x0, x0 + l) % W)
-            img[y:y + alto, xs] *= np.float32(rng.uniform(0.93, 1.05))   # concio più o meno cotto dal sole
+            img[y:y + alto, xs] *= np.float32(rng.uniform(0.89, 1.06))   # concio più o meno cotto dal sole
             img[y:y + alto, xs[:1]] = malta * np.float32(rng.uniform(0.85, 1.0))                  # giunto verticale
         img[y:y + 1] = malta * 0.92                                                          # letto di malta
         img[min(H - 1, y + 2)] *= 0.85                                                       # ombra sotto il concio
@@ -916,14 +954,23 @@ def invecchia(img, rng, terra=False, storico=True, marcapiano_y=None, vecchio=Fa
     piatto = piatto0 & (np.abs(img - np.median(img.reshape(-1, 3), axis=0)).sum(axis=-1) < 0.3)
     if strati and storico:
         # tinte vecchie: dove la pittura nuova si è sfogliata si vede quella di prima (ocra, rosa, calce)
+        # due sole tinte per casa, le più diverse dal muro di adesso
+        muro_ora = np.median(img.reshape(-1, 3), axis=0)
+        vecchie = sorted(("calce", "ocra", "pesca", "grigio"), key=lambda c: -np.abs(COLORI[c] - muro_ora).sum())[:2]
+        sfoglia = frattale(H, W, copy.deepcopy(rng), 10, 5, 0.65)
+        gia = np.zeros((H, W), dtype=bool)
         for _ in range(int(rng.integers(4, 8))):
-            vecchia = np.array(list(COLORI.values())[int(rng.integers(len(COLORI)))], dtype=np.float32)
+            k = int(rng.integers(len(COLORI)))
+            vecchia = np.array(COLORI[vecchie[k % 2]], dtype=np.float32)
             cx, cy = rng.uniform(0, W), rng.uniform(H * 0.05, H * 0.95)
             rx, ry = rng.uniform(20, 70), rng.uniform(10, 35)
-            r = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 + 0.5 * seamless_noise(H, W, max(2, H // 12), 40, rng)
-            m = (r < 1.0) & piatto
+            r = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 + 0.5 * seamless_noise(H, W, max(2, H // 12), 40, rng) + 0.9 * sfoglia
+            m = (r < 1.0) & piatto & ~gia
+            if not m.any():
+                continue
             img[m] = img[m] / np.maximum(img[m].mean(axis=0), 1e-3) * vecchia * 0.97
-            orlo = (r >= 1.0) & (r < 1.12) & piatto
+            orlo = (r >= 1.0) & (r < 1.12) & piatto & ~gia
+            gia |= m | orlo
             img[orlo] = np.minimum(img[orlo] * 1.1, 1)          # bordo della pellicola sollevata
     if storico:
         # intonaco caduto a bolle: dove c'è umidità (base, sotto davanzali e marcapiano) e qualche punto a caso
@@ -1217,11 +1264,10 @@ def varianti():
         stile(sid, False, "intonaco_" + st[0],
               lambda: facciata_recente(st, 500 + k), lambda: piano_terra_recente(st, 600 + k),
               lambda: piano_terra_recente(st, 800 + k, vecchio=True), ZONA_RECENTI.get(sid, ""))
-    # intonaci lisci dei colori nuovi (lati corti e muri ciechi)
+    # intonaci lisci (lati corti e muri ciechi)
+    for k, colore in enumerate(COLORI):
+        save_png(intonaco(256, 256, colore, np.random.default_rng([7, k])), f"intonaco_{colore}.png")
     rng = np.random.default_rng(7)
-    for colore in COLORI:
-        if colore != "calce":
-            save_png(tinta(colore, rng)(256, 256, rng), f"intonaco_{colore}.png")
     save_png(muratura(255, 272, rng), "intonaco_muratura.png")
     save_png(pietrame(256, 256, rng), "intonaco_pietrame.png")
     pannelli_edicole()

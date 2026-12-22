@@ -18,11 +18,8 @@ OUT = os.path.normpath(os.path.join(HERE, "..", "Assets", "Salento", "Resources"
 # nome di gioco -> (file Poly Haven, lato px, tinta media su palette o None, appiattisci_luce)
 # le tinte sono allineate a SalentoMaterials.cs / genera_texture_citta.py
 RICETTE = {
-    # muri degli edifici (fondo delle facciate disegnate)
+    # muri degli edifici (gli intonaci li disegna genera_texture_citta.py --varianti)
     "pietra_leccese":  ("sandstone_blocks_08.jpg",  256, (0.886, 0.745, 0.502), False),
-    "intonaco_calce":  ("white_stucco_02.jpg",       256, (0.940, 0.925, 0.886), True),
-    "intonaco_panna":  ("white_stucco_02.jpg",       256, (0.910, 0.860, 0.770), True),
-    "intonaco_ocra":   ("white_stucco_02.jpg",       256, (0.870, 0.770, 0.590), True),
     # terreno (strade, pavimenti, tufo, prato e muretti a secco: Tools/genera_texture_suoli.py)
     "terra_rossa":     ("brown_mud_dry.jpg",         256, (0.560, 0.330, 0.210), False),
 }
