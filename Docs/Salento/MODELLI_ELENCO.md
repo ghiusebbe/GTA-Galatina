@@ -46,6 +46,7 @@ Stato dei modelli fatti:
 | Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | da importare | dicembre 2026; rilievi modellati, lato nord liscio |
 | Nardò | Piazza Salandra, Guglia dell'Immacolata | `nardo_piazza` | da importare | dicembre 2026; 12.052 triangoli |
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | da importare | dicembre 2026; colori stimati da foto in bianco e nero |
+| Nardò | Chiesa di San Domenico | `nardo_san_domenico` | in gioco | dicembre 2026; 106.363 triangoli; prefab scritto senza Unity, non ancora visto in gioco; stimati campanile, lato destro e coro (vedi `Tools/sorgenti/nardo_san_domenico/LEGGIMI.md`) |
 | Santa Maria di Leuca | Basilica De Finibus Terrae e colonna | `leuca_basilica` | da importare | dicembre 2026; corpo dietro e portici del convento semplificati |
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
@@ -66,7 +67,6 @@ edifici generici.
 | Paese | Luogo proposto | Note |
 |---|---|---|
 | Nardò | Sedile e Chiesa di San Trifone (Piazza Salandra) | completano la piazza attorno alla guglia |
-| Nardò | Chiesa di San Domenico | la Fontana del Toro è appoggiata al suo muro |
 | Gallipoli | Cattedrale di Sant'Agata | facciata barocca molto intagliata |
 | Gallipoli | Ponte seicentesco e mercato del pesce | accanto al castello e alla Fontana Greca |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
