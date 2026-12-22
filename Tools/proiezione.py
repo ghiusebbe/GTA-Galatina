@@ -101,7 +101,7 @@ class Piega:
 
 
 if __name__ == "__main__":
-    p = Proiezione({"origin": {"lat": 40.17422, "lon": 18.16949}, "mapScale": 0.35, "mapPush": 1500, "mapPushRadius": 6000})
+    p = Proiezione({"origin": {"lat": 40.17422, "lon": 18.16949}, "mapScale": 0.30, "mapPush": 1500, "mapPushRadius": 6000})
     for a in ((40.17422, 18.16949), (40.18897, 18.20887), (40.35267, 18.17266), (39.797, 18.363)):
         assert max(abs(u - v) for u, v in zip(p.vero(*p.gioco(*a)), a)) < 1e-9
     print("ok")

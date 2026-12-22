@@ -328,6 +328,7 @@ def main():
     for poi in mondo["pois"]:
         if poi["id"] in FERMI:
             x, z = gioco(poi["lat"], poi["lon"])
+            x, z = x + poi.get("offset", {}).get("x", 0.0), z + poi.get("offset", {}).get("y", 0.0)
             lontano = np.minimum(lontano, smoothstep(150.0, 300.0, np.hypot(X - x, Z - z)))
     for p in paesi:
         d = zona.fuori(p, X - p["cx"], Z - p["cz"]) + p["r"]
@@ -514,7 +515,7 @@ def main():
             for poi in mondo["pois"] if not s.get("tipo") else ():
                 if poi["id"] in FERMI:
                     for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
-                        if math.dist(capo, gioco(poi["lat"], poi["lon"])) < 100:
+                        if math.dist(capo, luogo(poi)) < 100:
                             q = np.minimum(q, campiona(h, np.array([(capo[1] - z0) / CELLA]), np.array([(capo[0] - x0) / CELLA]))[0] + sale * metri)
             # bivi: chi si stacca da un'altra strada parte dalla sua quota, e da lì sale o scende con la pendenza giusta
             if not s.get("tipo"):

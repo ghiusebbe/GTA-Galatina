@@ -78,7 +78,7 @@
     },
     {
       "type": "timer",
-      "seconds": 510
+      "seconds": 470
     },
     {
       "type": "deliver",

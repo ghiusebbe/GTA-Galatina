@@ -41,7 +41,7 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 
 - Tempi: misura la distanza tra i luoghi e dai un `timer` che si fa a ~70% della velocità massima del veicolo: deve
   essere teso, non frustrante. **Attenzione alla scala**: dentro un paese è 1:1, ma tra un paese e l'altro (e per i
-  luoghi fuori paese) la distanza vera va moltiplicata per `mapScale` (0,35 in `world.json`), altrimenti il timer viene
+  luoghi fuori paese) la distanza vera va moltiplicata per `mapScale` (0,30 in `world.json`), altrimenti il timer viene
   quasi triplo. Non fare il conto a mano: `python3 Tools/anteprima_missione.py <id missione> <immagine.png>` stampa per
   ogni tappa distanza e tempo al 70% con il veicolo usato, dice se ogni `timer` è stretto, giusto o largo, e disegna
   dove compaiono personaggi, veicoli e obiettivi sulla pianta del paese (mostrala all'utente). Per due luoghi soli:

@@ -239,7 +239,7 @@
     },
     {
       "type": "timer",
-      "seconds": 360
+      "seconds": 350
     },
     {
       "type": "deliver",

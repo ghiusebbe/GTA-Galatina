@@ -57,7 +57,9 @@ namespace Salento.World
         /// <param name="direzione">direzione della strada vicina al punto, o zero se non ce n'è</param>
         public Campi(Bounds bounds, System.Func<Vector2, Vector2> direzione)
         {
-            m_cx0 = Mathf.FloorToInt(bounds.min.x / Lato) - 1; m_cz0 = Mathf.FloorToInt(bounds.min.z / Lato) - 1;
+            // l'angolo resta fermo anche se la mappa si restringe: i numeri a caso si contano da qui, e i campi attorno ai luoghi
+            // fatti su misura (uliveto di nonna Tetta) devono restare quelli
+            m_cx0 = Mathf.Min(-34, Mathf.FloorToInt(bounds.min.x / Lato) - 1); m_cz0 = Mathf.Min(-36, Mathf.FloorToInt(bounds.min.z / Lato) - 1);
             m_ncx = Mathf.Min(N, Mathf.CeilToInt(bounds.max.x / Lato) + 1 - m_cx0);
             m_ncz = Mathf.Min(N, Mathf.CeilToInt(bounds.max.z / Lato) + 1 - m_cz0);
             var rng = new System.Random(160);
