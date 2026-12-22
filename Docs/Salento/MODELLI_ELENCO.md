@@ -56,6 +56,7 @@ Stato dei modelli fatti:
 | Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | dicembre 2026; spostata al posto giusto (angolo Via Vittorio Emanuele - Via Umberto I) con le foto aeree; da una sola foto: altezza (16,9 m), lapide e stemma stimati (vedi `Tools/sorgenti/galatina_torre_orologio/LEGGIMI.md`) |
 | Tutti (tranne Galatina) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 15 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
 | Tutti | Semaforo | `semaforo` | in gioco | dicembre 2026; arredo (`Tools/modelli/semaforo.py`), 432 triangoli; la luce accesa la disegna `Semafori.cs` |
+| Campagna | Arredi dei campi: muretti, fichi d'India, vigne, orti, balle, serra, pannelli solari, casolari (3), pozzo, vasca, menhir, dolmen, specchia, traìno, palo della luce... | `Props/` (31 pezzi) | in gioco | dicembre 2026; `Tools/modelli/campagna_arredi.py`, 12-1.550 triangoli l'uno; non ancora visti in gioco |
 | Stazioni | Automotrice | `treno` | in gioco | dicembre 2026; modello di pasticcia (Sketchfab, CC-BY 4.0) ridipinto celeste e bianco, script `Modelli/treno.py` |
 
 ## Da fare

@@ -112,6 +112,7 @@ namespace Salento.World
             var px = new Color32[128 * 128];
             var rng = new System.Random(7);
             for (int i = 0; i < px.Length; i++) px[i] = new Color32((byte)rng.Next(256), (byte)rng.Next(256), (byte)rng.Next(256), 255);
+            Campi.Rumore = px;   // i muretti veri seguono lo stesso rumore dei confini dipinti
             r.SetPixels32(px); r.Apply(true);
             m_terreno.SetTexture("_Rumore", r);
             Shader.SetGlobalTexture("_SalentoCampi", Texture2D.blackTexture);   // li mette CountrysideGenerator
@@ -165,11 +166,16 @@ namespace Salento.World
         }
 
         /// <summary>Muretto a secco della zona (macchie di qualche centinaio di metri): calcare chiaro, dorato o vecchio con i licheni.</summary>
-        public Material PietraSeccaDi(Vector3 p)
+        public Material PietraSeccaDi(Vector3 p) => MurettiDeiCampi[QualePietra(p)];
+
+        /// <summary>Le tre pietre dei muretti, nell'ordine di QualePietra.</summary>
+        public Material[] MurettiDeiCampi => m_muretti ??= new[] { PietraSecca, Versione("muretto_dorato", PietraSecca, 0.05f), Versione("muretto_vecchio", PietraSecca, 0.05f) };
+        Material[] m_muretti;
+
+        public static int QualePietra(Vector3 p)
         {
             float n = Mathf.PerlinNoise(p.x * 0.0031f + 211.3f, p.z * 0.0031f + 97.7f);
-            return n < 0.4f ? Versione("muretto_dorato", PietraSecca, 0.05f)
-                : n > 0.6f ? Versione("muretto_vecchio", PietraSecca, 0.05f) : PietraSecca;
+            return n < 0.4f ? 1 : n > 0.6f ? 2 : 0;
         }
 
         /// <summary>Pietra leccese di una chiesa: dorata, chiara o vecchia e annerita, sempre la stessa per lo stesso posto.</summary>

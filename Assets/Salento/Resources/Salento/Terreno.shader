@@ -64,7 +64,7 @@ Shader "Salento/Terreno"
             float4 m = tex2D(_SalentoSuolo, (w + sposta - _SalentoSuoloRect.xy) * _SalentoSuoloRect.zw);
             // bordi fra i suoli netti e frastagliati (prima sfumavano in nuvole larghe metri)
             m = saturate((m - 0.5) * 5.0 + 0.5 + fine * 2.2 + grana * 1.2 + (chiazze - 0.5) * 0.9);
-            float4 f = tex2D(_SalentoCampi, (w + medio * 16 + fine * 3 - _SalentoCampiRect.xy) * _SalentoCampiRect.zw);
+            float4 f = tex2D(_SalentoCampi, (w + medio * 10 + fine * 3 - _SalentoCampiRect.xy) * _SalentoCampiRect.zw);
 
             float2 uv = w * 0.11;
             float misto = smoothstep(0.3, 0.7, chiazze + fine * 0.3);
@@ -80,11 +80,13 @@ Shader "Salento/Terreno"
             fixed3 erbaTex = fixed3(0.36, 0.43, 0.19) * (0.45 + dot(campo, fixed3(0.4, 0.4, 0.4)) * 1.5) * (0.85 + chiazze * 0.3);
             float verde = smoothstep(0.6, 0.68, f.g) * f.r * coltura;
             c = lerp(c, erbaTex, verde * 0.9);
-            float2 nelCampo = frac((w + medio * 16 + fine * 3) / 160.0) * 160.0;
+            float2 nelCampo = frac((w + medio * 10 + fine * 3) / 160.0) * 160.0;
             float confine = min(min(nelCampo.x, 160 - nelCampo.x), min(nelCampo.y, 160 - nelCampo.y));
             float erba = (1 - smoothstep(1.2, 4.5 + chiazze * 4, confine)) * coltura;
             c = lerp(c, erbaTex * fixed3(1.05, 0.95, 0.8), erba * 0.7);
-            float muretto = (1 - smoothstep(0.45, 0.7, confine)) * coltura * step(0.3, largo);
+            // da vicino il muretto è vero (Campi.cs, stesso percorso): dipinto solo dove quello non si disegna più
+            float muretto = (1 - smoothstep(0.45, 0.7, confine)) * coltura * step(0.3, largo)
+                * smoothstep(260, 330, distance(IN.worldPos, _WorldSpaceCameraPos));
             c = lerp(c, sparsa(_Roccia, uv * 3, misto) * (1.05 + grana * 0.5), muretto);
             c = lerp(c, tex2D(_Incolto, uv).rgb, m.r);
             c = lerp(c, tex2D(_Bosco, uv).rgb, m.g);

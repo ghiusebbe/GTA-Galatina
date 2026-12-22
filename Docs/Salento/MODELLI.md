@@ -49,6 +49,12 @@ Misure e orientamento dall'ingombro reale su OpenStreetMap. Script: `Tools/model
 JSON leggero in `Resources/Salento/Props/`: il gioco li copia migliaia di volte nella campagna. I muretti a secco
 hanno la sezione a trapezio e la texture delle pietre (`Resources/Salento/Textures/muretto*.png`, tre versioni: chiaro, dorato, vecchio; `Tools/genera_texture_suoli.py`).
 
+`Tools/modelli/campagna_arredi.py` (Python e basta, senza Blender) crea quello che riempie i campi: muretti da 6 m, fichi
+d'India, agave, vigna ad alberello e a spalliera, orti, spaventapasseri, erba, balle di fieno, serra, pannelli solari, tre
+casolari, pozzo, vasca, menhir, dolmen, specchia, legna, cassette, traìno, palo e filo della luce, più le texture
+`Textures/props/cmp_*.png`. Nel JSON la voce `box` sono le scatole di collisione. Li dispone `Scripts/World/Campi.cs`, campo per
+campo attorno alla camera.
+
 Sono **modelli stilizzati** (poche centinaia/migliaia di facce, colori pieni): riconoscibili, ma non copie esatte.
 Ogni modello è uno script Python: si apre, si cambia una misura, si rilancia.
 

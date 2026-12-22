@@ -72,7 +72,11 @@ namespace Salento.World
                 Debug.Log($"[Salento] Campagna: {alberi} alberi dall'uso del suolo");
                 // erba, cespugli e sassi: solo attorno alla camera, in gioco
                 if (Application.isPlaying && world.GetComponent<DettagliCampagna>() == null)
+                {
                     world.gameObject.AddComponent<DettagliCampagna>().Init(world, m);
+                    // muretti, vigne, orti, casolari, pali della luce: campo per campo attorno alla camera
+                    world.gameObject.AddComponent<Campi>().Init(world, m, props);
+                }
                 cs.Flush();
                 cd.Flush();
                 return;
@@ -127,11 +131,11 @@ namespace Salento.World
             cd.Flush();
         }
 
-        const float Campo = 160f;
+        public const float Campo = 160f;
         static Texture2D s_mappaCampi;
 
         /// <summary>Numero fra 0 e 1 fisso per il campo (colonna, riga) e per il seme: tipo di campo, tinta.</summary>
-        static float Sorte(int cx, int cz, int seme)
+        public static float Sorte(int cx, int cz, int seme)
         {
             uint h = (uint)(cx * 73856093) ^ (uint)(cz * 19349663) ^ (uint)(seme * 83492791);
             h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
@@ -139,7 +143,7 @@ namespace Salento.World
         }
 
         /// <summary>Il campo è un seminativo (terra lavorata, alberi solo sul bordo)? Altrimenti è un uliveto.</summary>
-        static bool Seminativo(int cx, int cz) => Sorte(cx, cz, 1) > 0.6f;
+        public static bool Seminativo(int cx, int cz) => Sorte(cx, cz, 1) > 0.6f;
 
         /// <summary>
         /// Alberi secondo l'uso del suolo, a campi da 160 m. Nelle colture: uliveti a file (sani o seccati dalla
@@ -171,6 +175,9 @@ namespace Salento.World
                 Quaternion q = Quaternion.Euler(0, Sorte(cx, cz, 3) * 90f, 0);
                 bool malato = Mathf.PerlinNoise(c.x * 0.0004f + 50f, c.z * 0.0004f + 50f) < deadRatio + 0.2f;
                 bool uliveto = false;
+                // casolari, pozzi, menhir... e i campi senza alberi in mezzo (vigne, serre, pannelli): gli alberi ci girano attorno
+                bool punto = Campi.Punto(world, cx, cz, out Vector3 pp, out float pr, out _, out _);
+                bool pieno = seminativo && Campi.UsoDi(cx, cz) <= Campi.Uso.Solare;
                 // controlli costosi una volta per campo: albero per albero solo dove servono davvero
                 Vector2 c2 = new Vector2(c.x, c.z);
                 bool vicinoPaese = world.IsInsideAnyTown(c2, 30f + Giro), vicinoLuogo = world.IsInsidePoiClearance(c2, 4f + Giro);
@@ -183,6 +190,8 @@ namespace Salento.World
                     Vector3 p = c + q * new Vector3(lx, 0, lz);
                     float bordo = Mezzo - Mathf.Max(Mathf.Abs(p.x - c.x), Mathf.Abs(p.z - c.z));   // distanza dal confine del campo
                     if (bordo < 0f) continue;
+                    if (punto && (p - pp).sqrMagnitude < (pr + 5f) * (pr + 5f)) continue;
+                    if (pieno && bordo >= 12f && Suolo.Classe(p.x, p.z) == Suolo.Coltura) continue;
                     // la campagna si apre e si chiude: macchie larghe 300-400 m più o meno fitte
                     float fitto = Mathf.PerlinNoise(p.x * 0.0028f + 9f, p.z * 0.0028f + 3f);
                     int classe = Suolo.Classe(p.x, p.z);
@@ -226,7 +235,7 @@ namespace Salento.World
                     }
                 }
                 // una pajara ogni tanto, al centro di un uliveto
-                if (uliveto && R() < 0.04f && pajare.Count > 0 && Suolo.Classe(c.x, c.z) == Suolo.Coltura
+                if (uliveto && R() < 0.04f && !punto && pajare.Count > 0 && Suolo.Classe(c.x, c.z) == Suolo.Coltura
                     && world.IsOnLand(c) && !world.IsInsideAnyTown(c2, 30f) && world.DistanceToNearestRoad(c2, out _) > 12f)
                     props.Add(pajare[n % pajare.Count], cs.At(c), cd.At(c), c, R() * 360f, 1f);
             }

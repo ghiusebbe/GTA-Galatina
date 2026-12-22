@@ -22,6 +22,7 @@ poi cerca `error CS` nel log.
 | `World/OsmTownBuilder.cs`, `TownGenerator.cs` | Paesi da OSM o procedurali |
 | `World/LandmarkBuilder.cs` | Monumenti: prefab da `Resources/Salento/Landmarks/<id>`, altrimenti forma generata |
 | `World/CountrysideGenerator.cs` | Campagna: muretti a secco (`MeshBatcher.AddWall`, 0,5-0,85 m di spessore), ulivi, campi |
+| `World/Campi.cs` | Che cosa c'è in ogni campo da 160 m (vigne, orti, serre, casolari, muretti, pali): solo attorno alla camera, tutto dal caso fisso di `Sorte`. Il percorso dei muretti ripete i conti di `Terreno.shader`: si cambiano insieme |
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |

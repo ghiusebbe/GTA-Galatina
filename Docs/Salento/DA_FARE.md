@@ -109,7 +109,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 ## 6. Mondo: cose lasciate a metà
 
 - [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
-- [ ] **Muretti dei campi**: ora sono dipinti sul terreno, da vicino sono piatti
+- [x] **Muretti dei campi**: fatti il 22/12/2026 in 3D (`Campi.cs`), con varchi e tratti crollati; dipinti sul terreno solo oltre i 300 m
+- [ ] **Campagna piena** (vigne, orti, serre, casolari, pali della luce...): fatta il 22/12/2026, mai vista in Unity. Da controllare: fotogrammi in campagna (F3), auto che passano dai varchi, casolari in pendenza
 - [ ] **Campi a scacchiera**: griglia regolare da 160 m, dall'alto si nota
 - [ ] **Castro**: blocco di tufo dietro al castello
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro
