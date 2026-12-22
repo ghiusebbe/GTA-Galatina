@@ -64,7 +64,7 @@ PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
 FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
 STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le loro colline si fermano a 150 m dal bordo
 LUOGHI_IN_PIANO = {"castello", "palazzo", "piazza", "masseria", "cava", "pineta", "guglia", "frantoio", "fornace",
-                   "porta", "quercia", "faro", "pasticceria", "bar", "casa"}
+                   "porta", "faro", "pasticceria", "bar", "casa"}
 
 
 # ---------------------------------------------------------------------------------------------- DEM

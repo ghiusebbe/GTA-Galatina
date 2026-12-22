@@ -77,6 +77,10 @@ campo attorno alla camera. La pietra a secco di pajare, casolari in rovina e spe
 texture `Textures/props/uli_*.png` e la riga di `uliveto_nonna` in `world.json` (alberi, erba, muretti, zona libera, `cambi`): si cambia lo script,
 non la riga. I punti delle missioni sono in metri dal luogo: l'aia attorno a (0-14, 0-10) deve restare libera, e (22, 16) è dentro il casolare.
 
+**Quercia Vallonea di Tricase**: `python3 Tools/modelli/tricase_quercia.py` (senza Blender) rifà albero, prato, slargo e tabella, le texture
+`Textures/props/quercia_*.png` e la riga di `tricase_quercia` in `world.json`. Muretti e slargo seguono la strada `st_marina_serra`: se cambia, va
+rilanciato. L'albero segue la pendenza, quindi il terreno sotto non è spianato. Le missioni usano lo slargo, attorno a (28, -20): deve restare libero.
+
 Nei luoghi di `world.json`, `arredi` è l'elenco dei pezzi della libreria attorno al punto (`nome:x,z,scala,giro;...`, scala e giro si possono omettere) e `muretti` sono muretti a
 secco veri (`x,z;x,z|x,z;x,z`: una spezzata per ogni `|`), nelle misure del luogo già girato da `heading`.
 Quello che cambia con la storia sta in `cambi`: vedi "Luoghi che cambiano con una missione" in [MISSIONI.md](MISSIONI.md).

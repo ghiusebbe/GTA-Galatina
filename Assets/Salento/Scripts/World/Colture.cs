@@ -261,12 +261,7 @@ namespace Salento.World
         {
             m_vicinoStrada = m_world.DistanceToNearestRoad(c, out _) < r + 10f;
             m_vicinoPaese = m_world.IsInsideAnyTown(c, 31f + r);
-            // le sagome (un parco) possono entrare nel campo solo da un angolo: si guarda a scacchi di 40 m
-            m_vicinoLuogo = m_world.IsInsidePoiClearance(c, 9f + r);
-            int n = Mathf.CeilToInt(r / 40f);
-            for (int z = -n; z <= n && !m_vicinoLuogo; z++)
-                for (int x = -n; x <= n && !m_vicinoLuogo; x++)
-                    m_vicinoLuogo = m_world.IsInsidePoiClearance(c + new Vector2(x, z) * 40f, 0f);
+            m_vicinoLuogo = m_world.LuogoVicino(c, 9f + r);
             m_sgombri.Clear();
             foreach (var l in Luoghi(m_world)) if ((l.p - c).sqrMagnitude < (l.r + r) * (l.r + r)) m_sgombri.Add(l);
         }

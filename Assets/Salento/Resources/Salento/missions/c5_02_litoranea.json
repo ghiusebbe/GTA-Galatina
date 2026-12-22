@@ -191,7 +191,7 @@
     },
     {
       "type": "deliver",
-      "text": "Passa da Tricase",
+      "text": "Passa dalla Quercia Vallonea, sotto Tricase",
       "poi": "tricase_quercia",
       "radius": 60,
       "offset": {

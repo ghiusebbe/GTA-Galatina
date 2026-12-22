@@ -29,6 +29,7 @@ e i suoi disegni in `Textures/props/`: vedi `Tools/modelli/stazione_lecce.py`. N
 grande quanto la pianta (la sagoma OSM qui non si toglie da sola). Il gioco lo fonde nelle mesh del paese (`LandmarkBuilder`, `PropLibrary`):
 le parti il cui materiale comincia con `deco_` non hanno collisione e da lontano spariscono, `luci` sono i punti luce di notte.
 Non ha LOD e resta in memoria per tutta la partita: va bene per pochi edifici, sotto i 15-20.000 triangoli.
+Albero monumentale: `Tools/modelli/tricase_quercia.py` (chioma con la pianta dell'ortofoto, fronde sfrangiate e non dischi, rami che reggono ogni ciuffo).
 
 ## Flusso (`Tools/blender_landmark.py`)
 
