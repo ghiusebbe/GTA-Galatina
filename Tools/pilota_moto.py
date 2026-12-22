@@ -1,14 +1,15 @@
 """
 Anteprima di chi guida sulle moto (e sul trattore), nella posa che si vede in gioco.
 
-Prende la clip seduta da Assets/Salento/Animazioni/animazioni.fbx, un personaggio vero, le misure "seat", "manubrio" e
-"gambe" di veicoli.json e rifà la stessa posa di Core/ManiManubrio.cs (stessi conti, stessi nomi: se si cambia uno si
-cambia l'altro). Serve per misurare una moto nuova: si guarda se il sedere tocca la sella, se le dita stringono la
-manopola e se le gambe non passano nella carena.
+Prende la clip seduta da Assets/Salento/Animazioni/animazioni.fbx, un personaggio vero, le misure "seat", "manubrio",
+"pedane" e "gambe" di veicoli.json e rifà la stessa posa di Core/ManiManubrio.cs (stessi conti, stessi nomi: se si cambia
+uno si cambia l'altro). Serve per misurare una moto nuova: si guarda se il sedere tocca la sella, se le dita stringono la
+manopola, se le suole poggiano sulle pedane e se le gambe non passano nella carena.
 
 Uso (gli FBX sono in Git LFS: prima `git lfs pull --include=...` per animazioni.fbx, personaggio e moto):
   blender -b --python Tools/pilota_moto.py -- <uscita.png> [--viste fianco,tre,mano] [--chi uccio] 461 462 ...
-Viste: fianco, tre (tre quarti davanti), retro, sinistra (mano sinistra da vicino), mano (mano destra da vicino).
+Viste: fianco, tre (tre quarti davanti), retro, sinistra (mano sinistra da vicino), mano (mano destra da vicino),
+piede (piede destro da vicino, di fianco), piede_s (il sinistro), piedi (tutti e due da davanti).
 """
 import json
 import math
@@ -24,8 +25,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALENTO = os.path.join(ROOT, "Assets", "Salento")
 RISORSE = os.path.join(SALENTO, "Resources", "Salento")
 C = np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0.0]])       # personaggio: da Blender a Unity (x destra, y su, z avanti)
-ANCHE = np.array([0, 0.5415, -0.3315])                   # come in ManiManubrio.cs, e così le quattro sotto
+ANCHE = np.array([0, 0.5415, -0.3315])                   # come in ManiManubrio.cs, e così le due righe sotto
 TESO, BUSTO_MAX, SPESSORE = 0.93, 55, 0.032
+PIANTA, SUOLA, CAVIGLIA, PUNTA_MAX = 0.08, 0.018, 25, 35
 LATO = 520
 
 
@@ -153,15 +155,48 @@ class Persona:
             bpy.context.scene.collection.objects.link(bpy.data.objects.new("Pilota", me))
 
 
-def in_sella(s, sella, manubrio, gambe):
-    """ManiManubrio.Calcola. Restituisce i gradi del busto e quanto sono distese le braccia (1 = tese)."""
+def gamba(s, n, lato, appoggio, apri):
+    """ManiManubrio.Gamba. Restituisce (gamba distesa: 1 = tesa, gradi della punta in giù)."""
+    destra, su, avanti = np.eye(3)
+    c, g, f, t = (f"DEF-{o}{n}" for o in ("thigh", "shin", "foot", "toe"))
+    pianta = avanti * PIANTA - su * (s.pos(f)[1] - s.pos(t)[1] + SUOLA)
+    verso = norma(avanti + su) + destra * lato * math.tan(math.radians(apri))
+    a = s.pos(c).copy()
+    l1, l2 = np.linalg.norm(s.pos(g) - a), np.linalg.norm(s.pos(f) - s.pos(g))
+    punta = 0.0
+    for giro in range(4):
+        v = np.array(appoggio, float) - gira_asse(destra, punta) @ pianta - a
+        d = min(np.linalg.norm(v), (l1 + l2) * 0.995)
+        v = norma(v)
+        x = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
+        piega = a + v * x + norma(verso - v * (verso @ v)) * math.sqrt(max(l1 * l1 - x * x, 0))
+        caviglia = a + v * d
+        if giro == 3:
+            break
+        inclina = math.degrees(math.atan2((piega - caviglia) @ avanti, (piega - caviglia) @ su))
+        punta = min(max(inclina - CAVIGLIA, 0), PUNTA_MAX)
+    i = s.nomi.index(f)
+    piatto = s.r[i].copy()
+    s.punta(c, g, piega - a)
+    s.punta(g, f, caviglia - s.pos(g))
+    s.gira(f, gira_asse(destra, punta) @ piatto @ s.r[i].T)
+    return round(float(d / (l1 + l2)), 2), round(punta)
+
+
+def in_sella(s, sella, manubrio, gambe, pedane=None):
+    """ManiManubrio.Calcola. Restituisce i gradi del busto, quanto sono distese le braccia (1 = tese) e le due gambe."""
     s.sposta(np.array(sella) + ANCHE - s.pos("DEF-hips"))
     if not manubrio:
-        return 0, []
+        return 0, [], []
     destra, su, avanti = np.eye(3)
     interno, esterno = np.array(manubrio[:3], float), np.array(manubrio[3:], float)
-    s.gira("DEF-thigh.R", gira_asse(su, gambe))
-    s.gira("DEF-thigh.L", gira_asse(su, -gambe))
+    piedi = []
+    if pedane:
+        altro = pedane[3:] or [-pedane[0], *pedane[1:3]]
+        piedi = [gamba(s, ".R", 1, pedane[:3], gambe), gamba(s, ".L", -1, altro, gambe)]
+    else:
+        s.gira("DEF-thigh.R", gira_asse(su, gambe))
+        s.gira("DEF-thigh.L", gira_asse(su, -gambe))
 
     def lungo(a, b):
         return np.linalg.norm(s.pos(b) - s.pos(a))
@@ -224,7 +259,7 @@ def in_sella(s, sella, manubrio, gambe):
         s.punta(o[1], o[2], sotto)
         s.gira(o[2], da_a(sotto, dita - palmo))
         disteso.append(round(float(d / (l1 + l2)), 2))
-    return gradi, disteso
+    return gradi, disteso, piedi
 
 
 def luci_e_camera():
@@ -274,18 +309,28 @@ def main():
     for r, i in enumerate(ids):
         voce = voci[i]
         mezzo = importa(os.path.join(RISORSE, "Veicoli", i + ".fbx"))
+        for m in {s.material for o in mezzo for s in o.material_slots if s.material}:
+            b = m.node_tree.nodes.get("Principled BSDF") if m.use_nodes else None
+            if b and m.name.startswith("vernice") and not b.inputs["Base Color"].is_linked:
+                b.inputs["Base Color"].default_value = (0.35, 0.03, 0.03, 1)   # la tinta la dà il gioco: bianca non si legge
         bpy.context.view_layer.update()
         lungo = max(abs((o.matrix_world @ Vector(a)).y) for o in mezzo if o.type == "MESH" for a in o.bound_box) * 2
         k = max(1.0, lungo / 2.2)                        # i mezzi grandi (trattore) si guardano da più lontano
         persona.riparti()
         man = voce.get("manubrio")
-        gradi, disteso = in_sella(persona, voce.get("seat") or classi[voce["classe"]]["seat"], man, voce.get("gambe", 0))
-        print(f"[pilota] {i} {voce['modello']}: busto {gradi} gradi, braccia distese {disteso} (oltre 0.99: sella troppo indietro)")
+        ped = voce.get("pedane")
+        gradi, disteso, piedi = in_sella(persona, voce.get("seat") or classi[voce["classe"]]["seat"], man, voce.get("gambe", 0), ped)
+        print(f"[pilota] {i} {voce['modello']}: busto {gradi} gradi, braccia distese {disteso} (oltre 0.99: sella troppo indietro)"
+              + (f", gambe distese {[p[0] for p in piedi]}, punte in giù {[p[1] for p in piedi]} gradi" if piedi else ", senza \"pedane\""))
         persona.in_scena()
         m = [(a + b) / 2 for a, b in zip(man[:3], man[3:])] if man else [0.3, 1.0, 0.3]
+        pd = ped or [0.2, 0.3, 0]
+        ps = pd[3:] or [-pd[0], *pd[1:3]]
         inquadra = {"fianco": ((0, 0, 0.85 * k), (1, 0, 0.05), 2.4 * k), "tre": ((0, 0, 0.85 * k), (0.75, -1, 0.35), 2.4 * k),
                     "retro": ((0, 0, 0.95 * k), (-0.5, 1, 0.55), 2.1 * k),
-                    "sinistra": ((m[0], -m[2], m[1]), (0.55, -0.5, 0.5), 0.42), "mano": ((-m[0], -m[2], m[1]), (-0.2, 1, 0.75), 0.42)}
+                    "sinistra": ((m[0], -m[2], m[1]), (0.55, -0.5, 0.5), 0.42), "mano": ((-m[0], -m[2], m[1]), (-0.2, 1, 0.75), 0.42),
+                    "piede": ((-pd[0], -pd[2], pd[1] + 0.12), (-1, -0.25, 0.15), 0.7), "piede_s": ((-ps[0], -ps[2], ps[1] + 0.12), (1, -0.25, 0.15), 0.7),
+                    "piedi": ((0, -pd[2], pd[1] + 0.2), (-0.15, -1, 0.25), 1.0)}
         for c, vista in enumerate(viste):
             centro, verso, cam.data.ortho_scale = inquadra[vista]
             verso = Vector(verso).normalized()

@@ -20,6 +20,10 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 - Posizione di un luogo con `town`: centro del paese + metri reali da (lat, lon) + `offset` (`x` = est, `y` = nord).
   Formula identica a `GeoProjection.RealMetersBetween`: x = Δlon · 111320 · cos(lat origine), y = Δlat · 110574.
 - `heading` ruota il luogo: la facciata guarda a **0 = sud, 90 = ovest, 180 = nord, 270 = est**.
+- **Case della mappa dentro un modello** (un loggiato murato, una vetrata coperta): il gioco toglie una casa solo se il suo centro
+  cade nella `clearArea`, quindi un isolato grande resta intero. Allarga la `clearArea` fino al retro dei volumi del modello (30 cm
+  meno della loro profondità) e lancia `python3 Tools/stacca_case.py <id luogo>`: divide le case lungo quella linea. Accorciare
+  solo le sagome non basta: nel vuoto il gioco rimette case generate.
 - `clearRadius`: raggio (m) in cui il gioco non mette case generate. Va > 0 se il luogo non ha una sagoma OSM sotto
   e lì ci sarebbero edifici procedurali.
 - Se un luogo ha un modello (`Landmarks/<id>.prefab`), il gioco toglie la sagoma OSM **che contiene il punto del luogo**:
@@ -143,6 +147,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
 "$B" -b --python Tools/riempi_isolati.py -- <id paese>             # poi: le case vere che mancano ancora
 "$B" -b --python Tools/altezze_ctr.py -- <id paese>                # poi: altezza vera casa per casa (dopo, a Gallipoli e Otranto: terrapieni.py)
+python3 Tools/stacca_case.py nardo_piazza                          # solo Nardò, poi: case divise dietro Piazza Salandra
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
@@ -172,7 +177,7 @@ Cache in `Tools/dbt_cache/`. Ricordarsi di citare "Regione Puglia – SIT Puglia
 
 `riempi_isolati.py` rimette gli isolati veri che `altezze_dbt.py` scarta interi: a cavallo del bordo del paese (li taglia), con un
 altro edificio in mezzo, o dove ci sono case `procedurale` (le toglie). Dall'isolato toglie cortili, vie, binari, stazioni, luoghi e
-torri delle mura. Su un paese già fatto si rilancia da solo, poi: `altezze_ctr.py <paese>`, `terrapieni.py` se è Otranto,
+torri delle mura. Su un paese già fatto si rilancia da solo, poi: `altezze_ctr.py <paese>`, `terrapieni.py` se è Otranto, `stacca_case.py nardo_piazza` se è Nardò,
 `genera_negozi.py --senza-insegne --fermi` (sposta solo le vetrine rimaste senza muro o murate) e `genera_minimappa.py --paesi <paese>`.
 Dove la carta e il DBT non bastano si guarda la foto aerea: per il DBT anche un bastione è un "edificio".
 

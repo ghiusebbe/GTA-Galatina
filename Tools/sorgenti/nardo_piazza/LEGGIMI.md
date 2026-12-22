@@ -28,8 +28,12 @@ panchine, lampioni, tavolini e vasi. L'insegna del bar dice solo "BAR".
 
 Fuori dal modello: la chiesa di San Domenico e la Fontana del Toro (stanno su Piazza San Domenico, a sud).
 
-I fronti stanno 25 cm davanti al filo OSM e sono volumi profondi 7-9 m: così coprono le case che il gioco disegna da
-OpenStreetMap dietro di loro. Il prefab `Landmarks/nardo_piazza.prefab` è scritto a mano (senza Unity): le collisioni
+I fronti stanno 25 cm davanti al filo OSM e sono volumi profondi 7-9 m. Le case della mappa arrivavano allo stesso filo:
+riempivano il loggiato del Palazzo di Città (profondo 4 m) e coprivano una vetrata del Sedile. Dal 22/12/2026 la `clearArea`
+del luogo comprende anche i volumi del Palazzo di Città, dell'ala gialla, del Sedile e delle case accanto, e
+`python3 Tools/stacca_case.py nardo_piazza` divide le due case della mappa lungo quella linea: il pezzo sotto il modello lo
+toglie il gioco, quello dietro resta. Le case del lato nord coprono bene quelle della mappa e sono rimaste com'erano.
+Il prefab `Landmarks/nardo_piazza.prefab` è scritto a mano (senza Unity): le collisioni
 le mette `LandmarkBuilder` usando il pezzo `nardo_piazza_collider`.
 
 Arredi: panchine, lampioni, tavolini e vasi di Poly Haven, CC0.

@@ -319,6 +319,13 @@ def main():
                               "capo interno e capo esterno [x, y, z, x, y, z]")
             if v.get("tipo") == "moto" and man is None:
                 warnings.append(f"veicoli.json: la moto {vm} non ha 'manubrio': chi guida terrà le mani sulle ginocchia")
+            ped = v.get("pedane")
+            if ped is not None and (len(ped) not in (3, 6) or not all(isinstance(x, (int, float)) and abs(x) < 3 for x in ped)
+                                    or ped[0] <= 0 or (len(ped) == 6 and ped[3] >= 0)):
+                errors.append(f"veicoli.json: model {vm} ha 'pedane' sbagliato: servono tre misure in metri, dove poggia la suola "
+                              "destra [x, y, z], o sei se la sinistra (x negativa) è diversa")
+            if v.get("tipo") == "moto" and ped is None:
+                warnings.append(f"veicoli.json: la moto {vm} non ha 'pedane': chi guida terrà i piedi fuori posto")
             if not isinstance(v.get("gambe", 0), (int, float)) or not 0 <= v.get("gambe", 0) <= 40:
                 errors.append(f"veicoli.json: model {vm} ha 'gambe' sbagliato: gradi da 0 a 40")
         veh_count = len(seen_v)

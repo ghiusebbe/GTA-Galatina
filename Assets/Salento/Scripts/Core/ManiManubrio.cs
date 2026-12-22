@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// Chi guida una moto sta seduto sulla sella e stringe le manopole. La clip "Moto" è una seduta qualsiasi, con le mani
-    /// sulle ginocchia: qui si china il busto quanto serve, si piegano le braccia e si chiudono le dita. Le misure
-    /// ("seat", "manubrio", "gambe") sono in veicoli.json. La posa si calcola una volta per moto e personaggio, poi ogni
+    /// Chi guida una moto sta seduto sulla sella, stringe le manopole e tiene i piedi sulle pedane. La clip "Moto" è una seduta
+    /// qualsiasi, con le mani sulle ginocchia e i piedi per terra: qui si china il busto quanto serve, si piegano braccia e
+    /// gambe e si chiudono le dita. Le misure ("seat", "manubrio", "pedane", "gambe") sono in veicoli.json. La posa si calcola una volta per moto e personaggio, poi ogni
     /// fotogramma si rimette sopra l'animazione. La stessa matematica, in Python, è in Tools/pilota_moto.py (anteprime).
     /// Si aggiunge da solo in Ped.EnterVehicle.
     /// </summary>
@@ -16,9 +16,16 @@ namespace Salento.Core
         const float Teso = 0.93f;            // braccio al massimo quasi disteso: oltre, si china il busto
         const int BustoMax = 55;
         const float Spessore = 0.032f;       // dal polso al centro della manopola, sotto il palmo
+        const float Pianta = 0.08f;          // dalla caviglia in avanti: il punto della suola che poggia sulla pedana
+        const float Suola = 0.018f;          // la suola sta così sotto l'osso della punta
+        const float Caviglia = 25f, PuntaMax = 35f;   // oltre questi gradi di stinco in avanti si abbassa la punta del piede
 
-        // ossa: 0-6 corpo e cosce, poi 18 per braccio (destro, sinistro)
-        static readonly string[] s_corpo = { "DEF-hips", "DEF-spine.001", "DEF-spine.002", "DEF-neck", "DEF-head", "DEF-thigh.R", "DEF-thigh.L" };
+        // ossa: 0-4 corpo, 4 per gamba (destra, sinistra), poi 18 per braccio (destro, sinistro)
+        static readonly string[] s_corpo =
+        {
+            "DEF-hips", "DEF-spine.001", "DEF-spine.002", "DEF-neck", "DEF-head",
+            "DEF-thigh.R", "DEF-shin.R", "DEF-foot.R", "DEF-toe.R", "DEF-thigh.L", "DEF-shin.L", "DEF-foot.L", "DEF-toe.L"
+        };
         static readonly string[] s_braccio =
         {
             "DEF-upper_arm", "DEF-forearm", "DEF-hand",
@@ -26,7 +33,7 @@ namespace Salento.Core
             "DEF-f_ring.01", "DEF-f_ring.02", "DEF-f_ring.03", "DEF-f_pinky.01", "DEF-f_pinky.02", "DEF-f_pinky.03",
             "DEF-thumb.01", "DEF-thumb.02", "DEF-thumb.03"
         };
-        const int Corpo = 7, Braccio = 18, Indice = 3, Medio = 6, Mignolo = 12, Pollice = 15;
+        const int GambaD = 5, GambaS = 9, Corpo = 13, Braccio = 18, Indice = 3, Medio = 6, Mignolo = 12, Pollice = 15;
 
         Ped m_ped;
         Animator m_anim;
@@ -120,8 +127,17 @@ namespace Salento.Core
             Vector3 destra = transform.right, su = transform.up, avanti = transform.forward;
 
             m_ossa[0].position = transform.TransformPoint(s_anche);
-            Gira(m_ossa[5], Quaternion.AngleAxis(car.Gambe, su));    // carene larghe: ginocchia più aperte
-            Gira(m_ossa[6], Quaternion.AngleAxis(-car.Gambe, su));
+            var p = car.Pedane;                   // dove poggia la suola destra; la sinistra è allo specchio, se non ha le sue misure
+            if (p != null)
+            {
+                Gamba(GambaD, 1f, new Vector3(p[0], p[1], p[2]) - car.Seat, car.Gambe, destra, su, avanti);
+                Gamba(GambaS, -1f, (p.Length < 6 ? new Vector3(-p[0], p[1], p[2]) : new Vector3(p[3], p[4], p[5])) - car.Seat, car.Gambe, destra, su, avanti);
+            }
+            else
+            {
+                Gira(m_ossa[GambaD], Quaternion.AngleAxis(car.Gambe, su));    // carene larghe: ginocchia più aperte
+                Gira(m_ossa[GambaS], Quaternion.AngleAxis(-car.Gambe, su));
+            }
             Busto((interno + esterno) / 2f, destra);
             Mano(Corpo, 1f, interno, esterno, destra, su, avanti);
             Mano(Corpo + Braccio, -1f, interno, esterno, destra, su, avanti);
@@ -130,6 +146,36 @@ namespace Salento.Core
             for (int i = 0; i < m_ossa.Length; i++) m_posa[i] = m_ossa[i].localRotation;
             m_ossa[0].localPosition = ancheClip;
             for (int i = 0; i < m_ossa.Length; i++) m_ossa[i].localRotation = m_clip[i];
+        }
+
+        /// <summary>La pianta del piede sulla pedana, piatta; il ginocchio va in avanti, e in fuori di "gambe" gradi.</summary>
+        void Gamba(int b, float lato, Vector3 pedana, float apri, Vector3 destra, Vector3 su, Vector3 avanti)
+        {
+            Transform coscia = m_ossa[b], ginocchio = m_ossa[b + 1], piede = m_ossa[b + 2];
+            Quaternion piatto = piede.rotation;   // nella clip la suola è orizzontale
+            float alta = Vector3.Dot(piede.position - m_ossa[b + 3].position, su) + Suola;
+            Vector3 appoggio = transform.TransformPoint(pedana), pianta = avanti * Pianta - su * alta, a = coscia.position;
+            Vector3 verso = (avanti + su).normalized + destra * (lato * Mathf.Tan(apri * Mathf.Deg2Rad));
+            float l1 = Vector3.Distance(a, ginocchio.position), l2 = Vector3.Distance(ginocchio.position, piede.position);
+
+            Vector3 caviglia = a, piega = a;
+            float punta = 0f;                     // gradi: con lo stinco molto in avanti si alza il tallone
+            for (int giro = 0; giro < 4; giro++)
+            {
+                Vector3 v = appoggio - Quaternion.AngleAxis(punta, destra) * pianta - a;
+                float d = Mathf.Min(v.magnitude, (l1 + l2) * 0.995f);
+                v.Normalize();
+                float x = (l1 * l1 - l2 * l2 + d * d) / (2f * d);
+                piega = a + v * x + Vector3.ProjectOnPlane(verso, v).normalized * Mathf.Sqrt(Mathf.Max(l1 * l1 - x * x, 0f));
+                caviglia = a + v * d;
+                if (giro == 3) break;             // la punta resta quella con cui si è trovata la caviglia
+                Vector3 stinco = piega - caviglia;
+                float inclina = Mathf.Atan2(Vector3.Dot(stinco, avanti), Vector3.Dot(stinco, su)) * Mathf.Rad2Deg;
+                punta = Mathf.Clamp(inclina - Caviglia, 0f, PuntaMax);
+            }
+            Gira(coscia, Quaternion.FromToRotation(ginocchio.position - a, piega - a));
+            Gira(ginocchio, Quaternion.FromToRotation(piede.position - ginocchio.position, caviglia - ginocchio.position));
+            piede.rotation = Quaternion.AngleAxis(punta, destra) * piatto;
         }
 
         /// <summary>Si china in avanti finché le braccia arrivano alla manopola restando un po' piegate; la testa guarda la strada.</summary>
