@@ -40,6 +40,10 @@ namespace Salento.World
         readonly Dictionary<string, Vector3> m_townCenters = new Dictionary<string, Vector3>();
         readonly Dictionary<string, OsmTownData> m_osmTowns = new Dictionary<string, OsmTownData>();
         readonly List<TownLandMask> m_masks = new List<TownLandMask>();
+        /// <summary>La costa vera dei paesi di mare.</summary>
+        public IReadOnlyList<TownLandMask> Maschere => m_masks;
+        /// <summary>I campi della campagna (li crea CountrysideGenerator).</summary>
+        public Campi Campi { get; internal set; }
         readonly Dictionary<string, Vector3> m_poiPositions = new Dictionary<string, Vector3>();
         readonly Dictionary<string, Quaternion> m_poiRotations = new Dictionary<string, Quaternion>();
 
@@ -183,7 +187,8 @@ namespace Salento.World
         }
 
         const float LandCell = 200f;
-        readonly Dictionary<long, sbyte> m_landCells = new Dictionary<long, sbyte>();
+        // la riempie anche la mappa grande, da un altro thread (Missions/CartaDisegno.cs)
+        readonly System.Collections.Concurrent.ConcurrentDictionary<long, sbyte> m_landCells = new System.Collections.Concurrent.ConcurrentDictionary<long, sbyte>();
         readonly Dictionary<long, bool> m_fullCells = new Dictionary<long, bool>();
 
         /// <summary>Cella da 200 m rispetto alla costa in scala: 1 = tutta terra, -1 = tutta mare, 0 = a cavallo della costa.</summary>

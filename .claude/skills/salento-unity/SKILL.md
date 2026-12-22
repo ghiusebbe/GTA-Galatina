@@ -28,6 +28,7 @@ poi cerca `error CS` nel log.
 | `World/Muretto.cs` | Muretto a secco a pezzi: nucleo con collisione + pietre in instancing entro 80 m |
 | `World/Viadotti.cs` | Ponti e terrapieni di strade e ferrovia (i punti da `strade.json`: `ponti`, `rialzi`) |
 | `World/Percorso.cs` | Strada dal giocatore all'obiettivo sulla rete del traffico (`RoadNetwork`); la disegna `Missions/LineaPercorso.cs` sulle due mappe |
+| `World/Carta.cs`, `Missions/CartaDisegno.cs`, `Missions/SalentoMinimap.Grande.cs` | Mappa grande (Tab): geometria e colori (in un altro thread, niente oggetti di Unity), disegno in una RenderTexture (`Carta.shader`), icone, nomi e comandi. Sfondo piatto: il rilievo disegnato l'utente lo trova illeggibile. I colori di `Carta.cs` li legge anche `Tools/genera_minimappa.py`: se cambiano, rilancialo. Icone: `Tools/genera_icone_mappa.py` |
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
 | `World/SalentoAtmosphere.cs`, `World/Cielo.cs` | Ora, meteo, luce e nebbia; il cielo (`Cielo.shader`) prende da lì i colori, e il mare che lo riflette (`Mare.shader`) anche: le formule in comune sono in `Cielo.cginc`. Le nuvole le disegna `Tools/genera_cielo.py`. Sole: est al mattino, sud a mezzogiorno, ovest la sera |
 | `World/Riva.cs`, `Porti.cs`, `TerraPaese.cs` | Costa dei paesi di mare che scende in acqua, porti, suoli (dati da `Tools/porti.py`) |

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// La strada da fare fino all'obiettivo, disegnata sulla minimappa e sulla mappa grande.
+    /// La strada da fare fino all'obiettivo, disegnata sulla minimappa (sulla mappa grande la disegna CartaDisegno, dai punti).
     /// La linea è una texture trasparente grande poco più della vista: si ridisegna solo quando cambia il percorso o la vista esce.
     /// </summary>
     public class LineaPercorso
@@ -31,8 +31,12 @@ namespace Salento.Missions
         /// <summary>Dove finisce la linea: il punto della strada più vicino all'obiettivo. Nullo se la linea non c'è.</summary>
         public Vector2? Capolinea => m_punti.Count > 1 ? m_punti[m_punti.Count - 1] : (Vector2?)null;
 
+        /// <summary>I punti della linea, dal giocatore all'obiettivo, e un numero che cambia quando cambiano: per la mappa grande.</summary>
+        public IReadOnlyList<Vector2> Punti => m_punti;
+        public int Versione => m_versione;
+
         class Foglio { public Texture2D tex; public Color32[] px; public byte[] forza; public float x0, z0, lato, pxPerM; public int versione = -1; }
-        readonly Foglio m_piccolo = new Foglio(), m_grande = new Foglio();
+        readonly Foglio m_foglio = new Foglio();
         static Color32[] s_colori;
 
         /// <summary>Da chiamare a ogni fotogramma. meta nulla = nessun obiettivo da raggiungere.</summary>
@@ -80,36 +84,27 @@ namespace Salento.Missions
         }
 
         /// <summary>Dentro il gruppo della mappa: stesso centro e stessa scala dei riquadri.</summary>
-        public void Disegna(Rect rect, Vector3 centro, float pxPerM, bool grande)
+        public void Disegna(Rect rect, Vector3 centro, float pxPerM)
         {
             if (m_punti.Count < 2) return;
-            var f = grande ? m_grande : m_piccolo;
+            var f = m_foglio;
             float vista = rect.width / pxPerM, mezza = vista * 0.5f;
             bool dentro = centro.x - mezza >= f.x0 && centro.x + mezza <= f.x0 + f.lato && centro.z - mezza >= f.z0 && centro.z + mezza <= f.z0 + f.lato;
             if (f.versione != m_versione || !dentro || Mathf.Abs(f.pxPerM / pxPerM - 1f) > 0.08f)
             {
                 f.lato = vista * 1.2f; f.x0 = centro.x - f.lato * 0.5f; f.z0 = centro.z - f.lato * 0.5f;
                 f.pxPerM = pxPerM; f.versione = m_versione;
-                Dipingi(f, grande ? 1024 : 320);
+                Dipingi(f, 320);
             }
             GUI.color = Color.white;
             GUI.DrawTexture(new Rect((f.x0 - centro.x) * pxPerM + rect.width / 2f, (centro.z - f.z0 - f.lato) * pxPerM + rect.height / 2f,
                 f.lato * pxPerM, f.lato * pxPerM), f.tex);
         }
 
-        /// <summary>Quella della mappa grande pesa 4 MB: quando si chiude la mappa si butta.</summary>
-        public void ChiudiGrande()
-        {
-            if (m_grande.tex == null) return;
-            UnityEngine.Object.Destroy(m_grande.tex);
-            m_grande.tex = null; m_grande.px = null; m_grande.forza = null; m_grande.versione = -1;
-        }
-
         public void Butta()
         {
-            ChiudiGrande();
-            if (m_piccolo.tex != null) UnityEngine.Object.Destroy(m_piccolo.tex);
-            m_piccolo.tex = null; m_piccolo.versione = -1;
+            if (m_foglio.tex != null) UnityEngine.Object.Destroy(m_foglio.tex);
+            m_foglio.tex = null; m_foglio.versione = -1;
         }
 
         // ------------------------------------------------------------------ pennello

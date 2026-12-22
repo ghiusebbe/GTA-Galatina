@@ -20,6 +20,11 @@
       "minute": 30
     },
     {
+      "type": "incendio",
+      "tag": "incendio",
+      "poi": "uliveto_nonna"
+    },
+    {
       "type": "spawnPeds",
       "tag": "cosimo",
       "poi": "galatina_pasticceria",
@@ -194,6 +199,10 @@
       "type": "killAll",
       "tag": "uomini_uliveto",
       "text": "Caccia chi sta bruciando l'uliveto"
+    },
+    {
+      "type": "despawn",
+      "tag": "incendio"
     },
     {
       "type": "message",

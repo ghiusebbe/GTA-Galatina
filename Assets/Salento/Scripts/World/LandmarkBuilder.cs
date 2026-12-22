@@ -41,13 +41,14 @@ namespace Salento.World
 
         /// <summary>Alberi e arredi della libreria attorno a un modello 3D (campo "arredi" del luogo): così i pini di una
         /// villetta sono gli stessi delle pinete, disegnati in instancing, e non pesano dentro il modello.</summary>
-        static void Arredi(PoiData poi, Vector3 p, Quaternion r, MeshBatcher solid, MeshBatcher deco, SalentoMaterials m)
+        /// <param name="fondi">niente instancing: tutto nelle mesh dei due batcher (per i gruppi che si accendono e si spengono, CambiLuogo)</param>
+        internal static void Arredi(string elenco, Vector3 p, Quaternion r, MeshBatcher solid, MeshBatcher deco, SalentoMaterials m, bool fondi = false)
         {
-            if (string.IsNullOrEmpty(poi.arredi)) return;
+            if (string.IsNullOrEmpty(elenco)) return;
             var lib = OsmTownBuilder.Lib(m);
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             var stile = System.Globalization.NumberStyles.Float;
-            foreach (string voce in poi.arredi.Split(';'))
+            foreach (string voce in elenco.Split(';'))
             {
                 int i = voce.IndexOf(':');
                 if (i <= 0) continue;
@@ -58,8 +59,9 @@ namespace Salento.World
                 float s = 1f;
                 if (n.Length > 2 && (!float.TryParse(n[2], stile, inv, out s) || s <= 0f)) s = 1f;
                 Vector3 q = p + r * new Vector3(x, 0f, z);
-                int k = Mathf.Abs(Mathf.RoundToInt(q.x * 7.3f + q.z * 3.1f));
-                lib.Add(nome, solid, deco, q, k % 360, s);
+                float yaw = Mathf.Abs(Mathf.RoundToInt(q.x * 7.3f + q.z * 3.1f)) % 360;
+                if (n.Length > 3 && float.TryParse(n[3], stile, inv, out float giro)) yaw = r.eulerAngles.y + giro;
+                lib.Add(nome, solid, deco, q, yaw, s, fondi: fondi);
             }
         }
 
@@ -122,7 +124,8 @@ namespace Salento.World
                             mf.sharedMesh.UploadMeshData(true);
                 }
                 if (Ferrovia.EStazione(poi)) Ferrovia.Stazione(world, poi, p, r);
-                Arredi(poi, p, go.transform.rotation, solid, deco, m);
+                Arredi(poi.arredi, p, go.transform.rotation, solid, deco, m);
+                CambiLuogo.Crea(poi, p, go.transform.rotation, world.BuildParent, m);
                 Muretti(poi, p, go.transform.rotation, solid, m);
                 var rends = go.GetComponentsInChildren<Renderer>();
                 foreach (var rr in rends) rr.sharedMaterials = Opachi(rr.sharedMaterials);
@@ -164,7 +167,8 @@ namespace Salento.World
                 libreria.Add(poi.modello, solid, deco, p, r.eulerAngles.y + poi.modelYaw, 1f, fondi: true);
                 foreach (var l in libreria.Luci(poi.modello)) Lampioni.AddTesta(poi.town, p + r * l);
                 if (Ferrovia.EStazione(poi)) Ferrovia.Stazione(world, poi, p, r);
-                Arredi(poi, p, r, solid, deco, m);
+                Arredi(poi.arredi, p, r, solid, deco, m);
+                CambiLuogo.Crea(poi, p, r, world.BuildParent, m);
                 Muretti(poi, p, r, solid, m);
                 return;
             }

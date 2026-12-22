@@ -57,6 +57,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Aeroporto militare** (la "Fort Zancudo" di Galatina): entrare, rubare un jet, scappare
   - Scritto il 22/12/2026, sessione cloud, **non provato in gioco**. Compila con le librerie di Unity 6000.6; il volo (decollo, virate, giro della morte, stallo, atterraggio, schianto, bordo della mappa) e la costruzione della base sono provati in un banco fuori da Unity, senza fisica vera né grafica.
   - Da guardare: gli avieri camminano fra i capannoni (NavMesh) e non sparano attraverso i muri; quattro stelle si riescono a seminare uscendo a piedi, in auto e in volo; la sbarra si spezza; la telecamera dietro al jet; la fluidità con tutta la base in vista; i jet parcheggiati non toccano niente.
+  - La base è anche sulla mappa grande (`Carta.Base`) e sulla minimappa, con l'icona dell'aereo per i jet liberi: guardare che si legga bene.
   - Numeri stimati da tarare: 2,5 s prima degli spari, 12 guardie e 9 all'assalto al massimo, 70 m di quota vietata, decollo a 216 km/h dopo circa 190 m.
   - Manca: cannone o razzi sul jet, un mezzo militare da rubare, una missione che ci porti dentro.
 - [ ] **Attività brevi e frequenti**: consegne con l'Ape, gare tra paesi, pesca, raccolta delle olive
@@ -103,6 +104,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Segnaposto, 22/12/2026, **da provare in Unity**: sulla mappa grande col clic (col pad A, nel mirino al centro); lo stesso gesto sopra lo spillo lo toglie. La linea viola va lì prima che all'obiettivo. Sparisce quando si arriva e quando comincia una missione o un lavoro; non si salva con la partita.
   - Provato fuori da Unity sulla rete vera (22.618 nodi): 300 percorsi a caso, tutti i migliori possibili; 89 tappe delle missioni, tutte con la strada. Dal 22/12/2026 arriva anche all'uliveto di nonna e a Punta Palascia (stradine nuove).
   - Manca: guardarla giocando (spessore, colore, ritardo in velocità); la strada anche fino all'inizio delle missioni.
+- [ ] **Mappa grande "tipo GTA"**: più dettaglio quando si ingrandisce
+  - Fatta il 22/12/2026 dal cloud, **da provare in Unity** (compilata, mai fatta girare): a tutto schermo, disegnata coi dati veri invece che con le immagini (`World/Carta.cs` la geometria, `Missions/CartaDisegno.cs` il disegno, `Missions/SalentoMinimap.Grande.cs` icone, nomi e comandi). Zoom verso il puntatore da tutto il Salento a 160 m, trascinamento, elenco a destra, cartellino sull'icona sotto al puntatore, scala, nome della via.
+  - Il rilievo disegnato (ombre, curve di livello) è stato bocciato: "la legge poco leggibile". Sfondo piatto e chiaro, anche sulla minimappa. Icone Maki e Temaki (CC0), non disegnate da noi.
+  - Da guardare giocando: fluidità mentre si ingrandisce, nomi che si accavallano, grandezza delle icone, il pad.
 - [ ] **Avvisi di fallimento**: si capisce sempre perché una missione è fallita
 - [ ] **Nero al posto del trasparente** su insegne dei negozi, stemmi delle auto e insegna JACKPOT delle slot
   - Corretto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila, lo shader si traduce senza errori). Nell'eseguibile lo shader `Unlit/Transparent` non c'era e il codice ripiegava su uno senza trasparenza: ora c'è `Salento/Insegna`, in `Resources`. Da guardare in un eseguibile **nuovo**: Bar Chiavi e Caffè Vanitoso a Galatina, gli stemmi tondi sul muso delle auto, le slot nella sala. Regola: uno shader di Unity cercato per nome (`Shader.Find`) va aggiunto anche all'elenco in `SalentoEditorTools.BuildWindows`.
@@ -171,7 +176,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Uliveto di nonna Tetta**: quattro missioni ci passano e c'era solo un campo vuoto
   - Fatto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; il posto è stato costruito fuori da Unity col codice vero e guardato). `Tools/modelli/uliveto_nonna.py`: filari sani di qua dal muretto, secchi, ceppi e bruciati di là; cancello, aia, casolare mezzo crollato sul punto di "La ronda". Campo nuovo `muretti` nei luoghi.
   - Da guardare: entrare dal cancello col camion e col trattore; entrare nel casolare di notte e raggiungere il segnale; i nemici di "L'ulivo che brucia" e "La ronda" non devono incastrarsi tra muretti e alberi; fotogrammi al secondo (F3).
-  - Manca: in "L'ulivo che brucia" il fumo, il fuoco e il cartello del parco agrivoltaico sono solo raccontati, e gli alberi sono già bruciati prima della missione: servirebbero oggetti legati a una missione.
+  - Fatto il 22/12/2026, **non provato in gioco**: in "L'ulivo che brucia" gli alberi bruciano davvero (passo `incendio`), col fumo che si vede dalla strada, e resta il cartello del parco agrivoltaico. Prima della missione gli stessi alberi sono solo secchi (`cambi` in `world.json`, `World/CambiLuogo.cs` e `World/Incendio.cs`).
+  - Da guardare: gli alberi devono cambiare prima di arrivare, mai davanti agli occhi; il fuoco deve spegnersi dopo l'ultimo nemico; il cartello deve restare ricaricando la partita; se la missione fallisce, tornando più tardi gli alberi sono di nuovo secchi; fotogrammi al secondo (F3) in mezzo al fumo.
+  - Manca: il rumore del fuoco.
 - [ ] **Castello Carlo V di Lecce**: c'è la pianta vera con le altezze giuste, ma sembra un palazzo con le finestre: serve un modello suo
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
