@@ -34,6 +34,8 @@ Shader "Salento/Terreno"
 
         sampler2D _SalentoSuolo;      // R incolto, G sottobosco, B sabbia, A roccia (macchia = mezzo R e mezzo G)
         float4 _SalentoSuoloRect;     // xy = angolo in basso (x, z), zw = 1 / lato in metri
+        sampler2D _SalentoNatura;     // uguale ma fine (3,5 m) e solo dentro un paese: B = qui comanda questa mappa. Natura.cs
+        float4 _SalentoNaturaRect;    // zw = 0 se la mappa non c'è
         sampler2D _SalentoCampi;      // 128 x 256 texel senza filtro: numeri a caso (metà bassa), contrade (metà alta). Campi.cs
         float4 _SalentoCampiRect;     // xy = prima contrada, z = lato in metri, w = 1 se la mappa c'è
 
@@ -150,10 +152,21 @@ Shader "Salento/Terreno"
             float4 m = tex2D(_SalentoSuolo, (w + sposta - _SalentoSuoloRect.xy) * _SalentoSuoloRect.zw);
             // bordi fra i suoli netti e frastagliati (prima sfumavano in nuvole larghe metri)
             m = saturate((m - 0.5) * 5.0 + 0.5 + fine * 2.2 + grana * 1.2 + (chiazze - 0.5) * 0.9);
+            // verde vero dentro un paese: quadretti da 3,5 m, con i bordi mossi di un paio di metri
+            float2 nuv = (w + medio * 7 + fine * 2.5 - _SalentoNaturaRect.xy) * _SalentoNaturaRect.zw;
+            float4 nat = tex2Dlod(_SalentoNatura, float4(nuv, 0, 0));
+            float paese = _SalentoNaturaRect.z > 0 && all(abs(nuv - 0.5) < 0.5) ? smoothstep(0.35, 0.65, nat.b) : 0;
+            nat = float4(nat.rg, 0, nat.a) / max(nat.b, 0.05);
+            m = lerp(m, saturate((nat - 0.5) * 2.2 + 0.5 + fine * 1.3 + grana * 0.9 + (chiazze - 0.5) * 0.5) * float4(1, 1, 0, 1), paese);
+            // fra un suolo e l'altro la terra rossa si intravede appena: sotto c'è sempre un po' d'erba secca
+            m.r = max(m.r, 0.7 * paese * saturate(nat.r + nat.g + nat.a));
             float stradella, muro;
             float4 f = campi(w, stradella, muro);      // senza spostare niente: qui sopra ci sono i muretti veri
             f = lerp(float4(0, 0.5, 1000, 1000), f, _SalentoCampiRect.w);
             muro = lerp(1000, muro, _SalentoCampiRect.w);
+            // e lì niente confini di campi, muretti dipinti e stradelle: quelli sono della campagna fra i paesi
+            f = lerp(f, float4(0, 0.5, 1000, 1000), paese);
+            muro = lerp(muro, 1000, paese);
 
             float2 uv = w * 0.11;
             float misto = smoothstep(0.3, 0.7, chiazze + fine * 0.3);
@@ -179,8 +192,8 @@ Shader "Salento/Terreno"
             c = lerp(c, sparsa(_Roccia, uv * 3, misto) * (1.05 + grana * 0.5), muretto);
             float battuta = (1 - smoothstep(1.5, 2.1, f.w + fine)) * smoothstep(0.15, 0.55, f.w + grana * 0.3) * stradella * coltura;
             c = lerp(c, fixed3(0.70, 0.63, 0.52) * (0.45 + dot(campo, fixed3(0.4, 0.4, 0.4))), battuta);   // due carreggiate di polvere chiara, erba in mezzo
-            c = lerp(c, tex2D(_Incolto, uv).rgb, m.r);
-            c = lerp(c, tex2D(_Bosco, uv).rgb, m.g);
+            c = lerp(c, sparsa(_Incolto, uv, misto), m.r);
+            c = lerp(c, sparsa(_Bosco, uv, misto), m.g);
             // a pelo d'acqua e sui pendii ripidi la terra rossa non c'è: scoglio (la sabbia della mappa resta sabbia)
             float riva = saturate((1.3 - IN.worldPos.y + fine * 0.8) / 0.9);
             float ripido = saturate((0.93 - IN.worldNormal.y) * 9 + fine) * (1 - _Scarpata);
@@ -202,7 +215,7 @@ Shader "Salento/Terreno"
             float gx = tex2D(_Rumore, ruv + float2(0.0078, 0)).r - 0.5 - fine;
             float gz = tex2D(_Rumore, ruv + float2(0, 0.0078)).r - 0.5 - fine;
             float3 sole = normalize(_WorldSpaceLightPos0.xyz);
-            c *= 1 - clamp((gx * sole.x + gz * sole.z) * 1.8, -0.28, 0.28) * (1 - riva);
+            c *= 1 - clamp((gx * sole.x + gz * sole.z) * 1.8, -0.28, 0.28) * (1 - riva) * (1 - 0.6 * paese);
             o.Albedo = c * _Color.rgb;
             o.Alpha = 1;
 

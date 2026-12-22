@@ -117,6 +117,8 @@ namespace Salento.World
             Shader.SetGlobalTexture("_SalentoCampi", Texture2D.blackTexture);   // la mette CountrysideGenerator (Campi.cs)
             Shader.SetGlobalVector("_SalentoCampiRect", new Vector4(0, 0, Campi.Lato, 0));
             Suolo.ImpostaMappa();
+            Shader.SetGlobalTexture("_SalentoNatura", Texture2D.blackTexture);   // la mette Natura.cs, quando si costruisce un paese che ce l'ha
+            Shader.SetGlobalVector("_SalentoNaturaRect", Vector4.zero);
             return m_terreno;
         }
 
@@ -171,11 +173,14 @@ namespace Salento.World
             return n < 0.4f ? Versione("muretto_dorato", PietraSecca, 0.05f) : n > 0.6f ? Versione("muretto_vecchio", PietraSecca, 0.05f) : PietraSecca;
         }
 
+        /// <summary>La pietra leccese più chiara: scalinate e opere pubbliche.</summary>
+        public Material PietraChiara => Versione("pietra_chiara", PietraLeccese, 0.08f);
+
         /// <summary>Pietra leccese di una chiesa: dorata, chiara o vecchia e annerita, sempre la stessa per lo stesso posto.</summary>
         public Material PietraDi(Vector3 p)
         {
             int k = Posto(p);
-            return k == 0 ? Versione("pietra_chiara", PietraLeccese, 0.08f) : k == 1 ? Versione("pietra_vecchia", PietraLeccese, 0.05f) : PietraLeccese;
+            return k == 0 ? PietraChiara : k == 1 ? Versione("pietra_vecchia", PietraLeccese, 0.05f) : PietraLeccese;
         }
 
         /// <summary>Coppi di un tetto: misti, nuovi o vecchi, sempre gli stessi per lo stesso posto.</summary>

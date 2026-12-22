@@ -157,6 +157,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro
+  - Scritto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila, lo shader si traduce senza errori; Leuca costruita fuori da Unity col codice vero e guardata). `Tools/natura_paesi.py` legge dal DBT e dalla foto aerea 2023 dove ci sono pineta, macchia, incolto e roccia (quadretti da 3,5 m) e ogni albero; `Natura.cs` li mette in gioco, con la Scalinata Monumentale a gradini veri, la cascata di massi, i sentieri, statue, colonna e croce. Le strade in mezzo al verde sono asfaltate.
+  - Da guardare: fotogrammi al secondo dal porto e in cima alla scalinata (fino a 700.000 triangoli di alberi in vista); si sale e si scende la scalinata senza incastrarsi; i tronchi fermano; erba e sassi sulla collina; nessuna pianta in mezzo alla strada.
+  - Statue, colonna e croce sono forme semplici: i modelli veri sono da fare.
+- [ ] **Uso del suolo spostato**: `Tools/genera_suolo.py` chiede riquadri con proporzioni diverse dall'immagine e il servizio della Regione li allarga: boschi, campi e macchia fra i paesi sono fuori posto in latitudine, fino a circa 4 km veri. Correggerlo cambia la campagna in tutta la mappa. In `natura_paesi.py` è già a posto.
 - [ ] **Isolati grandi**: il centro resta un tetto unico (le terrazze coprono solo la fascia dietro le facciate)
 - [ ] **Rilievo vero**: gobbe e solchi sono solo colore, le facce del terreno restano piane da 25 m
 - [ ] **Riva e porti**: la terra dei paesi di mare finiva di netto nell'acqua, i porti erano un molo finto con quattro scatole
