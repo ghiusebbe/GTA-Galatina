@@ -26,6 +26,7 @@ namespace Salento.Core
         public Vector3 Seat { get; private set; }
         /// <summary>Moto: capi della manopola destra (6 misure, veicoli.json) che chi guida stringe; null se non si sa.</summary>
         public float[] Manubrio { get; private set; }
+        public float[] Pedane { get; private set; }
         public float Gambe { get; private set; }
         /// <summary>Quando ha preso l'ultimo urto forte (le chiacchiere in auto si interrompono).</summary>
         public float LastCrash { get; private set; } = -99f;
@@ -122,6 +123,7 @@ namespace Salento.Core
             {
                 HalfWidth = size.x / 2;
                 Manubrio = s.manubrio;   // vale solo per il modello su cui è stato misurato
+                Pedane = s.pedane;
                 Gambe = s.gambe;
                 if (!ShowsDriver)
                     Seat = new Vector3(-size.x * 0.2f, Seat.y, Seat.z);
@@ -757,7 +759,7 @@ namespace Salento.Core
         public Vector3 size, seat;
         public float mass, torque, maxSpeed, steer, wheelRadius, fwdGrip, sideGrip;
         public bool showsDriver;
-        public float[] manubrio;
+        public float[] manubrio, pedane;
         public float gambe;
 
         public static VehicleSpec For(string kind, int model = 0)
@@ -780,6 +782,7 @@ namespace Salento.Core
                 if (entry.sideGrip > 0f) spec.sideGrip = entry.sideGrip;
                 if (entry.seat != null && entry.seat.Length >= 3) spec.seat = new Vector3(entry.seat[0], entry.seat[1], entry.seat[2]);
                 if (entry.manubrio != null && entry.manubrio.Length >= 6) spec.manubrio = entry.manubrio;
+                if (entry.pedane != null && entry.pedane.Length >= 3) spec.pedane = entry.pedane;
                 spec.gambe = entry.gambe;
             }
             return spec;

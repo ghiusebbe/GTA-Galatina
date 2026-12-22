@@ -84,9 +84,15 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   - chi guida: ogni moto ha in `veicoli.json` il posto `"seat"` (y = sella - 0,49; z = 0,33 - distanza della seduta dietro al
     centro: la clip tiene le anche 33 cm dietro all'origine del personaggio e Unity **non** le ricentra) e la manopola destra
     `"manubrio"` (capo interno e capo esterno, letti sui vertici della gomma nell'FBX; Unity x = -Blender x, z = -Blender y).
-    `Core/ManiManubrio.cs` china il busto, piega le braccia e chiude le dita. Prima di dire "fatto":
-    `blender -b --python Tools/pilota_moto.py -- <uscita.png> --viste fianco,tre,sinistra,mano <id>`, con almeno due personaggi
-    (`--chi folla_donna_01`); braccia distese oltre 0,99 = sella troppo indietro; gamba dentro la carena = `"gambe"`.
+    Terza misura, `"pedane"`: il punto **sopra** la pedana destra dove poggia la pianta (a metà della gomma, x abbastanza in fuori
+    che il piede, largo 10 cm, non entri nel carter). Tre numeri se la sinistra è allo specchio, sei se è diversa (pedali del
+    Ciaone, una avanti e una dietro); su scooter e quad è il piano della pedana. Se il modello non ha pedane si aggiungono con
+    `"aggiunte": ["scatola", ...]` in `veicoli_esterni.json` (come la 461), se no i piedi poggiano sul niente.
+    `Core/ManiManubrio.cs` china il busto, piega braccia e gambe e chiude le dita; con le pedane molto indietro (sportive) alza
+    il tallone da solo. Prima di dire "fatto":
+    `blender -b --python Tools/pilota_moto.py -- <uscita.png> --viste fianco,tre,sinistra,mano,piede,piede_s,piedi <id>`, con
+    almeno due personaggi (`--chi folla_donna_01`); braccia distese oltre 0,99 = sella troppo indietro; ginocchia dentro il
+    serbatoio o la carena = `"gambe"` (di solito 4-14 gradi).
     Se si cambia la posa in C# si cambia anche lo script: devono dare la stessa cosa;
   - sterzo storto nel modello (462, girato di 12 gradi sul cavalletto): campo `"sterzo"` in `veicoli_esterni.json`, con una zona
     per la ruota (asse verticale) e una per il manubrio (asse inclinato), se no la ruota resta piegata di lato;
