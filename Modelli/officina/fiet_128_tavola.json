@@ -1,0 +1,192 @@
+{
+ "fonte": "getoutlines.com 'Fiat 127 Hatchback 1975' (https://getoutlines.com/blueprints/4441/1975-fiat-127-hatchback-blueprints, CC BY 4.0), 1315x731 px al tratto; la stessa tavola con le quote di fabbrica e' 'Fiat 127 A 1977' (blueprints/4442): lunghezza 3635, passo 2225, sbalzi 650 e 760, larghezza 1527, altezza 1370, carreggiate 1280 e 1295. Comanda il fianco: 246,3 px/m dal passo (2,225); lunghezza 3,63 (quota 3,635), sbalzi 0,645 e 0,760. Davanti alla stessa scala: carreggiata 1,282 (1,280), larghezza 1,53 (1,527). Altezza disegnata 1,345 nel fianco e davanti (quota 1,370, scheda 1,36: l'auto e' disegnata carica, le gomme sono schiacciate). Dietro disegnato piu' largo e piu' basso: scala 248,2 in larghezza (dalla larghezza 1,527) e 242,2 in altezza (dall'altezza del tetto). Sopra piu' stretto dell'1%: 244 in larghezza.",
+ "soglia": 128,
+ "viste": {
+  "fianco": {
+   "box": [
+    0,
+    0,
+    908,
+    345
+   ],
+   "origine": [
+    438.6,
+    334.5
+   ],
+   "scala": 246.3,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     164.6,
+     269.5,
+     68
+    ],
+    [
+     712.6,
+     268.0,
+     68
+    ]
+   ],
+   "togli": [
+    [
+     14,
+     249,
+     32,
+     270
+    ],
+    [
+     160,
+     339,
+     170,
+     345
+    ],
+    [
+     708,
+     339,
+     718,
+     345
+    ],
+    [
+     238,
+     99,
+     254,
+     116
+    ]
+   ],
+   "chiudi": [
+    [
+     [
+      236,
+      118
+     ],
+     [
+      253,
+      103
+     ],
+     [
+      300,
+      63
+     ],
+     [
+      347,
+      21
+     ]
+    ],
+    [
+     [
+      150,
+      335
+     ],
+     [
+      180,
+      335
+     ]
+    ],
+    [
+     [
+      698,
+      335
+     ],
+     [
+      728,
+      335
+     ]
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    908,
+    0,
+    1305,
+    345
+   ],
+   "origine": [
+    1102.5,
+    334.5
+   ],
+   "scala": 246.3,
+   "assi": [
+    1,
+    -1
+   ],
+   "chiudi": [
+    [
+     [
+      1245,
+      334
+     ],
+     [
+      1272,
+      334
+     ]
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    912,
+    368,
+    1310,
+    715
+   ],
+   "origine": [
+    1109.5,
+    701.5
+   ],
+   "scala": [
+    248.2,
+    242.2
+   ],
+   "assi": [
+    -1,
+    -1
+   ],
+   "chiudi": [
+    [
+     [
+      938,
+      701
+     ],
+     [
+      965,
+      701
+     ]
+    ],
+    [
+     [
+      1250,
+      699
+     ],
+     [
+      1282,
+      699
+     ]
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    8,
+    345,
+    908,
+    731
+   ],
+   "origine": [
+    444.1,
+    536.0
+   ],
+   "scala": [
+    246.3,
+    244.0
+   ],
+   "assi": [
+    1,
+    -1
+   ]
+  }
+ }
+}

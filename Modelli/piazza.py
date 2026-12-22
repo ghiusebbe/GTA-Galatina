@@ -1,6 +1,6 @@
 """
 Piazza San Pietro, Piazza Alighieri e i luoghi intorno, con gli id di world.json:
-galatina_piazza, galatina_bar (Bar Sport), galatina_pasticceria (Pasticceria De Paolis), galatina_cappella,
+galatina_piazza, galatina_bar (Bar Sport), galatina_pasticceria (Pasticceria De Paolis),
 galatina_pupa (la "Lampada senza luce" nella fontana di Piazza Alighieri).
 Lo script capisce cosa costruire dal nome del .blend aperto:
 
@@ -9,7 +9,7 @@ Lo script capisce cosa costruire dal nome del .blend aperto:
     blender -b Modelli/galatina_bar.blend --python Tools/blender_landmark.py -- esporta
 
 Bar e pasticceria sono luoghi di fantasia: hanno l'ingombro del segnaposto del gioco (12 x 9 m, facciata 0,5 m
-dietro il punto del luogo). La cappella è una ricostruzione verosimile, non presa da foto.
+dietro il punto del luogo). La Cappella di San Paolo ha il suo script: Modelli/galatina_cappella.py.
 """
 import json
 import random
@@ -178,60 +178,6 @@ def shop(wall, awning, sign, bar):
         plant = kit.prop("potted_plant_02", 400)
         for s in (-1, 1):
             kit.place(plant, s * 1.75, -1.05, scale=1.6)
-
-
-# ---- Cappella di San Paolo ----------------------------------------------------------
-def cappella():
-    kit.set_origin(0, 1.0)                                # facciata 1 m dietro il punto del luogo
-    W, D, H = 3.6, 7.0, 7.0
-    box("pietra", -W, W, 0, H, -D, 0)
-    box("zoccolo", -W - 0.04, W + 0.04, 0, 0.9, -D - 0.04, 0.08)
-    for i in range(2):                                    # due gradini
-        box("pietra", -1.6 - 0.3 * (1 - i), 1.6 + 0.3 * (1 - i), 0, 0.15 * (i + 1), 0.0, 0.9 - 0.35 * i)
-    for s in (-1, 1):                                     # lesene d'angolo
-        box("pietra", s * 2.8, s * (W + 0.03), 0.9, 1.3, 0.0, 0.3)
-        box("pietra", s * 2.9, s * W, 1.3, 4.9, 0.0, 0.22)
-        box("pietra", s * 2.82, s * (W + 0.05), 4.9, 5.4, 0.0, 0.34)
-    kit.entablature(-W, W, 6.3, 0.9)
-    # frontone curvo con oculo, e campanile a vela con la campana
-    prism("pietra", kit.arc_pts(0, H, W, 2.1), -0.8, 0.0)
-    arch_band("pietra", 0, H, W + 0.15, 2.25, 0.35, 0.0, 0.4)
-    box("pietra", -W - 0.1, W + 0.1, H - 0.12, H + 0.1, 0.0, 0.45)
-    disc("pietra", 0, H + 0.95, 0.62, 0.0, 0.2)
-    disc("grata", 0, H + 0.95, 0.44, 0.2, 0.22)
-    for s in (-1, 1):
-        box("pietra", s * 0.75, s * 0.45, H + 2.0, H + 3.3, -0.55, -0.1)
-        lathe("pietra", s * (W - 0.3), -0.2, H + 0.1, [(0, 0.22), (0.25, 0.22), (0.3, 0.3), (0.55, 0.26), (0.95, 0.03)])
-    arch_band("pietra", 0, H + 3.3, 0.75, 0.75, 0.3, -0.55, -0.1, 8)
-    box("pietra", -0.75, 0.75, H + 1.9, H + 2.05, -0.6, -0.05)
-    lathe("bronzo", 0, -0.32, H + 2.45, [(0, 0.3), (0.08, 0.27), (0.3, 0.17), (0.5, 0.13), (0.6, 0.05)], seg=10)
-    tube("ferro", (0, H + 3.05, -0.32), (0, H + 3.5, -0.32), 0.02)
-    box("ferro", -0.035, 0.035, H + 4.05, H + 5.0, -0.36, -0.29)                        # croce
-    box("ferro", -0.3, 0.3, H + 4.6, H + 4.67, -0.36, -0.29)
-
-    # portale con timpano spezzato, nicchia di S. Paolo, due finestrelle con la grata
-    box("pietra", -1.15, 1.15, 0, 3.3, 0.0, 0.2)
-    box("legno", -0.78, 0.78, 0.3, 3.0, 0.2, 0.23)
-    for s in (-1, 1):
-        box("pietra", s * 0.95, s * 1.3, 0.3, 3.05, 0.0, 0.34)
-        pts = [(s * 1.45, 3.4), (s * 0.45, 3.4), (s * 0.45, 3.95), (s * 1.45, 3.55)]
-        prism("pietra", pts[::-s], 0.05, 0.45)
-        kit.spiral("pietra", s * 0.52, 3.9, 0.24, 0.45, 0.52, -s, 1.2, 0.08)
-        x = s * 2.0
-        box("pietra", x - 0.5, x + 0.5, 2.0, 3.4, 0.0, 0.14)
-        box("grata", x - 0.33, x + 0.33, 2.2, 3.2, 0.14, 0.16)
-    box("pietra", -1.5, 1.5, 3.05, 3.4, 0.0, 0.5)
-    box("ombra", -0.5, 0.5, 3.75, 4.75, 0.0, 0.04)                                      # nicchia
-    half_disc("ombra", 0, 4.75, 0.5, 0.0, 0.04)
-    arch_band("pietra", 0, 4.75, 0.64, 0.64, 0.14, 0.0, 0.2, 8)
-    for s in (-1, 1):
-        box("pietra", s * 0.5, s * 0.64, 3.75, 4.75, 0.0, 0.2)
-    box("pietra", -0.8, 0.8, 3.6, 3.75, 0.0, 0.4)
-    kit.statue(0, 3.75, 0.2, 1.3, sword=True)
-    kit.build("cappella")
-    lantern = kit.prop("street_lamp_02", 250)
-    for s in (-1, 1):
-        kit.place(lantern, s * 2.0, 1.0 - 0.14 - 0.4, 3.7)
 
 
 # ---- Lampada senza luce, "la Pupa" (Gaetano Martinez, 1928) in Piazza Alighieri -----------
@@ -427,7 +373,6 @@ WHAT = {
     "galatina_piazza": piazza,
     "galatina_bar": lambda: shop("intonaco_giallo", "tenda_rossa", "BAR SPORT", True),
     "galatina_pasticceria": lambda: shop("intonaco_panna", "tenda_verde", "PASTICCERIA DE PAOLIS", False),
-    "galatina_cappella": cappella,
     "galatina_pupa": pupa,
 }
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]

@@ -1,6 +1,7 @@
 # Luoghi: monumenti, piazze, edifici, arredi
 
 Leggilo quando fai o ritocchi il modello di un luogo. Stile e controlli finali sono in `SKILL.md`.
+**Se è un monumento vero, leggi anche `monumenti-da-foto.md`**: è il metodo da seguire per farlo o rifarlo.
 
 ## Prima di modellare un luogo vero
 
@@ -30,19 +31,20 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"
 "$B" -b Modelli/<id>.blend --python Tools/blender_landmark.py -- esporta     # FBX in Assets/Salento/Modelli/
 ```
 - `<id>` è l'id del luogo in `Assets/Salento/Resources/Salento/world.json` (es. `galatina_bar`).
-- `esporta` unisce tutto in una mesh e crea `<id>_LOD0`, `<id>_LOD1` (senza pezzi < 1 m, metà triangoli) e `<id>_collider`.
+- Senza Unity il prefab lo scrive `"$B" -b Modelli/<id>.blend --python Tools/scrivi_prefab.py` (con i `.meta`); non tocca quelli che ci sono già.
+- `esporta` unisce tutto in una mesh e crea `<id>_LOD0`, `<id>_LOD1` (senza pezzi < 1 m, metà triangoli, mai più di 25.000) e `<id>_collider`.
 
 ## Dove scrivere
 
 - **Luoghi**: i monumenti nuovi vanno in `Modelli/citta_salento.py` (una funzione con il nome dell'id, più la voce in `WHAT`); `Modelli/piazza.py` e `Modelli/monumenti.py` sono quelli di Galatina. Gli script in `Tools/modelli/` (`_comune.py`...) sono la vecchia pipeline: non aggiungerne.
-  Si scrive usando gli attrezzi di `Modelli/kit.py` (`box`, `prism`, `wedge`, `slab`, `lathe`, `tube`, `disc`, `arch_band`, `spiral`, `entablature`, `statue`, `inscription`, `prop`/`place`, `build`, `save`). `Modelli/galatina_chiesa_madre.py` è il riferimento per facciate barocche ricche.
+  Si scrive usando gli attrezzi di `Modelli/kit.py` (`box`, `prism`, `wedge`, `slab`, `lathe`, `tube`, `disc`, `arch_band`, `spiral`, `entablature`, `statue`, `inscription`, `prop`/`place`, `build`, `save`). Sculture, colonne, cornicioni e fregi stanno in `Modelli/scultura.py`: usa quelli, non `kit.statue` e `column()`, che sono la versione vecchia e povera. Il riferimento per le facciate ricche è `nardo_san_domenico`.
 
 ## Regole
 
 1. **Colori da `kit.COLORS`** (allineati a `SalentoMaterials.cs`); aggiungi nuove tinte lì con commento.
 2. **Texture da 128 a 256 px** per edifici e arredi (`kit._textures`, `Tools/genera_texture_citta.py`). Fino a **512 px** solo per la facciata intera di un monumento importante e per il protagonista.
 3. **Dettaglio leggibile e non "a scatola"**: ogni edificio deve avere cornicioni, fasce marcapiano, balconi 3D, persiane/infissi incassati, zoccolatura a piano terra, comignoli/parapetti e arredi coerenti.
-4. **Budget LOD0**: bottega/casa 2–5k, piccola chiesa 3–6k, piazza con arredi ≤ 10k, monumento importante ≤ 15k (Chiesa Madre ~44k solo su richiesta esplicita).
+4. **Triangoli**: nessun tetto da vicino, purché un telefono regga (deciso dall'utente, dicembre 2026). Come fare: `monumenti-da-foto.md`, punto 5.
 5. **Arredi CC0**: da `Modelli/props_cc0/` via `kit.prop(id, triangoli)` (150–500 tris). Solo CC0 (Poly Haven, Kenney, Quaternius, MakeHuman) documentati in `LEGGIMI.md`. Mai modelli estratti da altri giochi.
 6. **Niente marchi reali** sulle insegne (vedi `Docs/Salento/STORIA.md`).
 
