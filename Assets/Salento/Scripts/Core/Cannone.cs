@@ -110,20 +110,22 @@ namespace Salento.Core
         {
             var c = m_colpi[i];
             float passo = Mathf.Min(c.v * dt, c.resta);
-            if (Physics.Raycast(c.p, c.dir, out var h, passo, ~0, QueryTriggerInteraction.Ignore))
+            bool tocca = Physics.Raycast(c.p, c.dir, out var h, passo, ~0, QueryTriggerInteraction.Ignore);
+            Vector3 fine = tocca ? h.point : c.p + c.dir * passo;
+            var world = SalentoWorld.Instance;
+            // in mare: scoppia sul pelo dell'acqua, non sul fondale (a riva è bassa); chi nuota si prende in pieno
+            if (fine.y < Boat.WaterY - 0.05f && world != null && !world.IsOnLand(fine) && !(tocca && h.collider.GetComponentInParent<Ped>() != null))
+            {
+                Effetti.Spruzzo(fine + c.dir * ((Boat.WaterY - fine.y) / Mathf.Min(c.dir.y, -0.01f)));
+                return false;
+            }
+            if (tocca)
             {
                 Scoppia(h, c);
                 return false;
             }
-            c.p += c.dir * passo;
+            c.p = fine;
             c.resta -= passo;
-            var world = SalentoWorld.Instance;
-            if (c.p.y < Boat.WaterY && world != null && !world.IsOnLand(c.p))
-            {
-                c.p += c.dir * ((Boat.WaterY - c.p.y) / Mathf.Min(c.dir.y, -0.01f));      // torna sul pelo dell'acqua
-                Effetti.Spruzzo(c.p);
-                return false;
-            }
             m_colpi[i] = c;
             return c.resta > 0f;
         }
