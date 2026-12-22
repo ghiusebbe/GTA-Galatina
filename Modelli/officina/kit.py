@@ -774,12 +774,16 @@ def incavo_vista(bm, poli, vista, segno=1, fondo=0.01, materiale=1, scelta=None,
     Fondo e pareti prendono il materiale `materiale` (None: restano com'erano). Ritorna le facce dell'incavo.
     `locale=False` (taglio intero) sulle facce grandi, come la faccia piatta del muso: lì il coltello "locale",
     richiudendo i tagli, rimette insieme pezzi dentro e fuori dal poligono; poi `alleggerisci` toglie i tagli
-    in più."""
+    in più.
+    `fondo` = 0: solo il colore, senza scavare. Per le fessure che attraversano una piega netta o un gradino della
+    lamiera: lì lo scavo segue normali che si ribaltano e lascia triangoli neri larghi mezza porta."""
     facce = taglia_vista(bm, poli, vista, segno, scelta, locale=locale)
     if not facce:
         return []
-    r = bmesh.ops.inset_region(bm, faces=facce, thickness=bordo, depth=-fondo, use_even_offset=True)
-    tutte = list(set(facce) | set(r["faces"]))
+    tutte = facce
+    if fondo or bordo:
+        r = bmesh.ops.inset_region(bm, faces=facce, thickness=bordo, depth=-fondo, use_even_offset=True)
+        tutte = list(set(facce) | set(r["faces"]))
     if materiale is not None:
         for f in tutte:
             f.material_index = materiale
@@ -1316,12 +1320,16 @@ def alleggerisci(bm, gradi=2.0):
                              delimit={"MATERIAL"})
 
 
-def liscia(o, angolo=40, pesata=False):
-    """Ombreggiatura morbida con spigoli vivi oltre `angolo` gradi (come i modelli della serie).
+def liscia(o, angolo=40, pesata=False, vivi=False):
+    """Ombreggiatura morbida con spigoli vivi oltre `angolo` gradi (come i modelli della serie). `vivi`: restano vivi
+    anche gli spigoli già marcati, più piatti di `angolo` (le pieghe della lamiera di `scafo_a_maglia`).
     `pesata`: le facce grandi contano di più (per la scocca delle ricette nuove). Dopo i tagli restano schegge larghe
     un capello con la normale a caso: senza peso storcono la luce delle facce vicine, e sembra un'ammaccatura."""
+    marcati = [e.index for e in o.data.edges if e.use_edge_sharp] if vivi else []
     o.data.shade_smooth()
     o.data.set_sharp_from_angle(angle=math.radians(angolo))
+    for i in marcati:
+        o.data.edges[i].use_edge_sharp = True
     if pesata:
         m = o.modifiers.new("pesata", "WEIGHTED_NORMAL")
         m.mode, m.weight, m.keep_sharp = "FACE_AREA", 50, True
@@ -1437,6 +1445,84 @@ def uv_interni(bm, facce, metro=0.03):
             c = l.vert.co
             l[uv].uv = (UV_INTERNI[0] + max(-0.11, min(0.11, c[a] * metro)),
                         UV_INTERNI[1] + max(-0.05, min(0.05, (c[b] - (0.6 if b == 2 else 0.0)) * metro)))
+
+
+def curva(pts):
+    """Curva morbida che passa per i punti [(a, b)] senza sorpassarli (cubica monotona a tratti): ritorna la funzione
+    b(a), ferma sui valori estremi fuori dai punti. Per piante e profili letti sul disegno a pochi punti: con
+    l'interpolazione dritta (`tab` e np.interp) sulla lamiera si vedono le spezzate."""
+    x, y = tab(pts)
+    if len(x) == 1:
+        return lambda a: float(y[0])
+    h, d = np.diff(x), np.diff(y) / np.diff(x)
+    m = np.zeros(len(x))
+    m[0], m[-1] = d[0], d[-1]
+    for i in range(1, len(x) - 1):
+        if d[i - 1] * d[i] > 0:
+            w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+
+    def f(a):
+        a = min(max(a, x[0]), x[-1])
+        i = min(int(np.searchsorted(x, a, side="right")) - 1, len(h) - 1)
+        t = (a - x[i]) / h[i]
+        return float(y[i] * (1 + 2 * t) * (1 - t) ** 2 + h[i] * m[i] * t * (1 - t) ** 2 +
+                     y[i + 1] * t * t * (3 - 2 * t) + h[i] * m[i + 1] * t * t * (t - 1))
+    return f
+
+
+def scafo_a_maglia(maglia, colmo=None, vivi=(), vive=(), materiale=None):
+    """Carrozzeria tonda fatta di linee che le girano tutt'attorno (500, maggiolini, auto anni '50): dove una piega o
+    una cucitura corre sui fianchi E gira attorno a muso e coda, le sezioni di `scafo_a_binari` lì si schiacciano.
+    `maglia[k][j]` = punto (x, y, z) della metà sinistra: `k` = anello, dal fondo al tetto; `j` = colonna, dal centro
+    del muso (x = 0) lungo il fianco al centro della coda (x = 0), lo stesso numero in ogni anello. Le colonne si
+    scelgono sulle linee che salgono: angolo del muso - piega del cofano - montante A è una colonna sola.
+    Specchia, chiude il fondo (piano) e il tetto: `colmo(y)` = quota della mezzeria del tetto fra le due metà
+    dell'ultimo anello. `vivi` = anelli e `vive` = colonne da marcare a spigolo vivo (vedi `liscia(vivi=True)`).
+    `materiale(k, j)` = indice del materiale della faccia fra gli anelli k, k+1 e le colonne j, j+1: una cucitura che
+    corre lungo un anello (il bordo del cofano) è una striscia sottile di facce nere, senza tagliare la lamiera."""
+    bm = bmesh.new()
+    M = len(maglia[0])
+    if any(len(a) != M for a in maglia):
+        raise ValueError("anelli con un numero di colonne diverso")
+    giri = []
+    for a in maglia:
+        sx = [bm.verts.new(p) for p in a]
+        dx = [sx[j] if j in (0, M - 1) else bm.verts.new((-a[j][0], a[j][1], a[j][2])) for j in range(M)]
+        giri.append((sx, dx))
+    for k in range(len(giri) - 1):
+        for (a, b), verso in ((((giri[k][0]), giri[k + 1][0]), 1), ((giri[k][1], giri[k + 1][1]), -1)):
+            for j in range(M - 1):
+                q = [a[j], a[j + 1], b[j + 1], b[j]]
+                f = bm.faces.new(q if verso > 0 else q[::-1])
+                if materiale:
+                    f.material_index = materiale(k, j)
+
+    def tappo(sx, dx, z_mezzo):
+        """Strisce da un fianco all'altro; davanti e dietro, dove la colonna guarda in avanti, un poligono solo."""
+        a = max(range(1, M // 2), key=lambda j: sx[j].co.x / (1 + 9 * max(0.0, sx[j].co.y - sx[0].co.y)))
+        b = max(range(M // 2, M - 1), key=lambda j: sx[j].co.x / (1 + 9 * max(0.0, sx[M - 1].co.y - sx[j].co.y)))
+        mezzo = {j: bm.verts.new((0.0, sx[j].co.y, z_mezzo(sx[j].co.y))) if z_mezzo else None for j in range(a, b + 1)}
+        fila = lambda j: [v for v in (sx[j], mezzo[j], dx[j]) if v is not None]
+        for j in range(a, b):
+            p, q = fila(j), fila(j + 1)
+            for i in range(len(p) - 1):
+                bm.faces.new((p[i], p[i + 1], q[i + 1], q[i]))
+        for giro in ([sx[j] for j in range(a + 1)] + fila(a)[1:] + [dx[j] for j in range(a - 1, 0, -1)],
+                     [sx[j] for j in range(b, M)] + [dx[j] for j in range(M - 2, b, -1)] + fila(b)[1:][::-1]):
+            bmesh.ops.triangulate(bm, faces=[bm.faces.new(giro)], ngon_method="BEAUTY")
+    tappo(*giri[0], None)
+    tappo(*giri[-1], colmo)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if sum((f.calc_center_median() - Vector((0, f.calc_center_median().y, 0.6))).dot(f.normal) * f.calc_area() for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    for lati in [[(g[j], g[j + 1]) for k in vivi for g in giri[k] for j in range(M - 1)],
+                 [(giri[k][i][j], giri[k + 1][i][j]) for j in vive for i in (0, 1) for k in range(len(giri) - 1)]]:
+        for a, b in lati:
+            e = bm.edges.get((a, b))
+            if e:
+                e.smooth = False
+    return bm
 
 
 def tappi_in_triangoli(bm):

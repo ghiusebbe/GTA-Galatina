@@ -1,7 +1,7 @@
 {"note": "Generato da Tools/posa_stemmi.py: non modificare a mano",
  "veicoli": [
   {"ant": {"f": 1.5742, "u": 0.4166, "l": 0.0, "pitch": 3.5, "su": "Scocca"}, "post": {"f": -1.8588, "u": 0.3126, "l": 0.2722, "pitch": -0.0, "su": "Scocca"}, "model": 400},
-  {"ant": {"f": 1.448, "u": 0.295, "l": 0.0, "pitch": 0.0, "su": "Mascherina"}, "post": {"f": -1.4434, "u": 0.338, "l": 0.2561, "pitch": 10.9, "su": "Scocca"}, "model": 401},
+  {"ant": {"f": 1.3659, "u": 0.325, "l": 0.0, "pitch": 0.0, "su": "Scocca"}, "post": {"f": -1.4299, "u": 0.2552, "l": 0.2724, "pitch": 19.3, "su": "Scocca"}, "model": 401},
   {"ant": {"f": 1.6656, "u": 0.2644, "l": 0.0, "pitch": 0.0, "su": "Scocca"}, "post": {"f": -1.7792, "u": 0.2845, "l": 0.2871, "pitch": -13.9, "su": "Scocca"}, "model": 402},
   {"ant": {"f": 1.3769, "u": 0.1663, "l": 0.0, "pitch": 8.5, "su": "Scocca"}, "post": {"f": -1.3347, "u": 0.2261, "l": 0.2776, "pitch": 7.8, "su": "Scocca"}, "model": 403},
   {"ant": {"f": 2.176, "u": 0.2925, "l": 0.0, "pitch": 0.0, "su": "Mascherina"}, "post": {"f": -2.2594, "u": 0.298, "l": 0.342, "pitch": 7.3, "su": "Scocca"}, "model": 404},

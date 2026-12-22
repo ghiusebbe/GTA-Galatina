@@ -761,7 +761,10 @@ class Sportello:
             self._f(pt, [(Q[i].x + rialzo + 0.004, Q[i].y, Q[i].z) for i in t], (1, 0, 0), nero)
         # davanzale: dal pannello al vetro
         ya, yb = P[0], P[-1]
-        for a, b in zip(np.linspace(0, 1, 5)[:-1], np.linspace(0, 1, 5)[1:]):
+        v0, v1 = self.VG[:, 0].min(), self.VG[:, 0].max()    # davanti e dietro al vetro il davanzale resta sotto la pelle
+        tt = sorted({0.0, 0.25, 0.5, 0.75, 1.0} | {t for y in (v0, v0 + 0.03, v1 - 0.03, v1)
+                                                   for t in [float((y - ya[1]) / (yb[1] - ya[1]))] if 0.02 < t < 0.98})
+        for a, b in zip(tt[:-1], tt[1:]):
             q = []
             for t in (a, b):
                 y = ya[1] + (yb[1] - ya[1]) * t
@@ -771,7 +774,8 @@ class Sportello:
                 y = ya[1] + (yb[1] - ya[1]) * t
                 z = self.cintura(y)
                 x, xv = self.pelle_x(self._porta, y, z - 0.014)[0] or 0.0, self.x_vetro(y, z)
-                q.append((max(min(x - 0.003, xv + 0.022) if x > xv + 0.005 else xv + 0.012, ya[0] + 0.01), y, z))
+                fuori = min(x - 0.003, xv + 0.022) if x > xv + 0.005 or not v0 + 0.01 < y < v1 - 0.01 else xv + 0.012
+                q.append((max(fuori, ya[0] + 0.01), y, z))
             self._f(pt, q, (0, 0, 1), pannello)
         # bracciolo, maniglia e tasca, dove il pannello è largo
         poli = [p[1:] for p in P]
