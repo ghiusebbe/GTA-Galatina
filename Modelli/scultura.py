@@ -29,6 +29,8 @@ Gotico (nato con la Guglia di Soleto): cordone() (colonnine e archi tortili), pu
 Linee: nastro() (striscia rilevata lungo una linea), chiocciola() (voluta), curva() (linea morbida per i punti dati).
 Piante mosse (nate col Duomo di Maglie): corsa() (modanatura che segue una pianta con risalti), scosta(), su_faccia() (lavora su una faccia storta);
 vani di ogni forma: muro_forato(), anello() (mostra a gola attorno al vano), specchia() (contorno intero da mezzo).
+Facciate curve (nate con San Matteo a Lecce): Filo (linea curva misurata in metri), volto() (gira il piano di lavoro), muro_curvo(), onda() (cornice che
+sale e scende), sagoma() (cornice lungo archi e frontoni del prospetto), squame(), punte_curve(), fusto_strigilato(), mazzo() (vaso di fiori).
 """
 import math
 import os
@@ -800,6 +802,32 @@ def girali(nome, file, n=256, forza=1.0):
     return img
 
 
+def _unione_in_parallelo(insieme, quanti):
+    """unione degli insiemi di numeri insieme(i) per i < quanti, calcolata come in _in_parallelo."""
+    n = min(4, os.cpu_count() or 1) if hasattr(os, "fork") else 1
+    figli = []
+    for k in range(1, n):
+        leggi, scrivi = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            esito = 1
+            try:
+                with os.fdopen(scrivi, "wb") as f:
+                    f.write(np.array(sorted(set().union(*(insieme(i) for i in range(k, quanti, n)))), np.int32).tobytes())
+                esito = 0
+            finally:
+                os._exit(esito)
+        os.close(scrivi)
+        figli.append((pid, leggi))
+    tutti = set().union(*(insieme(i) for i in range(0, quanti, n)))
+    for pid, leggi in figli:
+        with os.fdopen(leggi, "rb") as f:
+            tutti.update(np.frombuffer(f.read(), np.int32).tolist())
+        if os.waitpid(pid, 0)[1] != 0:
+            raise RuntimeError("togli_nascoste: un processo si è fermato a metà")
+    return tutti
+
+
 def _in_parallelo(prova, quanti):
     """numeri i < quanti per cui prova(i) è vera, in ordine. Su Linux il lavoro si divide fra più processi (stesso risultato, un terzo del tempo)."""
     n = min(4, os.cpu_count() or 1) if hasattr(os, "fork") and quanti > 5000 else 1
@@ -826,6 +854,39 @@ def _in_parallelo(prova, quanti):
     return sorted(veri)
 
 
+def _viste_da_fuori(albero, punti, passo=0.10):
+    """numeri delle facce che un raggio da fuori colpisce per prime, da terra e dall'alto tutto intorno: i raggi di togli_nascoste
+    partono dalle facce e mancano le fessure strette (un fiore fra due mensole), questi no."""
+    from mathutils import Vector
+    lo, hi = ([f(p[k] for p in punti) for k in range(3)] for f in (min, max))
+    c, mezzo = Vector([(a + b) / 2 for a, b in zip(lo, hi)]), Vector([(b - a) / 2 for a, b in zip(lo, hi)])
+    raggi = []
+    for az, inc in [(a, i) for a in range(-75, 76, 15) for i in (12, 38)] + [(a, i) for a in (-60, -20, 20, 60) for i in (0, -30)] + [(a, i) for a in (90, 135, 180, 225, 270) for i in (15, -30)]:
+        a, e = math.radians(az), math.radians(inc)
+        d, r = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))), Vector((math.cos(a), -math.sin(a), 0))
+        u = r.cross(d)
+        lr, lu = (sum(abs(w[k]) * mezzo[k] for k in range(3)) for w in (r, u))
+        nr, nu = (min(260, int(2 * w / passo) + 1) for w in (lr, lu))
+        raggi += [(d, c - d * 150 + r * lr * (2 * (i + 0.5) / nr - 1), u * lu * 2 / nu, nu) for i in range(nr)]
+
+    def colonna(k):
+        d, o, u, n = raggi[k]
+        viste = set()
+        for j in range(n):
+            p = o + u * (j + 0.5 - n / 2)
+            if p.z < 0.02:                                 # sotto terra: si parte da dove il raggio esce
+                if d.z < 0.01:
+                    continue
+                p = p + d * ((0.02 - p.z) / d.z)
+                if lo[0] < p.x < hi[0] and lo[1] < p.y < hi[1]:
+                    continue
+            q = albero.ray_cast(p, d)
+            if q[0] is not None:
+                viste.add(q[2])
+        return viste
+    return _unione_in_parallelo(colonna, len(raggi))
+
+
 def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
     """toglie le facce che nessuno può vedere (retro dei pezzi appoggiati al muro, solidi uno dentro l'altro, sotto terra):
     da punti sparsi su ogni faccia si lanciano raggi; se nessuno esce all'aperto la faccia non serve.
@@ -839,8 +900,8 @@ def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
     sfera = [Vector((math.cos(phi * i) * math.sqrt(1 - z * z), math.sin(phi * i) * math.sqrt(1 - z * z), z))
              for i, z in ((i, 1 - 2 * (i + 0.5) / (2 * raggi)) for i in range(2 * raggi))]
 
-    def aperta(f):
-        n, c = f.normal, f.calc_center_median()
+    def aperta(f, verso=1):
+        n, c = f.normal * verso, f.calc_center_median()
         v = [p.co for p in f.verts]
         punti = [c]
         for i in range(len(v)):
@@ -861,7 +922,14 @@ def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
         return False
 
     facce = list(bm.faces)
-    via = [facce[i] for i in _in_parallelo(lambda i: not (tieni and tieni(facce[i].calc_center_median())) and not aperta(facce[i]), len(facce))]
+    toccabile = [i for i, f in enumerate(facce) if not (tieni and tieni(f.calc_center_median()))]
+    chiuse = [toccabile[k] for k in _in_parallelo(lambda k: not aperta(facce[toccabile[k]]), len(toccabile))]
+    rovesce = {chiuse[k] for k in _in_parallelo(lambda k: aperta(facce[chiuse[k]], -1), len(chiuse))}
+    if rovesce:                                            # si vedono solo da dietro: hanno il verso sbagliato, si girano
+        print("facce col verso sbagliato, girate:", len(rovesce))
+        bmesh.ops.reverse_faces(bm, faces=[facce[i] for i in rovesce])
+    viste = _viste_da_fuori(albero, [v.co for v in bm.verts])
+    via = [facce[i] for i in chiuse if i not in rovesce and i not in viste]
     quante = len(via)
     bmesh.ops.delete(bm, geom=via, context="FACES")
     bm.to_mesh(ob.data)
@@ -1070,3 +1138,161 @@ def vesti(ob, immagini):
         nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
         nodo.image = im
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
+# ---- facciate curve (nate con San Matteo a Lecce) ------------------------------------------------------------------------
+def volto(x, d, az):
+    """porta il piano di lavoro su un punto della pianta, girato di az (0 = verso chi guarda, positivo = verso destra). Rende quello di prima."""
+    prima = kit.frame[:]
+    cx, cy, ux, uy, nx, ny = prima
+    c, s = math.cos(az), math.sin(az)
+    kit.frame[:] = [cx + x * ux + d * nx, cy + x * uy + d * ny, c * ux - s * nx, c * uy - s * ny, s * ux + c * nx, s * uy + c * ny]
+    return prima
+
+
+class Filo:
+    """linea curva della pianta [(x, d)] da sinistra a destra, percorsa in metri: serve a mettere squame, punte, dentelli e mensole su un muro che gira."""
+
+    def __init__(self, pl):
+        self.pl, self.l = list(pl), [0.0]
+        for a, b in zip(pl, pl[1:]):
+            self.l.append(self.l[-1] + math.dist(a, b))
+        self.lungo = self.l[-1]
+        self.n = [(q[0] - p[0], q[1] - p[1]) for p, q in zip(scosta(self.pl, 0.0), scosta(self.pl, 1.0))]
+
+    def in_(self, t):
+        """punto e normale a t metri dall'inizio."""
+        i = min(max(0, next((k for k, v in enumerate(self.l) if v >= t), len(self.l) - 1) - 1), len(self.pl) - 2)
+        u = (t - self.l[i]) / (self.l[i + 1] - self.l[i])
+        x, d, a, b = (p + (q - p) * u for p, q in zip(self.pl[i] + self.n[i], self.pl[i + 1] + self.n[i + 1]))
+        g = math.hypot(a, b)
+        return x, d, a / g, b / g
+
+    def p(self, t, z, o=0.0):
+        """vertice sul muro: t metri lungo la linea, quota z, o in fuori."""
+        x, d, a, b = self.in_(t)
+        return kit.P(x + o * a, z, d + o * b)
+
+    def a_x(self, x):
+        """a quanti metri dall'inizio si passa per x."""
+        for (p, q), t in zip(zip(self.pl, self.pl[1:]), self.l):
+            if min(p[0], q[0]) <= x <= max(p[0], q[0]):
+                return t + math.dist(p, q) * (x - p[0]) / (q[0] - p[0])
+        return 0.0 if x < self.pl[0][0] else self.lungo
+
+    def tratto(self, a, b):
+        """i punti della linea fra a e b metri."""
+        return [self.in_(a)[:2]] + [p for p, t in zip(self.pl, self.l) if a + 1e-4 < t < b - 1e-4] + [self.in_(b)[:2]]
+
+    def volto(self, t, o=0.0):
+        x, d, a, b = self.in_(t)
+        return volto(x + o * a, d + o * b, math.atan2(a, b))
+
+    def ogni(self, passo, fai, a=0.0, b=None):
+        """chiama fai(i, t) ogni `passo` metri, col piano di lavoro girato sul muro."""
+        b = self.lungo if b is None else b
+        n = max(1, round((b - a) / passo))
+        for i in range(n):
+            t = a + (b - a) * (i + 0.5) / n
+            prima = self.volto(t)
+            fai(i, t)
+            kit.frame[:] = prima
+
+
+def muro_curvo(mat, pl, z0, z1, dietro):
+    """muro pieno dalla linea pl fino al piano d = dietro."""
+    lastra(mat, [(pl[0][0], dietro), (pl[-1][0], dietro)] + list(pl)[::-1], z0, z1)
+
+
+def onda(mat, pl, prof, dz, dietro=-0.25):
+    """come corsa(), ma la cornice sale e scende: dz = quanto si alza a ogni punto di pl; prof = [(sporgenza, z[, quanto segue l'onda])]."""
+    giro = [(*p, 1.0)[:3] for p in prof]
+    giro += [(dietro, *giro[-1][1:]), (dietro, *giro[0][1:])]
+    n, v = len(giro), []
+    linee = [scosta(pl, g[0]) for g in giro]
+    for i in range(len(pl)):
+        v += [kit.P(linee[j][i][0], giro[j][1] + dz[i] * giro[j][2], linee[j][i][1]) for j in range(n)]
+    f = [[i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n] for i in range(len(pl) - 1) for j in range(n)]
+    kit.add(mat, v, f + [list(range(n)), list(range((len(pl) - 1) * n, len(pl) * n))[::-1]])
+
+
+def sagoma(mat, linea, prof, piano=0.0, dietro=-0.2):
+    """cornice che segue una linea del prospetto [(x, z)] (archi, frontoni spezzati): prof = [(h sopra la linea, sporgenza)] dal basso in alto;
+    piano = sporgenza del muro, numero o funzione di x."""
+    f0 = piano if callable(piano) else (lambda x: piano)
+    giro = list(prof) + [(prof[-1][0], None), (prof[0][0], None)]
+    n, v = len(giro), []
+    linee = [scosta(linea, h) for h, _ in giro]
+    for i in range(len(linea)):
+        v += [kit.P(linee[j][i][0], linee[j][i][1], f0(linee[j][i][0]) + (dietro if giro[j][1] is None else giro[j][1])) for j in range(n)]
+    f = [[i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n] for i in range(len(linea) - 1) for j in range(n)]
+    kit.add(mat, v, f + [list(range(n)), list(range((len(linea) - 1) * n, len(linea) * n))[::-1]])
+
+
+def squame(mat, filo, a, b, z0, z1, largo, alto, sporge, libero=None):
+    """muro a squame di pesce: file sfalsate, ogni squama esce in basso. libero(x, z) = False dove non servono."""
+    righe = round((z1 - z0) / alto)
+    n = round((b - a) / largo)
+    w, h = (b - a) / n, (z1 - z0) / righe
+    giro = [(-0.47, 1.12), (-0.47, 0.36), (-0.34, 0.12), (-0.13, 0.0), (0.13, 0.0), (0.34, 0.12), (0.47, 0.36), (0.47, 1.12)]
+    for j in range(righe):
+        for i in range(n + j % 2):
+            t = a + w * (i + 0.5 * (1 - j % 2))
+            if not a - 0.01 <= t <= b + 0.01 or (libero and not libero(filo.in_(t)[0], z0 + h * (j + 0.5))):
+                continue
+            v = []
+            for q, e in giro:
+                u, z = min(b, max(a, t + q * w)), z0 + h * (j + e)
+                v += [filo.p(u, z, -0.01), filo.p(u, z, sporge * (1.15 - e) + 0.004)]
+            m = len(giro)
+            kit.add(mat, v, [[2 * k + 1 for k in range(m)]] + [[2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1] for k in range(m - 1)])
+
+
+def punte_curve(mat, filo, a, b, z0, z1, passo, alto, sporge, libero=None):
+    """bugnato a punta di diamante su un muro curvo: 4 triangoli l'una. libero(t, z) = False dove non servono."""
+    n, righe = round((b - a) / passo), round((z1 - z0) / alto)
+    w, h = (b - a) / n, (z1 - z0) / righe
+    for j in range(righe):
+        for i in range(n):
+            t, z = a + w * (i + 0.5), z0 + h * (j + 0.5)
+            if libero and not libero(t, z):
+                continue
+            v = [filo.p(t + p * w * 0.47, z + q * h * 0.44, 0.002) for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))] + [filo.p(t, z, sporge)]
+            kit.add(mat, v, [[k, (k + 1) % 4, 4] for k in range(4)])
+
+
+def fusto_strigilato(mat, x, d, z0, z1, r0, r1, solchi, giro, cavo, righe=8):
+    """tratto di colonna coi solchi inclinati: solchi = quanti, giro = di quanti radianti girano da z0 a z1 (positivo = salendo vanno a sinistra)."""
+    seg, v = solchi * 4, []
+    for j in range(righe + 1):
+        t = j / righe
+        for i in range(seg):
+            a = 2 * math.pi * i / seg + giro * t
+            r = r0 + (r1 - r0) * t - cavo * (0.0, 0.75, 1.0, 0.75)[i % 4]
+            v.append(kit.P(x + r * math.cos(a), z0 + (z1 - z0) * t, d + r * math.sin(a)))
+    kit.add(mat, v, [[j * seg + i, j * seg + (i + 1) % seg, (j + 1) * seg + (i + 1) % seg, (j + 1) * seg + i] for j in range(righe) for i in range(seg)])
+
+
+def mazzo(mat, foglia, x, d, z0, z1, r, seme, dietro=-0.85, bocciolo=0.092):
+    """cono fitto di fiori (vasi delle facciate): un cuore liscio e tanti boccioli in giro. foglia = scultura leggera da alternare ai fiori."""
+    h, k0 = z1 - z0, bocciolo / 0.092
+    prof = [(0.0, 0.62 * r), (0.12 * h, 0.90 * r), (0.32 * h, 1.0 * r), (0.55 * h, 0.90 * r), (0.76 * h, 0.66 * r), (0.92 * h, 0.40 * r), (h, 0.10 * r)]
+    kit.lathe(mat, x, d, z0, [(z, q * 0.93) for z, q in prof], seg=12)
+    raggio = lambda t: next(ra + (rb - ra) * (t * h - za) / (zb - za) for (za, ra), (zb, rb) in zip(prof, prof[1:]) if t * h <= zb + 1e-6)
+    righe = max(6, round(h / (0.165 * k0)))
+    for j in range(righe):
+        t = (j + 0.6) / righe
+        q = raggio(min(t, 0.999))
+        n = max(4, round(2 * math.pi * q / (0.215 * k0)))
+        for i in range(n):
+            az = 2 * math.pi * (i + 0.5 * (j % 2) + 0.13 * math.sin(seme + i * 2.7 + j)) / n
+            if math.cos(az) < dietro:
+                continue
+            prima = volto(x, d, az)
+            k, z = bocciolo + 0.016 * k0 * math.sin(seme + 5 * i + 3 * j), z0 + t * h
+            if (i + 2 * j) % 5:
+                kit.add(mat, [kit.P(k * math.cos(a) * w, z + k * math.sin(a) * w, q * 0.93 + e * k0) for e, w in ((-0.05, 0.60), (0.085, 1.0), (0.030, 0.42)) for a in (0.4 * math.pi * m for m in range(5))],
+                        [[5 * u + m, 5 * u + (m + 1) % 5, 5 * u + 5 + (m + 1) % 5, 5 * u + 5 + m] for u in (0, 1) for m in range(5)] + [list(range(10, 15))])
+            else:
+                posa(mat, foglia, 0.0, z, q * 0.93 - 0.01, 0.80 * k0, 1, giro=math.pi / 2 + 0.3 * math.sin(i + j))
+            kit.frame[:] = prima

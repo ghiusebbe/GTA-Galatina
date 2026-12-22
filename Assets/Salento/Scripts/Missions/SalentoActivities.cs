@@ -512,7 +512,7 @@ namespace Salento.Missions
             {
                 if (i % 3 == 0) GUILayout.BeginHorizontal();      // tre per riga: con 19 stazioni, a due non ci stanno
                 float km = Km(qui, mete[i]);
-                if (GUILayout.Button($"<b>{mete[i].town}</b>\n€ {Prezzo(km)} · {Minuti(km)} min", m_button, GUILayout.Height(46), GUILayout.MinWidth(200)))
+                if (PadMenu.Pulsante($"<b>{mete[i].town}</b>\n€ {Prezzo(km)} · {Minuti(km)} min", m_button, GUILayout.Height(46), GUILayout.MinWidth(200)))
                 {
                     if (save.TrySpend(Prezzo(km))) { StartCoroutine(Viaggia(qui, mete[i])); ClosePanel(); GUIUtility.ExitGUI(); }
                     SetStatus("Non hai abbastanza soldi per il biglietto!");
@@ -916,7 +916,8 @@ namespace Salento.Missions
                     cb?.Invoke(won, pay);
                 }
             }
-            else if (!m_simRunning && PadMenu.Pulsante("Esci [Esc]", m_button, GUILayout.Width(130), GUILayout.Height(32)))
+            else if (!m_simRunning && PadMenu.Pulsante("Esci [" + (PadMenu.Attivo ? Salento.Core.Comandi.Nome(KeyCode.Escape) : "Esc") + "]", m_button,
+                         GUILayout.Width(150), GUILayout.Height(32)))
             {
                 ClosePanel();
             }
@@ -1659,7 +1660,7 @@ namespace Salento.Missions
                 else
                 {
                     Vector3 sp = SalentoWorld.Instance.FindFreeSpot(m_openSpot.worldPos + new Vector3(0f, 0f, 5f), 2.5f);
-                    var car = Car.Create(model, sp + Vector3.up * 0.25f, Quaternion.identity);
+                    var car = Car.Create(model, sp, TrafficManager.LungoLaVia(sp, Quaternion.identity));
                     if (save.carTurboLevel > 0 || save.carArmorLevel > 0 || save.carHandlingLevel > 0)
                         car.ApplyTuning(save.carTurboLevel, save.carArmorLevel, save.carHandlingLevel);
                     save.ApplySavedCarModules(car);

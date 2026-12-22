@@ -67,9 +67,36 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
     Una cornice sporge quasi sempre uguale in avanti e di lato: usalo come vincolo quando le foto dal basso non bastano.
 33. **Le case della mappa attorno al modello**: controlla che nessuna sagoma vicina finisca dentro i volumi nuovi, e chiudi con corpi bassi i vuoti
     che restano dove il gioco toglie la chiesa di OSM. Si fa con `clearArea` (vedi `salento-mondo`).
+34. **Facciate curve** (San Matteo a Lecce): la pianta si legge dalle cornici. Una cornice sta tutta alla stessa quota: segna una decina di punti sul suo
+    bordo, taglia i raggi della camera col piano orizzontale a quella quota ed esce la curva vera. Fallo da due foto: se le curve non coincidono, la quota è sbagliata.
+35. **Costruire sulla curva**: in `scultura` c'è `Filo(pl)` (una linea in pianta: `volto(t)` mette il piano di lavoro in un suo punto, `ogni(passo, fai)` ripete
+    dentelli e ovoli), `muro_curvo`, `corsa`, `onda` (cornice che sale e scende), `sagoma` (cornice lungo un arco del prospetto), `squame`, `punte_curve`,
+    `fusto_strigilato`, `mazzo`. Le mezze facciate si fanno una volta e si specchiano con `s = ±1`; le cornici dei tratti curvi vanno allungate sotto quelle dei risalti.
+36. **La scala non si appende mai a una misura sola.** Le foto danno le proporzioni, non la grandezza: San Matteo era tutta un quinto più piccola del vero
+    perché l'unico metro era la larghezza di OSM, coperta dalle case ai lati. Servono almeno due metri indipendenti che vadano d'accordo:
+    - `Tools/ctr_cache/<paese>.json` (Carta Tecnica Regionale): `gronde` e `piedi` sono quote; gronda meno piede = altezza vera di ogni corpo;
+      `corpi` e `divisori` danno pianta e muri interni. Guardala **prima** di stimare navata, presbiterio e retro;
+    - l'ombra dei pinnacoli su un tetto piano nell'ortofoto: due punti alla stessa altezza tengono la loro distanza vera;
+    - l'altezza degli occhi di chi ha scattato (circa 1,6 m sopra la strada), come controllo grossolano.
+    Se la facciata è già scritta, si ingrandisce alla fine (`VERO` e `ingrandisci()` in `lecce_san_matteo.py`); il corpo si scrive in metri veri.
+37. **Prima di scrivere "stimato", cerca il sito della parrocchia e il tour virtuale.** Le parrocchie pubblicano il testo delle epigrafi, il numero delle
+    finestre, le campane. Un panorama a 360° è una foto a lente nota (una faccia del cubo = 90°): bastano 6-7 punti del modello per ritrovare da dove è
+    stato scattato, e poi si rende il modello dallo stesso punto. È la vista del giocatore: fa vedere errori che le foto da lontano nascondono.
+    Il `robots.txt` si controlla prima; le immagini restano fuori dal repo.
+38. **Tutte le annate delle ortofoto**, non due: campanile, archi rampanti e finestre si vedono solo in quelle in cui il tetto pende dalla parte giusta.
 
 **In riva al mare** l'orizzonte è un regalo: dice inclinazione e rollio della camera senza segnare altri punti. **Fari e torri tonde**: i bordi
 sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgenti/punta_palascia/`.
+39. **Edificio a base quadrata, visto sempre di spigolo** (Sedile a Lecce): gli elementi uguali fanno da righello. I quattro pilastri identici, presi in foto da
+    parti diverse, bastano a risolvere insieme camere, lati e quote. Se una camera viene sottoterra o a 8 m d'altezza, la soluzione è sbagliata anche con scarto
+    piccolo: lega l'altezza degli occhi a 1,2-2 m e lascia libero il centro dell'immagine (le foto dei siti sono quasi sempre ritagliate).
+40. **La sagoma di OSM può comprendere la cornice**: quella del Sedile è più larga dei muri dell'11-13%. Il metro migliore è un vicino semplice e attaccato (la chiesetta: altezza dalla
+    CTR, larghezza da OSM) che compare nella stessa foto.
+41. **Archi acuti: leggi 6-7 punti, non due archi di cerchio.** Quelli del Sedile sono quasi dritti verso la punta; col compasso venivano panciuti (`acuto()` in `lecce_sedile.py`).
+42. **Sala in cui si entra**: la volta va fatta come solido chiuso (sopra un piano nascosto), altrimenti le facce guardano in su e in Unity il soffitto sparisce; `togli_nascoste(ob, tieni=...)`
+    per l'interno; poi una passeggiata sulla mesh `Collider` (raggi in giù ogni 15 cm: gradini sotto 0,2 m, nessun ostacolo a 0,9 m) prova che si passa. I vetri non si disegnano: costole, giunti e attacchi, più le scatole di collisione.
+43. **Da lontano, prima i muri ma non troppo**: se i materiali in `lod1_fermi` mangiano quasi tutti i 25.000 triangoli, le sculture diventano schegge. Conta i triangoli di `_LOD1` materiale per materiale:
+    fermi solo muri, archi, colonne lisce e cornici grandi; modanature piccole e filetti si alleggeriscono con le sculture.
 
 ## 3. Costruire, nell'ordine
 
@@ -117,7 +144,7 @@ Errori già fatti, da cercare apposta:
 | Mantello, vela o mitria con un pezzo mancante | lamiera non chiusa: le normali si girano e `togli_nascoste()` leva la faccia sbagliata | guscio chiuso su tutti i bordi (anche quello coperto), un materiale solo, spessore che non si rovescia in punta. Controlla l'FBX con `use_backface_culling` acceso: è quello che fa Unity |
 | Vesti a salsicciotti | pieghe fatte tutte con `scolpisci()` | corpo, testa e mani scolpiti; mantello, cotta e mantellina come lamiere sottili ondulate (`_so_telo()`, `_so_piviale()` in `monumenti.py`) |
 | Fondi scuri che vengono chiari | materiale a tinta unita accanto a materiali con texture | dai una texture anche ai fondi |
-| Pareti curve delle nicchie sparite | facce fatte a mano col verso sbagliato: `togli_nascoste()` le crede coperte | rovescia l'ordine dei vertici; controlla con `use_backface_culling` |
+| Pareti curve delle nicchie sparite | facce fatte a mano col verso sbagliato: `togli_nascoste()` le crede coperte | usa `conca()` di `galatone_crocifisso.py` (guscio chiuso). Mai quadretti sciolti: `kit.build()` ne sceglie il verso a caso. Dal dicembre 2026 `togli_nascoste()` gira da solo le facce rovesce, scrive quante sono e tiene tutto ciò che si vede da fuori; controlla lo stesso con `use_backface_culling` |
 | Da lontano cornici, spigoli e quadranti si sfaldano | troppi pezzi piccoli tenuti, il taglio a 25.000 rovina i muri | `lod1_min` più alto (0,85) e in `lod1_fermi` tutti i materiali di muri e cornici: si alleggeriscono solo figure e statue |
 | Ghirlande e festoni a palline | sfere in fila | tralcio di foglie (`tralcio()` in `gallipoli_cattedrale.py`) |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
@@ -129,7 +156,7 @@ Errori già fatti, da cercare apposta:
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000, San Matteo a Lecce 119.000, il Sedile 124.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
 - `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`. Se si mescolano i colori (maioliche, muri di due pietre) metti `ob["lod1_fermi"] = "mat1,mat2"`: quei materiali non vengono alleggeriti. Le lastre da 1-2 cm sul muro da lontano spariscono: fai due muri veri;

@@ -1723,10 +1723,11 @@ WHAT = {
     "galatina_villa": galatina_villa,
 }
 
-name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
-if name not in WHAT:
-    sys.exit(__doc__)
-kit.start()
-WHAT[name]()
-print(f"{name}: {kit.triangles()} triangoli")
-kit.save()
+if __name__ == "__main__":                                 # altre ricette lo importano per riusare i pezzi (la statua di Sant'Oronzo nel Sedile)
+    name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
+    if name not in WHAT:
+        sys.exit(__doc__)
+    kit.start()
+    WHAT[name]()
+    print(f"{name}: {kit.triangles()} triangoli")
+    kit.save()

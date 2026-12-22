@@ -32,6 +32,7 @@ namespace Salento.Core
         float m_waveSeed;
         Transform m_visual;
         BoxCollider m_col;
+        Rigidbody m_rb;
         static readonly RaycastHit[] s_hits = new RaycastHit[8];
         readonly Transform[] m_wake = new Transform[4];
         readonly float[] m_wakePhase = { 0f, 0.25f, 0.5f, 0.75f };
@@ -63,6 +64,12 @@ namespace Salento.Core
             var col = m_col = gameObject.AddComponent<BoxCollider>();
             col.size = fast ? new Vector3(2.0f, 0.9f, 5.2f) : new Vector3(1.85f, 0.85f, 4.6f);
             col.center = new Vector3(0f, 0.35f, 0f);
+            // corpo cinematico: lo sposta FixedUpdate a 50 passi al secondo, e l'interpolazione riempie i fotogrammi in mezzo
+            // (spostando il Transform a mano la barca, chi la guida e la camera andavano a scatti)
+            m_rb = gameObject.AddComponent<Rigidbody>();
+            m_rb.isKinematic = true;
+            m_rb.useGravity = false;
+            m_rb.interpolation = RigidbodyInterpolation.Interpolate;
 
             var custom = Resources.Load<GameObject>("Salento/Barche/" + kind);
             var world = SalentoWorld.Instance;
@@ -171,10 +178,12 @@ namespace Salento.Core
             // Virata: il timone lavora solo se la barca si muove (da ferma non gira sul posto)
             float steerFactor = Mathf.Clamp01(Mathf.Abs(Speed) / 6f);
             float yawDelta = steerIn * m_turnRate * steerFactor * (Speed < -0.5f ? -1f : 1f) * dt;
-            transform.Rotate(0f, yawDelta, 0f, Space.World);
+            // dal corpo, non dal Transform: quello è interpolato fra un passo e l'altro
+            Quaternion rot = Quaternion.Euler(0f, yawDelta, 0f) * m_rb.rotation;
+            m_rb.MoveRotation(rot);
 
-            Vector3 fwd = transform.forward; fwd.y = 0f; fwd.Normalize();
-            Vector3 nextPos = transform.position + fwd * (Speed * dt);
+            Vector3 fwd = rot * Vector3.forward; fwd.y = 0f; fwd.Normalize();
+            Vector3 nextPos = m_rb.position + fwd * (Speed * dt);
             nextPos.y = WaterY + Mathf.Sin(Time.time * 1.9f + m_waveSeed) * 0.08f;
 
             // Impedisce di salire sulla terraferma (frena dolcemente a riva)
@@ -189,7 +198,7 @@ namespace Salento.Core
             }
             else
             {
-                transform.position = nextPos;
+                m_rb.MovePosition(nextPos);
             }
 
             // Rollio in virata e beccheggio in accelerazione sullo scafo
@@ -208,8 +217,8 @@ namespace Salento.Core
         {
             if (m_col == null || Mathf.Abs(Speed) < 0.05f) return false;
             Vector3 half = new Vector3(m_col.size.x * 0.5f, 0.3f, m_col.size.z * 0.5f);
-            Vector3 c = transform.position + transform.rotation * new Vector3(0f, 0.45f, 0f);
-            int n = Physics.BoxCastNonAlloc(c, half, dir, s_hits, transform.rotation, dist, ~0, QueryTriggerInteraction.Ignore);
+            Vector3 c = m_rb.position + m_rb.rotation * new Vector3(0f, 0.45f, 0f);
+            int n = Physics.BoxCastNonAlloc(c, half, dir, s_hits, m_rb.rotation, dist, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var h = s_hits[i];

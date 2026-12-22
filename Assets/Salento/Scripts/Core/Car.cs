@@ -72,6 +72,10 @@ namespace Salento.Core
         {
             var spec = VehicleSpec.For(VehicleCatalog.GetKind(model), model);
             var go = new GameObject("Veicolo " + (VehicleCatalog.GetName(model) ?? model.ToString()));
+            // pos è il punto a terra: qui si alza di 30 cm (chi chiama non aggiunge altro, se no l'auto cade e rimbalza)
+            // e si inclina come il terreno, così in salita non nasce in piano con un capo per aria
+            Vector3 su = Salento.World.Rilievo.Normale(pos.x, pos.z);
+            if (su.y > 0.9f) rot = Quaternion.FromToRotation(Vector3.up, su) * rot;   // oltre ~25° è un muro o un terrapieno: resta in piano
             go.transform.SetPositionAndRotation(pos + Vector3.up * 0.3f, rot);
             var car = go.AddComponent<Car>();
             car.Setup(model, spec);
@@ -151,7 +155,7 @@ namespace Salento.Core
             }
 
             // Carrozzeria sollevata da terra: il collider non striscia sull'asfalto, ci pensano le ruote
-            var body = gameObject.AddComponent<BoxCollider>();
+            var body = m_body = gameObject.AddComponent<BoxCollider>();
             float bottom = s.wheelRadius + 0.15f;
             body.size = new Vector3(size.x * 0.94f, Mathf.Max(0.4f, size.y - bottom + 0.08f), size.z * 0.96f);
             body.center = new Vector3(0, bottom + body.size.y / 2, 0);
@@ -271,6 +275,9 @@ namespace Salento.Core
         void OnDestroy() => All.Remove(this);
 
         bool m_dorme;          // auto vuota e ferma: ruote spente, il corpo rigido dorme
+        BoxCollider m_body;
+        Vector3 m_velPrima, m_giroPrima;   // velocità prima del passo di fisica: un pedone investito non la deve azzerare
+        bool m_investito, m_urtoSolido;    // nell'ultimo passo: ha preso una persona / ha preso anche qualcosa di duro
         float m_fermaDa = -1f;
 
         /// <summary>
@@ -301,7 +308,18 @@ namespace Salento.Core
 
         void FixedUpdate()
         {
-            if (m_wheels[0] == null || Dorme()) return;
+            if (m_wheels[0] == null) return;
+            // ha investito qualcuno nel passo appena finito: riparte con la velocità di prima, meno il peso di una persona.
+            // Non se nello stesso passo ha preso anche un muro o un'altra auto: quell'urto deve restare.
+            if (m_investito && !m_urtoSolido)
+            {
+                RigidBody.linearVelocity = m_velPrima * (RigidBody.mass / (RigidBody.mass + 75f));
+                RigidBody.angularVelocity = m_giroPrima;
+            }
+            m_investito = m_urtoSolido = false;
+            if (Dorme()) { m_velPrima = m_giroPrima = Vector3.zero; return; }
+            m_velPrima = RigidBody.linearVelocity;
+            m_giroPrima = RigidBody.angularVelocity;
             float dt = Time.fixedDeltaTime;
             bool dead = IsWrecked || Driver == null;
             float acc = dead ? 0f : Mathf.Clamp(accelerator, -1f, 1f);
@@ -569,7 +587,17 @@ namespace Salento.Core
         void OnCollisionEnter(Collision c)
         {
             float hit = c.relativeVelocity.magnitude;
-            if (hit <= 4f || Time.time < m_nextCrashDamage) return;
+            if (hit <= 4f) return;
+            // una persona si conta per conto suo e non entra nella pausa qui sotto: due pedoni presi insieme contano
+            // tutti e due, e il muro dietro di loro fa ancora tutto il suo danno
+            var ped = c.collider.GetComponentInParent<Ped>();
+            if (ped != null)
+            {
+                if (!ped.IsDead) Investi(ped, c.collider, hit);
+                return;
+            }
+            m_urtoSolido = true;
+            if (Time.time < m_nextCrashDamage) return;
             // un urto ne genera diversi nello stesso istante (più punti di contatto): conta il primo
             m_nextCrashDamage = Time.time + 0.25f;
             if (m_parts != null && !IsWrecked && c.contactCount > 0) m_parts.Crash(c.GetContact(0).point, hit);
@@ -582,11 +610,61 @@ namespace Salento.Core
                 var other = c.collider.GetComponentInParent<Car>();
                 Damage((hit - 6.5f) * 11f * dmgMult, other != null ? other.Driver : null);
             }
-            var ped = c.collider.GetComponentInParent<Ped>();
-            if (ped != null)
+        }
+
+        /// <summary>
+        /// Un pedone preso dall'auto. Il suo CharacterController per la fisica è un ostacolo che non si sposta: l'auto
+        /// ci si fermava contro come su un palo. Al passo dopo l'auto riprende la velocità di prima dell'urto (FixedUpdate),
+        /// e chi resta in piedi viene buttato di lato e non fa più ostacolo finché l'auto non è passata.
+        /// </summary>
+        void Investi(Ped ped, Collider col, float hit)
+        {
+            ped.Damage(hit * 6f, Driver);
+            SalentoChatter.SayHitByCar(ped);   // se è un passante ed è ancora in piedi, protesta
+            Vector3 v = m_velPrima; v.y = 0f;
+            if (v.sqrMagnitude < 9f) return;   // auto quasi ferma (è lui che le è corso addosso): resta un ostacolo
+            m_investito = true;
+            // una persona non è un muro: botto più piano e un quarto del danno alla carrozzeria
+            SalentoAudio.PlayCrash(transform.position, Mathf.Clamp01((hit - 4f) / 18f) * 0.5f);
+            if (hit > 6.5f) Damage((hit - 6.5f) * 11f * 0.25f * (ArmorLevel > 0 ? 0.65f : 1f), null);
+            if (ped.IsDead || !col.enabled) return;   // chi muore non ha più il controller: non c'è altro da fare
+
+            Vector3 lato = transform.right; lato.y = 0f;
+            if (Vector3.Dot(ped.transform.position - transform.position, lato) < 0f) lato = -lato;
+            ped.Spingi(lato.normalized + v.normalized * 0.4f, Mathf.Clamp(hit * 0.3f, 1.5f, 4f), 0.3f);
+            if (hit > 7f) ped.Abbatti();
+            if (m_body != null)
             {
-                ped.Damage(hit * 6f, Driver);
-                SalentoChatter.SayHitByCar(ped);   // se è un passante ed è ancora in piedi, protesta
+                Ignora(col, true);
+                StartCoroutine(TornaOstacolo(col));
+            }
+        }
+
+        /// <summary>Carrozzeria e ruote (che altrimenti gli salirebbero sopra) ignorano o tornano a sentire il pedone.</summary>
+        void Ignora(Collider col, bool si)
+        {
+            Physics.IgnoreCollision(m_body, col, si);
+            foreach (var w in m_wheels) if (w != null && w.enabled) Physics.IgnoreCollision(w, col, si);
+        }
+
+        /// <summary>Il pedone investito torna a fare ostacolo per quest'auto solo quando non le sta più addosso:
+        /// riattivato mentre è ancora dentro la carrozzeria, la fisica sbalzerebbe via l'auto.</summary>
+        System.Collections.IEnumerator TornaOstacolo(Collider col)
+        {
+            yield return new WaitForSeconds(0.5f);
+            // un collider spento (è morto, o è salito su un mezzo) non si può riattivare: si aspetta che torni o che sparisca
+            while (col != null && m_body != null)
+            {
+                if (col.enabled && col.gameObject.activeInHierarchy)
+                {
+                    var b = m_body.bounds; b.Expand(0.3f);
+                    if (!b.Intersects(col.bounds) && !m_dorme)   // ruote spente (auto che dorme): si aspetta che si svegli
+                    {
+                        Ignora(col, false);
+                        yield break;
+                    }
+                }
+                yield return null;
             }
         }
 

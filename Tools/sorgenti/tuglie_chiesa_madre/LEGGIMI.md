@@ -15,7 +15,7 @@ campanile (1831). A parte, il Monumento ai Caduti. Ricette: `Modelli/tuglie_chie
 | annunziata | da sinistra, con torre e facciata | Wikimedia Commons, `File:Chiesa Annunziata di Tuglie.jpg` | Lupiae, 20/05/2011, CC BY-SA 3.0 |
 | piazza | da più lontano, con canonica e monumento | Wikimedia Commons, `File:Piazza di Tuglie.jpg` | Lupiae, 18/05/2011, CC BY-SA 3.0 |
 | (solo guardata) | facciata di sera | Wikimedia Commons, `File:Tuglie - Chiesa di Maria Santissima Annunziata - 2024-09-30 00-46-56 001.jpeg` | Massi Picciotti, 30/09/2024, CC BY-SA 4.0 |
-| (solo guardata) | piazza | Wikimedia Commons, `File:Tuglie01.jpg` | Claud, 10/05/2005, CC BY 2.0 |
+| (solo guardata) | canonica e campanile | Wikimedia Commons, `File:Tuglie01.jpg` | Claud, 10/05/2005, CC BY 2.0 |
 
 Date e notizie: `it.wikipedia.org/wiki/Chiesa_di_Maria_Santissima_Annunziata_(Tuglie)` e `nelsalento.com/guide/tuglie.html`.
 

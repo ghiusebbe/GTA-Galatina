@@ -136,17 +136,27 @@ def quattro(x, d, hx, hd):
 
 
 def conca(mat, c, r, z0, zs, fondo, raggi=None):
-    """interno curvo di una nicchia larga 2r, da z0 all'imposta zs, con la calotta a conchiglia."""
-    n = 10
-    pianta = [(c + r * math.cos(math.pi * i / n), -fondo * math.sin(math.pi * i / n)) for i in range(n + 1)]
-    for (xa, da), (xb, db) in zip(pianta, pianta[1:]):
-        kit.add(mat, [kit.P(xa, z0, da), kit.P(xb, z0, db), kit.P(xb, zs, db), kit.P(xa, zs, da)], [[3, 2, 1, 0]])
-    m = 4
-    p = lambda i, j: kit.P(c + r * math.cos(math.pi * i / n) * math.cos(math.pi / 2 * j / m), zs + r * math.sin(math.pi / 2 * j / m),
-                           -fondo * math.sin(math.pi * i / n) * math.cos(math.pi / 2 * j / m))
-    for j in range(m):
-        for i in range(n):
-            kit.add(mat, [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)], [[3, 2, 1, 0]])
+    """interno curvo di una nicchia larga 2r, da z0 all'imposta zs, con la calotta a conchiglia. È un guscio chiuso, spesso 4 cm:
+    fatto di quadretti sciolti, il ricalcolo delle normali li girava a caso e togli_nascoste ne cancellava metà."""
+    n, m = 10, 4
+    v, righe = [], []
+    for e in (0.0, 0.04):                                  # dentro e fuori
+        for z, f in [(z0, 1.0)] + [(zs + (r + e) * math.sin(math.pi / 2 * j / m), math.cos(math.pi / 2 * j / m)) for j in range(m)]:
+            righe.append(len(v))
+            v += [kit.P(c + (r + e) * math.cos(math.pi * i / n) * f, z, -(fondo + e) * math.sin(math.pi * i / n) * f - e / 4) for i in range(n + 1)]
+        v.append(kit.P(c, zs + r + e, -e / 4))
+    q, cima = m + 1, [righe[m] + n + 1, righe[2 * m + 1] + n + 1]
+    f = []
+    for k in (0, 1):
+        for a, b in zip(righe[k * q:(k + 1) * q], righe[k * q + 1:(k + 1) * q]):
+            f += [[a + i, a + i + 1, b + i + 1, b + i][::1 - 2 * k] for i in range(n)]
+        a = righe[k * q + m]
+        f += [[a + i, a + i + 1, cima[k]][::1 - 2 * k] for i in range(n)]
+    f += [[righe[0] + i, righe[q] + i, righe[q] + i + 1, righe[0] + i + 1] for i in range(n)]       # sotto, e i due orli sul davanti
+    for i in (0, n):
+        o = [r_ + i for r_ in righe[:q]] + [cima[0], cima[1]] + [r_ + i for r_ in righe[q:][::-1]]
+        f += [[o[k], o[k + 1], o[-2 - k], o[-1 - k]][::1 if i else -1] for k in range(m + 1)]
+    kit.add(mat, v, f)
     for i in range(1, n) if raggi else ():
         t = math.pi * i / n
         tube(raggi, (c + r * 0.93 * math.cos(t), zs + 0.02, -fondo * 0.93 * math.sin(t)), (c, zs + r * 0.90, -0.05), 0.022, 0.012, seg=4)
