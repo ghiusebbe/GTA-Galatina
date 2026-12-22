@@ -263,7 +263,7 @@ def main():
     # --- veicoli.json
     seen_v, seen_c = set(), set()
     veh_path = os.path.join(ROOT, "veicoli.json")
-    veh_count = 0
+    veh_count, vdata = 0, {}
     if os.path.exists(veh_path):
         try:
             vdata = json.load(open(veh_path, encoding="utf-8"))
@@ -293,6 +293,31 @@ def main():
             if posto is not None and (len(posto) != 3 or not all(isinstance(x, (int, float)) and abs(x) < 6 for x in posto)):
                 errors.append(f"veicoli.json: model {vm} ha 'seat' sbagliato: servono tre misure in metri [x, y, z]")
         veh_count = len(seen_v)
+
+    # --- targhe: tipo scritto nei veicoli, formati e disegni che servono a ogni posto (Core/Targhe.cs)
+    try:
+        foglio = json.load(open(os.path.join(ROOT, "targhe.json"), encoding="utf-8"))
+        posti = {p["model"]: p for p in json.load(open(os.path.join(ROOT, "targhe_veicoli.json"), encoding="utf-8"))["veicoli"]}
+        numeri = {}                          # (tipo, formato) -> numeri disegnati
+        for t in foglio["targhe"]:
+            numeri.setdefault((t["tipo"], t["formato"]), set()).add(t["testo"])
+        tipi = {t["tipo"] for t in foglio["targhe"]}
+        for v in vdata.get("veicoli", []):
+            vm = v.get("model")
+            tipo = v.get("targa") or ("moto" if v.get("tipo") in ("moto", "ape") else "moderna")
+            if tipo not in tipi:
+                errors.append(f"veicoli.json: model {vm} ha una targa di tipo sconosciuto '{tipo}' (ci sono: {', '.join(sorted(tipi))})")
+                continue
+            tutti = set().union(*(n for (t, _), n in numeri.items() if t == tipo))
+            for lato in ("ant", "post"):
+                p = posti.get(vm, {}).get(lato)
+                if p and numeri.get((tipo, p["formato"])) != tutti:
+                    errors.append(f"targhe_veicoli.json: model {vm}, targa '{lato}' {p['formato']} non va con il tipo '{tipo}': "
+                                  f"blender -b --python Tools/posa_targhe.py -- {vm}")
+            if vm not in posti and v.get("tipo") != "trattore" and os.path.exists(os.path.join(ROOT, "Veicoli", f"{vm}.fbx")):
+                warnings.append(f"veicolo {vm} senza posto per la targa: blender -b --python Tools/posa_targhe.py -- {vm}")
+    except (OSError, KeyError, json.JSONDecodeError) as e:
+        errors.append(f"targhe: targhe.json o targhe_veicoli.json non si leggono ({e!r})")
 
     # --- personaggi.json
     char_path = os.path.join(ROOT, "personaggi.json")
