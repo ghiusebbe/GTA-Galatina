@@ -33,7 +33,7 @@ namespace Salento.Core
     }
 
     /// <summary>
-    /// Sistema audio modulare di GTA-Galatina (data-driven da Resources/Salento/audio.json):
+    /// Sistema audio modulare di Salento Stories (data-driven da Resources/Salento/audio.json):
     /// pool 3D anti-corruzione (20 sorgenti), loop procedurali privi di click/pop con integrazione di fase,
     /// urto metallico con cooldown, passi legati al movimento reale a terra, motore con fade/marce,
     /// pioggia/tuoni e ambiente cicale/mare sincronizzato con SalentoAtmosphere.
@@ -69,6 +69,7 @@ namespace Salento.Core
 
         public static float RadioVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.radio : 0.5f;
         public static float SirenVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sirene : 0.4f;
+        public static float SfxVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sfx : 0.7f;
 
         void Awake() => EnsureInitialized();
 

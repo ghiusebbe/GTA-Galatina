@@ -3,7 +3,7 @@
   "chapter": 0,
   "title": "La sera della Briscola",
   "dialectTitle": "La briscula de la piazza",
-  "giver": "Gino",
+  "giver": "Mamma Nzina",
   "startPoi": "galatina_bar",
   "startOffset": {
     "x": 6,
@@ -21,9 +21,9 @@
     },
     {
       "type": "spawnPeds",
-      "tag": "gino",
+      "tag": "mamma_nzina",
       "poi": "galatina_bar",
-      "model": 7,
+      "model": 903,
       "count": 1,
       "behaviour": "idle",
       "weapon": -1,
@@ -38,27 +38,27 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Gino",
-          "text": "Uccio, disastru! Stasira tanimu lu torneu de briscula cu l'anziani de Sampietru, e quiddhri de Scrascia m'ànu rrubbatu lu furgone cu la birra e lu caffè!",
-          "it": "Uccio, disastro! Stasera abbiamo il torneo di briscola con gli anziani di San Pietro, e quelli di Scrascia mi hanno rubato il furgone con la birra e il caffè!"
+          "speaker": "Mamma Nzina",
+          "text": "Gino, disastru! Stasira tanimu lu torneu de briscula cu l'anziani de Sampietru, e quiddhri de Scrascia s'ànu pijatu lu furgone cu la birra e lu cafè!",
+          "it": "Gino, disastro! Stasera abbiamo il torneo di briscola con gli anziani di San Pietro, e quelli di Scrascia si sono presi il furgone con la birra e il caffè!"
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Nu torneu de briscula senza birra?",
           "it": "Un torneo di briscola senza birra?"
         },
         {
-          "speaker": "Gino",
+          "speaker": "Mamma Nzina",
           "text": "Senza birra l'anziani se mìntenu a cuntare de politica. E finisce a sèggie n'faccia.",
           "it": "Senza birra gli anziani si mettono a parlare di politica. E finisce a sedie in faccia."
         },
         {
-          "speaker": "Uccio",
-          "text": "Addu l'ànu purtatu?",
+          "speaker": "Gino",
+          "text": "Addù l'ànu purtatu?",
           "it": "Dove l'hanno portato?"
         },
         {
-          "speaker": "Gino",
+          "speaker": "Mamma Nzina",
           "text": "Sutta la Guja de Sulìtu. Mena, mezz'ora! Poi Zi' Ntoni se ncazza, e nu lu ferma ciuvieddhri.",
           "it": "Sotto la Guglia di Soleto. Sbrigati, mezz'ora! Poi zio Antonio si incazza, e non lo ferma nessuno."
         }
@@ -104,6 +104,10 @@
       }
     },
     {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
       "type": "killAll",
       "tag": "ladri_bibite",
       "text": "Caccia gli sgherri attorno al furgone"
@@ -115,7 +119,7 @@
     },
     {
       "type": "timer",
-      "seconds": 210
+      "seconds": 360
     },
     {
       "type": "deliver",
@@ -135,38 +139,39 @@
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Gino",
+          "speaker": "Mamma Nzina",
           "text": "Lampu! Le buttije suntu ncora frische! Stasira se scioca finu a menzanotte!",
           "it": "Caspita! Le bottiglie sono ancora fresche! Stasera si gioca fino a mezzanotte!"
         },
         {
-          "speaker": "Uccio",
-          "text": "E ci vince?",
-          "it": "E chi vince?"
+          "speaker": "Gino",
+          "text": "E ci vince, stasira?",
+          "it": "E chi vince, stasera?"
         },
         {
-          "speaker": "Gino",
+          "speaker": "Mamma Nzina",
           "text": "Sempre lu stessu: Zi' Ntoni, novantadoi anni. Bara.",
           "it": "Sempre lo stesso: zio Antonio, novantadue anni. Bara."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Bara a briscula a novantadoi anni?",
           "it": "Bara a briscola a novantadue anni?"
         },
         {
-          "speaker": "Gino",
-          "text": "Ete l'unicu sport ca li resta. E nu paca mai lu caffè. Lu tirchiu è comu lu puercu: è buenu dopu muertu.",
+          "speaker": "Mamma Nzina",
+          "text": "Ete l'unicu sport ca li resta. E nu paca mai lu cafè. Lu tirchiu è comu lu puercu: è buenu dopu muertu.",
           "it": "È l'unico sport che gli resta. E non paga mai il caffè. L'avaro è come il maiale: è buono da morto."
         },
         {
-          "speaker": "Gino",
-          "text": "Ah: passa de Don Mimmu a l'officina. Tene na storia soa cu quiddhri de Scrascia.",
-          "it": "Ah: passa da Don Mimmo in officina. Ha una storia sua con quelli di Scrascia."
+          "speaker": "Mamma Nzina",
+          "text": "Ah: passa de Don Mimmu a l'officina. À dumandatu de tie.",
+          "it": "Ah: passa da Don Mimmo in officina. Ha chiesto di te."
         }
       ]
     }
   ],
   "reward": 500,
-  "outro": "Torneo di Briscola salvo! Puoi sfidare Gino a carte al Bar Sport quando vuoi (premi {E})."
+  "outro": "Torneo di Briscola salvo! Puoi giocare a carte al Bar Sport quando vuoi (premi {E}).",
+  "playAs": 7
 }

@@ -18,8 +18,9 @@ VOCE = {
     "Uccio": ("Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta", "Spiritoso, autoironico; si ferma nei momenti veri"),
     "Zio Cosimo": ("Galatina", "Caldo, minimizza, svia sul cibo"),
     "Nonna Tetta": ("Galatina", "Lenta, ordini brevi, ricordi come risposte"),
-    "Gino": ("Galatina", "Forte, allegro, una frase vera di passaggio"),
+    "Gino": ("Galatina", "Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar"),
     "Barista Gino": ("Galatina", "Forte, allegro"),
+    "Mamma Nzina": ("Galatina", "La madre di Gino: tiene il bar e i conti. Secca, non alza la voce, sa tutto"),
     "Padre Vito": ("Italiano colto, cadenza salentina", "Ironia secca, prudente, mai predica"),
     "Ninetta": ("Italiano veloce (radio), qualche parola griko", "Rapida, pratica, impaziente"),
     "Mesciu Ninu": ("Gallipoli", "Poche parole, pause, umorismo asciutto e amaro"),
@@ -30,13 +31,14 @@ VOCE = {
     "Il corriere": ("Gallipoli / Nardò", "Spaccone, sgasa e sfotte"),
     "Radio Norma": ("Italiano (speaker notturno)", "Voce impastata, battute da radio di notte"),
     "Lo sposo": ("Italiano", "Disperato, ignorato"),
-    "Lu Scarpone": ("Lecce", "Sbrigativo, sospettoso"),
+    "Lu Scarpone": ("Lecce", "Sospettoso, parla poco e guarda molto; vigliacco quando resta solo"),
     "Uomo di Scrascia": ("Lecce", "Strafottente"),
     "Avv. Carrozzo": ("Lecce, registro alto", "Altezzoso, poi panico"),
     "Maresciallo Greco": ("Italiano (i carabinieri parlano sempre italiano)", "Calmo, stanco, onesto"),
     "Don Mimmo": ("Galatina", "Appassionato di motori, parla dei pezzi come di persone"),
     "Don Totò": ("Copertino (Arneo)", "Dignitoso, stanco, amaro"),
     "Radio Grecìa": ("Italiano (speaker)", "Tono da notiziario"),
+    "La commissaria": ("Italiano (Roma, registro da prefettura)", "Asciutta, stanca, non si stupisce più di niente"),
 }
 ZONA_SIDE = {"Pellegrina": "Copertino (Arneo)", "Za' Nunziata": "Tricase (Capo)", "Il figlio": "Corigliano (Grecìa)",
              "Mesciu Rocco": "Maglie", "Mesciu Ronzu": "Otranto (meridionale)", "Ladro dell'Apetta": "Otranto (meridionale)", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
@@ -134,7 +136,7 @@ def main():
     altri = sum(n for sp, n in count.items() if sp not in VOCE)
     cast.append(f"| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | {altri} | Ognuno col dialetto del suo paese | Vedi colonna zona |")
 
-    head = f"""# Copione di doppiaggio — *Lu Mussu te la Taranta* (BOZZA TEMPORANEA)
+    head = f"""# Copione di doppiaggio — *Salento Stories* (BOZZA TEMPORANEA)
 
 > ⚠️ Versione provvisoria: battute e dialetto ancora da rivedere, non registrare.
 
@@ -176,6 +178,16 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
   *ammucciatu* · *zinzuli* · *pèndenu* · *se ne ole scire* · *Dàmme la manu, sù* · *Me sta faci diventare onestu* ·
   *se stutanu* · *scotu* («sciolto») · *se ne scìu* / *scìu a fatiare* · *fusciu* / *fusciutu* · *Lu libru de li piacìri* · *n'atra fiata*
 - **Lecce:** per «nessuno» i leccesi dicono *nisciunu* (scelta provvisoria) o *ceddi*?
+- **Riscrittura della storia (dic 2026), forme nuove:** *De aprile* · *Ce ài cumbinatu?* · *sta me minaccia* · *Sta cercu fatìa* ·
+  *li lu devi tie* · *L'ànu misa stanotte* · *Ete quistu lu fattu* · *la carta la strazzu* / *Strazzu tre pagine* · *quiddhru ca cunza* ·
+  *aggiu ncignatu cu na schedina* · *Iu dissi sì. E suntu rimastu* · *Tandu nu tieni nienti de perdire* ·
+  *l'ìa brusciatu* · *ammucciàvamu* · *Sciamu a vidire* · *nci sinti puru tie* · *Totò lu furnaru* · *Comu face iddhru* ·
+  *Sta me spàranu* · *nu nchiani sulu* · *l'ànu sbajata* · *Te duvìanu* · *spèttame* · *l'aggiu dire* · *se n'à mangiati doi* ·
+  *Quattru ure* · *nu è mai fusciutu ciuvieddhri: mancu maritama, ca nci pruvàu* · *Ci nci vae, mo'?* · *finu a quandu nu me li pachi* · *nu la tirare* · *l'aggiu guardare an facce* · *Me sta face diventare onestu* · *armenu sacciu addù stae* · *face a tiempu* · *Te', pòrtali* · *me tocca puru cu spettu* · *Quista la tenìi pronta de stamatina* · *la taula è pe' tutti* · *a retu a lu bancu* · *Quannu me tòrnanu la terra, nc'ete de zappare* · *machina contru machina* · *facìanu finta de nienti* · *L'aggiu cuntati de sutta a lu liettu* · *pare nu sculapasta* · *nu furgone jancu* · *Su' sciuti pe' la strata vecchia* · *n'ànu scippati centuvinti arberi de ulie* · *De tandu li cristiani fannu la ronda* · *A li turdi sparavi cu l'occhi chiusi* · *portu nu borsone ca nu è miu* · *l'aggiu lassatu partire sulu* (Ninu) · *nu trasìa cu la manu stesa* · *Bona sciurnata* · *Nu su' cu mie. Ma su' vinuti cu mie* · *Mo' lu ventu tene nu nome* · *lu debitu nu bruscia mai* · *Lu libru stae addù stannu li sordi* (Ninu) · *Lu libru l'à ncignatu lu sire* (Ninu) · *la pagina cchiùi curta* (Ninu) · *Tegnu l'obbligu de firma: ogni luni, a la caserma* · *Na firma t'à nguaiatu, e na firma te tene quai* · *tenìa paura cu dice no* · *li tre cafè me li devi sempre* · *tre pe' quiddhri de la cava* · *l'incassi nu su' li soi: mo' rrìanu quiddhri ca li òlenu arretu* (Ninu) · *Se paca. Cu lu chiummu.* (Ninu) · *Cuntributu voluntariu* / *E ci unu nu ole?* / *obbligatoriu* · *la prima fiata ca te egnu a nsennu te zziccu pe' capiddhri* (da Protopapa, leccese: a Galatina?) · *Latru, mascalzone e screanzatu* · *Ce c'entra lu culu cu le quattru tempure?* · *t'ài mangiatu puru lu bancone* · *Megghiu grassu ca siccu comu nu chiou* · *nu te fannu mangiare?* · *ete nuce, l'à fatta lu falegname te lu Vescuvu* (Carrozzo) · *Tale e quale a lu sire* · *Ci uèi cu lassa stare a zìuta, tocca cu li pigghi li sordi* (Ninu) · *E ci me lu graffi, l'ulivetu te lu fazzu zappare cu le mani* (Galatone) · *à lassatu le chiavi* · *nu egnu* · *Meju cussì* · *Quannu tornu vivu, ne cuntamu* · *Camina* («guida»)
+- **Riscrittura, leccese (Scrascia, Lu Scarpone, Carrozzo):** *nu chiùtere* · *tieni la facce bona* · *Tie tuzzi, saluti e pigghi la busta* · *le porta rutte* · *L'amici pàcanu prima* · *Ièu nu mprestu. Ièu fazzu piacìri* · *la memoria te la gente ete curta* · *li cunti li chiutu tutti* · *Sette carusi mei nu tòrnanu cchiù a casa* · *su' partuti pe' la Germania* · *ièu sacciu te li muerti toi* · *tene cchiù impronte toi ca mei* · *la scupetta te lu nonnu* · *lu guardianu te li arberi muerti* · *nu te indu* · *zùccaru* · *pigghialu tie* · *Osçe* · *muvimentu* ·
+  *impeditu* · *la pacanu bonu* · *abbàllanu fore tiempu* · *megghiu cu lu tegnu intra* · *nu ene / ene* · *te la mìntenu te subra* · *megghiu te mie* ·
+  *me lassi nchianare* · *Ci noni* · *na cascia te fierru* · *nu vàlenu cchiù nienti* · *Me ulìanu bene* · *me basàvanu le mani* ·
+  *cce uèi a cangiu?* · *Nu lu scrìvere* · *lu canuscìi?* (al Maresciallo, dandogli del voi)
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)

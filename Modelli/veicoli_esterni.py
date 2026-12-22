@@ -10,7 +10,8 @@ Legge Modelli/veicoli_esterni.json e, per ogni modello, apre lo zip scaricato da
   - i materiali coi nomi del gioco: vernice (il gioco la ricolora), vetro_auto, interni, plastica_sotto, gomma,
     cerchione, cromo, fanale, fanale_rosso, targa... (Looks.PolishVehicle, CarParts: "fanal*" si spegne se rotto);
   - meno triangoli (budget nel JSON) e texture da 256 px, stile PS2;
-  - niente marchi: via stemmi e scritte del modello, targhe italiane disegnate qui.
+  - niente marchi: via stemmi e scritte del modello, targhe italiane disegnate qui (se il modello non ha la targa
+    a parte, come il furgone, si ricava dal rettangolo piatto della carrozzeria: estrai_targhe).
 Il muso guarda verso -Y (in Unity +Z), le ruote poggiano a Z=0, come i veicoli di Modelli/veicoli.py.
 
 Uso:
@@ -128,7 +129,7 @@ def immagine_src(mat):
 def colore_src(mat):
     for n in (mat.node_tree.nodes if mat and mat.use_nodes else []):
         if n.type == "BSDF_PRINCIPLED":
-            return tuple(n.inputs["Base Color"].default_value[:3])
+            return tuple(c ** (1 / 2.2) for c in n.inputs["Base Color"].default_value[:3])   # sRGB, come COLORI
     return (0.8, 0.8, 0.8)
 
 
@@ -201,7 +202,7 @@ _FONT = {  # 5x7, righe dall'alto
 }
 
 
-def targa_italiana(testo, w=128, h=32):
+def targa_italiana(testo, w=256, h=56):
     """Targa bianca con le bande blu ai lati e il testo nero (riga 0 = fondo, come vuole Blender)."""
     a = np.ones((h, w, 4), dtype=np.float32)
     a[..., :3] = (0.93, 0.93, 0.90)
@@ -209,7 +210,7 @@ def targa_italiana(testo, w=128, h=32):
     a[:, :banda, :3] = (0.05, 0.18, 0.62)
     a[:, w - banda:, :3] = (0.05, 0.18, 0.62)
     a[:2, :, :3] = a[-2:, :, :3] = a[:, :2, :3] = a[:, -2:, :3] = 0.15
-    sc = max(1, (h - 8) // 7)
+    sc = max(1, min((h - 10) // 7, (w - 2 * banda - 10) // (len(testo) * 6)))   # il testo sta tra le bande blu
     larg = len(testo) * 6 * sc
     x0 = banda + (w - 2 * banda - larg) // 2
     y0 = (h - 7 * sc) // 2
@@ -284,7 +285,7 @@ def rimappa_targa(o):
     bm.from_mesh(o.data)
     uv = bm.loops.layers.uv.verify()
     bm.faces.ensure_lookup_table()
-    visti = set()
+    visti, isole = set(), []
     for f0 in bm.faces:
         if f0.index in visti:
             continue
@@ -298,6 +299,32 @@ def rimappa_targa(o):
                     if g.index not in visti:
                         visti.add(g.index)
                         coda.append(g)
+        isole.append(isola)
+
+    # Nei modelli scaricati una targa è fatta di tanti pezzetti staccati: se ognuno prendesse tutta la texture
+    # il numero si ripeterebbe. Pezzi a meno di 3 cm l'uno dall'altro sono la stessa targa.
+    def scatola(isola):
+        cs = [v.co for f in isola for v in f.verts]
+        return [min(c[i] for c in cs) for i in range(3)], [max(c[i] for c in cs) for i in range(3)]
+
+    gruppi = [[isola, *scatola(isola)] for isola in isole]
+    unito = True
+    while unito:
+        unito = False
+        for i in range(len(gruppi)):
+            for j in range(i + 1, len(gruppi)):
+                a, b = gruppi[i], gruppi[j]
+                if all(a[1][k] - 0.03 <= b[2][k] and b[1][k] - 0.03 <= a[2][k] for k in range(3)):
+                    a[0] = a[0] + b[0]
+                    a[1] = [min(a[1][k], b[1][k]) for k in range(3)]
+                    a[2] = [max(a[2][k], b[2][k]) for k in range(3)]
+                    del gruppi[j]
+                    unito = True
+                    break
+            if unito:
+                break
+
+    for isola, _lo, _hi in gruppi:
         vs = {v for f in isola for v in f.verts}
         xs = [v.co.x for v in vs]
         ys = [v.co.y for v in vs]
@@ -315,6 +342,54 @@ def rimappa_targa(o):
                 l[uv].uv = (u, (c.z - z0) / max(1e-6, z1 - z0))
     bm.to_mesh(o.data)
     bm.free()
+
+
+def estrai_targhe(scocca, mat):
+    """Per i modelli senza targa a parte (il furgone): il rettangolo piatto più avanti e più indietro della
+    carrozzeria, in basso al centro, diventa l'oggetto Targhe con la targa disegnata."""
+    me = scocca.data
+    scelte = []
+    for verso in (-1, 1):                               # -1 davanti (muso verso -Y), +1 dietro
+        cand = [p for p in me.polygons
+                if p.normal.y * verso > 0.97 and abs(p.center.x) < 0.45 and p.center.z < 1.0]
+        if not cand:
+            continue
+        # un piano alla volta, dal più sporgente: il primo con le misure di una targa (il paraurti è troppo largo)
+        for y0 in sorted({round(p.center.y, 2) for p in cand}, key=lambda y: -y * verso)[:6]:
+            pezzi = [p for p in cand if abs(p.center.y - y0) < 0.012]
+            xs = [me.vertices[i].co.x for p in pezzi for i in p.vertices]
+            zs = [me.vertices[i].co.z for p in pezzi for i in p.vertices]
+            larg, alt = max(xs) - min(xs), max(zs) - min(zs)
+            if 0.3 < larg < 0.62 and 0.08 < alt < 0.22:
+                scelte += [p.index for p in pezzi]
+                break
+    if not scelte:
+        return None
+    bpy.ops.object.select_all(action="DESELECT")
+    scocca.select_set(True)
+    bpy.context.view_layer.objects.active = scocca
+    for v in me.vertices:
+        v.select = False
+    for e in me.edges:
+        e.select = False
+    for p in me.polygons:
+        p.select = p.index in scelte
+        if p.select:
+            for i in p.vertices:
+                me.vertices[i].select = True
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_mode(type="FACE")
+    bpy.ops.mesh.separate(type="SELECTED")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    t = next(o for o in bpy.context.selected_objects if o is not scocca)
+    t.name = t.data.name = "Targhe"
+    t.data.materials.clear()
+    t.data.materials.append(mat)
+    for p in t.data.polygons:
+        p.material_index = 0
+    rimappa_targa(t)
+    print(f"[esterno]   targa ricavata dalla carrozzeria ({len(scelte)} facce)")
+    return t
 
 
 # ---- livrea: fondo, tetto e pellicola con righe e scritte --------------------------------------------------
@@ -1104,6 +1179,10 @@ def costruisci(voce):
             finali.append(e)
 
     scocca = next(o for o in finali if o.name == "Scocca")
+    if not any(o.name == "Targhe" for o in finali):
+        t = estrai_targhe(scocca, mat_gioco(None, "targa"))
+        if t is not None:
+            finali.append(t)
     mesh = [o for o in finali if o.type == "MESH"]
     zs = [v.co.z for v in scocca.data.vertices]
     alt = max(zs)
@@ -1132,7 +1211,18 @@ def costruisci(voce):
     return finali
 
 
+def esponente_colori(e):
+    """Colori piatti dei materiali elevati a 'e'. Unity (spazio Gamma) legge i numeri dell'FBX così come sono: nel file
+    vanno in sRGB, se no in gioco escono scuri (il blu dei carabinieri diventava nero)."""
+    for m in bpy.data.materials:
+        for n in (m.node_tree.nodes if m.use_nodes else []):
+            if n.type == "BSDF_PRINCIPLED" and not n.inputs["Base Color"].is_linked:
+                c = n.inputs["Base Color"].default_value
+                n.inputs["Base Color"].default_value = (*(x ** e for x in c[:3]), 1.0)
+
+
 def esporta(nome, objs):
+    esponente_colori(1 / 2.2)
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)
@@ -1172,6 +1262,7 @@ def anteprima(ids, out):
             perno.location = ((n % per_riga) * passo, (n // per_riga) * dy, 0)
             perno.rotation_euler = (0, 0, rot)
             n += 1
+    esponente_colori(2.2)
     cols, righe = min(n, per_riga), (n + per_riga - 1) // per_riga
     bpy.ops.mesh.primitive_plane_add(size=400, location=((cols - 1) * passo / 2, 0, 0))
     terra = bpy.context.object

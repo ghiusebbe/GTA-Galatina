@@ -13,6 +13,9 @@ Dati © OpenStreetMap contributors (ODbL).
 """
 import json, math, os, re, sys, urllib.parse, urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proiezione import Proiezione  # noqa: E402
+
 QUI = os.path.dirname(os.path.abspath(__file__))
 WORLD = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "world.json")
 CACHE = os.path.join(QUI, "osm_cache", "costa_salento.json")
@@ -108,11 +111,8 @@ def piega(world):
     """
     s = world["mapScale"]
     assert 2.5 > (1 - s) / s, "scala troppo piccola per L = 2.5 R: la costa si ripiegherebbe"
-    lat0, lon0 = world["origin"]["lat"], world["origin"]["lon"]
-    cos0 = math.cos(math.radians(lat0))
-
-    def reale(lat, lon):
-        return (lon - lon0) * 111320 * cos0, (lat - lat0) * 110574
+    pro = Proiezione(world)
+    reale = pro.metri
 
     paesi = []
     for t in world["towns"]:
@@ -125,20 +125,24 @@ def piega(world):
     def f(lat, lon):
         """(x, z di gioco, vicino a un paese di mare?)"""
         px, py = reale(lat, lon)
-        x, y, vicino = px * s, py * s, False
+        (x, y), vicino = pro.accorcia(px, py), False
         for (cx, cy), R in paesi:
             dx, dy = px - cx, py - cy
             d = math.hypot(dx, dy)
             if d < 1e-6:
                 continue
-            sposta = (1 - s) * (d if d <= R else R * math.exp(-(d - R) / (2.5 * R)))
-            x += dx / d * sposta
-            y += dy / d * sposta
+            # quanto manca alla scala vera nel punto (o sul bordo del paese, se è fuori)
+            k = min(d, R) / d
+            gx, gy = pro.accorcia(cx + dx * k, cy + dy * k)
+            ox, oy = pro.accorcia(cx, cy)
+            cala = math.exp(-max(0.0, d - R) / (2.5 * R))
+            x += (ox + dx * k - gx) * cala
+            y += (oy + dy * k - gy) * cala
             vicino |= d < 3.5 * R
         return x, y, vicino
 
     def inversa(x, y):
-        return lat0 + y / s / 110574, lon0 + x / s / (111320 * cos0)
+        return pro.vero(x, y)
 
     return f, inversa, len(paesi)
 

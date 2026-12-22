@@ -240,8 +240,10 @@ namespace Salento.Missions
                 m_newsPool.Add("Radio Grecìa: Siamo tornati in onda! Dopo la lettura del quaderno dei voti, il Prefetto ha sciolto il consiglio comunale di Galatina.");
             if (save != null && save.IsCompleted("c3_01_barocco"))
                 m_newsPool.Add("Radio Grecìa: Terremoto a Lecce! Spariti dallo studio Carrozzo gli atti degli uliveti: tra i venditori, decine di defunti.");
-            if (save != null && save.IsCompleted("c3_03_vendetta_ragno"))
-                m_newsPool.Add("Radio Grecìa: Galatina non si piega! Respinto l'assalto alla pasticceria De Paolis in Piazza San Pietro.");
+            if (save != null && save.IsCompleted("c3_02_il_prestanome"))
+                m_newsPool.Add("Radio Grecìa: Lecce, quattro famiglie cercano i figli da ieri. Lo studio legale per cui lavoravano fa sapere che «sono in trasferta». Non dice dove.");
+            if (save != null && save.IsCompleted("c5_01b_castro_covo"))
+                m_newsPool.Add("Radio Grecìa: Ventitré dipendenti di una ditta di eventi «trasferiti in Germania» in due mesi. Nessuna denuncia. In Germania, per ora, non risultano.");
             if (save != null && save.IsCompleted("c4_02_porto_selvaggio"))
                 m_newsPool.Add("Radio Grecìa: Sventato uno sbarco a Porto Selvaggio: sacchi di contanti e manifesti elettorali già stampati. Il Comune è sciolto, la campagna no.");
             if (save != null && save.IsCompleted("c6_01_leuca"))
@@ -254,6 +256,10 @@ namespace Salento.Missions
                 m_newsPool.Add("Radio Grecìa: Blitz notturno a Copertino! Il Maresciallo Greco sequestra un furgone pieno di atti falsi.");
             if (save != null && save.IsCompleted("s_corigliano_pensione"))
                 m_newsPool.Add("Radio Grecìa: Corigliano, novantenne trovato nel congelatore: per il figlio era «in Svizzera». Incassate undici pensioni.");
+            if (save != null && save.IsCompleted("c3_03_vendetta_ragno"))
+                m_newsPool.Add("Radio Grecìa: Galatina, a fuoco nella notte il forno di una pasticceria di Piazza San Pietro. I vigili del fuoco: «cause da accertare». Il vento, dicono in paese.");
+            if (save != null && save.IsCompleted("c2_04_la_ronda"))
+                m_newsPool.Add("Radio Grecìa: Galatina, venti colpi nella notte contro il furgone di un pasticciere. Nessuno ha visto niente, tranne una signora di novant'anni.");
             if (save != null && save.IsCompleted("c2_03_cava"))
                 m_newsPool.Add("Radio Grecìa: Fusti di amianto sotto il futuro parco agrivoltaico di Cutrofiano. Energia pulita, sottosuolo meno.");
             if (save != null && save.IsCompleted("s_galatone_mozart"))

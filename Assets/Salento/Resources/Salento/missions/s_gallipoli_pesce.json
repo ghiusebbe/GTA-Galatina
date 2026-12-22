@@ -42,8 +42,9 @@
           "it": "Ricci, cozze, scampi. Il pesce di Gallipoli si mangia la mattina stessa, o è peccato."
         },
         {
-          "speaker": "Uccio",
-          "text": "La mattina stessa. Sono le sei. A Torino a quest'ora ero al secondo sonno."
+          "speaker": "Gino",
+          "text": "La matina stessa. Su' le sei: a st'ura iu aggiu già fattu trenta cafè e sentutu trenta lamenti.",
+          "it": "La mattina stessa. Sono le sei: a quest'ora io ho già fatto trenta caffè e sentito trenta lamentele."
         },
         {
           "speaker": "Pescivendolo",
@@ -96,7 +97,7 @@
           "it": "Sa di mare. Stasera crudo per tutti."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Puru pe' l'autista?",
           "it": "Anche per l'autista?"
         },
@@ -110,5 +111,6 @@
   ],
   "reward": 200,
   "outro": "Il cuoco ti invita a cena. Accetta, il pesce l'hai portato tu.",
-  "repeatable": true
+  "repeatable": true,
+  "playAs": 7
 }

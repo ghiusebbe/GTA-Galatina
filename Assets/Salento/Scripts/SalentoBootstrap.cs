@@ -41,6 +41,7 @@ namespace Salento
             go.AddComponent<WantedSystem>();
             go.AddComponent<SalentoAtmosphere>();
             go.AddComponent<Lampioni>();
+            go.AddComponent<Semafori>();
             go.AddComponent<BoatManager>();
             go.AddComponent<ParkedVehicles>();
             go.AddComponent<TrafficManager>();
@@ -73,6 +74,7 @@ namespace Salento
             cam.layerCullSpherical = true;
             cam.gameObject.AddComponent<FollowCamera>();
             cam.gameObject.AddComponent<PsxLook>();
+            cam.gameObject.AddComponent<Misure>();
 
             if (RenderSettings.sun == null)
             {
@@ -233,7 +235,7 @@ namespace Salento
             GUI.Label(new Rect(0, h * 0.47f, Screen.width, h * 0.06f), sub, m_bannerSmall);
         }
 
-        // Prova automatica: "GTA-Galatina.exe -salentoFoto foto.png" fa una foto 10 s dopo la nascita del giocatore ed esce.
+        // Prova automatica: "SalentoStories.exe -salentoFoto foto.png" fa una foto 10 s dopo la nascita del giocatore ed esce.
         System.Collections.IEnumerator FotoEdEsci(string path)
         {
             while (Ped.Instance == null) yield return null;
@@ -273,6 +275,9 @@ namespace Salento
             }
             ped.gameObject.AddComponent<PlayerController>();
             Ped.Instance = ped;
+            // dopo il finale si gira per il Salento con Gino
+            Looks.PlayerModel = 0;
+            if (save != null && save.playerModel != 0) Looks.SetPlayerCharacter(save.playerModel);
         }
     }
 
@@ -391,7 +396,7 @@ namespace Salento
                 float rSq = town.radius * 0.85f * town.radius * 0.85f;
                 foreach (var sw in net.sidewalks)
                 {
-                    if (sw.halfWidth < 2.8f) continue;
+                    if (sw.halfWidth < 2.8f || sw.via.sosta != 0) continue;   // divieto di sosta
                     Vector3 d = sw.pos - c; d.y = 0;
                     if (d.sqrMagnitude > rSq) continue;
                     bool ce = d.magnitude < rCentro;
@@ -410,7 +415,7 @@ namespace Salento
                             if (net.nodes[id].IsIntersection && dn.sqrMagnitude < 14f * 14f) { incrocio = true; break; }
                         }
                         if (incrocio) continue;
-                        posti.Add(new Posto { p = Rilievo.A(p), r = Quaternion.LookRotation(lato > 0 ? sw.dir : -sw.dir), centro = ce });
+                        posti.Add(new Posto { p = Rilievo.A(p), r = Quaternion.LookRotation((sw.via.senso != 0 ? sw.via.senso > 0 : lato > 0) ? sw.dir : -sw.dir), centro = ce });
                     }
                 }
             }

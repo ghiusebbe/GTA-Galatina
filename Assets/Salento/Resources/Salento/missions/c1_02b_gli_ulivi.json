@@ -12,7 +12,7 @@
   "requires": [
     "c1_02_pasticciotti"
   ],
-  "summary": "C'è fumo nell'uliveto del nonno, quello con gli alberi seccati dalla Xylella. Qualcuno ha fretta di farli sparire.",
+  "summary": "C'è fumo nell'uliveto del nonno, quello con gli alberi seccati dalla Xylella. Ad aprile. Qualcuno ha fretta di farli sparire.",
   "steps": [
     {
       "type": "setHour",
@@ -54,10 +54,6 @@
           "nota": "Contando sulle dita"
         },
         {
-          "speaker": "Uccio",
-          "text": "Grazie, zio. Mi fa piacere stare nella categoria «e tu»."
-        },
-        {
           "speaker": "Zio Cosimo",
           "text": "Dice ca nc'è fumu a l'ulivetu de lu nonnu.",
           "it": "Dice che c'è fumo nell'uliveto del nonno."
@@ -69,14 +65,13 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Appuntu. Ad agostu l'ulivi secchi pìjanu focu sulu quannu sèrve a quarche fiju de ndrocchia.",
-          "it": "Appunto. Ad agosto gli ulivi secchi prendono fuoco solo quando serve a qualche figlio di buona donna."
+          "text": "Appuntu. De aprile l'ulivi secchi pìjanu focu sulu quannu sèrve a quarche strunzu.",
+          "it": "Appunto. Ad aprile gli ulivi secchi prendono fuoco solo quando serve a qualche stronzo."
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Pija lu camioncinu. E nu fare lu fessa.",
-          "it": "Prendi il camioncino. E non fare il fesso.",
-          "nota": "Gli lancia le chiavi"
+          "text": "Pija lu camioncinu. E ci me lu scasci, la prima fiata ca te egnu a nsennu te zziccu pe' capiddhri.",
+          "it": "Prendi il camioncino. E se me lo sfasci, la prima volta che ti vengo in sogno ti prendo per i capelli."
         }
       ]
     },
@@ -128,7 +123,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Perfetto. Vado a spegnere un incendio in terza. Se muoio, il camioncino lo date a Gino."
+          "text": "Perfetto. Vado a spegnere un incendio in terza."
         }
       ]
     },
@@ -170,7 +165,7 @@
       "lines": [
         {
           "speaker": "Uomo di Scrascia",
-          "text": "Oh! Ci cazzu sinti? Quai ete proprietà privata!",
+          "text": "Oh! Ci cazzu sinti? Cquài ete proprietà privata!",
           "it": "Oh! Chi cazzo sei? Qui è proprietà privata!"
         },
         {
@@ -179,7 +174,7 @@
         },
         {
           "speaker": "Uomo di Scrascia",
-          "text": "De lu nonnu? E lu nonnu sape ca stamu facimu la bonifica?",
+          "text": "Te lu nonnu? E lu nonnu sape ca sta facimu la bonifica?",
           "it": "Del nonno? E il nonno sa che stiamo facendo la bonifica?",
           "nota": "Improvvisa"
         },
@@ -189,7 +184,7 @@
         },
         {
           "speaker": "Uomo di Scrascia",
-          "text": "Bonifica ecologica, turinese de merda. Mo' te nde vai, o te facimu concime puru a tie.",
+          "text": "Bonifica ecologica, turinese te merda. Mo' te nde vai, o te facimu concime puru a tie.",
           "it": "Bonifica ecologica, torinese di merda. Ora te ne vai, o facciamo concime anche di te.",
           "nota": "Strafottente"
         }
@@ -224,8 +219,8 @@
         },
         {
           "speaker": "Zio Cosimo",
-          "text": "Pulitu... Prima lu brùcianu, poi lu pulìscenu. Fiji de ndrocchia.",
-          "it": "Pulito... Prima lo bruciano, poi lo puliscono. Figli di buona donna.",
+          "text": "Pulitu... Prima lu brùcianu, poi lu pulìscenu.",
+          "it": "Pulito... Prima lo bruciano, poi lo puliscono.",
           "nota": "Amaro, a mezza voce"
         },
         {
@@ -253,5 +248,5 @@
     }
   ],
   "reward": 300,
-  "outro": "L'uliveto è salvo, per ora. Ma ad agosto il fuoco fa comodo a parecchia gente."
+  "outro": "L'uliveto è salvo a metà. Ad aprile il fuoco non parte da solo: fa comodo a qualcuno."
 }

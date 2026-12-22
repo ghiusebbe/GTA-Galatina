@@ -54,15 +54,27 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
+- [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
+  - Fatto il 14/12/2026 (`Ferrovia.cs`, tracciato in `genera_minimappa.py`, dati in `Tools/sorgenti/ferrovia.json`): 16 stazioni, 76 km di binario, curve da 110 m di raggio in su. Dieci paesi allargati per farci stare la ferrovia vera. Dove una strada incrocia i binari si fa come nella realtà (OpenStreetMap): 30 passaggi a livello, 9 sottopassi, 8 cavalcavia. Provato in gioco il viaggio Galatina–Casarano, le stazioni di Galatina, Soleto, Melpignano e Casarano, e un campione di incroci.
+  - Lo stesso giorno i paesi attorno a Galatina sono stati distanziati (`mapPush` in `world.json`): Galatina–Soleto da 130 a 830 m di campagna. I cronometri di 20 missioni sono stati allungati in proporzione.
+  - Manca: comprare il biglietto col pad, guardare le altre 12 stazioni, guidare sui passaggi a livello, treni che si muovono, rigiocare le missioni a tempo.
 - [ ] **Economia**: i soldi comprano cose desiderabili (auto, modifiche in officina, case nei paesi, vestiti)
   - Provata il 14/12/2026 l'officina alla GTA (`OfficinaModShop`): riparazione, 8 vernici, 4 cerchi, alettoni, minigonne, presa d'aria, 3 livelli di motore, assetto e rinforzo: tutte le voci si comprano e i conti tornano. La telecamera ora gira dal lato libero se ha un muro vicino. Manca: provarla guidando con le modifiche montate; l'insegna "Don Mimmo" si legge al contrario vista da un lato.
 - [ ] **Missioni varie**: non solo "vai lì, torna qui"; inseguimenti, pedinamenti, fughe, missioni a tempo
 - [ ] **Checkpoint a metà missione**: se si fallisce non si rifà tutto
+- [ ] **Filmati di calcio veri sul televisore della sala SalentoBet** (i virtualini, come in una sala vera)
+  - Scritto il 15/12/2026, il lettore (`Missions/RegiaCalcio.cs`): monta spezzoni brevi a caso seguendo la partita virtuale in evidenza. Chi ha più gol attesi attacca di più, le partite da gol hanno più tiri, parate e angoli, chi perde spinge nel finale, lo spezzone del gol parte perché la palla entri quando cambia il punteggio, poi l'esultanza; prima del fischio il pubblico. Se lo spezzone attacca dalla parte sbagliata si gira a specchio. Senza filmati resta il campo disegnato. Compila (controllo fuori da Unity); acceso il modulo video di Unity nel `manifest.json`.
+  - Scritto lo stesso giorno lo strumento che taglia: `Tools/video_calcio.py` legge `Tools/sorgenti/video_calcio/tagli.json` e fa spezzoni da 320x180, 15 fotogrammi al secondo, senza audio (provato con un video finto: circa 30 KB l'uno). Regole e formato in `Tools/sorgenti/video_calcio/LEGGIMI.md`.
+  - Fatto il 15/12/2026 dal PC: scaricate con OmniGet due partite intere di dilettanti campani, CC BY 3.0 di VBS - Italia (Monte di Procida-Summa Rionale e Monte di Procida-Afro-Napoli, link in `tagli.json`); tagliati 15 spezzoni (10 azioni, 4 gol con il momento della palla in rete, 1 esultanza larga), 2,5 MB in tutto, col logo VBS cancellato (`"logo"` in `tagli.json`); crediti nel README. Gli originali (811 MB) restano fuori da git: si riscaricano dal link.
+  - Aggiunti lo stesso giorno 14 spezzoni da altri tre video CC BY (sintesi di Monte di Procida-Afro-Napoli e Monte di Procida-Quartograd di VBS, Palombara-Nova7 di notte di FLASH SPORT, col tabellone e la striscia di sponsor tagliati via con `"ritaglio"`): 3 parate, 4 tiri finiti senza gol, 2 angoli, 1 fallo, 1 pubblico, 3 azioni. Scartata Mazara-Monreale (TeleIBS): cartelloni di sponsor grandi e leggibili. 29 spezzoni, 3,9 MB.
+  - Più avanti: tiri e parate allungati a 10-19 s con tutta l'azione; aggiunti 3 gol (Quartograd 4:20, 5:26, 14:16) e un tiro da Quartograd: 33 spezzoni. Altri candidati da guardare a Quartograd: attacchi lunghi sulla porta di destra a 17:25 e 20:45.
+  - Manca: più esultanze larghe (quelle vere sono quasi tutte primi piani) e gli altri gol di Quartograd (dopo il quarto d'ora non cercati); provare in gioco che i filmati partano, che il gol arrivi col punteggio, che lo specchio sia giusto e che a tutto schermo (diretta) si veda bene.
 
 ## 3. Il mondo che risponde
 
 - [ ] **Pedoni**: si scansano, si spaventano, litigano
 - [ ] **Traffico**: frena, suona il clacson, reagisce agli incidenti
+  - Viabilità vera, 15/12/2026 (`Tools/viabilita.py`, `Segnaletica.cs`): sensi unici, svolte vietate, ZTL, stop e precedenze rispettati dal traffico; niente più auto nei vicoli ciechi.
 - [ ] **Suono**: motori diversi per veicolo, passi, campane, mare, cicale in campagna (non ci sono file in `Resources/Salento/Audio`: da verificare cosa c'è)
 - [ ] **Motivi per esplorare**: oggetti da trovare, punti panoramici, salti, sagre e mercati in giorni diversi
 - [ ] **Interni**: pochi ma entrabili (bar, officina, casa di Uccio)
@@ -84,9 +96,19 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [x] **Controllo partita a Unity appena aperto**: rifatto il 13 dicembre 2026, OK con 3483 MB (soglia 5500). I 5700 MB di prima erano l'editor aperto da molte partite
 - [ ] **Shader del terreno su cellulare**: è diventato pesante, va misurato su un telefono
 - [ ] **Lecce**: 862 MB di mesh contro i 527 di Galatina; alleggerire o caricare a pezzi
+- [ ] **Da fare alla prossima sessione dal PC** (servono Unity e le misure; deciso con l'utente il 15/12/2026)
+  1. [x] **Filtro PS2**: fatto il 15/12/2026, la camera disegna direttamente a 480 righe. Scheda video da 10,0 a 9,2 ms a Lecce (circa -10%); sul PC i fotogrammi al secondo non cambiano perché il limite è il processore.
+  2. [x] **Contatore fotogrammi (F3) e giro di misura** (menu Salento): fatti il 15/12/2026. Misure a paese caricato, Full HD, editor: Lecce 65 fps (processore 14 ms, disegno 7 ms, scheda video 9 ms, 1800 SetPass, 10 milioni di triangoli, 410 ombre), Galatina 75, mare 117, campagna 173. Il peso vero è il **caricamento di un paese**: arrivando a Lecce 19 s a 16 fps (SalentoWorld.Update 47 ms a fotogramma, Lampioni.Update 10 ms perché rifà la mesh dei lampioni mentre il paese cresce). **Sistemato lo stesso giorno**: lampioni rifatti una volta sola a paese finito, piante della NavMesh, posti auto, griglia delle carreggiate e svuotamento delle mesh fatti a pezzi. Arrivando a Lecce a 90 km/h (giro di misura): fotogramma peggiore da 207 a 89 ms, scatti sopra 100 ms da 6 a 0.
+  3. **Passaggio a URP**, solo se i numeri dicono che serve ancora, su un ramo a parte. Controllo fatto leggendo il codice il 15/12/2026:
+     - da riscrivere: gli shader `Mondo`, `Terreno`, `Lontano` e `Mare` (in `Resources/Salento/`), e il filtro PS2 (in URP non esiste più `OnRenderImage`; si usa la scala di risoluzione di URP);
+     - 8 script chiedono lo shader `Standard` (diventerebbe rosa): `LandmarkBuilder`, `BillboardGenerator`, `SalentoAtmosphere`, `Stemmi`, `Telefonino`, `Weapons`, `SalaSlotInterno`, `MissionMarker`; meglio passarli a `Salento/Mondo`;
+     - quasi sicuramente vanno così: `Particella`, `Scritta`, `LampCorona`, `LuceSemaforo` (guardare solo la nebbia), gli shader Unlit/Sprites, nebbia, luce ambiente e sole impostati dal codice;
+     - 189 modelli FBX/GLB: materiali da convertire col Render Pipeline Converter di Unity;
+     - alla fine l'utente apre il gioco e controlla che non ci sia niente di rosa e che luci e lampioni siano uguali a prima.
 
 ## 6. Mondo: cose lasciate a metà
 
+- [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
 - [ ] **Muretti dei campi**: ora sono dipinti sul terreno, da vicino sono piatti
 - [ ] **Campi a scacchiera**: griglia regolare da 160 m, dall'alto si nota
 - [ ] **Castro**: blocco di tufo dietro al castello

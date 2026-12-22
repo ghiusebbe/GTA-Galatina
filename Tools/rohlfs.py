@@ -32,7 +32,7 @@ VOLUMES = {
 CACHE = os.path.join(tempfile.gettempdir(), "rohlfs")
 UA = "salento-dialetto/1.0"
 
-# Sigle Rohlfs (prov. di Lecce, Vol. 1 pp. 19-20) per i paesi e le zone di GTA-Galatina
+# Sigle Rohlfs (prov. di Lecce, Vol. 1 pp. 19-20) per i paesi e le zone di Salento Stories
 PAESI = {
     "galatina": ["ga", "3"],      # L ga = Galatina; L 3 = Gorgoni (oriundo di Galatina)
     "noha": ["n"],

@@ -93,9 +93,10 @@ namespace Salento.World
 
         readonly Dictionary<string, bool> m_prefabCache = new Dictionary<string, bool>();
 
-        /// <summary>true se per questo luogo esiste un modello 3D in Resources/Salento/Landmarks/&lt;id&gt;.prefab</summary>
-        public bool HasLandmarkPrefab(string poiId)
+        /// <summary>true se per questo luogo esiste un modello 3D in Resources/Salento/Landmarks/&lt;id o modello&gt;.prefab</summary>
+        public bool HasLandmarkPrefab(PoiData poi)
         {
+            string poiId = poi.NomeModello;
             if (!m_prefabCache.TryGetValue(poiId, out bool has))
                 m_prefabCache[poiId] = has = Resources.Load<GameObject>("Salento/Landmarks/" + poiId) != null;
             return has;
@@ -111,7 +112,7 @@ namespace Salento.World
             {
                 m_modelli = new List<Vector2>();
                 foreach (var poi in Data.pois)
-                    if (poi.landmark != "negozio" && HasLandmarkPrefab(poi.id))
+                    if (poi.landmark != "negozio" && HasLandmarkPrefab(poi))
                     {
                         var c = m_poiPositions[poi.id];
                         m_modelli.Add(new Vector2(c.x, c.z));
@@ -270,7 +271,7 @@ namespace Salento.World
 
             Data = SalentoWorldData.LoadFromResources();
             float scale = mapScaleOverride > 0 ? mapScaleOverride : Data.mapScale;
-            Projection = new GeoProjection(Data.origin.lat, Data.origin.lon, scale);
+            Projection = new GeoProjection(Data.origin.lat, Data.origin.lon, scale, Data.mapPush, Data.mapPushRadius);
             Materials = new SalentoMaterials();
             m_rng = new System.Random(seed);
             Rilievo.Load();
@@ -362,9 +363,11 @@ namespace Salento.World
         /// <summary>Cresce a ogni paese caricato o scaricato (la NavMesh rilegge le collisioni).</summary>
         public int GeometryVersion { get; private set; }
 
-        bool IsLandmark(PoiData poi) => !string.IsNullOrEmpty(poi.landmark) || HasLandmarkPrefab(poi.id);   // anche i luoghi senza segnaposto, se hanno un modello
+        bool IsLandmark(PoiData poi) => !string.IsNullOrEmpty(poi.landmark) || HasLandmarkPrefab(poi);   // anche i luoghi senza segnaposto, se hanno un modello
 
         public bool IsTownLoaded(string id) => m_loadedTowns.ContainsKey(id);
+        /// <summary>Vero mentre un paese si sta costruendo a pezzi (dopo un teletrasporto può durare decine di secondi).</summary>
+        public bool StaCaricando => m_jobTown != null;
 
         float DistanceToTownEdge(TownData t, Vector3 p)
         {
@@ -444,7 +447,7 @@ namespace Salento.World
                     bool more = top.MoveNext();
                     // un passo solo che dura tanto è uno scatto in gioco: nel log, per sapere quale spezzare
                     if (budgetMs < float.MaxValue && sw.ElapsedMilliseconds - prima > 100)
-                        Debug.Log($"[Salento] Passo lento ({sw.ElapsedMilliseconds - prima} ms) in {top.GetType().Name} di {m_jobTown.name}, fase: {OsmTownBuilder.Fase}");
+                        Debug.Log($"[Salento] Passo lento ({sw.ElapsedMilliseconds - prima} ms) in {top.GetType().Name} di {m_jobTown.name}, fase: {OsmTownBuilder.Fase}, fermo al yield n. {top.GetType().GetField("<>1__state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.GetValue(top)}");
                     if (!more) { m_job.Pop(); continue; }
                     if (top.Current is System.Collections.IEnumerator inner) { m_job.Push(inner); continue; }
                     if (sw.ElapsedMilliseconds >= budgetMs || (top.Current == NextFrame && budgetMs < float.MaxValue)) return;
@@ -458,16 +461,21 @@ namespace Salento.World
             m_jobChunk = null;
         }
 
-        /// <summary>Piante delle case del paese in costruzione: diventano prismi bassi "non calpestabili" per la NavMesh.</summary>
-        public void AddNavFootprints(List<List<Vector2>> polys)
+        /// <summary>Piante delle case del paese in costruzione: diventano prismi bassi "non calpestabili" per la NavMesh.
+        /// A pezzi (un passo della costruzione del paese): tutto insieme a Lecce erano 250 ms fermi.</summary>
+        public System.Collections.IEnumerator AddNavFootprints(List<List<Vector2>> polys)
         {
-            if (m_jobChunk == null) return;
+            var chunk = m_jobChunk;
+            if (chunk == null) yield break;
+            string id = m_jobTown.id;
             const float H = 1.0f;   // sotto l'altezza dei pedoni (agentHeight 1.75): il suolo coperto non è calpestabile
             // a riquadri da 120 m: con una mesh sola per tutto il paese ogni pezzo di NavMesh la scorreva tutta, e i suoi
             // calcoli tenevano occupati i core tanto da fermare la fisica per 0,6 s (Lecce, 13/12/2026)
             var riquadri = new Dictionary<Vector2Int, MeshBuilder>();
+            int fatti = 0;
             foreach (var poly in polys)
             {
+                if ((++fatti & 255) == 0) yield return null;
                 var pp = new List<Vector2>(poly);
                 if (pp.Count > 3 && (pp[0] - pp[pp.Count - 1]).sqrMagnitude < 0.01f) pp.RemoveAt(pp.Count - 1);
                 if (pp.Count < 3) continue;
@@ -486,7 +494,8 @@ namespace Salento.World
             {
                 if (mb.VertexCount == 0) continue;
                 Rilievo.Posa(mb);
-                m_jobChunk.nav.Add(mb.ToMesh("NavMesh piante " + m_jobTown.id));
+                chunk.nav.Add(mb.ToMesh("NavMesh piante " + id));
+                yield return null;
             }
         }
 
@@ -599,6 +608,8 @@ namespace Salento.World
             foreach (var nav in chunk.nav) SafeDestroy(nav);
             PropInstancer.RemoveOwner(Hash(t.id));
             Lampioni.Clear(t.id);
+            Semafori.Clear(t.id);
+            Segnaletica.Clear(t.id);
             SalentoAtmosphere.Interni.RemoveAll(x => x.Item1 == null || x.Item1.IsChildOf(chunk.root));
             GeometryVersion++;
         }
@@ -640,8 +651,8 @@ namespace Salento.World
         {
             foreach (var poi in Data.pois)
             {
-                if (!HasLandmarkPrefab(poi.id) || !m_poiPositions.TryGetValue(poi.id, out var p)) continue;
-                var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.id);
+                if (!HasLandmarkPrefab(poi) || !m_poiPositions.TryGetValue(poi.id, out var p)) continue;
+                var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.NomeModello);
                 bool trovato = false, haLod = false;
                 var b = new Bounds();
                 var pezzi = prefab.GetComponentsInChildren<MeshFilter>();
@@ -1023,8 +1034,18 @@ namespace Salento.World
             rail.transform.SetParent(m_root, false);
             var urto = new MeshBatcher(rail.transform, "Guard-rail", true);
             var geometry = LoadRoadGeometry();
+            var ferrovia = geometry != null && geometry.TryGetValue("ferrovia", out var binari) ? binari : new List<RoadGeo>();
             foreach (var road in Data.roads)
             {
+                if (road.kind == "ferrovia")        // non ci passa il traffico
+                {
+                    foreach (var l in ferrovia)
+                    {
+                        Roads2D.Add((road, l.linea.ConvertAll(p => new Vector2(p.x, p.z))));
+                        Ferrovia.Linea(batch, solido, Materials, l.linea, l.incroci, l.rialzi);
+                    }
+                    continue;
+                }
                 var pts = new List<Vector3>();
                 foreach (var id in road.towns)
                 {
@@ -1050,7 +1071,9 @@ namespace Salento.World
                     DrivablePieces.Add((tipo, tratto.linea));
                     for (int i = 0; i + 1 < tratto.ponti.Count; i += 2)
                     {
-                        Superstrada.Ponte(solido, batch, Materials, tratto.linea, tratto.ponti[i], tratto.ponti[i + 1], tipo.width);
+                        Vector3 sotto = Superstrada.Tratto(tratto.linea, tratto.ponti[i], tratto.ponti[i], 100f)[0].c;
+                        Superstrada.Ponte(solido, batch, Materials, tratto.linea, tratto.ponti[i], tratto.ponti[i + 1], tipo.width,
+                            tipo.kind == "superstrada", !ferrovia.Exists(l => DistanzaDa(l.linea, sotto) < 8f));
                         Ponti.Add((tratto.linea, tratto.ponti[i], tratto.ponti[i + 1]));
                     }
                     foreach (var piece in tratto.ponti.Count > 0 ? Superstrada.SenzaPonti(tratto.linea, tratto.ponti) : new List<List<Vector3>> { tratto.linea })
@@ -1152,6 +1175,9 @@ namespace Salento.World
             public List<float> points = new List<float>();
             /// <summary>Cavalcavia: coppie (metri dall'inizio al centro, metà luce).</summary>
             public List<float> ponti = new List<float>();
+            /// <summary>Solo la ferrovia. Passaggi a livello, sette numeri l'uno: x, z, direzione della strada (x, z), larghezza, seno
+            /// dell'angolo, tipo (2 = con le sbarre, 1 = croce, 0 = niente). Rialzi: coppie come i ponti, il binario passa sopra.</summary>
+            public List<float> incroci = new List<float>(), rialzi = new List<float>();
             [System.NonSerialized] public List<Vector3> linea;
         }
         [System.Serializable] class RoadGeoList { public List<RoadGeo> roads = new List<RoadGeo>(); }

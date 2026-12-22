@@ -1,6 +1,6 @@
 ---
 name: salento-dialetto
-description: Scrivere o correggere battute in dialetto salentino per GTA-Galatina (dialoghi delle missioni, radio, passanti, titoli, scritte), distinguendo Galatina, Lecce, Grecìa, Gallipoli e gli altri paesi, con il Vocabolario di Rohlfs, il Dizionario leccese di Garrisi, i dizionari griko di Castrignano e Rize Grike e il controllo automatico Tools/controlla_dialetto.py. Usala ogni volta che c'è da scrivere, tradurre o controllare del dialetto, o quando l'utente chiede "in dialetto", "in salentino", "come si dice".
+description: Scrivere o correggere battute in dialetto salentino per Salento Stories (dialoghi delle missioni, radio, passanti, titoli, scritte), distinguendo Galatina, Lecce, Grecìa, Gallipoli e gli altri paesi, con il Vocabolario di Rohlfs, il Dizionario leccese di Garrisi, i dizionari griko di Castrignano e Rize Grike e il controllo automatico Tools/controlla_dialetto.py. Usala ogni volta che c'è da scrivere, tradurre o controllare del dialetto, o quando l'utente chiede "in dialetto", "in salentino", "come si dice".
 ---
 
 # Dialetto salentino
@@ -22,8 +22,7 @@ L'utente è di zona e conosce il dialetto: **quando non sei sicuro di una parola
 **Frasi dei passanti**: stanno in `Assets/Salento/Resources/Salento/frasi_salento.json`, una lista per situazione
 (`chiacchiere`, `sera`, `scirocco`, `pioggia`, `panico`, `autoVicina`, `urtato`, `ricercato`, `autoLusso`); le sceglie
 `Core/SalentoChatter.cs`. Sono solo testo, senza campo `it`, e il fumetto ne tiene circa 70 caratteri. I passanti non hanno
-un paese: scrivile in galatinese. Il controllo automatico le tratta come zona "altro", quindi il suo "0 errori" su di loro
-non copre le regole di Galatina: rileggile a mano. Una situazione nuova chiede codice (skill `salento-unity`).
+un paese: scrivile in galatinese; il controllo automatico applica loro le regole di Galatina. Una situazione nuova chiede codice (skill `salento-unity`).
 
 Segni nei file: **✔** confermato dall'utente · **R** Rohlfs/Garrisi · **?** bozza: non darla per buona, chiedila.
 

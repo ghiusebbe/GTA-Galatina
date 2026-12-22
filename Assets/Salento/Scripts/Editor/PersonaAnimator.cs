@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Salento.EditorTools
 {
     /// <summary>
-    /// Pipeline animazioni di GTA-Galatina:
+    /// Pipeline animazioni di Salento Stories:
     /// - Personaggi (Uccio, cast e folla Rocketbox/MPFB sullo scheletro Quaternius UAL):
     ///   estrae le clip da uccio.fbx rimuovendo le curve m_LocalPosition sulle ossa diverse da root/DEF-hips,
     ///   cosi' TUTTI i personaggi (alti, bassi, uomini, donne, anziani, anche esportati con --solo-mesh)

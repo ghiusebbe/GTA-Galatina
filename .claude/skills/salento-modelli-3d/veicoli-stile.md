@@ -32,6 +32,9 @@ Deciso dall'utente (dic 2026): **tutti i mezzi devono somigliare a questi**. Il 
 python3 Tools/genera_livree.py                               # (cloud) disegni delle livree in Modelli/veicoli_esterni/
 ```
 
+- **Dopo ogni rifacimento, in Unity: menu `Salento > Veicoli: estrai le texture dai modelli`.** Unity non usa le immagini chiuse
+  nell'FBX: senza questo passo in gioco spariscono livree, cerchi, griglie e targhe, anche se l'anteprima di Blender è perfetta.
+  Le immagini finiscono in `Assets/Salento/Modelli/TextureVeicoli/<id>/`. Controlla con una foto **in gioco**.
 - Rinomina i pezzi come li cerca il gioco: `Ruota0..3` (0 davanti sinistra; origine al centro), `Vetro_*`
   (si crepano), `ParaurtiAnt/Post`, `FariAnt/Post` (materiali `fanal*` che si spengono), `Mod_Spoiler`,
   `Mod_Lampeggiante` (la Gazzella in inseguimento lo nasconde e mette la barra che lampeggia).

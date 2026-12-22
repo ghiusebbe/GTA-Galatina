@@ -2,7 +2,7 @@
   "id": "c5_01b_castro_covo",
   "chapter": 5,
   "title": "Il libro dei favori",
-  "dialectTitle": "Lu libru de li piaciri",
+  "dialectTitle": "Lu libru de li piacìri",
   "giver": "Mesciu Ninu",
   "startPoi": "otranto_porto",
   "startOffset": {
@@ -12,7 +12,7 @@
   "requires": [
     "c5_01_otranto"
   ],
-  "summary": "Alla Grotta Zinzulusa Scrascia nasconde il suo vero tesoro: il libro dei favori, con il nome di tutti quelli che gli devono qualcosa. Ci sono proprio tutti.",
+  "summary": "Alla Grotta Zinzulusa, dove trent'anni fa si nascondevano le sigarette, Scrascia tiene il suo vero tesoro: il libro dei favori, con il nome di tutti quelli che gli devono qualcosa. Ci sono proprio tutti.",
   "steps": [
     {
       "type": "setHour",
@@ -39,27 +39,30 @@
       "lines": [
         {
           "speaker": "Mesciu Ninu",
-          "text": "Vagnone. Aggiu durmitu doi ure e suntu vinutu. Pe' tie.",
-          "it": "Ragazzo. Ho dormito due ore e sono venuto. Per te."
+          "text": "Vagnone. Aggiu durmitu doi ure e suntu vinutu.",
+          "it": "Ragazzo. Ho dormito due ore e sono venuto."
         },
         {
           "speaker": "Uccio",
-          "text": "Iu zeru. Però aggiu mangiatu tre pasticciotti, quindi simu pari.",
-          "it": "Io zero. Però ho mangiato tre pasticciotti, quindi siamo pari."
+          "text": "Iu zeru. Però aggiu mangiatu tre pasticciotti. Senza zùccaru.",
+          "it": "Io zero. Però ho mangiato tre pasticciotti. Senza zucchero."
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "A la Zinzulusa Scrascia tene la cascia cchiùi mpurtante: lu libru de li piacìri.",
-          "it": "Alla Zinzulusa Scrascia tiene la cassa più importante: il libro dei favori."
+          "text": "E ce c'entra lu culu cu le quattru tempure?",
+          "it": "E che c'entra il culo con le Quattro Tempora?",
+          "nota": "Serio. È un modo di dire"
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Ci li deve quarcosa, sta scrittu addài intra.",
-          "it": "Chi gli deve qualcosa, è scritto lì dentro."
+          "text": "La Zinzulusa. Ddhrai ammucciàvamu le bionde. Lu fiju nu à cangiatu mancu lu postu.",
+          "it": "La Zinzulusa. Lì nascondevamo le sigarette. Il figlio non ha cambiato neanche il posto.",
+          "nota": "Quasi deluso"
         },
         {
           "speaker": "Uccio",
-          "text": "Andiamo a leggere chi siamo."
+          "text": "Sciamu a vidire.",
+          "it": "Andiamo a vedere."
         }
       ]
     },
@@ -104,8 +107,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "La Finanza sapìa. Tutti sapìanu. Quai nu se ammuccia nienti: se face finta de nu vidire.",
-          "it": "La Finanza sapeva. Tutti sapevano. Qui non si nasconde niente: si fa finta di non vedere."
+          "text": "La Finanza sapìa. Tutti sapìanu, e facìanu finta de nienti.",
+          "it": "La Finanza sapeva. Tutti sapevano, e facevano finta di niente."
         }
       ]
     },
@@ -127,9 +130,9 @@
       "type": "spawnPeds",
       "tag": "guardie_grotta",
       "poi": "castro_grotta",
-      "count": 5,
+      "count": 4,
       "behaviour": "hostile",
-      "weapon": 350,
+      "weapon": 352,
       "offset": {
         "x": 0,
         "y": -6
@@ -146,7 +149,7 @@
     {
       "type": "killAll",
       "tag": "guardie_grotta",
-      "text": "Elimina gli uomini di Scrascia davanti alla Grotta Zinzulusa"
+      "text": "Caccia gli uomini di Scrascia dalla Grotta Zinzulusa"
     },
     {
       "type": "goto",
@@ -178,12 +181,33 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio Cosimo. «Luminarie: quindici anni, mai un ritardo». Pure col pizzo è puntuale."
+          "text": "Zio Cosimo. «Forno: trentamila. Luminarie: quindici anni, mai un ritardo». Pure col pizzo è puntuale."
         },
         {
           "speaker": "Uccio",
-          "text": "E c'è il mio nome. «Uccio De Paolis: debito dello zio cancellato. Fedeltà: da verificare». Stronzo."
+          "text": "E io. «De Paolis Antonio. Testimone, atto di Copertino. Fedeltà: da verificare».",
+          "nota": "Legge piano. Non commenta"
         },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Gira a lu principiu. Lu libru l'à ncignatu lu sire. Pagina trentunu.",
+          "it": "Vai all'inizio. Il libro l'ha cominciato il padre. Pagina trentuno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "«De Paolis Pasquale. Richiesto: un viaggio. Risposta: no.» E basta. Non c'è scritto altro."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Ete la pagina cchiùi curta de lu libru.",
+          "it": "È la pagina più corta del libro.",
+          "nota": "Quasi con invidia"
+        }
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
         {
           "speaker": "Mesciu Ninu",
           "text": "Stamu tutti intra a lu libru, vagnone. Puru iu. Pagina dodici.",
@@ -201,14 +225,8 @@
         },
         {
           "speaker": "Mesciu Ninu",
-          "text": "Trent'anni aggiu fattu finta de essere innocuu. A la fine l'ànu cretutu, li fessa.",
-          "it": "Trent'anni ho fatto finta di essere innocuo. Alla fine ci hanno creduto, i fessi.",
-          "nota": "Amaro"
-        },
-        {
-          "speaker": "Mesciu Ninu",
-          "text": "Lu fattu nu ete ci ce stae intra. Ete ci se ne ole scire.",
-          "it": "Il punto non è chi ci sta dentro. È chi ne vuole uscire."
+          "text": "Trent'anni aggiu fattu finta de essere innocuu. A la fine l'ànu cretutu.",
+          "it": "Trent'anni ho fatto finta di essere innocuo. Alla fine ci hanno creduto."
         }
       ]
     },
@@ -224,5 +242,5 @@
     }
   ],
   "reward": 2600,
-  "outro": "Il libro dei favori è vostro. Dentro c'è mezzo Salento, e anche voi."
+  "outro": "Il libro dei favori è vostro. Dentro c'è mezzo Salento, e ci siete anche voi."
 }

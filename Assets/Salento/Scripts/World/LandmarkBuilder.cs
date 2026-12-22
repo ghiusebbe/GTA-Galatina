@@ -66,7 +66,7 @@ namespace Salento.World
             MeshBatcher solid, MeshBatcher deco, SalentoMaterials m)
         {
             // modello 3D (prefab o FBX in Resources/Salento/Landmarks/<id>)
-            var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.id);
+            var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.NomeModello);
             if (prefab != null)
             {
                 var go = Object.Instantiate(prefab, Rilievo.A(p), r * Quaternion.Euler(0, poi.modelYaw, 0), world.BuildParent);   // p è in piano
@@ -96,6 +96,7 @@ namespace Salento.World
                         if (mf.sharedMesh != null && mf.sharedMesh.isReadable && !fisica.Contains(mf.sharedMesh))
                             mf.sharedMesh.UploadMeshData(true);
                 }
+                if (Ferrovia.EStazione(poi)) Ferrovia.Stazione(world, poi, p, r);
                 Arredi(poi, p, go.transform.rotation, solid, deco, m);
                 var rends = go.GetComponentsInChildren<Renderer>();
                 foreach (var rr in rends) rr.sharedMaterials = Opachi(rr.sharedMaterials);
@@ -181,7 +182,7 @@ namespace Salento.World
                     P.Box(deco, tenda, 0, -1.32f, 5.4f, 0.28f, 0.03f, 1.88f);            // mantovana della tenda
                     Dehors(world, poi, P, yaw, deco, m);
                     }
-                    if (!Logo(world, poi.id, P.L(0, 3.1f, -0.1f), r, 3.2f))
+                    if (!Bandiera(world, poi.id, P, deco, m) && !Logo(world, poi.id, P.L(0, 3.1f, -0.1f), r, 3.2f))
                     {
                         if (!string.IsNullOrEmpty(poi.signTitolo))
                             ComposedSign(world, poi, P, r, deco, m);
@@ -436,9 +437,9 @@ namespace Salento.World
             Icon(root.transform, poi.icon, new Vector3(-1.18f, 3.1f, 0), 0.72f, fg);
         }
 
-        static void Text(Transform parent, string text, Vector3 localPos, float charSize, Color color)
+        internal static Transform Text(Transform parent, string text, Vector3 localPos, float charSize, Color color)
         {
-            if (string.IsNullOrEmpty(text)) return;
+            if (string.IsNullOrEmpty(text)) return null;
             EnsureFont();
             var go = new GameObject("Testo");
             go.layer = MeshBatcher.LayerDettagli;   // le scritte delle insegne si disegnano solo da vicino
@@ -457,9 +458,10 @@ namespace Salento.World
                 if (s_matScritte == null) s_matScritte = new Material(Resources.Load<Shader>("Salento/Scritta")) { mainTexture = s_font.material.mainTexture, name = "scritte" };
                 go.GetComponent<MeshRenderer>().sharedMaterial = s_matScritte;
             }
+            return go.transform;
         }
 
-        static void Icon(Transform parent, int index, Vector3 localPos, float size, Color color)
+        internal static void Icon(Transform parent, int index, Vector3 localPos, float size, Color color)
         {
             if (s_iconAtlas == null)
             {
@@ -519,6 +521,50 @@ namespace Salento.World
             quad.transform.localScale = new Vector3(width, width * tex.height / Mathf.Max(1f, tex.width), 1f);
             var mat = new Material(s_logoShader) { mainTexture = tex, name = "insegna_" + poiId };
             quad.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            return true;
+        }
+
+        /// <summary>Pixel per metro dei pannelli a bandiera (Tools/prepara_grafica.py --bandiera usa lo stesso valore).</summary>
+        const float BandieraPxPerMetro = 400f;
+
+        /// <summary>
+        /// Insegna a bandiera: se esiste Resources/Salento/Insegne/&lt;id&gt;_bandiera.png il pannello dipinto sporge dal muro
+        /// a sinistra della vetrina, perpendicolare alla facciata e leggibile dai due lati, appeso con due catenelle a un
+        /// braccio di ferro. La misura del pannello viene dall'immagine (400 px = 1 m).
+        /// </summary>
+        static bool Bandiera(SalentoWorld world, string poiId, Placer P, MeshBatcher deco, SalentoMaterials m)
+        {
+            var tex = Resources.Load<Texture2D>("Salento/Insegne/" + poiId + "_bandiera");
+            if (tex == null) return false;
+            if (s_logoShader == null)
+                s_logoShader = Shader.Find("Unlit/Transparent") ?? Shader.Find("Unlit/Texture") ?? Shader.Find("Standard");
+
+            float w = tex.width / BandieraPxPerMetro, h = tex.height / BandieraPxPerMetro;
+            const float x = -3.0f, zw = -0.12f, y0 = 2.75f;      // fuori dalla tenda (che va da -2.7 a 2.7), sopra i 2.5 m
+            float y1 = y0 + h, zo = zw - w, yBar = y1 + 0.22f;
+            // staffa: piastra al muro, braccio orizzontale, due catenelle
+            P.Box(deco, m.Ferro, x, -0.02f, 0.04f, 0.55f, 0.04f, yBar - 0.4f);
+            P.Box(deco, m.Ferro, x, (zw + zo) * 0.5f - 0.05f, 0.03f, 0.035f, w + 0.22f, yBar);
+            foreach (float zc in new[] { zw - w * 0.18f, zo + w * 0.18f })
+                P.Box(deco, m.Ferro, x, zc, 0.012f, yBar - y1, 0.012f, y1);
+
+            // pannello: due facce con le UV scambiate, così la scritta si legge dritta da tutti e due i lati
+            // vertici relativi al punto sul muro, appoggiato al terreno come le altre insegne (Rilievo.Su)
+            Vector3 b = P.L(x, y0, zw);
+            Vector3 W0 = Vector3.zero, W1 = P.L(x, y1, zw) - b, O0 = P.L(x, y0, zo) - b, O1 = P.L(x, y1, zo) - b;
+            var mesh = new Mesh { name = "bandiera_" + poiId };
+            mesh.vertices = new[] { W0, W1, O1, O0, W0, W1, O1, O0 };
+            mesh.uv = new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0),
+                              new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1), new Vector2(0, 0) };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6 };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+
+            var go = new GameObject("Insegna a bandiera " + poiId);
+            go.transform.SetParent(world.BuildParent, false);
+            go.transform.SetPositionAndRotation(Rilievo.Su(b), Quaternion.identity);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = new Material(s_logoShader) { mainTexture = tex, name = "bandiera_" + poiId };
             return true;
         }
 

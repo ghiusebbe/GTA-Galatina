@@ -34,7 +34,7 @@
     { "model": 482, "marca": "Fiet",        "modello": "Scudetto",         "ispirato_a": "Fiat Scudo",               "peso": 3,  "tipo": "furgone", "classe": "furgone" },
     { "model": 440, "marca": "Iveko",       "modello": "Weekly",           "ispirato_a": "Iveco Daily",              "peso": 2,  "tipo": "furgone", "classe": "furgone" },
     { "model": 498, "marca": "Iveko",       "modello": "Mensile",          "ispirato_a": "Iveco Daily (furgone)",    "peso": 1,  "tipo": "furgone", "classe": "furgone" },
-    { "model": 499, "marca": "OM",          "modello": "Gattino",          "ispirato_a": "OM Leoncino",              "peso": 1,  "tipo": "furgone", "classe": "furgone" },
+    { "model": 499, "marca": "OMM",         "modello": "Gattino",          "ispirato_a": "OM Leoncino",              "peso": 1,  "tipo": "furgone", "classe": "furgone" },
     { "model": 588, "marca": "Citrona",     "modello": "Acca Pasticceria", "ispirato_a": "Citroën Type H (furgone del pane)", "peso": 1, "tipo": "furgone", "classe": "furgone" },
     { "model": 455, "marca": "Fiet",        "modello": "682 Ribaltabile",  "ispirato_a": "Fiat 682",                 "peso": 0,  "tipo": "camion", "classe": "camion" },
     { "model": 422, "marca": "Mitsubushi",  "modello": "L201",             "ispirato_a": "Mitsubishi L200",          "peso": 3,  "classe": "berlina", "maxSpeed": 37.5 },

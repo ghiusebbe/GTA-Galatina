@@ -37,8 +37,9 @@
           "it": "Dicono che la Guglia l'abbiano fatta i diavoli in una notte. Io faccio il giro della Grecìa in tre minuti."
         },
         {
-          "speaker": "Uccio",
-          "text": "I diavoli almeno avevano tutta la notte. E non erano in Vespa."
+          "speaker": "Gino",
+          "text": "Li diauli armenu tenìanu tutta la notte. E nu stìanu su na Vespa.",
+          "it": "I diavoli almeno avevano tutta la notte. E non stavano su una Vespa."
         },
         {
           "speaker": "Totò lu Vespista",
@@ -71,7 +72,7 @@
     },
     {
       "type": "timer",
-      "seconds": 210
+      "seconds": 280
     },
     {
       "type": "deliver",
@@ -117,5 +118,6 @@
   ],
   "reward": 250,
   "outro": "Totò giura che la prossima volta vince lui. Non è vero.",
-  "repeatable": true
+  "repeatable": true,
+  "playAs": 7
 }

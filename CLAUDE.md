@@ -1,6 +1,6 @@
-# GTA-Galatina
+# Salento Stories
 
-Gioco open-world in Unity 6 ambientato nel Salento ("Lu Mussu te la Taranta"). L'utente non scrive codice e non
+Gioco open-world in Unity 6 ambientato nel Salento (il repository si chiama ancora GTA-Galatina). L'utente non scrive codice e non
 modella a mano: chiede in italiano, spesso dal telefono, e guarda il risultato in immagini o giocando.
 Rispondi in italiano, con parole semplici, e mostra anteprime quando c'è qualcosa da vedere.
 

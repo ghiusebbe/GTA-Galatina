@@ -1,4 +1,4 @@
-# Lessico salentino di GTA-Galatina
+# Lessico salentino di Salento Stories
 
 Riferimento della skill `salento-dialetto`: forme confermate dall'utente, modi di dire approvati, toponimi e
 errori già fatti. Le regole d'oro sono in `SKILL.md`; qui il dettaglio. **Le nuove risposte dell'utente vanno aggiunte qui**,

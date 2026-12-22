@@ -1,5 +1,5 @@
 """
-Libreria delle animazioni di GTA-Galatina, tutta sullo scheletro della Universal Animation Library 1 di Quaternius
+Libreria delle animazioni di Salento Stories, tutta sullo scheletro della Universal Animation Library 1 di Quaternius
 (CC0, ossa DEF-...), quello su cui Tools/rig_ual.py mette tutti i personaggi.
 
     blender -b --python Tools/libreria_animazioni.py -- <UAL1 AnimationLibrary_Godot_Standard.glb> <UAL2_Standard.glb> <uscita.glb>

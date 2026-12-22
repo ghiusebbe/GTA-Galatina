@@ -42,8 +42,9 @@
           "it": "Diciassette milanesi in una casa per nove. Il padrone vuole cinquanta euro a testa per il bagno."
         },
         {
-          "speaker": "Uccio",
-          "text": "Cinquanta euro per il bagno? A Torino con cinquanta euro ti affitti bagno e cucina insieme. Che sono la stessa stanza."
+          "speaker": "Gino",
+          "text": "Cinquanta euro pe' lu bagnu? Iu a lu bar lu bagnu lu dau aggratis. Basta ca se pìjanu armenu nu cafè.",
+          "it": "Cinquanta euro per il bagno? Io al bar il bagno lo do gratis. Basta che si prendano almeno un caffè."
         },
         {
           "speaker": "Mesciu Ninu",
@@ -104,8 +105,9 @@
           "text": "Scusi, questo è un tour organizzato?"
         },
         {
-          "speaker": "Uccio",
-          "text": "Sì. Si chiama «evacuazione». Il cazzotto di benvenuto era incluso."
+          "speaker": "Gino",
+          "text": "Sine. Se chiama «evacuazione». Lu cazzottu de benvenutu era cumpresu.",
+          "it": "Sì. Si chiama «evacuazione». Il cazzotto di benvenuto era compreso."
         },
         {
           "speaker": "Turista",
@@ -115,7 +117,7 @@
     },
     {
       "type": "timer",
-      "seconds": 240
+      "seconds": 280
     },
     {
       "type": "deliver",
@@ -153,20 +155,23 @@
           "text": "Che vacanza autentica! Il mare, la pizzica, la rissa sul molo. L'anno prossimo torniamo!"
         },
         {
-          "speaker": "Uccio",
-          "text": "Bene. In quanti?"
+          "speaker": "Gino",
+          "text": "Bonu. E in quanti siti?",
+          "it": "Bene. E in quanti siete?"
         },
         {
           "speaker": "Turista",
           "text": "In diciotto. Ma ci stringiamo."
         },
         {
-          "speaker": "Uccio",
-          "text": "Perfetto. Vi preparo il bagno. Cinquanta euro."
+          "speaker": "Gino",
+          "text": "Ve preparu lu bagnu. Cinquanta euro.",
+          "it": "Vi preparo il bagno. Cinquanta euro."
         }
       ]
     }
   ],
   "reward": 600,
-  "outro": "I turisti sono salvi. Il padrone di casa ha già messo l'annuncio: «Rustico vista mare, 20 posti letto»."
+  "outro": "I turisti sono salvi. Il padrone di casa ha già messo l'annuncio: «Rustico vista mare, 20 posti letto».",
+  "playAs": 7
 }

@@ -42,7 +42,7 @@
           "it": "Il concertone comincia fra cinque minuti e i tamburelli sono rimasti a Corigliano e a Soleto!"
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "Comu cazzu se scordanu li tamburrieddhri a na festa de tamburrieddhri?",
           "it": "Come cazzo si dimenticano i tamburelli a una festa di tamburelli?"
         },
@@ -72,7 +72,7 @@
     },
     {
       "type": "timer",
-      "seconds": 300
+      "seconds": 400
     },
     {
       "type": "deliver",
@@ -111,12 +111,13 @@
       "lines": [
         {
           "speaker": "La tamburellista (al telefono)",
-          "text": "Uccio! Lu presentatore sta cunta barzellette pe' perdere tempu. Ete na tortura. La gente sta chiange. Fusci!",
-          "it": "Uccio! Il presentatore sta raccontando barzellette per perdere tempo. È una tortura. La gente sta piangendo. Corri!"
+          "text": "Gino! Lu presentatore sta cunta barzellette pe' perdere tempu. Ete na tortura. La gente sta chiange. Fusci!",
+          "it": "Gino! Il presentatore sta raccontando barzellette per perdere tempo. È una tortura. La gente sta piangendo. Corri!"
         },
         {
-          "speaker": "Uccio",
-          "text": "Arrivo! Digli di raccontare quella del carabiniere. Dura di più ed è uguale a tutte le altre."
+          "speaker": "Gino",
+          "text": "Sta rriu! Dinni cu cunta quiddhra de lu carabinieri: dura de cchiùi e ete uguale a tutte l'addhre.",
+          "it": "Arrivo! Digli di raccontare quella del carabiniere: dura di più ed è uguale a tutte le altre."
         }
       ]
     },
@@ -148,19 +149,20 @@
           "it": "Giusti giusti! Senti? Adesso sì che la pizzica può cominciare."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "E iu? Abballu?",
           "it": "E io? Ballo?"
         },
         {
           "speaker": "La tamburellista",
-          "text": "Tie? Cu quiddhri piedi de turinese? Pari na sèggia mbriaca. Batti le mani.",
-          "it": "Tu? Con quei piedi da torinese? Sembri una sedia ubriaca. Batti le mani."
+          "text": "Tie? Cu quiddhri piedi de barista? Sempre a retu a lu bancu: pari na sèggia mbriaca. Batti le mani.",
+          "it": "Tu? Con quei piedi da barista? Sempre dietro al banco: sembri una sedia ubriaca. Batti le mani."
         }
       ]
     }
   ],
   "reward": 300,
   "outro": "Diecimila persone ballano. Nessuno sa che è merito tuo, ma va bene così.",
-  "repeatable": false
+  "repeatable": false,
+  "playAs": 7
 }

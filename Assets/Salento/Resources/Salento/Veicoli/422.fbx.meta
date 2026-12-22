@@ -3,7 +3,62 @@ guid: cd57a43af12526147a1dbaff65b9ab65
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_cerchione_11
+    second: {fileID: 2800000, guid: 33f0ada29680827499887ea69356572a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_fanale_8
+    second: {fileID: 2800000, guid: 58cb76da345468d4f93d17b4f2252e4a, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_gomma_12
+    second: {fileID: 2800000, guid: 8515463b7f104ed4ab3810214cea5a64, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_interni_13
+    second: {fileID: 2800000, guid: 5267773cf3ab14e419be3a9be4f51d51, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_plastica_sotto_1
+    second: {fileID: 2800000, guid: 0d13b5cd0e9065d43a882d3f2ef89ed3, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_vernice_0
+    second: {fileID: 2800000, guid: d7a686ef2d09e2a4abd83e472e6f3c55, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_vernice_10
+    second: {fileID: 2800000, guid: 90e004140ab3f764ebb048c02aa54260, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_vernice_14
+    second: {fileID: 2800000, guid: 5c171dbee2c474644bec84f18c1bde7e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_vernice_2
+    second: {fileID: 2800000, guid: bf7862c544c98174dbfc5493a962f29d, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_vernice_3
+    second: {fileID: 2800000, guid: a4000c67edbc7f44dbbb5cb86c33f755, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 422_vernice_9
+    second: {fileID: 2800000, guid: 70d5e5b098d3e6845bc883cc4d16859f, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -37,8 +37,9 @@
           "it": "Guarda che bestia: una Ducatti Monstro! Da Porta Napoli fino al mare di San Cataldo in meno di cinque minuti!"
         },
         {
-          "speaker": "Uccio",
-          "text": "Una Monster per andare al mare. A Torino al mare non ci andavamo proprio: non c'era."
+          "speaker": "Gino",
+          "text": "Na Monster pe' scire a mare. Iu a mare nci vau cu la Vespetta e l'ombrellone ttaccatu a retu.",
+          "it": "Una Monster per andare al mare. Io al mare ci vado con la Vespetta e l'ombrellone legato dietro."
         },
         {
           "speaker": "Totò lu Vespista",
@@ -46,7 +47,7 @@
           "it": "Se vinci tu, ti pago la cena di pesce. Se perdi, la paghi tu. E io mangio come un maiale."
         },
         {
-          "speaker": "Uccio",
+          "speaker": "Gino",
           "text": "E ci cadu?",
           "it": "E se cado?"
         },
@@ -81,7 +82,7 @@
     },
     {
       "type": "timer",
-      "seconds": 280
+      "seconds": 320
     },
     {
       "type": "deliver",
@@ -105,5 +106,6 @@
   ],
   "reward": 400,
   "outro": "Il vento dell'Adriatico in faccia e la scommessa vinta contro Totò!",
-  "repeatable": true
+  "repeatable": true,
+  "playAs": 7
 }

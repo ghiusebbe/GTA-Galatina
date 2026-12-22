@@ -186,9 +186,11 @@ namespace Salento.World
             Shader.SetGlobalColor("_SalentoLuceColore", Colore);
             if (cam != null && (s_mappaVecchia || (new Vector2(cam.transform.position.x, cam.transform.position.z) - m_centro).sqrMagnitude > 100f * 100f))
                 DisegnaMappa(cam.transform.position);
-            // un paese per fotogramma; se il paese si sta ancora costruendo (lampioni in arrivo) si rifà quando ha finito
+            // un paese per fotogramma, e solo a paese finito: mentre si costruisce i lampioni arrivano a pezzi, e rifare
+            // corone e mappa di luce a ogni pezzo costava 10 ms a fotogramma (Lecce, 15/12/2026)
+            var mondo = SalentoWorld.Instance;
             foreach (var kv in s_lampioni)
-                if (!s_fatti.TryGetValue(kv.Key, out int n) || n != kv.Value.Count)
+                if ((mondo == null || mondo.IsTownLoaded(kv.Key)) && (!s_fatti.TryGetValue(kv.Key, out int n) || n != kv.Value.Count))
                 {
                     if (s_mesh.TryGetValue(kv.Key, out var vecchio) && vecchio != null) Destroy(vecchio);
                     s_fatti[kv.Key] = kv.Value.Count;

@@ -3,7 +3,27 @@ guid: f02b5bc23b5841a58825bd0af3585683
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 406_gomma_8
+    second: {fileID: 2800000, guid: ca433fc539f39a741bc4cdd3b335cd8b, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 406_interni_1
+    second: {fileID: 2800000, guid: 53be3b97a106d10419cbf510bfb13f7e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: 406_plastica_sotto_0
+    second: {fileID: 2800000, guid: df6c1f746f896fb4ca08d98e22919609, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: targa_406
+    second: {fileID: 2800000, guid: d9fe7bcd0232aaf489d766289e78c4d3, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

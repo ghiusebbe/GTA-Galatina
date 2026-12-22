@@ -1,12 +1,12 @@
 ---
 name: salento-modelli-3d
-description: Fare o migliorare i modelli 3D di GTA-Galatina (luoghi, chiese, piazze, edifici, veicoli e personaggi in stile GTA) con script Blender, mantenendoli coerenti tra loro, dettagliati e leggeri. Usala quando l'utente chiede un modello, un monumento, una piazza, un arredo, un veicolo, un personaggio, o di "migliorare" / "affinare" i dettagli di un modello esistente.
+description: Fare o migliorare i modelli 3D di Salento Stories (luoghi, chiese, piazze, edifici, veicoli e personaggi in stile GTA) con script Blender, mantenendoli coerenti tra loro, dettagliati e leggeri. Usala quando l'utente chiede un modello, un monumento, una piazza, un arredo, un veicolo, un personaggio, o di "migliorare" / "affinare" i dettagli di un modello esistente.
 ---
 
-# Modelli 3D di GTA-Galatina (Luoghi, Veicoli e Personaggi)
+# Modelli 3D di Salento Stories (Luoghi, Veicoli e Personaggi)
 
 L'utente non modella a mano: i modelli li costruisci tu con script Python eseguiti da Blender in background,
-e glieli fai vedere con render PNG (spesso è al telefono). Altri dettagli: `Docs/Salento/MODELLI.md` e `Docs/Salento/WORKFLOW_VELOCE.md`; `MODELLI.md` ha ancora pezzi della vecchia pipeline (foto in facciata, texture 2048, 20-50.000 triangoli): dove contraddice questa skill o `STILE.md`, vincono questi.
+e glieli fai vedere con render PNG (spesso è al telefono). Altri dettagli: `Docs/Salento/MODELLI.md` e `Docs/Salento/WORKFLOW_VELOCE.md`; dove contraddicono questa skill o `STILE.md`, vincono questi.
 
 ## Ambiente
 
@@ -61,12 +61,16 @@ Le sezioni qui sotto valgono per tutti.
 
 ## Controllo visivo obbligatorio prima di dire "fatto"
 
+- **Foto aerea** (palazzi e monumenti veri): `python3 Tools/controlla_aerea.py <scratchpad>/aerea --modelli <id>` dopo
+  l'esportazione. Il contorno blu del modello deve combaciare col palazzo della foto, con la facciata sul filo della via
+  vera. Fallo **prima** di modellare i dettagli: se il punto è sbagliato si rifà la pianta. Spiegazione e controprove in
+  `salento-mondo`, "Controllo con la foto aerea".
 - **Foglio di confronto** con il riferimento e i vicini della famiglia (vedi "Coerenza fra i modelli"): se stona lì, non è finito.
 - **Render EEVEE con sole e ombre**: sempre **vista d'insieme + primo piano ravvicinato** (sui volti e dettagli sartoriali per i personaggi; su facciata, ingressi e arredi per gli edifici).
 - **Ispeziona SEMPRE ogni PNG con `read_file`** controllando esplicitamente:
   - zero chiazze/righe UV o texture sfalsate;
   - zero bordi seghettati su maniche, giacche, colletti e pantaloni;
   - zero compenetrazioni (pelle sotto i vestiti, dita dalle scarpe, arredi sulle strade OSM);
-  - colori caldi, leggibili e fedeli allo stile GTA-Galatina;
+  - colori caldi, leggibili e fedeli allo stile Salento Stories;
   - triangoli/ossa entro budget.
 - Mostra all'utente un'anteprima visiva chiara (artifact con figura intera + primo piano, o immagine composita).

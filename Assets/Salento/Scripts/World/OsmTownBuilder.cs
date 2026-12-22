@@ -14,15 +14,27 @@ namespace Salento.World
         public float width = 7f;
         /// <summary>Larghezza del marciapiede per lato (Tools/dettagli_citta.py): 0 = niente, -1 = non misurato.</summary>
         public float marciapiede = -1f;
+        /// <summary>Viabilità vera (Tools/viabilita.py): senso unico (1 nel verso dei punti, -1 al contrario), limite in km/h,
+        /// zona a traffico limitato, divieto di sosta. 0 = niente.</summary>
+        public int senso, limite, ztl, sosta;
         public List<float> points = new List<float>();
     }
 
-    /// <summary>Oggetto vero da OSM: albero, lampione, panchina, fontana, fontanella, cestino, monumento, strisce.</summary>
+    /// <summary>Oggetto vero da OSM: albero, lampione, panchina, fontana, fontanella, cestino, monumento.</summary>
     [Serializable]
     public class OsmOggetto
     {
         public string kind;
         public float x, y;
+    }
+
+    /// <summary>Incrocio col semaforo (Tools/semafori.py).</summary>
+    [Serializable]
+    public class OsmSemaforo
+    {
+        public float x, y;
+        /// <summary>Per ogni via che arriva: x, y della linea d'arresto, verso x, y, larghezza (negativa = senso unico), fase (0 o 1).</summary>
+        public List<float> bracci = new List<float>();
     }
 
     /// <summary>Muro, siepe o recinzione (OSM barrier, muri di sostegno DBT).</summary>
@@ -41,6 +53,8 @@ namespace Salento.World
         public float height;
         public string kind;
         public string name;
+        /// <summary>Solo chiese: verso della facciata, gradi come heading (360 = sud); 0 = lo sceglie il gioco.</summary>
+        public float facciata;
         public List<float> points = new List<float>();
     }
 
@@ -65,6 +79,10 @@ namespace Salento.World
         public List<OsmArea> areas = new List<OsmArea>();
         public List<OsmOggetto> oggetti = new List<OsmOggetto>();
         public List<OsmMuro> muri = new List<OsmMuro>();
+        public List<OsmSemaforo> semafori = new List<OsmSemaforo>();
+        public List<OsmSegnale> segnali = new List<OsmSegnale>();
+        /// <summary>Svolte vietate: x, y di dove si arriva, dell'incrocio e di dove non si può andare.</summary>
+        public List<float> svolte = new List<float>();
         /// <summary>Maschera terra/mare (solo paesi di mare): lato cella in metri, celle per lato, tratti di terra per riga.</summary>
         public float maskCell;
         public int maskSize;
@@ -120,10 +138,14 @@ namespace Salento.World
                 float y = area.kind == "piazza" ? ChiancheY + 0.004f : 0.068f;
                 Flat(props.Get(m), pts, y);
                 if (area.kind == "parco")
+                {
                     PlantTrees(world, pts, props, buildings, mats, rng);
+                    yield return null;   // ogni albero cerca la strada più vicina fra tutte le vie: a Lecce i parchi tutti insieme erano uno scatto
+                }
                 else if (area.kind == "piazza")
                     plazaAreas.Add((area.name ?? "", pts));
             }
+            yield return null;
 
             // --- 3. vie, marciapiedi e binari
             var mbBasolato = props.Get(mats.Basolato);
@@ -152,18 +174,18 @@ namespace Salento.World
                 tutteVie.Add(new OsmWay { kind = "secondary", width = hw * 2f });
                 tuttiPts.Add(new List<Vector3> { new Vector3(a.x, 0f, a.y), new Vector3(b.x, 0f, b.y) });
             }
+            yield return null;
             var carreggiate = new Carreggiate(tuttiPts, tutteVie);
+            yield return null;
             for (int w = 0; w < data.ways.Count; w++)
             {
-                if ((w & 31) == 31) yield return null;
+                if ((w & 7) == 7) yield return null;
                 var way = data.ways[w];
                 var pts = wayPts[w];
                 if (pts.Count < 2) continue;
                 if (way.kind == "rail")
                 {
-                    props.Get(mats.Pietrisco).AddRibbon(pts, 3.2f, 0.088f);
-                    props.Get(mats.Ferro).AddRibbon(Offset(pts, 0.72f), 0.12f, 0.165f);
-                    props.Get(mats.Ferro).AddRibbon(Offset(pts, -0.72f), 0.12f, 0.165f);
+                    Ferrovia.Binario(props, mats, pts);     // di servizio: quello di corsa lo posa SalentoWorld.BuildRoads
                     continue;
                 }
                 bool isPedestrian = way.kind == "pedestrian" || way.kind == "footway" || way.kind == "living_street";
@@ -211,7 +233,8 @@ namespace Salento.World
                         var vernice = props.Get(mats.Faro);
                         int self = w;
                         Func<Vector3, bool> incrocio = p => carreggiate.Copre(p, self);
-                        vernice.AddDashes(pts, 0f, 0.12f, 0.062f, 4.5f, 7.5f, incrocio);
+                        if (way.senso == 0 || way.width >= 9f)   // a senso unico solo se ci sono due corsie
+                            vernice.AddDashes(pts, 0f, 0.12f, 0.062f, 4.5f, 7.5f, incrocio);
                         if (way.width >= 8f && way.kind != "residential")
                             for (int sgn = -1; sgn <= 1; sgn += 2)
                                 vernice.AddDashes(pts, sgn * (way.width * 0.5f - 0.3f), 0.12f, 0.062f, 1f, 0f, incrocio);
@@ -222,7 +245,7 @@ namespace Salento.World
             // --- 4. edifici: le sagome che contengono un monumento con un modello 3D vengono saltate
             var prefabSpots = new List<Vector2>();
             foreach (var poi in world.Data.pois)
-                if (world.HasLandmarkPrefab(poi.id) && world.TryGetPoi(poi.id, out var pp, out _))
+                if (world.HasLandmarkPrefab(poi) && world.TryGetPoi(poi.id, out var pp, out _))
                     prefabSpots.Add(new Vector2(pp.x, pp.z));
 
             var buildingPolys = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
@@ -232,7 +255,7 @@ namespace Salento.World
             int nb = 0;
             foreach (var b in data.buildings)
             {
-                if ((++nb & 15) == 0) yield return null;
+                if ((++nb & 3) == 0) yield return null;
                 var pts = ToPoints(b.points, center, shift);
                 if (pts.Count < 3) continue;
 
@@ -269,14 +292,8 @@ namespace Salento.World
                 bool isIndustrial = b.kind == "industrial" || b.kind == "warehouse";
                 float distNorm = (c2 - center2).magnitude / radius;
                 float h;
-                if (b.height > 0) h = b.height;
-                else if (isChurch)
-                {
-                    // altezze realistiche: la basilica principale (~24 m navata), cattedrale/duomo 18 m,
-                    // chiesa normale 15 m, cappella 9 m
-                    h = b.kind == "basilica" || b.kind == "cathedral" ? 24f
-                        : b.kind == "chapel" ? 9f : 15f;
-                }
+                if (isChurch) h = AltezzaChiesa(poly2, b.height);
+                else if (b.height > 0) h = b.height;
                 else if (b.levels > 0) h = b.levels * 3.5f;
                 else
                 {
@@ -323,7 +340,7 @@ namespace Salento.World
                         // cornicione in pietra leccese su tutte le chiese
                         ExtrudeCornice(props.Get(mats.PietraLeccese), pts, h - 0.18f, 0.28f, 0.24f);
                         // facciata vera verso la via, sagrato coi gradini e campanile (Tools/modelli/chiese_piazze.py)
-                        if (h >= 5f) ChiesaDelPaese(buildings, mats, pts, poly2, h, b.kind, carreggiate, plazaAreas, buildingPolys, rng);
+                        if (h >= 5f) ChiesaDelPaese(buildings, mats, pts, poly2, h, b.kind, b.facciata, carreggiate, plazaAreas, Vicini(data, center, shift, poly2), rng);
                     }
                     else
                     {
@@ -361,13 +378,13 @@ namespace Salento.World
 
             // la NavMesh dei pedoni usa le piante delle case (prismi bassi), non le facciate dettagliate
             Fase = "piante per la NavMesh";
-            world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
-            yield return null;
+            yield return world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
             Fase = "posti auto";
 
             // posti auto con le strisce nei parcheggi: le auto le mette ParkedVehicles, vicino al giocatore
-            world.Stalli[town.id] = PostiAuto(world, data, center, shift, buildingPolys, props.Get(mats.Faro));
-            yield return null;
+            var stalli = new List<Pose>();
+            yield return PostiAuto(world, data, center, shift, buildingPolys, props.Get(mats.Faro), stalli);
+            world.Stalli[town.id] = stalli;
 
             Fase = "arredo urbano";
             // --- 5. arredo urbano lungo strade e piazze (lampioni, fioriere, panchine, cestini, dissuasori, alberi)
@@ -616,6 +633,7 @@ namespace Salento.World
             var lib = Lib(mats);
 
             float quotaCasa = Rilievo.QuotaCasa(footprint);
+            var terrazzi = new List<List<Vector2>>();   // già posati: agli angoli due lati si contendono lo stesso tetto
             for (int i = 0; i < footprint.Count; i++)
             {
                 Vector3 a = footprint[i], b = footprint[(i + 1) % footprint.Count];
@@ -802,6 +820,9 @@ namespace Salento.World
                             Vector3 fondo = -kitOut * prof;
                             // una casa su tre ha un piano in più: l'isolato non è più un cubo con un'altezza sola
                             float rialzo = height < 15f && rng.NextDouble() < 0.33 ? floorUp : 0f;
+                            var pianta = new List<Vector2> { A2, B2, B2 + in2 * prof, A2 + in2 * prof };
+                            if (terrazzi.Exists(t => SiCoprono(t, pianta))) continue;
+                            terrazzi.Add(pianta);
                             if (rialzo > 0f)
                             {
                                 Vector3 y0 = Vector3.up * height, y1 = Vector3.up * (height + rialzo);
@@ -952,6 +973,21 @@ namespace Salento.World
             }
         }
 
+        /// <summary>Due rettangoli si coprono per più di 10 cm: nessuno dei loro lati li separa.</summary>
+        static bool SiCoprono(List<Vector2> p, List<Vector2> q)
+        {
+            foreach (var r in new[] { p, q })
+                for (int i = 0; i < 2; i++)
+                {
+                    Vector2 asse = (r[i + 1] - r[i]).normalized;
+                    float p0 = float.MaxValue, p1 = float.MinValue, q0 = float.MaxValue, q1 = float.MinValue;
+                    foreach (var v in p) { float x = Vector2.Dot(v, asse); p0 = Mathf.Min(p0, x); p1 = Mathf.Max(p1, x); }
+                    foreach (var v in q) { float x = Vector2.Dot(v, asse); q0 = Mathf.Min(q0, x); q1 = Mathf.Max(q1, x); }
+                    if (p1 < q0 + 0.1f || q1 < p0 + 0.1f) return false;
+                }
+            return true;
+        }
+
         /// <summary>Distanza fino a cui si disegnano i pezzi 3D delle facciate: oltre basta la texture dipinta.</summary>
         const float KitDistance = 170f;
 
@@ -1016,23 +1052,68 @@ namespace Salento.World
             return 1 + h / 6 % 3;
         }
 
+        /// <summary>Le piante degli altri edifici a meno di 20 m da questo, anche di quelli non ancora costruiti.</summary>
+        static List<(Vector2 min, Vector2 max, List<Vector2> poly)> Vicini(OsmTownData data, Vector3 center, Vector2 shift, List<Vector2> poly)
+        {
+            Riquadro(poly, out var min, out var max, out var c);
+            var vicini = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
+            foreach (var b in data.buildings)
+            {
+                var q = ToPoints(b.points, center, shift).ConvertAll(p => new Vector2(p.x, p.z));
+                if (q.Count < 3) continue;
+                Riquadro(q, out var qmin, out var qmax, out var qc);
+                if (qmin.x > max.x + 20f || qmax.x < min.x - 20f || qmin.y > max.y + 20f || qmax.y < min.y - 20f) continue;
+                // la chiesa stessa, o la sua copia nei dati DBT
+                if (PolygonUtil.Contains(poly, qc) || PolygonUtil.Contains(q, c)) continue;
+                vicini.Add((qmin, qmax, q));
+            }
+            return vicini;
+        }
+
+        static void Riquadro(List<Vector2> poly, out Vector2 min, out Vector2 max, out Vector2 centro)
+        {
+            min = max = poly[0];
+            centro = Vector2.zero;
+            foreach (var p in poly) { min = Vector2.Min(min, p); max = Vector2.Max(max, p); centro += p / poly.Count; }
+        }
+
+        /// <summary>
+        /// Altezza di una chiesa: il DBT a volte dà la quota del campanile (Maglie: 48 m) o quella della strada (2-3 m,
+        /// e la chiesa restava una scatola bassa). Se il numero non torna con la pianta, si usa quello tipico.
+        /// </summary>
+        static float AltezzaChiesa(List<Vector2> poly, float h)
+        {
+            float tipica = Mathf.Min(18f, 4f + 0.5f * Mathf.Sqrt(Mathf.Abs(PolygonUtil.SignedArea(poly))));
+            return (h >= 5f && h >= 0.4f * tipica && h <= 1.4f * tipica) || (h > 0f && h < 5f && tipica < 6f) ? h : tipica;
+        }
+
+        /// <summary>Lati della sagoma in senso antiorario; quelli quasi in fila (meno di 10 gradi) diventano uno solo.</summary>
+        static List<(Vector2 a, Vector2 b)> LatiChiesa(List<Vector2> poly)
+        {
+            var p = new List<Vector2>(poly);
+            if (p.Count > 3 && (p[0] - p[p.Count - 1]).sqrMagnitude < 0.01f) p.RemoveAt(p.Count - 1);
+            if (PolygonUtil.SignedArea(p) < 0) p.Reverse();
+            var buoni = new List<Vector2>(p.Count);
+            for (int i = 0; i < p.Count; i++)
+                if (Vector2.Angle(p[i] - p[(i + p.Count - 1) % p.Count], p[(i + 1) % p.Count] - p[i]) >= 10f) buoni.Add(p[i]);
+            if (buoni.Count < 3) buoni = p;
+            var lati = new List<(Vector2 a, Vector2 b)>(buoni.Count);
+            for (int i = 0; i < buoni.Count; i++) lati.Add((buoni[i], buoni[(i + 1) % buoni.Count]));
+            return lati;
+        }
+
         /// <summary>
         /// Chiesa senza modello proprio: facciata (barocca a due ordini, a capanna col rosone, intonacata con la vela,
-        /// cappella) sul lato che guarda la via o la piazza più vicina, scalata sulla larghezza e l'altezza vere;
+        /// cappella) sul lato corto che guarda la via o la piazza (o dove dice `verso`), scalata sulla larghezza e l'altezza vere;
         /// davanti il sagrato a chianche con i gradini e i paracarri, se c'è spazio prima della carreggiata;
         /// nelle chiese alte un campanile sull'angolo.
         /// </summary>
         static void ChiesaDelPaese(MeshBatcher buildings, SalentoMaterials mats, List<Vector3> pts, List<Vector2> poly,
-            float h, string kind, Carreggiate carreggiate, List<(string name, List<Vector3> pts)> piazze,
+            float h, string kind, float verso, Carreggiate carreggiate, List<(string name, List<Vector3> pts)> piazze,
             List<(Vector2 min, Vector2 max, List<Vector2> poly)> altri, System.Random rng)
         {
             var lib = Lib(mats);
             if (!lib.Has("chiesa_semplice")) return;
-            int n = poly.Count;
-            if (n > 3 && (poly[0] - poly[n - 1]).sqrMagnitude < 0.01f) n--;
-            if (n < 3) return;
-            bool ccw = PolygonUtil.SignedArea(poly) > 0;
-
             bool Libero(Vector2 q)
             {
                 foreach (var o in altri)
@@ -1050,29 +1131,52 @@ namespace Salento.World
                 return false;
             }
 
-            // lato della facciata: il più vicino a una carreggiata o a una piazza (a parità, il più corto)
-            int best = -1; float bestScore = float.MaxValue, bestD = 0f;
-            for (int i = 0; i < n; i++)
+            // Lato della facciata (stesso criterio di Tools/controlla_aerea.py): un lato corto, in prima fila, vicino a una
+            // via o a una piazza. Con `verso` nei dati decide quello: il lato più avanti che guarda da quella parte.
+            var lati = LatiChiesa(poly);
+            if (lati.Count < 3) return;
+            var misure = new List<(float len, Vector2 fuori, float largo, float fondo, float arretra)>(lati.Count);
+            float stretto = float.MaxValue;
+            foreach (var (a, b) in lati)
             {
-                Vector2 a = poly[i], b = poly[(i + 1) % n];
-                if (!ccw) { var t = a; a = b; b = t; }
                 float len = Vector2.Distance(a, b);
-                if (len < 3.5f) continue;
-                Vector2 d = (b - a) / len, fuori = new Vector2(d.y, -d.x), m = (a + b) * 0.5f;
+                Vector2 d = (b - a) / len, fuori = new Vector2(d.y, -d.x);
+                float d0 = float.MaxValue, d1 = float.MinValue, f0 = float.MaxValue, f1 = float.MinValue;
+                foreach (var q in poly)
+                {
+                    float qd = Vector2.Dot(q, d), qf = Vector2.Dot(q, fuori);
+                    d0 = Mathf.Min(d0, qd); d1 = Mathf.Max(d1, qd); f0 = Mathf.Min(f0, qf); f1 = Mathf.Max(f1, qf);
+                }
+                misure.Add((len, fuori, d1 - d0, f1 - f0, f1 - Vector2.Dot(a, fuori)));
+                stretto = Mathf.Min(stretto, Mathf.Min(d1 - d0, f1 - f0));
+            }
+            int best = -1; float bestScore = float.MaxValue, bestD = 0f;
+            for (int i = 0; i < lati.Count; i++)
+            {
+                var mi = misure[i];
+                if (mi.len < (verso > 0f ? 3.5f : Mathf.Max(3.5f, Mathf.Min(8f, 0.45f * stretto)))) continue;
+                Vector2 m = (lati[i].a + lati[i].b) * 0.5f;
                 float D = 16f;
                 for (float t = 0.5f; t < 16f; t += 0.5f)
                 {
-                    Vector2 q = m + fuori * t;
-                    if (!Libero(q)) { D = 99f; break; }
+                    Vector2 q = m + mi.fuori * t;
+                    if (!Libero(q)) { D = 60f; break; }
                     if (carreggiate.Copre(new Vector3(q.x, 0f, q.y), -1)) { D = t; break; }
                     if (InPiazza(q)) { D = t + 5f; break; }
                 }
-                float score = D + len * 0.25f;
+                float score;
+                if (verso > 0f)
+                {
+                    float g = (verso + 180f) * Mathf.Deg2Rad, accordo = mi.fuori.x * Mathf.Sin(g) + mi.fuori.y * Mathf.Cos(g);
+                    if (accordo < 0.8f) continue;
+                    score = mi.arretra - mi.len * 0.3f - accordo * 10f;
+                    if (D > 50f) D = 0f;   // si sa che è lì: niente sagrato, ma la facciata sì
+                }
+                else score = D + mi.arretra * 0.7f + (mi.largo > mi.fondo * 1.25f ? 10f : 0f);
                 if (score < bestScore) { bestScore = score; best = i; bestD = D; }
             }
             if (best < 0 || bestD > 50f) return;
-            Vector2 A = poly[best], B = poly[(best + 1) % n];
-            if (!ccw) { var t = A; A = B; B = t; }
+            var (A, B) = lati[best];
             float L = Vector2.Distance(A, B);
             Vector2 dir2 = (B - A) / L, out2 = new Vector2(dir2.y, -dir2.x);
             Vector3 dir = new Vector3(dir2.x, 0f, dir2.y), outV = new Vector3(out2.x, 0f, out2.y);
@@ -1099,12 +1203,18 @@ namespace Salento.World
             string nome; float W0, H0;
             double r = rng.NextDouble();
             if (kind == "chapel" || L < 6.5f || h < 8f) { nome = "chiesa_cappella"; W0 = 6f; H0 = 7f; }
-            else if (L >= 9.5f && h >= 12f && r < 0.55) { nome = "chiesa_barocca"; W0 = 12f; H0 = 14f; }
+            else if (L >= 9.5f && h >= 12f && (r < 0.55 || L > 12.5f)) { nome = "chiesa_barocca"; W0 = 12f; H0 = 14f; }
             else if (L >= 8f && r < 0.75) { nome = "chiesa_capanna"; W0 = 10f; H0 = 10f; }
             else { nome = "chiesa_semplice"; W0 = 8f; H0 = 9f; }
-            // su un fronte molto largo la facciata resta in proporzione al centro (ai lati il muro delle navate)
+            // su un fronte molto largo la facciata resta in proporzione al centro; ai lati il muro delle navate, finito come i fianchi
             float sx = Mathf.Min(L / W0, 1.35f), sy = Mathf.Clamp((h - quota) / H0, sx * 0.8f, sx * 1.3f);
             lib.AddInstanced(nome, mid + Vector3.up * quota + outV * 0.02f, yaw, new Vector3(sx, sy, Mathf.Min(sx, 1.3f)), 600f, true);
+
+            for (int i = 0; i < lati.Count; i++)
+                if (i != best) FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, lati[i].a, lati[i].b, h, Libero);
+            Vector2 meta = dir2 * (W0 * sx * 0.5f), centro = (A + B) * 0.5f;
+            FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, A, centro - meta, h, Libero);
+            FiancoChiesa(buildings.Get(mats.PietraLeccese), lib, centro + meta, B, h, Libero);
 
             // campanile sull'angolo, un po' dietro la facciata (quella a vela ce l'ha già)
             if (h >= 11f && nome != "chiesa_cappella" && nome != "chiesa_semplice")
@@ -1114,6 +1224,45 @@ namespace Salento.World
                 float sT = Mathf.Clamp(L / 10f, 0.85f, 1.25f);
                 float hT = Mathf.Max(h + 8f, 18f);
                 lib.AddInstanced(rng.Next(2) == 0 ? "campanile_1" : "campanile_2", angolo, yaw, new Vector3(sT, hT / 22f, sT), 900f, true);
+            }
+        }
+
+        /// <summary>
+        /// Muro di chiesa fuori dalla facciata, a campate di circa 4.5 m: zoccolo, lesene, finestroni in alto e, sui lati
+        /// lunghi, una porta al centro. Si saltano le campate contro un'altra casa.
+        /// </summary>
+        static void FiancoChiesa(MeshBuilder pietra, PropLibrary lib, Vector2 a, Vector2 b, float h, System.Func<Vector2, bool> libero)
+        {
+            float len = Vector2.Distance(a, b);
+            if (len < 3f) return;
+            Vector2 d = (b - a) / len, fuori = new Vector2(d.y, -d.x);
+            float yaw = Mathf.Atan2(fuori.x, fuori.y) * Mathf.Rad2Deg;
+            int campate = Mathf.Max(1, Mathf.RoundToInt(len / 4.5f));
+            float larga = len / campate;
+            float s = Mathf.Clamp(h / 12f, 0.6f, 1.6f);   // finestre e porta crescono con la chiesa, senza deformarsi
+            Vector3 In(float t, float y) => new Vector3(a.x + d.x * t, y, a.y + d.y * t);
+            void Zoccolo(float t0, float t1) =>
+                pietra.AddBox(In((t0 + t1) * 0.5f, 0f) + new Vector3(fuori.x, 0f, fuori.y) * 0.05f, new Vector3(t1 - t0, 0.7f, 0.16f), yaw);
+            bool prima = false;
+            for (int k = 0; k <= campate; k++)
+            {
+                float t = k * larga;
+                bool aperta = k < campate && libero(a + d * (t + larga * 0.5f) + fuori * 1.2f);
+                // lesena fra due campate (agli spigoli rientra di mezza larghezza)
+                if (aperta || prima)
+                    lib.AddInstanced("chiesa_lesena", In(Mathf.Clamp(t, 0.45f, len - 0.45f), 0f), yaw, new Vector3(1f, (h - 0.2f) / 10f, 1f), KitDistance, false);
+                prima = aperta;
+                if (!aperta) continue;
+                float m = t + larga * 0.5f, mezzaPorta = 1.15f * s;
+                bool porta = len >= 12f && k == campate / 2;
+                if (porta)
+                {
+                    lib.AddInstanced("chiesa_porta_lato", In(m, 0f), yaw, Vector3.one * s, KitDistance, false);
+                    Zoccolo(t, m - mezzaPorta);
+                    Zoccolo(m + mezzaPorta, t + larga);
+                }
+                else Zoccolo(t, t + larga);
+                lib.AddInstanced("chiesa_finestrone", In(m, h * 0.55f), yaw, Vector3.one * s, KitDistance, false);
             }
         }
 
@@ -1278,7 +1427,9 @@ namespace Salento.World
             void AddLamp(Vector3 p)
             {
                 Lampioni.Add(paese, p);
-                if (lib.Has("lampione")) { lib.Add("lampione", props, props, p, (float)rng.NextDouble() * 360f, 1f); return; }
+                // fino a 450 m (prima 900): oltre è alto 4-5 pixel su 480 righe; di notte da lontano restano le corone di luce.
+                // Lecce, 15/12/2026: 1.700 lampioni da 1.178 triangoli, 2 milioni di triangoli
+                if (lib.Has("lampione")) { lib.Add("lampione", props, props, p, (float)rng.NextDouble() * 360f, 1f, 450f); return; }
                 mbIron.AddCylinder(p, 0.13f, 0.65f, 5, 0.08f);
                 mbIron.AddCylinder(p + Vector3.up * 0.65f, 0.065f, 3.55f, 5, 0.048f);
                 mbIron.AddBox(p + Vector3.up * 4.58f, new Vector3(0.46f, 0.12f, 0.46f), 0f);
@@ -1713,25 +1864,38 @@ namespace Salento.World
             var mbStone = props.Get(mats.PietraLeccese);
             var mbIron = props.Get(mats.Ferro);
             var mbWhite = props.Get(mats.Faro);
+            for (int i = 0; i < data.semafori.Count; i++)
+            {
+                var b = data.semafori[i].bracci;
+                for (int k = 0; k + 5 < b.Count; k += 6)
+                {
+                    Vector3 stop = center + new Vector3(b[k] + shift.x, 0f, b[k + 1] + shift.y), verso = new Vector3(b[k + 2], 0f, b[k + 3]);
+                    Vector3 destra = new Vector3(verso.z, 0f, -verso.x);
+                    float larga = Mathf.Abs(b[k + 4]), yaw = Mathf.Atan2(-verso.x, -verso.z) * Mathf.Rad2Deg;
+                    // palo sul marciapiede a destra; se lì c'è un muro o un'altra via, più stretto o un po' più indietro
+                    Vector3 palo = stop + destra * (larga * 0.5f + 0.2f);
+                    for (int t = 0; t < 12; t++)
+                    {
+                        Vector3 q = stop + destra * (larga * 0.5f + 0.75f - 0.25f * (t % 3)) - verso * (t / 3);
+                        if (!free(q, 0.12f, 0.1f)) continue;
+                        palo = q;
+                        break;
+                    }
+                    Lib(mats).AddInstanced("semaforo", palo, yaw, Vector3.one, 300f);
+                    DettagliCampagna.AddTronco(Rilievo.Su(palo), 0.08f, 3f);
+                    Semafori.Add(data.town, stop, verso, larga, (int)b[k + 5], i, palo);
+                    lamps.Add(new Vector2(palo.x, palo.z));
+                    furniture.Add(new Vector2(palo.x, palo.z));
+                    Segnaletica.Riga(mbWhite, stop, verso, larga, b[k + 4] < 0f, 0.4f);
+                }
+            }
+            yield return Segnaletica.Costruisci(data, center + new Vector3(shift.x, 0f, shift.y), data.radius, props, mats, free, furniture);
             int no = 0;
             foreach (var o in data.oggetti)
             {
                 if ((++no & 15) == 0) yield return null;   // NearestRoad scorre tutte le vie: a Lecce sono secondi
                 Vector3 p = center + new Vector3(o.x + shift.x, 0f, o.y + shift.y);
                 var p2 = new Vector2(p.x, p.z);
-                if (o.kind == "strisce")
-                {
-                    // strisce bianche larghe 0.5 m ogni metro, lunghe 3 m nel verso della via
-                    if (!NearestRoad(p2, 4f, out var d, out var hw, out var q) || hw < 2f) continue;
-                    var side = new Vector2(d.y, -d.x);
-                    float yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
-                    for (float t = -hw + 0.5f; t <= hw - 0.4f; t += 1f)
-                    {
-                        Vector2 c = q + side * t;
-                        mbWhite.AddBox(new Vector3(c.x, 0.058f, c.y), new Vector3(0.5f, 0.006f, 3f), yaw);
-                    }
-                    continue;
-                }
                 if (!free(p, 0.3f, 0f)) continue;
                 switch (o.kind)
                 {
@@ -1976,10 +2140,12 @@ namespace Salento.World
         /// Posti auto 2.5 x 5 m nei parcheggi di OSM: file doppie parallele al lato più lungo, corsia di 6 m fra una coppia
         /// e l'altra, solo dove il posto sta tutto dentro il parcheggio e lontano dalle case. Disegna le strisce bianche.
         /// </summary>
-        static List<Pose> PostiAuto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
-            List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, MeshBuilder strisce)
+        /// <summary>Riempie <paramref name="posti"/>, a pezzi: ogni posto controlla tutte le case del paese, e a Lecce
+        /// tutto insieme erano 130 ms fermi.</summary>
+        static System.Collections.IEnumerator PostiAuto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
+            List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, MeshBuilder strisce, List<Pose> posti)
         {
-            var posti = new List<Pose>();
+            int prove = 0;
             foreach (var area in data.areas)
             {
                 if (area.kind != "parcheggio") continue;
@@ -2006,6 +2172,7 @@ namespace Salento.World
                     for (int fila = 0; fila < 2 && v + 5f <= v1; fila++, v += 5f)
                         for (float u = u0 + 0.4f; u + 2.5f <= u1 && quanti < 300; u += 2.5f)
                         {
+                            if ((++prove & 31) == 0) yield return null;
                             Vector2 c = d * (u + 1.25f) + n * (v + 2.5f);
                             if (!PolygonUtil.Contains(poly, c + d * 1.2f + n * 2.4f) || !PolygonUtil.Contains(poly, c - d * 1.2f + n * 2.4f)
                                 || !PolygonUtil.Contains(poly, c + d * 1.2f - n * 2.4f) || !PolygonUtil.Contains(poly, c - d * 1.2f - n * 2.4f))
@@ -2021,7 +2188,6 @@ namespace Salento.World
                             quanti++;
                         }
             }
-            return posti;
         }
 
         static bool InsideAnyBuilding(Vector2 p, List<(Vector2 min, Vector2 max, List<Vector2> poly)> polys, float margin = 0.3f, List<int> only = null)
@@ -2103,6 +2269,7 @@ namespace Salento.World
         {
             const float Cell = 16f;
             readonly Dictionary<long, List<(Vector2 a, Vector2 b, float hw, int w)>> m_celle = new Dictionary<long, List<(Vector2, Vector2, float, int)>>();
+            readonly HashSet<long> m_segnate = new HashSet<long>();
 
             public Carreggiate(List<List<Vector3>> wayPts, List<OsmWay> ways)
             {
@@ -2115,15 +2282,26 @@ namespace Salento.World
                     {
                         var a = new Vector2(p[i].x, p[i].z); var b = new Vector2(p[i + 1].x, p[i + 1].z);
                         float hw = ways[w].width * 0.5f;
-                        int x0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - hw) / Cell), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x) + hw) / Cell);
-                        int z0 = Mathf.FloorToInt((Mathf.Min(a.y, b.y) - hw) / Cell), z1 = Mathf.FloorToInt((Mathf.Max(a.y, b.y) + hw) / Cell);
-                        for (int x = x0; x <= x1; x++)
-                            for (int z = z0; z <= z1; z++)
-                            {
-                                long key = ((long)x << 32) ^ (uint)z;
-                                if (!m_celle.TryGetValue(key, out var l)) m_celle[key] = l = new List<(Vector2, Vector2, float, int)>();
-                                l.Add((a, b, hw, w));
-                            }
+                        // si cammina lungo il tratto a passi di mezza casella e si segnano le caselle attorno: prima si
+                        // riempiva tutto il rettangolo che lo contiene, e un tratto lungo in diagonale ne toccava centinaia
+                        // inutili (a Lecce 146 ms fermi)
+                        int passi = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / (Cell * 0.5f)));
+                        float m = hw + Cell * 0.5f;
+                        m_segnate.Clear();
+                        for (int s = 0; s <= passi; s++)
+                        {
+                            var q = Vector2.Lerp(a, b, (float)s / passi);
+                            int x0 = Mathf.FloorToInt((q.x - m) / Cell), x1 = Mathf.FloorToInt((q.x + m) / Cell);
+                            int z0 = Mathf.FloorToInt((q.y - m) / Cell), z1 = Mathf.FloorToInt((q.y + m) / Cell);
+                            for (int x = x0; x <= x1; x++)
+                                for (int z = z0; z <= z1; z++)
+                                {
+                                    long key = ((long)x << 32) ^ (uint)z;
+                                    if (!m_segnate.Add(key)) continue;
+                                    if (!m_celle.TryGetValue(key, out var l)) m_celle[key] = l = new List<(Vector2, Vector2, float, int)>();
+                                    l.Add((a, b, hw, w));
+                                }
+                        }
                     }
                 }
             }

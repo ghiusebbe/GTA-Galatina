@@ -26,6 +26,8 @@ Stato dei modelli fatti:
 | Galatina | Pasticceria De Paolis (fittizia) | `galatina_pasticceria` | in gioco | |
 | Galatina | Casa di nonna Tetta | `galatina_casa_nonna` | in gioco | |
 | Campagna | Masseria Li Ragni (fittizia) | `masseria_li_ragni` | in gioco | |
+| Tutti (sale slot) | Sala Slot SalentoBet, interno (fittizia) | `sala_slot_interno` | in gioco | dic 2026; oggetto JSON in `Props/`, ci si entra a piedi; slot, totem, banconi e cassa da Sketchfab (CC-BY), il resto Poly Haven (CC0); non ancora visto in gioco |
+| Tutte (officine) | Officina, interno (fittizia) | `officina_interno` | in gioco | rifatto dic 2026: ponte, banchi, gru, portagomme, carrelli, fusti da Sketchfab (CC-BY), il resto Poly Haven (CC0); cemento macchiato, pareti vissute e calendario generati, insegna montata dal gioco con il nome dell'officina; non ancora visto in gioco |
 | Soleto | Guglia di Raimondello | `soleto_guglia` | in gioco | |
 | Corigliano d'Otranto | Castello de' Monti | `corigliano_castello` | in gioco | |
 | Melpignano | Convento degli Agostiniani | `melpignano_convento` | in gioco | |
@@ -51,7 +53,10 @@ Stato dei modelli fatti:
 | Porto Cesareo | Torre Cesarea | `portocesareo_torre` | in gioco | dicembre 2026 |
 | Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026 |
 | Tricase | Palazzo Gallone e Piazza Pisanelli | `tricase_palazzo_gallone` | in gioco | dicembre 2026 |
-| Galatina | Torre dell'Orologio | `galatina_torre_orologio` | da importare | dicembre 2026; prima versione da una sola foto: altezza (16,9 m), larghezza del fronte, lapide e stemma stimati (vedi `Tools/sorgenti/galatina_torre_orologio/LEGGIMI.md`) |
+| Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | dicembre 2026; spostata al posto giusto (angolo Via Vittorio Emanuele - Via Umberto I) con le foto aeree; da una sola foto: altezza (16,9 m), lapide e stemma stimati (vedi `Tools/sorgenti/galatina_torre_orologio/LEGGIMI.md`) |
+| Tutti (tranne Galatina) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 15 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
+| Tutti | Semaforo | `semaforo` | in gioco | dicembre 2026; arredo (`Tools/modelli/semaforo.py`), 432 triangoli; la luce accesa la disegna `Semafori.cs` |
+| Stazioni | Automotrice | `treno` | in gioco | dicembre 2026; modello di pasticcia (Sketchfab, CC-BY 4.0) ridipinto celeste e bianco, script `Modelli/treno.py` |
 
 ## Da fare
 

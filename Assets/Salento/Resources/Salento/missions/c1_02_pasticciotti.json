@@ -12,7 +12,7 @@
   "requires": [
     "c1_01_lu_ritornu"
   ],
-  "summary": "Le consegne del mattino in motorino: il Bar Sport, poi nonna Tetta. In tempo, perché la crema non aspetta.",
+  "summary": "Le consegne del mattino in motorino: il Bar Sport, poi nonna Tetta. In tempo, perché la crema non aspetta. Al bar Gino spiega chi dà lavoro a Galatina.",
   "steps": [
     {
       "type": "setHour",
@@ -45,7 +45,7 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Zio... suntu le sei e quaranta.",
+          "text": "Ziu... suntu le sei e quaranta.",
           "it": "Zio... sono le sei e quaranta."
         },
         {
@@ -97,8 +97,8 @@
         },
         {
           "speaker": "Gino (al telefono)",
-          "text": "Ieri sira! E iu lu sacciu de la cugnata de lu barbiere! Pare ca suntu lu cornutu de lu paese: l'ultimu ca sape le cose!",
-          "it": "Ieri sera! E io lo so dalla cognata del barbiere! Sembra che sia il cornuto del paese: l'ultimo che sa le cose!"
+          "text": "E iu lu sacciu de la cugnata de lu barbiere! Pare ca suntu lu curnutu de lu paese: l'ultimu ca sape le cose!",
+          "it": "E io lo so dalla cognata del barbiere! Sembra che sia il cornuto del paese: l'ultimo che sa le cose!"
         },
         {
           "speaker": "Uccio",
@@ -111,8 +111,8 @@
         },
         {
           "speaker": "Gino (al telefono)",
-          "text": "...Vabbè, quistu ete veru. Porta li pasticciotti, ca lu ragioniere sta minaccia lu barista cu lu cucchiarinu!",
-          "it": "...Vabbè, questo è vero. Porta i pasticciotti, che il ragioniere sta minacciando il barista col cucchiaino!"
+          "text": "Mena, porta li pasticciotti, ca lu ragioniere sta me minaccia cu lu cucchiarinu!",
+          "it": "Dai, porta i pasticciotti, che il ragioniere mi sta minacciando col cucchiaino!"
         }
       ]
     },
@@ -157,31 +157,51 @@
         },
         {
           "speaker": "Uccio",
-          "text": "Ciao Gino. Sempre elegante."
+          "text": "E tie t'ài mangiatu puru lu bancone, Gino.",
+          "it": "E tu ti sei mangiato pure il bancone, Gino."
         },
         {
           "speaker": "Gino",
-          "text": "Quantu stai? Na simana? Tutti dìcenu na simana. Poi se trovanu la zita a Santa Maria e li vidimu sulu a Ferragostu cu lu Suv.",
-          "it": "Quanto resti? Una settimana? Tutti dicono una settimana. Poi si trovano la fidanzata a Santa Maria e li vediamo solo a Ferragosto col Suv."
+          "text": "Megghiu grassu ca siccu comu nu chiou. A Turinu nu te fannu mangiare?",
+          "it": "Meglio grasso che secco come un chiodo. A Torino non ti fanno mangiare?"
         },
         {
           "speaker": "Uccio",
-          "text": "Con la liquidazione del call center, Gino, a Santa Maria mi compro un ombrellone. Usato. Senza asta."
+          "text": "A Turinu la gente saluta e nu te tocca.",
+          "it": "A Torino la gente saluta e non ti tocca."
         },
         {
           "speaker": "Gino",
-          "text": "Ragionie'! Lu vidi quistu? Quistu ete lu fessa ca rumpìu lu vitru de la scola cu lu pallone!",
-          "it": "Ragioniere! Lo vedi questo? Questo è il fesso che ruppe il vetro della scuola col pallone!"
+          "text": "Pe' quistu sinti turnatu.",
+          "it": "Per questo sei tornato.",
+          "nota": "Lo dice di passaggio, senza smettere di stringerlo"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Quantu stai? Na simana? Tutti dìcenu na simana.",
+          "it": "Quanto resti? Una settimana? Tutti dicono una settimana."
         },
         {
           "speaker": "Uccio",
-          "text": "Era già ruttu.",
-          "it": "Era già rotto."
+          "text": "Vidimu. Sta cercu fatìa.",
+          "it": "Vediamo. Sto cercando lavoro."
         },
         {
           "speaker": "Gino",
-          "text": "Era già ruttu, era già ruttu... Comu la capu toa.",
-          "it": "Era già rotto, era già rotto... Come la tua testa."
+          "text": "Fatìa? Quai? E ci te la dae? Scrascia. Le luminarie? Scrascia. Li lidi? Scrascia. Li virtualini mei? Scrascia.",
+          "it": "Lavoro? Qui? E chi te lo dà? Scrascia. Le luminarie? Scrascia. I lidi? Scrascia. I miei virtualini? Scrascia.",
+          "nota": "Si fa le domande e si risponde da solo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E ci ete stu Scrascia?",
+          "it": "E chi è questo Scrascia?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Quiddhru ca te saluta pe' primu. E poi lu salutu li lu devi tie.",
+          "it": "Quello che ti saluta per primo. E poi il saluto glielo devi tu.",
+          "nota": "Di passaggio, è la frase vera"
         },
         {
           "speaker": "Gino",
@@ -234,10 +254,6 @@
           "text": "Uccio. Fatte vidire. ...Tieni lu nasu de sìrata. Mannaggia.",
           "it": "Uccio. Fatti vedere. ...Hai il naso di tuo padre. Mannaggia.",
           "nota": "Lo squadra, secca"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Grazie, nonna."
         },
         {
           "speaker": "Nonna Tetta",
@@ -295,5 +311,5 @@
     }
   ],
   "reward": 150,
-  "outro": "Il ragioniere ha avuto il suo pasticciotto e non ha parlato di politica. La nonna ha parlato d'altro, che è il suo modo di dire le cose."
+  "outro": "Il ragioniere ha avuto il suo pasticciotto. La nonna ha parlato d'altro, che è il suo modo di dire le cose."
 }

@@ -169,7 +169,8 @@ namespace Salento.World
         }
 
         /// <summary>Aggiunge una copia dell'oggetto: le parti solide in 'solid' (con collider), le altre in 'deco'.</summary>
-        public void Add(string name, MeshBatcher solid, MeshBatcher deco, Vector3 pos, float yawDeg, float scale)
+        /// <param name="distanza">se c'è, oltre questa distanza le parti in instancing non si disegnano</param>
+        public void Add(string name, MeshBatcher solid, MeshBatcher deco, Vector3 pos, float yawDeg, float scale, float distanza = 0f)
         {
             if (!m_props.TryGetValue(name, out var parts)) return;
             Quaternion r = Quaternion.Euler(0, yawDeg, 0);
@@ -186,7 +187,8 @@ namespace Salento.World
                         part.mesh.RecalculateBounds();
                         part.mesh.UploadMeshData(true);
                     }
-                    PropInstancer.Add(part.mesh, part.mat, Matrix4x4.TRS(pos, r, Vector3.one * scale));
+                    if (distanza > 0f) PropInstancer.Add(part.mesh, part.mat, Matrix4x4.TRS(pos, r, Vector3.one * scale), distanza);
+                    else PropInstancer.Add(part.mesh, part.mat, Matrix4x4.TRS(pos, r, Vector3.one * scale));
                     continue;
                 }
                 var mb = target.Get(part.mat);
@@ -279,6 +281,10 @@ namespace Salento.World
             GeometryUtility.CalculateFrustumPlanes(cam, m_planes);
             Vector3 cp = cam.transform.position;
             float maxSq = DrawDistance * DrawDistance;
+            // Ombre solo per le copie entro la distanza delle ombre (+30 m per quelle lunghe che entrano da fuori): più in
+            // là Unity non disegna ombre, ma con un disegno unico per forma le metteva tutte nella mappa delle ombre.
+            // Misurato a Lecce il 15/12/2026: 3,4 milioni di triangoli in ombra, 2 dei quali dai 1.700 lampioni.
+            float ombraSq = (QualitySettings.shadowDistance + 30f) * (QualitySettings.shadowDistance + 30f);
             foreach (var tile in m_tiles.Values)
             {
                 if (tile.bounds.SqrDistance(cp) > maxSq || !GeometryUtility.TestPlanesAABB(m_planes, tile.bounds)) continue;
@@ -286,12 +292,15 @@ namespace Salento.World
                 foreach (var b in tile.batches)
                 {
                     if (dSq > b.maxSq) continue;
-                    // le copie della stessa forma si raccolgono da tutte le zone in vista: un disegno per forma, non uno per zona
-                    var k = (b.mesh, b.mat, b.ombre);
-                    if (!m_disegni.TryGetValue(k, out var d)) m_disegni[k] = d = new Disegno { mesh = b.mesh, mat = b.mat, ombre = b.ombre };
-                    if (d.frame != Time.frameCount) { d.frame = Time.frameCount; d.m.Clear(); d.bounds = tile.bounds; m_attivi.Add(d); }
-                    else d.bounds.Encapsulate(tile.bounds);
-                    d.m.AddRange(b.m);
+                    if (!b.ombre || dSq > ombraSq) { Disegna(b.mesh, b.mat, false, tile.bounds).m.AddRange(b.m); continue; }
+                    // zona a cavallo: copia per copia
+                    var vicine = Disegna(b.mesh, b.mat, true, tile.bounds);
+                    var lontane = Disegna(b.mesh, b.mat, false, tile.bounds);
+                    foreach (var m in b.m)
+                    {
+                        float dx = m.m03 - cp.x, dz = m.m23 - cp.z;
+                        (dx * dx + dz * dz < ombraSq ? vicine : lontane).m.Add(m);
+                    }
                 }
             }
             foreach (var d in m_attivi)
@@ -306,6 +315,17 @@ namespace Salento.World
                     Graphics.RenderMeshInstanced(rp, d.mesh, 0, d.m, Mathf.Min(MaxPerCall, d.m.Count - s), s);
             }
             m_attivi.Clear();
+        }
+
+        /// <summary>Il disegno di questo fotogramma per una forma: le copie della stessa forma si raccolgono da tutte le
+        /// zone in vista, un disegno per forma e non uno per zona.</summary>
+        Disegno Disegna(Mesh mesh, Material mat, bool ombre, Bounds zona)
+        {
+            var k = (mesh, mat, ombre);
+            if (!m_disegni.TryGetValue(k, out var d)) m_disegni[k] = d = new Disegno { mesh = mesh, mat = mat, ombre = ombre };
+            if (d.frame != Time.frameCount) { d.frame = Time.frameCount; d.m.Clear(); d.bounds = zona; m_attivi.Add(d); }
+            else d.bounds.Encapsulate(zona);
+            return d;
         }
     }
 

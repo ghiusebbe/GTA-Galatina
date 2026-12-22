@@ -1,6 +1,6 @@
 # Come fare i modelli 3D dei monumenti
 
-> **Stile**: PS2 con misure vere. I monumenti e i palazzi storici devono essere molto simili a quelli veri, usando foto vere e mai facciate inventate dall'IA. Regole complete in [STILE.md](STILE.md).
+> **Stile**: PS2 con misure vere. I monumenti devono somigliare a quelli veri: misure e proporzioni prese da pianta e foto, dettagli modellati, niente foto incollate e niente facciate inventate. Regole complete in [STILE.md](STILE.md); se questo documento e `STILE.md` non vanno d'accordo, vince `STILE.md`.
 
 Il gioco usa già un modello 3D al posto della forma semplice, se lo trova. Basta salvare un **prefab** con
 l'id del luogo (quello di `world.json`) in:
@@ -15,7 +15,9 @@ Quando il prefab c'è, la sagoma presa da OpenStreetMap sotto quel punto viene t
 
 ---
 
-## Modelli già pronti (fatti con script per Blender)
+## I primi modelli (vecchia procedura, non aggiungerne)
+
+Questi sei sono nati con gli script di `Tools/modelli/` e l'FBX direttamente in `Landmarks/`. Restano così finché non si rifanno; i modelli nuovi seguono "Come si fa oggi un modello", più sotto.
 
 ![Modelli](modelli_anteprima.png)
 
@@ -61,57 +63,32 @@ colonne, archi, cornici, aperture vere con la sottrazione booleana) sono in `Too
 
 Se in Unity un modello risulta **girato**, aggiungi `"modelYaw": 180` (o 90, 270) al luogo in `world.json`.
 
-### Le chiese di Galatina: servono le foto
+## Come si fa oggi un modello
 
-Per la Chiesa Madre, la Cappella di San Paolo e Santa Caterina non bastano le descrizioni: servono **foto della
-facciata** (di fronte, dritte, con buona luce) e possibilmente le misure a passi. Con quelle si può fare un modello
-fedele, oppure provare direttamente la fotogrammetria (sotto).
+La procedura è una sola, ed è quella della skill `salento-modelli-3d` (file `luoghi.md`):
 
-## Tre strade per ottenere i modelli
-
-### 1. Fotogrammetria col telefono (consigliata per chiese e facciate barocche)
-
-Si fotografa il monumento da tutti i lati e un programma ricostruisce il modello 3D con le texture vere.
-Per il barocco leccese (rosoni, colonne, statue) è l'unico modo di avere tanto dettaglio senza mesi di lavoro.
-
-**Programmi gratuiti**
-- **RealityScan** (app per Android/iPhone, di Epic Games): si gira attorno e l'app guida gli scatti.
-- **Polycam** o **KIRI Engine** (app): simili, hanno un piano gratuito con dei limiti.
-- **Meshroom** (PC, gratuito e open source) o **RealityCapture** (PC): da usare con le foto del telefono o di una macchina fotografica; danno più qualità.
-
-**Come scattare**
-- Giornata **nuvolosa** o luce uniforme: niente ombre nette né sole diretto sulla facciata.
-- **80–200 foto**, ognuna sovrapposta di circa il 70% alla precedente. Muoviti tu, non ruotare solo il telefono.
-- Fai un giro completo, poi un secondo giro più vicino per i dettagli (portale, rosone).
-- Niente zoom digitale. Evita persone e auto che passano nel mezzo.
-- Per la facciata della Chiesa Madre basta un arco davanti alla piazza; per la Guglia di Soleto serve il giro completo.
-
-**Chiedi il permesso** se fotografi all'interno o in luoghi privati. Le facciate da suolo pubblico si possono fotografare.
-
-### 2. Modellarli in Blender (gratuito)
-
-Più lento, ma utile per edifici semplici (masseria, stazione, case, pajare) o quando la fotogrammetria non riesce.
-
-**Base già pronta**: `Tools/blender_landmark.py` crea un `.blend` con la sagoma OSM del luogo estrusa, in scala,
-con origine e orientamento giusti (facciata verso -Y = vista frontale di Blender) e gli edifici vicini in
-wireframe nella collezione *Riferimento*. Si modella dentro la collezione *Modello* e si esporta:
+1. **Pianta vera**: la sagoma dell'edificio da OpenStreetMap (`Tools/preview_town.py <paese>` dà la pianta in scala).
+2. **Foto vere come riferimento**: almeno tre viste (Wikimedia Commons, o foto tue) per altezze, aperture e colori.
+   Le foto **non si incollano** sul modello: rilievi, statue, stemmi e portali si modellano in geometria semplice.
+3. **Base pronta**: `Tools/blender_landmark.py` crea il `.blend` in scala, con origine sul punto del luogo, facciata
+   verso -Y e i vicini nella collezione *Riferimento*. Lo script del modello costruisce la collezione *Modello*.
+4. **Anteprime**: `Tools/anteprima_modello.py` fa le viste e il foglio di confronto con i modelli già fatti.
+5. **Esporta** e importa in Unity (sotto).
 
 ```
-blender -b --python Tools/blender_landmark.py -- crea galatina_chiesa_madre
-blender -b Modelli/galatina_chiesa_madre.blend --python Tools/blender_landmark.py -- esporta
+blender -b --python Tools/blender_landmark.py -- crea <id>
+blender -b Modelli/<id>.blend --python Modelli/citta_salento.py
+blender -b Modelli/<id>.blend --python Tools/anteprima_modello.py -- <cartella>
+blender -b --python Tools/anteprima_modello.py -- --confronto <immagine.png> <id> <id di un modello già fatto>
+blender -b Modelli/<id>.blend --python Tools/blender_landmark.py -- esporta
 ```
 
-L'FBX finisce in `Assets/Salento/Modelli/` già con assi e scala per Unity: in questo caso l'origine è il **punto del
-luogo** (non il centro della base), così il modello cade esattamente dove stava la sagoma OSM.
-- Parti da foto e dalla **sagoma di OpenStreetMap** (`Tools/preview_town.py` ti dà la pianta in scala).
-- Tieni il modello **low-poly** (poche migliaia di triangoli per edificio) e lascia il dettaglio alle texture.
-- Texture gratuite e libere (CC0) di pietra, intonaco, legno: **Poly Haven** (polyhaven.com) e **ambientCG** (ambientcg.com).
+Cosa è stimato e da dove vengono le fonti si scrive in `Tools/sorgenti/<id>/LEGGIMI.md`; lo stato del modello in
+[MODELLI_ELENCO.md](MODELLI_ELENCO.md).
 
-### 3. Modelli già fatti
-
-Su **Sketchfab** ci sono scansioni di monumenti salentini e pugliesi. Usa **solo** quelli con licenza che permette
-il riuso (CC0, CC-BY: nel secondo caso va citato l'autore nei crediti) e **leggi sempre la licenza**.
-Niente modelli estratti da altri giochi.
+**Altre strade**: fotogrammetria col telefono e modelli scaricati danno risultati pesanti e in uno stile diverso da
+quello deciso, quindi si usano solo se lo chiedi tu. Un oggetto esterno deve essere CC0 o con licenza compatibile,
+annotato come dice la skill.
 
 ---
 
@@ -122,7 +99,7 @@ Niente modelli estratti da altri giochi.
 | **Unità** | 1 unità = 1 metro. Una porta è alta circa 2,2 m. |
 | **Punto di origine (pivot)** | Al centro della **base** dell'edificio, a quota 0. |
 | **Orientamento** | La **facciata** deve guardare verso **-Z** (all'indietro rispetto alla freccia blu di Unity). Il gioco poi ruota il modello secondo il campo `heading` del luogo. |
-| **Peso** | Riduci i triangoli con *Decimate* in Blender: 20–50.000 per una chiesa importante, meno per il resto. Texture da 2048 px al massimo. |
+| **Peso** | Un monumento sta sotto i 15.000 triangoli (`STILE.md`), un edificio comune in poche migliaia. Texture piccole, 128–256 px, filtrate. |
 | **Collisioni** | Aggiungi un **Mesh Collider** (o dei Box Collider semplici) al prefab, sennò si passa attraverso i muri. |
 | **Formato** | Esporta in **FBX** o **glTF** (per il glTF serve il pacchetto *glTFast* in Unity). |
 
@@ -187,11 +164,11 @@ Se il modello risulta spostato o ruotato, correggi `lat`, `lon`, `offset` e `hea
 
 ---
 
-## Personaggi e veicoli
+## Personaggi
 
-Sono un lavoro diverso e più grande: oggi vengono dai file di San Andreas e usano il suo sistema di animazioni.
-Per sostituirli servirà adattare il motore (personaggi "rigged" con animazioni, per esempio da **Mixamo**,
-e auto con ruote separate). Conviene farlo dopo aver sistemato mappa e monumenti.
+Sono fatti dal progetto, non vengono più da San Andreas: corpi con scheletro e animazioni, elencati in
+`Assets/Salento/Resources/Salento/personaggi.json`. Come si fanno è nella skill `salento-modelli-3d` (`personaggi.md`).
+I veicoli sono più sotto, in "Veicoli".
 
 ## Da quali monumenti partire
 
@@ -248,6 +225,35 @@ python3 Tools/osm_download.py --town lecce --km 1.6 Tools/osm_cache/lecce.osm
 python3 Tools/negozi_auto.py lecce Tools/osm_cache/lecce.osm
 python3 Tools/genera_negozi.py
 ```
+
+### Grafiche fatte a mano con l'IA (Nano Banana)
+
+L'utente fa insegne, cartelloni, loghi e scritte con Nano Banana, partendo dai prompt che gli prepara Claude
+(formato in prima riga, oggetto visto di fronte, sfondo verde pieno `#00FF00` dove non è rettangolare).
+Le immagini preparate stanno in `Tools/grafiche_ia/` e **vincono su quelle disegnate dagli script**:
+
+| Cartella | Cosa | Chi la usa |
+|---|---|---|
+| `grafiche_ia/insegne/<id>.png` | insegna del locale, tela trasparente 1024×320 (= 3,2 × 1 m) | `genera_negozi.py` (paesi con `insegne_png`) |
+| `grafiche_ia/pubblicita/<id>.jpg` | cartellone 1536×768 | `genera_pubblicita.py` |
+| `grafiche_ia/marche/<marca>.png` | stemma della marca (`prepara_grafica.py --logo 256`), copiato in `Resources/Salento/Marche/`; le scritte dei modelli vanno in `Marche/scritte/<modello>.png` | `Core/Stemmi.cs`, posizioni da `Tools/posa_stemmi.py` |
+| `grafiche_ia/da_usare/` | grafiche pronte per cui il gioco non ha ancora un posto (scritte sui furgoni, graffiti, manifesti) | nessuno, per ora |
+
+Tutti i prompt (A loghi delle auto, H interfaccia, I insegne) sono in `Docs/Salento/PROMPT_GRAFICHE.md`, con il
+codice di ogni grafica e la *misura* con cui prepararla; li scrive `Tools/grafiche_ia/prompt_grafiche.py`.
+
+**Stemmi sui veicoli**: `blender -b --python Tools/posa_stemmi.py` spara un raggio sul muso e sul portellone di ogni
+`Veicoli/<n>.fbx` (servono i file veri: `git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/*"`) e
+scrive `Resources/Salento/stemmi_veicoli.json`. Va rilanciato quando si rifà un veicolo. Lo stemma occupa quanto un quadrato
+di 14 cm sulle auto (17 su furgoni e Ape, 22 sui trattori, 26 su bus e camion) e sta attaccato al pezzo che colpisce, così cade con il paraurti.
+
+**Insegne a bandiera**: se in `grafiche_ia/insegne/` c'è `<id>_bandiera.png` (solo il pannello, preparato con
+`--bandiera <metri>`, 400 px = 1 m), il gioco lo appende perpendicolare al muro a sinistra della vetrina, leggibile dai due
+lati, con staffa e catenelle in 3D (`LandmarkBuilder.Bandiera`), al posto dell'insegna sulla facciata.
+
+Per prepararle: `python3 Tools/prepara_grafica.py <immagine> <uscita> --insegna <larghezza in metri>`
+(toglie il verde e mette l'insegna alla misura vera, es. `0.85` per un pannello di 85 cm), `--logo 256` oppure
+`--cartellone` (ritaglia a 2:1). Poi copia il file in `Resources/Salento/Insegne` o `Pubblicita`, oppure rilancia lo script.
 
 Conviene tenere questi locali **fuori dalle vicende criminali** della storia: le missioni usano solo posti inventati
 (Pasticceria De Paolis, Bar Sport...).

@@ -40,11 +40,12 @@
       "lines": [
         {
           "speaker": "Maresciallo Greco",
-          "text": "Uccio, dopo il colpo a Lecce l'avvocato Carrozzo sta traslocando tutti i timbri falsi a Copertino, davanti al Castello."
+          "text": "Gino, dopo il colpo a Lecce l'avvocato Carrozzo sta traslocando tutti i timbri falsi a Copertino, davanti al Castello."
         },
         {
-          "speaker": "Uccio",
-          "text": "Quanti timbri ha questo Carrozzo?"
+          "speaker": "Gino",
+          "text": "Ma quanti timbri tene stu Carrozzo?",
+          "it": "Ma quanti timbri ha questo Carrozzo?"
         },
         {
           "speaker": "Maresciallo Greco",
@@ -58,7 +59,7 @@
     },
     {
       "type": "giveWeapon",
-      "weapon": 350
+      "weapon": 336
     },
     {
       "type": "spawnVehicle",
@@ -79,13 +80,11 @@
       "models": [
         124,
         125,
-        126,
-        127,
-        124
+        126
       ],
-      "count": 5,
+      "count": 3,
       "behaviour": "hostile",
-      "weapon": 346,
+      "weapon": 336,
       "offset": {
         "x": 82,
         "y": 12
@@ -104,7 +103,7 @@
     {
       "type": "killAll",
       "tag": "covo_copertino",
-      "text": "Neutralizza la banda prima che bruci i documenti"
+      "text": "Stendi la banda prima che bruci i documenti"
     },
     {
       "type": "spawnPeds",
@@ -130,20 +129,21 @@
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Grazie, Uccio. Tuo padre sarebbe stato fiero di te."
+          "text": "Grazie, Gino. E questa non me la segnare sul conto."
         },
         {
-          "speaker": "Uccio",
-          "text": "Sìrama dicìa ca era bravu sulu a mangiare.",
-          "it": "Mio padre diceva che ero bravo solo a mangiare."
+          "speaker": "Gino",
+          "text": "Marescià, vui me duviti vintidoi cafè de lu duemilaedicianove.",
+          "it": "Maresciallo, voi mi dovete ventidue caffè dal duemiladiciannove."
         },
         {
           "speaker": "Maresciallo Greco",
-          "text": "Lo diceva, sì. Ma rideva quando lo diceva."
+          "text": "Ventitré. Stamattina non ho pagato."
         }
       ]
     }
   ],
   "reward": 1100,
-  "outro": "I timbri falsi di Carrozzo sono sotto sequestro. Il cerchio attorno a Scrascia si stringe sempre di più!"
+  "outro": "I timbri falsi di Carrozzo sono sotto sequestro. Il cerchio attorno a Scrascia si stringe sempre di più!",
+  "playAs": 7
 }
