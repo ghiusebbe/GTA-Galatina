@@ -181,8 +181,9 @@ def main():
     pro = Proiezione(mondo)
     centri = {t["id"]: (t["lat"], t["lon"]) for t in mondo["towns"]}
     os.makedirs(OUT, exist_ok=True)
+    coi_cartelli = set(paesi) | {f["id"] for t in mondo["towns"] for f in t.get("frazioni", [])}
     for f in os.listdir(OUT):
-        if f.endswith(".png") and not f.startswith("paese_") and not (f.startswith("fine_") and f[5:-4] in paesi):   # quelli sono di genera_segnali.py
+        if f.endswith(".png") and not f.startswith("paese_") and not (f.startswith("fine_") and f[5:-4] in coi_cartelli):   # quelli sono di genera_segnali.py
             os.remove(os.path.join(OUT, f))
     messi, fatti = [], {}
 

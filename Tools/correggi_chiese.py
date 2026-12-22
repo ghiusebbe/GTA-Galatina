@@ -31,6 +31,9 @@ def main():
             trovati = [b for b in d["buildings"] if dentro(v["in"], b["points"]) and b["name"] in (v["nome"], v.get("nuovo_nome", v["nome"]))]
             # sagome sovrapposte: prima la chiesa, poi la più grande
             trovati.sort(key=lambda b: (b["kind"] not in ("church", "chapel", "basilica", "cathedral"), -len(b["points"])))
+            if v.get("nuova") and not any(b["kind"] == v["tipo"] for b in trovati):
+                trovati = [{"levels": 0, "height": 0, "kind": v["tipo"], "name": v["nome"], "points": v["punti"]}]
+                d["buildings"] += trovati
             if not trovati:
                 raise SystemExit(f"{paese}: nessun edificio '{v['nome']}' in {v['in']}")
             b = trovati[0]

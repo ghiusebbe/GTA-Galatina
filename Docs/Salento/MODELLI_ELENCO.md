@@ -38,19 +38,19 @@ Stato dei modelli fatti:
 | Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
 | Otranto | Faro di Punta Palascia | `punta_palascia` | in gioco | nuovo, dic 2026, misurato su sette foto: torre di 32,6 m, casa dei fanalisti, deposito con la scala esterna, casotto, cortile e punta rocciosa; 23.035 triangoli (13.393 da lontano); lato verso il mare stimato; di notte la luce gira (un lampo ogni 5 s); non ancora visto in gioco |
 | Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | di notte la luce gira (tre lampi ogni 15 s) |
-| Castro | Castello Aragonese | `castro_castello` | da importare | dicembre 2026 |
-| Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | da importare | dicembre 2026 |
-| Castro | Torre Capanne e mura | `castro_torrione` | da importare | dicembre 2026; vasi con gazanie CC0 |
-| Castro | Porto vecchio e depositi dei pescatori | `castro_porto_vecchio` | da importare | dicembre 2026 |
-| Castro | Grotta Zinzulusa | `castro_zinzulusa` | da importare | dicembre 2026 |
 | Galatone | Santuario del Crocifisso della Pietà | `galatone_crocifisso` | in gioco | nuovo, dic 2026, misurato su quattro foto e sulle ortofoto: facciata di 19 m a tre ordini in carparo, con i quattro Evangelisti, il Cristo sul portale, i santi e gli angeli in cima; cupola ottagonale a coppi, campanile del 1702; 135.286 triangoli (25.000 da lontano); stimati retro, fianco sinistro e volti delle statue (vedi `Tools/sorgenti/galatone_crocifisso/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
+| Castro | Castello Aragonese | `castro_castello` | in gioco | dicembre 2026; non ancora visto in gioco |
+| Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | in gioco | dicembre 2026; non ancora visto in gioco |
+| Castro | Torre Capanne e mura | `castro_torrione` | in gioco | dicembre 2026; non ancora visto in gioco; vasi con gazanie CC0 |
+| Castro | Porto vecchio e depositi dei pescatori | `castro_porto_vecchio` | in gioco | dicembre 2026; non ancora visto in gioco |
+| Castro | Grotta Zinzulusa | `castro_zinzulusa` | in gioco | dicembre 2026; non ancora visto in gioco |
 | Gallipoli | Castello Angioino e Rivellino | `gallipoli_castello` | in gioco | dicembre 2026; torrione poligonale rifatto il 22/12/2026 su foto aeree e Carta Tecnica (terrazza di pietra al posto del prato); Rivellino svuotato lo stesso giorno: ci si entra, dentro c'è il vecchio cinema all'aperto; 72.647 triangoli, 19.713 da lontano; versione nuova non ancora vista in gioco |
-| Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | da importare | dicembre 2026; rilievi modellati, lato nord liscio |
-| Nardò | Piazza Salandra, Guglia dell'Immacolata | `nardo_piazza` | da importare | dicembre 2026; 12.052 triangoli |
-| Nardò | Fontana del Toro | `nardo_fontana_toro` | da importare | dicembre 2026; colori stimati da foto in bianco e nero |
+| Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | in gioco | dicembre 2026; non ancora visto in gioco; rilievi modellati, lato nord liscio |
+| Nardò | Piazza Salandra: Guglia dell'Immacolata, Palazzo di Città, Sedile, San Trifone e case attorno | `nardo_piazza` | in gioco | dicembre 2026; 76.215 triangoli, 10.545 da lontano; il 22/12/2026 staccate le case della mappa che riempivano il loggiato e coprivano una vetrata del Sedile (`Tools/stacca_case.py`); non ancora vista in gioco; altezze stimate dalle foto (vedi `Tools/sorgenti/nardo_piazza/LEGGIMI.md`) |
+| Nardò | Fontana del Toro | `nardo_fontana_toro` | in gioco | dicembre 2026; non ancora visto in gioco; colori stimati da foto in bianco e nero |
 | Nardò | Chiesa di San Domenico | `nardo_san_domenico` | in gioco | dicembre 2026; 106.363 triangoli; prefab scritto senza Unity, non ancora visto in gioco; stimati campanile, lato destro e coro (vedi `Tools/sorgenti/nardo_san_domenico/LEGGIMI.md`) |
-| Santa Maria di Leuca | Basilica De Finibus Terrae e colonna | `leuca_basilica` | da importare | dicembre 2026; corpo dietro e portici del convento semplificati |
+| Santa Maria di Leuca | Basilica De Finibus Terrae e colonna | `leuca_basilica` | in gioco | dicembre 2026; non ancora visto in gioco; corpo dietro e portici del convento semplificati |
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026 |
@@ -74,7 +74,7 @@ L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.m
 
 | Voce | Veicolo | Stato | Note |
 |---|---|---|---|
-| 461, 521, 463, 586, 468, 522, 581, 448, 471 | Moto, Vespetta Pizza e quad | da provare in Unity | rifatti a dicembre 2026 con modelli Sketchfab CC-BY 4.0 (`Modelli/moto.py`): prima erano tutti copie della stessa moto semplice. Via scritte, stemmi e cavalletti; targhe, luci, bauletto della pizza, borse e parabrezza della California sono nostri |
+| 461, 521, 463, 586, 468, 522, 581, 448, 471 | Moto, Vespetta Pizza e quad | da provare in Unity | rifatti a dicembre 2026 con modelli Sketchfab CC-BY 4.0 (`Modelli/moto.py`): prima erano tutti copie della stessa moto semplice. Via scritte, stemmi e cavalletti; targhe, luci, bauletto della pizza, borse e parabrezza della California e pedane della 461 sono nostri. Ruota davanti e manubrio della 461 raddrizzati (la ruota era 5 cm di lato e piegata di 5 gradi) |
 | 462 | Vespetta 125 | da provare in Unity | dicembre 2026: era girata al contrario (manubrio dietro), ora va nel verso giusto; sterzo raddrizzato e marchi veri tolti dalla vernice |
 | 481 | Ciaone 50 | da provare in Unity | nuovo, dicembre 2026, nostro (`Modelli/officina/ciaone_50.py`): motorino a pedali misurato su quattro foto dello stesso esemplare (sagome in comune al 92-94%). Targa da ciclomotore. Stimati l'interno fra i carter, il lato interno della forcella e il cavalletto alzato |
 | 523 | Gilerra Saturnu 500 | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/gilerra_saturnu.py`): moto del 1952 col monocilindrico a vista, misurata su sei foto dello stesso esemplare (sagome in comune al 94-96%); 35.000 triangoli, più delle altre moto. Targa quadrata vecchia. Stimati il lato interno dei carter, quello che sta sotto il serbatoio e il cavalletto alzato |
@@ -93,7 +93,7 @@ edifici generici.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
-| Nardò | Sedile e Chiesa di San Trifone (Piazza Salandra) | completano la piazza attorno alla guglia |
+| Lecce | Castello Carlo V | oggi è un palazzo generico sulla pianta vera (4 bastioni, corpo centrale, torre) |
 | Gallipoli | Ponte seicentesco e mercato del pesce | accanto al castello e alla Fontana Greca |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |

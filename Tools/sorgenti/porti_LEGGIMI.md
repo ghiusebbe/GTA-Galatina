@@ -19,4 +19,6 @@ Dati in `porti.json` e `terrapieni.json`, letti da `Tools/porti.py`, `Tools/terr
   lungomare (2,4 m) stimati. Torre Matta è alta come nel DBT (17,8 m), ma senza cannoniere.
 - Otranto, bastione sul porto: nel DBT le case partono dalla banchina; qui l'altezza è contata dalla strada in cima al muro.
 - Mura: altezza dalle quote del DBT; scarpa, cordone e parapetto (1 m) uguali lungo tutto il giro.
+- San Foca, Santa Caterina, Torre Colimena: moli, pontili e posti barca da OpenStreetMap e dall'ortofoto 2023. A Torre Colimena parte
+  del moletto è stimata. Le barche da prendere stanno in un posto libero della banchina scelto a occhio.
 - Approdo della Zinzulusa: moletto e gozzi inventati.

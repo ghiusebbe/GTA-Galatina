@@ -14,12 +14,16 @@ Dati © OpenStreetMap contributors (ODbL).
 import json, math, os, re, sys, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 WORLD = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "world.json")
 CACHE = os.path.join(QUI, "osm_cache", "costa_salento.json")
 OVEST, NORD = 17.70, 40.45
+# Paesi di più cerchi lungo la riva, con altri luoghi vicini che non si devono spostare: in scala vera solo dentro, e fuori la costa resta
+# dov'era. In mezzo si salta il pezzo che non ci sta (qualche km vero in cento metri di gioco) con una linea dritta.
+LUNGHI = ("santamaria",)
 TOLLERANZA = 80.0   # m veri (in gioco la mappa è in scala 0.35: ~28 m)
 
 
@@ -94,6 +98,8 @@ def semplifica(pts, P, tol):
                     rotti |= {u, v}
         if not rotti:
             break
+        if all(ids[u + 1] - ids[u] == 1 for u in rotti):
+            raise SystemExit(f"la costa si incrocia da sola attorno a {[tuple(round(c) for c in P[ids[u]]) for u in sorted(rotti)]}")
         for u in rotti:
             if ids[u + 1] - ids[u] > 1:
                 tieni[(ids[u] + ids[u + 1]) // 2] = True
@@ -114,18 +120,21 @@ def piega(world):
     pro = Proiezione(world)
     reale = pro.metri
 
-    paesi = []
+    paesi, lunghi = [], []
     for t in world["towns"]:
         p = os.path.join(os.path.dirname(WORLD), "towns", t["id"] + ".json")
         if os.path.exists(p):
             d = json.load(open(p, encoding="utf-8"))
             if d.get("maskSize", 0) > 0 and d.get("maskRuns"):
-                paesi.append((reale(t["lat"], t["lon"]), d.get("radius") or t["radius"]))
+                if t["id"] in LUNGHI:
+                    lunghi.append((reale(t["lat"], t["lon"]), d))
+                else:
+                    paesi.append((reale(t["lat"], t["lon"]), d.get("radius") or t["radius"]))
 
     def f(lat, lon):
-        """(x, z di gioco, vicino a un paese di mare?)"""
+        """(x, z di gioco, vicino a un paese di mare?, "" oppure "dentro" un paese lungo o "salta": lì accanto, dove non c'è posto)"""
         px, py = reale(lat, lon)
-        (x, y), vicino = pro.accorcia(px, py), False
+        (x, y), vicino, posto = pro.accorcia(px, py), False, []
         for (cx, cy), R in paesi:
             dx, dy = px - cx, py - cy
             d = math.hypot(dx, dy)
@@ -139,12 +148,30 @@ def piega(world):
             x += (ox + dx * k - gx) * cala
             y += (oy + dy * k - gy) * cala
             vicino |= d < 3.5 * R
-        return x, y, vicino
+        for (cx, cy), zona_ in lunghi:
+            dx, dy = px - cx, py - cy
+            d = math.hypot(dx, dy)
+            if d < 1e-6:
+                continue
+            e = zona.fuori(zona_, dx, dy)                         # metri fuori dal paese, e il punto del bordo più vicino
+            qx, qy = dx, dy
+            if e > 0:
+                a, b, r = min(zona.cerchi(zona_), key=lambda c: math.hypot(dx - c[0], dy - c[1]) - c[2])
+                m = math.hypot(dx - a, dy - b)
+                qx, qy = a + (dx - a) * r / m, b + (dy - b) * r / m
+            gx, gy = pro.accorcia(cx + qx, cy + qy)
+            ox, oy = pro.accorcia(cx, cy)
+            sx, sy = ox + qx - gx, oy + qy - gy                  # quanto manca lì alla scala vera
+            manca, R = math.hypot(sx, sy), math.hypot(qx, qy)
+            if e < 1.1 * manca * R / max(1, R - manca):          # dentro, o dove in scala ridotta ci cadrebbe ancora
+                x, y, vicino = x + sx, y + sy, True
+                posto.append("dentro" if e <= 0 else "salta")
+        return x, y, vicino, posto[0] if posto else ""
 
     def inversa(x, y):
         return pro.vero(x, y)
 
-    return f, inversa, len(paesi)
+    return f, inversa, len(paesi) + len(lunghi)
 
 
 def main():
@@ -168,9 +195,13 @@ def main():
              [taglia(terra[i1], terra[i1 + 1], lat=NORD)]
     world = json.load(open(WORLD, encoding="utf-8"))
     f, inversa, n_paesi = piega(world)
+    posto = [f(*p)[3] for p in tratto]                           # prima e dopo un paese lungo si salta il pezzo che non ci sta
+    if "dentro" in posto:
+        a, b = posto.index("dentro"), len(posto) - posto[::-1].index("dentro")
+        tratto = tratto[:posto.index("salta")] + tratto[a:b] + tratto[len(posto) - posto[::-1].index("salta"):]
     W = [f(la, lo) for la, lo in tratto]
     # lontano dai paesi basta TOLLERANZA; vicino serve il dettaglio della maschera (celle da 4 m)
-    tratto = semplifica(tratto, [(x, y) for x, y, _ in W],
+    tratto = semplifica(tratto, [(x, y) for x, y, *_ in W],
                         lambda i: 4.0 if W[i][2] else TOLLERANZA * world["mapScale"])
     tratto = [inversa(*f(la, lo)[:2]) for la, lo in tratto]
     print(f"piegata attorno a {n_paesi} paesi di mare")

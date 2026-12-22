@@ -29,6 +29,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -137,6 +138,7 @@ class Mondo:
         self.q = Rilievo()
         self.dati = {r["id"]: r for r in self.w["roads"]}
         self.centri = {t["id"]: (*self.g(t["lat"], t["lon"]), t["radius"]) for t in self.w["towns"]}
+        self.cerchi = [(self.centri[t["id"]][0] + a, self.centri[t["id"]][1] + b, r) for t in self.w["towns"] for a, b, r in zona.cerchi(t)]
         self.costa = [self.g(c["lat"], c["lon"]) for c in self.w["coastline"]]
         cos0 = math.cos(math.radians(self.w["origin"]["lat"]))
         citta = {t["id"]: t for t in self.w["towns"]}
@@ -189,7 +191,7 @@ class Mondo:
 
     def libero(self, x, z):
         """Lontano da paesi e luoghi, sulla terra."""
-        return (all(math.hypot(x - cx, z - cz) > R + 10 for cx, cz, R in self.centri.values())
+        return (all(math.hypot(x - cx, z - cz) > R + 10 for cx, cz, R in self.cerchi)
                 and all(math.hypot(x - cx, z - cz) > R + 14 for cx, cz, R in self.luoghi))
 
 
@@ -311,7 +313,7 @@ def mappa(m, uscita):
     im = Image.new("RGB", (N, N), (176, 208, 222))
     dr = ImageDraw.Draw(im)
     dr.polygon([px(*c) for c in m.costa], fill=(236, 226, 200))
-    for cx, cz, R in m.centri.values():
+    for cx, cz, R in m.cerchi:
         dr.ellipse((*px(cx - R, cz + R), *px(cx + R, cz - R)), fill=(214, 204, 188))
     for r in m.strade["roads"]:
         doppia = m.dati[r["id"]]["kind"] == "superstrada" and not r.get("tipo")      # hanno già il loro guard rail

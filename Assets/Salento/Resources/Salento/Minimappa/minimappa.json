@@ -1,5 +1,5 @@
 {
- "minX": -15788.01,
+ "minX": -15799.77,
  "minZ": -16823.1,
  "size": 29366.66,
  "tiles": 3,
@@ -142,6 +142,42 @@
    "minX": 4278.07,
    "minZ": 9250.77,
    "size": 880
+  },
+  {
+   "id": "torrecolimena",
+   "minX": -14582.06,
+   "minZ": 4825.36,
+   "size": 960
+  },
+  {
+   "id": "salice",
+   "minX": -7620.28,
+   "minZ": 8746.65,
+   "size": 1200
+  },
+  {
+   "id": "aradeo",
+   "minX": -2249.89,
+   "minZ": -3023.34,
+   "size": 1120
+  },
+  {
+   "id": "tuglie",
+   "minX": -3273.37,
+   "minZ": -5594.48,
+   "size": 1040
+  },
+  {
+   "id": "santamaria",
+   "minX": -8167.92,
+   "minZ": -3295.16,
+   "size": 2936
+  },
+  {
+   "id": "sanfoca",
+   "minX": 7603.01,
+   "minZ": 5176.9,
+   "size": 1170
   }
  ],
  "note": "Riquadro r<riga>c<col>: riga 0 = nord. Generato da Tools/genera_minimappa.py"

@@ -20,6 +20,10 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 - Posizione di un luogo con `town`: centro del paese + metri reali da (lat, lon) + `offset` (`x` = est, `y` = nord).
   Formula identica a `GeoProjection.RealMetersBetween`: x = Δlon · 111320 · cos(lat origine), y = Δlat · 110574.
 - `heading` ruota il luogo: la facciata guarda a **0 = sud, 90 = ovest, 180 = nord, 270 = est**.
+- **Case della mappa dentro un modello** (un loggiato murato, una vetrata coperta): il gioco toglie una casa solo se il suo centro
+  cade nella `clearArea`, quindi un isolato grande resta intero. Allarga la `clearArea` fino al retro dei volumi del modello (30 cm
+  meno della loro profondità) e lancia `python3 Tools/stacca_case.py <id luogo>`: divide le case lungo quella linea. Accorciare
+  solo le sagome non basta: nel vuoto il gioco rimette case generate.
 - `clearRadius`: raggio (m) in cui il gioco non mette case generate. Va > 0 se il luogo non ha una sagoma OSM sotto
   e lì ci sarebbero edifici procedurali.
 - Se un luogo ha un modello (`Landmarks/<id>.prefab`), il gioco toglie la sagoma OSM **che contiene il punto del luogo**:
@@ -43,6 +47,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   centro). Usali quando il cerchio taglia un'isola o un molo e attorno c'è solo mare (Gallipoli vecchia, molo di Castro). Nei
   programmi la distanza dal bordo si chiede a `Tools/zona.py` (`fuori`, `norma`, `mezzo`), in C# a `Zona` e a
   `OsmTownData.Fuori`: mai un confronto diretto con `radius`. Un lobo conta come centro storico.
+- **Paesi vicini in una zona sola** (Santa Maria al Bagno e Santa Caterina): `"frazioni"` in `world.json`, ognuna con id, nome, punto e
+  raggio; nome a schermo, cartelli d'ingresso e nomi sulla mappa vengono dalla frazione. `"moderno": true` = niente centro storico
+  (marine del Novecento). `"esce"` in una strada dice da quali vie uscire da un paese (`"pezzo di nome|altro pezzo"`), se da sola sbaglia.
 - **Riva e porti**: `python3 Tools/porti.py [paese]` scrive in `towns/<paese>.json` maschera terra/mare, tipo di ogni tratto di
   costa, suoli, pontili, barche, fanali. Quello che OSM non dice sta in `Tools/sorgenti/porti.json` (vedi `_note`). `--mappa
   <cartella>` disegna il risultato. Il file del paese non si tocca a mano.
@@ -135,7 +142,8 @@ piazza giusta (nomi in azzurro). Se non torna, prima di spostare qualcosa cerca 
 Servono pillow, Blender e gli FBX veri (in cloud: `git lfs pull`). Le foto restano nello scratchpad, mai nel progetto.
 
 Chiese senza modello: lato verde = dove il gioco mette la facciata. Se è sbagliato (o l'edificio non è una chiesa), aggiungi
-una voce a `Tools/sorgenti/chiese.json` e lancia `Tools/correggi_chiese.py`; non toccare `towns/*.json` a mano.
+una voce a `Tools/sorgenti/chiese.json` e lancia `Tools/correggi_chiese.py`; non toccare `towns/*.json` a mano. Con `"nuova": true` e i
+`punti` aggiunge una chiesa che OSM non ha.
 
 ## Importare un paese da OpenStreetMap
 
@@ -145,9 +153,11 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/osm_to_salento.py -- <file.osm> <id paese>
 "$B" -b --python Tools/altezze_dbt.py -- <id paese>                # SEMPRE dopo osm_to_salento
 "$B" -b --python Tools/correggi_chiese.py                          # poi: correzioni a mano delle chiese (tutti i paesi)
-"$B" -b --python Tools/altezze_ctr.py -- <id paese>                # poi: altezza vera casa per casa (prima di terrapieni.py)
 "$B" -b --python Tools/dettagli_citta.py -- <id paese>             # poi: larghezze vie, verde, alberi, muri...
 "$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
+"$B" -b --python Tools/riempi_isolati.py -- <id paese>             # poi: le case vere che mancano ancora
+"$B" -b --python Tools/altezze_ctr.py -- <id paese>                # poi: altezza vera casa per casa (dopo, a Gallipoli e Otranto: terrapieni.py)
+python3 Tools/stacca_case.py nardo_piazza                          # solo Nardò, poi: case divise dietro Piazza Salandra
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
@@ -174,6 +184,12 @@ Aggiunge `oggetti` (alberi, lampioni, panchine, fontane, strisce...) e `muri` ve
 Gli isolati DBT che contengono un luogo con modello 3D vengono saltati, a meno che il luogo abbia `clearArea` (la pianta la toglie
 il gioco). Quelli che contengono una chiesa o un palazzo di OSM vengono ritagliati attorno (`sottrai`).
 Cache in `Tools/dbt_cache/`. Ricordarsi di citare "Regione Puglia – SIT Puglia" nei crediti.
+
+`riempi_isolati.py` rimette gli isolati veri che `altezze_dbt.py` scarta interi: a cavallo del bordo del paese (li taglia), con un
+altro edificio in mezzo, o dove ci sono case `procedurale` (le toglie). Dall'isolato toglie cortili, vie, binari, stazioni, luoghi e
+torri delle mura. Su un paese già fatto si rilancia da solo, poi: `altezze_ctr.py <paese>`, `terrapieni.py` se è Otranto, `stacca_case.py nardo_piazza` se è Nardò,
+`genera_negozi.py --senza-insegne --fermi` (sposta solo le vetrine rimaste senza muro o murate) e `genera_minimappa.py --paesi <paese>`.
+Dove la carta e il DBT non bastano si guarda la foto aerea: per il DBT anche un bastione è un "edificio".
 
 `altezze_ctr.py` corregge le altezze con la Carta Tecnica 1:5.000. La quota del DBT è **una per isolato** (di solito la gronda più
 alta) e parte dal punto più basso: con un condominio in mezzo diventavano alte cinque piani tutte le case attorno. La carta ha

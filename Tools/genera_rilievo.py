@@ -60,6 +60,8 @@ LARGO_RIVA = 20.0         # i primi metri dalla riva: in piano a quota 0 (spiagg
 PENDENZA_COSTA = 0.5      # poi la terra può salire al massimo così (scarpata delle coste alte)
 PENDENZA_MAX = 0.30       # pendenza massima del terreno lontano dalla costa
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
+FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
+STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le loro colline si fermano a 150 m dal bordo
 LUOGHI_IN_PIANO = {"castello", "palazzo", "piazza", "masseria", "cava", "pineta", "guglia", "frantoio", "fornace",
                    "porta", "quercia", "faro", "pasticceria", "bar", "casa"}
 
@@ -210,14 +212,21 @@ def main():
     h = quota(dem_mappa, *pro.vero(X, Z))
     somma, pesi = np.zeros_like(h), np.zeros_like(h)
     resto = np.ones_like(h)
+    lontano = np.ones_like(h)            # 0 attorno ai FERMI: lì non arrivano le colline del paese accanto
+    for poi in mondo["pois"]:
+        if poi["id"] in FERMI:
+            x, z = gioco(poi["lat"], poi["lon"])
+            lontano = np.minimum(lontano, smoothstep(150.0, 300.0, np.hypot(X - x, Z - z)))
     for p in paesi:
         d = zona.fuori(p, X - p["cx"], Z - p["cz"]) + p["r"]
         r_in, r_out = p["r"] * 1.15, p["r"] * 1.15 + max(250.0, p["r"] * 0.5)
+        if p["id"] in STRETTI:
+            r_in, r_out = p["r"], p["r"] + 150.0
         qui = d < r_out
         if not qui.any():
             continue
         w = np.zeros_like(h)
-        w[qui] = 1.0 - smoothstep(r_in, r_out, d[qui])
+        w[qui] = (1.0 - smoothstep(r_in, r_out, d[qui])) * np.maximum(lontano[qui], 1.0 - smoothstep(0.0, 60.0, d[qui] - p["r"]))
         hp = quota(dem_paese, p["lat"] + (Z[qui] - p["cz"]) / M_LAT, p["lon"] + (X[qui] - p["cx"]) / (M_LON * cos0))
         somma[qui] += w[qui] * hp
         pesi += w
@@ -337,6 +346,7 @@ def main():
     strade = os.path.join(RES, "strade.json")
     if os.path.exists(strade):
         larghezze = {r["id"]: r["width"] for r in mondo["roads"]}
+        pendenze = {r["id"]: r.get("pendenza", PENDENZA_STRADA) for r in mondo["roads"]}   # qualcuna scende più ripida
         acc_q, acc_w = np.zeros(h.shape, np.float64), np.zeros(h.shape, np.float64)
         d_min = np.full(h.shape, 1e9)
         PASSO = 10.0
@@ -344,6 +354,7 @@ def main():
         spiazzi = [(*luogo(p), p["spianata"]) for p in mondo["pois"] if p.get("spianata")]
         fatte = []                                 # (vertici, metri lungo la strada, profilo): servono ai bivi
         for s in json.load(open(strade, encoding="utf-8"))["roads"]:
+            sale = pendenze.get(s["id"], PENDENZA_STRADA)
             pts = np.array(s["points"], np.float64).reshape(-1, 2)
             seg = np.hypot(*np.diff(pts, axis=0).T)
             lung = np.concatenate([[0], np.cumsum(seg)])
@@ -354,9 +365,15 @@ def main():
             n = 21
             q = np.convolve(np.pad(q, n // 2, mode="edge"), np.ones(n) / n, mode="valid")[:len(t)]
             for i in range(1, len(q)):
-                q[i] = min(q[i], q[i - 1] + PENDENZA_STRADA * PASSO)
+                q[i] = min(q[i], q[i - 1] + sale * PASSO)
             for i in range(len(q) - 2, -1, -1):
-                q[i] = min(q[i], q[i + 1] + PENDENZA_STRADA * PASSO)
+                q[i] = min(q[i], q[i + 1] + sale * PASSO)
+            # chi finisce davanti a un luogo dei FERMI ci arriva alla quota sua: la media lo alzerebbe, e il luogo con lui
+            for poi in mondo["pois"] if not s.get("tipo") else ():
+                if poi["id"] in FERMI:
+                    for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
+                        if math.dist(capo, gioco(poi["lat"], poi["lon"])) < 100:
+                            q = np.minimum(q, campiona(h, np.array([(capo[1] - z0) / CELLA]), np.array([(capo[0] - x0) / CELLA]))[0] + sale * metri)
             # bivi: chi si stacca da un'altra strada parte dalla sua quota, e da lì sale o scende con la pendenza giusta
             if not s.get("tipo"):
                 for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
@@ -364,7 +381,7 @@ def main():
                         nodo = int(np.hypot(*(altri[1:-1] - capo).T).argmin()) + 1 if len(altri) > 2 else 0
                         if nodo and np.hypot(*(altri[nodo] - capo)) < 0.05:
                             quota = np.interp(al[nodo], at, aq)
-                            q = np.clip(q, quota - PENDENZA_STRADA * metri, quota + PENDENZA_STRADA * metri)
+                            q = np.clip(q, quota - sale * metri, quota + sale * metri)
                 # stradine: al passaggio a livello stanno alla quota dei binari, senza salti subito dopo
                 for altri, _, at, aq, livelli in fatte if s["id"] in stradine else ():
                     for X_ in livelli:
@@ -372,13 +389,13 @@ def main():
                         if d.min() < PASSO:
                             quota = campiona_linea(altri, at, aq, X_)
                             metri = np.maximum(0, np.abs(t - t[d.argmin()]) - PASSO)
-                            q = np.clip(q, quota - PENDENZA_STRADA * metri, quota + PENDENZA_STRADA * metri)
+                            q = np.clip(q, quota - sale * metri, quota + sale * metri)
                 # luogo su uno spiazzo deciso a mano ("spianata"): la strada che ci passa sta alla sua quota
                 for x, z, sp in spiazzi:
                     d = np.hypot(px - x, pz - z)
                     if d.min() < sp["piano"]:
                         metri = np.abs(t[:, None] - t[d < sp["piano"]]).min(axis=1)
-                        q = np.clip(q, sp["quota"] - PENDENZA_STRADA * metri, sp["quota"] + PENDENZA_STRADA * metri)
+                        q = np.clip(q, sp["quota"] - sale * metri, sp["quota"] + sale * metri)
                 inc = s.get("incroci", [])
                 fatte.append((pts, lung, t, q, [(inc[i], inc[i + 1]) for i in range(0, len(inc), 7) if inc[i + 6] == 2]))
             mezza = {"rampa": 6, "raccordo": 9}.get(s.get("tipo"), larghezze.get(s["id"], 9)) * 0.5

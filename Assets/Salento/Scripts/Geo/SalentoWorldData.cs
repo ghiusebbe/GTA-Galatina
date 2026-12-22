@@ -28,8 +28,8 @@ namespace Salento.Geo
             return f;
         }
 
-        /// <summary>0 al centro, 1 al bordo del cerchio; sotto 0,45-0,52 è centro storico, e un lobo lo è tutto.</summary>
-        public static float Norma(float raggio, List<float> lobi, Vector2 p)
+        /// <summary>0 al centro, 1 al bordo del cerchio; sotto 0,45-0,52 è centro storico, e un lobo lo è tutto. "moderno": niente centro storico.</summary>
+        public static float Norma(float raggio, List<float> lobi, Vector2 p, bool moderno = false)
         {
             float n = p.magnitude / raggio;
             for (int i = 0; lobi != null && i + 2 < lobi.Count; i += 3)
@@ -37,7 +37,7 @@ namespace Salento.Geo
                 float d = (p - new Vector2(lobi[i], lobi[i + 1])).magnitude;
                 if (d < lobi[i + 2]) n = Mathf.Min(n, 0.5f * d / lobi[i + 2]);
             }
-            return n;
+            return moderno ? Mathf.Max(0.6f, n) : n;
         }
 
         /// <summary>Quanto è lontano dal centro il punto più lontano del paese.</summary>
@@ -64,6 +64,34 @@ namespace Salento.Geo
         public float density = 0.7f;
         /// <summary>true se la città si affaccia sul mare (genera un porticciolo).</summary>
         public bool coastal;
+        /// <summary>Una marina senza centro antico: vie d'asfalto con le strisce dappertutto, niente chianche.</summary>
+        public bool moderno;
+        /// <summary>Località con un nome proprio dentro la stessa zona (Santa Maria al Bagno e Santa Caterina); vuoto = il paese è uno solo.</summary>
+        public List<FrazioneData> frazioni = new List<FrazioneData>();
+
+        /// <summary>La località più vicina a un punto (metri dal centro del paese), o null se il paese è uno solo.</summary>
+        public FrazioneData Frazione(Vector2 dalCentro)
+        {
+            FrazioneData vicina = null;
+            float min = float.MaxValue;
+            for (int i = 0; frazioni != null && i < frazioni.Count; i++)
+            {
+                float d = (dalCentro - new Vector2(frazioni[i].x, frazioni[i].y)).sqrMagnitude;
+                if (d < min) { min = d; vicina = frazioni[i]; }
+            }
+            return vicina;
+        }
+    }
+
+    /// <summary>Una località dentro un paese: nome sullo schermo, sulla mappa e sui cartelli d'ingresso (Cartelli/paese_[id].png).</summary>
+    [Serializable]
+    public class FrazioneData
+    {
+        public string id;
+        public string name;
+        public string dialectName;
+        /// <summary>Centro (est, nord) e raggio in metri veri, dal centro del paese.</summary>
+        public float x, y, radius = 200f;
     }
 
     [Serializable]
