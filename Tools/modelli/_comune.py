@@ -409,7 +409,7 @@ def _parte_con_uv(bm, mi, ob=None):
     return {"m": mi, "v": v, "n": n, "uv": uv, "t": t}
 
 
-def esporta_prop(nome):
+def esporta_prop(nome, luci=()):
     """
     Esporta la scena come "oggetto ripetuto" in JSON leggero (Resources/Salento/Props/<nome>.json):
     il gioco lo copia migliaia di volte nelle mesh della campagna, senza import FBX.
@@ -459,7 +459,7 @@ def esporta_prop(nome):
         bm.free()
     os.makedirs(CARTELLA_PROPS, exist_ok=True)
     percorso = os.path.join(CARTELLA_PROPS, nome + ".json")
-    json.dump({"materials": materiali, "parts": parti}, open(percorso, "w"), separators=(",", ":"))
+    json.dump({"materials": materiali, "parts": parti, **({"luci": list(luci)} if luci else {})}, open(percorso, "w"), separators=(",", ":"))
     nv = sum(len(p["v"]) // 3 for p in parti)
     print(f"PROP {percorso} ({nv} vertici)")
     return nv
