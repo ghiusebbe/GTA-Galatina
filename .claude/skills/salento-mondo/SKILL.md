@@ -35,6 +35,21 @@ Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono ver
 salite sono più ripide del vero. Controlla l'anteprima `Docs/Salento/rilievo_anteprima.png` e le quote stampate per paese.
 In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette il gioco (`Scripts/World/Rilievo.cs`).
 
+## Mare, porti e città murate
+
+- **Dimensione di un paese**: `radius` più, se serve, `"lobi": [x, y, raggio, ...]` in `world.json` (altri cerchi, in metri dal
+  centro). Usali quando il cerchio taglia un'isola o un molo e attorno c'è solo mare (Gallipoli vecchia, molo di Castro). Nei
+  programmi la distanza dal bordo si chiede a `Tools/zona.py` (`fuori`, `norma`, `mezzo`), in C# a `Zona` e a
+  `OsmTownData.Fuori`: mai un confronto diretto con `radius`. Un lobo conta come centro storico.
+- **Riva e porti**: `python3 Tools/porti.py [paese]` scrive in `towns/<paese>.json` maschera terra/mare, tipo di ogni tratto di
+  costa, suoli, pontili, barche, fanali. Quello che OSM non dice sta in `Tools/sorgenti/porti.json` (vedi `_note`). `--mappa
+  <cartella>` disegna il risultato. Il file del paese non si tocca a mano.
+- **Mura a picco** (due quote sullo stesso bordo): `Tools/sorgenti/terrapieni.json` e `python3 Tools/terrapieni.py [paese]`, dopo
+  `porti.py` e **prima** di `genera_rilievo.py`, che scrive le quote del pianoro in coda a `rilievo.bytes`. Alle `porte` del giro le due
+  quote coincidono e le strade passano; altrove le vie vengono tagliate.
+- Ordine dopo una reimportazione di un paese di mare: tutti i passi di "Importare un paese", poi `porti.py`, `terrapieni.py`,
+  `genera_rilievo.py`, `genera_minimappa.py --paesi <paese>` (solo il riquadro del paese, non tocca `strade.json`).
+
 ## Ferrovia
 
 Binari dentro i paesi e tratte fra un paese e l'altro: `Tools/sorgenti/ferrovia.json` (`"paese:0"` o `"paese:1"` sceglie da
@@ -45,6 +60,9 @@ con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
 Binari di servizio: quelli importati da OSM, tranne dove `ferrovia.json` ha uno scalo in `scali` (Lecce: binari, banchine rialzate,
 arredi, sottopassaggi da togliere). `python3 Tools/ferrovia.py [paese ...]` li mette nei paesi e aggiunge un `paraurti` in fondo a
 ogni binario morto. I binari di servizio stanno a terra: devono finire prima delle salite verso i ponti (lo controlla il validatore).
+La stazione di Lecce ha il suo modello (`Tools/modelli/stazione_lecce.py`): legge le banchine da `scali.lecce` per metterci sopra le
+pensiline e il punto e il verso del luogo da `world.json`. Se cambiano, rilancia nell'ordine `ferrovia.py lecce` e `stazione_lecce.py`.
+`scali.lecce.fabbricato` è la pianta che toglie case e arredi e che si vede sulla minimappa.
 L'aspetto del binario (disegni e pezzi 3D) lo fa `Tools/modelli/binario.py`, con le stesse misure di `Scripts/World/Ferrovia.cs`.
 
 ## Bordi delle strade fra i paesi
@@ -112,7 +130,8 @@ Aggiunge `oggetti` (alberi, lampioni, panchine, fontane, strisce...) e `muri` ve
 
 `altezze_dbt.py` prende dal DBT 2006 della Regione Puglia (servizio ArcGIS pubblico del SIT) le altezze vere
 (EDIFC_QE − quota del terreno) e sostituisce le case `procedurale` con le sagome vere (`kind: "dbt"`).
-Gli isolati DBT che contengono un luogo con modello 3D vengono saltati (lì restano le case inventate).
+Gli isolati DBT che contengono un luogo con modello 3D vengono saltati, a meno che il luogo abbia `clearArea` (la pianta la toglie
+il gioco). Quelli che contengono una chiesa o un palazzo di OSM vengono ritagliati attorno (`sottrai`).
 Cache in `Tools/dbt_cache/`. Ricordarsi di citare "Regione Puglia – SIT Puglia" nei crediti.
 
 Prima di lanciarli verifica che leggano gli argomenti da `sys.argv` dopo `--`: se no, adattali o passa i valori

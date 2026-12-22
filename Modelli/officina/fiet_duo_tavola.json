@@ -1,0 +1,218 @@
+{
+ "fonte": "getoutlines.com 'Fiat Uno 3-door Hatchback 1992' (https://getoutlines.com/blueprints/8121/1992-fiat-uno-3-door-hatchback-blueprints, CC BY 4.0), 807x532 px a colori pieni, quattro viste alla stessa scala (128,5 px/m) con le quote ufficiali: lunghezza 3689, passo 2362, sbalzi 756 e 571, larghezza 1558, altezza 1415, carreggiate 1343 e 1300. E' sotto i 250 px/m della skill ma pulitissimo: ingrandito 4 volte (Lanczos) prima di leggerlo, quindi i pixel di questa tavola sono quelli dell'originale per 4 (514 px/m). E' l'unico della seconda serie europea; i disegni piu' grandi (getoutlines 13891, 186 px/m, e 4657, 210 px/m) hanno muso e coda della versione sudamericana. Scala 514 dal passo (2,355) e dalla lunghezza (3,70); larghezza 1,566; altezza disegnata 1,39 (disegnata carica). Fianco storto di 0,26 gradi, davanti 0,27, dietro 0,32: raddrizzati.",
+ "soglia": 170,
+ "viste": {
+  "fianco": {
+   "box": [
+    40,
+    40,
+    2040,
+    783
+   ],
+   "origine": [
+    1081.7,
+    779.5
+   ],
+   "scala": 514,
+   "assi": [
+    1,
+    -1
+   ],
+   "giro": 0.26,
+   "ruote": [
+    [
+     476.5,
+     642,
+     142
+    ],
+    [
+     1687,
+     645,
+     142
+    ]
+   ],
+   "togli": [
+    [
+     70,
+     570,
+     92,
+     783
+    ],
+    [
+     1977,
+     572,
+     2000,
+     783
+    ],
+    [
+     40,
+     767,
+     408,
+     783
+    ],
+    [
+     545,
+     767,
+     1622,
+     783
+    ],
+    [
+     1750,
+     767,
+     2040,
+     783
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    2225,
+    62,
+    3220,
+    785
+   ],
+   "origine": [
+    2687.5,
+    784
+   ],
+   "scala": 514,
+   "assi": [
+    1,
+    -1
+   ],
+   "giro": 0.27,
+   "lato": "sinistro",
+   "togli": [
+    [
+     2225,
+     62,
+     2530,
+     70
+    ],
+    [
+     2225,
+     62,
+     2400,
+     76
+    ],
+    [
+     2225,
+     528,
+     2287,
+     785
+    ],
+    [
+     3093,
+     528,
+     3220,
+     785
+    ],
+    [
+     2380,
+     774,
+     2995,
+     785
+    ],
+    [
+     2225,
+     774,
+     2300,
+     785
+    ],
+    [
+     3074,
+     774,
+     3220,
+     785
+    ],
+    [
+     3074,
+     268,
+     3190,
+     345
+    ]
+   ],
+   "semi": [
+    [
+     2687,
+     755
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    40,
+    1130,
+    2040,
+    2100
+   ],
+   "origine": [
+    1081.7,
+    1617.5
+   ],
+   "scala": 514,
+   "assi": [
+    1,
+    -1
+   ],
+   "lato": "alto",
+   "ponti": [
+    [
+     625,
+     668
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    2170,
+    1150,
+    3180,
+    1888
+   ],
+   "origine": [
+    2693,
+    1887
+   ],
+   "scala": 514,
+   "assi": [
+    -1,
+    -1
+   ],
+   "giro": 0.32,
+   "lato": "destro",
+   "togli": [
+    [
+     2170,
+     1874,
+     2316,
+     1888
+    ],
+    [
+     2396,
+     1874,
+     2990,
+     1888
+    ],
+    [
+     3064,
+     1874,
+     3180,
+     1888
+    ],
+    [
+     2190,
+     1355,
+     2325,
+     1445
+    ]
+   ],
+   "semi": [
+    [
+     2680,
+     1858
+    ]
+   ]
+  }
+ }
+}

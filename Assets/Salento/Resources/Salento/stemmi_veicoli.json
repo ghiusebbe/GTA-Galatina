@@ -2,7 +2,7 @@
  "veicoli": [
   {"ant": {"f": 1.5742, "u": 0.4166, "l": 0.0, "pitch": 3.5, "su": "Scocca"}, "post": {"f": -1.8588, "u": 0.3126, "l": 0.2722, "pitch": -0.0, "su": "Scocca"}, "model": 400},
   {"ant": {"f": 1.448, "u": 0.295, "l": 0.0, "pitch": 0.0, "su": "Mascherina"}, "post": {"f": -1.4434, "u": 0.338, "l": 0.2561, "pitch": 10.9, "su": "Scocca"}, "model": 401},
-  {"ant": {"f": 1.7946, "u": 0.315, "l": 0.0, "pitch": 2.8, "su": "Mascherina"}, "post": {"f": -1.7461, "u": 0.338, "l": 0.3044, "pitch": 7.1, "su": "Scocca"}, "model": 402},
+  {"ant": {"f": 1.6656, "u": 0.2644, "l": 0.0, "pitch": 0.0, "su": "Scocca"}, "post": {"f": -1.7792, "u": 0.2845, "l": 0.2871, "pitch": -13.9, "su": "Scocca"}, "model": 402},
   {"ant": {"f": 1.3687, "u": 0.2121, "l": 0.0, "pitch": 33.5, "su": "Scocca"}, "post": {"f": -1.3347, "u": 0.2261, "l": 0.2776, "pitch": 7.8, "su": "Scocca"}, "model": 403},
   {"ant": {"f": 2.176, "u": 0.2925, "l": -0.0, "pitch": 0.0, "su": "Mascherina"}, "post": {"f": -2.2594, "u": 0.298, "l": 0.342, "pitch": 7.3, "su": "Scocca"}, "model": 404},
   {"ant": {"f": 2.2174, "u": 0.199, "l": 0.0, "pitch": -0.7, "su": "Mascherina"}, "post": {"f": -2.2614, "u": 0.278, "l": 0.3465, "pitch": 6.2, "su": "Scocca"}, "model": 405},
@@ -26,7 +26,7 @@
   {"ant": {"f": 2.1326, "u": 0.2975, "l": 0.0, "pitch": 4.5, "su": "Scocca"}, "post": {"f": -2.2192, "u": 0.298, "l": 0.3465, "pitch": 6.6, "su": "Scocca"}, "model": 426},
   {"ant": {"f": 1.8653, "u": 0.4891, "l": -0.0, "pitch": 69.4, "su": "Scocca"}, "post": {"f": -1.694, "u": 0.6068, "l": 0.3178, "pitch": 11.7, "su": "Scocca"}, "model": 427},
   {"ant": {"f": 5.276, "u": 0.28, "l": 0.0, "pitch": 0.0, "su": "Abitacolo"}, "post": {"f": -5.75, "u": 0.32, "l": 0.4872, "pitch": -0.0, "su": "Scocca"}, "model": 431},
-  {"ant": {"f": 1.866, "u": 0.3175, "l": 0.0, "pitch": 0.0, "su": "Mascherina"}, "post": {"f": -1.7728, "u": 0.328, "l": 0.3116, "pitch": 6.8, "su": "Scocca"}, "model": 436},
+  {"ant": {"f": 1.8694, "u": 0.3432, "l": 0.0, "pitch": 18.4, "su": "Scocca"}, "post": {"f": -1.6721, "u": 0.3932, "l": 0.373, "pitch": -2.5, "su": "Scocca"}, "model": 436},
   {"ant": {"f": 5.276, "u": 0.28, "l": 0.0, "pitch": 0.0, "su": "Abitacolo"}, "post": {"f": -5.75, "u": 0.32, "l": 0.4872, "pitch": -0.0, "su": "Scocca"}, "model": 437},
   {"ant": {"f": 2.5096, "u": 0.3978, "l": 0.0, "pitch": 1.1, "su": "DettagliScocca"}, "post": {"f": -1.2661, "u": 0.4469, "l": 0.3929, "pitch": 89.5, "su": "DettagliScocca"}, "model": 440},
   {"ant": {"f": 2.1253, "u": 0.3368, "l": -0.0, "pitch": 21.4, "su": "DettagliScocca"}, "post": {"f": -2.2771, "u": 0.3813, "l": 0.3243, "pitch": 0.7, "su": "FariPost"}, "model": 445},

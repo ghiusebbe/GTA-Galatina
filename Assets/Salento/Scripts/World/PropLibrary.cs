@@ -7,14 +7,15 @@ namespace Salento.World
     /// <summary>
     /// Oggetti ripetuti della campagna (ulivi, pajare...) da Resources/Salento/Props/*.json,
     /// esportati da Tools/modelli/props_campagna.py. Vengono copiati nelle mesh unite (MeshBatcher):
-    /// migliaia di ulivi costano poche draw call.
+    /// migliaia di ulivi costano poche draw call. Un luogo può avere qui il suo modello intero (campo "modello" in
+    /// world.json, es. stazione_lecce): materiali "deco_..." = senza collisione, "luci" = punti luce di notte (x, y, z).
     /// </summary>
     public class PropLibrary
     {
         // tex (facoltativo): texture in Resources/Salento/Textures/<tex>; uv (facoltativo): coordinate texture per vertice
         [Serializable] class PropMat { public string name; public string tex; public bool cutout; public List<float> color = new List<float>(); }
         [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<float> uv = new List<float>(); public List<int> t = new List<int>(); }
-        [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); public List<float> box = new List<float>(); }
+        [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); public List<float> box = new List<float>(); public List<float> luci = new List<float>(); }
 
         class Part
         {
@@ -28,6 +29,7 @@ namespace Salento.World
 
         readonly Dictionary<string, List<Part>> m_props = new Dictionary<string, List<Part>>();
         readonly Dictionary<string, List<float>> m_scatole = new Dictionary<string, List<float>>();
+        readonly Dictionary<string, Vector3[]> m_luci = new Dictionary<string, Vector3[]>();
         readonly Dictionary<string, List<(Mesh, Material)>> m_merged = new Dictionary<string, List<(Mesh, Material)>>();
 
         static Bounds PartBounds(Part p)
@@ -76,19 +78,21 @@ namespace Salento.World
                     {
                         var pm = json.materials[p.m];
                         var color = new Color(pm.color[0], pm.color[1], pm.color[2]);
+                        bool ornamento = pm.name.StartsWith("deco_");      // cornici, cartelli, ante aperte: si passa attraverso
+                        string nome = ornamento ? pm.name.Substring(5) : pm.name;
                         // le pietre a secco usano la texture delle pietre, i vetri dei lampioni il vetro caldo,
                         // gli oggetti da Poly Haven la loro texture, le altre parti il loro colore
                         Material mat;
-                        if (pm.name.StartsWith("pietra_a_secco")) mat = mats.PietraSeccaTinta(pm.name, color);
-                        else if (pm.name.StartsWith("lanterna")) mat = mats.Lanterna;
-                        else if (pm.name.StartsWith("vetro")) mat = mats.Vetro;
+                        if (nome.StartsWith("pietra_a_secco")) mat = mats.PietraSeccaTinta(nome, color);
+                        else if (nome.StartsWith("lanterna")) mat = mats.Lanterna;
+                        else if (nome.StartsWith("vetro")) mat = mats.Vetro;
                         else if (!string.IsNullOrEmpty(pm.tex))
-                            mat = mats.Get("prop_" + pm.name, color, 0.1f, Resources.Load<Texture2D>("Salento/Textures/" + pm.tex), cutout: pm.cutout);
-                        else mat = mats.Get("prop_" + pm.name, color);
+                            mat = mats.Get("prop_" + nome, color, 0.1f, Resources.Load<Texture2D>("Salento/Textures/" + pm.tex), cutout: pm.cutout);
+                        else mat = mats.Get("prop_" + nome, color);
                         var part = new Part
                         {
                             mat = mat,
-                            solid = !pm.name.Contains("foglie") && !pm.name.StartsWith("vetro"),
+                            solid = !ornamento && !nome.Contains("foglie") && !nome.StartsWith("vetro"),
                             v = new Vector3[p.v.Count / 3],
                             n = new Vector3[p.n.Count / 3],
                             uv = p.uv.Count > 0 ? new Vector2[p.uv.Count / 2] : null,
@@ -105,6 +109,9 @@ namespace Salento.World
                     }
                     lib.m_props[ta.name] = parts;
                     if (json.box != null && json.box.Count > 0) lib.m_scatole[ta.name] = json.box;
+                    var luci = new Vector3[json.luci.Count / 3];
+                    for (int i = 0; i < luci.Length; i++) luci[i] = new Vector3(json.luci[i * 3], json.luci[i * 3 + 1], json.luci[i * 3 + 2]);
+                    lib.m_luci[ta.name] = luci;
                 }
                 catch (Exception e)
                 {
@@ -115,6 +122,9 @@ namespace Salento.World
         }
 
         public bool Has(string name) => m_props.ContainsKey(name);
+
+        /// <summary>Punti luce del modello, nelle sue coordinate (vuoto se non ne ha).</summary>
+        public Vector3[] Luci(string name) => m_luci.TryGetValue(name, out var l) ? l : Array.Empty<Vector3>();
 
         /// <summary>La mesh di un oggetto con un materiale solo (i pezzi di muretto), per chi lo disegna da sé; null se manca.</summary>
         public Mesh Forma(string name)
@@ -199,7 +209,8 @@ namespace Salento.World
 
         /// <summary>Aggiunge una copia dell'oggetto: le parti solide in 'solid' (con collider), le altre in 'deco'.</summary>
         /// <param name="distanza">se c'è, oltre questa distanza le parti in instancing non si disegnano</param>
-        public void Add(string name, MeshBatcher solid, MeshBatcher deco, Vector3 pos, float yawDeg, float scale, float distanza = 0f)
+        /// <param name="fondi">niente instancing: per i modelli unici e lunghi (una stazione), che seguono il terreno pezzo per pezzo</param>
+        public void Add(string name, MeshBatcher solid, MeshBatcher deco, Vector3 pos, float yawDeg, float scale, float distanza = 0f, bool fondi = false)
         {
             if (!m_props.TryGetValue(name, out var parts)) return;
             Quaternion r = Quaternion.Euler(0, yawDeg, 0);
@@ -208,7 +219,7 @@ namespace Salento.World
             {
                 var target = part.solid ? solid : deco;
                 // senza collider e con le sue coordinate texture: una sola mesh disegnata in instancing, non una copia per oggetto
-                if (!target.HasCollider && part.uv != null)
+                if (!fondi && !target.HasCollider && part.uv != null)
                 {
                     if (part.mesh == null)
                     {

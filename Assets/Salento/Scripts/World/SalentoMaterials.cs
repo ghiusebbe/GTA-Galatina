@@ -297,6 +297,35 @@ namespace Salento.World
             return tex;
         }
         public Material Fondale => Get("fondale", C(200, 190, 150));
+        // la riva e i porti: disegni di Tools/modelli/barche.py
+        /// <summary>Il fianco della terra verso il mare: muro di banchina, sabbia che scende, scogli (Riva.cs).</summary>
+        public Material RivaDi(string tipo) => tipo == Riva.Banchina ? Textured("banchina", "banchina", C(186, 176, 158), 0.06f)
+            : tipo == Riva.Spiaggia ? Textured("battigia", "battigia", C(222, 206, 168), 0.1f)
+            : Textured("scoglio", "scoglio", C(170, 156, 132), 0.08f);
+        public Material Sabbia => Textured("sabbia", "sabbia", C(198, 178, 140), 0.05f);
+        /// <summary>Moli e piazzali del porto: cemento vecchio chiaro.</summary>
+        public Material Piazzale => Textured("piazzale", "piazzale", C(184, 174, 154), 0.05f);
+        /// <summary>Mura di città in carparo consumato (World/Mura.cs), il loro cordone e il piano delle rampe: materiali solo loro,
+        /// perché la geometria nasce già alla quota giusta.</summary>
+        public Material Mura => Textured("mura", "mura", C(186, 164, 122), 0.05f);
+        public Material MuraCordone => LoadTex("pietra_leccese") != null ? Get("mura_cordone", C(224, 214, 200), 0.06f, LoadTex("pietra_leccese")) : Get("mura_cordone", C(196, 176, 138), 0.06f);
+        public Material MuraPiano => Textured("mura_piano", "basolato", C(190, 174, 146), 0.08f);
+        public Material Pontile => Textured("pontile", "pontile", C(150, 124, 94), 0.06f);
+        public Material Galleggiante => Get("galleggiante", C(92, 96, 98), 0.05f);
+        /// <summary>Schiuma a pelo d'acqua lungo la riva (shader Salento/Schiuma); null se lo shader manca.</summary>
+        public Material Schiuma
+        {
+            get
+            {
+                if (m_cache.TryGetValue("schiuma", out var m) && m != null) return m;
+                var sh = Resources.Load<Shader>("Salento/Schiuma");
+                if (sh == null) return null;
+                m = new Material(sh) { name = "schiuma" };
+                m.SetTexture("_Grana", LoadTex("schiuma"));
+                m_cache["schiuma"] = m;
+                return m;
+            }
+        }
         public Material Calce => Textured("calce", "intonaco_calce", C(240, 236, 226), 0.06f);
         public Material Panna => Textured("panna", "intonaco_panna", C(232, 220, 196), 0.06f);
         public Material Ocra => Textured("ocra", "intonaco_ocra", C(222, 196, 150), 0.06f);

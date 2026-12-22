@@ -7,7 +7,8 @@ namespace Salento.World
     /// Monumenti e luoghi speciali, in versione "low poly" riconoscibile:
     /// chiese in pietra leccese, la Guglia di Soleto, castelli, il faro di Leuca, porti, masserie...
     /// Sono segnaposto: si possono sostituire con modelli veri mettendo un prefab in
-    /// Resources/Salento/Landmarks/&lt;id del POI&gt;.prefab (viene usato al posto della forma generata).
+    /// Resources/Salento/Landmarks/&lt;id del POI&gt;.prefab (viene usato al posto della forma generata), oppure un modello
+    /// della libreria (Resources/Salento/Props/&lt;modello&gt;.json, fatto da uno script Python senza Blender).
     /// </summary>
     public static class LandmarkBuilder
     {
@@ -127,6 +128,17 @@ namespace Salento.World
                     l.color = new Color(1f, 0.86f, 0.62f);
                     l.shadows = LightShadows.None;
                 }
+                return;
+            }
+
+            // modello della libreria: fuso nelle mesh del paese come le case, quindi segue il terreno e si spegne da lontano
+            var libreria = string.IsNullOrEmpty(poi.modello) ? null : OsmTownBuilder.Lib(m);
+            if (libreria != null && libreria.Has(poi.modello))
+            {
+                libreria.Add(poi.modello, solid, deco, p, r.eulerAngles.y + poi.modelYaw, 1f, fondi: true);
+                foreach (var l in libreria.Luci(poi.modello)) Lampioni.AddTesta(poi.town, p + r * l);
+                if (Ferrovia.EStazione(poi)) Ferrovia.Stazione(world, poi, p, r);
+                Arredi(poi, p, r, solid, deco, m);
                 return;
             }
 
@@ -311,13 +323,9 @@ namespace Salento.World
                     break;
 
                 case "porto":
-                    // molo che entra in mare + qualche barca da pesca ("gozzo")
-                    P.Box(solid, m.PietraSecca, 0, 18, 6, 1.2f, 40, -0.6f);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        float bx = (i % 2 == 0 ? -7f : 7f), bz = 8f + i * 8f;
-                        deco.Get(i % 2 == 0 ? m.Calce : m.Infisso).AddBox(P.L(bx, -0.7f, bz), new Vector3(2.2f, 1f, 6f), yaw + (i * 7f));
-                    }
+                    // nei paesi coi porti veri (Tools/porti.py) banchine e barche ci sono già: qui solo l'insegna
+                    if (string.IsNullOrEmpty(poi.town) || !world.TryGetOsmTown(poi.town, out var porto) || porto.costa == null || porto.costa.Count == 0)
+                        Porti.Approdo(world.BuildParent, p, r * Vector3.forward, solid, m, OsmTownBuilder.Lib(m));
                     Sign(world, poi.name, P.L(0, 2.5f, 0), r);
                     break;
 

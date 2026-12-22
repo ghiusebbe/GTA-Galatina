@@ -5,6 +5,7 @@ Controlla i dati del Salento senza aprire Unity:
   - missioni: luoghi esistenti, prerequisiti esistenti, tipi di passo validi, tag usati prima di essere creati
               o dopo il loro 'despawn', modelli di veicoli e personaggi che esistono, timer lasciati accesi
   - ferrovia: nessun binario di servizio contro le salite della linea di corsa verso i ponti
+  - il campo "modello" di un luogo: il modello deve esistere (Landmarks/ oppure Props/<modello>.json)
   - Docs/Salento/MODELLI_ELENCO.md: ogni modello di un luogo presente su disco deve esserci
   - VeicoliLontani: ogni veicolo ha la versione da lontano, fatta dal modello che c'è adesso
 
@@ -361,7 +362,11 @@ def main():
                         (os.path.join(repo, "Assets", "Salento", "Modelli"), (".fbx",))):
             if os.path.isdir(d):
                 on_disk |= {os.path.splitext(f)[0] for f in os.listdir(d) if f.endswith(exts)}
-        for mid in sorted(on_disk & set(pois) - elenco):
+        libreria = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(ROOT, "Props")) if f.endswith(".json")}
+        usati = {p["modello"] for p in world["pois"] if p.get("modello")}
+        for mid in sorted(usati - on_disk - libreria):
+            errors.append(f"world.json: il modello '{mid}' di un luogo non c'è né in Landmarks/ né in Props/")
+        for mid in sorted((on_disk & set(pois) | usati & libreria) - elenco):
             errors.append(f"modello '{mid}' presente su disco ma non in Docs/Salento/MODELLI_ELENCO.md")
 
     # --- versioni da lontano dei veicoli (Tools/veicoli_lontani.py): senza, l'auto resta intera; vecchie, si vede un'altra auto

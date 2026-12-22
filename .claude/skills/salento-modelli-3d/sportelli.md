@@ -76,6 +76,16 @@ $L controlla 402                          # raggi da fuori: a sportelli chiusi d
 - Livrea dipinta: la scritta deve restare intera a sportello chiuso e girare con lui da aperto (serve
   `view_layer.update()` dopo aver spostato l'origine, il convertitore lo fa già).
 - Facce larghe meno di 0,05 mm nate dal taglio hanno la normale a caso e macchiano le vicine: si buttano (`_filo`).
+- Su quelle facce Blender ogni tanto restituisce una normale d'angolo **a caso** (numeri enormi, NaN), una conversione su
+  dieci: la fodera ci si appoggiava e una linea attraversava il cielo. Le normali d'angolo si leggono sempre con
+  `sportelli.normale_buona`. Un guasto che va e viene si cerca ripetendo la conversione 40 volte, non una.
+- Il convertitore salva le normali prima di spostare e scalare i pezzi e le rimette dopo (`normali_salve`,
+  `rimetti_normali`): Blender da solo le storce, e sulla vernice restano macchie scure.
+- Linguetta grigia che spunta sopra la porta aperta: era la paretina del foro del vetro costruita su schegge di pelle fuori
+  dalla linea. Corretto in `_cornice` (dicembre 2026) e rigenerate le auto
+  che l'avevano.
+- Infittire i punti del bordo (45 mm) non chiude i forellini sulle pieghe della fiancata: seghetta il bordo (provato
+  sulla 541).
 - Due materiali con lo stesso nome (`interni_porta.001`) sfasano gli indici nell'FBX: uno solo per i due sportelli.
 - Sportelli apribili solo i due davanti; bus e scooter 462 non ne hanno. Dopo aver rifatto gli FBX l'utente lancia in
   Unity `Salento > Veicoli: estrai le texture dai modelli`.
