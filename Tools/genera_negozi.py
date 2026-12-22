@@ -351,9 +351,9 @@ def process(spec_path, osm_path, out_all):
             continue
         # verso della sagoma: la normale esterna non si può ricavare dal centro in un isolato concavo
         orario = sum(pts[i][0] * pts[i + 1][1] - pts[i + 1][0] * pts[i][1] for i in range(len(pts) - 1)) < 0
-        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        for lato, ((ax, ay), (bx, by)) in enumerate(zip(pts, pts[1:])):
             L = math.hypot(bx - ax, by - ay)
-            if L < 5:
+            if L < 5 or lato in b.get("comuni", ()):          # "comuni": muri fra due case (altezze_ctr.py)
                 continue
             nx, ny = (by - ay) / L, -(bx - ax) / L   # esterna per una sagoma antioraria
             if isolato and orario:

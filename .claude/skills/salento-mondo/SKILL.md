@@ -131,6 +131,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/osm_to_salento.py -- <file.osm> <id paese>
 "$B" -b --python Tools/altezze_dbt.py -- <id paese>                # SEMPRE dopo osm_to_salento
 "$B" -b --python Tools/correggi_chiese.py                          # poi: correzioni a mano delle chiese (tutti i paesi)
+"$B" -b --python Tools/altezze_ctr.py -- <id paese>                # poi: altezza vera casa per casa (prima di terrapieni.py)
 "$B" -b --python Tools/dettagli_citta.py -- <id paese>             # poi: larghezze vie, verde, alberi, muri...
 "$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
@@ -151,6 +152,15 @@ Aggiunge `oggetti` (alberi, lampioni, panchine, fontane, strisce...) e `muri` ve
 Gli isolati DBT che contengono un luogo con modello 3D vengono saltati, a meno che il luogo abbia `clearArea` (la pianta la toglie
 il gioco). Quelli che contengono una chiesa o un palazzo di OSM vengono ritagliati attorno (`sottrai`).
 Cache in `Tools/dbt_cache/`. Ricordarsi di citare "Regione Puglia – SIT Puglia" nei crediti.
+
+`altezze_ctr.py` corregge le altezze con la Carta Tecnica 1:5.000. La quota del DBT è **una per isolato** (di solito la gronda più
+alta) e parte dal punto più basso: con un condominio in mezzo diventavano alte cinque piani tutte le case attorno. La carta ha
+gronda e piede di ogni corpo e i muri che li dividono: l'isolato si taglia solo dove l'altezza cambia di più di 2 m.
+Campi in `buildings[]`: `height` (dalla strada davanti alla gronda), `sopra` (dal terreno più alto attorno, solo in pendio),
+`gronda` (quota s.l.m.: dice al gioco che l'altezza è misurata) e `comuni` (numeri dei lati che sono muri fra due case: niente
+porte, finestre e cornici). Una casa senza `gronda` ha ancora l'altezza del DBT o di OSM. Le case con un negozio non scendono
+sotto 3,9 m e non si tagliano addosso alla vetrina. Se ricalcoli Gallipoli o Otranto rilancia poi `terrapieni.py`.
+Un'altezza che sembra sbagliata si controlla nell'estratto `Tools/ctr_cache/<paese>.json` (`gronde` e `piedi`: x, y, quota).
 
 Prima di lanciarli verifica che leggano gli argomenti da `sys.argv` dopo `--`: se no, adattali o passa i valori
 in un piccolo script. Rispetta le regole dell'API OSM: un download per paese, niente ripetizioni inutili.

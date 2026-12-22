@@ -142,7 +142,12 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Rifatti il 22/12/2026 in una sessione cloud, **non provati in gioco** (il C# compila; lo shader è stato compilato e disegnato fuori da Unity, e i suoi confini coincidono con quelli del C#). Contrade irregolari orientate come la strada più vicina, divise in strisce e in campi da 0,4 a 1,7 ettari, vicini a quelli veri del DBT Puglia; ulivi in file parallele al campo; stradelle bianche fra certe contrade (solo disegnate). Alberi: circa quanti prima.
   - Da guardare: errori dello shader `Salento/Terreno` in Console (se c'è, il terreno diventa rosa); i fotogrammi in campagna; dall'elicottero o dalla mappa, se il disegno convince; se le stradelle finiscono male contro strade e paesi.
   - Le formule stanno in due posti che devono restare uguali: `Scripts/World/Campi.cs` e la funzione `campi` di `Terreno.shader`.
+- [ ] **Altezze delle case**: troppo alte in quasi tutti i paesi, perché ogni isolato prendeva quella del suo palazzo più alto
+  - Rifatte il 22/12/2026 in una sessione cloud, **non provate in gioco** (il C# compila; i 23 paesi sono stati costruiti fuori da Unity col codice vero, e alcuni guardati). `Tools/altezze_ctr.py`: gronda, piede e muri divisori dalla Carta Tecnica 1:5.000. Copertino da 12 a 7 m di media, Castro da 11 a 7, Nardò da 10,5 a 8; Gallipoli vecchia invece sale da 9 a 10. Tolti anche circa 650 isolati disegnati due volte (OpenStreetMap e DBT). Le stanze sul terrazzo ora stanno arretrate, e la facciata resta alta come quella vera.
+  - Da guardare: Copertino vecchia (il paese con più case: fotogrammi al secondo e caricamento); si entra nei negozi; niente fessure fra una casa e l'altra; i tetti a quote diverse dall'elicottero.
+  - Da sapere: circa 6.700 edifici su 33.000 non hanno una quota nella carta (capanni, case più nuove del 2008, chiese) e tengono l'altezza di prima.
 - [ ] **Castro**: blocco di tufo dietro al castello
+  - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro
 - [ ] **Isolati grandi**: il centro resta un tetto unico (le terrazze coprono solo la fascia dietro le facciate)
 - [ ] **Rilievo vero**: gobbe e solchi sono solo colore, le facce del terreno restano piane da 25 m

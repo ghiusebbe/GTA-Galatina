@@ -614,6 +614,16 @@ def sistema_strati(nome, s):
             b["points"] = piatti(nuova)
         if generi[casa] != "pianoro" or b["kind"] in ("church", "basilica", "cathedral", "tower"):
             continue
+        if b.get("gronda"):                                   # misurata dalla carta (altezze_ctr.py): qui cambia solo il terreno
+            terra = [media_pesata(punti[casa], *p) for p in nuova]
+            h = min(b["height"], 3.9)
+            b["height"] = round(max(h, min(b["height"], b["gronda"] - min(terra))), 1)
+            sopra = round(max(h, b["gronda"] - max(terra)), 1)
+            b.pop("sopra", None)
+            if abs(sopra - b["height"]) >= 0.5:
+                b["sopra"] = sopra
+            rialte += 1
+            continue
         qe = next((z for z, r in dbt if dentro(r, *c)), None)
         if qe is None:
             continue
