@@ -222,6 +222,7 @@ namespace Salento.World
             ? Get("lastrico", Color.white, 0.06f, LoadTex("lastrico"))
             : Get("lastrico", C(168, 164, 156), 0.06f);
         public Material Infisso => Get("infisso", C(60, 100, 90));       // porte e persiane verdi
+        public Material RigaGialla => Get("riga_gialla", C(219, 178, 36));    // banchine delle stazioni
         public Material Tenda => Get("tenda", C(168, 48, 42));           // tende dei negozi (bordeaux)
         public Material TendaVerde => Get("tenda_verde", C(44, 108, 72)); // tende verdi salentine
         public Material TendaBlu => Get("tenda_blu", C(46, 86, 134));    // tende blu mare

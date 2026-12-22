@@ -26,6 +26,8 @@ namespace Salento.World
     {
         public string kind;
         public float x, y;
+        /// <summary>Solo "paraurti": da che parte finisce il binario, in gradi (0 = nord, 90 = est).</summary>
+        public float verso;
     }
 
     /// <summary>Incrocio col semaforo (Tools/semafori.py).</summary>
@@ -61,7 +63,7 @@ namespace Salento.World
     [Serializable]
     public class OsmArea
     {
-        /// <summary>piazza, parco, campo, parcheggio</summary>
+        /// <summary>piazza, parco, campo, parcheggio, banchina (marciapiede rialzato di stazione)</summary>
         public string kind;
         public string name;
         public List<float> points = new List<float>();
@@ -132,6 +134,11 @@ namespace Salento.World
             {
                 var pts = ToPoints(area.points, center, shift);
                 if (pts.Count < 3) continue;
+                if (area.kind == "banchina")
+                {
+                    Ferrovia.Marciapiede(buildings, mats, pts);
+                    continue;
+                }
                 Material m = area.kind == "piazza" ? mats.Basolato
                     : area.kind == "parcheggio" ? mats.Asfalto : mats.Prato;
                 // le piazze a chianche stanno sotto l'asfalto, come le vie del centro (lastricate prima)
@@ -1900,6 +1907,7 @@ namespace Salento.World
                 }
             }
             yield return Segnaletica.Costruisci(data, center + new Vector3(shift.x, 0f, shift.y), data.radius, props, mats, free, furniture);
+            var banchine = data.areas.FindAll(a => a.kind == "banchina").ConvertAll(a => ToPoints(a.points, center, shift).ConvertAll(q => new Vector2(q.x, q.z)));
             int no = 0;
             foreach (var o in data.oggetti)
             {
@@ -1907,8 +1915,10 @@ namespace Salento.World
                 Vector3 p = center + new Vector3(o.x + shift.x, 0f, o.y + shift.y);
                 var p2 = new Vector2(p.x, p.z);
                 if (!free(p, 0.3f, 0f)) continue;
+                if (banchine.Exists(b => PolygonUtil.Contains(b, p2))) p += Vector3.up * Ferrovia.AltoMarciapiede;
                 switch (o.kind)
                 {
+                    case "paraurti": Ferrovia.Paraurti(solid, mats, p, o.verso); break;
                     case "albero": addTree(p, 6.5f); trees.Add(p2); break;
                     case "lampione": addLamp(p); lamps.Add(p2); break;
                     case "cestino": addBin(p); furniture.Add(p2); break;
@@ -2227,7 +2237,7 @@ namespace Salento.World
             return false;
         }
 
-        static void Flat(MeshBuilder mb, List<Vector3> pts, float y)
+        internal static void Flat(MeshBuilder mb, List<Vector3> pts, float y)
         {
             var poly = new List<Vector2>(pts.Count);
             foreach (var p in pts) poly.Add(new Vector2(p.x, p.z));

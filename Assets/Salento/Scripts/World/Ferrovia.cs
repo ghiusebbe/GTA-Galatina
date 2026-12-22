@@ -350,7 +350,57 @@ namespace Salento.World
             }
         }
 
-        // ---- stazioni ----
+        // ---- scali e stazioni ----
+
+        /// <summary>Tronchino in fondo a un binario di servizio: due montanti fatti con pezzi di rotaia, i puntoni dietro e la traversa
+        /// a fasce coi due respingenti.</summary>
+        /// <param name="p">dove finiscono le rotaie</param>
+        /// <param name="verso">da che parte finisce il binario, in gradi</param>
+        public static void Paraurti(MeshBatcher b, SalentoMaterials m, Vector3 p, float verso)
+        {
+            const float z = -1.5f, larga = 2.52f;
+            const int fasce = 6;
+            Quaternion q = Quaternion.Euler(0f, verso, 0f);
+            Vector3 P(float x, float y, float l) => p + q * new Vector3(x, y, l);
+            var ferro = b.Get(m.Ferro);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float x = Scartamento * s;
+                Viadotti.Asta(ferro, P(x, -0.1f, z), P(x, 1.32f, z), 0.15f);
+                Viadotti.Asta(ferro, P(x, 1.15f, z), P(x, Rotaia, -0.15f), 0.12f);
+                ferro.AddBox(P(0.875f * s, 0.95f, z - 0.3f), new Vector3(0.36f, 0.34f, 0.18f), verso, true);
+            }
+            for (int k = 0; k < fasce; k++)
+                b.Get(k % 2 == 0 ? m.Tenda : m.Calce).AddBox(P(larga * ((k + 0.5f) / fasce - 0.5f), 0.95f, z - 0.14f), new Vector3(larga / fasce, 0.34f, 0.14f), verso, true);
+        }
+
+        /// <summary>Altezza delle banchine: la stessa del modello della stazione (Modelli/stazione.py).</summary>
+        public const float AltoMarciapiede = 0.28f;
+
+        /// <summary>Banchina rialzata fra due binari, dal suo contorno: lastre, ciglio di pietra chiara e riga gialla sui lati lunghi.</summary>
+        public static void Marciapiede(MeshBatcher b, SalentoMaterials m, List<Vector3> bordo)
+        {
+            var pts = new List<Vector3>(bordo);
+            if (pts.Count > 3 && (pts[0] - pts[pts.Count - 1]).sqrMagnitude < 0.01f) pts.RemoveAt(pts.Count - 1);
+            float area = 0f;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                Vector3 p = pts[i], q = pts[(i + 1) % pts.Count];
+                area += p.x * q.z - q.x * p.z;
+            }
+            OsmTownBuilder.Flat(b.Get(m.Lastrico), pts, AltoMarciapiede);
+            for (int i = 0; i < pts.Count; i++)
+            {
+                Vector3 p = pts[i], q = pts[(i + 1) % pts.Count], d = (q - p).normalized;
+                Vector3 fuori = new Vector3(d.z, 0f, -d.x) * Mathf.Sign(area), su = Vector3.up * AltoMarciapiede;
+                Superstrada.Faccia(b.Get(m.Cordolo), p + Vector3.down * 0.3f, p + su, q + su, q + Vector3.down * 0.3f, fuori);
+                if ((q - p).sqrMagnitude < 64f) continue;
+                void Riga(Material mat, float da, float a, float y) =>
+                    Superstrada.Faccia(b.Get(mat), p - fuori * da + Vector3.up * y, p - fuori * a + Vector3.up * y, q - fuori * a + Vector3.up * y, q - fuori * da + Vector3.up * y, Vector3.up);
+                Riga(m.Cordolo, 0f, 0.45f, AltoMarciapiede + 0.01f);
+                Riga(m.RigaGialla, 0.6f, 0.75f, AltoMarciapiede + 0.01f);
+            }
+        }
 
         public static bool EStazione(PoiData poi) => poi.landmark == "stazione";
 

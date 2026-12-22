@@ -330,6 +330,9 @@ def convert(osm_path, town_id, radius=None, fill=True):
 
         if "highway" in tags and tags["highway"] not in SKIP_HIGHWAY:
             hw = tags["highway"]
+            if hw in ("footway", "pedestrian", "path", "cycleway", "steps") and (
+                    tags.get("location") == "underground" or tags.get("tunnel") == "yes" and tags.get("layer", "0").startswith("-")):
+                continue            # sottopassaggi pedonali: sono sotto terra (a Lecce tagliavano lo scalo)
             width = ROAD_WIDTH.get(hw.replace("_link", ""), 6)
             if "width" in tags:
                 try:
