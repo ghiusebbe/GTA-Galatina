@@ -20,6 +20,10 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 - Posizione di un luogo con `town`: centro del paese + metri reali da (lat, lon) + `offset` (`x` = est, `y` = nord).
   Formula identica a `GeoProjection.RealMetersBetween`: x = Δlon · 111320 · cos(lat origine), y = Δlat · 110574.
 - `heading` ruota il luogo: la facciata guarda a **0 = sud, 90 = ovest, 180 = nord, 270 = est**.
+- **Case della mappa dentro un modello** (un loggiato murato, una vetrata coperta): il gioco toglie una casa solo se il suo centro
+  cade nella `clearArea`, quindi un isolato grande resta intero. Allarga la `clearArea` fino al retro dei volumi del modello (30 cm
+  meno della loro profondità) e lancia `python3 Tools/stacca_case.py <id luogo>`: divide le case lungo quella linea. Accorciare
+  solo le sagome non basta: nel vuoto il gioco rimette case generate.
 - `clearRadius`: raggio (m) in cui il gioco non mette case generate. Va > 0 se il luogo non ha una sagoma OSM sotto
   e lì ci sarebbero edifici procedurali.
 - Se un luogo ha un modello (`Landmarks/<id>.prefab`), il gioco toglie la sagoma OSM **che contiene il punto del luogo**:
@@ -144,6 +148,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/altezze_dbt.py -- <id paese>                # SEMPRE dopo osm_to_salento
 "$B" -b --python Tools/correggi_chiese.py                          # poi: correzioni a mano delle chiese (tutti i paesi)
 "$B" -b --python Tools/altezze_ctr.py -- <id paese>                # poi: altezza vera casa per casa (prima di terrapieni.py)
+python3 Tools/stacca_case.py nardo_piazza                          # solo Nardò, poi: case divise dietro Piazza Salandra
 "$B" -b --python Tools/dettagli_citta.py -- <id paese>             # poi: larghezze vie, verde, alberi, muri...
 "$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
