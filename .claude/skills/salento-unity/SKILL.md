@@ -31,7 +31,7 @@ poi cerca `error CS` nel log.
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
 | `World/SalentoAtmosphere.cs`, `World/Cielo.cs` | Ora, meteo, luce e nebbia; il cielo (`Cielo.shader`) prende da lì i colori. Le nuvole le disegna `Tools/genera_cielo.py`. Sole: est al mattino, sud a mezzogiorno, ovest la sera |
 | `World/Riva.cs`, `Porti.cs`, `TerraPaese.cs` | Costa dei paesi di mare che scende in acqua, porti, suoli (dati da `Tools/porti.py`) |
-| `World/Mura.cs` | Mura attorno a un pianoro (`Rilievo.Terrapieno`: due quote sullo stesso bordo), rampe, suolo di sopra |
+| `World/Mura.cs` | Mura fra due strati di terreno (`Rilievo.Terrapieno`: due quote sullo stesso bordo), ponti ad archi, porte a volta, rampe, suolo di ogni strato |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |
 | `Core/AutoLontana.cs` | Veicoli oltre i 40 m: un pezzo e un materiale solo (`Tools/veicoli_lontani.py`), con `LODGroup` |
@@ -53,7 +53,7 @@ poi cerca `error CS` nel log.
   `PropInstancer.Add` e `Lampioni.Add`. Un oggetto creato a mano (`Instantiate`, `new GameObject`, `Car.Create`,
   `Ped.Spawn`) va messo con `Rilievo.Su(p)` (p in piano) o `Rilievo.A(p)` (appoggiato a terra). Le posizioni che
   `SalentoWorld` dà al gioco (`TryGetPoi`, `GetTownCenter`, `FindFreeSpot`) sono già alla quota vera; dentro i
-  costruttori non usarne la `y`. Dentro le mura di Gallipoli `Rilievo.Quota` dà il pianoro; `QuotaBassa` è il terreno ai piedi
+  costruttori non usarne la `y`. Dentro le mura di Gallipoli e Otranto `Rilievo.Quota` dà lo strato più alto (su un ponte, il ponte; per il suolo sotto: `QuotaStrato`); `QuotaBassa` è il terreno ai piedi
   del muro (riva, moli). Mai scrivere `y = 0` per dire "a terra".
 - Niente `Find`, `FindObjectOfType` o `GetComponent` dentro `Update`: prendi i riferimenti una volta e tienili.
 - Gli strumenti dell'editor vanno in `Scripts/Editor/` con `[MenuItem("Salento/...")]`.

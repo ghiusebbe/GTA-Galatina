@@ -887,7 +887,65 @@ def muso_dai_nomi(objs):
     return "+Y" if v.y > 0 else "-Y"
 
 
-def ruote_da_isole(objs):
+def raddrizza_sterzo(isole, davanti, dietro, spec):
+    """Scooter esportato col manubrio girato: il corpo torna dritto (asse della ruota dietro di traverso) e manubrio,
+    parafango e ruota davanti girano attorno al perno. spec: "perno" [y, z] e "zone": girano i pezzi che
+    stanno per intero nella "scatola" [x0, x1, y0, y1, z0, z1], attorno a un asse inclinato di "inclina" gradi (0 =
+    verticale: c'è chi gira la ruota così e il manubrio attorno al cannotto), più "gira" gradi e "x" metri di ritocco."""
+    def punti(o):
+        return np.array([v.co[:] for v in o.data.vertices])
+
+    def asse(o):                            # la direzione in cui la gomma è più sottile
+        p = punti(o)
+        a = np.linalg.eigh(np.cov((p - p.mean(0)).T))[1][:, 0]
+        return Vector(a if a[0] > 0 else -a)
+
+    def muovi(o, m):
+        nn = normali_salve(o, m)
+        o.data.transform(m)
+        o.data.update()
+        rimetti_normali(o, nn)
+
+    def centro(o):
+        p = punti(o)
+        return Vector((p.min(0) + p.max(0)) / 2)
+    a, c = asse(dietro), centro(dietro)
+    m = Matrix.Rotation(-math.atan2(a.y, a.x), 4, "Z") @ Matrix.Translation((-c.x, -c.y, 0))
+    m = Matrix.Translation((0, c.y, 0)) @ m
+    for o in isole:
+        muovi(o, m)
+    y0, z0 = spec["perno"]
+    perno, a = Vector((0, y0, z0)), asse(davanti)
+    ang = -math.atan2(a.y, a.x)             # l'angolo che riporta di traverso l'asse della ruota
+    scatole = {o: (punti(o).min(0), punti(o).max(0)) for o in isole}
+    for zona in spec["zone"]:               # ogni zona (manubrio; ruota e parafango) poi si centra da sola
+        z, incl = np.array(zona["scatola"]), math.radians(zona.get("inclina", 0))
+        cannotto = Vector((0, math.sin(incl), math.cos(incl)))
+        m = Matrix.Translation(perno) @ Matrix.Rotation(ang + math.radians(zona.get("gira", 0)), 4, cannotto) @ Matrix.Translation(-perno)
+        girati = [o for o, (lo, hi) in scatole.items() if np.all(lo >= z[::2]) and np.all(hi <= z[1::2])]
+        for o in girati:
+            muovi(o, m)
+        x = np.concatenate([punti(davanti) if davanti in girati else punti(o) for o in girati])[:, 0]
+        dx = (x.min() + x.max()) / 2 - zona.get("x", 0.0)
+        for o in girati:
+            muovi(o, Matrix.Translation((-dx, 0, 0)))
+        print(f"[esterno] sterzo raddrizzato di {math.degrees(ang):.1f} gradi, {len(girati)} pezzi, centrati di {-dx:.3f} m")
+
+
+def cancella(arr, zone):
+    """Toglie marchi e scritte dipinti nella texture: ogni rettangolo [x, y, largo, alto] (pixel dall'alto) si riempie
+    sfumando fra i colori del suo bordo."""
+    arr = arr[::-1].copy()                  # riga 0 = alto
+    for x, y, w, h in zone:
+        q = arr[y - 1:y + h + 1, x - 1:x + w + 1, :3]
+        bordo = np.concatenate([q[0], q[-1], q[:, 0], q[:, -1]])
+        q[1:-1, 1:-1] = np.median(bordo, axis=0)
+        for _ in range(400):
+            q[1:-1, 1:-1] = (q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / 4
+    return arr[::-1]
+
+
+def ruote_da_isole(objs, sterzo=None):
     """Moto e scooter: le ruote sono pezzi staccati dentro un'unica mesh. Divido le isole, trovo le due
     gomme che toccano terra (le più grandi in basso, una davanti e una dietro) e segno con "ruota_moto"
     tutte le isole che stanno dentro la loro sfera (gomma, cerchio, mozzo)."""
@@ -925,6 +983,8 @@ def ruote_da_isole(objs):
     for o in isole:
         o.data.transform(m)
         o.data.update()
+    if sterzo:
+        raddrizza_sterzo(isole, *(g[0] for g in sorted(scelte, key=lambda g: g[3][1])), sterzo)
     info = []
     for o in isole:
         p = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices])
@@ -1002,6 +1062,8 @@ def costruisci(voce):
                 px = riduci(pixel(img), voce.get("texture_px", TEX_PX))
                 if nome == "plastica_sotto":      # la texture delle fessure (GenMaskTrim) ha l'alfa quasi a zero:
                     px[..., 3] = 1.0              # con quello i pezzi neri uscirebbero trasparenti
+                if nome in voce.get("cancella", {}):
+                    px = cancella(px, voce["cancella"][nome])
                 ridotta = salva_png(f"{voce['id']}_{nome}_{len(cache)}", px)
             colore = (1, 1, 1) if ridotta is not None else COLORI.get(nome, colore_src(src) if src else (0.5, 0.5, 0.5))
             nome_m = nome if not any(k[0] == nome for k in cache if isinstance(k, tuple)) else f"{nome}_{len(cache)}"
@@ -1009,7 +1071,7 @@ def costruisci(voce):
         return cache[chiave]
 
     if voce.get("ruote") == 2:
-        objs = ruote_da_isole(objs)
+        objs = ruote_da_isole(objs, voce.get("sterzo"))
     gruppi, ruote = {}, {}
     for o in objs:
         m = RUOTA.search(o.name)

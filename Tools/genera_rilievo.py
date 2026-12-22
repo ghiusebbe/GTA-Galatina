@@ -396,10 +396,9 @@ def main():
     riva[:-1, :-1] |= bagnate; riva[1:, :-1] |= bagnate; riva[:-1, 1:] |= bagnate; riva[1:, 1:] |= bagnate
     h = np.where(riva | ~terra_n, forza * q_strada, np.maximum(h, 0.0))
 
-    # --- città su un pianoro chiuso da mura (Gallipoli vecchia): due quote, dentro e fuori dal giro
+    # --- città chiuse da mura (Gallipoli e Otranto vecchie): due quote, dentro e fuori dal giro
     h = h.astype(np.float64)
-    pianori = [(s, per_id[k], terrapieni.strati(s, h, X, Z, per_id[k], cos0, riva, terra_n))
-               for k, s in terrapieni.sorgenti().items() if k in per_id]
+    pianori = terrapieni.tutti(h, X, Z, per_id, cos0, riva, terra_n)
 
     # --- controlli e scrittura
     gz, gx = np.gradient(np.maximum(h, 0), CELLA)

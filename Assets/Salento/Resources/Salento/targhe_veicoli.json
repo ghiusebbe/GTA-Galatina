@@ -34,7 +34,7 @@
   {"ant": {"f": 2.2909, "u": 0.0777, "l": 0.0, "pitch": 0.0, "fondo": 0.005, "su": "ParaurtiAnt", "formato": "bianca_ant"}, "post": {"f": -2.091, "u": 0.1787, "l": -0.0001, "pitch": -17.7, "fondo": 0.005, "su": "ParaurtiPost", "formato": "bianca_lunga"}, "model": 451},
   {"ant": {"f": 2.9278, "u": 0.2781, "l": -0.0005, "pitch": -9.5, "fondo": 0.005, "su": "ParaurtiAnt", "formato": "nera_ant"}, "post": {"f": -3.3448, "u": 0.2254, "l": -0.3026, "pitch": 4.5, "fondo": 0.005, "su": "ParaurtiPost", "formato": "nera_quadra"}, "model": 455},
   {"post": {"f": -0.9349, "u": 0.5067, "l": 0.0, "pitch": 14.3, "fondo": 0.01, "su": "Meccanica", "formato": "moto"}, "model": 461},
-  {"post": {"f": -0.9047, "u": 0.1591, "l": -0.018, "pitch": 24.0, "fondo": 0.005, "su": "Scocca", "formato": "moto"}, "model": 462},
+  {"post": {"f": -0.8985, "u": 0.1563, "l": -0.018, "pitch": 24.0, "fondo": 0.005, "su": "Scocca", "formato": "moto"}, "model": 462},
   {"post": {"f": -1.1703, "u": 0.1778, "l": 0.0, "pitch": -14.3, "fondo": 0.025, "su": "Meccanica", "formato": "moto_vecchia"}, "model": 463},
   {"ant": {"f": 1.9758, "u": 0.1153, "l": 0.0, "pitch": 0.0, "fondo": 0.025, "su": "ParaurtiAnt", "formato": "bianca_ant"}, "post": {"f": -1.8429, "u": 0.4441, "l": 0.0035, "pitch": 4.5, "fondo": 0.005, "su": "DettagliScocca", "formato": "bianca_lunga"}, "model": 466},
   {"ant": {"f": 1.8311, "u": 0.113, "l": 0.0, "pitch": 0.0, "fondo": 0.005, "su": "ParaurtiAnt", "formato": "nera_ant"}, "post": {"f": -2.085, "u": 0.123, "l": 0.0, "pitch": 0.0, "fondo": 0.05, "su": "Scocca", "formato": "nera_quadra"}, "model": 467},

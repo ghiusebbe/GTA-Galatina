@@ -42,6 +42,8 @@ namespace Salento.Missions
         public float fwdGrip;
         public float sideGrip;
         public float[] seat;   // posto di guida [x, y, z] in metri: serve alle moto, ognuna ha la sella alla sua altezza
+        public float[] manubrio;   // moto: manopola destra, capo interno e capo esterno [x, y, z, x, y, z] in metri (Core/ManiManubrio.cs)
+        public float gambe;        // moto con la carena larga: di quanti gradi si aprono le ginocchia
 
         public string DisplayName => string.IsNullOrEmpty(modello) ? marca : $"{marca} {modello}";
     }

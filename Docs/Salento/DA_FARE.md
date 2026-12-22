@@ -145,7 +145,17 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Rifatti il 22/12/2026 in una sessione cloud, **non provati in gioco** (il C# compila; lo shader è stato compilato e disegnato fuori da Unity, e i suoi confini coincidono con quelli del C#). Contrade irregolari orientate come la strada più vicina, divise in strisce e in campi da 0,4 a 1,7 ettari, vicini a quelli veri del DBT Puglia; ulivi in file parallele al campo; stradelle bianche fra certe contrade (solo disegnate). Alberi: circa quanti prima.
   - Da guardare: errori dello shader `Salento/Terreno` in Console (se c'è, il terreno diventa rosa); i fotogrammi in campagna; dall'elicottero o dalla mappa, se il disegno convince; se le stradelle finiscono male contro strade e paesi.
   - Le formule stanno in due posti che devono restare uguali: `Scripts/World/Campi.cs` e la funzione `campi` di `Terreno.shader`.
+- [ ] **Monumento ai Caduti di Galatina nel punto sbagliato** (segnalato dall'utente il 22/12/2026, non ancora corretto).
+  - Posto vero: x −91,4, y 87,7 dal centro, in mezzo all'aiuola rotonda del giardino di Piazza Alighieri, fronte a sud-sud-est (156°). Confermato da OSM (way 424639642), foto aerea e scheda del Catalogo dei beni culturali ICCD12428539 (opera del 1928). L'aiuola e il vialetto ad anello nel gioco ci sono già.
+  - Causa: `Tools/dettagli_citta.py` legge solo i nodi OSM, non le sagome, e chiama `monumento` ogni targa, busto e statua; `OsmTownBuilder.cs` li disegna tutti col modello `monumento_caduti`. A Galatina sono 10 punti sbagliati, compresi quelli accanto alla Pupa e nella villa. Lo stesso negli altri paesi (a Lecce i busti della villa).
+  - Inoltre `CentroPiazza` in `OsmTownBuilder.cs` inventa un monumento ai caduti a caso in mezzo alle piazze grandi.
+  - Com'è quello vero: gradinata di circa 5,5 m di lato, blocco di roccia col fante in bronzo davanti, cippo rastremato con la scritta e la lampada votiva, in cima la Patria con elmo, scudo e lancia; circa 11 m in tutto (stima dalla foto).
+- [ ] **Altezze delle case**: troppo alte in quasi tutti i paesi, perché ogni isolato prendeva quella del suo palazzo più alto
+  - Rifatte il 22/12/2026 in una sessione cloud, **non provate in gioco** (il C# compila; i 23 paesi sono stati costruiti fuori da Unity col codice vero, e alcuni guardati). `Tools/altezze_ctr.py`: gronda, piede e muri divisori dalla Carta Tecnica 1:5.000. Copertino da 12 a 7 m di media, Castro da 11 a 7, Nardò da 10,5 a 8; Gallipoli vecchia invece sale da 9 a 10. Tolti anche circa 650 isolati disegnati due volte (OpenStreetMap e DBT). Le stanze sul terrazzo ora stanno arretrate, e la facciata resta alta come quella vera.
+  - Da guardare: Copertino vecchia (il paese con più case: fotogrammi al secondo e caricamento); si entra nei negozi; niente fessure fra una casa e l'altra; i tetti a quote diverse dall'elicottero.
+  - Da sapere: circa 6.700 edifici su 33.000 non hanno una quota nella carta (capanni, case più nuove del 2008, chiese) e tengono l'altezza di prima.
 - [ ] **Castro**: blocco di tufo dietro al castello
+  - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro
 - [ ] **Isolati grandi**: il centro resta un tetto unico (le terrazze coprono solo la fascia dietro le facciate)
 - [ ] **Rilievo vero**: gobbe e solchi sono solo colore, le facce del terreno restano piane da 25 m
@@ -160,7 +170,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Isolati in salita**: un isolato intero stava a una quota sola e a valle un muraglione copriva portoni e vetrine (via De Pace a Gallipoli, Castro)
   - Scritto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; i paesi sono stati costruiti fuori da Unity col codice vero e guardati). `OsmTownBuilder.Gradoni`: 462 isolati in 12 paesi diventano file di case, ognuna alla sua quota, con il muro in comune liscio. Castro ha quasi il doppio dei triangoli di prima.
   - Da guardare: fotogrammi al secondo e tempo di caricamento a Castro; si entra nei negozi di via De Pace; nessuna fessura fra una casa e l'altra.
-- [ ] **Otranto vecchia**: sul porto le case sono alte 5-6 piani perché l'altezza vera comprende i bastioni, che nel gioco mancano. Servono le mura, come a Gallipoli (`Tools/terrapieni.py`)
+- [ ] **Otranto vecchia**: sul porto le case erano alte 5-6 piani perché l'altezza vera comprende i bastioni, che nel gioco mancavano
+  - Scritta il 22/12/2026 in una sessione cloud, **non provata in gioco** (il C# compila; la zona è stata costruita fuori da Unity col codice vero e guardata). Mura, fossato, castello sul suo basamento, Torre Matta, Porta Terra, Porta Alfonsina, ponte della strada e ponte del castello ad archi (`Mura.cs`, `Rilievo.cs`, `Tools/terrapieni.py`). Le altezze di 31 isolati ora si contano dalla strada in cima alle mura.
+  - Da guardare: a piedi da Porta Terra e da Porta Alfonsina fino alla cattedrale; dalla strada al castello sui due ponti; la passeggiata del fossato **sotto** gli archi, da soli e coi passanti; la scala dal lungomare agli scogli; che non si cada attraverso il suolo lungo i muri; il tempo di caricamento arrivando a Otranto.
+  - Da sapere: un personaggio fatto comparire proprio sotto un ponte finirebbe sopra (`Rilievo.Quota` dà il piano del ponte).
+  - Manca: modello vero di Torre Matta (cannoniere, sale interne) e di Porta Terra (stemma, epigrafe): oggi sono corpi di muro con le misure giuste.
 - [ ] **Nardò**: innestare la Guglia dell'Immacolata dettagliata (`nardo_guglia_immacolata` nello script) nella piazza
 - [ ] **Castello di Gallipoli**: scegliere la versione
 - [ ] **Paesi non ricontrollati** dopo le ultime modifiche: Copertino e Corigliano (fossati), Torre San Giovanni e Porto Cesareo (scoglio a quota bassa)

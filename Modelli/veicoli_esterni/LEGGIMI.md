@@ -15,7 +15,7 @@ nei crediti del gioco. I modelli sono stati **modificati** (vedi sopra).
 | `sanremo_70.zip` | ["Sanremo '70 - Low poly model"](https://sketchfab.com/3d-models/sanremo-70-low-poly-model-b2261c471645417a8b7e5882d541c248) | Daniel Zhabotinsky | 566 Fiet 130 Coupè |
 | `nevada_special_92.zip` | ["Nevada Special '92 - Retro Styled Model"](https://sketchfab.com/3d-models/nevada-special-92-retro-styled-model-f4ef1099f7de41d2a9867c6eae5d5275) | Daniel Zhabotinsky | 422 Mitsubushi L201 |
 | `shvan_92_ambulanza.zip` | ["Shvan '92 Ambulance - Low Poly model"](https://sketchfab.com/3d-models/shvan-92-ambulance-low-poly-model-2856dd3c61f940909dced9a5c0379484) | Daniel Zhabotinsky | 416 Ambulanza 118 (livrea italiana nostra) |
-| `old_scooter.zip` | ["Old Scooter"](https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9) | [Nadia Ribitis](https://sketchfab.com/ribitis) | 462 Piaggo Vespetta 125 (senza cavalletto) |
+| `old_scooter.zip` | ["Old Scooter"](https://sketchfab.com/3d-models/old-scooter-5e9b5072b2224ba982366490ad5f31d9) | [Nadia Ribitis](https://sketchfab.com/ribitis) | 462 Piaggo Vespetta 125 (senza cavalletto, sterzo dritto, senza marchi) |
 | `french_delivery_van.zip` | ["French delivery van - Low poly model"](https://sketchfab.com/3d-models/french-delivery-van-low-poly-model-a350a422d200485ea57778dc42139edc) | Daniel Zhabotinsky | 588 Citrona Acca Pasticceria |
 | `kiri_86.zip` | ["Kiri '86 - Low poly model"](https://sketchfab.com/3d-models/kiri-86-low-poly-model-5c17c582ef9549798f694b660feea42a) | Daniel Zhabotinsky | 492 Lancetta Prismo |
 | `tozzo_98.zip` | ["Tozzo '98 - Low poly model"](https://sketchfab.com/3d-models/tozzo-98-low-poly-model-d43bb748da364af2b3f0a9348365f0fb) | Daniel Zhabotinsky | 516 Alfa Remo 157 |
