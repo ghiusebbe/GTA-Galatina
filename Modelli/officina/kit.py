@@ -42,6 +42,8 @@ LUCI = {
     "fanale_quadro": (1040, 620, 1196, 800),          # arancio sopra, rosso sotto (berline anni '80)
     "freccia_arancio": (1530, 850, 1750, 1010),
     "fendinebbia": (1240, 1500, 1440, 1590),          # vetro chiaro rigato
+    "faro_rettangolare": (1440, 344, 1786, 464),      # faro largo rigato (utilitarie anni '80 e '90)
+    "freccia_ambra": (1066, 866, 1234, 990),          # arancio pieno, accanto al faro
 }
 UV_NERO_LUCI = (0.635, 0.121)  # punto nero della stessa texture: bordi e fianchi dei fari
 
@@ -470,17 +472,45 @@ def scafo_a_binari(binari, stazioni, tra, spigoli=(), tappi=True):
     return bm, anelli
 
 
-def inclina_faccia(bm, y_faccia, profilo, sfuma=0.15):
+def scorrimento(y_faccia, profilo, sfuma=0.15, arco=None, sfuma_arco=0.30):
+    """Quanto scorre lungo Y un punto (x, y, z) con `inclina_faccia`: ritorna la funzione dy(x, y, z). Serve anche alla
+    ricetta per scrivere i binari alla loro posizione finale: la quota a una stazione y si legge a y + dy."""
+    zs, ys = tab(profilo)
+    xs, ds = tab(arco) if arco else ([0.0, 1.0], [0.0, 0.0])
+
+    def dy(x, y, z):
+        d = abs(y - y_faccia)
+        a = (float(np.interp(z, zs, ys)) - y_faccia) * (1.0 - d / sfuma) ** 2 if d < sfuma else 0.0
+        b = float(np.interp(abs(x), xs, ds)) * (1.0 - d / sfuma_arco) ** 2 if arco and d < sfuma_arco else 0.0
+        return a + b
+    return dy
+
+
+def inclina_faccia(bm, y_faccia, profilo, sfuma=0.15, arco=None, sfuma_arco=0.30):
     """Muso o coda che non sono verticali (pendono in avanti, o la lamiera rientra verso il basso): `scafo_a_binari`
     chiude la scocca con una faccia piana a `y_faccia`. `profilo` = [(z, y)] della lamiera letta di fianco a
     griglia metrica (la y più sporgente è `y_faccia`). I vertici entro `sfuma` metri dalla faccia scorrono lungo Y
     quanto chiede il profilo alla loro quota, sempre meno allontanandosi. Da chiamare subito dopo lo scafo, prima
-    dei tagli."""
-    zs, ys = tab(profilo)
+    dei tagli.
+    `arco` = [(|x|, dy)]: muso o coda curvi visti da sopra (di quanto la lamiera va indietro lontano dal centro,
+    letto sulla vista da sopra); vuole `tappo_a_strisce` prima, se no la faccia non ha vertici per piegarsi.
+    Per non ripiegare la lamiera: 2 * scorrimento / sfuma, sommato sui due, deve restare sotto 1."""
+    dy = scorrimento(y_faccia, profilo, sfuma, arco, sfuma_arco)
     for v in bm.verts:
-        d = abs(v.co.y - y_faccia)
-        if d < sfuma:
-            v.co.y += (float(np.interp(v.co.z, zs, ys)) - y_faccia) * (1.0 - d / sfuma) ** 2
+        v.co.y += dy(v.co.x, v.co.y, v.co.z)
+    bm.normal_update()
+
+
+def tappo_a_strisce(bm, y_faccia, xs, zs=()):
+    """Taglia la faccia che chiude la scocca a `y_faccia` in strisce verticali alle ascisse `xs` (e orizzontali alle quote
+    `zs`): così `inclina_faccia` con `arco` la può curvare. Al posto di `tappi_in_triangoli`, che poi va chiamato
+    lo stesso per i pezzi con più di quattro lati."""
+    for k, valori in ((0, xs), (2, zs)):
+        no = Vector((1, 0, 0)) if k == 0 else Vector((0, 0, 1))
+        for c in valori:
+            facce = [f for f in bm.faces if all(abs(v.co.y - y_faccia) < 1e-5 for v in f.verts)]
+            geom = facce + list({e for f in facce for e in f.edges}) + list({v for f in facce for v in f.verts})
+            bmesh.ops.bisect_plane(bm, geom=geom, plane_co=no * c, plane_no=no)
     bm.normal_update()
 
 
@@ -612,13 +642,15 @@ def facce_passaruota(bm, ruote, tolleranza=0.003):
     return out
 
 
-def taglia_vista(bm, poli, vista, segno=1, scelta=None, locale=False, soglia=0.25):
+def taglia_vista(bm, poli, vista, segno=1, scelta=None, locale=False, soglia=0.25, convesso=False):
     """Taglia la carrozzeria lungo i lati del poligono `poli` (coordinate della vista: fianco (y, z), fronte e
     dietro (x, z), sopra (x, y)), solo sulle facce che guardano verso chi osserva (o scelte da `scelta`), e ritorna
     le facce che stanno dentro il poligono: per finestrini, sportelli, pannelli disegnati sulla vista.
     `locale`: ogni lato taglia solo il suo tratto, come un coltello (i pezzi di taglio che escono dal lato
     vengono richiusi): molti meno triangoli per solchi e linee curve. `soglia`: quanto una faccia deve guardare
-    verso chi osserva (coseno); più bassa per i vetri molto inclinati, dove il vetro raccorda col cofano."""
+    verso chi osserva (coseno); più bassa per i vetri molto inclinati, dove il vetro raccorda col cofano.
+    `convesso`: per i poligoni convessi (i vetri): ogni lato taglia solo le facce rimaste dentro i lati precedenti.
+    La lamiera intorno resta quasi intera: i tagli in più, sui montanti curvi, si vedono come macchie nei riflessi."""
     d = _direzione(vista, segno)
     (a, b), _ = _VISTE[vista]
     def guarda(f):
@@ -628,6 +660,8 @@ def taglia_vista(bm, poli, vista, segno=1, scelta=None, locale=False, soglia=0.2
         vs = [v.co[b] for v in f.verts]
         return (min(us) <= max(u0, u1) + m and max(us) >= min(u0, u1) - m and
                 min(vs) <= max(v0, v1) + m and max(vs) >= min(v0, v1) - m)
+    if convesso:
+        return _taglia_convesso(bm, poli, a, b, vista, d, guarda)
     vecchi = set(bm.verts)
     for i in range(len(poli)):
         (u0, v0), (u1, v1) = poli[i - 1], poli[i]
@@ -645,6 +679,33 @@ def taglia_vista(bm, poli, vista, segno=1, scelta=None, locale=False, soglia=0.2
         _richiudi_tagli(bm, poli, a, b, vecchi)
     bm.normal_update()
     return [f for f in bm.faces if guarda(f) and _dentro((f.calc_center_median()[a], f.calc_center_median()[b]), poli)]
+
+
+def _taglia_convesso(bm, poli, a, b, vista, d, guarda, eps=1e-5):
+    """Il taglio di `taglia_vista` per un poligono convesso: a ogni lato restano in gioco solo le facce che hanno
+    qualcosa dentro. Prima i lati lunghi: così quelli corti (i capi di una fessura) tagliano solo la striscia."""
+    area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(poli, poli[1:] + poli[:1]))
+    verso = 1 if area > 0 else -1
+    bm.normal_update()
+    facce = [f for f in bm.faces if guarda(f)]             # liste e non insiemi: stesso modello a ogni giro
+    for i in sorted(range(len(poli)), key=lambda k: -math.dist(poli[k - 1], poli[k])):
+        (u0, v0), (u1, v1) = poli[i - 1], poli[i]
+        lungo = math.hypot(u1 - u0, v1 - v0)
+        if lungo < 1e-9:
+            continue
+        def dentro(v):                       # metri dentro il lato (negativo: fuori)
+            return verso * ((u1 - u0) * (v.co[b] - v0) - (v1 - v0) * (v.co[a] - u0)) / lungo
+        facce = [f for f in facce if any(dentro(v) > eps for v in f.verts)]
+        if not facce:
+            return []
+        p0, p1 = _da_vista(vista, u0, v0, 0), _da_vista(vista, u1, v1, 0)
+        geom = list(dict.fromkeys(v for f in facce for v in f.verts)) + \
+            list(dict.fromkeys(e for f in facce for e in f.edges)) + facce
+        r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=p0, plane_no=(p1 - p0).cross(d).normalized())
+        nuove = [g for g in r["geom"] if isinstance(g, bmesh.types.BMFace)]
+        facce = [f for f in dict.fromkeys(facce + nuove) if f.is_valid]
+    bm.normal_update()
+    return [f for f in facce if _dentro((f.calc_center_median()[a], f.calc_center_median()[b]), poli)]
 
 
 def _richiudi_tagli(bm, poli, a, b, vecchi, eps=1e-5):
@@ -744,6 +805,19 @@ def riquadro(u0, v0, u1, v1, r=0.0, n=3):
             a = math.radians(a0 + 90 * k / n)
             out.append((cu + r * math.cos(a), cv + r * math.sin(a)))
     return out
+
+
+def allarga(poli, d):
+    """Poligono convesso spinto in fuori di `d` metri su ogni lato (la guarnizione nera attorno a un vetro)."""
+    P = np.array(poli, float)
+    P = P[np.linalg.norm(P - np.roll(P, 1, axis=0), axis=1) > 1e-4]
+    area = float(np.sum(P[:, 0] * np.roll(P[:, 1], -1) - np.roll(P[:, 0], -1) * P[:, 1]))
+    t = np.roll(P, -1, axis=0) - P
+    t /= np.linalg.norm(t, axis=1)[:, None]
+    n = np.stack([t[:, 1], -t[:, 0]], 1) * (1 if area > 0 else -1)          # normale in fuori di ogni lato
+    m = n + np.roll(n, 1, axis=0)
+    m /= np.maximum((m * m).sum(1), 0.8)[:, None] / 2                        # agli angoli: incrocio dei due lati
+    return [tuple(float(c) for c in p) for p in P + m * d]
 
 
 def specchia_u(poli):
@@ -1066,20 +1140,23 @@ def luce_avvolta(dest, bm_src, raggi, z0, z1, rett, sporge=0.012, righe=3, fianc
     destra per chi lo guarda: da ogni origine, fuori dalla scocca, un raggio orizzontale cerca la lamiera a
     `righe` quote fra `z0` e `z1`. Il vetro sta `sporge` fuori dalla lamiera; la texture `rett` corre lungo il
     nastro (u = strada fatta, v = quota). I bordi tornano alla lamiera, neri. Ritorna False se un raggio manca
-    la scocca."""
+    la scocca. `raggi` può essere una funzione della quota, raggi(z) -> lista (sempre lungo uguale): per i fari col
+    bordo interno obliquo."""
     from mathutils.bvhtree import BVHTree
     albero = BVHTree.FromBMesh(bm_src)
     zs = [float(z) for z in np.linspace(z0, z1, righe)]
     out = bmesh.new()
     fuori, dentro = [], []
-    for (ox, oy), (dx, dy) in raggi:
-        d = Vector((dx, dy, 0.0)).normalized()
-        colpi = [albero.ray_cast(Vector((ox, oy, z)), d)[0] for z in zs]
+    per_quota = [raggi(z) if callable(raggi) else raggi for z in zs]
+    raggi = per_quota[0]
+    for colonna in zip(*per_quota):
+        dd = [Vector((dx, dy, 0.0)).normalized() for _, (dx, dy) in colonna]
+        colpi = [albero.ray_cast(Vector((ox, oy, z)), d)[0] for z, d, ((ox, oy), _) in zip(zs, dd, colonna)]
         if None in colpi:
             out.free()
             return False
-        fuori.append([out.verts.new(h - d * sporge) for h in colpi])
-        dentro.append([out.verts.new(h + d * 0.004) for h in colpi])
+        fuori.append([out.verts.new(h - d * sporge) for h, d in zip(colpi, dd)])
+        dentro.append([out.verts.new(h + d * 0.004) for h, d in zip(colpi, dd)])
     m = righe // 2
     strada = [0.0]
     for a, b in zip(fuori, fuori[1:]):
@@ -1136,6 +1213,8 @@ def rett_luce(nome, margine=4):
 
 
 UV_SCURO = (0.94, 0.95)        # punto nero della texture UCB_GenMaskTrim: fessure, guarnizioni, maniglie
+UV_PLASTICA = (0.906, 0.781)   # grigio scuro pieno della texture UCB_BOTTOM_GT (materiale "sotto"): paraurti e fasce di
+                               # plastica nera; accanto al nero delle fessure si legge
 
 
 def uv_punto(bm, facce, punto=UV_SCURO):
@@ -1157,10 +1236,11 @@ def uv_scatola(bm, facce, scala=1.0):
             l[uv].uv = (l.vert.co[a] * scala, l.vert.co[b] * scala)
 
 
-def apri_finestra(bm, scelta, rientro=0.006, cornice=0.016):
+def apri_finestra(bm, scelta, rientro=0.006, cornice=0.016, fianchi=False):
     """Toglie dalla carrozzeria le facce scelte (finestrino) e ritorna (vetro, guarnizione) come bmesh nuovi:
     il vetro è la stessa forma, rientrata di `rientro`; la guarnizione è una striscia scura larga `cornice`
-    lungo il bordo del buco, sul piano del vetro."""
+    lungo il bordo del buco, sul piano del vetro. `fianchi`: chiude anche i 3 mm fra la lamiera e la guarnizione
+    (se no, guardando di sbieco, si vede attraverso)."""
     facce = [f for f in bm.faces if scelta(f)]
     if not facce:
         raise RuntimeError("finestra vuota: controlla i limiti")
@@ -1191,8 +1271,14 @@ def apri_finestra(bm, scelta, rientro=0.006, cornice=0.016):
                 pa, pb = a.co - n * rientro * 0.5, b.co - n * rientro * 0.5
                 q = [guarn.verts.new(p) for p in (pa, pb, pb + dentro, pa + dentro)]
                 fq = guarn.faces.new(q)
+                fq.normal_update()                             # una faccia nuova ha la normale a zero
                 if fq.normal.dot(n) < 0:
                     fq.normal_flip()
+                if fianchi:
+                    fq = guarn.faces.new([guarn.verts.new(p) for p in (a.co, b.co, pb, pa)])
+                    fq.normal_update()
+                    if fq.normal.dot(dentro) < 0:
+                        fq.normal_flip()
     bmesh.ops.delete(bm, geom=facce, context="FACES")
     return vetro, guarn
 
@@ -1230,10 +1316,41 @@ def alleggerisci(bm, gradi=2.0):
                              delimit={"MATERIAL"})
 
 
-def liscia(o, angolo=40):
-    """Ombreggiatura morbida con spigoli vivi oltre `angolo` gradi (come i modelli della serie)."""
+def liscia(o, angolo=40, pesata=False):
+    """Ombreggiatura morbida con spigoli vivi oltre `angolo` gradi (come i modelli della serie).
+    `pesata`: le facce grandi contano di più (per la scocca delle ricette nuove). Dopo i tagli restano schegge larghe
+    un capello con la normale a caso: senza peso storcono la luce delle facce vicine, e sembra un'ammaccatura."""
     o.data.shade_smooth()
     o.data.set_sharp_from_angle(angle=math.radians(angolo))
+    if pesata:
+        m = o.modifiers.new("pesata", "WEIGHTED_NORMAL")
+        m.mode, m.weight, m.keep_sharp = "FACE_AREA", 50, True
+        with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o]):
+            bpy.ops.object.modifier_apply(modifier=m.name)
+
+
+def paraurti_a_profilo(pianta, profilo, lato, y_fine, scende=0.0, piega_z=(0.0, 0.0)):
+    """Paraurti di plastica che avvolge muso o coda fino ai passaruota (anni '80 e '90): un guscio chiuso da scavare
+    poi con `passaruota`, con gli archi della scocca. `pianta` = [(x, y)] del bordo più in fuori visto da sopra,
+    dal centro (x = 0) al fianco sinistro; `profilo` = [(z, y)] al centro, letto di fianco, dal basso in alto;
+    `lato` = [(z, rientro)] di quanto il fianco sta dentro la pianta a quelle quote (da davanti o da dietro);
+    `y_fine`: dove si chiude, dentro il passaruota. `scende`: di quanto la piega (gli anelli fra le due quote
+    `piega_z`) si abbassa arrivando al passaruota. Un anello per ogni quota del profilo."""
+    y_punta, x_max = pianta[0][1], max(p[0] for p in pianta)
+    corsa = abs(pianta[-1][1] - y_punta)
+    verso = 1 if y_punta < y_fine else -1
+    anelli = []
+    for z, y in profilo:
+        d, e = abs(y - y_punta), float(np.interp(z, *tab(lato)))
+        giro = []
+        for px, py in pianta:                # l'anello intero scorre indietro, sempre meno verso il fianco: spostando
+            s = abs(py - y_punta)            # i punti lungo la normale gli angoli stretti si incrociano
+            k = min(1.0, max(0.0, s / corsa * 1.15 - 0.15))
+            giro.append((float(px * (1 - e / x_max)), float(py + verso * d * max(0.0, 1 - s / 0.40) ** 1.5),
+                         z - (scende * k if piega_z[0] <= z <= piega_z[1] else 0.0)))
+        giro.append((giro[-1][0], y_fine, giro[-1][2]))
+        anelli.append(giro + [(-x, yy, zz) for x, yy, zz in reversed(giro[1:])])
+    return loft(anelli)
 
 
 # ---- pezzi comuni delle ricette delle auto (scocca a binari) -------------------------------------------------
@@ -1329,18 +1446,20 @@ def tappi_in_triangoli(bm):
                           ngon_method="BEAUTY")
 
 
-def apri_vetri(off, bm, prove):
+def apri_vetri(off, bm, prove, convesso=False):
     """Apre i vetri: `prove` = [(nome del pezzo, poligono, vista, segno, scelta delle facce)]. Taglio intero
     (non locale: sulle facce larghe del tetto il coltello locale fa vetri a gradini), soglia bassa per parabrezza
     e lunotto inclinati. Crea i pezzi di vetro e unisce le guarnizioni scure alla carrozzeria.
     I vetri degli sportelli davanti si chiamano Glass_Driver (sinistra) e Glass_Passanger (destra): il convertitore
-    li affida agli sportelli che si aprono (linea del taglio in Modelli/sportelli.json)."""
+    li affida agli sportelli che si aprono (linea del taglio in Modelli/sportelli.json).
+    `convesso`: come in `taglia_vista`; per le ricette nuove conviene sempre (i contorni letti da `vetri` lo sono)."""
     guarnizioni = []
     for nome, poli, vista, s, scelta in prove:
-        facce = set(taglia_vista(bm, poli, vista, s, scelta, locale=False, soglia=0.25 if vista == "fianco" else 0.08))
+        facce = set(taglia_vista(bm, poli, vista, s, scelta, locale=False, soglia=0.25 if vista == "fianco" else 0.08,
+                                 convesso=convesso))
         if not facce:
             raise RuntimeError(f"{nome}: il poligono non trova la carrozzeria (controlla la scelta delle facce)")
-        vetro, guarn = apri_finestra(bm, lambda f: f in facce)
+        vetro, guarn = apri_finestra(bm, lambda f: f in facce, fianchi=convesso)
         off.oggetto(nome, vetro, off.m("vetro"))
         guarnizioni.append(guarn)
     for g in guarnizioni:
@@ -1359,15 +1478,17 @@ def scurisci_fondo(bm, dentro, y0, y1, z_max=0.33, soglia=0.09, materiale=1):
             f.material_index = materiale
 
 
-def guscio_interno(off, bm, archi, z_min=0.30, gradi=4.0, serve=None):
+def guscio_interno(off, bm, archi, z_min=0.30, gradi=4.0, serve=None, materiali=(0,)):
     """`Interior_Shell`: la lamiera vista da dentro, scura. Da chiamare DOPO `alleggerisci(bm)` (se no pesa il
     triplo). Le facce si scelgono dai vertici e non dal centro: dopo `alleggerisci` la fiancata è una faccia sola
     e il suo centro può cadere vicino al passaruota. `archi` = [(y, z, r, ...)] dei passaruota (le vasche restano
     fuori). `serve(faccia)`: falso per la lamiera che dai vetri non si vede mai (vano motore, baule sotto la
     cappelliera): lì il guscio non si fa. Il convertitore non lo semplifica (a 2,5 cm dalla lamiera la bucherebbe),
-    quindi i suoi triangoli arrivano tutti in gioco."""
+    quindi i suoi triangoli arrivano tutti in gioco.
+    `materiali`: gli indici di materiale da coprire (di serie la vernice; anche le guarnizioni larghe attorno ai
+    vetri, se la ricetta le fa sulla lamiera: se no da dentro resta una fessura)."""
     vicino = lambda c: any(math.hypot(c.y - a[0], c.z - a[1]) < a[2] + 0.08 for a in archi)
-    g = parete_interna(bm, scelta=lambda f: f.material_index == 0 and max(v.co.z for v in f.verts) > z_min and
+    g = parete_interna(bm, scelta=lambda f: f.material_index in materiali and max(v.co.z for v in f.verts) > z_min and
                        not all(vicino(v.co) for v in f.verts) and (serve is None or serve(f)))
     alleggerisci(g, gradi)
     g.normal_update()
