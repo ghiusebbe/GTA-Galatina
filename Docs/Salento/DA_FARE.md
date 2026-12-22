@@ -99,7 +99,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [x] **Controllo partita a Unity appena aperto**: rifatto il 13 dicembre 2026, OK con 3483 MB (soglia 5500). I 5700 MB di prima erano l'editor aperto da molte partite
 - [ ] **Shader del terreno su cellulare**: è diventato pesante, va misurato su un telefono
 - [ ] **Auto lontane e immagini dei personaggi** (22/12/2026, fatto dal cloud: **da provare in Unity**)
-  - Oltre i 40 m ogni veicolo diventa un pezzo solo con un materiale (le livree due o tre), al posto di una ventina di pezzi e quasi trenta materiali: in media da 9.900 a 2.300 triangoli (`Core/AutoLontana.cs`, `Tools/veicoli_lontani.py`). Lampeggianti e luci di stop si vedono anche da lontano.
+  - Oltre i 40 m ogni veicolo diventa un pezzo solo con un materiale (le livree due o tre), al posto di una ventina di pezzi e quasi trenta materiali: in media da 12.100 a 2.600 triangoli (`Core/AutoLontana.cs`, `Tools/veicoli_lontani.py`). Lampeggianti e luci di stop si vedono anche da lontano.
   - Immagini dei personaggi: 512 per volti e vestiti di chi parla, 256 per la folla e per rilievi e riflessi. Tutte caricate, da circa 250 a 53 MB (conto a tavolino).
   - Da fare sul PC: aprire Unity (reimporta 379 immagini), menu "Veicoli: estrai le texture dai modelli", giro di misura a Lecce e confronto con i numeri qui sotto; guardare se si nota il cambio delle auto a 40 m, di giorno, di notte e con una Gazzella che insegue.
 - [ ] **Lecce**: 862 MB di mesh contro i 527 di Galatina; alleggerire o caricare a pezzi
