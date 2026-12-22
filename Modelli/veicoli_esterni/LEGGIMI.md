@@ -75,4 +75,5 @@ rivende il file da solo). Sono le texture comuni di tutta la serie (carrozzeria,
 interni, sottoscocca) e una raccolta di cerchi: servono per fare veicoli nostri nello stesso stile: li usa l'officina (`Modelli/officina/`), per esempio l'Ape 50 (`ape50.py` → `ape50_officina.zip`, voce 600), la Fiet 128 (`fiet_128.py` → `fiet_128_officina.zip`, voce 402), la Fiet Duo (`fiet_duo.py` → `fiet_duo_officina.zip`, voce 436) e la Lancetta Stratosfera (`lancetta_stratosfera.py` → `lancetta_stratosfera_officina.zip`, voce 541): modelli nostri, nessun credito esterno oltre al material system. I disegni usati per le misure restano fuori dal repo: le fonti sono scritte in cima alla ricetta.
 
 È nostro anche il Ciaone 50 (`ciaone_50.py` → `ciaone_50_officina.zip`, voce 481), senza texture e senza material system: misurato con
-`Tools/foto_veicolo.py` su foto del Museo Nicolis, che restano fuori dal repo.
+`Tools/foto_veicolo.py` su foto del Museo Nicolis, che restano fuori dal repo. Allo stesso modo è fatta la Gilerra Saturnu 500
+(`gilerra_saturnu.py` → `gilerra_saturnu_officina.zip`, voce 523).
