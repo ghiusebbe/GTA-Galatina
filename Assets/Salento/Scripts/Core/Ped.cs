@@ -255,7 +255,11 @@ namespace Salento.Core
                 : IsRunOn ? runSpeed
                 : walkSpeed * (IsWalkOn ? 1f : 1.6f);
             if (m_vela != null) speed = 7f;    // appeso al paracadute si va dove si vuole
-            if (m_cc.isGrounded)
+            // appena lanciato dal jet il controller può ricordare ancora "a terra" dall'ultima volta che ha camminato
+            // (lo aggiorna solo Move): quel fotogramma non vale, se no la spinta in su e il paracadute si annullerebbero
+            bool aTerra = m_cc.isGrounded && !m_lanciato;
+            m_lanciato = false;
+            if (aTerra)
             {
                 ChiudiParacadute();
                 // all'atterraggio m_vy è ancora la velocità di caduta: oltre 13 m/s (~9 m di volo) fa male
@@ -811,6 +815,7 @@ namespace Salento.Core
                 transform.position = aereo.transform.TransformPoint(0f, 4.5f, 1.7f);
                 m_vy = 15f + Mathf.Max(0f, aereo.Velocita.y);
                 m_paracadute = true;
+                m_lanciato = true;
             }
             else
             {
@@ -832,7 +837,7 @@ namespace Salento.Core
             SetAnimBool(P_InCar, false);
         }
 
-        bool m_paracadute;
+        bool m_paracadute, m_lanciato;
         Transform m_vela;
 
         /// <summary>Lanciato dal seggiolino: finita la salita si apre la vela e si scende piano.</summary>

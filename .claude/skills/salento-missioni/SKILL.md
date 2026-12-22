@@ -33,7 +33,7 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 5. Il campo `model` è un numero (la vecchia numerazione di San Andreas, tenuta per non riscrivere le missioni):
    i veicoli validi sono quelli di `veicoli.json`, i personaggi quelli di `personaggi.json`, le armi quelle di `Core/Weapons.cs`.
    Quale numero per quale ruolo: tabella in `MISSIONI.md`. Non inventarne di nuovi: il validatore lo segnala come errore.
-6. Dopo una missione nuova: riga in `STORIA.md`, conteggio delle missioni nel `README.md`, zona di chi parla in
+6. Dopo una missione nuova: riga in `STORIA.md`, conteggio delle missioni nel `README.md` e in `COSA_CE.md`, zona di chi parla in
    `Tools/genera_copione.py` (`VOCE` per i personaggi della storia, `ZONA_SIDE` per quelli delle secondarie), poi
    `python3 Tools/genera_copione.py`.
 

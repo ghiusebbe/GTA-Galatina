@@ -1681,7 +1681,7 @@ namespace Salento.Missions
                 else
                 {
                     Vector3 sp = SalentoWorld.Instance.FindFreeSpot(m_openSpot.worldPos + new Vector3(0f, 0f, 5f), 2.5f);
-                    var car = Car.Create(model, sp + Vector3.up * 0.25f, Quaternion.identity);
+                    var car = Car.Create(model, sp, TrafficManager.LungoLaVia(sp, Quaternion.identity));
                     if (save.carTurboLevel > 0 || save.carArmorLevel > 0 || save.carHandlingLevel > 0)
                         car.ApplyTuning(save.carTurboLevel, save.carArmorLevel, save.carHandlingLevel);
                     save.ApplySavedCarModules(car);

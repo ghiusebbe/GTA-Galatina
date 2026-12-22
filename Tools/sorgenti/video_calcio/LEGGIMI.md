@@ -5,7 +5,7 @@ Spezzoni veri, a bassa risoluzione, che `RegiaCalcio.cs` monta a caso seguendo l
 
 ## Regole
 
-- Solo video **CC0 o CC BY** (niente NC né ND). Link, autore e licenza vanno in `tagli.json` e nei crediti del README.
+- Solo video **CC0 o CC BY** (niente NC né ND). Link, autore e licenza vanno in `tagli.json` e in `Docs/Salento/CREDITI.md`.
 - Solo partite fra **adulti**, inquadrature **larghe** (giocatori piccoli, non riconoscibili): niente primi piani,
   interviste o panchine. Niente sponsor o marchi grandi e leggibili.
 - Meglio una telecamera alta e fissa, da tribuna, come una diretta TV.

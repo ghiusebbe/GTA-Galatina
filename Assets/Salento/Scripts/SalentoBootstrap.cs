@@ -297,7 +297,15 @@ namespace Salento
 
         class Posto { public Vector3 p; public Quaternion r; public bool centro, vuoto, messa; public Car car; }
         readonly Dictionary<string, List<Posto>> m_posti = new Dictionary<string, List<Posto>>();
-        readonly List<Car> m_lasciate = new List<Car>();     // auto spostate dal giocatore: restano finché è vicino
+        // auto spostate dal giocatore, rubate al traffico o rimaste senza agente: restano finché è vicino
+        static readonly List<Car> m_lasciate = new List<Car>();
+
+        /// <summary>Un'auto che non è più di nessuno (rubata al traffico e poi lasciata, Gazzella senza agente):
+        /// sparisce quando è vuota e il giocatore è lontano, invece di restare nel mondo per sempre.</summary>
+        public static void Abbandonata(Car car)
+        {
+            if (car != null && !m_lasciate.Contains(car)) m_lasciate.Add(car);
+        }
         int m_visite;
 
         void Start() => InvokeRepeating(nameof(Tick), 2f, 1f);
@@ -313,7 +321,9 @@ namespace Salento
             {
                 var car = m_lasciate[i];
                 if (car == null) { m_lasciate.RemoveAt(i); continue; }
-                if (car.Driver == null && (car.transform.position - io).sqrMagnitude > 140f * 140f)
+                float lontana = (car.transform.position - io).sqrMagnitude;
+                // mai davanti agli occhi: in vista resta fino a 330 m, come le auto del traffico
+                if (car.Driver == null && lontana > 140f * 140f && (lontana > 330f * 330f || !TrafficManager.InVista(car.transform.position)))
                 {
                     Destroy(car.gameObject);
                     m_lasciate.RemoveAt(i);
@@ -350,12 +360,13 @@ namespace Salento
                         // mai davanti agli occhi: entro 90 m solo fuori dall'inquadratura o dietro a una casa
                         if (d < 90f * 90f && TrafficManager.IsVisible(po.p)
                             && !Physics.Linecast(Camera.main.transform.position, po.p + Vector3.up * 1.5f, ~0, QueryTriggerInteraction.Ignore)) continue;
-                        if (!IsFreeSpot(po.p, po.r)) { po.vuoto = true; continue; }
+                        // senza suolo sotto (paese ancora in costruzione) si riprova al prossimo giro, non si perde il posto
+                        if (!IsFreeSpot(po.p, po.r, out bool suolo)) { if (suolo) po.vuoto = true; continue; }
                         var rng = new System.Random(po.p.GetHashCode() ^ m_visite);
                         int model = po.centro
                             ? VehicleCatalog.RandomParkedModel(rng, 410, v => v.classe == "utilitaria" || v.classe == "ape" || v.classe == "moto_urbana")
                             : VehicleCatalog.RandomParkedModel(rng, 410);
-                        po.car = Car.Create(model, po.p + Vector3.up * 0.3f, po.r);
+                        po.car = Car.Create(model, po.p, po.r);
                         po.messa = true;
                         create++;
                     }
@@ -369,7 +380,7 @@ namespace Salento
         void Togli(Posto po)
         {
             if (po.car == null) return;
-            if (po.car.Driver != null || (po.car.transform.position - po.p).sqrMagnitude > 9f) m_lasciate.Add(po.car);
+            if (po.car.Driver != null || (po.car.transform.position - po.p).sqrMagnitude > 9f) Abbandonata(po.car);
             else Destroy(po.car.gameObject);
             po.car = null;
             po.messa = false;
@@ -422,10 +433,12 @@ namespace Salento
             return posti;
         }
 
-        static bool IsFreeSpot(Vector3 p, Quaternion rot)
+        static bool IsFreeSpot(Vector3 p, Quaternion rot, out bool suolo)
         {
             // libero se, guardando dall'alto, il primo oggetto colpito è il terreno e non c'è niente attorno
-            if (!Physics.Raycast(p + Vector3.up * 60f, Vector3.down, out var hit, 80f)) return false;
+            // (le zone invisibili dei luoghi e delle missioni non contano: sono trigger)
+            suolo = Physics.Raycast(p + Vector3.up * 60f, Vector3.down, out var hit, 80f, ~0, QueryTriggerInteraction.Ignore);
+            if (!suolo) return false;
             string hitName = hit.collider.gameObject.name;
             if (!hitName.StartsWith("Terra")) return false;   // "Terra_..." e "Terra vera (costa)"
             // scatola inclinata come il terreno: in salita non deve toccare il suolo a monte
