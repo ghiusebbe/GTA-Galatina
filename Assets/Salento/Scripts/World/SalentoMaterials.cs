@@ -120,23 +120,32 @@ namespace Salento.World
             return m_terreno;
         }
 
-        public Material Asfalto => LoadTex("asfalto") != null
+        public Material Asfalto => ConDifetti(AsfaltoLiscio, 0.3f);
+        Material AsfaltoLiscio => LoadTex("asfalto") != null
             ? Get("asfalto", Color.white, 0.18f, LoadTex("asfalto"))
             : Get("asfalto", Color.white, 0.2f, NoiseTexture("asfalto", C(58, 58, 60), C(44, 44, 46), 30f));
         // ---- varietà (Tools/genera_texture_suoli.py): se una versione manca si usa quella di base ----
         Material Versione(string resName, Material diBase, float smoothness)
             => LoadTex(resName) != null ? Textured(resName, resName, Color.white, smoothness) : diBase;
 
-        public Material AsfaltoNuovo => Versione("asfalto_nuovo", Asfalto, 0.18f);
-        /// <summary>La sua texture copre 20 m invece di 10 (toppe che si ripetono meno): scala dimezzata.</summary>
-        public Material AsfaltoRattoppato
+        public Material AsfaltoNuovo => ConDifetti(Versione("asfalto_nuovo", AsfaltoLiscio, 0.18f), 0.07f);
+        public Material AsfaltoRattoppato => ConDifetti(Versione("asfalto_rattoppato", AsfaltoLiscio, 0.18f), 0.9f);
+
+        static Shader s_asfalto;
+        static bool s_asfaltoCercato;
+
+        /// <summary>Buche, toppe, scavi e crepe sparsi a caso dallo shader Salento/Asfalto ('quanti' da 0 a 1), sempre
+        /// uguali nello stesso punto. Senza lo shader o il foglio dei difetti resta l'asfalto liscio.</summary>
+        Material ConDifetti(Material m, float quanti)
         {
-            get
-            {
-                var m = Versione("asfalto_rattoppato", Asfalto, 0.18f);
-                if (m != Asfalto) m.mainTextureScale = new Vector2(0.5f, 0.5f);
-                return m;
-            }
+            if (!s_asfaltoCercato) { s_asfaltoCercato = true; s_asfalto = Resources.Load<Shader>("Salento/Asfalto"); }
+            if (s_asfalto == null || !s_asfalto.isSupported || m.shader == s_asfalto) return m;
+            var foglio = LoadTex("asfalto_difetti");
+            if (foglio == null) return m;
+            m.shader = s_asfalto;
+            m.SetTexture("_Difetti", foglio);
+            m.SetFloat("_Quanti", quanti);
+            return m;
         }
 
         /// <summary>Asfalto di una via: nuovo su superstrade e vie principali, consumato o rattoppato sulle altre (sempre lo

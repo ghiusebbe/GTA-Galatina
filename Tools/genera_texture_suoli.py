@@ -4,8 +4,8 @@ Asfalto, muretti a secco, coppi e prato, tre versioni ciascuno, con il loro rili
 Tutto disegnato qui; solo il prato parte da una foto CC0 di Poly Haven (ref_textures/ph/coast_sand_rocks_02.jpg).
 Chi usa quale versione lo decide SalentoMaterials.cs (AsfaltoDi, PietraSeccaDi, CoppiDi, PratoDi).
 
-  asfalto (consumato), asfalto_nuovo   256 px = 10 m
-  asfalto_rattoppato   512 px = 20 m (così le toppe si ripetono meno)
+  asfalto (consumato), asfalto_nuovo, asfalto_rattoppato   256 px = 10 m, solo il fondo
+  asfalto_difetti   rappezzi, scavi, buche e crepe: li sparge a caso lo shader Salento/Asfalto
   muretto (calcare chiaro), muretto_dorato, muretto_vecchio  256 px = 2 m di lunghezza x 1 m di altezza
   coppi_tetto, coppi_nuovi, coppi_vecchi                    256 px = 2,86 m; in alto nell'immagine c'è il colmo
   prato (misto), prato_verde, prato_secco                   256 px = 4 m
@@ -32,7 +32,7 @@ def C(r, g, b):
     return np.array((r, g, b)) / 255.0
 
 
-def rumore(beta, seme, N=N):
+def rumore(beta, seme):
     """Rumore che si ripete senza giunte, media 0 e deviazione 1: beta alto = macchie larghe, 0 = grana."""
     f = np.fft.fft2(np.random.default_rng(seme).normal(size=(N, N)))
     k = np.hypot(np.fft.fftfreq(N)[:, None], np.fft.fftfreq(N)[None]) * N
@@ -114,69 +114,55 @@ def muretto(tinte, licheni, muschio, seme):
     return a
 
 
-def asfalto(tinta, grana, crepe, toppe, seme, N=N):
-    """51 punti per metro. 'toppe' = (buche tappate, rappezzi, scavi): macchie irregolari, mai rettangoli."""
+def asfalto(tinta, grana, seme):
+    """Solo il fondo: buche, toppe e crepe le mette a caso lo shader Salento/Asfalto (vedi difetti)."""
+    return scala(np.ones((N, N, 3)) * tinta, 1 + .016 * rumore(1.2, seme + 1) + .03 * rumore(.5, seme + 2) + grana * rumore(0, seme + 3))
+
+
+def difetti(seme):
+    """Foglio 4 x 4 di difetti dell'asfalto, ognuno dentro il cerchio della sua casella: 0-3 rappezzi, 4-7 scavi,
+    8-11 buche tappate, 12-15 crepe (contando dall'alto a sinistra). Il grigio è quanto scurire o schiarire:
+    0,8 = lascia com'è."""
     rng = np.random.default_rng(seme)
-    YY, XX = np.mgrid[0:N, 0:N].astype(float)
-    a = scala(np.ones((N, N, 3)) * tinta, 1 + .016 * rumore(1.2, seme + 1, N) + .03 * rumore(.5, seme + 2, N))
-    storto = rumore(1.3, seme + 4, N)     # sposta i bordi delle toppe (largo) e li sbriciola (fine)
-    fine = rumore(.7, seme + 5, N)
-    macchia = rumore(1.0, seme + 6, N)
-
-    def linea(q, spessore):
-        """Linea spezzata, ripetuta ai bordi così la texture si cuce."""
-        im = Image.new("L", (N, N), 0)
-        d = ImageDraw.Draw(im)
-        for ox in (-N, 0, N):
-            for oy in (-N, 0, N):
-                d.line([(X + ox, Y + oy) for X, Y in q], fill=255, width=spessore, joint="curve")
-        return np.asarray(im) / 255.0
-
-    def cammino(passi, passo, curva):
-        p, an = rng.uniform(0, N, 2), rng.uniform(0, 6.28)
-        q = [tuple(p)]
-        for _ in range(passi):
-            an += rng.normal(0, curva)
-            p = p + passo * np.array((np.cos(an), np.sin(an)))
-            q.append(tuple(p))
-        return q
-
-    def rappezza(a, dentro):
-        """dentro: distanza dal bordo in punti, positiva nella toppa."""
-        dentro = dentro + 2.2 * fine
-        m = np.clip(dentro / 5 + .5, 0, 1) * np.clip(.85 + .12 * macchia, .4, 1)     # consumata a chiazze
-        k = rng.uniform(.74, .90) if rng.random() < .75 else rng.uniform(1.05, 1.12)
-        a = scala(a, 1 + (k - 1) * m)
-        bordo = np.exp(-(dentro / 2.5) ** 2) * np.clip(.35 + .5 * macchia, 0, 1)     # bitume, non dappertutto
-        return mescola(a, C(56, 55, 54), .45 * bordo)
-
-    buche, rappezzi, scavi = toppe
-    for t in range(scavi):                # scavo per un tubo: striscia che serpeggia, larga mezzo metro circa
-        im = Image.fromarray((linea(cammino(int(rng.integers(9, 16)), 32, .16), 3) * 255).astype("uint8"))
-        largo = rng.uniform(11, 16)
-        # distanza dalla linea, contata allargandola un punto alla volta
-        g = np.asarray(im) > 127
-        dist = np.where(g, 0.0, 99.0)
-        for passo in range(1, 26):
-            v = g | np.roll(g, 1, 0) | np.roll(g, -1, 0) | np.roll(g, 1, 1) | np.roll(g, -1, 1)
-            if passo % 2:
-                v = v | np.roll(np.roll(g, 1, 0), 1, 1) | np.roll(np.roll(g, -1, 0), -1, 1) \
-                      | np.roll(np.roll(g, 1, 0), -1, 1) | np.roll(np.roll(g, -1, 0), 1, 1)
-            dist[v & ~g] = passo
-            g = v
-        a = rappezza(a, largo - dist + 3 * storto)
-    for t in range(buche + rappezzi):
-        x, y = rng.uniform(0, N, 2)
-        raggio = rng.uniform(9, 24) if t < buche else rng.uniform(32, 68)
-        lungo, g = rng.uniform(1.0, 2.1), rng.uniform(0, 3.14)
-        dx, dy = (XX - x + N / 2) % N - N / 2, (YY - y + N / 2) % N - N / 2
-        rx, ry = dx * np.cos(g) + dy * np.sin(g), dy * np.cos(g) - dx * np.sin(g)
-        an = np.arctan2(ry * lungo, rx)
-        onda = sum(rng.uniform(-.16, .16) * np.cos(n * an + rng.uniform(0, 6.28)) for n in (2, 3, 4, 5))
-        a = rappezza(a, raggio * (1 + onda + .13 * storto) - np.hypot(rx / lungo, ry) * 1.25)
-    for _ in range(crepe):
-        a = mescola(a, C(52, 51, 50), .4 * linea(cammino(int(rng.integers(8, 20)), 7, .45), 2))
-    return scala(a, 1 + grana * rumore(0, seme + 3, N))
+    L = N // 2                            # una casella: 256 punti, ridotta a 128
+    yy, xx = np.mgrid[0:L, 0:L] / L - .5
+    foglio = np.ones((4 * L, 4 * L))
+    for t in range(16):
+        storto, fine, macchia = (rumore(b, seme + 10 * t + i)[:L, :L] for i, b in enumerate((1.3, .7, 1.0)))
+        k = np.ones((L, L))
+        if t < 12:
+            if 4 <= t < 8:                # scavo: striscia che serpeggia
+                largo = rng.uniform(.045, .075)
+                centro = rng.uniform(.03, .08) * np.sin(xx * rng.uniform(5, 11) + rng.uniform(0, 6.28))
+                dentro = np.minimum(largo - np.abs(yy - centro), (rng.uniform(.34, .43) - np.abs(xx)) * .7) + .008 * storto
+            else:
+                lungo = rng.uniform(1.0, 1.9)
+                an = np.arctan2(yy * lungo, xx)
+                onda = sum(rng.uniform(-.2, .2) / n ** .7 * np.cos(n * an + rng.uniform(0, 6.28)) for n in (1, 2, 3, 5, 7))
+                dentro = .33 * (1 + onda + .11 * storto) - np.hypot(xx, yy * lungo)
+            dentro = dentro + .006 * fine
+            m = np.clip(dentro / .02 + .5, 0, 1) * np.clip(.85 + .12 * macchia, .4, 1)      # consumata a chiazze
+            tono = 1.10 if t in (3, 11) else rng.uniform(.72, .86)
+            k *= 1 + (tono - 1) * m
+            k *= 1 - .3 * np.exp(-(dentro / .010) ** 2) * np.clip(.35 + .5 * macchia, 0, 1)   # bitume sul bordo
+        else:                             # crepa con qualche ramo
+            im = Image.new("L", (L, L), 0)
+            d = ImageDraw.Draw(im)
+            rami = [(np.array((rng.uniform(.12, .22), rng.uniform(.4, .6))) * L, rng.uniform(-.3, .3), 34, 3)]
+            while rami:
+                q, an, passi, spesso = rami.pop()
+                for i in range(passi):
+                    an = an * .93 + rng.normal(0, .42)
+                    q2 = q + L * .021 * np.array((np.cos(an), np.sin(an)))
+                    d.line([tuple(q), tuple(q2)], fill=255, width=spesso if i < passi * .6 else max(1, spesso - 1))
+                    q = q2
+                    if spesso > 2 and rng.random() < .16:
+                        rami.append((q, an + rng.choice((-1, 1)) * rng.uniform(.6, 1.2), int(rng.integers(5, 13)), 2))
+            k *= 1 - .55 * np.asarray(im) / 255.0
+        cerchio = np.clip((.49 - np.hypot(xx, yy)) / .05, 0, 1)                             # niente tocca il bordo
+        r, c = divmod(t, 4)
+        foglio[r * L:(r + 1) * L, c * L:(c + 1) * L] = 1 + (k - 1) * cerchio
+    return np.repeat((foglio * .8)[..., None], 3, axis=2)
 
 
 def prato(verde, secco, quota, seme):
@@ -200,9 +186,10 @@ SCOLORITI = [C(182, 138, 104), C(170, 120, 90), C(192, 156, 122), C(158, 110, 84
 
 # nome -> (disegno, forza del rilievo come in Tools/normal_map.py; 0 = senza)
 TUTTE = {
-    "asfalto": (lambda: asfalto(C(98, 97, 95), .13, 9, (0, 0, 0), 11), 1.5),
-    "asfalto_nuovo": (lambda: asfalto(C(74, 74, 75), .11, 0, (0, 0, 0), 31), 1.5),
-    "asfalto_rattoppato": (lambda: asfalto(C(106, 104, 100), .14, 60, (22, 7, 2), 51, 1024), 1.5),
+    "asfalto": (lambda: asfalto(C(98, 97, 95), .13, 11), 1.5),
+    "asfalto_nuovo": (lambda: asfalto(C(74, 74, 75), .11, 31), 1.5),
+    "asfalto_rattoppato": (lambda: asfalto(C(106, 104, 100), .14, 51), 1.5),
+    "asfalto_difetti": (lambda: difetti(71), 0),
     "muretto": (lambda: muretto(CALCARE, .25, 0, 3), 3.0),
     "muretto_dorato": (lambda: muretto(DORATO, .15, 0, 23), 3.0),
     "muretto_vecchio": (lambda: muretto(VECCHIO, .65, 1.0, 43), 3.0),
