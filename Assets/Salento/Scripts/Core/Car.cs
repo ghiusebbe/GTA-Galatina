@@ -151,7 +151,7 @@ namespace Salento.Core
             }
 
             // Carrozzeria sollevata da terra: il collider non striscia sull'asfalto, ci pensano le ruote
-            var body = gameObject.AddComponent<BoxCollider>();
+            var body = m_body = gameObject.AddComponent<BoxCollider>();
             float bottom = s.wheelRadius + 0.15f;
             body.size = new Vector3(size.x * 0.94f, Mathf.Max(0.4f, size.y - bottom + 0.08f), size.z * 0.96f);
             body.center = new Vector3(0, bottom + body.size.y / 2, 0);
@@ -271,6 +271,8 @@ namespace Salento.Core
         void OnDestroy() => All.Remove(this);
 
         bool m_dorme;          // auto vuota e ferma: ruote spente, il corpo rigido dorme
+        BoxCollider m_body;
+        Vector3 m_velPrima, m_giroPrima;   // velocità prima del passo di fisica: un pedone investito non la deve azzerare
         float m_fermaDa = -1f;
 
         /// <summary>
@@ -301,7 +303,10 @@ namespace Salento.Core
 
         void FixedUpdate()
         {
-            if (m_wheels[0] == null || Dorme()) return;
+            if (m_wheels[0] == null) return;
+            if (Dorme()) { m_velPrima = m_giroPrima = Vector3.zero; return; }
+            m_velPrima = RigidBody.linearVelocity;
+            m_giroPrima = RigidBody.angularVelocity;
             float dt = Time.fixedDeltaTime;
             bool dead = IsWrecked || Driver == null;
             float acc = dead ? 0f : Mathf.Clamp(accelerator, -1f, 1f);
@@ -569,7 +574,11 @@ namespace Salento.Core
         void OnCollisionEnter(Collision c)
         {
             float hit = c.relativeVelocity.magnitude;
-            if (hit <= 4f || Time.time < m_nextCrashDamage) return;
+            if (hit <= 4f) return;
+            // ogni persona per conto suo, fuori dalla pausa qui sotto: due pedoni presi insieme contano tutti e due
+            var ped = c.collider.GetComponentInParent<Ped>();
+            if (ped != null && !ped.IsDead) Investi(ped, c.collider, hit);
+            if (Time.time < m_nextCrashDamage) return;
             // un urto ne genera diversi nello stesso istante (più punti di contatto): conta il primo
             m_nextCrashDamage = Time.time + 0.25f;
             if (m_parts != null && !IsWrecked && c.contactCount > 0) m_parts.Crash(c.GetContact(0).point, hit);
@@ -580,13 +589,55 @@ namespace Salento.Core
                 LastCrash = Time.time;
                 float dmgMult = ArmorLevel > 0 ? 0.65f : 1f;
                 var other = c.collider.GetComponentInParent<Car>();
-                Damage((hit - 6.5f) * 11f * dmgMult, other != null ? other.Driver : null);
+                // una persona non è un muro: alla carrozzeria fa un quarto del danno
+                Damage((hit - 6.5f) * 11f * dmgMult * (ped != null ? 0.25f : 1f), other != null ? other.Driver : null);
             }
-            var ped = c.collider.GetComponentInParent<Ped>();
-            if (ped != null)
+        }
+
+        /// <summary>
+        /// Un pedone preso dall'auto. Il suo CharacterController per la fisica è un ostacolo che non si sposta: l'auto
+        /// ci si fermava contro come su un palo. Qui l'auto riprende la velocità di prima dell'urto (meno il peso di una
+        /// persona), e chi resta in piedi viene buttato di lato e non fa più ostacolo finché l'auto non è passata.
+        /// </summary>
+        void Investi(Ped ped, Collider col, float hit)
+        {
+            ped.Damage(hit * 6f, Driver);
+            SalentoChatter.SayHitByCar(ped);   // se è un passante ed è ancora in piedi, protesta
+            Vector3 v = m_velPrima; v.y = 0f;
+            if (v.sqrMagnitude < 9f) return;   // auto quasi ferma (è lui che le è corso addosso): resta un ostacolo
+            RigidBody.linearVelocity = m_velPrima * (RigidBody.mass / (RigidBody.mass + 75f));
+            RigidBody.angularVelocity = m_giroPrima;
+            if (ped.IsDead || !col.enabled) return;   // chi muore non ha più il controller: non c'è altro da fare
+
+            Vector3 lato = transform.right; lato.y = 0f;
+            if (Vector3.Dot(ped.transform.position - transform.position, lato) < 0f) lato = -lato;
+            ped.Spingi(lato.normalized + v.normalized * 0.4f, Mathf.Clamp(hit * 0.3f, 1.5f, 4f), 0.3f);
+            if (hit > 7f) ped.Abbatti();
+            if (m_body != null)
             {
-                ped.Damage(hit * 6f, Driver);
-                SalentoChatter.SayHitByCar(ped);   // se è un passante ed è ancora in piedi, protesta
+                Physics.IgnoreCollision(m_body, col, true);
+                StartCoroutine(TornaOstacolo(col));
+            }
+        }
+
+        /// <summary>Il pedone investito torna a fare ostacolo per quest'auto quando non le sta più addosso (al più tardi dopo 4 s).</summary>
+        System.Collections.IEnumerator TornaOstacolo(Collider col)
+        {
+            float fino = Time.time + 4f;
+            yield return new WaitForSeconds(0.5f);
+            // un collider spento (è morto, o è salito su un mezzo) non si può riattivare: si aspetta che torni o che sparisca
+            while (col != null && m_body != null)
+            {
+                if (col.enabled && col.gameObject.activeInHierarchy)
+                {
+                    var b = m_body.bounds; b.Expand(0.3f);
+                    if (Time.time > fino || !b.Intersects(col.bounds))
+                    {
+                        Physics.IgnoreCollision(m_body, col, false);
+                        yield break;
+                    }
+                }
+                yield return null;
             }
         }
 

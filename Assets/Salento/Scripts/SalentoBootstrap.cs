@@ -297,7 +297,15 @@ namespace Salento
 
         class Posto { public Vector3 p; public Quaternion r; public bool centro, vuoto, messa; public Car car; }
         readonly Dictionary<string, List<Posto>> m_posti = new Dictionary<string, List<Posto>>();
-        readonly List<Car> m_lasciate = new List<Car>();     // auto spostate dal giocatore: restano finché è vicino
+        // auto spostate dal giocatore, rubate al traffico o rimaste senza agente: restano finché è vicino
+        static readonly List<Car> m_lasciate = new List<Car>();
+
+        /// <summary>Un'auto che non è più di nessuno (rubata al traffico e poi lasciata, Gazzella senza agente):
+        /// sparisce quando è vuota e il giocatore è lontano, invece di restare nel mondo per sempre.</summary>
+        public static void Abbandonata(Car car)
+        {
+            if (car != null && !m_lasciate.Contains(car)) m_lasciate.Add(car);
+        }
         int m_visite;
 
         void Start() => InvokeRepeating(nameof(Tick), 2f, 1f);
@@ -369,7 +377,7 @@ namespace Salento
         void Togli(Posto po)
         {
             if (po.car == null) return;
-            if (po.car.Driver != null || (po.car.transform.position - po.p).sqrMagnitude > 9f) m_lasciate.Add(po.car);
+            if (po.car.Driver != null || (po.car.transform.position - po.p).sqrMagnitude > 9f) Abbandonata(po.car);
             else Destroy(po.car.gameObject);
             po.car = null;
             po.messa = false;

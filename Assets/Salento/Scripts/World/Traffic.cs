@@ -40,7 +40,7 @@ namespace Salento.World
                 var car = m_cars[i];
                 if (car == null || car.Vehicle == null) { m_cars.RemoveAt(i); continue; }
                 bool takenByPlayer = ped.CurrentVehicle == car.Vehicle;
-                if (takenByPlayer) { car.Release(); m_cars.RemoveAt(i); continue; }
+                if (takenByPlayer) { ParkedVehicles.Abbandonata(car.Vehicle); car.Release(); m_cars.RemoveAt(i); continue; }
                 // oltre 420 m anche se è nell'inquadratura: se no le auto lontane dietro alle case restavano, e vicino non ne nascevano
                 float dist = Vector3.Distance(car.transform.position, focus);
                 if (dist > despawnDistance && (dist > 420f || !IsVisible(car.transform.position)))

@@ -238,6 +238,7 @@ namespace Salento.Core
                 if (offGone)
                 {
                     if (u.ai != null) Destroy(u.ai);
+                    ParkedVehicles.Abbandonata(u.car);   // sparisce quando il giocatore è lontano
                     m_patrols.RemoveAt(i);
                     continue;
                 }
@@ -490,6 +491,7 @@ namespace Salento.Core
             }
             if (u.car != null && (Ped.Instance == null || Ped.Instance.CurrentVehicle != u.car))
                 Destroy(u.car.gameObject);
+            else ParkedVehicles.Abbandonata(u.car);   // la guida il giocatore: sparirà quando la lascia e si allontana
         }
 
         void CleanupAllPatrols()
