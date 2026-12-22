@@ -1730,6 +1730,14 @@ namespace Salento.World
 
             void AddLamp(Vector3 p)
             {
+                // sulla strada del ponte di Gallipoli i lampioni sono quelli a tre lanterne (Tools/modelli/gallipoli_mercato.py)
+                int strato = Rilievo.Strato(p.x, p.z);
+                if (strato > 0 && Rilievo.Terrapieni[strato - 1].genere == Rilievo.Terrapieno.Strada && lib.Has("lampione_tre"))
+                {
+                    Lampioni.AddTesta(paese, p + Vector3.up * 3.35f);
+                    lib.Add("lampione_tre", props, props, p, (float)rng.NextDouble() * 360f, 1f, 450f);
+                    return;
+                }
                 Lampioni.Add(paese, p);
                 // fino a 450 m (prima 900): oltre è alto 4-5 pixel su 480 righe; di notte da lontano restano le corone di luce.
                 // Lecce, 15/12/2026: 1.700 lampioni da 1.178 triangoli, 2 milioni di triangoli

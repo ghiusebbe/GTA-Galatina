@@ -14,6 +14,8 @@ Dati in `porti.json` e `terrapieni.json`, letti da `Tools/porti.py`, `Tools/terr
   Porto Cesareo, attorno a (-306, -358). Nella realtà non ci sono.
 - Gallipoli, castello: sta al livello delle banchine (1,6 m), come nel suo modello; per questo la strada davanti al mercato
   scende fino a lì, più che nella realtà.
+- Gallipoli, ristorante sull'acqua: OpenStreetMap disegna come terra anche il pontile. Qui la costa è tagliata (`stacca`) e resta solo lo
+  scoglio a nord-ovest; le barche del ventaglio (`ormeggiate`) sono messe una a una dalle foto aeree 2019 e 2023, tipo stimato.
 - Gallipoli, rampa della spiaggia della Purità: posizione dalla foto, larghezza (4,8 m) e pendenza stimate.
 - Otranto: numero e forma degli archi dei due ponti, altezza di Porta Terra e delle due metà di Torre Alfonsina, scala del
   lungomare (2,4 m) stimati. Torre Matta è alta come nel DBT (17,8 m), ma senza cannoniere.

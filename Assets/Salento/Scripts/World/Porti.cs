@@ -79,6 +79,7 @@ namespace Salento.World
                 Lungo(t.punti, 9f, 4.5f, (p, d, s) =>
                 {
                     var q = p - Destra(d) * 0.27f;
+                    if (SalentoWorld.Instance.IsInsidePoiClearance(q)) return;      // dove parte la passerella di un luogo
                     var su = new Vector3(q.x, 0.07f, q.y);
                     lib.AddInstanced("porto_bitta", su, 0f, Vector3.one, 130f, false);
                     Scatole(urti, lib.Scatole("porto_bitta"), Matrix4x4.Translate(Rilievo.Su(su)));

@@ -104,7 +104,7 @@ namespace Salento.World
                 foreach (var t in m.Costa)
                 {
                     Linea(orlo, t.punti, 0f);
-                    Linea(t.tipo == World.Riva.Spiaggia ? arena : t.tipo == World.Riva.Banchina ? molo : scogli, t.punti, World.Riva.Rientro(t.tipo) + 0.6f);
+                    Linea(t.tipo == World.Riva.Spiaggia ? arena : t.tipo == World.Riva.Banchina || t.tipo == World.Riva.Ponte ? molo : scogli, t.punti, World.Riva.Rientro(t.tipo) + 0.6f);
                     var rado = Snello(t.punti, 12f);
                     Linea(largo, rado, 900f); Linea(vicino, rado, 330f);
                 }

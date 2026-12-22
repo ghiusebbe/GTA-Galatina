@@ -55,19 +55,6 @@
    "ispirato_a": "Bar Canneto"
   },
   {
-   "id": "gallipoli_malechiaro",
-   "kind": "restaurant",
-   "nome": "Ristorante",
-   "titolo": "MALECHIARO",
-   "motto": "cucina salentina",
-   "icona": "piatto",
-   "sfondo": "#5b2a1d",
-   "testo": "#f3e2c0",
-   "lat": 40.056834,
-   "lon": 17.980292,
-   "ispirato_a": "Marechiaro"
-  },
-  {
    "id": "gallipoli_mojno",
    "kind": "fast_food",
    "nome": "Rosticceria",

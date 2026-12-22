@@ -44,6 +44,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Ogni paese si costruisce quando ti avvicini e si smonta quando ti allontani.
 - Nei paesi di mare c'è la costa vera, che scende in acqua con scogli, spiagge, banchine e massi, e i porti hanno pontili, fanali e più di 2.000 barche ormeggiate dove stanno nella realtà.
 - Gallipoli vecchia c'è tutta: l'isola intera sul suo pianoro, chiusa dalle mura a picco sul porto e sulla spiaggia della Purità.
+  - Ci si arriva dal ponte del Seicento, con le arcate sull'acqua e la ringhiera fra i pilastrini bianchi. Sotto la curva c'è il mercato del pesce, con le tettoie, i banchi e gli ombrelloni.
+  - Di fronte, nel porto, c'è il ristorante Malechiaro sul suo pontile di legno: ci si arriva dalla passerella, si entra in sala e si sale in terrazza.
 - Otranto vecchia ha le sue: bastione sul porto, Torre Matta, Porta Terra e Porta Alfonsina da attraversare, il castello dentro il fossato coi pini, dove si passeggia sotto i ponti ad archi.
 - Nelle vie in salita gli isolati sono file di case a gradini, ognuna alla sua altezza, con porte e serrande a livello della strada e un piano in più dove il terreno scende (Castro, Otranto, Leuca, via De Pace a Gallipoli).
 - A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri, e la Scalinata Monumentale dell'Acquedotto da salire a piedi, con la cascata di massi in mezzo.
@@ -221,6 +223,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - Si sentono la folla, l'"ohhh" sui tiri, il boato ai gol e i fischi dell'arbitro, fatti dal gioco.
   - Poco dopo il fischio finale i risultati escono sul televisore e una freccia ti dice dove guardarli, poi ti porta alla cassa a riscuotere.
 - **Pasticceria e bar**: il caffè leccese fa correre di più.
+- **Ristorante Malechiaro** a Gallipoli, sull'acqua: ricci, gambero viola e linguine allo scoglio per recuperare vita.
 - **Ferramenta/armeria**, **officina e garage**, **taglie**.
 - **Treno**, nelle stazioni: si sceglie il paese, si paga il biglietto (4 € più 70 centesimi al chilometro) e si arriva, con l'orologio avanti del tempo del viaggio.
 - A piedi l'officina ripara e noleggia; le modifiche si fanno entrando con l'auto (dentro c'è un'officina vera: ponte a due colonne, banchi, gomme, fusti d'olio, il calendario del ricambista e in fondo l'insegna dell'officina).
