@@ -80,11 +80,14 @@ Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto
    `statale`), `width`, `towns` (paesi, o un luogo a cui arriva già una strada). Scegli una strada che esiste davvero. Facoltativi:
    `passa` ([lat, lon, ...] di un paesino vero che nel gioco non c'è), `svincolo` (id della superstrada: parte dalla sua bretella),
    `bivio` + `bivioDopo` (si stacca da un'altra strada, a tanti metri dal paese).
+   **Stradine**: `towns` vuoto e al suo posto `da` e `a` (un paese o l'id di una strada scritta prima: ci si stacca con un bivio),
+   `verso` ([lat, lon]: dove staccarsi da `a`), `passa`, `luogo` (id di un luogo delle missioni: ci si accosta a meno di 20 m).
+   Senza `a` finiscono sull'ultimo punto di `passa` (una spiaggia). Scelgono da sole le salite più dolci.
 2. `python3 Tools/genera_minimappa.py --solo-strade`: traccia solo le strade che mancano in `strade.json` (`Tools/strade_nuove.py`), con
    incroci, bivi, ponti e passaggi a livello. Zero righe "ATTENZIONE". Per ritentare toglila da `strade.json`.
    `--da-capo` rifà tutte le strade e sposta quelle già provate, ferrovia compresa: non usarlo senza motivo.
 3. In ordine: `genera_rilievo.py` (poi controlla che gli scavi non siano enormi: dove serve cambia il punto di partenza),
-   `bordi_veri.py` (scarica solo le strade nuove; se il server risponde 504 rilancialo), `bordi_strade.py`, `genera_cartelli.py`
+   `bordi_veri.py` (non serve per le stradine; scarica solo le strade nuove; se il server risponde 504 rilancialo), `bordi_strade.py`, `genera_cartelli.py`
    (se `cartelli.json` non cambia, annulla le immagini), `genera_minimappa.py`, di nuovo `bordi_strade.py`.
 4. Due strade si incrociano a raso solo se hanno un vertice in comune: lì il traffico può svoltare e le strisce si interrompono.
 
