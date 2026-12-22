@@ -269,6 +269,22 @@ namespace Salento.World
             }
         }
 
+        /// <summary>Acqua bassa e chiara di una vasca: la stessa del mare, con le onde piccole e fitte.</summary>
+        public Material AcquaVasca
+        {
+            get
+            {
+                if (m_cache.TryGetValue("acqua_vasca", out var m) && m != null) return m;
+                m = new Material(Mare) { name = "acqua_vasca" };
+                m.color = new Color(0.36f, 0.62f, 0.60f, 0.40f);
+                m.SetColor("_Fondo", new Color(0.24f, 0.46f, 0.47f, 1f));
+                m.SetFloat("_Forza", 0.6f);
+                m.SetVector("_Passo", new Vector4(6f, 3f, 0f, 0f));
+                m_cache["acqua_vasca"] = m;
+                return m;
+            }
+        }
+
         /// <summary>Texture delle onde, che si ripete senza giunte: R e G sono la pendenza dell'acqua nei due versi
         /// (somma di onde sinusoidali con un numero intero di cicli per lato).</summary>
         static Texture2D Onde()

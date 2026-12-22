@@ -123,6 +123,28 @@ namespace Salento.Geo
         /// Dentro la sagoma la terra e la pavimentazione del paese non vengono stese: fondo e pareti li porta il modello 3D,
         /// che deve anche coprire con un bordo di 3,5 m lo scalino irregolare (fino a 3 m) che resta attorno al buco.</summary>
         public string scavo;
+        /// <summary>Acqua che si muove dentro la vasca di un modello (zampilli, spruzzi, suono, fari di notte): vedi World/Fontana.cs.</summary>
+        public FontanaData fontana;
+    }
+
+    /// <summary>Misure in metri nel modello del luogo: x = a destra guardando la facciata, d = verso chi guarda, altezze da terra.</summary>
+    [Serializable]
+    public class FontanaData
+    {
+        /// <summary>Raggio della vasca tonda, al filo interno del muro. 0 = il luogo non ha una fontana.</summary>
+        public float raggio;
+        /// <summary>Altezza del pelo dell'acqua.</summary>
+        public float acqua;
+        /// <summary>Punti degli ugelli: "x,d;x,d;...".</summary>
+        public string getti;
+        /// <summary>Altezza della bocca degli ugelli.</summary>
+        public float ugello;
+        /// <summary>Quanto sale il getto sopra la bocca.</summary>
+        public float alto = 0.3f;
+        /// <summary>Raggio del cerchio in cui il getto, aprendosi a calice, ricade nell'acqua.</summary>
+        public float largo = 0.35f;
+        /// <summary>Fari sott'acqua, accesi di notte: "x,d,raggio dell'alone;...". Il primo fa anche luce sulla statua.</summary>
+        public string fari;
     }
 
     [Serializable]
