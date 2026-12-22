@@ -49,6 +49,52 @@ class Proiezione:
         return self.lat0 + z / M_LAT, self.lon0 + x / (M_LON * self.cos0)
 
 
+class Piega:
+    """
+    La costa (e il terreno dietro) allineata ai paesi di mare.
+    Il gioco mette i paesi in scala vera attorno al loro centro e la campagna in scala mapScale: senza correzione, al
+    bordo del paese la costa vera e quella in scala non combaciano (cuneo di mare a Gallipoli). Ogni punto si sposta in
+    direzione radiale dal centro del paese: entro il raggio R è in scala vera (combacia con la maschera del paese), oltre
+    lo spostamento cala come exp(-(d-R)/L) con L = 2.5 R, abbastanza piano da non ripiegare la linea (serve L > R (1-s)/s).
+    """
+
+    def __init__(self, pro, paesi):
+        """paesi: [((x, z) del centro in metri veri, raggio)]"""
+        assert 2.5 > (1 - pro.s) / pro.s, "scala troppo piccola per L = 2.5 R: la costa si ripiegherebbe"
+        self.pro, self.paesi = pro, paesi
+
+    def gioco(self, px, py):
+        """Da metri veri a coordinate di gioco."""
+        x, y = self.pro.accorcia(px, py)
+        for (cx, cy), R in self.paesi:
+            dx, dy = px - cx, py - cy
+            d = np.maximum(np.hypot(dx, dy), 1e-6)
+            k = np.minimum(d, R) / d      # quanto manca alla scala vera nel punto (o sul bordo del paese, se è fuori)
+            gx, gy = self.pro.accorcia(cx + dx * k, cy + dy * k)
+            ox, oy = self.pro.accorcia(cx, cy)
+            cala = np.exp(-np.maximum(0.0, d - R) / (2.5 * R))
+            x = x + (ox + dx * k - gx) * cala
+            y = y + (oy + dy * k - gy) * cala
+        return x, y
+
+    def vero(self, x, y):
+        """L'inverso di gioco (Newton; e = un metro per le derivate)."""
+        px, py = self.pro.allunga(x, y)
+        for _ in range(40):
+            fx, fy = self.gioco(px, py)
+            ax, ay = self.gioco(px + 1.0, py)
+            bx, by = self.gioco(px, py + 1.0)
+            a, b, c, d = ax - fx, bx - fx, ay - fy, by - fy
+            ex, ey = x - fx, y - fy
+            det = np.maximum(a * d - b * c, 0.02)
+            sx, sy = (d * ex - b * ey) / det, (a * ey - c * ex) / det
+            m = np.minimum(1.0, 400.0 / np.maximum(np.hypot(sx, sy), 1e-6))
+            px, py = px + sx * m, py + sy * m
+            if np.max(np.hypot(ex, ey)) < 0.5:
+                break
+        return px, py
+
+
 if __name__ == "__main__":
     p = Proiezione({"origin": {"lat": 40.17422, "lon": 18.16949}, "mapScale": 0.35, "mapPush": 1500, "mapPushRadius": 6000})
     for a in ((40.17422, 18.16949), (40.18897, 18.20887), (40.35267, 18.17266), (39.797, 18.363)):

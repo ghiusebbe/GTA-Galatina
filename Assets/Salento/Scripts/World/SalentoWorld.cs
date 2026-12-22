@@ -846,43 +846,32 @@ namespace Salento.World
             MeshBuilder Acqua(Vector2 p) { var mb = acqua.Get(Materials.Schiuma); mb.posata = true; return mb; }
             System.Func<Vector2, MeshBuilder> schiuma = Materials.Schiuma != null ? Acqua : (System.Func<Vector2, MeshBuilder>)null;
 
+            bool Ferma(Vector2 p) => IsOnLand(new Vector3(p.x, 0f, p.y));
+            float FuoriDaiPaesi(Vector2 p)
+            {
+                float d = float.MaxValue;
+                foreach (var m in m_masks) d = Mathf.Min(d, m.Fuori(new Vector3(p.x, 0f, p.y)));
+                return d;
+            }
+
             foreach (var mask in m_masks)
             {
-                Riva.Costruisci(mask.Costa, Terra, schiuma);
+                Riva.Costruisci(mask.Costa, Terra, schiuma, ferma: Ferma);
                 // sul bordo del paese la costa vera e quella in scala possono non incontrarsi: la terra che resta scoperta si chiude con gli scogli
                 foreach (var (tratto, dietro) in mask.Raccordi(p => PolygonUtil.Contains(Coast2D, p)))
-                    Riva.Costruisci(new List<Riva.Tratto> { tratto }, Terra, schiuma, 1f, dietro);
+                    Riva.Costruisci(new List<Riva.Tratto> { tratto }, Terra, schiuma, 1f, dietro, ferma: Ferma);
             }
 
             // la costa in scala, con la terra a sinistra: fuori dai paesi di mare
             var giro = new List<Vector2>(Coast2D);
             if (PolygonUtil.SignedArea(giro) < 0f) giro.Reverse();
             giro.Add(giro[0]);
-            var tratti = new List<Riva.Tratto>();
-            Riva.Tratto ora = null;
-            for (int i = 0; i + 1 < giro.Count; i++)
-            {
-                Vector2 a = giro[i], b = giro[i + 1];
-                // vicino a un paese di mare si va a passi corti, così la riva in scala finisce proprio sul bordo
-                bool vicino = false;
-                foreach (var m in m_masks)
-                    if (m.Fuori(new Vector3((a.x + b.x) * 0.5f, 0f, (a.y + b.y) * 0.5f)) < (b - a).magnitude * 0.5f + 1f) { vicino = true; break; }
-                int passi = vicino ? Mathf.CeilToInt((b - a).magnitude / 3f) : 1;
-                for (int k = 0; k < passi; k++)
-                {
-                    Vector2 p = Vector2.Lerp(a, b, (float)k / passi), q = Vector2.Lerp(a, b, (k + 1f) / passi), mezzo = (p + q) * 0.5f;
-                    if (vicino && MaskAt(new Vector3(mezzo.x, 0f, mezzo.y)) != null) { ora = null; continue; }
-                    string tipo = Suolo.Classe(mezzo.x, mezzo.y) == Suolo.Spiaggia ? Riva.Spiaggia : Riva.Scoglio;
-                    if (ora == null || ora.tipo != tipo)
-                    {
-                        ora = new Riva.Tratto { tipo = tipo };
-                        ora.punti.Add(p);
-                        tratti.Add(ora);
-                    }
-                    ora.punti.Add(q);
-                }
-            }
-            Riva.Costruisci(tratti, Terra, schiuma, 4f);
+            var approdi = new List<Vector2>();
+            foreach (var poi in Data.pois)
+                if (poi.landmark == "porto" && m_poiPositions.TryGetValue(poi.id, out var c) && MaskAt(c) == null)
+                    approdi.Add(PolygonUtil.ClosestPointOnPolygonEdge(Coast2D, new Vector2(c.x, c.z), out _));
+            var tratti = Riva.InScala(giro, FuoriDaiPaesi, p => Suolo.Classe(p.x, p.y) == Suolo.Spiaggia ? Riva.Spiaggia : Riva.Scoglio, approdi);
+            Riva.Costruisci(tratti, Terra, schiuma, 4f, ferma: Ferma);
             terra.Flush();
             acqua.Flush();
             MeshBatcher.BakePendingColliders();

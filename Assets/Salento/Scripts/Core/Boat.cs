@@ -315,7 +315,7 @@ namespace Salento.Core
 
         static Vector3 FindWaterSpot(SalentoWorld world, Vector3 origin, Vector3 seaDir)
         {
-            for (float dist = 6f; dist <= 60f; dist += 3f)
+            for (float dist = 8f; dist <= 60f; dist += 3f)    // il porto è 4 m dentro la riva
             {
                 Vector3 p = origin + seaDir * dist;
                 if (!world.IsOnLand(p) && !world.IsOnLand(p + seaDir * 3f))

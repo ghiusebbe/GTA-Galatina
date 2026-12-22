@@ -30,7 +30,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zona  # noqa: E402
-from proiezione import Proiezione  # noqa: E402
+from proiezione import Piega, Proiezione  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
@@ -104,14 +104,16 @@ def main():
     print(f"griglia {nx} x {nz} nodi da {CELLA:g} m, da ({x0:g}, {z0:g})")
     X, Z = np.meshgrid(x0 + np.arange(nx) * CELLA, z0 + np.arange(nz) * CELLA)
 
-    # punto vero di ogni nodo: scala della mappa, e 1:1 dentro i paesi
-    LAT, LON = pro.vero(X, Z)
+    # punto vero di ogni nodo: scala della mappa piegata attorno ai paesi di mare (come la costa e il rilievo), e 1:1 dentro i paesi
+    paesi = []
     for t in mondo["towns"]:
-        cx, cz = gioco(t["lat"], t["lon"])
         f = os.path.join(RES, "towns", t["id"] + ".json")
-        r = t["radius"]
-        if os.path.exists(f):
-            r = json.load(open(f, encoding="utf-8")).get("radius") or r
+        osm = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+        paesi.append((t, osm.get("radius") or t["radius"], bool(osm.get("maskRuns"))))
+    vx, vz = Piega(pro, [(pro.metri(t["lat"], t["lon"]), r) for t, r, mare in paesi if mare]).vero(X, Z)
+    LAT, LON = lat0 + vz / M_LAT, mondo["origin"]["lon"] + vx / (M_LON * cos0)
+    for t, r, _ in paesi:
+        cx, cz = gioco(t["lat"], t["lon"])
         qui = zona.fuori({"radius": r, "lobi": t.get("lobi")}, X - cx, Z - cz) < r * 0.15
         LAT[qui] = t["lat"] + (Z[qui] - cz) / M_LAT
         LON[qui] = t["lon"] + (X[qui] - cx) / (M_LON * cos0)

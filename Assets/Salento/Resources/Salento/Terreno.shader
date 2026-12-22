@@ -16,6 +16,7 @@ Shader "Salento/Terreno"
         _Bosco ("Sottobosco", 2D) = "white" {}
         _Sabbia ("Sabbia", 2D) = "white" {}
         _Roccia ("Roccia", 2D) = "white" {}
+        _Falesia ("Calcare della costa", 2D) = "white" {}
         _Rumore ("Rumore", 2D) = "gray" {}
         _Scarpata ("Scarpata dei ponti (0 = terreno)", Float) = 0
     }
@@ -25,13 +26,16 @@ Shader "Salento/Terreno"
         LOD 200
 
         CGPROGRAM
-        #pragma surface surf Lambert fullforwardshadows
+        #pragma surface surf Lambert fullforwardshadows nolightmap
         #pragma target 3.0
+        #pragma multi_compile_local _ SCOGLIERA
 
-        sampler2D _MainTex, _Campo, _Incolto, _Bosco, _Sabbia, _Roccia, _Rumore;
+        sampler2D _MainTex, _Campo, _Incolto, _Bosco, _Sabbia, _Roccia, _Falesia, _Rumore;
         fixed4 _Color;
         float _Scarpata;              // 1 = terrapieno di un ponte (Viadotti.cs): in uv.x c'è l'altezza da terra, e salendo cresce l'erba
 
+        // SCOGLIERA = scogli e falesie (Riva.cs, SalentoMaterials.Scogliera): sopra il terreno il calcare a strati, bagnato vicino
+        // all'acqua; in uv.x c'è quanto è scoglio (0 = ancora terreno), in uv.y il buio delle grotte
         sampler2D _SalentoSuolo;      // R incolto, G sottobosco, B sabbia, A roccia (macchia = mezzo R e mezzo G)
         float4 _SalentoSuoloRect;     // xy = angolo in basso (x, z), zw = 1 / lato in metri
         sampler2D _SalentoNatura;     // uguale ma fine (3,5 m) e solo dentro un paese: B = qui comanda questa mappa. Natura.cs
@@ -174,7 +178,11 @@ Shader "Salento/Terreno"
 
             float2 uv = w * 0.11;
             float misto = smoothstep(0.3, 0.7, chiazze + fine * 0.3);
+            #ifdef SCOGLIERA
+            fixed3 c = sparsa(_MainTex, w * 0.05, misto);
+            #else
             fixed3 c = sparsa(_MainTex, lerp(IN.uv_MainTex, w * 0.05, _Scarpata), misto);
+            #endif
             fixed3 campo = sparsa(_Campo, uv, misto);
             // I campi sono rettangoli: perché da lontano non sembri una scacchiera, fra un campo e l'altro cambia poco il tono e
             // sopra passano chiazze che dei confini non sanno niente (terra più bruna, erba secca fra gli ulivi).
@@ -211,9 +219,33 @@ Shader "Salento/Terreno"
             float3 an = abs(IN.worldNormal);
             float2 fianco = (an.x > an.z ? IN.worldPos.zy : IN.worldPos.xy) * 0.11;
             roccia = lerp(roccia, sparsa(_Roccia, fianco, misto), saturate((0.9 - IN.worldNormal.y) * 6));
+            // da lontano le chiazze della texture si ripeterebbero in fila: si spengono nel loro tono medio
+            roccia = lerp(roccia, fixed3(0.49, 0.455, 0.41), smoothstep(30, 170, occhio) * 0.85);
             c = lerp(c, roccia, riva);
             c = lerp(c, tex2D(_Sabbia, uv).rgb, m.b);
             c = lerp(c, roccia, max(m.a, ripido));
+            #ifdef SCOGLIERA
+            // costa: strati orizzontali di mezzo metro e più larghi, colature scure dall'alto; sulle cenge e dietro l'orlo resta il
+            // terreno di sopra, a chiazze
+            float scoglio = saturate((IN.uv_MainTex.x - 0.5) * 2.5 + 0.5 + fine * 1.2 + medio.y * 1.2 + (chiazze - 0.5));
+            float di_lato = saturate((0.9 - IN.worldNormal.y) * 3);
+            float lungo = (w.x + w.y) * 0.7;
+            float quota = IN.worldPos.y + medio.x * 1.5 + ampio.y * 3;
+            float strati = tex2D(_Rumore, float2(lungo * 0.00035, quota * 0.013)).g * 0.6 + tex2D(_Rumore, float2(lungo * 0.0002 + 0.4, quota * 0.0042)).b * 0.4 - 0.5;
+            float colate = tex2D(_Rumore, float2(lungo * 0.0055, IN.worldPos.y * 0.0004)).r - 0.5;
+            // le tre proiezioni (dall'alto, da est, da nord) sfumano una nell'altra: sugli spigoli niente tagli netti
+            fixed3 parete = lerp(sparsa(_Falesia, IN.worldPos.xy * 0.11, misto), sparsa(_Falesia, IN.worldPos.zy * 0.11, misto), smoothstep(-0.2, 0.2, an.x - an.z + fine * 0.3));
+            fixed3 calcare = lerp(sparsa(_Falesia, uv, misto), parete, smoothstep(0.85, 0.6, IN.worldNormal.y + fine * 0.1));
+            calcare *= 1.22 + (strati * 0.75 + colate * 0.3) * di_lato + (chiazze - 0.5) * 0.25;
+            calcare *= lerp(fixed3(1, 1, 1), fixed3(1.08, 0.97, 0.82), smoothstep(0.52, 0.75, largo + strati * 0.4));    // vene ocra
+            float erboso = smoothstep(0.42, 0.62, nuvola) * smoothstep(1.5, 3.0, IN.worldPos.y) * (1 - m.a);
+            c = lerp(c, calcare, scoglio * saturate(1 + di_lato * 1.5 - erboso));
+            // l'onda bagna la roccia fino a mezzo metro (alghe, scura), gli spruzzi la ingrigiscono fino a due
+            float onda = IN.worldPos.y + fine * 0.5 + medio.y * 0.5;
+            fixed3 bagnato = lerp(fixed3(0.34, 0.33, 0.27), fixed3(0.80, 0.80, 0.80), smoothstep(-0.55, 0.15, onda));
+            c *= lerp(fixed3(1, 1, 1), lerp(bagnato, fixed3(1, 1, 1), smoothstep(0.4, 2.2, onda)), scoglio);
+            c *= lerp(fixed3(1, 1, 1), fixed3(0.13, 0.15, 0.17), IN.uv_MainTex.y);          // il buio delle grotte
+            #endif
             // terrapieni: al piede il terreno di intorno, poi erba secca con chiazze verdi
             float su = saturate((IN.uv_MainTex.x + fine * 1.2 + medio.y - 0.35) * 1.6) * _Scarpata;
             c = lerp(c, lerp(sparsa(_Incolto, uv * 1.7, misto), erbaTex * fixed3(0.88, 0.78, 0.8), smoothstep(0.45, 0.8, chiazze + fine * 0.5) * 0.7), su);
