@@ -12,8 +12,11 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 | Attrezzo | A cosa serve |
 |---|---|
 | `Tools/fotocamera_foto.py` | dai punti segnati su più foto ricava le fotocamere e le misure vere, col margine |
+| `Tools/fotocamera_foto.py misure.json --leggi <foto> px,py,d` | a camere trovate, x e z veri di un pixel (giunture di una statua, pieghe, oggetti) |
 | `Tools/anteprima_modello.py -- --foto` | foto, modello dallo stesso punto e sovrapposizione, in un'immagine sola |
-| `Modelli/scultura.py` | figure scolpite pronte: `figure()` (telamoni, erme, angeli, cherubini, stemmi, capitelli) e `santi()` (Immacolata, Pietro, Giuseppe, orante, soldato, martiri, putto seduto, testina alata, stemma con corona, grappolo, pigna, capitello di lesena) e `bestiario()` (telamoni e bestie da balconata, capitelli con figure e aquile, sirene, leoni, vasi, draghi, rilievi da rosone); `scolpisci()` per farne altre, `leggera()` per le copie da ripetere tante volte, `tornito()` e `muro_tondo()` (rosoni e oculi incassati), `colonna()`, `cornicione()`, `girali()` (fregio), `righe()` (scanalature), `pietre_texture()`, `vesti()`, `arco_muro()`, `cordone()` (colonnine e archi tortili), `punte()` (file di punte di diamante), `collisioni_inizio()/_fine()`, `togli_nascoste()` |
+| `Tools/anteprima_modello.py -- --scatto` | uno scatto solo dal punto che vuoi, per i primi piani |
+| `Modelli/statue.py` | teste, elmetto, patina del bronzo, scatole di collisione: vedi la skill `salento-monumenti-statue` |
+| `Modelli/scultura.py` | figure scolpite pronte: `figure()` (telamoni, erme, angeli, cherubini, stemmi, capitelli) e `santi()` (Immacolata, Pietro, Giuseppe, orante, soldato, martiri, putto seduto, testina alata, stemma con corona, grappolo, pigna, capitello di lesena) e `bestiario()` (telamoni e bestie da balconata, capitelli con figure e aquile, sirene, leoni, vasi, draghi, rilievi da rosone); `scolpisci()` per farne altre, `leggera()` per le copie da ripetere tante volte, `tornito()` e `muro_tondo()` (rosoni e oculi incassati), `colonna()`, `cornicione()`, `girali()` (fregio), `righe()` (scanalature), `pietre_texture()`, `vesti()`, `arco_muro()`, `cordone()` (colonnine e archi tortili), `punte()` (file di punte di diamante), `collisioni_inizio()/_fine()`, `togli_nascoste()`, `lontano()` (pezzi solo per il `_LOD1`) |
 | `Tools/controlla_aerea.py --modelli <id>` | pianta e posizione sull'ortofoto |
 | `Tools/scrivi_prefab.py` | prefab e `.meta` quando Unity non c'è |
 
@@ -27,7 +30,7 @@ Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (una chiesa, un 
 ## 2. Misure (mai a occhio, mai direttamente su una foto dal basso)
 
 1. Segna su ogni foto 15-20 punti riconoscibili: spigoli del basamento, tondi, capitelli, davanzali, cornici, punta del cornicione. A coppie simmetriche quando si può; se lo scarto resta sui 4-5 pixel il palazzo non è simmetrico: dai due nomi ai punti di destra e di sinistra. Ingrandisci i ritagli per leggere i pixel.
-2. Scrivi `Tools/sorgenti/<id>/misure.json` (formato in cima a `fotocamera_foto.py`) e lancia `python3 Tools/fotocamera_foto.py`. Dura da pochi secondi a un minuto: rifallo finché lo scarto è sotto i 5-6 pixel e nessun punto è fuori da solo.
+2. Scrivi `Tools/sorgenti/<id>/misure.json` (formato in cima a `fotocamera_foto.py`) e lancia `python3 Tools/fotocamera_foto.py`. Dura da pochi secondi a un minuto: rifallo finché lo scarto è sotto i 5-6 pixel e nessun punto è fuori da solo. Con due foto sole, o tutte dallo stesso lato, le altezze possono venire sbagliate anche con lo scarto basso: guarda la quota della camera stampata e fissala con `"occhio"` (e `"intera"` per le foto non ritagliate), poi controlla i tetti con le `gronde` di `Tools/ctr_cache/<paese>.json`, che danno anche le altezze del retro.
 3. **Sporgenze** (cornicioni, portali, balconi): valgono solo con tre foto. Con una sola "più alto" e "più sporgente" si confondono.
 4. **Foto ritagliata da un lato** (la chiesa sta tutta a sinistra o a destra, o il fianco si vede quando la fotocamera trovata dice che non si potrebbe): metti `"ritagliata": true` alla foto.
 5. **Foto già "raddrizzata"** (linee verticali perfette, presa dal basso): spesso è anche schiacciata in altezza, e la fotocamera viene lontanissima (170 m). Allungala finché un rosone o un oculo misura tondo (a Santa Croce: altezza divisa per 0,90) e usa le colonne a piombo come vincolo (`tol` di pochi centimetri su x).
@@ -97,6 +100,17 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
     per l'interno; poi una passeggiata sulla mesh `Collider` (raggi in giù ogni 15 cm: gradini sotto 0,2 m, nessun ostacolo a 0,9 m) prova che si passa. I vetri non si disegnano: costole, giunti e attacchi, più le scatole di collisione.
 43. **Da lontano, prima i muri ma non troppo**: se i materiali in `lod1_fermi` mangiano quasi tutti i 25.000 triangoli, le sculture diventano schegge. Conta i triangoli di `_LOD1` materiale per materiale:
     fermi solo muri, archi, colonne lisce e cornici grandi; modanature piccole e filetti si alleggeriscono con le sculture.
+44. **Pannelli di rilievo fotografati sul posto**: chi racconta un castello spesso fotografa la pianta e le sezioni appese all'ingresso. Raddrizzale sull'ortofoto e controlla la scala
+    verticale con una quota nota: quelle di Carlo V erano schiacciate in altezza. Le gallerie turistiche mischiano monumenti diversi: ogni foto va riconosciuta prima di usarla.
+45. **Ortofoto inclinata**: i tetti pendono da una parte (a Lecce nel 2023 mezzo metro a est per metro di altezza). Prima di leggere la posizione di camini e torri togli quello scarto.
+46. **Castello o chiostro**: l'origine può stare nel cortile, dove OSM non ha niente. Servono `clearArea` sul giro esterno e, per scavi e fossati sotto terra, `scavo` in `world.json`
+    (il terreno lì non si posa fino a 3 m oltre il bordo: il pavimento del modello deve coprirlo).
+47. **Muri con tante aperture**: `solido()` in `lecce_castello.py` fa una lastra con quanti fori e nicchie servono, e la sua collisione semplice. Due facce sullo stesso piano (lastrico e testa del muro)
+    lampeggiano: tienine una 3 cm più bassa.
+48. **Cortili e fossati**: `togli_nascoste(..., occhi=[(x, y, z)...])` coi punti in cui può stare il giocatore. Senza, sparisce il sotto delle cornici: ha davanti il pavimento, non il cielo.
+49. **Finestre da lontano**: le mostre alleggerite si accartocciano e coprono i vetri. Mettile in un materiale loro, scrivi quel materiale (e i telai) in `ob["lod1_via"]` e dai al loro posto una fascia piatta con
+    `scultura.lontano()` + `lontano_fine()`: va solo nel `_LOD1`. I vetri vanno in `lod1_fermi`.
+50. **Prova a piedi di tutto il giro**, con un percorso per ogni strada possibile. Qui ha trovato una fessura in cima alla rampa, una scatola invisibile davanti a una porta e un parapetto di troppo: nelle immagini non si vedevano.
 
 ## 3. Costruire, nell'ordine
 
@@ -156,7 +170,7 @@ Errori già fatti, da cercare apposta:
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000, San Matteo a Lecce 119.000, il Sedile 124.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000, Santa Croce a Lecce 178.000, la Guglia di Soleto 160.000, Sant'Agata a Gallipoli 149.000, il Crocifisso di Galatone 135.000, San Matteo a Lecce 119.000, il Sedile 124.000, il Castello di Lecce 78.000; la Colonna di Sant'Oronzo ne vuole solo 63.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
 - `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**. Perde i pezzi sotto 1 m: se spariscono ringhiere o conci del bugnato metti `ob["lod1_min"] = 0.45` dopo `kit.build()`. Se si mescolano i colori (maioliche, muri di due pietre) metti `ob["lod1_fermi"] = "mat1,mat2"`: quei materiali non vengono alleggeriti. Le lastre da 1-2 cm sul muro da lontano spariscono: fai due muri veri;

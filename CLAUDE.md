@@ -12,7 +12,7 @@ Rispondi in italiano, con parole semplici, e mostra anteprime quando c'è qualco
 | Mondo: paesi, strade, luoghi | `Assets/Salento/Resources/Salento/world.json`, `towns/` | `salento-mondo` |
 | Missioni e dialoghi (JSON) | `Assets/Salento/Resources/Salento/missions/` | `salento-missioni` |
 | Dialetto salentino | battute nelle missioni, radio, passanti (`frasi_salento.json`) | `salento-dialetto` |
-| Modelli 3D (script Blender) | `Modelli/`, `Tools/`, esportati in `Assets/Salento/Modelli/` | `salento-modelli-3d` |
+| Modelli 3D (script Blender) | `Modelli/`, `Tools/`, esportati in `Assets/Salento/Modelli/` | `salento-modelli-3d`; monumenti ai caduti e statue anche `salento-monumenti-statue` |
 | Documenti | `Docs/Salento/` (`STILE.md`, `STORIA.md`, `MISSIONI.md`, `MODELLI_ELENCO.md`...) | |
 
 Carica la skill del tema **prima** di toccare i file: contiene regole che dal codice non si vedono.

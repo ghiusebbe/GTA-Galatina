@@ -14,6 +14,8 @@ dettagli_citta.py lo usa da solo quando si importa un paese. Per rifare solo i m
 L'estratto si scarica una volta da un server Overpass (dati OpenStreetMap, licenza ODbL) con la richiesta:
     [out:json];(nwr[historic=memorial](39.75,17.9,40.55,18.6);nwr[tourism=artwork](39.75,17.9,40.55,18.6););out center tags;
 Leuca non si tocca: le forme le scrive natura_paesi.py.
+
+    python3 Tools/monumenti.py --quota <paese> <lat> <lon>       # quota del terreno di gioco lì e attorno, per la "spianata" di un luogo
 """
 import json
 import math
@@ -74,7 +76,8 @@ def _modelli(paese, dati, cos0, luoghi):
     for p in luoghi:
         if p.get("town") == paese and "lat" in p and os.path.exists(os.path.join(RES, "Landmarks", p["id"] + ".prefab")):
             s = p.get("offset") or {}
-            out.append(((p["lon"] - dati["centerLon"]) * 111320 * cos0 + s.get("x", 0), (p["lat"] - dati["centerLat"]) * 110574 + s.get("y", 0),
+            lon, lat = (p["lon"], p["lat"]) if p["lat"] or p["lon"] else (dati["centerLon"], dati["centerLat"])    # 0, 0 = dal centro del paese
+            out.append(((lon - dati["centerLon"]) * 111320 * cos0 + s.get("x", 0), (lat - dati["centerLat"]) * 110574 + s.get("y", 0),
                         max(4.0, p.get("clearRadius", 0))))
     return out
 
@@ -92,10 +95,29 @@ def scegli(paese, dati, voci, cos0, luoghi):
     return sorted(out, key=lambda o: (o["x"], o["y"]))
 
 
+def quota(paese, lat, lon):
+    """quote di rilievo.bytes nel punto e a 10 e 40 metri, in metri sul mare."""
+    from bordi_strade import Rilievo
+    from proiezione import Proiezione
+    with open(os.path.join(RES, "world.json"), encoding="utf-8") as f:
+        mondo = json.load(f)
+    t = next((t for t in mondo["towns"] if t["id"] == paese), None)
+    if not t:
+        sys.exit(f"Paese '{paese}' sconosciuto.")
+    x, z = Proiezione(mondo).gioco(t["lat"], t["lon"])
+    x += (lon - t["lon"]) * 111320 * math.cos(math.radians(mondo["origin"]["lat"]))
+    z += (lat - t["lat"]) * 110574
+    r = Rilievo()
+    for nome, m in (("qui", 0), ("a 10 m", 10), ("a 40 m", 40)):
+        print(f"{nome:7}", "  ".join(f"{v} {r(x + a * m, z + b * m):.2f}" for v, a, b in (("est", 1, 0), ("ovest", -1, 0), ("nord", 0, 1), ("sud", 0, -1))[:4 if m else 1]).replace("est ", "", 0 if m else 1))
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     arg = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    if arg[0] == "--quota":
+        return quota(arg[1], float(arg[2]), float(arg[3]))
     with open(arg[0], encoding="utf-8") as f:
         elementi = [e for e in json.load(f)["elements"] if e.get("tags") and ("lat" in e or "center" in e)]
     with open(os.path.join(RES, "world.json"), encoding="utf-8") as f:

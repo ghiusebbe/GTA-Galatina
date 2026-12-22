@@ -14,6 +14,9 @@ La quota resta quella vera (Galatina ~75 m, le serre ~150 m): fra i paesi le sal
 perché le distanze sono accorciate.
 
 Poi:
+  - paesi in MISURATI: il terreno passa per le quote al piede delle case della Carta Tecnica Regionale (Tools/ctr_cache/).
+    Il satellite ha un punto ogni 30 m e comprende i tetti: resta 2-3 m più alto dappertutto (non si nota) e liscia i gradini
+    delle colline (a Tuglie la salita dietro piazza Garibaldi, 10 m in 60, era quasi sparita);
   - costa: su spiagge, banchine e rive basse la terra arriva al mare a quota 0; dove la costa vera è di roccia e a
     picco resta alta fino all'orlo (fino a ALTA_MAX, vedi scogliere()) e la parete la costruisce Scripts/World/Riva.cs;
   - porti: piano a pelo d'acqua attorno ai luoghi "porto";
@@ -63,6 +66,7 @@ ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
 FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
 STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le loro colline si fermano a 150 m dal bordo
+MISURATI = {"tuglie"}        # paesi col terreno corretto sulle quote misurate della Carta Tecnica (vedi quote_misurate())
 LUOGHI_IN_PIANO = {"castello", "palazzo", "piazza", "masseria", "cava", "pineta", "guglia", "frantoio", "fornace",
                    "porta", "faro", "pasticceria", "bar", "casa"}
 
@@ -270,6 +274,40 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     return alta
 
 
+def quote_misurate(h, x0, z0, X, Z, p, peso):
+    """Corregge il terreno di un paese con le quote al piede delle case (Carta Tecnica Regionale 1:5.000, Regione Puglia).
+
+    Si sommano al terreno gli scarti dai punti misurati, in tre giri con un raggio sempre più stretto: dove non ci sono punti
+    resta lo scarto medio del paese. peso = 1 dentro il paese, 0 fuori."""
+    f = os.path.join(QUI, "ctr_cache", p["id"] + ".json")
+    P = np.array(json.load(open(f, encoding="utf-8"))["piedi"], np.float64)
+    px, pz, q = p["cx"] + P[:, 0], p["cz"] + P[:, 1], P[:, 2]
+    r, c = (pz - z0) / CELLA, (px - x0) / CELLA
+    vicini = np.hypot(px[:, None] - px[None], pz[:, None] - pz[None])
+    buoni = (q > 0.5) & (campiona(peso, r, c) > 0.5)     # solo dentro il paese: fuori la mappa è in scala ridotta
+    scarto = q - campiona(h, r, c)
+    for i in range(len(q)):                              # una quota letta male non fa una buca: via chi stona coi vicini
+        v = (vicini[i] < 45) & buoni
+        buoni[i] &= v.sum() < 4 or abs(scarto[i] - np.median(scarto[v])) < 5.0
+    px, pz, q, r, c = px[buoni], pz[buoni], q[buoni], r[buoni], c[buoni]
+    qui = np.argwhere(peso > 0)
+    a0, b0 = qui.min(axis=0)
+    a1, b1 = qui.max(axis=0) + 1
+    zona_ = (slice(a0, a1), slice(b0, b1))
+    prima = q - campiona(h, r, c)
+    medio = float(np.median(prima))
+    nuovo = h.astype(np.float64)
+    nuovo[zona_] += medio
+    for raggio in (70.0, 32.0, 18.0):
+        s = q - campiona(nuovo, r, c)
+        w = np.exp(-((X[zona_][..., None] - px) ** 2 + (Z[zona_][..., None] - pz) ** 2) / (2 * raggio * raggio))
+        nuovo[zona_] += (w * s).sum(axis=-1) / (w.sum(axis=-1) + 0.4)
+    dopo = q - campiona(nuovo, r, c)
+    print(f"{p['id']}: terreno corretto su {len(q)} quote misurate; scarto medio {-medio:+.1f} m, attorno alla media 90% entro "
+          f"{np.percentile(np.abs(prima - medio), 90):.1f} m -> ora 90% entro {np.percentile(np.abs(dopo), 90):.1f} m")
+    return h * (1 - peso) + nuovo * peso
+
+
 def main():
     mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     lat0 = mondo["origin"]["lat"]
@@ -341,10 +379,14 @@ def main():
         w[qui] = (1.0 - smoothstep(r_in, r_out, d[qui])) * np.maximum(lontano[qui], 1.0 - smoothstep(0.0, 60.0, d[qui] - p["r"]))
         hp = quota(dem_paese, p["lat"] + (Z[qui] - p["cz"]) / M_LAT, p["lon"] + (X[qui] - p["cx"]) / (M_LON * cos0))
         somma[qui] += w[qui] * hp
+        p["peso"] = w
         pesi += w
         resto *= 1.0 - w
     h = (somma + resto * h) / (pesi + resto)
     h = np.maximum(sfoca(h, 0.8), 0.0)
+    for p in paesi:
+        if p["id"] in MISURATI:
+            h = np.maximum(quote_misurate(h, x0, z0, X, Z, p, p["peso"]), 0.0)
 
     # --- terra e mare a passo fine: costa in scala, costa vera (maschera) nei paesi di mare
     k = int(round(CELLA / FINE))
