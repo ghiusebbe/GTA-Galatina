@@ -128,7 +128,16 @@ namespace Salento.World
             => LoadTex(resName) != null ? Textured(resName, resName, Color.white, smoothness) : diBase;
 
         public Material AsfaltoNuovo => Versione("asfalto_nuovo", Asfalto, 0.18f);
-        public Material AsfaltoRattoppato => Versione("asfalto_rattoppato", Asfalto, 0.18f);
+        /// <summary>La sua texture copre 20 m invece di 10 (toppe che si ripetono meno): scala dimezzata.</summary>
+        public Material AsfaltoRattoppato
+        {
+            get
+            {
+                var m = Versione("asfalto_rattoppato", Asfalto, 0.18f);
+                if (m != Asfalto) m.mainTextureScale = new Vector2(0.5f, 0.5f);
+                return m;
+            }
+        }
 
         /// <summary>Asfalto di una via: nuovo su superstrade e vie principali, consumato o rattoppato sulle altre (sempre lo
         /// stesso per lo stesso nome). 'sotto' = metri (pochi millimetri) di cui abbassarla: agli incroci due asfalti diversi alla
