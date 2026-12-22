@@ -4,6 +4,7 @@ Tutti i prompt per Nano Banana delle grafiche del gioco, divisi per sezione:
   A = loghi delle marche dei veicoli e scritte dei modelli
   H = interfaccia (HUD): logo del gioco, radio, icone, schermate di caricamento
   I = insegne dei negozi di Galatina (da prompt_insegne_galatina.py)
+  L = loghi dei paesi (il nome che compare la prima volta che ci si entra)
 
 Scrive:
   Tools/grafiche_ia/prompt_grafiche.json   (codice, nome, formato, prompt, misura: per preparare le immagini)
@@ -198,10 +199,73 @@ def sezione_i():
     return out
 
 
+# ------------------------------------------------------------------ L: loghi dei paesi
+CODA_PAESE = ("Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse e in rilievo, contorno scuro "
+              "spesso, disegno curato ma leggibile anche piccolo. I due disegnini stanno attaccati alle lettere, più piccoli del "
+              "nome, e non le coprono. Il logo occupa quasi tutta la larghezza dell'immagine, con un po' di verde su ogni lato. "
+              "Vista di fronte, niente persone, nessun marchio reale. Nessun'altra scritta oltre al nome, copiato lettera per "
+              "lettera. Sfondo verde pieno #00FF00 tutto intorno e dentro i buchi delle lettere: bordo netto, niente ombre, "
+              "bagliori o sfumature sul verde.")
+
+# id del paese (= nome del file), nome, descrizione. Ognuno ha un materiale e un colore che gli altri loghi non hanno.
+PAESI = [
+    ("sanfoca", "San Foca",
+     "la scritta \"SAN FOCA\" su una sola riga, in lettere di assi di legno dipinte di celeste come un gozzo da pesca, vernice un "
+     "po' scrostata dal sale, un filetto bianco e uno rosso lungo il bordo. A sinistra una torre di guardia costiera quadrata e "
+     "tozza, di pietra chiara; a destra la prua di un gozzo celeste e rosso con una rete da pesca."),
+    ("santamaria", "Santa Maria al Bagno",
+     "la scritta su due righe: \"SANTA MARIA\" grande e sotto, più piccolo e centrato, \"AL BAGNO\". Lettere lucide da cartolina "
+     "degli anni '80 con il tramonto dentro: giallo in alto, arancione al centro, fucsia in basso, bordo color crema. Sopra il nome, "
+     "al centro, quattro torrioni antichi di pietra chiara, massicci e in rovina, uno accanto all'altro e staccati fra loro; sotto "
+     "il nome una sola onda blu."),
+    ("santacaterina", "Santa Caterina",
+     "la scritta \"SANTA CATERINA\" su una sola riga, in carattere Liberty elegante, lettere di smalto turchese che tende al blu "
+     "(non al verde) con un sottile bordo dorato, come le ville al mare dei primi del Novecento. A sinistra un ramo di buganvillea "
+     "fucsia; a destra una torre di guardia quadrata di pietra chiara in cima a uno scoglio, con una piccola barca a vela bianca ai "
+     "suoi piedi."),
+    ("aradeo", "Aradeo",
+     "la scritta \"ARADEO\" su una sola riga, in grosse lettere allegre di cartapesta dipinta a mano come i carri di Carnevale, "
+     "ogni lettera di un colore diverso (rosso, giallo, blu, arancione, viola, azzurro), un po' ballerine ma ben allineate. A "
+     "sinistra una maschera di cartapesta che ride, con il cappello da giullare e i sonagli; a destra una trombetta con stelle "
+     "filanti attorcigliate. Qualche coriandolo grande attaccato alle lettere, nessuno sparso sullo sfondo."),
+    ("tuglie", "Tuglie",
+     "la scritta \"TUGLIE\" su una sola riga, in lettere di bachelite marrone lucida come le radio degli anni '40, bordo color "
+     "avorio e, dentro ogni lettera, una striscia color ambra acceso come la scala parlante di una radio, senza numeri. A sinistra "
+     "una vecchia radio a valvole di legno con due manopole; a destra una collina tonda con gli ulivi e una chiesetta bianca in cima."),
+    ("salice", "Salice Salentino",
+     "la scritta su due righe: \"SALICE\" grande e sotto, più piccolo e centrato, \"SALENTINO\". Lettere di vetro rosso rubino "
+     "scuro, come piene di vino, con riflessi chiari e un sottile bordo di legno di botte. A sinistra un grappolo d'uva nera con un "
+     "tralcio che si arrampica sulla prima lettera; a destra una piccola botte di legno. Foglie di vite verde oliva spento con "
+     "contorno scuro, mai verde acceso."),
+    ("torrecolimena", "Torre Colimena",
+     "la scritta \"TORRE COLIMENA\" su una sola riga, in lettere rosa chiaro incrostate di cristalli di sale bianco, come una "
+     "salina al tramonto, con il bordo viola scuro. A sinistra una torre di guardia costiera quadrata di pietra chiara; a destra un "
+     "fenicottero rosa in piedi su una zampa, con un po' d'acqua bassa ai piedi."),
+    ("casarano", "Casarano",
+     "la scritta \"CASARANO\" su una sola riga, in lettere di mosaico antico blu notte con piccole stelle d'oro e bianche, come il "
+     "cielo stellato di una cupola paleocristiana, bordo di tessere rosse e oro. A sinistra una stella grande di mosaico dorato; a "
+     "destra una piccola chiesa antica di pietra chiara con la cupola bassa."),
+    ("torresangiovanni", "Torre San Giovanni",
+     "la scritta su due righe: \"TORRE\" piccolo e centrato sopra, \"SAN GIOVANNI\" grande sotto. Lettere a scacchi bianchi e neri "
+     "con un bordo giallo sole. A sinistra un faro largo e massiccio a otto lati, dipinto a grandi scacchi bianchi e neri, con la "
+     "lanterna di rame in cima; a destra un ombrellone da spiaggia giallo e bianco."),
+    ("corsano", "Corsano",
+     "la scritta \"CORSANO\" su una sola riga, in lettere di roccia grigia di scogliera spaccata, con il sale bianco dentro le crepe "
+     "e un bordo blu notte da contrabbandieri. A sinistra un sacco di juta aperto pieno di sale grosso; a destra una vecchia "
+     "lanterna accesa appoggiata su uno scoglio, con la luce disegnata piena."),
+]
+
+
+def sezione_l():
+    return [dict(nome=f"Logo {nome}", formato="21:9", misura=f"--logo 1024 → Resources/Salento/Loghi/{f}.png",
+                 testo=f"Logo del paese \"{nome}\": {desc}", coda=CODA_PAESE) for f, nome, desc in PAESI]
+
+
 SEZIONI = [
     ("A", "Loghi delle auto", "Stemmi delle marche (sul muso e sul serbatoio) e scritte cromate dei modelli.", sezione_a),
     ("H", "Interfaccia", "Logo del gioco, radio, stelle del ricercato, icone delle armi e della mappa, schermate di caricamento.", sezione_h),
     ("I", "Insegne di Galatina", "Un'insegna diversa per ogni negozio.", sezione_i),
+    ("L", "Loghi dei paesi", "Il nome che compare in alto la prima volta che si entra in un paese. Qui solo quelli che mancano.", sezione_l),
 ]
 
 
