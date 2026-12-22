@@ -91,6 +91,7 @@ edifici generici.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
+| Lecce | Castello Carlo V | oggi è un palazzo generico sulla pianta vera (4 bastioni, corpo centrale, torre) |
 | Gallipoli | Cattedrale di Sant'Agata | facciata barocca molto intagliata |
 | Gallipoli | Ponte seicentesco e mercato del pesce | accanto al castello e alla Fontana Greca |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
