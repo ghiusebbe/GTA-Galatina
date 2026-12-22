@@ -2088,7 +2088,7 @@ namespace Salento.World
                             if (nx >= 0 && nx < n && nz >= 0 && nz < n && dist[nz * n + nx] == passo - 1) { dist[gz * n + gx] = (byte)passo; break; }
                         }
                     }
-            bool Libero(Vector3 p, float margine) => libero(p, margine, 1.5f) && !vie.Copre(p, -1) && (suolo.natura == null || suolo.natura.Classe(p) == 0);
+            bool Libero(Vector3 p, float margine) => libero(p, margine, 1.5f) && !vie.Copre(p, -1) && !world.SullaSabbia(p) && (suolo.natura == null || suolo.natura.Classe(p) == 0);
             for (int gz = 0; gz < n; gz++)
             {
                 if ((gz & 7) == 7) yield return null;
@@ -2635,7 +2635,7 @@ namespace Salento.World
             }
         }
 
-        static bool InsideAnyBuilding(Vector2 p, List<(Vector2 min, Vector2 max, List<Vector2> poly)> polys, float margin = 0.3f, List<int> only = null)
+        internal static bool InsideAnyBuilding(Vector2 p, List<(Vector2 min, Vector2 max, List<Vector2> poly)> polys, float margin = 0.3f, List<int> only = null)
         {
             int n = only != null ? only.Count : polys.Count;
             for (int k = 0; k < n; k++)
@@ -2687,6 +2687,7 @@ namespace Salento.World
                 if (world.DistanceToNearestRoad(q, out _) < 2f) continue;
                 if (natura != null && natura.Classe(q.x, q.y) != 0) continue;   // lì gli alberi veri li mette Natura
                 if (world.IsInsidePoiClearance(q, 1f)) continue;      // lì gli alberi li mette il modello del luogo (arredi)
+                if (world.SullaSabbia(new Vector3(q.x, 0f, q.y))) continue;
                 CountrysideGenerator.Pine(deco, solid, mats, new Vector3(q.x, 0, q.y), 7f + (float)rng.NextDouble() * 4f);
                 count--;
             }

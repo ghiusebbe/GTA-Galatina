@@ -182,6 +182,9 @@ namespace Salento.World
             return PolygonUtil.Contains(Coast2D, new Vector2(p.x, p.z));
         }
 
+        /// <summary>Su una spiaggia (vere nei paesi, Spiagge.cs fuori) o sul suo fondale: lì non crescono alberi né vigne.</summary>
+        public bool SullaSabbia(Vector3 p) => Spiagge.Leggi(p.x, p.z, out _) || (MaskAt(p)?.Spiaggia(p) ?? false);
+
         const float LandCell = 200f;
         readonly Dictionary<long, sbyte> m_landCells = new Dictionary<long, sbyte>();
         readonly Dictionary<long, bool> m_fullCells = new Dictionary<long, bool>();
@@ -806,8 +809,8 @@ namespace Salento.World
         /// </summary>
         void BuildTownLandPatches()
         {
-            var materiali = new[] { Materials.TerraRossa, Materials.Piazzale, Materials.Sabbia };
-            var scale = new[] { 0.05f, 0.1f, 0.16f };
+            var materiali = new[] { Materials.TerraRossa, Materials.Piazzale, Materials.Spiaggia };
+            var scale = new[] { 0.05f, 0.1f };
             foreach (var mask in m_masks)
             {
                 var suoli = new[] { new MeshBuilder(), new MeshBuilder(), new MeshBuilder() };
@@ -819,8 +822,10 @@ namespace Salento.World
                 {
                     var mb = suoli[k];
                     if (mb.VertexCount == 0) continue;
-                    for (int i = 0; i < mb.uvs.Count; i++) mb.uvs[i] = new Vector2(mb.vertices[i].x, mb.vertices[i].z) * scale[k];
+                    if (k < 2) for (int i = 0; i < mb.uvs.Count; i++) mb.uvs[i] = new Vector2(mb.vertices[i].x, mb.vertices[i].z) * scale[k];
                     Rilievo.Posa(mb, true);
+                    // la sabbia sfuma nella terra: nella uv.x quanto è sabbia (Terreno.shader, SPIAGGIA)
+                    if (k == 2) for (int i = 0; i < mb.uvs.Count; i++) mb.uvs[i] = new Vector2(mask.Sabbiosa(new Vector2(mb.vertices[i].x, mb.vertices[i].z)), 0f);
                     if (suoloStrati != null)
                     {
                         Mura.Tieni(mb, strati, false);
@@ -854,12 +859,18 @@ namespace Salento.World
                 return d;
             }
 
+            var spiagge = new List<Riva.Tratto>();      // tutta la costa: le spiagge si stendono alla fine, tutte insieme
             foreach (var mask in m_masks)
             {
                 Riva.Costruisci(mask.Costa, Terra, schiuma, ferma: Ferma);
+                spiagge.AddRange(mask.Costa);
                 // sul bordo del paese la costa vera e quella in scala possono non incontrarsi: la terra che resta scoperta si chiude con gli scogli
                 foreach (var (tratto, dietro) in mask.Raccordi(p => PolygonUtil.Contains(Coast2D, p)))
+                {
+                    if (Riva.VicinoASpiaggia(tratto, mask.Costa)) tratto.tipo = Riva.Spiaggia;
                     Riva.Costruisci(new List<Riva.Tratto> { tratto }, Terra, schiuma, 1f, dietro, ferma: Ferma);
+                    spiagge.Add(tratto);
+                }
             }
 
             // la costa in scala, con la terra a sinistra: fuori dai paesi di mare
@@ -872,9 +883,60 @@ namespace Salento.World
                     approdi.Add(PolygonUtil.ClosestPointOnPolygonEdge(Coast2D, new Vector2(c.x, c.z), out _));
             var tratti = Riva.InScala(giro, FuoriDaiPaesi, p => Suolo.Classe(p.x, p.y) == Suolo.Spiaggia ? Riva.Spiaggia : Riva.Scoglio, approdi);
             Riva.Costruisci(tratti, Terra, schiuma, 4f, ferma: Ferma);
+            spiagge.AddRange(tratti);
+            Spiagge.Costruisci(spiagge, FuoriDaiPaesi, p => DistanceToNearestRoad(p, out _), p => IsInsidePoiClearance(p, 5f),
+                p => { var m = MaskAt(new Vector3(p.x, 0f, p.y)); return m != null && m.Sabbiosa(p) > 0.5f; }, Ormeggi(),
+                Terra(Riva.Spiaggia, Vector2.zero), schiuma != null ? Acqua(Vector2.zero) : null);
+            Spiagge.AcquaBassa(spiagge);
+            Lidi.Posa(spiagge, m_root, OsmTownBuilder.Lib(Materials), p => DistanceToNearestRoad(p, out _),
+                p => IsInsidePoiClearance(p, 5f) || CasaSullaSpiaggia(p, spiagge), p => MaskAt(new Vector3(p.x, 0f, p.y)));
+            m_caseSpiaggia = null;
             terra.Flush();
             acqua.Flush();
             MeshBatcher.BakePendingColliders();
+        }
+
+        /// <summary>Dove galleggiano le barche dei porti veri, ormeggiate e guidabili.</summary>
+        List<Vector2> Ormeggi()
+        {
+            var l = new List<Vector2>();
+            foreach (var t in m_osmTowns)
+            {
+                var c = m_townCenters[t.Key];
+                if (t.Value.barche != null)
+                    for (int i = 0; i + 4 < t.Value.barche.Count; i += 5) l.Add(new Vector2(c.x + t.Value.barche[i + 1], c.z + t.Value.barche[i + 2]));
+                if (t.Value.guidabili != null)
+                    foreach (var g in t.Value.guidabili) l.Add(new Vector2(c.x + g.x, c.z + g.y));
+            }
+            return l;
+        }
+
+        List<(Vector2 min, Vector2 max, List<Vector2> poly)> m_caseSpiaggia;
+        /// <summary>Su una casa dei paesi di mare, o a meno di due metri? Solo quelle vicine a una spiaggia.</summary>
+        bool CasaSullaSpiaggia(Vector2 p, List<Riva.Tratto> costa)
+        {
+            if (m_caseSpiaggia == null)
+            {
+                m_caseSpiaggia = new List<(Vector2, Vector2, List<Vector2>)>();
+                foreach (var mask in m_masks)
+                    foreach (var t in m_osmTowns)
+                    {
+                        if (m_townCenters[t.Key] != mask.Center) continue;
+                        foreach (var b in t.Value.buildings)
+                        {
+                            var poly = new List<Vector2>();
+                            Vector2 min = Vector2.one * 1e9f, max = Vector2.one * -1e9f;
+                            for (int i = 0; i + 1 < b.points.Count; i += 2)
+                            {
+                                var q = new Vector2(mask.Center.x + b.points[i], mask.Center.z + b.points[i + 1]);
+                                poly.Add(q); min = Vector2.Min(min, q); max = Vector2.Max(max, q);
+                            }
+                            if (poly.Count > 2 && costa.Exists(x => x.tipo == Riva.Spiaggia && x.punti.Exists(q => (q - min).sqrMagnitude < 6400f)))
+                                m_caseSpiaggia.Add((min, max, poly));
+                        }
+                    }
+            }
+            return OsmTownBuilder.InsideAnyBuilding(p, m_caseSpiaggia, 2f);
         }
 
         // dentro il cerchio di un paese di mare la terra è SOLO quella della maschera (costa vera): il terreno in scala

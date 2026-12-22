@@ -38,6 +38,8 @@ Shader "Salento/Mare"
             sampler2D _CieloNuvole;      // giro d'orizzonte delle nuvole, messo da World/Cielo.cs
             float _Forza;
             float4 _Passo;
+            sampler2D _SalentoBasso;     // dov'è bassa l'acqua del mare: 1 a riva di una spiaggia, 0 al largo. Spiagge.cs
+            float4 _SalentoBassoRect;    // xy = angolo in basso (x, z), zw = 1 / lato in metri (0 = la mappa non c'è)
 
             struct v2f
             {
@@ -79,7 +81,16 @@ Shader "Salento/Mare"
 
                 // luce piena = 1 (ambiente e sole insieme arrivano a 1,5 e sbiancavano l'acqua)
                 float3 luce = saturate(UNITY_LIGHTMODEL_AMBIENT.rgb * 0.8 + _LightColor0.rgb * saturate(dot(N, L)) * 0.6);
-                float3 col = lerp(_Color.rgb, _Fondo.rgb, saturate(fres * 1.4)) * luce;
+                // davanti alle spiagge l'acqua è bassa: prima si vede la sabbia, poi turchese, poi chiazze scure di posidonia
+                float2 largo2 = tex2D(_Onde, i.wpos.xz * 0.0023).rg - 0.5;
+                float2 buv = (i.wpos.xz + largo2 * 50 - _SalentoBassoRect.xy) * _SalentoBassoRect.zw;
+                float basso = tex2D(_SalentoBasso, buv).r * step(1e-9, _SalentoBassoRect.z) * step(_Passo.x, 1.01);
+                float3 chiara = lerp(_Color.rgb, lerp(float3(0.05, 0.56, 0.62), float3(0.36, 0.80, 0.76), smoothstep(0.55, 1.0, basso)), smoothstep(0.05, 0.6, basso));
+                float prateria = smoothstep(0.08, 0.20, largo2.x + (b.x - 0.5) * 0.25) * smoothstep(0.10, 0.35, basso) * (1 - smoothstep(0.62, 0.85, basso));
+                chiara = lerp(chiara, float3(0.03, 0.30, 0.38), prateria * 0.75);
+                float alfa = lerp(_Color.a, 0.30, smoothstep(0.45, 1.0, basso) * (1 - prateria * 0.6));
+
+                float3 col = lerp(chiara, lerp(_Fondo.rgb, chiara, basso * 0.5), saturate(fres * 1.4)) * luce;
                 col += luce * smoothstep(0.66, 0.78, a.r * 0.5 + b.g * 0.5) * 0.10;         // creste più chiare
 
                 // il cielo riflesso; da lontano si vede il fianco delle onde, che guarda un po' più in alto
@@ -107,7 +118,7 @@ Shader "Salento/Mare"
                 float3 tinta = lerp(float3(0.62, 0.70, 0.85) * 0.80, lerp(_CieloBagliore.rgb, cieloOro(), 0.55), disole);
                 col += tinta * specchio;
 
-                fixed4 o = fixed4(saturate(col), lerp(_Color.a, 1, saturate(fres * 1.6 + specchio)));
+                fixed4 o = fixed4(saturate(col), lerp(alfa, 1, saturate(fres * lerp(1.6, 1.0, basso) + specchio)));
                 UNITY_APPLY_FOG(i.fogCoord, o);
                 return o;
             }
