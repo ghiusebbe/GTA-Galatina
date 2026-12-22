@@ -53,7 +53,8 @@ namespace Salento.World
             int forma = s_forma[specie];
             var profilo = forma == 0 ? s_squadrata : s_tonda;
             int n = profilo.Length;
-            float passo = Mathf.Min(forma == 2 ? 0.35f : 0.6f, Mathf.Max(0.2f, alto * 0.5f));
+            // le siepi lunghe dei parchi hanno anelli più radi: ce ne sono chilometri
+            float passo = Mathf.Min(forma == 2 ? (lungo > 4f ? 0.5f : 0.35f) : lungo > 4f ? 1f : 0.6f, Mathf.Max(0.2f, alto * (lungo > 4f ? 1f : 0.5f)));
             int pezzi = Mathf.Max(2, Mathf.CeilToInt(lungo / passo));
             float gobba = Mathf.Min(0.09f, 0.12f * Mathf.Min(largo, alto));
             // cespugli di 1,2 m o poco meno, interi da una testa all'altra

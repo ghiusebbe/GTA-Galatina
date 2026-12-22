@@ -360,7 +360,8 @@ namespace Salento.World
             // quartieri che OSM non ha mai disegnato: case basse lungo i parcheggi e le vie rimaste vuote
             Fase = "case nel vuoto";
             var nelVuoto = new List<List<Vector3>>();
-            yield return CaseNelVuoto(world, data, center, shift, radius, wayPts, buildingPolys, carreggiate, new System.Random(seed ^ 0x5ca1e), nelVuoto);
+            var giardini = new List<SiepiPaese.Giardino>();
+            yield return CaseNelVuoto(world, data, center, shift, radius, wayPts, buildingPolys, carreggiate, new System.Random(seed ^ 0x5ca1e), nelVuoto, giardini);
             if (nelVuoto.Count > 0) Debug.Log($"[Salento] {town.id}: {nelVuoto.Count} case dove OSM non ne ha");
             foreach (var casa in nelVuoto)
             {
@@ -377,9 +378,14 @@ namespace Salento.World
                 yield return null;
             }
 
-            // la NavMesh dei pedoni usa le piante delle case (prismi bassi), non le facciate dettagliate
+            // siepi attorno ai parchi e ai giardini delle villette
+            Fase = "siepi";
+            var piante = buildingPolys.ConvertAll(b => b.poly);
+            yield return Siepi(world, data, center, shift, radius, wayPts, piante, porte, giardini, buildings, props, mats);
+
+            // la NavMesh dei pedoni usa le piante delle case (prismi bassi), non le facciate dettagliate; le siepi si aggirano
             Fase = "piante per la NavMesh";
-            yield return world.AddNavFootprints(buildingPolys.ConvertAll(b => b.poly));
+            yield return world.AddNavFootprints(piante);
             Fase = "posti auto";
 
             // posti auto con le strisce nei parcheggi: le auto le mette ParkedVehicles, vicino al giocatore
@@ -2017,11 +2023,12 @@ namespace Salento.World
         /// marciapiede, ogni tanto staccate come le villette di periferia). Una casa si salta se tocca una via, un'altra casa,
         /// una piazza, un parco o un parcheggio, il mare o un luogo con il suo modello, o se dietro c'è già una casa vera
         /// (il lotto è suo: niente case nel giardino); se non ci sta si prova 2 m più avanti.
+        /// Lungo le vie più di metà sono villette: arretrate, col giardino davanti (la siepe la mette Siepi).
         /// </summary>
         /// A passi (misurato a Lecce il 13/12/2026: tutto in una volta fermava il gioco per 1,1 secondi); riempie case_.
         static System.Collections.IEnumerator CaseNelVuoto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
             List<List<Vector3>> wayPts, List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, Carreggiate vie, System.Random rng,
-            List<List<Vector3>> case_)
+            List<List<Vector3>> case_, List<SiepiPaese.Giardino> giardini)
         {
             var aree = new List<(Vector2 min, Vector2 max, List<Vector2> poly)>();
             foreach (var a in data.areas)
@@ -2070,10 +2077,12 @@ namespace Salento.World
                 {
                     float w = rng.NextDouble() < 0.5 ? 7.6f : 11.4f, prof = 9f + (float)rng.NextDouble() * 2f;
                     if (t + w > len - 0.5f) break;
-                    Vector2 p0 = a + d * t + o * arretra, p1 = p0 + d * w, p2 = p1 + o * prof, p3 = p0 + o * prof;
+                    float giardino = stacco > 0f && rng.NextDouble() < 0.6 ? Giardino : 0f;
+                riprova:
+                    Vector2 p0 = a + d * t + o * (arretra + giardino), p1 = p0 + d * w, p2 = p1 + o * prof, p3 = p0 + o * prof;
                     // solo le case vicine a questo posto (a Lecce sono migliaia); dietro guarda 6 m in più
-                    Vector2 mn = Vector2.Min(Vector2.Min(p0, p1), Vector2.Min(p2 + o * 6f, p3 + o * 6f)) - Vector2.one * 2f;
-                    Vector2 mx = Vector2.Max(Vector2.Max(p0, p1), Vector2.Max(p2 + o * 6f, p3 + o * 6f)) + Vector2.one * 2f;
+                    Vector2 mn = Vector2.Min(Vector2.Min(p0 - o * giardino, p1 - o * giardino), Vector2.Min(p2 + o * 6f, p3 + o * 6f)) - Vector2.one * 2f;
+                    Vector2 mx = Vector2.Max(Vector2.Max(p0 - o * giardino, p1 - o * giardino), Vector2.Max(p2 + o * 6f, p3 + o * 6f)) + Vector2.one * 2f;
                     vicini.Clear();
                     areeVicine.Clear();
                     giro++;
@@ -2095,19 +2104,26 @@ namespace Salento.World
                     foreach (var ar in aree) if (ar.max.x > mn.x && ar.min.x < mx.x && ar.max.y > mn.y && ar.min.y < mx.y) areeVicine.Add(ar.poly);
                     bool ok = true;
                     for (float u = 0.4f; u <= w - 0.4f && ok; u += 1.5f)
-                        for (float v = 0f; v <= prof + 1f && ok; v += 1.5f)
+                        for (float v = -giardino; v <= prof + 1f && ok; v += 1.5f)
                             if (Occupato(p0 + d * u + o * v)) ok = false;
                     if (ok && vere > 0)
                         for (float u = 0.4f; u <= w - 0.4f && ok; u += 2f)
                             for (float v = prof + 1f; v <= prof + 6f && ok; v += 2.5f)
                                 if (InsideAnyBuilding(p0 + d * u + o * v, vicini, 0f)) ok = false;
+                    // il giardino va guardato più fitto: è un prato, e coprirebbe un pezzo d'asfalto o lo spigolo di una casa
+                    for (float u = 0.1f; u < w && ok && giardino > 0f; u += (w - 0.2f) / 16f)
+                        for (float v = -giardino; v <= 0f && ok; v += giardino / 5f)
+                            if (Occupato(p0 + d * u + o * v)) ok = false;
+                    if (!ok && giardino > 0f) { giardino = 0f; goto riprova; }   // il giardino non ci sta: casa sul marciapiede
                     if (ok)
                     {
-                        var pianta = new List<Vector2> { p0, p1, p2, p3 };
-                        tutte.Add((Vector2.Min(Vector2.Min(p0, p1), Vector2.Min(p2, p3)), Vector2.Max(Vector2.Max(p0, p1), Vector2.Max(p2, p3)), pianta));
+                        // nella griglia va anche il giardino: la casa di un'altra via non ci deve finire dentro
+                        var pianta = new List<Vector2> { p0 - o * giardino, p1 - o * giardino, p2, p3 };
+                        tutte.Add((Vector2.Min(Vector2.Min(pianta[0], pianta[1]), Vector2.Min(p2, p3)), Vector2.Max(Vector2.Max(pianta[0], pianta[1]), Vector2.Max(p2, p3)), pianta));
                         if (tutte.Count > visto.Length) System.Array.Resize(ref visto, tutte.Count * 2);
                         InGriglia(tutte.Count - 1);
-                        case_.Add(pianta.ConvertAll(p => new Vector3(p.x, 0f, p.y)));
+                        case_.Add(new List<Vector2> { p0, p1, p2, p3 }.ConvertAll(p => new Vector3(p.x, 0f, p.y)));
+                        if (giardino > 0f) giardini.Add(new SiepiPaese.Giardino { a = pianta[0], b = pianta[1], dentro = o * giardino });
                         t += w + (rng.NextDouble() < stacco ? 2f + (float)rng.NextDouble() * 3f : 0f);
                     }
                     else t += 2f;   // non ci sta: prova un po' più avanti
@@ -2151,6 +2167,110 @@ namespace Salento.World
                 }
                 if ((w & 3) == 3) yield return null;
             }
+        }
+
+        /// <summary>Profondità del giardino davanti alle villette, in metri.</summary>
+        const float Giardino = 3.8f;
+
+        /// <summary>
+        /// Siepi attorno ai parchi (non tutti, e al massimo SiepiMax metri per paese) e ai giardini delle villette, col prato e
+        /// due pilastrini al cancello. Lontano da vie, marciapiedi, vialetti, case, portoni, negozi, muri e oggetti veri.
+        /// Aggiunge a 'piante' l'ingombro di ogni siepe, così i pedoni le aggirano.
+        /// </summary>
+        static System.Collections.IEnumerator Siepi(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift, float radius,
+            List<List<Vector3>> wayPts, List<List<Vector2>> piante, List<Vector2> porte, List<SiepiPaese.Giardino> giardini,
+            MeshBatcher solid, MeshBatcher props, SalentoMaterials mats)
+        {
+            const float SiepiMax = 2500f;
+            var siepi = new SiepiPaese(q => !world.IsOnLand(new Vector3(q.x, 0f, q.y)) || world.IsInsidePoiClearance(q, 1.5f));
+            for (int w = 0; w < data.ways.Count; w++)
+            {
+                var way = data.ways[w];
+                float r = way.width * 0.5f + (way.kind == "footway" || way.kind == "track" ? 0.6f : (way.marciapiede >= 0f ? way.marciapiede : 1.8f) + 0.45f);
+                for (int i = 0; i + 1 < wayPts[w].Count; i++)
+                    siepi.Evita(new Vector2(wayPts[w][i].x, wayPts[w][i].z), new Vector2(wayPts[w][i + 1].x, wayPts[w][i + 1].z), r);
+                if ((w & 63) == 63) yield return null;
+            }
+            foreach (var (a, b, hw) in StradeVicine(world, new Vector2(center.x, center.z), radius * 1.2f)) siepi.Evita(a, b, hw + 1.5f);
+            yield return null;
+            for (int i = 0; i < piante.Count; i++)
+            {
+                siepi.Evita(piante[i], 0.8f);
+                if ((i & 127) == 127) yield return null;
+            }
+            foreach (var p in porte) siepi.Evita(p, p, 2.2f);
+            foreach (var o in data.oggetti)
+            {
+                var p = new Vector2(center.x + o.x + shift.x, center.z + o.y + shift.y);
+                siepi.Evita(p, p, o.kind == "fontana" || o.kind == "monumento" ? 3f : 1.2f);
+            }
+            foreach (var m in data.muri)
+            {
+                var pts = ToPoints(m.points, center, shift);
+                for (int i = 0; i + 1 < pts.Count; i++) siepi.Evita(new Vector2(pts[i].x, pts[i].z), new Vector2(pts[i + 1].x, pts[i + 1].z), 1.2f);
+            }
+            foreach (var poi in world.Data.pois)
+                if (poi.town == data.town && world.TryGetPoi(poi.id, out var pp, out _)) siepi.Evita(new Vector2(pp.x, pp.z), new Vector2(pp.x, pp.z), 4f);
+            yield return null;
+
+            // le villette prima: sono di più e contano di più per la via
+            var prato = props.Get(mats.PratoDi(center));
+            var tufo = solid.Get(mats.Tufo);
+            int fatte = 0;
+            foreach (var g in giardini)
+            {
+                if ((++fatte & 31) == 0) yield return null;
+                int specie = SalentoMaterials.SpecieDi(new Vector3(g.a.x, 0f, g.a.y), false);
+                if (!siepi.Villetta(g, specie, out var cancello)) continue;
+                Flat(prato, new List<Vector2> { g.a, g.b, g.b + g.dentro, g.a + g.dentro }.ConvertAll(q => new Vector3(q.x, 0f, q.y)), 0.068f);
+                Vector2 d = (g.b - g.a).normalized;
+                float yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
+                foreach (float lato in new[] { -1f, 1f })
+                {
+                    Vector2 q = cancello + d * (lato * SiepiPaese.Cancello * 0.5f);
+                    tufo.AddBox(new Vector3(q.x, 0f, q.y), new Vector3(0.3f, 1.25f, 0.3f), yaw);
+                }
+            }
+            yield return null;
+
+            // le piazze e i parcheggi confinanti restano aperti
+            var parchi = new List<(float area, List<Vector2> poly)>();
+            foreach (var area in data.areas)
+            {
+                var poly = ToPoints(area.points, center, shift).ConvertAll(p => new Vector2(p.x, p.z));
+                if (poly.Count > 3 && (poly[0] - poly[poly.Count - 1]).sqrMagnitude < 0.01f) poly.RemoveAt(poly.Count - 1);
+                if (poly.Count < 3) continue;
+                float mq = Mathf.Abs(PolygonUtil.SignedArea(poly));
+                if (area.kind == "piazza" || area.kind == "parcheggio" || area.kind == "campo") siepi.Evita(poly, 0.5f);
+                else if (area.kind == "parco" && mq >= 150f) parchi.Add((mq, poly));
+            }
+            parchi.Sort((a, b) => b.area.CompareTo(a.area));
+            // le aiuole di uno stesso giardino (a meno di 10 m) fanno tutte come la più grande: stessa siepe, o nessuna
+            var fatti = new List<(Vector2 min, Vector2 max, int specie)>();
+            foreach (var (_, poly) in parchi)
+            {
+                if (siepi.Metri > SiepiMax) break;
+                Vector2 min = poly[0], max = poly[0];
+                foreach (var q in poly) { min = Vector2.Min(min, q); max = Vector2.Max(max, q); }
+                var qui = new Vector3(poly[0].x, 0f, poly[0].y);
+                int specie = SiepiTende.Seme(qui) % 10 < 7 ? SalentoMaterials.SpecieDi(qui, false) : -1;
+                foreach (var f in fatti)
+                    if (min.x < f.max.x + 10f && max.x > f.min.x - 10f && min.y < f.max.y + 10f && max.y > f.min.y - 10f) { specie = f.specie; break; }
+                fatti.Add((min, max, specie));
+                if (specie < 0) continue;
+                siepi.Parco(poly, specie);
+                yield return null;
+            }
+
+            fatte = 0;
+            foreach (var t in siepi.tratti)
+            {
+                SiepiTende.AddSiepe(mats, solid, props, new Vector3(t.a.x, 0f, t.a.y), new Vector3(t.b.x, 0f, t.b.y), SiepiPaese.Larga, t.alto, t.specie);
+                Vector2 d = (t.b - t.a).normalized * 0.1f, n = new Vector2(-d.y, d.x) * (SiepiPaese.Larga * 5f);
+                piante.Add(new List<Vector2> { t.a - n, t.b - n, t.b + n, t.a + n });
+                if ((++fatte & 31) == 0) yield return null;
+            }
+            if (fatte > 0) Debug.Log($"[Salento] {data.town}: {siepi.Metri:0} m di siepi, {giardini.Count} giardini di villette");
         }
 
         /// <summary>
