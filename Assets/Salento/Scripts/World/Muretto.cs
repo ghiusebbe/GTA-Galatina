@@ -11,7 +11,8 @@ namespace Salento.World
     /// </summary>
     public static class Muretto
     {
-        const float Modulo = 2f, Vista = 80f;   // lunghezza di un modulo; oltre questa distanza le pietre non si disegnano
+        public const float Vista = 80f;
+        const float Modulo = 2f;   // lunghezza di un modulo; oltre questa distanza le pietre non si disegnano
         // nucleo: sta qualche centimetro dentro le pietre
         const float Base = 0.72f, Cima = 0.45f, Alto = 0.82f, AltoRotto = 0.42f;
 
@@ -28,9 +29,10 @@ namespace Salento.World
             internal char giunto;       // con che giunto comincia il prossimo modulo
             internal int ultimo = -1;   // il pezzo appena messo: mai due volte di fila
 
-            public Stile(System.Random rng)
+            /// <param name="tinta">se non c'è, una a caso</param>
+            public Stile(System.Random rng, int tinta = -1)
             {
-                tinta = rng.Next(Tinte.Length);
+                this.tinta = tinta >= 0 ? tinta % Tinte.Length : rng.Next(Tinte.Length);
                 alto = 0.85f + (float)rng.NextDouble() * 0.3f;
                 double stato = rng.NextDouble();    // metà tenuti bene, qualcuno malandato
                 crolli = stato < 0.5 ? 0.02f : stato < 0.85 ? 0.12f : 0.35f;
@@ -43,46 +45,58 @@ namespace Salento.World
         public static void Tratto(MeshBatcher solid, PropLibrary lib, SalentoMaterials m, Vector3 a, Vector3 b, System.Random rng,
             Stile stile, bool testaA = true, bool testaB = true)
         {
+            Material Pietra(Material _) => Materiale(m, stile.tinta);
+            Tratto(solid, m, a, b, rng, stile, testaA, testaB, '\0', (pezzo, trs) => lib.AddInstanced(pezzo, trs, Vista, false, Pietra));
+        }
+
+        /// <summary>Il materiale delle pietre con quella tinta.</summary>
+        public static Material Materiale(SalentoMaterials m, int tinta) => m.MurettoSecco("muretto_pietre_" + tinta, "props/muretto_pietre", Tinte[tinta]);
+
+        /// <summary>Come sopra, ma le pietre (nome del pezzo e matrice, in piano) le riceve chi chiama.</summary>
+        /// <param name="fine">con che giunto deve finire, se il muretto continua in un altro pezzo; altrimenti '\0'</param>
+        public static void Tratto(MeshBatcher solid, SalentoMaterials m, Vector3 a, Vector3 b, System.Random rng, Stile stile,
+            bool testaA, bool testaB, char fine, System.Action<string, Matrix4x4> pietra)
+        {
             float len = Vector3.Distance(a, b);
             if (len < 0.8f) return;
             Vector3 dir = (b - a) / len;
             float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
-            Color tinta = Tinte[stile.tinta];
-            Material Pietra(Material _) => m.MurettoSecco("muretto_pietre_" + stile.tinta, "props/muretto_pietre", tinta);
-            var nucleo = solid.Get(m.MurettoSecco("muretto_secco_" + stile.tinta, "muretto_secco", tinta));
+            var nucleo = solid.Get(m.MurettoSecco("muretto_secco_" + stile.tinta, "muretto_secco", Tinte[stile.tinta]));
 
             // moduli lunghi un po' diversi, che insieme fanno la lunghezza giusta
             var lunghi = new float[Mathf.Max(1, Mathf.RoundToInt(len / Modulo))];
             float somma = 0f;
             for (int i = 0; i < lunghi.Length; i++) somma += lunghi[i] = 0.86f + (float)rng.NextDouble() * 0.28f;
 
-            if (testaA) lib.AddInstanced(Testa(rng), Matrice(a, yaw + 180f, new Vector3(1f, stile.alto, 1f)), Vista, false, Pietra);
+            if (testaA) pietra(Testa(rng), Matrice(a, yaw + 180f, new Vector3(1f, stile.alto, 1f)));
             float s = 0f;
             for (int i = 0; i < lunghi.Length; i++)
             {
                 float l = lunghi[i] / somma * len;
                 Vector3 c = a + dir * (s + l * 0.5f);
                 s += l;
-                bool capo = i == 0 && testaA || i == lunghi.Length - 1 && testaB;
+                char arrivo = i == lunghi.Length - 1 ? fine : '\0';
+                bool capo = i == 0 && testaA || i == lunghi.Length - 1 && testaB || arrivo != '\0';
                 bool rotto = !capo && rng.NextDouble() < stile.crolli;
-                int k = Scegli(rng, stile, rotto, out bool giro);
+                int k = Scegli(rng, stile, rotto, arrivo, out bool giro);
                 float alto = stile.alto * (0.98f + (float)rng.NextDouble() * 0.04f), y = giro ? yaw + 180f : yaw;
                 Nucleo(nucleo, c, l, y, (rotto ? AltoRotto : Alto) * alto, k);
-                lib.AddInstanced("muretto_" + Pezzi[k], Matrice(c, y, new Vector3(1f, alto, l / Modulo)), Vista, false, Pietra);
+                pietra("muretto_" + Pezzi[k], Matrice(c, y, new Vector3(1f, alto, l / Modulo)));
             }
-            if (testaB) lib.AddInstanced(Testa(rng), Matrice(b, yaw, new Vector3(1f, stile.alto, 1f)), Vista, false, Pietra);
+            if (testaB) pietra(Testa(rng), Matrice(b, yaw, new Vector3(1f, stile.alto, 1f)));
         }
 
         static string Testa(System.Random rng) => rng.Next(2) == 0 ? "muretto_testa_1" : "muretto_testa_2";
 
         /// <summary>Un pezzo a caso fra quelli che combaciano con il giunto; 'giro' = va messo girato di mezzo giro.</summary>
-        static int Scegli(System.Random rng, Stile stile, bool rotto, out bool giro)
+        static int Scegli(System.Random rng, Stile stile, bool rotto, char arrivo, out bool giro)
         {
             int scelto = -1, quanti = 0;
             for (int k = 0; k < Pezzi.Length; k++)
             {
                 string p = Pezzi[k];
                 if (p[2] == 'r' != rotto || k == stile.ultimo || p[0] != stile.giunto && p[1] != stile.giunto) continue;
+                if (arrivo != '\0' && (p[0] == stile.giunto ? p[1] : p[0]) != arrivo) continue;
                 if (rng.Next(++quanti) == 0) scelto = k;    // uno a caso senza fare la lista
             }
             string s = Pezzi[scelto];

@@ -114,6 +114,14 @@ namespace Salento.World
 
         public bool Has(string name) => m_props.ContainsKey(name);
 
+        /// <summary>La mesh di un oggetto con un materiale solo (i pezzi di muretto), per chi lo disegna da sé; null se manca.</summary>
+        public Mesh Forma(string name)
+        {
+            if (!m_props.TryGetValue(name, out var parts)) return null;
+            if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
+            return merged[0].Item1;
+        }
+
         /// <summary>Un oggetto vero e a sé (non fuso nelle mesh del paese, non posato sul terreno): per i pezzi che si
         /// muovono, come la serranda di un'officina, o che stanno altrove, come un interno. Senza collider.</summary>
         public (Transform oggetto, Bounds bounds)? CreaOggetto(string name, Transform parent)

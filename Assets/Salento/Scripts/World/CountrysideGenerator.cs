@@ -41,7 +41,7 @@ namespace Salento.World
             // --- con l'uso del suolo vero: uliveti e campi dove ci sono le colture, pini nelle pinete, lecci nella macchia
             if (Suolo.Caricato)
             {
-                int alberi = Pianta(world, props, healthy, deadOnes, pajare, cs, cd, rng, deadRatio, bounds);
+                int alberi = Pianta(world, m, props, healthy, deadOnes, pajare, cs, cd, rng, deadRatio, bounds);
                 Debug.Log($"[Salento] Campagna: {alberi} alberi dall'uso del suolo");
                 // erba, cespugli e sassi: solo attorno alla camera, in gioco
                 if (Application.isPlaying && world.GetComponent<DettagliCampagna>() == null)
@@ -111,7 +111,7 @@ namespace Salento.World
         /// Passa allo shader del terreno la mappa dei campi.
         /// </summary>
         // ponytail: alberi fissi per tutta la mappa (64 byte l'uno); a zone attorno al giocatore se la RAM non basta
-        static int Pianta(SalentoWorld world, PropLibrary props, System.Collections.Generic.List<string> sani,
+        static int Pianta(SalentoWorld world, SalentoMaterials m, PropLibrary props, System.Collections.Generic.List<string> sani,
             System.Collections.Generic.List<string> secchi, System.Collections.Generic.List<string> pajare,
             ChunkedBatcher cs, ChunkedBatcher cd, System.Random rng, float deadRatio, Bounds bounds)
         {
@@ -148,8 +148,9 @@ namespace Salento.World
                 for (int iu = 0; iu < nu; iu++)
                 {
                     float r = R(), r2 = R(), r3 = R(), jx = R() - 0.5f, jz = R() - 0.5f;
-                    Vector2 q = campo.Punto(nu > 1 ? Mathf.Lerp(Orlo - campo.mezzoU, campo.mezzoU - Orlo, iu / (nu - 1f)) : 0f,
-                                            nv > 1 ? Mathf.Lerp(Orlo - campo.mezzoV, campo.mezzoV - Orlo, iv / (nv - 1f)) : 0f);
+                    float pu = nu > 1 ? Mathf.Lerp(Orlo - campo.mezzoU, campo.mezzoU - Orlo, iu / (nu - 1f)) : 0f;
+                    float pv = nv > 1 ? Mathf.Lerp(Orlo - campo.mezzoV, campo.mezzoV - Orlo, iv / (nv - 1f)) : 0f;
+                    Vector2 q = campo.Punto(pu, pv);
                     if (sbieco && bordoContrada(q) < Orlo + 2f) continue;
                     if (conPajara && (q - pajara).sqrMagnitude < 81f) continue;
                     Vector3 p = new Vector3(q.x, 0, q.y);
@@ -185,8 +186,12 @@ namespace Salento.World
                     // nelle pinete due pini per punto: bosco fitto
                     for (int copia = classe == Suolo.Pineta ? 2 : 1; copia > 0; copia--)
                     {
-                        Vector3 tp = p + new Vector3(jx * sparso + (copia - 1) * Passo * 0.5f, 0, jz * sparso + (copia - 1) * Passo * 0.5f);
-                        Vector2 tp2 = new Vector2(tp.x, tp.z);
+                        // mai a cavallo del confine: lì c'è il muretto
+                        float largoU = Mathf.Max(0f, campo.mezzoU - 2.5f), largoV = Mathf.Max(0f, campo.mezzoV - 2.5f);
+                        Vector2 tp2 = campo.Punto(Mathf.Clamp(pu + jx * sparso + (copia - 1) * Passo * 0.5f, -largoU, largoU),
+                                                  Mathf.Clamp(pv + jz * sparso + (copia - 1) * Passo * 0.5f, -largoV, largoV));
+                        if (sbieco && bordoContrada(tp2) < Orlo + 1f) continue;
+                        Vector3 tp = new Vector3(tp2.x, 0, tp2.y);
                         if (!world.IsOnLand(tp) || (vicinoPaese && world.IsInsideAnyTown(tp2, 30f)) || (vicinoLuogo && world.IsInsidePoiClearance(tp2, 4f))) continue;
                         float strada = vicinoStrada ? world.DistanceToNearestRoad(tp2, out _) : 999f;
                         if (strada < 6f) continue;
@@ -200,6 +205,9 @@ namespace Salento.World
             s_mappaCampi = campi.Mappa();   // tenuta: Resources.UnloadUnusedAssets butta le texture che conosce solo lo shader
             Shader.SetGlobalTexture("_SalentoCampi", s_mappaCampi);
             Shader.SetGlobalVector("_SalentoCampiRect", campi.Rect);
+            // muretti veri sui confini dei campi: solo attorno alla camera, in gioco
+            if (Application.isPlaying && world.GetComponent<MurettiCampi>() == null)
+                world.gameObject.AddComponent<MurettiCampi>().Init(world, m, campi);
             return n;
         }
 

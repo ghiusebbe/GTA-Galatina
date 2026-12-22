@@ -23,6 +23,7 @@ poi cerca `error CS` nel log.
 | `World/LandmarkBuilder.cs` | Monumenti: prefab da `Resources/Salento/Landmarks/<id>`, altrimenti forma generata |
 | `World/CountrysideGenerator.cs` | Campagna: muretti lungo le strade, alberi campo per campo |
 | `World/Campi.cs` | Forma dei campi (contrade, strisce, campi). Le stesse formule sono in `Resources/Salento/Terreno.shader`, funzione `campi`: vanno cambiate insieme |
+| `World/MurettiCampi.cs` | Muretti veri sui confini dei campi, creati solo attorno alla camera |
 | `World/Muretto.cs` | Muretto a secco a pezzi: nucleo con collisione + pietre in instancing entro 80 m |
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |

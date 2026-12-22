@@ -58,10 +58,19 @@ Shader "Salento/Terreno"
         }
         float scartoCampi(float4 t) { return (t.r - 0.5) * 0.7; }
 
+        // 1 se il pezzo di muretto in cui cade x (in pezzi, lungo la fila) c'è (Campi.Fila)
+        float pezzoCampi(float x, float a, float b, float soglia)
+        {
+            float n = floor(x + 0.5);
+            float4 t = casoCampi(n + a, b);
+            if (x < n + scartoCampi(t)) t = casoCampi(n - 1.0 + a, b);
+            return step(soglia, t.a);
+        }
+
         // x = seminativo, y = tinta del campo, z = metri dal confine più vicino fra i campi,
-        // w = metri dal confine della contrada; stradella = 1 se su quel confine corre una strada bianca;
-        // striscia = metri dal confine lungo più vicino (quelli corti, fra due campi della stessa striscia, non contano)
-        float4 campi(float2 p, out float stradella, out float striscia)
+        // w = metri dal confine della contrada; stradella = 1 se su quel confine corre una strada bianca (muretti a 3,4 m);
+        // muro = metri dal muretto a secco più vicino (dove il pezzo manca, tanti): gli stessi di Campi.Muri
+        float4 campi(float2 p, out float stradella, out float muro)
         {
             float2 g = p / _SalentoCampiRect.z - _SalentoCampiRect.xy, cella = floor(g);
             float3 s[9];                  // centri delle contrade attorno, rispetto al punto, e il loro seme
@@ -78,14 +87,23 @@ Shader "Salento/Terreno"
                 if (d < vicino) { vicino = d; qui = s[i]; k = t; }
             }
             float bordo = 1e9;
-            stradella = 0;
+            float3 accanto = qui;
             [unroll] for (i = 0; i < 9; i++)
             {
                 float2 d = s[i].xy - qui.xy;
                 float l = length(d);
                 float b = l > 1.0 ? dot((s[i].xy + qui.xy) * 0.5, d) / l : 1e9;
-                if (b < bordo) { bordo = b; stradella = step(0.5, frac((s[i].z + qui.z) * 0.618)); }
+                if (b < bordo) { bordo = b; accanto = s[i]; }
             }
+
+            // muretto attorno alla contrada: c'è o non c'è a pezzi di 38 m lungo il confine
+            float somma = accanto.z + qui.z;
+            stradella = step(0.5, frac(somma * 0.618));
+            float2 fuori = normalize(accanto.xy - qui.xy);
+            float giro = step(fuori.x, 0.0);
+            fuori = lerp(fuori, -fuori, giro);
+            float muroBordo = pezzoCampi(dot(accanto.xy + qui.xy, float2(fuori.y, -fuori.x)) * 0.5 / 38.0,
+                                         somma * 7.0 + giro * stradella * 31.0, somma * 3.0 + 60.0, 102.5 / 255.0);
 
             float seme = qui.z;
             float2 u;
@@ -100,7 +118,9 @@ Shader "Salento/Terreno"
             float giu = r + scartoCampi(t), su;
             if (y < giu) { su = giu; r -= 1.0; t = casoCampi(r + seme * 5.0, seme + 1.0); giu = r + scartoCampi(t); }
             else su = r + 1.0 + scartoCampi(casoCampi(r + 1.0 + seme * 5.0, seme + 1.0));
-            striscia = min(y - giu, su - y) * alto;
+            float striscia = min(y - giu, su - y) * alto;
+            // il muretto sul confine lungo più vicino, a pezzi di 45 m
+            float muroStriscia = pezzoCampi(q.x / 45.0, (y - giu < su - y ? r : r + 1.0) * 23.0, seme * 7.0 + 90.0, 140.5 / 255.0);
 
             // campo dentro la striscia
             float passo = lungo * (0.7 + 0.8 * t.g), x = q.x / passo + t.b, n = floor(x + 0.5), fila = seme * 3.0 + r * 11.0 + 40.0;
@@ -109,6 +129,8 @@ Shader "Salento/Terreno"
             if (x < giu) { su = giu; n -= 1.0; t = casoCampi(n + r * 37.0, fila); giu = n + scartoCampi(t); }
             else su = n + 1.0 + scartoCampi(casoCampi(n + 1.0 + r * 37.0, fila));
             float confine = min(striscia, min(x - giu, su - x) * passo);
+            float oltre = lerp(1.0, step(3.4, bordo), stradella);          // non in mezzo alla stradella
+            muro = min(lerp(1000, lerp(bordo, abs(bordo - 3.4), stradella), muroBordo), lerp(1000, striscia, muroStriscia * oltre));
             return float4(step(152.5 / 255.0, t.g), t.b, confine, bordo);
         }
 
@@ -126,10 +148,10 @@ Shader "Salento/Terreno"
             float4 m = tex2D(_SalentoSuolo, (w + sposta - _SalentoSuoloRect.xy) * _SalentoSuoloRect.zw);
             // bordi fra i suoli netti e frastagliati (prima sfumavano in nuvole larghe metri)
             m = saturate((m - 0.5) * 5.0 + 0.5 + fine * 2.2 + grana * 1.2 + (chiazze - 0.5) * 0.9);
-            float stradella, striscia;
-            float4 f = campi(w + medio * 6 + fine * 1.5, stradella, striscia);      // confini appena ondulati
+            float stradella, muro;
+            float4 f = campi(w, stradella, muro);      // senza spostare niente: qui sopra ci sono i muretti veri
             f = lerp(float4(0, 0.5, 1000, 1000), f, _SalentoCampiRect.w);
-            striscia = lerp(1000, striscia, _SalentoCampiRect.w);
+            muro = lerp(1000, muro, _SalentoCampiRect.w);
 
             float2 uv = w * 0.11;
             float misto = smoothstep(0.3, 0.7, chiazze + fine * 0.3);
@@ -139,7 +161,7 @@ Shader "Salento/Terreno"
             c *= lerp(0.8, 1.14, f.g);
             // Campagna: non solo terra nuda. Dove la mappa dice coltura (nessun altro suolo): un seminativo su tre è
             // verde (grano in erba, foraggio), lungo i confini dei campi corre una striscia d'erba e, su quelli lunghi,
-            // in mezzo il muretto a secco, con qualche varco. Fra certe contrade c'è una stradella di terra battuta fra due muretti.
+            // in mezzo il muretto a secco a pezzi. Da vicino il muretto è vero (MurettiCampi) e qui restano due pietre a terra. Fra certe contrade c'è una stradella di terra battuta fra due muretti.
             float coltura = 1 - saturate(max(max(m.r, m.g), max(m.b, m.a)) * 2);
             // non c'è una texture d'erba: il verde prende la grana da quella del campo
             fixed3 erbaTex = fixed3(0.36, 0.43, 0.19) * (0.45 + dot(campo, fixed3(0.4, 0.4, 0.4)) * 1.5) * (0.85 + chiazze * 0.3);
@@ -148,10 +170,10 @@ Shader "Salento/Terreno"
             float lato = lerp(f.w, abs(f.w - 3.4), stradella);                      // confine della contrada, o orlo della stradella
             float oltre = lerp(1, step(3.4, f.w), stradella);
             float confine = min(lato, lerp(1000, f.z, oltre));
-            striscia = min(lato, lerp(1000, striscia, oltre));
-            float erba = (1 - smoothstep(1.2, 4.5 + chiazze * 4, confine)) * coltura;
-            c = lerp(c, erbaTex * fixed3(1.05, 0.95, 0.8), erba * 0.7);
-            float muretto = (1 - smoothstep(0.45, 0.7, striscia)) * coltura * step(0.3, largo);
+            float erba = (1 - smoothstep(1.2, 4.5 + chiazze * 4, confine + fine * 2 + medio.x * 2)) * coltura;
+            // proprio sul confine l'erba copre del tutto: sotto cambia il campo e si vedrebbe una riga netta
+            c = lerp(c, erbaTex * fixed3(0.98, 0.86, 0.74), erba * lerp(0.7, 1, saturate(1.8 - min(confine, f.w))));
+            float muretto = (1 - smoothstep(0.45, 0.7, muro + fine * 0.3)) * coltura * lerp(0.3, 1, smoothstep(40, 130, distance(IN.worldPos, _WorldSpaceCameraPos)));
             c = lerp(c, sparsa(_Roccia, uv * 3, misto) * (1.05 + grana * 0.5), muretto);
             float battuta = (1 - smoothstep(1.5, 2.1, f.w + fine)) * smoothstep(0.15, 0.55, f.w + grana * 0.3) * stradella * coltura;
             c = lerp(c, fixed3(0.70, 0.63, 0.52) * (0.45 + dot(campo, fixed3(0.4, 0.4, 0.4))), battuta);   // due carreggiate di polvere chiara, erba in mezzo

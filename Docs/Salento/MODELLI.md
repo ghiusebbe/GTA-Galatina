@@ -55,6 +55,7 @@ diversi (12 interi, 4 mezzo crollati, circa 1.300 triangoli) e 2 testate. Le pie
 zeppe nei buchi. Tre tipi di giunto fanno combaciare i pezzi in qualsiasi ordine, così il disegno non si ripete.
 In gioco (`Scripts/World/Muretto.cs`) ogni muretto ha la sua altezza, la sua tinta e il suo stato; le pietre si disegnano entro
 80 m, più lontano resta il nucleo con la stessa faccia dipinta. Se cambi l'elenco dei pezzi, cambialo in tutti e due i file.
+Gli stessi pezzi dividono i campi (`Scripts/World/MurettiCampi.cs`), creati solo attorno alla camera.
 
 Sono **modelli stilizzati** (poche centinaia/migliaia di facce, colori pieni): riconoscibili, ma non copie esatte.
 Ogni modello è uno script Python: si apre, si cambia una misura, si rilancia.

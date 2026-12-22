@@ -495,6 +495,9 @@ namespace Salento.World
             b.Clear();
         }
 
+        /// <summary>Collider pronto appena svuotato, senza la coda di BakePendingColliders: solo per blocchi piccoli creati in gioco.</summary>
+        public bool Subito;
+
         MeshRenderer Emit(Material mat, MeshBuilder b)
         {
             var go = new GameObject($"{m_name}_{mat.name}_{m_chunkCounter++}");
@@ -506,7 +509,9 @@ namespace Salento.World
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
-            if (m_addCollider)
+            if (m_addCollider && Subito)
+                AddBakedCollider(go, mesh);
+            else if (m_addCollider)
                 s_pendingColliders.Add((go, mesh));   // il collider arriva in BakePendingColliders, calcolato in parallelo
             else
                 mesh.UploadMeshData(true);   // senza collider nessuno la rilegge: via la copia in RAM, resta solo sulla GPU

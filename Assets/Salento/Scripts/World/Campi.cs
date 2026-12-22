@@ -8,8 +8,8 @@ namespace Salento.World
     /// circa 480 m); ogni contrada ha il suo orientamento, di solito quello della strada più vicina, ed è tagliata in
     /// strisce di altezza diversa, ogni striscia in campi di lunghezza diversa. Misure come quelle vere del DBT Puglia
     /// attorno a Galatina (lato corto 22-125 m, lato lungo 55-245 m, in media 0,8 ettari).
-    /// Lo stesso conto lo fa lo shader Salento/Terreno (funzione campi) leggendo la texture creata qui: confini dipinti
-    /// e alberi combaciano. Se cambi una formula, cambiala in tutti e due.
+    /// Lo stesso conto lo fa lo shader Salento/Terreno (funzione campi) leggendo la texture creata qui: confini dipinti,
+    /// alberi e muretti (MurettiCampi) combaciano. Se cambi una formula, cambiala in tutti e due.
     /// </summary>
     public class Campi
     {
@@ -69,26 +69,39 @@ namespace Salento.World
             return new Vector2(cx + 0.5f + (c.r / 255f - 0.5f) * Sparse, cz + 0.5f + (c.g / 255f - 0.5f) * Sparse) * Lato;
         }
 
+        // stradella bianca fra due contrade: i muretti stanno ai suoi lati, a questa distanza dal centro
+        const float OrloStradella = 3.4f;
+        static bool Stradella(int somma) => Mathf.Repeat(somma * 0.618f, 1f) >= 0.5f;
+
+        /// <summary>I confini della contrada: normale verso fuori (x, y), distanza dal centro (z), quanto rientra il muretto (w).</summary>
+        List<Vector4> Confini(int cx, int cz, Vector2 c, List<int> somme = null)
+        {
+            var lati = new List<Vector4>();
+            int seme = Contrada(cx, cz).a;
+            for (int dz = -2; dz <= 2; dz++)
+            for (int dx = -2; dx <= 2; dx++)
+            {
+                if (dx == 0 && dz == 0) continue;
+                Vector2 d = Centro(cx + dx, cz + dz) - c;
+                int somma = seme + Contrada(cx + dx, cz + dz).a;
+                float l = d.magnitude;
+                lati.Add(new Vector4(d.x / l, d.y / l, l * 0.5f, Stradella(somma) ? OrloStradella : 0f));
+                somme?.Add(somma);
+            }
+            return lati;
+        }
+
         /// <summary>
         /// Tutti i campi, contrada per contrada. <paramref name="usa"/> riceve il campo e la funzione che dà la distanza
         /// di un punto dal confine della contrada (negativa = fuori): i campi sul confine sono tagliati di sbieco.
         /// </summary>
         public void Ognuno(System.Action<Campo, System.Func<Vector2, float>> usa)
         {
-            var lati = new List<Vector3>();   // confini della contrada: normale verso fuori (x, y) e distanza dal centro
             for (int cz = m_cz0 + 1; cz < m_cz0 + m_ncz - 1; cz++)
             for (int cx = m_cx0 + 1; cx < m_cx0 + m_ncx - 1; cx++)
             {
                 Vector2 c = Centro(cx, cz);
-                lati.Clear();
-                for (int dz = -2; dz <= 2; dz++)
-                for (int dx = -2; dx <= 2; dx++)
-                {
-                    if (dx == 0 && dz == 0) continue;
-                    Vector2 d = Centro(cx + dx, cz + dz) - c;
-                    float l = d.magnitude;
-                    lati.Add(new Vector3(d.x / l, d.y / l, l * 0.5f));
-                }
+                var lati = Confini(cx, cz, c);
                 System.Func<Vector2, float> bordo = p =>
                 {
                     float m = float.MaxValue;
@@ -96,18 +109,14 @@ namespace Salento.World
                     return m;
                 };
 
-                Color32 k = Contrada(cx, cz), misure = Caso(k.a, 0);
-                float ang = k.b / 255f * Mathf.PI, alto = Mathf.Lerp(40f, 95f, misure.r / 255f), lungo = Mathf.Lerp(80f, 190f, misure.g / 255f);
-                var u = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
-                var v = new Vector2(-u.y, u.x);
-                const float R = Lato * 1.1f;
-                int r1 = Mathf.CeilToInt(R / alto);
+                Misure(cx, cz, out Color32 k, out Vector2 u, out Vector2 v, out float alto, out float lungo);
+                int r1 = Mathf.CeilToInt(Raggio / alto);
                 for (int r = -r1; r <= r1; r++)
                 {
-                    Color32 riga = Caso(r + k.a * 5, k.a + 1);
-                    float v0 = (r + Scarto(riga)) * alto, v1 = (r + 1 + Scarto(Caso(r + 1 + k.a * 5, k.a + 1))) * alto;
+                    Color32 riga = Riga(k, r);
+                    float v0 = (r + Scarto(riga)) * alto, v1 = (r + 1 + Scarto(Riga(k, r + 1))) * alto;
                     float passo = lungo * (0.7f + 0.8f * riga.g / 255f), fase = riga.b / 255f;
-                    int n1 = Mathf.CeilToInt(R / passo) + 1;
+                    int n1 = Mathf.CeilToInt(Raggio / passo) + 1;
                     for (int n = -n1; n <= n1; n++)
                     {
                         Color32 q = Caso(n + r * 37, k.a * 3 + r * 11 + 40);
@@ -122,6 +131,91 @@ namespace Salento.World
                         usa(campo, bordo);
                     }
                 }
+            }
+        }
+
+        const float Raggio = Lato * 1.1f;   // oltre, nessun punto è della contrada
+        Color32 Riga(Color32 k, int r) => Caso(r + k.a * 5, k.a + 1);
+
+        void Misure(int cx, int cz, out Color32 k, out Vector2 u, out Vector2 v, out float alto, out float lungo)
+        {
+            k = Contrada(cx, cz);
+            Color32 misure = Caso(k.a, 0);
+            float ang = k.b / 255f * Mathf.PI;
+            alto = Mathf.Lerp(40f, 95f, misure.r / 255f); lungo = Mathf.Lerp(80f, 190f, misure.g / 255f);
+            u = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            v = new Vector2(-u.y, u.x);
+        }
+
+        // ---- muretti a secco: sui confini lunghi dei campi e attorno alle contrade, a pezzi di 25-65 m; dove il pezzo
+        // manca c'è un varco (i confini corti sono sempre aperti: da una parte o dall'altra si esce)
+
+        public struct Muro
+        {
+            public Vector2 a, b;
+            public int linea;               // uguale per tutti i pezzi della stessa fila: stessa altezza, stesso stato
+            public int tinta;               // uguale per tutta la contrada: meno disegni diversi
+            public char giuntoA, giuntoB;   // con che giunto comincia e finisce: i pezzi di fila combaciano
+            public bool testaA, testaB;     // il muretto finisce qui
+        }
+
+        const float PezzoStriscia = 45f, PezzoBordo = 38f;
+        const int SogliaStriscia = 140, SogliaBordo = 102;   // su 255: circa il 45% e il 60% dei pezzi c'è
+
+        public static Vector2Int ContradaDi(Vector2 p) => new Vector2Int(Mathf.FloorToInt(p.x / Lato), Mathf.FloorToInt(p.y / Lato));
+
+        /// <summary>I muretti di una contrada. Quelli in comune fra due contrade li dà una sola delle due.</summary>
+        public void Muri(int cx, int cz, List<Muro> lista)
+        {
+            if (cx <= m_cx0 || cz <= m_cz0 || cx >= m_cx0 + m_ncx - 1 || cz >= m_cz0 + m_ncz - 1) return;
+            Vector2 c = Centro(cx, cz);
+            var somme = new List<int>();
+            var lati = Confini(cx, cz, c, somme);
+            Misure(cx, cz, out Color32 k, out Vector2 u, out Vector2 v, out float alto, out _);
+
+            int r1 = Mathf.CeilToInt(Raggio / alto);
+            for (int r = -r1; r <= r1; r++)
+                Fila(lista, lati, -1, c, c + v * ((r + Scarto(Riga(k, r))) * alto), u, PezzoStriscia, SogliaStriscia, r * 23, k.a * 7 + 90);
+
+            for (int i = 0; i < lati.Count; i++)
+            {
+                Vector2 fuori = new Vector2(lati[i].x, lati[i].y);
+                bool stradella = lati[i].w > 0f, giro = fuori.x < 0f;   // la stessa fila vista dalle due contrade ha lo stesso verso
+                if (giro && !stradella) continue;                       // la mette la contrada accanto
+                Vector2 lungo = giro ? new Vector2(fuori.y, -fuori.x) : new Vector2(-fuori.y, fuori.x);
+                Fila(lista, lati, i, c, c + fuori * (lati[i].z - lati[i].w), lungo, PezzoBordo, SogliaBordo,
+                    somme[i] * 7 + (giro ? 31 : 0), somme[i] * 3 + 60);
+            }
+        }
+
+        /// <summary>I pezzi di una fila (punto o, direzione d) che stanno dentro la contrada.</summary>
+        void Fila(List<Muro> lista, List<Vector4> lati, int salta, Vector2 c, Vector2 o, Vector2 d, float passo, int soglia, int a, int b)
+        {
+            float t0 = -Raggio, t1 = Raggio;
+            for (int i = 0; i < lati.Count; i++)
+            {
+                if (i == salta) continue;
+                var s = lati[i];
+                float resta = s.z - s.w - (o.x - c.x) * s.x - (o.y - c.y) * s.y, verso = d.x * s.x + d.y * s.y;
+                if (Mathf.Abs(verso) < 1e-5f) { if (resta < 0f) return; }
+                else if (verso > 0f) t1 = Mathf.Min(t1, resta / verso);
+                else t0 = Mathf.Max(t0, resta / verso);
+            }
+            if (t1 - t0 < 3f) return;
+            for (int n = Mathf.FloorToInt(t0 / passo) - 1; n <= Mathf.CeilToInt(t1 / passo); n++)
+            {
+                Color32 q = Caso(n + a, b), dopo = Caso(n + 1 + a, b);
+                if (q.a <= soglia) continue;
+                float da = (n + Scarto(q)) * passo, fino = (n + 1 + Scarto(dopo)) * passo;
+                bool tagliaA = da < t0, tagliaB = fino > t1;
+                da = Mathf.Max(da, t0); fino = Mathf.Min(fino, t1);
+                if (fino - da < 1.5f) continue;
+                lista.Add(new Muro
+                {
+                    a = o + d * da, b = o + d * fino, linea = a * 131 + b * 7919, tinta = b,
+                    giuntoA = "abc"[q.b % 3], giuntoB = "abc"[dopo.b % 3],
+                    testaA = tagliaA || Caso(n - 1 + a, b).a <= soglia, testaB = tagliaB || dopo.a <= soglia,
+                });
             }
         }
 
