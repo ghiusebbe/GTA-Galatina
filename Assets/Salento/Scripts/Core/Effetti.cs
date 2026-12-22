@@ -18,7 +18,7 @@ namespace Salento.Core
         static readonly Vector3 Vento = new Vector3(0.35f, 0f, -0.25f);
 
         static GameObject s_root;
-        static ParticleSystem s_fumo, s_fuoco, s_esplosione, s_scintille, s_lampo;
+        static ParticleSystem s_fumo, s_fuoco, s_esplosione, s_scintille, s_lampo, s_gocce, s_cerchi;
         static Transform s_cam;
 
         // ------------------------------------------------------------------ effetti continui (chiamati a ogni Update)
@@ -157,6 +157,39 @@ namespace Salento.Core
             }
         }
 
+        /// <summary>
+        /// Una goccia che si stacca da uno zampillo e il cerchio che fa cadendo, "sotto" metri più giù, sul pelo dell'acqua.
+        /// luce = colore dell'acqua a quell'ora (il particellare non sente le luci della scena).
+        /// </summary>
+        public static void Schizzo(Vector3 pos, Vector3 velocita, float sotto, Color luce)
+        {
+            Prepara();
+            float g = -Physics.gravity.y;
+            float volo = (velocita.y + Mathf.Sqrt(velocita.y * velocita.y + 2f * g * Mathf.Max(0f, sotto))) / g;
+            s_gocce.Emit(new ParticleSystem.EmitParams
+            {
+                position = pos,
+                velocity = velocita,
+                startSize = Random.Range(0.018f, 0.04f),
+                startLifetime = volo,
+                startColor = luce,
+            }, 1);
+        }
+
+        /// <summary>Cerchio che si allarga sull'acqua ferma dove cade qualcosa. grande = diametro finale in metri.</summary>
+        public static void CerchioAcqua(Vector3 pos, float grande, Color luce)
+        {
+            Prepara();
+            s_cerchi.Emit(new ParticleSystem.EmitParams
+            {
+                position = pos,
+                velocity = Vector3.zero,
+                startSize = grande,
+                startLifetime = Random.Range(0.7f, 1.1f),
+                startColor = luce,
+            }, 1);
+        }
+
         // ------------------------------------------------------------------ interni
 
         static void Fumo(Vector3 pos, Vector3 vel, float size, float life, Color c)
@@ -239,6 +272,22 @@ namespace Salento.Core
             r.lengthScale = 1.5f;
 
             s_lampo = Crea("Lampo", "lampo", true, 40, false);
+
+            s_gocce = Crea("Gocce", "goccia", false, 300, false);
+            main = s_gocce.main;
+            main.gravityModifier = 1f;
+            r = s_gocce.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Stretch;
+            r.velocityScale = 0.02f;
+            r.lengthScale = 1.2f;
+            r.sharedMaterial.renderQueue = 3007;   // davanti ai veli d'acqua delle fontane
+
+            s_cerchi = Crea("Cerchi", "cerchio", false, 200, false);
+            Crescita(s_cerchi, 0.12f, 1f);
+            Dissolvenza(s_cerchi, 0.1f, 0.25f);
+            r = s_cerchi.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.HorizontalBillboard;
+            r.sharedMaterial.renderQueue = 3004;   // sopra il pelo dell'acqua
         }
 
         static ParticleSystem Crea(string nome, string texture, bool additivo, int max, bool foglio)
@@ -290,7 +339,8 @@ namespace Salento.Core
             return ps;
         }
 
-        static Material Materiale(string texture, bool additivo)
+        /// <summary>Materiale delle particelle, buono anche per veli d'acqua e aloni disegnati con una mesh.</summary>
+        public static Material Materiale(string texture, bool additivo)
         {
             var sh = Resources.Load<Shader>("Salento/Particella");
             if (sh == null) sh = Shader.Find("Sprites/Default");
