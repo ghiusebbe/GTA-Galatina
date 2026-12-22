@@ -111,6 +111,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Oltre i 40 m ogni veicolo diventa un pezzo solo con un materiale (le livree due o tre), al posto di una ventina di pezzi e quasi trenta materiali: in media da 12.100 a 2.600 triangoli (`Core/AutoLontana.cs`, `Tools/veicoli_lontani.py`). Lampeggianti e luci di stop si vedono anche da lontano.
   - Immagini dei personaggi: 512 per volti e vestiti di chi parla, 256 per la folla e per rilievi e riflessi. Tutte caricate, da circa 250 a 53 MB (conto a tavolino).
   - Da fare sul PC: aprire Unity (reimporta 379 immagini), menu "Veicoli: estrai le texture dai modelli", giro di misura a Lecce e confronto con i numeri qui sotto; guardare se si nota il cambio delle auto a 40 m, di giorno, di notte e con una Gazzella che insegue.
+- [ ] **Cielo nuovo** (22/12/2026, sessione cloud, **non provato in Unity**: `World/Cielo.cs`, `Cielo.shader`). Guardare dal PC: cielo azzurro e non rosa, nuvole senza una riga verticale, tramonto alle 18:30 verso il mare a Gallipoli, notte con luna e stelle, i quattro tempi atmosferici, fotogrammi con F3.
 - [ ] **Lecce**: 862 MB di mesh contro i 527 di Galatina; alleggerire o caricare a pezzi
 - [ ] **Da fare alla prossima sessione dal PC** (servono Unity e le misure; deciso con l'utente il 15/12/2026)
   1. [x] **Filtro PS2**: fatto il 15/12/2026, la camera disegna direttamente a 480 righe. Scheda video da 10,0 a 9,2 ms a Lecce (circa -10%); sul PC i fotogrammi al secondo non cambiano perché il limite è il processore. Dal 22/12/2026 le righe sono 720 con i bordi lisciati (4 campioni): **da rimisurare dal PC** con il giro di misura; se pesa, si abbassa `bordi` a 2 in `Core/PsxLook.cs`.
@@ -118,7 +119,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   3. **Passaggio a URP**, solo se i numeri dicono che serve ancora, su un ramo a parte. Controllo fatto leggendo il codice il 15/12/2026:
      - da riscrivere: gli shader `Mondo`, `Terreno`, `Lontano` e `Mare` (in `Resources/Salento/`), e il filtro PS2 (in URP non esiste più `OnRenderImage`; si usa la scala di risoluzione di URP);
      - 8 script chiedono lo shader `Standard` (diventerebbe rosa): `LandmarkBuilder`, `BillboardGenerator`, `SalentoAtmosphere`, `Stemmi`, `Telefonino`, `Weapons`, `SalaSlotInterno`, `MissionMarker`; meglio passarli a `Salento/Mondo`;
-     - quasi sicuramente vanno così: `Particella`, `Scritta`, `LampCorona`, `LuceSemaforo` (guardare solo la nebbia), gli shader Unlit/Sprites, nebbia, luce ambiente e sole impostati dal codice;
+     - quasi sicuramente vanno così: `Particella`, `Scritta`, `LampCorona`, `LuceSemaforo`, `Cielo` (guardare solo la nebbia), gli shader Unlit/Sprites, nebbia, luce ambiente e sole impostati dal codice;
      - 189 modelli FBX/GLB: materiali da convertire col Render Pipeline Converter di Unity;
      - alla fine l'utente apre il gioco e controlla che non ci sia niente di rosa e che luci e lampioni siano uguali a prima.
 
