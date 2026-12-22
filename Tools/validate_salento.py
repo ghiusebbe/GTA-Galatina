@@ -264,6 +264,9 @@ def main():
             seen_v.add(vm)
             if v.get("classe") and class_ids and v["classe"] not in class_ids:
                 errors.append(f"veicoli.json: model {vm} usa classe inesistente '{v['classe']}'")
+            posto = v.get("seat")
+            if posto is not None and (len(posto) != 3 or not all(isinstance(x, (int, float)) and abs(x) < 6 for x in posto)):
+                errors.append(f"veicoli.json: model {vm} ha 'seat' sbagliato: servono tre misure in metri [x, y, z]")
         veh_count = len(seen_v)
 
     # --- personaggi.json

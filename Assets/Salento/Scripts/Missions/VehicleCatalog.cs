@@ -40,6 +40,7 @@ namespace Salento.Missions
         public float wheelRadius;
         public float fwdGrip;
         public float sideGrip;
+        public float[] seat;   // posto di guida [x, y, z] in metri: serve alle moto, ognuna ha la sella alla sua altezza
 
         public string DisplayName => string.IsNullOrEmpty(modello) ? marca : $"{marca} {modello}";
     }

@@ -68,6 +68,17 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   dentro una mesh sola. Lo script trova le due gomme a terra, raddrizza il modello sulla linea fra le gomme (il
   gioco tiene le ruote delle moto sull'asse, `Car.cs`), mette il perno al centro della gomma, toglie il cavalletto
   abbassato e crea `Ruota1`/`Ruota3` vuoti sugli stessi centri (Car vuole 4 ruote).
+- **Moto nuove: `Modelli/moto.py`** (voci con `"moto": {...}`: 461, 521, 463, 586, 468, 522, 581, 448 e il quad 471). Le moto
+  scaricate sono di autori diversi: il modulo le porta allo stesso stile leggendo i colori dalla texture e dando a ogni faccia
+  un materiale del gioco (niente texture finali), trova e raddrizza le ruote, gira o toglie le facce (Unity non mostra il retro),
+  resta nei triangoli del `budget`. I campi sono spiegati in cima al file. Cosa si è imparato:
+  - la zip si alleggerisce prima con `Tools/zip_leggero.py` (le texture 4K servono solo a leggere i colori);
+  - scritte e stemmi: `macchie` le assorbe nel colore attorno, `togli`/`togli_zona` levano i pezzi, `facce_zona` ricopre un punto;
+    si controlla anche la targa vecchia e il retro dello scudo;
+  - muso verso -Y **guardando dov'è il manubrio**: la Vespetta 462 è stata per giorni al contrario perché da ferma non si nota;
+  - la sella: ogni moto ha il suo `"seat"` in `veicoli.json` (altezza = sella - 0,49 m). Si controlla mettendo il manichino di
+    `animazioni.fbx` nella posa `Sitting_Idle_Loop` sopra l'FBX, di fianco;
+  - in gioco (`Car.cs`) ruote e pilota piegano con la moto; il quad (ruote distanti più di 30 cm) tiene la sua carreggiata e non piega.
 - Altri campi del JSON: senza `"muso"` lo capisce dai nomi delle ruote FL/RL; le ruote si raggruppano per posizione
   (l'ambulanza ha due ruote chiamate "RL"); `"togli"` guarda anche i nomi dei materiali; `"materiali"` dà un nome
   fisso (non ricolorato) a un materiale del modello; `"texture_px"` per un modello con un atlante solo (scooter: 512).
