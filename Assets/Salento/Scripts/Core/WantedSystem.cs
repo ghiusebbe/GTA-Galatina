@@ -126,6 +126,13 @@ namespace Salento.Core
             if (Instance == null || victim == null || attacker == null || attacker != Ped.Instance || victim == attacker)
                 return;
 
+            // i militari dell'aeroporto: la caccia grossa parte subito
+            if (victim.GetComponent<MilitareTag>() != null)
+            {
+                ReportCrime(killed ? 4 : 3);
+                return;
+            }
+
             // Gli agenti Carabinieri fanno salire subito la ricercatezza
             if (victim.Model == OfficerModel && victim.GetComponent<PatrolOfficerTag>() != null)
             {
@@ -153,6 +160,17 @@ namespace Salento.Core
             bool nota = Instance.Stars == 0 || Time.time - Instance.m_lastSeenTime < 4f;
             ReportCrime(previousDriver.GetComponent<PatrolOfficerTag>() != null ? 2 : 1, forceIncrement: false);
             if (nota) Instance.m_vistoIn = previousDriver.CurrentVehicle;
+        }
+
+        /// <summary>Qualcun altro (i militari della base) tiene d'occhio il giocatore: niente fuga finché dura.</summary>
+        public static void Avvistato()
+        {
+            var io = Ped.Instance;
+            if (Instance == null || Instance.Stars == 0 || io == null) return;
+            Instance.m_lastSeenTime = Time.time;
+            Instance.m_lastKnownPos = io.transform.position;
+            Instance.m_vistoIn = io.CurrentVehicle;
+            Instance.IsEscaping = false;
         }
 
         public static void ClearWanted()
@@ -336,9 +354,10 @@ namespace Salento.Core
             }
 
             // Genera nuove pattuglie fino al massimo per il livello stelle corrente
+            // dentro la base sparano i militari: le Gazzelle aspettano fuori dalla rete
             // mentre il giocatore è nascosto non arrivano pattuglie nuove che sanno già dov'è
             int maxPatrols = Mathf.Clamp(Stars, 1, 4);
-            if (!IsEscaping && m_patrols.Count < maxPatrols && Time.time >= m_nextSpawnAt)
+            if (!IsEscaping && !ZonaMilitare.Allarme && m_patrols.Count < maxPatrols && Time.time >= m_nextSpawnAt)
             {
                 if (TrySpawnPatrol(player))
                     m_nextSpawnAt = Time.time + Mathf.Max(3.5f, 9f - Stars * 1.2f);
@@ -521,9 +540,11 @@ namespace Salento.Core
             GUI.Label(r, s, m_starStyle);
 
             string tag = IsEscaping ? "<color=#8CC8FF>IN FUGA DAI CARABINIERI...</color>" : "<color=#FF7777>CARABINIERI ALL'INSEGUIMENTO</color>";
+            if (ZonaMilitare.Allarme) tag = "<color=#FF7777>MILITARI ALL'ATTACCO</color>";
             if (Stars == 1 && m_presoDa >= 0f) tag = "<color=#FF7777>TI STANNO ARRESTANDO: SCAPPA!</color>";
             // come seminarli, detto chiaro
-            tag += Camuffato ? "\n<color=#8CC8FF>Auto cambiata: ti riconoscono solo da vicino</color>"
+            tag += ZonaMilitare.Allarme ? "\n<color=#dddddd>Esci dalla base: oltre la rete\nnon ti inseguono</color>"
+                 : Camuffato ? "\n<color=#8CC8FF>Auto cambiata: ti riconoscono solo da vicino</color>"
                              : "\n<color=#dddddd>Sparisci dalla vista, cambia auto\no rivernicia in officina</color>";
             var rl = new Rect(W - 16f * u - 400, HudTop + 30f * u, 400, 60f * u);
             m_labelStyle.normal.textColor = new Color(0, 0, 0, 0.8f);

@@ -17,6 +17,7 @@ Shader "Salento/Terreno"
         _Sabbia ("Sabbia", 2D) = "white" {}
         _Roccia ("Roccia", 2D) = "white" {}
         _Falesia ("Calcare della costa", 2D) = "white" {}
+        _Arenile ("Sabbia di spiaggia (R grana, G orme, B vento)", 2D) = "gray" {}
         _Rumore ("Rumore", 2D) = "gray" {}
         _Scarpata ("Scarpata dei ponti (0 = terreno)", Float) = 0
     }
@@ -28,14 +29,16 @@ Shader "Salento/Terreno"
         CGPROGRAM
         #pragma surface surf Lambert fullforwardshadows nolightmap
         #pragma target 3.0
-        #pragma multi_compile_local _ SCOGLIERA
+        #pragma multi_compile_local _ SCOGLIERA SPIAGGIA
 
-        sampler2D _MainTex, _Campo, _Incolto, _Bosco, _Sabbia, _Roccia, _Falesia, _Rumore;
+        sampler2D _MainTex, _Campo, _Incolto, _Bosco, _Sabbia, _Roccia, _Falesia, _Arenile, _Rumore;
         fixed4 _Color;
         float _Scarpata;              // 1 = terrapieno di un ponte (Viadotti.cs): in uv.x c'è l'altezza da terra, e salendo cresce l'erba
 
         // SCOGLIERA = scogli e falesie (Riva.cs, SalentoMaterials.Scogliera): sopra il terreno il calcare a strati, bagnato vicino
         // all'acqua; in uv.x c'è quanto è scoglio (0 = ancora terreno), in uv.y il buio delle grotte
+        // SPIAGGIA = la sabbia (Spiagge.cs, SalentoMaterials.Spiaggia), all'asciutto e sul fondale; in uv.x c'è quanto è sabbia (0 = ancora
+        // terreno), in uv.y quanto è duna con l'erba. _Falesia e _Arenile non servono mai insieme: le texture sono già al limite di 16
         sampler2D _SalentoSuolo;      // R incolto, G sottobosco, B sabbia, A roccia (macchia = mezzo R e mezzo G)
         float4 _SalentoSuoloRect;     // xy = angolo in basso (x, z), zw = 1 / lato in metri
         sampler2D _SalentoNatura;     // uguale ma fine (3,5 m) e solo dentro un paese: B = qui comanda questa mappa. Natura.cs
@@ -178,7 +181,7 @@ Shader "Salento/Terreno"
 
             float2 uv = w * 0.11;
             float misto = smoothstep(0.3, 0.7, chiazze + fine * 0.3);
-            #ifdef SCOGLIERA
+            #if defined(SCOGLIERA) || defined(SPIAGGIA)
             fixed3 c = sparsa(_MainTex, w * 0.05, misto);
             #else
             fixed3 c = sparsa(_MainTex, lerp(IN.uv_MainTex, w * 0.05, _Scarpata), misto);
@@ -213,6 +216,9 @@ Shader "Salento/Terreno"
             c = lerp(c, sparsa(_Bosco, uv, misto), m.g);
             // a pelo d'acqua e sui pendii ripidi la terra rossa non c'è: scoglio (la sabbia della mappa resta sabbia)
             float riva = saturate((1.3 - IN.worldPos.y + fine * 0.8) / 0.9);
+            // ma non dietro le spiagge (la mappa letta senza spostare niente): lì il terreno arriva basso ed è erba secca e sabbia
+            float arenile = smoothstep(0.02, 0.45, tex2D(_SalentoSuolo, (w + medio * 14 - _SalentoSuoloRect.xy) * _SalentoSuoloRect.zw).b) * (1 - paese);
+            riva *= 1 - arenile;
             float ripido = saturate((0.93 - IN.worldNormal.y) * 9 + fine) * (1 - _Scarpata);
             fixed3 roccia = sparsa(_Roccia, uv, misto);
             // sulle scarpate la roccia vista dall'alto si stirava a righe: lì si proietta di fianco
@@ -223,7 +229,8 @@ Shader "Salento/Terreno"
             roccia = lerp(roccia, fixed3(0.49, 0.455, 0.41), smoothstep(30, 170, occhio) * 0.85);
             c = lerp(c, roccia, riva);
             c = lerp(c, tex2D(_Sabbia, uv).rgb, m.b);
-            c = lerp(c, roccia, max(m.a, ripido));
+            c = lerp(c, lerp(incolto * fixed3(1.10, 1.06, 0.98), tex2D(_Sabbia, uv).rgb * fixed3(1.25, 1.22, 1.16), smoothstep(0.35, 0.62, nuvola)), arenile * 0.9);
+            c = lerp(c, roccia, max(m.a * (1 - arenile), ripido));
             #ifdef SCOGLIERA
             // costa: strati orizzontali di mezzo metro e più larghi, colature scure dall'alto; sulle cenge e dietro l'orlo resta il
             // terreno di sopra, a chiazze
@@ -246,10 +253,43 @@ Shader "Salento/Terreno"
             c *= lerp(fixed3(1, 1, 1), lerp(bagnato, fixed3(1, 1, 1), smoothstep(0.4, 2.2, onda)), scoglio);
             c *= lerp(fixed3(1, 1, 1), fixed3(0.13, 0.15, 0.17), IN.uv_MainTex.y);          // il buio delle grotte
             #endif
+            float liscio = 0;                                                           // la sabbia non prende le macchie di tono della campagna
+            #ifdef SPIAGGIA
+            liscio = saturate((IN.uv_MainTex.x - 0.5) * 2.4 + 0.5 + (fine * 1.2 + medio.y * 0.9 + grana * 0.5) * (1 - IN.uv_MainTex.x));
+            float h = IN.worldPos.y;
+            float3 a1 = tex2Dbias(_Arenile, float4(w * 0.222, 0, s_lontano)).rgb - 0.5;
+            float3 a2 = tex2Dbias(_Arenile, float4(float2(w.x * 0.8 - w.y * 0.6, w.x * 0.6 + w.y * 0.8) * 0.137, 0, s_lontano)).rgb - 0.5;
+            float onda = h + medio.x * 0.16 + ampio.y * 0.10 + fine * 0.05;                              // la quota, con l'orlo mosso
+            float bagnata = 1 - smoothstep(-0.44, -0.24, onda);
+            float fondo = smoothstep(-0.62, -1.0, h);
+            // Ionio: sabbia quasi bianca; Adriatico: più dorata
+            float adriatico = smoothstep(-1500, 1500, w.x - 5800 + (w.y + 16000) * 0.12);
+            fixed3 s = lerp(fixed3(0.90, 0.83, 0.69), fixed3(0.87, 0.76, 0.57), adriatico);
+            float calpestata = smoothstep(0.30, 0.62, chiazze + fine * 0.4) * (1 - bagnata);      // qui orme, là increspature del vento
+            s *= 1 + a1.r * 0.16 + lerp(a2.b * 0.16, a1.g * 0.42 + a2.g * 0.22, calpestata) * (1 - bagnata * 0.8) * (1 - fondo);
+            s *= 0.97 + (largo - 0.5) * 0.10 + (chiazze - 0.5) * 0.08;
+            s *= lerp(fixed3(1, 1, 1), fixed3(0.72, 0.66, 0.58), bagnata * (1 - fondo * 0.75));
+            // il segno dell'ultima onda alta: conchiglie, legnetti, e a tratti i banchi bruni di posidonia secca
+            float segno = 1 - smoothstep(0.0, 0.07, abs(onda + 0.17 + (ampio.x + medio.y) * 0.08));
+            s = lerp(s, lerp(fixed3(0.38, 0.29, 0.19), fixed3(0.96, 0.94, 0.88), step(0.12, a1.r)), segno * smoothstep(0.10, 0.22, abs(a1.r)) * 0.8);
+            float banco = smoothstep(0.55, 0.70, largo * 0.6 + chiazze * 0.4 + medio.x * 0.5 + fine * 0.30) * smoothstep(0.19, 0.04, abs(onda + 0.36 + grana * 0.12 + medio.y * 0.22));
+            s = lerp(s, fixed3(0.27, 0.20, 0.13) * (1 + a1.r * 1.3 + a2.g * 0.8), banco * 0.92);
+            // sul fondale: righe di sabbia e, più al largo, le praterie di posidonia
+            // (dove la sabbia arriva al fondale piatto le due cose devono avere lo stesso colore)
+            float laggiu = smoothstep(-2.35, -2.95, h);
+            s *= 1 + a2.b * 0.16 * fondo * (1 - laggiu) * smoothstep(0.35, 0.6, chiazze + medio.y * 0.4);
+            s = lerp(s, fixed3(0.784, 0.745, 0.588), laggiu);
+            float prateria = (1 - laggiu) * smoothstep(-1.35, -1.9, h + medio.x * 0.5) * smoothstep(0.50, 0.60, tex2D(_Rumore, w * 0.00021 + 0.31).g + medio.x * 0.35 + fine * 0.15);
+            s = lerp(s, fixed3(0.17, 0.22, 0.13) * (1 + a1.r), prateria * 0.9);
+            // la duna: ciuffi d'erba e cuscini bassi sulla sabbia
+            float ciuffi = IN.uv_MainTex.y * smoothstep(0.44, 0.66, chiazze * 0.35 + (fine + 0.5) * 0.65 + grana * 0.10 + (IN.uv_MainTex.y - 0.6) * 0.20);
+            s = lerp(s, lerp(erbaTex * fixed3(1.25, 1.14, 1.05), fixed3(0.60, 0.56, 0.40), 0.35) + a1.r * 0.10, ciuffi * 0.75);
+            c = lerp(c, s, liscio);
+            #endif
             // terrapieni: al piede il terreno di intorno, poi erba secca con chiazze verdi
             float su = saturate((IN.uv_MainTex.x + fine * 1.2 + medio.y - 0.35) * 1.6) * _Scarpata;
             c = lerp(c, lerp(sparsa(_Incolto, uv * 1.7, misto), erbaTex * fixed3(0.88, 0.78, 0.8), smoothstep(0.45, 0.8, chiazze + fine * 0.5) * 0.7), su);
-            c *= lerp(0.74, 1.16, largo) * lerp(0.86, 1.1, chiazze) * (1 + grana * 0.12);
+            c *= lerp(lerp(0.74, 1.16, largo) * lerp(0.86, 1.1, chiazze) * (1 + grana * 0.12), 1, liscio);
             // finto rilievo: le facce del terreno sono piane (25 m), qui il rumore fa da gobbe e solchi di qualche
             // metro, chiari verso il sole e scuri dall'altra parte, qua forti e là quasi niente (uguali dappertutto erano una pelle
             // di leopardo). Solo colore: collisioni e strade non cambiano.
@@ -257,7 +297,7 @@ Shader "Salento/Terreno"
             float gx = tex2D(_Rumore, ruv + float2(0.0078, 0)).r - 0.5 - fine;
             float gz = tex2D(_Rumore, ruv + float2(0, 0.0078)).r - 0.5 - fine;
             float3 sole = normalize(_WorldSpaceLightPos0.xyz);
-            c *= 1 - ((gx * sole.x + gz * sole.z) * 0.34 * smoothstep(0.2, 0.8, medio.x + 0.5) + medio.y * 0.12) * (1 - riva);
+            c *= 1 - ((gx * sole.x + gz * sole.z) * 0.34 * smoothstep(0.2, 0.8, medio.x + 0.5) + medio.y * 0.12) * (1 - riva) * (1 - liscio * 0.8);
             o.Albedo = c * _Color.rgb;
             o.Alpha = 1;
 

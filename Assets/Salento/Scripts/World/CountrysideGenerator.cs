@@ -196,7 +196,7 @@ namespace Salento.World
                         Vector3 tp = new Vector3(tp2.x, 0, tp2.y);
                         if (!world.IsOnLand(tp) || (vicinoPaese && world.IsInsideAnyTown(tp2, 30f)) || (vicinoLuogo && world.IsInsidePoiClearance(tp2, 4f))) continue;
                         float strada = vicinoStrada ? world.DistanceToNearestRoad(tp2, out _) : 999f;
-                        if (strada < 6f) continue;
+                        if (strada < 6f || Spiagge.Asciutta(tp2.x, tp2.y)) continue;
                         string nome = scelta[(n + copia) % scelta.Count];
                         // da lontano (e via dalla strada) uno su tre: il campo resta leggibile senza disegnare tutti gli alberi
                         props.AddInstanced(nome, tp, r * 360f, Vector3.one * scala, strada < 35f || n % 3 == 0 ? 900f : 450f);
@@ -204,6 +204,7 @@ namespace Salento.World
                     }
                 }
             });
+            world.Campi = campi;
             s_mappaCampi = campi.Mappa();   // tenuta: Resources.UnloadUnusedAssets butta le texture che conosce solo lo shader
             Shader.SetGlobalTexture("_SalentoCampi", s_mappaCampi);
             Shader.SetGlobalVector("_SalentoCampiRect", campi.Rect);

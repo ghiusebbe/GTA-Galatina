@@ -56,11 +56,28 @@ python3 Tools/anteprima_missione.py <id> <immagine.png>   # distanze, timer e pu
 | `setHour` | `hour, minute` | Cambia l'ora del giorno (missioni notturne). |
 | `giveWeapon` | `weapon` | Dà un'arma al giocatore. |
 | `despawn` | `tag` | Rimuove i personaggi/veicoli col tag. |
+| `incendio` | `tag, poi` | Dà fuoco al luogo: gli oggetti passano subito da "prima" a "dopo" e i "fuochi" si accendono, con una colonna di fumo che si vede da lontano (vedi sotto). Mettilo quando il giocatore è lontano, a inizio missione. `despawn` col tag spegne: fiamme in pochi secondi, fumo in un minuto. Il fuoco non fa male. |
 | `message` | `text, seconds` | Scritta grande al centro. |
 | `bet` | `text, minStake` | Apre la Sala Slot & Virtualini (`SalentoActivities`) e attende che il giocatore completi una giocata. |
 | `heal` | `amount` | Ripristina `amount` punti vita al giocatore (`0` = cura completa). |
 | `playAs` | `model, poi, offset, heading, text` | Da qui si gioca con un altro personaggio (`7` = Gino, `0` = Uccio): stesso corpo, altro aspetto. Con `poi` il giocatore riparte da lì; `text` è la scritta grande. Nelle battute il giocatore si chiama col suo nome (`Gino`), e `Uccio` diventa un personaggio normale: va creato con `spawnPeds` (model 0) e messo nel `cast`. Se la missione riesce il cambio resta nel salvataggio (`playerModel`); se fallisce torna chi era. |
 | `attack` | `tag` | I personaggi col tag (anche quelli appena usati in una scena) attaccano il giocatore. |
+
+## Luoghi che cambiano con una missione
+
+Un luogo di `world.json` può avere oggetti che ci sono solo prima o solo dopo una missione (esempio: `uliveto_nonna`, ulivi secchi che
+diventano ulivi bruciati col cartello del parco):
+
+```json
+"cambi": [{ "missione": "c1_02b_gli_ulivi",
+            "prima": "ulivo_secco_1:-14,-13.7,0.8;erba_secca:-18.2,-3.5",
+            "dopo": "uliveto_bruciato_1:-14,-13.7;uliveto_cartello:-9.6,-10.2,1,292",
+            "fuochi": "-14,-13.7,0.8" }]
+```
+
+- `prima` e `dopo`: come `arredi`, cioè `nome:x,z[,scala[,giro]]` separati da `;`, in metri dal luogo già girato da `heading` (`giro` in gradi).
+- `fuochi`: `x,z[,forza]` (forza da 0 a 1), servono solo al passo `incendio`.
+- Decide il salvataggio: missione compiuta = "dopo". Se la missione fallisce il luogo torna com'era, ma solo quando il giocatore è a più di 300 m.
 
 ## Scene animate (come nei GTA)
 

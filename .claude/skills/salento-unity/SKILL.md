@@ -28,6 +28,7 @@ poi cerca `error CS` nel log.
 | `World/Muretto.cs` | Muretto a secco a pezzi: nucleo con collisione + pietre in instancing entro 80 m |
 | `World/Viadotti.cs` | Ponti e terrapieni di strade e ferrovia (i punti da `strade.json`: `ponti`, `rialzi`) |
 | `World/Percorso.cs` | Strada dal giocatore all'obiettivo sulla rete del traffico (`RoadNetwork`); la disegna `Missions/LineaPercorso.cs` sulle due mappe |
+| `World/Carta.cs`, `Missions/CartaDisegno.cs`, `Missions/SalentoMinimap.Grande.cs` | Mappa grande (Tab): geometria e colori (in un altro thread, niente oggetti di Unity), disegno in una RenderTexture (`Carta.shader`), icone, nomi e comandi. Sfondo piatto: il rilievo disegnato l'utente lo trova illeggibile. I colori di `Carta.cs` li legge anche `Tools/genera_minimappa.py`: se cambiano, rilancialo. Icone: `Tools/genera_icone_mappa.py` |
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
 | `World/SalentoAtmosphere.cs`, `World/Cielo.cs` | Ora, meteo, luce e nebbia; il cielo (`Cielo.shader`) prende da lì i colori, e il mare che lo riflette (`Mare.shader`) anche: le formule in comune sono in `Cielo.cginc`. Le nuvole le disegna `Tools/genera_cielo.py`. Sole: est al mattino, sud a mezzogiorno, ovest la sera |
 | `World/Riva.cs`, `Porti.cs`, `TerraPaese.cs` | Costa dei paesi di mare che scende in acqua, porti, suoli (dati da `Tools/porti.py`) |
@@ -37,6 +38,8 @@ poi cerca `error CS` nel log.
 | `Core/AutoLontana.cs` | Veicoli oltre i 40 m: un pezzo e un materiale solo (`Tools/veicoli_lontani.py`), con `LODGroup` |
 | `Core/Targhe.cs` | Targhe italiane al posto di quelle dei modelli: un foglio di disegni e un materiale per tutte (`Tools/genera_targhe.py`, `Tools/posa_targhe.py`) |
 | `World/Fontana.cs` | Acqua viva nella vasca di un modello (zampilli, gocce, suono, fari di notte), dal campo `fontana` del luogo in `world.json` |
+| `World/Aeroporto.cs` | La base aerea di Galatina da `aeroporto.json` (lo scrive `Tools/aeroporto.py`): suolo, pista, edifici, rete, sbarre. `Dentro(p)` dice se si è oltre la rete |
+| `Core/ZonaMilitare.cs`, `Core/Aereo.cs` | Avviso, stelle, avieri e sirena della base; i jet che si pilotano (`Ped.CurrentPlane`, `IsInCraft` = auto, barca o aereo) |
 | `World/SalentoNavMesh.cs` | NavMesh dinamica attorno al giocatore |
 | `Core/SalentoChatter.cs` | Frasi dei passanti, da `Resources/Salento/frasi_salento.json` (una categoria per situazione) |
 | `Missions/` | Missioni da JSON, HUD, marcatori, salvataggi |

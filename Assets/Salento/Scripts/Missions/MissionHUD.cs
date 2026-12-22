@@ -121,7 +121,7 @@ namespace Salento.Missions
 
             // Nome del veicolo o della barca quando ci sali
             var veh = ped.CurrentVehicle != null ? ped.CurrentVehicle.gameObject
-                    : (ped.CurrentBoat != null ? ped.CurrentBoat.gameObject : null);
+                    : ped.CurrentBoat != null ? ped.CurrentBoat.gameObject : ped.CurrentPlane != null ? ped.CurrentPlane.gameObject : null;
             if (veh != m_lastVehicle)
             {
                 m_lastVehicle = veh;
@@ -129,7 +129,7 @@ namespace Salento.Missions
                 {
                     m_vehicleName = ped.CurrentVehicle != null
                         ? VehicleCatalog.GetName(ped.CurrentVehicle.Model)
-                        : ped.CurrentBoat.DisplayName;
+                        : ped.CurrentBoat != null ? ped.CurrentBoat.DisplayName : ped.CurrentPlane.DisplayName;
                     m_vehicleUntil = m_vehicleName != null ? Time.time + 3.5f : 0f;
                 }
             }
@@ -358,6 +358,7 @@ namespace Salento.Missions
                 Shadow(new Rect(W - 360, H - 78, 340, 52),
                     $"<b><size=28>{kn}</size> nodi</b>  ·  <color=#7fd4ff>{boat.DisplayName}</color>", m_speedStyle);
             }
+            else if (me != null && me.CurrentPlane != null) DisegnaVolo(me.CurrentPlane, W, H, u);
             else if (me != null && !me.IsDead && !PlayerController.UiOpen)
             {
                 float promptY = dialogueActive ? H - 212 : H - 156;
@@ -383,7 +384,11 @@ namespace Salento.Missions
                     if (d < bestBoatD) { bestBoatD = d; nearBoat = b; }
                 }
 
-                if (nearCar != null && (nearBoat == null || bestCarD <= bestBoatD))
+                var nearPlane = PlayerController.NearestPlane(me.transform.position, PlayerController.PortataAereo, out float bestPlaneD);
+                if (nearPlane != null && !me.IsSwimming && (nearCar == null || bestPlaneD <= bestCarD))
+                    Shadow(new Rect(W / 2f - 190, promptY, 380, 28),
+                        $"<color=#c8d890><b>[{Comandi.Nome(KeyCode.F)}]</b></color> Sali sul {nearPlane.DisplayName}", m_objective);
+                else if (nearCar != null && (nearBoat == null || bestCarD <= bestBoatD))
                 {
                     string cname = VehicleCatalog.GetName(nearCar.Model) ?? "veicolo";
                     Shadow(new Rect(W / 2f - 190, promptY, 380, 28),
@@ -436,7 +441,7 @@ namespace Salento.Missions
             if (me != null && me.IsInVehicle && !me.CurrentVehicle.ShowsDriver && !me.IsDead && !PlayerController.UiOpen
                 && Input.GetMouseButton(1) && Weapons.CanDriveBy(me.Weapon))
                 DrawCrosshair(W * 0.5f, H * 0.5f, true);
-            if (me != null && !me.IsInVehicle && !me.IsInBoat && !me.IsSwimming && !me.IsDead && !PlayerController.UiOpen)
+            if (me != null && !me.IsInCraft && !me.IsSwimming && !me.IsDead && !PlayerController.UiOpen)
             {
                 bool aiming = Comandi.Mira && Weapons.IsFirearm(me.Weapon);
                 if (aiming || Weapons.IsFirearm(me.Weapon))
@@ -455,7 +460,11 @@ namespace Salento.Missions
                 string T(KeyCode k) => "[" + Comandi.Nome(k) + "]";
                 string fine = $"{T(journalKey)} Diario · {T(KeyCode.Tab)} Mappa";
                 string corri = T(KeyCode.LeftShift);
-                string bar = me != null && me.IsInBoat
+                string bar = me != null && me.IsInPlane
+                    ? (Comandi.UsaPad ? $"{T(KeyCode.Mouse0)} Gas · {T(KeyCode.Mouse1)} Freno · {T(KeyCode.W)} Vira, tira a te per salire"
+                                      : "[W] Gas · [S] Freno · [A][D] Vira · [↓] Sali · [↑] Scendi · [←][→] Rollio")
+                      + $" · {T(KeyCode.V)} Camera · {T(KeyCode.F)} {(me.CurrentPlane.ATerra ? "Scendi" : "Paracadute")} · {T(KeyCode.R)} Radio · {fine}"
+                    : me != null && me.IsInBoat
                     ? $"{T(KeyCode.W)} Naviga · {T(KeyCode.F)} Sbarca · {T(KeyCode.R)} Radio · {fine}"
                     : me != null && me.IsSwimming
                     ? $"{T(KeyCode.W)} Nuota · {corri} Veloce · {T(KeyCode.F)} Sali in barca · {fine}"
@@ -658,6 +667,26 @@ namespace Salento.Missions
             s_px.Apply();
         }
 
+        /// <summary>Velocità, quota e avvisi mentre si pilota un aereo.</summary>
+        void DisegnaVolo(Aereo jet, float W, float H, float u)
+        {
+            float x1 = W - 16f * u;
+            m_speedStyle.fontSize = Mathf.RoundToInt(15f * u);
+            int grande = Mathf.RoundToInt(26f * u);
+            Shadow(new Rect(x1 - 400f, H - 108f * u, 400f, 36f * u), $"quota <b><size={grande}>{Mathf.RoundToInt(jet.Altezza)}</size></b> m", m_speedStyle);
+            Shadow(new Rect(x1 - 400f, H - 78f * u, 400f, 36f * u), $"<b><size={grande}>{Mathf.RoundToInt(Mathf.Abs(jet.Speed) * 3.6f)}</size></b> km/h", m_speedStyle);
+            float bw = 110f * u;
+            ColorUtility.TryParseHtmlString(jet.Health >= 55f ? "#e6e6e6" : jet.Health >= 25f ? "#ffb84d" : "#ff5a4a", out var stato);
+            Barretta(new Rect(x1 - bw, H - 38f * u, bw, 4f * u), jet.Health / 100f, stato);
+
+            string avviso = null;
+            if (jet.Rientra) avviso = "<color=#ffb84d>Fuori dalla zona di volo: si rientra</color>";
+            else if (jet.ATerra && jet.Speed > Aereo.VDecollo * 0.9f)
+                avviso = $"<color=#c8d890><b>[{(Comandi.UsaPad ? "Levetta sx a te" : "↓")}]</b></color> Tira su!";
+            else if (!jet.ATerra && jet.Speed < 50f && jet.Altezza > 4f) avviso = "<color=#ff5a4a><b>STALLO</b></color>: dai gas e abbassa il muso";
+            if (avviso != null) Shadow(new Rect(W / 2f - 260f, H * 0.66f, 520f, 30f), avviso, m_objective);
+        }
+
         static void DrawCrosshair(float cx, float cy, bool tight)
         {
             EnsurePixel();
@@ -789,7 +818,7 @@ namespace Salento.Missions
                             SalentoActivities.ActivityType.Train => "In treno da un paese all'altro, pagando il biglietto",
                             _ => "Officina, Noleggio & Tuning Veicoli"
                         };
-                        GUILayout.Label($"  • <b>[{spot.mapLetter}] {spot.title}</b> ({spot.town}) — <color=#cccccc>{kind}</color>", m_small);
+                        GUILayout.Label($"  • <b>{spot.title}</b> ({spot.town}) — <color=#cccccc>{kind}</color>", m_small);
                     }
                 }
 

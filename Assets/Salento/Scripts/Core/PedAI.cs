@@ -13,6 +13,12 @@ namespace Salento.Core
 
         public Mode mode;
         public Ped target;
+        /// <summary>Resta dov'è (le guardie sulle altane): spara ma non insegue.</summary>
+        public bool fermo;
+        /// <summary>Oltre questi metri non spara: si avvicina.</summary>
+        public float portata = 34f;
+        /// <summary>Mira da 0 a 1; i Carabinieri hanno la loro, che cresce con le stelle.</summary>
+        public float precisione = 0.5f;
         public Ped MyPed { get; private set; }
 
         static readonly System.Collections.Generic.List<PedAI> s_all = new System.Collections.Generic.List<PedAI>();
@@ -53,7 +59,7 @@ namespace Salento.Core
         void Update()
         {
             var me = MyPed;
-            if (me == null || me.IsDead || me.IsInVehicle || me.IsInBoat || PlayerController.CutsceneActive) return;
+            if (me == null || me.IsDead || me.IsInCraft || PlayerController.CutsceneActive) return;
 
             // Se colpito, cambia subito direzione di strafe per non restare bersaglio fisso
             if (me.Health < m_lastHealth - 0.5f)
@@ -83,6 +89,7 @@ namespace Salento.Core
                     }
                     break;
             }
+            if (fermo) { me.Movement = Vector3.zero; me.IsCrouching = false; }
         }
 
         void Attack(Ped victim, float accuracy)
@@ -98,12 +105,13 @@ namespace Salento.Core
             }
             Vector3 aimAt = victim.IsInVehicle ? victim.CurrentVehicle.transform.position + Vector3.up
                           : victim.IsInBoat ? victim.CurrentBoat.transform.position + Vector3.up
+                          : victim.IsInPlane ? victim.CurrentPlane.transform.position + Vector3.up * 1.7f
                           : victim.transform.position + Vector3.up * 1.2f;
             Vector3 eye = transform.position + Vector3.up * 1.4f;
             bool canSee = !Physics.Linecast(eye, aimAt, out var hit, ~0, QueryTriggerInteraction.Ignore)
                           || hit.collider.transform.root == victim.transform.root;
 
-            float engageRange = w.IsFirearm ? Mathf.Min(w.range * 0.78f, 34f) : w.range * 0.9f;
+            float engageRange = w.IsFirearm ? Mathf.Min(w.range * 0.78f, portata) : w.range * 0.9f;
             if (d > engageRange || !canSee)
             {
                 m_sawTarget = false;
@@ -160,7 +168,8 @@ namespace Salento.Core
             float accBoost = me.IsCrouching ? 0.10f : 0f;
             float acc = Mathf.Clamp01(accuracy + accBoost);
             float moving = victim.IsInVehicle && victim.CurrentVehicle.RigidBody != null
-                ? Mathf.Clamp01(victim.CurrentVehicle.RigidBody.linearVelocity.magnitude / 20f) : (victim.Movement.sqrMagnitude > 0.1f ? 0.4f : 0f);
+                ? Mathf.Clamp01(victim.CurrentVehicle.RigidBody.linearVelocity.magnitude / 20f)
+                : victim.IsInPlane ? Mathf.Clamp01(victim.CurrentPlane.Velocita.magnitude / 20f) : (victim.Movement.sqrMagnitude > 0.1f ? 0.4f : 0f);
             float spreadScale = Mathf.Lerp(0.28f, 0.025f, acc) * (0.5f + d / 30f) * (1f + moving);
             Vector3 shotDir = (dir.normalized + Random.insideUnitSphere * spreadScale).normalized;
             if (!me.Fire(shotDir)) return;
@@ -189,7 +198,7 @@ namespace Salento.Core
             if (m_officer < 0) m_officer = GetComponent<PatrolOfficerTag>() != null ? 1 : 0;   // il tag arriva dopo lo spawn
             if (m_officer == 1)
                 return 0.12f + 0.13f * (WantedSystem.Instance != null ? WantedSystem.Instance.Stars : 1);
-            return 0.5f;
+            return precisione;
         }
 
         bool FreeStep(Vector3 move)

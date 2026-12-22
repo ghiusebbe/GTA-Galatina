@@ -73,6 +73,14 @@ casolari, pozzo, vasca, menhir, dolmen, specchia, legna, cassette, traìno, palo
 campo attorno alla camera. La pietra a secco di pajare, casolari in rovina e specchie è `Resources/Salento/Textures/muretto*.png`
 (per le pajare in tre versioni: chiara, dorata, vecchia; `Tools/genera_texture_suoli.py`).
 
+**Uliveto di nonna Tetta**: `python3 Tools/modelli/uliveto_nonna.py` (senza Blender) rifà il casolare, gli ulivi bruciati, i ceppi e il cartello, le
+texture `Textures/props/uli_*.png` e la riga di `uliveto_nonna` in `world.json` (alberi, erba, muretti, zona libera, `cambi`): si cambia lo script,
+non la riga. I punti delle missioni sono in metri dal luogo: l'aia attorno a (0-14, 0-10) deve restare libera, e (22, 16) è dentro il casolare.
+
+Nei luoghi di `world.json`, `arredi` è l'elenco dei pezzi della libreria attorno al punto (`nome:x,z,scala,giro;...`, scala e giro si possono omettere) e `muretti` sono muretti a
+secco veri (`x,z;x,z|x,z;x,z`: una spezzata per ogni `|`), nelle misure del luogo già girato da `heading`.
+Quello che cambia con la storia sta in `cambi`: vedi "Luoghi che cambiano con una missione" in [MISSIONI.md](MISSIONI.md).
+
 Sono **modelli stilizzati** (poche centinaia/migliaia di facce, colori pieni): riconoscibili, ma non copie esatte.
 Ogni modello è uno script Python: si apre, si cambia una misura, si rilancia.
 

@@ -704,12 +704,19 @@ namespace Salento.Core
             bool wasWreck = IsWrecked;
             Wreck();
             if (m_parts != null && !wasWreck) m_parts.BlowOff();
-            const float radius = 7.5f;
-            Vector3 c = transform.position + Vector3.up * 0.8f;
+            m_relittoDa = Time.time;
+            // salta in aria anche il relitto
+            RigidBody.AddForce(Vector3.up * RigidBody.mass * 6f, ForceMode.Impulse);
+            RigidBody.AddTorque(Random.onUnitSphere * RigidBody.mass * 2f, ForceMode.Impulse);
+            Scoppio(transform.position + Vector3.up * 0.8f, 7.5f, m_lastAttacker, this);
+        }
+
+        /// <summary>Lo scoppio di un mezzo (auto o aereo): fuoco, botto, lampo e danni a quello che c'è intorno, di cui risponde 'colpevole'.</summary>
+        public static void Scoppio(Vector3 c, float radius, Ped colpevole, Component mezzo)
+        {
             SalentoAudio.PlayExplosion(c);
             Effetti.Esplosione(c);
-            m_relittoDa = Time.time;
-            SalentoChatter.NotifyGunshot(c, m_lastAttacker);   // i passanti scappano
+            SalentoChatter.NotifyGunshot(c, colpevole);   // i passanti scappano
 
             // lampo
             var flash = new GameObject("Esplosione").AddComponent<Light>();
@@ -720,29 +727,31 @@ namespace Salento.Core
             flash.intensity = 6f;
             Destroy(flash.gameObject, 0.35f);
 
-            // salta in aria anche il relitto
-            RigidBody.AddForce(Vector3.up * RigidBody.mass * 6f, ForceMode.Impulse);
-            RigidBody.AddTorque(Random.onUnitSphere * RigidBody.mass * 2f, ForceMode.Impulse);
-
             // danno ad area a persone e mezzi vicini (una volta sola ciascuno), attribuito a chi l'ha fatta saltare
             s_blasted.Clear();
-            s_blasted.Add(this);
+            s_blasted.Add(mezzo);
             int n = Physics.OverlapSphereNonAlloc(c, radius, s_blast, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var col = s_blast[i];
                 float falloff = 1f - Mathf.Clamp01(Vector3.Distance(c, col.ClosestPoint(c)) / radius);
                 var ped = col.GetComponentInParent<Ped>();
-                if (ped != null && ped.transform.root != transform && s_blasted.Add(ped))
+                if (ped != null && ped.transform.root != mezzo.transform && s_blasted.Add(ped))
                 {
-                    ped.Damage(140f * falloff, m_lastAttacker);
+                    ped.Damage(140f * falloff, colpevole);
                     continue;
                 }
                 var car = col.GetComponentInParent<Car>();
                 if (car != null && s_blasted.Add(car))
                 {
-                    car.Damage(700f * falloff, m_lastAttacker);   // reazione a catena
+                    car.Damage(700f * falloff, colpevole);   // reazione a catena
                     car.RigidBody.AddExplosionForce(car.RigidBody.mass * 7f, c, radius, 1.2f, ForceMode.Impulse);
+                    continue;
+                }
+                var aereo = col.GetComponentInParent<Aereo>();
+                if (aereo != null)
+                {
+                    if (s_blasted.Add(aereo)) aereo.Innesca(150f * falloff);
                     continue;
                 }
                 var rb = col.attachedRigidbody;

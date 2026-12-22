@@ -22,6 +22,10 @@ namespace Salento.Core
         public Boat CurrentBoat { get; private set; }
         public bool IsInVehicle => CurrentVehicle != null;
         public bool IsInBoat => CurrentBoat != null;
+        public Aereo CurrentPlane { get; private set; }
+        public bool IsInPlane => CurrentPlane != null;
+        /// <summary>Su un mezzo qualsiasi: auto, barca o aereo.</summary>
+        public bool IsInCraft => IsInVehicle || IsInBoat || IsInPlane;
         public bool IsSwimming { get; private set; }
         public bool IsDead => Health <= 0;
 
@@ -171,7 +175,7 @@ namespace Salento.Core
 
         public void SyncWeaponVisual()
         {
-            int desired = (IsSwimming || IsInBoat || IsInVehicle) ? 0 : Weapon;
+            int desired = (IsSwimming || IsInCraft) ? 0 : Weapon;
             if (m_visualWeapon == desired) return;
             m_visualWeapon = desired;
             Weapons.AttachVisual(transform, desired);
@@ -189,7 +193,7 @@ namespace Salento.Core
             // il giocatore si riprende piano se per un po' nessuno lo tocca (il cibo resta il modo veloce)
             if (this == Instance && !IsDead && Health < MaxHealth && Time.time - m_ultimoDanno > AttesaRipresa)
                 Health = Mathf.Min(MaxHealth, Health + RipresaAlSecondo * Time.deltaTime);
-            if (IsDead || IsInVehicle || IsInBoat) return;
+            if (IsDead || IsInCraft) return;
             if (m_cc != null && !m_cc.enabled) return;   // sta scavalcando un muretto
 
             var world = Salento.World.SalentoWorld.Instance;
@@ -201,6 +205,7 @@ namespace Salento.Core
 
             if (inSea)
             {
+                ChiudiParacadute();
                 IsSwimming = true;
                 IsCrouching = false;
                 IsTalking = false;
@@ -249,8 +254,10 @@ namespace Salento.Core
                 : aiming ? walkSpeed * 1.25f
                 : IsRunOn ? runSpeed
                 : walkSpeed * (IsWalkOn ? 1f : 1.6f);
+            if (m_vela != null) speed = 7f;    // appeso al paracadute si va dove si vuole
             if (m_cc.isGrounded)
             {
+                ChiudiParacadute();
                 // all'atterraggio m_vy è ancora la velocità di caduta: oltre 13 m/s (~9 m di volo) fa male
                 if (m_vy < -13f)
                 {
@@ -263,6 +270,7 @@ namespace Salento.Core
                 m_vy = JumpRequested && !IsCrouching ? 5.2f : -1f;
             }
             else m_vy = Mathf.Max(m_vy + Physics.gravity.y * Time.deltaTime, -40f);   // velocità terminale
+            if (m_paracadute) Paracadute();
             JumpRequested = false;
             m_cc.Move((move * speed + Vector3.up * m_vy + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime);
             // in aria: subito se ha saltato, dopo un attimo se cade (niente scatti scendendo un gradino)
@@ -366,6 +374,9 @@ namespace Salento.Core
             Health = 0;
             if (IsInVehicle) ExitVehicle();
             if (IsInBoat) ExitBoat();
+            if (IsInPlane) ExitPlane();
+            ChiudiParacadute();
+            StartCoroutine(Precipita());
             Movement = Vector3.zero;
             IsSwimming = false;
             IsTalking = false;
@@ -393,7 +404,7 @@ namespace Salento.Core
         /// <param name="driveBy">Sparo dal finestrino: vale solo seduti in auto e solo con armi che lo permettono (Weapons.CanDriveBy).</param>
         public bool Fire(Vector3 dir, bool driveBy = false)
         {
-            if (IsDead || IsInBoat || IsSwimming || Time.time < m_nextShot) return false;
+            if (IsDead || IsInBoat || IsInPlane || IsSwimming || Time.time < m_nextShot) return false;
             if (IsInVehicle && (!driveBy || !Weapons.CanDriveBy(Weapon) || CurrentVehicle.ShowsDriver)) return false;
             // il giocatore che mira col tasto destro (Heading impostato) spara più preciso che dal fianco
             bool steady = Heading.sqrMagnitude > 0.01f;
@@ -538,7 +549,9 @@ namespace Salento.Core
                 {
                     var car = bestHit.Value.collider.GetComponentInParent<Car>();
                     if (car != null) car.HitAt(bestHit.Value.point, w.damage, this);
-                    Effetti.Impatto(bestHit.Value.point, bestHit.Value.normal, car != null);
+                    var aereo = car == null ? bestHit.Value.collider.GetComponentInParent<Aereo>() : null;
+                    if (aereo != null) aereo.Danni(w.damage, this);
+                    Effetti.Impatto(bestHit.Value.point, bestHit.Value.normal, car != null || aereo != null);
                     if (bestHit.Value.rigidbody != null)
                         bestHit.Value.rigidbody.AddForceAtPosition(shotDir * w.damage * 0.4f, bestHit.Value.point, ForceMode.Impulse);
                 }
@@ -754,6 +767,110 @@ namespace Salento.Core
             SetVisible(true);
             SetAnimBool(P_OnMoto, false);
             SetAnimBool(P_InCar, false);
+        }
+
+        // ------------------------------------------------------------------ aerei
+
+        public void EnterPlane(Aereo aereo)
+        {
+            if (aereo == null || aereo.IsWrecked || IsDead) return;
+            if (aereo.Driver != null && aereo.Driver != this) aereo.Driver.ExitPlane();
+            SalentoAudio.PlayDoor(aereo.transform.position);
+            CurrentPlane = aereo;
+            aereo.Driver = this;
+            IsTalking = false;
+            IsCrouching = false;
+            if (m_cc != null) m_cc.enabled = false;
+            transform.SetParent(aereo.transform, false);
+            transform.localPosition = Aereo.Seat;
+            transform.localRotation = Quaternion.identity;
+            SetVisible(true);
+            SetAnimBool(P_OnMoto, true);
+            SetAnimBool(P_InCar, true);
+        }
+
+        /// <summary>Da fermo si scende dalla scaletta; in volo o in corsa parte il seggiolino, e si apre il paracadute.</summary>
+        public void ExitPlane()
+        {
+            var aereo = CurrentPlane;
+            if (aereo == null) return;
+            SalentoAudio.PlayDoor(aereo.transform.position);
+            CurrentPlane = null;
+            if (aereo.Driver == this) aereo.Driver = null;
+            aereo.gas = aereo.cabra = aereo.vira = aereo.rolla = 0f;
+            transform.SetParent(null, true);
+            var piano = Quaternion.Euler(0f, aereo.transform.eulerAngles.y, 0f);
+            Vector3 c = aereo.transform.position;
+            m_airTime = 0f;
+            m_vy = 0f;
+            if (IsDead) transform.position = c + Vector3.up * 1.5f;
+            else if (!aereo.ATerra || Mathf.Abs(aereo.Speed) > 12f)
+            {
+                transform.position = aereo.transform.TransformPoint(0f, 4.5f, 1.7f);
+                m_vy = 15f + Mathf.Max(0f, aereo.Velocita.y);
+                m_paracadute = true;
+            }
+            else
+            {
+                Vector3 giu = c + piano * new Vector3(-1.8f, 0f, 3f);
+                for (int lato = -1; lato <= 1; lato += 2)
+                {
+                    Vector3 p = c + piano * new Vector3(lato * 1.8f, 0f, 3f);
+                    if (Physics.Raycast(p + Vector3.up * 2f, Vector3.down, out var h, 4f, ~0, QueryTriggerInteraction.Ignore)) p.y = h.point.y;
+                    if (Physics.CheckCapsule(p + Vector3.up * 0.5f, p + Vector3.up * 1.5f, 0.32f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    giu = p;
+                    break;
+                }
+                transform.position = giu + Vector3.up * 0.06f;
+            }
+            transform.rotation = piano;
+            if (m_cc != null) m_cc.enabled = !IsDead;
+            SetVisible(true);
+            SetAnimBool(P_OnMoto, false);
+            SetAnimBool(P_InCar, false);
+        }
+
+        bool m_paracadute;
+        Transform m_vela;
+
+        /// <summary>Lanciato dal seggiolino: finita la salita si apre la vela e si scende piano.</summary>
+        void Paracadute()
+        {
+            if (m_vy > -3f) return;
+            if (m_vela == null)
+            {
+                var world = Salento.World.SalentoWorld.Instance;
+                var vela = world != null ? Salento.World.OsmTownBuilder.Lib(world.Materials).CreaOggetto("aer_paracadute", transform) : null;
+                m_vela = vela != null ? vela.Value.oggetto : new GameObject("Paracadute").transform;
+                m_vela.SetParent(transform, false);
+            }
+            m_vy = Mathf.MoveTowards(m_vy, -4.5f, 45f * Time.deltaTime);
+        }
+
+        void ChiudiParacadute()
+        {
+            m_paracadute = false;
+            if (m_vela == null) return;
+            Destroy(m_vela.gameObject);
+            m_vela = null;
+        }
+
+        /// <summary>Chi muore per aria (abbattuto, caduto da una torre) finisce a terra invece di restare appeso.</summary>
+        System.Collections.IEnumerator Precipita()
+        {
+            float v = 0f;
+            for (float t = 0f; t < 12f; t += Time.deltaTime)
+            {
+                Vector3 p = transform.position;
+                float suolo = Salento.World.Rilievo.Quota(p);
+                if (Physics.Raycast(p + Vector3.up * 0.4f, Vector3.down, out var h, 500f, ~0, QueryTriggerInteraction.Ignore)
+                    && h.collider.GetComponentInParent<Ped>() == null) suolo = h.point.y;
+                if (p.y - suolo < 0.6f) yield break;
+                v += Physics.gravity.magnitude * Time.deltaTime;
+                p.y = Mathf.Max(suolo, p.y - v * Time.deltaTime);
+                transform.position = p;
+                yield return null;
+            }
         }
 
         static Vector3 FindSafeExitPosition(Car car)

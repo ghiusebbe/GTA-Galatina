@@ -267,6 +267,22 @@ namespace Salento.World
                 return m_scogliera;
             }
         }
+        Material m_spiaggia;
+        /// <summary>Sabbia delle spiagge, all'asciutto e sul fondale (Spiagge.cs): lo stesso terreno di sopra, così verso la campagna
+        /// sfuma, con la sabbia chiara, la battigia scura e la posidonia (Terreno.shader, SPIAGGIA).</summary>
+        public Material Spiaggia
+        {
+            get
+            {
+                if (m_spiaggia != null) return m_spiaggia;
+                var t = Terreno();
+                if (t == null || LoadTex("arenile") == null) return Textured("sabbia", "sabbia", C(198, 178, 140), 0.05f);
+                m_spiaggia = new Material(t) { name = "spiaggia" };
+                m_spiaggia.EnableKeyword("SPIAGGIA");
+                m_spiaggia.SetTexture("_Arenile", LoadTex("arenile"));
+                return m_spiaggia;
+            }
+        }
         public Material Pietrisco => Ripetuta(Textured("pietrisco", "pietrisco", C(130, 122, 112), 0.05f), 3f);
         /// <summary>Guaina dei tetti piani e dei capannoni: teli da un metro scarso.</summary>
         public Material Guaina => Textured("guaina", "guaina", C(120, 117, 112), 0.05f);
@@ -338,11 +354,10 @@ namespace Salento.World
         }
         public Material Fondale => Get("fondale", C(200, 190, 150));
         // la riva e i porti: disegni di Tools/modelli/barche.py
-        /// <summary>Il fianco della terra verso il mare: muro di banchina, sabbia che scende, scogli (Riva.cs).</summary>
+        /// <summary>Il fianco della terra verso il mare: muro di banchina, sabbia che scende (Spiagge.cs), scogli (Riva.cs).</summary>
         public Material RivaDi(string tipo) => tipo == Riva.Banchina ? Textured("banchina", "banchina", C(186, 176, 158), 0.06f)
-            : tipo == Riva.Spiaggia ? Textured("battigia", "battigia", C(222, 206, 168), 0.1f)
+            : tipo == Riva.Spiaggia ? Spiaggia
             : Scogliera;
-        public Material Sabbia => Textured("sabbia", "sabbia", C(198, 178, 140), 0.05f);
         /// <summary>Moli e piazzali del porto: cemento vecchio chiaro.</summary>
         public Material Piazzale => Textured("piazzale", "piazzale", C(184, 174, 154), 0.05f);
         /// <summary>Mura di città in carparo consumato (World/Mura.cs), il loro cordone e il piano delle rampe: materiali solo loro,

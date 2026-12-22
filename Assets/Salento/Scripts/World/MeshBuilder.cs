@@ -506,6 +506,9 @@ namespace Salento.World
 
         /// <summary>Collider pronto appena svuotato, senza la coda di BakePendingColliders: solo per blocchi piccoli creati in gioco.</summary>
         public bool Subito;
+        /// <summary>Con Subito: tiene la mesh anche in RAM. Serve ai pezzi che si spengono e si riaccendono (CambiLuogo): riaccesi,
+        /// il collider può doverla rileggere.</summary>
+        public bool Leggibile;
 
         MeshRenderer Emit(Material mat, MeshBuilder b)
         {
@@ -519,7 +522,7 @@ namespace Salento.World
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
             if (m_addCollider && Subito)
-                AddBakedCollider(go, mesh);
+                AddBakedCollider(go, mesh, Leggibile);
             else if (m_addCollider)
                 s_pendingColliders.Add((go, mesh));   // il collider arriva in BakePendingColliders, calcolato in parallelo
             else
@@ -565,10 +568,10 @@ namespace Salento.World
         /// Da chiamare a fine generazione: prima di allora i blocchi non hanno collisioni.</summary>
         /// <summary>Collider dalla mesh già cotta, poi via la copia della mesh in RAM: la fisica tiene i suoi dati,
         /// il disegno quelli sulla scheda video (prima ogni muro stava tre volte in memoria).</summary>
-        public static void AddBakedCollider(GameObject go, Mesh mesh)
+        public static void AddBakedCollider(GameObject go, Mesh mesh, bool leggibile = false)
         {
             go.AddComponent<MeshCollider>().sharedMesh = mesh;
-            if (Application.isPlaying) mesh.UploadMeshData(true);
+            if (Application.isPlaying && !leggibile) mesh.UploadMeshData(true);
         }
 
         /// <summary>Come BakePendingColliders, ma senza fermare il gioco: il calcolo gira sui core mentre i fotogrammi vanno avanti.</summary>

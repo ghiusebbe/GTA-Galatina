@@ -24,6 +24,7 @@
     { "model": 113, "id": "spada",        "nome": "Ottavio Scrascia",            "archetipo": "boss",       "risorsa": "Salento/Personaggi/spada",        "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.03, "randomizza": false },
     { "model": 147, "id": "carrozzo",     "nome": "Avv. Carrozzo / Ing. Marra","archetipo": "elegante",   "risorsa": "Salento/Personaggi/carrozzo",     "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.01, "randomizza": false },
     { "model": 281, "id": "carabiniere",  "nome": "Carabiniere",               "archetipo": "carabiniere","risorsa": "Salento/Personaggi/carabiniere_01", "fallbackRisorsa": "Salento/Personaggi/greco", "altezza": 1.00, "randomizza": true },
+    { "model": 282, "id": "aviere",       "nome": "Aviere di guardia",         "archetipo": "aviere",     "risorsa": "Salento/Personaggi/carabiniere_01", "fallbackRisorsa": "Salento/Personaggi/greco", "altezza": 1.00, "randomizza": true, "texture": "Salento/Personaggi/aviere_tex" },
     { "model": 280, "id": "greco",        "nome": "Maresciallo Greco",         "archetipo": "carabiniere","risorsa": "Salento/Personaggi/greco",        "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.01, "randomizza": false },
     { "model": 124, "id": "scagnozzo_1",  "nome": "Esattore Li Fiacchi",       "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_01", "fallbackRisorsa": "Salento/Personaggi/uccio_jeans",   "tintaVestiti": "#3E424B", "altezza": 1.02, "randomizza": true },
     { "model": 125, "id": "scagnozzo_2",  "nome": "Scagnozzo Li Fiacchi",      "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_02", "fallbackRisorsa": "Salento/Personaggi/uccio",         "tintaVestiti": "#383436", "altezza": 1.00, "randomizza": true },
@@ -247,6 +248,25 @@
       "velocitaMax": 1.08,
       "tinteVestiti": ["#FFFFFF"],
       "tintePelle": ["#FFFFFF", "#F5E2CE", "#EBD0B4"]
+    },
+    {
+      "id": "aviere",
+      "peso": 0,
+      "risorse": [
+        "Salento/Personaggi/carabiniere_01",
+        "Salento/Personaggi/carabiniere_02",
+        "Salento/Personaggi/carabiniere_03",
+        "Salento/Personaggi/carabiniere_04",
+        "Salento/Personaggi/carabiniere_05"
+      ],
+      "scalaMin": 0.98,
+      "scalaMax": 1.04,
+      "larghezzaMin": 0.98,
+      "larghezzaMax": 1.05,
+      "velocitaMin": 1.00,
+      "velocitaMax": 1.08,
+      "tinteVestiti": ["#FFFFFF"],
+      "tintePelle": ["#FFFFFF"]
     }
   ],
   "folla": {
