@@ -5,11 +5,12 @@ Deciso dall'utente a dicembre 2026. Vale per modelli, texture, mondo ed effetti.
 ## Stile PS2, misure vere
 
 - **Stile PS2**, alla GTA San Andreas. Quando l'utente dice "psx" intende questo, non la PS1.
-  - Immagine a 480 righe e morbida: `Core/PsxLook.cs` più `Resources/Salento/PsxPost.shader`.
+  - Immagine a 720 righe, morbida e con i bordi lisciati: `Core/PsxLook.cs` più `Resources/Salento/PsxPost.shader`. Fino al 22/12/2026 erano 480 righe senza lisciatura: l'utente ha chiesto un filtro più leggero.
   - Texture piccole (128–256 px) ma filtrate, non a pixel netti.
   - Niente PBR, niente vertici che tremolano, niente dithering forte. Il 240p della PS1 è stato provato e scartato perché troppo basso.
-- **Dimensioni reali**. Altezze degli edifici dal DBT Puglia, larghezze di strade e marciapiedi, piani da 4,3 m nelle case storiche e 3,3 m in quelle recenti. Lo stile cambia il look, mai le misure.
+- **Dimensioni reali**. Altezze degli edifici, casa per casa, dalla Carta Tecnica della Regione Puglia, larghezze di strade e marciapiedi, piani da 4,3 m nelle case storiche e 3,3 m in quelle recenti. Lo stile cambia il look, mai le misure.
 - **Dettaglio**: chiese e monumenti restano ricchi di forme e ornamenti, ma con pochi poligoni per pezzo e texture in stile PS2.
+- **Cielo** (22/12/2026): azzurro con nuvole bianche morbide, disegnate da noi (`Tools/genera_cielo.py`), niente foto. In basso ha sempre il colore della nebbia, così il paese lontano ci sfuma dentro: se si cambia uno si cambia l'altro. Il giro d'orizzonte è l'unica texture grande del mondo (2048 × 256), perché copre 360 gradi.
 - **Prima le meccaniche**: il gioco deve avere tante cose da fare. Come lista di idee c'è [raduacg/game-mechanics-optimizations](https://github.com/raduacg/game-mechanics-optimizations), con licenza MIT, ma è solo una lista e non ha codice.
 
 ## Due tipi di edificio, due regole diverse

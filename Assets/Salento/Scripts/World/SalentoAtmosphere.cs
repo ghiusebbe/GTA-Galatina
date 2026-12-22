@@ -168,7 +168,9 @@ namespace Salento.World
             float lightPitch = elevation >= 4f
                 ? elevation
                 : Mathf.Lerp(26f, 4f, Mathf.Clamp01((elevation + 18f) / 22f));
-            sun.transform.rotation = Quaternion.Euler(lightPitch, t * 360f - 90f, 0f);
+            // sorge a est, a mezzogiorno sta a sud, tramonta a ovest (a Gallipoli nel mare)
+            float giro = t * 360f + 180f;
+            sun.transform.rotation = Quaternion.Euler(lightPitch, giro, 0f);
 
             float scirocco = WeatherWeight(Weather.Scirocco);
             float cloudy = WeatherWeight(Weather.Nuvoloso);
@@ -209,6 +211,7 @@ namespace Salento.World
             Color orizz = Color.Lerp(new Color(0.10f, 0.11f, 0.18f), new Color(0.42f, 0.39f, 0.35f), day);
             Color terra = Color.Lerp(new Color(0.05f, 0.05f, 0.08f), new Color(0.34f, 0.27f, 0.19f), day);
             orizz = Color.Lerp(orizz, new Color(0.55f, 0.36f, 0.30f), dusk * 0.5f);
+            cielo = Color.Lerp(cielo, new Color(0.54f, 0.40f, 0.38f), dusk * 0.5f);   // al tramonto si scalda anche il cielo, meno dell'orizzonte
             Color grigio = new Color(0.42f, 0.44f, 0.48f), tempesta = new Color(0.22f, 0.25f, 0.32f);
             cielo = Color.Lerp(Color.Lerp(cielo, grigio, cloudy * 0.45f), tempesta, storm * 0.65f);
             orizz = Color.Lerp(Color.Lerp(orizz, grigio, cloudy * 0.45f), tempesta, storm * 0.65f);
@@ -216,10 +219,10 @@ namespace Salento.World
             float dentroK = Mathf.Lerp(1f, 0.7f, m_interno);
             Color lampo = Color.white * (outdoorFlash * 0.30f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            // niente ambientLight qui: per Unity è lo stesso valore di ambientSkyColor e cancellerebbe il colore del cielo
             RenderSettings.ambientSkyColor = (cielo + lampo) * dentroK;
             RenderSettings.ambientEquatorColor = (orizz + lampo) * dentroK;
             RenderSettings.ambientGroundColor = (terra + lampo) * dentroK;
-            RenderSettings.ambientLight = (orizz + lampo) * dentroK;   // chi legge ancora il colore piatto
 
             // correzione colore del filtro PS2 (PsxPost): contrasto, saturazione, tinta e ombre per l'ora del giorno
             float notte = 1f - day;
@@ -233,7 +236,7 @@ namespace Salento.World
             Shader.SetGlobalColor("_SalentoTint", tinta);
             Shader.SetGlobalColor("_SalentoLift", new Color(0.004f, 0.010f, 0.030f) * notte);
 
-            Color haze = Color.Lerp(new Color(0.05f, 0.06f, 0.11f), new Color(0.78f, 0.82f, 0.86f), day);
+            Color haze = Color.Lerp(new Color(0.05f, 0.06f, 0.11f), new Color(0.70f, 0.82f, 0.93f), day);   // foschia azzurrina, come il cielo in basso
             haze = Color.Lerp(haze, new Color(0.92f, 0.55f, 0.32f), dusk * 0.72f);
             haze = Color.Lerp(haze, new Color(0.86f, 0.75f, 0.56f), scirocco * 0.65f * day);
             haze = Color.Lerp(haze, new Color(0.64f, 0.67f, 0.71f), cloudy * 0.60f * day);
@@ -250,8 +253,13 @@ namespace Salento.World
 
             if (cam != null)
             {
-                cam.clearFlags = CameraClearFlags.SolidColor;
-                cam.backgroundColor = haze;
+                Cielo.Imposta(cam, new Cielo.Tempo
+                {
+                    giorno = day, tramonto = dusk, altezzaSole = elevation, scirocco = scirocco, nuvoloso = cloudy, temporale = storm,
+                    lampo = outdoorFlash, nebbia = haze,
+                    versoSole = Quaternion.Euler(elevation, giro, 0f) * Vector3.back,
+                    versoLuna = -sun.transform.forward,              // di notte la luce del gioco è quella della luna
+                });
                 cam.farClipPlane = RenderSettings.fogEndDistance + 60f;
             }
         }

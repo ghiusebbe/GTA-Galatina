@@ -106,4 +106,4 @@ Cosa ha insegnato (il come è in `attrezzi.md` e in `salento-modelli-3d/sportell
   ruote bucate, fili di luce, normali storte. Nel `.blend` era tutto a posto;
 - 402 e 541 avevano gli stessi difetti: rigenerate con il kit corretto (`convesso`, `pesata`, `fianchi`, ruote a 1300) senza
   cambiare forma. Quando si corregge un attrezzo, si rigenerano anche le auto fatte prima;
-- lo stemma si controlla dopo ogni carrozzeria nuova: `Tools/posa_stemmi.py`, poi si guarda dove cade.
+- targa e stemma si controllano dopo ogni carrozzeria nuova: `Tools/posa_targhe.py`, poi `Tools/posa_stemmi.py`, poi si guarda dove cade.

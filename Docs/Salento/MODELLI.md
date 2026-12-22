@@ -274,6 +274,32 @@ codice di ogni grafica e la *misura* con cui prepararla; li scrive `Tools/grafic
 scrive `Resources/Salento/stemmi_veicoli.json`. Va rilanciato quando si rifà un veicolo. Lo stemma occupa quanto un quadrato
 di 14 cm sulle auto (17 su furgoni e Ape, 22 sui trattori, 26 su bus e camion) e sta attaccato al pezzo che colpisce, così cade con il paraurti.
 
+**Targhe dei veicoli**: il gioco nasconde quelle dei modelli (misura americana, 30 × 15 cm) e monta targhe italiane con le misure
+vere (`Core/Targhe.cs`). Il tipo è il campo `targa` di `veicoli.json`; il numero cambia da un'auto all'altra ed è lo stesso davanti e dietro.
+
+| `targa` | Quale | Misure (davanti / dietro) |
+|---|---|---|
+| vuoto | moderna, con le due bande blu (su moto e Ape quella da moto) | 36 × 11 / 52 × 11 oppure 30 × 21 cm; moto 17,7 × 17,7 |
+| `bianca` | 1985-1994, sigla della provincia e numeri neri | 32,5 × 10,7 / 48,6 × 10,9 oppure 33,6 × 20,2 cm |
+| `nera` | fino al 1985, provincia arancione e numeri bianchi | 26,2 × 5,7 / 27,5 × 20 cm |
+| `moto_vecchia` | moto degli anni Novanta, senza bande | 16,5 × 16,5 cm |
+| `carabinieri`, `polizia`, `vigili` | sigla rossa del corpo | come le moderne |
+
+I numeri sono inventati e fuori dalle serie vere (lettere mai arrivate, province oltre i numeri rilasciati). Tre passaggi, in quest'ordine:
+
+```bash
+python3 Tools/genera_targhe.py [campioni.png]                      # i disegni: Resources/Salento/targhe.png e targhe.json
+"$B" -b --python Tools/posa_targhe.py -- [id...]                   # dove vanno: targhe_veicoli.json
+"$B" -b --python Tools/posa_stemmi.py                              # stemma e scritta girano attorno alla targa
+"$B" -b --python Tools/posa_targhe.py -- anteprima <png> [id...]   # foto da vicino, davanti e dietro (fino a 4 veicoli con le ombre)
+```
+
+Per una targa nuova basta aggiungere il numero in `genera_targhe.py`. Se cambia il `targa` di un veicolo vanno rifatti il posto e la
+versione da lontano (`Tools/veicoli_lontani.py -- <id>`), dove la targa ha solo il suo colore medio. Le versioni da lontano fatte prima di
+dicembre 2026 hanno ancora quella del modello: è bianca lo stesso, quindi sono state rifatte solo quelle con la targa nera.
+
+![Targhe](targhe_anteprima.png)
+
 **Insegne a bandiera**: se in `grafiche_ia/insegne/` c'è `<id>_bandiera.png` (solo il pannello, preparato con
 `--bandiera <metri>`, 400 px = 1 m), il gioco lo appende perpendicolare al muro a sinistra della vetrina, leggibile dai due
 lati, con staffa e catenelle in 3D (`LandmarkBuilder.Bandiera`), al posto dell'insegna sulla facciata.

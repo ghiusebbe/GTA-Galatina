@@ -112,7 +112,7 @@ namespace Salento.Core
             var mondo = Salento.World.SalentoWorld.Instance;
             var righe = new List<string>();
             var psx = Camera.main != null ? Camera.main.GetComponent<PsxLook>() : null;
-            righe.Add($"--- {System.DateTime.Now:yyyy-MM-dd HH:mm}  schermo {Screen.width}x{Screen.height}  PS2 {(psx != null && psx.enabled ? psx.height + " righe" : "spento")}");
+            righe.Add($"--- {System.DateTime.Now:yyyy-MM-dd HH:mm}  schermo {Screen.width}x{Screen.height}  PS2 {(psx != null && psx.enabled ? psx.height + " righe, bordi x" + psx.bordi : "spento")}");
             var tempi = new List<float>();
             yield return Arrivo(mondo, righe, tempi);
             for (int k = 0; k < Punti.Length; k++)

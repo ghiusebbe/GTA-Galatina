@@ -7,6 +7,7 @@ Facciata in carparo a due ordini, navata bianca, transetto, coro e campanile con
   il contorno combacia. Facciata su via Duomo, `heading` 74.
 - In `towns/gallipoli.json` l'edificio unico "Duomo e Curia Vescovile" è stato diviso a mano in cattedrale, Curia e casa bianca a destra.
   **Se si rilanciano `osm_to_salento.py` o `altezze_dbt.py` su Gallipoli la divisione va rifatta.**
+  Se si rilancia `altezze_ctr.py` la Curia diventa alta 15,7 m: prende la gronda del transetto. Va rimessa a 11 (stimata).
 
 ## Foto (solo riferimento per le misure: nessuna è nel progetto o sul modello; nessuna ha una licenza libera: **non** ripubblicarle)
 | Nome in `misure.json` | Vista | Da dove |
@@ -24,7 +25,8 @@ data 1696 sul frontone (Commons, categoria "Cathedral (Gallipoli)"; Lonely Plane
 ## Misurato
 - Quattro foto risolte insieme, con i bordi dei due quadranti del campanile come cerchi veri e la gronda del fianco tenuta orizzontale.
   Le camere in `misure.json` sono quelle finali. Scarto medio: m21 6,9, m22 5,5, gb 7,6, food 3,7 pixel. Margine sulle quote ±3-5%.
-- **Controprove**: fianco 16,5 m (OSM 17); colmo della navata 18,7 m (DBT 18,6).
+- **Controprove**: fianco 16,5 m (OSM 17); gronda della navata 18,6 m (DBT 18,6); dalla Carta Tecnica Regionale, sopra la quota della piazza (14,8 m):
+  terzo piano del campanile 20,0 m (modello 20,0), terrazza delle navate laterali 9,7 m (modello 9,95), transetto 15,0 m (imposta della volta 14,1, colmo 16,4).
 - In metri: facciata 25,0; cornice del primo ordine a 10,4; attico 12,3; cornice alta 18,7; cima 23,5; gronda del fianco 10,5; crociera 21,6;
   campanile largo 4,4 e alto 25, orologio di raggio 1,11 a 13,5, meridiana di raggio 1,14 a 18,5.
 - La prima soluzione dava la facciata più alta del 12-13% e la sovrapposizione sembrava comunque buona: nella ricetta la classe `Quota` traduce

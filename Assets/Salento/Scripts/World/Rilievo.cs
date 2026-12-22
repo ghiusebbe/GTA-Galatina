@@ -14,9 +14,10 @@ namespace Salento.World
     /// al millimetro anche in salita. Gli oggetti singoli (modelli, insegne, auto, persone) usano <see cref="Su"/>.
     /// Senza il file delle quote il mondo resta piatto, come prima.
     ///
-    /// Dove una città sta su un pianoro chiuso da mura a picco (Gallipoli vecchia) il terreno ha due quote: dentro il giro
-    /// delle mura vale quella del pianoro, fuori quella bassa. Chi posa la geometria la taglia anche lungo il giro
-    /// (<see cref="Terrapieno"/>); il muro fra le due quote lo costruisce <see cref="Mura"/>.
+    /// Dove una città è chiusa da mura a picco il terreno ha più strati (<see cref="Terrapieno"/>): a Gallipoli vecchia uno
+    /// solo, il pianoro; a Otranto anche il fossato, il castello, le torri e i ponti. Dentro il giro di uno strato vale la sua
+    /// quota, fuori quella del terreno normale; dove si sovrappongono vince il primo. Chi posa la geometria la taglia anche
+    /// lungo i giri; i muri fra le due quote li costruisce <see cref="Mura"/>.
     /// </summary>
     public static class Rilievo
     {
@@ -70,16 +71,23 @@ namespace Salento.World
             Massima = max;
         }
 
-        // ------------------------------------------------------------------ pianori chiusi da mura
+        // ------------------------------------------------------------------ strati chiusi da mura
 
-        /// <summary>Un pianoro chiuso da mura: il giro (coordinate di gioco) e le quote del terreno dentro, sulla stessa
+        /// <summary>Uno strato di terreno chiuso da mura: il giro (coordinate di gioco) e le quote dentro, sulla stessa
         /// griglia del rilievo.</summary>
         public sealed class Terrapieno
         {
-            public const byte Muro = 0, Porta = 1, Varco = 2;
+            public const byte Muro = 0, Porta = 1, Varco = 2, Arcata = 3;
+            /// <summary>Che cos'è lo strato. Passerella = ponte senza parapetto (ce l'ha già il modello che ci sta sopra).</summary>
+            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5;
+            public byte genere;
+            public bool ponte => genere == Ponte || genere == Passerella;
             public Vector2[] giro;
-            /// <summary>Tipo del lato da giro[i] a giro[i+1]: muro, porta (niente muro: le due quote coincidono), varco (muro senza parapetto).</summary>
+            /// <summary>Tipo del lato da giro[i] a giro[i+1]: muro, porta (niente muro: le due quote coincidono, o il muro è di un
+            /// altro strato), varco (muro senza parapetto), arcata (fianco di un ponte).</summary>
             public byte[] lati;
+            /// <summary>Lo strato che sta di là dal lato (0 = terreno normale, k = Terrapieni[k-1]).</summary>
+            public byte[] altro;
             public Rect riquadro;
             internal int ix, iz, nx, nz;
             internal float[] h;
@@ -144,32 +152,35 @@ namespace Salento.World
                 return false;
             }
 
-            /// <summary>Quota del pianoro (prolungata oltre il giro).</summary>
+            /// <summary>Quota dello strato (prolungata oltre il giro).</summary>
             public float Quota(float x, float z) => Interpola(h, nx, nz, (x - s_x0) * s_inv - ix, (z - s_z0) * s_inv - iz);
         }
 
         static Terrapieno[] s_terrapieni = new Terrapieno[0];
         public static IReadOnlyList<Terrapieno> Terrapieni => s_terrapieni;
 
-        /// <summary>In coda alle quote: "TRP1", quanti, e per ognuno giro, tipo dei lati e quote (Tools/terrapieni.py).</summary>
+        /// <summary>In coda alle quote: "TRP2", quanti, e per ognuno genere, giro, tipo dei lati, strati vicini e quote
+        /// (Tools/terrapieni.py).</summary>
         static void LeggiTerrapieni(byte[] b, int o, ref float max)
         {
             s_terrapieni = new Terrapieno[0];
-            if (b.Length < o + 8 || b[o] != 'T' || b[o + 1] != 'R' || b[o + 2] != 'P' || b[o + 3] != '1') return;
+            if (b.Length < o + 8 || b[o] != 'T' || b[o + 1] != 'R' || b[o + 2] != 'P' || b[o + 3] != '2') return;
             var tutti = new Terrapieno[System.BitConverter.ToInt32(b, o + 4)];
             o += 8;
             for (int k = 0; k < tutti.Length; k++)
             {
-                int n = System.BitConverter.ToInt32(b, o);
+                int n = System.BitConverter.ToInt32(b, o + 4);
                 var t = new Terrapieno
                 {
-                    ix = System.BitConverter.ToInt32(b, o + 4), iz = System.BitConverter.ToInt32(b, o + 8),
-                    nx = System.BitConverter.ToInt32(b, o + 12), nz = System.BitConverter.ToInt32(b, o + 16),
-                    giro = new Vector2[n], lati = new byte[n],
+                    genere = b[o],
+                    ix = System.BitConverter.ToInt32(b, o + 8), iz = System.BitConverter.ToInt32(b, o + 12),
+                    nx = System.BitConverter.ToInt32(b, o + 16), nz = System.BitConverter.ToInt32(b, o + 20),
+                    giro = new Vector2[n], lati = new byte[n], altro = new byte[n],
                 };
-                o += 20;
+                o += 24;
                 for (int i = 0; i < n; i++, o += 8) t.giro[i] = new Vector2(System.BitConverter.ToSingle(b, o), System.BitConverter.ToSingle(b, o + 4));
                 for (int i = 0; i < n; i++, o++) t.lati[i] = b[o];
+                for (int i = 0; i < n; i++, o++) t.altro[i] = b[o];
                 t.h = new float[t.nx * t.nz];
                 for (int i = 0; i < t.h.Length; i++, o += 2) { t.h[i] = (short)(b[o] | (b[o + 1] << 8)) * 0.01f; if (t.h[i] > max) max = t.h[i]; }
                 t.Prepara();
@@ -178,14 +189,15 @@ namespace Salento.World
             s_terrapieni = tutti;
         }
 
-        /// <summary>0 = terreno normale, k = dentro il pianoro k-1.</summary>
-        static int Strato(float x, float z)
+        /// <summary>Lo strato di terreno in quel punto: 0 = terreno normale, k = dentro il giro di Terrapieni[k-1].</summary>
+        public static int Strato(float x, float z)
         {
             for (int k = 0; k < s_terrapieni.Length; k++) if (s_terrapieni[k].Dentro(x, z)) return k + 1;
             return 0;
         }
 
-        static float QuotaStrato(float x, float z, int strato) => strato == 0 ? QuotaBassa(x, z) : s_terrapieni[strato - 1].Quota(x, z);
+        /// <summary>Quota di uno strato, anche dove non è il primo (il fossato sotto un ponte, il piede di un muro).</summary>
+        public static float QuotaStrato(float x, float z, int strato) => strato == 0 ? QuotaBassa(x, z) : s_terrapieni[strato - 1].Quota(x, z);
 
         static float Interpola(float[] h, int nx, int nz, float gx, float gz)
         {
@@ -210,7 +222,7 @@ namespace Salento.World
             return QuotaBassa(x, z);
         }
 
-        /// <summary>Quota del terreno senza contare i pianori chiusi da mura: il piede del muro, la riva.</summary>
+        /// <summary>Quota del terreno senza contare gli strati chiusi da mura: il piede del muro, la riva.</summary>
         public static float QuotaBassa(float x, float z) => s_h == null ? 0f : Interpola(s_h, s_nx, s_nz, (x - s_x0) * s_inv, (z - s_z0) * s_inv);
 
         public static float Quota(Vector3 p) => Quota(p.x, p.z);
@@ -281,7 +293,7 @@ namespace Salento.World
         static readonly List<float> s_s = new List<float>();
         static long[] s_faccia = new long[0];
         static float[] s_ancora = new float[0];
-        // strato di ogni vertice vicino al giro di un pianoro (-1 = si decide dalla posizione): lungo il muro lo stesso punto
+        // strato di ogni vertice vicino a un giro di mura (-1 = si decide dalla posizione): lungo il muro lo stesso punto
         // ha due quote, e ogni pezzo tiene la sua
         static readonly List<int> s_strato = new List<int>();
         /// <summary>Sotto questa altezza (in piano) un vertice di un palazzo rigido è "a terra" e segue il terreno.</summary>
@@ -333,17 +345,17 @@ namespace Salento.World
             s_tri.Clear();
             s_strato.Clear();
             bool pianori = false;
-            foreach (var tp in s_terrapieni)
+            if (s_terrapieni.Length > 0)
             {
                 Vector2 lo = new Vector2(float.MaxValue, float.MaxValue), hi = -lo;
                 for (int i = 0; i < n; i++) { var q = new Vector2(v[i].x, v[i].z); lo = Vector2.Min(lo, q); hi = Vector2.Max(hi, q); }
-                pianori |= tp.riquadro.Overlaps(Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y));
+                foreach (var tp in s_terrapieni) pianori |= tp.riquadro.Overlaps(Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y));
             }
             for (int i = 0; i < t.Count; i += 3)
             {
                 int a = t[i], b = t[i + 1], c = t[i + 2];
                 if (a < rigidi && !float.IsNaN(s_ancora[a])) { s_tri.Add(a); s_tri.Add(b); s_tri.Add(c); continue; }
-                if (pianori && SulGiro(v[a], v[b], v[c], out int quale)) { Taglia(mb, a, b, c, scarta, quale); continue; }
+                if (pianori && SulGiro(v[a], v[b], v[c])) { Taglia(mb, a, b, c, scarta, true); continue; }
                 if (scarta == null && ((s_faccia[a] == s_faccia[b] && s_faccia[a] == s_faccia[c]) || SenzaTagli(v[a], v[b], v[c])))
                 {
                     s_tri.Add(a); s_tri.Add(b); s_tri.Add(c);
@@ -369,22 +381,46 @@ namespace Salento.World
             }
         }
 
-        /// <summary>Il triangolo può toccare il giro di un pianoro? (quale = indice)</summary>
-        static bool SulGiro(Vector3 a, Vector3 b, Vector3 c, out int quale)
+        /// <summary>Il triangolo può toccare un giro di mura?</summary>
+        static bool SulGiro(Vector3 a, Vector3 b, Vector3 c)
         {
             float x0 = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), x1 = Mathf.Max(a.x, Mathf.Max(b.x, c.x));
             float z0 = Mathf.Min(a.z, Mathf.Min(b.z, c.z)), z1 = Mathf.Max(a.z, Mathf.Max(b.z, c.z));
-            for (quale = 0; quale < s_terrapieni.Length; quale++) if (s_terrapieni[quale].SulGiro(x0, z0, x1, z1)) return true;
+            foreach (var t in s_terrapieni) if (t.SulGiro(x0, z0, x1, z1)) return true;
             return false;
         }
 
-        /// <summary>Taglia i pezzi (poligoni convessi in s_ora) lungo il giro del pianoro e segna di quale quota è ognuno.</summary>
-        static void TagliaGiro(MeshBuilder mb, int quale)
+        /// <summary>Taglia i pezzi (poligoni convessi in s_ora) lungo i giri che toccano e segna di quale strato è ognuno.</summary>
+        static void TagliaGiri(MeshBuilder mb)
         {
             var v = mb.vertices;
-            var giro = s_terrapieni[quale].giro;
             Vector2 lo = new Vector2(float.MaxValue, float.MaxValue), hi = -lo;
             foreach (var poly in s_ora) foreach (int i in poly) { var q = new Vector2(v[i].x, v[i].z); lo = Vector2.Min(lo, q); hi = Vector2.Max(hi, q); }
+            foreach (var t in s_terrapieni) if (t.SulGiro(lo.x, lo.y, hi.x, hi.y)) TagliaGiro(mb, t.giro, lo, hi);
+            while (s_strato.Count < v.Count) s_strato.Add(-1);
+            foreach (var poly in s_ora)
+            {
+                Vector3 g = Vector3.zero;
+                foreach (int i in poly) g += v[i];
+                g /= poly.Count;
+                int strato = Strato(g.x, g.z);
+                for (int k = 0; k < poly.Count; k++)
+                {
+                    int i = poly[k];
+                    if (s_strato[i] == strato) continue;
+                    if (s_strato[i] >= 0)
+                    {
+                        v.Add(v[i]); mb.normals.Add(mb.normals[i]); mb.uvs.Add(mb.uvs[i]); s_strato.Add(-1);
+                        poly[k] = i = v.Count - 1;
+                    }
+                    s_strato[i] = strato;
+                }
+            }
+        }
+
+        static void TagliaGiro(MeshBuilder mb, Vector2[] giro, Vector2 lo, Vector2 hi)
+        {
+            var v = mb.vertices;
             for (int e = 0; e < giro.Length; e++)
             {
                 Vector2 a = giro[e], b = giro[(e + 1) % giro.Length];
@@ -420,25 +456,6 @@ namespace Salento.World
                 s_ora.Clear();
                 s_ora.AddRange(s_poi);
                 s_poi.Clear();
-            }
-            while (s_strato.Count < v.Count) s_strato.Add(-1);
-            foreach (var poly in s_ora)
-            {
-                Vector3 g = Vector3.zero;
-                foreach (int i in poly) g += v[i];
-                g /= poly.Count;
-                int strato = Strato(g.x, g.z);
-                for (int k = 0; k < poly.Count; k++)
-                {
-                    int i = poly[k];
-                    if (s_strato[i] == strato) continue;
-                    if (s_strato[i] >= 0)
-                    {
-                        v.Add(v[i]); mb.normals.Add(mb.normals[i]); mb.uvs.Add(mb.uvs[i]); s_strato.Add(-1);
-                        poly[k] = i = v.Count - 1;
-                    }
-                    s_strato[i] = strato;
-                }
             }
         }
 
@@ -478,7 +495,7 @@ namespace Salento.World
             return famiglia == 0 ? gx : famiglia == 1 ? gz : gx - gz;
         }
 
-        static void Taglia(MeshBuilder mb, int a, int b, int c, System.Func<int, int, bool> scarta, int pianoro = -1)
+        static void Taglia(MeshBuilder mb, int a, int b, int c, System.Func<int, int, bool> scarta, bool giri = false)
         {
             var v = mb.vertices;
             var primo = Lista();
@@ -505,7 +522,7 @@ namespace Salento.World
                 s_ora.AddRange(s_poi);
                 s_poi.Clear();
             }
-            if (pianoro >= 0) TagliaGiro(mb, pianoro);
+            if (giri) TagliaGiri(mb);
             foreach (var poly in s_ora)
             {
                 bool tieni = true;

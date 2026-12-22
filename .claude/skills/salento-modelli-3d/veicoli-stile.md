@@ -38,7 +38,12 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
 - **Poi rifai la versione da lontano**: `blender -b --python Tools/veicoli_lontani.py -- <id>` (anche nel cloud, senza id fa solo
   quelli cambiati). Oltre i 40 m il gioco mostra quella (`Resources/Salento/VeicoliLontani/<id>.bytes`): se resta vecchia, da
   lontano si vede un'altra auto. `Tools/validate_salento.py` avvisa. Per guardarla accanto all'auto intera, a 40 m e con le
-  480 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`.
+  720 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`.
+- **Poi la targa e lo stemma**: `blender -b --python Tools/posa_targhe.py -- <id>` e poi `blender -b --python Tools/posa_stemmi.py`;
+  guarda la foto con `... posa_targhe.py -- anteprima <png> <id>`. Le targhe le monta il gioco (`Core/Targhe.cs`, tipo nel campo `targa`
+  di `veicoli.json`): quella del modello viene nascosta se è l'oggetto `Targhe` o un materiale `targa*`. Se invece è dipinta nella
+  texture, il punto da coprire va scritto in `DIPINTE` dentro `posa_targhe.py`. L'ordine è targa, stemma, versione da lontano. Dettagli in
+  `Docs/Salento/MODELLI.md`, "Targhe dei veicoli".
 - Rinomina i pezzi come li cerca il gioco: `Ruota0..3` (0 davanti sinistra; origine al centro), `Vetro_*`
   (si crepano), `ParaurtiAnt/Post`, `FariAnt/Post` (materiali `fanal*` che si spengono), `Mod_Spoiler`,
   `Mod_Lampeggiante` (la Gazzella in inseguimento lo nasconde e mette la barra che lampeggia).
@@ -48,7 +53,7 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   (ruote a spigoli, specchietti a punta, deciso dopo che l'utente l'ha visto). Si semplificano solo ruote (poco),
   interni e sotto (budget nel JSON).
 - Via stemmi e scritte del modello (marchi inventati, bandiere, "POLICE", scritte in francese, paraurti a spinta
-  americano); targhe italiane disegnate dallo script.
+  americano); la targa va lasciata al suo posto (oggetto `Targhe`): serve a sapere dove montare quella italiana.
 - **Livree (carabinieri, furgoni con scritte)**: questi modelli usano lo stesso pezzo di texture per più parti
   (i due fianchi del furgone, kit e carrozzeria della Milano): scritte disegnate nella texture escono doppie, storte
   o a specchio (l'utente l'ha visto). Quindi: fondo in tinta unita, tetto bianco come materiale `bianco_auto` sulle
@@ -76,8 +81,16 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   - scritte e stemmi: `macchie` le assorbe nel colore attorno, `togli`/`togli_zona` levano i pezzi, `facce_zona` ricopre un punto;
     si controlla anche la targa vecchia e il retro dello scudo;
   - muso verso -Y **guardando dov'è il manubrio**: la Vespetta 462 è stata per giorni al contrario perché da ferma non si nota;
-  - la sella: ogni moto ha il suo `"seat"` in `veicoli.json` (altezza = sella - 0,49 m). Si controlla mettendo il manichino di
-    `animazioni.fbx` nella posa `Sitting_Idle_Loop` sopra l'FBX, di fianco;
+  - chi guida: ogni moto ha in `veicoli.json` il posto `"seat"` (y = sella - 0,49; z = 0,33 - distanza della seduta dietro al
+    centro: la clip tiene le anche 33 cm dietro all'origine del personaggio e Unity **non** le ricentra) e la manopola destra
+    `"manubrio"` (capo interno e capo esterno, letti sui vertici della gomma nell'FBX; Unity x = -Blender x, z = -Blender y).
+    `Core/ManiManubrio.cs` china il busto, piega le braccia e chiude le dita. Prima di dire "fatto":
+    `blender -b --python Tools/pilota_moto.py -- <uscita.png> --viste fianco,tre,sinistra,mano <id>`, con almeno due personaggi
+    (`--chi folla_donna_01`); braccia distese oltre 0,99 = sella troppo indietro; gamba dentro la carena = `"gambe"`.
+    Se si cambia la posa in C# si cambia anche lo script: devono dare la stessa cosa;
+  - sterzo storto nel modello (462, girato di 12 gradi sul cavalletto): campo `"sterzo"` in `veicoli_esterni.json`, con una zona
+    per la ruota (asse verticale) e una per il manubrio (asse inclinato), se no la ruota resta piegata di lato;
+  - marchi veri dentro una texture dipinta: campo `"cancella"` (rettangoli in pixel, riempiti col colore attorno);
   - in gioco (`Car.cs`) ruote e pilota piegano con la moto; il quad (ruote distanti più di 30 cm) tiene la sua carreggiata e non piega.
 - Altri campi del JSON: senza `"muso"` lo capisce dai nomi delle ruote FL/RL; le ruote si raggruppano per posizione
   (l'ambulanza ha due ruote chiamate "RL"); `"togli"` guarda anche i nomi dei materiali; `"materiali"` dà un nome

@@ -26,6 +26,7 @@ REF_RADIUS = 80.0
 LOD1_MIN_SIZE, LOD1_RATIO = 1.0, 0.5   # da lontano: via i pezzi sotto 1 m, metà dei triangoli sul resto
 #                                        (bugnati e ringhiere: ob["lod1_min"] = 0.45 nello script del modello li tiene)
 #                                        ob["lod1_fermi"] = "mat1,mat2": materiali che da lontano restano com'erano (maioliche, muri a fasce)
+LOD1_LEGGERO = 1500                    # se ne restano già meno di così non si dimezza: si mangerebbe il bordo delle piazze
 LOD1_MASSIMO = 25000                    # e mai più di così: alle qualità basse (telefono) si vede quasi sempre questa versione
 COLLIDER_MIN_SIZE, COLLIDER_RATIO = 2.0, 0.4   # collisioni: solo i pezzi grandi (muri, gradini, lampioni, panchine)
 
@@ -182,6 +183,8 @@ def _variant(bm, name, materials, min_size, ratio, coll, massimo=None, fermi=())
     b.faces.index_update()
     small = list({v for diag, verts in _islands(b) if diag < min_size for v in verts})
     bmesh.ops.delete(b, geom=small, context="VERTS")
+    if massimo and len(b.faces) < LOD1_LEGGERO:
+        ratio = 1.0
     if ratio < 1:
         # superfici fatte di triangoli staccati (rocce, falesie): senza saldarli l'alleggerimento ne cancella metà
         # e restano i buchi

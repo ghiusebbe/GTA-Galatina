@@ -1242,9 +1242,7 @@ def masseria_li_ragni():
 
 
     # 3. Arredi CC0 di Poly Haven (panchine sotto la pensilina, cestini, lampioni e piante nelle fioriere)
-    bench = kit.prop("modular_street_seating", 360, key="panchina", keep=lambda n: n in (
-        "arm_rest_01", "arm_rest_02", "back_support_l", "back_support_r", "crossbar", "legs_double", "legs_single",
-        "seat", "seat_back", "suspended_support_01"))
+    bench = kit.panchina()
     bin_ = kit.prop("metal_trash_can", 110, key="cestino", keep=lambda n: n in (
         "metal_trash_can", "metal_trash_can_handle_left", "metal_trash_can_handle_right"))
     lamp = kit.prop("street_lamp_01", 380)

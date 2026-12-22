@@ -35,6 +35,7 @@ namespace Salento.Core
 
         CharacterController m_cc;
         Animator m_anim;
+        public Animator Animatore => m_anim;
         readonly HashSet<int> m_animParams = new HashSet<int>();
         int m_visualWeapon = -1;
         int m_punchCombo;
@@ -610,6 +611,7 @@ namespace Salento.Core
             SetAnimBool(P_OnMoto, car.ShowsDriver);
             SetAnimBool(P_InCar, true);
             if (car.ShowsDriver) Gesto("SaleMoto");
+            if (car.Manubrio != null) ManiManubrio.Attacca(this);   // sulla moto: mani sulle manopole
         }
 
         /// <summary>Il giocatore apre la portiera e si infila dentro prima di sparire nell'abitacolo (Vespa e moto: sale subito).</summary>

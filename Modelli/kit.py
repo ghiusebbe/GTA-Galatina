@@ -522,6 +522,142 @@ def prop(pid, tris, keep=None, key=None):
     return me
 
 
+# ---- panchina da piazza ----------------------------------------------------------
+# Fianchi: strisce di ghisa curvate, ognuna una linea (y, z) nel piano del fianco; schienale verso +Y, seduta verso -Y.
+_GHISA = (
+    [(-0.275, 0.0), (-0.262, 0.09), (-0.212, 0.19), (-0.192, 0.29), (-0.235, 0.405)],                       # gamba davanti
+    [(0.305, 0.0), (0.288, 0.09), (0.222, 0.19), (0.185, 0.29), (0.195, 0.41)],                             # gamba dietro
+    [(-0.262, 0.392), (-0.15, 0.413), (0.0, 0.405), (0.15, 0.398), (0.212, 0.44), (0.245, 0.55), (0.285, 0.70),
+     (0.318, 0.815), (0.350, 0.838), (0.372, 0.812)],                                                       # sotto la seduta, poi su per lo schienale
+    [(-0.205, 0.20), (-0.115, 0.285), (0.0, 0.315), (0.115, 0.285), (0.215, 0.20)],                         # arco fra le gambe
+    [(0.268, 0.635), (0.14, 0.668), (-0.02, 0.672), (-0.17, 0.655), (-0.262, 0.612), (-0.288, 0.545), (-0.272, 0.47), (-0.238, 0.40)],   # bracciolo
+    [(-0.250, 0.60), (-0.170, 0.603), (-0.142, 0.555), (-0.178, 0.515), (-0.215, 0.538), (-0.198, 0.565)],  # ricciolo sotto il bracciolo
+)
+_SEDUTA = [(-0.252, 0.424, 0.55), (-0.182, 0.449, 0.12), (-0.108, 0.452, -0.03), (-0.034, 0.447, -0.06), (0.040, 0.442, -0.05), (0.114, 0.441, 0.03)]
+_SCHIENALE = [(0.196, 0.520, 1.30), (0.222, 0.609, 1.30), (0.249, 0.698, 1.29), (0.275, 0.787, 1.28)]
+PANCHINA_LUNGA, PANCHINA_FIANCO = 1.80, 0.76      # listelli da 1,80 m; i fianchi stanno a 76 cm dal centro
+
+
+def panchina_pixel():
+    """texture 256 x 128 della panchina (righe dal basso): 32 di ghisa, poi 8 listelli da 12 con venature e bulloni."""
+    rng = np.random.default_rng(21)
+    t = np.ones((128, 256, 3))
+    t[:32] = np.array(COLORS["ferro"]) * (1 + np.kron(rng.uniform(-0.10, 0.10, (8, 64)), np.ones((4, 4))))[..., None]
+    for k in range(8):
+        r = 32 + 12 * k
+        vena = np.cumsum(rng.normal(0, 0.035, (12, 256)), axis=1)
+        vena = np.clip(vena - vena.mean(axis=1, keepdims=True), -0.12, 0.12) * 0.6 + rng.uniform(-0.07, 0.07, (12, 1))
+        listello = np.array(COLORS["legno"]) * (1 + rng.uniform(-0.12, 0.10) + vena)[..., None]
+        listello[[0, 11]] *= 0.78                                       # spigoli scuri: si legge lo stacco fra i listelli
+        for u in (0.5 - PANCHINA_FIANCO / PANCHINA_LUNGA, 0.5 + PANCHINA_FIANCO / PANCHINA_LUNGA):
+            c = round(u * 256)
+            listello[5:7, c - 1:c + 1] = np.array(COLORS["ferro"]) * 0.8
+        t[r:r + 12] = listello
+    return np.clip(t, 0, 1)
+
+
+def panchina():
+    """Panchina da piazza in ghisa e listelli di legno (1,80 m, seduta a 45 cm), come mesh da mettere con place().
+    È la stessa degli arredi delle vie (Tools/modelli/props_citta.py). Un materiale solo, "panchina"."""
+    if "panchina" in _props:
+        return _props["panchina"]
+    verts, faces, uvs = [], [], []
+
+    def quad(a, b, c, d, uv):
+        o = len(verts)
+        verts.extend((a, b, c, d))
+        faces.append((o, o + 1, o + 2, o + 3))
+        uvs.append(uv)
+
+    def listello(y, z, ang, k):
+        """asse lungo X, largo 6,2 cm e spesso 2,6: ang è l'inclinazione nel piano (y, z), radianti."""
+        c, s, m, h = math.cos(ang), math.sin(ang), PANCHINA_LUNGA / 2, 0.026
+        su = (-s, c)
+        p = [(y + a * c * 0.031 + b * su[0] * h, z + a * s * 0.031 + b * su[1] * h) for a, b in ((-1, 0), (1, 0), (1, -1), (-1, -1))]
+        v0, v1 = (32 + 12 * k) / 128, (44 + 12 * k) / 128
+        for i, (va, vb) in enumerate(((v0, v1), (v1 - 0.02, v1), (v1, v0), (v0, v0 + 0.02))):
+            a, b = p[i], p[(i + 1) % 4]
+            quad((-m, *a), (m, *a), (m, *b), (-m, *b), ((0, va), (1, va), (1, vb), (0, vb)))
+        for x, giro in ((m, (0, 3, 2, 1)), (-m, (0, 1, 2, 3))):
+            quad(*[(x, *p[i]) for i in giro], ((0.01, v0), (0.02, v0), (0.02, v1), (0.01, v1)))
+
+    def striscia(linea, x0, x1, spessa):
+        """la linea diventa una barra: spessa nel suo piano, larga da x0 a x1. Lati a vertici separati: spigoli netti."""
+        bordi, lunga = [], 0.0
+        for i, (y, z) in enumerate(linea):
+            a, b = linea[max(i - 1, 0)], linea[min(i + 1, len(linea) - 1)]
+            ln = math.dist(a, b)
+            ny, nz = -(b[1] - a[1]) / ln * spessa / 2, (b[0] - a[0]) / ln * spessa / 2
+            lunga += math.dist(linea[i - 1], (y, z)) if i else 0.0
+            bordi.append(((y + ny, z + nz), (y - ny, z - nz), lunga / 2))
+        for i in range(len(bordi) - 1):
+            (a, b, u), (c, d, w) = bordi[i], bordi[i + 1]
+            uv = ((u, 0.02), (w, 0.02), (w, 0.2), (u, 0.2))
+            quad((x0, *a), (x0, *c), (x1, *c), (x1, *a), uv)
+            quad((x1, *b), (x1, *d), (x0, *d), (x0, *b), uv)
+            quad((x1, *a), (x1, *c), (x1, *d), (x1, *b), uv)
+            quad((x0, *b), (x0, *d), (x0, *c), (x0, *a), uv)
+        for (a, b, u), gira in ((bordi[0], False), (bordi[-1], True)):
+            q = [(x0, *a), (x1, *a), (x1, *b), (x0, *b)]
+            quad(*(q[::-1] if gira else q), ((u, 0.02), (u + 0.02, 0.02), (u + 0.02, 0.1), (u, 0.1)))
+
+    for k, (y, z, ang) in enumerate(_SEDUTA + _SCHIENALE):
+        listello(y, z, ang, (k * 3) % 8)
+    for x in (-PANCHINA_FIANCO, PANCHINA_FIANCO):
+        for i, linea in enumerate(_GHISA):
+            m = 0.016 if i in (3, 5) else 0.022                         # arco e ricciolo più sottili
+            striscia(linea, x - m, x + m, 0.022 if i in (3, 5) else 0.032)
+    striscia([(-0.016, 0.300), (0.016, 0.300)], -PANCHINA_FIANCO, PANCHINA_FIANCO, 0.022)        # tirante fra i fianchi
+
+    me = bpy.data.meshes.new("panchina")
+    me.from_pydata(verts, [], faces)
+    strato = me.uv_layers.new(name="UVMap").data
+    for p in me.polygons:
+        for li, uv in zip(p.loop_indices, uvs[p.index]):
+            strato[li].uv = uv
+    bm = bmesh.new()                                                     # lungo le curve i pezzi si saldano (ombra morbida)
+    bm.from_mesh(me)
+    for f in bm.faces:
+        f.smooth = True
+    vicini = {}
+    for v in bm.verts:
+        n = v.link_faces[0].normal
+        vicini.setdefault(tuple(round(c, 4) for c in v.co), []).append((v, n.copy()))
+    coppie = {}
+    for gruppo in vicini.values():
+        for i, (v, n) in enumerate(gruppo):
+            for w, m in gruppo[:i]:
+                if n.dot(m) > 0.5 and w not in coppie:
+                    coppie[v] = w
+                    break
+    bmesh.ops.weld_verts(bm, targetmap=coppie)
+    bm.to_mesh(me)
+    bm.free()
+
+    if "salento_panchina" in bpy.data.images:
+        bpy.data.images.remove(bpy.data.images["salento_panchina"])
+    t = panchina_pixel()
+    img = bpy.data.images.new("salento_panchina", t.shape[1], t.shape[0])
+    img.pixels[:] = np.concatenate([t, np.ones((*t.shape[:2], 1))], axis=2).astype(np.float32).ravel()
+    folder = os.path.join(HERE, "textures")
+    os.makedirs(folder, exist_ok=True)
+    img.filepath_raw = os.path.join(folder, "salento_panchina.png")
+    img.file_format = "PNG"
+    img.save()
+    if "panchina" in bpy.data.materials:
+        bpy.data.materials.remove(bpy.data.materials["panchina"])
+    mat = bpy.data.materials.new("panchina")
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Roughness"].default_value = 0.8
+    nodo = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    nodo.image = img
+    mat.node_tree.links.new(nodo.outputs["Color"], bsdf.inputs["Base Color"])
+    me.materials.append(mat)
+    _props["panchina"] = me
+    return me
+
+
 def _low_res(image, size=256):
     """copia a bassa risoluzione: gli arredi CC0 sono fotografici, così pesano poco e si intonano al resto."""
     name = "cc0_" + image.name.split(".")[0]
