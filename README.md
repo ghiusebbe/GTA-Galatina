@@ -134,7 +134,7 @@ Le prove automatiche (sistemi, jet e cannone) sono in *Window > General > Test R
 | **Start** | Mappa grande (**LB** / **RB** zoom, **A** mette o toglie il segnaposto al centro, **croce giù** cambia voce dell'elenco, **croce destra** va alla più vicina) | Mappa grande |
 | **Back** | Diario delle missioni | Diario delle missioni |
 
-Nei menu (sala slot, bar e briscola, negozi, officina, bacheca, diario): il pulsante scelto è giallo, **croce o levetta sinistra** spostano la scelta, **A** conferma, **B** torna indietro. Col pad la mira si aggancia al nemico più facilmente che col mouse.
+Nei menu (sala slot, bar e briscola, negozi, officina, bacheca, biglietteria del treno, diario): il pulsante scelto è giallo, **croce o levetta sinistra** spostano la scelta, **A** conferma, **B** torna indietro. Col pad la mira si aggancia al nemico più facilmente che col mouse.
 
 ## Struttura
 
