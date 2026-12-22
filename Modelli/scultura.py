@@ -887,10 +887,50 @@ def _viste_da_fuori(albero, punti, passo=0.10):
     return _unione_in_parallelo(colonna, len(raggi))
 
 
-def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
+_LONTANO = []
+
+
+def lontano(mat, v, f, quante=None):
+    """pezzo semplice che si vede solo da lontano (LOD1), al posto di uno fine in un materiale messo in ob["lod1_via"].
+    v = punti già nel mondo (kit.P); le prime `quante` facce guardano fuori dal piano di lavoro (se no si gira tutto il pezzo)."""
+    from mathutils import Vector
+    w = [Vector(p) for p in v]
+    fuori = Vector(kit.P(0, 0, 1)) - Vector(kit.P(0, 0, 0))
+    n = sum(((w[q[i]] - w[q[0]]).cross(w[q[i + 1]] - w[q[0]]) for q in f[:quante] for i in range(1, len(q) - 1)), Vector())
+    _LONTANO.append((mat, v, f if n.dot(fuori) > 0 else [q[::-1] for q in f]))
+
+
+def lontano_fine(ob, nome):
+    """i pezzi di `lontano` in una mesh sola, nella collezione "Lontano": l'esportatore li aggiunge intatti al LOD1 e basta."""
+    cc = bpy.data.collections.get("Lontano")
+    if not cc:
+        cc = bpy.data.collections.new("Lontano")
+        bpy.context.scene.collection.children.link(cc)
+    for o in list(cc.objects):
+        bpy.data.objects.remove(o)
+    v, f, idx = [], [], []
+    nomi = sorted({m for m, _, _ in _LONTANO})
+    for m, a, b in _LONTANO:
+        f += [[i + len(v) for i in q] for q in b]
+        idx += [nomi.index(m)] * len(b)
+        v += a
+    _LONTANO.clear()
+    me = bpy.data.meshes.new(nome)
+    me.from_pydata(v, [], f)
+    for m in nomi:
+        me.materials.append(ob.data.materials[m])
+    me.polygons.foreach_set("material_index", idx)
+    kit._unwrap(me, nomi)
+    cc.objects.link(bpy.data.objects.new(nome, me))
+    cc.hide_render = True
+
+
+def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None, occhi=()):
     """toglie le facce che nessuno può vedere (retro dei pezzi appoggiati al muro, solidi uno dentro l'altro, sotto terra):
     da punti sparsi su ogni faccia si lanciano raggi; se nessuno esce all'aperto la faccia non serve.
-    tieni(centro) = True dove non si tocca niente: gli interni in cui si entra, che il cielo non lo vedono."""
+    tieni(centro) = True dove non si tocca niente: gli interni in cui si entra, che il cielo non lo vedono.
+    occhi = punti (x, y, z) in cui può stare chi guarda dentro un cortile o un fossato: resta tutto quello che si vede da lì, anche il
+    sotto delle cornici, che ha davanti il pavimento e quindi non "esce all'aperto"."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     bm = bmesh.new()
@@ -899,6 +939,8 @@ def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
     phi = math.pi * (3 - math.sqrt(5))
     sfera = [Vector((math.cos(phi * i) * math.sqrt(1 - z * z), math.sin(phi * i) * math.sqrt(1 - z * z), z))
              for i, z in ((i, 1 - 2 * (i + 0.5) / (2 * raggi)) for i in range(2 * raggi))]
+
+    occhi = [Vector(o) for o in occhi]
 
     def aperta(f, verso=1):
         n, c = f.normal * verso, f.calc_center_median()
@@ -919,6 +961,10 @@ def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None):
                 if d.dot(n) > 0.05 and albero.ray_cast(o, d)[0] is None:
                     if d.z > -0.02 or o.z + d.z / max(1e-6, -d.z) * o.z >= -0.01:
                         return True
+            for e in occhi:
+                v = e - o
+                if v.dot(n) > 0 and v.length < 60 and albero.ray_cast(o, v.normalized(), v.length)[0] is None:
+                    return True
         return False
 
     facce = list(bm.faces)

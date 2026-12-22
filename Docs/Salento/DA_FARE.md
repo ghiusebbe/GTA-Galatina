@@ -195,7 +195,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Spostati i punti di "La quercia dei cento cavalieri" (ora ci si ferma nello slargo, a circa 1 km dal centro); "La litoranea" passa di qui invece che dal paese.
   - Corretto insieme: gli alberi della campagna potevano nascere dentro la zona libera di un luogo (`clearArea`) se il loro campo la toccava solo di lato (`SalentoWorld.LuogoVicino`).
   - Da guardare: entrare e uscire dallo slargo in auto; la guida accanto alla tabella; i quattro uomini di "La litoranea" nello slargo e l'inseguimento che parte da lì; fotogrammi al secondo sotto la chioma (F3).
-- [ ] **Castello Carlo V di Lecce**: c'è la pianta vera con le altezze giuste, ma sembra un palazzo con le finestre: serve un modello suo
+- [x] **Castello Carlo V di Lecce**: modello suo (`lecce_castello`), si attraversa e si sale sugli spalti; da provare in gioco
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro
