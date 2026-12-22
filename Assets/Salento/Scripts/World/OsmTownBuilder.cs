@@ -17,6 +17,8 @@ namespace Salento.World
         /// <summary>Viabilità vera (Tools/viabilita.py): senso unico (1 nel verso dei punti, -1 al contrario), limite in km/h,
         /// zona a traffico limitato, divieto di sosta. 0 = niente.</summary>
         public int senso, limite, ztl, sosta;
+        /// <summary>1 = in OpenStreetMap la via è asfaltata: resta d'asfalto anche nel centro, dove il gioco farebbe le chianche.</summary>
+        public int asfalto;
         /// <summary>Metri di carreggiata presi dai posti auto dipinti lungo la via (Tools/segnali_minori.py): il traffico sta più al centro.</summary>
         public float stalli;
         public List<float> points = new List<float>();
@@ -30,6 +32,26 @@ namespace Salento.World
         public float x, y;
         /// <summary>Solo "paraurti": da che parte finisce il binario, in gradi (0 = nord, 90 = est).</summary>
         public float verso;
+        /// <summary>Solo "monumento" (Tools/natura_paesi.py): statua, croce, colonna, obelisco, scultura, targa. Vuoto = monumento ai caduti.</summary>
+        public string forma;
+    }
+
+    /// <summary>Verde vero dentro il paese, a quadretti (Natura.cs): classe, quanti, classe, quanti... per righe da sud a nord.</summary>
+    [Serializable]
+    public class OsmNatura
+    {
+        public float cella = 3.5f;
+        public int lato;
+        public List<int> tratti = new List<int>();
+    }
+
+    /// <summary>Sentiero di terra, gradini, scalinata monumentale o cascata di massi (Natura.cs).</summary>
+    [Serializable]
+    public class OsmSentiero
+    {
+        public string kind;
+        public float width = 1.4f;
+        public List<float> points = new List<float>();
     }
 
     /// <summary>Incrocio col semaforo (Tools/semafori.py).</summary>
@@ -142,6 +164,11 @@ namespace Salento.World
         public List<OsmBarca> guidabili = new List<OsmBarca>();
         /// <summary>Fanali del porto: x, y, colore (0 rosso, 1 verde).</summary>
         public List<float> fanali = new List<float>();
+        // verde vero (Tools/natura_paesi.py): vedi Natura.cs
+        public OsmNatura natura = new OsmNatura();
+        /// <summary>Alberi, quattro numeri l'uno: tipo (0 pino, 1 leccio o lentisco, 2 ulivo), x, y, larghezza della chioma.</summary>
+        public List<float> piante = new List<float>();
+        public List<OsmSentiero> sentieri = new List<OsmSentiero>();
     }
 
     /// <summary>Un tratto di costa di un solo tipo (scoglio, spiaggia, banchina, massi), con la terra a sinistra.</summary>
@@ -182,7 +209,8 @@ namespace Salento.World
             Fase = "suolo";
 
             // --- 1. pavimentazione urbana continua (copre cortili, marciapiedi, slarghi e vicoli: addio terra rossa in città)
-            var suolo = BuildUrbanGround(world, center, shift, radius, data, props, mats);
+            var natura = Natura.Carica(town.id, data, center2 + shift);
+            var suolo = BuildUrbanGround(world, center, shift, radius, data, props, mats, natura);
             yield return null;
             Fase = "strade e case";
 
@@ -204,7 +232,7 @@ namespace Salento.World
                 Flat(props.Get(m), pts, y);
                 if (area.kind == "parco")
                 {
-                    PlantTrees(world, pts, props, buildings, mats, rng);
+                    PlantTrees(world, pts, props, buildings, mats, rng, natura);
                     yield return null;   // ogni albero cerca la strada più vicina fra tutte le vie: a Lecce i parchi tutti insieme erano uno scatto
                 }
                 else if (area.kind == "piazza")
@@ -286,6 +314,11 @@ namespace Salento.World
                             pts, way.width * 0.5f, marc, SidewalkGaps(pts, w, nodi, data.ways, marc, carreggiate),
                             way.sosta != 0 && !historic ? (props.Get(mats.RigaGialla), props.Get(mats.VerniceNera)) : default);
                     }
+                }
+                if (way.kind == "footway" && natura != null && natura.Attraversa(pts))
+                {
+                    props.Get(mats.Sterrato).AddRibbon(pts, way.width, 0.03f);   // sentiero nel bosco: terra battuta
+                    continue;
                 }
                 float sotto = 0f;
                 Material m = isPedestrian || vicolo ? mats.Basolato
@@ -505,7 +538,7 @@ namespace Salento.World
         /// <summary>Suolo del paese a celle di 14 m: 0 campagna, 1 lastrico, 2 basolato del centro, 3 cortile (terra, alberi), 5 e 6 lastrico e basolato accanto a uno scavo.</summary>
         internal sealed class Suolo
         {
-            public byte[] celle; public int size, half; public float cell; public Vector3 center;
+            public byte[] celle; public int size, half; public float cell; public Vector3 center; public Natura natura;
             public byte At(Vector2 p)
             {
                 int gx = Mathf.FloorToInt((p.x - center.x) / cell) + half, gz = Mathf.FloorToInt((p.y - center.z) / cell) + half;
@@ -514,7 +547,7 @@ namespace Salento.World
         }
 
         static Suolo BuildUrbanGround(SalentoWorld world, Vector3 center, Vector2 shift, float radius,
-            OsmTownData data, MeshBatcher props, SalentoMaterials mats)
+            OsmTownData data, MeshBatcher props, SalentoMaterials mats, Natura natura)
         {
             const float Cell = 14f;
             float maxExtent = Mathf.Max(Zona.Massimo(radius, data.lobi) + 60f, 180f);
@@ -638,15 +671,34 @@ namespace Salento.World
             const float GroundY = 0.018f;
             const float UvScale = 0.16f;
 
+            // celle lastricate col verde dentro o accanto (Natura.cs): si lastrica solo dove il verde non c'è
+            bool AlVerde(int gx, int gz)
+            {
+                float x = center.x + (gx - halfCells) * Cell, z = center.z + (gz - halfCells) * Cell;
+                return natura != null && natura.Tocca(x, z, x + Cell, z + Cell);
+            }
+            bool Pavimento(float x, float z)
+            {
+                int gx = Mathf.FloorToInt((x - center.x) / Cell) + halfCells, gz = Mathf.FloorToInt((z - center.z) / Cell) + halfCells;
+                return gx >= 0 && gz >= 0 && gx < size && gz < size && cells[gz * size + gx] != 0 && cells[gz * size + gx] != 3;
+            }
+
             for (int gz = 0; gz < size; gz++)
             {
                 int gx = 0;
                 while (gx < size)
                 {
                     byte kind = cells[gz * size + gx];
+                    if (AlVerde(gx, gz))
+                    {
+                        natura.Lastrica(kind == 2 || kind == 6 ? mbHist : mbOuter, center.x + (gx - halfCells) * Cell, center.z + (gz - halfCells) * Cell,
+                            Cell, GroundY, UvScale, Pavimento);
+                        gx++;
+                        continue;
+                    }
                     if (kind == 0 || kind == 3) { gx++; continue; }
                     int start = gx;
-                    while (gx < size && cells[gz * size + gx] == kind) gx++;
+                    while (gx < size && cells[gz * size + gx] == kind && !AlVerde(gx, gz)) gx++;
 
                     float x0 = center.x + (start - halfCells) * Cell;
                     float x1 = center.x + (gx - halfCells) * Cell;
@@ -677,7 +729,7 @@ namespace Salento.World
                         x0 * UvScale, x1 * UvScale, z0 * UvScale, z1 * UvScale);
                 }
             }
-            return new Suolo { celle = cells, size = size, half = halfCells, cell = Cell, center = center };
+            return new Suolo { celle = cells, size = size, half = halfCells, cell = Cell, center = center, natura = natura };
         }
 
         /// <summary>
@@ -1763,12 +1815,21 @@ namespace Salento.World
             }
 
             // --- 0. oggetti e muri veri (OSM / DBT): prima di quelli generati, che poi stanno alla larga
+            var natura = suolo.natura;
+            if (natura != null)
+            {
+                yield return natura.Pianta(data, new Vector2(center.x + shift.x, center.z + shift.y), FreePoint, lib);
+                yield return Natura.Sentieri(data, new Vector2(center.x + shift.x, center.z + shift.y), props, solid, mats, lib);
+            }
+            bool NelVerde(Vector3 p) => natura != null && natura.Attorno(p);
+
             yield return PlaceRealObjects(world, data, center, shift, roadSegs, FreePoint, lamps, furniture, trees,
                 AddLamp, AddBench, AddTrashBin, AddStreetTree, props, solid, carreggiate, mats);
 
             // --- 1. lungo le strade urbane
             const float LampSpacing = 12f;          // nei centri storici una luce ogni 12 m circa (pali o lanterne a muro)
             const float LampMinSq = 9f * 9f;
+            const float LampVerdeSq = 32f * 32f;    // sulle strade in mezzo al bosco un palo ogni tanto
             const float FurnSpacing = 24f;
             const float FurnMinSq = 18f * 18f;
             const float TreeSpacing = 32f;
@@ -1787,6 +1848,7 @@ namespace Salento.World
 
                 var pts = ToPoints(way.points, center, shift);
                 if (pts.Count < 2) continue;
+                if (way.kind == "footway" && natura != null && natura.Attraversa(pts)) continue;   // sentiero nel bosco
 
                 float lampAcc = LampSpacing * 0.45f;
                 float furnAcc = FurnSpacing * 0.75f;
@@ -1821,7 +1883,7 @@ namespace Salento.World
                     {
                         Vector3 p = a + dir * pos + side * (sideSign * curbOffset);
                         var p2 = new Vector2(p.x, p.z);
-                        bool vicino = TooClose(lamps, p2, LampMinSq);
+                        bool vicino = TooClose(lamps, p2, NelVerde(p) ? LampVerdeSq : LampMinSq);
                         if (!vicino && aMuro && AddWallLamp(a + dir * pos, side * sideSign, way.width * 0.5f, wayYaw))
                         {
                             lamps.Add(p2);
@@ -1838,7 +1900,7 @@ namespace Salento.World
                             if (lampCounter % 3 == 0)
                             {
                                 Vector3 binP = p + dir * 0.85f;
-                                if (FreePoint(binP, 0.3f)) AddTrashBin(Su(binP, curbOffset, sSeg + pos + 0.85f));
+                                if (FreePoint(binP, 0.3f) && !NelVerde(p)) AddTrashBin(Su(binP, curbOffset, sSeg + pos + 0.85f));
                             }
                             sideSign = -sideSign;
                         }
@@ -1858,7 +1920,7 @@ namespace Salento.World
                         float fSide = -sideSign;
                         Vector3 p = a + dir * pos + side * (fSide * (curbOffset + 0.35f));
                         var p2 = new Vector2(p.x, p.z);
-                        if (FreePoint(p, 0.65f) && !TooClose(furniture, p2, FurnMinSq) && !TooClose(lamps, p2, 4f))
+                        if (FreePoint(p, 0.65f) && !NelVerde(p) && !TooClose(furniture, p2, FurnMinSq) && !TooClose(lamps, p2, 4f))
                         {
                             furniture.Add(p2);
                             float faceYaw = Mathf.Atan2(-fSide * side.x, -fSide * side.z) * Mathf.Rad2Deg;
@@ -1897,7 +1959,7 @@ namespace Salento.World
                         {
                             Vector3 tp = a + dir * pos + side * (sideSign * (way.width * 0.5f + 1.35f));
                             var tp2 = new Vector2(tp.x, tp.z);
-                            if (FreePoint(tp, 2.2f, 0.9f) && !TooClose(trees, tp2, TreeMinSq) && !TooClose(lamps, tp2, 9f))
+                            if (FreePoint(tp, 2.2f, 0.9f) && !NelVerde(tp) && !TooClose(trees, tp2, TreeMinSq) && !TooClose(lamps, tp2, 9f))
                             {
                                 trees.Add(tp2);
                                 AddStreetTree(Su(tp, way.width * 0.5f + 1.35f, sSeg + pos), 5.4f + (float)rng.NextDouble() * 1.4f);
@@ -2024,7 +2086,7 @@ namespace Salento.World
                             if (nx >= 0 && nx < n && nz >= 0 && nz < n && dist[nz * n + nx] == passo - 1) { dist[gz * n + gx] = (byte)passo; break; }
                         }
                     }
-            bool Libero(Vector3 p, float margine) => libero(p, margine, 1.5f) && !vie.Copre(p, -1);
+            bool Libero(Vector3 p, float margine) => libero(p, margine, 1.5f) && !vie.Copre(p, -1) && (suolo.natura == null || suolo.natura.Classe(p) == 0);
             for (int gz = 0; gz < n; gz++)
             {
                 if ((gz & 7) == 7) yield return null;
@@ -2047,7 +2109,7 @@ namespace Salento.World
                         continue;
                     }
                     byte d = dist[gz * n + gx];
-                    if (tipo != 0 || d < 1 || d > 3) continue;
+                    if (tipo != 0 || d < 1 || d > 3 || suolo.natura != null) continue;   // con Natura gli alberi attorno al paese sono quelli veri
                     Vector2 mid = new Vector2(x0 + cs * 0.5f, z0 + cs * 0.5f);
                     if (data.Fuori(mid - new Vector2(suolo.center.x, suolo.center.z)) > data.radius * 0.1f) continue;
                     if (!world.IsOnLand(new Vector3(mid.x, 0f, mid.y))) continue;
@@ -2140,7 +2202,7 @@ namespace Salento.World
                 if ((++no & 15) == 0) yield return null;   // NearestRoad scorre tutte le vie: a Lecce sono secondi
                 Vector3 p = center + new Vector3(o.x + shift.x, 0f, o.y + shift.y);
                 var p2 = new Vector2(p.x, p.z);
-                if (!free(p, 0.3f, 0f)) continue;
+                if (!free(p, 0.3f, 0f) || (o.kind != "monumento" && Natura.SuSentiero(data, o.x, o.y))) continue;
                 if (banchine.Exists(b => PolygonUtil.Contains(b, p2))) p += Vector3.up * Ferrovia.AltoMarciapiede;
                 switch (o.kind)
                 {
@@ -2158,6 +2220,12 @@ namespace Salento.World
                     }
                     case "fontana" when Lib(mats).Has("fontana_piazza"):
                         Lib(mats).AddInstanced("fontana_piazza", p + Vector3.up * ChiancheY, 0f, Vector3.one * 0.75f, 700f, true);
+                        furniture.Add(p2); break;
+                    case "monumento" when Natura.Monumento(o.forma, p, NearestRoad(p2, 60f, out _, out _, out var via) ? Mathf.Atan2(via.x - p2.x, via.y - p2.y) * Mathf.Rad2Deg : 0f, solid, mats):
+                        furniture.Add(p2); lamps.Add(p2); break;
+                    case "monumento" when o.forma == "obelisco" && Lib(mats).Has("colonna_votiva"):
+                        Lib(mats).AddInstanced("colonna_votiva", p + Vector3.up * ChiancheY, 0f, Vector3.one, 700f, true);
+                        solid.Get(mats.PietraLeccese).AddBox(p, new Vector3(1.8f, 3.3f, 1.8f), 0f);
                         furniture.Add(p2); break;
                     case "monumento" when Lib(mats).Has("monumento_caduti"):
                         Lib(mats).AddInstanced("monumento_caduti", p + Vector3.up * ChiancheY, 0f, Vector3.one * 0.8f, 700f, true);
@@ -2603,7 +2671,7 @@ namespace Salento.World
                 mb.triangles.Add(start + idx);
         }
 
-        static void PlantTrees(SalentoWorld world, List<Vector3> pts, MeshBatcher deco, MeshBatcher solid, SalentoMaterials mats, System.Random rng)
+        static void PlantTrees(SalentoWorld world, List<Vector3> pts, MeshBatcher deco, MeshBatcher solid, SalentoMaterials mats, System.Random rng, Natura natura)
         {
             var poly = new List<Vector2>(pts.Count);
             foreach (var p in pts) poly.Add(new Vector2(p.x, p.z));
@@ -2615,6 +2683,7 @@ namespace Salento.World
                 var q = new Vector2(Mathf.Lerp(min.x, max.x, (float)rng.NextDouble()), Mathf.Lerp(min.y, max.y, (float)rng.NextDouble()));
                 if (!PolygonUtil.Contains(poly, q)) continue;
                 if (world.DistanceToNearestRoad(q, out _) < 2f) continue;
+                if (natura != null && natura.Classe(q.x, q.y) != 0) continue;   // lì gli alberi veri li mette Natura
                 if (world.IsInsidePoiClearance(q, 1f)) continue;      // lì gli alberi li mette il modello del luogo (arredi)
                 CountrysideGenerator.Pine(deco, solid, mats, new Vector3(q.x, 0, q.y), 7f + (float)rng.NextDouble() * 4f);
                 count--;
@@ -2625,7 +2694,7 @@ namespace Salento.World
         /// da muro a muro, senza asfalto né marciapiede rialzato.</summary>
         static bool VicoloStorico(OsmWay way, List<Vector3> pts, Vector3 center, OsmTownData data)
         {
-            if (way.kind != "residential" && way.kind != "unclassified" && way.kind != "service") return false;
+            if (way.asfalto != 0 || (way.kind != "residential" && way.kind != "unclassified" && way.kind != "service")) return false;
             Vector3 mid = pts[pts.Count / 2];
             return data.Norma(new Vector2(mid.x - center.x, mid.z - center.z)) < 0.45f;
         }
