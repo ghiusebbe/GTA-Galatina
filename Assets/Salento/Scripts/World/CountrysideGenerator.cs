@@ -204,6 +204,7 @@ namespace Salento.World
                     }
                 }
             });
+            world.Campi = campi;
             s_mappaCampi = campi.Mappa();   // tenuta: Resources.UnloadUnusedAssets butta le texture che conosce solo lo shader
             Shader.SetGlobalTexture("_SalentoCampi", s_mappaCampi);
             Shader.SetGlobalVector("_SalentoCampiRect", campi.Rect);
