@@ -36,6 +36,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import terrapieni  # noqa: E402
+import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
@@ -187,7 +189,8 @@ def main():
         if os.path.exists(f):
             osm = json.load(open(f, encoding="utf-8"))
         r = (osm or {}).get("radius") or t["radius"]
-        paesi.append({"id": t["id"], "lat": t["lat"], "lon": t["lon"], "cx": cx, "cz": cz, "r": float(r), "osm": osm})
+        paesi.append({"id": t["id"], "lat": t["lat"], "lon": t["lon"], "cx": cx, "cz": cz, "r": float(r), "osm": osm,
+                      "radius": float(r), "lobi": (osm or t).get("lobi")})
     per_id = {p["id"]: p for p in paesi}
 
     # --- quote vere
@@ -206,15 +209,15 @@ def main():
     somma, pesi = np.zeros_like(h), np.zeros_like(h)
     resto = np.ones_like(h)
     for p in paesi:
-        d = np.hypot(X - p["cx"], Z - p["cz"])
+        d = zona.fuori(p, X - p["cx"], Z - p["cz"]) + p["r"]
         r_in, r_out = p["r"] * 1.15, p["r"] * 1.15 + max(250.0, p["r"] * 0.5)
-        zona = d < r_out
-        if not zona.any():
+        qui = d < r_out
+        if not qui.any():
             continue
         w = np.zeros_like(h)
-        w[zona] = 1.0 - smoothstep(r_in, r_out, d[zona])
-        hp = quota(dem_paese, p["lat"] + (Z[zona] - p["cz"]) / M_LAT, p["lon"] + (X[zona] - p["cx"]) / (M_LON * cos0))
-        somma[zona] += w[zona] * hp
+        w[qui] = 1.0 - smoothstep(r_in, r_out, d[qui])
+        hp = quota(dem_paese, p["lat"] + (Z[qui] - p["cz"]) / M_LAT, p["lon"] + (X[qui] - p["cx"]) / (M_LON * cos0))
+        somma[qui] += w[qui] * hp
         pesi += w
         resto *= 1.0 - w
     h = (somma + resto * h) / (pesi + resto)
@@ -242,12 +245,13 @@ def main():
                     break
                 m[riga, runs[i]:runs[i] + runs[i + 1]] = True
                 i += 2
-        c0 = max(0, int((p["cx"] - p["r"] - x0) / FINE)); c1 = min(fx, int((p["cx"] + p["r"] - x0) / FINE) + 2)
-        r0 = max(0, int((p["cz"] - p["r"] - z0) / FINE)); r1 = min(fz, int((p["cz"] + p["r"] - z0) / FINE) + 2)
+        meta = zona.mezzo(p)
+        c0 = max(0, int((p["cx"] - meta - x0) / FINE)); c1 = min(fx, int((p["cx"] + meta - x0) / FINE) + 2)
+        r0 = max(0, int((p["cz"] - meta - z0) / FINE)); r1 = min(fz, int((p["cz"] + meta - z0) / FINE) + 2)
         px, pz = np.meshgrid(x0 + np.arange(c0, c1) * FINE, z0 + np.arange(r0, r1) * FINE)
-        dentro = np.hypot(px - p["cx"], pz - p["cz"]) < p["r"]
-        col = np.floor((px - p["cx"] + p["r"]) / cella).astype(int)
-        rig = np.floor((pz - p["cz"] + p["r"]) / cella).astype(int)
+        dentro = zona.fuori(p, px - p["cx"], pz - p["cz"]) < 0
+        col = np.floor((px - p["cx"] + meta) / cella).astype(int)
+        rig = np.floor((pz - p["cz"] + meta) / cella).astype(int)
         ok = (col >= 0) & (rig >= 0) & (col < n) & (rig < n)
         val = np.zeros(px.shape, bool)
         val[ok] = m[rig[ok], col[ok]]
@@ -358,7 +362,7 @@ def main():
         forza = (1.0 - smoothstep(32.0, 110.0, d_min)) * (acc_w > 0)
         # dentro i paesi le strade fra i paesi non ci sono (ci sono le vie vere): niente spianata
         for p in paesi:
-            forza *= smoothstep(p["r"] * 0.6, p["r"] * 0.8, np.hypot(X - p["cx"], Z - p["cz"]))
+            forza *= smoothstep(p["r"] * 0.6, p["r"] * 0.8, zona.fuori(p, X - p["cx"], Z - p["cz"]) + p["r"])
         q_strada = acc_q / np.maximum(acc_w, 1e-300)
         h = h * (1 - forza) + q_strada * forza
     else:
@@ -372,14 +376,18 @@ def main():
     riva[:-1, :-1] |= bagnate; riva[1:, :-1] |= bagnate; riva[:-1, 1:] |= bagnate; riva[1:, 1:] |= bagnate
     h = np.where(riva | ~terra_n, forza * q_strada, np.maximum(h, 0.0))
 
+    # --- città su un pianoro chiuso da mura (Gallipoli vecchia): due quote, dentro e fuori dal giro
+    h = h.astype(np.float64)
+    pianori = [(s, per_id[k], terrapieni.strati(s, h, X, Z, per_id[k], cos0, riva, terra_n))
+               for k, s in terrapieni.sorgenti().items() if k in per_id]
+
     # --- controlli e scrittura
     gz, gx = np.gradient(np.maximum(h, 0), CELLA)
     pend = np.hypot(gx, gz)[terra_n]
     print(f"quota massima {h.max():.1f} m; pendenza: media {pend.mean() * 100:.1f}%, 99° percentile "
           f"{np.percentile(pend, 99) * 100:.1f}%, massima {pend.max() * 100:.1f}%")
     for p in paesi:
-        d = np.hypot(X - p["cx"], Z - p["cz"])
-        dentro = (d < p["r"]) & terra_n
+        dentro = (zona.fuori(p, X - p["cx"], Z - p["cz"]) < 0) & terra_n
         centro = h[int(round((p["cz"] - z0) / CELLA)), int(round((p["cx"] - x0) / CELLA))]
         print(f"  {p['id']:14s} centro {centro:6.1f} m   nel paese da {h[dentro].min():6.1f} a {h[dentro].max():6.1f} m"
               f"   pendenza media {np.hypot(gx, gz)[dentro].mean() * 100:4.1f}%, massima {np.hypot(gx, gz)[dentro].max() * 100:4.1f}%")
@@ -390,6 +398,7 @@ def main():
         f.write(b"RLV1")
         f.write(struct.pack("<iifff", nx, nz, x0, z0, CELLA))
         f.write(cm.tobytes())    # righe da sud a nord, colonne da ovest a est, centimetri
+        terrapieni.scrivi(f, pianori)
     print("scritto", os.path.relpath(out), f"({os.path.getsize(out) / 1e6:.1f} MB)")
 
     # anteprima: tinte altimetriche + ombreggiatura

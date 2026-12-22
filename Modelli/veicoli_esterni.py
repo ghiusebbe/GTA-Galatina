@@ -253,6 +253,24 @@ def unisci(objs, nome):
     return o
 
 
+def normali_salve(o, m=None):
+    """Le normali del modello, girate con la matrice `m`, da rimettere con `rimetti_normali` dopo averlo spostato.
+    Blender le tiene scritte rispetto alle facce vicine: basta una faccia larga un capello perché, dopo una rotazione
+    o una scala, tornino storte anche di 50 gradi (macchie scure sulla lamiera)."""
+    me = o.data
+    m = (o.matrix_world if m is None else m).to_3x3()
+    if not me.has_custom_normals or m.determinant() <= 0:
+        return None
+    m = m.inverted().transposed()
+    nn = me.corner_normals
+    return [(m @ sportelli.normale_buona(nn[i].vector, p.normal)).normalized() for p in me.polygons for i in p.loop_indices]
+
+
+def rimetti_normali(o, nn):
+    if nn and len(nn) == len(o.data.loops):
+        o.data.normals_split_custom_set(nn)
+
+
 def applica_trasformazioni():
     """Toglie gerarchie e vuoti del glTF: restano mesh con le coordinate già applicate."""
     for o in list(bpy.context.scene.objects):
@@ -263,9 +281,14 @@ def applica_trasformazioni():
     for o in list(bpy.context.scene.objects):
         if o.type != "MESH":
             bpy.data.objects.remove(o, do_unlink=True)
+    bpy.context.view_layer.update()
     bpy.ops.object.select_all(action="SELECT")
     bpy.context.view_layer.objects.active = bpy.context.scene.objects[0]
+    salve = {} if any(o.data.users > 1 for o in bpy.context.scene.objects) else \
+        {o.name: normali_salve(o) for o in bpy.context.scene.objects}
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for nome, nn in salve.items():
+        rimetti_normali(bpy.context.scene.objects[nome], nn)
 
 
 def semplifica(o, budget):
@@ -941,14 +964,19 @@ def costruisci(voce):
             objs.append(o)
     rot = {"+X": -math.pi / 2, "-X": math.pi / 2, "+Y": math.pi, "-Y": 0.0}[voce.get("muso") or muso_dai_nomi(objs)]
     for o in objs:
-        o.data.transform(Matrix.Rotation(rot, 4, "Z"))
+        if rot:
+            nn = normali_salve(o, Matrix.Rotation(rot, 4, "Z"))
+            o.data.transform(Matrix.Rotation(rot, 4, "Z"))
+            rimetti_normali(o, nn)
     pts = np.array([v.co[:] for o in objs for v in o.data.vertices])
     lo, hi = pts.min(axis=0), pts.max(axis=0)
     k = voce["lunghezza"] / (hi[1] - lo[1])
     centro = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]))
     for o in objs:
+        nn = normali_salve(o, Matrix())
         o.data.transform(Matrix.Scale(k, 4) @ Matrix.Translation(-centro))
         o.data.update()
+        rimetti_normali(o, nn)
 
     # materiali del gioco al posto di quelli del modello
     cache = {}

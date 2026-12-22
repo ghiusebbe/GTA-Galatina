@@ -91,3 +91,19 @@ Cosa ha insegnato (tutto in `attrezzi.md`):
 - muso che pende e coda che rientra con `inclina_faccia`; fanale che gira l'angolo con `luce_avvolta`;
 - tratti sottili del disegno chiusi con `chiudi` nella tavola (parabrezza, fondo delle gomme);
 - stimati, perché il disegno non li dà: interni, sotto, spessore dello specchietto, forma del cerchio.
+
+## 5. Fiet Duo: la prima con muso e coda curvi (dicembre 2026)
+
+Modello `436`, dal disegno getoutlines 8121 (128 px/m, ingrandito quattro volte) e dalla scheda. Sul disegno: 97,6 / 95,5 /
+98,7 / 95,3. Misure: 3,69 x 1,56 m, passo 2,362. Triangoli: 19.600 nella zip, 25.000 nell'FBX.
+
+Cosa ha insegnato (il come è in `attrezzi.md` e in `salento-modelli-3d/sportelli.md`):
+- **il disegno più grande era di un'altra auto**: i due da 250 px/m sono la versione sudamericana, col muso diverso. Ha
+  vinto quello piccolo ma giusto;
+- **la vernice si macchia per i tagli**, non per la forma: vetri con `convesso`, cuciture sul bordo alto senza tagli
+  (`riga_nera`), `liscia(..., pesata=True)`;
+- **i difetti veri si vedono solo nell'FBX col retro delle facce nascosto** (`linea_sportelli.py prova`): guarnizioni a tratti,
+  ruote bucate, fili di luce, normali storte. Nel `.blend` era tutto a posto;
+- le auto d'officina fatte prima (402, 541) hanno ancora guarnizioni a tratti e piccole macchie: il kit ora è corretto,
+  ma vanno rigenerate;
+- lo stemma si controlla dopo ogni carrozzeria nuova: `Tools/posa_stemmi.py`, poi si guarda dove cade.

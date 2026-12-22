@@ -142,7 +142,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro
 - [ ] **Isolati grandi**: il centro resta un tetto unico (le terrazze coprono solo la fascia dietro le facciate)
 - [ ] **Rilievo vero**: gobbe e solchi sono solo colore, le facce del terreno restano piane da 25 m
-- [ ] **Riva**: niente schiuma dove il mare tocca la terra
+- [ ] **Riva e porti**: la terra dei paesi di mare finiva di netto nell'acqua, i porti erano un molo finto con quattro scatole
+  - Scritti il 22/12/2026 in una sessione cloud, **non provati in gioco** (il C# compila e la geometria è stata costruita e guardata fuori da Unity). `Riva.cs`: scogli, spiagge, banchine e massi che scendono in acqua, con la schiuma. `Porti.cs`: 14 modelli di barca, pontili, bitte, fanali, scogliere, nei posti letti da OpenStreetMap e dalla foto aerea 2023. A nuoto si risale a riva, dalla barca si sbarca (`Core/Ped.cs`, `Core/Boat.cs`).
+  - Da guardare: Porto di Gallipoli, Otranto, Leuca, Castro: fotogrammi al secondo con tutte le barche in vista; errori dello shader `Salento/Schiuma` in Console; si risale dall'acqua su spiaggia, scogli e banchina; la barca con cui si parte galleggia libera ed esce dal porto; ci si siede al posto giusto; il molo di Castro ora è intero.
+  - Da guardare: Approdo della Zinzulusa a Castro (moletto di pietra con tre gozzi), l'unico pezzo mai visto nemmeno in immagine.
+- [ ] **Gallipoli vecchia**: il cerchio del paese tagliava l'isola a metà
+  - Scritta il 22/12/2026 in una sessione cloud, **non provata in gioco**. L'isola c'è tutta (`lobi` in `world.json`: un secondo cerchio), con gli isolati veri del DBT, su un pianoro a 7-14 m chiuso dalle mura (`Mura.cs`, `Tools/terrapieni.py`): porto, castello e spiaggia della Purità stanno in basso.
+  - Da guardare: salire in auto dal castello alla città; la rampa a piedi dalla Purità; che non si cada attraverso il suolo o le mura lungo il bordo; che i passanti camminino sul pianoro e non dentro il muro; che le auto del traffico non finiscano giù; il tempo di caricamento arrivando a Gallipoli.
+  - Manca: modelli veri di cattedrale di Sant'Agata, ponte del Seicento e mercato del pesce (oggi edifici generici).
 - [ ] **Nardò**: innestare la Guglia dell'Immacolata dettagliata (`nardo_guglia_immacolata` nello script) nella piazza
 - [ ] **Castello di Gallipoli**: scegliere la versione
 - [ ] **Paesi non ricontrollati** dopo le ultime modifiche: Copertino e Corigliano (fossati), Torre San Giovanni e Porto Cesareo (scoglio a quota bassa)

@@ -112,6 +112,12 @@ def _ritaglia_segmento(a, b, tri):
 
 # ---------------------------------------------------------------- pelle: lettura, taglio, scrittura
 
+def normale_buona(n, faccia):
+    """La normale di un angolo, o quella della faccia se è rotta: sulle facce larghe un capello Blender ogni tanto
+    ne restituisce una a caso (numeri enormi, NaN), e la fodera che ci si appoggia finirebbe a chilometri."""
+    return n.copy() if 0.5 < n.length < 1.5 else faccia.copy()
+
+
 class Pezzo:
     """Le facce di un oggetto come liste: punti, uv, normali, materiale. Il taglio aggiunge e toglie facce."""
 
@@ -129,7 +135,7 @@ class Pezzo:
             li = list(p.loop_indices)
             self.facce.append(([co[i] for i in p.vertices],
                                [uvl.data[i].uv.copy() for i in li] if uvl else [Vector((0, 0))] * len(li),
-                               [nor[i].vector.copy() for i in li], p.material_index, p.normal.copy(), p.use_smooth))
+                               [normale_buona(nor[i].vector, p.normal) for i in li], p.material_index, p.normal.copy(), p.use_smooth))
         self._isole()
 
     def _isole(self):

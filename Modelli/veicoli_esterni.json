@@ -153,6 +153,7 @@
     {"id": "413", "nome": "Cheetah '84", "zip": "cheetah_84.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/cheetah-84-low-poly-model-c967ab4abbc54ae4b7933fd81a86c99c", "lunghezza": 4.49, "budget": {"DettagliScocca": 3400}, "pezzi": {"headlights_secondary_glass": ["FariAnt", "fanale"], "headlights_panels": ["Faro", null]}, "fari_scomparsa": {"luci": 2, "ritaglio": [1240, 1500, 1440, 1590], "alto": 0.17}},
     {"id": "451", "nome": "Saba V12 '95", "zip": "saba_v12_95.zip", "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/saba-v12-95-low-poly-model-3ab977050c334c13b6abb5de078b4957", "lunghezza": 4.46, "budget": {"DettagliScocca": 3400}, "togli": "headlight_glass", "pezzi": {"taillights": ["FariPost", "fanale"]}},
     {"id": "541", "nome": "Lancetta Stratosfera (officina)", "zip": "lancetta_stratosfera_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/lancetta_stratosfera.py", "muso": "-Y", "lunghezza": 3.809, "budget": {"Ruota": 1200, "Interni": 1500, "DettagliScocca": 1800}},
-    {"id": "402", "nome": "Fiet 128 (officina)", "zip": "fiet_128_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_128.py", "muso": "-Y", "lunghezza": 3.63}
+    {"id": "402", "nome": "Fiet 128 (officina)", "zip": "fiet_128_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_128.py", "muso": "-Y", "lunghezza": 3.63},
+    {"id": "436", "nome": "Fiet Duo (officina)", "zip": "fiet_duo_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_duo.py", "muso": "-Y", "lunghezza": 3.69, "budget": {"Ruota": 1300}}
   ]
 }

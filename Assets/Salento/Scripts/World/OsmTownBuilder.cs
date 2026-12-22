@@ -39,6 +39,14 @@ namespace Salento.World
         public List<float> bracci = new List<float>();
     }
 
+    /// <summary>Rampa a piedi con i parapetti: x, y e quota di ogni punto.</summary>
+    [Serializable]
+    public class OsmRampa
+    {
+        public float largo = 4f;
+        public List<float> punti = new List<float>();
+    }
+
     /// <summary>Muro, siepe o recinzione (OSM barrier, muri di sostegno DBT).</summary>
     [Serializable]
     public class OsmMuro
@@ -76,11 +84,16 @@ namespace Salento.World
         public double centerLat;
         public double centerLon;
         public float radius;
+        public List<float> lobi = new List<float>();   // vedi Zona
+        public float Fuori(Vector2 dalCentro) => Zona.Fuori(radius, lobi, dalCentro);
+        public float Norma(Vector2 dalCentro) => Zona.Norma(radius, lobi, dalCentro);
         public List<OsmWay> ways = new List<OsmWay>();
         public List<OsmBuilding> buildings = new List<OsmBuilding>();
         public List<OsmArea> areas = new List<OsmArea>();
         public List<OsmOggetto> oggetti = new List<OsmOggetto>();
         public List<OsmMuro> muri = new List<OsmMuro>();
+        /// <summary>Rampe che scendono da un pianoro chiuso da mura (Tools/terrapieni.py).</summary>
+        public List<OsmRampa> rampe = new List<OsmRampa>();
         public List<OsmSemaforo> semafori = new List<OsmSemaforo>();
         public List<OsmSegnale> segnali = new List<OsmSegnale>();
         /// <summary>Svolte vietate: x, y di dove si arriva, dell'incrocio e di dove non si può andare.</summary>
@@ -88,8 +101,26 @@ namespace Salento.World
         /// <summary>Maschera terra/mare (solo paesi di mare): lato cella in metri, celle per lato, tratti di terra per riga.</summary>
         public float maskCell;
         public int maskSize;
+        public float maskHalf;   // mezzo lato della maschera (0 = il raggio)
         public List<int> maskRuns = new List<int>();
+        // riva e porti (Tools/porti.py): vedi Riva.cs, TownLandMask.cs e Porti.cs
+        public List<OsmCosta> costa = new List<OsmCosta>();
+        public List<int> cemento = new List<int>();
+        public List<int> sabbia = new List<int>();
+        public List<OsmCosta> scogliere = new List<OsmCosta>();
+        public List<OsmPontile> pontili = new List<OsmPontile>();
+        public List<string> barcheModelli = new List<string>();
+        /// <summary>Barche ormeggiate, cinque numeri l'una: modello, x, y, verso della prua (gradi da nord), scala.</summary>
+        public List<float> barche = new List<float>();
+        public List<OsmBarca> guidabili = new List<OsmBarca>();
+        /// <summary>Fanali del porto: x, y, colore (0 rosso, 1 verde).</summary>
+        public List<float> fanali = new List<float>();
     }
+
+    /// <summary>Un tratto di costa di un solo tipo (scoglio, spiaggia, banchina, massi), con la terra a sinistra.</summary>
+    [Serializable] public class OsmCosta { public string kind; public List<float> points = new List<float>(); }
+    [Serializable] public class OsmPontile { public float width; public List<float> points = new List<float>(); }
+    [Serializable] public class OsmBarca { public string kind; public float x, y, heading; }
 
     /// <summary>
     /// Costruisce un paese a partire dai dati reali di OpenStreetMap: pavimentazione urbana continua
@@ -208,12 +239,12 @@ namespace Salento.World
                 }
                 bool isPedestrian = way.kind == "pedestrian" || way.kind == "footway" || way.kind == "living_street";
                 bool isTrack = way.kind == "track";
-                bool vicolo = VicoloStorico(way, pts, center, radius);
+                bool vicolo = VicoloStorico(way, pts, center, data);
                 if (!isPedestrian && !isTrack)
                 {
                     // marciapiedi in pietra / lastrico sotto l'asfalto (+1.8 m per lato)
                     Vector3 mid = pts[pts.Count / 2];
-                    bool historic = (new Vector2(mid.x, mid.z) - center2).magnitude < radius * 0.52f;
+                    bool historic = data.Norma(new Vector2(mid.x, mid.z) - center2) < 0.52f;
                     float marc = way.marciapiede >= 0f ? way.marciapiede : 1.8f;
                     if (vicolo)
                     {
@@ -247,7 +278,7 @@ namespace Salento.World
                 if (!isTrack && way.width >= 6.5f)
                 {
                     Vector3 midW = pts[pts.Count / 2];
-                    if ((new Vector2(midW.x, midW.z) - center2).magnitude >= radius * 0.52f)
+                    if (data.Norma(new Vector2(midW.x, midW.z) - center2) >= 0.52f)
                     {
                         var vernice = props.Get(mats.Faro);
                         int self = w;
@@ -309,7 +340,7 @@ namespace Salento.World
 
                 bool isChurch = b.kind == "church" || b.kind == "basilica" || b.kind == "cathedral" || b.kind == "chapel";
                 bool isIndustrial = b.kind == "industrial" || b.kind == "warehouse";
-                float distNorm = (c2 - center2).magnitude / radius;
+                float distNorm = data.Norma(c2 - center2);
                 float h;
                 if (isChurch) h = AltezzaChiesa(poly2, b.height);
                 else if (b.height > 0) h = b.height;
@@ -436,7 +467,7 @@ namespace Salento.World
             OsmTownData data, MeshBatcher props, SalentoMaterials mats)
         {
             const float Cell = 14f;
-            float maxExtent = Mathf.Max(radius + 60f, 180f);
+            float maxExtent = Mathf.Max(Zona.Massimo(radius, data.lobi) + 60f, 180f);
             int halfCells = Mathf.Min(90, Mathf.CeilToInt(maxExtent / Cell));
             int size = halfCells * 2 + 1;
             var raw = new bool[size * size];
@@ -502,7 +533,6 @@ namespace Salento.World
             // dilatazione di 1 cella (copre slarghi, marciapiedi, cortili e piazze non poligonate come Piazza Alighieri)
             // usando un byte: 0 = vuoto, 1 = lastrico (esterno), 2 = basolato (centro storico)
             var cells = new byte[size * size];
-            float histRadSq = (radius * 0.52f) * (radius * 0.52f);
             for (int gz = 0; gz < size; gz++)
             for (int gx = 0; gx < size; gx++)
             {
@@ -533,8 +563,7 @@ namespace Salento.World
                     || !world.IsOnLand(new Vector3(x0, 0, z1)))
                     continue;
 
-                float dSq = (mx - center.x) * (mx - center.x) + (mz - center.z) * (mz - center.z);
-                cells[gz * size + gx] = dSq < histRadSq ? (byte)2 : (byte)1;
+                cells[gz * size + gx] = data.Norma(new Vector2(mx - center.x, mz - center.z)) < 0.52f ? (byte)2 : (byte)1;
                 // fuori dal centro storico, a più di una cella da vie e piazze: è l'interno dell'isolato, un cortile di terra
                 if (cells[gz * size + gx] == 1)
                 {
@@ -1590,7 +1619,7 @@ namespace Salento.World
                 int sideSign = 1;
                 bool aMuro = false;   // si alternano palo e lanterna a muro (se una delle due non ci sta, si mette l'altra)
                 // sul marciapiede rialzato gli oggetti stanno a quota AltMarc, tranne nei buchi degli incroci
-                float marcW = VicoloStorico(way, pts, center, radius) ? 0f : way.marciapiede >= 0f ? way.marciapiede : 1.8f;
+                float marcW = VicoloStorico(way, pts, center, data) ? 0f : way.marciapiede >= 0f ? way.marciapiede : 1.8f;
                 var gapsW = isPed || marcW <= 0f ? null : SidewalkGaps(pts, wi, nodi, data.ways, marcW, carreggiate);
                 float sSeg = 0f;
                 Vector3 Su(Vector3 p, float off, float s)
@@ -1787,7 +1816,7 @@ namespace Salento.World
                 }
             }
 
-            yield return CortiliECampagna(paese, world, suolo, radius, FreePoint, carreggiate, solid, mats, lib);
+            yield return CortiliECampagna(paese, world, suolo, data, FreePoint, carreggiate, solid, mats, lib);
         }
 
         /// <summary>
@@ -1795,7 +1824,7 @@ namespace Salento.World
         /// uliveti a file regolari, fino a tre celle (~40 m) attorno all'abitato dentro il cerchio del paese, così il paese
         /// sfuma nei campi; muretti a secco sul lato verso la campagna aperta. Alberi istanziati, disegnati solo da vicino.
         /// </summary>
-        static System.Collections.IEnumerator CortiliECampagna(string paese, SalentoWorld world, Suolo suolo, float radius,
+        static System.Collections.IEnumerator CortiliECampagna(string paese, SalentoWorld world, Suolo suolo, OsmTownData data,
             Func<Vector3, float, float, bool> libero, Carreggiate vie, MeshBatcher solid, SalentoMaterials mats, PropLibrary lib)
         {
             var rng = new System.Random(SalentoWorld.Hash(paese) ^ 0x0717);
@@ -1844,7 +1873,7 @@ namespace Salento.World
                     byte d = dist[gz * n + gx];
                     if (tipo != 0 || d < 1 || d > 3) continue;
                     Vector2 mid = new Vector2(x0 + cs * 0.5f, z0 + cs * 0.5f);
-                    if ((mid - new Vector2(suolo.center.x, suolo.center.z)).magnitude > radius * 1.1f) continue;
+                    if (data.Fuori(mid - new Vector2(suolo.center.x, suolo.center.z)) > data.radius * 0.1f) continue;
                     if (!world.IsOnLand(new Vector3(mid.x, 0f, mid.y))) continue;
                     // uliveto a file: punti di una maglia di 8 m fissa nel mondo (le file continuano da una cella all'altra)
                     bool malato = Mathf.PerlinNoise(mid.x * 0.004f + 13f, mid.y * 0.004f + 7f) < 0.35f;
@@ -2186,7 +2215,7 @@ namespace Salento.World
                 {
                     Vector2 a = new Vector2(pts[i].x, pts[i].z), b = new Vector2(pts[i + 1].x, pts[i + 1].z);
                     if ((b - a).magnitude < 9f) continue;
-                    float dn = ((a + b) * 0.5f - c2).magnitude / radius;
+                    float dn = data.Norma((a + b) * 0.5f - c2);
                     if (dn < 0.45f || dn > 0.95f) continue;
                     Vector2 d = (b - a).normalized, o = new Vector2(d.y, -d.x);
                     Fila(a, b, o, arretra, 0.5f);
@@ -2412,11 +2441,11 @@ namespace Salento.World
 
         /// <summary>Via del centro storico (non le strade di scorrimento): come a Galatina vera è lastricata a chianche
         /// da muro a muro, senza asfalto né marciapiede rialzato.</summary>
-        static bool VicoloStorico(OsmWay way, List<Vector3> pts, Vector3 center, float radius)
+        static bool VicoloStorico(OsmWay way, List<Vector3> pts, Vector3 center, OsmTownData data)
         {
             if (way.kind != "residential" && way.kind != "unclassified" && way.kind != "service") return false;
             Vector3 mid = pts[pts.Count / 2];
-            return new Vector2(mid.x - center.x, mid.z - center.z).magnitude < radius * 0.45f;
+            return data.Norma(new Vector2(mid.x - center.x, mid.z - center.z)) < 0.45f;
         }
 
         /// <summary>I tratti della linea ferroviaria di corsa dentro un paese.</summary>

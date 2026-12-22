@@ -210,7 +210,7 @@ namespace Salento.World
             {
                 var c = new Vector2((cx + 0.5f) * LandCell, (cz + 0.5f) * LandCell);
                 foreach (var mask in m_masks)
-                    if ((c - new Vector2(mask.Center.x, mask.Center.z)).magnitude < mask.Radius + MaskOverlap + LandCell * 0.75f) { full = false; break; }
+                    if (mask.Fuori(new Vector3(c.x, 0f, c.y)) < MaskOverlap + LandCell * 0.75f) { full = false; break; }
                 // attorno a uno scavo (fossato) la griglia del rilievo lo coprirebbe: lì la terra si stende a pezzi piccoli (AddSplit), col buco
                 if (full && ScavoVicino(new Vector2(cx * LandCell, cz * LandCell), new Vector2((cx + 1) * LandCell, (cz + 1) * LandCell), 4f)) full = false;
             }
@@ -305,6 +305,7 @@ namespace Salento.World
             SpianaMonumenti();
             BuildLandAndSea();
             BuildTownLandPatches();
+            BuildShore();
             BuildRoads();
             Lap("terra+strade");
 
@@ -312,7 +313,7 @@ namespace Salento.World
             var props = new MeshBatcher(m_root, "Dettagli", false);
 
             // i paesi (con i loro monumenti) sono pezzi a sé: in gioco si caricano solo quelli vicini (vedi Update)
-            foreach (var t in Data.towns) m_townExtent[t.id] = t.radius;
+            foreach (var t in Data.towns) m_townExtent[t.id] = Zona.Massimo(t.radius, t.lobi);
             foreach (var poi in Data.pois)
                 if (!string.IsNullOrEmpty(poi.town) && m_townExtent.ContainsKey(poi.town) && IsLandmark(poi))
                 {
@@ -426,6 +427,15 @@ namespace Salento.World
                     }
                     yield return null;
                 }
+            if (m_osmTowns.TryGetValue(t.id, out var osm))
+                foreach (var mask in m_masks)
+                    if (mask.Di(osm) && mask.ConCosta)
+                        yield return Porti.Costruisci(t.id, chunk.root, osm, mask, m_townCenters[t.id], chunk.solid, Materials, OsmTownBuilder.Lib(Materials));
+            if (osm != null)
+            {
+                var pianoro = Mura.Di(m_townCenters[t.id]);
+                if (pianoro != null) yield return Mura.Costruisci(pianoro, osm, m_townCenters[t.id], chunk.solid, Materials, chunk.nav);
+            }
             yield return chunk.solid.FlushSteps();
             yield return chunk.deco.FlushSteps();
             yield return MeshBatcher.BakePendingCollidersSteps();
@@ -500,6 +510,23 @@ namespace Salento.World
         }
 
         Mesh m_navSuolo;
+        readonly Dictionary<Rilievo.Terrapieno, Mesh> m_navPianori = new Dictionary<Rilievo.Terrapieno, Mesh>();
+
+        /// <summary>La cella (colonna, riga) del rilievo tocca questo pianoro chiuso da mura?</summary>
+        static bool ToccaPianoro(Rilievo.Terrapieno t, int ix, int iz)
+        {
+            float c = Rilievo.Cella, x = Rilievo.X0 + ix * c, z = Rilievo.Z0 + iz * c;
+            return x < t.riquadro.xMax && x + c > t.riquadro.xMin && z < t.riquadro.yMax && z + c > t.riquadro.yMin;
+        }
+
+        /// <summary>Suolo per la NavMesh attorno a un pianoro: le celle tagliate lungo il giro, col dislivello delle mura.</summary>
+        Mesh NavPianoro(Rilievo.Terrapieno t)
+        {
+            if (m_navPianori.TryGetValue(t, out var m) && m != null) return m;
+            var mb = Mura.Celle(t);
+            Rilievo.Posa(mb);
+            return m_navPianori[t] = mb.ToMesh("NavMesh pianoro");
+        }
 
         /// <summary>Geometria semplice per la NavMesh: suolo (le facce del rilievo) + piante delle case + ingombri dei monumenti
         /// dei paesi caricati.</summary>
@@ -517,6 +544,7 @@ namespace Salento.World
                 int w = ix1 - ix0 + 1, h = iz1 - iz0 + 1;
                 var verts = new Vector3[w * h];
                 var tris = new int[(w - 1) * (h - 1) * 6];
+                int t = 0;
                 float lo = float.MaxValue, hi = float.MinValue;
                 for (int z = 0; z < h; z++)
                     for (int x = 0; x < w; x++)
@@ -526,9 +554,15 @@ namespace Salento.World
                         if (q > hi) hi = q;
                         verts[z * w + x] = new Vector3(Rilievo.X0 + (ix0 + x) * c, q, Rilievo.Z0 + (iz0 + z) * c);
                     }
-                for (int z = 0, t = 0; z < h - 1; z++)
+                var area = Rect.MinMaxRect(center.x - half, center.z - half, center.x + half, center.z + half);
+                var pianori = new List<Rilievo.Terrapieno>();
+                foreach (var p in Rilievo.Terrapieni) if (p.riquadro.Overlaps(area)) pianori.Add(p);
+                for (int z = 0; z < h - 1; z++)
                     for (int x = 0; x < w - 1; x++)
                     {
+                        bool altrove = false;
+                        foreach (var p in pianori) altrove |= ToccaPianoro(p, ix0 + x, iz0 + z);
+                        if (altrove) continue;
                         int a = z * w + x, b = a + 1, d = a + w, e = d + 1;   // a = sud-ovest, e = nord-est
                         tris[t++] = a; tris[t++] = d; tris[t++] = e;
                         tris[t++] = a; tris[t++] = e; tris[t++] = b;
@@ -536,7 +570,18 @@ namespace Salento.World
                 if (m_navSuolo == null) m_navSuolo = new Mesh { name = "NavMesh suolo" };
                 m_navSuolo.Clear();
                 m_navSuolo.vertices = verts;
+                if (t < tris.Length) System.Array.Resize(ref tris, t);
                 m_navSuolo.triangles = tris;
+                foreach (var p in pianori)
+                {
+                    var m = NavPianoro(p);
+                    lo = Mathf.Min(lo, m.bounds.min.y); hi = Mathf.Max(hi, m.bounds.max.y);
+                    list.Add(new UnityEngine.AI.NavMeshBuildSource
+                    {
+                        shape = UnityEngine.AI.NavMeshBuildSourceShape.Mesh, sourceObject = m,
+                        transform = Matrix4x4.identity, area = 0,
+                    });
+                }
                 quote = new Vector2(lo, hi);
                 list.Add(new UnityEngine.AI.NavMeshBuildSource
                 {
@@ -757,70 +802,91 @@ namespace Salento.World
         }
 
         /// <summary>
-        /// Terreno vero dei paesi di mare dove la costa in scala metterebbe il mare
-        /// (es. l'isola del centro storico di Gallipoli): quadrati per tratti di riga, con collider.
+        /// Terra e riva vere dei paesi di mare (dalla loro maschera e dalla linea di costa di OpenStreetMap): il suolo a
+        /// pezzi di terra, cemento e sabbia, e tutt'attorno banchine, scogli e spiagge che scendono in acqua.
         /// </summary>
         void BuildTownLandPatches()
         {
+            var materiali = new[] { Materials.TerraRossa, Materials.Piazzale, Materials.Sabbia };
+            var scale = new[] { 0.05f, 0.1f, 0.16f };
             foreach (var mask in m_masks)
             {
-                var mb = new MeshBuilder();
-                // La maschera è a quadretti da 4 m: stesa così la riva veniva a scalini. Si ammorbidisce (metà cella,
-                // metà media delle 9 attorno: i moli larghi una cella restano) e il bordo si taglia dove vale 0,5.
-                int n = mask.Size;
-                var f = new float[n, n];
-                for (int r = 0; r < n; r++)
-                    for (int c = 0; c < n; c++)
-                    {
-                        int attorno = 0;
-                        for (int dr = -1; dr <= 1; dr++)
-                            for (int dc = -1; dc <= 1; dc++)
-                                if (r + dr >= 0 && c + dc >= 0 && r + dr < n && c + dc < n && NeedsPatch(mask, r + dr, c + dc)) attorno++;
-                        f[r, c] = (NeedsPatch(mask, r, c) ? 0.5f : 0f) + attorno / 18f;
-                    }
-                Vector3 su = Vector3.up * 0.004f;
-                var giro = new List<Vector3>(8);
-                for (int r = 0; r < n - 1; r++)
+                var suoli = new[] { new MeshBuilder(), new MeshBuilder(), new MeshBuilder() };
+                TerraPaese.Stendi(mask, (r, c) => NeedsPatch(mask, r, c), suoli);
+                // città chiusa da mura: il suolo del pianoro è un pezzo a parte, che finisce giusto al parapetto
+                var pianoro = Mura.Di(mask.Center);
+                var suoloPianoro = pianoro != null ? Mura.Suolo(pianoro) : null;
+                for (int k = 0; k < suoli.Length; k++)
                 {
-                    int c = 0;
-                    while (c < n - 1)
+                    var mb = suoli[k];
+                    if (mb.VertexCount == 0) continue;
+                    for (int i = 0; i < mb.uvs.Count; i++) mb.uvs[i] = new Vector2(mb.vertices[i].x, mb.vertices[i].z) * scale[k];
+                    Rilievo.Posa(mb, true);
+                    if (pianoro != null)
                     {
-                        float so = f[r, c], no = f[r + 1, c], ne = f[r + 1, c + 1], se = f[r, c + 1];
-                        if (so < 0.5f && no < 0.5f && ne < 0.5f && se < 0.5f) { c++; continue; }
-                        if (so >= 0.5f && no >= 0.5f && ne >= 0.5f && se >= 0.5f)
-                        {
-                            // tutta terra: un quadrato solo per tutto il tratto di riga
-                            int start = c;
-                            while (c < n - 1 && f[r, c] >= 0.5f && f[r + 1, c] >= 0.5f && f[r + 1, c + 1] >= 0.5f && f[r, c + 1] >= 0.5f) c++;
-                            mb.AddQuad(mask.CellCenter(r, start) + su, mask.CellCenter(r + 1, start) + su,
-                                mask.CellCenter(r + 1, c) + su, mask.CellCenter(r, c) + su, 0.05f);
-                            continue;
-                        }
-                        // a cavallo della riva: il pezzo di quadrato dalla parte della terra
-                        var p = new[] { mask.CellCenter(r, c), mask.CellCenter(r + 1, c), mask.CellCenter(r + 1, c + 1), mask.CellCenter(r, c + 1) };
-                        var v = new[] { so, no, ne, se };
-                        giro.Clear();
-                        for (int k = 0; k < 4; k++)
-                        {
-                            int k2 = (k + 1) % 4;
-                            if (v[k] >= 0.5f) giro.Add(p[k] + su);
-                            if ((v[k] >= 0.5f) != (v[k2] >= 0.5f)) giro.Add(Vector3.Lerp(p[k], p[k2], (0.5f - v[k]) / (v[k2] - v[k])) + su);
-                        }
-                        for (int k = 1; k + 1 < giro.Count; k++) mb.AddTriangle(giro[0], giro[k], giro[k + 1]);
-                        c++;
+                        Mura.Tieni(mb, pianoro, false);
+                        if (k == 1) mb.Unisci(suoloPianoro, scale[k]);
                     }
+                    var go = new GameObject("Terra vera (costa)");
+                    go.transform.SetParent(m_root, false);
+                    go.isStatic = true;
+                    var mesh = mb.ToMesh(go.name);
+                    go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    go.AddComponent<MeshRenderer>().sharedMaterial = materiali[k];
+                    go.AddComponent<MeshCollider>().sharedMesh = mesh;
                 }
-                if (mb.VertexCount == 0) continue;
-                for (int i = 0; i < mb.uvs.Count; i++) mb.uvs[i] = new Vector2(mb.vertices[i].x, mb.vertices[i].z) * 0.05f;   // come il resto della terra
-                Rilievo.Posa(mb, true);
-                var go = new GameObject("Terra vera (costa)");
-                go.transform.SetParent(m_root, false);
-                go.isStatic = true;
-                var mesh = mb.ToMesh(go.name);
-                go.AddComponent<MeshFilter>().sharedMesh = mesh;
-                go.AddComponent<MeshRenderer>().sharedMaterial = Materials.TerraRossa;
-                go.AddComponent<MeshCollider>().sharedMesh = mesh;
             }
+        }
+
+        /// <summary>La riva di tutta la mappa: nei paesi di mare lungo la costa vera, altrove lungo quella in scala.</summary>
+        void BuildShore()
+        {
+            var terra = new MeshBatcher(m_root, "Terra riva", true);
+            var acqua = new MeshBatcher(m_root, "Schiuma", false);
+            MeshBuilder Terra(string tipo, Vector2 p) { var mb = terra.Get(Materials.RivaDi(tipo)); mb.posata = true; return mb; }
+            MeshBuilder Acqua(Vector2 p) { var mb = acqua.Get(Materials.Schiuma); mb.posata = true; return mb; }
+            System.Func<Vector2, MeshBuilder> schiuma = Materials.Schiuma != null ? Acqua : (System.Func<Vector2, MeshBuilder>)null;
+
+            foreach (var mask in m_masks)
+            {
+                Riva.Costruisci(mask.Costa, Terra, schiuma);
+                // sul bordo del paese la costa vera e quella in scala possono non incontrarsi: la terra che resta scoperta si chiude con gli scogli
+                foreach (var (tratto, dietro) in mask.Raccordi(p => PolygonUtil.Contains(Coast2D, p)))
+                    Riva.Costruisci(new List<Riva.Tratto> { tratto }, Terra, schiuma, 1f, dietro);
+            }
+
+            // la costa in scala, con la terra a sinistra: fuori dai paesi di mare
+            var giro = new List<Vector2>(Coast2D);
+            if (PolygonUtil.SignedArea(giro) < 0f) giro.Reverse();
+            giro.Add(giro[0]);
+            var tratti = new List<Riva.Tratto>();
+            Riva.Tratto ora = null;
+            for (int i = 0; i + 1 < giro.Count; i++)
+            {
+                Vector2 a = giro[i], b = giro[i + 1];
+                // vicino a un paese di mare si va a passi corti, così la riva in scala finisce proprio sul bordo
+                bool vicino = false;
+                foreach (var m in m_masks)
+                    if (m.Fuori(new Vector3((a.x + b.x) * 0.5f, 0f, (a.y + b.y) * 0.5f)) < (b - a).magnitude * 0.5f + 1f) { vicino = true; break; }
+                int passi = vicino ? Mathf.CeilToInt((b - a).magnitude / 3f) : 1;
+                for (int k = 0; k < passi; k++)
+                {
+                    Vector2 p = Vector2.Lerp(a, b, (float)k / passi), q = Vector2.Lerp(a, b, (k + 1f) / passi), mezzo = (p + q) * 0.5f;
+                    if (vicino && MaskAt(new Vector3(mezzo.x, 0f, mezzo.y)) != null) { ora = null; continue; }
+                    string tipo = Suolo.Classe(mezzo.x, mezzo.y) == Suolo.Spiaggia ? Riva.Spiaggia : Riva.Scoglio;
+                    if (ora == null || ora.tipo != tipo)
+                    {
+                        ora = new Riva.Tratto { tipo = tipo };
+                        ora.punti.Add(p);
+                        tratti.Add(ora);
+                    }
+                    ora.punti.Add(q);
+                }
+            }
+            Riva.Costruisci(tratti, Terra, schiuma, 4f);
+            terra.Flush();
+            acqua.Flush();
+            MeshBatcher.BakePendingColliders();
         }
 
         // dentro il cerchio di un paese di mare la terra è SOLO quella della maschera (costa vera): il terreno in scala
@@ -830,8 +896,7 @@ namespace Salento.World
         bool NeedsPatch(TownLandMask mask, int row, int col)
         {
             if (!mask.IsLandCell(row, col)) return false;
-            Vector3 c = mask.CellCenter(row, col);
-            return new Vector2(c.x - mask.Center.x, c.z - mask.Center.z).magnitude < mask.Radius + MaskOverlap;
+            return mask.Fuori(mask.CellCenter(row, col)) < MaskOverlap;
         }
 
         /// <summary>
@@ -853,12 +918,12 @@ namespace Salento.World
             if (scavo) max = ScavoEdge * ScavoEdge;
             foreach (var mask in m_masks)
             {
-                float d = new Vector2(g.x - mask.Center.x, g.z - mask.Center.z).magnitude;
-                if (d - rad > mask.Radius) continue;          // tutto fuori
-                if (d + rad < mask.Radius) return;            // tutto dentro: scartato
+                float d = mask.Fuori(g);
+                if (d > rad) continue;          // tutto fuori
+                if (d < -rad) return;           // tutto dentro: scartato
                 if (longest <= LandBorderEdge * LandBorderEdge)     // a cavallo del bordo, già piccolo
                 {
-                    if (d < mask.Radius) return;
+                    if (d < 0f) return;
                     continue;
                 }
                 max = Mathf.Min(max, LandBorderEdge * LandBorderEdge);   // a cavallo del bordo: va spezzato fino a 16 m
@@ -956,27 +1021,6 @@ namespace Salento.World
             terra.Flush();
             MeshBatcher.BakePendingColliders();
             Debug.Log($"[Salento] Terra: {triTerra} triangoli, quota massima {Rilievo.Massima:0} m");
-
-            // bordo della costa: scogliera bassa (dà spessore alla terra vista dal mare)
-            var cliff = new MeshBuilder();
-            for (int i = 0, j = Coast2D.Count - 1; i < Coast2D.Count; j = i++)
-            {
-                Vector3 a = new Vector3(Coast2D[j].x, 0, Coast2D[j].y), b = new Vector3(Coast2D[i].x, 0, Coast2D[i].y);
-                if (MaskAt(a) != null && MaskAt(b) != null) continue;   // nei paesi di mare vale la costa vera
-                cliff.AddQuad(a + Vector3.down * 4f, a, b, b + Vector3.down * 4f);
-                cliff.AddQuad(b + Vector3.down * 4f, b, a, a + Vector3.down * 4f);
-            }
-            // l'orlo segue il terreno (dove la costa è alta diventa una scogliera), il piede resta sott'acqua
-            Rilievo.Posa(cliff);
-            for (int i = 0; i < cliff.vertices.Count; i++)
-            {
-                Vector3 p = cliff.vertices[i];
-                if (p.y < Rilievo.Quota(p.x, p.z) - 2f) { p.y = -4f; cliff.vertices[i] = p; }
-            }
-            var cliffGo = new GameObject("Costa");
-            cliffGo.transform.SetParent(m_root, false);
-            cliffGo.AddComponent<MeshFilter>().sharedMesh = cliff.ToMesh("Costa");
-            cliffGo.AddComponent<MeshRenderer>().sharedMaterial = Materials.Tufo;
 
             // mare: piano trasparente + fondale con collider (per non cadere nel vuoto)
             Bounds bounds = new Bounds(Vector3.zero, Vector3.zero);
@@ -1512,10 +1556,17 @@ namespace Salento.World
             foreach (var t in Data.towns)
             {
                 var c = m_townCenters[t.id];
-                if ((new Vector2(c.x, c.z) - p).magnitude < t.radius + margin)
+                if (Zona.Fuori(t.radius, t.lobi, p - new Vector2(c.x, c.z)) < margin)
                     return true;
             }
             return false;
+        }
+
+        /// <summary>Metri fuori dal paese (negativo = dentro), in pianta.</summary>
+        public float FuoriPaese(TownData t, Vector3 p)
+        {
+            var c = m_townCenters[t.id];
+            return Zona.Fuori(t.radius, t.lobi, new Vector2(p.x - c.x, p.z - c.z));
         }
 
         /// <summary>Destroy a runtime, DestroyImmediate nell'editor (anteprima della mappa).</summary>

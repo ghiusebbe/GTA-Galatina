@@ -93,12 +93,27 @@ def misura(path):
                 hz = max(hz, max(zs) + 0.10)
     p = Vector((c.x, c.y, hz)) + fwd * (meta + 1)
     hit = spara(dg, p, -fwd)
+    if hit and hit[1].dot(up) < -0.6:        # dentro una feritoia della griglia: sul listello più vicino, dritto
+        vicini = [spara(dg, p + up * dz, -fwd) for dz in (-0.01, 0.01, -0.02, 0.02, -0.03, 0.03, -0.04, 0.04)]
+        fuori = max([h[0].dot(fwd) for h in vicini if h] or [0])
+        hit = next((h for h in vicini if h and abs(h[1].dot(up)) < 0.35 and h[0].dot(fwd) > fuori - 0.012), hit)
     if hit:
         out["ant"] = coord(*hit)
     # dietro: sopra il paraurti posteriore, spostata verso il lato di Ruota1
     hz = bbox(ob["ParaurtiPost"])[1].z + 0.12 if "ParaurtiPost" in ob else c.z + 0.35
     meta_l = abs((w[1] - w[0]).dot(lat)) / 2
-    p = Vector((c.x, c.y, hz)) + lat * meta_l * 0.45 - fwd * (meta + 1)
+    di_lato = meta_l * 0.45
+    # la scritta (larga 18 cm) non deve finire sulla targa: in mezzo fra la targa e il fanale, se ci sta
+    def dietro(nome):
+        o = ob.get(nome)
+        P = [o.matrix_world @ v.co - c for v in o.data.vertices] if o else []
+        return [(abs(q.dot(lat)), q.z + c.z) for q in P if q.dot(fwd) < 0]
+    targa, fari = dietro("Targhe"), dietro("FariPost")
+    if targa and fari:
+        t1, f0 = max(q[0] for q in targa), min(q[0] for q in fari)
+        if min(q[1] for q in targa) - 0.02 < hz < max(q[1] for q in targa) + 0.02 and t1 > di_lato - 0.09 and f0 - t1 > 0.19:
+            di_lato = (t1 + 0.03 + f0) / 2      # 3 cm: la cornice della targa
+    p = Vector((c.x, c.y, hz)) + lat * di_lato - fwd * (meta + 1)
     hit = spara(dg, p, fwd)
     if hit:
         out["post"] = coord(*hit)
