@@ -62,7 +62,8 @@ $L controlla 402                          # raggi da fuori: a sportelli chiusi d
 - Opzioni nella voce di `sportelli.json`: `"fessura": true`; `"verso": "su"` (si alza: 451); `"specchietto":
   {"x", "y", "z"}` (scatola che stacca lo specchietto fuso con la pelle); `"raccogli"` (metri fuori dalla linea entro
   cui un accessorio segue lo sportello, 0,03); `"cintura"` (quota della cintura, se il vetro non la dice bene);
-  `"cerniera_y"`.
+  `"cerniera_y"`; `"bordo": "lamiera"` (420: la linea corre sulla fessura fra due porte e il bordo dello sportello aperto
+  ondeggia, perché legge il fondo del solco. Solo dove serve: su altre 13 auto, a porta chiusa, scopre un filo scuro).
 - **Officina**: la ricetta disegna solo il solco della portiera (`solco_vista`) e lascia lo sportello **attaccato** alla
   scocca, coi vetri `Glass_Driver`/`Glass_Passanger` (deflettore compreso). Niente pezzi `Door_*` tagliati nella ricetta.
 - Se cambia la carrozzeria di un'auto (ricetta rifatta, zip nuovo, `lunghezza` diversa) la linea va riletta: è in
@@ -84,6 +85,8 @@ $L controlla 402                          # raggi da fuori: a sportelli chiusi d
 - Linguetta grigia che spunta sopra la porta aperta: era la paretina del foro del vetro costruita su schegge di pelle fuori
   dalla linea. Corretto in `_cornice` (dicembre 2026) e rigenerate le auto
   che l'avevano.
+- `controlla` riconverte l'auto da sé: per confrontare due versioni di `sportelli.py` serve una copia dello script vecchio
+  (`git show HEAD:Modelli/sportelli.py`), non due FBX.
 - Infittire i punti del bordo (45 mm) non chiude i forellini sulle pieghe della fiancata: seghetta il bordo (provato
   sulla 541).
 - Due materiali con lo stesso nome (`interni_porta.001`) sfasano gli indici nell'FBX: uno solo per i due sportelli.
