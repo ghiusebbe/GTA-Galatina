@@ -3,15 +3,16 @@
 L'uliveto di nonna Tetta (missioni c1_02b, c2_04, s_galatina_olive, s_galatone_trattore). Posto inventato, su un campo vero del gioco.
 
 Un muretto divide il campo in due: di qua gli ulivi sani, piantati dal nonno trent'anni fa (quindi a file regolari e non enormi),
-di là la metà che "s'à pijatu la Xylella": secchi, tagliati a ceppo e, verso la strada, quelli bruciati. In mezzo l'aia, dal
+di là la metà che "s'à pijatu la Xylella": secchi, tagliati a ceppo e, verso la strada, quelli che bruciano nella missione c1_02b (campo "cambi" del
+luogo: secchi prima, di carbone dopo, col cartello del parco agrivoltaico; "fuochi" sono gli alberi da accendere). In mezzo l'aia, dal
 cancello sulla strada vecchia al casolare mezzo crollato (il punto della missione "La ronda" è dentro, fra i calcinacci).
 
 Non serve Blender (vedi campagna_arredi.py, da cui prende la classe Modello):
 
     python3 Tools/modelli/uliveto_nonna.py
 
-Scrive Props/uliveto_nonna.json (casolare, cancello, sterrato, reti, cenere), Props/uliveto_bruciato_1-3, uliveto_ceppo_1-2, le
-texture Textures/props/uli_*.png e, nella riga del luogo in world.json, modello, heading, clearArea, muretti e arredi (gli alberi).
+Scrive Props/uliveto_nonna.json (casolare, cancello, sterrato, reti, cenere), Props/uliveto_bruciato_1-3, uliveto_ceppo_1-2, uliveto_cartello, le
+texture Textures/props/uli_*.png e, nella riga del luogo in world.json, modello, heading, clearArea, muretti, arredi (gli alberi) e cambi.
 
 Misure: metri dal punto del luogo, x lungo il muretto di fondo verso est, z verso il fondo del campo; il luogo è girato (GIRO)
 perché le file seguano il campo. I nomi non cominciano con "ulivo_": quelli il gioco li semina per tutta la campagna.
@@ -162,6 +163,45 @@ def texture():
         col = ((206, 180, 134), (226, 218, 200), (170, 142, 100), (190, 164, 118))[rng.integers(0, 4)]
         d.polygon([(p + 1, q + 2) for p, q in g], fill=(108, 92, 70)); d.polygon(g, fill=tuple(int(v * rng.uniform(.85, 1.05)) for v in col))
     salva(np.asarray(im.filter(ImageFilter.GaussianBlur(.4)), float), "uli_calcinacci")
+    salva(cartello_disegno(), "uli_cartello")
+
+
+def cartello_disegno():
+    """Il cartello del parco: pannelli lucidi e un ulivo verde come logo, proprio sul campo degli ulivi bruciati."""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    k, W, H = 3, 512, 256; im = Image.new("RGB", (W * k, H * k)); d = ImageDraw.Draw(im)
+
+    def car(n):
+        for f in ("DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf", "arialbd.ttf"):
+            try: return ImageFont.truetype(f, n * k)
+            except OSError: pass
+        return ImageFont.load_default()
+    R = lambda x0, y0, x1, y1, c: d.rectangle((x0 * k, y0 * k, x1 * k, y1 * k), fill=c)
+    for y in range(150 * k):                                       # cielo, sole e colline
+        t = y / (150 * k); d.line((0, y, W * k, y), fill=tuple(int(a + (b - a) * t) for a, b in zip((92, 168, 222), (226, 240, 240))))
+    d.ellipse((408 * k, 14 * k, 472 * k, 78 * k), fill=(255, 224, 110)); d.ellipse((416 * k, 22 * k, 464 * k, 70 * k), fill=(255, 240, 170))
+    d.ellipse((-160 * k, 92 * k, 360 * k, 330 * k), fill=(126, 178, 84)); d.ellipse((150 * k, 94 * k, 800 * k, 400 * k), fill=(104, 160, 74))
+    for i in range(3):                                             # tre file di pannelli in prospettiva
+        y0, h, w = 104 + i * 15, 9 + i * 3, 40 + i * 9
+        for j in range(-1, 12):
+            x = 214 + (j * (w + 5)) - i * 14
+            if x + w < 200: continue
+            p = [(x, y0 + h), (x + w, y0 + h), (x + w + 6, y0), (x + 6, y0)]
+            d.polygon([(a * k, b * k) for a, b in p], fill=(34, 62, 118), outline=(196, 208, 220))
+            d.line(((x + 3) * k, (y0 + h / 2) * k, (x + w + 3) * k, (y0 + h / 2) * k), fill=(110, 140, 190), width=k)
+            for q in (1 / 3, 2 / 3): d.line(((x + w * q) * k, (y0 + h) * k, (x + w * q + 6) * k, y0 * k), fill=(110, 140, 190), width=k)
+    d.polygon([(a * k, b * k) for a, b in ((92, 150), (98, 112), (84, 92), (92, 88), (104, 104), (116, 84), (124, 88), (112, 112), (118, 150))], fill=(112, 80, 52))
+    for x, y, r in ((70, 70, 26), (104, 54, 32), (138, 70, 26), (88, 84, 20), (122, 86, 20)): d.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=(86, 142, 62))
+    for x, y, r in ((64, 62, 13), (98, 42, 17), (134, 62, 13)): d.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=(128, 180, 84))
+    R(0, 150, W, 214, (24, 98, 62)); R(0, 214, W, H, (246, 246, 238)); R(0, 150, W, 153, (250, 206, 70))
+    c = lambda y, s, n, col: d.text((W * k / 2, y * k), s, font=car(n), fill=col, anchor="mm")
+    c(168, "PARCO AGRIVOLTAICO", 21, (232, 244, 226)); c(195, "SAN PAOLO", 31, (255, 255, 255)); c(234, "Energia pulita per un Salento pulito", 21, (24, 98, 62))
+    for q in range(4): d.rectangle((q * k, q * k, (W - q) * k - 1, (H - q) * k - 1), outline=(206, 208, 204))
+    b = np.asarray(im.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1, 60, 0)), float)
+    rng = np.random.default_rng(5); y, x = np.mgrid[0:H, 0:W]      # schizzi di terra e fuliggine in basso: è lì da poco
+    s = Image.fromarray((rng.random((16, 32)) * 255).astype("uint8")).resize((W, H), Image.BICUBIC)
+    sporco = np.clip((np.asarray(s, float) / 255 - .62) * 3, 0, 1) * np.clip((y - 170) / 90, 0, 1) * .5
+    return b * (1 - sporco[..., None]) + np.array((120, 96, 72)) * sporco[..., None]
 
 
 # ---------------------------------------------------------------- pezzi
@@ -234,6 +274,19 @@ def ceppi():
                 d = V(math.sin(a + .5), 0, -math.cos(a + .5)) * w
                 m.quad(fo, c - d - SU * w, c - d + SU * w, c + d + SU * w, c + d - SU * w, uv=[(0, 0), (0, 1), (1, 1), (1, 0)], normale=norm(V(math.cos(a), .7, math.sin(a))), doppio=True)
         m.salva()
+
+
+def cartello():
+    """Il cartello del parco agrivoltaico: lamiera 3,2 x 1,6 m su due pali zincati, coi puntoni dietro. Si legge da -z."""
+    m = Modello("uliveto_cartello", 77); L, A, G = 1.6, 1.6, 1.15
+    zi = m.materiale("uli_zincato", (150, 154, 156)); fa = m.materiale("uli_cartello", tex="props/uli_cartello"); re = m.materiale("uli_cartello_retro", (128, 132, 134)); te = m.materiale("uli_terra_smossa", (122, 84, 56), "terra_rossa")
+    for s in (-1, 1):
+        x = s * 1.15; m.scatola(zi, V(x, -.4, .07), (.1, G + A + .5, .08)); m.tubo(zi, V(x, .0, 1.25), V(x, G + A * .55, .1), .03, .03, 5)
+        m.tubo(te, V(x, -.12, .07), V(x + s * .04, .1, .05), .44, .13, 8)
+    n = V(0, 0, -1); q = [V(-L, G, 0), V(-L, G + A, 0), V(L, G + A, 0), V(L, G, 0)]
+    m.quad(fa, *q, fuori=n, uv=[(0, 0), (0, 1), (1, 1), (1, 0)]); m.quad(re, *[p + V(0, 0, .03) for p in q], fuori=-n)
+    for a, b in ((V(-L, G - .02, .015), (.03, A + .04, .05)), (V(L, G - .02, .015), (.03, A + .04, .05)), (V(0, G - .03, .015), (2 * L, .03, .05)), (V(0, G + A, .015), (2 * L, .03, .05))): m.scatola(zi, a, b)
+    m.salva()
 
 
 def muro(m, a, b, n, alti, spesso=.55, buchi=(), giu=-.8, du=0.):
@@ -403,6 +456,7 @@ SANI_X, SANI_Z = (.5, 8, 15.5, 23, 30.5, 38), (14, 21.5, 29, 36.5, 44, 51.5)
 SECCHI_X, SECCHI_Z = (-13.5, -21, -28.5, -36, -43), (-21, -13.5, -6, 1.5, 9, 16.5, 24, 31.5, 39, 46.5, 54)
 FUOCO = (-18.5, -8., 13.5)                    # centro e raggio dell'incendio: verso la strada, si vede dal cancello
 MURETTO = -7.                                 # x del muretto fra le due metà
+CARTELLO = (-9.6, -10.2, 292)                 # x, z e giro: tra i bruciati e l'aia, girato verso il cancello
 
 
 def alberi(via):
@@ -462,24 +516,33 @@ def luogo():
         if any(abs(x - a) < 3.6 and abs(z - b) < 3.4 for a, b in ((8, 14), (15.5, 14), (8, 21.5))): continue
         secca = R.random() < (.85 if x < MURETTO else .35); al.append(("erba_secca" if secca else "erba_fiorita", x, z, R.uniform(.7, 1.15)))
         if sum(a[0].startswith("erba") for a in al) >= 230: break
+    # quello che cambia con la missione dell'incendio: secchi con l'erba alta prima, di carbone col cartello dopo
+    bruciati = [a for a in al if a[0].startswith("uliveto_bruciato")]; al = [a for a in al if a not in bruciati]
+    R = random.Random(9); prima = [(f"ulivo_secco_{R.randint(1, 2)}", x, z, R.uniform(.7, .84)) for _, x, z, _ in bruciati]
+    while len(prima) < len(bruciati) + 22:
+        a, r = R.uniform(0, 6.28), FUOCO[2] * math.sqrt(R.random()); x, z = FUOCO[0] + math.cos(a) * r, FUOCO[1] + math.sin(a) * r
+        if dalla(via, x, z) > 6 and min(math.hypot(x - b[1], z - b[2]) for b in bruciati) > 1: prima.append(("erba_secca", x, z, R.uniform(.8, 1.2)))
     n = lambda v: ("%.1f" % v).replace("-0.0", "0.0").removesuffix(".0")
+    voci = lambda l: ";".join(f"{a}:{n(x)},{n(z)}" + (f",{s:.2f}".rstrip("0").rstrip(".") if abs(s - 1) > .004 else "") for a, x, z, s in l)
+    cambi = [dict(missione="c1_02b_gli_ulivi", prima=voci(prima), dopo=voci(bruciati) + ";uliveto_cartello:%s,%s,1,%d" % (n(CARTELLO[0]), n(CARTELLO[1]), CARTELLO[2]),
+                  fuochi=";".join(f"{n(x)},{n(z)},{R.uniform(.6, 1):.1f}" for _, x, z, _ in bruciati))]
     return dict(landmark="insegna", modello=LUOGO, clearRadius=0, heading=GIRO,
                 clearArea=";".join("%s,%s" % tuple(map(n, fuori(*p))) for p in area),
                 muretti="|".join(";".join("%s,%s" % tuple(map(n, p)) for p in q) for q in muri),
-                arredi=";".join(f"{a}:{n(x)},{n(z)}" + (f",{s:.2f}".rstrip("0").rstrip(".") if abs(s - 1) > .004 else "") for a, x, z, s in al)), al
+                arredi=voci(al), cambi=cambi), al + prima + bruciati
 
 
 def scrivi(campi):
     f = os.path.join(RES, "world.json"); s = open(f, encoding="utf-8", newline="").read()
     riga = next(r for r in s.splitlines() if f'"id": "{LUOGO}"' in r)
     p = json.loads(riga.strip().rstrip(",")); p.update(campi)
-    p = {k: p[k] for k in ("id", "name", "lat", "lon", "landmark", "modello", "clearRadius", "heading", "clearArea", "muretti", "arredi")}
+    p = {k: p[k] for k in ("id", "name", "lat", "lon", "landmark", "modello", "clearRadius", "heading", "clearArea", "muretti", "arredi", "cambi")}
     nuova = riga[:len(riga) - len(riga.lstrip())] + "{ " + json.dumps(p, ensure_ascii=False)[1:-1] + " }" + ("," if riga.rstrip().endswith(",") else "")
     open(f, "w", encoding="utf-8", newline="").write(s.replace(riga, nuova))
 
 
 if __name__ == "__main__":
-    texture(); bruciati(); ceppi()
+    texture(); bruciati(); ceppi(); cartello()
     campi, al = luogo(); scrivi(campi)
     conta = {}
     for a in al: k = re.sub(r"_\d$", "", a[0]); conta[k] = conta.get(k, 0) + 1

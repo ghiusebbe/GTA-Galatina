@@ -166,7 +166,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Uliveto di nonna Tetta**: quattro missioni ci passano e c'era solo un campo vuoto
   - Fatto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; il posto è stato costruito fuori da Unity col codice vero e guardato). `Tools/modelli/uliveto_nonna.py`: filari sani di qua dal muretto, secchi, ceppi e bruciati di là; cancello, aia, casolare mezzo crollato sul punto di "La ronda". Campo nuovo `muretti` nei luoghi.
   - Da guardare: entrare dal cancello col camion e col trattore; entrare nel casolare di notte e raggiungere il segnale; i nemici di "L'ulivo che brucia" e "La ronda" non devono incastrarsi tra muretti e alberi; fotogrammi al secondo (F3).
-  - Manca: in "L'ulivo che brucia" il fumo, il fuoco e il cartello del parco agrivoltaico sono solo raccontati, e gli alberi sono già bruciati prima della missione: servirebbero oggetti legati a una missione.
+  - Fatto il 22/12/2026, **non provato in gioco**: in "L'ulivo che brucia" gli alberi bruciano davvero (passo `incendio`), col fumo che si vede dalla strada, e resta il cartello del parco agrivoltaico. Prima della missione gli stessi alberi sono solo secchi (`cambi` in `world.json`, `World/CambiLuogo.cs` e `World/Incendio.cs`).
+  - Da guardare: gli alberi devono cambiare prima di arrivare, mai davanti agli occhi; il fuoco deve spegnersi dopo l'ultimo nemico; il cartello deve restare ricaricando la partita; se la missione fallisce, tornando più tardi gli alberi sono di nuovo secchi; fotogrammi al secondo (F3) in mezzo al fumo.
+  - Manca: il rumore del fuoco.
 - [ ] **Castello Carlo V di Lecce**: c'è la pianta vera con le altezze giuste, ma sembra un palazzo con le finestre: serve un modello suo
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.

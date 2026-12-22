@@ -26,7 +26,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", 
 RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources")
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
-              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase", "playAs"}
+              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase", "playAs", "incendio"}
 LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
              "cava", "pineta", "quercia", "giardino", "porta"}
@@ -233,9 +233,12 @@ def main():
                 errors.append(f"{at}: poi '{s['poi']}' inesistente")
             if t in ("goto", "deliver", "spawnVehicle", "spawnPeds") and not s.get("poi"):
                 warnings.append(f"{at}: nessun 'poi' (verrà usata la posizione del giocatore)")
-            if t in ("spawnVehicle", "spawnPeds", "chase") and s.get("tag"):
+            if t in ("spawnVehicle", "spawnPeds", "chase", "incendio") and s.get("tag"):
                 tags.add(s["tag"])
                 gone.discard(s["tag"])
+            if t == "incendio" and not any(c.get("missione") == m.get("id") and c.get("fuochi")
+                                           for c in pois.get(s.get("poi"), {}).get("cambi", [])):
+                errors.append(f"{at}: il luogo '{s.get('poi')}' non ha 'cambi' con 'fuochi' per questa missione in world.json")
             # modelli: i veicoli devono stare in veicoli.json, i personaggi in personaggi.json (controllo più sotto)
             if t in ("spawnVehicle", "chase") and "model" in s:
                 used_models.append((at, "veicolo", s["model"]))
@@ -464,6 +467,26 @@ def main():
             errors.append(f"world.json: il modello '{mid}' di un luogo non c'è né in Landmarks/ né in Props/")
         for mid in sorted((on_disk & set(pois) | usati & libreria) - elenco):
             errors.append(f"modello '{mid}' presente su disco ma non in Docs/Salento/MODELLI_ELENCO.md")
+
+    # --- arredi dei luoghi e cose che cambiano con una missione: pezzi della libreria scritti giusti
+    libreria = {os.path.splitext(f)[0] for f in os.listdir(os.path.join(ROOT, "Props")) if f.endswith(".json")}
+    numeri = lambda voce, quanti: len(voce) in quanti and all(re.fullmatch(r"\s*-?\d+(\.\d+)?\s*", v) for v in voce)
+    for p in world["pois"]:
+        elenchi = [("arredi", p.get("arredi"))]
+        for c in p.get("cambi", []):
+            elenchi += [("cambi/prima", c.get("prima")), ("cambi/dopo", c.get("dopo"))]
+            if c.get("missione") not in missions:
+                errors.append(f"world.json: 'cambi' di '{p['id']}' aspetta la missione '{c.get('missione')}', che non esiste")
+            for f in (c.get("fuochi") or "").split(";"):
+                if f and not numeri(f.split(","), (2, 3)):
+                    errors.append(f"world.json: 'fuochi' di '{p['id']}': '{f}' non è x,z[,forza]")
+        for campo, elenco in elenchi:
+            for voce in filter(None, (elenco or "").split(";")):
+                nome, _, resto = voce.partition(":")
+                if nome.strip() not in libreria:
+                    errors.append(f"world.json: '{campo}' di '{p['id']}': '{nome}' non c'è in Props/")
+                if not numeri(resto.split(","), (2, 3, 4)):
+                    errors.append(f"world.json: '{campo}' di '{p['id']}': '{voce}' non è nome:x,z[,scala[,giro]]")
 
     # --- versioni da lontano dei veicoli (Tools/veicoli_lontani.py): senza, l'auto resta intera; vecchie, si vede un'altra auto
     da_rifare = []
