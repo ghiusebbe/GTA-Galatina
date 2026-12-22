@@ -5138,6 +5138,8 @@ GAL_SALA_BASSA = [(32.6, -17.6), (43.6, -14.7), (45.3, -19.3), (34.6, -23.2)]   
 GAL_RIV = [(38.5, 19.1), (42.4, 10.2), (53.7, -1.8), (78.1, 6.4), (83.3, 6.9), (86.4, 7.4), (89.0, 8.1), (90.9, 9.4),
            (92.8, 10.5), (93.8, 12.0), (94.9, 14.6), (96.0, 18.3), (95.9, 21.9), (95.3, 24.4), (94.3, 27.1), (93.5, 28.7),
            (90.8, 30.9), (87.5, 32.0), (83.3, 32.5), (80.2, 31.6), (76.3, 29.4), (73.7, 26.3), (68.1, 25.0)]
+GAL_RIV_RECINTO = [(60.9, 4.2), (77.0, 9.6), (82.6, 10.6), (86.0, 11.9), (89.4, 13.6), (90.0, 16.0), (87.3, 27.2), (84.3, 27.4),
+                   (79.5, 26.3), (75.2, 24.3), (68.7, 22.1), (55.7, 19.5)]      # il vuoto in mezzo (way 1373005547 e foto aeree)
 GAL_MERC_N = [(-44.01, -31.09), (-56.3, 9.4), (-53.5, 14.8), (-37.6, 20.6), (-36.0, 12.5), (-37.2, 3.0), (-33.5, -6.0),
               (-28.5, -10.9), (-23.8, -25.0), (-20.6, -24.0)]
 GAL_MERC_S = [(-42.79, -35.11), (-19.2, -28.1), (-21.2, -28.9), (-19.2, -35.3), (-15.6, -34.5), (-13.2, -44.3),
@@ -5376,47 +5378,153 @@ def gallipoli_castello():
     for x in (-h * 0.6, h * 0.6):
         finestra(x, Z_TER + 0.9, Z_TER + 2.2, 0.45, 0.0)
 
-    # 5. Rivellino: recinto staccato con la testa tonda verso il porto, archetti tutto intorno, casamatta diroccata
-    RV = GAL_RIV
+    # 5. Rivellino: fuori la scarpa, gli archetti e il parapetto; dentro è vuoto. A ovest una terrazza di pietra con la casetta e
+    #    sotto l'androne, in mezzo il recinto basso (fu un cinema all'aperto: in fondo c'è il muro dello schermo), a est la testa
+    #    tonda con la casamatta diroccata. Quote della Carta Tecnica: recinto 3,0 m s.l.m., terrazze 8,3 e 8,5.
+    RV, RC = GAL_RIV, GAL_RIV_RECINTO
     R1 = poly_offset(RV, -0.8)
+    R_COR, R_ARC, R_ORLO, R_CIMA = 3.8, 5.8, 6.6, 7.6        # cordone, archetti, piede e cima del parapetto
+    R_FONDO, R_TER, R_TESTA = 1.5, 6.8, 7.0                  # recinto, terrazza di ovest, terrazza della testa tonda
+    YA, YB = 11.7, 14.3                                      # androne, dritto verso est, sul lato dove arriva la passerella
+
+    def taglia(poly, p, q):
+        """la parte di poligono a sinistra della retta p -> q."""
+        lato = lambda a: (q[0] - p[0]) * (a[1] - p[1]) - (q[1] - p[1]) * (a[0] - p[0])
+        out = []
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            if lato(a) >= 0:
+                out.append(a)
+            if (lato(a) >= 0) != (lato(b) >= 0):
+                out.append(_incrocio(a, b, p, q))
+        return out
+
+    def x_fronte(off, y):
+        a, b = poly_offset(RV, off)[:2] if off else RV[:2]
+        return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])
+
+    def x_recinto(y):
+        return RC[0][0] + (RC[-1][0] - RC[0][0]) * (y - RC[0][1]) / (RC[-1][1] - RC[0][1])
+
+    pf = lambda off, y: (x_fronte(off, y), y)
+    corpo = poly_offset(RV, -1.2)
+    ovest = taglia(corpo, RC[0], RC[-1])
+    est = taglia(corpo, RC[-1], RC[0])
+    sul_filo = lambda p: abs(p[0] - x_recinto(p[1])) < 0.01
+    k = next(i for i in range(len(est)) if sul_filo(est[i]) and not sul_filo(est[i - 1]))      # il punto di nord sul filo
+    est = est[k + 1:] + est[:k + 1]                          # dal punto di sud, attorno alla testa, fino a quello di nord
+    sud, nord = est[0], est[-1]
+
     sol(True)
-    _anello(S, RV, 0.0, -0.8, 0.0, 4.6, dentro=-3.0)
-    _anello(C, RV, -0.8, -0.8, 4.6, 7.4, dentro=-3.0)
-    _anello(C, RV, -0.8, -0.8, 7.4, 8.2, dentro=-3.0)
-    _anello(C, RV, -0.38, -0.38, 8.2, 9.2, dentro=-1.4)
-    _tappo(ER, poly_offset(RV, -1.3), [], 7.2, 7.6)
+    _anello(S, RV, 0.0, -0.8, 0.0, R_COR, dentro=-1.7, salta=(0,))
+    for a, b in ((0, YB), (YA, 1)):                          # il lato dell'ingresso, col vano dell'androne
+        q = [pf(o, a) if a == YA else (RV if not o else poly_offset(RV, o))[a] for o in (0, -0.8, -1.7)]
+        r = [pf(o, b) if b == YB else (RV if not o else poly_offset(RV, o))[b] for o in (0, -0.8, -1.7)]
+        _cassa(S, q[0], r[0], q[1], r[1], q[2], r[2], q[2], r[2], 0.0, R_COR)
+    _anello(C, RV, -0.8, -0.8, R_COR, R_ORLO, dentro=-1.7)
+    _anello(C, RV, -0.38, -0.38, R_ORLO, R_CIMA, dentro=-1.4)
+    for pezzo in (taglia(ovest, (0, YB), (1, YB)), taglia(ovest, (0, YA), (-1, YA))):
+        _tappo(C, pezzo, [], 0.0, R_TER - 0.3)
+    _tappo("gal_basolato", ovest, [], R_TER - 0.3, R_TER)
+    # androne: volta a botte e pavimento che salgono piano verso il recinto
+    ym, ra = (YA + YB) / 2, (YB - YA) / 2
+    volta = [(ym - ra * math.cos(math.pi * j / 10), 1.9 + 1.15 * math.sin(math.pi * j / 10)) for j in range(11)]
+    for x0, x1, cima, su in ((0.0, 2.0, R_COR, 0.0), (1.0, None, R_TER - 0.3, 1.0)):
+        sez = volta + [(YB, cima), (YA, cima)]
+        kit._extrude(C, [(x_fronte(-0.8 * z / R_COR if x0 == 0 else 0, y) + x0, y, z) for y, z in sez],
+                     [(x_recinto(y) if x1 is None else x_fronte(0, y) + x1, y, z + (su if z < cima else 0)) for y, z in sez])
+    piano = [(YA, -0.3), (YB, -0.3), (YB, 0.1), (YA, 0.1)]
+    kit._extrude("gal_basolato", [(x_fronte(0, y) - 0.1, y, z) for y, z in piano],
+                 [(x_recinto(y), y, R_FONDO if z > 0 else z) for y, z in piano])
+    # mura attorno al recinto, testa tonda, fondo del recinto
+    _tappo(C, est + RC[::-1], [], 0.0, R_TESTA)
+    _tappo(C, [sud, corpo[3], RC[1], RC[0]], [], R_TESTA, R_CIMA)
+    _tappo(C, [RC[-1], RC[-2], corpo[-1], nord], [], R_TESTA, R_CIMA)
+    _tappo(C, [corpo[2], sud, RC[0], (54.2, 1.9)], [], R_TER, R_CIMA)
+    _tappo(ER, poly_offset(RC, 0.15), [], 0.8, R_FONDO)
+    _anello(C, RV, -3.2, -3.2, R_TER, R_CIMA, dentro=-3.6, salta=range(2, len(RV)), buchi={0: [(0.42, 0.56)], 1: [(0.24, 0.32), (0.6, 0.68)]})
+    # muretto fra terrazza e recinto, con il varco della scala; la scala sale lungo il muro di nord
+    h = kit.set_frame(RC[0], RC[-1])
+    box(C, -h, h - 1.7, R_TER, R_TER + 0.9, -0.5, 0.0)
+    h = kit.set_frame(RC[-1], RC[-2])
+    box(C, -h, -h + 1.2, R_FONDO, R_TER, 0.0, 1.5)
+    for j in range(20):
+        x = -h + 1.2 + 0.42 * j
+        box(C if j % 2 else K, x, x + 0.42, R_FONDO, R_TER - (R_TER - R_FONDO) / 20 * (j + 1) + 0.001, 0.0, 1.5)
+    # casetta sulla terrazza (dà sul recinto, davanti allo schermo), casamatta diroccata sulla testa
+    ux, uy = 0.949, 0.316
+    casetta = [(54.4 + a * ux - b * uy, 12.7 + a * uy + b * ux) for a, b in ((-2.5, -1.65), (2.5, -1.65), (2.5, 1.65), (-2.5, 1.65))]
+    casamatta = [(89.4, 22.9), (92.8, 24.2), (91.6, 28.4), (88.0, 27.6)]
+    _tappo(IN, casetta, [], R_TER, 9.0)
+    _tappo("gal_basolato", poly_offset(casetta, 0.15), [], 9.0, 9.15)
+    _tappo(C, casamatta, [], R_TESTA, 9.8)
+    h = _lato(casamatta, 0)
+    box(C, -h, -h + 1.3, 9.8, 10.6, -3.6, 0.0)               # sommità consumata
+    box(C, h - 0.9, h, 9.8, 10.2, -2.6, 0.0)
+    # il muro dello schermo, con il palco basso davanti
+    hs = kit.set_frame(RC[-6], RC[5])
+    box(IN, -hs, hs, R_FONDO, 11.0, -0.7, 0.06)
+    box("gal_basolato", -hs + 0.7, hs - 0.7, R_FONDO, R_FONDO + 0.28, 0.0, 3.2)
     sol(False)
-    _anello(K, RV, -0.62, -0.62, 4.6, 4.9, dentro=-2.0)
-    _anello(K, RV, -0.34, -0.34, 9.2, 9.3, dentro=-1.44)
+    box(BU, -4.75, 4.75, 4.05, 9.35, 0.06, 0.08)
+    box(W, -4.6, 4.6, 4.2, 9.2, 0.08, 0.1)
+    box(K, -hs - 0.05, hs + 0.05, 11.0, 11.1, -0.75, 0.11)
+    _anello(K, RV, -0.62, -0.62, R_COR, R_COR + 0.3, dentro=-1.7)
+    _anello(K, RV, -0.34, -0.34, R_CIMA, R_CIMA + 0.1, dentro=-1.44)
     for i in range(len(R1)):
         h = _lato(R1, i)
-        archetti_lato(h, 7.4, 8.2)
+        archetti_lato(h, R_ARC, R_ORLO)
         if h > 6:
             for x in (-h * 0.5, h * 0.5):
-                buco(x, 5.6, 6.4, 0.45, cornice=False)
-    sol(True)
-    kit.set_frame((80.0, 17.0), (87.6, 17.0))
-    box(C, -3.8, 3.8, 7.6, 11.4, -6.2, 0.0)
-    box(C, -3.8, -1.2, 11.4, 12.3, -6.2, 0.0)          # sommità consumata
-    box(C, 1.9, 3.8, 11.4, 11.9, -6.2, 0.0)
-    sol(False)
-    for x in (-2.2, 0.3, 2.5):
-        buco(x, 9.3, 10.6, 0.45, cornice=False)
-    kit.set_frame((87.6, 17.0), (87.6, 23.2))
-    for x in (-1.5, 1.4):
-        buco(x, 9.3, 10.6, 0.45, cornice=False)
+                buco(x, 4.6, 5.3, 0.45, cornice=False)
+    h = _lato(RV, 0)                                         # portale: stipiti, arco e catene del ponte
+    xm, w = _x_lato(pf(0, ym)), ra * math.dist(RV[0], RV[1]) / (RV[0][1] - RV[1][1])
+    for s in (-1, 1):
+        wedge(K, xm + s * (w + 0.17) - 0.17, xm + s * (w + 0.17) + 0.17, [(-0.9, 0.0), (0.12, 0.0), (-0.25, 1.9), (-0.9, 1.9)])
+    arch_band(K, xm, 1.9, w + 0.34, 1.15 + 0.34, 0.34, -0.9, -0.25, n=10)
+    h = _lato(casamatta, 0)
+    for x in (-h * 0.55, 0.1, h * 0.6):
+        buco(x, 8.1, 9.3, 0.4, cornice=False)
+    h = _lato(casamatta, 1)
+    for x in (-h * 0.45, h * 0.45):
+        buco(x, 8.1, 9.3, 0.4, cornice=False)
+    h = _lato(casetta, 1)                                    # finestrelle verso lo schermo, porta a sud
+    for x in (-0.7, 0.7):
+        buco(x, 8.0, 8.4, 0.25)
+    h = _lato(casetta, 0)
+    box(LE, -1.6, -0.7, R_TER, R_TER + 1.95, 0.0, 0.05)
+    finestra(1.0, 7.8, 8.6, 0.4, 0.0)
+    for i in (0, 10):                                        # buche delle travi e scolature nei muri del recinto
+        h = _lato(RC, i, interno=True)
+        for j in range(int(2 * h / 2.7)):
+            x = -h + 2.7 * (j + 0.5)
+            box(BU, x - 0.12, x + 0.12, 4.9, 5.15, -0.02, 0.02)
+    # fondo: riquadro di cemento, chiazze chiare di vecchio pavimento, erba secca sulla testa tonda
+    for j, (m, q) in enumerate((
+            ("gal_basolato", [(61.4, 5.4), (68.5, 7.8), (66.3, 14.4), (59.2, 12.0)]),
+            (K, [(64.0, 15.2), (66.5, 14.7), (68.6, 15.9), (68.3, 18.2), (65.8, 19.0), (63.4, 17.6)]),
+            ("gal_basolato", [(70.3, 11.6), (72.9, 11.0), (75.2, 12.8), (74.8, 16.5), (73.4, 19.6), (71.1, 18.4), (71.6, 15.0)]),
+            (K, [(68.9, 17.6), (70.7, 18.6), (73.0, 20.2), (72.6, 21.9), (69.6, 21.2)]),
+            ("gal_basolato", [(76.7, 13.8), (79.2, 14.4), (80.0, 18.4), (78.6, 22.2), (76.3, 20.4)]))):
+        slab(m, q, R_FONDO - 0.05, R_FONDO + 0.03 + 0.004 * j)
+    slab(ER, [(90.7, 22.6), (93.6, 23.2), (94.3, 19.5), (93.0, 14.8), (90.6, 11.4), (86.3, 9.0), (82.6, 8.4), (82.8, 9.9), (86.3, 11.2),
+              (89.9, 13.2), (90.9, 16.4)], R_TESTA - 0.1, R_TESTA + 0.05)
+    slab(ER, [(76.9, 27.7), (79.3, 27.0), (84.0, 28.2), (87.2, 28.2), (87.4, 30.0), (83.5, 30.7), (80.4, 29.7)], R_TESTA - 0.1, R_TESTA + 0.05)
 
-    # 6. Passerella di legno tra il castello e il rivellino
-    kit.set_frame((26.5, 2.5), (40.5, 12.5))
-    hp = math.dist((26.5, 2.5), (40.5, 12.5)) / 2
-    box(LE, -hp, hp, 0.9, 1.05, -1.2, 1.2)
-    for k in range(8):
-        x = -hp + 2 * hp * k / 7
+    # 6. Ponte levatoio di legno tra la banchina del castello e l'ingresso del rivellino
+    kit.set_frame((26.5, 2.5), (41.3, 13.1))
+    hp = math.dist((26.5, 2.5), (41.3, 13.1)) / 2
+    sol(True)
+    box(LE, -hp, hp, 0.13, 0.28, -1.2, 1.2)
+    sol(False)
+    x0, x1 = -hp + 2.2, hp - 1.6
+    for k in range(7):
+        x = x0 + (x1 - x0) * k / 6
         for dd in (-1.15, 1.15):
-            box(LE, x - 0.07, x + 0.07, -0.3, 2.0, dd - 0.07, dd + 0.07)
+            box(LE, x - 0.07, x + 0.07, -1.0, 1.25, dd - 0.07, dd + 0.07)
     for dd in (-1.15, 1.15):
-        box(LE, -hp, hp, 1.9, 2.0, dd - 0.05, dd + 0.05)
-        box(LE, -hp, hp, 1.45, 1.52, dd - 0.04, dd + 0.04)
+        box(LE, x0, x1, 1.17, 1.27, dd - 0.05, dd + 0.05)
+        box(LE, x0, x1, 0.72, 0.79, dd - 0.04, dd + 0.04)
+        tube(FE, (hp - 0.1, 3.0, dd), (hp - 3.6, 0.3, dd), 0.03, seg=4)       # catena
 
     # 7. Ex mercato coperto addossato al lato di città: due corpi e il passaggio verso il portale
     def fronte(poly, i):
@@ -5518,8 +5626,22 @@ def gallipoli_castello():
 
     cespugli(B0, [3, 3, 1, 0], 26, Z_COR, 1.2, 11.0)
     cespugli(TP, [0, 1, 2, 3, 4, 5], 22, T_C1, 1.0, 10.8)
-    cespugli(RV, [0, 1, 2, 2, 3, 6, 10, 14, 18, 21, 22, 22], 30, 4.6, 0.8, 7.0)
-    macchia(poly_offset(RV, -3.5), 16, 7.6, 0.4, 0.9)
+    cespugli(RV, [1, 2, 2, 3, 6, 10, 14, 18, 21, 22, 22], 28, R_COR, 0.8, 5.4)
+    mondo()
+    for x, y, r in ((58.6, 16.6, 0.7), (59.8, 15.9, 0.5), (69.6, 21.3, 0.8), (71.2, 21.6, 0.6), (76.2, 11.3, 0.5), (82.8, 24.6, 0.8),
+                    (84.2, 23.6, 0.55), (92.2, 20.6, 0.7), (93.1, 18.9, 0.5), (79.6, 28.6, 0.5)):      # cespugli verdi visti dall'alto
+        ball(CA, x, (R_TESTA if x > 91 or y > 27.5 else R_FONDO) + r * 0.6, -y, r, seg=5)
+    for k in range(46):                                # ciuffi secchi: nel recinto, sul muro di sud e sulla testa tonda
+        if k < 22:
+            x, y, z = rnd.uniform(62.0, 84.0), rnd.uniform(11.5, 21.0), R_FONDO
+        elif k < 34:
+            t, y0 = rnd.uniform(0.05, 0.95), rnd.uniform(-0.5, 0.8)
+            x, y, z = 56.0 + 20.5 * t - 0.32 * y0, 1.3 + 6.9 * t + y0 * 0.95, R_CIMA
+        else:
+            a, d = math.radians(rnd.uniform(-75, 25)), rnd.uniform(9.6, 11.2)
+            x, y, z = 83.0 + d * math.cos(a), 19.5 + d * math.sin(a), R_TESTA
+        r = rnd.uniform(0.15, 0.36)
+        ball(ER, x, z + r * 0.4, -y, r, seg=5)
     for k in range(26):                                # ciuffi secchi sul parapetto del torrione, un cespuglio verde a sud
         h = _lato(TP, rnd.choice((0, 1, 1, 2, 2, 3, 3, 4, 5)))
         x, d, r = rnd.uniform(-h * 0.6, h * 0.6), rnd.uniform(1.9, 4.3), rnd.uniform(0.16, 0.38)

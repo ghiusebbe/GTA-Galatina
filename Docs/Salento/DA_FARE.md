@@ -182,4 +182,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: modello vero di Torre Matta (cannoniere, sale interne) e di Porta Terra (stemma, epigrafe): oggi sono corpi di muro con le misure giuste.
 - [ ] **Nardò**: innestare la Guglia dell'Immacolata dettagliata (`nardo_guglia_immacolata` nello script) nella piazza
 - [ ] **Castello di Gallipoli**: scegliere la versione
+- [ ] **Castello di Gallipoli, torrione e Rivellino** (22/12/2026, sessione cloud, **non provati in Unity**). Da guardare: a piedi dalla banchina del
+  castello sul ponte levatoio, nell'androne, nel recinto col vecchio schermo e su per la scala fino alle mura; che la telecamera nell'androne non
+  finisca nel muro. Idea: proiettare qualcosa sullo schermo la sera, o farne il posto di una missione.
 - [ ] **Paesi non ricontrollati** dopo le ultime modifiche: Copertino e Corigliano (fossati), Torre San Giovanni e Porto Cesareo (scoglio a quota bassa)
