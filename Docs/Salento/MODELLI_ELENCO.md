@@ -19,7 +19,7 @@ Stato dei modelli fatti:
 | Galatina | Chiesa Madre dei SS. Pietro e Paolo | `galatina_chiesa_madre` | in gioco | rifatta a dicembre 2026, tutta modellata; 147.172 triangoli; versione nuova non ancora vista in gioco; stimati navata, transetto e coro (vedi `Tools/sorgenti/galatina_chiesa_madre/LEGGIMI.md`) |
 | Galatina | Cappella di San Paolo | `galatina_cappella` | in gioco | rifatta a dicembre 2026: è una stanza di Palazzo Tondi-Vignola, quindi c'è il palazzo intero, con cappella, androne e corte del pozzo visitabili; 68.557 triangoli; versione nuova non ancora vista in gioco; stimati interno, corte e retro (vedi `Tools/sorgenti/galatina_cappella/LEGGIMI.md`) |
 | Galatina | Piazza San Pietro | `galatina_piazza` | in gioco | |
-| Galatina | Lampada senza luce (la Pupa) | `galatina_pupa` | in gioco | |
+| Galatina | Lampada senza luce (la Pupa) | `galatina_pupa` | in gioco | rifatta il 22/12/2026 sulle misure di quattro foto: statua scolpita, vasca, isola e palme dalla foto aerea, girata dalla parte giusta; 43.304 triangoli; acqua viva dal campo `fontana` (`Scripts/World/Fontana.cs`); versione nuova non ancora vista in gioco; stimati retro della statua, getti e tre fari su quattro (vedi `Tools/sorgenti/galatina_pupa/LEGGIMI.md`) |
 | Galatina | Piazza Fortunato Cesari (villetta) | `galatina_villa` | in gioco | |
 | Galatina | Stazione | `galatina_stazione` | in gioco | |
 | Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | |
@@ -45,7 +45,7 @@ Stato dei modelli fatti:
 | Castro | Grotta Zinzulusa | `castro_zinzulusa` | da importare | dicembre 2026 |
 | Galatone | Santuario del Crocifisso della Pietà | `galatone_crocifisso` | in gioco | nuovo, dic 2026, misurato su quattro foto e sulle ortofoto: facciata di 19 m a tre ordini in carparo, con i quattro Evangelisti, il Cristo sul portale, i santi e gli angeli in cima; cupola ottagonale a coppi, campanile del 1702; 135.286 triangoli (25.000 da lontano); stimati retro, fianco sinistro e volti delle statue (vedi `Tools/sorgenti/galatone_crocifisso/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
-| Gallipoli | Castello Angioino e Rivellino | `gallipoli_castello` | da importare | dicembre 2026; 14.713 triangoli, quasi al tetto |
+| Gallipoli | Castello Angioino e Rivellino | `gallipoli_castello` | in gioco | dicembre 2026; torrione poligonale rifatto il 22/12/2026 su foto aeree e Carta Tecnica (terrazza di pietra al posto del prato); Rivellino svuotato lo stesso giorno: ci si entra, dentro c'è il vecchio cinema all'aperto; 72.647 triangoli, 19.713 da lontano; versione nuova non ancora vista in gioco |
 | Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | da importare | dicembre 2026; rilievi modellati, lato nord liscio |
 | Nardò | Piazza Salandra, Guglia dell'Immacolata | `nardo_piazza` | da importare | dicembre 2026; 12.052 triangoli |
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | da importare | dicembre 2026; colori stimati da foto in bianco e nero |
@@ -76,6 +76,8 @@ L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.m
 |---|---|---|---|
 | 461, 521, 463, 586, 468, 522, 581, 448, 471 | Moto, Vespetta Pizza e quad | da provare in Unity | rifatti a dicembre 2026 con modelli Sketchfab CC-BY 4.0 (`Modelli/moto.py`): prima erano tutti copie della stessa moto semplice. Via scritte, stemmi e cavalletti; targhe, luci, bauletto della pizza, borse e parabrezza della California sono nostri |
 | 462 | Vespetta 125 | da provare in Unity | dicembre 2026: era girata al contrario (manubrio dietro), ora va nel verso giusto; sterzo raddrizzato e marchi veri tolti dalla vernice |
+| 481 | Ciaone 50 | da provare in Unity | nuovo, dicembre 2026, nostro (`Modelli/officina/ciaone_50.py`): motorino a pedali misurato su quattro foto dello stesso esemplare (sagome in comune al 92-94%). Targa da ciclomotore. Stimati l'interno fra i carter, il lato interno della forcella e il cavalletto alzato |
+| 523 | Gilerra Saturnu 500 | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/gilerra_saturnu.py`): moto del 1952 col monocilindrico a vista, misurata su sei foto dello stesso esemplare (sagome in comune al 94-96%); 35.000 triangoli, più delle altre moto. Targa quadrata vecchia. Stimati il lato interno dei carter, quello che sta sotto il serbatoio e il cavalletto alzato |
 | 413 | Ferruri Testadura | da provare in Unity | rifatta a dicembre 2026 con "Cheetah '84" di Daniel Zhabotinsky (CC-BY 4.0); sportelli e fari a scomparsa che si aprono |
 | 451 | Lamborghina Diavulu | da provare in Unity | dicembre 2026, "Saba V12 '95" di Daniel Zhabotinsky (CC-BY 4.0); sportelli che si alzano |
 | 541 | Lancetta Stratosfera | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_stratosfera.py`), dai disegni quotati; sportelli e fari a scomparsa che si aprono; rigenerata con guarnizioni intere; stimati interni, scarico e disegno dei cerchi |

@@ -1,6 +1,6 @@
 ---
 name: salento-veicolo-da-disegni
-description: Fare un veicolo di GTA-Galatina che non esiste nella serie scaricata partendo da disegni in proiezione ortogonale, scheda tecnica e foto trovati su internet, con misure e linee lette sui disegni e controllo sovrapponendo il modello ai disegni. Usala quando l'utente chiede un mezzo nuovo "dai disegni", "dalla proiezione", "uguale al disegno", o un veicolo da modellare in officina. Carica prima salento-modelli-3d.
+description: Fare un veicolo di GTA-Galatina che non esiste nella serie scaricata partendo da disegni in proiezione ortogonale, scheda tecnica e foto trovati su internet, con misure e linee lette sui disegni e controllo sovrapponendo il modello ai disegni. Usala quando l'utente chiede un mezzo nuovo "dai disegni", "dalla proiezione", "uguale al disegno", o un veicolo da modellare in officina; vale anche per moto, scooter e motorini, che si misurano sulle foto. Carica prima salento-modelli-3d.
 ---
 
 # Veicolo da disegni (Salento Stories)
@@ -18,6 +18,7 @@ In questa cartella:
 | File | Quando leggerlo |
 |---|---|
 | `attrezzi.md` | prima di scrivere la ricetta: attrezzi di `kit.py`, ordine dei passi, errori già fatti |
+| `moto-dalle-foto.md` | moto, scooter, motorini, o un mezzo di cui ci sono solo foto: prende il posto dei punti 1-5 |
 | `banchi-di-prova.md` | prima di cambiare il metodo, o per sapere quanto ci si può fidare: i risultati misurati |
 
 Cosa vuole l'utente (detto da lui):
@@ -37,7 +38,9 @@ Tutti i file di lavoro (disegni scaricati, ritagli, render, zip di prova) stanno
    forma ed epoca vicine, la strada giusta è aggiungerla a `Modelli/veicoli_esterni.json`, non modellarla. Dillo
    all'utente e fermati.
 2. Se il modello vero è ambiguo (più serie, 3 o 5 porte, prima o dopo il restyling), chiedi quale: una domanda.
-3. Niente marchi veri: nome storpiato come gli altri del gioco, nessuno stemma o scritta del costruttore.
+3. **Due ruote**: il disegno a quattro viste quasi non esiste e gli attrezzi delle carrozzerie non servono. Segui
+   `moto-dalle-foto.md`, che dice anche come si fa un motore a vista e quando conviene invece un modello scaricato.
+4. Niente marchi veri: nome storpiato come gli altri del gioco, nessuno stemma o scritta del costruttore.
 
 ## 1. Riferimenti da internet: senza un buon disegno non si comincia
 

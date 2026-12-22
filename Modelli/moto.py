@@ -14,6 +14,8 @@ diversi, quindi qui si rendono tutti uguali:
 4. **Pezzi aggiunti** ("aggiunte"): bauletto della pizza, parabrezza e borse, fari, ruote del quad, targa.
 
 Campi di "moto" nel JSON (misure in metri sulla moto finita: muso verso -Y, sinistra +X, terra a z = 0):
+  nostra           true per i mezzi fatti in officina (Modelli/officina/kit_moto.py): sono già dritti, in metri e coi materiali del
+                   gioco, e gira con la ruota quello che si chiama Wheel_F... o Wheel_R...; servono solo le facce sistemate
   interasse        distanza fra i perni delle ruote: dà la scala
   materiali        [[espressione su "oggetto|materiale", materiale del gioco], ...]: vince la prima; "?" = dal colore, "?luci" = dal colore ma il rosso è un fanale
   tinta            colore della carrozzeria nella texture, "rosso" o "blu": diventa "vernice"
@@ -199,7 +201,7 @@ def leggi(voce, ruota_z):
         t = co[vi].reshape(-1, 3, 3)
         if np.linalg.det(w[:3, :3]) < 0:
             t = t[:, ::-1]
-        gioco = next((v for p, v in regole if p.search(nome)), "?")
+        gioco = re.sub(r"\.\d+$", "", mat.name) if spec.get("nostra") else next((v for p, v in regole if p.search(nome)), "?")
         if gioco[0] == "?":
             if me.uv_layers:
                 uv = np.empty(len(me.loops) * 2, np.float32)
@@ -229,6 +231,17 @@ def leggi(voce, ruota_z):
 def trova_ruote(m, spec):
     """Le due gomme: pezzi stretti, alti quanto lunghi. Raddrizza la moto sulla loro linea, la scala sull'interasse, la
     mette a terra e segna quello che gira."""
+    if spec.get("nostra"):
+        m.V[..., 1] -= (m.V[..., 1].min() + m.V[..., 1].max()) / 2 - spec.get("sposta", 0.0)
+        m.V[..., 2] -= m.V[..., 2].min()
+        m.assi = {}
+        for k, nome in ((0, "Wheel_F"), (2, "Wheel_R")):
+            m.gira[[s.startswith(nome) for s in m.src]] = k
+            p = m.V[(m.gira == k) & (m.mat == "gomma")].reshape(-1, 3)
+            lo, hi = p.min(0), p.max(0)
+            m.assi[k] = ((lo + hi) / 2 * (0, 1, 1), (hi[2] - lo[2]) / 2, (hi[0] - lo[0]) / 2)
+        return
+
     def gomme():
         num, lo, hi, conta, _ = m.scatole()
         d, tot = hi - lo, np.ptp(m.V.reshape(-1, 3), axis=0).max()
@@ -341,6 +354,32 @@ def in_zona(m, z):
 _g = (1 + 5 ** 0.5) / 2
 RAGGI = np.array([(math.cos(2 * math.pi * i / _g) * math.sqrt(1 - z * z), math.sin(2 * math.pi * i / _g) * math.sqrt(1 - z * z), z)
                   for i in range(72) for z in [1 - (2 * i + 1) / 72]])
+
+
+def facce_nostre(m):
+    """Per i mezzi dell'officina: le facce guardano già fuori. Una faccia va via solo se non si vede da nessuno dei suoi punti (con
+    pochi punti spariscono triangoli visibili a metà: bordi a dentini); le lamiere sottili (Parafango...) hanno anche il dietro."""
+    n = np.cross(m.V[:, 1] - m.V[:, 0], m.V[:, 2] - m.V[:, 0])
+    due = np.linalg.norm(n, axis=1)
+    n /= np.maximum(due, 1e-12)[:, None]
+    lamiera = np.array([s.startswith("Parafango") for s in m.src])
+    pesi = np.array([(a, b, 4 - a - b) for a in range(5) for b in range(5 - a)], float) / 4 * 0.97 + 0.01
+    visto = np.zeros((2, len(m.V)), bool)
+    for gruppo in np.unique(m.gira):
+        idx = np.nonzero((m.gira == gruppo) & (due > 2e-9))[0]
+        albero = BVHTree.FromPolygons(m.V[idx].reshape(-1, 3).tolist(), np.arange(len(idx) * 3).reshape(-1, 3).tolist())
+        for i in idx:
+            P = pesi @ m.V[i]
+            for k, segno in enumerate((1.0, -1.0) if lamiera[i] else (1.0,)):
+                dirs = [Vector(d) for d in RAGGI[(RAGGI @ n[i]) * segno > 0.05]]
+                visto[k, i] = any(albero.ray_cast(Vector(p + n[i] * segno * 4e-4), d)[0] is None for p in P for d in dirs)
+    d = visto[1]
+    retro = (m.V[d][:, ::-1], np.where(m.mat[d] == "vernice", "plastica", m.mat[d]), m.src[d] + "|retro", m.isola[d], m.gira[d])
+    conta = (int((~visto[0]).sum()), 0, int(d.sum()))
+    m.tieni(visto[0])
+    for a, b in zip(("V", "mat", "src", "isola", "gira"), retro):
+        setattr(m, a, np.concatenate([getattr(m, a), b]))
+    return conta
 
 
 def sistema_facce(m):
@@ -751,7 +790,7 @@ def costruisci(voce, materiale, salva_png, font):
         m.V[q] = (m.V[q] - pp[:, None]) * scala + pp[:, None]
     for nome, arg in spec.get("aggiunte", []):
         AGGIUNTE[nome](m, **arg)
-    via, girate, doppie = sistema_facce(m)
+    via, girate, doppie = (facce_nostre if spec.get("nostra") else sistema_facce)(m)
 
     cache = {}
 

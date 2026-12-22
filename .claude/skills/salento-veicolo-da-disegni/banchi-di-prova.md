@@ -107,3 +107,34 @@ Cosa ha insegnato (il come è in `attrezzi.md` e in `salento-modelli-3d/sportell
 - 402 e 541 avevano gli stessi difetti: rigenerate con il kit corretto (`convesso`, `pesata`, `fianchi`, ruote a 1300) senza
   cambiare forma. Quando si corregge un attrezzo, si rigenerano anche le auto fatte prima;
 - targa e stemma si controllano dopo ogni carrozzeria nuova: `Tools/posa_targhe.py`, poi `Tools/posa_stemmi.py`, poi si guarda dove cade.
+
+## 6. Ciaone 50: la prima a due ruote, dalle foto (dicembre 2026)
+
+Modello `481`, prova del metodo di `moto-dalle-foto.md`: nessun disegno, quattro foto dello stesso motorino (Museo Nicolis) e la scheda.
+- Foto: errore medio 2,5-3,1 pixel. Al calcolo è stato dato solo il passo (1,025 m): il modello è venuto lungo **1,60 m, come la
+  scheda**, che non era stata usata.
+- Sagome dal punto di ogni foto: 93,7 / 92,6 di fianco, 93,1 / 92,1 di tre quarti; contorno a 3-4 mm di mediana, 10-11 mm nel 90%.
+  Una parte è delle foto: vetro del faro trasparente sul bianco, sterzo un po' girato.
+- 46 pezzi, 14.900 triangoli nella zip e 13.800 nell'FBX (4.000 di ruote a raggi).
+- Stimati: quello che sta fra i due carter, il lato interno della forcella, il cavalletto alzato.
+
+Cosa ha insegnato: gli attrezzi delle auto (`scafo_a_binari`, vetri, fessure) qui non servono, ne sono nati altri (`kit_moto.py`,
+`Tools/foto_veicolo.py`); la foto di tre quarti dà le larghezze che il fianco non ha; il convertitore delle moto scaricate rovinava un
+modello già pulito (`"nostra"`).
+
+## 7. Gilerra Saturnu 500: il motore a vista (dicembre 2026)
+
+Modello `523`, prova del punto 4b di `moto-dalle-foto.md`: sei foto dello stesso esemplare (Museo Nicolis) e la scheda, monocilindrico
+del 1952 con motore, scarico, catena e ammortizzatori tutti fuori.
+- Foto: errore medio 1,6-2,2 pixel (circa 2 mm); le viti del motore, viste in tre foto, tornano entro 2 mm.
+- Sagome dal punto di ogni foto: 96,1 / 94,0 di fianco, 95,3 / 95,6 / 94,6 / 96,2 di tre quarti; contorno a 2-5 mm di mediana. Al primo
+  giro era già 93,5-96,0: i giri dopo sono serviti ai pezzi dentro il contorno.
+- Scheda: larga 0,67 m (0,68), alta 1,03 (1,03), lunga 2,18 (2,10). La lunghezza della scheda non può valere per questa versione: passo e
+  gomme da soli fanno 2,12 m.
+- 65 pezzi, 38.500 triangoli nella zip e 35.000 nell'FBX, 2.500 da lontano. È **il doppio del Ciaone e più delle scaricate** (che col
+  loro budget vanno da 8.000 a 27.000): il prezzo del motore a vista. Pesano soprattutto motore, telaio e dadi.
+- Stimati: il lato interno dei carter, quello che sta sotto il serbatoio, il cavalletto alzato, la larghezza dello scudo del freno dietro.
+
+Cosa ha insegnato: **un motore a vista da zero si fa**, il limite era leggere e trasformare cento contorni a mano, e l'ha tolto `profili`;
+le viti danno le profondità; senza scuro fra le alette e senza cavi il motore non sembra vero anche se le misure sono giuste. Non dice
+niente su motori a più cilindri o moderni.

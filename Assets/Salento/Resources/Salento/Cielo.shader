@@ -19,19 +19,10 @@ Shader "Salento/Cielo"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
+            #include "Cielo.cginc"
 
             sampler2D _Nuvole;
             sampler2D _Velo;
-            float4 _CieloAlto;       // colore allo zenit; w = stelle
-            float4 _CieloMezzo;      // colore a mezza altezza
-            float4 _CieloBasso;      // colore all'orizzonte (= nebbia)
-            float4 _CieloBagliore;   // alone attorno al sole; w = forza
-            float4 _CieloLuce;       // parti illuminate delle nuvole; w = quante nuvole di bel tempo
-            float4 _CieloOmbra;      // parti in ombra; w = quanta coltre (0 niente, 1 cielo chiuso)
-            float4 _CieloSole;       // verso il sole; w = quanto si vede il disco
-            float4 _CieloLuna;       // verso la luna; w = quanto si vede
-            float4 _CieloVento;      // x giro delle nuvole, yz scorrimento di veli e coltre, w quantità di veli
-
             struct v2f { float4 pos : SV_POSITION; float3 dir : TEXCOORD0; };
 
             v2f vert (appdata_base v)
@@ -56,8 +47,7 @@ Shader "Salento/Cielo"
                 float gradi = asin(clamp(h, -1.0, 1.0)) * 57.29578;
                 float verso = saturate(dot(d, _CieloSole.xyz));
 
-                float3 c = lerp(_CieloMezzo.rgb, _CieloAlto.rgb, smoothstep(0.15, 0.80, h));
-                c = lerp(_CieloBasso.rgb, c, smoothstep(0.03, 0.36, h));
+                float3 c = cieloSfumatura(h);
 
                 // stelle: una ogni tanto in una griglia, spente vicino all'orizzonte
                 if (_CieloAlto.w > 0.01)
@@ -71,9 +61,8 @@ Shader "Salento/Cielo"
 
                 // alone del sole (al tramonto accende tutto un lato del cielo), poi i dischi
                 float sopra = smoothstep(-0.01, 0.07, h);
-                float alone = pow(verso, 5.0) * 0.35 + pow(verso, 40.0) * 0.40;
-                c += _CieloBagliore.rgb * _CieloBagliore.w * alone * sopra * (1.0 - c * 0.6);
-                float3 oro = lerp(float3(1.0, 0.92, 0.66), float3(1.0, 1.0, 0.97), smoothstep(0.10, 0.40, _CieloSole.y));   // basso è dorato
+                c = lerp(c, cieloAlone(c, verso), sopra);
+                float3 oro = cieloOro();
                 float vampa = saturate(pow(verso, 120.0) * 0.22 + pow(verso, 500.0) * 0.50 + pow(verso, 2500.0) * 0.60) * saturate(_CieloBagliore.w * 1.6);
                 float disco = (1.0 - smoothstep(0.014, 0.027, length(d - _CieloSole.xyz))) * _CieloSole.w;
                 c = lerp(c, oro, max(vampa, disco) * sopra);

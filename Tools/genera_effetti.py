@@ -7,6 +7,10 @@ Texture disegnate per gli effetti particellari (nessuna foto, niente asset ester
   Assets/Salento/Resources/Salento/Effetti/esplosione.png  16 fotogrammi di palla di fuoco che diventa fumo, RGBA
   Assets/Salento/Resources/Salento/Effetti/lampo.png       lampo di bocca dell'arma visto di fronte, RGB su nero
   Assets/Salento/Resources/Salento/Effetti/scintilla.png   puntino luminoso allungato (scintille, braci), RGB su nero
+  Assets/Salento/Resources/Salento/Effetti/acqua.png       velo d'acqua di uno zampillo, che si ripete nei due versi (World/Fontana.cs), RGBA
+  Assets/Salento/Resources/Salento/Effetti/goccia.png      goccia, RGBA
+  Assets/Salento/Resources/Salento/Effetti/cerchio.png     cerchio che si allarga sull'acqua, RGBA
+  Assets/Salento/Resources/Salento/Effetti/alone.png       chiarore di un faro sott'acqua, RGB su nero
 
 Stile PS2: atlanti da 256 px (fotogrammi da 64 px), morbidi, pochi colori.
 Uso:  python3 Tools/genera_effetti.py [--anteprima cartella]
@@ -178,6 +182,49 @@ def scintilla():
     return (np.clip(col, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
+# ---------------------------------------------------------------- acqua
+
+def _rumore_ripetuto(n, sx, sy, seed):
+    """Rumore 0..1 senza giunte, allungato: sx, sy = grandezza delle macchie in pixel nei due versi."""
+    fy, fx = np.meshgrid(np.fft.fftfreq(n), np.fft.fftfreq(n), indexing="ij")
+    v = np.fft.fft2(np.random.default_rng(seed).standard_normal((n, n))) * np.exp(-2 * np.pi ** 2 * ((fx * sx) ** 2 + (fy * sy) ** 2))
+    v = np.real(np.fft.ifft2(v))
+    return np.clip(v / (v.std() * 5) + 0.5, 0, 1)
+
+
+def acqua():
+    n = 128
+    fili = _rumore_ripetuto(n, 2.0, 11, 41)                         # filamenti lungo il getto
+    grumi = _rumore_ripetuto(n, 3.0, 4.5, 42)                       # grumi e buchi
+    a = np.clip((fili * 0.6 + grumi * 0.4 - 0.34) / 0.38, 0, 1)
+    luci = np.clip((_rumore_ripetuto(n, 1.3, 3.0, 43) - 0.60) / 0.18, 0, 1)
+    alfa = np.clip(0.16 + 0.62 * a + 0.4 * luci, 0, 1)
+    v = 0.80 + 0.12 * fili + 0.25 * luci
+    return (np.clip(np.dstack([v * 0.95, v * 0.99, v * 1.02, alfa]), 0, 1) * 255 + 0.5).astype(np.uint8)
+
+
+def _tondo(n):
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    return np.hypot((x + 0.5) / n * 2 - 1, (y + 0.5) / n * 2 - 1)
+
+
+def goccia():
+    r = _tondo(32)
+    return (np.dstack([np.ones_like(r)] * 3 + [np.clip((0.9 - r) / 0.5, 0, 1)]) * 255 + 0.5).astype(np.uint8)
+
+
+def cerchio():
+    r = _tondo(64)
+    a = np.exp(-((r - 0.82) / 0.07) ** 2) + 0.45 * np.exp(-((r - 0.52) / 0.06) ** 2)
+    return (np.dstack([np.ones_like(r)] * 3 + [np.clip(a, 0, 1) * (r < 0.98)]) * 255 + 0.5).astype(np.uint8)
+
+
+def alone():
+    r = _tondo(64)
+    v = np.clip(1 - r, 0, 1) ** 2.2 * 0.75 + np.clip(1 - r / 0.28, 0, 1) ** 1.2 * 0.6
+    return (np.clip(np.dstack([v, v, v]), 0, 1) * 255 + 0.5).astype(np.uint8)
+
+
 # ---------------------------------------------------------------- anteprima
 
 def anteprima(cartella, imgs):
@@ -217,6 +264,9 @@ def main():
     Image.fromarray(imgs["esplosione"], "RGBA").save(os.path.join(OUT, "esplosione.png"))
     Image.fromarray(lampo(), "RGB").save(os.path.join(OUT, "lampo.png"))
     Image.fromarray(scintilla(), "RGB").save(os.path.join(OUT, "scintilla.png"))
+    Image.fromarray(alone(), "RGB").save(os.path.join(OUT, "alone.png"))
+    for nome, f in (("acqua", acqua), ("goccia", goccia), ("cerchio", cerchio)):
+        Image.fromarray(f(), "RGBA").save(os.path.join(OUT, nome + ".png"))
     print("scritte le texture in", os.path.normpath(OUT))
     if "--anteprima" in sys.argv:
         print("anteprima:", anteprima(sys.argv[sys.argv.index("--anteprima") + 1], imgs))

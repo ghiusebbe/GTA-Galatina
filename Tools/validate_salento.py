@@ -139,6 +139,13 @@ def main():
             b = s["bracci"]
             if not b or len(b) % 6 or any(abs(b[i + 2] ** 2 + b[i + 3] ** 2 - 1) > 0.05 or b[i + 5] not in (0, 1) for i in range(0, len(b) - 5, 6)):
                 errors.append(f"towns/{t['id']}.json: semaforo sbagliato a {s['x']}, {s['y']} (rilancia Tools/viabilita.py)")
+        # verde vero dentro il paese (Natura.cs)
+        n = dati.get("natura")
+        if n and (sum(n["tratti"][1::2]) != n["lato"] ** 2 or any(not 0 <= c <= 7 for c in n["tratti"][::2]) or n["lato"] * n["cella"] / 2 % 14):
+            errors.append(f"towns/{t['id']}.json: mappa del verde sbagliata (rilancia Tools/natura_paesi.py)")
+        if len(dati.get("piante", [])) % 4 or any(s["kind"] not in ("sentiero", "gradini", "scalinata", "cascata") or len(s["points"]) < 4 or s["width"] <= 0
+                                                  for s in dati.get("sentieri", [])):
+            errors.append(f"towns/{t['id']}.json: piante o sentieri sbagliati (rilancia Tools/natura_paesi.py)")
         # nei paesi di mare vale la costa vera della maschera: il centro può stare sul porto (Leuca)
         if not t.get("coastal") and not point_in_poly(coast, t["lon"], t["lat"]):
             errors.append(f"città '{t['id']}' fuori dalla costa")
@@ -159,6 +166,19 @@ def main():
             errors.append(f"POI '{p['id']}': servono 'town' oppure lat/lon")
         if p.get("landmark") not in LANDMARKS:
             warnings.append(f"POI '{p['id']}': landmark '{p.get('landmark')}' non gestito da LandmarkBuilder")
+        if p.get("fontana"):                       # acqua viva nella vasca (World/Fontana.cs)
+            f = p["fontana"]
+            try:
+                getti = [[float(n) for n in v.split(",")] for v in f["getti"].split(";")]
+                fari = [[float(n) for n in v.split(",")] for v in f["fari"].split(";")] if f.get("fari") else []
+                if f["raggio"] <= 0 or any(len(g) != 2 for g in getti) or any(len(x) != 3 for x in fari):
+                    errors.append(f"POI '{p['id']}': fontana con raggio nullo, o getti non 'x,d' o fari non 'x,d,raggio'")
+                elif any(math.hypot(*q[:2]) >= f["raggio"] for q in getti + fari):
+                    errors.append(f"POI '{p['id']}': un getto o un faro della fontana cade fuori dalla vasca")
+                if f["ugello"] <= f["acqua"]:
+                    errors.append(f"POI '{p['id']}': gli ugelli della fontana sono sott'acqua")
+            except (KeyError, ValueError, AttributeError) as e:
+                errors.append(f"POI '{p['id']}': campo fontana scritto male ({e!r})")
 
     for r in world["roads"]:
         for s in r["towns"]:

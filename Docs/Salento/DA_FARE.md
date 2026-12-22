@@ -112,6 +112,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Immagini dei personaggi: 512 per volti e vestiti di chi parla, 256 per la folla e per rilievi e riflessi. Tutte caricate, da circa 250 a 53 MB (conto a tavolino).
   - Da fare sul PC: aprire Unity (reimporta 379 immagini), menu "Veicoli: estrai le texture dai modelli", giro di misura a Lecce e confronto con i numeri qui sotto; guardare se si nota il cambio delle auto a 40 m, di giorno, di notte e con una Gazzella che insegue.
 - [ ] **Cielo nuovo** (22/12/2026, sessione cloud, **non provato in Unity**: `World/Cielo.cs`, `Cielo.shader`). Guardare dal PC: cielo azzurro e non rosa, nuvole senza una riga verticale, tramonto alle 18:30 verso il mare a Gallipoli, notte con luna e stelle, i quattro tempi atmosferici, fotogrammi con F3.
+- [ ] **Riflessi sul mare** (22/12/2026, sessione cloud, **non provati in Unity**: `Mare.shader`, `Cielo.cginc`). Guardare dal PC: nessun errore di `Salento/Mare` o `Salento/Cielo` in Console (acqua non rosa), scia del sole a Gallipoli alle 18:30 e all'alba verso est a Otranto, scia della luna, acqua grigia nel temporale, fontane dei paesi, onde che non sfarfallano in lontananza, fotogrammi con F3 in barca.
 - [ ] **Lecce**: 862 MB di mesh contro i 527 di Galatina; alleggerire o caricare a pezzi
 - [ ] **Da fare alla prossima sessione dal PC** (servono Unity e le misure; deciso con l'utente il 15/12/2026)
   1. [x] **Filtro PS2**: fatto il 15/12/2026, la camera disegna direttamente a 480 righe. Scheda video da 10,0 a 9,2 ms a Lecce (circa -10%); sul PC i fotogrammi al secondo non cambiano perché il limite è il processore. Dal 22/12/2026 le righe sono 720 con i bordi lisciati (4 campioni): **da rimisurare dal PC** con il giro di misura; se pesa, si abbassa `bordi` a 2 in `Core/PsxLook.cs`.
@@ -157,6 +158,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro
+  - Scritto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila, lo shader si traduce senza errori; Leuca costruita fuori da Unity col codice vero e guardata). `Tools/natura_paesi.py` legge dal DBT e dalla foto aerea 2023 dove ci sono pineta, macchia, incolto e roccia (quadretti da 3,5 m) e ogni albero; `Natura.cs` li mette in gioco, con la Scalinata Monumentale a gradini veri, la cascata di massi, i sentieri, statue, colonna e croce. Le strade in mezzo al verde sono asfaltate.
+  - Da guardare: fotogrammi al secondo dal porto e in cima alla scalinata (fino a 700.000 triangoli di alberi in vista); si sale e si scende la scalinata senza incastrarsi; i tronchi fermano; erba e sassi sulla collina; nessuna pianta in mezzo alla strada.
+  - Statue, colonna e croce sono forme semplici: i modelli veri sono da fare.
+- [ ] **Uso del suolo spostato**: `Tools/genera_suolo.py` chiede riquadri con proporzioni diverse dall'immagine e il servizio della Regione li allarga: boschi, campi e macchia fra i paesi sono fuori posto in latitudine, fino a circa 4 km veri. Correggerlo cambia la campagna in tutta la mappa. In `natura_paesi.py` è già a posto.
 - [ ] **Isolati grandi**: il centro resta un tetto unico (le terrazze coprono solo la fascia dietro le facciate)
 - [ ] **Rilievo vero**: gobbe e solchi sono solo colore, le facce del terreno restano piane da 25 m
 - [ ] **Riva e porti**: la terra dei paesi di mare finiva di netto nell'acqua, i porti erano un molo finto con quattro scatole
@@ -166,7 +171,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Gallipoli vecchia**: il cerchio del paese tagliava l'isola a metà
   - Scritta il 22/12/2026 in una sessione cloud, **non provata in gioco**. L'isola c'è tutta (`lobi` in `world.json`: un secondo cerchio), con gli isolati veri del DBT, su un pianoro a 7-14 m chiuso dalle mura (`Mura.cs`, `Tools/terrapieni.py`): porto, castello e spiaggia della Purità stanno in basso.
   - Da guardare: salire in auto dal castello alla città; la rampa a piedi dalla Purità; che non si cada attraverso il suolo o le mura lungo il bordo; che i passanti camminino sul pianoro e non dentro il muro; che le auto del traffico non finiscano giù; il tempo di caricamento arrivando a Gallipoli.
-  - Manca: modelli veri di cattedrale di Sant'Agata, ponte del Seicento e mercato del pesce (oggi edifici generici).
+  - Manca: modelli veri del ponte del Seicento e mercato del pesce (oggi edifici generici).
 - [ ] **Isolati in salita**: un isolato intero stava a una quota sola e a valle un muraglione copriva portoni e vetrine (via De Pace a Gallipoli, Castro)
   - Scritto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; i paesi sono stati costruiti fuori da Unity col codice vero e guardati). `OsmTownBuilder.Gradoni`: 462 isolati in 12 paesi diventano file di case, ognuna alla sua quota, con il muro in comune liscio. Castro ha quasi il doppio dei triangoli di prima.
   - Da guardare: fotogrammi al secondo e tempo di caricamento a Castro; si entra nei negozi di via De Pace; nessuna fessura fra una casa e l'altra.
@@ -181,4 +186,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: modello vero di Torre Matta (cannoniere, sale interne) e di Porta Terra (stemma, epigrafe): oggi sono corpi di muro con le misure giuste.
 - [ ] **Nardò**: innestare la Guglia dell'Immacolata dettagliata (`nardo_guglia_immacolata` nello script) nella piazza
 - [ ] **Castello di Gallipoli**: scegliere la versione
+- [ ] **Castello di Gallipoli, torrione e Rivellino** (22/12/2026, sessione cloud, **non provati in Unity**). Da guardare: a piedi dalla banchina del
+  castello sul ponte levatoio, nell'androne, nel recinto col vecchio schermo e su per la scala fino alle mura; che la telecamera nell'androne non
+  finisca nel muro. Idea: proiettare qualcosa sullo schermo la sera, o farne il posto di una missione.
 - [ ] **Paesi non ricontrollati** dopo le ultime modifiche: Copertino e Corigliano (fossati), Torre San Giovanni e Porto Cesareo (scoglio a quota bassa)

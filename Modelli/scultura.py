@@ -854,7 +854,8 @@ def arco_muro(mat, xc, zs, r, x0, x1, zt, d0, d1, n=10):
 
 def pietre_texture(prefisso, seme, spec):
     """Texture di pietra generate e salvate in Modelli/textures: spec = {materiale: ("conci", lato, corsi, per_riga,
-    variazione, fuga, macchie) oppure ("rumore", lato, forza, punti)}."""
+    variazione, fuga, macchie), ("rumore", lato, forza, punti) oppure ("colature", lato, forza, colore) = righe d'acqua in verticale
+    (bronzo che inverdisce, muri di fontana) oppure ("squame", lato, corsi, per_riga) = tronco di palma}."""
     rng = np.random.default_rng(seme)
 
     def sfuma(n, celle):
@@ -882,9 +883,25 @@ def pietre_texture(prefisso, seme, spec):
         t[rng.random((n, n)) < punti] *= 0.72
         return t
 
+    def colature(nome, n, forza, colore):
+        righe = np.repeat(sfuma(n, 32)[:1], n, 0) + 0.6 * np.repeat(rng.uniform(-1, 1, (1, n)), n, 0)     # una riga per colonna, che si perde qua e là
+        quanto = np.clip(0.25 + righe * (0.6 + sfuma(n, 8)) + sfuma(n, 8) * 0.8, 0, 1)[..., None] * min(1.0, forza * 2)
+        t = np.array(kit.COLORS[nome]) * (1 - quanto) + np.array(colore) * quanto
+        return t * (1 + sfuma(n, 16) * forza * 0.5 + rng.uniform(-0.03, 0.03, (n, n)))[..., None]
+
+    def squame(nome, n, corsi, per_riga):
+        y, x = np.mgrid[0:n, 0:n]
+        v, corso = y * corsi / n % 1.0, y * corsi // n
+        xo = x * per_riga / n + (corso % 2) * 0.5
+        u, qui = np.abs(xo % 1.0 - 0.5), xo.astype(int) % per_riga
+        punta = 0.5 - 0.34 * v                                                                 # base di foglia tagliata: larga sotto, chiara in cima
+        luce = np.where(u < punta, 0.72 + 0.55 * v ** 1.5 - 0.25 * u, 0.48)
+        luce = luce * (1 + rng.uniform(-0.16, 0.16, (corsi, per_riga))[corso, qui]) * (1 + np.repeat(rng.uniform(-0.10, 0.10, (1, n)), n, 0))
+        return np.ones((n, n, 3)) * np.array(kit.COLORS[nome]) * luce[..., None]
+
     immagini = {}
     for nome, (tipo, *arg) in spec.items():
-        t = (conci if tipo == "conci" else rumore)(nome, *arg)
+        t = {"conci": conci, "rumore": rumore, "colature": colature, "squame": squame}[tipo](nome, *arg)
         h, w = t.shape[:2]
         if nome in bpy.data.images:
             bpy.data.images.remove(bpy.data.images[nome])
