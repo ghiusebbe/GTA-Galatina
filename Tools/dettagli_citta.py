@@ -5,7 +5,7 @@ Dettagli veri di un paese, aggiunti a Resources/Salento/towns/<paese>.json (da l
   - larghezza delle carreggiate misurata sulle aree stradali del DBT Puglia (strato 51) e larghezza dei
     marciapiedi (strato 50, "su marciapiede"; 0 = la via non ha marciapiede)   -> ways[].width, ways[].marciapiede
   - piazze pedonali e sagrati (strato 50, "area solo pedonale") e aree verdi (strato 19)   -> areas
-  - alberi, lampioni, panchine, fontane, fontanelle, cestini, monumenti da OSM  -> oggetti
+  - alberi, lampioni, panchine, fontane, fontanelle, cestini da OSM, monumenti (forma: monumenti.py) -> oggetti
   - muri, siepi e recinzioni da OSM, muri di sostegno dal DBT (strato 15)                          -> muri
 
 Uso:   blender -b --python Tools/dettagli_citta.py -- galatina [altri paesi...]
@@ -22,6 +22,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import monumenti  # noqa: E402
 import zona  # noqa: E402
 from altezze_dbt import CACHE, RES, QUI, area, centro, dentro, interroga  # noqa: E402
 
@@ -238,20 +239,24 @@ def da_osm(osm_path, local, data, muri_dbt):
 
     PUNTI = {("natural", "tree"): "albero", ("highway", "street_lamp"): "lampione", ("amenity", "bench"): "panchina",
              ("amenity", "fountain"): "fontana", ("amenity", "drinking_water"): "fontanella",
-             ("amenity", "waste_basket"): "cestino", ("historic", "memorial"): "monumento",
-             ("tourism", "artwork"): "monumento"}
+             ("amenity", "waste_basket"): "cestino"}
+    ricordi = []                                           # monumenti: punti e sagome, la forma la decide monumenti.py
     for n in root.iter("node"):
         tags = {t.get("k"): t.get("v") for t in n.iter("tag")}
         for (k, v), kind in PUNTI.items():
             if tags.get(k) == v:
                 ogg(kind, nodi[n.get("id")])
                 break
+        if monumenti.forma(tags):
+            ricordi.append((tags, "n" + n.get("id"), *nodi[n.get("id")]))
 
     MURI = {"wall": ("muro", 1.9), "retaining_wall": ("muro", 1.6), "city_wall": ("muro", 4.0),
             "hedge": ("siepe", 1.3), "fence": ("recinzione", 1.4)}
     for w in root.iter("way"):
         tags = {t.get("k"): t.get("v") for t in w.iter("tag")}
         pts = [nodi[nd.get("ref")] for nd in w.iter("nd") if nd.get("ref") in nodi]
+        if len(pts) >= 2 and monumenti.forma(tags):
+            ricordi.append((tags, "w" + w.get("id"), *centro(pts)))
         if len(pts) < 2 or "building" in tags:
             continue
         if tags.get("barrier") in MURI:
@@ -269,6 +274,9 @@ def da_osm(osm_path, local, data, muri_dbt):
                     ogg("albero", (ax + (bx - ax) * t, ay + (by - ay) * t))
         elif tags.get("amenity") == "fountain" and pts[0] == pts[-1]:
             ogg("fontana", centro(pts))
+
+    mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
+    oggetti += monumenti.scegli(data["town"], data, ricordi, math.cos(math.radians(mondo["origin"]["lat"])), mondo["pois"])
 
     # muri di sostegno del DBT, se OSM non ha già un muro lì vicino
     osm_seg = [(a, b) for m in muri for a, b in zip(m["points"], m["points"][1:])]

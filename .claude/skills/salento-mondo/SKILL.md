@@ -190,7 +190,9 @@ veri, non quelli della mappa ridotta: si cambia solo in `Paesi.km` di `rete_paes
 `dettagli_citta.py` legge `Tools/osm_cache/<paese>.osm` (scaricalo una volta con `osm_download.py --town <paese> --km 0.8`)
 e gli strati DBT 51/50/19/15. Nel DBT le aree stradali vanno da facciata a facciata: la larghezza misurata è
 il totale, e il marciapiede (`ways[].marciapiede`) si stima dal totale dove il DBT non lo disegna.
-Aggiunge `oggetti` (alberi, lampioni, panchine, fontane, strisce...) e `muri` veri.
+Aggiunge `oggetti` (alberi, lampioni, panchine, fontane, strisce...) e `muri` veri. I monumenti li sceglie `monumenti.py`: `forma` da OSM
+(punti e sagome), niente targhe e murales, niente doppioni dei modelli; eccezioni in `Tools/sorgenti/monumenti.json`. Per rifare solo quelli
+si lancia `monumenti.py` con un estratto Overpass (la richiesta è nel docstring).
 
 `altezze_dbt.py` prende dal DBT 2006 della Regione Puglia (servizio ArcGIS pubblico del SIT) le altezze vere
 (EDIFC_QE − quota del terreno) e sostituisce le case `procedurale` con le sagome vere (`kind: "dbt"`).

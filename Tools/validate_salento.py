@@ -34,6 +34,10 @@ LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "ca
 errors, warnings = [], []
 
 
+# quelle che sanno disegnare World/Natura.cs e OsmTownBuilder.cs
+FORME_MONUMENTI = {"statua", "busto", "stele", "croce", "colonna", "obelisco", "scultura", "targa", "caduti"}
+
+
 def point_in_poly(poly, x, y):
     inside = False
     j = len(poly) - 1
@@ -134,6 +138,9 @@ def main():
         controlla_segnali(f"towns/{t['id']}.json", dati, "viabilita.py")
         if len(dati.get("stalli", [])) % 3:
             errors.append(f"towns/{t['id']}.json: posti auto sbagliati (rilancia Tools/viabilita.py)")
+        for o in dati.get("oggetti", []):
+            if o["kind"] == "monumento" and o.get("forma") not in FORME_MONUMENTI:
+                errors.append(f"towns/{t['id']}.json: monumento senza una forma conosciuta a {o['x']}, {o['y']} (rilancia Tools/monumenti.py)")
         if len(dati.get("svolte", [])) % 6 or any(w.get("senso", 0) not in (-1, 0, 1) for w in dati.get("ways", [])):
             errors.append(f"towns/{t['id']}.json: svolte o sensi unici sbagliati (rilancia Tools/viabilita.py)")
         for s in dati.get("semafori", []):

@@ -32,7 +32,7 @@ namespace Salento.World
         public float x, y;
         /// <summary>Solo "paraurti": da che parte finisce il binario, in gradi (0 = nord, 90 = est).</summary>
         public float verso;
-        /// <summary>Solo "monumento" (Tools/natura_paesi.py): statua, croce, colonna, obelisco, scultura, targa. Vuoto = monumento ai caduti.</summary>
+        /// <summary>Solo "monumento" (Tools/monumenti.py, natura_paesi.py): caduti, statua, busto, stele, croce, colonna, obelisco, scultura, targa. Vuoto = stele.</summary>
         public string forma;
     }
 
@@ -1983,7 +1983,7 @@ namespace Salento.World
                 }
             }
 
-            // al centro delle piazze grandi senza un monumento vero: fontana, monumento ai caduti o colonna votiva
+            // al centro delle piazze grandi senza un monumento vero: fontana, colonna votiva o niente
             // (Tools/modelli/chiese_piazze.py), con un blocco di pietra nascosto dentro la base per la collisione
             void CentroPiazza(List<Vector2> poly2)
             {
@@ -1999,12 +1999,12 @@ namespace Salento.World
                 Vector3 p = new Vector3(c.x, 0f, c.y);
                 if (!PolygonUtil.Contains(poly2, c) || !FreePoint(p, 3.5f, 3.5f) || TooClose(furniture, c, 25f)) return;
                 double r = rng.NextDouble();
-                string nome = area >= 2500f && r < 0.35 ? "colonna_votiva" : r < 0.65 ? "fontana_piazza" : "monumento_caduti";
                 float yaw = rng.Next(4) * 90f;
+                if (r >= 0.65) return;   // i monumenti ai caduti sono solo quelli veri, dai dati del paese
+                string nome = area >= 2500f && r < 0.35 ? "colonna_votiva" : "fontana_piazza";
                 lib.AddInstanced(nome, p + Vector3.up * ChiancheY, yaw, Vector3.one, 700f, true);
                 var blocco = solid.Get(mats.PietraLeccese);
                 if (nome == "fontana_piazza") blocco.AddBox(p, new Vector3(3.6f, 0.75f, 3.6f), yaw);
-                else if (nome == "monumento_caduti") blocco.AddBox(p, new Vector3(1.9f, 4f, 1.9f), yaw);
                 else blocco.AddBox(p, new Vector3(1.8f, 3.3f, 1.8f), yaw);
                 furniture.Add(c);
                 lamps.Add(c);
@@ -2238,8 +2238,9 @@ namespace Salento.World
                         Lib(mats).AddInstanced("colonna_votiva", p + Vector3.up * ChiancheY, 0f, Vector3.one, 700f, true);
                         solid.Get(mats.PietraLeccese).AddBox(p, new Vector3(1.8f, 3.3f, 1.8f), 0f);
                         furniture.Add(p2); break;
-                    case "monumento" when Lib(mats).Has("monumento_caduti"):
+                    case "monumento" when o.forma == "caduti" && Lib(mats).Has("monumento_caduti"):
                         Lib(mats).AddInstanced("monumento_caduti", p + Vector3.up * ChiancheY, 0f, Vector3.one * 0.8f, 700f, true);
+                        solid.Get(mats.PietraLeccese).AddBox(p, new Vector3(1.5f, 3.2f, 1.5f), 0f);   // nascosto nel dado: ci si sbatte contro
                         furniture.Add(p2); break;
                     case "fontana":
                         mbStone.AddCylinder(p, 1.9f, 0.55f, 14);
