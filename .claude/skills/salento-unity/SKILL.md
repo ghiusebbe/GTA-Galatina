@@ -27,11 +27,13 @@ poi cerca `error CS` nel log.
 | `World/MurettiCampi.cs` | Muretti veri sui confini dei campi, creati solo attorno alla camera |
 | `World/Muretto.cs` | Muretto a secco a pezzi: nucleo con collisione + pietre in instancing entro 80 m |
 | `World/Viadotti.cs` | Ponti e terrapieni di strade e ferrovia (i punti da `strade.json`: `ponti`, `rialzi`) |
+| `World/Percorso.cs` | Strada dal giocatore all'obiettivo sulla rete del traffico (`RoadNetwork`); la disegna `Missions/LineaPercorso.cs` sulle due mappe |
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
 | `World/Riva.cs`, `Porti.cs`, `TerraPaese.cs` | Costa dei paesi di mare che scende in acqua, porti, suoli (dati da `Tools/porti.py`) |
 | `World/Mura.cs` | Mura attorno a un pianoro (`Rilievo.Terrapieno`: due quote sullo stesso bordo), rampe, suolo di sopra |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |
+| `Core/AutoLontana.cs` | Veicoli oltre i 40 m: un pezzo e un materiale solo (`Tools/veicoli_lontani.py`), con `LODGroup` |
 | `World/SalentoNavMesh.cs` | NavMesh dinamica attorno al giocatore |
 | `Core/SalentoChatter.cs` | Frasi dei passanti, da `Resources/Salento/frasi_salento.json` (una categoria per situazione) |
 | `Missions/` | Missioni da JSON, HUD, marcatori, salvataggi |
@@ -81,7 +83,8 @@ strumenti che qui non ci sono (Unity CLI, Cinemachine, AudioMixer, Input System,
   saltare i dettagli oltre una distanza, invece di aggiungere LOD a ognuno.
 - **Collisioni**: nei modelli importati `MeshCollider` solo su mesh semplici (`_collider`; la geometria generata ha già un `MeshCollider` per blocco, messo da `MeshBatcher`); arredi piccoli senza collisione o con
   `BoxCollider`. Mai collider sulla mesh dettagliata di una chiesa.
-- **Texture**: ≤ 256 px per i materiali generati, mipmap attive.
+- **Texture**: ≤ 256 px per i materiali generati, mipmap attive. Personaggi: 512 per volti e vestiti di chi parla, 256 per folla,
+  rilievi e riflessi (lo impone `PersonaAnimator.LatoTexture` all'importazione, i PNG restano grandi).
 - **Allocazioni**: niente `new` di liste o stringhe ogni frame in `Update`/`LateUpdate`; niente LINQ nei percorsi caldi.
 - Quando l'utente segnala lag: chiedigli di aprire il **Profiler** (Window → Analysis → Profiler) e dirti cosa pesa
   (CPU: script, fisica, rendering; memoria). Non ottimizzare alla cieca.

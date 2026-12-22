@@ -1622,7 +1622,20 @@
     { "id": "sp_ugento_tricase", "name": "Provinciale Ugento–Tricase", "kind": "provinciale", "muretti": 0.35, "width": 9, "towns": ["ugento", "tricase"] },
     { "id": "sp_casarano", "name": "Provinciale Galatone–Casarano–Ugento", "kind": "provinciale", "width": 9, "towns": ["galatone", "casarano", "ugento"] },
     { "id": "sp_casarano_maglie", "name": "Provinciale Casarano–Maglie", "kind": "provinciale", "muretti": 0.15, "width": 9, "towns": ["casarano", "maglie"] },
-    { "id": "sp_torresangiovanni", "name": "Provinciale Ugento–Torre San Giovanni", "kind": "provinciale", "muretti": 0.2, "width": 9, "towns": ["ugento", "torresangiovanni"] }
+    { "id": "sp_torresangiovanni", "name": "Provinciale Ugento–Torre San Giovanni", "kind": "provinciale", "muretti": 0.2, "width": 9, "towns": ["ugento", "torresangiovanni"] },
+    { "id": "litoranea_adriatica", "name": "Litoranea San Cataldo–Otranto", "kind": "litoranea", "width": 8, "towns": ["sancataldo", "otranto"] },
+    { "id": "litoranea_ionica", "name": "Litoranea Gallipoli–Leuca", "kind": "litoranea", "width": 8, "towns": ["gallipoli", "torresangiovanni", "leuca"] },
+    { "id": "litoranea_cesareo", "name": "Litoranea Porto Cesareo–Porto Selvaggio", "kind": "litoranea", "width": 8, "towns": ["portocesareo", "portoselvaggio"] },
+    { "id": "sp_nardo_galatone", "name": "Provinciale Nardò–Galatone", "kind": "provinciale", "width": 9, "towns": ["nardo", "galatone"] },
+    { "id": "sp_galatina_copertino", "name": "Provinciale Galatina–Copertino", "kind": "provinciale", "width": 9, "towns": ["galatina", "copertino"], "svincolo": "ss101" },
+    { "id": "sp_soleto_lecce", "name": "Provinciale Soleto–Lecce", "kind": "provinciale", "width": 9, "towns": ["soleto", "lecce"] },
+    { "id": "sp_corigliano_otranto", "name": "Provinciale Corigliano–Martano–Otranto", "kind": "provinciale", "width": 9, "towns": ["corigliano", "otranto"], "svincolo": "ss16", "passa": [40.2003, 18.3006] },
+    { "id": "sp_sogliano_corigliano", "name": "Provinciale Sogliano–Corigliano", "kind": "provinciale", "width": 8, "towns": ["sogliano", "corigliano"] },
+    { "id": "sp_cutrofiano_casarano", "name": "Provinciale Cutrofiano–Collepasso–Casarano", "kind": "provinciale", "width": 9, "towns": ["cutrofiano", "casarano"] },
+    { "id": "sp_casarano_gallipoli", "name": "Provinciale Casarano–Gallipoli", "kind": "provinciale", "width": 9, "towns": ["casarano", "gallipoli"] },
+    { "id": "sp_casarano_tricase", "name": "Provinciale Casarano–Ruffano–Tricase", "kind": "provinciale", "width": 9, "towns": ["casarano", "tricase"] },
+    { "id": "sp_maglie_castro", "name": "Provinciale Maglie–Poggiardo–Castro", "kind": "provinciale", "width": 9, "towns": ["maglie", "castro"] },
+    { "id": "sp_castro_tricase", "name": "Provinciale Castro–Andrano–Tricase", "kind": "provinciale", "width": 8, "towns": ["castro", "tricase"], "bivio": "sp_maglie_castro", "bivioDopo": 380 }
   ],
 
   "pois": [

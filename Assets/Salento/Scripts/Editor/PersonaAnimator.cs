@@ -53,8 +53,20 @@ namespace Salento.EditorTools
         {
             if (!assetPath.StartsWith(Heroes)) return;   // Personaggi/<nome>_tex/*.png scritte da rig_ual.py
             var ti = (TextureImporter)assetImporter;
-            ti.maxTextureSize = 1024;
+            ti.maxTextureSize = LatoTexture(assetPath);
             if (Path.GetFileName(assetPath).ToLower().Contains("norm")) ti.textureType = TextureImporterType.NormalMap;
+        }
+
+        /// <summary>
+        /// Lato massimo in gioco (il PNG resta com'è). A 480 righe, nel primo piano dei dialoghi, 512 e 1024 sono uguali; a 256 si
+        /// sfocano i fregi e le mostrine dei carabinieri. Quindi 512 per volti e vestiti di chi parla; 256 per la folla,
+        /// per rilievi e riflessi (norm, specular) e per gli oggetti piccoli.
+        /// </summary>
+        static int LatoTexture(string path)
+        {
+            string f = Path.GetFileName(path).ToLower();
+            bool piccola = path.Contains("/folla_") || f.Contains("norm") || f.Contains("specular") || f.Contains("pistol") || f.Contains("equipment");
+            return piccola ? 256 : 512;
         }
 
         void OnPreprocessAnimation()

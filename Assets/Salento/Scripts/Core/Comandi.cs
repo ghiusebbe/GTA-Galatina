@@ -13,7 +13,7 @@ namespace Salento.Core
     ///   X                 salto / freno a mano / salta la battuta        Y   salire e scendere
     ///   LB                arma successiva / zoom indietro (mappa)        RB  zoom avanti (mappa)
     ///   croce su          azione vicina (missione, negozio, lavoro)      croce destra  radio      croce giù  clacson
-    ///   Start             mappa grande                                   Back  diario
+    ///   Start             mappa grande (A: segnaposto al centro)         Back  diario
     ///   levetta destra premuta   cambia visuale in auto
     /// I pad PlayStation hanno assi e pulsanti in un altro ordine: stessi posti (A = croce, B = cerchio, X = quadrato,
     /// Y = triangolo, Back = Share, Start = Options), tradotti da <see cref="PlayStation"/>.

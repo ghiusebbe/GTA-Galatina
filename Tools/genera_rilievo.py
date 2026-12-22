@@ -330,6 +330,7 @@ def main():
         acc_q, acc_w = np.zeros(h.shape, np.float64), np.zeros(h.shape, np.float64)
         d_min = np.full(h.shape, 1e9)
         PASSO = 10.0
+        fatte = []                                 # (vertici, metri lungo la strada, profilo): servono ai bivi
         for s in json.load(open(strade, encoding="utf-8"))["roads"]:
             pts = np.array(s["points"], np.float64).reshape(-1, 2)
             seg = np.hypot(*np.diff(pts, axis=0).T)
@@ -344,6 +345,15 @@ def main():
                 q[i] = min(q[i], q[i - 1] + PENDENZA_STRADA * PASSO)
             for i in range(len(q) - 2, -1, -1):
                 q[i] = min(q[i], q[i + 1] + PENDENZA_STRADA * PASSO)
+            # bivi: chi si stacca da un'altra strada parte dalla sua quota, e da lì sale o scende con la pendenza giusta
+            if not s.get("tipo"):
+                for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
+                    for altri, al, at, aq in fatte:
+                        nodo = int(np.hypot(*(altri[1:-1] - capo).T).argmin()) + 1 if len(altri) > 2 else 0
+                        if nodo and np.hypot(*(altri[nodo] - capo)) < 0.05:
+                            quota = np.interp(al[nodo], at, aq)
+                            q = np.clip(q, quota - PENDENZA_STRADA * metri, quota + PENDENZA_STRADA * metri)
+                fatte.append((pts, lung, t, q))
             mezza = {"rampa": 6, "raccordo": 9}.get(s.get("tipo"), larghezze.get(s["id"], 9)) * 0.5
             r_piano, r_fine = mezza + 32.0, mezza + 110.0
             rc = int(math.ceil(r_fine / CELLA))
