@@ -134,6 +134,25 @@ namespace Salento.World
         public Material Binario => Textured("binario", "binario", C(130, 122, 112), 0.05f);
         public Material Rotaia => Textured("rotaia", "rotaia", C(110, 96, 88), 0.05f);
         public Material BinarioBordo => Get("binario_bordo", Color.white, 0.05f, LoadTex("binario_bordo"), 1f, LoadTex("binario_bordo") != null);
+        // i ponti: disegni di Tools/modelli/ponti.py
+        public Material Cemento => Textured("cemento", "cemento", C(176, 170, 158), 0.05f);
+        public Material PonteFerro => Textured("ponte_ferro", "ponte_ferro", C(88, 104, 92), 0.1f);
+        public Material Rete => Get("rete", Color.white, 0.1f, LoadTex("rete"), LoadTex("rete") != null ? 0.99f : 0.25f);
+        public Material Zinco => Get("guardrail", C(168, 174, 178), 0.35f);
+        Material m_scarpata;
+        /// <summary>Scarpate dei terrapieni: lo stesso terreno di sotto, che salendo si copre d'erba (Terreno.shader, _Scarpata).</summary>
+        public Material Scarpata
+        {
+            get
+            {
+                if (m_scarpata != null) return m_scarpata;
+                var t = Terreno();
+                if (t == null) return Prato;
+                m_scarpata = new Material(t) { name = "scarpata" };
+                m_scarpata.SetFloat("_Scarpata", 1f);
+                return m_scarpata;
+            }
+        }
         public Material Pietrisco => Get("pietrisco", C(130, 122, 112));
         public Material Cordolo => Textured("cordolo", "cordolo", C(196, 192, 182), 0.06f);     // cordoli dei marciapiedi in pietra chiara
         /// <summary>Mare e fontane: shader Salento/Mare con le onde che scorrono (se manca, il vecchio piano trasparente).</summary>

@@ -17,6 +17,7 @@ Shader "Salento/Terreno"
         _Sabbia ("Sabbia", 2D) = "white" {}
         _Roccia ("Roccia", 2D) = "white" {}
         _Rumore ("Rumore", 2D) = "gray" {}
+        _Scarpata ("Scarpata dei ponti (0 = terreno)", Float) = 0
     }
     SubShader
     {
@@ -29,6 +30,7 @@ Shader "Salento/Terreno"
 
         sampler2D _MainTex, _Campo, _Incolto, _Bosco, _Sabbia, _Roccia, _Rumore;
         fixed4 _Color;
+        float _Scarpata;              // 1 = terrapieno di un ponte (Viadotti.cs): in uv.x c'è l'altezza da terra, e salendo cresce l'erba
 
         sampler2D _SalentoSuolo;      // R incolto, G sottobosco, B sabbia, A roccia (macchia = mezzo R e mezzo G)
         float4 _SalentoSuoloRect;     // xy = angolo in basso (x, z), zw = 1 / lato in metri
@@ -155,7 +157,7 @@ Shader "Salento/Terreno"
 
             float2 uv = w * 0.11;
             float misto = smoothstep(0.3, 0.7, chiazze + fine * 0.3);
-            fixed3 c = sparsa(_MainTex, IN.uv_MainTex, misto);
+            fixed3 c = sparsa(_MainTex, lerp(IN.uv_MainTex, w * 0.05, _Scarpata), misto);
             fixed3 campo = sparsa(_Campo, uv, misto);
             c = lerp(c, campo, f.r * 0.8);
             c *= lerp(0.8, 1.14, f.g);
@@ -173,7 +175,7 @@ Shader "Salento/Terreno"
             float erba = (1 - smoothstep(1.2, 4.5 + chiazze * 4, confine + fine * 2 + medio.x * 2)) * coltura;
             // proprio sul confine l'erba copre del tutto: sotto cambia il campo e si vedrebbe una riga netta
             c = lerp(c, erbaTex * fixed3(0.98, 0.86, 0.74), erba * lerp(0.7, 1, saturate(1.8 - min(confine, f.w))));
-            float muretto = (1 - smoothstep(0.45, 0.7, muro + fine * 0.3)) * coltura * lerp(0.3, 1, smoothstep(40, 130, distance(IN.worldPos, _WorldSpaceCameraPos)));
+            float muretto = (1 - smoothstep(0.45, 0.7, muro + fine * 0.3)) * coltura * (1 - _Scarpata) * lerp(0.3, 1, smoothstep(40, 130, distance(IN.worldPos, _WorldSpaceCameraPos)));
             c = lerp(c, sparsa(_Roccia, uv * 3, misto) * (1.05 + grana * 0.5), muretto);
             float battuta = (1 - smoothstep(1.5, 2.1, f.w + fine)) * smoothstep(0.15, 0.55, f.w + grana * 0.3) * stradella * coltura;
             c = lerp(c, fixed3(0.70, 0.63, 0.52) * (0.45 + dot(campo, fixed3(0.4, 0.4, 0.4))), battuta);   // due carreggiate di polvere chiara, erba in mezzo
@@ -181,7 +183,7 @@ Shader "Salento/Terreno"
             c = lerp(c, tex2D(_Bosco, uv).rgb, m.g);
             // a pelo d'acqua e sui pendii ripidi la terra rossa non c'è: scoglio (la sabbia della mappa resta sabbia)
             float riva = saturate((1.3 - IN.worldPos.y + fine * 0.8) / 0.9);
-            float ripido = saturate((0.93 - IN.worldNormal.y) * 9 + fine);
+            float ripido = saturate((0.93 - IN.worldNormal.y) * 9 + fine) * (1 - _Scarpata);
             fixed3 roccia = sparsa(_Roccia, uv, misto);
             // sulle scarpate la roccia vista dall'alto si stirava a righe: lì si proietta di fianco
             float3 an = abs(IN.worldNormal);
@@ -190,6 +192,9 @@ Shader "Salento/Terreno"
             c = lerp(c, roccia, riva);
             c = lerp(c, tex2D(_Sabbia, uv).rgb, m.b);
             c = lerp(c, roccia, max(m.a, ripido));
+            // terrapieni: al piede il terreno di intorno, poi erba secca con chiazze verdi
+            float su = saturate((IN.uv_MainTex.x + fine * 1.2 + medio.y - 0.35) * 1.6) * _Scarpata;
+            c = lerp(c, lerp(sparsa(_Incolto, uv * 1.7, misto), erbaTex * fixed3(0.88, 0.78, 0.8), smoothstep(0.45, 0.8, chiazze + fine * 0.5) * 0.7), su);
             c *= lerp(0.74, 1.16, largo) * lerp(0.86, 1.1, chiazze) * (1 + grana * 0.12);
             // finto rilievo: le facce del terreno sono piane (25 m), qui il rumore fa da gobbe e solchi di qualche
             // metro, chiari verso il sole e scuri dall'altra parte. Solo colore: collisioni e strade non cambiano.

@@ -898,7 +898,9 @@ def main():
                         else:
                             tipo = "strada_sotto" if nomi_strada[s_["id"]]["kind"] == "superstrada" else "livello"
                     if tipo == "strada_sotto":
-                        o["rialzi"] += [round(sa, 1), round((larga / 2 + 1.2) / max(sen, 0.35), 1)]
+                        # metà luce: mezza strada, 1,7 m fino alle spalle e, di sbieco, l'angolo del ponte (largo 5,2 m) che viene avanti
+                        k = max(sen, 0.35)
+                        o["rialzi"] += [round(sa, 1), round((larga / 2 + 1.7 + 2.6 * math.sqrt(1 - min(1, k * k))) / k, 1)]
                     if tipo == "livello":
                         o["incroci"] += [round(x, 2), round(z, 2), round(ux, 3), round(uz, 3), larga, round(max(sen, 0.35), 2), 2 if sbarre else 1 if larga >= 4.5 else 0]
                     conta[tipo] = conta.get(tipo, 0) + 1

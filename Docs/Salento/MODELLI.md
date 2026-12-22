@@ -55,6 +55,10 @@ sfrangiati e la rotaia, e crea 8 moduli da 3 m tutti diversi (traversine, piastr
 (`Scripts/World/Ferrovia.cs`) la striscia corre su tutta la linea e i moduli si vedono entro 70 m, sopra le traversine dipinte.
 Le misure sono in tutti e due i file: se ne cambi una, cambiala nell'altro.
 
+**Ponti**: `python3 Tools/modelli/ponti.py` (numpy e pillow, niente Blender) disegna cemento, travi di ferro e rete. Le forme le
+costruisce il gioco: `Scripts/World/Viadotti.cs` (terrapieni, cavalcavia) e `Ferrovia.cs` (ponti di ferro). L'erba delle scarpate
+è lo shader del terreno con `_Scarpata` a 1, così al piede si confonde col suolo intorno.
+
 **Muretti a secco**: `python3 Tools/modelli/muretto_secco.py` (numpy e pillow, niente Blender) crea 16 pezzi da 2 m tutti
 diversi (12 interi, 4 mezzo crollati, circa 1.300 triangoli) e 2 testate. Le pietre sono sparse a caso: poche grandi, molte medie,
 zeppe nei buchi. Tre tipi di giunto fanno combaciare i pezzi in qualsiasi ordine, così il disegno non si ripete.
