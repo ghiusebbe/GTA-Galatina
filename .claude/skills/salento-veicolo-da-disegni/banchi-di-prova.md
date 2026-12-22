@@ -107,3 +107,17 @@ Cosa ha insegnato (il come è in `attrezzi.md` e in `salento-modelli-3d/sportell
 - 402 e 541 avevano gli stessi difetti: rigenerate con il kit corretto (`convesso`, `pesata`, `fianchi`, ruote a 1300) senza
   cambiare forma. Quando si corregge un attrezzo, si rigenerano anche le auto fatte prima;
 - targa e stemma si controllano dopo ogni carrozzeria nuova: `Tools/posa_targhe.py`, poi `Tools/posa_stemmi.py`, poi si guarda dove cade.
+
+## 6. Ciaone 50: la prima a due ruote, dalle foto (dicembre 2026)
+
+Modello `481`, prova del metodo di `moto-dalle-foto.md`: nessun disegno, quattro foto dello stesso motorino (Museo Nicolis) e la scheda.
+- Foto: errore medio 2,5-3,1 pixel. Al calcolo è stato dato solo il passo (1,025 m): il modello è venuto lungo **1,60 m, come la
+  scheda**, che non era stata usata.
+- Sagome dal punto di ogni foto: 93,8 / 92,7 di fianco, 93,3 / 92,1 di tre quarti; contorno a 3-4 mm di mediana, 10-11 mm nel 90%.
+  Una parte è delle foto: vetro del faro trasparente sul bianco, sterzo un po' girato.
+- 46 pezzi, 14.900 triangoli nella zip e 13.800 nell'FBX (4.000 di ruote a raggi).
+- Stimati: quello che sta fra i due carter, il lato interno della forcella, il cavalletto alzato.
+
+Cosa ha insegnato: gli attrezzi delle auto (`scafo_a_binari`, vetri, fessure) qui non servono, ne sono nati altri (`kit_moto.py`,
+`Tools/foto_veicolo.py`); la foto di tre quarti dà le larghezze che il fianco non ha; il convertitore delle moto scaricate rovinava un
+modello già pulito (`"nostra"`). Non dice ancora niente sui motori a vista.
