@@ -26,7 +26,7 @@ Scaricati in glTF 1k in `Tools/ref_models/polyhaven/<id>/`; lo script li allegge
 ## Arredi CC-BY (Sketchfab, licenza Creative Commons Attribution 4.0)
 
 Slot, totem, banconi e cassa sono modelli già fatti, scaricati da Sketchfab in `Tools/ref_models/sketchfab/<nome>/model.glb`.
-La licenza CC-BY chiede di citare l'autore: i crediti sono qui e nel `README.md` ("Licenze e crediti").
+La licenza CC-BY chiede di citare l'autore: i crediti sono qui e in `Docs/Salento/CREDITI.md`.
 Lo script li alleggerisce, li riscala alle misure vere e riduce le texture a 128 px.
 
 | nome | Modello (autore) | Link | Uso |

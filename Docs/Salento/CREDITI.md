@@ -1,0 +1,55 @@
+# Licenze e crediti
+
+Pagina del [README](../../README.md). Storia, personaggi e attività commerciali sono inventati. I luoghi pubblici sono reali.
+
+Le voci con **★** hanno una licenza che chiede di citare chi le ha fatte: vanno anche nei crediti dentro il gioco.
+
+## Il codice
+
+- Nato da [SanAndreasUnity](https://github.com/in0finite/SanAndreasUnity) © James King e contributori, licenza MIT (vedi `LICENSE`). README originale: [README_SanAndreasUnity.md](../README_SanAndreasUnity.md).
+
+## Mappa e dati ★
+
+- Mappa: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL); sagome, uso del suolo e altezze degli edifici da DBT e Carta Tecnica Regionale, © Regione Puglia – SIT Puglia (la carta è CC BY 4.0); quote del terreno Copernicus DEM.
+- Dati dei paesi e delle attività: © OpenStreetMap contributors, licenza ODbL.
+- Quote del terreno: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornito nell'ambito di COPERNICUS dall'Unione Europea e dall'ESA.
+
+## Personaggi e animazioni
+
+- Personaggi: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT; da lì viene anche la base dei visi della Pupa e delle statue del Monumento ai Caduti); fiamma dei carabinieri da "Fiamma dei carabinieri.svg" di Wikimedia Commons (pubblico dominio); la mimetica degli avieri è ridipinta sulla stessa base (`Tools/avieri_divisa.py`), animazioni [Quaternius Universal Animation Library 1 e 2](https://quaternius.com/) (CC0), folla di [Scitizia People](https://github.com/kayquer/scitizia-pessoas-64) (CC0). Corpi dei bagnanti: [MakeHuman / MPFB](https://www.makehumancommunity.org/) (`mpfb` e `makehuman_system_assets`, CC0), con le teste di Rocketbox; costumi nostri (`Tools/bagnanti.py`).
+
+## Veicoli ★
+
+Da [Sketchfab](https://sketchfab.com), licenza [CC-BY 4.0](http://creativecommons.org/licenses/by/4.0/), modificati (elenco e link in `Modelli/veicoli_esterni/LEGGIMI.md`).
+
+| Veicolo | Modello originale |
+|---|---|
+| 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 427, 440, 445, 451, 455, 466, 478, 479, 492, 498, 516, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566 e 588 | "Low poly model" di [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky) |
+| Vespetta 462 | "Old Scooter" di [Nadia Ribitis](https://sketchfab.com/ribitis) |
+| 461 | "Red Motorcycle" di [dgeraci](https://sketchfab.com/dgeraci) |
+| 521 | "Motorcycle" di [eriklys](https://sketchfab.com/eriklys) |
+| 463 | "Honda Magna 750cc" di [Beep (62thman)](https://sketchfab.com/k_413775) |
+| 586 | "moto guzzi v-twin" di [Alexios Apokaukos](https://sketchfab.com/Alexios_Apokaukos) |
+| 468 | "Dt125" di [Emanuel Restrepo Velez (e-restrepo1114)](https://sketchfab.com/EmanuelRestrepoVelez) |
+| 522 | "yamaha yzf-r3 2017" di [Emanuel Restrepo Velez (e-restrepo1114)](https://sketchfab.com/EmanuelRestrepoVelez) |
+| 581 | "Cagiva v593" di [Yudha Mfr](https://sketchfab.com/yudhamfr) |
+| 448 | "Vespa 50 Special scooter" di [AlessioPassera](https://sketchfab.com/AlessioPassera) |
+| 471 | "ATV Model 001" di [fsyu2005](https://sketchfab.com/fsyu2005) |
+| Lampeggiante delle auto di servizio | "Lightbar Low Poly" di [Soldier73s](https://sketchfab.com/audypalma) |
+
+- Texture comuni della serie: "Low Poly Car material System" di Daniel Zhabotinsky (licenza Sketchfab Standard).
+- Treno: basato su ["Simple Italian Train 3D model"](https://sketchfab.com/3d-models/simple-italian-train-3d-model-2ce6f009744b4807a25ef5f7b4e36b8b) di [pasticcia](https://sketchfab.com/pasticciona), licenza [CC-BY 4.0](http://creativecommons.org/licenses/by/4.0/), ridipinto e alleggerito.
+- Gli altri veicoli sono nostri.
+
+## Texture, arredi e interni
+
+- Texture dei suoli (sabbia, incolto, sottobosco, roccia, scogliere, seminativo): [Poly Haven](https://polyhaven.com/textures), CC0 (coast_sand_01, grass_path_2, brown_mud_dry, rocks_ground_05, dry_ground_rocks, marble_cliff_06).
+- Arredi urbani: [Poly Haven](https://polyhaven.com/models), CC0 (elenco in `Modelli/props_cc0/LEGGIMI.md`); da lì anche una parte degli arredi dell'officina (`Tools/modelli/officina.py`). I monumenti sono nostri (script Blender in `Modelli/`).
+- ★ Sala slot (interno): slot, totem, banconi e cassa da [Sketchfab](https://sketchfab.com), licenza CC-BY 4.0: "Slot Machine" di deepakyhr, "Train Ticket Machine" di Nader.Kaseb, "Reception Desk" di Guilherme Sena, "Reception Desk" di mrhopps, "Cash register - Free low poly" di LagzDesign (link in `Tools/sorgenti/sala_slot_interno/LEGGIMI.md`); gli altri arredi da Poly Haven (CC0).
+- ★ Officina (interno): ponte sollevatore, banchi, gru per motori, portagomme, carrelli, sgabello, cric, pannello forato e fusti da [Sketchfab](https://sketchfab.com), licenza CC-BY 4.0 (autori e link in `Tools/sorgenti/officina_interno/LEGGIMI.md`).
+
+## Schermo, icone e video
+
+- HUD: icone delle armi da "10 pixel weapons" di pixelmannen (OpenGameArt, CC0) e "Gray Fist" (Openclipart, CC0); carattere [Passion One](https://fonts.google.com/specimen/Passion+One) (SIL OFL 1.1). Dettagli in `Assets/Salento/Resources/Salento/Hud/LEGGIMI.md`.
+- Icone delle mappe: [Maki](https://github.com/mapbox/maki) (Mapbox) e [Temaki](https://github.com/rapideditor/temaki) (Rapid), CC0.
+- ★ Filmati di calcio sul televisore della sala: spezzoni da partite di [VBS - Italia](https://www.youtube.com/channel/UCdvpwpJp6y7pqE9tgtiA7yw) e [FLASH SPORT](https://www.youtube.com/watch?v=JIzvyjBdyK0) su YouTube, licenza [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), tagliati, rimpiccioliti, senza audio, senza loghi né tabelloni (dettagli in `Tools/sorgenti/video_calcio/tagli.json`).

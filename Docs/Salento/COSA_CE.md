@@ -1,0 +1,276 @@
+# Cosa c'è nel gioco, nei dettagli
+
+La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento per argomento.
+
+- **Il mondo**: [Mappa del Salento](#mappa-del-salento) · [Paesi reali](#paesi-reali) · [Centri storici](#centri-storici) · [Strade, muretti e tetti](#strade-muretti-e-tetti) · [Chiese e piazze](#chiese-e-piazze) · [Viabilità e segnaletica](#viabilità-e-segnaletica) · [Semafori](#semafori) · [Locali](#locali) · [Vita in strada](#vita-in-strada) · [Cielo](#cielo) · [Stile PS2](#stile-ps2)
+- **Storia e missioni**: [Storia](#storia) · [Sistema missioni](#sistema-missioni) · [Scene delle missioni](#scene-delle-missioni)
+- **Giocare**: [HUD](#hud) · [Combattimento](#combattimento) · [Polizia](#polizia) · [Veicoli e barche](#veicoli-e-barche) · [Aeroporto militare](#aeroporto-militare) · [Attività](#attività) · [Radio](#radio) · [Animazioni](#animazioni)
+- **Modelli e modding**: [Modelli 3D](#modelli-3d) · [Veicoli e pubblicità](#veicoli-e-pubblicità) · [Modding](#modding)
+
+## Il mondo
+
+### Mappa del Salento
+
+- Generata a runtime da `world.json`.
+- **Costa** vera da OpenStreetMap: circa 2.000 punti, allineata ai paesi di mare.
+- **29 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino... con le marine di San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
+- **Superstrade** a doppia carreggiata (SS101 Lecce–Gallipoli, SS16 Lecce–Maglie–Otranto, SS274 Gallipoli–Leuca) con guard-rail, svincoli, cavalcavia e cartelli come quelli veri.
+- **Statali, provinciali e litoranee**: da un paese ai vicini si va quasi sempre diretti, e lungo tutta la costa, da San Cataldo a Otranto, Leuca, Gallipoli e Porto Cesareo.
+- **38 stradine di campagna** dove passano quelle vere (Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna e a qualche spiaggia.
+- **Ferrovia** con 19 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre.
+- **Ponti e sottopassi** dove ci sono davvero: cavalcavia su terrapieni d'erba con travi, piloni e reti, ponti di ferro su spalle di tufo per il treno.
+- **Stazione di Lecce** vera: atrio che si attraversa a piedi, orologio, pensiline sulle quattro banchine, lo scalo e i tronchini in fondo ai binari.
+- **Uliveti**, anche quelli seccati dalla Xylella. Quello di nonna Tetta è mezzo sano e mezzo secco, con l'aia, le reti per la raccolta e il casolare crollato in cui si entra. Poi pini, lecci, palme e pajare.
+- **Muretti a secco** di pietre vere tutte diverse (con tratti crollati) e guard-rail ai bordi delle strade, messi dove li segnano OpenStreetMap e la carta della Regione e alternati a tratti aperti da cui si esce nei campi.
+- **Campi** di forma e misura diversa orientati come la strada vicina, divisi da muretti a secco con i varchi e da stradelle bianche.
+- **Monumenti**: Guglia di Soleto, Faro di Leuca, castelli, chiese in pietra leccese.
+- Distanze fra paesi in scala ~1:3 (un po' più larghe attorno a Galatina, se no i paesi si toccano), paesi in scala 1:1.
+- **Rilievo** vero, con le quote del terreno dal modello Copernicus: Galatina ~80 m, le serre fino a ~190 m. Strade e paesi seguono salite e discese.
+- **Falesie** a picco da Otranto a Leuca, a Porto Selvaggio e a Sant'Andrea, alte come quelle vere fino a 26 m, con strati di calcare, grotte e frane da cui si risale; scogli bassi con le pozze dove la costa è bassa.
+- **Spiagge**: quasi 29 km, dove sono davvero. Sabbia chiara sullo Ionio e dorata sull'Adriatico, battigia, posidonia, dune con la staccionata, acqua bassa e turchese in cui si cammina prima di nuotare.
+- **Lidi**: un'ottantina, con ombrelloni e lettini, chiosco, cabine, bagnino e pedalò (c'è anche il Lido Ombrellone Selvaggio della radio), e in mezzo la spiaggia libera.
+- **Gente in costume** che prende il sole, fa il bagno, passeggia sulla riva e sta al chiosco: tanta a metà mattina e nel pomeriggio, meno a pranzo o col brutto tempo, nessuno di notte.
+- **Campagne** dall'uso del suolo vero della Regione Puglia: uliveti e seminativi a campi, pinete, macchia, incolti, spiagge di sabbia e scogliere, ognuno dov'è davvero. I suoli e i campi sono sfumati fra loro da uno shader, e attorno al giocatore ci sono ciuffi d'erba, cespugli e sassi.
+- Nei campi vigne, orti con lo spaventapasseri, serre, pannelli solari, balle di fieno e papaveri, fichi d'India e agavi lungo i muretti, casolari (anche in rovina), pozzi, vasche, traìni, menhir, dolmen e specchie, e i pali della luce lungo le strade.
+- I palazzi restano dritti (piani e tetti orizzontali, la base scende fino a terra).
+- Anteprime: [il rilievo](rilievo_anteprima.png) e [l'uso del suolo](suolo_anteprima.png).
+
+### Paesi reali
+
+- Tutti i 29 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap.
+- Sagome degli edifici dal DBT Puglia e altezza vera casa per casa dalla Carta Tecnica Regionale (31.000 corpi di fabbrica misurati).
+- Isolati veri tutti al loro posto, anche al bordo del paese.
+- Larghezza vera delle vie, marciapiedi rialzati con cordolo, alberi, arredi, aree verdi e muri di cinta in tufo al loro posto.
+- Ogni paese si costruisce quando ti avvicini e si smonta quando ti allontani.
+- Nei paesi di mare c'è la costa vera, che scende in acqua con scogli, spiagge, banchine e massi, e i porti hanno pontili, fanali e più di 2.000 barche ormeggiate dove stanno nella realtà.
+- Gallipoli vecchia c'è tutta: l'isola intera sul suo pianoro, chiusa dalle mura a picco sul porto e sulla spiaggia della Purità.
+- Otranto vecchia ha le sue: bastione sul porto, Torre Matta, Porta Terra e Porta Alfonsina da attraversare, il castello dentro il fossato coi pini, dove si passeggia sotto i ponti ad archi.
+- Nelle vie in salita gli isolati sono file di case a gradini, ognuna alla sua altezza, con porte e serrande a livello della strada e un piano in più dove il terreno scende (Castro, Otranto, Leuca, via De Pace a Gallipoli).
+- A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri, e la Scalinata Monumentale dell'Acquedotto da salire a piedi, con la cascata di massi in mezzo.
+- Monumenti alle coordinate reali.
+- Anteprima: [tutti i paesi sulla mappa](minimappa.png).
+
+### Centri storici
+
+- Intonaci diversi casa per casa (calce a pennello, frattazzo, spruzzato fine), con la vernice vecchia che si sfoglia.
+- Pietra leccese in conci da 25-30 cm, dorata, chiara o vecchia: ogni chiesa ha la sua.
+- 46 stili di facciata da foto vere: case a corte, a schiera, palazzi e botteghe del centro di Galatina; pietra leccese a vista, balaustre e balconi lunghi a Lecce, Nardò, Galatone, Copertino e Maglie; calce bianca e case pastello nei paesi di mare.
+- Ogni paese usa soprattutto gli stili della sua zona.
+- Crepe, intonaco caduto sul tufo, vernice sfogliata, colate e macchie d'umido sparsi a caso (`Facciata.shader`), diversi da casa a casa: qualcuna quasi pulita, qualcuna malmessa.
+- Tende dei negozi una diversa dall'altra (`SiepiTende.cs`): a tinta unita, a righe larghe, strette o doppie, con fasce e bordi chiari; a telo, a cappottina o spezzate; orlo dritto, a smerli, a punte o a merli; nuove o scolorite dal sole.
+- Finestre, portali, balconi ed edicole votive (teca a vetri, nicchia, cornice barocca, con santi diversi, anche San Paolo) sono pezzi 3D sopra il disegno.
+- Vie del centro a chianche, qualche centimetro sotto l'asfalto.
+
+### Strade, muretti e tetti
+
+- Chianche di calcare chiaro nei centri, marciapiedi a mattonelle, sterrati e pietrisco con la loro grana, guaina a teli sui tetti piani.
+- Tre versioni per tipo: asfalto nuovo sulle vie principali, consumato o rattoppato sulle altre, con buche, toppe, scavi e crepe sparsi a caso (`Asfalto.shader`), mai uguali da una via all'altra.
+- Pajare in pietra chiara, dorata o vecchia coi licheni a seconda della zona.
+- Coppi e prati dei parchi misti, nuovi o vecchi, verdi o secchi.
+- Siepi e fioriere di otto piante (pitosforo, alloro, lentisco con le bacche, rosmarino, oleandro, bouganvillea, gerani, mezza secca), squadrate, bombate o a cespugli, coi ciuffi che spuntano dal bordo (`Tools/genera_texture_suoli.py`).
+- Siepi basse attorno ai parchi, coi varchi per entrare, e villette di periferia arretrate, col giardino davanti, la siepe e i pilastrini del cancello.
+
+### Chiese e piazze
+
+- Le chiese dei paesi senza un modello proprio hanno i fianchi con lesene, finestroni e porta laterale, e la facciata sul lato giusto (controllato paese per paese sulle foto aeree della Regione): barocca a due ordini con volute, nicchie dei santi e campanile a cupoletta di maiolica, romanica a capanna col rosone e il protiro, intonacata col campanile a vela, cappella.
+- Davanti, il sagrato a chianche con i gradini e i paracarri.
+- Al centro di molte piazze grandi una fontana in pietra leccese o una colonna votiva col santo; statue, busti, croci, stele e monumenti ai caduti stanno dove sono davvero; gradini di pietra davanti ai portoni delle case vecchie.
+- Modellati sul vero, con colonne, telamoni, santi scolpiti, stemmi e iscrizioni:
+  - **Galatina**: la Chiesa Madre e la Torre dell'Orologio.
+  - **Lecce**: Santa Croce, la Colonna di Sant'Oronzo, la Basilica del Rosario, San Matteo (con la facciata curva, la "colonna del diavolo" e il campanile a vela) e il Sedile con la chiesetta di San Marco (si entra nella sala a vetri, dove c'è la statua antica di Sant'Oronzo).
+  - **Nardò**: San Domenico.
+  - **Soleto**: la Guglia di Raimondello.
+  - **Gallipoli**: la Cattedrale di Sant'Agata.
+  - **Galatone**: il Santuario del Crocifisso, e adesso tutto il suo centro storico.
+  - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
+- Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
+- A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
+- La Cappella di San Paolo a Galatina è dov'è davvero, dentro Palazzo Tondi-Vignola: si entra nella cappella con l'altare e, dal portone, nella corte col pozzo delle tarantate.
+- La Pupa di Piazza Alighieri (la "Lampada senza luce" di Gaetano Martinez) è una fontana vera: quattro zampilli a calice che salgono e ricadono, l'acqua increspata, il rumore quando ti avvicini e, di notte, i fari sott'acqua.
+- Nel giardino di Piazza Alighieri, in mezzo all'aiuola tonda, c'è il Monumento ai Caduti di Galatina, alto quasi 11 metri: il fante di bronzo sulla roccia, la lampada votiva, in cima la Patria con l'insegna romana e, sul retro, la quadriga.
+
+### Viabilità e segnaletica
+
+- Sensi unici, rotatorie, limiti, ZTL, divieti di sosta e svolte vietate veri (OpenStreetMap) in tutti i paesi, rispettati dal traffico, che si ferma agli stop e dà la precedenza.
+- Cartelli italiani ai loro posti, 118 tipi: stop, precedenze, divieti, limiti, sosta con gli orari, scuole, dossi, ZTL, parcheggi, inizio e fine del paese.
+- Indicazioni agli incroci grandi coi paesi vicini e i km veri, targhe di marmo coi nomi delle vie e numeri civici, passi carrabili, specchi.
+- Sull'asfalto: strisce, STOP, frecce di corsia, limiti, SCUOLA, BUS, posti auto bianchi, blu, gialli e per disabili (con le auto parcheggiate dentro), carico e scarico, isole zebrate, cordoli gialli e neri.
+- Fra i paesi: chilometriche, delineatori, frecce nelle curve strette, avvisi e croci dei passaggi a livello, bivi, cantieri coi coni.
+- Dove la mappa non segna stop, precedenze e cartelli minori, sono dedotti dalle strade con le regole del Codice.
+
+### Semafori
+
+- 65 incroci e attraversamenti con il semaforo in 15 paesi, nei punti veri (OpenStreetMap, controllati sulle foto aeree): verde a turno fra le due strade, giallo, linea d'arresto.
+- Le auto si fermano al rosso e fanno la coda.
+
+### Locali
+
+- ~1.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
+- Alcune insegne e cartelloni sono fatti a mano con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`); le insegne a bandiera sporgono dal muro.
+
+### Vita in strada
+
+- **Minimappa** del Salento: vie ed edifici veri, obiettivi e missioni, e in viola la strada da fare fino all'obiettivo o al segnaposto che metti sulla mappa grande. Nei paesi è nitida, a 0,75 m per pixel.
+- **Mappa grande** a tutto schermo col tasto Tab, disegnata dal gioco coi dati veri: si ingrandisce verso il puntatore con la rotellina (o Q/E) e si trascina col mouse. Più ti avvicini più cose compaiono, da tutto il Salento a 160 m: campi, vie coi nomi, case, giardini, barche ai moli, botteghe. Vedi [il centro di Galatina](mappa_centro.png).
+- Sulla mappa ci sono icone per missioni, attività, tamburelli, stazioni e monumenti, con un elenco cliccabile che ti porta alla più vicina.
+- **Traffico** con auto guidate dall'IA sulle strade vere e **pedoni** che passeggiano sui marciapiedi dei paesi.
+- I passanti commentano in dialetto quello che succede (il tempo, la sera, la tua macchina) e protestano se li sfiori o li urti con l'auto.
+- I passanti sono persone vere come i protagonisti (Microsoft Rocketbox, 23 facce diverse, con la faccia animata), e fra loro non girano più copie dei personaggi della storia.
+- In spiaggia i bagnanti stanno stesi, seduti o in acqua, parlano del mare in dialetto, e se si spara o gli arriva addosso un'auto si alzano e scappano.
+- I passanti derubati non spariscono sotto gli occhi.
+- Di sera si accendono le luci delle vie, una ogni 12 metri circa: pali e lanterne a muro si alternano (nei vicoli dove il palo non ci sta e davanti ai portoni, lanterna a muro).
+- La luce è un trucco leggero, pensato anche per i telefoni: una mappa di luce vista dall'alto ricorda per ogni punto il lampione più vicino, e lo shader lo illumina come una lampada vera (selciato, facciate di fronte e piani alti).
+- La lanterna ha un alone visibile fino in fondo alla via (come le corone di GTA San Andreas), e solo i lampioni più vicini fanno una luce vera, debole, per illuminare le persone.
+- Case e strade usano uno shader proprio, semplice, al posto dello Standard di Unity.
+
+### Cielo
+
+- Azzurro sfumato con le nuvole bianche che girano piano col vento, veli sottili in alto, sole e luna con l'alone, stelle.
+- Segue l'ora e il meteo: alba e tramonto arancio e viola, scirocco lattiginoso di sabbia, coltre grigia quando è coperto, cielo nero coi lampi nel temporale.
+- Il sole sorge a est e tramonta a ovest: a Gallipoli va giù verso il mare.
+- All'orizzonte sfuma nella foschia (`World/Cielo.cs`, `Cielo.shader`, nuvole da `Tools/genera_cielo.py`).
+- Il mare riflette il cielo di quel momento: azzurro con le nuvole di giorno, arancio al tramonto, grigio nel temporale, con la scia del sole o della luna spezzata dalle onde.
+
+### Stile PS2
+
+- Filtro leggero: immagine a 720 righe, morbida e con i bordi lisciati, e una correzione colore che cambia con l'ora: giorno caldo e saturo senza bianchi bruciati, tramonto arancio, notte blu scura con la luna che fa ombre e le pozze dei lampioni che si staccano.
+- I fari si accendono al tramonto col loro ritmo vero (Punta Palascia un lampo ogni 5 secondi, Leuca tre ogni 15, Torre San Giovanni due secondi accesa e due spenta).
+- Luce ambiente a tre toni (cielo, orizzonte, riflesso della pietra da terra); texture piccole ma filtrate, misure degli edifici vere (DBT Puglia).
+- Le regole sono in [STILE.md](STILE.md).
+
+## Storia e missioni
+
+### Storia
+
+- 23 missioni principali in 6 capitoli, da Galatina a Santa Maria di Leuca, più 37 missioni secondarie nei paesi.
+- Dialoghi in dialetto salentino con traduzione.
+- Vedi [STORIA.md](STORIA.md).
+
+### Sistema missioni
+
+- Missioni in JSON, senza scrivere codice: dialoghi, spostamenti, veicoli, nemici, alleati, timer, ora del giorno, incendi.
+- I luoghi possono cambiare con la storia: in "L'ulivo che brucia" gli ulivi secchi del nonno prendono fuoco davvero, col fumo che si vede dalla strada, e restano neri col cartello del parco agrivoltaico.
+- Vedi [MISSIONI.md](MISSIONI.md).
+
+### Scene delle missioni
+
+- I dialoghi delle missioni sono scene come nei GTA: bande nere, la telecamera stacca su chi parla (campo largo, di spalle, primo piano) e si muove piano, i personaggi camminano, gesticolano, fumano, si girano e si picchiano mentre parlano; segnalini e minimappa spariscono.
+- "Il ritorno" è la prima missione scritta così.
+- Ogni battuta può avere un umore: chi parla punta il dito arrabbiato, abbassa la testa triste, si mette le mani nei capelli, si tira indietro sorpreso coi palmi aperti, ride, implora a mani giunte o alza le spalle.
+- Uccio e i 12 personaggi della storia hanno la faccia animata (da Microsoft Rocketbox): muovono le labbra sulle parole della battuta, sbattono le palpebre e cambiano espressione; i passanti che chiacchierano muovono la bocca.
+- Chi parla si riconosce da solo in tutte le missioni (dal nome o dal personaggio) e le note di recitazione del copione diventano gesti ed espressioni.
+- In auto le chiacchiere scorrono mentre guidi verso la meta, già segnata: se sbatti chi parla si zittisce e quando torni a guidare tranquillo ridice la battuta interrotta; se scendi la chiacchierata aspetta.
+- Chi chiacchiera con te sale davvero in macchina e scende all'arrivo.
+- Le telefonate cominciano con lo squillo e, se sei fermo a piedi, Uccio si porta il telefono all'orecchio (con il telefonino in mano, anche i passanti che telefonano); nei sottotitoli chi parla al telefono ha il nome azzurro col simbolo ☎ (♫ se parla alla radio).
+- Le battute secche durano poco, così gli scambi veloci restano veloci.
+
+## Giocare
+
+### HUD
+
+- All'avvio il logo del gioco compare sopra uno di tre dipinti, a caso: Apetta fra gli ulivi, festa in piazza, Pandora a Porto Selvaggio (`Resources/Salento/Hud/caricamento_1..3.jpg`).
+- Quasi ogni paese (e Porto Selvaggio) ha un logo suo, da Lecce a Torre Colimena, Salice Salentino e Tuglie: la prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto.
+- I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo).
+- In alto a destra, come nei GTA: icona dell'arma, ora, barra rossa della vita, soldi e stelle di ricercato.
+- Poi obiettivi con distanza e direzione, sottotitoli, tachimetro con lo stato del mezzo, tasti a schermo secondo la situazione (a piedi, in auto, in barca, a nuoto), diario (**J**).
+
+### Combattimento
+
+- Pugni e armi da fuoco con mira, salto e accovacciamento, telecamera libera.
+- La mira si aggancia da sola al nemico vicino al mirino (poco col mouse, di più col pad).
+- Ogni colpo d'arma da fuoco dà un rinculo che alza un attimo la visuale e una piccola scossa, più forti con doppietta e fucile.
+- A mani nude Uccio scatta sul bersaglio, i colpi spingono indietro e interrompono chi li prende.
+- La vita risale da sola dopo 10 secondi senza danni.
+- Ricovero all'ospedale quando si viene messi KO.
+
+### Polizia
+
+- Livello di ricercato da 1 a 5 stelle: per seminarli sparisci dalla vista, cambia auto o rivernicia in officina; da 3 stelle trovi posti di blocco.
+- Con una stella sola non sparano: ti corrono dietro e, se ti restano addosso, ti arrestano (multa e rilascio in paese); dalla seconda tirano fuori la pistola.
+- Le "Gazzelle" dei Carabinieri inseguono sulle strade vere, con lampeggianti e sirena.
+- Non scatta negli scontri delle missioni.
+- I carabinieri hanno la divisa vera (berretto con la fiamma, bandoliera bianca, alamari, banda rossa) con i segni del grado (carabiniere, appuntato, maresciallo) e ognuno ha una faccia diversa, scelta a caso.
+
+### Veicoli e barche
+
+- Si possono rubare le auto, anche con qualcuno dentro.
+- Fisica di guida rifatta, esplosioni con palla di fuoco e scintille, fumo dal motore danneggiato sempre più scuro, auto in fiamme e relitti che fumano (particellari in `Core/Effetti.cs`).
+- Gli sportelli (auto, furgoni, camion, Ape) si aprono quando sali e scendi, i vetri si rompono con colpi e botte, paraurti e fari si rovinano.
+- Quando si accendono le luci, i fari a scomparsa della Ferruri Testadura e della Lancetta Stratosfera si alzano.
+- In moto si sta seduti sulla sella con le mani strette sulle manopole e i piedi sulle pedane (chinati in avanti sulle sportive) e in curva piegano insieme moto, ruote e pilota.
+- Officina come in GTA: arrivi al volante, la serranda si alza ed entri; dentro la telecamera gira attorno all'auto e scegli vernice, cerchi, alettoni e motore vedendoli prima di pagare.
+- In mare si nuota e si guidano gozzi e motoscafi.
+
+### Aeroporto militare
+
+- La base aerea vera, a nord di Galatina, a grandezza naturale e ricostruita sulla mappa: pista 14/32 di 2 km con numeri, soglie e luci di bordo, raccordi, piazzali, cinque hangar, ricoveri dei jet, torre di controllo, caserme, serbatoio a scacchi, radar, 8 km di rete col filo spinato e quindici altane.
+- Funziona come Fort Zancudo: davanti ai due cancelli esce l'avviso, se entri (anche volando sotto i 70 m) dopo due secondi e mezzo scattano quattro stelle, la sirena e gli avieri che sparano, con altri che arrivano di corsa finché sei dentro.
+- Fuori dalla rete ci pensano i Carabinieri.
+- Sui piazzali ci sono quattordici jet da addestramento Maccarruni M-33 da rubare: si decolla, si fanno virate, giri della morte e tonneau, si atterra dove c'è spazio; se va male ti lanci col seggiolino e scendi col paracadute.
+- Sotto le ali hanno due cannoni: i colpi scoppiano dove arrivano (persone, auto, altri jet, la sbarra dei cancelli), il mirino segna il punto esatto e si aggancia da solo a militari e pattuglie vicini alla linea di tiro, mai ai passanti; sparare sulla base fa scattare le quattro stelle anche da lassù.
+- Lo stormo ("Scuola di volo «Le Cuccuasce»") è inventato.
+
+### Attività
+
+- Si aprono nei marcatori viola (**E**).
+- **Sala slot e "virtualini"**: nella sala si entra a piedi, come un centro scommesse.
+  - Ai banconi, ai totem e alla cassa c'è il terminale SalentoBet, rosso e bianco come il logo, con il palinsesto a conto alla rovescia, la schedina singola o multipla e lo scontrino.
+  - La giornata si guarda in diretta sui televisori o a tutto schermo, con spezzoni di calcio veri a bassa risoluzione montati a caso secondo la partita virtuale, quando ci sono in `Tools/sorgenti/video_calcio/`.
+  - Sopra c'è la grafica da TV di SalentoBet: tabellone coi colori delle squadre, scheda con le quote su fondo neutro prima del fischio, fascia del gol, fine primo tempo e risultato finale.
+  - Si sentono la folla, l'"ohhh" sui tiri, il boato ai gol e i fischi dell'arbitro, fatti dal gioco.
+  - Poco dopo il fischio finale i risultati escono sul televisore e una freccia ti dice dove guardarli, poi ti porta alla cassa a riscuotere.
+- **Pasticceria e bar**: il caffè leccese fa correre di più.
+- **Ferramenta/armeria**, **officina e garage**, **taglie**.
+- **Treno**, nelle stazioni: si sceglie il paese, si paga il biglietto (4 € più 70 centesimi al chilometro) e si arriva, con l'orologio avanti del tempo del viaggio.
+- A piedi l'officina ripara e noleggia; le modifiche si fanno entrando con l'auto (dentro c'è un'officina vera: ponte a due colonne, banchi, gomme, fusti d'olio, il calendario del ricambista e in fondo l'insegna dell'officina).
+- Corse a tempo tra paesi (**L** su auto e moto).
+- Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello.
+- Da collezionare: i 10 Tamburelli della Taranta.
+
+### Radio
+
+- In auto e in barca (**R**): Radio Norma, Radio Grecìa (con le notizie di Ninetta sui capitoli fatti), TeleRamo FM e Radio Eden (reggae e raggamuffin salentino).
+- Ogni stazione suona i brani che trova nella sua cartella in `Resources/Salento/Radio/`; la musica si abbassa quando qualcuno parla e si spegne quando scendi.
+
+### Animazioni
+
+- I passanti fermi parlano al telefono, stanno a braccia conserte, fumano o parlano a gesti con la mano a pigna; agli spari vicini alcuni si buttano giù con le mani sulla testa e poi scappano, e attorno a una rissa la gente si ferma a guardare.
+- Uccio apre la portiera e si infila in auto, scende dall'auto e dalla Vespa; chi viene derubato dell'auto finisce a terra e si rialza.
+- Il terzo colpo a mani nude è un calcio, la mazza si dà con tutto il corpo, e calci e mazzate buttano a terra.
+- Si muore in due modi. Saltando contro un muretto basso Uccio ci sale sopra con le mani, e dopo un volo alto rotola o cade a terra.
+
+## Modelli e modding
+
+### Modelli 3D
+
+- **Monumenti** fatti con script Blender da foto vere. Per esempio la Quercia Vallonea di Tricase, nel suo posto vero sulla strada per il mare; la Basilica di Santa Caterina, con facciata raddrizzata, affreschi e volte; il Castello di Gallipoli, col Rivellino in cui si entra dal ponte levatoio (dentro c'è il vecchio cinema all'aperto).
+- **Veicoli presi da Sketchfab** (cinquanta, CC-BY), modulari, nello stile che faranno tutti: `Modelli/veicoli_esterni.py`.
+  - Gli sportelli davanti delle auto si aprono: sono tagliati sulla fessura vera di ogni auto, con spessore, pannello interno e cerniera (in su quelli della Lamborghina Diavulu).
+  - Fra questi la Gazzella dei Carabinieri, la Pantera della Polizia, il taxi di Lecce e l'ambulanza del 118, con le livree dipinte con Nano Banana sulle viste del modello (`Tools/livree_viste.py`, `Tools/livree_ritaglia.py`).
+  - Poi la Vespetta, otto fra moto e scooter e un quad (`Modelli/moto.py`: Ducatti, Moto Guzzo, Aprilla, Cagivo e la Vespetta della pizzeria col bauletto), il furgone della Pasticceria De Paolis, l'auto dei Vigili del Fuoco e il carro attrezzi.
+- **Veicoli nostri**, fatti da zero con l'"officina" (`Modelli/officina/`: ricette che costruiscono il veicolo nel formato della serie, con le texture comuni del material system, e lo passano dallo stesso convertitore):
+
+  | Veicolo | Com'è | Da cosa è misurato |
+  |---|---|---|
+  | Ape 50 | | Disegno in proiezione ortogonale: combacia al 95-97% con le tre viste |
+  | Lancetta Stratosfera | Fari a scomparsa | Disegni quotati, sagoma controllata sopra al disegno |
+  | Fiet 128 (402) | Utilitaria anni '70: muso inclinato, paraurti con la gomma, sportelli che si aprono | Disegno a quattro viste e scheda tecnica: 95-99% |
+  | Fiet Duo (436) | Utilitaria di fine anni '80 a tre porte: paraurti di plastica nera, fasce sui fianchi, sportelli che si aprono | Disegno a quattro viste: 95-99% |
+  | Fiet Cinquino (401) | La piccola tonda degli anni '60: mezzo tetto di tela, feritoie del motore dietro, sportelli che si aprono | Disegno a quattro viste: 95-97% |
+  | Ciaone 50 (481) | Motorino a pedali | Quattro foto vere dello stesso esemplare (`Tools/foto_veicolo.py`) |
+  | Gilerra Saturnu 500 (523) | Moto rossa dei primi anni '50 col motore tutto a vista: alette, carburatore, catena, scarico, cavi | Sei foto, allo stesso modo |
+
+- **Arredi urbani** CC0 in GPU instancing.
+- Vedi [MODELLI.md](MODELLI.md).
+
+### Veicoli e pubblicità
+
+- I veicoli hanno nomi di marche storpiate (Fiet Pandora, Piaggo Apetta, Alfa Remo Giulietto, Lancetta Dedalo, Mercedez...), mostrati quando sali, e lo stemma della marca sulla mascherina (fatto con l'IA).
+- Targhe italiane con le misure vere, diverse per epoca (nere con la provincia arancione, bianche, moderne con le bande blu), da moto, da cinquantino, dei Carabinieri, della Polizia e dei Vigili del Fuoco, con un numero a caso per ogni auto.
+- Le auto parcheggiate sono soprattutto utilitarie e pick-up da campagna.
+- Lungo le strade ci sono cartelloni illustrati con marchi salentini storpiati (Caffè Quinta, Birra Ruffo, Radio Norma, Ferrovie del Sud Estremo, La Notte della Tarantola...).
+
+### Modding
+
+- Personaggi, vestiti, veicoli, missioni, negozi e mappa sono file JSON: si estende il gioco senza scrivere C#.
+- Vedi [MODDING.md](MODDING.md).

@@ -9,7 +9,7 @@ quanto segue, perché sono scritte per progetti diversi da questo:
 
 | Skill | Quando | Cosa cambia in questo progetto |
 |---|---|---|
-| `unity-physics` | `Car`, `Boat`, armi, esplosioni, collisioni, trigger | `Ped` usa `CharacterController` (per spostarlo spegni e riaccendi il controller); l'urto auto→pedone sta in `Car.OnCollisionEnter`. Query sempre con `~0, QueryTriggerInteraction.Ignore` e buffer `static` `NonAlloc`. Ignora la parte 2D. |
+| `unity-physics` | `Car`, `Boat`, armi, esplosioni, collisioni, trigger | `Ped` usa `CharacterController` (per spostarlo spegni e riaccendi il controller); l'urto auto→pedone sta in `Car.Investi` (da `OnCollisionEnter`): l'auto riprende la velocità di prima, il pedone vivo viene spinto di lato. Query sempre con `~0, QueryTriggerInteraction.Ignore` e buffer `static` `NonAlloc`. Ignora la parte 2D. |
 | `unity-navmesh` | Percorsi, `SalentoNavMesh` | La NavMesh non è cotta: `SalentoNavMesh` la aggiorna attorno al giocatore. I personaggi **non usano `NavMeshAgent`**: chiedono la direzione a `Ped.PathDirection`. Non aggiungere agenti né `NavMeshSurface`. |
 | `game-ai` | `PedAI`, `VehicleAI`, `WantedSystem` | `PedAI` è una macchina a stati con `enum Mode` e timer: estendila, niente behavior tree o librerie nuove. Gli esempi sono in GDScript: prendi le regole, non il codice. |
 | `performance-optimization` | Lag, scatti, FPS | Vale insieme alla sezione Prestazioni di `SKILL.md`. Ignora le parti su Godot, Unreal, Roblox. |

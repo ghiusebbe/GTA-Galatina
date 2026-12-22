@@ -1,0 +1,277 @@
+{
+ "nota": "Cinque foto risolte insieme con un calcolo fatto apposta (non con Tools/camera_da_foto.py): incognite le camere, il lato, il pilastro, le quote; vincolo: quattro pilastri uguali e altezza degli occhi plausibile. Metri veri, z = 0 sulla piazza, x verso San Marco, y verso il retro (la piazza sta a y negativa). Scarto medio 2-6 pixel sugli ingrandimenti.",
+ "scala": {
+  "fattore_scelto": 1.04,
+  "da": {
+   "altezza di San Marco nella CTR (7,1 m)": 1.04,
+   "larghezza di San Marco in OSM": 1.03,
+   "tetto nell'ortofoto 2022": 0.96,
+   "sagoma OSM del Sedile (comprende la cornice)": 1.12
+  },
+  "incertezza": "circa 7%"
+ },
+ "camere": {
+  "v14": {
+   "posizione": [
+    -27.5,
+    51.51,
+    1.1
+   ],
+   "focale_su_larghezza": 2.178,
+   "centro_spostato": [
+    0.0,
+    0.0
+   ],
+   "rotazione_righe_destra_giu_avanti": [
+    [
+     -0.9169,
+     -0.3988,
+     -0.0131
+    ],
+    [
+     0.0628,
+     -0.1118,
+     -0.9917
+    ],
+    [
+     0.3941,
+     -0.9102,
+     0.1276
+    ]
+   ]
+  },
+  "n0": {
+   "posizione": [
+    -46.48,
+    32.77,
+    1.17
+   ],
+   "focale_su_larghezza": 2.23,
+   "centro_spostato": [
+    0.0,
+    0.0
+   ],
+   "rotazione_righe_destra_giu_avanti": [
+    [
+     -0.5757,
+     -0.8176,
+     0.0035
+    ],
+    [
+     0.0905,
+     -0.068,
+     -0.9936
+    ],
+    [
+     0.8126,
+     -0.5717,
+     0.1132
+    ]
+   ]
+  },
+  "nom": {
+   "posizione": [
+    -20.42,
+    -27.37,
+    1.35
+   ],
+   "focale_su_larghezza": 0.732,
+   "centro_spostato": [
+    0.0,
+    0.0
+   ],
+   "rotazione_righe_destra_giu_avanti": [
+    [
+     0.9354,
+     -0.353,
+     -0.0209
+    ],
+    [
+     0.0335,
+     0.1472,
+     -0.9885
+    ],
+    [
+     0.352,
+     0.924,
+     0.1495
+    ]
+   ]
+  },
+  "b03": {
+   "posizione": [
+    6.26,
+    -20.51,
+    1.42
+   ],
+   "focale_su_larghezza": 0.817,
+   "centro_spostato": [
+    0.054,
+    0.101
+   ],
+   "rotazione_righe_destra_giu_avanti": [
+    [
+     0.9962,
+     0.0843,
+     -0.0221
+    ],
+    [
+     -0.0386,
+     0.1987,
+     -0.9793
+    ],
+    [
+     -0.0782,
+     0.9764,
+     0.2012
+    ]
+   ]
+  },
+  "v02": {
+   "posizione": [
+    -26.81,
+    -6.17,
+    6.35
+   ],
+   "focale_su_larghezza": 0.882,
+   "centro_spostato": [
+    0.192,
+    0.045
+   ],
+   "rotazione_righe_destra_giu_avanti": [
+    [
+     -0.0567,
+     -0.9984,
+     -0.001
+    ],
+    [
+     0.015,
+     0.0001,
+     -0.9999
+    ],
+    [
+     0.9983,
+     -0.0567,
+     0.0149
+    ]
+   ]
+  }
+ },
+ "sedile": {
+  "mezzo_lato_x": 4.83,
+  "mezzo_lato_y": 4.99,
+  "pilastro": 1.74,
+  "muro_rientrato": 0.34,
+  "zoccolo": 1.69,
+  "pavimento": 1.05,
+  "ovali_z": [
+   [
+    2.0,
+    3.94
+   ],
+   [
+    4.24,
+    6.2
+   ],
+   [
+    6.55,
+    8.56
+   ],
+   [
+    8.82,
+    10.72
+   ],
+   [
+    11.02,
+    12.94
+   ]
+  ],
+  "arcone_dentro_x_z": [
+   [
+    2.66,
+    5.5
+   ],
+   [
+    2.6,
+    6.13
+   ],
+   [
+    2.31,
+    6.86
+   ],
+   [
+    1.66,
+    7.58
+   ],
+   [
+    1.02,
+    8.09
+   ],
+   [
+    0.42,
+    8.47
+   ],
+   [
+    0,
+    8.7
+   ]
+  ],
+  "arcone_fuori_x_z": [
+   [
+    3.12,
+    5.5
+   ],
+   [
+    2.93,
+    6.55
+   ],
+   [
+    2.33,
+    7.62
+   ],
+   [
+    1.66,
+    8.28
+   ],
+   [
+    1.02,
+    8.72
+   ],
+   [
+    0.45,
+    9.01
+   ],
+   [
+    0,
+    9.17
+   ]
+  ],
+  "balaustra_z": [
+   10.36,
+   11.32
+  ],
+  "loggia_imposta_e_chiave": [
+   12.53,
+   13.26
+  ],
+  "architrave": 13.5,
+  "cima": 14.82
+ },
+ "san_marco": {
+  "x": [
+   4.42,
+   10.1
+  ],
+  "avanza_sui_pilastri": 0.31,
+  "profondita": 8.8,
+  "altezza": 7.12,
+  "asse_portale_x": 7.14,
+  "porta": [
+   1.13,
+   2.44
+  ],
+  "lunetta_raggio": 0.76,
+  "oculo_centro_z": 5.3,
+  "oculo_raggio": 0.47
+ }
+}

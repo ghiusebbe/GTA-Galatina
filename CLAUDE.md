@@ -45,7 +45,8 @@ Per il codice C#: compila, o di' chiaramente che non hai potuto compilare.
 
 - **Dati prima del codice**: missioni, luoghi, veicoli e personaggi si cambiano nei JSON.
 - **Stile PS2 con misure vere** (`Docs/Salento/STILE.md`). Niente persone, clan o marchi reali.
-- **README**: se cambia qualcosa che si vede o si usa, aggiorna `README.md` nello stesso commit.
+- **README**: è corto apposta. Se cambia qualcosa che si vede o si usa, aggiorna nello stesso commit la pagina di dettaglio
+  (`Docs/Salento/COSA_CE.md`, `COMANDI.md`, `STRUTTURA.md`, `CREDITI.md`); `README.md` solo per numeri, requisiti e novità grosse.
 - **Modelli**: aggiorna `Docs/Salento/MODELLI_ELENCO.md` nello stesso commit quando fai, rifai o togli un modello.
 - **Prima di pushare fai `git fetch`**: altre sessioni lavorano in parallelo e toccano gli stessi file (README, elenchi).
 - Asset esterni solo CC0 o con licenza compatibile, annotati dove dice la skill dei modelli.
