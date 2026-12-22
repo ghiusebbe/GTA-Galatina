@@ -34,6 +34,7 @@ poi cerca `error CS` nel log.
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |
 | `Core/AutoLontana.cs` | Veicoli oltre i 40 m: un pezzo e un materiale solo (`Tools/veicoli_lontani.py`), con `LODGroup` |
+| `Core/Targhe.cs` | Targhe italiane al posto di quelle dei modelli: un foglio di disegni e un materiale per tutte (`Tools/genera_targhe.py`, `Tools/posa_targhe.py`) |
 | `World/SalentoNavMesh.cs` | NavMesh dinamica attorno al giocatore |
 | `Core/SalentoChatter.cs` | Frasi dei passanti, da `Resources/Salento/frasi_salento.json` (una categoria per situazione) |
 | `Missions/` | Missioni da JSON, HUD, marcatori, salvataggi |

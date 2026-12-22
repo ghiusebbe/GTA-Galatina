@@ -8,6 +8,8 @@ Assets/Salento/Resources/Salento/VeicoliLontani/<n>.bytes, che esce da qui.
   - le ruote diventano dischi a 12 lati, con il colore vero di gomma e cerchio;
   - la carrozzeria da verniciare resta bianca e segnata: il colore glielo dà il gioco, lo stesso dell'auto intera;
   - le livree dipinte (Gazzella, ambulanza, taxi...) si semplificano meno e usano il materiale dell'auto intera;
+  - al posto della targa del modello ci sono due rettangoli dove il gioco monta le sue (Tools/posa_targhe.py), col loro
+    colore medio: una targa nera non deve diventare bianca allontanandosi;
   - moduli opzionali e lampeggianti restano fuori: i primi sono spenti, i secondi li disegna sempre il gioco.
 
 Le misure sono nel sistema delle ruote (centro delle quattro ruote; x a destra, y in alto, z avanti), come in
@@ -21,6 +23,7 @@ L'anteprima mette l'auto intera (dietro) e quella lontana (davanti) viste a <met
 import collections
 import glob
 import hashlib
+import json
 import math
 import os
 import re
@@ -159,6 +162,43 @@ def direzioni():
     return out
 
 
+def targhe_di(numero):
+    """Le targhe che il gioco monta su un veicolo: quattro angoli (x destra, y avanti, z su) e colore medio di ognuna."""
+    import bpy
+    import numpy as np
+    from mathutils import Vector
+
+    def carica(nome):
+        with open(os.path.join(RISORSE, nome), encoding="utf-8") as f:
+            return json.load(f)
+    posto = next((v for v in carica("targhe_veicoli.json")["veicoli"] if str(v["model"]) == numero), None)
+    if posto is None:
+        return []
+    v = next(v for v in carica("veicoli.json")["veicoli"] if str(v["model"]) == numero)
+    tipo = v.get("targa") or ("moto" if v.get("tipo") in ("moto", "ape") else "moderna")
+    d, out = carica("targhe.json"), []
+    im = bpy.data.images.load(os.path.join(RISORSE, "targhe.png"))
+    larg, alt = im.size
+    px = np.empty(larg * alt * 4, np.float32)
+    im.pixels.foreach_get(px)
+    px = px.reshape(alt, larg, 4)
+    for lato, verso in (("ant", 1), ("post", -1)):
+        p = posto.get(lato)
+        if not p:
+            continue
+        f = next(x for x in d["formati"] if x["id"] == p["formato"])
+        c = next(x for x in d["targhe"] if x["tipo"] == tipo and x["formato"] == p["formato"])
+        y, x = int(c["v"] * alt), int(c["u"] * larg)
+        col = tuple(float(k) for k in px[y:y + int(c["h"] * alt), x:x + int(c["w"] * larg), :3].mean((0, 1)))
+        a = math.radians(p["pitch"])
+        n = Vector((0, verso * math.cos(a), math.sin(a)))
+        su = Vector((0, -verso * math.sin(a), math.cos(a))) * f["alt"] / 2
+        dx = su.cross(n).normalized() * f["larg"] / 2
+        m = Vector((p["l"], p["f"], p["u"]))
+        out.append(((m - dx - su, m + dx - su, m + dx + su, m - dx + su), col))
+    return out
+
+
 def fai(fbx, fuori):
     import bpy
     import numpy as np
@@ -192,6 +232,7 @@ def fai(fbx, fuori):
     nomi = [m.name for o in ob.values() if o.type == "MESH" for m in o.data.materials if m]
     tinta = next((v for v in VERNICI if any(n.startswith(v) for n in nomi)), "vernice")
     mat = Materiali()
+    targhe = targhe_di(os.path.splitext(os.path.basename(fbx))[0])
 
     # tutti i triangoli: (posizioni, normale, uv, materiale, è_di_ruota)
     tri, tri_ruota = [], [[] for _ in range(4)]
@@ -216,6 +257,8 @@ def fai(fbx, fuori):
                 continue
             uv = [tuple(uvl[i].uv) for i in lo] if uvl else [(0, 0)] * 3
             m = me.materials[t.material_index] if me.materials else None
+            if targhe and m and m.name.startswith("targa"):
+                continue
             v = ((a, b, c), n.normalized(), uv, m, n.length / 2)
             tri.append(v) if r is None else tri_ruota[r].append(v)
 
@@ -256,6 +299,9 @@ def fai(fbx, fuori):
         elif cat == VERNICE:
             col = (1.0, 1.0, 1.0)
         gruppi[cat, t[3].name if t[3] else ""].append((t[0], col))   # un gruppo per materiale: la targa non si mescola col paraurti
+
+    for i, ((a, b, c, d), col) in enumerate(targhe):
+        gruppi[FISSO, "targa_%d" % i] = [((a, b, c), col), ((a, c, d), col)]
 
     # vertici d'uscita, uniti quando sono uguali in tutto
     vert, indici, ind0, ind_livree = [], {}, [], []
