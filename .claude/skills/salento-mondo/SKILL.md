@@ -36,6 +36,8 @@ a celle di 25 m. Lo genera `python3 Tools/genera_rilievo.py` (numpy + pillow; te
 va **rilanciato** quando cambiano costa, paesi (posizione o raggio), luoghi con modello o monumento, porti o `strade.json`:
 il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e attorno ai porti. A riva scende a quota 0 su spiagge, porti e coste basse; dove la
 costa vera è di roccia e a picco resta alta fino all'orlo (`scogliere()`, massimo 26 m) e la parete la costruisce `Riva.cs`.
+Le spiagge le stende `Spiagge.cs` sopra il terreno e sotto l'acqua: chi posa qualcosa vicino alla riva chiede `Spiagge.Leggi` (quota della
+sabbia, metri dall'acqua) o `SalentoWorld.SullaSabbia`. Lidi e ombrelloni li mette `Lidi.cs`; per un posto da lasciare libero basta un `clearRadius`.
 Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono vere ma le distanze accorciate, quindi le
 salite sono più ripide del vero. Un modello su un pendio ripido vuole `"spianata": { "quota": m, "piano": raggio, "raccordo": raggio }` nel luogo
 (vedi `punta_palascia`): decide lui la quota e la rampa, altrimenti a monte del modello nasce una parete; anche la strada che ci passa entro `piano` si mette a quella quota. In riva al mare controlla che tutta
@@ -204,6 +206,14 @@ Un'altezza che sembra sbagliata si controlla nell'estratto `Tools/ctr_cache/<pae
 Prima di lanciarli verifica che leggano gli argomenti da `sys.argv` dopo `--`: se no, adattali o passa i valori
 in un piccolo script. Rispetta le regole dell'API OSM: un download per paese, niente ripetizioni inutili.
 `Tools/preview_map.py` e `preview_town.py` usano PIL, che Blender non ha: per le anteprime renderizza con Blender.
+
+## La base aerea di Galatina
+
+Un luogo solo (`galatina_aeroporto`, `landmark: "aeroporto"`), a scala 1:1 come i paesi. La pianta non si tocca in `aeroporto.json` né nella
+`clearArea` di `world.json`: si cambia `Tools/aeroporto.py` (o i dati veri in `Tools/sorgenti/aeroporto/`) e si rilancia. Dopo, nell'ordine:
+`Tools/modelli/aeroporto.py` se cambiano gli hangar, poi `genera_rilievo.py` (spiana la base a una quota sola), `bordi_strade.py`,
+`genera_minimappa.py`, di nuovo `bordi_strade.py`, `segnali_strade.py`. Se cambia solo qualcosa dentro la rete basta
+`genera_minimappa.py --paesi aeroporto`.
 
 ## Level design di piazze e quartieri
 

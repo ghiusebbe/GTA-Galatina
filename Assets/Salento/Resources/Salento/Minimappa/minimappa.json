@@ -178,6 +178,12 @@
    "minX": 7603.01,
    "minZ": 5176.9,
    "size": 1170
+  },
+  {
+   "id": "aeroporto",
+   "minX": -3080.76,
+   "minZ": 2347.06,
+   "size": 2806.9
   }
  ],
  "note": "Riquadro r<riga>c<col>: riga 0 = nord. Generato da Tools/genera_minimappa.py"

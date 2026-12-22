@@ -128,11 +128,35 @@ namespace Salento.Core
             if (applyClothes || applySkin || applyHair)
                 ApplyMaterialTints(aspect, applyClothes, clothesTint, applySkin, skinTint, applyHair, hairTint);
 
+            if (entry != null && !string.IsNullOrEmpty(entry.texture)) CambiaTexture(aspect, entry.texture);
+
             // 3) Accessori opzionali per la folla / comparse randomizzabili
             if (randomize)
                 TryAttachAccessories(aspect, profile.archetypeId, ref rng);
 
             return profile;
+        }
+
+        static readonly Dictionary<string, Texture2D> s_texture = new Dictionary<string, Texture2D>();
+
+        /// <summary>Mette le texture della cartella sui materiali che ne hanno una con lo stesso nome (sempre senza clonare materiali).</summary>
+        static void CambiaTexture(Transform aspect, string cartella)
+        {
+            foreach (var ren in aspect.GetComponentsInChildren<Renderer>())
+            {
+                var mats = ren.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var sua = mats[i] != null ? mats[i].mainTexture : null;
+                    if (sua == null) continue;
+                    string nome = cartella + "/" + sua.name;
+                    if (!s_texture.TryGetValue(nome, out var nuova)) s_texture[nome] = nuova = Resources.Load<Texture2D>(nome);
+                    if (nuova == null) continue;
+                    ren.GetPropertyBlock(s_mpb, i);
+                    s_mpb.SetTexture(mats[i].HasProperty("_BaseMap") ? "_BaseMap" : "_MainTex", nuova);
+                    ren.SetPropertyBlock(s_mpb, i);
+                }
+            }
         }
 
         static void ApplyMaterialTints(Transform aspect, bool applyClothes, Color clothes, bool applySkin, Color skin, bool applyHair, Color hair)

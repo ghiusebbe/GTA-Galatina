@@ -636,10 +636,10 @@ def fanale(colore):
     return p, [(0, .25, 0, 1.5, .5, 1.5), (0, 2.5, 0, .6, 4.6, .6)]
 
 
-def scrivi(nome, p, scatole=(), tex="props/barche", luci=()):
+def scrivi(nome, p, scatole=(), tex="props/barche", luci=(), materiale=None):
     tondo = lambda a, k: [float(np.round(v, k)) for q in a for v in q]
     parte = {"m": 0, "v": tondo(p.v, 3), "n": tondo(p.n, 3), "uv": tondo(p.uv, 4), "t": [int(i) for i in p.t]}
-    mat = {"name": "deco_masso" if tex == "scoglio" else "deco_barche" if nome.startswith("barca") else "deco_porto", "tex": tex, "color": [1, 1, 1]}
+    mat = {"name": materiale or "deco_masso" if materiale or tex == "scoglio" else "deco_barche" if nome.startswith("barca") else "deco_porto", "tex": tex, "color": [1, 1, 1]}
     json.dump({"materials": [mat], "parts": [parte], "box": [v for s in scatole for v in s], "luci": list(luci)},
               open(os.path.join(RES, "Props", nome + ".json"), "w"), separators=(",", ":"))
     v = np.array(p.v)

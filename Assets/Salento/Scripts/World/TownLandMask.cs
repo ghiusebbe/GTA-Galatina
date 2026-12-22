@@ -102,6 +102,25 @@ namespace Salento.World
 
         /// <summary>Il suolo della cella: 0 terra, 1 cemento, 2 sabbia.</summary>
         public byte SuoloCella(int row, int col) => m_suolo[row, col];
+        /// <summary>Il punto è su una spiaggia del paese?</summary>
+        public bool Spiaggia(Vector3 p)
+        {
+            ToCell(p, out int r, out int c);
+            return r >= 0 && c >= 0 && r < m_size && c < m_size && m_suolo[r, c] == 2;
+        }
+        /// <summary>Quanto è sabbia il suolo attorno a un punto: 1 in mezzo, 0 sul confine con la terra. Acqua e cemento non contano.</summary>
+        public float Sabbiosa(Vector2 p)
+        {
+            float gx = (p.x - m_center.x + m_meta) / m_cell - 0.5f, gy = (p.y - m_center.z + m_meta) / m_cell - 0.5f, somma = 0f;
+            int c = Mathf.FloorToInt(gx), r = Mathf.FloorToInt(gy);
+            for (int k = 0; k < 4; k++)
+            {
+                int cc = c + k % 2, rr = r + k / 2;
+                bool terra = cc >= 0 && rr >= 0 && cc < m_size && rr < m_size && m_land[rr, cc] && m_suolo[rr, cc] == 0;
+                if (!terra) somma += (k % 2 == 0 ? 1f - gx + c : gx - c) * (k / 2 == 0 ? 1f - gy + r : gy - r);
+            }
+            return Mathf.Clamp01(somma * 2f - 1f);
+        }
         public bool ConCosta => m_riva != null;
         public bool Di(OsmTownData data) => m_zona == data;
 

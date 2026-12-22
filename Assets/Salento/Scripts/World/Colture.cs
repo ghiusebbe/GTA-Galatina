@@ -271,7 +271,7 @@ namespace Salento.World
         {
             var p2 = new Vector2(p.x, p.z);
             if (solido) foreach (var l in m_sgombri) if ((l.p - p2).sqrMagnitude < l.r * l.r) return false;
-            return m_world.IsOnLand(p) && (!m_vicinoLuogo || FuoriDaiLuoghi(p2)) && !(m_vicinoStrada && m_world.DistanceToNearestRoad(p2, out _) < strada)
+            return m_world.IsOnLand(p) && !Spiagge.Asciutta(p.x, p.z) && (!m_vicinoLuogo || FuoriDaiLuoghi(p2)) && !(m_vicinoStrada && m_world.DistanceToNearestRoad(p2, out _) < strada)
                 && !(m_vicinoPaese && m_world.IsInsideAnyTown(p2, 30f));
         }
 

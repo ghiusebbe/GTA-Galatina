@@ -362,6 +362,10 @@ namespace Salento.World
                     Sign(world, poi.name, P.L(0, 2.5f, 0), r);
                     break;
 
+                case "aeroporto":
+                    Aeroporto.Costruisci(world, p, solid, deco, m);
+                    break;
+
                 case "cava":
                     // cava di pietra: blocchi squadrati accatastati e pareti di tufo
                     var rng = new System.Random(SalentoWorld.Hash(poi.id));

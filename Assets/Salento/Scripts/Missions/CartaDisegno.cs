@@ -29,7 +29,7 @@ namespace Salento.Missions
 
         readonly SalentoWorld m_world;
         readonly Material m_mat;
-        readonly Pezzo m_regione, m_strada = new Pezzo();
+        readonly Pezzo m_regione, m_base, m_strada = new Pezzo();
         readonly List<Pezzo> m_paesi = new List<Pezzo>();
         readonly Dictionary<(int x, int z, bool piante), Pezzo> m_campagna = new Dictionary<(int x, int z, bool piante), Pezzo>();
         readonly List<Pezzo> m_visti = new List<Pezzo>(), m_lavori = new List<Pezzo>();
@@ -64,6 +64,12 @@ namespace Salento.Missions
                 m_paesi.Add(new Pezzo { zona = Attorno(centro, dati), prepara = () => (Carta.Paese(centro, dati), NomiPaese(centro, dati)) });
             }
             m_regione = new Pezzo { prepara = () => (Carta.Regione(world.Coast2D, paesi, world.Maschere, world.Roads2D, Suolo.Classe), NomiStrade(world)) };
+            var pianta = Aeroporto.Dati;
+            if (pianta != null)
+            {
+                var centro = new Vector2(Aeroporto.Centro.x, Aeroporto.Centro.z);
+                m_base = new Pezzo { prepara = () => (Carta.Base(centro, pianta), null) };
+            }
         }
 
         static Rect Attorno(Vector2 centro, OsmTownData d)
@@ -123,6 +129,7 @@ namespace Salento.Missions
 
             m_visti.Clear();
             Serve(m_regione);
+            if (m_base != null) Serve(m_base);
             float mezzaH = vista * 0.5f, mezzaW = mezzaH * larga / alta;
             var vede = Rect.MinMaxRect(centro.x - mezzaW, centro.y - mezzaH, centro.x + mezzaW, centro.y + mezzaH);
             if (vista < VistaPaese) foreach (var p in m_paesi) if (p.zona.Overlaps(vede)) Serve(p);
@@ -169,7 +176,7 @@ namespace Salento.Missions
                 }
         }
 
-        bool Libero(Vector2 p) => m_world.IsOnLand(new Vector3(p.x, 0f, p.y)) && !m_world.IsInsideAnyTown(p);
+        bool Libero(Vector2 p) => m_world.IsOnLand(new Vector3(p.x, 0f, p.y)) && !m_world.IsInsideAnyTown(p) && !Aeroporto.Dentro(new Vector3(p.x, 0f, p.y));
 
         void Carica(Pezzo p, List<Carta.Strato> strati)
         {
@@ -242,7 +249,7 @@ namespace Salento.Missions
         public void ButtaTutto()
         {
             Chiudi();
-            Butta(m_regione); Butta(m_strada);
+            Butta(m_regione); Butta(m_base); Butta(m_strada);
             m_cmd.Release();
             if (m_mat != null) UnityEngine.Object.Destroy(m_mat);
         }

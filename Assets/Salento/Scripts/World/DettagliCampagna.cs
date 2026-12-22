@@ -182,7 +182,7 @@ namespace Salento.World
                     case Suolo.Incolto: ciuffi = 0.45f; cespugli = 0.22f; sassi = 0.14f; massi = 0.05f; break;
                     case Suolo.Macchia: ciuffi = 0.2f; cespugli = 0.5f; sassi = 0.12f; massi = 0.06f; break;
                     case Suolo.Pineta: ciuffi = 0.12f; cespugli = 0.2f; sassi = 0.05f; break;
-                    case Suolo.Spiaggia: ciuffi = 0.08f; cespugli = 0f; sassi = 0.04f; massi = 0f; break;
+                    case Suolo.Spiaggia: ciuffi = 0.6f; cespugli = 0.14f; sassi = 0.03f; massi = 0f; break;
                     case Suolo.Roccia: ciuffi = 0.08f; cespugli = 0.1f; sassi = 0.4f; massi = 0.25f; break;
                     default: ciuffi = 0.28f; cespugli = 0.1f; sassi = 0.1f; break;
                 }
@@ -196,6 +196,13 @@ namespace Salento.World
                 var p2 = new Vector2(x, z);
                 if (!m_world.IsOnLand(p) || (vicinoStrada && m_world.DistanceToNearestRoad(p2, out _) < (paese ? 4.5f : 7f)) || (vicinoLuogo && m_world.IsInsidePoiClearance(p2, 2f))) continue;
                 p.y = Rilievo.Quota(x, z);
+                // sulla sabbia niente, sulla duna ciuffi d'erba e cuscini bassi (Spiagge.cs), alla quota della duna
+                if (Spiagge.Leggi(x, z, out var sabbia))
+                {
+                    if (tipo == Tipo.Masso || r2 > sabbia.erba * 1.2f || sabbia.acqua < 9f) continue;
+                    if (tipo == Tipo.CespuglioVerde || tipo == Tipo.CespuglioSecco) scala *= 0.6f;
+                    p.y = Mathf.Max(p.y, sabbia.y);
+                }
                 l.Add((tipo, Matrix4x4.TRS(p, Quaternion.Euler(0, giro, 0), new Vector3(scala, scala * (0.8f + r2 * 0.4f), scala))));
             }
             return l;

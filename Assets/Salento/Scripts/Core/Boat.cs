@@ -318,7 +318,7 @@ namespace Salento.Core
             for (float dist = 8f; dist <= 60f; dist += 3f)    // il porto è 4 m dentro la riva
             {
                 Vector3 p = origin + seaDir * dist;
-                if (!world.IsOnLand(p) && !world.IsOnLand(p + seaDir * 3f))
+                if (!world.IsOnLand(p) && !world.IsOnLand(p + seaDir * 3f) && !World.Spiagge.Secca(p.x, p.z))
                     return new Vector3(p.x, Boat.WaterY, p.z);
             }
             return new Vector3(origin.x + seaDir.x * 16f, Boat.WaterY, origin.z + seaDir.z * 16f);

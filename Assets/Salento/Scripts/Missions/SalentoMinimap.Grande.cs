@@ -18,7 +18,7 @@ namespace Salento.Missions
         // ------------------------------------------------------------------ che cosa si segna
 
         /// <summary>I gruppi dell'elenco a destra, nell'ordine in cui si vedono.</summary>
-        enum Gruppo { Missioni, Secondarie, Obiettivo, Nemici, Taglie, Pattuglie, Scommesse, Mangiare, Ferramenta, Officine, Bacheche, Treni, Tamburelli, Barche, Luoghi, Botteghe }
+        enum Gruppo { Missioni, Secondarie, Obiettivo, Nemici, Taglie, Pattuglie, Scommesse, Mangiare, Ferramenta, Officine, Bacheche, Treni, Tamburelli, Barche, Jet, Luoghi, Botteghe }
 
         /// <summary>Un'icona sulla mappa.</summary>
         struct Segno
@@ -41,6 +41,7 @@ namespace Salento.Missions
             ("Ferramenta", "ferramenta", new Color32(142, 68, 190, 255)), ("Officine", "officina", new Color32(142, 68, 190, 255)),
             ("Bacheche delle taglie", "taglie", new Color32(142, 68, 190, 255)), ("Stazioni", "treno", new Color32(142, 68, 190, 255)),
             ("Tamburelli", "tamburello", new Color32(226, 120, 14, 255)), ("Barche", "barca", new Color32(18, 142, 176, 255)),
+            ("Jet", "aereo", new Color32(92, 112, 58, 255)),
             ("Luoghi", "piazza", new Color32(134, 92, 62, 255)), ("Botteghe", "negozio", new Color32(112, 116, 128, 255)),
         };
 
@@ -49,7 +50,7 @@ namespace Salento.Missions
         {
             { "chiesa", "chiesa" }, { "basilica", "chiesa" }, { "guglia", "torre" }, { "castello", "castello" }, { "faro", "faro" }, { "masseria", "masseria" },
             { "porto", "porto" }, { "piazza", "piazza" }, { "frantoio", "fabbrica" }, { "fornace", "fabbrica" }, { "cava", "cava" }, { "pineta", "pineta" },
-            { "palazzo", "palazzo" }, { "porta", "porta" }, { "quercia", "quercia" }, { "casa", "casa" },
+            { "palazzo", "palazzo" }, { "porta", "porta" }, { "quercia", "quercia" }, { "casa", "casa" }, { "aeroporto", "aereo" },
         };
         static readonly (string pezzo, string icona)[] s_iconaNome =
         {
@@ -98,6 +99,8 @@ namespace Salento.Missions
             var mm = MissionManager.Instance;
             for (int i = 0; i < Boat.All.Count; i++)
                 if (Boat.All[i] != null) Aggiungi(Gruppo.Barche, Boat.All[i].DisplayName, "Barca", Boat.All[i].transform.position, false);
+            for (int i = 0; i < Aereo.All.Count; i++)
+                if (Aereo.All[i] != null && !Aereo.All[i].IsWrecked && Aereo.All[i].Driver == null) Aggiungi(Gruppo.Jet, "Maccarruni M-33", "Jet da addestramento", Aereo.All[i].transform.position, false);
             if (acts != null)
             {
                 for (int i = 0; i < acts.Collectibles.Count; i++)
@@ -571,7 +574,7 @@ namespace Salento.Missions
         /// <summary>Il nome di un luogo a destra della sua icona, o a sinistra.</summary>
         void NomeAccanto(Rect r, in Segno s, float u)
         {
-            float da = s.scritta > 0f ? s.scritta : s.gruppo <= Gruppo.Obiettivo ? 12000f : s.gruppo == Gruppo.Barche ? 700f : 1800f;
+            float da = s.scritta > 0f ? s.scritta : s.gruppo <= Gruppo.Obiettivo ? 12000f : s.gruppo == Gruppo.Barche || s.gruppo == Gruppo.Jet ? 700f : 1800f;
             if (m_vista > da || s.icona < 0) return;
             int corpo = Mathf.RoundToInt((s.gruppo == Gruppo.Botteghe ? 12f : s.gruppo <= Gruppo.Obiettivo ? 15f : 14f) * u);
             float w = Larga(s.nome, corpo), h = corpo * 1.2f;
@@ -838,6 +841,7 @@ namespace Salento.Missions
                 return via == null ? nome : $"{via}, {nome}";
             }
             if (world.DistanceToNearestRoad(p, out var strada) < vicino && strada != null) return strada.name;
+            if (Aeroporto.Dentro(q)) return "Aeroporto militare di Galatina";
             return world.IsOnLand(q) ? "Campagna salentina" : p.x < 2500f ? "Mar Ionio" : "Mare Adriatico";
         }
     }

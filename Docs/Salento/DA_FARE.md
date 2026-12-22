@@ -54,6 +54,20 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: un inseguimento vero (il posto di blocco compare in vista? si riesce ad aggirare?); più Gazzelle per blocco; elicottero o chiodi no.
   - Fatto il 14/12/2026, dopo una partita vera: con una stella sola l'agente sparava e uccideva in 5 s; ora ti blocca e ti arresta (`SalentoGame.Arresta`, multa 40 €, rilascio nel paese più vicino). L'auto appena rubata non vale più come "cambiata": una stella durava 10 s. Provato l'arresto in gioco (24 s dal reato, stando fermi); da provare: scappare a piedi dall'agente.
   - La vita risale da sola: dopo 10 s senza danni, 2 punti al secondo.
+- [ ] **Aeroporto militare** (la "Fort Zancudo" di Galatina): entrare, rubare un jet, scappare
+  - Scritto il 22/12/2026, sessione cloud, **non provato in gioco**. Compila con le librerie di Unity 6000.6; il volo (decollo, virate, giro della morte, stallo, atterraggio, schianto, bordo della mappa) e la costruzione della base sono provati in un banco fuori da Unity, senza fisica vera né grafica.
+  - Da controllare in gioco, una alla volta (l'utente ha chiesto di tenerle qui, 22/12/2026):
+    - [ ] Gli avieri si muovono bene fra gli edifici (NavMesh) e non sparano attraverso i muri.
+    - [ ] Le quattro stelle si riescono a seminare: a piedi, in auto e in volo.
+    - [ ] Il jet è facile da guidare (decollo, virate, atterraggio) e la telecamera lo segue bene.
+    - [ ] Il gioco resta fluido con tutta la base in vista.
+    - [ ] La sbarra dei cancelli si spezza passandoci in auto.
+    - [ ] I jet parcheggiati non toccano ricoveri, muri e altri jet.
+    - [ ] Il cannone dei jet (aggiunto il 22/12/2026): si riesce a colpire qualcosa in picchiata, il mirino sta dove arrivano i colpi e la coda del jet non lo copre, scie e scoppi si vedono da lontano, il rumore non stanca, la visuale non trema troppo.
+    - [ ] La base si legge bene sulla minimappa e sulla mappa grande (`Carta.Base`), con l'icona dell'aereo sui jet liberi.
+  - Numeri stimati da tarare: 2,5 s prima degli spari, 12 guardie e 9 all'assalto al massimo, 70 m di quota vietata, decollo a 216 km/h dopo circa 190 m.
+  - Cannone: provato nel banco fuori da Unity (cadenza uguale da 20 a 144 fotogrammi, mira, muri, mare, il jet non si colpisce da solo). Da tarare in `Weapons`: due colpi per una persona, quattro per incendiare un'auto, tre per un jet fermo; scoppio di 3,5 m, gittata 900 m, mira aiutata entro 2,5 gradi (4 col pad).
+  - Idee per dopo, l'utente non ha ancora scelto: razzi sul jet, un mezzo militare da rubare, una missione che ci porti dentro.
 - [ ] **Attività brevi e frequenti**: consegne con l'Ape, gare tra paesi, pesca, raccolta delle olive
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
@@ -199,6 +213,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Una frana da cui risalire ogni duecento metri circa: fra un'uscita dall'acqua e l'altra di solito 150 m, nel punto peggiore 320 (fra Castro e Tricase).
   - Sistemati insieme: quote, spiagge e rocce vicino ai paesi di mare erano lette fino a qualche centinaio di metri dal punto giusto; una cinquantina di barche ormeggiate stava a ridosso della roccia; l'approdo della Zinzulusa cadeva in una tacca della costa ed è stato spostato di 28 m.
   - Da guardare: Castro, Leuca, Santa Cesarea, Porto Selvaggio, Santa Caterina, Sant'Andrea dal mare e dall'orlo; errori dello shader `Salento/Terreno` in Console; si risale a piedi dalle frane e a nuoto dal piede delle pareti; la barca non si incastra negli scogli e nelle grotte; fotogrammi al secondo lungo la costa (circa 610 mila triangoli su tutta la mappa); le due missioni di Castro che usano l'approdo.
+- [ ] **Spiagge**: erano una fascia piatta di sabbia larga cinque metri, con gli spigoli vivi e il mare subito blu
+  - Scritte il 22/12/2026 in una sessione cloud, **non provate in gioco** (il C# compila; tutte le spiagge sono state costruite fuori da Unity col codice vero, e ne sono state guardate sei). `Spiagge.cs`: sabbia larga 15-38 m che scende piano fin sul fondale, riva curva, dune, schiuma, e la mappa dell'acqua bassa per `Mare.shader`; `SPIAGGIA` in `Terreno.shader` (sabbia asciutta e bagnata, orme, posidonia, conchiglie); `Lidi.cs`: circa 80 lidi, 4.000 ombrelloni, 38 mila oggetti disegnati a copie, con collisioni solo per chioschi, cabine, torrette e barche a riva.
+  - Sistemati insieme: ulivi e pini non crescono più sulla sabbia nei paesi di mare; il fondale è scavato sotto le barche ormeggiate.
+  - Da guardare: Torre Lapillo, Pescoluse, Alimini, San Cataldo, Otranto, San Foca; errori degli shader `Salento/Terreno` e `Salento/Mare` in Console; si entra in acqua a piedi e dopo una trentina di metri si nuota; si guida sulla sabbia; ombrelloni e lettini alla quota giusta; fotogrammi al secondo in un lido affollato (circa 215 mila triangoli di sabbia su tutta la mappa) e tempo di caricamento (`BuildShore` fa più lavoro di prima).
+  - Manca: la gente. Sulle spiagge non c'è ancora nessuno steso o in acqua.
 - [ ] **Gallipoli vecchia**: il cerchio del paese tagliava l'isola a metà
   - Scritta il 22/12/2026 in una sessione cloud, **non provata in gioco**. L'isola c'è tutta (`lobi` in `world.json`: un secondo cerchio), con gli isolati veri del DBT, su un pianoro a 7-14 m chiuso dalle mura (`Mura.cs`, `Tools/terrapieni.py`): porto, castello e spiaggia della Purità stanno in basso.
   - Da guardare: salire in auto dal castello alla città; la rampa a piedi dalla Purità; che non si cada attraverso il suolo o le mura lungo il bordo; che i passanti camminino sul pianoro e non dentro il muro; che le auto del traffico non finiscano giù; il tempo di caricamento arrivando a Gallipoli.

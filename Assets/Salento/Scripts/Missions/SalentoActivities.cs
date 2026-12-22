@@ -385,9 +385,9 @@ namespace Salento.Missions
             {
                 var cand = FindNearbySpot(pp);
                 // Negozi/Bar/Slot/Bacheca si aprono a piedi; solo l'Officina è accessibile anche da dentro l'auto
-                if (cand != null && (cand.type != ActivityType.Garage || cand.garage) && (ped.IsInVehicle || ped.IsInBoat))
+                if (cand != null && (cand.type != ActivityType.Garage || cand.garage) && ped.IsInCraft)
                     cand = null;
-                else if (cand != null && ped.IsInBoat)
+                else if (cand != null && (ped.IsInBoat || ped.IsInPlane))
                     cand = null;
 
                 NearbySpot = cand;

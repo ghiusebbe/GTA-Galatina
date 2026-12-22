@@ -39,6 +39,8 @@ namespace Salento.Core
                     m_ped.CurrentBoat.throttle = 0f;
                     m_ped.CurrentBoat.steering = 0f;
                 }
+                var volo = m_ped.CurrentPlane;     // in volo resta in linea da solo
+                if (volo != null) volo.gas = volo.cabra = volo.vira = volo.rolla = 0f;
                 return;
             }
             var cam = Camera.main;
@@ -48,7 +50,8 @@ namespace Salento.Core
 
             if (Comandi.Giu(enterKey))
             {
-                if (m_ped.IsInBoat) m_ped.ExitBoat();
+                if (m_ped.IsInPlane) m_ped.ExitPlane();
+                else if (m_ped.IsInBoat) m_ped.ExitBoat();
                 else if (m_ped.IsInVehicle) m_ped.ExitVehicle();
                 else
                 {
@@ -56,9 +59,26 @@ namespace Salento.Core
                     float dCar = float.MaxValue;
                     var car = m_ped.IsSwimming ? null : NearestCar(5f, out dCar);
                     var boat = NearestBoat(6.5f, out float dBoat);
-                    if (car != null && (boat == null || dCar <= dBoat)) m_ped.EnterVehicleAnimated(car);
+                    var aereo = NearestPlane(transform.position, PortataAereo, out float dAereo);
+                    if (aereo != null && !m_ped.IsSwimming && (car == null || dAereo <= dCar)) m_ped.EnterPlane(aereo);
+                    else if (car != null && (boat == null || dCar <= dBoat)) m_ped.EnterVehicleAnimated(car);
                     else if (boat != null) m_ped.EnterBoat(boat);
                 }
+            }
+
+            var jet = m_ped.CurrentPlane;
+            if (jet != null)
+            {
+                // tastiera: W/S gas e freno, A/D gira, frecce = cloche (giù = tira su). Pad: grilletti e levetta sinistra
+                bool pad = Comandi.UsaPad;
+                jet.gas = pad ? Comandi.Gas - Comandi.Freno : Asse(KeyCode.W, KeyCode.S);
+                jet.cabra = pad ? -Input.GetAxisRaw("Vertical") : Asse(KeyCode.DownArrow, KeyCode.UpArrow);
+                jet.vira = pad ? Input.GetAxisRaw("Horizontal") : Asse(KeyCode.D, KeyCode.A);
+                jet.rolla = pad ? 0f : Asse(KeyCode.RightArrow, KeyCode.LeftArrow);
+                if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
+                jet.Cannone.fuoco = Comandi.FuocoInVolo;
+                IsAiming = false;
+                return;
             }
 
             var activeBoat = m_ped.CurrentBoat;
@@ -201,6 +221,25 @@ namespace Salento.Core
                 if (c.IsWrecked || Mathf.Abs(c.Speed) > 4f) continue;   // niente salti dentro un'auto lanciata
                 float d = Vector3.Distance(c.transform.position, transform.position);
                 if (d < bestD) { bestD = d; best = c; }
+            }
+            return best;
+        }
+
+        static float Asse(KeyCode piu, KeyCode meno) => (Comandi.Tasto(piu) ? 1f : 0f) - (Comandi.Tasto(meno) ? 1f : 0f);
+
+        /// <summary>Da quanti metri dalla cabina si può salire su un aereo.</summary>
+        public const float PortataAereo = 5.5f;
+
+        public static Aereo NearestPlane(Vector3 da, float maxDist, out float bestD)
+        {
+            Aereo best = null;
+            bestD = maxDist;
+            for (int i = 0; i < Aereo.All.Count; i++)
+            {
+                var a = Aereo.All[i];
+                if (a == null || a.IsWrecked || Mathf.Abs(a.Speed) > 4f) continue;
+                float d = Vector3.Distance(a.transform.TransformPoint(0f, 0f, 1.5f), da);
+                if (d < bestD) { bestD = d; best = a; }
             }
             return best;
         }
@@ -372,8 +411,9 @@ namespace Salento.Core
             if (s_gira.HasValue) { m_yaw = s_gira.Value; m_pitch = 13f; m_hasPivot = false; s_gira = null; }
             var car = ped.CurrentVehicle;
             var boat = ped.CurrentBoat;
-            bool inCraft = car != null || boat != null;
-            Transform target = car != null ? car.transform : (boat != null ? boat.transform : ped.transform);
+            var jet = ped.CurrentPlane;
+            bool inCraft = ped.IsInCraft;
+            Transform target = car != null ? car.transform : boat != null ? boat.transform : jet != null ? jet.transform : ped.transform;
 
             if (inCraft && !PlayerController.UiOpen && Comandi.Giu(KeyCode.V))
                 m_carCamMode = (m_carCamMode + 1) % 3;
@@ -389,7 +429,7 @@ namespace Salento.Core
                 m_pitch = Mathf.Clamp(m_pitch - my * sensitivity, -25f, 68f);
             }
 
-            float craftSpeed = car != null ? car.Speed : (boat != null ? boat.Speed : 0f);
+            float craftSpeed = car != null ? car.Speed : boat != null ? boat.Speed : jet != null ? jet.Speed : 0f;
             bool lookBack = inCraft && !PlayerController.UiOpen && Comandi.Tasto(KeyCode.C);
             if (craftSpeed < -3.5f) m_reverseTimer += Time.deltaTime;
             else m_reverseTimer = 0f;
@@ -411,7 +451,14 @@ namespace Salento.Core
                 float followRate = Mathf.Lerp(3.8f, 6.8f, Mathf.Clamp01(Mathf.Abs(craftSpeed) / 28f));
                 m_yaw = Mathf.LerpAngle(m_yaw, behind, Time.deltaTime * followRate);
                 float targetPitch = car != null && m_carCamMode == 1 ? 10f : 13.5f;
-                m_pitch = Mathf.Lerp(m_pitch, targetPitch, Time.deltaTime * 3.5f);
+                // in volo la telecamera segue il muso, restando un po' sopra la coda
+                if (jet != null && !jet.ATerra)
+                {
+                    // in picchiata tutto quanto: così il mirino del cannone resta 9 gradi sopra il centro, mai coperto dalla coda
+                    float giu = Mathf.DeltaAngle(0f, target.eulerAngles.x);
+                    targetPitch = Mathf.Clamp(9f + (giu > 0f ? giu : giu * 0.75f), -22f, 68f);
+                }
+                m_pitch = Mathf.Lerp(m_pitch, targetPitch, Time.deltaTime * (jet != null ? 6f : 3.5f));
             }
 
             // zoom di mira solo con armi da fuoco, mai da morto
@@ -421,7 +468,7 @@ namespace Salento.Core
             Quaternion rot = Quaternion.Euler(m_pitch, activeYaw, 0);
 
             float carHeight = car != null ? Mathf.Clamp(car.BodySize.y * 0.85f + 0.55f, 1.45f, 3.1f) : 1.8f;
-            Vector3 desiredPivot = target.position + Vector3.up * (boat != null ? 2.1f : (car != null ? carHeight : 1.58f));
+            Vector3 desiredPivot = target.position + Vector3.up * (boat != null ? 2.1f : jet != null ? 2.6f : (car != null ? carHeight : 1.58f));
             if (aiming)
             {
                 // spalla destra, ma senza entrare nel muro accanto
@@ -438,7 +485,7 @@ namespace Salento.Core
             else
             {
                 // Smorza leggermente le micro-vibrazioni delle sospensioni sul basolato senza creare ritardo
-                float damp = inCraft ? 18f : 28f;
+                float damp = jet != null ? 45f : inCraft ? 18f : 28f;    // a 400 km/h resterebbe indietro di metri
                 m_smoothPivot = Vector3.Lerp(m_smoothPivot, desiredPivot, 1f - Mathf.Exp(-damp * Time.deltaTime));
             }
 
@@ -446,6 +493,7 @@ namespace Salento.Core
             float dist;
             float modeMult = m_carCamMode == 1 ? 0.78f : (m_carCamMode == 2 ? 1.25f : 1.0f);
             if (boat != null) dist = 10.5f * modeMult;
+            else if (jet != null) dist = (15f + Mathf.Clamp(craftSpeed * 0.03f, 0f, 3f)) * modeMult;
             else if (car != null)
             {
                 float baseDist = Mathf.Clamp(car.BodySize.z * 1.32f + 1.15f, 4.8f, 13.5f);
@@ -456,7 +504,8 @@ namespace Salento.Core
             // FOV dinamico in velocità (sensazione di scatto da GTA!)
             if (m_cam != null)
             {
-                float targetFov = car != null ? Mathf.Lerp(60f, 72f, Mathf.Clamp01((Mathf.Abs(craftSpeed) - 10f) / 38f)) : (aiming ? 50f : 60f);
+                float targetFov = car != null ? Mathf.Lerp(60f, 72f, Mathf.Clamp01((Mathf.Abs(craftSpeed) - 10f) / 38f))
+                    : jet != null ? Mathf.Lerp(60f, 74f, Mathf.Clamp01(craftSpeed / 125f)) : (aiming ? 50f : 60f);
                 m_cam.fieldOfView = Mathf.Lerp(m_cam.fieldOfView, targetFov, Time.deltaTime * 5f);
             }
 

@@ -63,6 +63,7 @@ namespace Salento.Core
         GameObject m_lastCraft;
         float m_hornCooldown;
         float m_lastCrashAt = -10f;
+        float m_lastScoppiettoAt = -10f;
         float m_nextAmbientCheck;
         bool m_nearSea;
         AudioClip m_desiredAmbient;
@@ -152,6 +153,7 @@ namespace Salento.Core
             Register("shotgun",  () => SynthShot(0.32f, 150f, 38f, 1.00f, 9f));
             Register("smg",      () => SynthShot(0.09f, 280f, 80f, 0.65f, 26f));
             Register("rifle",    () => SynthShot(0.28f, 180f, 45f, 0.95f, 11f));
+            Register("cannone",  () => SynthShot(0.24f, 125f, 34f, 1.00f, 15f));
             Register("punch",    () => SynthThud(0.11f, 130f, 42f, 0.75f));
             Register("bat",      () => SynthThud(0.15f, 190f, 65f, 0.85f));
             Register("hit",      () => SynthTone(0.055f, 1350f, 980f, 0.35f));
@@ -171,6 +173,8 @@ namespace Salento.Core
             Register("fontana",  () => SynthFontanaLoop(3.2f));
             Register("thunder",  () => SynthThunder(1.8f));
             Register("siren",    () => SynthItalianSirenLoop(1.2f));
+            Register("jet",      () => SynthJetLoop(1.6f));
+            Register("allarme",  () => SynthAllarmeLoop(4f));
 
             m_engineSource.clip = GetClip("engine");
             m_skidSource.clip = GetClip("skid");
@@ -225,16 +229,28 @@ namespace Salento.Core
             float uiDuck = PlayerController.UiOpen ? 0.25f : 1f;
             var boat = ped.CurrentBoat;
             var car = ped.CurrentVehicle;
-            GameObject curCraft = boat != null ? boat.gameObject : (car != null && !car.IsWrecked ? car.gameObject : null);
+            var jet = ped.CurrentPlane;
+            GameObject curCraft = jet != null ? jet.gameObject : boat != null ? boat.gameObject : (car != null && !car.IsWrecked ? car.gameObject : null);
 
             if (curCraft != m_lastCraft)
             {
                 m_lastCraft = curCraft;
                 if (curCraft != null)
                 {
+                    var suono = GetClip(jet != null ? "jet" : "engine");
+                    if (m_engineSource.clip != suono) { m_engineSource.Stop(); m_engineSource.clip = suono; }
                     m_engineSource.volume = 0f;
                     m_engineSource.pitch = 0.85f;
                 }
+            }
+
+            if (jet != null)
+            {
+                if (!m_engineSource.isPlaying) m_engineSource.Play();
+                FadeOutSkid();
+                m_engineSource.pitch = Mathf.Lerp(m_engineSource.pitch, Mathf.Lerp(0.62f, 1.35f, jet.Motore) + jet.Speed * 0.0012f, Time.deltaTime * 2.5f);
+                m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, m_vol.master * m_vol.motori * Mathf.Lerp(0.35f, 0.85f, jet.Motore) * uiDuck, Time.deltaTime * 3f);
+                return;
             }
 
             if (boat != null)
@@ -315,7 +331,7 @@ namespace Salento.Core
             float horizSpeed = new Vector2(curPos.x - m_lastPedPos.x, curPos.z - m_lastPedPos.z).magnitude / dt;
             m_lastPedPos = curPos;
 
-            if (ped.IsDead || ped.IsInVehicle || ped.IsInBoat || ped.IsSwimming || PlayerController.UiOpen) return;
+            if (ped.IsDead || ped.IsInCraft || ped.IsSwimming || PlayerController.UiOpen) return;
             var cc = ped.GetComponent<CharacterController>();
             bool grounded = cc == null || cc.isGrounded;
             // Passi solo quando tocca davvero terra e si sposta realmente (mai a mezz'aria o spingendo un muro!)
@@ -393,6 +409,7 @@ namespace Salento.Core
                 350 => "shotgun",
                 352 => "smg",
                 357 => "rifle",
+                Weapons.Cannone => "cannone",
                 _ => "pistol"
             };
             float vol = weaponId == 0 || weaponId == 336 ? 0.65f : 0.90f;
@@ -446,6 +463,15 @@ namespace Salento.Core
             if (Instance == null) return;
             Instance.Play3D("shotgun", pos, 1f, 0.42f);
             Instance.Play3D("crash", pos, 0.95f, 0.7f);
+        }
+
+        /// <summary>Colpo di cannone che scoppia: da lontano non si sente, e allora non occupa una voce.</summary>
+        public static void PlayScoppietto(Vector3 pos)
+        {
+            if (Instance == null || Ped.Instance == null || Time.time - Instance.m_lastScoppiettoAt < 0.07f) return;
+            if ((pos - Ped.Instance.transform.position).sqrMagnitude > 95f * 95f) return;
+            Instance.m_lastScoppiettoAt = Time.time;
+            Instance.Play3D("shotgun", pos, 0.8f, UnityEngine.Random.Range(0.55f, 0.66f));
         }
 
         public static void PlayUi(string id = "ui_ok")
@@ -708,6 +734,43 @@ namespace Salento.Core
             }
             CrossfadeLoop(data, SampleRate / 10);
             return MakeClip("skid", data);
+        }
+
+        /// <summary>Turbina: soffio largo e il fischio delle pale, che sale col tono quando si dà gas.</summary>
+        static AudioClip SynthJetLoop(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(1433);
+            float basso = 0f, medio = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate, soffio = (float)(rng.NextDouble() * 2.0 - 1.0);
+                basso = basso * 0.985f + soffio * 0.015f;
+                medio = medio * 0.80f + soffio * 0.20f;
+                // frequenze che fanno cicli interi in 1,6 s: il giro non si sente
+                float fischio = Mathf.Sin(2f * Mathf.PI * 1250f * t) * 0.05f + Mathf.Sin(2f * Mathf.PI * 1875f * t) * 0.03f;
+                data[i] = Mathf.Clamp(basso * 3.2f + medio * 0.55f + fischio, -1f, 1f);
+            }
+            CrossfadeLoop(data, SampleRate / 8);
+            return MakeClip("jet", data);
+        }
+
+        /// <summary>Sirena d'allarme della base, quella a manovella: sale piano, tiene e riscende.</summary>
+        static AudioClip SynthAllarmeLoop(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            float fase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float u = (float)i / n;
+                float sale = 0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * u);
+                fase += 2f * Mathf.PI * Mathf.Lerp(260f, 560f, Mathf.Pow(sale, 0.6f)) / SampleRate;
+                data[i] = (Mathf.Sin(fase) * 0.5f + Mathf.Sin(fase * 2f) * 0.22f + Mathf.Sin(fase * 3f) * 0.10f) * Mathf.Lerp(0.35f, 0.8f, sale);
+            }
+            CrossfadeLoop(data, SampleRate / 20);
+            return MakeClip("allarme", data);
         }
 
         static AudioClip SynthCicadasLoop(float dur)

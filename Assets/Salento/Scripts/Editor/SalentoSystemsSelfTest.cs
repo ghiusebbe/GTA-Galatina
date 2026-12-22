@@ -200,6 +200,9 @@ namespace Salento.EditorTools
                 var moto = Boat.Create("motoscafo", new Vector3(28f, Boat.WaterY, 0f), Quaternion.identity); tempObjs.Add(moto.gameObject);
                 Check(gozzo != null && moto != null, "Spawn Boat (Gozzo Salentino + Motoscafo)");
 
+                Check(Resources.Load<TextAsset>("Salento/aeroporto") != null && Resources.Load<TextAsset>("Salento/Props/aer_jet") != null
+                    && Resources.Load<Texture2D>("Salento/Personaggi/aviere_tex/m172_body_color") != null, "Aeroporto militare: pianta, jet e divisa degli avieri");
+
                 var sysGo = new GameObject("_SelfTestSystems");
                 tempObjs.Add(sysGo);
                 var audio = sysGo.AddComponent<SalentoAudio>();
@@ -208,7 +211,7 @@ namespace Salento.EditorTools
                 {
                     "pistol", "shotgun", "smg", "rifle", "punch", "bat", "hit", "hit_kill",
                     "door", "horn", "crash", "footstep", "ui_ok", "engine", "skid",
-                    "cicadas", "sea", "rain", "thunder", "siren"
+                    "cicadas", "sea", "rain", "thunder", "siren", "jet", "allarme", "cannone"
                 };
                 int okClips = 0;
                 foreach (var cid in requiredClips)
