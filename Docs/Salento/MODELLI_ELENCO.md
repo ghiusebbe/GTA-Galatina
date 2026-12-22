@@ -16,7 +16,7 @@ Stato dei modelli fatti:
 | Paese | Luogo | id | Stato | Note |
 |---|---|---|---|---|
 | Galatina | Basilica di Santa Caterina d'Alessandria | `galatina_santa_caterina` | in gioco | con interno; facciata da foto (vecchia regola) |
-| Galatina | Chiesa Madre dei SS. Pietro e Paolo | `galatina_chiesa_madre` | in gioco | |
+| Galatina | Chiesa Madre dei SS. Pietro e Paolo | `galatina_chiesa_madre` | in gioco | rifatta a dicembre 2026, tutta modellata; 147.172 triangoli; versione nuova non ancora vista in gioco; stimati navata, transetto e coro (vedi `Tools/sorgenti/galatina_chiesa_madre/LEGGIMI.md`) |
 | Galatina | Cappella di San Paolo | `galatina_cappella` | in gioco | |
 | Galatina | Piazza San Pietro | `galatina_piazza` | in gioco | |
 | Galatina | Lampada senza luce (la Pupa) | `galatina_pupa` | in gioco | |

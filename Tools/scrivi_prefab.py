@@ -8,7 +8,7 @@ il MeshCollider sulla mesh `<id>_collider` senza disegnarla, passa al LOD1 al 30
 che mancano (modello, cartella .fbm, texture), copiando le impostazioni da nardo_fontana_toro.
 
 Gli identificativi degli oggetti dentro un FBX sono l'xxHash64 di "Type:<tipo>-><percorso>0": per questo si possono
-calcolare senza Unity. Su un prefab già esistente lo script non scrive niente: per rifarlo si usa il menu di Unity.
+calcolare senza Unity. Un prefab già esistente non viene toccato (si creano solo i .meta che mancano): per rifarlo si usa il menu di Unity.
 """
 import hashlib
 import os
@@ -105,9 +105,6 @@ def main():
         mancano = [k for k, v in ids(nome).items() if v not in veri]
         print(f"{nome}: " + ("gli identificativi calcolati sono quelli di Unity" if not mancano else f"NON tornano: {mancano}"))
         return
-    if os.path.exists(prefab):
-        print(f"{nome}: il prefab c'è già, non lo tocco")
-        return
     es_fbm = os.path.join(MODELLI, ESEMPIO + ".fbm")
     fbx, fbm = os.path.join(MODELLI, nome + ".fbx"), os.path.join(MODELLI, nome + ".fbm")
     g = meta(fbx, os.path.join(MODELLI, ESEMPIO + ".fbx"))
@@ -117,6 +114,9 @@ def main():
         for f in sorted(os.listdir(fbm)):
             if f.endswith(".png"):
                 meta(os.path.join(fbm, f), es_png)
+    if os.path.exists(prefab):
+        print(f"{nome}: il prefab c'è già, non lo tocco (creati solo i .meta che mancavano)")
+        return
 
     testo = leggi(os.path.join(LUOGHI, ESEMPIO + ".prefab"))
     vecchio = re.search(r"guid: (\w{32}), type: 3", testo).group(1)

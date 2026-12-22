@@ -119,7 +119,7 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 
 | Luogo (id in `world.json`) | Script | Note |
 |---|---|---|
-| `galatina_chiesa_madre` | `Modelli/galatina_chiesa_madre.py` | Facciata dalle foto, iscrizioni e stemma veri |
+| `galatina_chiesa_madre` | `Modelli/galatina_chiesa_madre.py` | Tutta modellata, misure da cinque foto con la fotocamera ricostruita: due ordini, tre portali, nove santi, volute e pigne, conchiglia con la croce, sagrato a gradini, iscrizioni vere (147k triangoli) |
 | `galatina_piazza` | `Modelli/piazza.py` | Basolato sulla sagoma OSM, lampioni, panchine, cestini |
 | `galatina_bar` | `Modelli/piazza.py` | Bar Sport (di fantasia), ingombro 12 x 9 m come il segnaposto |
 | `galatina_pasticceria` | `Modelli/piazza.py` | Pasticceria De Paolis (di fantasia) |

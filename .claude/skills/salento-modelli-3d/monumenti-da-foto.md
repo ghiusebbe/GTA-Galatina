@@ -3,8 +3,8 @@
 Leggilo quando fai o **rifai** un monumento vero. È il metodo con cui è uscita San Domenico a Nardò, approvata dall'utente
 ("molto bella questa", dicembre 2026): è lei il livello da raggiungere. Le regole generali restano in `luoghi.md`.
 
-Esempio completo da guardare: `nardo_san_domenico()` in `Modelli/citta_salento.py`, con
-`Tools/sorgenti/nardo_san_domenico/` (`misure.json` e fonti).
+Esempi completi da guardare: `Modelli/galatina_chiesa_madre.py` (il più recente, un file solo, il più comodo da cui partire) e
+`nardo_san_domenico()` in `Modelli/citta_salento.py`; misure e fonti in `Tools/sorgenti/<id>/`.
 
 ## Attrezzi
 
@@ -12,7 +12,7 @@ Esempio completo da guardare: `nardo_san_domenico()` in `Modelli/citta_salento.p
 |---|---|
 | `Tools/fotocamera_foto.py` | dai punti segnati su più foto ricava le fotocamere e le misure vere, col margine |
 | `Tools/anteprima_modello.py -- --foto` | foto, modello dallo stesso punto e sovrapposizione, in un'immagine sola |
-| `Modelli/scultura.py` | figure scolpite pronte (santi, telamoni, erme, angeli, cherubini, stemmi, capitelli), `scolpisci()` per farne altre, `colonna()`, `cornicione()`, `girali()` (fregio), `righe()` (scanalature), `togli_nascoste()` |
+| `Modelli/scultura.py` | figure scolpite pronte: `figure()` (telamoni, erme, angeli, cherubini, stemmi, capitelli) e `santi()` (Immacolata, Pietro, Giuseppe, orante, soldato, martiri, putto seduto, testina alata, stemma con corona, grappolo, pigna, capitello di lesena); `scolpisci()` per farne altre, `colonna()`, `cornicione()`, `girali()` (fregio), `righe()` (scanalature), `pietre_texture()`, `vesti()`, `arco_muro()`, `collisioni_inizio()/_fine()`, `togli_nascoste()` |
 | `Tools/controlla_aerea.py --modelli <id>` | pianta e posizione sull'ortofoto |
 | `Tools/scrivi_prefab.py` | prefab e `.meta` quando Unity non c'è |
 
@@ -27,7 +27,9 @@ Esempio completo da guardare: `nardo_san_domenico()` in `Modelli/citta_salento.p
 1. Segna su ogni foto 15-20 punti riconoscibili: spigoli del basamento, tondi, capitelli, davanzali, cornici, punta del cornicione. A coppie simmetriche quando si può. Ingrandisci i ritagli per leggere i pixel.
 2. Scrivi `Tools/sorgenti/<id>/misure.json` (formato in cima a `fotocamera_foto.py`) e lancia `python3 Tools/fotocamera_foto.py`. Dura un secondo: rifallo finché lo scarto è sotto i 5-6 pixel e nessun punto è fuori da solo.
 3. **Sporgenze** (cornicioni, portali, balconi): valgono solo con tre foto. Con una sola "più alto" e "più sporgente" si confondono.
-4. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
+4. **Foto ritagliata da un lato** (la chiesa sta tutta a sinistra o a destra, o il fianco si vede quando la fotocamera trovata dice che non si potrebbe): metti `"ritagliata": true` alla foto.
+5. Se le porte stanno sopra una gradinata tieni z = 0 sulla soglia, metti `"terra": <altezza>` in `modello` e alza tutto nella ricetta: il `.blend` deve comunque poggiare a 0.
+6. La scala viene da una misura certa: ortofoto, porta, persona, auto. Scrivi il margine (di solito ±5%).
 
 ## 3. Costruire, nell'ordine
 
@@ -57,12 +59,15 @@ Errori già fatti, da cercare apposta:
 | Statue come birilli o teschi | figure troppo semplici, voxel grosso | figure del catalogo, o voxel più fine |
 | Pietra arancione | colore preso da una foto al tramonto | confronto con la foto più neutra |
 | Sfarfallio di superfici | due facce sullo stesso piano | sfalsale di almeno 1 cm |
+| Le O delle iscrizioni sono rotte | lettere troppo grossolane | `kit.inscription(..., res=3)`; una scritta per ogni piano, se passa sopra le lesene |
+| Fregio a macchie di leopardo | `girali()` troppo contrastato su superfici grandi | `forza=0.6` |
+| Zone alte sfalsate di mezzo metro | quota letta senza contare la sporgenza | ritaglia foto e modello affiancati alla stessa scala e correggi |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
 
 ## 5. Triangoli e telefono
 
 **Nessun tetto per il modello da vicino** (`_LOD0`), per nessun tipo di modello (deciso dall'utente, dicembre 2026), purché
-un telefono regga. San Domenico ne ha 106.000. In pratica:
+un telefono regga. San Domenico ne ha 106.000, la Chiesa Madre di Galatina 147.000. In pratica:
 
 - i triangoli si spendono dove si vedono (sculture, capitelli, cornici), mai dietro o dentro: `togli_nascoste()`;
 - `_LOD1` resta sotto 25.000: ci pensa `esporta`. Alle qualità basse, quelle del telefono, si vede quasi sempre lui: **guardalo**;
@@ -75,7 +80,7 @@ un telefono regga. San Domenico ne ha 106.000. In pratica:
 
 1. Prima il confronto con le foto del modello che c'è: elenca cosa non va, dal difetto più grosso (masse, poi ordini, poi sculture).
 2. Tieni quello che funziona (id, punto in `world.json`, pianta, collisioni) e riscrivi la funzione, non un file nuovo.
-3. Il `.meta` dell'FBX non si tocca: il prefab resta collegato. `scrivi_prefab.py` non serve, a meno che cambino i materiali o gli ingombri.
+3. Il `.meta` dell'FBX non si tocca: il prefab resta collegato. `scrivi_prefab.py` lancialo se ci sono texture nuove: crea i `.meta` che mancano e non tocca il prefab. Togli dalla cartella `.fbm` le texture vecchie.
 4. Se Blender 4.4 dice "incomplete header" il `.blend` (scaricato davvero, non un segnaposto) è probabilmente salvato da Blender 5: a dicembre 2026 succede con `castro_cattedrale`, `leuca_basilica`, `gallipoli_fontana_greca`, `nardo_fontana_toro`. Il modello sta tutto nello script: rifai il file con `crea` e rilancia lo script.
 5. Mostra **prima e dopo** in una sola immagine, accanto alla foto vera.
 

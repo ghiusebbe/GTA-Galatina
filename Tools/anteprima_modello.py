@@ -58,6 +58,7 @@ def suolo(x0, x1, y0, y1, colore):
     m.use_nodes = True
     m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*colore, 1)
     me.materials.append(m)
+    return o
 
 
 def misure(oggetti):
@@ -137,7 +138,10 @@ def dalle_foto(misure_json, cartella, out, scelte):
     dentro = set(col.all_objects)
     for o in sc.objects:                                 # i vicini di riferimento coprirebbero la vista
         o.hide_render = o.type == "MESH" and o not in dentro
-    suolo(-150, 150, -150, 150, (0.6, 0.57, 0.5))
+    terra = suolo(-150, 150, -150, 150, (0.6, 0.57, 0.5))
+    terra.data.clear_geometry()
+    terra.data.from_pydata([(0, 0, 0)] * 6, [], [[0, 1, 2, 3], [3, 2, 4, 5]])
+    avanti = max((v[0] - cx) * uy - (v[1] - cy) * ux for o in dentro if o.type == "MESH" for v in (o.matrix_world @ Vector(c) for c in o.bound_box))
     bpy.data.objects["anteprima_sole"].rotation_euler = Vector((0.55 * ux - 1.0 * -uy, 0.55 * uy + 1.0 * ux, -1.15)).to_track_quat("-Z", "Y").to_euler()
     file_out, strisce = os.path.abspath(out), []
     for nome, foto in dati["foto"].items():
@@ -150,10 +154,15 @@ def dalle_foto(misure_json, cartella, out, scelte):
         R = np.diag([1, -1, -1]) @ giro(*t[1:4])
         al_modello = np.array([[ux, 0, -uy], [uy, 0, ux], [0, -1, 0]], float)
         assi = al_modello @ R.T
-        x, z, d = t[4] * S, t[5] * S, t[6] * S
+        x, z, d = t[4] * S, t[5] * S + mod.get("terra", 0.0), t[6] * S
         cam.matrix_world = Matrix.Translation((cx + ux * x + uy * d, cy + uy * x - ux * d, z)) @ Matrix(assi.tolist()).to_4x4()
+        # la piazza vera può essere in pendenza: piana sotto il modello, poi scende fino ai piedi di chi ha fatto la foto
+        giu = min(0.0, (cam.matrix_world.translation.z - 1.5) / max(5.0, d - avanti)) * 150
+        for v, (a, b, q) in zip(terra.data.vertices, ((-200, -150, 0), (200, -150, 0), (200, avanti, 0), (-200, avanti, 0), (200, avanti + 150, giu), (-200, avanti + 150, giu))):
+            v.co = (cx + ux * a + uy * b, cy + uy * a - ux * b, q - 0.02)
+        terra.data.update()
         cam.data.sensor_fit, cam.data.sensor_width = "HORIZONTAL", 36
-        cam.data.lens, cam.data.shift_y = t[0] * 36, t[7]
+        cam.data.lens, cam.data.shift_y, cam.data.shift_x = t[0] * 36, t[7], -t[8] if len(t) > 8 else 0.0
         k = 900 / h
         sc.render.resolution_x, sc.render.resolution_y = lato = (round(w * k), 900)
         sc.render.filepath = file_out + f".{nome}.png"

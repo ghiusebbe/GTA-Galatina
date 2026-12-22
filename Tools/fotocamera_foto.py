@@ -13,6 +13,7 @@ misure.json (esempio vero: Tools/sorgenti/nardo_san_domenico/misure.json):
                                                             punto (x, y) del filo del muro sull'asse, direzione di x (di solito [1, 0])
     "foto":  {"fronte": {"file": "f13.jpg", "lato": [960, 1280], "focale": 0.8},    file solo per il confronto, lato = pixel
               "destra": {"file": "f15.jpg", "lato": [960, 1440]}},                  focale (/larghezza) solo se la conosci
+                                                            "ritagliata": true se la foto può essere stata tagliata di lato (vedi Regole)
     "punti": {"cornicione": {"xzd": [4.5, 16.6, 1.0], "tol": [2, 2, 2],            stima iniziale e quanto può sbagliare
                              "fronte": [[204, 190], [736, 94]], "destra": [[292, 369], null]},     coppia simmetrica [sinistra, destra]
               "chiave": {"xzd": [0, 6.95, 0.3], "tol": [0.001, 0.4, 0.3], "fronte": [466, 713]}}   punto singolo, x col suo segno
@@ -22,6 +23,8 @@ misure.json (esempio vero: Tools/sorgenti/nardo_san_domenico/misure.json):
 Regole perché funzioni:
   - almeno 8 punti per foto, sparsi in alto, in basso e ai lati, su sporgenze diverse; almeno 3 foto per misurare una sporgenza;
   - una misura certa deve avere tolleranza stretta (0,01): dà la scala. I punti del muro tengono tol d stretta (0,02): il muro è a piombo;
+  - una foto tagliata più da un lato sposta la camera e falsa le sporgenze: il segno è che la camera calcolata non potrebbe vedere
+    una faccia che nella foto si vede (un fianco, il lato di una lesena). Allora metti "ritagliata": true e segna anche quella faccia;
   - se due punti di partenza diversi danno risultati diversi oltre il margine, i punti non bastano: aggiungine, non fidarti.
 """
 import json
@@ -39,10 +42,11 @@ def giro(a, b, c):
 
 
 def proietta(t, P, lato):
-    """t = focale/larghezza, tre angoli, x, z, distanza, spostamento verticale del centro/larghezza; P = punti (x, z, d)."""
+    """t = focale/larghezza, tre angoli, x, z, distanza, spostamento verticale e orizzontale del centro/larghezza;
+    P = punti (x, z, d)."""
     X = np.c_[P[:, 0] - t[4], -(P[:, 1] - t[5]), t[6] - P[:, 2]] @ giro(*t[1:4]).T
     prof = np.maximum(X[:, 2], 1e-3)
-    return np.c_[lato[0] * (0.5 + t[0] * X[:, 0] / prof), lato[1] / 2 + lato[0] * (t[7] + t[0] * X[:, 1] / prof)]
+    return np.c_[lato[0] * (0.5 + t[8] + t[0] * X[:, 0] / prof), lato[1] / 2 + lato[0] * (t[7] + t[0] * X[:, 1] / prof)]
 
 
 def minimizza(fun, v, giri):
@@ -91,11 +95,12 @@ def risolvi(dati):
             sys.exit(f"foto '{f}': solo {len(q)} punti, ne servono almeno 6 (meglio 8 o più)")
         per.append((np.array([o[1] for o in q]), np.array([o[2] for o in q], float), np.array([o[3] for o in q], float), PIXEL * lati[c][0] / 960))
     foc = [dati["foto"][f].get("focale") for f in foto]
+    rit = [dati["foto"][f].get("ritagliata") for f in foto]
 
     def residui_foto(c, t, Q):
         i, s, uv, px = per[c]
         W = Q[i] * np.c_[s, np.ones(len(s)), np.ones(len(s))]
-        vincoli = [(t[0] - (foc[c] or 0.95)) / (0.02 if foc[c] else 0.4), t[7] / 0.25]
+        vincoli = [(t[0] - (foc[c] or 0.95)) / (0.02 if foc[c] else 0.4), t[7] / 0.25, t[8] / (0.25 if rit[c] else 0.002)]
         return np.r_[((proietta(t, W, lati[c]) - uv) / px).ravel(), vincoli]
 
     # 1. ogni foto da sola, coi punti fermi alla stima, da più posizioni di partenza
@@ -107,7 +112,7 @@ def risolvi(dati):
         for lungo in (0.9, 1.5):
             for lato in (-0.7, 0.0, 0.7):
                 dist = lungo * max(alto, largo)
-                t = np.array([foc[c] or 0.95, -0.2, lato * 0.8, 0, -lato * dist, alto * 0.1, dist, 0.0])
+                t = np.array([foc[c] or 0.95, -0.2, lato * 0.8, 0, -lato * dist, alto * 0.1, dist, 0.0, 0.0])
                 prove += [minimizza(lambda v: residui_foto(c, v, P0), np.r_[t[:2], g * t[2], t[3:]], 40) for g in (1, -1)]
         prove.sort(key=lambda p: p[1])
         partenze.append(prove[0][0])
@@ -117,14 +122,14 @@ def risolvi(dati):
     nf = len(foto)
 
     def residui(v):
-        T, Q = v[:8 * nf].reshape(nf, 8), P0 + v[8 * nf:].reshape(-1, 3) * tol
-        return np.concatenate([residui_foto(c, T[c], Q) for c in range(nf)] + [v[8 * nf:]])
+        T, Q = v[:9 * nf].reshape(nf, 9), P0 + v[9 * nf:].reshape(-1, 3) * tol
+        return np.concatenate([residui_foto(c, T[c], Q) for c in range(nf)] + [v[9 * nf:]])
 
     v, c = minimizza(residui, np.r_[np.concatenate(partenze), np.zeros(3 * len(punti))], 80)
     J = np.array([(residui(v + e) - residui(v)) / 1e-6 for e in np.eye(len(v)) * 1e-6]).T
-    eccesso = max(1.0, np.sqrt(c / max(1, 2 * len(oss) - 8 * nf)))
-    marg = np.sqrt(np.diag(np.linalg.pinv(J.T @ J)))[8 * nf:].reshape(-1, 3) * tol * eccesso
-    T, Q = v[:8 * nf].reshape(nf, 8), P0 + v[8 * nf:].reshape(-1, 3) * tol
+    eccesso = max(1.0, np.sqrt(c / max(1, 2 * len(oss) - 9 * nf)))
+    marg = np.sqrt(np.diag(np.linalg.pinv(J.T @ J)))[9 * nf:].reshape(-1, 3) * tol * eccesso
+    T, Q = v[:9 * nf].reshape(nf, 9), P0 + v[9 * nf:].reshape(-1, 3) * tol
     err, conta = {}, [set() for _ in punti]
     for k, (i, s, uv, px) in enumerate(per):
         e = np.hypot(*(proietta(T[k], Q[i] * np.c_[s, np.ones(len(s)), np.ones(len(s))], lati[k]) - uv).T)

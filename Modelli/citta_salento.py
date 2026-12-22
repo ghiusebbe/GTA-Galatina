@@ -36,6 +36,8 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
 import scultura  # noqa: E402
+from scultura import (pietre_texture as _pietre_texture, collisioni_inizio as _collisioni_inizio,  # noqa: E402
+                       collisioni_fine as _collisioni_fine, arco_muro as _arco_muro)
 from kit import box, prism, wedge, slab, disc, half_disc, arch_band, arc_pts, lathe, cyl, ball, tube  # noqa: E402
 
 
@@ -665,52 +667,6 @@ kit.COLORS.update({
 kit.TILE.update({"cop_carparo": 3.2, "cop_scarpa": 3.2, "cop_roccia": 5.0, "cop_portale": 2.4, "cop_erba": 6.0})
 
 
-def _pietre_texture(prefisso, seme, spec):
-    """Texture di pietra generate e salvate in Modelli/textures: spec = {materiale: ("conci", lato, corsi, per_riga,
-    variazione, fuga, macchie) oppure ("rumore", lato, forza, punti)}."""
-    import numpy as np
-    rng = np.random.default_rng(seme)
-
-    def sfuma(n, celle):
-        a = np.kron(rng.uniform(-1, 1, (celle, celle)), np.ones((n // celle, n // celle)))
-        k = max(1, n // celle // 3)
-        for _ in range(3):
-            a = (a + np.roll(a, k, 0) + np.roll(a, -k, 0) + np.roll(a, k, 1) + np.roll(a, -k, 1)) / 5
-        return a
-
-    def conci(nome, n, corsi, per_riga, var, fuga, macchie, var_corso=0, giunti=True):
-        y, x = np.mgrid[0:n, 0:n]
-        corso = y * corsi // n
-        xo = (x + (corso % 2) * (n // (2 * per_riga)) + corso * 29) % n
-        tono = 1 + rng.uniform(-var, var * 0.8, (corsi, per_riga))[corso, xo * per_riga // n]
-        if var_corso:                                  # corsi interi più chiari o più scuri
-            tono = tono + rng.uniform(-var_corso, var_corso, corsi)[corso]
-        grana = np.kron(rng.uniform(-0.035, 0.035, (64, 64)), np.ones((n // 64, n // 64)))
-        t = np.ones((n, n, 3)) * np.array(kit.COLORS[nome]) * (tono + grana + sfuma(n, 8) * macchie)[..., None]
-        t[((y * corsi % n) < corsi * 1.3) | (((xo * per_riga % n) < per_riga * 1.3) & giunti)] *= fuga
-        return t
-
-    def rumore(nome, n, forza, punti):
-        t = np.ones((n, n, 3)) * np.array(kit.COLORS[nome]) * (1 + sfuma(n, 16) * forza + sfuma(n, 4) * forza
-                                                               + rng.uniform(-0.05, 0.05, (n, n)))[..., None]
-        t[rng.random((n, n)) < punti] *= 0.72
-        return t
-
-    immagini = {}
-    for nome, (tipo, *arg) in spec.items():
-        t = (conci if tipo == "conci" else rumore)(nome, *arg)
-        h, w = t.shape[:2]
-        if nome in bpy.data.images:
-            bpy.data.images.remove(bpy.data.images[nome])
-        img = bpy.data.images.new(nome, w, h)
-        img.pixels[:] = np.concatenate([np.clip(t, 0, 1), np.ones((h, w, 1))], axis=2).astype(np.float32).ravel()
-        img.filepath_raw = os.path.join(kit.HERE, "textures", prefisso + nome[4:] + ".png")
-        img.file_format = "PNG"
-        img.save()
-        immagini[nome] = img
-    return immagini
-
-
 def _cop_texture():
     """Conci di carparo, scarpa annerita, pietra chiara del portale, roccia ed erba del fossato di Copertino."""
     return _pietre_texture("copertino_", 1540, {
@@ -808,18 +764,6 @@ def _x_lato(p):
     return (p[0] - cx) * ux + (p[1] - cy) * uy
 
 
-def _arco_muro(mat, xc, zs, r, x0, x1, zt, d0, d1, n=10):
-    """muro tra x0 e x1, da zs a zt, con un arco a tutto sesto (raggio r, imposta a zs) aperto in mezzo."""
-    if x0 < xc - r - 1e-3:
-        box(mat, x0, xc - r, zs, zt, d0, d1)
-    if x1 > xc + r + 1e-3:
-        box(mat, xc + r, x1, zs, zt, d0, d1)
-    pts = arc_pts(xc, zs, r, r, 0, math.pi, n)
-    for i in range(n):
-        (xa, za), (xb, zb) = pts[i], pts[i + 1]
-        prism(mat, [(xa, za), (xb, zb), (xb, zt), (xa, zt)], d0, d1)
-
-
 def _parete(mat, h, z1, aperture, sp=0.5, z0=0.0):
     """muro del lato corrente (da -h a h) spesso sp dietro il filo; aperture = [(x0, x1, colmo, ad_arco)] da terra."""
     x = -h
@@ -854,41 +798,6 @@ def _portone(x, hw, zt, d=0.0, arco=True, cornice="cop_portale", legno="legno"):
         arch_band(cornice, x, zs, hw + 0.28, hw + 0.28, 0.28, d - 0.02, d + 0.16, 10)
     else:
         box(cornice, x - hw - 0.4, x + hw + 0.4, zs, zs + 0.3, d - 0.02, d + 0.2)
-
-
-_COLL = {"on": False, "v": [], "f": [], "add": None}
-
-
-def _collisioni_inizio():
-    """da qui i pezzi aggiunti mentre l'interruttore è acceso finiscono anche nella mesh delle collisioni; rende l'interruttore."""
-    _COLL.update(on=True, v=[], f=[], add=kit.add)
-
-    def add_doppio(mat, verts, faces):
-        _COLL["add"](mat, verts, faces)
-        if _COLL["on"]:
-            o = len(_COLL["v"])
-            _COLL["v"].extend(verts)
-            _COLL["f"].extend([[i + o for i in f] for f in faces])
-
-    kit.add = add_doppio
-    return lambda v: _COLL.__setitem__("on", v)
-
-
-def _collisioni_fine(nome):
-    """mesh delle collisioni fatta dei soli pezzi strutturali, nella collezione "Collider": l'esportatore la usa così com'è."""
-    kit.add = _COLL["add"]
-    cc = bpy.data.collections.get("Collider")
-    if not cc:
-        cc = bpy.data.collections.new("Collider")
-        bpy.context.scene.collection.children.link(cc)
-    for o in list(cc.objects):
-        bpy.data.objects.remove(o)
-    me = bpy.data.meshes.new(nome)
-    me.from_pydata(_COLL["v"], [], _COLL["f"])
-    me.update()
-    cc.objects.link(bpy.data.objects.new(nome, me))
-    cc.hide_render = True
-    _COLL["v"], _COLL["f"] = [], []
 
 
 def copertino_castello():

@@ -13,6 +13,11 @@ Catalogo di figure() (altezza a k = 1): palla, libro, mani (nudi seduti, 0,90), 
 erma (busto barbuto con le foglie, 1,33), piede (ricciolo sotto l'erma, 1,20), cherubino (con ali e festone, largo 1,05;
 origine al centro del viso), angelo (disteso, origine sul bacino), stemma (cartoccio alto 1, origine al centro),
 capitello (corinzio, 0,44, per un fusto di raggio 0,20), santo e santa (1,72), santo_lontano e santa_lontano (leggeri, per i tetti).
+Catalogo di santi() (nato con la Chiesa Madre di Galatina; altri 6 secondi): immacolata, pietro (chiavi e libro), giuseppe (col Bambino),
+orante, soldato (tunica corta e asta), palma, mano_alzata (tutti 1,72); putto_ala (seduto con le ali e il bastone, 0,95),
+testina (testa con due ali, larga 0,85, origine al centro del viso), stemma_corona (scudo coronato, alto 1, origine al centro),
+grappolo (mazzo di frutta e foglie, 1,5 x 1,4, origine al centro), pigna (vaso baccellato con la pigna, 3,15),
+capitello_lesena (composito per lesena larga 1,6: alto 1,5, largo 2,4, sporge 0,45; origine in basso sul filo della lesena).
 Una figura nuova si fa con scolpisci() e, per la testa, viso().
 """
 import math
@@ -26,11 +31,13 @@ import kit
 
 _SCULTURE = {}      # nome: (vertici, facce), riempito da scolpisci()
 _CATALOGO = {}
+_SANTI = {}
 
 
 def scolpisci(nome, pezzi, voxel=0.016, tris=800, liscia=3):
     """Scultura morbida, come di creta: i pezzi si fondono in una pelle sola, si lisciano e si alleggeriscono a `tris` triangoli.
-    pezzi = ("u", centro, raggi[, inclinazione]) uovo; ("c", p0, p1, r0, r1) braccio affusolato; ("b", centro, mezzi lati) blocco.
+    pezzi = ("u", centro, raggi[, inclinazione]) uovo; ("c", p0, p1, r0, r1) braccio affusolato dalle punte tonde;
+    ("t", p0, p1, r0, r1) lo stesso ma tagliato netto (vesti, dischi, vasi); ("b", centro, mezzi lati) blocco.
     Coordinate (x, z, d) con z = 0 alla base e d verso chi guarda. Rende (vertici, facce) e li ricorda per nome."""
     if nome in _SCULTURE:
         return _SCULTURE[nome]
@@ -48,7 +55,7 @@ def scolpisci(nome, pezzi, voxel=0.016, tris=800, liscia=3):
             v = p1 - p0
             bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=r0, radius2=r1, depth=v.length,
                                   matrix=Matrix.Translation((p0 + p1) / 2) @ v.to_track_quat("Z", "Y").to_matrix().to_4x4())
-            for p, rr in ((p0, r0), (p1, r1)):
+            for p, rr in ((p0, r0), (p1, r1)) if t == "c" else ():
                 bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rr, matrix=Matrix.Translation(p))
     me = bpy.data.meshes.new(nome)
     bm.to_mesh(me)
@@ -193,6 +200,128 @@ def figure():
     return D
 
 
+def _ritto(gomiti, mani, viso_, extra=(), gonna=True, manto=1):
+    """pezzi di una figura in piedi alta 1,72: gomiti e mani = ((x, z, d) di sinistra, di destra di chi guarda); gonna=False
+    scopre le gambe; manto = verso in cui il mantello attraversa il petto (0 = niente mantello)."""
+    q = [("b", (0, 0.035, 0), (0.27, 0.035, 0.20)), ("u", (0.02, 1.14, 0.0), (0.20, 0.20, 0.13)), ("u", (0.02, 1.265, -0.01), (0.225, 0.085, 0.11)), ("u", (0.02, 1.345, 0.0), (0.125, 0.065, 0.085)),
+         ("c", (0.02, 1.32, 0.01), (0.02, 1.43, 0.03), 0.062, 0.058)]
+    if gonna:
+        q += [("t", (0, 0.05, 0), (0.02, 0.62, 0), 0.215, 0.185), ("t", (0.02, 0.60, 0), (0.02, 1.08, 0), 0.188, 0.140), ("u", (0.08, 0.60, 0.10), (0.085, 0.20, 0.085)),       # il ginocchio che spinge la veste
+              ("u", (-0.10, 0.075, 0.19), (0.05, 0.035, 0.09)), ("u", (0.12, 0.075, 0.21), (0.05, 0.035, 0.09))]
+        for e in range(11):                                # pieghe lunghe, disuguali, che si aprono verso terra
+            t = math.pi * (e + 0.35) / 10.8
+            k = 1.0 + 0.07 * math.sin(e * 2.4)
+            q.append(("c", (0.250 * k * math.cos(t), 0.085, 0.235 * k * math.sin(t)), (0.02 + 0.15 * math.cos(t + 0.3), 0.92 + 0.06 * (e % 3), 0.135 * math.sin(t + 0.3)), 0.036 + 0.012 * (e % 2), 0.018))
+    else:
+        q += [("t", (0, 0.54, 0), (0.02, 1.04, 0), 0.215, 0.14)]
+        q += [("c", (0.21 * math.cos(t), 0.55, 0.20 * math.sin(t)), (0.14 * math.cos(t), 0.96, 0.125 * math.sin(t)), 0.034, 0.02) for t in (math.pi * (e + 0.5) / 9 for e in range(9))]
+        for l, a in ((-0.105, 0.02), (0.115, 0.07)):
+            q += [("c", (l, 0.62, 0.02), (l * 1.05, 0.40, a), 0.085, 0.062), ("c", (l * 1.05, 0.40, a), (l * 1.1, 0.12, 0.02), 0.064, 0.042),
+                  ("u", (l * 1.15, 0.09, 0.08), (0.05, 0.04, 0.105))]
+        q += [("c", (0.17 * n, 0.10, -0.12), (0.17 * n, 1.25, -0.09), 0.06, 0.05) for n in (-1, 0, 1)]
+    if manto:
+        q += [("u", (0.02, 0.84, 0.075), (0.195, 0.36, 0.125)), ("u", (0.10 * manto, 0.62, 0.09), (0.13, 0.26, 0.11))]                    # la massa del mantello
+        for a, b, r in ((1.20, 0.90, 0.030), (1.12, 0.74, 0.036), (0.98, 0.62, 0.028), (0.88, 0.43, 0.036), (0.70, 0.33, 0.026)):      # pieghe di traverso
+            q += [("c", (-0.18 * manto, a, 0.06), (0.03 * manto, (a + b) / 2 - 0.05, 0.215), r * 0.55, r), ("c", (0.03 * manto, (a + b) / 2 - 0.05, 0.215), (0.215 * manto, b + 0.06, 0.09), r, r * 0.8)]
+        q += [("c", (0.225 * manto + 0.03 * manto * n, 1.00 - 0.03 * n, 0.09 - 0.07 * n), (0.245 * manto + 0.03 * manto * n, 0.30 + 0.09 * n, 0.11 - 0.07 * n), 0.036, 0.044) for n in range(3)]   # e il lembo che cade
+        q += [("c", (-0.185 * manto, 1.27, 0.03), (-0.05 * manto, 1.03, 0.14), 0.050, 0.034), ("c", (-0.12 * manto, 1.31, 0.05), (0.06 * manto, 1.10, 0.15), 0.036, 0.026)]
+    for l, g, m in zip((-1, 1), gomiti, mani):
+        q += [("c", (0.02 + l * 0.205, 1.24, 0.0), g, 0.075, 0.066), ("c", g, m, 0.066, 0.038), ("u", m, (0.040, 0.046, 0.040)),
+              ("c", g, (g[0] * 0.93, g[1] - 0.17, g[2] - 0.02), 0.066, 0.050), ("c", tuple(0.55 * i + 0.45 * j for i, j in zip(g, m)), (g[0] * 0.88, g[1] - 0.13, g[2] + 0.05), 0.058, 0.044)]                                              # la manica che ricade
+    return q + viso_ + list(extra)
+
+
+def santi():
+    """catalogo dei santi col loro attributo e degli ornamenti delle chiese (nomi e misure in cima al file)."""
+    D = _SANTI
+    if D:
+        return D
+    B, V = viso(0.02, 1.535, 0.045, 0.124, 0.10), viso(0.02, 1.535, 0.045, 0.120)
+    velo = [("u", (0.02, 1.57, -0.03), (0.135, 0.155, 0.115))] + [("c", (0.02 + l * 0.115, 1.54, -0.02), (0.02 + l * 0.165, 1.20, 0.02), 0.045, 0.055) for l in (-1, 1)]
+    corona = [("u", (0.02 + 0.095 * math.cos(t), 1.695, 0.02 + 0.095 * math.sin(t)), (0.024, 0.045, 0.024)) for t in (math.pi * k / 4 for k in range(8))]
+    luna = [("c", (0.36 * math.cos(a), 0.33 + 0.27 * math.sin(a), 0.10 + 0.13 * abs(math.sin(a))), (0.36 * math.cos(b), 0.33 + 0.27 * math.sin(b), 0.10 + 0.13 * abs(math.sin(b))), r0, r1)
+            for a, b, r0, r1 in ((3.35, 3.85, 0.018, 0.045), (3.85, 4.40, 0.045, 0.062), (4.40, 5.02, 0.062, 0.062), (5.02, 5.57, 0.062, 0.045), (5.57, 6.07, 0.045, 0.018))]
+    chiavi = [("c", (-0.25, 1.10, 0.23), (-0.27, 1.44, 0.21), 0.017, 0.017), ("b", (-0.225, 1.40, 0.21), (0.045, 0.030, 0.014)), ("u", (-0.245, 1.06, 0.23), (0.045, 0.045, 0.018))]
+    bimbo = [("u", (0.25, 1.21, 0.12), (0.085, 0.12, 0.08)), ("u", (0.25, 1.10, 0.13), (0.09, 0.07, 0.09)), ("c", (0.21, 1.10, 0.17), (0.17, 0.96, 0.25), 0.042, 0.028),
+             ("c", (0.30, 1.10, 0.17), (0.29, 0.94, 0.25), 0.042, 0.028), ("c", (0.19, 1.27, 0.14), (0.09, 1.34, 0.15), 0.032, 0.024), ("c", (0.32, 1.27, 0.12), (0.37, 1.16, 0.19), 0.032, 0.024)] + viso(0.255, 1.41, 0.13, 0.075)
+    verga = [("c", (-0.30, 0.06, 0.20), (-0.29, 1.25, 0.18), 0.020, 0.018)] + [("u", (-0.29 + 0.05 * math.cos(t), 1.31 + 0.055 * math.sin(t), 0.18 + 0.02 * math.cos(3 * t)), (0.036, 0.036, 0.036)) for t in (math.pi * k / 3 for k in range(6))]
+    palma = [("c", (0.29, 0.90, 0.21), (0.37, 1.50, 0.13), 0.020, 0.016), ("u", (0.345, 1.34, 0.155), (0.055, 0.27, 0.022), 0.13)]
+    asta = [("c", (0.33, 0.05, 0.17), (0.30, 1.66, 0.12), 0.019, 0.017), ("u", (0.30, 1.68, 0.12), (0.035, 0.07, 0.02))]
+    cappello = [("u", (0.02, 1.655, 0.0), (0.17, 0.028, 0.15)), ("u", (0.02, 1.69, -0.01), (0.095, 0.065, 0.09)), ("c", (0.09, 1.70, 0.0), (0.21, 1.76, -0.05), 0.030, 0.018)]
+    libro = [("b", (0.27, 0.96, 0.17), (0.075, 0.115, 0.032))]
+    giu = lambda l: (l * 0.29, 0.97, 0.05)
+    for nome, pezzi in (
+            ("immacolata", _ritto((giu(-1), giu(1)), ((-0.02, 1.17, 0.215), (0.05, 1.17, 0.215)), V + corona, velo + luna)),
+            ("pietro", _ritto((giu(-1), giu(1)), ((-0.245, 1.14, 0.205), (0.23, 0.87, 0.18)), B, chiavi + libro, manto=-1)),
+            ("giuseppe", _ritto((giu(-1), giu(1)), ((-0.275, 0.98, 0.195), (0.20, 1.02, 0.20)), B, bimbo + verga)),
+            ("orante", _ritto((giu(-1), giu(1)), ((0.09, 1.12, 0.175), (-0.05, 1.04, 0.19)), V, velo)),
+            ("soldato", _ritto(((-0.31, 0.99, 0.0), (0.32, 1.02, 0.05)), ((-0.24, 0.80, 0.14), (0.31, 1.06, 0.18)), viso(0.02, 1.535, 0.045, 0.120, 0.03), cappello + asta, gonna=False, manto=0)),
+            ("palma", _ritto((giu(-1), giu(1)), ((-0.04, 1.06, 0.20), (0.30, 0.98, 0.21)), V, palma)),
+            ("mano_alzata", _ritto(((-0.34, 1.12, 0.10), giu(1)), ((-0.33, 1.38, 0.17), (0.30, 0.98, 0.21)), B, palma, manto=-1))):
+        D[nome] = scolpisci("ritto_" + nome, pezzi, 0.0105, 3400, 2)
+    # angioletto seduto sulla voluta: una gamba piegata, il bastone in mano, le ali aperte
+    q = [("u", (0, 0.13, -0.01), (0.14, 0.12, 0.12)), ("u", (-0.02, 0.33, 0.0), (0.115, 0.18, 0.095)), ("u", (-0.03, 0.49, 0.01), (0.14, 0.10, 0.09)), ("c", (-0.03, 0.56, 0.02), (-0.04, 0.66, 0.04), 0.05, 0.045),
+         ("c", (-0.07, 0.13, 0.02), (-0.19, 0.17, 0.22), 0.082, 0.062), ("c", (-0.19, 0.17, 0.22), (-0.22, -0.12, 0.19), 0.060, 0.040), ("c", (-0.22, -0.13, 0.18), (-0.27, -0.16, 0.26), 0.038, 0.030),
+         ("c", (0.07, 0.13, 0.03), (0.10, 0.12, 0.25), 0.082, 0.062), ("c", (0.10, 0.12, 0.25), (0.02, -0.14, 0.20), 0.060, 0.040), ("c", (0.02, -0.15, 0.19), (0.02, -0.18, 0.28), 0.038, 0.030),
+         ("c", (-0.15, 0.52, 0.0), (-0.24, 0.34, 0.08), 0.055, 0.045), ("c", (-0.24, 0.34, 0.08), (-0.10, 0.25, 0.20), 0.044, 0.034), ("c", (0.10, 0.52, 0.0), (0.27, 0.50, 0.08), 0.055, 0.045),
+         ("c", (0.27, 0.50, 0.08), (0.36, 0.68, 0.12), 0.044, 0.032), ("c", (0.26, 0.02, 0.14), (0.42, 0.98, 0.10), 0.017, 0.017), ("b", (0.41, 0.90, 0.10), (0.055, 0.014, 0.014)),
+         ("c", (-0.12, 0.06, 0.10), (0.16, 0.10, 0.12), 0.06, 0.05)] + viso(-0.04, 0.76, 0.05, 0.112)
+    for ln, an in ((0.40, 0.95), (0.42, 0.62), (0.36, 0.30), (0.28, 0.0)):
+        q += [("c", (l * 0.05 - 0.02, 0.44, -0.06), (l * (0.05 + ln * math.cos(an)) - 0.02, 0.40 + ln * math.sin(an), -0.11), 0.055, 0.030) for l in (-1, 1)]
+    D["putto_ala"] = scolpisci("putto_ala", q, 0.0115, 2200, 2)
+    q = viso(0, 0.0, 0.10, 0.155)
+    for l in (-1, 1):                                      # penne a ventaglio, più lunghe in alto
+        for ln, an, r in ((0.40, 0.95, 0.050), (0.42, 0.70, 0.052), (0.39, 0.45, 0.050), (0.32, 0.18, 0.046), (0.22, -0.12, 0.040)):
+            q.append(("c", (l * 0.08, -0.03, 0.03), (l * (0.08 + ln * math.cos(an)), 0.02 + ln * math.sin(an), 0.035), r * 0.8, r))
+    D["testina"] = scolpisci("testina", q, 0.0115, 1100, 1)
+    # stemma coronato: scudo ovale con le chiavi, cartocci arricciati, corona a punte
+    ov = lambda t, a, b: (a * math.cos(t), 0.02 + b * math.sin(t))
+    q = [("u", (0, 0.02, 0.0), (0.27, 0.31, 0.09)), ("u", (0, 0.0, 0.0), (0.37, 0.42, 0.055)), ("c", (-0.10, -0.12, 0.09), (0.11, 0.17, 0.085), 0.017, 0.017), ("c", (0.10, -0.12, 0.09), (-0.11, 0.17, 0.085), 0.017, 0.017),
+         ("u", (-0.11, 0.17, 0.085), (0.04, 0.03, 0.02)), ("u", (0.11, 0.17, 0.085), (0.04, 0.03, 0.02)), ("u", (0, -0.17, 0.08), (0.05, 0.06, 0.025))]
+    q += [("c", (*ov(a, 0.23, 0.27), 0.075), (*ov(a + math.pi / 9, 0.23, 0.27), 0.075), 0.024, 0.024) for a in (math.pi * k / 9 for k in range(18))]
+    for l in (-1, 1):
+        for x, z, r in ((0.31, 0.20, 0.075), (0.37, 0.03, 0.055), (0.33, -0.15, 0.08), (0.17, -0.33, 0.07), (0.17, 0.33, 0.05)):
+            q += [("t", (l * x, z, -0.02), (l * x, z, 0.095), r, r * 0.9), ("t", (l * x, z, 0.09), (l * x, z, 0.125), r * 0.45, r * 0.38)]
+        q += [("c", (l * 0.33, -0.15, 0.03), (l * 0.17, -0.33, 0.03), 0.04, 0.04), ("c", (l * 0.31, 0.20, 0.03), (l * 0.33, -0.15, 0.03), 0.035, 0.04), ("c", (l * 0.17, -0.38, 0.02), (0, -0.44, 0.03), 0.045, 0.05)]
+    q += [("b", (0, 0.385, 0.05), (0.21, 0.028, 0.06))] + [("c", (x, 0.40, 0.06), (x * 1.18, 0.52, 0.07), 0.022, 0.026) for x in (-0.19, -0.115, -0.04, 0.04, 0.115, 0.19)]
+    D["stemma_corona"] = scolpisci("stemma_corona", q, 0.0125, 2600, 1)
+    rng = np.random.default_rng(1770)
+    q = [("u", (0, 0, 0.0), (0.55, 0.42, 0.09))]
+    for k in range(34):                                    # mazzo di frutta: palle di grandezze diverse, più grosse in mezzo
+        t, rr = 2.399963 * k, math.sqrt((k + 0.5) / 34)
+        r = 0.135 - 0.045 * rr + 0.02 * rng.uniform(-1, 1)
+        q.append(("u", (0.62 * rr * math.cos(t), 0.50 * rr * math.sin(t), 0.13 * (1 - rr * rr) + 0.05), (r, r, r)))
+    for k in range(9):
+        t = 2 * math.pi * k / 9 + 0.2
+        q.append(("u", (0.70 * math.cos(t), 0.58 * math.sin(t), 0.03), (0.15, 0.065, 0.03), -t))
+    D["grappolo"] = scolpisci("grappolo", q, 0.022, 2000, 1)
+    # pigna: piede, coppa baccellata, collare e corpo a scaglie
+    q = [("t", (0, 0.0, 0), (0, 0.10, 0), 0.40, 0.40), ("t", (0, 0.08, 0), (0, 0.36, 0), 0.27, 0.22), ("t", (0, 0.34, 0), (0, 0.72, 0), 0.24, 0.45), ("t", (0, 0.72, 0), (0, 1.04, 0), 0.45, 0.40),
+         ("t", (0, 1.02, 0), (0, 1.12, 0), 0.50, 0.50), ("t", (0, 1.12, 0), (0, 1.70, 0), 0.44, 0.40), ("t", (0, 1.70, 0), (0, 2.72, 0), 0.40, 0.10), ("c", (0, 2.72, 0), (0, 2.88, 0), 0.06, 0.10), ("u", (0, 3.00, 0), (0.10, 0.15, 0.10))]
+    q += [("c", (0.25 * math.cos(t), 0.36, 0.25 * math.sin(t)), (0.46 * math.cos(t), 0.80, 0.46 * math.sin(t)), 0.035, 0.075) for t in (math.pi * k / 7 for k in range(14))]
+    for j in range(8):
+        z = 1.24 + 0.185 * j
+        rr = 0.44 - 0.03 * j if j < 3 else 0.40 - 0.30 * (z - 1.70) / 1.02
+        n = max(5, round(13 * rr / 0.44))
+        q += [("u", (rr * math.cos(t), z, rr * math.sin(t)), (0.085, 0.10, 0.085)) for t in (2 * math.pi * (k + 0.5 * (j % 2)) / n for k in range(n))]
+    D["pigna"] = scolpisci("pigna", q, 0.032, 2200, 1)
+    # capitello composito di lesena: due giri di foglie, festone, volute agli angoli, conchiglia, abaco incurvato
+    q = [("b", (0, 0.62, 0.0), (0.78, 0.60, 0.10)), ("b", (0, 0.05, 0.02), (0.82, 0.05, 0.14))]
+    for z, alt, n, sp in ((0.12, 0.42, 5, 0.12), (0.46, 0.46, 6, 0.15)):
+        for e in range(n):
+            x = (e - (n - 1) / 2) * 1.56 / n
+            q += [("u", (x, z + alt * 0.45, sp), (0.125, alt * 0.52, 0.055)), ("c", (x, z, sp + 0.03), (x, z + alt * 0.85, sp + 0.06), 0.022, 0.030),
+                  ("c", (x - 0.085, z + alt * 0.94, sp + 0.13), (x + 0.085, z + alt * 0.94, sp + 0.13), 0.055, 0.055)]
+    q += [("u", (x, 0.99 - 0.035 * math.cos(x * 9.0), 0.25), (0.072, 0.062, 0.072)) for x in (-0.66 + 0.132 * k for k in range(11))]
+    for l in (-1, 1):
+        q += [("t", (l * 0.93, 1.16, 0.0), (l * 0.93, 1.16, 0.35), 0.245, 0.235), ("t", (l * 0.93, 1.16, 0.34), (l * 0.93, 1.16, 0.41), 0.15, 0.13), ("t", (l * 0.93, 1.16, 0.40), (l * 0.93, 1.16, 0.45), 0.07, 0.05), ("c", (l * 0.93, 0.93, 0.18), (l * 0.86, 0.62, 0.14), 0.085, 0.045),
+              ("t", (l * 0.32, 1.13, 0.05), (l * 0.32, 1.13, 0.35), 0.145, 0.14), ("t", (l * 0.32, 1.13, 0.34), (l * 0.32, 1.13, 0.41), 0.075, 0.06), ("c", (l * 0.92, 1.38, 0.22), (l * 0.34, 1.22, 0.22), 0.06, 0.05)]
+    q += [("c", (0.10 * math.cos(t), 1.06, 0.28), (0.36 * math.cos(t), 1.08 + 0.40 * math.sin(t), 0.33), 0.022, 0.050) for t in (math.pi * (k + 0.5) / 8 for k in range(8))]
+    q += [("b", (0, 1.44, 0.10), (1.05, 0.055, 0.20))] + [("b", (l * 1.06, 1.44, 0.18), (0.14, 0.055, 0.25)) for l in (-1, 1)]
+    D["capitello_lesena"] = scolpisci("capitello_lesena", q, 0.021, 3600, 1)
+    return D
+
+
 def arco(mat, x, z, a, b, t, d0, d1, n=16, t1=math.pi):
     """come kit.arch_band ma in un pezzo solo, senza le facce tra un concio e l'altro."""
     v, giro = [], abs(t1 - 2 * math.pi) < 1e-6
@@ -273,8 +402,8 @@ def righe(img, righe, buio):
     img.save()
 
 
-def girali(nome, file, n=256):
-    """fregio a girali fitti di foglie, in rilievo morbido: tanti riccioli di grandezze diverse che si ripetono senza giunte."""
+def girali(nome, file, n=256, forza=1.0):
+    """forza = contrasto fra rilievo e fondo. fregio a girali fitti di foglie, in rilievo morbido: tanti riccioli di grandezze diverse che si ripetono senza giunte."""
     rng = np.random.default_rng(1743)
     yy, xx = np.mgrid[0:n, 0:n] / n
     h = np.zeros((n, n))
@@ -296,7 +425,7 @@ def girali(nome, file, n=256):
                     tocco(cx + t * math.cos(a), cy + t * math.sin(a), 0.030 - 0.10 * (t - 0.10), 0.95)
             tocco(cx, cy, 0.030, 1.0)
     luce = np.clip((h - np.roll(np.roll(h, 2, 0), -2, 1)) * 0.9, -0.35, 0.35)
-    t = np.ones((n, n, 3)) * np.array(kit.COLORS[nome]) * (0.72 + 0.32 * h + 0.45 * luce + rng.uniform(-0.03, 0.03, (n, n)))[..., None]
+    t = np.ones((n, n, 3)) * np.array(kit.COLORS[nome]) * (1 + forza * (0.32 * h + 0.45 * luce - 0.28) + rng.uniform(-0.03, 0.03, (n, n)))[..., None]
     if nome in bpy.data.images:
         bpy.data.images.remove(bpy.data.images[nome])
     img = bpy.data.images.new(nome, n, n)
@@ -346,3 +475,107 @@ def togli_nascoste(ob, passo=0.35, raggi=22):
     bm.to_mesh(ob.data)
     bm.free()
     return quante
+
+
+def arco_muro(mat, xc, zs, r, x0, x1, zt, d0, d1, n=10):
+    """muro tra x0 e x1, da zs a zt, con un arco a tutto sesto (raggio r, imposta a zs) aperto in mezzo."""
+    if x0 < xc - r - 1e-3:
+        kit.box(mat, x0, xc - r, zs, zt, d0, d1)
+    if x1 > xc + r + 1e-3:
+        kit.box(mat, xc + r, x1, zs, zt, d0, d1)
+    pts = kit.arc_pts(xc, zs, r, r, 0, math.pi, n)
+    for i in range(n):
+        (xa, za), (xb, zb) = pts[i], pts[i + 1]
+        kit.prism(mat, [(xa, za), (xb, zb), (xb, zt), (xa, zt)], d0, d1)
+
+
+def pietre_texture(prefisso, seme, spec):
+    """Texture di pietra generate e salvate in Modelli/textures: spec = {materiale: ("conci", lato, corsi, per_riga,
+    variazione, fuga, macchie) oppure ("rumore", lato, forza, punti)}."""
+    rng = np.random.default_rng(seme)
+
+    def sfuma(n, celle):
+        a = np.kron(rng.uniform(-1, 1, (celle, celle)), np.ones((n // celle, n // celle)))
+        k = max(1, n // celle // 3)
+        for _ in range(3):
+            a = (a + np.roll(a, k, 0) + np.roll(a, -k, 0) + np.roll(a, k, 1) + np.roll(a, -k, 1)) / 5
+        return a
+
+    def conci(nome, n, corsi, per_riga, var, fuga, macchie, var_corso=0, giunti=True):
+        y, x = np.mgrid[0:n, 0:n]
+        corso = y * corsi // n
+        xo = (x + (corso % 2) * (n // (2 * per_riga)) + corso * 29) % n
+        tono = 1 + rng.uniform(-var, var * 0.8, (corsi, per_riga))[corso, xo * per_riga // n]
+        if var_corso:                                  # corsi interi più chiari o più scuri
+            tono = tono + rng.uniform(-var_corso, var_corso, corsi)[corso]
+        grana = np.kron(rng.uniform(-0.035, 0.035, (64, 64)), np.ones((n // 64, n // 64)))
+        t = np.ones((n, n, 3)) * np.array(kit.COLORS[nome]) * (tono + grana + sfuma(n, 8) * macchie)[..., None]
+        t[((y * corsi % n) < corsi * 1.3) | (((xo * per_riga % n) < per_riga * 1.3) & giunti)] *= fuga
+        return t
+
+    def rumore(nome, n, forza, punti):
+        t = np.ones((n, n, 3)) * np.array(kit.COLORS[nome]) * (1 + sfuma(n, 16) * forza + sfuma(n, 4) * forza
+                                                               + rng.uniform(-0.05, 0.05, (n, n)))[..., None]
+        t[rng.random((n, n)) < punti] *= 0.72
+        return t
+
+    immagini = {}
+    for nome, (tipo, *arg) in spec.items():
+        t = (conci if tipo == "conci" else rumore)(nome, *arg)
+        h, w = t.shape[:2]
+        if nome in bpy.data.images:
+            bpy.data.images.remove(bpy.data.images[nome])
+        img = bpy.data.images.new(nome, w, h)
+        img.pixels[:] = np.concatenate([np.clip(t, 0, 1), np.ones((h, w, 1))], axis=2).astype(np.float32).ravel()
+        img.filepath_raw = os.path.join(kit.HERE, "textures", prefisso + nome[4:] + ".png")
+        img.file_format = "PNG"
+        img.save()
+        immagini[nome] = img
+    return immagini
+
+
+_COLL = {"on": False, "v": [], "f": [], "add": None}
+
+
+def collisioni_inizio():
+    """da qui i pezzi aggiunti mentre l'interruttore è acceso finiscono anche nella mesh delle collisioni; rende l'interruttore."""
+    _COLL.update(on=True, v=[], f=[], add=kit.add)
+
+    def add_doppio(mat, verts, faces):
+        _COLL["add"](mat, verts, faces)
+        if _COLL["on"]:
+            o = len(_COLL["v"])
+            _COLL["v"].extend(verts)
+            _COLL["f"].extend([[i + o for i in f] for f in faces])
+
+    kit.add = add_doppio
+    return lambda v: _COLL.__setitem__("on", v)
+
+
+def collisioni_fine(nome):
+    """mesh delle collisioni fatta dei soli pezzi strutturali, nella collezione "Collider": l'esportatore la usa così com'è."""
+    kit.add = _COLL["add"]
+    cc = bpy.data.collections.get("Collider")
+    if not cc:
+        cc = bpy.data.collections.new("Collider")
+        bpy.context.scene.collection.children.link(cc)
+    for o in list(cc.objects):
+        bpy.data.objects.remove(o)
+    me = bpy.data.meshes.new(nome)
+    me.from_pydata(_COLL["v"], [], _COLL["f"])
+    me.update()
+    cc.objects.link(bpy.data.objects.new(nome, me))
+    cc.hide_render = True
+    _COLL["v"], _COLL["f"] = [], []
+
+
+def vesti(ob, immagini):
+    """collega le texture {materiale: immagine} ai materiali dell'oggetto già costruito da kit.build()."""
+    for nome, im in immagini.items():
+        k = ob.data.materials.find(nome)
+        if k < 0:
+            continue
+        m = ob.data.materials[k]
+        nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
+        nodo.image = im
+        m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
