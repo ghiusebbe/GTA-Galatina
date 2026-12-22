@@ -23,7 +23,7 @@ quelli scaricati dagli altri. Per questo **le prove si lanciano a mano**, non a 
 |---|---|
 | Piattaforma | Windows 64 bit |
 | Target name | `Prove` |
-| Branch | il ramo da provare, oppure `main` |
+| Branch | `main` |
 | Auto detect Unity version | acceso |
 | Builder operating system | Windows 11 |
 | Machine | **Micro** |
