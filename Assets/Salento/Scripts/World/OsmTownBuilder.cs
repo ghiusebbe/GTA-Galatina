@@ -727,12 +727,12 @@ namespace Salento.World
                                     if (world.IsInsidePoiClearance(new Vector2(c.x + kitOut.x, c.z + kitOut.z), 1.5f)) continue;
                                     Vector3 w0 = c + Vector3.up * (altoS + 0.3f), w1 = c + Vector3.up * (altoS - 0.05f) + kitOut * 1.1f;
                                     Vector3 sx = dirF * mezza;
-                                    // tutte le tende di una casa uguali: a righe o unite, a telo o a cappottina
-                                    bool cappottina = SiepiTende.AddTenda(mbT, mbRighe, w0, dirF, kitOut, mezza, 1.1f, 0.35f, 0.25f, forma);
+                                    // tutte le tende di una casa uguali: stesso disegno, stessa forma
+                                    bool chiusa = SiepiTende.AddTenda(mbT, mbRighe, w0, dirF, kitOut, mezza, 1.1f, 0.35f, 0.25f, forma);
                                     // cassonetto contro il muro e due bracci in ferro dal muro al bordo davanti
                                     mbIron.AddBox(c + Vector3.up * (altoS + 0.22f) + kitOut * 0.08f, new Vector3(mezza * 2f + 0.06f, 0.16f, 0.16f), kitYaw);
                                     mbIron.AddBox(w1 - Vector3.up * 0.04f, new Vector3(mezza * 2f, 0.04f, 0.04f), kitYaw);
-                                    if (cappottina) continue;                          // ha il telaio dentro
+                                    if (chiusa) continue;                           // ha il telaio dentro
                                     foreach (var s in new[] { -sx, sx })
                                         Barra(mbIron, c + s * 0.97f + Vector3.up * (altoS - 0.45f), w1 + s * 0.97f - Vector3.up * 0.03f, 0.025f);
                                 }
@@ -1472,7 +1472,7 @@ namespace Salento.World
                 {
                     mbStone.AddBox(p, new Vector3(0.95f, 0.46f, 0.62f), yaw);
                     Vector3 lungo = Quaternion.Euler(0, yaw, 0) * new Vector3(0.44f, 0f, 0f), terra = p + Vector3.up * 0.42f;
-                    props.Get(mats.SiepeDi(p)).AddSiepe(terra - lungo, terra + lungo, 0.56f, 0.50f);
+                    SiepiTende.AddSiepe(mats, props, props, terra - lungo, terra + lungo, 0.56f, 0.50f, SalentoMaterials.SpecieDi(p, true));
                 }
             }
 
@@ -1955,7 +1955,7 @@ namespace Salento.World
             {
                 yield return null;
                 var pts = ToPoints(m.points, center, shift);
-                var mbHedge = m.kind == "siepe" && pts.Count > 0 ? solid.Get(mats.SiepeDi(pts[0])) : null;
+                int specie = pts.Count > 0 ? SalentoMaterials.SpecieDi(pts[0], false) : 0;
                 for (int i = 0; i + 1 < pts.Count; i++)
                 {
                     Vector3 a = pts[i], b = pts[i + 1];
@@ -1978,7 +1978,7 @@ namespace Salento.World
                         if (m.kind == "siepe") 
                         {
                             Vector3 mezzo = (b - a) / len * (l * 0.5f);
-                            mbHedge.AddSiepe(c - mezzo, c + mezzo, 0.8f, h);
+                            SiepiTende.AddSiepe(mats, solid, props, c - mezzo, c + mezzo, 0.8f, h, specie);
                         }
                         else if (m.kind == "recinzione") mbFence.AddBox(c, new Vector3(0.05f, h, l), yaw);
                         else solid.Get(mats.PietraSeccaDi(c)).AddWall(c, l + 0.1f, yaw, 0.5f, 0.4f, h);

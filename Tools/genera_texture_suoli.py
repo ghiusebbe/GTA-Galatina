@@ -9,7 +9,8 @@ Chi usa quale versione lo decide SalentoMaterials.cs (AsfaltoDi, PietraSeccaDi, 
   muretto (calcare chiaro), muretto_dorato, muretto_vecchio  256 px = 2 m di lunghezza x 1 m di altezza
   coppi_tetto, coppi_nuovi, coppi_vecchi                    256 px = 2,86 m; in alto nell'immagine c'è il colmo
   prato (misto), prato_verde, prato_secco                   256 px = 4 m
-  siepe (pitosforo), siepe_rada (con buchi e rami), siepe_oleandro (coi fiori)   256 px = 2 m
+  siepe (pitosforo), siepe_alloro, siepe_lentisco, siepe_oleandro... (vedi SPECIE)   256 px = 2 m
+  siepe_orlo: i ciuffi ritagliati sul bordo, una riga per specie
   tenda (tele dei negozi, in grigio: il colore lo mette il gioco) 256 px = 2 m; sopra il telo nuovo, sotto il vecchio
   basolato (chianche), lastrico (marciapiedi)               512 px = 6,25 m
   sterrato 256 px = 5 m, pietrisco 256 px = 3,3 m (scala in SalentoMaterials), guaina 256 px = 2,86 m, tufo e pietra leccese 256 px = 4 m
@@ -346,70 +347,132 @@ def prato(verde, secco, quota, seme):
     return mescola(terra, ciuffi, erba * .9)
 
 
-def siepe(verdi, foglia, quante, secca, fiori, seme):
-    """Siepe fitta vista di fronte, 2 m x 2 m: strati di foglie, scure in fondo e chiare davanti.
-    foglia = (lunghezza, larghezza) in punti; secca = quota di foglie gialle e di buchi coi rami; fiori = tinte o None."""
+# Specie delle siepi, nell'ordine di SalentoMaterials.Specie (e delle righe di siepe_orlo).
+# foglia = (lunghezza, larghezza) in punti; secca = quota di foglie gialle e di buchi coi rami;
+# fiori = (tinte, raggio in punti, quanti, soglia: alta = fiori solo in qualche chiazza)
+SPECIE = {
+    "siepe": dict(verdi=[C(92, 116, 60), C(80, 104, 54), C(106, 128, 70)], foglia=(17, 9), quante=850, secca=.05, seme=241),
+    "siepe_alloro": dict(verdi=[C(62, 92, 50), C(72, 102, 56), C(54, 82, 46)], foglia=(25, 11), quante=620, secca=.03, seme=271),
+    "siepe_lentisco": dict(verdi=[C(98, 112, 62), C(86, 100, 54), C(116, 122, 72)], foglia=(12, 5.5), quante=1500, secca=.08, seme=281,
+                           fiori=([C(176, 44, 36), C(150, 32, 30), C(72, 34, 34)], 2.6, 520, .3)),
+    "siepe_rosmarino": dict(verdi=[C(112, 126, 96), C(98, 114, 84), C(130, 142, 112)], foglia=(20, 2.8), quante=1700, secca=.05, seme=291,
+                            fiori=([C(134, 142, 206), C(158, 164, 220)], 3.2, 420, 0)),
+    "siepe_oleandro": dict(verdi=[C(90, 122, 72), C(104, 134, 84), C(78, 108, 62)], foglia=(28, 6.5), quante=720, secca=.06, seme=261,
+                           fiori=([C(226, 120, 150), C(238, 160, 180), C(208, 84, 122)], 7.5, 170, -.1)),
+    "siepe_bouganvillea": dict(verdi=[C(88, 114, 58), C(102, 126, 66)], foglia=(16, 9), quante=800, secca=.03, seme=301,
+                               fiori=([C(186, 44, 118), C(206, 62, 138), C(162, 34, 104)], 6.0, 1500, -.35)),
+    "siepe_gerani": dict(verdi=[C(104, 132, 66), C(90, 118, 58), C(118, 144, 78)], foglia=(12, 13), quante=900, secca=.05, seme=311,
+                         fiori=([C(204, 40, 36), C(222, 62, 50), C(226, 116, 130)], 6.5, 330, -.4)),
+    "siepe_rada": dict(verdi=[C(116, 128, 66), C(100, 116, 60), C(134, 138, 78)], foglia=(15, 7), quante=700, secca=.42, seme=251),
+}
+
+
+def tinta(c, k=1.0):
+    return tuple(int(v) for v in np.clip(np.asarray(c) * k * 255, 0, 255))
+
+
+def ovunque(x, y, r, disegna, alto=True):
+    """Ripete un disegno oltre i bordi, così la texture non ha giunte (alto = False: solo in orizzontale)."""
+    for ox in (-N, 0, N):
+        for oy in (-N, 0, N) if alto else (0,):
+            if -r < x + ox < N + r and (not alto or -r < y + oy < N + r):
+                disegna(x + ox, y + oy)
+
+
+def mazzetto(tele, rng, x, y, base, foglia, alto=True):
+    """3-5 foglie dalla punta dello stesso rametto, disegnate su tutte le tele (la seconda, se c'è, è la maschera)."""
+    giro, quante = rng.uniform(0, 6.28), int(rng.integers(3, 6))
+    for i in range(quante):
+        a = giro + 6.28 * i / quante + rng.uniform(-.3, .3)
+        l, w = foglia[0] * rng.uniform(.75, 1.2), foglia[1] * rng.uniform(.8, 1.2)
+        luce = 1 - .20 * np.sin(a) + rng.uniform(-.10, .10)              # chi guarda in su prende più luce
+        dx, dy = np.cos(a), np.sin(a)
+
+        def una(X, Y):
+            for lato, k in ((1, 1.12), (-1, .86)):                       # le due metà della foglia
+                orlo = [(X + dx * l * t - dy * w * q * lato, Y + dy * l * t + dx * w * q * lato)
+                        for t, q in ((.05, 0), (.35, .42), (.72, .40), (1, 0))]
+                tele[0].polygon(orlo, fill=tinta(base, luce * k))
+                for m in tele[1:]:
+                    m.polygon(orlo, fill=255)
+        ovunque(x, y, l + 4, una, alto)
+
+
+def fiore(tele, rng, x, y, c, r, alto=True):
+    giro = rng.uniform(0, 6.28)
+
+    def uno(X, Y):
+        if r < 4:                                          # bacche e fiorellini: un tondo con la luce sopra
+            tele[0].ellipse([X - r, Y - r, X + r, Y + r], fill=tinta(c, .82))
+            tele[0].ellipse([X - r * .6, Y - r * .9, X + r * .6, Y + r * .2], fill=tinta(c, 1.15))
+        else:
+            for i in range(5):
+                a = giro + 1.257 * i
+                px, py, q = X + r * .75 * np.cos(a), Y + r * .75 * np.sin(a), r * .55
+                tele[0].ellipse([px - q, py - q, px + q, py + q], fill=tinta(c, 1 - .12 * np.sin(a)))
+            tele[0].ellipse([X - 2, Y - 2, X + 2, Y + 2], fill=tinta(c, .62))
+        for m in tele[1:]:
+            m.ellipse([X - r, Y - r, X + r, Y + r], fill=255)
+    ovunque(x, y, 20, uno, alto)
+
+
+def siepe(nome):
+    """Siepe fitta vista di fronte, 2 m x 2 m: strati di foglie, scure in fondo e chiare davanti."""
+    q = SPECIE[nome]
+    secca, seme = q["secca"], q["seme"]
     rng = np.random.default_rng(seme)
-    im = Image.new("RGB", (N, N), tuple(int(v * 255) for v in C(30, 34, 22)))
+    im = Image.new("RGB", (N, N), tinta(C(30, 34, 22)))
     d = ImageDraw.Draw(im)
-
-    def ovunque(x, y, r, disegna):
-        """Ripete il disegno oltre i bordi, così la texture non ha giunte."""
-        for ox in (-N, 0, N):
-            for oy in (-N, 0, N):
-                if -r < x + ox < N + r and -r < y + oy < N + r:
-                    disegna(x + ox, y + oy)
-
-    def tinta(c, k):
-        return tuple(int(v) for v in np.clip(c * k * 255, 0, 255))
-
-    for _ in range(int(60 + 240 * secca)):                # rametti
+    for _ in range(int(60 + 240 * secca)):                 # rametti
         x, y, a, l = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(-2.4, -.7), rng.uniform(20, 70)
         c = tinta(C(104, 86, 62), rng.uniform(.5, .9))
         ovunque(x, y, 80, lambda X, Y: d.line([(X, Y), (X + l * np.cos(a), Y + l * np.sin(a))], fill=c, width=2))
     buchi = rumore(.95, seme + 1)                          # dove la siepe è rada
     chiazze = rumore(1.2, seme + 2)
     for s in range(4):
-        for _ in range(quante):
+        for _ in range(q["quante"]):
             x, y = rng.uniform(0, N), rng.uniform(0, N)
-            b, z = buchi[int(y), int(x)], chiazze[int(y), int(x)]
-            if b > 3.3 - s * .45 - 2.7 * secca:
+            if buchi[int(y), int(x)] > 3.3 - s * .45 - 2.7 * secca:
                 continue
-            # un mazzetto di 3-5 foglie dalla punta dello stesso rametto
-            giro = rng.uniform(0, 6.28)
-            base = np.array(verdi[int(rng.integers(len(verdi)))]) * (.46 + .19 * s) * (1 + .07 * z)
+            base = q["verdi"][int(rng.integers(len(q["verdi"])))] * (.46 + .19 * s) * (1 + .07 * chiazze[int(y), int(x)])
             if rng.random() < secca * .5:
                 base = C(150, 132, 70) * (.6 + .15 * s)
-            mazzo = int(rng.integers(3, 6))
-            for i in range(mazzo):
-                a = giro + 6.28 * i / mazzo + rng.uniform(-.3, .3)
-                l, w = foglia[0] * rng.uniform(.75, 1.2), foglia[1] * rng.uniform(.8, 1.2)
-                luce = 1 - .20 * np.sin(a) + rng.uniform(-.10, .10)      # chi guarda in su prende più luce
-                dx, dy = np.cos(a), np.sin(a)
-                su, giu = tinta(base, luce * 1.12), tinta(base, luce * .86)
-
-                def una(X, Y):
-                    m = [(X + dx * l * t - dy * w * k, Y + dy * l * t + dx * w * k) for t, k in ((.05, 0), (.35, .42), (.72, .40), (1, 0))]
-                    g = [(X + dx * l * t + dy * w * k, Y + dy * l * t - dx * w * k) for t, k in ((1, 0), (.72, .40), (.35, .42), (.05, 0))]
-                    d.polygon(m, fill=su)
-                    d.polygon(g, fill=giu)
-                ovunque(x, y, l + 4, una)
-    if fiori:
-        for _ in range(150):
+            mazzetto([d], rng, x, y, base, q["foglia"])
+    if "fiori" in q:
+        tinte, r, quanti, soglia = q["fiori"]
+        for _ in range(quanti):
             x, y = rng.uniform(0, N), rng.uniform(0, N)
-            if chiazze[int(y), int(x)] < -.1:              # i fiori stanno a gruppi
-                continue
-            c, giro, r = np.array(fiori[int(rng.integers(len(fiori)))]) * rng.uniform(.85, 1.05), rng.uniform(0, 6.28), rng.uniform(6, 9)
+            if chiazze[int(y), int(x)] > soglia:           # i fiori stanno a gruppi
+                fiore([d], rng, x, y, tinte[int(rng.integers(len(tinte)))] * rng.uniform(.82, 1.05), r * rng.uniform(.8, 1.2))
+    return scala(np.asarray(im) / 255.0, 1 + .05 * rumore(1.3, seme + 5))
 
-            def fiore(X, Y):
-                for i in range(5):
-                    a = giro + 1.257 * i
-                    px, py = X + r * .75 * np.cos(a), Y + r * .75 * np.sin(a)
-                    d.ellipse([px - r * .55, py - r * .55, px + r * .55, py + r * .55], fill=tinta(c, 1 - .12 * np.sin(a)))
-                d.ellipse([X - 2, Y - 2, X + 2, Y + 2], fill=tinta(c, .62))
-            ovunque(x, y, 20, fiore)
-    a = np.asarray(im) / 255.0
-    return scala(a, 1 + .05 * rumore(1.3, seme + 5))
+
+def siepe_orlo():
+    """Ciuffi che spuntano dal bordo delle siepi, ritagliati (alfa): una riga da 25 cm per specie, larga 2 m."""
+    A = N // len(SPECIE)                                   # altezza di una riga in punti
+    righe = []
+    for nome, q in SPECIE.items():
+        rng = np.random.default_rng(q["seme"] + 7)
+        media = np.mean(q["verdi"], axis=0)
+        im, ma = Image.new("RGB", (N, A), tinta(media, .8)), Image.new("L", (N, A), 0)
+        tele = [ImageDraw.Draw(im), ImageDraw.Draw(ma)]
+        cima = A * np.clip(.48 + .21 * rumore(.7, q["seme"] + 8)[0], .18, .80)       # quanto sale in ogni punto
+        for s in range(3):
+            for _ in range(int(q["quante"] * .16)):
+                x = rng.uniform(0, N)
+                y = A - cima[int(x)] * rng.uniform(0, 1) ** .8 * (.8 + .1 * s)
+                y = max(y, q["foglia"][0] * 1.1 + 4)                                 # niente tocca la riga di sopra
+                secca = rng.random() < q["secca"] * .5
+                base = (C(150, 132, 70) if secca else q["verdi"][int(rng.integers(len(q["verdi"])))]) * (.72 + .16 * s)
+                mazzetto(tele, rng, x, y, base, q["foglia"], False)
+        if "fiori" in q:
+            tinte, r, quanti, soglia = q["fiori"]
+            for _ in range(int(quanti * .10)):
+                x = rng.uniform(0, N)
+                y = max(A - cima[int(x)] * rng.uniform(.2, 1), 14)
+                fiore(tele, rng, x, y, tinte[int(rng.integers(len(tinte)))] * rng.uniform(.9, 1.05), r * rng.uniform(.8, 1.1), False)
+        righe.append(np.dstack([np.asarray(im), np.asarray(ma)]) / 255.0)
+    return np.concatenate(righe)
 
 
 def tenda():
@@ -431,8 +494,8 @@ def tenda():
         # l'acqua porta lo sporco in basso: colate sottili e l'orlo scuro
         filo = np.roll(rumore(1.0, seme + 3), 0)[:1].repeat(N, 0)
         colate = np.clip(filo * .8 - .3, 0, 1) * np.clip(t * 1.3 - .1, 0, 1)
-        a = scala(a, 1 - (.05 + .20 * vecchia) * colate)
-        a = scala(a, 1 - (.05 + .14 * vecchia) * np.clip((t - .86) / .14, 0, 1) * np.clip(.7 + .4 * rumore(1.1, seme + 4), 0, 1.3))
+        a = scala(a, 1 - (.05 + .13 * vecchia) * colate)
+        a = scala(a, 1 - (.05 + .09 * vecchia) * np.clip((t - .86) / .14, 0, 1) * np.clip(.7 + .4 * rumore(1.1, seme + 4), 0, 1.3))
         if vecchia:
             a = mescola(a, a * .84 + .13, .55 + .35 * rumore(1.4, seme + 5))             # scolorita
             muffa = np.clip(rumore(.9, seme + 6) * .8 - .9, 0, 1) * np.clip(.2 + t, 0, 1)
@@ -630,10 +693,8 @@ TUTTE = {
     "pietrisco": (pietrisco, 2.5),
     "sterrato": (sterrato, 1.5),
     "guaina": (guaina, 1.5),
-    "siepe": (lambda: siepe([C(92, 116, 60), C(80, 104, 54), C(106, 128, 70)], (17, 9), 850, .05, None, 241), 2.5),
-    "siepe_rada": (lambda: siepe([C(116, 128, 66), C(100, 116, 60), C(134, 138, 78)], (15, 7), 700, .42, None, 251), 2.5),
-    "siepe_oleandro": (lambda: siepe([C(90, 122, 72), C(104, 134, 84), C(78, 108, 62)], (28, 6.5), 720, .06,
-                                     [C(226, 120, 150), C(238, 160, 180), C(208, 84, 122)], 261), 2.5),
+    **{nome: (lambda nome=nome: siepe(nome), 2.5) for nome in SPECIE},
+    "siepe_orlo": (siepe_orlo, 0),
     "tenda": (tenda, 0),
     "prato": (lambda: prato(C(118, 128, 68), C(178, 162, 102), .45, 21), 0),
     "prato_verde": (lambda: prato(C(98, 122, 58), C(150, 152, 84), .25, 22), 0),
@@ -665,10 +726,11 @@ def meta(png, modello):
 def fai(nome, out):
     disegna, forza = TUTTE[nome]
     im = Image.fromarray((np.clip(disegna(), 0, 1) * 255).round().astype("uint8"))
-    im = im.resize((im.width // 2, im.height // 2), Image.BOX)
+    # un canale alla volta: coi ritagli PIL annerirebbe il colore sotto il trasparente, e da lontano si vedrebbe l'alone
+    im = Image.merge(im.mode, [c.resize((im.width // 2, im.height // 2), Image.BOX) for c in im.split()])
     png = os.path.join(out, nome + ".png")
     im.save(png)
-    meta(png, "muretto")
+    meta(png, "segnali_terra" if nome == "siepe_orlo" else "muretto")
     if forza:
         n = normali(np.asarray(im) / 255.0, forza)
         Image.fromarray((n * 255).round().astype("uint8")).save(png[:-4] + "_n.png")
