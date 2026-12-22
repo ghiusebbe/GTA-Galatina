@@ -26,6 +26,10 @@ namespace Salento.World
         /// <summary>Shader leggero per le superfici opache (stile PS2, luce dei lampioni dalla mappa vista dall'alto).</summary>
         static Shader Mondo => s_mondo != null ? s_mondo : (s_mondo = Resources.Load<Shader>("Salento/Mondo") ?? Shader_);
 
+        static Shader s_insegna;
+        /// <summary>Shader per le immagini con parti trasparenti (insegne, stemmi delle auto). Sta in Resources, così c'è anche nell'eseguibile.</summary>
+        internal static Shader Insegna => s_insegna != null ? s_insegna : (s_insegna = Resources.Load<Shader>("Salento/Insegna"));
+
         public Material Get(string name, Color color, float smoothness = 0.1f, Texture2D tex = null, float alpha = 1f, bool cutout = false)
         {
             if (m_cache.TryGetValue(name, out var m) && m != null) return m;
