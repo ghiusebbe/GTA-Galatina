@@ -31,6 +31,7 @@ namespace Salento.Missions
         public int peso;
         public string tipo;   // auto (se vuoto), moto, ape, furgone, camion, bus, trattore
         public string classe; // profilo fisico in "classi" (es. utilitaria, berlina, sportiva, supercar...)
+        public string targa;  // tipo di targa in targhe.json; se vuoto la moderna (da moto per moto e Ape)
 
         // override fisici opzionali sul singolo veicolo (> 0 sovrascrive la classe)
         public float mass;
@@ -40,6 +41,7 @@ namespace Salento.Missions
         public float wheelRadius;
         public float fwdGrip;
         public float sideGrip;
+        public float[] seat;   // posto di guida [x, y, z] in metri: serve alle moto, ognuna ha la sella alla sua altezza
 
         public string DisplayName => string.IsNullOrEmpty(modello) ? marca : $"{marca} {modello}";
     }

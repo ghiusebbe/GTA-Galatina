@@ -940,6 +940,8 @@ def main():
                         print("  ATTENZIONE: due binari si incrociano a", [round(c) for c in X])
     if "ferrovia" in nomi_strada and not vecchie:
         ferrovia()
+    if not vecchie and any("da" in r for r in w["roads"]):       # --da-capo: le stradine si tracciano comunque per ultime
+        vecchie = strade_
     if vecchie:
         nuove = [r for r in w["roads"] if r["id"] not in {s["id"] for s in vecchie}]
         if any(r["kind"] in ("superstrada", "ferrovia") for r in nuove):

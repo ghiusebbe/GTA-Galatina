@@ -1173,7 +1173,7 @@ namespace Salento.World
                         System.Func<Vector3, bool> salta = tipo == rampa ? null : SullIncrocio(tratto, vie);
                         bool stacca = tipo == rampa && asse != null;
                         if (stacca) salta = p => DistanzaDa(asse.linea, p) < road.width * 0.5f;
-                        else vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 4.5f, 7.5f, salta);
+                        else vernice.AddDashes(piece, 0f, 0.15f, 0.046f, 3f, 4.5f, salta);
                         for (int s = -1; s <= 1; s += 2)
                             vernice.AddDashes(piece, s * (tipo.width * 0.5f - 0.35f), 0.15f, 0.046f, stacca ? 3f : 1f, stacca ? 0.05f : 0f, salta);
                     }
@@ -1187,6 +1187,9 @@ namespace Salento.World
                 }
             }
             Superstrada.Cartelli(this, solido, Materials);
+            var segnali = new MeshBatcher(m_root, "Dettagli", false, 400f);   // si disegnano solo da vicino, come quelli dei paesi
+            Segnaletica.FraIPaesi(segnali, Materials);
+            segnali.Flush();
             batch.Flush();
             solido.Flush();
             urto.Flush();

@@ -101,13 +101,38 @@ def main():
     if dup:
         errors.append(f"id usati sia per città che per POI: {dup}")
 
-    segni = {s["k"] for s in json.load(open(os.path.join(RES_ROOT, "Salento", "segnali.json"), encoding="utf-8"))["segni"]} | {"paese", "strisce"}
+    seg = json.load(open(os.path.join(RES_ROOT, "Salento", "segnali.json"), encoding="utf-8"))
+    segni = {s["k"] for s in seg["segni"]} | {"paese", "fine_paese", "strisce", "delineatore", "cono"}
+    terra = {s["k"] for s in seg["terra"]} | {"bianco", "giallo", "blu", "nero"}
+
+    def scritta(stile, cap, testo):
+        """Pannello o targa: stile conosciuto, altezza sensata, tutte le lettere disegnate."""
+        return stile in seg["stili"] and 0.03 <= float(cap) <= 0.4 and set(testo) <= set(seg["lettere"] + "|")
+
+    def controlla_segnali(nome, dati, rilancia):
+        for s in dati.get("segnali", []):
+            p = s["k"][1:].split("|") if s["k"][0] == "=" else None
+            if len(s["p"]) % 5 or not (len(p) == 3 and scritta(*p) if p else s["k"] in segni):
+                errors.append(f"{nome}: segnale sbagliato '{s['k']}' (rilancia genera_segnali.py e {rilancia})")
+        for s in dati.get("terra", []):
+            if s["k"] not in terra or len(s["p"]) % 5 or any(v <= 0 for i, v in enumerate(s["p"]) if i % 5 > 2):
+                errors.append(f"{nome}: vernice a terra sbagliata '{s['k']}' (rilancia genera_segnali.py e {rilancia})")
+        for s in dati.get("targhe", []):
+            p = s["k"].split("|")
+            if len(s["p"]) % 4 or not (scritta(*p, s["t"]) if len(p) == 2 else s["k"] in segni):
+                errors.append(f"{nome}: targa sbagliata '{s['k']}' '{s['t']}' (rilancia genera_segnali.py e {rilancia})")
+
+    f = os.path.join(RES_ROOT, "Salento", "segnali_strade.json")
+    if os.path.exists(f):
+        controlla_segnali("segnali_strade.json", json.load(open(f, encoding="utf-8")), "segnali_strade.py")
+    else:
+        errors.append("manca segnali_strade.json (lancia Tools/segnali_strade.py)")
     for t in world["towns"]:
         f = os.path.join(RES_ROOT, "Salento", "towns", t["id"] + ".json")
         dati = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
-        for s in dati.get("segnali", []):
-            if s["k"] not in segni or len(s["p"]) % 5:
-                errors.append(f"towns/{t['id']}.json: segnale sbagliato '{s['k']}' (rilancia genera_segnali.py e viabilita.py)")
+        controlla_segnali(f"towns/{t['id']}.json", dati, "viabilita.py")
+        if len(dati.get("stalli", [])) % 3:
+            errors.append(f"towns/{t['id']}.json: posti auto sbagliati (rilancia Tools/viabilita.py)")
         if len(dati.get("svolte", [])) % 6 or any(w.get("senso", 0) not in (-1, 0, 1) for w in dati.get("ways", [])):
             errors.append(f"towns/{t['id']}.json: svolte o sensi unici sbagliati (rilancia Tools/viabilita.py)")
         for s in dati.get("semafori", []):
@@ -238,7 +263,7 @@ def main():
     # --- veicoli.json
     seen_v, seen_c = set(), set()
     veh_path = os.path.join(ROOT, "veicoli.json")
-    veh_count = 0
+    veh_count, vdata = 0, {}
     if os.path.exists(veh_path):
         try:
             vdata = json.load(open(veh_path, encoding="utf-8"))
@@ -264,7 +289,35 @@ def main():
             seen_v.add(vm)
             if v.get("classe") and class_ids and v["classe"] not in class_ids:
                 errors.append(f"veicoli.json: model {vm} usa classe inesistente '{v['classe']}'")
+            posto = v.get("seat")
+            if posto is not None and (len(posto) != 3 or not all(isinstance(x, (int, float)) and abs(x) < 6 for x in posto)):
+                errors.append(f"veicoli.json: model {vm} ha 'seat' sbagliato: servono tre misure in metri [x, y, z]")
         veh_count = len(seen_v)
+
+    # --- targhe: tipo scritto nei veicoli, formati e disegni che servono a ogni posto (Core/Targhe.cs)
+    try:
+        foglio = json.load(open(os.path.join(ROOT, "targhe.json"), encoding="utf-8"))
+        posti = {p["model"]: p for p in json.load(open(os.path.join(ROOT, "targhe_veicoli.json"), encoding="utf-8"))["veicoli"]}
+        numeri = {}                          # (tipo, formato) -> numeri disegnati
+        for t in foglio["targhe"]:
+            numeri.setdefault((t["tipo"], t["formato"]), set()).add(t["testo"])
+        tipi = {t["tipo"] for t in foglio["targhe"]}
+        for v in vdata.get("veicoli", []):
+            vm = v.get("model")
+            tipo = v.get("targa") or ("moto" if v.get("tipo") in ("moto", "ape") else "moderna")
+            if tipo not in tipi:
+                errors.append(f"veicoli.json: model {vm} ha una targa di tipo sconosciuto '{tipo}' (ci sono: {', '.join(sorted(tipi))})")
+                continue
+            tutti = set().union(*(n for (t, _), n in numeri.items() if t == tipo))
+            for lato in ("ant", "post"):
+                p = posti.get(vm, {}).get(lato)
+                if p and numeri.get((tipo, p["formato"])) != tutti:
+                    errors.append(f"targhe_veicoli.json: model {vm}, targa '{lato}' {p['formato']} non va con il tipo '{tipo}': "
+                                  f"blender -b --python Tools/posa_targhe.py -- {vm}")
+            if vm not in posti and v.get("tipo") != "trattore" and os.path.exists(os.path.join(ROOT, "Veicoli", f"{vm}.fbx")):
+                warnings.append(f"veicolo {vm} senza posto per la targa: blender -b --python Tools/posa_targhe.py -- {vm}")
+    except (OSError, KeyError, json.JSONDecodeError) as e:
+        errors.append(f"targhe: targhe.json o targhe_veicoli.json non si leggono ({e!r})")
 
     # --- personaggi.json
     char_path = os.path.join(ROOT, "personaggi.json")

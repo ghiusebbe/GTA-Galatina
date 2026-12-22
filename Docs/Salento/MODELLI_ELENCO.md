@@ -58,6 +58,7 @@ Stato dei modelli fatti:
 | Tutti (tranne Galatina e Lecce) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 14 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
 | Lecce | Stazione di Lecce | `stazione_lecce` | scritto, da provare in gioco | dicembre 2026; fabbricato, atrio attraversabile e pensiline, 16.700 triangoli. Senza Blender: lo script `Tools/modelli/stazione_lecce.py` scrive un modello della libreria (`Props/stazione_lecce.json`); stimati atrio, testate delle ali e pensilina di ferro (vedi `Tools/sorgenti/lecce_stazione/LEGGIMI.md`) |
 | Tutti | Semaforo | `semaforo` | in gioco | dicembre 2026; arredo (`Tools/modelli/semaforo.py`), 432 triangoli; la luce accesa la disegna `Semafori.cs` |
+| Tutti | Panchina da piazza in ghisa e legno | `panchina` | rifatta, da provare in gioco | 22/12/2026; quella di prima era un kit CC0 con i pezzi staccati, mai montato. Modellata da noi: `kit.panchina()` in `Modelli/kit.py`, 1,80 m, 708 triangoli, un materiale solo. La stessa nelle vie (`Tools/modelli/props_citta.py -- panchina`) e nelle piazze `galatina_piazza`, `galatina_pupa`, `lecce_santoronzo` |
 | Tutta la linea | Binario | `binario_1`..`binario_8` | scritto, da provare in gioco | dicembre 2026; moduli da 3 m con traversine, piastre, sassi ed erbacce. Script `Tools/modelli/binario.py` |
 | Porti | Barche: gozzi (4), gommoni (2), motoscafi (2), cabinati (2), pescherecci (2), vele (2) | `barca_*` (14) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/barche.py`, 180-540 triangoli l'una, disegnate a copie; nomi e numeri inventati |
 | Porti | Massi delle scogliere, bitta, colonnina di acqua e luce, fanali rosso e verde | `masso_1`..`masso_5`, `porto_*` (4) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/barche.py`, 20-160 triangoli l'uno |
@@ -70,6 +71,8 @@ L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.m
 
 | Voce | Veicolo | Stato | Note |
 |---|---|---|---|
+| 461, 521, 463, 586, 468, 522, 581, 448, 471 | Moto, Vespetta Pizza e quad | da provare in Unity | rifatti a dicembre 2026 con modelli Sketchfab CC-BY 4.0 (`Modelli/moto.py`): prima erano tutti copie della stessa moto semplice. Via scritte, stemmi e cavalletti; targhe, luci, bauletto della pizza, borse e parabrezza della California sono nostri |
+| 462 | Vespetta 125 | da provare in Unity | dicembre 2026: era girata al contrario (manubrio dietro), ora va nel verso giusto |
 | 413 | Ferruri Testadura | da provare in Unity | rifatta a dicembre 2026 con "Cheetah '84" di Daniel Zhabotinsky (CC-BY 4.0); sportelli e fari a scomparsa che si aprono |
 | 451 | Lamborghina Diavulu | da provare in Unity | dicembre 2026, "Saba V12 '95" di Daniel Zhabotinsky (CC-BY 4.0); sportelli che si alzano |
 | 541 | Lancetta Stratosfera | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_stratosfera.py`), dai disegni quotati; sportelli e fari a scomparsa che si aprono; rigenerata con guarnizioni intere; stimati interni, scarico e disegno dei cerchi |

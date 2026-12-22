@@ -35,6 +35,7 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import moto  # noqa: E402  (Modelli/moto.py)
 import sportelli  # noqa: E402  (Modelli/sportelli.py)
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "Veicoli")
@@ -952,6 +953,8 @@ def costruisci(voce):
     with zipfile.ZipFile(zpath) as z:
         z.extractall(cartella)
     bpy.ops.import_scene.gltf(filepath=os.path.join(cartella, "scene.gltf"))
+    if voce.get("moto"):                # moto, scooter e quad: niente texture e facce sistemate (Modelli/moto.py)
+        return moto.costruisci(voce, materiale, salva_png, _FONT)
     applica_trasformazioni()
 
     # orientamento: muso verso -Y; poi misura vera e ruote a terra
@@ -1088,7 +1091,7 @@ def costruisci(voce):
             finali.append(e)
 
     scocca = next(o for o in finali if o.name == "Scocca")
-    if not any(o.name == "Targhe" for o in finali):
+    if not any(o.name == "Targhe" for o in finali) and voce.get("ruote") != 2:      # lo scooter ha già la sua dietro, dipinta
         t = estrai_targhe(scocca, mat_gioco(None, "targa"))
         if t is not None:
             finali.append(t)

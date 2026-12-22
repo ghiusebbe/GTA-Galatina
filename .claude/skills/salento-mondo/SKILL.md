@@ -84,11 +84,14 @@ Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto
    `statale`), `width`, `towns` (paesi, o un luogo a cui arriva già una strada). Scegli una strada che esiste davvero. Facoltativi:
    `passa` ([lat, lon, ...] di un paesino vero che nel gioco non c'è), `svincolo` (id della superstrada: parte dalla sua bretella),
    `bivio` + `bivioDopo` (si stacca da un'altra strada, a tanti metri dal paese).
+   **Stradine**: `towns` vuoto e al suo posto `da` e `a` (un paese o l'id di una strada scritta prima: ci si stacca con un bivio),
+   `verso` ([lat, lon]: dove staccarsi da `a`), `passa`, `luogo` (id di un luogo delle missioni: ci si accosta a meno di 20 m).
+   Senza `a` finiscono sull'ultimo punto di `passa` (una spiaggia). Scelgono da sole le salite più dolci.
 2. `python3 Tools/genera_minimappa.py --solo-strade`: traccia solo le strade che mancano in `strade.json` (`Tools/strade_nuove.py`), con
    incroci, bivi, ponti e passaggi a livello. Zero righe "ATTENZIONE". Per ritentare toglila da `strade.json`.
    `--da-capo` rifà tutte le strade e sposta quelle già provate, ferrovia compresa: non usarlo senza motivo.
 3. In ordine: `genera_rilievo.py` (poi controlla che gli scavi non siano enormi: dove serve cambia il punto di partenza),
-   `bordi_veri.py` (scarica solo le strade nuove; se il server risponde 504 rilancialo), `bordi_strade.py`, `genera_cartelli.py`
+   `bordi_veri.py` (non serve per le stradine; scarica solo le strade nuove; se il server risponde 504 rilancialo), `bordi_strade.py`, `genera_cartelli.py`
    (se `cartelli.json` non cambia, annulla le immagini), `genera_minimappa.py`, di nuovo `bordi_strade.py`.
 4. Due strade si incrociano a raso solo se hanno un vertice in comune: lì il traffico può svoltare e le strisce si interrompono.
 
@@ -140,7 +143,15 @@ python3 Tools/viabilita.py <id paese>                               # poi: sensi
 
 `viabilita.py` mette nei dati del paese `ways[].senso/limite/ztl/sosta`, `segnali`, `svolte` e `semafori`; controlla il
 risultato con `--mappa <cartella>` e i semafori con `semafori.py --controllo <cartella>`. In gioco: `Segnaletica.cs` (cartelli
-e vernice), `Semafori.cs`, `RoadNetwork.cs` (archi `contromano`, `cieca`). Un cartello nuovo si disegna in `genera_segnali.py`.
+e vernice), `Semafori.cs`, `RoadNetwork.cs` (archi `contromano`, `cieca`). Un cartello nuovo si disegna in `genera_segnali.py`
+(poi va rilanciato `viabilita.py`, se cambia la misura di un segnale).
+
+Il resto della segnaletica: `segnali_minori.py` (lo chiama `viabilita.py`) scrive nel paese `terra` (vernice: disegni e rettangoli
+colorati), `targhe` (sui muri), `stalli` (auto parcheggiate lungo le vie, `ways[].stalli` = metri di carreggiata che prendono) e i
+pannelli scritti `"=stile|altezza|testo"` dentro `segnali`. `python3 Tools/segnali_strade.py` fa lo stesso per le strade fra i
+paesi (`segnali_strade.json`): va rilanciato quando cambiano `strade.json` o `rilievo.bytes`. Le distanze sui cartelli sono i km
+veri, non quelli della mappa ridotta: si cambia solo in `Paesi.km` di `rete_paesi.py`. Per guardare un punto:
+`python3 Tools/guarda_segnali.py <paese|strade> <x> <y> <metri> <file.png>`.
 
 `dettagli_citta.py` legge `Tools/osm_cache/<paese>.osm` (scaricalo una volta con `osm_download.py --town <paese> --km 0.8`)
 e gli strati DBT 51/50/19/15. Nel DBT le aree stradali vanno da facciata a facciata: la larghezza misurata è

@@ -14,7 +14,7 @@ Shader "Hidden/Salento/PsxPost"
 
             sampler2D _MainTex;
             float4 _LowRes;   // larghezza, altezza dell'immagine piccola
-            float _Levels;    // livelli per canale (63 = 16 bit con dithering)
+            float _Levels;    // livelli per canale (63 = 16 bit della PS2, 127 = appena visibile)
             // correzione colore impostata da SalentoAtmosphere: x contrasto, y saturazione, z spalla alte luci, w vignetta
             float4 _SalentoGrade;
             float4 _SalentoTint;

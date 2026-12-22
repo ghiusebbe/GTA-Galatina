@@ -38,7 +38,12 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
 - **Poi rifai la versione da lontano**: `blender -b --python Tools/veicoli_lontani.py -- <id>` (anche nel cloud, senza id fa solo
   quelli cambiati). Oltre i 40 m il gioco mostra quella (`Resources/Salento/VeicoliLontani/<id>.bytes`): se resta vecchia, da
   lontano si vede un'altra auto. `Tools/validate_salento.py` avvisa. Per guardarla accanto all'auto intera, a 40 m e con le
-  480 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`.
+  720 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`.
+- **Poi la targa e lo stemma**: `blender -b --python Tools/posa_targhe.py -- <id>` e poi `blender -b --python Tools/posa_stemmi.py`;
+  guarda la foto con `... posa_targhe.py -- anteprima <png> <id>`. Le targhe le monta il gioco (`Core/Targhe.cs`, tipo nel campo `targa`
+  di `veicoli.json`): quella del modello viene nascosta se è l'oggetto `Targhe` o un materiale `targa*`. Se invece è dipinta nella
+  texture, il punto da coprire va scritto in `DIPINTE` dentro `posa_targhe.py`. L'ordine è targa, stemma, versione da lontano. Dettagli in
+  `Docs/Salento/MODELLI.md`, "Targhe dei veicoli".
 - Rinomina i pezzi come li cerca il gioco: `Ruota0..3` (0 davanti sinistra; origine al centro), `Vetro_*`
   (si crepano), `ParaurtiAnt/Post`, `FariAnt/Post` (materiali `fanal*` che si spengono), `Mod_Spoiler`,
   `Mod_Lampeggiante` (la Gazzella in inseguimento lo nasconde e mette la barra che lampeggia).
@@ -48,7 +53,7 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   (ruote a spigoli, specchietti a punta, deciso dopo che l'utente l'ha visto). Si semplificano solo ruote (poco),
   interni e sotto (budget nel JSON).
 - Via stemmi e scritte del modello (marchi inventati, bandiere, "POLICE", scritte in francese, paraurti a spinta
-  americano); targhe italiane disegnate dallo script.
+  americano); la targa va lasciata al suo posto (oggetto `Targhe`): serve a sapere dove montare quella italiana.
 - **Livree (carabinieri, furgoni con scritte)**: questi modelli usano lo stesso pezzo di texture per più parti
   (i due fianchi del furgone, kit e carrozzeria della Milano): scritte disegnate nella texture escono doppie, storte
   o a specchio (l'utente l'ha visto). Quindi: fondo in tinta unita, tetto bianco come materiale `bianco_auto` sulle
@@ -68,6 +73,17 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   dentro una mesh sola. Lo script trova le due gomme a terra, raddrizza il modello sulla linea fra le gomme (il
   gioco tiene le ruote delle moto sull'asse, `Car.cs`), mette il perno al centro della gomma, toglie il cavalletto
   abbassato e crea `Ruota1`/`Ruota3` vuoti sugli stessi centri (Car vuole 4 ruote).
+- **Moto nuove: `Modelli/moto.py`** (voci con `"moto": {...}`: 461, 521, 463, 586, 468, 522, 581, 448 e il quad 471). Le moto
+  scaricate sono di autori diversi: il modulo le porta allo stesso stile leggendo i colori dalla texture e dando a ogni faccia
+  un materiale del gioco (niente texture finali), trova e raddrizza le ruote, gira o toglie le facce (Unity non mostra il retro),
+  resta nei triangoli del `budget`. I campi sono spiegati in cima al file. Cosa si è imparato:
+  - la zip si alleggerisce prima con `Tools/zip_leggero.py` (le texture 4K servono solo a leggere i colori);
+  - scritte e stemmi: `macchie` le assorbe nel colore attorno, `togli`/`togli_zona` levano i pezzi, `facce_zona` ricopre un punto;
+    si controlla anche la targa vecchia e il retro dello scudo;
+  - muso verso -Y **guardando dov'è il manubrio**: la Vespetta 462 è stata per giorni al contrario perché da ferma non si nota;
+  - la sella: ogni moto ha il suo `"seat"` in `veicoli.json` (altezza = sella - 0,49 m). Si controlla mettendo il manichino di
+    `animazioni.fbx` nella posa `Sitting_Idle_Loop` sopra l'FBX, di fianco;
+  - in gioco (`Car.cs`) ruote e pilota piegano con la moto; il quad (ruote distanti più di 30 cm) tiene la sua carreggiata e non piega.
 - Altri campi del JSON: senza `"muso"` lo capisce dai nomi delle ruote FL/RL; le ruote si raggruppano per posizione
   (l'ambulanza ha due ruote chiamate "RL"); `"togli"` guarda anche i nomi dei materiali; `"materiali"` dà un nome
   fisso (non ricolorato) a un materiale del modello; `"texture_px"` per un modello con un atlante solo (scooter: 512).

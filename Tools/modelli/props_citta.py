@@ -2,16 +2,18 @@
 Arredi urbani da Poly Haven (CC0) per i paesi, esportati come oggetti ripetuti (JSON leggero + texture):
   lampione         lanterna su palo (street_lamp_01)
   lanterna_muro    lanterna a braccio da facciata (street_lamp_02), il muro è a y = 0
-  panchina         panchina in ghisa e listelli di legno (modular_street_seating, un modulo)
+  panchina         panchina in ghisa e listelli di legno, modellata da noi (kit.panchina(), la stessa delle piazze)
   vaso_terracotta  vaso di coccio (planter_pot_clay)
   vaso_pianta      vaso con pianta (potted_plant_02)
   tavolino_bar     tavolino con due sedie da dehors (outdoor_table_chair_set_01)
 
 Prima scarica i modelli glTF 1k in Tools/ref_models/polyhaven/<id>/ (model.gltf + textures/).
-    blender -b --python Tools/modelli/props_citta.py
+    blender -b --python Tools/modelli/props_citta.py              (tutti)
+    blender -b --python Tools/modelli/props_citta.py -- panchina  (solo quelli nominati)
 """
 import math
 import os
+import shutil
 import sys
 
 import bpy
@@ -19,6 +21,8 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _comune import RADICE, esporta_prop, nuova_scena  # noqa: E402
+sys.path.insert(0, os.path.join(RADICE, "Modelli"))
+import kit  # noqa: E402
 
 SORGENTI = os.path.join(RADICE, "Tools", "ref_models", "polyhaven")
 CARTELLA_TEX = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento", "Textures", "props")
@@ -28,10 +32,6 @@ CARTELLA_TEX = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento",
 PROPS = {
     "lampione": ("street_lamp_01", None, 1200, 256, False, False),
     "lanterna_muro": ("street_lamp_02", None, 900, 256, True, True),
-    # un modulo della panchina: i pezzi a sinistra (x <= 0), senza i raccordi ad angolo
-    "panchina": ("modular_street_seating",
-                 lambda o: o.location.x <= 0.01 and not o.name.startswith(("connector", "seat_bench", "suspended_support_02")),
-                 900, 256, False, False),
     "vaso_terracotta": ("planter_pot_clay", None, 300, 128, False, False),
     "vaso_pianta": ("potted_plant_02", lambda o: not o.name.endswith("dirt"), 900, 256, False, False),
     "tavolino_bar": ("outdoor_table_chair_set_01", None, 1400, 256, False, False),
@@ -123,5 +123,19 @@ def prepara(nome, pid, filtro, tris_max, lato, muro, gira):
     esporta_prop(nome)
 
 
+def panchina():
+    """la panchina delle piazze (Modelli/kit.py), con la sua texture copiata fra quelle degli arredi."""
+    nuova_scena()
+    me = kit.panchina()
+    me.materials[0]["tex"] = "props/panchina"
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new("panchina", me))
+    shutil.copyfile(os.path.join(RADICE, "Modelli", "textures", "salento_panchina.png"), os.path.join(CARTELLA_TEX, "panchina.png"))
+    esporta_prop("panchina")
+
+
+chiesti = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 for nome, args in PROPS.items():
-    prepara(nome, *args)
+    if not chiesti or nome in chiesti:
+        prepara(nome, *args)
+if not chiesti or "panchina" in chiesti:
+    panchina()

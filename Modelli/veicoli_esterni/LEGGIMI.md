@@ -51,6 +51,18 @@ nei crediti del gioco. I modelli sono stati **modificati** (vedi sopra).
 | `fairheaven_sw_84.zip` | ["Fairheaven SW '84 - Low poly model"](https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787) | Daniel Zhabotinsky | 424 Fiet Regatta delle Vacanze |
 | `cheetah_84.zip` | ["Cheetah '84 - Low poly model"](https://sketchfab.com/3d-models/cheetah-84-low-poly-model-c967ab4abbc54ae4b7933fd81a86c99c) | Daniel Zhabotinsky | 413 Ferruri Testadura (cassette dei fari a scomparsa nostre) |
 | `saba_v12_95.zip` | ["Saba V12 '95 - Low poly model"](https://sketchfab.com/3d-models/saba-v12-95-low-poly-model-3ab977050c334c13b6abb5de078b4957) | Daniel Zhabotinsky | 451 Lamborghina Diavulu |
+| `red_motorcycle.zip` | ["Red Motorcycle"](https://sketchfab.com/3d-models/red-motorcycle-622a6275e0154c92969795ea4d7ae7f0) | [dgeraci](https://sketchfab.com/dgeraci) | 461 Ducatti 601 (raddrizzata, sterzo dritto, tolti cavalletto e scritte) |
+| `motorcycle_eriklys.zip` | ["Motorcycle"](https://sketchfab.com/3d-models/motorcycle-135b505f55bb4da0b82b8987a34443b2) | [eriklys](https://sketchfab.com/eriklys) | 521 Ducatti Monstro |
+| `magna_750.zip` | ["Honda Magna 750cc"](https://sketchfab.com/3d-models/honda-magna-750cc-62d2d4f113064c45a7fcbcc77502e396) | [Beep (62thman)](https://sketchfab.com/k_413775) | 463 Moto Guzzo California (parabrezza e borse rigide nostri, tolti gli stemmi) |
+| `moto_v_twin.zip` | ["moto guzzi v-twin"](https://sketchfab.com/3d-models/moto-guzzi-v-twin-923c2932481141c8a1966d427a5d3b30) | [Alexios Apokaukos](https://sketchfab.com/Alexios_Apokaukos) | 586 Moto Guzzo Nevada (tolti scritte e cavalletto) |
+| `dt125.zip` | ["Dt125"](https://sketchfab.com/3d-models/dt125-c541e042f7804c3e814db6104a95b28d) | [Emanuel Restrepo Velez (e-restrepo1114)](https://sketchfab.com/EmanuelRestrepoVelez) | 468 Aprilla Enduro 125 (tolto il cavalletto) |
+| `yzf_r3.zip` | ["yamaha yzf-r3 2017"](https://sketchfab.com/3d-models/yamaha-yzf-r3-2017-e346487f74504cc780a4aa6b92c5ee24) | [Emanuel Restrepo Velez (e-restrepo1114)](https://sketchfab.com/EmanuelRestrepoVelez) | 522 Aprilla RS 501 (tolte le scritte) |
+| `cagiva_v593.zip` | ["Cagiva v593"](https://sketchfab.com/3d-models/cagiva-v593-c700e7c131454303b3a87d7a264e7252) | [Yudha Mfr](https://sketchfab.com/yudhamfr) | 581 Cagivo Mito 401 (specchietti, luci, targa e ruote stradali nostri) |
+| `scooter_50_special.zip` | ["Vespa 50 Special scooter"](https://sketchfab.com/3d-models/vespa-50-special-scooter-dcaddcc9fdb54ebe88785c425069044e) | [AlessioPassera](https://sketchfab.com/AlessioPassera) | 448 Piaggo Vespetta Pizza (bauletto della pizza nostro, tolti scritte e cavalletto) |
+| `atv_001.zip` | ["ATV Model 001"](https://sketchfab.com/3d-models/atv-model-001-be92f3806fe649b8be59d746fdda82fb) | [fsyu2005](https://sketchfab.com/fsyu2005) | 471 Quaddo 4x4 (gomme tassellate, luci e targa nostre) |
+
+Le zip delle moto (dalla `red_motorcycle` in giù) sono alleggerite con `Tools/zip_leggero.py`: geometria e licenza intere, delle texture
+resta solo quella del colore, più piccola. Le converte `Modelli/moto.py`.
 
 `livrea_*.png`: disegni nostri (carattere Passion One, SIL OFL 1.1), rifatti da `python3 Tools/genera_livree.py`.
 
