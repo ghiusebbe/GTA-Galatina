@@ -154,7 +154,7 @@ namespace Salento.Missions
                 dir = -back;
             }
 
-            var car = Car.Create(carModel, pos + Vector3.up * 0.25f, Quaternion.LookRotation(dir));
+            var car = Car.Create(carModel, pos, Quaternion.LookRotation(dir));
             car.Paint(new Color(0.05f, 0.05f, 0.06f));   // nere, come si deve
 
             int model = s.models != null && s.models.Count > 0 ? s.models[index % s.models.Count] : (s.model > 0 && s.model < 400 ? s.model : 124);

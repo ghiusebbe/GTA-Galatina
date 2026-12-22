@@ -106,6 +106,40 @@ namespace Salento.World
             return !Physics.CheckBox(pos + Vector3.up * (half.y + 0.35f), half, rot, ~0, QueryTriggerInteraction.Ignore);
         }
 
+        /// <summary>Rotazione di un'auto ferma in p, messa nel senso della via più vicina (entro 40 m); 'altrimenti' se non ce n'è.</summary>
+        public static Quaternion LungoLaVia(Vector3 p, Quaternion altrimenti)
+        {
+            var net = Network;
+            if (net == null) return altrimenti;
+            float bestD = float.MaxValue;
+            Vector3 best = Vector3.zero;
+            foreach (int id in net.Near(p, 150f))   // largo: conta la distanza dal tratto, e un tratto lungo ha i capi lontani
+            {
+                var n = net.nodes[id];
+                Vector3 a = n.pos; a.y = 0f;
+                foreach (var e in n.edges)
+                {
+                    Vector3 b = net.nodes[e.to].pos; b.y = 0f;
+                    Vector3 ab = b - a;
+                    float len2 = ab.sqrMagnitude;
+                    if (len2 < 1f) continue;
+                    // distanza in piano dal tratto, non dal nodo: una via lunga ha i nodi lontani
+                    Vector3 q = new Vector3(p.x, 0f, p.z);
+                    float d = (a + ab * Mathf.Clamp01(Vector3.Dot(q - a, ab) / len2) - q).sqrMagnitude;
+                    if (d < bestD) { bestD = d; best = e.contromano ? -ab : ab; }   // senso unico: nel verso giusto
+                }
+            }
+            return bestD <= 40f * 40f ? Quaternion.LookRotation(best) : altrimenti;
+        }
+
+        /// <summary>Inquadrato e senza niente in mezzo: lì un'auto non deve comparire dal nulla.</summary>
+        public static bool InVista(Vector3 p)
+        {
+            var cam = Camera.main;
+            return cam != null && IsVisible(p)
+                && !Physics.Linecast(cam.transform.position, p + Vector3.up * 1.5f, ~0, QueryTriggerInteraction.Ignore);
+        }
+
         public static bool IsVisible(Vector3 p)
         {
             var cam = Camera.main;
