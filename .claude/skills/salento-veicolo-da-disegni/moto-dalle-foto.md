@@ -40,7 +40,7 @@ dello stesso esemplare**. Provato sul Ciaone 50 (`Modelli/officina/ciaone_50.py`
 ## 4. Modellare
 
 Ricetta con `kit_moto.py` accanto a `kit.py`. Un pezzo per nome, il materiale è già quello del gioco (`vernice`, `plastica`, `gomma`,
-`cromo`, `alluminio`, `ferro`, `pelle`, `fanale`, `fanale_rosso`, `freccia`...): niente texture.
+`cromo`, `alluminio`, `ferro`, `fanale`, `fanale_rosso`, `fanale_freccia`...: l'elenco è `COLORI` in `moto.py`), niente texture.
 
 | Attrezzo | A cosa serve |
 |---|---|

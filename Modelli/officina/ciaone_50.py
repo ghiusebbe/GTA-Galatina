@@ -6,7 +6,7 @@ segnati stanno in ciaone_50_foto.json. Foto del Museo Nicolis di Villafranca (mu
 riferimento: non sono nel progetto. Scheda: passo 1.025 m, 1600 x 660 mm, gomme 2-17 (dueruote.it, moto.it).
 
 Stimati (nelle foto non si vedono): quello che c'è fra i due carter, il lato interno della forcella, il cavalletto alzato (nelle foto è
-giù). Tolti: scritte e stemmi. Cambiato: il portatarga è in centro (in quello vero è storto).
+giù). Tolti: scritte e stemmi. Cambiato: il portatarga è in centro (in quello vero è storto) e largo quanto la targa di oggi.
 
   blender -b --python Modelli/officina/ciaone_50.py -- <cartella>      prova
   blender -b --python Modelli/officina/ciaone_50.py                    zip in Modelli/veicoli_esterni/
@@ -129,7 +129,7 @@ blocco(B("Portapacchi", "plastica"), [(0.628, 0.592), (0.634, 0.560), (0.692, 0.
 blocco(B("Portapacchi", "plastica"), [(0.690, 0.614), (0.690, 0.558), (0.728, 0.557), (0.7355, 0.563), (0.7355, 0.609), (0.728, 0.614)], 0.0625, 0.006)
 blocco(B("FanalePost", "fanale_rosso"), [(0.733, 0.608), (0.733, 0.564), (0.7395, 0.565), (0.7415, 0.570), (0.7415, 0.602), (0.7395, 0.607)], 0.0565, 0.004, 1)
 # portatarga
-asta(B("Portatarga", "plastica"), [((0, 0.7700, 0.4736), 0.032, 0.0035), ((0, 0.7776, 0.4512), 0.040, 0.0035), ((0, 0.8153, 0.3424), 0.040, 0.0035)], 0.2)
+asta(B("Portatarga", "plastica"), [((0, 0.7700, 0.4736), 0.032, 0.0035), ((0, 0.7776, 0.4512), 0.066, 0.0035), ((0, 0.8153, 0.3424), 0.066, 0.0035)], 0.2)    # largo quanto la targa: da davanti se ne vede il dietro
 blocco(B("Portatarga", "plastica"), [(0.7491, 0.4258), (0.7390, 0.4461), (0.7746, 0.4664), (0.7827, 0.4359)], 0.018, 0.002, 1)
 # sella
 SELLA = [(0.5072, 0.8143, 0.7860, 0.062), (0.5031, 0.8224, 0.7800, 0.085), (0.4879, 0.8240, 0.7740, 0.110), (0.4604, 0.8214, 0.7680, 0.126), (0.4237, 0.8168, 0.7550, 0.123), (0.3830, 0.8158, 0.7410, 0.103),
