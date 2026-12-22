@@ -26,6 +26,8 @@ namespace Salento.World
     {
         public string kind;
         public float x, y;
+        /// <summary>Solo "paraurti": da che parte finisce il binario, in gradi (0 = nord, 90 = est).</summary>
+        public float verso;
     }
 
     /// <summary>Incrocio col semaforo (Tools/semafori.py).</summary>
@@ -61,7 +63,7 @@ namespace Salento.World
     [Serializable]
     public class OsmArea
     {
-        /// <summary>piazza, parco, campo, parcheggio</summary>
+        /// <summary>piazza, parco, campo, parcheggio, banchina (marciapiede rialzato di stazione)</summary>
         public string kind;
         public string name;
         public List<float> points = new List<float>();
@@ -132,6 +134,11 @@ namespace Salento.World
             {
                 var pts = ToPoints(area.points, center, shift);
                 if (pts.Count < 3) continue;
+                if (area.kind == "banchina")
+                {
+                    Ferrovia.Marciapiede(buildings, mats, pts);
+                    continue;
+                }
                 Material m = area.kind == "piazza" ? mats.Basolato
                     : area.kind == "parcheggio" ? mats.Asfalto : mats.Prato;
                 // le piazze a chianche stanno sotto l'asfalto, come le vie del centro (lastricate prima)
@@ -177,6 +184,7 @@ namespace Salento.World
             yield return null;
             var carreggiate = new Carreggiate(tuttiPts, tutteVie);
             yield return null;
+            List<(Vector2 a, Vector2 b)> binari = null;
             for (int w = 0; w < data.ways.Count; w++)
             {
                 if ((w & 7) == 7) yield return null;
@@ -185,7 +193,17 @@ namespace Salento.World
                 if (pts.Count < 2) continue;
                 if (way.kind == "rail")
                 {
-                    Ferrovia.Binario(props, mats, pts);     // di servizio: quello di corsa lo posa SalentoWorld.BuildRoads
+                    // di servizio: quello di corsa lo posa SalentoWorld.BuildRoads, e dove si uniscono comanda lui
+                    binari ??= BinariDiCorsa(world, center2, radius * 1.2f);
+                    int gia = binari.Count;
+                    Ferrovia.Binario(props, Lib(mats), mats, pts, w + 1, p =>
+                    {
+                        var q = new Vector2(p.x, p.z);
+                        for (int i = 0; i < gia; i++)
+                            if ((PolygonUtil.ClosestPointOnSegment(binari[i].a, binari[i].b, q) - q).sqrMagnitude < 2.8f * 2.8f) return true;
+                        return false;
+                    });
+                    for (int i = 1; i < pts.Count; i++) binari.Add((new Vector2(pts[i - 1].x, pts[i - 1].z), new Vector2(pts[i].x, pts[i].z)));
                     continue;
                 }
                 bool isPedestrian = way.kind == "pedestrian" || way.kind == "footway" || way.kind == "living_street";
@@ -1766,7 +1784,6 @@ namespace Salento.World
             const float DistAlberi = 300f;
             int n = suolo.size, alberi = 0;
             float cs = suolo.cell;
-            var muro = solid.Get(mats.PietraSecca);
             // distanza (in celle) dall'abitato, per le celle di campagna: 1..3 = fascia degli uliveti
             var dist = new byte[n * n];
             for (int i = 0; i < n * n; i++) dist[i] = suolo.celle[i] != 0 ? (byte)0 : (byte)255;
@@ -1832,7 +1849,7 @@ namespace Salento.World
                         Vector3 c = lungoX ? new Vector3(x0 + cs * 0.5f, 0f, k == 2 ? z0 + cs : z0) : new Vector3(k == 0 ? x0 + cs : x0, 0f, z0 + cs * 0.5f);
                         Vector3 asse = lungoX ? Vector3.right : Vector3.forward;
                         if (!Libero(c, 1f) || !Libero(c + asse * (cs * 0.45f), 1f) || !Libero(c - asse * (cs * 0.45f), 1f)) continue;
-                        muro.AddWall(c, cs, lungoX ? 90f : 0f, 0.85f, 0.5f, 0.9f + (float)rng.NextDouble() * 0.3f);
+                        Muretto.Tratto(solid, lib, mats, c - asse * (cs * 0.5f), c + asse * (cs * 0.5f), rng, new Muretto.Stile(rng));
                     }
                 }
             }
@@ -1890,6 +1907,7 @@ namespace Salento.World
                 }
             }
             yield return Segnaletica.Costruisci(data, center + new Vector3(shift.x, 0f, shift.y), data.radius, props, mats, free, furniture);
+            var banchine = data.areas.FindAll(a => a.kind == "banchina").ConvertAll(a => ToPoints(a.points, center, shift).ConvertAll(q => new Vector2(q.x, q.z)));
             int no = 0;
             foreach (var o in data.oggetti)
             {
@@ -1897,8 +1915,10 @@ namespace Salento.World
                 Vector3 p = center + new Vector3(o.x + shift.x, 0f, o.y + shift.y);
                 var p2 = new Vector2(p.x, p.z);
                 if (!free(p, 0.3f, 0f)) continue;
+                if (banchine.Exists(b => PolygonUtil.Contains(b, p2))) p += Vector3.up * Ferrovia.AltoMarciapiede;
                 switch (o.kind)
                 {
+                    case "paraurti": Ferrovia.Paraurti(solid, mats, p, o.verso); break;
                     case "albero": addTree(p, 6.5f); trees.Add(p2); break;
                     case "lampione": addLamp(p); lamps.Add(p2); break;
                     case "cestino": addBin(p); furniture.Add(p2); break;
@@ -1936,7 +1956,8 @@ namespace Salento.World
             }
 
             // solidi: ci si sbatte contro
-            var mbWall = solid.Get(mats.PietraSecca);
+            var mbWall = solid.Get(mats.Tufo);           // muri di cinta: conci di tufo con la copertina, non pietra a secco
+            var mbCopertina = solid.Get(mats.PietraLeccese);
             var mbHedge = solid.Get(mats.Pino);
             var mbFence = solid.Get(mats.Ferro);
             foreach (var m in data.muri)
@@ -1964,7 +1985,11 @@ namespace Salento.World
                         if (l < 0.1f) continue;
                         if (m.kind == "siepe") mbHedge.AddBox(c, new Vector3(0.8f, h, l), yaw);
                         else if (m.kind == "recinzione") mbFence.AddBox(c, new Vector3(0.05f, h, l), yaw);
-                        else mbWall.AddWall(c, l + 0.1f, yaw, 0.5f, 0.4f, h);
+                        else
+                        {
+                            mbWall.AddWall(c, l + 0.1f, yaw, 0.4f, 0.36f, h, 2f);
+                            mbCopertina.AddBox(c + Vector3.up * h, new Vector3(0.46f, 0.08f, l + 0.12f), yaw);
+                        }
                     }
                 }
             }
@@ -2212,7 +2237,7 @@ namespace Salento.World
             return false;
         }
 
-        static void Flat(MeshBuilder mb, List<Vector3> pts, float y)
+        internal static void Flat(MeshBuilder mb, List<Vector3> pts, float y)
         {
             var poly = new List<Vector2>(pts.Count);
             foreach (var p in pts) poly.Add(new Vector2(p.x, p.z));
@@ -2253,6 +2278,16 @@ namespace Salento.World
             if (way.kind != "residential" && way.kind != "unclassified" && way.kind != "service") return false;
             Vector3 mid = pts[pts.Count / 2];
             return new Vector2(mid.x - center.x, mid.z - center.z).magnitude < radius * 0.45f;
+        }
+
+        /// <summary>I tratti della linea ferroviaria di corsa dentro un paese.</summary>
+        static List<(Vector2 a, Vector2 b)> BinariDiCorsa(SalentoWorld world, Vector2 centro, float raggio)
+        {
+            var o = new List<(Vector2, Vector2)>();
+            foreach (var (road, line) in world.Roads2D)
+                for (int i = 0; road.kind == "ferrovia" && i < line.Count - 1; i++)
+                    if ((PolygonUtil.ClosestPointOnSegment(line[i], line[i + 1], centro) - centro).magnitude < raggio) o.Add((line[i], line[i + 1]));
+            return o;
         }
 
         /// <summary>Tratti delle strade fra i paesi che passano entro <paramref name="raggio"/> dal centro.</summary>

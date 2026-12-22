@@ -1035,6 +1035,29 @@ namespace Salento.World
             var urto = new MeshBatcher(rail.transform, "Guard-rail", true);
             var geometry = LoadRoadGeometry();
             var ferrovia = geometry != null && geometry.TryGetValue("ferrovia", out var binari) ? binari : new List<RoadGeo>();
+            m_terrapieni.Clear();
+            // tutte le strade già tracciate, per sapere fin dove possono arrivare le scarpate dei ponti
+            var vie = new List<(RoadGeo geo, float mezza, string kind, Rect zona)>();
+            if (geometry != null)
+                foreach (var road in Data.roads)
+                    if (geometry.TryGetValue(road.id, out var pezzi))
+                        foreach (var g in pezzi)
+                        {
+                            float mezza = (g.tipo == "rampa" ? 6f : g.tipo == "raccordo" ? new RoadData().width : road.width) * 0.5f;
+                            Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = -min;
+                            foreach (var p in g.linea) { var q = new Vector2(p.x, p.z); min = Vector2.Min(min, q); max = Vector2.Max(max, q); }
+                            vie.Add((g, mezza, string.IsNullOrEmpty(g.tipo) ? road.kind : g.tipo, Rect.MinMaxRect(min.x - 30f, min.y - 30f, max.x + 30f, max.y + 30f)));
+                        }
+            // metri liberi attorno a un punto: fino al ciglio delle altre strade e dei binari; dentro i paesi niente
+            System.Func<Vector3, float> Posto(RoadGeo sua) => p =>
+            {
+                var q = new Vector2(p.x, p.z);
+                if (IsInsideAnyTown(q)) return 0f;
+                float libero = 30f;
+                foreach (var v in vie)
+                    if (v.geo != sua && v.zona.Contains(q)) libero = Mathf.Min(libero, DistanzaDa(v.geo.linea, p) - v.mezza - 1.2f);
+                return libero;
+            };
             foreach (var road in Data.roads)
             {
                 if (road.kind == "ferrovia")        // non ci passa il traffico
@@ -1042,7 +1065,8 @@ namespace Salento.World
                     foreach (var l in ferrovia)
                     {
                         Roads2D.Add((road, l.linea.ConvertAll(p => new Vector2(p.x, p.z))));
-                        Ferrovia.Linea(batch, solido, Materials, l.linea, l.incroci, l.rialzi);
+                        Ferrovia.Linea(batch, solido, OsmTownBuilder.Lib(Materials), Materials, l.linea, l.incroci, l.rialzi, Posto(l));
+                        for (int i = 0; i + 1 < l.rialzi.Count; i += 2) m_terrapieni.Add((l.linea, 9f, l.rialzi[i], l.rialzi[i + 1] + Ferrovia.Rampa));
                     }
                     continue;
                 }
@@ -1069,11 +1093,20 @@ namespace Salento.World
                     var tipo = tratto.tipo == "rampa" ? rampa : tratto.tipo == "raccordo" ? raccordo : road;
                     Roads2D.Add((tipo, tratto.linea.ConvertAll(p => new Vector2(p.x, p.z))));
                     DrivablePieces.Add((tipo, tratto.linea));
+                    for (int i = 0; i + 3 < tratto.bordi.Count; i += 4)
+                    {
+                        float lato = tratto.bordi[i], da = tratto.bordi[i + 2], a = tratto.bordi[i + 3];
+                        if (tratto.bordi[i + 1] > 1.5f)
+                            Superstrada.GuardRail(batch, urto, Materials, tratto.linea, lato * (tipo.width * 0.5f + 1.3f), da, a);
+                        else Muretti.Add((tratto.linea, lato * (tipo.width * 0.5f + 2.5f), da, a));
+                    }
                     for (int i = 0; i + 1 < tratto.ponti.Count; i += 2)
                     {
                         Vector3 sotto = Superstrada.Tratto(tratto.linea, tratto.ponti[i], tratto.ponti[i], 100f)[0].c;
-                        Superstrada.Ponte(solido, batch, Materials, tratto.linea, tratto.ponti[i], tratto.ponti[i + 1], tipo.width,
-                            tipo.kind == "superstrada", !ferrovia.Exists(l => DistanzaDa(l.linea, sotto) < 8f));
+                        var via = vie.Find(v => (v.kind == "superstrada" || v.kind == "ferrovia") && v.geo != tratto && DistanzaDa(v.geo.linea, sotto) < 8f);
+                        Viadotti.Strada(solido, batch, urto, OsmTownBuilder.Lib(Materials), Materials, tratto.linea, tratto.ponti[i], tratto.ponti[i + 1], tipo.width,
+                            tipo.kind == "superstrada", via.geo?.linea, via.kind == "ferrovia", Posto(tratto));
+                        m_terrapieni.Add((tratto.linea, tipo.width + Viadotti.Ingombro, tratto.ponti[i], tratto.ponti[i + 1] + Superstrada.Rampa));
                         Ponti.Add((tratto.linea, tratto.ponti[i], tratto.ponti[i + 1]));
                     }
                     foreach (var piece in tratto.ponti.Count > 0 ? Superstrada.SenzaPonti(tratto.linea, tratto.ponti) : new List<List<Vector3>> { tratto.linea })
@@ -1114,8 +1147,15 @@ namespace Salento.World
             foreach (var mr in rail.GetComponentsInChildren<MeshRenderer>()) mr.enabled = false;
         }
 
+        /// <summary>Muretti a secco lungo le strade: linea, metri dall'asse (positivi a destra), da, a. Li posa CountrysideGenerator.</summary>
+        public readonly List<(List<Vector3> line, float lato, float da, float a)> Muretti = new List<(List<Vector3>, float, float, float)>();
+
         /// <summary>Cavalcavia: linea della strada, metri dall'inizio al centro del ponte, metà luce.</summary>
         public readonly List<(List<Vector3> line, float s, float mezza)> Ponti = new List<(List<Vector3>, float, float)>();
+
+        /// <summary>Terrapieni dei ponti, con le scarpate: linea, larghezza da tenere sgombra, centro e metri per parte.
+        /// BuildRoadGrid li conta come strade, così alberi, muretti dei campi e cartelloni restano fuori.</summary>
+        readonly List<(List<Vector3> line, float larga, float s, float mezza)> m_terrapieni = new List<(List<Vector3>, float, float, float)>();
 
         static float DistanzaDa(List<Vector3> line, Vector3 p)
         {
@@ -1175,6 +1215,9 @@ namespace Salento.World
             public List<float> points = new List<float>();
             /// <summary>Cavalcavia: coppie (metri dall'inizio al centro, metà luce).</summary>
             public List<float> ponti = new List<float>();
+            /// <summary>Muretti e guard-rail (Tools/bordi_strade.py): lato (-1 sinistra, 1 destra), tipo (1 muretto, 2 guard-rail),
+            /// da, a (metri dall'inizio). Dove non c'è niente si può uscire di strada.</summary>
+            public List<float> bordi = new List<float>();
             /// <summary>Solo la ferrovia. Passaggi a livello, sette numeri l'uno: x, z, direzione della strada (x, z), larghezza, seno
             /// dell'angolo, tipo (2 = con le sbarre, 1 = croce, 0 = niente). Rialzi: coppie come i ponti, il binario passa sopra.</summary>
             public List<float> incroci = new List<float>(), rialzi = new List<float>();
@@ -1243,7 +1286,11 @@ namespace Salento.World
             m_roadGridMin = new Vector2Int(int.MaxValue, int.MaxValue);
             m_roadGridMax = new Vector2Int(int.MinValue, int.MinValue);
             m_roadMaxHalfWidth = 0f;
-            foreach (var (road, line) in Roads2D)
+            var tutte = new List<(RoadData road, List<Vector2> line)>(Roads2D);
+            foreach (var t in m_terrapieni)
+                tutte.Add((new RoadData { id = "terrapieno", width = t.larga }, Superstrada.Tratto(t.line, Mathf.Max(0f, t.s - t.mezza),
+                    Mathf.Min(Superstrada.Lunga(t.line), t.s + t.mezza), 1e6f).ConvertAll(z => new Vector2(z.c.x, z.c.z))));
+            foreach (var (road, line) in tutte)
             {
                 m_roadMaxHalfWidth = Mathf.Max(m_roadMaxHalfWidth, road.width * 0.5f);
                 for (int i = 0; i < line.Count - 1; i++)
@@ -1262,8 +1309,12 @@ namespace Salento.World
             }
         }
 
-        public float DistanceToNearestRoad(Vector2 p, out RoadData road)
+        public float DistanceToNearestRoad(Vector2 p, out RoadData road) => DistanceToNearestRoad(p, out road, out _);
+
+        /// <param name="lungo">il tratto di strada più vicino, da un capo all'altro (la sua direzione)</param>
+        public float DistanceToNearestRoad(Vector2 p, out RoadData road, out Vector2 lungo)
         {
+            lungo = Vector2.zero;
             if (m_roadGrid == null || m_roadGridCount != Roads2D.Count) BuildRoadGrid();
             float best = float.MaxValue;
             road = null;
@@ -1283,7 +1334,7 @@ namespace Salento.World
                         foreach (var s in segs)
                         {
                             float d = (PolygonUtil.ClosestPointOnSegment(s.a, s.b, p) - p).magnitude - s.road.width * 0.5f;
-                            if (d < best) { best = d; road = s.road; }
+                            if (d < best) { best = d; road = s.road; lungo = s.b - s.a; }
                         }
                     }
             }

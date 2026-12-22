@@ -42,6 +42,19 @@ quale capo del binario si parte); incroci veri con le strade: `incroci_ferrovia.
 linea e scrive in `strade.json` passaggi a livello (`incroci`) e tratti rialzati (`rialzi`); le strade che passano sopra
 hanno `ponti`. Deve stampare zero righe "ATTENZIONE" (curve sotto i 120 m, binari che si tagliano). Le stazioni sono luoghi
 con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
+Binari di servizio: quelli importati da OSM, tranne dove `ferrovia.json` ha uno scalo in `scali` (Lecce: binari, banchine rialzate,
+arredi, sottopassaggi da togliere). `python3 Tools/ferrovia.py [paese ...]` li mette nei paesi e aggiunge un `paraurti` in fondo a
+ogni binario morto. I binari di servizio stanno a terra: devono finire prima delle salite verso i ponti (lo controlla il validatore).
+L'aspetto del binario (disegni e pezzi 3D) lo fa `Tools/modelli/binario.py`, con le stesse misure di `Scripts/World/Ferrovia.cs`.
+
+## Bordi delle strade fra i paesi
+
+`strade.json` ha per ogni tratto il campo `bordi` (muretto, guard-rail, o niente = si esce nei campi), scritto da
+`python3 Tools/bordi_strade.py` (`--mappa <file.png>` per controllarlo). Va rilanciato dopo `genera_minimappa.py`, che riscrive
+`strade.json`, e dopo `genera_rilievo.py`. Usa le posizioni vere di `Tools/sorgenti/bordi_veri.json` (`Tools/bordi_veri.py`: va
+rilanciato solo se cambiano i paesi collegati da una strada). Quanto è murata una strada: `muretti` (0-1) in `world.json`; l'utente
+vuole che la maggior parte abbia i bordi e che alcune restino aperte.
+**Attenzione**: dal 22/12/2026 `genera_minimappa.py` sposterebbe alcuni tracciati già provati (vedi `DA_FARE.md`): non rilanciarlo senza motivo.
 
 ## Aggiungere o spostare un luogo
 

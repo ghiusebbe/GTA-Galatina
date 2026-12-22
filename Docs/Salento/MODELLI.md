@@ -46,8 +46,25 @@ Misure e orientamento dall'ingombro reale su OpenStreetMap. Script: `Tools/model
 ![Campagna](modelli/campagna.png)
 
 `Tools/modelli/props_campagna.py` crea 4 ulivi secolari, 2 ulivi seccati dalla Xylella e 2 pajare, esportati come
-JSON leggero in `Resources/Salento/Props/`: il gioco li copia migliaia di volte nella campagna. I muretti a secco
-hanno la sezione a trapezio e la texture delle pietre (`Resources/Salento/Textures/muretto.jpg`).
+JSON leggero in `Resources/Salento/Props/`: il gioco li copia migliaia di volte nella campagna.
+
+![Muretti a secco e guard-rail](modelli/muretti.jpg)
+
+**Binario**: `python3 Tools/modelli/binario.py` (numpy e pillow, niente Blender) disegna la massicciata con le traversine, i bordi
+sfrangiati e la rotaia, e crea 8 moduli da 3 m tutti diversi (traversine, piastre, sassi, ciuffi d'erba). In gioco
+(`Scripts/World/Ferrovia.cs`) la striscia corre su tutta la linea e i moduli si vedono entro 70 m, sopra le traversine dipinte.
+Le misure sono in tutti e due i file: se ne cambi una, cambiala nell'altro.
+
+**Ponti**: `python3 Tools/modelli/ponti.py` (numpy e pillow, niente Blender) disegna cemento, travi di ferro e rete. Le forme le
+costruisce il gioco: `Scripts/World/Viadotti.cs` (terrapieni, cavalcavia) e `Ferrovia.cs` (ponti di ferro). L'erba delle scarpate
+è lo shader del terreno con `_Scarpata` a 1, così al piede si confonde col suolo intorno.
+
+**Muretti a secco**: `python3 Tools/modelli/muretto_secco.py` (numpy e pillow, niente Blender) crea 16 pezzi da 2 m tutti
+diversi (12 interi, 4 mezzo crollati, circa 1.300 triangoli) e 2 testate. Le pietre sono sparse a caso: poche grandi, molte medie,
+zeppe nei buchi. Tre tipi di giunto fanno combaciare i pezzi in qualsiasi ordine, così il disegno non si ripete.
+In gioco (`Scripts/World/Muretto.cs`) ogni muretto ha la sua altezza, la sua tinta e il suo stato; le pietre si disegnano entro
+80 m, più lontano resta il nucleo con la stessa faccia dipinta. Se cambi l'elenco dei pezzi, cambialo in tutti e due i file.
+Gli stessi pezzi dividono i campi (`Scripts/World/MurettiCampi.cs`), creati solo attorno alla camera.
 
 Sono **modelli stilizzati** (poche centinaia/migliaia di facce, colori pieni): riconoscibili, ma non copie esatte.
 Ogni modello è uno script Python: si apre, si cambia una misura, si rilancia.

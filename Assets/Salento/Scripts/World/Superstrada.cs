@@ -4,15 +4,16 @@ using UnityEngine;
 namespace Salento.World
 {
     /// <summary>
-    /// Superstrade a due carreggiate (SS101, SS16, SS274): corsie, spartitraffico, guard-rail solidi, cavalcavia delle
-    /// strade che le incrociano, cartelli blu agli svincoli. Il tracciato, le rampe e i punti dei cavalcavia arrivano
-    /// già fatti da strade.json (Tools/genera_minimappa.py). Qui si lavora in piano: la quota la mette il rilievo.
+    /// Superstrade a due carreggiate (SS101, SS16, SS274): corsie, spartitraffico, guard-rail solidi, cartelli blu
+    /// agli svincoli. Il tracciato, le rampe e i punti dei cavalcavia (Viadotti.cs) arrivano già fatti da strade.json (Tools/genera_minimappa.py). Qui si lavora in piano: la quota la mette il rilievo.
     /// </summary>
     public static class Superstrada
     {
         /// <summary>Asse di ogni carreggiata dal centro della strada, e la sua larghezza (due corsie da 3,6 m).</summary>
         public const float Asse = 5f, Corsie = 7.2f;
-        const float Altezza = 6f, Soletta = 0.7f, Rampa = 100f, Passo = 12f;
+        const float Passo = 12f;
+        /// <summary>Metri di salita di un cavalcavia.</summary>
+        public const float Rampa = 100f;
 
         internal struct Sezione { public Vector3 c, r, avanti; public float s; }
 
@@ -96,24 +97,49 @@ namespace Salento.World
             piano.Get(m.Pietrisco).AddRibbon(line, 1.9f, 0.05f, true);
 
             var sez = Sezioni(line, Passo);
-            var zinco = m.Get("guardrail", new Color32(168, 174, 178, 255), 0.35f);
+            var zinco = m.Zinco;
             foreach (float lato in new[] { -(larga * 0.5f + 0.45f), 0f, larga * 0.5f + 0.45f })
                 for (int i = 1; i < sez.Count; i++)
                 {
                     Vector3 a = sez[i - 1].c + sez[i - 1].r * lato, b = sez[i].c + sez[i].r * lato;
                     if (aperto(a) || aperto(b) || aperto((a + b) * 0.5f)) continue;
                     Nastro(piano.Get(zinco), a, b, sez[i].r);
-                    Vector3 alto = Vector3.up * 1.2f, sotto = Vector3.up * -0.2f;
-                    for (int l = -1; l <= 1; l += 2)
-                    {
-                        Vector3 f = sez[i].r * (0.09f * l);
-                        Faccia(urto.Get(zinco), a + f + sotto, a + f + alto, b + f + alto, b + f + sotto, f);
-                    }
+                    Urto(urto.Get(zinco), a, b, sez[i].r);
                 }
         }
 
+        internal static void Urto(MeshBuilder urto, Vector3 a, Vector3 b, Vector3 r)
+        {
+            Vector3 alto = Vector3.up * 1.2f, sotto = Vector3.up * -0.2f;
+            for (int l = -1; l <= 1; l += 2)
+            {
+                Vector3 f = r * (0.09f * l);
+                Faccia(urto, a + f + sotto, a + f + alto, b + f + alto, b + f + sotto, f);
+            }
+        }
+
+        /// <summary>Guard-rail su un lato di una strada normale, da 'da' ad 'a' metri (strade.json, "bordi"): ai capi la lama
+        /// scende e si pianta a terra. 'lato' = metri dall'asse, positivi a destra.</summary>
+        public static void GuardRail(MeshBatcher piano, MeshBatcher urto, SalentoMaterials m, List<Vector3> line, float lato, float da, float a)
+        {
+            const float Capo = 4f;
+            if (a - da < Capo * 2f + 1f) return;
+            var zinco = m.Zinco;
+            Vector3 L(Sezione z) => z.c + z.r * lato;
+            var sez = Tratto(line, da + Capo, a - Capo, 4f);
+            for (int i = 1; i < sez.Count; i++)
+            {
+                Nastro(piano.Get(zinco), L(sez[i - 1]), L(sez[i]), sez[i].r);
+                Urto(urto.Get(zinco), L(sez[i - 1]), L(sez[i]), sez[i].r);
+            }
+            Vector3 giu = Vector3.down * 0.8f;
+            Sezione p = Punto(line, da), q = Punto(line, a);
+            Nastro(piano.Get(zinco), L(p) + giu, L(sez[0]), sez[0].r);
+            Nastro(piano.Get(zinco), L(sez[sez.Count - 1]), L(q) + giu, q.r);
+        }
+
         /// <summary>Un tratto di guard-rail: la lama a onda (due falde per lato), il bordo in cima e un paletto.</summary>
-        static void Nastro(MeshBuilder b, Vector3 p, Vector3 q, Vector3 r)
+        internal static void Nastro(MeshBuilder b, Vector3 p, Vector3 q, Vector3 r)
         {
             Vector3 su = Vector3.up;
             for (int l = -1; l <= 1; l += 2)
@@ -167,59 +193,6 @@ namespace Salento.World
             foreach (var z in Sezioni(line, passo)) if (z.s > da + 0.3f && z.s < a - 0.3f) o.Add(z);
             o.Add(Punto(line, a));
             return o;
-        }
-
-        /// <summary>Cavalcavia: la strada sale su un terrapieno fra due muri, passa sopra la superstrada (o la ferrovia) e riscende.
-        /// 'doppia': è la superstrada a salire, con le sue corsie e il muretto in mezzo; 'pilastro': fra le due carreggiate di sotto.</summary>
-        public static void Ponte(MeshBatcher solido, MeshBatcher piano, SalentoMaterials m, List<Vector3> line, float s, float mezza, float larga, bool doppia = false, bool pilastro = true)
-        {
-            float sal = Salita(Lunga(line), s, mezza);
-            var sez = Tratto(line, s - mezza - sal, s - mezza, 4f);
-            int luce0 = sez.Count - 1;
-            var arco = Tratto(line, s - mezza, s + mezza, 4f); sez.AddRange(arco.GetRange(1, arco.Count - 1));
-            int luce1 = sez.Count - 1;
-            var giu = Tratto(line, s + mezza, s + mezza + sal, 4f); sez.AddRange(giu.GetRange(1, giu.Count - 1));
-
-            float Quota(int i)
-            {
-                float k = Mathf.Clamp01((sal + mezza - Mathf.Abs(sez[i].s - s)) / sal);
-                return 0.04f + Altezza * k * k * (3f - 2f * k);
-            }
-            var cemento = solido.Get(m.Cordolo);
-            var asfalto = solido.Get(m.Asfalto);
-            var vernice = piano.Get(m.Faro);
-            float hw = larga * 0.5f;
-            for (int i = 0; i + 1 < sez.Count; i++)
-            {
-                var a = sez[i]; var b = sez[i + 1];
-                float ya = Quota(i), yb = Quota(i + 1);
-                bool luce = i >= luce0 && i < luce1;
-                System.Func<float, float, Vector3> A = (l, y) => a.c + a.r * l + Vector3.up * y, B = (l, y) => b.c + b.r * l + Vector3.up * y;
-                Faccia(asfalto, A(-hw, ya), B(-hw, yb), B(hw, yb), A(hw, ya), Vector3.up);
-                for (int l = -1; l <= 1; l += 2)
-                {
-                    float pa = ya + 0.95f * Mathf.Clamp01(ya), pb = yb + 0.95f * Mathf.Clamp01(yb), e = (hw + 0.3f) * l, n = hw * l;
-                    Faccia(cemento, A(n, ya), A(n, pa), B(n, pb), B(n, yb), -a.r * l);
-                    Faccia(cemento, A(n, pa), A(e, pa), B(e, pb), B(n, pb), Vector3.up);
-                    Faccia(cemento, A(e, luce ? ya - Soletta : -0.3f), A(e, pa), B(e, pb), B(e, luce ? yb - Soletta : -0.3f), a.r * l);
-                    float v = (hw - 0.35f) * l;
-                    Faccia(vernice, A(v - 0.08f, ya + 0.012f), B(v - 0.08f, yb + 0.012f), B(v + 0.08f, yb + 0.012f), A(v + 0.08f, ya + 0.012f), Vector3.up);
-                    if (!doppia) continue;
-                    Faccia(vernice, A(1.17f * l, ya + 0.012f), B(1.17f * l, yb + 0.012f), B(1.33f * l, yb + 0.012f), A(1.33f * l, ya + 0.012f), Vector3.up);
-                    if (i % 3 == 0) Faccia(vernice, A(Asse * l - 0.08f, ya + 0.012f), B(Asse * l - 0.08f, yb + 0.012f), B(Asse * l + 0.08f, yb + 0.012f), A(Asse * l + 0.08f, ya + 0.012f), Vector3.up);
-                    Faccia(cemento, A(0.3f * l, ya), A(0.12f * l, ya + 0.8f), B(0.12f * l, yb + 0.8f), B(0.3f * l, yb), a.r * l);
-                }
-                if (doppia) Faccia(cemento, A(-0.12f, ya + 0.8f), B(-0.12f, yb + 0.8f), B(0.12f, yb + 0.8f), A(0.12f, ya + 0.8f), Vector3.up);
-                else if (i % 3 == 0) Faccia(vernice, A(-0.08f, ya + 0.012f), B(-0.08f, yb + 0.012f), B(0.08f, yb + 0.012f), A(0.08f, ya + 0.012f), Vector3.up);
-                if (luce) Faccia(cemento, A(-hw - 0.3f, ya - Soletta), B(-hw - 0.3f, yb - Soletta), B(hw + 0.3f, yb - Soletta), A(hw + 0.3f, ya - Soletta), Vector3.down);
-            }
-            // spalle (i muri sotto i due capi della luce) e un pilastro nello spartitraffico
-            foreach (var (i, verso) in new[] { (luce0, 1f), (luce1, -1f) })
-            {
-                var z = sez[i]; float l = hw + 0.3f, y = Quota(i) - Soletta;
-                Faccia(cemento, z.c - z.r * l + Vector3.up * -0.3f, z.c - z.r * l + Vector3.up * y, z.c + z.r * l + Vector3.up * y, z.c + z.r * l + Vector3.up * -0.3f, z.avanti * verso);
-            }
-            if (pilastro) cemento.AddCylinder(Punto(line, s).c, 0.45f, Altezza - Soletta + 0.1f, 8, -1f, false);
         }
 
         [System.Serializable] class Cartello { public string img; public float x, z, dx, dz, w, h, basso; }

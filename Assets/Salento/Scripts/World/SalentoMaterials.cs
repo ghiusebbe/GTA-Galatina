@@ -114,8 +114,8 @@ namespace Salento.World
             for (int i = 0; i < px.Length; i++) px[i] = new Color32((byte)rng.Next(256), (byte)rng.Next(256), (byte)rng.Next(256), 255);
             r.SetPixels32(px); r.Apply(true);
             m_terreno.SetTexture("_Rumore", r);
-            Shader.SetGlobalTexture("_SalentoCampi", Texture2D.blackTexture);   // li mette CountrysideGenerator
-            Shader.SetGlobalVector("_SalentoCampiRect", new Vector4(0, 0, 1, 1));
+            Shader.SetGlobalTexture("_SalentoCampi", Texture2D.blackTexture);   // la mette CountrysideGenerator (Campi.cs)
+            Shader.SetGlobalVector("_SalentoCampiRect", new Vector4(0, 0, Campi.Lato, 0));
             Suolo.ImpostaMappa();
             return m_terreno;
         }
@@ -130,6 +130,29 @@ namespace Salento.World
         public Material Prato => LoadTex("prato") != null
             ? Get("prato", Color.white, 0.05f, LoadTex("prato"))
             : Get("prato", Color.white, 0.05f, NoiseTexture("prato", C(112, 128, 70), C(90, 105, 55), 20f));
+        // la ferrovia: disegni di Tools/modelli/binario.py
+        public Material Binario => Textured("binario", "binario", C(130, 122, 112), 0.05f);
+        public Material Rotaia => Textured("rotaia", "rotaia", C(110, 96, 88), 0.05f);
+        public Material BinarioBordo => Get("binario_bordo", Color.white, 0.05f, LoadTex("binario_bordo"), 1f, LoadTex("binario_bordo") != null);
+        // i ponti: disegni di Tools/modelli/ponti.py
+        public Material Cemento => Textured("cemento", "cemento", C(176, 170, 158), 0.05f);
+        public Material PonteFerro => Textured("ponte_ferro", "ponte_ferro", C(88, 104, 92), 0.1f);
+        public Material Rete => Get("rete", Color.white, 0.1f, LoadTex("rete"), LoadTex("rete") != null ? 0.99f : 0.25f);
+        public Material Zinco => Get("guardrail", C(168, 174, 178), 0.35f);
+        Material m_scarpata;
+        /// <summary>Scarpate dei terrapieni: lo stesso terreno di sotto, che salendo si copre d'erba (Terreno.shader, _Scarpata).</summary>
+        public Material Scarpata
+        {
+            get
+            {
+                if (m_scarpata != null) return m_scarpata;
+                var t = Terreno();
+                if (t == null) return Prato;
+                m_scarpata = new Material(t) { name = "scarpata" };
+                m_scarpata.SetFloat("_Scarpata", 1f);
+                return m_scarpata;
+            }
+        }
         public Material Pietrisco => Get("pietrisco", C(130, 122, 112));
         public Material Cordolo => Textured("cordolo", "cordolo", C(196, 192, 182), 0.06f);     // cordoli dei marciapiedi in pietra chiara
         /// <summary>Mare e fontane: shader Salento/Mare con le onde che scorrono (se manca, il vecchio piano trasparente).</summary>
@@ -184,6 +207,9 @@ namespace Salento.World
         /// <summary>Muretti a secco e pajare: texture di pietre (Tools/genera_texture.py) se c'è, altrimenti colore pieno.</summary>
         public Material PietraSecca => PietraSeccaTinta("pietra_secca", Color.white);
 
+        /// <summary>Pietra dei muretti a moduli (Muretto.cs), con la tinta di quel muretto.</summary>
+        public Material MurettoSecco(string name, string tex, Color tinta) => Get(name, tinta, 0.05f, LoadTex(tex));
+
         public Material PietraSeccaTinta(string name, Color tint)
         {
             var tex = LoadTex("muretto");
@@ -196,6 +222,7 @@ namespace Salento.World
             ? Get("lastrico", Color.white, 0.06f, LoadTex("lastrico"))
             : Get("lastrico", C(168, 164, 156), 0.06f);
         public Material Infisso => Get("infisso", C(60, 100, 90));       // porte e persiane verdi
+        public Material RigaGialla => Get("riga_gialla", C(219, 178, 36));    // banchine delle stazioni
         public Material Tenda => Get("tenda", C(168, 48, 42));           // tende dei negozi (bordeaux)
         public Material TendaVerde => Get("tenda_verde", C(44, 108, 72)); // tende verdi salentine
         public Material TendaBlu => Get("tenda_blu", C(46, 86, 134));    // tende blu mare
