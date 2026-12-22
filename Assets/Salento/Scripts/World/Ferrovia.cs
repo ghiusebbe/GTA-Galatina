@@ -405,7 +405,7 @@ namespace Salento.World
         public static bool EStazione(PoiData poi) => poi.landmark == "stazione";
 
         /// <summary>Punto sulla banchina (coordinate del luogo: x = destra, z = dietro la facciata) dove si prende il treno.</summary>
-        public static Vector3 Banchina(PoiData poi) => string.IsNullOrEmpty(poi.modello) ? new Vector3(0f, 0f, 17f) : new Vector3(0f, 0f, 6.6f);
+        public static Vector3 Banchina(PoiData poi) => new Vector3(0f, 0f, string.IsNullOrEmpty(poi.modello) ? 17f : poi.modello == "stazione" ? 6.6f : 8.2f);
 
         /// <summary>Nome del paese sui cartelli (solo la stazione uguale per tutti) e automotrice ferma al binario.</summary>
         public static void Stazione(SalentoWorld world, PoiData poi, Vector3 p, Quaternion r)
@@ -415,7 +415,7 @@ namespace Salento.World
             if (treno != null)      // a Galatina il binario del modello è storto di 10,5 gradi rispetto al piazzale
                 Object.Instantiate(treno, Rilievo.A(p + r * (comune ? new Vector3(-3f, 0f, 12f) : new Vector3(-4.65f, 0f, 20.02f))) + Vector3.up * Rotaia,
                     r * Quaternion.Euler(0f, comune ? 0f : -10.48f, 0f), world.BuildParent).name = "Automotrice";
-            if (!comune) return;
+            if (poi.modello != "stazione") return;      // Galatina e Lecce hanno i cartelli nel modello
             var nome = world.Data.towns.Find(t => t.id == poi.town)?.name ?? poi.name;
             var root = new GameObject("Cartelli " + poi.name).transform;
             root.SetParent(world.BuildParent, false);

@@ -13,6 +13,10 @@ namespace Salento.World
     /// vengono tagliati lungo le linee della griglia, così strade, piazze e marciapiedi combaciano col terreno
     /// al millimetro anche in salita. Gli oggetti singoli (modelli, insegne, auto, persone) usano <see cref="Su"/>.
     /// Senza il file delle quote il mondo resta piatto, come prima.
+    ///
+    /// Dove una città sta su un pianoro chiuso da mura a picco (Gallipoli vecchia) il terreno ha due quote: dentro il giro
+    /// delle mura vale quella del pianoro, fuori quella bassa. Chi posa la geometria la taglia anche lungo il giro
+    /// (<see cref="Terrapieno"/>); il muro fra le due quote lo costruisce <see cref="Mura"/>.
     /// </summary>
     public static class Rilievo
     {
@@ -62,26 +66,152 @@ namespace Salento.World
                 if (q > max) max = q;
             }
             s_h = h;
+            LeggiTerrapieni(b, 24 + nx * nz * 2, ref max);
             Massima = max;
+        }
+
+        // ------------------------------------------------------------------ pianori chiusi da mura
+
+        /// <summary>Un pianoro chiuso da mura: il giro (coordinate di gioco) e le quote del terreno dentro, sulla stessa
+        /// griglia del rilievo.</summary>
+        public sealed class Terrapieno
+        {
+            public const byte Muro = 0, Porta = 1, Varco = 2;
+            public Vector2[] giro;
+            /// <summary>Tipo del lato da giro[i] a giro[i+1]: muro, porta (niente muro: le due quote coincidono), varco (muro senza parapetto).</summary>
+            public byte[] lati;
+            public Rect riquadro;
+            internal int ix, iz, nx, nz;
+            internal float[] h;
+            byte[] m_raster;     // quadretti da 1 m: 0 fuori, 1 dentro, 2 vicino al giro
+            int m_rw, m_rh;
+
+            internal void Prepara()
+            {
+                Vector2 a = giro[0], b = giro[0];
+                foreach (var p in giro) { a = Vector2.Min(a, p); b = Vector2.Max(b, p); }
+                riquadro = Rect.MinMaxRect(a.x - 2f, a.y - 2f, b.x + 2f, b.y + 2f);
+                m_rw = Mathf.CeilToInt(riquadro.width); m_rh = Mathf.CeilToInt(riquadro.height);
+                m_raster = new byte[m_rw * m_rh];
+                for (int r = 0; r < m_rh; r++)
+                    for (int c = 0; c < m_rw; c++)
+                        if (Esatto(riquadro.xMin + c + 0.5f, riquadro.yMin + r + 0.5f)) m_raster[r * m_rw + c] = 1;
+                for (int i = 0; i < giro.Length; i++)
+                {
+                    Vector2 p = giro[i], q = giro[(i + 1) % giro.Length];
+                    int n = Mathf.CeilToInt((q - p).magnitude * 2f) + 1;
+                    for (int k = 0; k <= n; k++)
+                    {
+                        Vector2 v = Vector2.Lerp(p, q, k / (float)n);
+                        int c = (int)(v.x - riquadro.xMin), r = (int)(v.y - riquadro.yMin);
+                        for (int dr = -1; dr <= 1; dr++)
+                            for (int dc = -1; dc <= 1; dc++)
+                                if (r + dr >= 0 && c + dc >= 0 && r + dr < m_rh && c + dc < m_rw) m_raster[(r + dr) * m_rw + c + dc] = 2;
+                    }
+                }
+            }
+
+            bool Esatto(float x, float z)
+            {
+                bool s = false;
+                for (int i = 0, j = giro.Length - 1; i < giro.Length; j = i++)
+                {
+                    Vector2 a = giro[i], b = giro[j];
+                    if ((a.y > z) != (b.y > z) && x < (b.x - a.x) * (z - a.y) / (b.y - a.y) + a.x) s = !s;
+                }
+                return s;
+            }
+
+            public bool Dentro(float x, float z)
+            {
+                if (x < riquadro.xMin || z < riquadro.yMin || x >= riquadro.xMax || z >= riquadro.yMax) return false;
+                int c = (int)(x - riquadro.xMin), r = (int)(z - riquadro.yMin);
+                if (c >= m_rw || r >= m_rh) return false;
+                byte v = m_raster[r * m_rw + c];
+                return v == 2 ? Esatto(x, z) : v == 1;
+            }
+
+            /// <summary>Il rettangolo può toccare il giro?</summary>
+            internal bool SulGiro(float x0, float z0, float x1, float z1)
+            {
+                if (x1 < riquadro.xMin || z1 < riquadro.yMin || x0 >= riquadro.xMax || z0 >= riquadro.yMax) return false;
+                if ((x1 - x0) * (z1 - z0) > 2500f) return true;
+                int c0 = Mathf.Max(0, (int)(x0 - riquadro.xMin)), c1 = Mathf.Min(m_rw - 1, (int)(x1 - riquadro.xMin));
+                int r0 = Mathf.Max(0, (int)(z0 - riquadro.yMin)), r1 = Mathf.Min(m_rh - 1, (int)(z1 - riquadro.yMin));
+                for (int r = r0; r <= r1; r++)
+                    for (int c = c0; c <= c1; c++)
+                        if (m_raster[r * m_rw + c] == 2) return true;
+                return false;
+            }
+
+            /// <summary>Quota del pianoro (prolungata oltre il giro).</summary>
+            public float Quota(float x, float z) => Interpola(h, nx, nz, (x - s_x0) * s_inv - ix, (z - s_z0) * s_inv - iz);
+        }
+
+        static Terrapieno[] s_terrapieni = new Terrapieno[0];
+        public static IReadOnlyList<Terrapieno> Terrapieni => s_terrapieni;
+
+        /// <summary>In coda alle quote: "TRP1", quanti, e per ognuno giro, tipo dei lati e quote (Tools/terrapieni.py).</summary>
+        static void LeggiTerrapieni(byte[] b, int o, ref float max)
+        {
+            s_terrapieni = new Terrapieno[0];
+            if (b.Length < o + 8 || b[o] != 'T' || b[o + 1] != 'R' || b[o + 2] != 'P' || b[o + 3] != '1') return;
+            var tutti = new Terrapieno[System.BitConverter.ToInt32(b, o + 4)];
+            o += 8;
+            for (int k = 0; k < tutti.Length; k++)
+            {
+                int n = System.BitConverter.ToInt32(b, o);
+                var t = new Terrapieno
+                {
+                    ix = System.BitConverter.ToInt32(b, o + 4), iz = System.BitConverter.ToInt32(b, o + 8),
+                    nx = System.BitConverter.ToInt32(b, o + 12), nz = System.BitConverter.ToInt32(b, o + 16),
+                    giro = new Vector2[n], lati = new byte[n],
+                };
+                o += 20;
+                for (int i = 0; i < n; i++, o += 8) t.giro[i] = new Vector2(System.BitConverter.ToSingle(b, o), System.BitConverter.ToSingle(b, o + 4));
+                for (int i = 0; i < n; i++, o++) t.lati[i] = b[o];
+                t.h = new float[t.nx * t.nz];
+                for (int i = 0; i < t.h.Length; i++, o += 2) { t.h[i] = (short)(b[o] | (b[o + 1] << 8)) * 0.01f; if (t.h[i] > max) max = t.h[i]; }
+                t.Prepara();
+                tutti[k] = t;
+            }
+            s_terrapieni = tutti;
+        }
+
+        /// <summary>0 = terreno normale, k = dentro il pianoro k-1.</summary>
+        static int Strato(float x, float z)
+        {
+            for (int k = 0; k < s_terrapieni.Length; k++) if (s_terrapieni[k].Dentro(x, z)) return k + 1;
+            return 0;
+        }
+
+        static float QuotaStrato(float x, float z, int strato) => strato == 0 ? QuotaBassa(x, z) : s_terrapieni[strato - 1].Quota(x, z);
+
+        static float Interpola(float[] h, int nx, int nz, float gx, float gz)
+        {
+            int ix = (int)gx, iz = (int)gz;
+            if (gx < 0f) ix = 0; else if (ix > nx - 2) ix = nx - 2;
+            if (gz < 0f) iz = 0; else if (iz > nz - 2) iz = nz - 2;
+            float fx = gx - ix, fz = gz - iz;
+            if (fx < 0f) fx = 0f; else if (fx > 1f) fx = 1f;
+            if (fz < 0f) fz = 0f; else if (fz > 1f) fz = 1f;
+            int i = iz * nx + ix;
+            float h00 = h[i], h11 = h[i + nx + 1], q;
+            if (fx >= fz) { float h10 = h[i + 1]; q = h00 + (h10 - h00) * fx + (h11 - h10) * fz; }
+            else { float h01 = h[i + nx]; q = h00 + (h11 - h01) * fx + (h01 - h00) * fz; }
+            return q > 0f ? q : 0f;
         }
 
         /// <summary>Quota del terreno (m) nel punto (x, z) della mappa. Mai sotto zero.</summary>
         public static float Quota(float x, float z)
         {
             if (s_h == null) return 0f;
-            float gx = (x - s_x0) * s_inv, gz = (z - s_z0) * s_inv;
-            int ix = (int)gx, iz = (int)gz;
-            if (gx < 0f) ix = 0; else if (ix > s_nx - 2) ix = s_nx - 2;
-            if (gz < 0f) iz = 0; else if (iz > s_nz - 2) iz = s_nz - 2;
-            float fx = gx - ix, fz = gz - iz;
-            if (fx < 0f) fx = 0f; else if (fx > 1f) fx = 1f;
-            if (fz < 0f) fz = 0f; else if (fz > 1f) fz = 1f;
-            int i = iz * s_nx + ix;
-            float h00 = s_h[i], h11 = s_h[i + s_nx + 1], q;
-            if (fx >= fz) { float h10 = s_h[i + 1]; q = h00 + (h10 - h00) * fx + (h11 - h10) * fz; }
-            else { float h01 = s_h[i + s_nx]; q = h00 + (h11 - h01) * fx + (h01 - h00) * fz; }
-            return q > 0f ? q : 0f;
+            for (int k = 0; k < s_terrapieni.Length; k++) if (s_terrapieni[k].Dentro(x, z)) return s_terrapieni[k].Quota(x, z);
+            return QuotaBassa(x, z);
         }
+
+        /// <summary>Quota del terreno senza contare i pianori chiusi da mura: il piede del muro, la riva.</summary>
+        public static float QuotaBassa(float x, float z) => s_h == null ? 0f : Interpola(s_h, s_nx, s_nz, (x - s_x0) * s_inv, (z - s_z0) * s_inv);
 
         public static float Quota(Vector3 p) => Quota(p.x, p.z);
 
@@ -92,18 +222,22 @@ namespace Salento.World
         public static void Spiana(Vector3 centro, Quaternion rot, Vector3 min, Vector3 max)
         {
             if (s_h == null) return;
+            int strato = Strato(centro.x, centro.z);
+            var h = strato == 0 ? s_h : s_terrapieni[strato - 1].h;
+            int gx = 0, gz = 0, gnx = s_nx, gnz = s_nz;
+            if (strato > 0) { var t = s_terrapieni[strato - 1]; gx = t.ix; gz = t.iz; gnx = t.nx; gnz = t.nz; }
             float q = Quota(centro.x, centro.z), m = s_cella * 1.45f;   // 1,45 celle: copre ogni cella che tocca la pianta
             float r = new Vector2(Mathf.Max(-min.x, max.x), Mathf.Max(-min.z, max.z)).magnitude + m;
             var inv = Quaternion.Inverse(rot);
-            int ix0 = Mathf.Max(0, Mathf.FloorToInt((centro.x - r - s_x0) * s_inv)), ix1 = Mathf.Min(s_nx - 1, Mathf.CeilToInt((centro.x + r - s_x0) * s_inv));
-            int iz0 = Mathf.Max(0, Mathf.FloorToInt((centro.z - r - s_z0) * s_inv)), iz1 = Mathf.Min(s_nz - 1, Mathf.CeilToInt((centro.z + r - s_z0) * s_inv));
+            int ix0 = Mathf.Max(gx, Mathf.FloorToInt((centro.x - r - s_x0) * s_inv)), ix1 = Mathf.Min(gx + gnx - 1, Mathf.CeilToInt((centro.x + r - s_x0) * s_inv));
+            int iz0 = Mathf.Max(gz, Mathf.FloorToInt((centro.z - r - s_z0) * s_inv)), iz1 = Mathf.Min(gz + gnz - 1, Mathf.CeilToInt((centro.z + r - s_z0) * s_inv));
             for (int iz = iz0; iz <= iz1; iz++)
                 for (int ix = ix0; ix <= ix1; ix++)
                 {
-                    int i = iz * s_nx + ix;
-                    if (s_h[i] <= 0f) continue;   // i nodi in mare restano: servono alla riva
+                    int i = (iz - gz) * gnx + ix - gx;
+                    if (h[i] <= 0f) continue;   // i nodi in mare restano: servono alla riva
                     var l = inv * new Vector3(s_x0 + ix * s_cella - centro.x, 0f, s_z0 + iz * s_cella - centro.z);
-                    if (l.x >= min.x - m && l.x <= max.x + m && l.z >= min.z - m && l.z <= max.z + m) s_h[i] = q;
+                    if (l.x >= min.x - m && l.x <= max.x + m && l.z >= min.z - m && l.z <= max.z + m) h[i] = q;
                 }
         }
 
@@ -124,9 +258,14 @@ namespace Salento.World
         /// <summary>Normale del terreno (addolcita su mezza cella per lato).</summary>
         public static Vector3 Normale(float x, float z)
         {
-            if (s_h == null) return Vector3.up;
+            return s_h == null ? Vector3.up : Normale(x, z, Strato(x, z));
+        }
+
+        static Vector3 Normale(float x, float z, int strato)
+        {
             float d = s_cella * 0.5f;
-            float dx = (Quota(x + d, z) - Quota(x - d, z)) / (2f * d), dz = (Quota(x, z + d) - Quota(x, z - d)) / (2f * d);
+            float dx = (QuotaStrato(x + d, z, strato) - QuotaStrato(x - d, z, strato)) / (2f * d);
+            float dz = (QuotaStrato(x, z + d, strato) - QuotaStrato(x, z - d, strato)) / (2f * d);
             return new Vector3(-dx, 1f, -dz).normalized;
         }
 
@@ -142,6 +281,9 @@ namespace Salento.World
         static readonly List<float> s_s = new List<float>();
         static long[] s_faccia = new long[0];
         static float[] s_ancora = new float[0];
+        // strato di ogni vertice vicino al giro di un pianoro (-1 = si decide dalla posizione): lungo il muro lo stesso punto
+        // ha due quote, e ogni pezzo tiene la sua
+        static readonly List<int> s_strato = new List<int>();
         /// <summary>Sotto questa altezza (in piano) un vertice di un palazzo rigido è "a terra" e segue il terreno.</summary>
         const float PiedeRigido = 0.02f;
 
@@ -189,10 +331,19 @@ namespace Salento.World
                 s_faccia[i] = ((long)ix << 33) ^ ((long)(uint)iz << 1) ^ (gx - ix >= gz - iz ? 1L : 0L);
             }
             s_tri.Clear();
+            s_strato.Clear();
+            bool pianori = false;
+            foreach (var tp in s_terrapieni)
+            {
+                Vector2 lo = new Vector2(float.MaxValue, float.MaxValue), hi = -lo;
+                for (int i = 0; i < n; i++) { var q = new Vector2(v[i].x, v[i].z); lo = Vector2.Min(lo, q); hi = Vector2.Max(hi, q); }
+                pianori |= tp.riquadro.Overlaps(Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y));
+            }
             for (int i = 0; i < t.Count; i += 3)
             {
                 int a = t[i], b = t[i + 1], c = t[i + 2];
                 if (a < rigidi && !float.IsNaN(s_ancora[a])) { s_tri.Add(a); s_tri.Add(b); s_tri.Add(c); continue; }
+                if (pianori && SulGiro(v[a], v[b], v[c], out int quale)) { Taglia(mb, a, b, c, scarta, quale); continue; }
                 if (scarta == null && ((s_faccia[a] == s_faccia[b] && s_faccia[a] == s_faccia[c]) || SenzaTagli(v[a], v[b], v[c])))
                 {
                     s_tri.Add(a); s_tri.Add(b); s_tri.Add(c);
@@ -208,9 +359,86 @@ namespace Salento.World
                 Vector3 p = v[i];
                 // rigido: sopra terra sta alla quota del palazzo; a terra segue il terreno (il muro arriva sempre al suolo)
                 if (i < rigidi && !float.IsNaN(s_ancora[i]) && p.y > PiedeRigido) p.y += s_ancora[i];
-                else p.y += Quota(p.x, p.z);
+                else
+                {
+                    int strato = i < s_strato.Count && s_strato[i] >= 0 ? s_strato[i] : pianori ? Strato(p.x, p.z) : 0;
+                    p.y += QuotaStrato(p.x, p.z, strato);
+                    if (normaliDelTerreno) mb.normals[i] = Normale(p.x, p.z, strato);
+                }
                 v[i] = p;
-                if (normaliDelTerreno) mb.normals[i] = Normale(p.x, p.z);
+            }
+        }
+
+        /// <summary>Il triangolo può toccare il giro di un pianoro? (quale = indice)</summary>
+        static bool SulGiro(Vector3 a, Vector3 b, Vector3 c, out int quale)
+        {
+            float x0 = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), x1 = Mathf.Max(a.x, Mathf.Max(b.x, c.x));
+            float z0 = Mathf.Min(a.z, Mathf.Min(b.z, c.z)), z1 = Mathf.Max(a.z, Mathf.Max(b.z, c.z));
+            for (quale = 0; quale < s_terrapieni.Length; quale++) if (s_terrapieni[quale].SulGiro(x0, z0, x1, z1)) return true;
+            return false;
+        }
+
+        /// <summary>Taglia i pezzi (poligoni convessi in s_ora) lungo il giro del pianoro e segna di quale quota è ognuno.</summary>
+        static void TagliaGiro(MeshBuilder mb, int quale)
+        {
+            var v = mb.vertices;
+            var giro = s_terrapieni[quale].giro;
+            Vector2 lo = new Vector2(float.MaxValue, float.MaxValue), hi = -lo;
+            foreach (var poly in s_ora) foreach (int i in poly) { var q = new Vector2(v[i].x, v[i].z); lo = Vector2.Min(lo, q); hi = Vector2.Max(hi, q); }
+            for (int e = 0; e < giro.Length; e++)
+            {
+                Vector2 a = giro[e], b = giro[(e + 1) % giro.Length];
+                if (Mathf.Max(a.x, b.x) < lo.x || Mathf.Min(a.x, b.x) > hi.x || Mathf.Max(a.y, b.y) < lo.y || Mathf.Min(a.y, b.y) > hi.y) continue;
+                float lungo = (b - a).magnitude;
+                Vector2 d = (b - a) / lungo;
+                foreach (var poly in s_ora)
+                {
+                    // distanza dalla retta del lato e punto lungo il lato: si taglia solo se la retta entra nel pezzo dentro il lato
+                    s_s.Clear();
+                    float u0 = float.MaxValue, u1 = float.MinValue, sMin = 0f, sMax = 0f;
+                    foreach (int i in poly)
+                    {
+                        float s = (v[i].x - a.x) * d.y - (v[i].z - a.y) * d.x;
+                        s_s.Add(s);
+                        sMin = Mathf.Min(sMin, s); sMax = Mathf.Max(sMax, s);
+                    }
+                    if (sMin > -EpsGiro || sMax < EpsGiro) { s_poi.Add(poly); continue; }
+                    for (int i = 0; i < poly.Count; i++)
+                    {
+                        int j = (i + 1) % poly.Count;
+                        if ((s_s[i] >= 0f) == (s_s[j] >= 0f)) continue;
+                        Vector3 p = Vector3.LerpUnclamped(v[poly[i]], v[poly[j]], s_s[i] / (s_s[i] - s_s[j]));
+                        float u = (p.x - a.x) * d.x + (p.z - a.y) * d.y;
+                        u0 = Mathf.Min(u0, u); u1 = Mathf.Max(u1, u);
+                    }
+                    if (u1 < 0.001f || u0 > lungo - 0.001f) { s_poi.Add(poly); continue; }
+                    Dividi(mb, poly, EpsGiro, out var sotto, out var sopra);
+                    s_liberi.Push(poly);
+                    if (sotto != null) s_poi.Add(sotto);
+                    if (sopra != null) s_poi.Add(sopra);
+                }
+                s_ora.Clear();
+                s_ora.AddRange(s_poi);
+                s_poi.Clear();
+            }
+            while (s_strato.Count < v.Count) s_strato.Add(-1);
+            foreach (var poly in s_ora)
+            {
+                Vector3 g = Vector3.zero;
+                foreach (int i in poly) g += v[i];
+                g /= poly.Count;
+                int strato = Strato(g.x, g.z);
+                for (int k = 0; k < poly.Count; k++)
+                {
+                    int i = poly[k];
+                    if (s_strato[i] == strato) continue;
+                    if (s_strato[i] >= 0)
+                    {
+                        v.Add(v[i]); mb.normals.Add(mb.normals[i]); mb.uvs.Add(mb.uvs[i]); s_strato.Add(-1);
+                        poly[k] = i = v.Count - 1;
+                    }
+                    s_strato[i] = strato;
+                }
             }
         }
 
@@ -250,7 +478,7 @@ namespace Salento.World
             return famiglia == 0 ? gx : famiglia == 1 ? gz : gx - gz;
         }
 
-        static void Taglia(MeshBuilder mb, int a, int b, int c, System.Func<int, int, bool> scarta)
+        static void Taglia(MeshBuilder mb, int a, int b, int c, System.Func<int, int, bool> scarta, int pianoro = -1)
         {
             var v = mb.vertices;
             var primo = Lista();
@@ -277,6 +505,7 @@ namespace Salento.World
                 s_ora.AddRange(s_poi);
                 s_poi.Clear();
             }
+            if (pianoro >= 0) TagliaGiro(mb, pianoro);
             foreach (var poly in s_ora)
             {
                 bool tieni = true;
@@ -298,18 +527,26 @@ namespace Salento.World
         /// (null se vuote). I vertici nuovi sui lati tagliati vengono aggiunti alla mesh.</summary>
         static void Dividi(MeshBuilder mb, List<int> poly, int famiglia, int k, out List<int> sotto, out List<int> sopra)
         {
-            var v = mb.vertices;
             s_s.Clear();
-            foreach (int i in poly) s_s.Add(Coord(v[i], famiglia) - k);
+            foreach (int i in poly) s_s.Add(Coord(mb.vertices[i], famiglia) - k);
+            Dividi(mb, poly, Eps, out sotto, out sopra);
+        }
+
+        const float EpsGiro = 0.005f;
+
+        /// <summary>Divide un poligono convesso dove il valore già messo in s_s (uno per vertice) passa per zero.</summary>
+        static void Dividi(MeshBuilder mb, List<int> poly, float eps, out List<int> sotto, out List<int> sopra)
+        {
+            var v = mb.vertices;
             sotto = Lista(); sopra = Lista();
             int n = poly.Count;
             for (int i = 0; i < n; i++)
             {
                 int j = (i + 1) % n;
                 float si = s_s[i], sj = s_s[j];
-                if (si <= Eps) sotto.Add(poly[i]);
-                if (si >= -Eps) sopra.Add(poly[i]);
-                if ((si < -Eps && sj > Eps) || (si > Eps && sj < -Eps))
+                if (si <= eps) sotto.Add(poly[i]);
+                if (si >= -eps) sopra.Add(poly[i]);
+                if ((si < -eps && sj > eps) || (si > eps && sj < -eps))
                 {
                     // sempre dal punto più basso al più alto: due triangoli vicini tagliano il lato comune nello stesso punto
                     int lo = si < sj ? poly[i] : poly[j], hi = si < sj ? poly[j] : poly[i];
@@ -322,16 +559,16 @@ namespace Salento.World
                     sotto.Add(m); sopra.Add(m);
                 }
             }
-            if (sotto.Count < 3 || TuttiSullaLinea(sotto, poly)) { s_liberi.Push(sotto); sotto = null; }
-            if (sopra.Count < 3 || TuttiSullaLinea(sopra, poly)) { s_liberi.Push(sopra); sopra = null; }
+            if (sotto.Count < 3 || TuttiSullaLinea(sotto, poly, eps)) { s_liberi.Push(sotto); sotto = null; }
+            if (sopra.Count < 3 || TuttiSullaLinea(sopra, poly, eps)) { s_liberi.Push(sopra); sopra = null; }
         }
 
         /// <summary>Il pezzo è solo un lato del poligono appoggiato alla linea (nessun punto fuori)?</summary>
-        static bool TuttiSullaLinea(List<int> pezzo, List<int> poly)
+        static bool TuttiSullaLinea(List<int> pezzo, List<int> poly, float eps)
         {
             for (int i = 0; i < poly.Count; i++)
             {
-                if (Mathf.Abs(s_s[i]) <= Eps) continue;
+                if (Mathf.Abs(s_s[i]) <= eps) continue;
                 if (pezzo.Contains(poly[i])) return false;
             }
             return true;

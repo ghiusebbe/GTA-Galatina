@@ -192,7 +192,8 @@ namespace Salento.Core
             if (m_cc != null && !m_cc.enabled) return;   // sta scavalcando un muretto
 
             var world = Salento.World.SalentoWorld.Instance;
-            bool inSea = world != null && !world.IsOnLand(transform.position) && transform.position.y < Boat.WaterY + 0.2f;
+            // dove l'acqua arriva sotto il petto si cammina sul fondo; più giù si nuota
+            bool inSea = world != null && transform.position.y < Boat.WaterY - (IsSwimming ? 0.85f : 0.95f) && !world.IsOnLand(transform.position);
             Vector3 move = Vector3.ClampMagnitude(new Vector3(Movement.x, 0, Movement.z), 1f);
             bool stunned = Time.time < m_stunUntil;
             if (stunned) { move = Vector3.zero; JumpRequested = false; }
@@ -209,14 +210,17 @@ namespace Salento.Core
                 Vector3 before = transform.position;
                 m_cc.Move(move * (swimSpeed * Time.deltaTime) + Vector3.up * dy);
 
-                // Se nuotando raggiunge la terraferma risale sulla riva, ma solo se lassù c'è posto (niente muri del molo)
-                if (world.IsOnLand(transform.position))
+                // davanti c'è una banchina, un pontile o uno scoglio: ci si tira su, se lassù c'è posto
+                bool aTerra = world.IsOnLand(transform.position);
+                if (aTerra || move.sqrMagnitude > 0.01f)
                 {
-                    Vector3 q = new Vector3(transform.position.x, 0.12f, transform.position.z);
-                    bool free = !Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.55f, 0.35f, ~0, QueryTriggerInteraction.Ignore);
-                    m_cc.enabled = false;
-                    transform.position = free ? q : before;
-                    m_cc.enabled = true;
+                    bool free = Approdo(transform.position + (aTerra ? Vector3.zero : move.normalized * 0.95f), 1.7f, true, out Vector3 q);
+                    if (free || aTerra)
+                    {
+                        m_cc.enabled = false;
+                        transform.position = free ? q : before;
+                        m_cc.enabled = true;
+                    }
                     if (free) IsSwimming = false;
                 }
 
@@ -698,6 +702,19 @@ namespace Salento.Core
             SetAnimBool(P_InCar, true);
         }
 
+        /// <summary>C'è un posto asciutto dove stare in piedi in quel punto (terra, banchina, pontile, scoglio)?</summary>
+        /// <param name="alto">quanto può stare sopra il pelo dell'acqua</param>
+        /// <param name="ancheBarche">vanno bene anche le barche ormeggiate e i massi del porto</param>
+        static bool Approdo(Vector3 p, float alto, bool ancheBarche, out Vector3 posto)
+        {
+            posto = p;
+            if (!Physics.Raycast(new Vector3(p.x, Boat.WaterY + alto, p.z), Vector3.down, out var h, alto - 0.05f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            if (!ancheBarche && h.collider.name == Salento.World.Porti.Urti) return false;
+            if (h.normal.y < 0.6f || h.rigidbody != null || h.collider.GetComponentInParent<Boat>() != null || h.collider.GetComponentInParent<Ped>() != null) return false;
+            posto = h.point + Vector3.up * 0.06f;
+            return !Physics.CheckCapsule(posto + Vector3.up * 0.45f, posto + Vector3.up * 1.55f, 0.32f, ~0, QueryTriggerInteraction.Ignore);
+        }
+
         public void ExitBoat()
         {
             var boat = CurrentBoat;
@@ -720,9 +737,7 @@ namespace Salento.Core
                 {
                     for (int a = 0; a < 12; a++)
                     {
-                        Vector3 q = c + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * r;
-                        q.y = world.GroundHeight(q) + 0.2f;
-                        if (world.IsOnLand(q) && !Physics.CheckCapsule(q + Vector3.up * 0.45f, q + Vector3.up * 1.55f, 0.35f, ~0, QueryTriggerInteraction.Ignore))
+                        if (Approdo(c + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * r, 2.6f, false, out Vector3 q))
                         {
                             exitPos = q;
                             foundShore = true;
