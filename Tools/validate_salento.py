@@ -5,6 +5,7 @@ Controlla i dati del Salento senza aprire Unity:
   - missioni: luoghi esistenti, prerequisiti esistenti, tipi di passo validi, tag usati prima di essere creati
               o dopo il loro 'despawn', modelli di veicoli e personaggi che esistono, timer lasciati accesi
   - Docs/Salento/MODELLI_ELENCO.md: ogni modello di un luogo presente su disco deve esserci
+  - VeicoliLontani: ogni veicolo ha la versione da lontano, fatta dal modello che c'è adesso
 
 Uso:  python3 Tools/validate_salento.py
 """
@@ -15,6 +16,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import veicoli_lontani  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento")
@@ -317,6 +319,23 @@ def main():
                 on_disk |= {os.path.splitext(f)[0] for f in os.listdir(d) if f.endswith(exts)}
         for mid in sorted(on_disk & set(pois) - elenco):
             errors.append(f"modello '{mid}' presente su disco ma non in Docs/Salento/MODELLI_ELENCO.md")
+
+    # --- versioni da lontano dei veicoli (Tools/veicoli_lontani.py): senza, l'auto resta intera; vecchie, si vede un'altra auto
+    da_rifare = []
+    for f in sorted(os.listdir(veicoli_lontani.VEICOLI)):
+        n, ext = os.path.splitext(f)
+        if ext != ".fbx" or not n.isdigit():
+            continue
+        lontano = os.path.join(veicoli_lontani.USCITA, n + ".bytes")
+        try:
+            if veicoli_lontani.leggi(lontano)["impronta"] != veicoli_lontani.impronta(os.path.join(veicoli_lontani.VEICOLI, f)):
+                da_rifare.append(n)
+        except FileNotFoundError:
+            da_rifare.append(n)
+        except Exception as e:
+            errors.append(f"VeicoliLontani/{n}.bytes: non si legge ({e})")
+    if da_rifare:
+        warnings.append("veicoli rifatti senza la versione da lontano: blender -b --python Tools/veicoli_lontani.py -- " + " ".join(da_rifare))
 
     for w in warnings:
         print("ATTENZIONE:", w)
