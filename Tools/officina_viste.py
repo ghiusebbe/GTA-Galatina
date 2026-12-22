@@ -16,15 +16,19 @@ Uso: blender -b <mezzo.blend> --python Tools/officina_viste.py -- <comando> ...
   pezzi <uscita.png> [vista]
         un colore per oggetto (vetri nascosti) dalla vista scelta (di serie: vetro), e l'elenco colore -> pezzo:
         dice di chi è una macchia che non si capisce.
+  foto  <misure_camere.json> <foto> <uscita.png> [pixel di larghezza]
+        il mezzo visto dalla stessa macchina fotografica di una foto vera (Tools/foto_veicolo.py camere), senza sfondo: poi
+        `foto_veicolo.py sovrapponi` lo mette sopra la foto.
   conta
         triangoli pezzo per pezzo e in tutto, da mettere accanto alla tabella della serie.
 """
 import colorsys
+import json
 import math
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 VISTE = {"av": (1.45, -1.75, 0.60), "di": (-1.40, 1.80, 0.65), "fianco": (2.4, 0.0, 0.25), "alto": (1.1, -1.0, 1.85),
          "ruota": None, "muso": None, "coda": None, "vetro": None, "sotto": None}
@@ -187,6 +191,30 @@ def pezzi(out, vista="vetro"):
     bpy.ops.render.render(write_still=True)
 
 
+def foto(camere, nome, out, px=1600):
+    with open(camere, encoding="utf-8") as f:
+        d = json.load(f)
+    c = d.get("foto", d)[nome]
+    sc = bpy.context.scene
+    sc.render.engine = "BLENDER_WORKBENCH"
+    sh = sc.display.shading
+    sh.light, sh.color_type, sh.show_cavity = "STUDIO", "MATERIAL", True
+    tinte_materiali()
+    larg, alt = c["dim"]
+    cam = camera()
+    cam.data.sensor_fit, cam.data.sensor_width = "HORIZONTAL", 36.0
+    cam.data.lens = 36.0 * c["f"] / larg
+    destra, giu, avanti = (Vector(r) for r in c["R"])
+    m = Matrix((destra, -giu, -avanti)).transposed().to_4x4()
+    m.translation = Vector(c["c"])
+    cam.matrix_world = m
+    sc.render.resolution_x, sc.render.resolution_y = int(px), round(int(px) * alt / larg)
+    sc.render.film_transparent = True
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.render.filepath = out
+    bpy.ops.render.render(write_still=True)
+
+
 def conta():
     tot = 0
     for o in sorted(bpy.data.objects, key=lambda o: o.name):
@@ -200,7 +228,7 @@ def conta():
 
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    comandi = {"eevee": eevee, "orto": orto, "pezzi": pezzi, "conta": conta}
+    comandi = {"eevee": eevee, "orto": orto, "pezzi": pezzi, "foto": foto, "conta": conta}
     if not a or a[0] not in comandi:
         raise SystemExit(__doc__)
     comandi[a[0]](*a[1:])

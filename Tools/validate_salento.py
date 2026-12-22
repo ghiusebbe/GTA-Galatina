@@ -166,6 +166,19 @@ def main():
             errors.append(f"POI '{p['id']}': servono 'town' oppure lat/lon")
         if p.get("landmark") not in LANDMARKS:
             warnings.append(f"POI '{p['id']}': landmark '{p.get('landmark')}' non gestito da LandmarkBuilder")
+        if p.get("fontana"):                       # acqua viva nella vasca (World/Fontana.cs)
+            f = p["fontana"]
+            try:
+                getti = [[float(n) for n in v.split(",")] for v in f["getti"].split(";")]
+                fari = [[float(n) for n in v.split(",")] for v in f["fari"].split(";")] if f.get("fari") else []
+                if f["raggio"] <= 0 or any(len(g) != 2 for g in getti) or any(len(x) != 3 for x in fari):
+                    errors.append(f"POI '{p['id']}': fontana con raggio nullo, o getti non 'x,d' o fari non 'x,d,raggio'")
+                elif any(math.hypot(*q[:2]) >= f["raggio"] for q in getti + fari):
+                    errors.append(f"POI '{p['id']}': un getto o un faro della fontana cade fuori dalla vasca")
+                if f["ugello"] <= f["acqua"]:
+                    errors.append(f"POI '{p['id']}': gli ugelli della fontana sono sott'acqua")
+            except (KeyError, ValueError, AttributeError) as e:
+                errors.append(f"POI '{p['id']}': campo fontana scritto male ({e!r})")
 
     for r in world["roads"]:
         for s in r["towns"]:
