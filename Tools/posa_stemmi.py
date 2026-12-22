@@ -121,10 +121,13 @@ def misura(path):
 
 
 def main():
+    # moto e quad: la coda è troppo stretta e c'è già la targa, niente scritta
+    with open(os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "veicoli.json"), encoding="utf-8") as f:
+        moto = {str(v["model"]) for v in json.load(f)["veicoli"] if v.get("tipo") == "moto"}
     res = []
     for path in sorted(glob.glob(os.path.join(VEICOLI, "*.fbx"))):
         n = os.path.splitext(os.path.basename(path))[0]
-        if not n.isdigit() or os.path.getsize(path) < 1000:
+        if not n.isdigit() or n in moto or os.path.getsize(path) < 1000:
             continue
         m = misura(path)
         if m:

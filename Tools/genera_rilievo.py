@@ -276,6 +276,16 @@ def main():
 
     modelli = set(os.path.splitext(f)[0] for f in os.listdir(os.path.join(RES, "Landmarks")) if not f.endswith(".meta"))
 
+    def campiona_linea(pts, t, q, p):
+        """Quota del profilo (t, q) della linea pts nel punto più vicino a p."""
+        seg = np.hypot(*np.diff(pts, axis=0).T)
+        fatto, meglio = 0.0, (1e18, 0.0)
+        for a, b, L in zip(pts, pts[1:], seg):
+            f = min(1.0, max(0.0, float(np.dot(p - a, b - a)) / max(L * L, 1e-9)))
+            meglio = min(meglio, (float(np.hypot(*(a + (b - a) * f - p))), fatto + L * f))
+            fatto += L
+        return float(np.interp(meglio[1], t, q))
+
     def spiana(h, x, z, r_piano, r_fine, quota_fissa=None):
         d = np.hypot(X - x, Z - z)
         zona = d < r_fine
@@ -330,6 +340,8 @@ def main():
         acc_q, acc_w = np.zeros(h.shape, np.float64), np.zeros(h.shape, np.float64)
         d_min = np.full(h.shape, 1e9)
         PASSO = 10.0
+        stradine = {r["id"] for r in mondo["roads"] if "da" in r}
+        spiazzi = [(*luogo(p), p["spianata"]) for p in mondo["pois"] if p.get("spianata")]
         fatte = []                                 # (vertici, metri lungo la strada, profilo): servono ai bivi
         for s in json.load(open(strade, encoding="utf-8"))["roads"]:
             pts = np.array(s["points"], np.float64).reshape(-1, 2)
@@ -348,12 +360,27 @@ def main():
             # bivi: chi si stacca da un'altra strada parte dalla sua quota, e da lì sale o scende con la pendenza giusta
             if not s.get("tipo"):
                 for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
-                    for altri, al, at, aq in fatte:
+                    for altri, al, at, aq, _ in fatte:
                         nodo = int(np.hypot(*(altri[1:-1] - capo).T).argmin()) + 1 if len(altri) > 2 else 0
                         if nodo and np.hypot(*(altri[nodo] - capo)) < 0.05:
                             quota = np.interp(al[nodo], at, aq)
                             q = np.clip(q, quota - PENDENZA_STRADA * metri, quota + PENDENZA_STRADA * metri)
-                fatte.append((pts, lung, t, q))
+                # stradine: al passaggio a livello stanno alla quota dei binari, senza salti subito dopo
+                for altri, _, at, aq, livelli in fatte if s["id"] in stradine else ():
+                    for X_ in livelli:
+                        d = np.hypot(px - X_[0], pz - X_[1])
+                        if d.min() < PASSO:
+                            quota = campiona_linea(altri, at, aq, X_)
+                            metri = np.maximum(0, np.abs(t - t[d.argmin()]) - PASSO)
+                            q = np.clip(q, quota - PENDENZA_STRADA * metri, quota + PENDENZA_STRADA * metri)
+                # luogo su uno spiazzo deciso a mano ("spianata"): la strada che ci passa sta alla sua quota
+                for x, z, sp in spiazzi:
+                    d = np.hypot(px - x, pz - z)
+                    if d.min() < sp["piano"]:
+                        metri = np.abs(t[:, None] - t[d < sp["piano"]]).min(axis=1)
+                        q = np.clip(q, sp["quota"] - PENDENZA_STRADA * metri, sp["quota"] + PENDENZA_STRADA * metri)
+                inc = s.get("incroci", [])
+                fatte.append((pts, lung, t, q, [(inc[i], inc[i + 1]) for i in range(0, len(inc), 7) if inc[i + 6] == 2]))
             mezza = {"rampa": 6, "raccordo": 9}.get(s.get("tipo"), larghezze.get(s["id"], 9)) * 0.5
             r_piano, r_fine = mezza + 32.0, mezza + 110.0
             rc = int(math.ceil(r_fine / CELLA))
