@@ -89,6 +89,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **HUD**: rifatta il 14/12/2026 in tre giri (`MissionHUD.DrawStato`). Bocciata la versione alla San Andreas (riquadro dell'arma a rettangoli, carattere Impact, soldi verdi a otto cifre: "orribile"), bocciata quella quasi vuota ("è solo vuota"). Bocciato anche il pannello scuro: la richiesta è "simile a GTA ma fatta bene, non creare tu le icone". Quarta versione: icona dell'arma a sinistra (disegni CC0, crediti in `Resources/Salento/Hud/LEGGIMI.md`, preparati da `Tools/icone_hud.py`), ora, barra rossa della vita, soldi verdi a otto cifre, stelle sotto; carattere Passion One (OFL) col contorno nero; in auto velocità e barretta dello stato. **In attesa del giudizio**. Non fatto: radar tondo (la minimappa resta quadrata).
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
+  - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.
+  - Provato fuori da Unity sulla rete vera (22.618 nodi): 300 percorsi a caso, tutti i migliori possibili; 89 tappe delle missioni, tutte con la strada. Uliveto di nonna e Punta Palascia sono a 485 e 820 m dalla via più vicina: lì la linea si ferma prima.
+  - Manca: guardarla giocando (spessore, colore, ritardo in velocità); un segnaposto messo dal giocatore sulla mappa grande; la strada anche fino all'inizio delle missioni.
 - [ ] **Avvisi di fallimento**: si capisce sempre perché una missione è fallita
 - [ ] **Primi dieci minuti**: una missione iniziale che insegna guida, mappa e telefonino senza muri di testo
 - [ ] **Salvataggio automatico** dopo ogni missione

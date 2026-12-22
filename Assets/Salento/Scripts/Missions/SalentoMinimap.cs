@@ -32,9 +32,10 @@ namespace Salento.Missions
         float m_bigZoom = 1f;
         Vector3 m_bigCenter; // centro mappa grande in metri reali del mondo!
         readonly List<Vector3> m_patrolPos = new List<Vector3>(8);
+        readonly LineaPercorso m_percorso = new LineaPercorso();
 
         void Awake() => Instance = this;
-        void OnDestroy() { if (Instance == this) Instance = null; }
+        void OnDestroy() { if (Instance == this) Instance = null; m_percorso.Butta(); }
 
         void Start()
         {
@@ -76,6 +77,9 @@ namespace Salento.Missions
                 m_bigMap = false;
             }
 
+            m_percorso.Aggiorna(TrafficManager.Network, Obiettivo(ped), ped != null ? ped.transform.position : Vector3.zero, ped == null || !ped.IsInVehicle);
+            if (!m_bigMap) m_percorso.ChiudiGrande();
+
             float wanted = ped != null && (ped.IsInVehicle || ped.IsInBoat) ? viewInVehicle : viewOnFoot;
             m_view = Mathf.Lerp(m_view, wanted, Time.deltaTime * 1.5f);
 
@@ -110,6 +114,17 @@ namespace Salento.Missions
                 m_bigCenter.x = minCx <= maxCx ? Mathf.Clamp(m_bigCenter.x, minCx, maxCx) : m_info.minX + m_info.size * 0.5f;
                 m_bigCenter.z = minCz <= maxCz ? Mathf.Clamp(m_bigCenter.z, minCz, maxCz) : m_info.minZ + m_info.size * 0.5f;
             }
+        }
+
+        /// <summary>Dove porta la strada disegnata: l'obiettivo della missione o del lavoro. I nemici vicini si vedono già, niente linea.</summary>
+        static Vector3? Obiettivo(Ped ped)
+        {
+            if (ped == null || ped.IsDead || ped.IsInBoat) return null;
+            var mm = MissionManager.Instance;
+            if (mm == null || mm.ActiveMission == null) return SalentoJobs.Instance != null ? SalentoJobs.Instance.Target : null;
+            var meta = mm.CurrentTarget;
+            if (meta.HasValue && mm.GetActiveEnemyPositions().Count > 0 && Vector3.Distance(meta.Value, ped.transform.position) < 150f) return null;
+            return meta;
         }
 
         // ------------------------------------------------------------------ disegno
@@ -191,6 +206,8 @@ namespace Salento.Missions
                     if (!pa.caricato) { pa.tex = Resources.Load<Texture2D>("Salento/Minimappa/paese_" + pa.id); pa.caricato = true; }
                     if (pa.tex != null) GUI.DrawTexture(tr, pa.tex);
                 }
+
+            m_percorso.Disegna(rect, center, pxPerM, big);
 
             // Nomi dei paesi sulla mappa grande per orientarsi nel Salento
             if (big) DrawTownNames(center, pxPerM, rect);
