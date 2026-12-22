@@ -90,61 +90,76 @@ namespace Salento.World
             return si * 2 > n;
         }
 
-        /// <summary>C'è verde, o uno spiazzo, nel rettangolo (con un quadretto di margine)?</summary>
+        /// <summary>C'è verde, o uno spiazzo, nel rettangolo (con due quadretti di margine)?</summary>
         internal bool Tocca(float x0, float z0, float x1, float z1)
         {
-            int c0 = Mathf.Max(0, Mathf.FloorToInt((x0 - m_x0) / m_cella) - 1), c1 = Mathf.Min(m_lato - 1, Mathf.FloorToInt((x1 - m_x0) / m_cella) + 1);
-            int r0 = Mathf.Max(0, Mathf.FloorToInt((z0 - m_z0) / m_cella) - 1), r1 = Mathf.Min(m_lato - 1, Mathf.FloorToInt((z1 - m_z0) / m_cella) + 1);
+            int c0 = Mathf.Max(0, Mathf.FloorToInt((x0 - m_x0) / m_cella) - 2), c1 = Mathf.Min(m_lato - 1, Mathf.FloorToInt((x1 - m_x0) / m_cella) + 2);
+            int r0 = Mathf.Max(0, Mathf.FloorToInt((z0 - m_z0) / m_cella) - 2), r1 = Mathf.Min(m_lato - 1, Mathf.FloorToInt((z1 - m_z0) / m_cella) + 2);
             for (int r = r0; r <= r1; r++)
                 for (int c = c0; c <= c1; c++) if (m_classe[r * m_lato + c] != 0) return true;
             return false;
         }
 
-        /// <summary>Lastricato di una cella del paese (quadrata) che confina col verde: solo dove il verde non c'è, un quadretto
-        /// per volta e con gli angoli smussati, così il bordo non è a scalini.</summary>
+        /// <summary>Lastricato di una cella del paese (quadrata) che confina col verde: solo dove il verde non c'è. Il bordo è una
+        /// linea curva e irregolare: quanto pavimento c'è attorno a ogni punto, più un po' di rumore, tagliato a metà.</summary>
         /// <param name="pavimento">il punto sta in una cella lastricata del paese?</param>
         internal void Lastrica(MeshBuilder mb, float x0, float z0, float lato, float y, float uv, Func<float, float, bool> pavimento)
         {
-            int n = Mathf.RoundToInt(lato / m_cella);
-            float m = m_cella;
-            bool P(int i, int j)
-            {
-                float x = x0 + (i + 0.5f) * m, z = z0 + (j + 0.5f) * m;
-                int c = Leggi(x, z) & ~Libero;
-                return c == Spiazzo || (c == 0 && pavimento(x, z));
-            }
-            void T(Vector2 a, Vector2 b, Vector2 c)
-            {
-                int o = mb.vertices.Count;
-                foreach (var q in new[] { a, b, c }) { mb.vertices.Add(new Vector3(q.x, y, q.y)); mb.normals.Add(Vector3.up); mb.uvs.Add(q * uv); }
-                mb.triangles.Add(o); mb.triangles.Add(o + 1); mb.triangles.Add(o + 2);
-            }
-            var giro = new List<Vector2>(8);
-            for (int j = 0; j < n; j++)
-                for (int i = 0; i < n; i++)
+            const int Orlo = 2, Fitto = 2;        // quadretti guardati attorno alla cella; punti per quadretto
+            const float Raggio = 1.5f;            // in quadretti
+            int n = Mathf.RoundToInt(lato / m_cella), quanti = 0, tutto = (n + 2 * Orlo) * (n + 2 * Orlo);
+            var pieno = new bool[n + 2 * Orlo, n + 2 * Orlo];
+            for (int j = 0; j < n + 2 * Orlo; j++)
+                for (int i = 0; i < n + 2 * Orlo; i++)
                 {
-                    bool qui = P(i, j);
-                    float x = x0 + i * m, z = z0 + j * m, h = m * 0.5f;
-                    var c = new Vector2(x + h, z + h);
+                    float x = x0 + (i - Orlo + 0.5f) * m_cella, z = z0 + (j - Orlo + 0.5f) * m_cella;
+                    int c = Leggi(x, z) & ~Libero;
+                    if (pieno[i, j] = c == Spiazzo || (c == 0 && pavimento(x, z))) quanti++;
+                }
+            void Quadro(float xa, float xb, float za, float zb) => mb.QuadUV(new Vector3(xa, y, za), new Vector3(xa, y, zb), new Vector3(xb, y, zb), new Vector3(xb, y, za), xa * uv, xb * uv, za * uv, zb * uv);
+            if (quanti == 0) return;
+            if (quanti == tutto) { Quadro(x0, x0 + lato, z0, z0 + lato); return; }
+
+            // sopra 0,5 è pavimento: conta solo la posizione, così due celle vicine combaciano
+            int p = n * Fitto;
+            float passo = m_cella / Fitto;
+            var campo = new float[p + 1, p + 1];
+            for (int v = 0; v <= p; v++)
+                for (int u = 0; u <= p; u++)
+                {
+                    float a = (float)u / Fitto + Orlo, b = (float)v / Fitto + Orlo, somma = 0f, pesi = 0f;
+                    for (int j = Mathf.CeilToInt(b - Raggio - 0.5f); j + 0.5f <= b + Raggio; j++)
+                        for (int i = Mathf.CeilToInt(a - Raggio - 0.5f); i + 0.5f <= a + Raggio; i++)
+                        {
+                            float w = (1f - Mathf.Abs(i + 0.5f - a) / Raggio) * (1f - Mathf.Abs(j + 0.5f - b) / Raggio);
+                            pesi += w;
+                            if (pieno[i, j]) somma += w;
+                        }
+                    float rx = (x0 + u * passo) * 0.31f + 500f, rz = (z0 + v * passo) * 0.31f + 500f;
+                    campo[u, v] = somma / pesi + (Mathf.PerlinNoise(rx, rz) - 0.5f) * 0.55f;
+                }
+            var giro = new List<Vector2>(8);
+            for (int v = 0; v < p; v++)
+                for (int u = 0; u < p; u++)
+                {
+                    int da = u;
+                    while (u < p && campo[u, v] > 0.5f && campo[u + 1, v] > 0.5f && campo[u, v + 1] > 0.5f && campo[u + 1, v + 1] > 0.5f) u++;
+                    if (u > da) Quadro(x0 + da * passo, x0 + u * passo, z0 + v * passo, z0 + (v + 1) * passo);
+                    if (u >= p) break;
+                    // quadretto di bordo: si tiene la parte sopra 0,5 (angoli in senso orario visti dall'alto: SO, NO, NE, SE)
                     giro.Clear();
-                    // angoli in senso orario visti dall'alto (le facce guardano in su): SO, NO, NE, SE
                     for (int k = 0; k < 4; k++)
                     {
-                        int dx = k < 2 ? -1 : 1, dz = k == 0 || k == 3 ? -1 : 1;
-                        bool a = P(i + dx, j), b = P(i, j + dz);
-                        var angolo = new Vector2(c.x + dx * h, c.y + dz * h);
-                        Vector2 suX = new Vector2(c.x, angolo.y), suZ = new Vector2(angolo.x, c.y);     // metà dei due lati che si toccano lì
-                        if (qui)
-                        {
-                            if (a || b) giro.Add(angolo);
-                            else { giro.Add(dx * dz > 0 ? suX : suZ); giro.Add(dx * dz > 0 ? suZ : suX); }
-                        }
-                        else if (a && b && Classe(c.x, c.y) != 0)
-                        {
-                            if (dx * dz > 0) T(suX, suZ, angolo); else T(suZ, suX, angolo);
-                        }
+                        int ua = u + (k >> 1), va = v + ((k + 1 & 2) >> 1), ub = u + ((k + 1 & 3) >> 1), vb = v + ((k + 2 & 2) >> 1);
+                        float fa = campo[ua, va] - 0.5f, fb = campo[ub, vb] - 0.5f;
+                        var A = new Vector2(x0 + ua * passo, z0 + va * passo);
+                        if (fa > 0f) giro.Add(A);
+                        if (fa > 0f != fb > 0f) giro.Add(Vector2.Lerp(A, new Vector2(x0 + ub * passo, z0 + vb * passo), fa / (fa - fb)));
                     }
-                    for (int k = 2; k < giro.Count; k++) T(giro[0], giro[k - 1], giro[k]);
+                    if (giro.Count < 3) continue;
+                    int o = mb.vertices.Count;
+                    foreach (var q in giro) { mb.vertices.Add(new Vector3(q.x, y, q.y)); mb.normals.Add(Vector3.up); mb.uvs.Add(q * uv); }
+                    for (int k = 2; k < giro.Count; k++) { mb.triangles.Add(o); mb.triangles.Add(o + k - 1); mb.triangles.Add(o + k); }
                 }
         }
 
