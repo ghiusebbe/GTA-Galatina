@@ -136,6 +136,9 @@ namespace Salento.World
             m_lastHealth = ped.Health;
         }
 
+        /// <summary>Sta scappando? Chi è spento (un bagnante steso al sole) lo guarda per sapere quando alzarsi.</summary>
+        public bool InFuga => Time.time < m_fleeUntil;
+
         /// <summary>Fa scappare il pedone da una minaccia (es. spari nelle vicinanze).</summary>
         public void PanicFrom(Vector3 threatPos, float duration = 11f)
         {
@@ -161,6 +164,7 @@ namespace Salento.World
         public void Riparati(Vector3 threatPos)
         {
             PanicFrom(threatPos, 16f);
+            if (!enabled) return;                // un bagnante: prima si alza
             m_coverUntil = Time.time + 2.5f + (float)m_rng.NextDouble() * 2.5f;
             m_ped.IsTalking = false;
             m_ped.Gesto("Riparati");
@@ -175,7 +179,7 @@ namespace Salento.World
             {
                 if (p == null || p == a || p == b || p.IsDead || p.IsInVehicle) continue;
                 var w = p.GetComponent<SalentoWalker>();
-                if (w == null || Time.time < w.m_fleeUntil || Flat(p.transform.position - pos).magnitude > 14f || w.m_rng.NextDouble() > 0.6) continue;
+                if (w == null || !w.enabled || Time.time < w.m_fleeUntil || Flat(p.transform.position - pos).magnitude > 14f || w.m_rng.NextDouble() > 0.6) continue;
                 w.m_pauseUntil = Time.time + 5f + (float)w.m_rng.NextDouble() * 5f;
                 w.m_dest = null;
                 w.Stand();

@@ -293,7 +293,7 @@ def cabina(doghe):
 def chiosco(k):
     """Bar di legno 5,6 x 3,4 m su una pedana di 7 x 6: banco aperto verso il mare, tettoia di cannizzo, insegna sul tetto."""
     p = Pezzo()
-    scatola(p, -3.5, 3.5, -.5, .16, -2.0, 4.0, "legno_grigio")
+    scatola(p, -3.5, 3.5, -1.1, .16, -2.0, 4.0, "legno_grigio")
     x, z0, z1 = 2.8, -1.7, 1.3
     scatola(p, -x, x, .16, 1.10, z1 - .55, z1, "doghe_bianche", "legno")      # il banco
     scatola(p, -x, x, .16, 2.75, z0, z0 + .12, "doghe_bianche")               # il retro
@@ -322,7 +322,7 @@ def chiosco(k):
     for px in (-1.7, -.5, 1.1, 2.1):                 # gli sgabelli
         tubo(p, (px, .16, z1 + .55), (px, .86, z1 + .55), .03, .03, "metallo", 5, False)
         tubo(p, (px, .86, z1 + .55), (px, .92, z1 + .55), .17, .17, "legno", 7)
-    return p, [(0, -.17, 1.0, 7.0, .66, 6.0), (0, 1.5, -.2, 5.6, 2.7, 3.0), (-3.3, 1.35, 3.8, .12, 2.4, .12), (0, 1.35, 3.8, .12, 2.4, .12), (3.3, 1.35, 3.8, .12, 2.4, .12)]
+    return p, [(0, -.47, 1.0, 7.0, 1.26, 6.0), (0, 1.5, -.2, 5.6, 2.7, 3.0), (-3.3, 1.35, 3.8, .12, 2.4, .12), (0, 1.35, 3.8, .12, 2.4, .12), (3.3, 1.35, 3.8, .12, 2.4, .12)]
 
 
 def torretta():

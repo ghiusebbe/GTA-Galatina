@@ -18,6 +18,7 @@ namespace Salento.Core
         public List<string> urtato = new List<string>();
         public List<string> ricercato = new List<string>();
         public List<string> autoLusso = new List<string>();
+        public List<string> spiaggia = new List<string>();
     }
 
     /// <summary>
@@ -75,13 +76,14 @@ namespace Salento.Core
             (m_data?.chiacchiere?.Count ?? 0) + (m_data?.sera?.Count ?? 0)
             + (m_data?.scirocco?.Count ?? 0) + (m_data?.pioggia?.Count ?? 0)
             + (m_data?.panico?.Count ?? 0) + (m_data?.autoVicina?.Count ?? 0) + (m_data?.urtato?.Count ?? 0)
-            + (m_data?.ricercato?.Count ?? 0) + (m_data?.autoLusso?.Count ?? 0);
+            + (m_data?.ricercato?.Count ?? 0) + (m_data?.autoLusso?.Count ?? 0) + (m_data?.spiaggia?.Count ?? 0);
 
         /// <summary>Propaga il panico di uno sparo ai pedoni (SalentoWalker) e al traffico (VehicleAI) vicini (con cooldown anti-spam).</summary>
         public static void NotifyGunshot(Vector3 pos, Ped shooter)
         {
             if (Time.time - s_lastGunshotNotifyAt < 0.55f) return;
             s_lastGunshotNotifyAt = Time.time;
+            Bagnanti.Spari(pos);
 
             Ped panickedSpeaker = null;
             float bestD = 20f;
@@ -164,15 +166,17 @@ namespace Salento.Core
             }
             if (chosen == null) return;
 
-            string line = PickContextualLine(player);
+            string line = PickContextualLine(player, chosen.GetComponent<Bagnante>() != null);
             if (!string.IsNullOrEmpty(line))
                 Say(chosen.transform, chosen, line, 4.2f, false);
         }
 
-        string PickContextualLine(Ped player)
+        string PickContextualLine(Ped player, bool alMare)
         {
             if (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0)
                 return Pick(m_data.ricercato);
+            if (alMare && m_data.spiaggia.Count > 0 && UnityEngine.Random.value < 0.8f)
+                return Pick(m_data.spiaggia);
 
             if (player.CurrentVehicle != null)
             {
@@ -240,7 +244,7 @@ namespace Salento.Core
                 var b = m_bubbles[i];
                 if (b.target == null || now >= b.until) continue;
                 if (b.ped != null && b.ped.IsDead) { b.until = 0f; continue; }
-                Vector3 sp = cam.WorldToScreenPoint(b.target.position + Vector3.up * 2.08f);
+                Vector3 sp = cam.WorldToScreenPoint(b.target.position + Vector3.up * ((b.ped != null ? b.ped.Petto : 1.05f) + 1.03f));
                 if (sp.z <= 0.5f || sp.z > 28f) continue;
 
                 float x = sp.x - 135f;
