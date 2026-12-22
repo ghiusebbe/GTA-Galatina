@@ -1,0 +1,230 @@
+{
+ "fonte": "getoutlines.com, blueprint 24926 \"Fiat 500 Nuova 1957\" (in realtà è la F: porte controvento no, fanali lunghi, mezzo tetto di tela), CC BY 4.0, 2054x1559 px al tratto. Il disegno è stirato in altezza del 4-5% (confrontato linea per linea con i blueprint 4499, 4490 e 4494 della stessa auto): passo 1,840 e altezza 1,320 della scheda danno 458,7 px/m in lungo e 480 in alto; larghezza 1,320: 466 px/m davanti e dietro, 483 da sopra. Comanda il fianco. Davanti e dietro sono storti di 0,35 gradi.",
+ "soglia": 140,
+ "viste": {
+  "fianco": {
+   "box": [
+    0,
+    0,
+    1392,
+    662
+   ],
+   "origine": [
+    676.85,
+    647
+   ],
+   "scala": [
+    458.7,
+    480
+   ],
+   "assi": [
+    1,
+    -1
+   ],
+   "togli": [
+    [
+     128,
+     638,
+     376,
+     662
+    ],
+    [
+     994,
+     636,
+     1226,
+     662
+    ],
+    [
+     368,
+     160,
+     394,
+     192
+    ],
+    [
+     1318,
+     322,
+     1366,
+     346
+    ]
+   ],
+   "chiudi": [
+    [
+     [
+      398,
+      178
+     ],
+     [
+      372,
+      214
+     ]
+    ],
+    [
+     [
+      1306,
+      312
+     ],
+     [
+      1322,
+      334
+     ],
+     [
+      1334,
+      356
+     ]
+    ]
+   ],
+   "ruote": [
+    [
+     254.8,
+     530.2,
+     119
+    ],
+    [
+     1098.9,
+     531.1,
+     117
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    1396,
+    0,
+    2054,
+    662
+   ],
+   "origine": [
+    1729.8,
+    647
+   ],
+   "scala": [
+    466,
+    480
+   ],
+   "assi": [
+    1,
+    -1
+   ],
+   "giro": 0.35,
+   "togli": [
+    [
+     1396,
+     638,
+     1449,
+     662
+    ],
+    [
+     1508,
+     638,
+     1955,
+     662
+    ],
+    [
+     2014,
+     638,
+     2054,
+     662
+    ]
+   ],
+   "ponti": [
+    [
+     262,
+     292
+    ]
+   ],
+   "semi": [
+    [
+     1730,
+     620
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    0,
+    735,
+    1395,
+    1405
+   ],
+   "origine": [
+    676.85,
+    1070
+   ],
+   "scala": [
+    458.7,
+    483
+   ],
+   "assi": [
+    1,
+    -1
+   ],
+   "togli": [
+    [
+     0,
+     1066,
+     16,
+     1074
+    ]
+   ],
+   "ponti": [
+    [
+     748,
+     832
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    1396,
+    657,
+    2054,
+    1312
+   ],
+   "origine": [
+    1723.5,
+    1297
+   ],
+   "scala": [
+    466,
+    480
+   ],
+   "assi": [
+    -1,
+    -1
+   ],
+   "giro": 0.35,
+   "togli": [
+    [
+     1396,
+     1289,
+     1442,
+     1312
+    ],
+    [
+     1504,
+     1289,
+     1945,
+     1312
+    ],
+    [
+     2007,
+     1289,
+     2054,
+     1312
+    ]
+   ],
+   "ponti": [
+    [
+     922,
+     954
+    ]
+   ],
+   "semi": [
+    [
+     1724,
+     1270
+    ]
+   ]
+  }
+ }
+}

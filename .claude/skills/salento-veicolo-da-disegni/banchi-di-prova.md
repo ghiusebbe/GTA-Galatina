@@ -138,3 +138,17 @@ del 1952 con motore, scarico, catena e ammortizzatori tutti fuori.
 Cosa ha insegnato: **un motore a vista da zero si fa**, il limite era leggere e trasformare cento contorni a mano, e l'ha tolto `profili`;
 le viti danno le profondità; senza scuro fra le alette e senza cavi il motore non sembra vero anche se le misure sono giuste. Non dice
 niente su motori a più cilindri o moderni.
+
+## 8. Fiet Cinquino: l'auto tonda, fatta a maglia (dicembre 2026)
+
+Modello `401`, dal disegno getoutlines 24926 (circa 460 px/m) e dalla scheda. Sul disegno: 95,6 / 96,2 / 97,0 / 95,4. Misure: 2,97
+x 1,34 m, alta 1,345 (scheda 2,97 x 1,32 x 1,32-1,335), passo 1,840. Triangoli: 16.800 nella zip, 24.700 nell'FBX, 2.300 da lontano.
+
+Cosa ha insegnato (il come è in `attrezzi.md`):
+- **due pieghe girano attorno a tutta l'auto**: con le sezioni si schiacciavano a muso e coda; con gli anelli (`scafo_a_maglia`) le
+  viste sono tornate al primo blocco (92,8-95,5);
+- **un disegno grande può essere stirato**: questo era alto il 4-5% in più. L'hanno detto tre disegni più piccoli della stessa auto,
+  confrontati linea per linea. Il titolo diceva 1957, le linee sono quelle della serie dopo il 1965: vale quello che si vede;
+- **la piega vera non basta**: di fronte a una luce piatta la cintura spariva. Sporge 5-7 mm, con una striscia in ombra sotto;
+- le percentuali erano già buone con le chiazze nere sulla porta e una lastra che usciva dalla coda: si vedono solo guardando i
+  render da più lati, e la lastra solo nell'FBX.
