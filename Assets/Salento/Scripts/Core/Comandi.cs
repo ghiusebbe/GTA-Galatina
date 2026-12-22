@@ -12,6 +12,7 @@ namespace Salento.Core
     ///   A                 corsa (tenuto) / freno a mano / conferma       B   accovacciarsi / guardare indietro / indietro
     ///   X                 salto / freno a mano / salta la battuta        Y   salire e scendere
     ///   LB                arma successiva / zoom indietro (mappa)        RB  zoom avanti (mappa)
+    ///   X o A             cannone (jet)
     ///   croce su          azione vicina (missione, negozio, lavoro)      croce destra  radio      croce giù  clacson
     ///   Start             mappa grande (A: segnaposto al centro)         Back  diario
     ///   levetta destra premuta   cambia visuale in auto
@@ -78,6 +79,8 @@ namespace Salento.Core
         public static bool Mira => Input.GetMouseButton(1) || Freno > Soglia;
         /// <summary>Sparo a piedi: tasto sinistro del mouse o RT.</summary>
         public static bool Fuoco => Input.GetMouseButton(0) || Gas > Soglia;
+        /// <summary>Cannone del jet: Spazio (X sul pad), A o il tasto sinistro del mouse. I grilletti in volo sono gas e freno.</summary>
+        public static bool FuocoInVolo => Tasto(KeyCode.Space) || PulsanteA || (Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick);
         /// <summary>Il giocatore sta usando il pad in questo momento (levette o grilletti).</summary>
         public static bool PadInUso
         {

@@ -13,7 +13,7 @@ namespace Salento.Core
     public class ZonaMilitare : MonoBehaviour
     {
         public const int ModelloAviere = 282;         // personaggi.json: "aviere"
-        const int Stelle = 4;
+        public const int Stelle = 4;
         const float Tolleranza = 2.5f;                // secondi per tornare indietro prima che sparino
         const float QuotaVietata = 70f;               // metri: più in alto si può passare
         const float RaggioGuardie = 170f, Sparisce = 260f, Lontano = 500f;
