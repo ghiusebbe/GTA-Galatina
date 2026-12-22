@@ -1,5 +1,5 @@
 {
-  "_note": "Città su un pianoro chiuso da mura a picco (Gallipoli vecchia): dentro il giro il terreno ha una quota, fuori un'altra, e sul bordo c'è il muro. Metri dal centro del paese (x est, y nord). giro = contorno, dalle mura di OpenStreetMap (barrier=city_wall e retaining_wall) controllate sulla foto aerea 2023; porte = tratti di contorno senza muro dove le due quote coincidono (coppie di punti del giro); varchi = tratti senza parapetto, dove parte una rampa; quota = quanto è alta la porta (se manca, quella del pianoro lì); quoteFuori = [x, y, quota] a mano per la parte bassa (con un quarto numero: tutto a quella quota entro quel raggio; il castello sta al livello delle banchine, come nel suo modello); muriVia = primo punto dei muri che il modello del castello ha già; edificiVia = primo punto dei torrioni tondi, che OpenStreetMap disegna come case: sono terrazze del giro delle mura; muriBassi = muri di sostegno lungo la rampa d'accesso, che dalla strada sono parapetti; rampe = x, y, quota di ogni punto, larghezza. Le quote del pianoro e del porto sono quelle a terra del DBT della Regione Puglia. Legge Tools/terrapieni.py (usato da genera_rilievo.py).",
+  "_note": "Città su un pianoro chiuso da mura a picco (Gallipoli vecchia): dentro il giro il terreno ha una quota, fuori un'altra, e sul bordo c'è il muro. Metri dal centro del paese (x est, y nord). giro = contorno, dalle mura di OpenStreetMap (barrier=city_wall e retaining_wall) controllate sulla foto aerea 2023; porte = tratti di contorno senza muro dove le due quote coincidono (coppie di punti del giro); varchi = tratti senza parapetto, dove parte una rampa; quota = quanto è alta la porta (se manca, quella del pianoro lì); quoteFuori = [x, y, quota] a mano per la parte bassa (con un quarto numero: tutto a quella quota entro quel raggio; il castello sta al livello delle banchine, come nel suo modello); muriVia = primo punto dei muri che il modello del castello ha già; edificiVia = primo punto dei torrioni tondi, che OpenStreetMap disegna come case: sono terrazze del giro delle mura; muriBassi = muri di sostegno lungo la rampa d'accesso, che dalla strada sono parapetti; rampe = x, y, quota di ogni punto, larghezza. Le quote del pianoro e del porto sono quelle a terra del DBT della Regione Puglia. Attorno a un paese a un pianoro solo si possono aggiungere strade rialzate (il ponte del Seicento a Gallipoli): rialzi = [x, y, quota] dei nodi della griglia da 25 m che stanno sulla riva e non devono scendere a 0; aggiunti = strati di genere strada: giro, asse (x, y, quota della carreggiata: Carta Tecnica Regionale 1:5.000, elemento 525122, meno 0,6 m perché in gioco il mare sta a -0,6), larghezza dell'asse, porte, arcate = lati sull'acqua con le arcate; vie = correzioni alle vie di OpenStreetMap, trovate dal primo punto (e dall'ultimo); punti = [x, y, x nuovo, y nuovo] di un punto delle vie troppo vicino a un muro; ponteMare = tratto di costa dove al posto della banchina c'è il fianco del ponte; barcheVia = riquadro dove non si ormeggia. Legge Tools/terrapieni.py (usato da genera_rilievo.py).",
   "gallipoli": {
     "nome": "Gallipoli vecchia",
     "giro": [
@@ -17,9 +17,37 @@
     "porte": [[[-222.5, -97], [-241, -13.5]], [[-408, 83], [-422.4, 102.3]]],
     "varchi": [[[-532.7, -62.1], [-539.4, -66.2]]],
     "quoteFuori": [[-185, -43, 1.6, 78], [-425, 97, 5.9], [-414, 89, 5.5], [-395, 79, 4.8], [-370, 69, 3.6], [-346, 60, 2.6], [-333, 73, 2.0]],
-    "muriVia": [[-201.7, -36.1], [-146, -24], [-116, -18], [-524.7, -21.8]],
+    "muriVia": [[-201.7, -36.1], [-146, -24], [-116, -18], [-524.7, -21.8], [-237.8, -15.0], [-181.3, 20.4], [-175.7, -6.6], [-224.1, -21.4], [-66.2, 27.0]],
     "edificiVia": [[-475.4, 157.2], [-554.2, 85.6]],
     "muriBassi": {"alto": 1.1, "primi": [[-239.1, -14.7], [-249.5, -6.0]]},
+    "rialzi": [[-138, 18, 0.9], [-113, 18, 0.8], [-88, 18, 0.9], [-63, 18, 1.2], [-38, 18, 1.15], [-13, 18, 1.2], [-138, 43, 1.5], [-113, 43, 1.5], [-88, 43, 1.5], [-63, 43, 1.5],
+      [-38, 43, 1.3], [-13, 43, 1.2], [-38, -7, 0.8], [-13, -7, 0.8]],
+    "aggiunti": [
+      {"nome": "strada del ponte", "genere": "strada", "largo": 9.6, "giro": [
+        [-35.9, 16.75], [-117.3, 19.15], [-139.5, 19.85], [-173.0, 20.85], [-178.6, 20.95], [-181.3, 20.0], [-182.4, 18.6], [-184.1, 14.7], [-191.4, 2.6], [-192.0, -1.1], [-193.1, -5.9],
+        [-195.1, -10.3], [-197.1, -11.7], [-217.9, -19.9], [-220.3, -20.9], [-224.1, -21.4], [-228.0, -22.8], [-233.0, -25.0], [-238.12, -26.5], [-240.9, -14.0], [-238.2, -14.9], [-234.5, -14.4],
+        [-229.3, -13.2], [-222.7, -11.1], [-217.6, -9.2], [-211.6, -7.0], [-209.7, -6.1], [-208.0, -4.9], [-206.6, -3.7], [-205.4, -2.2], [-203.7, 1.2], [-202.3, 5.6], [-200.4, 12.5],
+        [-197.8, 22.7], [-196.7, 25.8], [-195.0, 28.6], [-193.1, 30.4], [-191.0, 31.6], [-188.3, 32.4], [-185.1, 32.6], [-168.2, 32.1], [-143.4, 31.3], [-87.2, 28.9], [-57.5, 27.8], [-35.4, 26.9]],
+        "asse": [[-35, 21.6, 1.16], [-45, 22.0, 1.26], [-57, 22.4, 1.42], [-75, 23.0, 1.8], [-100, 24.0, 2.35], [-125, 25.0, 2.85], [-143.4, 25.6, 3.2], [-168.2, 26.6, 3.65], [-181, 26.7, 3.85],
+          [-187.7, 25.2, 3.85], [-191, 19.3, 3.65], [-194.3, 8.7, 3.3], [-198.2, -1.6, 2.85], [-204, -7.6, 2.5], [-213, -12.5, 2.0], [-222.5, -16.2, 1.65], [-231, -18.6, 1.6], [-238, -21, 1.6]],
+        "porte": [[[-35.4, 26.9], [-35.9, 16.75]], [[-57.5, 27.8], [-35.4, 26.9]], [[-184.1, 14.7], [-191.4, 2.6]], [[-220.3, -20.9], [-224.1, -21.4]], [[-224.1, -21.4], [-228.0, -22.8]], [[-228.0, -22.8], [-233.0, -25.0]], [[-233.0, -25.0], [-238.12, -26.5]],
+          [[-238.12, -26.5], [-240.9, -14.0]],
+          [[-240.9, -14.0], [-238.2, -14.9]], [[-229.3, -13.2], [-222.7, -11.1]]],
+        "arcate": [[[-35.9, 16.75], [-117.3, 19.15]]]},
+      {"nome": "rampa del castello", "genere": "strada", "largo": 4.5, "giro": [
+        [-184.1, 14.7], [-179.3, 9.9], [-176.7, 6.1], [-174.8, 1.9], [-174.4, -1.9], [-175.5, -7.4], [-184.4, -8.6], [-184.2, -4.2], [-184.0, -0.9], [-184.9, 1.5], [-187.6, 3.4], [-191.4, 2.6]],
+        "asse": [[-189, 10.8, 3.4], [-185.8, 8, 3.1], [-182.5, 4.4, 2.75], [-181.5, -0.6, 2.25], [-181.2, -4.8, 1.85], [-181.4, -7.9, 1.6]],
+        "porte": [[[-184.1, 14.7], [-191.4, 2.6]], [[-175.5, -7.4], [-184.4, -8.6]]]}
+    ],
+    "vie": [
+      {"primo": [-28.0, 19.3], "via": 1}, {"primo": [-193.1, -5.9], "via": 1}, {"primo": [-192.3, 3.0], "tratto": [7, 23]},
+      {"primo": [-198.2, -1.6], "width": 5.0}, {"primo": [-238.1, -22.1], "ultimo": [-198.2, -1.6], "width": 4.6, "marciapiede": 1.2},
+      {"primo": [-142.9, 33.3], "width": 4.0, "marciapiede": 0.5}, {"primo": [-51.0, 30.2], "width": 4.0, "marciapiede": 0.5},
+      {"primo": [-181.6, -10.0], "width": 3.2}, {"primo": [-192.5, 14.0], "width": 3.8}
+    ],
+    "punti": [[-142.9, 33.3, -142.9, 34.0], [-174.3, -9.1, -174.25, -9.25], [-174.0, -8.3, -173.4, -8.2], [-173.1, -5.8, -172.85, -5.7]],
+    "ponteMare": [[-117.3, 19.5], [-35.9, 17.1]],
+    "barcheVia": [-114.5, 12.9, -45.0, 17.0],
     "rampe": [
       {"nome": "discesa alla spiaggia della Purità", "largo": 4.8, "punti": [[-535.8, -65.2, 9.45], [-528.8, -29.0, 5.0], [-534.0, -28.0, 5.0], [-541.9, -68.0, 0.05]]}
     ]

@@ -1,0 +1,128 @@
+# Com'è fatto il progetto
+
+Pagina del [README](../../README.md), per chi ci mette le mani. Vai a: [cartelle](#cartelle-del-gioco) · [attrezzi](#attrezzi-in-tools) · [menu di Unity](#menu-salento-in-unity) · [controlli](#controlli)
+
+## Cartelle del gioco
+
+```
+Assets/Salento/
+  Resources/Salento/world.json        ← la mappa: costa, paesi, strade, luoghi
+  Resources/Salento/missions/*.json   ← le missioni
+  Resources/Salento/towns/<id>.json   ← vie, edifici e costa reali da OpenStreetMap (tutti i paesi)
+  Resources/Salento/aeroporto.json    ← la base aerea: pista, edifici, rete, cancelli, posti di guardia, jet (generato da Tools/aeroporto.py)
+  Resources/Salento/rilievo.bytes     ← quote del terreno (generato da Tools/genera_rilievo.py)
+  Resources/Salento/suolo.bytes       ← uso del suolo (generato da Tools/genera_suolo.py)
+  Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)
+  Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
+  Resources/Salento/personaggi.json   ← protagonista, vestiti, personaggi delle missioni e folla
+  Resources/Salento/facciate.json     ← texture delle facciate delle case comuni
+  Resources/Salento/audio.json, frasi_salento.json ← suoni, radio e frasi dei passanti
+  Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
+  Resources/Salento/Hud/              ← icone delle armi, carattere della HUD, logo e dipinti d'avvio (crediti in LEGGIMI.md)
+  Resources/Salento/Props/            ← arredi e oggetti ripetuti in JSON leggero (alberi, vetrine, serrande, interno dell'officina)
+  Resources/Salento/targhe.png, targhe.json ← disegni delle targhe (Tools/genera_targhe.py); targhe_veicoli.json dice dove vanno su ogni veicolo
+  Resources/Salento/VeicoliLontani/   ← auto semplificate che si vedono oltre i 40 m (generate da Tools/veicoli_lontani.py)
+  Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
+  Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
+  Resources/Salento/Veicoli/, Personaggi/, Persone/ ← veicoli (Modelli/veicoli.py) e personaggi CC0/MIT
+  Scripts/Core/       personaggi, veicoli, barche, armi, polizia, IA, comandi, telecamera, stile PS2
+  Scripts/World/      generatori: terra e mare, paesi, campagna, monumenti, arredi, traffico, pedoni, NavMesh
+  Scripts/Missions/   gestore missioni, marcatori, HUD, minimappa, attività, radio, salvataggio
+  Scripts/Geo/        lettura di world.json e proiezione delle coordinate
+  Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
+  Scripts/Editor/     menu "Salento" in Unity
+Modelli/               file .blend, script dei veicoli (veicoli.py) e arredi CC0
+Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap
+```
+
+## Attrezzi in `Tools/`
+
+```
+  semafori.py           mette i semafori agli incroci veri (da OpenStreetMap)
+  viabilita.py          sensi unici, limiti, ZTL, svolte vietate, strisce e cartelli veri (rifà anche i semafori); --mappa disegna il paese
+                        (le regole dei segnali minori, delle targhe e della vernice a terra sono in segnali_minori.py)
+  segnali_strade.py     cartelli, vernice e delineatori delle strade fra i paesi (segnali_strade.json)
+  rete_paesi.py         quale paese si raggiunge da ogni uscita e a quanti km veri: lo usano i cartelli di direzione
+  guarda_segnali.py     disegna dall'alto la segnaletica di un punto qualsiasi, per controllarla
+  genera_segnali.py     disegna i cartelli stradali, le scritte a terra, le lettere delle targhe e i cartelli d'inizio e fine paese
+  validate_salento.py   controlla mappa e missioni
+  scrivi_prefab.py      prefab di un monumento senza aprire Unity (sessioni cloud)
+  fotocamera_foto.py    misure di un edificio dalle foto, senza errori di prospettiva
+  pilota_moto.py        anteprima di chi guida sulle moto: sella, mani sulle manopole, piedi sulle pedane
+  controlla_aerea.py    confronta modelli e chiese con le foto aeree della Regione
+  preview_map.py        disegna lo schema Docs/Salento/mappa_anteprima.png (paesi e luoghi delle missioni)
+  osm_download.py       scarica un'area da OpenStreetMap
+  osm_to_salento.py     la converte per il gioco (+ case generate dove mancano)
+  preview_town.py       disegna la pianta di un paese importato
+  anteprima_missione.py distanze, tempi dei timer e mappa dei punti di una missione
+  anteprima_modello.py  (con Blender) viste di un modello e confronto in scala con gli altri
+  linea_sportelli.py    (con Blender) legge sul modello la linea degli sportelli e controlla come si aprono
+  negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
+  genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
+  genera_pubblicita.py  disegna i cartelloni da pubblicita.json
+  costa_osm.py          costa della terraferma da OpenStreetMap (natural=coastline) per world.json
+  genera_icone_mappa.py foglio delle icone delle mappe (da Tools/sorgenti/icone_mappa/)
+  genera_minimappa.py   disegna la minimappa (coi colori della mappa grande, World/Carta.cs) e salva le curve di strade e ferrovia (strade.json); quelle già tracciate restano ferme
+  strade_nuove.py       traccia le strade aggiunte in world.json, con incroci, bivi, ponti e passaggi a livello (lo usa genera_minimappa.py)
+  bordi_veri.py         muretti e guard-rail veri lungo le strade fra i paesi, da OpenStreetMap e DBT Puglia (Tools/sorgenti/bordi_veri.json)
+  bordi_strade.py       li riporta sulle strade del gioco e completa dove le mappe non dicono niente (dopo genera_minimappa.py)
+  ferrovia.py           fa posto a binari e stazioni nei paesi importati, scali e tronchini compresi (dopo ogni reimportazione di un paese)
+  proiezione.py         da coordinate vere a coordinate di gioco, la stessa formula di GeoProjection.cs
+  genera_cartelli.py    cartelli delle superstrade e loro posizioni (cartelli.json): dopo genera_minimappa.py se cambiano le strade
+  porti.py              riva vera e porti dei paesi di mare: scogli, spiagge, banchine, pontili, barche, fanali (dati in Tools/sorgenti/porti.json)
+  terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie; Tools/sorgenti/terrapieni.json): dopo porti.py, prima di genera_rilievo.py
+  aeroporto.py          pianta della base aerea di Galatina dai dati veri (Tools/sorgenti/aeroporto): aeroporto.json e la sagoma del luogo
+  avieri_divisa.py      divisa mimetica degli avieri, ridipinta su quella dei carabinieri
+  genera_rilievo.py     quote vere del terreno (rilievo.bytes): rilanciarlo se cambiano costa, paesi, luoghi, strade o mura
+  monumenti.py          la forma vera di ogni monumento (statua, busto, croce, caduti...) da OpenStreetMap; lo usa dettagli_citta.py
+  natura_paesi.py       verde vero dentro un paese, albero per albero, con sentieri, scalinate e strade asfaltate (per ora Leuca): sempre per ultimo
+  genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia
+  modelli/spiaggia.py   ombrelloni, lettini, chioschi, cabine e tutto quello che c'è sulle spiagge, più la texture della sabbia (li posa World/Lidi.cs)
+  bagnanti.py           la gente in costume delle spiagge, senza Blender: corpi MakeHuman (corpo_makehuman.py) sullo scheletro e sotto le teste dei passanti (fbx_corpo.py), pose da mare e figure leggere per chi è lontano
+  altezze_dbt.py        sagome degli edifici e una prima altezza per isolato dal DBT Puglia (cache in Tools/dbt_cache)
+  riempi_isolati.py     rimette le case vere che mancano (isolati del DBT rimasti vuoti, al bordo del paese o coperti da case inventate)
+  altezze_ctr.py        altezza vera di ogni casa dalla Carta Tecnica Regionale 1:5.000, dividendo gli isolati dove cambia (estratti in Tools/ctr_cache)
+  stacca_case.py        divide le case della mappa che entrano in parte sotto il modello di un luogo (per ora Piazza Salandra a Nardò): dopo altezze_ctr.py
+  tavola_disegno.py     legge un disegno di veicolo: calibrazione delle viste, griglia (in pixel e in metri), contorni, linee seguite sul tratto, vetri, e confronto delle sagome col modello
+  foto_veicolo.py       misura un veicolo da foto vere quando il disegno non c'è: da dove è stata scattata ogni foto, viste raddrizzate, larghezze, e quanto il modello ci combacia
+  officina_viste.py     render di controllo di un veicolo dell'officina: viste con sole e ombre, viste dritte, un colore per pezzo, triangoli (con Blender)
+  sagome_coincidenza.py    quanto un modello combacia col disegno (percentuale per vista e immagini rosso/blu)
+  confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici zona per zona, misure nello stesso punto, triangoli; con Blender)
+  modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks) e degli arredi (Resources/Salento/Props)
+  icone_hud.py          prepara le icone delle armi della HUD dai disegni CC0
+  genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo, scintille e acqua delle fontane (Resources/Salento/Effetti)
+  sagome_da_proiezioni.py  profili di una carrozzeria da un disegno in proiezione ortogonale (per Modelli/officina)
+  genera_texture_suoli.py  strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il rilievo
+  genera_calendario_officina.py  disegna il calendario appeso nell'officina (texture props/off_calendario.png)
+  veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
+  genera_targhe.py      disegna le targhe italiane (tutte in un foglio) con i numeri del gioco
+  posa_targhe.py        misura dove attaccarle su ogni veicolo, da rilanciare quando se ne rifà uno (Blender; "anteprima" fa le foto)
+  video_calcio.py       taglia gli spezzoni di calcio per il televisore della sala (da Tools/sorgenti/video_calcio/tagli.json; serve ffmpeg)
+  anteprime_readme.py   le immagini del README, coi modelli di adesso (comandi in Docs/Salento/anteprime/LEGGIMI.md)
+```
+
+## Menu Salento in Unity
+
+| Voce del menu **Salento** | Cosa fa |
+|---|---|
+| **2. Anteprima mappa nell'editor** / **3. Rimuovi anteprima** | Guarda la mappa senza giocare |
+| **4. Crea eseguibile Windows** | Build del gioco |
+| **Controllo missioni (circa 4 min)** | Avvia una per una tutte le missioni e segnala quelle che non partono, falliscono da sole o danno errori |
+| **Foto dei luoghi delle missioni (in Play)** | Fogli 4×4 con le foto di tutti i posti usati dalle missioni |
+| **Controllo partita (30 s)** | Avvia il Play, chiama i Carabinieri e dopo 30 s scrive OK o FALLITO (errori in console, RAM oltre 5,5 GB, nessuna volante arrivata) |
+| **Giro di misura (circa 1 min)** | Porta Uccio nel centro di Lecce, a Galatina, in campagna e al porto di Gallipoli, misura i fotogrammi al secondo in ognuno e li scrive in `Logs/misure_fps.txt`: per confrontare prima e dopo un cambiamento |
+| **Verifica sistemi (Self-Test)** | Controlla che i sistemi di gioco siano a posto |
+| **Test → Prova prima missione e armi** | Prova veloce della missione 1 |
+| **Crea prefab dei monumenti dai modelli** / **Crea animazioni personaggi** | Rigenera prefab e animazioni dopo aver cambiato i modelli |
+| **Azzera salvataggio** | Ricomincia da capo |
+
+Le prove automatiche (sistemi, jet e cannone) sono in *Window > General > Test Runner*, scheda *EditMode*; girano anche nel cloud di Unity, senza PC: [PROVE_CLOUD.md](PROVE_CLOUD.md).
+
+## Controlli
+
+```bash
+python3 Tools/validate_salento.py        # mappa, missioni, veicoli e personaggi: deve finire con "0 errori"
+python3 Tools/controlla_dialetto.py -a   # dialetto delle battute
+```
+
+Girano da soli anche su ogni pull request (`.github/workflows/controlli.yml`).

@@ -33,6 +33,7 @@ namespace Salento.Missions
             public Vector3 worldPos;
             public MissionMarker marker;
             public bool garage;   // officina con la serranda: al volante ci si entra da lì, non con E
+            public bool pesce;    // ristorante sull'acqua: menu di mare al posto del bancone del bar
         }
 
         /// <summary>Il menu delle modifiche è aperto (lo guarda OfficinaGarage per sapere quando riportare l'auto in strada).</summary>
@@ -233,6 +234,8 @@ namespace Salento.Missions
             AddSpot("act_food_pasticceria", "galatina_pasticceria", "Pasticceria De Paolis", "Galatina", new Vector2(-5.5f, -1.5f), ActivityType.Food);
             AddSpot("act_food_bar", "galatina_bar", "Bar Sport", "Galatina", new Vector2(6f, 1.5f), ActivityType.Food);
             AddSpot("act_food_lecce", "lecce_santoronzo", "Chiosco di Sant'Oronzo", "Lecce", new Vector2(-12f, -14f), ActivityType.Food);
+            // il luogo sta sulla banchina, all'imbocco della passerella; si mangia davanti alla porta della sala, sul pontile (37 cm dal piano della terra)
+            AddSpot("act_food_mare", "gallipoli_malechiaro", "Ristorante Malechiaro", "Gallipoli", new Vector2(-32.5f, 2.9f), ActivityType.Food, 0.37f);
 
             AddSpot("act_wpn_galatina", "galatina_ferramenta", "Ferramenta Mesciu Cosimo", "Galatina", new Vector2(3.6f, 1.8f), ActivityType.Weapons);
             AddSpot("act_wpn_gallipoli", "gallipoli_mercato", "Bottega del Porto", "Gallipoli", new Vector2(6f, -4f), ActivityType.Weapons);
@@ -275,16 +278,17 @@ namespace Salento.Missions
             RollVirtualBoard();
         }
 
-        void AddSpot(string id, string poi, string title, string town, Vector2 offset, ActivityType type)
+        /// <param name="alto">Per i posti su un pontile: altezza dal piano della terra (lì sotto c'è il mare e la ricerca del posto libero porterebbe a riva).</param>
+        void AddSpot(string id, string poi, string title, string town, Vector2 offset, ActivityType type, float alto = 0f)
         {
             var world = SalentoWorld.Instance;
             if (!world.TryGetPoi(poi, out var p, out _)) return;
             Vector3 wp = p + new Vector3(offset.x, 0f, offset.y);
             // in banchina il punto è già quello giusto, e la pensilina sopra lo farebbe spostare sui binari
-            wp = type == ActivityType.Train ? Rilievo.A(wp) : world.FindFreeSpot(wp, 1f);
+            wp = alto > 0f ? Rilievo.A(wp) + Vector3.up * alto : type == ActivityType.Train ? Rilievo.A(wp) : world.FindFreeSpot(wp, 1f);
             var spot = new ActivitySpot
             {
-                id = id, poi = poi, title = title, town = town, offset = offset,
+                id = id, poi = poi, title = title, town = town, offset = offset, pesce = alto > 0f && type == ActivityType.Food,
                 type = type, worldPos = wp, garage = world.Data.pois.Exists(x => x.id == poi && x.garage),
                 marker = MissionMarker.Create(wp, 2.2f, MissionMarker.Kind.Activity, title)
             };
@@ -848,7 +852,7 @@ namespace Salento.Missions
                 string sub = NearbySpot.type switch
                 {
                     ActivityType.Betting => "Gioca ai virtualini di calcio, alle slot o alle Apette",
-                    ActivityType.Food => "Cibo salentino, caffè in ghiaccio e Tavolo di Briscola",
+                    ActivityType.Food => NearbySpot.pesce ? "Cucina di mare, sull'acqua" : "Cibo salentino, caffè in ghiaccio e Tavolo di Briscola",
                     ActivityType.Weapons => "Attrezzi e difesa personale",
                     ActivityType.Bounty => "Incarichi rapidi e taglie del Maresciallo Greco",
                     ActivityType.Train => "Prendi il treno per un altro paese",
@@ -1088,6 +1092,7 @@ namespace Salento.Missions
         {
             GUILayout.Label(m_openSpot.title.ToUpperInvariant(), m_boxTitle);
             GUILayout.Space(4);
+            if (m_openSpot.pesce) { DrawPesceUI(save); return; }
             GUILayout.BeginHorizontal();
             if (TabButton("Bancone (Cibo & Caffè)", m_foodTab == 0)) m_foodTab = 0;
             if (TabButton("Tavolo di Briscola", m_foodTab == 1)) m_foodTab = 1;
@@ -1113,6 +1118,22 @@ namespace Salento.Missions
             GUILayout.Space(10);
             if (ped != null)
                 GUILayout.Label($"Vita attuale: <b>{Mathf.CeilToInt(ped.Health)} / {Mathf.CeilToInt(ped.MaxHealth)}</b>  ·  Pasticciotti mangiati: <b>{save.pasticciottiEaten}</b>", m_label);
+        }
+
+        /// <summary>Il menu del ristorante sull'acqua di Gallipoli.</summary>
+        void DrawPesceUI(SalentoSave save)
+        {
+            GUILayout.Label("Cucina di mare, sul pontile. Si mangia per recuperare vita.", m_small);
+            GUILayout.Space(8);
+            var ped = Ped.Instance;
+            FoodRow(save, ped, "Ricci di mare", "Aperti al momento, col pane (+30 Vita)", 10, 30, false, false);
+            FoodRow(save, ped, "Crudo di gambero viola", "Di Gallipoli, olio e limone (+40 Vita)", 14, 40, false, false);
+            FoodRow(save, ped, "Linguine allo scoglio", "Cozze, vongole e gamberi (+60 Vita)", 14, 60, false, false);
+            FoodRow(save, ped, "Pranzo di pesce completo", "Antipasti, primo, frittura e dolce (Vita al 100%)", 30, 200, false, false);
+            FoodRow(save, ped, "Caffè in ghiaccio", "Con latte di mandorla (+25 Vita + 30s scatto veloce!)", 5, 25, true, false);
+            GUILayout.Space(10);
+            if (ped != null)
+                GUILayout.Label($"Vita attuale: <b>{Mathf.CeilToInt(ped.Health)} / {Mathf.CeilToInt(ped.MaxHealth)}</b>", m_label);
         }
 
         // ---- Minigioco Briscola Salentina (40 carte napoletane, 1v1 contro Gino / anziani del bar) ----
@@ -1660,7 +1681,7 @@ namespace Salento.Missions
                 else
                 {
                     Vector3 sp = SalentoWorld.Instance.FindFreeSpot(m_openSpot.worldPos + new Vector3(0f, 0f, 5f), 2.5f);
-                    var car = Car.Create(model, sp + Vector3.up * 0.25f, Quaternion.identity);
+                    var car = Car.Create(model, sp, TrafficManager.LungoLaVia(sp, Quaternion.identity));
                     if (save.carTurboLevel > 0 || save.carArmorLevel > 0 || save.carHandlingLevel > 0)
                         car.ApplyTuning(save.carTurboLevel, save.carArmorLevel, save.carHandlingLevel);
                     save.ApplySavedCarModules(car);

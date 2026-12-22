@@ -56,10 +56,14 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   (marine del Novecento). `"esce"` in una strada dice da quali vie uscire da un paese (`"pezzo di nome|altro pezzo"`), se da sola sbaglia.
 - **Riva e porti**: `python3 Tools/porti.py [paese]` scrive in `towns/<paese>.json` maschera terra/mare, tipo di ogni tratto di
   costa, suoli, pontili, barche, fanali. Quello che OSM non dice sta in `Tools/sorgenti/porti.json` (vedi `_note`). `--mappa
-  <cartella>` disegna il risultato. Il file del paese non si tocca a mano.
+  <cartella>` disegna il risultato. Il file del paese non si tocca a mano. Palafitte e pontili che OSM dà come terra: `stacca` taglia la costa,
+  `vuoti` toglie gli ormeggi, `ormeggiate` mette barche precise. Un luogo su palafitte ha il punto sulla banchina: in mare il gioco lo sposta a terra.
 - **Mura a picco** (due quote sullo stesso bordo): `Tools/sorgenti/terrapieni.json` e `python3 Tools/terrapieni.py [paese]`, dopo
   `porti.py` e **prima** di `genera_rilievo.py`, che scrive le quote del pianoro in coda a `rilievo.bytes`. Alle `porte` del giro le due
   quote coincidono e le strade passano; altrove le vie vengono tagliate.
+  Attorno a un paese a un giro solo si aggiungono strade rialzate (`aggiunti`, genere `strada`: il ponte di Gallipoli): si dà l'asse con le
+  quote e lo script cerca quelle dei nodi; le `porte` devono avere uno scarto sotto 0,05 m. Lo stesso script toglie barche, posti auto e
+  marciapiedi finiti sui muri nuovi.
   Un paese può avere un solo `giro` (Gallipoli) o più `strati` (Otranto): `pianoro`, `fossato`, `basamento` (castello), `torre`,
   `ponte` e `passerella` (senza parapetto), in ordine di precedenza: dove si sovrappongono vale il primo, quindi ponti e castello
   prima di città e fossato. I muri nascono da soli dove due strati si toccano; `porte` = nessun muro, `varchi` = muro senza parapetto,
@@ -186,7 +190,9 @@ veri, non quelli della mappa ridotta: si cambia solo in `Paesi.km` di `rete_paes
 `dettagli_citta.py` legge `Tools/osm_cache/<paese>.osm` (scaricalo una volta con `osm_download.py --town <paese> --km 0.8`)
 e gli strati DBT 51/50/19/15. Nel DBT le aree stradali vanno da facciata a facciata: la larghezza misurata è
 il totale, e il marciapiede (`ways[].marciapiede`) si stima dal totale dove il DBT non lo disegna.
-Aggiunge `oggetti` (alberi, lampioni, panchine, fontane, strisce...) e `muri` veri.
+Aggiunge `oggetti` (alberi, lampioni, panchine, fontane, strisce...) e `muri` veri. I monumenti li sceglie `monumenti.py`: `forma` da OSM
+(punti e sagome), niente targhe e murales, niente doppioni dei modelli; eccezioni in `Tools/sorgenti/monumenti.json`. Per rifare solo quelli
+si lancia `monumenti.py` con un estratto Overpass (la richiesta è nel docstring).
 
 `altezze_dbt.py` prende dal DBT 2006 della Regione Puglia (servizio ArcGIS pubblico del SIT) le altezze vere
 (EDIFC_QE − quota del terreno) e sostituisce le case `procedurale` con le sagome vere (`kind: "dbt"`).

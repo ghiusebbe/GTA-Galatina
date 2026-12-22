@@ -423,14 +423,15 @@ namespace Salento.World
 
         // ------------------------------------------------------------------ monumenti
 
-        /// <summary>Monumento con la sua forma vera (statua, croce, colonna, scultura, targa): pietra semplice, stile PS2.
-        /// Ritorna false se la forma non è fra queste (obelisco, o dati vecchi senza forma): ci pensano i modelli.</summary>
+        /// <summary>Monumento con la sua forma vera (statua, busto, stele, croce, colonna, scultura, targa): pietra semplice, stile PS2.
+        /// Senza forma = stele. Ritorna false per obelisco e caduti: ci pensano i modelli.</summary>
         internal static bool Monumento(string forma, Vector3 p, float yaw, MeshBatcher solid, SalentoMaterials mats)
         {
-            if (forma != "statua" && forma != "croce" && forma != "colonna" && forma != "scultura" && forma != "targa") return false;
+            if (forma == "obelisco" || forma == "caduti") return false;
             MeshBatcher.Ancora(Rilievo.Quota(p.x, p.z));
             var pietra = solid.Get(mats.PietraLeccese);
             Quaternion q = Quaternion.Euler(0f, yaw, 0f);
+            void TondoA(float x, float y, float z, float r, float h, float cima, int lati) => pietra.AddCylinder(p + q * new Vector3(x, 0f, z) + Vector3.up * y, r, h, lati, cima);
             void Blocco(float x, float y, float z, float l, float h, float w) => pietra.AddBox(p + q * new Vector3(x, 0f, z) + Vector3.up * y, new Vector3(l, h, w), yaw, y > 1.5f);
             void Tondo(float y, float r, float h, float cima, int lati = 10) => pietra.AddCylinder(p + Vector3.up * y, r, h, lati, cima);
             switch (forma)
@@ -461,7 +462,24 @@ namespace Salento.World
                     Blocco(0.4f, 0.35f, 0.05f, 0.5f, 1.7f, 0.42f);
                     Blocco(-0.02f, 1.75f, 0f, 1.5f, 0.34f, 0.46f);
                     break;
-                default:
+                case "busto":
+                    // spalle e testa su un cippo, come nei giardini pubblici
+                    Blocco(0f, -0.4f, 0f, 0.74f, 0.55f, 0.74f);
+                    Blocco(0f, 0.15f, 0f, 0.46f, 1.2f, 0.46f);
+                    Blocco(0f, 1.35f, 0f, 0.56f, 0.08f, 0.56f);
+                    Tondo(1.43f, 0.11f, 0.06f, 0.09f, 8);
+                    Blocco(0f, 1.48f, 0f, 0.3f, 0.09f, 0.2f);      // petto che si allarga fino alle spalle
+                    Blocco(0f, 1.56f, 0f, 0.42f, 0.09f, 0.23f);
+                    Blocco(0f, 1.64f, 0f, 0.52f, 0.11f, 0.22f);
+                    Blocco(0f, 1.74f, 0f, 0.36f, 0.05f, 0.18f);
+                    Tondo(1.78f, 0.085f, 0.08f, 0.065f, 8);
+                    TondoA(0f, 1.84f, 0.02f, 0.07f, 0.07f, 0.1f, 10);
+                    TondoA(0f, 1.91f, 0.02f, 0.1f, 0.09f, 0.108f, 10);
+                    TondoA(0f, 2f, 0.01f, 0.108f, 0.06f, 0.085f, 10);
+                    TondoA(0f, 2.06f, 0.005f, 0.085f, 0.035f, 0.035f, 10);
+                    Blocco(0f, 1.93f, 0.125f, 0.03f, 0.05f, 0.04f);   // naso
+                    break;
+                case "statua":
                     // statua: figura in piedi con il manto, sul piedistallo
                     Blocco(0f, -0.4f, 0f, 1.5f, 0.6f, 1.5f);
                     Blocco(0f, 0.2f, 0f, 1f, 1.35f, 1f);
@@ -474,6 +492,13 @@ namespace Salento.World
                     Blocco(-0.27f, 2.2f, -0.1f, 0.13f, 0.75f, 0.17f);
                     Blocco(0.27f, 2.2f, -0.1f, 0.13f, 0.75f, 0.17f);
                     Blocco(0f, 2.2f, -0.24f, 0.5f, 0.15f, 0.15f);
+                    break;
+                default:
+                    // stele: lastra alta su due gradini
+                    Blocco(0f, -0.4f, 0f, 1.7f, 0.6f, 1.1f);
+                    Blocco(0f, 0.2f, 0f, 1.25f, 0.25f, 0.7f);
+                    Blocco(0f, 0.45f, 0f, 0.85f, 1.65f, 0.3f);
+                    Blocco(0f, 2.1f, 0f, 0.95f, 0.12f, 0.4f);
                     break;
             }
             MeshBatcher.FineAncora();

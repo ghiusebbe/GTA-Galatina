@@ -818,7 +818,7 @@ namespace Salento.Missions
                         string kind = spot.type switch
                         {
                             SalentoActivities.ActivityType.Betting => "Sala Slot & Virtualini (Calcio virtuale, Slot, Apette)",
-                            SalentoActivities.ActivityType.Food => "Cibo, Caffè in ghiaccio & Tavolo di Briscola",
+                            SalentoActivities.ActivityType.Food => spot.pesce ? "Ristorante di pesce sull'acqua" : "Cibo, Caffè in ghiaccio & Tavolo di Briscola",
                             SalentoActivities.ActivityType.Weapons => "Ferramenta / Armi & Giubbotto",
                             SalentoActivities.ActivityType.Bounty => "Bacheca Taglie del Maresciallo Greco",
                             SalentoActivities.ActivityType.Train => "In treno da un paese all'altro, pagando il biglietto",

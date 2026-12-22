@@ -106,6 +106,13 @@ class Paese:
         self.punti = [({t.get("k"): t.get("v") for t in n.iter("tag")}, nodi[n.get("id")]) for n in r.iter("node") if n.find("tag") is not None]
         self.rng = random.Random("porto " + nome)
         self.costa = [p for t, p in self.vie if t.get("natural") == "coastline" and len(p) > 1]
+        for s in sorgente.get("stacca", []):                               # palafitte e passerelle disegnate come terra: resta l'isolotto vero
+            da, a = ([min((math.dist(q, s[k]), i, j) for i, p in enumerate(self.costa) for j, q in enumerate(p))] for k in ("da", "a"))
+            (d0, i, j), (d1, i1, j1) = da[0], a[0]
+            if max(d0, d1) > 3 or i != i1 or j1 <= j:
+                raise SystemExit(f"{nome}: 'stacca' non trova la costa fra {s['da']} e {s['a']}")
+            self.costa[i] = self.costa[i][:j + 1] + self.costa[i][j1:]
+            self.costa += [[tuple(q) for q in s["isola"]] + [tuple(s["isola"][0])]] if s.get("isola") else []
         self.riva = Segmenti(self.costa)
 
     def vicino(self, p, m=0):
@@ -300,6 +307,10 @@ class Paese:
         for g in self.guida:
             a = math.radians(g[3])
             self.liberi.append(("", g[1] + math.sin(a) * 9, g[2] + math.cos(a) * 9, g[3], 1, 24, 5.6))
+        for x, y, v, l, w in S.get("vuoti", []):                          # passerelle e moletti che stanno dentro un modello
+            self.liberi.append(("", x, y, v, 1, l, w))
+        for f, x, y, v in S.get("ormeggiate", []):                        # a una a una, dove si vedono dall'alto
+            self.posa(self.rng.choice([k for k in NOMI if "_" + f + "_" in k]), x, y, v, self.rng.uniform(.9, 1.0), controlla=False)
         for z in S.get("pescherecci", []):                                # affiancati alla banchina
             a, b = z
             l, s = math.dist(a, b), 0

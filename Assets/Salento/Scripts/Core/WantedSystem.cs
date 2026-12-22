@@ -238,6 +238,7 @@ namespace Salento.Core
                 if (offGone)
                 {
                     if (u.ai != null) Destroy(u.ai);
+                    ParkedVehicles.Abbandonata(u.car);   // sparisce quando il giocatore è lontano
                     m_patrols.RemoveAt(i);
                     continue;
                 }
@@ -387,6 +388,8 @@ namespace Salento.Core
             Vector3 pos = Rilievo.A(node.pos);
             var rot = Quaternion.LookRotation(Vector3.Cross(Vector3.up, dir));   // di traverso
             if (!world.IsOnLand(pos) || !TrafficManager.FitsAt(PatrolCarModel, pos, rot)) return false;
+            // sta sempre davanti a chi guida: da lontano va bene, da vicino solo dietro una curva o una casa
+            if (Vector3.Distance(pos, player.transform.position) < 170f && TrafficManager.InVista(pos)) return false;
 
             var car = Car.Create(PatrolCarModel, pos, rot);
             Vector3 lato = Vector3.Dot(dir, v) > 0f ? -dir : dir;   // l'agente sta dal lato da cui arrivi
@@ -490,6 +493,7 @@ namespace Salento.Core
             }
             if (u.car != null && (Ped.Instance == null || Ped.Instance.CurrentVehicle != u.car))
                 Destroy(u.car.gameObject);
+            else ParkedVehicles.Abbandonata(u.car);   // la guida il giocatore: sparirà quando la lascia e si allontana
         }
 
         void CleanupAllPatrols()

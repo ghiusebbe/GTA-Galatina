@@ -20,6 +20,7 @@ Stato dei modelli fatti:
 | Galatina | Cappella di San Paolo | `galatina_cappella` | in gioco | rifatta a dicembre 2026: è una stanza di Palazzo Tondi-Vignola, quindi c'è il palazzo intero, con cappella, androne e corte del pozzo visitabili; 68.557 triangoli; versione nuova non ancora vista in gioco; stimati interno, corte e retro (vedi `Tools/sorgenti/galatina_cappella/LEGGIMI.md`) |
 | Galatina | Piazza San Pietro | `galatina_piazza` | in gioco | |
 | Galatina | Lampada senza luce (la Pupa) | `galatina_pupa` | in gioco | rifatta il 22/12/2026 sulle misure di quattro foto: statua scolpita, vasca, isola e palme dalla foto aerea, girata dalla parte giusta; 43.304 triangoli; acqua viva dal campo `fontana` (`Scripts/World/Fontana.cs`); versione nuova non ancora vista in gioco; stimati retro della statua, getti e tre fari su quattro (vedi `Tools/sorgenti/galatina_pupa/LEGGIMI.md`) |
+| Galatina | Monumento ai Caduti | `galatina_caduti` | in gioco | nuovo, 22/12/2026, sulle misure di quattro foto: fante, Patria con l'insegna e quadriga sul retro scolpiti; 65.264 triangoli; non ancora visto in gioco; stimati la base, i fianchi e il retro delle statue, i nomi sulle lastre non si leggono (vedi `Tools/sorgenti/galatina_caduti/LEGGIMI.md`) |
 | Galatina | Piazza Fortunato Cesari (villetta) | `galatina_villa` | in gioco | |
 | Galatina | Stazione | `galatina_stazione` | in gioco | |
 | Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | |
@@ -51,6 +52,9 @@ Stato dei modelli fatti:
 | Castro | Porto vecchio e depositi dei pescatori | `castro_porto_vecchio` | in gioco | dicembre 2026; non ancora visto in gioco |
 | Castro | Grotta Zinzulusa | `castro_zinzulusa` | in gioco | dicembre 2026; non ancora visto in gioco |
 | Gallipoli | Castello Angioino e Rivellino | `gallipoli_castello` | in gioco | dicembre 2026; torrione poligonale rifatto il 22/12/2026 su foto aeree e Carta Tecnica (terrazza di pietra al posto del prato); Rivellino svuotato lo stesso giorno: ci si entra, dentro c'è il vecchio cinema all'aperto; 72.647 triangoli, 19.713 da lontano; versione nuova non ancora vista in gioco |
+| Gallipoli | Mercato del pesce | `gallipoli_mercato` | in gioco | nuovo, 22/12/2026, senza Blender (`Tools/modelli/gallipoli_mercato.py`): due tettoie curve, undici botteghe, tendoni, ombrelloni, ingresso, e la tettoia bianca lunga accanto al ponte; 7.471 triangoli; interni stimati, insegne inventate (vedi `Tools/sorgenti/gallipoli_mercato/LEGGIMI.md`); non ancora visto in gioco |
+| Gallipoli | Ristorante Malechiaro, sull'acqua (nella realtà Marechiaro) | `gallipoli_malechiaro` | in gioco | nuovo, 22/12/2026, senza Blender (`Tools/modelli/gallipoli_malechiaro.py`): pontile su pali, sala dove si entra, loggia, terrazza sul tetto con scala e pergolato, passerella, moletti e lettini; 23.649 triangoli; interno stimato (vedi `Tools/sorgenti/gallipoli_malechiaro/LEGGIMI.md`); non ancora visto in gioco |
+| Gallipoli | Ponte del Seicento | costruito dal gioco (`World/Mura.cs`) | in gioco | nuovo, 22/12/2026: strada rialzata con le arcate sull'acqua, pilastrini bianchi, ringhiera a croci e lampioni a tre lanterne (`lampione_tre`, 364 triangoli); numeri in `Tools/sorgenti/terrapieni.json`; non ancora visto in gioco |
 | Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | in gioco | dicembre 2026; non ancora visto in gioco; rilievi modellati, lato nord liscio |
 | Nardò | Piazza Salandra: Guglia dell'Immacolata, Palazzo di Città, Sedile, San Trifone e case attorno | `nardo_piazza` | in gioco | dicembre 2026; 76.215 triangoli, 10.545 da lontano; il 22/12/2026 staccate le case della mappa che riempivano il loggiato e coprivano una vetrata del Sedile (`Tools/stacca_case.py`); non ancora vista in gioco; altezze stimate dalle foto (vedi `Tools/sorgenti/nardo_piazza/LEGGIMI.md`) |
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | in gioco | dicembre 2026; non ancora visto in gioco; colori stimati da foto in bianco e nero |
@@ -105,7 +109,6 @@ edifici generici.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
-| Gallipoli | Ponte seicentesco e mercato del pesce | accanto al castello e alla Fontana Greca |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |

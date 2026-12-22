@@ -325,7 +325,7 @@ namespace Salento.Missions
 
                 case "spawnVehicle":
                 {
-                    Vector3 p = SalentoWorld.Instance.FindFreeSpot(StepPosition(s), 2.6f) + Vector3.up * 0.25f;
+                    Vector3 p = SalentoWorld.Instance.FindFreeSpot(StepPosition(s), 2.6f);
                     var v = Car.Create(s.model, p, Quaternion.Euler(0, s.heading, 0));
                     Tag(s.tag, v.gameObject, s.mustSurvive);
                     return null;

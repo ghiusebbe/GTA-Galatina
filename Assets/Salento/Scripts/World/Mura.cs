@@ -6,7 +6,7 @@ namespace Salento.World
     /// <summary>
     /// Mura di una città (Gallipoli e Otranto vecchie): il muro a scarpa fra la parte bassa e quella alta, il cordone, il
     /// parapetto, le rampe che scendono, i ponti ad archi sul fossato e le porte. Giri e quote stanno in Rilievo.Terrapieni
-    /// (Tools/terrapieni.py): a Gallipoli uno strato solo, a Otranto città, fossato, castello, torri e ponti.
+    /// (Tools/terrapieni.py): a Gallipoli la città e la strada del ponte, a Otranto città, fossato, castello, torri e ponti.
     /// Qui la geometria nasce già alla quota vera: i materiali Mura* li usa solo questa classe.
     /// </summary>
     public static class Mura
@@ -102,6 +102,8 @@ namespace Salento.World
             // verso la parte bassa
             Vector2 Fuori(int i) { Vector2 d = (g[(i + 1) % n] - g[i % n]).normalized; return new Vector2(d.y, -d.x) * verso; }
 
+            bool strada = t.genere == Rilievo.Terrapieno.Strada;
+            var fila = new List<Vector2>();        // strada: il filo del parapetto da una porta all'altra
             // si parte da un lato dopo una porta, così ogni tratto di muro è intero
             int da = 0;
             while (da < n && t.lati[(da + n - 1) % n] != Rilievo.Terrapieno.Porta) da++;
@@ -123,6 +125,22 @@ namespace Salento.World
                     st[j] = new Punto { p = Vector2.Lerp(a, b, u), n = j == 0 ? na : j == pezzi ? nb : f, s = s + lungo * u };
                 }
                 s += lungo;
+                if (strada)
+                {
+                    Fianco(t, t.altro[i], st, f, tipo == Rilievo.Terrapieno.Archi, solid, mats);
+                    if (tipo != Rilievo.Terrapieno.Varco)
+                    {
+                        if (fila.Count == 0) fila.Add(a);
+                        fila.Add(b);
+                    }
+                    if (tipo == Rilievo.Terrapieno.Varco || k == n - 1 || t.lati[dopo] == Rilievo.Terrapieno.Porta || t.lati[dopo] == Rilievo.Terrapieno.Varco)
+                    {
+                        Pilastrini(t, fila, verso, solid, mats);
+                        fila.Clear();
+                        yield return null;
+                    }
+                    continue;
+                }
                 Tratto(t, t.altro[i], st, f, tipo == Rilievo.Terrapieno.Varco,
                     t.lati[prima] != tipo, t.lati[dopo] != tipo, solid, mats);
                 if (k % 24 == 23) yield return null;
@@ -251,6 +269,184 @@ namespace Salento.World
         static void Tappo(float q, Punto x, Vector2 verso, MeshBuilder mb)
         {
             Muro(mb, F(x, 0f, q - 0.5f), F(x, 0f, q + Parapetto), F(x, -Spesso, q + Parapetto), F(x, -Spesso, q - 0.5f), new Vector3(verso.x, 0f, verso.y), 0f, Spesso);
+        }
+
+        // ------------------------------------------------------------------ strade rialzate (il ponte del Seicento)
+
+        /// <summary>Il fianco di una strada rialzata: muro dritto di pietra gialla e lastra sporgente al piano della via. Sull'acqua
+        /// (archi) ci sono le arcate: basse, tutte uguali, una ogni nove metri e mezzo dalla parte dove la strada è più alta,
+        /// finché ci stanno. Dentro è buio: dietro c'è la massicciata della ferrovia.</summary>
+        static void Fianco(Rilievo.Terrapieno t, int altro, Punto[] st, Vector2 fuori, bool archi, MeshBatcher solid, SalentoMaterials mats)
+        {
+            var muro = solid.Get(mats.MuraPonte); muro.posata = true;
+            var lastra = solid.Get(mats.MuraCimasa); lastra.posata = true;
+            Vector3 nf = new Vector3(fuori.x, 0f, fuori.y);
+            float Piede(Punto x)
+            {
+                float q = Rilievo.QuotaStrato(x.p.x + x.n.x, x.p.y + x.n.y, altro);
+                return archi ? -3.2f : q < 0.05f ? -1.4f : q - 0.6f;
+            }
+            float Piano(Punto x) => t.Quota(x.p.x, x.p.y);
+            for (int j = 0; j + 1 < st.Length; j++)
+            {
+                Punto a = st[j], b = st[j + 1];
+                float qa = Piano(a), qb = Piano(b);
+                if (!archi) Muro(muro, F(a, 0f, Piede(a)), F(a, 0f, qa), F(b, 0f, qb), F(b, 0f, Piede(b)), nf, a.s, b.s);
+                Faccia(lastra, F(a, 0f, qa - 0.12f), F(a, 0.13f, qa - 0.12f), F(b, 0.13f, qb - 0.12f), F(b, 0f, qb - 0.12f), Vector3.down, a.s, b.s);
+                Faccia(lastra, F(a, 0.13f, qa - 0.12f), F(a, 0.13f, qa + 0.05f), F(b, 0.13f, qb + 0.05f), F(b, 0.13f, qb - 0.12f), nf, a.s, b.s);
+                Faccia(lastra, F(a, 0.13f, qa + 0.05f), F(a, -0.6f, qa + 0.05f), F(b, -0.6f, qb + 0.05f), F(b, 0.13f, qb + 0.05f), Vector3.up, a.s, b.s);
+            }
+            if (!archi) return;
+
+            const float Passo = 9.5f, Prima = 4.1f, Mezza = 2.75f, Imposta = -0.85f, Dentro = 6f;
+            Punto da = st[0], fine = st[st.Length - 1];
+            float lungo = fine.s - da.s, s0 = da.s;
+            bool alRovescio = Piano(fine) > Piano(da);
+            Punto X(float x)
+            {
+                float u = alRovescio ? 1f - x / lungo : x / lungo;
+                return new Punto { p = Vector2.Lerp(da.p, fine.p, u), n = fuori, s = s0 + u * lungo };
+            }
+            Vector2 asse = (X(1f).p - X(0f).p).normalized;
+            var buio = solid.Get(mats.MuraBuio); buio.posata = true;
+            float fatto = 0f;
+            void Pieno(float x0, float x1)
+            {
+                int n = Mathf.Max(1, Mathf.CeilToInt((x1 - x0) / 3f));
+                for (int i = 0; i < n; i++)
+                {
+                    Punto a = X(Mathf.Lerp(x0, x1, i / (float)n)), b = X(Mathf.Lerp(x0, x1, (i + 1) / (float)n));
+                    Muro(muro, F(a, 0f, -3.2f), F(a, 0f, Piano(a)), F(b, 0f, Piano(b)), F(b, 0f, -3.2f), nf, a.s, b.s);
+                }
+            }
+            for (int k = 0; Prima + k * Passo + Mezza < lungo; k++)
+            {
+                float xm = Prima + k * Passo, chiave = Mathf.Min(Piano(X(xm)) - 0.62f, 1.05f);
+                if (chiave < 0.72f) break;                     // la strada scende verso la riva: l'arco non ci sta più
+                Pieno(fatto, xm - Mezza);
+                fatto = xm + Mezza;
+                const int Conci = 12;
+                float monta = chiave - Imposta;
+                (float x, float y) Arco(int j, float fuori2)
+                {
+                    float a = Mathf.PI * j / Conci;
+                    return (xm - Mathf.Cos(a) * (Mezza + fuori2), Imposta + Mathf.Sin(a) * (monta + fuori2));
+                }
+                for (int j = 0; j < Conci; j++)
+                {
+                    var (xa, ya) = Arco(j, 0f); var (xb, yb) = Arco(j + 1, 0f);
+                    Punto a = X(xa), b = X(xb);
+                    Muro(muro, F(a, 0f, ya), F(a, 0f, Piano(a)), F(b, 0f, Piano(b)), F(b, 0f, yb), nf, a.s, b.s);
+                    // i conci dell'arco, un dito in fuori: la texture li segue per il lungo
+                    var (ea, fa) = Arco(j, 0.36f); var (eb, fb) = Arco(j + 1, 0.36f);
+                    Punto oa = X(ea), ob = X(eb);
+                    Ghiera(muro, F(a, 0.035f, ya), F(oa, 0.035f, fa), F(ob, 0.035f, fb), F(b, 0.035f, yb), nf, (k * 5 + j) * 0.55f);
+                    // la volta: pietra all'ingresso, poi il buio
+                    Vector2 giu = asse * ((xm - (xa + xb) * 0.5f) * 0.4f);
+                    Vector3 sotto = new Vector3(giu.x, -1f, giu.y);
+                    Faccia(muro, F(a, 0.035f, ya), F(a, -1.3f, ya), F(b, -1.3f, yb), F(b, 0.035f, yb), sotto, 0f, (F(a, 0f, ya) - F(b, 0f, yb)).magnitude);
+                    Faccia(buio, F(a, -1.3f, ya), F(a, -Dentro, ya), F(b, -Dentro, yb), F(b, -1.3f, yb), sotto, 0f, 1f);
+                    Faccia(buio, F(a, -Dentro, -3.2f), F(a, -Dentro, ya), F(b, -Dentro, yb), F(b, -Dentro, -3.2f), nf, 0f, 1f);
+                }
+                foreach (float lato in new[] { -1f, 1f })      // i fianchi, sotto il pelo dell'acqua
+                {
+                    Punto p = X(xm + lato * Mezza);
+                    Faccia(muro, F(p, 0f, -3.2f), F(p, 0f, Imposta), F(p, -Dentro, Imposta), F(p, -Dentro, -3.2f), new Vector3(asse.x, 0f, asse.y) * -lato, 0f, Dentro);
+                }
+            }
+            Pieno(fatto, lungo);
+        }
+
+        /// <summary>Un concio dell'arco: un corso della texture, girato lungo la curva.</summary>
+        static void Ghiera(MeshBuilder mb, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 verso, float s)
+        {
+            int o = mb.vertices.Count;
+            Faccia(mb, a, b, c, d, verso, 0f, 1f);
+            if (mb.vertices.Count == o) return;
+            float u0 = s / MetriTex, u1 = u0 + (d - a).magnitude / MetriTex;
+            mb.uvs[o] = new Vector2(u0, 0.004f); mb.uvs[o + 1] = new Vector2(u0, 0.08f);
+            mb.uvs[o + 2] = new Vector2(u1, 0.08f); mb.uvs[o + 3] = new Vector2(u1, 0.004f);
+        }
+
+        /// <summary>Il parapetto della strada: pilastrini intonacati di bianco con la cimasa di pietra e, in mezzo, la ringhiera di
+        /// ferro a croci. Segue il filo del muro da una porta all'altra.</summary>
+        static void Pilastrini(Rilievo.Terrapieno t, List<Vector2> filo, float verso, MeshBatcher solid, SalentoMaterials mats)
+        {
+            if (filo.Count < 2) return;
+            float tot = 0f;
+            for (int i = 0; i + 1 < filo.Count; i++) tot += (filo[i + 1] - filo[i]).magnitude;
+            const float Largo = 0.9f, Fondo = 0.46f, Alto = 0.95f, Asse = 0.29f;
+            if (tot < Largo) return;
+            var bianco = solid.Get(mats.MuraPilastrini); bianco.posata = true;
+            var cima = solid.Get(mats.MuraCimasa); cima.posata = true;
+            var ferro = solid.Get(mats.MuraRinghiera); ferro.posata = true;
+            Vector2 Su(float s, out Vector2 dir)
+            {
+                dir = Vector2.right;
+                for (int i = 0; i + 1 < filo.Count; i++)
+                {
+                    Vector2 d = filo[i + 1] - filo[i];
+                    float l = d.magnitude;
+                    if (l < 0.01f) continue;
+                    dir = d / l;
+                    if (s <= l || i + 2 == filo.Count) return filo[i] + dir * Mathf.Min(s, l);
+                    s -= l;
+                }
+                return filo[filo.Count - 1];
+            }
+            Vector3 P(float s)     // sull'asse del parapetto, al piano della strada
+            {
+                Vector2 p = Su(s, out var d) - new Vector2(d.y, -d.x) * (verso * Asse);
+                return new Vector3(p.x, t.Quota(p.x, p.y), p.y);
+            }
+            int campate = Mathf.Max(1, Mathf.RoundToInt((tot - Largo) / 5.3f));
+            float passo = (tot - Largo) / campate;
+            for (int k = 0; k <= campate; k++)
+            {
+                float s = Largo * 0.5f + passo * k;
+                Vector3 c = P(s);
+                Vector3 dir = (P(s + 0.3f) - P(s - 0.3f)); dir.y = 0f; dir.Normalize();
+                Pilastro(bianco, c, dir, Largo, Fondo, -0.35f, Alto);
+                Pilastro(cima, c, dir, Largo + 0.16f, Fondo + 0.16f, Alto, Alto + 0.12f);
+                if (k == campate) break;
+                // tre croci fra un pilastrino e l'altro
+                float da = s + Largo * 0.5f - 0.02f, a = s + passo - Largo * 0.5f + 0.02f;
+                const int Croci = 3;
+                for (int j = 0; j < Croci; j++)
+                {
+                    Vector3 p = P(Mathf.Lerp(da, a, j / (float)Croci)), q = P(Mathf.Lerp(da, a, (j + 1) / (float)Croci));
+                    Vector3 su = Vector3.up * 0.9f, giu = Vector3.up * 0.14f;
+                    Barra(ferro, p + su, q + su, 0.07f, 0.045f);
+                    Barra(ferro, p + giu, q + giu, 0.045f, 0.04f);
+                    Barra(ferro, p + giu, q + su, 0.022f, 0.038f);
+                    Barra(ferro, p + su, q + giu, 0.022f, 0.038f);
+                    if (j > 0) Barra(ferro, p, p + su, 0.045f, 0.045f);
+                }
+            }
+        }
+
+        /// <summary>Scatola in piedi attorno a c, da y0 a y1 sopra di lui, col lato lungo verso dir.</summary>
+        static void Pilastro(MeshBuilder mb, Vector3 c, Vector3 dir, float largo, float fondo, float y0, float y1)
+        {
+            Vector3 d = dir * (largo * 0.5f), n = new Vector3(dir.z, 0f, -dir.x) * (fondo * 0.5f), a = c + Vector3.up * y0, b = c + Vector3.up * y1;
+            Faccia(mb, a - d + n, b - d + n, b + d + n, a + d + n, n, 0f, largo);
+            Faccia(mb, a - d - n, b - d - n, b + d - n, a + d - n, -n, 0f, largo);
+            Faccia(mb, a + d - n, b + d - n, b + d + n, a + d + n, d, 0f, fondo);
+            Faccia(mb, a - d - n, b - d - n, b - d + n, a - d + n, -d, 0f, fondo);
+            Faccia(mb, b - d - n, b - d + n, b + d + n, b + d - n, Vector3.up, 0f, fondo);
+            if (y0 > 0f) Faccia(mb, a - d - n, a - d + n, a + d + n, a + d - n, Vector3.down, 0f, fondo);
+        }
+
+        /// <summary>Barra di ferro da a a b: larga (di traverso) e alta; senza testate.</summary>
+        static void Barra(MeshBuilder mb, Vector3 a, Vector3 b, float largo, float alto)
+        {
+            Vector3 d = (b - a).normalized;
+            Vector3 n = Mathf.Abs(d.y) > 0.95f ? Vector3.right : Vector3.Cross(Vector3.up, d).normalized, u = Vector3.Cross(d, n).normalized;
+            n *= largo * 0.5f; u *= alto * 0.5f;
+            Faccia(mb, a + n - u, a + n + u, b + n + u, b + n - u, n, 0f, 1f);
+            Faccia(mb, a - n - u, a - n + u, b - n + u, b - n - u, -n, 0f, 1f);
+            Faccia(mb, a - n + u, a + n + u, b + n + u, b - n + u, u, 0f, 1f);
+            Faccia(mb, a - n - u, a + n - u, b + n - u, b - n - u, -u, 0f, 1f);
         }
 
         // ------------------------------------------------------------------ ponti e porte
