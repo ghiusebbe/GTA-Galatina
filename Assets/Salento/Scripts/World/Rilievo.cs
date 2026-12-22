@@ -369,8 +369,8 @@ namespace Salento.World
             for (int i = 0; i < v.Count; i++)
             {
                 Vector3 p = v[i];
-                // rigido: sopra terra sta alla quota del palazzo; a terra segue il terreno (il muro arriva sempre al suolo)
-                if (i < rigidi && !float.IsNaN(s_ancora[i]) && p.y > PiedeRigido) p.y += s_ancora[i];
+                // rigido: sopra terra (o sotto: i piani a valle) sta alla quota del palazzo; a terra, y = 0, segue il terreno
+                if (i < rigidi && !float.IsNaN(s_ancora[i]) && Mathf.Abs(p.y) > PiedeRigido) p.y += s_ancora[i];
                 else
                 {
                     int strato = i < s_strato.Count && s_strato[i] >= 0 ? s_strato[i] : pianori ? Strato(p.x, p.z) : 0;
