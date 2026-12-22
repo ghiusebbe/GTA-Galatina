@@ -80,6 +80,8 @@ Altre voci del menu **Salento**:
 | **Crea prefab dei monumenti dai modelli** / **Crea animazioni personaggi** | Rigenera prefab e animazioni dopo aver cambiato i modelli |
 | **Azzera salvataggio** | Ricomincia da capo |
 
+Le prove automatiche (sistemi, jet e cannone) sono in *Window > General > Test Runner*, scheda *EditMode*; girano anche nel cloud di Unity, senza PC: [Docs/Salento/PROVE_CLOUD.md](Docs/Salento/PROVE_CLOUD.md).
+
 | Tasto | A piedi | In auto / in barca |
 |---|---|---|
 | **WASD** / **Shift** | Cammina / corri | Gas, freno/retro, sterzo |
@@ -240,6 +242,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
 | [COPIONE_DOPPIAGGIO.md](Docs/Salento/COPIONE_DOPPIAGGIO.md) | Copione per il doppiaggio in dialetto |
 | [ROADMAP.md](Docs/Salento/ROADMAP.md) | Cosa è fatto e cosa resta da fare |
 | [DA_FARE.md](Docs/Salento/DA_FARE.md) | Lista da spuntare: cosa manca perché il gioco si giochi bene |
+| [PROVE_CLOUD.md](Docs/Salento/PROVE_CLOUD.md) | Provare il gioco nel cloud di Unity, senza PC |
 
 ## Licenze e crediti
 

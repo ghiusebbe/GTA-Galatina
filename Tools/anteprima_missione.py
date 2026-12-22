@@ -7,7 +7,7 @@ Uso:
   python3 Tools/anteprima_missione.py <id missione> [immagine.png]   # tappe, timer e mappa dei luoghi
   python3 Tools/anteprima_missione.py --distanza <luogo A> <luogo B> [model veicolo]
 
-Le posizioni sono calcolate come in SalentoWorld: paesi e luoghi fuori paese in scala ridotta (mapScale),
+Le posizioni sono calcolate come in SalentoWorld: paesi e luoghi fuori paese in scala ridotta (proiezione.py),
 luoghi dentro un paese a 1:1 dal centro del paese. I porti in gioco vengono poi agganciati alla costa: qui no.
 La distanza "su strada" è una stima (linea d'aria x 1,4, oppure il giro per le strade di world.json).
 """
@@ -18,6 +18,8 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from proiezione import Proiezione  # noqa: E402
 RES = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento")
 A_PIEDI = 5.5          # runSpeed in Core/Ped.cs
 QUOTA_VELOCITA = 0.7   # un timer si fa al 70% della velocità massima
@@ -26,15 +28,14 @@ GIRO = 1.4             # strada rispetto alla linea d'aria
 
 def carica():
     w = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
-    lat0, lon0, scala = w["origin"]["lat"], w["origin"]["lon"], w["mapScale"]
-    cos0 = math.cos(math.radians(lat0))
+    pro = Proiezione(w)
+    cos0 = pro.cos0
 
     def metri(lat_a, lon_a, lat_b, lon_b):
         return (lon_b - lon_a) * 111320 * cos0, (lat_b - lat_a) * 110574
 
     def mondo(lat, lon):
-        x, y = metri(lat0, lon0, lat, lon)
-        return x * scala, y * scala
+        return tuple(float(v) for v in pro.gioco(lat, lon))
 
     towns = {t["id"]: t for t in w["towns"]}
     pos = {t["id"]: mondo(t["lat"], t["lon"]) for t in w["towns"]}

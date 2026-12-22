@@ -33,8 +33,8 @@
       "lines": [
         {
           "speaker": "Giovane",
-          "text": "La litoranea Leuca–Otrantu ete la strata cchiùi bella de lu mundu. Iu la fazzu in setti minuti. Tie?",
-          "it": "La litoranea Leuca–Otranto è la strada più bella del mondo. Io la faccio in sette minuti. Tu?"
+          "text": "La litoranea Leuca–Otrantu ete la strata cchiùi bella de lu mundu. Iu la fazzu in dùdici minuti. Tie?",
+          "it": "La litoranea Leuca–Otranto è la strada più bella del mondo. Io la faccio in dodici minuti. Tu?"
         },
         {
           "speaker": "Gino",
@@ -53,8 +53,8 @@
         },
         {
           "speaker": "Giovane",
-          "text": "Uh, lu barista s'à ncazzatu! Va bonu, va bonu. Setti minuti... nonnu.",
-          "it": "Uh, il barista si è incazzato! Va bene, va bene. Sette minuti... nonno.",
+          "text": "Uh, lu barista s'à ncazzatu! Va bonu, va bonu. Dùdici minuti... nonnu.",
+          "it": "Uh, il barista si è incazzato! Va bene, va bene. Dodici minuti... nonno.",
           "nota": "Ride e scappa"
         }
       ]
@@ -83,7 +83,7 @@
     },
     {
       "type": "timer",
-      "seconds": 530
+      "seconds": 810
     },
     {
       "type": "deliver",
