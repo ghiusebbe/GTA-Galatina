@@ -89,6 +89,10 @@ $L controlla 402                          # raggi da fuori: a sportelli chiusi d
   (`git show HEAD:Modelli/sportelli.py`), non due FBX.
 - Infittire i punti del bordo (45 mm) non chiude i forellini sulle pieghe della fiancata: seghetta il bordo (provato
   sulla 541).
+- Righina chiara davanti al finestrino a porta chiusa: era il davanzale del pannello che usciva dalla pelle dove l'auto si
+  stringe (401). Corretto in `_pannello`: davanti e dietro al vetro resta sotto la lamiera. Le auto fatte prima non sono state rigenerate.
+- Una ricetta con le fessure solo colorate (`fondo=0`) non ha solchi da seguire: la linea si calcola dai punti della ricetta
+  (scalati e centrati come fa il convertitore), non con `segui`.
 - Due materiali con lo stesso nome (`interni_porta.001`) sfasano gli indici nell'FBX: uno solo per i due sportelli.
 - Sportelli apribili solo i due davanti; bus e scooter 462 non ne hanno. Dopo aver rifatto gli FBX l'utente lancia in
   Unity `Salento > Veicoli: estrai le texture dai modelli`.

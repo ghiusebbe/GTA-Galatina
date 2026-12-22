@@ -1,7 +1,7 @@
 {"note": "Generato da Tools/posa_targhe.py: non modificare a mano",
  "veicoli": [
   {"ant": {"f": 1.8012, "u": 0.1234, "l": 0.3367, "pitch": -0.0, "fondo": 0.005, "su": "ParaurtiAnt", "formato": "nera_ant"}, "post": {"f": -1.8544, "u": 0.0922, "l": 0.4297, "pitch": -0.0, "fondo": 0.01, "su": "ParaurtiPost", "formato": "nera_quadra"}, "model": 400},
-  {"ant": {"f": 1.3868, "u": 0.133, "l": -0.0, "pitch": 0.0, "fondo": 0.005, "su": "ParaurtiAnt", "formato": "nera_ant"}, "post": {"f": -1.58, "u": 0.143, "l": 0.0, "pitch": 0.0, "fondo": 0.05, "su": "Scocca", "formato": "nera_quadra"}, "model": 401},
+  {"ant": {"f": 1.3648, "u": 0.1965, "l": 0.0, "pitch": 0.0, "fondo": 0.005, "su": "Scocca", "formato": "nera_ant"}, "post": {"f": -1.4698, "u": 0.2559, "l": -0.0, "pitch": 19.6, "fondo": 0.01, "su": "Scocca", "formato": "nera_quadra"}, "model": 401},
   {"ant": {"f": 1.7582, "u": 0.0824, "l": -0.0, "pitch": 0.0, "fondo": 0.01, "su": "ParaurtiAnt", "formato": "nera_ant"}, "post": {"f": -1.7879, "u": 0.2995, "l": -0.0, "pitch": -13.6, "fondo": 0.015, "su": "Scocca", "formato": "nera_quadra"}, "model": 402},
   {"ant": {"f": 1.3703, "u": 0.0378, "l": -0.0003, "pitch": 0.0, "fondo": 0.01, "su": "ParaurtiAnt", "formato": "nera_ant"}, "post": {"f": -1.2675, "u": 0.5312, "l": 0.0007, "pitch": 9.5, "fondo": 0.01, "su": "Scocca", "formato": "nera_quadra"}, "model": 403},
   {"ant": {"f": 2.2541, "u": 0.073, "l": 0.0, "pitch": -0.0, "fondo": 0.01, "su": "ParaurtiAnt", "formato": "ant"}, "post": {"f": -2.3037, "u": 0.103, "l": -0.0, "pitch": 0.0, "fondo": 0.005, "su": "ParaurtiPost", "formato": "lunga"}, "model": 404},

@@ -270,6 +270,8 @@ def arredo(pid, tris, lato, pos, rot=0.0, scala=1.0, larghezza=None, misure=None
                 img.file_format = "PNG"
                 img.save()
                 mat["tex"] = "props/" + nome_tex
+                if min(img.pixels[:][3::4]) < 0.5:       # bordo trasparente (l'insegna JACKPOT): senza, in gioco è nero
+                    mat["cutout"] = True
         ob.hide_render = True
         ob.name = "sorgente_" + pid
         _modelli[pid] = ob

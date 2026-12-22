@@ -145,6 +145,10 @@ serie, vernice `<nome>_Bodymat` bianca, luci e interni dagli atlanti comuni, ruo
   `austena_mignon.py` (due volumi, tonda; è l'esempio pulito che usa i pezzi comuni del kit),
   `cosacca_79.py` (tre volumi, squadrata, motore dietro, passaruota non tondi) o `lancetta_epsilon.py` (due
   volumi, squadrata, parafanghi allargati).
+- **Auto tonde degli anni '50-'60** (500, 600, maggiolini): se nel disegno una piega o una cucitura corre sui fianchi
+  **e gira attorno a muso e coda**, le sezioni lì si schiacciano. Carrozzeria a maglia, `kit.scafo_a_maglia`: anelli
+  chiusi che fanno il giro dell'auto, uno per ogni linea che gira, e colonne lungo le linee che salgono (esempio:
+  `fiet_cinquino.py`, combacia al 95-97%).
 
 L'ordine, per tutti:
 1. **Blocco della carrozzeria e controllo subito** (punto 5) prima dei dettagli. Mostra il blocco all'utente.
