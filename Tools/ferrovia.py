@@ -13,6 +13,10 @@ genera_minimappa.py. Rilanciarlo dà lo stesso risultato.
 import json
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proiezione import Proiezione  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
@@ -49,11 +53,22 @@ def dentro(p, poly):
 def main():
     mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     binari = json.load(open(os.path.join(QUI, "sorgenti", "ferrovia.json"), encoding="utf-8"))["binari"]
+    # anche il binario fra un paese e l'altro (già tracciato): i muri del bordo del paese possono attraversarlo
+    gioco = Proiezione(mondo).gioco
+    centri = {t["id"]: (*gioco(t["lat"], t["lon"]), t["radius"]) for t in mondo["towns"]}
+    tratte = [fitti(coppie(r["points"])) for r in json.load(open(os.path.join(RES, "strade.json"), encoding="utf-8"))["roads"]
+              if r["id"] == "ferrovia"]
     for t, b in binari.items():
         percorso = os.path.join(RES, "towns", t + ".json")
         d = json.load(open(percorso, encoding="utf-8"))
         linea = fitti(coppie(b["punti"]))
         st = next((p for p in mondo["pois"] if p.get("town") == t and p.get("modello") == "stazione"), None)
+
+        cx, cz, raggio = centri[t]
+        fuori = {(round(x - cx), round(z - cz)) for l in tratte for x, z in l if math.hypot(x - cx, z - cz) < raggio + 400}
+
+        def sulla_tratta(x, z):
+            return any((round(x) + i, round(z) + j) in fuori for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2))
 
         def nella_stazione(x, z):
             if not st:
@@ -77,7 +92,8 @@ def main():
             case.append(e)
         d["buildings"] = case
         if "muri" in d:
-            d["muri"] = [m for m in d["muri"] if not any(nella_stazione(*p) or sul_binario(*p, 2.3) for p in fitti(coppie(m["points"])))]
+            d["muri"] = [m for m in d["muri"] if not any(nella_stazione(*p) or sul_binario(*p, 2.3) or sulla_tratta(*p)
+                                                     for p in fitti(coppie(m["points"])))]
         if "oggetti" in d:
             d["oggetti"] = [o for o in d["oggetti"] if not (nella_stazione(o["x"], o["y"]) or sul_binario(o["x"], o["y"], 2.8))]
         strade = [coppie(v["points"]) for v in d["ways"] if v["kind"] != "rail"]
