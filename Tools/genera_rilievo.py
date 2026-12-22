@@ -58,6 +58,7 @@ LARGO_RIVA = 20.0         # i primi metri dalla riva: in piano a quota 0 (spiagg
 PENDENZA_COSTA = 0.5      # poi la terra può salire al massimo così (scarpata delle coste alte)
 PENDENZA_MAX = 0.30       # pendenza massima del terreno lontano dalla costa
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
+FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
 LUOGHI_IN_PIANO = {"castello", "palazzo", "piazza", "masseria", "cava", "pineta", "guglia", "frantoio", "fornace",
                    "porta", "quercia", "faro", "pasticceria", "bar", "casa"}
 
@@ -208,6 +209,11 @@ def main():
     h = quota(dem_mappa, *pro.vero(X, Z))
     somma, pesi = np.zeros_like(h), np.zeros_like(h)
     resto = np.ones_like(h)
+    lontano = np.ones_like(h)            # 0 attorno ai FERMI: lì non arrivano le colline del paese accanto
+    for poi in mondo["pois"]:
+        if poi["id"] in FERMI:
+            x, z = gioco(poi["lat"], poi["lon"])
+            lontano = np.minimum(lontano, smoothstep(poi["clearRadius"], poi["clearRadius"] + 70.0, np.hypot(X - x, Z - z)))
     for p in paesi:
         d = zona.fuori(p, X - p["cx"], Z - p["cz"]) + p["r"]
         r_in, r_out = p["r"] * 1.15, p["r"] * 1.15 + max(250.0, p["r"] * 0.5)
@@ -215,7 +221,7 @@ def main():
         if not qui.any():
             continue
         w = np.zeros_like(h)
-        w[qui] = 1.0 - smoothstep(r_in, r_out, d[qui])
+        w[qui] = (1.0 - smoothstep(r_in, r_out, d[qui])) * lontano[qui]
         hp = quota(dem_paese, p["lat"] + (Z[qui] - p["cz"]) / M_LAT, p["lon"] + (X[qui] - p["cx"]) / (M_LON * cos0))
         somma[qui] += w[qui] * hp
         pesi += w

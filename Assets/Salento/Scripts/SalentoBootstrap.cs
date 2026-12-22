@@ -378,7 +378,7 @@ namespace Salento
             var rng = new System.Random(SalentoWorld.Hash(town.id) + 7919 * visita);
             var posti = new List<Posto>();
             // come le case "storiche" di OsmTownBuilder
-            System.Func<Vector3, bool> centro = p => Salento.Geo.Zona.Norma(town.radius, town.lobi, new Vector2(p.x - c.x, p.z - c.z)) < 0.52f;
+            System.Func<Vector3, bool> centro = p => Salento.Geo.Zona.Norma(town.radius, town.lobi, new Vector2(p.x - c.x, p.z - c.z), town.moderno) < 0.52f;
 
             // 1. parcheggi con le strisce: un posto su tre, poco di più nel centro
             if (world.Stalli.TryGetValue(town.id, out var stalli))

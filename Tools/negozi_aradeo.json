@@ -1,0 +1,124 @@
+{
+  "town": "aradeo",
+  "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Quelli con 'via' sono inventati: li mette il programma lungo quella strada. Poi: python3 Tools/genera_negozi.py",
+  "negozi": [
+    {
+      "id": "aradeo_conat_city",
+      "kind": "supermarket",
+      "nome": "Supermercato",
+      "titolo": "CONAT CITY",
+      "motto": "spesa di tutti i giorni",
+      "icona": "carrello",
+      "sfondo": "#5b2a1d",
+      "testo": "#f3e2c0",
+      "lat": 40.131989,
+      "lon": 18.131701,
+      "ispirato_a": "Conad City"
+    },
+    {
+      "id": "aradeo_i_pizzeddari",
+      "kind": "restaurant",
+      "nome": "Ristorante",
+      "titolo": "I PIZZEDDARI",
+      "motto": "cucina salentina",
+      "icona": "piatto",
+      "sfondo": "#f4f4f4",
+      "testo": "#222222",
+      "lat": 40.12932,
+      "lon": 18.134188,
+      "ispirato_a": "I Pizzettari"
+    },
+    {
+      "id": "aradeo_petalo",
+      "kind": "florist",
+      "nome": "Fiori",
+      "titolo": "IL PETALO",
+      "motto": "fiori · piante",
+      "icona": "frutta",
+      "sfondo": "#0e5a64",
+      "testo": "#e6f6f4",
+      "lat": 40.129999,
+      "lon": 18.134739,
+      "ispirato_a": "fioraio"
+    },
+    {
+      "id": "aradeo_li_frizzuri",
+      "kind": "restaurant",
+      "nome": "Ristorante",
+      "titolo": "LI FRIZZURI",
+      "motto": "cucina salentina",
+      "icona": "piatto",
+      "sfondo": "#f1ead8",
+      "testo": "#7a1f2b",
+      "lat": 40.129263,
+      "lon": 18.135828,
+      "ispirato_a": "Li Frizzuli"
+    },
+    {
+      "id": "aradeo_tarateu",
+      "kind": "cafe",
+      "nome": "Caffè",
+      "titolo": "TARATÈU",
+      "motto": "caffè · aperitivi",
+      "icona": "tazza",
+      "sfondo": "#7a1f2b",
+      "testo": "#f6e7c8",
+      "via": "Via Vittorio Veneto"
+    },
+    {
+      "id": "aradeo_la_puccia_carda",
+      "kind": "bakery",
+      "nome": "Panificio",
+      "titolo": "LA PUCCIA CARDA",
+      "motto": "pane · pucce",
+      "icona": "pane",
+      "sfondo": "#1f4e79",
+      "testo": "#f1ead8",
+      "via": "Via Gabriele D'Annunzio"
+    },
+    {
+      "id": "aradeo_fumu_persu",
+      "kind": "tobacco",
+      "nome": "Tabacchi",
+      "titolo": "FUMU PERSU",
+      "motto": "sali e tabacchi",
+      "icona": "T",
+      "sfondo": "#2f3b2a",
+      "testo": "#e9dcb8",
+      "via": "Piazzetta Indipendenza"
+    },
+    {
+      "id": "aradeo_pozzi_dolci",
+      "kind": "pastry",
+      "nome": "Pasticceria",
+      "titolo": "POZZI DOLCI",
+      "motto": "pasticciotti · dolci",
+      "icona": "dolce",
+      "sfondo": "#5b2a1d",
+      "testo": "#f3e2c0",
+      "via": "Via Pozzi Dolci"
+    },
+    {
+      "id": "aradeo_la_permanente",
+      "kind": "hairdresser",
+      "nome": "Parrucchiera",
+      "titolo": "LA PERMANENTE",
+      "motto": "taglio · piega",
+      "icona": "forbici",
+      "sfondo": "#f6d9e0",
+      "testo": "#6b2140",
+      "via": "Via Vittorio Alfieri"
+    },
+    {
+      "id": "aradeo_lu_ficurinniu",
+      "kind": "greengrocer",
+      "nome": "Frutta",
+      "titolo": "LU FICURINNIU",
+      "motto": "frutta · verdura",
+      "icona": "frutta",
+      "sfondo": "#e9e2cf",
+      "testo": "#33241a",
+      "via": "Via Giuseppe Galliano"
+    }
+  ]
+}

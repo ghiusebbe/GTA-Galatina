@@ -41,6 +41,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   centro). Usali quando il cerchio taglia un'isola o un molo e attorno c'è solo mare (Gallipoli vecchia, molo di Castro). Nei
   programmi la distanza dal bordo si chiede a `Tools/zona.py` (`fuori`, `norma`, `mezzo`), in C# a `Zona` e a
   `OsmTownData.Fuori`: mai un confronto diretto con `radius`. Un lobo conta come centro storico.
+- **Paesi vicini in una zona sola** (Santa Maria al Bagno e Santa Caterina): `"frazioni"` in `world.json`, ognuna con id, nome, punto e
+  raggio; nome a schermo, cartelli d'ingresso e nomi sulla mappa vengono dalla frazione. `"moderno": true` = niente centro storico
+  (marine del Novecento). `"esce"` in una strada dice da quali vie uscire da un paese (`"pezzo di nome|altro pezzo"`), se da sola sbaglia.
 - **Riva e porti**: `python3 Tools/porti.py [paese]` scrive in `towns/<paese>.json` maschera terra/mare, tipo di ogni tratto di
   costa, suoli, pontili, barche, fanali. Quello che OSM non dice sta in `Tools/sorgenti/porti.json` (vedi `_note`). `--mappa
   <cartella>` disegna il risultato. Il file del paese non si tocca a mano.
@@ -124,7 +127,8 @@ piazza giusta (nomi in azzurro). Se non torna, prima di spostare qualcosa cerca 
 Servono pillow, Blender e gli FBX veri (in cloud: `git lfs pull`). Le foto restano nello scratchpad, mai nel progetto.
 
 Chiese senza modello: lato verde = dove il gioco mette la facciata. Se è sbagliato (o l'edificio non è una chiesa), aggiungi
-una voce a `Tools/sorgenti/chiese.json` e lancia `Tools/correggi_chiese.py`; non toccare `towns/*.json` a mano.
+una voce a `Tools/sorgenti/chiese.json` e lancia `Tools/correggi_chiese.py`; non toccare `towns/*.json` a mano. Con `"nuova": true` e i
+`punti` aggiunge una chiesa che OSM non ha.
 
 ## Importare un paese da OpenStreetMap
 

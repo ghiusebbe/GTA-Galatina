@@ -1,0 +1,122 @@
+{
+  "town": "salice",
+  "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Quelli con 'via' sono inventati: li mette il programma lungo quella strada. Poi: python3 Tools/genera_negozi.py",
+  "negozi": [
+    {
+      "id": "salice_the_kitchen",
+      "kind": "fast_food",
+      "nome": "Rosticceria",
+      "titolo": "THE CUCINA",
+      "motto": "pizze · rustici · panzerotti",
+      "icona": "pizza",
+      "sfondo": "#0e5a64",
+      "testo": "#e6f6f4",
+      "lat": 40.385552,
+      "lon": 17.962579,
+      "ispirato_a": "The Kitchen"
+    },
+    {
+      "id": "salice_lo_scarapocchio",
+      "kind": "stationery",
+      "nome": "Cartoleria",
+      "titolo": "LO SCARAPOCCHIO",
+      "motto": "cartoleria · scuola",
+      "icona": "matita",
+      "sfondo": "#1b2f5b",
+      "testo": "#ffffff",
+      "lat": 40.386032,
+      "lon": 17.963011,
+      "ispirato_a": "Lo Scarabocchio"
+    },
+    {
+      "id": "salice_la_roscia_te_lu_fucarire",
+      "kind": "restaurant",
+      "nome": "Ristorante",
+      "titolo": "LA ROSCIA TE LU FUCARIRE",
+      "motto": "cucina salentina",
+      "icona": "piatto",
+      "sfondo": "#3b2463",
+      "testo": "#efe6f8",
+      "lat": 40.382536,
+      "lon": 17.959736,
+      "ispirato_a": "La Roscia te lu Fucalire"
+    },
+    {
+      "id": "salice_del_plebiscito",
+      "kind": "cafe",
+      "nome": "Caffè",
+      "titolo": "DEL PLEBISCITO",
+      "motto": "caffè · pasticciotti",
+      "icona": "tazza",
+      "sfondo": "#7a1f2b",
+      "testo": "#f6e7c8",
+      "via": "Via Vittorio Emanuele Secondo"
+    },
+    {
+      "id": "salice_lu_negramaru",
+      "kind": "wine",
+      "nome": "Enoteca",
+      "titolo": "LU NEGRAMARU",
+      "motto": "vini del Salento",
+      "icona": "bottiglia",
+      "sfondo": "#1f4e79",
+      "testo": "#f1ead8",
+      "via": "Via Umberto Primo"
+    },
+    {
+      "id": "salice_a_legna_cotta",
+      "kind": "bakery",
+      "nome": "Forno",
+      "titolo": "A LEGNA CÒTTA",
+      "motto": "pane · friselle · pizzi",
+      "icona": "pane",
+      "sfondo": "#2f3b2a",
+      "testo": "#e9dcb8",
+      "via": "Via Umberto Primo"
+    },
+    {
+      "id": "salice_la_pipa_corta",
+      "kind": "tobacco",
+      "nome": "Tabacchi",
+      "titolo": "LA PIPA CORTA",
+      "motto": "sali e tabacchi",
+      "icona": "T",
+      "sfondo": "#5b2a1d",
+      "testo": "#f3e2c0",
+      "via": "Via Garibaldi"
+    },
+    {
+      "id": "salice_viti_e_chiovi",
+      "kind": "hardware",
+      "nome": "Ferramenta",
+      "titolo": "VITI E CHIOVI",
+      "motto": "ferramenta · casalinghi",
+      "icona": "matita",
+      "sfondo": "#f6d9e0",
+      "testo": "#6b2140",
+      "via": "Via Nicotera"
+    },
+    {
+      "id": "salice_lu_turcinieddhu",
+      "kind": "butcher",
+      "nome": "Macelleria",
+      "titolo": "LU TURCINIEDDHU",
+      "motto": "carne · fornello",
+      "icona": "fiamma",
+      "sfondo": "#e9e2cf",
+      "testo": "#33241a",
+      "via": "Via Francesco Crispi"
+    },
+    {
+      "id": "salice_pilu_e_contrapilu",
+      "kind": "hairdresser",
+      "nome": "Barbiere",
+      "titolo": "PILU E CONTRAPILU",
+      "motto": "taglio · barba",
+      "icona": "forbici",
+      "sfondo": "#7a1f2b",
+      "testo": "#f6e7c8",
+      "via": "Via Libertà"
+    }
+  ]
+}

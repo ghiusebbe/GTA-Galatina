@@ -28,6 +28,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -105,12 +106,12 @@ def main():
     for t in mondo["towns"]:
         cx, cz = gioco(t["lat"], t["lon"])
         f = os.path.join(RES, "towns", t["id"] + ".json")
-        r = t["radius"]
+        paese = t
         if os.path.exists(f):
-            r = json.load(open(f, encoding="utf-8")).get("radius") or r
-        zona = np.hypot(X - cx, Z - cz) < r * 1.15
-        LAT[zona] = t["lat"] + (Z[zona] - cz) / M_LAT
-        LON[zona] = t["lon"] + (X[zona] - cx) / (M_LON * cos0)
+            paese = json.load(open(f, encoding="utf-8"))
+        qui = zona.fuori(paese, X - cx, Z - cz) < 0.15 * paese["radius"]
+        LAT[qui] = t["lat"] + (Z[qui] - cz) / M_LAT
+        LON[qui] = t["lon"] + (X[qui] - cx) / (M_LON * cos0)
 
     la0 = math.floor(LAT.min() / RIQUADRO) * RIQUADRO
     lo0 = math.floor(LON.min() / RIQUADRO) * RIQUADRO

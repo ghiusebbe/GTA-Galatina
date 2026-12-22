@@ -385,7 +385,13 @@ namespace Salento.Missions
             {
                 m_nomi = new List<NomePaese>(world.Data.towns.Count);
                 foreach (var t in world.Data.towns)
-                    m_nomi.Add(new NomePaese { testo = new GUIContent(t.name.ToUpperInvariant()), centro = world.GetTownCenter(t.id), raggio = t.radius });
+                {
+                    if (t.frazioni == null || t.frazioni.Count == 0)
+                        m_nomi.Add(new NomePaese { testo = new GUIContent(t.name.ToUpperInvariant()), centro = world.GetTownCenter(t.id), raggio = t.radius });
+                    else
+                        foreach (var f in t.frazioni)          // più località nella stessa zona: un nome per ognuna
+                            m_nomi.Add(new NomePaese { testo = new GUIContent(f.name.ToUpperInvariant()), centro = world.GetTownCenter(t.id) + new Vector3(f.x, 0f, f.y), raggio = f.radius });
+                }
                 m_nomi.Sort((x, y) => y.raggio.CompareTo(x.raggio));   // prima i paesi grandi: scelgono il posto migliore
             }
             if (s_nome == null)

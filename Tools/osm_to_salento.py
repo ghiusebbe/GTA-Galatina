@@ -391,6 +391,8 @@ def convert(osm_path, town_id, radius=None, fill=True):
            "ways": ways, "buildings": buildings, "areas": areas}
     if town.get("lobi"):
         out["lobi"] = town["lobi"]
+    if town.get("moderno"):
+        out["moderno"] = True
         out["maskHalf"] = zona.mezzo(paese)
     if mask_info:
         out["maskCell"] = MASK_CELL

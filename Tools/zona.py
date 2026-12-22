@@ -1,7 +1,7 @@
 """
 Quanto è grande un paese: un cerchio (radius) attorno al centro, più eventuali "lobi" [x, y, raggio, ...] in metri dal
 centro (world.json). Servono dove il paese vero esce dal cerchio e attorno c'è solo mare: l'isola di Gallipoli vecchia.
-Un lobo è centro storico. Stessi conti di Zona in Scripts/Geo/SalentoWorldData.cs.
+Un lobo è centro storico, tranne nei paesi "moderno": true (marine senza un centro antico). Stessi conti di Zona in Scripts/Geo/SalentoWorldData.cs.
 """
 import math
 
@@ -24,7 +24,13 @@ def fuori(d, x, y):
 
 def norma(d, x, y):
     """0 al centro, 1 al bordo del cerchio; sotto 0,45-0,52 è centro storico, e un lobo lo è tutto."""
-    return min([math.hypot(x, y) / d["radius"]] + [0.5 * math.hypot(x - a, y - b) / r for a, b, r in lobi(d) if math.hypot(x - a, y - b) < r])
+    n = min([math.hypot(x, y) / d["radius"]] + [0.5 * math.hypot(x - a, y - b) / r for a, b, r in lobi(d) if math.hypot(x - a, y - b) < r])
+    return max(0.6, n) if d.get("moderno") else n
+
+
+def cerchi(d):
+    """Tutti i cerchi del paese, quello principale per primo: [(x, y, raggio), ...]."""
+    return [(0, 0, d["radius"])] + lobi(d)
 
 
 def mezzo(d):
