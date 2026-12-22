@@ -185,7 +185,7 @@ def finestre(off, bm):
         prove += [("Glass_Driver" if s > 0 else "Glass_Passanger", D.vetro("porta"), "fianco", s, alto),
                   ("Glass_Driver" if s > 0 else "Glass_Passanger", D.vetro("deflettore"), "fianco", s, alto),
                   (f"Glass_Quarter_{lt}", D.vetro("quarto"), "fianco", s, alto)]
-    kit.apri_vetri(off, bm, prove)
+    kit.apri_vetri(off, bm, prove, convesso=True)
 
 
 def y_muso(z):
@@ -513,7 +513,7 @@ def main():
     cromature(off)
     accessori(off, scuri)
     o = off.oggetto("Body", bm, off.m("corpo"), off.m("fessura"))
-    kit.liscia(o, 35)
+    kit.liscia(o, 35, pesata=True)
     paraurti(off)
     interni(off)
     ruote(off)

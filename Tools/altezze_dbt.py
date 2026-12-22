@@ -26,6 +26,9 @@ import urllib.parse
 import urllib.request
 
 QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+import zona  # noqa: E402
+
 RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
 CACHE = os.path.join(QUI, "dbt_cache")
 SERVIZIO = ("http://webapps.sit.puglia.it/arcgis/rest/services/Operationals/"
@@ -133,7 +136,118 @@ def sottrai_rettangolo(pts, x0, y0, x1, y1):
     return [q + [q[0]] for q in pezzi if len(q) >= 3 and abs(area(q + [q[0]])) > 2]
 
 
+def allarga(pts, d):
+    """Poligono aperto antiorario allargato di d metri (spigoli vivi, al massimo 2 volte d)."""
+    out, n = [], len(pts)
+    for i in range(n):
+        a, b, c = pts[i - 1], pts[i], pts[(i + 1) % n]
+        l1, l2 = math.dist(a, b) or 1, math.dist(b, c) or 1
+        n1, n2 = ((b[1] - a[1]) / l1, (a[0] - b[0]) / l1), ((c[1] - b[1]) / l2, (b[0] - c[0]) / l2)
+        k = d / max(0.5, 1 + n1[0] * n2[0] + n1[1] * n2[1])
+        out.append((b[0] + (n1[0] + n2[0]) * k, b[1] + (n1[1] + n2[1]) * k))
+    return out
+
+
+def differenza(a, b):
+    """a meno b: poligoni semplici, aperti e antiorari, senza lati in comune (b va allargato di poco). Lista di poligoni."""
+    tagli = []                                                   # (lato di a, t, lato di b, u, punto)
+    for i in range(len(a)):
+        p, q = a[i], a[(i + 1) % len(a)]
+        for j in range(len(b)):
+            r, s = b[j], b[(j + 1) % len(b)]
+            k = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0])
+            if abs(k) < 1e-12:
+                continue
+            t = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / k
+            u = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / k
+            if 0 <= t < 1 and 0 <= u < 1:
+                tagli.append((i, t, j, u, (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)))
+    if not tagli:
+        if dentro(a[0], b):
+            return []
+        if not dentro(b[0], a):
+            return [a]
+        m, g = centro(b)[0] + 0.0137, 1e5                         # b è un buco: si taglia a in due passando per b
+        return [q for x0, x1 in ((-g, m), (m, g)) for p in differenza(a, [(x0, -g), (x1, -g), (x1, g), (x0, g)]) for q in differenza(p, b)]
+
+    def giro(p, lato, quota):
+        """Vertici e tagli in ordine: ("v", punto) o ("t", indice del taglio)."""
+        out = []
+        for i in range(len(p)):
+            out.append(("v", p[i]))
+            out += [("t", k) for k in sorted((k for k in range(len(tagli)) if tagli[k][lato] == i), key=lambda k: tagli[k][quota])]
+        return out
+    ga, gb = giro(a, 0, 1), giro(b, 2, 3)
+    pa, pb = {v: i for i, (c, v) in enumerate(ga) if c == "t"}, {v: i for i, (c, v) in enumerate(gb) if c == "t"}
+    esce, stato = set(), dentro(a[0], b)                          # tagli dove a esce da b
+    for c, v in ga:
+        if c == "t":
+            if stato:
+                esce.add(v)
+            stato = not stato
+    out = []
+    while esce:
+        inizio = k = min(esce)
+        poli = []
+        while True:
+            esce.discard(k)
+            poli.append(tagli[k][4])
+            i = pa[k] + 1
+            while ga[i % len(ga)][0] == "v":                      # avanti lungo a, fino a dove entra in b
+                poli.append(ga[i % len(ga)][1])
+                i += 1
+            k = ga[i % len(ga)][1]
+            poli.append(tagli[k][4])
+            i = pb[k] - 1
+            while gb[i][0] == "v":                                # indietro lungo b, fino a dove a ne esce
+                poli.append(gb[i][1])
+                i -= 1
+            k = gb[i][1]
+            if k == inizio or len(poli) > 4 * (len(ga) + len(gb)):
+                break
+        out.append(poli)
+    return out
+
+
+def sottrai(pts, altri):
+    """Isolato (chiuso) meno gli edifici che ci stanno dentro: i pezzi che restano, chiusi, senza schegge."""
+    pezzi = [pts[:-1]]
+    for k, b in enumerate(altri):
+        b = b[:-1] if b[0] == b[-1] else b
+        if area(b + [b[0]]) < 0:
+            b = b[::-1]
+        b = [(x + 0.0031 * math.sin(k + i), y + 0.0029 * math.cos(k + 2 * i)) for i, (x, y) in enumerate(allarga(b, 0.15))]
+        pezzi = [q for p in pezzi for q in differenza(p, b)]
+    out = []
+    for p in pezzi:
+        p = [q for i, q in enumerate(p) if math.dist(q, p[i - 1]) > 0.12]
+        if len(p) < 3:
+            continue
+        s, giro = area(p + [p[0]]), sum(math.dist(p[i], p[i - 1]) for i in range(len(p)))
+        if s > 14 and 2 * s / giro > 1.3:
+            out.append(p + [p[0]])
+    return out
+
+
 SPECIALI = ("church", "basilica", "cathedral", "chapel", "tower", "bell_tower", "water_tower", "lighthouse", "silo", "chimney")
+
+
+def griglia(pts, k=14):
+    """Punti sparsi dentro un poligono."""
+    x0, x1, y0, y1 = min(q[0] for q in pts), max(q[0] for q in pts), min(q[1] for q in pts), max(q[1] for q in pts)
+    prove = [(x0 + (x1 - x0) * (i + 0.5) / k, y0 + (y1 - y0) * (j + 0.5) / k) for i in range(k) for j in range(k)]
+    return [q for q in prove if dentro(q, pts)]
+
+
+def coperto(d, osm_pts):
+    """L'isolato DBT è già disegnato (per più di metà) da edifici OSM? Il centro non basta: in un isolato a U o con la corte
+    cade fuori. Si prova su una griglia di punti dentro la sagoma."""
+    x0, y0, x1, y1 = d["box"]
+    vicini = [p for p in osm_pts if min(q[0] for q in p) < x1 and max(q[0] for q in p) > x0 and min(q[1] for q in p) < y1 and max(q[1] for q in p) > y0]
+    if not vicini:
+        return False
+    prove = griglia(d["pts"])
+    return bool(prove) and sum(any(dentro(q, p) for p in vicini) for q in prove) > 0.5 * len(prove)
 
 
 def ripulisci(edifici):
@@ -163,7 +277,7 @@ def ripulisci(edifici):
 def elabora(town_id, world, cos0):
     path = os.path.join(RES, "towns", town_id + ".json")
     data = json.load(open(path, encoding="utf-8"))
-    lat0, lon0, radius = data["centerLat"], data["centerLon"], data["radius"]
+    lat0, lon0 = data["centerLat"], data["centerLon"]
 
     def local(lon, lat):
         return round((lon - lon0) * 111320 * cos0, 1), round((lat - lat0) * 110574, 1)
@@ -173,6 +287,8 @@ def elabora(town_id, world, cos0):
     punti_modelli = []
     for p in world["pois"]:
         if p.get("town") == town_id and p.get("modello", p["id"]) in modelli:
+            if p.get("clearArea"):      # la pianta del modello è disegnata: ci pensa il gioco a togliere l'isolato
+                continue
             x, y = local(p["lon"], p["lat"]) if "lon" in p else (0.0, 0.0)   # senza coordinate: centro paese + offset
             off = p.get("offset") or {}
             r = 2 * (p.get("clearRadius") or 6)
@@ -180,7 +296,7 @@ def elabora(town_id, world, cos0):
 
     # sagome DBT in coordinate locali; in ArcGIS gli anelli esterni girano in senso orario (area < 0)
     dbt = []
-    for f in scarica(town_id, lat0, lon0, radius):
+    for f in scarica(town_id, lat0, lon0, zona.mezzo(data)):
         for ring in f["rings"]:
             pts = [local(p[0], p[1]) for p in ring]
             if len(pts) < 4 or area(pts) >= 0:
@@ -207,8 +323,8 @@ def elabora(town_id, world, cos0):
 
     # OSM copre l'isolato (>= 60%): si tiene OSM. Lo copre solo in parte: l'isolato DBT prende il posto degli
     # edifici OSM generici che contiene, se no resterebbe un buco. Con dentro un edificio speciale (chiesa,
-    # scuola, con nome...) si tiene OSM e il resto dell'isolato resta alle case inventate di prima
-    via, case_restano = set(), []
+    # scuola, con nome...) si tiene OSM, e il resto dell'isolato si ritaglia attorno
+    via = set()
     for d in dbt:
         if not d["osm"]:
             continue
@@ -219,8 +335,7 @@ def elabora(town_id, world, cos0):
         elif not speciale:
             via.update(id(b) for b in d["osm"])
         else:
-            d["usato"] = True
-            case_restano.append(d)
+            d["ritaglia"] = True
     osm = [b for b in osm if id(b) not in via]
 
     # altezze agli edifici OSM rimasti
@@ -234,35 +349,47 @@ def elabora(town_id, world, cos0):
     # isolati il cui centro cade dentro un edificio OSM: stesso edificio disegnato in modo diverso
     osm_pts = [punti(b) for b in osm]
     for d in dbt:
-        if not d["usato"]:
+        if not d["usato"] and not d.get("ritaglia"):
             c = centro(d["pts"])
-            d["usato"] = any(dentro(c, p) for p in osm_pts)
+            d["usato"] = any(dentro(c, p) for p in osm_pts) or coperto(d, osm_pts)
+            if d["usato"] and d["h"] > 0:                 # l'altezza va all'edificio OSM che lo disegna
+                for b, p in zip(osm, osm_pts):
+                    if b.get("height"):
+                        continue
+                    g = griglia(p, 8)
+                    if g and sum(dentro(q, d["pts"]) for q in g) > 0.6 * len(g):
+                        b["height"] = d["h"]
+                        con_altezza += 1
 
     # 2. al posto delle case inventate, le sagome DBT senza corrispondente in OSM (tutte dentro il raggio).
     # Se un isolato contiene un luogo con modello 3D, il gioco toglierebbe l'isolato intero: si ritaglia
     # solo l'ingombro del modello e l'isolato resta attorno
-    nuovi = []
+    nuovi, ritagliati = [], 0
     for d in dbt:
-        if d["usato"] or any(math.hypot(x, y) > radius for x, y in d["pts"]):
+        if d["usato"] or any(zona.fuori(data, x, y) > 0 for x, y in d["pts"]):
             continue
         pezzi = [d["pts"]]
+        if d.get("ritaglia"):
+            x0, y0, x1, y1 = d["box"]
+            sopra = [p for p in osm_pts if min(q[0] for q in p) < x1 and max(q[0] for q in p) > x0
+                     and min(q[1] for q in p) < y1 and max(q[1] for q in p) > y0]
+            pezzi = sottrai(d["pts"], sopra)
+            ritagliati += 1
         for (px, py), (lx, ly) in punti_modelli:
             if dentro((px, py), d["pts"]):
                 pezzi = [q for p in pezzi for q in sottrai_rettangolo(p, px - lx / 2, py - ly / 2, px + lx / 2, py + ly / 2)]
         for p in pezzi:
             nuovi.append({"levels": 0, "height": d["h"], "kind": "dbt", "name": "",
                           "points": [round(c, 1) for q in p for c in q]})
-    restano = [b for b in data["buildings"] if b["kind"] == "procedurale"
-               and any(dentro(centro(punti(b)), d["pts"]) for d in case_restano)]
-    tolti = sum(1 for b in data["buildings"] if b["kind"] == "procedurale") - len(restano)
+    tolti = sum(1 for b in data["buildings"] if b["kind"] == "procedurale")
     for b in osm:
         del b["_c"], b["_a"]
-    data["buildings"] = osm + nuovi + restano
+    data["buildings"] = osm + nuovi
     corrette = ripulisci(data["buildings"])
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"  {town_id}: {corrette} altezze non credibili corrette")
     print(f"  {town_id}: {con_altezza}/{len(osm)} edifici OSM con altezza vera, {len(via)} OSM sostituiti da isolati DBT, "
-          f"{tolti} case inventate sostituite da {len(nuovi)} sagome DBT")
+          f"{tolti} case inventate sostituite da {len(nuovi)} sagome DBT ({ritagliati} isolati ritagliati attorno a chiese e palazzi)")
 
 
 def _verifica():
@@ -271,6 +398,11 @@ def _verifica():
     pezzi = sottrai_rettangolo(q, 4, 4, 6, 6)
     assert len(pezzi) == 4 and abs(sum(area(p) for p in pezzi) - 96) < 1e-6, pezzi
     assert not any(dentro((5, 5), p) for p in pezzi)
+    s = [p[:-1] for p in (q, [(4, 4), (6, 4), (6, 6), (4, 6), (4, 4)], [(8, -1), (12, -1), (12, 5), (8, 5), (8, -1)], [(-1, 4.5), (11, 4.5), (11, 5.5), (-1, 5.5), (0, 0)])]
+    somma = lambda ps: round(sum(area(p + [p[0]]) for p in ps), 6)
+    assert somma(differenza(s[0], s[1])) == 96 and somma(differenza(s[0], s[2])) == 90 and somma(differenza(s[0], s[3])) == 90
+    assert len(differenza(s[0], s[3])) == 2 and differenza(s[1], s[0]) == [] and differenza(s[1], s[2]) == [s[1]]
+    assert abs(sum(area(p) for p in sottrai(q, [s[1], s[2]])) - 86) < 3.5
     casa = lambda **k: dict({"levels": 0, "height": 49.0, "kind": "yes", "name": "", "points": [0, 0, 8, 0, 8, 8, 0, 8]}, **k)
     prova = [casa(), casa(levels=1), casa(levels=13), casa(kind="tower"), casa(height=9.0), casa(points=[0, 0, 40, 0, 40, 40, 0, 40])]
     assert ripulisci(prova) == 2 and [b["height"] for b in prova] == [0, 6.0, 49.0, 49.0, 9.0, 49.0], prova

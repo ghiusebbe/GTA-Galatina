@@ -81,7 +81,7 @@ namespace Salento.World
                         bool stop = tipo.k == "stop";
                         linee.Add(new Linea { p = p, verso = verso, mezza = larga * 0.5f, stop = stop });
                         // sulle chianche del centro storico non si dipinge
-                        if (larga >= 7f || (p - centro).magnitude > raggio * 0.45f) ATerra(props, mats, bianco, p, verso, destra, larga, unico, stop);
+                        if (larga >= 7f || data.Norma(new Vector2(p.x - centro.x, p.z - centro.z)) > 0.45f) ATerra(props, mats, bianco, p, verso, destra, larga, unico, stop);
                     }
                     if (segno == null && tipo.k != "paese") continue;
 

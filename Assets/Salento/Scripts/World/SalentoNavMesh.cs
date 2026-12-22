@@ -55,8 +55,8 @@ namespace Salento.World
             if (!world.IsOnLand(c))
             {
                 // Se il giocatore arriva in barca vicino a un paese costiero (< 180 m), prepara comunque la NavMesh a riva!
-                var nearTown = world.GetNearestTown(c, out float dTown);
-                if (nearTown == null || dTown > nearTown.radius + 180f) return;
+                var nearTown = world.GetNearestTown(c, out _);
+                if (nearTown == null || world.FuoriPaese(nearTown, c) > 180f) return;
                 c = world.GetTownCenter(nearTown.id);
             }
 

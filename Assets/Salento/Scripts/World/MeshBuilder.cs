@@ -29,6 +29,15 @@ namespace Salento.World
             vertices.Clear(); normals.Clear(); uvs.Clear(); triangles.Clear(); ancore.Clear();
         }
 
+        /// <summary>Aggiunge un'altra geometria; con scalaMondo > 0 la texture segue le coordinate mondo.</summary>
+        public void Unisci(MeshBuilder altra, float scalaMondo = 0f)
+        {
+            int o = vertices.Count;
+            vertices.AddRange(altra.vertices); normals.AddRange(altra.normals); uvs.AddRange(altra.uvs);
+            if (scalaMondo > 0f) for (int i = o; i < uvs.Count; i++) uvs[i] = new Vector2(vertices[i].x, vertices[i].z) * scalaMondo;
+            foreach (int i in altra.triangles) triangles.Add(o + i);
+        }
+
         public void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float uvScale = 0.25f)
         {
             // a-b-c-d in senso orario visto dal lato della normale; normale = (b-a) x (d-a)
@@ -537,6 +546,13 @@ namespace Salento.World
         }
 
         static readonly List<(GameObject go, Mesh mesh)> s_pendingColliders = new List<(GameObject, Mesh)>();
+
+        /// <summary>Una mesh che serve solo a sbatterci contro: il suo collider arriva col prossimo BakePendingColliders.</summary>
+        public void AccodaCollider(GameObject go, Mesh mesh)
+        {
+            Meshes.Add(mesh);
+            s_pendingColliders.Add((go, mesh));
+        }
 
         struct BakeJob : IJobParallelFor
         {

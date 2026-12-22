@@ -134,8 +134,8 @@ namespace Salento.Missions
                 }
             }
 
-            var town = world.GetNearestTown(ped.transform.position, out float dist);
-            string id = town != null && dist < town.radius + 40f ? town.id : null;
+            var town = world.GetNearestTown(ped.transform.position, out _);
+            string id = town != null && world.FuoriPaese(town, ped.transform.position) < 40f ? town.id : null;
             if (id != m_lastTownId)
             {
                 m_lastTownId = id;
