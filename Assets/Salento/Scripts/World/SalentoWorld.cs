@@ -905,6 +905,7 @@ namespace Salento.World
             Lidi.Posa(spiagge, m_root, OsmTownBuilder.Lib(Materials), p => DistanceToNearestRoad(p, out _),
                 p => IsInsidePoiClearance(p, 5f) || CasaSullaSpiaggia(p, spiagge), p => MaskAt(new Vector3(p.x, 0f, p.y)));
             m_caseSpiaggia = null;
+            Bagnanti.Avvia(this);
             terra.Flush();
             acqua.Flush();
             MeshBatcher.BakePendingColliders();

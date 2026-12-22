@@ -1,5 +1,5 @@
 {
-  "note": "Battute ambientali dei pedoni del Salento (data-driven, open source). Aggiungi o correggi frasi in dialetto senza toccare codice C#. Ogni categoria scatta in base al contesto: chiacchiere, sera, scirocco, pioggia, panico, autoVicina, urtato (quando un'auto li prende), ricercato, autoLusso.",
+  "note": "Battute ambientali dei pedoni del Salento (data-driven, open source). Aggiungi o correggi frasi in dialetto senza toccare codice C#. Ogni categoria scatta in base al contesto: chiacchiere, sera, scirocco, pioggia, panico, autoVicina, urtato (quando un'auto li prende), ricercato, autoLusso, spiaggia (chi prende il sole o fa il bagno).",
   "chiacchiere": [
     "Nu caffè in ghiacciu cu latte de mandorla!",
     "Ce cautu stamane! Se squaja puru la petra leccese.",
@@ -68,5 +68,16 @@
     "Ohi cci machina! E chi è, nu signore de Lecce?",
     "Bella sta carrozzeria, passa dall'Officina de Don Mimmo!",
     "Quanta bella, pare nova de zecca!"
+  ],
+  "spiaggia": [
+    "Lu mare osci è na taula!",
+    "Mena, trasi, ca l'acqua è beddhra!",
+    "Oimmena, sta rena arde! Fusci a mmare!",
+    "Cci cautu! Mo' me menu a mmare.",
+    "Osci nu me cuntare de fatìa!",
+    "Mìntite sutta l'ombrellone, ca stu sole arde!",
+    "Nu caffè in ghiacciu e poi ntorna a mmare!",
+    "Nata bònu, quiddhru! Pare nu pisce.",
+    "Crai egnu ntorna: quai se sta bònu."
   ]
 }

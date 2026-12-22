@@ -576,7 +576,9 @@ namespace Salento.Core
         static readonly Dictionary<Ped, float> s_damage = new Dictionary<Ped, float>();
         static readonly RaycastHit[] s_sight = new RaycastHit[16];
 
-        Vector3 Chest => transform.position + Vector3.up * (IsInVehicle ? 0.6f : 1.05f);
+        /// <summary>A che altezza dai piedi sta il busto: più in basso per chi è steso o seduto (Bagnante).</summary>
+        [System.NonSerialized] public float Petto = 1.05f;
+        Vector3 Chest => transform.position + Vector3.up * (IsInVehicle ? 0.6f : Petto);
 
         bool CanHit(Ped o) => o != null && o != this && !o.IsDead && (!o.IsInVehicle || o.CurrentVehicle.ShowsDriver);
 
