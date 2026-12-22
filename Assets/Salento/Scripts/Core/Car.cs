@@ -51,6 +51,7 @@ namespace Salento.Core
         Transform m_visual;
         bool m_lastBrakeLights;
         Light m_headlight;
+        bool m_lightsOn;
         float m_accFumo, m_accFuoco;          // contatori degli sbuffi (Effetti)
         float m_relittoDa = -1f;              // quando è esploso: il relitto brucia e fuma ancora per un po'
         const float RelittoFiamme = 12f, RelittoFumo = 40f;
@@ -473,7 +474,13 @@ namespace Salento.Core
             bool driven = Driver != null && !IsWrecked    // giocatore, traffico e Carabinieri
                 && (m_parts == null || !m_parts.FrontLightsBroken);
             bool night = RenderSettings.sun != null && RenderSettings.sun.intensity < 0.45f;
-            if (driven && night)
+            bool on = driven && night;
+            if (on != m_lightsOn)
+            {
+                m_lightsOn = on;
+                if (m_parts != null) m_parts.SetLights(on);   // fari a scomparsa: su con le luci, giù senza
+            }
+            if (on)
             {
                 if (m_headlight == null)
                 {

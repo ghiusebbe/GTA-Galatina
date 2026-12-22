@@ -52,6 +52,7 @@ def viste(fbx, out):
     vista("sinistra", (20, cy, cz), (math.radians(90), 0, math.radians(90)), L, H, (cy, cz))   # muso a sinistra
     vista("destra", (-20, cy, cz), (math.radians(90), 0, math.radians(-90)), L, H, (cy, cz))   # muso a destra
     vista("sopra", (0, cy, 20), (0, 0, 0), W, L, (0, cy))                                      # muso in basso
+    vista("fronte", (0, -20, cz), (math.radians(90), 0, 0), W, H, (0, cz))                    # per i confronti
     json.dump(info, open(out + "_viste.json", "w"), indent=1)
 
 

@@ -49,6 +49,8 @@ nei crediti del gioco. I modelli sono stati **modificati** (vedi sopra).
 | `fairheaven_sw_80_fire_dept.zip` | ["Fairheaven SW '80 Fire Dept. - Low poly model"](https://sketchfab.com/3d-models/fairheaven-sw-80-fire-dept-low-poly-model-0cd661aaab6949ba9d77dbb13ab146c5) | Daniel Zhabotinsky | 544 Vigili del Fuoco |
 | `shvan_92_traveller.zip` | ["Shvan 92 Traveller - Low poly model"](https://sketchfab.com/3d-models/shvan-92-traveller-low-poly-model-c5134fcf8d2944b4b8800ec46fa02e17) | Daniel Zhabotinsky | 425 Fiet Ulisso |
 | `fairheaven_sw_84.zip` | ["Fairheaven SW '84 - Low poly model"](https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787) | Daniel Zhabotinsky | 424 Fiet Regatta delle Vacanze |
+| `cheetah_84.zip` | ["Cheetah '84 - Low poly model"](https://sketchfab.com/3d-models/cheetah-84-low-poly-model-c967ab4abbc54ae4b7933fd81a86c99c) | Daniel Zhabotinsky | 413 Ferruri Testadura (cassette dei fari a scomparsa nostre) |
+| `saba_v12_95.zip` | ["Saba V12 '95 - Low poly model"](https://sketchfab.com/3d-models/saba-v12-95-low-poly-model-3ab977050c334c13b6abb5de078b4957) | Daniel Zhabotinsky | 451 Lamborghina Diavulu |
 
 `livrea_*.png`: disegni nostri (carattere Passion One, SIL OFL 1.1), rifatti da `python3 Tools/genera_livree.py`.
 
@@ -58,4 +60,4 @@ ritagliate e rimesse a misura da `Tools/livree_ritaglia.py`.
 `low_poly_car_material_system.zip`: ["Low Poly Car material System - Public Domain"](https://sketchfab.com/3d-models/low-poly-car-material-system-public-domain-e6f91667186448a2af1cdd24340cbd45)
 di Daniel Zhabotinsky, licenza **Sketchfab Standard** (uso libero, anche commerciale e in opere derivate; non si
 rivende il file da solo). Sono le texture comuni di tutta la serie (carrozzeria, fari e vetri, gomme, targhe,
-interni, sottoscocca) e una raccolta di cerchi: servono per fare veicoli nostri nello stesso stile: li usa l'officina (`Modelli/officina/`), per esempio l'Ape 50 (`ape50.py` → `ape50_officina.zip`, voce 600: modello nostro, nessun credito esterno oltre al material system).
+interni, sottoscocca) e una raccolta di cerchi: servono per fare veicoli nostri nello stesso stile: li usa l'officina (`Modelli/officina/`), per esempio l'Ape 50 (`ape50.py` → `ape50_officina.zip`, voce 600) e la Lancetta Stratosfera (`lancetta_stratosfera.py` → `lancetta_stratosfera_officina.zip`, voce 541): modelli nostri, nessun credito esterno oltre al material system. I disegni usati per le misure restano fuori dal repo: le fonti sono scritte in cima alla ricetta.

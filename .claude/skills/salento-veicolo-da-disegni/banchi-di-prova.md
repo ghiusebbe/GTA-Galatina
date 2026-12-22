@@ -1,0 +1,93 @@
+# Banchi di prova: i risultati misurati
+
+Ogni giro: un'auto della serie rifatta da zero dai riferimenti di internet, confrontata **solo alla fine** con
+`Tools/confronta_modelli.py` (SKILL.md, punto 6). Obiettivo: sagome ≥ 95%, mediana delle distanze ≤ 1 cm, 80%
+della superficie entro 3 cm. In tre giri l'obiettivo sulle distanze non è mai stato raggiunto, e ogni volta più di
+metà dello scarto veniva da misure sbagliate **della serie** (cofani e tetti bassi fino a 11 cm, gomme piccole):
+per questo conta di più il controllo sul disegno (punto 5) e sulla scheda. Il confronto con la serie serve a
+trovare i pezzi dimenticati e gli errori grossi, non a dare il voto.
+
+| Giro | Nostra | Serie | Disegno (px/m) | Sul disegno: fianco / davanti / dietro / sopra | Contro la serie: sagome | Distanza mediana | Triangoli nostri / serie |
+|---|---|---|---|---|---|---|---|
+| 1 | Lancetta Epsilon (`lancetta_epsilon.py`) | `466` Asti Stradale '89 | getoutlines, 770 | n.d. | 93-96% | 2,2 cm (65-68% entro 3 cm) | 14.400 / 20.900 |
+| 2 | Austena Mignon (`austena_mignon.py`) | `547` Lasley '67 | getoutlines 22816, 253 | 97,4 / 94,6 / 96,0 / 98,3 | 92,4 / 90,8 / 97,7 | 3,3 cm (44% entro 3 cm) | 12.600 / 21.000 |
+| 3 | Cosacca '79 (`cosacca_79.py`) | `549` Ukrainer '79 | getoutlines 11116, 343 (fatto a mano) | 96,6 / 97,0 / 95,9 / 97,9 | 85,0 / 82,2 / 92,6 | 5,6-6,6 cm (16-23% entro 3 cm) | 14.600 / 13.800 |
+
+## 1. Lancetta Epsilon contro la 466 (dicembre 2026)
+
+Stesso ingombro (3,905 × 1,84 × 1,38 m). Lo scarto, diviso per zona:
+- **larghezza, più di metà** (porte, minigonne, spalle, parafanghi): la nostra è 5-8 cm più larga per lato.
+  Ai parafanghi la nostra fa 1,70 m come la scheda e la 466 1,58: lì sbaglia la serie. Alle porte la nostra fa
+  1,68 m contro 1,62 della Delta normale: dal sopra era stata presa la larghezza delle minigonne (**errore
+  nostro**, ora scritto in `attrezzi.md`);
+- **altezze, un terzo** (tetto, cofano, muso): la nostra è 2-3 cm più alta. Il tetto nostro (1,38) sta nella
+  scheda, quello della 466 (1,35) è basso;
+- **ruote**: passo 2,46 il nostro, 2,52 la 466, 2,48 il vero;
+- **pezzi mancanti**: spoiler sul tetto (il disegno ha solo un labbro: guarda anche le foto) e il sotto.
+
+Cosa ha insegnato: il metodo a binari funziona (linee, vetri, fessure, fari e passaruota al loro posto); le
+larghezze vanno lette da davanti e da dietro; serve un attrezzo per il sotto (fatto: `kit.sottoscocca`).
+
+## 2. Austena Mignon contro la 547 (dicembre 2026)
+
+Passo uguale (2,019 / 2,020). Quasi tutto lo scarto viene dalla serie, controllato con la scheda:
+- **altezze**: la 547 ha il cofano 8 cm più basso sopra l'asse davanti (0,80 contro 0,88: la nostra segue il
+  disegno al millimetro) e il tetto a 1,324 m, contro 1,35 della scheda (nostra 1,358);
+- **ruote**: la 547 ha gomme da 0,472 m e carreggiata più larga di 4 cm per lato (è una Cooper coi parafanghi
+  allargati); le nostre da 0,498 m tornano con la misura vera 5.20-10;
+- **triangoli**: la 547 ne spende 7.000 in dettagli della scocca (fari supplementari, gocciolatoi, listelli) e
+  4.200 nelle ruote (le nostre 765 l'una, sotto la serie).
+
+Cosa ha insegnato: il metodo regge anche su un'auto tonda e piccola e con un disegno da 253 px/m; le viste di
+uno stesso disegno possono avere scale diverse (corrette nella tavola); i vetri vanno letti come inviluppo
+convesso; il fondo scuro si sceglie per posizione; il guscio dopo `alleggerisci`. Da qui sono nati
+`tavola_disegno.py vetri / raccogli / foglio`, `Tools/officina_viste.py` e i pezzi comuni in fondo a `kit.py`.
+
+## 3. Cosacca '79 contro la 549 (dicembre 2026)
+
+Tre volumi, motore dietro, forma squadrata; disegno al tratto fatto a mano. Sul disegno è il giro venuto meglio
+(tutte le viste sopra il 95% al secondo giro di controllo), contro la serie il peggiore. Passo uguale (2,157 /
+2,145), ma **la 549 è schiacciata**:
+- **altezze, quasi tutto lo scarto**: tetto a 1,293 m contro 1,40 del disegno e della scheda (1,37-1,40),
+  cofano 12 cm più basso, gomme da 0,512 m contro 0,60 della misura vera (6.15-13);
+- **larghezze**: 4 cm più stretta alle porte, 7-9 ai parafanghi. La nostra fa 1,506 m di scocca e 1,58 al
+  paraurti davanti (scheda: 1,57);
+- **allestimento diverso**: la 549 ha quattro feritoie sul fianco, listello cromato alla cintura, paraurti neri
+  e due specchietti; il disegno ha la griglia grande, nessun listello e uno specchietto solo. Non è un errore
+  di nessuno dei due: si segue il disegno e si scrive nel docstring.
+
+Cosa ha insegnato:
+- **la scheda si legge dalla pagina, non a memoria**: la larghezza "ricordata" (1,49) era sbagliata, e per
+  farla tornare la vista da sopra era stata schiacciata del 3,6%. La pagina scaricata diceva 1,57: è la
+  larghezza al paraurti, che la vista davanti dava già giusta;
+- **disegno fatto a mano**: le gomme erano disegnate più grandi del vero (non usarle per calibrare), il
+  paraspruzzi di sbieco, le viste non d'accordo sulla larghezza del muso. Comandano fianco, davanti e dietro;
+- **un `togli` troppo largo apre il contorno** (qui cancellava mezza gomma dietro: 2 punti persi di fianco);
+- **leggere bene i colori di `confronta`** (rosso = solo modello): due "orecchie" rosse erano punte del modello,
+  non un pezzo mancante;
+- **le percentuali non vedono il muso**: con tutte le viste sopra il 95% il muso era una faccia piatta con i
+  fari a disco su un tubo, e l'utente l'ha visto subito. Rifatto leggendo il fianco ingrandito a griglia
+  metrica: la lamiera sta 2 cm più indietro di dove l'avevo messa e davanti sporgono il labbro del cofano
+  (5,5 cm), l'anello e la cupola dei fari (10 cm); sotto il paraurti la lamiera gira indietro. Le sagome non
+  sono cambiate (96,6 / 97,0): per muso e coda si guarda il primo piano accanto al ritaglio del disegno;
+- attrezzi nati qui: passaruota non tondi (`passaruota` con un contorno), `kit.luce_tonda` (fari e gemme che
+  sporgono, anche a cupola), `kit.tubo` a tronco di cono, `kit.uv_interni`, `vetri` con più semi, materiale
+  scuro pieno nei render di prova. Sono in
+  `attrezzi.md`.
+
+## 4. Fiet 128: la prima consegnata nel gioco (dicembre 2026)
+
+Non è un banco di prova (nella serie non c'è): è il modello `402`, fatto dal disegno getoutlines 4441
+(246 px/m, quattro viste) e dalla scheda. Sul disegno: 96,7 / 97,3 / 95,4 / 98,9. Misure: 3,63 × 1,53 × 1,345 m,
+passo 2,225. Triangoli: 14.200 nella zip, 16.700 nell'FBX del gioco (ruote ridotte, ma tagli degli sportelli e pannello
+interno in più): la `406` ne ha 11.300, la `547` 13.700. Pesa la scocca a sezioni (7.000 contro 3.100-5.500):
+è il primo posto dove alleggerire.
+
+Cosa ha insegnato (tutto in `attrezzi.md`):
+- **il convertitore va guardato**: la prima conversione di un'auto d'officina con listelli e guarnizioni scure
+  aveva i pezzi neri trasparenti (alfa della texture delle fessure), punte nere agli angoli del parabrezza
+  (guscio interno semplificato) e lo sportello tagliato 24 cm dietro la fessura. Corretti nel convertitore
+  (`veicoli_esterni.py`) e nel kit; da qui il passo "guarda l'FBX" nella consegna;
+- muso che pende e coda che rientra con `inclina_faccia`; fanale che gira l'angolo con `luce_avvolta`;
+- tratti sottili del disegno chiusi con `chiudi` nella tavola (parabrezza, fondo delle gomme);
+- stimati, perché il disegno non li dà: interni, sotto, spessore dello specchietto, forma del cerchio.

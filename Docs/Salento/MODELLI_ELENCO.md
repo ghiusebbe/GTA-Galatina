@@ -58,6 +58,16 @@ Stato dei modelli fatti:
 | Tutti | Semaforo | `semaforo` | in gioco | dicembre 2026; arredo (`Tools/modelli/semaforo.py`), 432 triangoli; la luce accesa la disegna `Semafori.cs` |
 | Stazioni | Automotrice | `treno` | in gioco | dicembre 2026; modello di pasticcia (Sketchfab, CC-BY 4.0) ridipinto celeste e bianco, script `Modelli/treno.py` |
 
+## Veicoli
+
+L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`. Qui gli ultimi.
+
+| Voce | Veicolo | Stato | Note |
+|---|---|---|---|
+| 413 | Ferruri Testadura | da provare in Unity | rifatta a dicembre 2026 con "Cheetah '84" di Daniel Zhabotinsky (CC-BY 4.0); sportelli e fari a scomparsa che si aprono |
+| 451 | Lamborghina Diavulu | da provare in Unity | dicembre 2026, "Saba V12 '95" di Daniel Zhabotinsky (CC-BY 4.0); sportelli che si alzano |
+| 541 | Lancetta Stratosfera | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_stratosfera.py`), dai disegni quotati; sportelli e fari a scomparsa che si aprono; stimati interni, scarico e disegno dei cerchi |
+
 ## Da fare
 
 Idee, in ordine sparso: sono proposte, non decisioni. I paesi segnati "nessun modello" oggi hanno solo
