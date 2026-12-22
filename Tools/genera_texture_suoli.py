@@ -5,7 +5,7 @@ Tutto disegnato qui; solo il prato parte da una foto CC0 di Poly Haven (ref_text
 Chi usa quale versione lo decide SalentoMaterials.cs (AsfaltoDi, PietraSeccaDi, CoppiDi, PratoDi).
 
   asfalto (consumato), asfalto_nuovo, asfalto_rattoppato   256 px = 10 m, solo il fondo
-  asfalto_difetti   rappezzi, scavi, buche e crepe: li sparge a caso lo shader Salento/Asfalto
+  asfalto_difetti (1024 x 512, 32 disegni)   rappezzi, scavi, buche e crepe: li sparge a caso lo shader Salento/Asfalto
   muretto (calcare chiaro), muretto_dorato, muretto_vecchio  256 px = 2 m di lunghezza x 1 m di altezza
   coppi_tetto, coppi_nuovi, coppi_vecchi                    256 px = 2,86 m; in alto nell'immagine c'è il colmo
   prato (misto), prato_verde, prato_secco                   256 px = 4 m
@@ -120,47 +120,105 @@ def asfalto(tinta, grana, seme):
 
 
 def difetti(seme):
-    """Foglio 4 x 4 di difetti dell'asfalto, ognuno dentro il cerchio della sua casella: 0-3 rappezzi, 4-7 scavi,
-    8-11 buche tappate, 12-15 crepe (contando dall'alto a sinistra). Il grigio è quanto scurire o schiarire:
-    0,8 = lascia com'è."""
+    """Foglio di 8 x 4 difetti dell'asfalto, ognuno dentro il cerchio della sua casella, contando dall'alto a sinistra:
+    0-7 rappezzi, 8-11 scavi, 12-19 buche tappate, 20-31 crepe. Il grigio è quanto scurire o schiarire: 0,8 = lascia
+    com'è. Se cambia l'ordine, cambiano anche i numeri nello shader Salento/Asfalto."""
     rng = np.random.default_rng(seme)
     L = N // 2                            # una casella: 256 punti, ridotta a 128
     yy, xx = np.mgrid[0:L, 0:L] / L - .5
-    foglio = np.ones((4 * L, 4 * L))
-    for t in range(16):
+    foglio = np.ones((4 * L, 8 * L))
+
+    def chiazza(x, y, raggio, lungo, storto):
+        """Distanza dal bordo (positiva dentro) di una macchia irregolare."""
+        g = rng.uniform(0, 3.14)
+        rx, ry = (xx - x) * np.cos(g) + (yy - y) * np.sin(g), (yy - y) * np.cos(g) - (xx - x) * np.sin(g)
+        an = np.arctan2(ry * lungo, rx)
+        onda = sum(rng.uniform(-.2, .2) / n ** .7 * np.cos(n * an + rng.uniform(0, 6.28)) for n in (1, 2, 3, 5, 7))
+        return raggio * (1 + onda + .11 * storto) - np.hypot(rx, ry * lungo)
+
+    def striscia(x0, x1, largo, storto):
+        """Scavo che serpeggia; dà anche la sua linea di mezzo."""
+        centro = rng.uniform(.04, .10) * np.sin(xx * rng.uniform(4, 9) + rng.uniform(0, 6.28))
+        return np.minimum(largo - np.abs(yy - centro), np.minimum(xx - x0, x1 - xx) * .7) + .008 * storto, centro
+
+    def rami(d, q, an, passi, spesso, curva, figli):
+        """Crepa che cammina a zig zag, con qualche ramo più sottile."""
+        lista = [(np.array(q) * L, an, passi, spesso)]
+        while lista:
+            q, an, passi, sp = lista.pop()
+            verso = an
+            for i in range(passi):
+                an = verso + (an - verso) * .8 + rng.normal(0, curva)
+                q2 = q + L * .021 * np.array((np.cos(an), np.sin(an)))
+                d.line([tuple(q), tuple(q2)], fill=255, width=sp if i < passi * .65 else max(1, sp - 1))
+                q = q2
+                if sp > 2 and rng.random() < figli:
+                    lista.append((q, an + rng.choice((-1, 1)) * rng.uniform(.5, 1.2), int(rng.integers(6, 15)), sp - 2 if sp > 3 else 2))
+
+    def cocci(raggio, quanti, storto):
+        """Pelle di coccodrillo: l'asfalto rotto in tanti pezzi; le fughe si perdono verso il bordo."""
+        n = int(round(quanti ** .5))      # un centro per quadretto, spostato: pezzi di misura simile
+        P = (np.stack(np.meshgrid(np.arange(n), np.arange(n)), -1).reshape(-1, 2) + rng.uniform(0, 1, (n * n, 2))) / n - .5
+        d = np.stack([np.hypot(xx + .012 * storto - a, yy - .012 * storto - b) for a, b in P])
+        i1, i2 = np.argsort(d, axis=0)[:2]
+        d1, d2 = np.take_along_axis(d, i1[None], 0)[0], np.take_along_axis(d, i2[None], 0)[0]
+        fuga = (d2 ** 2 - d1 ** 2) / (2 * np.hypot(*np.moveaxis(P[i1] - P[i2], -1, 0)))      # distanza vera dalla fessura
+        dentro = chiazza(0, 0, raggio, rng.uniform(1.0, 1.6), storto)
+        return np.clip(1.4 - fuga / .0055, 0, 1) * np.clip(dentro / .10 + .15, 0, 1), dentro
+
+    for t in range(32):
         storto, fine, macchia = (rumore(b, seme + 10 * t + i)[:L, :L] for i, b in enumerate((1.3, .7, 1.0)))
         k = np.ones((L, L))
-        if t < 12:
-            if 4 <= t < 8:                # scavo: striscia che serpeggia
-                largo = rng.uniform(.045, .075)
-                centro = rng.uniform(.03, .08) * np.sin(xx * rng.uniform(5, 11) + rng.uniform(0, 6.28))
-                dentro = np.minimum(largo - np.abs(yy - centro), (rng.uniform(.34, .43) - np.abs(xx)) * .7) + .008 * storto
+        if t < 20:
+            if t < 8:                     # rappezzi: soli, doppi (uno più vecchio sotto) o con un angolo in fuori
+                pezzi = [chiazza(0, 0, .37, rng.uniform(1.0, 1.7), storto)] if t % 3 == 0 else \
+                    [chiazza(-.12, rng.uniform(-.08, .08), .26, rng.uniform(1, 1.5), storto),
+                     chiazza(.15, rng.uniform(-.12, .12), .22, rng.uniform(1, 1.6), storto)]
+                if t % 3 == 2:            # fusi in uno solo
+                    pezzi = [np.maximum(*pezzi)]
+            elif t < 12:                  # scavi: dritti, larghi, a bivio
+                a, centro = striscia(-.45, .45, rng.uniform(.05, .085), storto)
+                if t >= 10:
+                    x = rng.uniform(-.15, .15)
+                    lato = 1 if t == 10 else -1
+                    b = np.minimum(.055 - np.abs(xx - x - .25 * yy), np.minimum((yy - centro) * lato, .40 - yy * lato)) + .008 * storto
+                    a = np.maximum(a, b)
+                pezzi = [a]
             else:
-                lungo = rng.uniform(1.0, 1.9)
-                an = np.arctan2(yy * lungo, xx)
-                onda = sum(rng.uniform(-.2, .2) / n ** .7 * np.cos(n * an + rng.uniform(0, 6.28)) for n in (1, 2, 3, 5, 7))
-                dentro = .33 * (1 + onda + .11 * storto) - np.hypot(xx, yy * lungo)
-            dentro = dentro + .006 * fine
-            m = np.clip(dentro / .02 + .5, 0, 1) * np.clip(.85 + .12 * macchia, .4, 1)      # consumata a chiazze
-            tono = 1.10 if t in (3, 11) else rng.uniform(.72, .86)
-            k *= 1 + (tono - 1) * m
-            k *= 1 - .3 * np.exp(-(dentro / .010) ** 2) * np.clip(.35 + .5 * macchia, 0, 1)   # bitume sul bordo
-        else:                             # crepa con qualche ramo
+                pezzi = [chiazza(0, 0, .34, rng.uniform(1.0, 1.7), storto)]
+            for n, dentro in enumerate(pezzi):
+                dentro = dentro + .006 * fine
+                m = np.clip(dentro / .02 + .5, 0, 1) * np.clip(.85 + .12 * macchia, .4, 1)       # consumata a chiazze
+                tono = 1.10 if t in (3, 7, 15) else rng.uniform(.68, .86)
+                k = k * (1 + (tono - 1) * m)
+                k *= 1 - .3 * np.exp(-(dentro / .010) ** 2) * np.clip(.35 + .5 * macchia, 0, 1)  # bitume sul bordo
+            if t >= 16:                   # buca che ha ceduto: attorno l'asfalto è tutto rotto
+                fughe, _ = cocci(.46, 60, storto)
+                k *= 1 - .5 * fughe * np.clip(.5 - pezzi[0] / .02, 0, 1)
+            elif t in (1, 6):             # rappezzo già crepato di suo
+                fughe, _ = cocci(.30, 26, storto)
+                k *= 1 - .4 * fughe
+        else:
             im = Image.new("L", (L, L), 0)
             d = ImageDraw.Draw(im)
-            rami = [(np.array((rng.uniform(.12, .22), rng.uniform(.4, .6))) * L, rng.uniform(-.3, .3), 34, 3)]
-            while rami:
-                q, an, passi, spesso = rami.pop()
-                for i in range(passi):
-                    an = an * .93 + rng.normal(0, .42)
-                    q2 = q + L * .021 * np.array((np.cos(an), np.sin(an)))
-                    d.line([tuple(q), tuple(q2)], fill=255, width=spesso if i < passi * .6 else max(1, spesso - 1))
-                    q = q2
-                    if spesso > 2 and rng.random() < .16:
-                        rami.append((q, an + rng.choice((-1, 1)) * rng.uniform(.6, 1.2), int(rng.integers(5, 13)), 2))
-            k *= 1 - .55 * np.asarray(im) / 255.0
-        cerchio = np.clip((.49 - np.hypot(xx, yy)) / .05, 0, 1)                             # niente tocca il bordo
-        r, c = divmod(t, 4)
+            fughe = 0
+            if t < 24:                    # lunga, con i rami
+                rami(d, (rng.uniform(.04, .08), rng.uniform(.42, .58)), 0, 42, 3, .40, .16)
+            elif t < 26:                  # due o tre crepe che corrono insieme
+                for y in rng.permutation((.36, .50, .63))[:t - 22]:
+                    rami(d, (rng.uniform(.08, .16), y), 0, int(rng.integers(28, 36)), 3, .30, .05)
+            elif t < 28:                  # a raggiera, da un punto che ha ceduto
+                n = int(rng.integers(5, 8))
+                for i in range(n):
+                    rami(d, (.5, .5), 6.28 * i / n + rng.uniform(-.35, .35), int(rng.integers(11, 21)), 3, .30, .12)
+            else:                         # pelle di coccodrillo, con una crepa che scappa via
+                fughe, dentro = cocci(rng.uniform(.34, .42), int(rng.integers(45, 95)), storto)
+                k *= 1 - .10 * np.clip(dentro / .12, 0, 1)
+                if t % 2:
+                    rami(d, (.5, .5), rng.uniform(0, 6.28), 20, 3, .35, .10)
+            k *= 1 - .58 * np.maximum(np.asarray(im) / 255.0, fughe)
+        cerchio = np.clip((.49 - np.hypot(xx, yy)) / .05, 0, 1)                                  # niente tocca il bordo
+        r, c = divmod(t, 8)
         foglio[r * L:(r + 1) * L, c * L:(c + 1) * L] = 1 + (k - 1) * cerchio
     return np.repeat((foglio * .8)[..., None], 3, axis=2)
 
