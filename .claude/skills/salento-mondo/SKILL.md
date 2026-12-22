@@ -70,9 +70,23 @@ L'aspetto del binario (disegni e pezzi 3D) lo fa `Tools/modelli/binario.py`, con
 `strade.json` ha per ogni tratto il campo `bordi` (muretto, guard-rail, o niente = si esce nei campi), scritto da
 `python3 Tools/bordi_strade.py` (`--mappa <file.png>` per controllarlo). Va rilanciato dopo `genera_minimappa.py`, che riscrive
 `strade.json`, e dopo `genera_rilievo.py`. Usa le posizioni vere di `Tools/sorgenti/bordi_veri.json` (`Tools/bordi_veri.py`: va
-rilanciato solo se cambiano i paesi collegati da una strada). Quanto è murata una strada: `muretti` (0-1) in `world.json`; l'utente
+rilanciato solo se cambiano i paesi collegati da una strada: completa quello che manca). Quanto è murata una strada: `muretti` (0-1) in `world.json`; l'utente
 vuole che la maggior parte abbia i bordi e che alcune restino aperte.
-**Attenzione**: dal 22/12/2026 `genera_minimappa.py` sposterebbe alcuni tracciati già provati (vedi `DA_FARE.md`): non rilanciarlo senza motivo.
+Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto).
+
+## Aggiungere una strada fra i paesi
+
+1. In `world.json`, in fondo a `roads` (l'ordine conta per i muretti): `id`, `name`, `kind` (`provinciale`, `litoranea` = segue la riva,
+   `statale`), `width`, `towns` (paesi, o un luogo a cui arriva già una strada). Scegli una strada che esiste davvero. Facoltativi:
+   `passa` ([lat, lon, ...] di un paesino vero che nel gioco non c'è), `svincolo` (id della superstrada: parte dalla sua bretella),
+   `bivio` + `bivioDopo` (si stacca da un'altra strada, a tanti metri dal paese).
+2. `python3 Tools/genera_minimappa.py --solo-strade`: traccia solo le strade che mancano in `strade.json` (`Tools/strade_nuove.py`), con
+   incroci, bivi, ponti e passaggi a livello. Zero righe "ATTENZIONE". Per ritentare toglila da `strade.json`.
+   `--da-capo` rifà tutte le strade e sposta quelle già provate, ferrovia compresa: non usarlo senza motivo.
+3. In ordine: `genera_rilievo.py` (poi controlla che gli scavi non siano enormi: dove serve cambia il punto di partenza),
+   `bordi_veri.py` (scarica solo le strade nuove; se il server risponde 504 rilancialo), `bordi_strade.py`, `genera_cartelli.py`
+   (se `cartelli.json` non cambia, annulla le immagini), `genera_minimappa.py`, di nuovo `bordi_strade.py`.
+4. Due strade si incrociano a raso solo se hanno un vertice in comune: lì il traffico può svoltare e le strisce si interrompono.
 
 ## Aggiungere o spostare un luogo
 
