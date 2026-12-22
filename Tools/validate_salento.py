@@ -4,6 +4,7 @@ Controlla i dati del Salento senza aprire Unity:
   - world.json: città, strade e luoghi (POI) coerenti, città dentro la costa
   - missioni: luoghi esistenti, prerequisiti esistenti, tipi di passo validi, tag usati prima di essere creati
               o dopo il loro 'despawn', modelli di veicoli e personaggi che esistono, timer lasciati accesi
+  - ferrovia: nessun binario di servizio contro le salite della linea di corsa verso i ponti
   - Docs/Salento/MODELLI_ELENCO.md: ogni modello di un luogo presente su disco deve esserci
   - VeicoliLontani: ogni veicolo ha la versione da lontano, fatta dal modello che c'è adesso
 
@@ -43,6 +44,48 @@ def point_in_poly(poly, x, y):
     return inside
 
 
+def binari_contro_salite(world):
+    """Binari di servizio (a terra) che finiscono dentro o contro le salite della linea di corsa verso i ponti."""
+    percorso = os.path.join(RES_ROOT, "Salento", "strade.json")
+    if not os.path.exists(percorso):
+        return
+    celle = {}      # punti del binario rialzato di almeno mezzo metro, uno al metro, a celle di 10 m
+    for r in json.load(open(percorso, encoding="utf-8"))["roads"]:
+        v, s = r.get("rialzi") or [], 0.0
+        if r["id"] != "ferrovia" or not v:
+            continue
+        luci = [(v[i] - v[i + 1], v[i] + v[i + 1]) for i in range(0, len(v), 2)]
+        p = list(zip(r["points"][::2], r["points"][1::2]))
+        for a, b in zip(p, p[1:]):
+            n = math.dist(a, b)
+            for k in range(max(1, math.ceil(n))):
+                q = k / max(1, math.ceil(n))
+                su = max(0.0, 1 - min(max(0.0, da - s - n * q, s + n * q - al) for da, al in luci) / 120)     # Ferrovia.Rampa
+                if 4.6 * su * su * (3 - 2 * su) > 0.5:                                                      # Ferrovia.Alto
+                    x, z = a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q
+                    celle.setdefault((int(x // 10), int(z // 10)), []).append((x, z))
+            s += n
+    gioco = Proiezione(world).gioco
+    for t in world["towns"]:
+        f = os.path.join(RES_ROOT, "Salento", "towns", t["id"] + ".json")
+        if not os.path.exists(f):
+            continue
+        cx, cz = gioco(t["lat"], t["lon"])
+        for w in json.load(open(f, encoding="utf-8"))["ways"]:
+            if w["kind"] != "rail":
+                continue
+            p = list(zip(w["points"][::2], w["points"][1::2]))
+            for a, b in zip(p, p[1:]):
+                n = max(1, math.ceil(math.dist(a, b)))
+                punti = [(cx + a[0] + (b[0] - a[0]) * k / n, cz + a[1] + (b[1] - a[1]) * k / n) for k in range(n + 1)]
+                male = next(((x, z) for x, z in punti for i in (-1, 0, 1) for j in (-1, 0, 1)
+                             for c in celle.get((int(x // 10) + i, int(z // 10) + j), ()) if math.dist(c, (x, z)) < 3.9), None)
+                if male:
+                    errors.append(f"towns/{t['id']}.json: un binario di servizio finisce contro la salita della ferrovia a "
+                                  f"[{male[0]:.0f}, {male[1]:.0f}] (metti lo scalo in Tools/sorgenti/ferrovia.json e rilancia ferrovia.py)")
+                    break
+
+
 def main():
     world = json.load(open(os.path.join(ROOT, "world.json"), encoding="utf-8"))
     shops_path = os.path.join(ROOT, "negozi.json")
@@ -52,6 +95,7 @@ def main():
     pois = {p["id"]: p for p in world["pois"]}
     coast = [(c["lon"], c["lat"]) for c in world["coastline"]]
 
+    binari_contro_salite(world)
     dup = set(towns) & set(pois)
     if dup:
         errors.append(f"id usati sia per città che per POI: {dup}")

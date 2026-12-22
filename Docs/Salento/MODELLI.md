@@ -46,8 +46,32 @@ Misure e orientamento dall'ingombro reale su OpenStreetMap. Script: `Tools/model
 ![Campagna](modelli/campagna.png)
 
 `Tools/modelli/props_campagna.py` crea 4 ulivi secolari, 2 ulivi seccati dalla Xylella e 2 pajare, esportati come
-JSON leggero in `Resources/Salento/Props/`: il gioco li copia migliaia di volte nella campagna. I muretti a secco
-hanno la sezione a trapezio e la texture delle pietre (`Resources/Salento/Textures/muretto.jpg`).
+JSON leggero in `Resources/Salento/Props/`: il gioco li copia migliaia di volte nella campagna.
+
+![Muretti a secco e guard-rail](modelli/muretti.jpg)
+
+**Binario**: `python3 Tools/modelli/binario.py` (numpy e pillow, niente Blender) disegna la massicciata con le traversine, i bordi
+sfrangiati e la rotaia, e crea 8 moduli da 3 m tutti diversi (traversine, piastre, sassi, ciuffi d'erba). In gioco
+(`Scripts/World/Ferrovia.cs`) la striscia corre su tutta la linea e i moduli si vedono entro 70 m, sopra le traversine dipinte.
+Le misure sono in tutti e due i file: se ne cambi una, cambiala nell'altro.
+
+**Ponti**: `python3 Tools/modelli/ponti.py` (numpy e pillow, niente Blender) disegna cemento, travi di ferro e rete. Le forme le
+costruisce il gioco: `Scripts/World/Viadotti.cs` (terrapieni, cavalcavia) e `Ferrovia.cs` (ponti di ferro). L'erba delle scarpate
+è lo shader del terreno con `_Scarpata` a 1, così al piede si confonde col suolo intorno.
+
+**Muretti a secco**: `python3 Tools/modelli/muretto_secco.py` (numpy e pillow, niente Blender) crea 16 pezzi da 2 m tutti
+diversi (12 interi, 4 mezzo crollati, circa 1.300 triangoli) e 2 testate. Le pietre sono sparse a caso: poche grandi, molte medie,
+zeppe nei buchi. Tre tipi di giunto fanno combaciare i pezzi in qualsiasi ordine, così il disegno non si ripete.
+In gioco (`Scripts/World/Muretto.cs`) ogni muretto ha la sua altezza, la sua tinta e il suo stato; le pietre si disegnano entro
+80 m, più lontano resta il nucleo con la stessa faccia dipinta. Se cambi l'elenco dei pezzi, cambialo in tutti e due i file.
+Gli stessi pezzi dividono i campi (`Scripts/World/MurettiCampi.cs`), creati solo attorno alla camera.
+
+**Arredi dei campi**: `python3 Tools/modelli/campagna_arredi.py` (Python e basta, senza Blender) crea quello che riempie i campi: fichi
+d'India, agave, vigna ad alberello e a spalliera, orti, spaventapasseri, erba, balle di fieno, serra, pannelli solari, tre
+casolari, pozzo, vasca, menhir, dolmen, specchia, legna, cassette, traìno, palo e filo della luce, più le texture
+`Textures/props/cmp_*.png`. Nel JSON la voce `box` sono le scatole di collisione. Li dispone `Scripts/World/Colture.cs`, campo per
+campo attorno alla camera. La pietra a secco di pajare, casolari in rovina e specchie è `Resources/Salento/Textures/muretto*.png`
+(per le pajare in tre versioni: chiara, dorata, vecchia; `Tools/genera_texture_suoli.py`).
 
 Sono **modelli stilizzati** (poche centinaia/migliaia di facce, colori pieni): riconoscibili, ma non copie esatte.
 Ogni modello è uno script Python: si apre, si cambia una misura, si rilancia.
@@ -99,7 +123,7 @@ annotato come dice la skill.
 | **Unità** | 1 unità = 1 metro. Una porta è alta circa 2,2 m. |
 | **Punto di origine (pivot)** | Al centro della **base** dell'edificio, a quota 0. |
 | **Orientamento** | La **facciata** deve guardare verso **-Z** (all'indietro rispetto alla freccia blu di Unity). Il gioco poi ruota il modello secondo il campo `heading` del luogo. |
-| **Peso** | Un monumento sta sotto i 15.000 triangoli (`STILE.md`), un edificio comune in poche migliaia. Texture piccole, 128–256 px, filtrate. |
+| **Peso** | Nessun tetto di triangoli da vicino (deciso dall'utente, dicembre 2026), purché un telefono regga: conta che somigli al vero. La versione da lontano sta sotto i 25.000 (la limita l'esportatore) e le collisioni restano semplici. Texture piccole, 128–256 px, filtrate. |
 | **Collisioni** | Aggiungi un **Mesh Collider** (o dei Box Collider semplici) al prefab, sennò si passa attraverso i muri. |
 | **Formato** | Esporta in **FBX** o **glTF** (per il glTF serve il pacchetto *glTFast* in Unity). |
 
@@ -119,11 +143,11 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 
 | Luogo (id in `world.json`) | Script | Note |
 |---|---|---|
-| `galatina_chiesa_madre` | `Modelli/galatina_chiesa_madre.py` | Facciata dalle foto, iscrizioni e stemma veri |
+| `galatina_chiesa_madre` | `Modelli/galatina_chiesa_madre.py` | Tutta modellata, misure da cinque foto con la fotocamera ricostruita: due ordini, tre portali, sette santi, volute e pigne, conchiglia con la croce, sagrato a gradini, iscrizioni vere (147k triangoli) |
 | `galatina_piazza` | `Modelli/piazza.py` | Basolato sulla sagoma OSM, lampioni, panchine, cestini |
 | `galatina_bar` | `Modelli/piazza.py` | Bar Sport (di fantasia), ingombro 12 x 9 m come il segnaposto |
 | `galatina_pasticceria` | `Modelli/piazza.py` | Pasticceria De Paolis (di fantasia) |
-| `galatina_cappella` | `Modelli/piazza.py` | Cappella di San Paolo: ricostruzione verosimile, non da foto |
+| `galatina_cappella` | `Modelli/galatina_cappella.py` | Cappella di San Paolo dentro Palazzo Tondi-Vignola, misurata su cinque foto: facciata col balcone, cappella con l'altare, androne e corte col pozzo di San Paolo, tutti visitabili |
 | `galatina_pupa` | `Modelli/piazza.py` | Fontana della Pupa (Piazza Alighieri) con palme Washingtonia |
 | `lecce_porta_napoli` | `Modelli/monumenti.py` | Porta Napoli dalle foto Wikimedia, allineata alla sagoma OSM, stemma di Carlo V e iscrizione |
 | `lecce_santoronzo` | `Modelli/monumenti.py` | Colonna di Sant'Oronzo dalle foto Wikimedia: piedistallo, doppio capitello barocco, statua in bronzo |
@@ -133,6 +157,7 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 | `masseria_li_ragni` | `Modelli/monumenti.py` | Masseria fortificata salentina con torre colombaia, portale carraio apribile e corte con arredi CC0 |
 | `galatina_stazione` | `Modelli/citta_salento.py` | Stazione di Galatina, tutta modellata: pianta, pensilina e marciapiedi da OpenStreetMap; fronte (lesene a bugne, tre arcate vetrate, nicchie, attico a gradino, insegna verde) e pensilina a piramidi dalle foto; lato binari, giardini e casotto plausibili. Le palme sono la `palma_2` della libreria (campo `arredi`). 36k triangoli, collisioni a mano. Fonti in `Tools/sorgenti/galatina_stazione/LEGGIMI.md` |
 | `nardo_piazza` | `Modelli/citta_salento.py` | Piazza Salandra (Nardò), tutta modellata: pianta da OpenStreetMap; Guglia dell'Immacolata ottagonale (stemmi, mensoloni a voluta, festone, quattro statue, pannelli scolpiti, pinnacoli, sfera e statua con l'aureola di stelle), Palazzo di Città col loggiato a sette arcate e l'orologio, Sedile con gli arconi a grata e le tre statue, San Trifone, case del perimetro coi balconi, selciato, panchine e lampioni; lumi a muro; alzati da foto Wikimedia (76k triangoli); infissi con traversi e persiane, portoni a pannelli, dentelli, balaustrini, grondaie, comignoli, vasi e tavolini (dettagli plausibili) |
+| `nardo_san_domenico` | `Modelli/citta_salento.py` | Chiesa di San Domenico (Nardò), tutta modellata: colonne binate, erme e telamoni scolpiti, portale, ordine alto coi due santi, fianco, testata del transetto dietro la Fontana del Toro, campanile; misure da tre foto con la fotocamera ricostruita (106k triangoli) |
 | `gallipoli_castello` | `Modelli/citta_salento.py` | Castello di Gallipoli col Rivellino, tutto modellato: pianta da OpenStreetMap; due torri tonde con archetti pensili e bandiera, mura a scarpa col cordone, torrione poligonale, portale con la scritta, cortile col pozzo, Rivellino con la casamatta, passerella di legno, ex mercato coperto col passaggio; piede delle mura fin sotto il mare, banchina con barche, bitte, lampioni e reti, cespugli di cappero sulle scarpe, scultura del riccio; 68k triangoli (LOD1 20k). Fonti in `Tools/sorgenti/gallipoli_castello/LEGGIMI.md` |
 | `otranto_cattedrale` | `Modelli/citta_salento.py` | Cattedrale di Otranto, tutta modellata: pianta da OpenStreetMap; facciata a salienti col rosone a sedici raggi, portale barocco con colonne binate, stemma e angeli, monofore, tetti a falde, sagrato di Piazza Basilica e Torre Campanaria con la vela (posizione stimata); colonne scanalate, dentelli, borchie della porta, rosone a tre giri di trafori, lesene e archetti pensili sui fianchi, lampioni e panchine sul sagrato; interni visitabili dal portale aperto: tre navate su colonne, soffitto a cassettoni dorati, mosaico con l'Albero della Vita lungo la navata, arco trionfale, presbiterio col coro, pulpito, banchi e Cappella dei Martiri ottagonale con sette teche di teschi e ossa, altare, Madonna dorata e stemma con l'aquila; 110k triangoli (LOD1 17k). Fonti in `Tools/sorgenti/otranto_cattedrale/LEGGIMI.md` |
 | `lecce_duomo` | `Modelli/citta_salento.py` | Piazza Duomo a Lecce, tutta modellata: pianta da OpenStreetMap; Duomo con la facciata nord (colonne, nicchie, balaustra, edicola di Sant'Oronzo) e la facciata ovest (plausibile), campanile di 70 m a cinque piani con balaustre, monofore e cupolino, Episcopio col loggiato e l'orologio, Seminario a bugne col portale e la trifora, palazzi gemelli e propilei dell'ingresso; colonne scanalate con capitelli, statue nelle nicchie, porte con le ante, mensole, urne e rosette sul campanile, semicolonne e lanterne dell'Episcopio, bugne e mensole del Seminario, persiane, lastricato con la guida chiara sull'asse e le lastre in diagonale, lampioni; terrazzi con parapetti e torrini (plausibili), cortile del Seminario col pozzo (stimato); 91k triangoli (LOD1 20k). Fonti in `Tools/sorgenti/lecce_duomo/LEGGIMI.md` |
@@ -173,7 +198,7 @@ I veicoli sono più sotto, in "Veicoli".
 ## Da quali monumenti partire
 
 1. **Chiesa Madre dei SS. Pietro e Paolo** (Piazza San Pietro): è dove inizia la storia.
-2. **Cappella di San Paolo**: è piccola, quindi facile da scansionare, ed è il cuore del tema della taranta.
+2. **Cappella di San Paolo**: è una stanza sola, quindi facile da scansionare, ed è il cuore del tema della taranta.
 3. **Basilica di Santa Caterina d'Alessandria**.
 4. Fuori Galatina: **Guglia di Soleto**, **Faro di Leuca**, **Castello di Otranto**.
 
@@ -298,12 +323,17 @@ Ogni FBX è diviso in parti con un nome, così il gioco le accende, le spegne e 
 - moduli dell'Officina Don Mimmo (`Mod_Opt_*`, spenti finché non li compri): alettone, minigonne, presa d'aria.
 - sportelli (auto, furgoni, camion e Ape; bus e moto no): `Porta0..3`, con l'origine sulla cerniera davanti. 0 guidatore, 1 passeggero, 2 e 3 dietro.
   Sotto c'è un abitacolo vero (pavimento, sedili, plancia), perché la scocca viene scavata;
+  Sulle auto di `Modelli/veicoli_esterni.json` si aprono i due davanti: la linea del taglio, letta sulla fessura vera di ogni
+  modello, sta in `Modelli/sportelli.json` e `Modelli/sportelli.py` ci fa bordo spesso, pannello interno, battuta e
+  cerniera. Si legge e si controlla con `Tools/linea_sportelli.py` (metodo: skill `salento-modelli-3d`, `sportelli.md`);
 - vetri (tutti i veicoli con un vetro: anche furgoni `Vetro_Dietro0/1`, bus `Vetro_Lato0..N`, cupolino e parabrezza delle moto): `Vetro_Parabrezza`, `Vetro_Lunotto`, `Vetro_Lato0/1` e `Vetro_Porta0..3`. In gioco conta solo il prefisso `Vetro_`. Quelli delle porte sono
   figli dello sportello e si aprono con lui;
+- fari a scomparsa: `Faro0` (sinistra) e `Faro1` (destra), con l'origine sul bordo dietro del coperchio;
+- uno sportello con dentro un punto vuoto `Verso_Su*` si apre ruotando in alto (Lamborghina Diavulu);
 - i tratti di modanature, fasce e strisce che stanno su uno sportello sono figli dello sportello e si chiamano
   `<pezzo>_P0..3` (es. `Mod_Fascia_P0`).
 
-In gioco se ne occupa `Core/CarParts.cs`: apre gli sportelli quando sali e scendi, crepa e rompe i vetri con colpi e
+In gioco se ne occupa `Core/CarParts.cs`: apre gli sportelli quando sali e scendi, alza i fari a scomparsa quando si accendono le luci, crepa e rompe i vetri con colpi e
 urti, storce i paraurti e spegne i fari. L'officina rimette tutto a posto.
 
 ![Sportelli aperti e danni](veicoli_sportelli.png)

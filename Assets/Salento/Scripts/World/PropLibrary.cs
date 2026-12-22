@@ -14,7 +14,7 @@ namespace Salento.World
         // tex (facoltativo): texture in Resources/Salento/Textures/<tex>; uv (facoltativo): coordinate texture per vertice
         [Serializable] class PropMat { public string name; public string tex; public bool cutout; public List<float> color = new List<float>(); }
         [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<float> uv = new List<float>(); public List<int> t = new List<int>(); }
-        [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); }
+        [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); public List<float> box = new List<float>(); }
 
         class Part
         {
@@ -27,6 +27,7 @@ namespace Salento.World
         }
 
         readonly Dictionary<string, List<Part>> m_props = new Dictionary<string, List<Part>>();
+        readonly Dictionary<string, List<float>> m_scatole = new Dictionary<string, List<float>>();
         readonly Dictionary<string, List<(Mesh, Material)>> m_merged = new Dictionary<string, List<(Mesh, Material)>>();
 
         static Bounds PartBounds(Part p)
@@ -103,6 +104,7 @@ namespace Salento.World
                         parts.Add(part);
                     }
                     lib.m_props[ta.name] = parts;
+                    if (json.box != null && json.box.Count > 0) lib.m_scatole[ta.name] = json.box;
                 }
                 catch (Exception e)
                 {
@@ -113,6 +115,25 @@ namespace Salento.World
         }
 
         public bool Has(string name) => m_props.ContainsKey(name);
+
+        /// <summary>La mesh di un oggetto con un materiale solo (i pezzi di muretto), per chi lo disegna da sé; null se manca.</summary>
+        public Mesh Forma(string name)
+        {
+            if (!m_props.TryGetValue(name, out var parts)) return null;
+            if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
+            return merged[0].Item1;
+        }
+
+        /// <summary>Le mesh del modello, una per materiale: per chi lo disegna da sé (Colture). Null se non c'è.</summary>
+        public List<(Mesh mesh, Material mat)> Pezzi(string name)
+        {
+            if (!m_props.TryGetValue(name, out var parts)) return null;
+            if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
+            return merged;
+        }
+
+        /// <summary>Scatole di collisione del modello, sei numeri l'una (centro x y z, lati x y z); null = ci si passa attraverso.</summary>
+        public List<float> Scatole(string name) => m_scatole.TryGetValue(name, out var b) ? b : null;
 
         /// <summary>Un oggetto vero e a sé (non fuso nelle mesh del paese, non posato sul terreno): per i pezzi che si
         /// muovono, come la serranda di un'officina, o che stanno altrove, come un interno. Senza collider.</summary>
@@ -156,6 +177,14 @@ namespace Salento.World
             var trs = Matrix4x4.TRS(pos, Quaternion.Euler(0, yawDeg, 0), scale);
             foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, tinta != null ? tinta(mat) : mat, trs, drawDistance, ombre);
             if (Albero(name)) Tronco(parts, pos, scale.x);
+        }
+
+        /// <summary>Una copia con la sua matrice (es. inclinata come il terreno): la quota la aggiunge il rilievo.</summary>
+        public void AddInstanced(string name, Matrix4x4 trs, float drawDistance, bool ombre, Func<Material, Material> tinta = null)
+        {
+            if (!m_props.TryGetValue(name, out var parts)) return;
+            if (!m_merged.TryGetValue(name, out var merged)) m_merged[name] = merged = Merge(name, parts);
+            foreach (var (mesh, mat) in merged) PropInstancer.Add(mesh, tinta != null ? tinta(mat) : mat, trs, drawDistance, ombre);
         }
 
         /// <summary>Tutte le varianti con questo prefisso (es. "ulivo_" → ulivo_1..4).</summary>

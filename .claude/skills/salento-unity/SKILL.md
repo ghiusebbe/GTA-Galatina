@@ -21,7 +21,12 @@ poi cerca `error CS` nel log.
 | `World/SalentoWorld.cs` | Costruisce tutto da `world.json`: costa, paesi, strade, luoghi; posizioni dei POI |
 | `World/OsmTownBuilder.cs`, `TownGenerator.cs` | Paesi da OSM o procedurali |
 | `World/LandmarkBuilder.cs` | Monumenti: prefab da `Resources/Salento/Landmarks/<id>`, altrimenti forma generata |
-| `World/CountrysideGenerator.cs` | Campagna: muretti a secco (`MeshBatcher.AddWall`, 0,5-0,85 m di spessore), ulivi, campi |
+| `World/CountrysideGenerator.cs` | Campagna: muretti lungo le strade, alberi campo per campo |
+| `World/Campi.cs` | Forma dei campi (contrade, strisce, campi). Le stesse formule sono in `Resources/Salento/Terreno.shader`, funzione `campi`: vanno cambiate insieme |
+| `World/Colture.cs` | Che cosa c'è in ogni campo (vigne, orti, serre, casolari, fichi d'India, pali della luce): solo attorno alla camera, tutto dal caso fisso di `Campi.Campo.Caso`. Gli alberi di `CountrysideGenerator` ci girano attorno (`Punto`, `UsoDi`) |
+| `World/MurettiCampi.cs` | Muretti veri sui confini dei campi, creati solo attorno alla camera |
+| `World/Muretto.cs` | Muretto a secco a pezzi: nucleo con collisione + pietre in instancing entro 80 m |
+| `World/Viadotti.cs` | Ponti e terrapieni di strade e ferrovia (i punti da `strade.json`: `ponti`, `rialzi`) |
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |

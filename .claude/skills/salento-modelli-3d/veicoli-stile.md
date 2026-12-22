@@ -11,7 +11,7 @@ Deciso dall'utente (dic 2026): **tutti i mezzi devono somigliare a questi**. Il 
   motore, griglie), `Suspension`, `Interior`, `Steering_Wheel`, `Headlights` + `Headlights_Glass`, `Brakelights`,
   `Reverse`, `Blinkers`, `Taillights_Glass`, `Windshield`, `Glass_Rear`, `Glass_Driver/Passenger`, `Glass`,
   `Numberplates_Front/Rear`, `Body_Badges`, `Wheel_FL/FR/RL/RR` + `Caliper`, varianti (`Kit`, `Trim`, `Spoiler`).
-  Le portiere **non** sono staccate (le auto non le aprono); il Nevada ha cofano e sponda con il perno.
+  Le portiere **non** sono staccate: le taglia `Modelli/sportelli.py` (vedi `sportelli.md`); il Nevada ha cofano e sponda con il perno.
 - **Carrozzeria senza texture**: un materiale tinta unita, lucido. I dettagli (linee delle portiere, prese d'aria,
   modanature) sono **nella geometria**, con normali morbide e spigoli vivi solo dove serve.
 - **Triangoli**: carrozzeria 1.500-2.800, ogni ruota 900-1.150, interni 700-3.700, sotto 3.600-6.000;
@@ -97,16 +97,17 @@ all'auto italiana vera (es. Kiri '86 per la Prisma, Tozzo '98 per la 156, LCT 30
 le auto da poliziotti, taxi e camion americani si lasciano stare. Elenco di cosa sostituisce cosa: `Modelli/veicoli_esterni/LEGGIMI.md`.
 
 Se l'utente trova un altro modello della stessa serie, va solo aggiunto a `veicoli_esterni.json` (id, zip, muso,
-lunghezza) e controllato in anteprima: le regole sui nomi dei pezzi funzionano già per tutta la serie.
+lunghezza) e controllato in anteprima: le regole sui nomi dei pezzi funzionano già per tutta la serie. Poi la linea degli
+sportelli (`sportelli.md`).
 
-## Sportelli apribili (`"sportelli": true`)
+## Sportelli e fari che si aprono
 
-- `sportelli()` in `Modelli/veicoli_esterni.py` ritaglia gli sportelli davanti seguendo i vetri laterali del modello
-  (Glass_Driver / Glass_Passanger): tagli dritti, pannello interno scuro, cerniera davanti, vetro figlio dello sportello.
-  Provato su tutta la serie (dic 2026): va bene quasi ovunque; sui modelli senza vetri separati (422, 588) non fa
-  niente; sulla Campagnola 400 viene male ed è spento.
-- Dopo aver spostato l'oggetto porta serve `view_layer.update()`, altrimenti la livrea dipinta finisce storta sullo sportello.
-- Il gioco apre solo i due davanti (`CarParts`: Porta0 guida, Porta1 passeggero).
+- **Sportelli davanti** (`Porta0` guida, `Porta1` passeggero): linea in `Modelli/sportelli.json`, taglio con spessore,
+  battuta e cerniera in `Modelli/sportelli.py`. Metodo, comandi e controlli in `sportelli.md`: leggilo prima di
+  toccare una portiera o di aggiungere un'auto. Un'auto senza linea resta con gli sportelli chiusi.
+- **Fari a scomparsa**: pezzi `Popup_*` (o i coperchi mandati a `"Faro"` con `"pezzi"`) diventano `Faro0` / `Faro1` col perno sul
+  bordo dietro; `CarParts` li alza di 38° con le luci. Se il modello ha solo i coperchi, `"fari_scomparsa"` aggiunge la
+  cassetta coi fari (413). I 38° stanno in `LampAngle` (C#) e `FARO_ALZATO` (convertitore e ricetta): vanno cambiati insieme.
 
 ## Material System della serie
 
@@ -126,10 +127,37 @@ Metodo per fare un veicolo da zero che stia accanto alla serie (primo: l'Ape 50,
    Headlights, Taillights, Numberplate_*, Interior*, Bottom*/Suspension*, *Trim*, Wheel_FL/RL/RR): il
    convertitore li riconosce da solo. La vernice è `<nome>_Bodymat` (bianca), le luci `<nome>_Lights`
    (diventano "fanale" con la texture); fessure e maniglie vanno sul punto nero `UV_SCURO` di UCB_GenMaskTrim.
-3. `esporta_zip` scrive `Modelli/veicoli_esterni/<nome>_officina.zip`; la voce in `veicoli_esterni.json` ha
+3. La ricetta finisce con `off.consegna()`: lanciata con `-- <cartella>` è una prova (salva lì `.blend`,
+   triangoli e zip, da guardare con `Tools/officina_viste.py`); senza, scrive
+   `Modelli/veicoli_esterni/<nome>_officina.zip` (le ricette vecchie chiamano `esporta_zip`). La voce in
+   `veicoli_esterni.json` ha
    `"autore": "GTA-Galatina"` e passa da `veicoli_esterni.py` come un modello scaricato (sportelli, targa,
-   budget, texture a 256 px). Opzioni nate qui: `"ruote": 3` (Ape: davanti Ruota0, Ruota1 vuoto) e
-   `"fessure": true` (linea scura di 7 mm lungo il bordo degli sportelli).
-4. `scatola` ritorna le **facce** (lo smusso rifà i vertici); gli sportelli si tagliano anche in alto (`z_su`),
-   altrimenti il bordo sopra il finestrino viene a dente di sega.
-Niente Pillow: gira anche sul PC dell'utente col Python di Blender. Sportelli spenti anche su 403 (Smart) e 423 (Bokaroo): vengono male.
+   budget, texture a 256 px). Opzioni nate qui: `"ruote": 3` (Ape: davanti Ruota0, Ruota1 vuoto). La linea
+   degli sportelli va in `Modelli/sportelli.json` (`sportelli.md`).
+4. **Da un disegno in proiezione ortogonale**: l'utente vuole il modello *uguale* alle viste e a ogni linea del
+   disegno, non "ispirato". Il procedimento completo (riferimenti da internet, calibrazione con
+   `Tools/tavola_disegno.py`, linee tracciate, metodo per le auto a sezioni, banco di prova) è nella skill
+   `salento-veicolo-da-disegni`. Qui sotto il metodo ad anelli, valido per i **mezzi squadrati** (Ape, furgoni):
+   per le auto tondeggianti non funziona (599 bocciata).
+   Per l'Ape: `Tools/sagome_da_proiezioni.py` riempie le viste, toglie ruote, cassone e specchietti
+   (restano pezzi a sé) e scrive il contorno di ogni vista, lisciato lungo la linea e poi semplificato;
+   `kit.scafo_ad_anelli` fa la carrozzeria con un anello orizzontale (`rettangolo_tondo`) per ogni quota: muso
+   dal fianco (meglio una tabella `MUSO = [(z, y)]` ripulita dai tremolii del tratto), mezza larghezza dal fronte,
+   e lungo il fianco la larghezza della sagoma "sopra". Quote fitte dove il profilo cambia (base del parabrezza,
+   tetto), rade dove è dritto: oblique lisce, spigoli morbidi, 3.000-3.500 triangoli. Lascia fuori dagli anelli
+   quello che nel disegno sta davanti o di lato (parafango, cassone: `muso=`, `mezza_max=`, `y_pianta=`) e fallo
+   come pezzo a parte con le sue tabelle (`kit.loft` di sezioni). Da non rifare: l'intersezione delle tre sagome
+   (`kit.scafo_da_sagome`) viene "scolpita" a facce piatte; anelli coi punti presi a distanza uguale lungo il
+   contorno o a raggiera fanno pieghe; fette lungo Y su griglia fissa fanno scalini sulle oblique.
+   Solchi e modanature come nella serie: `rilievi=[kit.solco(z), kit.modanatura(z)]` aggiunge anelli rientrati o
+   sporgenti; il fondo dei solchi e la faccia del listello vanno nel materiale 1 (scuro, `UV_SCURO`), altrimenti
+   bianco su bianco non si leggono. Le fessure degli sportelli seguono solo i bordi veri del taglio.
+   `kit.Sagome` dà le misure per appoggiarci fari e dettagli.
+   Le costanti del disegno (bordi, terra, ruota) sono in cima allo script. Il disegno non entra nel progetto, solo
+   il JSON. Controllo: le viste del modello (`livree_viste.py` fa anche "fronte") con le linee del disegno sopra,
+   e la coincidenza delle sagome piene (intersezione / unione, senza la linea di terra): Ape 50 fianco 95%,
+   fronte 97%, sopra 97%. Quasi sempre lo scarto sono pezzi sotto (silenziatore, fiancate, paraspruzzi): guarda
+   il disegno ingrandito in quella zona prima di toccare la carrozzeria.
+5. `scatola` ritorna le **facce** (lo smusso rifà i vertici). Un piano di `taglia` che cade su uno spigolo già
+   esistente lascia facce di area zero (sbarrette nere sui vetri dell'Ape): `taglia` ora le toglie da sola.
+Niente Pillow: gira anche sul PC dell'utente col Python di Blender.

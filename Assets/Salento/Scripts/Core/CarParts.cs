@@ -7,21 +7,32 @@ namespace Salento.Core
     /// Parti mobili e rompibili dei veicoli esportati da Modelli/veicoli.py:
     ///   - Porta0..3: sportelli con il perno sulla cerniera (0 guidatore, 1 passeggero, 2 e 3 dietro);
     ///   - Vetro_Parabrezza, Vetro_Lunotto, Vetro_Lato0/1, Vetro_Porta0..3: lastre che si crepano e si rompono;
+    ///   - Faro0/1: fari a scomparsa con il perno sul bordo dietro, si alzano quando si accendono le luci;
     ///   - ParaurtiAnt/Post e FariAnt/Post: si storcono e si spengono con le botte.
+    /// Uno sportello con dentro un punto vuoto "Verso_Su*" si apre ruotando in alto e in avanti invece che di lato.
     /// I mezzi senza questi pezzi (furgoni, camion, moto) non creano nulla: Car tiene il riferimento a null.
     /// </summary>
     public sealed class CarParts
     {
         const float OpenAngle = 64f;
+        const float LampAngle = 38f;   // la cassetta dei fari è modellata per questi gradi (FARO_ALZATO negli script Blender)
 
         sealed class Door
         {
             public Transform t;
             public Quaternion rest;
-            public Vector3 axis;      // asse verticale dell'auto visto dallo sportello
+            public Vector3 axis;      // asse della cerniera (verticale, o trasversale se si apre in su) visto dallo sportello
             public float sign;        // +1 sportelli di sinistra, -1 di destra
             public float angle, target, ajar, closeAt = -1f;
             public bool front, left, gone;
+        }
+
+        sealed class Lamp
+        {
+            public Transform t;
+            public Quaternion rest;
+            public Vector3 axis;      // asse trasversale dell'auto visto dal faro
+            public float angle, target;
         }
 
         sealed class Pane
@@ -45,9 +56,11 @@ namespace Salento.Core
 
         readonly Car m_car;
         readonly List<Door> m_doors = new List<Door>(4);
+        readonly List<Lamp> m_lamps = new List<Lamp>(2);
         readonly List<Pane> m_panes = new List<Pane>(8);
         Bumper m_front, m_rear;
         int m_moving;
+        bool m_lightsOn;
 
         static Material s_cracked, s_deadLight, s_shard;
 
@@ -67,6 +80,7 @@ namespace Salento.Core
             {
                 string n = t.name;
                 if (n.Length == 6 && n.StartsWith("Porta") && char.IsDigit(n[5])) p.AddDoor(t);
+                else if (n == "Faro0" || n == "Faro1") p.AddLamp(t);
                 else if (n.StartsWith("Vetro_"))
                 {
                     var r = t.GetComponent<MeshRenderer>();
@@ -84,16 +98,30 @@ namespace Salento.Core
             return p;
         }
 
+        void AddLamp(Transform t)
+        {
+            m_lamps.Add(new Lamp
+            {
+                t = t,
+                rest = t.localRotation,
+                axis = Quaternion.Inverse(t.rotation) * m_car.transform.right,
+            });
+        }
+
         void AddDoor(Transform t)
         {
             Vector3 local = m_car.transform.InverseTransformPoint(t.position);
+            bool up = false;
+            foreach (Transform c in t) up |= c.name.StartsWith("Verso_Su");
+            // verso l'alto: attorno all'asse trasversale, appena girato perché salendo si scosti dal tetto
+            Vector3 hinge = up ? m_car.transform.right + m_car.transform.forward * (local.x < 0f ? 0.176f : -0.176f) : m_car.transform.up;
             m_doors.Add(new Door
             {
                 t = t,
                 rest = t.localRotation,
-                axis = Quaternion.Inverse(t.rotation) * m_car.transform.up,
+                axis = Quaternion.Inverse(t.rotation) * hinge.normalized,
                 left = local.x < 0f,
-                sign = local.x < 0f ? 1f : -1f,
+                sign = up || local.x < 0f ? 1f : -1f,
                 front = t.name[5] < '2',
             });
         }
@@ -131,7 +159,21 @@ namespace Salento.Core
             d.closeAt = Time.time + Mathf.Max(0.15f, hold);
         }
 
-        /// <summary>Apre o chiude tutti gli sportelli (vetrina dell'officina, relitti).</summary>
+        /// <summary>Luci accese o spente: i fari a scomparsa si alzano o rientrano.</summary>
+        public void SetLights(bool on)
+        {
+            m_lightsOn = on;
+            RaiseLamps(on);
+        }
+
+        void RaiseLamps(bool up)
+        {
+            if (m_lamps.Count == 0) return;
+            for (int i = 0; i < m_lamps.Count; i++) m_lamps[i].target = up ? LampAngle : 0f;
+            m_moving = Mathf.Max(1, m_moving);
+        }
+
+        /// <summary>Apre o chiude tutti gli sportelli, e con loro i fari a scomparsa (vetrina dell'officina).</summary>
         public void SetAllDoors(bool open)
         {
             for (int i = 0; i < m_doors.Count; i++)
@@ -141,6 +183,7 @@ namespace Salento.Core
                 d.closeAt = -1f;
                 d.target = open ? OpenAngle : d.ajar;
             }
+            RaiseLamps(open || m_lightsOn);
             m_moving = Mathf.Max(1, m_moving);   // Tick rifà il conto giusto
         }
 
@@ -166,6 +209,14 @@ namespace Salento.Core
                         SalentoAudio.PlayDoor(d.t.position);
                 }
                 if (d.closeAt >= 0f || !Mathf.Approximately(d.angle, d.target)) moving++;
+            }
+            for (int i = 0; i < m_lamps.Count; i++)
+            {
+                var l = m_lamps[i];
+                if (l.t == null || Mathf.Approximately(l.angle, l.target)) continue;
+                l.angle = Mathf.MoveTowards(l.angle, l.target, dt * 55f);          // circa 0,7 secondi, come il motorino vero
+                l.t.localRotation = l.rest * Quaternion.AngleAxis(-l.angle, l.axis);
+                if (!Mathf.Approximately(l.angle, l.target)) moving++;
             }
             m_moving = moving;
         }

@@ -27,8 +27,10 @@ Prima guarda dove stai lavorando (`command -v blender python3`; dettagli in `CLA
 | Lavoro | File (in questa cartella) |
 |---|---|
 | Monumento, piazza, edificio, arredo | `luoghi.md` |
+| Monumento **vero**, nuovo o da rifare | `luoghi.md` e poi `monumenti-da-foto.md` |
 | Personaggio | `personaggi.md` |
 | Veicolo (stile deciso: serie Sketchfab di riferimento) | `veicoli-stile.md`, poi `esterni-e-veicoli.md` |
+| Sportelli e cerniere di un veicolo | `sportelli.md` |
 | Modello fatto altrove da importare | `esterni-e-veicoli.md` |
 | Una serie di modelli, un modello generato, "stona" | `coerenza.md` |
 | Scrivere o correggere uno script `bpy` | `blender.md` |
@@ -49,9 +51,9 @@ Le sezioni qui sotto valgono per tutti.
 ## Coerenza in breve (il dettaglio è in `coerenza.md`)
 
 - Ogni famiglia (monumenti, case e botteghe, arredi, veicoli, personaggi) ha un **modello di riferimento** approvato
-  dall'utente: per i monumenti `galatina_chiesa_madre`. Se per una famiglia non c'è, chiedilo prima di farne una serie.
+  dall'utente: per i monumenti `nardo_san_domenico`. Se per una famiglia non c'è, chiedilo prima di farne una serie.
 - Dentro una famiglia restano uguali: colori (solo `kit.COLORS`), grana delle texture (pixel per metro), quantità di
-  dettaglio e triangoli, niente luci dipinte, proporzioni, misure tecniche (`Z=0`, `_LOD0`, `_LOD1`, `_collider`).
+  dettaglio, niente luci dipinte, proporzioni, misure tecniche (`Z=0`, `_LOD0`, `_LOD1`, `_collider`).
 - Una serie parte sempre dal riferimento, non dall'ultimo modello fatto.
 
 ## Elenco dei modelli fatti e da fare
@@ -72,5 +74,6 @@ Le sezioni qui sotto valgono per tutti.
   - zero bordi seghettati su maniche, giacche, colletti e pantaloni;
   - zero compenetrazioni (pelle sotto i vestiti, dita dalle scarpe, arredi sulle strade OSM);
   - colori caldi, leggibili e fedeli allo stile Salento Stories;
-  - triangoli/ossa entro budget.
+  - monumenti veri: foto e modello dallo stesso punto, sovrapposti (`--foto`), anche di lato;
+  - ossa entro budget; triangoli senza tetto da vicino ma leggeri da lontano (`monumenti-da-foto.md`, punto 5).
 - Mostra all'utente un'anteprima visiva chiara (artifact con figura intera + primo piano, o immagine composita).

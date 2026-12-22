@@ -16,8 +16,8 @@ Stato dei modelli fatti:
 | Paese | Luogo | id | Stato | Note |
 |---|---|---|---|---|
 | Galatina | Basilica di Santa Caterina d'Alessandria | `galatina_santa_caterina` | in gioco | con interno; facciata da foto (vecchia regola) |
-| Galatina | Chiesa Madre dei SS. Pietro e Paolo | `galatina_chiesa_madre` | in gioco | |
-| Galatina | Cappella di San Paolo | `galatina_cappella` | in gioco | |
+| Galatina | Chiesa Madre dei SS. Pietro e Paolo | `galatina_chiesa_madre` | in gioco | rifatta a dicembre 2026, tutta modellata; 147.172 triangoli; versione nuova non ancora vista in gioco; stimati navata, transetto e coro (vedi `Tools/sorgenti/galatina_chiesa_madre/LEGGIMI.md`) |
+| Galatina | Cappella di San Paolo | `galatina_cappella` | in gioco | rifatta a dicembre 2026: è una stanza di Palazzo Tondi-Vignola, quindi c'è il palazzo intero, con cappella, androne e corte del pozzo visitabili; 68.557 triangoli; versione nuova non ancora vista in gioco; stimati interno, corte e retro (vedi `Tools/sorgenti/galatina_cappella/LEGGIMI.md`) |
 | Galatina | Piazza San Pietro | `galatina_piazza` | in gioco | |
 | Galatina | Lampada senza luce (la Pupa) | `galatina_pupa` | in gioco | |
 | Galatina | Piazza Fortunato Cesari (villetta) | `galatina_villa` | in gioco | |
@@ -46,6 +46,7 @@ Stato dei modelli fatti:
 | Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | da importare | dicembre 2026; rilievi modellati, lato nord liscio |
 | Nardò | Piazza Salandra, Guglia dell'Immacolata | `nardo_piazza` | da importare | dicembre 2026; 12.052 triangoli |
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | da importare | dicembre 2026; colori stimati da foto in bianco e nero |
+| Nardò | Chiesa di San Domenico | `nardo_san_domenico` | in gioco | dicembre 2026; 106.363 triangoli; prefab scritto senza Unity, non ancora visto in gioco; stimati campanile, lato destro e coro (vedi `Tools/sorgenti/nardo_san_domenico/LEGGIMI.md`) |
 | Santa Maria di Leuca | Basilica De Finibus Terrae e colonna | `leuca_basilica` | da importare | dicembre 2026; corpo dietro e portici del convento semplificati |
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
@@ -56,7 +57,22 @@ Stato dei modelli fatti:
 | Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | dicembre 2026; spostata al posto giusto (angolo Via Vittorio Emanuele - Via Umberto I) con le foto aeree; da una sola foto: altezza (16,9 m), lapide e stemma stimati (vedi `Tools/sorgenti/galatina_torre_orologio/LEGGIMI.md`) |
 | Tutti (tranne Galatina) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 15 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
 | Tutti | Semaforo | `semaforo` | in gioco | dicembre 2026; arredo (`Tools/modelli/semaforo.py`), 432 triangoli; la luce accesa la disegna `Semafori.cs` |
+| Tutta la linea | Binario | `binario_1`..`binario_8` | scritto, da provare in gioco | dicembre 2026; moduli da 3 m con traversine, piastre, sassi ed erbacce. Script `Tools/modelli/binario.py` |
+| Campagna | Arredi dei campi: fichi d'India, vigne, orti, balle, serra, pannelli solari, casolari (3), pozzo, vasca, menhir, dolmen, specchia, traìno, palo della luce... | `Props/` (28 pezzi) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/campagna_arredi.py`, 12-1.550 triangoli l'uno |
 | Stazioni | Automotrice | `treno` | in gioco | dicembre 2026; modello di pasticcia (Sketchfab, CC-BY 4.0) ridipinto celeste e bianco, script `Modelli/treno.py` |
+
+## Veicoli
+
+L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`. Qui gli ultimi.
+
+| Voce | Veicolo | Stato | Note |
+|---|---|---|---|
+| 413 | Ferruri Testadura | da provare in Unity | rifatta a dicembre 2026 con "Cheetah '84" di Daniel Zhabotinsky (CC-BY 4.0); sportelli e fari a scomparsa che si aprono |
+| 451 | Lamborghina Diavulu | da provare in Unity | dicembre 2026, "Saba V12 '95" di Daniel Zhabotinsky (CC-BY 4.0); sportelli che si alzano |
+| 541 | Lancetta Stratosfera | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_stratosfera.py`), dai disegni quotati; sportelli e fari a scomparsa che si aprono; stimati interni, scarico e disegno dei cerchi |
+| 402 | Fiet 128 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_128.py`), dal disegno a quattro viste |
+| 600 | Ape 50 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/ape50.py`), dal disegno; tolte le sbarrette nere sui vetri |
+| tutte le auto (43) | Sportelli davanti | da provare in Unity | rifatti a dicembre 2026 sulla fessura vera, con spessore, battuta e cerniera (`Modelli/sportelli.py`); prima mancavano su 400, 403, 422, 423 e 588. Lo scooter 462 non ne ha |
 
 ## Da fare
 
@@ -66,7 +82,6 @@ edifici generici.
 | Paese | Luogo proposto | Note |
 |---|---|---|
 | Nardò | Sedile e Chiesa di San Trifone (Piazza Salandra) | completano la piazza attorno alla guglia |
-| Nardò | Chiesa di San Domenico | la Fontana del Toro è appoggiata al suo muro |
 | Gallipoli | Cattedrale di Sant'Agata | facciata barocca molto intagliata |
 | Gallipoli | Ponte seicentesco e mercato del pesce | accanto al castello e alla Fontana Greca |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |

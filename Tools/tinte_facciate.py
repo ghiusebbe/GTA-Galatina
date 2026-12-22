@@ -4,6 +4,7 @@ Aggiunge a Resources/Salento/facciate.json, per ogni stile:
   "tinta": colore mediano della texture dei piani sopra / colore mediano dell'intonaco liscio dello stile;
            moltiplica l'intonaco liscio (lati corti, fascia sopra il piano terra, parapetto, logge),
            che altrimenti è più chiaro e pulito della facciata
+  "muro": quel colore così com'è, per gli stili con la vernice che si sfoglia (shader Salento/Facciata)
 Lo lancia genera_texture_citta.py alla fine; da solo:
     blender -b --python Tools/tinte_facciate.py
 """
@@ -32,6 +33,8 @@ def aggiorna():
     dati = json.load(open(percorso, encoding="utf-8"))
     for s in dati["stili"]:
         muro = mediana("facciata_" + s["id"])
+        if "vecchie" in s:
+            s["muro"] = [round(float(m), 3) for m in muro]
         if s["intonaco"] != "pietra":
             s["tinta"] = [round(float(min(1.25, m / max(i, 0.05))), 3) for m, i in zip(muro, mediana(s["intonaco"]))]
     json.dump(dati, open(percorso, "w", encoding="utf-8"), indent=0)

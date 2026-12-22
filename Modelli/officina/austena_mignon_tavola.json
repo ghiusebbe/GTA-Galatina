@@ -1,0 +1,133 @@
+{
+ "fonte": "getoutlines.com blueprint 22816 'Austin Mini Cooper', CC BY 4.0 (https://getoutlines.com/blueprints/22816/austin-mini-cooper-hatchback-blueprints). Scala 253 px/m (lunghezza 3,079, passo 2,019, altezza 1,352, gomme 0,498: tutte entro l'1% della scheda). Dietro disegnato 2,1% più grande (258,3). Sopra schiacciato in larghezza del 4,5%: scala verticale 241,4 (larghezza 1,40 come davanti e dietro).",
+ "soglia": 170,
+ "viste": {
+  "fianco": {
+   "box": [
+    0,
+    0,
+    800,
+    341
+   ],
+   "origine": [
+    395.5,
+    347
+   ],
+   "scala": 253,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     135.2,
+     284.5,
+     63
+    ],
+    [
+     646.0,
+     284.5,
+     63
+    ]
+   ],
+   "semi": [
+    [
+     400,
+     336
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    812,
+    0,
+    1219,
+    349
+   ],
+   "origine": [
+    1013,
+    350
+   ],
+   "scala": 253,
+   "assi": [
+    1,
+    -1
+   ],
+   "ponti": [
+    [
+     112,
+     139
+    ]
+   ],
+   "semi": [
+    [
+     960,
+     342
+    ],
+    [
+     1070,
+     342
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    812,
+    365,
+    1219,
+    716
+   ],
+   "origine": [
+    1016.5,
+    717
+   ],
+   "scala": 258.3,
+   "assi": [
+    -1,
+    -1
+   ],
+   "ponti": [
+    [
+     473,
+     505
+    ]
+   ],
+   "semi": [
+    [
+     960,
+     708
+    ],
+    [
+     1070,
+     708
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    0,
+    362,
+    805,
+    740
+   ],
+   "origine": [
+    411.5,
+    550.75
+   ],
+   "scala": [
+    253,
+    241.4
+   ],
+   "assi": [
+    1,
+    1
+   ],
+   "ponti": [
+    [
+     274,
+     292
+    ]
+   ]
+  }
+ }
+}

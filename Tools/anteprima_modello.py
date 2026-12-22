@@ -6,18 +6,24 @@ Anteprime di un modello di luogo e foglio di confronto fra modelli, da lanciare 
       La camera si regola da sola sulle misure della collezione "Modello" (facciata verso -Y, base a Z=0).
       Ogni vista dura 20-25 secondi: se hai un tempo limite di due minuti, chiedine al massimo quattro.
 
+  blender -b Modelli/<id>.blend --python Tools/anteprima_modello.py -- --foto <misure.json> <cartella foto> <uscita.png> [foto...]
+      Rende il modello dallo stesso punto in cui è stata scattata ogni foto e mette in fila: foto | modello | sovrapposti.
+      Le camere le calcola Tools/fotocamera_foto.py. È il controllo della prospettiva: obbligatorio per i monumenti veri.
+
   blender -b --python Tools/anteprima_modello.py -- --confronto <immagine.png> <id> <id> [<id>...]
       Mette in fila i modelli Modelli/<id>.blend alla stessa scala, stessa luce e fondo grigio, e stampa
       per ognuno larghezza, altezza, triangoli e lato delle texture.
       I .blend presi da Git LFS in cloud hanno le texture con i percorsi del PC: lo script lo dice e li mostra
       senza texture. Per quei modelli il confronto vale per scala e quantità di dettaglio, non per i colori.
 """
+import json
 import math
 import os
 import sys
 
 import bpy
-from mathutils import Vector
+import numpy as np
+from mathutils import Matrix, Vector
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
@@ -52,6 +58,7 @@ def suolo(x0, x1, y0, y1, colore):
     m.use_nodes = True
     m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*colore, 1)
     me.materials.append(m)
+    return o
 
 
 def misure(oggetti):
@@ -103,6 +110,74 @@ def anteprime(cartella, viste):
             rif.hide_render = soli      # le sagome dei vicini coprono i primi piani
         scatta(sc, cam, os.path.join(cartella, nome + ".png"), pos, verso, lente, ris)
     print(f"MISURE larghezza {larg:.1f} m, profondità {prof:.1f} m, altezza {alt:.1f} m")
+
+
+def _pixel(file, lato=None):
+    """immagine come matrice RGB, righe dall'alto; con `lato` la ridimensiona."""
+    im = bpy.data.images.load(file)
+    if lato and tuple(im.size) != tuple(lato):
+        im.scale(*lato)
+    w, h = im.size
+    t = np.array(im.pixels[:], np.float32).reshape(h, w, -1)[::-1, :, :3]
+    bpy.data.images.remove(im)
+    return t
+
+
+def dalle_foto(misure_json, cartella, out, scelte):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from fotocamera_foto import giro
+    with open(misure_json, encoding="utf-8") as f:
+        dati = json.load(f)
+    mod = dati["modello"]
+    S, (cx, cy), (ux, uy) = mod["scala"], mod["origine"], mod["asse"]
+    col = bpy.data.collections.get("Modello")
+    if not col:
+        sys.exit('Questo .blend non ha la collezione "Modello": costruisci prima il modello.')
+    sc, cam = scena((0.62, 0.70, 0.80), 0.7)
+    sc.eevee.taa_render_samples = 16                     # basta per confrontare le forme, ed è quattro volte più svelto
+    dentro = set(col.all_objects)
+    for o in sc.objects:                                 # i vicini di riferimento coprirebbero la vista
+        o.hide_render = o.type == "MESH" and o not in dentro
+    terra = suolo(-150, 150, -150, 150, (0.6, 0.57, 0.5))
+    terra.data.clear_geometry()
+    terra.data.from_pydata([(0, 0, 0)] * 6, [], [[0, 1, 2, 3], [3, 2, 4, 5]])
+    avanti = max((v[0] - cx) * uy - (v[1] - cy) * ux for o in dentro if o.type == "MESH" for v in (o.matrix_world @ Vector(c) for c in o.bound_box))
+    bpy.data.objects["anteprima_sole"].rotation_euler = Vector((0.55 * ux - 1.0 * -uy, 0.55 * uy + 1.0 * ux, -1.15)).to_track_quat("-Z", "Y").to_euler()
+    file_out, strisce = os.path.abspath(out), []
+    for nome, foto in dati["foto"].items():
+        if scelte and nome not in scelte:
+            continue
+        if "camera" not in foto:
+            sys.exit(f"foto '{nome}' senza camera: lancia prima Tools/fotocamera_foto.py {misure_json}")
+        t, (w, h) = foto["camera"], foto["lato"]
+        # assi della camera nelle misure (x, z, d) e poi nel modello: x lungo il muro, d verso chi guarda
+        R = np.diag([1, -1, -1]) @ giro(*t[1:4])
+        al_modello = np.array([[ux, 0, -uy], [uy, 0, ux], [0, -1, 0]], float)
+        assi = al_modello @ R.T
+        x, z, d = t[4] * S, t[5] * S + mod.get("terra", 0.0), t[6] * S
+        cam.matrix_world = Matrix.Translation((cx + ux * x + uy * d, cy + uy * x - ux * d, z)) @ Matrix(assi.tolist()).to_4x4()
+        # la piazza vera può essere in pendenza: piana sotto il modello, poi scende fino ai piedi di chi ha fatto la foto
+        giu = min(0.0, (cam.matrix_world.translation.z - 1.5) / max(5.0, d - avanti)) * 150
+        for v, (a, b, q) in zip(terra.data.vertices, ((-200, -150, 0), (200, -150, 0), (200, avanti, 0), (-200, avanti, 0), (200, avanti + 150, giu), (-200, avanti + 150, giu))):
+            v.co = (cx + ux * a + uy * b, cy + uy * a - ux * b, q - 0.02)
+        terra.data.update()
+        cam.data.sensor_fit, cam.data.sensor_width = "HORIZONTAL", 36
+        cam.data.lens, cam.data.shift_y, cam.data.shift_x = t[0] * 36, t[7], -t[8] if len(t) > 8 else 0.0
+        k = 900 / h
+        sc.render.resolution_x, sc.render.resolution_y = lato = (round(w * k), 900)
+        sc.render.filepath = file_out + f".{nome}.png"
+        bpy.ops.render.render(write_still=True)
+        vera, finta = _pixel(os.path.join(cartella, foto["file"]), lato), _pixel(sc.render.filepath)
+        os.remove(sc.render.filepath)
+        strisce.append(np.concatenate([vera, finta, vera * 0.5 + finta * 0.5], axis=1))
+    larga = max(t.shape[1] for t in strisce)
+    foglio = np.concatenate([np.pad(t, ((0, 10), (0, larga - t.shape[1]), (0, 0)), constant_values=0.1) for t in strisce])
+    h, w = foglio.shape[:2]
+    im = bpy.data.images.new("foglio", w, h)
+    im.pixels[:] = np.concatenate([foglio[::-1], np.ones((h, w, 1), np.float32)], axis=2).ravel()
+    im.filepath_raw, im.file_format = file_out, "PNG"
+    im.save()
+    print("Salvata:", out, "(foto | modello | sovrapposti)")
 
 
 def confronto(out, ids):
@@ -160,6 +235,10 @@ def main():
         if len(arg) < 4:
             sys.exit("Servono l'immagine di uscita e almeno due id di modelli.")
         confronto(arg[1], arg[2:])
+    elif arg[0] == "--foto":
+        if len(arg) < 4:
+            sys.exit("Servono misure.json, la cartella delle foto e l'immagine di uscita.")
+        dalle_foto(arg[1], arg[2], arg[3], arg[4:])
     else:
         anteprime(arg[0], arg[1:])
 

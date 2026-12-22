@@ -132,10 +132,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 0,
-        "y": -7
+        "x": 1.5,
+        "y": 0.7
       },
-      "heading": 0,
+      "heading": 65,
       "models": [
         39,
         14

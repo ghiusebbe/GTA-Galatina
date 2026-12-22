@@ -202,6 +202,28 @@ def aree_dbt(data, local, pedonale, verde, radius):
     return nuove
 
 
+def togli_verde_su_strade(data):
+    """Il DBT è del 2006: dove una via è passata dopo, l'aiuola resterebbe sopra l'asfalto (in gioco il prato è più alto)."""
+    vie = Griglia(16)
+    for w in data["ways"]:
+        if w["kind"] in CARRABILI:
+            pts = list(zip(w["points"][::2], w["points"][1::2]))
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                n = int(math.hypot(bx - ax, by - ay) // 2)
+                for k in range(n):
+                    p = (ax + (bx - ax) * (k + 0.5) / n, ay + (by - ay) * (k + 0.5) / n)
+                    vie.metti((*p, *p), p)
+
+    def coperta(a):
+        q = list(zip(a["points"][::2], a["points"][1::2]))
+        xs, ys = zip(*q)
+        return sum(dentro(p, q) for p in vie.cerca((min(xs), min(ys), max(xs), max(ys)))) >= 2   # 4 m di mezzeria
+
+    prima = len(data["areas"])
+    data["areas"] = [a for a in data["areas"] if a.get("fonte") != "dbt" or a["kind"] == "piazza" or not coperta(a)]
+    return prima - len(data["areas"])
+
+
 def da_osm(osm_path, local, radius, muri_dbt):
     root = ET.parse(osm_path).getroot()
     nodi = {}
@@ -292,7 +314,7 @@ def elabora(town_id, cos0):
     sostegno = strato(town_id, 15, "OBJECTID", lat0, lon0, radius)
 
     misurate = larghezze(data, local, strada, pedonale)
-    nuove = aree_dbt(data, local, pedonale, verde, radius)
+    nuove = aree_dbt(data, local, pedonale, verde, radius) - togli_verde_su_strade(data)
     data["oggetti"], data["muri"] = da_osm(osm_path, local, radius, sostegno)
     json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     conta = {}
@@ -312,6 +334,12 @@ def _verifica():
     assert in_poligoni((0.5, 0), poli) and not in_poligoni((0, 5), poli)
     assert abs(raggio((0.5, 0), (0, 1), bordi) - 4) < 1e-6 and abs(raggio((0.5, 0), (0, -1), bordi) - 4) < 1e-6
     assert abs(raggio((-5, 0), (1, 0), bordi) - 15) < 1e-6   # il lato in comune a x = 0 non conta
+
+    # l'aiuola attraversata da una via se ne va, quella accanto e la piazza restano
+    q = lambda x: [x, -5, x + 10, -5, x + 10, 5, x, 5, x, -5]
+    d = {"ways": [{"kind": "residential", "points": [5, -20, 5, 20]}],
+         "areas": [{"kind": k, "fonte": "dbt", "points": q(x)} for k, x in (("verde", 0), ("verde", 20), ("piazza", 0))]}
+    assert togli_verde_su_strade(d) == 1 and [a["kind"] for a in d["areas"]] == ["verde", "piazza"]
 
 
 def main():
