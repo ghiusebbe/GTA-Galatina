@@ -308,6 +308,8 @@ namespace Salento.World
         /// <summary>Mura di città in carparo consumato (World/Mura.cs), il loro cordone e il piano delle rampe: materiali solo loro,
         /// perché la geometria nasce già alla quota giusta.</summary>
         public Material Mura => Textured("mura", "mura", C(186, 164, 122), 0.05f);
+        /// <summary>Il basamento del castello di Otranto: la stessa pietra della scarpa del modello.</summary>
+        public Material MuraCastello => Textured("mura_castello", "otr_scarpa", C(128, 122, 100), 0.05f);
         public Material MuraCordone => LoadTex("pietra_leccese") != null ? Get("mura_cordone", C(224, 214, 200), 0.06f, LoadTex("pietra_leccese")) : Get("mura_cordone", C(196, 176, 138), 0.06f);
         public Material MuraPiano => Textured("mura_piano", "basolato", C(190, 174, 146), 0.08f);
         public Material Pontile => Textured("pontile", "pontile", C(150, 124, 94), 0.06f);
@@ -365,6 +367,11 @@ namespace Salento.World
         public Material Zincato => Get("zincato", C(150, 154, 156), 0.3f);   // pali e retro dei cartelli stradali
         public Material Segnali => Get("segnali", Color.white, 0.1f, LoadTex("segnali"));
         public Material SegnaliTerra => Get("segnali_terra", Color.white, 0.1f, LoadTex("segnali_terra"), 1f, true);
+        /// <summary>Alfabeto delle targhe: nomi delle vie, direzioni, chilometri, orari (Segnaletica.Scritta).</summary>
+        public Material Scritte => Get("segnali_scritte", Color.white, 0.1f, LoadTex("segnali_scritte"));
+        public Material VerniceBlu => Get("vernice_blu", C(34, 92, 180), 0.2f);      // posti a pagamento
+        public Material VerniceNera => Get("vernice_nera", C(26, 26, 28), 0.2f);     // delineatori, cordoli a strisce
+        public Material Arancione => Get("arancione", C(232, 92, 28), 0.2f);         // coni dei cantieri
         public Material Legno => Get("legno", C(130, 95, 60));
         public Material Faro => Get("faro_bianco", C(245, 245, 245), 0.4f);
         public Material Vetro => Get("vetro", C(200, 230, 255), 0.95f, null, 0.6f);

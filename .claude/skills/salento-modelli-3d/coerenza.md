@@ -37,7 +37,7 @@ se non ce n'è uno chiediglielo prima di farne una serie.
 **accanto al riferimento e a due vicini della stessa famiglia**, stessa scala, stesso sole, stessa camera, su fondo
 neutro. Guardalo a tre distanze:
 
-1. **Da gioco** (la distanza della camera in terza persona, immagine ridotta a 480 righe): si riconosce? stona?
+1. **Da gioco** (la distanza della camera in terza persona, immagine ridotta a 720 righe): si riconosce? stona?
 2. **Da vicino**: spigoli, cuciture, grana delle texture a confronto con i vicini.
 3. **Nel posto vero**: nella piazza o nella via dove andrà, con gli edifici attorno.
 

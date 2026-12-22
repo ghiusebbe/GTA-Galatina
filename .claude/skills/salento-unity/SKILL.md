@@ -30,10 +30,11 @@ poi cerca `error CS` nel log.
 | `World/Percorso.cs` | Strada dal giocatore all'obiettivo sulla rete del traffico (`RoadNetwork`); la disegna `Missions/LineaPercorso.cs` sulle due mappe |
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
 | `World/Riva.cs`, `Porti.cs`, `TerraPaese.cs` | Costa dei paesi di mare che scende in acqua, porti, suoli (dati da `Tools/porti.py`) |
-| `World/Mura.cs` | Mura attorno a un pianoro (`Rilievo.Terrapieno`: due quote sullo stesso bordo), rampe, suolo di sopra |
+| `World/Mura.cs` | Mura fra due strati di terreno (`Rilievo.Terrapieno`: due quote sullo stesso bordo), ponti ad archi, porte a volta, rampe, suolo di ogni strato |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |
 | `Core/AutoLontana.cs` | Veicoli oltre i 40 m: un pezzo e un materiale solo (`Tools/veicoli_lontani.py`), con `LODGroup` |
+| `Core/Targhe.cs` | Targhe italiane al posto di quelle dei modelli: un foglio di disegni e un materiale per tutte (`Tools/genera_targhe.py`, `Tools/posa_targhe.py`) |
 | `World/SalentoNavMesh.cs` | NavMesh dinamica attorno al giocatore |
 | `Core/SalentoChatter.cs` | Frasi dei passanti, da `Resources/Salento/frasi_salento.json` (una categoria per situazione) |
 | `Missions/` | Missioni da JSON, HUD, marcatori, salvataggi |
@@ -51,7 +52,7 @@ poi cerca `error CS` nel log.
   `PropInstancer.Add` e `Lampioni.Add`. Un oggetto creato a mano (`Instantiate`, `new GameObject`, `Car.Create`,
   `Ped.Spawn`) va messo con `Rilievo.Su(p)` (p in piano) o `Rilievo.A(p)` (appoggiato a terra). Le posizioni che
   `SalentoWorld` dà al gioco (`TryGetPoi`, `GetTownCenter`, `FindFreeSpot`) sono già alla quota vera; dentro i
-  costruttori non usarne la `y`. Dentro le mura di Gallipoli `Rilievo.Quota` dà il pianoro; `QuotaBassa` è il terreno ai piedi
+  costruttori non usarne la `y`. Dentro le mura di Gallipoli e Otranto `Rilievo.Quota` dà lo strato più alto (su un ponte, il ponte; per il suolo sotto: `QuotaStrato`); `QuotaBassa` è il terreno ai piedi
   del muro (riva, moli). Mai scrivere `y = 0` per dire "a terra".
 - Niente `Find`, `FindObjectOfType` o `GetComponent` dentro `Update`: prendi i riferimenti una volta e tienili.
 - Gli strumenti dell'editor vanno in `Scripts/Editor/` con `[MenuItem("Salento/...")]`.
@@ -59,7 +60,7 @@ poi cerca `error CS` nel log.
 
 ## Stile PS2 (vedi `Docs/Salento/STILE.md`)
 
-- `Core/PsxLook.cs` sulla camera principale, aggiunto da `SalentoBootstrap`, con `Resources/Salento/PsxPost.shader`: immagine a 480 righe, morbida, dithering leggero. L'HUD in OnGUI resta nitido. Non tornare ai 240p della PS1.
+- `Core/PsxLook.cs` sulla camera principale, aggiunto da `SalentoBootstrap`, con `Resources/Salento/PsxPost.shader`: immagine a 720 righe, morbida, bordi lisciati (l'utente ha voluto il filtro più leggero dei 480 iniziali). L'HUD in OnGUI resta nitido. Non tornare ai 240p della PS1.
 - Priorità dell'utente: **prima le meccaniche**, tante cose da fare. Lista di idee (MIT, senza codice): github.com/raduacg/game-mechanics-optimizations.
 
 ## Approfondimenti (in questa cartella: leggi quello che serve prima di cominciare)

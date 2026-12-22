@@ -38,7 +38,12 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
 - **Poi rifai la versione da lontano**: `blender -b --python Tools/veicoli_lontani.py -- <id>` (anche nel cloud, senza id fa solo
   quelli cambiati). Oltre i 40 m il gioco mostra quella (`Resources/Salento/VeicoliLontani/<id>.bytes`): se resta vecchia, da
   lontano si vede un'altra auto. `Tools/validate_salento.py` avvisa. Per guardarla accanto all'auto intera, a 40 m e con le
-  480 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`.
+  720 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`.
+- **Poi la targa e lo stemma**: `blender -b --python Tools/posa_targhe.py -- <id>` e poi `blender -b --python Tools/posa_stemmi.py`;
+  guarda la foto con `... posa_targhe.py -- anteprima <png> <id>`. Le targhe le monta il gioco (`Core/Targhe.cs`, tipo nel campo `targa`
+  di `veicoli.json`): quella del modello viene nascosta se è l'oggetto `Targhe` o un materiale `targa*`. Se invece è dipinta nella
+  texture, il punto da coprire va scritto in `DIPINTE` dentro `posa_targhe.py`. L'ordine è targa, stemma, versione da lontano. Dettagli in
+  `Docs/Salento/MODELLI.md`, "Targhe dei veicoli".
 - Rinomina i pezzi come li cerca il gioco: `Ruota0..3` (0 davanti sinistra; origine al centro), `Vetro_*`
   (si crepano), `ParaurtiAnt/Post`, `FariAnt/Post` (materiali `fanal*` che si spengono), `Mod_Spoiler`,
   `Mod_Lampeggiante` (la Gazzella in inseguimento lo nasconde e mette la barra che lampeggia).
@@ -48,7 +53,7 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   (ruote a spigoli, specchietti a punta, deciso dopo che l'utente l'ha visto). Si semplificano solo ruote (poco),
   interni e sotto (budget nel JSON).
 - Via stemmi e scritte del modello (marchi inventati, bandiere, "POLICE", scritte in francese, paraurti a spinta
-  americano); targhe italiane disegnate dallo script.
+  americano); la targa va lasciata al suo posto (oggetto `Targhe`): serve a sapere dove montare quella italiana.
 - **Livree (carabinieri, furgoni con scritte)**: questi modelli usano lo stesso pezzo di texture per più parti
   (i due fianchi del furgone, kit e carrozzeria della Milano): scritte disegnate nella texture escono doppie, storte
   o a specchio (l'utente l'ha visto). Quindi: fondo in tinta unita, tetto bianco come materiale `bianco_auto` sulle

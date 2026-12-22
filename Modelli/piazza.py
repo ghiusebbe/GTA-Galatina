@@ -62,9 +62,7 @@ def piazza():
     kit.build("basolato")
 
     lamp = kit.prop("street_lamp_01", 450)
-    bench = kit.prop("modular_street_seating", 400, key="panchina", keep=lambda n: n in (
-        "arm_rest_01", "arm_rest_02", "back_support_l", "back_support_r", "crossbar", "legs_double", "legs_single",
-        "seat", "seat_back", "suspended_support_01"))
+    bench = kit.panchina()
     bin_ = kit.prop("metal_trash_can", 150, key="cestino", keep=lambda n: n in (
         "metal_trash_can", "metal_trash_can_handle_left", "metal_trash_can_handle_right"))
 
@@ -361,9 +359,7 @@ def pupa():
         palm(r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), h, k)
     kit.build("pupa")
 
-    bench = kit.prop("modular_street_seating", 400, key="panchina", keep=lambda n: n in (
-        "arm_rest_01", "arm_rest_02", "back_support_l", "back_support_r", "crossbar", "legs_double", "legs_single",
-        "seat", "seat_back", "suspended_support_01"))
+    bench = kit.panchina()
     for a in (40, 160, 230, 290):                                                          # panchine fuori dalla ringhiera
         t = math.radians(a)
         kit.place(bench, 9.5 * math.cos(t), 9.5 * math.sin(t), rot=math.atan2(-math.cos(t), math.sin(t)))

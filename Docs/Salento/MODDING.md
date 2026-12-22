@@ -45,6 +45,7 @@ File: `Assets/Salento/Resources/Salento/veicoli.json`.
 
 - **`classi`**: profili fisici riutilizzabili (`utilitaria`, `berlina`, `sportiva`, `supercar`, `limousine`, `moto_urbana`, `moto_sport`, `ape`, `trattore`, `furgone`, `camion`, `bus`) con `size`, `seat`, `mass`, `torque`, `maxSpeed`, `steer`, `wheelRadius`, `fwdGrip`, `sideGrip`, `showsDriver`.
 - **`veicoli`**: ogni veicolo sceglie una `"classe"` e può sovrascrivere qualsiasi parametro fisico (es. `"maxSpeed": 48`, `"torque": 3200`) direttamente nel JSON. Le moto hanno anche `"seat"`: il posto di chi guida, in metri `[x, altezza, avanti]` (altezza = sella meno 0,49; avanti = 0,33 meno la distanza della seduta dietro al centro della moto); `"manubrio"`: la manopola destra, capo interno e capo esterno `[x, y, z, x, y, z]` in metri, che chi guida stringe con le mani (la sinistra è allo specchio; senza, le mani restano sulle ginocchia); `"gambe"`: di quanti gradi si aprono le ginocchia, per le carene larghe. Per vedere il risultato: `Tools/pilota_moto.py`.
+- **Targa**: `"targa"` sceglie il tipo (`bianca`, `nera`, `moto_vecchia`, `carabinieri`, `polizia`, `vigili`; senza, la moderna). Dopo averlo aggiunto o cambiato: `blender -b --python Tools/posa_targhe.py -- <model>` (vedi `MODELLI.md`, "Targhe dei veicoli").
 - **Modello 3D**: metti `<model>.fbx` in `Assets/Salento/Resources/Salento/Veicoli/`. Convenzioni:
   - Base a `Y = 0`, muso verso `+Z`.
   - Ruote nominate `Ruota0..3` (ant. sx, ant. dx, post. sx, post. dx).

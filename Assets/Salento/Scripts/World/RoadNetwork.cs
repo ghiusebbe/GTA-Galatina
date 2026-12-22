@@ -107,7 +107,7 @@ namespace Salento.World
                     if (way.senso < 0) pts.Reverse();
                     float v = TownSpeed(way.kind);
                     if (way.limite > 0) v = way.limite <= 50 ? Mathf.Min(v, way.limite / 3.6f) : Mathf.Min(way.limite / 3.6f, 20f);
-                    net.AddPolyline(world, pts, v, way.width, TownPriority(way.kind), true, false, way.senso != 0, way.ztl != 0);
+                    net.AddPolyline(world, pts, v, way.width - way.stalli, TownPriority(way.kind), true, false, way.senso != 0, way.ztl != 0);
                 }
                 var sv = osm.svolte;
                 for (int i = 0; i + 5 < sv.Count; i += 6)

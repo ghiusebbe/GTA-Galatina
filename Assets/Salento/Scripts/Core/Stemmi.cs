@@ -29,14 +29,7 @@ namespace Salento.Core
             if (e == null || v == null) return;
 
             var w = new Vector3[4];
-            for (int i = 0; i < 4; i++)
-            {
-                var t = Deep(visual, "Ruota" + i);
-                if (t == null) return;
-                w[i] = car.InverseTransformPoint(t.position);
-            }
-            Vector3 c = (w[0] + w[1] + w[2] + w[3]) / 4f;
-            Vector3 fwd = (w[0] + w[1] - w[2] - w[3]) / 2f; fwd.y = 0f; fwd.Normalize();
+            if (!Ruote(car, visual, w, out Vector3 c, out Vector3 fwd)) return;
             Vector3 lat = w[1] - w[0]; lat -= fwd * Vector3.Dot(lat, fwd); lat.y = 0f; lat.Normalize();
 
             // stemma davanti (non sulle moto: lì va sul serbatoio, da fare)
@@ -62,6 +55,21 @@ namespace Salento.Core
                     Metti(car, visual, v.post, c, fwd, lat, -fwd, larg, tex, "Scritta");
                 }
             }
+        }
+
+        /// <summary>Il sistema delle ruote, nello spazio dell'auto: le quattro ruote, il loro centro e la direzione in avanti.</summary>
+        internal static bool Ruote(Transform car, Transform visual, Vector3[] w, out Vector3 c, out Vector3 fwd)
+        {
+            c = fwd = Vector3.zero;
+            for (int i = 0; i < 4; i++)
+            {
+                var t = Deep(visual, "Ruota" + i);
+                if (t == null) return false;
+                w[i] = car.InverseTransformPoint(t.position);
+            }
+            c = (w[0] + w[1] + w[2] + w[3]) / 4f;
+            fwd = (w[0] + w[1] - w[2] - w[3]) / 2f; fwd.y = 0f; fwd.Normalize();
+            return true;
         }
 
         static bool Valido(Punto p) => p != null && !string.IsNullOrEmpty(p.su);
@@ -119,7 +127,7 @@ namespace Salento.Core
             return s_dati.TryGetValue(model, out var x) ? x : null;
         }
 
-        static Transform Deep(Transform t, string name)
+        internal static Transform Deep(Transform t, string name)
         {
             if (t.name == name) return t;
             foreach (Transform ch in t)

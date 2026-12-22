@@ -1104,6 +1104,10 @@ def main():
                 church = b["kind"] in ("church", "basilica", "chapel", "cathedral")
                 d.polygon(tp(b["points"]), fill=CHURCH if church else BUILDING,
                           outline=(CHURCH_BORDO if church else BUILDING_BORDO) if bordi else None)
+            for b in data["buildings"] if bordi else ():         # niente contorno sui muri fra due case dello stesso isolato
+                p = tp(b["points"])
+                for i in b.get("comuni", ()):
+                    d.line([p[i], p[(i + 1) % len(p)]], fill=BUILDING, width=1)
 
         # --- 5. strade extraurbane (fuori dai paesi importati, come nel gioco)
         pezzi = []
