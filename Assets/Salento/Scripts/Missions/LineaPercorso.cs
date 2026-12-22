@@ -14,7 +14,7 @@ namespace Salento.Missions
         const int Passi = 1500;               // nodi cercati per fotogramma
         const float Ogni = 0.4f;              // ogni quanto si riguarda dov'è il giocatore
         const float Arrivato = 25f;           // sotto, l'obiettivo si vede: niente linea
-        const float Mossa = 30f;              // l'obiettivo si è spostato (un inseguito): si cerca di nuovo
+        const float Mossa = 10f;              // l'obiettivo si è spostato (un inseguito, il segnaposto): si cerca di nuovo
         const float Altrove = 200f;           // ... così tanto che è un obiettivo nuovo
         const float Mezza = 2.4f, Bordo = 1.5f;   // mezza larghezza della linea e del suo contorno, in pixel dello schermo
 
@@ -25,6 +25,11 @@ namespace Salento.Missions
         float m_prossimo, m_riprova;
         List<Vector2> m_punti = new List<Vector2>(256), m_nuovi = new List<Vector2>(256);
         int m_versione;
+
+        /// <summary>Il viola della linea e del segnaposto.</summary>
+        public static readonly Color32 Viola = new Color32(210, 58, 245, 255);
+        /// <summary>Dove finisce la linea: il punto della strada più vicino all'obiettivo. Nullo se la linea non c'è.</summary>
+        public Vector2? Capolinea => m_punti.Count > 1 ? m_punti[m_punti.Count - 1] : (Vector2?)null;
 
         class Foglio { public Texture2D tex; public Color32[] px; public byte[] forza; public float x0, z0, lato, pxPerM; public int versione = -1; }
         readonly Foglio m_piccolo = new Foglio(), m_grande = new Foglio();
@@ -186,7 +191,7 @@ namespace Salento.Missions
             {
                 float d = (255 - i) / 254f * (Mezza + Bordo + 1f);
                 float dentro = Mathf.Clamp01(Mezza + 0.5f - d), alfa = Mathf.Clamp01(Mezza + Bordo + 0.5f - d) * Mathf.Lerp(0.85f, 1f, dentro);
-                c[i] = new Color32((byte)(190f * dentro + 20f), (byte)(50f * dentro + 8f), (byte)(215f * dentro + 30f), (byte)(alfa * 255f));
+                c[i] = new Color32((byte)Mathf.Lerp(20f, Viola.r, dentro), (byte)Mathf.Lerp(8f, Viola.g, dentro), (byte)Mathf.Lerp(30f, Viola.b, dentro), (byte)(alfa * 255f));
             }
             return c;
         }

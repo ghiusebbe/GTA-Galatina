@@ -90,8 +90,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.
+  - Segnaposto, 22/12/2026, **da provare in Unity**: sulla mappa grande col clic (col pad A, nel mirino al centro); lo stesso gesto sopra lo spillo lo toglie. La linea viola va lì prima che all'obiettivo. Sparisce quando si arriva e quando comincia una missione o un lavoro; non si salva con la partita.
   - Provato fuori da Unity sulla rete vera (22.618 nodi): 300 percorsi a caso, tutti i migliori possibili; 89 tappe delle missioni, tutte con la strada. Uliveto di nonna e Punta Palascia sono a 485 e 820 m dalla via più vicina: lì la linea si ferma prima.
-  - Manca: guardarla giocando (spessore, colore, ritardo in velocità); un segnaposto messo dal giocatore sulla mappa grande; la strada anche fino all'inizio delle missioni.
+  - Manca: guardarla giocando (spessore, colore, ritardo in velocità); la strada anche fino all'inizio delle missioni.
 - [ ] **Avvisi di fallimento**: si capisce sempre perché una missione è fallita
 - [ ] **Primi dieci minuti**: una missione iniziale che insegna guida, mappa e telefonino senza muri di testo
 - [ ] **Salvataggio automatico** dopo ogni missione
