@@ -6,7 +6,7 @@ namespace Salento.World
     /// <summary>
     /// Le spiagge: una superficie di sabbia stesa sopra il terreno e giù fin sul fondale, calcolata dalla distanza dalla linea di
     /// costa. Verso terra la spiaggia è larga qui quindici metri e là trentacinque, con le dune dietro; verso il mare scende piano: ci
-    /// si bagna i piedi per una ventina di metri prima di dover nuotare. La linea dell'acqua viene curva da sola, anche dove la
+    /// si bagna i piedi per una trentina di metri prima di dover nuotare. La linea dell'acqua viene curva da sola, anche dove la
     /// costa in scala fa spigoli. Le spiagge vere dei paesi restano larghe com'erano (la sabbia la stende già TerraPaese): qui ci
     /// sono solo la battigia e il fondale.
     /// Tiene in memoria la superficie: chi posa qualcosa (piante, ombrelloni, barche) chiede qui se c'è sabbia e a che quota.
