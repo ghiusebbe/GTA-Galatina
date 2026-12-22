@@ -120,10 +120,100 @@ namespace Salento.World
             return m_terreno;
         }
 
-        public Material Asfalto => LoadTex("asfalto") != null
+        public Material Asfalto => ConDifetti(AsfaltoLiscio, 0.3f);
+        Material AsfaltoLiscio => LoadTex("asfalto") != null
             ? Get("asfalto", Color.white, 0.18f, LoadTex("asfalto"))
             : Get("asfalto", Color.white, 0.2f, NoiseTexture("asfalto", C(58, 58, 60), C(44, 44, 46), 30f));
-        public Material Sterrato => Get("sterrato", C(176, 140, 100));
+        // ---- varietà (Tools/genera_texture_suoli.py): se una versione manca si usa quella di base ----
+        Material Versione(string resName, Material diBase, float smoothness)
+            => LoadTex(resName) != null ? Textured(resName, resName, Color.white, smoothness) : diBase;
+
+        public Material AsfaltoNuovo => ConDifetti(Versione("asfalto_nuovo", AsfaltoLiscio, 0.18f), 0.07f);
+        public Material AsfaltoRattoppato => ConDifetti(Versione("asfalto_rattoppato", AsfaltoLiscio, 0.18f), 0.9f);
+
+        static Shader s_asfalto;
+        static bool s_asfaltoCercato;
+
+        /// <summary>Buche, toppe, scavi e crepe sparsi a caso dallo shader Salento/Asfalto ('quanti' da 0 a 1), sempre
+        /// uguali nello stesso punto. Senza lo shader o il foglio dei difetti resta l'asfalto liscio.</summary>
+        Material ConDifetti(Material m, float quanti)
+        {
+            if (!s_asfaltoCercato) { s_asfaltoCercato = true; s_asfalto = Resources.Load<Shader>("Salento/Asfalto"); }
+            if (s_asfalto == null || !s_asfalto.isSupported || m.shader == s_asfalto) return m;
+            var foglio = LoadTex("asfalto_difetti");
+            if (foglio == null) return m;
+            m.shader = s_asfalto;
+            m.SetTexture("_Difetti", foglio);
+            m.SetFloat("_Quanti", quanti);
+            return m;
+        }
+
+        /// <summary>Asfalto di una via: nuovo su superstrade e vie principali, consumato o rattoppato sulle altre (sempre lo
+        /// stesso per lo stesso nome). 'sotto' = metri (pochi millimetri) di cui abbassarla: agli incroci due asfalti diversi alla
+        /// stessa quota sfarfallano.</summary>
+        public Material AsfaltoDi(string tipo, string nome, out float sotto)
+        {
+            switch (tipo)
+            {
+                case "superstrada": case "rampa": case "statale": case "primary": case "primary_link": case "secondary": case "secondary_link":
+                    sotto = 0f;
+                    return AsfaltoNuovo;
+            }
+            bool rotto = !string.IsNullOrEmpty(nome) && SalentoWorld.Hash(nome) % 3 == 0;
+            sotto = rotto ? 0.004f : 0.002f;
+            return rotto ? AsfaltoRattoppato : Asfalto;
+        }
+
+        /// <summary>Pietra a secco della zona (macchie di qualche centinaio di metri): calcare chiaro, dorato o vecchio con i licheni.</summary>
+        public Material PietraSeccaDi(Vector3 p)
+        {
+            float n = Mathf.PerlinNoise(p.x * 0.0031f + 211.3f, p.z * 0.0031f + 97.7f);
+            return n < 0.4f ? Versione("muretto_dorato", PietraSecca, 0.05f) : n > 0.6f ? Versione("muretto_vecchio", PietraSecca, 0.05f) : PietraSecca;
+        }
+
+        /// <summary>Pietra leccese di una chiesa: dorata, chiara o vecchia e annerita, sempre la stessa per lo stesso posto.</summary>
+        public Material PietraDi(Vector3 p)
+        {
+            int k = Posto(p);
+            return k == 0 ? Versione("pietra_chiara", PietraLeccese, 0.08f) : k == 1 ? Versione("pietra_vecchia", PietraLeccese, 0.05f) : PietraLeccese;
+        }
+
+        /// <summary>Coppi di un tetto: misti, nuovi o vecchi, sempre gli stessi per lo stesso posto.</summary>
+        public Material CoppiDi(Vector3 p)
+        {
+            int k = Posto(p);
+            return k == 0 ? Versione("coppi_nuovi", Coppi, 0.05f) : k == 1 ? Versione("coppi_vecchi", Coppi, 0.05f) : Coppi;
+        }
+
+        /// <summary>Prato di un parco: misto, verde o secco, sempre lo stesso per lo stesso posto.</summary>
+        public Material PratoDi(Vector3 p)
+        {
+            int k = Posto(p);
+            return k == 0 ? Versione("prato_verde", Prato, 0.05f) : k == 1 ? Versione("prato_secco", Prato, 0.05f) : Prato;
+        }
+
+        // ---- siepi e fioriere: specie nell'ordine di SPECIE in Tools/genera_texture_suoli.py (e delle righe di siepe_orlo) ----
+        public static readonly string[] Specie = { "siepe", "siepe_alloro", "siepe_lentisco", "siepe_rosmarino", "siepe_oleandro", "siepe_bouganvillea", "siepe_gerani", "siepe_rada" };
+        static readonly int[] s_siepi = { 0, 1, 2, 4, 5, 7 }, s_fioriere = { 0, 2, 3, 5, 6, 6, 7 };
+
+        /// <summary>Pianta di una siepe o di una fioriera, sempre la stessa per lo stesso posto.</summary>
+        public static int SpecieDi(Vector3 p, bool fioriera)
+        {
+            var quali = fioriera ? s_fioriere : s_siepi;
+            return quali[SiepiTende.Seme(p) % quali.Length];
+        }
+        public Material Siepe(int specie) => LoadTex(Specie[specie]) != null ? Textured(Specie[specie], Specie[specie], Color.white, 0.05f) : Pino;
+        /// <summary>Ciuffi ritagliati sul bordo delle siepi; null se manca la texture.</summary>
+        public Material SiepeOrlo => LoadTex("siepe_orlo") != null ? Get("siepe_orlo", Color.white, 0.05f, LoadTex("siepe_orlo"), 1f, true) : null;
+
+        /// <summary>Tela di una tenda di negozio: pieghe, cuciture e sporco dalla texture "tenda", il colore da qui.</summary>
+        public Material Tela(string nome, Color colore) => Get("tela_" + nome, colore, 0.05f, LoadTex("tenda"));
+        /// <summary>Il secondo colore delle tende a righe.</summary>
+        public Material TelaChiara => Tela("chiara", C(240, 232, 212));
+
+        static int Posto(Vector3 p) => SalentoWorld.Hash(Mathf.RoundToInt(p.x) + "," + Mathf.RoundToInt(p.z)) % 3;
+
+        public Material Sterrato => Ripetuta(Textured("sterrato", "sterrato", C(176, 140, 100), 0.05f), 2f);
         public Material Basolato => LoadTex("basolato") != null
             ? Get("basolato", Color.white, 0.12f, LoadTex("basolato"))
             : Get("basolato", Color.white, 0.12f, NoiseTexture("basolato", C(190, 174, 146), C(166, 150, 122), 18f));
@@ -153,7 +243,16 @@ namespace Salento.World
                 return m_scarpata;
             }
         }
-        public Material Pietrisco => Get("pietrisco", C(130, 122, 112));
+        public Material Pietrisco => Ripetuta(Textured("pietrisco", "pietrisco", C(130, 122, 112), 0.05f), 3f);
+        /// <summary>Guaina dei tetti piani e dei capannoni: teli da un metro scarso.</summary>
+        public Material Guaina => Textured("guaina", "guaina", C(120, 117, 112), 0.05f);
+
+        /// <summary>Texture fitta: si ripete 'volte' volte dove le strade ne metterebbero una (10 m).</summary>
+        static Material Ripetuta(Material m, float volte)
+        {
+            m.mainTextureScale = new Vector2(volte, volte);
+            return m;
+        }
         public Material Cordolo => Textured("cordolo", "cordolo", C(196, 192, 182), 0.06f);     // cordoli dei marciapiedi in pietra chiara
         /// <summary>Mare e fontane: shader Salento/Mare con le onde che scorrono (se manca, il vecchio piano trasparente).</summary>
         public Material Mare
@@ -203,7 +302,7 @@ namespace Salento.World
         public Material Ocra => Textured("ocra", "intonaco_ocra", C(222, 196, 150), 0.06f);
         public Material PietraLeccese => Textured("pietra_leccese", "pietra_leccese", C(226, 190, 128), 0.08f);
         public Material Tufo => Textured("tufo", "tufo", C(205, 175, 125), 0.06f);
-        public Material Coppi => Textured("coppi", "coppi", C(176, 98, 66), 0.05f);
+        public Material Coppi => Textured("coppi_tetto", "coppi_tetto", C(176, 98, 66), 0.05f);
         /// <summary>Muretti a secco e pajare: texture di pietre (Tools/genera_texture.py) se c'è, altrimenti colore pieno.</summary>
         public Material PietraSecca => PietraSeccaTinta("pietra_secca", Color.white);
 
@@ -223,10 +322,10 @@ namespace Salento.World
             : Get("lastrico", C(168, 164, 156), 0.06f);
         public Material Infisso => Get("infisso", C(60, 100, 90));       // porte e persiane verdi
         public Material RigaGialla => Get("riga_gialla", C(219, 178, 36));    // banchine delle stazioni
-        public Material Tenda => Get("tenda", C(168, 48, 42));           // tende dei negozi (bordeaux)
-        public Material TendaVerde => Get("tenda_verde", C(44, 108, 72)); // tende verdi salentine
-        public Material TendaBlu => Get("tenda_blu", C(46, 86, 134));    // tende blu mare
-        public Material TendaOcra => Get("tenda_ocra", C(196, 148, 68)); // tende ocra/crema
+        public Material Tenda => Get("tenda", C(168, 48, 42));           // rosso bordeaux liscio (gerani, segnali)
+        /// <summary>Tende di bottega: bordeaux, verde, blu mare, ocra, gialla, celeste, marrone, ruggine.</summary>
+        public Material[] Tende => new[] { Tela("rossa", C(176, 52, 46)), Tela("verde", C(48, 116, 78)), Tela("blu", C(50, 92, 142)), Tela("ocra", C(204, 154, 72)),
+            Tela("gialla", C(222, 186, 84)), Tela("celeste", C(112, 158, 184)), Tela("marrone", C(112, 76, 54)), Tela("ruggine", C(186, 96, 54)) };
         public Material Terracotta => Get("terracotta", C(168, 86, 54), 0.12f); // vasi e fioriere
         public Material Lanterna => Get("lanterna", C(252, 232, 168), 0.3f);    // vetro caldo lampioni
         public Material Tronco => Get("tronco", C(95, 80, 62));
@@ -255,7 +354,41 @@ namespace Salento.World
             public string Zona;              // "" ovunque, "lecce", "costa" (vedi OsmTownBuilder.ZonaDi)
         }
 
-        [System.Serializable] class StileJson { public string id; public string zona; public bool storico; public string intonaco; public bool vecchio; public List<Elemento> pt, pt_v; public List<FasciaJson> su; public List<float> tinta; }
+        static Shader s_facciata;
+        static bool s_facciataCercato;
+
+        /// <summary>Crepe, intonaco caduto, vernice sfogliata e macchie sparsi a caso dallo shader Salento/Facciata, diversi
+        /// da casa a casa (vedi OsmTownBuilder.Casa). Quanti, lo dice "rovina" dello stile in facciate.json, da 0 a 1; 'piu'
+        /// ne aggiunge. campate x piani = celle in una texture. Senza lo shader o il foglio il muro resta pulito.</summary>
+        Material Rovinata(Material m, StileJson j, float campate, float piani, float piu, float seme, bool liscio = false)
+        {
+            if (!s_facciataCercato) { s_facciataCercato = true; s_facciata = Resources.Load<Shader>("Salento/Facciata"); }
+            var foglio = LoadTex("muro_difetti");
+            if (s_facciata == null || !s_facciata.isSupported || foglio == null || m.mainTexture == null || m.shader == s_facciata) return m;
+            m.shader = s_facciata;
+            m.SetTexture("_Difetti", foglio);
+            var sotto = LoadTex("intonaco_muratura");
+            if (sotto != null) m.SetTexture("_Sotto", sotto);
+            m.SetVector("_Celle", new Vector4(campate, piani, 0f, 0f));
+            m.SetFloat("_Seme", seme);
+            float q = Mathf.Clamp01(j.rovina + piu);
+            bool sfoglia = j.vecchie != null && j.vecchie.Count == 6 && j.muro != null && j.muro.Count == 3;
+            m.SetVector("_Quanti", j.sasso
+                ? new Vector4(0f, 0f, 0.05f + 0.25f * q, 0.25f + 0.45f * q)
+                : new Vector4(0.02f + 0.60f * q, sfoglia ? 0.65f : 0f, 0.08f + 0.50f * q, 0.20f + 0.45f * q));
+            if (sfoglia)
+            {
+                // sul muro liscio il colore di prima della tinta: lo shader la mette dopo
+                var t = liscio && j.tinta != null && j.tinta.Count == 3 ? j.tinta : null;
+                m.SetColor("_Muro", t == null ? new Color(j.muro[0], j.muro[1], j.muro[2])
+                    : new Color(j.muro[0] / t[0], j.muro[1] / t[1], j.muro[2] / t[2]));
+                m.SetColor("_Vecchia1", new Color(j.vecchie[0], j.vecchie[1], j.vecchie[2]));
+                m.SetColor("_Vecchia2", new Color(j.vecchie[3], j.vecchie[4], j.vecchie[5]));
+            }
+            return m;
+        }
+
+        [System.Serializable] class StileJson { public string id; public string zona; public bool storico; public string intonaco; public bool vecchio; public List<Elemento> pt, pt_v; public List<FasciaJson> su; public List<float> tinta, muro, vecchie; public float rovina; public bool sasso; }
         [System.Serializable] class FasciaJson { public List<Elemento> e; }
         /// <summary>Finestra/porta/balcone disegnati: pezzo del kit (Props/kit_*.json) e posizione nella texture (u, v del fondo del vano).</summary>
         [System.Serializable] public class Elemento { public string k; public float u, v; }
@@ -274,14 +407,15 @@ namespace Salento.World
                     foreach (var j in JsonUtility.FromJson<StiliJson>(ta.text).stili)
                         lista.Add(new BuildingStyle
                         {
-                            Ground = Textured("facciata_pt_" + j.id, "facciata_pt_" + j.id, C(232, 220, 196), 0.10f),
-                            GroundVecchio = j.vecchio ? Textured("facciata_pt_" + j.id + "_v", "facciata_pt_" + j.id + "_v", C(232, 220, 196), 0.10f) : null,
-                            Upper = Textured("facciata_" + j.id, "facciata_" + j.id, C(232, 220, 196), 0.10f),
+                            Ground = Rovinata(Textured("facciata_pt_" + j.id, "facciata_pt_" + j.id, C(232, 220, 196), 0.10f), j, 2f, 1f, 0f, 0.5f),
+                            GroundVecchio = j.vecchio ? Rovinata(Textured("facciata_pt_" + j.id + "_v", "facciata_pt_" + j.id + "_v", C(232, 220, 196), 0.10f), j, 2f, 1f, 0.3f, 0.5f) : null,
+                            Upper = Rovinata(Textured("facciata_" + j.id, "facciata_" + j.id, C(232, 220, 196), 0.10f), j, 2f, 4f, 0f, 0f),
                             // intonaco liscio (lati corti, sopra il piano terra, parapetto) tinto come il muro della facciata
-                            Plain = j.intonaco == "pietra" ? PietraLeccese
+                            // (la pietra ha un materiale a parte: i difetti non devono finire su chiese e monumenti)
+                            Plain = Rovinata(j.intonaco == "pietra" ? Get("pietra_leccese_case", Color.white, 0.08f, LoadTex("pietra_leccese"))
                                 : j.tinta != null && j.tinta.Count == 3 && LoadTex(j.intonaco) != null
                                     ? Get(j.intonaco + "_" + j.id, new Color(j.tinta[0], j.tinta[1], j.tinta[2]), 0.06f, LoadTex(j.intonaco))
-                                    : Textured(j.intonaco, j.intonaco, C(232, 220, 196), 0.06f),
+                                    : Textured(j.intonaco, j.intonaco, C(232, 220, 196), 0.06f), j, 1f, 1f, 0f, 0.25f, true),
                             Storico = j.storico,
                             Zona = j.zona ?? "",
                             Pt = j.pt != null ? j.pt.ToArray() : new Elemento[0],

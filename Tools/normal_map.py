@@ -17,8 +17,9 @@ import numpy as np
 QUI = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "Textures")
 # texture e forza del rilievo
-FORZA = {"facciata_": 3.0, "intonaco_": 1.5, "pietra_leccese": 2.5, "tufo": 2.5, "basolato": 3.0,
-         "asfalto": 1.5, "lastrico": 2.0, "muretto": 3.0, "muratura": 3.0, "cordolo": 2.0}
+FORZA = {"facciata_": 3.0, "intonaco_": 1.5, "pietra_": 2.5, "tufo": 2.5, "basolato": 3.0,
+         "asfalto": 1.5, "lastrico": 2.0, "muretto": 3.0, "muratura": 3.0, "cordolo": 2.0, "coppi_": 2.5, "pietrisco": 2.5,
+         "sterrato": 1.5, "guaina": 1.5, "siepe": 2.5}
 
 
 def leggi(path):
@@ -80,7 +81,7 @@ def _verifica():
 def main():
     _verifica()
     for f in sorted(os.listdir(TEX)):
-        if not f.endswith(".png") or f.endswith("_n.png"):
+        if not f.endswith(".png") or f.endswith("_n.png") or f in ("asfalto_difetti.png", "muro_difetti.png"):
             continue
         nome = f[:-4]
         forza = next((v for k, v in FORZA.items() if nome.startswith(k)), None)

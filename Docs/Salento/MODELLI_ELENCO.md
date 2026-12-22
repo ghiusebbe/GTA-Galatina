@@ -58,6 +58,7 @@ Stato dei modelli fatti:
 | Tutti (tranne Galatina) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 15 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
 | Tutti | Semaforo | `semaforo` | in gioco | dicembre 2026; arredo (`Tools/modelli/semaforo.py`), 432 triangoli; la luce accesa la disegna `Semafori.cs` |
 | Tutta la linea | Binario | `binario_1`..`binario_8` | scritto, da provare in gioco | dicembre 2026; moduli da 3 m con traversine, piastre, sassi ed erbacce. Script `Tools/modelli/binario.py` |
+| Campagna | Arredi dei campi: fichi d'India, vigne, orti, balle, serra, pannelli solari, casolari (3), pozzo, vasca, menhir, dolmen, specchia, traìno, palo della luce... | `Props/` (28 pezzi) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/campagna_arredi.py`, 12-1.550 triangoli l'uno |
 | Stazioni | Automotrice | `treno` | in gioco | dicembre 2026; modello di pasticcia (Sketchfab, CC-BY 4.0) ridipinto celeste e bianco, script `Modelli/treno.py` |
 
 ## Veicoli

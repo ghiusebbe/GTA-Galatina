@@ -66,6 +66,13 @@ In gioco (`Scripts/World/Muretto.cs`) ogni muretto ha la sua altezza, la sua tin
 80 m, più lontano resta il nucleo con la stessa faccia dipinta. Se cambi l'elenco dei pezzi, cambialo in tutti e due i file.
 Gli stessi pezzi dividono i campi (`Scripts/World/MurettiCampi.cs`), creati solo attorno alla camera.
 
+**Arredi dei campi**: `python3 Tools/modelli/campagna_arredi.py` (Python e basta, senza Blender) crea quello che riempie i campi: fichi
+d'India, agave, vigna ad alberello e a spalliera, orti, spaventapasseri, erba, balle di fieno, serra, pannelli solari, tre
+casolari, pozzo, vasca, menhir, dolmen, specchia, legna, cassette, traìno, palo e filo della luce, più le texture
+`Textures/props/cmp_*.png`. Nel JSON la voce `box` sono le scatole di collisione. Li dispone `Scripts/World/Colture.cs`, campo per
+campo attorno alla camera. La pietra a secco di pajare, casolari in rovina e specchie è `Resources/Salento/Textures/muretto*.png`
+(per le pajare in tre versioni: chiara, dorata, vecchia; `Tools/genera_texture_suoli.py`).
+
 Sono **modelli stilizzati** (poche centinaia/migliaia di facce, colori pieni): riconoscibili, ma non copie esatte.
 Ogni modello è uno script Python: si apre, si cambia una misura, si rilancia.
 

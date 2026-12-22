@@ -178,8 +178,9 @@ namespace Salento.World
         /// <param name="doppia">è la superstrada a salire, con le sue due carreggiate</param>
         /// <param name="sotto">la via di sotto: la superstrada ha il pilone nello spartitraffico, la ferrovia ('binari') ne ha due
         /// ai lati solo se il ponte è lungo</param>
+        /// <param name="manto">l'asfalto, lo stesso della strada</param>
         public static void Strada(MeshBatcher solido, MeshBatcher piano, MeshBatcher urto, PropLibrary lib, SalentoMaterials m, List<Vector3> line, float s, float mezza,
-            float larga, bool doppia, List<Vector3> sotto, bool binari, System.Func<Vector3, float> posto)
+            float larga, bool doppia, List<Vector3> sotto, bool binari, System.Func<Vector3, float> posto, Material manto)
         {
             float sal = Superstrada.Salita(Superstrada.Lunga(line), s, mezza), hw = larga * 0.5f, ciglio = hw + 1f, lama = hw + 0.45f;
             float Quota(float x)
@@ -188,7 +189,7 @@ namespace Salento.World
                 return 0.04f + Altezza * k * k * (3f - 2f * k);
             }
             var cemento = solido.Get(m.Cemento);
-            var asfalto = solido.Get(m.Asfalto);
+            var asfalto = solido.Get(manto);
             var ghiaia = solido.Get(m.Pietrisco);
             var vernice = piano.Get(m.Faro);
             var zinco = piano.Get(m.Zinco);

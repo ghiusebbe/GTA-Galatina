@@ -23,7 +23,32 @@ namespace Salento.World
             public float mezzoU, mezzoV;
             public bool seminativo;        // terra lavorata, alberi solo sul bordo; altrimenti uliveto
             public float sorte;            // 0-1, fisso per il campo
+            public float tinta;            // 0-1, quella dello shader: i seminativi oltre 0,6 sono verdi
+            public int id;                 // per Caso
             public Vector2 Punto(float a, float b) => centro + u * a + v * b;
+
+            /// <summary>I seminativi hanno un filare di alberi su nessuno, uno o due lati: quelli dove a (o b) è più basso.</summary>
+            public bool FilareU => seminativo && sorte < 0.35f;
+            public bool FilareV => seminativo && sorte > 0.25f && sorte < 0.65f;
+
+            /// <summary>Metri quadri di un campo intero (sul confine della contrada ne resta meno).</summary>
+            public float Area => mezzoU * mezzoV * 4f;
+
+            /// <summary>Numero fra 0 e 1 fisso per il campo e per il seme.</summary>
+            public float Caso(int seme)
+            {
+                uint h = (uint)id ^ (uint)(seme * 83492791);
+                h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+                return (h & 0xffffff) / 16777216f;
+            }
+
+            /// <summary>Metri dal più vicino dei quattro lati (negativi = fuori); 'filare' si toglie dai lati con gli alberi.</summary>
+            public float Interno(Vector2 p, float filare = 0f)
+            {
+                p -= centro;
+                float a = Vector2.Dot(p, u), b = Vector2.Dot(p, v);
+                return Mathf.Min(Mathf.Min(mezzoU - a, mezzoU + a - (FilareU ? filare : 0f)), Mathf.Min(mezzoV - b, mezzoV + b - (FilareV ? filare : 0f)));
+            }
         }
 
         readonly Color32[] m_px = new Color32[N * N * 2];
@@ -91,6 +116,25 @@ namespace Salento.World
             return lati;
         }
 
+        /// <summary>Metri dal centro della stradella bianca più vicina (tanti, se attorno alla contrada non ce n'è).</summary>
+        public float DallaStradella(Vector2 p)
+        {
+            var qui = ContradaDi(p);
+            var contrada = qui;
+            float vicino = float.MaxValue;
+            for (int dz = -1; dz <= 1; dz++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                float d = (Centro(qui.x + dx, qui.y + dz) - p).sqrMagnitude;
+                if (d < vicino) { vicino = d; contrada = new Vector2Int(qui.x + dx, qui.y + dz); }
+            }
+            Vector2 c = Centro(contrada.x, contrada.y);
+            float m = 1000f;
+            foreach (var s in Confini(contrada.x, contrada.y, c))
+                if (s.w > 0f) m = Mathf.Min(m, Mathf.Abs(s.z - (p.x - c.x) * s.x - (p.y - c.y) * s.y));
+            return m;
+        }
+
         /// <summary>
         /// Tutti i campi, contrada per contrada. <paramref name="usa"/> riceve il campo e la funzione che dà la distanza
         /// di un punto dal confine della contrada (negativa = fuori): i campi sul confine sono tagliati di sbieco.
@@ -99,37 +143,43 @@ namespace Salento.World
         {
             for (int cz = m_cz0 + 1; cz < m_cz0 + m_ncz - 1; cz++)
             for (int cx = m_cx0 + 1; cx < m_cx0 + m_ncx - 1; cx++)
-            {
-                Vector2 c = Centro(cx, cz);
-                var lati = Confini(cx, cz, c);
-                System.Func<Vector2, float> bordo = p =>
-                {
-                    float m = float.MaxValue;
-                    foreach (var s in lati) m = Mathf.Min(m, s.z - (p.x - c.x) * s.x - (p.y - c.y) * s.y);
-                    return m;
-                };
+                Ognuno(cx, cz, usa);
+        }
 
-                Misure(cx, cz, out Color32 k, out Vector2 u, out Vector2 v, out float alto, out float lungo);
-                int r1 = Mathf.CeilToInt(Raggio / alto);
-                for (int r = -r1; r <= r1; r++)
+        /// <summary>I campi di una contrada sola.</summary>
+        public void Ognuno(int cx, int cz, System.Action<Campo, System.Func<Vector2, float>> usa)
+        {
+            if (cx <= m_cx0 || cz <= m_cz0 || cx >= m_cx0 + m_ncx - 1 || cz >= m_cz0 + m_ncz - 1) return;
+            Vector2 c = Centro(cx, cz);
+            var lati = Confini(cx, cz, c);
+            System.Func<Vector2, float> bordo = p =>
+            {
+                float m = float.MaxValue;
+                foreach (var s in lati) m = Mathf.Min(m, s.z - (p.x - c.x) * s.x - (p.y - c.y) * s.y);
+                return m;
+            };
+
+            Misure(cx, cz, out Color32 k, out Vector2 u, out Vector2 v, out float alto, out float lungo);
+            int r1 = Mathf.CeilToInt(Raggio / alto);
+            for (int r = -r1; r <= r1; r++)
+            {
+                Color32 riga = Riga(k, r);
+                float v0 = (r + Scarto(riga)) * alto, v1 = (r + 1 + Scarto(Riga(k, r + 1))) * alto;
+                float passo = lungo * (0.7f + 0.8f * riga.g / 255f), fase = riga.b / 255f;
+                int n1 = Mathf.CeilToInt(Raggio / passo) + 1;
+                for (int n = -n1; n <= n1; n++)
                 {
-                    Color32 riga = Riga(k, r);
-                    float v0 = (r + Scarto(riga)) * alto, v1 = (r + 1 + Scarto(Riga(k, r + 1))) * alto;
-                    float passo = lungo * (0.7f + 0.8f * riga.g / 255f), fase = riga.b / 255f;
-                    int n1 = Mathf.CeilToInt(Raggio / passo) + 1;
-                    for (int n = -n1; n <= n1; n++)
+                    Color32 q = Caso(n + r * 37, k.a * 3 + r * 11 + 40);
+                    float u0 = (n + Scarto(q) - fase) * passo, u1 = (n + 1 + Scarto(Caso(n + 1 + r * 37, k.a * 3 + r * 11 + 40)) - fase) * passo;
+                    var campo = new Campo
                     {
-                        Color32 q = Caso(n + r * 37, k.a * 3 + r * 11 + 40);
-                        float u0 = (n + Scarto(q) - fase) * passo, u1 = (n + 1 + Scarto(Caso(n + 1 + r * 37, k.a * 3 + r * 11 + 40)) - fase) * passo;
-                        var campo = new Campo
-                        {
-                            u = u, v = v, mezzoU = (u1 - u0) * 0.5f, mezzoV = (v1 - v0) * 0.5f,
-                            centro = c + u * ((u0 + u1) * 0.5f) + v * ((v0 + v1) * 0.5f),
-                            seminativo = q.g > 152, sorte = q.a / 255f,
-                        };
-                        if (bordo(campo.centro) < -Mathf.Sqrt(campo.mezzoU * campo.mezzoU + campo.mezzoV * campo.mezzoV)) continue;
-                        usa(campo, bordo);
-                    }
+                        u = u, v = v, mezzoU = (u1 - u0) * 0.5f, mezzoV = (v1 - v0) * 0.5f,
+                        centro = c + u * ((u0 + u1) * 0.5f) + v * ((v0 + v1) * 0.5f),
+                        seminativo = q.g > 152, sorte = q.a / 255f, tinta = q.b / 255f,
+                        id = cx * 73856093 ^ cz * 19349663 ^ r * 15485863 ^ n * 49979687,
+                    };
+                    if (bordo(campo.centro) < -Mathf.Sqrt(campo.mezzoU * campo.mezzoU + campo.mezzoV * campo.mezzoV)) continue;
+                    usa(campo, bordo);
                 }
             }
         }

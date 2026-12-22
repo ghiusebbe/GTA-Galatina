@@ -128,6 +128,9 @@ namespace Salento.World
                 float giro = Mathf.Sqrt(campo.mezzoU * campo.mezzoU + campo.mezzoV * campo.mezzoV);
                 bool sbieco = bordoContrada(c2) < giro + Orlo;       // tagliato dal confine della contrada
                 bool malato = Mathf.PerlinNoise(c.x * 0.0004f + 50f, c.z * 0.0004f + 50f) < deadRatio + 0.2f;
+                // casolari, pozzi, menhir... e i campi senza alberi in mezzo (vigne, serre, pannelli): gli alberi ci girano attorno
+                bool punto = Colture.Punto(world, campo, bordoContrada, out Vector3 casa, out float largo, out _, out _);
+                bool pieno = campo.seminativo && Colture.UsoDi(campo) <= Colture.Uso.Fieno;
                 // controlli costosi una volta per campo: albero per albero solo dove servono davvero
                 bool vicinoPaese = world.IsInsideAnyTown(c2, 30f + giro), vicinoLuogo = world.IsInsidePoiClearance(c2, 4f + giro);
                 bool vicinoStrada = world.DistanceToNearestRoad(c2, out _) < 35f + giro;
@@ -135,15 +138,13 @@ namespace Salento.World
                 // una pajara ogni tanto, nell'angolo di un uliveto
                 Vector2 pajara = campo.Punto(campo.mezzoU - 8f, campo.mezzoV - 8f);
                 Vector3 pp = new Vector3(pajara.x, 0, pajara.y);
-                bool conPajara = !campo.seminativo && R() < 0.015f && pajare.Count > 0 && campo.mezzoU > 25f && campo.mezzoV > 20f
+                bool conPajara = !punto && !campo.seminativo && R() < 0.015f && pajare.Count > 0 && campo.mezzoU > 25f && campo.mezzoV > 20f
                     && bordoContrada(pajara) > 9f && Suolo.Classe(pp.x, pp.z) == Suolo.Coltura && world.IsOnLand(pp)
                     && !world.IsInsideAnyTown(pajara, 30f) && !world.IsInsidePoiClearance(pajara, 8f) && world.DistanceToNearestRoad(pajara, out _) > 12f;
                 if (conPajara) props.Add(pajare[n % pajare.Count], cs.At(pp), cd.At(pp), pp, R() * 360f, 1f);
 
                 // le file seguono il campo e lo riempiono da un confine all'altro
                 int nu = Mathf.Max(1, Mathf.RoundToInt((campo.mezzoU - Orlo) * 2f / Passo) + 1), nv = Mathf.Max(1, Mathf.RoundToInt((campo.mezzoV - Orlo) * 2f / Passo) + 1);
-                // i seminativi hanno un filare su nessuno, uno o due lati
-                bool filareU = campo.sorte < 0.35f, filareV = campo.sorte > 0.25f && campo.sorte < 0.65f;
                 for (int iv = 0; iv < nv; iv++)
                 for (int iu = 0; iu < nu; iu++)
                 {
@@ -154,6 +155,7 @@ namespace Salento.World
                     if (sbieco && bordoContrada(q) < Orlo + 2f) continue;
                     if (conPajara && (q - pajara).sqrMagnitude < 81f) continue;
                     Vector3 p = new Vector3(q.x, 0, q.y);
+                    if (punto && (p - casa).sqrMagnitude < (largo + 5f) * (largo + 5f)) continue;
                     // la campagna si apre e si chiude: macchie larghe 300-400 m più o meno fitte
                     float fitto = Mathf.PerlinNoise(p.x * 0.0028f + 9f, p.z * 0.0028f + 3f);
                     int classe = Suolo.Classe(p.x, p.z);
@@ -165,7 +167,7 @@ namespace Salento.World
                             if (campo.seminativo)
                             {
                                 // terra lavorata: i filari sul confine, e ogni tanto un albero rimasto in mezzo
-                                if (!((filareV && iv == 0) || (filareU && iu == 0)) && r3 > 0.03f) continue;
+                                if (!((campo.FilareV && iv == 0) || (campo.FilareU && iu == 0)) && (pieno || r3 > 0.03f)) continue;
                                 if (r3 > 0.75f) continue;
                                 scelta = r < 0.8f ? sani : lecci;
                                 sparso = 4f;
@@ -208,6 +210,9 @@ namespace Salento.World
             // muretti veri sui confini dei campi: solo attorno alla camera, in gioco
             if (Application.isPlaying && world.GetComponent<MurettiCampi>() == null)
                 world.gameObject.AddComponent<MurettiCampi>().Init(world, m, campi);
+            // vigne, orti, casolari, pali della luce: lo stesso
+            if (Application.isPlaying && world.GetComponent<Colture>() == null)
+                world.gameObject.AddComponent<Colture>().Init(world, props, campi);
             return n;
         }
 
@@ -246,9 +251,10 @@ namespace Salento.World
         public static void Pajara(MeshBatcher solid, SalentoMaterials m, Vector3 p)
         {
             // tronco di cono a gradoni in pietra a secco
-            solid.Get(m.PietraSecca).AddCylinder(p, 4f, 2.5f, 12, 3.4f);
-            solid.Get(m.PietraSecca).AddCylinder(p + Vector3.up * 2.5f, 3.1f, 1.6f, 12, 2.2f);
-            solid.Get(m.PietraSecca).AddCylinder(p + Vector3.up * 4.1f, 2f, 1f, 12, 1.2f);
+            var pietra = m.PietraSeccaDi(p);
+            solid.Get(pietra).AddCylinder(p, 4f, 2.5f, 12, 3.4f);
+            solid.Get(pietra).AddCylinder(p + Vector3.up * 2.5f, 3.1f, 1.6f, 12, 2.2f);
+            solid.Get(pietra).AddCylinder(p + Vector3.up * 4.1f, 2f, 1f, 12, 1.2f);
         }
     }
 }
