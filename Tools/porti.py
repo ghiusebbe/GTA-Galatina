@@ -30,6 +30,7 @@ import terrapieni  # noqa: E402
 import zona  # noqa: E402
 
 RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
+RIVA_LARGA = 7.0        # m: fin qui davanti alla linea di costa arrivano scogli, massi e battigia (Riva.cs)
 SCOGLIO, SPIAGGIA, BANCHINA, MASSI = "scoglio", "spiaggia", "banchina", "massi"
 # modello: (lunghezza, larghezza) in metri; le misure stanno anche in Tools/modelli/barche.py
 BARCHE = {
@@ -245,6 +246,8 @@ class Paese:
         ang = [(x + f[0] * i * l / 2 + r[0] * j * w / 2, y + f[1] * i * l / 2 + r[1] * j * w / 2) for i in (-1, 0, 1) for j in (-1, 1)]
         if not all(self.vicino(p, -4) and self.mare(*p, margine) for p in ang) or controlla and any(self.asse.distanza(*p) < 1.3 for p in ang):
             return False
+        if controlla and any(self.riva.distanza(*p) < RIVA_LARGA for p in ang + [(x, y)]):
+            return False
         for (_, X, Y, V, sc, L, W) in self.barche + self.liberi:
             if math.hypot(X - x, Y - y) > (l + L) / 2 + .5:
                 continue
@@ -286,6 +289,7 @@ class Paese:
             s += larg / 2 + self.rng.uniform(.35, .8)
 
     def ormeggi(self):
+        self.riva = Segmenti([p for k, p in self.pezzi if k != BANCHINA])
         self.barche, self.guida, self.liberi, S = [], [], [], self.S      # liberi: corridoi d'acqua davanti alle barche da prendere
         for g in S.get("guidabili", []):                                  # prima i posti delle barche da prendere, poi le altre attorno
             nome = "barca_gozzo_1" if g[0] == "gozzo" else "barca_motoscafo_1"

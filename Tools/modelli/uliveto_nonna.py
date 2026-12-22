@@ -206,7 +206,7 @@ def bruciati():
             for r in range(2):
                 a2 = a + R.uniform(-1.1, 1.1); l = R.uniform(.5, 1.15); p0 = pt[4 - r]
                 p1 = p0 + V(math.cos(a2) * l, R.uniform(.35, .9), math.sin(a2) * l)
-                nodoso(m, car, [p0, (p0 + p1) / 2 + V(0, .08, 0), p1], [.085, .06, .03], 5, .12)
+                nodoso(m, car, [p0 - norm(pt[4 - r] - pt[3 - r]) * .16, p0 + (p1 - p0) * .12, (p0 + p1) / 2 + V(0, .08, 0), p1], [.09, .085, .06, .03], 5, .12)   # nasce da dentro la branca
                 for _ in range(2):
                     a3 = a2 + R.uniform(-.9, .9); q = (p0 + p1 * 2) / 3
                     nodoso(m, car, [q, q + V(math.cos(a3) * .45, R.uniform(.15, .5), math.sin(a3) * .45)], [.03, .01], 4, .05)

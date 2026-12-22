@@ -19,7 +19,6 @@ namespace Salento.Core
 
         static Dictionary<int, Voce> s_dati;
         static readonly Dictionary<Texture2D, Material> s_mat = new Dictionary<Texture2D, Material>();
-        static Shader s_shader;
 
         public static void Attacca(Transform car, Transform visual, int model, string kind)
         {
@@ -107,9 +106,7 @@ namespace Salento.Core
         static Material Materiale(Texture2D tex)
         {
             if (s_mat.TryGetValue(tex, out var m) && m != null) return m;
-            if (s_shader == null)
-                s_shader = Shader.Find("Unlit/Transparent") ?? Shader.Find("Unlit/Texture") ?? Shader.Find("Standard");
-            m = new Material(s_shader) { mainTexture = tex, name = "stemma_" + tex.name };
+            m = new Material(World.SalentoMaterials.Insegna) { mainTexture = tex, name = "stemma_" + tex.name };
             s_mat[tex] = m;
             return m;
         }

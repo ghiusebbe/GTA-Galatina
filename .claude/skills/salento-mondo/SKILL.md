@@ -34,7 +34,8 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 La mappa non è piatta: `Resources/Salento/rilievo.bytes` ha le quote vere (Copernicus DEM 30 m) nelle coordinate di gioco,
 a celle di 25 m. Lo genera `python3 Tools/genera_rilievo.py` (numpy + pillow; tessere in `Tools/dem_cache/`, non in git) e
 va **rilanciato** quando cambiano costa, paesi (posizione o raggio), luoghi con modello o monumento, porti o `strade.json`:
-il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e attorno ai porti, e a riva scende a quota 0.
+il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e attorno ai porti. A riva scende a quota 0 su spiagge, porti e coste basse; dove la
+costa vera è di roccia e a picco resta alta fino all'orlo (`scogliere()`, massimo 26 m) e la parete la costruisce `Riva.cs`.
 Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono vere ma le distanze accorciate, quindi le
 salite sono più ripide del vero. Controlla l'anteprima `Docs/Salento/rilievo_anteprima.png` e le quote stampate per paese.
 In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette il gioco (`Scripts/World/Rilievo.cs`).

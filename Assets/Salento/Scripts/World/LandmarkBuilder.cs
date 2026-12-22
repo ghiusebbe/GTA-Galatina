@@ -530,8 +530,6 @@ namespace Salento.World
 #endif
         }
 
-        static Shader s_logoShader;
-
         /// <summary>
         /// Insegna con immagine: se esiste Resources/Salento/Insegne/&lt;id del luogo&gt;.png viene appesa sulla facciata.
         /// La larghezza è in metri, l'altezza segue le proporzioni dell'immagine.
@@ -540,8 +538,6 @@ namespace Salento.World
         {
             var tex = Resources.Load<Texture2D>("Salento/Insegne/" + poiId);
             if (tex == null) return false;
-            if (s_logoShader == null)
-                s_logoShader = Shader.Find("Unlit/Transparent") ?? Shader.Find("Unlit/Texture") ?? Shader.Find("Standard");
 
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quad.name = "Insegna " + poiId;
@@ -549,7 +545,7 @@ namespace Salento.World
             quad.transform.SetParent(world.BuildParent, false);
             quad.transform.SetPositionAndRotation(Rilievo.Su(pos), rot);
             quad.transform.localScale = new Vector3(width, width * tex.height / Mathf.Max(1f, tex.width), 1f);
-            var mat = new Material(s_logoShader) { mainTexture = tex, name = "insegna_" + poiId };
+            var mat = new Material(SalentoMaterials.Insegna) { mainTexture = tex, name = "insegna_" + poiId };
             quad.GetComponent<MeshRenderer>().sharedMaterial = mat;
             return true;
         }
@@ -566,8 +562,6 @@ namespace Salento.World
         {
             var tex = Resources.Load<Texture2D>("Salento/Insegne/" + poiId + "_bandiera");
             if (tex == null) return false;
-            if (s_logoShader == null)
-                s_logoShader = Shader.Find("Unlit/Transparent") ?? Shader.Find("Unlit/Texture") ?? Shader.Find("Standard");
 
             float w = tex.width / BandieraPxPerMetro, h = tex.height / BandieraPxPerMetro;
             const float x = -3.0f, zw = -0.12f, y0 = 2.75f;      // fuori dalla tenda (che va da -2.7 a 2.7), sopra i 2.5 m
@@ -594,7 +588,7 @@ namespace Salento.World
             go.transform.SetParent(world.BuildParent, false);
             go.transform.SetPositionAndRotation(Rilievo.Su(b), Quaternion.identity);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = new Material(s_logoShader) { mainTexture = tex, name = "bandiera_" + poiId };
+            go.AddComponent<MeshRenderer>().sharedMaterial = new Material(SalentoMaterials.Insegna) { mainTexture = tex, name = "bandiera_" + poiId };
             return true;
         }
 

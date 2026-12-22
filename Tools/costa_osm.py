@@ -15,15 +15,12 @@ import json, math, os, re, sys, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zona  # noqa: E402
-from proiezione import Proiezione  # noqa: E402
+from proiezione import LUNGHI, Piega, Proiezione  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 WORLD = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "world.json")
 CACHE = os.path.join(QUI, "osm_cache", "costa_salento.json")
 OVEST, NORD = 17.70, 40.45
-# Paesi di più cerchi lungo la riva, con altri luoghi vicini che non si devono spostare: in scala vera solo dentro, e fuori la costa resta
-# dov'era. In mezzo si salta il pezzo che non ci sta (qualche km vero in cento metri di gioco) con una linea dritta.
-LUNGHI = ("santamaria",)
 TOLLERANZA = 80.0   # m veri (in gioco la mappa è in scala 0.35: ~28 m)
 
 
@@ -107,16 +104,7 @@ def semplifica(pts, P, tol):
 
 
 def piega(world):
-    """
-    Funzione (lat, lon) -> coordinate di gioco della costa, allineata ai paesi di mare.
-    Il gioco mette i paesi in scala vera attorno al loro centro e la campagna in scala mapScale: senza
-    correzione, al bordo del paese la costa vera e quella in scala non combaciano (cuneo di mare a Gallipoli).
-    Ogni punto si sposta in direzione radiale dal centro del paese: entro il raggio R è in scala vera
-    (combacia con la maschera del paese), oltre lo spostamento cala come exp(-(d-R)/L) con L = 2.5 R,
-    abbastanza piano da non ripiegare la linea (serve L > R (1-s)/s).
-    """
-    s = world["mapScale"]
-    assert 2.5 > (1 - s) / s, "scala troppo piccola per L = 2.5 R: la costa si ripiegherebbe"
+    """Funzione (lat, lon) -> coordinate di gioco della costa, allineata ai paesi di mare (vedi proiezione.Piega)."""
     pro = Proiezione(world)
     reale = pro.metri
 
@@ -131,23 +119,13 @@ def piega(world):
                 else:
                     paesi.append((reale(t["lat"], t["lon"]), d.get("radius") or t["radius"]))
 
+    pi = Piega(pro, paesi)
+
     def f(lat, lon):
         """(x, z di gioco, vicino a un paese di mare?, "" oppure "dentro" un paese lungo o "salta": lì accanto, dove non c'è posto)"""
         px, py = reale(lat, lon)
-        (x, y), vicino, posto = pro.accorcia(px, py), False, []
-        for (cx, cy), R in paesi:
-            dx, dy = px - cx, py - cy
-            d = math.hypot(dx, dy)
-            if d < 1e-6:
-                continue
-            # quanto manca alla scala vera nel punto (o sul bordo del paese, se è fuori)
-            k = min(d, R) / d
-            gx, gy = pro.accorcia(cx + dx * k, cy + dy * k)
-            ox, oy = pro.accorcia(cx, cy)
-            cala = math.exp(-max(0.0, d - R) / (2.5 * R))
-            x += (ox + dx * k - gx) * cala
-            y += (oy + dy * k - gy) * cala
-            vicino |= d < 3.5 * R
+        x, y = (float(v) for v in pi.gioco(px, py))
+        vicino, posto = any(math.hypot(px - cx, py - cy) < 3.5 * R for (cx, cy), R in paesi), []
         for (cx, cy), zona_ in lunghi:
             dx, dy = px - cx, py - cy
             d = math.hypot(dx, dy)

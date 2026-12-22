@@ -26,6 +26,10 @@ namespace Salento.World
         /// <summary>Shader leggero per le superfici opache (stile PS2, luce dei lampioni dalla mappa vista dall'alto).</summary>
         static Shader Mondo => s_mondo != null ? s_mondo : (s_mondo = Resources.Load<Shader>("Salento/Mondo") ?? Shader_);
 
+        static Shader s_insegna;
+        /// <summary>Shader per le immagini con parti trasparenti (insegne, stemmi delle auto). Sta in Resources, così c'è anche nell'eseguibile.</summary>
+        internal static Shader Insegna => s_insegna != null ? s_insegna : (s_insegna = Resources.Load<Shader>("Salento/Insegna"));
+
         public Material Get(string name, Color color, float smoothness = 0.1f, Texture2D tex = null, float alpha = 1f, bool cutout = false)
         {
             if (m_cache.TryGetValue(name, out var m) && m != null) return m;
@@ -105,7 +109,7 @@ namespace Salento.World
             if (sh == null) return null;
             m_terreno = new Material(sh) { name = "terra_rossa" };
             m_terreno.mainTexture = LoadTex("terra_rossa") ?? NoiseTexture("terra", C(150, 78, 48), C(118, 60, 38), 6f);
-            foreach (var (prop, tex) in new[] { ("_Campo", "suolo_campo"), ("_Incolto", "suolo_incolto"), ("_Bosco", "suolo_bosco"), ("_Sabbia", "suolo_sabbia"), ("_Roccia", "suolo_roccia") })
+            foreach (var (prop, tex) in new[] { ("_Campo", "suolo_campo"), ("_Incolto", "suolo_incolto"), ("_Bosco", "suolo_bosco"), ("_Sabbia", "suolo_sabbia"), ("_Roccia", "suolo_roccia"), ("_Falesia", "suolo_falesia") })
                 m_terreno.SetTexture(prop, (Texture)LoadTex(tex) ?? m_terreno.mainTexture);
             // rumore a tre canali indipendenti, ripetuto: macchie di tono e bordi irregolari fra i suoli
             var r = new Texture2D(128, 128, TextureFormat.RGBA32, true) { name = "rumore_terreno", wrapMode = TextureWrapMode.Repeat };
@@ -248,6 +252,21 @@ namespace Salento.World
                 return m_scarpata;
             }
         }
+        Material m_scogliera;
+        /// <summary>Roccia della costa: lo stesso terreno di sopra (così l'orlo non si stacca), con il calcare a strati al posto della
+        /// roccia di campagna e la fascia scura bagnata dal mare (Terreno.shader, SCOGLIERA).</summary>
+        public Material Scogliera
+        {
+            get
+            {
+                if (m_scogliera != null) return m_scogliera;
+                var t = Terreno();
+                if (t == null) return Textured("scoglio", "scoglio", C(170, 156, 132), 0.08f);
+                m_scogliera = new Material(t) { name = "scogliera" };
+                m_scogliera.EnableKeyword("SCOGLIERA");
+                return m_scogliera;
+            }
+        }
         public Material Pietrisco => Ripetuta(Textured("pietrisco", "pietrisco", C(130, 122, 112), 0.05f), 3f);
         /// <summary>Guaina dei tetti piani e dei capannoni: teli da un metro scarso.</summary>
         public Material Guaina => Textured("guaina", "guaina", C(120, 117, 112), 0.05f);
@@ -322,7 +341,7 @@ namespace Salento.World
         /// <summary>Il fianco della terra verso il mare: muro di banchina, sabbia che scende, scogli (Riva.cs).</summary>
         public Material RivaDi(string tipo) => tipo == Riva.Banchina ? Textured("banchina", "banchina", C(186, 176, 158), 0.06f)
             : tipo == Riva.Spiaggia ? Textured("battigia", "battigia", C(222, 206, 168), 0.1f)
-            : Textured("scoglio", "scoglio", C(170, 156, 132), 0.08f);
+            : Scogliera;
         public Material Sabbia => Textured("sabbia", "sabbia", C(198, 178, 140), 0.05f);
         /// <summary>Moli e piazzali del porto: cemento vecchio chiaro.</summary>
         public Material Piazzale => Textured("piazzale", "piazzale", C(184, 174, 154), 0.05f);
