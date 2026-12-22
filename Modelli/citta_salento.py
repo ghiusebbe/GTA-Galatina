@@ -5131,8 +5131,10 @@ def nardo_guglia_immacolata():
 # Tools/sorgenti/gallipoli_castello/LEGGIMI.md). Origine: lat 40.05561, lon 17.97883; x = est, y = nord.
 GAL_TNE, GAL_TNW, GAL_RT = (15.2, 18.0), (-25.95, 4.3), 8.6
 GAL_CORTE = [(12.5, 8.7), (-11.6, 0.6), (-3.5, -21.9), (17.1, -14.6), (22.3, -14.9)]
-GAL_TORRIONE = [(17.6, -28.7), (27.5, -39.1), (39.0, -40.8), (49.1, -35.7), (53.6, -26.2), (51.4, -16.1), (42.3, -7.4),
-                (30.4, -7.3)]
+GAL_TORRIONE = [(17.6, -28.7), (27.5, -39.1), (39.0, -40.8), (49.1, -35.7), (53.6, -26.2), (51.4, -16.1), (40.6, -5.2),
+                (30.4, -7.3)]                          # la punta di nord è quella della Carta Tecnica: in OSM è mozzata
+GAL_SALA = [(29.6, -8.5), (40.0, -6.35), (43.6, -14.7), (32.6, -17.6)]      # edificio sulla terrazza (foto aeree 2016-2023)
+GAL_SALA_BASSA = [(32.6, -17.6), (43.6, -14.7), (45.3, -19.3), (34.6, -23.2)]   # la parte più bassa, davanti
 GAL_RIV = [(38.5, 19.1), (42.4, 10.2), (53.7, -1.8), (78.1, 6.4), (83.3, 6.9), (86.4, 7.4), (89.0, 8.1), (90.9, 9.4),
            (92.8, 10.5), (93.8, 12.0), (94.9, 14.6), (96.0, 18.3), (95.9, 21.9), (95.3, 24.4), (94.3, 27.1), (93.5, 28.7),
            (90.8, 30.9), (87.5, 32.0), (83.3, 32.5), (80.2, 31.6), (76.3, 29.4), (73.7, 26.3), (68.1, 25.0)]
@@ -5145,7 +5147,7 @@ kit.COLORS.update({
     "gal_carparo": (0.76, 0.66, 0.48), "gal_scarpa": (0.69, 0.61, 0.46), "gal_cordone": (0.72, 0.63, 0.47),
     "gal_intonaco": (0.88, 0.79, 0.60), "gal_mercato": (0.92, 0.86, 0.69), "gal_bianco": (0.95, 0.94, 0.90),
     "gal_buio": (0.10, 0.09, 0.08), "gal_vetro": (0.16, 0.20, 0.24), "gal_legno": (0.33, 0.22, 0.13),
-    "gal_erba": (0.36, 0.42, 0.22), "gal_ferro": (0.10, 0.10, 0.11), "gal_basolato": (0.72, 0.68, 0.60),
+    "gal_erba": (0.48, 0.44, 0.27), "gal_ferro": (0.10, 0.10, 0.11), "gal_basolato": (0.72, 0.68, 0.60),
     "gal_persiana": (0.16, 0.38, 0.42), "gal_cappero": (0.21, 0.31, 0.14), "gal_rete": (0.15, 0.30, 0.55),
     "gal_scoglio": (0.45, 0.43, 0.40), "gal_riccio": (0.13, 0.11, 0.15), "gal_azzurro": (0.20, 0.45, 0.70), "gal_verde": (0.0, 0.45, 0.25), "gal_rosso": (0.78, 0.10, 0.13),
 })
@@ -5217,7 +5219,7 @@ def gallipoli_castello():
     _anello(S, B0, 0.0, -1.2, 0.0, Z_COR, dentro=-3.2)
     _anello(K, B0, -1.0, -1.0, Z_COR, Z_COR + 0.3, dentro=-3.2)
     _anello(C, B0, -1.2, -1.2, Z_COR + 0.3, Z_TER, dentro=-3.2)
-    _anello(C, B0, -1.2, -1.2, Z_TER, Z_PAR, dentro=-1.9, salta=(0, 1))
+    _anello(C, B0, -1.2, -1.2, Z_TER, Z_PAR, dentro=-1.9, salta=(0, 1, 2))   # verso il torrione la terrazza continua
     _anello(C, B0, -0.78, -0.78, Z_TER, Z_PAR, dentro=-1.9, salta=(2, 3, 4, 5, 6, 7))   # sopra gli archetti sporge
     _tappo("gal_basolato", poly_offset(B0, -1.8), [poly_offset(GAL_CORTE, 0.5)], Z_TER - 0.3, Z_TER + 0.03)
     for i in range(len(GAL_CORTE)):
@@ -5265,9 +5267,6 @@ def gallipoli_castello():
         finestra(x, 14.6, 16.2, 0.5, -2.4, persiana=k % 2 == 1)
     for x in (-h + 2.8, -h + 5.6):
         finestra(x, 15.2, 16.9, 0.5, -1.9)
-    h = _lato(B1, 2)                                   # tratto di sud-est, sopra il torrione
-    for x in (-h * 0.4, h * 0.2):
-        finestra(x, 11.0, 12.4, 0.45, 0.0)
     # fronte ovest: portale con la scritta, finestroni murati con la cimasa
     h = _lato(B0, 7)
     xp = xloc((-15.2, -24.4))
@@ -5323,27 +5322,59 @@ def gallipoli_castello():
             for j, m in enumerate(("gal_verde", "gal_bianco", "gal_rosso")):
                 box(m, cx + 0.07 + 0.85 * j, cx + 0.07 + 0.85 * (j + 1), T_PAR + 5.2, T_PAR + 6.9, -cy - 0.015, -cy + 0.015)
 
-    # 4. Torrione poligonale di sud-est, più basso delle mura, con l'erba in cima
+    # 4. Torrione poligonale di sud-est: terrazza di pietra alla quota di quella del castello (14,7 m s.l.m. nella Carta
+    #    Tecnica), parapetto da cannoni largo 4 m che scende verso fuori, edificio alto a nord con la parte bassa davanti
     TP = GAL_TORRIONE
+    T_C1, T_C2, T_ORLO, T_CRESTA = 6.9, 10.6, 12.2, 14.4    # i due cordoni, orlo esterno e cresta interna del parapetto
+
+    def rientro(poly, dist):
+        """come poly_offset, ma con una distanza per lato."""
+        n, q = len(poly), []
+        for i, (a, b) in enumerate(zip(poly, poly[1:] + poly[:1])):
+            l = math.dist(a, b)
+            nx, ny = (b[1] - a[1]) / l * dist[i], -(b[0] - a[0]) / l * dist[i]
+            q.append(((a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny)))
+        return [_incrocio(*q[i - 1], *q[i]) for i in range(n)]
+
     sol(True)
-    _anello(S, TP, 0.0, -1.0, 0.0, 6.4, dentro=-3.0)
-    _anello(C, TP, -1.0, -1.0, 6.4, 10.0, dentro=-3.0)
-    _anello(C, TP, -1.0, -1.0, 10.0, 11.3, dentro=-1.8)
-    _tappo(ER, poly_offset(TP, -1.7), [], 9.9, 10.3)
+    _anello(S, TP, 0.0, -1.0, 0.0, T_C1, dentro=-3.0)
+    _anello(C, TP, -1.0, -1.0, T_C1, T_ORLO, dentro=-3.0)
+    _anello(S, TP, -1.0, -4.7, T_ORLO, T_CRESTA, dentro=-5.2, salta=(6, 7))
+    _anello(C, TP, -1.0, -1.0, T_ORLO, Z_TER, dentro=-3.0, salta=(0, 1, 2, 3, 4, 5, 7))
+    _tappo("gal_basolato", rientro(TP, [-5.0] * 6 + [-1.1, 1.6]), [], Z_TER - 0.3, Z_TER + 0.02)
+    for poly, cima in ((GAL_SALA, 17.6), (GAL_SALA_BASSA, 16.2)):
+        _tappo(IN, poly, [], Z_TER, cima)
+        _anello(K, poly, 0.1, 0.1, cima, cima + 0.35, dentro=-0.3)
+        _tappo("gal_basolato", poly_offset(poly, -0.2), [], cima - 0.1, cima + 0.12)
+    kit.set_frame((20.6, -23.5), (33.4, -19.7))        # muretto fra la terrazza del castello e quella del torrione
+    hm = math.dist((20.6, -23.5), (33.4, -19.7)) / 2
+    box(C, -hm, hm, Z_TER, Z_TER + 0.9, -0.2, 0.2)
     sol(False)
-    _anello(K, TP, -0.82, -0.82, 6.4, 6.7, dentro=-2.0)
-    _anello(K, TP, -0.86, -0.86, 9.7, 9.95, dentro=-2.0)
-    _anello(K, TP, -0.92, -0.92, 11.3, 11.42, dentro=-1.88)
+    box(K, -hm, hm, Z_TER + 0.9, Z_TER + 1.0, -0.26, 0.26)
+    _anello(K, TP, -0.82, -0.82, T_C1, T_C1 + 0.3, dentro=-2.0)
+    _anello(K, TP, -0.86, -0.86, T_C2, T_C2 + 0.25, dentro=-2.0)
+    _anello(K, TP, -0.9, -0.9, T_ORLO, T_ORLO + 0.12, dentro=-1.4, salta=(6, 7))
     T1 = poly_offset(TP, -1.0)
     for i in range(6):
         h = _lato(T1, i)
         if i in (1, 3):                                # arconi ciechi al piede (sulle foto ce ne sono due verso il porto)
-            hb = _lato(poly_offset(TP, -0.5), i)
+            _lato(poly_offset(TP, -0.25), i)
             arch_band(K, 0.0, 1.2, 1.7, 1.7, 0.3, -0.3, 0.12, n=8)
             _lato(T1, i)
-        buco(0.0, 8.0, 8.9, 0.4)
+        buco(0.0, 8.7, 9.6, 0.4)
         if i % 2 == 0:
-            buco(h * 0.5, 7.2, 7.9, 0.35, cornice=False)
+            buco(h * 0.5, 7.8, 8.5, 0.35, cornice=False)
+    h = _lato(GAL_SALA, 0)                             # finestre: verso il fossato, verso il porto, sulla terrazza
+    for x in (-h * 0.5, 0.0, h * 0.5):
+        finestra(x, 14.7, 16.3, 0.5, 0.0)
+    h = _lato(GAL_SALA, 1)
+    for x in (-h * 0.35, h * 0.4):
+        finestra(x, 15.0, 16.5, 0.45, 0.0)
+    h = _lato(GAL_SALA_BASSA, 2)
+    box(LE, -0.65, 0.65, Z_TER, Z_TER + 2.25, 0.0, 0.05)
+    box(K, -0.85, 0.85, Z_TER + 2.25, Z_TER + 2.45, 0.0, 0.1)
+    for x in (-h * 0.6, h * 0.6):
+        finestra(x, Z_TER + 0.9, Z_TER + 2.2, 0.45, 0.0)
 
     # 5. Rivellino: recinto staccato con la testa tonda verso il porto, archetti tutto intorno, casamatta diroccata
     RV = GAL_RIV
@@ -5486,10 +5517,16 @@ def gallipoli_castello():
                 k += 1
 
     cespugli(B0, [3, 3, 1, 0], 26, Z_COR, 1.2, 11.0)
-    cespugli(TP, [0, 1, 2, 3, 4, 5], 22, 6.4, 1.0, 9.5)
+    cespugli(TP, [0, 1, 2, 3, 4, 5], 22, T_C1, 1.0, 10.8)
     cespugli(RV, [0, 1, 2, 2, 3, 6, 10, 14, 18, 21, 22, 22], 30, 4.6, 0.8, 7.0)
     macchia(poly_offset(RV, -3.5), 16, 7.6, 0.4, 0.9)
-    macchia(poly_offset(TP, -3.0), 10, 10.3, 0.35, 0.8)
+    for k in range(26):                                # ciuffi secchi sul parapetto del torrione, un cespuglio verde a sud
+        h = _lato(TP, rnd.choice((0, 1, 1, 2, 2, 3, 3, 4, 5)))
+        x, d, r = rnd.uniform(-h * 0.6, h * 0.6), rnd.uniform(1.9, 4.3), rnd.uniform(0.16, 0.38)
+        ball(ER, x, T_ORLO + (d - 1.0) * (T_CRESTA - T_ORLO) / 3.7, -d, r, seg=5)
+    mondo()
+    ball(CA, 43.4, T_ORLO + 1.3, 36.2, 0.8, seg=6)
+    ball(CA, 42.5, T_ORLO + 1.2, 36.6, 0.55, seg=5)
     for i in (0, 1, 3):
         h = _lato(B1, i)
         n = int(2 * h / 2.6)
