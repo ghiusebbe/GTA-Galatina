@@ -99,7 +99,7 @@ annotato come dice la skill.
 | **Unità** | 1 unità = 1 metro. Una porta è alta circa 2,2 m. |
 | **Punto di origine (pivot)** | Al centro della **base** dell'edificio, a quota 0. |
 | **Orientamento** | La **facciata** deve guardare verso **-Z** (all'indietro rispetto alla freccia blu di Unity). Il gioco poi ruota il modello secondo il campo `heading` del luogo. |
-| **Peso** | Chiese, monumenti e piazze non hanno un tetto di triangoli (deciso dall'utente, dicembre 2026): conta che somiglino al vero; leggeri restano la versione da lontano e le collisioni. Un edificio comune sta in poche migliaia. Texture piccole, 128–256 px, filtrate. |
+| **Peso** | Nessun tetto di triangoli da vicino (deciso dall'utente, dicembre 2026), purché un telefono regga: conta che somigli al vero. La versione da lontano sta sotto i 25.000 (la limita l'esportatore) e le collisioni restano semplici. Texture piccole, 128–256 px, filtrate. |
 | **Collisioni** | Aggiungi un **Mesh Collider** (o dei Box Collider semplici) al prefab, sennò si passa attraverso i muri. |
 | **Formato** | Esporta in **FBX** o **glTF** (per il glTF serve il pacchetto *glTFast* in Unity). |
 

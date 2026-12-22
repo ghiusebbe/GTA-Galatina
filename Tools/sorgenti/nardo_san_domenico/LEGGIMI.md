@@ -1,7 +1,7 @@
 # Chiesa di San Domenico (Nardò): fonti
 
 Modello tutto di geometria (`nardo_san_domenico()` in `Modelli/citta_salento.py`), senza foto incollate: 106.363 triangoli
-da vicino, 46.177 da lontano, 884 per le collisioni.
+da vicino, 24.999 da lontano, 884 per le collisioni.
 
 - **Pianta**: OpenStreetMap (© contributori OSM, ODbL) per fianco, transetto e coro; ortofoto della Regione Puglia 2019 e
   2023 (SIT Puglia) per asse e larghezza della facciata; DBT Puglia per l'altezza del colmo (16,6 m).
@@ -21,8 +21,9 @@ da vicino, 46.177 da lontano, 884 per le collisioni.
 Le foto sono tutte dal basso: misurarle così com'erano avrebbe dato una facciata storta. Si è ricostruita la fotocamera della
 foto di fronte (posizione, inclinazione, focale) dalla simmetria della facciata e dai tondi, e si è letto il prospetto
 raddrizzato. Con una foto sola "più alto" e "più sporgente" si confondono: le sporgenze di cornicione e portale vengono da tre
-foto di punti diversi risolte insieme (scarto medio circa 3-4 pixel su foto larghe 960). Poi il modello è stato visto dalle
+foto di punti diversi risolte insieme (scarto medio 3,5-5 pixel su foto larghe 960). Poi il modello è stato visto dalle
 stesse tre fotocamere e messo accanto alle foto.
+Punti segnati, misure e fotocamere sono in `misure.json` (si rifà con `Tools/fotocamera_foto.py`).
 
 La facciata nel codice è in "unità di foto": 1 unità = 1,25 m (±5%), dall'ortofoto, da una persona e da un'auto.
 **La sagoma OSM della facciata è sbagliata**: 13,7 m contro 17,2 m, e l'asse vero è 2,3 m più verso la Fontana del Toro.

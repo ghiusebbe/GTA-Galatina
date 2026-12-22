@@ -152,6 +152,7 @@ Tools/
   genera_segnali.py     disegna i cartelli stradali italiani e quelli di ingresso nei paesi
   validate_salento.py   controlla mappa e missioni
   scrivi_prefab.py      prefab di un monumento senza aprire Unity (sessioni cloud)
+  fotocamera_foto.py    misure di un edificio dalle foto, senza errori di prospettiva
   controlla_aerea.py    confronta modelli e chiese con le foto aeree della Regione
   preview_map.py        disegna lo schema Docs/Salento/mappa_anteprima.png (paesi e luoghi delle missioni)
   osm_download.py       scarica un'area da OpenStreetMap

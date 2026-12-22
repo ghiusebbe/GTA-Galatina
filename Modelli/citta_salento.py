@@ -35,6 +35,7 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
+import scultura  # noqa: E402
 from kit import box, prism, wedge, slab, disc, half_disc, arch_band, arc_pts, lathe, cyl, ball, tube  # noqa: E402
 
 
@@ -9000,18 +9001,6 @@ kit.TILE.update({"nsd_muro": 3.0, "nsd_zoccolo": 4.0, "nsd_membri": 2.0, "nsd_co
                  "nsd_figure": 1.0, "nsd_gradino": 3.0, "nsd_tetto": 4.0})
 
 
-def _nsd_scost(poly, r):
-    """poligono in pianta (antiorario) allargato di r verso fuori."""
-    out, n = [], len(poly)
-    for i in range(n):
-        a, b, c = poly[i - 1], poly[i], poly[(i + 1) % n]
-        l1, l2 = math.dist(a, b), math.dist(b, c)
-        n1, n2 = ((b[1] - a[1]) / l1, (a[0] - b[0]) / l1), ((c[1] - b[1]) / l2, (b[0] - c[0]) / l2)
-        k = 1 + n1[0] * n2[0] + n1[1] * n2[1]
-        out.append((b[0] + r * (n1[0] + n2[0]) / k, b[1] + r * (n1[1] + n2[1]) / k))
-    return out
-
-
 def _nsd_trab(x0, x1, d, l=1, r=1):
     """un tratto della trabeazione bassa (unità di foto) che sporge di d: architrave, fregio scolpito, dentelli, cornicione.
     l, r = 1 se da quel lato la cornice gira l'angolo."""
@@ -9029,22 +9018,6 @@ def _nsd_podio(x0, x1, d):
     box("nsd_membri", x0 - 0.10, x1 + 0.10, 2.70, 2.80, -0.4, d + 0.10)
 
 
-def _nsd_arco(mat, x, z, a, b, t, d0, d1, n=16, t1=math.pi):
-    """come kit.arch_band ma in un pezzo solo, senza le facce tra un concio e l'altro."""
-    v, giro = [], abs(t1 - 2 * math.pi) < 1e-6
-    n = max(n, 20 if t1 < 4 else 28)
-    for i in range(n if giro else n + 1):
-        c, s = math.cos(t1 * i / n), math.sin(t1 * i / n)
-        v += [kit.P(x + (a - q) * c, z + (b - q) * s, d) for q, d in ((0, d0), (0, d1), (t, d1), (t, d0))]
-    f = []
-    for i in range(n):
-        p, q = 4 * i, 4 * ((i + 1) % n if giro else i + 1)
-        f += [[p + k, q + k, q + (k + 1) % 4, p + (k + 1) % 4] for k in range(4)]
-    if not giro:
-        f += [[0, 1, 2, 3], [4 * n + 3, 4 * n + 2, 4 * n + 1, 4 * n]]
-    kit.add(mat, v, f)
-
-
 def _nsd_colonna(D, x, d, seg=16):
     """colonna su dado: fusto scanalato in due rocchi con l'anello a un terzo, capitello corinzio."""
     box("nsd_membri", x - 0.29, x + 0.29, 2.80, 3.02, d - 0.28, d + 0.24)
@@ -9053,190 +9026,24 @@ def _nsd_colonna(D, x, d, seg=16):
     lathe("nsd_membri", x, d, 4.14, [(0.0, 0.25), (0.03, 0.285), (0.08, 0.29), (0.11, 0.26), (0.13, 0.27), (0.16, 0.225)], seg=seg)
     lathe("nsd_colonna", x, d, 4.30, [(0.0, 0.22), (1.2, 0.215), (2.40, 0.195)], seg=seg)
     lathe("nsd_membri", x, d, 6.68, [(0.0, 0.20), (0.025, 0.22), (0.05, 0.20)], seg=seg)
-    _posa("nsd_figure", D["capitello"], x, 6.70, d, 1.0)
+    scultura.posa("nsd_figure", D["capitello"], x, 6.70, d, 1.0)
     box("nsd_membri", x - 0.28, x + 0.28, 7.10, 7.14, d - 0.25, d + 0.27)
-
-
-_SCULTURE = {}
-
-
-def _scolpisci(nome, pezzi, voxel=0.016, tris=800, liscia=3):
-    """Scultura morbida, come di creta: i pezzi si fondono in una pelle sola, si lisciano e si alleggeriscono a `tris` triangoli.
-    pezzi = ("u", centro, raggi[, inclinazione]) uovo; ("c", p0, p1, r0, r1) braccio affusolato; ("b", centro, mezzi lati) blocco.
-    Coordinate (x, z, d) con z = 0 alla base e d verso chi guarda. Rende (vertici, facce) e li ricorda per nome."""
-    if nome in _SCULTURE:
-        return _SCULTURE[nome]
-    from mathutils import Matrix, Vector
-    bm = bmesh.new()
-    for t, *q in pezzi:
-        if t == "u":
-            (x, z, d), (rx, rz, rd), inc = q[0], q[1], (q[2] if len(q) > 2 else 0.0)
-            bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0, matrix=Matrix.Translation((x, d, z)) @ Matrix.Rotation(inc, 4, "Y") @ Matrix.Diagonal((rx, rd, rz, 1)))
-        elif t == "b":
-            (x, z, d), (hx, hz, hd) = q
-            bmesh.ops.create_cube(bm, size=2.0, matrix=Matrix.Translation((x, d, z)) @ Matrix.Diagonal((hx, hd, hz, 1)))
-        else:
-            p0, p1, r0, r1 = Vector((q[0][0], q[0][2], q[0][1])), Vector((q[1][0], q[1][2], q[1][1])), q[2], q[3]
-            v = p1 - p0
-            bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=r0, radius2=r1, depth=v.length,
-                                  matrix=Matrix.Translation((p0 + p1) / 2) @ v.to_track_quat("Z", "Y").to_matrix().to_4x4())
-            for p, rr in ((p0, r0), (p1, r1)):
-                bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rr, matrix=Matrix.Translation(p))
-    me = bpy.data.meshes.new(nome)
-    bm.to_mesh(me)
-    bm.free()
-    ob = bpy.data.objects.new(nome, me)
-    bpy.context.scene.collection.objects.link(ob)
-    f = ob.modifiers.new("fondi", "REMESH")
-    f.mode, f.voxel_size = "VOXEL", voxel
-    g = ob.modifiers.new("liscia", "SMOOTH")
-    g.iterations, g.factor = liscia, 0.5
-    bpy.context.view_layer.update()
-    n = sum(len(p.vertices) - 2 for p in ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons)
-    e = ob.modifiers.new("alleggerisci", "DECIMATE")
-    e.ratio = min(1.0, tris / max(1, n))
-    bpy.context.view_layer.update()
-    m2 = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    _SCULTURE[nome] = ([(v.co.x, v.co.z, v.co.y) for v in m2.vertices], [list(p.vertices) for p in m2.polygons])
-    for o in (ob,):
-        bpy.data.objects.remove(o)
-    bpy.data.meshes.remove(me)
-    bpy.data.meshes.remove(m2)
-    return _SCULTURE[nome]
-
-
-def _posa(mat, scultura, x, z, d, k=1.0, s=1, kz=None):
-    """mette una scultura nel piano di facciata: k = scala, s = -1 la specchia."""
-    v, f = scultura
-    kz = kz or k
-    kit.add(mat, [kit.P(x + s * k * a, z + kz * h, d + k * e) for a, h, e in v], f)
-
-
-def _viso(x, z, d, r, barba=0.0, capelli=1):
-    """pezzi di una testa di raggio r: cranio, guance, naso, sopracciglia, capelli a ciocche, barba lunga `barba`."""
-    q = [("u", (x, z, d), (r * 0.82, r * 1.05, r * 0.88)), ("u", (x, z - r * 0.35, d + r * 0.25), (r * 0.62, r * 0.6, r * 0.62)),
-         ("c", (x, z + r * 0.15, d + r * 0.84), (x, z - r * 0.20, d + r * 0.97), r * 0.10, r * 0.15),
-         ("c", (x - r * 0.45, z + r * 0.22, d + r * 0.72), (x + r * 0.45, z + r * 0.22, d + r * 0.72), r * 0.17, r * 0.17)]
-    q += [("u", (x + n * r * 0.42, z - r * 0.28, d + r * 0.62), (r * 0.26, r * 0.24, r * 0.26)) for n in (-1, 1)]
-    if capelli:
-        for n in range(7):
-            t = math.pi * n / 6
-            q.append(("u", (x + r * 0.80 * math.cos(t), z + r * 0.18 + r * 0.80 * math.sin(t), d - r * 0.02), (r * 0.34, r * 0.34, r * 0.55)))
-    if barba:
-        for n in (-1, 0, 1):
-            q.append(("c", (x + n * r * 0.42, z - r * 0.55, d + r * 0.55), (x + n * r * 0.16, z - r * 0.6 - barba, d + r * 0.6), r * 0.36, r * 0.14))
-        for n in (-1, 1):
-            q.append(("c", (x, z - r * 0.42, d + r * 0.92), (x + n * r * 0.5, z - r * 0.62, d + r * 0.72), r * 0.15, r * 0.08))
-    return q
-
-
-def _nsd_sculture():
-    """le sculture della facciata, in unità di foto, guardando le foto ravvicinate."""
-    D = {}
-    for nome, cosa in (("palla", ("u", (0, 0.31, 0.25), (0.10, 0.10, 0.10))), ("libro", ("b", (0, 0.38, 0.25), (0.11, 0.085, 0.02))), ("mani", None)):
-        q = [("u", (0, 0.14, -0.02), (0.15, 0.13, 0.13)), ("u", (0, 0.34, 0.0), (0.125, 0.19, 0.10)), ("u", (0, 0.50, 0.01), (0.15, 0.11, 0.10)),
-             ("c", (0, 0.58, 0.02), (0, 0.68, 0.04), 0.055, 0.05)] + _viso(0, 0.77, 0.05, 0.115)
-        for l in (-1, 1):
-            q += [("c", (l * 0.08, 0.15, 0.03), (l * 0.135, 0.33, 0.20), 0.085, 0.066), ("c", (l * 0.135, 0.33, 0.20), (l * 0.09, 0.06, 0.17), 0.062, 0.046),
-                  ("c", (l * 0.09, 0.04, 0.16), (l * 0.10, 0.025, 0.27), 0.042, 0.036), ("c", (l * 0.155, 0.53, 0.0), (l * 0.205, 0.34, 0.07), 0.062, 0.05),
-                  ("c", (l * 0.205, 0.34, 0.07), (l * 0.075, 0.29, 0.25), 0.05, 0.04)]
-        D[nome] = _scolpisci("nsd_seduto_" + nome, q + ([cosa] if cosa else []), 0.011, 1500, 2)
-    q = [("u", (0, 0.50, 0.03), (0.13, 0.11, 0.105)), ("u", (0, 0.63, 0.05), (0.12, 0.13, 0.10)), ("u", (0, 0.77, 0.03), (0.145, 0.10, 0.09)),
-         ("u", (0.0, 0.40, 0.12), (0.03, 0.05, 0.03))] + _viso(0, 0.985, 0.06, 0.115)
-    for l in (-1, 1):
-        q += [("c", (l * 0.075, 0.46, 0.03), (l * 0.085, 0.25, 0.06), 0.088, 0.06), ("c", (l * 0.085, 0.25, 0.06), (l * 0.075, 0.05, 0.03), 0.058, 0.04),
-              ("c", (l * 0.075, 0.03, 0.03), (l * 0.09, 0.02, 0.13), 0.042, 0.034), ("c", (l * 0.14, 0.80, 0.02), (l * 0.27, 0.90, 0.05), 0.056, 0.048),
-              ("c", (l * 0.27, 0.90, 0.05), (l * 0.17, 1.10, 0.06), 0.046, 0.038)]
-    D["nudo"] = _scolpisci("nsd_nudo", q, 0.011, 1800, 2)
-    # erma: testa barbuta col turbante, collana, spalle a voluta, tronco vestito di foglie d'acanto (alta 1.33)
-    q = [("c", (0, 0.88, 0.0), (0, 0.16, 0.0), 0.15, 0.085), ("u", (0, 0.10, 0.02), (0.13, 0.07, 0.13)), ("u", (0, 1.285, 0.02), (0.155, 0.05, 0.15)),
-         ("u", (0, 0.90, 0.02), (0.17, 0.09, 0.12))]
-    q += _viso(0, 1.13, 0.075, 0.135, 0.0, 0)
-    for n in range(5):                                     # barba a ciocche, lunga in mezzo
-        t = (n - 2) / 2.0
-        q.append(("c", (0.085 * t, 1.055 - 0.015 * abs(t), 0.155 - 0.03 * abs(t)), (0.05 * t, 0.90 + 0.06 * abs(t), 0.175 - 0.03 * abs(t)), 0.034, 0.014))
-    for l in (-1, 1):
-        q += [("c", (0.0, 1.075, 0.205), (l * 0.075, 1.055, 0.165), 0.018, 0.010),                                   # baffi
-              ("c", (l * 0.125, 1.20, 0.05), (l * 0.135, 1.00, 0.05), 0.035, 0.03),                                  # capelli ai lati
-              ("c", (l * 0.175, 0.86, -0.04), (l * 0.175, 0.86, 0.09), 0.075, 0.07), ("c", (l * 0.175, 0.86, 0.09), (l * 0.175, 0.86, 0.13), 0.034, 0.03)]
-    for z, w, lung, sp in ((0.80, 0.17, 0.26, 0.115), (0.58, 0.145, 0.24, 0.10), (0.37, 0.115, 0.20, 0.085)):          # tre giri di foglie sovrapposte
-        for e in (-1, 0, 1):
-            x = e * w * 0.72
-            q += [("u", (x, z - lung * 0.35, sp - 0.045 * abs(e)), (w * 0.40, lung * 0.55, 0.035)), ("u", (x * 0.96, z - lung * 0.82, sp + 0.035 - 0.045 * abs(e)), (w * 0.27, 0.030, 0.030)),
-                  ("c", (x, z, sp + 0.02 - 0.045 * abs(e)), (x * 0.96, z - lung * 0.8, sp + 0.04 - 0.045 * abs(e)), 0.014, 0.010)]
-    D["erma"] = _scolpisci("nsd_erma", q, 0.0095, 3200, 1)
-    # piede dell'erma: ricciolo a terra, foglia che lo copre, listello con la voluta (alto 1.2)
-    q = [("c", (-0.10, 0.13, 0.05), (0.10, 0.13, 0.05), 0.125, 0.125), ("c", (-0.145, 0.13, 0.05), (0.145, 0.13, 0.05), 0.05, 0.05), ("b", (0, 0.45, -0.02), (0.075, 0.30, 0.07)),
-         ("b", (0, 0.90, -0.02), (0.105, 0.30, 0.08)), ("c", (-0.10, 0.62, 0.07), (0.10, 0.62, 0.07), 0.062, 0.062)]
-    q += [("u", (x, 0.40, 0.075 - 0.15 * abs(x)), (0.045, 0.16, 0.035)) for x in (-0.065, 0.0, 0.065)] + [("u", (0, 0.265, 0.14), (0.10, 0.035, 0.05))]
-    q += [("u", (x, 0.92, 0.075 - 0.15 * abs(x)), (0.045, 0.20, 0.03)) for x in (-0.06, 0.0, 0.06)] + [("u", (0, 0.735, 0.11), (0.09, 0.03, 0.04))]
-    D["piede"] = _scolpisci("nsd_piede", q, 0.012, 1000, 1)
-    # cherubino con le ali aperte e il festone (largo 1.05)
-    q = _viso(0, 0.0, 0.10, 0.12)
-    for l in (-1, 1):
-        for x, z, rx, rz, inc in ((0.22, 0.05, 0.17, 0.085, -0.30), (0.36, 0.09, 0.17, 0.07, -0.25), (0.24, -0.04, 0.15, 0.06, 0.05), (0.33, -0.02, 0.13, 0.05, 0.10)):
-            q.append(("u", (l * x, z, 0.03), (rx, rz, 0.045), l * inc))
-    for n in range(13):                                    # festone di frutti da un'ala all'altra
-        t = (n - 6) / 6.0
-        q.append(("u", (0.44 * t, -0.30 + 0.24 * t * t, 0.03), (0.055, 0.055, 0.055)))
-    D["cherubino"] = _scolpisci("nsd_cherubino", q, 0.012, 1500, 1)
-    # angelo disteso sull'arco (il lunettone sta alla sua destra): origine sul bacino
-    q = [("u", (0, 0, 0), (0.15, 0.14, 0.13)), ("c", (0, 0, 0), (-0.15, 0.30, 0.03), 0.13, 0.125), ("c", (0.02, -0.02, 0), (0.17, -0.24, 0.07), 0.13, 0.08),
-         ("c", (0.17, -0.24, 0.07), (0.10, -0.50, 0.05), 0.08, 0.05), ("c", (-0.02, -0.04, 0.05), (0.02, -0.34, 0.12), 0.11, 0.07),
-         ("c", (-0.20, 0.36, 0.05), (-0.40, 0.42, 0.10), 0.055, 0.045), ("c", (-0.40, 0.42, 0.10), (-0.58, 0.38, 0.08), 0.045, 0.035),
-         ("c", (-0.08, 0.36, 0.05), (0.08, 0.16, 0.14), 0.055, 0.04), ("c", (-0.17, 0.36, 0.04), (-0.19, 0.45, 0.05), 0.05, 0.045)] + _viso(-0.20, 0.53, 0.07, 0.105)
-    for ln, an in ((0.42, 1.05), (0.44, 0.75), (0.40, 0.45), (0.32, 0.15)):
-        q.append(("c", (-0.06, 0.28, -0.04), (-0.06 + ln * math.cos(an), 0.28 + ln * math.sin(an), -0.05), 0.06, 0.035))
-    D["angelo"] = _scolpisci("nsd_angelo", q, 0.016, 1200)
-    # stemma a cartoccio (alto 1, largo 0.8)
-    q = [("u", (0, 0, 0.02), (0.27, 0.36, 0.10)), ("u", (0, 0.02, 0.10), (0.17, 0.23, 0.05)), ("b", (0, 0.44, 0.03), (0.16, 0.05, 0.05))]
-    q += [("u", (x, 0.52, 0.04), (0.045, 0.07, 0.045)) for x in (-0.15, -0.05, 0.05, 0.15)]
-    for l in (-1, 1):
-        q += [("c", (l * 0.30, 0.34, 0.0), (l * 0.30, 0.34, 0.11), 0.085, 0.075), ("c", (l * 0.33, 0.26, 0.03), (l * 0.36, 0.02, 0.05), 0.05, 0.045),
-              ("c", (l * 0.36, 0.02, 0.05), (l * 0.29, -0.20, 0.05), 0.045, 0.05), ("c", (l * 0.27, -0.28, 0.0), (l * 0.27, -0.28, 0.10), 0.08, 0.07), ("c", (l * 0.22, -0.36, 0.03), (0, -0.48, 0.04), 0.045, 0.05)]
-    D["stemma"] = _scolpisci("nsd_stemma", q, 0.017, 900, 2)
-    # capitello corinzio: campana, due giri di foglie arricciate, volute, abaco (alto 0.44, raggio del fusto 0.2)
-    q = [("c", (0, 0.02, 0), (0, 0.34, 0), 0.19, 0.23), ("b", (0, 0.41, 0), (0.26, 0.035, 0.26))]
-    for z, rr, n, fase in ((0.10, 0.205, 8, 0.0), (0.23, 0.225, 8, math.pi / 8)):
-        for e in range(n):
-            t = 2 * math.pi * e / n + fase
-            x, y = math.cos(t), math.sin(t)
-            q += [("c", (x * rr, z - 0.07, y * rr), (x * (rr + 0.03), z + 0.06, y * (rr + 0.03)), 0.045, 0.04), ("u", (x * (rr + 0.07), z + 0.075, y * (rr + 0.07)), (0.042, 0.035, 0.042))]
-    q += [("u", (x * 0.235, 0.345, y * 0.235), (0.065, 0.065, 0.065)) for x in (-1, 1) for y in (-1, 1)]
-    D["capitello"] = _scolpisci("nsd_capitello", q, 0.017, 750, 1)
-    # i due santi delle nicchie (alti 1.72)
-    for nome, velo in (("santo", 0), ("santa", 1)):
-        q = [("b", (0, 0.04, 0), (0.27, 0.04, 0.2)), ("c", (0, 0.12, 0), (0.02, 0.95, 0), 0.24, 0.17), ("u", (0.02, 1.18, 0.0), (0.22, 0.17, 0.14)), ("c", (0.02, 1.30, 0.0), (0.02, 1.42, 0.03), 0.065, 0.06)]
-        for e in range(9):                                 # pieghe della veste, un po' di traverso
-            t = math.pi * (e + 0.2) / 8.4
-            q.append(("c", (0.255 * math.cos(t), 0.10, 0.215 * math.sin(t)), (0.02 + 0.15 * math.cos(t + 0.25), 0.98, 0.13 * math.sin(t + 0.25)), 0.045, 0.025))
-        q += [("c", (-0.20, 1.10, 0.10), (0.20, 0.62, 0.17), 0.05, 0.06), ("c", (-0.22, 1.00, 0.08), (0.18, 0.50, 0.19), 0.04, 0.05)]    # manto di traverso
-        q += [("c", (-0.20, 1.24, 0.0), (-0.29, 0.95, 0.06), 0.085, 0.07), ("c", (-0.29, 0.95, 0.06), (-0.05, 1.02, 0.22), 0.068, 0.045),
-              ("c", (0.23, 1.24, 0.0), (0.32, 0.96, 0.04), 0.085, 0.07), ("c", (0.32, 0.96, 0.04), (0.13, 0.86 + 0.26 * velo, 0.22), 0.065, 0.045)]
-        q += _viso(0.02, 1.55, 0.04, 0.125, 0.0 if velo else 0.08, 1)
-        if velo:
-            q += [("u", (0.02, 1.58, -0.03), (0.15, 0.17, 0.13))] + [("c", (0.02 + l * 0.12, 1.58, 0.0), (0.02 + l * 0.19, 1.12, 0.03), 0.055, 0.07) for l in (-1, 1)]
-        else:
-            q += [("b", (0.12, 0.88, 0.24), (0.075, 0.10, 0.03))]
-        D[nome] = _scolpisci("nsd_" + nome, q, 0.02, 1600, 2)
-        D[nome + "_lontano"] = _scolpisci("nsd_" + nome + "_lontano", q, 0.03, 420, 1)
-    return D
 
 
 def _nsd_erma(D, x, d, sopra="mani", s=1, k=1.0):
     """erma tra le colonne: piede a ricciolo, busto barbuto, dado e figurina in cima (seduta, oppure nuda in piedi)."""
     F = "nsd_figure"
-    _posa(F, D["piede"], x, 3.02, d, k, s, 1.0)
-    _posa(F, D["erma"], x, 4.20, d, k, s, 1.0)
+    scultura.posa(F, D["piede"], x, 3.02, d, k, s, 1.0)
+    scultura.posa(F, D["erma"], x, 4.20, d, k, s, 1.0)
     box("nsd_membri", x - 0.19 * k, x + 0.19 * k, 5.54, 5.64, d - 0.14, d + 0.22 * k)
-    _posa(F, D[sopra], x, 5.64, d + 0.02, 1.08, s)
+    scultura.posa(F, D[sopra], x, 5.64, d + 0.02, 1.08, s)
 
 
 def _nsd_medaglione(x, z, d, r=0.37):
     """rosone tondo del basamento."""
     m = "nsd_zoccolo"
     disc(m, x, z, r, d, d + 0.025, seg=24)
-    _nsd_arco(m, x, z, r, r, 0.07, d, d + 0.06, n=24, t1=2 * math.pi)
+    scultura.arco(m, x, z, r, r, 0.07, d, d + 0.06, n=24, t1=2 * math.pi)
     for k in range(6):
         a = math.pi * k / 3
         kit.prism(m, [(x + q * math.cos(a + g), z + q * math.sin(a + g)) for q, g in ((0.05, 0.0), (0.16, -0.45), (0.24, -0.25), (0.27, 0.0), (0.24, 0.25), (0.16, 0.45))], d, d + 0.055)
@@ -9256,7 +9063,7 @@ def nardo_san_domenico():
         kit.frame[:] = [0.0, YF, 1.0, 0.0, 0.0, -1.0]
 
     # ======== parte in unità di foto: facciata e fianchi ========
-    D = _nsd_sculture()
+    D = scultura.figure()
     kit.add = scalato
     davanti()
     sol(False)
@@ -9279,12 +9086,12 @@ def nardo_san_domenico():
         sol(False)
         box(M, *X(4.12, 5.28), 3.02, 7.14, -0.45, -0.14)
         _arco_muro(M, s * 4.70, 6.36, 0.58, *X(4.12, 5.28), 7.14, -0.45, 0.0, 10)
-        _nsd_arco(K, s * 4.70, 6.36, 0.70, 0.70, 0.12, -0.02, 0.07, n=10)
+        scultura.arco(K, s * 4.70, 6.36, 0.70, 0.70, 0.12, -0.02, 0.07, n=10)
         ball("nsd_figure", s * 4.70, 7.04, 0.08, 0.11, seg=10)
         disc("nsd_fondo", s * 4.70, 5.79, 0.38, -0.15, -0.10, seg=14)
-        _nsd_arco("nsd_figure", s * 4.70, 5.79, 0.54, 0.54, 0.12, -0.15, 0.06, n=14, t1=2 * math.pi)
-        _nsd_arco(K, s * 4.70, 5.79, 0.43, 0.43, 0.08, -0.15, 0.0, n=14, t1=2 * math.pi)
-        _posa("nsd_figure", D["cherubino"], s * 4.70, 5.15, -0.06, 1.0, s)
+        scultura.arco("nsd_figure", s * 4.70, 5.79, 0.54, 0.54, 0.12, -0.15, 0.06, n=14, t1=2 * math.pi)
+        scultura.arco(K, s * 4.70, 5.79, 0.43, 0.43, 0.08, -0.15, 0.0, n=14, t1=2 * math.pi)
+        scultura.posa("nsd_figure", D["cherubino"], s * 4.70, 5.15, -0.06, 1.0, s)
         # 3. Colonne binate ed erme
         for cx in (2.86, 3.56, 5.68, 6.34):
             _nsd_colonna(D, s * cx, 0.24)
@@ -9304,10 +9111,10 @@ def nardo_san_domenico():
     for s in (-1, 1):
         kit.frame[:] = [s * 6.62, YF - 0.12, 0.7071, s * 0.7071, s * 0.7071, -0.7071]
         box(K, -0.24, 0.24, 2.80, 3.02, -0.35, 0.22)
-        _posa("nsd_figure", D["piede"], 0.0, 3.02, 0.0, 1.6, s, 1.0)
-        _posa("nsd_figure", D["erma"], 0.0, 4.20, 0.02, 1.6, s, 1.07)
+        scultura.posa("nsd_figure", D["piede"], 0.0, 3.02, 0.0, 1.6, s, 1.0)
+        scultura.posa("nsd_figure", D["erma"], 0.0, 4.20, 0.02, 1.6, s, 1.07)
         box(K, -0.24, 0.24, 5.62, 5.74, -0.2, 0.28)
-        _posa("nsd_figure", D["stemma"], 0.0, 6.26, 0.10, 0.95, s)
+        scultura.posa("nsd_figure", D["stemma"], 0.0, 6.26, 0.10, 0.95, s)
         lathe("nsd_figure", 0.0, 0.0, 6.72, [(0.0, 0.18), (0.16, 0.24), (0.34, 0.32)], seg=8)
     davanti()
     _nsd_trab(-1.66, 1.66, 0.12, 0, 0)
@@ -9332,7 +9139,7 @@ def nardo_san_domenico():
         lathe(CH, c, 0.54, 1.84, [(0.0, 0.29), (0.07, 0.29), (0.12, 0.23), (0.17, 0.27), (0.23, 0.215)], seg=10)
         lathe(FR, c, 0.54, 2.07, [(0.0, 0.215), (0.70, 0.205)], seg=10)
         lathe("nsd_colonna", c, 0.54, 2.77, [(0.0, 0.205), (0.05, 0.19), (1.28, 0.175)], seg=10)
-        _posa(CH, D["capitello"], c, 3.98, 0.54, 0.92)
+        scultura.posa(CH, D["capitello"], c, 3.98, 0.54, 0.92)
         box(CH, c - 0.29, c + 0.29, 4.32, 4.40, 0.25, 0.83)
         box(CH, c - 0.27, c + 0.27, 4.40, 4.78, 0.0, 0.30)    # architrave di fianco, dal muro alla colonna
         box(K, *sorted((s * 0.86, s * 1.14)), 0.62, 4.40, 0.0, 0.14)
@@ -9349,16 +9156,16 @@ def nardo_san_domenico():
     box(CO, -1.76, 1.76, 5.28, 5.40, 0.0, 1.02)
     box("nsd_fondo", -1.10, 1.10, 5.40, 5.62, 0.0, 0.03)
     kit.prism("nsd_fondo", arc_pts(0.0, 5.62, 0.98, 0.95, n=10), 0.0, 0.03)
-    _nsd_arco(K, 0.0, 5.62, 1.24, 1.20, 0.13, 0.0, 0.30, n=14)
-    _nsd_arco("nsd_figure", 0.0, 5.62, 1.11, 1.07, 0.15, 0.0, 0.20, n=14)
+    scultura.arco(K, 0.0, 5.62, 1.24, 1.20, 0.13, 0.0, 0.30, n=14)
+    scultura.arco("nsd_figure", 0.0, 5.62, 1.11, 1.07, 0.15, 0.0, 0.20, n=14)
     for k in range(9):                                     # riccioli sotto l'arco
         a = math.pi * (k + 0.5) / 9
         ball("nsd_figure", 1.01 * math.cos(a), 5.62 + 0.98 * math.sin(a), 0.20, 0.09, seg=8)
     lathe(K, 0.0, 0.32, 5.40, [(0.0, 0.40), (0.14, 0.34), (0.20, 0.38), (0.30, 0.20)], seg=8, squash=0.6)
     for s in (-1, 1):
-        _posa(CH, D["stemma"], s * 1.32, 6.02, 0.30, 0.74, s)
+        scultura.posa(CH, D["stemma"], s * 1.32, 6.02, 0.30, 0.74, s)
         kit.prism(CH, [(s * 1.32 - 0.32, 5.40), (s * 1.32 + 0.32, 5.40), (s * 1.32 + 0.20, 5.64), (s * 1.32 - 0.20, 5.64)], 0.05, 0.44)
-        _posa("nsd_figure", D["angelo"], s * 1.36, 6.42, 0.16, 0.95, s)
+        scultura.posa("nsd_figure", D["angelo"], s * 1.36, 6.42, 0.16, 0.95, s)
     box(K, -0.75, 0.75, 6.86, 6.93, 0.0, 0.16)
     box(CH, -0.30, 0.30, 6.92, 7.10, 0.0, 0.40)            # cartiglio con il nome di Maria
     kit.inscription("S·M", -0.2, 0.2, 7.01, 0.12, 0.41, "lettere")
@@ -9382,7 +9189,7 @@ def nardo_san_domenico():
         for k in range(7):                                 # conchiglia della nicchia
             a = math.pi * (k + 0.5) / 7
             tube(K, (s * 2.07, 12.02, -0.24), (s * 2.07 + 0.36 * math.cos(a), 12.02 + 0.38 * math.sin(a), 0.03), 0.02, 0.055, seg=4)
-        _posa("nsd_statua", D["santo" if s < 0 else "santa"], s * 2.07, 10.60, -0.02, 0.92, s)
+        scultura.posa("nsd_statua", D["santo" if s < 0 else "santa"], s * 2.07, 10.60, -0.02, 0.92, s)
         # ali a voluta con il bordo, ricciolo e vaso
         curva = [(4.72, 10.60), (4.80, 10.20), (5.00, 9.80), (5.32, 9.45), (5.75, 9.20), (6.25, 9.08)]
         sol(True)
@@ -9408,7 +9215,7 @@ def nardo_san_domenico():
         box(BU, *X(3.36, 3.47), 10.50, 13.62, 0.0, 0.012)
         box(K, *X(2.80, 4.08), 14.14, 14.28, 0.0, 0.22)
         box("nsd_alto", *X(2.88, 4.02), 14.28, 15.55, 0.0, 0.12)
-        _posa("nsd_figure", D["stemma"], s * 3.45, 14.90, 0.10, 1.05, s)
+        scultura.posa("nsd_figure", D["stemma"], s * 3.45, 14.90, 0.10, 1.05, s)
         for q in (-1, 1):
             xv = s * 3.45 + q * 0.47
             disc(K, xv, 15.52, 0.15, 0.0, 0.34, seg=10)
@@ -9458,8 +9265,8 @@ def nardo_san_domenico():
         box(K, *X(0.66, 0.82), 9.88, 11.45, 0.0, 0.08)
     # parti sull'asse
     _arco_muro("nsd_alto", 0.0, 11.45, 0.65, -1.35, 1.35, 13.00, -0.52, 0.0, 12)
-    _nsd_arco(K, 0.0, 11.45, 0.82, 0.82, 0.16, 0.0, 0.10, n=12)
-    _nsd_arco(FR, 0.0, 11.45, 0.90, 0.90, 0.09, 0.0, 0.15, n=12)
+    scultura.arco(K, 0.0, 11.45, 0.82, 0.82, 0.16, 0.0, 0.10, n=12)
+    scultura.arco(FR, 0.0, 11.45, 0.90, 0.90, 0.09, 0.0, 0.15, n=12)
     box("nsd_vetro", -0.66, 0.66, 9.85, 11.45, -0.30, -0.26)
     half_disc("nsd_vetro", 0.0, 11.45, 0.66, -0.30, -0.26, seg=12)
     for k in range(6):                                     # grata del finestrone
@@ -9480,12 +9287,12 @@ def nardo_san_domenico():
     box(CO, -0.86, 0.86, 13.38, 13.60, 0.0, 0.32)
     box("nsd_alto", -0.80, 0.80, 13.00, 13.68, -0.52, 0.0)
     _arco_muro("nsd_alto", 0.0, 15.10, 0.80, -0.80, 0.80, 16.00, -0.52, 0.0, 12)
-    _nsd_arco(K, 0.0, 15.10, 0.86, 0.86, 0.08, 0.0, 0.05, n=12)
+    scultura.arco(K, 0.0, 15.10, 0.86, 0.86, 0.08, 0.0, 0.05, n=12)
     box(FR, -0.80, 0.80, 13.68, 15.10, -0.52, -0.46)       # fondo a rosette del nicchione e finestrella
     half_disc(FR, 0.0, 15.10, 0.80, -0.52, -0.46, seg=12)
     box(BU, -0.27, 0.27, 13.68, 14.82, -0.46, -0.44)
     half_disc(BU, 0.0, 14.82, 0.27, -0.46, -0.44, seg=8)
-    _nsd_arco(CH, 0.0, 14.82, 0.42, 0.42, 0.15, -0.46, -0.30, n=8)
+    scultura.arco(CH, 0.0, 14.82, 0.42, 0.42, 0.15, -0.46, -0.30, n=8)
     for s in (-1, 1):
         box(CH, *sorted((s * 0.27, s * 0.42)), 13.68, 14.82, -0.46, -0.30)
     box(K, -0.86, 0.86, 16.00, 16.30, -1.05, -0.05)
@@ -9515,7 +9322,7 @@ def nardo_san_domenico():
         _nsd_medaglione(T(c), 1.70, 0.40)
     _nsd_medaglione(T(0.9), 1.70, 0.40)
     for c in (1.95, 4.02, 5.98, 8.22, 10.18):               # finestre strette e strombate sotto il cornicione
-        _nsd_arco("nsd_calce", T(c), 7.45, 0.27, 0.27, 0.07, 0.0, 0.05, n=10)
+        scultura.arco("nsd_calce", T(c), 7.45, 0.27, 0.27, 0.07, 0.0, 0.05, n=10)
         for q in (-1, 1):
             box("nsd_calce", *sorted((T(c) + q * 0.20, T(c) + q * 0.27)), 6.10, 7.45, 0.0, 0.05)
         kit.add("nsd_calce", [kit.P(T(c) - 0.27, 5.85, 0.0), kit.P(T(c) + 0.27, 5.85, 0.0), kit.P(T(c) + 0.27, 6.12, 0.05), kit.P(T(c) - 0.27, 6.12, 0.05)], [[0, 1, 2, 3]])
@@ -9554,7 +9361,7 @@ def nardo_san_domenico():
         for k in range(4):
             c = -6.6 + 4.1 * k
             half_disc(BU, c, 11.25, 0.95, 0.0, 0.03, seg=10)
-            _nsd_arco(K, c, 11.25, 1.15, 1.15, 0.2, 0.0, 0.12, n=10)
+            scultura.arco(K, c, 11.25, 1.15, 1.15, 0.2, 0.0, 0.12, n=10)
         box(K, -9.0, 9.4, 14.05, 14.2, 0.0, 0.10)
         for k in range(15):
             box(K, -8.7 + 1.25 * k - 0.16, -8.7 + 1.25 * k + 0.16, 14.72, 15.05, 0.0, 0.34)
@@ -9566,7 +9373,7 @@ def nardo_san_domenico():
     sol(True)
     slab(M, trans, 0.0, 15.2)
     sol(False)
-    slab(CO, _nsd_scost([(-10.6, YT), (11.4, YT), (11.4, 29.9), (-11.5, 29.9)], 0.35), 15.05, 15.3)
+    slab(CO, scultura.allarga([(-10.6, YT), (11.4, YT), (11.4, 29.9), (-11.5, 29.9)], 0.35), 15.05, 15.3)
     tetto([0.0, 24.4, 1.0, 0.0, 0.0, 1.0], -11.2, 11.7, 5.85, 15.2, 16.6)
     L = kit.set_frame(TB, TA)
     sol(True)
@@ -9583,21 +9390,21 @@ def nardo_san_domenico():
             disc(FR, s * x, z, rr * 0.45, 0.22, 0.30, seg=10)
         for x, z, chi in ((L - 0.38, 17.36, "santo"), (2.95, 18.34, "santa")):
             box(K, s * x - 0.24, s * x + 0.24, z, z + 0.32, -0.55, -0.05)
-            _posa("nsd_figure", D[chi + "_lontano"], s * x, z + 0.32, -0.30, 0.66, s)
+            scultura.posa("nsd_figure", D[chi + "_lontano"], s * x, z + 0.32, -0.30, 0.66, s)
         lathe(K, s * (L - 0.45), 0.0, 16.0, [(0.0, 0.05), (0.35, 0.22), (0.95, 0.34)], seg=10)
         box(K, *sorted((s * (L + 0.02), s * (L - 0.92))), 16.95, 17.2, 0.0, 0.42)
         # cornice orizzontale che si alza ad arco sopra il finestrone
         box(K, *sorted((s * 1.98, s * L)), 15.45, 15.62, 0.0, 0.16)
         box(CO, *sorted((s * 1.98, s * (L + 0.1))), 15.62, 15.78, 0.0, 0.26)
     box(K, -0.26, 0.26, 19.9, 20.25, -0.55, -0.05)
-    _posa("nsd_figure", D["santo_lontano"], 0.0, 20.25, -0.30, 0.74)
+    scultura.posa("nsd_figure", D["santo_lontano"], 0.0, 20.25, -0.30, 0.74)
     for q0, q1, dd, mat in ((2.02, 0.17, 0.16, K), (2.16, 0.14, 0.26, CO)):
-        _nsd_arco(mat, 0.0, 14.55, q0, q0 * 0.92, q1, 0.0, dd, n=20)
+        scultura.arco(mat, 0.0, 14.55, q0, q0 * 0.92, q1, 0.0, dd, n=20)
         for s in (-1, 1):
             box(mat, *sorted((s * (q0 - q1), s * q0)), 14.55, 15.7, 0.0, dd)
     # finestrone incassato: strombo profondo finto con l'ombra, mostra larga, grata
-    _nsd_arco(K, 0.0, 13.35, 1.62, 1.62, 0.30, 0.0, 0.14, n=20)
-    _nsd_arco("nsd_fondo", 0.0, 13.35, 1.34, 1.34, 0.32, 0.0, 0.03, n=20)
+    scultura.arco(K, 0.0, 13.35, 1.62, 1.62, 0.30, 0.0, 0.14, n=20)
+    scultura.arco("nsd_fondo", 0.0, 13.35, 1.34, 1.34, 0.32, 0.0, 0.03, n=20)
     box("nsd_vetro", -1.02, 1.02, 11.9, 13.35, 0.0, 0.02)
     half_disc("nsd_vetro", 0.0, 13.35, 1.02, 0.0, 0.02, seg=18)
     for s in (-1, 1):
@@ -9613,24 +9420,24 @@ def nardo_san_domenico():
         w = 1.02 if z <= 13.35 else math.sqrt(1.02 ** 2 - (z - 13.35) ** 2)
         box("nsd_grata", -w, w, z - 0.02, z + 0.02, 0.02, 0.05)
     disc(BU, 0.0, 17.4, 0.44, 0.0, 0.03, seg=18)
-    _nsd_arco(K, 0.0, 17.4, 0.64, 0.64, 0.20, 0.0, 0.14, n=20, t1=2 * math.pi)
+    scultura.arco(K, 0.0, 17.4, 0.64, 0.64, 0.20, 0.0, 0.14, n=20, t1=2 * math.pi)
     for ya, yb, x, verso in ((YT, 29.9, 11.4, 1.0),):      # testata destra, sul cortile del convento
         kit.frame[:] = [x, (ya + yb) / 2, 0.0, verso, verso, 0.0]
         wedge(M, -5.5, 5.5, [(-0.4, 15.0), (0.0, 15.0), (0.0, 15.3), (-0.4, 15.3)])
         half_disc(BU, 0.0, 12.4, 1.0, 0.0, 0.03, seg=14)
-        _nsd_arco(K, 0.0, 12.4, 1.25, 1.25, 0.25, 0.0, 0.12, n=16)
+        scultura.arco(K, 0.0, 12.4, 1.25, 1.25, 0.25, 0.0, 0.12, n=16)
     # cappella d'angolo coi pilastri ionici, tra il fianco e il transetto
     cap = [(-9.75, 14.8), (-6.6, 14.8), (-6.6, 20.4), (-13.3, 20.5), (-13.2, 16.45)]
     sol(True)
-    slab("nsd_alto", _nsd_scost(cap, 0.17), 0.0, 1.0 * S)
-    slab(ZO, _nsd_scost(cap, 0.12), 1.0 * S, 2.60 * S)
+    slab("nsd_alto", scultura.allarga(cap, 0.17), 0.0, 1.0 * S)
+    slab(ZO, scultura.allarga(cap, 0.12), 1.0 * S, 2.60 * S)
     slab(CA, cap, 2.60 * S, 7.14 * S)
-    slab(M, _nsd_scost(cap, -0.1), ZC, 13.0)
+    slab(M, scultura.allarga(cap, -0.1), ZC, 13.0)
     sol(False)
-    slab(K, _nsd_scost(cap, 0.22), 2.60 * S, 2.80 * S)
+    slab(K, scultura.allarga(cap, 0.22), 2.60 * S, 2.80 * S)
     for z0, z1, r, mat in ((7.14, 7.50, 0.10, K), (7.50, 7.92, 0.08, FR), (7.92, 8.13, 0.22, "nsd_dentelli"), (8.13, 8.34, 0.36, K), (8.34, 8.57, 0.5, CO)):
-        slab(mat, _nsd_scost(cap, r), z0 * S, z1 * S)
-    slab(CO, _nsd_scost(cap, 0.12), 13.0, 13.25)
+        slab(mat, scultura.allarga(cap, r), z0 * S, z1 * S)
+    slab(CO, scultura.allarga(cap, 0.12), 13.0, 13.25)
     for a, b in ((cap[4], cap[0]), (cap[3], cap[4])):
         h = kit.set_frame(a, b)
         for s in (-1, 1):
@@ -9646,7 +9453,7 @@ def nardo_san_domenico():
     sol(True)
     slab(M, coro, 0.0, 13.2)
     sol(False)
-    slab(CO, _nsd_scost(coro, 0.3), 13.0, 13.25)
+    slab(CO, scultura.allarga(coro, 0.3), 13.0, 13.25)
     tetto([-0.45, 34.7, 0.0, 1.0, 1.0, 0.0], -4.9, 5.0, 4.85, 13.2, 14.4)
     # campanile nell'angolo tra coro e transetto: fusto, balaustra, cella campanaria ottagonale
     cx, cy, q = 6.35, 31.75, 1.95
@@ -9654,10 +9461,10 @@ def nardo_san_domenico():
     sol(True)
     slab(M, quad, 0.0, 19.6)
     sol(False)
-    slab(K, _nsd_scost(quad, 0.12), 17.0, 17.2)
-    slab(K, _nsd_scost(quad, 0.16), 19.2, 19.35)
-    slab(K, _nsd_scost(quad, 0.40), 19.75, 19.88)
-    slab(CO, _nsd_scost(quad, 0.48), 19.88, 20.02)
+    slab(K, scultura.allarga(quad, 0.12), 17.0, 17.2)
+    slab(K, scultura.allarga(quad, 0.16), 19.2, 19.35)
+    slab(K, scultura.allarga(quad, 0.40), 19.75, 19.88)
+    slab(CO, scultura.allarga(quad, 0.48), 19.88, 20.02)
     e, g, w = 1.62, 1.12, 0.62                             # mezzo lato, inizio dello smusso, mezza larghezza del campo centrale
 
     def pianta(o):
@@ -9688,10 +9495,10 @@ def nardo_san_domenico():
         # apertura con la campana, cartiglio, ovale, conchiglia
         box(BU, -0.40, 0.40, 20.2, 22.55, ff, ff + 0.03)
         half_disc(BU, 0.0, 22.55, 0.40, ff, ff + 0.03, seg=12)
-        _nsd_arco(K, 0.0, 22.55, 0.54, 0.54, 0.14, ff, ff + 0.12)
+        scultura.arco(K, 0.0, 22.55, 0.54, 0.54, 0.14, ff, ff + 0.12)
         for s in (-1, 1):
             box(K, *sorted((s * 0.40, s * 0.54)), 20.2, 22.55, ff, ff + 0.12)
-        _posa("nsd_figure", D["stemma"], 0.0, 23.42, ff, 0.92)
+        scultura.posa("nsd_figure", D["stemma"], 0.0, 23.42, ff, 0.92)
         v = [kit.P(0.44 * math.cos(math.pi * k / 10), 24.42 + 0.33 * math.sin(math.pi * k / 10), ff + 0.03) for k in range(20)]
         kit.add(BU, v, [list(range(20))])
         for k in range(20):                                # cornice dell'ovale
@@ -9713,7 +9520,7 @@ def nardo_san_domenico():
             tube("nsd_figure", (xx, 25.2, dg + 0.06), (xx, 24.70 - 0.12 * (xx == 0), dg + 0.03), 0.10, 0.05, seg=6)
 
     ob = kit.build("nardo_san_domenico")
-    print("facce mai visibili tolte:", _togli_nascoste(ob))
+    print("facce mai visibili tolte:", scultura.togli_nascoste(ob))
     _collisioni_fine("nardo_san_domenico_collisioni")
     spec = {"nsd_muro": ("conci", 256, 11, 5, 0.05, 0.86, 0.06), "nsd_alto": ("conci", 256, 11, 5, 0.05, 0.86, 0.09), "nsd_zoccolo": ("conci", 256, 9, 4, 0.04, 0.90, 0.10),
             "nsd_membri": ("rumore", 128, 0.10, 0.004), "nsd_cornice": ("rumore", 128, 0.22, 0.004), "nsd_chiaro": ("rumore", 128, 0.05, 0.004),
@@ -9723,102 +9530,13 @@ def nardo_san_domenico():
             "nsd_colonna": ("rumore", 128, 0.06, 0.004), "nsd_dentelli": ("rumore", 128, 0.05, 0.004)}
     img = _pietre_texture("nardo_sd_", 1743, spec)
     for nome, righe, buio in (("nsd_colonna", 8, 0.72), ("nsd_dentelli", 8, 0.45)):     # scanalature e dentelli: righe verticali
-        _nsd_righe(img[nome], righe, buio)
-    img["nsd_fregio"] = _nsd_fogliame("nsd_fregio", "nardo_sd_fregio.png")
+        scultura.righe(img[nome], righe, buio)
+    img["nsd_fregio"] = scultura.girali("nsd_fregio", "nardo_sd_fregio.png")
     for nome, im in img.items():
         m = ob.data.materials[ob.data.materials.find(nome)]
         nodo = m.node_tree.nodes.new("ShaderNodeTexImage")
         nodo.image = im
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
-
-
-def _nsd_righe(img, righe, buio):
-    """scurisce strisce verticali regolari in una texture già fatta e la risalva."""
-    import numpy as np
-    w, h = img.size
-    t = np.array(img.pixels[:]).reshape(h, w, 4)
-    f = (np.arange(w) * righe / w) % 1.0
-    k = np.where(f < 0.40, buio + (1 - buio) * np.abs(f - 0.20) / 0.20 * 0.5, 1.03)
-    t[..., :3] = np.clip(t[..., :3] * k[None, :, None], 0, 1)
-    img.pixels[:] = t.astype(np.float32).ravel()
-    img.save()
-
-
-def _nsd_fogliame(nome, file, n=256):
-    """fregio a girali fitti di foglie, in rilievo morbido: tanti riccioli di grandezze diverse che si ripetono senza giunte."""
-    import numpy as np
-    rng = np.random.default_rng(1743)
-    yy, xx = np.mgrid[0:n, 0:n] / n
-    h = np.zeros((n, n))
-
-    def tocco(cx, cy, r, alto):
-        dx, dy = np.abs(xx - cx % 1.0), np.abs(yy - cy % 1.0)
-        d2 = np.minimum(dx, 1 - dx) ** 2 + np.minimum(dy, 1 - dy) ** 2
-        np.maximum(h, alto * np.clip(1 - d2 / (r * r), 0, 1) ** 0.5, out=h)
-
-    for i in range(4):
-        for j in range(4):                                 # un girale per casella, a versi alterni
-            cx, cy, s = (i + 0.5) / 4, (j + 0.5) / 4, 1 if (i + j) % 2 else -1
-            for t in np.linspace(0, 1, 26):
-                a, rr = s * (2.6 * math.pi * t) + math.pi * j, 0.115 * (1 - 0.82 * t)
-                tocco(cx + rr * math.cos(a), cy + rr * math.sin(a), 0.017, 0.75)
-            for q in range(5):                             # foglie che escono dal girale
-                a = s * 1.25 * q + rng.uniform(-0.2, 0.2)
-                for t in (0.10, 0.125, 0.145):
-                    tocco(cx + t * math.cos(a), cy + t * math.sin(a), 0.030 - 0.10 * (t - 0.10), 0.95)
-            tocco(cx, cy, 0.030, 1.0)
-    luce = np.clip((h - np.roll(np.roll(h, 2, 0), -2, 1)) * 0.9, -0.35, 0.35)
-    t = np.ones((n, n, 3)) * np.array(kit.COLORS[nome]) * (0.72 + 0.32 * h + 0.45 * luce + rng.uniform(-0.03, 0.03, (n, n)))[..., None]
-    if nome in bpy.data.images:
-        bpy.data.images.remove(bpy.data.images[nome])
-    img = bpy.data.images.new(nome, n, n)
-    img.pixels[:] = np.concatenate([np.clip(t, 0, 1), np.ones((n, n, 1))], axis=2).astype(np.float32).ravel()
-    img.filepath_raw = os.path.join(kit.HERE, "textures", file)
-    img.file_format = "PNG"
-    img.save()
-    return img
-
-
-def _togli_nascoste(ob, passo=0.35, raggi=22):
-    """toglie le facce che nessuno può vedere (retro dei pezzi appoggiati al muro, solidi uno dentro l'altro, sotto terra):
-    da punti sparsi su ogni faccia si lanciano raggi; se nessuno esce all'aperto la faccia non serve."""
-    from mathutils import Vector
-    from mathutils.bvhtree import BVHTree
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    albero = BVHTree.FromBMesh(bm)
-    phi = math.pi * (3 - math.sqrt(5))
-    sfera = [Vector((math.cos(phi * i) * math.sqrt(1 - z * z), math.sin(phi * i) * math.sqrt(1 - z * z), z))
-             for i, z in ((i, 1 - 2 * (i + 0.5) / (2 * raggi)) for i in range(2 * raggi))]
-
-    def aperta(f):
-        n, c = f.normal, f.calc_center_median()
-        v = [p.co for p in f.verts]
-        punti = [c]
-        for i in range(len(v)):
-            a, b = v[i], v[(i + 1) % len(v)]
-            k = min(14, max(1, int((a - b).length / passo)))
-            m = min(8, max(1, int((c - a).length / passo)))
-            for q in range(k + 1):
-                e = a.lerp(b, q / k)
-                punti += [c.lerp(e, 0.97 * (w + 1) / m) for w in range(m)]
-        for p in punti:
-            o = p + n * 0.002
-            if o.z < 0.001:
-                continue
-            for d in sfera:
-                if d.dot(n) > 0.05 and albero.ray_cast(o, d)[0] is None:
-                    if d.z > -0.02 or o.z + d.z / max(1e-6, -d.z) * o.z >= -0.01:
-                        return True
-        return False
-
-    via = [f for f in bm.faces if not aperta(f)]
-    quante = len(via)
-    bmesh.ops.delete(bm, geom=via, context="FACES")
-    bm.to_mesh(ob.data)
-    bm.free()
-    return quante
-
 
 
 WHAT = {

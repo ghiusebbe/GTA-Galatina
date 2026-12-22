@@ -24,6 +24,7 @@ RES = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento")
 LAT_M, LON_M = 110574.0, 111320.0  # come GeoProjection.cs
 REF_RADIUS = 80.0
 LOD1_MIN_SIZE, LOD1_RATIO = 1.0, 0.5   # da lontano: via i pezzi sotto 1 m, metà dei triangoli sul resto
+LOD1_MASSIMO = 25000                    # e mai più di così: alle qualità basse (telefono) si vede quasi sempre questa versione
 COLLIDER_MIN_SIZE, COLLIDER_RATIO = 2.0, 0.4   # collisioni: solo i pezzi grandi (muri, gradini, lampioni, panchine)
 
 
@@ -172,8 +173,8 @@ def _raddrizza(bm):
         print(f"  {girati} pezzi avevano le facce girate verso l'interno: raddrizzati")
 
 
-def _variant(bm, name, materials, min_size, ratio, coll):
-    """copia della mesh senza i pezzi più piccoli di min_size (m) e alleggerita a ratio."""
+def _variant(bm, name, materials, min_size, ratio, coll, massimo=None):
+    """copia della mesh senza i pezzi più piccoli di min_size (m) e alleggerita a ratio (e comunque sotto `massimo` triangoli)."""
     b = bm.copy()
     b.faces.index_update()
     small = list({v for diag, verts in _islands(b) if diag < min_size for v in verts})
@@ -182,6 +183,8 @@ def _variant(bm, name, materials, min_size, ratio, coll):
         # superfici fatte di triangoli staccati (rocce, falesie): senza saldarli l'alleggerimento ne cancella metà
         # e restano i buchi
         bmesh.ops.remove_doubles(b, verts=b.verts[:], dist=0.001)
+    if massimo and len(b.faces) * ratio > massimo:       # la mesh è già tutta a triangoli
+        ratio = massimo / len(b.faces)
     me = bpy.data.meshes.new(name)
     b.to_mesh(me)
     b.free()
@@ -253,7 +256,7 @@ def esporta():
     bm.normal_update()
     _raddrizza(bm)
     lods = [_variant(bm, name + "_LOD0", materials, 0.0, 1.0, out_coll),
-            _variant(bm, name + "_LOD1", materials, LOD1_MIN_SIZE, LOD1_RATIO, out_coll),
+            _variant(bm, name + "_LOD1", materials, LOD1_MIN_SIZE, LOD1_RATIO, out_coll, LOD1_MASSIMO),
             _collider_a_mano(name + "_collider", materials, out_coll)
             or _variant(bm, name + "_collider", materials, COLLIDER_MIN_SIZE, COLLIDER_RATIO, out_coll)]
     bm.free()
