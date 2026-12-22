@@ -157,6 +157,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Rifatte il 22/12/2026 in una sessione cloud, **non provate in gioco** (il C# compila; i 23 paesi sono stati costruiti fuori da Unity col codice vero, e alcuni guardati). `Tools/altezze_ctr.py`: gronda, piede e muri divisori dalla Carta Tecnica 1:5.000. Copertino da 12 a 7 m di media, Castro da 11 a 7, Nardò da 10,5 a 8; Gallipoli vecchia invece sale da 9 a 10. Tolti anche circa 650 isolati disegnati due volte (OpenStreetMap e DBT). Le stanze sul terrazzo ora stanno arretrate, e la facciata resta alta come quella vera.
   - Da guardare: Copertino vecchia (il paese con più case: fotogrammi al secondo e caricamento); si entra nei negozi; niente fessure fra una casa e l'altra; i tetti a quote diverse dall'elicottero.
   - Da sapere: circa 6.700 edifici su 33.000 non hanno una quota nella carta (capanni, case più nuove del 2008, chiese) e tengono l'altezza di prima.
+- [ ] **Case mancanti**: isolati veri che nel gioco erano pavimento vuoto o quattro case inventate (il centro di Copertino, buona parte di Noha, molti isolati di Lecce)
+  - Rimesse il 22/12/2026 in una sessione cloud, **non provate in gioco** (il C# compila; i 29 paesi sono stati ricontrollati sui dati e i 23 di prima costruiti fuori da Unity col codice vero; le zone più grandi confrontate con la foto aerea). `Tools/riempi_isolati.py`: circa 2.570 case, 66 ettari; tolte 534 case inventate; spostate 131 vetrine, aggiunte 27.
+  - Da guardare: Copertino attorno alla piazza (fotogrammi al secondo), Noha, Lecce attorno al castello; che nessuna missione parta o finisca contro un muro nuovo; il Caffè Paradiso 3.0 di Galatina (spostato di 17 m, serve alla missione "Giro del caffè in ghiaccio").
+  - Da sapere: 11 vetrine su 1.700 restano contro un'altra casa (erano 86). La *Taverna del Salumiele* di Lecce non ha più un muro libero ed è sparita.
+- [ ] **Castello Carlo V di Lecce**: c'è la pianta vera con le altezze giuste, ma sembra un palazzo con le finestre: serve un modello suo
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro

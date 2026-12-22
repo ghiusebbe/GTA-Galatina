@@ -56,6 +56,8 @@ ATTACCO = 0.8           # un divisorio "tocca" il bordo se ci arriva a meno di t
 AREA_MINIMA = 25.0
 RADO = 800.0            # m2 per gronda oltre i quali la carta non è entrata nell'isolato (centro di Gallipoli): può aver segnato
                         # proprio la casetta bassa nel cortile, quindi nel centro storico vale la gronda più alta della sagoma
+FIDATE = {"lecce": [(196.0, -26.0, 95.0)]}     # dove le poche gronde sono giuste una per una, e chi non ne ha prende la più bassa: x, y,
+                        # raggio. Castello Carlo V: bastioni di 9-10 m, corpo centrale di 16, solo la torre arriva a 23
 PROVE = 24              # muri provati per ogni taglio
 BOTTEGA = 3.9
 
@@ -488,11 +490,15 @@ def elabora(nome, mondo, cos0):
                         return media(qui)
         return None
 
-    def gronda_di(g, qui):
+    def gronda_di(g, qui, dbt):
         """(quota del tetto, altezza): le gronde dentro il pezzo; se no quella del corpo della carta che lo copre di più."""
         qui = [q for q in qui if q in misurate]
         cx, cy = sum(p[0] for p in g) / len(g), sum(p[1] for p in g) / len(g)
-        if qui and abs(area(g)) > RADO * len(qui) and zona.norma(d, cx, cy) < 0.6:
+        fidata = dbt and abs(area(g)) > 400 and next((f for f in FIDATE.get(nome, ()) if math.dist((cx, cy), f[:2]) < f[2]), None)
+        if fidata and not qui:
+            qui = [min((q for q in gronde.vicino([fidata[:2]], fidata[2]) if q in misurate and math.dist(q[:2], fidata[:2]) < fidata[2]),
+                       key=lambda q: misurate[q])]
+        if qui and not fidata and abs(area(g)) > RADO * len(qui) and zona.norma(d, cx, cy) < 0.6:
             qui = [cima[q] for q in qui]
         qui = [(q[2], misurate[q]) for q in qui]
         if qui:
@@ -545,7 +551,7 @@ def elabora(nome, mondo, cos0):
         vetrine = [q for q in negozi.vicino(g) if attacco(q, g)[0] < 0.6]
         pezzi = corpi_di(g, muri, linee.vicino(g), gronde.vicino(g), vetrine)
         # pezzi della stessa altezza non servono a niente: si divide solo se cambia qualcosa
-        quote = [gronda_di(p[0], p[2]) for p in pezzi]
+        quote = [gronda_di(p[0], p[2], b["kind"] == "dbt") for p in pezzi]
         note = [z for z in quote if z is not None]
         sgombro = any(math.dist(centro, l[:2]) < l[2] for l in liberi) or any(
             math.dist((sum(v[0] for v in p[0]) / len(p[0]), sum(v[1] for v in p[0]) / len(p[0])), l[:2]) < l[2] for p in pezzi for l in liberi)
