@@ -17,6 +17,8 @@ namespace Salento.World
         /// <summary>Viabilità vera (Tools/viabilita.py): senso unico (1 nel verso dei punti, -1 al contrario), limite in km/h,
         /// zona a traffico limitato, divieto di sosta. 0 = niente.</summary>
         public int senso, limite, ztl, sosta;
+        /// <summary>Metri di carreggiata presi dai posti auto dipinti lungo la via (Tools/segnali_minori.py): il traffico sta più al centro.</summary>
+        public float stalli;
         public List<float> points = new List<float>();
     }
 
@@ -74,6 +76,8 @@ namespace Salento.World
         /// <summary>piazza, parco, campo, parcheggio, banchina (marciapiede rialzato di stazione)</summary>
         public string kind;
         public string name;
+        /// <summary>Solo parcheggi: 1 = a pagamento, strisce blu.</summary>
+        public int blu;
         public List<float> points = new List<float>();
     }
 
@@ -96,6 +100,10 @@ namespace Salento.World
         public List<OsmRampa> rampe = new List<OsmRampa>();
         public List<OsmSemaforo> semafori = new List<OsmSemaforo>();
         public List<OsmSegnale> segnali = new List<OsmSegnale>();
+        /// <summary>Vernice sull'asfalto, targhe sui muri e posti auto lungo le vie (x, y, verso), da Tools/segnali_minori.py.</summary>
+        public List<OsmSegnale> terra = new List<OsmSegnale>();
+        public List<OsmTarga> targhe = new List<OsmTarga>();
+        public List<float> stalli = new List<float>();
         /// <summary>Svolte vietate: x, y di dove si arriva, dell'incrocio e di dove non si può andare.</summary>
         public List<float> svolte = new List<float>();
         /// <summary>Maschera terra/mare (solo paesi di mare): lato cella in metri, celle per lato, tratti di terra per riga.</summary>
@@ -256,7 +264,8 @@ namespace Salento.World
                     {
                         (historic ? mbBasolato : mbLastrico).AddRibbon(pts, way.width + 2f * marc, 0.036f);
                         RaisedSidewalks(buildings.Get(historic ? mats.Basolato : mats.Lastrico), mbCordolo,
-                            pts, way.width * 0.5f, marc, SidewalkGaps(pts, w, nodi, data.ways, marc, carreggiate));
+                            pts, way.width * 0.5f, marc, SidewalkGaps(pts, w, nodi, data.ways, marc, carreggiate),
+                            way.sosta != 0 && !historic ? (props.Get(mats.RigaGialla), props.Get(mats.VerniceNera)) : default);
                     }
                 }
                 float sotto = 0f;
@@ -273,7 +282,7 @@ namespace Salento.World
                 foreach (var testa in new[] { pts[0], pts[pts.Count - 1] })
                     if (nodi.TryGetValue(NodeKey(testa), out var vieAlNodo) && vieAlNodo.Count > 1)
                         props.Get(m).AddDisc(testa, way.width * 0.5f, 0.056f - sotto);
-                // segnaletica sulle vie larghe fuori dal centro storico: mezzeria tratteggiata (4.5 m ogni 12),
+                // segnaletica sulle vie larghe fuori dal centro storico: mezzeria tratteggiata (3 m ogni 6, da centro abitato),
                 // linee di bordo continue sulle vie di scorrimento; niente vernice dentro gli incroci
                 if (!isTrack && way.width >= 6.5f)
                 {
@@ -284,7 +293,7 @@ namespace Salento.World
                         int self = w;
                         Func<Vector3, bool> incrocio = p => carreggiate.Copre(p, self);
                         if (way.senso == 0 || way.width >= 9f)   // a senso unico solo se ci sono due corsie
-                            vernice.AddDashes(pts, 0f, 0.12f, 0.062f, 4.5f, 7.5f, incrocio);
+                            vernice.AddDashes(pts, 0f, 0.12f, 0.062f, 3f, 3f, incrocio);
                         if (way.width >= 8f && way.kind != "residential")
                             for (int sgn = -1; sgn <= 1; sgn += 2)
                                 vernice.AddDashes(pts, sgn * (way.width * 0.5f - 0.3f), 0.12f, 0.062f, 1f, 0f, incrocio);
@@ -457,7 +466,7 @@ namespace Salento.World
 
             // posti auto con le strisce nei parcheggi: le auto le mette ParkedVehicles, vicino al giocatore
             var stalli = new List<Pose>();
-            yield return PostiAuto(world, data, center, shift, buildingPolys, props.Get(mats.Faro), stalli);
+            yield return PostiAuto(world, data, center, shift, buildingPolys, props, mats, stalli);
             world.Stalli[town.id] = stalli;
 
             Fase = "arredo urbano";
@@ -1551,6 +1560,7 @@ namespace Salento.World
                 {
                     var s = roadSegs[ids != null ? ids[k] : k];
                     float lim = s.halfW + extraMargin;
+                    if (lim <= 0f) continue;          // margine negativo più grande della via: la via non conta
                     float minX = Mathf.Min(s.a.x, s.b.x) - lim, maxX = Mathf.Max(s.a.x, s.b.x) + lim;
                     if (p.x < minX || p.x > maxX) continue;
                     float minY = Mathf.Min(s.a.y, s.b.y) - lim, maxY = Mathf.Max(s.a.y, s.b.y) + lim;
@@ -2418,12 +2428,16 @@ namespace Salento.World
         /// <summary>Riempie <paramref name="posti"/>, a pezzi: ogni posto controlla tutte le case del paese, e a Lecce
         /// tutto insieme erano 130 ms fermi.</summary>
         static System.Collections.IEnumerator PostiAuto(SalentoWorld world, OsmTownData data, Vector3 center, Vector2 shift,
-            List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, MeshBuilder strisce, List<Pose> posti)
+            List<(Vector2 min, Vector2 max, List<Vector2> poly)> edifici, MeshBatcher props, SalentoMaterials mats, List<Pose> posti)
         {
             int prove = 0;
+            // lungo le vie: le righe le dipinge Segnaletica, qui solo dove va l'auto
+            for (int i = 0; i + 2 < data.stalli.Count; i += 3)
+                posti.Add(new Pose(center + new Vector3(data.stalli[i] + shift.x, 0f, data.stalli[i + 1] + shift.y), Quaternion.Euler(0f, data.stalli[i + 2], 0f)));
             foreach (var area in data.areas)
             {
                 if (area.kind != "parcheggio") continue;
+                var strisce = props.Get(area.blu != 0 ? mats.VerniceBlu : mats.Faro);
                 var pts = ToPoints(area.points, center, shift);
                 if (pts.Count < 3) continue;
                 var poly = pts.ConvertAll(p => new Vector2(p.x, p.z));
@@ -2454,10 +2468,12 @@ namespace Salento.World
                                 continue;
                             if (InsideAnyBuilding(c, edifici, 2.6f) || world.IsInsidePoiClearance(c, 2f) || !world.IsOnLand(new Vector3(c.x, 0f, c.y)))
                                 continue;
+                            // il primo posto è per i disabili: righe gialle e simbolo
+                            if (quanti == 0) Segnaletica.Simbolo(props, mats, "disabili", new Vector3(c.x, 0f, c.y), yaw + (fila == 0 ? 180f : 0f), 0.074f);
                             foreach (float s in new[] { -1.25f, 1.25f })
                             {
                                 Vector2 l = c + d * s;
-                                strisce.AddBox(new Vector3(l.x, 0.07f, l.y), new Vector3(0.1f, 0.006f, 5f), yaw);
+                                (quanti == 0 ? props.Get(mats.RigaGialla) : strisce).AddBox(new Vector3(l.x, 0.07f, l.y), new Vector3(0.1f, 0.006f, 5f), yaw);
                             }
                             posti.Add(new Pose(new Vector3(c.x, 0f, c.y), Quaternion.Euler(0f, yaw + (fila == 0 ? 180f : 0f), 0f)));
                             quanti++;
@@ -2653,7 +2669,8 @@ namespace Salento.World
 
         /// <summary>Marciapiedi rialzati con cordolo sui due lati della via, interrotti negli intervalli <paramref name="gaps"/>.
         /// Il piano ha UV in coordinate mondo, così i pezzi che si sovrappongono nelle curve non si notano.</summary>
-        static void RaisedSidewalks(MeshBuilder top, MeshBuilder curb, List<Vector3> pts, float half, float marc, List<Vector2> gaps)
+        static void RaisedSidewalks(MeshBuilder top, MeshBuilder curb, List<Vector3> pts, float half, float marc, List<Vector2> gaps,
+            (MeshBuilder giallo, MeshBuilder nero) divieto = default)
         {
             float s0 = 0f;
             for (int i = 0; i < pts.Count - 1; i++)
@@ -2682,10 +2699,10 @@ namespace Salento.World
                     float t = from;
                     foreach (var c in cuts)
                     {
-                        if (c.x > t) SidewalkBox(top, curb, a, dir, t, c.x, half, marc, lato);
+                        if (c.x > t) SidewalkBox(top, curb, a, dir, t, c.x, half, marc, lato, divieto);
                         t = Mathf.Max(t, c.y);
                     }
-                    if (to > t) SidewalkBox(top, curb, a, dir, t, to, half, marc, lato);
+                    if (to > t) SidewalkBox(top, curb, a, dir, t, to, half, marc, lato, divieto);
                 }
                 s0 += len;
             }
@@ -2717,7 +2734,8 @@ namespace Salento.World
             rientro = Mathf.Min(half * Mathf.Tan(ang * 0.5f), len * 0.5f);
         }
 
-        static void SidewalkBox(MeshBuilder top, MeshBuilder curb, Vector3 a, Vector3 dir, float t0, float t1, float half, float marc, int lato)
+        static void SidewalkBox(MeshBuilder top, MeshBuilder curb, Vector3 a, Vector3 dir, float t0, float t1, float half, float marc, int lato,
+            (MeshBuilder giallo, MeshBuilder nero) divieto = default)
         {
             if (t1 - t0 < 0.4f) return;
             Vector3 side = Vector3.Cross(Vector3.up, dir);
@@ -2732,6 +2750,14 @@ namespace Salento.World
                 curb.AddQuad(o0, o1, o1 + up, o0 + up, 1f); FixFacing(curb, n);
                 curb.AddQuad(i0, o0, o0 + up, i0 + up, 1f); FixFacing(curb, -dir);
                 curb.AddQuad(i1, o1, o1 + up, i1 + up, 1f); FixFacing(curb, dir);
+                // divieto di sosta: cordolo a strisce gialle e nere di un metro
+                if (divieto.giallo != null)
+                    for (int k = 0; k < Mathf.CeilToInt(t1 - t0); k++)
+                    {
+                        var mb = (k & 1) == 0 ? divieto.giallo : divieto.nero;
+                        Vector3 g0 = i0 + dir * k - n * 0.006f, g1 = i0 + dir * Mathf.Min(k + 1f, t1 - t0) - n * 0.006f;
+                        mb.AddQuad(g0, g1, g1 + up, g0 + up, 1f); FixFacing(mb, -n);
+                    }
             }
         }
 

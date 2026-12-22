@@ -80,6 +80,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 - [ ] **Pedoni**: si scansano, si spaventano, litigano
 - [ ] **Traffico**: frena, suona il clacson, reagisce agli incidenti
+  - Segnaletica completa, 22/12/2026, sessione cloud, **non provata in gioco** (`Tools/segnali_minori.py`, `Tools/segnali_strade.py`, `Segnaletica.cs`): 118 cartelli, direzioni coi km veri, targhe delle vie e numeri civici, frecce e scritte a terra, posti auto dipinti, chilometriche, delineatori, curve, bivi, passaggi a livello, cantieri. Il codice compila; quello che monta i cartelli è stato fatto girare fuori da Unity su un terreno piatto e guardato in Blender. Da guardare: scritte a terra e targhe in salita (affondate o staccate dal muro), cartelli lunghi che entrano nelle case nelle vie strette, auto parcheggiate dentro le righe e traffico che ci passa accanto, disegni a terra che sfarfallano da lontano, cordoli gialli e neri, tempo di caricamento e fluidità a Lecce.
   - Viabilità vera, 15/12/2026 (`Tools/viabilita.py`, `Segnaletica.cs`): sensi unici, svolte vietate, ZTL, stop e precedenze rispettati dal traffico; niente più auto nei vicoli ciechi.
 - [ ] **Suono**: motori diversi per veicolo, passi, campane, mare, cicale in campagna (non ci sono file in `Resources/Salento/Audio`: da verificare cosa c'è)
 - [ ] **Motivi per esplorare**: oggetti da trovare, punti panoramici, salti, sagre e mercati in giorni diversi

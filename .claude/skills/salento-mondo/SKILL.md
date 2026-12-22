@@ -135,7 +135,15 @@ python3 Tools/viabilita.py <id paese>                               # poi: sensi
 
 `viabilita.py` mette nei dati del paese `ways[].senso/limite/ztl/sosta`, `segnali`, `svolte` e `semafori`; controlla il
 risultato con `--mappa <cartella>` e i semafori con `semafori.py --controllo <cartella>`. In gioco: `Segnaletica.cs` (cartelli
-e vernice), `Semafori.cs`, `RoadNetwork.cs` (archi `contromano`, `cieca`). Un cartello nuovo si disegna in `genera_segnali.py`.
+e vernice), `Semafori.cs`, `RoadNetwork.cs` (archi `contromano`, `cieca`). Un cartello nuovo si disegna in `genera_segnali.py`
+(poi va rilanciato `viabilita.py`, se cambia la misura di un segnale).
+
+Il resto della segnaletica: `segnali_minori.py` (lo chiama `viabilita.py`) scrive nel paese `terra` (vernice: disegni e rettangoli
+colorati), `targhe` (sui muri), `stalli` (auto parcheggiate lungo le vie, `ways[].stalli` = metri di carreggiata che prendono) e i
+pannelli scritti `"=stile|altezza|testo"` dentro `segnali`. `python3 Tools/segnali_strade.py` fa lo stesso per le strade fra i
+paesi (`segnali_strade.json`): va rilanciato quando cambiano `strade.json` o `rilievo.bytes`. Le distanze sui cartelli sono i km
+veri, non quelli della mappa ridotta: si cambia solo in `Paesi.km` di `rete_paesi.py`. Per guardare un punto:
+`python3 Tools/guarda_segnali.py <paese|strade> <x> <y> <metri> <file.png>`.
 
 `dettagli_citta.py` legge `Tools/osm_cache/<paese>.osm` (scaricalo una volta con `osm_download.py --town <paese> --km 0.8`)
 e gli strati DBT 51/50/19/15. Nel DBT le aree stradali vanno da facciata a facciata: la larghezza misurata è
