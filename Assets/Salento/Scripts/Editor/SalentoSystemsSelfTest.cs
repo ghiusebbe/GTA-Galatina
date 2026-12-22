@@ -35,7 +35,7 @@ namespace Salento.EditorTools
             EditorApplication.Exit(ok ? 0 : 1);
         }
 
-        static bool RunAll(out string report)
+        internal static bool RunAll(out string report)
         {
             var sb = new StringBuilder();
             int passed = 0, failed = 0;

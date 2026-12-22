@@ -67,6 +67,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] La base si legge bene sulla minimappa e sulla mappa grande (`Carta.Base`), con l'icona dell'aereo sui jet liberi.
   - Numeri stimati da tarare: 2,5 s prima degli spari, 12 guardie e 9 all'assalto al massimo, 70 m di quota vietata, decollo a 216 km/h dopo circa 190 m.
   - Cannone: provato nel banco fuori da Unity (cadenza uguale da 20 a 144 fotogrammi, mira, muri, mare, il jet non si colpisce da solo). Da tarare in `Weapons`: due colpi per una persona, quattro per incendiare un'auto, tre per un jet fermo; scoppio di 3,5 m, gittata 900 m, mira aiutata entro 2,5 gradi (4 col pad).
+  - [ ] Prove automatiche di jet e cannone scritte il 22/12/2026 (`ProveAutomatiche.cs`), da far girare la prima volta in Unity Build Automation: vedi `PROVE_CLOUD.md`.
   - Idee per dopo, l'utente non ha ancora scelto: razzi sul jet, un mezzo militare da rubare, una missione che ci porti dentro.
 - [ ] **Attività brevi e frequenti**: consegne con l'Ape, gare tra paesi, pesca, raccolta delle olive
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
