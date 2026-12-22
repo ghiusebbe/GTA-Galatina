@@ -37,17 +37,17 @@ Stato dei modelli fatti:
 | Lecce | Piazza Sant'Oronzo | `lecce_santoronzo` | in gioco | |
 | Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
 | Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | |
-| Castro | Castello Aragonese | `castro_castello` | da importare | dicembre 2026 |
-| Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | da importare | dicembre 2026 |
-| Castro | Torre Capanne e mura | `castro_torrione` | da importare | dicembre 2026; vasi con gazanie CC0 |
-| Castro | Porto vecchio e depositi dei pescatori | `castro_porto_vecchio` | da importare | dicembre 2026 |
-| Castro | Grotta Zinzulusa | `castro_zinzulusa` | da importare | dicembre 2026 |
+| Castro | Castello Aragonese | `castro_castello` | in gioco | dicembre 2026; non ancora visto in gioco |
+| Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | in gioco | dicembre 2026; non ancora visto in gioco |
+| Castro | Torre Capanne e mura | `castro_torrione` | in gioco | dicembre 2026; non ancora visto in gioco; vasi con gazanie CC0 |
+| Castro | Porto vecchio e depositi dei pescatori | `castro_porto_vecchio` | in gioco | dicembre 2026; non ancora visto in gioco |
+| Castro | Grotta Zinzulusa | `castro_zinzulusa` | in gioco | dicembre 2026; non ancora visto in gioco |
 | Gallipoli | Castello Angioino e Rivellino | `gallipoli_castello` | in gioco | dicembre 2026; torrione poligonale rifatto il 22/12/2026 su foto aeree e Carta Tecnica (terrazza di pietra al posto del prato); Rivellino svuotato lo stesso giorno: ci si entra, dentro c'è il vecchio cinema all'aperto; 72.647 triangoli, 19.713 da lontano; versione nuova non ancora vista in gioco |
-| Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | da importare | dicembre 2026; rilievi modellati, lato nord liscio |
-| Nardò | Piazza Salandra, Guglia dell'Immacolata | `nardo_piazza` | da importare | dicembre 2026; 12.052 triangoli |
-| Nardò | Fontana del Toro | `nardo_fontana_toro` | da importare | dicembre 2026; colori stimati da foto in bianco e nero |
+| Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | in gioco | dicembre 2026; non ancora visto in gioco; rilievi modellati, lato nord liscio |
+| Nardò | Piazza Salandra: Guglia dell'Immacolata, Palazzo di Città, Sedile, San Trifone e case attorno | `nardo_piazza` | in gioco | dicembre 2026; 76.215 triangoli, 10.545 da lontano; il 22/12/2026 staccate le case della mappa che riempivano il loggiato e coprivano una vetrata del Sedile (`Tools/stacca_case.py`); non ancora vista in gioco; altezze stimate dalle foto (vedi `Tools/sorgenti/nardo_piazza/LEGGIMI.md`) |
+| Nardò | Fontana del Toro | `nardo_fontana_toro` | in gioco | dicembre 2026; non ancora visto in gioco; colori stimati da foto in bianco e nero |
 | Nardò | Chiesa di San Domenico | `nardo_san_domenico` | in gioco | dicembre 2026; 106.363 triangoli; prefab scritto senza Unity, non ancora visto in gioco; stimati campanile, lato destro e coro (vedi `Tools/sorgenti/nardo_san_domenico/LEGGIMI.md`) |
-| Santa Maria di Leuca | Basilica De Finibus Terrae e colonna | `leuca_basilica` | da importare | dicembre 2026; corpo dietro e portici del convento semplificati |
+| Santa Maria di Leuca | Basilica De Finibus Terrae e colonna | `leuca_basilica` | in gioco | dicembre 2026; non ancora visto in gioco; corpo dietro e portici del convento semplificati |
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026 |
@@ -90,7 +90,6 @@ edifici generici.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
-| Nardò | Sedile e Chiesa di San Trifone (Piazza Salandra) | completano la piazza attorno alla guglia |
 | Gallipoli | Cattedrale di Sant'Agata | facciata barocca molto intagliata |
 | Gallipoli | Ponte seicentesco e mercato del pesce | accanto al castello e alla Fontana Greca |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
