@@ -509,6 +509,13 @@ namespace Salento.World
             var aereo = c.GetComponentInParent<Aereo>();
             if (aereo != null) v = aereo.Velocita;
             if (v.sqrMagnitude < 4f || (aereo == null && c.GetComponentInParent<Car>() == null)) return;
+            Spezza(v);
+        }
+
+        /// <summary>Il braccio salta via nel verso di v (un mezzo che passa, un colpo di cannone).</summary>
+        public void Spezza(Vector3 v)
+        {
+            if (m_rotta) return;
             m_rotta = true;
             m_muro.enabled = false;
             var volo = Instantiate(m_braccio.gameObject, m_braccio.position, m_braccio.rotation);

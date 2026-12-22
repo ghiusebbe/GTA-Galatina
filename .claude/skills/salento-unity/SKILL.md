@@ -42,6 +42,7 @@ poi cerca `error CS` nel log.
 | `Core/ZonaMilitare.cs`, `Core/Aereo.cs` | Avviso, stelle, avieri e sirena della base; i jet che si pilotano (`Ped.CurrentPlane`, `IsInCraft` = auto, barca o aereo) |
 | `World/Spiagge.cs`, `Lidi.cs` | La sabbia fino al fondale e quello che c'è sopra; `Lidi` segna anche i posti della gente |
 | `World/GenteMare.cs`, `Bagnanti.cs`, `Bagnante.cs` | La gente delle spiagge: chi e quando; figure leggere da lontano; persone vere in posa da vicino |
+| `Core/Cannone.cs` | Il cannone dei jet: colpi che viaggiano e scoppiano, mirino e mira aiutata. I numeri sono in `Weapons` (`Weapons.Cannone`), il danno ad area in `Car.Onda`, lo stesso delle auto che esplodono |
 | `World/SalentoNavMesh.cs` | NavMesh dinamica attorno al giocatore |
 | `Core/SalentoChatter.cs` | Frasi dei passanti, da `Resources/Salento/frasi_salento.json` (una categoria per situazione) |
 | `Missions/` | Missioni da JSON, HUD, marcatori, salvataggi |

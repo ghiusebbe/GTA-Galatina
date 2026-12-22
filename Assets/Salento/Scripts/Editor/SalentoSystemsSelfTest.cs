@@ -35,7 +35,7 @@ namespace Salento.EditorTools
             EditorApplication.Exit(ok ? 0 : 1);
         }
 
-        static bool RunAll(out string report)
+        internal static bool RunAll(out string report)
         {
             var sb = new StringBuilder();
             int passed = 0, failed = 0;
@@ -211,7 +211,7 @@ namespace Salento.EditorTools
                 {
                     "pistol", "shotgun", "smg", "rifle", "punch", "bat", "hit", "hit_kill",
                     "door", "horn", "crash", "footstep", "ui_ok", "engine", "skid",
-                    "cicadas", "sea", "rain", "thunder", "siren", "jet", "allarme"
+                    "cicadas", "sea", "rain", "thunder", "siren", "jet", "allarme", "cannone"
                 };
                 int okClips = 0;
                 foreach (var cid in requiredClips)

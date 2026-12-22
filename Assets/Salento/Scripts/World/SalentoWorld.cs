@@ -1489,6 +1489,7 @@ namespace Salento.World
 
         List<(Vector2 pos, float radius)> m_clearAreas;
         List<List<Vector2>> m_clearPolys;
+        List<(Vector2 min, Vector2 max)> m_clearRiquadri;
 
         /// <summary>Carreggiate dei paesi OSM (le riempie OsmTownBuilder): per non mettere tavolini in strada.</summary>
         public readonly List<(Vector2 a, Vector2 b, float halfW)> TownRoadSegs = new List<(Vector2 a, Vector2 b, float halfW)>();
@@ -1574,6 +1575,7 @@ namespace Salento.World
                         m_clearAreas.Add((new Vector2(c.x, c.z), poi.clearRadius));
                     }
                 m_clearPolys = new List<List<Vector2>>();
+                m_clearRiquadri = new List<(Vector2, Vector2)>();
                 foreach (var poi in Data.pois)
                 {
                     // anche dentro uno scavo (fossato) non vanno alberi, arredi ed edifici automatici
@@ -1581,7 +1583,11 @@ namespace Salento.World
                     {
                         if (string.IsNullOrEmpty(sagoma)) continue;
                         var poly = LeggiSagoma(sagoma, m_poiPositions[poi.id]);
-                        if (poly.Count >= 3) m_clearPolys.Add(poly);
+                        if (poly.Count < 3) continue;
+                        m_clearPolys.Add(poly);
+                        Vector2 lo = poly[0], hi = poly[0];
+                        foreach (var q in poly) { lo = Vector2.Min(lo, q); hi = Vector2.Max(hi, q); }
+                        m_clearRiquadri.Add((lo, hi));
                     }
                 }
             }
@@ -1591,6 +1597,16 @@ namespace Salento.World
             foreach (var poly in m_clearPolys)      // sagome (clearArea): il margine qui non conta
                 if (PolygonUtil.Contains(poly, p))
                     return true;
+            return false;
+        }
+
+        /// <summary>Prova veloce per un campo o un muretto intero: lo spazio libero di un luogo può arrivare entro r metri da qui?
+        /// Se sì, si controlla punto per punto con IsInsidePoiClearance (una sagoma può toccare il campo solo di lato).</summary>
+        public bool LuogoVicino(Vector2 p, float r)
+        {
+            if (IsInsidePoiClearance(p, r)) return true;
+            foreach (var (min, max) in m_clearRiquadri)
+                if (p.x > min.x - r && p.x < max.x + r && p.y > min.y - r && p.y < max.y + r) return true;
             return false;
         }
 

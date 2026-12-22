@@ -63,9 +63,12 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Il gioco resta fluido con tutta la base in vista.
     - [ ] La sbarra dei cancelli si spezza passandoci in auto.
     - [ ] I jet parcheggiati non toccano ricoveri, muri e altri jet.
+    - [ ] Il cannone dei jet (aggiunto il 22/12/2026): si riesce a colpire qualcosa in picchiata, il mirino sta dove arrivano i colpi e la coda del jet non lo copre, scie e scoppi si vedono da lontano, il rumore non stanca, la visuale non trema troppo.
     - [ ] La base si legge bene sulla minimappa e sulla mappa grande (`Carta.Base`), con l'icona dell'aereo sui jet liberi.
   - Numeri stimati da tarare: 2,5 s prima degli spari, 12 guardie e 9 all'assalto al massimo, 70 m di quota vietata, decollo a 216 km/h dopo circa 190 m.
-  - Idee per dopo, l'utente non ha ancora scelto: cannone o razzi sul jet, un mezzo militare da rubare, una missione che ci porti dentro.
+  - Cannone: provato nel banco fuori da Unity (cadenza uguale da 20 a 144 fotogrammi, mira, muri, mare, il jet non si colpisce da solo). Da tarare in `Weapons`: due colpi per una persona, quattro per incendiare un'auto, tre per un jet fermo; scoppio di 3,5 m, gittata 900 m, mira aiutata entro 2,5 gradi (4 col pad).
+  - [ ] Prove automatiche di jet e cannone scritte il 22/12/2026 (`ProveAutomatiche.cs`), da far girare la prima volta in Unity Build Automation: vedi `PROVE_CLOUD.md`.
+  - Idee per dopo, l'utente non ha ancora scelto: razzi sul jet, un mezzo militare da rubare, una missione che ci porti dentro.
 - [ ] **Attività brevi e frequenti**: consegne con l'Ape, gare tra paesi, pesca, raccolta delle olive
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
@@ -185,6 +188,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fatto il 22/12/2026, **non provato in gioco**: in "L'ulivo che brucia" gli alberi bruciano davvero (passo `incendio`), col fumo che si vede dalla strada, e resta il cartello del parco agrivoltaico. Prima della missione gli stessi alberi sono solo secchi (`cambi` in `world.json`, `World/CambiLuogo.cs` e `World/Incendio.cs`).
   - Da guardare: gli alberi devono cambiare prima di arrivare, mai davanti agli occhi; il fuoco deve spegnersi dopo l'ultimo nemico; il cartello deve restare ricaricando la partita; se la missione fallisce, tornando più tardi gli alberi sono di nuovo secchi; fotogrammi al secondo (F3) in mezzo al fumo.
   - Manca: il rumore del fuoco.
+- [ ] **Quercia Vallonea di Tricase**: era un cilindro verde in mezzo alle case, nel punto sbagliato
+  - Fatto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; il posto è stato costruito fuori da Unity col codice vero, guardato e confrontato con una foto e con le foto aeree). Spostata al posto vero, sulla strada per Marina Serra: `Tools/modelli/tricase_quercia.py`. In paese, al posto di prima, sono tornate le case e la quota vera del terreno.
+  - Spostati i punti di "La quercia dei cento cavalieri" (ora ci si ferma nello slargo, a circa 1 km dal centro); "La litoranea" passa di qui invece che dal paese.
+  - Corretto insieme: gli alberi della campagna potevano nascere dentro la zona libera di un luogo (`clearArea`) se il loro campo la toccava solo di lato (`SalentoWorld.LuogoVicino`).
+  - Da guardare: entrare e uscire dallo slargo in auto; la guida accanto alla tabella; i quattro uomini di "La litoranea" nello slargo e l'inseguimento che parte da lì; fotogrammi al secondo sotto la chioma (F3).
 - [ ] **Castello Carlo V di Lecce**: c'è la pianta vera con le altezze giuste, ma sembra un palazzo con le finestre: serve un modello suo
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.

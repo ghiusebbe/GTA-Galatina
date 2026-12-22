@@ -166,7 +166,7 @@ namespace Salento.World
             var c2 = new Vector2((k.x + 0.5f) * Cella, (k.y + 0.5f) * Cella);
             bool paese = m_world.IsInsideAnyTown(c2, Cella);   // nei paesi (e a ridosso) solo dove c'è il verde vero di Natura.cs
             bool vicinoStrada = m_world.DistanceToNearestRoad(c2, out _) < Cella + 8f;
-            bool vicinoLuogo = m_world.IsInsidePoiClearance(c2, Cella);
+            bool vicinoLuogo = m_world.LuogoVicino(c2, Cella);
             var rng = new System.Random(k.x * 73856093 ^ k.y * 19349663);
             for (int i = 0; i < Punti; i++)
             {

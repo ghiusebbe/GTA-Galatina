@@ -727,37 +727,60 @@ namespace Salento.Core
             flash.intensity = 6f;
             Destroy(flash.gameObject, 0.35f);
 
-            // danno ad area a persone e mezzi vicini (una volta sola ciascuno), attribuito a chi l'ha fatta saltare
+            Onda(c, radius, 140f, 700f, 150f, 7f, colpevole, mezzo, out _);   // reazione a catena
+        }
+
+        /// <summary>
+        /// Danno ad area a persone e mezzi (una volta sola ciascuno), pieno al centro e zero al bordo, attribuito a 'colpevole'.
+        /// 'spinta' in m/s; 'escluso' è il mezzo che scoppia o che spara, con chi c'è sopra. True se ha preso qualcuno o qualcosa.
+        /// </summary>
+        public static bool Onda(Vector3 c, float radius, float persone, float mezzi, float aerei, float spinta, Ped colpevole, Component escluso, out bool ucciso)
+        {
+            bool preso = false;
+            ucciso = false;
             s_blasted.Clear();
-            s_blasted.Add(mezzo);
+            s_blasted.Add(escluso);
             int n = Physics.OverlapSphereNonAlloc(c, radius, s_blast, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var col = s_blast[i];
-                float falloff = 1f - Mathf.Clamp01(Vector3.Distance(c, col.ClosestPoint(c)) / radius);
                 var ped = col.GetComponentInParent<Ped>();
-                if (ped != null && ped.transform.root != mezzo.transform && s_blasted.Add(ped))
+                if (ped != null && ped.transform.root != escluso.transform && s_blasted.Add(ped))
                 {
-                    ped.Damage(140f * falloff, colpevole);
+                    if (ped.IsDead) continue;
+                    ped.Damage(persone * Vicinanza(col, c, radius), colpevole);
+                    preso = true;
+                    ucciso |= ped.IsDead;
                     continue;
                 }
                 var car = col.GetComponentInParent<Car>();
                 if (car != null && s_blasted.Add(car))
                 {
-                    car.Damage(700f * falloff, colpevole);   // reazione a catena
-                    car.RigidBody.AddExplosionForce(car.RigidBody.mass * 7f, c, radius, 1.2f, ForceMode.Impulse);
+                    preso |= !car.IsWrecked;
+                    car.Damage(mezzi * Vicinanza(col, c, radius), colpevole);
+                    car.RigidBody.AddExplosionForce(car.RigidBody.mass * spinta, c, radius, 1.2f, ForceMode.Impulse);
                     continue;
                 }
                 var aereo = col.GetComponentInParent<Aereo>();
                 if (aereo != null)
                 {
-                    if (s_blasted.Add(aereo)) aereo.Innesca(150f * falloff);
+                    if (!s_blasted.Add(aereo)) continue;
+                    preso |= !aereo.IsWrecked;
+                    aereo.Innesca(aerei * Vicinanza(col, c, radius), colpevole);
                     continue;
                 }
                 var rb = col.attachedRigidbody;
-                if (rb != null && s_blasted.Add(rb)) rb.AddExplosionForce(rb.mass * 7f, c, radius, 1.2f, ForceMode.Impulse);
+                if (rb != null && s_blasted.Add(rb)) rb.AddExplosionForce(rb.mass * spinta, c, radius, 1.2f, ForceMode.Impulse);
             }
             s_blasted.Clear();
+            return preso;
+        }
+
+        /// <summary>1 al centro dello scoppio, 0 al bordo. ClosestPoint vale solo per le forme semplici: per le altre (ruote, mesh) basta l'ingombro.</summary>
+        static float Vicinanza(Collider col, Vector3 c, float radius)
+        {
+            Vector3 p = col is BoxCollider || col is CapsuleCollider || col is SphereCollider ? col.ClosestPoint(c) : col.bounds.ClosestPoint(c);
+            return 1f - Mathf.Clamp01(Vector3.Distance(c, p) / radius);
         }
     }
 
