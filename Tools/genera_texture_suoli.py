@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Asfalto, muretti a secco, coppi e prato, tre versioni ciascuno, con il loro rilievo (_n) e i .meta.
-Tutto disegnato qui; solo il prato parte da una foto CC0 di Poly Haven (ref_textures/ph/coast_sand_rocks_02.jpg).
+Strade, pavimenti, muretti a secco, tufo, tetti e prato, con il loro rilievo (_n) e i .meta.
+Tutto disegnato qui; solo prato e tufo partono da foto CC0 di Poly Haven (ref_textures/ph).
 Chi usa quale versione lo decide SalentoMaterials.cs (AsfaltoDi, PietraSeccaDi, CoppiDi, PratoDi).
 
   asfalto (consumato), asfalto_nuovo, asfalto_rattoppato   256 px = 10 m, solo il fondo
@@ -9,6 +9,8 @@ Chi usa quale versione lo decide SalentoMaterials.cs (AsfaltoDi, PietraSeccaDi, 
   muretto (calcare chiaro), muretto_dorato, muretto_vecchio  256 px = 2 m di lunghezza x 1 m di altezza
   coppi_tetto, coppi_nuovi, coppi_vecchi                    256 px = 2,86 m; in alto nell'immagine c'è il colmo
   prato (misto), prato_verde, prato_secco                   256 px = 4 m
+  basolato (chianche), lastrico (marciapiedi)               512 px = 6,25 m
+  sterrato 256 px = 5 m, pietrisco 256 px = 3,3 m (scala in SalentoMaterials), guaina 256 px = 2,86 m, tufo 256 px = 4 m
 "coppi.png" è un'altra cosa: è il tetto della Basilica di Santa Caterina, con i coppi per traverso. Non si tocca.
 
 Uso:  python3 Tools/genera_texture_suoli.py [cartella di uscita]     (serve numpy e pillow)
@@ -17,13 +19,14 @@ import os
 import random
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento", "Textures")
-PRATO = os.path.join(HERE, "ref_textures", "ph", "coast_sand_rocks_02.jpg")
+PH = os.path.join(HERE, "ref_textures", "ph")
 N = 512                                   # si disegna al doppio e si riduce a 256
 YY, XX = np.mgrid[0:N, 0:N].astype(float)
 
@@ -32,7 +35,7 @@ def C(r, g, b):
     return np.array((r, g, b)) / 255.0
 
 
-def rumore(beta, seme):
+def rumore(beta, seme, N=N):
     """Rumore che si ripete senza giunte, media 0 e deviazione 1: beta alto = macchie larghe, 0 = grana."""
     f = np.fft.fft2(np.random.default_rng(seme).normal(size=(N, N)))
     k = np.hypot(np.fft.fftfreq(N)[:, None], np.fft.fftfreq(N)[None]) * N
@@ -224,7 +227,7 @@ def difetti(seme):
 
 
 def prato(verde, secco, quota, seme):
-    a = np.asarray(Image.open(PRATO).convert("RGB").resize((N, N), Image.BOX)) / 255.0
+    a = np.asarray(Image.open(os.path.join(PH, "coast_sand_rocks_02.jpg")).convert("RGB").resize((N, N), Image.BOX)) / 255.0
     g = a @ np.array((.3, .59, .11))
     k = g / g.mean()
     # l'erba è dove la foto è verde; il resto (terra e sassi) resta, solo più caldo
@@ -233,6 +236,136 @@ def prato(verde, secco, quota, seme):
     ciuffi = scala(ciuffi, .35 + .65 * k)
     terra = scala(np.broadcast_to(C(150, 136, 104), a.shape), .3 + .7 * k)
     return mescola(terra, ciuffi, erba * .9)
+
+
+def lastre(altezze, lunghe, tinta, varia, seme, N=1024, metri=6.25):
+    """Pavimento a file di lastre, ognuna col suo tono; altezze e lunghezze in metri. Le file si chiudono sul bordo."""
+    rng = np.random.default_rng(seme)
+    ppm = N / metri
+
+    def divide(estremi):
+        """Taglia N punti in pezzi di misura a caso, senza avanzi."""
+        a, b = estremi
+        pezzi = []
+        while sum(pezzi) < metri:
+            pezzi.append(rng.uniform(a, b))
+        return np.concatenate([[0], np.cumsum(pezzi) / sum(pezzi) * N])
+
+    yy, xx = np.mgrid[0:N, 0:N].astype(float)
+    y = (yy + 1.6 * rumore(1.5, seme + 1, N)) % N         # bordi non tirati col righello
+    x = xx + 1.6 * rumore(1.5, seme + 2, N)
+    ty = divide(altezze)
+    riga = np.clip(np.searchsorted(ty, y, side="right") - 1, 0, len(ty) - 2)
+    bordo = np.minimum(y - ty[riga], ty[riga + 1] - y)
+    tono = np.zeros((N, N, 3))
+    for r in range(len(ty) - 1):
+        m = riga == r
+        tx = divide(lunghe)
+        xr = (x[m] + rng.uniform(0, N)) % N
+        c = np.clip(np.searchsorted(tx, xr, side="right") - 1, 0, len(tx) - 2)
+        bordo[m] = np.minimum(bordo[m], np.minimum(xr - tx[c], tx[c + 1] - xr))
+        k = rng.uniform(1 - 1.7 * varia, 1 + 1.7 * varia, (len(tx) - 1, 1)) \
+            * (1 + rng.uniform(-varia, varia, (len(tx) - 1, 1)) * np.array((.35, 0, -.6)))        # più calda o più grigia
+        tono[m] = (tinta * k)[c]
+    d = bordo / ppm * 100 + .25 * rumore(.8, seme + 3, N)          # centimetri dal bordo della lastra
+    return tono, d
+
+
+def chianche():
+    """Chianche del centro storico: calcare chiaro e caldo consumato dal passaggio, file larghe e strette."""
+    N = 1024
+    a, d = lastre((.34, .62), (.45, 1.25), C(196, 186, 164), .045, 81)
+    a = scala(a, 1 + .045 * rumore(1.1, 85, N) + .025 * rumore(.3, 86, N))
+    a = scala(a, .90 + .12 * np.clip(d / 9, 0, 1))                 # il centro della lastra è lucido, il bordo sporco
+    a = mescola(a, C(150, 138, 114), np.clip(rumore(1.0, 87, N) * .5 - .75, 0, 1) * .6)
+    a = scala(a, 1 - .22 * np.clip(rumore(.6, 88, N) - 2.2, 0, 1))  # buchini del calcare
+    return mescola(np.broadcast_to(C(112, 100, 80), a.shape), a, (d - .5) / 1.1)
+
+
+def marciapiede():
+    """Mattonelle di cemento da 40 cm dei quartieri: grigio caldo, poco diverse fra loro, senza macchie riconoscibili."""
+    N = 1024
+    n = 16
+    rng = np.random.default_rng(91)
+    l = N // n
+    k = np.kron(rng.uniform(.96, 1.04, (n, n)), np.ones((l, l)))
+    yy, xx = np.mgrid[0:N, 0:N] % l
+    d = np.minimum(np.minimum(xx, l - 1 - xx), np.minimum(yy, l - 1 - yy)) + .5 * rumore(.6, 92, N)
+    a = scala(np.ones((N, N, 3)) * C(172, 167, 156), k * (1 + .035 * rumore(1.1, 93, N) + .05 * rumore(0, 94, N)))
+    return mescola(np.broadcast_to(C(118, 112, 101), a.shape), a, (d - .6) / 1.8)
+
+
+def sassi(quanti, seme):
+    """Pietre spigolose fitte, quanti x quanti: (quale pietra, punti dalla fuga, dx, dy dal centro), ripetibile."""
+    rng = np.random.default_rng(seme)
+    n = quanti
+    P = (np.stack(np.meshgrid(np.arange(n), np.arange(n)), -1) + rng.uniform(0, 1, (n, n, 2))) / n * N
+    gy, gx = (YY * n / N).astype(int), (XX * n / N).astype(int)
+    d1 = np.full((N, N), 1e9)
+    d2, chi, sx, sy = d1.copy(), np.zeros((N, N), int), d1 * 0, d1 * 0
+    for oy in (-2, -1, 0, 1, 2):
+        for ox in (-2, -1, 0, 1, 2):
+            iy, ix = (gy + oy) % n, (gx + ox) % n
+            q = P[iy, ix]
+            dx, dy = (XX - q[..., 0] + N / 2) % N - N / 2, (YY - q[..., 1] + N / 2) % N - N / 2
+            d = np.hypot(dx, dy)
+            m = d < d1
+            d2 = np.where(m, d1, np.minimum(d2, d))
+            chi, sx, sy, d1 = np.where(m, iy * n + ix, chi), np.where(m, dx, sx), np.where(m, dy, sy), np.minimum(d1, d)
+    return chi, d2 - d1, sx / N * n, sy / N * n
+
+
+def pietrisco():
+    """Breccia di calcare dei binari e delle banchine: ogni pezzo ha la sua faccia, girata verso una parte diversa."""
+    rng = np.random.default_rng(101)
+    tinte = np.array([C(166, 158, 143), C(150, 143, 131), C(178, 168, 150), C(138, 132, 122), C(160, 146, 124)])
+    chi, fuga, sx, sy = sassi(44, 102)
+    n = 44 * 44
+    faccia = rng.uniform(.80, 1.10, n)[chi] + rng.uniform(-.22, .22, n)[chi] * sx + rng.uniform(-.22, .22, n)[chi] * sy
+    a = scala(tinte[rng.integers(0, 5, n)][chi], faccia)
+    return mescola(np.broadcast_to(C(92, 84, 72), a.shape), a, fuga / 3.5 + .1)
+
+
+def sterrato():
+    """Strada bianca di campagna: terra battuta chiara, polvere e breccia affondata qua e là."""
+    rng = np.random.default_rng(111)
+    a = mescola(np.broadcast_to(C(184, 156, 120), (N, N, 3)), C(162, 128, 92), .45 + .16 * rumore(1.0, 112))
+    a = scala(a, 1 + .035 * rumore(.6, 113) + .05 * rumore(0, 114))
+    ghiaia = rumore(.9, 117)              # dove la breccia affiora di più
+    for quanti, seme in ((64, 115), (34, 116)):
+        chi, fuga, sx, sy = sassi(quanti, seme)
+        n = quanti * quanti
+        c = scala(C(186, 168, 138) * rng.uniform(.80, 1.04, (n, 1))[chi], 1 - .20 * sy - .10 * sx)
+        dentro = np.clip((.42 - np.hypot(sx, sy)) * 6, 0, 1) * np.clip(fuga / 2, 0, 1)
+        a = scala(a, 1 - .16 * (rng.random(n) < .35)[chi] * np.clip((.60 - np.hypot(sx, sy)) * 5, 0, 1) * (1 - dentro))
+        a = mescola(a, c, dentro * np.clip(rng.uniform(-.9, .9, n)[chi] + .35 * ghiaia, 0, .8))
+    return a
+
+
+def guaina():
+    """Tetto impermeabilizzato: teli di guaina ardesiata da un metro scarso, sormontati, scoloriti dal sole."""
+    rng = np.random.default_rng(121)
+    l = N / 3
+    t = (XX // l).astype(int)
+    x = XX - t * l + 1.2 * rumore(1.2, 122)
+    a = scala(np.ones((N, N, 3)) * C(124, 121, 115), np.array((1.0, .95, 1.04))[t] * (1 + .045 * rumore(1.1, 123) + .07 * rumore(0, 124)))
+    y = (YY - np.array((60, 250, 400))[t] + 1.2 * rumore(1.2, 125)) % N        # giunta in testa a ogni telo
+    d = np.minimum(np.minimum(np.abs(x), np.abs(l - x)), np.minimum(y, N - y))
+    a = scala(a, 1 - .38 * np.clip(1.4 - d / 2.5, 0, 1))
+    a = scala(a, 1 + .07 * np.clip(1 - np.abs(x - 14) / 9, 0, 1))              # il sormonto prende luce
+    return mescola(a, C(168, 160, 144), np.clip(rumore(1.2, 126) * .4 - .35, 0, 1) * .6)      # polvere
+
+
+def tufo():
+    """La foto di prima, senza le poche pietre arancioni che facevano vedere la ripetizione."""
+    a = np.asarray(Image.open(os.path.join(PH, "yellow_stone_wall.jpg")).convert("RGB").resize((N, N), Image.BOX)) / 255.0
+    lum = a.mean(axis=2, keepdims=True)
+    tinta = a / np.maximum(lum, .02)
+    media = tinta.reshape(-1, 3).mean(axis=0)
+    a = lum * (media + (tinta - media) * .35)
+    chiaro = lum.mean() + 1.0 * lum.std()
+    a = np.where(lum > chiaro, a / lum * (chiaro + (lum - chiaro) * .6), a)     # anche le più chiare spiccavano
+    return a * (np.array((.710, .600, .430)) / a.reshape(-1, 3).mean(axis=0))
 
 
 CALCARE = [C(206, 198, 178), C(190, 182, 164), C(216, 207, 184), C(180, 174, 158), C(206, 192, 162)]
@@ -254,6 +387,12 @@ TUTTE = {
     "coppi_tetto": (lambda: coppi(TERRA, .25, .35, 5), 2.5),
     "coppi_nuovi": (lambda: coppi(NUOVI, 0, .12, 25), 2.5),
     "coppi_vecchi": (lambda: coppi(SCOLORITI, .55, .28, 45), 2.5),
+    "basolato": (chianche, 3.0),
+    "lastrico": (marciapiede, 2.0),
+    "tufo": (tufo, 2.5),
+    "pietrisco": (pietrisco, 2.5),
+    "sterrato": (sterrato, 1.5),
+    "guaina": (guaina, 1.5),
     "prato": (lambda: prato(C(118, 128, 68), C(178, 162, 102), .45, 21), 0),
     "prato_verde": (lambda: prato(C(98, 122, 58), C(150, 152, 84), .25, 22), 0),
     "prato_secco": (lambda: prato(C(150, 142, 82), C(196, 176, 116), .70, 23), 0),
@@ -281,20 +420,26 @@ def meta(png, modello):
         f.write(re.sub(r"guid: [0-9a-f]+", "guid: " + guid, testo, count=1))
 
 
+def fai(nome, out):
+    disegna, forza = TUTTE[nome]
+    im = Image.fromarray((np.clip(disegna(), 0, 1) * 255).round().astype("uint8"))
+    im = im.resize((im.width // 2, im.height // 2), Image.BOX)
+    png = os.path.join(out, nome + ".png")
+    im.save(png)
+    meta(png, "muretto")
+    if forza:
+        n = normali(np.asarray(im) / 255.0, forza)
+        Image.fromarray((n * 255).round().astype("uint8")).save(png[:-4] + "_n.png")
+        meta(png[:-4] + "_n.png", "muretto_n")
+    return nome
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else TEX
     os.makedirs(out, exist_ok=True)
-    for nome, (disegna, forza) in TUTTE.items():
-        im = Image.fromarray((np.clip(disegna(), 0, 1) * 255).round().astype("uint8"))
-        im = im.resize((im.width // 2, im.height // 2), Image.BOX)
-        png = os.path.join(out, nome + ".png")
-        im.save(png)
-        meta(png, "muretto")
-        if forza:
-            n = normali(np.asarray(im) / 255.0, forza)
-            Image.fromarray((n * 255).round().astype("uint8")).save(png[:-4] + "_n.png")
-            meta(png[:-4] + "_n.png", "muretto_n")
-        print("texture:", nome)
+    with ProcessPoolExecutor() as pool:
+        for nome in pool.map(fai, TUTTE, [out] * len(TUTTE)):
+            print("texture:", nome)
 
 
 if __name__ == "__main__":

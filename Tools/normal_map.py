@@ -18,7 +18,8 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 TEX = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "Textures")
 # texture e forza del rilievo
 FORZA = {"facciata_": 3.0, "intonaco_": 1.5, "pietra_leccese": 2.5, "tufo": 2.5, "basolato": 3.0,
-         "asfalto": 1.5, "lastrico": 2.0, "muretto": 3.0, "muratura": 3.0, "cordolo": 2.0, "coppi_": 2.5}
+         "asfalto": 1.5, "lastrico": 2.0, "muretto": 3.0, "muratura": 3.0, "cordolo": 2.0, "coppi_": 2.5, "pietrisco": 2.5,
+         "sterrato": 1.5, "guaina": 1.5}
 
 
 def leggi(path):

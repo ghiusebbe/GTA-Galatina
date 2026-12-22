@@ -188,14 +188,23 @@ namespace Salento.World
 
         static int Posto(Vector3 p) => SalentoWorld.Hash(Mathf.RoundToInt(p.x) + "," + Mathf.RoundToInt(p.z)) % 3;
 
-        public Material Sterrato => Get("sterrato", C(176, 140, 100));
+        public Material Sterrato => Ripetuta(Textured("sterrato", "sterrato", C(176, 140, 100), 0.05f), 2f);
         public Material Basolato => LoadTex("basolato") != null
             ? Get("basolato", Color.white, 0.12f, LoadTex("basolato"))
             : Get("basolato", Color.white, 0.12f, NoiseTexture("basolato", C(190, 174, 146), C(166, 150, 122), 18f));
         public Material Prato => LoadTex("prato") != null
             ? Get("prato", Color.white, 0.05f, LoadTex("prato"))
             : Get("prato", Color.white, 0.05f, NoiseTexture("prato", C(112, 128, 70), C(90, 105, 55), 20f));
-        public Material Pietrisco => Get("pietrisco", C(130, 122, 112));
+        public Material Pietrisco => Ripetuta(Textured("pietrisco", "pietrisco", C(130, 122, 112), 0.05f), 3f);
+        /// <summary>Guaina dei tetti piani e dei capannoni: teli da un metro scarso.</summary>
+        public Material Guaina => Textured("guaina", "guaina", C(120, 117, 112), 0.05f);
+
+        /// <summary>Texture fitta: si ripete 'volte' volte dove le strade ne metterebbero una (10 m).</summary>
+        static Material Ripetuta(Material m, float volte)
+        {
+            m.mainTextureScale = new Vector2(volte, volte);
+            return m;
+        }
         public Material Cordolo => Textured("cordolo", "cordolo", C(196, 192, 182), 0.06f);     // cordoli dei marciapiedi in pietra chiara
         /// <summary>Mare e fontane: shader Salento/Mare con le onde che scorrono (se manca, il vecchio piano trasparente).</summary>
         public Material Mare

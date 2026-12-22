@@ -347,7 +347,7 @@ namespace Salento.World
                     {
                         Extrude(props.Get(mats.Lastrico), pts, 0.45f, false, h);
                         // capannone: tetto a due falde basse di lamiera, non una scatola piatta
-                        TettoAFalde(props.Get(mats.Get("guaina", new Color(0.47f, 0.46f, 0.44f))), pts, h + 0.45f, 0.12f, 2.2f);
+                        TettoAFalde(props.Get(mats.Guaina), pts, h + 0.45f, 0.12f, 2.2f);
                     }
                 }
                 else
@@ -817,7 +817,7 @@ namespace Salento.World
                         if (prof >= 3f)
                         {
                             double rtc = rng.NextDouble();
-                            var terrazzo = rtc < 0.4 ? mats.Calce : rtc < 0.75 ? mats.Lastrico : mats.Get("guaina", new Color(0.47f, 0.46f, 0.44f));
+                            var terrazzo = rtc < 0.4 ? mats.Calce : rtc < 0.75 ? mats.Lastrico : mats.Guaina;
                             Vector3 fondo = -kitOut * prof;
                             // una casa su tre ha un piano in più: l'isolato non è più un cubo con un'altezza sola
                             float rialzo = height < 15f && rng.NextDouble() < 0.33 ? floorUp : 0f;
@@ -876,7 +876,7 @@ namespace Salento.World
 
             // tetto piano ("lastrico solare"): cemento, calce bianca o guaina, con collider
             double rt = rng.NextDouble();
-            var mbRoof = buildings.Get(rt < 0.5 ? mats.Lastrico : rt < 0.82 ? mats.Calce : mats.Get("guaina", new Color(0.47f, 0.46f, 0.44f)));
+            var mbRoof = buildings.Get(rt < 0.5 ? mats.Lastrico : rt < 0.82 ? mats.Calce : mats.Guaina);
             int start = mbRoof.vertices.Count;
             foreach (var p in poly)
             {
