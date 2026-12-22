@@ -278,7 +278,7 @@ namespace Salento.World
                 m = new Material(Mare) { name = "acqua_vasca" };
                 m.color = new Color(0.36f, 0.62f, 0.60f, 0.40f);
                 m.SetColor("_Fondo", new Color(0.24f, 0.46f, 0.47f, 1f));
-                m.SetFloat("_Forza", 0.8f);
+                m.SetFloat("_Forza", 0.6f);
                 m.SetVector("_Passo", new Vector4(6f, 3f, 0f, 0f));
                 m_cache["acqua_vasca"] = m;
                 return m;
