@@ -51,6 +51,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Otranto vecchia ha le sue: bastione sul porto, Torre Matta, Porta Terra e Porta Alfonsina da attraversare, il castello dentro il fossato coi pini, dove si passeggia sotto i ponti ad archi.
 - Nelle vie in salita gli isolati sono file di case a gradini, ognuna alla sua altezza, con porte e serrande a livello della strada e un piano in più dove il terreno scende (Castro, Otranto, Leuca, via De Pace a Gallipoli).
 - A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri, e la Scalinata Monumentale dell'Acquedotto da salire a piedi, con la cascata di massi in mezzo.
+  - In cima il piazzale del santuario è in piano, con i suoi monumenti: la colonna con la Madonna, il portico ad archi da attraversare verso il mare, la croce del 1901 con le iscrizioni, la Croce Pietrina nella pineta e la colonna romana in fondo alla cascata.
 - Monumenti alle coordinate reali.
 - Anteprima: [tutti i paesi sulla mappa](minimappa.png).
 
@@ -87,7 +88,9 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Gallipoli**: la Cattedrale di Sant'Agata.
   - **Galatone**: il Santuario del Crocifisso, e adesso tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
+  - **Santa Maria al Bagno**: le Quattro Colonne, i bastioni della Torre del Fiume rimasti in piedi dopo il crollo. Dalla scala accanto alla rotonda si sale sulla terrazza e si gira fra le torri.
   - **Tuglie**: Piazza Garibaldi intera e sui suoi livelli veri. La Chiesa Madre con la torre dell'orologio e il sagrato rialzato, il Monumento ai Caduti e, in fondo, il muro ad archi con la scalinata che porta alla strada alta, quasi 6 metri sopra.
+  - **Casarano**: Via Roma coi suoi livelli veri. La collina di Via Vitali sta cinque metri sopra la via e ci si sale con tre scalinate (quella larga di Via Vitali, quella d'angolo che gira nel vicolo, quella di Via Principe Amedeo); di fronte, il giardino della chiesa dell'Immacolata è una terrazza col suo muro e la sua scala.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - La Cappella di San Paolo a Galatina è dov'è davvero, dentro Palazzo Tondi-Vignola: si entra nella cappella con l'altare e, dal portone, nella corte col pozzo delle tarantate.

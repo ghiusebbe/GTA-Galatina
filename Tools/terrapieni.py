@@ -359,14 +359,19 @@ def strati(s, h, X, Z, paese, cos0, riva, terra):
 
 def gradoni(s, h, X, Z, paese):
     """Piazza a più livelli in mezzo a un paese (Tuglie): i muri, le scale e i parapetti fra un livello e l'altro li ha il modello
-    3D, qui c'è solo il terreno. Ogni strato è in piano ("quota") o in pendenza ("piano": tre punti con la loro quota); attorno si
-    fissano a mano i nodi della griglia ("nodi"). Lungo i "giunti", dove si passa a piedi o in auto senza un muro, le due quote devono coincidere. Restituisce come strati_piu()."""
+    3D, qui c'è solo il terreno. Ogni strato è in piano ("quota"), in pendenza ("piano": tre punti con la loro quota) o con nodi suoi
+    ("nodi": gli altri sono quelli del terreno normale, quindi dove non cambia niente i due livelli combaciano da soli); attorno si
+    fissano a mano i nodi della griglia ("nodi" del paese). Lungo i "giunti", dove si passa a piedi o in auto senza un muro, le due quote devono coincidere. Restituisce come strati_piu()."""
     x0, z0, cella = X[0, 0], Z[0, 0], X[0, 1] - X[0, 0]
-    for x, y, q in s["nodi"]:
-        c, r = (paese["cx"] + x - x0) / cella, (paese["cz"] + y - z0) / cella
-        if math.hypot(c - round(c), r - round(r)) * cella > 1.0:
-            raise SystemExit(f"terrapieni.json, {paese['id']}: in ({x}, {y}) non c'è più un nodo della griglia: il paese si è spostato, i nodi vanno riscelti")
-        h[int(round(r)), int(round(c))] = q
+
+    def fissa(z, nodi, r0=0, c0=0):
+        for x, y, q in nodi:
+            c, r = (paese["cx"] + x - x0) / cella, (paese["cz"] + y - z0) / cella
+            if math.hypot(c - round(c), r - round(r)) * cella > 1.0:
+                raise SystemExit(f"terrapieni.json, {paese['id']}: in ({x}, {y}) non c'è più un nodo della griglia: il paese si è spostato, i nodi vanno riscelti")
+            z[int(round(r)) - r0, int(round(c)) - c0] = q
+        return z
+    fissa(h, s["nodi"])
     ss, quale = prepara(s)
     g = [p for t in ss for p in t["giro"]]
     c0, c1 = [int((paese["cx"] + f(p[0] for p in g) - x0) // cella) + k for f, k in ((min, 0), (max, 1))]
@@ -374,6 +379,9 @@ def gradoni(s, h, X, Z, paese):
     est, nord = X[r0:r1 + 1, c0:c1 + 1] - paese["cx"], Z[r0:r1 + 1, c0:c1 + 1] - paese["cz"]
     q = [h[r0:r1 + 1, c0:c1 + 1]]
     for t in ss:
+        if "nodi" in t:
+            q.append(fissa(q[0].copy(), t["nodi"], r0, c0))
+            continue
         a, b, c = np.linalg.solve([[x, y, 1.0] for x, y, _ in t["piano"]], [p[2] for p in t["piano"]]) if "piano" in t else (0.0, 0.0, t["quota"])
         q.append(a * est + b * nord + c)
 
@@ -384,7 +392,7 @@ def gradoni(s, h, X, Z, paese):
         return m[0, 0] + ((m[0, 1] - m[0, 0]) * u + (m[1, 1] - m[0, 1]) * v if u >= v else (m[1, 1] - m[1, 0]) * u + (m[1, 0] - m[0, 0]) * v)
     for t in ss:                                       # niente muri generati: per il gioco sono tutti lati senza muro
         t["seg"] = [(a, b, PORTA, la, False) for a, b, _, la, _ in t["seg"]]
-        print(f"  {paese['id']}, {t['nome']}: {len(t['seg'])} lati, quota " + (f"{t['quota']} m" if "quota" in t else "da {} a {} m".format(*sorted((p[2] for p in t["piano"]))[::2])))
+        print(f"  {paese['id']}, {t['nome']}: {len(t['seg'])} lati, quota " + ("sui suoi nodi" if "nodi" in t else f"{t['quota']} m" if "quota" in t else "da {} a {} m".format(*sorted((p[2] for p in t["piano"]))[::2])))
     for a, b in s["giunti"]:
         n = (-(b[1] - a[1]) / math.dist(a, b) * 0.1, (b[0] - a[0]) / math.dist(a, b) * 0.1)
         peggio = 0.0

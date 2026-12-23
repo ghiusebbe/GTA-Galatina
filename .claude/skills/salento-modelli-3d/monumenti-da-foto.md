@@ -119,6 +119,15 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 55. **Guarda sempre anche con le facce singole** (come in Unity): qui mancava tutto un muro, e nei render normali non si vedeva.
 56. **Scavo: cerca i buchi nel pavimento dall'alto.** La prova a piedi segue solo i percorsi che scegli tu. Manda un raggio in giù ogni 15-20 cm su tutta la sagoma dello `scavo`, sulle collisioni e sul modello: dove non
     trova niente si cade sotto la mappa (qui: i passaggi fra le gradinate e una fessura contro il muro a est). Guarda anche se il centro del paese cade nello scavo: è lì che si riparte dopo arresto e ospedale.
+57. **Pezzi uguali ripetuti** (quattro torri, colonne gemelle): scrivi un pezzo solo in coordinate sue e giralo; anche il calcolo delle camere usa una sola pianta. Cinque foto di lati diversi si aiutano a vicenda.
+    Controprova della scala: l'occhio del fotografo deve venire fra 1,5 e 2 m da terra.
+58. **Cartoline d'epoca**: fanno vedere il lato che oggi nessuno fotografa e i pezzi nascosti dalle piante. Prima di usarle guarda sull'ortofoto che cosa c'è ancora.
+59. **Muri aperti e rovine: conta le facce viste da dietro.** Da punti a terra e sul modello lancia raggi: se il primo colpo è il retro di una faccia, in Unity lì c'è un buco. Tre cause trovate: `kit.build` ricalcola il verso dei
+    materiali fuori da `FLAT_SHEETS` (lastre aperte: usa un materiale gemello che sta nella lista), `togli_nascoste` rovescia quello che si vede solo da dietro (`gira=False`), le fessure fra paramento e nucleo (fai proseguire
+    il nucleo un metro dietro i conci).
+60. **Un secondo strato girato all'indietro va scostato di 1 cm**: se coincide, nel LOD1 i due si saldano e spariscono. Guarda sempre anche il LOD1; una rete irregolare di pietre va in `lod1_fermi`.
+61. **Pietrame**: `pietrame()` di `santamaria_quattro_colonne.py` fa pietre irregolari con la malta (i conci sembrano mattoni). Macchie dei muri leggere (0,15 o meno), se no sembra una mimetica.
+62. **In riva al mare fai scendere muri e gradini almeno 1 m sotto zero**: il terreno del gioco cala fra una cella e l'altra, e una scala finisce sospesa.
 
 ## 3. Costruire, nell'ordine
 

@@ -9034,7 +9034,7 @@ def nardo_fontana_toro():
         m.node_tree.links.new(nodo.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
 
-# ---- Santa Maria di Leuca, Basilica De Finibus Terrae e colonna ------------------------
+# ---- Santa Maria di Leuca, Basilica De Finibus Terrae ----------------------------------
 # Origine: mezzo della facciata a terra (paese 486.5, -48.75); la facciata guarda a ovest sul piazzale (heading 90).
 # Pianta da OSM (way 378619879): fronte largo 20.2 m, corpo profondo circa 37 m; colonna (way 378619787) 48.5 m
 # davanti e 4.85 m a destra. Altezze da una foto frontale di riferimento (43 px per metro): cornicione basso a 7.0 m,
@@ -9078,15 +9078,10 @@ def leuca_basilica():
     box(IN, -13.0, 15.0, 0.0, 9.6, -37.0, -6.0)
     box(IN, -9.5, -7.0, 9.6, 12.6, -13.5, -11.0)           # campaniletto a vela dietro
     box(IN, 10.1, 15.0, 0.0, 5.6, -6.0, -1.5)              # corpo basso a sinistra, verso il convento
-    # 2. Scalinata davanti e muro ad archi verso il mare
+    # 2. Gradini davanti alla facciata. Il muro ad archi verso il mare è un luogo a parte (leuca_porticato, Tools/modelli/leuca_monumenti.py)
     for i in range(3):
-        box("lbs_gradino", -22.0, 3.0 + 0.45 * i, 0.0, 0.42 - 0.14 * i, 0.0, 1.6 + 0.9 * i)
-    box(PI, -22.0, -10.1, 0.0, 2.9, -1.2, -0.6)
+        box("lbs_gradino", -10.1, 3.0 + 0.45 * i, 0.0, 0.42 - 0.14 * i, 0.0, 1.6 + 0.9 * i)
     sol(False)
-    for xc in (-13.4, -18.4):
-        _lbs_arco(BU, xc, 2.2, 0.42, 2.45, -0.6, -0.59)
-        kit.arch_band(K, xc, 1.35, 1.22, 1.22, 0.12, -0.6, -0.56, n=10)
-    box(K, -22.0, -10.1, 2.9, 3.02, -1.25, -0.55)
     # 3. Ordine basso: lesene bugnate, archi ciechi, portali, lapidi, cornicione
     lesene = ((-10.1, -9.1), (-7.4, -6.25), (-3.2, -1.85), (1.85, 3.2), (6.25, 7.4), (9.1, 10.1))
     for x0, x1 in lesene:
@@ -9147,25 +9142,7 @@ def leuca_basilica():
     for xc in (-2.0, 2.0):                                 # i due angeli sul cornicione basso (x locale = -x del modello)
         _ngu_statua(math.radians(-90), 0.20, H1, 1.45, mat="lbs_statua", centro=(-xc, 0.0))
     kit.frame[:] = [0, 0, -1, 0, 0, -1]
-    # 5. Colonna con la statua della Madonna, nel piazzale
-    kit.frame[:] = [4.85, -48.5, -1, 0, 0, -1]
-    sol(True)
-    box(PI, -1.5, 1.5, 0.0, 0.30, -1.5, 1.5)
-    box(PI, -1.2, 1.2, 0.30, 2.60, -1.2, 1.2)
-    box(K, -1.3, 1.3, 2.60, 2.85, -1.3, 1.3)
-    lathe(K, 0.0, 0.0, 2.85, [(0.0, 0.85), (0.18, 0.80), (0.30, 0.62), (0.42, 0.66), (0.50, 0.56)], seg=14)
-    lathe(PI, 0.0, 0.0, 3.35, [(0.0, 0.56), (2.0, 0.55), (5.6, 0.47)], seg=14)
-    sol(False)
-    lathe(K, 0.0, 0.0, 8.95, [(0.0, 0.47), (0.10, 0.52), (0.18, 0.47), (0.55, 0.56), (0.80, 0.78), (0.92, 0.82),
-                              (0.92, 0.60)], seg=12, folds=None)
-    for q in range(4):                                     # volute del capitello
-        a = math.radians(45 + 90 * q)
-        kit.frame[:] = [4.85, -48.5, math.cos(a), math.sin(a), -math.sin(a), math.cos(a)]
-        _ngu_voluta(0.78, 9.68, 0.20, -0.07, 0.07, 1, v=1, n=7, mat=K)
-    for n in range(4):                                     # fasce del basamento
-        kit.frame[:] = [4.85, -48.5, -1, 0, 0, -1]
-        box(K, -1.22, 1.22, 0.80 + 0.5 * n, 0.84 + 0.5 * n, -1.22, 1.22)
-    _ngu_statua(math.radians(-90), 0.0, 9.87, 1.75, mat="lbs_statua", centro=(4.85, -48.5))
+    # La colonna con la statua della Madonna, nel piazzale, è un luogo a parte (leuca_colonna, Tools/modelli/leuca_monumenti.py)
     kit.frame[:] = [0, 0, -1, 0, 0, -1]
 
     ob = kit.build("leuca_basilica")

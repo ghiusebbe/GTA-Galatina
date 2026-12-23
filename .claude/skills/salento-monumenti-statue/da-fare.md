@@ -30,6 +30,7 @@ foto (davanti, di lato, dietro, primo piano della figura). Dal 5 in giù servono
 | Nardò, tempietto dell'Osanna | w417662567 | oggi non è disegnato: è un tempietto a colonne, metodo delle chiese e non questo |
 | Otranto, Monumento agli Eroi | n3076573979 | in gioco è una statua generica (40.1467472, 18.4906408) |
 | Ugento, "L'Emigrante" | n12790375065 | statua generica (39.9296812, 18.1600343) |
+| Leuca: due statue (39.7969, 18.3679 e 39.7967, 18.3683), Cristo Risorto (39.7976, 18.3671), pietra "km 0", Via Crucis di bronzo | in `Tools/sorgenti/leuca_monumenti/LEGGIMI.md` | nessuna foto libera trovata: servono foto dell'utente |
 | Statue e busti di persone vere (Lecce, Maglie, Tricase, Galatina...) | in `Tools/monumenti.py` | restano generici: prima di farne una si chiede all'utente |
 
 ## Fatti
@@ -41,3 +42,4 @@ foto (davanti, di lato, dietro, primo piano della figura). Dal 5 in giù servono
 | Casarano | `casarano_caduti` | 23/12/2026, non ancora visto in gioco; il retro è stimato: una foto da dietro lo migliorerebbe |
 | Soleto | `soleto_caduti` | 23/12/2026, non ancora visto in gioco; una foto sola, di fronte: retro e sporgenze stimati |
 | Tuglie | `tuglie_monumento_caduti` | 22/12/2026, fatto con la piazza da un'altra sessione |
+| Leuca | `leuca_colonna`, `leuca_porticato`, `leuca_croce_1901`, `leuca_croce_pietrina`, `leuca_colonna_romana` | 23/12/2026, senza Blender (statua con `Tools/modelli/scolpire.py`), non ancora visti in gioco |
