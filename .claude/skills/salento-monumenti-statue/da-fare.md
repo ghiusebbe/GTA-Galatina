@@ -6,7 +6,7 @@ Coordinate e codici: OpenStreetMap (`w` = sagoma, `n` = punto). "Vista" = foto a
 | # | Paese | OSM | Lat, lon | Foto libere (Wikimedia Commons) | Che cos'è |
 |---|---|---|---|---|---|
 | 7 | Gallipoli, Caduti del Mare | n4083169794 | 40.0567726, 17.9842425 | nessuna trovata | da vedere |
-| 8 | Salice Salentino | w243192606 | 40.3854390, 17.9626085 | nessuna trovata | da vedere |
+| 8 | Salice Salentino | w243192606 | 40.3854390, 17.9626085 | nessuna trovata | **Fermo: serve una foto dell'utente.** Nelle foto aeree (viste) è un piazzaletto chiaro e moderno di circa 15 m, palme ai due lati, una piattaforma girata rispetto alla strada e forse muri ad angolo: da terra non si sa com'è. **Pista**: inaugurato nel 1971 (archivio foto del Comune, pagina ora sparita). Cercato a vuoto il 23/12/2026: Delcampe, SIGEC (20 schede), Pietre della Memoria, Spazio Aperto Salento, Panoramax; Commons e archive.org non rispondevano. Non confonderlo col monumento ai Caduti sul Lavoro del 2023, che è in un'altra piazza |
 | 9 | Corsano | w378906493 | 39.8907168, 18.3651920 | nessuna trovata | da vedere |
 | 10 | Castro, vittime in mare | w399072252 | 40.0059502, 18.4267005 | nessuna trovata | da vedere |
 | 11 | Ugento, seconda guerra | n13092939207 | 39.9318536, 18.1589151 | nessuna sicura (tre "Ugento - Comune di Ugento - 2023-09-22" non aperte) | da vedere |
