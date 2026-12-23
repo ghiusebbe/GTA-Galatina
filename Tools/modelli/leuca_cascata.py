@@ -918,6 +918,10 @@ def roccioso():
     erba = ~dentro_ & (sm > 9) & (np.arange(len(sm))[:, None] < n + 4)
     macchie = nuvole(256, 9, 87)[(sm * 2).astype(int) % 256, ((tm + 12) * 5).astype(int) % 256] > .66
     campo(S, TT, H, np.where(erba & ~macchie, VERDE, ROCCIA))
+    for j, v in ((0, -1), (-1, 1)):         # i due fianchi delle rocce della sorgente, più alte del muretto delle scale
+        for i in range(n, len(S) - 1):
+            p = [(S[k, j], TT[k, j], h) for k, h in ((i, 47.0), (i + 1, 47.0), (i + 1, H[i + 1, j]), (i, H[i, j]))]
+            F(ROCCIA, p, [(q[0] / METRI[ROCCIA], q[2] / METRI[ROCCIA]) for q in p], (0, v, 0))
     # massi: due file ai bordi del canale, una manciata dentro e sui prati, quelli grossi della sorgente
     for i in (0, 1):
         x = 9.2
