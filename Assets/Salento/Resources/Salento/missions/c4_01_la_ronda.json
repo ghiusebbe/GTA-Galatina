@@ -1,0 +1,217 @@
+{
+  "id": "c4_01_la_ronda",
+  "chapter": 4,
+  "title": "La ronda",
+  "dialectTitle": "La ronda de notte",
+  "giver": "Don Totò",
+  "startPoi": "copertino_castello",
+  "startOffset": {
+    "x": 62,
+    "y": 21
+  },
+  "requires": [
+    "c3_02_lassatu_pe_muertu"
+  ],
+  "summary": "Alle quattro di notte vengono a prendersi le angurie di Don Totò: quarantacinque quintali, col furgone. In campagna la ronda se la fanno i contadini.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 3,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "toto",
+      "poi": "copertino_castello",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 74,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 901
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò",
+          "text": "Sai sparare?",
+          "it": "Sai sparare?",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ultimamente sì."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Stanotte ènenu pe' li sarginischi. Quarantacinque quintali, cu lu furgone.",
+          "it": "Stanotte vengono per le angurie. Quarantacinque quintali, col furgone."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Prima te rrùbbanu. Poi te ìndenu la guardiania.",
+          "it": "Prima ti derubano. Poi ti vendono la guardiania."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Servizio completo."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Tie': la doppietta de sìrama. Iu su' muertu, nu pozzu sparare.",
+          "it": "Tieni: la doppietta di mio padre. Io sono morto, non posso sparare."
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 350
+    },
+    {
+      "type": "goto",
+      "text": "Vai al campo delle angurie",
+      "poi": "copertino_castello",
+      "radius": 7,
+      "offset": {
+        "x": 88,
+        "y": 68
+      }
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone_angurie",
+      "poi": "copertino_castello",
+      "model": 440,
+      "offset": {
+        "x": 126,
+        "y": 76
+      },
+      "heading": 0,
+      "mustSurvive": false
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ladri_angurie",
+      "poi": "copertino_castello",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": 336,
+      "offset": {
+        "x": 110,
+        "y": 70
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        21,
+        28
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ladri_angurie",
+      "poi": "copertino_castello",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": 117,
+        "y": 76
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        29,
+        124
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ladro",
+          "text": "Ci sinti? Cquài lu patrunu ete muertu!",
+          "it": "Chi sei? Qui il padrone è morto!",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Appunto. Mi manda lui."
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "ladri_angurie"
+    },
+    {
+      "type": "killAll",
+      "tag": "ladri_angurie",
+      "text": "Difendi le angurie"
+    },
+    {
+      "type": "goto",
+      "text": "Torna da Don Totò",
+      "poi": "copertino_castello",
+      "radius": 6,
+      "offset": {
+        "x": 76,
+        "y": 8
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò",
+          "text": "Quattru?",
+          "it": "Quattro?",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quattru.",
+          "it": "Quattro."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Lu furgone ete de lu Scarpone. Canuscu la targa.",
+          "it": "Il furgone è dello Scarpone. Conosco la targa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Totò. Tie lu sai addù tene li sordi, Scrascia?",
+          "it": "Totò. Tu lo sai dove tiene i soldi, Scrascia?"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Sacciu addù tene tuttu. Aggiu fatiatu trent'anni pe' iddhru, prima cu moru.",
+          "it": "So dove tiene tutto. Ho lavorato trent'anni per lui, prima di morire."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Allora ni li sciamu a pijare.",
+          "it": "Allora ce li andiamo a prendere."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "A menzi.",
+          "it": "A metà."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Ladro",
+      "tag": "ladri_angurie"
+    }
+  ],
+  "reward": 500,
+  "outro": "Quattro ladri di angurie in meno, e un socio in più: è morto da tre anni e sa dove Scrascia tiene tutto."
+}

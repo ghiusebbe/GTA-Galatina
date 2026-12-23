@@ -1,0 +1,191 @@
+{
+  "id": "c2_04_materiale_inerte",
+  "chapter": 2,
+  "title": "Materiale inerte",
+  "dialectTitle": "Petra e veleni",
+  "giver": "Lu Scarpone",
+  "startPoi": "cutrofiano_fornace",
+  "startOffset": {
+    "x": 0,
+    "y": -8
+  },
+  "requires": [
+    "c2_03_la_guardiania"
+  ],
+  "summary": "Venti fusti da portare di notte alla cava. Lu Scarpone dice che è materiale inerte, e che sotto i pannelli non scava nessuno per trent'anni.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 2,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "cutrofiano_fornace",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "ribaltabile",
+      "poi": "cutrofiano_fornace",
+      "model": 455,
+      "offset": {
+        "x": 8,
+        "y": -12
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Fusti. Vinti. Nu li fare catìre e nu li ndurare.",
+          "it": "Fusti. Venti. Non farli cadere e non annusarli.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Cosa c'è dentro?"
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Materiale inerte.",
+          "it": "Materiale inerte."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Inerte. E perché fuma?"
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Ete inerte ca fuma.",
+          "it": "È inerte che fuma."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Li mini a la cava. Sutta li pannelli nu scava nisciunu pe' trent'anni.",
+          "it": "Li butti alla cava. Sotto i pannelli non scava nessuno per trent'anni."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "ribaltabile",
+      "text": "Sali sul ribaltabile"
+    },
+    {
+      "type": "deliver",
+      "text": "Porta i fusti alla cava senza rovesciarli",
+      "poi": "cava_tufo",
+      "vehicleTag": "ribaltabile",
+      "radius": 9,
+      "offset": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "abusivi",
+      "poi": "cava_tufo",
+      "count": 4,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": 30,
+        "y": 10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        21,
+        28,
+        29,
+        14
+      ]
+    },
+    {
+      "type": "message",
+      "text": "Sui gradoni c'è già qualcuno",
+      "seconds": 3
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 357
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Abusivo",
+          "text": "Sta cava è occupata! Stanotte scaricamu nui!",
+          "it": "Questa cava è occupata! Stanotte scarichiamo noi!",
+          "shot": "alto",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "C'è la fila anche per i veleni."
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "abusivi"
+    },
+    {
+      "type": "killAll",
+      "tag": "abusivi",
+      "text": "Libera la cava"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone (al telefono)",
+          "text": "Ài scaricatu?",
+          "it": "Hai scaricato?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "C'era altra gente che scaricava."
+        },
+        {
+          "speaker": "Lu Scarpone (al telefono)",
+          "text": "Tutti scàricanu cquài. Ete lu postu cchiù sicuru te lu Salentu.",
+          "it": "Tutti scaricano qui. È il posto più sicuro del Salento."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Io qui ci sono già stato. Con un borsone giallo."
+        },
+        {
+          "speaker": "Lu Scarpone (al telefono)",
+          "text": "Cquài nci pàssanu tutti.",
+          "it": "Qui ci passano tutti.",
+          "nota": "Dopo una pausa"
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Abusivo",
+      "tag": "abusivi"
+    }
+  ],
+  "reward": 1200,
+  "outro": "Venti fusti sotto la terra dove verranno i pannelli. È la stessa cava dove ti hanno preso il borsone."
+}

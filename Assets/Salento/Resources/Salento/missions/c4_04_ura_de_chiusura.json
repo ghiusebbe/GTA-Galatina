@@ -1,0 +1,228 @@
+{
+  "id": "c4_04_ura_de_chiusura",
+  "chapter": 4,
+  "title": "L'ora di chiusura",
+  "dialectTitle": "L'ura de chiusura",
+  "giver": "Don Totò",
+  "startPoi": "galatina_scommesse",
+  "startOffset": {
+    "x": -16,
+    "y": -2
+  },
+  "requires": [
+    "c4_03_lu_portavalori"
+  ],
+  "summary": "La domenica delle partite la sala scommesse di Galatina tiene dentro l'incasso fino al lunedì. Uccio entra da cliente e non esce. Don Totò passa dal muro.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 21,
+      "minute": 30
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "toto",
+      "poi": "galatina_scommesse",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -3,
+        "y": 2
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 901
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò",
+          "text": "Domenica de partite. Li sordi stannu intra finu a crai.",
+          "it": "Domenica di partite. I soldi stanno dentro fino a domani.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Iu trasu de cliente e me chiudu intra lu bagnu.",
+          "it": "Io entro da cliente e mi chiudo nel bagno."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Iu trasu de la casa vacante de costi. Lu muru ete de tufu: lu canuscu.",
+          "it": "Io entro dalla casa vuota accanto. Il muro è di tufo: lo conosco."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quantu ci minti?",
+          "it": "Quanto ci metti?"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Aggiu fattu lu cavamonti quarant'anni. Nu quartu d'ura.",
+          "it": "Ho fatto il cavamonti quarant'anni. Un quarto d'ora."
+        }
+      ]
+    },
+    {
+      "type": "bet",
+      "text": "Gioca finché non chiudono: almeno una puntata",
+      "minStake": 20
+    },
+    {
+      "type": "setHour",
+      "hour": 0,
+      "minute": 30
+    },
+    {
+      "type": "message",
+      "text": "Mezzanotte e mezza. Hanno chiuso, e tu sei dentro.",
+      "seconds": 4
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò (al telefono)",
+          "text": "Su' trasutu. Pija li sacchi.",
+          "it": "Sono entrato. Prendi i sacchi."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Totò, nc'è na telecamera.",
+          "it": "Totò, c'è una telecamera."
+        },
+        {
+          "speaker": "Don Totò (al telefono)",
+          "text": "E nc'è puru lu guardianu. Mo' rria.",
+          "it": "E c'è anche il guardiano. Adesso arriva."
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guardiani",
+      "poi": "galatina_scommesse",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": -24,
+        "y": 14
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "guardiani",
+      "text": "Esci dalla sala coi sacchi"
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "alfa_mimmo",
+      "poi": "galatina_scommesse",
+      "model": 516,
+      "offset": {
+        "x": -10,
+        "y": -6
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Mimmo (al telefono)",
+          "text": "Uccio! Stau fore cu la 157. Nchiana, ca lu mutore è cautu.",
+          "it": "Uccio! Sto fuori con la 157. Sali, che il motore è caldo."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "alfa_mimmo",
+      "text": "Sali sull'Alfa Remo di Don Mimmo"
+    },
+    {
+      "type": "chase",
+      "tag": "sala_auto",
+      "count": 2,
+      "model": 445,
+      "models": [
+        124,
+        125,
+        127
+      ],
+      "weapon": 346,
+      "radius": 170,
+      "text": "Semina chi vi viene dietro"
+    },
+    {
+      "type": "deliver",
+      "text": "Porta i sacchi all'officina",
+      "poi": "galatina_officina",
+      "vehicleTag": "alfa_mimmo",
+      "radius": 8,
+      "offset": {
+        "x": -3,
+        "y": 6
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "mimmo",
+      "poi": "galatina_officina",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -1,
+        "y": 3
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 50
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Mimmo",
+          "text": "Sittantamila. E la 157 mancu nu graffiu.",
+          "it": "Settantamila. E la 157 neanche un graffio.",
+          "shot": "campo",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Don Mimmo, de crai la sala la apru iu.",
+          "it": "Don Mimmo, da domani la sala la apro io."
+        },
+        {
+          "speaker": "Don Mimmo",
+          "text": "E Scrascia?",
+          "it": "E Scrascia?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Scrascia paca ncora la luce.",
+          "it": "Scrascia paga ancora la luce."
+        }
+      ]
+    }
+  ],
+  "reward": 4000,
+  "outro": "La sala scommesse di Galatina ha cambiato gestione. Scrascia non sa ancora a chi mandare gli esattori."
+}

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-L'uliveto di nonna Tetta (missioni c1_02b, c2_04, s_galatina_olive, s_galatone_trattore). Posto inventato, su un campo vero del gioco.
+L'uliveto di nonna Tetta (missioni c1_03, c5_04, s_galatina_olive, s_galatone_trattore). Posto inventato, su un campo vero del gioco.
 
 Un muretto divide il campo in due: di qua gli ulivi sani, piantati dal nonno trent'anni fa (quindi a file regolari e non enormi),
-di là la metà che "s'à pijatu la Xylella": secchi, tagliati a ceppo e, verso la strada, quelli che bruciano nella missione c1_02b (campo "cambi" del
+di là la metà che "s'à pijatu la Xylella": secchi, tagliati a ceppo e, verso la strada, quelli che bruciano nella missione c1_03 (campo "cambi" del
 luogo: secchi prima, di carbone dopo, col cartello del parco agrivoltaico; "fuochi" sono gli alberi da accendere). In mezzo l'aia, dal
 cancello sulla strada vecchia al casolare mezzo crollato (il punto della missione "La ronda" è dentro, fra i calcinacci).
 
@@ -524,7 +524,7 @@ def luogo():
         if dalla(via, x, z) > 6 and min(math.hypot(x - b[1], z - b[2]) for b in bruciati) > 1: prima.append(("erba_secca", x, z, R.uniform(.8, 1.2)))
     n = lambda v: ("%.1f" % v).replace("-0.0", "0.0").removesuffix(".0")
     voci = lambda l: ";".join(f"{a}:{n(x)},{n(z)}" + (f",{s:.2f}".rstrip("0").rstrip(".") if abs(s - 1) > .004 else "") for a, x, z, s in l)
-    cambi = [dict(missione="c1_02b_gli_ulivi", prima=voci(prima), dopo=voci(bruciati) + ";uliveto_cartello:%s,%s,1,%d" % (n(CARTELLO[0]), n(CARTELLO[1]), CARTELLO[2]),
+    cambi = [dict(missione="c1_03_gli_ulivi", prima=voci(prima), dopo=voci(bruciati) + ";uliveto_cartello:%s,%s,1,%d" % (n(CARTELLO[0]), n(CARTELLO[1]), CARTELLO[2]),
                   fuochi=";".join(f"{n(x)},{n(z)},{R.uniform(.6, 1):.1f}" for _, x, z, _ in bruciati))]
     return dict(landmark="insegna", modello=LUOGO, clearRadius=0, heading=GIRO,
                 clearArea=";".join("%s,%s" % tuple(map(n, fuori(*p))) for p in area),

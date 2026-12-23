@@ -1,0 +1,227 @@
+{
+  "id": "c4_03_lu_portavalori",
+  "chapter": 4,
+  "title": "Il portavalori",
+  "dialectTitle": "Lu furgone de li sordi",
+  "giver": "Nonna Tetta",
+  "startPoi": "uliveto_nonna",
+  "startOffset": {
+    "x": 22,
+    "y": 16
+  },
+  "requires": [
+    "c4_01_la_ronda"
+  ],
+  "summary": "Ogni venerdì l'incasso delle slot di Scrascia va da Maglie a Lecce su un furgone, con la scorta. Passa dalla strada di Corigliano.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 6,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "tetta",
+      "poi": "uliveto_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 14,
+        "y": 10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 39
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "toto",
+      "poi": "uliveto_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 8,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 901
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "ribaltabile",
+      "poi": "uliveto_nonna",
+      "model": 455,
+      "offset": {
+        "x": 34,
+        "y": 22
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Dicìanu ca eri muertu.",
+          "it": "Dicevano che eri morto.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quasi, nonna.",
+          "it": "Quasi, nonna."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Ài mangiatu?",
+          "it": "Hai mangiato?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nonna, li sordi ca portu li tieni tie. Sutta la chianca.",
+          "it": "Nonna, i soldi che porto li tieni tu. Sotto la chianca."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Quanti?",
+          "it": "Quanti?"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Lu furgone de le slot. Ogne venerdìa, de Maje a Lecce: centumila.",
+          "it": "Il furgone delle slot. Ogni venerdì, da Maglie a Lecce: centomila."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "La chianca ete grande.",
+          "it": "La chianca è grande."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mintu lu camiu de traversu a la strata de Curiànu, e li spettamu.",
+          "it": "Metto il camion di traverso sulla strada di Corigliano, e li aspettiamo."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "ribaltabile",
+      "text": "Prendi il ribaltabile"
+    },
+    {
+      "type": "deliver",
+      "text": "Metti il camion di traverso sulla strada di Corigliano",
+      "poi": "corigliano_stazione",
+      "vehicleTag": "ribaltabile",
+      "radius": 9,
+      "offset": {
+        "x": 0,
+        "y": -10
+      }
+    },
+    {
+      "type": "message",
+      "text": "Arrivano: il furgone e la scorta",
+      "seconds": 3
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "portavalori",
+      "poi": "corigliano_stazione",
+      "model": 498,
+      "offset": {
+        "x": 30,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scorta",
+      "poi": "corigliano_stazione",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 34,
+        "y": 12
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127,
+        125
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "scorta",
+      "text": "Ferma la scorta"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "portavalori",
+      "text": "Prendi il furgone dei soldi"
+    },
+    {
+      "type": "chase",
+      "tag": "rinforzi",
+      "count": 2,
+      "model": 445,
+      "models": [
+        124,
+        125,
+        127
+      ],
+      "weapon": 346,
+      "radius": 170,
+      "text": "Semina i rinforzi"
+    },
+    {
+      "type": "deliver",
+      "text": "Porta i soldi all'uliveto",
+      "poi": "uliveto_nonna",
+      "vehicleTag": "portavalori",
+      "radius": 9,
+      "offset": {
+        "x": 22,
+        "y": 16
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Novantanovemila novecentu ottanta.",
+          "it": "Novantanovemila novecento ottanta.",
+          "shot": "campo",
+          "nota": "Ha già contato tutto"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mancanu vinti euru.",
+          "it": "Mancano venti euro."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Aggiu pijatu le sigarette.",
+          "it": "Ho preso le sigarette."
+        }
+      ]
+    }
+  ],
+  "reward": 5000,
+  "outro": "Centomila euro sotto la chianca della nonna, meno venti di sigarette. A Scrascia questa settimana mancano le slot."
+}

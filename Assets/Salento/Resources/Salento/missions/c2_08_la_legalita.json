@@ -1,0 +1,224 @@
+{
+  "id": "c2_08_la_legalita",
+  "chapter": 2,
+  "title": "La legalità",
+  "dialectTitle": "La legalità",
+  "giver": "La commissaria",
+  "startPoi": "galatina_piazza",
+  "startOffset": {
+    "x": 0,
+    "y": -8
+  },
+  "requires": [
+    "c2_05_la_marmotta"
+  ],
+  "summary": "A Galatina il Comune è sciolto, e da Roma hanno mandato una commissaria a portare la legalità. Ha una fotografia del bancomat di Aradeo, ed è venuta bene.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 18,
+      "minute": 0
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "commissaria",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": 9
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 902
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "punta",
+      "poi": "galatina_piazza",
+      "model": 406,
+      "offset": {
+        "x": 8,
+        "y": -10
+      },
+      "heading": 0,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "La commissaria",
+          "text": "De Paolis Antonio. Aradeo, ore tre e dodici. Guardi com'è venuto bene.",
+          "shot": "campo",
+          "nota": "Gli mostra una fotografia"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Non sono io."
+        },
+        {
+          "speaker": "La commissaria",
+          "text": "L'Alfa è rubata, ma la Pandora parcheggiata dietro è a noleggio a nome suo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Cosa vuole?"
+        },
+        {
+          "speaker": "La commissaria",
+          "text": "Mi hanno mandata da Roma a portare la legalità. La legalità costa."
+        },
+        {
+          "speaker": "La commissaria",
+          "text": "La sala scommesse di Maglie non versa niente al Comune. Cioè a me. Stanotte lei va a prendere l'incasso."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "È di Scrascia."
+        },
+        {
+          "speaker": "La commissaria",
+          "text": "Per questo ci va lei e non i vigili."
+        }
+      ]
+    },
+    {
+      "type": "setHour",
+      "hour": 23,
+      "minute": 0
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "punta",
+      "text": "Prendi la macchina del Comune"
+    },
+    {
+      "type": "goto",
+      "text": "Vai alla sala scommesse di Maglie",
+      "poi": "maglie_scommesse",
+      "radius": 7,
+      "offset": {
+        "x": -4,
+        "y": 11
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guardie_sala",
+      "poi": "maglie_scommesse",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": -26,
+        "y": 22
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "guardie_sala",
+      "text": "Prendi l'incasso: tre guardie"
+    },
+    {
+      "type": "message",
+      "text": "Quarantaduemila. Qualcuno ha visto la macchina.",
+      "seconds": 4
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "punta",
+      "text": "Torna alla macchina"
+    },
+    {
+      "type": "chase",
+      "tag": "uomini_scrascia",
+      "count": 2,
+      "model": 445,
+      "models": [
+        124,
+        125,
+        127
+      ],
+      "weapon": 346,
+      "radius": 170,
+      "text": "Semina gli uomini di Scrascia"
+    },
+    {
+      "type": "despawn",
+      "tag": "commissaria"
+    },
+    {
+      "type": "goto",
+      "text": "Porta i soldi alla commissaria, alla villa comunale",
+      "poi": "galatina_villa",
+      "radius": 7,
+      "offset": {
+        "x": 10,
+        "y": -6
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "commissaria_villa",
+      "poi": "galatina_villa",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 12,
+        "y": -8
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 902
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "La commissaria",
+          "text": "Quarantadue. Bene.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E la mia parte?"
+        },
+        {
+          "speaker": "La commissaria",
+          "text": "La sua parte è che la fotografia resta nel mio cassetto."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Scrascia cercherà chi è stato."
+        },
+        {
+          "speaker": "La commissaria",
+          "text": "Certo. E glielo dirò io, quando mi converrà."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "La commissaria",
+      "tag": "commissaria"
+    }
+  ],
+  "reward": 300,
+  "outro": "La commissaria ha l'incasso e la fotografia. Davanti alla sala di Maglie, qualcuno ha riconosciuto Uccio."
+}

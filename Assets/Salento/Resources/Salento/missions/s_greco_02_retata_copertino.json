@@ -11,7 +11,7 @@
   },
   "requires": [
     "s_greco_01_soffiata",
-    "c3_01_barocco"
+    "c2_07_l_asta"
   ],
   "summary": "Il Maresciallo Greco ha individuato il deposito clandestino di timbri e atti falsi di Carrozzo vicino al Castello di Copertino. Ripulisci il covo prima dell'arrivo della pattuglia.",
   "steps": [

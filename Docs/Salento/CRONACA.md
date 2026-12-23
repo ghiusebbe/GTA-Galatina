@@ -6,7 +6,7 @@ mai nomi, date o persone. Nel gioco è tutto finto.
 - Quasi tutto è **accusa, non sentenza**; in qualche caso gli imputati sono stati poi assolti (è scritto).
 - Gli articoli sono stati aperti e riassunti da uno strumento automatico, non riletti parola per parola: **prima di scrivere una battuta
   su un fatto, rileggere l'articolo**. Dove c'è scritto *(solo riassunto)* l'articolo non si apriva.
-- ★ = usato nella trama di [STORIA_NUOVA.md](STORIA_NUOVA.md). Gli altri sono liberi: buoni per secondarie, radio e passanti.
+- ★ = segnato per una stesura della trama poi scartata. Oggi sono tutti liberi, tranne quelli già usati nelle missioni (tabella «Spunti dalla cronaca» in [STORIA.md](STORIA.md)).
 
 ## La campagna
 

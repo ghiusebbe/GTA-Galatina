@@ -1,0 +1,251 @@
+{
+  "id": "c4_02_le_bionde",
+  "chapter": 4,
+  "title": "Le bionde di Mesciu Ninu",
+  "dialectTitle": "Le bionde de Mesciu Ninu",
+  "giver": "Mesciu Ninu",
+  "startPoi": "gallipoli_porto",
+  "startOffset": {
+    "x": 4,
+    "y": -10
+  },
+  "requires": [
+    "c4_01_la_ronda"
+  ],
+  "summary": "A Gallipoli le sigarette le ha sbarcate per trent'anni Mesciu Ninu. Adesso le sbarca Junior, a Porto Selvaggio, e Ninu paga per pescare.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 23,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "gallipoli_porto",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -8
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 900
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone_ninu",
+      "poi": "gallipoli_porto",
+      "model": 418,
+      "offset": {
+        "x": 4,
+        "y": -16
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Tie sinti lu muertu de Scrascia.",
+          "it": "Tu sei il morto di Scrascia.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Girano le voci."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Lu mare cunta.",
+          "it": "Il mare parla."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Stanotte Junior sbarca le bionde a Portu Sarvaggiu.",
+          "it": "Stanotte Junior sbarca le sigarette a Porto Selvaggio."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Trent'anni l'aggiu sbarcate iu. Mo' sbarca iddhru, e iu pacu.",
+          "it": "Trent'anni le ho sbarcate io. Adesso sbarca lui, e io pago."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ni le pijamu ntorna. A menzi.",
+          "it": "Ce le riprendiamo. A metà."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Nchiana.",
+          "it": "Sali."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone_ninu",
+      "text": "Sali sul furgone di Mesciu Ninu"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Stuta li fari.",
+          "it": "Spegni i fari."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nu se vide nienti.",
+          "it": "Non si vede niente."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Appuntu.",
+          "it": "Appunto."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai a Porto Selvaggio, a fari spenti",
+      "poi": "portoselvaggio",
+      "radius": 8,
+      "offset": {
+        "x": -30,
+        "y": 25
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "sbarco",
+      "poi": "portoselvaggio",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": 352,
+      "offset": {
+        "x": -30,
+        "y": -8
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "sbarco",
+      "poi": "portoselvaggio",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": -24,
+        "y": -12
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        127,
+        21
+      ]
+    },
+    {
+      "type": "message",
+      "text": "Dagli scogli, col fucile: prima chi ha la mitraglietta",
+      "seconds": 4
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 357
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Quattru. Doi cu la mitraglietta.",
+          "it": "Quattro. Due con la mitraglietta."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E tie?",
+          "it": "E tu?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Iu guardu lu furgone.",
+          "it": "Io guardo il furgone."
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "sbarco"
+    },
+    {
+      "type": "killAll",
+      "tag": "sbarco",
+      "text": "Ferma lo sbarco"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone_ninu",
+      "text": "Carica le casse e riparti"
+    },
+    {
+      "type": "chase",
+      "tag": "uomini_junior",
+      "count": 2,
+      "model": 422,
+      "models": [
+        124,
+        125,
+        127
+      ],
+      "weapon": 346,
+      "radius": 170,
+      "text": "Semina gli uomini di Junior"
+    },
+    {
+      "type": "deliver",
+      "text": "Porta le casse al mercato del pesce di Gallipoli",
+      "poi": "gallipoli_mercato",
+      "vehicleTag": "furgone_ninu",
+      "radius": 8,
+      "offset": {
+        "x": -12,
+        "y": -14
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Ottanta casse.",
+          "it": "Ottanta casse."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quaranta e quaranta.",
+          "it": "Quaranta e quaranta."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Quaranta e trentanove. Una l'aggiu aperta.",
+          "it": "Quaranta e trentanove. Una l'ho aperta."
+        }
+      ]
+    }
+  ],
+  "reward": 3000,
+  "outro": "Ottanta casse di bionde hanno cambiato padrone. A Gallipoli il mare è tornato di Mesciu Ninu."
+}

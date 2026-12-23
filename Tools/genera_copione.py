@@ -39,13 +39,27 @@ VOCE = {
     "Don Totò": ("Copertino (Arneo)", "Dignitoso, stanco, amaro"),
     "Radio Grecìa": ("Italiano (speaker)", "Tono da notiziario"),
     "La commissaria": ("Italiano (Roma, registro da prefettura)", "Asciutta, stanca, non si stupisce più di niente"),
+    "Il Ragioniere": ("Italiano (Torino), sempre al telefono", "Gentilissimo, preciso; conta gli interessi come il meteo"),
+    "Junior": ("Italiano con inglese da manager", "Il figlio di Scrascia: pieno di sé, vigliacco, parla di brand"),
+    "Uomo del Ragioniere": ("Italiano (Torino)", "Educato, senza fretta"),
+    "Incappucciato": ("Lecce", "Poche parole"),
+    "Ladro": ("Lecce", "Strafottente, poi spaventato"),
+    "Piromane": ("Lecce", "Sbrigativo"),
+    "Abusivo": ("Galatina", "Urla dall'alto"),
+    "Contadino": ("Corigliano", "Arrabbiato, in ronda"),
+    "Ferramenta": ("Galatina", "Si lamenta e paga"),
+    "Giostraio": ("Galatina", "Spaccone, poi no"),
+    "Parcheggiatore": ("Porto Cesareo (Arneo)", "Minaccia gentile"),
+    "Lu Mutu": ("Lecce", "Non parla: dice solo «Bum»"),
+    "Geometra": ("Italiano", "Pauroso"),
+    "Il terzo": ("Italiano (Lecce bene)", "Arrogante"),
 }
 ZONA_SIDE = {"Pellegrina": "Copertino (Arneo)", "Za' Nunziata": "Tricase (Capo)", "Il figlio": "Corigliano (Grecìa)",
              "Mesciu Rocco": "Maglie", "Mesciu Ronzu": "Otranto (meridionale)", "Ladro dell'Apetta": "Otranto (meridionale)", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
              "Turista": "Italiano (Milano)", "Turista inglese": "Inglese (turista straniera)"}
 
-CAPITOLI = {1: "Galatina", 2: "Soleto, Melpignano, Corigliano, Cutrofiano (Grecìa)", 3: "Lecce e Copertino",
-            4: "Gallipoli e Porto Selvaggio", 5: "Otranto, Castro e la litoranea", 6: "Santa Maria di Leuca e Galatina"}
+CAPITOLI = {1: "Il ritorno (Galatina)", 2: "I capi (Galatina, le cave, la costa, Lecce)", 3: "Il tradimento (Lecce, la masseria)",
+            4: "L'esilio (Copertino, Gallipoli, le campagne)", 5: "Il re (Galatina, Corigliano, la masseria)"}
 
 
 def base(speaker):

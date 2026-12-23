@@ -11,8 +11,8 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 
 ## Regole della storia
 
-- **Tono**: storia originale sul tarantismo come metafora (i debiti e i favori di Scrascia, la cura della comunità).
-  La metafora non si dice mai in una battuta. Per trama, svolte e finale usa la skill **salento-storia**.
+- **Tono**: quello dei vecchi GTA: ironico, cinico, nessuno con una morale forte (trama in `Docs/Salento/STORIA.md`).
+  Per trama, svolte e finale usa la skill **salento-storia**.
   Tradizioni, santi e feste sono lo sfondo e la cura, **mai da prendere in giro**.
 - **Dialetto + `it`**: ogni battuta in salentino ha la traduzione nel campo `it`. Il dialetto cambia da paese a paese
   (Galatina ≠ Lecce ≠ Gallipoli; griko nella Grecìa): per scriverlo usa la skill **salento-dialetto**.
@@ -69,14 +69,12 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
 - **Missioni `repeatable`**: la ricompensa si prende a ogni giro. Tienila bassa rispetto alla storia e non darci
   armi o oggetti unici.
 
-## Dopo il finale si gioca con Gino
+## Le secondarie si giocano con Gino
 
-Nell'ultima missione (c6_03) Uccio finisce agli arresti a casa della nonna, e il passo `playAs` (model 7)
-passa il gioco a Gino: il cambio resta nel salvataggio (`playerModel`) e nel giro libero si è lui.
+La storia (`c*`) è di Uccio dall'inizio alla fine: con la trama di dicembre 2026 **dopo il finale si gioca ancora con lui**
+(l'ultima missione, `c5_04_lu_re`, non ha `playAs`). Il passo `playAs` con `model 0` e un `poi` serve solo a spostarlo
+(in `c3_02` si risveglia a Copertino).
 
-- Una missione **nuova ambientata dopo il finale** è di Gino: metti `"playAs": 7` in testa alla missione,
-  scrivi le battute del giocatore con speaker `Gino`, e Uccio, se serve, sta a casa della nonna
-  (`spawnPeds` model 0 + voce nel `cast`). Non esce, non telefona.
 - Le **secondarie sono tutte di Gino** (`"playAs": 7`), anche quelle che si aprono durante la storia: per la
   durata della missione si gioca con lui, poi torna chi dice il salvataggio. Vanno scritte **senza tempo**:
   devono reggere sia prima sia dopo il finale. Quindi Uccio non compare e non telefona; se serve nominarlo,
@@ -86,7 +84,7 @@ passa il gioco a Gino: il cambio resta nel salvataggio (`playerModel`) e nel gir
   porta la aprono; e ha conti aperti con tutti (pasticciotti a credito, caffè segnati). Un motivo per missione.
 - **Mamma Nzina** (model 903) tiene il bar e i conti quando Gino è in giro: le missioni del Bar Sport le dà lei.
   Gino non può dare missioni a se stesso né comparire come personaggio (`model 7`) in una missione sua.
-- **Gino non spara.** È incensurato, e il finale regge su questo (chi ha sparato è agli arresti). Nelle sue
+- **Gino non spara.** È un barista, non uno della banda. Nelle sue
   missioni i nemici hanno al massimo mazze, sono al massimo tre, e `giveWeapon` è solo `336`.
   Il gioco gli lascia comunque in mano le armi del salvataggio (sono le stesse di Uccio): è un limite del codice.
 - La voce: dialetto di Galatina con tutti, anche coi forestieri (non passa all'italiano come Uccio). Niente
