@@ -1088,6 +1088,72 @@ def muro_forato(mat, x0, x1, z0, z1, foro, d0, d1):
     kit.add(mat, v, [[4 * i + k, 4 * ((i + 1) % n) + k, 4 * ((i + 1) % n) + (k + 1) % 4, 4 * i + (k + 1) % 4] for i in range(n) for k in range(4)])
 
 
+def _dentro(p, poli):
+    c = False
+    for (x0, y0), (x1, y1) in zip(poli, poli[1:] + poli[:1]):
+        if (y0 > p[1]) != (y1 > p[1]) and p[0] < (x1 - x0) * (p[1] - y0) / (y1 - y0) + x0:
+            c = not c
+    return c
+
+
+def taglia(bordo, buchi):
+    """triangoli del poligono bordo senza i buchi: (punti, facce)."""
+    from mathutils import Vector
+    from mathutils.geometry import delaunay_2d_cdt
+    pt, lati = [], []
+    for c in [bordo] + buchi:
+        o = len(pt)
+        pt += [Vector(p) for p in c]
+        lati += [(o + i, o + (i + 1) % len(c)) for i in range(len(c))]
+    v, _, f, _, _, _ = delaunay_2d_cdt(pt, lati, [], 0, 1e-5)
+    v = [tuple(p) for p in v]
+    buone = []
+    for t in f:
+        c = (sum(v[i][0] for i in t) / 3, sum(v[i][1] for i in t) / 3)
+        if _dentro(c, bordo) and not any(_dentro(c, b) for b in buchi):
+            buone.append(list(t))
+    return v, buone
+
+
+def _salda(v, f):
+    """unisce i vertici uguali: il solido è chiuso e le normali non si sbagliano."""
+    idx, vv, mappa = {}, [], []
+    for p in v:
+        k = tuple(round(c, 4) for c in p)
+        if k not in idx:
+            idx[k] = len(vv)
+            vv.append(p)
+        mappa.append(idx[k])
+    out = []
+    for q in f:
+        q = [mappa[i] for i in q]
+        q = [a for i, a in enumerate(q) if a != q[i - 1]]
+        if len(set(q)) > 2:
+            out.append(q)
+    return vv, out
+
+
+def solido(mat, bordo, fori, d0, d1, dove=None):
+    """lastra piana con fori veri: bordo e fori sono contorni (x, z), fori = [(contorno, fondo)]; fondo None = da parte a parte, altrimenti la
+    quota d a cui la nicchia si ferma. dove(x, z, d) = punto nello spazio (di norma il piano di facciata). I fori non toccano il bordo."""
+    dove = dove or kit.P
+    va, fa = taglia(bordo, [c for c, _ in fori])
+    vd, fd = taglia(bordo, [c for c, f in fori if f is None])
+    v = [dove(x, z, d1) for x, z in va] + [dove(x, z, d0) for x, z in vd]
+    o, n = len(va), len(bordo)
+    f = [list(t) for t in fa] + [[o + i for i in t[::-1]] for t in fd]
+    a = len(v)
+    v += [dove(x, z, d) for d in (d0, d1) for x, z in bordo]
+    f += [[a + i, a + (i + 1) % n, a + n + (i + 1) % n, a + n + i] for i in range(n)]
+    for c, fondo in fori:
+        a, n = len(v), len(c)
+        v += [dove(x, z, d) for d in (d0 if fondo is None else fondo, d1) for x, z in c]
+        f += [[a + i, a + n + i, a + n + (i + 1) % n, a + (i + 1) % n] for i in range(n)]
+        if fondo is not None:
+            f.append([a + i for i in range(n)])
+    kit.add(mat, *_salda(v, f))
+
+
 def specchia(mezzo, c=0.0):
     """contorno intero da mezzo contorno [(x, z)] dall'alto in basso, x >= 0."""
     return [(c + x, z) for x, z in mezzo] + [(c - x, z) for x, z in mezzo[::-1] if x > 1e-6]

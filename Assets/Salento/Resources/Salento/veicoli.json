@@ -49,7 +49,7 @@
     { "model": 405, "marca": "Alfa Remo",   "modello": "165",              "ispirato_a": "Alfa Romeo 164",           "peso": 2,  "classe": "sportiva", "maxSpeed": 63.9, "targa": "bianca" },
     { "model": 551, "marca": "Alfa Remo",   "modello": "76",               "ispirato_a": "Alfa Romeo 75",            "peso": 2,  "classe": "sportiva", "maxSpeed": 50.0, "targa": "bianca" },
     { "model": 540, "marca": "Alfa Remo",   "modello": "Giulietto",        "ispirato_a": "Alfa Romeo Giulietta",     "peso": 3,  "classe": "sportiva", "maxSpeed": 60.6 },
-    { "model": 580, "marca": "Maserotti",   "modello": "Cinqueporte",      "ispirato_a": "Maserati Quattroporte",    "peso": 1,  "classe": "supercar" },
+    { "model": 580, "marca": "Maserotti",   "modello": "Cinqueporte",      "ispirato_a": "Maserati Quattroporte",    "peso": 1,  "classe": "supercar", "maxSpeed": 77.8 },
     { "model": 409, "marca": "Mercedez",    "modello": "Classe Z Limousine", "ispirato_a": "Mercedes Classe S",      "peso": 0,  "classe": "limousine" },
     { "model": 462, "marca": "Piaggo",      "modello": "Vespetta 125",     "ispirato_a": "Piaggio Vespa",            "peso": 8,  "tipo": "moto", "classe": "moto_urbana", "maxSpeed": 26.4, "seat": [0, 0.35, 0.08], "manubrio": [0.217, 1.03, 0.318, 0.358, 1.02, 0.262], "pedane": [0.155, 0.312, 0.08] },
     { "model": 448, "marca": "Piaggo",      "modello": "Vespetta Pizza",   "ispirato_a": "Piaggio Vespa",            "peso": 1,  "tipo": "moto", "classe": "moto_urbana", "maxSpeed": 22.2, "seat": [0, 0.31, 0.07], "manubrio": [0.2, 0.97, 0.22, 0.31, 0.96, 0.18], "pedane": [0.16, 0.282, 0.04, -0.16, 0.288, 0.04], "gambe": 4 },

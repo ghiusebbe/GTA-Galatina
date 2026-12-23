@@ -89,7 +89,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Otranto**: la Basilica di San Pietro, chiesetta bizantina coi tetti di coppi, il tamburo tondo e le tre absidi.
   - **Corigliano d'Otranto**: la Chiesa Madre di San Nicola, con la torre di guardia diventata campanile, il portale scolpito del 1573 e la scala fra le due aiuole.
   - **Gallipoli**: la Cattedrale di Sant'Agata.
-  - **Galatone**: il Santuario del Crocifisso, la Chiesa Madre dell'Assunta col suo campanile a tre piani, e adesso tutto il suo centro storico.
+  - **Galatone**: il Santuario del Crocifisso, la Chiesa Madre dell'Assunta col suo campanile a tre piani, il Castello con la torre a scarpa, il portale a bugne e il cortile dove si entra a piedi, e tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
   - **Santa Maria al Bagno**: le Quattro Colonne, i bastioni della Torre del Fiume rimasti in piedi dopo il crollo. Dalla scala accanto alla rotonda si sale sulla terrazza e si gira fra le torri.
   - **Tuglie**: Piazza Garibaldi intera e sui suoi livelli veri. La Chiesa Madre con la torre dell'orologio e il sagrato rialzato, il Monumento ai Caduti e, in fondo, il muro ad archi con la scalinata che porta alla strada alta, quasi 6 metri sopra.
@@ -286,6 +286,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   | Lancetta Flavio (585) | Berlina del 1971 a tre volumi: scudo grande in mezzo alla mascherina, quattro fari tondi, paraurti e cornici cromate, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 95-98%, 89% davanti (il disegno non mostra il sotto) |
   | Lancetta Aurelio (507) | Scoperta a due posti del 1956: scudo che sporge dal muso, parabrezza avvolgente, paraurti spezzati, ruote a raggi, sedili di cuoio, volante di legno, sportelli che si aprono | Disegno a quattro viste e scheda tecnica: 96-97% |
   | Alfa Remo Giulietto (540) | Compatta a cinque porte del 2010: scudetto cromato con la targa di lato, fari a goccia scuri coi led, maniglie dietro nascoste nel finestrino, fanali a lama, spoiler, sportelli davanti che si aprono | Disegno di fianco, davanti e dietro, due foto e scheda tecnica: 92-97% |
+  | Maserotti Cinqueporte (580) | Ammiraglia sportiva del 2008-2012: griglia ovale cromata a stecche con la V in alto, nervature a V sul cofano, tre prese d'aria per parafango, finestrini bordati di cromo, fanali a triangolo, quattro scarichi, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 94-97% |
   | Ciaone 50 (481) | Motorino a pedali | Quattro foto vere dello stesso esemplare (`Tools/foto_veicolo.py`) |
   | Gilerra Saturnu 500 (523) | Moto rossa dei primi anni '50 col motore tutto a vista: alette, carburatore, catena, scarico, cavi | Sei foto, allo stesso modo |
 
