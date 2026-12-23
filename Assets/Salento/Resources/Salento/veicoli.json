@@ -74,7 +74,7 @@
     { "model": 419, "marca": "Fiet",        "modello": "Tizio",            "ispirato_a": "Fiat Tipo",                "peso": 6,  "classe": "berlina", "maxSpeed": 40.3, "targa": "bianca" },
     { "model": 424, "marca": "Fiet",        "modello": "Regatta delle Vacanze", "ispirato_a": "Fiat Regata Weekend carica di valigie", "peso": 2, "classe": "berlina", "maxSpeed": 37.5, "targa": "bianca" },
     { "model": 425, "marca": "Fiet",        "modello": "Ulisso",           "ispirato_a": "Fiat Ulysse",              "peso": 3,  "classe": "berlina", "maxSpeed": 41.7 },
-    { "model": 427, "marca": "Lancetta",    "modello": "Ipsilon",          "ispirato_a": "Lancia Ypsilon",           "peso": 5,  "classe": "utilitaria", "maxSpeed": 40.3 },
+    { "model": 427, "marca": "Lancetta",    "modello": "Ipsilon",          "ispirato_a": "Lancia Ypsilon 1.2 8V a cinque porte (2011)",           "peso": 5,  "classe": "utilitaria", "maxSpeed": 40.3 },
     { "model": 423, "marca": "Lata",        "modello": "Neve 4x4",         "ispirato_a": "Lada Niva",                "peso": 3,  "classe": "berlina", "maxSpeed": 33.3, "targa": "nera" },
     { "model": 411, "marca": "Alfa Remo",   "modello": "Duettino",         "ispirato_a": "Alfa Romeo Spider Duetto", "peso": 2,  "classe": "sportiva", "maxSpeed": 44.4, "targa": "nera" },
     { "model": 413, "marca": "Ferruri",     "modello": "Testadura",        "ispirato_a": "Ferrari Testarossa",       "peso": 1,  "classe": "supercar", "targa": "bianca" },
