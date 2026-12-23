@@ -1,0 +1,225 @@
+{
+ "_note": "x dall'asse della facciata, z dalla strada (0,75 m sotto il piede della Carta Tecnica), d dal filo delle lesene d'angolo verso chi guarda. Fotocamere risolte sulla carta della Regione, non con Tools/fotocamera_foto.py: rilanciarlo le peggiora.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -8
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "punti": {
+  "corA": [
+   10.28,
+   11.64,
+   -1.08
+  ],
+  "faR1": [
+   8.97,
+   7.46,
+   -0.0
+  ],
+  "faR2": [
+   8.97,
+   2.32,
+   -0.0
+  ],
+  "faL1": [
+   -9.04,
+   8.12,
+   0.05
+  ],
+  "faL2": [
+   -9.02,
+   5.41,
+   -0.0
+  ],
+  "c1R": [
+   9.65,
+   9.66,
+   0.74
+  ],
+  "c1L": [
+   -9.66,
+   9.67,
+   0.74
+  ],
+  "c2R": [
+   4.46,
+   17.87,
+   0.8
+  ],
+  "c2L": [
+   -4.46,
+   17.88,
+   0.81
+  ],
+  "ap": [
+   -0.0,
+   19.74,
+   0.79
+  ],
+  "u1L": [
+   -3.75,
+   15.38,
+   0.17
+  ],
+  "u1R": [
+   3.74,
+   15.44,
+   0.2
+  ],
+  "vR": [
+   8.57,
+   13.4,
+   -0.32
+  ],
+  "vL": [
+   -8.57,
+   13.41,
+   -0.32
+  ],
+  "rR": [
+   6.05,
+   6.66,
+   -0.36
+  ],
+  "rL": [
+   -6.04,
+   6.65,
+   -0.37
+  ],
+  "pR": [
+   5.97,
+   5.16,
+   0.2
+  ],
+  "pL": [
+   -5.96,
+   5.17,
+   0.2
+  ],
+  "pM": [
+   0.0,
+   6.44,
+   0.66
+  ],
+  "wM": [
+   0.0,
+   15.88,
+   0.35
+  ],
+  "dRa": [
+   5.21,
+   3.7,
+   -0.17
+  ],
+  "dRb": [
+   6.69,
+   3.7,
+   -0.21
+  ],
+  "dLa": [
+   -6.69,
+   3.69,
+   -0.22
+  ],
+  "dLb": [
+   -5.21,
+   3.71,
+   -0.17
+  ],
+  "dMa": [
+   -0.91,
+   4.47,
+   -0.12
+  ],
+  "dMb": [
+   0.9,
+   4.47,
+   -0.12
+  ],
+  "n1": [
+   4.27,
+   16.19,
+   -0.97
+  ],
+  "n2": [
+   4.28,
+   16.21,
+   -16.22
+  ],
+  "n3": [
+   4.28,
+   16.21,
+   -27.19
+  ],
+  "o1": [
+   10.19,
+   8.76,
+   -4.41
+  ],
+  "o2": [
+   10.22,
+   8.74,
+   -9.5
+  ],
+  "o3": [
+   10.26,
+   8.72,
+   -14.58
+  ],
+  "o4": [
+   10.03,
+   8.71,
+   -19.64
+  ],
+  "top": [
+   5.47,
+   31.32,
+   -30.87
+  ]
+ },
+ "_punti": "x, z, d dei punti riconosciuti: cor/fa = spigoli, c1/c2 = punte dei due cornicioni, ap = cima del frontone, u1 = secondo ordine, v = vasi, r = rosoni, p = punte dei frontoncini, wM = frontoncino del finestrone, d = porte, n = gronda della navata, o = rosoni del fianco, top = cima della lanterna",
+ "foto": {
+  "commons_2009": {
+   "file": "commons_2009.jpg",
+   "lato": [
+    1600,
+    1200
+   ],
+   "camera": [
+    1.18695,
+    -0.29697,
+    0.73605,
+    0.03315,
+    23.90924,
+    1.88259,
+    16.64887,
+    -0.00031,
+    -0.00037
+   ]
+  },
+  "proloco": {
+   "file": "proloco.jpg",
+   "lato": [
+    1200,
+    798
+   ],
+   "camera": [
+    0.75647,
+    -0.32685,
+    0.7484,
+    0.01015,
+    20.52221,
+    1.25096,
+    13.56842,
+    -0.00369,
+    0.00774
+   ]
+  }
+ }
+}
