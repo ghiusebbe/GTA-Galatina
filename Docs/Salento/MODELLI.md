@@ -89,6 +89,11 @@ della libreria (`Props/`) che sta tutto alla quota del suo punto, coi soli piedi
 Un materiale di `Props/*.json` può avere `luci` (disegno in bianco dei vetri), `celle` (stanze per texture) e `accese` (quante, da 0 a 1): di notte
 quelle finestre si accendono (`Palazzo.shader`).
 
+**Monumenti di Leuca**: `python3 Tools/modelli/leuca_monumenti.py [texture] [nome...]` (senza Blender) rifà colonna della Madonna, portico, croce del 1901,
+Croce Pietrina e colonna romana; tutti `"rigido": true`. Le figure si scolpiscono con `Tools/modelli/scolpire.py`: forme semplici fuse fra loro, lisciate e
+sfoltite, con le ombre delle pieghe nella texture. La colonna e un muretto stavano dentro `leuca_basilica.fbx`: si tolgono con `Tools/togli_pezzo_fbx.py`, che
+toglie o sposta un pezzo di un FBX senza Blender (poi va corretto anche lo script del modello, se no torna).
+
 **Scalinate di Casarano**: `python3 Tools/modelli/casarano_scalinate.py` (senza Blender). Anche loro `"rigido"`: gradini e muri fanno da parete fra i livelli
 del terreno, e sotto ogni scala c'è una rampa (`"piano"`) in `Tools/sorgenti/terrapieni.json`; se una non torna coi gradini lo script lo dice.
 

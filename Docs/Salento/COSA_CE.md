@@ -51,6 +51,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Otranto vecchia ha le sue: bastione sul porto, Torre Matta, Porta Terra e Porta Alfonsina da attraversare, il castello dentro il fossato coi pini, dove si passeggia sotto i ponti ad archi.
 - Nelle vie in salita gli isolati sono file di case a gradini, ognuna alla sua altezza, con porte e serrande a livello della strada e un piano in più dove il terreno scende (Castro, Otranto, Leuca, via De Pace a Gallipoli).
 - A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri, e la Scalinata Monumentale dell'Acquedotto da salire a piedi, con la cascata di massi in mezzo.
+  - In cima il piazzale del santuario è in piano, con i suoi monumenti: la colonna con la Madonna, il portico ad archi da attraversare verso il mare, la croce del 1901 con le iscrizioni, la Croce Pietrina nella pineta e la colonna romana in fondo alla cascata.
 - Monumenti alle coordinate reali.
 - Anteprima: [tutti i paesi sulla mappa](minimappa.png).
 
