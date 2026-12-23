@@ -108,11 +108,6 @@
       "lunghezza": 4.69
     },
     {
-      "id": "427", "nome": "Ace '11", "zip": "ace_11.zip",
-      "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd",
-      "lunghezza": 3.84
-    },
-    {
       "id": "546", "nome": "Tiara GT '83", "zip": "tiara_gt_83.zip",
       "autore": "Daniel Zhabotinsky", "url": "https://sketchfab.com/3d-models/tiara-gt-83-low-poly-model-8918b07a427443cd8d1b334d9ad213a5",
       "lunghezza": 3.94
@@ -159,6 +154,7 @@
     {"id": "541", "nome": "Lancetta Stratosfera (officina)", "zip": "lancetta_stratosfera_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/lancetta_stratosfera.py", "muso": "-Y", "lunghezza": 3.809, "budget": {"Ruota": 1200, "Interni": 1500, "DettagliScocca": 1800}},
     {"id": "402", "nome": "Fiet 128 (officina)", "zip": "fiet_128_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_128.py", "muso": "-Y", "lunghezza": 3.63, "budget": {"Ruota": 1300}},
     {"id": "401", "nome": "Fiet Cinquino (officina)", "zip": "fiet_cinquino_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_cinquino.py", "muso": "-Y", "lunghezza": 2.97, "budget": {"Ruota": 1300}},
+    {"id": "427", "nome": "Lancetta Ipsilon (officina)", "zip": "lancetta_ipsilon_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/lancetta_ipsilon.py", "muso": "-Y", "lunghezza": 3.837, "budget": {"Ruota": 1300}},
     {"id": "436", "nome": "Fiet Duo (officina)", "zip": "fiet_duo_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_duo.py", "muso": "-Y", "lunghezza": 3.69, "budget": {"Ruota": 1300}},
     {"id": "481", "nome": "Ciaone 50 (officina)", "zip": "ciaone_50_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/ciaone_50.py", "muso": "-Y", "moto": {"nostra": true, "aggiunte": [["targa", {"y": 0.7877, "z": 0.4025, "inclina": 0.333, "lato": 0.12}]]}},
     {"id": "523", "nome": "Gilerra Saturnu 500 (officina)", "zip": "gilerra_saturnu_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/gilerra_saturnu.py", "muso": "-Y", "moto": {"nostra": true, "angolo": 47, "aggiunte": [["targa", {"y": 1.0835, "z": 0.591, "inclina": 0.253}]]}},
