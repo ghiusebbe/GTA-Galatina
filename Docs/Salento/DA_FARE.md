@@ -273,6 +273,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da fare: Casarano, appena finisce la sessione che ci lavora (`python3 Tools/viabilita.py casarano`).
 - [ ] **Leuca, acqua dentro il molo**
   - Fatta il 23/12/2026 in una sessione cloud, **non provata in gioco** (il C# compila; costruita fuori da Unity col codice vero e confrontata con la foto aerea). Lo specchio d'acqua chiuso fra i due bracci (largo e lungo un centinaio di metri) ha banchina a nord e a est, blocchi a ovest, riva bassa a sud. Il molo è tutto di cemento e verso il mare aperto ha i massi fino in fondo: tolte 9 barche che stavano ormeggiate fuori dal porto.
+  - Corretta anche la mappa di gioco: nei dieci paesi di mare qualche pezzetto d'acqua era disegnato come terra (`genera_minimappa.py`).
   - Da guardare: chi cade in acqua riesce a uscirne dai massi o dalla riva bassa; un'auto che ci finisce dentro.
 - [ ] **Leuca, monumenti del santuario**: colonna della Madonna, portico, croce del 1901, Croce Pietrina, colonna romana
   - Fatti il 23/12/2026 in una sessione cloud, **non provati in gioco** (il C# compila; Leuca costruita fuori da Unity col codice vero, guardata e confrontata con le foto). Il piazzale, che scendeva di 8 m verso ovest, è in piano a 59,5 m, fra la quota della basilica e quella del faro nella Carta Tecnica (`"netta": true` nella `spianata`).

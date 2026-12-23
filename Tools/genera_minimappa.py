@@ -1097,9 +1097,7 @@ def main():
                         x, z = cx - R + (col + 0.5) * cell, cz - R + (row + 0.5) * cell
                         if zona.fuori(data, x - cx, z - cz) >= 0:
                             continue
-                        land = any(a <= col < b for a, b in runs)
-                        if not land and point_in_poly(coast, x, z):
-                            continue  # nel gioco resta terra (la mappa in scala non viene "scavata")
+                        land = any(a <= col < b for a, b in runs)      # dentro il paese vale solo la costa vera, come nel gioco
                         d.rectangle([px(x - cell / 2, z + cell / 2), px(x + cell / 2, z - cell / 2)], fill=255 if land else 0)
 
         # --- 2. acqua bassa: distanza sfumata dalla costa, calcolata una volta sola sulla mappa intera
