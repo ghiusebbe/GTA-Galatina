@@ -167,13 +167,19 @@ def main():
         m = json.load(open(f, encoding="utf-8"))
         if not filtro.startswith("c"):
             arma = 0
-        ped = {}
+        ped, a_metri = {}, {}
+        qui = (m.get("startPoi"), m.get("startOffset") or {})     # dove sta il giocatore: partenza, poi l'ultimo arrivo
         for s in m.get("steps", []):
             t = s["type"]
             if t == "giveWeapon":
                 arma = s["weapon"]
+            elif t in ("goto", "deliver") and s.get("poi"):
+                qui = (s["poi"], s.get("offset") or {})
             elif t == "spawnPeds":
                 ped[s["tag"]] = s
+                o = s.get("offset") or {}
+                if s.get("poi", qui[0]) == qui[0]:      # stesso luogo: i metri si leggono dagli offset
+                    a_metri[s["tag"]] = math.hypot(o.get("x", 0) - qui[1].get("x", 0), o.get("y", 0) - qui[1].get("y", 0))
             elif t in ("killAll", "protect") and s.get("tag") in ped:
                 p = ped[s["tag"]]
                 w = p.get("weapon", -1) if p.get("weapon", -1) > 0 else 0
@@ -204,11 +210,13 @@ def main():
                 b = esito([w] * n, arma, 10, alleato=alleato)
                 c = esito([w] * n, arma, 15, mira=.4, cambio=1.2, alleato=alleato)
                 fmt = lambda e: f"{e[0]:3.0f}% vita {e[1]:3.0f}"
-                print(f"{nome:44s} {str(n) + ' ' + NOME[w]:18s} {NOME.get(arma, arma) + (' +alleato' if alleato else ''):13s} {fmt(a):>12s} {fmt(b):>12s} {fmt(c):>18s}")
+                d = a_metri.get(s["tag"])
+                dove = "   compaiono altrove" if d is None else f"   compaiono a {d:.0f} m"
+                print(f"{nome:44s} {str(n) + ' ' + NOME[w]:18s} {NOME.get(arma, arma) + (' +alleato' if alleato else ''):13s} {fmt(a):>12s} {fmt(b):>12s} {fmt(c):>18s}{dove}")
                 if c[0] < 90 or c[1] < 40:
                     avvisi.append(f"{nome}: per un giocatore poco pratico è dura ({c[0]:.0f}% di vittorie, vita rimasta {c[1]:.0f})")
-                if b[0] < 60:
-                    avvisi.append(f"{nome}: da vicino (10 m) si vince solo il {b[0]:.0f}% delle volte: falli comparire più lontano")
+                if b[0] < 60 and d is not None and d < 15:
+                    avvisi.append(f"{nome}: compaiono a {d:.0f} m, e da vicino (10 m) si vince solo il {b[0]:.0f}% delle volte: falli comparire più lontano")
     print()
     for a in avvisi:
         print("AVVISO", a)
