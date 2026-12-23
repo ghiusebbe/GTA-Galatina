@@ -164,3 +164,19 @@ Cosa ha insegnato:
   linee a mezzo centimetro nel migliore dei casi. Fari, fanali e stacchi di colore si leggono dalle foto. Le percentuali alte dicono che
   il modello segue il disegno, non che il disegno sia giusto al millimetro;
 - **l'FBX ha mostrato due difetti che il `.blend` non aveva**: il filo della porta davanti sparito e le fasce coi denti (rimedi in `attrezzi.md`).
+
+## 10. Fiet Cromo: due disegni messi insieme (dicembre 2026)
+
+Modello `426`, prima serie del 1985. Nessun disegno solo bastava: fianco e fronte dal getoutlines 24978 (prima serie, 151 px/m), pianta e
+coda dal 4589 (174 px/m, ma è il restyling), altezze della coda dal 16177. Sul disegno: 95,8 / 98,1 / 93,9 / 95,9. Misure: 4,52 x 1,75 m,
+alta 1,43, passo 2,66. Triangoli: 17.400 nella zip, 25.000 nell'FBX, 2.500 da lontano.
+
+Cosa ha insegnato:
+- **viste di disegni diversi si possono unire** in una tavola sola (stessa scala, stessa disposizione, un file per versione dell'auto): la
+  calibrazione e i ritagli in metri valgono per tutte. Prima si controlla che passo, lunghezza e larghezza tornino in ognuna, e si scrive
+  nel `"fonte"` che cosa viene da dove. I pezzi cambiati col restyling (fanali, paraurti) si prendono dalla versione giusta e dalle foto;
+- **la lamina va bene anche per un'auto squadrata**: le pieghe si aggiungono sopra, come gradino di qualche millimetro (`_piega` in
+  `fiet_cromo_forma.py`: 7 mm sulla fiancata, 3 cm per la mensola sotto i fanali). Il primo giro era già sopra il 92%;
+- **le percentuali basse erano della tavola**: riga di terra disegnata, specchietti tagliati dal riquadro. `togli` a pezzi, senza toccare
+  le gomme (se il contorno della gomma si apre, la gomma si svuota), e `semi` negli angoli chiusi dagli specchietti;
+- **due linee unite in una lista** hanno tirato un filo nero di traverso sulla porta: dopo ogni unione si guarda il fianco dell'FBX.
