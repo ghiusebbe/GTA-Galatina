@@ -6,6 +6,6 @@
     { "osm": "n1352485625", "forma": "croce", "perche": "Casarano, come sopra" },
     { "osm": "n10271332030", "forma": "", "perche": "Galatina, la fontana della Pupa: ha già il suo modello" },
     { "osm": "w417662337", "forma": "", "perche": "Nardò, guglia dell'Immacolata: è già nel modello della piazza" },
-    { "osm": "w417662567", "forma": "", "perche": "Nardò, tempietto dell'Osanna: è un tempietto a colonne, serve un modello suo" }
+    { "osm": "w417662567", "forma": "", "perche": "Nardò, tempietto dell'Osanna: ha già il suo modello (nardo_osanna)" }
   ]
 }
