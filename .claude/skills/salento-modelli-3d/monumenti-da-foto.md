@@ -128,6 +128,13 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 60. **Un secondo strato girato all'indietro va scostato di 1 cm**: se coincide, nel LOD1 i due si saldano e spariscono. Guarda sempre anche il LOD1; una rete irregolare di pietre va in `lod1_fermi`.
 61. **Pietrame**: `pietrame()` di `santamaria_quattro_colonne.py` fa pietre irregolari con la malta (i conci sembrano mattoni). Macchie dei muri leggere (0,15 o meno), se no sembra una mimetica.
 62. **In riva al mare fai scendere muri e gradini almeno 1 m sotto zero**: il terreno del gioco cala fra una cella e l'altra, e una scala finisce sospesa.
+63. **Edifici a pianta regolare (tempietti, cupole, torri a più lati)**: un solo calcolo per tutte le foto, con la pianta che si ripete ogni 45°. Scala e verso dall'ortofoto (qui i gradoni), poi controlla che ogni fotocamera cada in un posto
+    dove si può stare in piedi. Se l'altezza della macchina esce assurda, aggiungi l'orizzonte (teste delle persone e tetti delle auto lontane). Un solo punto con l'errore grande di solito è un pezzo storto davvero: toglilo dal calcolo e fallo storto.
+64. **Una texture condivisa porta con sé anche il colore**: `img[NUOVO] = img[VECCHIO]` dà ai due lo stesso colore e `kit.COLORS` di NUOVO non conta. Se serve una tinta diversa, il materiale va messo in `pietre_texture`.
+65. **Rilievi che stanno sempre in ombra** (volte, sotto gli archi): la geometria da sola non si legge. Fondo un po' più scuro dei rilievi, senza esagerare.
+66. **`kit.inscription` con lettere piccole**: con `res=1` le O e le C si chiudono. Usa `res=3`.
+67. **Gradoni più alti di 30 cm**: il personaggio non li sale. Collisione a piano inclinato sotto i 45°, e una prova a piedi sull'FBX fino in cima.
+68. **Isole e aiuole non hanno per forza lo stesso centro del monumento**: misurale a parte sull'ortofoto; varchi e passerelle si calcolano da tutti e due i centri.
 
 ## 3. Costruire, nell'ordine
 

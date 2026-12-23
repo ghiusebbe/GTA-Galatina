@@ -28,7 +28,6 @@ foto (davanti, di lato, dietro, primo piano della figura). Dal 5 in giù servono
 
 | Che cosa | OSM | Nota |
 |---|---|---|
-| Nardò, tempietto dell'Osanna | w417662567 | oggi non è disegnato: è un tempietto a colonne, metodo delle chiese e non questo |
 | Otranto, Monumento agli Eroi | n3076573979 | in gioco è una statua generica (40.1467472, 18.4906408) |
 | Ugento, "L'Emigrante" | n12790375065 | statua generica (39.9296812, 18.1600343) |
 | Leuca: due statue (39.7969, 18.3679 e 39.7967, 18.3683), Cristo Risorto (39.7976, 18.3671), pietra "km 0", Via Crucis di bronzo | in `Tools/sorgenti/leuca_monumenti/LEGGIMI.md` | nessuna foto libera trovata: servono foto dell'utente |
