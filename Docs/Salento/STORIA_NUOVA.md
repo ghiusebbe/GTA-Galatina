@@ -55,9 +55,11 @@ Restano i nomi dei file e quasi tutti i luoghi, così salvataggi, radio e missio
 | `c1_01` Il ritorno | La vetrina rotta, gli esattori. **Rissa in piazza**, e Uccio gli sfila l'incasso della giornata. «Ho chiuso il negozio. Per vento.» |
 | `c1_02` Pasticciotti caldi | Le consegne dell'alba. Sotto i pasticciotti ci sono le sigarette: **i vigili ti vengono dietro, e bisogna seminarli** senza rovesciare il vassoio |
 | `c1_02b` L'ulivo che brucia | Gli uomini di Scrascia bruciano l'uliveto. **Li scacci e gli rubi il furgone.** Dentro c'è l'invito a un matrimonio da centomila euro |
-| `c1_03` Le buste | Primo colpo: **entrare di nascosto alla Masseria Li Ragni e rubare le buste degli sposi**. La sposa ti mette in diretta. Fuga nei campi |
+| `c1_03` Le buste | Primo colpo: si entra alla Masseria Li Ragni **coi vassoi della pasticceria, si rubano di nascosto le buste degli sposi** e si esce con le buste sotto i pasticciotti. Una guardia se ne accorge: **fuga nei campi** |
 
-*Quindi* Scrascia ha visto il video, e uno così lo vuole con sé.
+*Ma* Scrascia conta tutto. La mattina dopo telefona: «Dodici vassoi sono entrati, Uccio, e tredici sono usciti». Non è arrabbiato: *quindi* uno così lo vuole con sé.
+
+Niente sposa influencer e niente diretta (tolte dall'utente, 23/12/2026): gli sposi sono solo due che si sposano.
 
 ### 2. Uno di loro — *e gli piace*
 
