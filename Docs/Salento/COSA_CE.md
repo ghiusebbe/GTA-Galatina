@@ -25,7 +25,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Campi** di forma e misura diversa orientati come la strada vicina, divisi da muretti a secco con i varchi e da stradelle bianche.
 - **Monumenti**: Guglia di Soleto, Faro di Leuca, castelli, chiese in pietra leccese.
 - Distanze fra paesi in scala ~1:3 (un po' più larghe attorno a Galatina, se no i paesi si toccano), paesi in scala 1:1.
-- **Rilievo** vero, con le quote del terreno dal modello Copernicus: Galatina ~80 m, le serre fino a ~190 m. Strade e paesi seguono salite e discese.
+- **Rilievo** vero: dentro i paesi le quote misurate davanti alle case dalla Carta Tecnica Regionale (errore tipico 10-30 cm), fuori il modello Copernicus. Galatina ~76 m, le serre fino a ~190 m. Strade e paesi seguono salite e discese.
 - **Falesie** a picco da Otranto a Leuca, a Porto Selvaggio e a Sant'Andrea, alte come quelle vere fino a 26 m, con strati di calcare, grotte e frane da cui si risale; scogli bassi con le pozze dove la costa è bassa.
 - **Spiagge**: quasi 29 km, dove sono davvero. Sabbia chiara sullo Ionio e dorata sull'Adriatico, battigia, posidonia, dune con la staccionata, acqua bassa e turchese in cui si cammina prima di nuotare.
 - **Lidi**: un'ottantina, con ombrelloni e lettini, chiosco, cabine, bagnino e pedalò (c'è anche il Lido Ombrellone Selvaggio della radio), e in mezzo la spiaggia libera.
