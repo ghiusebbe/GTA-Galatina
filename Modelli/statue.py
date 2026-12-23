@@ -78,7 +78,9 @@ def foglia(mat, a, b, w, su, piega=0.012):
     v = [kit.P(*q) for q in (a, m - l * w + su * piega * 0.2, b, m + l * w + su * piega * 0.2, m + su * piega)]
     f = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]]
     kit.add(mat, v, f)
-    kit.add(mat, v, [q[::-1] for q in f])
+    r = kit.P(*(a - su / (np.linalg.norm(su) or 1) * 0.003))            # il rovescio sta 3 mm sotto: se coincidesse, da lontano (LOD1) sparirebbe
+    s = np.array(r) - np.array(v[0])
+    kit.add(mat, [tuple(np.array(q) + s) for q in v], [q[::-1] for q in f])
 
 
 def gira(pezzo, giro=0.0, giu=0.0, piega=0.0):

@@ -48,3 +48,4 @@ Altezze: dalle proporzioni nelle foto, tarate sulla pianta di OpenStreetMap, e d
   `Modelli/citta_salento.py`), coi gradini accorciati fin dove finisce la chiesa. Il file `.blend` va rifatto sul PC rilanciando lo script.
 - Il piazzale è in piano (`spianata` con `"netta": true` in `world.json`), a 59,5 m: nella Carta Tecnica la basilica è a 61,3 e il
   faro a 58,3. Prima scendeva di 8 m verso ovest.
+- Anche la piazzetta della colonna romana è quasi in piano, a 14 m (prima scendeva di 8 m da un lato all'altro).
