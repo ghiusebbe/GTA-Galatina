@@ -19,7 +19,7 @@ sono quelli veri; la storia, le persone e le marche sono inventate. È ancora in
 
 - **29 paesi** con le vie e le case vere
 - **60 missioni**: 23 della storia e 37 nei paesi
-- **71 veicoli**, dall'Apetta ai pullman
+- **72 veicoli**, dall'Apetta ai pullman
 - **1.700 locali** al loro posto, col nome storpiato
 - **19 stazioni** da cui si prende il treno
 

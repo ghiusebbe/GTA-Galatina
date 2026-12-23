@@ -11,7 +11,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 | Luoghi | 90 modelli propri sulla mappa | 4 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
-| Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
+| Veicoli | 72 su 72 hanno un modello: 17 nostri, 49 da Sketchfab | 6 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
@@ -180,9 +180,9 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py`; la ri
 
 ## Veicoli
 
-71 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
+72 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (16)**: 401, 402, 404, 405, 426, 427, 436, 467, 481, 507, 523, 540, 541, 580, 585, 600.
+- **Nostri, dall'officina (17)**: 401, 402, 404, 405, 408, 426, 427, 436, 467, 481, 507, 523, 540, 541, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
 - **Ancora il modello semplice (6), da rifare** nello stile della serie:
@@ -217,6 +217,7 @@ Gli ultimi fatti o rifatti:
 | 580 | Maserotti Cinqueporte | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/maserotti_cinqueporte.py`), la serie tonda del 2008-2012, da un disegno a quattro viste e la scheda tecnica; prima era il modello semplice. 33.900 triangoli. Stimati interni, sotto, dentro dei fari, profondità di griglia e prese d'aria; cerchi della raccolta comune |
 | 540 | Alfa Remo Giulietto | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/alfaremo_giulietto.py`), la cinque porte del 2010, da un disegno a tre viste, due foto e la scheda tecnica; prima era il modello semplice con la targa nera: ora ha la targa di oggi, di lato allo scudetto. 28.400 triangoli. Stimati interni, sotto e rete delle prese d'aria; cerchi della raccolta |
 | 507 | Lancetta Aurelio | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_aurelio.py`), la scoperta a due posti del 1956, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice, una berlina: ora è di classe sportiva. 22.000 triangoli. Targa nera. Senza capote né finestrini. Stimati strumenti, pannelli delle porte, rivestimento e sotto; ruote a raggi della raccolta |
+| 408 | Fiet Seicentu | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/fiet_seicento.py`), la tre porte del 1998, dal disegno a quattro viste e dalla scheda tecnica. 27.700 triangoli. Stimati interni, sotto e incavi dei cerchi; frecce arancio, fanali, sportellino del serbatoio e antenna guardati sulle foto |
 | 404 | Fiet Bassa Marea SW | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_marea.py`), la familiare di fine anni '90, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 27.300 triangoli. Stimati interni, sotto, disegno dei cerchi e antenna; freccia laterale, sportellino del serbatoio, fari e fanali guardati sulle foto |
 | 427 | Lancetta Ipsilon | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_ipsilon.py`), la 1.2 a cinque porte del 2011, misurata su dieci foto; prima era "Ace '11" di Daniel Zhabotinsky. 26.200 triangoli. Stimati interni, sotto e disegno dei cerchi; tetto e muso sotto la targa sono i punti meno sicuri |
 | 600 | Ape 50 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/ape50.py`), dal disegno; tolte le sbarrette nere sui vetri; ruote senza buchi e guarnizioni dei vetri intere |
