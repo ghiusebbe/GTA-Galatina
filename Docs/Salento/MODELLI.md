@@ -101,6 +101,10 @@ toglie o sposta un pezzo di un FBX senza Blender (poi va corretto anche lo scrip
 **Scalinate di Casarano**: `python3 Tools/modelli/casarano_scalinate.py` (senza Blender). Anche loro `"rigido"`: gradini e muri fanno da parete fra i livelli
 del terreno, e sotto ogni scala c'è una rampa (`"piano"`) in `Tools/sorgenti/terrapieni.json`; se una non torna coi gradini lo script lo dice.
 
+**Muri e scalinate di Ugento**: `python3 Tools/modelli/ugento_muri.py` (senza Blender, usa muri e lastre di `casarano_scalinate.py`). Legge le quote dei livelli da
+`Tools/sorgenti/terrapieni.json` (`"ugento"`), quindi se cambia il terreno basta rilanciarlo. Lungo ogni confine fra due livelli mette una faccia di pietra
+(`fodera`), così non restano fessure. Misure e stime: `Tools/sorgenti/ugento_muri/LEGGIMI.md`.
+
 **Condomini**: `python3 Tools/modelli/palazzi.py [disegni|pezzi]` (senza Blender) rifà le facciate `palazzo_a..f` (sedici riquadri da 3,6 x 3,05 m: muro,
 finestra, portafinestra, vetrata, bagno, vetrocemento...), il piano terra, le insegne e i pezzi `Props/palazzo_*`. Li mette insieme
 `World/OsmTownBuilder.Palazzi.cs`; colori, stili e altezze minime sono in `palazzi.json`.
