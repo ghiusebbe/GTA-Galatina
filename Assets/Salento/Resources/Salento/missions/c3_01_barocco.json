@@ -102,7 +102,7 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -6,
+        "x": 0,
         "y": -10
       },
       "heading": 0,
@@ -146,8 +146,8 @@
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
-        "x": 10,
-        "y": -25
+        "x": 16,
+        "y": -20
       },
       "heading": 0,
       "mustSurvive": false,

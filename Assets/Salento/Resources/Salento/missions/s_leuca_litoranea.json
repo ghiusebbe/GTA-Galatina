@@ -6,8 +6,8 @@
   "giver": "Lu giovane de Leuca",
   "startPoi": "leuca_porto",
   "startOffset": {
-    "x": -6,
-    "y": -16
+    "x": 8,
+    "y": -4
   },
   "requires": [
     "c1_01_lu_ritornu"
@@ -22,8 +22,8 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -4,
-        "y": -14
+        "x": 10,
+        "y": -2
       },
       "heading": 0,
       "model": 15
@@ -65,8 +65,8 @@
       "poi": "leuca_porto",
       "model": 462,
       "offset": {
-        "x": -10,
-        "y": -20
+        "x": 13,
+        "y": -8
       },
       "heading": 0,
       "mustSurvive": true

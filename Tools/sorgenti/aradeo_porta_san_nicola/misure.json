@@ -1,0 +1,70 @@
+{
+ "_note": "x dall'asse dell'arco, z dal selciato, d dal muro dell'arco verso Viale della Repubblica. Fotocamere risolte insieme alla pianta della Regione, non con Tools/fotocamera_foto.py: rilanciarlo le peggiora.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -1
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "commons": {
+   "file": "commons.jpg",
+   "lato": [
+    1920,
+    1440
+   ],
+   "camera": [
+    0.76868,
+    -0.21252,
+    0.02877,
+    0.0068,
+    0.81036,
+    1.56924,
+    22.18362,
+    -0.00042,
+    -0.00043
+   ]
+  },
+  "paesionline": {
+   "file": "paesionline.jpg",
+   "lato": [
+    412,
+    550
+   ],
+   "camera": [
+    1.08647,
+    -0.35022,
+    -0.26752,
+    -0.05435,
+    -4.06871,
+    1.70741,
+    14.56193,
+    0.0051,
+    -0.00667
+   ]
+  },
+  "casapacella": {
+   "file": "casapacella.jpg",
+   "lato": [
+    591,
+    830
+   ],
+   "camera": [
+    1.68973,
+    -0.25392,
+    0.27089,
+    0.07855,
+    8.47672,
+    1.62098,
+    21.04015,
+    0.02167,
+    0.13392
+   ]
+  }
+ }
+}
