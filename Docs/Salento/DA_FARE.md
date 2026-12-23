@@ -244,6 +244,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [x] **Sant'Irene dei Teatini di Lecce**: modello suo (`lecce_santirene`), su Via Vittorio Emanuele II; da provare in gioco
   - Da guardare: salire i cinque gradini da davanti e dai lati; che i gradini non tocchino la strada; il retro contro il palazzo vicino.
 - [x] **Chiesa Madre di San Nicola a Corigliano**: modello suo (`corigliano_chiesa_madre`), in Via Chiesa; da provare in gioco
+- [x] **Chiesa Madre di Galatone**: modello suo (`galatone_chiesa_madre`), in Largo Chiesa; da provare in gioco. Da guardare: le auto passano davanti ai gradini senza incastrarsi (la via è stretta anche nella realtà), a piedi si sale fino alla porta (chiusa), la casa attaccata al fianco destro non spunta dal muro
   - Da guardare: salire la scala fino alla porta; passare nel vicolo a destra, fra l'aiuola e la casa (circa 1,8 m); che dei vecchi muretti delle aiuole non resti niente.
 - [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
 - [x] **Cattedrale di Nardò**: modello suo (`nardo_cattedrale`), in Piazza Pio XI; da provare in gioco
@@ -261,6 +262,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fatti il 23/12/2026 in una sessione cloud, **non provati in gioco** (il C# compila; Leuca costruita fuori da Unity col codice vero, guardata e confrontata con le foto). Il piazzale, che scendeva di 8 m verso ovest, è in piano a 59,5 m, fra la quota della basilica e quella del faro nella Carta Tecnica (`"netta": true` nella `spianata`).
   - Da guardare: passare a piedi sotto gli archi e nel varco verso il faro; il bordo del piazzale a ovest, ora più ripido, e la stradina sotto il faro (27%); che la facciata della basilica non abbia buchi dove c'era il muretto; la Madonna da sotto e da lontano.
   - Da fare: `.blend` della basilica da rigenerare sul PC; Via Crucis di bronzo nella pineta (nessuna foto libera).
+- [ ] **Leuca, la statua del papa davanti al portico**: bronzo di Benedetto XVI, coi pilastri del portico al posto giusto
+  - Fatta il 23/12/2026 in una sessione cloud, **non provata in gioco** (Leuca costruita fuori da Unity col codice vero, guardata e confrontata con le foto). `Tools/modelli/leuca_papa.py`; fonti e parti stimate in `Tools/sorgenti/leuca_papa/LEGGIMI.md`.
+  - Da guardare: che non si passi attraverso la base; il viso e le mani da vicino; il colore del bronzo al sole e di sera; il portico dove tocca la basilica.
+  - Da fare: ricontrollare il nome dell'autore (Giacinto Bosco); una foto del retro.
 - [ ] **Leuca, la cascata e le due scalinate**: rifatte come quelle vere
   - Fatte il 23/12/2026 in una sessione cloud, **non provate in gioco** (il C# compila; Leuca costruita fuori da Unity col codice vero, guardata e confrontata con le foto). Prima c'erano due scalinate gialle generiche, una striscia di massi e due case al posto del giardino roccioso. Il terreno ora ha un livello per ogni pezzo (`Tools/sorgenti/terrapieni.json`, chiave "leuca"); l'acqua è in `World/Cascata.cs`.
   - Da guardare: si sale e si scende da tutte e due le parti senza incastrarsi, anche nei giri a metà e in cima; non si cade sotto il terreno lungo i muri; alle 20:30 l'acqua scende dall'alto in una decina di secondi e alle 23:30 smette; di notte i colori, il rumore da vicino e da lontano, gli schizzi; fotogrammi al secondo dalla piazza e dal belvedere; i passanti sulle scale.

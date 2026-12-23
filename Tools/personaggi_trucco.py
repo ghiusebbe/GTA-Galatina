@@ -1,6 +1,6 @@
 # "Trucco" dei personaggi della storia fatti con Rocketbox: età, capelli, colori dei vestiti e cappello, per non avere in
 # scena la faccia o il vestito di un passante. Tutto generato qui (nessuna foto): si dipinge sulle texture Rocketbox (MIT).
-# Uso: blender -b <testa+corpo.blend> --python Tools/personaggi_trucco.py -- <don_toto|mamma_nzina|commissaria|scagnozzo_03> [out.blend]
+# Uso: blender -b <testa+corpo.blend> --python Tools/personaggi_trucco.py -- <don_toto|mamma_nzina|commissaria|scagnozzo_03|scarpone> [out.blend]
 # (lo chiama Tools/genera_folla_rocketbox.py per le voci con "trucco"; prima di rig_ual.py).
 # Le teste Rocketbox hanno tutte lo stesso disegno UV: le coordinate del viso qui sotto (su 1024, dall'alto a sinistra)
 # valgono per tutte: occhi (440,290) e (584,290), naso (512,365), bocca (512,413).
@@ -503,6 +503,13 @@ elif chi == "scagnozzo_03":
     tinta(corpo.rgb, (0.150, 0.158, 0.168), felpa, 1.15); corpo.rgb[:] *= 1 + (0.30 * (rumore(corpo.n, 30 * corpo.k) - 0.5) * felpa)[..., None]
     corpo.rgb[:] *= 1 - jeans[..., None] * np.array([0.30, 0.28, 0.24], np.float32)
     collo = np.median(testa.rgb[(Y > 560) & (Y < 640) & (X > 380) & (X < 640)], 0); tinta(corpo.rgb, collo * 0.94, nuda, 0.9)   # braccia come il collo
+    corpo.salva()
+
+elif chi == "scarpone":
+    # vestito nero dipinto: con la tinta di personaggi.json (che prende tutta la texture del corpo) diventavano nere anche le mani
+    # le mani sono le due isole color pelle in basso ai lati, col loro margine: ritagliate giuste, da lontano il nero entrerebbe nelle dita
+    BX, BY = griglia(corpo); m = sfoca((BY > 848) & (np.abs(BX - 512) > 258) & (lum(corpo.rgb) > 0.36), 2)
+    corpo.rgb[:] *= 1 - (1 - m[..., None]) * (1 - np.array([46, 47, 54], np.float32) / 255)
     corpo.salva()
 else:
     raise SystemExit("personaggio senza trucco: " + chi)
