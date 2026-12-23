@@ -5,7 +5,7 @@ description: Fare per Salento Stories il modello vero di un monumento ai caduti,
 
 # Monumenti con statue (Salento Stories)
 
-Serve a rifare gli altri monumenti come i quattro già fatti (dicembre 2026). Parti da quello che somiglia di più al tuo:
+Serve a rifare gli altri monumenti come i cinque già fatti (dicembre 2026). Parti da quello che somiglia di più al tuo:
 
 | Esempio | Tipo | Da copiare |
 |---|---|---|
@@ -13,6 +13,7 @@ Serve a rifare gli altri monumenti come i quattro già fatti (dicembre 2026). Pa
 | `Modelli/lecce_caduti.py` | muro lungo con obelisco e una figura seduta davanti | blocchi `pila()`, lastre, palmette, ali, figura **ricalcata sulla foto** |
 | `Modelli/casarano_caduti.py` | cippo su gradini tondi, statua alata in cima, rilievo davanti | veste con le pieghe della foto, `penna()`, aquila raddrizzata `A()` |
 | `Modelli/soleto_caduti.py` | due pilastri di cemento con un rilievo alto in mezzo, aiuole, recinto | rilievo a più figure, `grezza()`, `pieghe()`, `tinte()`, paletti e catene |
+| `Modelli/galatone_caduti.py` | piedistallo quadrato con gruppo di marmo in cima | due figure abbracciate, **pieghe scolpite** nella pelle, ali grandi, roccia, fucile, foglie sdraiate |
 
 Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `salento-modelli-3d`: leggi `luoghi.md` e
 `monumenti-da-foto.md`. Qui c'è solo quello che cambia quando il pezzo forte è una **figura**. Se si contraddicono, vince `salento-modelli-3d`.
@@ -125,6 +126,9 @@ Per figure più grandi o più piccole scala il voxel con l'altezza. `leggera()` 
   larghe e basse (`posata()` in `casarano_caduti.py`): alte e strette sembrano vermi. Pieghe, cintura e orlo girano anche dietro (`attorno()`).
   Una piega lunga con pochi punti taglia dentro il corpo e sparisce a tratti: `statue.curva()` la infittisce e `statue.filo()` ne fa un tubo solo
   (`sopra(corpo, unisci=filo)`). Con centinaia di `"c"` la fusione passa da secondi a minuti.
+- **Pieghe nel marmo, meglio ancora**: non si appoggiano, si **scolpiscono**. `Ricalco.scolpisci_pieghe(pelle, [(punti, larga in pixel, alta in metri)])` alza una cresta con un
+  solco per lato sulla pelle fitta (`scolpisci` con tris = 10**6), poi `alleggerisci()`. Altezze: vesti 1,5-2,4 cm, giubba e maniche 0,7-1,2, orli 2-2,6 ma stretti, fasce e cuciture
+  negative (da -0,3 a -0,9). Anelli a passo uguale attorno a un braccio sembrano salsicciotti: pieghe oblique e disuguali. Esempio: `corpo(..., righe=[...])` in `galatone_caduti.py`.
 - **Creta e terracotta**: lisce sembrano plastica. `grezza()` le smuove di pochi millimetri, `tinte()` scurisce gli incavi e ingrigisce la cima (tre materiali scelti
   dopo `patina()`), e il fondo mosso riempie i vuoti fra una figura e l'altra (`soleto_caduti.py`).
 - **Aste, canne, lance**: `kit.tube` diritto, fuori dalla fusione: il voxel le farebbe storte.
@@ -176,7 +180,7 @@ Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e
 
 1. `blender_landmark.py -- esporta`, poi `scrivi_prefab.py`. Guarda l'FBX con le facce posteriori nascoste, LOD0 e LOD1, davanti e dietro.
 2. `anteprima_modello.py -- --foto` su **tutte** le foto; `--confronto` con `galatina_caduti` e un vicino (in cloud prima `git lfs pull` del suo `.blend`).
-3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904), Casarano 50.548 (LOD1 25.000, collisioni 1.536), Soleto 40.954 (LOD1 21.957, collisioni 1.128). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
+3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904), Casarano 50.548 (LOD1 25.000, collisioni 1.536), Soleto 40.954 (LOD1 21.957, collisioni 1.128), Galatone 59.343 (LOD1 24.999, collisioni 448). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
 4. `Tools/sorgenti/<id>/LEGGIMI.md`: fonti con licenze, misure col margine, che cosa è stimato. Poi `MODELLI_ELENCO.md`, `COSA_CE.md`, `da-fare.md` qui accanto.
 5. `python3 Tools/validate_salento.py` e gli altri controlli di `CLAUDE.md`.
 6. All'utente **un'immagine sola**: foto e modello dallo stesso punto, intero, primo piano di ogni figura, retro. E in parole semplici: che cosa è stimato, che cosa
