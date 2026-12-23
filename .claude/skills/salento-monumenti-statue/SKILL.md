@@ -174,13 +174,14 @@ Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e
 | Statua giusta in una foto e spostata in un'altra | profondità sbagliata | incrocia due foto, poi trasla solo il pezzo (`assesta()` in `fante()`) |
 | Le misure non tornano per una foto sola | lastre o colonnine uguali contate male: il punto è segnato su quella accanto | numera gli elementi da un capo sulla foto prima di segnarli |
 | La statua sta dietro o davanti al suo posto | `d` stimata dal busto | `--incrocia` su due foto, prima di scolpire |
+| Di fronte è giusta, di lato l'ala è staccata dal corpo | l'attacco era nascosto nella foto e l'ala partiva dal bordo della schiena | osso e penne nascono **dentro** la schiena, più un ventaglio fitto di `catena()` per la scapola (`angelo()` in `galatone_caduti.py`); guarda sempre l'attacco di lato e da dietro |
 | Testa che guarda dalla parte sbagliata | segno di `giro` | `giro` > 0 = verso la destra di chi osserva |
 
 ## Controlli e consegna
 
 1. `blender_landmark.py -- esporta`, poi `scrivi_prefab.py`. Guarda l'FBX con le facce posteriori nascoste, LOD0 e LOD1, davanti e dietro.
 2. `anteprima_modello.py -- --foto` su **tutte** le foto; `--confronto` con `galatina_caduti` e un vicino (in cloud prima `git lfs pull` del suo `.blend`).
-3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904), Casarano 50.548 (LOD1 25.000, collisioni 1.536), Soleto 40.954 (LOD1 21.957, collisioni 1.128), Galatone 59.343 (LOD1 24.999, collisioni 448). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
+3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904), Casarano 50.548 (LOD1 25.000, collisioni 1.536), Soleto 40.954 (LOD1 21.957, collisioni 1.128), Galatone 59.107 (LOD1 24.999, collisioni 448). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
 4. `Tools/sorgenti/<id>/LEGGIMI.md`: fonti con licenze, misure col margine, che cosa è stimato. Poi `MODELLI_ELENCO.md`, `COSA_CE.md`, `da-fare.md` qui accanto.
 5. `python3 Tools/validate_salento.py` e gli altri controlli di `CLAUDE.md`.
 6. All'utente **un'immagine sola**: foto e modello dallo stesso punto, intero, primo piano di ogni figura, retro. E in parole semplici: che cosa è stimato, che cosa
