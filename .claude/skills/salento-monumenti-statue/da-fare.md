@@ -5,7 +5,6 @@ Coordinate e codici: OpenStreetMap (`w` = sagoma, `n` = punto). "Vista" = foto a
 
 | # | Paese | OSM | Lat, lon | Foto libere (Wikimedia Commons) | Che cos'è |
 |---|---|---|---|---|---|
-| 5 | Copertino | w286634418 | 40.2718479, 18.0488999 | nessuna trovata | da vedere |
 | 6 | Gallipoli | n4800645658 | 40.0563849, 17.9882798 | nessuna trovata | **Pista**: fontana con obelisco, inaugurata nel 1924 |
 | 7 | Gallipoli, Caduti del Mare | n4083169794 | 40.0567726, 17.9842425 | nessuna trovata | da vedere |
 | 8 | Salice Salentino | w243192606 | 40.3854390, 17.9626085 | nessuna trovata | da vedere |
@@ -19,6 +18,8 @@ foto (davanti, di lato, dietro, primo piano della figura). Qui servono solo foto
 
 ## Da sapere
 
+- **Cartoline in vendita** (Delcampe: "<paese> monumento ai caduti"): a Copertino hanno dato le tre viste che nessun archivio libero aveva. Sono coi diritti riservati: si guardano e si
+  misurano nello scratchpad, mai nel progetto né nell'anteprima. Le altre piazze della lista ne hanno quasi di sicuro.
 - **Schede del Catalogo generale dei beni culturali** (`sigecweb.beniculturali.it/sigec/item/print/<codice>`): il 22/12/2026 rispondevano tutte 503. Quando tornano hanno
   misure, autore e materiali. Da provare per Lecce e gli altri paesi: ICCD11428808, ICCD11428817, ICCD12428563, ICCD14311218, ICCD14311178.
 - **Commons**: l'originale può rispondere 429 ("use thumbnail sizes") mentre la miniatura da 1280 si scarica subito.
@@ -42,5 +43,6 @@ foto (davanti, di lato, dietro, primo piano della figura). Qui servono solo foto
 | Casarano | `casarano_caduti` | 23/12/2026, non ancora visto in gioco; il retro è stimato: una foto da dietro lo migliorerebbe |
 | Soleto | `soleto_caduti` | 23/12/2026, non ancora visto in gioco; una foto sola, di fronte: retro e sporgenze stimati |
 | Galatone | `galatone_caduti` | 23/12/2026, non ancora visto in gioco; una foto intera sola, di fronte: fianchi e retro stimati |
+| Copertino | `copertino_caduti` | 23/12/2026, non ancora visto in gioco; tre cartoline degli anni Settanta-Ottanta: lato est, fianco destro del fante e retro del gruppo stimati |
 | Tuglie | `tuglie_monumento_caduti` | 22/12/2026, fatto con la piazza da un'altra sessione |
 | Leuca | `leuca_colonna`, `leuca_porticato`, `leuca_croce_1901`, `leuca_croce_pietrina`, `leuca_colonna_romana` | 23/12/2026, senza Blender (statua con `Tools/modelli/scolpire.py`), non ancora visti in gioco |
