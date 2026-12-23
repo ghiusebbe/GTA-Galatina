@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 78 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 79 modelli propri sulla mappa | 9 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
@@ -116,6 +116,7 @@ Stato dei modelli fatti:
 | Campagna | Arredi dei campi: fichi d'India, vigne, orti, balle, serra, pannelli solari, casolari (3), pozzo, vasca, menhir, dolmen, specchia, traìno, palo della luce... | `Props/` (28 pezzi) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/campagna_arredi.py`, 12-1.550 triangoli l'uno |
 | Campagna | Uliveto di nonna Tetta (inventato) | `uliveto_nonna`, `uliveto_bruciato_1`..`3`, `uliveto_ceppo_1`..`2`, `uliveto_cartello` | scritto, da provare in gioco | 22/12/2026; casolare in tufo mezzo crollato in cui si entra, cancello, aia, reti, ulivi bruciati e tagliati, cartello del parco agrivoltaico: 2.400 triangoli il modello, 130-550 gli alberi. Gli ulivi sani e secchi sono quelli della campagna. `Tools/modelli/uliveto_nonna.py` scrive anche la riga del luogo in `world.json` |
 | Casarano | Scalinate di Via Roma, muro e terrazza del giardino dell'Immacolata | `casarano_scalinate` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/casarano_scalinate.py`): quattro scalinate, muri di sostegno e parapetti fra i livelli del terreno; 817 triangoli. Pianta e quote dalla Carta Tecnica; gradini, pietra e parapetti stimati, senza foto da terra (`Tools/sorgenti/casarano_via_roma/LEGGIMI.md`) |
+| Ugento | Cattedrale di Santa Maria Assunta | `ugento_cattedrale` | in gioco | nuova, 23/12/2026, misurata su cinque foto con la fotocamera ricostruita, ortofoto e quote della Regione: facciata neoclassica di 20 m col grande timpano, pronao a quattro colonne ioniche con l'iscrizione, porta di bronzo, stemma del vescovo Bruni, navata, transetto, coro e campanile; 47.555 triangoli (10.895 da lontano); stimati le facce del campanile, le finestre dei fianchi e il retro; non ancora vista in gioco; fonti in `Tools/sorgenti/ugento_cattedrale` |
 | Ugento | Muri e scalinate attorno a Via Castello, Via Monterotto e Via dei Cesari | `ugento_muri` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/ugento_muri.py`): sette scalinate nei vicoli, muri di sostegno, parapetti e il marciapiede di Via Castello fra i livelli del terreno; 2974 triangoli. Pianta e quote dal Database Topografico della Regione Puglia; pietra, parapetti e numero di alcuni gradini stimati (`Tools/sorgenti/ugento_muri/LEGGIMI.md`) |
 | Tricase | Quercia Vallonea, detta dei Cento Cavalieri | `tricase_quercia` | scritto, da provare in gioco | 22/12/2026; al suo posto vero, sulla strada per il mare (prima era in mezzo alle case). Chioma di 32 m con la pianta delle ortofoto, tronco di 4,25 m di giro, rami veri sotto, recinto di muretti a secco, slargo per l'auto e tabella: 17.800 triangoli. Fatta su una foto sola da terra: lato ovest e disegno dei rami stimati (`Tools/sorgenti/tricase_quercia`). `Tools/modelli/tricase_quercia.py` scrive anche la riga del luogo in `world.json` |
 | Tuglie | Chiesa Madre di Maria SS. Annunziata, torre dell'orologio, canonica e campanile | `tuglie_chiesa_madre` | scritto, da provare in gioco | nuovo, 22/12/2026: facciata a due ordini con le volute, torre del 1884 coi due quadranti, sagrato rialzato con scale e balaustra, canonica ocra, campanile del 1831, vasche e dissuasori della piazza; 61.363 triangoli (15.579 da lontano). Misurata su due foto e controllata con la Carta Tecnica e l'ortofoto; stimati retro e fianco destro (vedi `Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md`) |
@@ -234,7 +235,6 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
-| Ugento | Castello; Cattedrale di Santa Maria Assunta | ha solo la stazione uguale per tutti |
 | Noha | Torre dell'orologio e Casiceddhre | |
 | Cutrofiano | da scegliere | la Fornace delle ceramiche è una scatola con un camino |
 | Sogliano Cavour | da scegliere | il Frantoio ipogeo (fittizio) è una scatola con l'insegna |
@@ -251,6 +251,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 |---|---|
 | Lecce | Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
 | Galatone | Castello |
+| Ugento | Castello |
 | Gallipoli | San Francesco d'Assisi, Santa Maria della Purità, Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
 | Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |
