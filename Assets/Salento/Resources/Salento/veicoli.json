@@ -18,7 +18,7 @@
     { "model": 410, "marca": "Fiet",        "modello": "Pandora",          "ispirato_a": "Fiat Panda",               "peso": 10, "classe": "utilitaria", "maxSpeed": 34.7, "targa": "bianca" },
     { "model": 436, "marca": "Fiet",        "modello": "Duo",              "ispirato_a": "Fiat Uno",                 "peso": 9,  "classe": "utilitaria", "maxSpeed": 36.1, "targa": "bianca" },
     { "model": 547, "marca": "Autonera",    "modello": "Primula",          "ispirato_a": "Autobianchi Primula",      "peso": 5,  "classe": "utilitaria", "maxSpeed": 31.9, "targa": "nera" },
-    { "model": 404, "marca": "Fiet",        "modello": "Bassa Marea SW",   "ispirato_a": "Fiat Marea Weekend",       "peso": 6,  "classe": "berlina", "maxSpeed": 45.8 },
+    { "model": 404, "marca": "Fiet",        "modello": "Bassa Marea SW",   "ispirato_a": "Fiat Marea Weekend",       "peso": 6,  "classe": "berlina", "maxSpeed": 51.4 },
     { "model": 546, "marca": "Fiet",        "modello": "Rimo",             "ispirato_a": "Fiat Ritmo",               "peso": 5,  "classe": "berlina", "maxSpeed": 40.3, "targa": "nera" },
     { "model": 529, "marca": "Fiet",        "modello": "Tempera",          "ispirato_a": "Fiat Tempra",              "peso": 4,  "classe": "berlina", "maxSpeed": 43.1, "targa": "bianca" },
     { "model": 479, "marca": "Fiet",        "modello": "Regatta Weekend",  "ispirato_a": "Fiat Regata Weekend",      "peso": 4,  "classe": "berlina", "maxSpeed": 41.1, "targa": "bianca" },
