@@ -273,6 +273,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   | Lancetta Ipsilon (427) | Utilitaria del 2011 a cinque porte: scudo cromato, maniglie di dietro nascoste, fanali alti sui fianchi, sportelli davanti che si aprono | Dieci foto di due esemplari e scheda tecnica: lunghezza e altezza tornano al centimetro |
   | Fiet Bassa Marea SW (404) | Familiare di fine anni '90: portellone col vetro nero, fanali alti sui montanti, barre sul tetto, montanti scuri, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 97-99% |
   | Fiet Cromo (426) | Berlina del 1985 col portellone: muso squadrato con mascherina a listelli, paraurti scuri con la riga chiara, fascia nera fra i fanali, sportelli davanti che si aprono | Disegni a quattro viste e scheda tecnica: 94-98% |
+  | Alfa Remo 165 (405) | Berlina sportiva di fine anni '80: scudetto col cofano a V, fascia bassa grigio scuro con le righe, fanali da un lato all'altro, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 93-98% |
   | Ciaone 50 (481) | Motorino a pedali | Quattro foto vere dello stesso esemplare (`Tools/foto_veicolo.py`) |
   | Gilerra Saturnu 500 (523) | Moto rossa dei primi anni '50 col motore tutto a vista: alette, carburatore, catena, scarico, cavi | Sei foto, allo stesso modo |
 
