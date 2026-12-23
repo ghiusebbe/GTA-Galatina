@@ -234,6 +234,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da guardare: scendere dalle due scale (a est e a sud-ovest) fino all'arena e risalire; il bordo della piazza attorno allo scavo; che auto e passanti non finiscano dentro.
 - [x] **Sant'Irene dei Teatini di Lecce**: modello suo (`lecce_santirene`), su Via Vittorio Emanuele II; da provare in gioco
   - Da guardare: salire i cinque gradini da davanti e dai lati; che i gradini non tocchino la strada; il retro contro il palazzo vicino.
+- [x] **Chiesa Madre di San Nicola a Corigliano**: modello suo (`corigliano_chiesa_madre`), in Via Chiesa; da provare in gioco
+  - Da guardare: salire la scala fino alla porta; passare nel vicolo a destra, fra l'aiuola e la casa (circa 1,8 m); che dei vecchi muretti delle aiuole non resti niente.
 - [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
 - [x] **Cattedrale di Nardò**: modello suo (`nardo_cattedrale`), in Piazza Pio XI; da provare in gioco
   - Da guardare: che i gradini davanti alle tre porte si salgano a piedi; che non ci siano case della mappa dentro il cappellone o il campanile; il lato sud e il retro contro gli edifici vicini.
