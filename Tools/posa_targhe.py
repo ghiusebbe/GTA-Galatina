@@ -38,6 +38,8 @@ FARI = ("Fari", "Frecce", "Faro")
 STACCO = 0.003                      # la targa sta 3 mm davanti al punto più sporgente della lamiera
 # Modelli con la targa dipinta nella texture: quella nuova ci va sopra. Punto (l, f, u) e inclinazione in gradi.
 DIPINTE = {(462, "post"): (-0.018, -0.90, 0.157, 24.0), (422, "post"): (0.0, -2.38, 0.15, 0.0)}
+# Auto vere con la targa di lato (lo scudetto dell'Alfa sta in mezzo): resta dov'è nel modello, non viene verso il centro.
+DI_LATO = {(540, "ant")}
 
 
 def carica(percorso):
@@ -182,7 +184,7 @@ def valuta(bvh, nomi, lati, p, n, larg, alt):
     return sporge, sporge - vicini, vuoti, fari, chi.most_common(1)[0][0], coperti
 
 
-def cerca(forme, verso, formati, moto, dipinta=None):
+def cerca(forme, verso, formati, moto, dipinta=None, di_lato=False):
     bvh, nomi, targa, vert, lati = forme
     vecchia = targa_vecchia(targa, verso)
     if dipinta:
@@ -195,7 +197,7 @@ def cerca(forme, verso, formati, moto, dipinta=None):
         su = n.cross(Vector((1, 0, 0)))
         su = -su if su.z < 0 else su
         for k in range(-7, 8) if not dipinta else (0,):
-            for h in ([0.0] if abs(c.x) < 0.05 else [0.0, 0.25, 0.5, 1.0]):       # targa di lato: può venire verso il centro
+            for h in ([0.0] if di_lato or abs(c.x) < 0.05 else [0.0, 0.25, 0.5, 1.0]):       # targa di lato: può venire verso il centro
                 prove.append((c + su * 0.01 * k - Vector((c.x * h, 0, 0)), n, abs(k) * 0.002 + h * 0.012))
     elif moto and verso > 0:
         return None                                                              # le moto la targa davanti non ce l'hanno
@@ -237,7 +239,7 @@ def misura(v, tipi, dati_formati):
         formati = [(f, dati_formati[f]["larg"], dati_formati[f]["alt"], 0.012 * i) for i, f in enumerate(nomi)]
         if not formati or (v.get("tipo") == "ape" and lato == "ant"):
             continue
-        x = cerca(forme, verso, formati, moto, DIPINTE.get((v["model"], lato)))
+        x = cerca(forme, verso, formati, moto, DIPINTE.get((v["model"], lato)), (v["model"], lato) in DI_LATO)
         if x:
             r[lato] = x[0]
             nota.append("%s %s su %s, stacco %.1f cm, vuoti %d, fari %d, coperti %d" % (lato, x[0]["formato"], x[0]["su"], x[1][0] * 100, *x[1][1:]))
