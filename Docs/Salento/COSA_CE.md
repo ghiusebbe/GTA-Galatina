@@ -43,7 +43,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Larghezza vera delle vie, marciapiedi rialzati con cordolo, alberi, arredi, aree verdi e muri di cinta in tufo al loro posto.
 - Ogni paese si costruisce quando ti avvicini e si smonta quando ti allontani.
 - Nei paesi di mare c'è la costa vera, che scende in acqua con scogli, spiagge, banchine e massi, e i porti hanno pontili, fanali e più di 2.000 barche ormeggiate dove stanno nella realtà.
-- Gallipoli vecchia c'è tutta: l'isola intera sul suo pianoro, chiusa dalle mura a picco sul porto e sulla spiaggia della Purità.
+- Gallipoli vecchia c'è tutta: l'isola intera sul suo pianoro, chiusa dalle mura a picco sul porto e sulla spiaggia della Purità. La piazza del castello sta in alto e la banchina delle barche sette metri più sotto; dal ponte si scende a piedi, per due scalinate, al parcheggio e al mercato del pesce. Nella città nuova piazza Malta e il lungomare Marconi stanno sopra il loro muro, col mare davanti.
   - Ci si arriva dal ponte del Seicento, con le arcate sull'acqua e la ringhiera fra i pilastrini bianchi. Sotto la curva c'è il mercato del pesce, con le tettoie, i banchi e gli ombrelloni.
   - Di fronte, nel porto, c'è il ristorante Malechiaro sul suo pontile di legno: ci si arriva dalla passerella, si entra in sala e si sale in terrazza.
   - Sul Corso Roma, da tutta la città vecchia, si vede il Palazzo di Vetro: la torre scura di 52 metri sospesa sopra una base a fasce chiare.

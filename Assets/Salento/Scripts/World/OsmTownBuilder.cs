@@ -2417,6 +2417,9 @@ namespace Salento.World
                 if (!world.IsOnLand(new Vector3(q.x, 0f, q.y)) || world.IsInsidePoiClearance(q, 2f)) return true;
                 if (vie.Copre(new Vector3(q.x, 0f, q.y), -1)) return true;
                 if (InsideAnyBuilding(q, vicini, 0.5f)) return true;
+                // sul lungomare non si inventa niente: fra la via e il mare c'è la passeggiata (Piazza Malta a Gallipoli)
+                int strato = Rilievo.Strato(q.x, q.y);
+                if (strato > 0 && Rilievo.Terrapieni[strato - 1].genere == Rilievo.Terrapieno.Lungomare) return true;
                 foreach (var a in areeVicine) if (PolygonUtil.Contains(a, q)) return true;
                 return false;
             }
