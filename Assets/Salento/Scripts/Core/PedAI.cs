@@ -31,6 +31,7 @@ namespace Salento.Core
         // ritmo di fuoco umano: reazione, raffiche, pause, ricarica
         float m_fireAt;
         bool m_sawTarget;
+        float m_dopoRialzo;   // quanto aspetta dopo che il bersaglio steso si è rialzato
         int m_burstLeft, m_magLeft = -1, m_officer = -1;
 
         void Awake()
@@ -52,9 +53,12 @@ namespace Salento.Core
             return ai;
         }
 
-        public void StartIdling() { mode = Mode.Idle; target = null; if (MyPed != null) MyPed.IsCrouching = false; }
-        public void StartChasing(Ped who) { mode = Mode.Hostile; target = who; }
-        public void Recruit(Ped leader) { mode = Mode.Ally; target = leader; }
+        public void StartIdling() { mode = Mode.Idle; target = null; m_meta = null; if (MyPed != null) MyPed.IsCrouching = false; }
+        public void StartChasing(Ped who) { mode = Mode.Hostile; target = who; m_meta = null; }
+        public void Recruit(Ped leader) { mode = Mode.Ally; target = leader; m_meta = null; }
+        /// <summary>Smette di fare quello che faceva e cammina fin lì (l'agente che torna alla Gazzella a inseguimento finito).</summary>
+        public void VaiA(Vector3 dove) { StartIdling(); m_meta = dove; }
+        Vector3? m_meta;
 
         void Update()
         {
@@ -76,6 +80,13 @@ namespace Salento.Core
 
             switch (mode)
             {
+                case Mode.Idle:
+                    if (m_meta.HasValue)
+                    {
+                        Vector3 verso = m_meta.Value - transform.position; verso.y = 0f;
+                        if (verso.sqrMagnitude > 2.25f) me.Movement = me.PathDirection(m_meta.Value);
+                    }
+                    break;
                 case Mode.Hostile:
                     if (target != null && !target.IsDead) Attack(target, Accuracy());
                     break;
@@ -130,6 +141,15 @@ namespace Salento.Core
             Vector3 flatDir = new Vector3(dir.x, 0f, dir.z);
             if (flatDir.sqrMagnitude > 0.001f) flatDir.Normalize();
             me.Heading = flatDir;
+
+            // a mani nude o con la mazza non si infierisce su chi è a terra: si aspetta che si rialzi, e un attimo in più
+            if (!w.IsFirearm && victim.ATerra)
+            {
+                if (m_dopoRialzo <= 0f) m_dopoRialzo = Random.Range(0.35f, 1.3f);   // ognuno il suo tempo: in tre non colpiscono nello stesso istante
+                m_fireAt = Mathf.Max(m_fireAt, Time.time + m_dopoRialzo);
+                return;
+            }
+            m_dopoRialzo = 0f;
 
             // Tattica con armi da fuoco: strafe laterale in mira (2 layer Animator!) + accovacciamento periodico
             if (w.IsFirearm)

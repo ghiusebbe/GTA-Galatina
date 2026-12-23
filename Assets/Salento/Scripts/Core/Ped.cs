@@ -166,7 +166,21 @@ namespace Salento.Core
         }
 
         /// <summary>Buttato a terra (mazzata, calcio, tirato giù dall'auto): cade e si rialza.</summary>
-        public void Abbatti() { if (!IsDead && !IsInVehicle) Gesto("Atterrato", 2.4f); }
+        public void Abbatti()
+        {
+            // chi è già giù, o si è appena rialzato, non ricade: se no una mazza dopo l'altra lo terrebbe a terra per sempre
+            if (IsDead || IsInVehicle || Time.time < m_nonRicadeFino) return;
+            Gesto("Atterrato", TempoATerra);
+            m_aTerraFino = Time.time + TempoATerra;
+            m_nonRicadeFino = m_aTerraFino + TempoInPiedi;
+            m_nextShot = Mathf.Max(m_nextShot, m_aTerraFino);   // da terra non si spara e non si colpisce
+        }
+
+        const float TempoATerra = 2.4f;    // caduta e rialzata (clip Hit_Knockback + LayToIdle)
+        const float TempoInPiedi = 2f;     // dopo essersi rialzato, per un po' i colpi pesanti lo spostano ma non lo ributtano giù
+        float m_aTerraFino, m_nonRicadeFino;
+        /// <summary>Steso a terra dopo una mazzata, un calcio o un'auto: non si muove e non colpisce.</summary>
+        public bool ATerra => !IsDead && Time.time < m_aTerraFino;
 
         void SetAnimBool(int hash, bool val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetBool(hash, val); }
         void SetAnimFloat(int hash, float val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetFloat(hash, val); }
