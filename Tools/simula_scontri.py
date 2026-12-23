@@ -9,8 +9,12 @@ Il giocatore è un modello: ne abbatte uno alla volta, con una quota di colpi a 
 40%), e spara con l'ultima arma che la storia gli ha dato.
 
 Cosa NON vede: muri e ripari, percorsi, quanto ci mette un nemico ad arrivare, auto, il giocatore che scappa o
-si cura. Le risse (mazze e pugni) non le simula: chi prende una mazzata resta a terra 2,4 s, e conta solo quanti
-sono. Dice dove uno scontro è sbilanciato sulla carta; se è divertente lo dice solo chi gioca.
+si cura. Dice dove uno scontro è sbilanciato sulla carta; se è divertente lo dice solo chi gioca.
+
+Le risse (mazze e pugni) le gioca la funzione rissa(), con le regole di Ped.Fire, Ped.Abbatti e PedAI.Attack: calcio
+e mazza buttano a terra per 2,4 s e da terra non si colpisce; chi si è rialzato per 2 s non ricade; i nemici
+aspettano chi è a terra, poi ripartono dopo 1,5-3 s e colpiscono uno alla volta (1 s fra due colpi). Il giocatore
+del modello resta fermo e colpisce il nemico in piedi più vicino: chi gira e si stacca fa meglio di così.
 """
 import glob, json, os, sys
 import random, math, statistics as st
@@ -74,6 +78,74 @@ def scontro(nemici, arma, d, mira=.6, cambio=.8, muove=True, alleato=None, vita=
     return hp, t
 
 
+# ---- risse: Core/Weapons.cs (pugni e mazza), Core/Ped.cs (Abbatti, Fire), Core/PedAI.cs (Attack)
+M = {0: dict(d=12, r=1.8, i=.45), 336: dict(d=28, r=2.4, i=.62)}
+A_TERRA, IN_PIEDI, CORSA = 2.4, 2.0, 5.5          # Ped.TempoATerra, Ped.TempoInPiedi, runSpeed
+ATTESA_RIALZO, TURNO = (1.5, 3.0), 1.0            # PedAI.AttesaRialzoMin/Max, PedAI.TurnoRissa
+
+
+def rissa(n, w_nem, w_gio, ritardo=.1, mira=.9, vita=100):
+    """n nemici con la stessa arma contro il giocatore. ritardo: secondi persi fra un colpo e l'altro; mira: colpi a segno."""
+    g = dict(hp=vita, shot=0, giu=0, imm=0, stun=0, combo=0, botta=-9)
+    ne = [dict(hp=100, d=12 + 1.5 * k, fire=0, shot=0, giu=0, imm=0, stun=0, visto=False, att=0, combo=0, botta=-9) for k in range(n)]
+    t, dt, wn, wg = 0.0, .02, M[w_nem], M[w_gio]
+
+    def atterra(x):
+        if t < x['imm']:
+            return
+        x['giu'] = t + A_TERRA
+        x['imm'] = x['giu'] + IN_PIEDI
+        x['shot'] = max(x['shot'], x['giu'])
+        x['stun'] = max(x['stun'], x['giu'])
+
+    while g['hp'] > 0 and any(e['hp'] > 0 for e in ne) and t < 180:
+        vivi = [e for e in ne if e['hp'] > 0]
+        for e in vivi:
+            if e['d'] > wn['r'] * .9:                      # fuori portata: corre addosso (se non è a terra)
+                e['visto'] = False
+                if t >= e['stun']:
+                    e['d'] = max(wn['r'] * .9 - .01, e['d'] - CORSA * dt)
+                continue
+            if not e['visto']:
+                e['visto'] = True
+                e['fire'] = max(e['fire'], t + random.uniform(.45, .95))
+            if t < g['giu']:                               # il giocatore è a terra: aspetta
+                if e['att'] <= 0:
+                    e['att'] = random.uniform(*ATTESA_RIALZO)
+                e['fire'] = max(e['fire'], t + e['att'])
+                continue
+            e['att'] = 0
+            if t < e['fire'] or t < e['shot'] or t - g['botta'] < TURNO:
+                continue
+            e['shot'] = t + wn['i']
+            pesante = w_nem == 336 or e['combo'] == 2      # mazza, o il calcio che chiude la serie di pugni
+            e['combo'] = (e['combo'] + 1) % 3
+            if pesante:
+                e['stun'] = max(e['stun'], t + .45)
+            g['hp'] -= wn['d']
+            g['botta'] = t
+            if pesante:
+                atterra(g)
+            e['d'] = 1.0 + (1.4 if pesante else .45)
+            g['shot'] = max(g['shot'], t + .45)
+            e['fire'] = t + random.uniform(.9, 2.0)
+        if g['hp'] > 0 and t >= g['shot']:
+            vicini = [e for e in vivi if e['d'] <= wg['r'] + .55 + 1.2]
+            if vicini:
+                b = min([e for e in vicini if t >= e['stun']] or vicini, key=lambda e: e['d'])
+                g['shot'] = t + wg['i'] + ritardo
+                pesante = w_gio == 336 or g['combo'] == 2
+                g['combo'] = (g['combo'] + 1) % 3
+                if random.random() < mira:
+                    b['hp'] -= wg['d']
+                    if pesante:
+                        atterra(b)
+                    b['d'] = 1.0 + (1.4 if pesante else .45)
+                    b['shot'] = max(b['shot'], t + .45)
+        t += dt
+    return g['hp'], t
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MDIR = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "missions")
 NOME = {0: "pugni", 336: "mazza", 346: "pistola", 350: "doppietta", 352: "mitraglietta", 357: "fucile"}
@@ -109,10 +181,20 @@ def main():
                 alleato = next((x["weapon"] for x in ped.values() if x.get("behaviour") == "ally" and x.get("weapon", -1) > 336), None)
                 nome = f"{m['id']} «{s['tag']}»"
                 if w in (0, 336):
-                    nota = "rissa (non simulata)" if arma in (0, 336) else "rissa, ma Uccio ha un'arma da fuoco"
-                    print(f"{nome:44s} {str(n) + ' ' + NOME[w]:18s} {NOME.get(arma, arma):13s} {nota}")
-                    if w == 336 and n > MAX_MAZZE and arma in (0, 336):
+                    if arma not in (0, 336):
+                        print(f"{nome:44s} {str(n) + ' ' + NOME[w]:18s} {NOME.get(arma, arma):13s} rissa, ma Uccio ha un'arma da fuoco")
+                        continue
+                    def prova(**k):
+                        r = [rissa(n, w, arma, **k) for _ in range(800)]
+                        v = [x[0] for x in r if x[0] > 0]
+                        return 100 * len(v) / len(r), (st.mean(v) if v else 0)
+                    a, c = prova(), prova(ritardo=.35, mira=.7)
+                    print(f"{nome:44s} {str(n) + ' ' + NOME[w]:18s} {NOME.get(arma, arma):13s} rissa: medio {a[0]:3.0f}% vita {a[1]:3.0f}"
+                          f" · poco pratico {c[0]:3.0f}% vita {c[1]:3.0f}")
+                    if w == 336 and n > MAX_MAZZE:
                         avvisi.append(f"{nome}: {n} con la mazza insieme (più di {MAX_MAZZE})")
+                    elif a[0] < 70:
+                        avvisi.append(f"{nome}: rissa dura anche per un giocatore medio ({a[0]:.0f}% di vittorie): meno nemici, o dai la mazza prima")
                     continue
                 if arma in (0, 336):
                     print(f"{nome:44s} {str(n) + ' ' + NOME[w]:18s} {NOME.get(arma, arma):13s} A MANI NUDE CONTRO ARMI DA FUOCO")

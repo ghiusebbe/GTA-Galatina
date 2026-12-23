@@ -97,6 +97,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Ugento**: le tre strade sotto il castello alle loro quote vere. Via Castello corre col suo marciapiede sopra un muro alto fino a due metri, Via Monterotto le passa sotto e Via dei Cesari sta in cresta; da lì i vicoli scendono con sette scalinate, dai tredici gradini di Vico Gradoni alla cordonata larga di Salita Brancia.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
+- A San Cataldo c'è il faro vero, sulla spiaggia: la torre ottagonale bianca, la casa dei fanalisti e il recinto di muro scrostato. Il cancello è aperto e si sale fino alle porte.
 - La Cappella di San Paolo a Galatina è dov'è davvero, dentro Palazzo Tondi-Vignola: si entra nella cappella con l'altare e, dal portone, nella corte col pozzo delle tarantate.
 - La Pupa di Piazza Alighieri (la "Lampada senza luce" di Gaetano Martinez) è una fontana vera: quattro zampilli a calice che salgono e ricadono, l'acqua increspata, il rumore quando ti avvicini e, di notte, i fari sott'acqua.
 - Nel giardino di Piazza Alighieri, in mezzo all'aiuola tonda, c'è il Monumento ai Caduti di Galatina, alto quasi 11 metri: il fante di bronzo sulla roccia, la lampada votiva, in cima la Patria con l'insegna romana e, sul retro, la quadriga.
@@ -152,7 +153,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Stile PS2
 
 - Filtro leggero: immagine a 720 righe, morbida e con i bordi lisciati, e una correzione colore che cambia con l'ora: giorno caldo e saturo senza bianchi bruciati, tramonto arancio, notte blu scura con la luna che fa ombre e le pozze dei lampioni che si staccano.
-- I fari si accendono al tramonto col loro ritmo vero (Punta Palascia un lampo ogni 5 secondi, Leuca tre ogni 15, Torre San Giovanni due secondi accesa e due spenta).
+- I fari si accendono al tramonto col loro ritmo vero (Punta Palascia un lampo ogni 5 secondi, Leuca tre ogni 15, Torre San Giovanni due secondi accesa e due spenta, San Cataldo due accesa e tre spenta).
 - Luce ambiente a tre toni (cielo, orizzonte, riflesso della pietra da terra); texture piccole ma filtrate, misure degli edifici vere (DBT Puglia).
 - Le regole sono in [STILE.md](STILE.md).
 
@@ -285,6 +286,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   | Lancetta Flavio (585) | Berlina del 1971 a tre volumi: scudo grande in mezzo alla mascherina, quattro fari tondi, paraurti e cornici cromate, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 95-98%, 89% davanti (il disegno non mostra il sotto) |
   | Lancetta Aurelio (507) | Scoperta a due posti del 1956: scudo che sporge dal muso, parabrezza avvolgente, paraurti spezzati, ruote a raggi, sedili di cuoio, volante di legno, sportelli che si aprono | Disegno a quattro viste e scheda tecnica: 96-97% |
   | Alfa Remo Giulietto (540) | Compatta a cinque porte del 2010: scudetto cromato con la targa di lato, fari a goccia scuri coi led, maniglie dietro nascoste nel finestrino, fanali a lama, spoiler, sportelli davanti che si aprono | Disegno di fianco, davanti e dietro, due foto e scheda tecnica: 92-97% |
+  | Maserotti Cinqueporte (580) | Ammiraglia sportiva del 2008-2012: griglia ovale cromata a stecche con la V in alto, nervature a V sul cofano, tre prese d'aria per parafango, finestrini bordati di cromo, fanali a triangolo, quattro scarichi, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 94-97% |
   | Ciaone 50 (481) | Motorino a pedali | Quattro foto vere dello stesso esemplare (`Tools/foto_veicolo.py`) |
   | Gilerra Saturnu 500 (523) | Moto rossa dei primi anni '50 col motore tutto a vista: alette, carburatore, catena, scarico, cavi | Sei foto, allo stesso modo |
 

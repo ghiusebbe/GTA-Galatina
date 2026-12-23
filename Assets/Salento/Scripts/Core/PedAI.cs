@@ -32,6 +32,9 @@ namespace Salento.Core
         float m_fireAt;
         bool m_sawTarget;
         float m_dopoRialzo;   // quanto aspetta dopo che il bersaglio steso si è rialzato
+        // Risse, tarate con Tools/simula_scontri.py (dic 2026): con 0,35-1,3 s e senza turni, tre con la mazza si vincevano la metà delle volte
+        const float AttesaRialzoMin = 1.5f, AttesaRialzoMax = 3f;
+        const float TurnoRissa = 1f;   // secondi fra due colpi di nemici diversi sullo stesso bersaglio
         int m_burstLeft, m_magLeft = -1, m_officer = -1;
 
         void Awake()
@@ -142,14 +145,17 @@ namespace Salento.Core
             if (flatDir.sqrMagnitude > 0.001f) flatDir.Normalize();
             me.Heading = flatDir;
 
-            // a mani nude o con la mazza non si infierisce su chi è a terra: si aspetta che si rialzi, e un attimo in più
+            // a mani nude o con la mazza non si infierisce su chi è a terra: si aspetta che si rialzi e gli si lascia il tempo
+            // di rimettersi in guardia, ognuno col suo (in tre non colpiscono nello stesso istante)
             if (!w.IsFirearm && victim.ATerra)
             {
-                if (m_dopoRialzo <= 0f) m_dopoRialzo = Random.Range(0.35f, 1.3f);   // ognuno il suo tempo: in tre non colpiscono nello stesso istante
+                if (m_dopoRialzo <= 0f) m_dopoRialzo = Random.Range(AttesaRialzoMin, AttesaRialzoMax);
                 m_fireAt = Mathf.Max(m_fireAt, Time.time + m_dopoRialzo);
                 return;
             }
             m_dopoRialzo = 0f;
+            // uno alla volta: se un altro l'ha appena colpito, aspetta il suo turno
+            if (!w.IsFirearm && Time.time - victim.UltimaBotta < TurnoRissa) return;
 
             // Tattica con armi da fuoco: strafe laterale in mira (2 layer Animator!) + accovacciamento periodico
             if (w.IsFirearm)
