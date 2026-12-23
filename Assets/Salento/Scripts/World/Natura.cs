@@ -56,13 +56,13 @@ namespace Salento.World
             return c >= 0 && r >= 0 && c < m_lato && r < m_lato ? m_classe[r * m_lato + c] : (byte)0;
         }
 
-        /// <summary>Che cosa cresce in quel punto dentro un paese: 0 dove c'è il paese, un sentiero, o il paese non ha questi dati.</summary>
+        /// <summary>Che cosa cresce in quel punto dentro un paese: 0 dove c'è il paese, un sentiero, la spiaggia, o il paese non ha questi dati.</summary>
         public static int NelPaese(float x, float z)
         {
             foreach (var n in s_paesi.Values)
             {
                 byte v = n.Leggi(x, z);
-                if (v != 0) return v < Spiazzo ? v : 0;
+                if (v != 0) return v < Spiazzo && v != Suolo.Spiaggia ? v : 0;
             }
             return 0;
         }
