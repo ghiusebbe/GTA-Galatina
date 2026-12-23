@@ -55,13 +55,13 @@
         },
         {
           "speaker": "Ninetta",
-          "text": "Hai tre minuti."
+          "text": "Hai cinque minuti."
         }
       ]
     },
     {
       "type": "timer",
-      "seconds": 180
+      "seconds": 300
     },
     {
       "type": "goto",
