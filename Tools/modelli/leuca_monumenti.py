@@ -593,7 +593,12 @@ def croce1901():
         (ax, ay), (bx, by), (cx, cy), (dx, dy) = basso[i], alto[i], alto[j], basso[j]
         L, l = math.dist(basso[i], basso[j]), math.dist(alto[i], alto[j])
         n = ((dy - ay), .9, -(dx - ax))
-        P.faccia([(ax, 0, ay), (bx, H, by), (cx, H, cy), (dx, 0, dy)], [(i * .3 - L / 4.8, 0), (i * .3 - l / 4.8, H / 2.4), (i * .3 + l / 4.8, H / 2.4), (i * .3 + L / 4.8, 0)], n)
+        def pt(u, h):                                   # u = -1 (sinistra) o 1; la faccia è in due pezzi perché in gioco i piedi seguono il terreno
+            t, (x0, y0), (x1, y1) = h / H, (ax, ay) if u < 0 else (dx, dy), (bx, by) if u < 0 else (cx, cy)
+            return (x0 + (x1 - x0) * t, h, y0 + (y1 - y0) * t), (i * .3 + u * (L + (l - L) * t) / 4.8, h / 2.4)
+        for h0, h1 in ((0, .9), (.9, H)):
+            q = [pt(-1, h0), pt(-1, h1), pt(1, h1), pt(1, h0)]
+            P.faccia([v for v, _ in q], [w for _, w in q], n)
         m.quadro("leuca_scuro", basso[i], basso[j], -1.2, 0, 2.4)
     m.piatto("leuca_scuro", alto, H, 2.4)
     m.modanatura("leuca_filari", quadrato(c, .60, .60, 0), [(.18, H), (.18, H + .18), (.12, H + .19), (.05, H + .28), (0, H + .42), (-.04, H + .62)], 2.0, False)
