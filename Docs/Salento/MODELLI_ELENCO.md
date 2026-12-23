@@ -8,10 +8,10 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 90 modelli propri sulla mappa | 4 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 90 modelli propri sulla mappa | 4 paesi senza nessun modello proprio (monumento già scelto per tutti); 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
-| Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
+| Veicoli | 71 su 71 hanno un modello: 16 nostri, 49 da Sketchfab | 6 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
@@ -246,9 +246,29 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Paese | Luogo proposto | Note |
 |---|---|---|
 | Noha | Torre dell'orologio e Casiceddhre | |
-| Cutrofiano | da scegliere | la Fornace delle ceramiche è una scatola con un camino |
-| Sogliano Cavour | da scegliere | il Frantoio ipogeo (fittizio) è una scatola con l'insegna |
-| Corsano | da scegliere, per esempio la Chiesa di Santa Sofia | ha solo la stazione uguale per tutti |
+| Cutrofiano | Chiesa Madre di Nostra Signora della Neve | scelta il 23/12/2026: facciata a due ordini, rosoni sul fianco e campanile con la cupola di maioliche; [una foto buona di tre quarti](https://commons.wikimedia.org/wiki/Category:Churches_in_Cutrofiano), retro da stimare; oggi è una chiesa generica alta 27 m. Scartato Palazzo Filomarini: facciata piatta |
+| Sogliano Cavour | Chiesa di Maria Santissima Annunziata (1660) | scelta il 23/12/2026: portale scolpito con le statue; [due foto intere di fronte](https://commons.wikimedia.org/wiki/Category:Churches_in_Sogliano_Cavour), fianchi da stimare; accanto ha un edificio basso con le bandiere, da fare insieme |
+| Corsano | Chiesa dell'Immacolata (Settecento) | scelta il 23/12/2026: facciata barocca mossa a due ordini con campanile a vela; [una foto intera del 2025](https://commons.wikimedia.org/wiki/Category:Corsano), retro da stimare. In gioco la facciata è sul lato lungo a nord, dalle foto pare sul lato corto a est: da controllare. Riserva: Santa Sofia (1939), in centro |
+
+### Scelti in più il 23/12/2026
+
+Monumenti e luoghi famosi che mancavano da questa lista, nell'ordine consigliato. Il numero di foto è quello della categoria di
+Wikimedia Commons: le foto non sono ancora state guardate una a una. Prima di modellare si controlla il punto sulla foto aerea.
+
+| Paese | Luogo | Foto | Note |
+|---|---|---|---|
+| Lecce | Porta Rudiae | [36](https://commons.wikimedia.org/wiki/Category:Porta_Rudiae_%28Lecce%29) | in gioco è una scatola alta 2,6 m; con Porta Napoli (fatta) e San Biagio chiude il giro delle porte |
+| Lecce | Porta San Biagio | [29](https://commons.wikimedia.org/wiki/Category:Porta_San_Biagio_%28Lecce%29) | in gioco è una scatola alta 4,9 m, vicino al Monumento ai Caduti già fatto |
+| Santa Maria di Leuca | Ville dell'Ottocento sul lungomare: Episcopo, Mellacqua, La Meridiana | [20](https://commons.wikimedia.org/wiki/Category:Villas_in_Santa_Maria_di_Leuca) | oggi sono case qualsiasi col nome giusto; da contare le foto di ogni villa |
+| San Foca, litoranea | Grotta della Poesia e torre diroccata di Roca Vecchia | [41 e 32](https://commons.wikimedia.org/wiki/Category:Grotta_della_Poesia) | luogo nuovo, a circa 230 m dalla litoranea; ci si potrebbe tuffare (serve codice); 40.28586, 18.42963 |
+| Otranto | Cava di bauxite col laghetto | [30](https://commons.wikimedia.org/wiki/Category:Otranto_bauxite_mine) | luogo nuovo: terra rossa e acqua verde; è terreno da scavare più che un modello; punto da prendere sulla mappa vera |
+| Soleto | Chiesetta di Santo Stefano | [12](https://commons.wikimedia.org/wiki/Category:Santo_Stefano_%28Soleto%29) | piccola, in centro; famosa per gli affreschi, che non si copiano dalle foto |
+| Nardò | Castello Acquaviva | [7](https://commons.wikimedia.org/wiki/Category:Castello_di_Nard%C3%B2) | la piazza e le chiese ci sono, il castello no; 40.17621, 18.03118 |
+| Lecce | Teatro romano | [44](https://commons.wikimedia.org/wiki/Category:Ancient_Roman_theatre_%28Lecce%29) | scavato sotto la strada come l'Anfiteatro già fatto: va scavato il terreno |
+| Torre dell'Orso, litoranea | Faraglioni delle Due Sorelle | [5](https://commons.wikimedia.org/wiki/Category:Due_sorelle_%28Torre_dell'Orso%29) | luogo nuovo, in mare, a circa 210 m dalla litoranea; 40.26982, 18.43688 |
+
+Scartati per ora, senza una categoria di foto trovata: Porta Alfonsina a Otranto (c'è già nelle mura), Abbazia di Cerrate, Chiesa dei Diavoli a Tricase.
+Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 
 ### Edifici importanti ancora generici negli altri paesi
 
