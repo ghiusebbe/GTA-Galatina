@@ -1,0 +1,91 @@
+{
+ "nota": "Metri; X lungo la facciata (da sinistra a destra visto dalla piazza), Y verso il mare, z = 0 sulla strada allo spigolo ovest del recinto; origine nel punto del luogo. Camere: X, Y, z, giro, inclinazione, rollio in radianti, focale in frazioni del lato lungo dell'immagine (centro ottico al centro).",
+ "misure": {
+  "casa_x_sinistra": -15.192,
+  "casa_x_destra": 13.359,
+  "casa_y_piazza": -1.888,
+  "casa_y_mare": 10.372,
+  "parapetto_cima": 8.6,
+  "cornicione_cima": 7.606,
+  "cornicione_sporgenza": 0.435,
+  "recinto_x_sinistra": -35.291,
+  "recinto_x_destra": 32.86,
+  "recinto_y_piazza": -26.517,
+  "recinto_y_mare": 18.612,
+  "recinto_cima": 2.127,
+  "torre_asse_x": -0.974,
+  "torre_asse_y": 7.781,
+  "torre_raggio_spigolo_a_8_m": 2.835,
+  "torre_rastremazione": 0.045,
+  "ballatoio_piano": 22.459,
+  "ballatoio_sotto": 21.921,
+  "ballatoio_raggio": 2.904,
+  "fusto_cima": 20.434,
+  "ripresa_intonaco_alta": 15.915,
+  "ripresa_intonaco_bassa": 14.087,
+  "casotto_se_x": 16.863,
+  "casotto_se_y": 1.067,
+  "casotto_se_cima": 6.587
+ },
+ "lente_centro": [
+  -0.97,
+  7.78,
+  24.35
+ ],
+ "cortile_sulla_strada": 0.8,
+ "soglia_porte": 2.57,
+ "camere": {
+  "lo": [
+   21.2644,
+   -44.4537,
+   2.7824,
+   -0.3995,
+   0.166,
+   -0.0096,
+   1.39
+  ],
+  "ca2": [
+   -51.84,
+   -34.9182,
+   1.5843,
+   0.7688,
+   0.2102,
+   -0.0117,
+   0.9149
+  ],
+  "km": [
+   -49.874,
+   31.7168,
+   0.6822,
+   1.5943,
+   0.2585,
+   -0.0226,
+   0.7542
+  ],
+  "ca": [
+   61.1849,
+   73.7171,
+   2.0782,
+   -2.2662,
+   0.0046,
+   0.0036,
+   0.6668
+  ],
+  "ca3": [
+   -45.0395,
+   22.6746,
+   0.4838,
+   1.7834,
+   0.2035,
+   -0.0027,
+   0.9799
+  ]
+ },
+ "scarto_mediano_punti": {
+  "lo": 0.95,
+  "ca2": 0.95,
+  "km": 1.2,
+  "ca": 0.67,
+  "ca3": 1.36
+ }
+}
