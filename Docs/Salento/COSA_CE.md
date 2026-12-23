@@ -83,7 +83,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Modellati sul vero, con colonne, telamoni, santi scolpiti, stemmi e iscrizioni:
   - **Galatina**: la Chiesa Madre e la Torre dell'Orologio.
   - **Lecce**: Santa Croce, la Colonna di Sant'Oronzo, la Basilica del Rosario, Sant'Irene dei Teatini (con la porta di rame verde e la lupa della città sotto il leccio), San Matteo (con la facciata curva, la "colonna del diavolo" e il campanile a vela) e il Sedile con la chiesetta di San Marco (si entra nella sala a vetri, dove c'è la statua antica di Sant'Oronzo). Accanto al Sedile, l'anfiteatro romano scavato nella piazza: si scende sul camminamento, fra i pilastri e gli archi in rovina, sulle gradinate e nell'arena, quasi 7 metri sotto.
-  - **Nardò**: la Cattedrale, con la facciata del Settecento e il campanile; San Domenico; il Tempietto dell'Osanna in mezzo alla rotatoria fuori Porta San Paolo, dove si sale dalla passerella.
+  - **Nardò**: la Cattedrale, con la facciata del Settecento e il campanile; il Teatro Comunale, con la scalinata e i lampioni; San Domenico; il Tempietto dell'Osanna in mezzo alla rotatoria fuori Porta San Paolo, dove si sale dalla passerella.
   - **Soleto**: la Guglia di Raimondello.
   - **Gallipoli**: la Cattedrale di Sant'Agata.
   - **Galatone**: il Santuario del Crocifisso, e adesso tutto il suo centro storico.
