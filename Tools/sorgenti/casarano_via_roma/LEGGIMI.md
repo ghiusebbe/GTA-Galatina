@@ -41,4 +41,4 @@ stata lasciata fuori: è in cima alla collina, e tutto attorno la carta dà 106,
 - I quattro gradini del cortile in (66, -232), in fondo alla corte II Roma (21, -160) e davanti alla chiesa (107, -287): poche decine di centimetri, e dalla
   carta non si capisce da che parte salgono.
 - Le scalinate senza un dislivello fra due vie: San Domenico, Chiesa Madre, Piazza Umberto I, Tribunale.
-- La scalinata del santuario della Madonna della Campana: è sulla collina, fuori dalla mappa di Casarano.
+- Il santuario della Madonna della Campana e la sua collina: non controllati.
