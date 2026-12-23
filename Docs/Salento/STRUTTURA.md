@@ -83,6 +83,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/scolpire.py   statue e rilievi senza Blender: forme fuse, lisciate e sfoltite, con le ombre delle pieghe
   modelli/leuca_monumenti.py  colonna, portico, croci e colonna romana di Leuca, senza Blender
   modelli/leuca_faro.py  il faro di Leuca, senza Blender
+  modelli/leuca_cascata.py  cascata e scalinate di Leuca, senza Blender: modello, acqua, livelli del terreno e piante (l'acqua la muove World/Cascata.cs)
+  modelli/arbusti.py    oleandri, lentischi e palme nane leggeri per aiuole e giardini, senza Blender
   fbx_modello.py        rifà forme e colori di un modello dentro il suo FBX, senza Blender: nomi e prefab restano gli stessi
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender
   modelli/palazzi.py    facciate, insegne e pezzi dei condomini (balconi, tende, panni, condizionatori...), senza Blender: li monta World/OsmTownBuilder.Palazzi.cs

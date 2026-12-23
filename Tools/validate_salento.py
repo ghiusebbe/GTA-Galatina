@@ -201,6 +201,21 @@ def main():
             except (KeyError, ValueError, AttributeError) as e:
                 errors.append(f"POI '{p['id']}': campo fontana scritto male ({e!r})")
 
+        if p.get("cascata"):                       # acqua che scorre a certe ore (World/Cascata.cs)
+            k = p["cascata"]
+            pezzo = os.path.join(ROOT, "Props", str(k.get("acqua")) + ".json")
+            if not os.path.exists(pezzo):
+                errors.append(f"POI '{p['id']}': la cascata usa il pezzo '{k.get('acqua')}', che non c'è in Props/")
+            else:
+                nomi_acqua = {m["name"] for m in json.load(open(pezzo, encoding="utf-8"))["materials"]}
+                if not nomi_acqua <= {"ferma", "schiuma", "velo", "bolle"} or not nomi_acqua - {"ferma"}:
+                    errors.append(f"POI '{p['id']}': materiali dell'acqua sconosciuti in '{k['acqua']}': {sorted(nomi_acqua)}")
+            if not (0 <= k.get("dalle", -1) <= 24 and 0 <= k.get("alle", -1) <= 24) or k["dalle"] == k["alle"]:
+                errors.append(f"POI '{p['id']}': orari della cascata sbagliati (da 0 a 24, diversi fra loro)")
+            for campo, quanti in (("fari", 3), ("tonfi", 4)):
+                if any(not re.fullmatch(r"-?\d+(\.\d+)?(,-?\d+(\.\d+)?){%d}" % (quanti - 1), v) for v in k.get(campo, "").split(";") if v):
+                    errors.append(f"POI '{p['id']}': '{campo}' della cascata vuole {quanti} numeri per punto")
+
     for r in world["roads"]:
         for s in r["towns"]:
             if s not in towns and s not in pois:
@@ -505,8 +520,8 @@ def main():
                 nome, _, resto = voce.partition(":")
                 if nome.strip() not in libreria:
                     errors.append(f"world.json: '{campo}' di '{p['id']}': '{nome}' non c'è in Props/")
-                if not numeri(resto.split(","), (2, 3, 4)):
-                    errors.append(f"world.json: '{campo}' di '{p['id']}': '{voce}' non è nome:x,z[,scala[,giro]]")
+                if not numeri(resto.split(","), (2, 3, 4, 5)):
+                    errors.append(f"world.json: '{campo}' di '{p['id']}': '{voce}' non è nome:x,z[,scala[,giro[,su]]]")
 
     # --- versioni da lontano dei veicoli (Tools/veicoli_lontani.py): senza, l'auto resta intera; vecchie, si vede un'altra auto
     da_rifare = []

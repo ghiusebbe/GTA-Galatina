@@ -270,13 +270,13 @@ def fitto(punti, passo):
     return [tuple(np.interp(s[-1] * i / m, s, [p[j] for p in c]) for j in range(3)) for i in range(m + 1)]
 
 
-def fascia(mat, punti, raggi, passo, s=1, lati_=10):
+def fascia(mat, punti, raggi, passo, s=1, lati_=10, fondo=0.15):
     """rotolo fasciato: le pieghe del nastro girano attorno di sbieco."""
     lung, m = [0.0], len(punti)
     for a, b in zip(punti, punti[1:]):
         lung.append(lung[-1] + math.dist(a, b))
     raggi = [float(np.interp(i / (m - 1), np.linspace(0, 1, len(raggi)), raggi)) for i in range(m)]
-    tubo(mat, punti, raggi, lati_, lambda i, a: 0.90 + 0.17 * abs(math.sin(1.5 * a * s + math.pi * lung[i] / passo)) ** 0.7)
+    tubo(mat, punti, raggi, lati_, lambda i, a: 1.05 - fondo * (1 - abs(math.sin(a * s + math.pi * lung[i] / passo)) ** 0.6))
 
 
 # ---- piedistallo ---------------------------------------------------------------------------------------------------------
@@ -317,7 +317,7 @@ def faccia(k):
     for s in SX:
         x0, x1 = sorted((s * 0.555, s * 0.735))
         kit.wedge(PI, x0, x1, [(B - 0.05, 5.255), (B + 0.140, 5.255), (B + 0.146, 5.262), (B + 0.146, 5.432), (B - 0.05, 5.432)])
-        g = [(B - 0.05, 4.965)] + [(B + 0.035 + 0.090 * math.cos(math.radians(a)), 5.045 + 0.082 * math.sin(math.radians(a))) for a in range(-100, 40, 15)] + [(B + 0.122, 5.180), (B + 0.136, 5.250), (B - 0.05, 5.250)]
+        g = [(B - 0.05, 4.965)] + [(B + 0.035 + 0.090 * math.cos(math.radians(a)), 5.045 + 0.082 * math.sin(math.radians(a))) for a in range(-100, 40, 15)] + [(B + 0.122, 5.180), (B + 0.136, 5.256), (B - 0.05, 5.256)]
         kit.wedge(PI, x0 + 0.004, x1 - 0.004, g)
         for e in (x0 + 0.004, x1 - 0.004):                              # occhio della voluta sul fianco
             q = 1 if e > (x0 + x1) / 2 else -1
@@ -396,9 +396,9 @@ def festone(k):
     for s in SX:
         q = [(s * x, z, d) for x, z, d in c]
         alloro(q[:1:-1], 0.108, (0, 0.2, 1))
-        fascia(CH, fitto([q[2], q[1], (s * 0.006, 6.770, 1.375)], 0.026), [0.104, 0.116, 0.114, 0.108], 0.085, s, 12)
+        fascia(CH, fitto([q[2], q[1], (s * 0.006, 6.770, 1.375)], 0.019), [0.106, 0.118, 0.116, 0.110], 0.076, s, 14, 0.24)
         # sopra la borchia il rotolo è fasciato e gira in giù
-        fascia(CH, fitto([q[4], (s * 0.655, 6.965, 1.115), (s * 0.755, 6.985, 1.100), (s * 0.838, 6.925, 1.100), (s * 0.862, 6.840, 1.100)], 0.030), [0.100, 0.094], 0.085, -s, 12)
+        fascia(CH, fitto([q[4], (s * 0.655, 6.965, 1.115), (s * 0.755, 6.985, 1.100), (s * 0.838, 6.925, 1.100), (s * 0.862, 6.840, 1.100)], 0.019), [0.102, 0.096], 0.076, -s, 14, 0.24)
         bottone(CH, s * 0.725, 6.825, 0.100, 1.135, 0.085)
         alloro([(s * 0.862, 6.850, 1.100), (s * 0.862, 6.62, 1.105), (s * 0.866, 6.44, 1.125), (s * 0.880, 6.28, 1.175), (s * 0.915, 6.15, 1.260)], 0.090, (0, 0.3, 1))
         scultura.chiocciola(CH, s * 0.540, 6.735, 0.066, 1.02, 1.130, -s, 1.4, 0.34)
@@ -410,7 +410,7 @@ def festone(k):
 
 def nappa(s):
     """capo del festone che scavalca la cornice e pende sotto con un ricciolo: anello, pieghe, voluta."""
-    fascia(CH, fitto([(s * 0.905, 6.175, 1.235), (s * 0.985, 6.085, 1.340), (s * 1.050, 5.990, 1.435), (s * 1.068, 5.880, 1.440)], 0.034), [0.090, 0.060], 0.085, s, 10)
+    fascia(CH, fitto([(s * 0.905, 6.175, 1.235), (s * 0.985, 6.085, 1.340), (s * 1.050, 5.990, 1.435), (s * 1.068, 5.880, 1.440)], 0.020), [0.092, 0.062], 0.076, s, 12, 0.24)
     p = [(1.115, 5.90), (1.005, 5.90), (0.985, 5.78), (0.945, 5.67), (0.865, 5.60), (0.845, 5.52), (0.870, 5.435), (0.930, 5.400), (1.010, 5.420), (1.085, 5.500), (1.125, 5.620), (1.130, 5.760)]
     prism(CH, [(s * x, z) for x, z in p], 1.05, 1.350)
     for a, b, c, e in ((1.095, 1.108, 1.075, 0.985), (1.062, 1.068, 1.030, 0.955), (1.028, 1.026, 0.975, 0.905)):

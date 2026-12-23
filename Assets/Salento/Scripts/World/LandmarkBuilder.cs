@@ -63,6 +63,7 @@ namespace Salento.World
                 Vector3 q = p + r * new Vector3(x, 0f, z);
                 float yaw = Mathf.Abs(Mathf.RoundToInt(q.x * 7.3f + q.z * 3.1f)) % 360;
                 if (n.Length > 3 && float.TryParse(n[3], stile, inv, out float giro)) yaw = r.eulerAngles.y + giro;
+                if (n.Length > 4 && float.TryParse(n[4], stile, inv, out float su)) q.y += su;     // su un'aiuola o una roccia del modello
                 lib.Add(nome, solid, deco, q, yaw, s, fondi: fondi);
                 if (paese != null)
                     foreach (var l in lib.Luci(nome)) Lampioni.AddTesta(paese, q + Quaternion.Euler(0f, yaw, 0f) * l * s);
@@ -178,6 +179,7 @@ namespace Salento.World
                 Arredi(poi.arredi, p, r, solid, deco, m, paese: poi.town);
                 CambiLuogo.Crea(poi, p, r, world.BuildParent, m);
                 Muretti(poi, p, r, solid, m);
+                Cascata.Crea(p, r, world.BuildParent, poi.cascata, m);
                 return;
             }
 
