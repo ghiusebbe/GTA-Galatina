@@ -246,9 +246,9 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Paese | Luogo proposto | Note |
 |---|---|---|
 | Noha | Torre dell'orologio e Casiceddhre | |
-| Cutrofiano | da scegliere | la Fornace delle ceramiche è una scatola con un camino |
-| Sogliano Cavour | da scegliere | il Frantoio ipogeo (fittizio) è una scatola con l'insegna |
-| Corsano | da scegliere, per esempio la Chiesa di Santa Sofia | ha solo la stazione uguale per tutti |
+| Cutrofiano | Chiesa Madre di Nostra Signora della Neve | scelta il 23/12/2026: facciata a due ordini, rosoni sul fianco e campanile con la cupola di maioliche; [una foto buona di tre quarti](https://commons.wikimedia.org/wiki/Category:Churches_in_Cutrofiano), retro da stimare; oggi è una chiesa generica alta 27 m. Scartato Palazzo Filomarini: facciata piatta |
+| Sogliano Cavour | Chiesa di Maria Santissima Annunziata (1660) | scelta il 23/12/2026: portale scolpito con le statue; [due foto intere di fronte](https://commons.wikimedia.org/wiki/Category:Churches_in_Sogliano_Cavour), fianchi da stimare; accanto ha un edificio basso con le bandiere, da fare insieme |
+| Corsano | Chiesa dell'Immacolata (Settecento) | scelta il 23/12/2026: facciata barocca mossa a due ordini con campanile a vela; [una foto intera del 2025](https://commons.wikimedia.org/wiki/Category:Corsano), retro da stimare. In gioco la facciata è sul lato lungo a nord, dalle foto pare sul lato corto a est: da controllare. Riserva: Santa Sofia (1939), in centro |
 
 ### Edifici importanti ancora generici negli altri paesi
 
