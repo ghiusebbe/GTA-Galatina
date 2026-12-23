@@ -1,0 +1,114 @@
+{
+ "fonte": "getoutlines.com, CC BY 4.0. Tavola 'Alfa Romeo 164 1988' (https://getoutlines.com/blueprints/61/1988-alfa-romeo-164-sedan-blueprints, 1200x604 px, 175 px/m), quattro viste, riportata a 480 px/m. Controllata con 'Alfa Romeo 164 1991' (https://getoutlines.com/blueprints/62/1991-alfa-romeo-164-sedan-blueprints, 1055x541 px, 155 px/m), piu' pulita, messa alla stessa scala: fari, colori, specchietti. Scala dal passo 2,66; tornano lunghezza 4,56 e larghezza 1,75-1,77 (scheda 4,555 e 1,760), altezza 1,38 (scheda 1,39). Auto disegnata carica: terra abbassata di 3 cm. Il confronto finale (Tools/tavola_disegno.py confronta) e' fatto col 62: il tratto del 61 e' interrotto e il riempimento entra nella sagoma.",
+ "soglia": 150,
+ "viste": {
+  "fianco": {
+   "box": [
+    10,
+    15,
+    2300,
+    765
+   ],
+   "origine": [
+    1160,
+    760
+   ],
+   "scala": 480,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     522,
+     614,
+     148
+    ],
+    [
+     1798,
+     614,
+     148
+    ]
+   ],
+   "semi": [
+    [
+     1160,
+     720
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    10,
+    815,
+    2300,
+    1765
+   ],
+   "origine": [
+    1160,
+    1290
+   ],
+   "scala": 480,
+   "assi": [
+    1,
+    1
+   ],
+   "semi": [
+    [
+     2290,
+     825
+    ],
+    [
+     2290,
+     1755
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    2360,
+    15,
+    3440,
+    765
+   ],
+   "origine": [
+    2900,
+    760
+   ],
+   "scala": 480,
+   "assi": [
+    1,
+    -1
+   ],
+   "semi": [
+    [
+     2900,
+     735
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    2360,
+    900,
+    3440,
+    1665
+   ],
+   "origine": [
+    2900,
+    1660
+   ],
+   "scala": 480,
+   "assi": [
+    -1,
+    -1
+   ],
+   "semi": [
+    [
+     2900,
+     1640
+    ]
+   ]
+  }
+ }
+}

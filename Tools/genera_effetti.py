@@ -8,6 +8,7 @@ Texture disegnate per gli effetti particellari (nessuna foto, niente asset ester
   Assets/Salento/Resources/Salento/Effetti/lampo.png       lampo di bocca dell'arma visto di fronte, RGB su nero
   Assets/Salento/Resources/Salento/Effetti/scintilla.png   puntino luminoso allungato (scintille, braci), RGB su nero
   Assets/Salento/Resources/Salento/Effetti/acqua.png       velo d'acqua di uno zampillo, che si ripete nei due versi (World/Fontana.cs), RGBA
+  Assets/Salento/Resources/Salento/Effetti/cascata.png     acqua bianca che scende, che si ripete nei due versi (World/Cascata.cs), RGBA
   Assets/Salento/Resources/Salento/Effetti/goccia.png      goccia, RGBA
   Assets/Salento/Resources/Salento/Effetti/cerchio.png     cerchio che si allarga sull'acqua, RGBA
   Assets/Salento/Resources/Salento/Effetti/alone.png       chiarore di un faro sott'acqua, RGB su nero
@@ -203,6 +204,18 @@ def acqua():
     return (np.clip(np.dstack([v * 0.95, v * 0.99, v * 1.02, alfa]), 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
+def cascata():
+    """Acqua bianca che scende (World/Cascata.cs): fili lunghi lungo la corrente, schiuma, buchi da cui si vede la roccia."""
+    n = 256
+    fili = _rumore_ripetuto(n, 1.6, 26, 51)
+    grumi = _rumore_ripetuto(n, 5.0, 12, 52)
+    bolle = _rumore_ripetuto(n, 1.4, 2.2, 53)
+    a = np.clip((fili * 0.55 + grumi * 0.45 - 0.36) / 0.26, 0, 1)
+    alfa = np.clip(0.30 + 0.66 * a + 0.20 * (bolle - 0.5), 0, 1)
+    v = 0.70 + 0.26 * a + 0.16 * (bolle - 0.5)
+    return (np.clip(np.dstack([v * 0.96, v, v * 1.02, alfa]), 0, 1) * 255 + 0.5).astype(np.uint8)
+
+
 def _tondo(n):
     y, x = np.mgrid[0:n, 0:n].astype(np.float32)
     return np.hypot((x + 0.5) / n * 2 - 1, (y + 0.5) / n * 2 - 1)
@@ -265,7 +278,7 @@ def main():
     Image.fromarray(lampo(), "RGB").save(os.path.join(OUT, "lampo.png"))
     Image.fromarray(scintilla(), "RGB").save(os.path.join(OUT, "scintilla.png"))
     Image.fromarray(alone(), "RGB").save(os.path.join(OUT, "alone.png"))
-    for nome, f in (("acqua", acqua), ("goccia", goccia), ("cerchio", cerchio)):
+    for nome, f in (("acqua", acqua), ("cascata", cascata), ("goccia", goccia), ("cerchio", cerchio)):
         Image.fromarray(f(), "RGBA").save(os.path.join(OUT, nome + ".png"))
     print("scritte le texture in", os.path.normpath(OUT))
     if "--anteprima" in sys.argv:

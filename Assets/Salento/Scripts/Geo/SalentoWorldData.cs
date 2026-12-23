@@ -145,8 +145,8 @@ namespace Salento.Geo
         /// <summary>Verso della facciata: 0 = sud, 90 = ovest, 180 = nord, 270 = est.</summary>
         public float heading;
         /// <summary>Alberi e arredi della libreria (Resources/Salento/Props) messi attorno al modello 3D:
-        /// "nome:x,z[,scala[,giro]]" separati da ';' (x = est, z = nord, in metri dal punto del luogo; giro in gradi, a caso se
-        /// manca). Es. "pino_1:7.4,7.4;leccio_2:-6,3,0.9".</summary>
+        /// "nome:x,z[,scala[,giro[,su]]]" separati da ';' (x = est, z = nord, in metri dal punto del luogo; giro in gradi, a caso se
+        /// manca; su = metri sopra il terreno, per un'aiuola o una roccia del modello). Es. "pino_1:7.4,7.4;leccio_2:-6,3,0.9".</summary>
         public string arredi;
         /// <summary>Muretti a secco attorno al luogo: spezzate "x,z;x,z;..." separate da '|', nelle stesse coordinate di 'arredi'.
         /// Sono quelli delle strade (Muretto): pietre vere da vicino, collisione, si scavalcano.</summary>
@@ -170,6 +170,8 @@ namespace Salento.Geo
         public FaroData faro;
         /// <summary>Acqua che si muove dentro la vasca di un modello (zampilli, spruzzi, suono, fari di notte): vedi World/Fontana.cs.</summary>
         public FontanaData fontana;
+        /// <summary>Cascata che si apre a orari fissi, con l'acqua in un pezzo della libreria: vedi World/Cascata.cs.</summary>
+        public CascataData cascata;
     }
 
     /// <summary>Un cambiamento del luogo legato a una missione. "prima" e "dopo" si scrivono come "arredi"; "fuochi" sono i punti
@@ -194,6 +196,20 @@ namespace Salento.Geo
         public int lampi = 1;
         /// <summary>Luce fissa, che non gira: secondi in cui resta accesa in ogni periodo. 0 = gira.</summary>
         public float acceso;
+    }
+
+    /// <summary>Acqua che scorre solo a certe ore. Punti in metri nel modello: x = est, y = altezza, z = nord.</summary>
+    [Serializable]
+    public class CascataData
+    {
+        /// <summary>Pezzo della libreria (Resources/Salento/Props) con le forme dell'acqua: materiali "ferma", "schiuma", "velo" e "bolle".</summary>
+        public string acqua;
+        /// <summary>Ora di apertura e di chiusura, da 0 a 24 (20.5 = le otto e mezza di sera).</summary>
+        public float dalle, alle;
+        /// <summary>Fari colorati, accesi di notte quando l'acqua scorre: "x,y,z;...", dalla sorgente in giù. Il rumore segue questa linea.</summary>
+        public string fari;
+        /// <summary>Dove l'acqua batte e schizza: "x,y,z,larghezza;...".</summary>
+        public string tonfi;
     }
 
     /// <summary>Misure in metri nel modello del luogo: x = a destra guardando la facciata, d = verso chi guarda, altezze da terra.</summary>
