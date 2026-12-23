@@ -2,7 +2,7 @@
 
 Sulla Riviera, di fronte al mare, nella città vecchia. Ricetta: `Modelli/gallipoli_san_francesco.py`.
 
-Chiesa e convento dei francescani, del Duecento secondo la tradizione (1217, non confermato), rifatti fra Quattro e Seicento. La facciata in carparo è del 1736, dell'architetto Mauro Manieri: uno schermo a due ordini, col portico sotto e una loggia concava sopra. Dentro, dieci altari barocchi e la cappella "degli Spagnoli" col Malladrone.
+Chiesa e convento dei francescani, del Duecento secondo la tradizione (1217, non confermato), rifatti fra Quattro e Cinquecento. La facciata in carparo è del 1736, dell'architetto Mauro Manieri: uno schermo a due ordini, col portico sotto e una loggia concava sopra. Dentro, dieci altari barocchi e la cappella "degli Spagnoli" col Malladrone.
 
 ## Posizione
 - Il punto del luogo sta 8 m dietro la facciata; `heading` 72,1. L'asse è spostato di 60 cm verso nord rispetto alla mezzeria di OpenStreetMap: così tornano insieme la foto aerea del 2023 e gli spigoli della cappella.
