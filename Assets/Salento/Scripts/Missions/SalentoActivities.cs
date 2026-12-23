@@ -1524,7 +1524,7 @@ namespace Salento.Missions
             GarageVehicleRow(save, 418, "Fiet Ducatone", "Furgone robusto da carico", 140);
             GarageVehicleRow(save, 531, "Lamborghina Trattore R1", "Lento ma inarrestabile", 180);
             GarageVehicleRow(save, 521, "Ducatti Monstro", "Moto sportiva per la litoranea", 200);
-            GarageVehicleRow(save, 580, "Maserotti Cinqueporte", "Lusso e 215+ km/h in Piazza San Pietro", 450);
+            GarageVehicleRow(save, 580, "Maserotti Cinqueporte", "Lusso e 280 km/h in Piazza San Pietro", 450);
             GarageVehicleRow(save, 413, "Ferruri Testadura", "Bassa, larga e cattiva", 600);
             GUILayout.EndScrollView();
         }
