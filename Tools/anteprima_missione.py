@@ -8,7 +8,9 @@ Uso:
   python3 Tools/anteprima_missione.py --distanza <luogo A> <luogo B> [model veicolo]
 
 Le posizioni sono calcolate come in SalentoWorld: paesi e luoghi fuori paese in scala ridotta (proiezione.py),
-luoghi dentro un paese a 1:1 dal centro del paese. I porti in gioco vengono poi agganciati alla costa: qui no.
+luoghi dentro un paese a 1:1 dal centro del paese. I porti vengono poi agganciati alla riva come fa il gioco
+(aggancia_porti): 5 m dentro terra dal mare più vicino. La maschera qui è a quadretti da 4 m, il gioco vicino alla
+riva segue la linea vera: un porto può differire di 2-3 m.
 Un punto che cade dentro una casa della pianta il gioco lo sposta al primo posto libero (FindFreeSpot): qui lo dice,
 perché "davanti alla chiesa" può diventare "sul fianco". Vale per la pianta: i modelli dei luoghi possono sporgere di più.
 In auto la distanza è quella vera sulle strade del gioco e il tempo conta le vie di paese alla loro velocità
@@ -62,9 +64,136 @@ def carica():
         elif p.get("lat"):
             x, y = mondo(p["lat"], p["lon"])
             pos[p["id"]] = (x + ox, y + oy)
+    aggancia_porti(w, pro, pos, paese, locale)
     nomi = {t["id"]: t["name"] for t in w["towns"]}
     nomi.update({p["id"]: p.get("name", p["id"]) for p in luoghi})
     return w, pos, paese, locale, nomi
+
+
+class Maschera:
+    """Terra e mare di un paese di mare, come World/TownLandMask.cs ma senza la riva fine: a quadretti."""
+
+    def __init__(self, centro, dati, raggio):
+        self.c = centro
+        self.raggio, self.lobi = dati.get("radius") or raggio, dati.get("lobi") or []
+        self.meta, self.cella, self.n = dati.get("maskHalf") or self.raggio, dati.get("maskCell") or 4.0, dati["maskSize"]
+        self.terra = [bytearray(self.n) for _ in range(self.n)]
+        tratti, i = dati["maskRuns"], 0
+        for riga in range(self.n):
+            if i >= len(tratti):
+                break
+            quanti = tratti[i]; i += 1
+            for _ in range(quanti):
+                da, lungo = tratti[i], tratti[i + 1]; i += 2
+                for c in range(da, min(da + lungo, self.n)):
+                    self.terra[riga][c] = 1
+
+    def copre(self, p):
+        x, y = p[0] - self.c[0], p[1] - self.c[1]
+        f = math.hypot(x, y) - self.raggio
+        for i in range(0, len(self.lobi) - 2, 3):
+            f = min(f, math.hypot(x - self.lobi[i], y - self.lobi[i + 1]) - self.lobi[i + 2])
+        return f < 0
+
+    def _cella(self, p):
+        return math.floor((p[1] - self.c[1] + self.meta) / self.cella), math.floor((p[0] - self.c[0] + self.meta) / self.cella)
+
+    def e_terra(self, p):
+        r, c = self._cella(p)
+        return 0 <= r < self.n and 0 <= c < self.n and self.terra[r][c] == 1
+
+    def mare_vicino(self, p, lontano=400.0):
+        r0, c0 = self._cella(p)
+        if not (0 <= r0 < self.n and 0 <= c0 < self.n):
+            return None
+        m, meglio, dove = math.ceil(lontano / self.cella), None, None
+        for dr in range(-m, m + 1):
+            r = r0 + dr
+            if not 0 <= r < self.n:
+                continue
+            for dc in range(-m, m + 1):
+                c = c0 + dc
+                if 0 <= c < self.n and not self.terra[r][c] and (meglio is None or dr * dr + dc * dc < meglio):
+                    meglio, dove = dr * dr + dc * dc, (r, c)
+        if dove is None:
+            return None
+        return (self.c[0] - self.meta + (dove[1] + 0.5) * self.cella, self.c[1] - self.meta + (dove[0] + 0.5) * self.cella)
+
+
+_TERRA = {}
+
+
+def terraferma(w, pro, pos):
+    """La funzione "questo punto è su terra?" del gioco (SalentoWorld.IsOnLand) e le maschere dei paesi di mare."""
+    if "f" not in _TERRA:
+        maschere = []
+        for t in w["towns"]:
+            tp = os.path.join(RES, "towns", t["id"] + ".json")
+            if os.path.exists(tp):
+                dati = json.load(open(tp, encoding="utf-8"))
+                if dati.get("maskSize") and dati.get("maskRuns"):
+                    maschere.append(Maschera(pos[t["id"]], dati, t["radius"]))
+        costa = [tuple(float(v) for v in pro.gioco(q["lat"], q["lon"])) for q in w.get("coastline", [])]
+
+        def su_terra(p):
+            for m in maschere:
+                if m.copre(p):
+                    return m.e_terra(p)
+            return _dentro(costa, p[0], p[1]) if costa else True
+
+        _TERRA["f"] = (su_terra, maschere, costa)
+    return _TERRA["f"]
+
+
+def aggancia_porti(w, pro, pos, paese, locale):
+    """I luoghi "porto" il gioco li porta sulla riva (SalentoWorld, dove riempie m_poiPositions): qui lo stesso."""
+    su_terra, maschere, costa = terraferma(w, pro, pos)
+
+    def terra_vicina(p, m):
+        r = m.cella
+        while r < 300:
+            for i in range(16):
+                a = math.radians(i * 22.5)
+                q = (p[0] + math.sin(a) * r, p[1] + math.cos(a) * r)
+                if su_terra(q):
+                    return q
+            r += m.cella
+        return p
+
+    for poi in w["pois"]:
+        if poi.get("landmark") != "porto" or poi["id"] not in pos:
+            continue
+        p = pos[poi["id"]]
+        m = next((x for x in maschere if x.copre(p)), None)
+        if m:
+            if not su_terra(p):
+                p = terra_vicina(p, m)
+            mare = m.mare_vicino(p)
+            if mare:
+                d = math.hypot(mare[0] - p[0], mare[1] - p[1]) or 1.0
+                verso = ((mare[0] - p[0]) / d, (mare[1] - p[1]) / d)
+                cand = (mare[0] - verso[0] * 5, mare[1] - verso[1] * 5)
+                p = cand if su_terra(cand) else terra_vicina(cand, m)
+        elif len(costa) > 2:
+            area = sum(costa[i - 1][0] * costa[i][1] - costa[i][0] * costa[i - 1][1] for i in range(len(costa)))
+            meglio = None
+            for i in range(len(costa)):
+                a, b = costa[i - 1], costa[i]
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                lung = dx * dx + dy * dy
+                k = 0 if lung == 0 else max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lung))
+                c = (a[0] + k * dx, a[1] + k * dy)
+                dist2 = (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2
+                if lung and (meglio is None or dist2 < meglio[0]):
+                    e = (dx / math.sqrt(lung), dy / math.sqrt(lung))
+                    meglio = (dist2, c, (-e[1], e[0]) if area > 0 else (e[1], -e[0]))
+            _, bordo, dentro = meglio
+            cand = (bordo[0] + dentro[0] * 4, bordo[1] + dentro[1] * 4)
+            p = cand if su_terra(cand) else (bordo[0] + dentro[0] * 2, bordo[1] + dentro[1] * 2)
+        if poi["id"] in locale:
+            cx, cy = pos[paese[poi["id"]]]
+            locale[poi["id"]] = (p[0] - cx, p[1] - cy)
+        pos[poi["id"]] = p
 
 
 def dist(a, b):
@@ -182,9 +311,9 @@ def missione(mid, out):
             print(f"  passo {i} ({t}): il luogo '{s['poi']}' non si trova: questo tragitto non è contato")
     if timer:
         print(f"  TIMER del passo {timer[0]}: {timer[1]} s, mai spento")
-    avvisa_dentro_le_case(w, punti, paese, locale)
+    avvisa_dentro_le_case(w, punti, paese, locale, pos, terraferma(w, Proiezione(w), pos)[0])
     if out:
-        disegna(punti, pos, paese, locale, nomi, m.get("title", mid), out)
+        disegna(w, punti, pos, paese, locale, nomi, m.get("title", mid), out)
 
 
 def _dentro(poly, x, y):
@@ -224,14 +353,14 @@ def case_del_paese(w, town, locale):
     return case
 
 
-def posto_libero(case, x, y, mezzo=1.0, lontano=40.0):
+def posto_libero(case, x, y, mezzo=1.0, lontano=40.0, terra=None):
     """Dove FindFreeSpot (SalentoWorld.cs) mette un punto: lì se è libero, sennò a spirale da nord in senso orario,
-    a passi di 1,5 m. Guarda solo le case della pianta. None se entro 40 m non c'è posto."""
+    a passi di 1,5 m. Guarda le case della pianta e, con terra(x, y), il mare. None se entro 40 m non c'è posto."""
     def in_casa(px, py):
         return any(b[0] <= px <= b[2] and b[1] <= py <= b[3] and _dentro(xy, px, py) for b, xy in case)
 
     def libero(px, py):
-        return not any(in_casa(px + dx, py + dy) for dx in (-mezzo, 0, mezzo) for dy in (-mezzo, 0, mezzo))
+        return (terra is None or terra(px, py)) and not any(in_casa(px + dx, py + dy) for dx in (-mezzo, 0, mezzo) for dy in (-mezzo, 0, mezzo))
 
     if libero(x, y):
         return x, y
@@ -247,22 +376,27 @@ def posto_libero(case, x, y, mezzo=1.0, lontano=40.0):
     return None
 
 
-def avvisa_dentro_le_case(w, punti, paese, locale):
+def avvisa_dentro_le_case(w, punti, paese, locale, pos, su_terra):
+    """Punti che il gioco sposta: dentro una casa della pianta, o in mare (anche fuori paese)."""
     for poi, lista in punti.items():
-        case = case_del_paese(w, paese.get(poi), locale) if poi in locale else None
-        if not case:
+        if poi not in pos:
             continue
-        lx, ly = locale[poi]
+        case = (case_del_paese(w, paese.get(poi), locale) if poi in locale else None) or []
+        cx, cy = (pos[paese[poi]] if poi in locale else pos[poi])      # da dove si contano i metri della pianta
+        lx, ly = locale.get(poi, (0.0, 0.0))
         for ox, oy, etichetta, _, _ in lista:
-            q = posto_libero(case, lx + ox, ly + oy)
+            x, y = lx + ox, ly + oy
+            bagnato = not su_terra((cx + x, cy + y))
+            q = posto_libero(case, x, y, terra=lambda px, py: su_terra((cx + px, cy + py)))
+            perche = "cade in mare" if bagnato else "cade dentro una casa"
             if q is None:
-                print(f"  ATTENZIONE «{etichetta}» ({ox:g}, {oy:g}) da {poi}: dentro le case, e nessun posto libero entro 40 m")
-            elif math.hypot(q[0] - lx - ox, q[1] - ly - oy) > 5:
-                print(f"  ATTENZIONE «{etichetta}» ({ox:g}, {oy:g}) da {poi}: cade dentro una casa, il gioco lo sposta di "
-                      f"{math.hypot(q[0] - lx - ox, q[1] - ly - oy):.0f} m, a ({q[0] - lx:.0f}, {q[1] - ly:.0f})")
+                print(f"  ATTENZIONE «{etichetta}» ({ox:g}, {oy:g}) da {poi}: {perche}, e nessun posto libero entro 40 m")
+            elif math.hypot(q[0] - x, q[1] - y) > 5:
+                print(f"  ATTENZIONE «{etichetta}» ({ox:g}, {oy:g}) da {poi}: {perche}, il gioco lo sposta di "
+                      f"{math.hypot(q[0] - x, q[1] - y):.0f} m, a ({q[0] - lx:.0f}, {q[1] - ly:.0f})")
 
 
-def disegna(punti, pos, paese, locale, nomi, titolo, out):
+def disegna(w, punti, pos, paese, locale, nomi, titolo, out):
     from PIL import Image, ImageDraw, ImageFont
     try:
         font = ImageFont.truetype("DejaVuSans-Bold.ttf", 15)
@@ -315,7 +449,15 @@ def disegna(punti, pos, paese, locale, nomi, titolo, out):
                 if vicino(b["points"]):
                     d.polygon(pairs(b["points"]), fill=(238, 234, 224), outline=(120, 110, 95))
         else:
-            d.text((x0 + 12, y0 + S - 30), "fuori paese: nessuna pianta, solo i punti", fill=(255, 255, 255), font=font)
+            # fuori paese: almeno il mare, dalla linea di costa in scala (a quadretti da 3 m)
+            su_terra = terraferma(w, Proiezione(w), pos)[0]
+            wx, wy = pos[poi]
+            for i in range(40):
+                for j in range(40):
+                    ax, ay = -R + i * R / 20, -R + j * R / 20
+                    if not su_terra((wx + ax + R / 40, wy + ay + R / 40)):
+                        d.rectangle([px(lx + ax, ly + ay + R / 20), px(lx + ax + R / 20, ly + ay)], fill=(22, 110, 140))
+            d.text((x0 + 12, y0 + S - 30), "fuori paese: nessuna pianta, solo mare, terra e punti", fill=(255, 255, 255), font=font)
         if fuori:
             d.text((x0 + 12, y0 + S - 30), "fuori dalla pianta del paese: mare e terra qui non sono affidabili", fill=(255, 255, 255), font=font)
         cx, cy = px(lx, ly)

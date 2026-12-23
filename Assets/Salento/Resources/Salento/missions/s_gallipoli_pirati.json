@@ -66,8 +66,8 @@
       "behaviour": "hostile",
       "weapon": 336,
       "offset": {
-        "x": 25,
-        "y": 10
+        "x": 28,
+        "y": 17
       },
       "heading": 0,
       "models": [
