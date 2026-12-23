@@ -28,7 +28,7 @@ Senza questa base i covi e i colpi sono solo altre sparatorie.
 - [ ] **6. Il Salento di sotto** (lavoro grosso): frantoi ipogei, grotte e sotterranei con la torcia, passaggi da aprire, tesori e tombaroli che arrivano prima di te.
   - Dove: Sogliano, Castro, Lecce. Vanno costruiti gli interni. Cripte e santi con rispetto (`STORIA.md`).
 
-**Da decidere**: con la storia nuova proposta in [STORIA_NUOVA.md](STORIA_NUOVA.md) Uccio resta libero anche dopo il finale, e il problema sparisce. Con quella di oggi, dopo il finale si gioca con Gino, che non spara mai (`STORIA.md`). O queste attività si fanno con Uccio prima del finale, o con Gino solo di nascosto e con la mazza.
+**Da decidere**: con la storia nuova proposta in [STORIA_NUOVA.md](STORIA_NUOVA.md) Uccio è libero dopo il finale se resta, e il problema sparisce; se parte si gioca con Gino, e va deciso se Gino spara. Con quella di oggi, dopo il finale si gioca con Gino, che non spara mai (`STORIA.md`). O queste attività si fanno con Uccio prima del finale, o con Gino solo di nascosto e con la mazza.
 
 **In GTA 6** le cose simili sono i furti dei negozi, la guerra ai laboratori di Tyrone, i lavori di rapina e le auto da rubare su lista.
 
