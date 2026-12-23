@@ -7,7 +7,8 @@ Metri dal centro del paese: x = est, y = nord. Quote sul mare.
 
 - **Quote e pianta**: vertici di strade, marciapiedi, case e muri del Database Topografico (Regione Puglia – SIT Puglia, servizio pubblico),
   scaricati con `python3 Tools/quote_vie.py ugento` (`Tools/dbt_cache/ugento_quote.json`, 29.796 punti). `genera_rilievo.py` li usa per tutto
-  il paese al posto della sola Carta Tecnica: l'errore sulle vie passa da 1,1 a 0,4 m per nove punti su dieci.
+  il paese al posto della sola Carta Tecnica. Provato nascondendo un quinto delle misure, a quadrati di 25 m: nove punti su dieci stanno entro
+  39 cm (prima 94), e il 3% resta oltre il metro (prima il 9%).
 - **Foto aeree** della Regione, più anni (2010-2023), e foto da terra: solo guardate, per capire quali linee sono muri, dove sono i gradini e quanti.
   Nessuna foto sta nel progetto.
 
@@ -37,6 +38,7 @@ Il dislivello di ogni scala è misurato; il numero dei gradini viene dalle foto,
 - Pietra, copertine e altezza dei parapetti (0,75-0,90 m) e del muro di cinta a mezzogiorno di Vico Gradoni (1,9 m).
 - La scaletta di Via Santi Medici: posto e dislivello misurati, forma e gradini no.
 - Il marciapiede di Via Castello, largo 2 m.
+- Il muretto fra il passaggio stretto di Via Monterotto e lo slargo: posto misurato e visibile nella foto aerea, altezza (0,9 m) no.
 
 ## Lasciato aperto
 
