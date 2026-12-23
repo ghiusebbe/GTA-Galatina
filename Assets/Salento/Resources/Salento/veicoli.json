@@ -25,7 +25,7 @@
     { "model": 426, "marca": "Fiet",        "modello": "Cromo",            "ispirato_a": "Fiat Croma",               "peso": 3,  "classe": "berlina", "maxSpeed": 50.0, "targa": "bianca" },
     { "model": 549, "marca": "Fiet",        "modello": "132",              "ispirato_a": "Fiat 131",                 "peso": 2,  "classe": "berlina", "maxSpeed": 39.4, "targa": "nera" },
     { "model": 566, "marca": "Fiet",        "modello": "130 Coupè",        "ispirato_a": "Fiat 130 Coupé",           "peso": 1,  "classe": "sportiva", "maxSpeed": 48.6, "targa": "nera" },
-    { "model": 467, "marca": "Fiet",        "modello": "1101",             "ispirato_a": "Fiat 1100",                "peso": 2,  "classe": "berlina", "maxSpeed": 31.9, "targa": "nera" },
+    { "model": 467, "marca": "Fiet",        "modello": "1101",             "ispirato_a": "Fiat 1100",                "peso": 2,  "classe": "berlina", "maxSpeed": 36.1, "targa": "nera" },
     { "model": 400, "marca": "Fiet",        "modello": "Campagnolo",       "ispirato_a": "Fiat Campagnola",          "peso": 2,  "classe": "berlina", "maxSpeed": 30.6, "targa": "nera" },
     { "model": 543, "marca": "Fiet",        "modello": "Sentiero",         "ispirato_a": "Fiat Strada",              "peso": 6,  "classe": "berlina", "maxSpeed": 38.9, "targa": "bianca" },
     { "model": 478, "marca": "Fiet",        "modello": "615 da campagna",  "ispirato_a": "Fiat 615",                 "peso": 6,  "tipo": "camion", "classe": "camion", "targa": "nera" },
