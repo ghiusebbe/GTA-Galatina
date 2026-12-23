@@ -8,9 +8,9 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 73 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 76 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
-| Personaggi | tutti quelli delle missioni hanno un corpo | 3 usano il corpo di un passante, 1 file non è mai stato fatto |
+| Personaggi | tutti quelli delle missioni hanno un corpo | 1 file non è mai stato fatto (terzo scagnozzo) |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
@@ -43,6 +43,7 @@ Stato dei modelli fatti:
 | Tutte (officine) | Officina, interno (fittizia) | `officina_interno` | in gioco | rifatto dic 2026: ponte, banchi, gru, portagomme, carrelli, fusti da Sketchfab (CC-BY), il resto Poly Haven (CC0); cemento macchiato, pareti vissute e calendario generati, insegna montata dal gioco con il nome dell'officina; non ancora visto in gioco |
 | Soleto | Guglia di Raimondello | `soleto_guglia` | in gioco | rifatta dic 2026 con le misure da cinque foto: quote giuste, bifore con strombo a cordoni, archetti su mensole con mascherine, grifi, balaustra traforata, lanterna aperta, cupola a zig-zag; 159.903 triangoli (24.992 da lontano); nuova versione non ancora vista in gioco |
 | Corigliano d'Otranto | Castello de' Monti | `corigliano_castello` | in gioco | |
+| Corigliano d'Otranto | Chiesa Madre di San Nicola Vescovo | `corigliano_chiesa_madre` | in gioco | nuova, 23/12/2026, sulle misure di sei foto, ortofoto e Carta Tecnica: torre di guardia diventata campanile, a tre piani con le cornici ad archetti trilobati e i leoncini, campane, rosone traforato, portale del 1573 con colonne intagliate e lunetta con Redentore, Madonna e San Nicola, scala di sette gradini fra due balaustre curve e due aiuole; navata, transetto e cupoletta a gradoni; 92.127 triangoli (25.000 da lontano, collisioni 1.968); stimati fianchi, retro e la cima della torre (vedi `Tools/sorgenti/corigliano_chiesa_madre/LEGGIMI.md`); non ancora vista in gioco |
 | Melpignano | Convento degli Agostiniani | `melpignano_convento` | in gioco | |
 | Copertino | Castello | `copertino_castello` | in gioco | |
 | Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | facciata rifatta a dicembre 2026 sul modello che c'era (corpo e cupola tenuti); 178.266 triangoli, il più pesante; versione nuova non ancora vista in gioco; stimati retro e cupola (vedi `Tools/sorgenti/lecce_santa_croce/LEGGIMI.md`) |
@@ -83,6 +84,7 @@ Stato dei modelli fatti:
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | in gioco | dicembre 2026; non ancora visto in gioco; colori stimati da foto in bianco e nero |
 | Nardò | Chiesa di San Domenico | `nardo_san_domenico` | in gioco | dicembre 2026; 106.363 triangoli; prefab scritto senza Unity, non ancora visto in gioco; stimati campanile, lato destro e coro (vedi `Tools/sorgenti/nardo_san_domenico/LEGGIMI.md`) |
 | Nardò | Cattedrale di Santa Maria Assunta | `nardo_cattedrale` | in gioco | nuovo, 23/12/2026, sulle misure di cinque foto, ortofoto e Carta Tecnica: facciata del 1725 tutta modellata, navata con gli archetti, muro sud col portale, cappellone a sei lati e campanile di circa 32 m con le campane; 78.448 triangoli, 25.000 da lontano, 1.876 di collisioni; senza interno; prefab scritto senza Unity, non ancora visto in gioco; stimati finestre e portale del lato sud, retro, piani del campanile e testo della lapide (vedi `Tools/sorgenti/nardo_cattedrale/LEGGIMI.md`) |
+| Nardò | Teatro Comunale, in Largo Fioravante Nanni | `nardo_teatro` | in gioco | nuovo, 23/12/2026, sulle misure di tre foto, ortofoto e Carta Tecnica: piano terra a bugnato coi tre archi, scalinata, cinque finestre con le balaustre, colonne corinzie, cornicione a mensole, fianchi a sette campate, tetto della sala e del palco, due lampioni a tre luci; 72.698 triangoli, 25.000 da lontano, 436 di collisioni; senza interno; prefab scritto senza Unity, non ancora visto in gioco; stimati fianco sinistro, retro e altezze del tetto (vedi `Tools/sorgenti/nardo_teatro/LEGGIMI.md`) |
 | Nardò | Tempietto dell'Osanna, fuori Porta San Paolo | `nardo_osanna` | in gioco | nuovo, dic 2026, su quattro foto (una del 1930) e ortofoto; 69.846 triangoli, 21.458 da lontano, 692 di collisioni: otto colonne attorno a una centrale, archi a lobi con l'oculo, mensole a voluta, iscrizione del 1603, cupola a squame con otto guglie e lanterna, volta con 48 rose, cinque gradoni, isola con ringhiera e passerella; prefab scritto senza Unity, non ancora visto in gioco; ricostruite le parti illeggibili dell'iscrizione (vedi `Tools/sorgenti/nardo_osanna/LEGGIMI.md`) |
 | Santa Maria di Leuca | Basilica De Finibus Terrae | `leuca_basilica` | in gioco | dicembre 2026; non ancora visto in gioco; corpo dietro e portici del convento semplificati; il 23/12/2026 tolti colonna e muretto ad archi, ora luoghi a parte (il `.blend` va rifatto sul PC con `Modelli/citta_salento.py`) |
 | Santa Maria di Leuca | Colonna della Madonna, sul piazzale | `leuca_colonna` | in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/leuca_monumenti.py`): piedistallo con gli stemmi, fusto a rocchi, capitello a foglie e volute, Madonna di marmo; 19.178 triangoli; retro stimato (vedi `Tools/sorgenti/leuca_monumenti/LEGGIMI.md`); non ancora visto in gioco |
@@ -147,7 +149,7 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 | Chi | Modelli |
 |---|---|
 | Uccio | 7 vestiti: `uccio`, `uccio_camicia`, `uccio_jeans`, `uccio_quadri`, `uccio_estate`, `uccio_tuta`, `uccio_elegante` |
-| Personaggi della storia con un corpo loro | 12: `mesciu_ninu`, `zio_cosimo`, `nonna_tetta`, `ninetta`, `padre_vito`, `don_mimmo`, `gino`, `spada`, `carrozzo`, `greco`, `scarpone`, `pescatore_01` |
+| Personaggi della storia con un corpo loro | 15: `don_toto`, `mamma_nzina`, `commissaria`, `mesciu_ninu`, `zio_cosimo`, `nonna_tetta`, `ninetta`, `padre_vito`, `don_mimmo`, `gino`, `spada`, `carrozzo`, `greco`, `scarpone`, `pescatore_01` |
 | Scagnozzi e ladri | 2: `scagnozzo_01`, `scagnozzo_02` |
 | Carabinieri | 5: `carabiniere_01`..`05`; gli avieri sono gli stessi con la mimetica |
 | Passanti | 23: `folla_uomo_01`..`09`, `folla_donna_01`..`11`, `folla_anziano_01`, `folla_anziana_01`, `folla_elegante_01` |
@@ -156,10 +158,17 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 
 | Chi | Oggi in gioco |
 |---|---|
-| Don Totò | corpo del passante `folla_anziano_01` |
-| Mamma Nzina | corpo della passante `folla_anziana_01` |
-| La commissaria | corpo della passante `folla_donna_10` |
 | Terzo scagnozzo (Guardia Li Fiacchi e un ladro del porto) | il file `scagnozzo_03` è citato in `personaggi.json` ma non esiste: il gioco pesca un altro scagnozzo |
+
+Gli ultimi fatti:
+
+| Chi | File | Stato | Note |
+|---|---|---|---|
+| Don Totò | `don_toto` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: baffi e barba bianchi, pelle cotta dal sole, gilet, camicia a righe e cappello di paglia modellato; 7.458 triangoli; da guardare se il cappello tocca il tetto delle auto basse |
+| Mamma Nzina | `mamma_nzina` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: capelli brizzolati, camicetta a fiorellini, grembiule bordeaux; 7.544 triangoli |
+| La commissaria | `commissaria` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: tailleur blu scuro, caschetto grigio, occhiali; 8.903 triangoli; da guardare in Unity la trasparenza delle lenti |
+
+Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py`; la ricetta è in `Modelli/personaggi/folla_salento.json`.
 
 ## Veicoli
 
@@ -243,13 +252,12 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Paese | Edifici |
 |---|---|
 | Lecce | Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
-| Nardò | Teatro Comunale |
 | Galatone | Castello, Chiesa Madre |
 | Gallipoli | San Francesco d'Assisi, Santa Maria della Purità, Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
 | Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |
 | Otranto | Basilica di San Pietro, Torre dell'Orologio |
-| Corigliano d'Otranto | Chiesa Madre di San Nicola, Torre dell'Orologio |
+| Corigliano d'Otranto | Torre dell'Orologio |
 | Melpignano | Palazzo Marchesale, Chiesa di San Giorgio, Torre dell'Orologio |
 | Soleto | Chiesa Madre di Maria Santissima Assunta, accanto alla Guglia |
 | Tricase | Chiesa Madre della Natività, San Domenico |

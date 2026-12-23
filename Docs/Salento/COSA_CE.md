@@ -83,8 +83,9 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Modellati sul vero, con colonne, telamoni, santi scolpiti, stemmi e iscrizioni:
   - **Galatina**: la Chiesa Madre e la Torre dell'Orologio.
   - **Lecce**: Santa Croce, la Colonna di Sant'Oronzo, la Basilica del Rosario, Sant'Irene dei Teatini (con la porta di rame verde e la lupa della città sotto il leccio), San Matteo (con la facciata curva, la "colonna del diavolo" e il campanile a vela) e il Sedile con la chiesetta di San Marco (si entra nella sala a vetri, dove c'è la statua antica di Sant'Oronzo). Accanto al Sedile, l'anfiteatro romano scavato nella piazza: si scende sul camminamento, fra i pilastri e gli archi in rovina, sulle gradinate e nell'arena, quasi 7 metri sotto.
-  - **Nardò**: la Cattedrale, con la facciata del Settecento e il campanile; San Domenico; il Tempietto dell'Osanna in mezzo alla rotatoria fuori Porta San Paolo, dove si sale dalla passerella.
+  - **Nardò**: la Cattedrale, con la facciata del Settecento e il campanile; il Teatro Comunale, con la scalinata e i lampioni; San Domenico; il Tempietto dell'Osanna in mezzo alla rotatoria fuori Porta San Paolo, dove si sale dalla passerella.
   - **Soleto**: la Guglia di Raimondello.
+  - **Corigliano d'Otranto**: la Chiesa Madre di San Nicola, con la torre di guardia diventata campanile, il portale scolpito del 1573 e la scala fra le due aiuole.
   - **Gallipoli**: la Cattedrale di Sant'Agata.
   - **Galatone**: il Santuario del Crocifisso, e adesso tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
@@ -172,7 +173,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I dialoghi delle missioni sono scene come nei GTA: bande nere, la telecamera stacca su chi parla (campo largo, di spalle, primo piano) e si muove piano, i personaggi camminano, gesticolano, fumano, si girano e si picchiano mentre parlano; segnalini e minimappa spariscono.
 - "Il ritorno" è la prima missione scritta così.
 - Ogni battuta può avere un umore: chi parla punta il dito arrabbiato, abbassa la testa triste, si mette le mani nei capelli, si tira indietro sorpreso coi palmi aperti, ride, implora a mani giunte o alza le spalle.
-- Uccio e i 12 personaggi della storia hanno la faccia animata (da Microsoft Rocketbox): muovono le labbra sulle parole della battuta, sbattono le palpebre e cambiano espressione; i passanti che chiacchierano muovono la bocca.
+- Uccio e i 15 personaggi della storia (dal 23/12/2026 anche Don Totò, Mamma Nzina e la commissaria, che prima avevano il corpo di un passante) hanno la faccia animata (da Microsoft Rocketbox): muovono le labbra sulle parole della battuta, sbattono le palpebre e cambiano espressione; i passanti che chiacchierano muovono la bocca.
 - Chi parla si riconosce da solo in tutte le missioni (dal nome o dal personaggio) e le note di recitazione del copione diventano gesti ed espressioni.
 - In auto le chiacchiere scorrono mentre guidi verso la meta, già segnata: se sbatti chi parla si zittisce e quando torni a guidare tranquillo ridice la battuta interrotta; se scendi la chiacchierata aspetta.
 - Chi chiacchiera con te sale davvero in macchina e scende all'arrivo.

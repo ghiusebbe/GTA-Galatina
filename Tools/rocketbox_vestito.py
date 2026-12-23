@@ -30,7 +30,7 @@ def importa(f):
 
 def e_testa(o, f):
     n = o.data.materials[f.material_index].name.lower()
-    return "head" in n or "opacity" in n
+    return "head" in n or "opacity" in n or "glasses" in n   # viso, ciocche trasparenti, occhiali
 
 def cucitura(o):
     """Vertici sul confine testa/corpo (coordinate del mondo) e colore medio della pelle del collo nella texture della testa."""
