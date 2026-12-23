@@ -23,4 +23,6 @@ Dati in `porti.json` e `terrapieni.json`, letti da `Tools/porti.py`, `Tools/terr
 - Mura: altezza dalle quote del DBT; scarpa, cordone e parapetto (1 m) uguali lungo tutto il giro.
 - San Foca, Santa Caterina, Torre Colimena: moli, pontili e posti barca da OpenStreetMap e dall'ortofoto 2023. A Torre Colimena parte
   del moletto è stimata. Le barche da prendere stanno in un posto libero della banchina scelto a occhio.
+- Leuca, acqua chiusa dentro il molo (`bacini`): contorno letto sull'ortofoto 2023, perché in OpenStreetMap è spostato di una decina di
+  metri. Tipo di riva e piazzale di cemento (`piazzali`) dalla stessa foto; la profondità è quella solita del mare del gioco.
 - Approdo della Zinzulusa: moletto e gozzi inventati.

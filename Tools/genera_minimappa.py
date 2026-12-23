@@ -121,6 +121,9 @@ def lavora(tid):
 
 
 def main():
+    if {"-h", "--help"} & set(sys.argv):      # senza questo partirebbe la rigenerazione di tutto
+        print(__doc__)
+        return
     w = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     cos0 = math.cos(math.radians(w["origin"]["lat"]))
     pro = Proiezione(w)

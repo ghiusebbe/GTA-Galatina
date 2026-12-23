@@ -60,7 +60,8 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 - **Riva e porti**: `python3 Tools/porti.py [paese]` scrive in `towns/<paese>.json` maschera terra/mare, tipo di ogni tratto di
   costa, suoli, pontili, barche, fanali. Quello che OSM non dice sta in `Tools/sorgenti/porti.json` (vedi `_note`). `--mappa
   <cartella>` disegna il risultato. Il file del paese non si tocca a mano. Palafitte e pontili che OSM dà come terra: `stacca` taglia la costa,
-  `vuoti` toglie gli ormeggi, `ormeggiate` mette barche precise. Un luogo su palafitte ha il punto sulla banchina: in mare il gioco lo sposta a terra.
+  `vuoti` toglie gli ormeggi, `ormeggiate` mette barche precise,
+  `bacini` scava l'acqua chiusa in mezzo alla terra (dentro il molo di Leuca), `piazzali` fa di cemento un molo intero (poi `natura_paesi.py`). Un luogo su palafitte ha il punto sulla banchina: in mare il gioco lo sposta a terra.
 - **Mura a picco** (due quote sullo stesso bordo): `Tools/sorgenti/terrapieni.json` e `python3 Tools/terrapieni.py [paese]`, dopo
   `porti.py` e **prima** di `genera_rilievo.py`, che scrive le quote del pianoro in coda a `rilievo.bytes`. Alle `porte` del giro le due
   quote coincidono e le strade passano; altrove le vie vengono tagliate.
