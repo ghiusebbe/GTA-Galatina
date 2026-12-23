@@ -173,8 +173,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le formule stanno in due posti che devono restare uguali: `Scripts/World/Campi.cs` e la funzione `campi` di `Terreno.shader`.
 - [ ] **Monumento ai Caduti di Galatina nel punto sbagliato** (segnalato dall'utente il 22/12/2026)
   - Corretto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila con le librerie di Unity 6000.6.3). Ora è un luogo suo, `galatina_caduti`, col modello fatto sulle foto, in mezzo all'aiuola tonda di Piazza Alighieri.
-  - Le copie sbagliate sono sparite: `Tools/monumenti.py` dà a ogni monumento la forma che ha in OpenStreetMap (statua, busto, stele, croce, colonna, obelisco, scultura, caduti), legge anche le sagome e salta targhe e murales. I monumenti ai caduti generici restano solo dove ce n'è uno vero e manca ancora il modello: Copertino, Corsano, Salice, Castro, Ugento e due a Gallipoli. `CentroPiazza` non ne inventa più.
-  - Da guardare: il monumento appoggia bene a terra (l'aiuola è in leggera pendenza) e nessun albero ci cresce dentro; i busti nella Villa Comunale di Lecce; un monumento ai caduti generico, per esempio a Copertino.
+  - Le copie sbagliate sono sparite: `Tools/monumenti.py` dà a ogni monumento la forma che ha in OpenStreetMap (statua, busto, stele, croce, colonna, obelisco, scultura, caduti), legge anche le sagome e salta targhe e murales. I monumenti ai caduti generici restano solo dove ce n'è uno vero e manca ancora il modello: Corsano, Salice, Castro, Ugento e due a Gallipoli. `CentroPiazza` non ne inventa più.
+  - Da guardare: il monumento appoggia bene a terra (l'aiuola è in leggera pendenza) e nessun albero ci cresce dentro; i busti nella Villa Comunale di Lecce; un monumento ai caduti generico, per esempio a Corsano.
 - [ ] **Monumento ai Caduti di Lecce**, `lecce_caduti`, in Piazza d'Italia (fatto il 23/12/2026 in una sessione cloud, **non provato in gioco**)
   - Da guardare: i gradini si salgono e poggiano a terra; la fronte con la Vittoria guarda la piazza; nessun albero o casa ci cresce dentro; da lontano il globo rosso si vede ancora.
 - [ ] **Monumento ai Caduti di Casarano**, `casarano_caduti`, nella villetta di Piazza Garibaldi (fatto il 23/12/2026 in una sessione cloud, **non provato in gioco**)
@@ -186,6 +186,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Monumento ai Caduti di Galatone**, `galatone_caduti`, in Largo Sant'Antonio (fatto il 23/12/2026 in una sessione cloud, **non provato in gioco**)
   - Da guardare: il selciato tondo poggia a terra; la lastra con l'elenco guarda il vialetto del giardino, a nord-est; nessun albero tocca le ali; da lontano si riconoscono l'angelo e il soldato.
   - Da sapere: c'era una foto intera sola, di fronte. Fianchi e retro del gruppo sono stimati: tre foto dal telefono (un fianco, l'altro, il retro) lo migliorerebbero.
+- [ ] **Monumento ai Caduti di Copertino**, `copertino_caduti`, in Piazza Umberto I (fatto il 23/12/2026 in una sessione cloud, **non provato in gioco**)
+  - Da guardare: il cordolo poggia a terra tutto attorno; la lastra dei nomi guarda a ovest e il fante a nord; si entra dal varco della siepe; nessun albero ci cresce dentro; da lontano si riconoscono fante e bandiera.
+  - Da sapere: viene da tre cartoline di quaranta-cinquant'anni fa. Lato est, fianco destro del fante e retro del gruppo sono stimati, e la siepe di oggi può essere diversa: tre foto dal telefono (retro, fianco del fante, siepe) lo migliorerebbero.
 - [ ] **Altezze delle case**: troppo alte in quasi tutti i paesi, perché ogni isolato prendeva quella del suo palazzo più alto
   - Rifatte il 22/12/2026 in una sessione cloud, **non provate in gioco** (il C# compila; i 23 paesi sono stati costruiti fuori da Unity col codice vero, e alcuni guardati). `Tools/altezze_ctr.py`: gronda, piede e muri divisori dalla Carta Tecnica 1:5.000. Copertino da 12 a 7 m di media, Castro da 11 a 7, Nardò da 10,5 a 8; Gallipoli vecchia invece sale da 9 a 10. Tolti anche circa 650 isolati disegnati due volte (OpenStreetMap e DBT). Le stanze sul terrazzo ora stanno arretrate, e la facciata resta alta come quella vera.
   - Da guardare: Copertino vecchia (il paese con più case: fotogrammi al secondo e caricamento); si entra nei negozi; niente fessure fra una casa e l'altra; i tetti a quote diverse dall'elicottero.
@@ -232,6 +235,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [x] **Sant'Irene dei Teatini di Lecce**: modello suo (`lecce_santirene`), su Via Vittorio Emanuele II; da provare in gioco
   - Da guardare: salire i cinque gradini da davanti e dai lati; che i gradini non tocchino la strada; il retro contro il palazzo vicino.
 - [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
+- [x] **Cattedrale di Nardò**: modello suo (`nardo_cattedrale`), in Piazza Pio XI; da provare in gioco
+  - Da guardare: che i gradini davanti alle tre porte si salgano a piedi; che non ci siano case della mappa dentro il cappellone o il campanile; il lato sud e il retro contro gli edifici vicini.
 - [x] **Tempietto dell'Osanna di Nardò**: modello suo (`nardo_osanna`), sulla rotatoria fuori Porta San Paolo; da provare in gioco
   - Da guardare: salire dalla passerella (a nord-est) e girare attorno alla colonna; le auto girano attorno all'isola senza salire sul cordolo.
 - [ ] **Castro**: blocco di tufo dietro al castello

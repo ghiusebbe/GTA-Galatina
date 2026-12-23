@@ -46,7 +46,7 @@
     { "model": 585, "marca": "Lancetta",    "modello": "Flavio",           "ispirato_a": "Lancia Flavia",            "peso": 1,  "classe": "berlina", "maxSpeed": 38.9, "targa": "nera" },
     { "model": 507, "marca": "Lancetta",    "modello": "Aurelio",          "ispirato_a": "Lancia Aurelia",           "peso": 1,  "classe": "berlina", "maxSpeed": 37.5, "targa": "nera" },
     { "model": 516, "marca": "Alfa Remo",   "modello": "157",              "ispirato_a": "Alfa Romeo 156",           "peso": 4,  "classe": "sportiva", "maxSpeed": 52.8 },
-    { "model": 405, "marca": "Alfa Remo",   "modello": "165",              "ispirato_a": "Alfa Romeo 164",           "peso": 2,  "classe": "sportiva", "maxSpeed": 51.4, "targa": "bianca" },
+    { "model": 405, "marca": "Alfa Remo",   "modello": "165",              "ispirato_a": "Alfa Romeo 164",           "peso": 2,  "classe": "sportiva", "maxSpeed": 63.9, "targa": "bianca" },
     { "model": 551, "marca": "Alfa Remo",   "modello": "76",               "ispirato_a": "Alfa Romeo 75",            "peso": 2,  "classe": "sportiva", "maxSpeed": 50.0, "targa": "bianca" },
     { "model": 540, "marca": "Alfa Remo",   "modello": "Giulietto",        "ispirato_a": "Alfa Romeo Giulietta",     "peso": 3,  "classe": "sportiva", "maxSpeed": 44.4, "targa": "nera" },
     { "model": 580, "marca": "Maserotti",   "modello": "Cinqueporte",      "ispirato_a": "Maserati Quattroporte",    "peso": 1,  "classe": "supercar" },

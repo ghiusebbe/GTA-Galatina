@@ -83,7 +83,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Modellati sul vero, con colonne, telamoni, santi scolpiti, stemmi e iscrizioni:
   - **Galatina**: la Chiesa Madre e la Torre dell'Orologio.
   - **Lecce**: Santa Croce, la Colonna di Sant'Oronzo, la Basilica del Rosario, Sant'Irene dei Teatini (con la porta di rame verde e la lupa della città sotto il leccio), San Matteo (con la facciata curva, la "colonna del diavolo" e il campanile a vela) e il Sedile con la chiesetta di San Marco (si entra nella sala a vetri, dove c'è la statua antica di Sant'Oronzo). Accanto al Sedile, l'anfiteatro romano scavato nella piazza: si scende sul camminamento, fra i pilastri e gli archi in rovina, sulle gradinate e nell'arena, quasi 7 metri sotto.
-  - **Nardò**: San Domenico; il Tempietto dell'Osanna in mezzo alla rotatoria fuori Porta San Paolo, dove si sale dalla passerella.
+  - **Nardò**: la Cattedrale, con la facciata del Settecento e il campanile; San Domenico; il Tempietto dell'Osanna in mezzo alla rotatoria fuori Porta San Paolo, dove si sale dalla passerella.
   - **Soleto**: la Guglia di Raimondello.
   - **Gallipoli**: la Cattedrale di Sant'Agata.
   - **Galatone**: il Santuario del Crocifisso, e adesso tutto il suo centro storico.
@@ -99,6 +99,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - In Piazza d'Italia a Lecce c'è il Monumento ai Caduti com'è davvero: un muro di pietra scura lungo 15 metri con le lastre bianche, l'obelisco col globo rosso e, davanti, la Vittoria alata di bronzo con la palma.
 - A Soleto, lungo viale Raimondello Orsini, il Monumento ai Caduti sono due pilastri di cemento bianco alti più di 7 metri che stringono un rilievo di terracotta: figure intrecciate una sull'altra. Attorno aiuole, paletti e catene.
 - A Galatone, nel giardino di Largo Sant'Antonio, il Monumento ai Caduti è un gruppo di marmo alto quasi 5 metri sul suo piedistallo: un angelo, con un'ala distesa e l'altra dritta verso il cielo, si china sul soldato morente. Ai piedi il fucile e l'elmetto.
+- A Copertino, in Piazza Umberto I, il Monumento ai Caduti è un pilastro di blocchi di pietra incastrati: in cima il fante di bronzo col fucile al fianco e la bandiera, a quasi 7 metri da terra; accanto, su una base bassa, un gruppo di corpi di pietra avvinghiati. Attorno la siepe.
 - A Casarano, nella villetta di Piazza Garibaldi, c'è la Vittoria Alata di Renato Brozzi: il cippo sui gradini tondi, l'aquila di bronzo che stringe la lapide e, in cima, la Vittoria con le ali spiegate, a 10 metri e mezzo da terra.
 
 ### Viabilità e segnaletica
@@ -273,6 +274,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   | Lancetta Ipsilon (427) | Utilitaria del 2011 a cinque porte: scudo cromato, maniglie di dietro nascoste, fanali alti sui fianchi, sportelli davanti che si aprono | Dieci foto di due esemplari e scheda tecnica: lunghezza e altezza tornano al centimetro |
   | Fiet Bassa Marea SW (404) | Familiare di fine anni '90: portellone col vetro nero, fanali alti sui montanti, barre sul tetto, montanti scuri, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 97-99% |
   | Fiet Cromo (426) | Berlina del 1985 col portellone: muso squadrato con mascherina a listelli, paraurti scuri con la riga chiara, fascia nera fra i fanali, sportelli davanti che si aprono | Disegni a quattro viste e scheda tecnica: 94-98% |
+  | Alfa Remo 165 (405) | Berlina sportiva di fine anni '80: scudetto col cofano a V, fascia bassa grigio scuro con le righe, fanali da un lato all'altro, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 93-98% |
   | Ciaone 50 (481) | Motorino a pedali | Quattro foto vere dello stesso esemplare (`Tools/foto_veicolo.py`) |
   | Gilerra Saturnu 500 (523) | Moto rossa dei primi anni '50 col motore tutto a vista: alette, carburatore, catena, scarico, cavi | Sei foto, allo stesso modo |
 
