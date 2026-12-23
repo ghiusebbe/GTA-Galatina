@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 86 modelli propri sulla mappa | 5 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 86 modelli propri sulla mappa | 5 paesi senza nessun modello proprio; altri 11 ne hanno solo uno o due: lista in "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
@@ -235,20 +235,36 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
-| Maglie | Piazza Aldo Moro con il monumento | nessun modello |
 | Otranto | Monumento agli Eroi | oggi una statua generica |
 | Ugento | Statua "L'Emigrante" | oggi una statua generica |
 
-### Paesi senza nessun modello proprio
+### Paesi con pochi modelli propri
 
-| Paese | Luogo proposto | Note |
-|---|---|---|
-| Noha | Torre dell'orologio e Casiceddhre | |
-| Cutrofiano | da scegliere | la Fornace delle ceramiche è una scatola con un camino |
-| Sogliano Cavour | da scegliere | il Frantoio ipogeo (fittizio) è una scatola con l'insegna |
-| Corsano | da scegliere, per esempio la Chiesa di Santa Sofia | ha solo la stazione uguale per tutti |
-| San Cataldo | Molo di Adriano (il faro c'è) | |
-| San Foca | Torre di San Foca | generica |
+Lista del 23/12/2026, in ordine di lavoro: prima i paesi che non hanno niente. Contano solo i modelli di quel paese, non la stazione uguale per tutti.
+"Sulla mappa" = l'edificio c'è già nei dati del gioco, col nome o come chiesa o torre: il modello lo sostituisce. "Da trovare" = esiste secondo le fonti,
+ma la posizione precisa e le foto vanno ancora cercate.
+
+| N. | Paese | Modelli che ha | Da fare, dal primo all'ultimo | Note |
+|---|---|---|---|---|
+| 1 | Noha | nessuno | Torre dell'orologio; Casiceddhre e castello baronale con la torre medievale | torre sulla mappa: ottocentesca, in stile classico, finiture in pietra leccese, addossata alla casa baronale. Casiceddhre: tre casette in miniatura al primo piano del castello (FAI). Torre medievale: circa 10 m, nel giardino dietro; da trovare, e da vedere se rientra nel raggio del paese (100 m) |
+| 2 | San Foca | nessuno | Torre di San Foca | sulla mappa, sul porto; simile per lavoro a Torre Colimena |
+| 3 | Corsano | nessuno | Chiesa di Santa Sofia; Castello Capece | chiesa sulla mappa, ricostruita negli anni Trenta; castello da trovare |
+| 4 | Cutrofiano | nessuno | Palazzo Filomarini, detto della Principessa; Chiesa Madre di Santa Maria della Neve; Torre dell'orologio in Piazza Cavallotti | palazzo del Seicento con una torre del castello di prima, in Piazza Municipio; palazzo e torre da trovare. Chiesa: fine Ottocento, forse è quella alta 26,7 m sulla mappa. La Fornace delle ceramiche (missioni) è una scatola con un camino |
+| 5 | Sogliano Cavour | nessuno | Chiesa Madre di San Lorenzo Martire; Palazzo baronale | chiesa in Piazza della Repubblica, tre navate, ampliata a metà Ottocento; tutti e due da trovare. Il Frantoio ipogeo (fittizio, missioni) è una scatola con l'insegna |
+| 6 | Casarano | monumento ai caduti, scalinate | Chiesa di Santa Maria della Croce (Casaranello); Chiesa di Maria Santissima Annunziata; Castello Pio | tutti sulla mappa; nei dati Casaranello è alta solo 2,7 m e il castello 3,7 m: altezze non misurate, da correggere |
+| 7 | Melpignano | convento | Palazzo Marchesale; Chiesa di San Giorgio; Torre dell'Orologio | tutti sulla mappa |
+| 8 | Maglie | duomo | Piazza Aldo Moro con il monumento a Francesca Capece; Villa Tamborino | monumento di Antonio Bortone, marmo e bronzo, 1900, davanti al municipio; villa sulla mappa |
+| 9 | Tricase | Palazzo Gallone, quercia | Chiesa Madre della Natività; San Domenico | sulla mappa |
+| 10 | Aradeo | Porta San Nicola | Colonna di San Giovanni Battista (1658) con Porta Grassi; Chiesa Madre di San Nicola | colonna e porta da trovare; chiesa moderna (1961), a pianta quadrata con cupola e campanile |
+| 11 | Salice Salentino | chiesa madre | Convento della Visitazione | francescano, 1587-1597, chiostro con colonne doriche; da trovare |
+| 12 | Santa Maria al Bagno e Santa Caterina | Quattro Colonne | Torre Santa Caterina | sulla mappa |
+| 13 | Porto Cesareo | Torre Cesarea | Chiesa della Madonna del Perpetuo Soccorso | del 1880, di fronte alla torre; da trovare |
+| 14 | San Cataldo | faro | Molo di Adriano | da trovare |
+| 15 | Torre Colimena | torre | Chiesa dell'Annunciazione | sulla mappa; poco urgente |
+| 16 | Torre San Giovanni | faro a scacchi | niente da proporre | il faro è già il simbolo del posto |
+
+Fonti: OpenStreetMap (nomi e punti sulla mappa), FAI, Catalogo generale dei beni culturali, Touring Club, italia.it, noha.it e Wikipedia. Le date cambiano
+da una fonte all'altra: vanno ricontrollate quando si comincia il modello.
 
 ### Edifici importanti ancora generici negli altri paesi
 
@@ -257,13 +273,9 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Lecce | Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
 | Gallipoli | Santa Maria della Purità, Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
-| Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |
 | Otranto | Torre dell'Orologio |
 | Corigliano d'Otranto | Torre dell'Orologio |
-| Melpignano | Palazzo Marchesale, Chiesa di San Giorgio, Torre dell'Orologio |
 | Soleto | Chiesa Madre di Maria Santissima Assunta, accanto alla Guglia |
-| Tricase | Chiesa Madre della Natività, San Domenico |
-| Santa Caterina (con Santa Maria al Bagno) | Torre Santa Caterina |
 
 ### Luoghi delle missioni fatti solo con forme semplici
 
