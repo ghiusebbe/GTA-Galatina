@@ -100,8 +100,8 @@
       "poi": "castro_grotta",
       "radius": 80,
       "offset": {
-        "x": -40,
-        "y": -40
+        "x": -170.4,
+        "y": 123.7
       },
       "vehicleTag": "auto_prove"
     },
@@ -122,8 +122,8 @@
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
-        "x": -40,
-        "y": -40
+        "x": -170.4,
+        "y": 123.7
       },
       "heading": 0,
       "mustSurvive": false,

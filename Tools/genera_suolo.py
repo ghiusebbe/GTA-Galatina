@@ -24,13 +24,14 @@ import struct
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 
 import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zona  # noqa: E402
-from proiezione import LUNGHI, Piega, Proiezione  # noqa: E402
+from proiezione import LARGHI, LUNGHI, Piega, Proiezione  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
@@ -110,7 +111,8 @@ def main():
         f = os.path.join(RES, "towns", t["id"] + ".json")
         osm = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
         paesi.append((t, osm.get("radius") or t["radius"], bool(osm.get("maskRuns")) and t["id"] not in LUNGHI))
-    vx, vz = Piega(pro, [(pro.metri(t["lat"], t["lon"]), r) for t, r, mare in paesi if mare]).vero(X, Z)
+    vx, vz = Piega(pro, [(pro.metri(t["lat"], t["lon"]), partial(zona.raggio, {"radius": r, "lobi": t.get("lobi")}) if t["id"] in LARGHI else r)
+                         for t, r, mare in paesi if mare]).vero(X, Z)
     LAT, LON = lat0 + vz / M_LAT, mondo["origin"]["lon"] + vx / (M_LON * cos0)
     for t, r, _ in paesi:
         cx, cz = gioco(t["lat"], t["lon"])

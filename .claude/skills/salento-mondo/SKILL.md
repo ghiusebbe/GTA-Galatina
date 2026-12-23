@@ -84,6 +84,17 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   del filo, almeno mezzo metro lontano dai vertici e **mai davanti a una casa o a un chiosco**; `rampe` con le quote: capo e fine devono dare quelle stampate da `genera_rilievo.py`
   (se no scrive ATTENZIONE). Qui il muro nasce da solo e il suolo resta quello del paese. Le scalinate vere si trovano fra i `sentieri` di genere `gradini`.
   Dopo `natura_paesi.py`, che rimette quelle di OSM, rilancia `terrapieni.py`.
+- **Porto o pendio a più piani** (Castro): come il lungomare, con `"misurato": true`. `lungomare` è l'elenco dei piani, dal più alto al più
+  basso: vale il primo che contiene il punto, e dove due piani si toccano nasce il muro. Il terzo numero dei punti di `filo` è la quota misurata
+  della cima del muro (DBT, strato 15). Le quote dei nodi le trova `livelli()` da `_quote.json` e `_riva.json`; `quote` ne aggiunge a mano
+  dove mancano, `oltre` toglie case a cavallo del bordo. Nelle `rampe`: `"gradini": true` = scalinata, `senza` = lato senza parapetto
+  (-1 sinistra, 1 destra, 2 tutti e due). Le quote dei capi vanno messe uguali a quelle stampate da `genera_rilievo.py`.
+  Un luogo con modello lì in mezzo vuole `"terrenoVero": true` in `world.json`: se no il gioco spiana il terreno attorno al modello e si porta giù i piani sopra.
+- **Paese alto a picco sul mare** (Castro): la mappa accorciata gli porta il mare addosso e lo abbassa. Si mette in `LARGHI`
+  (`Tools/proiezione.py`): la costa si piega attorno alla forma vera del paese, lobi compresi, quindi i lobi devono coprire tutta la terra
+  fra paese e mare. Poi `RIPIDI` in `genera_rilievo.py` (pendenza vera, non addolcita) e `"declivio"` nei luoghi accanto (quanto l'approdo
+  tira giù il terreno attorno; 0 = niente). Dopo: `costa_osm.py --paese <paese>` (solo la costa lì vicino), import del paese da capo,
+  `genera_suolo.py`, `genera_rilievo.py`. Controlla dove finiscono i luoghi fuori paese lì attorno e gli `offset` delle missioni.
 - `ingombro` in un luogo con modello: la pianta che i passanti evitano, al posto del rettangolo intero (serve quando nel mezzo si cammina).
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
   [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri` (e a Leuca la forma dei

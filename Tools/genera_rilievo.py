@@ -39,6 +39,7 @@ import os
 import struct
 import sys
 import urllib.request
+from functools import partial
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -46,7 +47,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terrapieni  # noqa: E402
 import zona  # noqa: E402
-from proiezione import LUNGHI, Piega, Proiezione  # noqa: E402
+from proiezione import LARGHI, LUNGHI, Piega, Proiezione  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -67,6 +68,8 @@ PENDENZA_COSTA = 0.5      # poi la terra può salire al massimo così (scarpata 
 PENDENZA_MAX = 0.30       # pendenza massima del terreno lontano dalla costa
 ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della salita è il pendio dietro)
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
+# paesi a picco sul mare: pendenza che si lascia com'è, salita massima dietro la riva e larghezza della riva (gli altri: i tre numeri sopra)
+RIPIDI = {"castro": (0.9, 1.5, 8.0)}
 FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
 STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le loro colline si fermano a 150 m dal bordo
 # paesi col terreno corretto sulle quote misurate della Carta Tecnica (vedi quote_misurate()): tutti
@@ -391,7 +394,7 @@ def main():
         return campiona(d, (lat_alto - lat) * 3600.0, (lon - lon_sx) * 3600.0)
 
     # fuori dai paesi la mappa è piegata come la costa (costa_osm.py): attorno a Otranto il mare vero starebbe sulla terra
-    piega = Piega(pro, [(pro.metri(p["lat"], p["lon"]), p["r"]) for p in paesi if (p["osm"] or {}).get("maskRuns") and p["id"] not in LUNGHI])
+    piega = Piega(pro, [(pro.metri(p["lat"], p["lon"]), partial(zona.raggio, p) if p["id"] in LARGHI else p["r"]) for p in paesi if (p["osm"] or {}).get("maskRuns") and p["id"] not in LUNGHI])
     rx, rz = piega.vero(X[::4, ::4], Z[::4, ::4])     # liscia: basta un punto ogni 100 m
 
     def vero(x, z):
@@ -564,9 +567,15 @@ def main():
     h = spiana_basi(h, 190.0)
 
     # --- pendenza massima: dove il terreno è troppo ripido si addolcisce (qualche passata)
+    pendenza, scesa, riva = (np.full(h.shape, v) for v in (PENDENZA_MAX, PENDENZA_COSTA, LARGO_RIVA))
+    for p in paesi:
+        if p["id"] in RIPIDI:                            # il pendio vero, misurato casa per casa: non si addolcisce
+            w = 1.0 - smoothstep(0.0, 60.0, zona.fuori(p, X - p["cx"], Z - p["cz"]))
+            for m, v in zip((pendenza, scesa, riva), RIPIDI[p["id"]]):
+                m += (v - m) * w
     for _ in range(60):
         gz, gx = np.gradient(h, CELLA)
-        ripido = np.clip((np.hypot(gx, gz) - PENDENZA_MAX * 0.9) / (PENDENZA_MAX * 0.5), 0, 1)
+        ripido = np.clip((np.hypot(gx, gz) - pendenza * 0.9) / (pendenza * 0.5), 0, 1)
         if ripido.max() <= 0.2:
             break
         ripido = sfoca(ripido.astype(np.float32), 1.0)
@@ -575,14 +584,18 @@ def main():
     # --- costa e porti: verso la riva la terra scende a 0, o all'orlo della scogliera dove la costa vera è a picco
     prima_della_costa = h.copy()                             # il terreno misurato fino in riva: serve ai lungomare (terrapieni.py)
     alta = scogliere(mondo, pro, vero, paesi, costa, lambda la, lo: quota(dem_costa, la, lo), X, Z)
-    h = np.minimum(np.maximum(h, 0.0), alta + PENDENZA_COSTA * np.maximum(0.0, d_terra - LARGO_RIVA))
+    h = np.minimum(np.maximum(h, 0.0), alta + scesa * np.maximum(0.0, d_terra - riva))
     h = np.maximum(h, alta * (1.0 - smoothstep(20.0, 90.0, d_terra)))
     for poi in mondo["pois"]:
-        if poi.get("landmark") != "porto":
+        if poi.get("landmark") != "porto" or poi.get("declivio") == 0:      # 0: la banchina e la salita sono già misurate
             continue
         x, z = luogo(poi)
         d = np.hypot(X - x, Z - z)
-        h = np.minimum(h, 0.25 * np.maximum(0.0, d - 45.0))
+        cono = poi.get("declivio", 0.25) * np.maximum(0.0, d - 45.0)
+        for p in paesi:
+            if p["id"] in RIPIDI and not poi.get("town"):                   # l'approdo accanto al paese non lo tira giù
+                cono = cono + 200.0 * (1.0 - smoothstep(0.0, 40.0, zona.fuori(p, X - p["cx"], Z - p["cz"])))
+        h = np.minimum(h, cono)
     h = np.where(terra_n, h, alta)
 
     # --- strade fra i paesi: profilo addolcito e terreno in piano di traverso (anche a picco sul mare:
@@ -596,6 +609,8 @@ def main():
         d_min = np.full(h.shape, 1e9)
         PASSO = 10.0
         stradine = {r["id"] for r in mondo["roads"] if "da" in r}
+        porti = {p["id"] for p in mondo["pois"] if p.get("landmark") == "porto"}
+        approdi = {r["id"]: r["luogo"] for r in mondo["roads"] if r.get("luogo") in porti}      # la strada arriva al pelo dell'acqua
         spiazzi = [(*luogo(p), p["spianata"]) for p in mondo["pois"] if p.get("spianata")]
         fatte = []                                 # (vertici, metri lungo la strada, profilo): servono ai bivi
         # prima strade principali e binari, poi le stradine: ai bivi e ai passaggi a livello sono loro ad adattarsi
@@ -616,7 +631,7 @@ def main():
                 q[i] = min(q[i], q[i + 1] + sale * PASSO)
             # chi finisce davanti a un luogo dei FERMI ci arriva alla quota sua: la media lo alzerebbe, e il luogo con lui
             for poi in mondo["pois"] if not s.get("tipo") else ():
-                if poi["id"] in FERMI:
+                if poi["id"] in FERMI or poi["id"] == approdi.get(s["id"]):
                     for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
                         if math.dist(capo, gioco(poi["lat"], poi["lon"])) < 100:
                             q = np.minimum(q, campiona(h, np.array([(capo[1] - z0) / CELLA]), np.array([(capo[0] - x0) / CELLA]))[0] + sale * metri)
@@ -669,7 +684,7 @@ def main():
         forza = (1.0 - smoothstep(32.0, 110.0, d_min)) * (acc_w > 0)
         # dentro i paesi le strade fra i paesi non ci sono (ci sono le vie vere): niente spianata
         for p in paesi:
-            da, a = (-50.0, 0.0) if p["id"] in MISURATI else (-p["r"] * 0.4, -p["r"] * 0.2)
+            da, a = (0.0, 40.0) if p["id"] in RIPIDI else (-50.0, 0.0) if p["id"] in MISURATI else (-p["r"] * 0.4, -p["r"] * 0.2)
             forza *= smoothstep(da, a, zona.fuori(p, X - p["cx"], Z - p["cz"]))
         q_strada = acc_q / np.maximum(acc_w, 1e-300)
         h = h * (1 - forza) + q_strada * forza

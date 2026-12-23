@@ -722,7 +722,7 @@ namespace Salento.World
         {
             foreach (var poi in Data.pois)
             {
-                if (!HasLandmarkPrefab(poi) || !m_poiPositions.TryGetValue(poi.id, out var p)) continue;
+                if (poi.terrenoVero || !HasLandmarkPrefab(poi) || !m_poiPositions.TryGetValue(poi.id, out var p)) continue;
                 var prefab = Resources.Load<GameObject>("Salento/Landmarks/" + poi.NomeModello);
                 bool trovato = false, haLod = false;
                 var b = new Bounds();
