@@ -436,6 +436,13 @@ class Sportello:
         """Il vetro dello sportello: le lastre dentro alla linea, da questo lato (anche il deflettore, che in certi
         modelli è finito nel pezzo dei fari)."""
         self.vetro_facce, self.vetro_mats = [], []
+        if self.dati.get("scoperta"):                         # auto aperta: niente finestrino, la cintura sta appena sotto il filo della porta
+            (ya, za), (yb, zb) = self.dati["cintura"]
+            m = (zb - za) / (yb - ya)
+            self.cintura = lambda y: za + m * (y - ya)
+            self.VG = np.array([(y, self.cintura(y), self._x_filo(y)) for y in np.linspace(self.y0, self.y1, 9)])
+            self.x_vetro = lambda y, z: self._x_filo(y) - 0.030
+            return
         for o in [o for o in self.finali if o.type == "MESH" and o.parent is None and o.name not in PELLE
                   and not re.match("Interni|Porta|Ruota|Targhe", o.name)
                   and any(m and m.name.startswith("vetro") for m in o.data.materials)]:
@@ -487,6 +494,12 @@ class Sportello:
             return float(P[np.argsort(np.hypot(P[:, 0] - y, P[:, 1] - z))[:2], 2].mean())
         self.x_vetro = x_vetro
 
+    def _x_filo(self, y):
+        """Auto scoperta: la x della pelle sul filo alto della porta."""
+        self._tutto = getattr(self, "_tutto", None) or _bvh([f for p in self.pezzi.values() for f in p.facce])
+        h = self._tutto.ray_cast(Vector((self.lato * 3, y, self.cintura(y))), Vector((-self.lato, 0, 0)))[0]
+        return h.x * self.lato if h is not None else 0.6
+
     def pelle_x(self, albero, y, z):
         h, n, j, _ = albero.ray_cast(Vector((self.lato * 3, y, z)), Vector((-self.lato, 0, 0)))
         while h is not None and h.x * self.lato > self.riga(z) + 0.2:
@@ -495,12 +508,21 @@ class Sportello:
             return None, None
         return h.x * self.lato, j
 
+    def rivestimento(self, f, c):
+        """Auto scoperta: la fodera della vasca davanti alla porta (guarda verso il centro), fino al filo, la toglie il pannello."""
+        ap = self.dati.get("scoperta")
+        if not ap or f[4].x * self.lato > -0.2 or c.x * self.lato < self.piano(c.z, c.y) - 0.13:
+            return False
+        return _dentro((c.y, c.z), self.L) or ap[0] < c.y < ap[1] and self.cintura(c.y) < c.z < self.z1 + 0.02
+
     # -- taglio
     def _mia(self, f):
         """Di chi è una faccia: 1 sportello, 0 scocca, -1 da togliere (nel vano, dove ora c'è lo spessore)."""
         c = sum(f[0], Vector()) / len(f[0])
         if not _dentro((c.y, c.z), self.L):
-            return 0
+            ap = self.dati.get("scoperta")                    # il filo della porta è curvo: le schegge rimaste sopra la linea vanno con lei
+            su = ap and ap[0] < c.y < ap[1] and self.cintura(c.y) < c.z < self.z1 + 0.02 and c.x * self.lato > self._x_filo(c.y) - 0.08
+            return 1 if su else 0
         x = self.pelle_x(self.skin, c.y, c.z)[0]
         sotto = c.z < self.cintura(c.y)
         su = self.dati.get("profondo_su")                     # montante sottile: più in dentro di così è già la cornice del parabrezza
@@ -677,7 +699,8 @@ class Sportello:
     def costruisci(self):
         m = self.materiale
         G, D, n = self.G, self.D, len(self.G)
-        self.mats += [m("interni_porta", (0.15, 0.15, 0.16)), m("plastica_porta", (0.055, 0.055, 0.06)),
+        aperta = self.dati.get("scoperta")                    # [y0, y1]: qui sopra la porta c'è il cielo, niente battuta
+        self.mats += [m("interni_porta", tuple(self.dati.get("pannello", (0.15, 0.15, 0.16)))), m("plastica_porta", (0.055, 0.055, 0.06)),
                       m("cromo_porta", (0.45, 0.45, 0.47))]
         pannello, nero, cromo = len(self.mats) - 3, len(self.mats) - 2, len(self.mats) - 1
         vern = next((i for i, x in enumerate(self.mats) if x and x.name.startswith("vernice")), pannello)
@@ -706,6 +729,8 @@ class Sportello:
                     vern, self.ud[i])
             q = bordo_in if not sopra else 0.012
             self._f(pt, [(ai, *G[i]), (aj, *G[j]), (aj, *su(j, q)), (ai, *su(i, q))], (-1, 0, 0), vern, self.ud[i])
+            if aperta and sopra and med[1] < -0.5 and aperta[0] < (G[i][0] + G[j][0]) / 2 < aperta[1]:
+                continue
             # scocca: parete del vano, poi la guarnizione nera con il suo risvolto
             self._f(bt, [(self.xb[i], *G[i]), (self.xb[j], *G[j]), (bj, *G[j]), (bi, *G[i])], (0, *med), vern, self.ub[i])
             q = 0.022 if not sopra else 0.011
@@ -937,6 +962,18 @@ class Sportello:
         perno = Vector((self.lato * x, y, (self.z0 + zc) / 2))
         me.transform(Matrix.Translation(-perno))
         porta.location = perno
+        self.finali.append(porta)
+        if self.vetro_facce:
+            self._lastra(porta, perno)
+        if self.dati.get("verso") == "su":                   # segno per CarParts: lo sportello si alza invece di girare
+            segno = bpy.data.objects.new(f"Verso_Su{self.i}", None)
+            bpy.context.scene.collection.objects.link(segno)
+            segno.parent = porta
+        bpy.context.view_layer.update()
+        return porta, perno
+
+    def _lastra(self, porta, perno):
+        """Il vetro, figlio dello sportello."""
         vm = bpy.data.meshes.new(f"Vetro_Lato{self.i}")
         dietro = Vector((-self.lato * 0.003, 0, 0))          # da dentro il vetro sparirebbe: anche il retro
         _maglia(vm, self.vetro_facce + [([v + dietro for v in f[0][::-1]], f[1][::-1], [-n for n in f[2][::-1]],
@@ -945,13 +982,7 @@ class Sportello:
         vetro = bpy.data.objects.new(f"Vetro_Lato{self.i}", vm)
         bpy.context.scene.collection.objects.link(vetro)
         vetro.parent = porta
-        self.finali += [vetro, porta]
-        if self.dati.get("verso") == "su":                   # segno per CarParts: lo sportello si alza invece di girare
-            segno = bpy.data.objects.new(f"Verso_Su{self.i}", None)
-            bpy.context.scene.collection.objects.link(segno)
-            segno.parent = porta
-        bpy.context.view_layer.update()
-        return porta, perno
+        self.finali.insert(self.finali.index(porta), vetro)
 
 
 # ---------------------------------------------------------------- abitacolo
@@ -990,7 +1021,7 @@ def _abitacolo(finali, pezzi, porte, materiale):
             if k in via:
                 continue
             xs = [v.x * p.lato for v in f[0]]
-            lim = p.piano(*(sum(v[k] for v in f[0]) / len(f[0]) for k in (2, 1))) - 0.045
+            lim = p.piano(*(sum(v[k] for v in f[0]) / len(f[0]) for k in (2, 1))) - (0.13 if p.dati.get("scoperta") else 0.045)
             if max(xs) < lim:
                 resta.append(f)
                 isole.append(k)
@@ -1003,7 +1034,7 @@ def _abitacolo(finali, pezzi, porte, materiale):
             buone = []
             for g in pp:
                 c = sum(g[0], Vector()) / len(g[0])
-                if _dentro((c.y, c.z), p.L) and c.x * p.lato > p.piano(c.z, c.y) - 0.045:
+                if _dentro((c.y, c.z), p.L) and c.x * p.lato > p.piano(c.z, c.y) - (0.0 if p.dati.get("scoperta") else 0.045) or p.rivestimento(g, c):
                     tolte += 1
                 else:
                     buone.append(g)
@@ -1070,7 +1101,8 @@ def _abitacolo(finali, pezzi, porte, materiale):
             pelle = [p0.pelle_x(p0.skin, y, z)[0] for z in np.linspace(z_pav - 0.03, zc, 7)]
             xq = min([xq] + [x - 0.02 for x in pelle if x is not None])      # il muso può essere più stretto
             quadro([(-xq, y, z_pav - 0.03), (xq, y, z_pav - 0.03), (xq, y, zc), (-xq, y, zc)], (0, -d, 0))
-    pz.facce += aggiunte
+    if not p0.dati.get("scoperta"):                           # l'auto aperta ha già il suo pavimento
+        pz.facce += aggiunte
     pz.scrivi()
     return fod, len(aggiunte)
 
