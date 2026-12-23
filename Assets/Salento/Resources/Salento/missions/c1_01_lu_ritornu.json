@@ -192,10 +192,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -17,
-        "y": -7
+        "x": -4,
+        "y": -12
       },
-      "heading": 45,
+      "heading": 0,
       "mustSurvive": false,
       "models": [
         124,

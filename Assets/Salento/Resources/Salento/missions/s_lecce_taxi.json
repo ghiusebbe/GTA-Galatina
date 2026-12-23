@@ -121,7 +121,7 @@
       "poi": "lecce_santa_croce",
       "radius": 14,
       "offset": {
-        "x": 0,
+        "x": -41,
         "y": 0
       },
       "vehicleTag": "taxi"

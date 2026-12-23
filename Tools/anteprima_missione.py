@@ -9,6 +9,8 @@ Uso:
 
 Le posizioni sono calcolate come in SalentoWorld: paesi e luoghi fuori paese in scala ridotta (proiezione.py),
 luoghi dentro un paese a 1:1 dal centro del paese. I porti in gioco vengono poi agganciati alla costa: qui no.
+Un punto che cade dentro una casa della pianta il gioco lo sposta al primo posto libero (FindFreeSpot): qui lo dice,
+perché "davanti alla chiesa" può diventare "sul fianco". Vale per la pianta: i modelli dei luoghi possono sporgere di più.
 In auto la distanza è quella vera sulle strade del gioco e il tempo conta le vie di paese alla loro velocità
 (tempi_strada.py). A piedi, o dove la rete non arriva, è una stima: linea d'aria x 1,4 al 70% della velocità.
 """
@@ -180,8 +182,84 @@ def missione(mid, out):
             print(f"  passo {i} ({t}): il luogo '{s['poi']}' non si trova: questo tragitto non è contato")
     if timer:
         print(f"  TIMER del passo {timer[0]}: {timer[1]} s, mai spento")
+    avvisa_dentro_le_case(w, punti, paese, locale)
     if out:
         disegna(punti, pos, paese, locale, nomi, m.get("title", mid), out)
+
+
+def _dentro(poly, x, y):
+    c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % len(poly)]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def case_del_paese(w, town, locale):
+    """Le case della pianta che il gioco costruisce davvero: come OsmTownBuilder, salta quelle col centro
+    dentro lo spazio di un luogo (clearRadius o clearArea). Ognuna: (riquadro, punti)."""
+    tp = os.path.join(RES, "towns", str(town) + ".json")
+    if not os.path.exists(tp):
+        return None
+    cerchi, sagome = [], []
+    for poi in w.get("pois", []):
+        if poi.get("town") != town or poi["id"] not in locale:
+            continue
+        lx, ly = locale[poi["id"]]
+        if poi.get("clearRadius", 0) > 0:
+            cerchi.append((lx, ly, poi["clearRadius"]))
+        if poi.get("clearArea"):
+            sagome.append([(lx + float(a), ly + float(b)) for a, b in (q.split(",") for q in poi["clearArea"].split(";"))])
+    case = []
+    for b in json.load(open(tp, encoding="utf-8")).get("buildings", []):
+        f = b["points"]
+        xy = [(f[i], f[i + 1]) for i in range(0, len(f) - 1, 2)]
+        if len(xy) < 3:
+            continue
+        cx, cy = sum(q[0] for q in xy) / len(xy), sum(q[1] for q in xy) / len(xy)
+        if any(math.hypot(cx - x, cy - y) < r for x, y, r in cerchi) or any(_dentro(s, cx, cy) for s in sagome):
+            continue
+        case.append(((min(q[0] for q in xy), min(q[1] for q in xy), max(q[0] for q in xy), max(q[1] for q in xy)), xy))
+    return case
+
+
+def posto_libero(case, x, y, mezzo=1.0, lontano=40.0):
+    """Dove FindFreeSpot (SalentoWorld.cs) mette un punto: lì se è libero, sennò a spirale da nord in senso orario,
+    a passi di 1,5 m. Guarda solo le case della pianta. None se entro 40 m non c'è posto."""
+    def in_casa(px, py):
+        return any(b[0] <= px <= b[2] and b[1] <= py <= b[3] and _dentro(xy, px, py) for b, xy in case)
+
+    def libero(px, py):
+        return not any(in_casa(px + dx, py + dy) for dx in (-mezzo, 0, mezzo) for dy in (-mezzo, 0, mezzo))
+
+    if libero(x, y):
+        return x, y
+    r = 1.5
+    while r <= lontano:
+        n = max(8, round(r * 2))
+        for i in range(n):
+            a = math.radians(i * 360 / n)
+            q = (x + math.sin(a) * r, y + math.cos(a) * r)
+            if libero(*q):
+                return q
+        r += 1.5
+    return None
+
+
+def avvisa_dentro_le_case(w, punti, paese, locale):
+    for poi, lista in punti.items():
+        case = case_del_paese(w, paese.get(poi), locale) if poi in locale else None
+        if not case:
+            continue
+        lx, ly = locale[poi]
+        for ox, oy, etichetta, _, _ in lista:
+            q = posto_libero(case, lx + ox, ly + oy)
+            if q is None:
+                print(f"  ATTENZIONE «{etichetta}» ({ox:g}, {oy:g}) da {poi}: dentro le case, e nessun posto libero entro 40 m")
+            elif math.hypot(q[0] - lx - ox, q[1] - ly - oy) > 5:
+                print(f"  ATTENZIONE «{etichetta}» ({ox:g}, {oy:g}) da {poi}: cade dentro una casa, il gioco lo sposta di "
+                      f"{math.hypot(q[0] - lx - ox, q[1] - ly - oy):.0f} m, a ({q[0] - lx:.0f}, {q[1] - ly:.0f})")
 
 
 def disegna(punti, pos, paese, locale, nomi, titolo, out):
