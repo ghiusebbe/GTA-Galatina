@@ -28,7 +28,7 @@ namespace Salento.Core
         public static void FillPatrolPositions(List<Vector3> results)
         {
             results.Clear();
-            if (Instance == null) return;
+            if (Instance == null || Instance.Stars == 0) return;   // a stelle finite le Gazzelle che se ne vanno non ti cercano più
             var list = Instance.m_patrols;
             for (int i = 0; i < list.Count; i++)
             {
@@ -48,6 +48,8 @@ namespace Salento.Core
             public CarabinieriLightbar lightbar;
             public bool dismounted;
             public bool blocco;   // posto di blocco: resta di traverso sulla strada finché il giocatore non arriva
+            public bool congedata;   // stelle finite: sirena spenta, torna nel traffico e sparisce appena nessuno la guarda
+            public float tornaDa = -1f;   // da quando l'agente congedato cammina verso la sua Gazzella
             public float stuckSince = -1f;
         }
 
@@ -74,7 +76,7 @@ namespace Salento.Core
         public static bool Riverniciata()
         {
             if (Instance == null || Instance.Stars == 0 || Time.time - Instance.m_lastSeenTime < 1.5f) return false;
-            ClearWanted();
+            ClearWanted(subito: false);
             return true;
         }
         const float FleeDistance = 60f;    // per seminarli bisogna allontanarsi da lì, non basta restare fermi
@@ -173,13 +175,16 @@ namespace Salento.Core
             Instance.IsEscaping = false;
         }
 
-        public static void ClearWanted()
+        /// <summary>Azzera le stelle. subito = le Gazzelle spariscono all'istante (morte, arresto: lo schermo cambia);
+        /// altrimenti spengono la sirena, se ne vanno per strada e spariscono quando nessuno le guarda.</summary>
+        public static void ClearWanted(bool subito = true)
         {
             if (Instance == null) return;
             Instance.Stars = 0;
             Instance.IsEscaping = false;
             Instance.m_presoDa = -1f;
-            Instance.CleanupAllPatrols();
+            if (subito) Instance.CleanupAllPatrols();
+            else Instance.m_nextCheckAt = 0f;   // il congedo parte al prossimo giro, non fra mezzo secondo
         }
 
         void Update()
@@ -200,21 +205,9 @@ namespace Salento.Core
                 // le Gazzelle se ne vanno per strada e spariscono solo fuori vista, non davanti agli occhi
                 if (m_patrols.Count > 0 && Time.time >= m_nextCheckAt)
                 {
-                    m_nextCheckAt = Time.time + 1.5f;
+                    m_nextCheckAt = Time.time + 0.5f;
                     for (int i = m_patrols.Count - 1; i >= 0; i--)
-                    {
-                        var u = m_patrols[i];
-                        Vector3 up = u.car != null ? u.car.transform.position : (u.officer != null ? u.officer.transform.position : player.transform.position + Vector3.one * 999f);
-                        if (!TrafficManager.IsVisible(up) || Vector3.Distance(up, player.transform.position) > 200f)
-                        {
-                            DespawnUnit(u);
-                            m_patrols.RemoveAt(i);
-                        }
-                        else if (u.ai != null && u.ai.CurrentMode == VehicleAI.Mode.Pursuit)
-                            u.ai.ResumeTraffic();
-                        else if (u.officer != null && u.officer.mode == PedAI.Mode.Hostile)
-                            u.officer.StartIdling();
-                    }
+                        if (!Congeda(m_patrols[i], player.transform.position)) m_patrols.RemoveAt(i);
                 }
                 return;
             }
@@ -241,6 +234,17 @@ namespace Salento.Core
                     ParkedVehicles.Abbandonata(u.car);   // sparisce quando il giocatore è lontano
                     m_patrols.RemoveAt(i);
                     continue;
+                }
+
+                // se ne stava andando e le stelle sono tornate: riparte all'inseguimento
+                if (u.congedata)
+                {
+                    u.congedata = false;
+                    u.tornaDa = -1f;
+                    if (u.lightbar != null) u.lightbar.Spenta = false;
+                    u.dismounted = !u.officer.MyPed.IsInVehicle;
+                    if (u.dismounted) u.officer.StartChasing(player);
+                    else if (u.ai != null) u.ai.SetPursuit(player.transform, Mathf.Clamp01(0.65f + Stars * 0.08f));
                 }
 
                 Vector3 unitPos = u.officer.transform.position;
@@ -310,12 +314,7 @@ namespace Salento.Core
                 {
                     if (Vector3.Distance(u.officer.transform.position, u.car.transform.position) < 16f)
                     {
-                        u.dismounted = false;
-                        u.officer.StartIdling();
-                        u.officer.MyPed.EnterVehicle(u.car);
-                        u.ai = u.car.gameObject.AddComponent<VehicleAI>();
-                        u.ai.InitTraffic(TrafficManager.Network, 0, 0, u.officer.MyPed, VehicleAI.DriverProfile.Default, m_rng.Next());
-                        u.ai.ResumeTraffic();   // nodi veri vicino alla Gazzella, non il nodo 0 della provincia
+                        Rimonta(u);
                         u.ai.SetPursuit(player.transform, Mathf.Clamp01(0.65f + Stars * 0.08f));
                     }
                 }
@@ -348,7 +347,7 @@ namespace Salento.Core
                     if (Stars == 0)
                     {
                         IsEscaping = false;
-                        CleanupAllPatrols();
+                        m_nextCheckAt = 0f;   // seminati: le Gazzelle rimaste se ne vanno (ramo "Stars == 0" qui sopra)
                         return;
                     }
                 }
@@ -483,6 +482,76 @@ namespace Salento.Core
             return true;
         }
 
+        /// <summary>L'agente risale sulla sua Gazzella e la guida lungo la strada. false = non c'è una strada vicina.</summary>
+        bool Rimonta(PatrolUnit u)
+        {
+            u.dismounted = false;
+            u.officer.StartIdling();
+            u.officer.MyPed.EnterVehicle(u.car);
+            if (u.ai != null) Destroy(u.ai);
+            u.ai = u.car.gameObject.AddComponent<VehicleAI>();
+            u.ai.InitTraffic(TrafficManager.Network, 0, 0, u.officer.MyPed, VehicleAI.DriverProfile.Default, m_rng.Next());
+            return u.ai.ResumeTraffic();   // nodi veri vicino alla Gazzella, non il nodo 0 della provincia
+        }
+
+        /// <summary>Congedata lontano da ogni strada (campi, spiaggia, pista): resta ferma lì invece di partire dritta per i campi.</summary>
+        void Ferma(PatrolUnit u)
+        {
+            // spento subito: Destroy arriva a fine giro, e in mezzo la guida rimetterebbe il gas
+            if (u.ai != null) { u.ai.enabled = false; Destroy(u.ai); u.ai = null; }
+            if (u.car == null) return;
+            u.car.accelerator = 0f;
+            u.car.steering = 0f;
+            u.car.handBrake = true;
+        }
+
+        /// <summary>Stelle finite: la pattuglia spegne la sirena e se ne va. L'agente a piedi torna alla Gazzella e riparte.
+        /// Restituisce false quando la pattuglia non c'è più (sparita fuori vista, o agente morto).</summary>
+        bool Congeda(PatrolUnit u, Vector3 pPos)
+        {
+            bool carGone = u.car == null || u.car.IsWrecked;
+            if (u.officer == null || u.officer.MyPed == null || u.officer.MyPed.IsDead)
+            {
+                if (u.ai != null) Destroy(u.ai);
+                ParkedVehicles.Abbandonata(u.car);   // sparisce quando il giocatore è lontano
+                return false;
+            }
+            var agente = u.officer.MyPed;
+            Vector3 qui = agente.transform.position;
+            // via solo quando né l'agente né la sua auto sono nell'inquadratura (o sono lontanissimi);
+            // la Gazzella che sta guidando il giocatore non conta: è sempre inquadrata, e l'agente resterebbe lì per sempre
+            bool siVede = (TrafficManager.IsVisible(qui) && Vector3.Distance(qui, pPos) < 200f)
+                       || (u.car != null && u.car.Driver != Ped.Instance && TrafficManager.IsVisible(u.car.transform.position)
+                           && Vector3.Distance(u.car.transform.position, pPos) < 200f);
+            if (!siVede)
+            {
+                DespawnUnit(u);
+                return false;
+            }
+
+            u.congedata = true;
+            u.blocco = false;
+            u.stuckSince = -1f;
+            if (u.lightbar != null) u.lightbar.Spenta = true;
+            if (agente.IsInVehicle)
+            {
+                if (u.ai != null && u.ai.CurrentMode != VehicleAI.Mode.Traffic && !u.ai.ResumeTraffic()) Ferma(u);
+                return true;
+            }
+            // a piedi: se la Gazzella è sua e libera ci torna e riparte, altrimenti resta lì
+            if (u.ai != null) { Destroy(u.ai); u.ai = null; }
+            u.dismounted = true;
+            bool libera = !carGone && u.car.Driver == null && TrafficManager.Network != null;
+            float allAuto = libera ? Vector3.Distance(qui, u.car.transform.position) : 0f;
+            if (libera && u.tornaDa < 0f) u.tornaDa = Time.time;
+            // dopo 20 s non ci è arrivato (un muretto, una rete): sale se è lì accanto, altrimenti si ferma dov'è
+            bool tardi = libera && Time.time - u.tornaDa > 20f;
+            if (libera && allAuto < (tardi ? 16f : 4.5f)) { if (!Rimonta(u)) Ferma(u); }
+            else if (libera && !tardi) u.officer.VaiA(u.car.transform.position);
+            else if (u.officer.mode != PedAI.Mode.Idle || tardi) u.officer.StartIdling();
+            return true;
+        }
+
         void DespawnUnit(PatrolUnit u)
         {
             if (u.ai != null) Destroy(u.ai);
@@ -571,6 +640,8 @@ namespace Salento.Core
     /// </summary>
     public class CarabinieriLightbar : MonoBehaviour
     {
+        /// <summary>Inseguimento finito: luci e sirena spente anche con l'agente al volante.</summary>
+        public bool Spenta;
         Light m_light;
         Renderer m_blueLens, m_redLens;
         bool m_soloBlu;
@@ -645,8 +716,10 @@ namespace Salento.Core
         void Update()
         {
             // accesa anche con l'agente sceso a piedi, finché l'inseguimento dura
+            // chi la ruba la sirena la accende comunque
+            bool rubata = m_car != null && m_car.Driver != null && m_car.Driver == Ped.Instance;
             bool active = m_car != null && !m_car.IsWrecked
-                && (m_car.Driver != null || (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0));
+                && (rubata || (!Spenta && (m_car.Driver != null || (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0))));
             if (m_light != null) m_light.enabled = active;
             if (m_siren != null)
             {
