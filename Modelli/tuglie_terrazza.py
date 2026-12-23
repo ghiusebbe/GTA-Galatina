@@ -4,7 +4,7 @@ Piazza Garibaldi a Tuglie, il lato alto (1912): la scalinata a sinistra del monu
     blender -b Modelli/tuglie_terrazza.blend --python Modelli/tuglie_terrazza.py            (-- bozza: senza la pulizia finale)
     blender -b Modelli/tuglie_terrazza.blend --python Tools/blender_landmark.py -- esporta
 
-Pianta e quote dalla Carta Tecnica della Regione (piazza 78,4 m, strada alta 84,1), alzati dalle foto: Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md.
+Pianta e quote dalla Carta Tecnica della Regione (piazza 78,4 m, in cima alla scalinata 84,1; da lì la strada alta scende verso la chiesa: quote del Database Topografico), alzati dalle foto: Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md.
 Il terreno a più livelli sta in Tools/sorgenti/terrapieni.json ("tuglie"): se cambia lì cambia anche qui.
 Unità: metri; x e d come nella Chiesa Madre (x dall'asse della sua facciata, d verso la piazza), z dal selciato della piazza.
 """
@@ -27,14 +27,14 @@ kit.COLORS.update({MU: (0.92, 0.85, 0.68), BI: (0.97, 0.97, 0.96), CO: (0.80, 0.
                    FE: (0.20, 0.21, 0.22), CA: (0.94, 0.93, 0.89), ZO: (0.95, 0.95, 0.93), VA: (0.97, 0.97, 0.95), FO: (0.20, 0.33, 0.12), FI: (0.70, 0.14, 0.12),
                    LA: (0.82, 0.81, 0.78)})
 kit.TILE.update({MU: 2.4, BI: 3.0, CO: 2.0, GR: 2.0, PO: 1.0, VE: 1.0, FE: 1.0, CA: 5.0, ZO: 4.0, VA: 1.0, FO: 0.8, FI: 0.3, LA: 1.0})
-SU = 5.7                                                   # la strada alta
+SU = 5.7                                                   # la strada alta, in cima alla scalinata
 FILO = -32.55                                              # faccia del muro ad archi
 XA, XB = -42.62, -42.20                                    # muretto della scalinata: faccia di dentro e faccia sulla piazza
 ARCHI = (-39.7, -34.7, -29.6, -24.4, -19.75)
 LESENE = (-37.2, -32.15, -26.8, -22.05)
 # la strada dietro la chiesa e il muretto davanti alle case: (x, d, altezza della strada)
-MURETTO = (((-47.05, -39.3, 5.75), (-33.5, -38.6, 5.7)), ((-29.5, -38.35, 5.7), (-23.6, -38.1, 5.75), (-17.6, -37.6, 5.7), (-9.5, -36.85, 4.9), (-1.4, -36.1, 4.1), (3.7, -35.6, 3.6), (8.3, -34.45, 3.12),
-                                                                (10.62, -33.75, 2.77)))
+MURETTO = (((-47.05, -39.3, 6.12), (-33.5, -38.6, 5.69)), ((-29.5, -38.35, 5.56), (-23.6, -38.1, 5.37), (-17.6, -37.6, 5.17), (-9.5, -36.85, 4.56), (-1.4, -36.1, 3.96), (3.7, -35.6, 3.57), (8.3, -34.45, 3.18),
+                                                                (10.62, -33.75, 2.98)))
 casa = lambda d: -45.36 + (d + 7.9) * 0.0549               # filo delle case a sinistra della scalinata, più dentro di 2 cm
 
 
@@ -279,7 +279,7 @@ def main():
     for d in (-9.7, -16.2):
         z = {-9.7: 1.2, -16.2: SPIANO}[d] + 1.02
         lampada((XA + XB) / 2, d, z)
-    for i, (x, d, z, k) in enumerate(((-44.95, -8.5, 1.2, 1.0), (-45.05, -10.0, 1.2, 0.9), (-45.4, -16.1, SPIANO, 0.9), (-33.9, -38.0, SU, 1.0), (-29.1, -37.8, SU, 1.0))):
+    for i, (x, d, z, k) in enumerate(((-44.95, -8.5, 1.2, 1.0), (-45.05, -10.0, 1.2, 0.9), (-45.4, -16.1, SPIANO, 0.9), (-33.9, -38.0, 5.67, 1.0), (-29.1, -37.8, 5.51, 1.0))):
         vaso(x, d, z, 31 + i, k)
     ob = kit.build(ID)
     if "bozza" not in sys.argv:

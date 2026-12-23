@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import altezze_dbt  # noqa: E402
+import zona  # noqa: E402
 
 VIE = (51, 50, 48)          # circolazione veicolare, pedonale, viabilità mista secondaria
 DENTRO, PASSO = 0.35, 8.0
@@ -52,7 +53,8 @@ def main(argv):
         if os.path.exists(f):
             print(f"{nome}: c'è già {os.path.relpath(f)}")
             continue
-        dlat, dlon = (t["radius"] + 50) / 110574.0, (t["radius"] + 50) / (111320.0 * cos0)
+        mezzo = zona.mezzo(t) + 50                          # anche i lobi: il quartiere della stazione di Tuglie
+        dlat, dlon = mezzo / 110574.0, mezzo / (111320.0 * cos0)
         locale = lambda giro: [((p[0] - t["lon"]) * 111320.0 * cos0, (p[1] - t["lat"]) * 110574.0, p[2]) for p in giro]
         with ThreadPoolExecutor(3) as gruppo:
             strati = gruppo.map(lambda k: altezze_dbt.interroga(t["lon"] - dlon, t["lat"] - dlat, t["lon"] + dlon, t["lat"] + dlat, strato=k,
@@ -62,7 +64,7 @@ def main(argv):
         quante = len(punti)
         for casa in altezze_dbt.scarica(nome, t["lat"], t["lon"], t["radius"]):
             punti += [p for r in casa["rings"] for p in lungo(locale(r), -1, 0)]
-        punti = sorted({tuple(p) for p in punti if math.hypot(p[0], p[1]) < t["radius"] + 50})
+        punti = sorted({tuple(p) for p in punti if zona.fuori(t, p[0], p[1]) < 50})
         json.dump(punti, open(f, "w"), separators=(",", ":"))
         print(f"{nome}: {quante} quote sulle vie, {len(punti)} in tutto, {os.path.getsize(f) // 1024} KB")
 

@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import livelli as kit  # noqa: E402    lastre, muri a filari, scale e quote dei livelli
 from gallipoli_mercato import nuvole  # noqa: E402
-from livelli import ALZATE, COPERTINE, G, PARAPETTO, PEDATE, RES, SOPRA, Scala, livello, muro, pezzo, quad, quota, riga, scosta  # noqa: E402
+from livelli import ALZATE, COPERTINE, G, PARAPETTO, PEDATE, RES, SOPRA, Scala, fitto, livello, muro, pezzo, quad, quota, riga, scosta  # noqa: E402
 
 kit.usa("casarano", "casarano_scalinate", (50.0, -225.2), "corte II Vitali")   # il luogo sta nella corte, che è in piano
 
@@ -139,6 +139,21 @@ def muri():
     muro(monte, attorno(max, .55), giu, PARAPETTO, 1, (True, False))
 
 
+def soglia(a, b, largo=.36, sopra=.02):
+    """Una fila di lastre a terra fra Via Roma e un cortile, dove i due livelli si incontrano con uno scalino di pochi centimetri."""
+    L = math.dist(a, b)
+    s = ((a[1] - b[1]) / L * largo / 2, (b[0] - a[0]) / L * largo / 2)
+    P = fitto([a, b], 1.2)
+    P = [(x, y, max(terra(x + s[0] * k, y + s[1] * k) for k in (-1, -.1, .1, 1)) + sopra) for x, y in P]
+    for (x0, y0, h0), (x1, y1, h1) in zip(P, P[1:]):
+        l = math.dist((x0, y0), (x1, y1)) - .04                     # la fuga fra una lastra e l'altra è disegnata: qui il bordo
+        su = [(x0 - s[0], y0 - s[1], h0), (x0 + s[0], y0 + s[1], h0), (x1 + s[0], y1 + s[1], h1), (x1 - s[0], y1 - s[1], h1)]
+        quad(G, su, [(0, 1 - 20 / 256), (0, 1 - 60 / 256), (l / 4, 1 - 60 / 256), (l / 4, 1 - 20 / 256)], (0, 0, 1))
+        for k in (-1, 1):
+            p, q = (x0 + s[0] * k, y0 + s[1] * k), (x1 + s[0] * k, y1 + s[1] * k)
+            quad(G, [(*p, h0 - .3), (*p, h0), (*q, h1), (*q, h1 - .3)], [(0, 1 - 60 / 256), (0, 1 - 20 / 256), (l / 4, 1 - 20 / 256), (l / 4, 1 - 60 / 256)], (s[0] * k, s[1] * k, 0))
+
+
 if __name__ == "__main__":
     disegno()
     r = random.Random(5)
@@ -146,5 +161,8 @@ if __name__ == "__main__":
         kit.gradini(sc, r)
     pianerottolo()
     muri()
+    soglia((79.29, -229.79), (80.60, -234.30))                      # il cortile accanto al giardino
+    soglia((80.60, -234.30), (81.15, -235.85))
+    soglia((66.85, -229.35), (69.85, -237.00))                      # il cortile di fronte
     kit.fodera(0)
     kit.scrivi()
