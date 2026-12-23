@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Il mosaico della lupa in Piazza Sant'Oronzo a Lecce (Giuseppe Nicolardi, 1953): lo stemma della città nel pavimento.
+Il mosaico della lupa in Piazza Sant'Oronzo a Lecce (Giuseppe Nicolardi, 1953): lo stemma della città nel pavimento, e l'ovale di basole
+scure che ha attorno.
 
     python3 Tools/modelli/lecce_mosaico.py [anteprima.png]     # Props/lecce_mosaico.json e Textures/props/lecce_mosaico_*.png
 
@@ -25,7 +26,16 @@ ASSE = 2.10                                    # l'asse dello stemma
 FINE = 480                                     # pixel per metro del disegno, prima di rimpicciolirlo
 LATO = 512                                     # due texture quadrate: metà alta e metà bassa
 BORDO = 8                                      # pixel in comune fra le due metà: la giunta non si vede
-SPESSORE = 0.040                               # sopra il basolato della piazza (0,024), senza farci inciampare
+QUOTA_OVALE, SPESSORE = 0.032, 0.040           # uno sull'altro sopra il basolato della piazza (0,024), senza farci inciampare
+GIRO = 85.0                                    # verso dove guarda la corona, in gradi da nord: lo stesso numero del campo "arredi"
+BASOLE = 6.4                                   # metri coperti dalla texture delle basole scure
+
+# l'orlo dell'ovale: metri a est e a nord del centro del mosaico, dalle ortofoto (non è un'ellisse: a nord-ovest è schiacciato)
+OVALE = [(0, 13.75), (1.97, 13.95), (3.98, 14.10), (6.04, 14.15), (8.18, 13.95), (10.44, 13.50), (12.85, 12.80), (15.39, 11.81), (18.00, 10.39), (20.49, 8.49),
+         (22.58, 6.05), (23.88, 3.14), (24.08, 0), (23.16, -3.05), (21.37, -5.73), (19.10, -7.91), (16.67, -9.62), (14.26, -10.94), (11.93, -11.93), (9.70, -12.64),
+         (7.57, -13.12), (5.55, -13.40), (3.63, -13.53), (1.79, -13.57), (0, -13.57), (-1.79, -13.56), (-3.63, -13.53), (-5.57, -13.45), (-7.66, -13.26),
+         (-9.89, -12.89), (-12.25, -12.25), (-14.73, -11.30), (-17.23, -9.95), (-19.65, -8.14), (-21.72, -5.82), (-23.12, -3.04), (-23.54, 0), (-22.87, 3.01),
+         (-21.30, 5.71), (-19.16, 7.94), (-16.78, 9.60), (-14.38, 10.85), (-12.07, 11.70), (-9.88, 12.32), (-7.82, 12.70), (-5.83, 12.98), (-3.89, 13.25), (-1.95, 13.50)]
 
 # ---------------------------------------------------------------- colori: tinta media delle tessere e quanto cambiano fra loro
 TINTE = {
@@ -269,14 +279,62 @@ def colora(mappa):
     return fuori
 
 
-def salva_texture(img, nome):
+def basole():
+    """Basole di pietra grigio scura in file sfalsate, larghe 32 cm e lunghe da 30 a 60: 512 pixel per 6,4 metri, si ripete."""
+    rng = np.random.default_rng(1953)
+    file_, k = 20, 2
+    n = LATO * k
+    alta = n / file_
+    im = np.zeros((n, n, 3), np.float32)
+    grana = lambda lato: np.asarray(Image.fromarray((np.pad(rng.random((lato, lato)), 2, mode="wrap") * 255).astype(np.uint8)).resize((n // lato * (lato + 4),) * 2, Image.BICUBIC),
+                                    np.float32)[2 * n // lato:2 * n // lato + n, 2 * n // lato:2 * n // lato + n] / 255 - .5
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+    storto = grana(16) * 3 * k
+    for f in range(file_):
+        lunghe = rng.uniform(.30, .60, 15)
+        lunghe = np.cumsum(lunghe / lunghe.sum())
+        inizio = rng.random()
+        sta = (y >= round(f * alta)) & (y < round((f + 1) * alta))
+        u = ((x[sta] + storto[sta]) / n + inizio) % 1
+        q = np.minimum(np.searchsorted(lunghe, u), 14)
+        orlo = np.minimum(u - np.r_[0, lunghe][q], lunghe[q] - u) * n
+        v = y[sta] - f * alta
+        orlo = np.minimum(orlo, np.minimum(v, alta - 1 - v) + storto[sta] * .25)
+        tono = rng.normal(1, .075, 15)[q]
+        tinta = np.array((114, 112, 107), np.float32) + rng.normal(0, 1.5, (15, 1))[q] * np.array((1, 0, -1), np.float32)
+        fuga = np.clip(1 - orlo / (1.7 * k), 0, 1)[:, None]
+        im[sta] = tinta * tono[:, None] * (1 - fuga * .55)
+    im *= (1 + .06 * grana(8) + .10 * grana(64) + .10 * grana(256))[..., None]
+    return Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).resize((LATO, LATO), Image.LANCZOS)
+
+
+def ovale(m):
+    """Il piano di basole scure: x e z come il mosaico, le file di traverso a chi guarda la corona."""
+    p = np.array(OVALE, float)
+    giro = []
+    for i in range(len(p)):                    # un punto in mezzo a ogni lato, in curva
+        a, b, c, d = (p[(i + j) % len(p)] for j in (-1, 0, 1, 2))
+        giro += [b, (9 * (b + c) - a - d) / 16]
+    g = math.radians(GIRO)
+    giro = [(e * math.cos(g) - n * math.sin(g), e * math.sin(g) + n * math.cos(g)) for e, n in giro]
+    m.materiale("lecce_mosaico_basole", tex="props/lecce_mosaico_basole")
+    su = V(0, 1, 0)
+    uv = lambda x, z: (x / BASOLE, z / BASOLE)
+    for (ax, az), (bx, bz) in zip(giro, giro[1:] + giro[:1]):
+        A, B = V(ax, QUOTA_OVALE, az), V(bx, QUOTA_OVALE, bz)
+        m.tri("lecce_mosaico_basole", [V(0, QUOTA_OVALE, 0), A, B], [su] * 3, [uv(0, 0), uv(ax, az), uv(bx, bz)])
+        m.quad("lecce_mosaico_basole", V(ax, 0, az), A, B, V(bx, 0, bz), fuori=V(ax + bx, 0, az + bz), uv=[uv(ax, az), uv(ax, az), uv(bx, bz), uv(bx, bz)])
+
+
+def salva_texture(img, nome, ripete=False):
     img.save(os.path.join(TEX, nome + ".png"), optimize=True)
     dst = os.path.join(TEX, nome + ".png.meta")
     if os.path.exists(dst): return
     s = open(os.path.join(TEX, "stazione_intonaco.png.meta"), encoding="utf-8").read()
     guid = "%032x" % random.Random("mosaico " + nome).getrandbits(128)
     s = re.sub(r"guid: [0-9a-f]+", "guid: " + guid, s, count=1)
-    s = re.sub(r"wrap([UVW]): 0", r"wrap\1: 1", s).replace("aniso: 1", "aniso: 8", 1)      # si guarda di sbieco: senza aniso si impasta
+    if not ripete: s = re.sub(r"wrap([UVW]): 0", r"wrap\1: 1", s)
+    s = s.replace("aniso: 1", "aniso: 8", 1)      # si guarda di sbieco: senza aniso si impasta
     open(dst, "w", encoding="utf-8", newline="\n").write(s)
 
 
@@ -303,6 +361,8 @@ def main():
             m.quad(nome, V(x, 0, z0), V(x, SPESSORE, z0), V(x, SPESSORE, z1), V(x, 0, z1), fuori=V(x, 0, 0), uv=[(u, v0), (u, v0), (u, v1), (u, v1)])
         z, v = (z1, .996) if z0 == 0 else (z0, .004)
         m.quad(nome, V(-w, 0, z), V(-w, SPESSORE, z), V(w, SPESSORE, z), V(w, 0, z), fuori=V(0, 0, z), uv=[(0, v), (0, v), (1, v), (1, v)])
+    salva_texture(basole(), "lecce_mosaico_basole", ripete=True)
+    ovale(m)
     m.salva()
 
 

@@ -18,10 +18,12 @@ Storia: `worldwidepanorama.org/wwp619/HeinerStraesser-9484.html`, `quotidianodip
 ## Misurato
 - Grandezza 6,90 x 4,15 m: sulle ortofoto viene 6,9-7,2 x 4,2-4,4 m, con i bordi sfocati. La prospettiva della foto dà un rapporto 1,75, qui è 1,66: margine 5%.
 - Contorni di scudo, lupa, tronco, radici e corona, posto di foglie, rametti e ghiande: ricalcati a mano sulle foto raddrizzate.
+- Ovale di basole scure attorno, 47,6 x 27,7 m: orlo letto ogni 3 gradi sulle quattro ortofoto (scarto medio 17 cm), ritoccato a mano a nord, dove è più
+  piatto (lì il margine è mezzo metro). I quattro lampioni che ci stanno sopra vengono da OpenStreetMap e coincidono con le foto.
 
 ## Stimato
 - Le tessere sono della grandezza giusta ma sorteggiate, non una per una. Le foglie sono semplificate, una per una nel loro posto.
 - Colori a occhio sulle foto, che hanno luci diverse.
 - Metà destra della corona e dello scudo: specchiata dalla sinistra.
-- Spessore: 1,6 cm sopra il basolato (dal vero è a filo), perché nel gioco non sfarfalli.
-- Attorno, dal vero, c'è un ovale di basole grigio scuro di circa 48 x 27 m: nel gioco non c'è, il pavimento è quello chiaro della piazza.
+- Spessore: ovale 0,8 cm e mosaico 1,6 cm sopra il basolato (dal vero è tutto a filo), perché nel gioco non sfarfalli.
+- Basole dell'ovale: file di traverso a chi guarda la corona, come nelle foto; la grandezza (32 cm per 30-60) è a occhio, sul lato del mosaico.
