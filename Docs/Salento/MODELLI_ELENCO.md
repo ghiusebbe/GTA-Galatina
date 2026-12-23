@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 86 modelli propri sulla mappa | 5 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 87 modelli propri sulla mappa | 4 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
@@ -126,6 +126,7 @@ Stato dei modelli fatti:
 | Salice Salentino | Chiesa Madre di Santa Maria Assunta | `salice_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su tre foto risolte insieme alla carta della Regione: facciata a tre ordini larga 20,6 m, portale in pietra leccese con l'Assunta, i putti e i vasi, quattro santi nelle nicchie (quello in alto a sinistra senza testa, come nella realtà), volute coi vasi fiammeggianti, gradinata a mezzo ottagono, campanile di 39 m con la cupolina di maioliche a zig zag, navate, transetto e corpi bassi; 62.567 triangoli (13.216 da lontano); non ancora vista in gioco; stimati il fianco sinistro e il retro |
 | Ugento | Muri e scalinate attorno a Via Castello, Via Monterotto e Via dei Cesari | `ugento_muri` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/ugento_muri.py`): sette scalinate nei vicoli, muri di sostegno, parapetti e il marciapiede di Via Castello fra i livelli del terreno; 2.910 triangoli. Pianta e quote dal Database Topografico della Regione Puglia; pietra, parapetti e numero di alcuni gradini stimati (`Tools/sorgenti/ugento_muri/LEGGIMI.md`) |
 | Torre Colimena | Torre Colimena, la torre costiera del 1568 | `torrecolimena_torre` | in gioco | nuova, 23/12/2026, misurata su quattro foto risolte insieme e sulle ortofoto della Regione: base a scarpa di 12,9 m, cordoni, mensole e caditoie in aggetto, merli rotti, stanze sul terrazzo fino a 20,4 m, camino a obelisco, scala su tre archi che si sale fino alla porta, rampicanti, fichi d'India e agavi attorno (`arredi`); 22.958 triangoli (5.340 da lontano); non ancora vista in gioco; stimati il lato verso il mare e quello di levante |
+| San Foca | Torre di San Foca, la torre costiera del 1568 | `sanfoca_torre` | in gioco | nuova, 23/12/2026, misurata su quattro foto risolte insieme, ortofoto e Carta Tecnica della Regione: corpo a scarpa di 9,9 m alla base, alto 10,4 m, dodici nicchie ad arco, finestre, porta con la targa, terrazzo con comignolo e antenna, intonaco macchiato come nelle foto, piazzola coi muretti, siepi e agavi attorno (`arredi`); 9.596 triangoli (3.212 da lontano); non ancora vista in gioco; stimati il terrazzo e gli infissi |
 | Tricase | Quercia Vallonea, detta dei Cento Cavalieri | `tricase_quercia` | scritto, da provare in gioco | 22/12/2026; al suo posto vero, sulla strada per il mare (prima era in mezzo alle case). Chioma di 32 m con la pianta delle ortofoto, tronco di 4,25 m di giro, rami veri sotto, recinto di muretti a secco, slargo per l'auto e tabella: 17.800 triangoli. Fatta su una foto sola da terra: lato ovest e disegno dei rami stimati (`Tools/sorgenti/tricase_quercia`). `Tools/modelli/tricase_quercia.py` scrive anche la riga del luogo in `world.json` |
 | Tuglie | Chiesa Madre di Maria SS. Annunziata, torre dell'orologio, canonica e campanile | `tuglie_chiesa_madre` | scritto, da provare in gioco | nuovo, 22/12/2026: facciata a due ordini con le volute, torre del 1884 coi due quadranti, sagrato rialzato con scale e balaustra, canonica ocra, campanile del 1831, vasche e dissuasori della piazza; 61.363 triangoli (15.579 da lontano). Misurata su due foto e controllata con la Carta Tecnica e l'ortofoto; stimati retro e fianco destro (vedi `Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md`) |
 | Tuglie | Monumento ai Caduti di Piazza Garibaldi | `tuglie_monumento_caduti` | scritto, da provare in gioco | nuovo, 22/12/2026: stele con stella e fiamma, lapide senza nomi, figura di bronzo con la palma, aiuola fiorita; 15.058 triangoli (1.638 da lontano); stimati fianchi e retro |
@@ -248,7 +249,6 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Sogliano Cavour | da scegliere | il Frantoio ipogeo (fittizio) è una scatola con l'insegna |
 | Corsano | da scegliere, per esempio la Chiesa di Santa Sofia | ha solo la stazione uguale per tutti |
 | San Cataldo | Molo di Adriano (il faro c'è) | |
-| San Foca | Torre di San Foca | generica |
 
 ### Edifici importanti ancora generici negli altri paesi
 
