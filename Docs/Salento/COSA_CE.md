@@ -91,6 +91,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - La Cappella di San Paolo a Galatina è dov'è davvero, dentro Palazzo Tondi-Vignola: si entra nella cappella con l'altare e, dal portone, nella corte col pozzo delle tarantate.
 - La Pupa di Piazza Alighieri (la "Lampada senza luce" di Gaetano Martinez) è una fontana vera: quattro zampilli a calice che salgono e ricadono, l'acqua increspata, il rumore quando ti avvicini e, di notte, i fari sott'acqua.
 - Nel giardino di Piazza Alighieri, in mezzo all'aiuola tonda, c'è il Monumento ai Caduti di Galatina, alto quasi 11 metri: il fante di bronzo sulla roccia, la lampada votiva, in cima la Patria con l'insegna romana e, sul retro, la quadriga.
+- In Piazza d'Italia a Lecce c'è il Monumento ai Caduti com'è davvero: un muro di pietra scura lungo 15 metri con le lastre bianche, l'obelisco col globo rosso e, davanti, la Vittoria alata di bronzo con la palma.
 
 ### Viabilità e segnaletica
 
