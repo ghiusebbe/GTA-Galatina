@@ -524,7 +524,7 @@ namespace Salento.World
             var rb = volo.AddComponent<Rigidbody>();
             rb.mass = 12f;
             rb.linearVelocity = v * 0.8f + Vector3.up * 4f;
-            rb.angularVelocity = Random.insideUnitSphere * 6f;
+            rb.angularVelocity = Vector3.up * Random.Range(-6f, 6f);   // gira di piatto: capriolando la punta (6 m dal perno) passerebbe sotto l'asfalto
             Destroy(volo, 8f);
             StartCoroutine(Posa(rb));
             SalentoAudio.PlayCrash(transform.position, 0.5f);
@@ -541,7 +541,10 @@ namespace Salento.World
                 if (p.y <= terra && rb.linearVelocity.y <= 0f)
                 {
                     rb.isKinematic = true;
-                    rb.transform.SetPositionAndRotation(new Vector3(p.x, terra, p.z), Quaternion.Euler(0f, rb.rotation.eulerAngles.y, 0f));
+                    Vector3 asse = rb.rotation * Vector3.right;   // steso dalla parte dove punta davvero
+                    asse.y = 0f;
+                    rb.transform.SetPositionAndRotation(new Vector3(p.x, terra, p.z),
+                        asse.sqrMagnitude > 0.001f ? Quaternion.FromToRotation(Vector3.right, asse.normalized) : Quaternion.identity);
                     yield break;
                 }
                 yield return null;

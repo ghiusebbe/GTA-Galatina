@@ -314,10 +314,22 @@ def main():
     for mid, (fn, m) in missions.items():
         o = m.get("startOffset") or {}
         inizio.setdefault(m.get("startPoi"), []).append((o.get("x", 0), o.get("y", 0), fn, bool(m.get("repeatable"))))
+    per_file = {fn: mid for mid, (fn, m) in missions.items()}
+
+    def viene_dopo(mid, altra, visti=None):
+        """mid si apre solo quando 'altra' è finita (anche passando per altre missioni)."""
+        visti = visti if visti is not None else set()
+        for r in missions.get(mid, (None, {}))[1].get("requires", []):
+            if r == altra or (r not in visti and not visti.add(r) and viene_dopo(r, altra, visti)):
+                return True
+        return False
+
     for stessi in inizio.values():
         for i, a in enumerate(stessi):
             for b in stessi[i + 1:]:
-                if (a[3] or b[3]) and math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5:
+                # la ripetibile che si apre solo dopo l'altra (non ripetibile) non la copre: i due cerchi non ci sono mai insieme
+                dopo = any(rip[3] and not una[3] and viene_dopo(per_file[rip[2]], per_file[una[2]]) for rip, una in ((a, b), (b, a)))
+                if (a[3] or b[3]) and not dopo and math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5:
                     errors.append(f"{a[2]} e {b[2]}: partono dallo stesso punto e una è ripetibile, quindi copre l'altra per sempre "
                                   f"(sposta lo 'startOffset' di una delle due di almeno 9 m)")
 
