@@ -87,6 +87,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Gallipoli**: la Cattedrale di Sant'Agata.
   - **Galatone**: il Santuario del Crocifisso, e adesso tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
+  - **Santa Maria al Bagno**: le Quattro Colonne, i bastioni della Torre del Fiume rimasti in piedi dopo il crollo. Dalla scala accanto alla rotonda si sale sulla terrazza e si gira fra le torri.
   - **Tuglie**: Piazza Garibaldi intera e sui suoi livelli veri. La Chiesa Madre con la torre dell'orologio e il sagrato rialzato, il Monumento ai Caduti e, in fondo, il muro ad archi con la scalinata che porta alla strada alta, quasi 6 metri sopra.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.

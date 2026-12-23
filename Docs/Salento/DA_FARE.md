@@ -216,6 +216,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Restano fuori: Castro alta (50-60 m troppo bassa) e il faro di Leuca (4,5 m), perché nella mappa accorciata il mare è troppo vicino per salire tanto; muri e scalinate veri fra una via e l'altra ci sono solo a Tuglie, Gallipoli e Otranto: altrove il salto è una discesa. I più alti sono a Casarano (est 797, nord 69: 5,7 m; est 275, nord -61: 4,1 m), Ugento (est -36, nord 226: 3,8 m) e Tuglie (est -314, nord 151: 4,9 m).
 - [x] **Castello Carlo V di Lecce**: modello suo (`lecce_castello`), si attraversa e si sale sugli spalti; da provare in gioco
 - [x] **Anfiteatro romano di Lecce**: modello suo (`lecce_anfiteatro`), scavato in Piazza Sant'Oronzo; da provare in gioco
+- [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
   - Da guardare: scendere dalle due scale (a est e a sud-ovest) fino all'arena e risalire; il bordo della piazza attorno allo scavo; che auto e passanti non finiscano dentro.
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.

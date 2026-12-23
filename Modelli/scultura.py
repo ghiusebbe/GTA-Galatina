@@ -925,13 +925,14 @@ def lontano_fine(ob, nome):
     cc.hide_render = True
 
 
-def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None, occhi=(), suolo=0.0):
+def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None, occhi=(), suolo=0.0, gira=True):
     """toglie le facce che nessuno può vedere (retro dei pezzi appoggiati al muro, solidi uno dentro l'altro, sotto terra):
     da punti sparsi su ogni faccia si lanciano raggi; se nessuno esce all'aperto la faccia non serve.
     tieni(centro) = True dove non si tocca niente: gli interni in cui si entra, che il cielo non lo vedono.
     occhi = punti (x, y, z) in cui può stare chi guarda dentro un cortile o un fossato: resta tutto quello che si vede da lì, anche il
     sotto delle cornici, che ha davanti il pavimento e quindi non "esce all'aperto".
-    suolo = quota del fondo per i modelli scavati (un'arena, un ipogeo scoperto): sotto zero una faccia si vede se guarda il cielo."""
+    suolo = quota del fondo per i modelli scavati (un'arena, un ipogeo scoperto): sotto zero una faccia si vede se guarda il cielo.
+    gira = False se il verso lo decide già la ricetta (muri aperti da un lato, rovine): le facce viste solo da dietro non si rovesciano."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     bm = bmesh.new()
@@ -974,6 +975,9 @@ def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None, occhi=(), suolo=0.0):
     toccabile = [i for i, f in enumerate(facce) if not (tieni and tieni(f.calc_center_median()))]
     chiuse = [toccabile[k] for k in _in_parallelo(lambda k: not aperta(facce[toccabile[k]]), len(toccabile))]
     rovesce = {chiuse[k] for k in _in_parallelo(lambda k: aperta(facce[chiuse[k]], -1), len(chiuse))}
+    if rovesce and not gira:
+        print("facce che si vedono solo da dietro (lasciate com'erano):", len(rovesce))
+        rovesce = set()
     if rovesce:                                            # si vedono solo da dietro: hanno il verso sbagliato, si girano
         print("facce col verso sbagliato, girate:", len(rovesce))
         bmesh.ops.reverse_faces(bm, faces=[facce[i] for i in rovesce])
