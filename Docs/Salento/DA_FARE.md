@@ -247,6 +247,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da guardare: salire i tre gradini fino alla porta; girarci attorno a piedi (dietro le absidi il vicolo è stretto, circa 1,2 m nel punto peggiore, come nel vero); che a sud e a est, dove la via scende, la base non resti per aria.
 - [x] **Chiesa Madre di San Nicola a Corigliano**: modello suo (`corigliano_chiesa_madre`), in Via Chiesa; da provare in gioco
 - [x] **Chiesa Madre di Galatone**: modello suo (`galatone_chiesa_madre`), in Largo Chiesa; da provare in gioco. Da guardare: le auto passano davanti ai gradini senza incastrarsi (la via è stretta anche nella realtà), a piedi si sale fino alla porta (chiusa), la casa attaccata al fianco destro non spunta dal muro
+- [x] **Castello di Galatone**: modello suo (`galatone_castello`), in Piazza Santissimo Crocifisso; da provare in gioco
+  - Da guardare: si entra dal portone, si sale nel cortile e si riesce; i cinque gradini a ventaglio accanto alla torre; che le auto non urtino la base della torre sulla piazza; la palma davanti al muro e gli alberi accanto alla torre; il terreno attorno (ora è in piano a 55,5 m, via Garibaldi e Mazzarella salgono appena dopo).
   - Da guardare: salire la scala fino alla porta; passare nel vicolo a destra, fra l'aiuola e la casa (circa 1,8 m); che dei vecchi muretti delle aiuole non resti niente.
 - [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
 - [x] **Cattedrale di Nardò**: modello suo (`nardo_cattedrale`), in Piazza Pio XI; da provare in gioco
