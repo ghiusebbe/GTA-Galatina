@@ -1,0 +1,141 @@
+{
+ "_note": "Fotocamere risolte insieme alla pianta (non col formato di Tools/fotocamera_foto.py): camera = focale/larghezza, direzione (rad, 0 = est, antiorario), inclinazione, rollio, est, nord, quota s.l.m. (metri dal centro di Ugento), punto principale in pixel. lato = pixel della foto. Modelli/ugento_castello.py usa gli stessi punti in pianta e quota - 103,4.",
+ "foto": {
+  "cortile": {
+   "lato": [
+    1200,
+    850
+   ],
+   "camera": [
+    0.6778,
+    3.571,
+    -0.1442,
+    -0.0071,
+    -49.5467,
+    101.6275,
+    112.4393,
+    599.6532,
+    397.4345
+   ]
+  },
+  "via_castello": {
+   "lato": [
+    1920,
+    1080
+   ],
+   "camera": [
+    0.5818,
+    1.3786,
+    0.1392,
+    -0.0204,
+    -49.0904,
+    74.5495,
+    105.0402,
+    959.3016,
+    539.8798
+   ]
+  },
+  "levante": {
+   "lato": [
+    1920,
+    1080
+   ],
+   "camera": [
+    0.7864,
+    3.3776,
+    0.3744,
+    -0.0038,
+    1.2885,
+    123.9515,
+    100.2883,
+    959.9043,
+    540.0326
+   ]
+  },
+  "levante_2": {
+   "lato": [
+    1920,
+    1080
+   ],
+   "camera": [
+    0.779,
+    3.5189,
+    0.3596,
+    0.0199,
+    -0.5327,
+    128.5593,
+    100.3734,
+    960.1179,
+    539.9729
+   ]
+  },
+  "bastione_antico": {
+   "lato": [
+    1900,
+    940
+   ],
+   "camera": [
+    0.887,
+    3.4687,
+    0.433,
+    0.0001,
+    -0.5264,
+    134.6324,
+    99.4225,
+    946.0349,
+    503.1945
+   ]
+  },
+  "giardino": {
+   "lato": [
+    950,
+    470
+   ],
+   "camera": [
+    0.6157,
+    -0.6926,
+    0.2032,
+    0.066,
+    -95.2485,
+    151.6708,
+    105.6229,
+    485.4749,
+    274.8556
+   ]
+  },
+  "giardino_antico": {
+   "lato": [
+    1900,
+    940
+   ],
+   "camera": [
+    1.5809,
+    -0.975,
+    0.152,
+    0.0445,
+    -105.21,
+    172.8904,
+    109.0831,
+    943.4537,
+    456.8056
+   ]
+  },
+  "pergola": {
+   "lato": [
+    1900,
+    1165
+   ],
+   "camera": [
+    0.7509,
+    -1.2276,
+    0.1639,
+    0.0124,
+    -99.4475,
+    158.435,
+    104.1311,
+    914.7303,
+    601.6001
+   ]
+  }
+ }
+}
