@@ -142,6 +142,8 @@ namespace Salento.Geo
         public int icon;
         /// <summary>Rotazione in più per il modello 3D, se in Unity risulta girato (gradi).</summary>
         public float modelYaw;
+        /// <summary>Attorno al modello il terreno è già quello misurato, coi suoi muri (il porto di Castro): non lo si spiana.</summary>
+        public bool terrenoVero;
         /// <summary>Verso della facciata: 0 = sud, 90 = ovest, 180 = nord, 270 = est.</summary>
         public float heading;
         /// <summary>Alberi e arredi della libreria (Resources/Salento/Props) messi attorno al modello 3D:

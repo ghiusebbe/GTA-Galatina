@@ -91,8 +91,8 @@
       "poi": "castro_grotta",
       "radius": 30,
       "offset": {
-        "x": 0,
-        "y": 0
+        "x": -183.5,
+        "y": -25.1
       },
       "vehicleTag": "vespa"
     },

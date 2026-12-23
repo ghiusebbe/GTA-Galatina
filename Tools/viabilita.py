@@ -8,7 +8,8 @@ Viabilità e segnaletica vere da OpenStreetMap nei file towns/<paese>.json.
 Legge Tools/osm_cache/<paese>.osm (osm_download.py --town). Da rilanciare dopo osm_to_salento.py e dettagli_citta.py.
   ways[].senso    1 = senso unico nel verso dei punti, -1 = al contrario      ways[].limite  km/h, solo se segnato
   ways[].ztl      1 = zona a traffico limitato, 2 = vietata a tutti            ways[].sosta   1 = divieto di sosta
-  ways[].fondo    1 = asfalto, 2 = chianche o cubetti (OSM surface; dove manca, fondi_vicini()); senza: decide il gioco
+  ways[].fondo    1 = asfalto, 2 = chianche o cubetti (OSM surface; dove manca, il colore della foto aerea di fondi_aerea.py e
+                  poi fondi_vicini()); senza: decide il gioco
   svolte          [da x, y, incrocio x, y, a x, y, ...]: svolte vietate
   segnali         [{k: tipo, p: [x, y, gradi, larghezza, alto, ...]}]: punto sull'asse della via, verso di chi legge il
                   cartello (bussola), larghezza della via (negativa = senso unico), altezza del centro sul palo. Ci sono anche le "strisce" pedonali
@@ -32,7 +33,9 @@ from semafori import QUI, RES, aggancia, carica, contromano, incroci_vicini, lun
 
 LIMITI, ALTEZZE = (20, 30, 40, 60, 70, 80, 90), (23, 28, 30, 35, 40)
 FONDI = {**dict.fromkeys(("asphalt", "concrete", "concrete:plates", "concrete:lanes", "chipseal"), 1),
-         **dict.fromkeys(("paving_stones", "sett", "cobblestone", "cobblestone:flattened", "unhewn_cobblestone", "paved"), 2)}
+         **dict.fromkeys(("paving_stones", "sett", "cobblestone", "cobblestone:flattened", "unhewn_cobblestone"), 2)}     # "paved" non dice con che cosa
+with open(os.path.join(QUI, "sorgenti", "fondi_aerea.json"), encoding="utf-8") as _f:      # Tools/fondi_aerea.py
+    FONDI_AEREA = json.load(_f)
 NON_PER_TUTTI = {"private", "permit", "destination", "delivery", "permissive"}
 
 
@@ -407,7 +410,12 @@ def elabora(paese):
             w.pop(k, None)
             if a.get(k) and prio(w["kind"]) is not None:
                 w[k] = a[k]
-    fondi_vicini(d, [a.get("fondo", 0) for a in att])
+    visti = {(x, y): f for x, y, f in FONDI_AEREA.get(paese, [])}         # dove OSM tace, il colore della foto aerea
+    for w in d["ways"]:
+        f = visti.get((round((w["points"][0] + w["points"][2]) / 2, 1), round((w["points"][1] + w["points"][3]) / 2, 1)))
+        if f and "fondo" not in w:
+            w["fondo"] = f
+    fondi_vicini(d, [w.get("fondo") or a.get("fondo", 0) for w, a in zip(d["ways"], att)])
     d["semafori"] = sem.impianti(*sem.segni(osm, lambda lon, lat: ((lon - d["centerLon"]) * 111320 * cos0, (lat - d["centerLat"]) * 110574)),
                                  rete(d["ways"]), contromano(d["ways"]))
     segnali_minori.carica_paesi()

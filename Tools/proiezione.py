@@ -52,6 +52,9 @@ class Proiezione:
 # Paesi di più cerchi lungo la riva, con altri luoghi vicini che non si devono spostare: in scala vera solo dentro, e fuori la costa resta
 # dov'era. In mezzo si salta il pezzo che non ci sta (qualche km vero in cento metri di gioco) con una linea dritta.
 LUNGHI = ("santamaria",)
+# Paesi dove anche i lobi arrivano alla costa vera, e la costa fuori si piega attorno a tutta la zona (Castro, col pendio dal borgo al mare).
+# Negli altri paesi con un lobo (Gallipoli) la costa si piega solo attorno al cerchio.
+LARGHI = ("castro",)
 
 
 class Piega:
@@ -64,7 +67,8 @@ class Piega:
     """
 
     def __init__(self, pro, paesi):
-        """paesi: [((x, z) del centro in metri veri, raggio)]"""
+        """paesi: [((x, z) del centro in metri veri, raggio)]; al posto del raggio può esserci una funzione (dx, dy) -> raggio in quella
+        direzione (LARGHI, con zona.raggio)"""
         assert 2.5 > (1 - pro.s) / pro.s, "scala troppo piccola per L = 2.5 R: la costa si ripiegherebbe"
         self.pro, self.paesi = pro, paesi
 
@@ -74,6 +78,8 @@ class Piega:
         for (cx, cy), R in self.paesi:
             dx, dy = px - cx, py - cy
             d = np.maximum(np.hypot(dx, dy), 1e-6)
+            if callable(R):
+                R = R(dx, dy)
             k = np.minimum(d, R) / d      # quanto manca alla scala vera nel punto (o sul bordo del paese, se è fuori)
             gx, gy = self.pro.accorcia(cx + dx * k, cy + dy * k)
             ox, oy = self.pro.accorcia(cx, cy)

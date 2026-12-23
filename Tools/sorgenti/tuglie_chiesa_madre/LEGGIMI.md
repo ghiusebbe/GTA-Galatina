@@ -27,11 +27,14 @@ Date e notizie: `tuglie.com/centenario_piazza.asp` (la piazza e la scalinata), `
 - Controprova: le quote di gronda della Carta Tecnica, che non erano servite per la facciata. Con il sagrato a 79,8 m sul mare, torre, navata,
   campanile e canonica tornano entro 0,7 m.
 - Altezze di navate laterali, cappella a destra e stanze sul retro: prese dalla Carta Tecnica (dalla piazza non si vedono).
-- Terreno: la piazza è a 78,4 m (`spianata` in `world.json`) e tutto il paese passa per le quote misurate della Carta Tecnica
-  (`MISURATI` in `Tools/genera_rilievo.py`).
-- Livelli, dalla Carta Tecnica (`"tuglie"` in `Tools/sorgenti/terrapieni.json`): piazza 78,4 m; in fondo un muro a picco e sopra la strada alta
-  a 84,1 (+5,7). La via dietro la chiesa è una salita: da 79,4 a est a 84,1 all'incrocio con la strada alta. Nella prima versione era tutto
-  un pendio liscio, ed era sbagliato: lo ha visto l'utente.
+- Terreno: la piazza è a 78,4 m (`spianata` in `world.json`) e tutto il paese, stazione compresa, passa per le quote dei bordi delle vie nel
+  Database Topografico della Regione (`Tools/dbt_cache/tuglie_quote.json`, le scarica `Tools/quote_vie.py`).
+- Livelli (`"tuglie"` in `Tools/sorgenti/terrapieni.json`): piazza 78,4 m; in fondo un muro a picco e sopra la strada alta, a 84,1 in cima alla
+  scalinata (+5,7). Da lì la strada scende piano: 83,3-83,6 all'angolo della canonica, 81,6 dietro il coro, 80,8 a levante della chiesa.
+  Nella prima versione era tutto un pendio liscio, ed era sbagliato: lo ha visto l'utente. Nella seconda la strada alta era piana a 84,1 e a levante
+  si finiva a 79,4, troppo in basso di quasi un metro e mezzo: quelle quote erano prese al piede delle case (Carta Tecnica, livello 61160000).
+- Fra la piazza e la strada alta il Database non serve: non sa del muro e segna quote a metà strada. Lì valgono le foto e i gradini contati.
+  In cima alla scalinata il Database dà 84,3-84,4: 20-30 cm più del modello, che è rimasto alla quota delle foto.
 - Scalinata a sinistra del monumento, larga circa 4 m (pianta dalla Carta Tecnica, quote contando i gradini nelle foto): prima rampa ad angolo verso
   il vicolo fino a +1,2, pianerottolo, seconda rampa fino a +3,3, pianerottolo, cordonata fino a +5,7. Parapetti di 0,95 m.
 - Muro ad archi: cinque porte ad arco, cornice a 5,1-5,6 m, cima del parapetto a circa 6,4 m.

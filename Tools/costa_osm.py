@@ -8,14 +8,18 @@ Prende la linea di costa della terraferma (non le isole), la taglia dentro il ri
 perché combaci con la costa vera del paese: i punti salvati NON sono più coordinate geografiche esatte.
 
 Uso:   blender -b --python Tools/costa_osm.py          (oppure python3 Tools/costa_osm.py)
+       python3 Tools/costa_osm.py --paese castro          (rifà solo la costa attorno a un paese, da osm_cache/<paese>.osm: il resto
+                                                           non si muove di un millimetro. Si usa quando cambiano i suoi "lobi")
 Il download resta in Tools/osm_cache/costa_salento.json: per riscaricarlo cancella il file.
 Dati © OpenStreetMap contributors (ODbL).
 """
 import json, math, os, re, sys, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+from functools import partial
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zona  # noqa: E402
-from proiezione import LUNGHI, Piega, Proiezione  # noqa: E402
+from proiezione import LARGHI, LUNGHI, Piega, Proiezione  # noqa: E402
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 WORLD = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "world.json")
@@ -117,7 +121,8 @@ def piega(world):
                 if t["id"] in LUNGHI:
                     lunghi.append((reale(t["lat"], t["lon"]), d))
                 else:
-                    paesi.append((reale(t["lat"], t["lon"]), d.get("radius") or t["radius"]))
+                    r = d.get("radius") or t["radius"]
+                    paesi.append((reale(t["lat"], t["lon"]), partial(zona.raggio, {"radius": r, "lobi": t.get("lobi")}) if t["id"] in LARGHI else r))
 
     pi = Piega(pro, paesi)
 
@@ -125,7 +130,7 @@ def piega(world):
         """(x, z di gioco, vicino a un paese di mare?, "" oppure "dentro" un paese lungo o "salta": lì accanto, dove non c'è posto)"""
         px, py = reale(lat, lon)
         x, y = (float(v) for v in pi.gioco(px, py))
-        vicino, posto = any(math.hypot(px - cx, py - cy) < 3.5 * R for (cx, cy), R in paesi), []
+        vicino, posto = any(math.hypot(px - cx, py - cy) < 3.5 * (R(px - cx, py - cy) if callable(R) else R) for (cx, cy), R in paesi), []
         for (cx, cy), zona_ in lunghi:
             dx, dy = px - cx, py - cy
             d = math.hypot(dx, dy)
@@ -152,7 +157,44 @@ def piega(world):
     return f, inversa, len(paesi) + len(lunghi)
 
 
+def solo_paese(nome):
+    """La costa vera attorno a un paese al posto di quella che c'è in world.json; i due capi si attaccano ai vertici più vicini."""
+    ways = []
+    r = ET.parse(os.path.join(QUI, "osm_cache", nome + ".osm")).getroot()
+    nodi = {n.get("id"): {"lat": float(n.get("lat")), "lon": float(n.get("lon"))} for n in r.iter("node")}
+    for w in r.iter("way"):
+        if any(t.get("k") == "natural" and t.get("v") == "coastline" for t in w.iter("tag")):
+            refs = [n.get("ref") for n in w.iter("nd") if n.get("ref") in nodi]
+            ways.append({"id": w.get("id"), "nodes": refs, "geometry": [nodi[i] for i in refs]})
+    world = json.load(open(WORLD, encoding="utf-8"))
+    pro, (f, inversa, _) = Proiezione(world), piega(world)
+    t = next(t for t in world["towns"] if t["id"] == nome)
+    cx, cy = pro.metri(t["lat"], t["lon"])
+    vera = max(catene(ways), key=len)
+    vera = [p for p in vera if math.hypot(pro.metri(*p)[0] - cx, pro.metri(*p)[1] - cy) < 1900][::-1]       # stesso verso di world.json
+    nuova = semplifica(vera, [f(*p)[:2] for p in vera], lambda i: 4.0)
+    nuova = [f(*p)[:2] for p in nuova]
+    c = [pro.gioco(p["lat"], p["lon"]) for p in world["coastline"]]
+    vicino = lambda q: min(range(len(c)), key=lambda i: math.dist(c[i], q))
+    a, b = vicino(nuova[0]), vicino(nuova[-1])
+    assert a < b, "costa al contrario"
+    print(f"{nome}: vertici {a}-{b} di {len(c)} sostituiti con {len(nuova)}; ai due capi si attacca a {math.dist(c[a], nuova[0]):.1f} e {math.dist(c[b], nuova[-1]):.1f} m")
+    punti = [(p["lat"], p["lon"]) for p in world["coastline"]]
+    scrivi(punti[:a] + [inversa(*q) for q in nuova] + punti[b + 1:])
+
+
+def scrivi(poligono):
+    testo = open(WORLD, encoding="utf-8").read()
+    righe = ",\n".join(f'    {{ "lat": {la:.6f}, "lon": {lo:.6f} }}' for la, lo in poligono)
+    nuovo, n = re.subn(r'"coastline": \[.*?\]', '"coastline": [\n' + righe + "\n  ]", testo, count=1, flags=re.S)
+    assert n == 1
+    open(WORLD, "w", encoding="utf-8", newline="\n").write(nuovo)
+    print("world.json aggiornato")
+
+
 def main():
+    if "--paese" in sys.argv:
+        return solo_paese(sys.argv[sys.argv.index("--paese") + 1])
     data = scarica()
     ways = [e for e in data["elements"] if e["type"] == "way" and e.get("geometry")]
     linee = catene(ways)
@@ -188,12 +230,7 @@ def main():
     poligono = [(NORD, OVEST)] + tratto[::-1]
     print(f"costa: {len(poligono)} punti (ovest {tratto[0][0]:.4f}N, nord {tratto[-1][1]:.4f}E)")
 
-    testo = open(WORLD, encoding="utf-8").read()
-    righe = ",\n".join(f'    {{ "lat": {la:.6f}, "lon": {lo:.6f} }}' for la, lo in poligono)
-    nuovo, n = re.subn(r'"coastline": \[.*?\]', '"coastline": [\n' + righe + "\n  ]", testo, count=1, flags=re.S)
-    assert n == 1
-    open(WORLD, "w", encoding="utf-8", newline="\n").write(nuovo)
-    print("world.json aggiornato")
+    scrivi(poligono)
 
 
 if __name__ == "__main__":

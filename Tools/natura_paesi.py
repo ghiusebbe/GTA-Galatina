@@ -37,7 +37,9 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from altezze_dbt import RES, QUI  # noqa: E402
 from dettagli_citta import strato  # noqa: E402
+import zona as zone  # noqa: E402
 from zona import fuori  # noqa: E402
+from proiezione import LARGHI  # noqa: E402
 
 ORTO = ("http://webapps.sit.puglia.it/arcgis/rest/services/BaseMaps/Ortofoto2023/ImageServer/exportImage?")
 CACHE = os.path.join(QUI, "orto_cache")
@@ -55,7 +57,7 @@ class Paese:
         self.file = os.path.join(RES, "towns", nome + ".json")
         self.d = json.load(open(self.file, encoding="utf-8"))
         self.nome, self.lat, self.lon = nome, self.d["centerLat"], self.d["centerLon"]
-        self.raggio = self.d["radius"]
+        self.raggio = zone.mezzo(self.d)                             # anche i lobi: il pendio a mare di Castro
         self.mezzo = math.ceil(self.raggio * 1.06 / 14) * 14        # le celle da 14 m di BuildUrbanGround stanno sugli stessi quadretti
         self.px = round(2 * self.mezzo / PX)
 
@@ -263,6 +265,9 @@ def elabora(nome, anteprima=None):
     gradoni = celle(p.maschera(linee=[(coppie(v["points"]), 14) for v in d["sentieri"] if v["kind"] == "scalinata"]) & aperto_o_scala, lato) > 0.5
     classe[gradoni & (classe == 0) & (sfuma(classe > 0, 7) > 0.3)] = INCOLTO
     classe[(classe > 0) & (celle(alghe, lato) > 0.35)] = ROCCIA
+    if nome in LARGHI:              # il bordo del paese è sul ciglio: di là scende il dirupo, e il lastricato ci resterebbe steso sopra
+        bordo = fuori(d, *np.meshgrid(q, -q))
+        classe[(classe % SPIAZZO == 0) & celle(terra_vera & (bordo > -4) & (bordo < 40), lato).astype(bool)] = INCOLTO
     # la spiaggia la stende già il gioco: qui serve a non coprirla di lastricato
     classe[celle(sabbia & aperto_o_scala, lato) > 0.5] = SABBIA
     togli_isole(classe, celle(vie | slarghi | case | ~terra_vera, lato) > 0.02)

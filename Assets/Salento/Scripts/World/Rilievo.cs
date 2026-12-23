@@ -77,15 +77,17 @@ namespace Salento.World
         /// griglia del rilievo.</summary>
         public sealed class Terrapieno
         {
-            public const byte Muro = 0, Porta = 1, Varco = 2, Arcata = 3, Archi = 4;
+            public const byte Muro = 0, Porta = 1, Varco = 2, Arcata = 3, Archi = 4, Scala = 5;
             /// <summary>Che cos'è lo strato. Passerella = ponte senza parapetto (ce l'ha già il modello che ci sta sopra).
-            /// Strada = via rialzata su muri di sostegno, col parapetto a pilastrini (il ponte del Seicento a Gallipoli).</summary>
-            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6;
+            /// Strada = via rialzata su muri di sostegno, col parapetto a pilastrini (il ponte del Seicento a Gallipoli).
+            /// Lungomare = la parte di una marina sopra il muro della riva (Santa Maria al Bagno): il suolo è quello del paese.</summary>
+            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7;
             public byte genere;
             public bool ponte => genere == Ponte || genere == Passerella;
             public Vector2[] giro;
             /// <summary>Tipo del lato da giro[i] a giro[i+1]: muro, porta (niente muro: le due quote coincidono, o il muro è di un
-            /// altro strato), varco (muro senza parapetto), arcata (fianco di un ponte), archi (muro sull'acqua con le arcate).</summary>
+            /// altro strato), varco (muro senza parapetto), arcata (fianco di un ponte), archi (muro sull'acqua con le arcate),
+            /// scala (apertura da cui scende una scaletta).</summary>
             public byte[] lati;
             /// <summary>Lo strato che sta di là dal lato (0 = terreno normale, k = Terrapieni[k-1]).</summary>
             public byte[] altro;
@@ -102,9 +104,22 @@ namespace Salento.World
                 riquadro = Rect.MinMaxRect(a.x - 2f, a.y - 2f, b.x + 2f, b.y + 2f);
                 m_rw = Mathf.CeilToInt(riquadro.width); m_rh = Mathf.CeilToInt(riquadro.height);
                 m_raster = new byte[m_rw * m_rh];
+                // riga per riga: dove la riga incrocia il giro si passa da fuori a dentro
+                var tagli = new List<float>();
                 for (int r = 0; r < m_rh; r++)
-                    for (int c = 0; c < m_rw; c++)
-                        if (Esatto(riquadro.xMin + c + 0.5f, riquadro.yMin + r + 0.5f)) m_raster[r * m_rw + c] = 1;
+                {
+                    float z = riquadro.yMin + r + 0.5f;
+                    tagli.Clear();
+                    for (int i = 0, j = giro.Length - 1; i < giro.Length; j = i++)
+                    {
+                        Vector2 p = giro[i], q = giro[j];
+                        if ((p.y > z) != (q.y > z)) tagli.Add((q.x - p.x) * (z - p.y) / (q.y - p.y) + p.x);
+                    }
+                    tagli.Sort();
+                    for (int k = 0; k + 1 < tagli.Count; k += 2)
+                        for (int c = Mathf.Max(0, Mathf.CeilToInt(tagli[k] - riquadro.xMin - 0.5f)); c < m_rw && riquadro.xMin + c + 0.5f < tagli[k + 1]; c++)
+                            m_raster[r * m_rw + c] = 1;
+                }
                 for (int i = 0; i < giro.Length; i++)
                 {
                     Vector2 p = giro[i], q = giro[(i + 1) % giro.Length];
@@ -375,12 +390,31 @@ namespace Salento.World
                 else
                 {
                     int strato = i < s_strato.Count && s_strato[i] >= 0 ? s_strato[i] : pianori ? Strato(p.x, p.z) : 0;
-                    p.y += QuotaStrato(p.x, p.z, strato);
+                    p.y += i < s_strato.Count && s_strato[i] >= 0 ? QuotaCucita(p.x, p.z, strato) : QuotaStrato(p.x, p.z, strato);
                     if (normaliDelTerreno) mb.normals[i] = Normale(p.x, p.z, strato);
                 }
                 v[i] = p;
             }
         }
+
+        /// <summary>Quota di uno strato in un punto; sul confine con un altro strato alto quasi uguale (le quote sono salvate a
+        /// centimetri interi), la media dei due: se no fra l'uno e l'altro resta aperto un filo.</summary>
+        static float QuotaCucita(float x, float z, int strato)
+        {
+            float q = QuotaStrato(x, z, strato), somma = q;
+            int n = 1, visto = -1, prima = -1;
+            for (int k = 0; k < 4; k++)
+            {
+                int altro = Strato(x + (k == 0 ? Passo : k == 1 ? -Passo : 0f), z + (k == 2 ? Passo : k == 3 ? -Passo : 0f));
+                if (altro == strato || altro == visto || altro == prima) continue;
+                prima = visto; visto = altro;
+                float r = QuotaStrato(x, z, altro);
+                if (Mathf.Abs(r - q) < Cucitura) { somma += r; n++; }
+            }
+            return somma / n;
+        }
+
+        const float Passo = 0.02f, Cucitura = 0.04f;
 
         /// <summary>Il triangolo può toccare un giro di mura?</summary>
         static bool SulGiro(Vector3 a, Vector3 b, Vector3 c)

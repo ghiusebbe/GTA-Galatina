@@ -155,6 +155,9 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 86. **Torre a facce inclinate**: ogni faccia è un solido chiuso spesso 35 cm sul suo piano (`faccia`, `lastra_inclinata`), divisa in strisce attorno alle finestre; i bordi si stringono di tan(180/n) verso il centro, così gli spigoli combaciano.
 87. **Quota di un muro in primo piano**: una foto sola inganna; confrontala con l'orizzonte del mare in una foto da lontano (l'orizzonte è alto quanto l'occhio a ogni distanza).
 88. **Piante e pali**: la posizione è dove si incrociano i raggi di due foto; se le quote non tornano, è cresciuta o è stata potata.
+89. **Cerca il rilievo del restauro**: imprese e studi pubblicano piante, prospetti e sezioni nella pagina del lavoro ("restauro <monumento> impresa"). Un rilievo dice fianchi, retro e campanile che nessuna foto mostra: cercalo prima di stimare, e controlla la scala su almeno due foto.
+90. **Edificio in pendio**: un livello di terreno suo, nascosto dentro i muri (`terrapieni.json`, come "cattedrale, sotto il pavimento" a Ugento), così `Rilievo.Spiana` spiana solo quello e le vie attorno restano in discesa. I muri scendono sotto il terreno più basso; le porte laterali si controllano sulla quota del gioco, non su quella vera (a Ugento la scala è diventata lunga il doppio).
+91. **Prima di cominciare e a metà lavoro** `git fetch` e `git log origin/main`: un'altra sessione può consegnare lo stesso monumento (è successo a Ugento). In quel caso confronta le due versioni dalle stesse inquadrature e fai scegliere l'utente.
 
 ## 3. Costruire, nell'ordine
 
