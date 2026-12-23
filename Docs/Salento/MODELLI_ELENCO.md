@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 76 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 77 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | 1 file non è mai stato fatto (terzo scagnozzo) |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
@@ -96,6 +96,7 @@ Stato dei modelli fatti:
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026 |
+| Otranto | Basilica di San Pietro | `otranto_san_pietro` | in gioco | nuova, 23/12/2026, sulle misure di sei foto e delle ortofoto: chiesetta bizantina a croce greca di 9,6 m per lato, quattro bracci a capanna coi coppi, tamburo tondo, tre absidi col tetto a lastre, archi ciechi, conci e rappezzi al posto giusto, porta a griglia, campaniletto a vela; 18.171 triangoli (8.573 da lontano, collisioni 600); senza interno; stimati i tetti e la cima del tamburo (vedi `Tools/sorgenti/otranto_san_pietro/LEGGIMI.md`); non ancora vista in gioco |
 | Porto Cesareo | Torre Cesarea | `portocesareo_torre` | in gioco | dicembre 2026 |
 | Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026; di notte la luce è fissa: 2 s accesa, 2 spenta |
 | Tricase | Palazzo Gallone e Piazza Pisanelli | `tricase_palazzo_gallone` | in gioco | dicembre 2026 |
@@ -256,7 +257,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Gallipoli | San Francesco d'Assisi, Santa Maria della Purità, Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
 | Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |
-| Otranto | Basilica di San Pietro, Torre dell'Orologio |
+| Otranto | Torre dell'Orologio |
 | Corigliano d'Otranto | Torre dell'Orologio |
 | Melpignano | Palazzo Marchesale, Chiesa di San Giorgio, Torre dell'Orologio |
 | Soleto | Chiesa Madre di Maria Santissima Assunta, accanto alla Guglia |
