@@ -9,7 +9,8 @@ Uso:
 
 Le posizioni sono calcolate come in SalentoWorld: paesi e luoghi fuori paese in scala ridotta (proiezione.py),
 luoghi dentro un paese a 1:1 dal centro del paese. I porti in gioco vengono poi agganciati alla costa: qui no.
-La distanza "su strada" è una stima (linea d'aria x 1,4, oppure il giro per le strade di world.json).
+In auto la distanza è quella vera sulle strade del gioco e il tempo conta le vie di paese alla loro velocità
+(tempi_strada.py). A piedi, o dove la rete non arriva, è una stima: linea d'aria x 1,4 al 70% della velocità.
 """
 import heapq
 import json
@@ -110,8 +111,22 @@ def veicoli():
             for x in v["veicoli"]}
 
 
+_rete = None
+
+
 def riga_distanza(w, pos, nomi, a, b, vel, mezzo):
-    aria, strada = dist(pos[a], pos[b]), su_strada(w, pos, a, b)
+    global _rete
+    aria = dist(pos[a], pos[b])
+    if vel > A_PIEDI and aria > 60:      # in auto: le strade vere, con le vie di paese alla loro velocità
+        if _rete is None:
+            from tempi_strada import Rete
+            _rete = Rete()
+        v = _rete.viaggio(pos[a], pos[b], vel)
+        if v:
+            strada, in_paese, t = v
+            return (f"{nomi[a]} → {nomi[b]}: {aria:.0f} m in linea d'aria, {strada:.0f} m su strada ({in_paese:.0f} in paese); "
+                    f"{mezzo} ({vel:g} m/s) al 70%, in paese a 50-80 km/h: circa {t:.0f} s"), t
+    strada = su_strada(w, pos, a, b)
     t = strada / (vel * QUOTA_VELOCITA)
     return (f"{nomi[a]} → {nomi[b]}: {aria:.0f} m in linea d'aria, circa {strada:.0f} m su strada; "
             f"{mezzo} ({vel:g} m/s) al 70%: circa {t:.0f} s"), t

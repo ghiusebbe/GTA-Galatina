@@ -665,7 +665,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `c5_01_02_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Hai dormito? | — | Asciutto; ironico solo quando è a disagio |
 | `c5_01_03_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Due ore, in macchina, abbracciata a un registratore. E tu puzzi. | — | Rapida, pratica, impaziente |
 | `c5_01_04_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Ho dormito in un camioncino senza quarta, con Mesciu Ninu che russava come un gozzo. | — | Spiritoso, autoironico; si ferma nei momenti veri |
-| `c5_01_05_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Hai tre minuti. | — | Rapida, pratica, impaziente |
+| `c5_01_05_ninetta` | Ninetta | Italiano veloce (radio), qualche parola griko | Hai cinque minuti. | — | Rapida, pratica, impaziente |
 | `c5_01_06_lu_scarpone` | Lu Scarpone | Lecce | Fermu! Fermu! Nu sparare! Ièu nu aggiu fattu nienti! Ièu scrivìa sulu! | Fermo! Fermo! Non sparare! Io non ho fatto niente! Io scrivevo soltanto! | Mani in alto, esce da dietro la macchina |
 | `c5_01_07_uccio` | Uccio | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | La calligrafia, eh? | — | Spiritoso, autoironico; si ferma nei momenti veri |
 | `c5_01_08_lu_scarpone` | Lu Scarpone | Lecce | Lu quadernu miu è nienti. Voti, benzina. Lu libru veru lu tene iddhru. | Il mio quaderno è niente. Voti, benzina. Il libro vero ce l'ha lui. | Sospettoso, parla poco e guarda molto; vigliacco quando resta solo |
@@ -1320,7 +1320,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `s_soleto_gara_01_tot_lu_vespista` | Totò lu Vespista | — | Dìcenu ca la Guja la fìcera li diauli intra na notte. Iu fazzu lu giru de la Grecìa intra nove minuti. | Dicono che la Guglia l'abbiano fatta i diavoli in una notte. Io faccio il giro della Grecìa in nove minuti. | — |
+| `s_soleto_gara_01_tot_lu_vespista` | Totò lu Vespista | — | Dìcenu ca la Guja la fìcera li diauli intra na notte. Iu fazzu lu giru de la Grecìa intra dece minuti. | Dicono che la Guglia l'abbiano fatta i diavoli in una notte. Io faccio il giro della Grecìa in dieci minuti. | — |
 | `s_soleto_gara_02_gino` | Gino | Galatina | Li diauli armenu tenìanu tutta la notte. E nu stìanu su na Vespa. | I diavoli almeno avevano tutta la notte. E non stavano su una Vespa. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
 | `s_soleto_gara_03_tot_lu_vespista` | Totò lu Vespista | — | Vinci tie, e la Vespetta ete toa pe' osci. Perdi tie, e pe' na simana me chiami «mesciu». | Vinci tu, e la Vespetta è tua per oggi. Perdi tu, e per una settimana mi chiami «maestro». | — |
 

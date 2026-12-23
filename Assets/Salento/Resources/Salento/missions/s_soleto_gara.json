@@ -33,8 +33,8 @@
       "lines": [
         {
           "speaker": "Totò lu Vespista",
-          "text": "Dìcenu ca la Guja la fìcera li diauli intra na notte. Iu fazzu lu giru de la Grecìa intra nove minuti.",
-          "it": "Dicono che la Guglia l'abbiano fatta i diavoli in una notte. Io faccio il giro della Grecìa in nove minuti."
+          "text": "Dìcenu ca la Guja la fìcera li diauli intra na notte. Iu fazzu lu giru de la Grecìa intra dece minuti.",
+          "it": "Dicono che la Guglia l'abbiano fatta i diavoli in una notte. Io faccio il giro della Grecìa in dieci minuti."
         },
         {
           "speaker": "Gino",
@@ -72,7 +72,7 @@
     },
     {
       "type": "timer",
-      "seconds": 520
+      "seconds": 580
     },
     {
       "type": "deliver",
