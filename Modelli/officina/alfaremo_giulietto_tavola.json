@@ -1,0 +1,99 @@
+{
+ "fonte": "getoutlines.com 'Alfa Romeo Giulietta 2011' (https://getoutlines.com/blueprints/22398/2011-alfa-romeo-giulietta-tag-blueprints, CC BY 4.0), 1128x970 px al tratto: fianco, fronte e dietro alla stessa scala, 254,4 px/m dal passo 2,634. Tornano lunghezza 4,36, larghezza 1,80 e altezza 1,465 della scheda. Manca la vista da sopra: la pianta di muso e coda viene dalle linee viste sia di fianco sia di fronte (o dietro) e da due foto.",
+ "soglia": 150,
+ "viste": {
+  "fianco": {
+   "box": [
+    0,
+    2,
+    1126,
+    382
+   ],
+   "origine": [
+    585,
+    382
+   ],
+   "scala": 254.4,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     250,
+     306,
+     84
+    ],
+    [
+     920,
+     306,
+     84
+    ]
+   ],
+   "semi": [
+    [
+     585,
+     365
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    50,
+    420,
+    576,
+    802
+   ],
+   "origine": [
+    314.75,
+    801.5
+   ],
+   "scala": 254.4,
+   "assi": [
+    1,
+    -1
+   ],
+   "semi": [
+    [
+     314,
+     785
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    584,
+    420,
+    1100,
+    802
+   ],
+   "origine": [
+    839.5,
+    800.5
+   ],
+   "scala": 254.4,
+   "assi": [
+    -1,
+    -1
+   ],
+   "semi": [
+    [
+     839,
+     785
+    ]
+   ],
+   "chiudi": [
+    [
+     [
+      600,
+      800
+     ],
+     [
+      1090,
+      800
+     ]
+    ]
+   ]
+  }
+ }
+}

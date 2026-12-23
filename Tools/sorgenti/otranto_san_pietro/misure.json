@@ -1,0 +1,155 @@
+{
+ "nota": "Metri; origine al centro del quadrato; X = verso sud, Y = verso est, z = 0 sulla soglia (0,6 m sopra la strada nel gioco). Camere: X, Y, z, giro, inclinazione, rollio in gradi, focale in frazioni del lato lungo dell'immagine (centro ottico al centro).",
+ "lato": 9.6,
+ "bracci_larghezza": 4.8,
+ "soglia_sulla_strada": 0.6,
+ "frontoni_gronda_colmo_gronda": {
+  "ovest": [
+   5.5,
+   6.04,
+   5.38
+  ],
+  "sud": [
+   5.42,
+   5.93,
+   5.36
+  ],
+  "est": [
+   5.34,
+   5.78,
+   5.22
+  ],
+  "nord": [
+   5.46,
+   6.1,
+   5.64
+  ]
+ },
+ "baie_gronda_e_cima": {
+  "nord_ovest": [
+   4.08,
+   4.46
+  ],
+  "sud_ovest": [
+   3.88,
+   4.32
+  ],
+  "sud_est": [
+   3.76,
+   4.31
+  ],
+  "nord_est": [
+   3.82,
+   4.3
+  ]
+ },
+ "archi_grandi_centro_imposta_raggio": {
+  "ovest": [
+   0.01,
+   4.0,
+   1.63
+  ],
+  "sud": [
+   0.13,
+   4.1,
+   1.47
+  ],
+  "nord": [
+   0.05,
+   4.18,
+   1.58
+  ]
+ },
+ "archi_grandi_incasso": 0.24,
+ "porta": {
+  "centro": 0.03,
+  "imposta": 2.29,
+  "raggio": 0.75
+ },
+ "tamburo": {
+  "raggio": 2.07,
+  "gronda_raggio": 2.2,
+  "gronda_z": 7.72,
+  "cima_z": [
+   9.2,
+   9.4
+  ]
+ },
+ "campaniletto": {
+  "y": [
+   0.25,
+   1.42
+  ],
+  "gronda_z": 6.95,
+  "cima_z": 7.35
+ },
+ "absidi": {
+  "centrale": {
+   "y": 4.24,
+   "raggio": 1.57,
+   "cornice_z": 4.12
+  },
+  "laterali": {
+   "x": 3.08,
+   "y": 4.1,
+   "raggio": 1.12,
+   "cornice_z": 2.95
+  }
+ },
+ "camere": {
+  "mus": [
+   -21.6787,
+   3.5569,
+   -0.3464,
+   1.7841,
+   0.2122,
+   0.0316,
+   0.9998
+  ],
+  "u4": [
+   -17.5205,
+   2.2167,
+   0.8306,
+   1.5385,
+   0.254,
+   0.0216,
+   0.7564
+  ],
+  "bfac": [
+   -8.9888,
+   -7.0069,
+   2.0261,
+   0.8461,
+   0.0468,
+   0.0083,
+   0.5929
+  ],
+  "sme": [
+   9.6304,
+   -8.3926,
+   1.0269,
+   -0.9042,
+   0.1934,
+   0.0067,
+   0.6467
+  ],
+  "com": [
+   8.7876,
+   9.4873,
+   0.1462,
+   -2.4353,
+   0.2429,
+   0.0079,
+   0.7995
+  ],
+  "cs": [
+   13.0778,
+   -7.4597,
+   -1.1104,
+   -0.8364,
+   0.1793,
+   -0.0273,
+   0.7345
+  ]
+ }
+}

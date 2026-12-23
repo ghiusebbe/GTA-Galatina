@@ -91,7 +91,7 @@
     },
     {
       "type": "timer",
-      "seconds": 180
+      "seconds": 240
     },
     {
       "type": "goto",
