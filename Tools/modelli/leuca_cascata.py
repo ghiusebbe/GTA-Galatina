@@ -8,7 +8,7 @@ Santa Maria di Leuca: la cascata monumentale dell'Acquedotto Pugliese con le due
   Props/leuca_cascata.json         gradini, muri, piazza della colonna, muro della fontana, letto di roccia
   Props/leuca_cascata_acqua.json   l'acqua: la accende World/Cascata.cs
   Textures/props/casc_*.png        muro, chianche, roccia, prato, edera, lastra con la carta della Puglia
-  Tools/sorgenti/terrapieni.json   "leuca": i livelli del terreno sotto il modello (li scrive questo script: non toccarli a mano)
+  Tools/sorgenti/terrapieni.json   "leuca": i livelli del terreno sotto il modello (li scrive questo script: da _note a vieVia non si tocca a mano)
   world.json                       del luogo leuca_cascata: posizione, area libera, ingombro e piante
 
 Si lavora sull'asse della cascata: s = metri in salita (0 = muro della fontana), T = metri di traverso (positivo = nord, a sinistra
@@ -781,8 +781,8 @@ def anello():
 # quote del terreno normale attorno al monumento, sui nodi della griglia del gioco (Carta Tecnica; qualcuna ritoccata perché la strada in
 # basso arrivi in piano ai primi gradini)
 NODI = [[238.86, -31.75, 9.6], [263.86, -31.75, 10.4], [288.86, -31.75, 18.5], [313.86, -31.75, 25.6], [338.86, -31.75, 31.8],
-        [238.86, -56.75, 9.2], [263.86, -56.75, 10.2], [288.86, -56.75, 15.4], [313.86, -56.75, 23.3],
-        [263.86, -81.75, 9.3], [288.86, -81.75, 15.6], [238.86, -6.75, 10.3], [263.86, -6.75, 12.2], [288.86, -6.75, 20.6], [313.86, -6.75, 27.4], [338.86, -6.75, 35.0],
+        [238.86, -56.75, 10.3], [263.86, -56.75, 10.2], [288.86, -56.75, 15.4], [313.86, -56.75, 23.3],
+        [263.86, -81.75, 10.0], [288.86, -81.75, 15.6], [238.86, -6.75, 10.3], [263.86, -6.75, 12.2], [288.86, -6.75, 20.6], [313.86, -6.75, 27.4], [338.86, -6.75, 35.0],
         [363.86, -6.75, 43.0], [388.86, -6.75, 58.45], [413.86, -6.75, 59.6], [363.86, 18.25, 44.2], [388.86, 18.25, 54.0], [413.86, 18.25, 59.4], [388.86, -31.75, 48.8],
         [238.86, 18.25, 14.9], [263.86, 18.25, 18.8]]
 
@@ -790,7 +790,7 @@ NODI = [[238.86, -31.75, 9.6], [263.86, -31.75, 10.4], [288.86, -31.75, 18.5], [
 def naturale(s, T):
     """Il terreno normale ai piedi delle gradinate: la stessa interpolazione del gioco (Rilievo.Interpola)."""
     x, y = P(s, T)
-    h = {(a, b): q for a, b, q in NODI + [[238.86, -81.75, 3.9]]}
+    h = {(a, b): q for a, b, q in NODI + [[238.86, -81.75, 11.4]]}
     a, b = 213.86 + 25 * ((x - 213.86) // 25), -106.75 + 25 * ((y + 106.75) // 25)
     m = [[h[round(a + 25 * i, 2), round(b + 25 * j, 2)] for i in (0, 1)] for j in (0, 1)]
     u, v = (x - a) / 25, (y - b) / 25
@@ -1139,15 +1139,17 @@ def scrivi_livelli():
             "giro": arrotonda([(cima(T), T) for T in (-10.15, -9.3, -4, 1.5, 5.0, 7.5, 10.15)] + [(108.0, 10.4), (108.0, 13.7), (124.5, 13.7)])
             + [[413.86, 9.9], [413.86, -31.75]] + arrotonda([(101.9, -39.4), (102.6, -37.0), (105.8, -23.1), (105.6, -10.15)])}
     q.append(alto)
-    d = {"_note": "La cascata monumentale: scale, terrazza, letto, piazza della colonna e giardino roccioso stanno ognuno alla sua quota; i muri fra un livello e l'altro li ha il modello. Scritto da Tools/modelli/leuca_cascata.py: non toccare a mano.",
+    d = {"_note": "La cascata monumentale: scale, terrazza, letto, piazza della colonna e giardino roccioso stanno ognuno alla sua quota; i muri fra un livello e l'altro li ha il modello. Scritto da Tools/modelli/leuca_cascata.py (da _note a vieVia: non toccare a mano).",
          "strati": q, "nodi": NODI,
          "giunti": [[[413.86, 9.8], [413.86, -31.0]], [[413.0, -32.6], [400.0, -45.6]], [[406.0, 9.9], [413.0, 9.9]]],
          "muriVia": [[253.0, -43.8], [295.2, -49.8], [273.7, -64.2], [297.8, -27.8]], "vieVia": [[282.3, -48.6], [291.1, -28.6], [276.9, -32.9]]}
     f = os.path.join(SORGENTI, "terrapieni.json")
     testo = open(f, encoding="utf-8").read()
+    altro = {k: v for k, v in json.loads(testo).get("leuca", {}).items() if k not in d}      # lungomare, porto e rotonda: scritti a mano, restano
     righe = ['  "leuca": {', '    "_note": ' + json.dumps(d["_note"], ensure_ascii=False) + ",", '    "strati": [']
-    righe += ["      " + json.dumps(t, ensure_ascii=False) + ("," if t is not q[-1] else "") for t in q]
-    righe += ["    ],"] + [f'    "{k}": {json.dumps(d[k])}' + ("," if k != "vieVia" else "") for k in ("nodi", "giunti", "muriVia", "vieVia")] + ["  }"]
+    righe += ["      " + json.dumps(t, ensure_ascii=False) + ("," if t is not q[-1] else "") for t in q] + ["    ],"]
+    resto = [(k, d[k]) for k in ("nodi", "giunti", "muriVia", "vieVia")] + list(altro.items())
+    righe += [f'    "{k}": {json.dumps(v, ensure_ascii=False)}' + ("," if k != resto[-1][0] else "") for k, v in resto] + ["  }"]
     nuovo = "\n".join(righe)
     vecchio = re.search(r'  "leuca": \{\n.*?\n  \}', testo, re.S)
     testo = testo.replace(vecchio.group(0), nuovo) if vecchio else re.sub(r"\n  \}\n\}\s*$", lambda _: "\n  },\n" + nuovo + "\n}\n", testo)

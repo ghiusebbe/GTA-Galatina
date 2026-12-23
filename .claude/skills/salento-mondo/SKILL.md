@@ -91,6 +91,11 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   della cima del muro (DBT, strato 15). Le quote dei nodi le trova `livelli()` da `_quote.json` e `_riva.json`; `quote` ne aggiunge a mano
   dove mancano, `oltre` toglie case a cavallo del bordo. Nelle `rampe`: `"gradini": true` = scalinata, `senza` = lato senza parapetto
   (-1 sinistra, 1 destra, 2 tutti e due). Le quote dei capi vanno messe uguali a quelle stampate da `genera_rilievo.py`.
+  `passi` = lati del filo senza muro, dove una strada scende al piano di sotto: lì le due quote coincidono; `parapetti`: true se le cime
+  misurate sono quelle dei muretti e non della strada; `muriBassi` = altezza che prendono i muri
+  di OSM troppo alti rimasti lì attorno.
+  Se nello stesso paese c'è già una piazza fatta da un modello con i suoi `nodi` (la cascata di Leuca), le due parti convivono nella stessa
+  voce: quei nodi restano fermi e il resto si appoggia; `rifai` = cerchi [x, y, raggio] dove ricalcolare anche il terreno normale.
   Un luogo con modello lì in mezzo vuole `"terrenoVero": true` in `world.json`: se no il gioco spiana il terreno attorno al modello e si porta giù i piani sopra.
 - **Paese alto a picco sul mare** (Castro): la mappa accorciata gli porta il mare addosso e lo abbassa. Si mette in `LARGHI`
   (`Tools/proiezione.py`): la costa si piega attorno alla forma vera del paese, lobi compresi, quindi i lobi devono coprire tutta la terra
@@ -103,7 +108,8 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   monumenti), dal DBT e dalla foto aerea (cache in `Tools/orto_cache/`, non in git: la foto non entra nel progetto). Va lanciato
   **per ultimo**, dopo `viabilita.py`, e si può ripetere. Fatto a Leuca e nelle sei marine; in gioco `Natura.cs`. Dove c'è, il gioco non
   aggiunge più case inventate nei vuoti (`CaseNelVuoto`): un vuoto è un prato o uno scoglio. Guarda sempre l'anteprima: i colori delle classi
-  sopra la foto. Le foto si chiedono in EPSG:3857 con le proporzioni dell'immagine, se no il servizio allarga il riquadro da solo.
+  sopra la foto. Dove i colori ingannano (ghiaia chiara presa per cemento) si disegna la zona a mano in `Tools/sorgenti/natura_zone.json` e si
+  lancia `natura_paesi.py <paese> --solo-zone`, che non tocca alberi e sentieri. Le foto si chiedono in EPSG:3857 con le proporzioni dell'immagine, se no il servizio allarga il riquadro da solo.
 - Ordine dopo una reimportazione di un paese di mare: tutti i passi di "Importare un paese", poi `porti.py`, `terrapieni.py`,
   `genera_rilievo.py`, `genera_minimappa.py --paesi <paese>` (solo il riquadro del paese, non tocca `strade.json`).
 
