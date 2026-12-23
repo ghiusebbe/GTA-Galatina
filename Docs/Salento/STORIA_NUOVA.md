@@ -3,7 +3,8 @@
 Bozza del 23/12/2026. **Nel gioco c'è ancora la storia di [STORIA.md](STORIA.md)**: qui c'è la trama che la sostituisce, da approvare prima di
 riscrivere le missioni.
 
-Richiesta dell'utente: più action-adventure, e personaggi **senza una morale così forte**.
+Richieste dell'utente: più action-adventure; personaggi **senza una morale così forte**; sotto, una storia che parla **di territorio**.
+Non si comincia a riscrivere le missioni finché l'utente non dice sì.
 
 ## Che cosa cambia, in breve
 
@@ -12,6 +13,7 @@ Richiesta dell'utente: più action-adventure, e personaggi **senza una morale co
 | Domanda della storia | Si può dire no e restare? | Chi si prende il Salento, adesso? |
 | Uccio | Sbaglia, si pente, confessa | Ci prende gusto, e vuole la sua parte |
 | Il padre | Disse no per onestà e partì | Disse sì, si tenne il carico e scappò |
+| L'uliveto del nonno | Brucia all'inizio e si ripianta alla fine | È il pezzo di terra che tutti vogliono, dal primo capitolo all'ultimo |
 | Il libro dei favori | Una prova da consegnare | Il tesoro: chi ce l'ha comanda, e lo vogliono tutti |
 | Le missioni | Consegne, incontri, sparatorie | Furti, fughe, infiltrazioni, grotte, capi da battere |
 | Il finale | Procura, arresti, si passa a Gino | Decide il giocatore, e resta libero con Uccio |
@@ -23,6 +25,31 @@ Restano: i posti, i nomi, l'umorismo, il dialetto, Scrascia che fa favori e li s
 Uccio torna da Torino senza un euro, ruba al re delle feste, finisce a lavorare per lui, lo tradisce, mette su una banda e insegue il carico che suo
 padre fece sparire trent'anni fa. In fondo c'è il libro che tiene in pugno mezzo Salento. E deve decidere che cosa farne.
 
+## Il fondo: di chi è questa terra
+
+Sopra si gioca una storia di furti e tesori. Sotto, tutti si contendono la stessa cosa: la terra, e l'acqua che c'è sotto.
+
+**L'uliveto del nonno è il filo.** Tre ettari di ulivi secchi, che per Uccio non valgono niente. Per Scrascia sono l'ultimo pezzo che manca, in mezzo al
+parco solare, e hanno il pozzo: uno dei pochi che danno ancora acqua dolce. Metà è della nonna, che non vende. L'altra metà era del padre, quindi adesso è
+di Uccio, e lui non lo sa. **Per questo Scrascia lo assume.**
+
+| Capitolo | Il territorio | Che cosa succede all'uliveto |
+|---|---|---|
+| 1 | Gli ulivi secchi, che non valgono più niente | Lo bruciano. Offrono mille euro l'ettaro, e Uccio venderebbe subito: è la nonna che non vuole |
+| 2 | Le cave riempite di rifiuti, i voti comprati | Da Carrozzo Uccio firma due fogli senza leggerli. Uno è l'atto di Don Totò. L'altro è la sua metà |
+| 3 | La terra comprata dai morti, i centri storici affittati a letto | Ruba gli atti e trova la sua firma: ha venduto la terra di famiglia per millecinquecento euro |
+| 4 | La costa: lidi, sbarchi, il villaggio in mezzo alla pineta | L'atto ce l'ha Scrascia, dentro il libro. Per riaverlo ci vuole il libro |
+| 5 | Il sottosuolo: grotte e acqua | Scarpone interrava i rifiuti di nascosto anche dal capo, e stanno arrivando ai pozzi. Scrascia e Scarpone si rompono per questo |
+| 6 | La fine della terra: chi parte e chi resta | Lo decide il giocatore, insieme al libro |
+
+**Che cos'è la terra per ognuno**: per Scrascia è un affare, per Scarpone un buco da riempire, per la nonna è casa. Per Don Totò sono trent'anni di zappa, per Mesciu Ninu
+un posto dove nascondere le cose, per Ninetta una notizia, per la commissaria una pratica. Per Uccio all'inizio sono pietre.
+
+**Si vede giocando, non si spiega.** Il parco solare avanza a ogni capitolo attorno all'uliveto, e lo si vede dalla strada. Dove liberi un covo la campagna
+cambia: spariscono i cartelli, riaprono i pozzi, torna chi lavora. Il gioco sa già cambiare un luogo con una missione (`MISSIONI.md`).
+
+**Nessuno fa discorsi sulla terra.** Se ne parla come ne parla la gente: confini, prezzi, chi ha venduto a chi.
+
 ## I personaggi: ognuno vuole qualcosa
 
 Nessuno è un santo e nessuno fa la predica. Hanno dei limiti, ma **personali**: non si tocca la famiglia, non si tocca chi non c'entra.
@@ -31,7 +58,7 @@ Nessuno è un santo e nessuno fa la predica. Hanno dei limiti, ma **personali**:
 |---|---|---|
 | **Uccio** | Soldi, e non farsi più comandare | Licenziato dal call center perché vendeva contratti della luce ai morti. Bravo a mentire, e lo sa |
 | **Zio Cosimo** | Che nessuno guardi sotto i vassoi | Sotto i pasticciotti passano le sigarette, da sempre. Non è una vittima: è in ritardo coi pagamenti |
-| **Nonna Tetta** | Tenere insieme la famiglia | Sa dove sono sepolte le cose. Il fucile è suo, e spara meglio di tutti |
+| **Nonna Tetta** | Tenersi l'uliveto e la famiglia, in quest'ordine | Sa dove sono sepolte le cose. Il fucile è suo, e spara meglio di tutti |
 | **Gino** | Uscire dai debiti | Autista della banda. Se la paura è troppa, vende chiunque |
 | **Ninetta** | Lo scoop che la porta a Roma | Usa Uccio come lui usa lei. Le notizie le dà quando convengono |
 | **Don Totò** | Vendicarsi, divertendosi | Morto per l'anagrafe: non si può denunciare un morto. Alla cava faceva saltare la pietra |
@@ -65,7 +92,7 @@ Niente sposa influencer e niente diretta (tolte dall'utente, 23/12/2026): gli sp
 
 | Missione | Che cosa succede |
 |---|---|
-| `c2_00` Il primo favore | O lavora per lui o restituisce le buste. La busta per Lecce, la firma, la macchina bella. **Qualcuno prova a portartela via per strada** |
+| `c2_00` Il primo favore | O lavora per lui o restituisce le buste. La busta per Lecce, due firme senza leggere, la macchina bella. **Qualcuno prova a portartela via per strada** |
 | `c2_00b` Il vento ha un nome | Riscuote il contributo e **se ne tiene un pezzo**. Gino non può pagare: Uccio gli compra il debito, e da lì Gino guida per lui |
 | `c2_01` La notte dei diavoli | Deve prendere a Ninetta le registrazioni. Arrivano gli uomini di Scarpone: **sparatoria sotto la Guglia**. Si mettono d'accordo: notizie in cambio di soldi |
 | `c2_02` Tarantate a gettone | **Rubare il quaderno dei voti mentre si prepara la festa**, senza farsi vedere. Uccio lo ricopia e ricatta l'assessore |
@@ -79,7 +106,7 @@ Niente sposa influencer e niente diretta (tolte dall'utente, 23/12/2026): gli sp
 
 | Missione | Che cosa succede |
 |---|---|
-| `c3_01` Barocco e carte bollate | **Colpo sui tetti di Lecce**, nello studio di Carrozzo. Nella cassaforte: atti firmati dai morti, e uno porta la firma di Uccio |
+| `c3_01` Barocco e carte bollate | **Colpo sui tetti di Lecce**, nello studio di Carrozzo. Nella cassaforte: atti firmati dai morti, e due con la firma di Uccio: la terra di Don Totò e metà dell'uliveto |
 | `c3_02` Il morto che cammina | I sicari cercano Don Totò. **Portarlo via dai vicoli.** Uccio gli dice della firma; lui ci pensa e chiede la metà. Entra nella banda |
 | (nuova) L'ora di pranzo | **Il colpo grosso alla sala SalentoBet**: Gino guida, Don Totò apre il muro, Ninetta tiene occupato il direttore |
 | `c3_03` La vendetta del Ragno | Scrascia brucia il forno: **assedio in Piazza San Pietro**. Al telefono: «Sei come tuo padre. Anche lui mi rubò un carico» |
@@ -100,7 +127,7 @@ Niente sposa influencer e niente diretta (tolte dall'utente, 23/12/2026): gli sp
 
 | Missione | Che cosa succede |
 |---|---|
-| `c5_01` Il castello di Otranto | Scarpone tradisce il capo e cerca il carico anche lui. **Entrare nei sotterranei del castello, poi secondo scontro sul molo** mentre parte il traghetto |
+| `c5_01` Il castello di Otranto | Scrascia scopre i rifiuti vicino al pozzo e caccia Scarpone, che adesso cerca il carico anche lui. **Entrare nei sotterranei del castello, poi secondo scontro sul molo** mentre parte il traghetto |
 | `c5_01b` Il libro dei favori | **La Zinzulusa: torcia, passaggi, acqua che sale.** Il carico c'è: quattro miliardi. Di lire, che non si cambiano più. Sotto, il libro del vecchio Scrascia: tutti i favori, da sempre |
 | `c5_02` La litoranea | Gino, coi debiti addosso, ha detto a Scrascia dove siete. **Fuga da Castro a Leuca** con mezza provincia dietro: auto, posti di blocco, un ponte che salta |
 
@@ -117,9 +144,11 @@ Niente sposa influencer e niente diretta (tolte dall'utente, 23/12/2026): gli sp
 
 **La scelta**, nessuna è quella «giusta»:
 
-- **Bruciarlo** nel falò della festa: tutti liberi, anche i peggiori. Nessuno ti deve più niente, e i prezzi tornano normali.
-- **Venderlo** alla commissaria: tanti soldi e niente guai. Il giorno dopo mancano delle pagine.
-- **Tenerlo**: i paesi pagano te. Uccio prende la penna: «Scrascia, Ottavio junior. Educato.»
+- **Bruciarlo** nel falò della festa: spariscono debiti e atti. La terra torna a chi c'è sopra, anche a chi se l'era presa. L'uliveto resta com'è, secco e vostro.
+- **Venderlo** alla commissaria: tanti soldi e niente guai. Il parco si fa lo stesso, stavolta con tutti i timbri, e l'uliveto ci finisce dentro.
+- **Tenerlo**: i paesi pagano te, e l'acqua del pozzo la vendi tu. Uccio prende la penna: «Scrascia, Ottavio junior. Educato.»
+
+L'ultima inquadratura è la stessa in tutti e tre: l'uliveto, e su un tronco bruciato una foglia verde. Nessuno la nota.
 
 ## I tre scontri con Lu Scarpone
 
@@ -145,5 +174,10 @@ Niente sposa influencer e niente diretta (tolte dall'utente, 23/12/2026): gli sp
 
 ## Fonti
 
+- Terra abbandonata dopo la Xylella, col valore crollato: [Rolling Stone Italia](https://www.rollingstone.it/?p=681366). Impianti solari progettati al posto degli
+  ulivi malati, per esempio a Racale e Alliste: [Ministero dell'Ambiente](https://va.mite.gov.it/File/Documento/844041). Letti solo nei riassunti della ricerca.
+- Ulivi quasi del tutto secchi che hanno rimesso le foglie, senza che si sappia perché: [Il Post, gennaio 2026](https://www.ilpost.it/2026/01/20/xylella-novita-salento-resilienza-batterio/).
+- L'acqua potabile viene quasi tutta dalla falda, che si sta salando e che i rifiuti in superficie possono raggiungere: documento di ASL Lecce e Università del Salento
+  ([ARESS Puglia](https://aress.sanita.puglia.it/documents/25176/18625941/PROTOCOLLO+PROGETTO+MINORE+def/faaba490-b882-4316-8a52-66d1b361afe3)). Anche questi due nei riassunti: da leggere per intero prima di scrivere le battute.
 - Le lire non si cambiano più: [Banca d'Italia](https://www.bancaditalia.it/servizi-cittadino/servizi/cambio-banconote/cambio-lira-euro/).
 - La storia di oggi, letta per intero dai file delle missioni.
