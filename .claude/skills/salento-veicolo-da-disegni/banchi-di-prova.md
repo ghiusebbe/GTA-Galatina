@@ -228,3 +228,21 @@ Cosa ha insegnato:
 - **il vano si guarda dall'alto e a porta aperta** (`Porta0` girata di 64 gradi, retro delle facce nascosto, sfondo verde): da fuori spine di cuoio e
   fessure non si vedono;
 - **sagoma del paraurti da sopra**: il bordo letto sul disegno può essere la mezzeria. Si controlla la lunghezza totale (mancavano 6 cm).
+
+## 14. Alfa Remo Giulietto: tre viste e due foto (dicembre 2026)
+
+Modello `540`, cinque porte del 2010. Disegno getoutlines 22398 (254 px/m, al tratto, **senza la vista da sopra**): 95,9 fianco / 96,6 fronte /
+92,4 dietro. Misure: 4,37 x 1,80 m, passo 2,634. Triangoli: 21.100 nella zip, 28.400 nell'FBX, 2.400 da lontano.
+
+Cosa ha insegnato:
+- **un taglio che corre quasi sopra una riga della maglia** lascia triangoli a scheggia e grinze di luce (la fascia nera sotto il tetto). Il bordo si
+  lascia fare alla maglia: si tagliano solo le facce della zona, col poligono che lì passa più in fuori;
+- **la pianta si ricava anche senza la vista da sopra**: ogni linea che si vede di fianco (y, z) e di fronte o dietro (x, z) dà il punto intero alla
+  stessa quota. Per la fiancata, che di fronte non mostra dove passano le porte, si calcola da dove sono state scattate due foto (una davanti e una
+  dietro a tre quarti) con i punti già noti: una fessura verticale nella foto dà la sua x entro 1 cm. Le linee quasi orizzontali (cintura, piega)
+  no: l'errore si moltiplica;
+- **la piega viva della spalla** viene da due lamine (sopra e sotto) che hanno in comune solo i punti della piega, con quegli spigoli marcati vivi;
+- **fari moderni**: il vetro rigato della texture sembra sporco. Meglio il grigio fumo liscio con sopra proiettore, abbagliante e led;
+- **targa di lato**: `Tools/posa_targhe.py` la riportava al centro, sopra lo scudetto. Le auto così vanno in `DI_LATO`;
+- **`tutta()` vuole le linee dalla mezzeria in fuori**: al contrario fa una riga dritta da un lato all'altro del cofano;
+- **contorno aperto** (coincidenza 35% con le sagome giuste a occhio): il tratto era chiaro, bastava alzare la `soglia` della tavola a 150.
