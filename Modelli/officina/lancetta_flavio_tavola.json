@@ -1,0 +1,68 @@
+{
+ "fonte": "getoutlines.com, CC BY 4.0. Tavola 'Lancia Flavia Berlina S2 2000' (https://getoutlines.com/blueprints/26506/2000-lancia-flavia-berlina-s2-sedan-blueprints, 1332x800 px, 204,9 px/m), quattro viste, riportata a 480 px/m e senza la riga di terra. E' l'ultima versione, quella del 1971 (Lancia 2000): lo dicono le foto. Scala dal passo 2,65; tornano lunghezza 4,60 coi paraurti (scheda 4,58-4,62), larghezza 1,59 (scheda 1,60-1,61), carreggiata 1,33 (scheda 1,32), altezza 1,40 (scheda 1,46-1,51: l'auto e' disegnata carica, terra abbassata di 1,5 cm). La carrozzeria e' in piano, la ruota dietro e' disegnata 2 cm piu' alta.",
+ "soglia": 150,
+ "viste": {
+  "fianco": {
+   "box": [10, 15, 2330, 765],
+   "origine": [1160, 760],
+   "scala": 480,
+   "assi": [1, -1],
+   "ruote": [
+    [523, 604, 157],
+    [1796, 594, 157]
+   ],
+   "chiudi": [
+    [
+     [425, 712],
+     [448, 730],
+     [470, 738],
+     [580, 738],
+     [602, 730],
+     [625, 712]
+    ],
+    [
+     [1720, 733],
+     [1880, 733]
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [10, 815, 2330, 1765],
+   "origine": [1160, 1290],
+   "scala": 480,
+   "assi": [1, 1]
+  },
+  "fronte": {
+   "box": [2440, 15, 3380, 765],
+   "origine": [2900, 760],
+   "scala": 480,
+   "assi": [1, -1],
+   "chiudi": [
+    [
+     [2545, 733],
+     [2625, 733]
+    ],
+    [
+     [3170, 733],
+     [3260, 733]
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [2440, 900, 3380, 1665],
+   "origine": [2900, 1660],
+   "scala": 480,
+   "assi": [-1, -1],
+   "chiudi": [
+    [
+     [2545, 1631],
+     [2640, 1631]
+    ],
+    [
+     [3160, 1631],
+     [3260, 1631]
+    ]
+   ]
+  }
+ }
+}

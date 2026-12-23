@@ -197,3 +197,19 @@ Cosa ha insegnato:
 - **il disegno 61 dava 84-90%** perché il tratto è interrotto e il riempimento entrava nella sagoma: con lo stesso modello il 62 dà
   95-98%. Se il rosso riempie un pannello intero, è il disegno che perde, non il modello;
 - **un pannello curvo fatto con una faccia sola** (il fondo dello scudetto) copre le barre in mezzo: a strisce, una per quota.
+
+## 12. Lancetta Flavio: la berlina cromata (dicembre 2026)
+
+Modello `585`, ultima serie del 1971. Disegno getoutlines 26506 (205 px/m, quattro viste rimesse in tavola a 480 px/m): 95,1 fianco /
+97,9 sopra / 88,8 fronte / 95,0 dietro. Davanti manca solo il sotto dell'auto, che il disegno non mostra. Misure: 4,57 x 1,60 m, passo 2,65.
+Triangoli: 21.800 nella zip, 28.800 nell'FBX, 2.400 da lontano.
+
+Cosa ha insegnato:
+- **il nome del disegno non basta**: "Flavia S2" aveva già il muso della versione dopo. Prima di calibrare si guarda una foto e si chiede
+  all'utente quale vuole;
+- **mai tagliare un vetro nella vista dove il suo bordo è concavo**: `inviluppo` riempie la rientranza. Il lunotto, che da sopra ha il bordo alto
+  incurvato in dentro, si taglia da dietro;
+- **le cromature si fermano ai bordi della porta e stanno un filo dentro** (9 mm): sulla linea del taglio si sbriciolano. Il gocciolatoio non
+  scende sul montante davanti;
+- **`alleggerisci` a 3 gradi** lascia triangoli lunghi sulla spalla dietro la porta e la luce fa una piega finta: a 1,5 gradi sparisce (1.700 triangoli in più);
+- **i listelli della mascherina si fermano alla ghiera del faro**: se la attraversano, di sbieco il cromo sembra coi denti.
