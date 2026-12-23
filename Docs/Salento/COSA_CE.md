@@ -89,7 +89,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Otranto**: la Basilica di San Pietro, chiesetta bizantina coi tetti di coppi, il tamburo tondo e le tre absidi.
   - **Corigliano d'Otranto**: la Chiesa Madre di San Nicola, con la torre di guardia diventata campanile, il portale scolpito del 1573 e la scala fra le due aiuole.
   - **Gallipoli**: la Cattedrale di Sant'Agata.
-  - **Galatone**: il Santuario del Crocifisso, la Chiesa Madre dell'Assunta col suo campanile a tre piani, e adesso tutto il suo centro storico.
+  - **Galatone**: il Santuario del Crocifisso, la Chiesa Madre dell'Assunta col suo campanile a tre piani, il Castello con la torre a scarpa, il portale a bugne e il cortile dove si entra a piedi, e tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
   - **Santa Maria al Bagno**: le Quattro Colonne, i bastioni della Torre del Fiume rimasti in piedi dopo il crollo. Dalla scala accanto alla rotonda si sale sulla terrazza e si gira fra le torri.
   - **Tuglie**: Piazza Garibaldi intera e sui suoi livelli veri. La Chiesa Madre con la torre dell'orologio e il sagrato rialzato, il Monumento ai Caduti e, in fondo, il muro ad archi con la scalinata che porta alla strada alta, quasi 6 metri sopra.
