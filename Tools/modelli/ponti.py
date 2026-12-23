@@ -6,6 +6,7 @@ Scrive in Assets/Salento/Resources/Salento/Textures/:
   cemento.png      4 m per il lungo, 6,4 dall'alto in basso (tutto il muro, così le colature non ricominciano): pannelli delle casseforme, fori dei tiranti, colature scure che scendono dall'alto
   ponte_ferro.png  2 m per il lungo; dall'alto in basso tutta la trave: vernice verde, ribattini, ruggine
   rete.png         mezzo metro di rete a maglie, col resto trasparente
+  cancellata.png   un metro di recinzione a sbarre, alta quanto la recinzione (OsmTownBuilder.Cancellata), col resto trasparente
 Solo numpy e pillow, tutto disegnato qui.
 """
 import math
@@ -105,6 +106,18 @@ def rete():
     img.save(os.path.join(USCITA, "rete.png"), optimize=True)
 
 
+def cancellata():
+    img = Image.new("RGBA", (64, 128), (74, 74, 72, 0))
+    d = ImageDraw.Draw(img)
+    for x in range(2, 64, 8):                                # una sbarra ogni 12,5 cm
+        d.rectangle((x, 0, x + 2, 127), fill=(66, 66, 65, 255))
+        d.line((x, 0, x, 127), fill=(98, 98, 95, 255))
+    for y in (14, 116):                                      # i due correnti
+        d.rectangle((0, y, 63, y + 3), fill=(70, 70, 68, 255))
+        d.line((0, y, 63, y), fill=(104, 104, 100, 255))
+    img.save(os.path.join(USCITA, "cancellata.png"), optimize=True)
+
+
 def salva(a, nome):
     Image.fromarray(a.astype("uint8")).save(os.path.join(USCITA, nome), optimize=True)
 
@@ -113,5 +126,6 @@ if __name__ == "__main__":
     cemento()
     ponte_ferro()
     rete()
-    for f in ("cemento.png", "ponte_ferro.png", "rete.png"):
+    cancellata()
+    for f in ("cemento.png", "ponte_ferro.png", "rete.png", "cancellata.png"):
         print(f, os.path.getsize(os.path.join(USCITA, f)) // 1024, "KB")

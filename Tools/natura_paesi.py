@@ -210,6 +210,7 @@ def elabora(nome, anteprima=None):
     giardini = p.dbt(38) | p.dbt(19)                      # pertinenze delle case: orti, uliveti, cortili... lo dice la foto
     mare = (f[..., 2] > f[..., 0] + 12) & (sfuma(lum, 6) < 110)
     monumenti(p)
+    cancelli(p)
     case = p.maschera([coppie(b["points"]) for b in d["buildings"]])
     vie = p.maschera(linee=[(coppie(w["points"]), w["width"] + 0.5) for w in d["ways"] if w["kind"] not in ("footway", "track", "rail")])
     via_la_scalinata(p)
@@ -344,6 +345,28 @@ def via_la_scalinata(p):
     if rampe:
         vicino = p.maschera(linee=[(q, 13) for q in rampe])
         p.d["areas"] = [a for a in p.d["areas"] if a["kind"] != "piazza" or (vicino & (m := p.maschera([coppie(a["points"])]))).sum() < 0.85 * m.sum()]
+
+
+# cancelli aperti nelle recinzioni, dove dal vero si passa: paese -> (x, y, larghezza del varco, altezza vera della recinzione)
+CANCELLI = {"leuca": [(461.6, -104.0, 3.2, 2.2)]}            # davanti alla porta del faro
+
+
+def cancelli(p):
+    """Apre il varco nella recinzione che passa a meno di un metro dal punto (rilanciato non fa altro: il varco c'è già)."""
+    for x, y, largo, alto in CANCELLI.get(p.nome, ()):
+        for m in [m for m in p.d["muri"] if m["kind"] == "recinzione"]:
+            q = coppie(m["points"])
+            for i, ((x0, y0), (x1, y1)) in enumerate(zip(q, q[1:])):
+                l = math.hypot(x1 - x0, y1 - y0) or 1
+                e = ((x1 - x0) / l, (y1 - y0) / l)
+                t = (x - x0) * e[0] + (y - y0) * e[1]
+                if not largo / 2 < t < l - largo / 2 or abs((x - x0) * e[1] - (y - y0) * e[0]) > 1:
+                    continue
+                a, b = ((round(x0 + e[0] * k, 1), round(y0 + e[1] * k, 1)) for k in (t - largo / 2, t + largo / 2))
+                m["height"] = alto
+                m["points"] = [v for c in q[:i + 1] + [a] for v in c]
+                p.d["muri"].append({**m, "points": [v for c in [b] + q[i + 1:] for v in c]})
+                break
 
 
 def monumenti(p):
