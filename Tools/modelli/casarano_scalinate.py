@@ -164,5 +164,5 @@ if __name__ == "__main__":
     soglia((79.29, -229.79), (80.60, -234.30))                      # il cortile accanto al giardino
     soglia((80.60, -234.30), (81.15, -235.85))
     soglia((66.85, -229.35), (69.85, -237.00))                      # il cortile di fronte
-    kit.fodera(0)
+    kit.fodera()
     kit.scrivi()

@@ -940,6 +940,8 @@ def sistema_gradoni(nome, s):
     nodi = [p for w in vie for p in coppie(w["points"])]   # i capi si attaccano ai vertici delle vie che restano
     nuove = [dict({k: v for k, v in w.items() if k != "punti"}, points=piatti([next((n for n in nodi if math.dist(n, p) < 0.3), p) for p in w["punti"]]))
              for w in s.get("vie", [])]
+    gia = {(w.get("name"), tuple(w["points"])): w for w in vie}      # già rifatte: restano con quello che ci ha scritto viabilita.py
+    nuove = [gia.get((w.get("name"), tuple(w["points"])), w) for w in nuove]
     vie = [w for w in vie if w not in nuove] + nuove
     print(f"{nome}: {len(d['muri']) - len(muri)} muri lasciati al modello, {len(d['ways']) - len(vie) + len(nuove)} vie tolte, {len(nuove)} rifatte")
     d["muri"], d["ways"] = muri, vie

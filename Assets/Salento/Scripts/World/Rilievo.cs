@@ -375,12 +375,31 @@ namespace Salento.World
                 else
                 {
                     int strato = i < s_strato.Count && s_strato[i] >= 0 ? s_strato[i] : pianori ? Strato(p.x, p.z) : 0;
-                    p.y += QuotaStrato(p.x, p.z, strato);
+                    p.y += i < s_strato.Count && s_strato[i] >= 0 ? QuotaCucita(p.x, p.z, strato) : QuotaStrato(p.x, p.z, strato);
                     if (normaliDelTerreno) mb.normals[i] = Normale(p.x, p.z, strato);
                 }
                 v[i] = p;
             }
         }
+
+        /// <summary>Quota di uno strato in un punto; sul confine con un altro strato alto quasi uguale (le quote sono salvate a
+        /// centimetri interi), la media dei due: se no fra l'uno e l'altro resta aperto un filo.</summary>
+        static float QuotaCucita(float x, float z, int strato)
+        {
+            float q = QuotaStrato(x, z, strato), somma = q;
+            int n = 1, visto = -1, prima = -1;
+            for (int k = 0; k < 4; k++)
+            {
+                int altro = Strato(x + (k == 0 ? Passo : k == 1 ? -Passo : 0f), z + (k == 2 ? Passo : k == 3 ? -Passo : 0f));
+                if (altro == strato || altro == visto || altro == prima) continue;
+                prima = visto; visto = altro;
+                float r = QuotaStrato(x, z, altro);
+                if (Mathf.Abs(r - q) < Cucitura) { somma += r; n++; }
+            }
+            return somma / n;
+        }
+
+        const float Passo = 0.02f, Cucitura = 0.04f;
 
         /// <summary>Il triangolo può toccare un giro di mura?</summary>
         static bool SulGiro(Vector3 a, Vector3 b, Vector3 c)

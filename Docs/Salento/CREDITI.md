@@ -10,7 +10,7 @@ Le voci con **★** hanno una licenza che chiede di citare chi le ha fatte: vann
 
 ## Mappa e dati ★
 
-- Mappa: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL); sagome, uso del suolo e altezze degli edifici da DBT e Carta Tecnica Regionale, © Regione Puglia – SIT Puglia (la carta è CC BY 4.0); quote del terreno da Copernicus DEM e, dentro i paesi, dalla stessa Carta Tecnica (a Ugento, Casarano e Tuglie dal DBT).
+- Mappa: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL); sagome, uso del suolo e altezze degli edifici da DBT e Carta Tecnica Regionale, © Regione Puglia – SIT Puglia (la carta è CC BY 4.0); fondo delle vie dal colore dell'ortofoto 2023, © Regione Puglia – SIT Puglia; quote del terreno da Copernicus DEM e, dentro i paesi, dalla stessa Carta Tecnica (a Ugento, Casarano e Tuglie dal DBT).
 - Dati dei paesi e delle attività: © OpenStreetMap contributors, licenza ODbL.
 - Quote del terreno: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornito nell'ambito di COPERNICUS dall'Unione Europea e dall'ESA.
 
