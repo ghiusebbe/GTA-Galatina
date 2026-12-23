@@ -284,6 +284,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   | Lancetta Flavio (585) | Berlina del 1971 a tre volumi: scudo grande in mezzo alla mascherina, quattro fari tondi, paraurti e cornici cromate, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 95-98%, 89% davanti (il disegno non mostra il sotto) |
   | Lancetta Aurelio (507) | Scoperta a due posti del 1956: scudo che sporge dal muso, parabrezza avvolgente, paraurti spezzati, ruote a raggi, sedili di cuoio, volante di legno, sportelli che si aprono | Disegno a quattro viste e scheda tecnica: 96-97% |
   | Alfa Remo Giulietto (540) | Compatta a cinque porte del 2010: scudetto cromato con la targa di lato, fari a goccia scuri coi led, maniglie dietro nascoste nel finestrino, fanali a lama, spoiler, sportelli davanti che si aprono | Disegno di fianco, davanti e dietro, due foto e scheda tecnica: 92-97% |
+  | Maserotti Cinqueporte (580) | Ammiraglia sportiva del 2008-2012: griglia ovale cromata a stecche con la V in alto, nervature a V sul cofano, tre prese d'aria per parafango, finestrini bordati di cromo, fanali a triangolo, quattro scarichi, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 94-97% |
   | Ciaone 50 (481) | Motorino a pedali | Quattro foto vere dello stesso esemplare (`Tools/foto_veicolo.py`) |
   | Gilerra Saturnu 500 (523) | Moto rossa dei primi anni '50 col motore tutto a vista: alette, carburatore, catena, scarico, cavi | Sei foto, allo stesso modo |
 
