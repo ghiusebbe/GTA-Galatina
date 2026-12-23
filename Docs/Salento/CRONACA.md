@@ -32,6 +32,11 @@ mai nomi, date o persone. Nel gioco è tutto finto.
   Copertino, 2022-23. [TRnews](https://trnews.it/2026/05/10/falsi-braccianti-per-truffare-inps-e-regione-38-indagati). A Leverano 73 braccianti finti su terreni incolti. [Corriere Salentino](https://www.corrieresalentino.it/2023/04/falsi-braccianti-per-frodare-linps-truffa-da-380mila-euro-nei-guai-imprenditore-consulente-del-lavoro-e-73-lavoratori/)
 - **I soldi della Xylella ai morti.** Circa 18 milioni di aiuti a chi non aveva alberi, ad aziende chiuse o a titolari morti. Puglia, emerso nel 2025.
   [Libero](https://www.liberoquotidiano.it/news/politica/45107020/emilianodecaro_puglia_spesi_18_milioni_ulivi_mai_ripiantati/) (testata di parte: da verificare altrove)
+- ★ **Gli innesti sui tronchi vecchi.** Dal 2016 si prova a salvare gli ulivi secolari innestandoli con varietà che resistono, anche cinque diverse per
+  pianta. Per sapere se funziona ci vogliono anni. [L'Espresso](https://lespresso.it/c/attualita/2022/9/19/la-nuova-vita-degli-olivi-del-salento-dopo-la-xylella/12856) *(solo riassunto)*
+- ★ **Gli ulivi che ributtano.** Alberi quasi secchi rimettono foglie e olive, tra Galatone, Collepasso, Parabita e Alezio; nessuno sa spiegare bene
+  perché, e uno studio dice che spesso i getti nuovi muoiono dopo due o tre anni. La Regione dà 150 euro per ogni pianta estirpata. 2024-26.
+  [Il Post](https://www.ilpost.it/2026/01/20/xylella-novita-salento-resilienza-batterio/), [Greenme](https://www.greenme.it/?p=1232570) *(solo riassunto)*
 - ★ **Dodici impianti che erano uno.** Dodici campi solari piccoli (per quelli bastava il permesso del Comune) uno accanto all'altro, divisi solo da
   una rete: 25 ettari, 15 società. Scoperti perché il terreno rialzato allagava i vicini. Veglie, 2008-2011. [Corriere Salentino](https://www.corrieresalentino.it/2011/04/pannelli-fotovoltaici-25-ettari-di-terreni-sequestrati-e-15-societa-indagate/)
 - ★ **Rifiuti sotto i pannelli.** Oltre cento tonnellate interrate sotto due parchi solari e sotto una piazza. Soleto, 2013. [Affaritaliani](https://www.affaritaliani.it/puglia/soleto-le-discariche-abusive-e-amministratori-locali-coinvolti.html).
