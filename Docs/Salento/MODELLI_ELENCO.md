@@ -10,7 +10,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 |---|---|---|
 | Luoghi | 76 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
-| Personaggi | tutti quelli delle missioni hanno un corpo | 1 file non è mai stato fatto (terzo scagnozzo) |
+| Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
@@ -150,15 +150,9 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 |---|---|
 | Uccio | 7 vestiti: `uccio`, `uccio_camicia`, `uccio_jeans`, `uccio_quadri`, `uccio_estate`, `uccio_tuta`, `uccio_elegante` |
 | Personaggi della storia con un corpo loro | 15: `don_toto`, `mamma_nzina`, `commissaria`, `mesciu_ninu`, `zio_cosimo`, `nonna_tetta`, `ninetta`, `padre_vito`, `don_mimmo`, `gino`, `spada`, `carrozzo`, `greco`, `scarpone`, `pescatore_01` |
-| Scagnozzi e ladri | 2: `scagnozzo_01`, `scagnozzo_02` |
+| Scagnozzi e ladri | 3: `scagnozzo_01`, `scagnozzo_02`, `scagnozzo_03` |
 | Carabinieri | 5: `carabiniere_01`..`05`; gli avieri sono gli stessi con la mimetica |
 | Passanti | 23: `folla_uomo_01`..`09`, `folla_donna_01`..`11`, `folla_anziano_01`, `folla_anziana_01`, `folla_elegante_01` |
-
-**Mancano:**
-
-| Chi | Oggi in gioco |
-|---|---|
-| Terzo scagnozzo (Guardia Li Fiacchi e un ladro del porto) | il file `scagnozzo_03` è citato in `personaggi.json` ma non esiste: il gioco pesca un altro scagnozzo |
 
 Gli ultimi fatti:
 
@@ -167,6 +161,7 @@ Gli ultimi fatti:
 | Don Totò | `don_toto` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: baffi e barba bianchi, pelle cotta dal sole, gilet, camicia a righe e cappello di paglia modellato; 7.458 triangoli; da guardare se il cappello tocca il tetto delle auto basse |
 | Mamma Nzina | `mamma_nzina` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: capelli brizzolati, camicetta a fiorellini, grembiule bordeaux; 7.544 triangoli |
 | La commissaria | `commissaria` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: tailleur blu scuro, caschetto grigio, occhiali; 8.903 triangoli; da guardare in Unity la trasparenza delle lenti |
+| Terzo scagnozzo: Guardia Li Fiacchi e un ladro del porto | `scagnozzo_03` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: il più grosso e vecchio dei tre, corpo appesantito, rasato, barba corta, cicatrice sul sopracciglio, taranta tatuata sul collo, felpa scura; 7.068 triangoli |
 
 Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py`; la ricetta è in `Modelli/personaggi/folla_salento.json`.
 
