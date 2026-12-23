@@ -48,8 +48,11 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
   dove compaiono personaggi, veicoli e obiettivi sulla pianta del paese (mostrala all'utente). Per due luoghi soli:
   `python3 Tools/anteprima_missione.py --distanza <luogo A> <luogo B> [model del veicolo]`. In auto la distanza è quella
   delle strade del gioco; a piedi è una stima (linea d'aria × 1,4). Le velocità in paese sono stime: dillo all'utente.
-  Un `timer` che copre anche uno scontro (`clearTimer` dopo il `killAll`) deve avanzare tempo per lo scontro. Fuori dai paesi e ai porti la pianta non c'è: lì i punti vanno provati in gioco.
-  Se stampa `ATTENZIONE ... cade dentro una casa`, il gioco sposta quel punto al primo posto libero (`FindFreeSpot`), anche di
+  Un `timer` che copre anche uno scontro (`clearTimer` dopo il `killAll`) deve avanzare tempo per lo scontro. Fuori dai paesi la pianta non c'è (solo mare e terra): lì i punti vanno provati in gioco.
+  **Porti** (`"landmark": "porto"`): il gioco aggancia il luogo alla riva, 5 m dentro terra dal mare più vicino, e
+  l'anteprima fa lo stesso. Quindi il mare è sempre a pochi metri da un lato: guarda l'immagine prima di scrivere gli
+  offset, e tienili dal lato della terra (a Gallipoli a est, a Leuca a est, a Porto Cesareo a nord, a Otranto a sud-ovest).
+  Se stampa `ATTENZIONE ... cade dentro una casa` o `cade in mare`, il gioco sposta quel punto al primo posto libero (`FindFreeSpot`), anche di
   10-15 m: «davanti alla chiesa» diventa «sul fianco», e un nemico finisce addosso al giocatore. Sposta l'offset su un
   punto libero della pianta (il centro di un luogo grande è dentro l'edificio: la facciata sta a 20-40 m).
 - Una missione = un'idea. Niente più di 2 obiettivi d'azione di fila senza un dialogo o un cambio di luogo.

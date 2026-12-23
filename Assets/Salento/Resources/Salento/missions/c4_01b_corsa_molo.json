@@ -80,8 +80,8 @@
       "poi": "gallipoli_porto",
       "model": 516,
       "offset": {
-        "x": -6,
-        "y": -14
+        "x": 4,
+        "y": -16
       },
       "heading": 0,
       "mustSurvive": true
@@ -168,8 +168,8 @@
       "poi": "gallipoli_porto",
       "radius": 18,
       "offset": {
-        "x": -4,
-        "y": -12
+        "x": 4,
+        "y": -14
       },
       "vehicleTag": "alfa_gara"
     },
@@ -204,8 +204,8 @@
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
-        "x": -20,
-        "y": -24
+        "x": 26,
+        "y": -8
       },
       "heading": 90,
       "mustSurvive": false,
