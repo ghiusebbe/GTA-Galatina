@@ -39,7 +39,6 @@ namespace Salento.Missions
         Coroutine m_running;
         Ped m_playerPed;
         bool m_skipRequested;
-        bool m_betToppedUpThisMission;
         string m_activeHostileTag;
         float m_timerEnd = -1f;
         float m_nextMarkerRefresh;
@@ -216,13 +215,17 @@ namespace Salento.Missions
         {
             var ped = Ped.Instance;
             if (ped == null || ped.IsDead || SalaSlotInterno.Dentro) return null;   // dalla sala slot sotto terra no
+            // il cerchio più vicino, non il primo dell'elenco: dove due si toccano si sceglie camminando sull'uno o sull'altro
+            Vector3 io = Flat(ped.transform.position);
+            string vicina = null;
+            float meglio = startMarkerRadius + 1f;
             foreach (var kv in m_startMarkers)
             {
                 if (kv.Value == null) continue;
-                if (Vector3.Distance(Flat(ped.transform.position), Flat(kv.Value.transform.position)) < startMarkerRadius + 1f)
-                    return m_missions.First(m => m.id == kv.Key);
+                float d = Vector3.Distance(io, Flat(kv.Value.transform.position));
+                if (d < meglio) { meglio = d; vicina = kv.Key; }
             }
-            return null;
+            return vicina != null ? m_missions.First(m => m.id == vicina) : null;
         }
 
         public void StartMission(MissionData mission)
@@ -232,7 +235,6 @@ namespace Salento.Missions
             if (ped == null || ped.IsDead) return;
             ActiveMission = mission;
             LastFailedMission = null;
-            m_betToppedUpThisMission = false;
             foreach (var marker in m_startMarkers.Values) if (marker != null) Destroy(marker.gameObject);
             m_startMarkers.Clear();
             m_running = StartCoroutine(RunMission(mission));
@@ -285,7 +287,7 @@ namespace Salento.Missions
             if (m_playAsOnComplete >= 0) Save.playerModel = m_playAsOnComplete;
             Save.Complete(mission.id, mission.reward);
             SalentoAudio.PlayUi("ui_ok");
-            WantedSystem.ClearWanted();
+            WantedSystem.ClearWanted(subito: false);   // le Gazzelle se ne vanno, non spariscono davanti agli occhi
             string outro = Comandi.Testo(mission.outro);
             int reward = mission.reward;
             Cleanup(clearDialogue: false);
@@ -625,11 +627,9 @@ namespace Salento.Missions
             if (acts == null) yield break;
 
             int minStake = Mathf.Max(10, s.minStake);
-            if (!m_betToppedUpThisMission && Save.money < minStake)
-            {
-                m_betToppedUpThisMission = true;
+            // a ogni passo "bet": senza i soldi della puntata il pannello della missione non si può chiudere
+            if (Save.money < minStake)
                 Save.AddMoney(minStake - Save.money);
-            }
 
             bool done = false;
             CurrentObjective = string.IsNullOrEmpty(s.text) ? "Piazza una scommessa al SalentoBet" : s.text;
@@ -667,7 +667,8 @@ namespace Salento.Missions
             if (ActiveMission == null || m_failReason != null) return;
             LastFailedMission = ActiveMission;
             m_failReason = reason;
-            WantedSystem.ClearWanted();
+            // le Gazzelle se ne vanno, non spariscono davanti agli occhi; durante l'arresto l'agente resta addosso (pulisce SalentoGame)
+            if (!SalentoGame.InArresto) WantedSystem.ClearWanted(subito: false);
             onBigMessage("MISSIONE FALLITA", reason);
             if (m_running != null) StopCoroutine(m_running);
             Cleanup(clearDialogue: true);

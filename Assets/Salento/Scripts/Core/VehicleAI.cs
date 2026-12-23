@@ -160,19 +160,22 @@ namespace Salento.Core
         }
 
         /// <summary>Torna a girare per le strade (fine inseguimento, o agente che rimonta in auto).</summary>
-        public void ResumeTraffic()
+        /// <summary>Torna a girare nel traffico dall'arco più vicino. false = nessuna strada entro 300 m (campi, spiaggia, pista):
+        /// in quel caso l'arco di prima non vale più e chi chiama deve fermare l'auto.</summary>
+        public bool ResumeTraffic()
         {
             BindVehicle();
             m_pursuitTarget = null;
             m_mode = Mode.Traffic;
             m_profile = DriverProfile.Default;
             if (m_net == null) m_net = TrafficManager.Network;
-            if (m_net == null) return;
+            if (m_net == null) return false;
             // arco più vicino nella direzione del muso
             int best = -1, bestTo = -1;
             float bestScore = float.MaxValue;
             Vector3 fwd = transform.forward; fwd.y = 0f;
-            foreach (int id in m_net.Near(transform.position, 60f))
+            for (float raggio = 60f; best < 0 && raggio <= 300f; raggio += 240f)   // prima vicino, poi largo
+            foreach (int id in m_net.Near(transform.position, raggio))
             {
                 var n = m_net.nodes[id];
                 foreach (var e in n.edges)
@@ -183,12 +186,13 @@ namespace Salento.Core
                     if (score < bestScore) { bestScore = score; best = id; bestTo = e.to; }
                 }
             }
-            if (best < 0) return;
+            if (best < 0) return false;
             if (m_rng == null) m_rng = new System.Random(m_aiId * 7919);
             m_prev = best;
             m_cur = bestTo;
             ReadEdge();
             m_next = m_net.PickNextNode(m_prev, m_cur, m_rng);
+            return true;
         }
 
         public void DestroyCar()
@@ -684,7 +688,8 @@ namespace Salento.Core
             {
                 m_blockKind = Block.Car;
                 float otherSpeed = otherCar.RigidBody != null ? Vector3.Dot(otherCar.RigidBody.linearVelocity, fwd) : 0f;
-                bool otherStopped = Mathf.Abs(otherSpeed) < 0.7f;
+                // ferma davvero, non solo ferma nel mio senso di marcia: un'auto che attraversa non è un'auto parcheggiata da superare
+                bool otherStopped = otherCar.RigidBody == null || otherCar.RigidBody.linearVelocity.sqrMagnitude < 0.49f;
 
                 if (otherStopped && !alreadyYielding && m_edgeWidth >= 4.5f && hit.distance < 12f)
                 {

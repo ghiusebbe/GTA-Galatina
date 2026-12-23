@@ -1690,7 +1690,7 @@ namespace Salento.World
                     roadSegs.Add((new Vector2(wpts[i].x, wpts[i].z), new Vector2(wpts[i + 1].x, wpts[i + 1].z), hw));
             }
             roadSegs.AddRange(StradeVicine(world, new Vector2(center.x, center.z), radius * 1.2f));
-            world.TownRoadSegs.AddRange(roadSegs);
+            world.TownRoadSegs[paese] = roadSegs;   // al posto di quelle di prima: il paese si ricarica ogni volta che ci si torna
 
             // griglie per i controlli di FreePoint; oltre questi margini si torna a controllare tutto
             const float GridBuildingMargin = 2.5f, GridRoadMargin = 1f;

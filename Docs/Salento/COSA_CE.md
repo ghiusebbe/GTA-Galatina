@@ -50,7 +50,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I palazzi alti fuori dai centri storici sono condomini degli anni '60-'80, ognuno diverso: intonaco, mattoncini o mosaico, balconi pieni o con la ringhiera, tende da sole, panni stesi, condizionatori, parabole, verande chiuse, vetrocemento sulle scale, antenne e botteghe al piano terra. Prima erano case antiche tirate su fino a dieci piani. Di notte si accendono le finestre, qualcuna presto e qualcuna tardi.
 - Otranto vecchia ha le sue: bastione sul porto, Torre Matta, Porta Terra e Porta Alfonsina da attraversare, il castello dentro il fossato coi pini, dove si passeggia sotto i ponti ad archi.
 - Nelle vie in salita gli isolati sono file di case a gradini, ognuna alla sua altezza, con porte e serrande a livello della strada e un piano in più dove il terreno scende (Castro, Otranto, Leuca, via De Pace a Gallipoli).
-- A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri. La cascata dell'Acquedotto e le due scalinate gemelle sono quelle vere: si salgono dalla piazza della colonna romana al belvedere, girando attorno al muro a metà e in cima, e ogni sera dalle 20:30 alle 23:30 l'acqua scende fra le rocce, illuminata a colori (dal vero succede poche sere l'anno). In cima il faro com'è davvero: torre ottagonale bianca, porta sul piazzale e lente nella lanterna.
+- A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri. La cascata dell'Acquedotto e le due scalinate gemelle sono quelle vere: si salgono dalla piazza della colonna romana al belvedere, girando attorno al muro a metà e in cima, e ogni sera dalle 20:30 alle 23:30 l'acqua scende fra le rocce, illuminata a colori (dal vero succede poche sere l'anno). In cima il faro com'è davvero: torre ottagonale bianca, porta sul piazzale e lente nella lanterna. Sul piazzale, davanti agli archi, la statua di bronzo di papa Benedetto XVI.
   - In cima il piazzale del santuario è in piano, con i suoi monumenti: la colonna con la Madonna, il portico ad archi da attraversare verso il mare, la croce del 1901 con le iscrizioni, la Croce Pietrina nella pineta e la colonna romana in fondo alla cascata.
 - Monumenti alle coordinate reali.
 - Anteprima: [tutti i paesi sulla mappa](minimappa.png).
@@ -87,7 +87,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Soleto**: la Guglia di Raimondello.
   - **Corigliano d'Otranto**: la Chiesa Madre di San Nicola, con la torre di guardia diventata campanile, il portale scolpito del 1573 e la scala fra le due aiuole.
   - **Gallipoli**: la Cattedrale di Sant'Agata.
-  - **Galatone**: il Santuario del Crocifisso, e adesso tutto il suo centro storico.
+  - **Galatone**: il Santuario del Crocifisso, la Chiesa Madre dell'Assunta col suo campanile a tre piani, e adesso tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
   - **Santa Maria al Bagno**: le Quattro Colonne, i bastioni della Torre del Fiume rimasti in piedi dopo il crollo. Dalla scala accanto alla rotonda si sale sulla terrazza e si gira fra le torri.
   - **Tuglie**: Piazza Garibaldi intera e sui suoi livelli veri. La Chiesa Madre con la torre dell'orologio e il sagrato rialzato, il Monumento ai Caduti e, in fondo, il muro ad archi con la scalinata che porta alla strada alta, quasi 6 metri sopra.
@@ -196,6 +196,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - La mira si aggancia da sola al nemico vicino al mirino (poco col mouse, di più col pad).
 - Ogni colpo d'arma da fuoco dà un rinculo che alza un attimo la visuale e una piccola scossa, più forti con doppietta e fucile.
 - A mani nude Uccio scatta sul bersaglio, i colpi spingono indietro e interrompono chi li prende.
+- Calcio, mazza e auto buttano a terra: chi è steso non colpisce e non spara finché non si rialza, e chi ha solo pugni o mazza aspetta che si rialzi.
+- Al caricamento si riparte con in mano l'arma che si aveva (dall'ospedale e dalla caserma si esce a mani nude).
 - La vita risale da sola dopo 10 secondi senza danni.
 - Ricovero all'ospedale quando si viene messi KO.
 
@@ -203,7 +205,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Livello di ricercato da 1 a 5 stelle: per seminarli sparisci dalla vista, cambia auto o rivernicia in officina; da 3 stelle trovi posti di blocco.
 - Con una stella sola non sparano: ti corrono dietro e, se ti restano addosso, ti arrestano (multa e rilascio in paese); dalla seconda tirano fuori la pistola.
-- Le "Gazzelle" dei Carabinieri inseguono sulle strade vere, con lampeggianti e sirena.
+- Le "Gazzelle" dei Carabinieri inseguono sulle strade vere, con lampeggianti e sirena; quando le hai seminate spengono la sirena e se ne vanno per strada.
 - Non scatta negli scontri delle missioni.
 - I carabinieri hanno la divisa vera (berretto con la fiamma, bandoliera bianca, alamari, banda rossa) con i segni del grado (carabiniere, appuntato, maresciallo) e ognuno ha una faccia diversa, scelta a caso.
 

@@ -169,6 +169,17 @@ namespace Salento.Missions
                 player.Movement = Vector3.zero;
                 player.Heading = Vector3.zero;
                 player.IsRunOn = false;
+                // l'IA resta ferma per tutta la scena (PedAI.Update esce subito): chi stava correndo o mirando si ferma qui,
+                // prima delle battute, così i "cammina" e i "corri" della scena valgono ancora
+                foreach (var ia in PedAI.All)
+                {
+                    var pd = ia != null ? ia.MyPed : null;
+                    if (pd == null || pd.IsDead || pd.IsInCraft) continue;
+                    pd.Movement = Vector3.zero;
+                    pd.Heading = Vector3.zero;
+                    pd.IsRunOn = false;
+                    pd.IsCrouching = false;
+                }
             }
             // chiacchiere in auto: la meta si vede subito e si guida mentre si parla
             bool inAuto = !cine && player != null && player.IsInVehicle;

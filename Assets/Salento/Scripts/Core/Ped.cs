@@ -166,7 +166,21 @@ namespace Salento.Core
         }
 
         /// <summary>Buttato a terra (mazzata, calcio, tirato giù dall'auto): cade e si rialza.</summary>
-        public void Abbatti() { if (!IsDead && !IsInVehicle) Gesto("Atterrato", 2.4f); }
+        public void Abbatti()
+        {
+            // chi è già giù, o si è appena rialzato, non ricade: se no una mazza dopo l'altra lo terrebbe a terra per sempre
+            if (IsDead || IsInVehicle || Time.time < m_nonRicadeFino) return;
+            Gesto("Atterrato", TempoATerra);
+            m_aTerraFino = Time.time + TempoATerra;
+            m_nonRicadeFino = m_aTerraFino + TempoInPiedi;
+            m_nextShot = Mathf.Max(m_nextShot, m_aTerraFino);   // da terra non si spara e non si colpisce
+        }
+
+        const float TempoATerra = 2.4f;    // caduta e rialzata (clip Hit_Knockback + LayToIdle)
+        const float TempoInPiedi = 2f;     // dopo essersi rialzato, per un po' i colpi pesanti lo spostano ma non lo ributtano giù
+        float m_aTerraFino, m_nonRicadeFino;
+        /// <summary>Steso a terra dopo una mazzata, un calcio o un'auto: non si muove e non colpisce.</summary>
+        public bool ATerra => !IsDead && Time.time < m_aTerraFino;
 
         void SetAnimBool(int hash, bool val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetBool(hash, val); }
         void SetAnimFloat(int hash, float val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetFloat(hash, val); }
@@ -320,14 +334,14 @@ namespace Salento.Core
         {
             if (m_cc != null) m_cc.enabled = false;
             Vector3 from = transform.position;
-            for (float t = 0f; t < 0.7f && !IsDead; t += Time.deltaTime)
+            for (float t = 0f; t < 0.7f && !IsDead && !IsInCraft; t += Time.deltaTime)   // salito su un mezzo a metà salto: il posto lo decide il mezzo
             {
                 float k = t / 0.7f;   // prima su (mani sul muretto), poi avanti
                 transform.position = new Vector3(Mathf.Lerp(from.x, dest.x, Mathf.SmoothStep(0, 1, (k - 0.3f) / 0.7f)),
                     Mathf.Lerp(from.y, dest.y, Mathf.SmoothStep(0, 1, k / 0.7f)), Mathf.Lerp(from.z, dest.z, Mathf.SmoothStep(0, 1, (k - 0.3f) / 0.7f)));
                 yield return null;
             }
-            if (!IsDead) { transform.position = dest; if (m_cc != null) m_cc.enabled = true; }
+            if (!IsDead && !IsInCraft) { transform.position = dest; if (m_cc != null) m_cc.enabled = true; }
             m_vy = -1f;
         }
 
@@ -609,6 +623,7 @@ namespace Salento.Core
         public void EnterVehicle(Car car)
         {
             if (car == null || IsDead || car.IsWrecked) return;
+            ChiudiParacadute();   // salito al volo: la vela non resta aperta sopra il mezzo
             if (car.Driver != null && car.Driver != this)
             {
                 var robbed = car.Driver;
@@ -706,6 +721,7 @@ namespace Salento.Core
         public void EnterBoat(Boat boat)
         {
             if (boat == null || IsDead) return;
+            ChiudiParacadute();
             if (boat.Driver != null && boat.Driver != this) boat.Driver.ExitBoat();
             SalentoAudio.PlayDoor(boat.transform.position);
             CurrentBoat = boat;
@@ -780,6 +796,7 @@ namespace Salento.Core
         public void EnterPlane(Aereo aereo)
         {
             if (aereo == null || aereo.IsWrecked || IsDead) return;
+            ChiudiParacadute();
             if (aereo.Driver != null && aereo.Driver != this) aereo.Driver.ExitPlane();
             SalentoAudio.PlayDoor(aereo.transform.position);
             CurrentPlane = aereo;

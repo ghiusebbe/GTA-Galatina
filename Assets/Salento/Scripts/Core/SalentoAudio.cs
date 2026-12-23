@@ -134,6 +134,8 @@ namespace Salento.Core
             m_engineSource = CreateLoopSource("Audio_Motore", 0f, true);
             m_skidSource = CreateLoopSource("Audio_Gomme", 0f, true);
             m_ambientSource = CreateLoopSource("Audio_Ambiente", 0f, true);
+            m_skidSource.volume = 0f;      // partono da zero e salgono da sole: la prima volta non devono scattare a volume pieno
+            m_ambientSource.volume = 0f;
         }
 
         AudioSource CreateLoopSource(string name, float spatial, bool loop)

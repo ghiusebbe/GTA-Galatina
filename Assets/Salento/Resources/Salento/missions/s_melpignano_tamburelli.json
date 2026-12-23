@@ -38,8 +38,8 @@
       "lines": [
         {
           "speaker": "La tamburellista",
-          "text": "Lu concertone ncigna fra cinque minuti e li tamburrieddhri suntu restati a Curiànu e a Sulìtu!",
-          "it": "Il concertone comincia fra cinque minuti e i tamburelli sono rimasti a Corigliano e a Soleto!"
+          "text": "Lu concertone ncigna fra dece minuti e li tamburrieddhri suntu restati a Curiànu e a Sulìtu!",
+          "it": "Il concertone comincia fra dieci minuti e i tamburelli sono rimasti a Corigliano e a Soleto!"
         },
         {
           "speaker": "Gino",
@@ -72,7 +72,7 @@
     },
     {
       "type": "timer",
-      "seconds": 400
+      "seconds": 540
     },
     {
       "type": "deliver",

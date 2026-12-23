@@ -115,7 +115,7 @@ namespace Salento.EditorTools
                 {
                     "uccio", "mesciu_ninu", "zio_cosimo", "nonna_tetta", "ninetta", "padre_vito",
                     "don_mimmo", "gino", "spada", "carrozzo", "greco", "scarpone",
-                    "scagnozzo_01", "scagnozzo_02", "pescatore_01",
+                    "scagnozzo_01", "scagnozzo_02", "scagnozzo_03", "pescatore_01",
                     "folla_uomo_01", "folla_uomo_02", "folla_uomo_03", "folla_anziano_01",
                     "folla_donna_01", "folla_donna_02", "folla_donna_03", "folla_anziana_01", "folla_elegante_01"
                 };
@@ -131,9 +131,9 @@ namespace Salento.EditorTools
                     }
                     else missing.Add(cid);
                 }
-                Check(loadedCast == expectedCast.Length, "Tutti i 24 personaggi caricabili da Resources",
+                Check(loadedCast == expectedCast.Length, "Tutti i 25 personaggi caricabili da Resources",
                     missing.Count == 0 ? $"{loadedCast}/{expectedCast.Length}" : "mancanti: " + string.Join(", ", missing));
-                Check(validMeshes == expectedCast.Length, "Tutti i 24 personaggi hanno SkinnedMeshRenderer", $"{validMeshes}/{expectedCast.Length}");
+                Check(validMeshes == expectedCast.Length, "Tutti i 25 personaggi hanno SkinnedMeshRenderer", $"{validMeshes}/{expectedCast.Length}");
             }
             catch (Exception e)
             {
