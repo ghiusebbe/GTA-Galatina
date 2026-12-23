@@ -181,6 +181,8 @@ namespace Salento.Core
         float m_aTerraFino, m_nonRicadeFino;
         /// <summary>Steso a terra dopo una mazzata, un calcio o un'auto: non si muove e non colpisce.</summary>
         public bool ATerra => !IsDead && Time.time < m_aTerraFino;
+        /// <summary>Quando ha preso l'ultimo pugno o l'ultima mazzata: chi è in tanti non colpisce tutti insieme (PedAI).</summary>
+        public float UltimaBotta { get; private set; } = -100f;
 
         void SetAnimBool(int hash, bool val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetBool(hash, val); }
         void SetAnimFloat(int hash, float val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetFloat(hash, val); }
@@ -483,6 +485,7 @@ namespace Salento.Core
                         Spingi(verso, bestDist - 1f, 0.12f);   // si ferma a un metro: niente scatto se è già addosso
                     }
                     bestPed.Damage(w.damage, this);
+                    bestPed.UltimaBotta = Time.time;
                     if (heavy) bestPed.Abbatti();
                     // chi le prende arretra e perde il tempo: non può rispondere subito
                     bestPed.Spingi(verso, heavy ? 1.4f : 0.45f, heavy ? 0.25f : 0.15f);
