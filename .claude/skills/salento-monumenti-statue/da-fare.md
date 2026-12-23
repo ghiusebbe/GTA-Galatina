@@ -5,7 +5,6 @@ Coordinate e codici: OpenStreetMap (`w` = sagoma, `n` = punto). "Vista" = foto a
 
 | # | Paese | OSM | Lat, lon | Foto libere (Wikimedia Commons) | Che cos'è |
 |---|---|---|---|---|---|
-| 3 | Soleto | w424246246 | 40.1883392, 18.2096125 | una piccola: "File:Soletocaduti.jpg", 568×424, pubblico dominio | **Vista**: due lastre bianche alte e strette con in mezzo un rilievo di terracotta a figure intrecciate, su un basamento basso e largo con la scritta; recinto di paletti e catene. Moderno: niente bronzo |
 | 4 | Galatone | w410272637 | 40.1497030, 18.0707217 | una: "File:Monumento ai caduti, Galatone (LE).jpg", pubblico dominio, 2008. Esiste, non vista (errore 429) | **Pista**: allegoria della morte del soldato |
 | 5 | Copertino | w286634418 | 40.2718479, 18.0488999 | nessuna trovata | da vedere |
 | 6 | Gallipoli | n4800645658 | 40.0563849, 17.9882798 | nessuna trovata | **Pista**: fontana con obelisco, inaugurata nel 1924 |
@@ -41,5 +40,6 @@ foto (davanti, di lato, dietro, primo piano della figura). Dal 5 in giù servono
 | Galatina | `galatina_caduti` | 22/12/2026, non ancora visto in gioco |
 | Lecce | `lecce_caduti` | 23/12/2026, non ancora visto in gioco; il retro è stimato: una foto da dietro lo migliorerebbe |
 | Casarano | `casarano_caduti` | 23/12/2026, non ancora visto in gioco; il retro è stimato: una foto da dietro lo migliorerebbe |
+| Soleto | `soleto_caduti` | 23/12/2026, non ancora visto in gioco; una foto sola, di fronte: retro e sporgenze stimati |
 | Tuglie | `tuglie_monumento_caduti` | 22/12/2026, fatto con la piazza da un'altra sessione |
 | Leuca | `leuca_colonna`, `leuca_porticato`, `leuca_croce_1901`, `leuca_croce_pietrina`, `leuca_colonna_romana` | 23/12/2026, senza Blender (statua con `Tools/modelli/scolpire.py`), non ancora visti in gioco |
