@@ -17,13 +17,13 @@ mai nomi, date o persone. Nel gioco è tutto finto.
   A Gallipoli, 2024, due vasche idromassaggio in cima a una pajara e a una specchia. [Corriere Salentino](https://www.corrieresalentino.it/2024/11/pajare-trasformate-in-vasche-idromassaggio-scattano-sequestro-e-denuncia/)
 - **I menhir spariti.** Tre menhir rubati in pochi mesi con un mezzo meccanico, forse per i giardini; a Supersano i ladri li vede un gruppo di ciclisti.
   Cannole, Surbo, Supersano, 2015. [Corriere Salentino](https://www.corrieresalentino.it/2015/12/allarme-furti-di-menhir-nel-salento-e-il-terzo-episodio-in-pochi-mesi/)
-- **Il gregge sul furgone.** In quattro legano il pastore a un albero e caricano quaranta pecore. Presi otto mesi dopo: avevano riacceso i telefoni
+- ★ **Il gregge sul furgone.** In quattro legano il pastore a un albero e caricano quaranta pecore. Presi otto mesi dopo: avevano riacceso i telefoni
   rubati. Tra Torre Lapillo e San Pancrazio, 2013. [Corriere Salentino](https://www.corrieresalentino.it/2014/01/blitz-dei-carabinieri-4-rapinatori-in-manette/)
 - **Le 140 pecore di Pasqua.** Un pastore dichiara 140 pecore morte inseguite da cani che nessuno ha visto (se sono randagi paga il Comune); sorpreso
   a spostare carcasse, dice che voleva «rianimarle». Lecce e Cavallino, 2016. [Corriere Salentino](https://www.corrieresalentino.it/2016/03/il-mistero-delle-140-pecore-morte-il-trasporto-su-via-vecchia-san-donato-e-le-possibili-bufale/)
 - **Razzia di angurie.** Alle quattro di notte un furgone con 45 quintali di angurie non si ferma all'alt: inseguimento fino al paese. Uno dei due
   di mestiere faceva il guardiano. Nardò, 2020. [Corriere Salentino](https://www.corrieresalentino.it/2020/06/razzia-di-angurie-nelle-campagne-di-nardo-due-arresti-dopo-un-inseguimento-nei-guai-due-brindisini/)
-- **I finti potatori.** In due «potano» l'uliveto di una pensionata che non ne sa niente; li tradisce il retro della Seicento schiacciato a terra.
+- ★ **I finti potatori.** In due «potano» l'uliveto di una pensionata che non ne sa niente; li tradisce il retro della Seicento schiacciato a terra.
   Copertino, 2014. [Leccenews24](https://www.leccenews24.it/cronaca/si-fingono-giardiniera-per-rubare-legna-arrestati.htm). A Scorrano in otto: 22 ulivi secolari, 500 quintali di legna. [Corriere Salentino](https://www.corrieresalentino.it/2018/03/ladri-di-legna-fanno-strage-di-ulivi-secolari-in-otto-nei-guai/)
 - **Rubati gli ulivi appena ripiantati.** Le piantine che resistono alla Xylella spariscono di notte: duecento a Vernole, 120 a Collepasso, 97 a Nardò.
   2021-22. [Ansa](https://www.ansa.it/canale_terraegusto/notizie/mondo_agricolo/2021/05/10/xylella-rubati-200-ulivi-resistenti-al-batterio-in-salento_5a1258f3-9635-4e50-b198-acabcf6cbf4f.html).
@@ -37,16 +37,16 @@ mai nomi, date o persone. Nel gioco è tutto finto.
 - ★ **Gli ulivi che ributtano.** Alberi quasi secchi rimettono foglie e olive, tra Galatone, Collepasso, Parabita e Alezio; nessuno sa spiegare bene
   perché, e uno studio dice che spesso i getti nuovi muoiono dopo due o tre anni. La Regione dà 150 euro per ogni pianta estirpata. 2024-26.
   [Il Post](https://www.ilpost.it/2026/01/20/xylella-novita-salento-resilienza-batterio/), [Greenme](https://www.greenme.it/?p=1232570) *(solo riassunto)*
-- **Dodici impianti che erano uno.** Dodici campi solari piccoli (per quelli bastava il permesso del Comune) uno accanto all'altro, divisi solo da
+- ★ **Dodici impianti che erano uno.** Dodici campi solari piccoli (per quelli bastava il permesso del Comune) uno accanto all'altro, divisi solo da
   una rete: 25 ettari, 15 società. Scoperti perché il terreno rialzato allagava i vicini. Veglie, 2008-2011. [Corriere Salentino](https://www.corrieresalentino.it/2011/04/pannelli-fotovoltaici-25-ettari-di-terreni-sequestrati-e-15-societa-indagate/)
-- **Rifiuti sotto i pannelli.** Oltre cento tonnellate interrate sotto due parchi solari e sotto una piazza. Soleto, 2013. [Affaritaliani](https://www.affaritaliani.it/puglia/soleto-le-discariche-abusive-e-amministratori-locali-coinvolti.html).
+- ★ **Rifiuti sotto i pannelli.** Oltre cento tonnellate interrate sotto due parchi solari e sotto una piazza. Soleto, 2013. [Affaritaliani](https://www.affaritaliani.it/puglia/soleto-le-discariche-abusive-e-amministratori-locali-coinvolti.html).
   Ad Alessano, sotto pannelli e ulivi, scarti di calzaturifici: scavi fermati dalla puzza, l'escavatore affondava, diossina nei pozzi. [Corriere Salentino](https://www.corrieresalentino.it/2016/11/allarme-diossina-e-rifiuti-interrati-nel-sottosuolo-lungo-il-tracciato-della-275/)
 - **La zona rossa del gasdotto.** Ulivi espiantati all'alba, gente seduta davanti ai camion, poi il cantiere chiuso col filo spinato: un contadino
   raggiunge sette dei suoi 27 ulivi, gli altri «li vede dalla grata». Melendugno, 2017. [Il Fatto Quotidiano](https://www.ilfattoquotidiano.it/2017/11/24/tap-controlli-e-filo-spinato-attorno-al-cantiere-i-diritti-negati-nella-zona-rossa-non-posso-invitare-amici-per-un-caffe/3996075/)
 - **Angurie a 1,40 euro al quintale.** Dieci ore al sole, sedici giorni senza riposo, il libro paga su un quaderno. Nardò, 2019. [TRnews](https://www.trnews.it/2019/07/04/lavoratori-sfruttati-in-un-campo-di-angurie-di-nardo-arrestato-imprenditore-agricolo/)
 - **L'asta comprata con cento euro.** Per far ritirare il rivale dall'asta di un terreno: cento euro in contanti e un assegno postdatato. L'ex
   padrona registra tutto col telefono nel bar dei nuovi proprietari. Aradeo e Gallipoli, 2018. [Corriere Salentino](https://www.corrieresalentino.it/2021/02/scambio-di-soldi-per-agevolare-un-acquirente-nellasta-per-un-terreno-a-processo-due-avvocati/)
-- **La masseria che non si lascia.** Gli occupanti minacciano l'avvocato dello sfratto: «finirai in una cava». Lui si barrica in studio, cambia auto,
+- ★ **La masseria che non si lascia.** Gli occupanti minacciano l'avvocato dello sfratto: «finirai in una cava». Lui si barrica in studio, cambia auto,
   si traveste. Cutrofiano, 2017-19. [Corriere Salentino](https://www.corrieresalentino.it/2025/02/minacce-di-morte-a-un-avvocato-per-rimanere-nella-masseria-condannati-padre-e-figlio/)
 - **Il ladro di rame nel pozzo.** In quattro tagliano cento metri di cavi; arrivano i carabinieri, uno cade in un pozzo di quattro metri e lo tirano
   fuori i pompieri. Lequile, 2023. [Leccenews24](https://www.leccenews24.it/cronaca/arrestate-tre-persone-furto-rame.htm)
@@ -90,7 +90,7 @@ mai nomi, date o persone. Nel gioco è tutto finto.
   Variante: dopo la caparra arriva un messaggio, «la casa è sotto sequestro». Porto Cesareo, 2015. [Corriere Salentino](https://www.corrieresalentino.it/2017/07/annnucia-di-case-fantasma-su-internet-per-poi-truffare-i-turisti-con-un-sms-la-casa-e-finita-sotto-sequestro/)
 - **La navetta con le mazze.** Navetta abusiva della movida: l'autista chiede ai ragazzi di dire che vanno a fare colazione. Gallipoli, 2021.
   [Leccesette](https://www.leccesette.it/cronaca/78188/ncc-abusivi-e-movida-indisciplinata-sequestri-e-denunce-a-gallipoli.html)
-- ★ **La sabbia aspirata.** Il direttore di un villaggio fa risucchiare la sabbia dal fondale con un'idrovora e quattro escavatori, per rifarsi la
+- **La sabbia aspirata.** Il direttore di un villaggio fa risucchiare la sabbia dal fondale con un'idrovora e quattro escavatori, per rifarsi la
   spiaggia a spese di quella libera. Alimini, 2013. [Corriere Salentino](https://www.corrieresalentino.it/2013/05/escavatori-non-autorizzati-in-azione-agli-alimini-sequestrati/)
 - **Il mare fluorescente.** La Guardia Costiera versa un colorante negli scarichi di un circolo: il mare diventa fosforescente, ed è la prova.
   Santa Cesarea, 2016. [Blitz](https://archivio.blitzquotidiano.it/blitztv/salento-il-mare-diventa-fluorescente-guardia-costiera-scopre-che-2504145)
@@ -206,7 +206,7 @@ non ci si scherza sopra**. Nella trama non c'è nessuno scoppio di fabbrica.
 - ★ **Le luminarie.** Il «paratore» monta la «parazione»: pali di cinque metri, «spalliere», «frontone», «galleria», «cassa armonica». A Scorrano due milioni
   di lampadine e 35 metri d'altezza, con le offerte raccolte porta a porta in busta chiusa. [Avvenire](https://www.avvenire.it/attualita/le-luminarie-di-scorrano-accendono-la-puglia-nel-segno-di-santa-domenica_109801).
   A Ruffano il maestrale spezza un cavo e una luminaria cade su una panchina con due donne, illese. [Corriere Salentino](https://www.corrieresalentino.it/2024/09/forti-raffiche-di-vento-spezzano-i-cavi-luminarie-cadono-sulla-panchina-miracolate-due-donne/)
-- **I soldi di una festa.** Bilancio di un comitato pugliese: 115.500 euro, di cui 77.500 dagli sponsor e 18.000 dai cittadini; ai fuochi 10.500.
+- ★ **I soldi di una festa.** Bilancio di un comitato pugliese: 115.500 euro, di cui 77.500 dagli sponsor e 18.000 dai cittadini; ai fuochi 10.500.
   2025. [Comitato feste](https://www.sannicandro.org/2025/09/08/festa-patronale-2025-il-bilancio-del-comitato-feste/)
 - ★ **L'esame da fochino.** Volate, micce, detonatori, «mina gravida» (quella che non è scoppiata). [Prefettura](https://prefettura.interno.gov.it/sites/default/files/2/2024-10/fochino_da_cava.pdf).
   In una cava di Nardò si caricavano le mine con un escavatore a dieci metri (la regola: cinquecento metri sgombri), e la licenza di fochino era
