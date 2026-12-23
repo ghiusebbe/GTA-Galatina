@@ -190,7 +190,8 @@ namespace Salento.World
             // corone e mappa di luce a ogni pezzo costava 10 ms a fotogramma (Lecce, 15/12/2026)
             var mondo = SalentoWorld.Instance;
             foreach (var kv in s_lampioni)
-                if ((mondo == null || mondo.IsTownLoaded(kv.Key)) && (!s_fatti.TryGetValue(kv.Key, out int n) || n != kv.Value.Count))
+                if ((!s_fatti.TryGetValue(kv.Key, out int n) || n != kv.Value.Count)
+                    && (mondo == null || mondo.IsTownLoaded(kv.Key) || mondo.Data?.GetTown(kv.Key) == null))   // aeroporto, lidi, luoghi fuori paese: non c'è un paese da aspettare
                 {
                     if (s_mesh.TryGetValue(kv.Key, out var vecchio) && vecchio != null) Destroy(vecchio);
                     s_fatti[kv.Key] = kv.Value.Count;

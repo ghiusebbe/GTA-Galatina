@@ -659,6 +659,7 @@ namespace Salento.World
             foreach (var m in chunk.solid.Meshes) SafeDestroy(m);
             foreach (var m in chunk.deco.Meshes) SafeDestroy(m);
             SafeDestroy(root.gameObject);
+            LandmarkBuilder.DimenticaOpachi();
             Resources.UnloadUnusedAssets();   // RAM: via i modelli e le texture dei monumenti del paese lasciato
         }
 
@@ -677,6 +678,7 @@ namespace Salento.World
             foreach (var nav in chunk.nav) SafeDestroy(nav);
             PropInstancer.RemoveOwner(Hash(t.id));
             Lampioni.Clear(t.id);
+            TownRoadSegs.Remove(t.id);
             Semafori.Clear(t.id);
             Segnaletica.Clear(t.id);
             SalentoAtmosphere.Interni.RemoveAll(x => x.Item1 == null || x.Item1.IsChildOf(chunk.root));
@@ -1508,13 +1510,15 @@ namespace Salento.World
         List<List<Vector2>> m_clearPolys;
         List<(Vector2 min, Vector2 max)> m_clearRiquadri;
 
-        /// <summary>Carreggiate dei paesi OSM (le riempie OsmTownBuilder): per non mettere tavolini in strada.</summary>
-        public readonly List<(Vector2 a, Vector2 b, float halfW)> TownRoadSegs = new List<(Vector2 a, Vector2 b, float halfW)>();
+        /// <summary>Carreggiate dei paesi OSM, paese per paese (le riempie OsmTownBuilder): per non mettere tavolini in strada.</summary>
+        public readonly Dictionary<string, List<(Vector2 a, Vector2 b, float halfW)>> TownRoadSegs =
+            new Dictionary<string, List<(Vector2 a, Vector2 b, float halfW)>>();
 
         // ponytail: scansione lineare, va bene per i pochi controlli dei locali; griglia se diventa un controllo frequente
         public bool IsOnTownRoad(Vector2 p, float margin = 0f)
         {
-            foreach (var s in TownRoadSegs)
+            foreach (var lista in TownRoadSegs.Values)
+            foreach (var s in lista)
             {
                 float lim = s.halfW + margin;
                 if (p.x < Mathf.Min(s.a.x, s.b.x) - lim || p.x > Mathf.Max(s.a.x, s.b.x) + lim) continue;

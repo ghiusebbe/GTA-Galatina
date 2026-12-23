@@ -77,8 +77,9 @@ namespace Salento.Missions
 
                     Vector3 pos = inCar ? u.car.transform.position : ped.transform.position;
                     float d = Vector3.Distance(pos, pp);
-                    if (inCar && d > loseDist)
+                    if (d > loseDist)
                     {
+                        if (!inCar) u.gunman.StartIdling();   // sceso a piedi e seminato: smette di correrti dietro
                         u.Release();    // seminato: torna a girare nel traffico
                         continue;
                     }
