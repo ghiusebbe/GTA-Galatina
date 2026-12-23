@@ -1,0 +1,222 @@
+{
+ "fonte": "getoutlines.com, CC BY 4.0. Fianco e fronte: 'Fiat 1100D 1966' (https://getoutlines.com/blueprints/24873/1966-fiat-1100d-sedan-blueprints, 658x247 px, 110,85 px/m dal passo 2,342). Dietro e sopra: 'Fiat 1100D Millecento 1962' (https://getoutlines.com/blueprints/12998/1962-fiat-1100d-millecento-sedan-blueprints, 471x263 px, 85,3 px/m). Rimessi in una tavola sola a 443,4 px/m. L'altezza dei due disegni e' 1,40-1,42 m contro 1,47 della scheda: sopra la riga di fianco (z 0,75) le viste sono stirate fino a 1,45, come nelle foto.",
+ "soglia": 200,
+ "viste": {
+  "fianco": {
+   "box": [
+    20,
+    20,
+    1882,
+    738
+   ],
+   "origine": [
+    884,
+    712
+   ],
+   "scala": 443.4,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     365,
+     577,
+     135
+    ],
+    [
+     1403,
+     577,
+     135
+    ]
+   ],
+   "semi": [
+    [
+     884,
+     668
+    ],
+    [
+     108,
+     668
+    ],
+    [
+     1726,
+     668
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    1902,
+    20,
+    2655,
+    738
+   ],
+   "origine": [
+    2278,
+    712
+   ],
+   "scala": 443.4,
+   "assi": [
+    1,
+    -1
+   ],
+   "semi": [
+    [
+     2278,
+     659
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    1902,
+    758,
+    2655,
+    1476
+   ],
+   "origine": [
+    2278,
+    1450
+   ],
+   "scala": 443.4,
+   "assi": [
+    -1,
+    -1
+   ],
+   "semi": [
+    [
+     2278,
+     1415
+    ],
+    [
+     2101,
+     1397
+    ],
+    [
+     2455,
+     1397
+    ]
+   ],
+   "chiudi": [
+    [
+     [
+      2278,
+      806
+     ],
+     [
+      2189,
+      810
+     ]
+    ],
+    [
+     [
+      2189,
+      810
+     ],
+     [
+      2127,
+      818
+     ]
+    ],
+    [
+     [
+      2127,
+      818
+     ],
+     [
+      2078,
+      833
+     ]
+    ],
+    [
+     [
+      2078,
+      833
+     ],
+     [
+      2047,
+      851
+     ]
+    ],
+    [
+     [
+      2047,
+      851
+     ],
+     [
+      2027,
+      874
+     ]
+    ],
+    [
+     [
+      2278,
+      806
+     ],
+     [
+      2367,
+      810
+     ]
+    ],
+    [
+     [
+      2367,
+      810
+     ],
+     [
+      2429,
+      818
+     ]
+    ],
+    [
+     [
+      2429,
+      818
+     ],
+     [
+      2478,
+      833
+     ]
+    ],
+    [
+     [
+      2478,
+      833
+     ],
+     [
+      2509,
+      851
+     ]
+    ],
+    [
+     [
+      2509,
+      851
+     ],
+     [
+      2529,
+      874
+     ]
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    20,
+    758,
+    1882,
+    1511
+   ],
+   "origine": [
+    884,
+    1134
+   ],
+   "scala": 443.4,
+   "assi": [
+    1,
+    1
+   ]
+  }
+ }
+}
