@@ -38,6 +38,8 @@ il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e atto
 costa vera è di roccia e a picco resta alta fino all'orlo (`scogliere()`, massimo 26 m) e la parete la costruisce `Riva.cs`.
 Le spiagge le stende `Spiagge.cs` sopra il terreno e sotto l'acqua: chi posa qualcosa vicino alla riva chiede `Spiagge.Leggi` (quota della
 sabbia, metri dall'acqua) o `SalentoWorld.SullaSabbia`. Lidi e ombrelloni li mette `Lidi.cs`; per un posto da lasciare libero basta un `clearRadius`.
+Il satellite liscia i gradini delle colline (un punto ogni 30 m) e sta 2-3 m troppo alto: i paesi in `MISURATI` (`genera_rilievo.py`, per ora Tuglie) passano invece
+per le quote al piede delle case della Carta Tecnica (`Tools/ctr_cache/<paese>.json`, `piedi`). La stessa carta (`gronde`) dà le altezze vere dei tetti: usala per controllare un modello.
 Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono vere ma le distanze accorciate, quindi le
 salite sono più ripide del vero. Un modello su un pendio ripido vuole `"spianata": { "quota": m, "piano": raggio, "raccordo": raggio }` nel luogo
 (vedi `punta_palascia`): decide lui la quota e la rampa, altrimenti a monte del modello nasce una parete; anche la strada che ci passa entro `piano` si mette a quella quota. In riva al mare controlla che tutta
@@ -68,6 +70,13 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   `ponte` e `passerella` (senza parapetto), in ordine di precedenza: dove si sovrappongono vale il primo, quindi ponti e castello
   prima di città e fossato. I muri nascono da soli dove due strati si toccano; `porte` = nessun muro, `varchi` = muro senza parapetto,
   `archi` = porte a volta. Si può rilanciare quante volte si vuole: non deve cambiare niente. Nessuna riga "ATTENZIONE".
+- **Piazza su più livelli** nell'entroterra (Tuglie): stesso file, voce con `assi` (misure lungo la facciata: x a destra, d verso la piazza),
+  `strati` a quota fissa (`quota`) o in salita (`piano`: tre punti con la quota) e `nodi` (quote della griglia attorno, che fanno combaciare
+  il resto del terreno). Qui i muri **non** nascono da soli: li fa un modello (`Modelli/tuglie_terrazza.py`), scale comprese. `giunti` = linee dove si passa
+  a piedi o in auto: lo scalino stampato deve restare sotto i 15 cm. `muriVia`, `vieVia`, `vie` aggiustano muri e strade di OSM; `vernici` =
+  colore vero delle case che si riconoscono; `posti` = parcheggi disegnati sulle chianche, senza asfalto. Un pendio liscio al posto di un
+  muro si nota subito: **prima di dire che le quote sono giuste, guarda nelle foto se ci sono muri e scale**.
+- `ingombro` in un luogo con modello: la pianta che i passanti evitano, al posto del rettangolo intero (serve quando nel mezzo si cammina).
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
   [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri`, la forma dei monumenti e
   le vie asfaltate, dal DBT e dalla foto aerea (cache in `Tools/orto_cache/`, non in git: la foto non entra nel progetto). Va lanciato

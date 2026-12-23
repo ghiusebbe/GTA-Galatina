@@ -70,7 +70,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   proiezione.py         da coordinate vere a coordinate di gioco, la stessa formula di GeoProjection.cs
   genera_cartelli.py    cartelli delle superstrade e loro posizioni (cartelli.json): dopo genera_minimappa.py se cambiano le strade
   porti.py              riva vera e porti dei paesi di mare: scogli, spiagge, banchine, pontili, barche, fanali (dati in Tools/sorgenti/porti.json)
-  terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie; Tools/sorgenti/terrapieni.json): dopo porti.py, prima di genera_rilievo.py
+  terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie), e piazze su più livelli (Tuglie); Tools/sorgenti/terrapieni.json: dopo porti.py, prima di genera_rilievo.py
   aeroporto.py          pianta della base aerea di Galatina dai dati veri (Tools/sorgenti/aeroporto): aeroporto.json e la sagoma del luogo
   avieri_divisa.py      divisa mimetica degli avieri, ridipinta su quella dei carabinieri
   genera_rilievo.py     quote vere del terreno (rilievo.bytes): rilanciarlo se cambiano costa, paesi, luoghi, strade o mura

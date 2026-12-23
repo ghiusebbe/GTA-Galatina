@@ -190,7 +190,7 @@ def paese(mondo, t, cartella, anno):
 def modelli(mondo, ids, cartella, anno):
     """Un riquadro per ogni luogo col modello: contorno del modello sopra la foto aerea."""
     nome = lambda p: p.get("modello") or p["id"]
-    luoghi = [p for p in mondo["pois"] if p.get("town") and p.get("lat") and nome(p) != "stazione" and (not ids or p["id"] in ids)
+    luoghi = [p for p in mondo["pois"] if p.get("town") and (p.get("lat") or p.get("offset")) and nome(p) != "stazione" and (not ids or p["id"] in ids)
               and any(os.path.exists(os.path.join(RES, "Landmarks", nome(p) + e)) for e in (".prefab", ".fbx"))]
     if not luoghi:
         sys.exit("nessun luogo con un modello fra quelli chiesti")
@@ -209,7 +209,8 @@ def modelli(mondo, ids, cartella, anno):
             continue
         d = json.load(open(os.path.join(RES, "towns", p["town"] + ".json"), encoding="utf-8"))
         o = p.get("offset") or {}
-        q = ((p["lon"] - d["centerLon"]) * cos0 + o.get("x", 0), (p["lat"] - d["centerLat"]) * 110574 + o.get("y", 0))
+        vero = (p["lat"], p["lon"]) if p.get("lat") else (d["centerLat"], d["centerLon"])      # senza lat/lon: metri dal centro del paese
+        q = ((vero[1] - d["centerLon"]) * cos0 + o.get("x", 0), (vero[0] - d["centerLat"]) * 110574 + o.get("y", 0))
         a = math.radians(p.get("heading", 0) + p.get("modelYaw", 0))
         pts = [(q[0] + x * math.cos(a) + y * math.sin(a), q[1] - x * math.sin(a) + y * math.cos(a)) for x, y in piante[nome(p)]]
         (x0, y0), (x1, y1) = (min(v) for v in zip(*pts)), (max(v) for v in zip(*pts))
