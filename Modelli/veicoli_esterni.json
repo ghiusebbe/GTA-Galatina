@@ -155,6 +155,7 @@
     {"id": "402", "nome": "Fiet 128 (officina)", "zip": "fiet_128_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_128.py", "muso": "-Y", "lunghezza": 3.63, "budget": {"Ruota": 1300}},
     {"id": "401", "nome": "Fiet Cinquino (officina)", "zip": "fiet_cinquino_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_cinquino.py", "muso": "-Y", "lunghezza": 2.97, "budget": {"Ruota": 1300}},
     {"id": "427", "nome": "Lancetta Ipsilon (officina)", "zip": "lancetta_ipsilon_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/lancetta_ipsilon.py", "muso": "-Y", "lunghezza": 3.837, "budget": {"Ruota": 1300}},
+    {"id": "405", "nome": "Alfa Remo 165 (officina)", "zip": "alfaremo_165_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/alfaremo_165.py", "muso": "-Y", "lunghezza": 4.576, "budget": {"Ruota": 1200}},
     {"id": "426", "nome": "Fiet Cromo (officina)", "zip": "fiet_cromo_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_cromo.py", "muso": "-Y", "lunghezza": 4.529, "budget": {"Ruota": 1200}},
     {"id": "404", "nome": "Fiet Bassa Marea SW (officina)", "zip": "fiet_marea_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_marea.py", "muso": "-Y", "lunghezza": 4.502, "budget": {"Ruota": 1200}},
     {"id": "436", "nome": "Fiet Duo (officina)", "zip": "fiet_duo_officina.zip", "autore": "GTA-Galatina", "url": "Modelli/officina/fiet_duo.py", "muso": "-Y", "lunghezza": 3.69, "budget": {"Ruota": 1300}},

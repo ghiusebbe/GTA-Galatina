@@ -180,3 +180,20 @@ Cosa ha insegnato:
 - **le percentuali basse erano della tavola**: riga di terra disegnata, specchietti tagliati dal riquadro. `togli` a pezzi, senza toccare
   le gomme (se il contorno della gomma si apre, la gomma si svuota), e `semi` negli angoli chiusi dagli specchietti;
 - **due linee unite in una lista** hanno tirato un filo nero di traverso sulla porta: dopo ogni unione si guarda il fianco dell'FBX.
+
+## 11. Alfa Remo 165: la berlina con le righe che girano (dicembre 2026)
+
+Modello `405`, prima serie di fine anni '80. Disegno getoutlines 61 (175 px/m), controllato col 62 (stessa auto, tratto più pulito, con gli
+specchietti). Sul 62: 95,3 fianco / 98,2 sopra / 95,9 fronte / 92,6 dietro. Misure: 4,55 x 1,76 m, passo 2,66. Triangoli: 21.000 nella
+zip, 28.400 nell'FBX, 2.600 da lontano.
+
+Cosa ha insegnato:
+- **partire dalla ricetta più vicina** (`fiet_cromo.py`): scritte le misure, la carrozzeria era giusta al primo giro. Cambiano la forma
+  sopra la cintura, muso e coda; interni, ruote, fili e consegna restano;
+- **due righe della fiancata come righe della maglia** (`riga_bassa` e `riga_alta`), con una lamina sotto, una sopra e la lamiera dritta in
+  mezzo: davanti diventano il bordo dei fari, sulle porte lo smusso, dietro la fascia dei fanali. Più semplice del gradino della Cromo;
+- **una piega dolce non si vede** se la normale è morbida: la V del cofano (16 gradi) è comparsa solo marcando vivi i suoi spigoli
+  (`pieghe`, poi `kit.liscia(..., vivi=True)`);
+- **il disegno 61 dava 84-90%** perché il tratto è interrotto e il riempimento entrava nella sagoma: con lo stesso modello il 62 dà
+  95-98%. Se il rosso riempie un pannello intero, è il disegno che perde, non il modello;
+- **un pannello curvo fatto con una faccia sola** (il fondo dello scudetto) copre le barre in mezzo: a strisce, una per quota.

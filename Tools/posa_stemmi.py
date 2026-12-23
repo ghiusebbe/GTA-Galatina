@@ -29,7 +29,8 @@ SCRITTA = 0.18                      # larghezza della scritta del modello
 
 # Dove il posto giusto non si indovina dalla forma: quota dal centro delle ruote, letta sulle foto dell'auto vera.
 # 427: lo stemma sta nella V cromata in cima alla griglia, la scritta sulla fascia nera sotto il lunotto.
-QUOTE = {"427": {"ant": 0.41, "post": 0.76}}
+# 405: lo stemma nella parte larga dello scudetto, la scritta sul bordo del baule sopra i fanali.
+QUOTE = {"405": {"ant": 0.355, "post": 0.61}, "427": {"ant": 0.41, "post": 0.76}}
 
 
 def bbox(o):
