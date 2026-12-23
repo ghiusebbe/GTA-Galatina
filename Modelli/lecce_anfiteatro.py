@@ -211,7 +211,7 @@ PASSO = 0.06
 ANELLI = [(0.0, 0.045, -4.75, GR), (0.045, 0.10, -4.75, GR), (0.10, 0.155, -4.53, GR), (0.155, 0.215, -4.30, GR), (0.215, 0.285, -4.06, GR), (0.285, 0.325, -3.20, CG),
           (0.325, 0.385, -3.87, GR)] + [(0.385 + PASSO * k, 0.385 + PASSO * (k + 1), z, GR) for k, z in enumerate((-3.2, -2.72, -2.27, -1.77, -1.27, -0.82, -0.37, 0.08))] + \
          [(0.865, 1.0, ZT, CG)]
-BOCCHE = [-49.0, -39.3, -29.2, -18.9, -9.9, 7.2, 15.9, 24.3]                  # boccaporti
+BOCCHE = [-49.0, -39.3, -29.2, -18.9, -9.9, 7.2, 15.9]                  # boccaporti
 VARCHI = [-49.9, -40.6, -29.9, -20.2, -8.3, 4.2]                        # scale nel muro in alto
 INGRESSO = 0.57                                                              # il passaggio scoperto arriva qui, poi comincia la volta
 R_BOCCA = (0.385, 0.385 + 3 * PASSO)
@@ -435,6 +435,7 @@ def podio(sol):
             kit.box(CO, l * w - 0.02 * l, l * (w + 0.14), ZA, ZA + 1.42, 0.0, 0.7)
         kit.box(CO, -w - 0.14, w + 0.14, ZA + 1.38, ZA + 1.62, 0.02, 0.7)
         legno(-w, w, ZA, ZA + 1.42, 0.40)
+        kit.box(CO, -w, w, ZA - 0.1, ZA + 0.02, -0.10, 0.45)                # soglia
 
 
 def legno(x0, x1, z0, z1, d):
@@ -607,25 +608,45 @@ VANI = "RSCRSCRSCRSCRSCRS"
 ALTE = [3.5, 3.45, 3.4, 3.6, 3.55, 3.3, 3.35, 3.5, 3.3, 3.45, 4.0, 4.0, 4.0, 3.5, 3.4, 3.6, 3.3, 3.5]
 
 
-def filari(x0, x1, z0, z1, d0, d1, rng, mat=PI, alto=0.5, consumo=0.03, mezzo=True):
-    """muratura a grandi blocchi, un filare alla volta, ognuno un poco diverso; il primo e l'ultimo sono i più rovinati."""
+def masso(mat, x0, x1, z0, z1, d0, d1, rng, j, rotto=False):
+    """blocco di pietra consumato: gli spigoli verticali escono e rientrano, quello in cima (rotto) è smussato e sbilenco."""
+    q = [[rng.uniform(-j, j * 0.5) for _ in range(2)] for _ in range(4)]
+    v = []
+    for h in range(3 if rotto else 2):
+        for k, (sx, sd) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+            e = [q[k][0] + rng.uniform(-j, j) * 0.4, q[k][1] + rng.uniform(-j, j) * 0.4]
+            z = z0
+            if h:
+                z = z1 - (0.02 if not rotto else (z1 - z0) * rng.uniform(0.28, 0.42) if h == 1 else rng.uniform(-0.03, 0.09))
+                z = z1 if not rotto else z
+            if h == 2:
+                e = [e[0] - rng.uniform(0.05, 0.13), e[1] - rng.uniform(0.05, 0.13)]
+            v.append(kit.P((x0 if sx < 0 else x1) + sx * e[0], z, (d0 if sd < 0 else d1) + sd * e[1]))
+    f = [[3, 2, 1, 0]]
+    for h in range(len(v) // 4 - 1):
+        f += [[4 * h + k, 4 * h + (k + 1) % 4, 4 * h + 4 + (k + 1) % 4, 4 * h + 4 + k] for k in range(4)]
+    n = len(v)
+    kit.add(mat, v, f + [[n - 4, n - 3, n - 2, n - 1]])
+
+
+def filari(x0, x1, z0, z1, d0, d1, rng, mat=PI, alto=0.5, consumo=0.03, mezzo=True, cima=True):
+    """muratura a grandi blocchi, un filare alla volta, ognuno un poco diverso; quello in cima è rotto e annerito (cima)."""
     n = max(1, round((z1 - z0) / alto))
+    j = 0.02 + consumo * 0.6
     for i in range(n):
         a, b = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
-        e = [rng.uniform(-consumo, consumo * 0.4) for _ in range(4)]
-        if i == n - 1:
-            e = [min(0.02, q - 0.03 * rng.random()) for q in e]
+        ultimo = cima and i == n - 1
+        if ultimo:
             b += rng.uniform(-0.06, 0.10)
-        tagli = [x0 - e[0], x1 + e[1]]
+        tagli = [x0, x1]
         if mezzo and x1 - x0 > 0.9:
             tagli.insert(1, x0 + (x1 - x0) * rng.uniform(0.35, 0.65))
         for x, y in zip(tagli, tagli[1:]):
-            q = rng.uniform(-0.012, 0.012)
-            g = 0.012 if len(tagli) > 2 else 0
-            kit.box(PS if i == n - 1 and mat == PI else mat, x + (g if x > tagli[0] else 0), y - (g if y < tagli[-1] else 0), a + 0.012, b, d0 - e[2] + q, d1 + e[3] + q)
+            q = rng.uniform(-0.015, 0.015)
+            masso(PS if ultimo and mat == PI else mat, x, y, a, b, d0 + q, d1 + q, rng, j, ultimo)
 
 
-def pilastro(s, r0, r1, largo, alto, rng, sol, base=True, lesena=True, testa=None):
+def pilastro(s, r0, r1, largo, alto, rng, sol, base=True, lesena=True, testa=None, cima=True):
     """pilastro dell'anello: basetta modanata, filari, lesena sulla faccia di fuori, un blocco rotto in cima."""
     piano(s, r0)
     w, p = largo / 2, r1 - r0
@@ -633,12 +654,12 @@ def pilastro(s, r0, r1, largo, alto, rng, sol, base=True, lesena=True, testa=Non
     if base:
         o = 0.13
         kit.box(PI, -w - o, w + o, z - 0.1, z + 0.17, -o * 0.4, p + o * 1.6)
-        for k, (oo, h0, h1) in enumerate(((0.10, 0.17, 0.24), (0.055, 0.24, 0.31))):
+        for oo, h0, h1 in ((0.10, 0.17, 0.24), (0.055, 0.24, 0.31)):
             kit.box(PI, -w - oo, w + oo, z + h0, z + h1, -oo * 0.4, p + oo * 1.5)
         z += 0.31
-    filari(-w, w, z, ZF + alto, 0.0, p, rng)
+    filari(-w, w, z, ZF + alto, 0.0, p, rng, cima=cima)
     if lesena:
-        filari(-w * 0.55, w * 0.55, z, ZF + alto - rng.uniform(0.1, 0.5), p - 0.02, p + 0.13, rng, consumo=0.012, mezzo=False)
+        filari(-w * 0.55, w * 0.55, z, ZF + alto - (rng.uniform(0.1, 0.5) if cima else 0.02), p - 0.02, p + 0.13, rng, consumo=0.01, mezzo=False, cima=False)
     if testa:
         a, h = testa
         kit.prism(PS, [(-w * 0.72 + a, ZF + alto - 0.05), (w * 0.6 + a, ZF + alto - 0.05), (w * 0.72 + a, ZF + alto + h * 0.8), (w * 0.3 + a, ZF + alto + h), (-w * 0.62 + a, ZF + alto + h * 0.9)],
@@ -655,16 +676,18 @@ def ghiera(sa, sb, r0, r1, wa, wb, imposta, freccia, spesso, rng, mat=PI, sopra=
     p, zi = r1 - r0, ZF + imposta
     n = 9
     for i in range(n):
-        t0, t1 = math.pi * (i + 0.05) / n, math.pi * (i + 0.95) / n
+        gioco = 0.0 if sopra else 0.05
+        t0, t1 = math.pi * (i + gioco) / n, math.pi * (i + 1 - gioco) / n
         e = spesso * rng.uniform(0.86, 1.14)
         q = rng.uniform(-0.03, 0.03)
         c = [(m * math.cos(t), zi + freccia * math.sin(t)) for t in (t0, t1)]
         k = [(math.cos(t), math.sin(t)) for t in (t0, t1)]
         kit.prism(mat, [c[0], (c[0][0] + k[0][0] * e, c[0][1] + k[0][1] * e), (c[1][0] + k[1][0] * e, c[1][1] + k[1][1] * e), c[1]], q, p + q)
     if sopra:
-        g = [(m * 1.0 * math.cos(math.pi * i / 8), zi + freccia * math.sin(math.pi * i / 8)) for i in range(9)]
+        o = spesso * 0.9
+        g = [((m + o) * math.cos(math.pi * i / 8), zi + (freccia + o) * math.sin(math.pi * i / 8)) for i in range(9)]
         for (x0, z0), (x1, z1) in zip(g, g[1:]):
-            kit.prism(mat, [(x0, z0 + 0.02), (x0, ZF + sopra), (x1, ZF + sopra), (x1, z1 + 0.02)], 0.06, p - 0.06)
+            kit.prism(mat, [(x0, z0 - 0.02), (x0, ZF + sopra), (x1, ZF + sopra), (x1, z1 - 0.02)], 0.03, p - 0.03)
         urta_box(-m, m, zi + freccia, ZF + sopra, 0, p)
     else:
         urta_box(-m, m, zi + freccia, zi + freccia + spesso, 0, p)
@@ -785,14 +808,15 @@ def anello(sol):
     for a, b in ((-23.25, -20.0), (-20.0, -17.05)):
         ghiera(a, b, 7.75, 9.05, 1.12, 1.12, 2.55, 0.85, 0.42, rng, sopra=3.98)
     # ---- pilastri di fuori
+    PORTANTI = (-23.15, -19.8, -17.15, -14.6, -12.05, -9.4)   # reggono gli archi
     fuori = {-57.0: 3.4, -52.8: 3.5, -49.5: 3.45, -46.15: 3.6, -42.85: 3.35, -39.6: 3.3, -36.25: 3.4, -32.9: 3.3, -29.6: 3.35, -26.35: 3.45, -23.15: 3.6, -19.8: 3.6, -17.15: 3.6, -14.6: 3.6, -12.05: 3.6,
              -9.4: 3.6, -6.7: 2.9, -3.4: 3.7}
     for s, h in fuori.items():
         teste = {-42.85: (0.0, 0.45), -39.6: (-0.1, 0.38), -52.8: (0.1, 0.4), -26.35: (0.0, 0.5), -33.0: (0.1, 0.35), -29.6: (0, 0.3)}
-        pilastro(s, 11.2, 12.8, 1.28 if s < -18 else 1.2, h, rng, sol, testa=teste.get(s))
+        pilastro(s, 11.2, 12.8, 1.28 if s < -18 else 1.2, h, rng, sol, testa=teste.get(s), cima=s not in PORTANTI)
     for a, b in ((-23.15, -19.8), (-17.15, -14.6), (-14.6, -12.05), (-12.05, -9.4)):
         ghiera(a, b, 11.55, 12.6, 1.25, 1.25, 3.05, 0.78, 0.50, rng)
-    for s in (-23.15, -19.8, -17.15, -14.6, -12.05, -9.4):    # sopra i pilastri che portano gli archi
+    for s in PORTANTI:                                       # sopra i pilastri che portano gli archi
         piano(s, 11.55)
         filari(-0.55, 0.55, ZF + 3.55, ZF + 4.25 + rng.uniform(-0.1, 0.1), 0.0, 1.05, rng, alto=0.4)
     # ---- i due muri dell'ingresso
@@ -809,7 +833,7 @@ def anello(sol):
         if s > 1:
             muro_radiale(s, rng, 3.3)
             pilastro(s, 7.6, 9.2, 1.05, 3.45, rng, sol, lesena=False)
-        pilastro(s, 11.3, 13.0, 1.25, alti[s], rng, sol)
+        pilastro(s, 11.3, 13.0, 1.25, alti[s], rng, sol, cima=s > 5)
     # in fondo a destra un altro spezzone alto, contro il muro della piazza
     kit.set_origin()
     kit.frame[:] = [-16.4 - O[0], -63.2 - O[1], 0.98, -0.2, 0.2, 0.98]
@@ -827,7 +851,7 @@ def anello(sol):
     ghiera(0.35, 2.6, 11.4, 12.7, 1.25, 1.25, 3.10, 0.95, 0.30, rng, sopra=4.62)
     ghiera(2.6, 4.9, 11.4, 12.9, 1.25, 1.25, 3.20, 1.10, 0.42, rng, sopra=4.95)
     piano(0.35, 11.4)
-    filari(-0.62, 0.62, ZF + 3.45, ZF + 4.62, 0.0, 1.3, rng, alto=0.42)
+    filari(-0.62, 0.62, ZF + 3.45, ZF + 4.62, 0.0, 1.3, rng, alto=0.42, cima=False)
     urta_box(-0.62, 0.62, ZF + 3.4, ZF + 4.62, 0, 1.3)
     piano(-0.05, 11.4)
     filari(-0.35, 0.45, ZF + 4.6, ZF + 5.35, 0.1, 1.1, rng, alto=0.3, consumo=0.08)
@@ -837,7 +861,7 @@ def anello(sol):
     filari(-0.62, 0.70, ZF + 3.45, ZF + 5.75, 0.0, 1.55, rng, alto=0.46)
     piano(3.75, 11.4)
     m = math.dist(Q(2.6, 12.1), Q(4.9, 12.1)) / 2
-    filari(-m, m, ZF + 4.93, ZF + 5.95, 0.1, 1.45, rng, alto=0.5, consumo=0.06)
+    filari(-m, m, ZF + 4.93, ZF + 5.95, 0.1, 1.45, rng, alto=0.34, consumo=0.06)
     filari(-m * 0.2, m + 0.3, ZF + 5.9, ZF + 6.3, 0.15, 1.35, rng, alto=0.4, consumo=0.09)
     filari(m - 0.75, m + 0.25, ZF + 6.25, ZF + 6.85, 0.15, 1.3, rng, alto=0.6, consumo=0.05, mezzo=False)
     urta_box(-m - 0.6, m + 0.6, ZF + 4.6, ZF + 6.2, 0, 1.5)
@@ -1105,8 +1129,8 @@ def main():
     conci = lambda n, k, v, f, m, l=256: ("conci", l, n, k, v, f, m)
     img = scultura.pietre_texture("lecce_anf_", 1901, {
         GR: conci(6, 4, 0.09, 0.80, 0.16), CO: conci(7, 4, 0.09, 0.80, 0.13), RO: conci(14, 1, 0.10, 0.80, 0.14), AR: rumore(0.10, 0.01, 256), CM: conci(8, 5, 0.06, 0.88, 0.10), PI: conci(6, 4, 0.05, 0.90, 0.12),
-        OP: conci(12, 11, 0.13, 0.78, 0.12), TE: rumore(0.22, 0.03, 256), RC: rumore(0.16, 0.02), MU: conci(16, 8, 0.06, 0.88, 0.08), MS: conci(16, 8, 0.09, 0.85, 0.14), BA: rumore(0.07, 0.003), CP: rumore(0.12, 0.012),
-        PO: rumore(0.12, 0.004), PV: conci(8, 5, 0.09, 0.84, 0.08), MA: rumore(0.18, 0.03), SC: conci(6, 3, 0.07, 0.88, 0.12), PS: rumore(0.17, 0.012)})
+        OP: conci(12, 11, 0.13, 0.78, 0.12), TE: rumore(0.22, 0.03, 256), RC: rumore(0.16, 0.02), MU: conci(16, 8, 0.06, 0.88, 0.08), MS: conci(16, 8, 0.09, 0.85, 0.14), BA: rumore(0.07, 0.003), CP: rumore(0.11, 0.005),
+        PO: rumore(0.12, 0.004), PV: conci(8, 5, 0.09, 0.84, 0.08), MA: rumore(0.18, 0.03), SC: conci(6, 3, 0.07, 0.88, 0.12), PS: rumore(0.12, 0.010)})
     img[CF], img[CG] = img[CO], img[CP]
     scultura.vesti(ob, img)
     c = bpy.data.objects.get(ID + "_collisioni")

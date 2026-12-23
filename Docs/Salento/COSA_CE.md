@@ -79,7 +79,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Al centro di molte piazze grandi una fontana in pietra leccese o una colonna votiva col santo; statue, busti, croci, stele e monumenti ai caduti stanno dove sono davvero; gradini di pietra davanti ai portoni delle case vecchie.
 - Modellati sul vero, con colonne, telamoni, santi scolpiti, stemmi e iscrizioni:
   - **Galatina**: la Chiesa Madre e la Torre dell'Orologio.
-  - **Lecce**: Santa Croce, la Colonna di Sant'Oronzo, la Basilica del Rosario, San Matteo (con la facciata curva, la "colonna del diavolo" e il campanile a vela) e il Sedile con la chiesetta di San Marco (si entra nella sala a vetri, dove c'è la statua antica di Sant'Oronzo).
+  - **Lecce**: Santa Croce, la Colonna di Sant'Oronzo, la Basilica del Rosario, San Matteo (con la facciata curva, la "colonna del diavolo" e il campanile a vela) e il Sedile con la chiesetta di San Marco (si entra nella sala a vetri, dove c'è la statua antica di Sant'Oronzo). Accanto al Sedile, l'anfiteatro romano scavato nella piazza: si scende sul camminamento, fra i pilastri e gli archi in rovina, sulle gradinate e nell'arena, quasi 7 metri sotto.
   - **Nardò**: San Domenico.
   - **Soleto**: la Guglia di Raimondello.
   - **Gallipoli**: la Cattedrale di Sant'Agata.

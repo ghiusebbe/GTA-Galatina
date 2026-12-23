@@ -201,6 +201,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da guardare: salire a piedi le tre scale del sagrato e la scalinata nuova, anche dal vicolo; che i passanti la usino senza incastrarsi; saltare giù dal parapetto della strada alta; i lampioni di notte; guidare sulla salita dietro la chiesa fino alla strada alta; la strada che entra in paese da est (est 475, nord -190 dal centro) è molto ripida, e lo era già.
   - Da decidere: la stessa correzione del terreno per gli altri paesi. Dove è stata misurata (Galatina, Nardò, Casarano, Maglie, Ugento, Tricase, Aradeo, Otranto, Corsano, Galatone) il terreno è da 1 a 4 m troppo alto ma con la forma quasi giusta; Tuglie era fra i peggiori.
 - [x] **Castello Carlo V di Lecce**: modello suo (`lecce_castello`), si attraversa e si sale sugli spalti; da provare in gioco
+- [x] **Anfiteatro romano di Lecce**: modello suo (`lecce_anfiteatro`), scavato in Piazza Sant'Oronzo; da provare in gioco
+  - Da guardare: scendere dalle due scale (a est e a sud-ovest) fino all'arena e risalire; il bordo della piazza attorno allo scavo; che auto e passanti non finiscano dentro.
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro

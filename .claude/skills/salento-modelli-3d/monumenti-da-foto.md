@@ -111,6 +111,12 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 49. **Finestre da lontano**: le mostre alleggerite si accartocciano e coprono i vetri. Mettile in un materiale loro, scrivi quel materiale (e i telai) in `ob["lod1_via"]` e dai al loro posto una fascia piatta con
     `scultura.lontano()` + `lontano_fine()`: va solo nel `_LOD1`. I vetri vanno in `lod1_fermi`.
 50. **Prova a piedi di tutto il giro**, con un percorso per ogni strada possibile. Qui ha trovato una fessura in cima alla rampa, una scatola invisibile davanti a una porta e un parapetto di troppo: nelle immagini non si vedevano.
+51. **Pianta curva (anfiteatro, teatro, abside)**: scrivi tutto in coordinate lungo la curva, come `Q(s, r)` e `piano(s, r)` di `lecce_anfiteatro.py`: foto, rilievo e ricetta parlano la stessa lingua.
+52. **Altezza dei gradini uguali**: segna lo stesso spigolo in due foto e incrocia i raggi. Una foto sola dà quota e distanza mescolate. Una camera che si appoggia a una parte sola della foto può sbagliare di 8 m:
+    sovrapponi sempre la griglia del modello **anche al primo piano**.
+53. **Modello scavato sotto terra**: `togli_nascoste(..., suolo=-9)`, se no sotto zero sparisce tutto. Un bordo di pavimento largo 3,5 m attorno allo `scavo` copre lo scalino del terreno.
+54. **Rovine**: scatole perfette sembrano mattoncini. `masso()` di `lecce_anfiteatro.py` sposta gli spigoli e smussa la cima; il giro annerito solo dove la pietra è davvero in cima, non sotto gli archi.
+55. **Guarda sempre anche con le facce singole** (come in Unity): qui mancava tutto un muro, e nei render normali non si vedeva.
 
 ## 3. Costruire, nell'ordine
 
