@@ -79,9 +79,10 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   muro si nota subito: **prima di dire che le quote sono giuste, guarda nelle foto se ci sono muri e scale**.
 - `ingombro` in un luogo con modello: la pianta che i passanti evitano, al posto del rettangolo intero (serve quando nel mezzo si cammina).
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
-  [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri`, la forma dei monumenti e
-  le vie asfaltate, dal DBT e dalla foto aerea (cache in `Tools/orto_cache/`, non in git: la foto non entra nel progetto). Va lanciato
-  **per ultimo** e si può ripetere. Per ora solo Leuca; in gioco `Natura.cs`. Guarda sempre l'anteprima: i colori delle classi
+  [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri` (e a Leuca la forma dei
+  monumenti), dal DBT e dalla foto aerea (cache in `Tools/orto_cache/`, non in git: la foto non entra nel progetto). Va lanciato
+  **per ultimo**, dopo `viabilita.py`, e si può ripetere. Fatto a Leuca e nelle sei marine; in gioco `Natura.cs`. Dove c'è, il gioco non
+  aggiunge più case inventate nei vuoti (`CaseNelVuoto`): un vuoto è un prato o uno scoglio. Guarda sempre l'anteprima: i colori delle classi
   sopra la foto. Le foto si chiedono in EPSG:3857 con le proporzioni dell'immagine, se no il servizio allarga il riquadro da solo.
 - Ordine dopo una reimportazione di un paese di mare: tutti i passi di "Importare un paese", poi `porti.py`, `terrapieni.py`,
   `genera_rilievo.py`, `genera_minimappa.py --paesi <paese>` (solo il riquadro del paese, non tocca `strade.json`).
@@ -185,7 +186,8 @@ python3 Tools/viabilita.py <id paese>                               # poi: sensi
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 
-`viabilita.py` mette nei dati del paese `ways[].senso/limite/ztl/sosta`, `segnali`, `svolte` e `semafori`; controlla il
+`viabilita.py` mette nei dati del paese `ways[].senso/limite/ztl/sosta/fondo` (`fondo`: 1 = asfalto anche nel centro storico, 2 = pietra
+anche fuori; senza, il gioco lastrica le vie del centro), `segnali`, `svolte` e `semafori`; controlla il
 risultato con `--mappa <cartella>` e i semafori con `semafori.py --controllo <cartella>`. In gioco: `Segnaletica.cs` (cartelli
 e vernice), `Semafori.cs`, `RoadNetwork.cs` (archi `contromano`, `cieca`). Un cartello nuovo si disegna in `genera_segnali.py`
 (poi va rilanciato `viabilita.py`, se cambia la misura di un segnale).

@@ -130,14 +130,14 @@ class Paese:
         return zona.norma(self.d, *p)
 
     def dipinta(self, w):
-        """Asfalto con la vernice? Le vie strette del centro sono a chianche (OsmTownBuilder.VicoloStorico)."""
+        """Asfalto con la vernice? Le vie strette del centro sono a chianche (OsmTownBuilder.Lastricata)."""
         k = len(w["points"]) // 4 * 2
         return prio(w["kind"]) is not None and w["kind"] != "living_street" and \
-            not (w["kind"] in ("residential", "unclassified", "service") and self.norma((w["points"][k], w["points"][k + 1])) < 0.45)
+            not (w.get("fondo") != 1 and w["kind"] in ("residential", "unclassified", "service") and self.norma((w["points"][k], w["points"][k + 1])) < 0.45)
 
     def mezzeria(self, w):
         k = len(w["points"]) // 4 * 2
-        return self.dipinta(w) and w["width"] >= 6.5 and self.norma((w["points"][k], w["points"][k + 1])) >= 0.52
+        return self.dipinta(w) and w.get("fondo") != 2 and w["width"] >= 6.5 and self.norma((w["points"][k], w["points"][k + 1])) >= 0.52
 
     # --- la rete delle vie
     def braccio(self, v, n):
