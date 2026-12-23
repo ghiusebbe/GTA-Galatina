@@ -71,6 +71,8 @@ namespace Salento.World
     {
         public float largo = 4f;
         public List<float> punti = new List<float>();
+        /// <summary>Lato senza parapetto, perché lì c'è già un muro: -1 a sinistra scendendo, 1 a destra, 0 = parapetto da tutti e due.</summary>
+        public int senza;
     }
 
     /// <summary>Porta di città: le due bocche (due punti l'una, x e y; il primo della sinistra è davanti al primo della destra),

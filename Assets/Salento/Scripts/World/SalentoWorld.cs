@@ -840,7 +840,9 @@ namespace Salento.World
                 var suoli = new[] { new MeshBuilder(), new MeshBuilder(), new MeshBuilder() };
                 TerraPaese.Stendi(mask, (r, c) => NeedsPatch(mask, r, c), suoli);
                 // città chiusa da mura: il suolo dei suoi strati è un pezzo a parte, che finisce giusto al filo dei muri
+                // (il lungomare no: è terra del paese come il resto, la posa la taglia al filo del muro e la alza)
                 var strati = Mura.Di(mask.Center);
+                strati.RemoveAll(s => s.genere == Rilievo.Terrapieno.Lungomare);
                 var suoloStrati = strati.Count > 0 ? Mura.Suolo(strati) : null;
                 for (int k = 0; k < suoli.Length; k++)
                 {

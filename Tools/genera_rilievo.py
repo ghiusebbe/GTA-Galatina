@@ -311,6 +311,10 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     if fitte:                                            # quello che sta su un livello rialzato lo sistemano i suoi nodi (terrapieni.json)
         for t in terrapieni.sorgenti().get(p["id"], {}).get("strati", []):
             buoni &= ~terrapieni.dentro(t["giro"], P[:, 0], P[:, 1])
+        if "lungomare" in terrapieni.sorgenti().get(p["id"], {}):      # sotto il muro del lungomare c'è la riva: la fa terrapieni.lungomare
+            livelli = terrapieni.giri_lungomare(terrapieni.sorgenti()[p["id"]])
+            su = np.any([terrapieni.dentro(t["giro"], P[:, 0], P[:, 1]) for t in livelli], axis=0)
+            buoni &= su | (terrapieni.distanza([l for t in livelli for l in t["seg"] if l[2] != terrapieni.PORTA], P[:, 0], P[:, 1]) > 70)
     scarto = q - campiona(h, r, c)
     attorno, stona = (20, 1.8) if fitte else (45, 5.0)
     fila = np.argsort(px)                                # in fila da ponente a levante: si guardano solo i punti vicini
@@ -569,6 +573,7 @@ def main():
         h = h * (1 - ripido) + sfoca(h, 1.5) * ripido
 
     # --- costa e porti: verso la riva la terra scende a 0, o all'orlo della scogliera dove la costa vera è a picco
+    prima_della_costa = h.copy()                             # il terreno misurato fino in riva: serve ai lungomare (terrapieni.py)
     alta = scogliere(mondo, pro, vero, paesi, costa, lambda la, lo: quota(dem_costa, la, lo), X, Z)
     h = np.minimum(np.maximum(h, 0.0), alta + PENDENZA_COSTA * np.maximum(0.0, d_terra - LARGO_RIVA))
     h = np.maximum(h, alta * (1.0 - smoothstep(20.0, 90.0, d_terra)))
@@ -686,7 +691,7 @@ def main():
 
     # --- città chiuse da mura (Gallipoli e Otranto vecchie): due quote, dentro e fuori dal giro
     h = h.astype(np.float64)
-    pianori = terrapieni.tutti(h, X, Z, per_id, cos0, riva, terra_n)
+    pianori = terrapieni.tutti(h, X, Z, per_id, cos0, riva, terra_n, prima_della_costa)
 
     # --- controlli e scrittura
     gz, gx = np.gradient(np.maximum(h, 0), CELLA)
