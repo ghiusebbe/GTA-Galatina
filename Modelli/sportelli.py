@@ -397,6 +397,11 @@ class Sportello:
                 a, b = self.pezzi[k[0]].box[k[1]]
                 if b[1] > self.y1 - 0.08 and b[2] - a[2] > 3 * (b[1] - a[1]):       # listello del montante posteriore
                     self.accessori[k] = False
+        if self.dati.get("traverse") == "scocca":             # pezzi da un fianco all'altro (cornice del parabrezza): interi sulla scocca
+            for nome, p in self.pezzi.items():
+                for k, (a, b) in enumerate(p.box):
+                    if a[0] < -0.3 and b[0] > 0.3 and max(b - a) < 1.7:
+                        self.accessori[(nome, k)] = False
         self.skin = _bvh([f for n, p in self.pezzi.items() for f, k in zip(p.facce, p.isola)
                           if (n, k) not in self.accessori] + self.vetro_facce)
         # piano del pannello interno: dentro alla pelle di almeno 5,5 cm a ogni quota
@@ -498,6 +503,9 @@ class Sportello:
             return 0
         x = self.pelle_x(self.skin, c.y, c.z)[0]
         sotto = c.z < self.cintura(c.y)
+        su = self.dati.get("profondo_su")                     # montante sottile: più in dentro di così è già la cornice del parabrezza
+        if su and x is not None and not sotto and c.x * self.lato < x - su:
+            return 0
         if x is not None and c.x * self.lato < x - (0.035 if sotto else 0.022) and _distanza((c.y, c.z), self.L) < 0.07:
             return -1 if c.x * self.lato > x - PROFONDO else 0       # pareti del solco: ora lì c'è lo spessore
         if c.x * self.lato > (x if x is not None else self.riga(c.z)) - (PROFONDO if sotto else PROFONDO_SU):

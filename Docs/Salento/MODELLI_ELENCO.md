@@ -8,10 +8,10 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 73 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 75 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | 3 usano il corpo di un passante, 1 file non è mai stato fatto |
-| Veicoli | 71 su 71 hanno un modello: 11 nostri, 49 da Sketchfab | 11 sono ancora il modello semplice, da rifare |
+| Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
@@ -59,6 +59,7 @@ Stato dei modelli fatti:
 | Soleto | Monumento ai Caduti, viale Raimondello Orsini | `soleto_caduti` | in gioco | nuovo, 23/12/2026, da una foto di fronte e dalla pianta delle foto aeree: due pilastri di cemento coi fori dei tiranti, rilievo di terracotta a figure intrecciate ricalcato sulla foto, aiuole, dedica, paletti e catene; 40.954 triangoli (21.957 da lontano); non ancora visto in gioco; stimati il retro e quanto sporgono le figure (vedi `Tools/sorgenti/soleto_caduti/LEGGIMI.md`) |
 | Galatone | Monumento ai Caduti, Largo Sant'Antonio | `galatone_caduti` | in gioco | nuovo, 23/12/2026, da una foto di fronte e una di tre quarti della base: gradini, piedistallo con quattro lastre e borchie, gruppo di marmo ricalcato sulla foto (l'angelo chino sul soldato morente, roccia, fucile, elmetto, foglie); 59.107 triangoli (24.999 da lontano); non ancora visto in gioco; stimati il retro, i fianchi e quanto sporgono le figure (vedi `Tools/sorgenti/galatone_caduti/LEGGIMI.md`) |
 | Copertino | Monumento ai Caduti, Piazza Umberto I | `copertino_caduti` | in gioco | nuovo, 23/12/2026, misurato su tre cartoline degli anni Settanta-Ottanta: pilastro di blocchi incastrati con la lastra dei nomi, fante di bronzo con bandiera e fucile, gruppo di pietra con le figure avvinghiate, siepe quadrata; 74.157 triangoli (25.000 da lontano); non ancora visto in gioco; stimati il lato est, il fianco destro del fante e il retro del gruppo (vedi `Tools/sorgenti/copertino_caduti/LEGGIMI.md`) |
+| Gallipoli | Monumento ai Caduti, viale Giovanni Bovio | `gallipoli_caduti` | in gioco | nuovo, 23/12/2026, misurato su tre foto di visitatori: obelisco di 15 m su piedistallo con frontoni, festoni d'alloro e quattro lastre di marmo, quattro conchiglie da cui scende l'acqua, vasca a quattro lobi su gradoni; acqua viva dal campo `fontana`; 65.135 triangoli (25.000 da lontano); non ancora visto in gioco; stimati i due lati che le foto non mostrano (vedi `Tools/sorgenti/gallipoli_caduti/LEGGIMI.md`) |
 | Casarano | Monumento ai Caduti, Piazza Garibaldi | `casarano_caduti` | in gioco | nuovo, 23/12/2026, sulle misure di tre foto: cippo sui gradini tondi, aquila che stringe la lapide, Vittoria alata di bronzo ricalcata sulla foto; 50.548 triangoli; non ancora visto in gioco; stimati tutto il retro e la schiena della statua, i nomi sulle lastre non si leggono (vedi `Tools/sorgenti/casarano_caduti/LEGGIMI.md`) |
 | Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
 | Otranto | Faro di Punta Palascia | `punta_palascia` | in gioco | nuovo, dic 2026, misurato su sette foto: torre di 32,6 m, casa dei fanalisti, deposito con la scala esterna, casotto, cortile e punta rocciosa; 23.035 triangoli (13.393 da lontano); lato verso il mare stimato; di notte la luce gira (un lampo ogni 5 s); non ancora visto in gioco |
@@ -82,6 +83,7 @@ Stato dei modelli fatti:
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | in gioco | dicembre 2026; non ancora visto in gioco; colori stimati da foto in bianco e nero |
 | Nardò | Chiesa di San Domenico | `nardo_san_domenico` | in gioco | dicembre 2026; 106.363 triangoli; prefab scritto senza Unity, non ancora visto in gioco; stimati campanile, lato destro e coro (vedi `Tools/sorgenti/nardo_san_domenico/LEGGIMI.md`) |
 | Nardò | Cattedrale di Santa Maria Assunta | `nardo_cattedrale` | in gioco | nuovo, 23/12/2026, sulle misure di cinque foto, ortofoto e Carta Tecnica: facciata del 1725 tutta modellata, navata con gli archetti, muro sud col portale, cappellone a sei lati e campanile di circa 32 m con le campane; 78.448 triangoli, 25.000 da lontano, 1.876 di collisioni; senza interno; prefab scritto senza Unity, non ancora visto in gioco; stimati finestre e portale del lato sud, retro, piani del campanile e testo della lapide (vedi `Tools/sorgenti/nardo_cattedrale/LEGGIMI.md`) |
+| Nardò | Teatro Comunale, in Largo Fioravante Nanni | `nardo_teatro` | in gioco | nuovo, 23/12/2026, sulle misure di tre foto, ortofoto e Carta Tecnica: piano terra a bugnato coi tre archi, scalinata, cinque finestre con le balaustre, colonne corinzie, cornicione a mensole, fianchi a sette campate, tetto della sala e del palco, due lampioni a tre luci; 72.698 triangoli, 25.000 da lontano, 436 di collisioni; senza interno; prefab scritto senza Unity, non ancora visto in gioco; stimati fianco sinistro, retro e altezze del tetto (vedi `Tools/sorgenti/nardo_teatro/LEGGIMI.md`) |
 | Nardò | Tempietto dell'Osanna, fuori Porta San Paolo | `nardo_osanna` | in gioco | nuovo, dic 2026, su quattro foto (una del 1930) e ortofoto; 69.846 triangoli, 21.458 da lontano, 692 di collisioni: otto colonne attorno a una centrale, archi a lobi con l'oculo, mensole a voluta, iscrizione del 1603, cupola a squame con otto guglie e lanterna, volta con 48 rose, cinque gradoni, isola con ringhiera e passerella; prefab scritto senza Unity, non ancora visto in gioco; ricostruite le parti illeggibili dell'iscrizione (vedi `Tools/sorgenti/nardo_osanna/LEGGIMI.md`) |
 | Santa Maria di Leuca | Basilica De Finibus Terrae | `leuca_basilica` | in gioco | dicembre 2026; non ancora visto in gioco; corpo dietro e portici del convento semplificati; il 23/12/2026 tolti colonna e muretto ad archi, ora luoghi a parte (il `.blend` va rifatto sul PC con `Modelli/citta_salento.py`) |
 | Santa Maria di Leuca | Colonna della Madonna, sul piazzale | `leuca_colonna` | in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/leuca_monumenti.py`): piedistallo con gli stemmi, fusto a rocchi, capitello a foglie e volute, Madonna di marmo; 19.178 triangoli; retro stimato (vedi `Tools/sorgenti/leuca_monumenti/LEGGIMI.md`); non ancora visto in gioco |
@@ -111,6 +113,7 @@ Stato dei modelli fatti:
 | Campagna | Arredi dei campi: fichi d'India, vigne, orti, balle, serra, pannelli solari, casolari (3), pozzo, vasca, menhir, dolmen, specchia, traìno, palo della luce... | `Props/` (28 pezzi) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/campagna_arredi.py`, 12-1.550 triangoli l'uno |
 | Campagna | Uliveto di nonna Tetta (inventato) | `uliveto_nonna`, `uliveto_bruciato_1`..`3`, `uliveto_ceppo_1`..`2`, `uliveto_cartello` | scritto, da provare in gioco | 22/12/2026; casolare in tufo mezzo crollato in cui si entra, cancello, aia, reti, ulivi bruciati e tagliati, cartello del parco agrivoltaico: 2.400 triangoli il modello, 130-550 gli alberi. Gli ulivi sani e secchi sono quelli della campagna. `Tools/modelli/uliveto_nonna.py` scrive anche la riga del luogo in `world.json` |
 | Casarano | Scalinate di Via Roma, muro e terrazza del giardino dell'Immacolata | `casarano_scalinate` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/casarano_scalinate.py`): quattro scalinate, muri di sostegno e parapetti fra i livelli del terreno; 817 triangoli. Pianta e quote dalla Carta Tecnica; gradini, pietra e parapetti stimati, senza foto da terra (`Tools/sorgenti/casarano_via_roma/LEGGIMI.md`) |
+| Ugento | Muri e scalinate attorno a Via Castello, Via Monterotto e Via dei Cesari | `ugento_muri` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/ugento_muri.py`): sette scalinate nei vicoli, muri di sostegno, parapetti e il marciapiede di Via Castello fra i livelli del terreno; 2974 triangoli. Pianta e quote dal Database Topografico della Regione Puglia; pietra, parapetti e numero di alcuni gradini stimati (`Tools/sorgenti/ugento_muri/LEGGIMI.md`) |
 | Tricase | Quercia Vallonea, detta dei Cento Cavalieri | `tricase_quercia` | scritto, da provare in gioco | 22/12/2026; al suo posto vero, sulla strada per il mare (prima era in mezzo alle case). Chioma di 32 m con la pianta delle ortofoto, tronco di 4,25 m di giro, rami veri sotto, recinto di muretti a secco, slargo per l'auto e tabella: 17.800 triangoli. Fatta su una foto sola da terra: lato ovest e disegno dei rami stimati (`Tools/sorgenti/tricase_quercia`). `Tools/modelli/tricase_quercia.py` scrive anche la riga del luogo in `world.json` |
 | Tuglie | Chiesa Madre di Maria SS. Annunziata, torre dell'orologio, canonica e campanile | `tuglie_chiesa_madre` | scritto, da provare in gioco | nuovo, 22/12/2026: facciata a due ordini con le volute, torre del 1884 coi due quadranti, sagrato rialzato con scale e balaustra, canonica ocra, campanile del 1831, vasche e dissuasori della piazza; 61.363 triangoli (15.579 da lontano). Misurata su due foto e controllata con la Carta Tecnica e l'ortofoto; stimati retro e fianco destro (vedi `Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md`) |
 | Tuglie | Monumento ai Caduti di Piazza Garibaldi | `tuglie_monumento_caduti` | scritto, da provare in gioco | nuovo, 22/12/2026: stele con stella e fiamma, lapide senza nomi, figura di bronzo con la palma, aiuola fiorita; 15.058 triangoli (1.638 da lontano); stimati fianchi e retro |
@@ -164,10 +167,10 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 
 71 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (11)**: 401, 402, 404, 405, 426, 427, 436, 481, 523, 541, 600.
+- **Nostri, dall'officina (12)**: 401, 402, 404, 405, 426, 427, 436, 481, 523, 541, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
-- **Ancora il modello semplice (11), da rifare** nello stile della serie:
+- **Ancora il modello semplice (10), da rifare** nello stile della serie:
 
 | Voce | Veicolo | Ispirato a |
 |---|---|---|
@@ -181,7 +184,6 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 | 531 | Lamborghina Trattore R1 | trattori Lamborghini |
 | 540 | Alfa Remo Giulietto | Alfa Romeo Giulietta |
 | 580 | Maserotti Cinqueporte | Maserati Quattroporte |
-| 585 | Lancetta Flavio | Lancia Flavia |
 
 Gli ultimi fatti o rifatti:
 
@@ -199,6 +201,7 @@ Gli ultimi fatti o rifatti:
 | 402 | Fiet 128 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_128.py`), dal disegno a quattro viste; rigenerata con guarnizioni intere, cerchi pieni e vernice senza macchie |
 | 426 | Fiet Cromo | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_cromo.py`), la prima serie del 1985, da due disegni riportati alla stessa scala, dalla scheda tecnica e da due foto dell'epoca; prima era il modello semplice. 25.000 triangoli. Stimati interni, sotto, tergicristalli e antenna; colori di paraurti e fanali guardati sulle foto |
 | 405 | Alfa Remo 165 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/alfaremo_165.py`), la prima serie di fine anni '80, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 28.400 triangoli. Stimati interni, sotto, tergicristalli e antenna; colori della fascia, dello scudetto e dei fanali guardati sulle foto; cerchi della raccolta, i più vicini ai veri |
+| 585 | Lancetta Flavio | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_flavio.py`), l'ultima serie del 1971 con lo scudo grande, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 28.800 triangoli. Targa nera. Stimati interni, sotto e tergicristalli; cromature, colori dei fanali e listelli guardati sulle foto; cerchi della raccolta, i più vicini ai veri |
 | 404 | Fiet Bassa Marea SW | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_marea.py`), la familiare di fine anni '90, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 27.300 triangoli. Stimati interni, sotto, disegno dei cerchi e antenna; freccia laterale, sportellino del serbatoio, fari e fanali guardati sulle foto |
 | 427 | Lancetta Ipsilon | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_ipsilon.py`), la 1.2 a cinque porte del 2011, misurata su dieci foto; prima era "Ace '11" di Daniel Zhabotinsky. 26.200 triangoli. Stimati interni, sotto e disegno dei cerchi; tetto e muso sotto la targa sono i punti meno sicuri |
 | 600 | Ape 50 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/ape50.py`), dal disegno; tolte le sbarrette nere sui vetri; ruote senza buchi e guarnizioni dei vetri intere |
@@ -214,7 +217,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
-| Gallipoli, Salice, Corsano, Castro e Ugento | Monumenti ai caduti | posto giusto ma modello generico: elenco, foto e ordine in `.claude/skills/salento-monumenti-statue/da-fare.md` |
+| Gallipoli (Caduti del Mare), Salice, Corsano, Castro e Ugento | Monumenti ai caduti | posto giusto ma modello generico: elenco, foto e ordine in `.claude/skills/salento-monumenti-statue/da-fare.md` |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
@@ -242,7 +245,6 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Paese | Edifici |
 |---|---|
 | Lecce | Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
-| Nardò | Teatro Comunale |
 | Galatone | Castello, Chiesa Madre |
 | Gallipoli | San Francesco d'Assisi, Santa Maria della Purità, Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |

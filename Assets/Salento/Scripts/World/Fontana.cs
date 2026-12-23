@@ -57,7 +57,7 @@ namespace Salento.World
             }
             if (s_alone == null) s_alone = Effetti.Materiale("alone", true);
 
-            m_specchio = Specchio(dati.raggio + 0.02f);
+            m_specchio = Specchio(dati.raggio + 0.02f, Punti(dati.specchio, 2));
             Pezzo("acqua", m_specchio, m.AcquaVasca, new Vector3(0f, dati.acqua, 0f));
 
             // un getto lanciato in alto: sale di "alto", poi cade fino all'acqua, sempre allargandosi
@@ -222,20 +222,29 @@ namespace Salento.World
             return go;
         }
 
-        /// <summary>Disco del pelo dell'acqua.</summary>
-        static Mesh Specchio(float raggio)
+        /// <summary>Pelo dell'acqua: un disco o, se la vasca non è tonda, il ventaglio dal centro ai punti (x, d) del suo contorno.</summary>
+        static Mesh Specchio(float raggio, List<float[]> contorno)
         {
-            const int n = 48;
+            bool tondo = contorno.Count < 3;
+            int n = tondo ? 48 : contorno.Count;
             var v = new Vector3[n + 1];
             var su = new Vector3[n + 1];
             var t = new int[n * 3];
             su[n] = Vector3.up;                                         // il centro è l'ultimo
+            float area = 0f;
             for (int i = 0; i < n; i++)
             {
                 float a = i * 6.2832f / n;
-                v[i] = new Vector3(Mathf.Cos(a) * raggio, 0f, Mathf.Sin(a) * raggio);
+                v[i] = tondo ? new Vector3(Mathf.Cos(a) * raggio, 0f, Mathf.Sin(a) * raggio) : new Vector3(contorno[i][0], 0f, -contorno[i][1]);
                 su[i] = Vector3.up;
-                t[i * 3] = n; t[i * 3 + 1] = (i + 1) % n; t[i * 3 + 2] = i;
+            }
+            for (int i = 0; i < n; i++) area += v[i].x * v[(i + 1) % n].z - v[(i + 1) % n].x * v[i].z;
+            for (int i = 0; i < n; i++)                                 // il lato che si vede guarda in su, in qualunque verso giri il contorno
+            {
+                int dopo = (i + 1) % n;
+                t[i * 3] = n;
+                t[i * 3 + 1] = area > 0f ? dopo : i;
+                t[i * 3 + 2] = area > 0f ? i : dopo;
             }
             return new Mesh { name = "fontana_acqua", vertices = v, normals = su, triangles = t };
         }
