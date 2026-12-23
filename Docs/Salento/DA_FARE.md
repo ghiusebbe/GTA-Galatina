@@ -236,6 +236,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da guardare: salire i cinque gradini da davanti e dai lati; che i gradini non tocchino la strada; il retro contro il palazzo vicino.
 - [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
 - [x] **Cattedrale di Nardò**: modello suo (`nardo_cattedrale`), in Piazza Pio XI; da provare in gioco
+- [x] **Teatro Comunale di Nardò**: modello suo (`nardo_teatro`), in Largo Fioravante Nanni; da provare in gioco. Da guardare: si salgono i gradini fino ai cancelli (chiusi), i due lampioni non intralciano le auto, il vicolo di Via Teatro resta libero
   - Da guardare: che i gradini davanti alle tre porte si salgano a piedi; che non ci siano case della mappa dentro il cappellone o il campanile; il lato sud e il retro contro gli edifici vicini.
 - [x] **Tempietto dell'Osanna di Nardò**: modello suo (`nardo_osanna`), sulla rotatoria fuori Porta San Paolo; da provare in gioco
   - Da guardare: salire dalla passerella (a nord-est) e girare attorno alla colonna; le auto girano attorno all'isola senza salire sul cordolo.
