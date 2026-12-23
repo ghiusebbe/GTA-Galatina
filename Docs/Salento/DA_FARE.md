@@ -173,14 +173,17 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le formule stanno in due posti che devono restare uguali: `Scripts/World/Campi.cs` e la funzione `campi` di `Terreno.shader`.
 - [ ] **Monumento ai Caduti di Galatina nel punto sbagliato** (segnalato dall'utente il 22/12/2026)
   - Corretto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila con le librerie di Unity 6000.6.3). Ora è un luogo suo, `galatina_caduti`, col modello fatto sulle foto, in mezzo all'aiuola tonda di Piazza Alighieri.
-  - Le copie sbagliate sono sparite: `Tools/monumenti.py` dà a ogni monumento la forma che ha in OpenStreetMap (statua, busto, stele, croce, colonna, obelisco, scultura, caduti), legge anche le sagome e salta targhe e murales. I monumenti ai caduti generici restano solo dove ce n'è uno vero: Copertino, Soleto, Galatone, Corsano, Salice, Castro, Ugento e due a Gallipoli. `CentroPiazza` non ne inventa più.
-  - Da guardare: il monumento appoggia bene a terra (l'aiuola è in leggera pendenza) e nessun albero ci cresce dentro; i busti nella Villa Comunale di Lecce; un monumento ai caduti generico, per esempio a Soleto.
+  - Le copie sbagliate sono sparite: `Tools/monumenti.py` dà a ogni monumento la forma che ha in OpenStreetMap (statua, busto, stele, croce, colonna, obelisco, scultura, caduti), legge anche le sagome e salta targhe e murales. I monumenti ai caduti generici restano solo dove ce n'è uno vero: Copertino, Galatone, Corsano, Salice, Castro, Ugento e due a Gallipoli. `CentroPiazza` non ne inventa più.
+  - Da guardare: il monumento appoggia bene a terra (l'aiuola è in leggera pendenza) e nessun albero ci cresce dentro; i busti nella Villa Comunale di Lecce; un monumento ai caduti generico, per esempio a Copertino.
 - [ ] **Monumento ai Caduti di Lecce**, `lecce_caduti`, in Piazza d'Italia (fatto il 23/12/2026 in una sessione cloud, **non provato in gioco**)
   - Da guardare: i gradini si salgono e poggiano a terra; la fronte con la Vittoria guarda la piazza; nessun albero o casa ci cresce dentro; da lontano il globo rosso si vede ancora.
   - Da fare: il tempietto dell'Osanna a Nardò (per ora non c'è: serve un modello suo).
 - [ ] **Monumento ai Caduti di Casarano**, `casarano_caduti`, nella villetta di Piazza Garibaldi (fatto il 23/12/2026 in una sessione cloud, **non provato in gioco**)
   - Da guardare: i gradini tondi poggiano a terra e si salgono; l'aquila guarda il largo lastricato, a ovest; nessun albero ci cresce dentro; da lontano la Vittoria tiene le ali e il ramo.
   - Da sapere: il retro è stimato. Una foto da dietro lo migliorerebbe.
+- [ ] **Monumento ai Caduti di Soleto**, `soleto_caduti`, lungo viale Raimondello Orsini (fatto il 23/12/2026 in una sessione cloud, **non provato in gioco**)
+  - Da guardare: il cordolo poggia a terra tutto attorno; la dedica guarda il piazzale; nessun albero ci cresce dentro; le catene si vedono e i paletti fermano; da lontano il rilievo si legge ancora.
+  - Da sapere: c'era una foto sola, di fronte. Il retro è stimato: tre foto dal telefono (rilievo da vicino, un fianco, il retro) lo migliorerebbero.
 - [ ] **Altezze delle case**: troppo alte in quasi tutti i paesi, perché ogni isolato prendeva quella del suo palazzo più alto
   - Rifatte il 22/12/2026 in una sessione cloud, **non provate in gioco** (il C# compila; i 23 paesi sono stati costruiti fuori da Unity col codice vero, e alcuni guardati). `Tools/altezze_ctr.py`: gronda, piede e muri divisori dalla Carta Tecnica 1:5.000. Copertino da 12 a 7 m di media, Castro da 11 a 7, Nardò da 10,5 a 8; Gallipoli vecchia invece sale da 9 a 10. Tolti anche circa 650 isolati disegnati due volte (OpenStreetMap e DBT). Le stanze sul terrazzo ora stanno arretrate, e la facciata resta alta come quella vera.
   - Da guardare: Copertino vecchia (il paese con più case: fotogrammi al secondo e caricamento); si entra nei negozi; niente fessure fra una casa e l'altra; i tetti a quote diverse dall'elicottero.
@@ -223,6 +226,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Restano fuori: Castro alta (50-60 m troppo bassa) e il faro di Leuca (4,5 m), perché nella mappa accorciata il mare è troppo vicino per salire tanto; muri e scalinate veri fra una via e l'altra ci sono solo a Tuglie, Casarano (Via Roma), Gallipoli e Otranto: altrove il salto è una discesa. I più alti sono a Ugento (est -36, nord 226: 3,8 m) e Tuglie (est -314, nord 151: 4,9 m).
 - [x] **Castello Carlo V di Lecce**: modello suo (`lecce_castello`), si attraversa e si sale sugli spalti; da provare in gioco
 - [x] **Anfiteatro romano di Lecce**: modello suo (`lecce_anfiteatro`), scavato in Piazza Sant'Oronzo; da provare in gioco
+- [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
   - Da guardare: scendere dalle due scale (a est e a sud-ovest) fino all'arena e risalire; il bordo della piazza attorno allo scavo; che auto e passanti non finiscano dentro.
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.

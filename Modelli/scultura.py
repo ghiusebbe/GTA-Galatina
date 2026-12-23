@@ -50,13 +50,14 @@ _BESTIARIO = {}
 def scolpisci(nome, pezzi, voxel=0.016, tris=800, liscia=3):
     """Scultura morbida, come di creta: i pezzi si fondono in una pelle sola, si lisciano e si alleggeriscono a `tris` triangoli.
     pezzi = ("u", centro, raggi[, inclinazione]) uovo; ("c", p0, p1, r0, r1) braccio affusolato dalle punte tonde;
-    ("t", p0, p1, r0, r1) lo stesso ma tagliato netto (vesti, dischi, vasi); ("b", centro, mezzi lati) blocco.
+    ("t", p0, p1, r0, r1) lo stesso ma tagliato netto (vesti, dischi, vasi); ("b", centro, mezzi lati) blocco;
+    ("m", vertici, facce) pezzo già pronto e chiuso (statue.filo: con centinaia di tratti è molto più svelto di tanti "c").
     Coordinate (x, z, d) con z = 0 alla base e d verso chi guarda. Rende (vertici, facce) e li ricorda per nome."""
     if nome in _SCULTURE:
         return _SCULTURE[nome]
     from mathutils import Matrix, Vector
-    bm = bmesh.new()
-    for t, *q in pezzi:
+    bm, pronti = bmesh.new(), [q[1:] for q in pezzi if q[0] == "m"]
+    for t, *q in (q for q in pezzi if q[0] != "m"):
         if t == "u":
             (x, z, d), (rx, rz, rd), inc = q[0], q[1], (q[2] if len(q) > 2 else 0.0)
             bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0, matrix=Matrix.Translation((x, d, z)) @ Matrix.Rotation(inc, 4, "Y") @ Matrix.Diagonal((rx, rd, rz, 1)))
@@ -73,6 +74,14 @@ def scolpisci(nome, pezzi, voxel=0.016, tris=800, liscia=3):
     me = bpy.data.meshes.new(nome)
     bm.to_mesh(me)
     bm.free()
+    if pronti:
+        v, f = [tuple(q.co) for q in me.vertices], [tuple(q.vertices) for q in me.polygons]
+        for vv, ff in pronti:
+            k = len(v)
+            v += [(x, d, z) for x, z, d in vv]
+            f += [tuple(i + k for i in q) for q in ff]
+        me.clear_geometry()
+        me.from_pydata(v, [], f)
     ob = bpy.data.objects.new(nome, me)
     bpy.context.scene.collection.objects.link(ob)
     f = ob.modifiers.new("fondi", "REMESH")
@@ -925,13 +934,14 @@ def lontano_fine(ob, nome):
     cc.hide_render = True
 
 
-def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None, occhi=(), suolo=0.0):
+def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None, occhi=(), suolo=0.0, gira=True):
     """toglie le facce che nessuno può vedere (retro dei pezzi appoggiati al muro, solidi uno dentro l'altro, sotto terra):
     da punti sparsi su ogni faccia si lanciano raggi; se nessuno esce all'aperto la faccia non serve.
     tieni(centro) = True dove non si tocca niente: gli interni in cui si entra, che il cielo non lo vedono.
     occhi = punti (x, y, z) in cui può stare chi guarda dentro un cortile o un fossato: resta tutto quello che si vede da lì, anche il
     sotto delle cornici, che ha davanti il pavimento e quindi non "esce all'aperto".
-    suolo = quota del fondo per i modelli scavati (un'arena, un ipogeo scoperto): sotto zero una faccia si vede se guarda il cielo."""
+    suolo = quota del fondo per i modelli scavati (un'arena, un ipogeo scoperto): sotto zero una faccia si vede se guarda il cielo.
+    gira = False se il verso lo decide già la ricetta (muri aperti da un lato, rovine): le facce viste solo da dietro non si rovesciano."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     bm = bmesh.new()
@@ -974,6 +984,9 @@ def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None, occhi=(), suolo=0.0):
     toccabile = [i for i, f in enumerate(facce) if not (tieni and tieni(f.calc_center_median()))]
     chiuse = [toccabile[k] for k in _in_parallelo(lambda k: not aperta(facce[toccabile[k]]), len(toccabile))]
     rovesce = {chiuse[k] for k in _in_parallelo(lambda k: aperta(facce[chiuse[k]], -1), len(chiuse))}
+    if rovesce and not gira:
+        print("facce che si vedono solo da dietro (lasciate com'erano):", len(rovesce))
+        rovesce = set()
     if rovesce:                                            # si vedono solo da dietro: hanno il verso sbagliato, si girano
         print("facce col verso sbagliato, girate:", len(rovesce))
         bmesh.ops.reverse_faces(bm, faces=[facce[i] for i in rovesce])

@@ -88,6 +88,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Gallipoli**: la Cattedrale di Sant'Agata.
   - **Galatone**: il Santuario del Crocifisso, e adesso tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
+  - **Santa Maria al Bagno**: le Quattro Colonne, i bastioni della Torre del Fiume rimasti in piedi dopo il crollo. Dalla scala accanto alla rotonda si sale sulla terrazza e si gira fra le torri.
   - **Tuglie**: Piazza Garibaldi intera e sui suoi livelli veri. La Chiesa Madre con la torre dell'orologio e il sagrato rialzato, il Monumento ai Caduti e, in fondo, il muro ad archi con la scalinata che porta alla strada alta, quasi 6 metri sopra.
   - **Casarano**: Via Roma coi suoi livelli veri. La collina di Via Vitali sta cinque metri sopra la via e ci si sale con tre scalinate (quella larga di Via Vitali, quella d'angolo che gira nel vicolo, quella di Via Principe Amedeo); di fronte, il giardino della chiesa dell'Immacolata è una terrazza col suo muro e la sua scala.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
@@ -96,6 +97,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - La Pupa di Piazza Alighieri (la "Lampada senza luce" di Gaetano Martinez) è una fontana vera: quattro zampilli a calice che salgono e ricadono, l'acqua increspata, il rumore quando ti avvicini e, di notte, i fari sott'acqua.
 - Nel giardino di Piazza Alighieri, in mezzo all'aiuola tonda, c'è il Monumento ai Caduti di Galatina, alto quasi 11 metri: il fante di bronzo sulla roccia, la lampada votiva, in cima la Patria con l'insegna romana e, sul retro, la quadriga.
 - In Piazza d'Italia a Lecce c'è il Monumento ai Caduti com'è davvero: un muro di pietra scura lungo 15 metri con le lastre bianche, l'obelisco col globo rosso e, davanti, la Vittoria alata di bronzo con la palma.
+- A Soleto, lungo viale Raimondello Orsini, il Monumento ai Caduti sono due pilastri di cemento bianco alti più di 7 metri che stringono un rilievo di terracotta: figure intrecciate una sull'altra. Attorno aiuole, paletti e catene.
 - A Casarano, nella villetta di Piazza Garibaldi, c'è la Vittoria Alata di Renato Brozzi: il cippo sui gradini tondi, l'aquila di bronzo che stringe la lapide e, in cima, la Vittoria con le ali spiegate, a 10 metri e mezzo da terra.
 
 ### Viabilità e segnaletica

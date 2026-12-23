@@ -1,0 +1,114 @@
+{
+ "nota": "Metri; origine = centro delle quattro torri = punto del luogo in world.json, x = est, y = nord, z = 0 a terra. Camere: x, y, z della macchina fotografica (z da terra), poi giro, inclinazione, rollio in radianti, focale in larghezze d'immagine, centro ottico. Le quattro torri sono la stessa pianta girata di 90 gradi: un solo calcolo per tutte.",
+ "torre": {
+  "fronte": 2.2,
+  "facce_larghe": 4.4,
+  "fianchi_prima_della_rottura": 2.05,
+  "cordone_basso": 3.45,
+  "cordone_alto": 8.45,
+  "piede_mensole": 14.45,
+  "piano_parapetto": 15.25,
+  "cima": 16.33,
+  "scarpa_a_terra": 0.95,
+  "scarpa_al_cordone_basso": 0.68,
+  "passo_mensole": 0.55,
+  "mensole": "3 sul fronte, 7 sulle facce larghe"
+ },
+ "altro": {
+  "cortina_fra_le_torri_alta": 3.43,
+  "finestra_nord": {
+   "largo": 0.45,
+   "z": [
+    12.9,
+    13.5
+   ]
+  },
+  "feritoie_est_e_sud_z": [
+   8.7,
+   9.6
+  ],
+  "nicchia_torre_sud": {
+   "larga": 2.0,
+   "z": [
+    7.5,
+    11.0
+   ]
+  },
+  "rotonda_raggio": 3.8,
+  "rotonda_parapetto_z": 4.55,
+  "cancello": {
+   "lungo": 7.7,
+   "colmo": 3.95,
+   "arco": 2.54
+  }
+ },
+ "controlli": {
+  "altezza_pubblicata": 16,
+  "occhio_del_fotografo": "1,6-2,1 m nelle foto da terra: la scala torna",
+  "camere": {
+   "r1": "5,5 px su 2272",
+   "t1": "4,1 su 1920",
+   "m1": "2,4 su 1022",
+   "t4": "2,4 su 822",
+   "t5": "5,7 su 850 (cartolina: approssimata)"
+  },
+  "ortofoto": "9 px a 20 px/m"
+ },
+ "camere": {
+  "r1": [
+   0.9228,
+   38.2202,
+   1.6498999999999997,
+   3.137,
+   0.269,
+   -0.0017,
+   1.0679,
+   -0.0179,
+   0.0144
+  ],
+  "t1": [
+   -2.848,
+   57.4185,
+   1.5626999999999995,
+   3.1012,
+   0.1655,
+   -0.0103,
+   1.5767,
+   -0.0172,
+   0.0416
+  ],
+  "m1": [
+   8.2618,
+   35.2168,
+   2.0610999999999997,
+   3.4528,
+   0.0972,
+   0.0026,
+   0.8059,
+   0.0007,
+   0.1029
+  ],
+  "t4": [
+   24.1533,
+   63.4663,
+   12.721,
+   3.4692,
+   -0.0184,
+   -0.0009,
+   1.4113,
+   -0.0504,
+   -0.1005
+  ],
+  "t5": [
+   8.7839,
+   -70.235,
+   -0.6348000000000003,
+   -0.2866,
+   -0.1516,
+   -0.0129,
+   1.1522,
+   0.1038,
+   0.3097
+  ]
+ }
+}
