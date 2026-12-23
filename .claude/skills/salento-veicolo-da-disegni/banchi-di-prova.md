@@ -260,3 +260,21 @@ Cosa ha insegnato:
   primo blocco, senza giri di correzione;
 - **cerchi a razze larghe** (`Wheel_Motion_m7`): con 1.200 triangoli le razze si rovinano, ne servono 1.500 (`"budget": {"Ruota": 1500}`);
 - **stemma dentro la griglia**: la quota si dà in `QUOTE` di `Tools/posa_stemmi.py`; una stecca che passa in mezzeria gli fa da appoggio.
+
+## 16. Fiet 1101: tre volumi con le codine, due disegni piccoli (dicembre 2026)
+
+Modello `467`, la 1100 D del 1962-66. Disegni getoutlines 24873 (fianco e fronte, 111 px/m) e 12998 (dietro e sopra, 85 px/m): 94,6 fianco /
+92,1 fronte / 95,0 dietro / 97,3 sopra. Misure: 3,90 x 1,45 (scocca) x 1,45 m, passo 2,342.
+Triangoli: 24.900 nella zip, 34.200 nell'FBX, 2.400 da lontano.
+
+Cosa ha insegnato:
+- **due disegni diversi in una tavola sola**: ogni vista ricampionata alla stessa scala con uno script, dopo aver controllato passo, gomme e
+  lunghezza. A 100 px/m il tratto è largo 1-2 cm: le sagome non passano il 95%, e le linee si controllano sulle foto;
+- **tetto disegnato basso** (1,40 contro 1,47 della scheda): si guarda sulle foto dove manca l'altezza. Qui la fiancata tornava e mancava solo
+  sopra la modanatura: si stira solo quella parte e si scrive nel `"fonte"`;
+- **lunotto curvo in pianta**: sezioni con un esponente fisso fanno una gobba all'angolo del tetto. Meglio prendere la mezzeria e spostarla in
+  avanti di quanto dice la vista da sopra a ogni x (`tetto_dietro` in `fiet_1101_forma.py`);
+- **vetro col bordo di sotto ad arco**: l'inviluppo convesso lo fa dritto e taglia il cofano. Si taglia a fette convesse (`fette` in `fiet_1101.py`), poi
+  `remove_doubles`: le schegge fra una fetta e l'altra fanno barre nere sul vetro;
+- **vetri curvi**: vanno lisciati (`kit.liscia`), se no riflettono a quadretti;
+- **labbro dei passaruota**: tre tagli concentrici e i vertici spinti in fuori in 2,4 cm; in 1,6 cm il bordo viene seghettato.
