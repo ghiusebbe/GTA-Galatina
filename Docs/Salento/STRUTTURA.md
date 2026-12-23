@@ -80,6 +80,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   natura_paesi.py       verde vero dentro un paese, albero per albero, con sentieri, scalinate e strade asfaltate (per ora Leuca): sempre per ultimo
   genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia
   modelli/spiaggia.py   ombrelloni, lettini, chioschi, cabine e tutto quello che c'è sulle spiagge, più la texture della sabbia (li posa World/Lidi.cs)
+  modelli/scolpire.py   statue e rilievi senza Blender: forme fuse, lisciate e sfoltite, con le ombre delle pieghe
+  modelli/leuca_monumenti.py  colonna, portico, croci e colonna romana di Leuca, senza Blender
+  togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender
   modelli/palazzi.py    facciate, insegne e pezzi dei condomini (balconi, tende, panni, condizionatori...), senza Blender: li monta World/OsmTownBuilder.Palazzi.cs
   bagnanti.py           la gente in costume delle spiagge, senza Blender: corpi MakeHuman (corpo_makehuman.py) sullo scheletro e sotto le teste dei passanti (fbx_corpo.py), pose da mare e figure leggere per chi è lontano
   altezze_dbt.py        sagome degli edifici e una prima altezza per isolato dal DBT Puglia (cache in Tools/dbt_cache)

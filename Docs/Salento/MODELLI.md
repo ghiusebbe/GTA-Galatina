@@ -89,6 +89,11 @@ della libreria (`Props/`) che sta tutto alla quota del suo punto, coi soli piedi
 Un materiale di `Props/*.json` può avere `luci` (disegno in bianco dei vetri), `celle` (stanze per texture) e `accese` (quante, da 0 a 1): di notte
 quelle finestre si accendono (`Palazzo.shader`).
 
+**Monumenti di Leuca**: `python3 Tools/modelli/leuca_monumenti.py [texture] [nome...]` (senza Blender) rifà colonna della Madonna, portico, croce del 1901,
+Croce Pietrina e colonna romana; tutti `"rigido": true`. Le figure si scolpiscono con `Tools/modelli/scolpire.py`: forme semplici fuse fra loro, lisciate e
+sfoltite, con le ombre delle pieghe nella texture. La colonna e un muretto stavano dentro `leuca_basilica.fbx`: si tolgono con `Tools/togli_pezzo_fbx.py`, che
+toglie o sposta un pezzo di un FBX senza Blender (poi va corretto anche lo script del modello, se no torna).
+
 **Condomini**: `python3 Tools/modelli/palazzi.py [disegni|pezzi]` (senza Blender) rifà le facciate `palazzo_a..f` (sedici riquadri da 3,6 x 3,05 m: muro,
 finestra, portafinestra, vetrata, bagno, vetrocemento...), il piano terra, le insegne e i pezzi `Props/palazzo_*`. Li mette insieme
 `World/OsmTownBuilder.Palazzi.cs`; colori, stili e altezze minime sono in `palazzi.json`.

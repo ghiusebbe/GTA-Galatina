@@ -22,7 +22,8 @@ Poi:
   - porti: piano a pelo d'acqua attorno ai luoghi "porto";
   - luoghi con un modello 3D o un monumento: spiazzo in piano sotto il modello;
     (su un pendio ripido il luogo può avere in world.json "spianata": {"quota": m sul mare, "piano": raggio in piano,
-    "raccordo": raggio a cui torna la quota vera}, come punta_palascia: niente scarpate a monte del modello);
+    "raccordo": raggio a cui torna la quota vera}, come punta_palascia: niente scarpate a monte del modello;
+    con "netta": true lo spiazzo resta in piano anche se attorno è ripido, come il piazzale di Leuca);
   - strade fra i paesi: il terreno è spianato di traverso lungo la strada e il profilo è addolcito;
   - pendenza massima limitata (auto e pedoni devono poter salire ovunque).
 
@@ -464,7 +465,7 @@ def main():
     for poi in mondo["pois"]:
         if poi.get("landmark") == "porto":
             continue
-        if poi.get("modello", poi["id"]) in modelli or poi.get("landmark") in LUOGHI_IN_PIANO:
+        if poi.get("modello", poi["id"]) in modelli or poi.get("landmark") in LUOGHI_IN_PIANO or poi.get("spianata"):
             x, z = luogo(poi)
             s = poi.get("spianata")
             if s:                                        # luogo su un pendio: quota e rampa decise a mano in world.json
@@ -602,6 +603,10 @@ def main():
     else:
         q_strada = np.zeros_like(h)
     h = spiana_basi(h, 60.0)
+    for poi in mondo["pois"]:                               # spiazzi veri sull'orlo di un pendio: non si addolciscono
+        s = poi.get("spianata")
+        if s and s.get("netta"):
+            spiana(h, *luogo(poi), s["piano"], s["raccordo"], s["quota"])
 
     # --- riva: i nodi di ogni cella che tocca il mare stanno a 0 (la terra arriva al mare a quota 0, come le
     #     banchine e le spiagge), tranne sulle scogliere e sotto le strade a picco sul mare. Così sulla terra nessuna faccia va sotto zero.

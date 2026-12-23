@@ -362,6 +362,19 @@ def monumenti(p):
     # la targa ai piedi di una croce non serve disegnarla: resta la croce
     grandi = [v for v in o if v["forma"] != "targa"]
     o = grandi + [v for v in o if v["forma"] == "targa" and not any(math.hypot(v["x"] - g["x"], v["y"] - g["y"]) < 4 for g in grandi)]
+    # quelli che hanno il loro modello (luoghi "<paese>_..." con "modello" in world.json) non si fanno due volte; lo stesso i muri che
+    # stanno tutti dentro la loro clearArea (a Leuca il porticato del piazzale, per OpenStreetMap due muri)
+    zone = []
+    with open(os.path.join(RES, "world.json"), encoding="utf-8") as f:
+        mondo = json.load(f)
+    for q in mondo["pois"]:
+        if q["id"].startswith(p.nome + "_") and q.get("modello", "").startswith(p.nome + "_") and q.get("clearArea"):
+            x, y = (q["lon"] - p.d["centerLon"]) * 111320 * math.cos(math.radians(mondo["origin"]["lat"])), (q["lat"] - p.d["centerLat"]) * 110574
+            zone.append(p.maschera([[(x + a, y + b) for a, b in (map(float, v.split(",")) for v in q["clearArea"].split(";"))]]))
+            o = [v for v in o if math.hypot(v["x"] - x, v["y"] - y) > 4]
+    if zone:
+        fatti = np.logical_or.reduce(zone)
+        p.d["muri"] = [m for m in p.d["muri"] if (r := p.maschera(linee=[(coppie(m["points"]), .5)])).sum() == 0 or (r & fatti).sum() < .8 * r.sum()]
     p.d["oggetti"] = [v for v in p.d["oggetti"] if v["kind"] != "monumento"] + o
     # basamenti disegnati come case (una croce non ha porte e finestre)
     p.d["buildings"] = [b for b in p.d["buildings"] if not any(
