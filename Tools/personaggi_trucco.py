@@ -1,6 +1,6 @@
 # "Trucco" dei personaggi della storia fatti con Rocketbox: età, capelli, colori dei vestiti e cappello, per non avere in
 # scena la faccia o il vestito di un passante. Tutto generato qui (nessuna foto): si dipinge sulle texture Rocketbox (MIT).
-# Uso: blender -b <testa+corpo.blend> --python Tools/personaggi_trucco.py -- <don_toto|mamma_nzina|commissaria> [out.blend]
+# Uso: blender -b <testa+corpo.blend> --python Tools/personaggi_trucco.py -- <don_toto|mamma_nzina|commissaria|scagnozzo_03|scarpone> [out.blend]
 # (lo chiama Tools/genera_folla_rocketbox.py per le voci con "trucco"; prima di rig_ual.py).
 # Le teste Rocketbox hanno tutte lo stesso disegno UV: le coordinate del viso qui sotto (su 1024, dall'alto a sinistra)
 # valgono per tutte: occhi (440,290) e (584,290), naso (512,365), bocca (512,413).
@@ -435,6 +435,81 @@ elif chi == "commissaria":
     c = corpo.rgb; nuda = sfoca((c[..., 0] - c[..., 2] > 0.13).astype(np.float32), 1.5) * (lum(c) > 0.16)
     tinta(corpo.rgb, (0.66, 0.475, 0.37), nuda, 0.85)
     bianca = ((corpo.rgb[..., 2] >= corpo.rgb[..., 0]) & (L > 0.45)).astype(np.float32); mescola(corpo.rgb, L[..., None] * np.array([1.0, 0.99, 0.965], np.float32), bianca)
+    corpo.salva()
+
+elif chi == "scagnozzo_03":
+    # guardia de Li Fiacchi: il più grosso e il più vecchio dei tre, rasato, barba corta che ingrigisce, cicatrice, taranta tatuata sul collo
+    # corpo più pesante: pancia, schiena, spalle e braccia crescono lungo la normale (senza toccare mani, collo e cucitura)
+    corpo_v = {i for f in C.data.polygons if "body" in C.data.materials[f.material_index].name.lower() for i in f.vertices}
+    testa_v = {i for f in C.data.polygons if "body" not in C.data.materials[f.material_index].name.lower() for i in f.vertices}
+    chiavi = list(C.data.shape_keys.key_blocks) if C.data.shape_keys else []; r3 = MW.to_3x3(); inv = r3.inverted(); nome = {g.index: g.name for g in C.vertex_groups}
+    qui = lambda v, *n: sum(x.weight for x in v.groups if any(k in nome[x.group] for k in n))
+    # vertici doppi sulle cuciture UV: la stessa normale per tutti quelli nello stesso punto, se no la stoffa si apre
+    norm = {}
+    for v in C.data.vertices: norm.setdefault(tuple(round(c, 4) for c in v.co), Vector()).__iadd__(v.normal)
+    mosse = {}
+    for i in corpo_v - testa_v:
+        v = C.data.vertices[i]; q = MW @ v.co; n = (r3 @ norm[tuple(round(c, 4) for c in v.co)]).normalized(); n.z *= 0.3
+        tronco = qui(v, "Spine", "Pelvis"); braccio = qui(v, "UpperArm", "Clavicle"); avam = qui(v, "Forearm"); coscia = qui(v, "Thigh")
+        pancia = math.exp(-((q.z - 1.10) / 0.13) ** 2) * max(0.0, -n.y)
+        largo = tronco * (0.014 + 0.050 * pancia) + braccio * 0.013 + avam * 0.006 + coscia * 0.010
+        mosse[i] = inv @ (n * largo * (1 - float(gradino(q.z, 1.44, 1.52)) * (1 - braccio)))
+    for i, d in mosse.items():
+        C.data.vertices[i].co += d
+        for kb in chiavi: kb.data[i].co += d
+    # capelli rasati: scuri, senza ciocche, con le tempie grigie
+    L = lum(testa.rgb); capelli = sfoca(((L < 0.33) & (Y < 500) & (ellisse(testa, 512, 330, 165, 175, .05) < .5) & (ellisse(testa, 250, 360, 50, 66, .05) < .5) & (ellisse(testa, 774, 360, 50, 66, .05) < .5)).astype(np.float32), 5 * testa.k)
+    grana = sfoca(rng.random((testa.n, testa.n), np.float32), 1); grana = (grana - grana.mean()) / grana.std()
+    corti = np.clip(0.155 + 0.030 * grana + 0.10 * (sfoca(L, 5 * testa.k) - 0.2), 0.03, 0.5)[..., None] * np.array([1.0, 0.92, 0.85], np.float32)
+    tempie = np.maximum(ellisse(testa, 300, 300, 75, 105, .6), ellisse(testa, 724, 300, 75, 105, .6))
+    corti += (tempie * np.clip(grana, 0, 2) * 0.045 + tempie * 0.035)[..., None]
+    mescola(testa.rgb, corti, capelli * 0.93)
+    p = pelle_viso(testa) * (1 - capelli); testa.rgb[:] *= 1 - p[..., None] * np.array([0.11, 0.135, 0.16], np.float32)
+    eta(testa, testa_n, 0.72)
+    # barba corta: fondo scuro e peli fitti, grigi sul mento
+    barba = np.clip(ellisse(testa, 512, 425, 190, 100, .25) - ellisse(testa, 512, 330, 128, 88, .24), 0, 1) * gradino(Y, 362, 412)
+    barba = np.maximum(barba, ellisse(testa, 512, 391, 62, 10, .5)) * (1 - ellisse(testa, 512, 415, 56, 14, .3))
+    mescola(testa.rgb, (0.20, 0.155, 0.13), barba * 0.52)
+    def zona(r):
+        while True:
+            x, y = r.uniform(315, 709), r.uniform(375, 530)
+            if barba[int(y * testa.k), int(x * testa.k)] > r.uniform(0.25, 0.8): return x, y
+    giu = lambda x, y: math.pi / 2 + (512 - x) / 330
+    peli(testa, zona, 5200, 5.5, (0.15, 0.115, 0.095), giu, 0.4)
+    def mento(r):
+        while True:
+            x, y = r.normal(512, 42), r.normal(468, 24)
+            if 0 <= y < 540 and barba[int(y * testa.k), int(x * testa.k)] > 0.4: return x, y
+    peli(testa, mento, 900, 6, (0.66, 0.63, 0.59), giu, 0.4)
+    # cicatrice: taglia il sopracciglio e riprende sullo zigomo
+    for punti in ([(600, 226), (594, 246), (591, 268)], [(588, 318), (584, 338), (577, 362)]):
+        r = Rughe(testa); r.solco(punti, 2.4, 0.9, specchio=False); mescola(testa.rgb, (0.74, 0.50, 0.43), np.clip(r.h * 1.1, 0, 1) * 0.85)
+        gy, gx = np.gradient(sfoca(r.h, 1)); testa_n.rgb[..., 0] += gx * 1.4; testa_n.rgb[..., 1] -= gy * 1.4
+    # la taranta sul collo, sotto l'orecchio
+    tx, ty = 330, 545; ink = np.maximum(ellisse(testa, tx, ty + 7, 5.5, 8, .15), ellisse(testa, tx, ty - 4, 4, 4.5, .15))
+    for lato in (1, -1):
+        for ang, l in ((-62, 23), (-24, 20), (18, 20), (56, 25)):
+            an = math.radians(ang); g = (tx + lato * math.cos(an) * l * .55, ty - 2 + math.sin(an) * l * .55 - 5); f = (tx + lato * math.cos(an) * l, ty - 2 + math.sin(an) * l + 3)
+            for A, B in (((tx + lato * 2, ty - 2), g), (g, f)):
+                vx, vy = B[0] - A[0], B[1] - A[1]; u = np.clip(((X - A[0]) * vx + (Y - A[1]) * vy) / (vx * vx + vy * vy), 0, 1)
+                ink = np.maximum(ink, 1 - gradino(np.hypot(X - A[0] - u * vx, Y - A[1] - u * vy), 0.6, 1.5))
+    mescola(testa.rgb, (0.10, 0.125, 0.14), ink * 0.80)
+    # occhi castani
+    d = np.hypot(X - 269, Y - 954); tinta(testa.rgb, (0.25, 0.16, 0.10), (1 - gradino(d, 13, 18)) * (lum(testa.rgb) > 0.06), 0.8)
+    # vestiti: felpa antracite scolorita, jeans quasi neri, braccia abbronzate come il viso
+    c = corpo.rgb; nuda = (sfoca(((c[..., 0] - c[..., 2] > 0.17) & (lum(c) > 0.3)).astype(np.float32), 2) > .5).astype(np.float32)
+    felpa = (sfoca(((c[..., 0] - c[..., 2] > 0.025) & (nuda < .5)).astype(np.float32), 3) > .4).astype(np.float32) * (1 - nuda)
+    jeans = maschera(corpo, lambda c, n, i: 0.12 < c.z < 1.05, "body") * (1 - felpa) * (1 - nuda)
+    tinta(corpo.rgb, (0.150, 0.158, 0.168), felpa, 1.15); corpo.rgb[:] *= 1 + (0.30 * (rumore(corpo.n, 30 * corpo.k) - 0.5) * felpa)[..., None]
+    corpo.rgb[:] *= 1 - jeans[..., None] * np.array([0.30, 0.28, 0.24], np.float32)
+    collo = np.median(testa.rgb[(Y > 560) & (Y < 640) & (X > 380) & (X < 640)], 0); tinta(corpo.rgb, collo * 0.94, nuda, 0.9)   # braccia come il collo
+    corpo.salva()
+
+elif chi == "scarpone":
+    # vestito nero dipinto: con la tinta di personaggi.json (che prende tutta la texture del corpo) diventavano nere anche le mani
+    # le mani sono le due isole color pelle in basso ai lati, col loro margine: ritagliate giuste, da lontano il nero entrerebbe nelle dita
+    BX, BY = griglia(corpo); m = sfoca((BY > 848) & (np.abs(BX - 512) > 258) & (lum(corpo.rgb) > 0.36), 2)
+    corpo.rgb[:] *= 1 - (1 - m[..., None]) * (1 - np.array([46, 47, 54], np.float32) / 255)
     corpo.salva()
 else:
     raise SystemExit("personaggio senza trucco: " + chi)

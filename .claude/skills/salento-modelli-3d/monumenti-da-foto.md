@@ -145,12 +145,12 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 76. **Quanto è incassato un rosone** (o una finestra) lo dice lo spostamento fra il suo bordo e il traforo nelle foto prese da punti diversi.
 77. **Archetti in fila**: una striscia sola col profilo ripetuto (`striscia()`), non un pezzo per arco: meno facce e nessuna fessura.
 78. **Quello che sta a terra davanti alla facciata** (aiuole, scale, muretti) si controlla su tutte le annate dell'ortofoto: in ognuna la chiesa pende da un lato diverso e ne copre una parte. Guarda anche `muri` in `towns/<paese>.json`: spesso è il rilievo vero di quei muretti (e va coperto dalla `clearArea`, se no restano doppi).
+79. **Vicoli accanto al modello**: misura lo spazio fra aiuole o gradini e le case della mappa; sotto 1 m il vicolo è chiuso. La prova a piedi sul solo modello non se ne accorge.
 80. **Edificio visto da ogni lato**: risolvi insieme foto di facce diverse nello stesso sistema (origine al centro, spigoli e gronde in comune). Gli archi valgono come curve (centro, imposta, raggio), non come punti; dai un valore atteso alla focale e trova prima ogni camera da sola.
 81. **Il lato vero si misura sull'ortofoto prima di modellare**: a occhio San Pietro sembrava 12 m, è 9,6. Se ortofoto, OSM e pianta dicono lo stesso numero, quella è la scala.
 82. **Rappezzi**: conci, intonaci e pietrame sono lastrine di 1 cm coi bordi a dente (`rappezzo` in `otranto_san_pietro.py`), messe leggendo le foto raddrizzate. L'intonaco vuole denti bassi e irregolari (corsi da 15 cm), se no sembra un foglio incollato; una macchia non deve mai uscire dalla pendenza del frontone.
 83. **Spigolo fra due muri**: uno solo dei due lo tiene, l'altro si ferma al filo interno; una parete tutta dello stesso materiale sta su un piano solo, se no si vedono righe verticali.
 84. **Griglie e cartelli da lontano**: il materiale del telaio e del foglio va in `lod1_fermi`, se no nel LOD1 il cartello si accartoccia.
-79. **Vicoli accanto al modello**: misura lo spazio fra aiuole o gradini e le case della mappa; sotto 1 m il vicolo è chiuso. La prova a piedi sul solo modello non se ne accorge.
 
 ## 3. Costruire, nell'ordine
 
