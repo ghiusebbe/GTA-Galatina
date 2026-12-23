@@ -57,7 +57,7 @@ Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `sale
 
    ```json
    {"id": "galatina_caduti", "name": "Monumento ai Caduti", "town": "galatina", "lat": 40.1750135, "lon": 18.1684155, "landmark": "",
-    "clearRadius": 5, "heading": 336.5, "spianata": {"quota": 80.8, "piano": 10, "raccordo": 40}, "clearArea": "x,y;x,y;..."}
+    "clearRadius": 5, "heading": 336.5, "spianata": {"quota": 76.6, "piano": 10, "raccordo": 40}, "clearArea": "x,y;x,y;..."}
    ```
 
    `heading`: 0 = la fronte guarda a sud, 90 = ovest, 180 = nord, 270 = est. Si ricava dall'azimut della fronte + 180°.

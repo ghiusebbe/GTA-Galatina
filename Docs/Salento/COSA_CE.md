@@ -25,7 +25,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Campi** di forma e misura diversa orientati come la strada vicina, divisi da muretti a secco con i varchi e da stradelle bianche.
 - **Monumenti**: Guglia di Soleto, Faro di Leuca, castelli, chiese in pietra leccese.
 - Distanze fra paesi in scala ~1:3 (un po' più larghe attorno a Galatina, se no i paesi si toccano), paesi in scala 1:1.
-- **Rilievo** vero, con le quote del terreno dal modello Copernicus: Galatina ~80 m, le serre fino a ~190 m. Strade e paesi seguono salite e discese.
+- **Rilievo** vero: dentro i paesi le quote misurate davanti alle case dalla Carta Tecnica Regionale (errore tipico 10-30 cm), fuori il modello Copernicus. Galatina ~76 m, le serre fino a ~190 m. Strade e paesi seguono salite e discese.
 - **Falesie** a picco da Otranto a Leuca, a Porto Selvaggio e a Sant'Andrea, alte come quelle vere fino a 26 m, con strati di calcare, grotte e frane da cui si risale; scogli bassi con le pozze dove la costa è bassa.
 - **Spiagge**: quasi 29 km, dove sono davvero. Sabbia chiara sullo Ionio e dorata sull'Adriatico, battigia, posidonia, dune con la staccionata, acqua bassa e turchese in cui si cammina prima di nuotare.
 - **Lidi**: un'ottantina, con ombrelloni e lettini, chiosco, cabine, bagnino e pedalò (c'è anche il Lido Ombrellone Selvaggio della radio), e in mezzo la spiaggia libera.
@@ -46,6 +46,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Gallipoli vecchia c'è tutta: l'isola intera sul suo pianoro, chiusa dalle mura a picco sul porto e sulla spiaggia della Purità.
   - Ci si arriva dal ponte del Seicento, con le arcate sull'acqua e la ringhiera fra i pilastrini bianchi. Sotto la curva c'è il mercato del pesce, con le tettoie, i banchi e gli ombrelloni.
   - Di fronte, nel porto, c'è il ristorante Malechiaro sul suo pontile di legno: ci si arriva dalla passerella, si entra in sala e si sale in terrazza.
+  - Sul Corso Roma, da tutta la città vecchia, si vede il Palazzo di Vetro: la torre scura di 52 metri sospesa sopra una base a fasce chiare.
+- I palazzi alti fuori dai centri storici sono condomini degli anni '60-'80, ognuno diverso: intonaco, mattoncini o mosaico, balconi pieni o con la ringhiera, tende da sole, panni stesi, condizionatori, parabole, verande chiuse, vetrocemento sulle scale, antenne e botteghe al piano terra. Prima erano case antiche tirate su fino a dieci piani. Di notte si accendono le finestre, qualcuna presto e qualcuna tardi.
 - Otranto vecchia ha le sue: bastione sul porto, Torre Matta, Porta Terra e Porta Alfonsina da attraversare, il castello dentro il fossato coi pini, dove si passeggia sotto i ponti ad archi.
 - Nelle vie in salita gli isolati sono file di case a gradini, ognuna alla sua altezza, con porte e serrande a livello della strada e un piano in più dove il terreno scende (Castro, Otranto, Leuca, via De Pace a Gallipoli).
 - A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri, e la Scalinata Monumentale dell'Acquedotto da salire a piedi, con la cascata di massi in mezzo.
@@ -79,7 +81,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Al centro di molte piazze grandi una fontana in pietra leccese o una colonna votiva col santo; statue, busti, croci, stele e monumenti ai caduti stanno dove sono davvero; gradini di pietra davanti ai portoni delle case vecchie.
 - Modellati sul vero, con colonne, telamoni, santi scolpiti, stemmi e iscrizioni:
   - **Galatina**: la Chiesa Madre e la Torre dell'Orologio.
-  - **Lecce**: Santa Croce, la Colonna di Sant'Oronzo, la Basilica del Rosario, San Matteo (con la facciata curva, la "colonna del diavolo" e il campanile a vela) e il Sedile con la chiesetta di San Marco (si entra nella sala a vetri, dove c'è la statua antica di Sant'Oronzo).
+  - **Lecce**: Santa Croce, la Colonna di Sant'Oronzo, la Basilica del Rosario, San Matteo (con la facciata curva, la "colonna del diavolo" e il campanile a vela) e il Sedile con la chiesetta di San Marco (si entra nella sala a vetri, dove c'è la statua antica di Sant'Oronzo). Accanto al Sedile, l'anfiteatro romano scavato nella piazza: si scende sul camminamento, fra i pilastri e gli archi in rovina, sulle gradinate e nell'arena, quasi 7 metri sotto.
   - **Nardò**: San Domenico.
   - **Soleto**: la Guglia di Raimondello.
   - **Gallipoli**: la Cattedrale di Sant'Agata.
@@ -263,6 +265,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   | Fiet 128 (402) | Utilitaria anni '70: muso inclinato, paraurti con la gomma, sportelli che si aprono | Disegno a quattro viste e scheda tecnica: 95-99% |
   | Fiet Duo (436) | Utilitaria di fine anni '80 a tre porte: paraurti di plastica nera, fasce sui fianchi, sportelli che si aprono | Disegno a quattro viste: 95-99% |
   | Fiet Cinquino (401) | La piccola tonda degli anni '60: mezzo tetto di tela, feritoie del motore dietro, sportelli che si aprono | Disegno a quattro viste: 95-97% |
+  | Lancetta Ipsilon (427) | Utilitaria del 2011 a cinque porte: scudo cromato, maniglie di dietro nascoste, fanali alti sui fianchi, sportelli davanti che si aprono | Dieci foto di due esemplari e scheda tecnica: lunghezza e altezza tornano al centimetro |
   | Ciaone 50 (481) | Motorino a pedali | Quattro foto vere dello stesso esemplare (`Tools/foto_veicolo.py`) |
   | Gilerra Saturnu 500 (523) | Moto rossa dei primi anni '50 col motore tutto a vista: alette, carburatore, catena, scarico, cavi | Sei foto, allo stesso modo |
 
