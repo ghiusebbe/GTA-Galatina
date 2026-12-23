@@ -82,6 +82,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/spiaggia.py   ombrelloni, lettini, chioschi, cabine e tutto quello che c'è sulle spiagge, più la texture della sabbia (li posa World/Lidi.cs)
   modelli/scolpire.py   statue e rilievi senza Blender: forme fuse, lisciate e sfoltite, con le ombre delle pieghe
   modelli/leuca_monumenti.py  colonna, portico, croci e colonna romana di Leuca, senza Blender
+  modelli/leuca_papa.py  la statua di papa Benedetto XVI a Leuca, senza Blender
   modelli/leuca_faro.py  il faro di Leuca, senza Blender
   modelli/leuca_cascata.py  cascata e scalinate di Leuca, senza Blender: modello, acqua, livelli del terreno e piante (l'acqua la muove World/Cascata.cs)
   modelli/arbusti.py    oleandri, lentischi e palme nane leggeri per aiuole e giardini, senza Blender

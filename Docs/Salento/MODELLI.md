@@ -97,6 +97,8 @@ stanno nel campo `cascata` del luogo. Negli `arredi` un quinto numero alza il pe
 Croce Pietrina e colonna romana; tutti `"rigido": true`. Le figure si scolpiscono con `Tools/modelli/scolpire.py`: forme semplici fuse fra loro, lisciate e
 sfoltite, con le ombre delle pieghe nella texture. La colonna e un muretto stavano dentro `leuca_basilica.fbx`: si tolgono con `Tools/togli_pezzo_fbx.py`, che
 toglie o sposta un pezzo di un FBX senza Blender (poi va corretto anche lo script del modello, se no torna).
+La statua del papa ha il suo script, `python3 Tools/modelli/leuca_papa.py` (circa 25 secondi): vesti scolpite, testa e mani già pronte in
+`Tools/sorgenti/leuca_papa/testa_mani.npz`, tinta del bronzo in una tavolozza (`leuca_bronzo.png`: in orizzontale fondo piega → cresta, in verticale bronzo → verde).
 
 **Scalinate di Casarano**: `python3 Tools/modelli/casarano_scalinate.py` (senza Blender). Anche loro `"rigido"`: gradini e muri fanno da parete fra i livelli
 del terreno, e sotto ogni scala c'è una rampa (`"piano"`) in `Tools/sorgenti/terrapieni.json`; se una non torna coi gradini lo script lo dice.
