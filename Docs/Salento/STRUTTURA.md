@@ -86,6 +86,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/scolpire.py   statue e rilievi senza Blender: forme fuse, lisciate e sfoltite, con le ombre delle pieghe
   modelli/leuca_monumenti.py  colonna, portico, croci e colonna romana di Leuca, senza Blender
   modelli/leuca_papa.py  la statua di papa Benedetto XVI a Leuca, senza Blender
+  modelli/lecce_mosaico.py  il mosaico della lupa in Piazza Sant'Oronzo, senza Blender
   modelli/leuca_faro.py  il faro di Leuca, senza Blender
   modelli/leuca_cascata.py  cascata e scalinate di Leuca, senza Blender: modello, acqua, livelli del terreno e piante (l'acqua la muove World/Cascata.cs)
   modelli/livelli.py    attrezzi per i paesi su più livelli, senza Blender: gradini, muri a filari, parapetti e facce fra un livello e l'altro; li usano casarano_scalinate.py e ugento_muri.py
