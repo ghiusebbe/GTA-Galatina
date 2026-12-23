@@ -189,6 +189,13 @@ def main():
                     errors.append(f"POI '{p['id']}': fontana con raggio nullo, o getti non 'x,d' o fari non 'x,d,raggio'")
                 elif any(math.hypot(*q[:2]) >= f["raggio"] for q in getti + fari):
                     errors.append(f"POI '{p['id']}': un getto o un faro della fontana cade fuori dalla vasca")
+                giro = [[float(n) for n in v.split(",")] for v in f["specchio"].split(";")] if f.get("specchio") else []
+                if giro and (len(giro) < 3 or any(len(q) != 2 for q in giro)):
+                    errors.append(f"POI '{p['id']}': lo specchio d'acqua della fontana vuole almeno tre punti 'x,d'")
+                elif giro:                         # il gioco lo disegna a ventaglio dal centro: l'angolo deve girare sempre dallo stesso verso
+                    versi = {a[0] * b[1] - a[1] * b[0] > 0 for a, b in zip(giro, giro[1:] + giro[:1])}
+                    if len(versi) != 1:
+                        errors.append(f"POI '{p['id']}': il contorno dell'acqua della fontana torna indietro visto dal centro")
                 if f["ugello"] <= f["acqua"]:
                     errors.append(f"POI '{p['id']}': gli ugelli della fontana sono sott'acqua")
             except (KeyError, ValueError, AttributeError) as e:
