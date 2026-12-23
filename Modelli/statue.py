@@ -1,12 +1,13 @@
 """
-Pezzi comuni per monumenti con statue di bronzo o di pietra (monumenti ai caduti, statue su piedistallo, busti). Li usa galatina_caduti.py,
-che è l'esempio completo; il metodo è nella skill salento-monumenti-statue.
+Pezzi comuni per monumenti con statue di bronzo o di pietra (monumenti ai caduti, statue su piedistallo, busti). Li usano galatina_caduti.py
+e lecce_caduti.py, che sono gli esempi completi; il metodo è nella skill salento-monumenti-statue.
 
     import statue
-    from statue import catena, dipingi, elmetto, gira, ingombro, patina, testa, tronco
+    from statue import Ricalco, catena, dipingi, elmetto, foglia, gira, ingombro, patina, testa, tronco
 
 Coordinate come in kit.P: x dall'asse (destra di chi guarda), z da terra, d verso chi guarda. Le figure si fanno con scultura.scolpisci().
 """
+import json
 import math
 import os
 
@@ -24,6 +25,60 @@ def catena(punti, r0, r1=None):
     """rotolo che passa per una fila di punti, da r0 a r1."""
     r1, k = r0 if r1 is None else r1, len(punti) - 1
     return [("c", a, b, r0 + (r1 - r0) * i / k, r0 + (r1 - r0) * (i + 1) / k) for i, (a, b) in enumerate(zip(punti, punti[1:]))]
+
+
+class Ricalco:
+    """Ricalca una figura su una foto con la camera già trovata da Tools/fotocamera_foto.py: si leggono i pixel, si dice quanto sporge.
+
+    r = Ricalco("lecce_caduti", "fg2")
+    r.punto(px, py, d)                         -> (x, z, d) in metri
+    r.linea([(px, py, d), ...], r0, r1)        -> catena(): bordo, piega, penna che segue la linea della foto
+    pelle = r.sopra(corpo)                     corpo = quello che rende scultura.scolpisci()
+    pelle([(px, py, d), ...], r0, r1)          -> come linea(), ma appoggiata sul corpo: una piega con d sbagliata non ci sparisce dentro
+    """
+
+    def __init__(self, modello, foto):
+        with open(os.path.join(kit.HERE, "..", "Tools", "sorgenti", modello, "misure.json"), encoding="utf-8") as f:
+            v = json.load(f)["foto"][foto]
+        self.lato, self.cam = v["lato"], v["camera"]
+        a, b, c = self.cam[1:4]
+        self.giro = (np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
+                     @ np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]]))
+
+    def punto(self, px, py, d):
+        t, (w, h) = self.cam, self.lato
+        r = np.array([(px / w - 0.5 - t[8]) / t[0], ((py - h / 2) / w - t[7]) / t[0], 1.0]) @ self.giro
+        k = (t[6] - d) / r[2]
+        return t[4] + k * r[0], t[5] - k * r[1], d
+
+    def linea(self, punti, r0, r1=None):
+        return catena([self.punto(*q) for q in punti], r0, r1)
+
+    def sopra(self, corpo, staccato=0.07):
+        """`staccato`: se d è almeno così più avanti della pelle il panno pende libero e resta dov'è."""
+        from mathutils import Vector
+        from mathutils.bvhtree import BVHTree
+        albero = BVHTree.FromPolygons([Vector(q) for q in corpo[0]], corpo[1])
+        occhio = Vector(self.cam[4:7])
+
+        def su(px, py, d, r):
+            p = Vector(self.punto(px, py, d))
+            q = albero.ray_cast(occhio, (p - occhio).normalized())[0]
+            return tuple(p) if q is None or d - q.z > staccato else self.punto(px, py, q.z + r * 0.30)
+        return lambda punti, r0, r1=None: catena([su(*q, r0 if i == 0 or r1 is None else r1) for i, q in enumerate(punti)], r0, r1)
+
+
+def foglia(mat, a, b, w, su, piega=0.012):
+    """fogliolina lanceolata da a a b, larga 2w, col nervo in rilievo; `su` = verso in cui guarda. Si vede da tutte e due le parti."""
+    a, b, su = np.array(a), np.array(b), np.array(su, float)
+    t = b - a
+    l = np.cross(t, su)
+    l /= np.linalg.norm(l) or 1
+    m = a + t * 0.42
+    v = [kit.P(*q) for q in (a, m - l * w + su * piega * 0.2, b, m + l * w + su * piega * 0.2, m + su * piega)]
+    f = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]]
+    kit.add(mat, v, f)
+    kit.add(mat, v, [q[::-1] for q in f])
 
 
 def gira(pezzo, giro=0.0, giu=0.0, piega=0.0):

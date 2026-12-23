@@ -5,8 +5,12 @@ description: Fare per Salento Stories il modello vero di un monumento ai caduti,
 
 # Monumenti con statue (Salento Stories)
 
-Serve a rifare gli altri monumenti come il **Monumento ai Caduti di Galatina** (`galatina_caduti`, dicembre 2026), che è l'esempio
-completo: `Modelli/galatina_caduti.py`, `Tools/sorgenti/galatina_caduti/`.
+Serve a rifare gli altri monumenti come i due già fatti (dicembre 2026). Parti da quello che somiglia di più al tuo:
+
+| Esempio | Tipo | Da copiare |
+|---|---|---|
+| `Modelli/galatina_caduti.py` | cippo alto con figure davanti, in cima e sul retro | fante in piedi, rilievo, roccia, scritte |
+| `Modelli/lecce_caduti.py` | muro lungo con obelisco e una figura seduta davanti | blocchi `pila()`, lastre, palmette, ali, figura **ricalcata sulla foto** |
 
 Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `salento-modelli-3d`: leggi `luoghi.md` e
 `monumenti-da-foto.md`. Qui c'è solo quello che cambia quando il pezzo forte è una **figura**. Se si contraddicono, vince `salento-modelli-3d`.
@@ -14,7 +18,7 @@ Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `sale
 | File | Quando |
 |---|---|
 | `da-fare.md` | subito: quali mancano, dove sono, quali foto esistono, da quale partire. **Aggiornalo** quando ne finisci uno |
-| `Modelli/statue.py` | prima di scolpire: teste, elmetto, patina, scatole di collisione già pronti |
+| `Modelli/statue.py` | prima di scolpire: `Ricalco` (la figura presa dalla foto), teste, elmetto, foglie, patina, scatole di collisione già pronti |
 
 ## Regole che non si discutono
 
@@ -33,8 +37,10 @@ Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `sale
 2. **Foto prima di tutto.** Ne servono almeno tre da punti diversi (fronte, tre quarti, vicino alla figura), meglio col retro. Con una o due
    non si misura: dillo all'utente e chiedigliene (basta il telefono: davanti, di lato, dietro, primo piano della figura) invece di tirare a indovinare.
    Commons da cloud risponde spesso 429: una richiesta ogni 10-15 secondi, larghezze standard (500, 960, 1280), e se insiste riprova più tardi.
+   Può anche rifiutare del tutto le sessioni cloud: non cercare di aggirarlo, usa le foto che hai già e chiedi le altre all'utente. Nelle richieste mai la sua email: solo
+   l'indirizzo pubblico del progetto, e se è d'accordo.
 3. **Che tipo è?** Guarda la foto intera e scrivi in una riga i pezzi, dal basso in alto. Non dare per scontato che sia "cippo con soldato": quello di Lecce è un
-   obelisco di pietra scura con due ali, quello di Soleto due lastre alte con un rilievo di terracotta in mezzo.
+   obelisco di pietra scura fra due muri, quello di Soleto due lastre alte con un rilievo di terracotta in mezzo.
 4. **Posto**: sezione qui sotto. Va fatto prima di modellare.
 5. **Misure**: `misure.json` e `Tools/fotocamera_foto.py`; per colonne, cippi e obelischi vale il punto 9 di `monumenti-da-foto.md`.
 6. **Pietra**: gradini, base, piedistallo, fusto. Confronto con le foto (`--foto`) **prima** di toccare le figure: se il fusto non combacia, la statua finisce fuori posto.
@@ -52,10 +58,12 @@ Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `sale
    ```
 
    `heading`: 0 = la fronte guarda a sud, 90 = ovest, 180 = nord, 270 = est. Si ricava dall'azimut della fronte + 180°.
+   Se non sai da che parte guarda, lo dicono le **ombre nella foto aerea**: una statua o una palma che sporge solo davanti fa ombra solo da quel lato. Guarda due anni diversi.
 3. **`spianata` quasi sempre.** Senza, il rilievo spiana circa 100 m attorno al modello e nei giardini nasce un gradone (a Galatina oltre 1 m). La
    quota è quella naturale del punto, da leggere **prima** di aggiungere il luogo (controprova: la CTR, `Tools/ctr_cache/<paese>.json`):
    `python3 Tools/monumenti.py --quota <paese> <lat> <lon>` la stampa per il punto e per 10 e 40 m attorno.
-4. `clearArea` deve comprendere anche siepi e palmette del modello, se no il gioco ci pianta alberi dentro.
+4. `clearArea` deve comprendere anche siepi e palmette del modello, se no il gioco ci pianta alberi dentro. È in metri **est, nord** dal punto e **non gira con `heading`**:
+   la pianta del modello va ruotata prima (a Lecce era rimasta dritta su un monumento a 45°).
 5. `python3 Tools/genera_rilievo.py` (fino a due minuti: lancialo in sottofondo). Confronta il file con quello di prima: devono cambiare **poche celle** attorno al
    monumento. Se cambia solo quello, rimetti com'era `Docs/Salento/rilievo_anteprima.png`.
 6. **Togli il doppione generico**: col prefab già esistente, `python3 Tools/monumenti.py <estratto.json> <paese>` leva da `towns/<paese>.json` il
@@ -71,7 +79,19 @@ python3 Tools/fotocamera_foto.py Tools/sorgenti/<id>/misure.json --leggi <foto> 
 ```
 
 Servono: cima, mento, collo, spalle, gomiti, polsi, cintura, anche, ginocchia, caviglie, punte dei piedi, orli della veste, i due capi di ogni
-oggetto in mano. La profondità `d` viene da una foto di lato; senza, si parte dal busto e si corregge confrontando due foto.
+oggetto in mano. La profondità `d` viene da una foto di lato, oppure da `--incrocia` (lo stesso punto segnato su due foto dà anche `d`; "manca" sotto i 5 cm
+va bene, sopra i 10 non è lo stesso punto). Senza, si parte dal busto e si corregge confrontando due foto.
+
+**Meglio ancora: ricalca.** Con una foto buona da vicino la figura si scrive direttamente in pixel, e combacia al primo colpo (a Lecce posa e proporzioni erano giuste subito):
+
+```python
+r = statue.Ricalco("lecce_caduti", "fg2")               # misure.json già risolto
+q += r.linea([(568, 318, 1.95), (590, 360, 1.93)], 0.04, 0.02)   # px, py sulla foto e sporgenza d: bordo, penna, braccio
+pelle = r.sopra(corpo)                                  # corpo = quello che rende scolpisci()
+q += pelle([(470, 172, 2.26), (508, 195, 2.38)], 0.02)  # pieghe appoggiate sul corpo: con d sbagliata non spariscono dentro
+```
+
+Quello che la foto non fa vedere (schiena, fianco lontano) si completa in metri.
 
 **Controlla le proporzioni prima di scolpire**: persona in piedi = 7,5-8 teste, mezzo corpo all'inguine. Le statue in alto spesso hanno testa
 e busto più grandi apposta: se due foto lo confermano, tienilo.
@@ -93,19 +113,33 @@ Per figure più grandi o più piccole scala il voxel con l'altezza. `leggera()` 
 - **Mani**: ogni dito è una `catena()` di 3-4 punti che gira **attorno** all'oggetto. Un pugno liscio sembra un moncone.
 - **Pieghe**: `catena()` che si allarga scendendo (raggio da 0,008 a 0,025), a gruppi irregolari, mai a passo uguale. Pieghe anche dietro, bastano larghe.
 - **Aste, canne, lance**: `kit.tube` diritto, fuori dalla fusione: il voxel le farebbe storte.
-- **Elmi, scudi, ruote, bracieri**: gusci chiusi (`statue.elmetto`, `lathe`), non fusi.
+- **Elmi, scudi, ruote, bracieri**: gusci chiusi (`statue.elmetto`, `lathe`), non fusi. Un elmo vuoto ha un profilo solo che fa dentro, orlo e fuori, più un fondo
+  scuro (`guscio()` in `lecce_caduti.py`); una coppa aperta in gioco è trasparente da un lato.
+- **Ali**: prima la massa piena (righe orizzontali fitte dal bordo alla scapola), poi l'arco in alto, poi le penne che escono solo in basso. Arco e penne da soli sembrano un ragno.
+- **Foglie, alloro, palme**: `statue.foglia()`, fuori dalla fusione. L'alloro sta sdraiato sui capelli: foglie dritte in su fanno la Statua della Libertà.
 - **Rilievi**: si leggono in pixel da una foto e si convertono con una funzione sola (`Q()` in `quadriga()`); sporgenza 2-6 cm, fondo più scuro.
 - **Il piede tocca davvero**: scatto basso di lato. Una statua sospesa di 2 cm si vede per l'ombra.
 
-**Bronzo**: tinta quasi nera e verde spento, colature chiare corte e verticali dipinte nella texture, niente lucido. `statue.patina(ob, materiale)`
+**Bronzo**: tinta quasi nera e verde spento, chiazze chiare larghe e sfumate più qualche colatura corta, dipinte nella texture, niente lucido. Al sole il verde raddoppia: nella tinta
+di base rosso e verde quasi pari (a Lecce 0,30 0,30 0,25). Colature strette e lunghe sembrano righe di vernice. `statue.patina(ob, materiale)`
 dopo `kit.build()`: una proiezione sola, se no la patina si spezza a ogni triangolo. Il verde colato sulla pietra sta **solo sotto** il bronzo.
+**Ogni materiale vuole una texture**, anche una tinta unita (`dipingi(nome, 32, ...)`): senza, `kit` prende il colore come lineare e viene molto più chiaro.
 **Pietra e terracotta**: 4-6 tinte vicine come nelle chiese; le figure entro il 3-5% dal fusto, tranne se nella foto sono un altro materiale.
 
 Scatto dopo ogni figura (circa 20 secondi), dallo stesso lato della foto:
 
 ```bash
-blender -b Modelli/<id>.blend --python Tools/anteprima_modello.py -- --scatto <uscita.png> <x,z,d camera> <x,z,d guardato> [lente] [larg,alt] [sole]
+blender -b Modelli/<id>.blend --python Tools/anteprima_modello.py -- --scatto <uscita.png> <x,z,d camera> <x,z,d guardato> [lente] [larg,alt] [sole] [bozza]
 ```
+
+Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e lancia due o tre scatti insieme. In un ciclo `while read` metti `</dev/null` a Blender, se no si mangia le righe.
+
+## Monumenti larghi, e lati che nessuna foto mostra
+
+- **La pianta viene dalla foto aerea**: gira il ritaglio finché il monumento è dritto, mettici sopra una griglia in metri e leggi gradino, avancorpi e muro. Le foto da terra danno
+  le altezze e quello che sta sulla fronte.
+- **La profondità di un fusto** si vede nella foto di tre quarti: quanto fianco si vede rispetto alla fronte. A Lecce l'obelisco, creduto quadrato, è profondo poco più di metà.
+- **Il retro senza foto** si fa come il davanti ma liscio, con le misure dell'aerea, e si scrive "stimato". Se all'utente interessa, gli si chiede una foto.
 
 ## Errori già fatti
 
@@ -117,13 +151,15 @@ blender -b Modelli/<id>.blend --python Tools/anteprima_modello.py -- --scatto <u
 | Monumento doppio, o nel punto sbagliato | targhe e busti presi per monumenti ai caduti, o il generico rimasto sotto | `Tools/monumenti.py`; mai spostare a mano gli oggetti in `towns/*.json` |
 | Il giardino attorno diventa un piano | manca `spianata` | vedi "Posto sulla mappa" |
 | Statua giusta in una foto e spostata in un'altra | profondità sbagliata | incrocia due foto, poi trasla solo il pezzo (`assesta()` in `fante()`) |
+| Le misure non tornano per una foto sola | lastre o colonnine uguali contate male: il punto è segnato su quella accanto | numera gli elementi da un capo sulla foto prima di segnarli |
+| La statua sta dietro o davanti al suo posto | `d` stimata dal busto | `--incrocia` su due foto, prima di scolpire |
 | Testa che guarda dalla parte sbagliata | segno di `giro` | `giro` > 0 = verso la destra di chi osserva |
 
 ## Controlli e consegna
 
 1. `blender_landmark.py -- esporta`, poi `scrivi_prefab.py`. Guarda l'FBX con le facce posteriori nascoste, LOD0 e LOD1, davanti e dietro.
-2. `anteprima_modello.py -- --foto` su **tutte** le foto; `--confronto` con `galatina_caduti` e un vicino.
-3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
+2. `anteprima_modello.py -- --foto` su **tutte** le foto; `--confronto` con `galatina_caduti` e un vicino (in cloud prima `git lfs pull` del suo `.blend`).
+3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
 4. `Tools/sorgenti/<id>/LEGGIMI.md`: fonti con licenze, misure col margine, che cosa è stimato. Poi `MODELLI_ELENCO.md`, `COSA_CE.md`, `da-fare.md` qui accanto.
 5. `python3 Tools/validate_salento.py` e gli altri controlli di `CLAUDE.md`.
 6. All'utente **un'immagine sola**: foto e modello dallo stesso punto, intero, primo piano di ogni figura, retro. E in parole semplici: che cosa è stimato, che cosa
