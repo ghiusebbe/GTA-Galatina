@@ -25,6 +25,8 @@ e se una regola si può controllare in automatico aggiungila anche a `Tools/cont
   - padre: *sìrama* "mio padre", *sìrata* "tuo padre", *sìrasa* "suo padre" (non *tàtuta*); con un nome si dice *lu sire de Scrascia*
   - zio: *zìuma*, *zìuta*, *zìusa*; fratello: *fràtuma*, *fràtuta*; marito: *marìtuma*, *marìtuta*, *marìtusa*; moglie: *mujèrama* (Galatina); figlio: *fìjuma*
   - **madre, eccezione** (confermato dall'utente, dic 2026): a Galatina *màtrima* "mia madre", **màmmata** "tua madre", **màmmasa** "sua madre"; nel basso Salento *màuma* o *mama* "mia madre". Rohlfs dà *màmmata* anche a Lecce; non usare *màtrita* (Sogliano) né *mamma toa*
+- **raccogliere, cogliere** *cujire* (utente, 23/12/2026): "Cujiti li panni!" — a Galatina con la *j*, non *cugghiti* (Rohlfs dà *cògghiere* per Gorgoni e per Galatone, ma l'uso vivo è *cujiti*)
+- **numeri** (utente, 23/12/2026): *nove*, *dece* "dieci", *diciottu* "diciotto" (*fra dece minuti*, *in diciottu minuti*); già usati: *dùdici*, *vinti*
 - **pagare** *pacare*: "cu nu pacu" ("se non pago"), "comu se paca"
 - confermati anche: *se scioca a briscula*, *stìa priparandu*, *me chiùdene*, *prufessionista / ingegneri*
 - **di nuovo / un'altra volta** (utente, dic 2026): *ntorna* (Rohlfs: "di nuovo") e *n'addhra fiata* a Galatina (non *n'atra fiata*; anche *l'addhra fiata* "l'altra volta"). Alternale, non ripetere sempre la stessa

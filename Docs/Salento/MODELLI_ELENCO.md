@@ -8,9 +8,9 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 76 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 77 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
-| Personaggi | tutti quelli delle missioni hanno un corpo | 3 usano il corpo di un passante, 1 file non è mai stato fatto |
+| Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
@@ -65,6 +65,7 @@ Stato dei modelli fatti:
 | Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
 | Otranto | Faro di Punta Palascia | `punta_palascia` | in gioco | nuovo, dic 2026, misurato su sette foto: torre di 32,6 m, casa dei fanalisti, deposito con la scala esterna, casotto, cortile e punta rocciosa; 23.035 triangoli (13.393 da lontano); lato verso il mare stimato; di notte la luce gira (un lampo ogni 5 s); non ancora visto in gioco |
 | Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | rifatto il 23/12/2026, senza Blender (`Tools/modelli/leuca_faro.py`), misurato sulle foto: torre ottagonale bianca, porta verso il piazzale (prima era girato al contrario), lanterna con la lente; 4.397 triangoli (1.143 da lontano); lato mare in parte stimato; di notte la luce gira (tre lampi ogni 15 s); non ancora visto in gioco (vedi `Tools/sorgenti/leuca_faro/LEGGIMI.md`) |
+| Galatone | Chiesa Madre (Collegiata dell'Assunta) | `galatone_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su due foto con la fotocamera ricostruita, ortofoto e Carta Tecnica: facciata di carparo a tre ordini alta 25 m, con la bifora sotto il frontone spezzato, le balaustre, le nicchie e le mensole dell'attico; navata coi finestroni, transetto, campanile a tre piani; 56.994 triangoli (15.514 da lontano); stimati retro e fianco destro; non ancora vista in gioco; fonti in `Tools/sorgenti/galatone_chiesa_madre` |
 | Galatone | Santuario del Crocifisso della Pietà | `galatone_crocifisso` | in gioco | nuovo, dic 2026, misurato su quattro foto e sulle ortofoto: facciata di 19 m a tre ordini in carparo, con i quattro Evangelisti, il Cristo sul portale, i santi e gli angeli in cima; cupola ottagonale a coppi, campanile del 1702; 137.917 triangoli (25.000 da lontano); stimati retro, fianco sinistro e volti delle statue (vedi `Tools/sorgenti/galatone_crocifisso/LEGGIMI.md`); non ancora visto in gioco |
 | Maglie | Duomo di San Nicola (Collegiata) e campanile | `maglie_duomo` | in gioco | nuovo, dic 2026, misurato su dieci foto e sull'ortofoto: facciata ondulata di 21 m a due ordini, portale coi putti, drappi scolpiti alle campate d'angolo, campanile del 1686-1690 alto 47 m con la cupola di maiolica; 139.375 triangoli (25.000 da lontano); stimati fianco destro, parti basse del retro e tetti (vedi `Tools/sorgenti/maglie_duomo/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
@@ -88,7 +89,8 @@ Stato dei modelli fatti:
 | Nardò | Tempietto dell'Osanna, fuori Porta San Paolo | `nardo_osanna` | in gioco | nuovo, dic 2026, su quattro foto (una del 1930) e ortofoto; 69.846 triangoli, 21.458 da lontano, 692 di collisioni: otto colonne attorno a una centrale, archi a lobi con l'oculo, mensole a voluta, iscrizione del 1603, cupola a squame con otto guglie e lanterna, volta con 48 rose, cinque gradoni, isola con ringhiera e passerella; prefab scritto senza Unity, non ancora visto in gioco; ricostruite le parti illeggibili dell'iscrizione (vedi `Tools/sorgenti/nardo_osanna/LEGGIMI.md`) |
 | Santa Maria di Leuca | Basilica De Finibus Terrae | `leuca_basilica` | in gioco | dicembre 2026; non ancora visto in gioco; corpo dietro e portici del convento semplificati; il 23/12/2026 tolti colonna e muretto ad archi, ora luoghi a parte (il `.blend` va rifatto sul PC con `Modelli/citta_salento.py`) |
 | Santa Maria di Leuca | Colonna della Madonna, sul piazzale | `leuca_colonna` | in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/leuca_monumenti.py`): piedistallo con gli stemmi, fusto a rocchi, capitello a foglie e volute, Madonna di marmo; 19.178 triangoli; retro stimato (vedi `Tools/sorgenti/leuca_monumenti/LEGGIMI.md`); non ancora visto in gioco |
-| Santa Maria di Leuca | Portico del piazzale | `leuca_porticato` | in gioco | nuovo, 23/12/2026, stesso script: 14 archi dritti e 8 in curva, si passa sotto; 12.524 triangoli; stemmi stimati; non ancora visto in gioco |
+| Santa Maria di Leuca | Portico del piazzale | `leuca_porticato` | in gioco | nuovo, 23/12/2026, stesso script: 14 archi dritti e 8 in curva, si passa sotto; 12.224 triangoli; il 23/12/2026 spostati di circa un metro gli archi in curva (ora i pilastri cadono dove li mostra la foto aerea) e rifatti gli stemmi, più piccoli e del colore del muro; uno è preso dalla foto, gli altri stimati; non ancora visto in gioco |
+| Santa Maria di Leuca | Statua di papa Benedetto XVI, davanti al portico | `leuca_papa` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/leuca_papa.py`): bronzo di 2,13 m su base di pietra con la targa; 27.324 triangoli; testa e mani da MakeHuman (CC0); persona vera chiesta dall'utente; retro e profondità della base stimati (vedi `Tools/sorgenti/leuca_papa/LEGGIMI.md`) |
 | Santa Maria di Leuca | Croce del Redentore (1901) | `leuca_croce_1901` | in gioco | nuovo, 23/12/2026, stesso script: tronco di piramide con le quattro iscrizioni e la croce di pietra; 850 triangoli; non ancora visto in gioco |
 | Santa Maria di Leuca | Croce Pietrina | `leuca_croce_pietrina` | in gioco | nuovo, 23/12/2026, stesso script: pilastro ottagonale consumato con la croce di ferro; 1.318 triangoli; non ancora visto in gioco |
 | Santa Maria di Leuca | Colonna romana della cascata | `leuca_colonna_romana` | in gioco | nuovo, 23/12/2026, stesso script; 11.788 triangoli; capitello e piedistallo in parte stimati; non ancora visto in gioco |
@@ -149,28 +151,30 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 | Chi | Modelli |
 |---|---|
 | Uccio | 7 vestiti: `uccio`, `uccio_camicia`, `uccio_jeans`, `uccio_quadri`, `uccio_estate`, `uccio_tuta`, `uccio_elegante` |
-| Personaggi della storia con un corpo loro | 12: `mesciu_ninu`, `zio_cosimo`, `nonna_tetta`, `ninetta`, `padre_vito`, `don_mimmo`, `gino`, `spada`, `carrozzo`, `greco`, `scarpone`, `pescatore_01` |
-| Scagnozzi e ladri | 2: `scagnozzo_01`, `scagnozzo_02` |
+| Personaggi della storia con un corpo loro | 15: `don_toto`, `mamma_nzina`, `commissaria`, `mesciu_ninu`, `zio_cosimo`, `nonna_tetta`, `ninetta`, `padre_vito`, `don_mimmo`, `gino`, `spada`, `carrozzo`, `greco`, `scarpone`, `pescatore_01` |
+| Scagnozzi e ladri | 3: `scagnozzo_01`, `scagnozzo_02`, `scagnozzo_03` |
 | Carabinieri | 5: `carabiniere_01`..`05`; gli avieri sono gli stessi con la mimetica |
 | Passanti | 23: `folla_uomo_01`..`09`, `folla_donna_01`..`11`, `folla_anziano_01`, `folla_anziana_01`, `folla_elegante_01` |
 
-**Mancano:**
+Gli ultimi fatti:
 
-| Chi | Oggi in gioco |
-|---|---|
-| Don Totò | corpo del passante `folla_anziano_01` |
-| Mamma Nzina | corpo della passante `folla_anziana_01` |
-| La commissaria | corpo della passante `folla_donna_10` |
-| Terzo scagnozzo (Guardia Li Fiacchi e un ladro del porto) | il file `scagnozzo_03` è citato in `personaggi.json` ma non esiste: il gioco pesca un altro scagnozzo |
+| Chi | File | Stato | Note |
+|---|---|---|---|
+| Don Totò | `don_toto` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: baffi e barba bianchi, pelle cotta dal sole, gilet, camicia a righe e cappello di paglia modellato; 7.458 triangoli; da guardare se il cappello tocca il tetto delle auto basse |
+| Mamma Nzina | `mamma_nzina` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: capelli brizzolati, camicetta a fiorellini, grembiule bordeaux; 7.544 triangoli |
+| La commissaria | `commissaria` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: tailleur blu scuro, caschetto grigio, occhiali; 8.903 triangoli; da guardare in Unity la trasparenza delle lenti |
+| Terzo scagnozzo: Guardia Li Fiacchi e un ladro del porto | `scagnozzo_03` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: il più grosso e vecchio dei tre, corpo appesantito, rasato, barba corta, cicatrice sul sopracciglio, taranta tatuata sul collo, felpa scura; 7.068 triangoli |
+
+Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py`; la ricetta è in `Modelli/personaggi/folla_salento.json`.
 
 ## Veicoli
 
 71 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (12)**: 401, 402, 404, 405, 426, 427, 436, 481, 523, 541, 585, 600.
+- **Nostri, dall'officina (13)**: 401, 402, 404, 405, 426, 427, 436, 481, 507, 523, 541, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
-- **Ancora il modello semplice (10), da rifare** nello stile della serie:
+- **Ancora il modello semplice (9), da rifare** nello stile della serie:
 
 | Voce | Veicolo | Ispirato a |
 |---|---|---|
@@ -180,7 +184,6 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 | 467 | Fiet 1101 | Fiat 1100 |
 | 482 | Fiet Scudetto | Fiat Scudo |
 | 499 | OMM Gattino | OM Leoncino |
-| 507 | Lancetta Aurelio | Lancia Aurelia |
 | 531 | Lamborghina Trattore R1 | trattori Lamborghini |
 | 540 | Alfa Remo Giulietto | Alfa Romeo Giulietta |
 | 580 | Maserotti Cinqueporte | Maserati Quattroporte |
@@ -202,6 +205,7 @@ Gli ultimi fatti o rifatti:
 | 426 | Fiet Cromo | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_cromo.py`), la prima serie del 1985, da due disegni riportati alla stessa scala, dalla scheda tecnica e da due foto dell'epoca; prima era il modello semplice. 25.000 triangoli. Stimati interni, sotto, tergicristalli e antenna; colori di paraurti e fanali guardati sulle foto |
 | 405 | Alfa Remo 165 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/alfaremo_165.py`), la prima serie di fine anni '80, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 28.400 triangoli. Stimati interni, sotto, tergicristalli e antenna; colori della fascia, dello scudetto e dei fanali guardati sulle foto; cerchi della raccolta, i più vicini ai veri |
 | 585 | Lancetta Flavio | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_flavio.py`), l'ultima serie del 1971 con lo scudo grande, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 28.800 triangoli. Targa nera. Stimati interni, sotto e tergicristalli; cromature, colori dei fanali e listelli guardati sulle foto; cerchi della raccolta, i più vicini ai veri |
+| 507 | Lancetta Aurelio | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_aurelio.py`), la scoperta a due posti del 1956, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice, una berlina: ora è di classe sportiva. 22.000 triangoli. Targa nera. Senza capote né finestrini. Stimati strumenti, pannelli delle porte, rivestimento e sotto; ruote a raggi della raccolta |
 | 404 | Fiet Bassa Marea SW | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_marea.py`), la familiare di fine anni '90, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 27.300 triangoli. Stimati interni, sotto, disegno dei cerchi e antenna; freccia laterale, sportellino del serbatoio, fari e fanali guardati sulle foto |
 | 427 | Lancetta Ipsilon | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_ipsilon.py`), la 1.2 a cinque porte del 2011, misurata su dieci foto; prima era "Ace '11" di Daniel Zhabotinsky. 26.200 triangoli. Stimati interni, sotto e disegno dei cerchi; tetto e muso sotto la targa sono i punti meno sicuri |
 | 600 | Ape 50 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/ape50.py`), dal disegno; tolte le sbarrette nere sui vetri; ruote senza buchi e guarnizioni dei vetri intere |
@@ -245,7 +249,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Paese | Edifici |
 |---|---|
 | Lecce | Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
-| Galatone | Castello, Chiesa Madre |
+| Galatone | Castello |
 | Gallipoli | San Francesco d'Assisi, Santa Maria della Purità, Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
 | Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |

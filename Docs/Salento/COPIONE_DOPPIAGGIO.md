@@ -1143,11 +1143,11 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `s_leuca_litoranea_01_giovane` | Giovane | — | La litoranea Leuca–Otrantu ete la strata cchiùi bella de lu mundu. Iu la fazzu in dùdici minuti. Tie? | La litoranea Leuca–Otranto è la strada più bella del mondo. Io la faccio in dodici minuti. Tu? | — |
+| `s_leuca_litoranea_01_giovane` | Giovane | — | La litoranea Leuca–Otrantu ete la strata cchiùi bella de lu mundu. Iu la fazzu in diciottu minuti. Tie? | La litoranea Leuca–Otranto è la strada più bella del mondo. Io la faccio in diciotto minuti. Tu? | — |
 | `s_leuca_litoranea_02_gino` | Gino | Galatina | Iu la fazzu guardandu lu panorama. | Io la faccio guardando il panorama. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
 | `s_leuca_litoranea_03_giovane` | Giovane | — | Tandu nci metti tre giorni, nonnu. | Allora ci metti tre giorni, nonno. | — |
 | `s_leuca_litoranea_04_gino` | Gino | Galatina | Chiàmame n'addhra fiata nonnu, e lu panorama te lu fazzu vidire de lu fundu de la scogliera. | Chiamami un'altra volta nonno e il panorama te lo faccio vedere dal fondo della scogliera. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
-| `s_leuca_litoranea_05_giovane` | Giovane | — | Uh, lu barista s'à ncazzatu! Va bonu, va bonu. Dùdici minuti... nonnu. | Uh, il barista si è incazzato! Va bene, va bene. Dodici minuti... nonno. | Ride e scappa |
+| `s_leuca_litoranea_05_giovane` | Giovane | — | Uh, lu barista s'à ncazzatu! Va bonu, va bonu. Diciottu minuti... nonnu. | Uh, il barista si è incazzato! Va bene, va bene. Diciotto minuti... nonno. | Ride e scappa |
 
 #### `s_maglie_mercato` — *Il furgone di Maglie* (*Lu furgone de Maje*)
 
@@ -1195,7 +1195,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `s_melpignano_tamburelli_01_la_tamburellista` | La tamburellista | — | Lu concertone ncigna fra cinque minuti e li tamburrieddhri suntu restati a Curiànu e a Sulìtu! | Il concertone comincia fra cinque minuti e i tamburelli sono rimasti a Corigliano e a Soleto! | — |
+| `s_melpignano_tamburelli_01_la_tamburellista` | La tamburellista | — | Lu concertone ncigna fra dece minuti e li tamburrieddhri suntu restati a Curiànu e a Sulìtu! | Il concertone comincia fra dieci minuti e i tamburelli sono rimasti a Corigliano e a Soleto! | — |
 | `s_melpignano_tamburelli_02_gino` | Gino | Galatina | Comu cazzu se scordanu li tamburrieddhri a na festa de tamburrieddhri? | Come cazzo si dimenticano i tamburelli a una festa di tamburelli? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
 | `s_melpignano_tamburelli_03_la_tamburellista` | La tamburellista | — | Comu lu telefunu: lu tieni sempre, e poi no. Mena, fusci! | Come il telefono: lo hai sempre, e poi no. Sbrigati, corri! | — |
 | `s_melpignano_tamburelli_04_la_tamburellista` | La tamburellista (al telefono) | — | Gino! Lu presentatore sta cunta barzellette pe' perdere tempu. Ete na tortura. La gente sta chiange. Fusci! | Gino! Il presentatore sta raccontando barzellette per perdere tempo. È una tortura. La gente sta piangendo. Corri! | Al telefono. — |
@@ -1320,7 +1320,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
 |---|---|---|---|---|---|
-| `s_soleto_gara_01_tot_lu_vespista` | Totò lu Vespista | — | Dìcenu ca la Guja la fìcera li diauli intra na notte. Iu fazzu lu giru de la Grecìa intra sei minuti. | Dicono che la Guglia l'abbiano fatta i diavoli in una notte. Io faccio il giro della Grecìa in sei minuti. | — |
+| `s_soleto_gara_01_tot_lu_vespista` | Totò lu Vespista | — | Dìcenu ca la Guja la fìcera li diauli intra na notte. Iu fazzu lu giru de la Grecìa intra nove minuti. | Dicono che la Guglia l'abbiano fatta i diavoli in una notte. Io faccio il giro della Grecìa in nove minuti. | — |
 | `s_soleto_gara_02_gino` | Gino | Galatina | Li diauli armenu tenìanu tutta la notte. E nu stìanu su na Vespa. | I diavoli almeno avevano tutta la notte. E non stavano su una Vespa. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
 | `s_soleto_gara_03_tot_lu_vespista` | Totò lu Vespista | — | Vinci tie, e la Vespetta ete toa pe' osci. Perdi tie, e pe' na simana me chiami «mesciu». | Vinci tu, e la Vespetta è tua per oggi. Perdi tu, e per una settimana mi chiami «maestro». | — |
 

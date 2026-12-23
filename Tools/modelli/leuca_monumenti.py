@@ -401,7 +401,18 @@ def scudo(largo, alto, seme, corona=False):
         for k in range(-2, 3):
             s.palla((k * largo * .15, alto * 1.06 + (.03 if k % 2 == 0 else 0), -.03), .045)
     v, t, n, luce = s.pelle(700, 1, .06)
-    return v, t, n, luce
+    return v * (.86, .86, .62), t, n, luce
+
+
+def rosone():
+    """Lo stemma che si vede bene accanto alla statua: una calotta tonda sopra e sotto una conchiglia a spicchi, mangiate dal vento."""
+    s = Statua(.013, .010)
+    s.palla((0, .345, .010), (.240, .165, .058))
+    s.rulli(catena(curva([(-.225, .290, -.012), (-.215, .400, -.012), (-.10, .492, -.010), (.09, .495, -.010), (.215, .400, -.012), (.232, .290, -.012)], 4), .024), .012)
+    for k, (x0, x1) in enumerate(((-.165, -.075), (-.085, -.040), (.002, .006), (.088, .044), (.165, .080))):
+        s.rulli(catena(curva([(x0 * .92, .235, -.006), (x0 * 1.10, .130, -.016), (x1, .022, -.006)], 4), .046, .038), .006)
+    s.blocco((0, .25, .02), (.42, .40, .05), None, .02)
+    return s.pelle(900, 1, .035)
 
 
 # ------------------------------------------------------------------ luoghi
@@ -475,7 +486,7 @@ def porticato():
     m = Modello("leuca_porticato", (440.0, -76.0))
     dritto = [np.array((407.27, -72.09)), np.array((463.54, -79.02))]
     # la curva: i vertici di OpenStreetMap addolciti, poi campate uguali
-    fitta = [np.array(p) for p in curva([(468.64, -80.12), (473.3, -80.81), (476.88, -80.6), (480.76, -78.67), (483.19, -75.58), (484.36, -71.6), (484.95, -66.0), (485.6, -60.4)], 12)]
+    fitta = [np.array(p) for p in curva([(468.64, -80.12), (473.3, -80.81), (476.88, -80.6), (480.76, -78.67), (483.19, -75.58), (484.36, -71.6), (484.95, -66.0), (485.75, -58.75)], 12)]
     lung = np.cumsum([0] + [np.linalg.norm(q - p) for p, q in zip(fitta, fitta[1:])])
 
     def lungo(s):
@@ -486,8 +497,7 @@ def porticato():
     d = (dritto[1] - dritto[0]) / L
     capo = (L - 14 * 3.83) / 2
     tratti.append(([dritto[0] + d * (capo + i * 3.83) for i in range(15)], dritto[0], dritto[1]))
-    capo2 = .9
-    passo = (lung[-1] - 2 * capo2) / 8
+    capo2, passo = 1.06, 3.923                                 # presi dalle ombre dei pilastri nella foto aerea: la statua del papa ne ha uno dietro
     tratti.append(([lungo(capo2 + i * passo) for i in range(9)], fitta[0], fitta[-1]))
     seme = 0
     for nodi, inizio, fine in tratti:
@@ -538,9 +548,9 @@ def porticato():
                     m.piatto("leuca_fusto", q, h1)
                     if h0:
                         m.piatto("leuca_carparo", q, h0, su=-1)
-            if len(nodi) < 12 or i % 3 == 1:
+            if (len(nodi) < 12 and i != 6) or i % 3 == 1:       # dietro la statua del papa (il settimo della curva) non se ne vede nessuno
                 g = math.degrees(math.atan2(-f[0], -f[1]))
-                m.scolpito("deco_leuca_carparo_scuro", STEMMI[(i * 2 + len(nodi)) % 3], p + n * SP / 2 + f * .065, 1.72, g)
+                m.scolpito("deco_leuca_carparo_scuro", STEMMI[3 if len(nodi) < 12 and i in (2, 7) else (i * 2 + len(nodi)) % 3], p + n * SP / 2 + f * .072, 1.65, g)
     return m
 
 
@@ -688,11 +698,12 @@ def main():
     quali = sys.argv[1:]
     if not quali or "texture" in quali:
         disegni()
-        rampa("leuca_carparo_scuro", (84, 66, 44), (170, 144, 102), (214, 190, 146), 31)
+        rampa("leuca_carparo_scuro", (84, 66, 44), (158, 132, 92), (198, 171, 126), 31)
     for nome, fa in (("leuca_colonna", colonna), ("leuca_porticato", porticato), ("leuca_croce_1901", croce1901), ("leuca_croce_pietrina", pietrina), ("leuca_colonna_romana", romana)):
         if not quali or nome in quali:
             if fa is porticato:
                 STEMMI.extend(scudo(*x) for x in ((.44, .62, 2), (.50, .56, 7), (.40, .66, 11)))
+                STEMMI.append(rosone())
             fa().scrivi()
 
 

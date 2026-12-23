@@ -213,3 +213,18 @@ Cosa ha insegnato:
   scende sul montante davanti;
 - **`alleggerisci` a 3 gradi** lascia triangoli lunghi sulla spalla dietro la porta e la luce fa una piega finta: a 1,5 gradi sparisce (1.700 triangoli in più);
 - **i listelli della mascherina si fermano alla ghiera del faro**: se la attraversano, di sbieco il cromo sembra coi denti.
+
+## 13. Lancetta Aurelio: la scoperta (dicembre 2026)
+
+Modello `507`, spider del 1956. Disegno getoutlines 26464 (284 px/m, a colori, raddoppiato a 568): 96,6 fianco / 97,0 sopra / 95,8 fronte /
+96,4 dietro. Misure: 4,17 x 1,59 m, passo 2,45. Triangoli: 19.700 nella zip, 22.000 nell'FBX, 2.500 da lontano.
+
+Cosa ha insegnato:
+- **disegno a colori con l'ombra**: prima si riduce a sagoma piena; da sopra si usa la metà senza ombra, specchiata;
+- **due lamine sulla stessa nuvola di punti** (fianco in giro, sopra come un telo): il raccordo fra parafango e cofano viene morbido senza
+  anelli. Rilievi (parafango dietro, labbri dei passaruota) dopo, lungo la normale; i labbri dopo il taglio, se no l'orlo è seghettato;
+- **auto aperta: l'interno è carrozzeria**. Il convertitore riduceva sedili e volante a 900 triangoli e la corona del volante spariva:
+  `"budget": {"Interni": 4500}`;
+- **il vano si guarda dall'alto e a porta aperta** (`Porta0` girata di 64 gradi, retro delle facce nascosto, sfondo verde): da fuori spine di cuoio e
+  fessure non si vedono;
+- **sagoma del paraurti da sopra**: il bordo letto sul disegno può essere la mezzeria. Si controlla la lunghezza totale (mancavano 6 cm).

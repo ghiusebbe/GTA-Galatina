@@ -6,8 +6,8 @@
   "giver": "Mesciu Ninu",
   "startPoi": "ugento",
   "startOffset": {
-    "x": 0,
-    "y": 0
+    "x": -8,
+    "y": 8
   },
   "requires": [
     "c4_01_mesciu_ninu"
@@ -27,8 +27,8 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 4,
-        "y": 0
+        "x": -4,
+        "y": 8
       },
       "heading": 270,
       "model": 900
@@ -70,8 +70,8 @@
       "behaviour": "hostile",
       "weapon": 336,
       "offset": {
-        "x": 8,
-        "y": -6
+        "x": 0,
+        "y": 2
       },
       "heading": 0,
       "models": [

@@ -46,13 +46,21 @@ namespace Salento.Core
             return f.Bind() ? f : null;
         }
 
+        /// <summary>Sta nel modello appena sostituito ("Aspetto_Old", che sparisce a fine fotogramma: vedi Looks.RebuildPlayerLook).</summary>
+        static bool Vecchio(Transform t)
+        {
+            for (; t != null; t = t.parent) if (t.name == "Aspetto_Old") return true;
+            return false;
+        }
+
         bool Bind()
         {
-            if (m_smr != null && m_smr.gameObject.activeInHierarchy) return true;
+            if (m_smr != null && m_smr.gameObject.activeInHierarchy && !Vecchio(m_smr.transform)) return true;
             m_smr = null;
             m_idx.Clear();
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>())
             {
+                if (Vecchio(r.transform)) continue;
                 var m = r.sharedMesh;
                 if (m == null || m.blendShapeCount == 0) continue;
                 m_smr = r;
