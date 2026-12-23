@@ -1,0 +1,27 @@
+{
+  "nota": "Condomini anni '60-'80: chi lo e' e come puo' essere. Codice: Scripts/World/OsmTownBuilder.Palazzi.cs; disegni e pezzi: Tools/modelli/palazzi.py. Altezze in metri, colori da 0 a 1, posizioni in metri dal centro del paese (x = est, y = nord).",
+  "soglia": 12.5,
+  "sogliaCentro": 17.0,
+  "mai": ["Villa", "Palazzo", "Castello", "Torre", "Teatro", "Cinema", "Sedile", "Municipio", "Gallerie", "Convento", "Seminario", "Monastero", "Porta"],
+  "uffici": ["Clinica", "Centro Medico", "INAIL", "ANAS", "Poste", "Guardia di Finanza", "Universit", "Scuola", "Residenza", "Banca", "Ospedale"],
+  "centri": [
+    {
+      "paese": "lecce", "soglia": 21.0,
+      "nota": "La citta' vecchia dentro i viali: fuori (piazza Mazzini, i viali nuovi) le case sono moderne anche se vicine al centro.",
+      "contorno": [-640, 40, -560, -230, -450, -480, -200, -520, 60, -440, 190, -200, 150, -20, 230, 90, 170, 300, 60, 480, -60, 620, -330, 430, -480, 330]
+    }
+  ],
+  "stili": [
+    {"tipo": "a", "tinte": [1, 1, 1,  0.94, 0.97, 1,  1, 0.96, 0.86,  0.90, 0.92, 0.90], "peso": 4},
+    {"tipo": "b", "tinte": [1, 1, 1,  1, 0.92, 0.84,  1, 0.95, 0.78], "peso": 5},
+    {"tipo": "d", "tinte": [1, 1, 1,  0.98, 0.90, 0.74,  0.90, 0.96, 0.88], "peso": 3},
+    {"tipo": "c", "tinte": [1, 1, 1,  0.86, 0.90, 0.92], "peso": 2},
+    {"tipo": "e", "tinte": [1, 1, 1], "peso": 2},
+    {"tipo": "f", "tinte": [1, 1, 1,  1, 0.94, 0.78], "peso": 1}
+  ],
+  "terra": [1, 1, 1,  0.86, 0.90, 0.94,  1, 0.86, 0.72,  0.74, 0.72, 0.70],
+  "parapetti": [0.97, 0.96, 0.92,  0.90, 0.87, 0.80,  0.95, 0.88, 0.72,  0.64, 0.47, 0.37,  0.78, 0.80, 0.80],
+  "ringhiere": [0.92, 0.92, 0.90,  0.34, 0.26, 0.22,  0.26, 0.36, 0.32],
+  "pannelli": [0.92, 0.92, 0.90,  0.78, 0.52, 0.26,  0.36, 0.50, 0.44,  0.52, 0.62, 0.70],
+  "tende": [0.30, 0.52, 0.34,  0.90, 0.52, 0.22,  0.26, 0.42, 0.62,  0.62, 0.22, 0.22,  0.92, 0.80, 0.42]
+}
