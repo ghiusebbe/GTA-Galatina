@@ -224,91 +224,162 @@ def quadrato(c, a, b, gradi):
 # ------------------------------------------------------------------ pezzi scolpiti
 
 def capitello(r=.36, alto=1.03, mezzo=.93, seme=3):
-    """Capitello composito: due file di foglie d'acanto, volute ai quattro angoli, abaco coi lati incavati, un fiore per lato.
-    r = raggio del fusto, mezzo = dal centro alla punta dell'abaco (in diagonale)."""
-    s = Statua(.024, .02)
+    """Capitello composito: due file di foglie d'acanto, volute a spirale sotto i quattro angoli, due spirali piccole e un fiore per lato,
+    abaco (la lastra in cima) coi lati incavati. r = raggio del fusto, mezzo = dal centro alla punta dell'abaco (in diagonale)."""
+    V, T, N, C, tot = [], [], [], [], 0
     rnd = np.random.default_rng(seme)
-    s.rullo((0, .30, 0), (0, alto * .55, 0), r * .86, r * .90)
-    s.forma((-r * 1.2, alto * .4, -r * 1.2), (r * 1.2, alto * .92, r * 1.2), lambda P: np.maximum(np.hypot(P[..., 0], P[..., 2]) - r * np.interp(P[..., 1], [alto * .4, alto * .9], [.84, 1.15]), np.abs(P[..., 1] - alto * .66) - alto * .25))
-    s.forma((-r, 0, -r), (r, .4, r), lambda P: np.maximum(np.hypot(P[..., 0], P[..., 2]) - r * .88, np.abs(P[..., 1] - .2) - .2))
-    ab = alto * .86
+    ab, L = alto * .86, mezzo / math.sqrt(2)
+    su = np.array((0., 1, 0))
 
-    def abaco(P):
-        # quadrato coi lati curvi: a metà lato rientra, sugli angoli arriva a 'mezzo'
-        x, z = np.abs(P[..., 0]), np.abs(P[..., 2])
-        m, q = np.maximum(x, z), np.minimum(x, z)
-        L = mezzo / math.sqrt(2)
-        lato = m - (L * .70 + L * .30 * np.clip(q / L, 0, 1) ** 1.7)
-        return np.maximum(lato * .8, np.abs(P[..., 1] - (ab + alto * .07)) - alto * .07)
-    s.forma((-mezzo, ab - .02, -mezzo), (mezzo, alto + .02, mezzo), abaco, .015)
+    def rete(P, luce, verso, netta=False):
+        """Una griglia di punti (righe x colonne): normali morbide, girata dalla parte di 'verso' (un vettore per punto o uno solo)."""
+        nonlocal tot
+        P = np.asarray(P, float)
+        a, b = P.shape[:2]
+        k = np.arange(a * b).reshape(a, b)
+        q = np.stack([k[:-1, :-1], k[1:, :-1], k[1:, 1:], k[:-1, 1:]], -1).reshape(-1, 4)
+        t = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
+        p, l, w = P.reshape(-1, 3), np.broadcast_to(luce, (a, b)).reshape(-1), np.broadcast_to(verso, (a, b, 3)).reshape(-1, 3)
+        f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
+        t = t[np.linalg.norm(f, axis=1) > 1e-9]
+        f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
+        if (f * w[t[:, 0]]).sum() < 0:
+            t, f = t[:, [0, 2, 1]], -f
+        if netta:
+            p, l = p[t].reshape(-1, 3), l[t].reshape(-1)
+            n = np.repeat(f / np.linalg.norm(f, axis=1)[:, None], 3, 0)
+            t = np.arange(len(p)).reshape(-1, 3)
+        else:
+            n = np.stack([np.bincount(t.ravel(), np.repeat(f[:, k], 3), len(p)) for k in range(3)], 1)
+            n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+        V.append(p), T.append(t + tot), N.append(n), C.append(l)
+        tot += len(p)
 
-    def foglia(a, h, largo, sporge):
-        d, f = np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)])
-        h *= rnd.uniform(.94, 1.05)
-        for k, (w, hh) in enumerate(((0, 1), (-.55, .82), (.55, .82), (-1, .6), (1, .6))):
-            p = [d * (r + .02) + f * w * largo * .6 + (0, .02, 0), d * (r + .035) + f * w * largo + (0, h * hh * .55, 0),
-                 d * (r + .06 + sporge * .4) + f * w * largo * .9 + (0, h * hh * .92, 0), d * (r + .06 + sporge) + f * w * largo * .7 + (0, h * hh, 0),
-                 d * (r + .05 + sporge * 1.15) + f * w * largo * .55 + (0, h * hh * .86, 0)]
-            s.rulli(catena(curva(p, 2), .046 if k else .060, .034), .012)
+    def assi(a):
+        return np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)])
+    giro = np.linspace(0, 2 * math.pi, 21)
+    # la campana, in ombra dietro le foglie
+    prof = [(r * .93, 0), (r * .94, alto * .3), (r * 1.02, alto * .58), (r * 1.30, ab + .01)]
+    tondo = np.stack([np.cos(giro), 0 * giro, np.sin(giro)], -1)
+    rete([tondo * x + su * y for x, y in prof], np.array([.55, .46, .40, .22])[:, None], tondo[None])
+
+    def foglia(a, punti, largo, lobi=4, luce=1.0):
+        """Foglia d'acanto: il filo (distanza dal centro, altezza) va dal piede alla punta che si piega in fuori; bordi a lobi, nervature."""
+        filo = np.array(curva([(x, y, 0) for x, y in punti], 4))[:, :2]
+        v, u = np.linspace(0, 1, len(filo)), np.linspace(-1, 1, 9)
+        w = largo * np.interp(v, [0, .35, .7, .9, 1], [.80, 1, 1, .86, .50]) * (.80 + .20 * np.abs(np.sin(v * math.pi * lobi)) ** .6)
+        tg = np.gradient(filo, axis=0)
+        tg /= np.linalg.norm(tg, axis=1)[:, None]
+        no = np.stack([tg[:, 1], -tg[:, 0]], 1)            # verso di fuori
+        U, W = np.meshgrid(u, v)
+        rilievo = .016 * np.cos(U * 2.5 * math.pi + .9 * np.sin(W * math.pi * lobi) * np.sign(U)) * (1 - .3 * W) - .030 * U * U
+        R, Y = filo[:, 0][:, None] + no[:, 0][:, None] * rilievo, filo[:, 1][:, None] + no[:, 1][:, None] * rilievo
+        d, f = assi(a)
+        x = U * w[:, None]
+        P = d * R[..., None] + su * Y[..., None] + f * x[..., None] - d * (x * x / (2 * r) * np.clip(1.6 - (R - r) / .12, 0, 1))[..., None]
+        ombra = np.clip(.74 + rilievo * 15, .2, 1) * np.interp(v, [0, .2, .8, 1], [.72, .92, 1.15, 1.05])[:, None] * luce
+        rete(P, np.clip(ombra * rnd.uniform(.92, 1.06), 0, 1), d * no[:, 0][:, None, None] + su * no[:, 1][:, None, None])
     for i in range(8):
-        foglia(i * math.pi / 4 + math.pi / 8, alto * .42, .100, .11)
+        h = alto * .40 * rnd.uniform(.96, 1.04)
+        foglia(i * math.pi / 4 + math.pi / 8, [(r + .02, .01), (r + .035, h * .5), (r + .05, h * .85), (r + .10, h * 1.0), (r + .145, h * .97), (r + .15, h * .86)], .165)
     for i in range(8):
-        foglia(i * math.pi / 4, alto * .66, .10, .15)
+        h = alto * .64 * rnd.uniform(.97, 1.03)
+        foglia(i * math.pi / 4, [(r + .005, alto * .12), (r + .02, h * .6), (r + .06, h * .88), (r + .13, h * 1.0), (r + .185, h * .97), (r + .19, h * .87)], .160, 4, .95)
+
+    def spirale(c, asse, R, fuori, giri=2.2, verso=1):
+        """Faccia tonda con la spirale in rilievo, girata verso 'asse'."""
+        e0 = np.cross(asse, su)
+        e0 /= np.linalg.norm(e0)
+        e1 = np.cross(e0, asse)
+        q, t = np.linspace(0, 1, 7), np.linspace(0, 2 * math.pi, 17)
+        Q, A = np.meshgrid(q, t, indexing="ij")
+        onda = np.cos(verso * A - Q * giri * 2 * math.pi) * np.clip(Q * 5, 0, 1)
+        z = .012 * onda + .016 * np.clip(1 - Q * 4, 0, 1)
+        P = c + (e0 * np.cos(A)[..., None] + e1 * np.sin(A)[..., None]) * (Q * R)[..., None] + asse * (fuori + z)[..., None]
+        rete(P, np.clip(.58 + .42 * onda, .1, 1), asse)
     for i in range(4):
-        a = i * math.pi / 2 + math.pi / 4
-        d, f = np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)])
-        for w in (-1, 1):                               # la voluta: sale dal calice e si arrotola sotto l'angolo
-            c = d * (mezzo * .80) + (0, ab - .13, 0) + f * w * .045
-            giri = [d * (r * .9) + f * w * .12 + (0, alto * .56, 0), d * (r + .15) + f * w * .09 + (0, alto * .75, 0)]
-            for k in range(11):
-                t = math.pi * .62 - k * .62
-                q = .125 * (1 - k / 13)
-                giri.append(c + d * math.cos(t) * q + (0, math.sin(t) * q, 0))
-            s.rulli(catena(giri, .050, .034), .008)
-        b = i * math.pi / 2
-        d = np.array([math.cos(b), 0, math.sin(b)])
-        f = np.array([-math.sin(b), 0, math.cos(b)])
-        s.palla(d * (mezzo * .52) + (0, ab + .05, 0), (.085, .10, .085))
-        for k in range(5):
-            t = k * 2 * math.pi / 5 + .3
-            s.palla(d * (mezzo * .54) + f * math.cos(t) * .08 + (0, ab + .05 + math.sin(t) * .09, 0), .045)
-        s.rulli(catena([d * (r + .05) + (0, alto * .5, 0), d * (r + .14) + (0, alto * .78, 0)], .05, .06))
-    return s.pelle(5200, 1, .07)
+        d, f = assi(i * math.pi / 2 + math.pi / 4)
+        R, c = .125, d * (mezzo * .80) + su * (ab - .115)
+        foglia(i * math.pi / 2 + math.pi / 4, [(r + .02, alto * .40), (r + .06, alto * .56), (r + .14, alto * .66), (mezzo * .66, alto * .705), (mezzo * .76, alto * .68), (mezzo * .77, alto * .62)], .14)
+        for w in (-1, 1):
+            spirale(c, f * w, R, .058, verso=w)
+        t = np.linspace(-math.pi * .95, math.pi * .75, 15)   # il giro della voluta e il nastro che ci arriva dal calice
+        nastro = [(c + (d * math.cos(x) + su * math.sin(x)) * R, d * math.cos(x) + su * math.sin(x)) for x in t]
+        g = [np.array([math.cos(q) * R, math.sin(q) * R]) for q in t]
+        o = np.array([.0, .012, 0.])                      # orlo un filo più basso del mezzo
+        rete([[p + f * w - n * s for w, s in zip((-.062, 0, .062), o)] for p, n in nastro], np.array([.85, .55, .85]), np.array([n for _, n in nastro])[:, None])
+        sale = curva([(r + .03, alto * .50, 0), (r + .10, alto * .68, 0), (mezzo * .60, ab - .035, 0), (mezzo * .80, ab + .008, 0)], 3)
+        tg = np.gradient(np.array(sale), axis=0)
+        rete([[d * p[0] + su * p[1] + f * w for w in (-.062, 0, .062)] for p in sale], np.array([.6, .35, .6]), np.array([d * q[1] - su * q[0] for q in tg])[:, None])
+        for w in (-1, 1):                                    # il fianco del nastro
+            rete([[d * p[0] + su * p[1] + f * w * .062, d * p[0] + su * min(p[1] + .06, ab + .01) + f * w * .062] for p in sale], .7, f * w)
+        # in mezzo al lato: le due spirali piccole e il fiore
+        d, f = assi(i * math.pi / 2)
+        for w in (-1, 1):
+            c = d * (L * .70 - .035) + f * w * .105 + su * (ab - .075)
+            spirale(c, d, .078, .03, 1.6, w)
+            t = np.linspace(0, 2 * math.pi, 13)
+            anello = (np.cross(d, su) * np.cos(t)[:, None] + su * np.sin(t)[:, None])
+            rete([c + anello * .078 + d * (.03 + .012 * 0), c + anello * .078 - d * .10], np.array([.8, .3])[:, None], anello[None])
+        q, t = np.linspace(0, 1, 5), np.linspace(0, 2 * math.pi, 21)
+        Q, A = np.meshgrid(q, t, indexing="ij")
+        petali = np.cos(5 * A)
+        raggio = .105 * Q * (1 + .16 * petali * Q)
+        P = d * (L * .70 + .005 + .06 * (1 - Q ** 2) + .018 * petali * Q * (1 - Q))[..., None] + f * (np.cos(A) * raggio)[..., None] + su * (ab + .07 + np.sin(A) * raggio)[..., None]
+        rete(P, np.clip(.65 + .3 * petali * Q - .35 * (Q > .15) * (Q < .4), .1, 1), d)
+    # abaco: lati incavati, angoli smussati, cornice in due fasce
+    pianta = []
+    for i in range(4):
+        d, f = assi(i * math.pi / 2)
+        for w in np.linspace(-.93, .93, 11):
+            pianta.append(d * L * (.70 + .30 * abs(w) ** 1.9) + f * L * w)
+    pianta = np.array(pianta + pianta[:1])
+    fuori = pianta / np.linalg.norm(pianta, axis=1)[:, None]
+    fasce = [(-.035, 0, .35), (-.015, .045, .6), (-.015, .065, .5), (.012, .085, .8), (.018, alto - ab, 1)]
+    for (o0, h0, l0), (o1, h1, l1) in zip(fasce, fasce[1:]):
+        rete([pianta + fuori * o0 + su * (ab + h0), pianta + fuori * o1 + su * (ab + h1)], np.array([l0, l1])[:, None], fuori[None], True)
+    for h, o, l, w in ((ab, -.035, .12, -su), (alto, .018, .9, su)):
+        rete([pianta * 0 + su * h, pianta + fuori * o + su * h], l, w, True)
+    return np.concatenate(V), np.concatenate(T), np.concatenate(N), np.concatenate(C)
 
 
 def madonna(alta=1.40):
-    """Madonna col velo e il manto fino a terra, un globo fra le mani davanti al petto, il viso un po' alzato."""
-    s = Statua(.0125, .02)
+    """Madonna col velo e il manto fino a terra, un globo fra le mani sotto il mento, il viso un po' alzato."""
+    s = Statua(.0108, .018)
 
     def apre(a, y):
         # davanti il manto si apre: dentro si vede la veste, più indietro
-        k = (a + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi + .10
-        w = np.interp(y, [0, .5, .95, 1.05], [.62, .72, .80, .3])
-        return -np.clip((w - np.abs(k)) / .16, 0, 1) * np.interp(y, [0, .9, 1.06], [.055, .05, 0])
-    s.veste([(0, .01, .01, .185, .17, .8), (.30, .01, .01, .175, .155, 1), (.62, 0, .01, .17, .145, .9), (.88, 0, .01, .175, .13, .5), (1.02, 0, .01, .185, .115, .3),
-             (1.12, 0, .015, .165, .10, .2), (1.19, 0, .02, .095, .085, 0)], 15, .034, 4, .35, apre)
-    s.veste([(0, .005, -.02, .155, .15, 1), (.35, .0, -.01, .135, .125, 1), (.72, 0, 0, .118, .105, .7), (.80, 0, 0, .108, .095, .3), (1.0, 0, -.005, .13, .10, .2)], 13, .024, 9, .1)
-    s.rullo((-.09, .79, -.075), (.09, .79, -.075), .016)                                  # cintura
+        k = (a + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi + .06
+        w = np.interp(y, [0, .5, .95, 1.05], [.98, 1.05, 1.12, .4])
+        return -np.clip((w - np.abs(k)) / .16, 0, 1) * np.interp(y, [0, .9, 1.06], [.045, .042, 0])
+    s.veste([(0, .01, .015, .170, .155, .8), (.30, .01, .015, .160, .145, 1), (.62, 0, .015, .155, .135, .9), (.88, 0, .012, .158, .122, .5), (1.02, 0, .012, .168, .108, .3),
+             (1.12, 0, .015, .150, .094, .2), (1.19, 0, .02, .088, .080, 0)], 17, .030, 4, .30, apre)
+    s.veste([(0, .005, -.02, .145, .145, 1), (.35, .0, -.012, .128, .122, .9), (.70, 0, -.004, .112, .105, .5), (.84, 0, -.002, .100, .090, .3), (1.0, 0, -.008, .118, .096, .1), (1.10, 0, 0, .10, .08, 0)], 11, .022, 9, .1)
+    s.rullo((-.058, .84, -.074), (.058, .84, -.074), .012)                                  # cintura
     for k in (-1, 1):                                                                       # bordi del manto
-        s.rulli(catena(curva([(k * .055, 1.10, -.085), (k * .115, .90, -.125), (k * .125, .60, -.135), (k * .105, .25, -.150), (k * .10, .01, -.165)], 3), .015, .024), .012)
+        s.rulli(catena(curva([(k * .085, 1.13, -.050), (k * .140, .92, -.046), (k * .142, .60, -.052), (k * .146, .25, -.058), (k * .154, .01, -.064)], 3), .014, .020), .020)
+    for x, z, l in ((-.05, -.128, .80), (.02, -.134, .62), (.075, -.118, .72)):              # pieghe lunghe della veste
+        s.rulli(catena(curva([(x * .8, l, -.095), (x * .9, .45, z * .92), (x * 1.2 + .015, .02, z * 1.22)], 3), .006, .016), .014)
     # testa e velo
-    s.rullo((0, 1.12, .0), (0, 1.20, -.012), .042)
-    s.palla((0, 1.275, -.030), (.054, .076, .064))
-    s.palla((0, 1.305, .004), (.074, .088, .080))
-    s.rullo((0, 1.28, .020), (0, 1.12, .030), .074, .105, .03)                              # il velo dietro, fino alle spalle
-    s.rulli(catena([(0, 1.292, -.094), (0, 1.268, -.103)], .008, .012), .008)             # naso
-    s.palla((0, 1.212, -.072), (.022, .016, .018))                                         # mento
-    s.palla((0, 1.236, -.086), (.017, .008, .012), morbido=.006)
+    s.rullo((0, 1.12, .0), (0, 1.21, -.014), .038)
+    s.palla((0, 1.283, -.034), (.050, .074, .062))
+    s.palla((0, 1.312, .002), (.068, .084, .076))
+    s.rullo((0, 1.29, .018), (0, 1.12, .026), .068, .098, .03)                              # il velo dietro, fino alle spalle
+    s.rulli(catena([(0, 1.302, -.096), (0, 1.277, -.106)], .007, .011), .007)              # naso
+    s.palla((0, 1.219, -.076), (.020, .015, .018))                                          # mento
+    s.palla((0, 1.245, -.090), (.016, .008, .012), morbido=.006)
     for k in (-1, 1):
-        s.rulli(catena(curva([(0, 1.388, -.030), (k * .060, 1.365, -.052), (k * .082, 1.29, -.040), (k * .088, 1.20, -.030), (k * .115, 1.10, -.055)], 3), .020, .026), .016)
-        # braccia sotto il manto, avambracci e mani attorno al globo
-        s.rulli(catena([(k * .150, 1.07, .0), (k * .178, .90, -.045)], .056, .050))
-        s.rulli(catena([(k * .178, .90, -.045), (k * .100, .985, -.165)], .044, .030))
-        s.palla((k * .082, 1.01, -.185), (.022, .038, .030))
+        s.palla((k * .021, 1.300, -.092), (.011, .006, .008), morbido=.004)                # palpebre
+        s.rulli(catena(curva([(0, 1.392, -.030), (k * .054, 1.370, -.056), (k * .074, 1.30, -.046), (k * .080, 1.21, -.036), (k * .105, 1.10, -.058)], 3), .017, .024), .014)
+        # braccia sotto il manto, avambracci scoperti e mani ai lati del globo
+        gomito, polso = (k * .128, .93 if k > 0 else .89, -.075), (k * .078, 1.050, -.160)
+        s.rulli(catena([(k * .108, 1.085, .004), gomito], .050, .038), .03)
+        s.rulli(catena([gomito, polso], .033, .022), .012)
+        s.palla((k * .076, 1.088, -.178), (.018, .036, .028), morbido=.010)
         for j in range(4):
-            s.rullo((k * (.082 - .004 * j), 1.02 + .012 * j, -.192 - .012 * j), (k * (.052 - .006 * j), 1.055 + .010 * j, -.232), .0095, .008, .004)
-    s.palla((0, 1.035, -.205), .070, morbido=.006)
-    v, t, n, luce = s.pelle(4200, 1, .035)
+            s.rulli(catena([(k * .078, 1.105 + .004 * j, -.168 - .013 * j), (k * (.072 - .006 * j), 1.140 + .004 * j, -.178 - .015 * j), (k * (.048 - .006 * j), 1.168, -.188 - .013 * j)], .0095, .0075), .004)
+    s.palla((0, 1.108, -.174), .076, morbido=.005)
+    v, t, n, luce = s.pelle(5600, 4, .030)
     return v * alta / 1.40, t, n, luce
 
 
