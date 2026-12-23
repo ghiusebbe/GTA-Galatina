@@ -1,0 +1,140 @@
+{
+ "_note": "0 = centro della torre; x verso sud-est (a destra di chi guarda la porta), d verso sud-ovest (la strada), z = altezza nel modello: la soglia della porta sta a 0.85. Quattro fotocamere e tutta la forma (scarpa, orlo, dodici nicchie, porta) risolte insieme, con la quota di gronda della Carta Tecnica e la pianta delle foto aeree come scala, non con Tools/fotocamera_foto.py: rilanciarlo le peggiora.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "punti": {
+  "O1": [
+   -4.0,
+   11.29,
+   3.89
+  ],
+  "O0": [
+   -4.93,
+   0.85,
+   4.85
+  ],
+  "S1": [
+   3.99,
+   11.29,
+   3.89
+  ],
+  "S0": [
+   4.99,
+   0.85,
+   4.85
+  ],
+  "E1": [
+   3.99,
+   11.29,
+   -3.87
+  ],
+  "E0": [
+   4.99,
+   0.85,
+   -4.94
+  ],
+  "N1": [
+   -4.0,
+   11.29,
+   -3.87
+  ],
+  "N0": [
+   -4.93,
+   0.85,
+   -4.94
+  ],
+  "PT": [
+   0.14,
+   3.4,
+   4.62
+  ]
+ },
+ "_punti": "x, z, d. O, S, E, N = spigoli (1 in cima, 0 a terra); PT = architrave della porta",
+ "foto": {
+  "commons_garrisi_2008_porto": {
+   "file": "commons_garrisi_2008_porto.jpg",
+   "originale": "08A - Torre di San Foca (Melendugno).jpg",
+   "lato": [
+    1920,
+    1280
+   ],
+   "camera": [
+    0.9626,
+    -0.16126,
+    2.23398,
+    -0.03351,
+    30.85045,
+    -0.68494,
+    -23.1292,
+    0.00808,
+    -0.00063
+   ]
+  },
+  "commons_garrisi_2008_porta": {
+   "file": "commons_garrisi_2008_porta.jpg",
+   "originale": "08B - Torre di San Foca (Melendugno).jpg",
+   "lato": [
+    1920,
+    1285
+   ],
+   "camera": [
+    0.75716,
+    -0.13709,
+    -0.71791,
+    0.00526,
+    -19.75145,
+    1.77787,
+    17.45822,
+    0.02429,
+    0.01948
+   ]
+  },
+  "commons_ashoppio_2022": {
+   "file": "commons_ashoppio_2022.jpg",
+   "originale": "Melendugno - Torre San Foca.jpg",
+   "lato": [
+    1920,
+    1442
+   ],
+   "camera": [
+    0.79256,
+    -0.27191,
+    1.14522,
+    0.00651,
+    19.05941,
+    1.54388,
+    8.87497,
+    0.0012,
+    -0.00088
+   ]
+  },
+  "commons_florixc_2011": {
+   "file": "commons_florixc_2011.jpg",
+   "originale": "Torre San Foca notturna.jpg",
+   "lato": [
+    1280,
+    960
+   ],
+   "camera": [
+    1.02245,
+    -0.22455,
+    -0.83609,
+    -0.02111,
+    -15.00774,
+    1.94952,
+    13.35692,
+    -0.00916,
+    -0.00486
+   ]
+  }
+ }
+}
