@@ -67,6 +67,10 @@ $L controlla 402                          # raggi da fuori: a sportelli chiusi d
 - Parabrezza che di fianco finisce sul filo della porta (585, montante sottile): il taglio si porta via schegge della sua cornice.
   `"traverse": "scocca"` (i pezzi che vanno da un fianco all'altro restano interi sulla scocca) e `"profondo_su": 0.014` (sopra la
   cintura lo sportello prende solo i primi 14 mm dalla pelle). Solo dove serve: le altre auto non cambiano.
+- **Auto scoperta, senza finestrini** (507): `"scoperta": [y0, y1]` (il tratto dove sopra la porta c'è il cielo), `"cintura": [[y, z], [y, z]]`
+  (1,5-2 cm sotto il filo alto), `"pannello": [r, g, b]`. La linea in alto corre sul filo della porta, 1-2 mm sopra. Niente vetro, niente
+  battuta lassù; il rivestimento della vasca davanti alla porta lo toglie il convertitore, se guarda verso il centro e sta entro 13 cm dal pannello.
+  Plancia: unico pezzo da un fianco all'altro con `"traverse": "scocca"`, staccata di mezzo millimetro dalla lamiera, se no viene tagliata.
 - **Officina**: la ricetta disegna solo il solco della portiera (`solco_vista`) e lascia lo sportello **attaccato** alla
   scocca, coi vetri `Glass_Driver`/`Glass_Passanger` (deflettore compreso). Niente pezzi `Door_*` tagliati nella ricetta.
 - Se cambia la carrozzeria di un'auto (ricetta rifatta, zip nuovo, `lunghezza` diversa) la linea va riletta: è in

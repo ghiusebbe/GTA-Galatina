@@ -32,7 +32,7 @@ SCRITTA = 0.18                      # larghezza della scritta del modello
 # 405: lo stemma nella parte larga dello scudetto, la scritta sul bordo del baule sopra i fanali.
 # 585: lo stemma in alto nello scudo grande, come nel disegno.
 QUOTE = {"405": {"ant": 0.355, "post": 0.61}, "427": {"ant": 0.41, "post": 0.76},
-         "585": {"ant": 0.45}}
+         "507": {"ant": 0.415}, "585": {"ant": 0.45}}
 
 
 def bbox(o):

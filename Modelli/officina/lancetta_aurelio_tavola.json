@@ -1,0 +1,10 @@
+{
+ "fonte": "getoutlines.com, CC BY 4.0. Tavola 'Lancia Aurelia B24S 1956' (https://getoutlines.com/blueprints/26464/1956-lancia-aurelia-b24s-tag-blueprints, 1211x1411 px, 284 px/m), quattro viste a colori alla stessa scala; qui raddoppiata a 568 px/m e ridotta alla sagoma piena. Scala dal passo 2,45; tornano lunghezza 4,19 (scheda 4,20), larghezza 1,56 (scheda 1,555), carreggiate 1,31 / 1,30 (scheda 1,288 / 1,30). Da sopra il lato basso ha l'ombra: si usa la meta' alta specchiata.",
+ "soglia": 128,
+ "viste": {
+  "fianco": {"box": [0, 0, 2422, 712], "origine": [1100, 706], "scala": 568, "assi": [1, -1], "ruote": [[404, 520, 186], [1796, 520, 186]]},
+  "sopra": {"box": [0, 800, 2422, 1712], "origine": [1100, 1254], "scala": 568, "assi": [1, 1]},
+  "fronte": {"box": [0, 1808, 930, 2494], "origine": [472, 2486], "scala": 568, "assi": [1, -1]},
+  "dietro": {"box": [1440, 1808, 2422, 2496], "origine": [1905, 2492], "scala": 568, "assi": [-1, -1]}
+ }
+}
