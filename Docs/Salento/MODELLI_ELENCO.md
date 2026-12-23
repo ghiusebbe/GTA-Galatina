@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 78 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 82 modelli propri sulla mappa | 8 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
@@ -66,6 +66,7 @@ Stato dei modelli fatti:
 | Otranto | Faro di Punta Palascia | `punta_palascia` | in gioco | nuovo, dic 2026, misurato su sette foto: torre di 32,6 m, casa dei fanalisti, deposito con la scala esterna, casotto, cortile e punta rocciosa; 23.035 triangoli (13.393 da lontano); lato verso il mare stimato; di notte la luce gira (un lampo ogni 5 s); non ancora visto in gioco |
 | Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | rifatto il 23/12/2026, senza Blender (`Tools/modelli/leuca_faro.py`), misurato sulle foto: torre ottagonale bianca, porta verso il piazzale (prima era girato al contrario), lanterna con la lente; 4.397 triangoli (1.143 da lontano); lato mare in parte stimato; di notte la luce gira (tre lampi ogni 15 s); non ancora visto in gioco (vedi `Tools/sorgenti/leuca_faro/LEGGIMI.md`) |
 | Galatone | Chiesa Madre (Collegiata dell'Assunta) | `galatone_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su due foto con la fotocamera ricostruita, ortofoto e Carta Tecnica: facciata di carparo a tre ordini alta 25 m, con la bifora sotto il frontone spezzato, le balaustre, le nicchie e le mensole dell'attico; navata coi finestroni, transetto, campanile a tre piani; 56.994 triangoli (15.514 da lontano); stimati retro e fianco destro; non ancora vista in gioco; fonti in `Tools/sorgenti/galatone_chiesa_madre` |
+| Galatone | Castello (Palazzo marchesale Belmonte Pignatelli) | `galatone_castello` | in gioco | nuovo, 23/12/2026, sulle piante del rilievo, cinque foto con la fotocamera ricostruita, ortofoto e Carta Tecnica: torre a scarpa di 17 m con la torretta della scala, portale del 1698 a colonne bugnate, palazzo di tre piani con l'angolo smussato e lo stemma, cortile con gli archetti in cui si entra a piedi, scuderia e frantoio; 35.493 triangoli (11.247 da lontano); stimati via Castello, via Garibaldi e il retro; stanze chiuse; non ancora visto in gioco; fonti in `Tools/sorgenti/galatone_castello` |
 | Galatone | Santuario del Crocifisso della Pietà | `galatone_crocifisso` | in gioco | nuovo, dic 2026, misurato su quattro foto e sulle ortofoto: facciata di 19 m a tre ordini in carparo, con i quattro Evangelisti, il Cristo sul portale, i santi e gli angeli in cima; cupola ottagonale a coppi, campanile del 1702; 137.917 triangoli (25.000 da lontano); stimati retro, fianco sinistro e volti delle statue (vedi `Tools/sorgenti/galatone_crocifisso/LEGGIMI.md`); non ancora visto in gioco |
 | Maglie | Duomo di San Nicola (Collegiata) e campanile | `maglie_duomo` | in gioco | nuovo, dic 2026, misurato su dieci foto e sull'ortofoto: facciata ondulata di 21 m a due ordini, portale coi putti, drappi scolpiti alle campate d'angolo, campanile del 1686-1690 alto 47 m con la cupola di maiolica; 139.375 triangoli (25.000 da lontano); stimati fianco destro, parti basse del retro e tetti (vedi `Tools/sorgenti/maglie_duomo/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
@@ -100,6 +101,7 @@ Stato dei modelli fatti:
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026 |
 | Otranto | Basilica di San Pietro | `otranto_san_pietro` | in gioco | nuova, 23/12/2026, sulle misure di sei foto e delle ortofoto: chiesetta bizantina a croce greca di 9,6 m per lato, quattro bracci a capanna coi coppi, tamburo tondo, tre absidi col tetto a lastre, archi ciechi, conci e rappezzi al posto giusto, porta a griglia, campaniletto a vela; 18.171 triangoli (8.573 da lontano, collisioni 600); senza interno; stimati i tetti e la cima del tamburo (vedi `Tools/sorgenti/otranto_san_pietro/LEGGIMI.md`); non ancora vista in gioco |
 | Porto Cesareo | Torre Cesarea | `portocesareo_torre` | in gioco | dicembre 2026 |
+| San Cataldo | Faro di San Cataldo | `sancataldo_faro` | in gioco | nuovo, 23/12/2026, sulle misure di cinque foto e delle ortofoto: torre ottagonale bianca del 1897 (lanterna a 24,4 m dalla strada), casa dei fanalisti con cornicione e persiane, due scale, casotto con loggia, cortile rialzato, recinto scrostato, casottino; 13.375 triangoli (9.453 da lontano, collisioni 416); di notte la luce è fissa: 2 s accesa, 3 spenta; stimati cancello, porte dei casotti e profondità della loggia (vedi `Tools/sorgenti/sancataldo_faro/LEGGIMI.md`); non ancora visto in gioco |
 | Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026; di notte la luce è fissa: 2 s accesa, 2 spenta |
 | Tricase | Palazzo Gallone e Piazza Pisanelli | `tricase_palazzo_gallone` | in gioco | dicembre 2026 |
 | Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | rifatta dic 2026 con le misure da sei foto: 19,6 m al colmo, lesene a coppie, stemma con chiavi e civetta, scudi sabaudi, volute con ghirlanda, ore romane, due campane, pilastro d'angolo col trofeo d'armi (non un leone); 29.970 triangoli (14.840 da lontano); retro e fianco stimati; nuova versione non ancora vista in gioco |
@@ -116,6 +118,8 @@ Stato dei modelli fatti:
 | Campagna | Arredi dei campi: fichi d'India, vigne, orti, balle, serra, pannelli solari, casolari (3), pozzo, vasca, menhir, dolmen, specchia, traìno, palo della luce... | `Props/` (28 pezzi) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/campagna_arredi.py`, 12-1.550 triangoli l'uno |
 | Campagna | Uliveto di nonna Tetta (inventato) | `uliveto_nonna`, `uliveto_bruciato_1`..`3`, `uliveto_ceppo_1`..`2`, `uliveto_cartello` | scritto, da provare in gioco | 22/12/2026; casolare in tufo mezzo crollato in cui si entra, cancello, aia, reti, ulivi bruciati e tagliati, cartello del parco agrivoltaico: 2.400 triangoli il modello, 130-550 gli alberi. Gli ulivi sani e secchi sono quelli della campagna. `Tools/modelli/uliveto_nonna.py` scrive anche la riga del luogo in `world.json` |
 | Casarano | Scalinate di Via Roma, muro e terrazza del giardino dell'Immacolata | `casarano_scalinate` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/casarano_scalinate.py`): quattro scalinate, muri di sostegno e parapetti fra i livelli del terreno; 817 triangoli. Pianta e quote dalla Carta Tecnica; gradini, pietra e parapetti stimati, senza foto da terra (`Tools/sorgenti/casarano_via_roma/LEGGIMI.md`) |
+| Ugento | Cattedrale di Santa Maria Assunta | `ugento_cattedrale` | in gioco | nuova, 23/12/2026, misurata su cinque foto con la fotocamera ricostruita, ortofoto e quote della Regione: facciata neoclassica di 20 m col grande timpano, pronao a quattro colonne ioniche con l'iscrizione, porta di bronzo, stemma del vescovo Bruni, navata, transetto, coro e campanile; 47.555 triangoli (10.895 da lontano); stimati le facce del campanile, le finestre dei fianchi e il retro; non ancora vista in gioco; fonti in `Tools/sorgenti/ugento_cattedrale` |
+| Ugento | Castello di Ugento | `ugento_castello` | in gioco | nuovo, 23/12/2026, misurato su otto foto con la fotocamera ricostruita, ortofoto e quote della Regione: torre angioina tonda, torre quadrata coi pinnacoli, bastione con le due logge, portone su Via Castello e cortile in cui si entra, con la balconata sulle arcate bugnate; 39.913 triangoli (13.767 da lontano); stimati l'ala sul fossato, il lato di ponente e i colmi dei tetti; fossato e giardino non fatti; non ancora visto in gioco; fonti in `Tools/sorgenti/ugento_castello` |
 | Ugento | Muri e scalinate attorno a Via Castello, Via Monterotto e Via dei Cesari | `ugento_muri` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/ugento_muri.py`): sette scalinate nei vicoli, muri di sostegno, parapetti e il marciapiede di Via Castello fra i livelli del terreno; 2974 triangoli. Pianta e quote dal Database Topografico della Regione Puglia; pietra, parapetti e numero di alcuni gradini stimati (`Tools/sorgenti/ugento_muri/LEGGIMI.md`) |
 | Tricase | Quercia Vallonea, detta dei Cento Cavalieri | `tricase_quercia` | scritto, da provare in gioco | 22/12/2026; al suo posto vero, sulla strada per il mare (prima era in mezzo alle case). Chioma di 32 m con la pianta delle ortofoto, tronco di 4,25 m di giro, rami veri sotto, recinto di muretti a secco, slargo per l'auto e tabella: 17.800 triangoli. Fatta su una foto sola da terra: lato ovest e disegno dei rami stimati (`Tools/sorgenti/tricase_quercia`). `Tools/modelli/tricase_quercia.py` scrive anche la riga del luogo in `world.json` |
 | Tuglie | Chiesa Madre di Maria SS. Annunziata, torre dell'orologio, canonica e campanile | `tuglie_chiesa_madre` | scritto, da provare in gioco | nuovo, 22/12/2026: facciata a due ordini con le volute, torre del 1884 coi due quadranti, sagrato rialzato con scale e balaustra, canonica ocra, campanile del 1831, vasche e dissuasori della piazza; 61.363 triangoli (15.579 da lontano). Misurata su due foto e controllata con la Carta Tecnica e l'ortofoto; stimati retro e fianco destro (vedi `Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md`) |
@@ -172,10 +176,10 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py`; la ri
 
 71 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (14)**: 401, 402, 404, 405, 426, 427, 436, 481, 507, 523, 540, 541, 585, 600.
+- **Nostri, dall'officina (15)**: 401, 402, 404, 405, 426, 427, 436, 481, 507, 523, 540, 541, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
-- **Ancora il modello semplice (8), da rifare** nello stile della serie:
+- **Ancora il modello semplice (7), da rifare** nello stile della serie:
 
 | Voce | Veicolo | Ispirato a |
 |---|---|---|
@@ -186,7 +190,6 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py`; la ri
 | 482 | Fiet Scudetto | Fiat Scudo |
 | 499 | OMM Gattino | OM Leoncino |
 | 531 | Lamborghina Trattore R1 | trattori Lamborghini |
-| 580 | Maserotti Cinqueporte | Maserati Quattroporte |
 
 Gli ultimi fatti o rifatti:
 
@@ -205,6 +208,7 @@ Gli ultimi fatti o rifatti:
 | 426 | Fiet Cromo | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_cromo.py`), la prima serie del 1985, da due disegni riportati alla stessa scala, dalla scheda tecnica e da due foto dell'epoca; prima era il modello semplice. 25.000 triangoli. Stimati interni, sotto, tergicristalli e antenna; colori di paraurti e fanali guardati sulle foto |
 | 405 | Alfa Remo 165 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/alfaremo_165.py`), la prima serie di fine anni '80, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 28.400 triangoli. Stimati interni, sotto, tergicristalli e antenna; colori della fascia, dello scudetto e dei fanali guardati sulle foto; cerchi della raccolta, i più vicini ai veri |
 | 585 | Lancetta Flavio | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_flavio.py`), l'ultima serie del 1971 con lo scudo grande, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 28.800 triangoli. Targa nera. Stimati interni, sotto e tergicristalli; cromature, colori dei fanali e listelli guardati sulle foto; cerchi della raccolta, i più vicini ai veri |
+| 580 | Maserotti Cinqueporte | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/maserotti_cinqueporte.py`), la serie tonda del 2008-2012, da un disegno a quattro viste e la scheda tecnica; prima era il modello semplice. 33.900 triangoli. Stimati interni, sotto, dentro dei fari, profondità di griglia e prese d'aria; cerchi della raccolta comune |
 | 540 | Alfa Remo Giulietto | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/alfaremo_giulietto.py`), la cinque porte del 2010, da un disegno a tre viste, due foto e la scheda tecnica; prima era il modello semplice con la targa nera: ora ha la targa di oggi, di lato allo scudetto. 28.400 triangoli. Stimati interni, sotto e rete delle prese d'aria; cerchi della raccolta |
 | 507 | Lancetta Aurelio | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_aurelio.py`), la scoperta a due posti del 1956, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice, una berlina: ora è di classe sportiva. 22.000 triangoli. Targa nera. Senza capote né finestrini. Stimati strumenti, pannelli delle porte, rivestimento e sotto; ruote a raggi della raccolta |
 | 404 | Fiet Bassa Marea SW | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_marea.py`), la familiare di fine anni '90, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 27.300 triangoli. Stimati interni, sotto, disegno dei cerchi e antenna; freccia laterale, sportellino del serbatoio, fari e fanali guardati sulle foto |
@@ -234,14 +238,13 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
-| Ugento | Castello; Cattedrale di Santa Maria Assunta | ha solo la stazione uguale per tutti |
 | Noha | Torre dell'orologio e Casiceddhre | |
 | Cutrofiano | da scegliere | la Fornace delle ceramiche è una scatola con un camino |
 | Sogliano Cavour | da scegliere | il Frantoio ipogeo (fittizio) è una scatola con l'insegna |
 | Corsano | da scegliere, per esempio la Chiesa di Santa Sofia | ha solo la stazione uguale per tutti |
 | Salice Salentino | da scegliere, per esempio la Chiesa di Santa Maria Assunta | ha solo la stazione uguale per tutti |
 | Aradeo | da scegliere, per esempio la Porta Medievale | ha solo la stazione uguale per tutti |
-| San Cataldo | Faro e molo di Adriano | |
+| San Cataldo | Molo di Adriano (il faro c'è) | |
 | San Foca | Torre di San Foca | generica |
 | Torre Colimena | Torre Colimena | generica |
 
@@ -250,7 +253,6 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Paese | Edifici |
 |---|---|
 | Lecce | Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
-| Galatone | Castello |
 | Gallipoli | San Francesco d'Assisi, Santa Maria della Purità, Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
 | Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |

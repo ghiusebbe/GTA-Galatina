@@ -1,0 +1,10 @@
+{
+ "fonte": "getoutlines.com 'Maserati Quattroporte 2010' (https://getoutlines.com/blueprints/16445/2010-maserati-quattroporte-sedan-blueprints, CC BY 4.0), 2197x1071 px al tratto, quattro viste alla stessa scala: 295,7 px/m dal passo 3,064.",
+ "soglia": 200,
+ "viste": {
+  "fianco": {"box": [640, 2, 2196, 445], "origine": [1384, 437], "scala": 295.7, "assi": [1, -1], "ruote": [[931, 339, 103], [1837, 339, 103]], "semi": [[1384, 420], [660, 425]]},
+  "fronte": {"box": [30, 465, 650, 912], "origine": [338, 905], "scala": 295.7, "assi": [1, -1], "semi": [[338, 890]]},
+  "dietro": {"box": [8, 2, 640, 443], "origine": [322.5, 436], "scala": 295.7, "assi": [-1, -1], "semi": [[322, 420]]},
+  "sopra": {"box": [660, 456, 2190, 1052], "origine": [1384, 754], "scala": 295.7, "assi": [1, 1]}
+ }
+}
