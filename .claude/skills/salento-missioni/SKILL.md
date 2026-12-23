@@ -110,7 +110,10 @@ migliaia di volte coi numeri di `Core/Weapons.cs` e `Core/PedAI.cs`. Cose impara
 - **Le doppiette nemiche da vicino sono letali** (10 punti vita al secondo l'una a 8 m): mai più di due, e mai in
   uno spazio stretto.
 - **Quattro con la mazza insieme non si reggono**: chi prende una mazzata resta a terra 2,4 s e da terra non colpisce
-  (i nemici con la mazza aspettano che si rialzi, poi riparte la rissa). Massimo tre.
+  (i nemici con la mazza aspettano che si rialzi, poi ripartono uno alla volta). Massimo tre.
+- **Le risse sono simulate anche loro** (`rissa()` nello stesso script): il giocatore del modello resta fermo e colpisce,
+  quindi il «poco pratico» contro tre mazze perde quasi sempre. Se un giocatore vero dice che una rissa non si vince,
+  si toglie un nemico alla missione; i tempi delle regole (`PedAI.AttesaRialzo*`, `TurnoRissa`) valgono per tutte.
 - **`giveWeapon` cambia l'arma in mano**: dare la doppietta contro quattro pistole a 20 m peggiora le cose. Dai
   l'arma giusta per la distanza dello scontro.
 - **I nemici sono vivi anche durante un `message`**: prima il messaggio, poi `spawnPeds`. Nei `dialogue` invece

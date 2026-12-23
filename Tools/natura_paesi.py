@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
 """
 Il verde vero dentro un paese: dove ci sono pineta, macchia, prato secco, campi e roccia invece del lastricato, e dove sta
-ogni albero. Serve ai paesi con una collina o un promontorio in mezzo (Leuca): senza, il gioco lastrica tutto il centro.
+ogni albero. Serve ai paesi con una collina, una pineta o lo scoglio in mezzo (Leuca, le marine): senza, il gioco lastrica tutto il centro.
 
 Scrive in Resources/Salento/towns/<paese>.json (lo legge Scripts/World/Natura.cs):
   natura     griglia di quadretti da 3,5 m attorno al centro: {cella, lato, tratti}; tratti = classe, quanti, classe, quanti...
-             per righe da sud a nord. Classi come in Suolo.cs (1 campo, 2 incolto, 3 pineta, 4 macchia, 6 roccia); 0 = paese,
+             per righe da sud a nord. Classi come in Suolo.cs (1 campo, 2 incolto, 3 pineta, 4 macchia, 5 spiaggia, 6 roccia); 0 = paese,
              7 = spiazzo pavimentato (moli, cortili grandi) anche dove il gioco non lastricherebbe
   piante     tipo (0 pino, 1 leccio o lentisco, 2 ulivo), x, y, larghezza della chioma in metri di ogni albero
   sentieri   sentieri, gradini e scalinate di OpenStreetMap che osm_to_salento.py salta: {kind, width, points}; "cascata" = la
              scarpata di massi fra due scalinate monumentali gemelle
   oggetti    i monumenti di OpenStreetMap con la loro forma (statua, croce, colonna, obelisco, scultura, targa)
-  ways[]     asfalto 1 = in OpenStreetMap la via è asfaltata (nel centro il gioco la farebbe a chianche);
-             marciapiede 0 dove la via passa in mezzo al verde
+  ways[]     marciapiede 0 dove la via passa in mezzo al verde
 
 Da dove viene: contorni di campi, incolti, boschi, rocce, cortili pavimentati e strade dal DBT della Regione Puglia
 (come dettagli_citta.py); chiome degli alberi e roccia nuda dai colori della foto aerea regionale del 2023, a 50 cm.
 La foto serve solo per misurare: resta in Tools/orto_cache/, fuori dal progetto.
 
-Uso:  python3 Tools/natura_paesi.py leuca [--anteprima <file.png>]      (per ultimo, dopo viabilita.py)
+Uso:  python3 Tools/natura_paesi.py <paese> [--anteprima <file.png>]      (per ultimo, dopo viabilita.py)
 Richiede numpy e pillow. Rilanciarlo dà lo stesso risultato.
 Dati © OpenStreetMap contributors (ODbL), © Regione Puglia - SIT Puglia (DBT 2006, ortofoto 2023).
 """
@@ -43,9 +42,9 @@ ORTO = ("http://webapps.sit.puglia.it/arcgis/rest/services/BaseMaps/Ortofoto2023
 CACHE = os.path.join(QUI, "orto_cache")
 TERRA = 6378137.0
 CELLA, PX = 3.5, 0.5                     # m: quadretto della griglia, pixel della foto
-CAMPO, INCOLTO, PINETA, MACCHIA, ROCCIA, SPIAZZO = 1, 2, 3, 4, 6, 7
+CAMPO, INCOLTO, PINETA, MACCHIA, SABBIA, ROCCIA, SPIAZZO = 1, 2, 3, 4, 5, 6, 7
 PINO, ALBERO, ULIVO = 0, 1, 2
-COLORI = {CAMPO: (190, 96, 60), INCOLTO: (214, 200, 130), PINETA: (30, 110, 50), MACCHIA: (130, 160, 80), ROCCIA: (225, 222, 214), SPIAZZO: (150, 140, 190)}
+COLORI = {CAMPO: (190, 96, 60), INCOLTO: (214, 200, 130), PINETA: (30, 110, 50), MACCHIA: (130, 160, 80), SABBIA: (250, 225, 120), ROCCIA: (225, 222, 214), SPIAZZO: (150, 140, 190)}
 
 
 class Paese:
@@ -117,9 +116,9 @@ class Paese:
 
 
 def terraferma(d, x, y):
-    """La maschera terra/mare del paese (Tools/porti.py) nei punti dati: (è terra, è già cemento o sabbia)."""
+    """La maschera terra/mare del paese (Tools/porti.py) nei punti dati: (è terra, è cemento, è sabbia)."""
     if not d.get("maskSize"):
-        return np.ones(x.shape, bool), np.zeros(x.shape, bool)
+        return np.ones(x.shape, bool), np.zeros(x.shape, bool), np.zeros(x.shape, bool)
     n, mezzo = d["maskSize"], d.get("maskHalf") or d["radius"]
 
     def leggi(tratti):
@@ -133,7 +132,7 @@ def terraferma(d, x, y):
     r, c = (((v + mezzo) / d["maskCell"]).astype(int) for v in (y, x))
     fuori_griglia = (r < 0) | (c < 0) | (r >= n) | (c >= n)
     r, c = r.clip(0, n - 1), c.clip(0, n - 1)
-    return leggi(d["maskRuns"])[r, c] | fuori_griglia, (leggi(d["cemento"]) | leggi(d["sabbia"]))[r, c] & ~fuori_griglia
+    return leggi(d["maskRuns"])[r, c] | fuori_griglia, leggi(d["cemento"])[r, c] & ~fuori_griglia, leggi(d["sabbia"])[r, c] & ~fuori_griglia
 
 
 def coppie(p):
@@ -209,14 +208,20 @@ def elabora(nome, anteprima=None):
     natura = p.dbt(20) | p.dbt(21) | p.dbt(24) | p.dbt(27, "F_NTER_TY", ("01",))
     giardini = p.dbt(38) | p.dbt(19)                      # pertinenze delle case: orti, uliveti, cortili... lo dice la foto
     mare = (f[..., 2] > f[..., 0] + 12) & (sfuma(lum, 6) < 110)
-    monumenti(p)
+    if nome == "leuca":           # negli altri paesi le forme dei monumenti le scrive monumenti.py
+        monumenti(p)
     cancelli(p)
     case = p.maschera([coppie(b["points"]) for b in d["buildings"]])
     vie = p.maschera(linee=[(coppie(w["points"]), w["width"] + 0.5) for w in d["ways"] if w["kind"] not in ("footway", "track", "rail")])
     via_la_scalinata(p)
     slarghi = p.maschera([coppie(a["points"]) for a in d["areas"] if a["kind"] in ("piazza", "parcheggio", "campo")])
     q = (np.arange(p.px) + 0.5) * PX - p.mezzo
-    terra_vera, porto = terraferma(d, *np.meshgrid(q, -q))
+    terra_vera, cemento, sabbia = terraferma(d, *np.meshgrid(q, -q))
+    porto = cemento | sabbia
+    riva = sfuma(~terra_vera, 40) > 0.02
+    # acqua bassa e scogli con le alghe: verdi, ma non sono cespugli (il cemento delle banchine è grigio, i cespugli sono scuri e senza blu)
+    alghe = riva & (f[..., 2] > f[..., 0] - 14) & (f[..., 1] > f[..., 0] + 10)
+    mare |= alghe
     # oltre il cerchio del paese la mappa è un'altra (accorciata)
     aperto = ~(p.dbt(50) | p.dbt(51) | slarghi | vie | allarga(case, 1.5)) & terra_vera & (fuori(d, *np.meshgrid(q, -q)) < 5)
     aperto_o_scala = terra_vera & ~(slarghi | vie | allarga(case, 1.5))
@@ -252,10 +257,13 @@ def elabora(nome, anteprima=None):
     for _ in range(3):
         classe[(classe == 0) & (celle(aperto & ~porto, lato) > 0.5) & (sfuma(classe == SPIAZZO, 3) > 0.35)] = SPIAZZO
 
-    d["sentieri"], asfaltate = da_osm(p, (classe > 0) & (classe < SPIAZZO))
+    d["sentieri"] = da_osm(p, (classe > 0) & (classe < SPIAZZO))
     # attorno ai gradini niente lastricato: c'è la collina
     gradoni = celle(p.maschera(linee=[(coppie(v["points"]), 14) for v in d["sentieri"] if v["kind"] == "scalinata"]) & aperto_o_scala, lato) > 0.5
     classe[gradoni & (classe == 0) & (sfuma(classe > 0, 7) > 0.3)] = INCOLTO
+    classe[(classe > 0) & (celle(alghe, lato) > 0.35)] = ROCCIA
+    # la spiaggia la stende già il gioco: qui serve a non coprirla di lastricato
+    classe[celle(sabbia & aperto_o_scala, lato) > 0.5] = SABBIA
     togli_isole(classe, celle(vie | slarghi | case | ~terra_vera, lato) > 0.02)
     fuori_piazza = lambda x, y: not slarghi[int((p.mezzo - y) / PX), int((x + p.mezzo) / PX)]                                  # noqa: E731
     for v in d["sentieri"]:
@@ -269,6 +277,9 @@ def elabora(nome, anteprima=None):
     lontano = sfuma(mare, 500) < 0.02               # a più di 250 m dal mare un albero isolato in un campo è un ulivo
     verdi = piante(p, chioma, fitto, lontano, allarga(natura | giardini, 0.5) & ~allarga(case, 1.0) & ~vie & ~scale & ~mare, classe, lato)
 
+    scoglio = celle(riva, lato) * (classe == ROCCIA) > 0.5
+    verdi = [q for q in verdi if not scoglio[min(lato - 1, int((q[2] + p.mezzo) / CELLA)), min(lato - 1, int((q[1] + p.mezzo) / CELLA))]]
+
     tratti = []
     for v in classe.ravel().tolist():
         if tratti and tratti[-2] == v:
@@ -281,7 +292,7 @@ def elabora(nome, anteprima=None):
     conta = {k: round(int((classe == v).sum()) * CELLA ** 2 / 1e4, 1) for k, v in
              (("campi", CAMPO), ("incolto", INCOLTO), ("pineta", PINETA), ("macchia", MACCHIA), ("roccia", ROCCIA), ("spiazzi", SPIAZZO))}
     print(f"{nome}: ettari {conta}; {sum(q[0] == PINO for q in verdi)} pini, {sum(q[0] == ALBERO for q in verdi)} lecci e lentischi, {sum(q[0] == ULIVO for q in verdi)} ulivi; "
-          f"{len(d['sentieri'])} sentieri e scalinate, {asfaltate} vie asfaltate")
+          f"{len(d['sentieri'])} sentieri e scalinate")
     if anteprima:
         disegna(p, f, classe, lato, verdi).save(anteprima)
 
@@ -341,7 +352,7 @@ def osm(p):
 
 def via_la_scalinata(p):
     """La scalinata è disegnata anche come area pedonale: il gioco la farebbe piazza, coi lampioni sui gradini. Qui è una scala vera."""
-    rampe = [coppie(v["points"]) for v in da_osm(p, np.zeros((1, 1), bool))[0] if v["kind"] == "scalinata"]
+    rampe = [coppie(v["points"]) for v in da_osm(p, np.zeros((1, 1), bool)) if v["kind"] == "scalinata"]
     if rampe:
         vicino = p.maschera(linee=[(q, 13) for q in rampe])
         p.d["areas"] = [a for a in p.d["areas"] if a["kind"] != "piazza" or (vicino & (m := p.maschera([coppie(a["points"])]))).sum() < 0.85 * m.sum()]
@@ -407,16 +418,14 @@ def monumenti(p):
 
 
 def da_osm(p, verde):
-    """Sentieri e scalinate che mancano fra le vie, e quali vie del paese sono asfaltate."""
+    """Sentieri e scalinate che mancano fra le vie."""
     def nel_verde(x, y):
         r, c = int((y + p.mezzo) / CELLA), int((x + p.mezzo) / CELLA)
         return 0 <= r < len(verde) and 0 <= c < len(verde) and bool(verde[r, c])
-    asfalto, sentieri = set(), []
+    sentieri = []
     for t, pts, nodo in osm(p):
         if nodo or len(pts) < 2 or "highway" not in t or t.get("indoor") == "yes":
             continue
-        if t.get("surface") == "asphalt":
-            asfalto |= {(round(a), round(b)) for a, b in pts}
         if t["highway"] not in ("steps", "path"):
             continue
         monumentale = "monumentale" in t.get("name", "").lower()
@@ -441,19 +450,15 @@ def da_osm(p, verde):
         r = p.maschera(linee=[(coppie(v["points"]), .5)])
         if getattr(p, "fatti", None) is not None and (r & p.fatti).sum() > .8 * r.sum():
             v["modello"] = True
-    n = 0
     for w in p.d["ways"]:
-        w.pop("asfalto", None)
         q = coppie(w["points"])
-        if w["kind"] in ("residential", "service", "unclassified") and sum((round(a), round(b)) in asfalto for a, b in q) > 0.6 * len(q):
-            w["asfalto"], n = 1, n + 1
         if w["kind"] in ("footway", "pedestrian", "track", "rail"):
             continue
         o = w["width"] / 2 + 4.5
         lati = [nel_verde(x - e * o * s, y + c * o * s) for x, y, c, e in lungo(q) for s in (-1, 1)]
         if lati and sum(lati) > 0.55 * len(lati):
             w["marciapiede"] = 0
-    return sentieri, n
+    return sentieri
 
 
 def scrivi(p):

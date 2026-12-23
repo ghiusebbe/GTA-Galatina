@@ -17,8 +17,8 @@ namespace Salento.World
         /// <summary>Viabilità vera (Tools/viabilita.py): senso unico (1 nel verso dei punti, -1 al contrario), limite in km/h,
         /// zona a traffico limitato, divieto di sosta. 0 = niente.</summary>
         public int senso, limite, ztl, sosta;
-        /// <summary>1 = in OpenStreetMap la via è asfaltata: resta d'asfalto anche nel centro, dove il gioco farebbe le chianche.</summary>
-        public int asfalto;
+        /// <summary>Di che cos'è fatta (Tools/viabilita.py): 1 = asfalto anche nel centro, 2 = chianche o cubetti anche fuori, 0 = decide il gioco.</summary>
+        public int fondo;
         /// <summary>Metri di carreggiata presi dai posti auto dipinti lungo la via (Tools/segnali_minori.py): il traffico sta più al centro.</summary>
         public float stalli;
         public List<float> points = new List<float>();
@@ -302,7 +302,7 @@ namespace Salento.World
                 }
                 bool isPedestrian = way.kind == "pedestrian" || way.kind == "footway" || way.kind == "living_street";
                 bool isTrack = way.kind == "track";
-                bool vicolo = VicoloStorico(way, pts, center, data);
+                bool vicolo = Lastricata(way, pts, center, data);
                 if (!isPedestrian && !isTrack)
                 {
                     // marciapiedi in pietra / lastrico sotto l'asfalto (+1.8 m per lato)
@@ -330,21 +330,21 @@ namespace Salento.World
                 }
                 float sotto = 0f;
                 Material m = isPedestrian || vicolo ? mats.Basolato
-                    : isTrack ? mats.Sterrato : mats.AsfaltoDi(way.kind, way.name, out sotto);
+                    : isTrack ? mats.Sterrato : way.fondo == 2 ? mats.Basolato : mats.AsfaltoDi(way.kind, way.name, out sotto);
                 if (isPedestrian)
                 {
                     props.Get(m).AddRibbon(pts, way.width, way.kind == "footway" ? ChiancheY + 0.002f : ChiancheY + 0.001f, true);
                     continue;
                 }
                 // l'asfalto è steso sopra: bordo verticale di 5 cm dove finisce sulle chianche o sul cemento
-                props.Get(m).AddRibbon(pts, way.width, 0.056f - sotto, false, isTrack ? 0f : 0.05f);
+                props.Get(m).AddRibbon(pts, way.width, 0.056f - sotto, way.fondo == 2, isTrack ? 0f : 0.05f);
                 // teste tonde dove la via tocca un'altra via: due strisce che si uniscono ad angolo lasciavano uno spicchio vuoto
                 foreach (var testa in new[] { pts[0], pts[pts.Count - 1] })
                     if (nodi.TryGetValue(NodeKey(testa), out var vieAlNodo) && vieAlNodo.Count > 1)
-                        props.Get(m).AddDisc(testa, way.width * 0.5f, 0.056f - sotto);
+                        props.Get(m).AddDisc(testa, way.width * 0.5f, 0.056f - sotto, way.fondo == 2);
                 // segnaletica sulle vie larghe fuori dal centro storico: mezzeria tratteggiata (3 m ogni 6, da centro abitato),
                 // linee di bordo continue sulle vie di scorrimento; niente vernice dentro gli incroci
-                if (!isTrack && way.width >= 6.5f)
+                if (!isTrack && way.width >= 6.5f && way.fondo != 2)
                 {
                     Vector3 midW = pts[pts.Count / 2];
                     if (data.Norma(new Vector2(midW.x, midW.z) - center2) >= 0.52f)
@@ -504,11 +504,12 @@ namespace Salento.World
                 MeshBatcher.FineAncora();
             }
 
-            // quartieri che OSM non ha mai disegnato: case basse lungo i parcheggi e le vie rimaste vuote
+            // quartieri che OSM non ha mai disegnato: case basse lungo i parcheggi e le vie rimaste vuote. Non dove c'è il verde
+            // vero (Natura): lì un vuoto è un prato, uno scoglio o una spiaggia, e le case ci sono già tutte
             Fase = "case nel vuoto";
             var nelVuoto = new List<List<Vector3>>();
             var giardini = new List<SiepiPaese.Giardino>();
-            yield return CaseNelVuoto(world, data, center, shift, radius, wayPts, buildingPolys, carreggiate, new System.Random(seed ^ 0x5ca1e), nelVuoto, giardini);
+            if (natura == null) yield return CaseNelVuoto(world, data, center, shift, radius, wayPts, buildingPolys, carreggiate, new System.Random(seed ^ 0x5ca1e), nelVuoto, giardini);
             if (nelVuoto.Count > 0) Debug.Log($"[Salento] {town.id}: {nelVuoto.Count} case dove OSM non ne ha");
             foreach (var casa in nelVuoto)
             {
@@ -1882,7 +1883,7 @@ namespace Salento.World
                 int sideSign = 1;
                 bool aMuro = false;   // si alternano palo e lanterna a muro (se una delle due non ci sta, si mette l'altra)
                 // sul marciapiede rialzato gli oggetti stanno a quota AltMarc, tranne nei buchi degli incroci
-                float marcW = VicoloStorico(way, pts, center, data) ? 0f : way.marciapiede >= 0f ? way.marciapiede : 1.8f;
+                float marcW = Lastricata(way, pts, center, data) ? 0f : way.marciapiede >= 0f ? way.marciapiede : 1.8f;
                 var gapsW = isPed || marcW <= 0f ? null : SidewalkGaps(pts, wi, nodi, data.ways, marcW, carreggiate);
                 float sSeg = 0f;
                 Vector3 Su(Vector3 p, float off, float s)
@@ -2738,11 +2739,11 @@ namespace Salento.World
             }
         }
 
-        /// <summary>Via del centro storico (non le strade di scorrimento): come a Galatina vera è lastricata a chianche
-        /// da muro a muro, senza asfalto né marciapiede rialzato.</summary>
-        static bool VicoloStorico(OsmWay way, List<Vector3> pts, Vector3 center, OsmTownData data)
+        /// <summary>Via del centro storico (non le strade di scorrimento): come a Galatina vera è lastricata a chianche da muro a
+        /// muro, senza asfalto né marciapiede rialzato. Non quelle che si sanno asfaltate.</summary>
+        static bool Lastricata(OsmWay way, List<Vector3> pts, Vector3 center, OsmTownData data)
         {
-            if (way.asfalto != 0 || (way.kind != "residential" && way.kind != "unclassified" && way.kind != "service")) return false;
+            if (way.fondo == 1 || (way.kind != "residential" && way.kind != "unclassified" && way.kind != "service")) return false;
             Vector3 mid = pts[pts.Count / 2];
             return data.Norma(new Vector2(mid.x - center.x, mid.z - center.z)) < 0.45f;
         }

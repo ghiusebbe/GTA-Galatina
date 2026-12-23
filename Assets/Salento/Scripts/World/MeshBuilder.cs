@@ -192,16 +192,18 @@ namespace Salento.World
             }
         }
 
-        /// <summary>Disco piano a terra (UV dalle coordinate mondo, 0.1/m): chiude lo spicchio dove due vie si uniscono
+        /// <summary>Disco piano a terra (UV dalle coordinate mondo, come AddRibbon): chiude lo spicchio dove due vie si uniscono
         /// ad angolo per la testa, ognuna con la sua striscia.</summary>
-        public void AddDisc(Vector3 c, float r, float y, int seg = 12)
+        public void AddDisc(Vector3 c, float r, float y, bool uvMondo = false, int seg = 12)
         {
             c.y = y;
+            int v = vertices.Count;
             for (int k = 0; k < seg; k++)
             {
                 float a0 = k * Mathf.PI * 2f / seg, a1 = (k + 1) * Mathf.PI * 2f / seg;
                 Spicchio(c, c + new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)) * r, c + new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1)) * r);
             }
+            for (int k = v; uvMondo && k < vertices.Count; k++) uvs[k] = new Vector2(vertices[k].x, vertices[k].z) * 0.16f;
         }
 
         /// <summary>Triangolo piano rivolto in su, qualunque sia l'ordine dei vertici.</summary>
