@@ -89,6 +89,10 @@ della libreria (`Props/`) che sta tutto alla quota del suo punto, coi soli piedi
 Un materiale di `Props/*.json` può avere `luci` (disegno in bianco dei vetri), `celle` (stanze per texture) e `accese` (quante, da 0 a 1): di notte
 quelle finestre si accendono (`Palazzo.shader`).
 
+**Cascata di Leuca**: `python3 Tools/modelli/leuca_cascata.py [--forma]` (senza Blender) rifà modello, acqua, livelli del terreno e riga in `world.json`; poi
+`Tools/terrapieni.py leuca` e `Tools/genera_rilievo.py`. L'acqua è un pezzo a parte coi materiali `ferma`, `schiuma`, `velo` e `bolle`: orari, fari e schizzi
+stanno nel campo `cascata` del luogo. Negli `arredi` un quinto numero alza il pezzo sopra il terreno (le piante sulle rocce). Fonti: `Tools/sorgenti/leuca_cascata/LEGGIMI.md`.
+
 **Monumenti di Leuca**: `python3 Tools/modelli/leuca_monumenti.py [texture] [nome...]` (senza Blender) rifà colonna della Madonna, portico, croce del 1901,
 Croce Pietrina e colonna romana; tutti `"rigido": true`. Le figure si scolpiscono con `Tools/modelli/scolpire.py`: forme semplici fuse fra loro, lisciate e
 sfoltite, con le ombre delle pieghe nella texture. La colonna e un muretto stavano dentro `leuca_basilica.fbx`: si tolgono con `Tools/togli_pezzo_fbx.py`, che

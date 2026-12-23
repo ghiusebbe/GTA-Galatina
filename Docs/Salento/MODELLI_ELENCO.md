@@ -89,6 +89,7 @@ Stato dei modelli fatti:
 | Santa Maria di Leuca | Croce del Redentore (1901) | `leuca_croce_1901` | in gioco | nuovo, 23/12/2026, stesso script: tronco di piramide con le quattro iscrizioni e la croce di pietra; 850 triangoli; non ancora visto in gioco |
 | Santa Maria di Leuca | Croce Pietrina | `leuca_croce_pietrina` | in gioco | nuovo, 23/12/2026, stesso script: pilastro ottagonale consumato con la croce di ferro; 1.318 triangoli; non ancora visto in gioco |
 | Santa Maria di Leuca | Colonna romana della cascata | `leuca_colonna_romana` | in gioco | nuovo, 23/12/2026, stesso script; 11.788 triangoli; capitello e piedistallo in parte stimati; non ancora visto in gioco |
+| Santa Maria di Leuca | Cascata monumentale dell'Acquedotto e le due scalinate | `leuca_cascata`, `leuca_cascata_acqua` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/leuca_cascata.py`): letto di pietre, scale coi muri a gradoni, fontana con la carta della Puglia, piazza, gradinate laterali e giardino roccioso; 52.826 triangoli più 1.286 d'acqua; di sera l'acqua si apre (`World/Cascata.cs`); stimati numero dei gradini, lastra e nicchie in cima (vedi `Tools/sorgenti/leuca_cascata/LEGGIMI.md`) |
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026 |
@@ -216,7 +217,6 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
-| Santa Maria di Leuca | Cascata monumentale e scalinata | sotto il faro e la basilica; la colonna romana in fondo c'è già |
 | Maglie | Piazza Aldo Moro con il monumento | nessun modello |
 | Otranto | Monumento agli Eroi | oggi una statua generica |
 | Ugento | Statua "L'Emigrante" | oggi una statua generica |

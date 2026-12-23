@@ -51,6 +51,8 @@ namespace Salento.World
     {
         public string kind;
         public float width = 1.4f;
+        /// <summary>Lo fa già il modello di un luogo: qui serve solo alla carta e a tenere libero il passaggio.</summary>
+        public bool modello;
         public List<float> points = new List<float>();
     }
 

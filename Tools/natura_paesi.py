@@ -385,18 +385,20 @@ def monumenti(p):
     # la targa ai piedi di una croce non serve disegnarla: resta la croce
     grandi = [v for v in o if v["forma"] != "targa"]
     o = grandi + [v for v in o if v["forma"] == "targa" and not any(math.hypot(v["x"] - g["x"], v["y"] - g["y"]) < 4 for g in grandi)]
-    # quelli che hanno il loro modello (luoghi "<paese>_..." con "modello" in world.json) non si fanno due volte; lo stesso i muri che
-    # stanno tutti dentro la loro clearArea (a Leuca il porticato del piazzale, per OpenStreetMap due muri)
+    # quelli che hanno il loro modello (luoghi "<paese>_..." con "modello" in world.json) non si fanno due volte; lo stesso i muri e le
+    # piazze che stanno tutti dentro la loro clearArea (a Leuca il porticato del piazzale, per OpenStreetMap due muri)
     zone = []
     with open(os.path.join(RES, "world.json"), encoding="utf-8") as f:
         mondo = json.load(f)
     for q in mondo["pois"]:
         if q["id"].startswith(p.nome + "_") and q.get("modello", "").startswith(p.nome + "_") and q.get("clearArea"):
-            x, y = (q["lon"] - p.d["centerLon"]) * 111320 * math.cos(math.radians(mondo["origin"]["lat"])), (q["lat"] - p.d["centerLat"]) * 110574
+            x, y = ((q["lon"] - p.d["centerLon"]) * 111320 * math.cos(math.radians(mondo["origin"]["lat"])), (q["lat"] - p.d["centerLat"]) * 110574) if q["lat"] else (0, 0)
+            x, y = x + q.get("offset", {}).get("x", 0), y + q.get("offset", {}).get("y", 0)
             zone.append(p.maschera([[(x + a, y + b) for a, b in (map(float, v.split(",")) for v in q["clearArea"].split(";"))]]))
             o = [v for v in o if math.hypot(v["x"] - x, v["y"] - y) > 4]
     if zone:
-        fatti = np.logical_or.reduce(zone)
+        fatti = p.fatti = np.logical_or.reduce(zone)
+        p.d["areas"] = [a for a in p.d["areas"] if a["kind"] != "piazza" or ((r := p.maschera([coppie(a["points"])])) & fatti).sum() <= .8 * r.sum()]
         p.d["muri"] = [m for m in p.d["muri"] if (r := p.maschera(linee=[(coppie(m["points"]), .5)])).sum() == 0 or (r & fatti).sum() < .8 * r.sum()]
     p.d["oggetti"] = [v for v in p.d["oggetti"] if v["kind"] != "monumento"] + o
     # basamenti disegnati come case (una croce non ha porte e finestre)
@@ -435,6 +437,10 @@ def da_osm(p, verde):
         if math.dist(a[0], b[0]) > math.dist(a[0], b[-1]):
             b.reverse()
         sentieri.append({"kind": "cascata", "width": 5.5, "points": [round((u + v) / 2, 1) for k in (0, -1) for u, v in zip(a[k], b[k])]})
+    for v in sentieri:                      # quelli che fa già il modello di un luogo restano solo per la carta
+        r = p.maschera(linee=[(coppie(v["points"]), .5)])
+        if getattr(p, "fatti", None) is not None and (r & p.fatti).sum() > .8 * r.sum():
+            v["modello"] = True
     n = 0
     for w in p.d["ways"]:
         w.pop("asfalto", None)

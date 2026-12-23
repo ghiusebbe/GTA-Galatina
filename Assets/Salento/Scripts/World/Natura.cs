@@ -257,6 +257,7 @@ namespace Salento.World
         {
             foreach (var s in d.sentieri)
             {
+                if (s.modello) continue;
                 var pts = new List<Vector3>();
                 for (int i = 0; i + 1 < s.points.Count; i += 2) pts.Add(new Vector3(centro.x + s.points[i], 0f, centro.y + s.points[i + 1]));
                 if (pts.Count < 2) continue;
