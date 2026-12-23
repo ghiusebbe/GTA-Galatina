@@ -250,6 +250,26 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Sogliano Cavour | Chiesa di Maria Santissima Annunziata (1660) | scelta il 23/12/2026: portale scolpito con le statue; [due foto intere di fronte](https://commons.wikimedia.org/wiki/Category:Churches_in_Sogliano_Cavour), fianchi da stimare; accanto ha un edificio basso con le bandiere, da fare insieme |
 | Corsano | Chiesa dell'Immacolata (Settecento) | scelta il 23/12/2026: facciata barocca mossa a due ordini con campanile a vela; [una foto intera del 2025](https://commons.wikimedia.org/wiki/Category:Corsano), retro da stimare. In gioco la facciata è sul lato lungo a nord, dalle foto pare sul lato corto a est: da controllare. Riserva: Santa Sofia (1939), in centro |
 
+### Scelti in più il 23/12/2026
+
+Monumenti e luoghi famosi che mancavano da questa lista, nell'ordine consigliato. Il numero di foto è quello della categoria di
+Wikimedia Commons: le foto non sono ancora state guardate una a una. Prima di modellare si controlla il punto sulla foto aerea.
+
+| Paese | Luogo | Foto | Note |
+|---|---|---|---|
+| Lecce | Porta Rudiae | [36](https://commons.wikimedia.org/wiki/Category:Porta_Rudiae_%28Lecce%29) | in gioco è una scatola alta 2,6 m; con Porta Napoli (fatta) e San Biagio chiude il giro delle porte |
+| Lecce | Porta San Biagio | [29](https://commons.wikimedia.org/wiki/Category:Porta_San_Biagio_%28Lecce%29) | in gioco è una scatola alta 4,9 m, vicino al Monumento ai Caduti già fatto |
+| Santa Maria di Leuca | Ville dell'Ottocento sul lungomare: Episcopo, Mellacqua, La Meridiana | [20](https://commons.wikimedia.org/wiki/Category:Villas_in_Santa_Maria_di_Leuca) | oggi sono case qualsiasi col nome giusto; da contare le foto di ogni villa |
+| San Foca, litoranea | Grotta della Poesia e torre diroccata di Roca Vecchia | [41 e 32](https://commons.wikimedia.org/wiki/Category:Grotta_della_Poesia) | luogo nuovo, a circa 230 m dalla litoranea; ci si potrebbe tuffare (serve codice); 40.28586, 18.42963 |
+| Otranto | Cava di bauxite col laghetto | [30](https://commons.wikimedia.org/wiki/Category:Otranto_bauxite_mine) | luogo nuovo: terra rossa e acqua verde; è terreno da scavare più che un modello; punto da prendere sulla mappa vera |
+| Soleto | Chiesetta di Santo Stefano | [12](https://commons.wikimedia.org/wiki/Category:Santo_Stefano_%28Soleto%29) | piccola, in centro; famosa per gli affreschi, che non si copiano dalle foto |
+| Nardò | Castello Acquaviva | [7](https://commons.wikimedia.org/wiki/Category:Castello_di_Nard%C3%B2) | la piazza e le chiese ci sono, il castello no; 40.17621, 18.03118 |
+| Lecce | Teatro romano | [44](https://commons.wikimedia.org/wiki/Category:Ancient_Roman_theatre_%28Lecce%29) | scavato sotto la strada come l'Anfiteatro già fatto: va scavato il terreno |
+| Torre dell'Orso, litoranea | Faraglioni delle Due Sorelle | [5](https://commons.wikimedia.org/wiki/Category:Due_sorelle_%28Torre_dell'Orso%29) | luogo nuovo, in mare, a circa 210 m dalla litoranea; 40.26982, 18.43688 |
+
+Scartati per ora, senza una categoria di foto trovata: Porta Alfonsina a Otranto (c'è già nelle mura), Abbazia di Cerrate, Chiesa dei Diavoli a Tricase.
+Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
+
 ### Edifici importanti ancora generici negli altri paesi
 
 | Paese | Edifici |
