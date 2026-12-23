@@ -173,7 +173,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I dialoghi delle missioni sono scene come nei GTA: bande nere, la telecamera stacca su chi parla (campo largo, di spalle, primo piano) e si muove piano, i personaggi camminano, gesticolano, fumano, si girano e si picchiano mentre parlano; segnalini e minimappa spariscono.
 - "Il ritorno" è la prima missione scritta così.
 - Ogni battuta può avere un umore: chi parla punta il dito arrabbiato, abbassa la testa triste, si mette le mani nei capelli, si tira indietro sorpreso coi palmi aperti, ride, implora a mani giunte o alza le spalle.
-- Uccio e i 12 personaggi della storia hanno la faccia animata (da Microsoft Rocketbox): muovono le labbra sulle parole della battuta, sbattono le palpebre e cambiano espressione; i passanti che chiacchierano muovono la bocca.
+- Uccio e i 15 personaggi della storia (dal 23/12/2026 anche Don Totò, Mamma Nzina e la commissaria, che prima avevano il corpo di un passante) hanno la faccia animata (da Microsoft Rocketbox): muovono le labbra sulle parole della battuta, sbattono le palpebre e cambiano espressione; i passanti che chiacchierano muovono la bocca.
 - Chi parla si riconosce da solo in tutte le missioni (dal nome o dal personaggio) e le note di recitazione del copione diventano gesti ed espressioni.
 - In auto le chiacchiere scorrono mentre guidi verso la meta, già segnata: se sbatti chi parla si zittisce e quando torni a guidare tranquillo ridice la battuta interrotta; se scendi la chiacchierata aspetta.
 - Chi chiacchiera con te sale davvero in macchina e scende all'arrivo.
