@@ -69,7 +69,7 @@ PENDENZA_MAX = 0.30       # pendenza massima del terreno lontano dalla costa
 ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della salita è il pendio dietro)
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
 # paesi a picco sul mare: pendenza che si lascia com'è, salita massima dietro la riva e larghezza della riva (gli altri: i tre numeri sopra)
-RIPIDI = {"castro": (0.9, 1.5, 8.0)}
+RIPIDI = {"castro": (0.9, 1.5, 8.0), "leuca": (1.1, 2.5, 6.0)}
 FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
 STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le loro colline si fermano a 150 m dal bordo
 # paesi col terreno corretto sulle quote misurate della Carta Tecnica (vedi quote_misurate()): tutti

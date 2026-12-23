@@ -1,0 +1,10 @@
+{
+ "fonte": "getoutlines.com 'Fiat Seicento SX 1998' (https://getoutlines.com/blueprints/4639/1998-fiat-seicento-sx-hatchback-blueprints, Creative Commons), 1167x733 px al tratto, quattro viste alla stessa scala (216,5 px/m), disegno quotato di fabbrica. Ingrandito 4 volte (Lanczos): i pixel di questa tavola sono quelli dell'originale per 4. Scala 866 px/m: passo 2,20 -> 865, lunghezza 3,337 -> 870, larghezza 1,508 -> 867. L'auto e' disegnata carica (gomme schiacciate): la terra e' 23 px sotto la riga disegnata, cosi' il centro ruota torna a 0,267 (145/70 R13) e l'altezza viene 1,428 (scheda 1,445 scarica). La vista da dietro e' riferita al tetto: le ruote li' sono disegnate 16 px piu' in basso.",
+ "soglia": 150,
+ "viste": {
+  "fianco": {"box": [60, 60, 3020, 1312], "origine": [1599, 1313], "scala": 866, "assi": [1, -1], "ruote": [[647.5, 1082, 232], [2551, 1082, 232]], "semi": [[1600, 1250]], "chiudi": [[[160, 780], [166, 758], [198, 702], [232, 666], [292, 626], [390, 585], [490, 553], [630, 518], [670, 512]]]},
+  "sopra": {"box": [60, 1370, 3020, 2920], "origine": [1599, 2140.5], "scala": 866, "assi": [1, -1], "ponti": [[1070, 1220]], "chiudi": [[[208, 1580], [175, 1610], [148, 1655], [132, 1710], [120, 1780], [106, 1890], [98, 1980], [95, 2060], [94, 2150], [96, 2250], [101, 2340], [106, 2395]]]},
+  "fronte": {"box": [3090, 60, 4650, 1312], "origine": [3855, 1313], "scala": 866, "assi": [1, -1], "semi": [[3850, 1250]], "ponti": [[415, 545]]},
+  "dietro": {"box": [3060, 1420, 4620, 2700], "origine": [3834, 2677], "scala": 866, "assi": [-1, -1], "semi": [[3830, 2620]], "ponti": [[1780, 1905]]}
+ }
+}

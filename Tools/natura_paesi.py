@@ -18,7 +18,11 @@ Da dove viene: contorni di campi, incolti, boschi, rocce, cortili pavimentati e 
 (come dettagli_citta.py); chiome degli alberi e roccia nuda dai colori della foto aerea regionale del 2023, a 50 cm.
 La foto serve solo per misurare: resta in Tools/orto_cache/, fuori dal progetto.
 
-Uso:  python3 Tools/natura_paesi.py <paese> [--anteprima <file.png>]      (per ultimo, dopo viabilita.py)
+Dove i colori non bastano (la ghiaia chiara di uno spiazzo sembra cemento) valgono le zone disegnate a mano sulla foto in
+sorgenti/natura_zone.json: {paese: [{classe, zona: [[x, y], ...]}, ...]}, l'ultima vince.
+
+Uso:  python3 Tools/natura_paesi.py <paese> [--anteprima <file.png>]      (per ultimo, dopo viabilita.py; poi terrapieni.py)
+      python3 Tools/natura_paesi.py <paese> --solo-zone                   (solo le zone a mano, sul verde già fatto)
 Richiede numpy e pillow. Rilanciarlo dà lo stesso risultato.
 Dati © OpenStreetMap contributors (ODbL), © Regione Puglia - SIT Puglia (DBT 2006, ortofoto 2023).
 """
@@ -47,6 +51,7 @@ TERRA = 6378137.0
 CELLA, PX = 3.5, 0.5                     # m: quadretto della griglia, pixel della foto
 CAMPO, INCOLTO, PINETA, MACCHIA, SABBIA, ROCCIA, SPIAZZO, MOLO = 1, 2, 3, 4, 5, 6, 7, 8
 PINO, ALBERO, ULIVO = 0, 1, 2
+NOMI = {"paese": 0, "campo": CAMPO, "incolto": INCOLTO, "pineta": PINETA, "macchia": MACCHIA, "sabbia": SABBIA, "roccia": ROCCIA, "spiazzo": SPIAZZO, "cemento": MOLO}
 COLORI = {CAMPO: (190, 96, 60), INCOLTO: (214, 200, 130), PINETA: (30, 110, 50), MACCHIA: (130, 160, 80), SABBIA: (250, 225, 120), ROCCIA: (225, 222, 214), SPIAZZO: (150, 140, 190), MOLO: (120, 190, 200)}
 
 
@@ -289,13 +294,8 @@ def elabora(nome, anteprima=None):
     scoglio = celle(riva, lato) * (classe == ROCCIA) > 0.5
     verdi = [q for q in verdi if not scoglio[min(lato - 1, int((q[2] + p.mezzo) / CELLA)), min(lato - 1, int((q[1] + p.mezzo) / CELLA))]]
 
-    tratti = []
-    for v in classe.ravel().tolist():
-        if tratti and tratti[-2] == v:
-            tratti[-1] += 1
-        else:
-            tratti += [v, 1]
-    d["natura"] = {"cella": CELLA, "lato": lato, "tratti": tratti}
+    zone_a_mano(nome, classe)
+    d["natura"] = {"cella": CELLA, "lato": lato, "tratti": in_tratti(classe)}
     d["piante"] = [v for q in verdi for v in q]
     scrivi(p)
     conta = {k: round(int((classe == v).sum()) * CELLA ** 2 / 1e4, 1) for k, v in
@@ -304,6 +304,40 @@ def elabora(nome, anteprima=None):
           f"{len(d['sentieri'])} sentieri e scalinate")
     if anteprima:
         disegna(p, f, classe, lato, verdi).save(anteprima)
+
+
+def in_tratti(classe):
+    tratti = []
+    for v in classe.ravel().tolist():
+        if tratti and tratti[-2] == v:
+            tratti[-1] += 1
+        else:
+            tratti += [v, 1]
+    return tratti
+
+
+def zone_a_mano(nome, classe):
+    """Le zone di sorgenti/natura_zone.json sopra la griglia: conta il centro del quadretto. Dice quanti quadretti ha cambiato."""
+    prima, lato = classe.copy(), len(classe)
+    q = (np.arange(lato) + 0.5) * CELLA - lato * CELLA / 2
+    x, y = np.meshgrid(q, q)
+    for z in json.load(open(os.path.join(QUI, "sorgenti", "natura_zone.json"), encoding="utf-8")).get(nome, []):
+        dentro = np.zeros(x.shape, bool)
+        for (a, b), (c, e) in zip(z["zona"], z["zona"][1:] + z["zona"][:1]):
+            if b != e:
+                dentro ^= ((b > y) != (e > y)) & (x < (c - a) * (y - b) / (e - b) + a)
+        classe[dentro] = NOMI[z["classe"]]
+    return int((classe != prima).sum())
+
+
+def solo_zone(nome):
+    p = Paese(nome)
+    n = p.d["natura"]
+    classe = np.repeat(n["tratti"][::2], n["tratti"][1::2]).reshape(n["lato"], n["lato"])
+    quanti = zone_a_mano(nome, classe)
+    n["tratti"] = in_tratti(classe)
+    scrivi(p)
+    print(f"{nome}: {quanti} quadretti cambiati a mano")
 
 
 def pezzi(m):
@@ -508,4 +542,4 @@ if __name__ == "__main__":
     if not paesi:
         raise SystemExit(__doc__)
     for paese in paesi:
-        elabora(paese, dove)
+        solo_zone(paese) if "--solo-zone" in argomenti else elabora(paese, dove)
