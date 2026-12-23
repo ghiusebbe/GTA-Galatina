@@ -9,6 +9,9 @@ altezza e sporgenza dei punti segnati. Poi Tools/anteprima_modello.py --foto ren
   python3 Tools/fotocamera_foto.py misure.json --leggi <foto> [nome=]px,py,d ...
       a camere già trovate: dal pixel (px, py) e dalla profondità d in metri dà x e z veri. Serve a leggere le giunture di una statua,
       le pieghe, un oggetto in mano; d si legge da un'altra foto, di lato, o si stima
+  python3 Tools/fotocamera_foto.py misure.json --incrocia nome=<foto>:px,py/<foto>:px,py[/...] ...
+      lo stesso punto segnato su due o più foto dà x, z e anche d, senza stimare niente. "manca" = di quanti centimetri le linee di vista
+      non si toccano: sotto i 5 va bene, sopra i 10 non è lo stesso punto. Più le foto sono prese da lati diversi, più d è sicura
 
 misure.json (esempio vero: Tools/sorgenti/nardo_san_domenico/misure.json):
   {
@@ -199,6 +202,21 @@ def leggi(dati, foto, pixel, d):
     return q
 
 
+def incrocia(dati, segni):
+    """segni = [(foto, px, py), ...]: il punto (x, z, d) più vicino a tutte le linee di vista, e la distanza media da quelle."""
+    A, b, rette = np.zeros((3, 3)), np.zeros(3), []
+    for foto, px, py in segni:
+        f = dati["foto"][foto]
+        t, (w, _) = np.array(f["camera"]), f["lato"]
+        v = np.array([((px / w) - 0.5 - t[8]) / t[0], ((py - f["lato"][1] / 2) / w - t[7]) / t[0], 1.0]) @ giro(*t[1:4])
+        v = np.array([v[0], -v[1], -v[2]]) / np.linalg.norm(v)
+        o, M = np.array([t[4], t[5], t[6]]), np.eye(3) - np.outer(v, v)
+        A, b = A + M, b + M @ o
+        rette.append((o, M))
+    q = np.linalg.solve(A, b)
+    return q, float(np.mean([np.linalg.norm(M @ (q - o)) for o, M in rette]))
+
+
 def main():
     arg = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     if len(arg) > 3 and arg[1] == "--leggi":
@@ -209,6 +227,15 @@ def main():
             px, py, d = (float(n) for n in numeri.split(","))
             x, z = leggi(dati, arg[2], (px, py), d)
             print(f"{nome or 'punto'}: x {x:.3f}  z {z:.3f}  d {d:.3f}")
+        return
+    if len(arg) > 2 and arg[1] == "--incrocia":
+        with open(arg[0], encoding="utf-8") as f:
+            dati = json.load(f)
+        for voce in arg[2:]:
+            nome, _, segni = voce.rpartition("=")
+            segni = [(s.split(":")[0], *(float(n) for n in s.split(":")[1].split(","))) for s in segni.split("/")]
+            (x, z, d), e = incrocia(dati, segni)
+            print(f"{nome or 'punto'}: x {x:.3f}  z {z:.3f}  d {d:.3f}  manca {e * 100:.0f} cm")
         return
     if len(arg) != 1:
         sys.exit(__doc__)
