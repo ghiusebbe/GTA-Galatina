@@ -75,6 +75,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
+  - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
   - Fatto il 14/12/2026 (`Ferrovia.cs`, tracciato in `genera_minimappa.py`, dati in `Tools/sorgenti/ferrovia.json`): 16 stazioni, 76 km di binario, curve da 110 m di raggio in su. Dieci paesi allargati per farci stare la ferrovia vera. Dove una strada incrocia i binari si fa come nella realtà (OpenStreetMap): 30 passaggi a livello, 9 sottopassi, 8 cavalcavia. Provato in gioco il viaggio Galatina–Casarano, le stazioni di Galatina, Soleto, Melpignano e Casarano, e un campione di incroci.
   - Lo stesso giorno i paesi attorno a Galatina sono stati distanziati (`mapPush` in `world.json`): Galatina–Soleto da 130 a 830 m di campagna. I cronometri di 20 missioni sono stati allungati in proporzione.
@@ -105,6 +106,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Viabilità vera, 15/12/2026 (`Tools/viabilita.py`, `Segnaletica.cs`): sensi unici, svolte vietate, ZTL, stop e precedenze rispettati dal traffico; niente più auto nei vicoli ciechi.
 - [ ] **Suono**: motori diversi per veicolo, passi, campane, mare, cicale in campagna (non ci sono file in `Resources/Salento/Audio`: da verificare cosa c'è)
 - [ ] **Motivi per esplorare**: oggetti da trovare, punti panoramici, salti, sagre e mercati in giorni diversi
+  - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Interni**: pochi ma entrabili (bar, officina, casa di Uccio)
   - Officina fatta il 14/12/2026 (`OfficinaGarage`, luoghi con `"garage": true`): arrivando al volante la serranda si alza, entri, dissolvenza e sei nello stanzone (`Tools/modelli/officina.py`, arredi Poly Haven CC0) dove si apre il menu delle modifiche; uscendo l'auto torna in strada col muso in fuori. Provato a Galatina con l'auto spinta dal test (entrata, menu, uscita, serranda che si richiude); a Gallipoli controllato solo che la porta dia sulla strada. L'officina di Galatina è stata spostata di 9 m: prima dava su un vicolo di 1,6 m. Dentro non si cammina (si esce dal menu). Mancano bar e casa di Uccio.
 
