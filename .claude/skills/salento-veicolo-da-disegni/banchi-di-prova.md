@@ -292,4 +292,5 @@ Cosa ha insegnato:
   tagliare i vetri: due facce vicine con le normali a più di 45° dove non c'è uno spigolo voluto;
 - **disegno quotato di fabbrica**: l'auto è carica, gomme schiacciate e terra troppo alta. La terra si mette dal raggio della gomma;
 - **linea dello sportello dalle misure**: il convertitore centra l'auto sulla lunghezza (qui 7,2 cm): la y va spostata di altrettanto, se no taglia fuori dal solco;
-- **`Wheel_OEMCarter1` lascia vedere attraverso** fra cerchio e gomma dopo la riduzione (succede anche sulla `404`); `Wheel_OEM6HoleB` è pieno.
+- **`Wheel_OEMCarter1` lascia vedere attraverso** fra cerchio e gomma se il convertitore lo riduce (già a 1.200 triangoli): va lasciato intero, `"budget": {"Ruota": 1650}`,
+  come sulla `404`. `Wheel_OEM6HoleB` è pieno. Si vede solo dove il retro delle facce non si disegna: `linea_sportelli.py prova`.
