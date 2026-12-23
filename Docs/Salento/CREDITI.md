@@ -24,7 +24,7 @@ Da [Sketchfab](https://sketchfab.com), licenza [CC-BY 4.0](http://creativecommon
 
 | Veicolo | Modello originale |
 |---|---|
-| 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 427, 440, 445, 451, 455, 466, 478, 479, 492, 498, 516, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566 e 588 | "Low poly model" di [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky) |
+| 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 451, 455, 466, 478, 479, 492, 498, 516, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566 e 588 | "Low poly model" di [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky) |
 | Vespetta 462 | "Old Scooter" di [Nadia Ribitis](https://sketchfab.com/ribitis) |
 | 461 | "Red Motorcycle" di [dgeraci](https://sketchfab.com/dgeraci) |
 | 521 | "Motorcycle" di [eriklys](https://sketchfab.com/eriklys) |
