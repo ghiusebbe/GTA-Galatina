@@ -6,7 +6,8 @@ ogni albero. Serve ai paesi con una collina, una pineta o lo scoglio in mezzo (L
 Scrive in Resources/Salento/towns/<paese>.json (lo legge Scripts/World/Natura.cs):
   natura     griglia di quadretti da 3,5 m attorno al centro: {cella, lato, tratti}; tratti = classe, quanti, classe, quanti...
              per righe da sud a nord. Classi come in Suolo.cs (1 campo, 2 incolto, 3 pineta, 4 macchia, 5 spiaggia, 6 roccia); 0 = paese,
-             7 = spiazzo pavimentato (moli, cortili grandi) anche dove il gioco non lastricherebbe
+             7 = spiazzo pavimentato (moli, cortili grandi) anche dove il gioco non lastricherebbe; 8 = molo di cemento
+             ("piazzali" in sorgenti/porti.json): niente chianche nemmeno in centro
   piante     tipo (0 pino, 1 leccio o lentisco, 2 ulivo), x, y, larghezza della chioma in metri di ogni albero
   sentieri   sentieri, gradini e scalinate di OpenStreetMap che osm_to_salento.py salta: {kind, width, points}; "cascata" = la
              scarpata di massi fra due scalinate monumentali gemelle
@@ -42,9 +43,9 @@ ORTO = ("http://webapps.sit.puglia.it/arcgis/rest/services/BaseMaps/Ortofoto2023
 CACHE = os.path.join(QUI, "orto_cache")
 TERRA = 6378137.0
 CELLA, PX = 3.5, 0.5                     # m: quadretto della griglia, pixel della foto
-CAMPO, INCOLTO, PINETA, MACCHIA, SABBIA, ROCCIA, SPIAZZO = 1, 2, 3, 4, 5, 6, 7
+CAMPO, INCOLTO, PINETA, MACCHIA, SABBIA, ROCCIA, SPIAZZO, MOLO = 1, 2, 3, 4, 5, 6, 7, 8
 PINO, ALBERO, ULIVO = 0, 1, 2
-COLORI = {CAMPO: (190, 96, 60), INCOLTO: (214, 200, 130), PINETA: (30, 110, 50), MACCHIA: (130, 160, 80), SABBIA: (250, 225, 120), ROCCIA: (225, 222, 214), SPIAZZO: (150, 140, 190)}
+COLORI = {CAMPO: (190, 96, 60), INCOLTO: (214, 200, 130), PINETA: (30, 110, 50), MACCHIA: (130, 160, 80), SABBIA: (250, 225, 120), ROCCIA: (225, 222, 214), SPIAZZO: (150, 140, 190), MOLO: (120, 190, 200)}
 
 
 class Paese:
@@ -265,6 +266,9 @@ def elabora(nome, anteprima=None):
     # la spiaggia la stende già il gioco: qui serve a non coprirla di lastricato
     classe[celle(sabbia & aperto_o_scala, lato) > 0.5] = SABBIA
     togli_isole(classe, celle(vie | slarghi | case | ~terra_vera, lato) > 0.02)
+    moli = json.load(open(os.path.join(QUI, "sorgenti", "porti.json"), encoding="utf-8")).get(nome, {}).get("piazzali", [])
+    if moli:
+        classe[celle(p.maschera(moli) & terra_vera, lato) > 0.5] = MOLO
     fuori_piazza = lambda x, y: not slarghi[int((p.mezzo - y) / PX), int((x + p.mezzo) / PX)]                                  # noqa: E731
     for v in d["sentieri"]:
         if v["kind"] == "cascata":          # solo dove c'è il pendio, non sulle due piazze

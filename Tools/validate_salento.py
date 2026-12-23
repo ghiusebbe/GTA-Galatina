@@ -149,7 +149,7 @@ def main():
                 errors.append(f"towns/{t['id']}.json: semaforo sbagliato a {s['x']}, {s['y']} (rilancia Tools/viabilita.py)")
         # verde vero dentro il paese (Natura.cs)
         n = dati.get("natura")
-        if n and (sum(n["tratti"][1::2]) != n["lato"] ** 2 or any(not 0 <= c <= 7 for c in n["tratti"][::2]) or n["lato"] * n["cella"] / 2 % 14):
+        if n and (sum(n["tratti"][1::2]) != n["lato"] ** 2 or any(not 0 <= c <= 8 for c in n["tratti"][::2]) or n["lato"] * n["cella"] / 2 % 14):
             errors.append(f"towns/{t['id']}.json: mappa del verde sbagliata (rilancia Tools/natura_paesi.py)")
         if len(dati.get("piante", [])) % 4 or any(s["kind"] not in ("sentiero", "gradini", "scalinata", "cascata") or len(s["points"]) < 4 or s["width"] <= 0
                                                   for s in dati.get("sentieri", [])):

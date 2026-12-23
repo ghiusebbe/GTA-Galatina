@@ -121,6 +121,9 @@ def lavora(tid):
 
 
 def main():
+    if {"-h", "--help"} & set(sys.argv):      # senza questo partirebbe la rigenerazione di tutto
+        print(__doc__)
+        return
     w = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     cos0 = math.cos(math.radians(w["origin"]["lat"]))
     pro = Proiezione(w)
@@ -1094,9 +1097,7 @@ def main():
                         x, z = cx - R + (col + 0.5) * cell, cz - R + (row + 0.5) * cell
                         if zona.fuori(data, x - cx, z - cz) >= 0:
                             continue
-                        land = any(a <= col < b for a, b in runs)
-                        if not land and point_in_poly(coast, x, z):
-                            continue  # nel gioco resta terra (la mappa in scala non viene "scavata")
+                        land = any(a <= col < b for a, b in runs)      # dentro il paese vale solo la costa vera, come nel gioco
                         d.rectangle([px(x - cell / 2, z + cell / 2), px(x + cell / 2, z - cell / 2)], fill=255 if land else 0)
 
         # --- 2. acqua bassa: distanza sfumata dalla costa, calcolata una volta sola sulla mappa intera

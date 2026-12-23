@@ -127,6 +127,13 @@ class Paese:
                 raise SystemExit(f"{nome}: 'stacca' non trova la costa fra {s['da']} e {s['a']}")
             self.costa[i] = self.costa[i][:j + 1] + self.costa[i][j1:]
             self.costa += [[tuple(q) for q in s["isola"]] + [tuple(s["isola"][0])]] if s.get("isola") else []
+        self.bacini = []
+        for b in sorgente.get("bacini", []):                               # acqua chiusa in mezzo alla terra: in senso orario, così la terra resta a sinistra
+            giro = [tuple(q) for q in b]
+            if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(giro, giro[1:] + giro[:1])) > 0:
+                giro.reverse()
+            self.costa.append(giro + giro[:1])
+            self.bacini.append(Segmenti(self.costa[-1:]))                  # niente barche: non ne potrebbero uscire
         self.riva = Segmenti(self.costa)
 
     def vicino(self, p, m=0):
@@ -235,6 +242,9 @@ class Paese:
         for r, c in zip(*np.nonzero(self.m)):
             x, y = (c + 0.5) * self.c - self.R, (r + 0.5) * self.c - self.R
             if cem[r, c] or sab[r, c]:
+                continue
+            if any(dentro(x, y, z) for z in self.S.get("piazzali", [])):
+                cem[r, c] = True
                 continue
             if any(x0 <= x <= x1 and y0 <= y <= y1 and dentro(x, y, p) for p, x0, x1, y0, y1 in tondi):
                 sab[r, c] = True
@@ -351,7 +361,7 @@ class Paese:
                 if k != BANCHINA:
                     continue
                 for a, b in zip(p, p[1:]):
-                    if math.dist(a, b) > 9:
+                    if math.dist(a, b) > 9 and not any(g.distanza((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) < 1 for g in self.bacini):
                         self.fila(a, b, 1, .9, self.rng.uniform(5.2, 7.5), S["banchinePiene"])
         for x, y, r, quante in S.get("allaFonda", []):                    # alla boa, girate tutte più o meno nel vento
             v = self.rng.uniform(0, 360)
