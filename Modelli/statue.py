@@ -27,6 +27,35 @@ def catena(punti, r0, r1=None):
     return [("c", a, b, r0 + (r1 - r0) * i / k, r0 + (r1 - r0) * (i + 1) / k) for i, (a, b) in enumerate(zip(punti, punti[1:]))]
 
 
+def curva(pt, passo=2.2):
+    """linea morbida per i punti dati, uno ogni `passo` (misurato sulle prime due coordinate): una piega segue il corpo invece di tagliarci dentro."""
+    pt = [np.array(q, float) for q in pt]
+    pt = [2 * pt[0] - pt[1]] + pt + [2 * pt[-1] - pt[-2]]
+    out = []
+    for a, b, c, d in zip(pt, pt[1:], pt[2:], pt[3:]):
+        n = max(1, round(math.dist(b[:2], c[:2]) / passo))
+        out += [tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)) for t in (i / n for i in range(n))]
+    return out + [tuple(pt[-2])]
+
+
+def filo(punti, r0, r1=None, lati=8):
+    """come catena(), ma un tubo solo già chiuso: per pieghe lunghe con tanti punti."""
+    r1, P = r0 if r1 is None else r1, [np.array(q, float) for q in punti]
+    T = [P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)] for i in range(len(P))]
+    T = [t / max(1e-9, np.linalg.norm(t)) for t in T]
+    R = [r0 + (r1 - r0) * i / (len(P) - 1) for i in range(len(P))]
+    giri = [(P[0] - T[0] * R[0] * 0.8, T[0], R[0] * 0.55)] + list(zip(P, T, R)) + [(P[-1] + T[-1] * R[-1] * 0.8, T[-1], R[-1] * 0.55)]
+    v, u = [], np.cross(T[0], (0.0, 0.0, 1.0) if abs(T[0][2]) < 0.9 else (1.0, 0.0, 0.0))
+    for p, t, r in giri:
+        u = u - t * (u @ t)
+        u /= np.linalg.norm(u)
+        w = np.cross(t, u)
+        v += [tuple(p + (u * math.cos(a) + w * math.sin(a)) * r) for a in (2 * math.pi * k / lati for k in range(lati))]
+    n = len(giri)
+    f = [(lati * i + k, lati * i + (k + 1) % lati, lati * i + lati + (k + 1) % lati, lati * i + lati + k) for i in range(n - 1) for k in range(lati)]
+    return [("m", v, f + [tuple(range(lati))[::-1], tuple(range(lati * n - lati, lati * n))])]
+
+
 class Ricalco:
     """Ricalca una figura su una foto con la camera già trovata da Tools/fotocamera_foto.py: si leggono i pixel, si dice quanto sporge.
 
@@ -54,8 +83,8 @@ class Ricalco:
     def linea(self, punti, r0, r1=None):
         return catena([self.punto(*q) for q in punti], r0, r1)
 
-    def sopra(self, corpo, staccato=0.07):
-        """`staccato`: se d è almeno così più avanti della pelle il panno pende libero e resta dov'è."""
+    def sopra(self, corpo, staccato=0.07, unisci=catena):
+        """`staccato`: se d è almeno così più avanti della pelle il panno pende libero e resta dov'è; unisci=filo per le pieghe lunghe."""
         from mathutils import Vector
         from mathutils.bvhtree import BVHTree
         albero = BVHTree.FromPolygons([Vector(q) for q in corpo[0]], corpo[1])
@@ -65,7 +94,7 @@ class Ricalco:
             p = Vector(self.punto(px, py, d))
             q = albero.ray_cast(occhio, (p - occhio).normalized())[0]
             return tuple(p) if q is None or d - q.z > staccato else self.punto(px, py, q.z + r * 0.30)
-        return lambda punti, r0, r1=None: catena([su(*q, r0 if i == 0 or r1 is None else r1) for i, q in enumerate(punti)], r0, r1)
+        return lambda punti, r0, r1=None: unisci([su(*q, r0 if i == 0 or r1 is None else r1) for i, q in enumerate(punti)], r0, r1)
 
 
 def foglia(mat, a, b, w, su, piega=0.012):
