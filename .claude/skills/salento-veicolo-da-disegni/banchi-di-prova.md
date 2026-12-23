@@ -265,7 +265,7 @@ Cosa ha insegnato:
 
 Modello `467`, la 1100 D del 1962-66. Disegni getoutlines 24873 (fianco e fronte, 111 px/m) e 12998 (dietro e sopra, 85 px/m): 94,6 fianco /
 92,1 fronte / 95,0 dietro / 97,3 sopra. Misure: 3,90 x 1,45 (scocca) x 1,45 m, passo 2,342.
-Triangoli: 24.900 nella zip, 34.200 nell'FBX, 2.400 da lontano.
+Triangoli: 24.700 nella zip, 33.900 nell'FBX, 2.300 da lontano.
 
 Cosa ha insegnato:
 - **due disegni diversi in una tavola sola**: ogni vista ricampionata alla stessa scala con uno script, dopo aver controllato passo, gomme e
@@ -276,5 +276,7 @@ Cosa ha insegnato:
   avanti di quanto dice la vista da sopra a ogni x (`tetto_dietro` in `fiet_1101_forma.py`);
 - **vetro col bordo di sotto ad arco**: l'inviluppo convesso lo fa dritto e taglia il cofano. Si taglia a fette convesse (`fette` in `fiet_1101.py`), poi
   `remove_doubles`: le schegge fra una fetta e l'altra fanno barre nere sul vetro;
+- **cornice del lunotto a filo del baule**: un listello appoggiato alla lamiera salta fra vetro e baule e ondeggia. Lì va un tondino che legge la y
+  sul vetro 3 cm più su;
 - **vetri curvi**: vanno lisciati (`kit.liscia`), se no riflettono a quadretti;
 - **labbro dei passaruota**: tre tagli concentrici e i vertici spinti in fuori in 2,4 cm; in 1,6 cm il bordo viene seghettato.

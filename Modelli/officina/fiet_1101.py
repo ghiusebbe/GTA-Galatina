@@ -306,7 +306,26 @@ def cromature(ap):
         zc = (q[:, 1].min() + q[:, 1].max()) / 2
         for k, largo, dove in ((1.004, 0.012, ap.filo), (1.026, 0.019, ap.lista)):              # guarnizione, poi la cornice cromata
             g = [(x * k, ap.fronte(x * k, zc + (z - zc) * (1 + (k - 1) * 2.6), segno), zc + (z - zc) * (1 + (k - 1) * 2.6)) for x, z in q]
-            dove(rada([(-x, y, z) for x, y, z in g[-2:0:-1]] + g, 0.0015), largo, 0.004 if dove == ap.filo else 0.008, True, 0.06)
+            giro = rada([(-x, y, z) for x, y, z in g[-2:0:-1]] + g, 0.0015)
+            if segno > 0:
+                dove(giro, largo, 0.004 if dove == ap.filo else 0.008, True, 0.10)
+                continue
+            fitto = []                                                                         # nel lunotto sono due tondini: appoggiati alla lamiera, sul baule ondeggiavano
+            for a, b in zip(giro, giro[1:] + giro[:1]):
+                for t in np.linspace(0, 1, max(1, round(math.dist(a, b) / 0.09)), endpoint=False):
+                    x, z = a[0] + (b[0] - a[0]) * t, a[2] + (b[2] - a[2]) * t
+                    su = 0.03 if z < 1.0 else 0.0                                              # la y si legge sul vetro, non sul baule
+                    fitto.append((x, ap.fronte(x, z + su, -1) + su * 0.7, z + su * 0.2))
+            anelli = []
+            for i, p in enumerate(fitto):
+                t = (Vector(fitto[(i + 1) % len(fitto)]) - Vector(fitto[i - 1])).normalized()
+                n = Vector((0.0, 1.0, 0.45)).cross(t).normalized()
+                m = t.cross(n)
+                anelli.append([tuple(Vector(p) + (n * math.cos(j * math.pi / 3) + m * math.sin(j * math.pi / 3)) * (0.0105 if dove == ap.lista else 0.0095)) for j in range(6)])
+            b = kit.loft(anelli + anelli[:1], tappo_primo=False, tappo_ultimo=False)
+            bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-5)
+            bmesh.ops.recalc_face_normals(b, faces=b.faces)
+            kit.unisci(ap.cromo if dove == ap.lista else ap.nero, b)
 
 
 def _tinta(bm, rett):
