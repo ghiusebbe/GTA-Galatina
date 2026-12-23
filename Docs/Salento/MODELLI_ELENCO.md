@@ -8,8 +8,8 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 87 modelli propri sulla mappa | 4 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
-| Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
+| Luoghi | 90 modelli propri sulla mappa | 4 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
 
@@ -237,6 +237,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
 | Maglie | Piazza Aldo Moro con il monumento | nessun modello |
+| San Cataldo | Molo di Adriano | nessun modello; il faro è già fatto |
 | Otranto | Monumento agli Eroi | oggi una statua generica |
 | Ugento | Statua "L'Emigrante" | oggi una statua generica |
 
@@ -248,7 +249,6 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Cutrofiano | da scegliere | la Fornace delle ceramiche è una scatola con un camino |
 | Sogliano Cavour | da scegliere | il Frantoio ipogeo (fittizio) è una scatola con l'insegna |
 | Corsano | da scegliere, per esempio la Chiesa di Santa Sofia | ha solo la stazione uguale per tutti |
-| San Cataldo | Molo di Adriano (il faro c'è) | |
 
 ### Edifici importanti ancora generici negli altri paesi
 
