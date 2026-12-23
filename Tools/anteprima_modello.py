@@ -10,6 +10,11 @@ Anteprime di un modello di luogo e foglio di confronto fra modelli, da lanciare 
       Rende il modello dallo stesso punto in cui è stata scattata ogni foto e mette in fila: foto | modello | sovrapposti.
       Le camere le calcola Tools/fotocamera_foto.py. È il controllo della prospettiva: obbligatorio per i monumenti veri.
 
+  blender -b Modelli/<id>.blend --python Tools/anteprima_modello.py -- --scatto <uscita.png> <x,z,d> <x,z,d> [lente] [larg,alt] [sole] [bozza]
+      Uno scatto solo da dove vuoi: punto della camera, punto guardato (coordinate del modello: x dall'asse, z da terra, d verso chi
+      guarda), lente in mm (50), pixel (900,1200), gradi del sole attorno al verticale (-40). Per i primi piani di statue e dettagli.
+      Con "bozza" in fondo è quattro volte più svelto: per le prove; senza, per l'immagine da mostrare.
+
   blender -b --python Tools/anteprima_modello.py -- --confronto <immagine.png> <id> <id> [<id>...]
       Mette in fila i modelli Modelli/<id>.blend alla stessa scala, stessa luce e fondo grigio, e stampa
       per ognuno larghezza, altezza, triangoli e lato delle texture.
@@ -110,6 +115,23 @@ def anteprime(cartella, viste):
             rif.hide_render = soli      # le sagome dei vicini coprono i primi piani
         scatta(sc, cam, os.path.join(cartella, nome + ".png"), pos, verso, lente, ris)
     print(f"MISURE larghezza {larg:.1f} m, profondità {prof:.1f} m, altezza {alt:.1f} m")
+
+
+def scatto(arg):
+    file, (camera, punto) = os.path.abspath(arg[0]), ([float(n) for n in a.split(",")] for a in arg[1:3])
+    lente = float(arg[3]) if len(arg) > 3 and arg[3] != "bozza" else 50.0
+    ris = tuple(int(n) for n in arg[4].split(",")) if len(arg) > 4 and "," in arg[4] else (900, 1200)
+    sc, cam = scena((0.55, 0.70, 0.90))
+    if "bozza" in arg:
+        arg = [a for a in arg if a != "bozza"]
+        sc.eevee.taa_render_samples = 12
+    if len(arg) > 5:
+        bpy.data.objects["anteprima_sole"].rotation_euler[2] = math.radians(float(arg[5]))
+    suolo(-60, 60, -60, 60, (0.6, 0.57, 0.5))
+    rif = bpy.data.collections.get("Riferimento")
+    if rif:
+        rif.hide_render = True
+    scatta(sc, cam, file, (camera[0], -camera[2], camera[1]), (punto[0], -punto[2], punto[1]), lente, ris)
 
 
 def _pixel(file, lato=None):
@@ -235,6 +257,10 @@ def main():
         if len(arg) < 4:
             sys.exit("Servono l'immagine di uscita e almeno due id di modelli.")
         confronto(arg[1], arg[2:])
+    elif arg[0] == "--scatto":
+        if len(arg) < 4:
+            sys.exit("Servono l'immagine di uscita, il punto della camera e il punto guardato.")
+        scatto(arg[1:])
     elif arg[0] == "--foto":
         if len(arg) < 4:
             sys.exit("Servono misure.json, la cartella delle foto e l'immagine di uscita.")

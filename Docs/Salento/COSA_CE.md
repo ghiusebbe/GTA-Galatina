@@ -44,6 +44,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Ogni paese si costruisce quando ti avvicini e si smonta quando ti allontani.
 - Nei paesi di mare c'è la costa vera, che scende in acqua con scogli, spiagge, banchine e massi, e i porti hanno pontili, fanali e più di 2.000 barche ormeggiate dove stanno nella realtà.
 - Gallipoli vecchia c'è tutta: l'isola intera sul suo pianoro, chiusa dalle mura a picco sul porto e sulla spiaggia della Purità.
+  - Ci si arriva dal ponte del Seicento, con le arcate sull'acqua e la ringhiera fra i pilastrini bianchi. Sotto la curva c'è il mercato del pesce, con le tettoie, i banchi e gli ombrelloni.
+  - Di fronte, nel porto, c'è il ristorante Malechiaro sul suo pontile di legno: ci si arriva dalla passerella, si entra in sala e si sale in terrazza.
 - Otranto vecchia ha le sue: bastione sul porto, Torre Matta, Porta Terra e Porta Alfonsina da attraversare, il castello dentro il fossato coi pini, dove si passeggia sotto i ponti ad archi.
 - Nelle vie in salita gli isolati sono file di case a gradini, ognuna alla sua altezza, con porte e serrande a livello della strada e un piano in più dove il terreno scende (Castro, Otranto, Leuca, via De Pace a Gallipoli).
 - A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri, e la Scalinata Monumentale dell'Acquedotto da salire a piedi, con la cascata di massi in mezzo.
@@ -83,11 +85,13 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Gallipoli**: la Cattedrale di Sant'Agata.
   - **Galatone**: il Santuario del Crocifisso, e adesso tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
+  - **Tuglie**: Piazza Garibaldi intera e sui suoi livelli veri. La Chiesa Madre con la torre dell'orologio e il sagrato rialzato, il Monumento ai Caduti e, in fondo, il muro ad archi con la scalinata che porta alla strada alta, quasi 6 metri sopra.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - La Cappella di San Paolo a Galatina è dov'è davvero, dentro Palazzo Tondi-Vignola: si entra nella cappella con l'altare e, dal portone, nella corte col pozzo delle tarantate.
 - La Pupa di Piazza Alighieri (la "Lampada senza luce" di Gaetano Martinez) è una fontana vera: quattro zampilli a calice che salgono e ricadono, l'acqua increspata, il rumore quando ti avvicini e, di notte, i fari sott'acqua.
 - Nel giardino di Piazza Alighieri, in mezzo all'aiuola tonda, c'è il Monumento ai Caduti di Galatina, alto quasi 11 metri: il fante di bronzo sulla roccia, la lampada votiva, in cima la Patria con l'insegna romana e, sul retro, la quadriga.
+- In Piazza d'Italia a Lecce c'è il Monumento ai Caduti com'è davvero: un muro di pietra scura lungo 15 metri con le lastre bianche, l'obelisco col globo rosso e, davanti, la Vittoria alata di bronzo con la palma.
 
 ### Viabilità e segnaletica
 
@@ -220,6 +224,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - Si sentono la folla, l'"ohhh" sui tiri, il boato ai gol e i fischi dell'arbitro, fatti dal gioco.
   - Poco dopo il fischio finale i risultati escono sul televisore e una freccia ti dice dove guardarli, poi ti porta alla cassa a riscuotere.
 - **Pasticceria e bar**: il caffè leccese fa correre di più.
+- **Ristorante Malechiaro** a Gallipoli, sull'acqua: ricci, gambero viola e linguine allo scoglio per recuperare vita.
 - **Ferramenta/armeria**, **officina e garage**, **taglie**.
 - **Treno**, nelle stazioni: si sceglie il paese, si paga il biglietto (4 € più 70 centesimi al chilometro) e si arriva, con l'orologio avanti del tempo del viaggio.
 - A piedi l'officina ripara e noleggia; le modifiche si fanno entrando con l'auto (dentro c'è un'officina vera: ponte a due colonne, banchi, gomme, fusti d'olio, il calendario del ricambista e in fondo l'insegna dell'officina).

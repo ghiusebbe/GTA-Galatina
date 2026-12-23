@@ -106,6 +106,8 @@ namespace Salento.World
         public string name;
         /// <summary>Solo chiese: verso della facciata, gradi come heading (360 = sud); 0 = lo sceglie il gioco.</summary>
         public float facciata;
+        /// <summary>Colore vero dell'intonaco ("#rrggbb") delle case che si riconoscono; vuoto = lo sceglie il gioco.</summary>
+        public string vernice;
         public List<float> points = new List<float>();
     }
 
@@ -117,6 +119,8 @@ namespace Salento.World
         public string name;
         /// <summary>Solo parcheggi: 1 = a pagamento, strisce blu.</summary>
         public int blu;
+        /// <summary>Solo parcheggi: 1 = posti disegnati sulle chianche di una piazza, senza asfalto.</summary>
+        public int pietra;
         public List<float> points = new List<float>();
     }
 
@@ -231,7 +235,7 @@ namespace Salento.World
                     : area.kind == "parcheggio" ? mats.Asfalto : mats.PratoDi(pts[0]);
                 // le piazze a chianche stanno sotto l'asfalto, come le vie del centro (lastricate prima)
                 float y = area.kind == "piazza" ? ChiancheY + 0.004f : 0.068f;
-                Flat(props.Get(m), pts, y);
+                if (area.pietra == 0) Flat(props.Get(m), pts, y);
                 if (area.kind == "parco")
                 {
                     PlantTrees(world, pts, props, buildings, mats, rng, natura);
@@ -447,7 +451,7 @@ namespace Salento.World
                         float hc = b.gronda > 0 ? Mathf.Clamp(cima - qc, minima, Mathf.Max(minima, h - (qc - giu) * 0.5f)) : media;
                         hc = Mathf.Max(hc + (R() - 0.5f) * 0.9f, minima);   // i tetti di una fila non sono mai pari
                         MeshBatcher.Ancora(qc);
-                        BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc / casa.Count, hc, distNorm < 0.60f, stili, rng, ZonaDi(town.id), porte, comuni);
+                        BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc / casa.Count, hc, distNorm < 0.60f, stili, rng, ZonaDi(town.id), porte, comuni, b.vernice);
                         MeshBatcher.FineAncora();
                     }
                     continue;
@@ -487,7 +491,7 @@ namespace Salento.World
                 }
                 else
                 {
-                    BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, distNorm < 0.60f, stili, rng, ZonaDi(town.id), porte, Comuni(b, pts.Count));
+                    BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, distNorm < 0.60f, stili, rng, ZonaDi(town.id), porte, Comuni(b, pts.Count), b.vernice);
                 }
                 MeshBatcher.FineAncora();
             }
@@ -768,7 +772,7 @@ namespace Salento.World
 
         static void BuildSalentoBuilding(SalentoWorld world, MeshBatcher buildings, MeshBatcher props, SalentoMaterials mats,
             Material[] tendeMats, List<Vector3> footprint, Vector3 centroid, float height, bool historic,
-            SalentoMaterials.BuildingStyle[] stili, System.Random rng, string zona, List<Vector2> porte, bool[] comuni = null)
+            SalentoMaterials.BuildingStyle[] stili, System.Random rng, string zona, List<Vector2> porte, bool[] comuni = null, string vernice = null)
         {
             var poly = new List<Vector2>(footprint.Count);
             foreach (var p in footprint) poly.Add(new Vector2(p.x, p.z));
@@ -794,6 +798,8 @@ namespace Salento.World
                 else if (s.Zona == zona) { pool.Add(s); pool.Add(s); pool.Add(s); }
             }
             if (pool.Count == 0) pool.AddRange(stili);
+            var dipinta = string.IsNullOrEmpty(vernice) ? null : mats.Verniciato(vernice, historic);
+            if (dipinta.HasValue) { pool.Clear(); pool.Add(dipinta.Value); }
             var stile = pool[rng.Next(pool.Count)];
             var mbPlain = buildings.Get(stile.Plain);
             var corrente = stile;
@@ -1724,6 +1730,14 @@ namespace Salento.World
 
             void AddLamp(Vector3 p)
             {
+                // sulla strada del ponte di Gallipoli i lampioni sono quelli a tre lanterne (Tools/modelli/gallipoli_mercato.py)
+                int strato = Rilievo.Strato(p.x, p.z);
+                if (strato > 0 && Rilievo.Terrapieni[strato - 1].genere == Rilievo.Terrapieno.Strada && lib.Has("lampione_tre"))
+                {
+                    Lampioni.AddTesta(paese, p + Vector3.up * 3.35f);
+                    lib.Add("lampione_tre", props, props, p, (float)rng.NextDouble() * 360f, 1f, 450f);
+                    return;
+                }
                 Lampioni.Add(paese, p);
                 // fino a 450 m (prima 900): oltre è alto 4-5 pixel su 480 righe; di notte da lontano restano le corone di luce.
                 // Lecce, 15/12/2026: 1.700 lampioni da 1.178 triangoli, 2 milioni di triangoli

@@ -366,6 +366,11 @@ namespace Salento.World
         /// <summary>Il basamento del castello di Otranto: la stessa pietra della scarpa del modello.</summary>
         public Material MuraCastello => Textured("mura_castello", "otr_scarpa", C(128, 122, 100), 0.05f);
         public Material MuraCordone => LoadTex("pietra_leccese") != null ? Get("mura_cordone", C(224, 214, 200), 0.06f, LoadTex("pietra_leccese")) : Get("mura_cordone", C(196, 176, 138), 0.06f);
+        public Material MuraPonte => Textured("mura_ponte", "ponte_pietra", C(196, 166, 108), 0.05f);     // ponte del Seicento a Gallipoli
+        public Material MuraPilastrini => Get("mura_pilastrini", C(244, 240, 230), 0.06f, LoadTex("intonaco_calce"));
+        public Material MuraCimasa => Get("mura_cimasa", C(222, 206, 172), 0.05f, LoadTex("intonaco_calce"));
+        public Material MuraRinghiera => Get("mura_ringhiera", C(50, 52, 56), 0.35f);
+        public Material MuraBuio => Get("mura_buio", C(17, 16, 14), 0f);          // in fondo alle arcate
         public Material MuraPiano => Textured("mura_piano", "basolato", C(190, 174, 146), 0.08f);
         public Material Pontile => Textured("pontile", "pontile", C(150, 124, 94), 0.06f);
         public Material Galleggiante => Get("galleggiante", C(92, 96, 98), 0.05f);
@@ -443,6 +448,7 @@ namespace Salento.World
             public Material Plain;
             public bool Storico;
             public string Zona;              // "" ovunque, "lecce", "costa" (vedi OsmTownBuilder.ZonaDi)
+            public bool ACalce;              // muri quasi bianchi: si possono ridipingere (Verniciato)
         }
 
         static Shader s_facciata;
@@ -509,6 +515,7 @@ namespace Salento.World
                                     : Textured(j.intonaco, j.intonaco, C(232, 220, 196), 0.06f), j, 1f, 1f, 0f, 0.25f, true),
                             Storico = j.storico,
                             Zona = j.zona ?? "",
+                            ACalce = j.intonaco == "intonaco_calce",
                             Pt = j.pt != null ? j.pt.ToArray() : new Elemento[0],
                             PtVecchio = j.pt_v != null ? j.pt_v.ToArray() : null,
                             Su = j.su != null ? j.su.ConvertAll(f => f.e.ToArray()).ToArray() : new Elemento[0][],
@@ -516,6 +523,32 @@ namespace Salento.World
                 if (lista.Count == 0) lista.Add(new BuildingStyle { Ground = Calce, Upper = Calce, Plain = Calce, Storico = true });
                 return m_stili = lista.ToArray();
             }
+        }
+
+        readonly Dictionary<string, BuildingStyle?> m_verniciati = new Dictionary<string, BuildingStyle?>();
+
+        /// <summary>Uno stile a calce ridipinto, per le case che dal vero hanno un colore preciso (OsmBuilding.vernice, "#rrggbb").
+        /// Le texture sono le stesse: cambia solo la vernice sull'intonaco, non pietra, porte e finestre.</summary>
+        public BuildingStyle? Verniciato(string colore, bool storico)
+        {
+            string chiave = colore + storico;
+            if (m_verniciati.TryGetValue(chiave, out var v)) return v;
+            var base_ = System.Array.FindAll(CaseStili, s => s.ACalce && s.Storico == storico && s.Zona == "");
+            if (base_.Length == 0 || !ColorUtility.TryParseHtmlString(colore, out var c)) return null;
+            Material Dipinto(Material m)
+            {
+                if (m == null) return null;
+                var d = new Material(m) { name = m.name + colore };
+                if (d.HasProperty("_Vernice")) d.SetColor("_Vernice", c); else d.color = m.color * c;
+                return d;
+            }
+            var b = base_[m_verniciati.Count % base_.Length];
+            v = new BuildingStyle
+            {
+                Ground = Dipinto(b.Ground), GroundVecchio = Dipinto(b.GroundVecchio), Upper = Dipinto(b.Upper), Plain = Dipinto(b.Plain),
+                Storico = b.Storico, Zona = b.Zona, Pt = b.Pt, PtVecchio = b.PtVecchio, Su = b.Su,
+            };
+            return m_verniciati[chiave] = v;
         }
 
         public Material[] CaseColori => new[] { Calce, Calce, Calce, Panna, Ocra, Lastrico };
