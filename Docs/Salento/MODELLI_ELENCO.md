@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 67 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 68 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | 3 usano il corpo di un passante, 1 file non è mai stato fatto |
 | Veicoli | 71 su 71 hanno un modello: 8 nostri, 49 da Sketchfab | 14 sono ancora il modello semplice, da rifare |
@@ -22,12 +22,6 @@ Stato dei modelli fatti:
 - **da importare**: c'è solo l'FBX in `Assets/Salento/Modelli/`. In Unity va lanciato
   **Salento → Crea prefab dei monumenti dai modelli**, poi va rifatto `python3 Tools/genera_rilievo.py`.
   Oggi non ce n'è nessuno.
-
-## In lavorazione
-
-| Paese | Luogo | id | Dove |
-|---|---|---|---|
-| Soleto | Monumento ai Caduti, viale Raimondello Orsini | `soleto_caduti` | fatto, nella PR #35 ancora aperta: quando si unisce la riga passa in "Fatti" |
 
 ## Fatti
 
