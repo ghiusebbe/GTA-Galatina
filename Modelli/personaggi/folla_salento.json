@@ -17,6 +17,7 @@
     {"id": "scarpone", "testa": "Adults/Male_Adult_07", "corpo": "Adults/Male_Adult_07", "texSize": 1024, "note": "Rocco Lu Scarpone"},
     {"id": "scagnozzo_01", "testa": "Adults/Male_Adult_11", "corpo": "Adults/Male_Adult_11", "texSize": 1024, "note": "Esattore Li Fiacchi 1"},
     {"id": "scagnozzo_02", "testa": "Adults/Male_Adult_09", "corpo": "Adults/Male_Adult_09", "texSize": 1024, "note": "Scagnozzo Li Fiacchi 2"},
+    {"id": "scagnozzo_03", "testa": "Professions/Sports_Male_04", "corpo": "Adults/Male_Adult_20", "texSize": 1024, "trucco": true, "note": "Guardia Li Fiacchi: grosso, rasato, barba corta e cicatrice (Tools/personaggi_trucco.py)"},
     {"id": "pescatore_01", "testa": "Adults/Male_Adult_05", "corpo": "Adults/Male_Adult_05", "texSize": 512, "note": "Pescatore / contadino salentino"},
     {"id": "folla_uomo_01", "testa": "Adults/Male_Adult_01", "corpo": "Adults/Male_Adult_01", "texSize": 512, "note": "Paesano estivo in polo e bermuda"},
     {"id": "folla_uomo_02", "testa": "Adults/Male_Adult_06", "corpo": "Adults/Male_Adult_06", "texSize": 512, "note": "Giovane salentino casual"},

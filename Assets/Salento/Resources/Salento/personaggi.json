@@ -29,10 +29,10 @@
     { "model": 124, "id": "scagnozzo_1",  "nome": "Esattore Li Fiacchi",       "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_01", "fallbackRisorsa": "Salento/Personaggi/uccio_jeans",   "tintaVestiti": "#3E424B", "altezza": 1.02, "randomizza": true },
     { "model": 125, "id": "scagnozzo_2",  "nome": "Scagnozzo Li Fiacchi",      "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_02", "fallbackRisorsa": "Salento/Personaggi/uccio",         "tintaVestiti": "#383436", "altezza": 1.00, "randomizza": true },
     { "model": 126, "id": "scarpone",     "nome": "Rocco 'Lu Scarpone'",       "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scarpone",     "fallbackRisorsa": "Salento/Personaggi/uccio_jeans",   "tintaVestiti": "#2E2F36", "altezza": 1.04, "randomizza": true },
-    { "model": 127, "id": "scagnozzo_4",  "nome": "Guardia Li Fiacchi",        "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_03", "fallbackRisorsa": "Salento/Personaggi/uccio_tuta",    "tintaVestiti": "#34373D", "altezza": 1.01, "randomizza": true },
+    { "model": 127, "id": "scagnozzo_4",  "nome": "Guardia Li Fiacchi",        "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_03", "fallbackRisorsa": "Salento/Personaggi/scagnozzo_01",  "tintaVestiti": "#FFFFFF", "tintaPelle": "#FFFFFF", "altezza": 1.03, "randomizza": true },
     { "model": 21,  "id": "ladro_1",      "nome": "Ladro del porto",           "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_01", "fallbackRisorsa": "Salento/Personaggi/uccio_tuta",    "tintaVestiti": "#454240", "altezza": 0.99, "randomizza": true },
     { "model": 28,  "id": "ladro_2",      "nome": "Ladro del porto",           "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_02", "fallbackRisorsa": "Salento/Personaggi/uccio",         "tintaVestiti": "#4E4540", "altezza": 0.98, "randomizza": true },
-    { "model": 29,  "id": "ladro_3",      "nome": "Ladro del porto",           "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_03", "fallbackRisorsa": "Salento/Personaggi/uccio_jeans",   "tintaVestiti": "#3E4752", "altezza": 1.00, "randomizza": true },
+    { "model": 29,  "id": "ladro_3",      "nome": "Ladro del porto",           "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_03", "fallbackRisorsa": "Salento/Personaggi/scagnozzo_01",  "tintaVestiti": "#EBDCCB", "tintaPelle": "#EBDCCB", "altezza": 1.00, "randomizza": true },
     { "model": 32,  "id": "pescatore",    "nome": "Pescatore / Artigiano",     "archetipo": "pescatore",  "risorsa": "Salento/Personaggi/pescatore_01", "fallbackRisorsa": "Salento/Personaggi/mesciu_ninu",   "tintaVestiti": "#C9D6DE", "altezza": 0.99, "randomizza": true },
     { "model": 14,  "id": "paesano_1",    "nome": "Paesano",                   "archetipo": "paese",      "risorsa": "Salento/Personaggi/folla_uomo_01","fallbackRisorsa": "Salento/Personaggi/uccio_quadri",  "altezza": 1.00, "randomizza": true },
     { "model": 15,  "id": "giovane_1",    "nome": "Giovane salentino",         "archetipo": "giovane",    "risorsa": "Salento/Personaggi/folla_uomo_02","fallbackRisorsa": "Salento/Personaggi/uccio_estate",  "altezza": 1.00, "randomizza": true },
@@ -240,6 +240,7 @@
       "risorse": [
         "Salento/Personaggi/scagnozzo_01",
         "Salento/Personaggi/scagnozzo_02",
+        "Salento/Personaggi/scagnozzo_03",
         "Salento/Personaggi/scarpone",
         "Salento/Personaggi/folla_uomo_04",
         "Salento/Personaggi/folla_uomo_06"
