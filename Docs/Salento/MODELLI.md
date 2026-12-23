@@ -98,12 +98,10 @@ Croce Pietrina e colonna romana; tutti `"rigido": true`. Le figure si scolpiscon
 sfoltite, con le ombre delle pieghe nella texture. La colonna e un muretto stavano dentro `leuca_basilica.fbx`: si tolgono con `Tools/togli_pezzo_fbx.py`, che
 toglie o sposta un pezzo di un FBX senza Blender (poi va corretto anche lo script del modello, se no torna).
 
-**Scalinate di Casarano**: `python3 Tools/modelli/casarano_scalinate.py` (senza Blender). Anche loro `"rigido"`: gradini e muri fanno da parete fra i livelli
-del terreno, e sotto ogni scala c'è una rampa (`"piano"`) in `Tools/sorgenti/terrapieni.json`; se una non torna coi gradini lo script lo dice.
-
-**Muri e scalinate di Ugento**: `python3 Tools/modelli/ugento_muri.py` (senza Blender, usa muri e lastre di `casarano_scalinate.py`). Legge le quote dei livelli da
-`Tools/sorgenti/terrapieni.json` (`"ugento"`), quindi se cambia il terreno basta rilanciarlo. Lungo ogni confine fra due livelli mette una faccia di pietra
-(`fodera`), così non restano fessure. Misure e stime: `Tools/sorgenti/ugento_muri/LEGGIMI.md`.
+**Muri e scalinate di Casarano e di Ugento**: `python3 Tools/modelli/casarano_scalinate.py` e `python3 Tools/modelli/ugento_muri.py` (senza Blender). Gli attrezzi in comune
+(muri a filari, gradini, parapetti, facce fra un livello e l'altro) stanno in `Tools/modelli/livelli.py`. Sono modelli `"rigido"`: gradini e muri fanno da parete fra i livelli
+del terreno, che leggono da `Tools/sorgenti/terrapieni.json`: se cambia il terreno basta rilanciarli. Lungo ogni confine fra due livelli mettono una faccia di pietra
+(`fodera`), così non restano fessure. Misure e stime: `Tools/sorgenti/casarano_via_roma/LEGGIMI.md` e `Tools/sorgenti/ugento_muri/LEGGIMI.md`.
 
 **Condomini**: `python3 Tools/modelli/palazzi.py [disegni|pezzi]` (senza Blender) rifà le facciate `palazzo_a..f` (sedici riquadri da 3,6 x 3,05 m: muro,
 finestra, portafinestra, vetrata, bagno, vetrocemento...), il piano terra, le insegne e i pezzi `Props/palazzo_*`. Li mette insieme
