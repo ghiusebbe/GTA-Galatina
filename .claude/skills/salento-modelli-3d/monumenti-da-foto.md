@@ -117,6 +117,8 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 53. **Modello scavato sotto terra**: `togli_nascoste(..., suolo=-9)`, se no sotto zero sparisce tutto. Un bordo di pavimento largo 3,5 m attorno allo `scavo` copre lo scalino del terreno.
 54. **Rovine**: scatole perfette sembrano mattoncini. `masso()` di `lecce_anfiteatro.py` sposta gli spigoli e smussa la cima; il giro annerito solo dove la pietra è davvero in cima, non sotto gli archi.
 55. **Guarda sempre anche con le facce singole** (come in Unity): qui mancava tutto un muro, e nei render normali non si vedeva.
+56. **Scavo: cerca i buchi nel pavimento dall'alto.** La prova a piedi segue solo i percorsi che scegli tu. Manda un raggio in giù ogni 15-20 cm su tutta la sagoma dello `scavo`, sulle collisioni e sul modello: dove non
+    trova niente si cade sotto la mappa (qui: i passaggi fra le gradinate e una fessura contro il muro a est). Guarda anche se il centro del paese cade nello scavo: è lì che si riparte dopo arresto e ospedale.
 
 ## 3. Costruire, nell'ordine
 

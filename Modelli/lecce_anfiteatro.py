@@ -456,8 +456,8 @@ def boccaporti(sol):
         piano(b, 1.0)
         d0, d1 = (R_BOCCA[0] - 1) * L, (R_BOCCA[1] - 1) * L
         zf, zt = -3.87, -1.70
+        sol(True)                                                            # anche il pavimento: senza, ci si cade attraverso
         kit.add(GR, [kit.P(x, zf, d) for x, d in ((-0.8, d0 - 0.05), (0.8, d0 - 0.05), (0.8, d1), (-0.8, d1))], [[0, 1, 2, 3]])
-        sol(True)
         for l in (-1, 1):                                                    # fianchi in discesa
             x0, x1 = sorted((l * 0.50, l * 0.80))
             kit.wedge(CO, x0, x1, [(d0 + 0.02, zf - 0.05), (d1 + 0.05, zf - 0.05), (d1 + 0.05, zt + 0.10), (d0 + 0.02, -2.95)])
@@ -911,8 +911,17 @@ def suoli(sol):
         s += 2.93 / passo(s, r)
     # fondo dello scavo esterno: terra, con le lastre di roccia che affiorano
     kit.set_origin()
-    interno = [Q(s, orlo(s) - 0.02) for s in np.arange(-66, 13.5, 1.5)]
+    interno = [Q(s, orlo(s) - 0.02) for s in np.arange(-66, 18.1, 1.5)]
+    # i due capi arrivano fino ai muri dritti: senza, fra il pavimento e il muro resta una fessura in cui si cade
+    sul_muro = [None, None]
+    for k, (p, q) in enumerate(((SE, NE), (SO, SE))):
+        f = lambda c: (q[0] - p[0]) * (c[1] - p[1]) - (q[1] - p[1]) * (c[0] - p[0])
+        for c, d in zip(interno, interno[1:]):
+            if f(c) * f(d) < 0:
+                t = f(c) / (f(c) - f(d))
+                sul_muro[k] = tuple(float(c[j] + (d[j] - c[j]) * t) for j in range(2))
     interno = [p for p in interno if dentro(p, BORDO)]
+    interno = [p for p in (sul_muro[0], *interno, sul_muro[1]) if p]
     # contorno: bordo dello scavo da nord-est a sud-ovest, poi indietro lungo il camminamento
     i = BORDO.index(SO)
     fuori = BORDO[i:] + BORDO[:9]
