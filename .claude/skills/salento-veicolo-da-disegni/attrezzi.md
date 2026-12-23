@@ -41,7 +41,7 @@ L'ordine conta: ogni passo lavora sul risultato del precedente. È quello di `au
 | `incavo_vista(poli, vista, fondo, bordo)` | prese d'aria, griglie, alloggi dei fari, vano targa, maniglie: incavo scuro con cornice. `fondo=0`: solo il colore, per le fessure che attraversano una piega o un gradino (lo scavo lì lascia triangoli neri) |
 | `solco_vista(linea, vista, largo, fondo)` | fessure di portiere, cofano, sportellino: solco col fondo scuro (bianco su bianco non si legge) |
 | `linea_3d(bm, punti, largo, scostamento, chiusa)`, `nastro_3d(bm, a, b, nt, nw, ...)` | filo nero o fascia (fari, cromature) stesi sulla lamiera da punti nello spazio, senza tagliarla: su fiancate tonde i solchi veri lasciano macchie di luce (427). Il filo della portiera va 7 mm **dentro** la linea di `sportelli.json`, così si apre con lei e con tratti corti (`passo` 0,034): coi tratti di 5,5 cm il taglio dello sportello li prende per schegge e il filo sparisce, solo nell'FBX (404). Le altre linee possono stare a `passo` 0,10 |
-| `lamina.py` (`Giro`, `lamina_in_giro`, `inviluppo`) | la carrozzeria come una lastra sola che gira da muso a fianco a coda: si dà quanto è in fuori ogni punto lungo il giro e a ogni quota. Per le auto tonde dagli anni '90 in poi: `fiet_marea_forma.py` (dal disegno), `lancetta_ipsilon_forma.py` (dalle foto) |
+| `lamina.py` (`Giro`, `lamina_in_giro`, `inviluppo`) | la carrozzeria come una lastra sola che gira da muso a fianco a coda: si dà quanto è in fuori ogni punto lungo il giro e a ogni quota. Per le auto tonde dagli anni '90 in poi: `fiet_marea_forma.py` (dal disegno), `fiet_cromo_forma.py` (squadrata, con le pieghe a gradino), `lancetta_ipsilon_forma.py` (dalle foto) |
 | nomi dei pezzi appoggiati | mai `trim` nel nome per fasce e barre che si devono vedere: il convertitore le mette in `DettagliScocca` e le sfoltisce, e vengono coi denti. `Body_Seams` e `Body_Plastics` restano intere |
 | `luce(dest, src, poli, vista, rett, anelli)` | fari, frecce, fanali: il pezzo di luce copiato dalla lamiera e mappato sull'atlante (`LUCI` ha i rettangoli). Sulla lamiera curva `anelli=3`, se no la lamiera spunta dal vetro piatto |
 | `luce_tonda(dest, centro, normale, r, rett, spessore, fianchi, bombatura, anelli)` | faro o gemma tondi che **non** si appoggiano alla lamiera: fari dentro un anello che sporge, frecce che escono dal parafango. `luce` su un angolo tondo segue le normali e il vetro viene a punte. Con `bombatura` (quanto sporge la cima) il vetro è una cupola: i fari tondi veri lo sono, e di lato un disco piatto sembra un tappo |
@@ -167,7 +167,11 @@ Dettagli:
   curva e ogni taglio lascia ammaccature nella luce. Si fa senza tagliare: due binari vicini (6-8 mm) e la striscia
   in mezzo di materiale scuro (`riga_nera` in `fiet_duo.py`);
 - fessura della porta portata fin sopra la base dei vetri: una T nera sul bordo della spalla. Si ferma sotto;
-- abitacolo senza pavimento: dai vetri si vede la strada (in Blender il fondo in tinta, da dentro).
+- abitacolo senza pavimento: dai vetri si vede la strada (in Blender il fondo in tinta, da dentro);
+- divano e pannelli delle porte larghi quanto l'abitacolo: spuntano nel passaruota dietro (426). Fra gli archi stanno entro la
+  profondità del taglio (`ARCHI`, quarto valore);
+- `facce_passaruota` con una piega che attraversa l'arco: salta metà della volta, che resta in tinta. Si scelgono le facce per
+  centro e direzione (`passaruota_neri` in `fiet_cromo.py`).
 
 Controllo:
 - normale di una faccia appena creata (`faces.new`): è zero finché non si chiama `normal_update()`. Girarla con un

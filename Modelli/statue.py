@@ -83,8 +83,9 @@ class Ricalco:
     def linea(self, punti, r0, r1=None):
         return catena([self.punto(*q) for q in punti], r0, r1)
 
-    def sopra(self, corpo, staccato=0.07, unisci=catena):
-        """`staccato`: se d è almeno così più avanti della pelle il panno pende libero e resta dov'è; unisci=filo per le pieghe lunghe."""
+    def sopra(self, corpo, staccato=0.07, unisci=catena, fuori=0.30):
+        """`staccato`: se d è almeno così più avanti della pelle il panno pende libero e resta dov'è; unisci=filo per le pieghe lunghe;
+        `fuori`: quanto il centro del rotolo sta sopra la pelle, in raggi (negativo = affondato: piega larga e bassa, non un cordoncino)."""
         from mathutils import Vector
         from mathutils.bvhtree import BVHTree
         albero = BVHTree.FromPolygons([Vector(q) for q in corpo[0]], corpo[1])
@@ -93,8 +94,62 @@ class Ricalco:
         def su(px, py, d, r):
             p = Vector(self.punto(px, py, d))
             q = albero.ray_cast(occhio, (p - occhio).normalized())[0]
-            return tuple(p) if q is None or d - q.z > staccato else self.punto(px, py, q.z + r * 0.30)
+            return tuple(p) if q is None or d - q.z > staccato else self.punto(px, py, q.z + r * fuori)
         return lambda punti, r0, r1=None: unisci([su(*q, r0 if i == 0 or r1 is None else r1) for i, q in enumerate(punti)], r0, r1)
+
+    def pixel(self, v):
+        """il contrario di punto(): vertici (x, z, d) -> pixel della foto, più la distanza dalla camera."""
+        t, (w, h) = self.cam, self.lato
+        q = np.c_[v[:, 0] - t[4], t[5] - v[:, 1], t[6] - v[:, 2]] @ self.giro.T
+        return np.c_[w * (0.5 + t[8] + t[0] * q[:, 0] / q[:, 2]), h / 2 + w * (t[7] + t[0] * q[:, 1] / q[:, 2])], q[:, 2]
+
+    def scolpisci_pieghe(self, pezzo, righe, passo=6):
+        """pieghe vere, tirate fuori dalla superficie invece che appoggiate sopra. righe = [([(px, py), ...], larga in pixel, alta in metri)]: una cresta
+        morbida con un solco per lato, che sfuma ai capi; alta < 0 = incisione. Vuole una pelle fitta: prima scolpisci() con tanti triangoli, poi alleggerisci()."""
+        v, f = np.array(pezzo[0], float), pezzo[1]
+        n = np.zeros_like(v)
+        for q in f:
+            k = np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]])
+            n[q] += k
+        n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+        occhio = np.array(self.cam[4:7]) - v
+        occhio /= np.linalg.norm(occhio, axis=1)[:, None]
+        verso = (n * occhio).sum(1)
+        if np.median(verso[np.argsort(-v[:, 2])[:200]]) < 0:           # facce in senso contrario
+            n, verso = -n, -verso
+        uv, _ = self.pixel(v)
+        alza = np.zeros(len(v))
+        for pt, largo, alto in righe:
+            L = np.array([q[:2] for q in curva([(*q[:2], 0.0) for q in pt], passo)])
+            vivo = np.nonzero((verso > 0.05) & (uv > L.min(0) - 3 * largo).all(1) & (uv < L.max(0) + 3 * largo).all(1))[0]
+            if not len(vivo):
+                continue
+            a, ab = L[:-1], np.diff(L, axis=0)
+            q = uv[vivo][:, None, :] - a[None]
+            k = np.clip((q * ab).sum(2) / np.maximum((ab ** 2).sum(1), 1e-9), 0, 1)
+            e = np.hypot(*np.moveaxis(q - k[..., None] * ab, 2, 0))
+            j = e.argmin(1)
+            t, r = (j + k[np.arange(len(j)), j]) / len(ab), e.min(1) / largo
+            capo = np.clip(np.minimum(t, 1 - t) * 5 + 0.15, 0, 1)
+            alza[vivo] += alto * capo * (1.35 * np.exp(-(r * 1.5) ** 2) - 0.45 * np.exp(-(r / 1.3) ** 2)) * np.clip(verso[vivo] * 2.5, 0, 1)
+        return [tuple(q) for q in v + n * alza[:, None]], f
+
+
+def alleggerisci(pezzo, tris):
+    """lo stesso pezzo con circa `tris` triangoli."""
+    me = bpy.data.meshes.new("pelle")
+    me.from_pydata([(x, d, z) for x, z, d in pezzo[0]], [], pezzo[1])
+    ob = bpy.data.objects.new("pelle", me)
+    bpy.context.scene.collection.objects.link(ob)
+    m = ob.modifiers.new("alleggerisci", "DECIMATE")
+    m.ratio = min(1.0, tris / max(1, sum(len(q) - 2 for q in pezzo[1])))
+    bpy.context.view_layer.update()
+    m2 = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    fatto = [(q.co.x, q.co.z, q.co.y) for q in m2.vertices], [list(q.vertices) for q in m2.polygons]
+    bpy.data.objects.remove(ob)
+    bpy.data.meshes.remove(me)
+    bpy.data.meshes.remove(m2)
+    return fatto
 
 
 def foglia(mat, a, b, w, su, piega=0.012):

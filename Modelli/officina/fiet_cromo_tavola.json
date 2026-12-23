@@ -1,0 +1,182 @@
+{
+ "fonte": "getoutlines.com, CC BY 4.0. Fianco e muso: 'Fiat Croma 1989' (https://getoutlines.com/blueprints/24978/1989-fiat-croma-tag-blueprints, 1008x301 px, 151 px/m), prima serie con la mascherina alta. Pianta e coda: 'Fiat Croma 1987' (https://getoutlines.com/blueprints/4589/1987-fiat-croma-sedan-blueprints, 1177x783 px, 174 px/m), che e' il restyling del 1991 col titolo sbagliato: scocca uguale, cambiano muso, paraurti e fasce, letti sull'altro. Paraurti da sopra e da dietro: 'Fiat Croma 1985' (https://getoutlines.com/blueprints/16177/1985-fiat-croma-sedan-blueprints, 600x318 px, 90 px/m). Composte in una tavola sola a 480 px/m, raddrizzate (0,21 e -0,22 gradi). Scala dal passo 2,66; tornano lunghezza 4,51-4,52 (quota 4518 scritta sul disegno di fabbrica del 1991, https://getoutlines.com/blueprints/12687/1991-fiat-croma-sedan-blueprints), larghezza 1,76, altezza 1,43. Auto disegnata carica in pianta e coda: terra abbassata di 3 cm.",
+ "soglia": 150,
+ "viste": {
+  "fianco": {
+   "box": [
+    10,
+    15,
+    2300,
+    765
+   ],
+   "origine": [
+    1160,
+    760
+   ],
+   "scala": 480,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     522,
+     618,
+     150
+    ],
+    [
+     1798,
+     618,
+     150
+    ]
+   ],
+   "semi": [
+    [
+     1160,
+     720
+    ]
+   ],
+   "togli": [
+    [
+     10,
+     752,
+     470,
+     766
+    ],
+    [
+     575,
+     752,
+     1745,
+     766
+    ],
+    [
+     1852,
+     752,
+     2300,
+     766
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    10,
+    815,
+    2300,
+    1765
+   ],
+   "origine": [
+    1160,
+    1290
+   ],
+   "scala": 480,
+   "assi": [
+    1,
+    1
+   ],
+   "semi": [
+    [
+     2285,
+     825
+    ],
+    [
+     2285,
+     1755
+    ],
+    [
+     1500,
+     822
+    ],
+    [
+     1500,
+     1758
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    2360,
+    15,
+    3440,
+    765
+   ],
+   "origine": [
+    2900,
+    760
+   ],
+   "scala": 480,
+   "assi": [
+    1,
+    -1
+   ],
+   "semi": [
+    [
+     2900,
+     735
+    ]
+   ],
+   "togli": [
+    [
+     2360,
+     750,
+     2495,
+     768
+    ],
+    [
+     2596,
+     750,
+     3204,
+     768
+    ],
+    [
+     3306,
+     750,
+     3440,
+     768
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    2360,
+    900,
+    3440,
+    1665
+   ],
+   "origine": [
+    2900,
+    1660
+   ],
+   "scala": 480,
+   "assi": [
+    -1,
+    -1
+   ],
+   "semi": [
+    [
+     2900,
+     1630
+    ]
+   ],
+   "togli": [
+    [
+     2360,
+     1650,
+     2495,
+     1668
+    ],
+    [
+     2596,
+     1650,
+     3204,
+     1668
+    ],
+    [
+     3306,
+     1650,
+     3440,
+     1668
+    ]
+   ]
+  }
+ }
+}

@@ -98,6 +98,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Nel giardino di Piazza Alighieri, in mezzo all'aiuola tonda, c'è il Monumento ai Caduti di Galatina, alto quasi 11 metri: il fante di bronzo sulla roccia, la lampada votiva, in cima la Patria con l'insegna romana e, sul retro, la quadriga.
 - In Piazza d'Italia a Lecce c'è il Monumento ai Caduti com'è davvero: un muro di pietra scura lungo 15 metri con le lastre bianche, l'obelisco col globo rosso e, davanti, la Vittoria alata di bronzo con la palma.
 - A Soleto, lungo viale Raimondello Orsini, il Monumento ai Caduti sono due pilastri di cemento bianco alti più di 7 metri che stringono un rilievo di terracotta: figure intrecciate una sull'altra. Attorno aiuole, paletti e catene.
+- A Galatone, nel giardino di Largo Sant'Antonio, il Monumento ai Caduti è un gruppo di marmo alto quasi 5 metri sul suo piedistallo: un angelo, con un'ala distesa e l'altra dritta verso il cielo, si china sul soldato morente. Ai piedi il fucile e l'elmetto.
 - A Casarano, nella villetta di Piazza Garibaldi, c'è la Vittoria Alata di Renato Brozzi: il cippo sui gradini tondi, l'aquila di bronzo che stringe la lapide e, in cima, la Vittoria con le ali spiegate, a 10 metri e mezzo da terra.
 
 ### Viabilità e segnaletica
@@ -271,6 +272,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   | Fiet Cinquino (401) | La piccola tonda degli anni '60: mezzo tetto di tela, feritoie del motore dietro, sportelli che si aprono | Disegno a quattro viste: 95-97% |
   | Lancetta Ipsilon (427) | Utilitaria del 2011 a cinque porte: scudo cromato, maniglie di dietro nascoste, fanali alti sui fianchi, sportelli davanti che si aprono | Dieci foto di due esemplari e scheda tecnica: lunghezza e altezza tornano al centimetro |
   | Fiet Bassa Marea SW (404) | Familiare di fine anni '90: portellone col vetro nero, fanali alti sui montanti, barre sul tetto, montanti scuri, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 97-99% |
+  | Fiet Cromo (426) | Berlina del 1985 col portellone: muso squadrato con mascherina a listelli, paraurti scuri con la riga chiara, fascia nera fra i fanali, sportelli davanti che si aprono | Disegni a quattro viste e scheda tecnica: 94-98% |
   | Ciaone 50 (481) | Motorino a pedali | Quattro foto vere dello stesso esemplare (`Tools/foto_veicolo.py`) |
   | Gilerra Saturnu 500 (523) | Moto rossa dei primi anni '50 col motore tutto a vista: alette, carburatore, catena, scarico, cavi | Sei foto, allo stesso modo |
 
