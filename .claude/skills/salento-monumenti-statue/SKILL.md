@@ -5,7 +5,7 @@ description: Fare per Salento Stories il modello vero di un monumento ai caduti,
 
 # Monumenti con statue (Salento Stories)
 
-Serve a rifare gli altri monumenti come i sei già fatti (dicembre 2026). Parti da quello che somiglia di più al tuo:
+Serve a rifare gli altri monumenti come i sette già fatti (dicembre 2026). Parti da quello che somiglia di più al tuo:
 
 | Esempio | Tipo | Da copiare |
 |---|---|---|
@@ -15,6 +15,7 @@ Serve a rifare gli altri monumenti come i sei già fatti (dicembre 2026). Parti 
 | `Modelli/soleto_caduti.py` | due pilastri di cemento con un rilievo alto in mezzo, aiuole, recinto | rilievo a più figure, `grezza()`, `pieghe()`, `tinte()`, paletti e catene |
 | `Modelli/galatone_caduti.py` | piedistallo quadrato con gruppo di marmo in cima | due figure abbracciate, **pieghe scolpite** nella pelle, ali grandi, roccia, fucile, foglie sdraiate |
 | `Modelli/copertino_caduti.py` | pilastro di blocchi incastrati col fante in cima, gruppo di pietra su una base accanto, siepe | `blocco()`, siepe con foglie `ciuffo()`, corpi avvinghiati fusi in **una pelle sola**, bandiera raccolta `drappo()`, fasce alle gambe |
+| `Modelli/gallipoli_caduti.py` | obelisco su piedistallo con frontoni, festoni e conchiglie, dentro una fontana a quattro lobi: nessuna figura | un lato solo ripetuto sui quattro con `lati()`, vasca `lobi()`, festone di foglie `festone()`, `conchiglia()`, bugnato grezzo, acqua viva |
 
 Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `salento-modelli-3d`: leggi `luoghi.md` e
 `monumenti-da-foto.md`. Qui c'è solo quello che cambia quando il pezzo forte è una **figura**. Se si contraddicono, vince `salento-modelli-3d`.
@@ -164,6 +165,17 @@ Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e
 - **La profondità di un fusto** si vede nella foto di tre quarti: quanto fianco si vede rispetto alla fronte. A Lecce l'obelisco, creduto quadrato, è profondo poco più di metà.
 - **Il retro senza foto** si fa come il davanti ma liscio, con le misure dell'aerea, e si scrive "stimato". Se all'utente interessa, gli si chiede una foto.
 
+## Monumenti a pianta quadrata, e fontane
+
+- **Quattro lati uguali aiutano le misure**: uno spigolo sta a metà larghezza anche in profondità (`d` = `x`), quindi una foto sola di tre quarti dà già le sporgenze. Le camere si risolvono
+  insieme, con le stesse misure per tutte le foto.
+- **Frontoni e cornici sembrano sempre più sporgenti**: la misura giusta è nella sagoma dei lati **accanto**, che si vedono di profilo contro il cielo (a Gallipoli da 1,72 a 1,53 m).
+- **Un dettaglio visto su un lato solo** (la data su una lastra) non si copia sui lati che nessuna foto mostra.
+- **Acqua**: la mette il gioco dal campo `fontana` del luogo in `world.json` (`World/Fontana.cs`, misure nelle coordinate del modello). Vasca tonda: basta `raggio`. Di altra forma: anche
+  `specchio`, il contorno "x,d;x,d;..." preso dallo script e portato 1-2 cm dentro il muro; dal centro si devono vedere tutti i punti (lo controlla il validatore). Acqua che cade da una
+  bocca: `alto` quasi zero e `largo` piccolo, col getto appena oltre il labbro.
+- **Collisioni di una vasca curva**: non i giri fitti del modello, ma la stessa pianta con pochi punti (`urto()`): da 1.424 a 526 triangoli.
+
 ## Errori già fatti
 
 | Si vede | Causa | Rimedio |
@@ -186,7 +198,7 @@ Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e
 
 1. `blender_landmark.py -- esporta`, poi `scrivi_prefab.py`. Guarda l'FBX con le facce posteriori nascoste, LOD0 e LOD1, davanti e dietro.
 2. `anteprima_modello.py -- --foto` su **tutte** le foto; `--confronto` con `galatina_caduti` e un vicino (in cloud prima `git lfs pull` del suo `.blend`).
-3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904), Casarano 50.548 (LOD1 25.000, collisioni 1.536), Soleto 40.954 (LOD1 21.957, collisioni 1.128), Galatone 59.107 (LOD1 24.999, collisioni 448), Copertino 74.157 (LOD1 25.000, collisioni 620). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
+3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904), Casarano 50.548 (LOD1 25.000, collisioni 1.536), Soleto 40.954 (LOD1 21.957, collisioni 1.128), Galatone 59.107 (LOD1 24.999, collisioni 448), Copertino 74.157 (LOD1 25.000, collisioni 620), Gallipoli 65.135 (LOD1 25.000, collisioni 526). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
 4. `Tools/sorgenti/<id>/LEGGIMI.md`: fonti con licenze, misure col margine, che cosa è stimato. Poi `MODELLI_ELENCO.md`, `COSA_CE.md`, `da-fare.md` qui accanto.
 5. `python3 Tools/validate_salento.py` e gli altri controlli di `CLAUDE.md`.
 6. All'utente **un'immagine sola**: foto e modello dallo stesso punto, intero, primo piano di ogni figura, retro. E in parole semplici: che cosa è stimato, che cosa
