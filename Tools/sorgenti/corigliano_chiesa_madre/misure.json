@@ -1,0 +1,160 @@
+{
+ "nota": "Metri; x = destra di chi guarda, dall'asse della porta; z = 0 sulla soglia (1,26 m sopra la strada); d = sporgenza dalla facciata. Camere: x, z, d, giro, inclinazione, rollio in radianti, focale e centro ottico in frazioni del lato lungo dell'immagine.",
+ "facciata_larga": 15.8,
+ "soglia_sulla_strada": 1.26,
+ "gradini": {
+  "numero": 7,
+  "alzata": 0.18,
+  "pedata": 0.41,
+  "mezza_larghezza": 1.18
+ },
+ "torre": {
+  "piani_x": [
+   [
+    -7.96,
+    -2.33
+   ],
+   [
+    -7.9,
+    -2.34
+   ],
+   [
+    -7.65,
+    -2.39
+   ]
+  ],
+  "prima_cornice": 6.81,
+  "seconda_cornice": 13.75,
+  "cima": 20.95,
+  "incertezza_cima": 0.3
+ },
+ "cima_facciata": 10.5,
+ "portale": {
+  "cima": 6.85,
+  "trabeazione": [
+   4.77,
+   4.82
+  ],
+  "sporge": 0.52,
+  "colonne_x": 1.315,
+  "colonne_r": 0.178,
+  "lunetta_centro_z": 4.93,
+  "lunetta_r": 1.1
+ },
+ "porta": {
+  "mezza": 0.99,
+  "alta": 3.68
+ },
+ "rosone": {
+  "x": 0.06,
+  "z": 8.29,
+  "r": 1.38,
+  "traforo_arretrato": 0.42
+ },
+ "ripiano_d": 4.1,
+ "balaustre_curve_x": 3.6,
+ "aiuole_x_massima": 6.05,
+ "aiuole_d_massima": 7.1,
+ "retro": {
+  "navata_z": 13.0,
+  "navatelle_z": 9.3,
+  "transetto_z": 13.0,
+  "presbiterio_z": 11.2,
+  "cappella_nord_z": 7.6,
+  "cupola_r": 2.85
+ },
+ "camere": {
+  "siia": [
+   2.0183,
+   0.4268,
+   13.8507,
+   0.2149,
+   -0.47,
+   0.0074,
+   0.6653,
+   -0.0133,
+   0.0055
+  ],
+  "co": [
+   -0.3038,
+   0.4269,
+   11.5735,
+   0.0726,
+   -0.5832,
+   0.0397,
+   0.6357,
+   -0.0149,
+   0.0324
+  ],
+  "nels": [
+   4.7708,
+   0.372,
+   13.7959,
+   0.3638,
+   -0.4614,
+   0.0128,
+   1.0024,
+   -0.0108,
+   0.0036
+  ],
+  "stn4": [
+   0.6017,
+   0.368,
+   15.1654,
+   0.1678,
+   -0.2966,
+   -0.0101,
+   0.6956,
+   0.001,
+   0.135
+  ],
+  "stn3": [
+   1.9062,
+   3.4608,
+   9.5082,
+   0.098,
+   -0.5059,
+   -0.0994,
+   1.917,
+   0.1239,
+   -0.7411
+  ],
+  "stn2": [
+   5.1179,
+   0.3735,
+   14.1692,
+   0.4041,
+   -0.2545,
+   0.044,
+   1.2494,
+   -0.0487,
+   0.0068
+  ]
+ },
+ "immagini_px": {
+  "siia": [
+   1440,
+   1080
+  ],
+  "co": [
+   1200,
+   797
+  ],
+  "nels": [
+   450,
+   600
+  ],
+  "stn4": [
+   371,
+   450
+  ],
+  "stn3": [
+   433,
+   374
+  ],
+  "stn2": [
+   380,
+   284
+  ]
+ }
+}
