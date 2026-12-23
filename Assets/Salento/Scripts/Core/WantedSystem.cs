@@ -497,7 +497,8 @@ namespace Salento.Core
         /// <summary>Congedata lontano da ogni strada (campi, spiaggia, pista): resta ferma lì invece di partire dritta per i campi.</summary>
         void Ferma(PatrolUnit u)
         {
-            if (u.ai != null) { Destroy(u.ai); u.ai = null; }
+            // spento subito: Destroy arriva a fine giro, e in mezzo la guida rimetterebbe il gas
+            if (u.ai != null) { u.ai.enabled = false; Destroy(u.ai); u.ai = null; }
             if (u.car == null) return;
             u.car.accelerator = 0f;
             u.car.steering = 0f;
