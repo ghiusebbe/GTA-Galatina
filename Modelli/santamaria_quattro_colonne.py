@@ -313,9 +313,9 @@ def torre(k):
         x0, x1 = -b, -a
         xc, r = (x0 + x1) / 2, (x1 - x0) / 2 - 0.08
         zi = d - r - 0.08
-        arco = [(xc - r, c)] + [(x, z) for x, z in kit.arc_pts(xc, zi, r, r, math.pi, 0, 10)] + [(xc + r, c)]
+        arco = [(xc - r, c)] + [(x, z) for x, z in kit.arc_pts(xc, zi, r, r, math.pi, 0, 12)] + [(xc + r, c)]
         bordo = [(x0, c)] + [(xc - (xc - x0) * min(1, abs(math.cos(w)) * 1.42) * (1 if math.cos(w) < 0 else -1), zi + (d - zi) * min(1, math.sin(w) * 1.42))
-                             for w in [math.pi * (1 - i / 10) for i in range(11)]] + [(x1, c)]
+                             for w in [math.pi * (1 - i / 12) for i in range(13)]] + [(x1, c)]
         m = len(arco)
         v = [kit.P(x, z, 0) for x, z in bordo] + [kit.P(x, z, 0) for x, z in arco] + [kit.P(x, z, -fondo) for x, z in arco]
         metti(RU if mat == BU else PM, v, [[i, i + 1, m + i + 1, m + i] for i in range(m - 1)], dentro_)
@@ -818,7 +818,9 @@ def agave(x, y, z, r, rng):
 
 
 def cespuglio(mat, x, y, z, r, h, rng):
-    """ciuffo tondo di foglie: palla bitorzoluta."""
+    """ciuffo tondo: un cuore piccolo e scuro coperto di foglie larghe, se no sembra un sasso verde."""
+    r0, h0 = r, h
+    r, h = r * 0.62, min(h, r * 1.1) * 0.68
     m, n = 8, 5
     righe = []
     for i in range(n):
@@ -828,14 +830,15 @@ def cespuglio(mat, x, y, z, r, h, rng):
                       for j in range(m) for b, q in [(2 * math.pi * (j + 0.5 * (i % 2)) / m, rng.uniform(0.78, 1.16) if i < n - 1 else 0.98)]])
         righe[-1].append(righe[-1][0])
     rete(mat, righe, lambda c: (c[0] - x, c[1] - y, c[2] - z + 0.1))
-    for _ in range(int(14 + 26 * r)):                             # foglie lunghe che escono dalla massa
-        a, su = rng.uniform(0, 2 * math.pi), rng.uniform(0.15, 1.45)
+    r, h = r0, min(h0, r0 * 1.1)
+    for _ in range(int(26 + 46 * r)):
+        a, su = rng.uniform(0, 2 * math.pi), math.asin(rng.uniform(0.0, 1.0)) * 0.95
         c, s, e, f = math.cos(a), math.sin(a), math.cos(su), math.sin(su)
-        l, w = rng.uniform(0.20, 0.38) * (0.5 + r), 0.045 + 0.03 * r
-        o = (x + r * 0.86 * c * e, y + r * 0.86 * s * e, z + h * 0.86 * f)
-        g = (o[0] + c * l * (e + 0.25), o[1] + s * l * (e + 0.25), o[2] + l * (f * 0.8 + 0.25))
-        m = tuple((o[i] + g[i]) / 2 for i in range(3))
-        v = [o, (m[0] - s * w, m[1] + c * w, m[2] + 0.02), g, (m[0] + s * w, m[1] - c * w, m[2] + 0.02)]
+        l, w = rng.uniform(0.34, 0.62) * (0.35 + r), 0.07 + 0.09 * r
+        o = (x + r * 0.55 * c * e, y + r * 0.55 * s * e, z + h * 0.55 * f)
+        g = (o[0] + c * l * (e + 0.15), o[1] + s * l * (e + 0.15), o[2] + l * (f * 0.9 + 0.12))
+        m = (o[0] * 0.45 + g[0] * 0.55, o[1] * 0.45 + g[1] * 0.55, o[2] * 0.45 + g[2] * 0.55 + 0.05)
+        v = [o, (m[0] - s * w, m[1] + c * w, m[2]), g, (m[0] + s * w, m[1] - c * w, m[2])]
         kit.add(mat, v + [(a_, b_, c_ - 0.012) for a_, b_, c_ in v], [[3, 2, 1, 0], [4, 5, 6, 7]])
 
 

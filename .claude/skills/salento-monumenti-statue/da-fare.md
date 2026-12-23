@@ -5,7 +5,6 @@ Coordinate e codici: OpenStreetMap (`w` = sagoma, `n` = punto). "Vista" = foto a
 
 | # | Paese | OSM | Lat, lon | Foto libere (Wikimedia Commons) | Che cos'è |
 |---|---|---|---|---|---|
-| 2 | Casarano | w204276189 | 40.0075405, 18.1631621 | una: "File:Vittoria alata.jpg", CC BY-SA 4.0. Esiste, non vista (errore 429) | **Pista**: base di tre gradini, piedistallo, cippo alto; in cima una Vittoria alata di bronzo di circa 4 m, una seconda figura di bronzo (o un'aquila) davanti in basso |
 | 3 | Soleto | w424246246 | 40.1883392, 18.2096125 | una piccola: "File:Soletocaduti.jpg", 568×424, pubblico dominio | **Vista**: due lastre bianche alte e strette con in mezzo un rilievo di terracotta a figure intrecciate, su un basamento basso e largo con la scritta; recinto di paletti e catene. Moderno: niente bronzo |
 | 4 | Galatone | w410272637 | 40.1497030, 18.0707217 | una: "File:Monumento ai caduti, Galatone (LE).jpg", pubblico dominio, 2008. Esiste, non vista (errore 429) | **Pista**: allegoria della morte del soldato |
 | 5 | Copertino | w286634418 | 40.2718479, 18.0488999 | nessuna trovata | da vedere |
@@ -16,13 +15,13 @@ Coordinate e codici: OpenStreetMap (`w` = sagoma, `n` = punto). "Vista" = foto a
 | 10 | Castro, vittime in mare | w399072252 | 40.0059502, 18.4267005 | nessuna trovata | da vedere |
 | 11 | Ugento, seconda guerra | n13092939207 | 39.9318536, 18.1589151 | nessuna sicura (tre "Ugento - Comune di Ugento - 2023-09-22" non aperte) | da vedere |
 
-**Da quale partire**: nessuno di questi ha abbastanza foto libere per misurarlo. Per Casarano, Soleto e Galatone ce n'è una sola: chiedi all'utente tre o quattro
+**Da quale partire**: nessuno di questi ha abbastanza foto libere per misurarlo. Prima cerca articoli di restauro, blog e associazioni locali (a Casarano sono bastati); poi chiedi all'utente tre o quattro
 foto (davanti, di lato, dietro, primo piano della figura). Dal 5 in giù servono solo foto sue.
 
 ## Da sapere
 
 - **Schede del Catalogo generale dei beni culturali** (`sigecweb.beniculturali.it/sigec/item/print/<codice>`): il 22/12/2026 rispondevano tutte 503. Quando tornano hanno
-  misure, autore e materiali. Sicura per Casarano: ICCD14311189. Da provare per Lecce e gli altri paesi: ICCD11428808, ICCD11428817, ICCD12428563, ICCD14311218, ICCD14311178.
+  misure, autore e materiali. Da provare per Lecce e gli altri paesi: ICCD11428808, ICCD11428817, ICCD12428563, ICCD14311218, ICCD14311178.
 - `rete.comuni-italiani.it` ha la pagina solo per Galatina: per gli altri paesi dà 404.
 
 ## Altri, oltre ai caduti
@@ -40,4 +39,5 @@ foto (davanti, di lato, dietro, primo piano della figura). Dal 5 in giù servono
 |---|---|---|
 | Galatina | `galatina_caduti` | 22/12/2026, non ancora visto in gioco |
 | Lecce | `lecce_caduti` | 23/12/2026, non ancora visto in gioco; il retro è stimato: una foto da dietro lo migliorerebbe |
+| Casarano | `casarano_caduti` | 23/12/2026, non ancora visto in gioco; il retro è stimato: una foto da dietro lo migliorerebbe |
 | Tuglie | `tuglie_monumento_caduti` | 22/12/2026, fatto con la piazza da un'altra sessione |
