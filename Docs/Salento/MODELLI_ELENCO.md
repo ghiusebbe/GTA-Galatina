@@ -1,15 +1,27 @@
-# Elenco dei modelli dei luoghi: fatti e da fare
+# Elenco dei modelli: fatti e da fare
 
-Questo file tiene il conto dei modelli 3D dei luoghi (monumenti, piazze, edifici della storia).
+Questo file tiene il conto dei modelli 3D: luoghi (monumenti, piazze, edifici della storia), pezzi ripetuti, personaggi e veicoli.
 **Va aggiornato ogni volta che si fa, si rifà o si toglie un modello**: sposta la riga da "Da fare" a "Fatti"
 e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`.
+
+## In breve (controllato sui file il 23/12/2026)
+
+| Che cosa | Ci sono | Mancano |
+|---|---|---|
+| Luoghi | 68 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
+| Personaggi | tutti quelli delle missioni hanno un corpo | 3 usano il corpo di un passante, 1 file non è mai stato fatto |
+| Veicoli | 71 su 71 hanno un modello: 8 nostri, 49 da Sketchfab | 14 sono ancora il modello semplice, da rifare |
+
+Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
 Stato dei modelli fatti:
 
 - **in gioco**: c'è il prefab o l'FBX in `Assets/Salento/Resources/Salento/Landmarks/`, il gioco lo usa già.
+- **scritto, da provare in gioco**: i file ci sono e il gioco li usa, ma nessuno li ha ancora guardati giocando.
 - **da importare**: c'è solo l'FBX in `Assets/Salento/Modelli/`. In Unity va lanciato
   **Salento → Crea prefab dei monumenti dai modelli**, poi va rifatto `python3 Tools/genera_rilievo.py`.
-  Nessuno di questi è stato ancora visto in gioco.
+  Oggi non ce n'è nessuno.
 
 ## Fatti
 
@@ -99,9 +111,75 @@ Stato dei modelli fatti:
 | Stazioni | Automotrice | `treno` | in gioco | dicembre 2026; modello di pasticcia (Sketchfab, CC-BY 4.0) ridipinto celeste e bianco, script `Modelli/treno.py` |
 | Galatina | Aeroporto militare: cinque hangar veri più quello lungo a tettoia, torre di controllo, ricoveri dei jet, altana, corpo di guardia, portale d'ingresso, sbarra, radar, serbatoio a scacchi, torre faro, manica a vento, camion, jersey, cartelli, monumento | `aer_*` (21, in `Props/`) | scritto, da provare in gioco | 22/12/2026; `Tools/modelli/aeroporto.py`, senza Blender. Piante vere (OpenStreetMap), alzati e colori stimati, monumento e stemma inventati (vedi `Tools/sorgenti/aeroporto/LEGGIMI.md`); il resto della base lo costruisce `World/Aeroporto.cs` da `aeroporto.json` |
 
+## Pezzi ripetuti dei paesi e della campagna
+
+Modelli piccoli in `Props/`, che il gioco ripete dove servono. Barche, spiaggia, binari, campi, condomini, panchina, lampione a tre
+lanterne, semaforo e aeroporto sono già nella tabella qui sopra; qui ci sono gli altri. Dove manca un modello proprio, chiese e monumenti usano questi.
+
+| Pezzi | id | Quanti | Script (in `Tools/modelli/`) |
+|---|---|---|---|
+| Facciate delle case: finestre (151), finestre e porte moderne (56), portoni (34), portali (29), balconi (24), altro (4) | `kit_*` | 298 | `kit_facciate.py` |
+| Logge dei palazzi storici, con il loro vano | `loggia_*` | 6 | `logge.py` |
+| Edicole votive: quattro tipi per quattro santi | `edicola_*` | 16 | `edicole.py` |
+| Chiese generiche: quattro facciate e tre pezzi dei fianchi | `chiesa_*` | 7 | `chiese_piazze.py` |
+| Campanili generici | `campanile_1`, `campanile_2` | 2 | `chiese_piazze.py` |
+| Piazze: fontana, colonna votiva, monumento ai caduti generico | `fontana_piazza`, `colonna_votiva`, `monumento_caduti` | 3 | `chiese_piazze.py` |
+| Gradini davanti ai portoni | `gradini_1`, `gradini_2` | 2 | `chiese_piazze.py` |
+| Negozi e portoni: vetrine, serrande, portone | `vetrina_*`, `serranda_*`, `portone` | 5 | `vetrine.py`, `props_citta.py` |
+| Luci: lampione e lanterna a muro | `lampione`, `lanterna_muro` | 2 | `props_citta.py` |
+| Vasi, tavolino del bar, lavagnetta | `vaso_*`, `tavolino_bar`, `lavagnetta` | 4 | `props_citta.py` |
+| Alberi dei paesi: pini, lecci, palme | `pino_*`, `leccio_*`, `palma_*` | 6 | `alberi_citta.py`, `palma_cc0.py` |
+| Ulivi sani (4) e secchi (2), pajare (2) | `ulivo_*`, `pajara_*` | 8 | `props_campagna.py` |
+| Muretti a secco: 16 moduli e 2 testate | `muretto_*` | 18 | `muretto_secco.py` |
+
+## Personaggi
+
+File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.json`. I bagnanti sono nella tabella dei luoghi.
+
+| Chi | Modelli |
+|---|---|
+| Uccio | 7 vestiti: `uccio`, `uccio_camicia`, `uccio_jeans`, `uccio_quadri`, `uccio_estate`, `uccio_tuta`, `uccio_elegante` |
+| Personaggi della storia con un corpo loro | 12: `mesciu_ninu`, `zio_cosimo`, `nonna_tetta`, `ninetta`, `padre_vito`, `don_mimmo`, `gino`, `spada`, `carrozzo`, `greco`, `scarpone`, `pescatore_01` |
+| Scagnozzi e ladri | 2: `scagnozzo_01`, `scagnozzo_02` |
+| Carabinieri | 5: `carabiniere_01`..`05`; gli avieri sono gli stessi con la mimetica |
+| Passanti | 23: `folla_uomo_01`..`09`, `folla_donna_01`..`11`, `folla_anziano_01`, `folla_anziana_01`, `folla_elegante_01` |
+
+**Mancano:**
+
+| Chi | Oggi in gioco |
+|---|---|
+| Don Totò | corpo del passante `folla_anziano_01` |
+| Mamma Nzina | corpo della passante `folla_anziana_01` |
+| La commissaria | corpo della passante `folla_donna_10` |
+| Terzo scagnozzo (Guardia Li Fiacchi e un ladro del porto) | il file `scagnozzo_03` è citato in `personaggi.json` ma non esiste: il gioco pesca un altro scagnozzo |
+
 ## Veicoli
 
-L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`. Qui gli ultimi.
+71 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
+
+- **Nostri, dall'officina (8)**: 401, 402, 427, 436, 481, 523, 541, 600.
+- **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
+  455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
+- **Ancora il modello semplice (14), da rifare** nello stile della serie:
+
+| Voce | Veicolo | Ispirato a |
+|---|---|---|
+| 404 | Fiet Bassa Marea SW | Fiat Marea Weekend |
+| 405 | Alfa Remo 165 | Alfa Romeo 164 |
+| 409 | Mercedez Classe Z Limousine | Mercedes Classe S |
+| 426 | Fiet Cromo | Fiat Croma |
+| 431 | Autobus delle Ferrovie del Sud Estremo | Ferrovie del Sud Est |
+| 437 | Pullman delle Ferrovie del Sud Estremo | Ferrovie del Sud Est |
+| 467 | Fiet 1101 | Fiat 1100 |
+| 482 | Fiet Scudetto | Fiat Scudo |
+| 499 | OMM Gattino | OM Leoncino |
+| 507 | Lancetta Aurelio | Lancia Aurelia |
+| 531 | Lamborghina Trattore R1 | trattori Lamborghini |
+| 540 | Alfa Remo Giulietto | Alfa Romeo Giulietta |
+| 580 | Maserotti Cinqueporte | Maserati Quattroporte |
+| 585 | Lancetta Flavio | Lancia Flavia |
+
+Gli ultimi fatti o rifatti:
 
 | Voce | Veicolo | Stato | Note |
 |---|---|---|---|
@@ -122,8 +200,10 @@ L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.m
 
 ## Da fare
 
-Idee, in ordine sparso: sono proposte, non decisioni. I paesi segnati "nessun modello" oggi hanno solo
-edifici generici.
+Sono proposte, non decisioni. "Generico" vuol dire che in gioco l'edificio c'è, al posto giusto e con la pianta vera, ma con muri e facciata uguali ad altri.
+I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
+
+### Monumenti e lavori da finire
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
@@ -131,12 +211,48 @@ edifici generici.
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
-| Santa Maria di Leuca | Cascata monumentale e scalinata | sotto il faro e la basilica |
+| Santa Maria di Leuca | Cascata monumentale e scalinata | sotto il faro e la basilica; la colonna romana in fondo c'è già |
 | Maglie | Piazza Aldo Moro con il monumento | nessun modello |
-| Casarano | Chiesa di Santa Maria della Croce (Casaranello) | nessun modello |
-| Ugento | Castello | nessun modello |
-| Noha | Torre dell'orologio e Casiceddhre | nessun modello |
-| Cutrofiano | da scegliere | nessun modello |
-| Sogliano Cavour | da scegliere | nessun modello |
-| Corsano | da scegliere | nessun modello |
-| San Cataldo | Faro e molo di Adriano | nessun modello; controllare prima che non sia nell'altra PR |
+| Nardò | Tempietto dell'Osanna | oggi non è disegnato |
+| Otranto | Monumento agli Eroi | oggi una statua generica |
+| Ugento | Statua "L'Emigrante" | oggi una statua generica |
+
+### Paesi senza nessun modello proprio
+
+| Paese | Luogo proposto | Note |
+|---|---|---|
+| Ugento | Castello; Cattedrale di Santa Maria Assunta | ha solo la stazione uguale per tutti |
+| Noha | Torre dell'orologio e Casiceddhre | |
+| Cutrofiano | da scegliere | la Fornace delle ceramiche è una scatola con un camino |
+| Sogliano Cavour | da scegliere | il Frantoio ipogeo (fittizio) è una scatola con l'insegna |
+| Corsano | da scegliere, per esempio la Chiesa di Santa Sofia | ha solo la stazione uguale per tutti |
+| Salice Salentino | da scegliere, per esempio la Chiesa di Santa Maria Assunta | ha solo la stazione uguale per tutti |
+| Aradeo | da scegliere, per esempio la Porta Medievale | ha solo la stazione uguale per tutti |
+| San Cataldo | Faro e molo di Adriano | |
+| San Foca | Torre di San Foca | generica |
+| Torre Colimena | Torre Colimena | generica |
+
+### Edifici importanti ancora generici negli altri paesi
+
+| Paese | Edifici |
+|---|---|
+| Lecce | Sant'Irene dei Teatini, Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
+| Nardò | Cattedrale di Santa Maria Assunta, Teatro Comunale |
+| Galatone | Castello, Chiesa Madre |
+| Gallipoli | San Francesco d'Assisi, Santa Maria della Purità, Santuario del Canneto |
+| Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
+| Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |
+| Otranto | Basilica di San Pietro, Torre dell'Orologio |
+| Corigliano d'Otranto | Chiesa Madre di San Nicola, Torre dell'Orologio |
+| Melpignano | Palazzo Marchesale, Chiesa di San Giorgio, Torre dell'Orologio |
+| Soleto | Chiesa Madre di Maria Santissima Assunta, accanto alla Guglia |
+| Tricase | Chiesa Madre della Natività, San Domenico |
+| Santa Caterina (con Santa Maria al Bagno) | Torre Santa Caterina |
+
+### Luoghi delle missioni fatti solo con forme semplici
+
+| Paese | Luogo | Oggi in gioco |
+|---|---|---|
+| Lecce | Bottega della cartapesta e Studio dell'avv. Carrozzo (fittizi) | una scatola di pietra con porta e insegna |
+| Campagna | Cava di pietra (fittizia) | blocchi e pareti squadrate |
+| Porto Selvaggio | Pineta | alberi sparsi, nessun modello proprio |
