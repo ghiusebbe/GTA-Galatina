@@ -3,14 +3,14 @@
   "chapter": 1,
   "title": "Il ritorno",
   "dialectTitle": "Lu ritornu",
-  "giver": "Zio Cosimo",
+  "giver": "Gino",
   "startPoi": "galatina_stazione",
   "startOffset": {
     "x": 0,
     "y": 0
   },
   "requires": [],
-  "summary": "Uccio torna a Galatina da Torino, senza lavoro e senza soldi. Lo zio Cosimo dice che va tutto bene. La vetrina della pasticceria dice un'altra cosa.",
+  "summary": "Uccio torna a Galatina dopo dieci anni con un borsone giallo che non è suo: mezzo milione del Ragioniere di Torino, da consegnare alla cava vecchia alle sette.",
   "steps": [
     {
       "type": "setHour",
@@ -19,7 +19,7 @@
     },
     {
       "type": "spawnVehicle",
-      "tag": "auto_uccio",
+      "tag": "pandora",
       "poi": "galatina_stazione",
       "model": 410,
       "offset": {
@@ -30,292 +30,258 @@
       "mustSurvive": false
     },
     {
+      "type": "spawnPeds",
+      "tag": "gino",
+      "poi": "galatina_stazione",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 3,
+        "y": -2
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 7
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Uccioooo! Dece anni! Te si' fattu bruttu.",
+          "it": "Uccioooo! Dieci anni! Ti sei fatto brutto.",
+          "shot": "campo",
+          "mood": "felice",
+          "actions": [
+            {
+              "who": "gino",
+              "act": "cammina",
+              "target": "Uccio"
+            }
+          ]
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E tie si' sempre lu stessu. Nu ete nu cumplimentu.",
+          "it": "E tu sei sempre lo stesso. Non è un complimento."
+        },
+        {
+          "speaker": "Gino",
+          "text": "E stu bursone giallu? Ce porti, li panni?",
+          "it": "E questo borsone giallo? Che porti, i panni?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Panni."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Pìsanu, sti panni.",
+          "it": "Pesano, questi panni.",
+          "nota": "Prova a sollevarlo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Tegnu pressa, Gino. Nchiana.",
+          "it": "Ho fretta, Gino. Sali."
+        }
+      ]
+    },
+    {
       "type": "enterVehicle",
-      "tag": "auto_uccio",
+      "tag": "pandora",
       "text": "Sali sulla Pandora a noleggio"
     },
     {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Zio Cosimo (al telefono)",
-          "text": "Prontu? Uccio? Sinti tie?",
-          "it": "Pronto? Uccio? Sei tu?",
-          "nota": "Urla nel telefono"
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Antonio. Sono le diciotto e quarantadue. La consegna è alle diciannove.",
+          "nota": "Torinese, gentilissimo"
         },
         {
           "speaker": "Uccio",
-          "text": "No, ziu. Suntu la Finanza.",
-          "it": "No, zio. È la Finanza."
+          "text": "Sto andando, Ragioniere."
         },
         {
-          "speaker": "Zio Cosimo (al telefono)",
-          "text": "Nu scherzare cu ste cose, ca me vene nu corpu!",
-          "it": "Non scherzare con queste cose, che mi viene un colpo!",
-          "nota": "Spaventato davvero"
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Li conti davanti al sensale, banconota per banconota. Poi mi telefona."
         },
         {
-          "speaker": "Uccio",
-          "text": "Aggiu nuleggiatu na Pandora. Diciannove euro a lu giornu.",
-          "it": "Ho noleggiato una Pandora. Diciannove euro al giorno."
-        },
-        {
-          "speaker": "Zio Cosimo (al telefono)",
-          "text": "Diciannove euro?! E ci sinti, lu fiju de lu notaru?",
-          "it": "Diciannove euro?! E chi sei, il figlio del notaio?"
+          "speaker": "Gino",
+          "text": "Ci era?",
+          "it": "Chi era?"
         },
         {
           "speaker": "Uccio",
-          "text": "Quattordici ore di treno, zio. A Foggia un bambino mi ha vomitato sulla scarpa."
+          "text": "Lu principale.",
+          "it": "Il principale."
         },
         {
-          "speaker": "Zio Cosimo (al telefono)",
-          "text": "A Foggia? Vabbè, a Foggia fùmmacanu tutti.",
-          "it": "A Foggia? Vabbè, a Foggia vomitano tutti.",
-          "nota": "Come fosse ovvio"
+          "speaker": "Gino",
+          "text": "E ce fatìa faci, a Turinu?",
+          "it": "E che lavoro fai, a Torino?"
         },
         {
-          "speaker": "Zio Cosimo (al telefono)",
-          "text": "Ieni a la putéa, ca t'aggiu fattu na sorpresa.",
-          "it": "Vieni in bottega, che ti ho fatto una sorpresa."
+          "speaker": "Uccio",
+          "text": "Portu cose.",
+          "it": "Porto cose."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Comu lu postinu.",
+          "it": "Come il postino."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Comu lu postinu. Ma li cani suntu cchiùi grossi.",
+          "it": "Come il postino. Ma i cani sono più grossi."
         }
       ]
     },
     {
       "type": "goto",
-      "text": "Vai alla pasticceria dello zio Cosimo in Piazza San Pietro",
-      "poi": "galatina_pasticceria",
-      "radius": 5,
+      "text": "Vai alla cava vecchia di Cutrofiano: il sensale aspetta alle sette",
+      "poi": "cava_tufo",
+      "radius": 8,
       "offset": {
-        "x": -6,
+        "x": 0,
         "y": 0
       }
     },
     {
       "type": "spawnPeds",
-      "tag": "cosimo",
-      "poi": "galatina_pasticceria",
+      "tag": "capo_ladri",
+      "poi": "cava_tufo",
       "count": 1,
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -3,
-        "y": 3
+        "x": 24,
+        "y": 4
       },
-      "heading": 90,
+      "heading": 0,
       "mustSurvive": false,
-      "model": 44
-    },
-    {
-      "type": "dialogue",
-      "lines": [
-        {
-          "speaker": "Uccio",
-          "text": "Ziu. La sorpresa ete la vetrina scasciata?",
-          "it": "Zio. La sorpresa è la vetrina sfasciata?",
-          "shot": "campo",
-          "actions": [
-            {
-              "who": "cosimo",
-              "act": "cammina",
-              "target": "Uccio"
-            }
-          ],
-          "mood": "boh"
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Ce vetrina? Ah, quista. Nienti. Ventu.",
-          "it": "Che vetrina? Ah, questa. Niente. Vento.",
-          "mood": "boh"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Il vento. Col mattone dentro. Con scritto sopra «PAGA».",
-          "shot": "primo",
-          "actions": [
-            {
-              "who": "Uccio",
-              "act": "guarda",
-              "target": "cosimo"
-            }
-          ]
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "...Ventu cu la penna.",
-          "it": "...Vento con la penna.",
-          "nota": "Serissimo",
-          "actions": [
-            {
-              "who": "cosimo",
-              "act": "Fuma"
-            }
-          ],
-          "mood": "triste"
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Fatte vidire. Madonna mia, si' tuttu ossa. Pari nu stendinu.",
-          "it": "Fatti vedere. Madonna mia, sei tutto ossa. Sembri uno stendino.",
-          "nota": "Lo palpa come al mercato",
-          "shot": "primo",
-          "actions": [
-            {
-              "who": "cosimo",
-              "act": "cammina",
-              "target": "Uccio"
-            }
-          ],
-          "mood": "felice"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Puru tie stai benissimu, ziu. Tieni la facce de unu ca nu dorme de lu 2015.",
-          "it": "Pure tu stai benissimo, zio. Hai la faccia di uno che non dorme dal 2015.",
-          "mood": "boh"
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "De lu 2010.",
-          "it": "Dal 2010.",
-          "nota": "Secco",
-          "mood": "sorpreso"
-        }
-      ]
+      "model": 21
     },
     {
       "type": "spawnPeds",
-      "tag": "esattori",
-      "poi": "galatina_pasticceria",
+      "tag": "ladri",
+      "poi": "cava_tufo",
       "count": 2,
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -4,
-        "y": -12
+        "x": 28,
+        "y": 8
       },
       "heading": 0,
       "mustSurvive": false,
       "models": [
-        124,
-        125
+        28,
+        29
       ]
     },
     {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Esattore",
-          "text": "Mesciu Cosimu! Bonasira. Uh, cce macellu. Ci è statu, lu ventu?",
-          "it": "Mastro Cosimo! Buonasera. Uh, che macello. Chi è stato, il vento?",
-          "nota": "Gentilissimo, finto",
-          "shot": "campo",
-          "actions": [
-            {
-              "who": "esattori",
-              "act": "cammina",
-              "target": "cosimo"
-            }
-          ],
-          "mood": "felice"
+          "speaker": "Uccio",
+          "text": "Nu c'è ciuvieddhri.",
+          "it": "Non c'è nessuno."
         },
         {
-          "speaker": "Esattore",
-          "text": "Cuntributu voluntariu pe' le luminarie: duemila. Màncanu doi misi a Santu Paulu, e le lampadine nu se ddùmanu cu le preghiere.",
-          "it": "Contributo volontario per le luminarie: duemila. Mancano due mesi a San Paolo, e le lampadine non si accendono con le preghiere.",
-          "mood": "arrabbiato"
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Simana ca ene, Pinu. Te lu giuru su l'anima de màtrima.",
-          "it": "La settimana prossima, Pino. Te lo giuro sull'anima di mamma.",
-          "shot": "primo",
+          "speaker": "Gino",
+          "text": "Meju. Turnamu a casa.",
+          "it": "Meglio. Torniamo a casa.",
           "mood": "paura"
         },
         {
-          "speaker": "Esattore",
-          "text": "Màmmata è morta te vint'anni, Cosimu. A st'ura l'anima soa me deve puru l'interessi.",
-          "it": "Tua madre è morta da vent'anni, Cosimo. A quest'ora la sua anima mi deve anche gli interessi.",
-          "mood": "disgusto"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Scusati. Bui ci cazzu siti?",
-          "it": "Scusate. Voi chi cazzo siete?",
-          "shot": "spalle",
+          "speaker": "Incappucciato",
+          "text": "Bonasira. Lu bursone.",
+          "it": "Buonasera. Il borsone.",
+          "shot": "campo",
           "actions": [
             {
-              "who": "Uccio",
+              "who": "capo_ladri",
               "act": "cammina",
-              "target": "cosimo"
+              "target": "Uccio"
+            },
+            {
+              "who": "ladri",
+              "act": "cammina",
+              "target": "Uccio"
             }
-          ],
-          "mood": "sorpreso"
-        },
-        {
-          "speaker": "Esattore",
-          "text": "E quistu ci ete? Lu stendinu?",
-          "it": "E questo chi è? Lo stendino?"
+          ]
         },
         {
           "speaker": "Uccio",
-          "text": "Suntu lu nipote. Voluntariu? E ci unu nu ole?",
-          "it": "Sono il nipote. Volontario? E se uno non vuole?"
+          "text": "Io aspetto il sensale."
         },
         {
-          "speaker": "Esattore",
-          "text": "Allora ete obbligatoriu.",
-          "it": "Allora è obbligatorio.",
-          "nota": "Paziente, come a un bambino"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Duemila euro pe' doi lampadine de merda?",
-          "it": "Duemila euro per due lampadine di merda?"
-        },
-        {
-          "speaker": "Esattore",
-          "text": "Lampadine te merda? Vagnò, quiste suntu luminarie artistiche! Ènenu li giapponesi cu le fotocamere!",
-          "it": "Lampadine di merda? Ragazzo, queste sono luminarie artistiche! Vengono i giapponesi con le macchine fotografiche!",
-          "nota": "Offeso nell'arte",
-          "mood": "felice"
-        },
-        {
-          "speaker": "Esattore giovane",
-          "text": "L'annu passatu nc'era puru nu cinese ca chiangìa!",
-          "it": "L'anno scorso c'era anche un cinese che piangeva!",
-          "mood": "sorpreso"
+          "speaker": "Incappucciato",
+          "text": "Lu sensale nu ene. Lu bursone.",
+          "it": "Il sensale non viene. Il borsone."
         },
         {
           "speaker": "Uccio",
-          "text": "Piangeva per il prezzo.",
-          "mood": "boh"
+          "text": "Lo sapete di chi sono, questi soldi?"
         },
         {
-          "speaker": "Esattore",
-          "text": "Sienti, turinese. O pachi, o te ùnchiu li mussi finu a quannu nu pari carne a la pignata.",
-          "it": "Senti, torinese. O paghi, o ti gonfio la faccia finché non sembri carne nella pignatta."
+          "speaker": "Incappucciato",
+          "text": "Mo' suntu li nosci.",
+          "it": "Adesso sono nostri.",
+          "actions": [
+            {
+              "who": "capo_ladri",
+              "act": "colpisci",
+              "target": "Uccio"
+            }
+          ]
         },
         {
-          "speaker": "Esattore giovane",
-          "text": "Bella quista, Pinu! Carne a la pignata!",
-          "it": "Bella questa, Pino! Carne nella pignatta!",
-          "nota": "Entusiasta"
+          "speaker": "Gino",
+          "text": "Iu vau cu chiamu aiutu!",
+          "it": "Io vado a chiamare aiuto!",
+          "mood": "paura",
+          "actions": [
+            {
+              "who": "gino",
+              "act": "corri",
+              "offset": {
+                "x": -40,
+                "y": -30
+              }
+            }
+          ]
         },
         {
-          "speaker": "Esattore",
-          "text": "Ciccittu, cazzu, statte cittu ca la scena ete mia!",
-          "it": "Ciccittu, cazzo, stai zitto che la scena è mia!"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Ziu. Trasi intra.",
-          "it": "Zio. Vai dentro.",
-          "nota": "Calmo. È il punto di non ritorno",
-          "mood": "boh"
+          "speaker": "Incappucciato",
+          "text": "Vui doi: mparàtili la strata te casa.",
+          "it": "Voi due: insegnategli la strada di casa.",
+          "actions": [
+            {
+              "who": "capo_ladri",
+              "act": "corri",
+              "offset": {
+                "x": 60,
+                "y": 20
+              }
+            }
+          ]
         }
       ]
+    },
+    {
+      "type": "despawn",
+      "tag": "capo_ladri"
+    },
+    {
+      "type": "message",
+      "text": "Il borsone è andato. Per terra c'è un ferro da cantiere.",
+      "seconds": 4
     },
     {
       "type": "giveWeapon",
@@ -323,77 +289,122 @@
     },
     {
       "type": "attack",
-      "tag": "esattori"
+      "tag": "ladri"
     },
     {
       "type": "killAll",
-      "tag": "esattori",
-      "text": "Caccia gli esattori dalla piazza"
+      "tag": "ladri",
+      "text": "Stendi i due che sono rimasti"
     },
     {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Zio Cosimo",
-          "text": "Uccio! Ce ài cumbinatu?!",
-          "it": "Uccio! Che hai combinato?!",
-          "nota": "Senza fiato",
-          "shot": "campo",
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Sono le diciannove e undici. Non mi ha telefonato."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Me li hanno presi. Erano in tre, col passamontagna."
+        },
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Mi dispiace molto. Allora sono cinquecentomila, più il tre per cento a settimana."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il tre a settimana?"
+        },
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Non sono io, Antonio. È la matematica."
+        },
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Mi dicono che lì a fine giugno fate una bella festa. Facciamo per San Paolo."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Uccio! Stai bbuenu? L'aggiu cuntati: èranu tre.",
+          "it": "Uccio! Stai bene? Li ho contati: erano tre.",
           "actions": [
             {
-              "who": "cosimo",
-              "act": "cammina",
+              "who": "gino",
+              "act": "corri",
               "target": "Uccio"
             }
-          ],
-          "mood": "sorpreso"
+          ]
         },
         {
           "speaker": "Uccio",
-          "text": "Ho chiuso il negozio. Per vento."
+          "text": "E l'aiutu?",
+          "it": "E l'aiuto?"
         },
         {
-          "speaker": "Zio Cosimo",
-          "text": "Mannaggia la ciuccia zzoppa... Mo' tòrnanu cu li cumpari. E li cumpari tènenu li cumpari.",
-          "it": "Mannaggia l'asina zoppa... Ora tornano con i compari. E i compari hanno i compari.",
-          "mood": "paura"
+          "speaker": "Gino",
+          "text": "Nu pijava.",
+          "it": "Non prendeva."
         },
         {
           "speaker": "Uccio",
-          "text": "Duemila euro, ziu. De quantu tiempu paghi?",
-          "it": "Duemila euro, zio. Da quanto tempo paghi?",
-          "mood": "sorpreso"
+          "text": "Sciamu a casa de nonna.",
+          "it": "Andiamo a casa di nonna."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai a casa di nonna Tetta",
+      "poi": "galatina_casa_nonna",
+      "radius": 6,
+      "offset": {
+        "x": -7,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "tetta",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 0
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 39
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Ài mangiatu?",
+          "it": "Hai mangiato?",
+          "shot": "campo"
         },
         {
-          "speaker": "Zio Cosimo",
-          "text": "Quindici anni. Pàcanu tutti. Ci nu paca... ventu.",
-          "it": "Quindici anni. Pagano tutti. Chi non paga... vento.",
-          "nota": "Indica la vetrina",
-          "mood": "boh"
+          "speaker": "Uccio",
+          "text": "Nonna, aggiu persu menzu milione de euru.",
+          "it": "Nonna, ho perso mezzo milione di euro."
         },
         {
-          "speaker": "Zio Cosimo",
-          "text": "Trasi, ca te fazzu nu pasticciottu. Ca pari nu stendinu.",
-          "it": "Entra, che ti faccio un pasticciotto. Che sembri uno stendino.",
-          "mood": "triste"
+          "speaker": "Nonna Tetta",
+          "text": "Allora nu ài mangiatu. Assèttate.",
+          "it": "Allora non hai mangiato. Siediti."
         }
       ]
     }
   ],
-  "reward": 200,
-  "outro": "Duemila euro per accendere le luci della festa. A Galatina pagano tutti. E il vento, quando qualcuno non paga, è sempre puntuale.",
   "cast": [
     {
-      "name": "Zio Cosimo",
-      "tag": "cosimo"
-    },
-    {
-      "name": "Esattore",
-      "tag": "esattori"
-    },
-    {
-      "name": "Esattore giovane",
-      "tag": "esattori"
+      "name": "Incappucciato",
+      "tag": "capo_ladri"
     }
-  ]
+  ],
+  "reward": 50,
+  "outro": "Mezzo milione sparito, il tre per cento a settimana e tempo fino a San Paolo. A Galatina, intanto, si mangia."
 }

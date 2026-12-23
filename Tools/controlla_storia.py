@@ -23,6 +23,9 @@ ARMI_DA_FUOCO = range(340, 360)   # id San Andreas: pistole, fucili, mitragliett
 ATTESA = ("goto", "deliver", "enterVehicle", "killAll", "escape", "protect", "chase", "bet")
 
 
+PRIME_ARMI = {"c1_03_gli_ulivi", "c1_04_cavallo_de_ritornu"}   # dove Uccio prende il fucile del nonno e la pistola
+
+
 def vicoli_ciechi(m):
     """I vicoli ciechi di salento-missioni che si vedono dai dati: la missione si può finire?"""
     out, st = [], m.get("steps", [])
@@ -50,7 +53,7 @@ def vicoli_ciechi(m):
         out.append("un timer resta acceso fino alla fine: manca clearTimer")
     if m.get("repeatable") and any(s["type"] == "giveWeapon" for s in st):
         out.append("missione ripetibile che regala un'arma")
-    if m.get("chapter", 9) == 1 or (not m.get("chapter") and set(m.get("requires") or []) <= {"c1_01_lu_ritornu", "c1_02_pasticciotti"}):
+    if (m.get("chapter", 9) == 1 and m.get("id") not in PRIME_ARMI) or (not m.get("chapter") and set(m.get("requires") or []) <= {"c1_01_lu_ritornu", "c1_02_pasticciotti"}):
         for s in st:
             if s["type"] == "spawnPeds" and s.get("weapon", -1) in ARMI_DA_FUOCO and s.get("behaviour") == "hostile" \
                     and any(x["type"] == "killAll" and x.get("tag") == s["tag"] for x in st):
@@ -88,11 +91,11 @@ def main():
             avvisi.append(f"{m['id']}: {npc} personaggi in scena (più di {MAX_NPC})")
         if mx > MAX_AZIONE:
             avvisi.append(f"{m['id']}: {mx} obiettivi d'azione di fila senza un dialogo")
-        # la scala delle armi (salento-storia, prova 6): nel capitolo 1 solo risse;
-        # lupara e mitraglietta solo dal borsone di c2_04 in poi
+        # la scala delle armi (salento-storia, prova 6): nel capitolo 1 risse, poi il fucile del nonno (c1_03)
+        # e la pistola di Don Mimmo (c1_04); doppietta e mitraglietta solo dal capitolo 3 in poi
         cap = m.get('chapter', 0)
         pesanti = [a for a in armi if a in (350, 352)]
-        if any(a in ARMI_DA_FUOCO for a in armi) and (cap == 1 or (cap == 2 and pesanti and m['id'] != 'c2_04_la_ronda')):
+        if any(a in ARMI_DA_FUOCO for a in armi) and ((cap == 1 and m['id'] not in PRIME_ARMI) or (cap == 2 and pesanti)):
             avvisi.append(f"{m['id']}: arma {armi} fuori dalla scala delle armi (salento-storia, prova 6)")
         avvisi += [f"{m['id']}: {v}" for v in vicoli_ciechi(m)]
     print()

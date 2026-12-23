@@ -57,6 +57,7 @@ python3 Tools/anteprima_missione.py <id> <immagine.png>   # distanze, timer e pu
 | `giveWeapon` | `weapon` | Dà un'arma al giocatore. |
 | `despawn` | `tag` | Rimuove i personaggi/veicoli col tag. |
 | `incendio` | `tag, poi` | Dà fuoco al luogo: gli oggetti passano subito da "prima" a "dopo" e i "fuochi" si accendono, con una colonna di fumo che si vede da lontano (vedi sotto). Mettilo quando il giocatore è lontano, a inizio missione. `despawn` col tag spegne: fiamme in pochi secondi, fumo in un minuto. Il fuoco non fa male. |
+| `scoppio` | `poi, offset, radius` | Una carica che salta in quel punto (bancomat, cassaforte): botto, fuoco e danni a persone e mezzi entro `radius` metri (7 se manca), pieni al centro e zero al bordo. Prima fai allontanare il giocatore con un `goto`, e tieni chi ha `mustSurvive` fuori dal raggio. |
 | `message` | `text, seconds` | Scritta grande al centro. |
 | `bet` | `text, minStake` | Apre la Sala Slot & Virtualini (`SalentoActivities`) e attende che il giocatore completi una giocata. |
 | `heal` | `amount` | Ripristina `amount` punti vita al giocatore (`0` = cura completa). |
@@ -69,7 +70,7 @@ Un luogo di `world.json` può avere oggetti che ci sono solo prima o solo dopo u
 diventano ulivi bruciati col cartello del parco):
 
 ```json
-"cambi": [{ "missione": "c1_02b_gli_ulivi",
+"cambi": [{ "missione": "c1_03_gli_ulivi",
             "prima": "ulivo_secco_1:-14,-13.7,0.8;erba_secca:-18.2,-3.5",
             "dopo": "uliveto_bruciato_1:-14,-13.7;uliveto_cartello:-9.6,-10.2,1,292",
             "fuochi": "-14,-13.7,0.8" }]

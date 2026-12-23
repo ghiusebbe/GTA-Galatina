@@ -1,0 +1,193 @@
+{
+  "id": "c5_02_in_onda",
+  "chapter": 5,
+  "title": "In onda",
+  "dialectTitle": "A l'aria",
+  "giver": "Ninetta",
+  "startPoi": "corigliano_castello",
+  "startOffset": {
+    "x": -14,
+    "y": 37
+  },
+  "requires": [
+    "c5_01_lu_cuntu"
+  ],
+  "summary": "Alla commissaria serve un colpevole per domani, davanti alle telecamere. Ninetta di Radio Grecìa ha un mese di telefonate registrate, e dodici minuti per mandarle in onda.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 20,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninetta",
+      "poi": "corigliano_castello",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -17,
+        "y": 36
+      },
+      "heading": 0,
+      "mustSurvive": true,
+      "model": 40
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "De Paolis. Lei è quello morto.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ormai è un titolo."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "La commissaria ha firmato un ordine per lei. Le serve un colpevole per domani, alla festa, con le telecamere."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E tu come lo sai?"
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Registro le sue telefonate da un mese. «La legalità costa»: quarantadue minuti."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mandali in onda."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Dodici minuti per caricarli. E lei lo sa: sta mandando i vigili che ha assunto lei."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "I vigili."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "Hanno il porto d'armi."
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "message",
+      "text": "Tieni la porta della radio",
+      "seconds": 3
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "squadra1",
+      "poi": "corigliano_castello",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 6,
+        "y": 56
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        14,
+        57,
+        131
+      ]
+    },
+    {
+      "type": "protect",
+      "tag": "ninetta",
+      "seconds": 45,
+      "text": "Tieni la porta della radio: Ninetta sta caricando"
+    },
+    {
+      "type": "killAll",
+      "tag": "squadra1",
+      "text": "Ferma la prima squadra"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "Sessanta per cento!",
+          "mood": "paura"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Più veloce."
+        },
+        {
+          "speaker": "Ninetta",
+          "text": "È una radio di paese, non la Nasa!"
+        }
+      ]
+    },
+    {
+      "type": "heal",
+      "amount": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "squadra2",
+      "poi": "corigliano_castello",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 352,
+      "offset": {
+        "x": -4,
+        "y": -40
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        14,
+        57,
+        131
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "squadra2",
+      "text": "Ferma la seconda squadra"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ninetta",
+          "text": "In onda.",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Radio Grecìa (alla radio)",
+          "text": "«…la sala di Maglie non versa niente al Comune. Cioè a me.»"
+        },
+        {
+          "speaker": "La commissaria (al telefono)",
+          "text": "De Paolis. Complimenti. Lo sa come finisce?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La arrestano."
+        },
+        {
+          "speaker": "La commissaria (al telefono)",
+          "text": "Mi promuovono. A Roma promuovono sempre."
+        }
+      ]
+    }
+  ],
+  "reward": 1000,
+  "outro": "Quarantadue minuti di commissaria in onda su Radio Grecìa. L'hanno richiamata a Roma, con un incarico più alto."
+}

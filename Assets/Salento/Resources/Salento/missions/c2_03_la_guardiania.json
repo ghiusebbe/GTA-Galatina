@@ -1,0 +1,236 @@
+{
+  "id": "c2_03_la_guardiania",
+  "chapter": 2,
+  "title": "La guardiania",
+  "dialectTitle": "La guardiania",
+  "giver": "Lu Scarpone",
+  "startPoi": "cutrofiano_fornace",
+  "startOffset": {
+    "x": 0,
+    "y": -8
+  },
+  "requires": [
+    "c2_02_le_buste"
+  ],
+  "summary": "Lu Scarpone vende ai contadini la guardiania dei campi. A Corigliano c'è uno che non la paga, e ha un trattore nuovo.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 1,
+      "minute": 30
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "cutrofiano_fornace",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Tie a mie nu me piaci.",
+          "it": "Tu a me non piaci.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Me lo dicono in tanti. Poi mi conoscono, e peggiora."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "A Curiànu nc'è unu ca nu paca la guardiania. Tene nu tratture nou.",
+          "it": "A Corigliano c'è uno che non paga la guardiania. Ha un trattore nuovo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E noi glielo guardiamo."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Nui ni lu pigghiamu. Poi iddhru paca, e lu tratture torna.",
+          "it": "Noi glielo prendiamo. Poi lui paga, e il trattore torna."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Prima lo derubate, poi lo proteggete."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Se chiama serviziu cumpletu.",
+          "it": "Si chiama servizio completo."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai nei campi dietro la stazione di Corigliano",
+      "poi": "corigliano_stazione",
+      "radius": 7,
+      "offset": {
+        "x": -30,
+        "y": 20
+      }
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "trattore",
+      "poi": "corigliano_stazione",
+      "model": 531,
+      "offset": {
+        "x": -52,
+        "y": 4
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ronda",
+      "poi": "corigliano_stazione",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": 336,
+      "offset": {
+        "x": -54,
+        "y": 12
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        14,
+        15
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ronda",
+      "poi": "corigliano_stazione",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": 350,
+      "offset": {
+        "x": -47,
+        "y": 14
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 57
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Contadino",
+          "text": "Ci sinti? Quai facimu la ronda, ogne notte!",
+          "it": "Chi sei? Qui facciamo la ronda, ogni notte!",
+          "shot": "campo",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Aggiu sbagliatu strata.",
+          "it": "Ho sbagliato strada."
+        },
+        {
+          "speaker": "Contadino",
+          "text": "A le doi de notte? Pijati le mazze!",
+          "it": "Alle due di notte? Prendete le mazze!"
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "ronda"
+    },
+    {
+      "type": "killAll",
+      "tag": "ronda",
+      "text": "Stendi la ronda"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "trattore",
+      "text": "Sali sul trattore"
+    },
+    {
+      "type": "timer",
+      "seconds": 300
+    },
+    {
+      "type": "deliver",
+      "text": "Porta il trattore alla cava prima che il paese si svegli",
+      "poi": "cava_tufo",
+      "vehicleTag": "trattore",
+      "radius": 9,
+      "offset": {
+        "x": 5,
+        "y": 0
+      }
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone_cava",
+      "poi": "cava_tufo",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 26,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Crai lu chiamu ièu. Milleduecentu l'annu, e li torna lu tratture.",
+          "it": "Domani lo chiamo io. Milleduecento l'anno, e gli torna il trattore.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E se non paga nemmeno così?"
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Tene puru le pecure.",
+          "it": "Ha anche le pecore."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Contadino",
+      "tag": "ronda"
+    },
+    {
+      "name": "Lu Scarpone",
+      "tag": "scarpone"
+    }
+  ],
+  "reward": 900,
+  "outro": "Un trattore nuovo in fondo a una cava, e domani una telefonata gentile. Lu Scarpone lo chiama servizio completo."
+}

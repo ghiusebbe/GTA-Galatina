@@ -1,0 +1,281 @@
+{
+  "id": "c2_07_l_asta",
+  "chapter": 2,
+  "title": "L'asta",
+  "dialectTitle": "L'asta",
+  "giver": "Avv. Carrozzo",
+  "startPoi": "lecce_studio_avvocato",
+  "startOffset": {
+    "x": -4,
+    "y": -12
+  },
+  "requires": [
+    "c2_02_le_buste"
+  ],
+  "summary": "Alle dieci il tribunale di Lecce mette all'asta sei ettari di terra secca a Galatina. Si sono presentati in quattro. L'avvocato Carrozzo ne vuole uno solo.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 8,
+      "minute": 30
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "carrozzo",
+      "poi": "lecce_studio_avvocato",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": -8
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 147
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "De Paolis. Il signor Scrascia mi dice che lei è una persona pratica.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "Alle dieci vanno all'asta sei ettari a Galatina. Terra secca. Si sono presentati in quattro."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E ne deve arrivare uno."
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "Il mio. Il primo degli altri è un geometra: cento euro e un assegno postdatato."
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "Il secondo ama molto la sua macchina. Il terzo è armato."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E lei da che parte sta?"
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "Io sto con chi vince. Stessa tariffa."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Piazza Sant'Oronzo: il geometra",
+      "poi": "lecce_santoronzo",
+      "radius": 6,
+      "offset": {
+        "x": 14,
+        "y": -10
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "geometra",
+      "poi": "lecce_santoronzo",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 16,
+        "y": -16
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 14
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Geometra. Cento euro e un assegno, e lei stamattina ha la febbre.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Geometra",
+          "text": "L'assegno è postdatato.",
+          "mood": "boh"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Come la febbre."
+        },
+        {
+          "speaker": "Geometra",
+          "text": "…Mi sento già poco bene."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Porta Napoli: la macchina del secondo",
+      "poi": "lecce_porta_napoli",
+      "radius": 7,
+      "offset": {
+        "x": 0,
+        "y": -24
+      }
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "macchina_rivale",
+      "poi": "lecce_porta_napoli",
+      "model": 466,
+      "offset": {
+        "x": -6,
+        "y": -12
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "message",
+      "text": "Senza la macchina nuova il secondo non si muove",
+      "seconds": 3
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "macchina_rivale",
+      "text": "Prendi la sua macchina"
+    },
+    {
+      "type": "timer",
+      "seconds": 100
+    },
+    {
+      "type": "deliver",
+      "text": "Lasciala alla stazione, con le chiavi dentro",
+      "poi": "lecce_stazione",
+      "vehicleTag": "macchina_rivale",
+      "radius": 8,
+      "offset": {
+        "x": 6,
+        "y": -6
+      }
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "goto",
+      "text": "Santa Croce: il terzo",
+      "poi": "lecce_santa_croce",
+      "radius": 6,
+      "offset": {
+        "x": -40,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "terzo",
+      "poi": "lecce_santa_croce",
+      "count": 3,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": -32,
+        "y": 26
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        57,
+        125,
+        127
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Il terzo",
+          "text": "Tu sei quello di Carrozzo. Diglielo: la terra di Galatina la compro io.",
+          "shot": "campo",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sei ettari di ulivi secchi. A che ti servono?"
+        },
+        {
+          "speaker": "Il terzo",
+          "text": "Chiedilo a quelli di Torino. Pagano il triplo."
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "terzo"
+    },
+    {
+      "type": "killAll",
+      "tag": "terzo",
+      "text": "Il terzo non deve arrivare in tribunale"
+    },
+    {
+      "type": "goto",
+      "text": "Torna allo studio di Carrozzo",
+      "poi": "lecce_studio_avvocato",
+      "radius": 6,
+      "offset": {
+        "x": 0,
+        "y": -4
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "Aggiudicato. Sei ettari, cento euro più le spese.",
+          "shot": "campo",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quello di Santa Croce diceva che a Torino pagano il triplo."
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "A Torino pagano sempre. È arrivare, che è difficile.",
+          "nota": "Sorride, poi smette"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Cosa vuol dire?"
+        },
+        {
+          "speaker": "Avv. Carrozzo",
+          "text": "Niente. Una battuta da avvocato."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Geometra",
+      "tag": "geometra"
+    },
+    {
+      "name": "Il terzo",
+      "tag": "terzo"
+    }
+  ],
+  "reward": 1500,
+  "outro": "Sei ettari per cento euro più le spese. Sono quelli intorno all'uliveto di tua nonna, e a Torino li pagherebbero il triplo."
+}

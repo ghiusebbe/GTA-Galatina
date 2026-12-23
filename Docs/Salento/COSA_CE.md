@@ -167,7 +167,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Storia
 
-- 23 missioni principali in 6 capitoli, da Galatina a Santa Maria di Leuca, più 37 missioni secondarie nei paesi.
+- 24 missioni principali in 5 atti, sul modello dei vecchi GTA: il ritorno col borsone, i lavori per i capi, il tradimento, l'esilio in campagna, il re. Più 37 missioni secondarie nei paesi.
+- Storia rifatta a dicembre 2026: un salvataggio vecchio va ricominciato.
 - Dialoghi in dialetto salentino con traduzione.
 - Vedi [STORIA.md](STORIA.md).
 

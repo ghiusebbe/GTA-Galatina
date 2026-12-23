@@ -1,0 +1,285 @@
+{
+  "id": "c2_05_la_marmotta",
+  "chapter": 2,
+  "title": "La marmotta",
+  "dialectTitle": "La marmotta",
+  "giver": "Lu Scarpone",
+  "startPoi": "cutrofiano_fornace",
+  "startOffset": {
+    "x": 0,
+    "y": -8
+  },
+  "requires": [
+    "c2_04_materiale_inerte"
+  ],
+  "summary": "Un ferro pieno di polvere infilato nella fessura del bancomat: la chiamano marmotta. Il Muto la piazza, Uccio tiene la piazza. Quaranta secondi.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 3,
+      "minute": 0
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "cutrofiano_fornace",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "alfa",
+      "poi": "cutrofiano_fornace",
+      "model": 405,
+      "offset": {
+        "x": 8,
+        "y": -10
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Lu Mutu te spetta a Aradeo, a lu bancomat te la Banca Impopolare.",
+          "it": "Il Muto ti aspetta ad Aradeo, al bancomat della Banca Impopolare.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il Muto."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Nu dice mai nienti. Face sulu bum.",
+          "it": "Non dice mai niente. Fa solo bum."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Se chiama marmotta: nu fierru chinu te pòrvere, intra la fessura. Tie tieni la chiazza.",
+          "it": "Si chiama marmotta: un ferro pieno di polvere, dentro la fessura. Tu tieni la piazza."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quanto ci mette?"
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Quaranta secondi. Li metronotte, trenta.",
+          "it": "Quaranta secondi. I metronotte, trenta."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "alfa",
+      "text": "Prendi l'Alfa Remo"
+    },
+    {
+      "type": "goto",
+      "text": "Vai al bancomat di Aradeo",
+      "poi": "aradeo_porta_san_nicola",
+      "radius": 8,
+      "offset": {
+        "x": -24,
+        "y": 2
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "muto",
+      "poi": "aradeo_porta_san_nicola",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -14,
+        "y": 0
+      },
+      "heading": 0,
+      "mustSurvive": true,
+      "model": 29
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Tu sei il Muto.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Lu Mutu",
+          "text": "…",
+          "nota": "Annuisce e infila il ferro nel bancomat"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Piacere."
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "text": "Tieni la piazza: quaranta secondi",
+      "seconds": 3
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "metronotte",
+      "poi": "aradeo_porta_san_nicola",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 22,
+        "y": 0
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        14,
+        57,
+        131
+      ]
+    },
+    {
+      "type": "protect",
+      "tag": "muto",
+      "seconds": 40,
+      "text": "Tieni la piazza finché il Muto finisce"
+    },
+    {
+      "type": "killAll",
+      "tag": "metronotte",
+      "text": "Togli di mezzo i metronotte"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Mutu",
+          "text": "Bum.",
+          "nota": "Indica di allontanarsi"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ha parlato."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Allontanati dal bancomat",
+      "poi": "aradeo_porta_san_nicola",
+      "radius": 6,
+      "offset": {
+        "x": -34,
+        "y": 10
+      }
+    },
+    {
+      "type": "scoppio",
+      "poi": "aradeo_porta_san_nicola",
+      "offset": {
+        "x": -3,
+        "y": 2
+      },
+      "radius": 7
+    },
+    {
+      "type": "message",
+      "text": "BUM",
+      "seconds": 2
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "alfa",
+      "text": "Torna all'Alfa Remo coi soldi"
+    },
+    {
+      "type": "chase",
+      "tag": "gazzelle",
+      "count": 2,
+      "model": 414,
+      "models": [
+        281
+      ],
+      "weapon": 346,
+      "radius": 170,
+      "text": "Semina le Gazzelle"
+    },
+    {
+      "type": "deliver",
+      "text": "Porta i soldi alla cava",
+      "poi": "cava_tufo",
+      "vehicleTag": "alfa",
+      "radius": 9,
+      "offset": {
+        "x": 5,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone_cava",
+      "poi": "cava_tufo",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 26,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Quarantamila. Menu la parte te Ottaviu, menu la mia, menu lu Mutu…",
+          "it": "Quarantamila. Meno la parte di Ottavio, meno la mia, meno il Muto…",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Meno la matematica."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Te rèstanu millecincucentu.",
+          "it": "Ti restano millecinquecento."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Lu Mutu",
+      "tag": "muto"
+    },
+    {
+      "name": "Lu Scarpone",
+      "tag": "scarpone"
+    }
+  ],
+  "reward": 1500,
+  "outro": "Il bancomat di Aradeo è in mezzo alla piazza. Sopra c'era una telecamera del Comune, e funzionava."
+}

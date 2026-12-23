@@ -1,0 +1,363 @@
+{
+  "id": "c5_03_santu_paulu",
+  "chapter": 5,
+  "title": "La notte di San Paolo",
+  "dialectTitle": "La notte de Santu Paulu",
+  "giver": "Don Totò",
+  "startPoi": "masseria_li_ragni",
+  "startOffset": {
+    "x": 0,
+    "y": -70
+  },
+  "requires": [
+    "c5_02_in_onda"
+  ],
+  "summary": "A mezzanotte cominciano i fuochi della festa, e per mezz'ora in campagna non si sente altro. Scrascia è alla masseria con quattro uomini e Lu Scarpone.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 23,
+      "minute": 40
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "toto",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "ally",
+      "weapon": 350,
+      "offset": {
+        "x": 3,
+        "y": -66
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 901
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "ally",
+      "weapon": 357,
+      "offset": {
+        "x": -3,
+        "y": -66
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 900
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò",
+          "text": "Li fochi ncìgnanu a menzanotte.",
+          "it": "I fuochi cominciano a mezzanotte.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Finu a menzanotte e menza nu sente nienti ciuvieddhri.",
+          "it": "Fino a mezzanotte e mezza non sente niente nessuno."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Menz'ura.",
+          "it": "Mezz'ora."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Basta.",
+          "it": "Basta."
+        }
+      ]
+    },
+    {
+      "type": "setHour",
+      "hour": 0,
+      "minute": 0
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "message",
+      "text": "Mezzanotte: i fuochi di San Paolo",
+      "seconds": 4
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cancello",
+      "poi": "masseria_li_ragni",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 352,
+      "offset": {
+        "x": 0,
+        "y": -30
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "cancello",
+      "text": "Il cancello"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Intra.",
+          "it": "Dentro."
+        }
+      ]
+    },
+    {
+      "type": "heal",
+      "amount": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cortile",
+      "poi": "masseria_li_ragni",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 8,
+        "y": -8
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "cortile",
+      "text": "Il cortile"
+    },
+    {
+      "type": "heal",
+      "amount": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": 350,
+      "offset": {
+        "x": 0,
+        "y": 4
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "masseria_li_ragni",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": -6,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        127
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone",
+          "text": "T'aggiu dittu: la prossima fiata te sparu ièu.",
+          "it": "Te l'ho detto: la prossima volta ti sparo io.",
+          "shot": "campo",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Spari male anche tu?"
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "scarpone"
+    },
+    {
+      "type": "killAll",
+      "tag": "scarpone",
+      "text": "Lu Scarpone"
+    },
+    {
+      "type": "heal",
+      "amount": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scrascia",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": 10
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 113
+    },
+    {
+      "type": "goto",
+      "text": "Scrascia è sotto il portico",
+      "poi": "masseria_li_ragni",
+      "radius": 4,
+      "offset": {
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Uccio. Ài vistu ce fochi? L'aggiu pacati ièu.",
+          "it": "Uccio. Hai visto che fuochi? Li ho pagati io.",
+          "shot": "campo",
+          "nota": "Seduto, piano"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Con i soldi miei."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Cu li sordi te Turinu. Su' cchiù beddhri, cu li sordi te l'addhri.",
+          "it": "Coi soldi di Torino. Sono più belli, coi soldi degli altri."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Assèttate. Tie e ièu simu uguali. Te dau la metà.",
+          "it": "Siediti. Tu e io siamo uguali. Ti do la metà."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La metà ce l'ho già. La cava, la sala, il lido."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "E l'addhra metà?",
+          "it": "E l'altra metà?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "L'altra metà va a Torino."
+        }
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "nord",
+      "poi": "masseria_li_ragni",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 8,
+        "y": -14
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 905
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uomo del Ragioniere",
+          "text": "Antonio. Ci avevi promesso un ladro e un borsone.",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "nord",
+              "act": "cammina",
+              "target": "scrascia"
+            }
+          ]
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il ladro è lui. Il borsone è quello giallo. È vuoto: ci ha pagato i fuochi."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Uccio, fìgghiu… nu te preoccupare, ne mintimu d'accordu…",
+          "it": "Uccio, figliolo… non ti preoccupare, ci mettiamo d'accordo…",
+          "mood": "paura"
+        },
+        {
+          "speaker": "Uomo del Ragioniere",
+          "text": "Signor Scrascia, venga. Il Ragioniere le spiega la matematica."
+        },
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Antonio. Ottimo lavoro. Resta la questione della terra."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La terra adesso è mia."
+        },
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "E quanto costa?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il doppio. Più il tre per cento a settimana."
+        },
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "…"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Non sono io, Ragioniere. È la matematica."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Uomo del Ragioniere",
+      "tag": "nord"
+    }
+  ],
+  "reward": 10000,
+  "outro": "Scrascia è partito per Torino con gli uomini del Ragioniere. Le feste, la cava, la sala e il lido restano qui. Con te."
+}

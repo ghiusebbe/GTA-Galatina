@@ -1,0 +1,161 @@
+{
+  "id": "c4_06_lu_fiju",
+  "chapter": 4,
+  "title": "Il figlio del re",
+  "dialectTitle": "Lu fiju de lu re",
+  "giver": "Mesciu Ninu",
+  "startPoi": "portocesareo_spiaggia",
+  "startOffset": {
+    "x": 12,
+    "y": 16
+  },
+  "requires": [
+    "c4_02_le_bionde"
+  ],
+  "summary": "Junior fa l'experience sotto l'ombrellone, con quattro guardie. Mesciu Ninu vuole il lido. Uccio vuole sapere dove sta suo padre la notte di San Paolo.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 15,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ninu",
+      "poi": "portocesareo_spiaggia",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": 10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 900
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Lu fiju de lu re. Quattru guardie.",
+          "it": "Il figlio del re. Quattro guardie.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E iddhru?",
+          "it": "E lui?"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Sutta l'ombrellone.",
+          "it": "Sotto l'ombrellone."
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "message",
+      "text": "Quattro guardie tra gli ombrelloni",
+      "seconds": 3
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guardaspalle",
+      "poi": "portocesareo_spiaggia",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 30,
+        "y": 22
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127,
+        125
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "guardaspalle",
+      "text": "Togli di mezzo le guardie di Junior"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "junior",
+      "poi": "portocesareo_spiaggia",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 8,
+        "y": 14
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 904
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Junior",
+          "text": "Non sparare! Ti do il lido! Ti do il brand!",
+          "shot": "campo",
+          "mood": "paura",
+          "actions": [
+            {
+              "who": "junior",
+              "act": "Riparati"
+            }
+          ]
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Tuo padre mi ha venduto a Torino."
+        },
+        {
+          "speaker": "Junior",
+          "text": "Venderebbe anche me, se valessi qualcosa!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "La notte di San Paolo. Dove sta?"
+        },
+        {
+          "speaker": "Junior",
+          "text": "Alla masseria. Fa i fuochi per gli amici, con quattro uomini. Gli altri sono tutti in piazza per le luminarie."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il lido da oggi lo tiene Mesciu Ninu."
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Lettinu, vinti euru.",
+          "it": "Lettino, venti euro."
+        },
+        {
+          "speaker": "Junior",
+          "text": "Venti? Ma è un posizionamento sbagl…"
+        },
+        {
+          "speaker": "Mesciu Ninu",
+          "text": "Vinti.",
+          "it": "Venti."
+        }
+      ]
+    }
+  ],
+  "reward": 3000,
+  "outro": "Il Lido Ionio Experience adesso fa venti euro a lettino. E la notte di San Paolo Scrascia sta alla masseria, con quattro uomini."
+}
