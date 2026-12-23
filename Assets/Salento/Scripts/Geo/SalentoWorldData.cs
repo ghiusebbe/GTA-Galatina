@@ -202,6 +202,8 @@ namespace Salento.Geo
     {
         /// <summary>Raggio della vasca tonda, al filo interno del muro. 0 = il luogo non ha una fontana.</summary>
         public float raggio;
+        /// <summary>Contorno dell'acqua per le vasche non tonde: "x,d;x,d;..." in giro, visto dal centro senza angoli nascosti. Vuoto = disco di "raggio".</summary>
+        public string specchio;
         /// <summary>Altezza del pelo dell'acqua.</summary>
         public float acqua;
         /// <summary>Punti degli ugelli: "x,d;x,d;...".</summary>
