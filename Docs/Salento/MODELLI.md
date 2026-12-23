@@ -109,6 +109,9 @@ del terreno, che leggono da `Tools/sorgenti/terrapieni.json`: se cambia il terre
 finestra, portafinestra, vetrata, bagno, vetrocemento...), il piano terra, le insegne e i pezzi `Props/palazzo_*`. Li mette insieme
 `World/OsmTownBuilder.Palazzi.cs`; colori, stili e altezze minime sono in `palazzi.json`.
 
+**Mosaico della lupa di Lecce**: `python3 Tools/modelli/lecce_mosaico.py [anteprima.png]` (senza Blender, 10 secondi) rifà pezzo e texture `Textures/props/lecce_mosaico_*.png`.
+Il disegno sta nello script, in metri; il posto è il campo `arredi` di `lecce_santoronzo` in `world.json`.
+
 **Quercia Vallonea di Tricase**: `python3 Tools/modelli/tricase_quercia.py` (senza Blender) rifà albero, prato, slargo e tabella, le texture
 `Textures/props/quercia_*.png` e la riga di `tricase_quercia` in `world.json`. Muretti e slargo seguono la strada `st_marina_serra`: se cambia, va
 rilanciato. L'albero segue la pendenza, quindi il terreno sotto non è spianato. Le missioni usano lo slargo, attorno a (28, -20): deve restare libero.
