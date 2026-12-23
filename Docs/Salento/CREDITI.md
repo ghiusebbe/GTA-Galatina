@@ -10,13 +10,13 @@ Le voci con **★** hanno una licenza che chiede di citare chi le ha fatte: vann
 
 ## Mappa e dati ★
 
-- Mappa: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL); sagome, uso del suolo e altezze degli edifici da DBT e Carta Tecnica Regionale, © Regione Puglia – SIT Puglia (la carta è CC BY 4.0); quote del terreno da Copernicus DEM e, dentro i paesi, dalla stessa Carta Tecnica.
+- Mappa: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL); sagome, uso del suolo e altezze degli edifici da DBT e Carta Tecnica Regionale, © Regione Puglia – SIT Puglia (la carta è CC BY 4.0); quote del terreno da Copernicus DEM e, dentro i paesi, dalla stessa Carta Tecnica (a Ugento dal DBT).
 - Dati dei paesi e delle attività: © OpenStreetMap contributors, licenza ODbL.
 - Quote del terreno: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornito nell'ambito di COPERNICUS dall'Unione Europea e dall'ESA.
 
 ## Personaggi e animazioni
 
-- Personaggi: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT; da lì viene anche la base dei visi della Pupa e delle statue dei Monumenti ai Caduti di Galatina, di Lecce, di Casarano, di Soleto e di Galatone); fiamma dei carabinieri da "Fiamma dei carabinieri.svg" di Wikimedia Commons (pubblico dominio); la mimetica degli avieri è ridipinta sulla stessa base (`Tools/avieri_divisa.py`), animazioni [Quaternius Universal Animation Library 1 e 2](https://quaternius.com/) (CC0), folla di [Scitizia People](https://github.com/kayquer/scitizia-pessoas-64) (CC0). Corpi dei bagnanti: [MakeHuman / MPFB](https://www.makehumancommunity.org/) (`mpfb` e `makehuman_system_assets`, CC0), con le teste di Rocketbox; costumi nostri (`Tools/bagnanti.py`).
+- Personaggi: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT; da lì viene anche la base dei visi della Pupa e delle statue dei Monumenti ai Caduti di Galatina, di Lecce, di Casarano, di Soleto, di Galatone e di Copertino); fiamma dei carabinieri da "Fiamma dei carabinieri.svg" di Wikimedia Commons (pubblico dominio); la mimetica degli avieri è ridipinta sulla stessa base (`Tools/avieri_divisa.py`), animazioni [Quaternius Universal Animation Library 1 e 2](https://quaternius.com/) (CC0), folla di [Scitizia People](https://github.com/kayquer/scitizia-pessoas-64) (CC0). Corpi dei bagnanti: [MakeHuman / MPFB](https://www.makehumancommunity.org/) (`mpfb` e `makehuman_system_assets`, CC0), con le teste di Rocketbox; costumi nostri (`Tools/bagnanti.py`).
 
 ## Veicoli ★
 

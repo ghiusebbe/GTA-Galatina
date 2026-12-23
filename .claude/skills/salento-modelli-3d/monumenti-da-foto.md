@@ -135,6 +135,12 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 66. **`kit.inscription` con lettere piccole**: con `res=1` le O e le C si chiudono. Usa `res=3`.
 67. **Gradoni più alti di 30 cm**: il personaggio non li sale. Collisione a piano inclinato sotto i 45°, e una prova a piedi sull'FBX fino in cima.
 68. **Isole e aiuole non hanno per forza lo stesso centro del monumento**: misurale a parte sull'ortofoto; varchi e passerelle si calcolano da tutti e due i centri.
+69. **Sovrapponi i contorni, non solo le immagini affiancate**: bordi della foto in rosso e del modello in blu sullo stesso foglio. A Sant'Irene affiancate parevano uguali, sovrapposte l'arco del portale era piccolo e i bracci del frontone alti 25 cm di troppo.
+70. **Se un gruppo di pezzi simmetrici risulta tutto spostato di lato, è sbagliata la profondità, non la larghezza**: con la camera di fianco lo scarto è (scarto in profondità) × (distanza laterale / distanza frontale). Due foto da punti diversi che danno lo stesso valore lo confermano.
+71. **Foglie dei capitelli fatte a mano, non col volume a cubetti** (`foglia_acanto()` in `lecce_santirene.py`): lobi, costola e cima rovesciata, circa 70 triangoli. Lo spessore deve girare con la foglia, se no la punta si interseca e Unity la vede bucata. Campana dietro di un tono più scuro, così le foglie si leggono anche in ombra.
+72. **Festoni**: un cordone coperto di rombi a scaglia sfalsati, che scendono verso il mezzo (`festone()`), non un tubo con le palline.
+73. **Dentelli e solchi in ombra**: una striscia più scura dietro ai dentelli e nei solchi degli archi; senza, in ombra spariscono.
+74. **Nasi delle statue piccole**: quello di `viso()` sotto i 12 cm di testa pare un becco; sostituisci quel pezzo con uno più corto.
 
 ## 3. Costruire, nell'ordine
 

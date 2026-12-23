@@ -1,0 +1,126 @@
+{
+ "nota": "Metri; x = destra di chi guarda, z = 0 sul pavimento della chiesa (1,10 m sopra la strada), d = sporgenza dalla facciata. Camere: x, z, d, giro, inclinazione, rollio in radianti, focale e centro ottico in frazioni del lato lungo dell'immagine.",
+ "mezza_facciata": 13.74,
+ "pavimento_sulla_strada": 1.1,
+ "gradini": 5,
+ "colonne_asse": {
+  "sotto": 3.43,
+  "sopra": 3.31
+ },
+ "muro_della_porta_avanti": 0.25,
+ "lunetta": {
+  "centro_z": 7.6,
+  "raggio": 2.57,
+  "archivolto": 0.32
+ },
+ "porta": {
+  "larga": 2.88,
+  "alta": 5.85
+ },
+ "quote": {
+  "capitelli_sotto": [
+   9.76,
+   10.95
+  ],
+  "fregio": 11.63,
+  "prima_cornice": [
+   12.5,
+   13.15
+  ],
+  "zoccolo_secondo_ordine": [
+   13.15,
+   16.74
+  ],
+  "finestrone": [
+   17.15,
+   22.08
+  ],
+  "trabeazione_alta": [
+   25.0,
+   26.75
+  ],
+  "pinnacoli": [
+   32.95,
+   30.76
+  ]
+ },
+ "camere": {
+  "v25": [
+   -16.892,
+   0.5781,
+   59.7628,
+   0.2928,
+   0.2689,
+   -0.0236,
+   1.2335,
+   0.0251,
+   -0.0689
+  ],
+  "v26": [
+   -15.5077,
+   0.8002,
+   25.279,
+   0.5263,
+   0.1512,
+   0.0028,
+   1.1787,
+   0.0625,
+   0.0074
+  ],
+  "v31": [
+   -8.8678,
+   0.9133,
+   18.8137,
+   0.3648,
+   0.561,
+   -0.1591,
+   0.8118,
+   0.0321,
+   0.1145
+  ],
+  "v24": [
+   -26.3098,
+   0.5812,
+   92.5967,
+   0.3081,
+   0.1675,
+   -0.0117,
+   1.5723,
+   0.0359,
+   -0.0424
+  ],
+  "siia": [
+   -12.068,
+   0.6271,
+   22.9922,
+   0.4767,
+   0.4724,
+   -0.0447,
+   0.9691,
+   0.0253,
+   -0.0117
+  ]
+ },
+ "immagini_px": {
+  "v25": [
+   1440,
+   958
+  ],
+  "v26": [
+   1440,
+   958
+  ],
+  "v31": [
+   960,
+   500
+  ],
+  "v24": [
+   1440,
+   958
+  ],
+  "siia": [
+   540,
+   522
+  ]
+ }
+}
