@@ -1,0 +1,131 @@
+{
+ "fonte": "getoutlines.com 'Fiat Marea Weekend 1995' (https://getoutlines.com/blueprints/4614/1995-fiat-marea-weekend-wagon-blueprints, CC BY 4.0), 687x363 px al tratto, quattro viste alla stessa scala (99,7 px/m). E' sotto i 250 px/m della skill ma pulito, ed e' l'unico trovato con tutte e quattro le viste: ingrandito 4 volte (Lanczos), quindi i pixel di questa tavola sono quelli dell'originale per 4. Scala 399 px/m: passo 2,54 -> 400,8, lunghezza 4,49 -> 398,4, larghezza 1,741 -> 398. L'auto e' disegnata carica (gomme schiacciate, altezza 1,48): la terra e' 8 px sotto, cosi' il centro ruota torna a 0,29 e l'altezza con le barre a 1,50. Vista da sopra storta di 0,27 gradi: raddrizzata. La vista da dietro e' disegnata 5 px piu' in alto delle altre (riferita alla terra): abbassata.",
+ "soglia": 150,
+ "viste": {
+  "fianco": {
+   "box": [
+    8,
+    20,
+    1822,
+    645
+   ],
+   "origine": [
+    881,
+    639
+   ],
+   "scala": 399,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     372,
+     523,
+     116
+    ],
+    [
+     1390,
+     523,
+     116
+    ]
+   ],
+   "semi": [
+    [
+     880,
+     600
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    8,
+    655,
+    1822,
+    1452
+   ],
+   "origine": [
+    881,
+    1055.5
+   ],
+   "scala": 399,
+   "assi": [
+    1,
+    -1
+   ],
+   "giro": -0.27,
+   "ponti": [
+    [
+     568,
+     668
+    ],
+    [
+     850,
+     940
+    ],
+    [
+     1240,
+     1330
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    1930,
+    20,
+    2748,
+    645
+   ],
+   "origine": [
+    2337.5,
+    639
+   ],
+   "scala": 399,
+   "assi": [
+    1,
+    -1
+   ],
+   "semi": [
+    [
+     2337,
+     610
+    ]
+   ],
+   "ponti": [
+    [
+     215,
+     316
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    1920,
+    660,
+    2740,
+    1285
+   ],
+   "origine": [
+    2331,
+    1270
+   ],
+   "scala": 399,
+   "assi": [
+    -1,
+    -1
+   ],
+   "semi": [
+    [
+     2331,
+     1240
+    ]
+   ],
+   "ponti": [
+    [
+     850,
+     966
+    ]
+   ]
+  }
+ }
+}

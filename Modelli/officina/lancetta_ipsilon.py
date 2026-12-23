@@ -31,6 +31,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 import kit                                   # noqa: E402
 import lancetta_ipsilon_forma as F           # noqa: E402
+from lamina import inviluppo                 # noqa: E402
 
 D, L, P, T = F.D, F.LINEE, F.PUNTI, {k: v for k, v in F.D["dettagli"].items()}
 PLASTICA = 2                                 # indice del materiale "plastica nera" nella scocca
@@ -46,21 +47,6 @@ LUCE = lambda x0, y0, x1, y1: (x0 / 2048, 1 - y1 / 2048, x1 / 2048, 1 - y0 / 204
 VETRO_FARO = LUCE(1085, 1500, 1440, 1590)    # faro lungo a goccia, con la parabola tonda
 ROSSO = LUCE(1066, 262, 1134, 330)
 CHIARO = LUCE(560, 1690, 960, 1770)
-
-
-def inviluppo(pts):
-    """Inviluppo convesso: i contorni dei vetri letti a mano hanno tacche di qualche millimetro, e il taglio li vuole convessi."""
-    pts = sorted(set((round(a, 4), round(b, 4)) for a, b in pts))
-    gira = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-    out = []
-    for giro in (pts, pts[::-1]):
-        h = []
-        for p in giro:
-            while len(h) > 1 and gira(h[-2], h[-1], p) <= 1e-7:
-                h.pop()
-            h.append(p)
-        out += h[:-1]
-    return out
 
 
 def lamiera():

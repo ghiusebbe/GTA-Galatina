@@ -10,10 +10,14 @@ centro del muso, lungo il fianco, al centro della coda) e una riga per quota.
 import json
 import math
 import os
+import sys
 
 import numpy as np
 
 QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, QUI)
+from lamina import Giro, lamina_in_giro, misto, morbida  # noqa: E402
+
 with open(os.path.join(QUI, "lancetta_ipsilon_disegno.json"), encoding="utf-8") as _f:
     D = json.load(_f)
 LINEE = {k: np.array(v) for k, v in D["linee"].items()}
@@ -23,49 +27,8 @@ MORBIDO = 15                                 # quanto la superficie può scostar
 GIRO = 0.80                                  # metri per radiante, lungo il ventaglio
 
 
-def in_giro(p):
-    """(s, r) di un punto: s = strada attorno all'auto dal centro del muso, r = distanza dall'asse in pianta."""
-    x, y = abs(float(p[0])), float(p[1])
-    quarto = GIRO * math.pi / 2
-    if y < -VENTAGLIO:
-        return GIRO * math.atan2(x, -VENTAGLIO - y), math.hypot(x, y + VENTAGLIO)
-    if y > VENTAGLIO:
-        return 2 * quarto + 2 * VENTAGLIO - GIRO * math.atan2(x, y - VENTAGLIO), math.hypot(x, y - VENTAGLIO)
-    return quarto + y + VENTAGLIO, x
-
-
-TOTALE = GIRO * math.pi + 2 * VENTAGLIO
-
-
-def dal_giro(s, r):
-    quarto = GIRO * math.pi / 2
-    if s < quarto:
-        a = s / GIRO
-        return r * math.sin(a), -VENTAGLIO - r * math.cos(a)
-    if s > TOTALE - quarto:
-        a = (TOTALE - s) / GIRO
-        return r * math.sin(a), VENTAGLIO + r * math.cos(a)
-    return r, s - quarto - VENTAGLIO
-
-
-class Lamina:
-    """Spline a lamina sottile (thin plate) con un po' di lisciatura: z(u, v) per punti sparsi."""
-
-    def __init__(self, uv, z, liscia):
-        self.uv = np.asarray(uv, float)
-        n = len(self.uv)
-        K = self.nucleo(self.uv) + np.diag(np.broadcast_to(liscia, n))
-        P = np.c_[np.ones(n), self.uv]
-        A = np.block([[K, P], [P.T, np.zeros((3, 3))]])
-        self.w = np.linalg.solve(A, np.r_[np.asarray(z, float), 0, 0, 0])
-
-    def nucleo(self, q):
-        d2 = ((q[:, None] - self.uv[None]) ** 2).sum(2)
-        return np.where(d2 > 0, 0.5 * d2 * np.log(np.maximum(d2, 1e-12)), 0.0)
-
-    def __call__(self, q):
-        q = np.atleast_2d(np.asarray(q, float))
-        return self.nucleo(q) @ self.w[:-3] + np.c_[np.ones(len(q)), q] @ self.w[-3:]
+_GIRO = Giro(VENTAGLIO, VENTAGLIO, GIRO)
+in_giro, dal_giro, TOTALE = _GIRO.da, _GIRO.a_xy, _GIRO.totale
 
 
 def _punti_sotto():
@@ -97,19 +60,7 @@ def _punti_sotto():
     return p
 
 
-def _prepara():
-    pts = _punti_sotto()
-    uv, r, l = [], [], []
-    for q, peso in pts:
-        s, d = in_giro(q)
-        for s2 in ([s, -s] if s < 0.7 else [s, 2 * TOTALE - s] if s > TOTALE - 0.7 else [s]):     # specchiati: in mezzeria la lamiera è dritta
-            uv.append((s2, q[2] * 1.3))
-            r.append(d)
-            l.append(peso * MORBIDO)
-    return Lamina(uv, r, np.array(l))
-
-
-_LAMINA = _prepara()
+_LAMINA = lamina_in_giro(_GIRO, [(q, l * MORBIDO) for q, l in _punti_sotto()])
 
 
 def fianco(s, z):
@@ -126,36 +77,6 @@ def x_fianco(y, z):
         x = fianco(s, z)[0]
         s = in_giro((x, y, z))[0]
     return fianco(s, z)[0]
-
-
-def tab(pts):
-    a = np.array(sorted((float(u), float(v)) for u, v in pts))
-    return a[:, 0], a[:, 1]
-
-
-def morbida(pts):
-    """Curva monotona a tratti (Fritsch-Carlson) per i punti dati."""
-    x, y = tab(pts)
-    h, d = np.diff(x), np.diff(y) / np.diff(x)
-    m = np.zeros(len(x))
-    m[0], m[-1] = d[0], d[-1]
-    for i in range(1, len(x) - 1):
-        if d[i - 1] * d[i] > 0:
-            w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
-            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
-
-    def f(a):
-        a = min(max(a, x[0]), x[-1])
-        i = min(int(np.searchsorted(x, a, side="right")) - 1, len(h) - 1)
-        t = (a - x[i]) / h[i]
-        return float(y[i] * (1 + 2 * t) * (1 - t) ** 2 + h[i] * m[i] * t * (1 - t) ** 2 + y[i + 1] * t * t * (3 - 2 * t) + h[i] * m[i + 1] * t * t * (t - 1))
-    return f
-
-
-def misto(a, b, y, y0, y1):
-    t = min(1.0, max(0.0, (y - y0) / (y1 - y0)))
-    t = t * t * (3 - 2 * t)
-    return a + (b - a) * t
 
 
 # ---- la linea alta: dove finisce la fascia bassa ------------------------------------------------------------
