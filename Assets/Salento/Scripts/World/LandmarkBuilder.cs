@@ -170,7 +170,9 @@ namespace Salento.World
             var libreria = string.IsNullOrEmpty(poi.modello) ? null : OsmTownBuilder.Lib(m);
             if (libreria != null && libreria.Has(poi.modello))
             {
+                if (poi.rigido) MeshBatcher.Ancora(Rilievo.Quota(p.x, p.z));
                 libreria.Add(poi.modello, solid, deco, p, r.eulerAngles.y + poi.modelYaw, 1f, fondi: true);
+                MeshBatcher.FineAncora();
                 foreach (var l in libreria.Luci(poi.modello)) Lampioni.AddTesta(poi.town, p + r * l);
                 if (Ferrovia.EStazione(poi)) Ferrovia.Stazione(world, poi, p, r);
                 Arredi(poi.arredi, p, r, solid, deco, m, paese: poi.town);

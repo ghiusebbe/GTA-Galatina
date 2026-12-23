@@ -551,6 +551,35 @@ namespace Salento.World
             return m_verniciati[chiave] = v;
         }
 
+        static Shader s_palazzo;
+        static bool s_palazzoCercato;
+        /// <summary>Facciata di condominio (palazzo_&lt;tipo&gt;.png, sedici riquadri): di notte lo shader Salento/Palazzo accende
+        /// una parte delle finestre. Senza lo shader resta una facciata normale, buia.</summary>
+        public Material Palazzo(string tipo, Color tinta, float accese)
+        {
+            string nome = "palazzo_" + tipo + "_" + ColorUtility.ToHtmlStringRGB(tinta);
+            if (m_cache.TryGetValue(nome, out var m) && m != null) return m;
+            m = Get(nome, tinta, 0.1f, LoadTex("palazzo_" + tipo));
+            ConFinestre(m, tipo == "terra" ? "palazzo_terra_luci" : "palazzo_luci", 4, 4, accese);
+            return m;
+        }
+
+        /// <summary>Dà a un materiale le finestre che si accendono di notte: 'dove' = disegno in bianco dei vetri, celle = riquadri
+        /// (stanze) in una texture, accese = quante, da 0 a 1.</summary>
+        public void ConFinestre(Material m, string dove, float celleU, float celleV, float accese)
+        {
+            if (!s_palazzoCercato) { s_palazzoCercato = true; s_palazzo = Resources.Load<Shader>("Salento/Palazzo"); }
+            var luci = LoadTex(dove);
+            if (s_palazzo == null || !s_palazzo.isSupported || luci == null || m.mainTexture == null || m.shader == s_palazzo) return;
+            m.shader = s_palazzo;
+            m.SetTexture("_Luci", luci);
+            m.SetVector("_Celle", new Vector4(celleU, celleV, 0f, 0f));
+            m.SetFloat("_Accese", accese);
+        }
+
+        /// <summary>Le insegne delle botteghe sotto i condomini.</summary>
+        public Material InsegnePalazzi => Textured("palazzo_insegne", "palazzo_insegne", C(90, 88, 84), 0.1f);
+
         public Material[] CaseColori => new[] { Calce, Calce, Calce, Panna, Ocra, Lastrico };
 
         readonly Dictionary<string, Texture2D> m_textures = new Dictionary<string, Texture2D>();

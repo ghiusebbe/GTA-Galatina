@@ -13,7 +13,8 @@ namespace Salento.World
     public class PropLibrary
     {
         // tex (facoltativo): texture in Resources/Salento/Textures/<tex>; uv (facoltativo): coordinate texture per vertice
-        [Serializable] class PropMat { public string name; public string tex; public bool cutout; public List<float> color = new List<float>(); }
+        // luci (facoltativo): disegno in bianco dei vetri che di notte si accendono; celle = stanze per texture, accese = quante (0-1)
+        [Serializable] class PropMat { public string name; public string tex; public bool cutout; public string luci; public List<float> celle = new List<float>(); public float accese = 0.35f; public List<float> color = new List<float>(); }
         [Serializable] class PropPart { public int m; public List<float> v = new List<float>(); public List<float> n = new List<float>(); public List<float> uv = new List<float>(); public List<int> t = new List<int>(); }
         [Serializable] class PropJson { public List<PropMat> materials = new List<PropMat>(); public List<PropPart> parts = new List<PropPart>(); public List<float> box = new List<float>(); public List<float> luci = new List<float>(); }
 
@@ -89,6 +90,7 @@ namespace Salento.World
                         else if (!string.IsNullOrEmpty(pm.tex))
                             mat = mats.Get("prop_" + nome, color, 0.1f, Resources.Load<Texture2D>("Salento/Textures/" + pm.tex), cutout: pm.cutout);
                         else mat = mats.Get("prop_" + nome, color);
+                        if (!string.IsNullOrEmpty(pm.luci) && pm.celle.Count == 2) mats.ConFinestre(mat, pm.luci, pm.celle[0], pm.celle[1], pm.accese);
                         var part = new Part
                         {
                             mat = mat,

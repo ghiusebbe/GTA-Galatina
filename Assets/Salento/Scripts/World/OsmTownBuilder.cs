@@ -187,7 +187,7 @@ namespace Salento.World
     /// (niente terra rossa dentro l'abitato), marciapiedi, vie, piazze, parchi, binari, sagome vere degli edifici
     /// e arredo urbano salentino (lampioni, panchine, fioriere, dissuasori, tende delle botteghe, alberi).
     /// </summary>
-    public static class OsmTownBuilder
+    public static partial class OsmTownBuilder
     {
         // arredi da Resources/Salento/Props (lampioni, panchine, vasi da Poly Haven): caricati una volta per materiali
         static PropLibrary s_lib;
@@ -369,6 +369,7 @@ namespace Salento.World
             var porte = new List<Vector2>();   // portoni delle case: davanti non ci vanno i pali dei lampioni
             var stili = mats.CaseStili;
             var tendeMats = mats.Tende;
+            var sagome = Sagome(data, center, shift);   // per i condomini: dove davanti c'è aria per un balcone
             int nb = 0;
             foreach (var b in data.buildings)
             {
@@ -408,6 +409,7 @@ namespace Salento.World
                 bool isChurch = b.kind == "church" || b.kind == "basilica" || b.kind == "cathedral" || b.kind == "chapel";
                 bool isIndustrial = b.kind == "industrial" || b.kind == "warehouse";
                 float distNorm = data.Norma(c2 - center2);
+                bool storico = Storico(town.id, c2 - center2, distNorm);
                 float h;
                 if (isChurch) h = AltezzaChiesa(poly2, b.height);
                 else if (b.height > 0) h = b.height;
@@ -451,7 +453,9 @@ namespace Salento.World
                         float hc = b.gronda > 0 ? Mathf.Clamp(cima - qc, minima, Mathf.Max(minima, h - (qc - giu) * 0.5f)) : media;
                         hc = Mathf.Max(hc + (R() - 0.5f) * 0.9f, minima);   // i tetti di una fila non sono mai pari
                         MeshBatcher.Ancora(qc);
-                        BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc / casa.Count, hc, distNorm < 0.60f, stili, rng, ZonaDi(town.id), porte, comuni, b.vernice);
+                        int alta = Condominio(b, town.id, hc, storico);
+                        if (alta > 0) BuildCondominio(world, buildings, props, mats, casa, hc, alta == 2, porte, comuni, sagome, carreggiate);
+                        else BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc / casa.Count, hc, storico, stili, Caso(cc / casa.Count), ZonaDi(town.id), porte, comuni, b.vernice);
                         MeshBatcher.FineAncora();
                     }
                     continue;
@@ -491,7 +495,9 @@ namespace Salento.World
                 }
                 else
                 {
-                    BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, distNorm < 0.60f, stili, rng, ZonaDi(town.id), porte, Comuni(b, pts.Count), b.vernice);
+                    int alto = Condominio(b, town.id, h, storico);
+                    if (alto > 0) BuildCondominio(world, buildings, props, mats, pts, h, alto == 2, porte, Comuni(b, pts.Count), sagome, carreggiate);
+                    else BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, storico, stili, Caso(centroid), ZonaDi(town.id), porte, Comuni(b, pts.Count), b.vernice);
                 }
                 MeshBatcher.FineAncora();
             }
@@ -511,7 +517,7 @@ namespace Salento.World
                 Vector3 cc = (casa[0] + casa[1] + casa[2] + casa[3]) * 0.25f;
                 float hc = (rng.NextDouble() < 0.35 ? 2 : 1) * 3.5f + R() * 0.4f;
                 MeshBatcher.Ancora(Rilievo.QuotaCasa(casa));
-                BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc, hc, false, stili, rng, ZonaDi(town.id), porte);
+                BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc, hc, false, stili, Caso(cc), ZonaDi(town.id), porte);
                 MeshBatcher.FineAncora();
                 yield return null;
             }
