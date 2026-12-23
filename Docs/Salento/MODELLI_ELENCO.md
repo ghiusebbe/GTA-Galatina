@@ -11,7 +11,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 | Luoghi | 90 modelli propri sulla mappa | 4 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
-| Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
+| Veicoli | 71 su 71 hanno un modello: 16 nostri, 49 da Sketchfab | 6 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
