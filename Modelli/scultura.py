@@ -50,13 +50,14 @@ _BESTIARIO = {}
 def scolpisci(nome, pezzi, voxel=0.016, tris=800, liscia=3):
     """Scultura morbida, come di creta: i pezzi si fondono in una pelle sola, si lisciano e si alleggeriscono a `tris` triangoli.
     pezzi = ("u", centro, raggi[, inclinazione]) uovo; ("c", p0, p1, r0, r1) braccio affusolato dalle punte tonde;
-    ("t", p0, p1, r0, r1) lo stesso ma tagliato netto (vesti, dischi, vasi); ("b", centro, mezzi lati) blocco.
+    ("t", p0, p1, r0, r1) lo stesso ma tagliato netto (vesti, dischi, vasi); ("b", centro, mezzi lati) blocco;
+    ("m", vertici, facce) pezzo già pronto e chiuso (statue.filo: con centinaia di tratti è molto più svelto di tanti "c").
     Coordinate (x, z, d) con z = 0 alla base e d verso chi guarda. Rende (vertici, facce) e li ricorda per nome."""
     if nome in _SCULTURE:
         return _SCULTURE[nome]
     from mathutils import Matrix, Vector
-    bm = bmesh.new()
-    for t, *q in pezzi:
+    bm, pronti = bmesh.new(), [q[1:] for q in pezzi if q[0] == "m"]
+    for t, *q in (q for q in pezzi if q[0] != "m"):
         if t == "u":
             (x, z, d), (rx, rz, rd), inc = q[0], q[1], (q[2] if len(q) > 2 else 0.0)
             bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0, matrix=Matrix.Translation((x, d, z)) @ Matrix.Rotation(inc, 4, "Y") @ Matrix.Diagonal((rx, rd, rz, 1)))
@@ -73,6 +74,14 @@ def scolpisci(nome, pezzi, voxel=0.016, tris=800, liscia=3):
     me = bpy.data.meshes.new(nome)
     bm.to_mesh(me)
     bm.free()
+    if pronti:
+        v, f = [tuple(q.co) for q in me.vertices], [tuple(q.vertices) for q in me.polygons]
+        for vv, ff in pronti:
+            k = len(v)
+            v += [(x, d, z) for x, z, d in vv]
+            f += [tuple(i + k for i in q) for q in ff]
+        me.clear_geometry()
+        me.from_pydata(v, [], f)
     ob = bpy.data.objects.new(nome, me)
     bpy.context.scene.collection.objects.link(ob)
     f = ob.modifiers.new("fondi", "REMESH")

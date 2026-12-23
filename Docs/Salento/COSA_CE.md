@@ -97,6 +97,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - La Pupa di Piazza Alighieri (la "Lampada senza luce" di Gaetano Martinez) è una fontana vera: quattro zampilli a calice che salgono e ricadono, l'acqua increspata, il rumore quando ti avvicini e, di notte, i fari sott'acqua.
 - Nel giardino di Piazza Alighieri, in mezzo all'aiuola tonda, c'è il Monumento ai Caduti di Galatina, alto quasi 11 metri: il fante di bronzo sulla roccia, la lampada votiva, in cima la Patria con l'insegna romana e, sul retro, la quadriga.
 - In Piazza d'Italia a Lecce c'è il Monumento ai Caduti com'è davvero: un muro di pietra scura lungo 15 metri con le lastre bianche, l'obelisco col globo rosso e, davanti, la Vittoria alata di bronzo con la palma.
+- A Soleto, lungo viale Raimondello Orsini, il Monumento ai Caduti sono due pilastri di cemento bianco alti più di 7 metri che stringono un rilievo di terracotta: figure intrecciate una sull'altra. Attorno aiuole, paletti e catene.
 - A Casarano, nella villetta di Piazza Garibaldi, c'è la Vittoria Alata di Renato Brozzi: il cippo sui gradini tondi, l'aquila di bronzo che stringe la lapide e, in cima, la Vittoria con le ali spiegate, a 10 metri e mezzo da terra.
 
 ### Viabilità e segnaletica
