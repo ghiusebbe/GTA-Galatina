@@ -197,6 +197,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - La mira si aggancia da sola al nemico vicino al mirino (poco col mouse, di più col pad).
 - Ogni colpo d'arma da fuoco dà un rinculo che alza un attimo la visuale e una piccola scossa, più forti con doppietta e fucile.
 - A mani nude Uccio scatta sul bersaglio, i colpi spingono indietro e interrompono chi li prende.
+- Calcio, mazza e auto buttano a terra: chi è steso non colpisce e non spara finché non si rialza, e chi ha solo pugni o mazza aspetta che si rialzi.
+- Al caricamento si riparte con in mano l'arma che si aveva (dall'ospedale e dalla caserma si esce a mani nude).
 - La vita risale da sola dopo 10 secondi senza danni.
 - Ricovero all'ospedale quando si viene messi KO.
 
@@ -204,7 +206,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Livello di ricercato da 1 a 5 stelle: per seminarli sparisci dalla vista, cambia auto o rivernicia in officina; da 3 stelle trovi posti di blocco.
 - Con una stella sola non sparano: ti corrono dietro e, se ti restano addosso, ti arrestano (multa e rilascio in paese); dalla seconda tirano fuori la pistola.
-- Le "Gazzelle" dei Carabinieri inseguono sulle strade vere, con lampeggianti e sirena.
+- Le "Gazzelle" dei Carabinieri inseguono sulle strade vere, con lampeggianti e sirena; quando le hai seminate spengono la sirena e se ne vanno per strada.
 - Non scatta negli scontri delle missioni.
 - I carabinieri hanno la divisa vera (berretto con la fiamma, bandoliera bianca, alamari, banda rossa) con i segni del grado (carabiniere, appuntato, maresciallo) e ognuno ha una faccia diversa, scelta a caso.
 
