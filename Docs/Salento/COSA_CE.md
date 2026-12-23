@@ -89,6 +89,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Galatone**: il Santuario del Crocifisso, e adesso tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
   - **Tuglie**: Piazza Garibaldi intera e sui suoi livelli veri. La Chiesa Madre con la torre dell'orologio e il sagrato rialzato, il Monumento ai Caduti e, in fondo, il muro ad archi con la scalinata che porta alla strada alta, quasi 6 metri sopra.
+  - **Casarano**: Via Roma coi suoi livelli veri. La collina di Via Vitali sta cinque metri sopra la via e ci si sale con tre scalinate (quella larga di Via Vitali, quella d'angolo che gira nel vicolo, quella di Via Principe Amedeo); di fronte, il giardino della chiesa dell'Immacolata è una terrazza col suo muro e la sua scala.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - La Cappella di San Paolo a Galatina è dov'è davvero, dentro Palazzo Tondi-Vignola: si entra nella cappella con l'altare e, dal portone, nella corte col pozzo delle tarantate.
