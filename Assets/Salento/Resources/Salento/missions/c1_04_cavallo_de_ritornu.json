@@ -1,0 +1,301 @@
+{
+  "id": "c1_04_cavallo_de_ritornu",
+  "chapter": 1,
+  "title": "Cavallo di ritorno",
+  "dialectTitle": "Lu cavaddhru de ritornu",
+  "giver": "Gino",
+  "startPoi": "galatina_bar",
+  "startOffset": {
+    "x": 6,
+    "y": 2
+  },
+  "requires": [
+    "c1_03_gli_ulivi"
+  ],
+  "summary": "L'idea è di Gino: rubare una macchina grossa e farsi pagare per ridarla. Fuori dalla sala slot ce n'è una che sembra una nave.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 21,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "gino",
+      "poi": "galatina_bar",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 7
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "nave",
+      "poi": "galatina_scommesse",
+      "model": 409,
+      "offset": {
+        "x": -10,
+        "y": -5
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Antonio, prima settimana. Siamo a cinquecentoquindicimila."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ci sto lavorando, Ragioniere."
+        },
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Lo so. Anche la matematica."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Uccio, tegnu n'idea.",
+          "it": "Uccio, ho un'idea.",
+          "shot": "campo",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "L'urtima idea toa era nu lidu a Sujanu.",
+          "it": "La tua ultima idea era un lido a Sogliano."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Lu mare nu c'era, vabbè. Sienti: pijamu na machina grossa e telefunamu a lu patrunu.",
+          "it": "Il mare non c'era, vabbè. Senti: prendiamo una macchina grossa e telefoniamo al padrone."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Ci la ole ntorna, paca.",
+          "it": "Se la rivuole, paga."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il cavallo di ritorno."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Fore a la sala slot ci n'è una ca pare na nave. Fidate de mie.",
+          "it": "Fuori dalla sala slot ce n'è una che sembra una nave. Fidati di me."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai alla sala slot",
+      "poi": "galatina_scommesse",
+      "radius": 6,
+      "offset": {
+        "x": -4,
+        "y": -2
+      }
+    },
+    {
+      "type": "despawn",
+      "tag": "gino"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "nave",
+      "text": "Prendi la limousine"
+    },
+    {
+      "type": "timer",
+      "seconds": 120
+    },
+    {
+      "type": "deliver",
+      "text": "Portala da Don Mimmo prima che se ne accorgano",
+      "poi": "galatina_officina",
+      "vehicleTag": "nave",
+      "radius": 7,
+      "offset": {
+        "x": -3,
+        "y": 6
+      }
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "mimmo",
+      "poi": "galatina_officina",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -1,
+        "y": 3
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 50
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "gino_officina",
+      "poi": "galatina_officina",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": 5
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 7
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Mimmo",
+          "text": "Ci me l'à purtata, sta signura?",
+          "it": "Chi me l'ha portata, questa signora?",
+          "shot": "campo",
+          "nota": "Accarezza il cofano"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Mo' telefunu iu. Pronto? Tanimu la machina voscia. Cincumila, e la truvati sana.",
+          "it": "Adesso telefono io. Pronto? Abbiamo la vostra macchina. Cinquemila, e la trovate sana.",
+          "actions": [
+            {
+              "who": "gino_officina",
+              "act": "Telefono"
+            }
+          ]
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Gino. Da che telefono stai chiamando?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "De lu meu. Tegnu li minuti gratis.",
+          "it": "Dal mio. Ho i minuti gratis."
+        },
+        {
+          "speaker": "Don Mimmo",
+          "text": "Uccio. Sta machina ete de Scrascia.",
+          "it": "Uccio. Questa macchina è di Scrascia."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Gino?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Ah. Eccu percé parìa na nave.",
+          "it": "Ah. Ecco perché sembrava una nave.",
+          "mood": "paura"
+        },
+        {
+          "speaker": "Don Mimmo",
+          "text": "Tie'. Quista l'à lassata nu cliente ca nu è turnatu cchiùi.",
+          "it": "Tieni. Questa l'ha lasciata un cliente che non è più tornato.",
+          "nota": "Gli passa una pistola"
+        }
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "message",
+      "text": "Dieci minuti esatti: sono già qui",
+      "seconds": 3
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "uomini",
+      "poi": "galatina_officina",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": -24,
+        "y": 14
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "uomini",
+      "text": "Difendi l'officina"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Mimmo",
+          "text": "Intantu l'aggiu luatu tre rote. Pe' sicurezza.",
+          "it": "Intanto le ho tolto tre ruote. Per sicurezza."
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Bonasira. Sinti tie ca m'ài pigghiatu la machina?",
+          "it": "Buonasera. Sei tu che mi hai preso la macchina?",
+          "nota": "Calmo, quasi divertito"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Dipende. Chi parla?"
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Ottavio. Tre te li mei stannu a nterra, sentu.",
+          "it": "Ottavio. Tre dei miei stanno a terra, sento."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Hanno sparato prima loro."
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Nu te preoccupare. Ànu sbagliatu iddhri.",
+          "it": "Non ti preoccupare. Hanno sbagliato loro."
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Unu ca me inde la machina mia, lu ogghiu canuscere. Crai, a la masseria.",
+          "it": "Uno che mi vende la macchina mia, lo voglio conoscere. Domani, alla masseria."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E la macchina?"
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Pòrtamela. Cu tutte le rote.",
+          "it": "Portamela. Con tutte le ruote."
+        }
+      ]
+    }
+  ],
+  "reward": 500,
+  "outro": "Hai chiesto il riscatto al re delle feste, dal telefono di Gino. Lui ti ha invitato a casa sua."
+}

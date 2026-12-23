@@ -4,6 +4,10 @@ vecchia (più strati di terreno: città, fossato, castello, torri e ponti). I gi
 più livelli, coi muri fatti da un modello invece che dal gioco (Tuglie: "assi" e "nodi"), e le marine col lungomare in alto e la riva
 in basso (Santa Maria al Bagno: "lungomare").
 
+Attorno a un giro solo si mettono altri pezzi in "aggiunti" (Gallipoli): genere "strada" (via rialzata) o "lungomare" (terra sopra il muro
+della riva). "misurato": true = usa le quote vere delle vie (dbt_cache/<paese>_quote.json); "quote" = [x, y, quota] a mano; "coperti" = lati
+del giro contro un muro più alto di un altro pezzo: niente muro, ma le due quote restano diverse. Se c'è <paese>_quote.json lo usa anche il pianoro.
+
     python3 Tools/terrapieni.py [paese]     # dopo dettagli_citta.py, viabilita.py e porti.py: sistema i dati del paese
     python3 Tools/genera_rilievo.py         # poi: le due quote (pianoro e parte bassa) finiscono in rilievo.bytes
 
@@ -26,6 +30,7 @@ RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
 M_LAT, M_LON = 110574.0, 111320.0
 MURO, PORTA, VARCO, ARCATA, ARCHI, SCALA = 0, 1, 2, 3, 4, 5      # ARCATA: fianco di un ponte, lo costruisce Mura.Ponte; ARCHI: muro
 # sull'acqua con le arcate; SCALA: apertura nel muretto del lungomare, con la scaletta che scende (Mura.Scaletta)
+COPERTO = 9            # solo qui: lato contro un muro più alto di un altro strato. Nel gioco è una porta (niente muro), ma le quote non si legano
 GENERI = ("pianoro", "fossato", "ponte", "basamento", "torre", "passerella", "strada", "lungomare")
 # passerella: ponte senza parapetto; strada: via rialzata su muri di sostegno, col parapetto a pilastrini
 SALITA = 0.14          # pendenza massima delle vie che dalla porta salgono sul pianoro
@@ -59,7 +64,7 @@ def lati(s):
     """[(a, b, tipo)] del giro."""
     g = [tuple(p) for p in s["giro"]]
     coppie = {}
-    for tipo, chiave in ((PORTA, "porte"), (VARCO, "varchi"), (ARCHI, "arcate")):
+    for tipo, chiave in ((PORTA, "porte"), (VARCO, "varchi"), (ARCHI, "arcate"), (COPERTO, "coperti")):
         for a, b in s.get(chiave, []):
             coppie[(tuple(a), tuple(b))] = coppie[(tuple(b), tuple(a))] = tipo
     out = [(a, b, coppie.pop((a, b), MURO)) for a, b in zip(g, g[1:] + g[:1])]
@@ -303,6 +308,13 @@ def strati(s, h, X, Z, paese, cos0, riva, terra):
     for f in json.load(open(os.path.join(QUI, "dbt_cache", paese["id"] + ".json"), encoding="utf-8")):
         for r in f["rings"]:
             misure += [((a - paese["lon"]) * M_LON * cos0, (b - paese["lat"]) * M_LAT, z) for a, b, z in r]
+    # le quote delle vie (quote_vie.py): non sul filo dei muri, dove la misura sta a metà fra sopra e sotto
+    strade = os.path.join(QUI, "dbt_cache", paese["id"] + "_quote.json")
+    if os.path.exists(strade):
+        vie = np.array([q[:3] for q in json.load(open(strade, encoding="utf-8"))])
+        bordi = [l for l in seg if l[2] != PORTA] + [l for t in s.get("aggiunti", []) for l in lati(t) if l[2] != PORTA]
+        sopra = np.any([dentro(t["giro"], vie[:, 0], vie[:, 1]) for t in s.get("aggiunti", [])] + [np.zeros(len(vie), bool)], axis=0)
+        misure += [tuple(q) for q in vie[(distanza(bordi, vie[:, 0], vie[:, 1]) > 4.0) & ~sopra]]
     misure = np.array(misure)
     su = dentro(g, misure[:, 0], misure[:, 1])
     alti = misure[su & (misure[:, 2] > 5)]
@@ -335,8 +347,13 @@ def strati(s, h, X, Z, paese, cos0, riva, terra):
     basso[bagnato & ~qui] = 0.0
     basso[qui & (basso > 6)] = 6.0
 
-    # alle porte le due quote devono essere la stessa: valgono i nodi delle celle toccate dal lato
+    # alle porte le due quote devono essere la stessa: valgono i nodi delle celle toccate dal lato (se di là c'è una strada
+    # rialzata, sarà lei ad adattarsi: aggiunti())
     for a, b, _ in porte:
+        l, m = math.dist(a, b), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        n = ((b[1] - a[1]) / l * 0.1, (a[0] - b[0]) / l * 0.1)
+        if any(dentro(t["giro"], m[0] + v * n[0], m[1] + v * n[1]) for t in s.get("aggiunti", []) for v in (-1, 1)):
+            continue
         d = distanza([(a, b)], px, py)
         n = int(math.dist(a, b)) * 2 + 2
         nodi = set()
@@ -810,6 +827,13 @@ def aggiunti(s, h, X, Z, paese, pianoro):
                 for o in (-0.5, 0.0, 0.5):
                     o *= t["largo"]
                     righe.append((peso(ax + (bx - ax) * u - (by - ay) / l * o, ay + (by - ay) * u + (bx - ax) / l * o), qa + (qb - qa) * u, 1.0))
+        for x, y, q in t.get("quote", []):
+            righe.append((peso(x, y), q, 2.0))
+        if t.get("misurato"):                          # le quote vere delle vie che ci stanno sopra
+            filo = [l for l in lati(t) if l[2] != PORTA]
+            for x, y, q, *_ in json.load(open(os.path.join(QUI, "dbt_cache", paese["id"] + "_quote.json"), encoding="utf-8")):
+                if dentro(t["giro"], x, y) and float(distanza(filo, x, y)) > 2.0:
+                    righe.append((peso(x, y), q, 1.0))
         area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(t["giro"], t["giro"][1:] + t["giro"][:1]))
         porte = []
         for a, b, tipo in lati(t):
@@ -848,7 +872,7 @@ def aggiunti(s, h, X, Z, paese, pianoro):
                 for l in [math.dist(a, b)] for n in [((b[1] - a[1]) / l, (a[0] - b[0]) / l) if area > 0 else ((a[1] - b[1]) / l, (b[0] - a[0]) / l)]
                 for m in [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)]]
         print(f"  {paese['id']}, {t['nome']}: quota {min(su(*p[:2]) for p in t['asse']):.1f}-{max(su(*p[:2]) for p in t['asse']):.1f} m, dall'asse dato"
-              f" {max(abs(su(x, y) - z) for x, y, z in t['asse']):.2f} m al massimo, alle porte {max(scarti):.3f} m, muri alti {min(muri):.1f}-{max(muri):.1f} m")
+              f" {max(abs(su(x, y) - z) for x, y, z in t['asse']):.2f} m al massimo, alle porte {max(scarti):.3f} m" + (f", muri alti {min(muri):.1f}-{max(muri):.1f} m" if muri else ""))
         if max(scarti) > 0.05:
             print(f"  ATTENZIONE {t['nome']}: scalino a una porta in {[round(v, 1) for v in porte[int(np.argmax(scarti))]]}")
     return fatti
@@ -886,7 +910,8 @@ def tutti(h, X, Z, per_id, cos0, riva, terra, alto=None):
         else:
             q = strati(s, h, X, Z, per_id[k], cos0, riva, terra)
             pezzi.append(("pianoro", [l + (0,) for l in lati(s)], per_id[k], q))
-            pezzi += [(t["genere"], [l + (0,) for l in lati(t)], per_id[k], z) for t, z in aggiunti(s, h, X, Z, per_id[k], q)]
+            pezzi += [(t["genere"], [(a, b, PORTA if tipo == COPERTO else tipo, 0) for a, b, tipo in lati(t)], per_id[k], z)
+                      for t, z in aggiunti(s, h, X, Z, per_id[k], q)]
     return pezzi
 
 
@@ -906,6 +931,7 @@ def sistema(nome, s):
     g = [tuple(p) for p in s["giro"]]
     seg = lati(s)
     muro = [l for l in seg if l[2] != PORTA]
+    filo = muro + [l for t in s.get("aggiunti", []) if t["genere"] == "lungomare" for l in lati(t) if l[2] != PORTA]
     rampe = s.get("rampe", [])
     assi = [(a[:2], b[:2]) for r in rampe for a, b in zip(r["punti"], r["punti"][1:])]
 
@@ -921,7 +947,7 @@ def sistema(nome, s):
         resto, pezzo = [], [q[0]]
         for a, b in zip(q, q[1:]):
             c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            sul_giro = m["kind"] == "muro" and (all(float(distanza(muro, *p)) < 4.5 for p in (a, b, c)) or (assi and float(distanza(assi, *c)) < 7.0))
+            sul_giro = m["kind"] == "muro" and (all(float(distanza(filo, *p)) < 4.5 for p in (a, b, c)) or (assi and float(distanza(assi, *c)) < 7.0))
             if not sul_giro:
                 pezzo.append(b)
                 continue
@@ -973,7 +999,8 @@ def sistema(nome, s):
             if l > 8 and not sulla_rampa:
                 vie.append(dict(w, points=piatti(p)))
     d["ways"] = vie
-    d["rampe"] = [{"largo": r["largo"], "punti": [round(v, 2) for p in r["punti"] for v in p]} for r in rampe]
+    d["rampe"] = [dict({"largo": r["largo"], "punti": [round(v, 2) for p in r["punti"] for v in p]}, **{k: r[k] for k in ("senza", "gradini") if r.get(k)})
+                  for r in rampe]
     if s.get("aggiunti"):
         sistema_aggiunti(d, s)
     json.dump(d, open(percorso, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -997,7 +1024,7 @@ def sistema_aggiunti(d, s):
             w["points"] = piatti([(x1, y1) if vicino(p, (x, y), 0.06) else p for p in coppie(w["points"])])
     giri = [[tuple(p) for p in t["giro"]] for t in s["aggiunti"]]
     muri = [l for t in s["aggiunti"] for l in lati(t) if l[2] != PORTA]
-    dove = lambda p: next((k for k, g in enumerate(giri) if dentro(g, *p)), -1)
+    dove = lambda p: next((k for k, g in enumerate(giri) if s["aggiunti"][k]["genere"] == "strada" and dentro(g, *p)), -1)
     vie, tolti = [], 0
     for w in d["ways"]:
         q = coppie(w["points"])

@@ -67,7 +67,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   quote coincidono e le strade passano; altrove le vie vengono tagliate.
   Attorno a un paese a un giro solo si aggiungono strade rialzate (`aggiunti`, genere `strada`: il ponte di Gallipoli): si dà l'asse con le
   quote e lo script cerca quelle dei nodi; le `porte` devono avere uno scarto sotto 0,05 m. Lo stesso script toglie barche, posti auto e
-  marciapiedi finiti sui muri nuovi.
+  marciapiedi finiti sui muri nuovi. Anche un lungomare si può aggiungere così (`aggiunti`, genere `lungomare`, `"misurato": true`: piazza
+  Malta a Gallipoli): lì il gioco non inventa case. `coperti` = lati contro il muro più alto di un altro pezzo; `rialzi` = quote della parte
+  bassa messe a mano sui nodi da 25 m, di solito la mediana dei punti misurati lì attorno.
   Un paese può avere un solo `giro` (Gallipoli) o più `strati` (Otranto): `pianoro`, `fossato`, `basamento` (castello), `torre`,
   `ponte` e `passerella` (senza parapetto), in ordine di precedenza: dove si sovrappongono vale il primo, quindi ponti e castello
   prima di città e fossato. I muri nascono da soli dove due strati si toccano; `porte` = nessun muro, `varchi` = muro senza parapetto,

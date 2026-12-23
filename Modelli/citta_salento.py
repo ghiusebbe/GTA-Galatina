@@ -5487,10 +5487,15 @@ GAL_RIV = [(38.5, 19.1), (42.4, 10.2), (53.7, -1.8), (78.1, 6.4), (83.3, 6.9), (
            (90.8, 30.9), (87.5, 32.0), (83.3, 32.5), (80.2, 31.6), (76.3, 29.4), (73.7, 26.3), (68.1, 25.0)]
 GAL_RIV_RECINTO = [(60.9, 4.2), (77.0, 9.6), (82.6, 10.6), (86.0, 11.9), (89.4, 13.6), (90.0, 16.0), (87.3, 27.2), (84.3, 27.4),
                    (79.5, 26.3), (75.2, 24.3), (68.7, 22.1), (55.7, 19.5)]      # il vuoto in mezzo (way 1373005547 e foto aeree)
-GAL_MERC_N = [(-44.01, -31.09), (-56.3, 9.4), (-53.5, 14.8), (-37.6, 20.6), (-36.0, 12.5), (-37.2, 3.0), (-33.5, -6.0),
-              (-28.5, -10.9), (-23.8, -25.0), (-20.6, -24.0)]
+GAL_MERC_N = [(-44.01, -31.09), (-56.3, 9.4), (-53.5, 14.8), (-39.6, 19.9), (-37.9, 19.4), (-36.8, 17.8), (-32.8, 8.0), (-37.2, 3.0),
+              (-33.5, -6.0), (-28.5, -10.9), (-23.8, -25.0), (-20.6, -24.0)]    # a nord-est tocca la torre tonda, come nelle foto
 GAL_MERC_S = [(-42.79, -35.11), (-19.2, -28.1), (-21.2, -28.9), (-19.2, -35.3), (-15.6, -34.5), (-13.2, -44.3),
               (-16.5, -47.5), (-35.3, -52.5), (-38.2, -50.2)]
+# Due livelli (z = 0 è a 1,5 m s.l.m.): la banchina del Seno del Canneto in basso; via, passaggio, cortile e piazza in alto. Fuori
+# dal cortile il suolo di sopra lo fa il gioco (Tools/sorgenti/terrapieni.json): qui ci sono le quote a cui sta.
+GAL_BANCHINA, GAL_PASSO, GAL_CORTILE = -0.85, 6.1, 5.85
+GAL_MOLO = [(-35.0, -50.0), (-35.4, -53.3), (-33.4, -61.3), (-32.8, -63.5), (-30.0, -73.9), (-23.2, -100.1), (-18.0, -102.6), (-26.4, -64.7),
+            (28.5, -46.25), (27.5, -39.1), (17.6, -28.0), (-6.6, -36.5), (-12.0, -34.0), (-18.0, -37.0), (-18.5, -46.0)]
 
 kit.COLORS.update({
     "gal_carparo": (0.76, 0.66, 0.48), "gal_scarpa": (0.69, 0.61, 0.46), "gal_cordone": (0.72, 0.63, 0.47),
@@ -5498,7 +5503,7 @@ kit.COLORS.update({
     "gal_buio": (0.10, 0.09, 0.08), "gal_vetro": (0.16, 0.20, 0.24), "gal_legno": (0.33, 0.22, 0.13),
     "gal_erba": (0.48, 0.44, 0.27), "gal_ferro": (0.10, 0.10, 0.11), "gal_basolato": (0.72, 0.68, 0.60),
     "gal_persiana": (0.16, 0.38, 0.42), "gal_cappero": (0.21, 0.31, 0.14), "gal_rete": (0.15, 0.30, 0.55),
-    "gal_scoglio": (0.45, 0.43, 0.40), "gal_riccio": (0.13, 0.11, 0.15), "gal_azzurro": (0.20, 0.45, 0.70), "gal_verde": (0.0, 0.45, 0.25), "gal_rosso": (0.78, 0.10, 0.13),
+    "gal_giunto": (0.78, 0.71, 0.54), "gal_scoglio": (0.45, 0.43, 0.40), "gal_riccio": (0.13, 0.11, 0.15), "gal_azzurro": (0.20, 0.45, 0.70), "gal_verde": (0.0, 0.45, 0.25), "gal_rosso": (0.78, 0.10, 0.13),
 })
 kit.TILE.update({"gal_carparo": 3.2, "gal_scarpa": 3.2, "gal_cordone": 2.0, "gal_intonaco": 5.0, "gal_mercato": 5.0,
                  "gal_erba": 6.0, "gal_basolato": 4.0})
@@ -5511,7 +5516,6 @@ def gallipoli_castello():
     RT = GAL_RT
     RS = RT - 1.0                                     # raggio delle torri sopra la scarpa
     Z_COR, Z_ARC, Z_TER, Z_PAR = 7.6, 12.4, 13.2, 14.4   # cordone, archetti, terrazzo, cima del parapetto delle mura
-    T_COR, T_ARC, T_PAR = 8.2, 13.6, 15.8                # lo stesso per le due torri tonde
 
     def mondo():
         kit.frame[:] = [0.0, 0.0, 1.0, 0.0, 0.0, -1.0]
@@ -5557,12 +5561,18 @@ def gallipoli_castello():
     NEc = _incrocio((-17.2, 7.0), (7.1, 15.4), (30.4, -7.3), (20.6, 12.3))
     B0 = [NWc, NEc, (30.4, -7.3), (17.6, -28.7), (-6.6, -37.5), (-9.0, -36.9), (-11.1, -35.0), (-12.7, -31.7)]
     B1 = poly_offset(B0, -1.2)                         # filo del muro sopra la scarpa
+    P0 = kit.P
+
+    def alza(dz):
+        """da qui in poi le quote dei pezzi disegnati su un lato partono da dz (0 = come prima)."""
+        kit.P = (lambda x, z, d: P0(x, z + dz, d)) if dz else P0
+
     in_torre = lambda p: math.dist(p, GAL_TNE) < RS + 0.2 or math.dist(p, GAL_TNW) < RS + 0.2
 
-    # 1. Lastricato sotto tutto (banchina a sud, passaggio tra mercato e castello) e cortile
+    # 1. Lastricati: la banchina a sud, in basso, e il cortile, alla quota della via
     sol(True)
-    _tappo("gal_basolato", [(-38.0, 20.0), (-39.0, -51.0), (-27.5, -62.5), (28.5, -46.0), (27.5, -39.1), (30.4, -7.3),
-                            (22.0, 12.0), (7.0, 16.0), (-17.0, 8.0)], [], -0.06, 0.05)
+    _tappo("gal_basolato", GAL_MOLO, [], GAL_BANCHINA - 0.11, GAL_BANCHINA)
+    _tappo("gal_basolato", poly_offset(GAL_CORTE, 0.4), [], GAL_CORTILE - 0.3, GAL_CORTILE)
 
     # 2. Mura: scarpa, cordone, muro dritto, parapetto; terrazzo e pareti del cortile
     _anello(S, B0, 0.0, -1.2, 0.0, Z_COR, dentro=-3.2)
@@ -5573,24 +5583,26 @@ def gallipoli_castello():
     _tappo("gal_basolato", poly_offset(B0, -1.8), [poly_offset(GAL_CORTE, 0.5)], Z_TER - 0.3, Z_TER + 0.03)
     for i in range(len(GAL_CORTE)):
         h = _lato(GAL_CORTE, i, interno=True)
-        box(IN, -h - 0.5, h + 0.5, 0.0, Z_TER + 0.9, -0.6, 0.0)
+        box(IN, -h - 0.5, h + 0.5, GAL_CORTILE - 0.3, Z_TER + 0.9, -0.6, 0.0)
         box(K, -h - 0.5, h + 0.5, Z_TER + 0.9, Z_TER + 1.0, -0.66, 0.06)
         sol(False)
-        box(K, -h, h, 6.2, 6.4, 0.0, 0.08)
+        box(K, -h, h, 9.55, 9.75, 0.0, 0.08)
         n = max(1, int(2 * h / 5.0))
         for k in range(n):
             x = -h + 2 * h * (k + 0.5) / n
+            alza(GAL_CORTILE)
             if (i + k) % 3 == 0:
                 _portone(x, 0.9, 3.0, 0.0, True, K, LE)
             else:
                 box(K, x - 0.8, x + 0.8, 0.0, 2.5, 0.0, 0.06)
                 box(PS, x - 0.65, x + 0.65, 0.0, 2.35, 0.06, 0.1)
-            finestra(x, 8.3, 10.0, 0.55, 0.0, persiana=(i + k) % 2 == 0)
+            alza(0)
+            finestra(x, 10.6, 12.2, 0.55, 0.0, persiana=(i + k) % 2 == 0)
         sol(True)
     sol(False)
     mondo()
-    box(K, 3.2, 5.2, 0.05, 0.95, 6.2, 8.2)             # vera del pozzo
-    box(BU, 3.5, 4.9, 0.9, 0.97, 6.5, 7.9)
+    box(K, 3.2, 5.2, GAL_CORTILE, GAL_CORTILE + 0.9, 6.2, 8.2)             # vera del pozzo
+    box(BU, 3.5, 4.9, GAL_CORTILE + 0.85, GAL_CORTILE + 0.92, 6.5, 7.9)
 
     # archetti pensili sulle cortine di nord e di est, finestre e feritoie
     for i in (0, 1):
@@ -5616,33 +5628,61 @@ def gallipoli_castello():
         finestra(x, 14.6, 16.2, 0.5, -2.4, persiana=k % 2 == 1)
     for x in (-h + 2.8, -h + 5.6):
         finestra(x, 15.2, 16.9, 0.5, -1.9)
-    # fronte ovest: portale con la scritta, finestroni murati con la cimasa
+    # fronte ovest, sul passaggio: muro dritto più alto della terrazza, arcate cieche, finestroni murati con la cimasa, risalto col
+    # portale e la scritta. Il suolo del passaggio è a GAL_PASSO
     h = _lato(B0, 7)
-    xp = xloc((-15.2, -24.4))
+    xp, G = xloc((-15.2, -24.4)), GAL_PASSO
+    xt = xloc(GAL_TNW)
+    x0, x1 = (-h - 0.1, xt - RS + 0.4) if xt > 0 else (xt + RS - 0.4, h + 0.1)
     sol(True)
-    box(C, xp - 2.6, xp + 2.6, 0.0, 8.6, -1.6, 0.25)
+    box(C, x0, x1, 0.0, 15.9, -1.7, 0.02)
+    box(C, xp - 2.75, xp + 2.75, 0.0, 16.6, -1.6, 0.3)
+    n = 7
+    for k in range(n):                                 # la cima è consumata: conci che mancano
+        a0, a1 = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n
+        box(C, a0, a1, 15.9, 16.2 + (0.0, 0.35, 0.15, 0.4, 0.05, 0.3, 0.2)[k], -1.7, 0.02)
     sol(False)
-    box(K, xp - 2.7, xp + 2.7, 8.6, 8.8, -1.6, 0.33)
-    box(K, xp - 1.75, xp + 1.75, 0.0, 5.0, 0.25, 0.37)
-    _portone(xp, 1.15, 3.6, 0.37, True, K, LE)
-    box(BU, xp - 0.012, xp + 0.012, 0.02, 2.45, 0.42, 0.43)
-    kit.inscription("CASTELLO", xp - 1.15, xp + 1.15, 4.35, 0.34, 0.38, "gal_buio", res=3)
-    buco(xp + 1.9, 6.2, 7.6, 0.45, 0.25)
+    box(K, xp - 2.85, xp + 2.85, 16.6, 16.75, -1.6, 0.4)
+    lati = [(x0 + 0.3, xp - 2.75), (xp + 2.75, x1 - 0.3)]
+    for a0, a1 in lati:
+        n = max(1, int(round((a1 - a0) / 4.6)))
+        for k in range(n):
+            x, w = a0 + (a1 - a0) * (k + 0.5) / n, min(2.0, (a1 - a0) / n / 2 - 0.25)
+            if a1 - a0 < 2.5:
+                continue
+            box(IN, x - w, x + w, G - 0.2, G + 3.2, 0.02, 0.05)
+            half_disc(IN, x, G + 3.2, w, 0.02, 0.05, seg=10)
+            arch_band(K, x, G + 3.2, w + 0.22, w + 0.22, 0.24, 0.02, 0.12, n=10)
+            box(K, x - 0.75, x + 0.75, G + 5.9, G + 8.3, 0.02, 0.09)
+            box(IN if k % 2 else C, x - 0.6, x + 0.6, G + 6.0, G + 8.2, 0.09, 0.12)
+            wedge(K, x - 0.95, x + 0.95, [(0.02, G + 8.3), (0.32, G + 8.45), (0.32, G + 8.55), (0.02, G + 8.55)])
+        box(K, a0, a1, G + 5.45, G + 5.6, 0.02, 0.08)
+    alza(G)
+    # la mostra: piedritti e arco a spezzata, come nelle foto; dentro il portone tondo con i conci
+    box(IN, xp - 1.55, xp + 1.55, -0.2, 5.2, 0.3, 0.33)
+    for s in (-1, 1):
+        box(K, xp + s * 1.75 - 0.2, xp + s * 1.75 + 0.2, -0.3, 4.75, 0.3, 0.62)
+        box(K, xp + s * 1.75 - 0.27, xp + s * 1.75 + 0.27, -0.3, 0.45, 0.3, 0.7)
+    sp = [(-1.95, 4.75), (-1.0, 5.75), (1.0, 5.75), (1.95, 4.75), (1.55, 4.75), (0.82, 5.38), (-0.82, 5.38), (-1.55, 4.75)]
+    for q in ((0, 1, 6, 7), (1, 2, 5, 6), (2, 3, 4, 5)):
+        prism(K, [(xp + sp[j][0], sp[j][1]) for j in q], 0.3, 0.62)
+    prism(IN, [(xp + a, b) for a, b in ((-1.55, 4.7), (-0.85, 5.4), (0.85, 5.4), (1.55, 4.7))], 0.3, 0.33)
+    _portone(xp, 1.15, 3.75, 0.36, True, C, LE)
+    box(BU, xp - 0.012, xp + 0.012, 0.02, 2.55, 0.41, 0.42)
+    kit.inscription("CASTELLO", xp - 1.2, xp + 1.2, 4.5, 0.34, 0.37, "gal_buio", res=3)
+    box(K, xp - 0.85, xp + 0.85, 6.4, 8.6, 0.3, 0.37)    # finestrone murato sopra il portale
+    box(C, xp - 0.7, xp + 0.7, 6.5, 8.5, 0.37, 0.4)
+    wedge(K, xp - 1.05, xp + 1.05, [(0.3, 8.6), (0.65, 8.78), (0.65, 8.9), (0.3, 8.9)])
     for xg in (xp - 2.5, xp + 2.5):                    # ringhiere ai lati del portale
         for dd in (0.6, 1.5, 2.4):
-            tube(FE, (xg, 0.05, dd), (xg, 1.0, dd), 0.025, seg=4)
+            tube(FE, (xg, -0.1, dd), (xg, 1.0, dd), 0.025, seg=4)
         tube(FE, (xg, 1.0, 0.4), (xg, 1.0, 2.5), 0.025, seg=4)
-    h = _lato(B1, 7)
-    for k in range(5):
-        x = -h + 6.0 + (2 * h - 20.0) * k / 4
-        if abs(x - xloc((-15.2, -24.4))) < 3.2:
-            continue
-        box(K, x - 0.75, x + 0.75, 9.4, 11.6, 0.0, 0.07)
-        box(IN, x - 0.6, x + 0.6, 9.5, 11.5, 0.07, 0.1)
-        wedge(K, x - 0.95, x + 0.95, [(0.0, 11.6), (0.3, 11.75), (0.3, 11.85), (0.0, 11.85)])
+        tube(FE, (xg, 0.5, 0.4), (xg, 0.5, 2.5), 0.02, seg=4)
+    alza(0)
 
     # 3. Torri tonde di nord-est e nord-ovest
     for (cx, cy), bandiera in ((GAL_TNE, True), (GAL_TNW, False)):
+        T_COR, T_ARC, T_PAR = (8.2, 13.6, 15.8) if bandiera else (8.4, 12.6, 16.7)     # a nord-ovest il tamburo sopra gli archetti è più alto
         mondo()
         sol(True)
         lathe(S, cx, -cy, 0.0, [(0.0, RT), (T_COR, RS)], seg=32)
@@ -5873,65 +5913,119 @@ def gallipoli_castello():
         box(LE, x0, x1, 0.72, 0.79, dd - 0.04, dd + 0.04)
         tube(FE, (hp - 0.1, 3.0, dd), (hp - 3.6, 0.3, dd), 0.03, seg=4)       # catena
 
-    # 7. Ex mercato coperto addossato al lato di città: due corpi e il passaggio verso il portale
-    def fronte(poly, i):
+    # 7. Ex mercato coperto addossato al lato di città: due corpi e il passaggio verso il portale. Sulla via e sulla piazza è a livello
+    #    di strada, sulla banchina scende di un piano. Gronda a 14,2 m s.l.m. (altezze della Regione)
+    ZG, ZT = 12.0, 12.75                               # sotto e sopra il cornicione
+
+    def suolo(x, y):
+        """la quota della via, del passaggio e della piazza accanto al mercato (dal rilievo del gioco)."""
+        if y > 9.4:
+            return 5.85 - 0.8 * min(1.0, max(0.0, (x + 56.3) / 15.0))
+        return 5.95 - 0.0125 * (y - 5.0) if x < -36.0 else 6.05
+
+    def giunti(h, z0, z1, zitti=()):
+        """bugnato liscio: le fughe orizzontali dell'intonaco."""
+        for j in range(int((z1 - z0) / 0.55)):
+            z = z0 + 0.55 * (j + 1)
+            if z < z1 - 0.1 and not any(a < z < b for a, b in zitti):
+                box("gal_giunto", -h, h, z - 0.02, z + 0.02, 0.0, 0.012)
+
+    def quadrata(x, z0, z1, hw):
+        box(W, x - hw - 0.14, x + hw + 0.14, z0 - 0.14, z1 + 0.14, 0.0, 0.07)
+        box(V, x - hw, x + hw, z0, z1, 0.07, 0.09)
+        box(W, x - 0.03, x + 0.03, z0, z1, 0.09, 0.11)
+
+    def fronte(poly, i, ordine):
         h = _lato(poly, i)
-        n = max(1, int(round(2 * h / 4.4)))
-        box("gal_basolato", -h, h, 0.0, 0.8, 0.0, 0.1)
-        box(W, -h, h, 4.5, 4.75, 0.0, 0.16)
-        for k in range(n + 1):
-            x = -h + 2 * h * k / n
-            box(W, max(-h, x - 0.28), min(h, x + 0.28), 0.8, 8.6, 0.0, 0.14)
-        for k in range(n):
-            x = -h + 2 * h * (k + 0.5) / n
-            porta = k % 4 == 1
-            _finestra_arco(x, 0.0 if porta else 0.9, 2.9, 1.15, 0.0, W, LE if porta else V)
-            if porta:
-                for sx in (-0.58, 0.58):
-                    box(LE, x + sx - 0.4, x + sx + 0.4, 0.3, 2.6, 0.05, 0.09)
-            box(W if not porta else BU, x - 0.03, x + 0.03, 0.9, 4.05, 0.05, 0.08)
-            box(W, x - 1.15, x + 1.15, 2.87, 2.93, 0.05, 0.08)
-            box(W, x - 1.5, x + 1.5, 5.2, 8.2, 0.0, 0.05)
-            _finestra_arco(x, 5.8, 7.0, 0.62, 0.05, W, V)
-            box(W, x - 0.025, x + 0.025, 5.8, 7.62, 0.1, 0.125)
-            box(W, x - 0.9, x + 0.9, 5.55, 5.7, 0.05, 0.2)                # davanzale
-            wedge(W, x - 0.16, x + 0.16, [(0.0, 3.95), (0.2, 4.2), (0.2, 4.5), (0.0, 4.5)])   # chiave dell'arcone
-        for k in range(n + 1):
-            x = -h + 2 * h * k / n
-            box(W, max(-h, x - 0.34), min(h, x + 0.34), 8.2, 8.4, 0.0, 0.2)   # capitello della lesena
-            if k % 2 == 1 and k < n:
-                tube(FE, (x, 3.9, 0.14), (x, 4.1, 0.6), 0.02, seg=4)
-                ball(W, x, 3.95, 0.6, 0.17, seg=6)
-        nd = max(1, int(2 * h / 0.7))
-        for k in range(nd):
-            x = -h + 2 * h * (k + 0.5) / nd
-            box(W, x - 0.14, x + 0.14, 8.42, 8.6, 0.0, 0.2)
+        g = lambda x: GAL_BANCHINA if ordine == "banchina" else suolo(*P0(x, 0, 0)[:2])
+        if ordine == "banchina":                       # due ordini di finestroni ad arco sopra la banchina
+            n, basso, fascia = max(1, int(round(2 * h / 3.7))), g(0), 6.3
+            giunti(h, basso, ZG)
+            for k in range(n):
+                x = -h + 2 * h * (k + 0.5) / n
+                _finestra_arco(x, basso + 0.05, 2.6, 1.15, 0.0, W, V)
+                for s in (-0.4, 0.4):
+                    box(FE, x + s - 0.03, x + s + 0.03, basso + 0.05, 3.4, 0.05, 0.08)
+                for z in (basso + 1.9, 2.6):
+                    box(FE, x - 1.15, x + 1.15, z - 0.03, z + 0.03, 0.05, 0.08)
+                _finestra_arco(x, 7.6, 9.6, 0.75, 0.0, W, V)
+                box(W, x - 0.03, x + 0.03, 7.6, 10.3, 0.05, 0.08)
+                box(W, x - 0.75, x + 0.75, 9.55, 9.62, 0.05, 0.08)
+        elif ordine == "via":                          # sulla via un ordine solo di arconi alti
+            n, fascia = max(1, int(round(2 * h / 4.4))), 11.0
+            for k in range(n + 1):
+                x = min(h - 0.28, max(-h + 0.28, -h + 2 * h * k / n))
+                box(W, x - 0.28, x + 0.28, g(x) - 0.8, fascia, 0.0, 0.14)
+                box(W, x - 0.34, x + 0.34, fascia - 0.3, fascia, 0.0, 0.2)     # capitello della lesena
+            for k in range(n):
+                x = -h + 2 * h * (k + 0.5) / n
+                z, porta = g(x), k % 4 == 1
+                box("gal_basolato", x - h / n, x + h / n, z - 0.8, z + 0.55, 0.0, 0.1)
+                _finestra_arco(x, z - 0.1 if porta else z + 0.9, 8.9, 1.2, 0.02, W, V)
+                if porta:
+                    for sx in (-0.58, 0.58):
+                        box(LE, x + sx - 0.4, x + sx + 0.4, z, z + 2.5, 0.06, 0.1)
+                for s in (-0.4, 0.4):
+                    box(W, x + s - 0.03, x + s + 0.03, z + (2.6 if porta else 0.9), 9.9, 0.06, 0.09)
+                box(W, x - 1.2, x + 1.2, 8.86, 8.94, 0.06, 0.09)
+                wedge(W, x - 0.16, x + 0.16, [(0.0, 10.05), (0.2, 10.3), (0.2, 10.7), (0.0, 10.7)])   # chiave dell'arcone
+        else:                                          # piazza: portale in mezzo, finestre quadrate, sopra una finestra ad arco nella nicchia
+            n, fascia = max(1, 2 * int(round(2 * h / 8.6)) + 1), 8.4
+            giunti(h, min(g(-h), g(h)), ZG)
+            for k in range(n):
+                x = -h + 2 * h * (k + 0.5) / n
+                z = g(x)
+                if k % 2 == 0 or n == 1:
+                    quadrata(x, z + 1.3, z + 2.6, 0.45)
+                    quadrata(x, 9.2, 10.8, 0.5)
+                    continue
+                _finestra_arco(x, z - 0.1, z + 2.0, 1.05, 0.0, M, V)
+                box(FE, x - 1.0, x + 1.0, z + 1.95, z + 2.03, 0.05, 0.08)
+                for j in range(9):
+                    box(FE, x - 0.92 + 0.23 * j - 0.015, x - 0.92 + 0.23 * j + 0.015, z - 0.1, z + 2.0, 0.05, 0.07)
+                box(W, x - 1.0, x + 1.0, 9.0, 10.6, 0.0, 0.05)
+                half_disc(W, x, 10.6, 1.0, 0.0, 0.05, seg=10)
+                _finestra_arco(x, 9.2, 10.4, 0.55, 0.05, W, V)
+        box(W, -h, h, fascia, fascia + 0.22, 0.0, 0.16)
+        box("gal_giunto", -h, h, ZG - 0.55, ZG - 0.45, 0.0, 0.05)
+        if ordine != "banchina":
+            for x in (-h * 0.62, h * 0.62):            # lumi
+                if h > 5:
+                    tube(FE, (x, fascia - 0.5, 0.0), (x, fascia - 0.3, 0.55), 0.02, seg=4)
+                    ball(W, x, fascia - 0.45, 0.55, 0.17, seg=6)
 
     sol(True)
-    for poly in (GAL_MERC_N, GAL_MERC_S):
-        _tappo(M, poly, [], 0.0, 8.6)
-        _tappo(W, poly_offset(poly, 0.3), [], 8.6, 9.0)
-        _tappo(M, poly_offset(poly, 0.05), [], 9.0, 9.7)
+    for poly, piede in ((GAL_MERC_N, 3.0), (GAL_MERC_S, GAL_BANCHINA)):
+        _tappo(M, poly, [], piede, ZG)
+        _tappo(W, poly_offset(poly, 0.3), [], ZG, ZG + 0.3)
+        _tappo(M, poly_offset(poly, 0.05), [], ZG + 0.3, ZT)
     PASS = [GAL_MERC_S[0], GAL_MERC_N[0], GAL_MERC_N[-1], GAL_MERC_S[1]]
-    _tappo(M, PASS, [], 5.0, 8.6)
-    _tappo(W, poly_offset(PASS, 0.3), [], 8.6, 9.0)
-    _tappo(M, poly_offset(PASS, 0.05), [], 9.0, 9.7)
+    _tappo(M, PASS, [], 11.2, ZG)
+    _tappo(W, poly_offset(PASS, 0.3), [], ZG, ZG + 0.3)
+    _tappo(M, poly_offset(PASS, 0.05), [], ZG + 0.3, ZT)
     sol(False)
-    for i in (0, 1, 2):
-        fronte(GAL_MERC_N, i)
-    for i in (4, 6, 8):
-        fronte(GAL_MERC_S, i)
-    kit.set_frame(GAL_MERC_S[0], GAL_MERC_N[0])        # arco del passaggio sul fronte di città
-    hq = math.dist(GAL_MERC_S[0], GAL_MERC_N[0]) / 2
-    _vano = [(-hq, 5.0), (-hq, 3.0)] + [(hq * math.cos(math.pi * (1 - j / 8)), 3.0 + hq * 0.95 * math.sin(math.pi * (1 - j / 8)))
-                                         for j in range(1, 8)] + [(hq, 3.0), (hq, 5.0)]
-    prism(M, _vano, -0.6, 0.0)
-    arch_band(W, 0.0, 3.0, hq + 0.3, hq * 0.95 + 0.3, 0.3, 0.0, 0.14, n=10)
-    for s in (-1, 1):
-        _arredo("potted_plant_02", 300, s * (hq + 1.2), 0.05, 0.9, 1.3)
+    for i, ordine in ((0, "via"), (1, "piazza"), (2, "piazza"), (5, "piazza")):
+        fronte(GAL_MERC_N, i, ordine)
+    for i, ordine in ((4, "banchina"), (5, "banchina"), (6, "banchina"), (8, "via")):
+        fronte(GAL_MERC_S, i, ordine)
+    for i in (7, 8, 9):                                # verso il passaggio e il castello: arcate bianche
+        h = _lato(GAL_MERC_N, i)
+        n = max(1, int(round(2 * h / 4.3)))
+        for k in range(n):
+            _finestra_arco(-h + 2 * h * (k + 0.5) / n, GAL_PASSO - 0.3, 9.0, 1.45, 0.0, W, "gal_intonaco")
+    for a, b, d in ((GAL_MERC_S[0], GAL_MERC_N[0], 1), (GAL_MERC_N[-1], GAL_MERC_S[1], 1)):       # archi ai due capi del passaggio
+        hq = kit.set_frame(a, b)
+        zi = 8.5
+        _vano = [(-hq, ZG), (-hq, zi)] + [(hq * math.cos(math.pi * (1 - j / 8)), zi + hq * 0.95 * math.sin(math.pi * (1 - j / 8)))
+                                          for j in range(1, 8)] + [(hq, zi), (hq, ZG)]
+        prism(M, _vano, -0.6, 0.0)
+        arch_band(W, 0.0, zi, hq + 0.3, hq * 0.95 + 0.3, 0.3, 0.0, 0.14, n=10)
+        if a == GAL_MERC_S[0]:
+            for s in (-1, 1):
+                _arredo("potted_plant_02", 300, s * (hq + 1.2), 6.55, 0.9, 1.3)
     _lato(B0, 3)
     for x in (-8.0, 6.0):
-        _arredo("potted_plant_01", 250, x, 0.05, 2.6, 1.2)
+        _arredo("potted_plant_01", 250, x, GAL_BANCHINA, 2.6, 1.2)
 
     # 8. Piede sott'acqua (il mare del gioco sta a -0,6 m): scarpa che scende al fondale, muro di sponda della banchina
     sol(True)
@@ -5941,8 +6035,7 @@ def gallipoli_castello():
     mondo()
     for cx, cy in (GAL_TNE, GAL_TNW):
         lathe(S, cx, -cy, 0.0, [(-3.6, RT + 0.5), (0.0, RT)], seg=32)
-    _tappo("gal_basolato", [(-39.0, -51.0), (-27.5, -62.5), (28.5, -46.0), (27.5, -39.1), (17.6, -28.7), (-6.6, -37.5),
-                            (-13.2, -44.3), (-16.5, -47.5), (-35.3, -52.5)], [], -3.6, -0.06)
+    _tappo("gal_basolato", GAL_MOLO, [], -3.6, GAL_BANCHINA - 0.11)
     sol(False)
 
     # 9. Capperi e cespugli sulle scarpe e in cima, buche pontaie, doccioni
@@ -6023,31 +6116,46 @@ def gallipoli_castello():
         box(IN, x - 0.45, x + 0.45, 17.5, 18.5, -7.0, -6.2)
         box(K, x - 0.52, x + 0.52, 18.5, 18.6, -7.07, -6.13)
 
-    # 10. Ringhiera attorno alla torre di nord-est (lato di terra), ingresso con la passerella e i portali di travi
+    # 10. Ringhiera attorno alla torre di nord-est (sul filo della piazza), muretto lungo la cortina di nord, passerella e portali di travi
     mondo()
     cx, cy = GAL_TNE
-    arco = [(cx + (RT + 1.6) * math.cos(math.radians(a)), cy + (RT + 1.6) * math.sin(math.radians(a))) for a in range(55, 206, 10)]
+    arco = [(cx + (RT + 1.6) * math.cos(math.radians(a)), cy + (RT + 1.6) * math.sin(math.radians(a))) for a in range(148, 205, 8)]
     for j, (x, y) in enumerate(arco):
-        tube(FE, (x, 0.0, -y), (x, 1.05, -y), 0.03, seg=4)
+        tube(FE, (x, 2.5, -y), (x, 3.95, -y), 0.03, seg=4)
         if j:
             x0, y0 = arco[j - 1]
-            tube(FE, (x0, 1.05, -y0), (x, 1.05, -y), 0.025, seg=4)
-            tube(FE, (x0, 0.55, -y0), (x, 0.55, -y), 0.02, seg=4)
+            tube(FE, (x0, 3.95, -y0), (x, 3.95, -y), 0.025, seg=4)
+            tube(FE, (x0, 3.45, -y0), (x, 3.45, -y), 0.02, seg=4)
+    piazza = [4.56, 4.46, 4.35, 4.23, 4.12, 3.96, 3.59, 3.19, 2.78]     # quote della piazza lungo il muretto, da ovest a est
+    muretto = [(-17.9 + 24.3 * k / 8, 8.9 + 8.4 * k / 8) for k in range(9)]
+    sol(True)
+    for k in range(8):
+        (xa, ya), (xb, yb), za, zb = muretto[k], muretto[k + 1], piazza[k], piazza[k + 1]
+        if min(math.dist(q, c) for q in (muretto[k], muretto[k + 1]) for c in (GAL_TNE, GAL_TNW)) < RT + 0.3:
+            continue
+        ux, uy = (xb - xa) / math.dist((xa, ya), (xb, yb)), (yb - ya) / math.dist((xa, ya), (xb, yb))
+        a, b, c, d = (xa, ya), (xb, yb), (xa - uy * 0.4, ya + ux * 0.4), (xb - uy * 0.4, yb + ux * 0.4)
+        v = [(*a, za - 1.5), (*b, zb - 1.5), (*d, zb - 1.5), (*c, za - 1.5), (*a, za + 0.55), (*b, zb + 0.55), (*d, zb + 0.55), (*c, za + 0.55)]
+        kit.add(K, v, [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
+    sol(False)
     h = _lato(B0, 7)
-    box(LE, xp - 1.7, xp + 1.7, 0.05, 0.14, 0.4, 5.2)
+    alza(GAL_PASSO)
+    box(LE, xp - 1.7, xp + 1.7, 0.02, 0.12, 0.7, 5.2)
     for dd in (1.3, 2.9, 4.5):
         for sx in (-1.6, 1.6):
             box(LE, xp + sx - 0.11, xp + sx + 0.11, 0.05, 3.3, dd - 0.11, dd + 0.11)
         box(LE, xp - 1.85, xp + 1.85, 3.3, 3.55, dd - 0.11, dd + 0.11)
     for sx in (-1.6, 1.6):
         box(LE, xp + sx - 0.08, xp + sx + 0.08, 3.55, 3.7, 1.1, 4.7)
+    alza(GAL_CORTILE)
     # scala esterna nel cortile, panchine
     h = _lato(GAL_CORTE, 0, interno=True)
-    prism(IN, [(h - 8.0, 0.0), (h - 1.5, 0.0), (h - 1.5, 6.2), (h - 2.9, 6.2)], 0.0, 1.3)
-    box(K, h - 2.9, h - 1.5, 6.2, 6.3, 0.0, 1.4)
-    prism(IN, [(h - 8.0, 0.0), (h - 2.9, 6.2), (h - 2.9, 7.1), (h - 8.0, 0.9)], 1.2, 1.38)
-    _arredo("painted_wooden_bench", 320, -h + 5.0, 0.05, 0.6)
-    _arredo("potted_plant_02", 300, -h + 8.0, 0.05, 0.7, 1.2)
+    prism(IN, [(h - 8.0, 0.0), (h - 1.5, 0.0), (h - 1.5, 3.8), (h - 2.9, 3.8)], 0.0, 1.3)
+    box(K, h - 2.9, h - 1.5, 3.8, 3.9, 0.0, 1.4)
+    prism(IN, [(h - 8.0, 0.0), (h - 2.9, 3.8), (h - 2.9, 4.7), (h - 8.0, 0.9)], 1.2, 1.38)
+    _arredo("painted_wooden_bench", 320, -h + 5.0, 0.0, 0.6)
+    _arredo("potted_plant_02", 300, -h + 8.0, 0.0, 0.7, 1.2)
+    alza(0)
 
     # 11. Banchina a sud: bitte, lampioni, panchine, reti ammucchiate e le barche ormeggiate
     def barca(x, L, col, cabina=False):
@@ -6059,17 +6167,19 @@ def gallipoli_castello():
             return [pt(t * L * kl, w * Wd * k) for t, w in st] + [pt(t * L * kl, -w * Wd * k) for t, w in st[-2::-1]]
 
         quad = lambda a0, a1, b0, b1: [pt(a0, b0), pt(a1, b0), pt(a1, b1), pt(a0, b1)]
-        slab(W, sagoma(1.0), -0.95, -0.28)
-        slab(col, sagoma(1.06, 1.02), -0.28, -0.17)
-        slab("gal_intonaco", sagoma(0.84, 0.94), -0.17, -0.14)
+        m = -1.5                                       # il mare del gioco sta a z -2,1
+        slab(W, sagoma(1.0), m - 0.95, m - 0.28)
+        slab(col, sagoma(1.06, 1.02), m - 0.28, m - 0.17)
+        slab("gal_intonaco", sagoma(0.84, 0.94), m - 0.17, m - 0.14)
         for a in (-0.22, 0.12):
-            slab(LE, quad(a * L, a * L + 0.25, -Wd * 0.8, Wd * 0.8), -0.14, -0.08)
+            slab(LE, quad(a * L, a * L + 0.25, -Wd * 0.8, Wd * 0.8), m - 0.14, m - 0.08)
         if cabina:
-            slab(W, quad(-0.12 * L, 0.14 * L, -Wd * 0.6, Wd * 0.6), -0.14, 0.95)
-            slab(col, quad(-0.15 * L, 0.17 * L, -Wd * 0.7, Wd * 0.7), 0.95, 1.03)
-            slab(V, quad(0.14 * L, 0.14 * L + 0.03, -Wd * 0.45, Wd * 0.45), 0.4, 0.85)
+            slab(W, quad(-0.12 * L, 0.14 * L, -Wd * 0.6, Wd * 0.6), m - 0.14, m + 0.95)
+            slab(col, quad(-0.15 * L, 0.17 * L, -Wd * 0.7, Wd * 0.7), m + 0.95, m + 1.03)
+            slab(V, quad(0.14 * L, 0.14 * L + 0.03, -Wd * 0.45, Wd * 0.45), m + 0.4, m + 0.85)
 
-    hq = kit.set_frame((-27.5, -62.5), (28.5, -46.0))
+    hq = kit.set_frame((-26.4, -64.7), (28.5, -46.25))
+    alza(GAL_BANCHINA - 0.05)
     for k in range(10):
         x = -hq + 2.0 + (2 * hq - 4.0) * k / 9
         cyl(FE, x, -0.5, 0.05, 0.45, 0.15, 0.11, seg=6)
@@ -6081,6 +6191,7 @@ def gallipoli_castello():
     for x, dd, m, r in ((-15.0, -2.2, "gal_rete", 0.9), (-13.6, -2.8, "gal_rosso", 0.6), (4.0, -2.0, "gal_rete", 0.8),
                         (14.0, -2.5, "gal_rosso", 0.8), (15.3, -2.0, "gal_verde", 0.6), (-24.0, -2.4, "gal_rete", 0.7)):
         lathe(m, x, dd, 0.05, [(0.0, r), (0.22, r * 0.7), (0.38, 0.0)], seg=7)
+    alza(0)
     for x, L, col, cab in ((-23.0, 4.6, "gal_azzurro", False), (-19.0, 5.2, "gal_rosso", False), (-15.2, 4.4, "gal_verde", False),
                            (-9.0, 6.4, "gal_azzurro", True), (-3.0, 4.8, "gal_bianco", False), (1.0, 4.6, "gal_azzurro", False),
                            (7.5, 6.8, "gal_rosso", True), (13.0, 4.5, "gal_azzurro", False), (17.0, 5.0, "gal_verde", False)):
@@ -6101,8 +6212,8 @@ def gallipoli_castello():
     # lampioni e panchine davanti all'ex mercato
     h = _lato(GAL_MERC_N, 0)
     for x in (-h + 5.0, -h + 17.0, -h + 29.0):
-        _arredo("street_lamp_01", 340, x, 0.0, 3.5)
-        _arredo("painted_wooden_bench", 320, x + 6.0, 0.0, 2.0)
+        _arredo("street_lamp_01", 340, x, suolo(*P0(x, 0, 3.5)[:2]), 3.5)
+        _arredo("painted_wooden_bench", 320, x + 6.0, suolo(*P0(x + 6.0, 0, 2.0)[:2]), 2.0)
 
     ob = kit.build("gallipoli_castello")
     _collisioni_fine("gallipoli_castello_collisioni")

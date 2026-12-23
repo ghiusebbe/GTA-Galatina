@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 90 modelli propri sulla mappa | 4 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 90 modelli propri sulla mappa | 4 paesi senza nessun modello proprio (monumento già scelto per tutti); 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 72 su 72 hanno un modello: 17 nostri, 49 da Sketchfab | 6 sono ancora il modello semplice, da rifare |
@@ -77,7 +77,7 @@ Stato dei modelli fatti:
 | Castro | Torre Capanne e mura | `castro_torrione` | in gioco | dicembre 2026; non ancora visto in gioco; vasi con gazanie CC0 |
 | Castro | Porto vecchio e depositi dei pescatori | `castro_porto_vecchio` | in gioco | dicembre 2026; non ancora visto in gioco |
 | Castro | Grotta Zinzulusa | `castro_zinzulusa` | in gioco | dicembre 2026; non ancora visto in gioco |
-| Gallipoli | Castello Angioino e Rivellino | `gallipoli_castello` | in gioco | dicembre 2026; torrione poligonale rifatto il 22/12/2026 su foto aeree e Carta Tecnica (terrazza di pietra al posto del prato); Rivellino svuotato lo stesso giorno: ci si entra, dentro c'è il vecchio cinema all'aperto; 72.647 triangoli, 19.713 da lontano; versione nuova non ancora vista in gioco |
+| Gallipoli | Castello Angioino e Rivellino | `gallipoli_castello` | in gioco | dicembre 2026; torrione poligonale rifatto il 22/12/2026 su foto aeree e Carta Tecnica (terrazza di pietra al posto del prato); Rivellino svuotato lo stesso giorno: ci si entra, dentro c'è il vecchio cinema all'aperto; il 23/12/2026 messo su due livelli (piazza e portale in alto, banchina in basso), con la facciata ovest ad arconi murati e le tre facciate dell'ex mercato; 72.875 triangoli, 21.361 da lontano; versione nuova non ancora vista in gioco |
 | Gallipoli | Mercato del pesce | `gallipoli_mercato` | in gioco | nuovo, 22/12/2026, senza Blender (`Tools/modelli/gallipoli_mercato.py`): due tettoie curve, undici botteghe, tendoni, ombrelloni, ingresso, e la tettoia bianca lunga accanto al ponte; 7.471 triangoli; interni stimati, insegne inventate (vedi `Tools/sorgenti/gallipoli_mercato/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Ristorante Malechiaro, sull'acqua (nella realtà Marechiaro) | `gallipoli_malechiaro` | in gioco | nuovo, 22/12/2026, senza Blender (`Tools/modelli/gallipoli_malechiaro.py`): pontile su pali, sala dove si entra, loggia, terrazza sul tetto con scala e pergolato, passerella, moletti e lettini; 23.649 triangoli; interno stimato (vedi `Tools/sorgenti/gallipoli_malechiaro/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Ponte del Seicento | costruito dal gioco (`World/Mura.cs`) | in gioco | nuovo, 22/12/2026: strada rialzata con le arcate sull'acqua, pilastrini bianchi, ringhiera a croci e lampioni a tre lanterne (`lampione_tre`, 364 triangoli); numeri in `Tools/sorgenti/terrapieni.json`; non ancora visto in gioco |
@@ -247,9 +247,29 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Paese | Luogo proposto | Note |
 |---|---|---|
 | Noha | Torre dell'orologio e Casiceddhre | |
-| Cutrofiano | da scegliere | la Fornace delle ceramiche è una scatola con un camino |
-| Sogliano Cavour | da scegliere | il Frantoio ipogeo (fittizio) è una scatola con l'insegna |
-| Corsano | da scegliere, per esempio la Chiesa di Santa Sofia | ha solo la stazione uguale per tutti |
+| Cutrofiano | Chiesa Madre di Nostra Signora della Neve | scelta il 23/12/2026: facciata a due ordini, rosoni sul fianco e campanile con la cupola di maioliche; [una foto buona di tre quarti](https://commons.wikimedia.org/wiki/Category:Churches_in_Cutrofiano), retro da stimare; oggi è una chiesa generica alta 27 m. Scartato Palazzo Filomarini: facciata piatta |
+| Sogliano Cavour | Chiesa di Maria Santissima Annunziata (1660) | scelta il 23/12/2026: portale scolpito con le statue; [due foto intere di fronte](https://commons.wikimedia.org/wiki/Category:Churches_in_Sogliano_Cavour), fianchi da stimare; accanto ha un edificio basso con le bandiere, da fare insieme |
+| Corsano | Chiesa dell'Immacolata (Settecento) | scelta il 23/12/2026: facciata barocca mossa a due ordini con campanile a vela; [una foto intera del 2025](https://commons.wikimedia.org/wiki/Category:Corsano), retro da stimare. In gioco la facciata è sul lato lungo a nord, dalle foto pare sul lato corto a est: da controllare. Riserva: Santa Sofia (1939), in centro |
+
+### Scelti in più il 23/12/2026
+
+Monumenti e luoghi famosi che mancavano da questa lista, nell'ordine consigliato. Il numero di foto è quello della categoria di
+Wikimedia Commons: le foto non sono ancora state guardate una a una. Prima di modellare si controlla il punto sulla foto aerea.
+
+| Paese | Luogo | Foto | Note |
+|---|---|---|---|
+| Lecce | Porta Rudiae | [36](https://commons.wikimedia.org/wiki/Category:Porta_Rudiae_%28Lecce%29) | in gioco è una scatola alta 2,6 m; con Porta Napoli (fatta) e San Biagio chiude il giro delle porte |
+| Lecce | Porta San Biagio | [29](https://commons.wikimedia.org/wiki/Category:Porta_San_Biagio_%28Lecce%29) | in gioco è una scatola alta 4,9 m, vicino al Monumento ai Caduti già fatto |
+| Santa Maria di Leuca | Ville dell'Ottocento sul lungomare: Episcopo, Mellacqua, La Meridiana | [20](https://commons.wikimedia.org/wiki/Category:Villas_in_Santa_Maria_di_Leuca) | oggi sono case qualsiasi col nome giusto; da contare le foto di ogni villa |
+| San Foca, litoranea | Grotta della Poesia e torre diroccata di Roca Vecchia | [41 e 32](https://commons.wikimedia.org/wiki/Category:Grotta_della_Poesia) | luogo nuovo, a circa 230 m dalla litoranea; ci si potrebbe tuffare (serve codice); 40.28586, 18.42963 |
+| Otranto | Cava di bauxite col laghetto | [30](https://commons.wikimedia.org/wiki/Category:Otranto_bauxite_mine) | luogo nuovo: terra rossa e acqua verde; è terreno da scavare più che un modello; punto da prendere sulla mappa vera |
+| Soleto | Chiesetta di Santo Stefano | [12](https://commons.wikimedia.org/wiki/Category:Santo_Stefano_%28Soleto%29) | piccola, in centro; famosa per gli affreschi, che non si copiano dalle foto |
+| Nardò | Castello Acquaviva | [7](https://commons.wikimedia.org/wiki/Category:Castello_di_Nard%C3%B2) | la piazza e le chiese ci sono, il castello no; 40.17621, 18.03118 |
+| Lecce | Teatro romano | [44](https://commons.wikimedia.org/wiki/Category:Ancient_Roman_theatre_%28Lecce%29) | scavato sotto la strada come l'Anfiteatro già fatto: va scavato il terreno |
+| Torre dell'Orso, litoranea | Faraglioni delle Due Sorelle | [5](https://commons.wikimedia.org/wiki/Category:Due_sorelle_%28Torre_dell'Orso%29) | luogo nuovo, in mare, a circa 210 m dalla litoranea; 40.26982, 18.43688 |
+
+Scartati per ora, senza una categoria di foto trovata: Porta Alfonsina a Otranto (c'è già nelle mura), Abbazia di Cerrate, Chiesa dei Diavoli a Tricase.
+Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 
 ### Edifici importanti ancora generici negli altri paesi
 

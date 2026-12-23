@@ -55,3 +55,15 @@ portali di travi e la passerella davanti al portale, la lingua d'erba al piede d
 di mare lì accanto (forma semplificata), le barche e le reti sulla banchina del Seno del Canneto. Plausibili: numero,
 colori e posizione di barche, reti, bitte, lampioni e panchine (panchine e lampioni sono arredi CC0 di Poly Haven),
 le buche pontaie, i doccioni, i camini, la scala del cortile, le porte, i lumi e i dentelli dell'ex mercato.
+
+**Due livelli, rifatti il 23/12/2026.** Prima piazza e banchina stavano alla stessa quota, in basso.
+- Quote dal Database Topografico (© Regione Puglia - SIT Puglia, punti in `Tools/dbt_cache/gallipoli_quote.json`): piazza, portale e via
+  dell'ex mercato alla quota della città vecchia; banchina del Seno del Canneto circa sette metri più sotto. Nel modello `GAL_PASSO`
+  (6,1 m), `GAL_CORTILE` (5,85 m) e `GAL_BANCHINA` (-0,85 m), rispetto al punto del luogo.
+- Dalle foto già elencate sopra: facciata ovest con gli arconi murati, le finestre chiuse e il portale nella sua cornice con la scritta; il
+  tamburo della torre di nord-ovest, più alto; le facciate dell'ex mercato sulla via, sulla piazza e sulla banchina.
+- La pianta dell'ex mercato a nord tocca la torre di nord-ovest, come nell'ortofoto 2023.
+- Stimati: passo e misure degli arconi, finestre e cornici delle tre facciate dell'ex mercato, muretto e ringhiera della piazza.
+- Semplificati: il fossato asciutto col ponticello davanti al portale è riempito; il sottopassaggio pedonale sotto la strada del ponte (OSM
+  438413705) non c'è; nel cortile non si entra.
+- Il terreno attorno è quello misurato (`"terrenoVero": true` in `world.json`): il gioco non lo spiana.

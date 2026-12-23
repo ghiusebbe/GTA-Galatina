@@ -1,0 +1,377 @@
+{
+  "id": "c2_01_lu_cuntributu",
+  "chapter": 2,
+  "title": "Il contributo",
+  "dialectTitle": "Lu cuntributu",
+  "giver": "Ottavio Scrascia",
+  "startPoi": "masseria_li_ragni",
+  "startOffset": {
+    "x": 0,
+    "y": -28
+  },
+  "requires": [
+    "c1_04_cavallo_de_ritornu"
+  ],
+  "summary": "Scrascia non è arrabbiato per la macchina. Anzi: dice che troverà chi ha rubato il borsone, e intanto dà a Uccio un lavoro. Tre amici non hanno pagato le luminarie.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 10,
+      "minute": 0
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scrascia",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 113
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 3,
+        "y": -11
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "kapa",
+      "poi": "masseria_li_ragni",
+      "model": 445,
+      "offset": {
+        "x": 12,
+        "y": -18
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Uccio De Paolis. Lu nipote te lu pasticciere.",
+          "it": "Uccio De Paolis. Il nipote del pasticciere.",
+          "shot": "campo",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Le ho riportato la macchina."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Cu tre rote noe. Bravu. Lu Scarpone ulìa cu te minamu intra na cava.",
+          "it": "Con tre ruote nuove. Bravo. Lo Scarpone voleva che ti buttassimo in una cava."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Ncora lu ogghiu.",
+          "it": "Lo voglio ancora."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Aggiu saputu ca t'ànu rrubbatu. A casa mia! Me scornu ièu pe' iddhri.",
+          "it": "Ho saputo che ti hanno derubato. A casa mia! Mi vergogno io per loro."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lei sa chi è stato?"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Ncora no. Ma cquài nu se move fogghia ca ièu nu sacciu. Nu te preoccupare: li truamu.",
+          "it": "Ancora no. Ma qui non si muove foglia che io non sappia. Non ti preoccupare: li troviamo."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Intantu fatìi pe' mie. Tre amici nu ànu pacatu le luminarie. Va' e salùtali.",
+          "it": "Intanto lavori per me. Tre amici non hanno pagato le luminarie. Vai e salutali."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E se non salutano?"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Saluta cchiù forte.",
+          "it": "Saluta più forte."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "kapa",
+      "text": "Prendi la berlina di Scrascia"
+    },
+    {
+      "type": "deliver",
+      "text": "Ferramenta: riscuoti il contributo",
+      "poi": "galatina_ferramenta",
+      "vehicleTag": "kapa",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": -8
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ferramenta",
+      "poi": "galatina_ferramenta",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": -4
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 14
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ferramenta",
+          "text": "Duemila? L'annu passatu èranu mille!",
+          "it": "Duemila? L'anno scorso erano mille!",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Auannu le luci suntu a led.",
+          "it": "Quest'anno le luci sono a led."
+        },
+        {
+          "speaker": "Ferramenta",
+          "text": "…Tie'. E salutame a zìuta.",
+          "it": "…Tieni. E salutami tuo zio."
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Pasticceria: riscuoti il contributo",
+      "poi": "galatina_pasticceria",
+      "vehicleTag": "kapa",
+      "radius": 8,
+      "offset": {
+        "x": -8,
+        "y": 6
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo",
+      "poi": "galatina_pasticceria",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 2
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 44
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Uccio! Ce te dau? Su' cauti cauti.",
+          "it": "Uccio! Che ti do? Sono caldi caldi.",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Duemila euru, ziu. Pe' le luminarie.",
+          "it": "Duemila euro, zio. Per le luminarie."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "…Mo' fatìi pe' iddhru.",
+          "it": "…Adesso lavori per lui."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Pe' mo'.",
+          "it": "Per adesso."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Tie': mille, e dùdici pasticciotti. Lu restu, ventu.",
+          "it": "Tieni: mille, e dodici pasticciotti. Il resto, vento."
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Piazza San Pietro: il giostraio",
+      "poi": "galatina_piazza",
+      "vehicleTag": "kapa",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": -8
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "giostraio",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 15
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cugini",
+      "poi": "galatina_piazza",
+      "count": 3,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": -8,
+        "y": 22
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        28,
+        29,
+        21
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Giostraio",
+          "text": "Iu a Scrascia nu li dau cchiùi nienti. Aggiu chiamatu li cuggini mei.",
+          "it": "Io a Scrascia non do più niente. Ho chiamato i miei cugini.",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Quanti cuggini?",
+          "it": "Quanti cugini?"
+        },
+        {
+          "speaker": "Giostraio",
+          "text": "Tre. Cu le pistole.",
+          "it": "Tre. Con le pistole."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Allora su' seimila.",
+          "it": "Allora sono seimila."
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "cugini"
+    },
+    {
+      "type": "killAll",
+      "tag": "cugini",
+      "text": "Saluta più forte"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Giostraio",
+          "text": "Tie'! Pìjate tuttu! Puru li biglietti de le giostre!",
+          "it": "Tieni! Prenditi tutto! Anche i biglietti delle giostre!",
+          "mood": "paura"
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Riporta i soldi a Scrascia",
+      "poi": "masseria_li_ragni",
+      "vehicleTag": "kapa",
+      "radius": 8,
+      "offset": {
+        "x": 10,
+        "y": -14
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Mancanu tricentu euru.",
+          "it": "Mancano trecento euro.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Spese."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Bravu. Ci nu rrubba picca, rrubba mutu.",
+          "it": "Bravo. Chi non ruba poco, ruba molto.",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Ièu nu me fidu.",
+          "it": "Io non mi fido."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Tie nu te fidi mancu te màmmata. Pe' quistu te tegnu.",
+          "it": "Tu non ti fidi neanche di tua madre. Per questo ti tengo."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Ferramenta",
+      "tag": "ferramenta"
+    },
+    {
+      "name": "Giostraio",
+      "tag": "giostraio"
+    }
+  ],
+  "reward": 800,
+  "outro": "Duemila dal ferramenta, mille e dodici pasticciotti dallo zio, e i biglietti delle giostre. Trecento li hai tenuti tu, e a Scrascia è piaciuto."
+}

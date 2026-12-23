@@ -22,12 +22,12 @@ Il dialetto di ognuno segue la skill **salento-dialetto**; qui c'è il *caratter
 ## Personaggi
 
 ### Uccio
-- **Vuole**: non farsi fregare un'altra volta; in fondo, un posto dove stare.
-- **Evita**: dire che ha paura di restare, e che a Torino era solo.
+- **Vuole**: i suoi soldi. Poi, tutto il resto.
+- **Evita**: dire che a Torino era solo quello che porta le borse.
 - **Come parla**: metà e metà. Galatinese con la famiglia, Gino, gli anziani e la gente del paese, e quando è arrabbiato o commosso; italiano "di Torino" con forestieri, turisti, Ninetta, i carabinieri e nelle battute da torinese. I carabinieri invece parlano sempre italiano. Fa spesso battute, soprattutto su sé stesso (Torino, il call center,
   i soldi che non ha). Scherza per sdrammatizzare, ma nei momenti veri si ferma. Quando è sincero o arrabbiato
   gli scappa il dialetto (*«Ziu...»*). Fa domande corte e insiste: «Zio. Il pallone?»
-- **Mai**: discorsi, morali. Una battuta per volta, non a raffica. Dopo le frasi che contano (la firma, «pe' dire no tocca cu parti», Don Totò in macchina) non fa nessuna battuta: la scena finisce lì.
+- **Mai**: discorsi, morali. Una battuta per volta, non a raffica. Dopo una botta vera (Gino che confessa, Scrascia che lo vende) non fa nessuna battuta: la scena finisce lì.
 
 ### Zio Cosimo
 - **Vuole**: che nessuno si preoccupi per lui; che il nipote mangi.
@@ -73,6 +73,24 @@ Il dialetto di ognuno segue la skill **salento-dialetto**; qui c'è il *caratter
 - **Come parlano**: leccese, falsa educazione («Bonasira, tuttu a postu?»), commenti sulla vetrina rotta come
   se parlassero del tempo. Diventano volgari solo quando perdono la pazienza.
 
+### Il Ragioniere
+- **Vuole**: i suoi soldi, con gli interessi. Senza fretta.
+- **Come parla**: italiano di Torino, sempre al telefono, gentilissimo. Apre con «Antonio.», dà la cifra al centesimo
+  e chiude con «È la matematica». Non alza mai la voce e non minaccia mai.
+
+### Junior (Ottavio Scrascia junior)
+- **Vuole**: sembrare un manager. Non sudare.
+- **Come parla**: italiano con l'inglese dei convegni (experience, brand, partnership, meeting). Vigliacco: appena
+  vede un'arma offre tutto.
+
+### Don Totò
+- **Vuole**: la sua terra, e la metà.
+- **Come parla**: galatinese di campagna, asciutto. È morto per il Comune da tre anni e ci scherza serio
+  («Nu se pàcanu tasse»). Conta tutto: i ladri, i quintali, i soldi.
+
+### Lu Mutu
+- Non parla. Annuisce. Dice una parola sola: «Bum».
+
 ## Animazioni che servono ai dialoghi
 
 Oggi i personaggi stanno fermi mentre parlano. Quando ci saranno le clip, si collegano alle battute con un campo
@@ -106,28 +124,21 @@ Battute corte (3–12 parole), monologhi lunghi solo per il cattivo nel finale.
 
 | Tormentone | Chi | Dove torna |
 |---|---|---|
-| «Ventu» — la vetrina, e chi non paga, si rompe sempre per il vento | Zio Cosimo | c1_01 → c3_03 → c6_03 («Lu ventu sta in Procura») |
-| «Ài mangiatu?» — cambia discorso col cibo | Zio Cosimo | c2_00, c3_03 («s'à mpazzita la crema»), c5_02, ultima battuta del gioco |
-| «Era già rotto» | Uccio | c1_02, c1_03 |
-| «Quantu stai? Na simana?» | Gino | c1_02 → c6_02 («"Vediamo". Quistu ete già nu sì») |
-| «Nu lu sape mai ciuvieddhri» | Gino, Nonna | c1_02 → c6_03 |
-| Trecento ascoltatori, quattrocento con la casa di riposo | Ninetta, Uccio | c2_01, c2_02b, c6_02 |
-| Pasticciotto senza zucchero e insulina | Scrascia, Uccio | c1_03, c2_00, c2_02b, c5_01 (la borsa frigo), c5_01b, c6_01 (Uccio gliela riporta) |
-| «Mi piace la calligrafia» | Uccio, Lu Scarpone | c2_02 → c2_02b → c2_03 (la trappola) → c5_01 (Uccio la ripete a lui) |
-| «Una formalità» — la firma da testimone | Carrozzo, Uccio, Ninetta, Don Totò | c2_00 → c3_01 → c3_02 → c4_01b → c5_01b → c6_01 → c6_02 |
-| «Pescatore. Innocuo.» | Mesciu Ninu | c5_01b → c6_01 («pagina dodici l'hanno sbagliata») |
-| Il camioncino senza la quarta (era del padre) | Zio Cosimo, Mesciu Ninu, Uccio | c1_02b → c4_02 → c6_03 |
-| La diretta del matrimonio | Ninetta, Lu Scarpone, Padre Vito | c1_03, c2_01, c2_02 |
-| «Pari nu stendinu» — passa da Uccio al magistrato | Zio Cosimo, esattori | c1_01 → c3_03 → c6_01 (lo zio in Procura) → ultima battuta del gioco |
-| Le armi: la pistola del cruscotto, il fucile del nonno, il borsone del casolare | Scrascia, zio Cosimo, Uccio | c2_01 («tene cchiù impronte toi ca mei») → c2_03 (i tordi) → c2_04 (il borsone) → c6_01 («portu nu borsone ca nu è miu») |
-| Il casco da Ape del nonno di Ninetta | Ninetta, Uccio | c2_02b → c6_02 («tienilo tu») |
-| Il libro nero | Scrascia, Uccio | c2_00 (lo vede scrivere) → c2_00b («Educato») → c2_02b (lo dice a Ninetta) → c3_03 («stae scrittu») → c5_01b → c5_02 |
-| I tre caffè e «lu ventu tene nu nome» | Gino, Uccio | c1_01 (il vento) → c2_00b → c6_02 («li tre cafè me li devi sempre») |
-| Il forno da trentamila euro | Zio Cosimo, Scrascia | c2_00 (il debito) → c3_03 (brucia: «lu debitu nu bruscia mai») → c6_03 (forno nuovo, a rate, in banca) |
-| Il no del padre | Don Mimmo, Mesciu Ninu, Maresciallo | c2_00b («nu trasìa cu la manu stesa») → c4_01 → c5_01b (pagina trentuno) → c6_01 |
-| I morti sotto la cava («su' partuti pe' la Germania») | Uccio, Scrascia, Maresciallo, Radio Grecìa | c2_01 (i primi tre) → c2_03 (la cava) → c3_03 (Scrascia li fa sparire) → radio → c6_01 (Uccio dice dove stanno) → c6_02 («tre ure pe' quiddhri de la cava») |
-| La firma | Carrozzo, Don Totò, Nonna Tetta | c2_00 («na formalità») → c3_01 → c3_02 → c6_01 → c6_03 (la firma del giudice: arresti a casa della nonna) |
-| «Logistica» invece di contrabbando (l'unica battuta di Ninu) | Mesciu Ninu, Uccio | c4_01 |
+| «È la matematica» — gli interessi, tre per cento a settimana | Il Ragioniere, poi Uccio | c1_01 → c3_01 (anche in bocca ai suoi uomini) → c5_03 (Uccio la dice a lui) → outro del finale |
+| «Antonio.» — solo lui lo chiama col nome vero | Il Ragioniere e i suoi uomini | ogni telefonata |
+| Il borsone giallo | Uccio, Scrascia | c1_01 (rubato) → c2_04 («ci sono già stato») → c3_01 (glielo ridà Scrascia) → c5_03 (vuoto, torna a Torino) |
+| «Nu te preoccupare» | Scrascia | c2_01 → c3_02 (mentre lo vende) → c5_03 (lo dice per paura) |
+| «Ventu» — la vetrina si rompe sempre per il vento | Zio Cosimo, poi Uccio | c1_02 → c5_04 («Ventu, ziu») |
+| «Ài mangiatu?» | Nonna Tetta | c1_01, c3_02, c4_03, c5_01, ultima battuta del gioco |
+| «Fidate de mie» → «Tegnu n'idea» / «No.» | Gino, Uccio | c1_04 → c5_01 |
+| «Servizio completo» — prima ti derubano, poi ti proteggono | Lu Scarpone, Uccio, Don Totò | c2_03 → c4_01 |
+| «Tie a mie nu me piaci» → «Mo' sì ca me piaci» | Lu Scarpone | c2_03 → c3_02 (mentre lo colpisce alle spalle) |
+| Il morto: «Tie eri muertu!» / «Mi hanno sparato male» | Don Totò, Uccio, tutti | c3_02 → c4_01 → c4_05 → c5_01 → c5_02 |
+| «A menzi» — si divide a metà (meno qualcosa) | Don Totò, Mesciu Ninu | c4_01, c4_02 (una cassa aperta), c4_03 (venti euro di sigarette) |
+| La chianca della nonna — la cassa della banda | Nonna Tetta | c4_03 |
+| «Cafè gratis, pe' sempre» | Gino, Uccio | c5_01 → c5_04 |
+| «La legalità costa» / «A Roma promuovono sempre» | La commissaria | c2_08 → c5_02 |
+| «Bum» | Lu Mutu | c2_05 |
 
 Le chiacchiere si mettono soprattutto **in macchina** (dialogo subito dopo `enterVehicle`) e nelle **telefonate**
 (`Personaggio (al telefono)`), come in GTA. Non esistono ancora battute che scattano se il giocatore sbatte o resta indietro.

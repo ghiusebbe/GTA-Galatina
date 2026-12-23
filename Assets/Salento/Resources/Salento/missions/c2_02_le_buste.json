@@ -1,0 +1,268 @@
+{
+  "id": "c2_02_le_buste",
+  "chapter": 2,
+  "title": "Le buste",
+  "dialectTitle": "Le buste de li ziti",
+  "giver": "Ottavio Scrascia",
+  "startPoi": "masseria_li_ragni",
+  "startOffset": {
+    "x": 0,
+    "y": -28
+  },
+  "requires": [
+    "c2_01_lu_cuntributu"
+  ],
+  "summary": "Stasera alla Masseria Li Ragni si sposano due di Milano. Trecento invitati a tavola, e i regali nei bagagliai: è lì che i ladri vanno a cercare.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 20,
+      "minute": 30
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scrascia",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 113
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "kapa",
+      "poi": "masseria_li_ragni",
+      "model": 445,
+      "offset": {
+        "x": 12,
+        "y": -18
+      },
+      "heading": 0,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Stasira se spòsanu doi te Milanu. Tricentu invitati.",
+          "it": "Stasera si sposano due di Milano. Trecento invitati.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "L'annu passatu, mentre tagghiàvanu la torta, m'ànu apertu vinti machine.",
+          "it": "L'anno scorso, mentre tagliavano la torta, mi hanno aperto venti macchine."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Rubano dalle macchine, non dai tavoli."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "A li tàuli nc'è la gente. Statte a lu parcheggiu. E nu mangiare li cunfetti.",
+          "it": "Ai tavoli c'è la gente. Stai al parcheggio. E non mangiare i confetti."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai al parcheggio degli invitati",
+      "poi": "masseria_li_ragni",
+      "radius": 6,
+      "offset": {
+        "x": 0,
+        "y": -44
+      }
+    },
+    {
+      "type": "message",
+      "text": "Tre bagagliai aperti. Un furgone bianco riparte verso Sogliano.",
+      "seconds": 4
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Scrascia? Sono già passati. Li seguo."
+        },
+        {
+          "speaker": "Ottavio Scrascia (al telefono)",
+          "text": "Vidi ca la torta la tàgghianu a le undici.",
+          "it": "Guarda che la torta la tagliano alle undici."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "kapa",
+      "text": "Prendi la berlina"
+    },
+    {
+      "type": "goto",
+      "text": "Segui il furgone fino al frantoio vecchio di Sogliano",
+      "poi": "sogliano_frantoio",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": -12
+      }
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "furgone_buste",
+      "poi": "sogliano_frantoio",
+      "model": 418,
+      "offset": {
+        "x": 12,
+        "y": 2
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ladri_buste",
+      "poi": "sogliano_frantoio",
+      "count": 3,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": 8,
+        "y": 10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        28,
+        29
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ladro",
+          "text": "Quistu ete lu carusu te la limousine!",
+          "it": "Questo è il ragazzo della limousine!",
+          "shot": "campo",
+          "mood": "sorpreso"
+        },
+        {
+          "speaker": "Ladro",
+          "text": "Lu Scarpone à dittu ca a lu parcheggiu nu nc'era nisciunu!",
+          "it": "Lo Scarpone ha detto che al parcheggio non c'era nessuno!"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lo Scarpone?"
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "ladri_buste"
+    },
+    {
+      "type": "killAll",
+      "tag": "ladri_buste",
+      "text": "Riprenditi le buste"
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone_buste",
+      "text": "Sali sul furgone con le buste"
+    },
+    {
+      "type": "timer",
+      "seconds": 150
+    },
+    {
+      "type": "deliver",
+      "text": "Riporta le buste prima del taglio della torta",
+      "poi": "masseria_li_ragni",
+      "vehicleTag": "furgone_buste",
+      "radius": 8,
+      "offset": {
+        "x": 10,
+        "y": -14
+      }
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 3,
+        "y": -11
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Centuquaranta buste. Nu ne manca una.",
+          "it": "Centoquaranta buste. Non ne manca una.",
+          "shot": "campo",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Erano ragazzi dello Scarpone."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Lu sacciu.",
+          "it": "Lo so.",
+          "nota": "Piano, senza guardarlo"
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Ottaviu, ièu…",
+          "it": "Ottavio, io…",
+          "mood": "paura"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Roccu. Ncora sta dici?",
+          "it": "Rocco. Stai ancora dicendo?"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Uccio, tie'. E te crai fatìi cu iddhru: cussì ve canusciti.",
+          "it": "Uccio, tieni. E da domani lavori con lui: così vi conoscete."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Ladro",
+      "tag": "ladri_buste"
+    }
+  ],
+  "reward": 1000,
+  "outro": "Le buste sono tornate prima della torta. Lu Scarpone arrotondava alle spalle del capo, e adesso lo sa anche il capo."
+}

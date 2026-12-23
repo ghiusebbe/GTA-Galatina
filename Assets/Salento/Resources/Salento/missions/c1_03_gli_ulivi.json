@@ -1,0 +1,218 @@
+{
+  "id": "c1_03_gli_ulivi",
+  "chapter": 1,
+  "title": "L'ulivo che brucia",
+  "dialectTitle": "Fòcu a l'ulivetu",
+  "giver": "Nonna Tetta",
+  "startPoi": "galatina_casa_nonna",
+  "startOffset": {
+    "x": -7,
+    "y": 0
+  },
+  "requires": [
+    "c1_02_pasticciotti"
+  ],
+  "summary": "Un uomo con la giacca ha offerto mille euro a ettaro per l'uliveto secco della nonna. Lei ha detto no. Stanotte dall'uliveto sale il fumo.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 22,
+      "minute": 0
+    },
+    {
+      "type": "incendio",
+      "tag": "rogo",
+      "poi": "uliveto_nonna"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "tetta",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 0
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 39
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "campagnola",
+      "poi": "galatina_casa_nonna",
+      "model": 478,
+      "offset": {
+        "x": -10,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Osci s'à presentatu unu cu la giacca. Mille euru a ettaru.",
+          "it": "Oggi si è presentato uno con la giacca. Mille euro a ettaro.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Tre ettari de ulivi sicchi. Nonna, indi.",
+          "it": "Tre ettari di ulivi secchi. Nonna, vendi."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "L'ulivi nu se ìndenu.",
+          "it": "Gli ulivi non si vendono."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Suntu muerti, nonna.",
+          "it": "Sono morti, nonna."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Puru nonnuta è muertu. E nu l'aggiu indutu.",
+          "it": "Anche tuo nonno è morto. E non l'ho venduto."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Vidi fore. Ddhrai, versu l'ulivetu.",
+          "it": "Guarda fuori. Lì, verso l'uliveto."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "…Fumu.",
+          "it": "…Fumo.",
+          "mood": "sorpreso"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "La scupetta de nonnuta sta a la casetta. Mena.",
+          "it": "Il fucile di tuo nonno sta alla casetta. Sbrigati."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "campagnola",
+      "text": "Prendi il camioncino del nonno"
+    },
+    {
+      "type": "goto",
+      "text": "Corri all'uliveto: sta bruciando",
+      "poi": "uliveto_nonna",
+      "radius": 8,
+      "offset": {
+        "x": 26,
+        "y": 20
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "piromani",
+      "poi": "uliveto_nonna",
+      "count": 3,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": 4,
+        "y": 4
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        21,
+        28,
+        29
+      ]
+    },
+    {
+      "type": "message",
+      "text": "Nella casetta c'è il fucile da caccia del nonno",
+      "seconds": 3
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 357
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Piromane",
+          "text": "Vidi ca la vecchia tene nu nipote.",
+          "it": "Guarda che la vecchia ha un nipote.",
+          "shot": "alto"
+        },
+        {
+          "speaker": "Piromane",
+          "text": "E lu nipote tene na scupetta. Spara!",
+          "it": "E il nipote ha un fucile. Spara!",
+          "mood": "paura"
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "piromani"
+    },
+    {
+      "type": "killAll",
+      "tag": "piromani",
+      "text": "Ferma chi ha dato fuoco agli ulivi"
+    },
+    {
+      "type": "despawn",
+      "tag": "rogo"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "«Parco Agrivoltaico San Paolo. Energia pulita per il Salento.» Il volantino ce l'avevano loro.",
+          "nota": "Legge un foglio preso dal furgone"
+        },
+        {
+          "speaker": "Nonna Tetta (al telefono)",
+          "text": "L'ài stutatu?",
+          "it": "L'hai spento?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Stutatu. Nonna, lu canusci a Scrascia?",
+          "it": "Spento. Nonna, lo conosci Scrascia?"
+        },
+        {
+          "speaker": "Nonna Tetta (al telefono)",
+          "text": "Quiddhru de le luminarie. Saluta sempre pe' primu.",
+          "it": "Quello delle luminarie. Saluta sempre per primo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ole la terra toa.",
+          "it": "Vuole la tua terra."
+        },
+        {
+          "speaker": "Nonna Tetta (al telefono)",
+          "text": "La òlenu tutti. Ete la mia.",
+          "it": "La vogliono tutti. È mia."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Piromane",
+      "tag": "piromani"
+    }
+  ],
+  "reward": 300,
+  "outro": "Metà dell'uliveto è cenere. Mille euro a ettaro era l'offerta gentile."
+}

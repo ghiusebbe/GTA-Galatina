@@ -5,6 +5,15 @@ description: Rendere più bella la storia di Salento Stories — trama, svolte, 
 
 # La storia
 
+> **Attenzione (dicembre 2026): la trama è stata rifatta da capo.** Quella di oggi è in `Docs/Salento/STORIA.md`:
+> cinque atti sul modello dei vecchi GTA (il ritorno col borsone, i capi, il tradimento, l'esilio in campagna, il re),
+> personaggi senza una morale forte, un finale solo in cui Uccio si tiene il Salento. Il tarantismo **non è più la
+> metafora della storia**: santi e feste restano lo sfondo, mai da prendere in giro. Le nove prove qui sotto valgono
+> ancora come metodo; gli **esempi tra virgolette** (il libro nero, la firma, la Procura, il faro, l'insulina, gli
+> arresti) raccontano la trama vecchia e servono solo a far vedere come si applica la prova.
+> Cose decise con l'utente per la trama nuova: tono «come GTA», niente drammone, Uccio non fa il dipendente a vita
+> (lavora per i capi solo finché gli serve), più campagna, più sparatorie, missioni vicine alla cronaca.
+
 Questa skill decide **cosa succede e perché**. Come si scrive il file della missione lo dice
 **salento-missioni**; come suonano le battute, **salento-dialoghi**; le forme del dialetto,
 **salento-dialetto**. Si lavora dall'alto in basso: prima la storia, poi la missione, poi le battute.
@@ -123,33 +132,21 @@ ludonarrativa» di C. Hocking).
   tenere a qualcuno, `deliver` se deve portare una cosa intera, `chase` se sta scappando.
 - Nei testi degli obiettivi: «caccia», «ferma», «metti in fuga», non «uccidi».
 - Il finale non è uno scontro col cattivo: Uccio gli riporta l'insulina.
-- **Se Uccio spara, la storia deve dire perché, con che cosa, e chi ha cominciato** (deciso con
-  l'utente, dic 2026: si spara, ma con un pretesto). La scala è questa, e ogni gradino ha la sua scena:
+- **Se Uccio spara, la storia dice con che cosa** (trama di dicembre 2026: si spara spesso, come nei GTA).
+  La scala delle armi è questa, e ogni gradino ha la sua scena:
 
   | Quando | Con cosa | Perché ce l'ha |
   |---|---|---|
-  | cap. 1 | mani e mazza | sono risse: nessuno ha ancora sparato |
-  | c2_01 | la pistola del cruscotto | è nella macchina di Scrascia; lui gliela lascia: «ormai tene cchiù impronte toi ca mei» |
-  | c2_03 | il fucile da caccia del nonno | lo zio la tiene dietro il forno per i ladri di olive; Uccio andava a tordi |
-  | c2_04 in poi | doppietta a canne mozze e mitraglietta | il borsone di Scrascia nel casolare, trovato dopo la raffica sotto casa |
+  | c1_01, c1_02 | mani e mazza | sono risse: nessuno ha ancora sparato |
+  | c1_03 | il fucile da caccia del nonno | la nonna lo tiene all'uliveto; gli incendiari sparano per primi |
+  | c1_04 | la pistola | gliela dà Don Mimmo quando arrivano gli uomini di Scrascia |
+  | cap. 2 | pistola (e mazza a Porto Cesareo) | lavora per i capi, con l'arma sua |
+  | dal cap. 3 | mitraglietta, doppietta | la mitraglietta è nel cruscotto della Maserotti di Scrascia (c3_01); la doppietta è del padre di Don Totò (c4_01) |
 
-  Dal capitolo 3 c'è uno scontro a fuoco in quasi ogni missione (deciso con l'utente), e ognuno nasce
-  da un «ma»: a Porta Napoli gli tagliano la strada, sul molo chi perde non paga, a Castro c'è un
-  furgone di traverso. Fa eccezione il mercato di Gallipoli (c4_01): lì Uccio deve farlo «cu le mani».
-  Le **secondarie** sono di Gino, e Gino non spara: sono tutte risse, mazza contro mazze (vedi
-  `salento-missioni`, «Dopo il finale si gioca con Gino»).
-  Anche i nemici salgono la scala: fino a c2_03 hanno mazze e pistole, doppiette e mitragliette solo
-  da c2_04. I nomi sono quelli che mostra il gioco (350 «Doppietta», 357 «Fucile da caccia»).
-  **Chi viene colpito muore, e la storia lo dice.** Niente feriti di comodo («se gli spari, non
-  sopravvivono»: l'utente, dic 2026). Il conto dei morti è nella trama: Uccio lo sente la prima volta
-  (c2_01: «un mese fa vendevo contratti della luce»); Scrascia i suoi morti non li denuncia, li fa
-  sparire sotto la cava e alle madri dice «Germania», e così tiene Uccio in pugno (c3_03); al faro è
-  Uccio a dire al Maresciallo dove stanno (c6_01). Il silenzio che lo proteggeva è quello di sempre:
-  per uscirne deve parlare contro di sé. Nel finale non è assolto: il Maresciallo gli notifica gli arresti
-  a casa della nonna in attesa del processo (c6_03), e da lì si gioca con Gino, che gli fa da gambe.
-  Chi ha sparato non torna a girare libero: una missione nuova dopo il finale è di Gino, non di Uccio.
-  Sparano sempre prima loro. Le armi non sono mai sue, e alla fine le porta in Procura (c6_01).
-  Se aggiungi uno scontro a fuoco prima di c2_04, o un'arma che non sta in questa scala, manca un gradino.
+  `Tools/controlla_storia.py` avvisa se un'arma esce da questa scala.
+  Le **secondarie** sono di Gino, e Gino non spara: sono tutte risse, mazza contro mazze (vedi `salento-missioni`).
+  **Chi viene colpito muore**: niente feriti di comodo. Uccio non paga per i morti: nel finale si tiene tutto,
+  e dopo il finale si gioca ancora con lui.
 - I testi degli obiettivi restano «caccia», «ferma», «respingi».
 
 ### Il pretesto dalla cronaca
