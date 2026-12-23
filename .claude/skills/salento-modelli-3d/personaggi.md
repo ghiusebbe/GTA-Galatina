@@ -20,6 +20,12 @@ Blender 5 con MPFB c'è solo sul PC dell'utente (vedi "Ambiente" in `SKILL.md`).
   2. Salva il `.blend`.
   3. Lancia `Tools/rig_ual.py` sul `.blend`, come per MPFB: riconosce lo scheletro Biped (`Bip01 ...`) e passa i pesi delle ossa del viso alla testa.
 
+**Personaggio della storia con testa o vestiti già visti**: `Tools/genera_folla_rocketbox.py --viso --solo <id>` con `"trucco": true` nella ricetta
+(`Modelli/personaggi/folla_salento.json`) passa da `Tools/personaggi_trucco.py`, che dipinge rughe, capelli grigi, baffi e colori dei vestiti
+e può aggiungere un cappello. Le teste Rocketbox hanno lo stesso disegno UV: le rughe valgono per tutte. Servono Rocketbox e `uccio.fbx` (`git lfs pull`), non Unity.
+- Medical_Male_03 è la stessa faccia di Male_Adult_14 (zio Cosimo) coi baffi: non usarla per un altro personaggio.
+- Nelle anteprime Blender collega la trasparenza al colore: rimettila sull'uscita Alpha, se no gli occhiali sembrano da sole.
+
 ## 2. MPFB + animazioni Quaternius (ripiego)
 
 I modelli generati da immagine (TRELLIS/Meshy + UniRig/Mesh2Motion) sono stati scartati: l'utente ha detto che "non sembrano

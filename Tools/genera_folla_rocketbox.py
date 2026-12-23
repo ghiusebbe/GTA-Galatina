@@ -98,7 +98,11 @@ def main():
     ap.add_argument("--viso", action="store_true", help="Testa da *_facial.fbx: bocca e espressioni animate (componente Faccia)")
     args = ap.parse_args(argv)
 
-    blender_exe = sys.executable
+    try:
+        import bpy
+        blender_exe = bpy.app.binary_path   # su Linux sys.executable e' il Python dentro Blender, non Blender
+    except ImportError:
+        blender_exe = sys.executable
     if "blender" not in os.path.basename(blender_exe).lower():
         blender_exe = r"C:\Program Files\Blender Foundation\Blender 4.4\blender.exe"
 
@@ -146,6 +150,9 @@ def main():
             if entry.get("spalline"):   # divise dei carabinieri: controspalline in cima alla spalla
                 subprocess.run([blender_exe, "-b", tmp_blend, "--python-exit-code", "1", "--python",
                                 os.path.join(TOOLS_DIR, "carabinieri_spalline.py")], check=True)
+            if entry.get("trucco"):   # personaggi della storia: eta', capelli, colori dei vestiti, cappello
+                subprocess.run([blender_exe, "-b", tmp_blend, "--python-exit-code", "1", "--python",
+                                os.path.join(TOOLS_DIR, "personaggi_trucco.py"), "--", cid], check=True)
             rig_cmd = [
                 blender_exe, "-b", tmp_blend, "--python", os.path.join(TOOLS_DIR, "rig_ual.py"),
                 "--", ual_path, out_fbx

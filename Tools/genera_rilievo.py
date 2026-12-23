@@ -14,7 +14,8 @@ La quota resta quella vera (Galatina ~75 m, le serre ~150 m): fra i paesi le sal
 perché le distanze sono accorciate.
 
 Poi:
-  - paesi in MISURATI: il terreno passa per le quote al piede delle case della Carta Tecnica Regionale (Tools/ctr_cache/).
+  - paesi in MISURATI: il terreno passa per le quote al piede delle case della Carta Tecnica Regionale (Tools/ctr_cache/) o, meglio,
+    per quelle di vie e case del Database Topografico (Tools/dbt_cache/<paese>_quote.json, le scarica Tools/quote_vie.py).
     Il satellite ha un punto ogni 30 m e comprende i tetti: resta 2-4 m più alto, fa gobbe che non ci sono e liscia i gradini
     delle colline (a Tuglie la salita dietro piazza Garibaldi, 10 m in 60, era quasi sparita). Lì i monumenti stanno alla quota
     vera della strada (castelli col fossato: quella attorno allo scavo) e le strade fra i paesi entrano alla quota della via;
@@ -280,22 +281,28 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
 
 
 def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
-    """Corregge il terreno di un paese con le quote al piede delle case (Carta Tecnica Regionale 1:5.000, Regione Puglia).
+    """Corregge il terreno di un paese con le quote al piede delle case (Carta Tecnica Regionale 1:5.000, Regione Puglia) oppure,
+    dove c'è dbt_cache/<paese>_quote.json (Tools/quote_vie.py), con le quote dei bordi delle vie e di tutti gli angoli delle case.
 
     Si sommano al terreno gli scarti dai punti misurati, in tre giri con un raggio sempre più stretto: dove non ci sono punti
     resta lo scarto medio del paese. peso = 1 dentro il paese, 0 fuori. scavi = giri dei fossati: le quote prese sul loro
     fondo non contano (il fondo lo fa il modello del castello, il terreno deve restare alla quota della strada)."""
-    f = os.path.join(QUI, "ctr_cache", p["id"] + ".json")
-    P = np.array(json.load(open(f, encoding="utf-8"))["piedi"], np.float64)
+    f = os.path.join(QUI, "dbt_cache", p["id"] + "_quote.json")
+    fitte = os.path.exists(f)
+    P = np.array(json.load(open(f, encoding="utf-8")) if fitte else
+                 json.load(open(os.path.join(QUI, "ctr_cache", p["id"] + ".json"), encoding="utf-8"))["piedi"], np.float64)
     px, pz, q = p["cx"] + P[:, 0], p["cz"] + P[:, 1], P[:, 2]
     r, c = (pz - z0) / CELLA, (px - x0) / CELLA
     buoni = (q > 0.5) & (campiona(peso, r, c) > 0.5)     # solo dentro il paese: fuori la mappa è in scala ridotta
     for giro in scavi:
         buoni &= ~terrapieni.dentro(giro, px, pz)
+    if fitte:                                            # quello che sta su un livello rialzato lo sistemano i suoi nodi (terrapieni.json)
+        for t in terrapieni.sorgenti().get(p["id"], {}).get("strati", []):
+            buoni &= ~terrapieni.dentro(t["giro"], P[:, 0], P[:, 1])
     scarto = q - campiona(h, r, c)
     for i in range(len(q)):                              # una quota letta male non fa una buca: via chi stona coi vicini
-        v = (np.hypot(px - px[i], pz - pz[i]) < 45) & buoni
-        buoni[i] &= v.sum() < 4 or abs(scarto[i] - np.median(scarto[v])) < 5.0
+        v = (np.hypot(px - px[i], pz - pz[i]) < (20 if fitte else 45)) & buoni
+        buoni[i] &= v.sum() < 4 or abs(scarto[i] - np.median(scarto[v])) < (1.8 if fitte else 5.0)
     px, pz, q, r, c = px[buoni], pz[buoni], q[buoni], r[buoni], c[buoni]
     qui = np.argwhere(peso > 0)
     a0, b0 = qui.min(axis=0)
@@ -305,7 +312,7 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     medio = float(np.median(prima))
     nuovo = h.astype(np.float64)
     nuovo[zona_] += medio
-    for raggio in (70.0, 32.0, 18.0):
+    for raggio in (70.0, 32.0, 18.0) + ((13.0, 13.0, 13.0) if fitte else ()):
         s = q - campiona(nuovo, r, c)
         wx = np.exp(-(X[a0, b0:b1][:, None] - px) ** 2 / (2 * raggio * raggio))      # la campana si divide in x e z: molto più svelto
         wz = np.exp(-(Z[a0:a1, b0][:, None] - pz) ** 2 / (2 * raggio * raggio))
