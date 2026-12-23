@@ -255,6 +255,7 @@ namespace Salento
         {
             world.TryGetPoi(world.Data.startPoi, out Vector3 pos, out Quaternion rot);
             var save = MissionManager.Instance != null ? MissionManager.Instance.Save : null;
+            bool rinascita = m_respawnInTown;   // dall'ospedale o dalla caserma si esce a mani nude
             if (m_respawnInTown && m_hospitalTown != null)
             {
                 pos = world.GetTownCenter(m_hospitalTown);
@@ -275,6 +276,10 @@ namespace Salento
                 ped.MaxHealth = 100f + save.maxHealthBonus;
                 ped.Health = ped.MaxHealth;
             }
+            // all'avvio si riparte con in mano l'arma che si aveva (Gino solo con la mazza: non spara)
+            if (!rinascita && save != null && save.equippedWeapon != 0 && save.HasWeapon(save.equippedWeapon)
+                && (save.playerModel != 7 || !Weapons.Get(save.equippedWeapon).IsFirearm))
+                ped.Weapon = save.equippedWeapon;
             ped.gameObject.AddComponent<PlayerController>();
             Ped.Instance = ped;
             // dopo il finale si gira per il Salento con Gino

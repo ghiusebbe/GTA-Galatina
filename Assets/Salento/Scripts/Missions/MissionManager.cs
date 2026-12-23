@@ -287,7 +287,7 @@ namespace Salento.Missions
             if (m_playAsOnComplete >= 0) Save.playerModel = m_playAsOnComplete;
             Save.Complete(mission.id, mission.reward);
             SalentoAudio.PlayUi("ui_ok");
-            WantedSystem.ClearWanted();
+            WantedSystem.ClearWanted(subito: false);   // le Gazzelle se ne vanno, non spariscono davanti agli occhi
             string outro = Comandi.Testo(mission.outro);
             int reward = mission.reward;
             Cleanup(clearDialogue: false);
@@ -667,7 +667,7 @@ namespace Salento.Missions
             if (ActiveMission == null || m_failReason != null) return;
             LastFailedMission = ActiveMission;
             m_failReason = reason;
-            WantedSystem.ClearWanted();
+            WantedSystem.ClearWanted(subito: false);   // le Gazzelle se ne vanno, non spariscono davanti agli occhi
             onBigMessage("MISSIONE FALLITA", reason);
             if (m_running != null) StopCoroutine(m_running);
             Cleanup(clearDialogue: true);
