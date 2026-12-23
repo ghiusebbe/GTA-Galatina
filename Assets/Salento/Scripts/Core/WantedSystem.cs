@@ -49,6 +49,7 @@ namespace Salento.Core
             public bool dismounted;
             public bool blocco;   // posto di blocco: resta di traverso sulla strada finché il giocatore non arriva
             public bool congedata;   // stelle finite: sirena spenta, torna nel traffico e sparisce appena nessuno la guarda
+            public float tornaDa = -1f;   // da quando l'agente congedato cammina verso la sua Gazzella
             public float stuckSince = -1f;
         }
 
@@ -239,6 +240,7 @@ namespace Salento.Core
                 if (u.congedata)
                 {
                     u.congedata = false;
+                    u.tornaDa = -1f;
                     if (u.lightbar != null) u.lightbar.Spenta = false;
                     u.dismounted = !u.officer.MyPed.IsInVehicle;
                     if (u.dismounted) u.officer.StartChasing(player);
@@ -480,8 +482,8 @@ namespace Salento.Core
             return true;
         }
 
-        /// <summary>L'agente risale sulla sua Gazzella e la guida lungo la strada.</summary>
-        void Rimonta(PatrolUnit u)
+        /// <summary>L'agente risale sulla sua Gazzella e la guida lungo la strada. false = non c'è una strada vicina.</summary>
+        bool Rimonta(PatrolUnit u)
         {
             u.dismounted = false;
             u.officer.StartIdling();
@@ -489,7 +491,17 @@ namespace Salento.Core
             if (u.ai != null) Destroy(u.ai);
             u.ai = u.car.gameObject.AddComponent<VehicleAI>();
             u.ai.InitTraffic(TrafficManager.Network, 0, 0, u.officer.MyPed, VehicleAI.DriverProfile.Default, m_rng.Next());
-            u.ai.ResumeTraffic();   // nodi veri vicino alla Gazzella, non il nodo 0 della provincia
+            return u.ai.ResumeTraffic();   // nodi veri vicino alla Gazzella, non il nodo 0 della provincia
+        }
+
+        /// <summary>Congedata lontano da ogni strada (campi, spiaggia, pista): resta ferma lì invece di partire dritta per i campi.</summary>
+        void Ferma(PatrolUnit u)
+        {
+            if (u.ai != null) { Destroy(u.ai); u.ai = null; }
+            if (u.car == null) return;
+            u.car.accelerator = 0f;
+            u.car.steering = 0f;
+            u.car.handBrake = true;
         }
 
         /// <summary>Stelle finite: la pattuglia spegne la sirena e se ne va. L'agente a piedi torna alla Gazzella e riparte.
@@ -522,16 +534,20 @@ namespace Salento.Core
             if (u.lightbar != null) u.lightbar.Spenta = true;
             if (agente.IsInVehicle)
             {
-                if (u.ai != null && u.ai.CurrentMode != VehicleAI.Mode.Traffic) u.ai.ResumeTraffic();
+                if (u.ai != null && u.ai.CurrentMode != VehicleAI.Mode.Traffic && !u.ai.ResumeTraffic()) Ferma(u);
                 return true;
             }
             // a piedi: se la Gazzella è sua e libera ci torna e riparte, altrimenti resta lì
             if (u.ai != null) { Destroy(u.ai); u.ai = null; }
             u.dismounted = true;
             bool libera = !carGone && u.car.Driver == null && TrafficManager.Network != null;
-            if (!libera) { if (u.officer.mode != PedAI.Mode.Idle) u.officer.StartIdling(); }
-            else if (Vector3.Distance(qui, u.car.transform.position) < 4.5f) Rimonta(u);
-            else u.officer.VaiA(u.car.transform.position);
+            float allAuto = libera ? Vector3.Distance(qui, u.car.transform.position) : 0f;
+            if (libera && u.tornaDa < 0f) u.tornaDa = Time.time;
+            // dopo 20 s non ci è arrivato (un muretto, una rete): sale se è lì accanto, altrimenti si ferma dov'è
+            bool tardi = libera && Time.time - u.tornaDa > 20f;
+            if (libera && allAuto < (tardi ? 16f : 4.5f)) { if (!Rimonta(u)) Ferma(u); }
+            else if (libera && !tardi) u.officer.VaiA(u.car.transform.position);
+            else if (u.officer.mode != PedAI.Mode.Idle || tardi) u.officer.StartIdling();
             return true;
         }
 

@@ -667,7 +667,8 @@ namespace Salento.Missions
             if (ActiveMission == null || m_failReason != null) return;
             LastFailedMission = ActiveMission;
             m_failReason = reason;
-            WantedSystem.ClearWanted(subito: false);   // le Gazzelle se ne vanno, non spariscono davanti agli occhi
+            // le Gazzelle se ne vanno, non spariscono davanti agli occhi; durante l'arresto l'agente resta addosso (pulisce SalentoGame)
+            if (!SalentoGame.InArresto) WantedSystem.ClearWanted(subito: false);
             onBigMessage("MISSIONE FALLITA", reason);
             if (m_running != null) StopCoroutine(m_running);
             Cleanup(clearDialogue: true);
