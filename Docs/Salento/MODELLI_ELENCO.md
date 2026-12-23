@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 83 modelli propri sulla mappa | 7 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 84 modelli propri sulla mappa | 7 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
@@ -70,6 +70,7 @@ Stato dei modelli fatti:
 | Galatone | Santuario del Crocifisso della Pietà | `galatone_crocifisso` | in gioco | nuovo, dic 2026, misurato su quattro foto e sulle ortofoto: facciata di 19 m a tre ordini in carparo, con i quattro Evangelisti, il Cristo sul portale, i santi e gli angeli in cima; cupola ottagonale a coppi, campanile del 1702; 137.917 triangoli (25.000 da lontano); stimati retro, fianco sinistro e volti delle statue (vedi `Tools/sorgenti/galatone_crocifisso/LEGGIMI.md`); non ancora visto in gioco |
 | Maglie | Duomo di San Nicola (Collegiata) e campanile | `maglie_duomo` | in gioco | nuovo, dic 2026, misurato su dieci foto e sull'ortofoto: facciata ondulata di 21 m a due ordini, portale coi putti, drappi scolpiti alle campate d'angolo, campanile del 1686-1690 alto 47 m con la cupola di maiolica; 139.375 triangoli (25.000 da lontano); stimati fianco destro, parti basse del retro e tetti (vedi `Tools/sorgenti/maglie_duomo/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
+| Gallipoli | San Francesco d'Assisi | `gallipoli_san_francesco` | in gioco | nuova, 23/12/2026, misurata su quattro foto con la fotocamera ricostruita e sulle ortofoto: facciata in carparo del 1736 col portico in cui si entra a piedi, loggia concava coi due archi aperti, balaustre, bassorilievi, attico con guglie e croce; cappella a otto lati con l'intonaco caduto; 30.811 triangoli (11.149 da lontano); stimati fianco nord, retro e altezza delle navatelle; porta chiusa; non ancora visto in gioco; fonti in `Tools/sorgenti/gallipoli_san_francesco` |
 | Castro | Castello Aragonese | `castro_castello` | in gioco | dicembre 2026; non ancora visto in gioco |
 | Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | in gioco | dicembre 2026; non ancora visto in gioco |
 | Castro | Torre Capanne e mura | `castro_torrione` | in gioco | dicembre 2026; non ancora visto in gioco; vasi con gazanie CC0 |
@@ -253,7 +254,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Paese | Edifici |
 |---|---|
 | Lecce | Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
-| Gallipoli | San Francesco d'Assisi, Santa Maria della Purità, Santuario del Canneto |
+| Gallipoli | Santa Maria della Purità, Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
 | Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |
 | Otranto | Torre dell'Orologio |
