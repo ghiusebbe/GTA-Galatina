@@ -544,7 +544,7 @@ namespace Salento.Missions
                 {
                     if (i != sel) Highlight(i);
                     else Confirm();
-                    if (m_car == null) return;
+                    return;   // l'elenco può essere cambiato (categoria aperta, officina chiusa): si ridisegna al prossimo giro
                 }
                 y += rowH;
             }

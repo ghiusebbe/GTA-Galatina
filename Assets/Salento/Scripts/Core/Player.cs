@@ -23,7 +23,24 @@ namespace Salento.Core
 
         void Update()
         {
-            if (m_ped.IsDead || CutsceneActive) return;
+            if (m_ped.IsDead) return;
+            if (CutsceneActive)
+            {
+                // scena con la telecamera: auto e barca non restano con l'ultimo comando premuto (gas, retromarcia, sterzo).
+                // Movement e Heading no: nelle scene li scrive MissionScene. Il jet in volo si lascia stare.
+                if (m_ped.CurrentVehicle != null)
+                {
+                    m_ped.CurrentVehicle.accelerator = 0f;
+                    m_ped.CurrentVehicle.steering = 0f;
+                    m_ped.CurrentVehicle.handBrake = true;
+                }
+                if (m_ped.CurrentBoat != null)
+                {
+                    m_ped.CurrentBoat.throttle = 0f;
+                    m_ped.CurrentBoat.steering = 0f;
+                }
+                return;
+            }
             if (UiOpen || SalentoGame.InArresto)
             {
                 m_ped.Movement = Vector3.zero;
