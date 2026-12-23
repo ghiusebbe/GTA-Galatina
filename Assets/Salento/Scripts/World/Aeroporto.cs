@@ -526,7 +526,26 @@ namespace Salento.World
             rb.linearVelocity = v * 0.8f + Vector3.up * 4f;
             rb.angularVelocity = Random.insideUnitSphere * 6f;
             Destroy(volo, 8f);
+            StartCoroutine(Posa(rb));
             SalentoAudio.PlayCrash(transform.position, 0.5f);
+        }
+
+        /// <summary>Il braccio che vola non ha collider (il mezzo che lo sfonda ci picchierebbe contro): senza questo
+        /// attraverserebbe l'asfalto. Quando tocca terra si ferma lì, steso, finché non sparisce.</summary>
+        System.Collections.IEnumerator Posa(Rigidbody rb)
+        {
+            while (rb != null)
+            {
+                Vector3 p = rb.position;
+                float terra = Rilievo.Quota(p) + 0.05f;
+                if (p.y <= terra && rb.linearVelocity.y <= 0f)
+                {
+                    rb.isKinematic = true;
+                    rb.transform.SetPositionAndRotation(new Vector3(p.x, terra, p.z), Quaternion.Euler(0f, rb.rotation.eulerAngles.y, 0f));
+                    yield break;
+                }
+                yield return null;
+            }
         }
 
         void Aggiusta()

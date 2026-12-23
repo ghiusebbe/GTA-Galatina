@@ -41,7 +41,11 @@ def carica():
     pos = {t["id"]: mondo(t["lat"], t["lon"]) for t in w["towns"]}
     paese = {t["id"]: t["id"] for t in w["towns"]}
     locale = {t["id"]: (0.0, 0.0) for t in w["towns"]}   # metri dal centro del paese
-    for p in w["pois"]:
+    luoghi = list(w["pois"])
+    negozi = os.path.join(RES, "negozi.json")      # i locali sono luoghi anche loro: una consegna può finire lì
+    if os.path.exists(negozi):
+        luoghi += json.load(open(negozi, encoding="utf-8"))["pois"]
+    for p in luoghi:
         ox, oy = p.get("offset", {}).get("x", 0), p.get("offset", {}).get("y", 0)
         if p.get("town") in towns:
             t = towns[p["town"]]
@@ -56,7 +60,7 @@ def carica():
             x, y = mondo(p["lat"], p["lon"])
             pos[p["id"]] = (x + ox, y + oy)
     nomi = {t["id"]: t["name"] for t in w["towns"]}
-    nomi.update({p["id"]: p.get("name", p["id"]) for p in w["pois"]})
+    nomi.update({p["id"]: p.get("name", p["id"]) for p in luoghi})
     return w, pos, paese, locale, nomi
 
 
@@ -100,7 +104,9 @@ def su_strada(w, pos, a, b):
 def veicoli():
     v = json.load(open(os.path.join(RES, "veicoli.json"), encoding="utf-8"))
     classi = {c["id"]: c for c in v["classi"]}
-    return {x["model"]: (f"{x.get('marca', '')} {x.get('modello', '')}".strip(), classi.get(x.get("classe"), {}).get("maxSpeed"))
+    # la velocità scritta sul singolo veicolo vince su quella della classe, come in Car.cs
+    return {x["model"]: (f"{x.get('marca', '')} {x.get('modello', '')}".strip(),
+                         x.get("maxSpeed") or classi.get(x.get("classe"), {}).get("maxSpeed"))
             for x in v["veicoli"]}
 
 
@@ -127,7 +133,7 @@ def missione(mid, out):
     def segna(poi, off, etichetta, colore, raggio=0):
         punti.setdefault(poi, []).append(((off or {}).get("x", 0), (off or {}).get("y", 0), etichetta, colore, raggio))
 
-    segna(qui, None, "partenza", (60, 200, 90), 3)
+    segna(qui, m.get("startOffset"), "partenza", (60, 200, 90), 3)
     for i, s in enumerate(m.get("steps", []), 1):
         t = s.get("type")
         if t == "spawnVehicle":
@@ -143,7 +149,8 @@ def missione(mid, out):
         elif t == "timer":
             timer, somma = (i, s.get("seconds", 0)), 0.0
         elif t == "clearTimer" and timer:
-            esito = "largo" if timer[1] > somma * 1.5 else "stretto" if timer[1] < somma else "giusto"
+            esito = ("non misurato" if somma <= 0 else
+                     "largo" if timer[1] > somma * 1.5 else "stretto" if timer[1] < somma else "giusto")
             nota = "" if mezzo != "a piedi" else " (nessun veicolo preso nella missione: calcolato di corsa)"
             print(f"  TIMER del passo {timer[0]}: {timer[1]} s dati, circa {somma:.0f} s di solo tragitto → {esito}{nota}")
             timer = None
@@ -154,6 +161,8 @@ def missione(mid, out):
                 somma += sec
                 print(f"  passo {i} ({t}): {testo}")
             qui = s["poi"]
+        elif t in ("goto", "deliver", "escape", "protect") and s.get("poi"):
+            print(f"  passo {i} ({t}): il luogo '{s['poi']}' non si trova: questo tragitto non è contato")
     if timer:
         print(f"  TIMER del passo {timer[0]}: {timer[1]} s, mai spento")
     if out:

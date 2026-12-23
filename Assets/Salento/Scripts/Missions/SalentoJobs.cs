@@ -229,7 +229,19 @@ namespace Salento.Missions
                     float d = Vector3.Distance(q, da);
                     if (d >= min && d <= max) scelti.Add(id);
                 }
-            if (scelti.Count == 0) return Vicina(w, da, m_clienti);
+            if (scelti.Count == 0)
+            {
+                // nessuno nella fascia: quello che ne esce di meno, mai il locale appena servito (pagherebbe di nuovo da fermi)
+                string best = null; float bd = float.MaxValue;
+                foreach (var id in m_clienti)
+                    if (id != m_dest && w.TryGetPoi(id, out var q, out _))
+                    {
+                        float d = Vector3.Distance(q, da);
+                        float fuori = d < min ? min - d : d - max;
+                        if (fuori < bd) { bd = fuori; best = id; }
+                    }
+                return best;
+            }
             return scelti[m_rng.Next(scelti.Count)];
         }
 
