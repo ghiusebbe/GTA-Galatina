@@ -3,7 +3,7 @@
 Bozza del 23/12/2026. **Nel gioco c'è ancora la storia di [STORIA.md](STORIA.md)**: qui c'è la trama che la sostituisce, da approvare prima di
 riscrivere le missioni.
 
-Richieste dell'utente: più action-adventure; personaggi **senza una morale così forte**; sotto, una storia che parla **di territorio**; missioni più **vicine alla realtà**.
+Richieste dell'utente: più action-adventure; personaggi **senza una morale così forte**; sotto, una storia che parla **di territorio**; missioni più **vicine alla realtà**, e **più missioni dove si spara**.
 Non si comincia a riscrivere le missioni finché l'utente non dice sì.
 
 ## Che cosa cambia, in breve
@@ -82,8 +82,8 @@ La terza colonna dice da quale fatto vero viene la scena: di ogni fatto si tiene
 |---|---|---|
 | `c1_01` Il ritorno | La vetrina rotta, gli esattori. **Rissa in piazza**, e Uccio gli sfila l'incasso. «Ho chiuso il negozio. Per vento.» | Il «dazio» sui lidi: un quarto dell'incasso, più parcheggi e sicurezza ai loro. Le luminarie sono inventate |
 | `c1_02` Pasticciotti caldi | Le consegne dell'alba, con le stecche di sigarette sotto i vassoi. **I vigili ti vengono dietro: seminarli senza rovesciare niente** | Il contrabbando di sigarette, che dopo gli anni Novanta è tornato |
-| `c1_02b` L'ulivo che brucia | Tre uomini danno fuoco all'uliveto. **Li scacci e gli prendi il furgone.** Dentro c'è la lista dei fornitori di un matrimonio | A Copertino, 2021: roghi dolosi di ulivi appena estirpati |
-| `c1_03` Le buste | **Alla Masseria Li Ragni coi vassoi.** Gli altri ladri cercherebbero al tavolo; Uccio sa che le buste finiscono nel bagagliaio degli sposi, al parcheggio. Una guardia se ne accorge: **fuga nei campi** | I furti ai matrimoni si fanno alle auto, mentre tutti sono a tavola |
+| `c1_02b` L'ulivo che brucia | Tre uomini danno fuoco all'uliveto, e sparano per primi. Nella casetta c'è il fucile da caccia del nonno. **Primo scontro a fuoco, tra i filari in fiamme; poi gli prendi il furgone.** Dentro c'è la lista dei fornitori di un matrimonio | A Copertino, 2021: roghi dolosi di ulivi appena estirpati |
+| `c1_03` Le buste | **Alla Masseria Li Ragni coi vassoi.** Gli altri ladri cercherebbero al tavolo; Uccio sa che le buste finiscono nel bagagliaio degli sposi, al parcheggio. Una guardia se ne accorge: **fuga col furgone tra i muretti a secco, con due auto che ti sparano dietro** | I furti ai matrimoni si fanno alle auto, mentre tutti sono a tavola |
 
 *Ma* Scrascia conta tutto. La mattina dopo telefona: «Dodici vassoi sono entrati, Uccio, e tredici sono usciti». Non è arrabbiato: *quindi* uno così lo vuole con sé.
 
@@ -93,12 +93,12 @@ Niente sposa influencer e niente diretta (tolte dall'utente, 23/12/2026): gli sp
 
 | Missione | Che cosa succede | Dal vero |
 |---|---|---|
-| `c2_00` Il primo favore | La busta per Lecce, due firme senza leggere, la macchina bella. **Per strada qualcuno prova a portartela via** | Terreni dichiarati propri con carte false, per incassare i contributi europei |
+| `c2_00` Il primo favore | La busta per Lecce, due firme senza leggere, la macchina bella. **Due auto provano a portartela via sulla superstrada: si risponde dal finestrino**, con la pistola del cruscotto | Terreni dichiarati propri con carte false, per incassare i contributi europei |
 | `c2_00b` Il vento ha un nome | Riscuote e **se ne tiene un pezzo**. Gino non può pagare: Uccio gli compra il debito, e da lì Gino guida per lui | Gestori dei lidi che negavano tutto anche davanti ai magistrati |
 | `c2_01` La notte dei diavoli | Deve prendere a Ninetta le registrazioni. Arrivano gli uomini di Scarpone: **sparatoria sotto la Guglia**. Si accordano: notizie in cambio di soldi | |
 | `c2_02` Tarantate a gettone | **Fotografare il quaderno dei voti mentre montano il palco**, senza farsi vedere. Poi Uccio ricatta l'assessore | A Lecce una coppia raccontò: centoventi euro e cinque buoni benzina da trenta, per il voto |
 | `c2_02b` Radio libera | Ninetta scopre il ricatto e legge i nomi in diretta. L'affare salta. **Corsa al ripetitore e assedio alla radio** | |
-| `c2_03` Materiale inerte | Un carico di notte alla cava: fusti. Scarpone sa chi ha preso il quaderno e **chiude l'uscita con la pala meccanica: primo scontro.** Uccio scappa col camion, coi fusti sopra | Vicino a Ugento: almeno seicento fusti sotterrati nelle vecchie cave di tufo, e la gente che vedeva passare i camion di notte |
+| `c2_03` Materiale inerte | Un carico di notte alla cava: fusti. Scarpone sa chi ha preso il quaderno e **chiude l'uscita con la pala meccanica: primo scontro**, coi suoi che sparano dall'alto dei gradoni. Uccio scappa col camion, coi fusti sopra | Vicino a Ugento: almeno seicento fusti sotterrati nelle vecchie cave di tufo, e la gente che vedeva passare i camion di notte |
 | `c2_04` La ronda | Venti colpi contro casa della nonna. **Difendere la casa, poi il primo covo**, nel casolare, con le armi nascoste | Muro Leccese, Noha, Cutrofiano: vedi la skill `salento-storia` |
 
 *Quindi* con Scrascia è finita, *ma* adesso Uccio ha i suoi fusti e il suo borsone.
@@ -107,9 +107,9 @@ Niente sposa influencer e niente diretta (tolte dall'utente, 23/12/2026): gli sp
 
 | Missione | Che cosa succede | Dal vero |
 |---|---|---|
-| `c3_01` Barocco e carte bollate | **Dalle terrazze di Lecce, attaccate una all'altra, allo studio di Carrozzo.** Atti firmati dai morti, e due con la firma di Uccio: la terra di Don Totò e metà dell'uliveto | I contributi agricoli incassati su terra d'altri |
-| `c3_02` Il morto che cammina | I sicari cercano Don Totò. **Portarlo via dai vicoli.** Uccio gli dice della firma; lui ci pensa e chiede la metà. Faceva il cavatore: i muri li conosce | |
-| (nuova) L'ora di chiusura | **Il colpo alla sala SalentoBet, la domenica delle partite.** Uccio si chiude in un armadio prima della chiusura; Don Totò buca il muro dalla casa vuota accanto; fuori Gino gira sempre nello stesso isolato, ed è quello l'errore | A Lecce, in Piazza Sant'Oronzo, 2018: dentro la banca da prima della chiusura, 80 cassette su 310, un secchio per i bisogni, novantamila euro dimenticati in un trolley. E la banda che bucava il muro dalla casa accanto |
+| `c3_01` Barocco e carte bollate | **Dalle terrazze di Lecce, attaccate una all'altra, allo studio di Carrozzo; al ritorno le guardie sparano da un tetto all'altro.** Atti firmati dai morti, e due con la firma di Uccio: la terra di Don Totò e metà dell'uliveto | I contributi agricoli incassati su terra d'altri |
+| `c3_02` Il morto che cammina | I sicari cercano Don Totò. **Portarlo via dai vicoli, coprendolo casa per casa.** Uccio gli dice della firma; lui ci pensa e chiede la metà. Faceva il cavatore: i muri li conosce | |
+| (nuova) L'ora di chiusura | **Il colpo alla sala SalentoBet, la domenica delle partite.** Uccio si chiude in un armadio prima della chiusura; Don Totò buca il muro dalla casa vuota accanto; fuori Gino gira sempre nello stesso isolato, ed è quello l'errore: **quando uscite vi aspettano, e si spara in mezzo alla strada** | A Lecce, in Piazza Sant'Oronzo, 2018: dentro la banca da prima della chiusura, 80 cassette su 310, un secchio per i bisogni, novantamila euro dimenticati in un trolley. E la banda che bucava il muro dalla casa accanto |
 | `c3_03` La vendetta del Ragno | Riconoscono la macchina di Gino. Scrascia brucia il forno: **assedio in Piazza San Pietro**. Al telefono: «Sei come tuo padre. Anche lui si tenne una cosa mia» | I ladri di Lecce si tradirono così: le stesse tre auto in fila, per giorni, davanti alle telecamere |
 
 *Quindi* c'è una cosa di suo padre che Scrascia cerca da trent'anni.
@@ -118,9 +118,9 @@ Niente sposa influencer e niente diretta (tolte dall'utente, 23/12/2026): gli sp
 
 | Missione | Che cosa succede | Dal vero |
 |---|---|---|
-| `c4_01` Le bionde di Mesciu Ninu | Estate 1996. Pasquale doveva portare in Montenegro i soldi per un carico: quattro miliardi di lire, una quarantina di chili di banconote, e il vecchio libro del padre di Scrascia, che aspettava una perquisizione. Partì e non arrivò. **Riprendersi il motoscafo dal porto** | Gli scafi blu, e il Montenegro come base dei contrabbandieri fino al 1999 |
+| `c4_01` Le bionde di Mesciu Ninu | Estate 1996. Pasquale doveva portare in Montenegro i soldi per un carico: quattro miliardi di lire, una quarantina di chili di banconote, e il vecchio libro del padre di Scrascia, che aspettava una perquisizione. Partì e non arrivò. **Riprendersi il motoscafo dal porto, sparando dalle banchine** | Gli scafi blu, e il Montenegro come base dei contrabbandieri fino al 1999 |
 | `c4_01b` Scommesse sul molo | Il corriere tiene in ufficio la vecchia bussola di Pasquale, e la crede un ricordo. **Gara notturna, con la bussola in palio** | |
-| `c4_02` Porto Selvaggio | Per seguire la rotta bisogna passare dallo sbarco di Scrascia. **Rubargli il carico sotto il naso e scappare in mare** | Le rotte delle sigarette riaperte oggi, col metodo di allora |
+| `c4_02` Porto Selvaggio | Per seguire la rotta bisogna passare dallo sbarco di Scrascia. **Dagli scogli, al buio, col fucile: prima i fari, poi gli uomini. Poi via in mare col carico** | Le rotte delle sigarette riaperte oggi, col metodo di allora |
 
 *Ma* la rotta non va verso il Montenegro: gira subito a sud, verso Castro. Pasquale non era mai partito. Ma il punto preciso sta solo sulla sua carta nautica,
 sequestrata col motoscafo e finita in una teca al castello di Otranto.
@@ -130,7 +130,7 @@ sequestrata col motoscafo e finita in una teca al castello di Otranto.
 | Missione | Che cosa succede | Dal vero |
 |---|---|---|
 | `c5_01` Il castello di Otranto | Scrascia scopre i rifiuti vicino al pozzo e caccia Scarpone, che adesso cerca il libro anche lui. **Entrare nei sotterranei con la visita guidata, restare dentro dopo la chiusura e prendere la carta dalla teca.** Del passaggio segreto parlano tutti: non c'è, e bisogna uscire dalla porta. Poi **secondo scontro sul molo** | La visita si fa in gruppi da quindici, col caschetto e la luce. I passaggi segreti sono una leggenda |
-| `c5_01b` Il libro dei favori | **La Zinzulusa, di notte, con la torcia.** Nella grande sala in fondo gli operai che la svuotarono dal guano incisero i loro nomi negli anni Cinquanta. Uno è fuori posto: «De Paolis 1996». Dietro, i soldi. In lire: non si cambiano più. Sotto, il libro | La sala, il guano, i nomi sul muro: tutto vero. La grotta la visitano in centoventimila l'anno |
+| `c5_01b` Il libro dei favori | **La Zinzulusa, di notte, con la torcia.** Nella grande sala in fondo gli operai che la svuotarono dal guano incisero i loro nomi negli anni Cinquanta. Uno è fuori posto: «De Paolis 1996». Dietro, i soldi. In lire: non si cambiano più. Sotto, il libro. **All'uscita ci sono gli uomini di Scarpone, sulla scalinata a picco sul mare** | La sala, il guano, i nomi sul muro: tutto vero. La grotta la visitano in centoventimila l'anno |
 | `c5_02` La litoranea | Gino, coi debiti addosso, ha detto dove siete. **Fuga da Castro a Leuca**: una macchina scura col lampeggiante finto, un furgone in fiamme di traverso, chiodi a tre punte sull'asfalto. Si cambia auto due volte | L'assalto al portavalori sulla Brindisi–Lecce, febbraio 2026: finta scorta col lampeggiante, mezzi in fiamme, chiodi, un secondo mezzo nascosto per la fuga |
 
 *Quindi* il libro ce l'ha Uccio, e lo vogliono tutti: Scrascia, Scarpone, la commissaria, il Maresciallo.
@@ -139,7 +139,7 @@ sequestrata col motoscafo e finita in una teca al castello di Otranto.
 
 | Missione | Che cosa succede | Dal vero |
 |---|---|---|
-| (nuova) L'asta | Uccio passa in copisteria, poi al convegno sulla legalità: **vende una fotocopia a ognuno, e deve uscire prima che si parlino tra loro** | |
+| (nuova) L'asta | Uccio passa in copisteria, poi al convegno sulla legalità: **vende una fotocopia a ognuno.** Nel parcheggio si accorgono di avere tutti lo stesso libro: **si sparano tra loro, e Uccio è in mezzo** | |
 | `c6_01` De finibus terrae | **Assalto al faro.** Ultimo scontro con Scarpone, sulla scala. Poi Scrascia, da solo, senza insulina, con l'atto dell'uliveto in borsa. Uccio gliela dà. «E cosa vuoi in cambio?» «Scrivilo.» | |
 | `c6_02` Il 29 di giugno | La festa di San Paolo. **Il giocatore decide del libro** | A Galatina la festa patronale è a fine giugno |
 | `c6_03` Il giorno dopo | Uccio è libero e la mappa è sua. Telefona Scrascia junior: gli serve un favore | |
@@ -166,9 +166,37 @@ L'ultima inquadratura è la stessa in tutti e tre: l'uliveto, e su un tronco bru
 - **I posti sono quelli e funzionano come nella realtà**: biglietti, visite, orari di chiusura, terrazze attaccate, strade vere.
 - **I colpi riescono a metà, e si pagano per una sciocchezza**: un vassoio in più, una macchina che gira troppo, un trolley dimenticato.
 - **Niente film americano**: via il camion di esplosivo, il ponte che salta, l'acqua che sale nella grotta e la nonna cecchina, che erano nella prima bozza.
-- **Meno sparatorie, più pesanti** (da confermare con l'utente): si spara in sei missioni, `c2_01`, `c2_04`, `c3_03`, `c4_02`, `c5_02` e `c6_01`. Altrove si scappa, ci si
-  nasconde o si fa a botte, e chi le prende se la dà a gambe.
 - **Resta inventato** perché serve al gioco: l'assalto al faro, l'asta, la teca con la carta nautica, il nascondiglio dietro i nomi, e Uccio libero alla fine.
+
+## Dove si spara
+
+Diciotto missioni su venticinque (richiesta dell'utente, 23/12/2026; nel gioco di oggi sono 14). **Nessuna uguale a un'altra**: cambia il posto, l'arma o il modo.
+
+| Missione | Come si spara | Arma nuova |
+|---|---|---|
+| `c1_02b` L'ulivo che brucia | Tra i filari, col fumo che copre te e loro | Fucile da caccia |
+| `c1_03` Le buste | In fuga: ti sparano dietro, tu guidi | |
+| `c2_00` Il primo favore | Dal finestrino, in superstrada | Pistola |
+| `c2_01` La notte dei diavoli | In piazzetta, di notte, coi portoni per riparo | |
+| `c2_02b` Radio libera | Assedio: tenere la porta finché la diretta finisce | |
+| `c2_03` Materiale inerte | Loro in alto, tu in fondo alla cava | |
+| `c2_04` La ronda | Difesa della casa, poi assalto al primo covo | Doppietta e mitraglietta |
+| `c3_01` Barocco e carte bollate | Da una terrazza all'altra | |
+| `c3_02` Il morto che cammina | Scorta: proteggere Don Totò nei vicoli | |
+| (nuova) L'ora di chiusura | All'uscita, coi borsoni addosso, fino alla macchina | |
+| `c3_03` La vendetta del Ragno | Assedio a ondate in Piazza San Pietro | |
+| `c4_01` Le bionde di Mesciu Ninu | Sul porto, barca per barca | |
+| `c4_02` Porto Selvaggio | Da lontano, col fucile, al buio | |
+| `c5_01` Il castello di Otranto | Tu e Scarpone da soli, a cercarvi | |
+| `c5_01b` Il libro dei favori | In discesa su una scalinata stretta | |
+| `c5_02` La litoranea | Inseguimento, blocco stradale, cambio d'auto | |
+| (nuova) L'asta | Tutti contro tutti, e tu in mezzo | |
+| `c6_01` De finibus terrae | Assalto finale, con tutta la banda | |
+
+**Non si spara in sette**: `c1_01` (rissa), `c1_02`, `c2_00b`, `c2_02`, `c4_01b`, `c6_02` e `c6_03`. Servono a prendere fiato, e a far pesare quella dopo.
+
+Le armi arrivano una alla volta e ognuna ha la sua scena. Vengono dal vero la raffica contro la casa e le armi nel casolare (skill `salento-storia`), e i fucili sulla superstrada.
+Rispetto a oggi si comincia prima: il primo colpo è nel capitolo 1. La scala delle armi nella skill va aggiornata insieme alle missioni.
 
 ## Le regole che restano
 
@@ -180,7 +208,7 @@ L'ultima inquadratura è la stessa in tutti e tre: l'uliveto, e su un tronco bru
 ## Che cosa serve per farla
 
 - **Subito, coi passi che ci sono**: trama, dialoghi, inseguimenti, assedi, corse, scontri. Si riscrivono 23 missioni e se ne aggiungono 2.
-- **Da programmare**: muoversi di nascosto (la stessa base dei covi, vedi [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md)), capi con le loro mosse, la scelta finale
+- **Da programmare**: i nemici che si sparano tra loro (L'asta), muoversi di nascosto (la stessa base dei covi, vedi [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md)), capi con le loro mosse, la scelta finale
   e gli interni (sotterranei del castello, Zinzulusa, casa accanto alla sala SalentoBet). Finché mancano, quelle scene si giocano in versione semplice.
 - **Da aggiornare con lei**: `STORIA.md`, `VOCI.md`, il copione del doppiaggio, le notizie della radio (`SalentoRadio.cs`), le skill `salento-storia` e
   `salento-missioni`, che oggi impongono il finale con la Procura e Gino.
