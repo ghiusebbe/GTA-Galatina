@@ -70,8 +70,8 @@
       "poi": "soleto_guglia",
       "model": 418,
       "offset": {
-        "x": 12,
-        "y": -14
+        "x": 16,
+        "y": -20
       },
       "heading": 90,
       "mustSurvive": true
@@ -89,8 +89,8 @@
       "behaviour": "hostile",
       "weapon": 336,
       "offset": {
-        "x": 15,
-        "y": -12
+        "x": 22,
+        "y": -20
       }
     },
     {
@@ -99,8 +99,8 @@
       "poi": "soleto_guglia",
       "radius": 18,
       "offset": {
-        "x": 12,
-        "y": -14
+        "x": 16,
+        "y": -20
       }
     },
     {
