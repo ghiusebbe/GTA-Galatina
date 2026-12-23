@@ -11,7 +11,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 | Luoghi | 70 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | 3 usano il corpo di un passante, 1 file non è mai stato fatto |
-| Veicoli | 71 su 71 hanno un modello: 9 nostri, 49 da Sketchfab | 13 sono ancora il modello semplice, da rifare |
+| Veicoli | 71 su 71 hanno un modello: 10 nostri, 49 da Sketchfab | 12 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
@@ -159,16 +159,15 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 
 71 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (9)**: 401, 402, 404, 427, 436, 481, 523, 541, 600.
+- **Nostri, dall'officina (10)**: 401, 402, 404, 426, 427, 436, 481, 523, 541, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
-- **Ancora il modello semplice (13), da rifare** nello stile della serie:
+- **Ancora il modello semplice (12), da rifare** nello stile della serie:
 
 | Voce | Veicolo | Ispirato a |
 |---|---|---|
 | 405 | Alfa Remo 165 | Alfa Romeo 164 |
 | 409 | Mercedez Classe Z Limousine | Mercedes Classe S |
-| 426 | Fiet Cromo | Fiat Croma |
 | 431 | Autobus delle Ferrovie del Sud Estremo | Ferrovie del Sud Est |
 | 437 | Pullman delle Ferrovie del Sud Estremo | Ferrovie del Sud Est |
 | 467 | Fiet 1101 | Fiat 1100 |
@@ -194,6 +193,7 @@ Gli ultimi fatti o rifatti:
 | 401 | Fiet Cinquino | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_cinquino.py`), quella degli anni '60 col mezzo tetto di tela, dal disegno a quattro viste; prima era il modello semplice. Targa nera. Il tettuccio è sempre chiuso. Stimati interni, sotto, carreggiate e altezza da terra |
 | 436 | Fiet Duo | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_duo.py`), seconda serie a tre porte, dal disegno a quattro viste; prima era il modello semplice a cinque porte. Stimati interni, sotto, coppe ruota e tappo del serbatoio |
 | 402 | Fiet 128 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_128.py`), dal disegno a quattro viste; rigenerata con guarnizioni intere, cerchi pieni e vernice senza macchie |
+| 426 | Fiet Cromo | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_cromo.py`), la prima serie del 1985, da due disegni riportati alla stessa scala, dalla scheda tecnica e da due foto dell'epoca; prima era il modello semplice. 25.000 triangoli. Stimati interni, sotto, tergicristalli e antenna; colori di paraurti e fanali guardati sulle foto |
 | 404 | Fiet Bassa Marea SW | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_marea.py`), la familiare di fine anni '90, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 27.300 triangoli. Stimati interni, sotto, disegno dei cerchi e antenna; freccia laterale, sportellino del serbatoio, fari e fanali guardati sulle foto |
 | 427 | Lancetta Ipsilon | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_ipsilon.py`), la 1.2 a cinque porte del 2011, misurata su dieci foto; prima era "Ace '11" di Daniel Zhabotinsky. 26.200 triangoli. Stimati interni, sotto e disegno dei cerchi; tetto e muso sotto la targa sono i punti meno sicuri |
 | 600 | Ape 50 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/ape50.py`), dal disegno; tolte le sbarrette nere sui vetri; ruote senza buchi e guarnizioni dei vetri intere |

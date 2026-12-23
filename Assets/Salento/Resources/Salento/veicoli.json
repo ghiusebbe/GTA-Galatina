@@ -22,7 +22,7 @@
     { "model": 546, "marca": "Fiet",        "modello": "Rimo",             "ispirato_a": "Fiat Ritmo",               "peso": 5,  "classe": "berlina", "maxSpeed": 40.3, "targa": "nera" },
     { "model": 529, "marca": "Fiet",        "modello": "Tempera",          "ispirato_a": "Fiat Tempra",              "peso": 4,  "classe": "berlina", "maxSpeed": 43.1, "targa": "bianca" },
     { "model": 479, "marca": "Fiet",        "modello": "Regatta Weekend",  "ispirato_a": "Fiat Regata Weekend",      "peso": 4,  "classe": "berlina", "maxSpeed": 41.1, "targa": "bianca" },
-    { "model": 426, "marca": "Fiet",        "modello": "Cromo",            "ispirato_a": "Fiat Croma",               "peso": 3,  "classe": "berlina", "maxSpeed": 47.2, "targa": "bianca" },
+    { "model": 426, "marca": "Fiet",        "modello": "Cromo",            "ispirato_a": "Fiat Croma",               "peso": 3,  "classe": "berlina", "maxSpeed": 50.0, "targa": "bianca" },
     { "model": 549, "marca": "Fiet",        "modello": "132",              "ispirato_a": "Fiat 131",                 "peso": 2,  "classe": "berlina", "maxSpeed": 39.4, "targa": "nera" },
     { "model": 566, "marca": "Fiet",        "modello": "130 Coupè",        "ispirato_a": "Fiat 130 Coupé",           "peso": 1,  "classe": "sportiva", "maxSpeed": 48.6, "targa": "nera" },
     { "model": 467, "marca": "Fiet",        "modello": "1101",             "ispirato_a": "Fiat 1100",                "peso": 2,  "classe": "berlina", "maxSpeed": 31.9, "targa": "nera" },
