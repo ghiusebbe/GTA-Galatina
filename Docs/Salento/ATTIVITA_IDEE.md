@@ -1,14 +1,40 @@
 # Attività da aggiungere
 
 Idee nate il 23/12/2026 confrontando la nostra mappa con quella di GTA 6. **Niente di questo è ancora fatto**, salvo dove è scritto.
-L'utente non ha ancora scelto da quale partire; la proposta è cominciare da punti panoramici, tuffi e salti.
+L'utente vuole prima di tutto qualcosa **da vero action-adventure** (23/12/2026): il cuore sono le voci 1-6, le altre sono contorno.
+Ha tolto i tuffi: non riproporli. Non ha ancora scelto da quale voce partire; la proposta è un covo solo, fatto bene.
 Quando una voce si comincia, lo stato va in [DA_FARE.md](DA_FARE.md); quando è nel gioco, in [COSA_CE.md](COSA_CE.md).
 
-![Dove metterle](attivita_mappa.png)
+## Il cuore: action-adventure
 
-Cerchio rosso = paese dove non passa nessuna missione. Riquadro blu = la mappa di GTA 6 alla stessa scala.
+![Dove si combatte e si esplora](azione_mappa.png)
 
-## Il confronto
+**Prima serve una base comune: muoversi di nascosto.** Oggi un nemico è fermo, ostile o alleato (`Core/PedAI.cs`): non vede, non sente, non cerca.
+Servono vista e udito dei nemici, giri di guardia, allarme, colpo silenzioso alle spalle; poi coperture e parata, che mancano già in `DA_FARE.md`.
+Senza questa base i covi e i colpi sono solo altre sparatorie.
+
+- [ ] **1. Covi da liberare** (lavoro medio, dopo la base): un covo degli uomini di Scrascia in ognuno dei nove paesi senza missioni: una masseria, un deposito, un lido.
+  - Come si gioca: lo guardi da lontano, segni le guardie, scegli se entrare di nascosto o sparando, prendi il registro del pizzo e batti il capo.
+  - Che cosa cambia: il paese smette di pagare il contributo, torna la gente in piazza e lì hai un rifugio, sconti e una missione nuova.
+- [ ] **2. Taglie coi boss** (poco lavoro): la bacheca del Maresciallo c'è già, con 4 taglie tutte uguali. Diventano ricercati col nome e la faccia, da trovare con gli
+  indizi dei passanti, ognuno col suo modo di combattere e di scappare.
+- [ ] **3. Assalti ai convogli** (lavoro medio): un furgone di Scrascia con la scorta attraversa la mappa sulle superstrade. Lo fermi, lo rubi o lo segui fino al covo.
+  - Le auto che inseguono e sparano ci sono già (passo `chase` delle missioni).
+- [ ] **4. Sbarchi da fermare, di notte** (lavoro medio): in motoscafo a luci spente, si intercetta chi scarica e si insegue in mare.
+  - Uccio li ferma, non li fa: suo padre partì proprio per aver detto no al contrabbando.
+- [ ] **5. Colpi grossi, da preparare** (lavoro grosso, dopo la base): due o tre, solo contro la roba di Scrascia. Sopralluogo, scelta del piano (di nascosto, travestito, di
+  forza), complici (Don Mimmo per l'auto, Ninetta per le informazioni), fuga.
+  - Dove: la cassa della sala SalentoBet di Lecce, che ha già l'interno; uno yacht a Gallipoli.
+- [ ] **6. Il Salento di sotto** (lavoro grosso): frantoi ipogei, grotte e sotterranei con la torcia, passaggi da aprire, tesori e tombaroli che arrivano prima di te.
+  - Dove: Sogliano, Castro, Lecce. Vanno costruiti gli interni. Cripte e santi con rispetto (`STORIA.md`).
+
+**Da decidere**: dopo il finale si gioca con Gino, che non spara mai (`STORIA.md`). O queste attività si fanno con Uccio prima del finale, o con Gino solo di nascosto e con la mazza.
+
+**In GTA 6** le cose simili sono i furti dei negozi, la guerra ai laboratori di Tyrone, i lavori di rapina e le auto da rubare su lista.
+
+## Il confronto con GTA 6
+
+Nelle mappe: cerchio rosso = paese dove non passa nessuna missione; riquadro blu = la mappa di GTA 6 alla stessa scala.
 
 | | GTA 6 | Salento Stories |
 |---|---|---|
@@ -22,27 +48,28 @@ Cerchio rosso = paese dove non passa nessuna missione. Riquadro blu = la mappa d
 
 Paesi senza nessuna missione: Casarano, Aradeo, Tuglie, Corsano, Torre San Giovanni, Salice, Torre Colimena, San Foca, Santa Maria al Bagno.
 
-## Prima: poco lavoro, riempie subito la mappa
+## Il contorno: esplorare e guadagnare
 
-- [ ] **1. Punti panoramici e foto**: fari, torri costiere, scogliere. La mappa parte coperta e si scopre girando.
-  - Dove: Punta Palascia, Porto Selvaggio, i fari, le torri.
-- [ ] **2. Tuffi e salti**: tuffi dalle scogliere, salti in auto, voli col jet sotto i cavalcavia, lanci col paracadute (che c'è già in `Core/Ped.cs`).
-  - Dove: il Ciolo (vicino a Leuca, da aggiungere alla mappa), Santa Maria al Bagno, Leuca.
-- [ ] **3. Pesca**: dai moli e dal gozzo, pesci diversi tra Ionio e Adriatico, da vendere al mercato di Gallipoli.
-  - Dove: Gallipoli, San Foca, Castro, Torre Colimena, Torre San Giovanni.
+![Il contorno](attivita_mappa.png)
 
-## Poi: lavoro medio
+Poco lavoro:
 
-- [ ] **4. Gare con avversari**: rally a Casarano, kart a Ugento, Apette nei vicoli. Oggi si corre solo contro il tempo (`SalentoJobs`).
+- [ ] **7. Punti panoramici e foto**: fari, torri costiere, scogliere. La mappa parte coperta e si scopre girando.
+- [ ] **8. Salti in auto, voli e paracadute**: rampe, voli col jet sotto i cavalcavia, lanci (il paracadute c'è già in `Core/Ped.cs`).
+- [ ] **9. Pesca**: dai moli e dal gozzo, pesci diversi tra Ionio e Adriatico, da vendere al mercato di Gallipoli.
+
+Lavoro medio:
+
+- [ ] **10. Gare con avversari**: rally a Casarano, kart a Ugento, Apette nei vicoli. Oggi si corre solo contro il tempo (`SalentoJobs`).
   - Da controllare: i posti veri di rally e kart, messi a memoria.
-- [ ] **5. Sagre a rotazione**: ogni giorno un paese in festa. A Melpignano la pizzica a ritmo; vicino a Salice il falò della Focara di Novoli.
-- [ ] **6. Case, garage e masserie da comprare**: danno un senso ai soldi. Anche nei paesi vuoti: Aradeo, Tuglie, Corsano.
-- [ ] **7. La caccia a lu Laurieddhu**: il folletto col berretto rosso, cercato di notte in campagna (in GTA 6 c'è lo Skunk Ape). Chi gli ruba il berretto gli toglie i poteri.
+- [ ] **11. Sagre a rotazione**: ogni giorno un paese in festa. A Melpignano la pizzica a ritmo; vicino a Salice il falò della Focara di Novoli.
+- [ ] **12. Case, garage e masserie da comprare**: danno un senso ai soldi. Anche nei paesi vuoti: Aradeo, Tuglie, Corsano.
+- [ ] **13. La caccia a lu Laurieddhu**: il folletto col berretto rosso, cercato di notte in campagna (in GTA 6 c'è lo Skunk Ape). Chi gli ruba il berretto gli toglie i poteri.
 
-## Più avanti: lavoro grosso
+Lavoro grosso:
 
-- [ ] **8. Anello di Nardò**: pista rotonda, 12,6 km nella realtà, vicino a Porto Cesareo. Nel gioco più piccola e con un nome inventato (niente marchi veri).
-- [ ] **9. Immersioni**: le colonne romane sommerse di Porto Cesareo e la Grotta Zinzulusa. Oggi si nuota solo in superficie.
+- [ ] **14. Anello di Nardò**: pista rotonda, 12,6 km nella realtà, vicino a Porto Cesareo. Nel gioco più piccola e con un nome inventato (niente marchi veri).
+- [ ] **15. Immersioni**: le colonne romane sommerse di Porto Cesareo e la Grotta Zinzulusa. Oggi si nuota solo in superficie.
 
 ## Altre idee
 
@@ -54,5 +81,5 @@ Paesi senza nessuna missione: Casarano, Aradeo, Tuglie, Corsano, Torre San Giova
 Le guide di GTA 6 in qualche punto si contraddicono: numeri indicativi.
 
 - GTA 6: [misure della mappa](https://gta6-maps.net/guides/map-size), attività ([Timesaver](https://timesaver.gg/blog/gta-6-side-activities), [GameLeap](https://www.gameleap.com/articles/gta-6-side-activities-businesses), [games.gg](https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-side-activities-how-to-find-and-start-them/)).
-- Salento: [Anello di Nardò](https://it.motor1.com/news/359380/nardo-technical-center-collaudo-puglia/), [colonne di Porto Cesareo](https://www.greenme.it/viaggi/italia/porto-cesareo-colonne-antiche/), [Ciolo](https://moveo.telepass.com/riapre-ponte-del-ciolo-salento/), [Focara](https://www.italia.it/it/puglia/lecce/cosa-fare/evento-focara-novoli), [Laurieddhu](https://going-for-awalk.blogspot.com/2020/05/folclore-popolare-la-figura-del-lauro.html).
+- Salento: [Anello di Nardò](https://it.motor1.com/news/359380/nardo-technical-center-collaudo-puglia/), [colonne di Porto Cesareo](https://www.greenme.it/viaggi/italia/porto-cesareo-colonne-antiche/), [Focara](https://www.italia.it/it/puglia/lecce/cosa-fare/evento-focara-novoli), [Laurieddhu](https://going-for-awalk.blogspot.com/2020/05/folclore-popolare-la-figura-del-lauro.html).
 - Le nostre misure vengono da `world.json` (costa, paesi) e dai file delle missioni, al 23/12/2026.
