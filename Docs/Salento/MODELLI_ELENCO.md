@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 76 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Luoghi | 77 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 71 su 71 hanno un modello: 12 nostri, 49 da Sketchfab | 10 sono ancora il modello semplice, da rifare |
@@ -65,6 +65,7 @@ Stato dei modelli fatti:
 | Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
 | Otranto | Faro di Punta Palascia | `punta_palascia` | in gioco | nuovo, dic 2026, misurato su sette foto: torre di 32,6 m, casa dei fanalisti, deposito con la scala esterna, casotto, cortile e punta rocciosa; 23.035 triangoli (13.393 da lontano); lato verso il mare stimato; di notte la luce gira (un lampo ogni 5 s); non ancora visto in gioco |
 | Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | rifatto il 23/12/2026, senza Blender (`Tools/modelli/leuca_faro.py`), misurato sulle foto: torre ottagonale bianca, porta verso il piazzale (prima era girato al contrario), lanterna con la lente; 4.397 triangoli (1.143 da lontano); lato mare in parte stimato; di notte la luce gira (tre lampi ogni 15 s); non ancora visto in gioco (vedi `Tools/sorgenti/leuca_faro/LEGGIMI.md`) |
+| Galatone | Chiesa Madre (Collegiata dell'Assunta) | `galatone_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su due foto con la fotocamera ricostruita, ortofoto e Carta Tecnica: facciata di carparo a tre ordini alta 25 m, con la bifora sotto il frontone spezzato, le balaustre, le nicchie e le mensole dell'attico; navata coi finestroni, transetto, campanile a tre piani; 56.994 triangoli (15.514 da lontano); stimati retro e fianco destro; non ancora vista in gioco; fonti in `Tools/sorgenti/galatone_chiesa_madre` |
 | Galatone | Santuario del Crocifisso della Pietà | `galatone_crocifisso` | in gioco | nuovo, dic 2026, misurato su quattro foto e sulle ortofoto: facciata di 19 m a tre ordini in carparo, con i quattro Evangelisti, il Cristo sul portale, i santi e gli angeli in cima; cupola ottagonale a coppi, campanile del 1702; 137.917 triangoli (25.000 da lontano); stimati retro, fianco sinistro e volti delle statue (vedi `Tools/sorgenti/galatone_crocifisso/LEGGIMI.md`); non ancora visto in gioco |
 | Maglie | Duomo di San Nicola (Collegiata) e campanile | `maglie_duomo` | in gioco | nuovo, dic 2026, misurato su dieci foto e sull'ortofoto: facciata ondulata di 21 m a due ordini, portale coi putti, drappi scolpiti alle campate d'angolo, campanile del 1686-1690 alto 47 m con la cupola di maiolica; 139.375 triangoli (25.000 da lontano); stimati fianco destro, parti basse del retro e tetti (vedi `Tools/sorgenti/maglie_duomo/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
@@ -247,7 +248,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Paese | Edifici |
 |---|---|
 | Lecce | Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
-| Galatone | Castello, Chiesa Madre |
+| Galatone | Castello |
 | Gallipoli | San Francesco d'Assisi, Santa Maria della Purità, Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
 | Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |
