@@ -41,6 +41,7 @@ Stato dei modelli fatti:
 | Lecce | Sedile e chiesetta di San Marco | `lecce_sedile` | in gioco | nuovo, dic 2026: pilastri a ovali, arconi acuti, trofei d'armi, loggia, sala in cui si entra, portale col leone di San Marco; 123.928 triangoli (24.999 da lontano, collisioni 1.572); stimati la grandezza entro il 7%, la porta sul fianco di San Marco e la disposizione dentro la sala; vetri non disegnati (vedi `Tools/sorgenti/lecce_sedile/LEGGIMI.md`); non ancora visto in gioco |
 | Lecce | Castello Carlo V | `lecce_castello` | in gioco | nuovo, dic 2026, sulla pianta del rilievo e su sei foto: cortina con quattro bastioni, Porta Reale e Porta Falsa con lo stemma imperiale, fossato, Torre Magistra coi beccatelli, cortile con portico, loggia, cappella e scavo; si attraversa da porta a porta e si sale sugli spalti dalla rampa; 77.930 triangoli (24.914 da lontano, collisioni 3.068); stimate molte finestre verso il fossato, le volte degli androni e i muretti dello scavo (vedi `Tools/sorgenti/lecce_castello/LEGGIMI.md`); non ancora visto in gioco |
 | Lecce | Monumento ai Caduti, Piazza d'Italia | `lecce_caduti` | in gioco | nuovo, 23/12/2026, sulle misure di tre foto: obelisco col globo rosso, muro con le lastre, Vittoria alata di bronzo scolpita; 57.352 triangoli; non ancora visto in gioco; stimati tutto il retro, i fianchi e la schiena della statua, i nomi sulle lastre non si leggono (vedi `Tools/sorgenti/lecce_caduti/LEGGIMI.md`) |
+| Casarano | Monumento ai Caduti, Piazza Garibaldi | `casarano_caduti` | in gioco | nuovo, 23/12/2026, sulle misure di tre foto: cippo sui gradini tondi, aquila che stringe la lapide, Vittoria alata di bronzo ricalcata sulla foto; 50.548 triangoli; non ancora visto in gioco; stimati tutto il retro e la schiena della statua, i nomi sulle lastre non si leggono (vedi `Tools/sorgenti/casarano_caduti/LEGGIMI.md`) |
 | Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
 | Otranto | Faro di Punta Palascia | `punta_palascia` | in gioco | nuovo, dic 2026, misurato su sette foto: torre di 32,6 m, casa dei fanalisti, deposito con la scala esterna, casotto, cortile e punta rocciosa; 23.035 triangoli (13.393 da lontano); lato verso il mare stimato; di notte la luce gira (un lampo ogni 5 s); non ancora visto in gioco |
 | Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | di notte la luce gira (tre lampi ogni 15 s) |
@@ -114,7 +115,7 @@ edifici generici.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
-| Lecce, Casarano, Soleto, Galatone e altri sei paesi | Monumenti ai caduti | posto giusto ma modello generico: elenco, foto e ordine in `.claude/skills/salento-monumenti-statue/da-fare.md` |
+| Soleto, Galatone, Copertino e altri cinque paesi | Monumenti ai caduti | posto giusto ma modello generico: elenco, foto e ordine in `.claude/skills/salento-monumenti-statue/da-fare.md` |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
