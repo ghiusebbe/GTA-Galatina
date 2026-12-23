@@ -6,7 +6,7 @@
   "giver": "Mesciu Ninu",
   "startPoi": "gallipoli_porto",
   "startOffset": {
-    "x": -4,
+    "x": 4,
     "y": -10
   },
   "requires": [
@@ -25,8 +25,8 @@
       "poi": "gallipoli_porto",
       "model": 478,
       "offset": {
-        "x": -6,
-        "y": -14
+        "x": 4,
+        "y": -16
       },
       "heading": 0,
       "mustSurvive": false

@@ -6,8 +6,8 @@
   "giver": "Pescatore di Porto Cesareo",
   "startPoi": "portocesareo_spiaggia",
   "startOffset": {
-    "x": 0,
-    "y": -12
+    "x": -2,
+    "y": 8
   },
   "requires": [
     "c1_01_lu_ritornu"
@@ -23,7 +23,7 @@
       "weapon": -1,
       "offset": {
         "x": 2,
-        "y": -10
+        "y": 10
       },
       "heading": 0,
       "model": 32
@@ -54,8 +54,8 @@
       "poi": "portocesareo_spiaggia",
       "model": 478,
       "offset": {
-        "x": 8,
-        "y": -16
+        "x": 10,
+        "y": 12
       },
       "heading": 0,
       "mustSurvive": true
