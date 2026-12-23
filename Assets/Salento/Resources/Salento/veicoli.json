@@ -43,7 +43,7 @@
     { "model": 421, "marca": "Lancetta",    "modello": "Tesi",             "ispirato_a": "Lancia Thesis",            "peso": 1,  "classe": "berlina", "maxSpeed": 50.0 },
     { "model": 492, "marca": "Lancetta",    "modello": "Prismo",           "ispirato_a": "Lancia Prisma",            "peso": 3,  "classe": "berlina", "maxSpeed": 41.7, "targa": "bianca" },
     { "model": 550, "marca": "Lancetta",    "modello": "Dedalo",           "ispirato_a": "Lancia Dedra",             "peso": 3,  "classe": "berlina", "maxSpeed": 44.4, "targa": "bianca" },
-    { "model": 585, "marca": "Lancetta",    "modello": "Flavio",           "ispirato_a": "Lancia Flavia",            "peso": 1,  "classe": "berlina", "maxSpeed": 38.9, "targa": "nera" },
+    { "model": 585, "marca": "Lancetta",    "modello": "Flavio",           "ispirato_a": "Lancia Flavia",            "peso": 1,  "classe": "berlina", "maxSpeed": 49.2, "targa": "nera" },
     { "model": 507, "marca": "Lancetta",    "modello": "Aurelio",          "ispirato_a": "Lancia Aurelia",           "peso": 1,  "classe": "berlina", "maxSpeed": 37.5, "targa": "nera" },
     { "model": 516, "marca": "Alfa Remo",   "modello": "157",              "ispirato_a": "Alfa Romeo 156",           "peso": 4,  "classe": "sportiva", "maxSpeed": 52.8 },
     { "model": 405, "marca": "Alfa Remo",   "modello": "165",              "ispirato_a": "Alfa Romeo 164",           "peso": 2,  "classe": "sportiva", "maxSpeed": 63.9, "targa": "bianca" },
