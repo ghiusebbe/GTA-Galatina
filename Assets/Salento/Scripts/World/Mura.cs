@@ -7,6 +7,7 @@ namespace Salento.World
     /// Mura di una città (Gallipoli e Otranto vecchie): il muro a scarpa fra la parte bassa e quella alta, il cordone, il
     /// parapetto, le rampe che scendono, i ponti ad archi sul fossato e le porte. Giri e quote stanno in Rilievo.Terrapieni
     /// (Tools/terrapieni.py): a Gallipoli la città e la strada del ponte, a Otranto città, fossato, castello, torri e ponti.
+    /// E il muro del lungomare delle marine (Santa Maria al Bagno), col muretto basso e le scalette che scendono agli scogli.
     /// Qui la geometria nasce già alla quota vera: i materiali Mura* li usa solo questa classe.
     /// </summary>
     public static class Mura
@@ -82,7 +83,7 @@ namespace Salento.World
             foreach (var t in strati)
             {
                 if (t.ponte) Ponte(t, solid, mats, nav);
-                else yield return Giro(t, solid, mats);
+                else yield return Giro(t, solid, mats, nav);
                 yield return null;
             }
             if (data.rampe != null)
@@ -92,7 +93,7 @@ namespace Salento.World
         }
 
         /// <summary>I muri di uno strato: un pianoro li ha verso fuori, un fossato verso dentro.</summary>
-        static System.Collections.IEnumerator Giro(Rilievo.Terrapieno t, MeshBatcher solid, SalentoMaterials mats)
+        static System.Collections.IEnumerator Giro(Rilievo.Terrapieno t, MeshBatcher solid, SalentoMaterials mats, List<Mesh> nav)
         {
             var g = t.giro;
             int n = g.Length;
@@ -102,7 +103,7 @@ namespace Salento.World
             // verso la parte bassa
             Vector2 Fuori(int i) { Vector2 d = (g[(i + 1) % n] - g[i % n]).normalized; return new Vector2(d.y, -d.x) * verso; }
 
-            bool strada = t.genere == Rilievo.Terrapieno.Strada;
+            bool strada = t.genere == Rilievo.Terrapieno.Strada, marina = t.genere == Rilievo.Terrapieno.Lungomare;
             var fila = new List<Vector2>();        // strada: il filo del parapetto da una porta all'altra
             // si parte da un lato dopo una porta, così ogni tratto di muro è intero
             int da = 0;
@@ -139,6 +140,14 @@ namespace Salento.World
                         fila.Clear();
                         yield return null;
                     }
+                    continue;
+                }
+                if (marina)
+                {
+                    bool aperto = tipo != Rilievo.Terrapieno.Muro;
+                    MuroMarina(t, st, f, aperto, t.lati[prima] != tipo, t.lati[dopo] != tipo, solid, mats);
+                    if (tipo == Rilievo.Terrapieno.Scala) Scaletta(t, a, b, f, solid, mats, nav);
+                    if (k % 24 == 23) yield return null;
                     continue;
                 }
                 Tratto(t, t.altro[i], st, f, tipo == Rilievo.Terrapieno.Varco,
@@ -269,6 +278,77 @@ namespace Salento.World
         static void Tappo(float q, Punto x, Vector2 verso, MeshBuilder mb)
         {
             Muro(mb, F(x, 0f, q - 0.5f), F(x, 0f, q + Parapetto), F(x, -Spesso, q + Parapetto), F(x, -Spesso, q - 0.5f), new Vector3(verso.x, 0f, verso.y), 0f, Spesso);
+        }
+
+        // ------------------------------------------------------------------ lungomare (Santa Maria al Bagno)
+
+        /// <summary>Muretto del lungomare: ci si siede e si scavalca (Ped.TryVault).</summary>
+        const float Muretto = 0.75f, SpessoMuretto = 0.45f;
+
+        /// <summary>Il muro dritto fra la passeggiata e gli scogli, col muretto sopra e la copertina di pietra.</summary>
+        static void MuroMarina(Rilievo.Terrapieno t, Punto[] st, Vector2 fuori, bool aperto, bool tappoDa, bool tappoA, MeshBatcher solid, SalentoMaterials mats)
+        {
+            var muro = solid.Get(mats.Mura); muro.posata = true;
+            var cordone = solid.Get(mats.MuraCordone); cordone.posata = true;
+            Vector3 nf = new Vector3(fuori.x, 0f, fuori.y);
+            const float S = SpessoMuretto;
+            for (int j = 0; j + 1 < st.Length; j++)
+            {
+                Punto a = st[j], b = st[j + 1];
+                float qa = t.Quota(a.p.x, a.p.y), qb = t.Quota(b.p.x, b.p.y);
+                float Piede(Punto x) => Rilievo.QuotaBassa(x.p.x + x.n.x * 0.6f, x.p.y + x.n.y * 0.6f) - 0.5f;
+                float su = aperto ? 0f : Muretto;
+                Muro(muro, F(a, 0f, Mathf.Min(Piede(a), qa - 0.3f)), F(a, 0f, qa + su), F(b, 0f, qb + su), F(b, 0f, Mathf.Min(Piede(b), qb - 0.3f)), nf, a.s, b.s);
+                if (aperto) continue;
+                Muro(muro, F(a, -S, qa - 0.3f), F(a, -S, qa + su), F(b, -S, qb + su), F(b, -S, qb - 0.3f), -nf, a.s, b.s);
+                // copertina: un dito in fuori dai due lati, alta otto centimetri
+                float ca = qa + su, cb = qb + su;
+                Faccia(cordone, F(a, 0.05f, ca + 0.08f), F(a, -S - 0.05f, ca + 0.08f), F(b, -S - 0.05f, cb + 0.08f), F(b, 0.05f, cb + 0.08f), Vector3.up, a.s, b.s);
+                Faccia(cordone, F(a, 0.05f, ca), F(a, 0.05f, ca + 0.08f), F(b, 0.05f, cb + 0.08f), F(b, 0.05f, cb), nf, a.s, b.s);
+                Faccia(cordone, F(a, -S - 0.05f, ca), F(a, -S - 0.05f, ca + 0.08f), F(b, -S - 0.05f, cb + 0.08f), F(b, -S - 0.05f, cb), -nf, a.s, b.s);
+            }
+            if (aperto) return;
+            void Capo(Punto x, Vector2 verso)
+            {
+                float q = t.Quota(x.p.x, x.p.y);
+                Muro(muro, F(x, 0.05f, q - 0.5f), F(x, 0.05f, q + Muretto + 0.08f), F(x, -S - 0.05f, q + Muretto + 0.08f), F(x, -S - 0.05f, q - 0.5f), new Vector3(verso.x, 0f, verso.y), 0f, S);
+            }
+            if (tappoDa) Capo(st[0], st[0].p - st[st.Length - 1].p);
+            if (tappoA) Capo(st[st.Length - 1], st[st.Length - 1].p - st[0].p);
+        }
+
+        /// <summary>Scaletta di pietra dritta davanti a un'apertura del muretto: scende verso il mare finché trova gli scogli o la sabbia.</summary>
+        static void Scaletta(Rilievo.Terrapieno t, Vector2 a, Vector2 b, Vector2 fuori, MeshBatcher solid, SalentoMaterials mats, List<Mesh> nav)
+        {
+            const float Alzata = 0.17f, Pedata = 0.30f;
+            var muro = solid.Get(mats.Mura); muro.posata = true;
+            var piano = solid.Get(mats.MuraPiano); piano.posata = true;
+            Vector3 nf = new Vector3(fuori.x, 0f, fuori.y), lungo = new Vector3(b.x - a.x, 0f, b.y - a.y);
+            float largo = lungo.magnitude, cima = Mathf.Min(t.Quota(a.x, a.y), t.Quota(b.x, b.y));
+            lungo /= largo;
+            Vector3 P(float x, float d, float y) => new Vector3(a.x, 0f, a.y) + lungo * x + nf * d + Vector3.up * y;
+            float Terra(float d)
+            {
+                Vector3 p = P(0f, d, 0f), m = P(largo * 0.5f, d, 0f), q = P(largo, d, 0f);
+                return Mathf.Max(Rilievo.QuotaBassa(m.x, m.z), Mathf.Min(Rilievo.QuotaBassa(p.x, p.z), Rilievo.QuotaBassa(q.x, q.z)));
+            }
+            int n = 1;
+            while (n < 60 && cima - n * Alzata > Terra(n * Pedata) + 0.05f) n++;
+            float Giu(float d) => Mathf.Min(Terra(d), cima - Alzata) - 0.6f;
+            for (int k = 0; k < n; k++)
+            {
+                float y = cima - k * Alzata, d0 = k * Pedata, d1 = d0 + Pedata, y1 = y - Alzata;
+                Muro(muro, P(0f, d0, y1), P(0f, d0, y), P(largo, d0, y), P(largo, d0, y1), nf, 0f, largo);
+                Faccia(piano, P(0f, d0, y1), P(0f, d1, y1), P(largo, d1, y1), P(largo, d0, y1), Vector3.up, 0f, largo);
+                Muro(muro, P(0f, d0, Giu(d0)), P(0f, d0, y1), P(0f, d1, y1), P(0f, d1, Giu(d1)), -lungo, d0, d1);
+                Muro(muro, P(largo, d0, Giu(d0)), P(largo, d0, y1), P(largo, d1, y1), P(largo, d1, Giu(d1)), lungo, d0, d1);
+            }
+            float fine = n * Pedata, ultimo = cima - n * Alzata;
+            Muro(muro, P(0f, fine, Giu(fine)), P(0f, fine, ultimo), P(largo, fine, ultimo), P(largo, fine, Giu(fine)), nf, 0f, largo);
+            var navm = new MeshBuilder();
+            Faccia(navm, P(0f, -0.3f, cima + 0.02f), P(0f, 0f, cima + 0.02f), P(largo, 0f, cima + 0.02f), P(largo, -0.3f, cima + 0.02f), Vector3.up, 0f, largo);
+            Faccia(navm, P(0f, 0f, cima + 0.02f), P(0f, fine, ultimo + 0.02f), P(largo, fine, ultimo + 0.02f), P(largo, 0f, cima + 0.02f), Vector3.up, 0f, largo);
+            nav?.Add(navm.ToMesh("NavMesh scaletta"));
         }
 
         // ------------------------------------------------------------------ strade rialzate (il ponte del Seicento)
@@ -657,6 +737,15 @@ namespace Salento.World
                 Vector3 destra = new Vector3(d.z, 0f, -d.x);
                 float Gira(int j) => j <= 0 || j >= asse.Count - 1 ? 0f
                     : Mathf.Sign(Vector3.Dot(Vector3.Cross(asse[j] - asse[j - 1], asse[j + 1] - asse[j]), Vector3.up));   // +1 = a destra
+                // di quanto si allungano (fuori) e si accorciano (dentro) i bordi all'angolo: mezza larghezza se la curva è a 90 gradi
+                float Angolo(int j)
+                {
+                    if (j <= 0 || j >= asse.Count - 1) return 0f;
+                    Vector3 p = asse[j] - asse[j - 1], q = asse[j + 1] - asse[j];
+                    p.y = q.y = 0f;
+                    return m * Mathf.Min(1f, Mathf.Tan(Vector3.Angle(p, q) * 0.5f * Mathf.Deg2Rad));
+                }
+                float qui = Angolo(i), dopo = Angolo(i + 1);
                 bool primo = i == 0, ultimo = i == asse.Count - 2;
                 Vector3 P(float u, float o, float su)
                 {
@@ -666,7 +755,7 @@ namespace Salento.World
                     return p;
                 }
                 // piano: arriva fino al bordo del pezzo dopo (il pianerottolo è in piano)
-                float u0 = primo ? 0f : -m, u1 = ultimo ? lungo : lungo + m;
+                float u0 = -qui, u1 = lungo + dopo;
                 foreach (var (c0, c1) in new[] { (u0, 0f), (0f, lungo), (lungo, u1) })
                 {
                     if (c1 - c0 < 0.01f) continue;
@@ -675,7 +764,8 @@ namespace Salento.World
                 }
                 for (int lato = -1; lato <= 1; lato += 2)
                 {
-                    float v0 = primo ? 0f : Gira(i) == lato ? m : -m, v1 = ultimo ? lungo : Gira(i + 1) == lato ? lungo - m : lungo + m;
+                    if (lato == r.senza) continue;             // di qua c'è già il muro del lungomare
+                    float v0 = Gira(i) == lato ? qui : -qui, v1 = Gira(i + 1) == lato ? lungo - dopo : lungo + dopo;
                     int pezzi = Mathf.Max(1, Mathf.CeilToInt((v1 - v0) / 4f));
                     Vector3 fuori = destra * lato;
                     float o = m * lato, oi = (m - Muretto) * lato;

@@ -9,6 +9,11 @@ Scrive Tools/dbt_cache/<paese>_quote.json: [[x, y, quota], ...] in metri dal cen
 dove c'è, al posto delle quote al piede delle case della Carta Tecnica: quelle sono prese nell'angolo più basso di ogni isolato, e
 in un paese in collina con le vie in cresta (Ugento) il terreno veniva anche quattro metri troppo basso.
 
+    python3 Tools/quote_vie.py --riva santamaria          # solo la riva: spiagge, scogli e opere portuali (strati 27 e 31)
+
+Con --riva scrive Tools/dbt_cache/<paese>_riva.json: le quote dei bordi di spiagge, scogli e moli, sul lato dell'acqua e su quello
+della terra. Servono dove il lungomare ha il suo livello ("lungomare" in sorgenti/terrapieni.json).
+
 I bordi delle vie corrono spesso su un muro: il punto si sposta di 35 cm verso la strada (o fuori dalla casa), così si sa di quale
 livello è la quota. Ogni lato lungo si divide in pezzi da 8 metri. Per riscaricare cancella il file.
 Dati © Regione Puglia - SIT Puglia (DBT Multiscala 2006).
@@ -25,6 +30,7 @@ import altezze_dbt  # noqa: E402
 import zona  # noqa: E402
 
 VIE = (51, 50, 48)          # circolazione veicolare, pedonale, viabilità mista secondaria
+RIVA = (27, 31)             # spiagge e scogli, opere portuali
 DENTRO, PASSO = 0.35, 8.0
 
 
@@ -43,10 +49,32 @@ def lungo(giro, verso, passo):
             yield [round(x - (b[1] - a[1]) / lato * s, 1), round(y + (b[0] - a[0]) / lato * s, 1), round(z, 2)]
 
 
+def riva(argv, paesi, cos0):
+    for nome in argv:
+        t = paesi[nome]
+        f = os.path.join(altezze_dbt.CACHE, nome + "_riva.json")
+        if os.path.exists(f):
+            print(f"{nome}: c'è già {os.path.relpath(f)}")
+            continue
+        mezzo = zona.mezzo(t) + 50
+        dlat, dlon = mezzo / 110574.0, mezzo / (111320.0 * cos0)
+        punti = set()
+        for k in RIVA:
+            for o in altezze_dbt.interroga(t["lon"] - dlon, t["lat"] - dlat, t["lon"] + dlon, t["lat"] + dlat, strato=k, campi="OBJECTID"):
+                for r in o["geometry"]["rings"]:
+                    punti |= {(round((p[0] - t["lon"]) * 111320.0 * cos0, 1), round((p[1] - t["lat"]) * 110574.0, 1), round(p[2], 2)) for p in r}
+        punti = sorted(p for p in punti if zona.fuori(t, p[0], p[1]) < 50)
+        json.dump(punti, open(f, "w"), separators=(",", ":"))
+        print(f"{nome}: {len(punti)} quote sulla riva, {os.path.getsize(f) // 1024} KB")
+
+
 def main(argv):
     mondo = json.load(open(os.path.join(altezze_dbt.RES, "world.json"), encoding="utf-8-sig"))
     cos0 = math.cos(math.radians(mondo["origin"]["lat"]))
     paesi = {t["id"]: t for t in mondo["towns"]}
+    if "--riva" in argv:
+        riva([a for a in argv if a != "--riva"], paesi, cos0)
+        return
     for nome in argv:
         t = paesi[nome]
         f = os.path.join(altezze_dbt.CACHE, nome + "_quote.json")

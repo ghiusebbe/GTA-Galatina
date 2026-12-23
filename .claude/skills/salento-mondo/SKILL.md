@@ -78,6 +78,12 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   a piedi o in auto: lo scalino stampato deve restare sotto i 15 cm. `muriVia`, `vieVia`, `vie` aggiustano muri e strade di OSM; `vernici` =
   colore vero delle case che si riconoscono; `posti` = parcheggi disegnati sulle chianche, senza asfalto. Un pendio liscio al posto di un
   muro si nota subito: **prima di dire che le quote sono giuste, guarda nelle foto se ci sono muri e scale**.
+- **Lungomare di una marina** (Santa Maria al Bagno): stesso file, voce con `lungomare`. Prima `python3 Tools/quote_vie.py <paese>` e
+  `quote_vie.py --riva <paese>` (quote di vie e di scogli). `filo` = la linea del muro, con la **terra a sinistra** (di solito il `city_wall` di OSM);
+  `dietro` = la chiusura nell'entroterra, ad almeno 70 m dal muro; `varchi` = imboccature delle rampe; `scale` = [x, y, larghezza] in mezzo a un lato
+  del filo, almeno mezzo metro lontano dai vertici e **mai davanti a una casa o a un chiosco**; `rampe` con le quote: capo e fine devono dare quelle stampate da `genera_rilievo.py`
+  (se no scrive ATTENZIONE). Qui il muro nasce da solo e il suolo resta quello del paese. Le scalinate vere si trovano fra i `sentieri` di genere `gradini`.
+  Dopo `natura_paesi.py`, che rimette quelle di OSM, rilancia `terrapieni.py`.
 - `ingombro` in un luogo con modello: la pianta che i passanti evitano, al posto del rettangolo intero (serve quando nel mezzo si cammina).
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
   [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri` (e a Leuca la forma dei
@@ -183,6 +189,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/riempi_isolati.py -- <id paese>             # poi: le case vere che mancano ancora
 "$B" -b --python Tools/altezze_ctr.py -- <id paese>                # poi: altezza vera casa per casa (dopo, a Gallipoli e Otranto: terrapieni.py)
 python3 Tools/stacca_case.py nardo_piazza                          # solo Nardò, poi: case divise dietro Piazza Salandra
+python3 Tools/fondi_aerea.py <id paese>                             # poi: asfalto o pietra dal colore della foto aerea
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
