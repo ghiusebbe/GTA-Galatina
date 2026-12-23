@@ -663,6 +663,7 @@ namespace Salento.Core
         {
             m_entering = true;
             Vector3 door = FindSafeExitPosition(car);
+            Vector3 autoDa = car.transform.position;
             if (m_cc != null) m_cc.enabled = false;
             transform.position = door;
             transform.rotation = Quaternion.Euler(0, car.transform.eulerAngles.y, 0);
@@ -672,7 +673,12 @@ namespace Salento.Core
             Gesto("Entra", 0.9f);
             yield return new WaitForSeconds(0.8f);
             m_entering = false;
-            if (!IsDead && !car.IsWrecked && (car.transform.position - door).sqrMagnitude < 9f) EnterVehicle(car);
+            // L'auto è ancora lì? Si guarda di quanto si è spostata lei (un'auto del traffico che riparte), non quanto dista
+            // dal posto dove aspetta chi sale: fra due muri quel posto è dietro o davanti all'auto, a 3,2 m dal centro, e
+            // con il vecchio limite di 3 m dallo sportello lì non si saliva mai (si restava a piedi nel vicolo).
+            // Nel frattempo può anche essere sparita (traffico tolto) o lui può essere salito su una barca lì accanto.
+            if (car == null || IsDead || IsInCraft || car.IsWrecked) yield break;
+            if ((car.transform.position - autoDa).sqrMagnitude < 2.5f * 2.5f) EnterVehicle(car);
         }
 
         /// <summary>Il carabiniere derubato insegue il ladro; il civile scappa invece di restare impalato.</summary>

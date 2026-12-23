@@ -73,11 +73,11 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   proiezione.py         da coordinate vere a coordinate di gioco, la stessa formula di GeoProjection.cs
   genera_cartelli.py    cartelli delle superstrade e loro posizioni (cartelli.json): dopo genera_minimappa.py se cambiano le strade
   porti.py              riva vera e porti dei paesi di mare: scogli, spiagge, banchine, pontili, barche, fanali (dati in Tools/sorgenti/porti.json)
-  terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie), e piazze e vie su più livelli (Tuglie, Via Roma a Casarano, attorno al castello di Ugento); Tools/sorgenti/terrapieni.json: dopo porti.py, prima di genera_rilievo.py
+  terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie), e piazze e vie su più livelli (Tuglie, Via Roma e Piazza Umberto I a Casarano, attorno al castello di Ugento); Tools/sorgenti/terrapieni.json: dopo porti.py, prima di genera_rilievo.py
   aeroporto.py          pianta della base aerea di Galatina dai dati veri (Tools/sorgenti/aeroporto): aeroporto.json e la sagoma del luogo
   avieri_divisa.py      divisa mimetica degli avieri, ridipinta su quella dei carabinieri
   genera_rilievo.py     quote vere del terreno (rilievo.bytes): rilanciarlo se cambiano costa, paesi, luoghi, strade o mura
-  quote_vie.py          quote vere di vie, case e muri di un paese dal DBT della Regione Puglia (Tools/dbt_cache/<paese>_quote.json, per ora Ugento): se il file c'è, genera_rilievo.py lo usa
+  quote_vie.py          quote vere di vie, case e muri di un paese dal DBT della Regione Puglia (Tools/dbt_cache/<paese>_quote.json, per ora Ugento, Casarano e Tuglie): se il file c'è, genera_rilievo.py lo usa
   monumenti.py          la forma vera di ogni monumento (statua, busto, croce, caduti...) da OpenStreetMap; lo usa dettagli_citta.py
   natura_paesi.py       verde vero dentro un paese, albero per albero, con spiagge, scoglio, sentieri e scalinate (Leuca e le sei marine): sempre per ultimo, dopo viabilita.py
   genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia
@@ -87,6 +87,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/leuca_papa.py  la statua di papa Benedetto XVI a Leuca, senza Blender
   modelli/leuca_faro.py  il faro di Leuca, senza Blender
   modelli/leuca_cascata.py  cascata e scalinate di Leuca, senza Blender: modello, acqua, livelli del terreno e piante (l'acqua la muove World/Cascata.cs)
+  modelli/livelli.py    attrezzi per i paesi su più livelli, senza Blender: gradini, muri a filari, parapetti e facce fra un livello e l'altro; li usano casarano_scalinate.py e ugento_muri.py
   modelli/arbusti.py    oleandri, lentischi e palme nane leggeri per aiuole e giardini, senza Blender
   fbx_modello.py        rifà forme e colori di un modello dentro il suo FBX, senza Blender: nomi e prefab restano gli stessi
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender

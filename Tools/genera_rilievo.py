@@ -280,6 +280,18 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     return alta
 
 
+def lungo_vie(paese, x, y, oltre=2.5):
+    """Quali punti (metri dal centro del paese) stanno su una via o al massimo a `oltre` metri dal suo bordo."""
+    vicino = np.zeros(len(x), bool)
+    for w in json.load(open(os.path.join(RES, "towns", paese + ".json"), encoding="utf-8-sig"))["ways"]:
+        v = np.array(w["points"], np.float64).reshape(-1, 2)
+        for (ax, ay), (bx, by) in zip(v[:-1], v[1:]):
+            lungo = max((bx - ax) ** 2 + (by - ay) ** 2, 1e-6)
+            u = np.clip(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / lungo, 0.0, 1.0)
+            vicino |= np.hypot(x - ax - u * (bx - ax), y - ay - u * (by - ay)) < w["width"] / 2 + oltre
+    return vicino
+
+
 def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     """Corregge il terreno di un paese con le quote al piede delle case (Carta Tecnica Regionale 1:5.000, Regione Puglia) oppure,
     dove c'è dbt_cache/<paese>_quote.json (Tools/quote_vie.py), con le quote dei bordi delle vie e di tutti gli angoli delle case.
@@ -300,10 +312,18 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
         for t in terrapieni.sorgenti().get(p["id"], {}).get("strati", []):
             buoni &= ~terrapieni.dentro(t["giro"], P[:, 0], P[:, 1])
     scarto = q - campiona(h, r, c)
+    attorno, stona = (20, 1.8) if fitte else (45, 5.0)
+    fila = np.argsort(px)                                # in fila da ponente a levante: si guardano solo i punti vicini
+    da, a_ = np.searchsorted(px[fila], px - attorno), np.searchsorted(px[fila], px + attorno, side="right")
     for i in range(len(q)):                              # una quota letta male non fa una buca: via chi stona coi vicini
-        v = (np.hypot(px - px[i], pz - pz[i]) < (20 if fitte else 45)) & buoni
-        buoni[i] &= v.sum() < 4 or abs(scarto[i] - np.median(scarto[v])) < (1.8 if fitte else 5.0)
-    px, pz, q, r, c = px[buoni], pz[buoni], q[buoni], r[buoni], c[buoni]
+        v = fila[da[i]:a_[i]]
+        v = v[(np.hypot(px[v] - px[i], pz[v] - pz[i]) < attorno) & buoni[v]]
+        buoni[i] &= len(v) < 4 or abs(scarto[i] - np.median(scarto[v])) < stona
+    conta = np.ones(len(q))
+    cortili = terrapieni.sorgenti().get(p["id"], {}).get("pesoCortili", 1.0)
+    if fitte and cortili < 1.0:                          # dove le case stanno più in basso della via, comanda la via: se no viene storta
+        conta[~lungo_vie(p["id"], P[:, 0], P[:, 1])] = cortili
+    px, pz, q, r, c, conta = px[buoni], pz[buoni], q[buoni], r[buoni], c[buoni], conta[buoni]
     qui = np.argwhere(peso > 0)
     a0, b0 = qui.min(axis=0)
     a1, b1 = qui.max(axis=0) + 1
@@ -315,7 +335,7 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     for raggio in (70.0, 32.0, 18.0) + ((13.0, 13.0, 13.0) if fitte else ()):
         s = q - campiona(nuovo, r, c)
         wx = np.exp(-(X[a0, b0:b1][:, None] - px) ** 2 / (2 * raggio * raggio))      # la campana si divide in x e z: molto più svelto
-        wz = np.exp(-(Z[a0:a1, b0][:, None] - pz) ** 2 / (2 * raggio * raggio))
+        wz = np.exp(-(Z[a0:a1, b0][:, None] - pz) ** 2 / (2 * raggio * raggio)) * conta
         nuovo[zona_] += (wz * s) @ wx.T / (wz @ wx.T + 0.4)
     dopo = q - campiona(nuovo, r, c)
     print(f"{p['id']}: terreno corretto su {len(q)} quote misurate; scarto medio {-medio:+.1f} m, attorno alla media 90% entro "
