@@ -5,7 +5,6 @@ Coordinate e codici: OpenStreetMap (`w` = sagoma, `n` = punto). "Vista" = foto a
 
 | # | Paese | OSM | Lat, lon | Foto libere (Wikimedia Commons) | Che cos'è |
 |---|---|---|---|---|---|
-| 4 | Galatone | w410272637 | 40.1497030, 18.0707217 | una: "File:Monumento ai caduti, Galatone (LE).jpg", pubblico dominio, 2008. Esiste, non vista (errore 429) | **Pista**: allegoria della morte del soldato |
 | 5 | Copertino | w286634418 | 40.2718479, 18.0488999 | nessuna trovata | da vedere |
 | 6 | Gallipoli | n4800645658 | 40.0563849, 17.9882798 | nessuna trovata | **Pista**: fontana con obelisco, inaugurata nel 1924 |
 | 7 | Gallipoli, Caduti del Mare | n4083169794 | 40.0567726, 17.9842425 | nessuna trovata | da vedere |
@@ -15,12 +14,14 @@ Coordinate e codici: OpenStreetMap (`w` = sagoma, `n` = punto). "Vista" = foto a
 | 11 | Ugento, seconda guerra | n13092939207 | 39.9318536, 18.1589151 | nessuna sicura (tre "Ugento - Comune di Ugento - 2023-09-22" non aperte) | da vedere |
 
 **Da quale partire**: nessuno di questi ha abbastanza foto libere per misurarlo. Prima cerca articoli di restauro, blog e associazioni locali (a Casarano sono bastati); poi chiedi all'utente tre o quattro
-foto (davanti, di lato, dietro, primo piano della figura). Dal 5 in giù servono solo foto sue.
+foto (davanti, di lato, dietro, primo piano della figura). Qui servono solo foto sue. A Galatone, per la base,
+è servito un fermo immagine di un telegiornale locale: si guarda e si misura, ma ha tutti i diritti riservati e non entra né nel progetto né nell'anteprima.
 
 ## Da sapere
 
 - **Schede del Catalogo generale dei beni culturali** (`sigecweb.beniculturali.it/sigec/item/print/<codice>`): il 22/12/2026 rispondevano tutte 503. Quando tornano hanno
   misure, autore e materiali. Da provare per Lecce e gli altri paesi: ICCD11428808, ICCD11428817, ICCD12428563, ICCD14311218, ICCD14311178.
+- **Commons**: l'originale può rispondere 429 ("use thumbnail sizes") mentre la miniatura da 1280 si scarica subito.
 - `rete.comuni-italiani.it` ha la pagina solo per Galatina: per gli altri paesi dà 404.
 
 ## Altri, oltre ai caduti
@@ -40,5 +41,6 @@ foto (davanti, di lato, dietro, primo piano della figura). Dal 5 in giù servono
 | Lecce | `lecce_caduti` | 23/12/2026, non ancora visto in gioco; il retro è stimato: una foto da dietro lo migliorerebbe |
 | Casarano | `casarano_caduti` | 23/12/2026, non ancora visto in gioco; il retro è stimato: una foto da dietro lo migliorerebbe |
 | Soleto | `soleto_caduti` | 23/12/2026, non ancora visto in gioco; una foto sola, di fronte: retro e sporgenze stimati |
+| Galatone | `galatone_caduti` | 23/12/2026, non ancora visto in gioco; una foto intera sola, di fronte: fianchi e retro stimati |
 | Tuglie | `tuglie_monumento_caduti` | 22/12/2026, fatto con la piazza da un'altra sessione |
 | Leuca | `leuca_colonna`, `leuca_porticato`, `leuca_croce_1901`, `leuca_croce_pietrina`, `leuca_colonna_romana` | 23/12/2026, senza Blender (statua con `Tools/modelli/scolpire.py`), non ancora visti in gioco |
