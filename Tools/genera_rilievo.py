@@ -15,8 +15,9 @@ perché le distanze sono accorciate.
 
 Poi:
   - paesi in MISURATI: il terreno passa per le quote al piede delle case della Carta Tecnica Regionale (Tools/ctr_cache/).
-    Il satellite ha un punto ogni 30 m e comprende i tetti: resta 2-3 m più alto dappertutto (non si nota) e liscia i gradini
-    delle colline (a Tuglie la salita dietro piazza Garibaldi, 10 m in 60, era quasi sparita);
+    Il satellite ha un punto ogni 30 m e comprende i tetti: resta 2-4 m più alto, fa gobbe che non ci sono e liscia i gradini
+    delle colline (a Tuglie la salita dietro piazza Garibaldi, 10 m in 60, era quasi sparita). Lì i monumenti stanno alla quota
+    vera della strada (castelli col fossato: quella attorno allo scavo) e le strade fra i paesi entrano alla quota della via;
   - costa: su spiagge, banchine e rive basse la terra arriva al mare a quota 0; dove la costa vera è di roccia e a
     picco resta alta fino all'orlo (fino a ALTA_MAX, vedi scogliere()) e la parete la costruisce Scripts/World/Riva.cs;
   - porti: piano a pelo d'acqua attorno ai luoghi "porto";
@@ -67,7 +68,10 @@ ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
 FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
 STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le loro colline si fermano a 150 m dal bordo
-MISURATI = {"tuglie"}        # paesi col terreno corretto sulle quote misurate della Carta Tecnica (vedi quote_misurate())
+# paesi col terreno corretto sulle quote misurate della Carta Tecnica (vedi quote_misurate()): tutti
+MISURATI = {"galatina", "noha", "soleto", "sogliano", "cutrofiano", "corigliano", "melpignano", "maglie", "lecce", "copertino",
+            "nardo", "galatone", "ugento", "casarano", "corsano", "tricase", "salice", "aradeo", "tuglie", "gallipoli", "otranto",
+            "castro", "leuca", "portocesareo", "sancataldo", "torrecolimena", "torresangiovanni", "santamaria", "sanfoca"}
 LUOGHI_IN_PIANO = {"castello", "palazzo", "piazza", "masseria", "cava", "pineta", "guglia", "frantoio", "fornace",
                    "porta", "faro", "pasticceria", "bar", "casa"}
 
@@ -275,20 +279,22 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     return alta
 
 
-def quote_misurate(h, x0, z0, X, Z, p, peso):
+def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     """Corregge il terreno di un paese con le quote al piede delle case (Carta Tecnica Regionale 1:5.000, Regione Puglia).
 
     Si sommano al terreno gli scarti dai punti misurati, in tre giri con un raggio sempre più stretto: dove non ci sono punti
-    resta lo scarto medio del paese. peso = 1 dentro il paese, 0 fuori."""
+    resta lo scarto medio del paese. peso = 1 dentro il paese, 0 fuori. scavi = giri dei fossati: le quote prese sul loro
+    fondo non contano (il fondo lo fa il modello del castello, il terreno deve restare alla quota della strada)."""
     f = os.path.join(QUI, "ctr_cache", p["id"] + ".json")
     P = np.array(json.load(open(f, encoding="utf-8"))["piedi"], np.float64)
     px, pz, q = p["cx"] + P[:, 0], p["cz"] + P[:, 1], P[:, 2]
     r, c = (pz - z0) / CELLA, (px - x0) / CELLA
-    vicini = np.hypot(px[:, None] - px[None], pz[:, None] - pz[None])
     buoni = (q > 0.5) & (campiona(peso, r, c) > 0.5)     # solo dentro il paese: fuori la mappa è in scala ridotta
+    for giro in scavi:
+        buoni &= ~terrapieni.dentro(giro, px, pz)
     scarto = q - campiona(h, r, c)
     for i in range(len(q)):                              # una quota letta male non fa una buca: via chi stona coi vicini
-        v = (vicini[i] < 45) & buoni
+        v = (np.hypot(px - px[i], pz - pz[i]) < 45) & buoni
         buoni[i] &= v.sum() < 4 or abs(scarto[i] - np.median(scarto[v])) < 5.0
     px, pz, q, r, c = px[buoni], pz[buoni], q[buoni], r[buoni], c[buoni]
     qui = np.argwhere(peso > 0)
@@ -301,8 +307,9 @@ def quote_misurate(h, x0, z0, X, Z, p, peso):
     nuovo[zona_] += medio
     for raggio in (70.0, 32.0, 18.0):
         s = q - campiona(nuovo, r, c)
-        w = np.exp(-((X[zona_][..., None] - px) ** 2 + (Z[zona_][..., None] - pz) ** 2) / (2 * raggio * raggio))
-        nuovo[zona_] += (w * s).sum(axis=-1) / (w.sum(axis=-1) + 0.4)
+        wx = np.exp(-(X[a0, b0:b1][:, None] - px) ** 2 / (2 * raggio * raggio))      # la campana si divide in x e z: molto più svelto
+        wz = np.exp(-(Z[a0:a1, b0][:, None] - pz) ** 2 / (2 * raggio * raggio))
+        nuovo[zona_] += (wz * s) @ wx.T / (wz @ wx.T + 0.4)
     dopo = q - campiona(nuovo, r, c)
     print(f"{p['id']}: terreno corretto su {len(q)} quote misurate; scarto medio {-medio:+.1f} m, attorno alla media 90% entro "
           f"{np.percentile(np.abs(prima - medio), 90):.1f} m -> ora 90% entro {np.percentile(np.abs(dopo), 90):.1f} m")
@@ -385,9 +392,16 @@ def main():
         resto *= 1.0 - w
     h = (somma + resto * h) / (pesi + resto)
     h = np.maximum(sfoca(h, 0.8), 0.0)
+    scavi = {}                                           # luogo -> giro del suo fossato
+    for poi in mondo["pois"]:
+        if poi.get("scavo"):
+            p, o = per_id[poi["town"]], poi.get("offset") or {}
+            x = p["cx"] + (poi["lon"] - p["lon"]) * M_LON * cos0 + o.get("x", 0)
+            z = p["cz"] + (poi["lat"] - p["lat"]) * M_LAT + o.get("y", 0)
+            scavi[poi["id"]] = [(x + float(a), z + float(b)) for a, b in (v.split(",") for v in poi["scavo"].split(";"))]
     for p in paesi:
         if p["id"] in MISURATI:
-            h = np.maximum(quote_misurate(h, x0, z0, X, Z, p, p["peso"]), 0.0)
+            h = np.maximum(quote_misurate(h, x0, z0, X, Z, p, p["peso"], scavi.values()), 0.0)
 
     # --- terra e mare a passo fine: costa in scala, costa vera (maschera) nei paesi di mare
     k = int(round(CELLA / FINE))
@@ -471,11 +485,25 @@ def main():
             if s:                                        # luogo su un pendio: quota e rampa decise a mano in world.json
                 spiana(h, x, z, s["piano"], s["raccordo"], s["quota"])
                 continue
+            giro = scavi.get(poi["id"])
+            if giro and poi.get("town") in MISURATI and np.ptp(np.array(giro), axis=0).min() > 40:
+                # castello col fossato: tutto in piano, fossato compreso, alla quota vera della strada che ha attorno
+                d = np.where(terrapieni.dentro(giro, X, Z), 0.0, terrapieni.distanza(list(zip(giro, giro[1:] + giro[:1])), X, Z))
+                q = float(np.median(h[(d > 0) & (d < 30) & terra_n]))
+                w = 1.0 - smoothstep(35.0, 85.0, d)
+                h[:] = h * (1 - w) + q * w
+                print(f"{poi['id']}: in piano a {q:.1f} m, la quota attorno al fossato")
+                continue
             # i modelli 3D sono rigidi e larghi (una chiesa è lunga 60 m): spiazzo più grande
             if poi.get("modello", poi["id"]) in modelli:
                 r = max(float(poi.get("clearRadius") or 0), 35.0) + 15.0
             else:
                 r = max(float(poi.get("clearRadius") or 0), 20.0) + 12.0
+            if poi.get("town") in MISURATI:              # qui il terreno è quello vero: il minimo, che il resto lo spiana il gioco
+                r = float(poi.get("clearRadius") or 0) if poi.get("modello", poi["id"]) in modelli else r - 12.0      # (Rilievo.Spiana)
+                r = max(12.0, min(r, 40.0))
+                spiana(h, x, z, r, r + 30.0)
+                continue
             spiana(h, x, z, r, r + 60.0)
 
     # --- aeroporto: tutta la base in piano a una quota sola, come quella vera (46-47 m da un capo all'altro della pista).
@@ -538,7 +566,8 @@ def main():
         stradine = {r["id"] for r in mondo["roads"] if "da" in r}
         spiazzi = [(*luogo(p), p["spianata"]) for p in mondo["pois"] if p.get("spianata")]
         fatte = []                                 # (vertici, metri lungo la strada, profilo): servono ai bivi
-        for s in json.load(open(strade, encoding="utf-8"))["roads"]:
+        # prima strade principali e binari, poi le stradine: ai bivi e ai passaggi a livello sono loro ad adattarsi
+        for s in sorted(json.load(open(strade, encoding="utf-8"))["roads"], key=lambda s: s["id"] in stradine):
             sale = pendenze.get(s["id"], PENDENZA_STRADA)
             pts = np.array(s["points"], np.float64).reshape(-1, 2)
             seg = np.hypot(*np.diff(pts, axis=0).T)
@@ -561,11 +590,13 @@ def main():
                             q = np.minimum(q, campiona(h, np.array([(capo[1] - z0) / CELLA]), np.array([(capo[0] - x0) / CELLA]))[0] + sale * metri)
             # bivi: chi si stacca da un'altra strada parte dalla sua quota, e da lì sale o scende con la pendenza giusta
             if not s.get("tipo"):
+                fissi = []                               # (metri lungo la strada, quota) che non si possono spostare
                 for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
                     for altri, al, at, aq, _ in fatte:
                         nodo = int(np.hypot(*(altri[1:-1] - capo).T).argmin()) + 1 if len(altri) > 2 else 0
                         if nodo and np.hypot(*(altri[nodo] - capo)) < 0.05:
                             quota = np.interp(al[nodo], at, aq)
+                            fissi.append((t[metri.argmin()], quota))
                             q = np.clip(q, quota - sale * metri, quota + sale * metri)
                 # stradine: al passaggio a livello stanno alla quota dei binari, senza salti subito dopo
                 for altri, _, at, aq, livelli in fatte if s["id"] in stradine else ():
@@ -573,6 +604,7 @@ def main():
                         d = np.hypot(px - X_[0], pz - X_[1])
                         if d.min() < PASSO:
                             quota = campiona_linea(altri, at, aq, X_)
+                            fissi.append((t[d.argmin()], quota))
                             metri = np.maximum(0, np.abs(t - t[d.argmin()]) - PASSO)
                             q = np.clip(q, quota - sale * metri, quota + sale * metri)
                 # luogo su uno spiazzo deciso a mano ("spianata"): la strada che ci passa sta alla sua quota
@@ -581,6 +613,14 @@ def main():
                     if d.min() < sp["piano"]:
                         metri = np.abs(t[:, None] - t[d < sp["piano"]]).min(axis=1)
                         q = np.clip(q, sp["quota"] - sale * metri, sp["quota"] + sale * metri)
+                # ai paesi misurati ci si attacca alla quota vera della via in cui si entra, non a quella media dei dintorni.
+                # Se da lì a un bivio o a un passaggio a livello il 10% non basta, la salita si fa su tutto il tratto: non in un punto
+                for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
+                    if any(abs(float(zona.fuori(p, *(capo - (p["cx"], p["cz"])).tolist()))) < 5 for p in paesi if p["id"] in MISURATI):
+                        quota = float(campiona(h, np.array([(capo[1] - z0) / CELLA]), np.array([(capo[0] - x0) / CELLA]))[0])
+                        qui = t[metri.argmin()]
+                        ripida = min(0.2, max([sale] + [abs(b - quota) / abs(a - qui) for a, b in fissi if abs(a - qui) > PASSO]))
+                        q = np.clip(q, quota - ripida * metri, quota + ripida * metri)
                 inc = s.get("incroci", [])
                 fatte.append((pts, lung, t, q, [(inc[i], inc[i + 1]) for i in range(0, len(inc), 7) if inc[i + 6] == 2]))
             mezza = {"rampa": 6, "raccordo": 9}.get(s.get("tipo"), larghezze.get(s["id"], 9)) * 0.5
@@ -597,7 +637,8 @@ def main():
         forza = (1.0 - smoothstep(32.0, 110.0, d_min)) * (acc_w > 0)
         # dentro i paesi le strade fra i paesi non ci sono (ci sono le vie vere): niente spianata
         for p in paesi:
-            forza *= smoothstep(p["r"] * 0.6, p["r"] * 0.8, zona.fuori(p, X - p["cx"], Z - p["cz"]) + p["r"])
+            da, a = (-50.0, 0.0) if p["id"] in MISURATI else (-p["r"] * 0.4, -p["r"] * 0.2)
+            forza *= smoothstep(da, a, zona.fuori(p, X - p["cx"], Z - p["cz"]))
         q_strada = acc_q / np.maximum(acc_w, 1e-300)
         h = h * (1 - forza) + q_strada * forza
     else:

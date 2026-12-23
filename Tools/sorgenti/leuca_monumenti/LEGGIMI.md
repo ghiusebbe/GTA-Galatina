@@ -46,4 +46,5 @@ Altezze: dalle proporzioni nelle foto, tarate sulla pianta di OpenStreetMap, e d
 
 - La colonna e un muretto ad archi erano dentro il modello della basilica: tolti da `leuca_basilica.fbx` con `Tools/togli_pezzo_fbx.py` (e dallo script in
   `Modelli/citta_salento.py`), coi gradini accorciati fin dove finisce la chiesa. Il file `.blend` va rifatto sul PC rilanciando lo script.
-- Il piazzale è in piano (`spianata` con `"netta": true` in `world.json`), come nella Carta Tecnica; prima scendeva di 6 m verso ovest.
+- Il piazzale è in piano (`spianata` con `"netta": true` in `world.json`), a 59,5 m: nella Carta Tecnica la basilica è a 61,3 e il
+  faro a 58,3. Prima scendeva di 8 m verso ovest.

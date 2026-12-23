@@ -38,8 +38,9 @@ il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e atto
 costa vera è di roccia e a picco resta alta fino all'orlo (`scogliere()`, massimo 26 m) e la parete la costruisce `Riva.cs`.
 Le spiagge le stende `Spiagge.cs` sopra il terreno e sotto l'acqua: chi posa qualcosa vicino alla riva chiede `Spiagge.Leggi` (quota della
 sabbia, metri dall'acqua) o `SalentoWorld.SullaSabbia`. Lidi e ombrelloni li mette `Lidi.cs`; per un posto da lasciare libero basta un `clearRadius`.
-Il satellite liscia i gradini delle colline (un punto ogni 30 m) e sta 2-3 m troppo alto: i paesi in `MISURATI` (`genera_rilievo.py`, per ora Tuglie) passano invece
-per le quote al piede delle case della Carta Tecnica (`Tools/ctr_cache/<paese>.json`, `piedi`). La stessa carta (`gronde`) dà le altezze vere dei tetti: usala per controllare un modello.
+Il satellite liscia i gradini delle colline (un punto ogni 30 m) e sta 2-4 m troppo alto: i paesi in `MISURATI` (`genera_rilievo.py`: tutti; un paese nuovo va aggiunto dopo
+`altezze_ctr.py`) passano invece per le quote al piede delle case della Carta Tecnica (`Tools/ctr_cache/<paese>.json`, `piedi`). Fra i `piedi` ci sono anche i fondi dei fossati: un castello
+col fossato deve avere il suo `scavo`, altrimenti finisce alla quota del fondo. Se cambi il terreno di un paese, le sue case comuni cambiano colore e porte (un sorteggio solo per paese). La stessa carta (`gronde`) dà le altezze vere dei tetti: usala per controllare un modello.
 Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono vere ma le distanze accorciate, quindi le
 salite sono più ripide del vero. Un modello su un pendio ripido vuole `"spianata": { "quota": m, "piano": raggio, "raccordo": raggio }` nel luogo
 (vedi `punta_palascia`): decide lui la quota e la rampa, altrimenti a monte del modello nasce una parete; anche la strada che ci passa entro `piano` si mette a quella quota. In riva al mare controlla che tutta

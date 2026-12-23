@@ -157,13 +157,15 @@ namespace Salento.World
             return hasLand ? firstLand : p;
         }
 
-        static bool IsFree(Vector3 q, float halfSize)
+        bool IsFree(Vector3 q, float halfSize)
         {
             // Controllo dall'alto: impedisce di spawnare dentro edifici OSM/procedurali cavi!
             if (Physics.Raycast(new Vector3(q.x, q.y + 60f, q.z), Vector3.down, out var hit, 65f, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (!hit.collider.gameObject.name.StartsWith("Terra")) return false;   // "Terra_..." e "Terra vera (costa)"
             }
+            // niente sotto i piedi perché lì il terreno è scavato (anfiteatro, fossato): chi compare a quota piazza cadrebbe giù
+            else if (InScavo(new Vector2(q.x, q.z))) return false;
             // scatola appoggiata alla pendenza: in salita non deve toccare il terreno a monte
             Vector3 su = Rilievo.Normale(q.x, q.z);
             return !Physics.CheckBox(q + su * 1.15f, new Vector3(halfSize, 1f, halfSize), Quaternion.FromToRotation(Vector3.up, su), ~0, QueryTriggerInteraction.Ignore);

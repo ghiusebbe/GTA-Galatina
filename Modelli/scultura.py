@@ -925,12 +925,13 @@ def lontano_fine(ob, nome):
     cc.hide_render = True
 
 
-def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None, occhi=()):
+def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None, occhi=(), suolo=0.0):
     """toglie le facce che nessuno può vedere (retro dei pezzi appoggiati al muro, solidi uno dentro l'altro, sotto terra):
     da punti sparsi su ogni faccia si lanciano raggi; se nessuno esce all'aperto la faccia non serve.
     tieni(centro) = True dove non si tocca niente: gli interni in cui si entra, che il cielo non lo vedono.
     occhi = punti (x, y, z) in cui può stare chi guarda dentro un cortile o un fossato: resta tutto quello che si vede da lì, anche il
-    sotto delle cornici, che ha davanti il pavimento e quindi non "esce all'aperto"."""
+    sotto delle cornici, che ha davanti il pavimento e quindi non "esce all'aperto".
+    suolo = quota del fondo per i modelli scavati (un'arena, un ipogeo scoperto): sotto zero una faccia si vede se guarda il cielo."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     bm = bmesh.new()
@@ -955,11 +956,13 @@ def togli_nascoste(ob, passo=0.35, raggi=22, tieni=None, occhi=()):
                 punti += [c.lerp(e, 0.97 * (w + 1) / m) for w in range(m)]
         for p in punti:
             o = p + n * 0.002
-            if o.z < 0.001:
+            if o.z < suolo + 0.001:
                 continue
             for d in sfera:
+                if o.z < 0.001 and d.z < 0.3:
+                    continue
                 if d.dot(n) > 0.05 and albero.ray_cast(o, d)[0] is None:
-                    if d.z > -0.02 or o.z + d.z / max(1e-6, -d.z) * o.z >= -0.01:
+                    if o.z < 0.001 or d.z > -0.02 or o.z + d.z / max(1e-6, -d.z) * o.z >= -0.01:
                         return True
             for e in occhi:
                 v = e - o

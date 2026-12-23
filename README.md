@@ -29,7 +29,7 @@ sono quelli veri; la storia, le persone e le marche sono inventate. È ancora in
 
 ![La mappa del gioco con i 29 paesi, le superstrade, la ferrovia e la base aerea](Docs/Salento/minimappa.png)
 
-**I monumenti sono modellati sul vero**, misurati da foto e carte. Nel Castello Carlo V di Lecce si entra: cortile, fossato e spalti. Qui il Duomo di Maglie, con un Cinquino e un'Apetta davanti.
+**I monumenti sono modellati sul vero**, misurati da foto e carte. Nel Castello Carlo V di Lecce si entra: cortile, fossato e spalti; nell'anfiteatro romano si scende fino all'arena. Qui il Duomo di Maglie, con un Cinquino e un'Apetta davanti.
 
 ![Il Duomo di Maglie con due veicoli del gioco nella piazza](Docs/Salento/anteprime/maglie_duomo.jpg)
 
