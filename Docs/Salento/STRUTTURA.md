@@ -16,6 +16,8 @@ Assets/Salento/
   Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
   Resources/Salento/personaggi.json   ← protagonista, vestiti, personaggi delle missioni e folla
   Resources/Salento/facciate.json     ← texture delle facciate delle case comuni
+  Resources/Salento/palazzi.json      ← i condomini: da che altezza una casa lo diventa, stili, colori di muri, balconi e tende
+  Resources/Salento/Palazzo.shader    ← facciate con le finestre che si accendono di notte (condomini e Palazzo di Vetro)
   Resources/Salento/audio.json, frasi_salento.json ← suoni, radio e frasi dei passanti
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
   Resources/Salento/Hud/              ← icone delle armi, carattere della HUD, logo e dipinti d'avvio (crediti in LEGGIMI.md)
@@ -78,6 +80,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   natura_paesi.py       verde vero dentro un paese, albero per albero, con sentieri, scalinate e strade asfaltate (per ora Leuca): sempre per ultimo
   genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia
   modelli/spiaggia.py   ombrelloni, lettini, chioschi, cabine e tutto quello che c'è sulle spiagge, più la texture della sabbia (li posa World/Lidi.cs)
+  modelli/palazzi.py    facciate, insegne e pezzi dei condomini (balconi, tende, panni, condizionatori...), senza Blender: li monta World/OsmTownBuilder.Palazzi.cs
   bagnanti.py           la gente in costume delle spiagge, senza Blender: corpi MakeHuman (corpo_makehuman.py) sullo scheletro e sotto le teste dei passanti (fbx_corpo.py), pose da mare e figure leggere per chi è lontano
   altezze_dbt.py        sagome degli edifici e una prima altezza per isolato dal DBT Puglia (cache in Tools/dbt_cache)
   riempi_isolati.py     rimette le case vere che mancano (isolati del DBT rimasti vuoti, al bordo del paese o coperti da case inventate)

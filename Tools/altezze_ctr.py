@@ -56,8 +56,12 @@ ATTACCO = 0.8           # un divisorio "tocca" il bordo se ci arriva a meno di t
 AREA_MINIMA = 25.0
 RADO = 800.0            # m2 per gronda oltre i quali la carta non è entrata nell'isolato (centro di Gallipoli): può aver segnato
                         # proprio la casetta bassa nel cortile, quindi nel centro storico vale la gronda più alta della sagoma
+CONDOMINIO = 16.0       # ... ma non quella di un condominio moderno: accanto al grattacielo di Gallipoli (50 m) un isolato intero di
+                        # 4.500 m2 saliva a 50 m, e a Galatina le case da 14 m vicino a un palazzo di otto piani diventavano di 24
 FIDATE = {"lecce": [(196.0, -26.0, 95.0)]}     # dove le poche gronde sono giuste una per una, e chi non ne ha prende la più bassa: x, y,
                         # raggio. Castello Carlo V: bastioni di 9-10 m, corpo centrale di 16, solo la torre arriva a 23
+PROPRIE = {"lecce": [(640.0, 60.0)]}            # ... tranne dove la gronda alta, segnata sul filo della facciata, è proprio la sua (foto aerea): un
+                        # punto dentro la sagoma. Il palazzo lungo di piazza Mazzini
 PROVE = 24              # muri provati per ogni taglio
 BOTTEGA = 3.9
 
@@ -473,9 +477,9 @@ def elabora(nome, mondo, cos0):
                 presi.add(w)
         for v in sopra_ if sotto else ():
             misurate.setdefault(v, v[2] - min(sotto, key=lambda w: math.dist(v[:2], w[:2]))[2])
-        alta = max((v for v in sopra_ if v in misurate), key=lambda v: misurate[v], default=None)
-        for v in sopra_ if alta else ():
-            cima[v] = alta
+        alta = max((v for v in sopra_ if misurate.get(v, 99) <= CONDOMINIO), key=lambda v: misurate[v], default=None)
+        for v in sopra_:
+            cima[v] = alta if alta and misurate.get(v, 99) <= CONDOMINIO else v
     sagome = Riquadri(sagome, lambda k: k)
 
     def corpo_in(q):
@@ -499,7 +503,11 @@ def elabora(nome, mondo, cos0):
             qui = [min((q for q in gronde.vicino([fidata[:2]], fidata[2]) if q in misurate and math.dist(q[:2], fidata[:2]) < fidata[2]),
                        key=lambda q: misurate[q])]
         if qui and not fidata and abs(area(g)) > RADO * len(qui) and zona.norma(d, cx, cy) < 0.6:
-            qui = [cima[q] for q in qui]
+            if any(dentro(p, g) for p in PROPRIE.get(nome, ())):
+                attorno = [q for q in gronde.vicino(g, 10) if q in misurate]
+                qui = [max((q for q, m in zip(attorno, distanze(attorno, g)) if m < 10 or dentro(q, g)), key=lambda q: misurate[q])]
+            else:
+                qui = [cima[q] for q in qui]
         qui = [(q[2], misurate[q]) for q in qui]
         if qui:
             return media(qui)

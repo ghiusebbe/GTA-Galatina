@@ -16,7 +16,7 @@ Le voci con **★** hanno una licenza che chiede di citare chi le ha fatte: vann
 
 ## Personaggi e animazioni
 
-- Personaggi: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT; da lì viene anche la base dei visi della Pupa e delle statue del Monumento ai Caduti); fiamma dei carabinieri da "Fiamma dei carabinieri.svg" di Wikimedia Commons (pubblico dominio); la mimetica degli avieri è ridipinta sulla stessa base (`Tools/avieri_divisa.py`), animazioni [Quaternius Universal Animation Library 1 e 2](https://quaternius.com/) (CC0), folla di [Scitizia People](https://github.com/kayquer/scitizia-pessoas-64) (CC0). Corpi dei bagnanti: [MakeHuman / MPFB](https://www.makehumancommunity.org/) (`mpfb` e `makehuman_system_assets`, CC0), con le teste di Rocketbox; costumi nostri (`Tools/bagnanti.py`).
+- Personaggi: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT; da lì viene anche la base dei visi della Pupa e delle statue dei Monumenti ai Caduti di Galatina e di Lecce); fiamma dei carabinieri da "Fiamma dei carabinieri.svg" di Wikimedia Commons (pubblico dominio); la mimetica degli avieri è ridipinta sulla stessa base (`Tools/avieri_divisa.py`), animazioni [Quaternius Universal Animation Library 1 e 2](https://quaternius.com/) (CC0), folla di [Scitizia People](https://github.com/kayquer/scitizia-pessoas-64) (CC0). Corpi dei bagnanti: [MakeHuman / MPFB](https://www.makehumancommunity.org/) (`mpfb` e `makehuman_system_assets`, CC0), con le teste di Rocketbox; costumi nostri (`Tools/bagnanti.py`).
 
 ## Veicoli ★
 
@@ -24,7 +24,7 @@ Da [Sketchfab](https://sketchfab.com), licenza [CC-BY 4.0](http://creativecommon
 
 | Veicolo | Modello originale |
 |---|---|
-| 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 427, 440, 445, 451, 455, 466, 478, 479, 492, 498, 516, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566 e 588 | "Low poly model" di [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky) |
+| 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 451, 455, 466, 478, 479, 492, 498, 516, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566 e 588 | "Low poly model" di [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky) |
 | Vespetta 462 | "Old Scooter" di [Nadia Ribitis](https://sketchfab.com/ribitis) |
 | 461 | "Red Motorcycle" di [dgeraci](https://sketchfab.com/dgeraci) |
 | 521 | "Motorcycle" di [eriklys](https://sketchfab.com/eriklys) |

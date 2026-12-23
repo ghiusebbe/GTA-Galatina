@@ -84,6 +84,15 @@ insegne, il lampione a tre lanterne e la pietra del ponte del Seicento; il ponte
 pezzi di base vengono da `gallipoli_mercato.py`. Lo script si ferma se un tavolo del pontile finisce sull'acqua. Il posto dove si mangia è
 `act_food_mare` in `SalentoActivities.BuildSpots`: ha la sua altezza, perché sotto c'è il mare.
 
+**Palazzo di Vetro di Gallipoli**: `python3 Tools/modelli/gallipoli_palazzo_vetro.py` (senza Blender). In `world.json` ha `"rigido": true`: un modello
+della libreria (`Props/`) che sta tutto alla quota del suo punto, coi soli piedi che seguono il terreno. Serve per le torri; una tettoia lunga ne fa a meno.
+Un materiale di `Props/*.json` può avere `luci` (disegno in bianco dei vetri), `celle` (stanze per texture) e `accese` (quante, da 0 a 1): di notte
+quelle finestre si accendono (`Palazzo.shader`).
+
+**Condomini**: `python3 Tools/modelli/palazzi.py [disegni|pezzi]` (senza Blender) rifà le facciate `palazzo_a..f` (sedici riquadri da 3,6 x 3,05 m: muro,
+finestra, portafinestra, vetrata, bagno, vetrocemento...), il piano terra, le insegne e i pezzi `Props/palazzo_*`. Li mette insieme
+`World/OsmTownBuilder.Palazzi.cs`; colori, stili e altezze minime sono in `palazzi.json`.
+
 **Quercia Vallonea di Tricase**: `python3 Tools/modelli/tricase_quercia.py` (senza Blender) rifà albero, prato, slargo e tabella, le texture
 `Textures/props/quercia_*.png` e la riga di `tricase_quercia` in `world.json`. Muretti e slargo seguono la strada `st_marina_serra`: se cambia, va
 rilanciato. L'albero segue la pendenza, quindi il terreno sotto non è spianato. Le missioni usano lo slargo, attorno a (28, -20): deve restare libero.

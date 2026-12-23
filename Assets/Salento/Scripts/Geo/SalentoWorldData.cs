@@ -156,6 +156,9 @@ namespace Salento.Geo
         /// <summary>Sagoma da tenere libera oltre al cerchio di clearRadius, per i luoghi larghi e non tondi (un parco):
         /// "x,z;x,z;..." in metri dal punto del luogo (x = est, z = nord). Dentro niente alberi, arredi o edifici automatici.</summary>
         public string clearArea;
+        /// <summary>Solo modelli della libreria (Props): il modello sta tutto alla quota del suo punto e solo i piedi seguono il terreno,
+        /// come i palazzi. Senza, ogni pezzo segue il terreno per conto suo: giusto per una tettoia lunga, non per una torre.</summary>
+        public bool rigido;
         /// <summary>Pianta che i pedoni aggirano, "x,z;x,z;..." come clearArea. Senza, vale il riquadro che contiene il modello: per una
         /// pianta a L (una scalinata lungo due lati di una piazza) chiuderebbe tutta la piazza.</summary>
         public string ingombro;

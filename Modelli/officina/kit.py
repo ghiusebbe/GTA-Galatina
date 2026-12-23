@@ -768,16 +768,16 @@ def striscia(linea, mezza):
     return sx + dx[::-1]
 
 
-def incavo_vista(bm, poli, vista, segno=1, fondo=0.01, materiale=1, scelta=None, bordo=0.0, locale=True):
+def incavo_vista(bm, poli, vista, segno=1, fondo=0.01, materiale=1, scelta=None, bordo=0.0, locale=True, convesso=False):
     """Incavo disegnato in una vista (alloggio dei fari, griglia, prese d'aria, vano della targa, maniglia): il
     poligono viene tagliato sulla carrozzeria e spinto dentro di `fondo`, con un bordo inclinato largo `bordo`.
     Fondo e pareti prendono il materiale `materiale` (None: restano com'erano). Ritorna le facce dell'incavo.
     `locale=False` (taglio intero) sulle facce grandi, come la faccia piatta del muso: lì il coltello "locale",
     richiudendo i tagli, rimette insieme pezzi dentro e fuori dal poligono; poi `alleggerisci` toglie i tagli
-    in più.
+    in più. `convesso` (vedi `taglia_vista`): se il poligono lo è, sulla lamiera tonda costa molti meno triangoli.
     `fondo` = 0: solo il colore, senza scavare. Per le fessure che attraversano una piega netta o un gradino della
     lamiera: lì lo scavo segue normali che si ribaltano e lascia triangoli neri larghi mezza porta."""
-    facce = taglia_vista(bm, poli, vista, segno, scelta, locale=locale)
+    facce = taglia_vista(bm, poli, vista, segno, scelta, locale=locale, convesso=convesso)
     if not facce:
         return []
     tutte = facce
@@ -990,6 +990,103 @@ def fascia(bm_src, linea, largo, vista, segno=1, scostamento=0.01, tondo=0.4):
         for f in out.faces:
             f.normal_flip()
         out.normal_update()
+    return out
+
+
+def nastro_3d(bm_src, a, b, nt=8, nw=2, scostamento=0.003, rett=None, bordo=True):
+    """Pezzo sottile appoggiato alla lamiera fra due linee nello spazio, `a` e `b` = [(x, y, z)] nello stesso verso: fari,
+    fanali e placche che girano su un angolo tondo, letti in tre dimensioni (per esempio da più foto). Non serve una vista:
+    ogni punto della griglia `nt` x `nw` fra le due linee va sul punto più vicino della lamiera, staccato di `scostamento`;
+    il `bordo` torna alla lamiera. `rett`: ritaglio della texture (u lungo le linee, v da `a` a `b`). Le due linee possono
+    avere un estremo in comune. Ritorna (bmesh, celle[t][w])."""
+    from mathutils.bvhtree import BVHTree
+    albero = BVHTree.FromBMesh(bm_src)
+
+    def lungo(P, n):
+        P = np.array(P, float)
+        d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+        t = np.linspace(0, d[-1], n + 1)
+        return np.stack([np.interp(t, d, P[:, k]) for k in range(3)], 1)
+    A, B = lungo(a, nt), lungo(b, nt)
+    out = bmesh.new()
+    righe, basi = [], []
+    for p, q in zip(A, B):
+        r, g = [], []
+        for w in np.linspace(0, 1, nw + 1):
+            hit, no, _, _ = albero.find_nearest(Vector(p + (q - p) * w))
+            r.append(out.verts.new(hit + no * scostamento))
+            g.append((hit - no * 0.002))
+        righe.append(r)
+        basi.append(g)
+    uv = out.loops.layers.uv.verify()
+    centro = sum((v.co for r in righe for v in r), Vector()) / ((nt + 1) * (nw + 1))
+    fuori = albero.find_nearest(centro)[1]
+    celle = []
+    for i in range(nt):
+        riga = []
+        for k in range(nw):
+            f = out.faces.new((righe[i][k], righe[i + 1][k], righe[i + 1][k + 1], righe[i][k + 1]))
+            if rett:
+                for l, (ii, kk) in zip(f.loops, ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))):
+                    l[uv].uv = (rett[0] + (rett[2] - rett[0]) * ii / nt, rett[1] + (rett[3] - rett[1]) * kk / nw)
+            riga.append(f)
+        celle.append(riga)
+    lati = []
+    if bordo:
+        giro = [(i, 0) for i in range(nt)] + [(nt, k) for k in range(nw)] + [(i, nw) for i in range(nt, 0, -1)] + [(0, k) for k in range(nw, 0, -1)]
+        giu = {q: out.verts.new(basi[q[0]][q[1]]) for q in giro}
+        for p, q in zip(giro, giro[1:] + giro[:1]):
+            lati.append(out.faces.new((righe[p[0]][p[1]], giu[p], giu[q], righe[q[0]][q[1]])))
+        if rett:
+            uv_punto(out, lati, UV_NERO_LUCI)
+    out.normal_update()
+    if sum(f.normal.dot(fuori) * f.calc_area() for r in celle for f in r) < 0:
+        bmesh.ops.reverse_faces(out, faces=out.faces[:])
+        out.normal_update()
+    return out, celle
+
+
+def linea_3d(bm_src, punti, largo, scostamento=0.002, chiusa=False, passo=0.035):
+    """Filo largo `largo` appoggiato alla lamiera lungo una linea nello spazio [(x, y, z)]: cuciture, guarnizioni e cornici
+    che girano su angoli tondi, dove `solco_vista` e `fascia` (che guardano da una vista sola) vengono a gradini.
+    I tratti più lunghi di `passo` si spezzano: fra due punti lontani il filo passerebbe sotto la lamiera curva."""
+    from mathutils.bvhtree import BVHTree
+    albero = BVHTree.FromBMesh(bm_src)
+    P = [Vector(p) for p in punti]
+    n = len(P)
+    if chiusa and (P[0] - P[-1]).length < 1e-6:
+        P.pop()
+    fitti = []
+    for p, q in list(zip(P, P[1:])) + ([(P[-1], P[0])] if chiusa else []):
+        m = max(1, math.ceil((q - p).length / passo))
+        fitti += [p.lerp(q, i / m) for i in range(m)]
+    P = fitti if chiusa else fitti + [P[-1]]
+    n = len(P)
+    out = bmesh.new()
+    sez = []
+    for i, p in enumerate(P):
+        t = (P[(i + 1) % n] - P[i - 1]) if chiusa else P[min(i + 1, n - 1)] - P[max(i - 1, 0)]
+        hit, no, _, _ = albero.find_nearest(p)
+        lato = no.cross(t).normalized() * largo / 2
+        riga = []
+        for k, su in ((-1, -0.002), (-1, scostamento), (1, scostamento), (1, -0.002)):
+            h, m, _, _ = albero.find_nearest(hit + lato * k)
+            riga.append(out.verts.new(h + m * su))
+        sez.append((riga, no))
+    coppie = list(zip(sez, sez[1:])) + ([(sez[-1], sez[0])] if chiusa else [])
+    cima = 0.0
+    for (r, no), (q, _) in coppie:
+        for k in range(3):
+            f = out.faces.new((r[k], q[k], q[k + 1], r[k + 1]))
+            if k == 1:
+                f.normal_update()
+                cima += f.normal.dot(no)
+    if not chiusa:
+        out.faces.new(sez[0][0])
+        out.faces.new(sez[-1][0][::-1])
+    if cima < 0:
+        bmesh.ops.reverse_faces(out, faces=out.faces[:])
+    out.normal_update()
     return out
 
 

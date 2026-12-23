@@ -27,6 +27,11 @@ SALTA = ("Vetro_", "Ruota", "Mod_", "Interni", "Specchietti", "Targhe")
 SCRITTA = 0.18                      # larghezza della scritta del modello
 
 
+# Dove il posto giusto non si indovina dalla forma: quota dal centro delle ruote, letta sulle foto dell'auto vera.
+# 427: lo stemma sta nella V cromata in cima alla griglia, la scritta sulla fascia nera sotto il lunotto.
+QUOTE = {"427": {"ant": 0.41, "post": 0.76}}
+
+
 def bbox(o):
     pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
     return Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))), \
@@ -109,7 +114,11 @@ def misura(path, targhe):
         t = targhe.get((n, "ant"))
         if t and t[0] < 0.10 and t[1] > -0.10:
             hz = max(hz, c.z + t[3] + 0.10)
+    if "ant" in QUOTE.get(n, {}):
+        hz = c.z + QUOTE[n]["ant"]
     p = Vector((c.x, c.y, hz)) + fwd * (meta + 1)
+    if "ant" in QUOTE.get(n, {}):
+        p += lat * 0.004                     # fuori dallo spigolo di mezzo, dove il raggio passa fra una faccia e l'altra
     hit = spara(dg, p, -fwd)
     if hit and hit[1].dot(up) < -0.6:        # dentro una feritoia della griglia: sul listello più vicino, dritto
         vicini = [spara(dg, p + up * dz, -fwd) for dz in (-0.01, 0.01, -0.02, 0.02, -0.03, 0.03, -0.04, 0.04)]
@@ -130,6 +139,8 @@ def misura(path, targhe):
             di_lato = (t[1] + f0) / 2
         else:
             hz = c.z + t[3] + 0.04
+    if "post" in QUOTE.get(n, {}):
+        hz = c.z + QUOTE[n]["post"]
     p = Vector((c.x, c.y, hz)) + lat * di_lato - fwd * (meta + 1)
     hit = spara(dg, p, fwd)
     if hit:
