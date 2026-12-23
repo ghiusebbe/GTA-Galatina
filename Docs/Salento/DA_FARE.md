@@ -230,6 +230,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [x] **Anfiteatro romano di Lecce**: modello suo (`lecce_anfiteatro`), scavato in Piazza Sant'Oronzo; da provare in gioco
   - Da guardare: scendere dalle due scale (a est e a sud-ovest) fino all'arena e risalire; il bordo della piazza attorno allo scavo; che auto e passanti non finiscano dentro.
 - [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
+- [x] **Cattedrale di Nardò**: modello suo (`nardo_cattedrale`), in Piazza Pio XI; da provare in gioco
+  - Da guardare: che i gradini davanti alle tre porte si salgano a piedi; che non ci siano case della mappa dentro il cappellone o il campanile; il lato sud e il retro contro gli edifici vicini.
 - [x] **Tempietto dell'Osanna di Nardò**: modello suo (`nardo_osanna`), sulla rotatoria fuori Porta San Paolo; da provare in gioco
   - Da guardare: salire dalla passerella (a nord-est) e girare attorno alla colonna; le auto girano attorno all'isola senza salire sul cordolo.
 - [ ] **Castro**: blocco di tufo dietro al castello
