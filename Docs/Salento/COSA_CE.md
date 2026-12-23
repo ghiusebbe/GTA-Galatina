@@ -50,7 +50,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I palazzi alti fuori dai centri storici sono condomini degli anni '60-'80, ognuno diverso: intonaco, mattoncini o mosaico, balconi pieni o con la ringhiera, tende da sole, panni stesi, condizionatori, parabole, verande chiuse, vetrocemento sulle scale, antenne e botteghe al piano terra. Prima erano case antiche tirate su fino a dieci piani. Di notte si accendono le finestre, qualcuna presto e qualcuna tardi.
 - Otranto vecchia ha le sue: bastione sul porto, Torre Matta, Porta Terra e Porta Alfonsina da attraversare, il castello dentro il fossato coi pini, dove si passeggia sotto i ponti ad archi.
 - Nelle vie in salita gli isolati sono file di case a gradini, ognuna alla sua altezza, con porte e serrande a livello della strada e un piano in più dove il terreno scende (Castro, Otranto, Leuca, via De Pace a Gallipoli).
-- A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri, e la Scalinata Monumentale dell'Acquedotto da salire a piedi, con la cascata di massi in mezzo.
+- A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri, e la Scalinata Monumentale dell'Acquedotto da salire a piedi, con la cascata di massi in mezzo. In cima il faro com'è davvero: torre ottagonale bianca, porta sul piazzale e lente nella lanterna.
   - In cima il piazzale del santuario è in piano, con i suoi monumenti: la colonna con la Madonna, il portico ad archi da attraversare verso il mare, la croce del 1901 con le iscrizioni, la Croce Pietrina nella pineta e la colonna romana in fondo alla cascata.
 - Monumenti alle coordinate reali.
 - Anteprima: [tutti i paesi sulla mappa](minimappa.png).
@@ -97,6 +97,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - La Pupa di Piazza Alighieri (la "Lampada senza luce" di Gaetano Martinez) è una fontana vera: quattro zampilli a calice che salgono e ricadono, l'acqua increspata, il rumore quando ti avvicini e, di notte, i fari sott'acqua.
 - Nel giardino di Piazza Alighieri, in mezzo all'aiuola tonda, c'è il Monumento ai Caduti di Galatina, alto quasi 11 metri: il fante di bronzo sulla roccia, la lampada votiva, in cima la Patria con l'insegna romana e, sul retro, la quadriga.
 - In Piazza d'Italia a Lecce c'è il Monumento ai Caduti com'è davvero: un muro di pietra scura lungo 15 metri con le lastre bianche, l'obelisco col globo rosso e, davanti, la Vittoria alata di bronzo con la palma.
+- A Soleto, lungo viale Raimondello Orsini, il Monumento ai Caduti sono due pilastri di cemento bianco alti più di 7 metri che stringono un rilievo di terracotta: figure intrecciate una sull'altra. Attorno aiuole, paletti e catene.
 - A Casarano, nella villetta di Piazza Garibaldi, c'è la Vittoria Alata di Renato Brozzi: il cippo sui gradini tondi, l'aquila di bronzo che stringe la lapide e, in cima, la Vittoria con le ali spiegate, a 10 metri e mezzo da terra.
 
 ### Viabilità e segnaletica

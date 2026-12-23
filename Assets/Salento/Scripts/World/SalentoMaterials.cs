@@ -237,6 +237,8 @@ namespace Salento.World
         public Material Cemento => Textured("cemento", "cemento", C(176, 170, 158), 0.05f);
         public Material PonteFerro => Textured("ponte_ferro", "ponte_ferro", C(88, 104, 92), 0.1f);
         public Material Rete => Get("rete", Color.white, 0.1f, LoadTex("rete"), LoadTex("rete") != null ? 0.99f : 0.25f);
+        /// <summary>Sbarre delle recinzioni di ferro (Tools/modelli/ponti.py), ritagliate dalla texture.</summary>
+        public Material Cancellata => Get("cancellata", Color.white, 0.3f, LoadTex("cancellata"), 1f, LoadTex("cancellata") != null);
         public Material Zinco => Get("guardrail", C(168, 174, 178), 0.35f);
         Material m_scarpata;
         /// <summary>Scarpate dei terrapieni: lo stesso terreno di sotto, che salendo si copre d'erba (Terreno.shader, _Scarpata).</summary>

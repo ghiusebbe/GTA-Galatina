@@ -3,7 +3,6 @@ Monumenti salentini e luoghi della storia ad alto dettaglio (pipeline kit.py + a
 - lecce_porta_napoli  : Porta Napoli / Arco di Trionfo (Lecce, 1548) — allineata alla sagoma OSM reale
 - lecce_santoronzo    : Colonna di Sant'Oronzo (Piazza Sant'Oronzo, Lecce)
 - galatina_casa_nonna : Casa di nonna Tetta (casa a corte salentina, Galatina)
-- leuca_faro          : Faro di Santa Maria di Leuca (1866, 48 m) — allineato alla sagoma OSM reale
 - masseria_li_ragni   : Masseria Li Ragni (masseria fortificata salentina con torre colombaia e corte)
 - galatina_villa      : Piazza Fortunato Cesari (Villetta di Galatina: giardino con stele all'aviatore, viali e giochi)
 
@@ -21,9 +20,6 @@ Riferimenti fotografici (solo per guardare, non ridistribuiti):
 - Guglia di Raimondello (Soleto):
   * Wikimedia Commons "File:Soleto - Guglia di Raimondello.JPG", "File:Soleto Guglia di Raimondello.JPG"
     (Freddyballo, CC BY-SA 3.0)
-- Faro di Santa Maria di Leuca:
-  * Wikimedia Commons "File:Faro di Santa Maria di Leuca 01.jpg", "...02.jpg" (Bernard Gagnon, CC0)
-  * Wikimedia Commons "File:Santa Maria di Leuca Faro-3179.jpg" (Isiwal, CC BY-SA 4.0)
 - Stazione di Galatina:
   * Wikimedia Commons "File:Galatina, stazione (1).jpg", "File:Galatina, stazione (2).jpg" (Palickap, CC BY-SA 4.0)
 - Piazza Fortunato Cesari (Galatina):
@@ -945,160 +941,6 @@ def casa_nonna():
     kit.place(crate, X1 - 1.70, -0.5 + 2.8, 0.46, rot=-0.15, scale=1.10)
 
 
-# ---- 4. Guglia di Raimondello Orsini, Soleto (1397, ~45 m) --------------------------
-def leuca_faro():
-    # Allineato esattamente alla sagoma OSM di Leuca:
-    # fronte sud (-12.46, -0.37) -> (10.54, -3.27) largo 23.18 m, profondo 12.90 m verso nord (-d)
-    kit.set_frame((-12.46, -0.37), (10.54, -3.27))
-
-    W, D = 11.45, 12.80    # 22.9 x 12.8 m (calza la sagoma OSM!)
-    H = 8.40               # edificio a 2 piani dei fanalisti
-    Z_G = 4.20             # marcapiano tra piano terra e primo piano
-
-    # 1. Edificio bianco dei fanalisti (neoclassico a due piani, 5 campate frontali, da leuca_faro_3.jpg)
-    box("intonaco_bianco", -W, W, 0.0, H, -D, 0.0)
-    box("zoccolo", -W - 0.08, W + 0.08, 0.0, 0.95, -D - 0.08, 0.10)
-    # marcapiano, fascia sotto-cornice, cornicione aggettante e parapetto del terrazzo
-    box("statua", -W - 0.12, W + 0.12, Z_G - 0.14, Z_G + 0.14, -D - 0.12, 0.16)
-    box("statua", -W - 0.18, W + 0.18, H - 0.42, H - 0.14, -D - 0.18, 0.22)
-    box("statua", -W - 0.34, W + 0.34, H - 0.14, H + 0.12, -D - 0.34, 0.38)
-    # parapetto sul terrazzo perimetrale
-    box("intonaco_bianco", -W, W, H + 0.12, H + 0.95, -0.32, 0.0)
-    box("intonaco_bianco", -W, W, H + 0.12, H + 0.95, -D, -D + 0.32)
-    box("intonaco_bianco", -W, -W + 0.32, H + 0.12, H + 0.95, -D, 0.0)
-    box("intonaco_bianco", W - 0.32, W, H + 0.12, H + 0.95, -D, 0.0)
-    box("statua", -W - 0.06, W + 0.06, H + 0.95, H + 1.12, -D - 0.06, 0.08)
-
-    def window_bay(wx, z0, z1, d_face, outward=1, door=False):
-        """Finestra con cornice bianca/chiara e persiane verde scuro (o portale vetrato centrale)."""
-        hw = 0.72 if not door else 1.05
-        d0, d1 = (d_face, d_face + 0.14) if outward == 1 else (d_face - 0.14, d_face)
-        d_sill = d_face + 0.24 * outward
-        box("statua", wx - hw - 0.16, wx + hw + 0.16, z0, z1, min(d0, d1), max(d0, d1))
-        box("statua", wx - hw - 0.22, wx + hw + 0.22, z1, z1 + 0.18, min(d_face, d_sill), max(d_face, d_sill))
-        if not door:
-            box("statua", wx - hw - 0.22, wx + hw + 0.22, z0 - 0.14, z0, min(d_face, d_sill), max(d_face, d_sill))
-            # persiane verdi chiuse o socchiuse
-            for s in (-1, 1):
-                box("persiana", wx + s * 0.03, wx + s * hw, z0 + 0.05, z1 - 0.05,
-                    d_face + (0.10 if outward == 1 else -0.16), d_face + (0.16 if outward == 1 else -0.10))
-        else:
-            box("vetrina", wx - hw, wx + hw, z0, z1 - 0.05,
-                d_face + (0.14 if outward == 1 else -0.18), d_face + (0.18 if outward == 1 else -0.14))
-            box("ferro", wx - 0.04, wx + 0.04, z0, z1 - 0.05,
-                d_face + (0.17 if outward == 1 else -0.20), d_face + (0.20 if outward == 1 else -0.17))
-            box("ferro", wx - hw, wx + hw, z1 - 0.75, z1 - 0.68,
-                d_face + (0.17 if outward == 1 else -0.20), d_face + (0.20 if outward == 1 else -0.17))
-
-    # 5 campate su fronte anteriore (d = 0) e posteriore (d = -D)
-    bays_x = (-8.4, -4.2, 0.0, 4.2, 8.4)
-    for d_face, outw in ((0.0, 1), (-D, -1)):
-        for wx in bays_x:
-            window_bay(wx, 0.0 if (wx == 0.0 and outw == 1) else 1.25, 3.35, d_face, outw, door=(wx == 0.0 and outw == 1))
-            window_bay(wx, 5.15, 7.25, d_face, outw, door=False)
-    # 3 campate sui fianchi corti (x = ±W)
-    for sx in (-1, 1):
-        for dy in (-2.8, -6.4, -10.0):
-            for z0, z1 in ((1.25, 3.35), (5.15, 7.25)):
-                xa, xb = (W, W + 0.16) if sx == 1 else (-W - 0.16, -W)
-                box("statua", xa, xb, z0, z1, dy - 0.85, dy + 0.85)
-                box("persiana", xa + (0.06 if sx == 1 else -0.04), xb + (0.04 if sx == 1 else -0.06),
-                    z0 + 0.06, z1 - 0.06, dy - 0.68, dy + 0.68)
-
-    # 2. Torre OTTAGONALE bianca del faro (~48 m totali, facce piatte orientate verso fronte/retro come in leuca_faro_2.jpg)
-    td = -D * 0.45          # leggermente arretrata al centro del fabbricato
-    z_t0 = H                # 8.40 m
-
-    def oct_lathe(mat, z0, profile):
-        """Ottagono ruotato di 22.5 gradi così la faccia frontale è piatta verso +d (niente spigolo centrale)."""
-        v = []
-        for h, r in profile:
-            for i in range(8):
-                a = 2 * math.pi * (i + 0.5) / 8
-                v.append(kit.P(r * math.cos(a), z0 + h, td + r * math.sin(a)))
-        n = len(profile)
-        f = [list(range(8))[::-1], list(range((n - 1) * 8, n * 8))]
-        for j in range(n - 1):
-            f += [[j * 8 + i, j * 8 + (i + 1) % 8, (j + 1) * 8 + (i + 1) % 8, (j + 1) * 8 + i] for i in range(8)]
-        kit.add(mat, v, f)
-
-    # Basamento ottagonale a gradini sulla terrazza (z = 8.4..13.0 m)
-    oct_lathe("intonaco_bianco", z_t0, [
-        (0.0, 3.25), (3.10, 3.25), (3.45, 3.42), (3.70, 3.15), (4.20, 2.85), (4.60, 2.58)
-    ])
-    # porticina ad arco alla base della torre, a filo della faccia piatta frontale (apotema = 3.25 * cos(22.5°) = 3.00)
-    ap_base = 3.25 * math.cos(math.pi / 8)
-    box("statua", -0.78, 0.78, z_t0 + 0.95, z_t0 + 2.45, td + ap_base - 0.04, td + ap_base + 0.14)
-    arch_band("statua", 0.0, z_t0 + 2.45, 0.78, 0.78, 0.22, td + ap_base - 0.04, td + ap_base + 0.14, n=10)
-    box("vetrina", -0.56, 0.56, z_t0 + 1.00, z_t0 + 2.45, td + ap_base + 0.12, td + ap_base + 0.16)
-    half_disc("vetrina", 0.0, z_t0 + 2.45, 0.56, td + ap_base + 0.12, td + ap_base + 0.16, seg=8)
-
-    # Fusto ottagonale slanciato rastremato (z = 13.0..39.2 m) con fasce orizzontali e finestrelle
-    z_s0 = z_t0 + 4.60      # 13.00 m
-    h_sh = 26.20
-    oct_lathe("intonaco_bianco", z_s0, [(0.0, 2.52), (h_sh, 2.08)])
-    # 5 lievi ricorsi / fasce orizzontali sul fusto + finestrelle feritoie sulla faccia piatta fronte e retro
-    for k in range(1, 6):
-        zk = z_s0 + h_sh * k / 6.0
-        rk = 2.52 - 0.44 * (k / 6.0)
-        oct_lathe("statua", zk - 0.08, [(0.0, rk + 0.06), (0.16, rk + 0.06)])
-    for zf in (17.5, 23.5, 29.5, 35.5):
-        r_at = 2.52 - 0.44 * ((zf - z_s0) / h_sh)
-        ap = r_at * math.cos(math.pi / 8)
-        for s in (-1, 1):
-            box("vetrina", -0.24, 0.24, zf, zf + 0.95, td + s * (ap + 0.01), td + s * (ap + 0.08))
-
-    # 3. Ballatoio / galleria ottagonale aggettante (z = 39.2..42.4 m, identico a leuca_faro_2.jpg)
-    z_g = z_s0 + h_sh       # 39.20 m
-    oct_lathe("intonaco_bianco", z_g, [
-        (0.0, 2.08), (0.35, 2.38), (0.85, 2.86), (1.35, 3.05), (1.75, 3.12),
-        (1.95, 2.95), (2.95, 2.95), (3.12, 3.06), (3.12, 2.65), (2.00, 2.65)
-    ])
-    # piccola apertura sotto il cornicione del ballatoio (sulla faccia piatta frontale)
-    ap_top = 2.08 * math.cos(math.pi / 8)
-    box("ferro", -0.22, 0.22, z_g - 0.95, z_g - 0.25, td + ap_top + 0.01, td + ap_top + 0.08)
-
-    # 4. Lanterna vetrata, ringhiera in ferro e cupola metallica con parafulmine (z = 42.32..48.4 m)
-    z_l = z_g + 3.12        # 42.32 m
-    # basamento metallico della lanterna
-    cyl("ferro", 0.0, td, z_l - 0.30, z_l + 0.85, 1.98, 1.98, seg=16)
-    # camminamento e ringhiera superiore in ferro attorno alla lanterna
-    for k in range(16):
-        a0, a1 = 2 * math.pi * k / 16, 2 * math.pi * (k + 1) / 16
-        r_rail = 2.48
-        p0 = (r_rail * math.cos(a0), z_l + 0.0, td + r_rail * math.sin(a0))
-        p1 = (r_rail * math.cos(a0), z_l + 1.15, td + r_rail * math.sin(a0))
-        p2 = (r_rail * math.cos(a1), z_l + 1.15, td + r_rail * math.sin(a1))
-        tube("ferro", p0, p1, 0.025, 0.025, 4)
-        tube("ferro", p1, p2, 0.032, 0.032, 4)
-        tube("ferro", (p0[0], z_l + 0.60, p0[2]), (p2[0], z_l + 0.60, p2[2]), 0.02, 0.02, 4)
-    # tamburo vetrato dell'ottica di Fresnel + 12 montanti in ferro
-    cyl("vetrina", 0.0, td, z_l + 0.85, z_l + 3.05, 1.72, 1.72, seg=16)
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        ca, sa = math.cos(a), math.sin(a)
-        tube("ferro", (1.76 * ca, z_l + 0.85, td + 1.76 * sa), (1.76 * ca, z_l + 3.05, td + 1.76 * sa), 0.04, 0.04, 5)
-    # cornicione della lanterna + cupola metallica patinata + aeratore + parafulmine
-    cyl("ferro", 0.0, td, z_l + 3.05, z_l + 3.30, 1.95, 1.88, seg=16)
-    lathe("bronzo_patina", 0.0, td, z_l + 3.30, [
-        (0.0, 1.78), (0.55, 1.62), (1.10, 1.25), (1.52, 0.68), (1.75, 0.42)
-    ], seg=16)
-    cyl("ferro", 0.0, td, z_l + 5.05, z_l + 5.45, 0.44, 0.44, seg=12)
-    ball("ferro", 0.0, z_l + 5.58, td, 0.24, 8)
-    tube("ferro", (0.0, z_l + 5.75, td), (0.0, z_l + 6.95, td), 0.03, 0.015, 5)
-
-    kit.build("leuca_faro")
-
-    # Arredi CC0 di Poly Haven davanti al fabbricato (panchine classiche in legno e lanterne)
-    bench = kit.prop("painted_wooden_bench", 380)
-    lantern = kit.prop("street_lamp_02", 260)
-    for sx in (-1, 1):
-        p_b = kit.P(sx * 4.2, 0.0, 2.2)
-        kit.place(bench, p_b[0], p_b[1], 0.0, rot=math.atan2(kit.frame[3], kit.frame[2]))
-        p_l = kit.P(sx * 1.55, 2.95, 0.35)
-        kit.place(lantern, p_l[0], p_l[1], p_l[2], rot=math.atan2(kit.frame[3], kit.frame[2]))
-
-
 # ---- 6. Masseria Li Ragni (masseria fortificata salentina, base del clan) -----------
 def masseria_li_ragni():
     kit.set_origin(0.0, 0.0)
@@ -1718,7 +1560,6 @@ WHAT = {
     "lecce_porta_napoli": porta_napoli,
     "lecce_santoronzo": santoronzo,
     "galatina_casa_nonna": casa_nonna,
-    "leuca_faro": leuca_faro,
     "masseria_li_ragni": masseria_li_ragni,
     "galatina_villa": galatina_villa,
 }
