@@ -1,5 +1,5 @@
 {
-  "_note": "Fonti e stime: porti_LEGGIMI.md. Quello che OpenStreetMap non dice dei porti, letto sulla foto aerea 2023 (SIT Puglia). Metri dal centro del paese (x est, y nord). porto = zone dove la riva riparata è banchina e quella verso il mare aperto è di massi; stacca = palafitta che OSM disegna come terra attaccata alla riva: da/a sono i punti della costa dove si taglia, isola è lo scoglio vero che resta sotto (antiorario); riva = tipo deciso a mano; vuoti = x, y, verso, lungo, largo: dove non si ormeggia; pontili = da aggiungere; pontiliVia = primo punto di quelli di OSM che non ci sono più; pescherecci = tratti dove stanno affiancati alla banchina; ormeggiate = tipo, x, y, verso della prua: una barca precisa; file = barche alla boa in fila; allaFonda = x, y, raggio, quante; guidabili = tipo, x, y, verso della prua; fanali = x, y, colore; taglia = lunghezza media delle barche ai pontili; banchinePiene = quanti posti occupati lungo le banchine. Legge Tools/porti.py.",
+  "_note": "Fonti e stime: porti_LEGGIMI.md. Quello che OpenStreetMap non dice dei porti, letto sulla foto aerea 2023 (SIT Puglia). Metri dal centro del paese (x est, y nord). porto = zone dove la riva riparata è banchina e quella verso il mare aperto è di massi; bacini = acqua chiusa in mezzo alla terra (dentro un molo): il contorno dell'acqua; piazzali = zone di molo tutte in cemento; stacca = palafitta che OSM disegna come terra attaccata alla riva: da/a sono i punti della costa dove si taglia, isola è lo scoglio vero che resta sotto (antiorario); riva = tipo deciso a mano; vuoti = x, y, verso, lungo, largo: dove non si ormeggia; pontili = da aggiungere; pontiliVia = primo punto di quelli di OSM che non ci sono più; pescherecci = tratti dove stanno affiancati alla banchina; ormeggiate = tipo, x, y, verso della prua: una barca precisa; file = barche alla boa in fila; allaFonda = x, y, raggio, quante; guidabili = tipo, x, y, verso della prua; fanali = x, y, colore; taglia = lunghezza media delle barche ai pontili; banchinePiene = quanti posti occupati lungo le banchine. Legge Tools/porti.py.",
   "gallipoli": {
     "stacca": [{"da": [-27.2, 82.7], "a": [-25.6, 79.5], "isola": [[-72.8, 95.2], [-72.8, 97.2], [-75, 97], [-75.4, 95.2]]}],
     "vuoti": [[-31, 82.3, 107, 14, 4], [-58, 114.5, 90, 26, 17]],
@@ -99,6 +99,19 @@
   "leuca": {
     "porto": [
       [[-420, 100], [180, 100], [260, -20], [235, -85], [60, -245], [-245, -362], [-300, -330], [-300, -180], [-400, -110]]
+    ],
+    "bacini": [
+      [[62, -85.2], [122, -78.4], [125.2, -105.2], [127, -110.6], [125.6, -117], [118.7, -125], [107.5, -131.9], [92.5, -141.9],
+       [80, -151], [68.7, -160], [60, -167.5], [52.5, -173.7], [45, -177], [37.5, -175.6], [31, -170.6], [29, -165], [29.7, -156],
+       [33.7, -147.5], [40, -132.5], [46, -120], [53, -105], [57.5, -96], [60, -90]]
+    ],
+    "piazzali": [
+      [[-90, -235], [-36, -205], [44, -53], [143, -43], [143, -60], [152, -71], [177, -71], [180, -48], [212, -44], [232, -66], [106, -180], [35, -241], [-80, -277]]
+    ],
+    "riva": [
+      {"tipo": "massi", "zona": [[100, -170], [226, -60], [238, -60], [238, -78], [112, -186]]},
+      {"tipo": "massi", "zona": [[59, -87], [63, -97], [36, -160], [25, -160], [25, -150], [52, -87]]},
+      {"tipo": "scoglio", "zona": [[122, -106.5], [135, -106.5], [135, -122], [60, -180], [22, -180], [22, -160], [36, -160], [60, -158], [110, -122]]}
     ],
     "pescherecci": [
       [[-41, -203.6], [-130, -245.6]]

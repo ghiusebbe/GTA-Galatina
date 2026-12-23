@@ -6,7 +6,7 @@
   "giver": "Ninetta",
   "startPoi": "lecce_santa_croce",
   "startOffset": {
-    "x": -14,
+    "x": -37,
     "y": 0
   },
   "requires": [
@@ -27,7 +27,7 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -12,
+        "x": -35,
         "y": 2
       },
       "heading": 270,
@@ -100,8 +100,8 @@
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
-        "x": -16,
-        "y": -6
+        "x": -24,
+        "y": 16
       },
       "heading": 270,
       "mustSurvive": false,

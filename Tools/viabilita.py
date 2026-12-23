@@ -8,6 +8,7 @@ Viabilità e segnaletica vere da OpenStreetMap nei file towns/<paese>.json.
 Legge Tools/osm_cache/<paese>.osm (osm_download.py --town). Da rilanciare dopo osm_to_salento.py e dettagli_citta.py.
   ways[].senso    1 = senso unico nel verso dei punti, -1 = al contrario      ways[].limite  km/h, solo se segnato
   ways[].ztl      1 = zona a traffico limitato, 2 = vietata a tutti            ways[].sosta   1 = divieto di sosta
+  ways[].fondo    1 = asfalto, 2 = chianche o cubetti (OSM surface; dove manca, fondi_vicini()); senza: decide il gioco
   svolte          [da x, y, incrocio x, y, a x, y, ...]: svolte vietate
   segnali         [{k: tipo, p: [x, y, gradi, larghezza, alto, ...]}]: punto sull'asse della via, verso di chi legge il
                   cartello (bussola), larghezza della via (negativa = senso unico), altezza del centro sul palo. Ci sono anche le "strisce" pedonali
@@ -30,6 +31,8 @@ from segnali_minori import alto_segno  # noqa: E402
 from semafori import QUI, RES, aggancia, carica, contromano, incroci_vicini, lungo, prio, rete  # noqa: E402
 
 LIMITI, ALTEZZE = (20, 30, 40, 60, 70, 80, 90), (23, 28, 30, 35, 40)
+FONDI = {**dict.fromkeys(("asphalt", "concrete", "concrete:plates", "concrete:lanes", "chipseal"), 1),
+         **dict.fromkeys(("paving_stones", "sett", "cobblestone", "cobblestone:flattened", "unhewn_cobblestone", "paved"), 2)}
 NON_PER_TUTTI = {"private", "permit", "destination", "delivery", "permissive"}
 
 
@@ -54,6 +57,8 @@ def attributi(t):
         a["ztl"] = 1
     if any(t.get(k) in ("no", "no_parking", "no_stopping") for k in ("parking:both", "parking:right", "parking:left", "parking:lane:both")):
         a["sosta"] = 1
+    if t.get("surface") in FONDI:
+        a["fondo"] = FONDI[t["surface"]]
     if t.get("hgv") == "no":
         a["camion"] = 1
     if t.get("overtaking") == "no":
@@ -104,6 +109,31 @@ def abbina(ways, osm_ways):
             a["senso"] *= verso
         fuori.append(a)
     return fuori
+
+
+def fondi_vicini(d, fondi):
+    """Nel centro storico il gioco lastrica le vie di cui non si sa il fondo. Una via così, in mezzo a vie asfaltate, è asfaltata
+    anche lei: decidono le cinque vie più vicine di cui si sa il fondo, contando meno quelle lontane. Le strade di scorrimento
+    asfaltate non votano (passano in mezzo anche ai quartieri a chianche). Provato sulle vie che OSM segna: 98 su 100 giuste.
+    Nelle città vecchie intere (i lobi: Gallipoli) valgono solo i dati veri."""
+    vecchia = [] if d.get("moderno") or d.get("lobiModerni") else zona.lobi(d)
+    vie = []
+    for w, f in zip(d["ways"], fondi):
+        if w["kind"] in ("rail", "track") or (f == 1 and w["kind"] in ("primary", "secondary", "tertiary")):
+            continue
+        p = list(zip(w["points"][::2], w["points"][1::2]))
+        m = p[len(p) // 2] if len(p) > 2 else ((p[0][0] + p[-1][0]) / 2, (p[0][1] + p[-1][1]) / 2)
+        vie.append((w, f, m))
+    for w, f, m in vie:
+        if f or w["kind"] not in ("residential", "unclassified", "service") or zona.norma(d, *m) >= 0.45 or \
+                any(math.dist(m, (x, y)) < r for x, y, r in vecchia):
+            continue
+        voti = sorted((math.dist(m, q), g) for v, g, q in vie if g and not (w["name"] and v["name"] == w["name"]))[:5]
+        peso = sum(math.exp(-a / 50) for a, _ in voti)
+        pietra = sum(math.exp(-a / 50) for a, g in voti if g == 2)
+        if any(g == 1 and v["name"] == w["name"] and math.dist(m, q) < 150 for v, g, q in vie if w["name"]) or \
+                (peso > 0.5 and (pietra + 0.05) / (peso + 0.1) < 0.25):
+            w["fondo"] = 1
 
 
 class Cartelli:
@@ -373,10 +403,11 @@ def elabora(paese):
 
     att = abbina(d["ways"], list(vie.values()))
     for w, a in zip(d["ways"], att):
-        for k in ("senso", "limite", "ztl", "sosta"):
+        for k in ("senso", "limite", "ztl", "sosta", "fondo"):
             w.pop(k, None)
             if a.get(k) and prio(w["kind"]) is not None:
                 w[k] = a[k]
+    fondi_vicini(d, [a.get("fondo", 0) for a in att])
     d["semafori"] = sem.impianti(*sem.segni(osm, lambda lon, lat: ((lon - d["centerLon"]) * 111320 * cos0, (lat - d["centerLat"]) * 110574)),
                                  rete(d["ways"]), contromano(d["ways"]))
     segnali_minori.carica_paesi()

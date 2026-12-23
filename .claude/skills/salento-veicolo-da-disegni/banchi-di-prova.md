@@ -246,3 +246,17 @@ Cosa ha insegnato:
 - **targa di lato**: `Tools/posa_targhe.py` la riportava al centro, sopra lo scudetto. Le auto così vanno in `DI_LATO`;
 - **`tutta()` vuole le linee dalla mezzeria in fuori**: al contrario fa una riga dritta da un lato all'altro del cofano;
 - **contorno aperto** (coincidenza 35% con le sagome giuste a occhio): il tratto era chiaro, bastava alzare la `soglia` della tavola a 150.
+
+## 15. Maserotti Cinqueporte: tre volumi tonda, quattro viste (dicembre 2026)
+
+Modello `580`, serie 2008-2012. Disegno getoutlines 16445 (296 px/m, al tratto): 94,3 fianco / 95,1 fronte / 94,3 dietro / 97,3 sopra.
+Di fianco lo scarto è quasi tutto nei passaruota, dove il disegno è vuoto fra gomma e parafango. Misure: 5,12 x 1,90 m, passo 3,064.
+Triangoli: 27.700 nella zip, 33.900 nell'FBX, 2.400 da lontano.
+
+Cosa ha insegnato:
+- **parafanghi larghi e quasi piatti in alto**: la lamina r(s, z) lì non regge (2 mm di quota spostano 5 cm di larghezza). La fascia bassa si ferma
+  2-3 cm sotto la spalla, dove la lamiera è ancora ripida; da lì le sezioni passano per spalla, cresta, bordo del cofano e nervatura;
+- **leggere le linee in tre viste prima di scrivere** (ritagli `metri` di tutte e quattro le viste, quote segnate a mano) ha dato le sagome giuste al
+  primo blocco, senza giri di correzione;
+- **cerchi a razze larghe** (`Wheel_Motion_m7`): con 1.200 triangoli le razze si rovinano, ne servono 1.500 (`"budget": {"Ruota": 1500}`);
+- **stemma dentro la griglia**: la quota si dà in `QUOTE` di `Tools/posa_stemmi.py`; una stecca che passa in mezzeria gli fa da appoggio.

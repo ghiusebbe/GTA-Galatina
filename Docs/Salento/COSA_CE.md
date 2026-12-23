@@ -50,8 +50,10 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I palazzi alti fuori dai centri storici sono condomini degli anni '60-'80, ognuno diverso: intonaco, mattoncini o mosaico, balconi pieni o con la ringhiera, tende da sole, panni stesi, condizionatori, parabole, verande chiuse, vetrocemento sulle scale, antenne e botteghe al piano terra. Prima erano case antiche tirate su fino a dieci piani. Di notte si accendono le finestre, qualcuna presto e qualcuna tardi.
 - Otranto vecchia ha le sue: bastione sul porto, Torre Matta, Porta Terra e Porta Alfonsina da attraversare, il castello dentro il fossato coi pini, dove si passeggia sotto i ponti ad archi.
 - Nelle vie in salita gli isolati sono file di case a gradini, ognuna alla sua altezza, con porte e serrande a livello della strada e un piano in più dove il terreno scende (Castro, Otranto, Leuca, via De Pace a Gallipoli).
+- Le marine nate nel Novecento (Porto Cesareo, San Cataldo, Torre San Giovanni, San Foca, Santa Maria al Bagno, Torre Colimena) non hanno un centro storico finto: vie asfaltate, case moderne, scoglio libero, spiagge, giardini e pinete dove stanno davvero (13.000 alberi e cespugli dalla foto aerea della Regione). A Santa Maria fra la litoranea e il mare c'è solo lo scoglio.
 - A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri. La cascata dell'Acquedotto e le due scalinate gemelle sono quelle vere: si salgono dalla piazza della colonna romana al belvedere, girando attorno al muro a metà e in cima, e ogni sera dalle 20:30 alle 23:30 l'acqua scende fra le rocce, illuminata a colori (dal vero succede poche sere l'anno). In cima il faro com'è davvero: torre ottagonale bianca, porta sul piazzale e lente nella lanterna. Sul piazzale, davanti agli archi, la statua di bronzo di papa Benedetto XVI.
   - In cima il piazzale del santuario è in piano, con i suoi monumenti: la colonna con la Madonna, il portico ad archi da attraversare verso il mare, la croce del 1901 con le iscrizioni, la Croce Pietrina nella pineta e la colonna romana in fondo alla cascata.
+  - Il molo del porto è quello vero: piazzale di cemento, massi verso il mare aperto e, fra i due bracci, lo specchio d'acqua chiuso.
 - Monumenti alle coordinate reali.
 - Anteprima: [tutti i paesi sulla mappa](minimappa.png).
 
@@ -64,7 +66,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Crepe, intonaco caduto sul tufo, vernice sfogliata, colate e macchie d'umido sparsi a caso (`Facciata.shader`), diversi da casa a casa: qualcuna quasi pulita, qualcuna malmessa.
 - Tende dei negozi una diversa dall'altra (`SiepiTende.cs`): a tinta unita, a righe larghe, strette o doppie, con fasce e bordi chiari; a telo, a cappottina o spezzate; orlo dritto, a smerli, a punte o a merli; nuove o scolorite dal sole.
 - Finestre, portali, balconi ed edicole votive (teca a vetri, nicchia, cornice barocca, con santi diversi, anche San Paolo) sono pezzi 3D sopra il disegno.
-- Vie del centro a chianche, qualche centimetro sotto l'asfalto.
+- Vie del centro a chianche dove lo sono davvero, qualche centimetro sotto l'asfalto; le altre sono asfaltate, con marciapiedi, STOP e posti auto.
 
 ### Strade, muretti e tetti
 
@@ -87,15 +89,17 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Soleto**: la Guglia di Raimondello.
   - **Otranto**: la Basilica di San Pietro, chiesetta bizantina coi tetti di coppi, il tamburo tondo e le tre absidi.
   - **Corigliano d'Otranto**: la Chiesa Madre di San Nicola, con la torre di guardia diventata campanile, il portale scolpito del 1573 e la scala fra le due aiuole.
-  - **Gallipoli**: la Cattedrale di Sant'Agata.
-  - **Galatone**: il Santuario del Crocifisso, la Chiesa Madre dell'Assunta col suo campanile a tre piani, e adesso tutto il suo centro storico.
+  - **Gallipoli**: la Cattedrale di Sant'Agata; San Francesco d'Assisi sulla Riviera, con la facciata curva, il portico dove si entra a piedi e la cappella a otto lati.
+  - **Galatone**: il Santuario del Crocifisso, la Chiesa Madre dell'Assunta col suo campanile a tre piani, il Castello con la torre a scarpa, il portale a bugne e il cortile dove si entra a piedi, e tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
   - **Santa Maria al Bagno**: le Quattro Colonne, i bastioni della Torre del Fiume rimasti in piedi dopo il crollo. Dalla scala accanto alla rotonda si sale sulla terrazza e si gira fra le torri.
   - **Tuglie**: Piazza Garibaldi intera e sui suoi livelli veri. La Chiesa Madre con la torre dell'orologio e il sagrato rialzato, il Monumento ai Caduti e, in fondo, il muro ad archi con la scalinata che porta alla strada alta, quasi 6 metri sopra, che poi scende dietro la chiesa.
   - **Casarano**: Via Roma coi suoi livelli veri. La collina di Via Vitali sta due metri e mezzo sopra la via e ci si sale con la scalinata larga; una scala d'angolo gira nel vicolo di corte II Vitali, un'altra scende in Via Principe Amedeo, e il giardino della chiesa dell'Immacolata ha il suo muretto e i suoi gradini. In Piazza Umberto I la strada davanti ai negozi corre più bassa del passeggio alberato: in mezzo il muro e una scala. Corte III Mazzini è una stradina infossata.
-  - **Ugento**: le tre strade sotto il castello alle loro quote vere. Via Castello corre col suo marciapiede sopra un muro alto fino a due metri, Via Monterotto le passa sotto e Via dei Cesari sta in cresta; da lì i vicoli scendono con sette scalinate, dai tredici gradini di Vico Gradoni alla cordonata larga di Salita Brancia.
+  - **Ugento**: la Cattedrale di Santa Maria Assunta, col pronao a quattro colonne bianche, lo stemma del vescovo in cima, la scala della porta laterale nel vicolo e il campanile con le campane; il Castello con la torre tonda, le due logge sul bastione e il cortile, dove si entra dal portone; e le tre strade sotto il castello alle loro quote vere. Via Castello corre col suo marciapiede sopra un muro alto fino a due metri, Via Monterotto le passa sotto e Via dei Cesari sta in cresta; da lì i vicoli scendono con sette scalinate, dai tredici gradini di Vico Gradoni alla cordonata larga di Salita Brancia.
+  - **Aradeo**: la Porta San Nicola con la Torre dell'Orologio. Si passa sotto l'arco, a piedi o in auto; sopra ci sono il santo nella nicchia, l'orologio e le campane nella gabbia di ferro.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
+- A San Cataldo c'è il faro vero, sulla spiaggia: la torre ottagonale bianca, la casa dei fanalisti e il recinto di muro scrostato. Il cancello è aperto e si sale fino alle porte.
 - La Cappella di San Paolo a Galatina è dov'è davvero, dentro Palazzo Tondi-Vignola: si entra nella cappella con l'altare e, dal portone, nella corte col pozzo delle tarantate.
 - La Pupa di Piazza Alighieri (la "Lampada senza luce" di Gaetano Martinez) è una fontana vera: quattro zampilli a calice che salgono e ricadono, l'acqua increspata, il rumore quando ti avvicini e, di notte, i fari sott'acqua.
 - Nel giardino di Piazza Alighieri, in mezzo all'aiuola tonda, c'è il Monumento ai Caduti di Galatina, alto quasi 11 metri: il fante di bronzo sulla roccia, la lampada votiva, in cima la Patria con l'insegna romana e, sul retro, la quadriga.
@@ -151,7 +155,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Stile PS2
 
 - Filtro leggero: immagine a 720 righe, morbida e con i bordi lisciati, e una correzione colore che cambia con l'ora: giorno caldo e saturo senza bianchi bruciati, tramonto arancio, notte blu scura con la luna che fa ombre e le pozze dei lampioni che si staccano.
-- I fari si accendono al tramonto col loro ritmo vero (Punta Palascia un lampo ogni 5 secondi, Leuca tre ogni 15, Torre San Giovanni due secondi accesa e due spenta).
+- I fari si accendono al tramonto col loro ritmo vero (Punta Palascia un lampo ogni 5 secondi, Leuca tre ogni 15, Torre San Giovanni due secondi accesa e due spenta, San Cataldo due accesa e tre spenta).
 - Luce ambiente a tre toni (cielo, orizzonte, riflesso della pietra da terra); texture piccole ma filtrate, misure degli edifici vere (DBT Puglia).
 - Le regole sono in [STILE.md](STILE.md).
 
@@ -284,6 +288,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   | Lancetta Flavio (585) | Berlina del 1971 a tre volumi: scudo grande in mezzo alla mascherina, quattro fari tondi, paraurti e cornici cromate, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 95-98%, 89% davanti (il disegno non mostra il sotto) |
   | Lancetta Aurelio (507) | Scoperta a due posti del 1956: scudo che sporge dal muso, parabrezza avvolgente, paraurti spezzati, ruote a raggi, sedili di cuoio, volante di legno, sportelli che si aprono | Disegno a quattro viste e scheda tecnica: 96-97% |
   | Alfa Remo Giulietto (540) | Compatta a cinque porte del 2010: scudetto cromato con la targa di lato, fari a goccia scuri coi led, maniglie dietro nascoste nel finestrino, fanali a lama, spoiler, sportelli davanti che si aprono | Disegno di fianco, davanti e dietro, due foto e scheda tecnica: 92-97% |
+  | Maserotti Cinqueporte (580) | Ammiraglia sportiva del 2008-2012: griglia ovale cromata a stecche con la V in alto, nervature a V sul cofano, tre prese d'aria per parafango, finestrini bordati di cromo, fanali a triangolo, quattro scarichi, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 94-97% |
   | Ciaone 50 (481) | Motorino a pedali | Quattro foto vere dello stesso esemplare (`Tools/foto_veicolo.py`) |
   | Gilerra Saturnu 500 (523) | Moto rossa dei primi anni '50 col motore tutto a vista: alette, carburatore, catena, scarico, cavi | Sei foto, allo stesso modo |
 

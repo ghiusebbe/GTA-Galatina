@@ -65,8 +65,8 @@
       "behaviour": "hostile",
       "weapon": 336,
       "offset": {
-        "x": 25,
-        "y": 10
+        "x": 28,
+        "y": 17
       },
       "heading": 0,
       "models": [
@@ -86,8 +86,8 @@
       "poi": "gallipoli_porto",
       "model": 418,
       "offset": {
-        "x": -6,
-        "y": -14
+        "x": 4,
+        "y": -16
       },
       "heading": 0,
       "mustSurvive": true
@@ -117,7 +117,7 @@
     },
     {
       "type": "timer",
-      "seconds": 360
+      "seconds": 390
     },
     {
       "type": "deliver",

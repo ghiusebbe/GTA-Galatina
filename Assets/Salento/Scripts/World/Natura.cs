@@ -16,6 +16,8 @@ namespace Salento.World
     {
         /// <summary>Spiazzo pavimentato (un molo, un cortile grande): si lastrica anche dove il paese non arriva.</summary>
         const byte Spiazzo = 7;
+        /// <summary>Molo di cemento: per il resto è paese (lampioni, niente verde), ma sopra non ci si stendono le chianche.</summary>
+        const byte Molo = 8;
         const byte Libero = 0x80;       // quadretto con un sentiero o una scalinata: la classe resta, ma non ci cresce niente
 
         static readonly Dictionary<string, Natura> s_paesi = new Dictionary<string, Natura>();
@@ -47,7 +49,7 @@ namespace Salento.World
         }
 
         /// <summary>Classe come in <see cref="Suolo"/> (Incolto, Pineta...); 0 = paese, o fuori dalla griglia.</summary>
-        public int Classe(float x, float z) { int c = Leggi(x, z) & ~Libero; return c == Spiazzo ? 0 : c; }
+        public int Classe(float x, float z) { int c = Leggi(x, z) & ~Libero; return c >= Spiazzo ? 0 : c; }
         public int Classe(Vector3 p) => Classe(p.x, p.z);
 
         byte Leggi(float x, float z)
@@ -56,13 +58,13 @@ namespace Salento.World
             return c >= 0 && r >= 0 && c < m_lato && r < m_lato ? m_classe[r * m_lato + c] : (byte)0;
         }
 
-        /// <summary>Che cosa cresce in quel punto dentro un paese: 0 dove c'è il paese, un sentiero, o il paese non ha questi dati.</summary>
+        /// <summary>Che cosa cresce in quel punto dentro un paese: 0 dove c'è il paese, un sentiero, la spiaggia, o il paese non ha questi dati.</summary>
         public static int NelPaese(float x, float z)
         {
             foreach (var n in s_paesi.Values)
             {
                 byte v = n.Leggi(x, z);
-                if (v != 0) return v < Spiazzo ? v : 0;
+                if (v != 0) return v < Spiazzo && v != Suolo.Spiaggia ? v : 0;
             }
             return 0;
         }

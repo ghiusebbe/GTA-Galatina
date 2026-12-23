@@ -151,6 +151,13 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 82. **Rappezzi**: conci, intonaci e pietrame sono lastrine di 1 cm coi bordi a dente (`rappezzo` in `otranto_san_pietro.py`), messe leggendo le foto raddrizzate. L'intonaco vuole denti bassi e irregolari (corsi da 15 cm), se no sembra un foglio incollato; una macchia non deve mai uscire dalla pendenza del frontone.
 83. **Spigolo fra due muri**: uno solo dei due lo tiene, l'altro si ferma al filo interno; una parete tutta dello stesso materiale sta su un piano solo, se no si vedono righe verticali.
 84. **Griglie e cartelli da lontano**: il materiale del telaio e del foglio va in `lod1_fermi`, se no nel LOD1 il cartello si accartoccia.
+85. **In riva al mare simula `Rilievo.Spiana` prima di esportare**: i nodi di mare restano a zero, quindi verso l'acqua il terreno scende sotto la base del modello (San Cataldo: 1,3 m). Muri e basamenti di quel lato si allungano sotto terra (`FO` in `sancataldo_faro.py`).
+86. **Torre a facce inclinate**: ogni faccia è un solido chiuso spesso 35 cm sul suo piano (`faccia`, `lastra_inclinata`), divisa in strisce attorno alle finestre; i bordi si stringono di tan(180/n) verso il centro, così gli spigoli combaciano.
+87. **Quota di un muro in primo piano**: una foto sola inganna; confrontala con l'orizzonte del mare in una foto da lontano (l'orizzonte è alto quanto l'occhio a ogni distanza).
+88. **Piante e pali**: la posizione è dove si incrociano i raggi di due foto; se le quote non tornano, è cresciuta o è stata potata.
+89. **Cerca il rilievo del restauro**: imprese e studi pubblicano piante, prospetti e sezioni nella pagina del lavoro ("restauro <monumento> impresa"). Un rilievo dice fianchi, retro e campanile che nessuna foto mostra: cercalo prima di stimare, e controlla la scala su almeno due foto.
+90. **Edificio in pendio**: un livello di terreno suo, nascosto dentro i muri (`terrapieni.json`, come "cattedrale, sotto il pavimento" a Ugento), così `Rilievo.Spiana` spiana solo quello e le vie attorno restano in discesa. I muri scendono sotto il terreno più basso; le porte laterali si controllano sulla quota del gioco, non su quella vera (a Ugento la scala è diventata lunga il doppio).
+91. **Prima di cominciare e a metà lavoro** `git fetch` e `git log origin/main`: un'altra sessione può consegnare lo stesso monumento (è successo a Ugento). In quel caso confronta le due versioni dalle stesse inquadrature e fai scegliere l'utente.
 
 ## 3. Costruire, nell'ordine
 

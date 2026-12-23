@@ -56,7 +56,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   osm_download.py       scarica un'area da OpenStreetMap
   osm_to_salento.py     la converte per il gioco (+ case generate dove mancano)
   preview_town.py       disegna la pianta di un paese importato
-  anteprima_missione.py distanze, tempi dei timer e mappa dei punti di una missione
+  anteprima_missione.py distanze, tempi dei timer e mappa dei punti di una missione (porti agganciati alla riva come in gioco); avvisa se un punto cade dentro una casa o in mare
+  tempi_strada.py       tempo in auto fra due punti per le strade del gioco, vie di paese comprese (lo usa anteprima_missione.py)
   anteprima_modello.py  (con Blender) viste di un modello e confronto in scala con gli altri
   linea_sportelli.py    (con Blender) legge sul modello la linea degli sportelli e controlla come si aprono
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
@@ -78,7 +79,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_rilievo.py     quote vere del terreno (rilievo.bytes): rilanciarlo se cambiano costa, paesi, luoghi, strade o mura
   quote_vie.py          quote vere di vie, case e muri di un paese dal DBT della Regione Puglia (Tools/dbt_cache/<paese>_quote.json, per ora Ugento, Casarano e Tuglie): se il file c'è, genera_rilievo.py lo usa
   monumenti.py          la forma vera di ogni monumento (statua, busto, croce, caduti...) da OpenStreetMap; lo usa dettagli_citta.py
-  natura_paesi.py       verde vero dentro un paese, albero per albero, con sentieri, scalinate e strade asfaltate (per ora Leuca): sempre per ultimo
+  natura_paesi.py       verde vero dentro un paese, albero per albero, con spiagge, scoglio, sentieri e scalinate (Leuca e le sei marine): sempre per ultimo, dopo viabilita.py
   genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia
   modelli/spiaggia.py   ombrelloni, lettini, chioschi, cabine e tutto quello che c'è sulle spiagge, più la texture della sabbia (li posa World/Lidi.cs)
   modelli/scolpire.py   statue e rilievi senza Blender: forme fuse, lisciate e sfoltite, con le ombre delle pieghe

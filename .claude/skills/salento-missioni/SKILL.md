@@ -43,10 +43,18 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
   essere teso, non frustrante. **Attenzione alla scala**: dentro un paese è 1:1, ma tra un paese e l'altro (e per i
   luoghi fuori paese) la distanza vera va moltiplicata per `mapScale` (0,35 in `world.json`), altrimenti il timer viene
   quasi triplo. Non fare il conto a mano: `python3 Tools/anteprima_missione.py <id missione> <immagine.png>` stampa per
-  ogni tappa distanza e tempo al 70% con il veicolo usato, dice se ogni `timer` è stretto, giusto o largo, e disegna
+  ogni tappa distanza e tempo al 70% con il veicolo usato (dentro i paesi alla velocità delle vie: 50-80 km/h, vedi
+  `Tools/tempi_strada.py`), dice se ogni `timer` è stretto, giusto o largo, e disegna
   dove compaiono personaggi, veicoli e obiettivi sulla pianta del paese (mostrala all'utente). Per due luoghi soli:
-  `python3 Tools/anteprima_missione.py --distanza <luogo A> <luogo B> [model del veicolo]`. La distanza su strada è una
-  stima (linea d'aria × 1,4): dillo all'utente. Fuori dai paesi e ai porti la pianta non c'è: lì i punti vanno provati in gioco.
+  `python3 Tools/anteprima_missione.py --distanza <luogo A> <luogo B> [model del veicolo]`. In auto la distanza è quella
+  delle strade del gioco; a piedi è una stima (linea d'aria × 1,4). Le velocità in paese sono stime: dillo all'utente.
+  Un `timer` che copre anche uno scontro (`clearTimer` dopo il `killAll`) deve avanzare tempo per lo scontro. Fuori dai paesi la pianta non c'è (solo mare e terra): lì i punti vanno provati in gioco.
+  **Porti** (`"landmark": "porto"`): il gioco aggancia il luogo alla riva, 5 m dentro terra dal mare più vicino, e
+  l'anteprima fa lo stesso. Quindi il mare è sempre a pochi metri da un lato: guarda l'immagine prima di scrivere gli
+  offset, e tienili dal lato della terra (a Gallipoli a est, a Leuca a est, a Porto Cesareo a nord, a Otranto a sud-ovest).
+  Se stampa `ATTENZIONE ... cade dentro una casa` o `cade in mare`, il gioco sposta quel punto al primo posto libero (`FindFreeSpot`), anche di
+  10-15 m: «davanti alla chiesa» diventa «sul fianco», e un nemico finisce addosso al giocatore. Sposta l'offset su un
+  punto libero della pianta (il centro di un luogo grande è dentro l'edificio: la facciata sta a 20-40 m).
 - Una missione = un'idea. Niente più di 2 obiettivi d'azione di fila senza un dialogo o un cambio di luogo.
 - Prima missione di ogni capitolo: facile, insegna o ricorda una meccanica. Ultima: la più dura del capitolo.
 - `mustSurvive: true` solo su chi è davvero indispensabile alla storia: ogni vincolo in più è un modo in più di fallire.
@@ -103,12 +111,16 @@ uno per uno chiedendoti: **"come finisce questo passo, e come fallisce?"**
 ## Simulare gli scontri prima di chiedere una prova
 
 `python3 Tools/simula_scontri.py` (storia) e `python3 Tools/simula_scontri.py s_` (secondarie) giocano ogni `killAll`
-migliaia di volte coi numeri di `Core/Weapons.cs` e `Core/PedAI.cs`. Cose imparate così (dic 2026):
+migliaia di volte coi numeri di `Core/Weapons.cs` e `Core/PedAI.cs`. L'ultima colonna dice a quanti metri dal punto
+d'arrivo compaiono i nemici (letti dagli offset): l'avviso «da vicino» esce solo sotto i 15 m. Cose imparate così (dic 2026):
 
 - **Le doppiette nemiche da vicino sono letali** (10 punti vita al secondo l'una a 8 m): mai più di due, e mai in
   uno spazio stretto.
 - **Quattro con la mazza insieme non si reggono**: chi prende una mazzata resta a terra 2,4 s e da terra non colpisce
-  (i nemici con la mazza aspettano che si rialzi, poi riparte la rissa). Massimo tre.
+  (i nemici con la mazza aspettano che si rialzi, poi ripartono uno alla volta). Massimo tre.
+- **Le risse sono simulate anche loro** (`rissa()` nello stesso script): il giocatore del modello resta fermo e colpisce,
+  quindi il «poco pratico» contro tre mazze perde quasi sempre. Se un giocatore vero dice che una rissa non si vince,
+  si toglie un nemico alla missione; i tempi delle regole (`PedAI.AttesaRialzo*`, `TurnoRissa`) valgono per tutte.
 - **`giveWeapon` cambia l'arma in mano**: dare la doppietta contro quattro pistole a 20 m peggiora le cose. Dai
   l'arma giusta per la distanza dello scontro.
 - **I nemici sono vivi anche durante un `message`**: prima il messaggio, poi `spawnPeds`. Nei `dialogue` invece

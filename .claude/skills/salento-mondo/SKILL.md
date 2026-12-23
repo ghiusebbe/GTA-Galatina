@@ -60,7 +60,8 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 - **Riva e porti**: `python3 Tools/porti.py [paese]` scrive in `towns/<paese>.json` maschera terra/mare, tipo di ogni tratto di
   costa, suoli, pontili, barche, fanali. Quello che OSM non dice sta in `Tools/sorgenti/porti.json` (vedi `_note`). `--mappa
   <cartella>` disegna il risultato. Il file del paese non si tocca a mano. Palafitte e pontili che OSM dà come terra: `stacca` taglia la costa,
-  `vuoti` toglie gli ormeggi, `ormeggiate` mette barche precise. Un luogo su palafitte ha il punto sulla banchina: in mare il gioco lo sposta a terra.
+  `vuoti` toglie gli ormeggi, `ormeggiate` mette barche precise,
+  `bacini` scava l'acqua chiusa in mezzo alla terra (dentro il molo di Leuca), `piazzali` fa di cemento un molo intero (poi `natura_paesi.py`). Un luogo su palafitte ha il punto sulla banchina: in mare il gioco lo sposta a terra.
 - **Mura a picco** (due quote sullo stesso bordo): `Tools/sorgenti/terrapieni.json` e `python3 Tools/terrapieni.py [paese]`, dopo
   `porti.py` e **prima** di `genera_rilievo.py`, che scrive le quote del pianoro in coda a `rilievo.bytes`. Alle `porte` del giro le due
   quote coincidono e le strade passano; altrove le vie vengono tagliate.
@@ -79,9 +80,10 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   muro si nota subito: **prima di dire che le quote sono giuste, guarda nelle foto se ci sono muri e scale**.
 - `ingombro` in un luogo con modello: la pianta che i passanti evitano, al posto del rettangolo intero (serve quando nel mezzo si cammina).
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
-  [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri`, la forma dei monumenti e
-  le vie asfaltate, dal DBT e dalla foto aerea (cache in `Tools/orto_cache/`, non in git: la foto non entra nel progetto). Va lanciato
-  **per ultimo** e si può ripetere. Per ora solo Leuca; in gioco `Natura.cs`. Guarda sempre l'anteprima: i colori delle classi
+  [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri` (e a Leuca la forma dei
+  monumenti), dal DBT e dalla foto aerea (cache in `Tools/orto_cache/`, non in git: la foto non entra nel progetto). Va lanciato
+  **per ultimo**, dopo `viabilita.py`, e si può ripetere. Fatto a Leuca e nelle sei marine; in gioco `Natura.cs`. Dove c'è, il gioco non
+  aggiunge più case inventate nei vuoti (`CaseNelVuoto`): un vuoto è un prato o uno scoglio. Guarda sempre l'anteprima: i colori delle classi
   sopra la foto. Le foto si chiedono in EPSG:3857 con le proporzioni dell'immagine, se no il servizio allarga il riquadro da solo.
 - Ordine dopo una reimportazione di un paese di mare: tutti i passi di "Importare un paese", poi `porti.py`, `terrapieni.py`,
   `genera_rilievo.py`, `genera_minimappa.py --paesi <paese>` (solo il riquadro del paese, non tocca `strade.json`).
@@ -185,7 +187,8 @@ python3 Tools/viabilita.py <id paese>                               # poi: sensi
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 
-`viabilita.py` mette nei dati del paese `ways[].senso/limite/ztl/sosta`, `segnali`, `svolte` e `semafori`; controlla il
+`viabilita.py` mette nei dati del paese `ways[].senso/limite/ztl/sosta/fondo` (`fondo`: 1 = asfalto anche nel centro storico, 2 = pietra
+anche fuori; senza, il gioco lastrica le vie del centro), `segnali`, `svolte` e `semafori`; controlla il
 risultato con `--mappa <cartella>` e i semafori con `semafori.py --controllo <cartella>`. In gioco: `Segnaletica.cs` (cartelli
 e vernice), `Semafori.cs`, `RoadNetwork.cs` (archi `contromano`, `cieca`). Un cartello nuovo si disegna in `genera_segnali.py`
 (poi va rilanciato `viabilita.py`, se cambia la misura di un segnale).
