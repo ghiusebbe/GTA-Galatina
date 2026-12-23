@@ -379,18 +379,21 @@ namespace Salento.World
                     break;
 
                 case "cava":
-                    // cava di pietra: blocchi squadrati accatastati e pareti di tufo
+                    // cava di pietra: blocchi squadrati accatastati e pareti di tufo.
+                    // Le dodici pareti si toccano: l'ingresso è quella che manca, dal lato dove guarda il luogo ("heading")
                     var rng = new System.Random(SalentoWorld.Hash(poi.id));
                     for (int i = 0; i < 40; i++)
                     {
                         float a = (float)rng.NextDouble() * 360f, d = 15f + (float)rng.NextDouble() * (poi.clearRadius - 18f);
                         Vector3 bp = p + Quaternion.Euler(0, a, 0) * new Vector3(0, 0, d);
                         int stack = 1 + rng.Next(3);
+                        if (Mathf.Abs(Mathf.DeltaAngle(a, yaw)) < 22f) continue;   // la corsia dall'ingresso al centro resta libera
                         for (int k = 0; k < stack; k++)
                             solid.Get(m.Tufo).AddBox(bp + Vector3.up * (k * 1.05f), new Vector3(2.5f, 1f, 1.2f), a);
                     }
                     for (int i = 0; i < 12; i++)
                     {
+                        if (Mathf.Abs(Mathf.DeltaAngle(i * 30f, yaw)) < 15f) continue;   // l'ingresso
                         Quaternion q = Quaternion.Euler(0, i * 30f, 0);
                         solid.Get(m.Tufo).AddBox(p + q * new Vector3(0, 0, poi.clearRadius), new Vector3(poi.clearRadius * 0.55f, 9f, 4f), i * 30f);
                     }
