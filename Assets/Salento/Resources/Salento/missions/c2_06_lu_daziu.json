@@ -1,0 +1,235 @@
+{
+  "id": "c2_06_lu_daziu",
+  "chapter": 2,
+  "title": "Il dazio",
+  "dialectTitle": "Lu daziu",
+  "giver": "Junior",
+  "startPoi": "portocesareo_spiaggia",
+  "startOffset": {
+    "x": 12,
+    "y": 16
+  },
+  "requires": [
+    "c2_02_le_buste"
+  ],
+  "summary": "Il figlio di Scrascia ha un lido a Porto Cesareo e un problema: il lido accanto non paga il dazio. Un quarto dell'incasso, più il parcheggio.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 11,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "junior",
+      "poi": "portocesareo_spiaggia",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 2,
+        "y": 10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 904
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "duettino",
+      "poi": "portocesareo_spiaggia",
+      "model": 411,
+      "offset": {
+        "x": 10,
+        "y": 12
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Junior",
+          "text": "Tu sei quello nuovo di papà. Io sono Junior, CEO del Lido Ionio Experience.",
+          "shot": "campo",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "CEO di un lido."
+        },
+        {
+          "speaker": "Junior",
+          "text": "Papà fa le feste, io faccio l'experience. Lettino, ombrellone, storytelling: quaranta euro."
+        },
+        {
+          "speaker": "Junior",
+          "text": "Il problema è il lido accanto. Non paga il dazio."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il dazio."
+        },
+        {
+          "speaker": "Junior",
+          "text": "Un quarto dell'incasso, più il parcheggio, più due ragazzi nostri alla sicurezza. È una partnership."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E se dicono di no?"
+        },
+        {
+          "speaker": "Junior",
+          "text": "Per questo papà ha mandato te. Io non posso sudare, ho un meeting."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "duettino",
+      "text": "Prendi la spider di Junior"
+    },
+    {
+      "type": "goto",
+      "text": "Vai al parcheggio del lido accanto",
+      "poi": "portocesareo_spiaggia",
+      "radius": 8,
+      "offset": {
+        "x": 60,
+        "y": 26
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "parcheggiatori",
+      "poi": "portocesareo_spiaggia",
+      "count": 3,
+      "behaviour": "idle",
+      "weapon": 336,
+      "offset": {
+        "x": 77,
+        "y": 14
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        15,
+        21,
+        28
+      ]
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 336
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Parcheggiatore",
+          "text": "Cinque euru, capu. Ci nu, la machina se riga sula.",
+          "it": "Cinque euro, capo. Altrimenti la macchina si riga da sola.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Vengo da parte del Lido Experience."
+        },
+        {
+          "speaker": "Parcheggiatore",
+          "text": "Dilli a Junior cu se ccatta nu mare sou!",
+          "it": "Di' a Junior di comprarsi un mare suo!",
+          "mood": "arrabbiato"
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "parcheggiatori"
+    },
+    {
+      "type": "killAll",
+      "tag": "parcheggiatori",
+      "text": "Prenditi il parcheggio"
+    },
+    {
+      "type": "message",
+      "text": "La cassa del parcheggio è tua. Il padrone del lido manda due macchine.",
+      "seconds": 4
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 346
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "duettino",
+      "text": "Torna alla spider"
+    },
+    {
+      "type": "chase",
+      "tag": "lido_rivale",
+      "count": 2,
+      "model": 422,
+      "models": [
+        21,
+        28,
+        29
+      ],
+      "weapon": 346,
+      "radius": 170,
+      "text": "Semina o ferma le due macchine"
+    },
+    {
+      "type": "deliver",
+      "text": "Porta la cassa a Junior",
+      "poi": "portocesareo_spiaggia",
+      "vehicleTag": "duettino",
+      "radius": 8,
+      "offset": {
+        "x": 10,
+        "y": 12
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Junior",
+          "text": "Quanto c'è?",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Tremilaquattro."
+        },
+        {
+          "speaker": "Junior",
+          "text": "In un giorno? Io col brand ne faccio la metà."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Vendi lettini a quaranta euro."
+        },
+        {
+          "speaker": "Junior",
+          "text": "È un posizionamento. …Non dirlo a papà.",
+          "mood": "paura"
+        },
+        {
+          "speaker": "Junior",
+          "text": "A te ti fa guidare la limousine. A me mai."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Parcheggiatore",
+      "tag": "parcheggiatori"
+    }
+  ],
+  "reward": 1200,
+  "outro": "Il parcheggio del lido accanto adesso paga il dazio. Junior fa l'experience; i conti li fa suo padre."
+}

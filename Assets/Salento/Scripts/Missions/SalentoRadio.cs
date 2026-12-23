@@ -233,21 +233,29 @@ namespace Salento.Missions
             if (save == null || !save.IsCompleted("c1_01_lu_ritornu"))
                 m_newsPool.Add("Radio Grecìa: A Galatina duemila euro a negozio per le luminarie della festa. Chi non paga resta al buio. Chi c'è dietro 'Li Fiacchi'?");
             else
-                m_newsPool.Add("Radio Grecìa: Clamoroso a Galatina! Un ragazzo tornato dal Nord ha cacciato due esattori da Piazza San Pietro.");
-            if (save != null && save.IsCompleted("c1_02b_gli_ulivi"))
+                m_newsPool.Add("Radio Grecìa: Rissa nella notte alla cava di Cutrofiano. Nessuna denuncia: chi ha perso qualcosa non lo dice.");
+            if (save != null && save.IsCompleted("c1_03_gli_ulivi"))
                 m_newsPool.Add("Radio Grecìa: Incendio negli uliveti di Galatina. Tra la cenere spunta il cartello di un misterioso «Parco Agrivoltaico San Paolo».");
-            if (save != null && save.IsCompleted("c2_02b_radio_pirata"))
-                m_newsPool.Add("Radio Grecìa: Siamo tornati in onda! Dopo la lettura del quaderno dei voti, il Prefetto ha sciolto il consiglio comunale di Galatina.");
-            if (save != null && save.IsCompleted("c3_01_barocco"))
-                m_newsPool.Add("Radio Grecìa: Terremoto a Lecce! Spariti dallo studio Carrozzo gli atti degli uliveti: tra i venditori, decine di defunti.");
-            if (save != null && save.IsCompleted("c3_02_il_prestanome"))
-                m_newsPool.Add("Radio Grecìa: Lecce, quattro famiglie cercano i figli da ieri. Lo studio legale per cui lavoravano fa sapere che «sono in trasferta». Non dice dove.");
-            if (save != null && save.IsCompleted("c5_01b_castro_covo"))
-                m_newsPool.Add("Radio Grecìa: Ventitré dipendenti di una ditta di eventi «trasferiti in Germania» in due mesi. Nessuna denuncia. In Germania, per ora, non risultano.");
-            if (save != null && save.IsCompleted("c4_02_porto_selvaggio"))
-                m_newsPool.Add("Radio Grecìa: Sventato uno sbarco a Porto Selvaggio: sacchi di contanti e manifesti elettorali già stampati. Il Comune è sciolto, la campagna no.");
-            if (save != null && save.IsCompleted("c6_01_leuca"))
-                m_newsPool.Add("Radio Grecìa: EDIZIONE STRAORDINARIA! Ottavio Scrascia fermato al Faro di Leuca! La commissaria ha il suo «libro dei favori»: trema mezzo Salento.");
+            if (save != null && save.IsCompleted("c2_04_materiale_inerte"))
+                m_newsPool.Add("Radio Grecìa: Fusti sospetti in una cava di Cutrofiano, proprio dove deve sorgere il parco agrivoltaico. Energia pulita, sottosuolo meno.");
+            if (save != null && save.IsCompleted("c2_05_la_marmotta"))
+                m_newsPool.Add("Radio Grecìa: Salta in aria il bancomat della Banca Impopolare di Aradeo. È il terzo del mese: la banca pensa di metterlo più in alto.");
+            if (save != null && save.IsCompleted("c2_06_lu_daziu"))
+                m_newsPool.Add("Radio Grecìa: Porto Cesareo, rissa in un parcheggio: tre parcheggiatori al pronto soccorso. Il biglietto, intanto, è salito a sette euro.");
+            if (save != null && save.IsCompleted("c2_07_l_asta"))
+                m_newsPool.Add("Radio Grecìa: Lecce, all'asta quaranta ettari di uliveto secco: un solo offerente, cento euro di rilancio. Gli altri due «hanno avuto un contrattempo».");
+            if (save != null && save.IsCompleted("c3_02_lassatu_pe_muertu"))
+                m_newsPool.Add("Radio Grecìa: Spari nella notte in una masseria alle porte di Galatina. I proprietari: «Erano le prove dei fuochi per la festa».");
+            if (save != null && save.IsCompleted("c4_02_le_bionde"))
+                m_newsPool.Add("Radio Grecìa: Porto Selvaggio, spari tra gli scogli. La Finanza trova una cassa di sigarette. Una sola, e aperta.");
+            if (save != null && save.IsCompleted("c4_03_lu_portavalori"))
+                m_newsPool.Add("Radio Grecìa: Assalto a un portavalori sulla strada di Corigliano: un camion di traverso e centomila euro spariti. Era l'incasso delle slot.");
+            if (save != null && save.IsCompleted("c4_04_ura_de_chiusura"))
+                m_newsPool.Add("Radio Grecìa: Galatina, buco nel muro alla sala scommesse: i ladri sono entrati dalla casa accanto. Lunedì la sala ha riaperto, con un altro gestore.");
+            if (save != null && save.IsCompleted("c5_02_in_onda"))
+                m_newsPool.Add("Radio Grecìa: Sì, quelle telefonate le abbiamo mandate in onda noi. La commissaria è stata richiamata a Roma. Con una promozione.");
+            if (save != null && save.IsCompleted("c5_03_santu_paulu"))
+                m_newsPool.Add("Radio Grecìa: EDIZIONE STRAORDINARIA! La notte della festa Ottavio Scrascia è partito per Torino senza salutare nessuno. E le luminarie, adesso, chi le paga?");
             if (save != null && save.IsCompleted("s_gino_01_debiti"))
                 m_newsPool.Add("Radio Grecìa: Il Bar Sport di Piazza San Pietro è salvo! Stasera torneo di briscola e caffè in ghiaccio per tutti.");
             if (save != null && save.IsCompleted("s_mimmo_01_alfa_rubata"))
@@ -256,12 +264,6 @@ namespace Salento.Missions
                 m_newsPool.Add("Radio Grecìa: Blitz notturno a Copertino! Il Maresciallo Greco sequestra un furgone pieno di atti falsi.");
             if (save != null && save.IsCompleted("s_corigliano_pensione"))
                 m_newsPool.Add("Radio Grecìa: Corigliano, novantenne trovato nel congelatore: per il figlio era «in Svizzera». Incassate undici pensioni.");
-            if (save != null && save.IsCompleted("c3_03_vendetta_ragno"))
-                m_newsPool.Add("Radio Grecìa: Galatina, a fuoco nella notte il forno di una pasticceria di Piazza San Pietro. I vigili del fuoco: «cause da accertare». Il vento, dicono in paese.");
-            if (save != null && save.IsCompleted("c2_04_la_ronda"))
-                m_newsPool.Add("Radio Grecìa: Galatina, venti colpi nella notte contro il furgone di un pasticciere. Nessuno ha visto niente, tranne una signora di novant'anni.");
-            if (save != null && save.IsCompleted("c2_03_cava"))
-                m_newsPool.Add("Radio Grecìa: Fusti di amianto sotto il futuro parco agrivoltaico di Cutrofiano. Energia pulita, sottosuolo meno.");
             if (save != null && save.IsCompleted("s_galatone_mozart"))
                 m_newsPool.Add("Radio Grecìa: Torna sul lungomare di Gallipoli la statua rubata, venduta a Lecce come «Mozart». Mancano ancora i piedi.");
             if (save != null && save.IsCompleted("s_tricase_loculo"))

@@ -1,0 +1,307 @@
+{
+  "id": "c3_01_lu_bursone",
+  "chapter": 3,
+  "title": "Il borsone giallo",
+  "dialectTitle": "Lu bursone giallu",
+  "giver": "Ottavio Scrascia",
+  "startPoi": "masseria_li_ragni",
+  "startOffset": {
+    "x": 0,
+    "y": -28
+  },
+  "requires": [
+    "c2_06_lu_daziu",
+    "c2_07_l_asta",
+    "c2_08_la_legalita"
+  ],
+  "summary": "Scrascia ha un lavoro di fiducia: portare un borsone all'avvocato Carrozzo, a Lecce, con la Maserotti. Il borsone è giallo.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 16,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scrascia",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -10
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 113
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 3,
+        "y": -11
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "maserotti",
+      "poi": "masseria_li_ragni",
+      "model": 580,
+      "offset": {
+        "x": 12,
+        "y": -18
+      },
+      "heading": 0,
+      "mustSurvive": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Antonio, sesta settimana. Cinquecentonovantasettemila e ventisei."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ne ho messi da parte quarantamila."
+        },
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Lo vede? Con la matematica non si vince. Si rimanda."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Uccio, fìgghiu. Stu bursone a l'avvocatu Carrozzo, a Lecce. Pe' le terre.",
+          "it": "Uccio, figliolo. Questo borsone all'avvocato Carrozzo, a Lecce. Per le terre.",
+          "shot": "campo",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "…È giallo.",
+          "mood": "sorpreso"
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Ete nu bursone.",
+          "it": "È un borsone."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ne avevo uno uguale."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Ne ìndenu tanti. Pigghia la Maserotti: osce è la toa.",
+          "it": "Ne vendono tanti. Prendi la Maserotti: oggi è tua."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Va' chianu. Nu te pèrdere.",
+          "it": "Vai piano. Non ti perdere.",
+          "nota": "Sorride, per la prima volta"
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "maserotti",
+      "text": "Prendi la Maserotti"
+    },
+    {
+      "type": "message",
+      "text": "Nel cruscotto c'è una mitraglietta",
+      "seconds": 3
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "deliver",
+      "text": "Porta il borsone allo studio di Carrozzo, a Lecce",
+      "poi": "lecce_studio_avvocato",
+      "vehicleTag": "maserotti",
+      "radius": 8,
+      "offset": {
+        "x": -4,
+        "y": -14
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "nord",
+      "poi": "lecce_studio_avvocato",
+      "count": 3,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": 16,
+        "y": -22
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 905
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uomo del Ragioniere",
+          "text": "Antonio. Il Ragioniere ti saluta.",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "nord",
+              "act": "cammina",
+              "target": "Uccio"
+            }
+          ]
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Dov'è Carrozzo?"
+        },
+        {
+          "speaker": "Uomo del Ragioniere",
+          "text": "L'avvocato oggi è in ferie. Bel borsone."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Me l'ha dato Scrascia."
+        },
+        {
+          "speaker": "Uomo del Ragioniere",
+          "text": "Il signor Scrascia ci ha telefonato. Dice che ha trovato il ladro, e che gira ancora con la nostra borsa."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "…Mi ha venduto.",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Uomo del Ragioniere",
+          "text": "È la matematica, Antonio."
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "nord"
+    },
+    {
+      "type": "killAll",
+      "tag": "nord",
+      "text": "Esci vivo dallo studio"
+    },
+    {
+      "type": "message",
+      "text": "Nel borsone: cinquantamila euro, con le fascette della banca di Torino",
+      "seconds": 4
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "maserotti",
+      "text": "Torna alla Maserotti"
+    },
+    {
+      "type": "chase",
+      "tag": "nord_auto",
+      "count": 2,
+      "model": 421,
+      "models": [
+        905
+      ],
+      "weapon": 346,
+      "radius": 170,
+      "text": "Semina gli uomini del Ragioniere"
+    },
+    {
+      "type": "goto",
+      "text": "Vai al Bar Sport: una persona sola sapeva l'ora",
+      "poi": "galatina_bar",
+      "radius": 6,
+      "offset": {
+        "x": 6,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "gino",
+      "poi": "galatina_bar",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 7
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Uccio",
+          "text": "Gino. Ci lu sapìa ca rriava a le sei e menza cu nu bursone?",
+          "it": "Gino. Chi lo sapeva che arrivavo alle sei e mezza con un borsone?",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Uccio, ce sta dici…",
+          "it": "Uccio, che stai dicendo…",
+          "mood": "paura"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lu sapìi sulu tie.",
+          "it": "Lo sapevi solo tu.",
+          "actions": [
+            {
+              "who": "Uccio",
+              "act": "colpisci",
+              "target": "gino"
+            }
+          ]
+        },
+        {
+          "speaker": "Gino",
+          "text": "M'ànu luatu lu debitu! Dudicimila euru, Uccio!",
+          "it": "Mi hanno tolto il debito! Dodicimila euro, Uccio!",
+          "mood": "disperato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Menzu milione pe' dudicimila.",
+          "it": "Mezzo milione per dodicimila."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Nu sapìa quantu c'era! Tie dicìi «panni»!",
+          "it": "Non sapevo quanto c'era! Tu dicevi «panni»!"
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Uomo del Ragioniere",
+      "tag": "nord"
+    }
+  ],
+  "reward": 0,
+  "outro": "Il borsone l'aveva preso Scrascia. L'ora gliel'aveva detta Gino. E adesso, per Torino, il ladro sei tu."
+}

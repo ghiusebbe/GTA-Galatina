@@ -1,0 +1,302 @@
+{
+  "id": "c5_01_lu_cuntu",
+  "chapter": 5,
+  "title": "Il conto di Gino",
+  "dialectTitle": "Lu cuntu de Ginu",
+  "giver": "Gino",
+  "startPoi": "galatina_bar",
+  "startOffset": {
+    "x": 6,
+    "y": 2
+  },
+  "requires": [
+    "c4_04_ura_de_chiusura",
+    "c4_05_la_cava",
+    "c4_06_lu_fiju"
+  ],
+  "summary": "Uccio torna a Galatina. Al Bar Sport c'è un conto aperto da due mesi, e non è di caffè.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 19,
+      "minute": 0
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "gino",
+      "poi": "galatina_bar",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 0
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 7
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "esattori",
+      "poi": "galatina_bar",
+      "count": 3,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": 7,
+        "y": -11
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Esattore",
+          "text": "Dudicimila, Ginu. Lu debitu è turnatu.",
+          "it": "Dodicimila, Gino. Il debito è tornato.",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "esattori",
+              "act": "cammina",
+              "target": "gino"
+            }
+          ]
+        },
+        {
+          "speaker": "Gino",
+          "text": "Ma Scrascia me l'à luatu!",
+          "it": "Ma Scrascia me l'ha tolto!",
+          "mood": "disperato"
+        },
+        {
+          "speaker": "Esattore",
+          "text": "Lu debitu nu more mai.",
+          "it": "Il debito non muore mai.",
+          "actions": [
+            {
+              "who": "esattori",
+              "act": "colpisci",
+              "target": "gino"
+            }
+          ]
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Buonasera."
+        },
+        {
+          "speaker": "Esattore giovane",
+          "text": "…Quistu nu era muertu?",
+          "it": "…Questo non era morto?",
+          "mood": "sorpreso"
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "esattori"
+    },
+    {
+      "type": "killAll",
+      "tag": "esattori",
+      "text": "Leva gli esattori di dosso a Gino"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Uccio! Lu sapìa ca eri vivu! Lu sapìa!",
+          "it": "Uccio! Lo sapevo che eri vivo! Lo sapevo!",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Gino."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Ccìdime. Tieni ragione. Ccìdime.",
+          "it": "Uccidimi. Hai ragione. Uccidimi.",
+          "mood": "disperato"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nu te ccidu. Vivu me costi menu.",
+          "it": "Non ti uccido. Da vivo mi costi meno."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lu debitu tou mo' lu tegnu iu. Cafè gratis pe' sempre. E guidi tie.",
+          "it": "Il tuo debito adesso lo tengo io. Caffè gratis per sempre. E guidi tu."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Pe' sempre quantu?",
+          "it": "Per sempre quanto?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Sempre."
+        }
+      ]
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "punta",
+      "poi": "galatina_bar",
+      "model": 406,
+      "offset": {
+        "x": 9,
+        "y": 0
+      },
+      "heading": 0,
+      "mustSurvive": false
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "punta",
+      "text": "Sali sulla macchina di Gino"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Addù sciamu?",
+          "it": "Dove andiamo?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "A cuntare le guardie de Scrascia.",
+          "it": "A contare le guardie di Scrascia."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Tegnu n'idea.",
+          "it": "Ho un'idea."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "No."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Avvicinati alla masseria senza entrare",
+      "poi": "masseria_li_ragni",
+      "radius": 8,
+      "offset": {
+        "x": 0,
+        "y": -70
+      }
+    },
+    {
+      "type": "message",
+      "text": "Quattro uomini, e Lu Scarpone. Junior non mentiva.",
+      "seconds": 4
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Uccio, crai è Santu Paulu.",
+          "it": "Uccio, domani è San Paolo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lu sacciu.",
+          "it": "Lo so."
+        },
+        {
+          "speaker": "Gino",
+          "text": "A Santu Paulu nu se spara.",
+          "it": "A San Paolo non si spara."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Li fochi còprenu tuttu.",
+          "it": "I fuochi coprono tutto."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Torna a casa della nonna",
+      "poi": "galatina_casa_nonna",
+      "radius": 6,
+      "offset": {
+        "x": -7,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "tetta",
+      "poi": "galatina_casa_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 0
+      },
+      "heading": 270,
+      "mustSurvive": false,
+      "model": 39
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Stu fessa ce face quai?",
+          "it": "Questo fesso che ci fa qui?",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Guida.",
+          "it": "Guida."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Nonna Tetta, iu…",
+          "it": "Nonna Tetta, io…"
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Nu sta cuntu cu tie. Uccio: ài mangiatu?",
+          "it": "Non sto parlando con te. Uccio: hai mangiato?"
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Esattore",
+      "tag": "esattori"
+    },
+    {
+      "name": "Esattore giovane",
+      "tag": "esattori"
+    }
+  ],
+  "reward": 500,
+  "outro": "Gino è vivo, guida e fa il caffè gratis. Per sempre. Domani è San Paolo."
+}

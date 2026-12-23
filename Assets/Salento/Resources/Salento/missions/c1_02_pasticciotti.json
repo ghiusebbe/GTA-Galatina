@@ -1,23 +1,23 @@
 {
   "id": "c1_02_pasticciotti",
   "chapter": 1,
-  "title": "Pasticciotti caldi",
-  "dialectTitle": "Pasticciotti cauti",
+  "title": "Pasticciotti e bionde",
+  "dialectTitle": "Pasticciotti e bionde",
   "giver": "Zio Cosimo",
   "startPoi": "galatina_pasticceria",
   "startOffset": {
     "x": -6,
-    "y": 3
+    "y": -2
   },
   "requires": [
     "c1_01_lu_ritornu"
   ],
-  "summary": "Le consegne del mattino in motorino: il Bar Sport, poi nonna Tetta. In tempo, perché la crema non aspetta. Al bar Gino spiega chi dà lavoro a Galatina.",
+  "summary": "Lo zio Cosimo consegna pasticciotti all'alba, e sotto i vassoi ci mette le sigarette. Tre bar prima che si sveglino i vigili.",
   "steps": [
     {
       "type": "setHour",
-      "hour": 7,
-      "minute": 0
+      "hour": 5,
+      "minute": 30
     },
     {
       "type": "spawnPeds",
@@ -35,281 +35,266 @@
       "model": 44
     },
     {
-      "type": "dialogue",
-      "lines": [
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Uccio! Sùsite! Mena!",
-          "it": "Uccio! Alzati! Muoviti!",
-          "nota": "Entra urlando"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Ziu... suntu le sei e quaranta.",
-          "it": "Zio... sono le sei e quaranta."
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "E lu ragioniere a le sette, ci nu tene lu pasticciottu, sputa velenu. L'addhra fiata à minatu lu cafè an faccia a lu barista.",
-          "it": "E il ragioniere alle sette, se non ha il pasticciotto, sputa veleno. L'altra volta ha tirato il caffè in faccia al barista."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Zio, tu non sei un pasticciere. Sei il suo spacciatore."
-        },
-        {
-          "speaker": "Zio Cosimo",
-          "text": "Va chianu cu lu motorinu, ca ete de lu cumpare. ...Ma fusci.",
-          "it": "Vai piano col motorino, che è del compare. ...Ma corri."
-        }
-      ]
-    },
-    {
       "type": "spawnVehicle",
-      "tag": "motorino",
+      "tag": "furgone",
       "poi": "galatina_pasticceria",
-      "model": 462,
+      "model": 588,
       "offset": {
-        "x": -7,
-        "y": 6
+        "x": -9,
+        "y": 4
       },
-      "heading": 90,
+      "heading": 0,
       "mustSurvive": true
     },
     {
-      "type": "enterVehicle",
-      "tag": "motorino",
-      "text": "Sali sul motorino"
-    },
-    {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Gino (al telefono)",
-          "text": "Uccio! Fiju de ndrocchia! Sì turnatu e nu me dici nienti?!",
-          "it": "Uccio! Figlio di buona donna! Sei tornato e non mi dici niente?!",
-          "nota": "Al telefono, felicissimo e offeso"
+          "speaker": "Zio Cosimo",
+          "text": "Uccio! T'à fattu mangiare, la nonna?",
+          "it": "Uccio! Ti ha fatto mangiare, la nonna?",
+          "shot": "campo",
+          "mood": "felice"
         },
         {
           "speaker": "Uccio",
-          "text": "Gino, suntu rrivatu ieri sira.",
-          "it": "Gino, sono arrivato ieri sera."
+          "text": "Ziu, la vetrina è scasciata.",
+          "it": "Zio, la vetrina è sfasciata."
         },
         {
-          "speaker": "Gino (al telefono)",
-          "text": "E iu lu sacciu de la cugnata de lu barbiere! Pare ca suntu lu curnutu de lu paese: l'ultimu ca sape le cose!",
-          "it": "E io lo so dalla cognata del barbiere! Sembra che sia il cornuto del paese: l'ultimo che sa le cose!"
+          "speaker": "Zio Cosimo",
+          "text": "Nienti. Ventu.",
+          "it": "Niente. Vento.",
+          "mood": "boh"
         },
         {
           "speaker": "Uccio",
-          "text": "Gino, sei il cornuto del paese da quando avevi dodici anni."
+          "text": "Ziu, me sèrvenu sordi. Tanti.",
+          "it": "Zio, mi servono soldi. Tanti."
         },
         {
-          "speaker": "Gino (al telefono)",
-          "text": "Megghiu curnutu ca fessa, Uccio. Lu curnutu è curnutu a casa soa. Lu fessa a tutte vande. Comu a tie.",
-          "it": "Meglio cornuto che fesso, Uccio. Il cornuto è cornuto a casa sua. Il fesso dappertutto. Come te."
+          "speaker": "Zio Cosimo",
+          "text": "Tanti nu ne tegnu. Tegnu le cunsegne de la matina.",
+          "it": "Tanti non ne ho. Ho le consegne del mattino."
         },
         {
-          "speaker": "Gino (al telefono)",
-          "text": "Mena, porta li pasticciotti, ca lu ragioniere sta me minaccia cu lu cucchiarinu!",
-          "it": "Dai, porta i pasticciotti, che il ragioniere mi sta minacciando col cucchiaino!"
+          "speaker": "Uccio",
+          "text": "Pasticciotti."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Pasticciotti. E sutta, le bionde.",
+          "it": "Pasticciotti. E sotto, le bionde."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ziu. Tie indi sigarette de contrabbandu?",
+          "it": "Zio. Tu vendi sigarette di contrabbando?",
+          "mood": "sorpreso"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Iu indu pasticciotti. Le bionde li fàcenu cumpagnia.",
+          "it": "Io vendo pasticciotti. Le bionde gli fanno compagnia."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Tre bar, prima cu rrìanu li vigili. Va' chianu. Ma fusci.",
+          "it": "Tre bar, prima che arrivino i vigili. Vai piano. Ma corri."
         }
       ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "furgone",
+      "text": "Sali sul furgone della pasticceria"
     },
     {
       "type": "timer",
-      "seconds": 150
+      "seconds": 200
     },
     {
       "type": "deliver",
-      "text": "Porta i pasticciotti al Bar Sport",
-      "poi": "galatina_bar",
-      "radius": 6,
+      "text": "Chiosco della villa: un vassoio e due stecche",
+      "poi": "galatina_villa",
+      "vehicleTag": "furgone",
+      "radius": 7,
       "offset": {
-        "x": 7,
-        "y": 0
-      },
-      "vehicleTag": "motorino"
+        "x": 10,
+        "y": -6
+      }
     },
     {
-      "type": "spawnPeds",
-      "tag": "barista",
-      "poi": "galatina_bar",
-      "count": 1,
-      "behaviour": "idle",
-      "weapon": -1,
-      "offset": {
-        "x": 5,
-        "y": 0
-      },
-      "heading": 90,
-      "mustSurvive": false,
-      "model": 7
-    },
-    {
-      "type": "dialogue",
-      "lines": [
-        {
-          "speaker": "Gino",
-          "text": "Uccioooo! Lu turinese! Mena quai, fatte basare! Ce puzza de nebbia ca tieni!",
-          "it": "Uccioooo! Il torinese! Vieni qua, fatti baciare! Che puzza di nebbia che hai!",
-          "nota": "Braccia al cielo, a tutto il bar"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "E tie t'ài mangiatu puru lu bancone, Gino.",
-          "it": "E tu ti sei mangiato pure il bancone, Gino."
-        },
-        {
-          "speaker": "Gino",
-          "text": "Megghiu grassu ca siccu comu nu chiou. A Turinu nu te fannu mangiare?",
-          "it": "Meglio grasso che secco come un chiodo. A Torino non ti fanno mangiare?"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "A Turinu la gente saluta e nu te tocca.",
-          "it": "A Torino la gente saluta e non ti tocca."
-        },
-        {
-          "speaker": "Gino",
-          "text": "Pe' quistu sinti turnatu.",
-          "it": "Per questo sei tornato.",
-          "nota": "Lo dice di passaggio, senza smettere di stringerlo"
-        },
-        {
-          "speaker": "Gino",
-          "text": "Quantu stai? Na simana? Tutti dìcenu na simana.",
-          "it": "Quanto resti? Una settimana? Tutti dicono una settimana."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Vidimu. Sta cercu fatìa.",
-          "it": "Vediamo. Sto cercando lavoro."
-        },
-        {
-          "speaker": "Gino",
-          "text": "Fatìa? Quai? E ci te la dae? Scrascia. Le luminarie? Scrascia. Li lidi? Scrascia. Li virtualini mei? Scrascia.",
-          "it": "Lavoro? Qui? E chi te lo dà? Scrascia. Le luminarie? Scrascia. I lidi? Scrascia. I miei virtualini? Scrascia.",
-          "nota": "Si fa le domande e si risponde da solo"
-        },
-        {
-          "speaker": "Uccio",
-          "text": "E ci ete stu Scrascia?",
-          "it": "E chi è questo Scrascia?"
-        },
-        {
-          "speaker": "Gino",
-          "text": "Quiddhru ca te saluta pe' primu. E poi lu salutu li lu devi tie.",
-          "it": "Quello che ti saluta per primo. E poi il saluto glielo devi tu.",
-          "nota": "Di passaggio, è la frase vera"
-        },
-        {
-          "speaker": "Gino",
-          "text": "Ah, la vetrina de zìuta... Iu nu sacciu nienti. Quai nu sape mai nienti ciuvieddhri.",
-          "it": "Ah, la vetrina di tuo zio... Io non so niente. Qui non sa mai niente nessuno.",
-          "nota": "Abbassa la voce"
-        },
-        {
-          "speaker": "Gino",
-          "text": "Però a lu bar ne cuntamu tutti.",
-          "it": "Però al bar ne parliamo tutti.",
-          "nota": "Torna a voce alta"
-        }
-      ]
+      "type": "message",
+      "text": "Un vassoio, due stecche",
+      "seconds": 2
     },
     {
       "type": "deliver",
-      "text": "Ora vai da nonna Tetta, prima che la crema si freddi",
-      "poi": "galatina_casa_nonna",
-      "radius": 6,
+      "text": "Bar della stazione: un vassoio e due stecche",
+      "poi": "galatina_stazione",
+      "vehicleTag": "furgone",
+      "radius": 7,
       "offset": {
-        "x": -7,
-        "y": 0
-      },
-      "vehicleTag": "motorino"
+        "x": 4,
+        "y": -6
+      }
+    },
+    {
+      "type": "message",
+      "text": "Due vassoi, quattro stecche",
+      "seconds": 2
+    },
+    {
+      "type": "deliver",
+      "text": "Bar Sport: l'ultimo vassoio",
+      "poi": "galatina_bar",
+      "vehicleTag": "furgone",
+      "radius": 7,
+      "offset": {
+        "x": 8,
+        "y": 2
+      }
     },
     {
       "type": "clearTimer"
     },
     {
       "type": "spawnPeds",
-      "tag": "nonna",
-      "poi": "galatina_casa_nonna",
+      "tag": "gino",
+      "poi": "galatina_bar",
       "count": 1,
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -4,
+        "x": 4,
         "y": 0
       },
-      "heading": 270,
+      "heading": 0,
       "mustSurvive": false,
-      "model": 39
+      "model": 7
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "esattori",
+      "poi": "galatina_bar",
+      "count": 2,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 7,
+        "y": -11
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125
+      ]
     },
     {
       "type": "dialogue",
       "lines": [
         {
-          "speaker": "Nonna Tetta",
-          "text": "Uccio. Fatte vidire. ...Tieni lu nasu de sìrata. Mannaggia.",
-          "it": "Uccio. Fatti vedere. ...Hai il naso di tuo padre. Mannaggia.",
-          "nota": "Lo squadra, secca"
+          "speaker": "Esattore",
+          "text": "Bongiornu. Tie sinti lu nipote te mesciu Cosimu.",
+          "it": "Buongiorno. Tu sei il nipote di mastro Cosimo.",
+          "shot": "campo",
+          "actions": [
+            {
+              "who": "esattori",
+              "act": "cammina",
+              "target": "Uccio"
+            }
+          ]
         },
         {
-          "speaker": "Nonna Tetta",
-          "text": "Assèttate. Mangia.",
-          "it": "Siediti. Mangia."
-        },
-        {
-          "speaker": "Uccio",
-          "text": "Nonna, suntu le sette de matina.",
-          "it": "Nonna, sono le sette di mattina."
-        },
-        {
-          "speaker": "Nonna Tetta",
-          "text": "E allora? A Turinu de matina ce mangiati? Lu cornettu vacante?",
-          "it": "E allora? A Torino la mattina cosa mangiate? Il cornetto vuoto?"
+          "speaker": "Esattore",
+          "text": "Zìuta inde bionde e nu paca lu cuntributu te le luminarie.",
+          "it": "Tuo zio vende bionde e non paga il contributo delle luminarie."
         },
         {
           "speaker": "Uccio",
-          "text": "...Sì."
+          "text": "Le luminarie. Sulle sigarette."
         },
         {
-          "speaker": "Nonna Tetta",
-          "text": "Vacante. Comu la capu de ci l'à mbintatu.",
-          "it": "Vuoto. Come la testa di chi l'ha inventato.",
-          "nota": "Senza sorridere"
-        },
-        {
-          "speaker": "Nonna Tetta",
-          "text": "Quannu era piccinna, a Santu Paulu purtavanu le tarantate. Ballavanu tre giorni. E tuttu lu paese sunava cu iddhre.",
-          "it": "Quando ero piccola, a San Paolo portavano le tarantate. Ballavano tre giorni. E tutto il paese suonava con loro.",
-          "nota": "Cambia tono, lenta"
-        },
-        {
-          "speaker": "Nonna Tetta",
-          "text": "Nu le lassavanu sule.",
-          "it": "Non le lasciavano sole."
+          "speaker": "Esattore giovane",
+          "text": "Stae tuttu scrittu cquài: duemila a putea. Cchiù le bionde.",
+          "it": "Sta tutto scritto qui: duemila a bottega. Più le bionde.",
+          "nota": "Legge dal telefono, annoiato"
         },
         {
           "speaker": "Uccio",
-          "text": "Nonna... pecché me lu cunti?",
-          "it": "Nonna... perché me lo racconti?"
+          "text": "E a chi lo devo, questo contributo?"
         },
         {
-          "speaker": "Nonna Tetta",
-          "text": "Zìuta nu sta bonu, Uccio. Nu te lu dice. Ma sta maru comu na cìcora.",
-          "it": "Tuo zio non sta bene, Uccio. Non te lo dice. Ma è amaro come la cicoria.",
-          "nota": "Piano. È il cuore della scena"
+          "speaker": "Esattore",
+          "text": "A la festa. La festa ete te tutti.",
+          "it": "Alla festa. La festa è di tutti."
         },
         {
-          "speaker": "Nonna Tetta",
-          "text": "...Mangia, ca se freddà.",
-          "it": "...Mangia, che si fredda."
+          "speaker": "Uccio",
+          "text": "Allora offro io.",
+          "actions": [
+            {
+              "who": "Uccio",
+              "act": "colpisci",
+              "target": "esattori"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "attack",
+      "tag": "esattori"
+    },
+    {
+      "type": "killAll",
+      "tag": "esattori",
+      "text": "Manda via gli esattori"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Uccio! Quiddhri suntu de Scrascia!",
+          "it": "Uccio! Quelli sono di Scrascia!",
+          "mood": "paura"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E ci è Scrascia?",
+          "it": "E chi è Scrascia?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Lu re de le feste. Luminarie, bande, matrimoni. Quai fatìanu tutti pe' iddhru.",
+          "it": "Il re delle feste. Luminarie, bande, matrimoni. Qui lavorano tutti per lui."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Tutti?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Iu no. Iu tegnu sulu nu debitu cu iddhru.",
+          "it": "Io no. Io ho solo un debito con lui."
         }
       ]
     }
   ],
-  "reward": 150,
-  "outro": "Il ragioniere ha avuto il suo pasticciotto. La nonna ha parlato d'altro, che è il suo modo di dire le cose."
+  "cast": [
+    {
+      "name": "Esattore",
+      "tag": "esattori"
+    },
+    {
+      "name": "Esattore giovane",
+      "tag": "esattori"
+    }
+  ],
+  "reward": 200,
+  "outro": "Tre vassoi, sei stecche e due esattori per terra. A Galatina il contributo delle luminarie lo riscuote un certo Scrascia."
 }

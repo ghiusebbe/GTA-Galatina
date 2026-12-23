@@ -1,0 +1,252 @@
+{
+  "id": "c5_04_lu_re",
+  "chapter": 5,
+  "title": "Il re delle feste",
+  "dialectTitle": "Lu re de le feste",
+  "giver": "Zio Cosimo",
+  "startPoi": "galatina_piazza",
+  "startOffset": {
+    "x": 0,
+    "y": -8
+  },
+  "requires": [
+    "c5_03_santu_paulu"
+  ],
+  "summary": "Il ventinove di giugno, la mattina di San Paolo. In piazza qualcuno cerca Uccio per il contributo delle luminarie. Stavolta per darglielo.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 9,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cosimo",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 4,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 44
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "gino",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": -4,
+        "y": 6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 7
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ferramenta",
+      "poi": "galatina_piazza",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": 9
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 14
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "nave",
+      "poi": "galatina_piazza",
+      "model": 409,
+      "offset": {
+        "x": 8,
+        "y": -12
+      },
+      "heading": 0,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Uccio! Le luminarie de auannu su' le cchiùi beddhre.",
+          "it": "Uccio! Le luminarie di quest'anno sono le più belle.",
+          "shot": "campo",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Cafè. Gratis. Comu sempre.",
+          "it": "Caffè. Gratis. Come sempre."
+        },
+        {
+          "speaker": "Ferramenta",
+          "text": "Uccio… lu cuntributu. Duemila, comu l'addhra fiata?",
+          "it": "Uccio… il contributo. Duemila, come l'altra volta?",
+          "mood": "paura"
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "Uccio. Quistu te sta dae sordi.",
+          "it": "Uccio. Questo ti sta dando soldi."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mille. E salutame a mujèrata.",
+          "it": "Mille. E salutami tua moglie."
+        },
+        {
+          "speaker": "Zio Cosimo",
+          "text": "E la vetrina mia?",
+          "it": "E la mia vetrina?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ventu, ziu.",
+          "it": "Vento, zio."
+        },
+        {
+          "speaker": "Nonna Tetta (al telefono)",
+          "text": "A l'ulivetu nc'è gente cu la giacca.",
+          "it": "All'uliveto c'è gente con la giacca."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mille euru a ettaru?",
+          "it": "Mille euro a ettaro?"
+        },
+        {
+          "speaker": "Nonna Tetta (al telefono)",
+          "text": "Nu ànu dittu nienti. Tènenu le pistole.",
+          "it": "Non hanno detto niente. Hanno le pistole."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "nave",
+      "text": "Prendi la limousine. Adesso è tua"
+    },
+    {
+      "type": "goto",
+      "text": "Corri all'uliveto",
+      "poi": "uliveto_nonna",
+      "radius": 8,
+      "offset": {
+        "x": 26,
+        "y": 20
+      }
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "message",
+      "text": "Quelli di Torino: quattro, tra gli ulivi",
+      "seconds": 3
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "nord",
+      "poi": "uliveto_nonna",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 2,
+        "y": 2
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 905
+    },
+    {
+      "type": "killAll",
+      "tag": "nord",
+      "text": "Difendi l'uliveto"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "tetta",
+      "poi": "uliveto_nonna",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 14,
+        "y": 10
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 39
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Antonio. Quattro collaboratori in meno. Li aggiungo al conto."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Aggiunga."
+        },
+        {
+          "speaker": "Il Ragioniere (al telefono)",
+          "text": "Allora ci rivediamo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Lo sa dove sto."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "L'ài stutati?",
+          "it": "Li hai spenti?",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Stutati.",
+          "it": "Spenti."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Ài mangiatu?",
+          "it": "Hai mangiato?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "No, nonna.",
+          "it": "No, nonna."
+        },
+        {
+          "speaker": "Nonna Tetta",
+          "text": "Allora nu ài spicciatu.",
+          "it": "Allora non hai finito."
+        }
+      ]
+    }
+  ],
+  "cast": [
+    {
+      "name": "Ferramenta",
+      "tag": "ferramenta"
+    }
+  ],
+  "reward": 20000,
+  "outro": "Il Salento adesso è tuo: le feste, la cava, la sala, il lido. A Torino hanno ancora la matematica."
+}

@@ -1,0 +1,272 @@
+{
+  "id": "c3_02_lassatu_pe_muertu",
+  "chapter": 3,
+  "title": "Lasciato per morto",
+  "dialectTitle": "Lassatu pe' muertu",
+  "giver": "Ottavio Scrascia",
+  "startPoi": "masseria_li_ragni",
+  "startOffset": {
+    "x": 0,
+    "y": -48
+  },
+  "requires": [
+    "c3_01_lu_bursone"
+  ],
+  "summary": "Uccio va alla masseria a salutare Scrascia. Più forte.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 22,
+      "minute": 0
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Nonna Tetta (al telefono)",
+          "text": "Addù stai?",
+          "it": "Dove sei?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Vau cu salutu a Scrascia.",
+          "it": "Vado a salutare Scrascia."
+        },
+        {
+          "speaker": "Nonna Tetta (al telefono)",
+          "text": "Ài mangiatu?",
+          "it": "Hai mangiato?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Doppu, nonna.",
+          "it": "Dopo, nonna."
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "text": "Quattro uomini al cancello",
+      "seconds": 3
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guardie",
+      "poi": "masseria_li_ragni",
+      "count": 4,
+      "behaviour": "hostile",
+      "weapon": 346,
+      "offset": {
+        "x": 0,
+        "y": -18
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127,
+        124
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "guardie",
+      "text": "Entra nella masseria"
+    },
+    {
+      "type": "heal",
+      "amount": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scrascia",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -5
+      },
+      "heading": 180,
+      "mustSurvive": false,
+      "model": 113
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "masseria_li_ragni",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": 350,
+      "offset": {
+        "x": 5,
+        "y": -9
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi Scrascia nel cortile",
+      "poi": "masseria_li_ragni",
+      "radius": 4,
+      "offset": {
+        "x": 0,
+        "y": -10
+      }
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Uccio. Me sta spari a li carusi.",
+          "it": "Uccio. Mi stai sparando ai ragazzi.",
+          "shot": "campo",
+          "nota": "Piano, senza alzarsi"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Il borsone l'avevi tu."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Ièu li sordi me li su' tenuti, e le terre puru. Tie eri lu postinu.",
+          "it": "Io i soldi me li sono tenuti, e le terre pure. Tu eri il postino."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Te ulìa bene, sai. Ma nu ladru nci ulìa.",
+          "it": "Ti volevo bene, sai. Ma un ladro ci voleva."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Scrascia, io adesso ti…",
+          "mood": "arrabbiato",
+          "actions": [
+            {
+              "who": "scarpone",
+              "act": "colpisci",
+              "target": "Uccio"
+            }
+          ]
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "Mo' sì ca me piaci.",
+          "it": "Adesso sì che mi piaci."
+        },
+        {
+          "speaker": "Ottavio Scrascia",
+          "text": "Nu te preoccupare. Te pòrtanu a casa quiddhri te Turinu.",
+          "it": "Non ti preoccupare. Ti portano a casa quelli di Torino."
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "text": "Buio.",
+      "seconds": 3
+    },
+    {
+      "type": "setHour",
+      "hour": 6,
+      "minute": 30
+    },
+    {
+      "type": "playAs",
+      "model": 0,
+      "poi": "copertino_castello",
+      "offset": {
+        "x": 80,
+        "y": 10
+      },
+      "heading": 0,
+      "text": "Tre giorni dopo. Campagne di Copertino"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "toto",
+      "poi": "copertino_castello",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 76,
+        "y": 14
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 901
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò",
+          "text": "Sinti vivu?",
+          "it": "Sei vivo?",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Nu lu sacciu.",
+          "it": "Non lo so."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "T'aggiu truvatu intra lu campu meu. T'ànu sparatu doi fiate. Male.",
+          "it": "Ti ho trovato nel mio campo. Ti hanno sparato due volte. Male."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Male comu?",
+          "it": "Male come?"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Male pe' iddhri. Sinti vivu.",
+          "it": "Male per loro. Sei vivo."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E tie ci sinti?",
+          "it": "E tu chi sei?"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Totò. Iu suntu muertu de tre anni. Pe' lu Comune.",
+          "it": "Totò. Io sono morto da tre anni. Per il Comune."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Scrascia m'à fattu murire cu na firma, e s'à pijatu la terra.",
+          "it": "Scrascia mi ha fatto morire con una firma, e si è preso la terra."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "E comu se stae, de muerti?",
+          "it": "E come si sta, da morti?"
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Nu se pàcanu tasse.",
+          "it": "Non si pagano tasse."
+        }
+      ]
+    },
+    {
+      "type": "heal",
+      "amount": 0
+    }
+  ],
+  "reward": 0,
+  "outro": "Per Torino sei il ladro. Per Scrascia sei morto. A Copertino c'è un altro morto, e sta benissimo."
+}

@@ -1,0 +1,251 @@
+{
+  "id": "c4_05_la_cava",
+  "chapter": 4,
+  "title": "La cava",
+  "dialectTitle": "La cava",
+  "giver": "Don Totò",
+  "startPoi": "cutrofiano_fornace",
+  "startOffset": {
+    "x": 0,
+    "y": -8
+  },
+  "requires": [
+    "c4_03_lu_portavalori"
+  ],
+  "summary": "Sotto la cava di Lu Scarpone ci sono i fusti, e sopra devono arrivare i pannelli. Chi ha la cava ha in mano tutti e due.",
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 5,
+      "minute": 0
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "toto",
+      "poi": "cutrofiano_fornace",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "offset": {
+        "x": 0,
+        "y": -6
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 901
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "campagnola",
+      "poi": "cutrofiano_fornace",
+      "model": 478,
+      "offset": {
+        "x": 8,
+        "y": -12
+      },
+      "heading": 0,
+      "mustSurvive": false
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò",
+          "text": "La cava ete lu core de lu Scarpone. Sutta stannu li fusti, susu ènenu li pannelli.",
+          "it": "La cava è il cuore dello Scarpone. Sotto stanno i fusti, sopra vengono i pannelli.",
+          "shot": "campo"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Ci tene la cava tene li fusti. E ci tene li fusti tene a Scrascia.",
+          "it": "Chi ha la cava ha i fusti. E chi ha i fusti ha Scrascia."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "Sei cristiani. E iddhru.",
+          "it": "Sei uomini. E lui."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "campagnola",
+      "text": "Prendi il camioncino di Don Totò"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò",
+          "text": "Va' chianu, ca la doppietta ete carica.",
+          "it": "Vai piano, che la doppietta è carica."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai alla cava",
+      "poi": "cava_tufo",
+      "radius": 9,
+      "offset": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "guardie_cava",
+      "poi": "cava_tufo",
+      "count": 3,
+      "behaviour": "idle",
+      "weapon": 346,
+      "offset": {
+        "x": 30,
+        "y": 8
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127
+      ]
+    },
+    {
+      "type": "message",
+      "text": "Tre sui gradoni: fucile",
+      "seconds": 3
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 357
+    },
+    {
+      "type": "attack",
+      "tag": "guardie_cava"
+    },
+    {
+      "type": "killAll",
+      "tag": "guardie_cava",
+      "text": "Prendi i gradoni"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò",
+          "text": "Ne mancanu tre. E iddhru.",
+          "it": "Ne mancano tre. E lui."
+        }
+      ]
+    },
+    {
+      "type": "heal",
+      "amount": 0
+    },
+    {
+      "type": "giveWeapon",
+      "weapon": 352
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "scarpone",
+      "poi": "cava_tufo",
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": 350,
+      "offset": {
+        "x": -36,
+        "y": 20
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "model": 126
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "rinforzi",
+      "poi": "cava_tufo",
+      "count": 3,
+      "behaviour": "hostile",
+      "weapon": 352,
+      "offset": {
+        "x": -28,
+        "y": 14
+      },
+      "heading": 0,
+      "mustSurvive": false,
+      "models": [
+        124,
+        125,
+        127
+      ]
+    },
+    {
+      "type": "killAll",
+      "tag": "rinforzi",
+      "text": "Tieni la cava"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Lu Scarpone",
+          "text": "De Paolis! Tie eri muertu!",
+          "it": "De Paolis! Tu eri morto!",
+          "shot": "alto",
+          "mood": "sorpreso"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Mi hanno sparato male."
+        },
+        {
+          "speaker": "Lu Scarpone",
+          "text": "La prossima fiata te sparu ièu.",
+          "it": "La prossima volta ti sparo io.",
+          "actions": [
+            {
+              "who": "scarpone",
+              "act": "corri",
+              "offset": {
+                "x": -60,
+                "y": 40
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "despawn",
+      "tag": "scarpone"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Don Totò",
+          "text": "Se n'è fusciutu.",
+          "it": "Se n'è scappato."
+        },
+        {
+          "speaker": "Uccio",
+          "text": "Torna. Intantu la cava ete noscia.",
+          "it": "Torna. Intanto la cava è nostra."
+        },
+        {
+          "speaker": "Don Totò",
+          "text": "E li fusti?",
+          "it": "E i fusti?"
+        },
+        {
+          "speaker": "Uccio",
+          "text": "I fusti sono l'assicurazione."
+        }
+      ]
+    }
+  ],
+  "reward": 3000,
+  "outro": "La cava adesso è tua, con tutto quello che c'è sotto. Lu Scarpone è scappato, e l'ha giurata."
+}

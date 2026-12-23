@@ -100,6 +100,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Aradeo**: la Porta San Nicola con la Torre dell'Orologio. Si passa sotto l'arco, a piedi o in auto; sopra ci sono il santo nella nicchia, l'orologio e le campane nella gabbia di ferro.
   - **Salice Salentino**: la Chiesa Madre di Santa Maria Assunta, con la facciata a volute e guglie, i santi nelle nicchie, l'Assunta coi due putti sopra il portone e il campanile con la cupolina di maioliche a zig zag.
   - **Torre Colimena**: la torre costiera del 1568 in riva al mare, con le caditoie, i merli rotti, il camino a obelisco sul terrazzo e la scala di pietra su tre archi, fra i fichi d'India e le agavi. Si sale a piedi fino alla porta.
+  - **San Foca**: la torre costiera del 1568 davanti al porto, tutta a scarpa e intonacata, con le nicchie ad arco, l'antenna della Guardia Costiera sul terrazzo e la piazzola coi muretti di pietra.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - A San Cataldo c'è il faro vero, sulla spiaggia: la torre ottagonale bianca, la casa dei fanalisti e il recinto di muro scrostato. Il cancello è aperto e si sale fino alle porte.
@@ -166,7 +167,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Storia
 
-- 23 missioni principali in 6 capitoli, da Galatina a Santa Maria di Leuca, più 37 missioni secondarie nei paesi.
+- 24 missioni principali in 5 atti, sul modello dei vecchi GTA: il ritorno col borsone, i lavori per i capi, il tradimento, l'esilio in campagna, il re. Più 37 missioni secondarie nei paesi.
+- Storia rifatta a dicembre 2026: un salvataggio vecchio va ricominciato.
 - Dialoghi in dialetto salentino con traduzione.
 - Vedi [STORIA.md](STORIA.md).
 

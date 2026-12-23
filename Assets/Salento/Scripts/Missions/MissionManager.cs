@@ -400,6 +400,10 @@ namespace Salento.Missions
                     return null;
                 }
 
+                case "scoppio":   // una carica che salta nel punto (bancomat, cassaforte): botto, fuoco e danni entro "radius" metri
+                    Car.Scoppio(StepPosition(s) + Vector3.up * 0.8f, s.radius > 0f ? s.radius : 7f, m_playerPed, this);
+                    return null;
+
                 case "bet":
                     return BetStep(s);
 
