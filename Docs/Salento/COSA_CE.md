@@ -50,6 +50,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I palazzi alti fuori dai centri storici sono condomini degli anni '60-'80, ognuno diverso: intonaco, mattoncini o mosaico, balconi pieni o con la ringhiera, tende da sole, panni stesi, condizionatori, parabole, verande chiuse, vetrocemento sulle scale, antenne e botteghe al piano terra. Prima erano case antiche tirate su fino a dieci piani. Di notte si accendono le finestre, qualcuna presto e qualcuna tardi.
 - Otranto vecchia ha le sue: bastione sul porto, Torre Matta, Porta Terra e Porta Alfonsina da attraversare, il castello dentro il fossato coi pini, dove si passeggia sotto i ponti ad archi.
 - Nelle vie in salita gli isolati sono file di case a gradini, ognuna alla sua altezza, con porte e serrande a livello della strada e un piano in più dove il terreno scende (Castro, Otranto, Leuca, via De Pace a Gallipoli).
+- Le marine nate nel Novecento (Porto Cesareo, San Cataldo, Torre San Giovanni, San Foca, Santa Maria al Bagno, Torre Colimena) non hanno un centro storico finto: vie asfaltate, case moderne, scoglio libero, spiagge, giardini e pinete dove stanno davvero (13.000 alberi e cespugli dalla foto aerea della Regione). A Santa Maria fra la litoranea e il mare c'è solo lo scoglio.
 - A Leuca la collina del faro è quella vera: 5.500 alberi al posto giusto (pini, lecci, lentischi, ulivi), prati secchi e scogliera presi dalle mappe e dalla foto aerea della Regione, sentieri. La cascata dell'Acquedotto e le due scalinate gemelle sono quelle vere: si salgono dalla piazza della colonna romana al belvedere, girando attorno al muro a metà e in cima, e ogni sera dalle 20:30 alle 23:30 l'acqua scende fra le rocce, illuminata a colori (dal vero succede poche sere l'anno). In cima il faro com'è davvero: torre ottagonale bianca, porta sul piazzale e lente nella lanterna. Sul piazzale, davanti agli archi, la statua di bronzo di papa Benedetto XVI.
   - In cima il piazzale del santuario è in piano, con i suoi monumenti: la colonna con la Madonna, il portico ad archi da attraversare verso il mare, la croce del 1901 con le iscrizioni, la Croce Pietrina nella pineta e la colonna romana in fondo alla cascata.
 - Monumenti alle coordinate reali.
@@ -64,7 +65,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Crepe, intonaco caduto sul tufo, vernice sfogliata, colate e macchie d'umido sparsi a caso (`Facciata.shader`), diversi da casa a casa: qualcuna quasi pulita, qualcuna malmessa.
 - Tende dei negozi una diversa dall'altra (`SiepiTende.cs`): a tinta unita, a righe larghe, strette o doppie, con fasce e bordi chiari; a telo, a cappottina o spezzate; orlo dritto, a smerli, a punte o a merli; nuove o scolorite dal sole.
 - Finestre, portali, balconi ed edicole votive (teca a vetri, nicchia, cornice barocca, con santi diversi, anche San Paolo) sono pezzi 3D sopra il disegno.
-- Vie del centro a chianche, qualche centimetro sotto l'asfalto.
+- Vie del centro a chianche dove lo sono davvero, qualche centimetro sotto l'asfalto; le altre sono asfaltate, con marciapiedi, STOP e posti auto.
 
 ### Strade, muretti e tetti
 
