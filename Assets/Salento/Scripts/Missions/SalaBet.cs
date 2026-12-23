@@ -572,7 +572,7 @@ namespace Salento.Missions
             while (s_schedine.Count > 20)
             {
                 int ultima = s_schedine.Count - 1;
-                if (s_schedine[ultima].stato == 1) break;   // una vincente non riscossa non si butta
+                if (s_schedine[ultima].stato <= 1) break;   // in gioco o vincente non riscossa: non si butta
                 s_schedine.RemoveAt(ultima);
             }
             m_bozza.Clear();

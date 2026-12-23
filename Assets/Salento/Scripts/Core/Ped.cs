@@ -320,14 +320,14 @@ namespace Salento.Core
         {
             if (m_cc != null) m_cc.enabled = false;
             Vector3 from = transform.position;
-            for (float t = 0f; t < 0.7f && !IsDead; t += Time.deltaTime)
+            for (float t = 0f; t < 0.7f && !IsDead && !IsInCraft; t += Time.deltaTime)   // salito su un mezzo a metà salto: il posto lo decide il mezzo
             {
                 float k = t / 0.7f;   // prima su (mani sul muretto), poi avanti
                 transform.position = new Vector3(Mathf.Lerp(from.x, dest.x, Mathf.SmoothStep(0, 1, (k - 0.3f) / 0.7f)),
                     Mathf.Lerp(from.y, dest.y, Mathf.SmoothStep(0, 1, k / 0.7f)), Mathf.Lerp(from.z, dest.z, Mathf.SmoothStep(0, 1, (k - 0.3f) / 0.7f)));
                 yield return null;
             }
-            if (!IsDead) { transform.position = dest; if (m_cc != null) m_cc.enabled = true; }
+            if (!IsDead && !IsInCraft) { transform.position = dest; if (m_cc != null) m_cc.enabled = true; }
             m_vy = -1f;
         }
 
@@ -609,6 +609,7 @@ namespace Salento.Core
         public void EnterVehicle(Car car)
         {
             if (car == null || IsDead || car.IsWrecked) return;
+            ChiudiParacadute();   // salito al volo: la vela non resta aperta sopra il mezzo
             if (car.Driver != null && car.Driver != this)
             {
                 var robbed = car.Driver;
@@ -706,6 +707,7 @@ namespace Salento.Core
         public void EnterBoat(Boat boat)
         {
             if (boat == null || IsDead) return;
+            ChiudiParacadute();
             if (boat.Driver != null && boat.Driver != this) boat.Driver.ExitBoat();
             SalentoAudio.PlayDoor(boat.transform.position);
             CurrentBoat = boat;
@@ -780,6 +782,7 @@ namespace Salento.Core
         public void EnterPlane(Aereo aereo)
         {
             if (aereo == null || aereo.IsWrecked || IsDead) return;
+            ChiudiParacadute();
             if (aereo.Driver != null && aereo.Driver != this) aereo.Driver.ExitPlane();
             SalentoAudio.PlayDoor(aereo.transform.position);
             CurrentPlane = aereo;

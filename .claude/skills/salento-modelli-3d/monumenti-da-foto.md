@@ -141,6 +141,11 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 72. **Festoni**: un cordone coperto di rombi a scaglia sfalsati, che scendono verso il mezzo (`festone()`), non un tubo con le palline.
 73. **Dentelli e solchi in ombra**: una striscia più scura dietro ai dentelli e nei solchi degli archi; senza, in ombra spariscono.
 74. **Nasi delle statue piccole**: quello di `viso()` sotto i 12 cm di testa pare un becco; sostituisci quel pezzo con uno più corto.
+75. **Raddrizza le foto col metro sopra**: trovate le fotocamere, ritaglia ogni zona come prospetto piatto con una griglia ogni 50 cm e leggi lì le misure dei dettagli, non sulla foto storta.
+76. **Quanto è incassato un rosone** (o una finestra) lo dice lo spostamento fra il suo bordo e il traforo nelle foto prese da punti diversi.
+77. **Archetti in fila**: una striscia sola col profilo ripetuto (`striscia()`), non un pezzo per arco: meno facce e nessuna fessura.
+78. **Quello che sta a terra davanti alla facciata** (aiuole, scale, muretti) si controlla su tutte le annate dell'ortofoto: in ognuna la chiesa pende da un lato diverso e ne copre una parte. Guarda anche `muri` in `towns/<paese>.json`: spesso è il rilievo vero di quei muretti (e va coperto dalla `clearArea`, se no restano doppi).
+79. **Vicoli accanto al modello**: misura lo spazio fra aiuole o gradini e le case della mappa; sotto 1 m il vicolo è chiuso. La prova a piedi sul solo modello non se ne accorge.
 
 ## 3. Costruire, nell'ordine
 

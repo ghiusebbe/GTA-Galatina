@@ -241,6 +241,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da guardare: scendere dalle due scale (a est e a sud-ovest) fino all'arena e risalire; il bordo della piazza attorno allo scavo; che auto e passanti non finiscano dentro.
 - [x] **Sant'Irene dei Teatini di Lecce**: modello suo (`lecce_santirene`), su Via Vittorio Emanuele II; da provare in gioco
   - Da guardare: salire i cinque gradini da davanti e dai lati; che i gradini non tocchino la strada; il retro contro il palazzo vicino.
+- [x] **Chiesa Madre di San Nicola a Corigliano**: modello suo (`corigliano_chiesa_madre`), in Via Chiesa; da provare in gioco
+- [x] **Chiesa Madre di Galatone**: modello suo (`galatone_chiesa_madre`), in Largo Chiesa; da provare in gioco. Da guardare: le auto passano davanti ai gradini senza incastrarsi (la via è stretta anche nella realtà), a piedi si sale fino alla porta (chiusa), la casa attaccata al fianco destro non spunta dal muro
+  - Da guardare: salire la scala fino alla porta; passare nel vicolo a destra, fra l'aiuola e la casa (circa 1,8 m); che dei vecchi muretti delle aiuole non resti niente.
 - [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
 - [x] **Cattedrale di Nardò**: modello suo (`nardo_cattedrale`), in Piazza Pio XI; da provare in gioco
 - [x] **Teatro Comunale di Nardò**: modello suo (`nardo_teatro`), in Largo Fioravante Nanni; da provare in gioco. Da guardare: si salgono i gradini fino ai cancelli (chiusi), i due lampioni non intralciano le auto, il vicolo di Via Teatro resta libero

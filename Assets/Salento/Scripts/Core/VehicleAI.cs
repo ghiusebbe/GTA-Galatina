@@ -684,7 +684,8 @@ namespace Salento.Core
             {
                 m_blockKind = Block.Car;
                 float otherSpeed = otherCar.RigidBody != null ? Vector3.Dot(otherCar.RigidBody.linearVelocity, fwd) : 0f;
-                bool otherStopped = Mathf.Abs(otherSpeed) < 0.7f;
+                // ferma davvero, non solo ferma nel mio senso di marcia: un'auto che attraversa non è un'auto parcheggiata da superare
+                bool otherStopped = otherCar.RigidBody == null || otherCar.RigidBody.linearVelocity.sqrMagnitude < 0.49f;
 
                 if (otherStopped && !alreadyYielding && m_edgeWidth >= 4.5f && hit.distance < 12f)
                 {

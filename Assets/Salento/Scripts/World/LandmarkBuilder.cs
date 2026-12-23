@@ -39,6 +39,10 @@ namespace Salento.World
             return mats;
         }
 
+        /// <summary>Dimentica le copie: quelle dei monumenti ancora caricati restano vive nei loro Renderer, le altre le
+        /// libera Resources.UnloadUnusedAssets (finché stanno in una variabile statica Unity le tiene in memoria).</summary>
+        internal static void DimenticaOpachi() => s_opachi.Clear();
+
         /// <summary>Alberi e arredi della libreria attorno a un modello 3D (campo "arredi" del luogo): così i pini di una
         /// villetta sono gli stessi delle pinete, disegnati in instancing, e non pesano dentro il modello.</summary>
         /// <param name="paese">se c'è, gli arredi che hanno delle lanterne (campo "luci" del pezzo) si accendono la sera coi lampioni di quel paese</param>

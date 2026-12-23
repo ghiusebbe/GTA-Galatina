@@ -112,6 +112,7 @@ namespace Salento.Missions
             {
                 m_versioneStrada = versioneStrada;
                 Butta(m_strada);
+                m_daRifare = true;   // anche quando la linea sparisce: l'immagine vecchia la contiene ancora
                 if (strada.Count > 1) Carica(m_strada, Carta.Percorso(strada, LineaPercorso.Viola));
             }
 
