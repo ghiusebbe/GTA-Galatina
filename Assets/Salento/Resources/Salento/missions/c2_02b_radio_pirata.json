@@ -140,8 +140,8 @@
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
-        "x": 4,
-        "y": -14
+        "x": -6,
+        "y": 4
       },
       "heading": 180,
       "mustSurvive": false,
@@ -228,8 +228,8 @@
       "behaviour": "hostile",
       "weapon": 346,
       "offset": {
-        "x": -8,
-        "y": 45
+        "x": 4,
+        "y": 52
       },
       "heading": 270,
       "mustSurvive": false,

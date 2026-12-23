@@ -49,6 +49,9 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
   `python3 Tools/anteprima_missione.py --distanza <luogo A> <luogo B> [model del veicolo]`. In auto la distanza è quella
   delle strade del gioco; a piedi è una stima (linea d'aria × 1,4). Le velocità in paese sono stime: dillo all'utente.
   Un `timer` che copre anche uno scontro (`clearTimer` dopo il `killAll`) deve avanzare tempo per lo scontro. Fuori dai paesi e ai porti la pianta non c'è: lì i punti vanno provati in gioco.
+  Se stampa `ATTENZIONE ... cade dentro una casa`, il gioco sposta quel punto al primo posto libero (`FindFreeSpot`), anche di
+  10-15 m: «davanti alla chiesa» diventa «sul fianco», e un nemico finisce addosso al giocatore. Sposta l'offset su un
+  punto libero della pianta (il centro di un luogo grande è dentro l'edificio: la facciata sta a 20-40 m).
 - Una missione = un'idea. Niente più di 2 obiettivi d'azione di fila senza un dialogo o un cambio di luogo.
 - Prima missione di ogni capitolo: facile, insegna o ricorda una meccanica. Ultima: la più dura del capitolo.
 - `mustSurvive: true` solo su chi è davvero indispensabile alla storia: ogni vincolo in più è un modo in più di fallire.
@@ -105,7 +108,8 @@ uno per uno chiedendoti: **"come finisce questo passo, e come fallisce?"**
 ## Simulare gli scontri prima di chiedere una prova
 
 `python3 Tools/simula_scontri.py` (storia) e `python3 Tools/simula_scontri.py s_` (secondarie) giocano ogni `killAll`
-migliaia di volte coi numeri di `Core/Weapons.cs` e `Core/PedAI.cs`. Cose imparate così (dic 2026):
+migliaia di volte coi numeri di `Core/Weapons.cs` e `Core/PedAI.cs`. L'ultima colonna dice a quanti metri dal punto
+d'arrivo compaiono i nemici (letti dagli offset): l'avviso «da vicino» esce solo sotto i 15 m. Cose imparate così (dic 2026):
 
 - **Le doppiette nemiche da vicino sono letali** (10 punti vita al secondo l'una a 8 m): mai più di due, e mai in
   uno spazio stretto.
