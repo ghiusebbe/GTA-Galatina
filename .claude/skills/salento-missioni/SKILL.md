@@ -43,10 +43,12 @@ letto da `Assets/Salento/Scripts/Missions/MissionManager.cs`. Il formato complet
   essere teso, non frustrante. **Attenzione alla scala**: dentro un paese è 1:1, ma tra un paese e l'altro (e per i
   luoghi fuori paese) la distanza vera va moltiplicata per `mapScale` (0,35 in `world.json`), altrimenti il timer viene
   quasi triplo. Non fare il conto a mano: `python3 Tools/anteprima_missione.py <id missione> <immagine.png>` stampa per
-  ogni tappa distanza e tempo al 70% con il veicolo usato, dice se ogni `timer` è stretto, giusto o largo, e disegna
+  ogni tappa distanza e tempo al 70% con il veicolo usato (dentro i paesi alla velocità delle vie: 50-80 km/h, vedi
+  `Tools/tempi_strada.py`), dice se ogni `timer` è stretto, giusto o largo, e disegna
   dove compaiono personaggi, veicoli e obiettivi sulla pianta del paese (mostrala all'utente). Per due luoghi soli:
-  `python3 Tools/anteprima_missione.py --distanza <luogo A> <luogo B> [model del veicolo]`. La distanza su strada è una
-  stima (linea d'aria × 1,4): dillo all'utente. Fuori dai paesi e ai porti la pianta non c'è: lì i punti vanno provati in gioco.
+  `python3 Tools/anteprima_missione.py --distanza <luogo A> <luogo B> [model del veicolo]`. In auto la distanza è quella
+  delle strade del gioco; a piedi è una stima (linea d'aria × 1,4). Le velocità in paese sono stime: dillo all'utente.
+  Un `timer` che copre anche uno scontro (`clearTimer` dopo il `killAll`) deve avanzare tempo per lo scontro. Fuori dai paesi e ai porti la pianta non c'è: lì i punti vanno provati in gioco.
 - Una missione = un'idea. Niente più di 2 obiettivi d'azione di fila senza un dialogo o un cambio di luogo.
 - Prima missione di ogni capitolo: facile, insegna o ricorda una meccanica. Ultima: la più dura del capitolo.
 - `mustSurvive: true` solo su chi è davvero indispensabile alla storia: ogni vincolo in più è un modo in più di fallire.
