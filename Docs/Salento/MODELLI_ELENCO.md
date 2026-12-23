@@ -1,15 +1,27 @@
-# Elenco dei modelli dei luoghi: fatti e da fare
+# Elenco dei modelli: fatti e da fare
 
-Questo file tiene il conto dei modelli 3D dei luoghi (monumenti, piazze, edifici della storia).
+Questo file tiene il conto dei modelli 3D: luoghi (monumenti, piazze, edifici della storia), pezzi ripetuti, personaggi e veicoli.
 **Va aggiornato ogni volta che si fa, si rifà o si toglie un modello**: sposta la riga da "Da fare" a "Fatti"
 e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`.
+
+## In breve (controllato sui file il 23/12/2026)
+
+| Che cosa | Ci sono | Mancano |
+|---|---|---|
+| Luoghi | 70 modelli propri sulla mappa | 10 paesi senza nessun modello proprio; castelli, cattedrali e torri generici: vedi "Da fare" |
+| Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 565 in `Props/`, compresi 11 dei luoghi qui sopra | niente di urgente |
+| Personaggi | tutti quelli delle missioni hanno un corpo | 3 usano il corpo di un passante, 1 file non è mai stato fatto |
+| Veicoli | 71 su 71 hanno un modello: 9 nostri, 49 da Sketchfab | 13 sono ancora il modello semplice, da rifare |
+
+Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
 Stato dei modelli fatti:
 
 - **in gioco**: c'è il prefab o l'FBX in `Assets/Salento/Resources/Salento/Landmarks/`, il gioco lo usa già.
+- **scritto, da provare in gioco**: i file ci sono e il gioco li usa, ma nessuno li ha ancora guardati giocando.
 - **da importare**: c'è solo l'FBX in `Assets/Salento/Modelli/`. In Unity va lanciato
   **Salento → Crea prefab dei monumenti dai modelli**, poi va rifatto `python3 Tools/genera_rilievo.py`.
-  Nessuno di questi è stato ancora visto in gioco.
+  Oggi non ce n'è nessuno.
 
 ## Fatti
 
@@ -48,7 +60,7 @@ Stato dei modelli fatti:
 | Casarano | Monumento ai Caduti, Piazza Garibaldi | `casarano_caduti` | in gioco | nuovo, 23/12/2026, sulle misure di tre foto: cippo sui gradini tondi, aquila che stringe la lapide, Vittoria alata di bronzo ricalcata sulla foto; 50.548 triangoli; non ancora visto in gioco; stimati tutto il retro e la schiena della statua, i nomi sulle lastre non si leggono (vedi `Tools/sorgenti/casarano_caduti/LEGGIMI.md`) |
 | Otranto | Castello Aragonese | `otranto_castello` | in gioco | texture da foto (vecchia regola) |
 | Otranto | Faro di Punta Palascia | `punta_palascia` | in gioco | nuovo, dic 2026, misurato su sette foto: torre di 32,6 m, casa dei fanalisti, deposito con la scala esterna, casotto, cortile e punta rocciosa; 23.035 triangoli (13.393 da lontano); lato verso il mare stimato; di notte la luce gira (un lampo ogni 5 s); non ancora visto in gioco |
-| Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | di notte la luce gira (tre lampi ogni 15 s) |
+| Santa Maria di Leuca | Faro | `leuca_faro` | in gioco | rifatto il 23/12/2026, senza Blender (`Tools/modelli/leuca_faro.py`), misurato sulle foto: torre ottagonale bianca, porta verso il piazzale (prima era girato al contrario), lanterna con la lente; 4.397 triangoli (1.143 da lontano); lato mare in parte stimato; di notte la luce gira (tre lampi ogni 15 s); non ancora visto in gioco (vedi `Tools/sorgenti/leuca_faro/LEGGIMI.md`) |
 | Galatone | Santuario del Crocifisso della Pietà | `galatone_crocifisso` | in gioco | nuovo, dic 2026, misurato su quattro foto e sulle ortofoto: facciata di 19 m a tre ordini in carparo, con i quattro Evangelisti, il Cristo sul portale, i santi e gli angeli in cima; cupola ottagonale a coppi, campanile del 1702; 137.917 triangoli (25.000 da lontano); stimati retro, fianco sinistro e volti delle statue (vedi `Tools/sorgenti/galatone_crocifisso/LEGGIMI.md`); non ancora visto in gioco |
 | Maglie | Duomo di San Nicola (Collegiata) e campanile | `maglie_duomo` | in gioco | nuovo, dic 2026, misurato su dieci foto e sull'ortofoto: facciata ondulata di 21 m a due ordini, portale coi putti, drappi scolpiti alle campate d'angolo, campanile del 1686-1690 alto 47 m con la cupola di maiolica; 139.375 triangoli (25.000 da lontano); stimati fianco destro, parti basse del retro e tetti (vedi `Tools/sorgenti/maglie_duomo/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
@@ -67,6 +79,7 @@ Stato dei modelli fatti:
 | Nardò | Piazza Salandra: Guglia dell'Immacolata, Palazzo di Città, Sedile, San Trifone e case attorno | `nardo_piazza` | in gioco | dicembre 2026; 76.215 triangoli, 10.545 da lontano; il 22/12/2026 staccate le case della mappa che riempivano il loggiato e coprivano una vetrata del Sedile (`Tools/stacca_case.py`); non ancora vista in gioco; altezze stimate dalle foto (vedi `Tools/sorgenti/nardo_piazza/LEGGIMI.md`) |
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | in gioco | dicembre 2026; non ancora visto in gioco; colori stimati da foto in bianco e nero |
 | Nardò | Chiesa di San Domenico | `nardo_san_domenico` | in gioco | dicembre 2026; 106.363 triangoli; prefab scritto senza Unity, non ancora visto in gioco; stimati campanile, lato destro e coro (vedi `Tools/sorgenti/nardo_san_domenico/LEGGIMI.md`) |
+| Nardò | Tempietto dell'Osanna, fuori Porta San Paolo | `nardo_osanna` | in gioco | nuovo, dic 2026, su quattro foto (una del 1930) e ortofoto; 69.846 triangoli, 21.458 da lontano, 692 di collisioni: otto colonne attorno a una centrale, archi a lobi con l'oculo, mensole a voluta, iscrizione del 1603, cupola a squame con otto guglie e lanterna, volta con 48 rose, cinque gradoni, isola con ringhiera e passerella; prefab scritto senza Unity, non ancora visto in gioco; ricostruite le parti illeggibili dell'iscrizione (vedi `Tools/sorgenti/nardo_osanna/LEGGIMI.md`) |
 | Santa Maria di Leuca | Basilica De Finibus Terrae | `leuca_basilica` | in gioco | dicembre 2026; non ancora visto in gioco; corpo dietro e portici del convento semplificati; il 23/12/2026 tolti colonna e muretto ad archi, ora luoghi a parte (il `.blend` va rifatto sul PC con `Modelli/citta_salento.py`) |
 | Santa Maria di Leuca | Colonna della Madonna, sul piazzale | `leuca_colonna` | in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/leuca_monumenti.py`): piedistallo con gli stemmi, fusto a rocchi, capitello a foglie e volute, Madonna di marmo; 19.178 triangoli; retro stimato (vedi `Tools/sorgenti/leuca_monumenti/LEGGIMI.md`); non ancora visto in gioco |
 | Santa Maria di Leuca | Portico del piazzale | `leuca_porticato` | in gioco | nuovo, 23/12/2026, stesso script: 14 archi dritti e 8 in curva, si passa sotto; 12.524 triangoli; stemmi stimati; non ancora visto in gioco |
@@ -100,9 +113,74 @@ Stato dei modelli fatti:
 | Stazioni | Automotrice | `treno` | in gioco | dicembre 2026; modello di pasticcia (Sketchfab, CC-BY 4.0) ridipinto celeste e bianco, script `Modelli/treno.py` |
 | Galatina | Aeroporto militare: cinque hangar veri più quello lungo a tettoia, torre di controllo, ricoveri dei jet, altana, corpo di guardia, portale d'ingresso, sbarra, radar, serbatoio a scacchi, torre faro, manica a vento, camion, jersey, cartelli, monumento | `aer_*` (21, in `Props/`) | scritto, da provare in gioco | 22/12/2026; `Tools/modelli/aeroporto.py`, senza Blender. Piante vere (OpenStreetMap), alzati e colori stimati, monumento e stemma inventati (vedi `Tools/sorgenti/aeroporto/LEGGIMI.md`); il resto della base lo costruisce `World/Aeroporto.cs` da `aeroporto.json` |
 
+## Pezzi ripetuti dei paesi e della campagna
+
+Modelli piccoli in `Props/`, che il gioco ripete dove servono. Barche, spiaggia, binari, campi, condomini, panchina, lampione a tre
+lanterne, semaforo e aeroporto sono già nella tabella qui sopra; qui ci sono gli altri. Dove manca un modello proprio, chiese e monumenti usano questi.
+
+| Pezzi | id | Quanti | Script (in `Tools/modelli/`) |
+|---|---|---|---|
+| Facciate delle case: finestre (151), finestre e porte moderne (56), portoni (34), portali (29), balconi (24), altro (4) | `kit_*` | 298 | `kit_facciate.py` |
+| Logge dei palazzi storici, con il loro vano | `loggia_*` | 6 | `logge.py` |
+| Edicole votive: quattro tipi per quattro santi | `edicola_*` | 16 | `edicole.py` |
+| Chiese generiche: quattro facciate e tre pezzi dei fianchi | `chiesa_*` | 7 | `chiese_piazze.py` |
+| Campanili generici | `campanile_1`, `campanile_2` | 2 | `chiese_piazze.py` |
+| Piazze: fontana, colonna votiva, monumento ai caduti generico | `fontana_piazza`, `colonna_votiva`, `monumento_caduti` | 3 | `chiese_piazze.py` |
+| Gradini davanti ai portoni | `gradini_1`, `gradini_2` | 2 | `chiese_piazze.py` |
+| Negozi e portoni: vetrine, serrande, portone | `vetrina_*`, `serranda_*`, `portone` | 5 | `vetrine.py`, `props_citta.py` |
+| Luci: lampione e lanterna a muro | `lampione`, `lanterna_muro` | 2 | `props_citta.py` |
+| Vasi, tavolino del bar, lavagnetta | `vaso_*`, `tavolino_bar`, `lavagnetta` | 4 | `props_citta.py` |
+| Alberi dei paesi: pini, lecci, palme | `pino_*`, `leccio_*`, `palma_*` | 6 | `alberi_citta.py`, `palma_cc0.py` |
+| Ulivi sani (4) e secchi (2), pajare (2) | `ulivo_*`, `pajara_*` | 8 | `props_campagna.py` |
+| Muretti a secco: 16 moduli e 2 testate | `muretto_*` | 18 | `muretto_secco.py` |
+
+## Personaggi
+
+File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.json`. I bagnanti sono nella tabella dei luoghi.
+
+| Chi | Modelli |
+|---|---|
+| Uccio | 7 vestiti: `uccio`, `uccio_camicia`, `uccio_jeans`, `uccio_quadri`, `uccio_estate`, `uccio_tuta`, `uccio_elegante` |
+| Personaggi della storia con un corpo loro | 12: `mesciu_ninu`, `zio_cosimo`, `nonna_tetta`, `ninetta`, `padre_vito`, `don_mimmo`, `gino`, `spada`, `carrozzo`, `greco`, `scarpone`, `pescatore_01` |
+| Scagnozzi e ladri | 2: `scagnozzo_01`, `scagnozzo_02` |
+| Carabinieri | 5: `carabiniere_01`..`05`; gli avieri sono gli stessi con la mimetica |
+| Passanti | 23: `folla_uomo_01`..`09`, `folla_donna_01`..`11`, `folla_anziano_01`, `folla_anziana_01`, `folla_elegante_01` |
+
+**Mancano:**
+
+| Chi | Oggi in gioco |
+|---|---|
+| Don Totò | corpo del passante `folla_anziano_01` |
+| Mamma Nzina | corpo della passante `folla_anziana_01` |
+| La commissaria | corpo della passante `folla_donna_10` |
+| Terzo scagnozzo (Guardia Li Fiacchi e un ladro del porto) | il file `scagnozzo_03` è citato in `personaggi.json` ma non esiste: il gioco pesca un altro scagnozzo |
+
 ## Veicoli
 
-L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`. Qui gli ultimi.
+71 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
+
+- **Nostri, dall'officina (9)**: 401, 402, 404, 427, 436, 481, 523, 541, 600.
+- **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
+  455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
+- **Ancora il modello semplice (13), da rifare** nello stile della serie:
+
+| Voce | Veicolo | Ispirato a |
+|---|---|---|
+| 405 | Alfa Remo 165 | Alfa Romeo 164 |
+| 409 | Mercedez Classe Z Limousine | Mercedes Classe S |
+| 426 | Fiet Cromo | Fiat Croma |
+| 431 | Autobus delle Ferrovie del Sud Estremo | Ferrovie del Sud Est |
+| 437 | Pullman delle Ferrovie del Sud Estremo | Ferrovie del Sud Est |
+| 467 | Fiet 1101 | Fiat 1100 |
+| 482 | Fiet Scudetto | Fiat Scudo |
+| 499 | OMM Gattino | OM Leoncino |
+| 507 | Lancetta Aurelio | Lancia Aurelia |
+| 531 | Lamborghina Trattore R1 | trattori Lamborghini |
+| 540 | Alfa Remo Giulietto | Alfa Romeo Giulietta |
+| 580 | Maserotti Cinqueporte | Maserati Quattroporte |
+| 585 | Lancetta Flavio | Lancia Flavia |
+
+Gli ultimi fatti o rifatti:
 
 | Voce | Veicolo | Stato | Note |
 |---|---|---|---|
@@ -116,6 +194,7 @@ L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.m
 | 401 | Fiet Cinquino | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_cinquino.py`), quella degli anni '60 col mezzo tetto di tela, dal disegno a quattro viste; prima era il modello semplice. Targa nera. Il tettuccio è sempre chiuso. Stimati interni, sotto, carreggiate e altezza da terra |
 | 436 | Fiet Duo | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_duo.py`), seconda serie a tre porte, dal disegno a quattro viste; prima era il modello semplice a cinque porte. Stimati interni, sotto, coppe ruota e tappo del serbatoio |
 | 402 | Fiet 128 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_128.py`), dal disegno a quattro viste; rigenerata con guarnizioni intere, cerchi pieni e vernice senza macchie |
+| 404 | Fiet Bassa Marea SW | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_marea.py`), la familiare di fine anni '90, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 27.300 triangoli. Stimati interni, sotto, disegno dei cerchi e antenna; freccia laterale, sportellino del serbatoio, fari e fanali guardati sulle foto |
 | 427 | Lancetta Ipsilon | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_ipsilon.py`), la 1.2 a cinque porte del 2011, misurata su dieci foto; prima era "Ace '11" di Daniel Zhabotinsky. 26.200 triangoli. Stimati interni, sotto e disegno dei cerchi; tetto e muso sotto la targa sono i punti meno sicuri |
 | 600 | Ape 50 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/ape50.py`), dal disegno; tolte le sbarrette nere sui vetri; ruote senza buchi e guarnizioni dei vetri intere |
 | `aer_jet` | Maccarruni M-33 (jet da addestramento) | da provare in Unity | 22/12/2026, nostro (`Tools/modelli/aeroporto.py`): inventato, nello stile degli addestratori italiani, misure tipiche della categoria; carrello a parte (`aer_jet_carrello`) e paracadute (`aer_paracadute`); due cannoni in gondola sotto le ali (`gondole()`). Lo guida `Core/Aereo.cs`, spara `Core/Cannone.cs` |
@@ -123,8 +202,10 @@ L'elenco completo, con fonti e licenze, è in `Modelli/veicoli_esterni/LEGGIMI.m
 
 ## Da fare
 
-Idee, in ordine sparso: sono proposte, non decisioni. I paesi segnati "nessun modello" oggi hanno solo
-edifici generici.
+Sono proposte, non decisioni. "Generico" vuol dire che in gioco l'edificio c'è, al posto giusto e con la pianta vera, ma con muri e facciata uguali ad altri.
+I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
+
+### Monumenti e lavori da finire
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
@@ -132,12 +213,47 @@ edifici generici.
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
-| Santa Maria di Leuca | Cascata monumentale e scalinata | sotto il faro e la basilica |
+| Santa Maria di Leuca | Cascata monumentale e scalinata | sotto il faro e la basilica; la colonna romana in fondo c'è già |
 | Maglie | Piazza Aldo Moro con il monumento | nessun modello |
-| Casarano | Chiesa di Santa Maria della Croce (Casaranello) | nessun modello |
-| Ugento | Castello | nessun modello |
-| Noha | Torre dell'orologio e Casiceddhre | nessun modello |
-| Cutrofiano | da scegliere | nessun modello |
-| Sogliano Cavour | da scegliere | nessun modello |
-| Corsano | da scegliere | nessun modello |
-| San Cataldo | Faro e molo di Adriano | nessun modello; controllare prima che non sia nell'altra PR |
+| Otranto | Monumento agli Eroi | oggi una statua generica |
+| Ugento | Statua "L'Emigrante" | oggi una statua generica |
+
+### Paesi senza nessun modello proprio
+
+| Paese | Luogo proposto | Note |
+|---|---|---|
+| Ugento | Castello; Cattedrale di Santa Maria Assunta | ha solo la stazione uguale per tutti |
+| Noha | Torre dell'orologio e Casiceddhre | |
+| Cutrofiano | da scegliere | la Fornace delle ceramiche è una scatola con un camino |
+| Sogliano Cavour | da scegliere | il Frantoio ipogeo (fittizio) è una scatola con l'insegna |
+| Corsano | da scegliere, per esempio la Chiesa di Santa Sofia | ha solo la stazione uguale per tutti |
+| Salice Salentino | da scegliere, per esempio la Chiesa di Santa Maria Assunta | ha solo la stazione uguale per tutti |
+| Aradeo | da scegliere, per esempio la Porta Medievale | ha solo la stazione uguale per tutti |
+| San Cataldo | Faro e molo di Adriano | |
+| San Foca | Torre di San Foca | generica |
+| Torre Colimena | Torre Colimena | generica |
+
+### Edifici importanti ancora generici negli altri paesi
+
+| Paese | Edifici |
+|---|---|
+| Lecce | Sant'Irene dei Teatini, Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
+| Nardò | Cattedrale di Santa Maria Assunta, Teatro Comunale |
+| Galatone | Castello, Chiesa Madre |
+| Gallipoli | San Francesco d'Assisi, Santa Maria della Purità, Santuario del Canneto |
+| Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
+| Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |
+| Otranto | Basilica di San Pietro, Torre dell'Orologio |
+| Corigliano d'Otranto | Chiesa Madre di San Nicola, Torre dell'Orologio |
+| Melpignano | Palazzo Marchesale, Chiesa di San Giorgio, Torre dell'Orologio |
+| Soleto | Chiesa Madre di Maria Santissima Assunta, accanto alla Guglia |
+| Tricase | Chiesa Madre della Natività, San Domenico |
+| Santa Caterina (con Santa Maria al Bagno) | Torre Santa Caterina |
+
+### Luoghi delle missioni fatti solo con forme semplici
+
+| Paese | Luogo | Oggi in gioco |
+|---|---|---|
+| Lecce | Bottega della cartapesta e Studio dell'avv. Carrozzo (fittizi) | una scatola di pietra con porta e insegna |
+| Campagna | Cava di pietra (fittizia) | blocchi e pareti squadrate |
+| Porto Selvaggio | Pineta | alberi sparsi, nessun modello proprio |

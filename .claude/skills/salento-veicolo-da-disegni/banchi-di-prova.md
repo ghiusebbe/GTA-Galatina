@@ -152,3 +152,15 @@ Cosa ha insegnato (il come è in `attrezzi.md`):
 - **la piega vera non basta**: di fronte a una luce piatta la cintura spariva. Sporge 5-7 mm, con una striscia in ombra sotto;
 - le percentuali erano già buone con le chiazze nere sulla porta e una lastra che usciva dalla coda: si vedono solo guardando i
   render da più lati, e la lastra solo nell'FBX.
+
+## 9. Fiet Bassa Marea SW: un disegno piccolo ma pulito (dicembre 2026)
+
+Modello `404`, dal disegno getoutlines 4614 (687x363 px, cioè **100 px/m**, ingrandito 4 volte), dalla scheda e da poche foto. Sul
+disegno: 97,3 / 98,9 / 97,0 / 97,0. Misure: 4,48 x 1,74 m, alta 1,50 con le barre, passo 2,54. Triangoli: 22.600 nella zip, 27.300
+nell'FBX, 2.300 da lontano.
+
+Cosa ha insegnato:
+- **100 px/m possono bastare** se il tratto è pulito, le quattro viste hanno la stessa scala e la scheda torna: un pixel è 1 cm, quindi
+  linee a mezzo centimetro nel migliore dei casi. Fari, fanali e stacchi di colore si leggono dalle foto. Le percentuali alte dicono che
+  il modello segue il disegno, non che il disegno sia giusto al millimetro;
+- **l'FBX ha mostrato due difetti che il `.blend` non aveva**: il filo della porta davanti sparito e le fasce coi denti (rimedi in `attrezzi.md`).

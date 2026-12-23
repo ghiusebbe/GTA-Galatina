@@ -177,7 +177,6 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da guardare: il monumento appoggia bene a terra (l'aiuola è in leggera pendenza) e nessun albero ci cresce dentro; i busti nella Villa Comunale di Lecce; un monumento ai caduti generico, per esempio a Copertino.
 - [ ] **Monumento ai Caduti di Lecce**, `lecce_caduti`, in Piazza d'Italia (fatto il 23/12/2026 in una sessione cloud, **non provato in gioco**)
   - Da guardare: i gradini si salgono e poggiano a terra; la fronte con la Vittoria guarda la piazza; nessun albero o casa ci cresce dentro; da lontano il globo rosso si vede ancora.
-  - Da fare: il tempietto dell'Osanna a Nardò (per ora non c'è: serve un modello suo).
 - [ ] **Monumento ai Caduti di Casarano**, `casarano_caduti`, nella villetta di Piazza Garibaldi (fatto il 23/12/2026 in una sessione cloud, **non provato in gioco**)
   - Da guardare: i gradini tondi poggiano a terra e si salgono; l'aquila guarda il largo lastricato, a ovest; nessun albero ci cresce dentro; da lontano la Vittoria tiene le ali e il ramo.
   - Da sapere: il retro è stimato. Una foto da dietro lo migliorerebbe.
@@ -229,8 +228,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Restano fuori: Castro alta (50-60 m troppo bassa) e il faro di Leuca (4,5 m), perché nella mappa accorciata il mare è troppo vicino per salire tanto; muri e scalinate veri fra una via e l'altra ci sono solo a Tuglie, Casarano (Via Roma), Gallipoli e Otranto: altrove il salto è una discesa. I più alti sono a Ugento (est -36, nord 226: 3,8 m) e Tuglie (est -314, nord 151: 4,9 m).
 - [x] **Castello Carlo V di Lecce**: modello suo (`lecce_castello`), si attraversa e si sale sugli spalti; da provare in gioco
 - [x] **Anfiteatro romano di Lecce**: modello suo (`lecce_anfiteatro`), scavato in Piazza Sant'Oronzo; da provare in gioco
-- [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
   - Da guardare: scendere dalle due scale (a est e a sud-ovest) fino all'arena e risalire; il bordo della piazza attorno allo scavo; che auto e passanti non finiscano dentro.
+- [x] **Quattro Colonne di Santa Maria al Bagno**: modello suo (`santamaria_quattro_colonne`), con scala e terrazza; da provare in gioco
+- [x] **Tempietto dell'Osanna di Nardò**: modello suo (`nardo_osanna`), sulla rotatoria fuori Porta San Paolo; da provare in gioco
+  - Da guardare: salire dalla passerella (a nord-est) e girare attorno alla colonna; le auto girano attorno all'isola senza salire sul cordolo.
 - [ ] **Castro**: blocco di tufo dietro al castello
   - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro
@@ -240,7 +241,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Leuca, monumenti del santuario**: colonna della Madonna, portico, croce del 1901, Croce Pietrina, colonna romana
   - Fatti il 23/12/2026 in una sessione cloud, **non provati in gioco** (il C# compila; Leuca costruita fuori da Unity col codice vero, guardata e confrontata con le foto). Il piazzale, che scendeva di 8 m verso ovest, è in piano a 59,5 m, fra la quota della basilica e quella del faro nella Carta Tecnica (`"netta": true` nella `spianata`).
   - Da guardare: passare a piedi sotto gli archi e nel varco verso il faro; il bordo del piazzale a ovest, ora più ripido, e la stradina sotto il faro (27%); che la facciata della basilica non abbia buchi dove c'era il muretto; la Madonna da sotto e da lontano.
-  - Da fare: `.blend` della basilica da rigenerare sul PC; faro ottagonale come quello vero; Via Crucis di bronzo nella pineta (nessuna foto libera).
+  - Da fare: `.blend` della basilica da rigenerare sul PC; Via Crucis di bronzo nella pineta (nessuna foto libera).
+- [ ] **Leuca, il faro**: rifatto com'è davvero, e recinzioni di ferro a sbarre in tutti i paesi
+  - Fatto il 23/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; Leuca costruita fuori da Unity col codice vero, guardata e confrontata con le foto e con la foto aerea). `Tools/modelli/leuca_faro.py` riscrive l'FBX che c'era; il punto della luce in `world.json` è salito nella lanterna nuova (46,9 m). Le recinzioni (`OsmTownBuilder.Cancellata`) erano lastre nere piene: ora sbarre che si vedono attraverso, con paletti; a Lecce sono 5,9 km.
+  - Da guardare: che Unity reimporti il faro senza perdere materiali o collisioni; la luce di notte dentro la lanterna, da terra e dal mare; si passa dal cancello fino alla porta; la missione al faro (capitolo 6), che si gioca nel giardino dietro; le recinzioni di Lecce e Maglie, da vicino e da lontano (sfarfallio), e che le auto ci sbattano ancora contro.
 - [ ] **Uso del suolo spostato**: boschi, campi, macchia e spiagge fuori posto in latitudine fino a circa 4 km veri
   - Corretto il 22/12/2026 in una sessione cloud, **non provato in gioco**. `Tools/genera_suolo.py` chiedeva riquadri con proporzioni diverse dall'immagine e il servizio della Regione li allargava; ora sono quadrati. Della riva davvero sabbiosa fuori dai paesi ora è di sabbia nel gioco 24,0 km su 24,4 (prima 1,4). Alberi in tutto: il 2% in più.
   - Da guardare: le litoranee (pinete e spiagge degli Alimini, San Cataldo, Punta Pizzo, Porto Cesareo), Porto Selvaggio, il passaggio fra sabbia e scoglio lungo la riva.

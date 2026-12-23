@@ -2276,7 +2276,7 @@ namespace Salento.World
             // solidi: ci si sbatte contro
             var mbWall = solid.Get(mats.Tufo);           // muri di cinta: conci di tufo con la copertina, non pietra a secco
             var mbCopertina = solid.Get(mats.PietraLeccese);
-            var mbFence = solid.Get(mats.Ferro);
+            var mbFence = solid.Get(mats.Cancellata);
             foreach (var m in data.muri)
             {
                 yield return null;
@@ -2306,7 +2306,7 @@ namespace Salento.World
                             Vector3 mezzo = (b - a) / len * (l * 0.5f);
                             SiepiTende.AddSiepe(mats, solid, props, c - mezzo, c + mezzo, 0.8f, h, specie);
                         }
-                        else if (m.kind == "recinzione") mbFence.AddBox(c, new Vector3(0.05f, h, l), yaw);
+                        else if (m.kind == "recinzione") Cancellata(mbFence, mbIron, c, (b - a) / len, l, h);
                         else
                         {
                             mbWall.AddWall(c, l + 0.1f, yaw, 0.4f, 0.36f, h, 2f);
@@ -2314,6 +2314,27 @@ namespace Salento.World
                         }
                     }
                 }
+            }
+        }
+
+        /// <summary>Recinzione di ferro: sbarre ritagliate dalla texture (un metro per il lungo, tutta l'altezza in verticale) che si vedono dalle
+        /// due parti, il corrente in cima e un paletto ogni 2,5 m. Ci si sbatte contro come prima.</summary>
+        /// <param name="c">centro della base, a terra</param><param name="d">direzione</param>
+        static void Cancellata(MeshBuilder sbarre, MeshBuilder ferro, Vector3 c, Vector3 d, float lungo, float alto)
+        {
+            int n = Mathf.Max(1, Mathf.RoundToInt(lungo / 2.5f));
+            float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, passo = lungo / n;
+            Vector3 su = Vector3.up * alto;
+            for (int i = 0; i <= n; i++)
+            {
+                Vector3 p = c + d * (i * passo - lungo * 0.5f);
+                ferro.AddBox(p, new Vector3(0.07f, alto + 0.06f, 0.07f), yaw);
+                if (i == n) break;
+                Vector3 q = p + d * passo;
+                ferro.AddBox((p + q) * 0.5f + Vector3.up * (alto - 0.04f), new Vector3(0.05f, 0.04f, passo), yaw);
+                float u = Mathf.Max(1f, Mathf.Round(passo));        // sbarre intere da un paletto all'altro
+                Viadotti.Faccia(sbarre, p, p + su, q + su, q, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(u, 1f), new Vector2(u, 0f), Vector3.Cross(d, Vector3.up));
+                Viadotti.Faccia(sbarre, p, p + su, q + su, q, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(u, 1f), new Vector2(u, 0f), Vector3.Cross(Vector3.up, d));
             }
         }
 
