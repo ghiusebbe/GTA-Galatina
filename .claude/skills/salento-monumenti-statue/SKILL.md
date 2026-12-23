@@ -5,12 +5,13 @@ description: Fare per Salento Stories il modello vero di un monumento ai caduti,
 
 # Monumenti con statue (Salento Stories)
 
-Serve a rifare gli altri monumenti come i due già fatti (dicembre 2026). Parti da quello che somiglia di più al tuo:
+Serve a rifare gli altri monumenti come i tre già fatti (dicembre 2026). Parti da quello che somiglia di più al tuo:
 
 | Esempio | Tipo | Da copiare |
 |---|---|---|
 | `Modelli/galatina_caduti.py` | cippo alto con figure davanti, in cima e sul retro | fante in piedi, rilievo, roccia, scritte |
 | `Modelli/lecce_caduti.py` | muro lungo con obelisco e una figura seduta davanti | blocchi `pila()`, lastre, palmette, ali, figura **ricalcata sulla foto** |
+| `Modelli/casarano_caduti.py` | cippo su gradini tondi, statua alata in cima, rilievo davanti | veste con le pieghe della foto, `penna()`, aquila raddrizzata `A()` |
 
 Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `salento-modelli-3d`: leggi `luoghi.md` e
 `monumenti-da-foto.md`. Qui c'è solo quello che cambia quando il pezzo forte è una **figura**. Se si contraddicono, vince `salento-modelli-3d`.
@@ -39,6 +40,8 @@ Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `sale
    Commons da cloud risponde spesso 429: una richiesta ogni 10-15 secondi, larghezze standard (500, 960, 1280), e se insiste riprova più tardi.
    Può anche rifiutare del tutto le sessioni cloud: non cercare di aggirarlo, usa le foto che hai già e chiedi le altre all'utente. Nelle richieste mai la sua email: solo
    l'indirizzo pubblico del progetto, e se è d'accordo.
+   **Se Commons rifiuta** o ne ha una sola: articoli sul restauro, blog d'arte, associazioni del paese (guarda prima `robots.txt`; sono coi diritti riservati: si guardano e basta).
+   Bastano foto da 220-300 pixel, ingrandite 4-5 volte prima di segnare i punti. Focale e modello della macchina nei dati EXIF danno `focale`.
 3. **Che tipo è?** Guarda la foto intera e scrivi in una riga i pezzi, dal basso in alto. Non dare per scontato che sia "cippo con soldato": quello di Lecce è un
    obelisco di pietra scura fra due muri, quello di Soleto due lastre alte con un rilievo di terracotta in mezzo.
 4. **Posto**: sezione qui sotto. Va fatto prima di modellare.
@@ -93,6 +96,10 @@ q += pelle([(470, 172, 2.26), (508, 195, 2.38)], 0.02)  # pieghe appoggiate sul 
 
 Quello che la foto non fa vedere (schiena, fianco lontano) si completa in metri.
 
+**La foto ricalcata torna sempre: la prova è un'altra foto.** Se lì il corpo è spostato, è sbagliata `d`, non la posa. A Casarano i piedi stavano 19 cm più indietro
+del petto: è bastata una correzione che cresce verso il basso (`PASSO`), e il ricalco non si è mosso.
+**Un rilievo o una lapide presi di fronte** si leggono senza fotocamera: i quattro spigoli della lastra danno la conversione da pixel a metri (`_piano()` in `casarano_caduti.py`).
+
 **Controlla le proporzioni prima di scolpire**: persona in piedi = 7,5-8 teste, mezzo corpo all'inguine. Le statue in alto spesso hanno testa
 e busto più grandi apposta: se due foto lo confermano, tienilo.
 
@@ -111,11 +118,13 @@ Per figure più grandi o più piccole scala il voxel con l'altezza. `leggera()` 
   capelli. Solo passanti `folla_*`, mai personaggi della storia: il giocatore li riconoscerebbe. Elmo, corona e capelli si aggiungono sopra.
   In cloud prima `git lfs pull --include="Assets/Salento/Resources/Salento/Personaggi/<file>.fbx"`.
 - **Mani**: ogni dito è una `catena()` di 3-4 punti che gira **attorno** all'oggetto. Un pugno liscio sembra un moncone.
-- **Pieghe**: `catena()` che si allarga scendendo (raggio da 0,008 a 0,025), a gruppi irregolari, mai a passo uguale. Pieghe anche dietro, bastano larghe.
+- **Pieghe**: `catena()` che si allarga scendendo (raggio da 0,008 a 0,025), a gruppi irregolari, mai a passo uguale. Leggile una per una su un ingrandimento e posale con un raggio sul corpo,
+  larghe e basse (`posata()` in `casarano_caduti.py`): alte e strette sembrano vermi. Pieghe, cintura e orlo girano anche dietro (`attorno()`).
 - **Aste, canne, lance**: `kit.tube` diritto, fuori dalla fusione: il voxel le farebbe storte.
 - **Elmi, scudi, ruote, bracieri**: gusci chiusi (`statue.elmetto`, `lathe`), non fusi. Un elmo vuoto ha un profilo solo che fa dentro, orlo e fuori, più un fondo
   scuro (`guscio()` in `lecce_caduti.py`); una coppa aperta in gioco è trasparente da un lato.
 - **Ali**: prima la massa piena (righe orizzontali fitte dal bordo alla scapola), poi l'arco in alto, poi le penne che escono solo in basso. Arco e penne da soli sembrano un ragno.
+  Per ali grandi le penne sono lame sovrapposte come tegole (`penna()`), non capsule: larghe quanto il loro posto, così non restano buchi.
 - **Foglie, alloro, palme**: `statue.foglia()`, fuori dalla fusione. L'alloro sta sdraiato sui capelli: foglie dritte in su fanno la Statua della Libertà.
 - **Rilievi**: si leggono in pixel da una foto e si convertono con una funzione sola (`Q()` in `quadriga()`); sporgenza 2-6 cm, fondo più scuro.
 - **Il piede tocca davvero**: scatto basso di lato. Una statua sospesa di 2 cm si vede per l'ombra.
@@ -146,6 +155,7 @@ Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e
 | Si vede | Causa | Rimedio |
 |---|---|---|
 | Da lontano la statua perde testa, mani o gambe | LOD1 butta i pezzi piccoli | `ob["lod1_min"] = 0.14`; guarda LOD1 dall'FBX, non solo LOD0 |
+| Da lontano spariscono scritte e foglie | pezzi più piccoli di `lod1_min` | `lod1_min` 0.025 e i materiali in `lod1_fermi` |
 | Collisioni con 10.000 triangoli | rocce, ciotole e statue nella mesh `Collider` | `sol(False)` mentre le fai e al loro posto `statue.ingombro()`: a Galatina da 11.810 a 302 |
 | Busto generico come un birillo | un cilindro con una palla | petto, collo, testa, naso: quattro pezzi bastano (`Natura.cs`) |
 | Monumento doppio, o nel punto sbagliato | targhe e busti presi per monumenti ai caduti, o il generico rimasto sotto | `Tools/monumenti.py`; mai spostare a mano gli oggetti in `towns/*.json` |
@@ -159,7 +169,7 @@ Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e
 
 1. `blender_landmark.py -- esporta`, poi `scrivi_prefab.py`. Guarda l'FBX con le facce posteriori nascoste, LOD0 e LOD1, davanti e dietro.
 2. `anteprima_modello.py -- --foto` su **tutte** le foto; `--confronto` con `galatina_caduti` e un vicino (in cloud prima `git lfs pull` del suo `.blend`).
-3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
+3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904), Casarano 50.548 (LOD1 25.000, collisioni 1.536). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
 4. `Tools/sorgenti/<id>/LEGGIMI.md`: fonti con licenze, misure col margine, che cosa è stimato. Poi `MODELLI_ELENCO.md`, `COSA_CE.md`, `da-fare.md` qui accanto.
 5. `python3 Tools/validate_salento.py` e gli altri controlli di `CLAUDE.md`.
 6. All'utente **un'immagine sola**: foto e modello dallo stesso punto, intero, primo piano di ogni figura, retro. E in parole semplici: che cosa è stimato, che cosa
