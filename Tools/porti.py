@@ -69,6 +69,20 @@ def dentro(x, y, poligono):
     return ok
 
 
+def a_riva(sab, terra):
+    """Solo la sabbia che arriva al mare (entro 20 m): una chiazza in mezzo allo scoglio in gioco è una macchia a scalini."""
+    def cresci(m, k=1):
+        o = m.copy()
+        for _ in range(k):
+            q = np.pad(o, 1)
+            o = o | q[2:, 1:-1] | q[:-2, 1:-1] | q[1:-1, 2:] | q[1:-1, :-2]
+        return o
+    presa = sab & cresci(~terra, 5)
+    while (dopo := sab & cresci(presa)).sum() > presa.sum():
+        presa = dopo
+    return presa
+
+
 class Segmenti:
     """Distanza da un punto a una linea spezzata (o a tante)."""
 
@@ -232,6 +246,7 @@ class Paese:
                 cem[r, c] = True
             elif arena.distanza(x, y) < 9:
                 sab[r, c] = True
+        sab = a_riva(sab, self.m)
         self.d["cemento"], self.d["sabbia"] = osm_to_salento.mask_runs(self.n, cem), osm_to_salento.mask_runs(self.n, sab)
 
     # ------------------------------------------------------------------ pontili e barche
