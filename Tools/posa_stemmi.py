@@ -10,12 +10,14 @@ Le misure sono nel sistema delle ruote, uguale in Blender e in Unity:
   su = nome del pezzo colpito (lo stemma gli va attaccato, così si stacca con il paraurti).
 Stemma e scritta girano attorno alle targhe di targhe_veicoli.json: prima Tools/posa_targhe.py, poi questo.
 
-Uso:  blender -b --python Tools/posa_stemmi.py
+Uso (con dei numeri rifà solo quelli e lascia gli altri come sono: serve dove gli FBX sono segnaposto di Git LFS):
+  blender -b --python Tools/posa_stemmi.py -- [numeri...]
 """
 import glob
 import json
 import math
 import os
+import sys
 
 import bpy
 from mathutils import Vector
@@ -37,8 +39,9 @@ SCRITTA = 0.18                      # larghezza della scritta del modello
 # 408: lo stemma al centro del cofano appena sopra il bordo, la scritta sul portellone sopra i fanali, come nel disegno.
 # 412: lo stemma al centro del gradino sotto il parabrezza, come quella vera.
 # 482: lo stemma al centro della mascherina, la scritta sulla porta dietro di destra all'altezza della maniglia, come nel disegno.
+# 428: lo stemma sul bordo del cofano appena sopra la griglia, la scritta sul portellone sotto il fanale, come nelle foto.
 # 531: lo stemma in cima alla barra in mezzo alla griglia, piccolo: sopra c'è la targhetta, sotto la barra si stringe.
-QUOTE = {"531": {"ant": 0.585, "lato": 0.085}, "499": {"ant": 0.982, "lato": 0.115}, "482": {"ant": 0.559, "post": 0.70}, "412": {"ant": 0.70}, "408": {"ant": 0.42, "post": 0.485}, "405": {"ant": 0.355, "post": 0.61}, "540": {"ant": 0.40, "post": 0.53}, "427": {"ant": 0.41, "post": 0.76},
+QUOTE = {"531": {"ant": 0.585, "lato": 0.085}, "499": {"ant": 0.982, "lato": 0.115}, "482": {"ant": 0.559, "post": 0.70}, "412": {"ant": 0.70}, "408": {"ant": 0.42, "post": 0.485}, "405": {"ant": 0.355, "post": 0.61}, "540": {"ant": 0.40, "post": 0.53}, "427": {"ant": 0.41, "post": 0.76}, "428": {"ant": 0.448, "post": 0.557},
          "507": {"ant": 0.415}, "585": {"ant": 0.45}, "580": {"ant": 0.184, "post": 0.625}, "467": {"ant": 0.361}}
 
 
@@ -165,16 +168,21 @@ def main():
     with open(os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "veicoli.json"), encoding="utf-8") as f:
         moto = {str(v["model"]) for v in json.load(f)["veicoli"] if v.get("tipo") == "moto"}
     targhe = leggi_targhe()
+    chiesti = set(sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else set()
     res = []
+    if chiesti:
+        with open(OUT, encoding="utf-8") as f:
+            res = [r for r in json.load(f)["veicoli"] if str(r["model"]) not in chiesti]
     for path in sorted(glob.glob(os.path.join(VEICOLI, "*.fbx"))):
         n = os.path.splitext(os.path.basename(path))[0]
-        if not n.isdigit() or n in moto or os.path.getsize(path) < 1000:
+        if not n.isdigit() or n in moto or os.path.getsize(path) < 1000 or (chiesti and n not in chiesti):
             continue
         m = misura(path, targhe)
         if m:
             m["model"] = int(n)
             res.append(m)
             print(n, m.get("ant"), m.get("post"))
+    res.sort(key=lambda r: str(r["model"]))
     with open(OUT, "w", encoding="utf-8") as f:
         f.write('{"note": "Generato da Tools/posa_stemmi.py: non modificare a mano",\n "veicoli": [\n')
         f.write(",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in res))

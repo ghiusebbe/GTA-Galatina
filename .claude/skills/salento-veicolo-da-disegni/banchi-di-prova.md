@@ -352,3 +352,17 @@ Cosa ha insegnato:
 - **colori fissi**: con `vernice` il traffico lo avrebbe dipinto a caso. L'arancio e l'azzurro sono materiali loro (`arancio_trattore`, `blu_trattore`), e l'officina
   del gioco può comunque ridipingere l'arancio;
 - **stemma**: `posa_stemmi.py` lo cerca basso, sul paraurti, che qui non c'è: quota data a mano in `QUOTE`.
+
+## 22. Chia Riu: un'auto tonda moderna, solo da cinque foto (dicembre 2026)
+
+Modello `428`, la cinque porte del 2011. Nessun disegno a più viste abbastanza grande: cinque foto dello stesso esemplare (davanti, dietro, fianco e i due tre quarti),
+con la posizione delle riprese calcolata su 40 punti comuni. Controllo: spigoli del modello sopra le cinque foto, a occhio e ingranditi (nessuna percentuale).
+Misure: 4,035 x 1,72 x 1,45 m senza specchi e antenna (scheda 4,045 x 1,72 x 1,455), passo 2,570. Triangoli: 23.200 nella zip, 31.900 nell'FBX, 2.300 da lontano.
+
+Cosa ha insegnato:
+- **riflessi quadrati sul paraurti**: dopo i tagli di griglia e prese d'aria le normali ondeggiano di 5-6 gradi anche con la media pesata, e sul lucido si vede un
+  rettangolo. `lucida` (in `chia_riu.py`) riprende l'ombreggiatura dalla lamiera di prima dei tagli e lascia stare pieghe e bordi. Si vede solo da vicino, nell'FBX;
+- **linea dello sportello**: il convertitore ricentra l'auto sulla mezza lunghezza. Se la linea si prende dalla ricetta va spostata della stessa misura (qui +8,45 cm);
+- **nomi dei pezzi**: tutto quello che ha `trim` nel nome viene sfoltito. I dettagli in tinta che si vedono (maniglie, specchi, spoiler) si chiamano `Body_Details`;
+- **cerchi**: la lega della raccolta è grigio scuro. Per averli color argento basta spostare le UV sulla scala di grigi della stessa texture (`cerchi_argento`);
+- **`posa_stemmi.py -- <numero>`** rifà un veicolo solo: in una sessione cloud gli altri FBX sono segnaposto e senza numero le loro righe sparirebbero.
