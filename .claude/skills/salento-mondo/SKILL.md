@@ -185,7 +185,7 @@ L'aspetto del binario (disegni e pezzi 3D) lo fa `Tools/modelli/binario.py`, con
 `python3 Tools/bordi_strade.py` (`--mappa <file.png>` per controllarlo). Va rilanciato dopo `genera_minimappa.py`, che riscrive
 `strade.json`, e dopo `genera_rilievo.py`. Usa le posizioni vere di `Tools/sorgenti/bordi_veri.json` (`Tools/bordi_veri.py`: va
 rilanciato solo se cambiano i paesi collegati da una strada: completa quello che manca). Quanto è murata una strada: `muretti` (0-1) in `world.json`; l'utente
-vuole che la maggior parte abbia i bordi e che alcune restino aperte.
+vuole che la maggior parte abbia i bordi e che alcune restino aperte. Per aprire un passaggio in un punto preciso (una spiaggia): `"varchi": [lat, lon, metri]` nella strada.
 Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto).
 
 ## Aggiungere una strada fra i paesi
