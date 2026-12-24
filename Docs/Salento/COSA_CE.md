@@ -108,7 +108,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **San Foca**: la torre costiera del 1568 davanti al porto, tutta a scarpa e intonacata, con le nicchie ad arco, l'antenna della Guardia Costiera sul terrazzo e la piazzola coi muretti di pietra.
   - **Cutrofiano**: la Chiesa Madre di Santa Maria della Neve, con la facciata chiara del 1894, le porte verdi, i rosoni a stella anche sui fianchi bianchi e il campanile con la cupolina di maioliche verdi a zig zag. Si sale dai gradini o dalla rampa di lato.
   - **Sogliano Cavour**: la Chiesa dell'Annunziata, con la facciata dorata del 1660, la Vergine sul portale e i due santi senza testa nelle nicchie, e accanto il Municipio bianco con l'arco di pietra e le bandiere.
-  - **Corsano**: la Chiesa dell'Immacolata, detta la Congrega, con la facciata del Settecento che si piega ai lati, le lesene rosate, la Madonna nell'ovale sulla porta e il campanile a vela con la campana. Davanti c'è il sagrato di pietra col muretto.
+  - **Corsano**: la Chiesa dell'Immacolata, detta la Congrega, con la facciata del Settecento che si piega ai lati, le lesene rosate, la Madonna nell'ovale sulla porta e il campanile a vela con la campana. Davanti c'è il sagrato di pietra col muretto. In Piazza Umberto I la chiesa madre di Santa Sofia, di pietra dorata coi due torrini e il rosone; poco più in là San Biagio, la chiesa rosa a sei lati del 1967 col campanile di mattoni a tre punte e la statua del santo sul portico, e la cappellina di San Bartolo del 1714 col campaniletto a vela.
   - **Noha**: la Torre dell'orologio del 1861, rossa e azzurra, con l'aquila di pietra che tiene il quadrante e le due campane in cima; e le Casiceddhre, tre palazzetti in miniatura di pietra leccese che spuntano dal muro sopra il portale di Via Castello.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - Sulla litoranea a sud di San Foca c'è la **Grotta della Poesia**: ci si tuffa nella vasca dalla roccia, si risale dalla scaletta scavata e si esce in mare a nuoto sotto la volta. Accanto, il pozzo della Poesia Piccola e la Madonna; di fronte, sull'isolotto che si raggiunge a nuoto, la Torre di Roca Vecchia mezza crollata.
@@ -154,8 +154,9 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - ~2.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
 - Bar, pizzerie, ristoranti, pub, gelaterie e panifici ci sono in tutti i paesi: 28 a Galatone, 138 a Nardò, 77 a Casarano. Anche gli altri negozi (alimentari, macellerie, tabacchi, parrucchieri, abbigliamento, ferramenta...): Tuglie ne ha 45 in tutto, Aradeo 82, Copertino 109. I nomi sono storpiati uno per uno (Dolce Vita → La Vita Amara, La Fenice → La Pernice).
 - A Galatina ogni negozio ha la sua insegna, col materiale del mestiere: legno, marmo, ottone su pietra leccese, maiolica, ruggine, neon, cassonetti luminosi, tutte un po' rovinate dal sole. Otto sono a bandiera e sporgono dal muro.
-- Hanno un'insegna tutta loro anche 34 locali vicini ai punti delle missioni a Lecce, Gallipoli, Otranto, Maglie e Nardò: maiolica alla pescheria Scanijadu, blocchetti da stampa alla Tipoglafia, assi di barca al Bar Cannedo. Tre sono a bandiera.
-- Ogni altro paese ne ha almeno due, con la battuta del nome disegnata: all'ottica Lungimirante le lettere rimpiccioliscono, da Elettrobuio metà insegna è spenta, all'Osteria dei Digiuni c'è un cece solo nel piatto.
+- Negli altri paesi hanno un'insegna tutta loro 88 locali: quelli vicini ai punti delle missioni a Lecce, Gallipoli, Otranto, Maglie e Nardò, e almeno due in ogni altro paese.
+- Quasi nessuna è una targa: sono oggetti e scene con la battuta del nome. Un pesce spada di tre metri, la lisca con la corona di Pesce Fresco da Amletu, il bucato steso di Positano, le palle di Natale di Natare, un gozzo pieno di gelati, una scarpa, un pasticciotto, il cannocchiale di Lungimirante, il castello di Maniero, la bocca del forno col fuoco acceso.
+- Altre sono fatte con una tecnica loro: luminarie della festa, neon, mosaico, cartello a led mezzo spento (Elettrobuio), tabellone delle partenze, lavagna dei Digiuni dove resta solo l'acqua, prima pagina di giornale, lettere sole sul muro. Sette sporgono dalla facciata.
 - Le catene (DAK, UVS, Vento Quattro, Conat...) hanno la stessa insegna in tutti i paesi, come le catene vere. L'elenco di quelle fatte è in [INSEGNE.md](INSEGNE.md).
 - Alcune insegne e cartelloni sono fatti con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`).
 
@@ -228,7 +229,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - In basso a sinistra il radar è il tamburello del logo: gira con la visuale, la N scorre lungo il bordo, missioni e obiettivo restano lì vicino quando sono lontani. Le icone non si coprono: se due finiscono nello stesso punto si vede la più importante.
 - Al volante, in basso a destra, il tachimetro a lancetta con la spia dell'officina (gialla quando l'auto è malconcia, rossa e lampeggiante quando sta per cedere); in barca segna i nodi, sul jet ci sono quota e velocità.
 - In alto al centro l'obiettivo, con la freccia che punta lì, la distanza e il tempo che resta; in basso i sottotitoli.
-- I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. Il diario è su **J**.
+- I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. I pulsanti del pad, il mouse e le frecce sono icone, qui e in tutti i menu; cambiano da sole se passi dalla tastiera al pad. Il diario è su **J**.
 - Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti il resto della HUD aspetta.
 - Come si vede: [a piedi](hud/a_piedi.jpg), [inseguiti di notte](hud/in_auto.jpg), [a missione finita](hud/missione_compiuta.jpg), [tutto insieme](hud/tutto_insieme.jpg).
 
@@ -236,6 +237,10 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Hanno lo stile della HUD: cornice di legno coi sonagli del tamburello, titoli in lettere di tufo, i soldi in alto a destra, la voce scelta color oro e in basso i tasti da usare.
 - Il [diario](hud/diario.jpg) (**J**) ha sei schede: storia, attività, tamburelli, vestiti, numeri e comandi. Si apre sulla missione in corso e, per abbandonarla, chiede conferma.
+- La [pausa](hud/pausa.jpg) (**Esc**, **Start** sul pad) ferma il tempo e i suoni: fa vedere il logo del paese dove sei, l'ora, a che punto è la storia e che cosa devi fare. Da lì si aprono mappa e diario, si lascia la missione e si esce dal gioco.
+- Se una [missione fallisce](hud/riprova.jpg) il gioco si ferma, dice perché, fin dove eri arrivato e dà un consiglio. *Riprova* riporta subito all'inizio, alla stessa ora e col mezzo che avevi, senza ospedale né multa, e le scene già viste si saltano con un tasto; *Lascia stare* la rimette sulla mappa.
+- Nella scheda [Comandi](hud/pausa_comandi.jpg), della pausa e del diario, ogni azione ha il suo tasto sulla tastiera e sul pad, con le icone del pad collegato (PlayStation o Xbox).
+- Nelle [opzioni](hud/pausa_opzioni.jpg) si regolano volumi, velocità della visuale, scossa, schermo e nitidezza; ogni volume si sente mentre lo cambi.
 - Bar, ferramenta, officina, bacheca, stazione e sala slot dicono di ogni cosa che effetto ha e quanto costa. La ferramenta mostra l'icona di ogni arma, la stazione il logo del paese dove si va, il [tavolo di briscola](hud/briscola.jpg) le carte.
 - In [officina](hud/officina.jpg), dentro, il pannello sta di lato e lascia vedere l'auto.
 - Nella [mappa grande](hud/mappa_grande.jpg) i paesi sono scritti in lettere di tufo; a destra l'elenco di quello che c'è, in basso il nome del posto sotto il puntatore.

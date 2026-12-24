@@ -7,8 +7,8 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Interfaccia della storia: nome del paese, obiettivo corrente, sottotitoli (dialetto + traduzione),
-    /// feedback danno rosso, messaggi grandi, soldi, timer, mirino e diario delle missioni (tasto J). Come si disegna: <see cref="Hud"/>.
-    /// Coordina in modo centralizzato PlayerController.UiOpen (Diario + Attività + Mappa Grande).
+    /// feedback danno rosso, messaggi grandi, soldi, timer, mirino, diario delle missioni (tasto J) e pausa (Esc). Come si disegna: <see cref="Hud"/>.
+    /// Coordina in modo centralizzato PlayerController.UiOpen (Pausa + Diario + Attività + Mappa Grande + missione fallita).
     /// </summary>
     public partial class MissionHUD : MonoBehaviour
     {
@@ -39,6 +39,10 @@ namespace Salento.Missions
         GameObject m_lastVehicle;
         float m_lastPlayerHp = -1f;
         float m_damageFlashUntil;
+        bool m_pannello;                // diario, mappa o attività: qualcosa che non è la pausa tiene lo schermo
+        bool m_apertura = true;         // c'è ancora la schermata col logo del gioco
+
+        static bool MappaAperta => SalentoMinimap.Instance != null && SalentoMinimap.Instance.IsBigMapOpen;
 
         void Awake() => Instance = this;
 
@@ -46,6 +50,8 @@ namespace Salento.Missions
 
         void OnDestroy()
         {
+            MettiPausa(false);      // tempo e suoni non restano fermi per la prossima partita
+            ChiudiFallita();
             Unhook();
             if (Instance == this) Instance = null;
             IsShowingDialogue = false;
@@ -98,15 +104,28 @@ namespace Salento.Missions
             TryHook();
             var ped = Ped.Instance;
             bool actOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto;
-            bool mapOpen = SalentoMinimap.Instance != null && SalentoMinimap.Instance.IsBigMapOpen;
+            bool mapOpen = MappaAperta;
 
+            // quello che era aperto prima dei tasti di adesso: il tasto che chiude un pannello non ne apre un altro e non arriva al gioco
+            bool eraPannello = m_pannello, eraPausa = m_pausa || FermoAlFallimento;
             if (ped != null && ped.IsDead) m_journal = false;
-            if (!actOpen && !mapOpen && (ped == null || !ped.IsDead) && Comandi.Giu(journalKey))
+            if (!actOpen && !mapOpen && !FermoAlFallimento && (ped == null || !ped.IsDead) && !PlayerController.CutsceneActive && Comandi.Giu(journalKey))
                 m_journal = !m_journal;
             if (m_journal && Comandi.Giu(KeyCode.Escape))
                 m_journal = false;
 
-            PlayerController.UiOpen = m_journal || actOpen || mapOpen;
+            // la pausa sta sotto a mappa e diario: chiusi quelli, si torna qui
+            m_pannello = m_journal || actOpen || mapOpen;
+            if (m_pausa && eraPannello && !m_pannello) GuardaDoveSiamo();       // dal diario si può aver lasciato la missione
+            if (!m_pannello && !eraPannello)
+            {
+                if (m_pausa) { if (Comandi.Pausa || Comandi.Giu(KeyCode.Escape)) MettiPausa(false); }
+                else if (Comandi.Pausa && PausaPossibile(ped)) MettiPausa(true);
+            }
+
+            GuardaFallita(MissionManager.Instance, !m_pannello && !eraPannello && !m_pausa);
+
+            PlayerController.UiOpen = m_pannello || m_pausa || FermoAlFallimento || eraPannello || eraPausa;
             IsShowingDialogue = m_line != null && Time.time < m_lineUntil;
 
             var world = SalentoWorld.Instance;
@@ -219,7 +238,10 @@ namespace Salento.Missions
 
             bool apertura = LogoIniziale(W, H);
             GUI.depth = apertura ? -900 : 0;      // la schermata d'apertura sta sopra anche al radar, che non disegna questo script
+            m_apertura = apertura;
             if (apertura) return;
+            if (m_pausa && !m_journal && !MappaAperta) { Pausa(mm); return; }
+            if (m_fallita != null) { Riprova(mm); return; }
 
             var me = Ped.Instance;
 
@@ -233,6 +255,7 @@ namespace Salento.Missions
                 GUI.color = Color.white;
                 // come nei GTA: durante la scena solo bande e sottotitoli, niente soldi, vita, comandi
                 if (m_line != null && Time.time < m_lineUntil) DrawSubtitle(W, H, 36f * u);
+                if (mm.ScenaGiaVista) InvitoSalto(W, H);
                 return;
             }
 
@@ -502,8 +525,9 @@ namespace Salento.Missions
                 Tasto(KeyCode.Y, pad ? "Missioni e attività" : "Missioni");
                 if (!pad) Tasto(KeyCode.E, "Attività");
             }
-            Tasto(journalKey, "Diario");
+            if (!pad) Tasto(journalKey, "Diario");      // col pad ci si arriva dalla pausa
             Tasto(KeyCode.Tab, "Mappa");
+            Tasto(KeyCode.Pause, "Pausa");
 
             // in righe centrate e lunghe più o meno uguali, fra il radar e il quadrante
             float stacco = 26f * u, tutto = 0f, posto = Mathf.Min(W - 770f * u, 1150f * u);

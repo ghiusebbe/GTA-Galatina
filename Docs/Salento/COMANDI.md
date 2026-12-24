@@ -1,18 +1,18 @@
 # Comandi
 
-Pagina del [README](../../README.md): lì c'è la versione corta. Vai a: [tastiera e mouse](#tastiera-e-mouse) · [jet](#jet) · [gamepad](#gamepad)
+Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i tasti, tastiera e pad insieme, sono nella scheda *Comandi* della pausa e del diario. Vai a: [tastiera e mouse](#tastiera-e-mouse) · [jet](#jet) · [gamepad](#gamepad)
 
 ## Tastiera e mouse
 
 | Tasto | A piedi | In auto / in barca |
 |---|---|---|
 | **WASD** / **Shift** | Cammina / corri | Gas, freno/retro, sterzo |
-| **Mouse** | Gira la telecamera (clic per catturare il mouse, **Esc** per liberarlo) | |
+| **Mouse** | Gira la telecamera (clic per catturare il mouse; pausa e menu lo liberano) | |
 | **Tasto sinistro** / **destro** | Spara (senza arma: pugno) / mira | |
 | **Q**, **1–6** | Cambia arma | |
 | In auto: **destro** + **sinistro** | Spara dal finestrino (solo pistola e mitraglietta): tieni il destro, gira la telecamera verso il bersaglio e spara | |
 | **Spazio** | Salta; salta la battuta di dialogo | Freno a mano / derapata |
-| **C** | Accovacciati | Retromarcia |
+| **C** | Accovacciati | Guarda indietro (tenuto) |
 | **V** | | Cambia telecamera |
 | **H** | | Clacson |
 | **F** | Sali in auto o in barca (anche se c'è qualcuno dentro) | Scendi |
@@ -20,9 +20,10 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Vai a: [tastie
 | **R** | | Cambia stazione radio |
 | **Y** | Inizia la missione (dentro la colonna gialla) | |
 | **L** | | Sull'Apetta: inizia o finisce le consegne di pasticciotti. Da fermo su auto e moto: corsa a tempo verso un altro paese |
-| **Invio** / **Backspace** | Salta la battuta di dialogo | Salta la battuta di dialogo |
+| **Invio** / **Backspace** | Salta la battuta di dialogo. Se riprovi una missione fallita, salta tutta la scena già vista | Salta la battuta di dialogo |
 | **J** | Diario delle missioni | |
 | **Tab** | Mappa grande (rotellina = zoom dove punti, trascina o frecce = sposta, **clic** = metti il segnaposto, clic sul segnaposto = toglilo, clic su una voce dell'elenco = vai alla più vicina, **C** = torna da Uccio) | |
+| **Esc** | Pausa: il gioco si ferma, coi suoni. Da lì mappa, diario, [opzioni](#opzioni), abbandona la missione, esci dal gioco | Pausa |
 | **F3** | Fotogrammi al secondo in alto a sinistra | Fotogrammi al secondo |
 
 ## Jet
@@ -58,23 +59,33 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 | **Croce su** | Azione vicina: missione, attività | Lavoro: consegne con l'Apetta, corsa a tempo da fermo |
 | **Croce destra** | | Cambia stazione radio |
 | **Croce giù** | | Clacson |
-| **Start** | Mappa grande (**LB** / **RB** zoom, **A** mette o toglie il segnaposto al centro, **croce giù** cambia voce dell'elenco, **croce destra** va alla più vicina) | Mappa grande |
-| **Back** | Diario delle missioni | Diario delle missioni |
+| **Start** | Pausa. Da lì si apre anche il diario | Pausa |
+| **Back** | Mappa grande (**LB** / **RB** zoom, **A** mette o toglie il segnaposto al centro, **croce giù** cambia voce dell'elenco, **croce destra** va alla più vicina) | Mappa grande |
 
 ### Nei menu
 
-Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietteria del treno, diario): la voce scelta è color oro.
+Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietteria del treno, diario, pausa, missione fallita): la voce scelta è color oro.
 
 | | Tastiera | Pad |
 |---|---|---|
 | Spostare la scelta | **frecce** o **WASD** | **croce o levetta sinistra** |
 | Confermare | **Invio** | **A** |
 | Cambiare scheda | **Q** / **E** | **LB** / **RB** |
-| Alzare o abbassare la puntata | **destra** / **sinistra** | **croce destra / sinistra** |
+| Alzare o abbassare un volume o la puntata | **destra** / **sinistra** | **croce destra / sinistra** |
 | Tornare indietro o chiudere | **Esc** | **B** |
 
 Il terminale SalentoBet si usa allo stesso modo (la scelta è il bordo azzurro). L'importo si può anche scrivere coi **numeri** della tastiera; **Backspace** cancella.
 
-Col mouse: un clic sulla voce, sulla scheda o sul tasto disegnato in basso; la rotellina scorre gli elenchi. In officina il primo clic sceglie e mostra il pezzo sull'auto, il secondo lo compra.
+Col mouse: un clic sulla voce, sulla scheda o sul tasto disegnato in basso; la rotellina scorre gli elenchi, le tacche dei volumi si possono trascinare. In officina il primo clic sceglie e mostra il pezzo sull'auto, il secondo lo compra.
+
+### Opzioni
+
+Nella seconda scheda della pausa. Restano anche per le partite dopo; *Rimetti com'era* riporta tutto all'inizio.
+
+| | |
+|---|---|
+| **Suoni** | tutto, radio, effetti (motori, spari, sirene, menu), ambiente (cicale, mare, pioggia, fontane) |
+| **Visuale** | velocità col mouse e col pad, su e giù al contrario, quanto trema quando si spara |
+| **Schermo** | intero o in finestra; immagine da PS2 (480 righe), normale (720) o nitida (1080) |
 
 Col pad la mira si aggancia al nemico più facilmente che col mouse.

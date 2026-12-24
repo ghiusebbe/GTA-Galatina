@@ -6,7 +6,7 @@ Uso:  python3 Tools/insegne_installa.py <cartella> [id...]
 
 Per ogni PNG della cartella: lo copia in Tools/grafiche_ia/insegne/ (così genera_negozi.py lo tiene al posto del pannello semplice) e in
 Assets/Salento/Resources/Salento/Insegne/, col suo .meta. Quelle a bandiera scendono a 400 px al metro, la misura che legge il gioco.
-Le catene (CATENE in insegne_elenco.py: stesso nome e stesso mestiere in più paesi) hanno un'insegna sola, copiata in tutti i loro negozi.
+Se arriva <id>_bandiera.png e c'era <id>.png, la vecchia viene tolta. Le catene (CATENE in insegne_elenco.py: stesso nome e stesso mestiere in più paesi) hanno un'insegna sola, copiata in tutti i loro negozi.
 Alla fine riscrive l'elenco di quelle fatte (Tools/insegne_elenco.py). Non sostituisce quelle già presenti in Tools/grafiche_ia/insegne, a meno di scriverne l'id: possono essere fatte a mano.
 Serve: pip install pillow
 """
@@ -73,6 +73,10 @@ def main(cartella, *quali):
         im = Image.open(f).convert("RGBA")
         if nome.endswith("_bandiera"):
             im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+        if nome.endswith("_bandiera"):                        # prima stava piatta sul muro: la vecchia se ne va
+            for vecchia in (os.path.join(SORGENTI, negozio + ".png"), os.path.join(GIOCO, negozio + ".png"), os.path.join(GIOCO, negozio + ".png.meta")):
+                if os.path.exists(vecchia):
+                    os.remove(vecchia)
         # 64 livelli per colore invece di 256: Unity comprime comunque di più, e il file pesa la metà
         r, g, b, a = im.split()
         im = Image.merge("RGBA", [c.point(lambda v: min(255, (v + 2) // 4 * 4)) for c in (r, g, b)] + [a])

@@ -11,7 +11,7 @@ namespace Salento.Core
     [RequireComponent(typeof(Camera))]
     public class PsxLook : MonoBehaviour
     {
-        [Tooltip("Righe dell'immagine: più basso = effetto PS2 più forte (la PS2 vera usava 448-480)")]
+        [Tooltip("Righe dell'immagine: più basso = effetto PS2 più forte (la PS2 vera usava 448-480). Chi gioca le cambia dalle opzioni")]
         public int height = 720;
         [Tooltip("Lisciatura dei bordi (1, 2, 4 o 8 campioni): senza, fili della luce e ringhiere si spezzano")]
         public int bordi = 4;
@@ -22,12 +22,14 @@ namespace Salento.Core
         Camera m_cam;
         RenderTexture m_low;
 
+        public int Righe => Mathf.Min(Mathf.RoundToInt(height * Opzioni.Nitidezza), Screen.height);
+
         void Awake() => m_cam = GetComponent<Camera>();
 
         // prima che la camera disegni: le si dà l'immagine piccola
         void OnPreCull()
         {
-            int h = Mathf.Min(height, Screen.height);
+            int h = Righe;
             int w = Mathf.RoundToInt(h * (float)Screen.width / Screen.height);
             m_low = RenderTexture.GetTemporary(w, h, 24, m_cam.allowHDR ? RenderTextureFormat.DefaultHDR : RenderTextureFormat.Default,
                 RenderTextureReadWrite.Default, bordi);

@@ -103,6 +103,7 @@ Le altre voci del menu sono in [STRUTTURA.md](Docs/Salento/STRUTTURA.md#menu-sal
 | **R** | | Cambia radio |
 | **L** | | Consegne con l'Apetta, corsa a tempo |
 | **Tab** / **J** | Mappa grande / diario | Mappa grande / diario |
+| **Esc** | Pausa e opzioni | Pausa e opzioni |
 
 Funziona anche col pad, Xbox o PlayStation. Tutti i tasti, compresi pad e jet, sono in **[COMANDI.md](Docs/Salento/COMANDI.md)**.
 

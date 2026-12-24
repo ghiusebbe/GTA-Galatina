@@ -28,7 +28,7 @@ namespace Salento.Missions
 
         static object s_chiave;
         static int s_scheda, s_scelta, s_indice, s_letto = -1, s_visto = -9, s_lato, s_cambia;
-        static bool s_conferma, s_premi, s_segui, s_libero;
+        static bool s_conferma, s_premi, s_segui, s_libero, s_fila;
         static Vector2 s_mouse;
         static readonly List<(Rect r, bool vede, bool regola)> s_posti = new List<(Rect r, bool vede, bool regola)>(), s_nuovi = new List<(Rect r, bool vede, bool regola)>();
 
@@ -48,6 +48,10 @@ namespace Salento.Missions
             Leggi(chiave, 0);
             s_libero = true;
         }
+
+        /// <summary>Per le pagine a due colonne piene di <see cref="Regola"/> e <see cref="Livello"/>, dove di lato si cambia il valore: su e giù
+        /// si passa da una voce alla prossima, finita una colonna si va all'altra. Si chiama a ogni OnGUI, dopo <see cref="Apri"/>.</summary>
+        public static void InFila() => s_fila = true;
 
         /// <summary>Q ed E (o LB e RB) con <see cref="Inizia"/>: -1 alla pagina prima, 1 a quella dopo.</summary>
         public static int CambioPagina()
@@ -75,7 +79,7 @@ namespace Salento.Missions
             bool chiuso = s_visto < Time.frameCount - 1, nuovo = chiuso || !Equals(chiave, s_chiave) || scheda != s_scheda;
             s_visto = Time.frameCount;
             s_indice = 0;
-            if (nuovo) s_libero = false;
+            if (nuovo) { s_libero = s_fila = false; s_tiene = -1; }
             if (e.type == EventType.Repaint) s_nuovi.Clear();
             if (nuovo)
             {
@@ -119,6 +123,13 @@ namespace Salento.Missions
             var io = s_posti[s_scelta].r;
             bool regola = s_posti[s_scelta].regola;
             if (regola && passo.x != 0) { s_lato = passo.x; return; }
+            if (s_fila)
+            {
+                s_scelta = (s_scelta + passo.x + passo.y + n) % n;
+                s_segui = true;
+                SalentoAudio.PlayUi("hit");
+                return;
+            }
             int migliore = -1;
             float punti = float.MaxValue;
             for (int i = 0; i < n; i++)
@@ -491,10 +502,11 @@ namespace Salento.Missions
         }
 
         /// <summary>Un valore da cambiare a destra e a sinistra: restituisce -1, 0 o +1.</summary>
-        public static int Regola(Rect r, string nome, string valore, bool attiva = true)
+        /// <param name="posto">Quanto spazio prendono a destra le frecce e il valore.</param>
+        public static int Regola(Rect r, string nome, string valore, bool attiva = true, float posto = 250f)
         {
             float u = U;
-            var meno = new Rect(r.xMax - 250f * u, r.y, 60f * u, r.height);
+            var meno = new Rect(r.xMax - posto * u, r.y, 60f * u, r.height);
             var piu = new Rect(r.xMax - 60f * u, r.y, 60f * u, r.height);
             int mossa = attiva && Cliccato(meno) ? -1 : 0;
             bool premuta = Tocca(r, true, attiva, out bool scelta, true);
@@ -505,8 +517,50 @@ namespace Salento.Missions
             Hud.Testo(nome, new Rect(r.x + 18f * u, r.y, meno.x - r.x - 24f * u, r.height), 28f * u, scelta ? Inchiostro : attiva ? Hud.Panna : Ferma);
             Punta(meno.center, -90f, scelta);
             Punta(piu.center, 90f, scelta);
-            Hud.Scritta(valore, (meno.xMax + piu.x) * 0.5f, r.center.y + 13f * u, 27f * u, !attiva ? Ferma : scelta ? Hud.Rosso : Hud.Tufo, 0.5f);
+            float cap = 27f * u, largo = Hud.LargaScritta(valore, cap), libero = piu.x - meno.xMax;
+            if (largo > libero) cap *= libero / largo;
+            Hud.Scritta(valore, (meno.xMax + piu.x) * 0.5f, r.center.y + cap * 0.48f, cap, !attiva ? Ferma : scelta ? Hud.Rosso : Hud.Tufo, 0.5f);
             return mossa;
+        }
+
+        static int s_tiene = -1;        // il livello che si sta trascinando col mouse
+
+        /// <summary>Un valore a tacche (un volume): frecce ai lati, o col mouse un clic sulle tacche, anche trascinando. Restituisce il valore
+        /// nuovo; il suono lo fa chi chiama.</summary>
+        /// <param name="posto">Quanto spazio prendono a destra le frecce e le tacche.</param>
+        public static int Livello(Rect r, string nome, int valore, int minimo, int massimo, float posto = 290f)
+        {
+            float u = U;
+            int i = s_indice, nuovo = valore;
+            var e = Event.current;
+            var meno = new Rect(r.xMax - posto * u, r.y, 60f * u, r.height);
+            var piu = new Rect(r.xMax - 60f * u, r.y, 60f * u, r.height);
+            var tacche = Rect.MinMaxRect(meno.xMax, r.y, piu.x, r.yMax);
+            bool qui = true;
+            if (Cliccato(meno)) nuovo--;
+            else if (Cliccato(piu)) nuovo++;
+            else if (Cliccato(tacche)) s_tiene = i;
+            else qui = false;
+            if (qui) s_scelta = i;
+            if (e.rawType == EventType.MouseUp) s_tiene = -1;
+            if (s_tiene == i && (qui || e.type == EventType.MouseDrag)) nuovo = Mathf.CeilToInt((e.mousePosition.x - tacche.x) / tacche.width * massimo);
+            Tocca(r, true, false, out bool scelta, true);
+            if (scelta && s_lato != 0 && e.type == EventType.Repaint) { nuovo += s_lato; s_lato = 0; }
+            nuovo = Mathf.Clamp(nuovo, minimo, massimo);
+            if (!Hud.Adesso) return nuovo;
+            Fondo(r, scelta, true);
+            Hud.Testo(nome, new Rect(r.x + 18f * u, r.y, meno.x - r.x - 24f * u, r.height), 28f * u, scelta ? Inchiostro : Hud.Panna);
+            Punta(meno.center, -90f, scelta);
+            Punta(piu.center, 90f, scelta);
+            float passo = tacche.width / massimo, spessa = passo * 0.68f, alta = Mathf.Min(30f * u, r.height * 0.55f);
+            for (int k = 0; k < massimo; k++)
+            {
+                // piene fino al valore, e un po' più alte andando avanti
+                float h = alta * Mathf.Lerp(0.55f, 1f, k / Mathf.Max(1f, massimo - 1f));
+                var t = new Rect(tacche.x + passo * k + (passo - spessa) * 0.5f, r.center.y + alta * 0.5f - h, spessa, h);
+                Hud.Arrotondato(t, k < valore ? scelta ? Hud.Rosso : Hud.Tufo : scelta ? new Color(0.18f, 0.1f, 0.06f, 0.28f) : new Color(1f, 0.92f, 0.78f, 0.16f), 3f * u);
+            }
+            return nuovo;
         }
 
         static void Punta(Vector2 c, float giro, bool scelta)

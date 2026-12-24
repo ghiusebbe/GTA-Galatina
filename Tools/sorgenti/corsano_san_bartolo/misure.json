@@ -1,0 +1,53 @@
+{
+ "_note": "Metri della foto: nel modello tutto è moltiplicato per 0,97. x dall'asse della facciata, d verso chi guarda, z dalla soglia. Una foto sola, messa in scala sulla pianta di OpenStreetMap: scarto medio 3,6 pixel, larghezza sicura a circa mezzo metro.",
+ "scala": 0.97,
+ "_misure": "W = mezza facciata, Kx/Ky = gomito del fianco, Ex/Ey = fine del fianco, zp = zoccolo, zc = capitello della lesena, za/zt = cornice, d0/d1/dt = porta, do0/do1/im/ap = cornice e timpano, n0/n1/nz/ns/nt = nicchia, bx/bw/bz/bt/cr = campaniletto",
+ "misure": {
+  "W": 2.217,
+  "pw": 0.443,
+  "pp": 0.039,
+  "Kx": -2.389,
+  "Ky": -3.092,
+  "Ex": -3.76,
+  "Ey": -5.178,
+  "zp": 0.679,
+  "zc": 4.787,
+  "za": 5.515,
+  "zt": 5.77,
+  "d0": -0.526,
+  "d1": 0.435,
+  "do0": -0.641,
+  "do1": 0.481,
+  "dt": 2.171,
+  "dz": 0.123,
+  "ap": 2.741,
+  "im": 2.267,
+  "n0": -0.486,
+  "n1": 0.475,
+  "nz": 2.9,
+  "ns": 4.263,
+  "nt": 4.538,
+  "bx": -1.192,
+  "bw": 0.508,
+  "bz": 6.449,
+  "bt": 7.137,
+  "cr": 7.399,
+  "zg0": 0.036,
+  "zg1": 0.071,
+  "zgE": 0.015,
+  "xa": 0.099,
+  "xt": -0.054
+ },
+ "_foto": "fotocamere: x, d, z, imbardata, beccheggio, rollio (radianti), focale divisa per la larghezza della foto",
+ "foto": {
+  "commons_piazza": [
+   -3.5297,
+   9.4644,
+   1.5157,
+   0.3019,
+   0.198,
+   -0.006,
+   0.9423
+  ]
+ }
+}

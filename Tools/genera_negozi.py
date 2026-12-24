@@ -498,7 +498,7 @@ def process(spec_path, osm_path, out_all):
                 taken.append(to_local(poi["lat"], poi["lon"]))
 
     for n in spec["negozi"]:
-        full_name = f"{n['nome']} {n['titolo'].title()}"
+        full_name = f"{n['nome']} {n['titolo'].title()}".replace("'È", "'è")      # C'è, com'è: title() farebbe C'È
         if n["id"] in fermi:
             out.append(fermi[n["id"]])
             continue

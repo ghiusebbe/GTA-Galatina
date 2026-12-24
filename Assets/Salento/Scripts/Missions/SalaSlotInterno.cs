@@ -63,6 +63,8 @@ namespace Salento.Missions
 
         /// <summary>Il giocatore è nella sala (o ci sta entrando/uscendo): niente missioni né marcatori di fuori.</summary>
         public static bool Dentro => s_sala != null && s_sala.m_stato != Stato.Fuori;
+        /// <summary>Lo schermo è nero, o quasi: si sta entrando o uscendo.</summary>
+        public static bool Buio => s_sala != null && s_sala.m_nero > 0f;
 
         /// <summary>Entra nella sala di questo marcatore. Falso se il modello della stanza non c'è (resta il vecchio pannello).</summary>
         public static bool Entra(SalentoActivities.ActivitySpot spot)

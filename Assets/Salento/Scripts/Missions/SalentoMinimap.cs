@@ -19,6 +19,9 @@ namespace Salento.Missions
         public float viewOnFoot = 250f;     // metri mostrati a piedi, da un bordo all'altro
         public float viewInVehicle = 560f;  // ... e in macchina
         public bool IsBigMapOpen => m_bigMap;
+        bool m_chiesta;
+        /// <summary>Apre la mappa grande al prossimo fotogramma (dal menu di pausa).</summary>
+        public void ApriMappa() => m_chiesta = true;
         /// <summary>Il segnaposto messo dal giocatore sulla mappa grande (in piano). Non si salva con la partita.</summary>
         public Vector3? Segnaposto { get; private set; }
 
@@ -64,12 +67,14 @@ namespace Salento.Missions
             if (m_info == null) return;
             var ped = Ped.Instance;
             bool otherUiOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto
-                || (MissionHUD.Instance != null && MissionHUD.Instance.IsJournalOpen);
+                || (MissionHUD.Instance != null && (MissionHUD.Instance.IsJournalOpen || MissionHUD.Instance.FermoAlFallimento));
 
             bool aperta = m_bigMap;
             if (ped != null && ped.IsDead) m_bigMap = false;
 
-            if (Salento.Core.Comandi.Giu(bigMapKey) && !otherUiOpen && (ped == null || !ped.IsDead))
+            bool apri = Salento.Core.Comandi.Giu(bigMapKey) || m_chiesta;
+            m_chiesta = false;
+            if (apri && !otherUiOpen && (ped == null || !ped.IsDead) && !PlayerController.CutsceneActive)
             {
                 m_bigMap = !m_bigMap && SalentoWorld.Instance != null && SalentoWorld.Instance.IsBuilt;
                 if (m_bigMap) ApriGrande(ped);

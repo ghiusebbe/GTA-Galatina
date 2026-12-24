@@ -291,17 +291,18 @@ namespace Salento.Missions
             if (!Hud.Adesso) return;
             Fondo(r, Buio);
             float corpo = 14f * u, tasto = 17f * u, y = r.center.y;
-            void Aiuto(string nome, string testo)
+            void Aiuto(string nome, string testo, string prima = null)
             {
                 float w = Hud.LargaRiga(testo, corpo);
                 x -= w;
                 Scrivi(testo, new Rect(x, r.y, w + 1f, r.height), 14f, Color.white);
                 x -= Hud.LargaTasto(nome, tasto) + 6f * u;
                 Hud.Tasto(nome, x, y - 1f * u, tasto);
+                if (prima != null) { x -= Hud.LargaTasto(prima, tasto) + 4f * u; Hud.Tasto(prima, x, y - 1f * u, tasto); }
                 x -= 14f * u;
             }
             Aiuto(Comandi.Nome(KeyCode.Escape), "Esci");
-            Aiuto(Comandi.UsaPad ? Comandi.Nome(KeyCode.Q) + " " + Comandi.Nome(KeyCode.Plus) : "Q E", "Pagina");
+            Aiuto(Comandi.UsaPad ? Comandi.Nome(KeyCode.Plus) : "E", "Pagina", Comandi.Nome(KeyCode.Q));
             Aiuto(Comandi.Nome(KeyCode.Return), "Tocca");
             Aiuto(Comandi.UsaPad ? "Croce" : "Frecce", "Scegli");
             var bollo = Qui(r, 12f, 4f, 30f, 18f);
