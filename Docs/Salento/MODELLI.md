@@ -339,7 +339,8 @@ Circa **1.500 attività vere** dei 20 paesi (bar, caffè, ristoranti, pasticceri
   lettera simile (Girone → Gilone). L'insegna la compone il gioco: pannello colorato, testi e icona da `_icone.png`.
 
 Ogni paese ha il suo elenco `Tools/negozi_<paese>.json`, con il nome nel gioco (`nome` + `titolo`), il motto, l'icona,
-i colori, le coordinate e `ispirato_a` (il nome reale, solo per riferimento). **I nomi automatici sono un punto di
+i colori, le coordinate e `ispirato_a` (il nome reale, solo per riferimento). Se il posto vero è appena fuori dal paese,
+`entro` dice entro quanti metri cercargli una facciata (di solito 25). **I nomi automatici sono un punto di
 partenza**: correggi a mano quelli che non ti piacciono, poi rilancia
 
 ```bash
