@@ -244,6 +244,7 @@ namespace Salento.World
             {
                 var pts = ToPoints(area.points, center, shift);
                 if (pts.Count < 3) continue;
+                if (area.kind == "acqua") continue;      // il canale: lo scavano i suoi strati (Mura.cs), qui serve solo alle mappe
                 if (area.kind == "banchina")
                 {
                     Ferrovia.Marciapiede(buildings, mats, pts);
@@ -2629,7 +2630,7 @@ namespace Salento.World
                 if (poly.Count > 3 && (poly[0] - poly[poly.Count - 1]).sqrMagnitude < 0.01f) poly.RemoveAt(poly.Count - 1);
                 if (poly.Count < 3) continue;
                 float mq = Mathf.Abs(PolygonUtil.SignedArea(poly));
-                if (area.kind == "piazza" || area.kind == "parcheggio" || area.kind == "campo") siepi.Evita(poly, 0.5f);
+                if (area.kind == "piazza" || area.kind == "parcheggio" || area.kind == "campo" || area.kind == "acqua") siepi.Evita(poly, 0.5f);
                 else if (area.kind == "parco" && mq >= 150f) parchi.Add((mq, poly));
             }
             parchi.Sort((a, b) => b.area.CompareTo(a.area));
