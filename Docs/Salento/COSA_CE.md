@@ -223,7 +223,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - In basso a sinistra il radar è il tamburello del logo: gira con la visuale, la N scorre lungo il bordo, missioni e obiettivo restano lì vicino quando sono lontani. Le icone non si coprono: se due finiscono nello stesso punto si vede la più importante.
 - Al volante, in basso a destra, il tachimetro a lancetta con la spia dell'officina (gialla quando l'auto è malconcia, rossa e lampeggiante quando sta per cedere); in barca segna i nodi, sul jet ci sono quota e velocità.
 - In alto al centro l'obiettivo, con la freccia che punta lì, la distanza e il tempo che resta; in basso i sottotitoli.
-- I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. Il diario è su **J**.
+- I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. I pulsanti del pad, il mouse e le frecce sono icone, qui e in tutti i menu; cambiano da sole se passi dalla tastiera al pad. Il diario è su **J**.
 - Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti il resto della HUD aspetta.
 - Come si vede: [a piedi](hud/a_piedi.jpg), [inseguiti di notte](hud/in_auto.jpg), [a missione finita](hud/missione_compiuta.jpg), [tutto insieme](hud/tutto_insieme.jpg).
 
@@ -232,7 +232,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Hanno lo stile della HUD: cornice di legno coi sonagli del tamburello, titoli in lettere di tufo, i soldi in alto a destra, la voce scelta color oro e in basso i tasti da usare.
 - Il [diario](hud/diario.jpg) (**J**) ha sei schede: storia, attività, tamburelli, vestiti, numeri e comandi. Si apre sulla missione in corso e, per abbandonarla, chiede conferma.
 - La [pausa](hud/pausa.jpg) (**Esc**, **Start** sul pad) ferma il tempo e i suoni: fa vedere il logo del paese dove sei, l'ora, a che punto è la storia e che cosa devi fare. Da lì si aprono mappa e diario, si lascia la missione e si esce dal gioco.
-- Nella scheda [Comandi](hud/pausa_comandi.jpg), della pausa e del diario, ogni azione ha il suo tasto sulla tastiera e sul pad, coi nomi del pad collegato (PlayStation o Xbox).
+- Nella scheda [Comandi](hud/pausa_comandi.jpg), della pausa e del diario, ogni azione ha il suo tasto sulla tastiera e sul pad, con le icone del pad collegato (PlayStation o Xbox).
 - Nelle [opzioni](hud/pausa_opzioni.jpg) si regolano volumi, velocità della visuale, scossa, schermo e nitidezza; ogni volume si sente mentre lo cambi.
 - Bar, ferramenta, officina, bacheca, stazione e sala slot dicono di ogni cosa che effetto ha e quanto costa. La ferramenta mostra l'icona di ogni arma, la stazione il logo del paese dove si va, il [tavolo di briscola](hud/briscola.jpg) le carte.
 - In [officina](hud/officina.jpg), dentro, il pannello sta di lato e lascia vedere l'auto.

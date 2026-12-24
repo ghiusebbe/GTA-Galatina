@@ -233,6 +233,8 @@ namespace Salento.Missions
             ("Consegne e corse a tempo", KeyCode.L, null), ("Scendi", KeyCode.F, null), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
         };
 
+        const string DallaPausa = "dalla pausa";       // il diario sul pad non ha un pulsante suo
+
         /// <summary>Tastiera e pad uno accanto all'altro; in chiaro quello che si sta usando.</summary>
         static void PaginaComandi(Rect r)
         {
@@ -245,11 +247,11 @@ namespace Salento.Missions
         static void Tasti(string titolo, (string cosa, KeyCode tasto, string tastiera)[] righe, Rect r)
         {
             float u = Hud.U, y = r.y + 34f * u, passo = Mathf.Min(52f * u, (r.height - 48f * u) / righe.Length), alto = Mathf.Min(30f * u, passo * 0.72f);
-            float tasti = 0f, pad = 0f, nome = 22f * u;
+            float tasti = 0f, pad = Hud.LargaRiga(DallaPausa, 21f * u, Hud.Mano.Corsivo) + 2f * u, nome = 22f * u;
             foreach (var (_, tasto, tastiera) in righe)
             {
-                tasti = Mathf.Max(tasti, Hud.LargaTasto(tastiera ?? Comandi.NomeTastiera(tasto), alto));
-                if (tasto != KeyCode.J) pad = Mathf.Max(pad, Hud.LargaTasto(Comandi.NomePad(tasto), alto));
+                tasti = Mathf.Max(tasti, Hud.LargaTasto(tastiera ?? Comandi.NomeTastiera(tasto), alto, false));
+                if (tasto != KeyCode.J) pad = Mathf.Max(pad, Hud.LargaTasto(Comandi.NomePad(tasto), alto, true));
             }
             float xPad = r.xMax - pad * 0.5f, xTasti = r.xMax - pad - 18f * u - tasti * 0.5f, testo = xTasti - tasti * 0.5f - 12f * u - r.x;
             Hud.Riga(titolo, r.x, y, 34f * u, Hud.Rosso, 0f, Hud.Mano.Penna);
@@ -260,12 +262,12 @@ namespace Salento.Missions
             {
                 float yc = y + passo * 0.5f;
                 Hud.Testo(cosa, new Rect(r.x, y, testo, passo), 26f * u, Hud.Panna);
-                Al(tastiera ?? Comandi.NomeTastiera(tasto), xTasti);
-                if (tasto == KeyCode.J) Hud.Testo("dalla pausa", new Rect(r.xMax - pad, y, pad, passo), 22f * u, Menu.Tenue, TextAnchor.MiddleCenter, Hud.Mano.Corsivo);
-                else Al(Comandi.NomePad(tasto), xPad);
+                Al(tastiera ?? Comandi.NomeTastiera(tasto), xTasti, false);
+                if (tasto == KeyCode.J) Hud.Testo(DallaPausa, new Rect(r.xMax - pad, y, pad, passo), 21f * u, Menu.Tenue, TextAnchor.MiddleCenter, Hud.Mano.Corsivo);
+                else Al(Comandi.NomePad(tasto), xPad, true);
                 y += passo;
                 Menu.Tinta(new Rect(r.x, y - Mathf.Max(1f, u), r.width, Mathf.Max(1f, u)), new Color(1f, 0.92f, 0.78f, 0.1f));
-                void Al(string scritta, float x) => Hud.Tasto(scritta, x - Hud.LargaTasto(scritta, alto) * 0.5f, yc - 2f * u, alto);
+                void Al(string scritta, float x, bool delPad) => Hud.Tasto(scritta, x - Hud.LargaTasto(scritta, alto, delPad) * 0.5f, yc - 2f * u, alto, 1f, delPad);
             }
         }
     }

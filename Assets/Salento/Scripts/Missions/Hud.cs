@@ -28,7 +28,7 @@ namespace Salento.Missions
         public enum Posto
         {
             Pannello, Stato, Stelle, Radar, Strumenti, Mirino, Obiettivo, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
-            Avviso, Esiti, Logo, NomeMezzo, NomePaese, Comandi, Guida, Misure, Quanti
+            Avviso, Esiti, Logo, NomeMezzo, NomePaese, Comandi, Guida, Misure, Frasi, Quanti
         }
 
         static readonly Rect[] s_posti = new Rect[(int)Posto.Quanti];
@@ -56,8 +56,8 @@ namespace Salento.Missions
             return -1;
         }
 
-        /// <summary>Per le scritte attaccate alle persone: vero se lì sotto non c'è la HUD.</summary>
-        public static bool Libero(Rect r) => Urta(r, (int)Posto.Quanti) < 0;
+        /// <summary>Per le scritte attaccate alle persone (Frasi): vero se lì sotto non c'è la HUD.</summary>
+        public static bool Libero(Rect r) => Urta(r, (int)Posto.Frasi) < 0;
 
         /// <summary>Cerca posto a un pezzo che vorrebbe stare in r: se c'è già uno più importante si sposta in giù (verso 1) o in su (-1),
         /// o rinuncia (0). Falso = non c'è posto fra le due altezze: non si disegna, e chi ha un tempo aspetta.</summary>
@@ -315,13 +315,51 @@ namespace Salento.Missions
             Arrotondato(new Rect(d.x, d.y, d.width * quanto, d.height * 0.42f), Color.Lerp(colore, Color.white, 0.2f), 3f * u);
         }
 
-        /// <summary>Un tasto disegnato, col suo nome sopra; yc è il centro. Restituisce la larghezza.</summary>
-        public static float Tasto(string nome, float x, float yc, float alto, float alfa = 1f)
+        // le icone di tasti.png, coi nomi che dà Comandi: una riga per dispositivo, nello stesso ordine di Tools/genera_hud.py
+        static readonly string[][] s_iconeTasti =
         {
-            float u = alto / 38f, larga = LargaTasto(nome, alto);
+            new[] { "X", "Cerchio", "Quadrato", "Triangolo", "L1", "R1", "L2", "R2", "R3", "Levetta sx", "Levetta dx", "Croce", "Croce su", "Croce giù", "Croce destra" },
+            new[] { "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Levetta dx premuta", "Levetta sx", "Levetta dx", "Croce", "Croce su", "Croce giù", "Croce destra", "Back", "Start" },
+            new[] { "Click sx", "Click dx", "Mouse", "Rotellina", "Frecce", "Freccia su", "Freccia giù", "Frecce ai lati" },
+        };
+        const int ColonneTasti = 17;
+
+        static int RigaTasti(bool pad) => !pad ? 2 : Comandi.PlayStation ? 0 : 1;
+
+        /// <summary>Un tasto: l'icona del pulsante o del mouse, o il tasto della tastiera col suo nome sopra. yc è il centro.
+        /// Restituisce la larghezza. pad: di chi è il nome ("X" e "Y" ci sono su tutti e due); se non si dice, del dispositivo in uso.</summary>
+        public static float Tasto(string nome, float x, float yc, float alto, float alfa = 1f, bool? pad = null)
+        {
+            bool delPad = pad ?? Comandi.UsaPad;
+            float u = alto / 38f, larga = LargaTasto(nome, alto, delPad);
             if (!Adesso) return larga;
+            int riga = RigaTasti(delPad), icona = System.Array.IndexOf(s_iconeTasti[riga], nome);
+            var foglio = icona < 0 ? null : Immagine("tasti");
+            if (foglio != null)
+            {
+                // più alta di un tasto: attorno al pulsante la casella è vuota
+                float lato = Mathf.Round(alto * 1.5f);
+                GUI.color = new Color(1f, 1f, 1f, alfa);
+                GUI.DrawTextureWithTexCoords(new Rect(Mathf.Round(x + (larga - lato) * 0.5f), Mathf.Round(yc + u - lato * 0.5f), lato, lato), foglio,
+                    new Rect(icona / (float)ColonneTasti, (2 - riga) / 3f, 1f / ColonneTasti, 1f / 3f));
+                GUI.color = Color.white;
+                return larga;
+            }
             float y = Mathf.Round(yc - alto * 0.5f);
             Color C(float r, float g, float b) => new Color(r, g, b, alfa);
+            if (delPad)
+            {
+                // i pulsanti che si chiamano con una parola (Share, Options): una capsula scura come le icone
+                var q = new Rect(x, y + 3f * u, larga, alto - 4f * u);
+                Arrotondato(q, C(0.12f, 0.12f, 0.12f), q.height * 0.5f);
+                Arrotondato(new Rect(q.x + 2.5f * u, q.y + 2.5f * u, q.width - 5f * u, q.height - 5f * u), C(0.55f, 0.55f, 0.55f), q.height * 0.5f - 2.5f * u);
+                Arrotondato(new Rect(q.x + 5f * u, q.y + 5f * u, q.width - 10f * u, q.height - 10f * u), C(0.36f, 0.36f, 0.36f), q.height * 0.5f - 5f * u);
+                var sp = Stile(Mano.Forte, alto * 0.58f, false);
+                sp.alignment = TextAnchor.MiddleCenter;
+                sp.normal.textColor = C(0.96f, 0.96f, 0.96f);
+                GUI.Label(new Rect(q.x, q.y - 1f * u, larga, q.height), nome, sp);
+                return larga;
+            }
             Arrotondato(new Rect(x, y, larga, alto + 5f * u), C(0.055f, 0.035f, 0.024f), 9f * u);
             Arrotondato(new Rect(x + 3f * u, y + 3f * u, larga - 6f * u, alto - 1f * u), C(0.69f, 0.573f, 0.392f), 7f * u);
             Arrotondato(new Rect(x + 3f * u, y + 3f * u, larga - 6f * u, alto - 6f * u), C(0.98f, 0.933f, 0.824f), 7f * u);
@@ -332,7 +370,12 @@ namespace Salento.Missions
             return larga;
         }
 
-        public static float LargaTasto(string nome, float alto) => Mathf.Max(alto, LargaRiga(nome, alto * 0.74f) + alto * 0.5f);
+        public static float LargaTasto(string nome, float alto, bool? pad = null)
+        {
+            bool delPad = pad ?? Comandi.UsaPad;
+            if (System.Array.IndexOf(s_iconeTasti[RigaTasti(delPad)], nome) >= 0) return alto * 1.24f;
+            return delPad ? LargaRiga(nome, alto * 0.58f) + alto * 0.8f : Mathf.Max(alto, LargaRiga(nome, alto * 0.74f) + alto * 0.5f);
+        }
 
         static float LargoInvito(KeyCode tasto, string testo, float corpo) => LargaTasto(Comandi.Nome(tasto), corpo * 1.15f) + corpo * 0.42f + LargaRiga(testo, corpo);
 

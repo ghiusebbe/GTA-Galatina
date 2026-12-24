@@ -802,7 +802,7 @@ namespace Salento.Missions
         // nome: come si chiama il gesto; altrimenti il tasto (None = quello che apre la mappa). Senza "cosa" sta attaccato a quello dopo
         static readonly (string nome, KeyCode tasto, string cosa)[] s_tastiMouse =
         {
-            ("Rotellina", KeyCode.None, "Zoom"), ("Trascina", KeyCode.None, "Sposta"), ("Clic", KeyCode.None, "Segnaposto"), (null, KeyCode.C, "Torna da te"), (null, KeyCode.None, "Chiudi"),
+            ("Rotellina", KeyCode.None, "Zoom"), ("Trascina", KeyCode.None, "Sposta"), ("Click sx", KeyCode.None, "Segnaposto"), (null, KeyCode.C, "Torna da te"), (null, KeyCode.None, "Chiudi"),
         }, s_tastiPad =
         {
             (null, KeyCode.Q, null), (null, KeyCode.Plus, "Zoom"), (null, KeyCode.W, "Sposta"), (null, KeyCode.Return, "Segnaposto"), (null, KeyCode.H, null), (null, KeyCode.R, "Elenco"), (null, KeyCode.None, "Chiudi"),

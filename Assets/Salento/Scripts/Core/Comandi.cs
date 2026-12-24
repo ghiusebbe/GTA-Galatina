@@ -36,7 +36,7 @@ namespace Salento.Core
         static float s_prossimoNome;
         /// <summary>Il pad collegato è di tipo PlayStation. Riletto ogni secondo: si può collegare a gioco aperto.</summary>
         // ponytail: si guarda il nome del primo pad collegato; con due pad di tipo diverso vale solo lui
-        static bool PlayStation
+        public static bool PlayStation
         {
             get
             {
