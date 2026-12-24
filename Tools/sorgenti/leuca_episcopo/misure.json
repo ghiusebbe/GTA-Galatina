@@ -1,0 +1,30 @@
+{
+ "nota": "Metri prima della correzione di scala (moltiplicare per 1.045 e, per le quote, aggiungere 0.90). x = destra guardando la facciata, origine sull'asse della torre, z = 0 al giardino.",
+ "risolte": {
+  "a": 3.53,
+  "f": 2.0,
+  "e": 0.38,
+  "zs": 7.17,
+  "ze": 9.1,
+  "eu": -1.15,
+  "zu": 10.85,
+  "zf": 12.28,
+  "yb": 1.4,
+  "xL": -7.94,
+  "zL": 7.85,
+  "zR": 8.39,
+  "xp": 2.02,
+  "yt": 3.08,
+  "ztt": 4.77,
+  "ztl": 4.44,
+  "ztf": 3.8,
+  "xq": 2.5,
+  "ys": 12.48,
+  "xs": 1.19,
+  "xsc": 0.1,
+  "h": 0.85,
+  "yh": 13.91,
+  "xh": 2.3,
+  "xhc": -0.03
+ }
+}
