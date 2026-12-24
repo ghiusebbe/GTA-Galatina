@@ -1,0 +1,882 @@
+{
+  "id": "s_casarano_scarpe",
+  "chapter": 0,
+  "title": "Due scarpe sinistre",
+  "dialectTitle": "Doi scarpe mancine",
+  "giver": "Mesciu Tore",
+  "startPoi": "casarano_scalinate",
+  "startOffset": {
+    "x": -0.4,
+    "y": 41.8
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "playAs": 7,
+  "summary": "Mamma Nzina ha comprato a Gino un paio di scarpe a Casarano: sono due sinistre. Il calzolaio fa solo quelle. Le destre le fa suo fratello, in cima alla scalinata, e alle sei la banda del paese deve uscire.",
+  "cast": [
+    {
+      "name": "Mesciu Tore",
+      "tag": "tore"
+    },
+    {
+      "name": "Mesciu Carminu",
+      "tag": "carminu"
+    },
+    {
+      "name": "Damianu",
+      "tag": "damianu"
+    },
+    {
+      "name": "Capubanda",
+      "tag": "capubanda"
+    }
+  ],
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 17,
+      "minute": 10
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "tore",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": -2.2,
+        "y": 40.7
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 59,
+      "model": 912
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "carminu",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": -25.4,
+        "y": 35.6
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 78,
+      "model": 913
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "capubanda",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": -0.6,
+        "y": 37.8
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 331,
+      "model": 915
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "apetta",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 2.6,
+        "y": 31.2
+      },
+      "model": 600,
+      "heading": 338,
+      "mustSurvive": true,
+      "locked": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "damianu",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 1.4,
+        "y": 34.6
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 329,
+      "model": 914
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Mesciu Tore, ste scarpe suntu doi mancine.",
+          "it": "Mesciu Tore, queste scarpe sono due sinistre."
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "E certu. Ieu fazzu sulu mancine.",
+          "it": "E certo. Io faccio solo sinistre."
+        },
+        {
+          "speaker": "Gino",
+          "text": "E la dritta?",
+          "it": "E la destra?"
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "La face quiddhru de susu.",
+          "it": "La fa quello di sopra.",
+          "actions": [
+            {
+              "who": "tore",
+              "act": "guarda",
+              "target": "carminu"
+            }
+          ]
+        },
+        {
+          "speaker": "Gino",
+          "text": "Carminu, lu frate vosciu.",
+          "it": "Carmine, vostro fratello."
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Ieu frati nu ne tegnu. Tegnu unu ca stae de susu.",
+          "it": "Io fratelli non ne ho. Ho uno che sta di sopra.",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Capubanda",
+          "text": "Mesciu Tore, a le sei la banda esse! Quaranta cristiani, cu le sole rutte!",
+          "it": "Mesciu Tore, alle sei la banda esce! Quaranta persone, con le suole rotte!",
+          "mood": "disperato"
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Le mancine suntu pronte de luni. Cu scinne iddhru, cu le dritte.",
+          "it": "Le sinistre sono pronte da lunedì. Che scenda lui, con le destre."
+        },
+        {
+          "speaker": "Capubanda",
+          "text": "E iddhru ole cu nchiani tie.",
+          "it": "E lui vuole che salga tu."
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Gino, va' dinne ca le dritte soi fannu rumore comu li cavaddhri.",
+          "it": "Gino, vai a dirgli che le sue destre fanno rumore come i cavalli."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Mesciu Tore, stae a vinti metri. Ne sta guarda.",
+          "it": "Mesciu Tore, sta a venti metri. Ci sta guardando."
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Ieu suntu curtu de vista. Nchiana.",
+          "it": "Io sono corto di vista. Sali.",
+          "mood": "boh"
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Sali la scalinata e porta il messaggio a Mesciu Carminu",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": -23.1,
+        "y": 35.8
+      },
+      "radius": 2.5
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Mesciu Carminu… lu frate vosciu dice…",
+          "it": "Mesciu Carmine… vostro fratello dice…",
+          "nota": "Ansima, dopo le scale"
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "Aggiu ntisu. Ci le mei suntu cavaddhri, iddhru ete lu ciucciu.",
+          "it": "Ho sentito. Se le mie sono cavalli, lui è l'asino."
+        },
+        {
+          "speaker": "Gino",
+          "text": "E puru iddhru ve sente.",
+          "it": "E anche lui vi sente."
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "Ieu cu iddhru nu cuntu de unnici anni.",
+          "it": "Io con lui non parlo da undici anni."
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Dudici!",
+          "it": "Dodici!",
+          "mood": "arrabbiato",
+          "nota": "Urla da sotto la scalinata",
+          "shot": "primo"
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "Unnici e menzu. Dinne cu se mpara li cunti.",
+          "it": "Undici e mezzo. Digli che impari a fare i conti."
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "E ca la coddhra soa, quannu chiove, se squaja.",
+          "it": "E che la sua colla, quando piove, si scioglie."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Le dritte, mesciu. La banda spetta.",
+          "it": "Le destre, mesciu. La banda aspetta."
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "Prima le mancine soi.",
+          "it": "Prima le sue sinistre.",
+          "actions": [
+            {
+              "who": "carminu",
+              "act": "Braccia"
+            }
+          ]
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Prima le dritte soi!",
+          "it": "Prima le sue destre!",
+          "mood": "arrabbiato",
+          "nota": "Urla da sotto",
+          "shot": "primo"
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Scendi da Mesciu Tore con la risposta",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": -1.4,
+        "y": 41.4
+      },
+      "radius": 2.5
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Dice ca… ve saluta.",
+          "it": "Dice che… vi saluta.",
+          "nota": "Ci prova"
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "À dittu ciucciu. Aggiu ntisu.",
+          "it": "Ha detto asino. Ho sentito."
+        },
+        {
+          "speaker": "Gino",
+          "text": "E allora iu ce nchianu a fare?",
+          "it": "E allora io che salgo a fare?"
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Pe' educazione.",
+          "it": "Per educazione.",
+          "mood": "boh"
+        },
+        {
+          "speaker": "Capubanda",
+          "text": "Suntu le cinque e menza!",
+          "it": "Sono le cinque e mezza!",
+          "mood": "disperato"
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Dinne ca la coddhra me l'à mparata lu tata. A mie, no a iddhru.",
+          "it": "Digli che la colla me l'ha insegnata papà. A me, non a lui."
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "E a mie li chiovi!",
+          "it": "E a me i chiodi!",
+          "mood": "arrabbiato",
+          "nota": "Urla da sopra la scalinata",
+          "shot": "primo"
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Ce à dittu?",
+          "it": "Che ha detto?",
+          "nota": "A Gino, serio"
+        },
+        {
+          "speaker": "Gino",
+          "text": "L'aviti ntisu!",
+          "it": "L'avete sentito!",
+          "mood": "sorpreso"
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Nchiana e dumanda.",
+          "it": "Sali e chiedi."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Risali la scalinata",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": -13.5,
+        "y": 38.4
+      },
+      "radius": 2
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Iu de quai nu me movu cchiùi.",
+          "it": "Io da qui non mi muovo più.",
+          "nota": "Fermo a metà scala, senza fiato"
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "E la mmasciata?",
+          "it": "E il messaggio?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Tenìa ragione mamma. Casarani, machi e zocculari!",
+          "it": "Aveva ragione mamma. Casaranesi, matti e zoccolai!",
+          "mood": "arrabbiato",
+          "nota": "«Machi e zocculari» è il soprannome vero dei casaranesi (Rohlfs)"
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Zocculari a ci?",
+          "it": "Zoccolai a chi?",
+          "mood": "arrabbiato",
+          "shot": "primo"
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "Nui facimu scarpe!",
+          "it": "Noi facciamo scarpe!",
+          "mood": "arrabbiato",
+          "nota": "Ha detto «noi» e non se n'è accorto",
+          "shot": "primo"
+        },
+        {
+          "speaker": "Gino",
+          "text": "E dàtile! Ci noni la banda se le ccatta de plastica, cu lu velcru.",
+          "it": "E datele! Se no la banda se le compra di plastica, col velcro."
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "De plastica?",
+          "it": "Di plastica?",
+          "mood": "sorpreso",
+          "shot": "primo"
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "Cu lu velcru?",
+          "it": "Col velcro?",
+          "mood": "sorpreso",
+          "shot": "primo"
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Damianu! Carica le mancine!",
+          "it": "Damiano! Carica le sinistre!",
+          "shot": "primo"
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "Damianu! Carica prima le dritte!",
+          "it": "Damiano! Carica prima le destre!",
+          "shot": "primo"
+        },
+        {
+          "speaker": "Damianu",
+          "text": "Una perunu!",
+          "it": "Una per uno!",
+          "nota": "Dalla strada, già con le scarpe in mano",
+          "shot": "primo"
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Raggiungi Damiano all'Apetta, su Via Roma",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 0.6,
+        "y": 36.2
+      },
+      "radius": 3
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Damianu",
+          "text": "Via Roma ete chiusa pe' la festa. Te navigu ieu.",
+          "it": "Via Roma è chiusa per la festa. Ti faccio io da navigatore."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Tie de ci si' fiju?",
+          "it": "Tu di chi sei figlio?"
+        },
+        {
+          "speaker": "Damianu",
+          "text": "De quiddhru de sutta. Ma fatiu cu quiddhru de susu.",
+          "it": "Di quello di sotto. Ma lavoro con quello di sopra."
+        },
+        {
+          "speaker": "Gino",
+          "text": "E a Natale?",
+          "it": "E a Natale?"
+        },
+        {
+          "speaker": "Damianu",
+          "text": "Pranzu susu, cena sutta.",
+          "it": "Pranzo sopra, cena sotto.",
+          "mood": "boh"
+        },
+        {
+          "speaker": "Gino",
+          "text": "E navigare, ci te l'à mparatu?",
+          "it": "E a navigare, chi te l'ha insegnato?"
+        },
+        {
+          "speaker": "Damianu",
+          "text": "Fazzu li rally, la dumineca. Nu simu mai rrivati.",
+          "it": "Faccio i rally, la domenica. Non siamo mai arrivati."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "apetta",
+      "text": "Sali sull'Apetta con le ottanta scarpe"
+    },
+    {
+      "type": "timer",
+      "seconds": 115
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Damianu",
+          "text": "Centu metri, dritta doi!",
+          "it": "Cento metri, destra due!",
+          "nota": "Voce da navigatore, senza respirare"
+        },
+        {
+          "speaker": "Gino",
+          "text": "La scarpa o la strata?",
+          "it": "La scarpa o la strada?"
+        },
+        {
+          "speaker": "Damianu",
+          "text": "La strata! E poi dritta tre!",
+          "it": "La strada! E poi destra tre!"
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Segui le note di Damiano: a destra in Via Sansonetti",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 36.0,
+        "y": 140.7
+      },
+      "radius": 9,
+      "vehicleTag": "apetta",
+      "passaggio": true
+    },
+    {
+      "type": "despawn",
+      "tag": "tore"
+    },
+    {
+      "type": "despawn",
+      "tag": "carminu"
+    },
+    {
+      "type": "despawn",
+      "tag": "capubanda"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Damianu",
+          "text": "Mancina doi! Centu metri, mancina una!",
+          "it": "Sinistra due! Cento metri, sinistra uno!"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Quante mancine. Pari sìrata.",
+          "it": "Quante sinistre. Sembri tuo padre."
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Segui le note di Damiano: a sinistra in Via Pellegrino",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 144.2,
+        "y": 189.9
+      },
+      "radius": 9,
+      "vehicleTag": "apetta",
+      "passaggio": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Damianu",
+          "text": "Dritta tre, zig zag, e poi drittu!",
+          "it": "Destra tre, zig zag, e poi dritto!"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Dritta o drittu?",
+          "it": "Destra o dritto?"
+        },
+        {
+          "speaker": "Damianu",
+          "text": "Drittu! Cu la u!",
+          "it": "Dritto! Con la u!"
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Segui le note di Damiano fino a Piazza Martiri Ungheresi",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 215.0,
+        "y": 331.8
+      },
+      "radius": 9,
+      "vehicleTag": "apetta",
+      "passaggio": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Damianu",
+          "text": "Mancina una, e subbitu mancina doi! Tieni le scarpe!",
+          "it": "Sinistra uno, e subito sinistra due! Tieni le scarpe!"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Cu ce manu? Sta guidu!",
+          "it": "Con che mano? Sto guidando!",
+          "mood": "paura"
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Segui le note di Damiano: Corso Vittorio Emanuele",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 133.8,
+        "y": 378.5
+      },
+      "radius": 9,
+      "vehicleTag": "apetta",
+      "passaggio": true
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Damianu",
+          "text": "N'è volata una!",
+          "it": "Ne è volata una!",
+          "mood": "sorpreso"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Mancina o dritta?",
+          "it": "Sinistra o destra?"
+        },
+        {
+          "speaker": "Damianu",
+          "text": "E ce ne sacciu? Ieu guardu nanti! Dritta doi!",
+          "it": "E che ne so? Io guardo avanti! Destra due!"
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Porta le scarpe alla banda, davanti alla Chiesa Madre",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 41.5,
+        "y": 242.2
+      },
+      "radius": 6,
+      "vehicleTag": "apetta"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "banda",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 57.5,
+        "y": 244.2
+      },
+      "count": 5,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 263,
+      "models": [
+        916,
+        917,
+        918
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "capubanda",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 51.2,
+        "y": 238.8
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 289,
+      "model": 915
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Capubanda",
+          "text": "Quaranta mancine e quaranta dritte?",
+          "it": "Quaranta sinistre e quaranta destre?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Cuntàtile vui. Una è volata a Corso Vittorio.",
+          "it": "Contatele voi. Una è volata in Corso Vittorio."
+        },
+        {
+          "speaker": "Capubanda",
+          "text": "Quaranta e quaranta. Giuste.",
+          "it": "Quaranta e quaranta. Giuste."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Giuste?",
+          "it": "Giuste?",
+          "mood": "sorpreso"
+        },
+        {
+          "speaker": "Capubanda",
+          "text": "Banda! Mintìtive le scarpe!",
+          "it": "Banda! Mettetevi le scarpe!",
+          "actions": [
+            {
+              "who": "capubanda",
+              "act": "guarda",
+              "target": "banda"
+            }
+          ]
+        },
+        {
+          "speaker": "Capubanda",
+          "text": "E lassati li strumenti. Prima lu passu, ca v'aggiu ntisi.",
+          "it": "E lasciate gli strumenti. Prima il passo, che vi ho sentiti."
+        }
+      ]
+    },
+    {
+      "type": "setHour",
+      "hour": 17,
+      "minute": 55
+    },
+    {
+      "type": "message",
+      "text": "Cinque minuti alle sei",
+      "seconds": 3
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "tore",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 34.0,
+        "y": 231.2
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 66,
+      "model": 912
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "carminu",
+      "poi": "casarano_scalinate",
+      "offset": {
+        "x": 47.0,
+        "y": 256.2
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 166,
+      "model": 913
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Capubanda",
+          "text": "Banda! Unu, doi!",
+          "it": "Banda! Uno, due!",
+          "actions": [
+            {
+              "who": "banda",
+              "act": "cammina",
+              "offset": {
+                "x": -4,
+                "y": -0.3
+              }
+            },
+            {
+              "who": "tore",
+              "act": "cammina",
+              "poi": "casarano_scalinate",
+              "offset": {
+                "x": 47.2,
+                "y": 237.8
+              }
+            },
+            {
+              "who": "carminu",
+              "act": "cammina",
+              "poi": "casarano_scalinate",
+              "offset": {
+                "x": 49.0,
+                "y": 236.6
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "Capubanda",
+          "text": "La sintiti? La dritta sona. La mancina no.",
+          "it": "La sentite? La destra suona. La sinistra no.",
+          "nota": "Ascolta il passo: un colpo sì e uno no"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Ete nu difettu?",
+          "it": "È un difetto?"
+        },
+        {
+          "speaker": "Capubanda",
+          "text": "Ete lu tiempu! De vint'anni ca nu sciamu a tiempu!",
+          "it": "È il tempo! Da vent'anni non andavamo a tempo!",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Mesciu Carminu, e la dritta mia?",
+          "it": "Mesciu Carmine, e la mia destra?"
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "N'aggiu fatte quarantuna. Una era la toa.",
+          "it": "Ne ho fatte quarantuno. Una era la tua."
+        },
+        {
+          "speaker": "Damianu",
+          "text": "Quiddhra ca è volata.",
+          "it": "Quella che è volata.",
+          "nota": "Piano, senza guardare Gino"
+        }
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Gino, dinne a quiddhru…",
+          "it": "Gino, di' a quello…"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Noni. Stati a nu metru.",
+          "it": "No. State a un metro."
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "…La toa sona.",
+          "it": "…La tua suona.",
+          "nota": "Al fratello, senza guardarlo",
+          "shot": "primo"
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "La toa nu se sente.",
+          "it": "La tua non si sente.",
+          "nota": "Lo stesso: è un complimento",
+          "shot": "primo"
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Lu tata mintìa prima la coddhra, e poi li chiovi.",
+          "it": "Papà metteva prima la colla, e poi i chiodi."
+        },
+        {
+          "speaker": "Mesciu Carminu",
+          "text": "Spettava na notte, cu ssicca.",
+          "it": "Aspettava una notte, che si asciugasse."
+        },
+        {
+          "speaker": "Mesciu Tore",
+          "text": "Na notte. A mie nu me l'ìa dittu.",
+          "it": "Una notte. A me non l'aveva detto.",
+          "nota": "Piano. La scena finisce qui",
+          "shot": "primo"
+        }
+      ]
+    }
+  ],
+  "reward": 300,
+  "outro": "La banda ha girato tutto il paese senza perdere un passo. La scarpa destra di Gino l'ha trovata il barbiere di Corso Vittorio e l'ha messa in vetrina. Gino cammina ancora con due sinistre."
+}

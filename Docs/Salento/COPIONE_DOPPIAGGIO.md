@@ -5,11 +5,11 @@
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
 - **Parte 1:** missioni principali (capitoli 1–6, 24 missioni — 439 battute)
-- **Parte 2:** missioni secondarie (400 battute)
+- **Parte 2:** missioni secondarie (483 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **1085 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1168 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -27,7 +27,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | Voce | Battute nelle missioni | Zona / Registro | Come recitarla |
 |---|---:|---|---|
-| **Gino** | 175 | Galatina | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| **Gino** | 201 | Galatina | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
 | **Uccio** | 170 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
 | **Nonna Tetta** | 39 | Galatina | Lenta, ordini brevi, ricordi come risposte |
 | **Ottavio Scrascia** | 34 | Lecce | Cortese, caldo; più è pericoloso più parla piano |
@@ -59,7 +59,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | **Padre Vito** | 2 | Italiano colto, cadenza salentina | Ironia secca, prudente, mai predica |
 | **Abusivo** | 1 | Galatina | Urla dall'alto |
 | **Radio Grecìa** | 1 | Italiano (speaker) | Tono da notiziario |
-| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | 148 | Ognuno col dialetto del suo paese | Vedi colonna zona |
+| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | 205 | Ognuno col dialetto del suo paese | Vedi colonna zona |
 
 ---
 
@@ -687,7 +687,95 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 ---
 
-## PARTE 2 — Missioni secondarie (38 missioni)
+## PARTE 2 — Missioni secondarie (39 missioni)
+
+#### `s_casarano_scarpe` — *Due scarpe sinistre* (*Doi scarpe mancine*)
+
+| ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
+|---|---|---|---|---|---|
+| `s_casarano_scarpe_01_gino` | Gino | Galatina | Mesciu Tore, ste scarpe suntu doi mancine. | Mesciu Tore, queste scarpe sono due sinistre. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_02_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | E certu. Ieu fazzu sulu mancine. | E certo. Io faccio solo sinistre. | — |
+| `s_casarano_scarpe_03_gino` | Gino | Galatina | E la dritta? | E la destra? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_04_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | La face quiddhru de susu. | La fa quello di sopra. | — |
+| `s_casarano_scarpe_05_gino` | Gino | Galatina | Carminu, lu frate vosciu. | Carmine, vostro fratello. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_06_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Ieu frati nu ne tegnu. Tegnu unu ca stae de susu. | Io fratelli non ne ho. Ho uno che sta di sopra. | — |
+| `s_casarano_scarpe_07_capubanda` | Capubanda | Casarano (meridionale) | Mesciu Tore, a le sei la banda esse! Quaranta cristiani, cu le sole rutte! | Mesciu Tore, alle sei la banda esce! Quaranta persone, con le suole rotte! | — |
+| `s_casarano_scarpe_08_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Le mancine suntu pronte de luni. Cu scinne iddhru, cu le dritte. | Le sinistre sono pronte da lunedì. Che scenda lui, con le destre. | — |
+| `s_casarano_scarpe_09_capubanda` | Capubanda | Casarano (meridionale) | E iddhru ole cu nchiani tie. | E lui vuole che salga tu. | — |
+| `s_casarano_scarpe_10_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Gino, va' dinne ca le dritte soi fannu rumore comu li cavaddhri. | Gino, vai a dirgli che le sue destre fanno rumore come i cavalli. | — |
+| `s_casarano_scarpe_11_gino` | Gino | Galatina | Mesciu Tore, stae a vinti metri. Ne sta guarda. | Mesciu Tore, sta a venti metri. Ci sta guardando. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_12_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Ieu suntu curtu de vista. Nchiana. | Io sono corto di vista. Sali. | — |
+| `s_casarano_scarpe_13_gino` | Gino | Galatina | Mesciu Carminu… lu frate vosciu dice… | Mesciu Carmine… vostro fratello dice… | Ansima, dopo le scale |
+| `s_casarano_scarpe_14_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | Aggiu ntisu. Ci le mei suntu cavaddhri, iddhru ete lu ciucciu. | Ho sentito. Se le mie sono cavalli, lui è l'asino. | — |
+| `s_casarano_scarpe_15_gino` | Gino | Galatina | E puru iddhru ve sente. | E anche lui vi sente. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_16_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | Ieu cu iddhru nu cuntu de unnici anni. | Io con lui non parlo da undici anni. | — |
+| `s_casarano_scarpe_17_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Dudici! | Dodici! | Urla da sotto la scalinata |
+| `s_casarano_scarpe_18_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | Unnici e menzu. Dinne cu se mpara li cunti. | Undici e mezzo. Digli che impari a fare i conti. | — |
+| `s_casarano_scarpe_19_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | E ca la coddhra soa, quannu chiove, se squaja. | E che la sua colla, quando piove, si scioglie. | — |
+| `s_casarano_scarpe_20_gino` | Gino | Galatina | Le dritte, mesciu. La banda spetta. | Le destre, mesciu. La banda aspetta. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_21_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | Prima le mancine soi. | Prima le sue sinistre. | — |
+| `s_casarano_scarpe_22_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Prima le dritte soi! | Prima le sue destre! | Urla da sotto |
+| `s_casarano_scarpe_23_gino` | Gino | Galatina | Dice ca… ve saluta. | Dice che… vi saluta. | Ci prova |
+| `s_casarano_scarpe_24_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | À dittu ciucciu. Aggiu ntisu. | Ha detto asino. Ho sentito. | — |
+| `s_casarano_scarpe_25_gino` | Gino | Galatina | E allora iu ce nchianu a fare? | E allora io che salgo a fare? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_26_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Pe' educazione. | Per educazione. | — |
+| `s_casarano_scarpe_27_capubanda` | Capubanda | Casarano (meridionale) | Suntu le cinque e menza! | Sono le cinque e mezza! | — |
+| `s_casarano_scarpe_28_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Dinne ca la coddhra me l'à mparata lu tata. A mie, no a iddhru. | Digli che la colla me l'ha insegnata papà. A me, non a lui. | — |
+| `s_casarano_scarpe_29_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | E a mie li chiovi! | E a me i chiodi! | Urla da sopra la scalinata |
+| `s_casarano_scarpe_30_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Ce à dittu? | Che ha detto? | A Gino, serio |
+| `s_casarano_scarpe_31_gino` | Gino | Galatina | L'aviti ntisu! | L'avete sentito! | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_32_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Nchiana e dumanda. | Sali e chiedi. | — |
+| `s_casarano_scarpe_33_gino` | Gino | Galatina | Iu de quai nu me movu cchiùi. | Io da qui non mi muovo più. | Fermo a metà scala, senza fiato |
+| `s_casarano_scarpe_34_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | E la mmasciata? | E il messaggio? | — |
+| `s_casarano_scarpe_35_gino` | Gino | Galatina | Tenìa ragione mamma. Casarani, machi e zocculari! | Aveva ragione mamma. Casaranesi, matti e zoccolai! | «Machi e zocculari» è il soprannome vero dei casaranesi (Rohlfs) |
+| `s_casarano_scarpe_36_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Zocculari a ci? | Zoccolai a chi? | — |
+| `s_casarano_scarpe_37_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | Nui facimu scarpe! | Noi facciamo scarpe! | Ha detto «noi» e non se n'è accorto |
+| `s_casarano_scarpe_38_gino` | Gino | Galatina | E dàtile! Ci noni la banda se le ccatta de plastica, cu lu velcru. | E datele! Se no la banda se le compra di plastica, col velcro. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_39_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | De plastica? | Di plastica? | — |
+| `s_casarano_scarpe_40_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | Cu lu velcru? | Col velcro? | — |
+| `s_casarano_scarpe_41_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Damianu! Carica le mancine! | Damiano! Carica le sinistre! | — |
+| `s_casarano_scarpe_42_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | Damianu! Carica prima le dritte! | Damiano! Carica prima le destre! | — |
+| `s_casarano_scarpe_43_damianu` | Damianu | Casarano (meridionale) | Una perunu! | Una per uno! | Dalla strada, già con le scarpe in mano |
+| `s_casarano_scarpe_44_damianu` | Damianu | Casarano (meridionale) | Via Roma ete chiusa pe' la festa. Te navigu ieu. | Via Roma è chiusa per la festa. Ti faccio io da navigatore. | — |
+| `s_casarano_scarpe_45_gino` | Gino | Galatina | Tie de ci si' fiju? | Tu di chi sei figlio? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_46_damianu` | Damianu | Casarano (meridionale) | De quiddhru de sutta. Ma fatiu cu quiddhru de susu. | Di quello di sotto. Ma lavoro con quello di sopra. | — |
+| `s_casarano_scarpe_47_gino` | Gino | Galatina | E a Natale? | E a Natale? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_48_damianu` | Damianu | Casarano (meridionale) | Pranzu susu, cena sutta. | Pranzo sopra, cena sotto. | — |
+| `s_casarano_scarpe_49_gino` | Gino | Galatina | E navigare, ci te l'à mparatu? | E a navigare, chi te l'ha insegnato? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_50_damianu` | Damianu | Casarano (meridionale) | Fazzu li rally, la dumineca. Nu simu mai rrivati. | Faccio i rally, la domenica. Non siamo mai arrivati. | — |
+| `s_casarano_scarpe_51_damianu` | Damianu | Casarano (meridionale) | Centu metri, dritta doi! | Cento metri, destra due! | Voce da navigatore, senza respirare |
+| `s_casarano_scarpe_52_gino` | Gino | Galatina | La scarpa o la strata? | La scarpa o la strada? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_53_damianu` | Damianu | Casarano (meridionale) | La strata! E poi dritta tre! | La strada! E poi destra tre! | — |
+| `s_casarano_scarpe_54_damianu` | Damianu | Casarano (meridionale) | Mancina doi! Centu metri, mancina una! | Sinistra due! Cento metri, sinistra uno! | — |
+| `s_casarano_scarpe_55_gino` | Gino | Galatina | Quante mancine. Pari sìrata. | Quante sinistre. Sembri tuo padre. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_56_damianu` | Damianu | Casarano (meridionale) | Dritta tre, zig zag, e poi drittu! | Destra tre, zig zag, e poi dritto! | — |
+| `s_casarano_scarpe_57_gino` | Gino | Galatina | Dritta o drittu? | Destra o dritto? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_58_damianu` | Damianu | Casarano (meridionale) | Drittu! Cu la u! | Dritto! Con la u! | — |
+| `s_casarano_scarpe_59_damianu` | Damianu | Casarano (meridionale) | Mancina una, e subbitu mancina doi! Tieni le scarpe! | Sinistra uno, e subito sinistra due! Tieni le scarpe! | — |
+| `s_casarano_scarpe_60_gino` | Gino | Galatina | Cu ce manu? Sta guidu! | Con che mano? Sto guidando! | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_61_damianu` | Damianu | Casarano (meridionale) | N'è volata una! | Ne è volata una! | — |
+| `s_casarano_scarpe_62_gino` | Gino | Galatina | Mancina o dritta? | Sinistra o destra? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_63_damianu` | Damianu | Casarano (meridionale) | E ce ne sacciu? Ieu guardu nanti! Dritta doi! | E che ne so? Io guardo avanti! Destra due! | — |
+| `s_casarano_scarpe_64_capubanda` | Capubanda | Casarano (meridionale) | Quaranta mancine e quaranta dritte? | Quaranta sinistre e quaranta destre? | — |
+| `s_casarano_scarpe_65_gino` | Gino | Galatina | Cuntàtile vui. Una è volata a Corso Vittorio. | Contatele voi. Una è volata in Corso Vittorio. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_66_capubanda` | Capubanda | Casarano (meridionale) | Quaranta e quaranta. Giuste. | Quaranta e quaranta. Giuste. | — |
+| `s_casarano_scarpe_67_gino` | Gino | Galatina | Giuste? | Giuste? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_68_capubanda` | Capubanda | Casarano (meridionale) | Banda! Mintìtive le scarpe! | Banda! Mettetevi le scarpe! | — |
+| `s_casarano_scarpe_69_capubanda` | Capubanda | Casarano (meridionale) | E lassati li strumenti. Prima lu passu, ca v'aggiu ntisi. | E lasciate gli strumenti. Prima il passo, che vi ho sentiti. | — |
+| `s_casarano_scarpe_70_capubanda` | Capubanda | Casarano (meridionale) | Banda! Unu, doi! | Banda! Uno, due! | — |
+| `s_casarano_scarpe_71_capubanda` | Capubanda | Casarano (meridionale) | La sintiti? La dritta sona. La mancina no. | La sentite? La destra suona. La sinistra no. | Ascolta il passo: un colpo sì e uno no |
+| `s_casarano_scarpe_72_gino` | Gino | Galatina | Ete nu difettu? | È un difetto? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_73_capubanda` | Capubanda | Casarano (meridionale) | Ete lu tiempu! De vint'anni ca nu sciamu a tiempu! | È il tempo! Da vent'anni non andavamo a tempo! | — |
+| `s_casarano_scarpe_74_gino` | Gino | Galatina | Mesciu Carminu, e la dritta mia? | Mesciu Carmine, e la mia destra? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_75_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | N'aggiu fatte quarantuna. Una era la toa. | Ne ho fatte quarantuno. Una era la tua. | — |
+| `s_casarano_scarpe_76_damianu` | Damianu | Casarano (meridionale) | Quiddhra ca è volata. | Quella che è volata. | Piano, senza guardare Gino |
+| `s_casarano_scarpe_77_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Gino, dinne a quiddhru… | Gino, di' a quello… | — |
+| `s_casarano_scarpe_78_gino` | Gino | Galatina | Noni. Stati a nu metru. | No. State a un metro. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_casarano_scarpe_79_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | …La toa sona. | …La tua suona. | Al fratello, senza guardarlo |
+| `s_casarano_scarpe_80_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | La toa nu se sente. | La tua non si sente. | Lo stesso: è un complimento |
+| `s_casarano_scarpe_81_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Lu tata mintìa prima la coddhra, e poi li chiovi. | Papà metteva prima la colla, e poi i chiodi. | — |
+| `s_casarano_scarpe_82_mesciu_carminu` | Mesciu Carminu | Casarano (meridionale) | Spettava na notte, cu ssicca. | Aspettava una notte, che si asciugasse. | — |
+| `s_casarano_scarpe_83_mesciu_tore` | Mesciu Tore | Casarano (meridionale) | Na notte. A mie nu me l'ìa dittu. | Una notte. A me non l'aveva detto. | Piano. La scena finisce qui |
 
 #### `s_copertino_pellegrini` — *Il santo che volava* (*Lu santu ca vulava*)
 
@@ -1784,5 +1872,9 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)
+- **Casarano («Due scarpe sinistre»):** *ieu* («io», a Casarano) · *scinne* («scende») · *vosciu* («vostro») · *unnici* («undici») ·
+  *la coddhra se squaja* («la colla si scioglie») · *curtu de vista* («corto di vista») · *mmasciata* («messaggio») ·
+  *Casarani, machi e zocculari* («matti e zoccolai») · *ci noni* («se no») · *una perunu* («una per uno») · *te navigu ieu* («ti faccio da navigatore») ·
+  *volata* («volata via») · *cuntàtile* («contatele») · *mintìtive le scarpe* («mettetevi le scarpe») · *lu tata* («papà») · *cu ssicca* («che si asciughi»)
 - **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* ·
   i costrutti *sta spara* / *sta rria*

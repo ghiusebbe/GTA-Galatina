@@ -175,6 +175,7 @@ sono risse con la mazza (il ferro della saracinesca), al massimo contro tre.
 | **La quercia dei cento cavalieri** | Tricase | Turisti alla Quercia Vallonea | |
 | **Il santo che volava** | Copertino → Galatina | Due anziani pellegrini alla festa di San Paolo | |
 | **Di chi è questa macchina?** | Tuglie | Una macchina davanti alla chiesa blocca la strada alla sposa: trova il padrone fra le scalinate, fatti dare le chiavi e vai a prendere la sposa, rimasta a piedi alla stazione | |
+| **Due scarpe sinistre** | Casarano | Due fratelli calzolai non si parlano da undici anni: quello in fondo alla scalinata fa solo scarpe sinistre, quello in cima solo destre, e alle sei esce la banda. Fai su e giù coi messaggi, poi porta ottanta scarpe in piazza con l'Apetta, seguendo le note di un nipote che fa il navigatore di rally | |
 | **Il loculo XL** | Tricase → Maglie → Tricase | Una bara «a dieta» dal falegname, prima del funerale (i loculi sono larghi 70 cm) | cronaca |
 | **Il Mozart di Galatone** | Lecce → Gallipoli | Riprendi la statua del cantante del lungomare, venduta a un collezionista come «Mozart» | cronaca |
 | **Il padre in Svizzera** | Galatina → Corigliano | Col Maresciallo Greco, dal figlio che dice che il padre è «in Svizzera» | cronaca, arco Maresciallo Greco |
