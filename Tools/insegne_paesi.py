@@ -437,7 +437,7 @@ def f():
     cy, rx, ry, q = .090, 1.375, .510, .105
     forma([cerchio(0, cy, rx - .02, ry - .02, 90)[:-1]], mosto, 0, .016, .004)
     r = random.Random(8)
-    giro = [((rx + .010 * math.sin(a * .21)) * math.cos(math.radians(a)), cy + (ry + .008 * math.sin(a * .17 + 1)) * math.sin(math.radians(a))) for a in range(0, 361, 3)]
+    giro = [((rx + .010 * math.sin(math.radians(12 * a))) * math.cos(math.radians(a)), cy + (ry + .008 * math.sin(math.radians(10 * a) + 1)) * math.sin(math.radians(a))) for a in range(0, 370, 3)]
     tubi([giro], cotto, .050, q)
     ell = lambda x: cy - ry * math.sqrt(1 - (x / rx)**2)                                       # i due capi schiacciati uno sull'altro
     capo = [(x, ell(x) + .035 * (x + .55)) for x in (-.55, -.40, -.25, -.10, .05, .16)]
