@@ -6,27 +6,43 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// Radio salentina (tasto R in auto/barca per cambiare stazione): Radio Norma, Radio Grecìa
-    /// (con Ninetta, notizie dinamiche sui capitoli completati), TeleRamo FM e Radio Eden (reggae e raggamuffin).
+    /// Radio salentina, in auto, barca e jet: le stazioni sono in Resources/Salento/radio.json, si cambiano con R o dalla ruota
+    /// (<see cref="MissionHUD"/>, Ruota). Radio Grecìa dà le notizie sui capitoli completati.
     /// Ogni stazione suona i brani che trova in Resources/Salento/Radio/&lt;cartella&gt;/ (nome file = "Artista - Titolo");
     /// senza brani va avanti solo col DJ scritto.
     /// Non disturba mai i dialoghi delle missioni e si posiziona sopra la minimappa (zero sovrapposizioni HUD).
     /// </summary>
     public partial class SalentoRadio : MonoBehaviour
     {
-        public KeyCode switchKey = KeyCode.R;
-
-        static readonly string[] s_stations =
+        /// <summary>Una stazione, com'è scritta in Resources/Salento/radio.json.</summary>
+        [System.Serializable]
+        public class Stazione
         {
-            "Spenta",
-            "Radio Norma — Pizzica & Tradizione",
-            "Radio Grecìa — Con Ninetta (Notizie)",
-            "TeleRamo FM — Sport & Pubblicità",
-            "Radio Eden — Reggae & Raggamuffin salentino"
-        };
+            public string id, nome, genere;
+            /// <summary>L'immagine in Resources/Salento/Hud; senza, la ruota scrive il nome.</summary>
+            public string logo;
+            /// <summary>La cartella dei brani, in Resources/Salento/Radio.</summary>
+            public string brani;
+            /// <summary>Chi parla fra un brano e l'altro (<see cref="PickLine"/>); senza, solo musica.</summary>
+            public string voce;
+            [System.NonSerialized] public string titolo;
+        }
+        [System.Serializable] class Elenco { public Stazione[] stazioni = new Stazione[0]; }
 
-        /// <summary>Cartella dei brani di ogni stazione, in Resources/Salento/Radio/.</summary>
-        static readonly string[] s_cartelle = { null, "Norma", "Grecia", "TeleRamo", "Eden" };
+        static Stazione[] s_stazioni;
+        /// <summary>Le stazioni in ordine; la prima è la radio spenta.</summary>
+        public static Stazione[] Stazioni
+        {
+            get
+            {
+                if (s_stazioni != null) return s_stazioni;
+                var ta = Resources.Load<TextAsset>("Salento/radio");
+                var tutte = new List<Stazione> { new Stazione { id = "spenta", nome = "Radio spenta", genere = "Solo il rumore del motore", logo = "radio_spenta" } };
+                if (ta != null) tutte.AddRange(JsonUtility.FromJson<Elenco>(ta.text).stazioni);
+                foreach (var s in tutte) s.titolo = s == tutte[0] || string.IsNullOrEmpty(s.genere) ? s.nome : s.nome + " — " + s.genere;
+                return s_stazioni = tutte.ToArray();
+            }
+        }
 
         static readonly string[] s_edenLines =
         {
@@ -79,7 +95,7 @@ namespace Salento.Missions
             "Radio Grecìa — FLASH: Gazzelle in inseguimento! I Carabinieri invitano a liberare le carreggiate."
         };
 
-        int m_station = 1; // parte su Radio Norma quando si sale in macchina
+        int m_station = 1; // quando si sale in macchina è accesa sulla prima
         float m_bannerUntil;
         string m_currentLine;
         string m_lastLine;
@@ -94,6 +110,22 @@ namespace Salento.Missions
         AudioClip m_lastClip;
 
         readonly List<string> m_newsPool = new List<string>(14);
+
+        /// <summary>Quella accesa, col numero che ha in <see cref="Stazioni"/>.</summary>
+        public int Accesa => m_station;
+        /// <summary>"Artista - Titolo" di quello che sta suonando.</summary>
+        public string Brano => m_music != null && m_music.isPlaying && m_lastClip != null ? m_lastClip.name : null;
+
+        public void Accendi(int stazione)
+        {
+            m_station = stazione;
+            m_bannerUntil = Time.time + 3.5f;
+            m_currentLine = null;
+            m_segs = null;
+            m_nextLineAt = Time.time + 2.5f;
+            if (m_music != null) m_music.Stop();
+            SalentoAudio.PlayUi("hit");
+        }
 
         void Update()
         {
@@ -135,18 +167,7 @@ namespace Salento.Missions
             }
             m_wasInCar = true;
 
-            if (Salento.Core.Comandi.Giu(switchKey))
-            {
-                m_station = (m_station + 1) % s_stations.Length;
-                m_bannerUntil = Time.time + 3.5f;
-                m_currentLine = null;
-                m_segs = null;
-                m_nextLineAt = Time.time + 2.5f;
-                if (m_music != null) m_music.Stop();
-                SalentoAudio.PlayUi("hit");
-            }
-
-            if (m_station == 0) return;
+            if (m_station == 0 || m_station >= Stazioni.Length) return;
 
             Musica();
 
@@ -172,7 +193,10 @@ namespace Salento.Missions
         void Musica()
         {
             if (!m_brani.TryGetValue(m_station, out var brani))
-                m_brani[m_station] = brani = Resources.LoadAll<AudioClip>("Salento/Radio/" + s_cartelle[m_station]);
+            {
+                string cartella = Stazioni[m_station].brani;        // senza, solo chi parla: "Radio/" da solo prenderebbe i brani di tutte
+                m_brani[m_station] = brani = string.IsNullOrEmpty(cartella) ? new AudioClip[0] : Resources.LoadAll<AudioClip>("Salento/Radio/" + cartella);
+            }
             if (brani.Length == 0 || (m_music != null && m_music.isPlaying)) return;
             if (m_music == null)
             {
@@ -215,12 +239,15 @@ namespace Salento.Missions
         string PickLine(SalentoSave save)
         {
             // Radio Norma e TeleRamo: programmi montati a caso (SalentoRadio.Programmi.cs) o pezzi fissi
-            if (m_station == 1)
+            string voce = Stazioni[m_station].voce;
+            if (voce == "norma")
                 return Random.value < 0.6f ? ProgrammaNorma() : PickNoRepeat(s_normaLines);
-            if (m_station == 3)
+            if (voce == "teleramo")
                 return Random.value < 0.5f ? SpotTeleRamo() : PickNoRepeat(s_teleramoLines);
-            if (m_station == 4)
+            if (voce == "eden")
                 return PickNoRepeat(s_edenLines);
+            if (voce != "grecia")
+                return null;
 
             // Radio Grecìa: notizie dinamiche in base all'avanzamento della storia!
             if (WantedSystem.Instance != null && WantedSystem.Instance.Stars >= 2 && Random.value < 0.65f)
@@ -296,7 +323,10 @@ namespace Salento.Missions
             var r = new Rect(x, Screen.height - 392f * u - alto, larga, alto);
             if (!Hud.Posa(Hud.Posto.Radio, ref r, -1, Screen.height * 0.2f)) return;
             if (frase) Hud.Colonna(m_currentLine, x, r.yMax, larga, 23f * u, Hud.Panna);
-            if (nome) Hud.Riga(s_stations[m_station], x, r.y + 34f * u, 34f * u, Hud.Tufo, 0f, Hud.Mano.Penna);
+            if (!nome) return;
+            string titolo = Stazioni[m_station].titolo;
+            float corpo = 34f * u * Mathf.Min(1f, larga / Mathf.Max(1f, Hud.LargaRiga(titolo, 34f * u, Hud.Mano.Penna)));      // un nome lungo non esce dal suo posto
+            Hud.Riga(titolo, x, r.y + 34f * u, corpo, Hud.Tufo, 0f, Hud.Mano.Penna);
         }
     }
 }

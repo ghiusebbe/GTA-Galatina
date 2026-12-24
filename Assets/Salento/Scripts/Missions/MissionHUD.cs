@@ -46,12 +46,18 @@ namespace Salento.Missions
 
         void Awake() => Instance = this;
 
-        void Start() => TryHook();
+        void Start()
+        {
+            m_radio = GetComponent<SalentoRadio>();
+            TryHook();
+        }
 
         void OnDestroy()
         {
             MettiPausa(false);      // tempo e suoni non restano fermi per la prossima partita
             ChiudiEsito();
+            ChiudiRuota();
+            PlayerController.RuotaAperta = false;
             Unhook();
             if (Instance == this) Instance = null;
             IsShowingDialogue = false;
@@ -107,7 +113,7 @@ namespace Salento.Missions
             bool mapOpen = MappaAperta;
 
             // quello che era aperto prima dei tasti di adesso: il tasto che chiude un pannello non ne apre un altro e non arriva al gioco
-            bool eraPannello = m_pannello, eraPausa = m_pausa || FermoAFineMissione;
+            bool eraPannello = m_pannello, eraPausa = m_pausa || FermoAFineMissione, eraRuota = m_ruota;
             if (ped != null && ped.IsDead) m_journal = false;
             if (!actOpen && !mapOpen && !FermoAFineMissione && (ped == null || !ped.IsDead) && !PlayerController.CutsceneActive && Comandi.Giu(journalKey))
                 m_journal = !m_journal;
@@ -117,7 +123,8 @@ namespace Salento.Missions
             // la pausa sta sotto a mappa e diario: chiusi quelli, si torna qui
             m_pannello = m_journal || actOpen || mapOpen;
             if (m_pausa && eraPannello && !m_pannello) GuardaDoveSiamo();       // dal diario si può aver lasciato la missione
-            if (!m_pannello && !eraPannello)
+            GuardaRuota(ped, !m_pannello && !eraPannello && !m_pausa && !eraPausa);
+            if (!m_pannello && !eraPannello && !m_ruota && !eraRuota)       // con la ruota aperta Esc chiude solo quella
             {
                 if (m_pausa) { if (Comandi.Pausa || Comandi.Giu(KeyCode.Escape)) MettiPausa(false); }
                 else if (Comandi.Pausa && PausaPossibile(ped)) MettiPausa(true);
@@ -125,6 +132,7 @@ namespace Salento.Missions
 
             GuardaEsito(MissionManager.Instance, !m_pannello && !eraPannello && !m_pausa);
 
+            PlayerController.RuotaAperta = m_ruota || eraRuota;
             PlayerController.UiOpen = m_pannello || m_pausa || FermoAFineMissione || eraPannello || eraPausa;
             IsShowingDialogue = m_line != null && Time.time < m_lineUntil;
 
@@ -281,12 +289,15 @@ namespace Salento.Missions
             // Ognuno prende il suo posto (Hud.Posa), dal più importante: se è occupato si sposta, o aspetta col tempo fermo.
             bool ui = PlayerController.UiOpen, parla = m_line != null && Time.time < m_lineUntil;
             bool gioco = !ui && FollowCamera.ShowroomTarget == null;      // con un pannello aperto, o in officina, restano soldi e vita
+            bool ruota = m_ruota && gioco;                                // con la ruota aperta anche radar, strumenti e sottotitoli
 
             if (m_journal) Diario(mm);              // tiene tutto lo schermo: quello che viene dopo non trova posto, e aspetta
-            DrawStato(mm, me, W, u, ui);            // arma, ora, vita e soldi: il blocco in alto a destra alla GTA
+            DrawStato(mm, me, W, u, ui, !ui && !m_ruota);            // arma, ora, vita e soldi: il blocco in alto a destra alla GTA
+            if (ruota) DisegnaRuota(me, W, H);
+            if (gioco && me != null && me.IsInCraft) DisegnaStrumenti(me, W, H, u);
+            gioco &= !ruota;
             if (gioco)
             {
-                if (me != null && me.IsInCraft) DisegnaStrumenti(me, W, H, u);
                 if (!string.IsNullOrEmpty(mm.CurrentObjective) || mm.TimeLeft >= 0f)
                 {
                     float? distanza = null;
@@ -498,9 +509,9 @@ namespace Salento.Missions
                 Tasto(KeyCode.Space, "Cannone");
                 Tasto(KeyCode.V, "Camera");
                 Tasto(KeyCode.F, me.CurrentPlane.ATerra ? "Scendi" : "Paracadute");
-                Tasto(KeyCode.R, "Radio");
+                Tasto(KeyCode.R, "Radio (tieni: tutte)");
             }
-            else if (me.IsInBoat) { Tasto(KeyCode.W, "Naviga"); Tasto(KeyCode.F, "Sbarca"); Tasto(KeyCode.R, "Radio"); }
+            else if (me.IsInBoat) { Tasto(KeyCode.W, "Naviga"); Tasto(KeyCode.F, "Sbarca"); Tasto(KeyCode.R, "Radio (tieni: tutte)"); }
             else if (me.IsSwimming) { Tasto(KeyCode.W, "Nuota"); Tasto(KeyCode.LeftShift, "Veloce"); Tasto(KeyCode.F, "Sali in barca"); }
             else if (me.IsInVehicle)
             {
@@ -511,7 +522,7 @@ namespace Salento.Missions
                 Tasto(KeyCode.C, "Retro");
                 Tasto(KeyCode.H, "Clacson");
                 Tasto(KeyCode.F, "Scendi");
-                Tasto(KeyCode.R, "Radio");
+                Tasto(KeyCode.R, "Radio (tieni: tutte)");
             }
             else
             {
@@ -520,7 +531,7 @@ namespace Salento.Missions
                 Tasto(KeyCode.Mouse0, "Colpisci");
                 Tasto(KeyCode.Mouse1, "Mira");
                 Tasto(KeyCode.C, "Accovaccia");
-                Tasto(KeyCode.Q, "Arma");
+                Tasto(KeyCode.Q, "Arma (tieni: tutte)");
                 Tasto(KeyCode.F, "Auto e barche");
                 Tasto(KeyCode.Y, pad ? "Missioni e attività" : "Missioni");
                 if (!pad) Tasto(KeyCode.E, "Attività");
@@ -569,7 +580,7 @@ namespace Salento.Missions
         bool m_soldiVisti;
         string m_soldiTesto, m_guadagnoTesto;
 
-        void DrawStato(MissionManager mm, Ped me, float W, float u, bool ui)
+        void DrawStato(MissionManager mm, Ped me, float W, float u, bool ui, bool conArma)
         {
             if (!Hud.Adesso) return;
             float x1 = W - 40f * u, larga = 268f * u, x0 = x1 - larga, y = 34f * u, piede = y + 138f * u;
@@ -586,12 +597,12 @@ namespace Salento.Missions
             }
             bool stelle = WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0 && !ui, nuovi = Time.time - m_soldiDa < 3f;
             // accanto a un pannello aperto resta senza l'arma; se non ci sta (mappa grande, terminale), i soldi li scrive già il pannello
-            string arma = !ui && me != null && Time.time < m_armaFino ? Weapons.Get(me.Weapon).name : null;
+            string arma = conArma && me != null && Time.time < m_armaFino ? Weapons.Get(me.Weapon).name : null;
             float fondo = Mathf.Max(piede + 8f * u, arma != null ? y + 184f * u : 0f, nuovi && !stelle ? piede + 52f * u : 0f);
-            var posto = Rect.MinMaxRect(ui ? x0 : Mathf.Min(x0 - 184f * u, x0 - 104f * u - Hud.LargaRiga(arma, 24f * u) * 0.5f), y - 14f * u, x1, fondo);
+            var posto = Rect.MinMaxRect(!conArma ? x0 : Mathf.Min(x0 - 184f * u, x0 - 104f * u - Hud.LargaRiga(arma, 24f * u) * 0.5f), y - 14f * u, x1, fondo);
             if (ui && !Hud.Posa(Hud.Posto.Stato, ref posto, 0)) return;
             bool intero = Hud.Occupa(Hud.Posto.Stato, posto);
-            if (me != null && !ui)
+            if (me != null && conArma)
             {
                 var icona = Hud.Arma(me.Weapon);
                 var ri = new Rect(x0 - 184f * u, y - 14f * u, 168f * u, 168f * u);

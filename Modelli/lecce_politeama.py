@@ -26,13 +26,12 @@ import kit  # noqa: E402
 import melpignano_palazzo_marchesale as mpm  # noqa: E402
 import scultura  # noqa: E402
 from casarano_annunziata import tra, tutto_sesto  # noqa: E402
-from copertino_basilica import file_di, girato, intonaco_steso  # noqa: E402
 from corigliano_torre_orologio import LAT, nebbia  # noqa: E402
 from corsano_immacolata import solo_urto  # noqa: E402
 from kit import box, disc, lathe, prism, tube, wedge  # noqa: E402
 from lecce_torre_parco import cespuglio  # noqa: E402
 from nardo_teatro import lontana, lontano_tornito, rett  # noqa: E402
-from scultura import anello, arco, chiocciola, corsa, curva, lastra, nastro, posa, sagoma, scolpisci, solido, su_faccia, viso  # noqa: E402
+from scultura import anello, arco, chiocciola, corsa, curva, lastra, nastro, posa, sagoma, scolpisci, solido, su_faccia, viso, volto  # noqa: E402
 
 ID = "lecce_politeama"
 N, FILE = "lpo_", "lecce_pol_"
@@ -56,6 +55,21 @@ PIL = ((1.42, 2.22), (3.60, 4.45))                         # i due pilastri per 
 CA, WA, ZI = 5.62, 0.90, 3.18                              # porte ad arco: asse, mezza luce, imposta
 RA, ZC = 1.41, 4.98                                        # arcone: raggio della lunetta e quota del centro
 base = lambda x: PEND * max(0.0, abs(x) - X0)
+
+
+@contextmanager
+def girato(x, d, az):
+    """piano di lavoro spostato in (x, d) e girato di az."""
+    prima = volto(x, d, az)
+    yield
+    kit.frame[:] = prima
+
+
+def file_di(fai, x0, x1, passo):
+    """chiama fai(x, larghezza del posto) a passo regolare fra x0 e x1."""
+    n = max(1, round((x1 - x0) / passo))
+    for k in range(n):
+        fai(x0 + (x1 - x0) * (k + 0.5) / n, (x1 - x0) / n)
 
 
 @contextmanager

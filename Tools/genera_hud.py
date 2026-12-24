@@ -7,7 +7,8 @@
   python3 Tools/genera_hud.py cornice      Hud/cornice.png, sonaglio.png, nastro.png: la cornice dei menu, col legno del tamburello
   python3 Tools/genera_hud.py tasti        Hud/tasti.png: pulsanti dei pad, mouse e frecce, da Tools/sorgenti/hud/tasti
   python3 Tools/genera_hud.py motivi       Hud/motivi.png: la pelle del tamburello e le figure di missione fallita e compiuta, da Tools/sorgenti/hud/motivi
-  python3 Tools/genera_hud.py tutto        i primi sette
+  python3 Tools/genera_hud.py ruota [6]    Hud/ruota_4.png ... ruota_8.png: la ruota delle armi (6) e della radio (i loghi: Tools/stemmi_radio.py)
+  python3 Tools/genera_hud.py tutto        i primi otto
   python3 Tools/genera_hud.py pugno <foto.png>   colora la foto del pugno, che è di gesso, e la mette fra le altre
 
 Niente disegni inventati: anello, sonagli e nastri sono quelli del logo, srotolati attorno al centro e ripetuti; le armi
@@ -45,9 +46,12 @@ def srotola(fondo=R0):
     return np.stack([nd.map_coordinates(im[..., k], c, order=1, cval=0) for k in range(4)], -1)
 
 
-def tamburello(lato=768, sonagli=8):
+def anello(lato, sonagli, sottile=1.0, ruotato=False, nastri=(-22.5, 67.5)):
+    """Il cerchio del tamburello ricomposto. sottile: quanto resta dello spessore (sonagli più piccoli); ruotato: in alto c'è il legno
+    e non un sonaglio; nastri: a quanti gradi dall'alto stanno i due del logo. Restituisce l'immagine e dove finisce il legno, dentro."""
     p = srotola()
-    campata = GIRO // sonagli
+    campata = round(GIRO / sottile / sonagli)
+    tutto = campata * sonagli
     sf = 12                                                   # colonne di sfumatura fra un pezzo e l'altro
     piatto = p[:, 1068:1284].copy()                           # un sonaglio col suo legno, senza nastri
     piatto[int((R1 - (R - 46)) / PASSO):, [i for i in range(216) if abs(i - 112) > 66]] = 0   # sotto il legno resta solo il sonaglio
@@ -73,12 +77,12 @@ def tamburello(lato=768, sonagli=8):
     modulo = np.concatenate([testa, modulo[:, sf:campata]], 1)
     giro = np.tile(modulo, (1, sonagli, 1))
     centro = 1180 - 1068                                      # il centro del sonaglio dentro il modulo
-    giro = np.roll(giro, GIRO // 2 - centro, 1)               # un sonaglio esatto in alto
+    giro = np.roll(giro, tutto // 2 - centro + (campata // 2 if ruotato else 0), 1)      # un sonaglio esatto in alto
 
     # i due nastri del logo, fra un sonaglio e l'altro, in alto a sinistra e in alto a destra
-    for a, b, gradi in ((1268, 1342, -22.5), (1004, 1074, 67.5)):
+    for a, b, gradi in ((1268, 1342, nastri[0]), (1004, 1074, nastri[1])):
         n = p[:, a:b]
-        k = int(GIRO / 2 + gradi / 360 * GIRO - (b - a) / 2)
+        k = int(tutto / 2 + gradi / 360 * tutto - (b - a) / 2)
         w = np.minimum(1, np.minimum(np.arange(b - a), np.arange(b - a)[::-1]) / 8)[None, :, None]
         giro[:, k:k + b - a] = giro[:, k:k + b - a] * (1 - w) + n * w
 
@@ -86,18 +90,22 @@ def tamburello(lato=768, sonagli=8):
     n = lato * 2
     k = (R1 - 3) / (n / 2)
     y, x = np.mgrid[0:n, 0:n] + 0.5 - n / 2
-    rr = np.hypot(x, y) * k
-    col = ((np.arctan2(x, -y) - np.pi) % (2 * np.pi)) / (2 * np.pi) * GIRO
+    rr = R1 - (R1 - np.hypot(x, y) * k) / sottile
+    col = ((np.arctan2(x, -y) - np.pi) % (2 * np.pi)) / (2 * np.pi) * tutto
     righe = (R1 - rr) / PASSO
     e = np.stack([nd.map_coordinates(giro[..., c], [righe, col], order=1, mode="grid-wrap") for c in range(4)], -1)
     e[(rr > R1 - 1) | (rr < R0 + 1)] = 0
     e = e.reshape(lato, 2, lato, 2, 4).mean((1, 3))
     isole, _ = nd.label(e[..., 3] > 0.02)                     # via i puntini staccati
     e[isole != np.bincount(isole[isole > 0]).argmax()] = 0
+    return e, (R1 - (R1 - R + 40) * sottile) / (R1 - 3)
+
+
+def tamburello(lato=768):
+    e, dentro = anello(lato, 8)
     a = e[..., 3:]
     fuori = np.concatenate([np.where(a > 1e-4, e[..., :3] / np.maximum(a, 1e-4), 0.08), a], -1)
-    dentro = (R - 40) / (R1 - 3)                               # il filo interno del legno: fin qui arriva la mappa
-    Image.fromarray((np.clip(fuori, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(HUD, "tamburello.png"))
+    Image.fromarray((np.clip(fuori, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(HUD, "tamburello.png"))      # dentro ci va la mappa
     print(f"tamburello.png {lato}x{lato}; la mappa arriva a {dentro:.3f} del raggio dell'immagine")
 
 
@@ -475,12 +483,12 @@ MOTIVI = ["morte", "arresto", "tempo", "veicolo", "persona", "coppa", "stretta",
 QUADRO = 320      # tre caselle per riga
 
 
-def _sagoma(nome, lato):
+def _sagoma(nome, lato, cartella="motivi"):
     """Il disegno di game-icons.net a tutta casella: bianco pieno, nero vuoto."""
     import re
     from fontTools.pens.recordingPen import DecomposingRecordingPen
     from fontTools.svgLib.path import parse_path
-    with open(os.path.join(QUI, "sorgenti", "hud", "motivi", nome + ".svg"), encoding="utf-8") as f:
+    with open(os.path.join(QUI, "sorgenti", "hud", cartella, nome + ".svg"), encoding="utf-8") as f:
         tracciati = re.findall(r'\sd="([^"]+)"', f.read())[1:]      # il primo è lo sfondo
     piena = np.zeros((lato, lato), bool)
     for d in tracciati:
@@ -538,6 +546,67 @@ def motivi():
     print("motivi.png", foglio.shape[1], "x", foglio.shape[0])
 
 
+# ---------------------------------------------------------------- la ruota delle armi e della radio
+
+MOZZO = 0.47                    # dove finisce il disco in mezzo, in parti del raggio della pelle
+
+
+def ruota(quali=range(4, 9), lato=768):
+    """Hud/ruota_<spicchi>.png: le armi ne hanno sei, la radio uno per stazione più quello per spegnerla (da 4 a 8). Tre caselle una
+    accanto all'altra, da disegnare nello stesso posto: la pelle, lo spicchio acceso (punta in alto, il gioco lo gira), il cerchio di
+    legno coi sonagli sui tagli."""
+    s = 3
+    n = lato * s
+    rid = lambda q: q.reshape(lato, s, lato, s, *q.shape[2:]).mean((1, 3))
+    for quanti in quali:
+        gradi = 360 / quanti
+        legno, bordo = anello(lato, quanti, 0.62, True, (-gradi * 0.24, gradi * 1.74))
+        bordo += 0.006                                                     # la pelle finisce sotto il legno
+        y, x = (np.mgrid[0:n, 0:n] + 0.5 - n / 2) / (n / 2 * bordo)
+        r, giro = np.hypot(x, y), np.arctan2(x, -y)
+        seme = np.random.default_rng(23)
+        grana = lambda quanto: (lambda g: g / g.std())(nd.zoom(nd.gaussian_filter(seme.normal(size=(lato, lato)), quanto, mode="wrap"), s, order=1))
+        macchie, pori, vene = grana(26), grana(1.1), nd.gaussian_filter(seme.normal(size=(n, 1)), (4, 0)) * np.ones((1, n))
+        vene = vene / vene.std()
+        dentro = np.clip((1 - r) * n / 2 * bordo, 0, 1)
+
+        def dipingi(m, tinta, luce):
+            """Un pezzo di pelle conciata: bombato, più scuro verso i bordi, con le sue macchie."""
+            d = nd.distance_transform_edt(m) / n
+            v = np.clip(rilievo(m.astype(np.float32), n * 0.26), 0, 1.45)
+            v = v * (0.80 + 0.20 * np.clip(d / 0.040, 0, 1)) * (luce + 0.045 * macchie + 0.022 * pori - 0.10 * y)
+            return np.array(tinta) * np.clip(v, 0.05, 1.3)[..., None] ** np.array([1.0, 1.12, 1.35])
+
+        passo = 2 * np.pi / quanti
+        a = np.abs((giro + passo / 2) % passo - passo / 2)                 # dalla mezzeria del suo spicchio
+        taglio = r * np.sin(np.clip(passo / 2 - a, 0, np.pi / 2))          # quanto manca al taglio
+        spicchi = nd.gaussian_filter(((r < 1.02) & (r > MOZZO + 0.018) & (taglio > 0.014)).astype(np.float32), 0.005 * n) > 0.5
+        primo = spicchi & (np.abs(giro) < passo / 2) & (r < 0.975)
+
+        # il legno sotto, che si vede nei tagli, e la pelle
+        c = np.array([0.23, 0.125, 0.062]) * (1 + 0.16 * vene)[..., None]
+        c = np.where(spicchi[..., None], dipingi(spicchi, (0.80, 0.63, 0.42), 0.86), c)
+        # il disco in mezzo: un cerchio d'ottone e dentro il fondo scuro dei menu
+        h = np.clip(1 - np.abs(r - MOZZO) / 0.020, 0, 1)
+        ottone = np.array([0.86, 0.64, 0.30]) * (0.55 + 0.75 * h * (0.55 + 0.45 * np.cos(giro + 0.75)))[..., None]
+        c = np.where((r < MOZZO + 0.020)[..., None], ottone, c)
+        c = np.where((r < MOZZO - 0.018)[..., None], np.array([0.128, 0.090, 0.068]) * (1.18 - 0.75 * np.clip(r / MOZZO, 0, 1) ** 4)[..., None], c)
+        c *= (1 - 0.55 * np.exp(-np.abs(r - MOZZO - 0.022) / 0.016) * (r > MOZZO + 0.02))[..., None]      # ombra dell'ottone sulla pelle
+        c *= (1 - 0.45 * np.clip((r - 0.86) / 0.14, 0, 1) ** 2)[..., None]                                 # e quella del legno
+        pelle = np.concatenate([rid(c * dentro[..., None]), rid(dentro)[..., None]], -1)
+
+        # lo spicchio acceso: pelle chiara, orlo dorato
+        d = nd.distance_transform_edt(primo) / n
+        c = dipingi(primo, (0.98, 0.85, 0.60), 0.97)
+        orlo = np.clip(1.6 - np.abs(d - 0.006) / 0.005, 0, 1)
+        c = c * (1 - orlo[..., None]) + np.array([1.0, 0.74, 0.20]) * (0.92 - 0.12 * y)[..., None] * orlo[..., None]
+        m = primo.astype(np.float32)
+        acceso = np.concatenate([rid(c * m[..., None]), rid(m)[..., None]], -1)
+
+        salva_pezzo(np.concatenate([pelle, acceso, legno], 1), f"ruota_{quanti}")
+        print(f"ruota_{quanti}.png {lato * 3}x{lato}; la pelle arriva a {bordo:.3f} del raggio, il disco a {bordo * MOZZO:.3f}")
+
+
 if __name__ == "__main__":
     sys.path.insert(0, QUI)
     cosa = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -548,5 +617,6 @@ if __name__ == "__main__":
     if cosa in ("armi", "tutto"): armi()
     if cosa in ("tasti", "tutto"): tasti()
     if cosa in ("motivi", "tutto"): motivi()
+    if cosa in ("ruota", "tutto"): ruota([int(q) for q in sys.argv[2:]] or range(4, 9))
     if cosa == "pugno": pugno(sys.argv[2])
-    if cosa not in ("tamburello", "cornice", "scritte", "pezzi", "armi", "tasti", "motivi", "tutto", "pugno"): print(__doc__)
+    if cosa not in ("tamburello", "cornice", "scritte", "pezzi", "armi", "tasti", "motivi", "ruota", "tutto", "pugno"): print(__doc__)

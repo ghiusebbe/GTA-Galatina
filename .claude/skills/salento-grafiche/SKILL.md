@@ -12,14 +12,15 @@ materiale e luce. Un disegno piatto (SVG, sfumature a mano) l'utente l'ha boccia
 |---|---|---|
 | Stemmi delle marche, loghi in metallo e smalto | `python3 Tools/stemmi.py [marca...]` | rilievo calcolato in 2D: 10 s l'uno, niente Blender |
 | Loghi dei paesi | `blender -b -t 1 --python Tools/loghi_figure.py -- [--prova] [figura...]`, poi `python3 Tools/loghi_paesi.py [--prova <cartella>] [paese...]` | disegnini in 3D, lettere col rilievo 2D: 20 s l'uno |
+| Loghi delle radio | `python3 Tools/stemmi_radio.py [--prova <cartella>]` | come gli stemmi, tondi e in smalto; quelli che ci sono sono provvisori |
 | Insegne dei negozi | `blender -b -t 1 --python Tools/insegne_galatina.py -- <cartella> [--prova] [id...]` | pezzi veri in 3D e luce di Cycles: un minuto l'una, 10 s con `--prova` |
 
 Perché due: Blender rende bene legno, marmo e neon grandi, ma sugli stemmi piccoli veniva plastica. Il rilievo 2D dà il cromo
 satinato e lo smalto degli stemmi già nel gioco.
 
 `Tools/insegne_blender.py` è la cassetta degli attrezzi (supporti, materiali, lettere, figure), `Tools/insegne_galatina.py` ha una funzione
-per insegna, `Tools/insegne_prove.py` disegna in parallelo e controlla (foglio, schegge, muri), `Tools/insegne_installa.py` le mette nel gioco. Le 70 della sezione I di `PROMPT_GRAFICHE.md` sono tutte fatte: 5 con Nano
-Banana, 65 qui. `Tools/insegne_paesi.py` (stesso uso) ha quelle degli altri paesi.
+per insegna, `Tools/insegne_prove.py` disegna in parallelo e controlla (foglio, schegge, muri), `Tools/insegne_installa.py` le mette nel gioco. Le 71 di Galatina sono tutte fatte: 6 con Nano
+Banana (non si toccano), 65 qui, a dicembre 2026 rifatte come oggetti: le descrizioni della sezione I di `PROMPT_GRAFICHE.md` sono quelle vecchie, a targa. `Tools/insegne_paesi.py` (stesso uso) ha quelle degli altri paesi.
 **Quali sono fatte**: `Docs/Salento/INSEGNE.md`, scritto da `Tools/insegne_elenco.py` guardando i file nel gioco (non si modifica a mano, si rifà da solo
 quando si installa). `python3 Tools/insegne_elenco.py <paese> [n]` stampa i prossimi da fare, dal più in vista, con nome, motto e colori.
 Negli altri paesi il gioco compone da solo un pannello con nome e icona, e un PNG con l'id del negozio vince su quello: farlo solo per
@@ -29,7 +30,7 @@ i locali in vista (110-150 KB l'uno, i negozi sono 2.700). Le catene (`CATENE` i
 
 1. **Guarda quelli che ci sono già** in `Tools/grafiche_ia/marche/` o `Tools/grafiche_ia/insegne/` e mettili in un foglio accanto
    alla prova. "Non sono abbastanza simili" vuol dire simili a quelli: si giudica solo affiancandoli.
-2. Il soggetto è già scritto in `Docs/Salento/PROMPT_GRAFICHE.md` (A marche, I insegne). Niente loghi veri né quasi veri.
+2. Per le marche il soggetto è già scritto in `Docs/Salento/PROMPT_GRAFICHE.md` (sezione A); per le insegne si inventa (`insegne-varieta.md`). Niente loghi veri né quasi veri.
 3. Per l'insegna: l'id e l'epoca del negozio in `Tools/negozi_<paese>.json`. Materiale secondo il negozio: pasticceria storica legno
    e corsivo, gioielleria marmo e ottone, pizzeria neon, discount cassonetto di plastica.
 

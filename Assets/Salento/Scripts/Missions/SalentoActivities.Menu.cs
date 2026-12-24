@@ -363,6 +363,9 @@ namespace Salento.Missions
             (350, "Doppietta", "Da vicino non perdona: 80 danni", 600), (352, "Mitraglietta", "Raffica rapidissima: 10 danni a colpo", 1200), (357, "Fucile da caccia", "Lunga distanza: 75 danni", 1500),
         };
 
+        /// <summary>Quanto costa un'arma in ferramenta.</summary>
+        public static int PrezzoArma(int id) => System.Array.Find(s_armi, a => a.id == id).prezzo;
+
         void PaginaArmi(SalentoSave save, Rect r)
         {
             var ped = Ped.Instance;

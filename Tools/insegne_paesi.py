@@ -14,51 +14,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from insegne_blender import *  # noqa: E402,F403
 
-ROSSO, BLU, GIALLO = tinta("#c4281e"), tinta("#1d3f94"), tinta("#f2c230")
-
-
-def onde(x0, x1, y, mat, z, alta=.014, largo=.020, passo=.055):
-    n = int((x1 - x0) / passo * 2)
-    pezzo(striscia([(x0 + (x1 - x0) * t / n, y + alta * math.sin(t * math.pi / 2)) for t in range(n + 1)], largo), mat, z)
-
-
-def greca(mat, z, n=15, a=.062, y=.400):
-    """La greca, in alto e in basso."""
-    for s in (-1, 1):
-        p = []
-        for i in range(n):
-            x = (i - n / 2) * a * 3
-            p += [(x, 0), (x, a), (x + a * 2, a), (x + a * 2, a * .4), (x + a, a * .4), (x + a, 0)]
-        tubi([[(q, s * (y - r * .8)) for q, r in p]], mat, z - .001, .0065)
-
-
-def curva(punti, chiusa=True, n=8):
-    """Linea morbida che passa per tutti i punti dati: per disegnare a mano scarpe, pesci, rami."""
-    p, out = list(punti), []
-    m = len(p)
-    for i in range(m if chiusa else m - 1):
-        a, b, c, d = (p[(i + k) % m] if chiusa else p[min(max(i + k, 0), m - 1)] for k in (-1, 0, 1, 2))
-        for t in (j / n for j in range(n)):
-            out.append(tuple(.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t**2 + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t**3) for q in (0, 1)))
-    return out if chiusa else out + [p[-1]]
-
-
-def fiore(x, y, r, petali, cuore, z, n=9, giro=0.):
-    """Un fiore visto di fronte: n petali e il bottone."""
-    for i in range(n):
-        forma(gira([cerchio(0, r * .60, r * 1.9 / n, r * .42, 20)[:-1]], 360 * i / n + giro), petali, z + .0012 * (i % 3), .006, .005, x, y)
-    forma(disco(x, y, r * .34), cuore, z + .008, .008, .008)
-
-
-def una_a_una(parole, font, x, y, z, passo, mat, stile="rilievo", alt=.2, larg=.17, gradi=(0,)):
-    """Lettere messe una per una: mat, alt e gradi possono cambiare da una all'altra (liste, girano in tondo)."""
-    for i, c in enumerate(parole):
-        if c != " ":
-            al = alt(i) if callable(alt) else alt
-            a = lettere(testo=c, font=font, larg=larg, alt=al, spazio=0, peso=None, tondo=.0015, allarga=0.)
-            pezzo(gira(a, gradi[i % len(gradi)]), mat[i % len(mat)] if isinstance(mat, list) else mat, z, stile, x + i * passo, y)
-
-
 # ---------------------------------------------------------------- Lecce
 @insegna("lecce_vecchia_edicola_cremonesini")
 def f():
