@@ -597,7 +597,7 @@ namespace Salento.Missions
                 GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), s_px);
                 GUI.color = Color.white;
             }
-            if (m_stato != Stato.Dentro || m_vicino == Punto.Niente) return;
+            if (m_stato != Stato.Dentro || m_vicino == Punto.Niente || PlayerController.UiOpen) return;
             string cosa = m_vicino switch
             {
                 Punto.Porta => "Esci",
@@ -608,7 +608,7 @@ namespace Salento.Missions
                 Punto.Apette => "Punta sulle Apette",
                 _ => "Guarda la diretta dei virtualini"
             };
-            Hud.Invito(KeyCode.E, cosa, Screen.width * 0.5f, Screen.height * 0.68f, 33f * Hud.U);
+            Hud.Invito(KeyCode.E, cosa);
         }
     }
 }

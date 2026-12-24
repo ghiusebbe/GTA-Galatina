@@ -60,6 +60,8 @@ namespace Salento.Core
             if (!m_visibile && !InGiro) return;
             if (m_stile == null) m_stile = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold };
             var r = new Rect(12, 8, 520, 26);
+            r.width = m_stile.CalcSize(new GUIContent(m_testo)).x;
+            if (!Missions.Hud.Posa(Missions.Hud.Posto.Misure, ref r, 1)) return;
             GUI.color = Color.black; GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), m_testo, m_stile);
             GUI.color = Color.white; GUI.Label(r, m_testo, m_stile);
         }

@@ -243,7 +243,8 @@ def quadrante(nome, massimo, passo, ogni, rosso):
     im = _liscia(n, n, fondo, 4)
     for v in range(0, massimo + 1, ogni):
         a = np.radians(135 + 270 * v / massimo)
-        _scritta(im, str(v), n / 2 + np.cos(a) * (r - 45) * 2, n / 2 + (np.sin(a) * (r - 43) + 7) * 2, 28, PANNA)
+        q = r - 35 - abs(np.cos(a)) * len(str(v)) * 4.3 - abs(np.sin(a)) * 6.5      # lo stesso stacco dalla tacca, che il numero sia largo o alto
+        _scritta(im, str(v), n / 2 + np.cos(a) * q * 2, n / 2 + (np.sin(a) * q + 6.5) * 2, 26, PANNA)
     im.save(os.path.join(HUD, nome + ".png"), optimize=True)
 
 
@@ -251,11 +252,12 @@ def pezzi():
     quadrante("quadrante", 240, 10, 40, 180)
     quadrante("quadrante_nodi", 60, 5, 10, 50)
 
+    lunga = RAGGIO * .51                                      # si ferma prima dei numeri: non li copre mai
     def lancetta(d, s):                                       # punta in alto, perno al centro
         cx, cy = 28 * s, LATO * s
         def p(l, o): return cx + o * 2 * s, cy - l * 2 * s
-        d.polygon([p(-20, -6), p(RAGGIO - 16, -2.4), p(RAGGIO - 13, 0), p(RAGGIO - 16, 2.4), p(-20, 6)], fill=NERO)
-        d.polygon([p(-17, -3.4), p(RAGGIO - 18, -.9), p(RAGGIO - 18, .9), p(-17, 3.4)], fill=ROSSO)
+        d.polygon([p(-20, -6.5), p(lunga - 3, -3), p(lunga, 0), p(lunga - 3, 3), p(-20, 6.5)], fill=NERO)
+        d.polygon([p(-17, -3.9), p(lunga - 5, -1.4), p(lunga - 5, 1.4), p(-17, 3.9)], fill=ROSSO)
         for q, c in ((13, NERO), (9, (200, 190, 172, 255))): d.ellipse((cx - q * 2 * s, cy - q * 2 * s, cx + q * 2 * s, cy + q * 2 * s), fill=c)
     _liscia(56, LATO * 2, lancetta).save(os.path.join(HUD, "lancetta.png"), optimize=True)
 
@@ -275,10 +277,10 @@ def pezzi():
     v[..., 3] = np.maximum(a, bordo)
     Image.fromarray((v * 255 + .5).astype(np.uint8)).save(os.path.join(HUD, "spia.png"), optimize=True)
 
-    # il velo dietro i titoli: nero che sfuma sopra e sotto
-    y = np.linspace(-1.5, 1.5, 128)
-    v = np.zeros((128, 4, 4), np.uint8)
-    v[..., 3] = np.round(255 * np.clip(np.exp(-y ** 4) - np.exp(-1.5 ** 4), 0, 1))[:, None]
+    # il velo dietro i titoli: nero che sfuma tutto attorno
+    y, x = np.linspace(-1.5, 1.5, 128), np.linspace(-1.25, 1.25, 128)
+    v = np.zeros((128, 128, 4), np.uint8)
+    v[..., 3] = np.round(255 * np.clip(np.exp(-y ** 4) - np.exp(-1.5 ** 4), 0, 1)[:, None] * np.clip(np.exp(-x ** 8) - np.exp(-1.25 ** 8), 0, 1)[None])
     Image.fromarray(v).save(os.path.join(HUD, "velo.png"), optimize=True)
     print("quadrante, quadrante_nodi, lancetta, freccia, spia, velo")
 

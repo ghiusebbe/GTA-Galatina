@@ -558,6 +558,7 @@ namespace Salento.Missions
         void DrawViaggio(float W, float H)
         {
             GUI.color = new Color(0f, 0f, 0f, m_nero);
+            Hud.Occupa(Hud.Posto.Pannello, new Rect(0f, 0f, W, H));
             GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture);
             GUI.color = new Color(1f, 1f, 1f, m_nero);
             GUI.Label(new Rect(0, H * 0.44f, W, 60), m_viaggio, m_boxTitle);
@@ -847,7 +848,7 @@ namespace Salento.Missions
 
             float W = Screen.width, H = Screen.height;
 
-            if (NearbySpot != null && !IsOpen && mm.NearbyAvailableMission == null)
+            if (NearbySpot != null && !PlayerController.UiOpen && !PlayerController.CutsceneActive && mm.NearbyAvailableMission == null)
             {
                 string sub = NearbySpot.type switch
                 {
@@ -864,7 +865,8 @@ namespace Salento.Missions
                 Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, "Entra");
             }
 
-            if (m_activeBounty >= 0 && !IsOpen && mm.ActiveMission == null)
+            bool lavoro = SalentoJobs.Instance != null && SalentoJobs.Instance.Target.HasValue;       // l'obiettivo del lavoro prende il posto della taglia
+            if (m_activeBounty >= 0 && !PlayerController.UiOpen && !lavoro && mm.ActiveMission == null)
             {
                 int alive = CountAliveBountyTargets();
                 var bc = s_bounties[m_activeBounty];
@@ -878,6 +880,7 @@ namespace Salento.Missions
             float pw = Mathf.Min(760f, W * 0.88f);
             float ph = Mathf.Min(580f, H * 0.88f);
             var rect = new Rect((W - pw) * 0.5f, (H - ph) * 0.5f, pw, ph);
+            Hud.Occupa(Hud.Posto.Pannello, rect);
             GUI.Box(rect, "");
             GUI.Box(rect, "");
 

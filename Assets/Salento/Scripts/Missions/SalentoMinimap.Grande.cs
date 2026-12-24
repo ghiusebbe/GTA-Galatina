@@ -399,6 +399,7 @@ namespace Salento.Missions
         void DisegnaGrande(Ped ped)
         {
             GUI.depth = -20;        // sopra all'HUD
+            Hud.Occupa(Hud.Posto.Pannello, new Rect(0f, 0f, Screen.width, Screen.height));
             Tocchi(Event.current);
             if (Event.current.type != EventType.Repaint) return;
             if (s_scritta == null)

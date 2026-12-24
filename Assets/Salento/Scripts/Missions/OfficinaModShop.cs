@@ -516,6 +516,7 @@ namespace Salento.Missions
             float pw = Mathf.Min(390f, Screen.width * 0.42f);
             float ph = 128f + n * rowH + 86f;
             var rect = new Rect(24f, Mathf.Max(20f, (Screen.height - ph) * 0.42f), pw, ph);
+            Hud.Occupa(Hud.Posto.Pannello, rect);
             GUI.Box(rect, "");
             GUI.Box(rect, "");
 

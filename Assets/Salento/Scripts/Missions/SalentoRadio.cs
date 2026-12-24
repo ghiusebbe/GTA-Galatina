@@ -286,13 +286,17 @@ namespace Salento.Missions
         void OnGUI()
         {
             if (SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;
-            if (PlayerController.UiOpen || MissionHUD.IsShowingDialogue) return;
-            if (!Hud.Adesso) return;
+            if (PlayerController.UiOpen || PlayerController.CutsceneActive || MissionHUD.IsShowingDialogue || !Hud.Adesso) return;
 
             // sopra il radar: la stazione, e sotto quello che si sente (cresce verso l'alto)
-            float u = Hud.U, x = 60f * u, y = Screen.height - 392f * u;
-            if (!string.IsNullOrEmpty(m_currentLine) && Time.time < m_lineUntil) y -= Hud.Colonna(m_currentLine, x, y, 560f * u, 23f * u, Hud.Panna) + 4f * u;
-            if (Time.time < m_bannerUntil) Hud.Riga(s_stations[m_station], x, y - 12f * u, 34f * u, Hud.Tufo, 0f, Hud.Mano.Penna);
+            float u = Hud.U, x = 60f * u, larga = Mathf.Min(560f * u, Screen.width * 0.5f - 430f * u);
+            bool frase = !string.IsNullOrEmpty(m_currentLine) && Time.time < m_lineUntil, nome = Time.time < m_bannerUntil;
+            if (!frase && !nome) return;
+            float hFrase = frase ? Hud.AltoParagrafo(m_currentLine, larga, 23f * u) : 0f, alto = hFrase + (nome ? 50f * u : 0f);
+            var r = new Rect(x, Screen.height - 392f * u - alto, larga, alto);
+            if (!Hud.Posa(Hud.Posto.Radio, ref r, -1, Screen.height * 0.2f)) return;
+            if (frase) Hud.Colonna(m_currentLine, x, r.yMax, larga, 23f * u, Hud.Panna);
+            if (nome) Hud.Riga(s_stations[m_station], x, r.y + 34f * u, 34f * u, Hud.Tufo, 0f, Hud.Mano.Penna);
         }
     }
 }

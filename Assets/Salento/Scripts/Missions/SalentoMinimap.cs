@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// Il radar (in basso a sinistra): un tamburello con dentro la mappa, che gira con la visuale; la N scorre sul legno. Le
+    /// Il radar (in basso a sinistra): un tamburello con dentro la mappa, che gira con la visuale; la N scorre lungo il bordo. Le
     /// immagini sono già pronte (Tools/genera_minimappa.py), sopra ci vanno le icone di missioni, attività, nemici. La mappa grande (tasto Tab) è in SalentoMinimap.Grande.cs: lì il giocatore mette
     /// il suo segnaposto, e la strada viola (LineaPercorso) porta fin lì. A mappa aperta i comandi si fermano (PlayerController.UiOpen).
     /// </summary>
@@ -161,28 +161,66 @@ namespace Salento.Missions
             var linea = m_percorso.Dipinta(qui, m_view, pxPerM / u, out var da, out float grande);
             if (linea != null) Lembo(linea, da.x, da.y, grande, qui, c, r, pxPerM);
 
-            // le icone di quello che c'è attorno svaniscono arrivando al legno; quelle da non perdere restano sul bordo, sopra il legno
-            for (int i = 0; i < m_segni.Count; i++)
-            {
-                var s = m_segni[i];
-                if (s.bordo) continue;
-                Vector2 p = Gira(s.p.x - qui.x, s.p.y - qui.z, cos, sin, pxPerM);
-                float alfa = Mathf.InverseLerp(0.97f * r, 0.86f * r, p.magnitude);
-                if (alfa > 0f) Bottone(c + p, (s.icona < 0 ? 15f : s.gruppo == Gruppo.Tamburelli || s.gruppo == Gruppo.Barche || s.gruppo == Gruppo.Jet ? 21f : 26f) * u, s, alfa);
-            }
             if (m_tamburello != null) GUI.DrawTexture(Attorno(c, lato), m_tamburello);
-            for (int i = 0; i < m_segni.Count; i++)
+            Hud.Occupa(Hud.Posto.Radar, Attorno(c, lato));
+
+            // Le icone stanno tutte dentro la pelle, senza arrivare ai sonagli e ai fiocchi (orlo), e non si coprono: prima la N, il segnaposto e
+            // il giocatore, poi dalla più importante (le ultime di Raccogli). Quelle da non perdere restano sul bordo e scorrono di lato
+            // se il posto è preso; le altre svaniscono arrivando al bordo, o si saltano.
+            m_sulRadar.Clear();
+            float io = 22f * u, orlo = r * 0.85f;
+            var nord = new Vector2(-sin, -cos) * (orlo - 13f * u);
+            m_sulRadar.Add(new Vector3(nord.x, nord.y, 13f * u));
+            nord += c;
+            Hud.Arrotondato(Attorno(nord, 26f * u), Hud.Panna, 13f * u);
+            Hud.Arrotondato(Attorno(nord, 22f * u), new Color32(14, 9, 6, 255), 11f * u);
+            Hud.Scritta("N", nord.x, nord.y + 6.5f * u, 13f * u, Hud.Panna, 0.5f);
+            if (Segnaposto.HasValue)
+            {
+                const float raggio = 20f, sopra = 19.5f;       // il cerchio attorno allo spillo, e quanto sta sopra la punta
+                Vector2 p = Dentro(Gira(Segnaposto.Value.x - qui.x, Segnaposto.Value.z - qui.z, cos, sin, pxPerM) - new Vector2(0f, sopra * u), io + raggio * u, orlo - raggio * u);
+                if (Trova(ref p, raggio * u, 9)) GUI.DrawTexture(Spillo(c + p + new Vector2(0f, sopra * u), 28f * u), m_spillo);
+            }
+            for (int i = m_segni.Count - 1; i >= 0; i--)
             {
                 var s = m_segni[i];
-                if (!s.bordo) continue;
-                Vector2 p = Vector2.ClampMagnitude(Gira(s.p.x - qui.x, s.p.y - qui.z, cos, sin, pxPerM), r * 0.9f);
-                Bottone(c + p, (s.icona < 0 ? 15f : 31f) * u, s, 1f);
+                float larga = (s.icona < 0 ? 15f : s.bordo ? 31f : s.gruppo == Gruppo.Tamburelli || s.gruppo == Gruppo.Barche || s.gruppo == Gruppo.Jet ? 21f : 26f) * u, raggio = larga * 0.58f;
+                Vector2 p = Gira(s.p.x - qui.x, s.p.y - qui.z, cos, sin, pxPerM);
+                float alfa = s.bordo ? 1f : Mathf.InverseLerp(orlo - raggio, orlo - raggio - 14f * u, p.magnitude);
+                if (alfa <= 0f) continue;
+                p = Dentro(p, io + raggio, orlo - raggio);
+                if (Trova(ref p, raggio, s.bordo ? 9 : 1)) Bottone(c + p, larga, s, alfa);
             }
-            if (Segnaposto.HasValue)
-                GUI.DrawTexture(Spillo(c + Vector2.ClampMagnitude(Gira(Segnaposto.Value.x - qui.x, Segnaposto.Value.z - qui.z, cos, sin, pxPerM), r * 0.94f), 28f * u), m_spillo);
             if (ped != null) Freccia(c, ped.transform.eulerAngles.y - giro, 1.82f * u);
-            Vector2 nord = c + new Vector2(-sin, -cos) * lato * 0.4f;
-            Hud.Scritta("N", nord.x, nord.y + 11f * u, 22f * u, Hud.Panna, 0.5f);
+        }
+
+        readonly List<Vector3> m_sulRadar = new List<Vector3>(32);      // quello che c'è già: centro e raggio
+
+        /// <summary>Un punto del radar tenuto fra due cerchi: fuori dalla freccia del giocatore e dentro il bordo.</summary>
+        static Vector2 Dentro(Vector2 p, float minimo, float massimo)
+        {
+            float d = p.magnitude;
+            if (d < 0.01f) return new Vector2(0f, -minimo);
+            return p * (Mathf.Clamp(d, minimo, massimo) / d);
+        }
+
+        /// <summary>Cerca posto a un'icona: dov'è, o girando un poco attorno al centro, da una parte e dall'altra. Falso se è tutto preso.</summary>
+        bool Trova(ref Vector2 p, float raggio, int prove)
+        {
+            float passo = raggio * 0.6f / Mathf.Max(1f, p.magnitude);
+            for (int i = 0; i < prove; i++)
+            {
+                float a = (i % 2 == 0 ? -1f : 1f) * ((i + 1) / 2) * passo, cos = Mathf.Cos(a), sin = Mathf.Sin(a);
+                var q = new Vector2(p.x * cos - p.y * sin, p.x * sin + p.y * cos);
+                bool libero = true;
+                for (int k = 0; k < m_sulRadar.Count && libero; k++)
+                    libero = Vector2.Distance(q, new Vector2(m_sulRadar[k].x, m_sulRadar[k].y)) >= raggio + m_sulRadar[k].z + 1f;
+                if (!libero) continue;
+                p = q;
+                m_sulRadar.Add(new Vector3(p.x, p.y, raggio));
+                return true;
+            }
+            return false;
         }
 
         /// <summary>Quanti metri mancano dal punto al quadrato della mappa (0 = è dentro).</summary>

@@ -224,7 +224,7 @@ namespace Salento
                 : arresto ? (town != null ? "Rilasciato a " + town : "Rilasciato") + (m_paid > 0 ? " · multa: " + Hud.Euro(-m_paid) : "")
                 : dead ? "Ti portano all'ospedale" + (town != null ? " di " + town : "") + "..."
                 : (town != null ? "Dimesso a " + town : "Dimesso") + (m_paid > 0 ? " · cure: " + Hud.Euro(-m_paid) : "");
-            Hud.Titolo(arresto ? "Arrestato" : "Ricoverato", null, sub, arresto ? Hud.Azzurro : Hud.Rosso, Screen.height * 0.45f, 1f);
+            Hud.Titolo(Hud.Posto.Cartello, arresto ? "Arrestato" : "Ricoverato", null, sub, arresto ? Hud.Azzurro : Hud.Rosso, 1f);
         }
 
         // Prova automatica: "SalentoStories.exe -salentoFoto foto.png" fa una foto 10 s dopo la nascita del giocatore ed esce.

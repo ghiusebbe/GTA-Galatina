@@ -572,22 +572,24 @@ namespace Salento.Core
 
         void OnGUI()
         {
-            if (Stars <= 0 || PlayerController.CutsceneActive || !Hud.Adesso) return;
+            if (Stars <= 0 || PlayerController.CutsceneActive || PlayerController.UiOpen || !Hud.Adesso) return;
             var world = SalentoWorld.Instance;
             if (world == null || !world.IsBuilt) return;
 
-            // stelle: d'oro quando ti vedono, azzurre e lampeggianti mentre li stai seminando
             float u = Hud.U, x1 = Screen.width - 40f * u;
-            var accesa = !IsEscaping ? Hud.Tufo : Mathf.FloorToInt(Time.time * 4f) % 2 == 0 ? Hud.Azzurro : new Color(0.3f, 0.4f, 0.56f);
-            for (int i = 0; i < 5; i++)
-                Hud.Scritta("★", x1 - (4 - i) * 50f * u, HudTop + 58f * u, 45f * u, i < Stars ? accesa : Hud.Spento, 1f);
-
             string avviso = Stars == 1 && m_presoDa >= 0f ? "Ti stanno arrestando: scappa!"
                 : ZonaMilitare.Allarme ? "Militari all'attacco"
                 : IsEscaping ? "Li stai seminando..." : "Carabinieri alle calcagna";
             // come seminarli, detto chiaro
             string come = ZonaMilitare.Allarme ? "Esci dalla base: oltre la rete non ti inseguono"
                 : Camuffato ? "Auto cambiata: ti riconoscono solo da vicino" : "Sparisci dalla vista, cambia auto o riverniciala";
+            float larga = Mathf.Max(Hud.LargaRiga(avviso, 24f * u), Hud.LargaRiga(come, 21f * u), 250f * u);
+            if (!Hud.Occupa(Hud.Posto.Stelle, new Rect(x1 - larga, HudTop + 10f * u, larga, 170f * u))) return;
+
+            // stelle: d'oro quando ti vedono, azzurre e lampeggianti mentre li stai seminando
+            var accesa = !IsEscaping ? Hud.Tufo : Mathf.FloorToInt(Time.time * 4f) % 2 == 0 ? Hud.Azzurro : new Color(0.3f, 0.4f, 0.56f);
+            for (int i = 0; i < 5; i++)
+                Hud.Scritta("★", x1 - (4 - i) * 50f * u, HudTop + 58f * u, 45f * u, i < Stars ? accesa : Hud.Spento, 1f);
             Hud.Riga(avviso, x1, HudTop + 144f * u, 24f * u, IsEscaping ? Hud.Azzurro : new Color(1f, 0.59f, 0.51f), 1f);
             Hud.Riga(come, x1, HudTop + 172f * u, 21f * u, Hud.Panna, 1f);
         }

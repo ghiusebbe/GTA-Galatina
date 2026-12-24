@@ -697,10 +697,18 @@ namespace Salento.Missions
 
             if (m_schermo == Schermo.Terminale) Terminale(VW);
             else if (m_schermo == Schermo.Diretta) Diretta(VW);
-            else Riquadretto(VW);
+            else if (Hud.Adesso)
+            {
+                if (PlayerController.UiOpen || PlayerController.CutsceneActive) Aspettano();
+                else { Riquadretto(VW, k); Avvisi(VW, k); }
+            }
 
-            if (Time.unscaledTime - m_stampa < 3.4f && m_stampata != null) Scontrino(VW);
-            Avvisi(VW);
+            if (Aperto)
+            {
+                Hud.Occupa(Hud.Posto.Pannello, new Rect(0f, 0f, Screen.width, Screen.height));
+                if (Time.unscaledTime - m_stampa < 3.4f && m_stampata != null) Scontrino(VW);
+                Avvisi(VW, 0f);
+            }
             GUI.matrix = matrice;
         }
 
@@ -1315,17 +1323,29 @@ namespace Salento.Missions
             m_golQuando = -99f;
         }
 
-        // ---- fuori dal terminale: il riquadretto della diretta (se hai giocato) e il conto alla rovescia in sala
-        void Riquadretto(float VW)
+        /// <summary>Un rettangolo di questa interfaccia (a 720 righe) cerca posto fra i pezzi della HUD, che è in pixel.</summary>
+        static bool Posa(Hud.Posto chi, ref Rect r, int verso, float k)
         {
-            if (PlayerController.UiOpen) return;
-            Guida(VW);
+            var v = new Rect(r.x * k, r.y * k, r.width * k, r.height * k);
+            if (!Hud.Posa(chi, ref v, verso)) return false;
+            r.y = v.y / k;
+            return true;
+        }
+
+        // ---- fuori dal terminale: il riquadretto della diretta (se hai giocato) e il conto alla rovescia in sala
+        void Riquadretto(float VW, float k)
+        {
+            Guida(VW, k);
             var fase = FaseOra(out float t);
             int mie = MieSchedine();
             bool dentro = SalaSlotInterno.Dentro;
             if (!(dentro || (fase == Fase.Diretta && mie > 0))) return;
             float prog = Progresso(t);
-            var r = new Rect(VW - 300f, 170f, 280f, 36f);
+            int righe = 0;
+            if (fase != Fase.Scommesse) for (int i = 0; i < NumPartite; i++) if (mie > 0 ? InSchedina(i) : i == s_evidenza) righe++;
+            var r = new Rect(VW - 300f, 170f, 280f, 36f + 26f * righe);       // sotto i soldi e le stelle
+            if (!Posa(Hud.Posto.Partite, ref r, 1, k)) return;
+            r.height = 36f;
             Pieno(r, Notte);
             Pieno(new Rect(r.x, r.y, 4, r.height), Giallo);
             if (fase == Fase.Scommesse)
@@ -1352,7 +1372,7 @@ namespace Salento.Missions
 
         /// <summary>La freccia che dice dove andare: al televisore dei risultati, poi alla cassa se si è vinto;
         /// fuori, verso la sala. Sopra il punto se si vede, sul bordo dello schermo se è dietro o di lato.</summary>
-        void Guida(float VW)
+        void Guida(float VW, float k)
         {
             bool vedere = DaVedere(), ritira = DaRiscuotere() > 0;
             if (!vedere && !ritira) return;
@@ -1370,8 +1390,7 @@ namespace Salento.Missions
             }
             var cam = Camera.main;
             var ped = Ped.Instance;
-            if (!meta.HasValue || cam == null || ped == null) return;
-            float k = Screen.height / 720f;
+            if (!meta.HasValue || cam == null || ped == null || ped.IsInPlane) return;
             int metri = Mathf.RoundToInt(Vector3.Distance(ped.transform.position, meta.Value));
             string testo = metri > 8 ? $"{cosa}  ·  {metri} m" : cosa;
             Vector3 sp = cam.WorldToScreenPoint(meta.Value);
@@ -1386,6 +1405,10 @@ namespace Salento.Missions
                 bool sotto = SalaSlotInterno.Dentro && vedere;   // il televisore: etichetta sotto lo schermo, freccia in su
                 var freccia = new Rect(px.x - 20f, sotto ? px.y + 2f + salta : px.y - 40f + salta, 40f, 34f);
                 var box = new Rect(px.x - larga * 0.5f, sotto ? freccia.yMax - 4f : freccia.y - 26f, larga, 30f);
+                var tutto = new Rect(box.x, Mathf.Min(box.y, freccia.y), larga, 60f);
+                float y0 = tutto.y;
+                if (!Posa(Hud.Posto.Guida, ref tutto, px.y > 360f ? -1 : 1, k)) return;
+                box.y += tutto.y - y0; freccia.y += tutto.y - y0;
                 Pieno(box, Giallo);
                 GUI.Label(box, testo, etichetta);
                 GUI.Label(freccia, sotto ? "▲" : "▼", Etichetta(28, Giallo, true, TextAnchor.MiddleCenter));
@@ -1399,24 +1422,52 @@ namespace Salento.Missions
             dir.Normalize();
             float sx = dir.x != 0f ? (VW * 0.5f - bordo) / Mathf.Abs(dir.x) : float.MaxValue;
             float sy = dir.y != 0f ? (360f - bordo) / Mathf.Abs(dir.y) : float.MaxValue;
-            Vector2 punto = centro + dir * Mathf.Min(sx, sy);
+            // il bordo è pieno di HUD: la freccia rientra verso il centro finché trova posto
+            float fuori = Mathf.Min(sx, sy);
+            Vector2 punto = centro;
+            Rect b = default;
+            for (int i = 0; i < 12; i++, fuori *= 0.9f)
+            {
+                punto = centro + dir * fuori;
+                // la scritta sta dietro la freccia, verso il centro, quanto basta per non toccarla
+                float dietro = Mathf.Min((larga * 0.5f + 34f) / Mathf.Max(0.01f, Mathf.Abs(dir.x)), 49f / Mathf.Max(0.01f, Mathf.Abs(dir.y)));
+                b = new Rect(punto.x - dir.x * dietro - larga * 0.5f, punto.y - dir.y * dietro - 15f, larga, 30f);
+                if (b.x < 10f || b.xMax > VW - 10f) { if (i == 11) return; continue; }
+                var tutto = Rect.MinMaxRect(Mathf.Min(b.x, punto.x - 30f), Mathf.Min(b.y, punto.y - 30f), Mathf.Max(b.xMax, punto.x + 30f), Mathf.Max(b.yMax, punto.y + 30f));
+                if (Posa(Hud.Posto.Guida, ref tutto, 0, k)) break;
+                if (i == 11) return;
+            }
             var matrice = GUI.matrix;
             float angolo = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + 90f;   // "▲" guarda in su
             GUIUtility.RotateAroundPivot(angolo, punto);
             GUI.Label(new Rect(punto.x - 24f, punto.y - 24f - salta, 48f, 48f), "▲", Etichetta(40, Giallo, true, TextAnchor.MiddleCenter));
             GUI.matrix = matrice;
-            var b = new Rect(Mathf.Clamp(punto.x - larga * 0.5f - dir.x * 60f, 10f, VW - larga - 10f), Mathf.Clamp(punto.y - 15f - dir.y * 50f, 10f, 680f), larga, 30f);
             Pieno(b, Giallo);
             GUI.Label(b, testo, etichetta);
         }
 
-        void Avvisi(float VW)
+        /// <summary>I messaggi non hanno posto sullo schermo: il loro tempo si ferma.</summary>
+        void Aspettano()
         {
-            float y = 520f;
+            for (int i = 0; i < m_avvisi.Count; i++) { var a = m_avvisi[i]; a.fino += Time.unscaledDeltaTime; m_avvisi[i] = a; }
+        }
+
+        /// <summary>I messaggi della sala. k: scala verso la HUD quando si gioca, 0 dentro il terminale.</summary>
+        void Avvisi(float VW, float k)
+        {
+            if (m_avvisi.Count == 0) return;
+            float y = 520f, largo = 600f;
+            if (k > 0f)
+            {
+                largo = Mathf.Min(largo, Hud.LargoInMezzo / k);
+                var posto = new Rect((VW - largo) * 0.5f, 108f, largo, m_avvisi.Count * 44f - 6f);
+                if (!Posa(Hud.Posto.Esiti, ref posto, 1, k)) { Aspettano(); return; }
+                y = posto.yMax - 38f;
+            }
             for (int i = m_avvisi.Count - 1; i >= 0; i--)
             {
                 var a = m_avvisi[i];
-                var r = new Rect(VW * 0.5f - 300f, y, 600f, 38f);
+                var r = new Rect((VW - largo) * 0.5f, y, largo, 38f);
                 Pieno(r, new Color(0.09f, 0.1f, 0.12f, 0.92f));
                 Pieno(new Rect(r.x, r.y, 6, r.height), a.colore);
                 GUI.Label(new Rect(r.x + 16, r.y, r.width - 24, r.height), a.testo, Etichetta(17, Color.white, true, TextAnchor.MiddleCenter));

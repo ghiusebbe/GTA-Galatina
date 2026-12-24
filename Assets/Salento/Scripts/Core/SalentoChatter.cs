@@ -221,11 +221,12 @@ namespace Salento.Core
 
         void OnGUI()
         {
-            if (PlayerController.UiOpen || MissionHUD.IsShowingDialogue) return;
+            if (PlayerController.UiOpen || PlayerController.CutsceneActive || MissionHUD.IsShowingDialogue || (Ped.Instance != null && Ped.Instance.IsInPlane)) return;
             var cam = Camera.main;
             if (cam == null || !Hud.Adesso) return;
 
-            float now = Time.time, u = Hud.U;
+            float now = Time.time, u = Hud.U, largo = 400f * u;
+            Rect prima = default;
             for (int i = 0; i < MaxBubbles; i++)
             {
                 var b = m_bubbles[i];
@@ -234,7 +235,13 @@ namespace Salento.Core
                 Vector3 sp = cam.WorldToScreenPoint(b.target.position + Vector3.up * ((b.ped != null ? b.ped.Petto : 1.05f) + 1.03f));
                 if (sp.z <= 0.5f || sp.z > 28f) continue;
 
-                Hud.Paragrafo(b.text, sp.x, Screen.height - sp.y + 12f * u, 400f * u, 22f * u, b.urgent ? Hud.Tufo : Hud.Panna, false, b.urgent ? Hud.Mano.Forte : Hud.Mano.Corsivo);
+                // le frasi stanno sopra le persone: se lì c'è la HUD o un'altra frase, non si scrivono
+                var mano = b.urgent ? Hud.Mano.Forte : Hud.Mano.Corsivo;
+                float larga = Mathf.Min(largo, Hud.LargaRiga(b.text, 22f * u, mano) + 6f * u), alto = Hud.AltoParagrafo(b.text, largo, 22f * u, mano);
+                var r = new Rect(sp.x - larga * 0.5f, Screen.height - sp.y + 12f * u - alto, larga, alto);
+                if (r.Overlaps(prima) || !Hud.Libero(r)) continue;
+                prima = r;
+                Hud.Paragrafo(b.text, sp.x, r.yMax, largo, 22f * u, b.urgent ? Hud.Tufo : Hud.Panna, false, mano);
             }
         }
     }

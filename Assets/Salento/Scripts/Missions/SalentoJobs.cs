@@ -283,17 +283,16 @@ namespace Salento.Missions
             var me = Ped.Instance;
             var mm = MissionManager.Instance;
             if (me == null || mm == null) return;
-            if (!Hud.Adesso) return;
-            float W = Screen.width, H = Screen.height, u = Hud.U;
+            if (!Hud.Adesso || PlayerController.UiOpen || PlayerController.CutsceneActive) return;
 
             if (m_fase == Fase.Spento)
             {
                 bool gara = InAuto(me) && Mathf.Abs(me.CurrentVehicle.Speed) < 2f;
-                if ((InApe(me) || gara) && mm.ActiveMission == null && !PlayerController.UiOpen && !MissionHUD.IsShowingDialogue)
+                if ((InApe(me) || gara) && mm.ActiveMission == null)
                 {
                     int record = InApe(me) ? mm.Save.jobBestApe : mm.Save.jobBestGara;
                     Hud.Invito(jobKey, (InApe(me) ? "Consegne di pasticciotti" : "Corsa a tempo tra i paesi")
-                        + (record > 0 ? $" <color=#d6c4a0>(record: {record}{(InApe(me) ? "" : " tappe")})</color>" : ""), W * 0.5f, H - 165f * u, 33f * u);
+                        + (record > 0 ? $" <color=#d6c4a0>(record: {record}{(InApe(me) ? "" : " tappe")})</color>" : ""));
                 }
             }
             else
@@ -305,10 +304,9 @@ namespace Salento.Missions
                 var (metri, gradi) = MissionHUD.Rotta(me.transform.position, m_destPos);
                 if (string.IsNullOrEmpty(mm.CurrentObjective)) Hud.Obiettivo(obiettivo, metri, gradi, Mathf.Max(0f, m_scadenza - Time.time));
                 if (m_fuoriDal > 0f)
-                    Hud.Riga($"Torna {(m_fase == Fase.Gara ? "al volante" : "sull'Apetta")}! {Mathf.CeilToInt(10f - (Time.time - m_fuoriDal))}", W * 0.5f, H * 0.33f, 38f * u, Hud.Rosso, 0.5f);
+                    Hud.Avviso(Hud.Posto.Allarme, $"Torna {(m_fase == Fase.Gara ? "al volante" : "sull'Apetta")}! {Mathf.CeilToInt(10f - (Time.time - m_fuoriDal))}", Hud.Rosso, 38f);
             }
-            if (Time.time < m_avvisoFino && m_avviso != null)
-                Hud.Paragrafo(m_avviso, W * 0.5f, H * 0.2f, W * 0.6f, 32f * u, Color.white, true);
+            if (Time.time < m_avvisoFino && !Hud.Avviso(Hud.Posto.Avviso, m_avviso, Color.white, 32f)) m_avvisoFino += Time.deltaTime;   // aspetta il suo posto
         }
     }
 }

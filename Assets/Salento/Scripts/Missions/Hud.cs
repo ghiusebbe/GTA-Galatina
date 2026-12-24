@@ -9,6 +9,7 @@ namespace Salento.Missions
     /// Gli attrezzi con cui si disegna tutta la HUD, in OnGUI: le lettere di tufo del logo (Hud/scritte.png), il testo col contorno,
     /// i tasti, gli inviti "premi F", l'obiettivo, i titoli, il quadrante. Le misure sono in pixel di uno schermo a 1080 righe: si
     /// moltiplicano per <see cref="U"/>. Le y delle scritte sono il piede delle lettere. Immagini: Tools/genera_hud.py.
+    /// Niente si copre: ogni pezzo chiede il suo posto con <see cref="Posa"/> (o lo prende con <see cref="Occupa"/>) prima di disegnarsi.
     /// </summary>
     public static class Hud
     {
@@ -20,6 +21,61 @@ namespace Salento.Missions
         public static float U => Mathf.Clamp(Mathf.Min(Screen.height / 1080f, Screen.width / 1500f), 0.5f, 2.4f);
         /// <summary>Si disegna solo in questo passaggio di OnGUI: negli altri si può uscire subito.</summary>
         public static bool Adesso => Event.current.type == EventType.Repaint;
+
+        // ------------------------------------------------------------------ posti
+
+        /// <summary>I pezzi sullo schermo, dal più importante: chi viene dopo si sposta, o aspetta che si liberi il posto.</summary>
+        public enum Posto
+        {
+            Pannello, Stato, Stelle, Radar, Strumenti, Mirino, Obiettivo, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
+            Avviso, Esiti, Logo, NomeMezzo, NomePaese, Comandi, Guida, Misure, Quanti
+        }
+
+        static readonly Rect[] s_posti = new Rect[(int)Posto.Quanti];
+        static readonly int[] s_quando = new int[(int)Posto.Quanti];      // il fotogramma in cui ognuno si è disegnato
+        static float Aria => 10f * U;
+
+        /// <summary>Il pezzo è sullo schermo (in questo fotogramma o in quello prima: l'ordine degli OnGUI non è fisso).</summary>
+        public static bool Preso(Posto chi) => s_quando[(int)chi] == Time.frameCount || s_quando[(int)chi] == Time.frameCount - 1;
+
+        /// <summary>Segna un pezzo che sta sempre nello stesso posto. Falso se lì, in questo fotogramma, si è già disegnato uno meno importante:
+        /// dal prossimo si sposta lui, fino ad allora non ci si disegna sopra.</summary>
+        public static bool Occupa(Posto chi, Rect r)
+        {
+            s_posti[(int)chi] = r;
+            s_quando[(int)chi] = Time.frameCount;
+            for (int i = (int)chi + 1; i < (int)Posto.Quanti; i++) if (s_quando[i] == Time.frameCount && s_posti[i].Overlaps(r)) return false;
+            return true;
+        }
+
+        static int Urta(Rect r, int fino)
+        {
+            float a = Aria * 0.95f;
+            var largo = new Rect(r.x - a, r.y - a, r.width + 2f * a, r.height + 2f * a);
+            for (int i = 0; i < fino; i++) if (Preso((Posto)i) && s_posti[i].Overlaps(largo)) return i;
+            return -1;
+        }
+
+        /// <summary>Per le scritte attaccate alle persone: vero se lì sotto non c'è la HUD.</summary>
+        public static bool Libero(Rect r) => Urta(r, (int)Posto.Quanti) < 0;
+
+        /// <summary>Cerca posto a un pezzo che vorrebbe stare in r: se c'è già uno più importante si sposta in giù (verso 1) o in su (-1),
+        /// o rinuncia (0). Falso = non c'è posto fra le due altezze: non si disegna, e chi ha un tempo aspetta.</summary>
+        public static bool Posa(Posto chi, ref Rect r, int verso, float dallAlto = 0f, float alFondo = float.MaxValue)
+        {
+            for (int giri = 0; giri < (int)Posto.Quanti; giri++)
+            {
+                if (r.y < dallAlto || r.yMax > Mathf.Min(alFondo, Screen.height)) return false;
+                int i = Urta(r, (int)chi);
+                if (i < 0) return Occupa(chi, r);
+                if (verso == 0) return false;
+                r.y = verso > 0 ? s_posti[i].yMax + Aria : s_posti[i].y - Aria - r.height;
+            }
+            return false;
+        }
+
+        /// <summary>Quanto può essere larga una cosa in mezzo allo schermo senza arrivare alle stelle e ai loro avvisi.</summary>
+        public static float LargoInMezzo => Preso(Posto.Stelle) ? 2f * (s_posti[(int)Posto.Stelle].x - Screen.width * 0.5f - 2f * Aria) : Screen.width * 0.8f;
 
         // ------------------------------------------------------------------ lettere di tufo
 
@@ -157,6 +213,15 @@ namespace Salento.Missions
             return h;
         }
 
+        /// <summary>Quanto è alto un <see cref="Paragrafo"/>.</summary>
+        public static float AltoParagrafo(string s, float larga, float corpo, Mano mano = Mano.Forte)
+        {
+            if (string.IsNullOrEmpty(s)) return 0f;
+            var st = Stile(mano, corpo, true);
+            s_testo.text = Nudo(s);
+            return st.CalcHeight(s_testo, larga);
+        }
+
         /// <summary>Come <see cref="Paragrafo"/>, ma allineato a sinistra: y è il bordo di sotto.</summary>
         public static float Colonna(string s, float x, float y, float larga, float corpo, Color colore)
         {
@@ -217,25 +282,51 @@ namespace Salento.Missions
 
         public static float LargaTasto(string nome, float alto) => Mathf.Max(alto, LargaRiga(nome, alto * 0.74f) + alto * 0.5f);
 
-        /// <summary>"[F] Sali su Fiet Pandora", centrato in cx.</summary>
-        public static void Invito(KeyCode tasto, string testo, float cx, float yc, float corpo)
+        static float LargoInvito(KeyCode tasto, string testo, float corpo) => LargaTasto(Comandi.Nome(tasto), corpo * 1.15f) + corpo * 0.42f + LargaRiga(testo, corpo);
+
+        static void Invito(KeyCode tasto, string testo, float cx, float yc, float corpo)
+        {
+            string nome = Comandi.Nome(tasto);
+            float x = cx - LargoInvito(tasto, testo, corpo) * 0.5f;
+            x += Tasto(nome, x, yc, corpo * 1.15f) + corpo * 0.42f;
+            Riga(testo, x, yc + corpo * 0.36f, corpo, Color.white);
+        }
+
+        /// <summary>"[F] Sali su Fiet Pandora", in basso al centro: sopra i sottotitoli, se qualcuno parla.</summary>
+        public static void Invito(KeyCode tasto, string testo)
         {
             if (!Adesso) return;
-            string nome = Comandi.Nome(tasto);
-            float alto = corpo * 1.15f, stacco = corpo * 0.42f, x = cx - (LargaTasto(nome, alto) + stacco + LargaRiga(testo, corpo)) * 0.5f;
-            x += Tasto(nome, x, yc, alto) + stacco;
-            Riga(testo, x, yc + corpo * 0.36f, corpo, Color.white);
+            float u = U, corpo = 33f * u, larga = LargoInvito(tasto, testo, corpo), alto = 48f * u;
+            float troppo = larga / (Screen.width - 780f * u);        // fra il radar e il quadrante
+            if (troppo > 1f) { corpo /= troppo; larga /= troppo; }
+            var r = new Rect((Screen.width - larga) * 0.5f, Screen.height - 190f * u - alto, larga, alto);
+            if (Posa(Posto.Salire, ref r, -1, Screen.height * 0.3f)) Invito(tasto, testo, r.center.x, r.center.y - 2f * u, corpo);
         }
 
         /// <summary>L'invito davanti a un luogo o a chi dà una missione: titolo, che cosa è, e il tasto.</summary>
         public static void InvitoLuogo(string titolo, Color colore, string sotto, KeyCode tasto, string azione)
         {
             if (!Adesso) return;
-            float u = U, cx = Screen.width * 0.5f, y = Screen.height * 0.62f;
-            Riga(titolo, cx, y, 40f * u, colore, 0.5f, Mano.Penna);
-            y += 12f * u;
-            if (!string.IsNullOrEmpty(sotto)) y += Paragrafo(sotto, cx, y, Screen.width * 0.5f, 27f * u, Color.white, true) + 4f * u;
-            Invito(tasto, azione, cx, y + 26f * u, 30f * u);
+            float u = U, posto = 700f * u, cx = Screen.width * 0.5f;
+            float corpo = 40f * u * Mathf.Min(1f, posto / Mathf.Max(1f, LargaRiga(titolo, 40f * u, Mano.Penna)));
+            float hs = AltoParagrafo(sotto, posto, 27f * u), alto = 60f * u + hs + 48f * u;
+            float larga = Mathf.Max(LargaRiga(titolo, corpo, Mano.Penna), Mathf.Min(posto, LargaRiga(sotto, 27f * u)), LargoInvito(tasto, azione, 30f * u));
+            var r = new Rect(cx - larga * 0.5f, Screen.height * 0.62f - 44f * u, larga, alto);
+            if (!Posa(Posto.Luogo, ref r, -1, Screen.height * 0.3f)) return;
+            Riga(titolo, cx, r.y + 44f * u, corpo, colore, 0.5f, Mano.Penna);
+            Paragrafo(sotto, cx, r.y + 56f * u, posto, 27f * u, Color.white, true);
+            Invito(tasto, azione, cx, r.y + 60f * u + hs + 24f * u, 30f * u);
+        }
+
+        /// <summary>Una riga in alto, sotto l'obiettivo: avvisi del lavoro, del jet. Falso se per ora non c'è posto.</summary>
+        public static bool Avviso(Posto chi, string testo, Color colore, float corpo)
+        {
+            if (!Adesso || string.IsNullOrEmpty(testo)) return true;
+            float u = U, posto = Mathf.Min(Screen.width * 0.6f, LargoInMezzo), alto = AltoParagrafo(testo, posto, corpo * u), larga = Mathf.Min(posto, LargaRiga(testo, corpo * u));
+            var r = new Rect((Screen.width - larga) * 0.5f, Screen.height * 0.15f, larga, alto);
+            if (!Posa(chi, ref r, 1, 0f, Screen.height * 0.62f)) return false;
+            Paragrafo(testo, Screen.width * 0.5f, r.y, posto, corpo * u, colore, true);
+            return true;
         }
 
         // ------------------------------------------------------------------ obiettivo e titoli
@@ -248,9 +339,12 @@ namespace Salento.Missions
         public static void Obiettivo(string testo, float? distanza, float verso, float secondi)
         {
             if (!Adesso) return;
-            float u = U, cx = Screen.width * 0.5f, y = 24f * u;
-            if (!string.IsNullOrEmpty(testo)) y += Paragrafo(testo, cx, y, Mathf.Max(Screen.width * 0.34f, Screen.width - 1010f * u), 34f * u, Color.white, true) + 36f * u;
-            else y += 30f * u;
+            float u = U, cx = Screen.width * 0.5f, y = 22f * u, posto = Screen.width - 1010f * u, alto = AltoParagrafo(testo, posto, 34f * u);
+            bool riga = distanza.HasValue || secondi >= 0f;
+            float larga = Mathf.Max(Mathf.Min(posto, LargaRiga(testo, 34f * u)), 300f * u);
+            if (!Occupa(Posto.Obiettivo, new Rect(cx - larga * 0.5f, y, larga, alto + (riga ? 46f * u : 0f)))) return;
+            Paragrafo(testo, cx, y, posto, 34f * u, Color.white, true);
+            y += alto + 38f * u;
 
             float wd = 0f, wt = 0f;
             if (distanza.HasValue)
@@ -286,34 +380,48 @@ namespace Salento.Missions
             }
         }
 
-        /// <summary>Titolo grande in mezzo allo schermo: sopra, in rosso, il nome in dialetto; sotto una riga, o il guadagno in verde.</summary>
-        public static void Titolo(string titolo, string sopra, string sotto, Color colore, float y, float alfa)
+        /// <summary>Titolo grande, sopra il centro dello schermo: sopra, in rosso, il nome in dialetto; sotto una riga, o il guadagno in verde.
+        /// Falso se per ora non c'è posto.</summary>
+        public static bool Titolo(Posto chi, string titolo, string sopra, string sotto, Color colore, float alfa)
         {
-            if (!Adesso || string.IsNullOrEmpty(titolo)) return;
-            float u = U, W = Screen.width, cx = W * 0.5f;
+            if (!Adesso || string.IsNullOrEmpty(titolo)) return true;
+            if (chi == Posto.Titolo && Preso(Posto.Cartello)) return false;         // un titolo alla volta: prima "Arrestato", poi "Missione fallita"
+            float u = U, W = Screen.width, cx = W * 0.5f, posto = LargoInMezzo - (Preso(Posto.Stelle) ? 60f * U : 0f);
+            bool frase = titolo.Length > 34, premio = !string.IsNullOrEmpty(sotto) && sotto[0] == '+' && sotto.Length < 12;      // una frase intera si legge meglio nel carattere dei sottotitoli
+            float cap = 96f * u, penna = 58f * u, hSopra = 0f, hTitolo, larga, sub = Mathf.Min(posto, W * 0.6f);
+            if (frase) { larga = Mathf.Min(posto, W * 0.62f); hTitolo = AltoParagrafo(titolo, larga, 46f * u); }
+            else
+            {
+                larga = LargaScritta(titolo, cap);
+                if (larga > posto) { cap *= posto / larga; larga = posto; }
+                if (!string.IsNullOrEmpty(sopra))
+                {
+                    float l = LargaRiga(sopra, penna, Mano.Penna);
+                    if (l > posto) { penna *= posto / l; l = posto; }
+                    larga = Mathf.Max(larga, l); hSopra = penna + 10f * u;
+                }
+                hTitolo = cap * 1.4f;             // sopra ci stanno gli accenti, sotto la coda della Q
+            }
+            float hSotto = string.IsNullOrEmpty(sotto) ? 0f : premio ? 66f * u : AltoParagrafo(sotto, sub, 34f * u) + 6f * u;
+            if (hSotto > 0f && !premio) larga = Mathf.Max(larga, Mathf.Min(sub, LargaRiga(sotto, 34f * u)));
+
+            var r = new Rect(cx - larga * 0.5f, Screen.height * 0.37f - cap * 1.2f - hSopra, larga, hSopra + hTitolo + hSotto);
+            if (!Posa(chi, ref r, 1, 0f, Screen.height * 0.82f)) return false;
+            Color Con(Color c) { c.a *= alfa; return c; }
             var velo = Immagine("velo");
             if (velo != null)
             {
                 GUI.color = new Color(1f, 1f, 1f, 0.55f * alfa);
-                GUI.DrawTexture(new Rect(0f, y - 210f * u, W, 340f * u), velo);
+                GUI.DrawTexture(new Rect(r.x - 100f * u, r.y - 40f * u, r.width + 200f * u, r.height + 80f * u), velo);
                 GUI.color = Color.white;
             }
-            Color Con(Color c) { c.a *= alfa; return c; }
-            if (titolo.Length > 34)      // una frase intera: si legge meglio nel carattere dei sottotitoli
-            {
-                Paragrafo(titolo, cx, y + 20f * u, W * 0.62f, 46f * u, Con(colore));
-                y -= 40f * u;
-            }
-            else
-            {
-                float cap = 96f * u, larga = LargaScritta(titolo, cap);
-                if (larga > W * 0.8f) cap *= W * 0.8f / larga;
-                Scritta(titolo, cx, y, cap, Con(colore), 0.5f);
-                Riga(sopra, cx, y - cap - 18f * u, 58f * u, Con(Rosso), 0.5f, Mano.Penna);
-            }
-            if (string.IsNullOrEmpty(sotto)) return;
-            if (sotto[0] == '+' && sotto.Length < 12) Scritta(sotto, cx, y + 70f * u, 48f * u, Con(Verde), 0.5f);
-            else Paragrafo(sotto, cx, y + 26f * u, W * 0.6f, 34f * u, Con(sotto[0] == '+' ? Verde : Color.white), true);
+            if (hSopra > 0f) Riga(sopra, cx, r.y + penna, penna, Con(Rosso), 0.5f, Mano.Penna);
+            float y = r.y + hSopra + hTitolo;
+            if (frase) Paragrafo(titolo, cx, y, Mathf.Min(posto, W * 0.62f), 46f * u, Con(colore));
+            else Scritta(titolo, cx, y - cap * 0.2f, cap, Con(colore), 0.5f);
+            if (premio) Scritta(sotto, cx, y + 54f * u, 48f * u, Con(Verde), 0.5f);
+            else if (hSotto > 0f) Paragrafo(sotto, cx, y + 2f * u, sub, 34f * u, Con(sotto[0] == '+' ? Verde : Color.white), true);
+            return true;
         }
 
         // ------------------------------------------------------------------ strumenti
@@ -342,12 +450,13 @@ namespace Salento.Missions
             var fondo = Immagine(immagine);
             var lancetta = Immagine("lancetta");
             if (fondo == null || lancetta == null) return;
+            Occupa(Posto.Strumenti, new Rect(cx - 186f * u, cy - 140f * u, 326f * u, 280f * u));
             GUI.DrawTexture(new Rect(cx - lato * 0.5f, cy - lato * 0.5f, lato, lato), fondo);
             var icona = spia > 0 ? Immagine("spia") : null;
             if (icona != null && (spia == 1 || Mathf.Repeat(Time.time, 0.6f) < 0.4f))
             {
                 GUI.color = spia == 1 ? Tufo : Rosso;
-                GUI.DrawTexture(new Rect(cx - 23f * u, cy - 70f * u, 46f * u, 46f * u), icona);
+                GUI.DrawTexture(new Rect(cx - 181f * u, cy + 88f * u, 46f * u, 46f * u), icona);     // fuori dal quadrante, dove non passa la lancetta
                 GUI.color = Color.white;
             }
             Scritta(Numero(numero), cx, cy + 83f * u, 34f * u, Panna, 0.5f);
