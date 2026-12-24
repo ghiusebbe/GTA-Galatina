@@ -1,0 +1,20 @@
+{
+ "_note": "x lungo la facciata est (positivo verso nord), z da terra, d verso est; 0 = 5 m davanti al centro della torre (il punto del luogo). Le quattro macchine e gli spigoli della torre sono risolti insieme: pianta quadrata, scala controllata con ortofoto, OpenStreetMap e conci da 25 cm; scarti 2-3,5 pixel su 1920. Foto elencate in LEGGIMI.md.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "facciata_2023": {"file": "R.jpg", "lato": [1920, 2880], "camera": [1.547212, -0.124366, -0.010694, 0.011642, 0.084, 1.688, 36.103, 0.0, 0.0]},
+  "facciata_2008": {"file": "f01.jpg", "lato": [1920, 1280], "camera": [0.871458, -0.201096, -0.042777, -0.00575, 1.361, 1.597, 39.96, 0.0, 0.0]},
+  "sinistra_2008": {"file": "f00.jpg", "lato": [1920, 1280], "camera": [0.824551, -0.181625, -0.383654, -0.017396, -10.346, 1.951, 31.374, 0.0, 0.0]},
+  "tramonto_2012": {"file": "g3.jpg", "lato": [500, 667], "camera": [1.420584, -0.136548, -0.191006, -0.009203, -3.737, 1.59, 30.873, 0.0, 0.0]}
+ }
+}
