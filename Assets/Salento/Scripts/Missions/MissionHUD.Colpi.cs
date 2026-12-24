@@ -20,8 +20,9 @@ namespace Salento.Missions
 
         const float DuraColpo = 1.6f, Vicini = 58f;                 // due archi più vicini di così si toccano: diventano uno
         const float LargoColpo = 176f, AltoColpo = 88f;             // una casella di colpo.png, in misure di Hud.U
-        const float OpacoColpo = 0.6f;                              // un po' sbiadito: si nota con la coda dell'occhio e lascia vedere dietro
-        static readonly float[] s_giri = { 240f, 280f, 200f, 160f, 320f, 120f };      // quanto lontano dal centro: il primo libero
+        const float OpacoColpo = 0.4f;                              // sbiadito: si nota con la coda dell'occhio e lascia vedere dietro
+        const float GiroLargo = 430f, GiroAlto = 285f;              // girano su un'ellisse, larga come lo schermo: lontani dal centro da ogni parte
+        static readonly float[] s_giri = { 1f, 0.92f, 1.08f, 0.84f, 0.74f, 0.62f, 0.5f };      // se lì c'è già qualcosa, quanto più vicino o lontano: il primo libero
 
         readonly Colpo[] m_colpi = new Colpo[4];
         readonly Vector2[] m_colpiPosti = new Vector2[4];
@@ -119,9 +120,11 @@ namespace Salento.Missions
                 float k = u * Mathf.Lerp(0.88f, 1.12f, c.forza) * (1f + 0.22f * Mathf.Clamp01(1f - (Time.time - c.botta) / 0.14f));
                 // quanto è larga e alta la figura girata, senza l'alone
                 float mx = (Mathf.Abs(cos) * 78f + Mathf.Abs(sen) * 28f) * k, my = (Mathf.Abs(sen) * 78f + Mathf.Abs(cos) * 28f) * k;
+                float largo = Mathf.Min(GiroLargo * u, W * 0.33f), alto = GiroAlto * u;
+                float ellisse = largo * alto / Mathf.Sqrt(alto * alto * sen * sen + largo * largo * cos * cos);
                 for (int g = 0; g < s_giri.Length; g++)
                 {
-                    float giroU = s_giri[g] * u;
+                    float giroU = s_giri[g] * ellisse;
                     var p = new Vector2(centro.x + sen * giroU, centro.y - cos * giroU);
                     var posto = new Rect(p.x - mx, p.y - my, 2f * mx, 2f * my);
                     if (posto.x < 0f || posto.y < 0f || posto.xMax > W || posto.yMax > H) continue;

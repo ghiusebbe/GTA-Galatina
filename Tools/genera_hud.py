@@ -612,7 +612,7 @@ def ruota(quali=range(4, 9), lato=768):
 
 def colpi():
     """Hud/colpo.png: l'arco che punta verso chi ha colpito, rosso se l'hai preso tu e ambra se l'ha preso il mezzo. Punta in alto; il gioco
-    lo gira attorno al mirino, a 240 dal centro (le misure sono quelle di Hud.U). Hud/dolore.png: il rosso ai bordi dello schermo."""
+    lo gira attorno al mirino; la curva è quella di un cerchio di 240 (le misure sono quelle di Hud.U). Hud/dolore.png: il rosso ai bordi dello schermo."""
     s, k, larga, alta, raggio, meta = 4, 2, 176, 88, 240, 18.2
     w, h = larga * k * s, alta * k * s
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
