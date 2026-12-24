@@ -597,7 +597,7 @@ namespace Salento.Missions
                 GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), s_px);
                 GUI.color = Color.white;
             }
-            if (m_stato != Stato.Dentro || m_vicino == Punto.Niente || PlayerController.UiOpen) return;
+            if (m_stato != Stato.Dentro || m_vicino == Punto.Niente || PlayerController.UiOpen || PlayerController.CutsceneActive) return;
             string cosa = m_vicino switch
             {
                 Punto.Porta => "Esci",
