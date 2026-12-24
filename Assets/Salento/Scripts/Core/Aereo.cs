@@ -306,7 +306,7 @@ namespace Salento.Core
                     var ped = h.collider.GetComponentInParent<Ped>();
                     if (ped != null)
                     {
-                        if (ped != Driver && !ped.IsDead && vel.sqrMagnitude > 16f) ped.Damage(vel.magnitude * 5f, Driver);
+                        if (ped != Driver && !ped.IsDead && vel.sqrMagnitude > 16f) ped.Damage(vel.magnitude * 5f, Driver, m_pos);
                         continue;
                     }
                     if (h.collider.GetComponent<Sbarra>() != null) continue;             // si sfonda
@@ -333,7 +333,11 @@ namespace Salento.Core
         public void Danni(float quanto, Ped da)
         {
             if (IsWrecked) return;
-            if (da != null) m_colpevole = da;
+            if (da != null)
+            {
+                m_colpevole = da;
+                Ped.MezzoColpito(this, quanto, da.transform.position);
+            }
             // un colpo vale un quarto di quello che fa a una persona: ci vogliono una quarantina di colpi di mitraglietta
             Health -= da != null ? quanto * 0.25f : quanto;
             if (Health <= 0f) Esplodi();
