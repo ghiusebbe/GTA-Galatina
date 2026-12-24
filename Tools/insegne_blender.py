@@ -150,7 +150,8 @@ def forma(anelli, mat, z=0., alto=.02, smusso=.006, x=0., y=0.):
     bpy.context.scene.collection.objects.link(o)
 
 
-def tubi(linee, mat, z, raggio, x=0., y=0.):
+def tubi(linee, mat, z, raggio, x=0., y=0., fine=1.):
+    """Tubi lungo le linee date. fine: quanto è grosso l'ultimo punto rispetto al primo (0,2 per code, tentacoli, rami)."""
     cu = bpy.data.curves.new("tubi", "CURVE")
     cu.dimensions, cu.bevel_depth, cu.bevel_resolution, cu.use_fill_caps = "3D", raggio, 5, True
     for a in linee:
@@ -158,8 +159,8 @@ def tubi(linee, mat, z, raggio, x=0., y=0.):
         s.use_cyclic_u = len(a) > 3 and math.dist(a[0], a[-1]) < 1e-4                         # un anello si chiude davvero: coi due capi accostati resta un taglietto
         a = a[:-1] if s.use_cyclic_u else a
         s.points.add(len(a) - 1)
-        for p, (px, py) in zip(s.points, a):
-            p.co = (px + x, py + y, z, 1)
+        for i, (p, (px, py)) in enumerate(zip(s.points, a)):
+            p.co, p.radius = (px + x, py + y, z, 1), 1 + (fine - 1) * i / max(1, len(a) - 1)
     cu.materials.append(mat)
     bpy.context.scene.collection.objects.link(bpy.data.objects.new("tubi", cu))
 
