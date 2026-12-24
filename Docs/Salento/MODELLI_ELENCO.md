@@ -211,9 +211,10 @@ Gli ultimi fatti:
 | Don Totò | `don_toto` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: baffi e barba bianchi, pelle cotta dal sole, gilet, camicia a righe e cappello di paglia modellato; 7.458 triangoli; da guardare se il cappello tocca il tetto delle auto basse |
 | Mamma Nzina | `mamma_nzina` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: capelli brizzolati, camicetta a fiorellini, grembiule bordeaux; 7.544 triangoli |
 | La commissaria | `commissaria` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: tailleur blu scuro, caschetto grigio, occhiali; 8.903 triangoli; da guardare in Unity la trasparenza delle lenti |
+| Nonna Tetta | `nonna_tetta` | scritto, da provare in gioco | 24/12/2026: invecchiata sul modello che c'era già, da una quarantina d'anni a ottanta passati: capelli bianchi, rughe, borse, macchie, labbra sottili; stesso corpo e stessi vestiti (cardigan e jeans), triangoli uguali |
 | Terzo scagnozzo: Guardia Li Fiacchi e un ladro del porto | `scagnozzo_03` | scritto, da provare in gioco | 23/12/2026, da Rocketbox: il più grosso e vecchio dei tre, corpo appesantito, rasato, barba corta, cicatrice sul sopracciglio, taranta tatuata sul collo, felpa scura; 7.068 triangoli |
 
-Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py`; la ricetta è in `Modelli/personaggi/folla_salento.json`.
+Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py` (`--gioco` ritocca le texture già nel gioco, senza rifare il modello); la ricetta è in `Modelli/personaggi/folla_salento.json`.
 
 ## Veicoli
 
