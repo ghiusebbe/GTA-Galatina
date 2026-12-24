@@ -746,7 +746,10 @@
     "quoteSbagliate": [[[-20, 206], [-19, 200], [-15, 187], [-12, 186], [0, 187], [11, 188], [15, 190], [16, 193], [15, 197], [-7, 222], [-10, 224], [-14, 222], [-17, 216], [-19, 211], [-20, 208]]]
   },
   "portocesareo": {"curve": true},
-  "torrecolimena": {"quoteSbagliate": [[[170, -48], [259, -48], [259, -5], [170, -5]]]},
+  "torrecolimena": {
+    "_noteRiva": "Il lungomare corre a 20-40 m dagli scogli e nel DBT non c'è nessun muro di riva, solo un muretto di 50 m sul ciglio della passeggiata: non è una marina a due piani come San Foca. rivaVera = metri dalla linea di costa oltre i quali il terreno resta alla quota misurata invece di scendere a zero; spiaggia, banchina del porticciolo e 25 m attorno restano a zero.",
+    "rivaVera": 6,
+    "quoteSbagliate": [[[170, -48], [259, -48], [259, -5], [170, -5]]]},
   "lecce": {
     "quoteSbagliate": [[[-694, -697], [-686, -697], [-672, -713], [-662, -707], [-672, -676], [-684, -676], [-694, -686]],
       [[-393, -1043], [-391, -1047], [-386, -1053], [-383, -1054], [-289, -1085], [-260, -1090], [-252, -1090], [-248, -1088], [-237, -1080], [-235, -1076], [-237, -1052], [-238, -1048], [-244, -1045], [-276, -1032], [-319, -1020], [-374, -1006], [-390, -1012], [-392, -1016]],
