@@ -78,7 +78,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   aeroporto.py          pianta della base aerea di Galatina dai dati veri (Tools/sorgenti/aeroporto): aeroporto.json e la sagoma del luogo
   avieri_divisa.py      divisa mimetica degli avieri, ridipinta su quella dei carabinieri
   genera_rilievo.py     quote vere del terreno (rilievo.bytes): rilanciarlo se cambiano costa, paesi, luoghi, strade o mura
-  quote_vie.py          quote vere di vie, case e muri di un paese dal DBT della Regione Puglia (Tools/dbt_cache/<paese>_quote.json, per ora Ugento, Casarano, Tuglie, Santa Maria al Bagno, Castro, Gallipoli, Leuca e Otranto; con --riva anche scogli, spiagge e moli in <paese>_riva.json): se il file c'è, genera_rilievo.py lo usa
+  quote_vie.py          quote vere di vie, case e muri di un paese dal DBT della Regione Puglia (Tools/dbt_cache/<paese>_quote.json, tutti i paesi tranne Torre Colimena; con --riva anche scogli, spiagge e moli in <paese>_riva.json): se il file c'è, genera_rilievo.py lo usa
   monumenti.py          la forma vera di ogni monumento (statua, busto, croce, caduti...) da OpenStreetMap; lo usa dettagli_citta.py
   natura_paesi.py       verde vero dentro un paese, albero per albero, con spiagge, scoglio, sentieri e scalinate (Leuca, le sei marine e Melpignano): sempre per ultimo, dopo viabilita.py; dove i colori ingannano, zone a mano in Tools/sorgenti/natura_zone.json (--solo-zone)
   genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia
