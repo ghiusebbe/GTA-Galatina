@@ -209,7 +209,7 @@ def liberi(nome, d, mondo, cos0):
             out.append([(x + (r + 0.5) * math.cos(k * math.pi / 8), y + (r + 0.5) * math.sin(k * math.pi / 8)) for k in range(16)])
     # torri, bastioni e fossati di una città murata (terrapieni.py): il DBT li dà per edifici, ma nel gioco sono mura (Mura.cs)
     f = json.load(open(os.path.join(QUI, "sorgenti", "terrapieni.json"), encoding="utf-8")).get(nome, {})
-    out += [allarga(aperto(g["giro"]), 0.5) for g in f.get("strati", []) if g["genere"] in ("torre", "basamento", "fossato")]
+    out += [allarga(aperto(g["giro"]), 0.5) for g in f.get("strati", []) if g["genere"] in ("torre", "basamento", "fossato", "cava")]
     # stazione e banchina, come le sgombera ferrovia.py (toglierebbe tutta la casa che le tocca)
     f = json.load(open(os.path.join(QUI, "sorgenti", "ferrovia.json"), encoding="utf-8"))["scali"].get(nome, {})
     if f.get("fabbricato"):

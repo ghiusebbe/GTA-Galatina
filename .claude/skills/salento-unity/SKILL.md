@@ -63,6 +63,7 @@ poi cerca `error CS` nel log.
   `SalentoWorld` dà al gioco (`TryGetPoi`, `GetTownCenter`, `FindFreeSpot`) sono già alla quota vera; dentro i
   costruttori non usarne la `y`. Dentro le mura di Gallipoli e Otranto `Rilievo.Quota` dà lo strato più alto (su un ponte, il ponte; per il suolo sotto: `QuotaStrato`); `QuotaBassa` è il terreno ai piedi
   del muro (riva, moli). Mai scrivere `y = 0` per dire "a terra".
+  Vicino a un muro di sostegno controlla `Rilievo.StessoPiano`: un oggetto sul filo resta metà sopra e metà sotto.
 - Niente `Find`, `FindObjectOfType` o `GetComponent` dentro `Update`: prendi i riferimenti una volta e tienili.
 - Gli strumenti dell'editor vanno in `Scripts/Editor/` con `[MenuItem("Salento/...")]`.
 - Testi visibili al giocatore in italiano (o dialetto con traduzione, vedi la skill `salento-missioni`).

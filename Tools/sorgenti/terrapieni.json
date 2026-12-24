@@ -91,6 +91,9 @@
     ]
   },
   "otranto": {
+    "curve": true,
+    "curveDalleVie": 30,
+    "_noteCurve": "Valli e colline attorno: curve di livello della Carta Tecnica (Tools/ctr_cache/otranto_curve.json); 30 m dalle vie perché la tangenziale e Via Cannime corrono in trincea o a mezza costa e con 22 si storcevano.",
     "nome": "Otranto vecchia",
     "misurato": true,
     "lungomare": [
@@ -209,6 +212,7 @@
     ]
   },
   "tuglie": {
+    "curve": true,
     "_note": "Piazza Garibaldi: la piazza a 78,4 m, la strada alta dietro il muro ad archi (84,1 in cima alla scalinata, 83,3 all'angolo della chiesa) e la via che scende dietro la chiesa fino a 80,8. Quote dal Database Topografico. Misure in metri dalla facciata della Chiesa Madre (x a destra, d verso la piazza): Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md. Muri, scalinata e parapetti: Modelli/tuglie_terrazza.py. I nodi oltre i 400 m sono le vie verso la stazione, che la provinciale e i binari tiravano su o giù anche di sei metri.",
     "pesoCortili": 0.3,
     "assi": {"origine": [-19.807, -41.149], "heading": 27.043},
@@ -236,6 +240,8 @@
     ]
   },
   "casarano": {
+    "curve": true,
+    "curveDalleVie": 28,
     "_note": "Via Roma corre quasi in piano fra 101,8 e 103,2 m; la collina di Via Vitali sta due metri e mezzo più su, corte II Vitali uno, Via Principe Amedeo scende di poco. Piazza Umberto I: il viale e il passeggio alberato stanno fino a un metro e mezzo sopra la strada lungo le case, col muro e una scala. Corte III Mazzini scende fra due muri. Quote dei vertici del Database Topografico della Regione Puglia, metri dal centro del paese: Tools/sorgenti/casarano_via_roma/LEGGIMI.md. I giri stanno 22 cm dentro le facciate. Dove la via si torce i livelli sono triangoli coi vertici in comune. Scale e muri: Tools/modelli/casarano_scalinate.py, che legge da qui le quote (rampe 6 cm sotto i gradini).",
     "pesoCortili": 0.3,
     "strati": [
@@ -404,6 +410,7 @@
     ]
   },
   "ugento": {
+    "curve": true,
     "_note": "Il castello e Via Castello stanno due metri e più sopra Via dei Cesari, che è in cresta; Via Monterotto corre fra le due, e verso levante i vicoli scendono a gradini. Quote dei vertici del Database Topografico della Regione Puglia, metri dal centro del paese: Tools/sorgenti/ugento_muri/LEGGIMI.md. I muri, i parapetti e le scale sono il modello ugento_muri (Tools/modelli/ugento_muri.py), che legge da qui le quote. Le rampe stanno 6 cm sotto lo spigolo interno dei gradini. La cattedrale e il castello hanno un livello loro, nascosto dentro i muri (per il castello anche sotto il cortile e fino alla soglia del portone): così il gioco spiana solo quello (Rilievo.Spiana) e le vie attorno restano in discesa.",
     "strati": [
       {"nome": "castello, sotto il pavimento e il cortile", "quota": 103.7,
@@ -518,6 +525,13 @@
     "giunti": [[[413.86, 9.8], [413.86, -31.0]], [[413.0, -32.6], [400.0, -45.6]], [[406.0, 9.9], [413.0, 9.9]]],
     "muriVia": [[253.0, -43.8], [295.2, -49.8], [273.7, -64.2], [297.8, -27.8]],
     "vieVia": [[282.3, -48.6], [291.1, -28.6], [276.9, -32.9]],
+    "_noteSantuario": "Punta Mèliso (24/12/2026), a mano. curve = il terreno passa anche per le curve di livello della Carta Tecnica (altezze_ctr.py --curve leuca): senza, i pendii dove non ci sono vie né case erano sbagliati anche di 20 m, e mancavano i due canaloni a ponente. quoteSbagliate = giri dentro cui le quote del DBT sono sbagliate all'origine e non si usano: il recinto del faro (da 15 a 45 m, quando le curve e la Carta Tecnica dicono 55-58) e una casetta a levante; sono sbagliate allo stesso modo anche le linee della Carta Tecnica, che infatti non si usano. quotePiu = via Pireca accanto al faro, che non ha misure: quote fra il piazzale (60) e la curva dei 55 metri che le passa sotto (gli ultimi quattro sono nodi della griglia, tenuti alti a ponente perché la strada non penda di lato). stratiAMano = strati che si aggiungono a quelli della cascata: la basilica ha il pavimento alla quota del piazzale, mentre dietro la terra scende di 3-4 m; il giro sta 40 cm dentro i suoi muri, che nel modello scendono fino a terra. Il piazzale e il recinto del faro sono in piano con la 'spianata' di world.json.",
+    "curve": true,
+    "quoteSbagliate": [[[428, -104], [492, -104], [492, -137], [428, -137]], [[564, -33], [589, -33], [589, -54], [564, -54]]],
+    "quotePiu": [[404.6, -70, 60], [404.7, -79, 59.6], [405.5, -89, 58.8], [409, -98, 57.9], [412, -107, 57.3], [415, -117, 57.1], [418, -126, 56.9], [424, -136, 56.5], [432, -145, 56], [413.86, -106.75, 57.3], [413.86, -131.75, 56.8], [388.86, -81.75, 57], [388.86, -106.75, 54]],
+    "stratiAMano": [
+      {"nome": "basilica", "quota": 59.5, "giro": [[487.0, -58.5], [492.9, -58.5], [492.9, -61.4], [523.1, -61.4], [523.1, -34.2], [488.4, -34.2], [488.4, -39.1], [487.0, -39.1]]}
+    ],
     "_noteMare": "Attorno alla cascata (dic 2026), a mano: il lungomare Colombo col belvedere, il piazzale sulla punta fra i due porticcioli, e la via del porto con la rotonda. Fili: muri del Database Topografico della Regione Puglia (strato 15), quote della cima = quella della via misurata lì accanto (dbt_cache/leuca_quote.json: nel DBT la cima del muro è quella del parapetto, 'parapetti'). Terra a sinistra del filo; vale il primo livello che contiene il punto, e la cascata viene prima di tutti. varchi = facciate di case sul muro, o il cordolo del piazzale: niente muretto. passi = dove una via scende senza muro (la strada per la spiaggia, quella per il porto). rifai = la punta di roccia fra i due porticcioli e il giardino accanto, alti a pochi metri dall'acqua. Stimati: il bordo del piazzale verso la via (posizione dalla foto aerea), le quote della punta senza vie e degli spiazzi sotto il lungomare a levante (quote).",
     "misurato": true,
     "parapetti": true,
@@ -530,6 +544,10 @@
     "muriBassi": 1.2
   },
   "castro": {
+    "curve": true,
+    "curveDalleVie": 28,
+    "_noteCurve": "Colline attorno: curve di livello della Carta Tecnica (Tools/ctr_cache/castro_curve.json). quotePiu: il sentiero del porto e quello della Zinzulusa, che nel gioco passano più vicini alla scogliera, e tre nodi accanto alla litoranea a est (quote DBT della strada).",
+    "quotePiu": [[309, -226, 0.7], [318, -222, 2.5], [326.97, -215.37, 6], [627, 109.6, 33], [602, 134.6, 34.5], [351.97, -115.37, 64], [326.97, -115.37, 59.3], [351.97, -140.37, 61.5]],
     "_note": "Castro alta: castello e cattedrale hanno sotto un piano loro (basamento), mezzo metro dentro i muri del modello, così il gioco non spiana le vie attorno (la strada di ponente è 7-8 m più in basso del castello); attorno = fin dove, dai due monumenti, si leggono le quote misurate. Il torrione sta sul pendio vero (terrenoVero in world.json). Castro Marina: la spiaggia e il porto in basso, poi la strada che scende al porto, la piazza coi giardini e il parcheggio sopra il porto, e in cima il borgo della marina: cinque terreni uno sopra l'altro, fino a 25 m di salto in poco più di trenta. Fili e quote della cima dei muri: Database Topografico della Regione Puglia (strato 15, muri e scarpate; terza misura = quota della cima), con le vie e i piedi delle case di dbt_cache/castro_quote.json. Dal più alto al più basso: vale il primo livello che contiene il punto. Stimati: il piede del muro sulla spiaggia (quote), la cima fra la piazza e il giardino sopra il porto (112-125, -183/-203), il fianco a levante del parcheggio, e il giardino dietro il muro del camminamento, che in realtà è 3-5 m più basso del muro (qui è pari). I lati senza muretto sono dove il muro è la facciata di una casa. Le scale vere salgono dal porto al camminamento con una svolta: qui è una rampa sola. Rampa Italia: percorso di OpenStreetMap semplificato, quote dei pianerottoli stimate da quelle misurate attorno.",
     "misurato": true,
     "attorno": 90,
@@ -564,6 +582,8 @@
     ]
   },
   "santamaria": {
+    "curve": true,
+    "curveDalleVie": 28,
     "_note": "Marina col lungomare in alto e la riva in basso (dic 2026). Il filo è il muro di sostegno, con la terra a sinistra: OpenStreetMap (barrier=city_wall) e, davanti al ristorante di Santa Caterina e sul belvedere a sud, il bordo misurato del DBT. dietro = da dove finisce il filo si torna all'inizio passando nel paese, ad almeno 70 m dal muro: lì i due livelli hanno la stessa quota. Quote: dbt_cache/santamaria_quote.json (vie) e santamaria_riva.json (scogli, spiagge, moli), da quote_vie.py. Il piede del muro non è misurato dappertutto: dove manca è stimato dalla distanza dal mare. varchi = capi delle rampe; scale = un punto per ogni scaletta che scende agli scogli (la fa il gioco), con la larghezza; muriBassi = quanto sono alti gli altri muri della stessa linea (moli)",
     "lungomare": [
       {"nome": "Santa Caterina", "dietro": [[80, 84], [80, 230], [10, 330], [-60, 420], [-130, 540], [-300, 520], [-420, 470], [-560, 480], [-635, 428], [-700, 372], [-735, 300]],
@@ -576,8 +596,144 @@
     "muriBassi": 1.2,
     "rampe": [
       {"nome": "parcheggio del molo di Santa Caterina", "largo": 4.8, "senza": -1, "punti": [[-385.6, 272.4, 5.4], [-376.5, 277.6, 4.5], [-368.0, 282.2, 3.16]]},
-      {"nome": "spiaggia di Santa Caterina", "largo": 3.6, "senza": -1, "punti": [[-197.5, 458.0, 4.4], [-194.3, 451.5, 3.3], [-192.4, 440.0, 1.6], [-191.4, 430.0, 0.59]]},
+      {"nome": "spiaggia di Santa Caterina", "largo": 3.6, "senza": -1, "punti": [[-197.5, 458.0, 4.69], [-194.3, 451.5, 3.45], [-192.4, 440.0, 1.6], [-191.4, 430.0, 0.59]]},
       {"nome": "molo e spiaggia di Santa Maria", "largo": 5.0, "punti": [[437.3, -626.0, 3.87], [436.7, -620.5, 3.1], [439.6, -614.6, 2.3], [446.0, -612.0, 1.75]]}
     ]
+  },
+  "melpignano": {
+    "_note": "Le cave di pietra leccese a levante del paese: fondo a 60-66 metri, orlo a 88, pareti tagliate dritte. Giro dai muri di cava della Carta Tecnica (2006) e dalla foto aerea 2023; fondo dalle curve di livello. Le altre cave sono oltre il bordo del paese, dove la mappa è accorciata.",
+    "curve": true,
+    "curveDalleVie": 28,
+    "curveSbagliate": [[[180, -398], [232, -398], [232, -440], [180, -440]]],
+    "quoteSbagliate": [[[306, -90], [312, -76], [341, -60], [364, -46], [372, -54], [340, -78], [316, -92]]],
+    "quotePiu": [[273, -103, 88.6], [292, -96, 88.6], [310, -86, 88.6], [325, -78, 88.6], [339, -70, 88.6], [353, -62.5, 88.7], [367, -55, 88.7], [385, -42, 88.5], [401, -30, 88.4], [417, -20, 88.3]],
+    "misurato": true,
+    "strati": [
+      {
+        "nome": "cava grande",
+        "genere": "cava",
+        "giro": [[225.4, 20], [227.5, 16.6], [230.6, 14], [231.2, 11.2], [224.6, 8.6], [226.4, 4.2], [229.2, -1.8], [232.8, -7.9], [238.3, -19], [240.3, -24.2], [245, -22.6], [262.6, -58.8], [264.4, -63], [268.2, -68.7], [269.5, -73], [269.9, -77.4], [275.2, -89.6], [277.9, -92.4], [284.2, -90], [312, -75], [340, -59], [362, -45.5], [372, -36], [372, -5], [366, 20], [352, 50], [330, 69], [293, 77], [298, 90], [305.5, 110.8], [302.6, 127], [305.8, 127.8], [300.2, 158.4], [296, 160.4], [292.4, 182.6], [287.6, 182], [284.8, 195.8], [266.7, 192.8], [266.6, 190.6], [259.5, 189.2], [251, 186], [252, 178], [250.8, 168], [247.5, 160.5], [240, 153.5], [229, 146], [231, 134], [233, 126], [236, 105], [237.5, 75], [232, 45]],
+        "quote": [[245, 146, 66], [272, 143, 65.8], [270, 170, 66], [290, 130, 66.5], [252, 122, 68], [282, 65, 60.9], [285, -40, 65], [270, -20, 66], [285, -75, 65], [262, -50, 66.5], [250, -10, 67], [300, -65, 64.5], [245, 10, 69], [318, -40, 60], [330, -52, 61]]
+      }
+    ],
+    "porte": [[[372, -36], [372, -5]], [[372, -5], [366, 20]], [[366, 20], [352, 50]], [[352, 50], [330, 69]], [[330, 69], [293, 77]], [[293, 77], [298, 90]], [[298, 90], [305.5, 110.8]], [[233, 126], [236, 105]], [[236, 105], [237.5, 75]], [[237.5, 75], [232, 45]], [[232, 45], [225.4, 20]]],
+    "muriVia": [[295.0, 88.4], [305.7, 99.2], [298.0, -79.1], [321.0, -66.4], [304.7, 160.6], [310.1, 99.8], [259.5, 188.7], [284.2, -90.8]],
+    "recinti": [
+      {"alto": 1.1, "punti": [[222.6, 24], [222.4, 8.6], [227.4, -2.6], [236.2, -20], [238.9, -26.2], [243.8, -25], [260.6, -59.6], [262.4, -64], [266.2, -69.6], [267.6, -77.8], [273.3, -90.8], [277.6, -94.6], [284.4, -92.2], [312.8, -76.8], [341, -60.7], [363.2, -47.2], [374, -37.4]]},
+      {"alto": 1.1, "punti": [[231, 125.6], [229.2, 133.6], [227.2, 146.6], [239, 155], [246, 161.8], [249, 168.6], [250, 178], [249, 187.2], [259, 191.2]]}
+    ]
+  },
+  "_noteQuote": "Da corsano in giù solo misure: il terreno segue le quote delle vie (dbt_cache/<paese>_quote.json) e le curve di livello. quoteSbagliate = gruppi di quote che sporgono di 2-5 metri dalle vie attorno senza che lo dicano né il satellite né le case della Carta Tecnica: tetti presi per terra (la piazza della Cattedrale di Nardò), sottopassi e cavalcavia (Via Otranto a Maglie, il ponte sui binari a Lecce, la rampa a levante di Salice: nel gioco due strade non si incrociano a due quote), fossati e scavi che fa il modello (Corigliano, anfiteatro di Lecce), il campo basso di Lecce oggi coperto da un palazzo. Torre Colimena resta sulle sole case: lì le quote delle vie pendono di due metri verso levante.",
+  "corsano": {
+    "curve": true,
+    "quoteSbagliate": [[[-106, -506], [-101, -526], [-96, -544], [-91, -546], [-88, -547], [-84, -546], [-42, -468], [-40, -464], [-60, -366], [-69, -352], [-77, -344], [-81, -342], [-85, -344], [-86, -348]],
+      [[-261, 194], [-259, 190], [-230, 163], [-226, 161], [-212, 166], [-203, 181], [-202, 184], [-203, 188], [-217, 213], [-222, 218], [-226, 219], [-228, 219], [-231, 218], [-238, 214], [-259, 197]],
+      [[162, -365], [166, -375], [181, -380], [190, -381], [194, -381], [197, -379], [198, -378], [200, -374], [200, -369], [197, -360], [195, -356], [193, -353], [189, -352], [188, -352], [184, -353], [167, -359], [164, -361], [162, -364]],
+      [[-217, 502], [-216, 498], [-214, 494], [-199, 474], [-195, 472], [-192, 474], [-127, 524], [-124, 528], [-123, 531], [-123, 532], [-124, 535], [-128, 537], [-212, 507], [-216, 505]],
+      [[-485, -213], [-483, -217], [-480, -218], [-476, -217], [-462, -212], [-454, -209], [-441, -204], [-431, -200], [-429, -196], [-429, -193], [-431, -189], [-434, -188], [-436, -188], [-441, -190], [-480, -208], [-483, -210]],
+      [[155, 456], [156, 452], [166, 449], [170, 448], [179, 450], [183, 452], [186, 458], [187, 461], [186, 465], [179, 472], [176, 473], [161, 472], [157, 470], [156, 467]]]
+  },
+  "sanfoca": {
+    "curve": true,
+    "_note": "Marina col lungomare in alto (dic 2026): il filo è il parapetto misurato dal DBT, dalla terrazza sul porto turistico al bordo della scogliera di Via Matteotti, girando attorno alla torre, al capannone del porto e al parcheggio del molo; a nord-ovest, dove il parapetto finisce, il bordo della foto aerea. Il terzo numero è la quota del marciapiede, mezzo metro sotto la cima misurata del parapetto. passi = il parcheggio basso del porto e la radice del molo, dove la strada scende al livello di sotto (il molo nel gioco sta a pelo d'acqua, nella realtà a 1,9 m: le sue misure sono scartate). rifai e quote = la litoranea appena fuori dal paese, che la costa accorciata tirava giù da 5,5 a 1 metro",
+    "misurato": true,
+    "parapetti": true,
+    "quoteSbagliate": [[[15, 243], [46, 243], [90, 330], [40, 330], [22, 272]], [[45, 167], [64, 126], [78, 132], [64, 162]]],
+    "lungomare": [{"nome": "Lungomare Matteotti",
+      "dietro": [[-410, 318], [-365, 262], [-330, 222], [-255, 185], [-150, 150], [-100, 118], [-40, 95], [10, 55], [40, 10], [75, -50], [140, -85], [190, -45]],
+      "filo": [[153.2, -10.8, 2.9], [142.8, 0.5, 3], [139.8, 2.6, 3], [137.6, 2.6, 3], [135.5, 1.1, 3], [130.2, 2.4, 2.8], [115, 18.9, 2.6], [108, 27.4, 2.7], [99.8, 38.2, 3], [101.5, 41.6, 3.1], [100, 45.1, 3.1], [97, 45.9, 3.1], [93.5, 57.5, 3.1], [90.8, 73.6, 3.4], [93.4, 74.9, 3.4], [94.1, 77.7, 3.4], [92.3, 80, 3.5], [90.2, 80.3, 3.5], [90.3, 83.2, 3.6], [89.2, 85.5, 3.7], [90.5, 85.7, 3.7], [91.6, 88.2, 3.8], [89.4, 91.3, 3.9], [98, 96.8, 4], [102, 101, 3.6], [102.8, 104.9, 3.2], [100.8, 110.8, 2.9], [95.8, 109.6, 2.9], [93.5, 113, 2.8], [94.3, 117.5, 2.7], [88.4, 114.8, 2.8], [85.2, 117.6, 2.9], [86, 124.1, 2.8], [84.3, 125.3, 2.8], [77.6, 131.2, 3], [63.2, 125.3, 3.9], [45.1, 165.9, 3.3], [42.7, 168.8, 3.5], [36.9, 173.1, 3.8], [29.2, 179.2, 4.2], [46.2, 191.4, 3.3], [54.4, 194.4, 2.4], [63, 199.6, 2], [65.5, 202, 1.9], [62, 205.5, 1.9], [57, 214, 1.9], [50, 228, 1.9], [44.5, 240, 1.8], [40.5, 250, 1.1], [38.5, 258, 0.5], [36.9, 263.5, 0], [28.2, 264.6, 0], [23.8, 253.1, 1], [17, 253, 1], [17, 235.5, 2.3], [17.2, 215, 3.2], [17.2, 200.4, 3.7], [17.1, 190.5, 3.9], [15.3, 190.7, 3.8], [-1.1, 194.2, 3.6], [-11, 196.5, 3.6], [-30, 200.6, 3.7], [-51.6, 205.3, 3.8], [-58.2, 212.4, 3.9], [-53.7, 217.6, 3.95], [-53.7, 219, 3.95], [-55, 221.1, 3.95], [-57.3, 221.8, 3.95], [-65.2, 221.5, 3.95], [-73.3, 219.5, 3.95], [-78.3, 217.7, 3.95], [-83.3, 215, 3.95], [-87, 212.1, 4], [-89.7, 208.7, 4], [-92.6, 203.6, 4.05], [-97.1, 205.2, 4.1], [-96.4, 209, 4.15], [-96.8, 211, 4.2], [-98, 212.8, 4.2], [-100, 214.3, 4.25], [-104.2, 215.9, 4.3], [-120.7, 221.3, 4.55], [-138, 227.4, 4.75], [-160.1, 235.1, 4.85], [-209.7, 252.2, 4.95], [-241, 263.3, 5], [-249.4, 267.4, 5], [-260.6, 273.1, 5.05], [-268.6, 278.5, 5.1], [-278.6, 285.5, 5.2], [-282.5, 288.5, 5.3], [-292.4, 296.8, 5.3], [-303, 306, 5.3], [-309.4, 313.3, 5.35], [-312.8, 318.9, 5.4], [-320.6, 326.1, 5.5], [-328.3, 331.7, 5.5], [-335, 337.2, 5.45], [-342.8, 344.4, 5.4], [-350.6, 352.2, 5.4], [-356.7, 359.4, 5.4], [-363.9, 365, 5.4]]}],
+    "varchi": [[[-51.6, 205.3], [-58.2, 212.4]], [[-92.6, 203.6], [-97.1, 205.2]]],
+    "passi": [[[36.9, 173.1], [29.2, 179.2]], [[36.9, 263.5], [28.2, 264.6]]],
+    "scale": [[132.85, 1.75, 1.8], [12, 191.4, 2.0], [-204.4, 250.37, 1.8], [-306.2, 309.65, 2.0]],
+    "rampe": [{"nome": "passerella della spiaggia", "largo": 2.0, "gradini": true, "punti": [[-94.85, 204.4, 4.2], [-93.2, 209, 3.3], [-88.5, 219.4, 1.7]]},
+      {"nome": "discesa della terrazza", "largo": 5.0, "punti": [[-54.9, 208.85, 3.78], [-43.6, 221.1, 1.35]]}],
+    "misureFino": 60,
+    "scartaSopra": [[[-58, 218], [-97, 206], 14, 2.0, 1], [[-97, 211], [-278.6, 285.5], 14, 2.2, 1], [[-52, 205], [15, 191], 14, 2.6, 1], [[-288, 292], [-314, 320], 14, 1.5, 1]],
+    "rifai": [[-405, 395, 60], [-420, 325, 80]],
+    "muriBassi": 1.2
+  },
+  "torresangiovanni": {
+    "_note": "Marina col lungomare in alto (dic 2026): il filo è il parapetto misurato dal DBT, dalla caletta a nord-ovest alla terrazza prima dell'uliveto; il terzo numero è la quota del marciapiede, circa mezzo metro sotto la cima misurata (il pianerottolo di una scaletta sta a 2,4 con la cima a 2,9). Scalette dove il muro del DBT è interrotto. Il canale di Corso Annibale nel gioco non c'è: lì il muro è continuo",
+    "misurato": true,
+    "parapetti": true,
+    "misureFino": 60,
+    "rifai": [[-250, 385, 70], [-200, 425, 75]],
+    "lungomare": [{"nome": "Corso Annibale",
+      "dietro": [[10, 20], [20, 70], [0, 140], [-25, 210], [-60, 290], [-110, 350], [-160, 410], [-230, 440]],
+      "filo": [[-275, 380, 1.4], [-269, 375, 1.4], [-263, 370, 1.4], [-258, 364, 1.45], [-255.8, 358, 1.5], [-255, 352.6, 1.5], [-243.7, 338.4, 1.6], [-224.2, 314.3, 1.7], [-210.4, 297.3, 1.8], [-192.3, 281.8, 1.85], [-179.2, 270.4, 2], [-164.7, 258.1, 2.2], [-156.3, 251.1, 2.3], [-150.1, 244.2, 2.5], [-140.4, 233.3, 2.6], [-130.1, 215.3, 2.5], [-116.8, 205.9, 2.35], [-99.5, 192.1, 2.35], [-93.6, 185.1, 2.3], [-88.6, 177.7, 2.3], [-85, 170.5, 2.25], [-83.3, 163.1, 2.2], [-81.6, 154.4, 2.2], [-79, 119.6, 2.15], [-83.3, 119, 2.2], [-83.7, 77.5, 2.3], [-81.6, 26.2, 2.45], [-79.8, 20.6, 2.45], [-72.7, 10.5, 2.4], [-66.2, 3.9, 2.35], [-51.7, -6.3, 2.15], [-43.3, -13.1, 2.05], [-39, -14.2, 1.9], [-24, -11.6, 1.6], [-18.5, -4.5, 1.55]]}],
+    "scale": [[-186.0, 276.32, 2.0], [-108.5, 199.28, 1.8], [-81.17, 148.6, 1.8], [-83.67, 81.0, 1.8], [-81.7, 28.6, 1.8], [-62.6, 1.37, 1.8], [-41.15, -13.65, 1.8]],
+    "muriBassi": 1.2
+  },
+  "copertino": {
+    "curve": true,
+    "quoteSbagliate": [[[178, -418], [179, -422], [195, -446], [200, -453], [275, -517], [278, -519], [287, -521], [290, -519], [292, -516], [319, -451], [320, -448], [321, -440], [327, -379], [329, -356], [327, -350], [284, -324], [278, -322], [274, -323], [252, -332], [249, -334], [180, -405], [179, -409]],
+      [[195, -503], [197, -507], [210, -512], [262, -532], [285, -560], [312, -560], [318, -535], [308, -512], [285, -508], [231, -495], [200, -498]],
+      [[320, -504], [321, -508], [325, -509], [328, -508], [335, -501], [337, -498], [338, -481], [339, -448], [338, -445], [334, -443], [330, -445], [324, -451], [323, -454], [321, -471], [320, -495]],
+      [[268, 18], [269, 14], [283, 7], [286, 6], [291, 6], [294, 7], [295, 8], [296, 11], [296, 12], [295, 15], [291, 17], [280, 21], [277, 22], [273, 23], [270, 22], [269, 21]],
+      [[-490, 162], [-489, 159], [-485, 157], [-452, 156], [-448, 158], [-446, 164], [-447, 167], [-449, 171], [-450, 172], [-475, 184], [-479, 182], [-489, 168], [-490, 164]]]
+  },
+  "nardo": {
+    "curve": true,
+    "curveSbagliate": [[[-130, 370], [-70, 320], [20, 320], [40, 380], [10, 440], [-40, 505], [-95, 505], [-130, 455]]],
+    "quoteSbagliate": [[[-116, 378], [-62, 342], [12, 342], [20, 375], [-4, 425], [-38, 487], [-88, 487], [-114, 448]],
+      [[-66, 209], [-56, 173], [-54, 169], [-50, 168], [-41, 166], [-33, 169], [-15, 191], [-10, 204], [-9, 207], [-8, 214], [-10, 218], [-33, 231], [-37, 232], [-41, 231], [-65, 213]],
+      [[18, 5], [19, 1], [49, -12], [56, -10], [60, -8], [61, -5], [60, -1], [58, 3], [55, 8], [53, 11], [50, 13], [27, 18], [23, 16], [19, 8]],
+      [[48, -364], [49, -367], [52, -375], [55, -382], [64, -395], [71, -405], [75, -407], [78, -405], [80, -402], [79, -397], [78, -393], [71, -378], [69, -375], [56, -360], [53, -359], [49, -360]],
+      [[533, -786], [535, -790], [542, -800], [546, -802], [549, -800], [551, -797], [553, -793], [554, -780], [553, -776], [549, -775], [539, -778], [536, -779], [535, -780]],
+      [[-418, -523], [-415, -569], [-413, -572], [-410, -574], [-406, -572], [-393, -551], [-389, -544], [-388, -540], [-388, -535], [-390, -532], [-396, -528], [-412, -518], [-416, -520]]]
+  },
+  "maglie": {
+    "curve": true,
+    "curveSbagliate": [[[470, 440], [665, 425], [665, 480], [600, 505], [470, 500]]],
+    "quoteSbagliate": [[[-277, -399], [-276, -403], [-274, -405], [-271, -407], [-259, -412], [-255, -412], [-251, -410], [-249, -408], [-247, -403], [-247, -402], [-249, -396], [-250, -395], [-254, -393], [-260, -393], [-272, -394], [-275, -395], [-276, -396]],
+      [[475, 312], [476, 310], [477, 309], [480, 308], [484, 309], [544, 326], [548, 328], [549, 331], [547, 340], [546, 344], [542, 345], [533, 343], [510, 337], [483, 326], [476, 317], [475, 313]],
+      [[-583, 620], [-582, 616], [-571, 592], [-569, 588], [-566, 586], [-552, 585], [-551, 585], [-549, 586], [-548, 587], [-546, 590], [-551, 603], [-565, 618], [-574, 623], [-578, 625], [-582, 623]]]
+  },
+  "tricase": {
+    "curve": true,
+    "quoteSbagliate": [[[-344, -236], [-342, -239], [-339, -241], [-326, -242], [-323, -241], [-322, -237], [-321, -232], [-322, -228], [-330, -226], [-339, -225], [-342, -226], [-344, -230]]]
+  },
+  "galatina": {
+    "curve": true,
+    "quoteSbagliate": [[[-436, 523], [-434, 520], [-431, 518], [-426, 516], [-422, 515], [-394, 520], [-390, 522], [-386, 526], [-384, 530], [-386, 533], [-390, 535], [-395, 535], [-423, 530], [-431, 528], [-434, 527]]]
+  },
+  "corigliano": {
+    "curve": true,
+    "quoteSbagliate": [[[-213, -109], [-212, -116], [-211, -119], [-207, -121], [-197, -123], [-193, -122], [-179, -117], [-175, -115], [-174, -112], [-168, -71], [-169, -67], [-173, -66], [-188, -70], [-193, -72], [-195, -73], [-210, -88], [-211, -92]],
+      [[-205, -144], [-204, -147], [-200, -149], [-181, -150], [-177, -149], [-152, -142], [-149, -140], [-148, -137], [-149, -133], [-161, -123], [-166, -120], [-174, -120], [-177, -121], [-204, -140]],
+      [[-268, -143], [-267, -146], [-259, -156], [-248, -159], [-242, -159], [-238, -158], [-237, -154], [-244, -124], [-246, -120], [-249, -119], [-253, -120], [-258, -122], [-261, -124], [-263, -127], [-267, -139]],
+      [[-247, -106], [-245, -112], [-242, -115], [-237, -117], [-232, -117], [-228, -115], [-217, -102], [-215, -98], [-217, -95], [-220, -93], [-233, -92], [-235, -92], [-240, -94], [-244, -96], [-245, -98], [-247, -104]],
+      [[-246, 108], [-244, 104], [-240, 102], [-237, 102], [-234, 103], [-232, 106], [-233, 118], [-234, 121], [-238, 122], [-240, 122], [-244, 120], [-246, 116]],
+      [[-224, -153], [-221, -159], [-220, -160], [-216, -162], [-212, -163], [-210, -163], [-205, -161], [-203, -157], [-212, -139], [-216, -138], [-219, -139], [-221, -142], [-224, -147]],
+      [[-170, -52], [-168, -56], [-165, -60], [-161, -61], [-158, -60], [-156, -56], [-154, -48], [-156, -44], [-160, -42], [-168, -46], [-170, -50]]]
+  },
+  "soleto": {"curve": true},
+  "salice": {"curve": true, "quoteSbagliate": [[[494, 295], [502, 230], [518, 150], [534, 80], [566, 80], [552, 170], [540, 295]]], "curveSbagliate": [[[494, 295], [502, 230], [518, 150], [534, 80], [566, 80], [552, 170], [540, 295]]]},
+  "galatone": {
+    "curve": true,
+    "quoteSbagliate": [[[-59, 767], [-58, 763], [-38, 728], [-34, 727], [-30, 728], [-15, 750], [-13, 754], [-16, 760], [-18, 763], [-35, 772], [-52, 778], [-56, 776]],
+      [[278, 508], [279, 504], [280, 501], [282, 497], [286, 496], [290, 497], [293, 507], [296, 518], [299, 534], [297, 537], [294, 539], [290, 537], [279, 511]],
+      [[43, 17], [45, 13], [47, 11], [51, 10], [54, 11], [62, 20], [63, 22], [63, 23], [62, 27], [57, 30], [54, 31], [50, 30]]]
+  },
+  "aradeo": {"curve": true},
+  "sogliano": {
+    "curve": true,
+    "quoteSbagliate": [[[-153, 47], [-152, 44], [-151, 42], [-148, 37], [-144, 36], [-141, 37], [-139, 41], [-139, 42], [-143, 54], [-146, 56], [-150, 54], [-152, 52], [-153, 49]]]
+  },
+  "cutrofiano": {
+    "curve": true,
+    "quoteSbagliate": [[[-20, 206], [-19, 200], [-15, 187], [-12, 186], [0, 187], [11, 188], [15, 190], [16, 193], [15, 197], [-7, 222], [-10, 224], [-14, 222], [-17, 216], [-19, 211], [-20, 208]]]
+  },
+  "portocesareo": {"curve": true},
+  "lecce": {
+    "quoteSbagliate": [[[-694, -697], [-686, -697], [-672, -713], [-662, -707], [-672, -676], [-684, -676], [-694, -686]],
+      [[-393, -1043], [-391, -1047], [-386, -1053], [-383, -1054], [-289, -1085], [-260, -1090], [-252, -1090], [-248, -1088], [-237, -1080], [-235, -1076], [-237, -1052], [-238, -1048], [-244, -1045], [-276, -1032], [-319, -1020], [-374, -1006], [-390, -1012], [-392, -1016]],
+      [[-377, -817], [-375, -839], [-374, -842], [-369, -853], [-365, -861], [-344, -881], [-310, -906], [-306, -908], [-303, -906], [-261, -872], [-259, -868], [-303, -790], [-307, -788], [-317, -787], [-332, -786], [-347, -788], [-359, -791], [-362, -792], [-376, -814]],
+      [[-32, -32], [-31, -36], [-30, -38], [-25, -43], [-19, -47], [-16, -48], [-9, -49], [4, -50], [7, -49], [9, -45], [16, -7], [15, -3], [11, -2], [4, -2], [-18, -4], [-22, -5], [-25, -8], [-26, -11]],
+      [[-14, 560], [-12, 550], [-10, 547], [-9, 546], [9, 532], [12, 531], [16, 532], [39, 549], [40, 552], [40, 553], [39, 556], [25, 575], [19, 577], [15, 578], [5, 579], [2, 578], [-13, 564]],
+      [[-345, -928], [-344, -931], [-337, -936], [-287, -971], [-283, -972], [-280, -971], [-278, -967], [-285, -951], [-287, -947], [-298, -941], [-337, -924], [-340, -923], [-344, -924]],
+      [[57, 646], [61, 636], [65, 635], [92, 641], [96, 643], [99, 647], [100, 651], [99, 655], [96, 658], [92, 659], [83, 657], [62, 651], [59, 649]],
+      [[-563, 719], [-558, 711], [-537, 700], [-534, 699], [-530, 700], [-529, 704], [-530, 707], [-541, 720], [-545, 722], [-554, 725], [-558, 724], [-561, 723]],
+      [[1010, 357], [1011, 352], [1018, 332], [1029, 303], [1032, 296], [1034, 292], [1037, 290], [1041, 292], [1042, 296], [1041, 299], [1020, 357], [1018, 360], [1014, 362], [1011, 360]]]
   }
 }
