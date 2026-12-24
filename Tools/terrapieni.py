@@ -683,6 +683,7 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
     livelli in "lungomare" vanno dal più alto al più basso; in fondo c'è il terreno normale (h, che si rifà solo attorno ai muri).
     I nodi vicini ai muri si cercano tutti insieme: devono passare per le quote delle vie e dei piedi delle case (_quote.json), per la riva
     (_riva.json) e per la cima dei muri, e dove si passa da un livello all'altro senza muro la quota è una sola.
+    "misureFino" = fin dove si usano le misure, in metri dal bordo del paese: -5 se manca, sopra lo zero anche fuori (San Foca, la litoranea).
     monumento = gli strati di una piazza a gradoni già fatta (Leuca, la cascata): stanno sopra a tutto e i nodi lì attorno sono fermi.
     mura = gli strati di una città murata (Otranto, da prepara()): vengono prima dei livelli del lungomare; castello, torri e ponti hanno
     la quota scritta a mano, pianoro e fossato si cercano anche lontano dai muri."""
@@ -757,7 +758,7 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
         usate = accanto(m[:, 0], m[:, 1], ATTORNO)
         if alle_mura and "attorno" in s:               # misure prese anche più in là: senza, i nodi in fondo ai pendii ripidi andavano a caso
             usate = usate | (distanza(alle_mura, m[:, 0], m[:, 1]) < s["attorno"])
-        m = m[usate & (zona.fuori(paese, m[:, 0], m[:, 1]) < -5)]
+        m = m[usate & (zona.fuori(paese, m[:, 0], m[:, 1]) < s.get("misureFino", -5))]
         for a, b, d, zm in s.get("scartaSotto", []):   # vicino a questi lati il piede delle case è stato misurato sulla banchina
             m = m[(m[:, 2] >= zm) | (distanza([(a, b)], m[:, 0], m[:, 1]) >= d) | (livello(m[:, 0], m[:, 1]) == fondo)]
         for a, b, d, zm, *fuori in s.get("scartaSopra", []):      # e qui sulla cima del muro o su una torre (con un 1 in fondo: solo fuori le mura)
@@ -774,7 +775,7 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
         # (e in fondo alle cave, che le vie non le hanno; lì le curve strette contro la parete sono la parete)
         su, da = livello(m[:, 0], m[:, 1]), distanza(muri, m[:, 0], m[:, 1])
         cave = np.isin(su, [k for k, t in enumerate(mura) if t["genere"] == "cava"])
-        tenute = accanto(m[:, 0], m[:, 1], ATTORNO) & (zona.fuori(paese, m[:, 0], m[:, 1]) < -5) & ((su == fondo) & (da > 4) | cave & (da > 9))
+        tenute = accanto(m[:, 0], m[:, 1], ATTORNO) & (zona.fuori(paese, m[:, 0], m[:, 1]) < s.get("misureFino", -5)) & ((su == fondo) & (da > 4) | cave & (da > 9))
         vincoli += [(k, *p, 0.7) for k, p in zip(su[tenute].tolist(), m[tenute]) if not nel_monumento(*p[:2])]
     misurate = len(vincoli)
     vincoli += [(livello(p[0], p[1]), *p[:3], (p + [1.0])[3]) for p in s.get("quote", [])]      # a mano, dove non ce n'è di misurate (il quarto numero è quanto conta)
